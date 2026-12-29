@@ -1,0 +1,1287 @@
+// Severdighetene i scenen: tegner dem, lar eleven klatre på dem, og passer på kister, frø og gåter.
+
+import * as T from 'three';
+import { lyd } from '../lyd';
+import {
+    FRO,
+    FUNNSLAG,
+    KISTE,
+    LOST,
+    SETT,
+    funnMed,
+    funnRundt,
+    harGjort,
+    innhold,
+    merkGjort,
+    type Funn,
+    type Funnslag,
+} from '../regler/funn';
+import { LAND, bakke, hoyde, type Land } from '../regler/kart';
+import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
+import { antall, ta } from '../regler/ting';
+import type { Bruk, Spill } from '../spill';
+import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import {
+    flammen,
+    kistekasse,
+    kistelokk,
+    klokka,
+    losStein,
+    lysfro,
+    malen,
+    slettMaler,
+    type Mal,
+} from './funnmodeller';
+
+type P3 = [number, number, number];
+type Aktiv = {
+    f: Funn;
+    mal: Mal;
+    d: number;
+    cos: number;
+    sin: number;
+    farge: T.Color;
+    /** Ligger formene i spillets høyder nå? */
+    fast: boolean;
+    kiste: (P3 & { r?: number }) | null;
+    kisteR: number;
+    fro: P3 | null;
+    merker: P3[];
+    /** 0-1: hvor åpen kista er. */
+    lokk: number;
+    /** Sekunder siden kista dukket opp. */
+    poff: number;
+    gate: Gate | null;
+};
+/** Det som skjer i en gåte akkurat nå. Det huskes ikke, bare om den er løst. */
+type Gate = {
+    trinn: number;
+    paa: number;
+    tid: number[];
+    x: number;
+    y: number;
+    z: number;
+    vent: number;
+    punkter: P3[];
+    baerer: boolean;
+};
+const TRESLAG: Record<Land, string> = {
+    dal: '#a8683c',
+    skog: '#5d8f4e',
+    kyst: '#3f86a8',
+    fjell: '#7fa3c4',
+    ild: '#a3483e',
+    taake: '#7a5cb8',
+};
+/** Det som kan ha ulik farge fra sted til sted: flagg, hatter, krystaller og tak. */
+const fargen = (f: Funn) => {
+    const v = (l: string[]) => l[f.fro % l.length];
+    if (f.slag === 'sopper')
+        return f.land === 'taake'
+            ? v(['#9a78e0', '#6f8fe8'])
+            : v(['#e2513f', '#e88a3a', '#d9486a']);
+    if (f.slag === 'krystall')
+        return f.land === 'ild'
+            ? '#ff8a5c'
+            : f.land === 'taake'
+              ? v(['#c79bff', '#ff9bdc'])
+              : v(['#8fdcff', '#9fb8ff', '#8ff0dc']);
+    return v(['#d1503f', '#3f86a8', '#e0a63c', '#6fa35a', '#8f63b8']);
+};
+const F = new T.Color(),
+    V = new T.Vector3(),
+    GULL = new T.Color('#ffd98a'),
+    GRONN = new T.Color('#c9ff9a'),
+    TAAKE = new T.Color('#c9b0ff');
+
+const lysstoff = (kart?: T.Texture) =>
+    rent({
+        color: '#ffffff',
+        vertexColors: !kart,
+        map: kart ?? null,
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        side: T.DoubleSide,
+        fog: false,
+    });
+/** Lyset som står opp av en kiste. Sterkest nede, borte øverst. */
+const soylen = () => {
+    const g = new T.CylinderGeometry(0.62, 0.42, 1, 16, 6, true);
+    g.translate(0, 0.5, 0);
+    const p = g.attributes.position,
+        c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) c.fill((1 - p.getY(i)) ** 1.7, i * 3, i * 3 + 3);
+    g.setAttribute('color', new T.BufferAttribute(c, 3));
+    return g;
+};
+const glorund = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d')!,
+        r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)');
+    r.addColorStop(0.18, 'rgba(255,255,255,.62)');
+    r.addColorStop(0.5, 'rgba(255,255,255,.14)');
+    r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+};
+const vannflatene = () => {
+    const m = new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, depthWrite: false });
+    m.onBeforeCompile = (s) => {
+        kobleDis(s);
+        s.uniforms.tidU = felles.tid;
+        s.vertexShader =
+            'varying vec2 vXZ; varying vec2 vInn;\n' +
+            s.vertexShader.replace(
+                '#include <begin_vertex>',
+                '#include <begin_vertex>\n vInn = position.xz; vXZ = (modelMatrix * instanceMatrix * vec4(position, 1.)).xz;'
+            );
+        s.fragmentShader =
+            'varying vec2 vXZ; varying vec2 vInn; uniform float tidU;\n' +
+            s.fragmentShader.replace(
+                '#include <color_fragment>',
+                `#include <color_fragment>
+ float kant = length(vInn);
+ float krus = sin(vXZ.x * 3.1 + tidU * 1.4 + sin(vXZ.y * 2.3 + tidU)) * sin(vXZ.y * 2.7 - tidU * 1.1 + sin(vXZ.x * 1.9));
+ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), smoothstep(.72, .98, krus) * .55 + smoothstep(.9, 1., kant + krus * .03) * .5);
+ diffuseColor.rgb *= mix(.72, 1.08, smoothstep(0., 1., kant));
+ diffuseColor.a = mix(.86, .7, kant);`
+            );
+    };
+    m.customProgramCacheKey = () => 'taake-funnvann';
+    return m;
+};
+
+export class Funnene {
+    /** Lys og bål i nærheten. Spillet henger lampene sine på dem. */
+    readonly lykter: T.Vector3[] = [];
+    readonly baal: T.Vector3[] = [];
+    private s: Spill;
+    private aktive: Aktiv[] = [];
+    private naer = new Map<Funnslag, Mange>();
+    private langt = new Map<Funnslag, Mange>();
+    private roter = new Map<Funnslag, Mange>();
+    private mat = stoff();
+    private lysmat = lysstoff();
+    private glomat: T.Material;
+    private kasse: Mange;
+    private lokk: Mange;
+    private fro: Mange;
+    private soyle: Mange;
+    private glo: Mange;
+    private flamme: Mange;
+    private los: Mange;
+    private klokke: Mange;
+    private ring: Mange;
+    private vann: Mange;
+    private royk: Mange;
+    private sjekk = 0;
+    private nokkel = '';
+    private rnd = lagTilfeldig(331);
+    private gater = new Map<string, Gate>();
+    private hoy: boolean;
+    private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
+    private forSlag = -1;
+    private brukt = -99;
+    private portTid = -99;
+
+    constructor(s: Spill) {
+        this.s = s;
+        this.hoy = s.natur.fjernt > 10;
+        const til = s.ute,
+            glans = rent({ vertexColors: true });
+        this.glomat = lysstoff(glorund());
+        this.kasse = new Mange(til, kistekasse(), 40, this.mat);
+        this.lokk = new Mange(til, kistelokk(), 40, this.mat);
+        this.fro = new Mange(til, lysfro(), 40, glans, false);
+        this.soyle = new Mange(til, soylen(), 24, this.lysmat, false);
+        this.glo = new Mange(til, new T.PlaneGeometry(1, 1), 260, this.glomat, false);
+        this.flamme = new Mange(til, flammen(), 60, rent({ vertexColors: true }), false);
+        this.los = new Mange(til, losStein(), 12, this.mat);
+        this.klokke = new Mange(til, klokka(), 24, this.mat);
+        this.ring = new Mange(
+            til,
+            new T.TorusGeometry(2.1, 0.11, 8, 36),
+            40,
+            rent({ color: '#ffffff' }),
+            false
+        );
+        this.vann = new Mange(
+            til,
+            new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2),
+            40,
+            vannflatene(),
+            false
+        );
+        this.royk = new Mange(
+            til,
+            new T.IcosahedronGeometry(1, 2),
+            150,
+            new T.MeshLambertMaterial({
+                color: '#ffffff',
+                transparent: true,
+                opacity: 0.42,
+                depthWrite: false,
+                emissive: '#9a93b0',
+                emissiveIntensity: 0.35,
+            }),
+            false
+        );
+        for (const m of [this.soyle, this.glo, this.royk, this.vann]) m.m.renderOrder = 3;
+        this.vann.m.renderOrder = 1;
+    }
+
+    /* ---------- hva som er i nærheten ---------- */
+    private punkt(a: { f: Funn; cos: number; sin: number }, [x, y, z]: P3): P3 {
+        return [a.f.x + x * a.cos + z * a.sin, a.f.y + y, a.f.z - x * a.sin + z * a.cos];
+    }
+    private lagAktiv(f: Funn): Aktiv {
+        const mal = malen(f.slag),
+            a = {
+                f,
+                mal,
+                d: 0,
+                cos: Math.cos(f.r),
+                sin: Math.sin(f.r),
+                farge: new T.Color(fargen(f)),
+                fast: false,
+                kiste: null,
+                kisteR: 0,
+                fro: null,
+                merker: [],
+                lokk: harGjort(this.s.sp, f, KISTE) ? 1 : 0,
+                poff: 9,
+                gate: null,
+            } as Aktiv;
+        a.merker = mal.merker.map((m) => this.punkt(a, m));
+        if (mal.kiste) {
+            const [x, y, z, r] = mal.kiste,
+                p = this.punkt(a, [x, y, z]);
+            // En kiste på bakken følger bakken, ikke modellen.
+            if (y === 0) p[1] = bakke(p[0], p[2]) - 0.02;
+            a.kiste = p;
+            a.kisteR = f.r + r;
+        }
+        if (f.lysfro && mal.fro) {
+            const p = this.punkt(a, mal.fro);
+            p[1] = Math.max(p[1], bakke(p[0], p[2]) + 0.55);
+            a.fro = p;
+        }
+        a.gate = this.lagGate(a);
+        return a;
+    }
+    /** Ser etter hva som er rundt eleven. Formene settes inn når de er nære nok til å tas på. */
+    private finn() {
+        const { x, z } = this.s.jeg,
+            maks = this.hoy ? 1 : 0.72,
+            rundt = funnRundt(x, z, 900 * maks).filter(
+                (f) => Math.hypot(f.x - x, f.z - z) < FUNNSLAG[f.slag].synlig * maks
+            );
+        const for_ = new Map(this.aktive.map((a) => [a.f.id, a]));
+        this.aktive = rundt.map((f) => {
+            const a = for_.get(f.id);
+            for_.delete(f.id);
+            if (a) return a;
+            const ny = this.lagAktiv(f);
+            this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
+            return ny;
+        });
+        for (const a of for_.values()) if (a.fast) this.s.hoyder.sett(`funn:${a.f.id}`, null);
+        this.lykter.length = this.baal.length = 0;
+        for (const a of this.aktive) {
+            a.d = Math.hypot(a.f.x - x, a.f.z - z);
+            const vil = a.d < (a.fast ? 120 : 95);
+            if (vil !== a.fast) {
+                a.fast = vil;
+                this.former(a);
+            }
+            if (a.d > 150) continue;
+            for (const p of a.mal.lys) this.lykter.push(new T.Vector3(...this.punkt(a, p)));
+            for (const p of a.mal.baal) this.baal.push(new T.Vector3(...this.punkt(a, p)));
+            if (a.gate && a.f.slag === 'ildskaaler')
+                a.merker.forEach(
+                    ([u, y, v], i) =>
+                        a.gate!.trinn & (1 << i) && this.baal.push(new T.Vector3(u, y + 0.5, v))
+                );
+        }
+        const k = this.aktive.map((a) => `${a.f.id}${a.d < 72 ? 'n' : ''}`).join();
+        if (k !== this.nokkel) {
+            this.nokkel = k;
+            this.fyll();
+        }
+    }
+    private former(a: Aktiv) {
+        const navn = `funn:${a.f.id}`;
+        if (!a.fast) return this.s.hoyder.sett(navn, null);
+        const flytt = <X extends { x: number; z: number; r: number }>(q: X): X => {
+            const [x, , z] = this.punkt(a, [q.x, 0, q.z]);
+            return { ...q, x, z, r: q.r + a.f.r };
+        };
+        const vegger = a.mal.vegger.map((v) => ({
+            ...flytt(v),
+            y0: (v.y0 ?? -3) + a.f.y,
+            y1: (v.y1 ?? 50) + a.f.y,
+        }));
+        if (a.kiste && this.harKiste(a)) {
+            const [x, y, z] = a.kiste;
+            vegger.push({ x, z, hl: 0.62, hb: 0.42, r: a.kisteR, y0: y - 0.2, y1: y + 0.8 });
+        }
+        this.s.hoyder.sett(navn, {
+            flater: a.mal.flater.map((q) => ({ ...flytt(q), y: q.y + a.f.y })),
+            vegger,
+        });
+    }
+    /** Legger ut modellene. Bare de nærmeste kaster skygge. */
+    private fyll() {
+        for (const m of [this.naer, this.langt]) for (const q of m.values()) q.tom();
+        for (const a of this.aktive) {
+            const naer = a.d < 72,
+                l = naer ? this.naer : this.langt;
+            let m = l.get(a.f.slag);
+            if (!m)
+                l.set(
+                    a.f.slag,
+                    (m = new Mange(this.s.ute, a.mal.geo, naer ? 6 : 24, this.mat, naer))
+                );
+            m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
+        }
+        for (const m of [this.naer, this.langt])
+            for (const q of m.values()) {
+                q.ferdig();
+                q.m.visible = q.m.count > 0;
+            }
+    }
+
+    /* ---------- gåtene ---------- */
+    private lagGate(a: Aktiv): Gate | null {
+        const f = a.f;
+        if (!FUNNSLAG[f.slag].gate && f.slag !== 'varde' && !this.harSpor(f)) return null;
+        let g = this.gater.get(f.id);
+        if (g) return g;
+        const r = lagTilfeldig(f.fro + 77);
+        g = {
+            trinn: f.slag === 'ildskaaler' ? 1 : 0,
+            paa: -1,
+            tid: [],
+            x: f.x,
+            y: f.y,
+            z: f.z,
+            vent: 0,
+            punkter: [],
+            baerer: false,
+        };
+        if (f.slag === 'steinring') {
+            // Den løse steinen ligger et lite stykke unna, der det ikke er bratt.
+            for (let k = 0; k < 9; k++) {
+                const v = r() * 6.283,
+                    d = 13 + r() * 6;
+                g.x = f.x + Math.sin(v) * d;
+                g.z = f.z + Math.cos(v) * d;
+                g.y = bakke(g.x, g.z);
+                if (Math.abs(g.y - f.y) < 3) break;
+            }
+        } else if (f.slag === 'lyktemann') {
+            const v = r() * 6.283,
+                mx = f.x + Math.sin(v) * 17,
+                mz = f.z + Math.cos(v) * 17;
+            for (let k = 0; k < 6; k++) {
+                const b = v + Math.PI + 0.35 + (k * 5.9) / 6,
+                    d = 14 + r() * 7,
+                    x = mx + Math.sin(b) * d,
+                    z = mz + Math.cos(b) * d;
+                g.punkter.push([x, bakke(x, z) + 1.25, z]);
+            }
+        } else if (f.slag === 'varde' && f.lysfro) {
+            // Ringene følger lia der den er brattest, så du kan sveve gjennom dem.
+            let v = 0,
+                lav = 1e9;
+            for (let k = 0; k < 16; k++) {
+                const h = hoyde(f.x + Math.sin(k * 0.393) * 62, f.z + Math.cos(k * 0.393) * 62);
+                if (h < lav) {
+                    lav = h;
+                    v = k * 0.393;
+                }
+            }
+            for (let k = 0; k < 6; k++) {
+                const d = 9 + k * 12.5,
+                    b = v + Math.sin(k * 1.3 + f.fro) * 0.07,
+                    x = f.x + Math.sin(b) * d,
+                    z = f.z + Math.cos(b) * d;
+                g.punkter.push([x, Math.max(f.y + 4.4 - d * 0.24, bakke(x, z) + 3), z]);
+            }
+            a.fro = [...g.punkter[5]];
+        } else if (this.harSpor(f)) {
+            // Lysende fotspor som bukter seg bort til et gjemmested.
+            let v = r() * 6.283,
+                x = f.x + Math.sin(v) * (FUNNSLAG[f.slag].rad + 1),
+                z = f.z + Math.cos(v) * (FUNNSLAG[f.slag].rad + 1);
+            for (let k = 0; k < 34; k++) {
+                v += Math.sin(k * 0.42 + f.fro) * 0.15;
+                x += Math.sin(v) * 1.9;
+                z += Math.cos(v) * 1.9;
+                const s = k % 2 ? 0.28 : -0.28;
+                g.punkter.push([x + Math.cos(v) * s, v, z - Math.sin(v) * s]);
+            }
+            a.fro = [x, bakke(x, z) + 0.6, z];
+        }
+        this.gater.set(f.id, g);
+        return g;
+    }
+    /** Noen steder har fotspor i stedet for et frø som ligger der. */
+    private harSpor(f: Funn) {
+        return (
+            f.lysfro &&
+            f.fro % 2 === 0 &&
+            ['leir', 'vogn', 'bronn', 'helligsted', 'dam', 'gaard'].includes(f.slag)
+        );
+    }
+    private lost(a: Aktiv) {
+        return harGjort(this.s.sp, a.f, LOST);
+    }
+    private harKiste(a: Aktiv) {
+        return !!a.kiste && (!FUNNSLAG[a.f.slag].gate || a.f.slag === 'varde' || this.lost(a));
+    }
+    private harFro(a: Aktiv) {
+        return (
+            !!a.fro &&
+            !harGjort(this.s.sp, a.f, FRO) &&
+            (a.f.slag !== 'blomsterring' || this.lost(a))
+        );
+    }
+    private los_(a: Aktiv) {
+        const s = this.s,
+            p = a.kiste ?? a.fro ?? [a.f.x, a.f.y, a.f.z];
+        merkGjort(s.sp, a.f, LOST);
+        a.poff = 0;
+        lyd('seier', 0.7);
+        s.kamera.stot(0.12);
+        for (let k = 0; k < 3; k++)
+            s.effekter.sprut(
+                p[0],
+                p[1] + 0.6 + k * 0.5,
+                p[2],
+                22,
+                ['#ffd36b', '#fff6d8', '#9fe8ff'],
+                {
+                    fart: 5 + k,
+                    opp: 6,
+                    s: 0.17,
+                    liv: 1.3,
+                    glo: true,
+                }
+            );
+        s.gaXp('klatre', 20);
+        this.former(a);
+        s.tavle.endret();
+    }
+    private gate(a: Aktiv, dt: number) {
+        const g = a.gate;
+        if (!g) return;
+        const s = this.s,
+            j = s.jeg,
+            ved = (p: P3, d: number, h = 1.6) =>
+                Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+        g.vent = Math.max(0, g.vent - dt);
+        if (a.f.slag === 'varde' && a.fro && this.harFro(a)) {
+            const p = g.punkter[g.trinn];
+            if (p && Math.hypot(p[0] - j.x, p[1] - j.y - 1, p[2] - j.z) < 2.6) {
+                g.trinn++;
+                g.vent = 9;
+                lyd('plukk', 1, g.trinn * 2);
+                s.effekter.sprut(p[0], p[1], p[2], 16, ['#ffd36b', '#ffffff'], {
+                    fart: 6,
+                    opp: 2,
+                    s: 0.16,
+                    liv: 0.8,
+                    glo: true,
+                });
+            } else if (g.trinn && !g.vent) g.trinn = 0;
+            return;
+        }
+        if (this.lost(a)) return;
+        switch (a.f.slag) {
+            case 'blomsterring':
+                if (ved([a.f.x, a.f.y, a.f.z], 1.5, 3)) {
+                    for (let k = 0; k < 24; k++) {
+                        const v = (k / 24) * 6.283;
+                        s.effekter.sprut(
+                            a.f.x + Math.sin(v) * 3.3,
+                            a.f.y + 0.7,
+                            a.f.z + Math.cos(v) * 3.3,
+                            3,
+                            ['#ff9fb0', '#ffd36b', '#d9b8ff', '#fff4f4'],
+                            { fart: 1.6, opp: 5, s: 0.15, liv: 1.6, g: 4 }
+                        );
+                    }
+                    this.los_(a);
+                }
+                break;
+            case 'heller': {
+                const k = a.merker.findIndex((p) => ved(p, 1, 0.6));
+                if (k < 0 || k === g.paa) {
+                    if (k < 0) g.paa = -1;
+                    break;
+                }
+                g.paa = k;
+                const p = a.merker[k];
+                if (k === g.trinn) {
+                    g.trinn++;
+                    lyd('plukk', 1.2, k * 2);
+                    s.effekter.sprut(p[0], p[1] + 0.2, p[2], 14, ['#9fe8ff', '#ffffff'], {
+                        fart: 2,
+                        opp: 5,
+                        s: 0.14,
+                        liv: 0.9,
+                        glo: true,
+                    });
+                    if (g.trinn === 5) this.los_(a);
+                } else if (k > g.trinn || k < g.trinn - 1) {
+                    if (g.trinn) lyd('nei');
+                    g.trinn = k === 0 ? 1 : 0;
+                }
+                break;
+            }
+            case 'klokker': {
+                // Et slag ved ei klokke får den til å synge. Alle tre må henge i lufta samtidig.
+                const slo = j.slag >= 0.4 && this.forSlag < 0.4;
+                if (slo) {
+                    const k = a.merker.findIndex((p) => ved(p, 2.7, 2.6));
+                    if (k >= 0) this.ringKlokke(a, k);
+                }
+                break;
+            }
+            case 'ildskaaler':
+                a.merker.forEach(([x, , z], i) => {
+                    if (g.trinn & (1 << i)) return;
+                    for (const [u, v] of [
+                        [0, 0],
+                        [1, 0],
+                        [-1, 0],
+                        [0, 1],
+                        [0, -1],
+                    ])
+                        if ((s.stoffer.rute(x + u, z + v)?.ild ?? 0) > 0) return this.tenn(a, i);
+                });
+                break;
+            case 'lyktemann':
+                this.lokk_(a, g, dt);
+                break;
+        }
+    }
+    private ringKlokke(a: Aktiv, k: number) {
+        const g = a.gate!,
+            s = this.s,
+            p = a.merker[k];
+        g.tid[k] = s.naa;
+        lyd('smi', 0.7);
+        lyd('plukk', 1.4, k * 4 + 2);
+        s.effekter.sprut(p[0], p[1], p[2], 12, ['#ffd36b', '#fff6d8'], {
+            fart: 4,
+            opp: 2,
+            s: 0.13,
+            liv: 0.6,
+            glo: true,
+        });
+        if (!this.lost(a) && [0, 1, 2].every((i) => s.naa - (g.tid[i] ?? -99) < 11)) this.los_(a);
+    }
+    private tenn(a: Aktiv, i: number) {
+        const g = a.gate!,
+            p = a.merker[i];
+        if (g.trinn & (1 << i)) return;
+        g.trinn |= 1 << i;
+        lyd('brann');
+        lyd('plukk', 1, i * 3);
+        this.s.effekter.sprut(p[0], p[1] + 0.4, p[2], 20, ['#ff8a3c', '#ffd36b', '#fff6d8'], {
+            fart: 3,
+            opp: 7,
+            s: 0.17,
+            liv: 0.9,
+            glo: true,
+        });
+        this.sjekk = 0;
+        if (g.trinn === 15) this.los_(a);
+    }
+    /** Lyktemannen smetter unna når du kommer nær. Følger du ham rundt, tenner han lykta. */
+    private lokk_(a: Aktiv, g: Gate, dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            hjem: P3 = this.punkt(a, [1.6, 1.9, 1.4]),
+            mal =
+                g.trinn === 0
+                    ? hjem
+                    : g.trinn > 6
+                      ? this.punkt(a, [1, 3, 0.1])
+                      : g.punkter[g.trinn - 1],
+            d = Math.hypot(mal[0] - g.x, mal[2] - g.z),
+            t = felles.tid.value;
+        if (g.paa < 0) {
+            [g.x, g.y, g.z] = hjem;
+            g.paa = 0;
+        }
+        if (d > 0.4) {
+            const f = Math.min(1, (dt * 9.5) / d);
+            g.x += (mal[0] - g.x) * f;
+            g.z += (mal[2] - g.z) * f;
+            g.y += (mal[1] - g.y) * Math.min(1, f * 1.4);
+            if (this.rnd() < dt * 26)
+                s.effekter.sprut(g.x, g.y, g.z, 1, ['#9fe8ff', '#d9f6ff'], {
+                    fart: 0.6,
+                    opp: 0.8,
+                    s: 0.12,
+                    liv: 0.8,
+                    g: 1,
+                    glo: true,
+                });
+        } else if (g.trinn > 6) return this.los_(a);
+        else if (Math.hypot(g.x - j.x, g.z - j.z) < 3.4) {
+            g.trinn++;
+            g.vent = 16;
+            lyd('plukk', 0.9, 5 + g.trinn);
+        } else if (g.trinn && !g.vent) g.trinn = 0;
+        g.y = bland(g.y, mal[1] + Math.sin(t * 2.6) * 0.22, Math.min(1, dt * 4));
+    }
+
+    /* ---------- ett steg ---------- */
+    steg(dt: number) {
+        const s = this.s,
+            j = s.jeg;
+        if (s.hule) return;
+        if ((this.sjekk -= dt) <= 0) {
+            this.sjekk = 0.4;
+            this.finn();
+        }
+        for (const a of this.aktive) {
+            const d = Math.hypot(a.f.x - j.x, a.f.z - j.z);
+            a.poff += dt;
+            if (harGjort(s.sp, a.f, KISTE)) a.lokk = Math.min(1, a.lokk + dt * 2.6);
+            if (d > 130) continue;
+            if (d < FUNNSLAG[a.f.slag].rad + 9 && !harGjort(s.sp, a.f, SETT)) this.oppdaget(a);
+            this.gate(a, dt);
+            if (a.fro && this.harFro(a)) {
+                const [x, y, z] = a.fro;
+                if (Math.hypot(x - j.x, z - j.z) < 1.35 && Math.abs(y - j.y - 0.9) < 1.7)
+                    this.taFro(a);
+            }
+            if (a.f.slag === 'kilde') this.bad(a, dt);
+            else if (a.f.slag === 'damphull') this.damp(a, dt);
+        }
+        this.forSlag = j.slag;
+    }
+    private oppdaget(a: Aktiv) {
+        const s = this.s,
+            nytt = !(`slag:${a.f.slag}` in s.sp.gjort);
+        merkGjort(s.sp, a.f, SETT);
+        s.sp.gjort[`slag:${a.f.slag}`] = 1;
+        this.kjenteListe = null;
+        s.tavle.nyttSted(
+            a.f.navn,
+            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${i(a.f.land)}`
+        );
+        s.gaXp('klatre', nytt ? 30 : 10);
+        lyd('lur', nytt ? 0.45 : 0.25);
+    }
+    private taFro(a: Aktiv) {
+        const s = this.s,
+            [x, y, z] = a.fro!;
+        merkGjort(s.sp, a.f, FRO);
+        lyd('niva', 0.8);
+        lyd('plukk', 1, 7);
+        for (let k = 0; k < 2; k++)
+            s.effekter.sprut(x, y + k * 0.3, z, 20, ['#c9ff9a', '#fff6d8', '#ffd36b'], {
+                fart: 3 + k * 3,
+                opp: 5,
+                s: 0.15,
+                liv: 1.4,
+                g: 3,
+                glo: true,
+            });
+        const t = s as unknown as { faLysfro?: (x: number, y: number, z: number) => void };
+        if (t.faLysfro) t.faLysfro(x, y, z);
+        else {
+            s.sp.gjort.fro = (s.sp.gjort.fro ?? 0) + 1;
+            s.tavle.si('Du fant et lysfrø', 'god');
+        }
+    }
+    private aapne(a: Aktiv) {
+        const s = this.s,
+            [x, y, z] = a.kiste!,
+            q = innhold(a.f);
+        merkGjort(s.sp, a.f, KISTE);
+        lyd('knak', 0.5);
+        lyd('seier', 0.45);
+        s.effekter.sprut(x, y + 0.9, z, 30, ['#ffcf4a', '#fff2b0', '#ffffff'], {
+            fart: 4,
+            opp: 8,
+            s: 0.15,
+            liv: 1.2,
+            glo: true,
+        });
+        for (const [t, n] of q.ting) s.slippTing(t, n, x, y + 0.9, z);
+        s.faPenger(q.kobber, x, y + 1, z);
+        s.gaXp('klatre', { dal: 15, skog: 25, kyst: 30, fjell: 40, ild: 60, taake: 60 }[a.f.land]);
+    }
+    /** Varmt vann leger. */
+    private bad(a: Aktiv, dt: number) {
+        const s = this.s,
+            j = s.jeg;
+        if (
+            s.nede > 0 ||
+            !a.merker.some(
+                (p) => Math.hypot(p[0] - j.x, p[2] - j.z) < 1.9 && Math.abs(p[1] - j.y) < 0.8
+            )
+        )
+            return;
+        const m = 14 * dt;
+        s.sp.liv = Math.min(s.sp.liv + m, Math.max(s.sp.liv, this.maks()));
+        if (this.rnd() < dt * 7)
+            s.effekter.sprut(
+                j.x + this.rnd() - 0.5,
+                j.y + 0.3,
+                j.z + this.rnd() - 0.5,
+                1,
+                ['#bff4f4', '#ffffff'],
+                { fart: 0.4, opp: 1.6, s: 0.12, liv: 1, g: 0.5, glo: true }
+            );
+    }
+    private maks() {
+        const el = this.s.sp.xp.slaas;
+        return (
+            60 +
+            Math.round((Math.min(99, 1 + Math.log((el * 0.1) / 25 + 1) / Math.log(1.1)) / 99) * 60)
+        );
+    }
+    /** Hullene fnyser etter tur. Står du over når det skjer, blir du kastet til værs. */
+    private trykket(k: number) {
+        const t = (this.s.naa + k * 2.3) % 6.9;
+        return t < 1.5 ? 1 : t > 5.9 ? (t - 5.9) * 0.4 : 0;
+    }
+    private damp(a: Aktiv, dt: number) {
+        const s = this.s,
+            j = s.jeg;
+        a.merker.forEach((p, k) => {
+            const n = this.trykket(k);
+            if (n < 1) return;
+            if (this.rnd() < dt * 40)
+                s.effekter.sprut(p[0], p[1] + 0.4, p[2], 2, ['#ffffff', '#ffd9c4'], {
+                    fart: 1.2,
+                    opp: 15,
+                    s: 0.3,
+                    liv: 0.9,
+                    g: 5,
+                });
+            if (Math.hypot(p[0] - j.x, p[2] - j.z) < 1.5 && j.y < p[1] + 8.5 && j.y > p[1] - 1.5) {
+                if (j.vy < 9) lyd('damp', 0.7);
+                j.vy = Math.max(j.vy, 12.5);
+                j.luft = Math.max(j.luft, 0.1);
+            }
+        });
+    }
+
+    /* ---------- det du kan gjøre der du står ---------- */
+    bruk(): Bruk {
+        const s = this.s,
+            j = s.jeg,
+            ved = (p: P3, d: number, h = 1.7) =>
+                Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+        for (const a of this.aktive) {
+            if (a.d > 60) continue;
+            const g = a.gate;
+            if (g?.baerer) {
+                const p = a.merker[0];
+                return ved(p, 2.8, 3)
+                    ? { tekst: 'Sett steinen på plass', gjor: () => this.settStein(a) }
+                    : { tekst: 'Legg fra deg steinen', gjor: () => this.leggStein(a) };
+            }
+            if (this.harKiste(a) && !harGjort(s.sp, a.f, KISTE) && ved(a.kiste!, 2.1))
+                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
+            if (g && a.f.slag === 'steinring' && !this.lost(a) && ved([g.x, g.y, g.z], 2.1, 2.5))
+                return {
+                    tekst: 'Løft steinen',
+                    gjor: () => {
+                        g.baerer = true;
+                        lyd('stein', 0.6);
+                        s.kamera.stot(0.05);
+                    },
+                };
+            if (g && a.f.slag === 'ildskaaler' && !this.lost(a)) {
+                const i = a.merker.findIndex((p, k) => !(g.trinn & (1 << k)) && ved(p, 2.1, 2.6));
+                if (i >= 0)
+                    return antall(s.sp.sekk, 'tre')
+                        ? {
+                              tekst: 'Tenn skåla (1 tre)',
+                              gjor: () => {
+                                  ta(s.sp.sekk, 'tre', 1);
+                                  s.tavle.endret();
+                                  this.tenn(a, i);
+                              },
+                          }
+                        : { tekst: 'Du trenger tre', gjor: () => lyd('nei') };
+            }
+            if (g && a.f.slag === 'klokker') {
+                const k = a.merker.findIndex((p) => ved(p, 2, 2.6));
+                if (k >= 0) return { tekst: 'Ring med klokka', gjor: () => this.ringKlokke(a, k) };
+            }
+            if (
+                a.f.slag === 'bronn' &&
+                a.d < 9 &&
+                ved([a.f.x, a.f.y, a.f.z], 2.7, 2.5) &&
+                s.naa - this.brukt > 3
+            )
+                return s.sp.penger > 0
+                    ? { tekst: 'Kast en mynt i brønnen', gjor: () => this.kastMynt(a) }
+                    : { tekst: 'Du har ingen mynt å kaste', gjor: () => lyd('nei') };
+            if (
+                a.f.slag === 'runeport' &&
+                ved([a.f.x, a.f.y, a.f.z], 2.2, 2.5) &&
+                s.naa - this.portTid > 4
+            )
+                return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
+        }
+        return null;
+    }
+    private leggStein(a: Aktiv) {
+        const g = a.gate!,
+            j = this.s.jeg;
+        g.baerer = false;
+        g.x = j.x + Math.sin(j.r) * 1.2;
+        g.z = j.z + Math.cos(j.r) * 1.2;
+        g.y = bakke(g.x, g.z);
+        lyd('fall', 0.4);
+    }
+    private settStein(a: Aktiv) {
+        a.gate!.baerer = false;
+        lyd('fall', 0.9);
+        lyd('stein', 0.8);
+        this.s.kamera.stot(0.25);
+        const p = a.merker[0];
+        this.s.effekter.sprut(p[0], p[1] + 0.2, p[2], 20, ['#cbb68f', '#a99f8f'], {
+            fart: 4,
+            opp: 3,
+            s: 0.2,
+            liv: 0.8,
+        });
+        this.los_(a);
+    }
+    private kastMynt(a: Aktiv) {
+        const s = this.s,
+            [x, y, z] = a.merker[0];
+        this.brukt = s.naa;
+        s.sp.penger -= 1;
+        s.tavle.endret();
+        lyd('mynt', 0.5);
+        setTimeout(() => {
+            if (s.hule) return;
+            lyd('skvulp', 0.5);
+            s.effekter.sprut(x, y + 0.3, z, 14, ['#9fd8e8', '#ffffff'], {
+                fart: 2,
+                opp: 6,
+                s: 0.12,
+                liv: 0.8,
+            });
+            const h = Math.random();
+            if (h < 0.12) s.faPenger(12, x, y + 1.2, z);
+            else if (h < 0.4) s.faPenger(1 + Math.floor(Math.random() * 3), x, y + 1.2, z);
+            else if (h < 0.52) s.slippTing('urt', 1, x, y + 1, z);
+            else s.tavle.si('Du hører et lite plask langt der nede.', 'vanlig');
+        }, 700);
+    }
+    /** Runeportene henger sammen to og to, tvers over Tåkelandet. */
+    private gjennom(a: Aktiv) {
+        const s = this.s;
+        let til: Funn | null = null,
+            best = 1e9;
+        for (const f of funnRundt(a.f.x, a.f.z, 2600)) {
+            const d = Math.hypot(f.x - a.f.x, f.z - a.f.z);
+            if (f.slag === 'runeport' && d > 420 && d < best) {
+                best = d;
+                til = f;
+            }
+        }
+        if (!til) return void lyd('nei');
+        this.portTid = s.naa;
+        const sprut = () => {
+            const j = s.jeg;
+            for (let k = 0; k < 3; k++)
+                s.effekter.sprut(
+                    j.x,
+                    j.y + 0.5 + k * 0.6,
+                    j.z,
+                    22,
+                    ['#c9b0ff', '#8fe0ff', '#ffffff'],
+                    { fart: 6, opp: 3, s: 0.18, liv: 1.1, g: 1, glo: true }
+                );
+        };
+        sprut();
+        lyd('frys');
+        lyd('lur', 0.4);
+        s.flyttTil(til.x + Math.sin(til.r) * 1.6, til.z + Math.cos(til.r) * 1.6, til.r);
+        s.varm();
+        this.sjekk = 0;
+        this.finn();
+        sprut();
+        s.tavle.nyttSted(til.navn, 'Porten førte deg hit');
+    }
+
+    /* ---------- kartet og de andre delene av spillet ---------- */
+    /** Alt eleven har funnet. Kartet tegner dette. */
+    kjente() {
+        return (this.kjenteListe ??= Object.keys(this.s.sp.gjort).flatMap((k) => {
+            if (!k.startsWith('funn:') || !(this.s.sp.gjort[k] & SETT)) return [];
+            const f = funnMed(k.slice(5));
+            return f ? [{ x: f.x, z: f.z, slag: f.slag, navn: f.navn }] : [];
+        }));
+    }
+    /** Det nærmeste av ett slag, eller av alle. Til prøving og til hint. */
+    finnNaermeste(slag?: Funnslag, langt = 9000) {
+        const { x, z } = this.s.jeg;
+        return funnRundt(x, z, langt)
+            .filter((f) => !slag || f.slag === slag)
+            .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0] as
+            Funn | undefined;
+    }
+
+    /* ---------- tegning ---------- */
+    private gloen(x: number, y: number, z: number, s: number, c: T.Color, styrke = 1) {
+        const k = this.s.kamera.c.position;
+        this.glo.legg(
+            x,
+            y,
+            z,
+            Math.atan2(k.x - x, k.z - z),
+            s,
+            -Math.atan2(k.y - y, Math.hypot(k.x - x, k.z - z)),
+            0,
+            F.copy(c).multiplyScalar(styrke)
+        );
+    }
+    tegn(dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            t = felles.tid.value,
+            natt = felles.natt.value,
+            alle = [
+                this.kasse,
+                this.lokk,
+                this.fro,
+                this.soyle,
+                this.glo,
+                this.flamme,
+                this.los,
+                this.klokke,
+                this.ring,
+                this.vann,
+                this.royk,
+                ...this.roter.values(),
+            ];
+        void dt;
+        if (s.hule) return;
+        for (const m of alle) m.tom();
+        for (const a of this.aktive) {
+            const f = a.f,
+                d = a.d;
+            if (a.mal.roter) {
+                const q = a.mal.roter;
+                let m = this.roter.get(f.slag);
+                if (!m) {
+                    m = new Mange(
+                        s.ute,
+                        q.geo,
+                        12,
+                        f.slag === 'fyr' ? this.lysmat : this.mat,
+                        f.slag !== 'fyr'
+                    );
+                    this.roter.set(f.slag, m);
+                }
+                const [x, y, z] = this.punkt(a, q.plass),
+                    v = t * q.fart + f.fro;
+                if (f.slag !== 'fyr')
+                    m.legg(x, y, z, f.r + (q.akse === 'y' ? v : 0), 1, 0, q.akse === 'z' ? v : 0);
+                else if (natt > 0.05)
+                    m.legg(x, y, z, v, 1, 0, 0, F.copy(GULL).multiplyScalar(natt * 0.22));
+            }
+            // Kista, med lys over seg til du har åpnet den.
+            if (this.harKiste(a) && d < 260) {
+                const [x, y, z] = a.kiste!,
+                    tatt = harGjort(s.sp, f, KISTE),
+                    p = jevn(a.poff, 0, 0.45),
+                    st = p * (1 + 0.28 * Math.sin(p * Math.PI)),
+                    v = a.lokk,
+                    aapen = 1.95 * (1 - (1 - v) ** 3) + Math.sin(v * 9) * 0.12 * (1 - v);
+                F.set(TRESLAG[f.land]);
+                this.kasse.legg(x, y, z, a.kisteR, st, 0, 0, F);
+                this.lokk.legg(
+                    x - Math.sin(a.kisteR) * 0.41 * st,
+                    y + 0.66 * st,
+                    z - Math.cos(a.kisteR) * 0.41 * st,
+                    a.kisteR,
+                    st,
+                    -aapen,
+                    0,
+                    F
+                );
+                if (!tatt) {
+                    const k = klem((d - 3) / 9, 0.25, 1) * (0.5 + 0.35 * natt);
+                    this.soyle.legg(
+                        x,
+                        y + 0.5,
+                        z,
+                        t * 0.4,
+                        [1.1, 11 + d * 0.06, 1.1],
+                        0,
+                        0,
+                        F.copy(GULL).multiplyScalar(k * (0.85 + 0.15 * Math.sin(t * 2 + f.fro)))
+                    );
+                    this.gloen(x, y + 0.6, z, 3.4, GULL, 0.34 + 0.2 * natt);
+                    if (d < 70)
+                        for (let q = 0; q < 4; q++) {
+                            const u = (t * 0.35 + q * 0.25) % 1;
+                            this.gloen(
+                                x + Math.sin(q * 2.2 + t * 0.7) * 0.7,
+                                y + 0.4 + u * 2.6,
+                                z + Math.cos(q * 2.9 + t * 0.6) * 0.7,
+                                0.32 * (1 - u),
+                                GULL,
+                                1.2
+                            );
+                        }
+                } else if (v < 1) this.gloen(x, y + 0.9, z, 5 * (1 - v), GULL, 1);
+            }
+            if (d < 150 && this.harFro(a)) {
+                const [x, y, z] = a.fro!,
+                    h = Math.sin(t * 2.1 + f.fro) * 0.12;
+                this.fro.legg(x, y + h, z, t * 1.1, 1);
+                this.gloen(x, y + h, z, 1.7 + 0.25 * Math.sin(t * 3), GRONN, 0.62);
+                for (let q = 0; q < 2; q++) {
+                    const u = (t * 0.4 + q * 0.5) % 1;
+                    this.gloen(
+                        x + Math.sin(t + q * 3) * 0.4,
+                        y + h + u * 0.9,
+                        z + Math.cos(t + q * 3) * 0.4,
+                        0.22 * (1 - u),
+                        GRONN,
+                        1.4
+                    );
+                }
+            }
+            if (d < 330)
+                for (const [x0, y0, z0, r] of a.mal.vann) {
+                    const [x, y, z] = this.punkt(a, [x0, y0, z0]);
+                    this.vann.legg(
+                        x,
+                        y,
+                        z,
+                        0,
+                        [r, 1, r],
+                        0,
+                        0,
+                        F.set(f.slag === 'kilde' ? '#55d6d2' : '#4aa6b8')
+                    );
+                }
+            if (d < 420) this.tegnRoyk(a, t);
+            if (d < 170) {
+                for (const p of a.mal.baal) {
+                    if (f.slag === 'damphull') continue;
+                    const [x, y, z] = this.punkt(a, p);
+                    this.ild(x, y - 0.2, z, 1, t);
+                }
+                if (natt > 0.05)
+                    for (const p of a.mal.lys) {
+                        const [x, y, z] = this.punkt(a, p);
+                        this.gloen(
+                            x,
+                            y,
+                            z,
+                            f.land === 'taake' ? 3.6 : 2.6,
+                            f.land === 'taake' ? TAAKE : GULL,
+                            natt * 0.42
+                        );
+                    }
+            }
+            if (a.gate && d < 190) this.tegnGate(a, t);
+            if (f.slag === 'runeport' && d < 200) {
+                const [x, y, z] = this.punkt(a, [0, 3.1, 0]);
+                this.gloen(x, y, z, 8.5 + Math.sin(t * 1.7) * 0.6, TAAKE, 0.34 + 0.16 * natt);
+            }
+        }
+        // Steinen du bærer, over hodet.
+        const b = this.aktive.find((a) => a.gate?.baerer);
+        if (b)
+            this.los.legg(
+                j.x,
+                j.y + 1.75 + Math.abs(Math.sin(j.fase)) * 0.06 * j.fart,
+                j.z,
+                j.r + 1.57,
+                1
+            );
+        for (const m of alle) {
+            m.ferdig();
+            m.m.visible = m.m.count > 0;
+        }
+    }
+    private ild(x: number, y: number, z: number, s: number, t: number) {
+        const u = Math.sin(t * 13 + x) * 0.07 + Math.sin(t * 21 + z) * 0.05;
+        this.flamme.legg(
+            x,
+            y,
+            z,
+            t * 2,
+            [s * (1 - u), s * (1.08 + u * 2), s * (1 - u)],
+            Math.sin(t * 7 + z) * 0.08,
+            Math.cos(t * 6 + x) * 0.08
+        );
+        this.gloen(x, y + 0.5 * s, z, 3.6 * s, GULL, 0.36 + 0.3 * felles.natt.value);
+    }
+    private tegnRoyk(a: Aktiv, t: number) {
+        a.mal.royk.forEach((q, i) => {
+            const [x, y, z] = this.punkt(a, q.p),
+                damp = a.f.slag === 'damphull' ? this.trykket(i) : 0,
+                hoy = (damp ? 11 : a.f.slag === 'leir' ? 17 : 5) * q.stor,
+                n = a.d < 160 ? 8 : 5,
+                fart = damp ? 0.6 : 0.16;
+            if (a.f.slag === 'damphull' && !damp) return;
+            for (let k = 0; k < n; k++) {
+                const u = (t * fart + k / n + i * 0.3) % 1;
+                this.royk.legg(
+                    x + u * u * 2.6 * q.stor + Math.sin(k * 2.1 + u * 4) * 0.25,
+                    y + u * hoy,
+                    z + Math.cos(k * 1.7 + u * 3) * 0.25,
+                    k,
+                    q.stor * (0.24 + u * 0.95) * Math.min(1, u * 7) * (1 - jevn(u, 0.6, 1)) + 0.001,
+                    u * 2,
+                    0,
+                    F.set(q.c)
+                );
+            }
+        });
+    }
+    private tegnGate(a: Aktiv, t: number) {
+        const g = a.gate!,
+            s = this.s,
+            lost = this.lost(a);
+        switch (a.f.slag) {
+            case 'steinring': {
+                const [x, y, z] = a.merker[0];
+                if (lost) this.los.legg(x, y + 1.15, z, a.f.r, 1, -1.45);
+                else {
+                    if (!g.baerer) {
+                        this.los.legg(g.x, g.y, g.z, a.f.fro, 1);
+                        this.gloen(g.x, g.y + 0.6, g.z, 2.6 + 0.3 * Math.sin(t * 2.4), GULL, 0.5);
+                    }
+                    this.gloen(
+                        x,
+                        y + 0.35,
+                        z,
+                        2.4 + 0.5 * Math.sin(t * 2.4),
+                        GULL,
+                        g.baerer ? 0.95 : 0.42
+                    );
+                }
+                break;
+            }
+            case 'klokker':
+                a.merker.forEach(([x, y, z], i) => {
+                    const d = s.naa - (g.tid[i] ?? -99),
+                        v =
+                            d < 11
+                                ? Math.sin(d * 5.2) * 0.75 * Math.exp(-d * 0.22)
+                                : Math.sin(t * 1.1 + i * 2) * 0.04;
+                    this.klokke.legg(x, y + 0.87, z, a.f.r + i * 2.094, 1, v);
+                    if (d < 11 && !lost) this.gloen(x, y, z, 2.6, GULL, 0.75 * (1 - d / 11));
+                });
+                break;
+            case 'heller':
+                a.merker.forEach(([x, y, z], i) => {
+                    if (i < g.trinn || lost) {
+                        this.gloen(x, y + 0.35, z, 3, F.set('#9fe8ff').clone(), lost ? 0.35 : 0.8);
+                    }
+                });
+                break;
+            case 'ildskaaler':
+                a.merker.forEach(([x, y, z], i) => {
+                    if (lost || g.trinn & (1 << i)) this.ild(x, y - 0.05, z, 1.25, t + i);
+                });
+                break;
+            case 'lyktemann':
+                if (!lost) {
+                    this.gloen(
+                        g.x,
+                        g.y,
+                        g.z,
+                        2.1 + 0.3 * Math.sin(t * 7),
+                        F.set('#7fd8ff').clone(),
+                        1
+                    );
+                    this.gloen(g.x, g.y, g.z, 0.7, F.set('#ffffff').clone(), 1);
+                } else {
+                    const [x, y, z] = this.punkt(a, [1, 3, 0.1]);
+                    this.gloen(x, y, z, 2.4, F.set('#9fe8ff').clone(), 0.7);
+                }
+                break;
+            case 'varde':
+                if (this.harFro(a))
+                    g.punkter.forEach(([x, y, z], i) => {
+                        if (i < g.trinn || (a.d > 120 && !g.trinn)) return;
+                        const n = g.punkter[Math.min(5, i + 1)],
+                            fra = i === 5 ? g.punkter[4] : [x, y, z],
+                            til = i === 5 ? [x, y, z] : n,
+                            neste = i === g.trinn;
+                        this.ring.legg(
+                            x,
+                            y,
+                            z,
+                            Math.atan2(til[0] - fra[0], til[2] - fra[2]),
+                            neste ? 1 + 0.06 * Math.sin(t * 5) : 0.92,
+                            0.12,
+                            t,
+                            F.set(neste ? '#ffd36b' : '#fff1c4')
+                        );
+                        if (neste) this.gloen(x, y, z, 6.5, GULL, 0.3);
+                    });
+                break;
+            default:
+                if (this.harFro(a) && g.punkter.length)
+                    // Sporene lyser opp i bølger, i den retningen du skal gå.
+                    g.punkter.forEach(([x, , z], i) => {
+                        const b = 0.32 + 0.68 * Math.max(0, Math.sin(t * 2.6 - i * 0.42)) ** 3;
+                        this.gloen(
+                            x,
+                            bakke(x, z) + 0.16,
+                            z,
+                            0.75,
+                            GRONN,
+                            b * (0.6 + 0.4 * felles.natt.value)
+                        );
+                    });
+        }
+    }
+    dispose() {
+        for (const m of [
+            ...this.naer.values(),
+            ...this.langt.values(),
+            ...this.roter.values(),
+            this.kasse,
+            this.lokk,
+            this.fro,
+            this.soyle,
+            this.glo,
+            this.flamme,
+            this.los,
+            this.klokke,
+            this.ring,
+            this.vann,
+            this.royk,
+        ]) {
+            m.m.geometry.dispose();
+            (m.m.material as T.Material).dispose();
+            m.m.dispose();
+        }
+        (this.glomat as T.MeshBasicMaterial).map?.dispose();
+        slettMaler();
+    }
+}
+const i = (l: Land) => LAND[l].navn.replace(/^./, (c) => c);
+void V;
+void vinkel;

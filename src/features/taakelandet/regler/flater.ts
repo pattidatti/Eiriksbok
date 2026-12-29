@@ -15,6 +15,8 @@ export type Flate = {
     y: number;
     stig?: number;
     rund?: boolean;
+    /** Flata kaster deg opp igjen med denne farten, i meter i sekundet. */
+    sprett?: number;
 };
 /** Noe du støter borti. Uten `y0` og `y1` er det i veien uansett hvor høyt du er. */
 export type Vegg = {

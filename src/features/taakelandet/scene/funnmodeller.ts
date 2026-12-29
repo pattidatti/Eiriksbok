@@ -1,0 +1,2935 @@
+// Modellene til severdighetene, og formene du kan klatre, stå og støte på.
+// Alt er bygd rundt origo. Nederste del går under bakken, så modellen tåler at lia er ujevn.
+
+import * as T from 'three';
+import type { Flate, Vegg } from '../regler/flater';
+import type { Funnslag } from '../regler/funn';
+import { bland, lagTilfeldig } from '../regler/tall';
+import { GLO, fro, ny, type Bygg } from './bygg';
+
+type P3 = [number, number, number];
+export type Mal = {
+    geo: T.BufferGeometry;
+    /** Noe som går rundt: vinger på mølla, lyset i fyret, steiner som svever. */
+    roter?: { geo: T.BufferGeometry; plass: P3; akse: 'z' | 'y'; fart: number };
+    flater: Flate[];
+    vegger: Vegg[];
+    /** Hvor kista står, og hvilken vei den vender. */
+    kiste?: [...P3, number];
+    /** Gjemmestedet til lysfrøet. */
+    fro?: P3;
+    /** Lykter lyser om kvelden, bål hele døgnet. */
+    lys: P3[];
+    baal: P3[];
+    /** Røyk eller damp: hvor, hvor mye og hvilken farge. */
+    royk: { p: P3; stor: number; c: string }[];
+    /** Runde vannflater: x, y, z og radius. */
+    vann: [...P3, number][];
+    /** Plassene som hører til en gåte. */
+    merker: P3[];
+};
+type Ut = Omit<Mal, 'geo' | 'roter'> & { roter?: Mal['roter'] };
+const nyUt = (): Ut => ({
+    flater: [],
+    vegger: [],
+    lys: [],
+    baal: [],
+    royk: [],
+    vann: [],
+    merker: [],
+});
+
+const TAU = Math.PI * 2,
+    STEIN = '#b9b2bd',
+    STEIN2 = '#9d95a6',
+    STEIN3 = '#cfc8cd',
+    MOSE = '#86ad4c',
+    MOSE2 = '#a5c45c',
+    TRE = '#a9764a',
+    TRE2 = '#7c5033',
+    TRE3 = '#5f3c28',
+    HALM = '#e6c069',
+    BEIN = '#f0e6d2',
+    BEIN2 = '#d9cbb2';
+
+/* ---------- byggesteinene ---------- */
+const V = new T.Vector3(),
+    A = new T.Vector3(),
+    B = new T.Vector3();
+/** En hogd stein: rund i grunnen, men med flater slått av. Kantene er myke. */
+export const berg = (fr: number, detalj = 1, hardt = 0.35, kutt = 9) => {
+    const g = new T.IcosahedronGeometry(1, detalj),
+        p = g.attributes.position,
+        r = lagTilfeldig(fr * 131 + 7),
+        plan: [T.Vector3, number][] = [];
+    for (let i = 0; i < kutt; i++)
+        plan.push([
+            new T.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(),
+            0.6 + r() * 0.26,
+        ]);
+    for (let i = 0; i < p.count; i++) {
+        V.fromBufferAttribute(p, i).normalize();
+        let t = 1;
+        for (const [n, c] of plan) {
+            const d = V.dot(n);
+            if (d > c) t = Math.min(t, c / d);
+        }
+        p.setXYZ(i, V.x * t, V.y * t, V.z * t);
+    }
+    return mykt(g, hardt);
+};
+/** Regner ut normaler som går jevnt over fra flate til flate. `hardt` 1 er kantete, 0 er helt mykt. */
+export const mykt = (g: T.BufferGeometry, hardt = 0.35) => {
+    const p = g.attributes.position,
+        n = new Float32Array(p.count * 3),
+        m = new Map<string, T.Vector3>(),
+        k = (i: number) =>
+            `${Math.round(p.getX(i) * 500)},${Math.round(p.getY(i) * 500)},${Math.round(p.getZ(i) * 500)}`,
+        fl: T.Vector3[] = [];
+    for (let i = 0; i < p.count; i += 3) {
+        V.fromBufferAttribute(p, i);
+        A.fromBufferAttribute(p, i + 1).sub(V);
+        B.fromBufferAttribute(p, i + 2).sub(V);
+        const f = A.clone().cross(B);
+        for (let q = 0; q < 3; q++) {
+            const s = m.get(k(i + q));
+            if (s) s.add(f);
+            else m.set(k(i + q), f.clone());
+        }
+        fl.push(f.normalize());
+    }
+    for (const v of m.values()) v.normalize();
+    for (let i = 0; i < p.count; i++) {
+        V.copy(m.get(k(i))!)
+            .lerp(fl[Math.floor(i / 3)], hardt)
+            .normalize();
+        n.set([V.x, V.y, V.z], i * 3);
+    }
+    g.setAttribute('normal', new T.BufferAttribute(n, 3));
+    return g;
+};
+/** Stein med mose på toppen. */
+const steinen = (
+    b: Bygg,
+    fr: number,
+    x: number,
+    y: number,
+    z: number,
+    s: P3,
+    c = STEIN,
+    mose = 0.62,
+    ry = 0,
+    rx = 0,
+    d = 1
+) => {
+    const topp = y + s[1] * mose;
+    return b.legg(
+        berg(fr, d),
+        (a, h, e) => (h > topp + Math.sin(a * 2.3 + e * 1.7) * 0.12 * s[1] ? MOSE : c),
+        x,
+        y,
+        z,
+        rx,
+        ry,
+        0,
+        s
+    );
+};
+/** En stang mellom to punkter. */
+const stang = (b: Bygg, a: P3, c: P3, r0: number, r1: number, n: number, f: string) => {
+    const dx = c[0] - a[0],
+        dy = c[1] - a[1],
+        dz = c[2] - a[2],
+        l = Math.hypot(dx, dy, dz) || 1e-3;
+    return b.ror(
+        r1,
+        r0,
+        l * 1.03,
+        n,
+        f,
+        (a[0] + c[0]) / 2,
+        (a[1] + c[1]) / 2,
+        (a[2] + c[2]) / 2,
+        Math.acos(dy / l),
+        Math.atan2(dx, dz)
+    );
+};
+/** Et tau som henger litt mellom to punkter. Gir tilbake punktene langs tauet. */
+const tau = (b: Bygg, a: P3, c: P3, heng: number, n: number, r = 0.035, f = '#c9a878') => {
+    const p: P3[] = [];
+    for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        p.push([
+            bland(a[0], c[0], t),
+            bland(a[1], c[1], t) - Math.sin(t * Math.PI) * heng,
+            bland(a[2], c[2], t),
+        ]);
+    }
+    for (let i = 0; i < n; i++) stang(b, p[i], p[i + 1], r, r, 4, f);
+    return p;
+};
+const paa = (a: number, d: number): [number, number] => [Math.sin(a) * d, Math.cos(a) * d];
+/** En liten hengende lykt. */
+const lykta = (b: Bygg, ut: Ut, x: number, y: number, z: number, s = 1) => {
+    b.boks(0.22 * s, 0.26 * s, 0.22 * s, GLO, x, y, z);
+    b.kjegle(0.24 * s, 0.2 * s, 4, '#4a2d22', x, y + 0.22 * s, z, 0, 0.785);
+    b.boks(0.27 * s, 0.05 * s, 0.27 * s, '#4a2d22', x, y - 0.15 * s, z);
+    ut.lys.push([x, y, z]);
+};
+/** Trapp som går rundt noe rundt. Trinnene er en skråning å gå på. */
+const vindeltrapp = (
+    b: Bygg,
+    ut: Ut,
+    o: {
+        inn: number;
+        bredde: number;
+        y0: number;
+        y1: number;
+        a0: number;
+        runder: number;
+        n: number;
+        c: (i: number) => string;
+        tykk?: number;
+        hull?: number[];
+        fas?: number;
+    }
+) => {
+    const R = o.inn + o.bredde / 2,
+        steg = (o.runder * TAU) / o.n,
+        l = R * steg,
+        h = (o.y1 - o.y0) / o.n;
+    for (let i = 0; i < o.n; i++) {
+        if (o.hull?.includes(i)) continue;
+        const a = o.a0 + (i + 0.5) * steg,
+            [x, z] = paa(a, R),
+            y = o.y0 + (i + 1) * h;
+        b.fas(o.fas ?? 0).boks(
+            o.bredde,
+            o.tykk ?? 0.26,
+            l * 1.16,
+            o.c(i),
+            x,
+            y - (o.tykk ?? 0.26) / 2,
+            z,
+            0,
+            a + Math.PI / 2,
+            0
+        );
+        ut.flater.push({
+            x,
+            z,
+            r: a + Math.PI / 2,
+            hl: o.bredde / 2,
+            hb: l * 0.56,
+            y: y - h,
+            stig: h * 1.05,
+        });
+    }
+    b.fas(0);
+};
+const gulv = (ut: Ut, x: number, z: number, hl: number, hb: number, y: number, r = 0, stig = 0) =>
+    ut.flater.push({ x, z, r, hl, hb, y, stig });
+const plate = (ut: Ut, x: number, z: number, rad: number, y: number) =>
+    ut.flater.push({ x, z, r: 0, hl: rad, hb: rad, y, rund: true });
+const vegg = (
+    ut: Ut,
+    x: number,
+    z: number,
+    hl: number,
+    hb: number,
+    y0: number,
+    y1: number,
+    r = 0
+) => ut.vegger.push({ x, z, hl, hb, r, y0, y1 });
+const stolpe = (ut: Ut, x: number, z: number, rad: number, y0: number, y1: number) =>
+    ut.vegger.push({ x, z, hl: rad, hb: rad, r: 0, y0, y1, rund: true });
+/** Et mykt løvtak av runde klumper, lyst på toppen og mørkt inni. */
+const krone = (
+    b: Bygg,
+    r: () => number,
+    n: number,
+    x: number,
+    y: number,
+    z: number,
+    bred: number,
+    hoy: number,
+    f: [string, string, string]
+) => {
+    for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + r(),
+            d = Math.sqrt((i + 0.4) / n) * bred,
+            h = (1 - (d / bred) ** 2) * hoy * (0.5 + r() * 0.5),
+            s = bred * (0.34 + r() * 0.16);
+        b.kule(
+            s,
+            (_, q) => (q > y + hoy * 0.75 ? f[2] : q > y + hoy * 0.3 ? f[1] : f[0]),
+            x + Math.sin(a) * d,
+            y + h,
+            z + Math.cos(a) * d,
+            r() * 3,
+            r() * 3,
+            0,
+            [1, 0.78, 1],
+            i % 3 === 0 ? 2 : 1
+        );
+    }
+};
+const toppkrans = (
+    b: Bygg,
+    R: number,
+    y: number,
+    n: number,
+    c: string,
+    borte: (i: number) => boolean
+) => {
+    for (let i = 0; i < n; i++) {
+        if (borte(i)) continue;
+        const a = (i / n) * TAU,
+            [x, z] = paa(a, R);
+        b.boks(0.8, 0.75 + (i % 3) * 0.12, 0.5, c, x, y + 0.36, z, 0, a, (i % 2) * 0.04);
+    }
+};
+
+/* ---------- Dalen og ellers ---------- */
+const taarn = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(41),
+        R = 2.7,
+        H = 8.8;
+    b.ror(R * 0.98, R * 1.12, H + 2.5, 18, STEIN, 0, H / 2 - 1.25, 0);
+    b.ror(R * 1.22, R * 1.34, 3.2, 18, STEIN2, 0, -1.05, 0);
+    b.ror(R * 1.1, R * 1.02, 0.36, 18, STEIN3, 0, H - 0.1, 0);
+    b.ror(R * 1.1, R * 1.1, 0.12, 18, '#b99b78', 0, H + 0.1, 0);
+    // Løse steiner i muren, så den ser lagt ut for hånd.
+    for (let i = 0; i < 64; i++) {
+        const a = r() * TAU,
+            y = 0.5 + r() * (H - 1),
+            k = R * (1.12 - 0.14 * ((y + 2.5) / (H + 2.5))),
+            [x, z] = paa(a, k - 0.06);
+        b.boks(
+            0.5 + r() * 0.5,
+            0.3 + r() * 0.12,
+            0.24,
+            [STEIN2, STEIN3, '#aca4b2', '#c4b9b4'][i % 4],
+            x,
+            y,
+            z,
+            0,
+            a
+        );
+    }
+    toppkrans(b.fas(0.07), R * 1.0, H + 0.14, 13, STEIN2, (i) => i > 3 && i < 8);
+    b.fas(0);
+    // Steinene som falt ned, ligger ved foten.
+    for (let i = 0; i < 7; i++) {
+        const [x, z] = paa(3.6 + i * 0.27, 4.9 + r() * 1.8);
+        steinen(b, i + 3, x, 0.12, z, [0.5 + r() * 0.35, 0.42, 0.5], STEIN2, 0.5, r() * 3);
+    }
+    vindeltrapp(b, ut, {
+        inn: R * 1.02,
+        bredde: 1.35,
+        y0: 0,
+        y1: H + 0.1,
+        a0: 0.5,
+        runder: 1.32,
+        n: 24,
+        c: (i) => (i % 3 ? STEIN3 : STEIN),
+        tykk: 0.5,
+        hull: [15],
+    });
+    for (let i = 1; i < 24; i += 2) {
+        if (i === 15) continue;
+        const a = 0.5 + ((i + 0.5) * 1.32 * TAU) / 24,
+            [x, z] = paa(a, R * 1.08 + 0.35);
+        b.kjegle(0.42, 1, 5, STEIN2, x, ((i + 1) * (H + 0.1)) / 24 - 0.95, z, Math.PI, a);
+    }
+    // Døra er borte, og eføyen har tatt over.
+    b.boks(1.3, 2.2, 0.3, '#3b2c35', 0, 1, R * 1.04, 0.05);
+    b.fas(0.06)
+        .boks(1.9, 0.34, 0.5, STEIN3, 0, 2.25, R * 1.02)
+        .fas(0);
+    for (let i = 0; i < 26; i++) {
+        const a = 4.4 + Math.sin(i * 0.9) * 0.36 + r() * 0.24,
+            y = 0.2 + i * 0.27,
+            [x, z] = paa(a, R * 1.06 - y * 0.012);
+        b.kule(
+            0.28 + r() * 0.24,
+            i % 3 ? '#6d9a43' : '#8bb552',
+            x,
+            y,
+            z,
+            r(),
+            r(),
+            0,
+            [1, 0.8, 0.6],
+            1
+        );
+    }
+    for (const [a, y] of [
+        [2.5, 4.4],
+        [5.6, 6.2],
+    ]) {
+        const [x, z] = paa(a, R * 1.03);
+        b.boks(0.5, 0.95, 0.24, '#3b2c35', x, y, z, 0, a);
+        b.boks(0.72, 0.16, 0.34, STEIN3, x, y - 0.55, z, 0, a);
+    }
+    stang(b, [0.9, H, -1.4], [0.8, H + 3.6, -1.5], 0.07, 0.05, 6, TRE2);
+    b.boks(0.05, 0.8, 1.25, '!#ffffff', 0.8, H + 3.05, -0.86, 0, 0, 0.06);
+    b.boks(0.05, 0.42, 0.7, '!#f2e2d2', 0.8, H + 2.9, 0.02, 0.3, 0, 0.1);
+    stolpe(ut, 0, 0, R * 1.02, -3, H + 0.1);
+    plate(ut, 0, 0, R * 1.1, H + 0.16);
+    ut.kiste = [0.1, H + 0.16, -0.7, 0];
+    ut.fro = [paa(2.2, 6.2)[0], 0.5, paa(2.2, 6.2)[1]];
+    ut.fro = [-1.9, H + 0.95, -1.5];
+};
+const steinring = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(17),
+        R = 6.2;
+    b.ror(R + 1.1, R + 1.6, 0.3, 28, '#a9a98a', 0, 0.02, 0);
+    b.ror(R - 1.2, R - 1.2, 0.1, 28, '#c3bba8', 0, 0.2, 0);
+    // Åtte står. Den niende er borte, og hullet lyser svakt.
+    for (let i = 1; i < 9; i++) {
+        const a = (i / 9) * TAU,
+            [x, z] = paa(a, R),
+            h = 2.5 + r() * 0.9,
+            l = 0.62 + r() * 0.12;
+        b.legg(
+            berg(i + 20, 1, 0.4, 7),
+            (_, y) => (y < 0.4 ? MOSE : i % 2 ? STEIN : STEIN2),
+            x,
+            h * 0.42,
+            z,
+            (r() - 0.5) * 0.12,
+            a,
+            (r() - 0.5) * 0.12,
+            [l, h * 0.68, 0.42]
+        );
+        // Runer som lyser om natta.
+        for (let k = 0; k < 3; k++)
+            b.boks(
+                0.07,
+                0.24,
+                0.05,
+                GLO,
+                x - Math.sin(a) * 0.41 + Math.cos(a) * (k - 1) * 0.16,
+                h * 0.5 + (k % 2) * 0.16,
+                z - Math.cos(a) * 0.41 - Math.sin(a) * (k - 1) * 0.16,
+                0,
+                a,
+                k * 0.5 - 0.5
+            );
+        vegg(ut, x, z, l * 0.9, 0.4, -1, h * 1.08, a);
+        plate(ut, x, z, 0.55, h * 1.06);
+    }
+    for (const i of [3, 6]) {
+        const a = ((i + 0.5) / 9) * TAU,
+            [x, z] = paa(a, R * 0.985);
+        b.fas(0.12).boks(4.9, 0.55, 0.85, STEIN3, x, 3.35, z, 0, a, 0.015).fas(0);
+        gulv(ut, x, z, 2.4, 0.42, 3.62, a);
+    }
+    b.fas(0.1)
+        .boks(2.3, 0.3, 1.35, STEIN3, 0, 0.72, 0)
+        .boks(1.7, 0.5, 0.9, STEIN2, 0, 0.36, 0)
+        .fas(0);
+    gulv(ut, 0, 0, 1.15, 0.68, 0.87);
+    vegg(ut, 0, 0, 1.05, 0.6, -1, 0.87);
+    b.ror(0.85, 0.95, 0.12, 14, '#5b4a55', 0, 0.24, R);
+    b.ror(0.62, 0.62, 0.13, 14, '#3f3140', 0, 0.25, R);
+    ut.merker.push([0, 0.2, R]);
+    ut.kiste = [0, 0.88, 0, 0];
+    ut.fro = [paa(((3.5 + 0) / 9) * TAU, R * 0.985)[0], 4, paa((3.5 / 9) * TAU, R * 0.985)[1]];
+};
+/** Den løse steinen som hører hjemme i ringen. */
+export const losStein = () =>
+    ny()
+        .legg(berg(29, 1, 0.4, 7), STEIN3, 0, 0.34, 0, 1.45, 0.4, 0, [0.5, 1.25, 0.36])
+        .boks(0.07, 0.05, 0.24, GLO, 0.1, 0.72, 0.1, 0, 0.4)
+        .boks(0.07, 0.05, 0.24, GLO, -0.1, 0.71, 0.2, 0, 0.9)
+        .geo(0.15);
+const molle = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(8);
+    b.ror(2.55, 3, 5.4, 18, STEIN, 0, 0.7, 0);
+    for (let i = 0; i < 34; i++) {
+        const a = r() * TAU,
+            y = 0.3 + r() * 2.8,
+            [x, z] = paa(a, 2.86 - y * 0.085);
+        b.boks(0.6 + r() * 0.4, 0.32, 0.2, i % 2 ? STEIN2 : STEIN3, x, y, z, 0, a);
+    }
+    // Balkongen rundt, med rekkverk.
+    b.ror(3.9, 3.9, 0.2, 20, TRE, 0, 3.36, 0);
+    b.ror(3.95, 3.95, 0.1, 20, TRE2, 0, 3.26, 0);
+    for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * TAU,
+            [x, z] = paa(a, 3.72);
+        if (i % 2 === 0)
+            stang(
+                b,
+                [...paa(a, 2.6), 0].slice(0, 1).concat([1.9, paa(a, 2.6)[1]]) as P3,
+                [x, 3.2, z],
+                0.09,
+                0.09,
+                5,
+                TRE2
+            );
+        if (i === 3 || i === 4) continue;
+        b.ror(0.055, 0.055, 0.95, 5, TRE2, x, 3.9, z);
+        const [x2, z2] = paa(((i + 1) / 16) * TAU, 3.72);
+        if (i !== 2) stang(b, [x, 4.3, z], [x2, 4.3, z2], 0.05, 0.05, 5, TRE);
+    }
+    // Kroppen: åtte sider, malt hvit og litt flasset.
+    b.ror(1.75, 2.45, 4.9, 8, '#f4e8d2', 0, 5.85, 0);
+    for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + 0.393;
+        stang(
+            b,
+            [paa(a, 2.46)[0], 3.42, paa(a, 2.46)[1]],
+            [paa(a, 1.77)[0], 8.3, paa(a, 1.77)[1]],
+            0.09,
+            0.08,
+            5,
+            TRE2
+        );
+    }
+    b.kule(1.95, '#c8573f', 0, 8.35, 0, 0, 0, 0, [1.04, 0.86, 1.04], 2);
+    b.ror(2.02, 2.06, 0.26, 16, TRE2, 0, 8.3, 0);
+    stang(b, [0, 8.7, 1], [0, 8.85, 2.75], 0.2, 0.17, 8, TRE3);
+    b.fas(0.05);
+    for (const [a, y, s] of [
+        [0.4, 6, 1],
+        [2.4, 5.4, 0.9],
+        [4.4, 6.4, 0.8],
+    ]) {
+        const [x, z] = paa(a, 2.12 - (y - 5.4) * 0.12);
+        b.boks(0.72 * s, 0.86 * s, 0.14, GLO, x, y, z, -0.14, a);
+        b.boks(0.95 * s, 0.14, 0.24, TRE2, x, y - 0.5 * s, z, 0, a);
+        b.boks(0.07, 0.86 * s, 0.18, TRE2, x, y, z, -0.14, a);
+    }
+    b.boks(1.25, 2.1, 0.2, TRE2, 0, 1.05, 2.86, -0.05);
+    b.boks(1.6, 0.22, 0.34, TRE, 0, 2.18, 2.84);
+    b.boks(1, 1.8, 0.24, '#8a5a38', 0, 1, 2.87, -0.05).fas(0);
+    vindeltrapp(b, ut, {
+        inn: 2.95,
+        bredde: 1.15,
+        y0: 0,
+        y1: 3.46,
+        a0: -0.55,
+        runder: 0.36,
+        n: 11,
+        c: (i) => (i % 2 ? TRE : '#b9865a'),
+        tykk: 0.14,
+    });
+    // Sekker og et hjul ved døra.
+    for (const [x, z, s] of [
+        [1.6, 3.5, 0.42],
+        [2.25, 3.2, 0.36],
+        [1.95, 3.35, 0.3],
+    ])
+        b.kule(s, '#e2cfa4', x, s * (s < 0.31 ? 2.4 : 0.8), z, 0, 0, 0, [1, 0.95, 0.85], 1);
+    b.legg(new T.TorusGeometry(0.75, 0.2, 7, 16), STEIN2, -2.5, 0.72, 2.4, -0.25, 0.7);
+    stolpe(ut, 0, 0, 2.65, -3, 3.3);
+    stolpe(ut, 0, 0, 2.15, 3.2, 8.4);
+    plate(ut, 0, 0, 3.9, 3.46);
+    plate(ut, 0, 0, 1.35, 9.85);
+    ut.kiste = [paa(3.4, 2.98)[0], 3.46, paa(3.4, 2.98)[1], 3.4];
+    ut.fro = [0, 10.7, 0];
+    ut.lys.push([0, 3, 3.6]);
+    const v = fro(3) && ny();
+    v.ror(0.3, 0.3, 0.5, 10, TRE3, 0, 0, 0.05, 1.5708).kule(
+        0.3,
+        '#c8573f',
+        0,
+        0,
+        0.34,
+        0,
+        0,
+        0,
+        1,
+        1
+    );
+    for (let i = 0; i < 4; i++) {
+        const a = (i * TAU) / 4,
+            c = Math.cos(a),
+            s = Math.sin(a),
+            q = (x: number, y: number): [number, number] => [x * c - y * s, x * s + y * c];
+        const [mx, my] = q(0, 2.7);
+        v.boks(0.16, 5.1, 0.14, TRE2, mx, my, 0, 0, 0, a);
+        for (let k = 0; k < 8; k++) {
+            const [x, y] = q(0.5, 1.1 + k * 0.56);
+            v.boks(0.98, 0.06, 0.07, TRE, x, y, 0.02, 0, 0, a);
+        }
+        for (const kx of [0.36, 0.7, 0.99]) {
+            const [x, y] = q(kx, 3.05);
+            v.boks(0.05, 4.1, 0.06, TRE, x, y, 0.03, 0, 0, a);
+        }
+        // Seil på to av vingene. De andre er slitt av vinden.
+        const [sx, sy] = q(0.54, i % 2 ? 3.7 : 3.05);
+        v.boks(
+            0.86,
+            i % 2 ? 2.4 : 3.9,
+            0.035,
+            i % 2 ? '#efe0c2' : '#fff4dd',
+            sx,
+            sy,
+            0.075,
+            0,
+            0,
+            a
+        );
+    }
+    ut.roter = { geo: v.geo(0), plass: [0, 8.84, 2.72], akse: 'z', fart: 0.55 };
+};
+const halmball = (b: Bygg, ut: Ut, x: number, z: number, s = 1, a = 0) => {
+    b.ror(0.85 * s, 0.85 * s, 1.35 * s, 16, HALM, x, 0.8 * s, z, 0, a, 1.5708);
+    for (const q of [-1, 1])
+        b.legg(
+            new T.TorusGeometry(0.5 * s, 0.05, 4, 16),
+            '#c99a45',
+            x + Math.cos(a) * 0.68 * s * q,
+            0.8 * s,
+            z - Math.sin(a) * 0.68 * s * q,
+            0,
+            a + 1.5708
+        );
+    vegg(ut, x, z, 0.66 * s, 0.7 * s, -1, 1.6 * s, a);
+    gulv(ut, x, z, 0.7 * s, 0.6 * s, 1.62 * s, a);
+};
+const gaard = (b: Bygg, ut: Ut) => {
+    const L = 7.6,
+        W = 5.4,
+        H = 2.9,
+        T_ = 2.5;
+    b.fas(0.08).boks(L + 0.3, 2.4, W + 0.3, STEIN2, 0, -0.75, -2);
+    b.fas(0.04).boks(L, H, W, '#b5493c', 0, H / 2 + 0.3, -2);
+    for (let i = 0; i <= 10; i++)
+        for (const s of [-1, 1])
+            b.boks(
+                0.1,
+                H,
+                0.08,
+                '#9c3b33',
+                -L / 2 + (i * L) / 10,
+                H / 2 + 0.3,
+                -2 + (s * W) / 2 + s * 0.02
+            );
+    for (const x of [-1, 1])
+        for (const z of [-1, 1])
+            b.boks(0.26, H + 0.1, 0.26, '#f4e8d2', (x * L) / 2, H / 2 + 0.3, -2 + (z * W) / 2);
+    b.fas(0).gavl(L - 0.1, W, T_, '#a94237', 0, H + 0.3, -2);
+    // Halmtaket går ut over veggene.
+    const hel = Math.atan2(T_, W / 2),
+        sl = Math.hypot(T_, W / 2) + 0.65;
+    for (const s of [-1, 1]) {
+        for (let k = 0; k < 4; k++)
+            b.fas(0.1).boks(
+                L + 1 - k * 0.04,
+                0.3,
+                sl / 3.6,
+                k % 2 ? '#d9b05a' : HALM,
+                0,
+                H + 0.42 + T_ - (Math.sin(hel) * (sl * (k + 0.5))) / 4 + 0.05 * k,
+                -2 + s * Math.cos(hel) * ((sl * (k + 0.5)) / 4),
+                s * hel,
+                0,
+                0
+            );
+        gulv(
+            ut,
+            0,
+            -2 + s * (W / 4 + 0.22),
+            L / 2 + 0.5,
+            W / 4 + 0.24,
+            H + 0.15,
+            s > 0 ? Math.PI : 0,
+            T_ + 0.45
+        );
+    }
+    b.fas(0.09).boks(L + 1.05, 0.26, 0.7, '#c1974a', 0, H + T_ + 0.55, -2);
+    b.boks(2, 2.3, 0.16, '#7d2f2a', 0, 1.45, -2 + W / 2 + 0.05);
+    b.boks(2.3, 0.2, 0.22, '#f4e8d2', 0, 2.66, -2 + W / 2 + 0.06);
+    for (const s of [-1, 1]) {
+        b.boks(0.18, 2.4, 0.2, '#f4e8d2', s * 1.07, 1.5, -2 + W / 2 + 0.08);
+        b.boks(0.14, 2.6, 0.1, '#f4e8d2', s * 0.5, 1.45, -2 + W / 2 + 0.16, 0, 0, s * 0.72);
+        b.boks(0.8, 0.8, 0.12, GLO, s * 2.6, 1.9, -2 + W / 2 + 0.03);
+        b.boks(1, 0.12, 0.2, '#f4e8d2', s * 2.6, 1.42, -2 + W / 2 + 0.06);
+        b.boks(0.09, 0.8, 0.16, '#f4e8d2', s * 2.6, 1.9, -2 + W / 2 + 0.06);
+    }
+    b.fas(0);
+    lykta(b, ut, 1.4, 2.5, 0.95);
+    vegg(ut, 0, -2, L / 2, W / 2, -2, H + 0.2);
+    vegg(ut, 0, -2, L / 2 - 0.2, W / 2 - 1.5, H, H + T_ - 0.6);
+    halmball(b, ut, -5, 0.2, 1, 0.3);
+    halmball(b, ut, -5.2, -1.9, 1.35, 1.35);
+    halmball(b, ut, 4.6, 2.6, 0.95, -0.7);
+    // Gjerdet rundt tunet, åpent mot sør.
+    const R = 10;
+    for (let i = 0; i < 26; i++) {
+        const a = 0.42 + (i / 26) * (TAU - 0.84),
+            a2 = 0.42 + ((i + 1) / 26) * (TAU - 0.84),
+            [x, z] = paa(a, R),
+            [x2, z2] = paa(a2, R);
+        b.ror(
+            0.08,
+            0.1,
+            1.9,
+            5,
+            TRE2,
+            x,
+            0.15,
+            z,
+            0.05 * Math.sin(i * 3),
+            0,
+            0.05 * Math.cos(i * 5)
+        );
+        for (const y of [0.45, 0.88])
+            stang(
+                b,
+                [x, y + Math.sin(i * 7) * 0.05, z],
+                [x2, y + Math.sin(i * 7 + 7) * 0.05, z2],
+                0.055,
+                0.045,
+                5,
+                i % 3 ? TRE : '#b98a5e'
+            );
+        vegg(
+            ut,
+            (x + x2) / 2,
+            (z + z2) / 2,
+            Math.hypot(x2 - x, z2 - z) / 2,
+            0.08,
+            -1,
+            1.05,
+            (a + a2) / 2
+        );
+    }
+    // Kjøkkenhagen: kål og gresskar på rad.
+    b.fas(0.08).boks(4.2, 0.24, 2.6, '#7a5238', 5.2, 0.05, -3.2, 0, 0.2).fas(0);
+    for (let i = 0; i < 12; i++) {
+        const x = 3.6 + (i % 4) * 1.05,
+            z = -4 + Math.floor(i / 4) * 0.8 - (i % 4) * 0.2;
+        if (i % 3)
+            b.kule(0.24, '#8fc25a', x, 0.3, z, 0, i, 0, [1, 0.75, 1], 1).kule(
+                0.13,
+                '#c4e07c',
+                x,
+                0.42,
+                z
+            );
+        else
+            b.kule(0.3, '#e8893a', x, 0.32, z, 0, i, 0, [1, 0.76, 1], 1).ror(
+                0.03,
+                0.04,
+                0.16,
+                4,
+                '#5d7a3a',
+                x,
+                0.58,
+                z
+            );
+    }
+    // Fugleskremselet.
+    stang(b, [7.2, -0.4, 0.4], [7.2, 1.9, 0.4], 0.06, 0.05, 5, TRE2);
+    stang(b, [6.4, 1.4, 0.4], [8, 1.45, 0.4], 0.05, 0.05, 5, TRE2);
+    b.kule(0.26, '#ecd9a8', 7.2, 1.95, 0.4, 0, 0, 0, 1, 1)
+        .kjegle(0.42, 0.42, 9, '#7c5033', 7.2, 2.28, 0.4, 0.1, 0, 0.12)
+        .fas(0.05)
+        .boks(0.8, 0.75, 0.28, '#5a83a8', 7.2, 1.2, 0.4)
+        .fas(0);
+    // Troa og vedstabelen.
+    b.fas(0.05)
+        .boks(1.9, 0.5, 0.7, TRE, -3.2, 0.32, 4.6, 0, 0.3)
+        .boks(1.6, 0.1, 0.46, '#6fb4c9', -3.2, 0.56, 4.6, 0, 0.3)
+        .fas(0);
+    vegg(ut, -3.2, 4.6, 0.95, 0.35, -1, 0.6, 0.3);
+    for (let i = 0; i < 9; i++)
+        b.ror(
+            0.17,
+            0.17,
+            1.1,
+            7,
+            i % 2 ? TRE : '#c49363',
+            3.1 + (i % 4) * 0.34 + (i > 3 ? 0.17 : 0) + (i > 6 ? 0.17 : 0),
+            0.18 + (i > 6 ? 0.6 : i > 3 ? 0.3 : 0),
+            1.2,
+            1.5708
+        );
+    ut.kiste = [0, 0, 7.2, 0];
+    ut.kiste = [-6.6, 0, -4.6, 0.8];
+    ut.fro = [0, H + T_ + 1.2, -2];
+    ut.royk.push({ p: [2.4, H + T_ + 1.5, -2.6], stor: 0.7, c: '#ffffff' });
+    b.fas(0.06)
+        .boks(0.8, 1.7, 0.8, STEIN, 2.4, H + T_ + 0.4, -2.9)
+        .boks(0.95, 0.2, 0.95, STEIN3, 2.4, H + T_ + 1.25, -2.9)
+        .fas(0);
+};
+const hultre = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(77),
+        BARK = '#8d6a4c',
+        BARK2 = '#73543d';
+    // Røttene står i ring rundt et rom du kan gå inn i.
+    for (let i = 1; i < 11; i++) {
+        const a = (i / 11) * TAU,
+            [x, z] = paa(a, 2.35),
+            [fx, fz] = paa(a + 0.1, 4.6 + r() * 1.2);
+        stang(
+            b,
+            [x * 1.12, -0.6, z * 1.12],
+            [x * 0.78, 5.2, z * 0.78],
+            0.95,
+            0.85,
+            9,
+            i % 2 ? BARK : BARK2
+        );
+        stang(b, [x * 1.1, 1.1, z * 1.1], [fx, -0.4, fz], 0.52, 0.16, 7, i % 2 ? BARK2 : BARK);
+        stolpe(ut, x, z, 0.78, -1, 5);
+    }
+    b.ror(2.15, 2.55, 2.2, 14, BARK, 0, 5.4, 0);
+    b.ror(1.5, 2.2, 3.6, 14, BARK, 0, 8, 0);
+    b.kule(1.1, BARK2, 0.5, 5.2, 2, 0, 0, 0, [1.5, 0.7, 0.7], 1);
+    stolpe(ut, 0, 0, 2.1, 4.4, 9.4);
+    b.ror(1.9, 1.9, 0.12, 14, '#5d4330', 0, 0.06, 0);
+    // Greinene bærer krona.
+    for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + 0.4,
+            [x, z] = paa(a, 4.6);
+        stang(b, [x * 0.18, 8.2, z * 0.18], [x, 11.6 + (i % 2), z], 0.62, 0.26, 7, BARK2);
+    }
+    krone(b, r, 15, 0, 10.8, 0, 7, 4.6, ['#5f8f3e', '#86b34a', '#b9d765']);
+    for (let i = 0; i < 6; i++) {
+        const [x, z] = paa(i * 1.05 + 0.9, 6.3);
+        b.kule(
+            1.7 + r() * 0.5,
+            (_, y) => (y > 11 ? '#8fba4e' : '#668f40'),
+            x,
+            10.6 + r(),
+            z,
+            r(),
+            r(),
+            0,
+            [1.1, 0.75, 1.1],
+            1
+        );
+    }
+    // Kjuker som trinn opp til et rede.
+    for (let i = 0; i < 9; i++) {
+        const a = 0.75 + i * 0.62,
+            y = 0.95 + i * 0.92,
+            k = y < 5 ? 3 - y * 0.06 : 2.75 - (y - 5) * 0.12,
+            [x, z] = paa(a, k);
+        b.ror(1.02, 0.5, 0.34, 12, i % 2 ? '#e39a5a' : '#d98548', x, y - 0.17, z);
+        b.ror(0.86, 1.02, 0.1, 12, '#f7d9a8', x, y + 0.02, z);
+        plate(ut, x, z, 0.98, y + 0.08);
+    }
+    const [nx, nz] = paa(0.75 + 9 * 0.62, 3.1);
+    stang(b, [nx * 0.3, 8.2, nz * 0.3], [nx * 1.15, 9, nz * 1.15], 0.55, 0.4, 8, BARK2);
+    b.ror(1.75, 1.3, 0.55, 14, '#a98552', nx, 9.3, nz);
+    b.legg(new T.TorusGeometry(1.6, 0.3, 7, 18), '#8c6a3f', nx, 9.6, nz, 1.5708);
+    for (let i = 0; i < 12; i++) {
+        const a = i * 0.52;
+        stang(
+            b,
+            [nx + Math.sin(a) * 1.4, 9.5, nz + Math.cos(a) * 1.4],
+            [nx + Math.sin(a + 0.8) * 2, 9.9, nz + Math.cos(a + 0.8) * 2],
+            0.05,
+            0.03,
+            4,
+            '#7a5a35'
+        );
+    }
+    for (const [x, z] of [
+        [0.5, -0.6],
+        [-0.5, -0.5],
+    ])
+        b.kule(0.32, '#cfe6ef', nx + x, 9.85, nz + z, 0.3, 0, 0, [1, 1.25, 1], 1);
+    plate(ut, nx, nz, 1.7, 9.58);
+    for (let i = 0; i < 9; i++) {
+        const [x, z] = paa(i * 0.9 + 0.4, 5 + r() * 1.6);
+        b.kjegle(0.03, 0.02, 3, MOSE, x, 0, z);
+        b.ror(0.07, 0.09, 0.34, 6, '#f4ead8', x, 0.16, z).kule(
+            0.2,
+            '#d9503f',
+            x,
+            0.36,
+            z,
+            0,
+            0,
+            0,
+            [1, 0.62, 1],
+            1
+        );
+    }
+    lykta(b, ut, 0.2, 3.3, 2.5, 1.1);
+    ut.kiste = [0, 0.12, -0.7, 0];
+    ut.fro = [nx + 0.1, 10.3, nz + 0.6];
+};
+const bue = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(5),
+        n = 11,
+        R = 6.2;
+    for (let i = 0; i < n; i++) {
+        const t = (i / (n - 1)) * Math.PI,
+            x = -Math.cos(t) * R,
+            y = Math.sin(t) * R * 1.05,
+            s = 1.75 - Math.sin(t) * 0.45 + r() * 0.25;
+        steinen(
+            b,
+            i + 50,
+            x,
+            y - 0.3,
+            (r() - 0.5) * 0.5,
+            [s * 1.12, s * 1.02, s * 1.1],
+            i % 2 ? '#b0a1a0' : '#bfae9f',
+            0.42,
+            r() * 3,
+            0,
+            i % 2 ? 2 : 1
+        );
+    }
+    // En vei opp på den ene siden, av blokker.
+    const trinn: [number, number, number, number][] = [
+        [-9.6, 1.9, 1.5, 1],
+        [-8.9, -0.4, 1.5, 2.1],
+        [-7.9, 1.6, 1.4, 3.3],
+        [-6.9, -0.6, 1.4, 4.5],
+    ];
+    for (const [x, z, s, y] of trinn) {
+        steinen(
+            b,
+            Math.round(x * -7),
+            x,
+            y / 2 - 0.6,
+            z,
+            [s, y / 2 + 0.75, s * 0.95],
+            '#b0a1a0',
+            0.7,
+            x
+        );
+        b.ror(s * 0.78, s * 0.86, 0.16, 11, MOSE2, x, y - 0.02, z);
+        plate(ut, x, z, s * 0.86, y + 0.06);
+        stolpe(ut, x, z, s * 0.78, -2, y);
+    }
+    // Ryggen du kan gå på.
+    for (let i = 0; i < 9; i++) {
+        const x0 = -5 + i * 1.25,
+            f = (x: number) => Math.sqrt(Math.max(0, 1 - (x / 7.6) ** 2)) * 7.7 + 0.1,
+            a = f(x0 - 0.63),
+            c = f(x0 + 0.63);
+        gulv(ut, x0, 0, 1.15, 0.66, a, Math.PI / 2, c - a);
+    }
+    for (const s of [-1, 1]) {
+        vegg(ut, s * 6.1, 0, 1.6, 1.5, -2, 4.2);
+        vegg(ut, s * 4.9, 0, 1.2, 1.2, 4, 6);
+    }
+    vegg(ut, 0, 0, 4.2, 1, 5.4, 7.2);
+    for (let i = 0; i < 12; i++) {
+        const x = -4 + r() * 8;
+        stang(
+            b,
+            [x, 5.6 - Math.abs(x) * 0.24, (r() - 0.5) * 1.6],
+            [x + 0.1, 4 - r() * 1.4 - Math.abs(x) * 0.2, (r() - 0.5) * 1.6],
+            0.05,
+            0.02,
+            4,
+            '#6d9a43'
+        );
+    }
+    for (let i = 0; i < 6; i++) {
+        const [x, z] = paa(r() * 6, 7 + r() * 2);
+        steinen(b, i + 80, x, 0.1, z, [0.6, 0.5, 0.7], '#a99a9a', 0.4, r() * 3);
+    }
+    ut.kiste = [5.6, 6, 0, -1.57];
+    ut.kiste = [0.2, 7.82, 0, 0];
+    ut.fro = [2.6, 0.6, 2.4];
+    ut.fro = [3.6, 7.7, 0];
+};
+const svevestein = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(63);
+    // Grunnsteinen og en ring av brosteiner under.
+    b.ror(3.2, 3.6, 0.5, 20, STEIN2, 0, 0.05, 0).ror(2.4, 2.4, 0.1, 20, STEIN3, 0, 0.34, 0);
+    plate(ut, 0, 0, 3.2, 0.36);
+    for (let i = 0; i < 6; i++)
+        b.boks(0.1, 0.05, 0.6, GLO, ...ligg(i * 1.047, 1.9, 0.4), 0, i * 1.047);
+    let y = 0.4;
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+        const siste = i === n - 1,
+            a = i * 0.78,
+            d = siste ? 0 : 4.3 - i * 0.12,
+            [x, z] = paa(a, d),
+            s = siste ? 2.7 : 1.05 + r() * 0.35;
+        y += siste ? 1.15 : 1.08;
+        b.ror(s, s * 0.92, 0.3, 14, MOSE2, x, y - 0.13, z);
+        b.ror(s * 1.02, s * 0.8, 0.4, 14, '#a5805f', x, y - 0.42, z);
+        b.legg(berg(i + 9, 1, 0.4), i % 2 ? STEIN2 : STEIN, x, y - 0.55 - s * 0.5, z, 0, i, 0, [
+            s * 0.88,
+            s * 0.95,
+            s * 0.88,
+        ]);
+        b.kjegle(s * 0.5, s * 1.3, 7, STEIN2, x, y - 1 - s * 1.1, z, Math.PI, i);
+        b.legg(
+            new T.OctahedronGeometry(0.16 + 0.05 * s),
+            GLO,
+            x,
+            y - 1.4 - s * 1.6,
+            z,
+            0,
+            i,
+            0,
+            [1, 1.9, 1]
+        );
+        for (let k = 0; k < 3; k++) {
+            const [u, v] = paa(k * 2.1 + i, s * 0.94);
+            stang(
+                b,
+                [x + u, y - 0.2, z + v],
+                [x + u * 1.05, y - 0.9 - r(), z + v * 1.05],
+                0.05,
+                0.015,
+                4,
+                '#6d9a43'
+            );
+        }
+        if (i % 3 === 1) b.kule(0.32, '#8bb552', x + s * 0.5, y + 0.16, z, 0, 0, 0, [1, 0.8, 1], 1);
+        plate(ut, x, z, s * 1.02, y + 0.03);
+        ut.vegger.push({ x, z, hl: s * 0.8, hb: 1, r: 0, y0: y - 1.6, y1: y - 0.2, rund: true });
+    }
+    // Øverst står et lite tre.
+    stang(b, [-1.4, y, -0.9], [-1.1, y + 1.9, -0.7], 0.16, 0.09, 7, '#8d6a4c');
+    b.kule(0.95, '#e79ab4', -1.1, y + 2.5, -0.7, 0, 0, 0, [1.1, 0.85, 1.1], 2)
+        .kule(0.6, '#f4bccb', -0.5, y + 2.7, -0.2, 0, 1, 0, 1, 1)
+        .kule(0.62, '#d9809f', -1.8, y + 2.3, -0.5, 1, 0, 0, 1, 1);
+    ut.kiste = [0.6, y + 0.03, 0.3, 0.4];
+    const [fx, fz] = paa(5 * 0.78 + Math.PI, 4);
+    ut.fro = [fx, 7.4, fz];
+    b.legg(berg(33, 1), STEIN, fx, 6.3, fz, 0, 0, 0, [0.6, 0.55, 0.6]).ror(
+        0.6,
+        0.58,
+        0.16,
+        12,
+        MOSE2,
+        fx,
+        6.72,
+        fz
+    );
+    plate(ut, fx, fz, 0.62, 6.82);
+};
+const ligg = (a: number, d: number, y: number): P3 => [Math.sin(a) * d, y, Math.cos(a) * d];
+
+/* ---------- kysten ---------- */
+const vrak = (b: Bygg, ut: Ut) => {
+    // Skroget ligger på siden i sanda. Det krenger mot høyre.
+    const n = 9,
+        prof = (t: number) => Math.sin(Math.min(1, 0.16 + t * 0.95) * Math.PI) ** 0.6,
+        K = 0.2;
+    for (let i = 0; i < n; i++) {
+        const t = i / (n - 1),
+            z = -6.2 + t * 12.4,
+            w = 2.3 * prof(t) + 0.12,
+            h = 2.3 + 1.6 * (2 * t - 1) ** 4 * 1.1;
+        for (const s of [-1, 1]) {
+            if (s > 0 && (i === 4 || i === 5)) continue;
+            const p: P3[] = [
+                [0, -0.5, z],
+                [s * w * 0.72, 0.1, z],
+                [s * w * 1.02, h * 0.55, z],
+                [s * w * 1.06, h, z],
+            ];
+            for (let k = 0; k < 3; k++)
+                stang(b, tipp(p[k], K), tipp(p[k + 1], K), 0.13, 0.11, 6, TRE3);
+            if (i === n - 1) continue;
+            const t2 = (i + 1) / (n - 1),
+                w2 = 2.3 * prof(t2) + 0.12,
+                h2 = 2.3 + 1.6 * (2 * t2 - 1) ** 4 * 1.1,
+                z2 = z + 12.4 / (n - 1);
+            for (let k = 0; k < 6; k++) {
+                if (s > 0 && i > 2 && i < 6 && k > 0) continue;
+                if (s < 0 && i > 5 && k > 3) continue;
+                const f = (q: number, ww: number, hh: number, zz: number): P3 =>
+                    tipp([s * ww * (0.62 + 0.45 * Math.sqrt(q)), 0.05 + (hh - 0.1) * q, zz], K);
+                plank(
+                    b,
+                    f((k + 0.5) / 6, w, h, z),
+                    f((k + 0.5) / 6, w2, h2, z2),
+                    0.43 * (h / 2.4),
+                    k % 2 ? '#9a7352' : '#87603f',
+                    s
+                );
+            }
+        }
+        if (i > 0 && i < n - 1)
+            for (const s of [-1, 1])
+                vegg(
+                    ut,
+                    tipp([s * w * 0.95, 1, z], K)[0],
+                    z,
+                    0.16,
+                    0.8,
+                    -1,
+                    s > 0 ? (i === 4 || i === 5 ? -0.5 : 1.7) : 2.7
+                );
+    }
+    // Dekket, halvt råttent, med hull i midten.
+    for (let i = 0; i < 11; i++) {
+        if (i === 5 || i === 6) continue;
+        const z = -4.6 + i * 0.92,
+            w = 2 * prof((z + 6.2) / 12.4),
+            [x, y] = tipp([0, 1.5, 0], K);
+        b.fas(0.03)
+            .boks(w * 2, 0.13, 0.82, i % 2 ? TRE : '#b98a5e', x, y, z, 0, 0, -K)
+            .fas(0);
+    }
+    const dy = tipp([0, 1.58, 0], K)[1];
+    for (const [z, l] of [
+        [-2.76, 2.2],
+        [3.2, 1.7],
+    ])
+        gulv(ut, 0.3, z, l, 1.7, dy + 0.34, Math.PI / 2, -0.68);
+    // Masta har knekt og ligger som en bru opp til utkikkstønna.
+    stang(b, [0.4, 0.2, -1.2], [-6.4, 6.2, -2.2], 0.24, 0.13, 8, TRE2);
+    for (let i = 0; i < 6; i++) {
+        const t0 = 0.12 + i * 0.145,
+            x = bland(0.4, -6.4, t0 + 0.0725),
+            y = bland(0.2, 6.2, t0),
+            z = bland(-1.2, -2.2, t0 + 0.0725);
+        gulv(ut, x, z, 0.42, 0.52, y + 0.2, Math.atan2(-6.8, -1), 0.9);
+    }
+    stang(b, [-2.6, 4.1, 0.6], [-3.6, 2.6, -4.4], 0.09, 0.09, 6, TRE2);
+    b.ror(0.95, 0.8, 0.85, 12, TRE, -6.5, 6.5, -2.2).ror(
+        1.02,
+        1.02,
+        0.12,
+        12,
+        TRE2,
+        -6.5,
+        6.95,
+        -2.2
+    );
+    stang(b, [-6.5, 6, -2.2], [-6.5, 7.9, -2.2], 0.06, 0.05, 5, TRE2);
+    b.boks(0.9, 0.5, 0.04, '!#ffffff', -6.05, 7.6, -2.2);
+    plate(ut, -6.5, -2.2, 0.95, 6.98);
+    // Seilet er revet, og henger over ripa.
+    for (let i = 0; i < 5; i++)
+        b.boks(
+            0.62,
+            2.1 - (i % 2) * 0.6,
+            0.05,
+            i % 2 ? '#efe2c8' : '#e2d2b2',
+            -3.1 - i * 0.12,
+            2.6 - (i % 2) * 0.3,
+            0.1 - i * 0.95,
+            0.1,
+            1.45,
+            0.06 * i
+        );
+    // Dragehodet foran.
+    const h0 = tipp([0, 3.8, 6.3], K);
+    stang(b, h0, [h0[0] - 0.2, 5.4, 6.9], 0.3, 0.22, 8, TRE2);
+    b.kule(0.42, TRE2, h0[0] - 0.2, 5.6, 7.05, 0.3, 0, 0, [0.7, 0.8, 1.35], 1);
+    b.kjegle(0.12, 0.5, 5, HALM, h0[0] - 0.4, 6, 6.8, -0.5).kjegle(
+        0.12,
+        0.5,
+        5,
+        HALM,
+        h0[0],
+        6,
+        6.8,
+        -0.5
+    );
+    // Tønner og kasser skylt ut.
+    for (const [x, z, a] of [
+        [4.4, 1.2, 0.4],
+        [5.2, -0.4, 1.8],
+        [3.9, 3.2, 2.6],
+    ]) {
+        b.ror(0.42, 0.42, 0.95, 11, TRE, x, 0.38, z, 1.5708, a);
+        b.ror(
+            0.45,
+            0.45,
+            0.1,
+            11,
+            '#5a4a4a',
+            x + Math.sin(a) * 0.26,
+            0.38,
+            z + Math.cos(a) * 0.26,
+            1.5708,
+            a
+        );
+        b.ror(
+            0.45,
+            0.45,
+            0.1,
+            11,
+            '#5a4a4a',
+            x - Math.sin(a) * 0.26,
+            0.38,
+            z - Math.cos(a) * 0.26,
+            1.5708,
+            a
+        );
+    }
+    b.kule(0.9, '#ecdcb0', 1.2, -0.1, 2, 0, 0, 0, [2.6, 0.6, 3], 1).kule(
+        0.8,
+        '#ecdcb0',
+        -2.6,
+        -0.1,
+        3.6,
+        0,
+        0,
+        0,
+        [2, 0.6, 2.4],
+        1
+    );
+    ut.kiste = [0.75, 0.2, 0.6, 1.57];
+    ut.fro = [-6.5, 7.6, -2.2];
+};
+/** Krenger et punkt rundt kjølen. */
+const tipp = ([x, y, z]: P3, a: number): P3 => [
+    x * Math.cos(a) + y * Math.sin(a),
+    -x * Math.sin(a) + y * Math.cos(a),
+    z,
+];
+const plank = (b: Bygg, a: P3, c: P3, h: number, f: string, s: number) => {
+    const dx = c[0] - a[0],
+        dy = c[1] - a[1],
+        dz = c[2] - a[2],
+        l = Math.hypot(dx, dy, dz);
+    b.boks(
+        0.09,
+        h,
+        l * 1.03,
+        f,
+        (a[0] + c[0]) / 2,
+        (a[1] + c[1]) / 2,
+        (a[2] + c[2]) / 2,
+        -Math.asin(dy / l),
+        Math.atan2(dx, dz),
+        -s * 0.2
+    );
+};
+const beina = (drage: boolean) => (b: Bygg, ut: Ut) => {
+    const n = 15,
+        L = 17,
+        y = (t: number) =>
+            drage
+                ? 0.5 + 3.9 * Math.sin(Math.min(1, t * 1.05) * Math.PI) ** 0.8
+                : 0.4 + 2.7 * Math.sin(t * Math.PI),
+        x = (t: number) => (drage ? Math.sin(t * 5.2) * 1.9 : Math.sin(t * 2.4) * 0.8);
+    const P = (t: number): P3 => [x(t), y(t), -L / 2 + t * L];
+    for (let i = 0; i < n; i++) {
+        const t = i / (n - 1),
+            p = P(t),
+            q = P(Math.min(1, t + 0.5 / n)),
+            s = 0.36 + 0.42 * Math.sin(Math.min(1, t * 1.15 + 0.06) * Math.PI),
+            a = Math.atan2(q[0] - p[0], q[2] - p[2]);
+        b.legg(berg(i + 3, 1, 0.2, 5), i % 2 ? BEIN : BEIN2, p[0], p[1], p[2], 0, a, 0, [
+            s * 1.1,
+            s * 0.8,
+            s * 0.95,
+        ]);
+        b.kjegle(s * 0.34, s * 1.35, 6, BEIN2, p[0], p[1] + s * 0.95, p[2], -0.35, a);
+        // Ribbeina bøyer seg ned mot bakken.
+        if (t > 0.18 && t < 0.78)
+            for (const k of [-1, 1]) {
+                if (!drage && k > 0 && i === 6) continue;
+                const w = (drage ? 2.6 : 2.9) * Math.sin(((t - 0.12) / 0.72) * Math.PI) + 0.5,
+                    c = Math.cos(a) * k,
+                    d = -Math.sin(a) * k,
+                    v: P3[] = [
+                        p,
+                        [p[0] + c * w * 0.75, p[1] + 0.25, p[2] + d * w * 0.75],
+                        [p[0] + c * w * 1.12, p[1] * 0.55, p[2] + d * w * 1.12],
+                        [p[0] + c * w * 0.86, -0.5, p[2] + d * w * 0.86],
+                    ];
+                for (let m = 0; m < 3; m++)
+                    stang(
+                        b,
+                        v[m],
+                        v[m + 1],
+                        0.2 - m * 0.03,
+                        0.17 - m * 0.04,
+                        7,
+                        m % 2 ? BEIN2 : BEIN
+                    );
+                stolpe(ut, v[3][0], v[3][2], 0.24, -1, 1.8);
+            }
+        if (i < n - 1) {
+            const e = P((i + 1) / (n - 1)),
+                l = Math.hypot(e[0] - p[0], e[2] - p[2]);
+            gulv(
+                ut,
+                (p[0] + e[0]) / 2,
+                (p[2] + e[2]) / 2,
+                0.55,
+                l / 2 + 0.12,
+                p[1] + 0.34,
+                Math.atan2(e[0] - p[0], e[2] - p[2]),
+                e[1] - p[1]
+            );
+        }
+    }
+    // Hodet.
+    const [hx, , hz] = P(1);
+    if (drage) {
+        b.kule(1.15, BEIN, hx, 1.15, hz + 1.2, 0.1, 0.1, 0, [1, 0.78, 1.25], 2);
+        b.fas(0.14)
+            .boks(1.25, 0.62, 1.9, BEIN, hx + 0.1, 0.95, hz + 2.8, 0.12, 0.1)
+            .boks(1.05, 0.3, 2.2, BEIN2, hx + 0.1, 0.25, hz + 2.6, 0.24, 0.1)
+            .fas(0);
+        for (const s of [-1, 1]) {
+            b.kule(0.3, '#3a2a35', hx + s * 0.62, 1.4, hz + 1.95, 0, 0, 0, [0.8, 1, 0.8], 1);
+            b.kule(0.12, GLO, hx + s * 0.66, 1.4, hz + 2.12, 0, 0, 0, 1, 1);
+            stang(
+                b,
+                [hx + s * 0.7, 1.8, hz + 0.7],
+                [hx + s * 1.5, 2.9, hz - 0.5],
+                0.26,
+                0.16,
+                8,
+                BEIN2
+            );
+            stang(
+                b,
+                [hx + s * 1.5, 2.9, hz - 0.5],
+                [hx + s * 1.6, 3.9, hz - 0.7],
+                0.16,
+                0.03,
+                8,
+                '#8a7a68'
+            );
+            for (let k = 0; k < 4; k++)
+                b.kjegle(
+                    0.1,
+                    0.36,
+                    5,
+                    '#fff8e8',
+                    hx + s * 0.5 + 0.1,
+                    0.55,
+                    hz + 2.1 + k * 0.46,
+                    Math.PI
+                );
+        }
+    } else {
+        b.kule(1.3, BEIN, hx, 0.7, hz + 0.9, 0, 0, 0, [1.1, 0.7, 1.2], 2);
+        for (const s of [-1, 1]) {
+            stang(
+                b,
+                [hx + s * 1, 0.5, hz + 1.2],
+                [hx + s * 0.9, 0.25, hz + 3.4],
+                0.3,
+                0.2,
+                8,
+                BEIN2
+            );
+            stang(
+                b,
+                [hx + s * 0.9, 0.25, hz + 3.4],
+                [hx + s * 0.15, 0.1, hz + 5],
+                0.2,
+                0.08,
+                8,
+                BEIN
+            );
+        }
+    }
+    plate(ut, hx, hz + 1.2, 1.1, drage ? 2 : 1.6);
+    vegg(ut, hx, hz + 1.8, 0.8, 1.6, -1, drage ? 1.5 : 1.2);
+    ut.kiste = [P(0.5)[0], 0, P(0.5)[2], 1.57];
+    ut.fro = drage ? [hx + 0.1, 0.9, hz + 4.4] : [P(0.5)[0], P(0.5)[1] + 1.1, P(0.5)[2]];
+};
+const fyr = (b: Bygg, ut: Ut) => {
+    const H = 12.5;
+    for (let i = 0; i < 9; i++) {
+        const [x, z] = paa(i * 0.7, 3.6);
+        steinen(b, i + 11, x, -0.1, z, [1.25, 0.9, 1.1], '#a79aa0', 0.7, i);
+    }
+    b.ror(3.1, 3.7, 3, 20, STEIN2, 0, -0.9, 0).ror(3.15, 3.15, 0.16, 20, STEIN3, 0, 0.62, 0);
+    plate(ut, 0, 0, 3.15, 0.7);
+    const rad = (y: number) => 2.05 - (y / H) * 0.62;
+    for (let i = 0; i < 5; i++) {
+        const y = 0.6 + (i * (H - 0.6)) / 5,
+            h = (H - 0.6) / 5;
+        b.ror(rad(y + h), rad(y), h, 20, i % 2 ? '#d1503f' : '#fbf3e4', 0, y + h / 2, 0);
+    }
+    b.ror(2.6, 2.1, 0.4, 20, STEIN2, 0, H + 0.1, 0).ror(2.7, 2.7, 0.14, 20, TRE2, 0, H + 0.34, 0);
+    b.ror(1.05, 1.05, 1.8, 12, GLO, 0, H + 1.3, 0);
+    for (let i = 0; i < 8; i++) {
+        const [x, z] = paa((i / 8) * TAU, 1.12);
+        b.ror(0.06, 0.06, 1.9, 5, '#4a3b45', x, H + 1.3, z);
+        const [u, v] = paa((i / 8) * TAU + 0.2, 2.55),
+            [u2, v2] = paa(((i + 1) / 8) * TAU + 0.2, 2.55);
+        if (i !== 6) {
+            b.ror(0.05, 0.05, 0.95, 5, '#4a3b45', u, H + 0.85, v);
+            stang(b, [u, H + 1.3, v], [u2, H + 1.3, v2], 0.045, 0.045, 5, '#4a3b45');
+        }
+    }
+    b.ror(0.2, 1.55, 1.15, 14, '#d1503f', 0, H + 2.75, 0).kule(
+        0.24,
+        HALM,
+        0,
+        H + 3.45,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+    );
+    vindeltrapp(b, ut, {
+        inn: 2.02,
+        bredde: 1.12,
+        y0: 0.68,
+        y1: H + 0.42,
+        a0: 0.6,
+        runder: 1.95,
+        n: 40,
+        c: (i) => (i % 2 ? '#d9cdbd' : '#c9bcae'),
+        tykk: 0.2,
+        hull: [27, 28],
+    });
+    b.fas(0.05)
+        .boks(1.15, 2, 0.2, TRE2, 0, 1.65, 2.02)
+        .boks(1.45, 0.2, 0.32, STEIN3, 0, 2.7, 2.0)
+        .fas(0);
+    for (const [a, y] of [
+        [1.4, 4.4],
+        [3.4, 7],
+        [5.2, 9.6],
+    ]) {
+        const [x, z] = paa(a, rad(y) + 0.01);
+        b.boks(0.44, 0.72, 0.12, GLO, x, y, z, 0, a);
+    }
+    stolpe(ut, 0, 0, 1.95, -3, H + 0.2);
+    stolpe(ut, 0, 0, 1.05, H, H + 3);
+    plate(ut, 0, 0, 2.68, H + 0.42);
+    ut.kiste = [paa(3.6, 1.85)[0], H + 0.42, paa(3.6, 1.85)[1], 3.6];
+    ut.fro = [0, H + 3.95, 0];
+    ut.lys.push([0, H + 1.3, 0]);
+    // To lyskjegler som går rundt.
+    const v = ny();
+    for (const s of [0, Math.PI]) {
+        const g = new T.CylinderGeometry(0.4, 4.2, 34, 14, 1, true);
+        g.translate(0, -17.4, 0);
+        v.legg(g, '#fff2c0', 0, 0, 0, -1.5, s);
+    }
+    ut.roter = { geo: v.geo(0), plass: [0, H + 1.4, 0], akse: 'y', fart: 0.5 };
+};
+
+/* ---------- små og store steder ---------- */
+const helligsted = (b: Bygg, ut: Ut) => {
+    b.fas(0.1);
+    for (let i = 0; i < 3; i++) {
+        const s = 6 - i * 1.15;
+        b.boks(s, i ? 0.36 : 2.6, s, i % 2 ? STEIN3 : STEIN, 0, i ? 0.34 + i * 0.34 : -0.78, 0);
+        gulv(ut, 0, 0, s / 2, s / 2, 0.52 + i * 0.34);
+    }
+    const y = 1.2,
+        c = '#6d3f2c',
+        t1 = '#4a3344';
+    for (const x of [-1, 1])
+        for (const z of [-1, 1]) {
+            b.boks(0.3, 2.9, 0.3, c, x * 1.2, y + 1.45, z * 1.2);
+            b.boks(0.46, 0.24, 0.46, '#8f5a3a', x * 1.2, y + 0.14, z * 1.2).boks(
+                0.46,
+                0.2,
+                0.46,
+                '#8f5a3a',
+                x * 1.2,
+                y + 2.8,
+                z * 1.2
+            );
+            stolpe(ut, x * 1.2, z * 1.2, 0.2, 0, y + 3);
+        }
+    b.fas(0);
+    // To tak over hverandre, som på en stavkirke.
+    for (const [h, l, w, d] of [
+        [y + 2.95, 4.5, 4.2, 1.35],
+        [y + 4.15, 2.7, 2.4, 1.5],
+    ]) {
+        const v = Math.atan2(d, w / 2),
+            s = Math.hypot(d, w / 2) + 0.3;
+        b.gavl(l * 0.8, w * 0.86, d * 0.9, c, 0, h, 0);
+        for (const q of [-1, 1])
+            for (let k = 0; k < 3; k++)
+                b.fas(0.05).boks(
+                    l - k * 0.05,
+                    0.14,
+                    s / 2.7,
+                    k % 2 ? '#5c4153' : t1,
+                    0,
+                    h + d + 0.12 - (Math.sin(v) * s * (k + 0.5)) / 3 + k * 0.03,
+                    (q * Math.cos(v) * s * (k + 0.5)) / 3,
+                    q * v
+                );
+        b.fas(0);
+        for (const q of [-1, 1]) {
+            // Dragehoder i gavlene.
+            stang(
+                b,
+                [q * (l / 2 - 0.1), h + d, 0],
+                [q * (l / 2 + 0.5), h + d + 0.75, 0],
+                0.13,
+                0.08,
+                6,
+                '#8f5a3a'
+            );
+            b.kule(0.15, HALM, q * (l / 2 + 0.6), h + d + 0.8, 0, 0, 0, 0, [1.6, 0.8, 0.8], 1);
+        }
+        for (const q of [-1, 1])
+            gulv(ut, 0, (q * w) / 4, l / 2, w / 4 + 0.1, h - 0.02, q > 0 ? Math.PI : 0, d + 0.2);
+    }
+    // Alteret med skåla.
+    b.fas(0.07)
+        .boks(1.2, 0.75, 0.75, STEIN3, 0, y + 0.37, -0.35)
+        .fas(0);
+    b.ror(0.34, 0.2, 0.2, 14, HALM, 0, y + 0.86, -0.35).kule(
+        0.16,
+        GLO,
+        0,
+        y + 1.02,
+        -0.35,
+        0,
+        0,
+        0,
+        [1, 1.3, 1],
+        1
+    );
+    vegg(ut, 0, -0.35, 0.6, 0.38, 0, y + 0.8);
+    ut.lys.push([0, y + 1.2, -0.35]);
+    // Snorer med lykter ut til to stolper.
+    for (const s of [-1, 1]) {
+        const e: P3 = [s * 4.4, 3, 4.2];
+        b.ror(0.1, 0.15, 4.6, 7, TRE2, e[0], 0.9, e[2]);
+        stolpe(ut, e[0], e[2], 0.16, -1, 3.2);
+        const p = tau(b, e, [s * 1.4, y + 2.9, 1.4], 0.55, 6);
+        for (const k of [0, 2, 4]) lykta(b, ut, p[k][0], p[k][1] - 0.32, p[k][2], 0.95);
+    }
+    for (let i = 0; i < 10; i++) {
+        const a = i * 0.63 + 0.3,
+            [x, z] = paa(a, 4.6);
+        if (Math.abs(x) < 1.4 && z > 0) continue;
+        b.kule(0.42, i % 2 ? '#7fae48' : '#98c155', x, 0.2, z, 0, i, 0, [1.1, 0.8, 1], 1);
+        for (let k = 0; k < 3; k++)
+            b.kule(
+                0.09,
+                ['#fff4f4', '#ffd36b', '#ff9fb0'][k],
+                x + Math.sin(k * 2) * 0.3,
+                0.52,
+                z + Math.cos(k * 2) * 0.3
+            );
+    }
+    ut.kiste = [0, y - 0.02, 1.0, 0];
+    ut.kiste = [2.6, 0.5, -2, 0.8];
+    ut.fro = [0, y + 6.3, 0];
+};
+const kilde = (b: Bygg, ut: Ut) => {
+    const KALK = '#f3ead9',
+        KALK2 = '#dfd0ba',
+        r = lagTilfeldig(9);
+    const kum = (x: number, z: number, rad: number, y: number) => {
+        b.ror(rad, rad * 1.14, y + 2, 20, KALK2, x, y / 2 - 1.12, z);
+        b.legg(new T.TorusGeometry(rad * 0.94, 0.2, 7, 24), KALK, x, y - 0.04, z, 1.5708);
+        // Kalken har rent ned over kanten.
+        for (let i = 0; i < rad * 7; i++) {
+            const a = (i / (rad * 7)) * TAU,
+                h = 0.4 + r() * Math.min(1.1, y * 0.7),
+                [u, v] = paa(a, rad * 1.05);
+            b.kule(
+                0.2,
+                i % 2 ? KALK : KALK2,
+                x + u,
+                y - h * 0.5,
+                z + v,
+                0,
+                a,
+                0,
+                [1.1, (h / 0.4) * 1.2, 0.8],
+                1
+            );
+        }
+        ut.vann.push([x, y - 0.1, z, rad * 0.9]);
+        plate(ut, x, z, rad * 1.02, y - 0.24);
+        stolpe(ut, x, z, rad * 1, -2, y - 0.3);
+    };
+    kum(0, 3.6, 2.4, 0.5);
+    kum(-3.2, 1.6, 2, 1.05);
+    kum(3, 1.1, 2.1, 0.8);
+    kum(-1.2, -0.9, 2.1, 1.75);
+    kum(1.9, -2.2, 1.7, 2.5);
+    kum(-0.9, -3.7, 1.4, 3.3);
+    for (const [x, z, s, y] of [
+        [-3.9, -2.9, 1.8, 1.4],
+        [0.6, -5.4, 1.9, 2],
+        [4.4, -3.6, 1.6, 1.2],
+        [-2.4, -5.4, 1.3, 2.2],
+    ])
+        steinen(b, Math.round(x * 9 + 60), x, y * 0.5, z, [s, y * 1.05, s], '#b5a7a6', 0.7, x);
+    ut.royk.push(
+        { p: [0, 0.8, 3.4], stor: 0.6, c: '#ffffff' },
+        { p: [-1.2, 2, -0.9], stor: 0.8, c: '#ffffff' },
+        { p: [-0.9, 3.5, -3.6], stor: 0.7, c: '#ffffff' }
+    );
+    ut.kiste = [4.6, 0, 3.6, -0.8];
+    ut.fro = [-0.9, 4.1, -3.7];
+    ut.merker.push(
+        [0, 0.4, 3.6],
+        [-3.2, 0.9, 1.6],
+        [3, 0.7, 1.1],
+        [-1.2, 1.6, -0.9],
+        [1.9, 2.4, -2.2],
+        [-0.9, 3.2, -3.7]
+    );
+};
+const bronn = (b: Bygg, ut: Ut) => {
+    b.ror(2.3, 2.5, 0.4, 20, '#b0a798', 0, 0.02, 0).ror(1.32, 1.42, 2.4, 16, STEIN, 0, -0.25, 0);
+    for (let i = 0; i < 24; i++) {
+        const a = (i / 12) * TAU + (i > 11 ? 0.26 : 0),
+            [x, z] = paa(a, 1.32);
+        b.fas(0.05).boks(
+            0.66,
+            0.36,
+            0.3,
+            [STEIN2, STEIN3, STEIN][i % 3],
+            x,
+            0.42 + (i > 11 ? 0.4 : 0),
+            z,
+            0,
+            a
+        );
+    }
+    b.fas(0).ror(1.12, 1.12, 0.1, 16, '#3a4c63', 0, 0.86, 0);
+    b.legg(new T.TorusGeometry(1.3, 0.16, 7, 20), STEIN3, 0, 1, 0, 1.5708);
+    for (const s of [-1, 1])
+        b.fas(0.04)
+            .boks(0.2, 2.6, 0.2, TRE2, s * 1.3, 2, 0)
+            .fas(0);
+    b.ror(0.09, 0.09, 2.6, 7, TRE, 0, 2.5, 0, 0, 0, 1.5708).ror(
+        0.2,
+        0.2,
+        0.7,
+        9,
+        '#c9a878',
+        0,
+        2.5,
+        0,
+        0,
+        0,
+        1.5708
+    );
+    stang(b, [0, 2.4, 0.1], [0, 1.45, 0.1], 0.03, 0.03, 4, '#c9a878');
+    b.ror(0.24, 0.18, 0.36, 10, TRE, 0, 1.3, 0.1);
+    b.gavl(3.1, 2.1, 1, '#8f5a3a', 0, 3.2, 0);
+    for (const s of [-1, 1])
+        for (let k = 0; k < 3; k++)
+            b.fas(0.04)
+                .boks(
+                    3.4,
+                    0.12,
+                    0.62,
+                    k % 2 ? '#c8573f' : '#d9694d',
+                    0,
+                    4.24 - k * 0.4,
+                    s * (0.24 + k * 0.42),
+                    s * 0.76
+                )
+                .fas(0);
+    lykta(b, ut, 1.3, 2.9, 0.4);
+    for (let i = 0; i < 7; i++) {
+        const [x, z] = paa(i * 0.9 + 0.5, 2.5);
+        b.kule(0.3, i % 2 ? MOSE : MOSE2, x, 0.14, z, 0, i, 0, [1.2, 0.7, 1], 1)
+            .kule(0.08, '#ffd36b', x, 0.38, z)
+            .kule(0.07, '#fff4f4', x + 0.16, 0.34, z + 0.1);
+    }
+    for (let i = 0; i < 6; i++)
+        b.ror(
+            0.1,
+            0.1,
+            0.03,
+            9,
+            '#ffcf4a',
+            Math.sin(i * 2.2) * 1.8,
+            0.24,
+            Math.cos(i * 1.7) * 1.8,
+            0.1 * i
+        );
+    stolpe(ut, 0, 0, 1.45, -1, 1.05);
+    plate(ut, 0, 0, 2.4, 0.22);
+    ut.merker.push([0, 1, 0]);
+    ut.fro = [0, 4.9, 0];
+};
+const vogn = (b: Bygg, ut: Ut) => {
+    b.fas(0.04);
+    b.boks(2.1, 0.16, 3.6, TRE, 0, 0.92, 0, 0, 0, 0.16);
+    for (const s of [-1, 1])
+        for (let k = 0; k < 2; k++)
+            b.boks(
+                0.1,
+                0.34,
+                3.6,
+                k ? '#b98a5e' : TRE2,
+                s * 1.02,
+                1.22 + k * 0.38 - s * 0.17,
+                0,
+                0,
+                0,
+                0.16
+            );
+    b.boks(2.1, 0.7, 0.1, TRE2, 0, 1.36, -1.78, 0, 0, 0.16).fas(0);
+    const hjul = (x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
+        b.legg(new T.TorusGeometry(0.78, 0.1, 6, 20), TRE2, x, y, z, rx, ry, rz);
+        b.ror(0.16, 0.16, 0.26, 9, '#5a4a4a', x, y, z, rx + 1.5708, ry, rz);
+        const q = new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ'));
+        for (let i = 0; i < 8; i++) {
+            const a = (i * TAU) / 8;
+            V.set(Math.cos(a) * 0.74, Math.sin(a) * 0.74, 0).applyQuaternion(q);
+            stang(b, [x, y, z], [x + V.x, y + V.y, z + V.z], 0.05, 0.045, 5, TRE);
+        }
+    };
+    hjul(-1.24, 0.9, -1.1, 0, 1.5708, 0.1);
+    hjul(-1.24, 0.9, 1.2, 0, 1.5708, 0.4);
+    hjul(1.24, 0.62, -1.1, 0, 1.5708, 0);
+    hjul(2.5, 0.16, 2, 1.5, 0.4, 0);
+    // Duken står på bøyler, og er revet på den ene siden.
+    for (const z of [-1.5, 0, 1.4])
+        b.legg(new T.TorusGeometry(1.08, 0.05, 5, 14, Math.PI), TRE2, 0.05, 1.6, z, 0, 0, -0.16);
+    const d = new T.CylinderGeometry(1.14, 1.14, 2.9, 18, 1, true, Math.PI * 0.52, Math.PI * 0.8);
+    b.legg(d, (_, y) => (y > 2.4 ? '#fbf0da' : '#e8d8b8'), 0.02, 1.6, -0.25, 1.5708, 0, 0);
+    const d2 = new T.CylinderGeometry(1.12, 1.12, 2.9, 18, 1, true, Math.PI * 0.52, Math.PI * 0.8);
+    d2.scale(-1, 1, 1);
+    b.legg(d2, '#cdbb98', 0.02, 1.6, -0.25, 1.5708, 0, Math.PI);
+    stang(b, [0.3, 0.8, 1.8], [0.9, 0.14, 4.4], 0.08, 0.07, 6, TRE2);
+    stang(b, [-0.5, 0.95, 1.8], [-0.3, 0.14, 4.5], 0.08, 0.07, 6, TRE2);
+    // Epler og kasser som trillet av.
+    b.fas(0.05)
+        .boks(0.85, 0.7, 0.85, '#b98a5e', 2.3, 0.34, -0.3, 0, 0.5)
+        .boks(0.95, 0.1, 0.95, TRE2, 2.3, 0.72, -0.3, 0, 0.5)
+        .boks(0.6, 0.5, 0.6, TRE, 2.9, 0.22, 0.7, 0.3, 1.1)
+        .fas(0);
+    for (let i = 0; i < 9; i++)
+        b.kule(
+            0.11,
+            i % 3 ? '#d9483b' : '#e8b93a',
+            1.6 + Math.sin(i * 2.7) * 1.2,
+            0.1,
+            1.2 + Math.cos(i * 1.9) * 1.3,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+    vegg(ut, 0, 0, 1.15, 1.85, -1, 1.5);
+    gulv(ut, 0, 0, 1, 1.7, 1.06);
+    vegg(ut, 2.3, -0.3, 0.45, 0.45, -1, 0.75, 0.5);
+    gulv(ut, 2.3, -0.3, 0.45, 0.45, 0.78, 0.5);
+    ut.kiste = [-2.4, 0, 1.9, -0.6];
+    ut.fro = [0, 1.5, -0.9];
+};
+const leir = (b: Bygg, ut: Ut) => {
+    // Teltet: et skinn over to kryss av stokker.
+    const h = 2.3,
+        w = 1.75,
+        l = 1.9;
+    for (const s of [-1, 1]) {
+        const g = new T.BufferGeometry(),
+            p: number[] = [],
+            q = (u: number, v: number): P3 => [
+                bland(0, s * w, v),
+                bland(h, 0.02, v) -
+                    Math.sin(v * Math.PI) * 0.16 -
+                    Math.sin(u * Math.PI) * 0.1 * (1 - v),
+                bland(-l, l, u) - 2.6,
+            ];
+        for (let i = 0; i < 6; i++)
+            for (let k = 0; k < 5; k++) {
+                const a = q(i / 6, k / 5),
+                    c = q((i + 1) / 6, k / 5),
+                    d = q(i / 6, (k + 1) / 5),
+                    e = q((i + 1) / 6, (k + 1) / 5);
+                if (s > 0)
+                    p.push(...a, ...d, ...c, ...c, ...d, ...e, ...a, ...c, ...d, ...c, ...e, ...d);
+                else p.push(...a, ...c, ...d, ...c, ...e, ...d, ...a, ...d, ...c, ...c, ...d, ...e);
+            }
+        g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+        g.computeVertexNormals();
+        b.legg(g, (_, y, z) =>
+            Math.abs(((z + 9) * 1.2) % 1.6) < 0.35 ? '!#ffffff' : y > 1.9 ? '#d9b98c' : '#c79a6b'
+        );
+        gulv(ut, (s * w) / 2, -2.6, l, w / 2, 0.02, s > 0 ? -Math.PI / 2 : Math.PI / 2, h);
+    }
+    vegg(ut, 0, -2.6, 0.5, l - 0.2, -1, 1.5);
+    for (const z of [-4.55, -0.65])
+        for (const s of [-1, 1])
+            stang(b, [s * 1.72, -0.2, z], [-s * 0.24, h + 0.45, z], 0.07, 0.05, 6, TRE2);
+    b.kule(0.6, '#a9764a', 0, 0.16, -2.4, 0, 0, 0, [1.3, 0.3, 2.2], 1);
+    // Bålet med stokker å sitte på.
+    for (let i = 0; i < 9; i++) {
+        const [x, z] = paa(i * 0.698, 0.72);
+        b.legg(berg(i, 1), STEIN2, x, 0.08, z + 2, 0, i, 0, [0.24, 0.2, 0.22]);
+    }
+    for (let i = 0; i < 5; i++)
+        stang(
+            b,
+            [Math.sin(i * 1.26) * 0.5, 0.04, 2 + Math.cos(i * 1.26) * 0.5],
+            [0, 0.55, 2],
+            0.08,
+            0.06,
+            6,
+            i % 2 ? TRE3 : '#3c2a28'
+        );
+    ut.baal.push([0, 0.35, 2]);
+    ut.royk.push({ p: [0, 1.3, 2], stor: 1, c: '#e9e4ee' });
+    for (const [a, d] of [
+        [1.35, 2.3],
+        [-1.45, 2.3],
+        [0.05, 2.5],
+    ]) {
+        const [x, z] = paa(a, d);
+        b.ror(0.3, 0.32, 1.9, 10, '#8d6a4c', x, 0.24, z + 2, 0, a, 1.5708);
+        for (const s of [-1, 1])
+            b.ror(
+                0.27,
+                0.27,
+                0.03,
+                10,
+                '#e2bd8a',
+                x + Math.cos(a) * s * 0.96,
+                0.24,
+                z + 2 - Math.sin(a) * s * 0.96,
+                0,
+                a,
+                1.5708
+            );
+        vegg(ut, x, z + 2, 0.95, 0.28, -1, 0.54, a);
+        gulv(ut, x, z + 2, 0.95, 0.3, 0.56, a);
+    }
+    // Stativet der fisken tørker.
+    for (const x of [3.2, 5.2])
+        for (const s of [-1, 1])
+            stang(b, [x, -0.2, -0.8 + s * 0.6], [x, 1.9, -0.8 - s * 0.1], 0.06, 0.05, 5, TRE2);
+    stang(b, [3, 1.75, -0.8], [5.4, 1.75, -0.8], 0.05, 0.05, 5, TRE);
+    for (let i = 0; i < 6; i++) {
+        const x = 3.35 + i * 0.36;
+        b.kule(
+            0.13,
+            i % 2 ? '#8fb3c4' : '#c4957a',
+            x,
+            1.34,
+            -0.8,
+            0,
+            0,
+            0,
+            [0.5, 1.9, 1],
+            1
+        ).kjegle(0.12, 0.2, 4, '#7f9fb0', x, 1.02, -0.8, 0, 0, 0, [0.4, 1, 1]);
+    }
+    // Skiva for bue og pil.
+    b.ror(0.85, 0.85, 0.18, 18, '#e8d9b5', -4.6, 1.25, 0.6, 1.4, 1.2)
+        .ror(0.56, 0.56, 0.2, 18, '#d1503f', -4.6, 1.25, 0.6, 1.4, 1.2)
+        .ror(0.26, 0.26, 0.22, 14, HALM, -4.6, 1.25, 0.6, 1.4, 1.2);
+    for (const s of [-1, 1])
+        stang(b, [-4.9 + s * 0.2, -0.1, 0.5 - s * 0.6], [-4.65, 1.9, 0.6], 0.06, 0.05, 5, TRE2);
+    stang(b, [-4.5, 1.3, 0.7], [-3.9, 1.5, 1], 0.02, 0.02, 4, TRE3);
+    ut.kiste = [2.6, 0, -3.2, -0.5];
+    ut.fro = [0, h + 0.7, -4.2];
+    lykta(b, ut, 0, 1.75, -0.7, 0.85);
+};
+const sopp = (
+    b: Bygg,
+    ut: Ut,
+    x: number,
+    z: number,
+    h: number,
+    s: number,
+    c: string,
+    lys: string,
+    helning = 0
+) => {
+    const tx = x + Math.sin(helning) * h * 0.12;
+    stang(b, [x, -0.8, z], [tx, h - s * 0.18, z], s * 0.3, s * 0.2, 12, '#f7ecd8');
+    b.ror(s * 0.42, s * 0.26, s * 0.18, 14, '#ead8bd', tx, h - s * 0.36, z);
+    const g = new T.SphereGeometry(s, 20, 8, 0, TAU, 0, Math.PI * 0.52);
+    b.legg(g, c, tx, h - s * 0.42, z, 0, x, 0, [1, 0.62, 1]);
+    b.ror(s * 0.99, s * 0.4, s * 0.16, 20, '#f6dfc2', tx, h - s * 0.5, z);
+    for (let i = 0; i < 9; i++) {
+        const a = i * 2.4,
+            d = 0.25 + (i % 4) * 0.2,
+            u = Math.sin(a) * d,
+            v = Math.cos(a) * d,
+            y = Math.sqrt(Math.max(0, 1 - u * u - v * v)) * 0.62;
+        b.kule(
+            s * 0.13,
+            lys,
+            tx + u * s,
+            h - s * 0.42 + y * s,
+            z + v * s,
+            0,
+            0,
+            0,
+            [1, 0.45, 1],
+            1
+        );
+    }
+    // Hatten spretter: den er en flate som kaster deg opp igjen.
+    ut.flater.push({
+        x: tx,
+        z,
+        r: 0,
+        hl: s * 0.94,
+        hb: s,
+        y: h + s * 0.08,
+        rund: true,
+        sprett: 8.5 + s * 0.9,
+    });
+    stolpe(ut, x, z, s * 0.27, -1, h - s * 0.4);
+};
+const sopper = (b: Bygg, ut: Ut) => {
+    const F = ['!#ffffff', '!#f1e4dc'];
+    sopp(b, ut, 3.6, 3, 1.1, 1.25, F[0], '#fff6e4');
+    sopp(b, ut, 0.4, 4.2, 2, 1.45, F[1], '#fff6e4', 1);
+    sopp(b, ut, -3.4, 2.4, 3.2, 1.75, F[0], '#fff6e4', -1);
+    sopp(b, ut, -3.8, -2.2, 4.8, 1.85, F[1], '#fff6e4');
+    sopp(b, ut, 0.6, -2.4, 6.9, 2.7, F[0], '#fff6e4', 1);
+    sopp(b, ut, 4.6, -2, 2.4, 1.3, F[1], '#fff6e4', -1);
+    for (let i = 0; i < 13; i++) {
+        const [x, z] = paa(i * 1.31, 3 + (i % 5) * 1.1),
+            s = 0.16 + (i % 3) * 0.08;
+        b.ror(s * 0.3, s * 0.36, s * 2, 7, '#f7ecd8', x, s, z).kule(
+            s,
+            F[i % 2],
+            x,
+            s * 2,
+            z,
+            0,
+            0,
+            0,
+            [1, 0.66, 1],
+            1
+        );
+    }
+    ut.kiste = [0.9, 7.12, -2.4, 0];
+    ut.fro = [-3.6, 0.6, -4.4];
+};
+const varde = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(12);
+    let y = -0.7;
+    for (let i = 0; i < 11; i++) {
+        const s = 1.75 * (1 - i * 0.078),
+            h = 0.4 - i * 0.012;
+        b.legg(
+            berg(i + 60, 1, 0.45, 6),
+            [STEIN, STEIN2, STEIN3][i % 3],
+            (r() - 0.5) * 0.22,
+            y + h * 0.5,
+            (r() - 0.5) * 0.22,
+            0,
+            i * 1.7,
+            0,
+            [s, h * 0.86, s * 0.92]
+        );
+        y += h * 1.16;
+    }
+    stolpe(ut, 0, 0, 1.1, -2, y - 0.4);
+    plate(ut, 0, 0, 0.9, y - 0.12);
+    stang(b, [0.8, -0.5, -0.8], [0.75, 5.2, -0.8], 0.09, 0.06, 7, TRE2);
+    // Bånd i alle farger, knyttet fast av dem som har vært her.
+    const F = ['#d1503f', '#ffcf5a', '#5a83a8', '#6fa35a', '#b07ac0', '#fff4dc'];
+    for (let i = 0; i < 6; i++) {
+        const a = i * 1.05;
+        const p = tau(
+            b,
+            [0.75, 5 - i * 0.05, -0.8],
+            [0.75 + Math.sin(a) * 3.6, 0.2, -0.8 + Math.cos(a) * 3.6],
+            0.35,
+            6,
+            0.018
+        );
+        for (let k = 1; k < 6; k++)
+            b.boks(
+                0.3,
+                0.34,
+                0.02,
+                F[(i + k) % 6],
+                p[k][0],
+                p[k][1] - 0.18,
+                p[k][2],
+                0,
+                a + 1.57,
+                0.15 * Math.sin(k * 3 + i)
+            );
+    }
+    ut.merker.push([0, y, 0]);
+    ut.kiste = [-2, 0, 1.4, -0.6];
+    ut.fro = [0, y + 0.5, 0];
+};
+const hengebru = (b: Bygg, ut: Ut) => {
+    const D = 9.5,
+        H = 6.4,
+        r = lagTilfeldig(31);
+    for (const s of [-1, 1]) {
+        const x = s * D;
+        b.ror(2.5, 3.1, H + 2.6, 11, '#a9999c', x, H / 2 - 1.3, 0);
+        for (let i = 0; i < 9; i++) {
+            const a = r() * TAU,
+                y = r() * (H - 1),
+                [u, v] = paa(a, 2.55);
+            b.legg(
+                berg(i + 7 * (s + 2), 1),
+                i % 2 ? '#b8a8a6' : '#998a92',
+                x + u,
+                y,
+                v,
+                0,
+                a,
+                0,
+                [0.95, 1.1, 0.6]
+            );
+        }
+        b.ror(2.75, 2.55, 0.4, 14, MOSE2, x, H - 0.1, 0);
+        plate(ut, x, 0, 2.65, H + 0.1);
+        stolpe(ut, x, 0, 2.55, -3, H);
+        for (const z of [-0.85, 0.85]) b.ror(0.13, 0.16, 1.9, 7, TRE2, x - s * 2.1, H + 0.95, z);
+    }
+    // Trinn av stein opp til den ene pilaren.
+    for (let i = 0; i < 6; i++) {
+        const a = 2.6 - i * 0.56,
+            [u, z] = paa(a, 3.7 - i * 0.12),
+            y = 0.95 + i * 1.02,
+            x = D + u;
+        b.ror(0.95, 0.72, 0.5, 9, i % 2 ? STEIN2 : STEIN, x, y - 0.24, z).ror(
+            0.9,
+            0.94,
+            0.1,
+            11,
+            MOSE2,
+            x,
+            y,
+            z
+        );
+        b.kjegle(0.72, 1.2, 8, STEIN2, x - u * 0.12, y - 1, z - z * 0.06, Math.PI);
+        plate(ut, x, z, 0.94, y + 0.06);
+    }
+    // Brua.
+    const n = 20,
+        a0 = -D + 2.2,
+        l = (2 * (D - 2.2)) / n,
+        y = (x: number) => H + 0.05 - (1 - (x / (D - 2.2)) ** 2) * 1.15;
+    for (let i = 0; i < n; i++) {
+        const x = a0 + (i + 0.5) * l,
+            p = y(x - l / 2),
+            q = y(x + l / 2);
+        if (i !== 7 && i !== 13)
+            b.fas(0.03)
+                .boks(
+                    l * 0.78,
+                    0.09,
+                    1.5,
+                    i % 3 ? TRE : '#b98a5e',
+                    x,
+                    (p + q) / 2,
+                    0,
+                    0,
+                    (r() - 0.5) * 0.08,
+                    Math.atan2(q - p, l)
+                )
+                .fas(0);
+        gulv(ut, x, 0, 0.78, l / 2 + 0.05, p + 0.06, Math.PI / 2, q - p);
+        for (const z of [-0.8, 0.8]) {
+            stang(b, [x - l / 2, p, z], [x + l / 2, q, z], 0.035, 0.035, 4, '#c9a878');
+            stang(
+                b,
+                [x - l / 2, p + 1.05 + 0.25 * (x / D) ** 2, z],
+                [x + l / 2, q + 1.05 + 0.25 * (x / D) ** 2, z],
+                0.035,
+                0.035,
+                4,
+                '#c9a878'
+            );
+            if (i % 2)
+                stang(b, [x, (p + q) / 2, z], [x, (p + q) / 2 + 1.06, z], 0.02, 0.02, 4, '#c9a878');
+        }
+    }
+    b.fas(0.06)
+        .boks(0.3, 2.9, 0.3, '#8f3f34', -D - 1, H + 1.5, -1.1)
+        .boks(0.3, 2.9, 0.3, '#8f3f34', -D - 1, H + 1.5, 1.1)
+        .boks(0.4, 0.3, 3.4, '#a94a3a', -D - 1, H + 2.9, 0)
+        .boks(0.3, 0.2, 2.8, '#8f3f34', -D - 1, H + 2.4, 0)
+        .fas(0);
+    lykta(b, ut, -D - 1, H + 2.05, 0);
+    ut.kiste = [-D - 0.2, H + 0.1, 0, 1.57];
+    ut.fro = [0, 1.2, 0];
+};
+const krystaller = (
+    b: Bygg,
+    x: number,
+    z: number,
+    h: number,
+    s: number,
+    rx: number,
+    ry: number,
+    f = '!#ffffff',
+    y0 = -0.3
+) => {
+    // Seks sider og en spiss. Lys i kantene.
+    const q = ny().ror(s, s * 0.8, h, 5, f, 0, h / 2, 0);
+    q.legg(new T.ConeGeometry(s, s * 1.5, 6), f, 0, h + s * 0.75, 0);
+    void q;
+    const e = new T.CylinderGeometry(s, s * 0.78, h, 6);
+    e.translate(0, h / 2, 0);
+    const k = new T.ConeGeometry(s, s * 1.7, 6);
+    k.translate(0, h + s * 0.85, 0);
+    for (const g of [e, k]) {
+        const u = g.toNonIndexed();
+        u.computeVertexNormals();
+        b.legg(u, f, x, y0, z, rx, ry, 0);
+        g.dispose();
+    }
+};
+const krystall = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(55);
+    for (let i = 0; i < 12; i++) {
+        const [x, z] = paa(i * 0.52, 3.2 + (i % 3) * 0.7);
+        steinen(b, i + 40, x, -0.05, z, [1.05, 0.55, 0.95], '#8f86a2', 2, i);
+    }
+    for (let i = 0; i < 10; i++) {
+        const a = 0.55 + (i / 10) * (TAU - 0.75),
+            [x, z] = paa(a, 3.5 + (i % 2) * 0.7),
+            h = [2.2, 3.9, 1.6, 5.2, 2.8, 4.4, 2, 3.3, 1.7, 2.6][i],
+            s = 0.34 + h * 0.085;
+        krystaller(b, x, z, h, s, 0.14 + r() * 0.14, a, i % 3 === 2 ? '!#dcd4ff' : '!#ffffff');
+        stolpe(ut, x, z, s * 0.95, -1, h);
+        for (let k = 0; k < 2; k++) {
+            const [u, v] = paa(a + 0.24 * (k ? 1 : -1), 3.1 + r() * 1.6);
+            krystaller(b, u, v, 0.5 + r() * 0.8, 0.17, 0.5, a + (k ? 1 : -1), '!#ffffff', -0.1);
+        }
+    }
+    // Den største har veltet og er en vei opp.
+    const g = new T.CylinderGeometry(0.75, 0.75, 6.4, 6).toNonIndexed();
+    g.computeVertexNormals();
+    b.legg(g, '!#ffffff', -1.6, 1.75, 5.2, 1.5708 - 0.5, 1.9, 0);
+    const lx = Math.sin(1.9),
+        lz = Math.cos(1.9);
+    gulv(ut, -1.6, 5.2, 0.55, 2.75, 0.95, 1.9 + Math.PI, 3.05);
+    b.ror(1.7, 1.6, 0.4, 7, '#8f86a2', -1.6 - lx * 4.4, 3.6, 5.2 - lz * 4.4).ror(
+        1.2,
+        0.3,
+        3.9,
+        7,
+        '#7d7492',
+        -1.6 - lx * 4.4,
+        1.6,
+        5.2 - lz * 4.4
+    );
+    plate(ut, -1.6 - lx * 4.4, 5.2 - lz * 4.4, 1.65, 3.82);
+    b.ror(1.9, 2.2, 0.5, 14, '#a89fb8', 0, 0.05, 0);
+    plate(ut, 0, 0, 1.95, 0.32);
+    ut.kiste = [0, 0.32, 0, 0.1];
+    ut.fro = [-1.6 - lx * 4.4, 4.4, 5.2 - lz * 4.4];
+    ut.lys.push([0, 1.6, 0], [2, 2, -3]);
+};
+const iskjempe = (b: Bygg, ut: Ut) => {
+    const I = '#a9c9de',
+        I2 = '#8bb1cf',
+        I3 = '#d5e8f2';
+    const klump = (n: number, x: number, y: number, z: number, s: P3, c = I, ry = 0, rx = 0) =>
+        b.legg(
+            berg(n, 2, 0.25, 8),
+            (_, h, e) => (h > y + s[1] * 0.62 + Math.sin(e * 3) * 0.1 ? '#f7fbff' : c),
+            x,
+            y,
+            z,
+            rx,
+            ry,
+            0,
+            s
+        );
+    // En kjempe som sitter med hendene på knærne, dekket av is.
+    klump(1, 0, 1.3, -1.6, [2.6, 2.1, 2.1], I2);
+    klump(2, 0, 3.7, -1.7, [2.3, 2.1, 1.7], I);
+    klump(3, 0, 6.2, -1.1, [1.25, 1.3, 1.25], I);
+    b.kule(0.5, I2, 0, 6, 0.15, 0, 0, 0, [0.7, 0.8, 1.1], 1);
+    for (const s of [-1, 1]) {
+        klump(4 + s, s * 2.35, 4.6, -1.4, [1.05, 1, 1.05], I2);
+        stang(b, [s * 2.7, 4.4, -1.2], [s * 2.9, 2.9, 0.7], 0.72, 0.58, 10, I);
+        klump(8 + s, s * 2.5, 2.7, 1.4, [0.8, 0.55, 0.85], I3);
+        stang(b, [s * 1.4, 1.5, -0.6], [s * 2.1, 2, 1.6], 1, 0.82, 10, I2);
+        stang(b, [s * 2.1, 2, 1.7], [s * 2, 0, 2.3], 0.8, 0.7, 10, I);
+        klump(12 + s, s * 2, 0.25, 2.9, [0.95, 0.6, 1.35], I2);
+        // Øynene lyser svakt når det blir mørkt.
+        b.kule(0.17, GLO, s * 0.46, 6.45, -0.02, 0, 0, 0, [1, 0.6, 0.6], 1);
+        b.kule(0.42, I2, s * 0.44, 6.78, -0.1, 0.4, 0, -s * 0.2, [1.2, 0.36, 0.7], 1);
+        stolpe(ut, s * 2.05, 1.9, 0.85, -1, 2.3);
+        stolpe(ut, s * 2.35, -1.4, 0.8, 2, 5);
+        plate(ut, s * 2, 3, 0.95, 0.88);
+        plate(ut, s * 2.4, 1.4, 0.95, 3.05);
+        plate(ut, s * 2.4, -1.4, 1.05, 5.5);
+    }
+    for (let i = 0; i < 9; i++)
+        b.kjegle(
+            0.16,
+            0.8 + (i % 3) * 0.35,
+            6,
+            I3,
+            -0.8 + i * 0.2,
+            5.1 - (i % 3) * 0.16,
+            0.05 - Math.abs(i - 4) * 0.05,
+            Math.PI
+        );
+    for (let i = 0; i < 16; i++) {
+        const [x, z] = paa(i * 0.39, 3.3 + (i % 4) * 0.7);
+        if (z > 2 && Math.abs(x) < 3.4) continue;
+        krystaller(
+            b,
+            x,
+            z,
+            0.6 + (i % 5) * 0.35,
+            0.2 + (i % 3) * 0.06,
+            0.3,
+            i * 0.39,
+            '#cfe6f2',
+            -0.2
+        );
+    }
+    steinen(b, 71, -4.1, 0.6, 1.4, [1, 1.1, 1], '#b9c4d2', 0.5);
+    plate(ut, -4.1, 1.4, 0.9, 1.66);
+    stolpe(ut, -4.1, 1.4, 0.8, -1, 1.5);
+    plate(ut, 0, 0.6, 1.4, 2.9);
+    b.fas(0.2).boks(3, 0.7, 1.9, '#eef6fb', 0, 2.55, 0.4, 0.06).fas(0);
+    stolpe(ut, 0, -1.7, 1.9, -1, 5);
+    stolpe(ut, 0, -1.1, 1, 5, 7.2);
+    plate(ut, 0, -1.7, 2, 5.6);
+    plate(ut, 0, -1.1, 0.95, 7.5);
+    ut.kiste = [0, 2.92, 0.7, 0];
+    ut.fro = [0, 8.2, -1.1];
+    ut.lys.push([0, 6.4, 0.6]);
+};
+const soyle = (
+    b: Bygg,
+    ut: Ut,
+    x: number,
+    z: number,
+    s: number,
+    y: number,
+    c: string,
+    topp = '#7a5a62'
+) => {
+    b.ror(s, s, y + 2, 5, c, x, y / 2 - 1, z, 0, x);
+    const g = new T.CylinderGeometry(s, s * 1.02, y + 2, 6).toNonIndexed();
+    g.computeVertexNormals();
+    b.legg(g, c, x, y / 2 - 1, z, 0, x);
+    b.ror(s * 0.93, s, 0.12, 5, topp, x, y + 0.02, z, 0, x);
+    plate(ut, x, z, s * 0.97, y + 0.07);
+    stolpe(ut, x, z, s * 0.9, -2, y - 0.02);
+};
+const damphull = (b: Bygg, ut: Ut) => {
+    const L1 = '#5b4350',
+        L2 = '#6d5058',
+        r = lagTilfeldig(3);
+    for (const [x, z, s] of [
+        [0, 2.6, 1.6],
+        [-4, -0.6, 1.3],
+        [3.8, -1.4, 1.35],
+    ]) {
+        b.ror(s * 0.62, s * 1.5, 1.5, 13, L1, x, 0.1, z);
+        b.legg(new T.TorusGeometry(s * 0.62, 0.17, 7, 16), '#8a4a3e', x, 0.86, z, 1.5708);
+        b.ror(s * 0.55, s * 0.55, 0.1, 14, '#ff8a3c', x, 0.72, z).ror(
+            s * 0.34,
+            s * 0.34,
+            0.12,
+            12,
+            GLO,
+            x,
+            0.73,
+            z
+        );
+        for (let i = 0; i < 7; i++) {
+            const [u, v] = paa(i * 0.9 + x, s * 1.3);
+            b.legg(berg(i, 1), i % 2 ? L1 : L2, x + u, 0.1, z + v, 0, i, 0, [0.42, 0.34, 0.4]);
+        }
+        ut.merker.push([x, 0.8, z]);
+        ut.baal.push([x, 1.2, z]);
+        ut.royk.push({ p: [x, 1, z], stor: 1.1, c: '#f3dfe0' });
+    }
+    // Søyler av størknet lava, som en trapp opp.
+    let n = 0;
+    for (const [x, z, y] of [
+        [2.4, -5, 0.9],
+        [0.9, -5.7, 1.9],
+        [-0.8, -5.5, 2.9],
+        [-2.2, -4.6, 3.9],
+        [-1.4, -3.1, 5],
+        [0.3, -2.9, 6.1],
+    ])
+        soyle(b, ut, x, z, n++ === 5 ? 1.35 : 0.92, y, n % 2 ? L1 : L2);
+    for (let i = 0; i < 14; i++)
+        soyle(
+            b,
+            ut,
+            -3.4 + (i % 7) * 1.05 + r() * 0.2,
+            -6.7 - Math.floor(i / 7) * 0.95,
+            0.62,
+            0.5 + r() * 2.6,
+            i % 2 ? L1 : L2
+        );
+    ut.kiste = [0.3, 6.18, -2.9, 0];
+    ut.fro = [0, 9.6, 2.6];
+};
+const obelisk = (b: Bygg, ut: Ut) => {
+    const M1 = '#4d3f6e',
+        M2 = '#5d4d82';
+    b.fas(0.14);
+    for (let i = 0; i < 3; i++) {
+        const s = 6.4 - i * 1.5;
+        b.boks(s, i ? 0.55 : 2.8, s, i % 2 ? M2 : M1, 0, i ? 0.3 + i * 0.5 : -0.8, 0, 0, i * 0.785);
+        gulv(ut, 0, 0, s / 2, s / 2, 0.6 + i * 0.5, i * 0.785);
+        vegg(ut, 0, 0, s / 2 - 0.1, s / 2 - 0.1, -2, 0.55 + i * 0.5, i * 0.785);
+    }
+    b.fas(0);
+    const g = new T.CylinderGeometry(0.62, 1.3, 9.4, 4).toNonIndexed();
+    g.computeVertexNormals();
+    b.legg(g, (_, y) => (y > 7.5 ? '#7565a0' : M2), 0, 6, 0, 0, 0.785);
+    const t = new T.ConeGeometry(0.62, 1.3, 4).toNonIndexed();
+    t.computeVertexNormals();
+    b.legg(t, '#c9b6ff', 0, 11.35, 0, 0, 0.785);
+    for (let s = 0; s < 4; s++)
+        for (let k = 0; k < 6; k++) {
+            const a = (s * TAU) / 4,
+                y = 2.6 + k * 1.15,
+                d = 0.92 - (y - 1.3) * 0.05,
+                [x, z] = paa(a, d);
+            b.boks(0.09, 0.46, 0.06, GLO, x, y, z, 0.05, a, (k % 3) - 1);
+            b.boks(
+                0.09,
+                0.3,
+                0.06,
+                GLO,
+                x + Math.cos(a) * 0.16,
+                y + 0.1,
+                z - Math.sin(a) * 0.16,
+                0.05,
+                a,
+                1 - (k % 2) * 2
+            );
+        }
+    stolpe(ut, 0, 0, 0.95, 0, 9);
+    // Biter som svever rundt, og fire å hoppe på.
+    for (let i = 0; i < 7; i++) {
+        const [x, z] = paa(i * 0.9, 3.6),
+            y = 2.6 + i * 1.05;
+        b.fas(0.1)
+            .boks(1.6, 0.42, 1.6, i % 2 ? M1 : M2, x, y, z, 0, i)
+            .fas(0);
+        b.boks(1.2, 0.05, 0.08, GLO, x, y + 0.22, z, 0, i).legg(
+            berg(i, 1),
+            M1,
+            x,
+            y - 0.5,
+            z,
+            0,
+            i,
+            0,
+            [0.6, 0.5, 0.6]
+        );
+        gulv(ut, x, z, 0.8, 0.8, y + 0.22, i);
+    }
+    const v = ny();
+    for (let i = 0; i < 9; i++) {
+        const [x, z] = paa(i * 0.698, 2 + (i % 3) * 0.35);
+        v.legg(
+            berg(i + 4, 1),
+            i % 2 ? '#7565a0' : M2,
+            x,
+            Math.sin(i * 2) * 0.8,
+            z,
+            i,
+            i,
+            0,
+            [0.22, 0.42, 0.2]
+        );
+    }
+    ut.roter = { geo: v.geo(0), plass: [0, 10.4, 0], akse: 'y', fart: 0.35 };
+    ut.kiste = [0, 1.62, 1.35, 0];
+    ut.fro = [paa(6 * 0.9, 3.6)[0], 9.9, paa(6 * 0.9, 3.6)[1]];
+    ut.lys.push([0, 4, 1.6], [0, 7, -1.4]);
+};
+const runeport = (b: Bygg, ut: Ut) => {
+    const M1 = '#6a5a92',
+        M2 = '#8272ac';
+    b.ror(4.4, 4.9, 2.6, 24, M1, 0, -0.95, 0).ror(3.9, 3.9, 0.12, 24, M2, 0, 0.36, 0);
+    plate(ut, 0, 0, 4.4, 0.42);
+    for (let i = 0; i < 17; i++) {
+        const a = (i / 17) * TAU,
+            x = Math.sin(a) * 2.75,
+            y = 3.1 - Math.cos(a) * 2.75;
+        b.fas(0.09)
+            .boks(1.06, 0.78, 0.95, i % 2 ? M1 : M2, x, y, 0, 0, 0, a)
+            .fas(0);
+        for (const s of [-1, 1])
+            b.boks(0.09, 0.36, 0.05, GLO, x, y, s * 0.49, 0, 0, a + (i % 3) * 0.5);
+    }
+    for (const s of [-1, 1]) {
+        vegg(ut, s * 2.8, 0, 0.5, 0.45, 0, 6);
+        b.fas(0.12)
+            .boks(1.2, 1.1, 1.5, M1, s * 2.9, 0.85, 0)
+            .fas(0);
+        vegg(ut, s * 2.9, 0, 0.6, 0.75, 0, 1.4);
+        gulv(ut, s * 2.9, 0, 0.6, 0.75, 1.42);
+    }
+    gulv(ut, 0, 0, 1, 0.45, 6.25);
+    for (let i = 0; i < 6; i++) {
+        const [x, z] = paa(i * 1.047 + 0.5, 4.2);
+        b.legg(berg(i, 1, 0.4), i % 2 ? M1 : M2, x, 0.8, z, 0, i, 0, [
+            0.36,
+            0.9 + (i % 3) * 0.3,
+            0.34,
+        ]);
+    }
+    const v = ny();
+    // Virvelen i porten.
+    for (let i = 0; i < 5; i++)
+        for (let k = 0; k < 14; k++) {
+            const a = (i * TAU) / 5 + k * 0.24,
+                d = 0.15 + k * 0.155;
+            v.kule(
+                0.3 - Math.abs(k - 7) * 0.016,
+                k % 3 ? '#b9a2ff' : '#8fe0ff',
+                Math.cos(a) * d,
+                Math.sin(a) * d,
+                0,
+                0,
+                0,
+                0,
+                [1, 1, 0.12],
+                1
+            );
+        }
+    ut.roter = { geo: v.geo(0), plass: [0, 3.1, 0], akse: 'z', fart: -0.7 };
+    ut.merker.push([0, 0.42, 0]);
+    ut.kiste = [3, 0.42, -2.6, 0.6];
+    ut.fro = [0, 7, 0];
+    ut.lys.push([0, 3, 0.8], [0, 3, -0.8]);
+};
+const trehytte = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(19),
+        H = 6,
+        BARK = '#86634a';
+    const tre = (x: number, z: number, h: number, bred: number) => {
+        b.ror(0.62, 1, h + 1.4, 11, BARK, x, h / 2 - 0.7, z);
+        for (let i = 0; i < 6; i++) {
+            const [u, v] = paa(i * 1.047, 2);
+            stang(b, [x + u * 0.35, 0.7, z + v * 0.35], [x + u, -0.35, z + v], 0.34, 0.1, 6, BARK);
+        }
+        for (let i = 0; i < 5; i++) {
+            const [u, v] = paa(i * 1.26 + x, bred * 0.62);
+            stang(b, [x, h - 1.6, z], [x + u, h + 1.1, z + v], 0.36, 0.14, 6, BARK);
+        }
+        krone(b, r, 11, x, h + 0.6, z, bred, 3.2, ['#4f8a4a', '#6ea552', '#a3cb62']);
+        stolpe(ut, x, z, 0.85, -1, h);
+    };
+    tre(-4, 0, 10.6, 4.4);
+    tre(5.2, -1.2, 9.4, 3.6);
+    // Plattingen med hytta.
+    b.ror(3, 3, 0.2, 18, TRE, -4, H, 0).ror(3.05, 3.05, 0.12, 18, TRE2, -4, H - 0.14, 0);
+    for (let i = 0; i < 6; i++) {
+        const [u, v] = paa(i * 1.047 + 0.3, 2.6);
+        stang(b, [-4 + u * 0.3, H - 2, v * 0.3], [-4 + u, H - 0.15, v], 0.11, 0.1, 6, TRE2);
+    }
+    plate(ut, -4, 0, 3, H + 0.1);
+    b.fas(0.05)
+        .boks(2.3, 2.1, 2.2, '#b98a5e', -4.9, H + 1.15, -1.1)
+        .fas(0);
+    for (let i = 0; i < 5; i++) b.boks(2.36, 0.05, 2.26, TRE2, -4.9, H + 0.35 + i * 0.42, -1.1);
+    b.gavl(2.3, 2.3, 1.15, '#a9764a', -4.9, H + 2.2, -1.1);
+    for (const s of [-1, 1])
+        for (let k = 0; k < 3; k++)
+            b.fas(0.05)
+                .boks(
+                    2.8,
+                    0.13,
+                    0.72,
+                    k % 2 ? '!#ffffff' : '!#ead9cf',
+                    -4.9,
+                    H + 3.36 - k * 0.45,
+                    -1.1 + s * (0.26 + k * 0.46),
+                    s * 0.76
+                )
+                .fas(0);
+    b.boks(0.6, 0.6, 0.1, GLO, -4.3, H + 1.35, 0.02).boks(
+        0.75,
+        1.5,
+        0.1,
+        TRE3,
+        -5.3,
+        H + 0.85,
+        0.02
+    );
+    vegg(ut, -4.9, -1.1, 1.1, 1.05, H - 0.4, H + 2.2);
+    for (const s of [-1, 1])
+        gulv(ut, -4.9, -1.1 + s * 0.72, 1.35, 0.72, H + 2.1, s > 0 ? Math.PI : 0, 1.35);
+    // Trapp rundt stammen.
+    const T0: Ut = nyUt();
+    const bb = ny();
+    vindeltrapp(bb, T0, {
+        inn: 0.85,
+        bredde: 1.25,
+        y0: 0,
+        y1: H + 0.08,
+        a0: 1.2,
+        runder: 1.72,
+        n: 27,
+        c: (i) => (i % 2 ? TRE : '#b98a5e'),
+        tykk: 0.12,
+    });
+    b.del(bb, -4, 0, 0);
+    ut.flater.push(...T0.flater.map((f) => ({ ...f, x: f.x - 4 })));
+    // Plattingen på det andre treet, og taubrua over.
+    b.ror(2.1, 2.1, 0.2, 16, TRE, 5.2, H + 0.7, -1.2).ror(
+        2.15,
+        2.15,
+        0.12,
+        16,
+        TRE2,
+        5.2,
+        H + 0.56,
+        -1.2
+    );
+    plate(ut, 5.2, -1.2, 2.1, H + 0.8);
+    const p0: P3 = [-1.15, H + 0.08, -0.35],
+        p1: P3 = [3.2, H + 0.78, -0.95],
+        n = 9,
+        ry = Math.atan2(p1[0] - p0[0], p1[2] - p0[2]);
+    for (let i = 0; i < n; i++) {
+        const q = (t: number): P3 => [
+                bland(p0[0], p1[0], t),
+                bland(p0[1], p1[1], t) - Math.sin(t * Math.PI) * 0.45,
+                bland(p0[2], p1[2], t),
+            ],
+            a = q(i / n),
+            c = q((i + 1) / n);
+        b.fas(0.02)
+            .boks(
+                1.15,
+                0.08,
+                0.38,
+                i % 2 ? TRE : '#b98a5e',
+                (a[0] + c[0]) / 2,
+                (a[1] + c[1]) / 2,
+                (a[2] + c[2]) / 2,
+                0,
+                ry
+            )
+            .fas(0);
+        gulv(ut, (a[0] + c[0]) / 2, (a[2] + c[2]) / 2, 0.6, 0.3, a[1] + 0.05, ry, c[1] - a[1]);
+        for (const s of [-0.6, 0.6])
+            stang(
+                b,
+                [a[0] + Math.cos(ry) * s, a[1] + 0.95, a[2] - Math.sin(ry) * s],
+                [c[0] + Math.cos(ry) * s, c[1] + 0.95, c[2] - Math.sin(ry) * s],
+                0.03,
+                0.03,
+                4,
+                '#c9a878'
+            );
+    }
+    const s0 = tau(b, [-3.4, H + 3.4, 1.2], [5, H + 3.2, 0], 0.9, 8);
+    for (const k of [1, 3, 5, 7]) lykta(b, ut, s0[k][0], s0[k][1] - 0.3, s0[k][2], 0.8);
+    ut.kiste = [5.9, H + 0.8, -2.2, 0.5];
+    ut.fro = [-4.9, H + 4.3, -1.1];
+    ut.royk.push({ p: [-5.6, H + 4, -1.5], stor: 0.5, c: '#ffffff' });
+};
+const dam = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(23);
+    // En lav voll av jord og stein holder på vannet.
+    b.ror(6.6, 7.9, 1.6, 30, '#9aa85a', 0, -0.5, 0)
+        .ror(6.35, 6.5, 0.1, 30, '#d9c593', 0, 0.3, 0)
+        .ror(5.95, 5.95, 0.1, 30, '#4f8f98', 0, 0.36, 0);
+    ut.vann.push([0, 0.44, 0, 6]);
+    for (let i = 0; i < 30; i++) {
+        const a = i * 0.21 + r() * 0.1,
+            [x, z] = paa(a, 6.3 + r() * 0.35),
+            s = 0.28 + r() * 0.42;
+        if (Math.abs(x) < 1 && z > 0) continue;
+        steinen(b, i, x, 0.28, z, [s, s * 0.7, s * 0.9], i % 2 ? STEIN2 : STEIN, 0.5, a);
+    }
+    for (let i = 0; i < 26; i++) {
+        const a = 2 + (i % 13) * 0.17 + (i > 12 ? 2.4 : 0),
+            d = 5.3 + r() * 0.9,
+            [x, z] = paa(a, d),
+            h = 1.1 + r() * 0.9;
+        stang(
+            b,
+            [x, 0.2, z],
+            [x + (r() - 0.5) * 0.3, h + 0.3, z + (r() - 0.5) * 0.3],
+            0.035,
+            0.02,
+            4,
+            '#7fa04a'
+        );
+        if (i % 2) b.ror(0.075, 0.075, 0.34, 7, '#7c5033', x, h + 0.25, z);
+    }
+    for (let i = 0; i < 11; i++) {
+        const [x, z] = paa(3.4 + i * 0.37, 2.4 + (i % 4) * 0.72);
+        b.ror(0.36 + (i % 3) * 0.08, 0.3, 0.04, 10, i % 2 ? '#6fa04a' : '#86b552', x, 0.5, z, 0, i);
+        if (i % 3 === 0) {
+            for (let k = 0; k < 6; k++)
+                b.kule(
+                    0.12,
+                    '#ffb8cf',
+                    x + Math.sin(k * 1.05) * 0.12,
+                    0.6,
+                    z + Math.cos(k * 1.05) * 0.12,
+                    0.6,
+                    k * 1.05,
+                    0,
+                    [0.6, 0.4, 1.2],
+                    1
+                );
+            b.kule(0.08, '#ffe07a', x, 0.66, z);
+        }
+    }
+    // Brygga.
+    for (let i = 0; i < 9; i++)
+        b.fas(0.03)
+            .boks(
+                1.5,
+                0.12,
+                0.46,
+                i % 2 ? TRE : '#b98a5e',
+                0,
+                0.86,
+                7.1 - i * 0.52,
+                0,
+                (r() - 0.5) * 0.06
+            )
+            .fas(0);
+    for (const z of [6.9, 5, 3.1])
+        for (const s of [-1, 1])
+            b.ror(0.12, 0.13, z < 4 ? 2.1 : 1.6, 7, TRE2, s * 0.78, z < 4 ? 0.75 : 0.5, z);
+    gulv(ut, 0, 5.05, 0.78, 2.3, 0.93);
+    gulv(ut, 0, 7.7, 0.78, 0.45, 0.93, Math.PI, 0);
+    lykta(b, ut, 0.78, 2, 3.1, 0.8);
+    // Robåten.
+    const bx = 2.3,
+        bz = 3.4;
+    for (let k = 0; k < 7; k++) {
+        const t = k / 6 - 0.5,
+            w = 0.62 * Math.sqrt(1 - (t * 1.8) ** 2 * 0.98);
+        b.legg(
+            new T.TorusGeometry(Math.max(0.12, w), 0.09, 5, 10, Math.PI),
+            k % 2 ? '#b5493c' : '#c8573f',
+            bx + Math.sin(0.5) * t * 2.6,
+            0.86,
+            bz + Math.cos(0.5) * t * 2.6,
+            0,
+            0.5,
+            Math.PI,
+            [1, 0.8, 2.6]
+        );
+    }
+    b.boks(0.95, 0.07, 0.3, TRE, bx, 0.78, bz, 0, 0.5);
+    ut.kiste = [-5.4, 0.3, -5.6, 0.7];
+    ut.fro = [-2.9, 0.95, -2.4];
+    ut.merker.push([0, 0.93, 3.1]);
+};
+const blomsterring = (b: Bygg, ut: Ut) => {
+    const F = ['#ff9fb0', '#fff4f4', '#ffd36b', '#d9b8ff', '#9fd0ff'];
+    for (let i = 0; i < 44; i++) {
+        const a = (i / 44) * TAU,
+            [x, z] = paa(a, 3.3 + Math.sin(i * 5) * 0.22),
+            h = 0.5 + (i % 4) * 0.1;
+        stang(b, [x, -0.1, z], [x + 0.05, h, z], 0.03, 0.025, 4, '#6da545');
+        for (let k = 0; k < 5; k++)
+            b.kule(
+                0.13,
+                F[i % 5],
+                x + 0.05 + Math.sin(k * 1.257) * 0.12,
+                h + 0.03,
+                z + Math.cos(k * 1.257) * 0.12,
+                0.3,
+                k * 1.257,
+                0,
+                [0.75, 0.35, 1.15],
+                1
+            );
+        b.kule(0.075, i % 5 === 2 ? '#e8893a' : '#ffe07a', x + 0.05, h + 0.08, z, 0, 0, 0, 1, 1);
+    }
+    for (let i = 0; i < 12; i++) {
+        const [x, z] = paa(i * 0.524 + 0.2, 3.9);
+        b.ror(0.05, 0.07, 0.26, 7, '#f7ecd8', x, 0.12, z).kule(
+            0.17,
+            '#e0604f',
+            x,
+            0.28,
+            z,
+            0,
+            0,
+            0,
+            [1, 0.62, 1],
+            1
+        );
+    }
+    b.ror(1.1, 1.3, 0.12, 18, MOSE2, 0, 0.02, 0);
+    ut.merker.push([0, 0, 0]);
+    ut.fro = [0, 0.7, 0];
+};
+const heller = (b: Bygg, ut: Ut) => {
+    // Fem heller. Prikkene forteller rekkefølgen.
+    const P: [number, number][] = [
+        [-3.6, 3.4],
+        [2.8, 2.6],
+        [-0.6, -0.4],
+        [3.9, -2.4],
+        [-3.4, -3.2],
+    ];
+    b.ror(1.7, 1.9, 0.5, 18, STEIN2, 0, 0, -6.2);
+    b.legg(
+        berg(3, 2, 0.4, 7),
+        (_, y) => (y > 2.6 ? MOSE : STEIN),
+        0,
+        1.3,
+        -6.4,
+        0.04,
+        0,
+        0,
+        [1, 2.1, 0.5]
+    );
+    for (let i = 0; i < 5; i++) b.ror(0.12, 0.12, 0.08, 9, GLO, 0, 0.55 + i * 0.42, -5.9, 1.5708);
+    vegg(ut, 0, -6.4, 0.9, 0.45, -1, 3.1);
+    P.forEach(([x, z], i) => {
+        b.ror(1.02, 1.16, 0.62, 16, i % 2 ? STEIN : STEIN3, x, 0.05, z);
+        for (let k = 0; k <= i; k++) {
+            const a = (k / (i + 1)) * TAU,
+                d = i ? 0.5 : 0;
+            b.ror(0.14, 0.14, 0.05, 10, '#5b4a55', x + Math.sin(a) * d, 0.37, z + Math.cos(a) * d);
+        }
+        plate(ut, x, z, 1.05, 0.38);
+        ut.merker.push([x, 0.38, z]);
+    });
+    ut.kiste = [0, 0.27, -4.9, 0];
+    ut.fro = [0, 3.8, -6.4];
+};
+const klokker = (b: Bygg, ut: Ut) => {
+    for (let i = 0; i < 3; i++) {
+        const a = i * 2.094,
+            [x, z] = paa(a, 5),
+            c = Math.cos(a),
+            s = -Math.sin(a);
+        b.fas(0.05);
+        for (const q of [-1, 1]) {
+            b.boks(0.26, 3.4, 0.26, TRE2, x + c * q * 0.95, 1.4, z + s * q * 0.95, 0, a, q * 0.05);
+            stolpe(ut, x + c * q * 0.95, z + s * q * 0.95, 0.18, -1, 3.1);
+        }
+        b.boks(2.7, 0.28, 0.34, TRE, x, 3.05, z, 0, a)
+            .boks(2.3, 0.16, 0.24, TRE2, x, 2.7, z, 0, a)
+            .fas(0);
+        for (const q of [-1, 1])
+            b.fas(0.05)
+                .boks(
+                    1.65,
+                    0.14,
+                    0.9,
+                    i % 2 ? '#c8573f' : '#d9694d',
+                    x + c * q * 0.72,
+                    3.5,
+                    z + s * q * 0.72,
+                    0,
+                    a,
+                    -q * 0.5
+                )
+                .fas(0);
+        ut.merker.push([x, 1.75, z]);
+        gulv(ut, x, z, 1.4, 0.3, 3.4, a);
+    }
+    b.ror(1.7, 1.9, 0.6, 18, STEIN2, 0, 0, 0).ror(1.4, 1.4, 0.08, 18, STEIN3, 0, 0.33, 0);
+    plate(ut, 0, 0, 1.75, 0.36);
+    ut.kiste = [0, 0.37, 0, 0];
+    ut.fro = [ut.merker[1][0], 4.2, ut.merker[1][2]];
+};
+/** Klokka henger for seg, så den kan svinge. */
+export const klokka = () =>
+    fro(4) &&
+    ny()
+        .legg(
+            new T.LatheGeometry(
+                [
+                    [0.02, 0.9],
+                    [0.2, 0.88],
+                    [0.28, 0.7],
+                    [0.32, 0.4],
+                    [0.42, 0.12],
+                    [0.52, 0],
+                    [0.46, 0],
+                    [0.36, 0.14],
+                ].map(([x, y]) => new T.Vector2(x, y)),
+                18
+            ),
+            '#f0b545',
+            0,
+            -0.95,
+            0
+        )
+        .ror(0.43, 0.43, 0.06, 18, '#c98a2c', 0, -0.8, 0)
+        .kule(0.12, '#a86f24', 0, -0.98, 0, 0, 0, 0, 1, 1)
+        .geo(0.15);
+const ildskaaler = (b: Bygg, ut: Ut) => {
+    b.ror(6.4, 6.9, 0.5, 30, '#a9a093', 0, -0.02, 0).ror(5.6, 5.6, 0.08, 30, '#c2b7a6', 0, 0.26, 0);
+    for (let i = 0; i < 8; i++)
+        b.boks(0.16, 0.04, 2.6, '#8d8478', ...ligg(i * 0.785, 3.4, 0.31), 0, i * 0.785);
+    b.ror(1.35, 1.35, 0.06, 20, '#8d8478', 0, 0.31, 0);
+    plate(ut, 0, 0, 6.4, 0.24);
+    for (let i = 0; i < 4; i++) {
+        const [x, z] = paa(i * 1.571 + 0.785, 4.7);
+        b.fas(0.06).boks(1.1, 0.3, 1.1, STEIN2, x, 0.38, z, 0, i).fas(0);
+        b.ror(0.28, 0.42, 1.15, 12, STEIN, x, 1, z).ror(0.78, 0.32, 0.5, 16, '#6b4c52', x, 1.75, z);
+        b.legg(new T.TorusGeometry(0.76, 0.09, 6, 18), '#c98a2c', x, 2, z, 1.5708);
+        b.ror(0.66, 0.66, 0.06, 14, '#2f2430', x, 1.95, z);
+        for (let k = 0; k < 4; k++)
+            b.legg(
+                berg(k + i, 1),
+                '#3f3036',
+                x + Math.sin(k * 1.6) * 0.32,
+                2,
+                z + Math.cos(k * 1.6) * 0.32,
+                0,
+                k,
+                0,
+                [0.2, 0.13, 0.2]
+            );
+        stolpe(ut, x, z, 0.62, -1, 2);
+        ut.merker.push([x, 2.05, z]);
+    }
+    ut.kiste = [0, 0.33, 0, 0];
+    ut.fro = [paa(2.356, 4.7)[0], 2.6, paa(2.356, 4.7)[1]];
+    ut.fro = [0, 0.9, -8.4];
+};
+const lyktemann = (b: Bygg, ut: Ut) => {
+    b.ror(0.9, 1.15, 0.7, 12, STEIN2, 0, 0.02, 0);
+    for (let i = 0; i < 6; i++) {
+        const [x, z] = paa(i * 1.047, 1.15);
+        steinen(b, i, x, 0.08, z, [0.42, 0.34, 0.4], STEIN, 0.5, i);
+    }
+    stang(b, [0, 0.2, 0], [0.15, 3.3, 0.05], 0.16, 0.11, 8, TRE3);
+    stang(b, [0.15, 3.2, 0.05], [1, 3.55, 0.1], 0.09, 0.06, 6, TRE3);
+    stang(b, [0.12, 2.6, 0.05], [0.6, 3.3, 0.08], 0.06, 0.05, 5, TRE3);
+    lykta(b, ut, 1, 3, 0.1, 1.35);
+    stolpe(ut, 0, 0, 0.7, -1, 3);
+    ut.kiste = [-1.9, 0, 0.8, -0.8];
+    ut.fro = [0.1, 3.9, 0];
+};
+
+const LAGE: Record<Funnslag, (b: Bygg, ut: Ut) => void> = {
+    taarn,
+    steinring,
+    molle,
+    gaard,
+    hultre,
+    bue,
+    svevestein,
+    vrak,
+    skjelett: beina(true),
+    hvalbein: beina(false),
+    helligsted,
+    kilde,
+    bronn,
+    vogn,
+    leir,
+    sopper,
+    varde,
+    hengebru,
+    krystall,
+    iskjempe,
+    damphull,
+    obelisk,
+    runeport,
+    trehytte,
+    fyr,
+    dam,
+    blomsterring,
+    heller,
+    klokker,
+    ildskaaler,
+    lyktemann,
+};
+const ferdige = new Map<Funnslag, Mal>();
+/** Modellen og formene til ett slag. Lages første gang noen trenger den. */
+export const malen = (slag: Funnslag): Mal => {
+    let m = ferdige.get(slag);
+    if (!m) {
+        fro(slag.length * 31 + slag.charCodeAt(1));
+        const b = ny(),
+            ut = nyUt();
+        LAGE[slag](b, ut);
+        ferdige.set(slag, (m = { ...ut, geo: b.geo(0.26) }));
+    }
+    return m;
+};
+export const slettMaler = () => {
+    for (const m of ferdige.values()) {
+        m.geo.dispose();
+        m.roter?.geo.dispose();
+    }
+    ferdige.clear();
+};
+
+/* ---------- det som er felles for alle stedene ---------- */
+/** Kista: kassa for seg, lokket for seg, så det kan åpnes. Hengslene er i origo på lokket. */
+export const kistekasse = () =>
+    fro(2) &&
+    ny()
+        .fas(0.05)
+        .boks(1.25, 0.6, 0.82, '!#ffffff', 0, 0.34, 0)
+        .boks(1.33, 0.12, 0.9, '#e0a63c', 0, 0.08, 0)
+        .boks(1.31, 0.09, 0.88, '#e0a63c', 0, 0.62, 0)
+        .boks(0.13, 0.62, 0.9, '#e0a63c', -0.46, 0.34, 0)
+        .boks(0.13, 0.62, 0.9, '#e0a63c', 0.46, 0.34, 0)
+        .fas(0)
+        .boks(1.1, 0.02, 0.68, GLO, 0, 0.645, 0)
+        .geo(0.18);
+export const kistelokk = () => {
+    fro(2);
+    const b = ny(),
+        hel = new T.CylinderGeometry(0.41, 0.41, 1.25, 16, 1, false, 0, Math.PI);
+    b.legg(hel, '!#ffffff', 0, 0, 0.41, 0, 0, 1.5708, [0.85, 1, 1]);
+    for (const x of [-0.46, 0.46])
+        b.legg(
+            new T.CylinderGeometry(0.445, 0.445, 0.13, 16, 1, false, 0, Math.PI),
+            '#e0a63c',
+            x,
+            0,
+            0.41,
+            0,
+            0,
+            1.5708,
+            [0.86, 1, 1]
+        );
+    b.fas(0.04)
+        .boks(1.31, 0.09, 0.88, '#e0a63c', 0, 0.02, 0.41)
+        .boks(0.26, 0.3, 0.1, '#ffd36b', 0, 0, 0.86)
+        .fas(0);
+    b.kule(0.05, '#5b3a26', 0, 0.01, 0.92);
+    return b.geo(0.1);
+};
+/** Lysfrøet: en liten spire med et lysende hjerte. */
+export const lysfro = () =>
+    fro(6) &&
+    ny()
+        .legg(new T.SphereGeometry(0.2, 14, 10), GLO, 0, 0, 0, 0, 0, 0, [1, 1.25, 1])
+        .legg(
+            new T.SphereGeometry(0.21, 12, 6, 0, TAU, 0, 1.1),
+            '#7fc95a',
+            0,
+            0.02,
+            0,
+            0,
+            0,
+            0,
+            [1.06, 1.28, 1.06]
+        )
+        .ror(0.02, 0.03, 0.2, 5, '#5f9a43', 0, 0.34, 0)
+        .kule(0.13, '#a5dc6a', 0.12, 0.45, 0, 0, 0, 0.6, [1.2, 0.3, 0.7], 1)
+        .kule(0.13, '#8fd05c', -0.12, 0.45, 0, 0, 0, -0.6, [1.2, 0.3, 0.7], 1)
+        .geo(0);
+export const flammen = () => {
+    const b = ny();
+    b.legg(new T.SphereGeometry(0.34, 10, 8), '#ff8a3c', 0, 0.34, 0, 0, 0, 0, [1, 1.7, 1]);
+    b.legg(new T.SphereGeometry(0.22, 10, 8), '#ffd36b', 0, 0.28, 0, 0, 0, 0, [1, 1.7, 1]);
+    b.legg(new T.SphereGeometry(0.12, 8, 6), '#fff6d8', 0, 0.2, 0, 0, 0, 0, [1, 1.6, 1]);
+    return b.geo(0);
+};
