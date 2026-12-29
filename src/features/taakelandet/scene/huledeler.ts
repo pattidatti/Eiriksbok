@@ -85,17 +85,14 @@ export const stige = () => {
         for (const s of [-1, 1])
             if (i % 2) ring(b, 0.075, 0.018, TAU, Math.PI * 2, 6, s * 0.35, y, z, 0, Math.PI / 2);
     }
-    // Steiner som holder stigen på plass, og et tau som henger ved siden av.
-    for (const s of [-1, 1])
-        b.legg(new T.DodecahedronGeometry(0.26, 0), '#8a7f98', s * 0.5, 0.08, 0.15, s, 1);
+    // Et tau som henger ved siden av. Ingenting på golvet, for det blir liggende når stigen løses opp.
     slange(
         b,
         [
             [0.62, 9, -0.3],
             [0.66, 4, -0.1],
-            [0.58, 0.8, 0.12],
-            [0.75, 0.05, 0.3],
-            [0.95, 0.04, 0.1],
+            [0.58, 1.6, 0.12],
+            [0.62, 0.7, 0.16],
         ],
         0.03,
         0.03,
