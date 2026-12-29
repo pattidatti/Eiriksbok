@@ -207,11 +207,16 @@
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);
     }
+    .taake-stall .taake-hylle section > div {
+        grid-template-columns: repeat(6, 1fr);
+    }
     .taake-dyret {
         display: grid;
         grid-template-columns: 1fr 1fr;
         align-items: center;
         gap: 0 0.6em;
+        /* Like høyt for alle dyrene, så hylla ligger i ro når du trykker. */
+        min-height: 19em;
         padding-bottom: 0.4em;
     }
     .taake-dyret figure {
@@ -224,6 +229,11 @@
     .taake-dyret .omtale h3,
     .taake-dyret .omtale em {
         grid-column: 1;
+    }
+}
+@media (max-width: 480px) {
+    .taake-stall .taake-hylle section > div {
+        grid-template-columns: repeat(4, 1fr);
     }
 }
 @media (max-height: 480px) {
@@ -335,13 +345,23 @@
     width: 2em;
     height: 2em;
 }
+/* Med fingrene ligger pilene der tommelen er. */
 .taake .taake-temmer.finger button {
-    width: 5em;
-    height: 5em;
+    width: 6.4em;
+    height: 6.4em;
 }
 .taake-temmer.finger {
+    left: 0;
+    right: 0;
     bottom: calc(var(--b, 0px) + 1.4em);
-    gap: 0.9em;
+    justify-content: space-between;
+    gap: 0.4em;
+    padding: 0 1.4em;
+    transform: none;
+}
+.taake-temmer.finger svg {
+    flex: 0 1 17em;
+    min-width: 0;
 }
 @media (max-width: 480px) {
     .taake-temmer svg {

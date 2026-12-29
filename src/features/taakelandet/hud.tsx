@@ -31,6 +31,7 @@ export const Hud = ({
         roper = useVelg(s, (q) => q.tavle.s.rop),
         tips = useVelg(s, (q) => q.tavle.s.tips),
         nede = useVelg(s, (q) => !!q.tavle.s.fall),
+        temmer = useVelg(s, (q) => q.temming.paa),
         kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         slaass = useFramme(s, () => 0, urolig, 0),
         stort = useVelg(s, (q) => gevinst(q.tavle.s)),
@@ -82,7 +83,7 @@ export const Hud = ({
                 {!beroring && <Vink s={s} />}
                 {!vindu && !bygger && !nede && <Bruk s={s} beroring={beroring} />}
                 {!bygger && <Belte s={s} ikon={ikon} beroring={beroring} />}
-                {beroring && !vindu && !nede && <Beroring s={s} ikon={ikon} />}
+                {beroring && !vindu && !nede && !temmer && <Beroring s={s} ikon={ikon} />}
                 <Falt s={s} />
             </div>
             {vindu && (

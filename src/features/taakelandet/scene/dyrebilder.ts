@@ -16,7 +16,9 @@ let flokk: Rideflokk | null = null,
     lages: T.WebGLRenderer | null = null;
 /** Så mange bilder er det i ett steg, og farten dyret går i. */
 export const RUTER = 14;
-const TRASK = 1.9;
+const TRASK = 1.9,
+    /** Hvor mye dyret er vendt fra deg. */
+    VRIDD = 0.86;
 /** Hvor lenge ett steg varer, i sekunder. */
 export const steget = (id: Ridedyrid) => 1 / takt(TRASK, rigg(id).maal);
 /** Lager formene og programmene uten å stoppe siden. Svarer nei til alt er klart. */
@@ -63,21 +65,25 @@ export const dyrebilde = (tegner: T.WebGLRenderer, q: Dyrebilde) => {
         { maal, nakke, om } = rigg(q.id),
         // Så høyt og langt det er, med gevir og hale.
         hoy = Math.max(1.4, Math.max(nakke[1], om[1]) + 0.28 + (HORN[q.id] ?? 0)),
-        lang = (maal.foran.z - maal.bak.z) * 2.1 + 0.4,
+        // Fra snuten til halen, slik det står på skrå i bildet.
+        snute = Math.max(nakke[2], om[2]) + 0.7,
+        hale = maal.bak.z - (HALE[q.id] ?? 0.42),
+        lang = (snute - hale) * Math.sin(VRIDD) + 0.6,
+        midt = ((snute + hale) / 2) * Math.sin(VRIDD) * G,
         fase = q.fase ?? 0;
     gang(st, maal, fase, q.fase === null ? 0 : TRASK, null, false);
     st.hale = 0.16 * Math.sin(fase * Math.PI * 2);
     const { c, rute } = bildet(tegner, q.b, q.h, ({ k }) => {
         const f = flokk!;
         f.tom();
-        f.legg(q.id, q.sal, { x: 0, y: 0, z: 0, r: 0.86, s: G }, st, q.farge);
+        f.legg(q.id, q.sal, { x: 0, y: 0, z: 0, r: VRIDD, s: G }, st, q.farge);
         f.ferdig();
         // De store fyller mer av den store ruta enn de små. I hylla er alle like store.
         const ut = q.fyll ? 1 : 1.12,
             hel = Math.max(hoy * 1.12, (lang * q.h) / q.b, q.fyll ? 0 : 2.1) * ut,
             a = (hel * G) / (2 * Math.tan((k.fov * Math.PI) / 360));
-        k.position.set(0, hoy * 0.62 * G, a);
-        k.lookAt(0, (hel / 2 - 0.09 * hel) * G, 0);
+        k.position.set(midt, hoy * 0.62 * G, a);
+        k.lookAt(midt, (hel / 2 - 0.09 * hel) * G, 0);
     });
     flokk!.tom();
     flokk!.ferdig();
@@ -108,6 +114,8 @@ export const dyrebilde = (tegner: T.WebGLRenderer, q: Dyrebilde) => {
     g.drawImage(c, 0, 0);
     return ut;
 };
+/** Hvor langt halen stikker ut bak. */
+const HALE: Partial<Record<Ridedyrid, number>> = { rev: 1.05, jerv: 0.75 };
 /** Hvor mye geviret og hornene stikker opp over panna. */
 const HORN: Partial<Record<Ridedyrid, number>> = {
     elg: 0.75,

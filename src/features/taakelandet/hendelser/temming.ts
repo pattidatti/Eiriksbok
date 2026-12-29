@@ -345,7 +345,7 @@ export class Temming {
             kraft = 0.26 + 0.1 * q.vill;
         k.kast.loft = sprang * kraft * 1.5;
         k.kast.vipp = Math.sin(p * Math.PI * 2) * kraft * rolig * (for_ % 2 ? 1 : -0.7);
-        k.kast.krenk = -b.b * 0.3;
+        k.kast.krenk = b.b * 0.25;
         // Den snurrer den veien den kaster deg, men holder seg rundt der den bor.
         const hjem = Math.atan2(q.x - k.x, q.z - k.z),
             langt = Math.hypot(q.x - k.x, q.z - k.z) > 7;
@@ -373,7 +373,7 @@ export class Temming {
         j.fart = j.luft = j.vy = j.svommer = 0;
         j.hopp = w.y - 0.5;
         // Du henger ut til siden, og armene flagrer når det er like før.
-        j.lener = -b.b * 0.75;
+        j.lener = b.b * 0.75;
     }
     private ferdig() {
         const j = this.s.jeg;
@@ -392,8 +392,8 @@ export class Temming {
             del = this.del;
         this.ferdig();
         // Du ruller av i gresset. Det gjør ikke vondt.
-        const x = j.x + Math.cos(j.r) * side * 1.2,
-            z = j.z - Math.sin(j.r) * side * 1.2;
+        const x = j.x - Math.cos(j.r) * side * 1.2,
+            z = j.z + Math.sin(j.r) * side * 1.2;
         if (fritt(s, x, z)) {
             j.x = x;
             j.z = z;
@@ -401,8 +401,8 @@ export class Temming {
         j.y = s.gulv(j.x, j.z);
         j.kvetsj = 0.35;
         j.rull = 0.38;
-        s.kropp.v.x = Math.cos(j.r) * side * 5;
-        s.kropp.v.z = -Math.sin(j.r) * side * 5;
+        s.kropp.v.x = -Math.cos(j.r) * side * 5;
+        s.kropp.v.z = Math.sin(j.r) * side * 5;
         s.stov(j.x, j.y, j.z, 14);
         lyd('fall', 0.5);
         this.flykt(v);
