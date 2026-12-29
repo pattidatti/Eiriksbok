@@ -22,7 +22,6 @@ import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
 import {
-    flammen,
     kistekasse,
     kistelokk,
     klokka,
@@ -94,40 +93,95 @@ const F = new T.Color(),
     GRONN = new T.Color('#c9ff9a'),
     TAAKE = new T.Color('#c9b0ff');
 
-const lysstoff = (kart?: T.Texture) =>
+const lysstoff = (kart: T.Texture | null) =>
     rent({
         color: '#ffffff',
         vertexColors: !kart,
-        map: kart ?? null,
+        map: kart,
         transparent: true,
         depthWrite: false,
         blending: T.AdditiveBlending,
         side: T.DoubleSide,
         fog: false,
     });
-/** Lyset som står opp av en kiste. Sterkest nede, borte øverst. */
-const soylen = () => {
-    const g = new T.CylinderGeometry(0.62, 0.42, 1, 16, 6, true);
-    g.translate(0, 0.5, 0);
-    const p = g.attributes.position,
-        c = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) c.fill((1 - p.getY(i)) ** 1.7, i * 3, i * 3 + 3);
-    g.setAttribute('color', new T.BufferAttribute(c, 3));
-    return g;
-};
-const glorund = () => {
+/** Et lite bilde regnet ut punkt for punkt: `f` får -1 til 1 bortover, 0 til 1 oppover, og svarer med lys og dekning. */
+const tegning = (b: number, h: number, f: (x: number, y: number) => [number, number]) => {
     const c = document.createElement('canvas');
-    c.width = c.height = 64;
+    c.width = b;
+    c.height = h;
     const g = c.getContext('2d')!,
-        r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, 'rgba(255,255,255,1)');
-    r.addColorStop(0.18, 'rgba(255,255,255,.62)');
-    r.addColorStop(0.5, 'rgba(255,255,255,.14)');
-    r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r;
-    g.fillRect(0, 0, 64, 64);
-    return new T.CanvasTexture(c);
+        d = g.createImageData(b, h);
+    for (let j = 0; j < h; j++)
+        for (let i = 0; i < b; i++) {
+            const [l, a] = f(((i + 0.5) / b) * 2 - 1, 1 - (j + 0.5) / h),
+                k = (j * b + i) * 4;
+            d.data[k] = d.data[k + 1] = d.data[k + 2] = klem(l, 0, 1) * 255;
+            d.data[k + 3] = klem(a, 0, 1) * 255;
+        }
+    g.putImageData(d, 0, 0);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    return t;
 };
+/** Lyset som står opp av en kiste: en smal kjerne med et mykt slør rundt, borte øverst. */
+const soylen = () =>
+    tegning(32, 128, (x, y) => {
+        const k = Math.exp(-x * x * 60) * 0.75 + Math.exp(-x * x * 9) * 0.4;
+        return [1, k * (1 - y) ** 1.5 * jevn(y, 0, 0.05) * (1 - jevn(Math.abs(x), 0.75, 1))];
+    });
+const glorund = () =>
+    tegning(64, 64, (x, y) => {
+        const d = Math.hypot(x, y * 2 - 1);
+        return [
+            1,
+            (Math.exp(-d * d * 26) * 0.7 + Math.exp(-d * d * 5) * 0.42) * (1 - jevn(d, 0.6, 1)),
+        ];
+    });
+/** Et dott røyk: mange myke kuler, lyse oppe og skyggelagte nede. */
+const royken = () => {
+    const r = lagTilfeldig(12),
+        l = Array.from({ length: 9 }, (_, i) => {
+            const a = i * 2.4,
+                d = 0.1 + (i / 9) * 0.42;
+            return [Math.sin(a) * d, Math.cos(a) * d, 0.26 + r() * 0.16];
+        });
+    return tegning(64, 64, (x, y0) => {
+        const y = y0 * 2 - 1;
+        let a = 0,
+            h = -1;
+        for (const [u, v, s] of l) {
+            const d = Math.hypot(x - u, y - v) / s;
+            a = 1 - (1 - a) * jevn(d, 0.35, 1.25);
+            if (d < 1) h = Math.max(h, (y - v) / s + (1 - d) * 0.4);
+        }
+        return [0.8 + 0.2 * jevn(h, -0.4, 0.9), a * 0.8];
+    });
+};
+/** En flamme som bølger, i tre lag fra dyp oransje til nesten hvit. */
+const flammestoff = () =>
+    new T.ShaderMaterial({
+        uniforms: { tid: felles.tid },
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        vertexShader: `varying vec2 vU; varying float vF;
+void main() { vU = uv; vF = instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 1.7; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }`,
+        fragmentShader: `varying vec2 vU; varying float vF; uniform float tid;
+float lag(vec2 p, float b, float h, float f) {
+ float y = p.y / h; float t = tid * 1.25 + f;
+ p.x += (sin(y * 5.5 - t * 7. + f) * .17 + sin(y * 10. - t * 11.3) * .08) * y * b * 1.6;
+ float w = b * smoothstep(-.12, .24, y) * pow(max(0., 1. - y), .72) * (1. + .16 * sin(y * 9. - t * 9.));
+ return smoothstep(.05, -.05, abs(p.x) - w) * step(0., y);
+}
+void main() {
+ vec2 p = vec2(vU.x * 2. - 1., vU.y); float h = 1. + .07 * sin(tid * 8. + vF);
+ float a = lag(p, .56, .93 * h, vF), b = lag(p, .4, .7 * h, vF + 1.3), c = lag(p, .23, .43 * h, vF + 2.1);
+ vec3 k = mix(vec3(1., .2, .03), vec3(1., .42, .06), vU.y * 1.3);
+ k = mix(k, vec3(1., .68, .16), b); k = mix(k, vec3(1., .95, .68), c);
+ gl_FragColor = vec4(k, a * .95);
+ #include <colorspace_fragment>
+}`,
+    });
 const vannflatene = () => {
     const m = new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, depthWrite: false });
     m.onBeforeCompile = (s) => {
@@ -165,7 +219,7 @@ export class Funnene {
     private langt = new Map<Funnslag, Mange>();
     private roter = new Map<Funnslag, Mange>();
     private mat = stoff();
-    private lysmat = lysstoff();
+    private lysmat = lysstoff(null);
     private glomat: T.Material;
     private kasse: Mange;
     private lokk: Mange;
@@ -197,9 +251,21 @@ export class Funnene {
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
         this.lokk = new Mange(til, kistelokk(), 40, this.mat);
         this.fro = new Mange(til, lysfro(), 40, glans, false);
-        this.soyle = new Mange(til, soylen(), 24, this.lysmat, false);
+        this.soyle = new Mange(
+            til,
+            new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+            24,
+            lysstoff(soylen()),
+            false
+        );
         this.glo = new Mange(til, new T.PlaneGeometry(1, 1), 260, this.glomat, false);
-        this.flamme = new Mange(til, flammen(), 60, rent({ vertexColors: true }), false);
+        this.flamme = new Mange(
+            til,
+            new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+            60,
+            flammestoff(),
+            false
+        );
         this.los = new Mange(til, losStein(), 12, this.mat);
         this.klokke = new Mange(til, klokka(), 24, this.mat);
         this.ring = new Mange(
@@ -218,16 +284,9 @@ export class Funnene {
         );
         this.royk = new Mange(
             til,
-            new T.IcosahedronGeometry(1, 2),
+            new T.PlaneGeometry(2, 2),
             150,
-            new T.MeshLambertMaterial({
-                color: '#ffffff',
-                transparent: true,
-                opacity: 0.42,
-                depthWrite: false,
-                emissive: '#9a93b0',
-                emissiveIntensity: 0.35,
-            }),
+            rent({ map: royken(), transparent: true, depthWrite: false }),
             false
         );
         for (const m of [this.soyle, this.glo, this.royk, this.vann]) m.m.renderOrder = 3;
@@ -687,23 +746,7 @@ export class Funnene {
         const s = this.s,
             [x, y, z] = a.fro!;
         merkGjort(s.sp, a.f, FRO);
-        lyd('niva', 0.8);
-        lyd('plukk', 1, 7);
-        for (let k = 0; k < 2; k++)
-            s.effekter.sprut(x, y + k * 0.3, z, 20, ['#c9ff9a', '#fff6d8', '#ffd36b'], {
-                fart: 3 + k * 3,
-                opp: 5,
-                s: 0.15,
-                liv: 1.4,
-                g: 3,
-                glo: true,
-            });
-        const t = s as unknown as { faLysfro?: (x: number, y: number, z: number) => void };
-        if (t.faLysfro) t.faLysfro(x, y, z);
-        else {
-            s.sp.gjort.fro = (s.sp.gjort.fro ?? 0) + 1;
-            s.tavle.si('Du fant et lysfrø', 'god');
-        }
+        s.faLysfro(x, y, z);
     }
     private aapne(a: Aktiv) {
         const s = this.s,
@@ -773,9 +816,9 @@ export class Funnene {
                     g: 5,
                 });
             if (Math.hypot(p[0] - j.x, p[2] - j.z) < 1.5 && j.y < p[1] + 8.5 && j.y > p[1] - 1.5) {
-                if (j.vy < 9) lyd('damp', 0.7);
-                j.vy = Math.max(j.vy, 12.5);
-                j.luft = Math.max(j.luft, 0.1);
+                if (s.kropp.vy > 9) return;
+                lyd('damp', 0.7);
+                s.kropp.kastOpp(15.5);
             }
         });
     }
@@ -944,6 +987,10 @@ export class Funnene {
     }
 
     /* ---------- tegning ---------- */
+    private motKamera(x: number, z: number) {
+        const k = this.s.kamera.c.position;
+        return Math.atan2(k.x - x, k.z - z);
+    }
     private gloen(x: number, y: number, z: number, s: number, c: T.Color, styrke = 1) {
         const k = this.s.kamera.c.position;
         this.glo.legg(
@@ -1023,16 +1070,19 @@ export class Funnene {
                     F
                 );
                 if (!tatt) {
-                    const k = klem((d - 3) / 9, 0.25, 1) * (0.5 + 0.35 * natt);
+                    const k = klem((d - 3) / 9, 0.3, 1) * (0.95 - 0.1 * natt);
+                    const w = 2.2 + d * 0.022;
                     this.soyle.legg(
                         x,
-                        y + 0.5,
+                        y + 0.3,
                         z,
-                        t * 0.4,
-                        [1.1, 11 + d * 0.06, 1.1],
+                        this.motKamera(x, z),
+                        [w, 9 + d * 0.055, 1],
                         0,
                         0,
-                        F.copy(GULL).multiplyScalar(k * (0.85 + 0.15 * Math.sin(t * 2 + f.fro)))
+                        F.copy(GULL).multiplyScalar(
+                            k * (0.9 + 0.1 * Math.sin(t * 2 + f.fro)) * (1 - jevn(d, 190, 260))
+                        )
                     );
                     this.gloen(x, y + 0.6, z, 3.4, GULL, 0.34 + 0.2 * natt);
                     if (d < 70)
@@ -1122,16 +1172,8 @@ export class Funnene {
         }
     }
     private ild(x: number, y: number, z: number, s: number, t: number) {
-        const u = Math.sin(t * 13 + x) * 0.07 + Math.sin(t * 21 + z) * 0.05;
-        this.flamme.legg(
-            x,
-            y,
-            z,
-            t * 2,
-            [s * (1 - u), s * (1.08 + u * 2), s * (1 - u)],
-            Math.sin(t * 7 + z) * 0.08,
-            Math.cos(t * 6 + x) * 0.08
-        );
+        void t;
+        this.flamme.legg(x, y, z, this.motKamera(x, z), [1.15 * s, 1.5 * s, 1]);
         this.gloen(x, y + 0.5 * s, z, 3.6 * s, GULL, 0.36 + 0.3 * felles.natt.value);
     }
     private tegnRoyk(a: Aktiv, t: number) {
@@ -1144,15 +1186,20 @@ export class Funnene {
             if (a.f.slag === 'damphull' && !damp) return;
             for (let k = 0; k < n; k++) {
                 const u = (t * fart + k / n + i * 0.3) % 1;
+                const px = x + u * u * 2.6 * q.stor + Math.sin(k * 2.1 + u * 4) * 0.25,
+                    py = y + u * hoy,
+                    pz = z + Math.cos(k * 1.7 + u * 3) * 0.25,
+                    c = this.s.kamera.c.position,
+                    st = q.stor * (0.35 + u * 1.25) * Math.min(1, u * 7) * (1 - jevn(u, 0.55, 1));
                 this.royk.legg(
-                    x + u * u * 2.6 * q.stor + Math.sin(k * 2.1 + u * 4) * 0.25,
-                    y + u * hoy,
-                    z + Math.cos(k * 1.7 + u * 3) * 0.25,
-                    k,
-                    q.stor * (0.24 + u * 0.95) * Math.min(1, u * 7) * (1 - jevn(u, 0.6, 1)) + 0.001,
-                    u * 2,
-                    0,
-                    F.set(q.c)
+                    px,
+                    py,
+                    pz,
+                    this.motKamera(px, pz),
+                    st + 0.001,
+                    -Math.atan2(c.y - py, Math.hypot(c.x - px, c.z - pz)),
+                    k * 1.9 + u,
+                    F.set(q.c).multiplyScalar(1 - 0.72 * felles.natt.value)
                 );
             }
         });

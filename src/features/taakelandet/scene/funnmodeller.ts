@@ -1159,8 +1159,8 @@ const svevestein = (b: Bygg, ut: Ut) => {
             s = siste ? 2.7 : 1.05 + r() * 0.35;
         y += siste ? 1.15 : 1.08;
         b.ror(s, s * 0.97, 0.2, 18, MOSE2, x, y - 0.08, z);
-        for (let k = 0; k < 9; k++) {
-            const [u, v] = paa(k * 0.698 + i, s * 0.93);
+        for (let k = 0; k < 7; k++) {
+            const [u, v] = paa(k * 0.898 + i, s * 0.93);
             b.kule(
                 0.26 + 0.08 * (k % 3),
                 k % 2 ? MOSE : MOSE2,
@@ -3224,10 +3224,3 @@ export const lysfro = () =>
         .kule(0.13, '#a5dc6a', 0.12, 0.45, 0, 0, 0, 0.6, [1.2, 0.3, 0.7], 1)
         .kule(0.13, '#8fd05c', -0.12, 0.45, 0, 0, 0, -0.6, [1.2, 0.3, 0.7], 1)
         .geo(0);
-export const flammen = () => {
-    const b = ny();
-    b.legg(new T.SphereGeometry(0.34, 10, 8), '#ff8a3c', 0, 0.34, 0, 0, 0, 0, [1, 1.7, 1]);
-    b.legg(new T.SphereGeometry(0.22, 10, 8), '#ffd36b', 0, 0.28, 0, 0, 0, 0, [1, 1.7, 1]);
-    b.legg(new T.SphereGeometry(0.12, 8, 6), '#fff6d8', 0, 0.2, 0, 0, 0, 0, [1, 1.6, 1]);
-    return b.geo(0);
-};
