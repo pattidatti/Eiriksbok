@@ -161,7 +161,7 @@ const opptatt = (x: number, z: number, rad: number) =>
 /** Noen få funn er lagt ut for hånd, der alle nye elever ser dem fra Utkikken. */
 const FASTE: { slag: Funnslag; x: number; z: number; r: number; navn: string; lysfro: boolean }[] =
     [
-        { slag: 'molle', x: -62, z: 102, r: 0.75, navn: 'Gammelmølla', lysfro: true },
+        { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
         { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
         { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
         { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
