@@ -117,6 +117,7 @@ import { Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
+import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 
@@ -140,6 +141,8 @@ export class Spill {
     readonly tegner: T.WebGLRenderer;
     readonly kamera = new Kamera();
     readonly styring: Styring;
+    /** Hvilken vei du er vendt når musa og tastene styrer. */
+    readonly front = new Front();
     readonly himmel: Himmel;
     readonly vaer: Vaer;
     readonly terreng: Terreng;
@@ -298,7 +301,8 @@ export class Spill {
             el,
             (t) => this.trykk(t),
             (x, y) => this.bygging.trykkI(x, y),
-            () => !!this.bygging.valgt
+            () => !!this.bygging.valgt,
+            () => this.harMaal()
         );
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
@@ -508,6 +512,7 @@ export class Spill {
         j.z = z;
         j.y = this.gulv(x, z);
         j.r = j.vilR = r;
+        this.front.sett(r);
         this.kropp.stopp();
         this.kamera.vend = r;
         this.kamera.hopp();
@@ -547,7 +552,7 @@ export class Spill {
     /** Eleven ser seg i speilet, og de andre får se de nye klærne etterpå. */
     speil(ser: boolean) {
         this.kamera.speil = ser;
-        if (ser) this.jeg.vilR = this.kamera.vend + Math.PI;
+        this.jeg.vilR = this.kamera.vend + (ser ? Math.PI : 0);
         if (!ser) this.nett?.lagre();
     }
     kle(utseende: number) {
@@ -609,7 +614,10 @@ export class Spill {
         else if (t === 'bruk') this.bruk?.gjor();
         else if (t === 'spis') this.spis();
         else if (t === 'vri') this.bygging.vri();
-        else if (t === 'angre') this.bygging.angre();
+        else if (t === 'hoyreklikk') {
+            if (this.bruk) this.bruk.gjor();
+            else if (this.harMaal()) this.sla();
+        } else if (t === 'angre') this.bygging.angre();
         else if (t.startsWith('kast')) this.kast(KRUKKER[+t.slice(4) - 1]);
     }
     ropUt(n: number) {
@@ -729,7 +737,8 @@ export class Spill {
         j.slag = 0;
         this.siden = 0;
         /* hva slår du på? */
-        const v = this.styring.gaa.x || this.styring.gaa.y ? j.vilR : j.r;
+        const { paa, v: front } = this.front,
+            v = paa ? front : this.styring.gaa.x || this.styring.gaa.y ? j.vilR : j.r;
         let best = 1e9,
             fiende: Kryp | null = null;
         for (const k of this.fiender.liste) {
@@ -1362,11 +1371,37 @@ export class Spill {
     }
     retning() {
         const { x: ix, y: iy } = this.styring.gaa,
-            v = this.kamera.vend,
+            { front } = this,
+            v = front.paa ? front.v : this.kamera.vend,
             l = Math.hypot(ix, iy),
             x = Math.sin(v) * iy - Math.cos(v) * ix,
-            z = Math.cos(v) * iy + Math.sin(v) * ix;
-        return { l, x: x / (l || 1), z: z / (l || 1), r: Math.atan2(x, z) };
+            z = Math.cos(v) * iy + Math.sin(v) * ix,
+            r = Math.atan2(x, z);
+        return {
+            l: l * (front.bak ? BAKLENGS : 1),
+            x: x / (l || 1),
+            z: z / (l || 1),
+            /** Dit du er på vei, og dit kroppen er vendt mens du går dit. */
+            r,
+            kropp: front.paa ? front.kropp(ix, iy) : r,
+        };
+    }
+    /** Står du ved noe du kan slå på? Da slår venstre museknapp med en gang. */
+    private harMaal() {
+        const j = this.jeg,
+            naer = (q: { x: number; z: number }, d: number) =>
+                Math.hypot(q.x - j.x, q.z - j.z) < d &&
+                Math.abs(vinkel(this.front.v, Math.atan2(q.x - j.x, q.z - j.z))) < 1.9;
+        if (this.fiske.fase) return true;
+        if (this.fiender.liste.some((k) => k.t !== 'dod' && naer(k, 4.6 + ARTER[k.dyr].r)))
+            return true;
+        if (this.nett?.iTaaka())
+            for (const a of this.nett.andre.liste.values()) if (naer(a.f, 4)) return true;
+        return this.hule
+            ? this.hule.h.skatter.some(
+                  (s) => !this.hule!.tatt.has(s.id) && s.slag !== 'kiste' && naer(s, 2.4)
+              )
+            : [...this.natur.naert(j.x, j.z, 3)].some((t) => HENT[t.slag] && naer(t, 2.5));
     }
     /* ---------- krukker ---------- */
     /** Der krukka lander: der musa peker, ellers på nærmeste monster foran deg. */
@@ -1376,7 +1411,7 @@ export class Spill {
             m = this.styring.peker;
         if (m && performance.now() / 1000 - m.tid < 4 && this.pekPaa(m.x, m.y)) return;
         let best = 1e9;
-        const v = this.kamera.vend;
+        const v = this.front.paa ? this.front.v : this.kamera.vend;
         let t: Kryp | null = null;
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
@@ -1730,7 +1765,8 @@ export class Spill {
             j = this.jeg;
         this.naa += dt;
         felles.tid.value += dt;
-        this.styring.les(dt0);
+        this.styring.les(this.kropp.modus === 'klatre');
+        this.front.steg(dt0, this.styring, this.kamera, j, this.kropp.modus);
         this.usaarbar = Math.max(0, this.usaarbar - dt);
         this.siden += dt;
         this.skadetid += dt;
@@ -1771,7 +1807,8 @@ export class Spill {
             j,
             this.vegger,
             this.hule ? this.gulv : null,
-            this.kropp.modus
+            this.kropp.modus,
+            this.front.paa
         );
         this.lyktene();
         const c = this.kamera.c.position;
