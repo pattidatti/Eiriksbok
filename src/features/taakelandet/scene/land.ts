@@ -166,8 +166,12 @@ const grunn = (
     // Sand blir ikke liggende i en fjellvegg.
     G.sand *= 1 - jevn(stup, 0.55, 1);
     G.vei = 0;
-    if (v.d < 8)
-        G.vei = v.bred < 2 ? jevn(-v.d, -2.6 - n * 0.7, -1) : jevn(-v.d, -4.2 - n * 1.3, -1.9);
+    if (v.d < 12) {
+        // Jo lenger det er mellom punktene, jo mykere må overgangen være. Ellers blir kanten hakkete.
+        const myk = klem(steg * 0.6, 1.2, 4.5),
+            kant = v.bred < 2 ? 1.8 + n * 0.35 : 3 + n * 0.6;
+        G.vei = klem(0.47 + (kant - v.d) / (2 * myk), 0, 1);
+    }
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)
         mot(FARGE.by, jevn(-by, -BYRADIUS + 10 + n * 14, -BYRADIUS + 26 + n * 14) * 0.9);
@@ -210,7 +214,7 @@ const veistoff = () => {
             'varying float vSide;\n' +
             s.fragmentShader.replace(
                 '#include <color_fragment>',
-                'diffuseColor.a = smoothstep(300., 620., length(vSyn)) * smoothstep(1., .35, abs(vSide)) * .85;'
+                'diffuseColor.a = smoothstep(110., 260., length(vSyn)) * smoothstep(1., .35, abs(vSide)) * .85;'
             );
     };
     m.customProgramCacheKey = () => 'taake-vei';
