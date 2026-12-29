@@ -14,6 +14,7 @@ import {
 } from './hansaTegn';
 import type { Vei } from './felles';
 import { BLEKK, Lerret, type Punkt } from './lerret';
+import { lagKartmaler } from './kartmaler';
 import { Lydbok, type Stykke } from './lydbok';
 import {
     BYGG,
@@ -376,6 +377,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
             malSlitasje(c, c.canvas.width, c.canvas.height, dpr, spill.del.id === 'verden');
         });
         this.spill = spill;
+        this.maler = lagKartmaler();
         this.steder = funnPaa(spill.del.id);
         this.varFerdig = spill.ferdig;
         this.paaHud = paaHud;
@@ -394,7 +396,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     override start() {
         super.start();
         // Males med en gang, så spillet ikke hakker når den første vinteren kommer
-        this.vinterlag = this.nyVinter();
+        this.settVinter();
         this.varmOpp();
         if (this.spill.s.startet) return;
         // En ny reise begynner inne i Lübeck
@@ -419,7 +421,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         this.salg.clear();
         this.steder = funnPaa(g.del.id);
         this.byttKart(g.kart);
-        this.vinterlag = this.nyVinter();
+        this.settVinter();
         this.varmOpp();
         this.tilByen();
         this.land();
@@ -434,6 +436,16 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     protected get vinterflate() {
         const { bredde, hoyde } = this.spill.kart.kart;
         return vinterfelt(bredde, hoyde);
+    }
+    private settVinter() {
+        const l = (this.vinterlag = this.nyVinter());
+        const m = this.maler;
+        if (!m || !(l instanceof HTMLCanvasElement)) return;
+        const felt = this.vinterflate;
+        void createImageBitmap(l).then((bilde) => {
+            if (this.vinterlag === l) m.send({ slag: 'snoe', bilde, felt });
+            else bilde.close();
+        });
     }
     protected nyVinter(): CanvasImageSource | null {
         return malVinter(this.landSti, IS_FRA[this.spill.del.id], this.vinterflate);
@@ -2331,7 +2343,6 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         const s = this.spill.s;
         return [
             this.spill.del.id,
-            this.snoetrinn,
             s.ruter.map((r) => r.id).join(),
             this.ruteId,
             this.hoverRute,
@@ -2342,16 +2353,21 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
             nytt ? this.ur : 0,
         ].join('|');
     }
+    protected override bunntekst() {
+        const snoe = this.snoetrinn;
+        return { snoe, taake: 0, nokkel: `${snoe}` };
+    }
+    protected override tegnBunn() {
+        const { c } = this;
+        if (!this.snoetrinn || !this.vinterlag) return;
+        const f = this.vinterflate;
+        c.globalAlpha = this.snoetrinn;
+        c.drawImage(this.vinterlag, f.x, f.y, f.b, f.h);
+        c.globalAlpha = 1;
+    }
     protected override tegnLag() {
         const { c, krymp, spill: g } = this;
-        if (this.snoetrinn) {
-            const f = this.vinterflate;
-            c.globalAlpha = this.snoetrinn;
-            if (this.vinterlag) c.drawImage(this.vinterlag, f.x, f.y, f.b, f.h);
-            c.globalAlpha = 1;
-        }
         if (this.flekk < 1) this.tegnSteder();
-        this.tegnTaake();
         for (const r of g.s.ruter) {
             c.globalAlpha = this.demp(r);
             const k = `${r.id}`;
@@ -2385,8 +2401,6 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         c.globalAlpha = 1;
     }
 
-    /** Dekker det eleven ikke har funnet, over kartet, men under veiene. */
-    protected tegnTaake() {}
     /** Skipene og vognene som vises på veien. */
     protected synlige(r: Rute): Farkost[] {
         return r.farkoster;

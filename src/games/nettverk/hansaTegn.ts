@@ -45,6 +45,7 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
         uskarpt = true;
         return;
     }
+    const start = b ? 0 : performance.now();
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
         if (bilder.size > 640) glemBilder();
@@ -56,15 +57,19 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
         g.lineJoin = g.lineCap = 'round';
         // Det som tegnes inni et bilde som skal gjemmes, må være skarpt
         const [igjen, nye] = [tidIgjen, tidNye];
-        const start = performance.now();
         tidIgjen = tidNye = Infinity;
         mal(g);
-        const brukt = performance.now() - start;
-        [tidIgjen, tidNye] = [igjen - brukt, nye - brukt];
+        [tidIgjen, tidNye] = [igjen, nye];
         bilder.set(k, b);
         nyligste.set(navn, [b, px]);
     }
     c.drawImage(b, -b.width / 2 / px, -b.height / 2 / px, b.width / px, b.height / px);
+    if (start) {
+        // Det meste av arbeidet gjøres først når bildet tas i bruk, så det må også telle
+        const brukt = performance.now() - start;
+        tidIgjen -= brukt;
+        tidNye -= brukt;
+    }
 }
 
 const strek = (c: C, b: number, f = SEPIA) => {

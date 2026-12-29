@@ -60,8 +60,8 @@ export class Ferdigkart {
         this.nytt = nytt;
         void hentKartbilde('oversikt').then(nytt);
     }
-    /** `skala`, `ox` og `oy` er kameraet: piksler per kartenhet, og hvor kartets nullpunkt ligger. */
-    tegn(c: C, skala: number, ox: number, oy: number) {
+    /** `skala`, `ox` og `oy` er kameraet: piksler per kartenhet, og hvor kartets nullpunkt ligger. `grovt` bruker bare oversikten. */
+    tegn(c: C, skala: number, ox: number, oy: number, grovt = false) {
         const { felt, flis, oversikt } = FERDIG;
         const { width: b, height: h } = c.canvas;
         const [x0, y0, x1, y1] = felt;
@@ -77,7 +77,7 @@ export class Ferdigkart {
             Math.max(0, Math.min(Math.ceil((y1 - y0) / flis) - 1, Math.floor((y - y0) / flis)));
         const [i0, i1] = [kol(-ox / skala), kol((b - ox) / skala)];
         const [j0, j1] = [rad(-oy / skala), rad((h - oy) / skala)];
-        const fin = skala > oversikt * 1.15;
+        const fin = !grovt && skala > oversikt * 1.15;
         const her: { navn: string; i: number; j: number; bilde?: ImageBitmap }[] = [];
         for (let j = j0; j <= j1; j++)
             for (let i = i0; i <= i1; i++)

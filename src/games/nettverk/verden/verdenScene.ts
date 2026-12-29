@@ -1,6 +1,7 @@
 // Tegner den åpne verdenen. Alt som er felles med reisen, står i sildScene.ts. Her er bare det nye:
 // tåka over det eleven ikke har funnet, skip som leter etter nye byer, og handelsårene når hele Europa vises.
 import { Ferdigkart, hentKartbilde } from '../ferdigkart';
+import type { Kartmaler } from '../kartmaler';
 import { funnPaa } from '../funn';
 import { tegnLapp, tegnSkip } from '../hansaTegn';
 import { erSmal, erStaaende } from '../klasser';
@@ -102,6 +103,7 @@ export class VerdenScene extends StorbyScene {
             return g;
         });
         this.ferdig = new Ferdigkart(() => this.tegnOm());
+        this.maler?.send({ slag: 'snoe', bilde: null, felt: this.vinterflate });
         this.alleSteder = this.steder;
         this.nyeSteder();
     }
@@ -257,17 +259,34 @@ export class VerdenScene extends StorbyScene {
         const { byer, rykter, s } = this.spill;
         return `${byer.length}|${rykter.length}|${s.ruter.length}|${letter ? this.ur : 0}|${tett > 0}`;
     }
-    protected override lagNokkel() {
-        return `${super.lagNokkel()}|${this.taakenokkel}`;
+    protected override bunntekst() {
+        const { snoe, nokkel } = super.bunntekst();
+        return { snoe, taake: this.taaketetthet, nokkel: `${nokkel}|${this.taakenokkel}` };
     }
-    protected override tegnTaake() {
+    /** Maler tåka på nytt hvis noe er endret. */
+    private friskTaake() {
+        const k = this.taakenokkel;
+        if (this.taakeK === k) return;
+        this.taakeK = k;
+        this.malTaake();
+    }
+    protected override foerBestilling(m: Kartmaler) {
+        if (!this.taaketetthet || this.sendtTaake === this.taakenokkel) return;
+        this.friskTaake();
+        this.sendtTaake = this.taakeK;
+        const [x, y, x1, y1] = FELT;
+        const { width, height } = this.taake!;
+        const l = new OffscreenCanvas(width, height);
+        l.getContext('2d')!.drawImage(this.taake!, 0, 0);
+        const felt = { x, y, b: x1 - x, h: y1 - y };
+        m.send({ slag: 'taake', bilde: l.transferToImageBitmap(), felt });
+    }
+    private sendtTaake = '';
+    protected override tegnBunn() {
+        super.tegnBunn();
         const tett = this.taaketetthet;
         if (this.flekk >= 1 || !tett) return;
-        const k = this.taakenokkel;
-        if (this.taakeK !== k) {
-            this.taakeK = k;
-            this.malTaake();
-        }
+        this.friskTaake();
         const c = this.c;
         c.save();
         c.globalAlpha *= tett;
