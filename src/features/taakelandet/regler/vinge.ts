@@ -53,6 +53,19 @@ export const steget = (s: Eier): Vingesteg | null => {
 /** Fikk du vingen før Falk kom til Utkikken? */
 export const arvet = (s: Eier) => !!s.gjort.vinge && !s.gjort['vinge:ramma'];
 
+/* ---------- hvor ting står på Utkikken ---------- */
+/** Verkstedet står på vestsida, med åpningen mot stien. Vingen står på et stativ foran. */
+export const VERKSTED = { x: 14.3, z: 324.4, r: Math.PI / 2 };
+export const VINGEN = { x: 18.2, z: 324.4 };
+/** Der Falk står, ved enden av vingen, og der du står når dere bygger. */
+export const FALKPLASS = { x: 18.9, z: 320.7 };
+export const DINPLASS = { x: 21.8, z: 326.4 };
+/** Stedet midt i verkstedet et punkt i modellen havner. */
+export const iVerkstedet = (x: number, z: number) => ({
+    x: VERKSTED.x + Math.cos(VERKSTED.r) * x + Math.sin(VERKSTED.r) * z,
+    z: VERKSTED.z - Math.sin(VERKSTED.r) * x + Math.cos(VERKSTED.r) * z,
+});
+
 /* ---------- ørnefjærene ---------- */
 /**
  * Reirene ligger oppå flate, bratte topper i Fjellet, midt på. Du trenger tre av dem, og det er fem, så ingen må ta

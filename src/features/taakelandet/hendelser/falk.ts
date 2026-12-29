@@ -5,17 +5,22 @@
 import * as T from 'three';
 import { paaUtkikken } from '../apning';
 import { lyd } from '../lyd';
-import { bakke, vannflate } from '../regler/kart';
+import { UTKIKKEN, bakke, vannflate } from '../regler/kart';
 import { gjor } from '../regler/spiller';
 import { jevn, klem } from '../regler/tall';
 import { VINGEN as VINGEN_FOLGES } from '../regler/prover';
 import {
+    DINPLASS,
+    FALKPLASS,
     FJAER,
     ORNEREIR,
     RINGENE,
+    VERKSTED,
     VINGEDELER,
+    VINGEN,
     fjaerene,
     giFalk,
+    iVerkstedet,
     kanBygge,
     kanGi,
     kanHoppe,
@@ -27,7 +32,7 @@ import {
     type Vingedel,
 } from '../regler/vinge';
 import { drei, nyRolle, type Figur } from '../scene/figur';
-import { FALKPLASS, Falkbygg, VERKSTED, VERKSTEDLYKT, VINGEN, iVerkstedet } from '../scene/falk';
+import { Falkbygg, VERKSTEDLYKT } from '../scene/falk';
 import { navngi } from '../scene/navnelapper';
 import type { Bruk, Spill } from '../spill';
 
@@ -98,6 +103,10 @@ export class Falk {
     medvind(fart: number) {
         return this.laaner ? medvindNed(this.s.jeg, fart) : null;
     }
+    /** Hvor mange ringer du er forbi, av alle. */
+    get ringer() {
+        return [this.ring, RINGENE.length] as const;
+    }
     /** Der pila skal peke: på ham, eller på ringen du skal gjennom. */
     get punkt() {
         const q = RINGENE[this.ring];
@@ -115,8 +124,8 @@ export class Falk {
         const { s, f } = this,
             { t } = this.gjor;
         if (s.hule || this.laaner || (t !== 'jobber' && t !== 'hos')) return null;
-        const vedVingen = t === 'jobber' && s.jeg.y > 60 && this.avstand(VINGEN) < 3.1;
-        if (this.avstand() > 3 && !vedVingen) return null;
+        const vedVingen = t === 'jobber' && s.jeg.y > 60 && this.avstand(VINGEN) < 4.4;
+        if (this.avstand() > 3.9 && !vedVingen) return null;
         const d = steget(s.sp),
             del = kanBygge(s.sp);
         return {
@@ -179,6 +188,9 @@ export class Falk {
         s.vindu(null);
         s.funn.dyr.ri.av();
         this.gjor = { t: 'bygger', del, tid: 0 };
+        // Du går bort til vingen, så du ser hva dere gjør.
+        const { x, z } = DINPLASS;
+        s.flyttTil(x, z, Math.atan2(FALKPLASS.x - x, FALKPLASS.z - z));
         this.settHjem();
     }
     /** Prøveturen begynner: du får vingen på ryggen, og Falk løper mot kanten. */
@@ -232,7 +244,7 @@ export class Falk {
         if (this.boble) Object.assign(this.boble, { x: f.x, y: f.y + 2.4, z: f.z });
         if (this.laaner) this.ringen();
     }
-    /** Du ble slått ut, gikk ned i en hule eller reiste. Vingen henger på bukkene igjen. */
+    /** Du ble slått ut, gikk ned i en hule eller reiste. Vingen står på stativet igjen. */
     private avbryt() {
         if (!this.laaner && this.gjor.t !== 'bygger') return;
         this.laaner = false;
@@ -324,6 +336,7 @@ export class Falk {
         f.vilR = Math.atan2(VINGEN.x - f.x, VINGEN.z - f.z);
         drei(f, dt, 6);
         if (staar) {
+            j.holder = 'hammer';
             j.gjor = 'hamre';
             j.vilR = Math.atan2(VINGEN.x - j.x, VINGEN.z - j.z);
         } else if (j.gjor === 'hamre') j.gjor = null;
@@ -357,7 +370,6 @@ export class Falk {
                 ['#ffcf4a', '#fff2b0', '#8fe0ff'],
                 { fart: 3.4, opp: 6, s: 0.14, liv: 1.3, g: 8, glo: true }
             );
-        s.gaXp('snekre', 60);
         const q = VINGEDELER[g.del],
             videre = {
                 ramma: 'Nå trenger den en duk',
@@ -369,6 +381,7 @@ export class Falk {
             videre,
             'vinge'
         );
+        s.gaXp('snekre', 60);
         s.lagre?.();
         s.tavle.endret();
     }
@@ -393,7 +406,10 @@ export class Falk {
                 f.vilR = Math.atan2(j.x - f.x, j.z - f.z);
                 drei(f, dt, 6);
             }
-            if (j.z < 303 && (modus === 'sveve' || modus === 'luft')) {
+            // Løper du utfor uten å hoppe, gjør du det likevel. Ingen skal skli ned stupet på rumpa.
+            if (modus === 'gaa' && j.z < 305 && bakke(j.x, j.z) < UTKIKKEN.topp - 1.2)
+                s.kropp.hopp();
+            if (j.z < 305 && (modus === 'sveve' || modus === 'luft')) {
                 g.ute = true;
                 g.langt = 0.02;
                 lyd('puff', 0.6);
@@ -498,6 +514,7 @@ export class Falk {
         const { s, f } = this,
             j = s.jeg;
         g.tid += dt;
+        if (g.tid > 4.4 && g.tid - dt <= 4.4) this.si('Nå ser du vinden også. Bruk den!', 3.6);
         f.y = s.gulv(f.x, f.z);
         f.svever = f.fart = 0;
         f.vilR = Math.atan2(j.x - f.x, j.z - f.z);
@@ -590,16 +607,17 @@ export class Falk {
             d = this.avstand(VINGEN),
             steg = steget(s.sp),
             del = steg && steg in VINGEDELER ? (steg as Vingedel) : null;
-        // Når din er ferdig, henger den på ryggen din. Da ligger hans egen på bukkene.
+        // Når din er ferdig, henger den på ryggen din. Da står hans egen på stativet.
         this.bygg.vingen(
             gjort.vinge ? { 'vinge:ramma': 1, 'vinge:duken': 1, 'vinge:fjaer': 1 } : gjort,
             d,
             g.t === 'bygger' ? g.del : del,
             g.t === 'bygger' ? klem(g.tid / BYGGETID, 0.01, 1) : 0,
-            this.laaner || (!!gjort.vinge && g.t !== 'jobber')
+            this.laaner || (!!gjort.vinge && g.t !== 'jobber'),
+            gjort.vinge ? (this.f.f.kappe ?? this.f.f.kjole) : (s.jeg.f.kappe ?? s.jeg.f.kjole)
         );
         this.bygg.ringene(this.laaner ? this.ring : -1);
-        this.bygg.reirene(s.jeg.x, s.jeg.z, (id) => !!gjort[`fjaer:${id}`]);
+        this.bygg.reirene(s.jeg.x, s.jeg.z, s.kamera.c.position, (id) => !!gjort[`fjaer:${id}`]);
         if (this.avstand() < 430) s.folk.tegn(this.f);
     }
 }

@@ -1410,6 +1410,13 @@ export class Folk {
                     S.setScalar(g)
                 );
                 this.sett('fjern', lok, f.blink > 0 ? HVIT : f.f.kjole);
+                // Den som svever, ser du på vingen, uansett hvor langt unna.
+                if (f.svever > 0.3 && !VINGEDEL[f.stas.vinge ?? '']) {
+                    rot.copy(lok);
+                    const farge = f.f.kappe ?? f.f.kjole;
+                    this.legg('vinge', rot, A, 0, 1.6, 0.02, -0.22, 0, 0, 1, 1, 1, farge);
+                    lok.copy(rot);
+                }
                 // Hatten, kappa og vingen er det du kjenner folk på når de er langt unna.
                 if (dx * dx + dz * dz < STASEN * STASEN) {
                     this.fjernstas(f, t);

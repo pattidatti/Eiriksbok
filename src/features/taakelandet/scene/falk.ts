@@ -1,21 +1,22 @@
 // Verkstedet til Falk på Utkikken, vingen dere bygger på, det du har gitt ham, og ørnereirene i Fjellet.
-// Verkstedet er likt for alle. Vingen på bukkene er din egen, så hver elev ser hvor langt hen selv har kommet.
+// Verkstedet er likt for alle. Vingen på stativet er din egen, så hver elev ser hvor langt hen selv har kommet.
 
 import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { lagTilfeldig } from '../regler/tall';
 import type { Tingen } from '../regler/ting';
-import { DELENE, ORNEREIR, RINGENE, VINGEDELER, type Vingedel } from '../regler/vinge';
+import { DELENE, ORNEREIR, RINGENE, VINGEDELER, VINGEN, type Vingedel } from '../regler/vinge';
 import { Mange, felles, fro, ny, rent, stoff } from './bygg';
 import { ornefjaer, vingeduk, vingefjaer, vingeramme } from './folkdeler';
+import { lysstoff, soylen } from './funn';
 import { ball, ring, stang, toy } from './former';
 import { K } from './hus';
 
-/** Verkstedet står på vestsida, med åpningen mot stien. Vingen ligger på bukker foran. */
-export const VERKSTED = { x: 14.3, z: 324.4, r: Math.PI / 2 };
-export const VINGEN = { x: 18.2, z: 324.4, r: Math.PI / 2, h: 0.78, s: 1.22 };
-/** Der Falk står og arbeider. */
-export const FALKPLASS = { x: 20.6, z: 322.6 };
+const HOYDE = 0.72,
+    HELLER = -0.87,
+    STOR = 1.22,
+    /** Forkanten opp og bort fra deg. */
+    SNUDD = -Math.PI / 2;
 const TRE = '#a8744a',
     TRE2 = '#7d5236',
     TRE3 = '#c79560',
@@ -54,27 +55,32 @@ export const verksted = () => {
     stang(b, [-L - 0.25, hoyFram, FRAM], [L + 0.25, hoyFram, FRAM], 0.075, 0.075, TRE, fin ? 7 : 4);
     stang(b, [-L - 0.25, hoyBak, BAK], [L + 0.25, hoyBak, BAK], 0.075, 0.075, TRE, fin ? 7 : 4);
     // Duken over: den siger litt mellom stolpene, og kanten framme henger i buer.
-    toy(
-        b,
-        fin ? 20 : 8,
-        fin ? 8 : 3,
-        (u, v) => {
-            const x = (u - 0.5) * (2 * L + 0.7),
-                z = BAK - 0.35 + v * (FRAM - BAK + 0.95),
-                t = (z - BAK) / (FRAM - BAK),
-                kant = v > 0.99 ? 0.13 + 0.09 * Math.abs(Math.sin(u * Math.PI * 7)) : 0;
-            return [
-                x,
-                hoyBak +
-                    (hoyFram - hoyBak) * Math.min(1.05, t) +
-                    0.1 -
-                    0.13 * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * Math.sin(u * Math.PI) -
-                    kant,
-                z - kant * 0.2,
-            ];
-        },
-        (x) => (Math.floor((x + 20) / 0.61) % 2 ? '#3f8a99' : '#f6ead2')
-    );
+    // To lag med hver sin side ut, for du ser den både ovenfra og nedenfra.
+    for (const under of [0, 1])
+        toy(
+            b,
+            fin ? 20 : 8,
+            fin ? 8 : 3,
+            (u, v) => {
+                const x = (under ? 0.5 - u : u - 0.5) * (2 * L + 0.7),
+                    z = BAK - 0.35 + v * (FRAM - BAK + 0.95),
+                    t = (z - BAK) / (FRAM - BAK),
+                    kant = v > 0.99 ? 0.13 + 0.09 * Math.abs(Math.sin(u * Math.PI * 7)) : 0;
+                return [
+                    x,
+                    hoyBak +
+                        (hoyFram - hoyBak) * Math.min(1.05, t) +
+                        0.1 -
+                        0.13 *
+                            Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) *
+                            Math.sin(u * Math.PI) -
+                        kant -
+                        under * 0.02,
+                    z - kant * 0.2,
+                ];
+            },
+            (x) => (Math.floor((x + 20) / 0.61) % 2 ? '#3f8a99' : '#f6ead2')
+        );
     // Bakveggen, med hyller, en tegning av vingen og verktøy på rad.
     b.fas(fin ? 0.03 : 0);
     for (let i = 0; i < 6; i++)
@@ -166,17 +172,23 @@ export const verksted = () => {
     return b.geo(0.25);
 };
 export const VERKSTEDLYKT = { x: 1.5, y: 2.5, z: 1.35 };
-/** Bukkene vingen ligger på. */
-export const bukker = () => {
+/** Stativet vingen står på, som et staffeli: den lener seg bakover, så du ser hele oversida. */
+export const stativ = () => {
     fro(312);
-    const b = ny();
-    for (const x of [-0.95, 0.95]) {
-        b.fas(0.02).boks(0.1, 0.1, 1.5, TRE3, x, 0.98, -0.05).fas(0);
-        for (const z of [-0.6, 0.5])
-            for (const s of [-1, 1])
-                stang(b, [x + s * 0.32, -0.1, z + s * 0.02], [x, 0.98, z], 0.045, 0.04, TRE, 5);
-        if (K.fin) stang(b, [x, 0.42, -0.6], [x, 0.42, 0.5], 0.03, 0.03, TRE2, 4);
+    const b = ny(),
+        rund = K.fin ? 7 : 4;
+    for (const x of [-1, 1]) {
+        stang(b, [x, -0.15, -0.86], [x, 1.86, 0.82], 0.055, 0.045, TRE, rund);
+        stang(b, [x * 0.94, -0.15, 1.15], [x, 1.8, 0.76], 0.05, 0.04, TRE2, rund);
+        stang(b, [x * 0.97, 0.7, 0.96], [x, 0.7, -0.14], 0.03, 0.03, TRE2, 4);
+        // Pinnen den hviler på.
+        stang(b, [x, 0.34, -0.42], [x, 0.52, -0.64], 0.035, 0.03, TRE3, 5);
     }
+    for (const [y, z] of [
+        [0.42, -0.36],
+        [1.62, 0.64],
+    ])
+        stang(b, [-1.2, y, z], [1.2, y, z], 0.04, 0.04, TRE3, rund);
     return b.geo(0.25);
 };
 /** Et reir av greiner, så stort at du kan sitte i det, med to egg. */
@@ -213,7 +225,7 @@ const reir = () => {
         ball(b, 0.17, '#efe6d2', x, 0.42, z, 0.3, 0, 0.2, [1, 1.28, 1]);
     return b.geo(0.3);
 };
-const fjaeren = () => ornefjaer(ny(), 1.15, 0, 0, 0).geo(0);
+const fjaeren = () => ornefjaer(ny(), 1.5, 0, 0, 0).geo(0);
 
 /** Hvordan én av tingene ligger i haugen: størrelse, farge, hvor mange du ga per bit, og plassen til bit `i`. */
 type Haug = {
@@ -253,34 +265,24 @@ const F = new T.Color(),
     GULL = new T.Color('#ffd95e');
 
 export class Falkbygg {
-    private g = new T.Group();
-    private delene: Record<Vingedel, T.Mesh>;
-    private bukk: T.Mesh;
+    private delene: Record<Vingedel, Mange>;
+    private stativet: Mange;
     private bit: Mange;
     private ring: Mange;
     private reir: Mange;
     private fjaer: Mange;
+    /** En søyle av lys over reiret, så du finner det mellom trærne der oppe. */
+    private lys: Mange;
     constructor(til: T.Object3D) {
         const fast = stoff(),
             tosidig = stoff({ side: T.DoubleSide }),
-            del = (geo: T.BufferGeometry, mat: T.Material) => {
-                const m = new T.Mesh(geo, mat);
-                m.castShadow = m.receiveShadow = true;
-                this.g.add(m);
-                return m;
-            };
-        this.bukk = del(bukker(), fast);
+            del = (geo: T.BufferGeometry, mat: T.Material) => new Mange(til, geo, 1, mat).hvert();
+        this.stativet = del(stativ(), fast);
         this.delene = {
             ramma: del(vingeramme(ny()).geo(0.1), fast),
             duken: del(vingeduk(ny()).geo(0), tosidig),
             fjaer: del(vingefjaer(ny()).geo(0), tosidig),
         };
-        for (const m of Object.values(this.delene)) {
-            m.position.y = VINGEN.h;
-            m.scale.setScalar(VINGEN.s);
-        }
-        this.g.position.set(VINGEN.x, bakke(VINGEN.x, VINGEN.z), VINGEN.z);
-        this.g.rotation.y = VINGEN.r;
         this.bit = new Mange(til, ny().fas(0.12).boks(1, 1, 1, '!#ffffff').geo(0.1), 40, fast);
         this.ring = new Mange(
             til,
@@ -291,10 +293,18 @@ export class Falkbygg {
         );
         this.reir = new Mange(til, reir(), ORNEREIR.length, fast).hvert();
         this.fjaer = new Mange(til, fjaeren(), ORNEREIR.length, tosidig).hvert();
-        til.add(this.g);
+        const lys = lysstoff(soylen());
+        lys.opacity = 0.6;
+        this.lys = new Mange(
+            til,
+            new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+            ORNEREIR.length,
+            lys,
+            false
+        );
     }
     /**
-     * Vingen på bukkene. `del` er den dere holder på med, og `ferdig` går fra 0 til 1 mens dere bygger den.
+     * Vingen på stativet. `del` er den dere holder på med, og `ferdig` går fra 0 til 1 mens dere bygger den.
      * `borte` er når du har den på ryggen.
      */
     vingen(
@@ -302,24 +312,38 @@ export class Falkbygg {
         avstand: number,
         del: Vingedel | null,
         ferdig: number,
-        borte: boolean
+        borte: boolean,
+        /** Den som skal fly med den, kjenner igjen fargen. */
+        farge: T.Color
     ) {
         const naer = avstand < 170;
-        this.g.visible = naer;
-        this.bit.tom();
-        if (!naer) return this.bit.ferdig();
+        const { x, z } = VINGEN,
+            y = bakke(x, z),
+            alle = [this.stativet, this.bit, ...Object.values(this.delene)];
+        for (const m of alle) m.tom();
+        if (!naer) return alle.forEach((m) => m.ferdig());
+        this.stativet.legg(x, y, z, SNUDD);
         for (const d of DELENE) {
             const har = !!gjort[`vinge:${d}`],
                 bygges = del === d && ferdig > 0;
-            this.delene[d].visible = !borte && (har || bygges);
+            if (borte || !(har || bygges)) continue;
             // Delen vokser fram fra midten mens dere arbeider.
             const k = har || !bygges ? 1 : 0.15 + 0.85 * ferdig;
-            this.delene[d].scale.set(VINGEN.s * k, VINGEN.s * (0.6 + 0.4 * k), VINGEN.s * k);
+            this.delene[d].legg(
+                x + 0.3,
+                y + HOYDE,
+                z,
+                SNUDD,
+                [STOR * k, STOR * (0.6 + 0.4 * k), STOR * k],
+                HELLER,
+                0,
+                farge
+            );
         }
-        // Det du har gitt ham, ligger i en haug foran benken til det er brukt.
+        // Det du har gitt ham, ligger i en haug ved siden av til det er brukt.
         if (del && avstand < 60) {
-            const x0 = VERKSTED.x + 1.4,
-                z0 = VERKSTED.z - 3.1,
+            const x0 = VINGEN.x + 0.9,
+                z0 = VINGEN.z + 4.4,
                 igjen = 1 - ferdig;
             for (const [t, n] of VINGEDELER[del].trengs) {
                 const h = HAUGER[t];
@@ -328,7 +352,7 @@ export class Falkbygg {
                     biter = Math.ceil((gitt / h.per) * igjen);
                 for (let i = 0; i < biter; i++) {
                     const [a, y, c, r] = h.ved(i),
-                        // Lengden på haugen går langs verkstedet.
+                        // Haugen går på langs av stien.
                         x = x0 + c,
                         z = z0 - a;
                     this.bit.legg(
@@ -344,7 +368,7 @@ export class Falkbygg {
                 }
             }
         }
-        this.bit.ferdig();
+        for (const m of alle) m.ferdig();
     }
     /** Ringene ned til enga. `neste` er den du skal gjennom nå. -1 når ingen skal synes. */
     ringene(neste: number) {
@@ -367,40 +391,48 @@ export class Falkbygg {
         this.ring.ferdig();
     }
     /** Reirene du er nær nok til å se. Fjæra står i dem til du har tatt den. */
-    reirene(x: number, z: number, har: (id: string) => boolean) {
-        this.reir.tom();
-        this.fjaer.tom();
+    reirene(x: number, z: number, kamera: T.Vector3, har: (id: string) => boolean) {
+        for (const m of [this.reir, this.fjaer, this.lys]) m.tom();
         const t = felles.tid.value;
         for (const r of ORNEREIR) {
             if (Math.hypot(r.x - x, r.z - z) > 260) continue;
             const y = bakke(r.x, r.z);
             this.reir.legg(r.x, y - 0.05, r.z, r.x);
-            if (!har(r.id))
-                this.fjaer.legg(
-                    r.x + 0.2,
-                    y + 0.42,
-                    r.z + 0.1,
-                    t * 0.7,
-                    1,
-                    0.12,
-                    0.1 * Math.sin(t * 1.3)
-                );
+            if (har(r.id)) continue;
+            this.fjaer.legg(
+                r.x + 0.2,
+                y + 0.42,
+                r.z + 0.1,
+                t * 0.9,
+                1,
+                0.12,
+                0.1 * Math.sin(t * 1.3)
+            );
+            this.lys.legg(
+                r.x,
+                y + 0.3,
+                r.z,
+                Math.atan2(kamera.x - r.x, kamera.z - r.z),
+                [2.4, 15 + Math.sin(t * 1.6), 1],
+                0,
+                0,
+                F.set('#ffe9a8')
+            );
         }
-        this.reir.ferdig();
-        this.fjaer.ferdig();
+        for (const m of [this.reir, this.fjaer, this.lys]) m.ferdig();
     }
     dispose() {
-        this.g.removeFromParent();
-        this.bukk.geometry.dispose();
-        for (const m of Object.values(this.delene)) m.geometry.dispose();
-        for (const m of [this.bit, this.ring, this.reir, this.fjaer]) {
+        for (const m of [
+            this.stativet,
+            ...Object.values(this.delene),
+            this.bit,
+            this.ring,
+            this.reir,
+            this.fjaer,
+            this.lys,
+        ]) {
             m.m.removeFromParent();
             m.m.geometry.dispose();
         }
     }
 }
-/** Stedet midt i verkstedet et punkt i modellen havner. */
-export const iVerkstedet = (x: number, z: number) => ({
-    x: VERKSTED.x + Math.cos(VERKSTED.r) * x + Math.sin(VERKSTED.r) * z,
-    z: VERKSTED.z - Math.sin(VERKSTED.r) * x + Math.cos(VERKSTED.r) * z,
-});

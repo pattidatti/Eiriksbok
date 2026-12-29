@@ -332,6 +332,11 @@ const vingen = (s: Spill): Naa[] => {
  */
 export const gjoremaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];
+    // På prøveturen er det bare Falk og ringene du skal se på.
+    if (s.falk.laaner) {
+        const [har, av] = s.falk.ringer;
+        return [{ id: 'prove', tekst: 'Følg Falk', om: '', ikon: 'vinge', sted: 'vinge', har, av }];
+    }
     const { sp } = s,
         m = maaletNaa(s);
     if (s.hule) {

@@ -50,6 +50,13 @@ const linje = (p: number[][]) => `M${p.map(([x, y]) => `${x} ${y}`).join('L')}`,
         })
     );
 
+/** Det Falk har skrevet på tegningen, med en strek bort til delen: teksten, der den står, og der streken går. */
+const NOTATER = [
+    { d: 'ramma', tekst: 'tre og jern', x: 128, y: 8, fra: [128, 14], til: [134, 44] },
+    { d: 'duken', tekst: 'silke og skinn', x: 214, y: 186, fra: [214, 170], til: [228, 112] },
+    { d: 'fjaer', tekst: 'ørnefjær', x: 352, y: 38, fra: [354, 45], til: [364, 78] },
+] as const;
+
 export const Vingetegning = ({
     har,
     naa,
@@ -61,7 +68,7 @@ export const Vingetegning = ({
     const k = (d: 'ramma' | 'duken' | 'fjaer') => (har[d] ? 'har' : naa === d ? 'naa' : '');
     return (
         <svg
-            viewBox="0 0 400 190"
+            viewBox="0 -8 400 204"
             className="taake-vingetegning"
             role="img"
             aria-label="Tegning av vingen din"
@@ -86,6 +93,15 @@ export const Vingetegning = ({
                     </g>
                 ))}
             </g>
+            {NOTATER.map(({ d, tekst, x, y, fra: [a, b], til: [e, f] }) => (
+                <g key={d} className={`notat ${k(d)}`}>
+                    <path d={`M${a} ${b}Q${a + 6} ${(b + f) / 2} ${e} ${f}`} />
+                    <circle cx={e} cy={f} r="2.2" />
+                    <text x={x} y={y} textAnchor="middle">
+                        {tekst}
+                    </text>
+                </g>
+            ))}
         </svg>
     );
 };

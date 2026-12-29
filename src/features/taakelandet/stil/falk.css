@@ -157,3 +157,27 @@
         font-size: 1.05em;
     }
 }
+/* Notatene til Falk, skrevet for hånd med blekk. */
+.taake-vingetegning .notat {
+    opacity: 0.55;
+}
+.taake-vingetegning .notat.naa,
+.taake-vingetegning .notat.har {
+    opacity: 1;
+}
+.taake-vingetegning .notat path {
+    stroke: #5b3a26;
+    stroke-width: 1.2;
+}
+.taake-vingetegning .notat circle {
+    fill: #5b3a26;
+}
+.taake-vingetegning .notat text {
+    fill: #3a251b;
+    font:
+        italic 17px 'IM Fell English',
+        serif;
+}
+.taake-vingetegning .notat.naa text {
+    fill: var(--rod);
+}
