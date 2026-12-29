@@ -83,7 +83,7 @@ const fargen = (f: Funn) => {
         return f.land === 'taake'
             ? v(['#9a78e0', '#6f8fe8'])
             : v(['#e2513f', '#e88a3a', '#d9486a']);
-    if (f.slag === 'krystall')
+    if (f.slag === 'krystall' || f.slag === 'foss' || f.slag === 'himmeloy')
         return f.land === 'ild'
             ? '#ff8a5c'
             : f.land === 'taake'
@@ -239,13 +239,13 @@ const vannflatene = () => {
 /** Vann som faller: hvite striper som renner fort nedover, tettest nederst. */
 const fallstoff = () =>
     new T.ShaderMaterial({
-        uniforms: { tid: felles.tid, natt: felles.natt },
+        uniforms: { tid: felles.tid, natt: felles.natt, tynn: { value: 1 } },
         transparent: true,
         depthWrite: false,
         side: T.DoubleSide,
         vertexShader: `varying vec2 vU; varying float vH;
 void main() { vU = uv; vH = length(instanceMatrix[1].xyz); gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }`,
-        fragmentShader: `varying vec2 vU; varying float vH; uniform float tid; uniform float natt;
+        fragmentShader: `varying vec2 vU; varying float vH; uniform float tid; uniform float natt; uniform float tynn;
 float hs(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
 float st(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1.)), f.x), f.y); }
 void main() {
@@ -255,7 +255,8 @@ void main() {
  vec3 k = mix(vec3(.42, .8, .88), vec3(1.), s);
  k = mix(k, vec3(1.), smoothstep(.16, 0., vU.y + (a - .5) * .1) * .8);
  float d = (.62 + .38 * s) * smoothstep(1., .8, kant + (a - .5) * .3) * smoothstep(0., .02, vU.y);
- gl_FragColor = vec4(k * mix(vec3(1.), vec3(.4, .46, .78), natt), d * .93);
+ if (vH > 12.) d *= smoothstep(0., .4, vU.y);
+ gl_FragColor = vec4(k * mix(vec3(1.), vec3(.4, .46, .78), natt), d * .93 * tynn);
  #include <colorspace_fragment>
 }`,
     });
@@ -289,6 +290,7 @@ export class Funnene {
     private vann: Mange;
     private fall: Mange;
     private bakfoss = false;
+    private readonly fallmat = fallstoff();
     private royk: Mange;
     private sjekk = 0;
     private nokkel = '';
@@ -343,7 +345,7 @@ export class Funnene {
             vannflatene(),
             false
         );
-        this.fall = new Mange(til, fallflaten(), 12, fallstoff(), false);
+        this.fall = new Mange(til, fallflaten(), 12, this.fallmat, false);
         this.royk = new Mange(
             til,
             new T.PlaneGeometry(2, 2),
@@ -813,7 +815,7 @@ export class Funnene {
             }
             if (a.f.slag === 'kilde') this.bad(a, dt);
             else if (a.f.slag === 'damphull') this.damp(a, dt);
-            else if (a.f.slag === 'foss' && d < 14) this.gjennomFossen(a, dt);
+            else if (a.f.slag === 'foss' && d < 14) this.gjennomFossen(a);
         }
         this.forSlag = j.slag;
     }
@@ -855,23 +857,14 @@ export class Funnene {
         s.gaXp('klatre', { dal: 15, skog: 25, kyst: 30, fjell: 40, ild: 60, taake: 60 }[a.f.land]);
     }
     /** Sprut nederst i fossen, og over deg når du går rett gjennom. */
-    private gjennomFossen(a: Aktiv, dt: number) {
+    private gjennomFossen(a: Aktiv) {
         const s = this.s,
             j = s.jeg,
             dx = j.x - a.f.x,
             dz = j.z - a.f.z,
             x = dx * a.cos - dz * a.sin,
             z = dx * a.sin + dz * a.cos,
-            bak = z < 1.5;
-        if (this.rnd() < dt * 16) {
-            const p = this.punkt(a, [(this.rnd() - 0.5) * 3, 0.5, 2]);
-            s.effekter.sprut(p[0], p[1], p[2], 2, ['#ffffff', '#c9f0f6'], {
-                fart: 1.6,
-                opp: 3.2,
-                s: 0.13,
-                liv: 0.6,
-            });
-        }
+            bak = z < 1.5 && z > -6 && Math.abs(x) < 4;
         if (bak !== this.bakfoss && Math.abs(x) < 2 && Math.abs(z - 1.5) < 1.2) {
             lyd('skvulp', 0.9);
             s.effekter.sprut(j.x, j.y + 1.3, j.z, 22, ['#ffffff', '#9fdcf0'], {
@@ -1143,6 +1136,8 @@ export class Funnene {
             ];
         if (s.hule) return;
         for (const m of alle) m.tom();
+        const tynn = this.fallmat.uniforms.tynn;
+        tynn.value += ((this.bakfoss ? 0.32 : 1) - tynn.value) * 0.12;
         const soyler: [number, number, number, number][] = [];
         for (const a of this.aktive) {
             const f = a.f,
@@ -1236,6 +1231,30 @@ export class Funnene {
             for (const q of a.mal.fall) {
                 const [x, y, z] = this.punkt(a, q.p);
                 this.fall.legg(x, y, z, f.r + q.r, [q.b, q.h, q.ut]);
+                // Skum der vannet treffer, eller blir til tåke i lufta.
+                if (d < 150)
+                    for (let k = 0; k < 14; k++) {
+                        const u = (t * (0.9 + (k % 3) * 0.2) + k * 0.37) % 1,
+                            v = ((k * 0.618) % 1) - 0.5,
+                            hoy = q.h > 12,
+                            st = (hoy ? 1.5 : 0.42) * (0.5 + u) * Math.sin(u * 3.14),
+                            w = v * q.b * (1 + u * 0.5),
+                            ut = q.ut + (hoy ? 0 : u * 0.5),
+                            R = f.r + q.r,
+                            px = x + w * Math.cos(R) - ut * Math.sin(R) * (hoy ? 1 : -0.1),
+                            pz = z - w * Math.sin(R) - ut * Math.cos(R) * (hoy ? 1 : -0.1),
+                            c = s.kamera.c.position;
+                        this.royk.legg(
+                            px,
+                            y + (hoy ? 1 + (1 - u) * 4 : 0.1 + u * (1 - u) * 2.2),
+                            pz,
+                            Math.atan2(c.x - px, c.z - pz),
+                            st,
+                            0,
+                            0,
+                            F.setRGB(1, 1, 1).multiplyScalar(1 - natt * 0.55)
+                        );
+                    }
             }
             if (d < 300)
                 for (const [x0, z0, , topp] of a.mal.vind) {
@@ -1262,12 +1281,18 @@ export class Funnene {
                     }
             }
             if (a.gate && d < 190) this.tegnGate(a, t);
-            if (f.slag === 'krystall' && d < 170)
-                for (const [x0, y0, z0, st] of [
-                    [2.6, 2, 1.4, 6],
-                    [-2.2, 1.8, -1.4, 6],
-                    [0, 1, 0, 9],
-                ]) {
+            if ((f.slag === 'krystall' || f.slag === 'foss') && d < 170)
+                for (const [x0, y0, z0, st] of f.slag === 'foss'
+                    ? [
+                          [-2.2, 1.5, -2.8, 3.4],
+                          [2.3, 1.6, -2.7, 3.4],
+                          [0, 3.4, -2.6, 4],
+                      ]
+                    : [
+                          [2.6, 2, 1.4, 6],
+                          [-2.2, 1.8, -1.4, 6],
+                          [0, 1, 0, 9],
+                      ]) {
                     const [x, y, z] = this.punkt(a, [x0, y0, z0]);
                     this.gloen(
                         x,
