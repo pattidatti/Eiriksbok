@@ -228,6 +228,8 @@ export const felles = {
     skyer: { value: new T.Vector3() },
     /** Himmellyset som legger seg langs kantene på alt. */
     kantlys: { value: new T.Color('#8fb4ff') },
+    /** Hvor våt bakken er etter regn, 0-1. */
+    vaat: { value: 0 },
     /** Tåke som ligger lavt: tetthet, høyden den er tettest i, og hvor fort den blir tynn oppover. */
     lavtaake: { value: new T.Vector3(0, 0, 0.05) },
     lavfarge: { value: new T.Vector3(0.9, 0.9, 1) },
