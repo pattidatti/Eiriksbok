@@ -180,6 +180,9 @@ export const Hud = ({
                     <i />
                     {sp.penger}
                     <Klokke s={s} />
+                    {(sp.gjort.hvile ?? 0) > 0 && (
+                        <span className="hvile">Uthvilt {Math.ceil(sp.gjort.hvile! / 60)} min</span>
+                    )}
                 </div>
             </section>
             {opp && !t.sjef && !t.bygger && (

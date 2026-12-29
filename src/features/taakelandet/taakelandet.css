@@ -759,6 +759,35 @@
     font-weight: 800;
     white-space: nowrap;
 }
+.taake-liv .hvile {
+    margin-left: 0.7em;
+    padding: 0.1em 0.6em;
+    border-radius: 1em;
+    background: #ffcf5a;
+    color: #2a1c40;
+    font-size: 0.85em;
+    font-weight: 800;
+    text-shadow: none;
+    white-space: nowrap;
+}
+.taake-kos {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+}
+.taake-kos i {
+    flex: 1;
+    height: 0.8em;
+    border-radius: 0.5em;
+    background: #120b24;
+    overflow: hidden;
+}
+.taake-kos b {
+    display: block;
+    height: 100%;
+    border-radius: 0.5em;
+    background: #ffcf5a;
+}
 .taake-liv .klokke {
     margin-left: 0.7em;
     opacity: 0.85;

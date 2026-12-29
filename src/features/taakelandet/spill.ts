@@ -43,6 +43,7 @@ import { Stoffer } from './regler/stoffer';
 import { klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
 import { kan } from './regler/evner';
+import { HVILEBONUS } from './regler/kos';
 import {
     MAT,
     FERDIGHET,
@@ -461,9 +462,10 @@ export class Spill {
         if (ja) this.trykk('hopp');
     }
     /** Vertshuset: hopp til en tid på døgnet. */
-    sov(klokke: number, tittel: string, under: string) {
+    sov(klokke: number, tittel: string, under: string, hvile = 0) {
         this.himmel.klokke = klokke;
         this.sp.liv = maksLiv(this.sp);
+        if (hvile) this.sp.gjort.hvile = Math.max(this.sp.gjort.hvile ?? 0, hvile);
         this.vindu(null);
         lyd('niva');
         this.tavle.nyttSted(tittel, under);
@@ -500,6 +502,7 @@ export class Spill {
     }
     /* ---------- eleven ---------- */
     gaXp(f: Ferdighet, n: number) {
+        if ((this.sp.gjort.hvile ?? 0) > 0) n = Math.ceil(n * HVILEBONUS);
         const nytt = tren(this.sp, f, n);
         this.tavle.fikkXp(f, n);
         if (nytt) {
@@ -1574,6 +1577,12 @@ export class Spill {
                 this.usaarbar = u;
             }
         } else this.ildtid = 0.2;
+        const g = this.sp.gjort;
+        if (g.hvile! > 0) {
+            const min = Math.ceil(g.hvile! / 60);
+            g.hvile = Math.max(0, g.hvile! - dt);
+            if (Math.ceil(g.hvile / 60) !== min) this.tavle.endret();
+        }
         const for_ = Math.ceil(this.sp.liv);
         if (this.nede <= 0 && this.sp.liv < maks) {
             if (this.metthet > 0) {
