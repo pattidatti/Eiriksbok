@@ -269,6 +269,10 @@ export class Kamera {
         c.updateMatrixWorld();
         settSynsfelt(c);
     }
+    /** Noen har flyttet kameraet etterpå: det vi ser, må regnes ut på nytt. */
+    bilde() {
+        settSynsfelt(this.c);
+    }
 }
 const iVegg = (v: Vegg, x: number, z: number) => {
     const dx = x - v.x,

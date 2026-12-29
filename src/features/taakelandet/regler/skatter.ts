@@ -2,7 +2,7 @@
 // Hver ting kommer fra ett bestemt sted, likt for alle. Hva du eier står i `gjort`, og hva du har på i ett tall.
 
 import { FRO, KISTE, funnMed, harGjort, type Funnslag } from './funn';
-import { KAPPER } from './utseende';
+import { KAPPER, lesUtseende, pakkUtseende } from './utseende';
 
 export type Spor = 'hatt' | 'kappe' | 'vinge' | 'sekk' | 'vaapen' | 'folge' | 'hilsen' | 'bygg';
 /** Det du kan ha på deg, ett av hvert slag. Rekkefølgen og plassen ligger fast i lagringen. */
@@ -155,7 +155,7 @@ export const skattNr = (spor: Spor, nr: number) =>
     SKATTER.find((q) => q.spor === spor && q.nr === nr) ?? null;
 
 /* ---------- det eleven eier ---------- */
-type Eier = { gjort: Record<string, number>; paa?: number };
+type Eier = { gjort: Record<string, number>; paa?: number; utseende?: number };
 const NY = 1,
     SETT = 2;
 export const har = (s: Eier, id: string) => !!s.gjort[`skatt:${id}`];
@@ -195,18 +195,29 @@ export const pakkPaa = (p: Paa) => {
 };
 const kanBrukes = (q: Skatteting): q is Skatteting & { spor: PaaSpor } =>
     (PAA as readonly string[]).includes(q.spor);
+/** Kappene fra kjempene er en del av klærne, for dem kan du velge i speilet også. */
+const kappa = (s: Eier) => lesUtseende(s.utseende ?? -1)?.kappe ?? 0;
+const settKappa = (s: Eier, kappe: number) => {
+    const v = lesUtseende(s.utseende ?? -1);
+    if (v && v.kappe !== kappe) s.utseende = pakkUtseende({ ...v, kappe });
+};
 export const harPaa = (s: Eier, id: string) => {
     const q = skatt(id);
-    return !!q && kanBrukes(q) && lesPaa(s.paa)[q.spor] === q.nr;
+    if (!q || !kanBrukes(q)) return false;
+    const naa = lesPaa(s.paa)[q.spor];
+    return (naa || (q.spor === 'kappe' ? kappa(s) : 0)) === q.nr;
 };
 /** Tar på en ting du eier. Den som satt der fra før, legges tilbake i samlingen. */
 export const taPaa = (s: Eier, id: string) => {
     const q = skatt(id);
     if (!q || !kanBrukes(q) || !har(s, id)) return false;
-    s.paa = pakkPaa({ ...lesPaa(s.paa), [q.spor]: q.nr });
+    const iSpeilet = q.spor === 'kappe' && q.nr <= KAPPER.length && !!lesUtseende(s.utseende ?? -1);
+    if (q.spor === 'kappe') settKappa(s, iSpeilet ? q.nr : 0);
+    s.paa = pakkPaa({ ...lesPaa(s.paa), [q.spor]: iSpeilet ? 0 : q.nr });
     return true;
 };
 export const taAv = (s: Eier, spor: PaaSpor) => {
+    if (spor === 'kappe') settKappa(s, 0);
     s.paa = pakkPaa({ ...lesPaa(s.paa), [spor]: 0 });
 };
 /** Det andre får se: bare ting som finnes, og som eleven eier. */

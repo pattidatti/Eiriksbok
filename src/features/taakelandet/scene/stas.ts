@@ -93,6 +93,7 @@ const MAKS = 400,
     PLASS = 36000,
     M = new T.Matrix4(),
     G = new T.Matrix4(),
+    U = new T.Matrix4(),
     P = new T.Vector3(),
     Q = new T.Quaternion(),
     E = new T.Euler(),
@@ -136,6 +137,15 @@ export const VINGEDEL = like(['skyvinge', 'ornevinge', 'sommerfugl', 'runevinge'
 // prettier-ignore
 export const VAAPENDEL = like(['tannstikker', 'trollkolle', 'dryppstein', 'rubinkolle', 'istapp', 'hvalribbein']);
 
+/** Midten av tingene i hvert spor (opp og fram), hvor store de vises, og om de reises opp. */
+const MIDTEN: Record<string, [ned: number, fram: number, str: number, rx: number]> = {
+    hatt: [0.55, 0, 1.15, 0],
+    kappe: [-0.5, -0.1, 0.72, 0],
+    vinge: [0.1, 0, 0.42, 0.55],
+    sekk: [0.32, -0.3, 1.1, 0],
+    vaapen: [0, 0.25, 0.95, -1.25],
+    hilsen: [0, 0, 1.2, 0],
+};
 /** Hvor følget vil være: til siden, opp og fram, i meter. */
 const PLASSEN: Record<string, [number, number, number]> = {
     holme: [0.95, 1.55, -0.55],
@@ -516,6 +526,40 @@ export class Stas {
                 return del('ormhale', sin(b) * 0.07, duv, -n * 0.112, 0, Math.cos(b) * 0.4, 0, 0.8);
             }
         }
+    }
+    /**
+     * En ting alene, omtrent en halv meter stor og midt i punktet: når du får den, og i samlingen.
+     * `r` er veien den ser.
+     */
+    utstilt(
+        q: { id: string; spor: string },
+        x: number,
+        y: number,
+        z: number,
+        r: number,
+        str: number,
+        t: number
+    ) {
+        if (q.spor === 'folge') {
+            const s = str * 1.35;
+            if (q.id === 'frosk') y -= 0.2 * s;
+            return this.folget(q.id, x, y, z, r, t * 2.2, 0, 0, false, t, s);
+        }
+        const [ned, fram, s, rx] = MIDTEN[q.spor] ?? [0, 0, 1, 0];
+        U.compose(
+            P.set(x, y, z),
+            // Kappa og sekken bæres på ryggen, så det fine er på baksida.
+            Q.setFromEuler(
+                E.set(rx, q.spor === 'kappe' || q.spor === 'sekk' ? r + Math.PI : r, 0, 'YXZ')
+            ),
+            S.setScalar(s * str)
+        ).multiply(M.makeTranslation(0, -ned, -fram));
+        const liv: Liv = { t, fart: 0.35, vei: t * 5, sving: 0, fro: 0 };
+        if (q.spor === 'hatt') return this.hatt(q.id, U, false, liv);
+        if (q.spor === 'sekk') return this.sekk(q.id, U, false, { ...liv, fart: 0 });
+        if (q.spor === 'hilsen') return this.legg('lur', U);
+        const k = KAPPEDEL[q.id] ?? VINGEDEL[q.id] ?? VAAPENDEL[q.id];
+        if (k) this.legg(k, U);
     }
     /** Et mykt skinn rundt det som lyser. Lages først når noen har slikt med seg. */
     private skinn(r: number, farge: string, a: number, y: number) {

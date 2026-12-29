@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
+import { Skattelapp } from './skattelapp';
 import { Byggerad } from './byggerad';
 import { LITT, belonninger } from './regler/evner';
 import { maksLiv, naaMaal, niva, teller } from './regler/spiller';
@@ -174,7 +175,7 @@ export const Hud = ({
         framdrift = s.samfunn.framdrift();
     return (
         <div
-            className={`taake-hud ${beroring ? 'beroring' : ''} ${t.flyr ? 'flyr' : ''} ${t.vindu === 'speil' ? 'speiler' : ''}`}
+            className={`taake-hud ${beroring ? 'beroring' : ''} ${t.flyr ? 'flyr' : ''} ${t.skatt ? 'fikk-skatt' : ''} ${t.vindu === 'speil' ? 'speiler' : ''}`}
         >
             {t.flyr === 'ny' && (
                 <div className="taake-tittel">
@@ -320,6 +321,7 @@ export const Hud = ({
                     </div>
                 </div>
             )}
+            {t.skatt && <Skattelapp q={t.skatt} />}
             {t.sted && (
                 <div className="taake-sted" key={t.sted.id}>
                     <strong>{t.sted.navn}</strong>
