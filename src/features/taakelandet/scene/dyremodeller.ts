@@ -90,6 +90,12 @@ const oyne = (b: MykBygg, x: number, y: number, z: number, s: number, c = '#1d14
     }
 };
 
+/** En rund form dreid rundt en akse, med tykkelsen gitt fra ende til ende. */
+const dreid = (r: number[], l: number) =>
+    new T.LatheGeometry(
+        r.map((q, i) => new T.Vector2(q, (i / (r.length - 1) - 0.5) * l)),
+        grov ? 7 : 12
+    );
 /** Sadelkledet: ei stripe stoff over ryggen, med en lys kant. Det vises bare på dyret som er ditt. */
 const kledet = (b: MykBygg, del: Del, y: number, z: number, rx: number, ry: number) =>
     del(KLEDE, [0, y, z], () => {
@@ -98,7 +104,7 @@ const kledet = (b: MykBygg, del: Del, y: number, z: number, rx: number, ry: numb
             [0.58, 0.985, '#ffe9b8', 1.86],
         ] as const)
             b.legg(
-                new T.CylinderGeometry(1, 1, l, 14, 3, true, Math.PI - a, a * 2),
+                new T.CylinderGeometry(1, 1, l, grov ? 8 : 14, 1, true, Math.PI - a, a * 2),
                 f,
                 0,
                 y,
@@ -109,19 +115,38 @@ const kledet = (b: MykBygg, del: Del, y: number, z: number, rx: number, ry: numb
                 [rx * k, 1, ry * k]
             );
         // En pute å sitte på.
-        b.kule(1, '!#ffffff', 0, y + ry * 0.93, z - 0.02, 0, 0, 0, [0.2, 0.075, 0.23], 2);
+        b.kule(
+            1,
+            '!#ffffff',
+            0,
+            y + ry * 0.93,
+            z - 0.02,
+            0,
+            0,
+            0,
+            [0.2, 0.075, 0.23],
+            grov ? 1 : 2
+        );
     });
 /** Skjerfet rundt halsen følger med når dyret snur på hodet. */
 const skjerfet = (b: MykBygg, del: Del, om: P3, p: P3, r: number, vipp: number) =>
     del(SKJERF, om, () => {
-        b.legg(new T.TorusGeometry(r, 0.06, 7, 14), '!#ffffff', ...p, vipp, 0, 0, [1, 1.05, 1.2]);
+        b.legg(
+            new T.TorusGeometry(r, 0.06, grov ? 4 : 7, grov ? 8 : 14),
+            '!#ffffff',
+            ...p,
+            vipp,
+            0,
+            0,
+            [1, 1.05, 1.2]
+        );
         b.kule(0.075, '!#ffffff', r * 0.75, p[1] - 0.05, p[2] + r * 0.75, 0, 0, 0, 1, 1);
         for (const [q, l] of [
             [0.1, 0.3],
             [0.32, 0.24],
         ])
             b.legg(
-                new T.BoxGeometry(0.1, l, 0.03, 1, 2, 1),
+                new T.BoxGeometry(0.1, l, 0.03),
                 '!#ffffff',
                 r * 0.8 + q * 0.12,
                 p[1] - 0.06 - l / 2,
@@ -136,12 +161,23 @@ const hjortedyr = (stor: boolean) =>
         const R = stor ? '#9a5f38' : '#b87c4a',
             B = '#f0d9b4',
             K = pels(R, B);
-        // Kroppen: bringe, mage og lår som glir i hverandre.
-        b.mal(ball(3), K, 0, 1.13, 0.02, 0, 0, 0, [0.33, 0.35, 0.64]);
-        b.mal(ball(2), K, 0, 1.17, 0.4, 0, 0, 0, [0.33, 0.38, 0.34]);
-        b.mal(ball(2), K, 0, 1.17, -0.42, 0, 0, 0, [0.34, 0.38, 0.34]);
+        // Kroppen i ett stykke: lår, mage og bringe som glir i hverandre.
+        b.mal(
+            dreid(
+                [0.02, 0.2, 0.31, 0.352, 0.346, 0.328, 0.322, 0.334, 0.352, 0.33, 0.21, 0.02],
+                1.5
+            ),
+            K,
+            0,
+            1.15,
+            -0.01,
+            Math.PI / 2,
+            0,
+            0,
+            [0.95, 1, 1.06]
+        );
         b.mal(ball(2), () => fg('#fbf0dc'), 0, 1.15, -0.64, 0, 0, 0, [0.21, 0.25, 0.14]);
-        kledet(b, del, 1.15, -0.03, 0.36, 0.352);
+        kledet(b, del, 1.15, -0.03, 0.335, 0.36);
         for (let i = 0; i < (stor ? 0 : 14); i++)
             for (const s of [-1, 1])
                 b.kule(
@@ -347,10 +383,18 @@ const geit = () =>
         const H = '#f7f2ea',
             S = '#cfc6c4',
             K = pels(H, S, -0.5);
-        b.mal(ball(3), K, 0, 0.92, 0, 0, 0, 0, [0.34, 0.36, 0.56]);
-        b.mal(ball(2), K, 0, 0.99, 0.3, 0, 0, 0, [0.34, 0.4, 0.32]);
-        b.mal(ball(2), K, 0, 0.94, -0.36, 0, 0, 0, [0.33, 0.36, 0.3]);
-        kledet(b, del, 0.94, -0.02, 0.365, 0.375);
+        b.mal(
+            dreid([0.02, 0.2, 0.31, 0.35, 0.355, 0.35, 0.35, 0.36, 0.37, 0.34, 0.22, 0.02], 1.24),
+            K,
+            0,
+            0.95,
+            -0.03,
+            Math.PI / 2,
+            0,
+            0,
+            [0.95, 1, 1.04]
+        );
+        kledet(b, del, 0.95, -0.03, 0.36, 0.385);
         // Lang pels som henger under magen.
         for (let i = 0; i < 9; i++)
             for (const s of [-1, 1])
@@ -835,10 +879,19 @@ const rev = () =>
             H = '#fff4e2',
             M = '#33222a',
             K = pels(R, H, -0.45);
-        b.mal(ball(3), K, 0, 0.46, -0.02, 0, 0, 0, [0.15, 0.16, 0.36]);
-        b.mal(ball(2), K, 0, 0.49, 0.2, 0, 0, 0, [0.155, 0.175, 0.17]);
-        b.mal(ball(2), K, 0, 0.47, -0.25, 0, 0, 0, [0.15, 0.17, 0.17]);
-        b.mal(ball(2), () => fg(H), 0, 0.45, 0.31, -0.4, 0, 0, [0.1, 0.15, 0.08]);
+        // Kroppen i ett stykke: bringe, smal midje og lår.
+        b.mal(
+            dreid([0.02, 0.1, 0.148, 0.158, 0.143, 0.132, 0.14, 0.162, 0.168, 0.135, 0.03], 0.86),
+            K,
+            0,
+            0.47,
+            -0.02,
+            Math.PI / 2,
+            0,
+            0,
+            [1, 1, 1.1]
+        );
+        b.mal(ball(2), () => fg(H), 0, 0.46, 0.3, -0.35, 0, 0, [0.12, 0.155, 0.11]);
         for (const [x, z, k] of [
             [-0.08, 0.22, BEIN],
             [0.08, 0.22, BEIN2],
@@ -862,13 +915,17 @@ const rev = () =>
                 b.mal(ball(1), () => fg(M), x, 0.03, z + 0.025, 0, 0, 0, [0.042, 0.032, 0.062]);
             });
         del(HALE, [0, 0.5, -0.36], () => {
-            for (const [y, z, r, l] of [
-                [0.5, -0.46, 0.075, 0.13],
-                [0.5, -0.62, 0.115, 0.16],
-                [0.54, -0.78, 0.12, 0.16],
-            ])
-                b.mal(ball(2), pels(R, '#f0a25e', -0.6), 0, y, z, 0.12, 0, 0, [r, r, l]);
-            b.mal(ball(2), () => fg(H), 0, 0.59, -0.94, 0.3, 0, 0, [0.09, 0.09, 0.15]);
+            // Halen: smal ved rota, tykk i midten, og med hvit tupp.
+            b.mal(
+                dreid([0.03, 0.05, 0.075, 0.105, 0.128, 0.135, 0.125, 0.1, 0.06, 0.01], 0.78),
+                (_, __, z, n) => (z < -0.86 ? fg(H) : toner('#f0a25e', R, (n + 0.7) * 1.4)),
+                0,
+                0.56,
+                -0.7,
+                -Math.PI / 2 + 0.2,
+                0,
+                0
+            );
         });
         del(HODE, [0, 0.56, 0.28], () => {
             slange(
