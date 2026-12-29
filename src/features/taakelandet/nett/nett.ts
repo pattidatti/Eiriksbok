@@ -83,6 +83,9 @@ export class Nett {
         this.andre = new Andre(s, overlegg);
         this.hekt(ws);
     }
+    /** Tjeneren vet ikke hvor vi er: vi er nettopp koblet på, gikk inn i en hule, eller noen kom nær. Da sier
+     * vi fra, også når vi står helt stille. */
+    private nyP = true;
     private hekt(ws: WebSocket) {
         ws.onmessage = (e) => {
             for (const u of JSON.parse(e.data as string) as Ut[]) this.ut(u);
@@ -95,12 +98,15 @@ export class Nett {
     }
     private borte(kode: number) {
         if (this.slutt || !this.oppe) return;
+        const styrt = this.styrt;
         this.oppe = false;
         this.naer = this.styrt = false;
         this.antall = 1;
         this.inne = [];
         this.andre.tom();
         this.s.fiender.sluttSpeil();
+        // Tjeneren viste oss bare dem som var nær.
+        if (styrt) this.s.fyllHula(100);
         this.s.villmark.leder.mistet();
         if (kode === ANNETVINDU) {
             // Prøvde vi igjen, ville de to vinduene kastet hverandre ut i det uendelige.
@@ -148,7 +154,7 @@ export class Nett {
         this.oppe = true;
         this.paaSiden = performance.now();
         this.hekt(ws);
-        this.sistP.tid = -99;
+        this.nyP = true;
         this.bytter = 0;
         if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
         this.sidenLagring = LAGREHVERT;
@@ -171,6 +177,7 @@ export class Nett {
     }
     private bytte() {
         this.bytter++;
+        this.nyP = true;
         this.styrt = false;
         this.s.fiender.sluttSpeil();
     }
@@ -222,17 +229,20 @@ export class Nett {
                 Math.hypot(gjettX - j.x, gjettZ - j.z) +
                 (p.y === undefined ? (y === undefined ? 0 : 0.8) : Math.abs(gjettY - j.y) * 0.8);
         // Alene holder det å si fra av og til. Sammen med andre sier vi fra når de ellers ville gjettet feil.
-        const maa = this.naer
-            ? siden > this.takt * 0.95 &&
-              (feil > 0.7 ||
-                  flagg !== (p.flagg & ~VENDT) ||
-                  Math.abs(fart - p.fart) > 1.5 ||
-                  Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
-                  // Snur du deg på stedet, holder det at de ser det litt etter.
-                  (fart < 0.3 && siden > 0.8 && Math.abs(vinkel(p.r, r)) > 0.5) ||
-                  (fart > 0.5 && siden > 2.5))
-            : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6;
+        const maa =
+            this.nyP ||
+            (this.naer
+                ? siden > this.takt * 0.95 &&
+                  (feil > 0.7 ||
+                      flagg !== (p.flagg & ~VENDT) ||
+                      Math.abs(fart - p.fart) > 1.5 ||
+                      Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
+                      // Snur du deg på stedet, holder det at de ser det litt etter.
+                      (fart < 0.3 && siden > 0.8 && Math.abs(vinkel(p.r, r)) > 0.5) ||
+                      (fart > 0.5 && siden > 2.5))
+                : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6);
         if (maa) {
+            this.nyP = false;
             const alt = medVend(flagg, Math.abs(vend) > 0.15 ? vend : 0);
             this.sistP = { x: j.x, z: j.z, r, fart, flagg: alt, y, tid: na };
             const p: Inn = [
@@ -332,7 +342,7 @@ export class Nett {
                 return this.andre.borte(u[1]);
             case 'naer':
                 this.naer = !!u[1];
-                this.sistP.tid = -99;
+                this.nyP = true;
                 return;
             case 'styrer':
                 // Svaret kan gjelde stedet du nettopp gikk fra.

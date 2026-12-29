@@ -1999,11 +1999,9 @@ export class Spill {
             tomt = this.tomme.get(h.fro) ?? new Map<number, number>();
         // Den som våkner ved bålet, er fortsatt på samme tur. Da kommer ingen tilbake imens.
         if (vaakner) for (const i of tomt.keys()) tomt.set(i, this.naa);
-        const rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM),
-            falne = (this.falne.get(h.fro) ?? []).filter(
-                (f) => vaakner || this.naa - f.naar < TOMTROM
-            ),
-            borte = [...falne];
+        const falne = (this.falne.get(h.fro) ?? []).filter(
+            (f) => vaakner || this.naa - f.naar < TOMTROM
+        );
         this.tomme.set(h.fro, tomt);
         this.falne.set(h.fro, falne);
         this.hule = {
@@ -2024,12 +2022,7 @@ export class Spill {
         this.stoffer = new Stoffer(() => false);
         for (const [x, z, d] of h.olje) this.stoffer.dam(x, z, d, 'olje');
         for (const [x, z, d] of h.vann) this.stoffer.dam(x, z, d, 'vann');
-        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) {
-            const rom = romVed(h, k.hx, k.hz).i,
-                i = borte.findIndex((f) => f.rom === rom && f.dyr === k.dyr);
-            if (i < 0) this.fiender.legg(k);
-            else borte.splice(i, 1);
-        }
+        this.fyllHula();
         this.himmel.under = 1;
         this.nett?.gikkInn(h.fro);
         const nr = rom >= 6 && !sted ? 6 : 1,
@@ -2064,6 +2057,21 @@ export class Spill {
                 rom >= 6 ? 'Sjette rom' : 'Tolv rom ned til Haugkallen'
             );
         lyd('dunk', 0.6);
+    }
+    /** Setter ut dem som bor i hula, bortsett fra dem som er slått. Med `utenfor` fyller vi bare på dem som er
+     * lenger unna deg enn det. Slik er hula hel også når nettet falt ut mens tjeneren passet på den. */
+    fyllHula(utenfor = 0) {
+        if (!this.hule) return;
+        const { h, tomt, falne } = this.hule,
+            borte = [...falne],
+            rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM);
+        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) {
+            const rom = romVed(h, k.hx, k.hz).i,
+                i = borte.findIndex((f) => f.rom === rom && f.dyr === k.dyr);
+            if (i >= 0) borte.splice(i, 1);
+            else if (Math.hypot(k.hx - this.jeg.x, k.hz - this.jeg.z) >= utenfor)
+                this.fiender.legg(k);
+        }
     }
     /** Hula ser lik ut hele dagen, og er ny i morgen. */
     huleFro = () => this.idag() % 9973;
