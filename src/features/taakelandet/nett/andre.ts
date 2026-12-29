@@ -332,7 +332,8 @@ export class Andre {
                 this.maal.set(el, [sier, el.offsetWidth / 2, el.offsetHeight]);
             const [, B, H] = this.maal.get(el)!;
             px = klem(px, B + 10, b - B - 10);
-            py = klem(py, H + 58, h - 10);
+            // Øverst til venstre står målet ditt. Det skal ikke dekkes.
+            py = klem(py, H + (px - B < 150 ? 108 : 58), h - 10);
         }
         this.brukt.push([px, py, bred, hoy]);
         el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;

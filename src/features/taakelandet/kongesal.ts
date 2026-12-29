@@ -208,6 +208,8 @@ export class Kongesal {
             gulvet = s.gulv(lek.fx, lek.fz),
             oppe = tr.y + (trone ? SETE.opp : -0.08) * tr.s;
         s.usaarbar = Math.max(s.usaarbar, 0.2);
+        // Kroppen står stille imens, så det er her smellet må gi seg. Ellers satt du flatklemt.
+        j.kvetsj *= Math.exp(-9 * dt);
         j.x = bland(lek.fx, til.x, jevn(u, 0, 1));
         j.z = bland(lek.fz, til.z, jevn(u, 0, 1));
         j.y = bland(gulvet, oppe, jevn(u, 0, 1)) + Math.sin(u * Math.PI) * (trone ? 1.3 : 2);

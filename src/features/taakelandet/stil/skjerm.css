@@ -636,6 +636,10 @@
     font-size: 1.1em;
     font-weight: 900;
 }
+/* Livet til kjempa står rett over beltet. Da holder det at maten banker. */
+.taake-hud:has(> .taake-sjef) .taake-belte .puls::after {
+    content: none;
+}
 
 /* ---------- det du kan gjøre her ---------- */
 .taake-bruk {

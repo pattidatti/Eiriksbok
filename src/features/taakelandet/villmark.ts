@@ -148,7 +148,7 @@ export class Villmark {
             s.fiender.fare < 0.1 &&
             (s.bygging.hjemme || s.fiender.lys.some((b) => Math.hypot(b.x - j.x, b.z - j.z) < 9));
         this.sitter = ro ? this.sitter + dt : 0;
-        if (this.sitter < 5) return;
+        if (this.sitter < 2.5) return;
         this.sitter = 0;
         this.forsteNatt();
     }

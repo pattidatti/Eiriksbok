@@ -5,7 +5,7 @@ import { hviletid, kosen } from './regler/kos';
 import { naboene } from './regler/naboer';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
-import { BYRADIUS, LAND, STED, gulv, landsdel, type Land } from './regler/kart';
+import { BYRADIUS, LAND, STED, bakke, gulv, landsdel, vannflate, type Land } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import type { Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
@@ -58,6 +58,29 @@ const TEMPO = 2,
     FOLK = 34;
 type Leir = { i: number; av: number };
 
+/** Der vogna stopper: det første stedet foran målet der bakken er slak og du ser helt fram. */
+const stoppested = (
+    m: { x: number; z: number },
+    r: number,
+    langt = [34, 27, 21, 16, 12]
+): [number, number, number] => {
+    const h0 = bakke(m.x, m.z);
+    for (const d of langt)
+        for (const v of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]) {
+            const x = m.x + Math.sin(r + v) * d,
+                z = m.z + Math.cos(r + v) * d,
+                h = bakke(x, z),
+                slak = [0, 1.6, 3.1, 4.7].every(
+                    (a) => Math.abs(bakke(x + Math.sin(a) * 2.5, z + Math.cos(a) * 2.5) - h) < 1.1
+                ),
+                ser = [0.2, 0.4, 0.6, 0.8].every(
+                    (u) => bakke(x + (m.x - x) * u, z + (m.z - z) * u) < h + 1.6 + (h0 + 1 - h) * u
+                );
+            if (slak && ser && vannflate(x, z) < h) return [x, z, Math.atan2(m.x - x, m.z - z)];
+        }
+    const d = langt.at(-1)!;
+    return [m.x + Math.sin(r) * d, m.z + Math.cos(r) * d, r + Math.PI];
+};
 export class Samfunn {
     readonly w: Verden;
     readonly steder: Steder;
@@ -236,7 +259,10 @@ export class Samfunn {
             return;
         if (this.opptatt()) return;
         s.sp.gjort.sekkraad = q.plasser;
-        s.tavle.si(`Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget.`, 'nyhet');
+        s.tavle.si(
+            `Du har råd til en sekk med ${q.plasser} plasser. Kjøp den der du selger ting på torget.`,
+            'nyhet'
+        );
         lyd('mynt');
     }
     /** Verden slik tjeneren sier at den er. */
@@ -530,7 +556,10 @@ export class Samfunn {
         if (i < 0) {
             // Vogna stopper et stykke unna, med hula rett foran deg.
             const h = HULER.find((q) => q.navn === navn)!;
-            s.flyttTil(x + Math.sin(h.r) * 34, z + Math.cos(h.r) * 34, h.r + Math.PI);
+            s.flyttTil(...stoppested(h, h.r));
+        } else if (i && this.w.hus[i] < 2) {
+            // Her bor ingen, og monstrene kan holde stedet. Kusken snur før de ser vogna.
+            s.flyttTil(...stoppested({ x, z }, 0.9, [58, 48, 40]));
         } else {
             const a = i ? 0.9 : Math.PI;
             s.flyttTil(x + Math.sin(a) * (i ? 13 : 0), z + (i ? Math.cos(a) * 13 : 15), Math.PI);
