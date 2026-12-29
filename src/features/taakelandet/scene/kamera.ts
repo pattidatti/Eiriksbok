@@ -445,4 +445,8 @@ export class Kamera {
                 0.12
         );
     }
+    /** Noen har flyttet kameraet etterpå: det vi ser, må regnes ut på nytt. */
+    bilde() {
+        settSynsfelt(this.c);
+    }
 }

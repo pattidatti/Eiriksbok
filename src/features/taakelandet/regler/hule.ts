@@ -141,7 +141,8 @@ export const lagHule = (fro: number): Hule => {
                 z = f.z + Math.sin(v) * d;
             if (!ledig(x, z, 4.6, fra)) continue;
             rom.push({ i: 100 + fra, x, z, y: f.y, r: 4.6, slag: 'skatt' });
-            ganger.push({ a: fra - 1, b: rom.length - 1, bred: 1.5 });
+            // Trangt, men et troll skal komme inn. Ellers ble det stående utenfor og glo.
+            ganger.push({ a: fra - 1, b: rom.length - 1, bred: 1.9 });
             break;
         }
     }
@@ -347,11 +348,13 @@ const raaInne = (h: Hule, x: number, z: number) => {
         const a = Math.hypot(x - q.x, z - q.z) - q.r;
         if (a < d) d = a;
     }
+    d += u;
+    // Gangene er jevnere enn rommene, så ingen blir sittende fast i et trangt punkt.
     for (const g of h.ganger) {
-        const a = tilLinje(h.rom[g.a], h.rom[g.b], x, z).d - g.bred;
+        const a = tilLinje(h.rom[g.a], h.rom[g.b], x, z).d - g.bred + u * 0.4;
         if (a < d) d = a;
     }
-    return d + u;
+    return d;
 };
 export const gulvI = (h: Hule, x: number, z: number) => {
     let best = 1e9,
@@ -406,36 +409,81 @@ export const seerI = (h: Hule, ax: number, az: number, bx: number, bz: number) =
         if (inne(h, ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n) > -0.25) return false;
     return true;
 };
-/** Neste punkt på veien. Gangene går fra midten av ett rom til midten av neste. */
+/** Er det plass til en kropp på `r` meter hele veien? Helt ved endene kan den stå inntil en vegg. */
+const friVei = (h: Hule, ax: number, az: number, bx: number, bz: number, r: number) => {
+    const l = Math.hypot(bx - ax, bz - az),
+        n = Math.ceil(l / 0.7);
+    for (let i = 1; i < n; i++) {
+        const u = i / n,
+            krav = Math.min(r, 0.25 + u * l * 0.8, 0.25 + (1 - u) * l * 0.8);
+        if (inne(h, ax + (bx - ax) * u, az + (bz - az) * u) > -krav) return false;
+    }
+    return true;
+};
+/** Punktet midt i gangen som er nærmest, blant gangene ut av et rom. */
+const iGangen = (h: Hule, x: number, z: number, rom: number) => {
+    let d = 1e9,
+        ut: { x: number; z: number } = h.rom[rom];
+    for (const g of h.ganger) {
+        if (g.a !== rom && g.b !== rom) continue;
+        const a = h.rom[g.a],
+            b = h.rom[g.b],
+            l = tilLinje(a, b, x, z);
+        if (l.d >= d) continue;
+        d = l.d;
+        ut = { x: bland(a.x, b.x, l.t), z: bland(a.z, b.z, l.t) };
+    }
+    return ut;
+};
+/**
+ * Neste punkt på veien for en kropp på `r` meter. Gangene går fra midten av ett rom til midten av
+ * neste. Ser den ikke hele veien fram, går den til det lengste punktet den kommer rett til.
+ */
 export const veienI = (
     h: Hule,
     ax: number,
     az: number,
     bx: number,
-    bz: number
+    bz: number,
+    r = 0.4
 ): { x: number; z: number } => {
-    if (seerI(h, ax, az, bx, bz)) return { x: bx, z: bz };
+    if (friVei(h, ax, az, bx, bz, r)) return { x: bx, z: bz };
     const fra = h.rom.indexOf(romVed(h, ax, az)),
         til = h.rom.indexOf(romVed(h, bx, bz)),
-        f = h.rom[fra];
-    if (fra === til) return f;
-    const forrige = new Map([[fra, -1]]),
-        ko = [fra];
-    while (ko.length) {
+        // Letes bakfra, så hvert rom vet hvilket som er neste.
+        neste = new Map([[til, -1]]),
+        ko = [til];
+    while (ko.length && !neste.has(fra)) {
         const n = ko.shift()!;
-        if (n === til) break;
         for (const g of h.ganger) {
             const m = g.a === n ? g.b : g.b === n ? g.a : -1;
-            if (m >= 0 && !forrige.has(m)) {
-                forrige.set(m, n);
-                ko.push(m);
-            }
+            if (m < 0 || neste.has(m)) continue;
+            neste.set(m, n);
+            ko.push(m);
         }
     }
-    let n = til;
-    while ((forrige.get(n) ?? -1) !== fra && (forrige.get(n) ?? -1) >= 0) n = forrige.get(n)!;
-    const m = h.rom[n];
-    return seerI(h, ax, az, m.x, m.z) ? m : f;
+    const rute: { x: number; z: number }[] = [];
+    for (let n = fra; n >= 0; n = neste.get(n) ?? -1) rute.push(h.rom[n]);
+    // Står målet inne i en gang, går den siste biten midt i gangen.
+    const t = h.rom[til];
+    if (Math.hypot(bx - t.x, bz - t.z) > t.r) rute.push(iGangen(h, bx, bz, til));
+    for (let i = rute.length - 1; i > 0; i--)
+        if (friVei(h, ax, az, rute[i].x, rute[i].z, r)) return rute[i];
+    // Ser den ikke noe av dette, følger den ruta: til det nærmeste punktet på den, og litt videre.
+    rute.push({ x: bx, z: bz });
+    let best = 1e9,
+        ut = rute[0];
+    for (let i = 1; i < rute.length; i++) {
+        const a = rute[i - 1],
+            b = rute[i],
+            l = Math.hypot(b.x - a.x, b.z - a.z),
+            { d, t } = tilLinje(a, b, ax, az);
+        if (l < 0.01 || d >= best) continue;
+        best = d;
+        const u = Math.min(1, t + 1.6 / l);
+        ut = { x: bland(a.x, b.x, u), z: bland(a.z, b.z, u) };
+    }
+    return ut;
 };
 /** Monstrene i hula. Hvert rom er litt verre enn det forrige. */
 export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kryp[] => {

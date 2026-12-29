@@ -54,10 +54,8 @@ import {
     type Haug,
     type Spiller,
 } from './regler/spiller';
-import { fornySkatter } from './regler/skatter';
 import { Stoffer } from './regler/stoffer';
 import { bland, jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
-import { KAPPER, pakkUtseende } from './regler/utseende';
 import type { Verden } from './regler/verden';
 import { kan } from './regler/evner';
 import { HVILEBONUS } from './regler/kos';
@@ -93,17 +91,7 @@ import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
-import {
-    Folk,
-    drei,
-    elevUtseende,
-    kle,
-    nyFigur,
-    pynt,
-    tilfeldigUtseende,
-    type Figur,
-    valgNaa,
-} from './scene/figur';
+import { Folk, drei, elevUtseende, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
 import { BILDEVALG, Grafikk, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
 import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
@@ -141,7 +129,7 @@ export type HuleRunde = {
     tomt: Map<number, number>;
     dypest: number;
     seer: (ax: number, az: number, bx: number, bz: number) => boolean;
-    veien: (ax: number, az: number, bx: number, bz: number) => { x: number; z: number };
+    veien: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
 };
 export type Bruk = { tekst: string; gjor: () => void } | null;
 const PLASS = new T.Vector3();
@@ -318,8 +306,6 @@ export class Spill {
         }
         this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
-        fornySkatter(sp);
-        pynt(this.jeg, sp.paa);
         this.skatter = new Skattene(this);
         this.folk.oye = this.kamera.c.position;
         if (!hoy) {
@@ -494,20 +480,13 @@ export class Spill {
             this.hule.tomt.set(rom.i, this.naa);
             if (k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
         }
+        if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
         if (k.dyr === 'kjempe') {
             const sted = this.hule.h.sted;
-            const slo = `kjempe:${sted?.id ?? 'dal'}`,
-                kappe = KAPPER.findIndex((q) => q.krever === slo),
-                nytt = !this.sp.gjort[slo];
+            const slo = `kjempe:${sted?.id ?? 'dal'}`;
             gjor(this.sp, slo);
-            if (nytt && kappe >= 0) {
-                // Beviset på at du klarte det: kappa kommer på med en gang.
-                this.kle(pakkUtseende({ ...valgNaa(this.sp.utseende), kappe: kappe + 1 }));
-                this.tavle.si(
-                    `Du vant ${KAPPER[kappe].navn}. Flere klær finner du i sekken.`,
-                    'god'
-                );
-            }
+            // Beviset på at du klarte det: kappa kommer på med en gang.
+            this.skatter.her(slo, 2.6);
             this.tavle.sett({ sjef: null });
             this.tavle.nyttSted(
                 `${sted?.sjef?.navn ?? ARTER.kjempe.navn} er slått`,
@@ -653,8 +632,7 @@ export class Spill {
     }
     kle(utseende: number) {
         this.sp.utseende = utseende;
-        kle(this.jeg, elevUtseende(utseende));
-        this.jeg.kvetsj = 0.5;
+        this.skatter.speilet();
         lyd('klikk');
     }
     /** Slagknappen på mobil: hold inne for å slå videre. */
@@ -704,6 +682,7 @@ export class Spill {
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
         if (this.nede > 0 || aapent) return;
+        if (this.skatter.fanger) return this.skatter.videre();
         if (t === 'slag' && this.bygging.valgt) this.bygging.sett();
         else if (t === 'slag') this.sla();
         else if (t === 'rull') this.rull();
@@ -1275,7 +1254,9 @@ export class Spill {
                 glo: true,
             });
             this.gaXp('klatre', 12 + h.dypest * 3);
-            if (s.id === 'kH' && h.h.sted) this.storkista(h.h.sted);
+            if (s.id === 'kH' && h.h.sted) this.storkista(h.h.sted, s);
+            // Sidekamrene i Dalgrotta må du lete etter.
+            else if (s.rom > 100) this.skatter.fra('kammer', s.x, y, s.z);
         } else this.gaXp('grave', 18);
     }
     /** Det du har tatt i en hule, er borte til i morgen, også om siden lastes på nytt. */
@@ -1810,7 +1791,7 @@ export class Spill {
             tomt,
             dypest: rom,
             seer: (a, b, c, d) => seerI(h, a, b, c, d),
-            veien: (a, b, c, d) => veienI(h, a, b, c, d),
+            veien: (a, b, c, d, r) => veienI(h, a, b, c, d, r),
         };
         this.flokk.settKjempe(h.sted?.sjef ?? null);
         for (const q of h.skatter) if (tatt.has(q.id)) scene.fjern(q);
@@ -1869,9 +1850,16 @@ export class Spill {
         lyd('skatt');
     }
     /** Den store kista innerst. Den første gangen ligger det en hjertestein i den. */
-    private storkista(h: Smaahule) {
+    private storkista(h: Smaahule, s: Skatt) {
         const g = this.sp.gjort;
         g[`kiste:${h.id}`] = this.idag();
+        this.skatter.fra(
+            `hule:${h.id}`,
+            s.x,
+            this.gulv(s.x, s.z),
+            s.z,
+            g[`hjerte:${h.id}`] ? 0.35 : 2.4
+        );
         if (g[`hjerte:${h.id}`]) return;
         g[`hjerte:${h.id}`] = 1;
         this.sp.liv = maksLiv(this.sp);
@@ -1918,7 +1906,7 @@ export class Spill {
             j.ned = Math.min(1, j.ned + dt * 4);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
-        } else this.kropp.steg(dt);
+        } else if (!this.skatter.fanger) this.kropp.steg(dt);
         this.stoffer.steg(dt);
         for (const h of this.stoffer.hendelser) {
             const v = klem(1.2 - Math.hypot(h.x - j.x, h.z - j.z) / 24, 0, 1);
@@ -1963,6 +1951,7 @@ export class Spill {
             Math.hypot(this.kropp.v.x, this.kropp.v.z),
             j.stuper
         );
+        this.skatter.kamera();
         this.lyktene();
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
@@ -2462,6 +2451,7 @@ export class Spill {
         } else this.hule.scene.steg(dt, j.x, j.z);
         this.folk.tom();
         this.folk.tegn(j);
+        this.skatter.tegn();
         if (!this.hule)
             for (const b of this.beboere)
                 if (Math.hypot(b.f.x - x, b.f.z - z) < 120) this.folk.tegn(b.f);

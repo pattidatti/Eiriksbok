@@ -127,7 +127,7 @@ export type Omgivelse = {
     /** Er det gulv hele veien mellom to punkter? */
     seer?: (ax: number, az: number, bx: number, bz: number) => boolean;
     /** Neste punkt på veien mot målet i ei hule. */
-    veien?: (ax: number, az: number, bx: number, bz: number) => { x: number; z: number };
+    veien?: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
     lengst: number;
     /** Bål som holder de små monstrene unna: de går rundt i mørket utenfor lyset. */
     lys?: { x: number; z: number; r: number }[];
@@ -284,7 +284,7 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         vilZ = 0,
         vil = 0;
     const mot = (x: number, z: number, fart: number) => {
-        const p = o.veien ? o.veien(k.x, k.z, x, z) : { x, z },
+        const p = o.veien ? o.veien(k.x, k.z, x, z, a.r) : { x, z },
             d = Math.hypot(p.x - k.x, p.z - k.z) || 1;
         vilX = (p.x - k.x) / d;
         vilZ = (p.z - k.z) / d;
@@ -348,7 +348,8 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
             const sx = mal.x + vz * b * 0.5,
                 sz = mal.z - vx * b * 0.5;
             // Er det vegg ved siden av deg, går den rett på. Ellers ble den stående midt i rommet.
-            if (!o.seer || o.seer(k.x, k.z, sx, sz)) mot(sx, sz, a.fart);
+            const p = o.veien?.(k.x, k.z, sx, sz, a.r);
+            if (!p || (p.x === sx && p.z === sz)) mot(sx, sz, a.fart);
             else mot(mal.x, mal.z, a.fart);
             break;
         }
