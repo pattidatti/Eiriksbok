@@ -1,6 +1,7 @@
 // Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen, oppdragene og kartet.
 
 import { kan } from './regler/evner';
+import { hviletid, kosen } from './regler/kos';
 import { naboene } from './regler/naboer';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
@@ -649,7 +650,7 @@ export class Samfunn {
         const kl = s.himmel.klokke,
             sent = kl > 17.5 || kl < 5.5,
             seng =
-                (sent || s.sp.liv < maksLiv(s.sp)) &&
+                (sent || s.sp.liv < maksLiv(s.sp) || (s.sp.gjort.hvile ?? 0) < 60) &&
                 s.sp.teig?.bygg.some(
                     (b) =>
                         b.t === 'seng' &&
@@ -658,13 +659,16 @@ export class Samfunn {
                 );
         if (seng)
             return {
-                tekst: 'Sov',
-                gjor: () =>
+                tekst: sent ? 'Sov' : 'Hvil deg',
+                gjor: () => {
+                    const tid = hviletid(kosen(s.sp.teig!));
                     s.sov(
                         sent ? 6.6 : kl,
                         sent ? 'God morgen' : 'Uthvilt',
-                        sent ? 'Du sov godt i din egen seng' : 'Du har fullt liv igjen'
-                    ),
+                        `Du lærer fortere i ${tid / 60} minutter`,
+                        tid
+                    );
+                },
             };
         if (this.kanSettes) return { tekst: 'Bo her', gjor: () => this.slaNed() };
         return null;

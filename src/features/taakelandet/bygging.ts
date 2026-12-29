@@ -2,6 +2,7 @@
 // Du kan trykke rett i verden, eller gå rundt og bruke den store knappen.
 
 import * as T from 'three';
+import { kosen } from './regler/kos';
 import { lyd } from './lyd';
 import { bakke } from './regler/kart';
 import {
@@ -364,7 +365,9 @@ export class Bygging {
             const b = { ...this.ting!, tid: s.samfunn.w.dag };
             this.sist.push({ b });
             this.betal(vare);
+            const kos = kosen(t);
             t.bygg.push(b);
+            if (kosen(t) > kos) s.tavle.si(`Koseligere hjem: ${kosen(t)} av 10`, 'god');
             ({ x, z } = b);
             y = (b.y ?? bakke(x, z)) + 0.4;
             s.natur.rydd(x, z, Math.max(BYGG[v].l, BYGG[v].b) / 2);
