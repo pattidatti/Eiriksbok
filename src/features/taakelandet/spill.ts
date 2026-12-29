@@ -268,7 +268,8 @@ export class Spill {
         for (let i = 0; i < 40; i++) if (!this.terreng.oppdater(x, z, 60, 1.6)) break;
         this.natur.oppdater(x, z, 120);
         if (this.samfunn) {
-            this.samfunn.steder.oppdater(x, z, this.samfunn.w);
+            if (this.samfunn.steder.oppdater(x, z, this.samfunn.w))
+                this.hoyder.sett('sted', this.samfunn.steder.former);
             this.samfunn.visTeiger();
             this.nyeVegger();
         }
@@ -1402,7 +1403,7 @@ export class Spill {
     gaaInn(rom = 1) {
         this.fiender.tom();
         const h = lagHule(this.huleFro());
-        const scene = new Hulescene(h);
+        const scene = new Hulescene(h, this.hoy);
         this.hule = {
             h,
             scene,
@@ -1906,7 +1907,7 @@ export class Spill {
             this.by.steg(dt, this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, 4);
-        }
+        } else this.hule.scene.steg(dt, j.x, j.z);
         this.folk.tom();
         this.folk.tegn(j);
         if (!this.hule)

@@ -12,7 +12,7 @@ type Jeg = { x: number; y: number; z: number; fart: number };
 type Arbeider = { f: Figur; slag: string; r: number; x: number; z: number; t: number };
 
 /* ---------- dyrene ---------- */
-const hone = () => {
+export const hone = () => {
     const b = ny();
     ball(b, 0.17, '!#ffffff', 0, 0.27, 0, 0, 0, 0, [0.85, 0.9, 1.15], 1);
     b.legg(new T.ConeGeometry(0.13, 0.3, 6), '!#e6d6cc', 0, 0.42, -0.19, -0.75, 0, 0, [0.6, 1, 1]);
@@ -171,7 +171,7 @@ const vinge = () => {
     return b.geo(0.05);
 };
 
-type Dyr = {
+export type Dyr = {
     x: number;
     y: number;
     z: number;
@@ -182,7 +182,7 @@ type Dyr = {
     opp: number;
     farge: T.Color;
 };
-const flytt = (d: Dyr, dt: number, fart: number) => {
+export const flytt = (d: Dyr, dt: number, fart: number) => {
     const dx = d.mx - d.x,
         dz = d.mz - d.z,
         l = Math.hypot(dx, dz);
