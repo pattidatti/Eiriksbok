@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { pakk, vedSiden, type Kloss, type Klosslag } from './klosser';
+import {
+    RUTE,
+    bunn,
+    finnPlass,
+    oppaaVegg,
+    pakk,
+    vedSiden,
+    x0,
+    yFor,
+    z0,
+    type Kloss,
+    type Klosslag,
+} from './klosser';
 import { huset } from './rommet';
 import { BYGG } from './teig';
 
@@ -115,6 +127,35 @@ describe('neste vegg', () => {
         for (let n = 0; n < 3; n++) l.push(vedSiden(l, k('vegg', 4, 4, 0, 26))!);
         expect(l.every((q) => q.j === 4 && q.r === 0 && q.h === 20)).toBe(true);
         expect(new Set(l.map((q) => q.i)).size).toBe(4);
+    });
+});
+describe('siktet på huset', () => {
+    const T = { x: -128, z: 118 },
+        gulv = [4, 5].flatMap((i) => [4, 5].map((j) => k('gulv', i, j))),
+        pek = (y: number, paa: 'bakke' | 'vegg') => ({
+            x: x0(T) + 4.5 * RUTE,
+            z: z0(T) + 4 * RUTE - 0.1,
+            fx: x0(T) + 4.5 * RUTE,
+            fz: z0(T) + 4 * RUTE - 0.3,
+            y: yFor(T, y),
+            paa,
+            dx: 0,
+            dz: 1,
+        });
+    it('peker du på foten av en vegg, får du plassen ved siden av', () => {
+        expect(bunn(T)).toBeLessThan(yFor(T, 20));
+        const l = [...gulv, k('vegg', 4, 4)],
+            svar = finnPlass(T, l, 'vegg', pek(18, 'vegg'), 0)!;
+        expect(oppaaVegg(l, svar)).toBe(true);
+        expect(vedSiden(l, svar)).toMatchObject({ h: 20 });
+    });
+    it('taket dekker rommet bak veggen før gresset foran', () => {
+        const l = [...gulv, k('vegg', 4, 4), k('vegg', 5, 4), k('vegg', 4, 6)];
+        for (const j of [4, 5]) {
+            const tak = finnPlass(T, l, 'tak', pek(21, 'vegg'), 0)!;
+            expect(tak).toMatchObject({ i: 4, j, h: 26 });
+            l.push(tak);
+        }
     });
 });
 describe('det første teltet', () => {
