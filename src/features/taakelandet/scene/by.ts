@@ -16,6 +16,7 @@ import { Klynge, type Plass } from './klynge';
 import type { Rolle } from './roller';
 import * as mod from './modeller';
 import { Myk } from './myk';
+import { syn } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -216,6 +217,7 @@ export class By {
             midt = (MU + MI) / 2,
             tykk = MU - MI,
             trapper: number[] = [];
+        syn.mur = { r: BYRADIUS, topp: H + MH + 0.4, porter: this.portene };
         for (const p of this.portene) {
             const [x, z] = paa(p, BYRADIUS),
                 { halv, taarn, bak, l } = del.PORT;

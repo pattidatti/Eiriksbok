@@ -43,8 +43,8 @@ export class Toppene {
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
-        this.stang = new Mange(s.ute, stangform(), 14, this.mat);
-        this.vimpel = new Mange(s.ute, vimpelform(), 14, this.mat, false);
+        this.stang = new Mange(s.ute, stangform(), 14, this.mat).hvert();
+        this.vimpel = new Mange(s.ute, vimpelform(), 14, this.mat, false).hvert();
         this.ring = new Mange(
             s.ute,
             new T.TorusGeometry(2.9, 0.17, hoy ? 7 : 5, hoy ? 40 : 26),

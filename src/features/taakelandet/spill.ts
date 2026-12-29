@@ -90,6 +90,7 @@ import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
 import { Flokk } from './scene/monstre';
+import { Sil, settSyn, syn } from './scene/syn';
 import { Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { Tavle, type Vindu } from './stand';
@@ -248,6 +249,7 @@ export class Spill {
         if (!hoy) {
             this.folk.langt = 19;
             this.folk.fint = 0;
+            syn.minst = 0.005;
         }
         Klynge.skarphet = hoy ? 1 : 0.5;
         this.flyttTil(sp.x, sp.z, Math.PI);
@@ -2066,6 +2068,7 @@ export class Spill {
             c = this.kamera.c.position,
             // På vei inn over landet må bakken være fin både under kameraet og der det lander.
             [x, z] = this.kamera.flyr ? [(c.x + j.x) / 2, (c.z + j.z) / 2] : [c.x, c.z];
+        settSyn(this.kamera.c, !this.hule);
         if (this.tavle.s.flyr && !this.kamera.flyr) this.tavle.sett({ flyr: '' });
         if (!this.hule) {
             this.terreng.oppdater(x, z, 5, 1.6);
@@ -2115,6 +2118,7 @@ export class Spill {
         this.tall.oppdater(dt, this.kamera.c, el.clientWidth, el.clientHeight);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
+        Sil.alleVelg();
         this.tegner.render(this.scene, this.kamera.c);
     }
     dispose() {

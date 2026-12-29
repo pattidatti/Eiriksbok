@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
+import { synes } from './syn';
 
 export type Plass = {
     m: string;
@@ -288,10 +289,7 @@ export class Klynge {
         const e = kam.matrixWorld.elements,
             kx = e[12],
             ky = e[13],
-            kz = e[14],
-            fx = -e[8],
-            fy = -e[9],
-            fz = -e[10];
+            kz = e[14];
         let bygd = false;
         this.grov.forEach((m, i) => {
             const { center, radius } = m.geometry.boundingSphere!,
@@ -309,7 +307,10 @@ export class Klynge {
                 const x = s.midt[i * 3] - kx,
                     y = s.midt[i * 3 + 1] - ky,
                     z = s.midt[i * 3 + 2] - kz;
-                if (x * x + y * y + z * z > g2 || x * fx + y * fy + z * fz < -s.radius * 1.2)
+                if (
+                    x * x + y * y + z * z > g2 ||
+                    !synes(s.midt[i * 3], s.midt[i * 3 + 1], s.midt[i * 3 + 2], s.radius)
+                )
                     continue;
                 if (!s.fin) {
                     if (bygd) break;

@@ -233,10 +233,10 @@ export class Byliv {
             });
         this.H = H;
         this.m = {
-            hone: new Mange(til, enkel(hone), 12, this.mat),
-            katt: new Mange(til, enkel(katt), 8, this.mat),
-            hund: new Mange(til, enkel(hund), 1, this.mat),
-            due: new Mange(til, enkel(due), 18, this.mat),
+            hone: new Mange(til, enkel(hone), 12, this.mat).hvert(),
+            katt: new Mange(til, enkel(katt), 8, this.mat).hvert(),
+            hund: new Mange(til, enkel(hund), 1, this.mat).hvert(),
+            due: new Mange(til, enkel(due), 18, this.mat).hvert(),
             vinge: new Mange(til, vinge(), 36, this.mat, false),
         };
         for (const a of by.arbeid) {

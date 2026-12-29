@@ -1,0 +1,181 @@
+// Det kameraet ser akkurat nå. Ting som er utenfor bildet, bak bymuren eller mindre enn en flekk,
+// velges bort før de sendes til skjermkortet. Da får svake maskiner tid til det du faktisk ser.
+
+import * as T from 'three';
+
+const PV = new T.Matrix4(),
+    FLATER = new T.Frustum();
+export const syn = {
+    /** Før det første bildet er tegnet, vet vi ingenting, og da er alt med. */
+    paa: false,
+    x: 0,
+    y: 0,
+    z: 0,
+    /** Ting med mindre radius enn dette per meter unna er bare noen få piksler. */
+    minst: 0.0025,
+    /** Bymuren: radien rundt torget, høyden på kronen, og retningen til portene. */
+    mur: null as { r: number; topp: number; porter: number[] } | null,
+    /** Ute i det fri. Inne i en hule er det ingen bymur. */
+    ute: true,
+};
+let nr = 0;
+const for_ = { x: 1e9, y: 0, z: 0, q: new T.Quaternion(), fov: 0, side: 0 },
+    HER = new T.Quaternion();
+/** Kalles én gang per bilde, før noe legges ut. */
+export const settSyn = (kam: T.PerspectiveCamera, ute: boolean) => {
+    kam.updateMatrixWorld();
+    FLATER.setFromProjectionMatrix(
+        PV.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)
+    );
+    const e = kam.matrixWorld.elements;
+    syn.x = e[12];
+    syn.y = e[13];
+    syn.z = e[14];
+    syn.ute = ute;
+    syn.paa = true;
+    HER.setFromRotationMatrix(kam.matrixWorld);
+    if (
+        Math.hypot(syn.x - for_.x, syn.y - for_.y, syn.z - for_.z) > 0.3 ||
+        Math.abs(HER.dot(for_.q)) < 0.99995 ||
+        kam.fov !== for_.fov ||
+        kam.aspect !== for_.side
+    ) {
+        for_.x = syn.x;
+        for_.y = syn.y;
+        for_.z = syn.z;
+        for_.q.copy(HER);
+        for_.fov = kam.fov;
+        for_.side = kam.aspect;
+        nr++;
+    }
+};
+/** Står tingen bak bymuren, sett herfra? Gjennom portene ser du ut og inn. */
+const bakMuren = (x: number, y: number, z: number, r: number) => {
+    const m = syn.mur!,
+        c = syn.x * syn.x + syn.z * syn.z,
+        inne = c < (m.r - 1.5) ** 2,
+        l = Math.hypot(x, z);
+    if (inne ? l - r < m.r + 1 : c < (m.r + 1.5) ** 2 || l + r > m.r - 1.5) return false;
+    // Der strålen fra øyet til tingen krysser muren.
+    const dx = x - syn.x,
+        dz = z - syn.z,
+        a = dx * dx + dz * dz,
+        b = syn.x * dx + syn.z * dz,
+        d = b * b - a * (c - m.r * m.r);
+    if (d <= 0) return false;
+    const u = (-b + (inne ? 1 : -1) * Math.sqrt(d)) / a,
+        // Muren har tykkelse og tinder, og tingen har bredde. Vi regner med litt slingring.
+        topp = syn.y + (y + r - syn.y) * u;
+    if (topp > m.topp) return false;
+    const v = Math.atan2(syn.x + dx * u, syn.z + dz * u),
+        aapning = (4 + r) / m.r;
+    return m.porter.every((p) => Math.abs(Math.atan2(Math.sin(v - p), Math.cos(v - p))) > aapning);
+};
+/** Kan noe med radius `r` rundt punktet synes? `luft` er ekstra plass rundt, til skygger. */
+export const synes = (x: number, y: number, z: number, r: number, luft = 0) => {
+    if (!syn.paa) return true;
+    const dx = x - syn.x,
+        dy = y - syn.y,
+        dz = z - syn.z,
+        d2 = dx * dx + dy * dy + dz * dz;
+    if (r * r < syn.minst * syn.minst * d2) return false;
+    const ut = -(r + luft + 0.4 + Math.sqrt(d2) * 0.02);
+    // Den siste flata er helt inntil kameraet, og den nest siste er uendelig langt unna.
+    for (let i = 0; i < 4; i++) {
+        const { normal: n, constant: c } = FLATER.planes[i];
+        if (n.x * x + n.y * y + n.z * z + c < ut) return false;
+    }
+    return !(syn.ute && syn.mur && bakMuren(x, y, z, r));
+};
+
+const MIDT = new T.Vector3();
+/**
+ * Mange faste ting i ett tegnekall. Alle plassene ligger her, og bare de som kan synes, legges i
+ * skjermkortet. Det regnes ut på nytt når kameraet har flyttet eller snudd seg.
+ */
+export class Sil {
+    private static alle = new Set<Sil>();
+    private m: T.InstancedMesh;
+    private n = 0;
+    private plass = new Float32Array(0);
+    private farge: Float32Array | null = null;
+    private sett = -1;
+    private fra2 = 0;
+    private til2 = Infinity;
+    private luft: number;
+    /** `langt` er hvor langt unna tingene i det hele tatt vises. */
+    constructor(m: T.InstancedMesh, langt = Infinity) {
+        this.m = m;
+        this.luft = m.castShadow ? 5 : 0;
+        // Gress og blomster krympes helt bort av materialet både langt unna og tett på.
+        const d = (m.material as unknown as { defines?: Record<string, string> }).defines;
+        this.til2 = Math.min(langt, Number.parseFloat(d?.GRESSUT ?? 'Infinity')) ** 2;
+        if (d?.GRESSINN) this.fra2 = (Number.parseFloat(d.GRESSINN) * 0.62) ** 2;
+        if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+        Sil.alle.add(this);
+        m.addEventListener('dispose', () => Sil.alle.delete(this));
+    }
+    /** Tar vare på alt som er lagt ut nå. */
+    husk() {
+        const m = this.m,
+            n = (this.n = m.count);
+        if (this.plass.length < n * 16) this.plass = new Float32Array(n * 16);
+        this.plass.set((m.instanceMatrix.array as Float32Array).subarray(0, n * 16));
+        if (m.instanceColor) {
+            if (!this.farge || this.farge.length < n * 3) this.farge = new Float32Array(n * 3);
+            this.farge.set((m.instanceColor.array as Float32Array).subarray(0, n * 3));
+        }
+        this.sett = -1;
+    }
+    private velg() {
+        if (this.sett === nr) return;
+        this.sett = nr;
+        const { m, plass: p, farge: f, fra2, til2, luft } = this,
+            ut = m.instanceMatrix.array as Float32Array,
+            utf = m.instanceColor?.array as Float32Array | undefined,
+            { center: c, radius } = m.geometry.boundingSphere!;
+        let o = 0;
+        for (let i = 0; i < this.n; i++) {
+            const a = i * 16;
+            if (fra2 || til2 < 1e9) {
+                const d2 = (p[a + 12] - syn.x) ** 2 + (p[a + 14] - syn.z) ** 2;
+                if (d2 < fra2 || d2 > til2) continue;
+            }
+            const s = Math.sqrt(
+                Math.max(
+                    p[a] ** 2 + p[a + 1] ** 2 + p[a + 2] ** 2,
+                    p[a + 4] ** 2 + p[a + 5] ** 2 + p[a + 6] ** 2,
+                    p[a + 8] ** 2 + p[a + 9] ** 2 + p[a + 10] ** 2
+                )
+            );
+            MIDT.set(
+                p[a] * c.x + p[a + 4] * c.y + p[a + 8] * c.z + p[a + 12],
+                p[a + 1] * c.x + p[a + 5] * c.y + p[a + 9] * c.z + p[a + 13],
+                p[a + 2] * c.x + p[a + 6] * c.y + p[a + 10] * c.z + p[a + 14]
+            );
+            if (!synes(MIDT.x, MIDT.y, MIDT.z, radius * s, luft)) continue;
+            const b = o * 16;
+            for (let k = 0; k < 16; k++) ut[b + k] = p[a + k];
+            if (f && utf) {
+                utf[o * 3] = f[i * 3];
+                utf[o * 3 + 1] = f[i * 3 + 1];
+                utf[o * 3 + 2] = f[i * 3 + 2];
+            }
+            o++;
+        }
+        m.count = o;
+        if (!o) return;
+        m.instanceMatrix.clearUpdateRanges();
+        m.instanceMatrix.addUpdateRange(0, o * 16);
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) {
+            m.instanceColor.clearUpdateRanges();
+            m.instanceColor.addUpdateRange(0, o * 3);
+            m.instanceColor.needsUpdate = true;
+        }
+    }
+    /** Kalles rett før bildet tegnes. */
+    static alleVelg() {
+        for (const s of Sil.alle) s.velg();
+    }
+}

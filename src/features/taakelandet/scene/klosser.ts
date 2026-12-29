@@ -500,7 +500,7 @@ export class Klossbygg {
             klossmodell(d, langt),
             d === 'stolpe' ? 2400 : 1200,
             this.mat
-        ));
+        ).faste());
     }
     /** Muren legges i skift, så steinene er like store enten muren er lav eller høy. */
     private grunnmur(x: number, y: number, z: number, r: number, h: number, langt: boolean) {

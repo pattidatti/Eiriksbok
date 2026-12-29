@@ -516,9 +516,13 @@ export class Natur {
         this.fangst = fotografer(tegner, geo.slice(0, ANTALLTRE));
         const bs = bildestoff(this.fangst.bilde.texture, hoy);
         this.stoffer.push(bs);
-        this.naer = MODELL.map((q, i) => new Mange(til, geo[i], q.maks[0], q.blad ? blad : fast));
+        this.naer = MODELL.map((q, i) =>
+            new Mange(til, geo[i], q.maks[0], q.blad ? blad : fast).faste()
+        );
         this.mellom = MODELL.map((q) =>
-            q.mellom ? new Mange(til, q.mellom(), q.maks[1], q.blad ? blad : fast, false) : null
+            q.mellom
+                ? new Mange(til, q.mellom(), q.maks[1], q.blad ? blad : fast, false).faste()
+                : null
         );
         this.los = MODELL.map((q, i) => new Mange(til, geo[i], 10, q.blad ? blad : fast));
         MODELL.forEach((q, i) => {
@@ -529,10 +533,10 @@ export class Natur {
         this.bilderFjern = new Bilder(til, bs, hoy ? 26000 : 11000);
         const ut = this.gressRadius * GRUTE - 2,
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut);
-        this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false);
-        this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false);
-        this.blomst = new Mange(til, mod.blomst(hoy), 900, gs, false);
-        if (hoy) this.blomstMidt = new Mange(til, mod.blomst(false), 900, gs, false);
+        this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false).faste();
+        this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false).faste();
+        this.blomst = new Mange(til, mod.blomst(hoy), 900, gs, false).faste();
+        if (hoy) this.blomstMidt = new Mange(til, mod.blomst(false), 900, gs, false).faste();
         const blomstUt = hoy ? 185 : 125,
             fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt, ut);
         this.stoffer.push(fs);
@@ -542,7 +546,7 @@ export class Natur {
             hoy ? 1200 : 520,
             fs,
             false
-        );
+        ).faste();
         this.blomstUte.m.name = 'blomstUte';
         this.flekker = new Flekker(til, hoy ? 1400 : 700, hoy ? 190 : 125);
         if (this.blomstMidt) this.blomstMidt.m.receiveShadow = true;
@@ -565,7 +569,7 @@ export class Natur {
                     k === 'stokk' ? 60 : k === 'bregne' ? 340 : k === 'ranke' ? 380 : 500,
                     k === 'busk' || k === 'ranke' ? sb : ss,
                     false
-                );
+                ).faste();
                 m.m.receiveShadow = true;
                 m.m.name = k;
                 return [k, m];

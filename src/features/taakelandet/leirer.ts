@@ -80,9 +80,9 @@ export class Leirer {
     constructor(s: Spill) {
         this.s = s;
         const m = stoff();
-        this.baalene = new Mange(s.ute, baalmodell(), 12, m);
-        this.kasse = new Mange(s.ute, kistekasse(), 12, m);
-        this.lokk = new Mange(s.ute, kistelokk(), 12, m);
+        this.baalene = new Mange(s.ute, baalmodell(), 12, m).hvert();
+        this.kasse = new Mange(s.ute, kistekasse(), 12, m).hvert();
+        this.lokk = new Mange(s.ute, kistelokk(), 12, m).hvert();
         this.lys = new Mange(
             s.ute,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
@@ -323,7 +323,12 @@ export class Leirer {
         for (const l of this.naere.values()) {
             const d = Math.hypot(l.r.x - c.x, l.r.z - c.z);
             if (d > 250) continue;
-            const m = (this.modell[l.dyr] ??= new Mange(s.ute, leirmodell(l.dyr), 10, this.vegg)),
+            const m = (this.modell[l.dyr] ??= new Mange(
+                    s.ute,
+                    leirmodell(l.dyr),
+                    10,
+                    this.vegg
+                ).hvert()),
                 brenner = l.dyr === 'tusse' || l.dyr === 'troll';
             m.legg(l.r.x, l.y - 0.04, l.r.z, l.vend);
             if (brenner) {
