@@ -11,8 +11,8 @@ export type Rom = {
     z: number;
     y: number;
     r: number;
-    /** «sal» er det innerste rommet i en liten hule. */
-    slag: 'rom' | 'hvile' | 'sjef' | 'skatt' | 'sal';
+    /** «sal» er det innerste rommet i en liten hule. «port» er rommet rett foran Haugkallen. */
+    slag: 'rom' | 'hvile' | 'port' | 'sjef' | 'skatt' | 'sal';
 };
 export type Gang = { a: number; b: number; bred: number };
 export type Skatt = {
@@ -26,7 +26,17 @@ export type Skatt = {
     rom: number;
 };
 export type Pynt = {
-    slag: 'fakkel' | 'sopp' | 'stein' | 'bein' | 'baal' | 'stige' | 'soyle' | 'krystall';
+    slag:
+        | 'fakkel'
+        | 'sopp'
+        | 'stein'
+        | 'bein'
+        | 'baal'
+        | 'gryte'
+        | 'stige'
+        | 'soyle'
+        | 'krystall'
+        | 'totem';
     x: number;
     z: number;
     r: number;
@@ -58,10 +68,18 @@ export type Hule = {
     nx: number;
 };
 export const ANTALLROM = 12;
+/** Rommet foran Haugkallen. Ingen bor her: bare et bål, en gryte og porten inn til ham. */
+export const PORTEN = 11;
+/** Rommene i Dalgrotta med bål og stige. Du våkner ved det siste av dem du har kommet til. */
+export const HVILEROM = [1, 6, PORTEN];
+export const hvilerom = (rom: number) => HVILEROM.filter((n) => n <= rom).at(-1) ?? 1;
+/** Der du kommer ned. Har du nådd porten, slipper du å gå hele veien igjen til Haugkallen er slått. */
+export const nedgang = (gjort: Partial<Record<string, number>>) =>
+    hvilerom(gjort['kjempe:dal'] ? Math.min(6, gjort.rom ?? 1) : (gjort.rom ?? 1));
 // prettier-ignore
 const HVEM: [Dyr, number][][] = [
     [], [['tusse', 1]], [['tusse', 3]], [['edderkopp', 1], ['tusse', 2]], [['edderkopp', 3]], [['troll', 1], ['tusse', 2]], [],
-    [['tusse', 6]], [['edderkopp', 4]], [['troll', 2]], [['edderkopp', 3], ['tusse', 3]], [['troll', 2], ['edderkopp', 2]], [['kjempe', 1]],
+    [['tusse', 6]], [['edderkopp', 4]], [['troll', 2]], [['edderkopp', 3], ['tusse', 3]], [], [['kjempe', 1]],
 ];
 /** Det som ligger i de vanlige kistene. Alltid to ting du kan bruke i neste rom. */
 const ROMKISTE: [Tingen, number][][] = [
@@ -107,7 +125,7 @@ export const lagHule = (fro: number): Hule => {
                         : 8
                     : i === 6
                       ? 7.5
-                      : 8.2 + r() * 3;
+                      : 8.2 + r() * 3 + (!sted && i === PORTEN ? 1.2 : 0);
         if (i === 1) {
             rom.push({ i: 1, x: 0, z: 0, y: 0, r: rad, slag: 'rom' });
             continue;
@@ -131,7 +149,15 @@ export const lagHule = (fro: number): Hule => {
             z,
             y: f.y - 1.3,
             r: rad,
-            slag: sjef ? 'sjef' : sal ? 'sal' : i === 6 ? 'hvile' : 'rom',
+            slag: sjef
+                ? 'sjef'
+                : sal
+                  ? 'sal'
+                  : i === 6
+                    ? 'hvile'
+                    : i === PORTEN && !sted
+                      ? 'port'
+                      : 'rom',
         });
         ganger.push({ a: i - 2, b: i - 1, bred: 2.3 + r() * 0.5 });
     }
@@ -240,6 +266,50 @@ export const lagHule = (fro: number): Hule => {
             const p = plass(q, 0.55, 0.75, 1);
             if (p) h.pynt.push({ slag: 'stige', x: p[0], z: p[1], r: 0, s: 1, rom: 6 });
         }
+        if (q.slag === 'port') {
+            // Bålet står litt til siden for veien inn til Haugkallen, så du ser porten fra det.
+            const n = rom[antall - 1],
+                d = Math.hypot(n.x - q.x, n.z - q.z),
+                ux = (n.x - q.x) / d,
+                uz = (n.z - q.z) / d,
+                sett = (
+                    slag: Pynt['slag'],
+                    fram: number,
+                    side: number,
+                    s: number,
+                    bred: number
+                ) => {
+                    const x = q.x + ux * fram - uz * side,
+                        z = q.z + uz * fram + ux * side;
+                    if (inne(h, x, z) > -0.7) return;
+                    opptatt.push([x, z, bred]);
+                    h.pynt.push({ slag, x, z, r: Math.atan2(-ux, -uz), s, rom: q.i });
+                };
+            sett('baal', -1.6, 2.5, 1, 2.6);
+            sett('gryte', -1.6, 2.5, 1, 0);
+            // Merkene hans, og restene av dem som var her før deg.
+            for (const s of [-1, 1]) {
+                sett('totem', q.r * 0.52, s * 4.7, 0.62, 1.3);
+                sett('bein', q.r * 0.74, s * 3.7, 1.1, 0.7);
+            }
+            const p = plass(q, 0.55, 0.75, 1),
+                k = plass(q, 0.5, 0.72, 1.1);
+            if (p) h.pynt.push({ slag: 'stige', x: p[0], z: p[1], r: 0, s: 1, rom: q.i });
+            if (k)
+                h.skatter.push({
+                    id: `k${q.i}`,
+                    slag: 'kiste',
+                    x: k[0],
+                    z: k[1],
+                    r: Math.atan2(q.x - k[0], q.z - k[1]),
+                    rom: q.i,
+                    kobber: 35,
+                    innhold: [
+                        ['ild', 3],
+                        ['stek', 2],
+                    ],
+                });
+        }
         if (q.slag === 'sal') {
             // Den store kista står innerst, og vender mot den som kommer inn.
             const f = rom[antall - 2],
@@ -273,7 +343,12 @@ export const lagHule = (fro: number): Hule => {
             pynt('soyle', q, plass(q, 0.25, 0.5, 1.1), 0.9 + r() * 0.4);
         for (
             let k = 0;
-            k < (q.slag === 'sjef' ? 8 : n >= 3 && n !== 6 ? 1 + Math.floor(r() * 2) : 0);
+            k <
+            (q.slag === 'sjef'
+                ? 8
+                : n >= 3 && n !== 6 && q.slag !== 'port'
+                  ? 1 + Math.floor(r() * 2)
+                  : 0);
             k++
         ) {
             const p = plass(q, q.slag === 'sjef' ? 0.55 : 0.6, 0.88, 0.8);
@@ -289,7 +364,7 @@ export const lagHule = (fro: number): Hule => {
                     innhold: [['iskrystall', 1]],
                 });
         }
-        if (n > 1 && n < 12 && n !== 6 && r() < 0.65) {
+        if (n > 1 && n < 12 && n !== 6 && q.slag !== 'port' && r() < 0.65) {
             const p = plass(q, 0.6, 0.85, 1);
             if (p)
                 h.skatter.push({

@@ -550,6 +550,8 @@ const stativ = (b: Bygg, f = TRE, f2 = LIN) => {
 /** Høyden på seilet der ute, og forkanten. */
 const hoyden = (a: number) => 0.5 - 0.42 * a * a,
     foran = (a: number) => 0.62 * (1 - 0.55 * a * a) - 0.25 * a;
+/** Tynn duk: sola skinner gjennom den, så fargene lyser når du ser dem nedenfra. */
+const tynt = (f: string) => (f[0] === '*' ? f : `~${f}`);
 /** Et helt seil. `bak` sier hvor langt bakover det går der ute, og `u` går fra -1 til 1. */
 const seil = (
     b: Bygg,
@@ -574,7 +576,7 @@ const seil = (
                 foran(a) - v * bak(x),
             ];
         },
-        (u, v) => farge((u - 0.5) * 2, v)
+        (u, v) => tynt(farge((u - 0.5) * 2, v))
     );
 const vanligBak = (x: number) => 1.12 * (1 - 0.55 * x * x) + 0.12;
 
@@ -757,7 +759,7 @@ const lapp = (
                 q = Math.min(1, Math.abs(x) / V);
             return [s * x, y0 - 0.38 * q * q + 0.05 * Math.sin(v * Math.PI), 0.1 + Math.cos(a) * r];
         },
-        farge
+        (u, v) => tynt(farge(u, v))
     );
 const sommerfugl = () => {
     const b = ny();
@@ -898,16 +900,18 @@ const runevinge = () => {
             const x0 = s * (0.12 + i * 0.118),
                 r = RUNER[(i * 2 + (s > 0 ? 0 : 3)) % 7],
                 f = i % 3 === 1 ? '*#c8a8ff' : '*#7fe8ff',
-                hoy = 0.42 - i * 0.018;
+                hoy = 0.52 - i * 0.02,
+                bred = 0.17,
+                tykk = 0.02;
             for (const [u0, v0, u1, v1] of r)
                 // Både over og under seilet, så den synes nedenfra også.
-                for (const o of GROV.paa ? [0.045] : [0.045, -0.04])
+                for (const o of [0.045, -0.04])
                     stang(
                         b,
-                        paa(x0 + s * u0 * 0.12, 0.72 - v0 * hoy, o),
-                        paa(x0 + s * u1 * 0.12, 0.72 - v1 * hoy, o),
-                        0.013,
-                        0.013,
+                        paa(x0 + s * u0 * bred, 0.84 - v0 * hoy, o),
+                        paa(x0 + s * u1 * bred, 0.84 - v1 * hoy, o),
+                        tykk,
+                        tykk,
                         f,
                         3
                     );
@@ -1043,19 +1047,19 @@ const svartseil = () => {
         for (let i = 0; i < 10; i++) {
             const t = (k: number): V3 => {
                 const x = -0.3 + k * 0.06;
-                return paa(x, 0.42 + 0.17 * (1 - (x / 0.3) ** 2), o);
+                return paa(x, 0.6 + 0.19 * (1 - (x / 0.3) ** 2), o);
             };
-            stang(b, t(i), t(i + 1), 0.02, 0.02, '#f3ecdc', 4);
+            stang(b, t(i), t(i + 1), 0.028, 0.028, '#f3ecdc', 4);
         }
         for (let i = 0; i < 5; i++) {
             const x = -0.2 + i * 0.1,
-                v = 0.42 + 0.17 * (1 - (x / 0.3) ** 2);
+                v = 0.6 + 0.19 * (1 - (x / 0.3) ** 2);
             stang(
                 b,
                 paa(x, v + 0.02, o),
                 paa(x * 1.35, v + 0.15 - Math.abs(x) * 0.15, o),
-                0.017,
-                0.008,
+                0.024,
+                0.012,
                 '#f3ecdc',
                 4
             );
@@ -1130,8 +1134,8 @@ const nordlys = () => {
             [x * V * 0.94, hoyden(a), foran(a) - vanligBak(x) + 0.05],
             [x * 0.3, -0.35, -1],
             [0, 1, 0],
-            0.42 + (i % 3) * 0.14,
-            0.055,
+            0.26 + (i % 3) * 0.12,
+            0.075,
             i % 2 ? '*#8f6fe8' : '*#5df2a8',
             i % 2 ? '*#e08fe8' : '*#b8ffe0',
             0.25,

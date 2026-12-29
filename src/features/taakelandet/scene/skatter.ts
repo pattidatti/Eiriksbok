@@ -91,6 +91,8 @@ export class Skattene {
             q = gi(s.sp, id);
         if (!q) return false;
         this.ko.push({ q, x, y, z, vent });
+        // Tingen bygges mens lokket går opp, så ingenting hakker når den stiger fram.
+        this.s.folk.stas.forbered(q);
         s.lagre?.();
         s.nett?.lagre();
         return true;
@@ -233,7 +235,9 @@ export class Skattene {
         const n = this.ko[0];
         if (n) {
             // Står du midt i et hopp eller en kamp med døden, venter stunden til du er trygg.
-            if ((n.vent -= dt) < 0 && this.kanStarte(n.vent)) this.start(this.ko.shift()!);
+            const klar = this.s.folk.stas.forbered(n.q);
+            if ((n.vent -= dt) < 0 && (klar || n.vent < -2) && this.kanStarte(n.vent))
+                this.start(this.ko.shift()!);
         } else if ((this.sjekk -= dt) < 0) {
             this.sjekk = 0.5;
             this.sePaa();

@@ -116,7 +116,7 @@ export class Lydbilde {
                 ? 'stort'
                 : s.gardene.feirer
                   ? 'fest'
-                  : s.dagen.storre
+                  : s.dagen.storre || s.hulene.forPorten
                     ? 'stille'
                     : undefined,
             fart: klem(Math.hypot(s.kropp.v.x, s.kropp.v.z) / 6, 0, 1),

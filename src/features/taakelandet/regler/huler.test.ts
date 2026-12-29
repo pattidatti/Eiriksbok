@@ -1,7 +1,7 @@
 // De små hulene: alle skal kunne gås gjennom, og ligge der en elev kan komme til dem.
 
 import { describe, expect, it } from 'vitest';
-import { ANTALLROM, beboere, inne, lagHule } from './hule';
+import { ANTALLROM, PORTEN, beboere, hvilerom, inne, lagHule, nedgang, seerI } from './hule';
 import { HULER, huletall, smaahule } from './huler';
 import { bakke, vannflate } from './kart';
 import { ARTER, saarbar, skad, stegKryp, type Kryp, type Treff } from './kryp';
@@ -79,6 +79,62 @@ describe('de hemmelige hulene', () => {
                     1.8
                 );
             }
+    });
+});
+
+describe('porten til Haugkallen', () => {
+    const dager = Array.from({ length: 60 }, (_, i) => (20816 + i) % 9973);
+    it('har bål, gryte, stige og kiste, og ingen som bor der', () => {
+        for (const dag of dager) {
+            const h = lagHule(dag),
+                her = (slag: string) => h.pynt.find((p) => p.slag === slag && p.rom === PORTEN);
+            for (const slag of ['baal', 'gryte', 'stige', 'totem'])
+                expect(her(slag), `${slag} ${dag}`).toBeTruthy();
+            expect(h.skatter.find((k) => k.id === `k${PORTEN}`)?.innhold).toContainEqual([
+                'ild',
+                3,
+            ]);
+            const rom = h.rom[PORTEN - 1];
+            for (const k of beboere(h))
+                expect(Math.hypot(k.x - rom.x, k.z - rom.z), `${k.dyr} ${dag}`).toBeGreaterThan(
+                    rom.r
+                );
+        }
+    });
+    it('ligger rett foran ham: du går forbi bålet, og er framme på noen sekunder', () => {
+        for (const dag of dager) {
+            const h = lagHule(dag),
+                [fra, her, sal] = [h.rom[PORTEN - 2], h.rom[PORTEN - 1], h.rom[ANTALLROM - 1]],
+                b = h.pynt.find((p) => p.slag === 'baal' && p.rom === PORTEN)!,
+                // Så langt fra bålet er du på det nærmeste når du går midt gjennom rommet.
+                naer = Math.min(
+                    ...[fra, sal].flatMap((m) =>
+                        Array.from({ length: 50 }, (_, i) => {
+                            const u = i / 49;
+                            return Math.hypot(
+                                her.x + (m.x - her.x) * u - b.x,
+                                her.z + (m.z - her.z) * u - b.z
+                            );
+                        })
+                    )
+                );
+            expect(naer, `dag ${dag}`).toBeLessThan(3.3);
+            // Fra bålet til kanten av salen, i rett linje. Du løper 6 meter i sekundet.
+            expect(Math.hypot(sal.x - b.x, sal.z - b.z) - sal.r, `dag ${dag}`).toBeLessThan(27);
+            // Han ser deg ikke mens du spiser.
+            expect(
+                Math.hypot(sal.x - b.x, sal.z - b.z) > 21 || !seerI(h, sal.x, sal.z, b.x, b.z)
+            ).toBe(true);
+        }
+    });
+    it('er der du kommer ned igjen til Haugkallen er slått', () => {
+        expect(nedgang({})).toBe(1);
+        expect(nedgang({ rom: 5 })).toBe(1);
+        expect(nedgang({ rom: 9 })).toBe(6);
+        expect(nedgang({ rom: 11 })).toBe(PORTEN);
+        expect(nedgang({ rom: 12 })).toBe(PORTEN);
+        expect(nedgang({ rom: 12, 'kjempe:dal': 1 })).toBe(6);
+        expect(hvilerom(12)).toBe(PORTEN);
     });
 });
 

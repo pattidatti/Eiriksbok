@@ -25,7 +25,7 @@ const nyttRom = (): Rom => {
     return {
         s,
         k: new T.PerspectiveCamera(20, 1, 1, 200),
-        folk: new Folk(s),
+        folk: new Folk(s, false, true),
         maal: new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 4 }),
     };
 };

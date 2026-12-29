@@ -669,3 +669,215 @@ export const trone = () => {
     }
     return b.geo(0.3);
 };
+/** Tre staker med ei gryte i kjetting, over bålet foran porten. Noen har kokt suppe til deg. */
+export const gryte = () => {
+    fro(91);
+    const b = ny();
+    for (let i = 0; i < 3; i++) {
+        const a = i * 2.094 + 0.5;
+        slange(
+            b,
+            [
+                [Math.sin(a) * 1.02, -0.05, Math.cos(a) * 1.02],
+                [Math.sin(a) * 0.5, 1.12, Math.cos(a) * 0.5],
+                [Math.sin(a) * -0.09, 2.22, Math.cos(a) * -0.09],
+            ],
+            0.055,
+            0.038,
+            i % 2 ? TRE : TRE2,
+            4,
+            6
+        );
+    }
+    ring(b, 0.1, 0.03, TAU, Math.PI * 2, 10, 0, 2.02, 0, Math.PI / 2);
+    for (let i = 0; i < 4; i++)
+        ring(b, 0.045, 0.014, JERN, Math.PI * 2, 6, 0, 1.93 - i * 0.075, 0, 0, i * 1.57);
+    // Hanken, gryta og suppa.
+    ring(b, 0.36, 0.02, JERN, Math.PI, 12, 0, 1.28, 0);
+    dreid(
+        b,
+        [
+            [0, 0.82],
+            [0.24, 0.85],
+            [0.38, 1.0],
+            [0.4, 1.16],
+            [0.35, 1.27],
+            [0.41, 1.31],
+            [0.41, 1.35],
+            [0.33, 1.34],
+            [0.32, 1.27],
+        ],
+        14,
+        (_, y) => (y < 0.95 ? '#2f2a38' : JERN)
+    );
+    dreid(
+        b,
+        [
+            [0.335, 1.27],
+            [0.2, 1.285],
+            [0, 1.29],
+        ],
+        12,
+        '#a85f26'
+    );
+    for (let i = 0; i < 6; i++)
+        ball(
+            b,
+            0.045 + (i % 3) * 0.012,
+            ['#d8622c', '#7fa23e', '#d9b98a'][i % 3],
+            Math.sin(i * 2.1) * 0.19,
+            1.3,
+            Math.cos(i * 2.1) * 0.19,
+            0,
+            i,
+            0,
+            [1, 0.5, 1],
+            1
+        );
+    stang(b, [0.1, 1.27, 0.12], [0.34, 1.78, 0.3], 0.024, 0.02, TRE, 5);
+    // Stokker å sitte på, og en stabel med boller.
+    for (const [x, z, v] of [
+        [-1.75, 0.5, 0.15],
+        [-0.7, -1.75, 1.35],
+    ] as V3[]) {
+        const c = Math.cos(v) * 0.7,
+            s = Math.sin(v) * 0.7;
+        stang(b, [x - s, 0.22, z - c], [x + s, 0.24, z + c], 0.23, 0.21, TRE2, 9);
+        for (const k of [-1, 1])
+            ball(
+                b,
+                0.19,
+                '#c89a68',
+                x + s * k * 1.01,
+                0.23,
+                z + c * k * 1.01,
+                0,
+                v,
+                0,
+                [1, 1, 0.12],
+                1
+            );
+    }
+    for (let i = 0; i < 3; i++)
+        dreid(
+            b,
+            [
+                [0.06, 0.46 + i * 0.06],
+                [0.15, 0.53 + i * 0.06],
+                [0.13, 0.53 + i * 0.06],
+                [0, 0.48 + i * 0.06],
+            ],
+            9,
+            i % 2 ? '#c08a54' : '#a8703e',
+            -1.72,
+            0,
+            0.72
+        );
+    return b.geo(0.2);
+};
+/**
+ * Porten inn til Haugkallen: to skakke steiner med runer, og hodeskallen til et beist han har slått.
+ * Laget til en gang som er tre meter bred til hver side. Ser mot +z.
+ */
+export const port = () => {
+    fro(92);
+    const b = ny().fas(0.12),
+        S = ['#8d97b8', '#a3adca', '#76809f'],
+        IS = '*#8ff0ff',
+        IS2 = '*#c9f6ff';
+    for (const s of [-1, 1]) {
+        // Hver side er tre steiner oppå hverandre, litt skjevt.
+        b.boks(1.7, 1.5, 1.7, S[2], s * 3.5, 0.6, 0, 0, s * 0.12, s * 0.03)
+            .boks(1.4, 2.1, 1.35, S[0], s * 3.42, 2.3, 0.02, 0.02, s * -0.16, s * 0.05)
+            .boks(1.22, 1.9, 1.2, S[1], s * 3.28, 4.1, 0, -0.02, s * 0.1, s * 0.09)
+            .boks(0.9, 3.4, 0.7, S[2], s * 4.7, 1.5, -0.35, -0.06, s * -0.4, s * -0.16);
+        b.fas(0);
+        // Runene lyser kaldt. De kan leses fra bålet.
+        const rune = (y: number, h: number, v: number) =>
+            void b
+                .boks(0.12, h, 0.12, IS, s * 3.42, y, 0.7, 0, s * -0.16, s * 0.05)
+                .boks(0.5, 0.11, 0.12, IS, s * 3.42 + 0.12, y + h * 0.22, 0.71, 0, s * -0.16, v)
+                .boks(0.42, 0.11, 0.12, IS2, s * 3.42 - 0.08, y - h * 0.16, 0.71, 0, s * -0.16, -v);
+        rune(2.35, 1.35, s * 0.7);
+        b.boks(0.34, 0.34, 0.12, IS, s * 3.26, 4.1, 0.63, 0, 0, 0.78);
+        b.fas(0.12);
+        // Istapper som peker innover fra begge sider, som tenner.
+        for (let i = 0; i < 3; i++)
+            b.legg(
+                new T.ConeGeometry(0.2 - i * 0.03, 1.15 - i * 0.2, 6),
+                i % 2 ? '#dff6ff' : '#b8e4f6',
+                s * (2.62 - i * 0.12),
+                1.2 + i * 1.25,
+                0.12,
+                0,
+                0,
+                s * (1.45 + i * 0.1)
+            );
+        // Filler i Haugkallens rødt, og skaller i tau.
+        b.fas(0).legg(
+            new T.ConeGeometry(0.42, 1.9, 4, 1, true),
+            '#9c2a40',
+            s * 2.5,
+            3.75,
+            0.6,
+            Math.PI,
+            0.4,
+            s * 0.05,
+            [1, 1, 0.25]
+        );
+        stang(b, [s * 4.1, 4.8, 0.75], [s * 4.15, 3.7, 0.95], 0.025, 0.025, TAU, 4);
+        ball(b, 0.26, BEIN, s * 4.15, 3.45, 0.97, 0, 0, 0, [1, 0.95, 1], 2);
+        for (const k of [-1, 1])
+            ball(b, 0.07, '#2a1c30', s * 4.15 + k * 0.1, 3.45, 1.19, 0, 0, 0, [1, 1.2, 0.6], 1);
+        b.fas(0.12);
+    }
+    b.boks(8.6, 1.15, 1.6, S[0], 0, 5.45, 0, 0.02, 0, 0.02)
+        .boks(6.4, 0.6, 1.3, S[1], 0.15, 6.2, -0.05, 0, 0.02, -0.02)
+        .fas(0);
+    for (let i = 0; i < 9; i++) {
+        const x = (i - 4) * 0.72 + (tilf() - 0.5) * 0.2,
+            h = 0.5 + tilf() * 0.85;
+        b.legg(
+            new T.ConeGeometry(0.13, h, 6),
+            i % 2 ? '#dff6ff' : '#b8e4f6',
+            x,
+            4.88 - h / 2,
+            0.45,
+            Math.PI
+        );
+    }
+    // Hodeskallen midt over porten, med horn som bøyer seg ut til hver side.
+    ball(b, 0.86, BEIN, 0, 5.75, 0.95, 0, 0, 0, [1.05, 0.92, 0.95], 2);
+    ball(b, 0.6, BEIN, 0, 5.1, 1.35, 0.4, 0, 0, [0.95, 1.05, 0.85], 2);
+    for (const s of [-1, 1]) {
+        ball(b, 0.26, '#241a30', s * 0.36, 5.72, 1.62, 0, 0, s * 0.4, [1, 1.1, 0.5], 1);
+        ball(b, 0.13, '*#8ff0ff', s * 0.36, 5.7, 1.74, 0, 0, 0, 1, 1);
+        ball(b, 0.08, '#241a30', s * 0.13, 5.06, 1.84, 0, 0, 0, [1, 1.5, 0.5], 0);
+        slange(
+            b,
+            [
+                [s * 0.7, 6.1, 0.9],
+                [s * 1.7, 6.55, 1.05],
+                [s * 2.6, 6.3, 1.4],
+                [s * 3.0, 5.6, 1.9],
+            ],
+            0.3,
+            0.05,
+            (_, y) => (y < 5.95 ? '#5f4a44' : Math.sin(y * 22) > 0.5 ? '#a8927a' : BEIN2),
+            12,
+            8
+        );
+        for (let i = 0; i < 3; i++)
+            b.legg(
+                new T.ConeGeometry(0.075, 0.34 - i * 0.05, 5),
+                '#fff6e2',
+                s * (0.12 + i * 0.16),
+                4.55 + i * 0.03,
+                1.55 - i * 0.12,
+                Math.PI
+            );
+    }
+    // Terskelen er slitt av tunge steg.
+    b.fas(0.1).boks(6.6, 0.24, 1.5, S[2], 0, 0.02, 0, 0, 0.02).fas(0);
+    return b.geo(0.3);
+};

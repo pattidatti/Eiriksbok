@@ -1,11 +1,14 @@
 // Det som skjer i hulene: bålet du våkner ved, trollet som snorker, og veien ut når hula er ferdig.
 
 import { lyd } from './lyd';
-import { inne, romVed, type Hule } from './regler/hule';
+import { PORTEN, inne, romVed, type Hule } from './regler/hule';
+import { antall, legg, plassTil } from './regler/ting';
 import type { Spill } from './spill';
 
 /** Så nær må du være for at bålet blåser opp. Fra da av våkner du der. */
 const VED_BAALET = 3.6;
+/** Så mange boller suppe får du med deg fra gryta foran Haugkallen. Hver gang du kommer tilbake. */
+export const SUPPE = 2;
 
 export class Hulene {
     private s: Spill;
@@ -13,6 +16,8 @@ export class Hulene {
     private baal: { fro: number; rom: number } | null = null;
     private snork = 1;
     private hvisket = false;
+    /** Til neste gang Haugkallen slår i gulvet der inne. */
+    private slag = 1.6;
     private vis = 0;
     private dor: { x: number; z: number; r: number } | null = null;
     constructor(s: Spill) {
@@ -27,7 +32,7 @@ export class Hulene {
         if (!h) return;
         this.baal = { fro: h.fro, rom };
         this.vis = 0;
-        this.hvisket = false;
+        this.hvisket = this.senket = false;
         if (this.ferdig()) this.s.hule!.scene.aapneUt();
     }
     /** Er hula ferdig for i dag? Da er veien ut åpen. */
@@ -90,6 +95,85 @@ export class Hulene {
             });
         }
         this.snorking(dt, h);
+        this.venter(dt);
+    }
+    /** Står du foran porten, og Haugkallen er der inne? Da tier musikken. */
+    get forPorten() {
+        const { h, s } = this;
+        return (
+            !!h &&
+            !h.sted &&
+            s.fiender.fare < 0.15 &&
+            romVed(h, s.jeg.x, s.jeg.z).i === PORTEN &&
+            s.fiender.liste.some((k) => k.dyr === 'kjempe' && k.t !== 'dod')
+        );
+    }
+    private senket = false;
+    /** Kameraet synker foran porten, så du ser hvor stor den er. Rører eleven blikket, får det være i fred. */
+    private blikket(dt: number) {
+        const { s } = this,
+            K = s.kamera,
+            her = this.forPorten;
+        if (!her && !this.senket) return;
+        this.senket = true;
+        const vil = her ? 0.46 : 0.72;
+        if (performance.now() / 1000 - s.styring.sistDratt > 3)
+            K.vipp += (vil - K.vipp) * Math.min(1, dt * 1.1);
+        if (!her && Math.abs(K.vipp - vil) < 0.02) this.senket = false;
+    }
+    /** Han sitter der inne og slår klubba i gulvet. Støv drysser fra taket, og runene blaffer. */
+    private venter(dt: number) {
+        this.blikket(dt);
+        if (!this.forPorten || (this.slag -= dt) > 0) return;
+        const { s } = this,
+            j = s.jeg,
+            p = s.hule!.scene.porten;
+        if (!p) return;
+        this.slag = 3.4;
+        const naer = Math.max(0.25, 1 - Math.hypot(p.x - j.x, p.z - j.z) / 26);
+        p.puls = 1;
+        lyd('dunk', 0.75 * naer);
+        lyd('stein', 0.12 * naer);
+        s.kamera.stot(0.05 + 0.1 * naer);
+        for (let i = 0; i < 5; i++) {
+            const x = p.x + Math.sin(p.r) * (1 + i) + (Math.random() - 0.5) * 7,
+                z = p.z + Math.cos(p.r) * (1 + i) + (Math.random() - 0.5) * 7;
+            if (inne(this.h!, x, z) > -0.4) continue;
+            s.effekter.sprut(x, s.gulv(x, z) + 4.6, z, 3, ['#cfc4d8', '#a89cb4'], {
+                fart: 0.5,
+                opp: 0,
+                s: 0.13,
+                g: 5,
+                liv: 1.1,
+                sprett: false,
+            });
+        }
+    }
+    /** Står du ved gryta foran porten? */
+    get vedGryta() {
+        const j = this.s.jeg;
+        return !!this.h?.pynt.some(
+            (p) => p.slag === 'gryte' && Math.hypot(p.x - j.x, p.z - j.z) < 2.8
+        );
+    }
+    /** Fyller opp med suppe, så hvert forsøk begynner med noe å spise. */
+    suppe() {
+        const { s } = this,
+            { sekk } = s.sp,
+            n = SUPPE - antall(sekk, 'suppe');
+        if (n < 1) return;
+        if (!plassTil(sekk, 'suppe')) {
+            lyd('nei');
+            return s.tavle.si('Sekken er full.', 'varsel');
+        }
+        const rest = legg(sekk, 'suppe', n);
+        lyd('plukk', 1, 4);
+        s.jeg.kvetsj = 0.2;
+        s.tavle.si(
+            rest < n ? 'Du tok med suppe. Spis når det røyner på.' : 'Sekken er full.',
+            'god'
+        );
+        s.tavle.endret();
     }
     /** Prikker av lys som driver fra deg og mot døra. */
     private gnister(dt: number, d: { x: number; z: number; r: number }) {

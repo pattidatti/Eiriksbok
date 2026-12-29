@@ -94,7 +94,8 @@ export class Bygg {
                               (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3
                           )
                         : farge;
-                tint = f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : 0;
+                tint =
+                    f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : f[0] === '~' ? TYNT : 0;
                 if (tint > 0 || tint === -2) f = f.slice(1);
                 F.set(f);
                 if (tint >= 0) F.multiplyScalar(ulik);
@@ -210,6 +211,8 @@ export type Plass = [
 ];
 export const ny = () => new Bygg();
 
+/** «~» foran fargen er tynt tøy som lyset slipper gjennom. Bare stoffet til samlingen bruker det. */
+export const TYNT = 0.01;
 /** Vinduer og lykter med denne fargen lyser når det blir natt. */
 export const GLO = '#ffd777';
 

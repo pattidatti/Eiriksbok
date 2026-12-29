@@ -3,67 +3,13 @@
 
 import * as T from 'three';
 import { skattNr, type Paa } from '../regler/skatter';
-import { felles, folkestoff, kvalitet, type Bygg } from './bygg';
-import { GROV } from './former';
+import { felles, folkestoff, kvalitet } from './bygg';
 import { Myk } from './myk';
 import { BYGGDELER } from './stasbygg';
-import { HATTDELER, froTil } from './stashatter';
-import { KAPPEDELER, SLAKK } from './staskapper';
-import { TINGDELER } from './stasting';
+import { formnavn, harForm, type Stasdel, type Utgave } from './stasdeler';
+import { bestill, brukHjelp, formen } from './stashjelp';
 
-const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER, ...BYGGDELER } satisfies Record<
-    string,
-    () => Bygg
->;
-/** Deler som finnes i venstre utgave: samme form, sett i speil. */
-const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
-export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
-
-const speile = (g: T.BufferGeometry) => {
-    const ut = g.clone();
-    for (const k in ut.attributes) {
-        const a = ut.attributes[k] as T.BufferAttribute,
-            n = a.itemSize,
-            l = a.array as Float32Array;
-        if (k === 'position' || k === 'normal') for (let i = 0; i < l.length; i += 3) l[i] *= -1;
-        // To hjørner bytter plass, så trekantene fortsatt vender utover.
-        for (let i = 0; i < a.count; i += 3)
-            for (let q = 0; q < n; q++) {
-                const x = (i + 1) * n + q,
-                    y = (i + 2) * n + q,
-                    z = l[x];
-                l[x] = l[y];
-                l[y] = z;
-            }
-    }
-    return ut;
-};
-const former = new Map<string, T.BufferGeometry>();
-/** Formen til en del, bygd første gang noen trenger den. */
-export const stasform = (k: Stasdel, grov: boolean): T.BufferGeometry => {
-    const id = k + (grov ? '-' : '+');
-    let g = former.get(id);
-    if (g) return g;
-    if (k in SPEILET) {
-        former.set(id, (g = speile(stasform(SPEILET[k as keyof typeof SPEILET], grov))));
-        return g;
-    }
-    froTil(k);
-    GROV.paa = grov;
-    try {
-        g = DELER[k as keyof typeof DELER]().geo(0.12);
-    } finally {
-        GROV.paa = false;
-    }
-    // Hvor løst hvert punkt henger, 0 til 1. Bare tøy og hår blafrer.
-    const p = g.attributes.position,
-        s = new Float32Array(p.count),
-        f = SLAKK[k];
-    if (f) for (let i = 0; i < p.count; i++) s[i] = f(p.getX(i), p.getY(i), p.getZ(i));
-    g.setAttribute('slakk', new T.BufferAttribute(s, 1));
-    former.set(id, g);
-    return g;
-};
+export type { Stasdel, Utgave } from './stasdeler';
 
 /** Stoffet til folk, med tøy som blafrer. Hver figur er i sin egen takt. */
 export const stasstoff = () => {
@@ -73,19 +19,38 @@ export const stasstoff = () => {
         vanlig.call(m, s, r);
         s.uniforms.vindU = felles.vind;
         s.vertexShader =
-            'attribute float slakk;\n' +
+            'attribute vec2 duk; varying float vDuk;\n' +
             s.vertexShader.replace(
                 '#include <begin_vertex>',
                 `#include <begin_vertex>
- if (slakk > 0.) {
+ vDuk = duk.y;
+ if (duk.x > 0.) {
   float takt = 0.;
   #ifdef USE_BATCHING
   takt = batchingMatrix[3].x * .7 + batchingMatrix[3].z * .9;
   #endif
   float bolge = position.y * 5.2 + position.x * 3.1 + takt;
   float blaf = sin(tidU * 4.2 + bolge) * .055 + sin(tidU * 7.7 + bolge * 1.9) * .022;
-  transformed += normal * slakk * blaf * (.6 + .4 * vindU);
+  transformed += normal * duk.x * blaf * (.6 + .4 * vindU);
  }`
+            );
+        // Sola skinner gjennom tynt tøy, så du ser fargene nedenfra også. Runer og stjerner lyser selv.
+        s.fragmentShader =
+            'varying float vDuk;\n' +
+            s.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                `#if NUM_DIR_LIGHTS > 0
+ if (vDuk > 0.) {
+  float bakfra = max(0., -dot(normal, directionalLights[0].direction));
+  vec3 gjennom = directionalLights[0].color * bakfra;
+  #ifdef USE_FOG
+  gjennom *= skyskygge();
+  #endif
+  outgoingLight += gjennom * vDuk * RECIPROCAL_PI * diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb * 1.7, .5);
+ }
+ #endif
+ if (vDuk < 0.) outgoingLight = max(outgoingLight, diffuseColor.rgb * -vDuk);
+ #include <opaque_fragment>`
             );
     };
     m.customProgramCacheKey = () => 'taake-stas';
@@ -95,8 +60,8 @@ export const stasstoff = () => {
 /** Så mange deler kan vises samtidig, og så mange hjørner det er plass til før bufferet må vokse. */
 const MAKS = 400,
     /** Så mange millisekunder brukes på nye former før resten må vente til neste bilde. */
-    BYGGETID = 5,
-    PLASS = 36000,
+    BYGGETID = 3,
+    PLASS = 60000,
     M = new T.Matrix4(),
     G = new T.Matrix4(),
     U = new T.Matrix4(),
@@ -133,6 +98,23 @@ export const staspaa = (p: Paa): Staspaa => {
 // prettier-ignore
 const DEKKER = new Set(['mollehatt', 'trollskog', 'ravnelue', 'nokk', 'fluesopp', 'kraake', 'rev', 'bjelle', 'sydvest', 'drake', 'balje', 'fyr', 'ulv', 'tusse', 'hjelm', 'snohetta']);
 export const dekkerHaaret = (id: string | undefined) => !!id && DEKKER.has(id);
+/** Alle delene en ting er satt sammen av. */
+export const deleneTil = (q: { id: string; spor: string }) => {
+    const ut = new Set<Stasdel>(),
+        // Tegner tingen som vanlig, men skriver bare ned hva den ber om.
+        blyant = Object.create(Stas.prototype) as Stas;
+    blyant.legg = (k) => void ut.add(k);
+    blyant.skinn = () => {};
+    blyant.utstilt(q, 0, 0, 0, 0, 1, 0);
+    return [...ut];
+};
+/** Ber om at en ting bygges ferdig nå, så den er klar når den skal vises. Svarer med om den er det. */
+export const gjorKlar = (q: { id: string; spor: string }, utgaver: Utgave[] = [0, 1, 2]) => {
+    let klar = true;
+    for (const k of deleneTil(q))
+        for (const u of utgaver) klar = (harForm(k, u) || !bestill(k, u)) && klar;
+    return klar;
+};
 /** Kappene, vingene og våpnene heter det samme her som i samlingen. */
 const like = (l: Stasdel[]) =>
     Object.fromEntries(l.map((k) => [k, k])) as Partial<Record<string, Stasdel>>;
@@ -174,76 +156,133 @@ type Folger = {
     m: { fx: number; fy: number; fz: number; fr: number; fv: number; ft: number };
 };
 
+/** Det bunten til three holder for seg selv. Vi velger selv hva som tegnes, for skyggen vil ha noe annet. */
+type Innmat = {
+    _multiDrawStarts: Int32Array;
+    _multiDrawCounts: Int32Array;
+    _multiDrawCount: number;
+    _visibilityChanged: boolean;
+    _indirectTexture: T.DataTexture;
+};
+type Utsnitt = { start: number; count: number };
+
 export class Stas {
     private m: T.BatchedMesh;
     private nr = new Map<string, number>();
     private n = 0;
-    private forrige = 0;
+    /** Hvor i bufferet hver ting ligger, slik den vises og slik den kaster skygge. */
+    private vis: Utsnitt[] = [];
+    private skygge: Utsnitt[] = [];
+    private utsnitt = new Map<number, Utsnitt>();
     private til: T.Object3D;
     private glod: Myk | null = null;
     private plass = PLASS;
-    /** Tida som er brukt på å bygge nye former i dette bildet. */
+    /** Tida som er brukt på å legge inn nye former i dette bildet. */
     private brukt = 0;
-    /** Til stillbilder: bygg alt med en gang. */
-    private straks: boolean;
+    /** Til stillbilder: bygg alt med en gang, og ikke tenk på skyggen. */
+    readonly straks: boolean;
+    private slipp = brukHjelp();
     constructor(til: T.Object3D, straks = false) {
         this.til = til;
         this.straks = straks;
-        this.m = new T.BatchedMesh(MAKS, PLASS, 0, stasstoff());
-        this.m.frustumCulled = false;
-        this.m.perObjectFrustumCulled = false;
-        this.m.sortObjects = false;
-        this.m.castShadow = kvalitet.hoy;
-        this.m.receiveShadow = true;
-        this.m.visible = false;
-        til.add(this.m);
+        if (straks) this.plass = 9000;
+        const m = (this.m = new T.BatchedMesh(MAKS, this.plass, 0, stasstoff())),
+            i = m as unknown as Innmat;
+        m.frustumCulled = false;
+        m.perObjectFrustumCulled = false;
+        m.sortObjects = false;
+        m.castShadow = kvalitet.hoy;
+        m.receiveShadow = true;
+        // Tingene ligger på rekke, så nummer 7 i tegningen alltid er ting nummer 7.
+        const rekke = i._indirectTexture.image.data as Uint32Array;
+        for (let q = 0; q < rekke.length; q++) rekke[q] = q;
+        i._indirectTexture.needsUpdate = true;
+        const velg = (l: Utsnitt[]) => {
+            for (let q = 0; q < this.n; q++) {
+                i._multiDrawStarts[q] = l[q].start;
+                i._multiDrawCounts[q] = l[q].count;
+            }
+            i._multiDrawCount = this.n;
+            i._visibilityChanged = false;
+        };
+        m.onBeforeRender = () => velg(this.vis);
+        m.onBeforeShadow = () => velg(this.skygge);
+        til.add(m);
+        this.varm = straks ? 0 : 3;
     }
-    /** Nummeret til en form i bufferet. Bufferet vokser når det trengs. */
-    private formen(k: Stasdel, grov: boolean) {
-        const id = k + (grov ? '-' : '+');
+    /** De første bildene tegnes et usynlig støvkorn, så skjermkortet er klart når den første hatten kommer. */
+    private varm = 0;
+    /** Nummeret til en form i bufferet, eller -1 når den ikke er klar. Bufferet vokser når det trengs. */
+    private hent(k: Stasdel, u: Utgave) {
+        const id = formnavn(k, u);
         let i = this.nr.get(id);
         if (i !== undefined) return i;
-        const g = stasform(k, grov),
-            n = g.attributes.position.count;
-        if (this.m.unusedVertexCount < n) {
-            this.plass += Math.max(n, PLASS * 2);
-            this.m.setGeometrySize(this.plass, 0);
+        if (this.brukt > BYGGETID) {
+            bestill(k, u);
+            return -1;
         }
-        i = this.m.addGeometry(g);
-        if (!this.nr.size)
-            for (let q = 0; q < MAKS; q++) this.m.setVisibleAt(this.m.addInstance(i), false);
+        const start = this.straks ? 0 : performance.now(),
+            g = formen(k, u, this.straks);
+        if (!g) return -1;
+        i = this.leggInn(g);
         this.nr.set(id, i);
+        if (start) this.brukt += performance.now() - start;
+        return i;
+    }
+    /** Bygger alt en ting er laget av, litt i hvert bilde. Svarer med om den er klar til å vises. */
+    forbered(q: { id: string; spor: string }) {
+        let klar = true;
+        for (const k of deleneTil(q))
+            for (const u of [0, 1, 2] as const) klar = this.hent(k, u) >= 0 && klar;
+        return klar;
+    }
+    private leggInn(g: T.BufferGeometry) {
+        const { m } = this,
+            n = g.attributes.position.count;
+        if (m.unusedVertexCount < n) {
+            this.plass += Math.max(n, this.straks ? 0 : PLASS);
+            m.setGeometrySize(this.plass, 0);
+        }
+        const i = m.addGeometry(g);
+        if (!this.utsnitt.size) for (let q = 0; q < MAKS; q++) m.addInstance(i);
+        this.utsnitt.set(i, m.getGeometryRangeAt(i)!);
         return i;
     }
     tom() {
-        this.forrige = this.n;
         this.n = 0;
         this.brukt = 0;
         this.glod?.tom();
-    }
-    legg(k: Stasdel, m: T.Matrix4, grov = false) {
-        if (this.n >= MAKS) return;
-        if (!this.nr.has(k + (grov ? '-' : '+'))) {
-            // Kommer en hel klasse gående med hver sin hatt, bygges hattene over flere bilder.
-            if (this.brukt > BYGGETID) {
-                if (!grov && this.nr.has(k + '-')) this.legg(k, m, true);
-                return;
-            }
-            const start = this.straks ? 0 : performance.now();
-            this.formen(k, grov);
-            if (start) this.brukt += performance.now() - start;
+        if (this.varm && !this.utsnitt.size) {
+            const g = new T.BufferGeometry();
+            for (const [navn, n] of [
+                ['position', 3],
+                ['normal', 3],
+                ['color', 3],
+                ['tint', 1],
+                ['duk', 2],
+            ] as const)
+                g.setAttribute(navn, new T.BufferAttribute(new Float32Array(n * 3), n));
+            this.leggInn(g);
         }
-        const g = this.formen(k, grov),
+    }
+    legg(k: Stasdel, m: T.Matrix4, u: Utgave = 0) {
+        if (this.n >= MAKS) return;
+        // Er den rette ikke klar, viser vi den nærmeste vi har. Da mangler hatten aldri lenge.
+        let g = this.hent(k, u);
+        for (const r of [1, 2, 0] as const)
+            if (g < 0 && r !== u) g = this.nr.get(formnavn(k, r)) ?? -1;
+        if (g < 0) return;
+        const s = this.m.castShadow && !this.straks ? this.hent(k, 2) : g,
             i = this.n++;
-        this.m.setGeometryIdAt(i, g);
+        this.vis[i] = this.utsnitt.get(g)!;
+        this.skygge[i] = this.utsnitt.get(s < 0 ? g : s)!;
         this.m.setMatrixAt(i, m);
-        if (!this.m.getVisibleAt(i)) this.m.setVisibleAt(i, true);
     }
     /** Legger en del i forhold til en annen. `sy` strekker den oppover. */
     paa(
         k: Stasdel,
         b: T.Matrix4,
-        grov: boolean,
+        grov: Utgave,
         x: number,
         y: number,
         z: number,
@@ -264,11 +303,19 @@ export class Stas {
         );
     }
     ferdig() {
-        for (let i = this.n; i < this.forrige; i++) this.m.setVisibleAt(i, false);
+        if (this.varm) {
+            this.varm--;
+            const f = this.utsnitt.values().next().value;
+            if (f && !this.n) {
+                this.vis[0] = this.skygge[0] = f;
+                this.n = 1;
+            }
+        }
         this.m.visible = this.n > 0;
         this.glod?.ferdig();
     }
     dispose() {
+        this.slipp();
         this.glod?.dispose();
         this.m.removeFromParent();
         (this.m.material as T.Material).dispose();
@@ -277,7 +324,7 @@ export class Stas {
 
     /* ---------- hattene ---------- */
     /** `h` er hodet. */
-    hatt(id: string, h: T.Matrix4, grov: boolean, l: Liv) {
+    hatt(id: string, h: T.Matrix4, grov: Utgave, l: Liv) {
         const { t } = l,
             sin = Math.sin,
             /** Den faste delen, og så en del som rører på seg. */
@@ -426,7 +473,7 @@ export class Stas {
 
     /* ---------- sekkene ---------- */
     /** `b` er brystet. */
-    sekk(id: string, b: T.Matrix4, grov: boolean, l: Liv) {
+    sekk(id: string, b: T.Matrix4, grov: Utgave, l: Liv) {
         if (id === 'kramsekk' || id === 'mosesekk') return this.legg(id, b, grov);
         if (id !== 'ekornsekk') return;
         this.legg('ekornsekk', b, grov);
@@ -437,7 +484,7 @@ export class Stas {
 
     /* ---------- det som følger etter ---------- */
     /** Følget henger litt etter, og finner plassen sin når du stopper. */
-    folge(f: Folger, grov: boolean, t: number) {
+    folge(f: Folger, grov: Utgave, t: number) {
         const m = f.m,
             id = f.stas.folge!,
             hopper = id === 'frosk',
@@ -478,7 +525,7 @@ export class Stas {
         vei: number,
         fart: number,
         u: number,
-        grov: boolean,
+        grov: Utgave,
         t: number,
         str = 1
     ) {
@@ -574,7 +621,7 @@ export class Stas {
         if (q.spor === 'folge') {
             const s = str * 1.35;
             if (q.id === 'frosk') y -= 0.2 * s;
-            return this.folget(q.id, x, y, z, r, t * 2.2, 0, 0, false, t, s);
+            return this.folget(q.id, x, y, z, r, t * 2.2, 0, 0, 0, t, s);
         }
         const [ned, fram, s, rx] = MIDTEN[q.spor] ?? [0, 0, 1, 0];
         U.compose(
@@ -586,8 +633,8 @@ export class Stas {
             S.setScalar(s * str)
         ).multiply(M.makeTranslation(0, -ned, -fram));
         const liv: Liv = { t, fart: 0.35, vei: t * 5, sving: 0, fro: 0 };
-        if (q.spor === 'hatt') return this.hatt(q.id, U, false, liv);
-        if (q.spor === 'sekk') return this.sekk(q.id, U, false, { ...liv, fart: 0 });
+        if (q.spor === 'hatt') return this.hatt(q.id, U, 0, liv);
+        if (q.spor === 'sekk') return this.sekk(q.id, U, 0, { ...liv, fart: 0 });
         if (q.spor === 'hilsen') return this.legg('lur', U);
         if (q.id in BYGGDELER)
             return this.legg(q.id as Stasdel, q.id === 'lyktetre' ? U.scale(P.setScalar(0.6)) : U);
@@ -595,7 +642,7 @@ export class Stas {
         if (k) this.legg(k, U);
     }
     /** Et mykt skinn rundt det som lyser. Lages først når noen har slikt med seg. */
-    private skinn(r: number, farge: string, a: number, y: number, m = G, x = 0) {
+    skinn(r: number, farge: string, a: number, y: number, m = G, x = 0) {
         this.glod ??= new Myk(this.til, 60, { lys: true, kant: 0 });
         P.set(x, y, 0).applyMatrix4(m);
         const lys = a * (0.25 + 0.75 * felles.natt.value);

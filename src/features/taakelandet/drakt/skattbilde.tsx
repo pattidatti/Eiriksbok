@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { Skatteting } from '../regler/skatter';
 import { skattbilde } from '../scene/skattebilder';
+import { gjorKlar } from '../scene/stas';
 import type { Spill } from '../spill';
 import { etterTur, skarphet } from './lerret';
 
@@ -14,9 +15,12 @@ export const Skattbilde = ({ s, q, har }: { s: Spill; q: Skatteting; har: boolea
             S = Math.round(c.clientWidth * skarphet()),
             k = `${q.id} ${har} ${S}`;
         if (!S) return;
-        let borte = false;
+        let borte = false,
+            igjen = 90;
         const vis = () => {
             if (borte) return;
+            // Formen bygges i en egen tråd. Bildet venter på den, så boka blar lett.
+            if (!ferdige.has(k) && !gjorKlar(q, [0]) && igjen-- > 0) return etterTur(vis);
             const t = ferdige.get(k) ?? skattbilde(s.tegner, q, S, har ? null : '#2a1c18');
             ferdige.set(k, t);
             c.width = c.height = S;
@@ -24,7 +28,10 @@ export const Skattbilde = ({ s, q, har }: { s: Spill; q: Skatteting; har: boolea
             c.classList.add('klar');
         };
         if (ferdige.has(k)) vis();
-        else etterTur(vis);
+        else {
+            gjorKlar(q, [0]);
+            etterTur(vis);
+        }
         return () => {
             borte = true;
         };
