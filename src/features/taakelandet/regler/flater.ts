@@ -166,7 +166,13 @@ export class Hoyder {
             l = this.flater.get(k);
         if (w)
             for (const v of w) {
-                if (y < (v.y0 ?? -1e9) - 0.1 || y > (v.y1 ?? 1e9) + 0.2) continue;
+                if (y < (v.y0 ?? -1e9) - 0.1) continue;
+                if (y > (v.y1 ?? 1e9) + 0.2) {
+                    // Veggen slutter ved takskjegget. Loftet mellom den og taket stenger også.
+                    if (Math.min(v.hl, v.hb) > 1 && inniVegg(v, x, z, 0.25) && this.tak(x, y, z))
+                        return true;
+                    continue;
+                }
                 if (v.rund && v.hl < 0.6) continue;
                 if (
                     !v.rund &&
@@ -182,6 +188,11 @@ export class Hoyder {
                 const h = hoydeI(f, x, z, 0.1);
                 if (h !== null && (for_ - h) * (y - h) <= 0) return true;
             }
+        return false;
+    }
+    /** Er det et tak over punktet? */
+    private tak(x: number, y: number, z: number) {
+        for (const f of this.over(x, z)) if (hoydeI(f, x, z, 0)! > y - 0.3) return true;
         return false;
     }
     /** Står du mot en vegg som ser ut som noe å klatre i, men som er for glatt? */

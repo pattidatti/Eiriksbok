@@ -353,7 +353,7 @@ vec4 host(vec2 p) {
 }
 `;
 // Ting som kommer i veien for blikket, blir aldri prikkete. Bregner og småbusker synker ned i bakken,
-// greiner og stammer viker til side, og vegger får et rent snitt med mørk kant, som et dukkehus.
+// bladene krymper, og stammer og vegger får et rent snitt med mørk kant, som et dukkehus.
 const SYNK = `
  float synk(vec3 rot) {
   vec3 fra = rot + vec3(0., .5, 0.) - cameraPosition; float langs = clamp(dot(fra, jegSyn) / dot(jegSyn, jegSyn), 0., .86);
@@ -430,11 +430,10 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
          ? `#ifdef GRESSUT
  transformed *= smoothstep(GRESSUT, GRESSUT * .75, length(rot - cameraPosition.xz)) * synk(instanceMatrix[3].xyz);
  #else
- float vikF = viker((instanceMatrix * vec4(transformed, 1.)).xyz); transformed.xz *= vikF;
+ float vikF = viker((instanceMatrix * vec4(transformed, 1.)).xyz);
  #endif`
          : ''
  }
- ${slag === 'plante' ? 'transformed.xz *= viker((instanceMatrix * vec4(transformed, 1.)).xyz);' : ''}
  ${
      slag === 'smaa'
          ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz)) * synk(instanceMatrix[3].xyz);
@@ -495,6 +494,18 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
             );
         }
         // Det som kommer mellom kameraet og eleven, får et hull i seg.
+        if (slag === 'plante' || slag === 'lov')
+            s.fragmentShader =
+                'uniform vec3 jegSyn;\n' +
+                s.fragmentShader
+                    .replace(
+                        '#include <clipping_planes_fragment>',
+                        `#include <clipping_planes_fragment>
+ float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
+ float ved = length(vSyn - jegSyn * langs) + max(0., langs - .88) * 30.;
+ ${snitt('ved', '.95', 0.5)}`
+                    )
+                    .replace('#include <color_fragment>', SNITTKANT);
         if (slag === 'vegg' || slag === 'mobel') {
             s.uniforms.jegSyn = felles.jegSyn;
             s.uniforms.inneU = felles.inne;

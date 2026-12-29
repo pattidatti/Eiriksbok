@@ -82,23 +82,21 @@ export class Blikk {
         this.utsikt += (this.vilSe - this.utsikt) * f(this.vilSe > this.utsikt ? 0.55 : 1.1);
         this.stigning = bland(this.stigning, this.vilStige, f(2));
     }
+    /** Et rom har tak hele veien fram til veggene. Under et takskjegg i en trang gate er du ute. */
     private erIRom({ jeg: j, hoyder: h }: Spill) {
-        const tak = h.stotte(j.x, j.z, j.y + 9, 0);
-        if (tak === null || tak < j.y + 2.2) return false;
+        const tak = (x: number, z: number) => (h.stotte(x, z, j.y + 9, 0) ?? -1e9) > j.y + 2.2;
+        if (!tak(j.x, j.z)) return false;
         let vegger = 0;
         for (let k = 0; k < 8; k++)
-            for (let d = 1; d < 6; d += 0.5)
-                if (
-                    h.inni(
-                        j.x + Math.sin(k * 0.785) * d,
-                        j.y + 1.3,
-                        j.z + Math.cos(k * 0.785) * d,
-                        0.1
-                    )
-                ) {
+            for (let d = 0.5; d < 6; d += 0.5) {
+                const x = j.x + Math.sin(k * 0.785) * d,
+                    z = j.z + Math.cos(k * 0.785) * d;
+                if (h.inni(x, j.y + 1.3, z, 0.1)) {
                     vegger++;
                     break;
                 }
+                if (!tak(x, z)) break;
+            }
         return vegger >= 5;
     }
     private seUt(j: { x: number; y: number; z: number }, v: number, gaar: boolean) {

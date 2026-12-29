@@ -268,7 +268,7 @@ export class Kamera {
                 const d = (vil * k) / 14,
                     krav = Math.atan2(bakke(m.x + sx * d, m.z + sz * d) + 0.55 - m.y, d);
                 if (krav > 0.85) {
-                    fri = Math.max(1.4, d - vil / 14);
+                    fri = Math.max(0.6, d - vil / 14);
                     break;
                 }
                 maa = Math.max(maa, krav);
@@ -283,17 +283,16 @@ export class Kamera {
             uy = Math.sin(vipp),
             ux = sx * cv,
             uz = sz * cv;
+        // Så husene, steinene og de tykke stammene.
         if (!hule && !inne) {
-            // Så husene, steinene og de tykke stammene.
-            let y0 = m.y;
-            for (let d = 0.7; d < fri; d += 0.4) {
-                const y = m.y + uy * d;
-                if (verden.hoyder.sperrer(m.x + ux * d, y, m.z + uz * d, y0)) {
-                    fri = Math.max(1.4, d - 0.5);
-                    break;
-                }
-                y0 = y;
-            }
+            fri = this.friVei(verden, this.vend, vipp, fri);
+            this.finnPlass(
+                dt,
+                verden,
+                vipp,
+                fri,
+                urort > 0.7 && Math.hypot(s.gaa.x, s.gaa.y) < 0.2
+            );
         }
         this.naa =
             fri < this.naa
@@ -331,9 +330,9 @@ export class Kamera {
             Math.min(1, dt * 3.5)
         );
         c.lookAt(
-            m.x - sx * tett * 0.9,
+            m.x - sx * tett * 1.7,
             m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
-            m.z - sz * tett * 0.9
+            m.z - sz * tett * 1.7
         );
         if (this.flukt) this.flyvei(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
@@ -368,6 +367,32 @@ export class Kamera {
         }
         c.updateMatrixWorld();
         settSynsfelt(c);
+    }
+    /** Hvor langt bak deg kameraet kan stå når det ser denne veien, før noe stenger. */
+    private friVei({ hoyder }: Kameraverden, vend: number, vipp: number, vil: number) {
+        const m = this.mal,
+            ux = -Math.sin(vend) * Math.cos(vipp),
+            uy = Math.sin(vipp),
+            uz = -Math.cos(vend) * Math.cos(vipp);
+        let y0 = m.y;
+        for (let d = 0.4; d < vil; d += 0.35) {
+            const y = m.y + uy * d;
+            if (hoyder.sperrer(m.x + ux * d, y, m.z + uz * d, y0)) return Math.max(0.25, d - 0.5);
+            y0 = y;
+        }
+        return vil;
+    }
+    private plass: number | null = null;
+    /** Står du stille med ryggen mot en vegg, går kameraet rolig til siden, dit det er plass. */
+    private finnPlass(dt: number, v: Kameraverden, vipp: number, fri: number, stille: boolean) {
+        if (!stille || (this.plass === null && fri > 2.4)) return void (this.plass = null);
+        this.plass ??=
+            [0.6, -0.6, 1.1, -1.1, 1.75, -1.75, 2.3, -2.3]
+                .map((a) => this.vend + a)
+                .find((a) => this.friVei(v, a, vipp, 4.5) >= 4.5) ?? this.vend;
+        const d = vinkel(this.vend, this.plass);
+        this.vend += Math.sign(d) * Math.min(Math.abs(d), dt * klem(Math.abs(d) * 2.4, 0.1, 1.5));
+        if (Math.abs(d) < 0.02) this.plass = null;
     }
     /** Linsa står aldri inni noe: ikke i berget, ikke i en stein og ikke i en stamme. */
     private utAv(dt: number, verden: Kameraverden, inne: boolean) {
