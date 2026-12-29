@@ -299,6 +299,15 @@ export class Oya {
     }
     private snakk(dt: number) {
         const b = this.boble;
+        // Når du tar på deg noe nytt, er øyeblikket ditt. Læreren sier sitt etterpå.
+        if (this.s.feiring.naa || this.s.tavle.s.sted?.fest) {
+            if (b) {
+                navnPaa(b.l.f)!.sier = '';
+                b.l.gest = null;
+            }
+            this.boble = null;
+            return;
+        }
         if (b) {
             if ((b.igjen -= dt) <= 0) navnPaa(b.l.f)!.sier = '';
             if (b.igjen > -0.2) return;

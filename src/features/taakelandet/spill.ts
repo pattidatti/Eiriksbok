@@ -3218,14 +3218,14 @@ export class Spill {
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);
         this.nett?.andre.tegn(this.folk);
-        // Mens du velger klær eller flyr inn over landet, er det ingen navn.
+        // Mens du velger klær, flyr inn over landet eller tar på deg noe nytt, er det ingen navn.
         this.lapper.tegn(
             dt,
             this.kamera.c,
             j,
             this.bredde,
             this.hoyden,
-            !!this.tavle.s.flyr,
+            !!this.tavle.s.flyr || this.feiring.naa,
             !this.hule
         );
         this.folk.ferdig();
