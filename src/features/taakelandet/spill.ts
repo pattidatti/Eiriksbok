@@ -2070,6 +2070,9 @@ export class Spill {
     /** Monstrene du har slått i hver hule. De ligger der de falt, også når du selv våkner ved bålet. */
     private falne = new Map<number, Falne[]>();
     gaaInn(rom = 1, sted: Smaahule | null = null, vaakner = false) {
+        // Dyret blir med til åpningen, men ikke inn. Uten dette satt du og red på ingenting der nede, og
+        // stundene som venter på at du går av, kom aldri. Da kom heller ikke stigen etter Haugkallen.
+        this.funn.dyr.ri.av();
         this.fiender.tom();
         this.gamleSekker();
         const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
