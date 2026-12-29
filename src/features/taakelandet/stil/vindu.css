@@ -800,6 +800,12 @@ header .taake-faner {
     }
 }
 @media (max-width: 760px) {
+    .taake-laerer {
+        gap: 0.6em 2em;
+    }
+    .taake-laerer:has(li:only-child) {
+        grid-template-columns: 1fr;
+    }
     .taake-bak {
         padding: max(1em, env(safe-area-inset-top)) max(0.85em, env(safe-area-inset-right))
             max(1em, env(safe-area-inset-bottom)) max(0.85em, env(safe-area-inset-left));

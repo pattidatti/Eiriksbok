@@ -198,6 +198,12 @@
         width: 11em;
     }
 }
+/* Kompasset viker mens det står noe til venstre for det. */
+@media (max-width: 780px) {
+    .taake-topp:has(.ute, .framme) ~ .taake-kompass {
+        opacity: 0;
+    }
+}
 /* Smal telefon: beltet står langs kanten over knappene, der tommelen er. */
 @media (max-width: 560px) {
     .taake-liv canvas {
@@ -222,9 +228,6 @@
     }
     .taake-maal.ute .tekst {
         margin-right: -3em;
-    }
-    .taake-topp:has(.ute, .framme) ~ .taake-kompass {
-        opacity: 0;
     }
     .taake-rom {
         top: calc(var(--t) + 48px);
