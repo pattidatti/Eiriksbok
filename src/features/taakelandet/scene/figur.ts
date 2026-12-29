@@ -26,7 +26,9 @@ const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
     OYNE = 17,
     /** Så langt unna ser du hva folk har på seg fra samlingen. */
-    STASEN = 90;
+    STASEN = 90,
+    /** Så nær tegnes det fra samlingen med alle detaljer. Du er selv 7,4 meter fra kameraet. */
+    STASFINT = 8.5;
 export type Haar = 'skjegg' | 'fletter' | 'kort' | 'lue' | 'hale' | 'krolle';
 export type Utseende = {
     kjole: string;
@@ -1056,6 +1058,7 @@ export class Folk {
     private naa = 0;
     /** De som står foran kameraet mens du feirer noe, tegnes ikke. */
     skjul: ((f: Figur) => boolean) | null = null;
+    private stasgrov = false;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
@@ -1065,14 +1068,15 @@ export class Folk {
     /** Klærne og tingene til dem som har en jobb. */
     private roller: Partial<Record<string, T.InstancedMesh>> = {};
     private til: T.Object3D;
-    private vanlig = folkestoff();
-    private tosidig = folkestoff({ side: T.DoubleSide });
+    // Uten årer og sprekker: hud og kjole er verken tre eller stein.
+    private vanlig = folkestoff({}, 0);
+    private tosidig = folkestoff({ side: T.DoubleSide }, 0);
     /** Bare til bildene i vinduene: ekstra glatte former, som kastes etterpå. */
     private glatt: boolean;
     constructor(til: T.Object3D, glatt = false) {
         this.til = til;
         this.glatt = glatt;
-        this.stas = new Stas(til);
+        this.stas = new Stas(til, glatt);
     }
     private form<X>(vanlig: () => X, fin: () => X) {
         if (!this.glatt) return vanlig();
@@ -1214,6 +1218,7 @@ export class Folk {
             if (!synes(f.x, f.y + g, f.z, 1.5 * g, 3)) return;
             naer = dx * dx + dz * dz < OYNE * OYNE;
             this.naa = dx * dx + dz * dz < this.fint * this.fint ? 0 : 1;
+            this.stasgrov = this.naa === 1 || dx * dx + dz * dz > STASFINT * STASFINT;
             if (dx * dx + dz * dz > this.langt * this.langt) {
                 const bob = Math.abs(Math.sin(f.fase)) * 0.08 * f.fart;
                 lok.compose(
@@ -1260,7 +1265,8 @@ export class Folk {
             S.set(g * (1 + f.kvetsj), g * (1 - f.kvetsj * 0.9), g * (1 + f.kvetsj))
         );
         const y0 = -midt - Z.senk,
-            grov = this.naa === 1,
+            // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
+            grov = this.stasgrov,
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: m.hell, fro: f.id * 1.7 };
         // Vingen først, i samme retning som kroppen, men ikke med i svaiet.
         if (m.ut > 0.02) {

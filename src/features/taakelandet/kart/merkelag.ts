@@ -4,6 +4,7 @@ import { lerret } from '../drakt/lerret';
 import { buen, nyPenn, strek } from '../drakt/penn';
 import { lillen } from '../drakt/troll';
 import { kartmerker, type Kartmerke } from '../kartmerker';
+import { maalPaaKartet } from '../maalene';
 import { LAND, STED, type Land } from '../regler/kart';
 import type { Spill } from '../spill';
 import { paaArket, type Flate, type Syn } from './ark';
@@ -130,8 +131,14 @@ export class Merkelag {
             this.tid = performance.now();
             this.merker = kartmerker(s);
         }
-        const opp = S.mine[0]?.o,
-            maal = S.oppdragssted(opp);
+        // Alle oppdragene du har tatt, og det historien vil akkurat nå.
+        const maalene = S.mine.flatMap(({ o }) => {
+                const p = S.oppdragssted(o);
+                return p ? [{ x: p.x, z: p.z, navn: o.tekst }] : [];
+            }),
+            naa = maalPaaKartet(s);
+        if (naa && !maalene.some((q) => Math.hypot(q.x - naa.x, q.z - naa.z) < 30))
+            maalene.push(naa);
         for (const q of STED) {
             const sett = s.sp.steder.includes(q.i) || K.harSett(q.x, q.z);
             ut.push(
@@ -183,11 +190,14 @@ export class Merkelag {
                 pri: 0.6,
                 fast: true,
             });
-        if (maal)
+        for (const maal of maalene)
             ut.push({
                 x: maal.x,
                 z: maal.z,
-                navn: opp!.tekst,
+                // Gården har navnet sitt der alt. To skrifter oppå hverandre kan ingen lese.
+                navn: this.merker.some((q) => Math.hypot(q.x - maal.x, q.z - maal.z) < 30)
+                    ? ''
+                    : maal.navn,
                 tegn: 'maal',
                 s: 0.74,
                 pri: 0.4,

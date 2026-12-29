@@ -99,13 +99,14 @@ export class Lysene {
             j = s.jeg,
             K = s.kamera,
             for_ = this.t - FOR;
-        this.t += dt;
+        // Den som løper videre med en gang, får se alle tre likevel, bare fortere.
+        this.t += dt * (s.farten > 3 ? 2 : 1);
         const t = this.t - FOR,
             nr = Math.max(0, Math.floor(t / BLIKK)),
             ro = matchMedia('(prefers-reduced-motion: reduce)').matches;
         // Himmelen er mørk nok til at lysene skinner, og først til slutt blir det dag.
         s.himmel.klokke = Math.min(5.85, s.himmel.klokke + dt * 0.035);
-        if (nr >= this.l.length || (s.farten > 3 && t > BLIKK)) return this.ferdig();
+        if (nr >= this.l.length) return this.ferdig();
         const q = this.l[nr];
         if (t >= 0 && for_ < nr * BLIKK) {
             q.tent = Math.max(q.tent, 0.02);

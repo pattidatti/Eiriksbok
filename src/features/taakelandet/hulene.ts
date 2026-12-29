@@ -77,7 +77,7 @@ export class Hulene {
             });
         }
         if ((this.vis -= dt) > 0 && this.dor) this.gnister(dt, this.dor);
-        if (this.ferdig() && s.hule!.scene.aapneUt()) {
+        if (!s.skatter.opptatt && this.ferdig() && s.hule!.scene.aapneUt()) {
             const v = h.snarvei!;
             lyd('knak', 0.8);
             setTimeout(() => lyd('dunk', 0.5), 560);
@@ -123,7 +123,7 @@ export class Hulene {
             j = s.jeg;
         if (!h.sted?.sover) return;
         const k = s.fiender.liste.find(
-            (q) => q.dyr === 'troll' && q.t === 'nede' && q.liv === q.maks
+            (q) => q.dyr === 'troll' && (s.fiender.speiler ? q.t === 'nede' : q.sover)
         );
         if (!k || (this.snork -= dt) > 0) return;
         this.snork = 3.3;

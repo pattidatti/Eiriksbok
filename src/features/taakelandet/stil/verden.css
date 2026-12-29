@@ -43,8 +43,7 @@
 .taake-par span,
 .taake-forbi span,
 .taake-nytt small,
-.taake-hvem span,
-.taake-taster dd {
+.taake-hvem span {
     color: var(--blekklys);
 }
 .taake-oppskrifter li.laast .stor {
@@ -156,25 +155,6 @@
 }
 .taake-par span {
     display: block;
-}
-
-/* ---------- pause ---------- */
-.taake-taster {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.35em 1.6em;
-    margin: 0;
-}
-.taake-taster div {
-    display: grid;
-    grid-template-columns: 6.4em 1fr;
-}
-.taake-taster dt {
-    color: var(--rod);
-    font-weight: 900;
-}
-.taake-taster dd {
-    margin: 0;
 }
 
 /* ---------- tavla ---------- */
@@ -567,12 +547,6 @@
     min-height: 3.4em;
     padding: 0 4.6em 0.4em 1.4em;
 }
-.taake-speil h3 {
-    margin: 0.7em 0 0.3em;
-    font-family: 'IM Fell English', serif;
-    font-size: 1.35em;
-    font-weight: 400;
-}
 .taake-speil footer {
     display: flex;
     flex: none;
@@ -608,42 +582,10 @@
     overscroll-behavior: contain;
     mask-image: linear-gradient(#000 calc(100% - 1.6em), #0000);
 }
-.taake-speil .ord,
-.taake-speil .farger {
+.taake-speil .ord {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45em;
-}
-/* Fargene er klatter med maling. */
-.taake-speil .farger button.farger-klatt {
-    justify-content: center;
-    width: max(3em, 44px);
-    min-height: 0;
-    height: max(3em, 44px);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #fff;
-}
-.taake-speil .farger button::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--farge);
-    mask: var(--rundvask) center / 100% 100% no-repeat;
-    filter: drop-shadow(0 0 1px var(--blekk));
-}
-.taake-speil .farger button::after {
-    content: '';
-    position: absolute;
-    inset: 11%;
-    z-index: -1;
-    border-radius: 48% 52% 50% 50%;
-    background: var(--farge);
-}
-.taake-speil .farger .tegn {
-    filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 2px #000);
 }
 @media (max-aspect-ratio: 11/10) {
     .taake-speil {
@@ -817,8 +759,7 @@
 }
 @media (max-width: 760px) {
     .taake-hvem,
-    .taake-par,
-    .taake-taster {
+    .taake-par {
         grid-template-columns: 1fr;
     }
     .taake-krukkevalg {

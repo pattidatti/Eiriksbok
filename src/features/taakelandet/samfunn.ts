@@ -204,9 +204,12 @@ export class Samfunn {
     }
     /** Priser og sekker får vente mens det skjer noe stort. */
     private opptatt() {
-        const { s } = this;
+        const { s } = this,
+            g = s.sp.gjort;
         return (
             s.kamera.flyr ||
+            // Haugkallen er slått, og de tre lysene er ikke vist ennå.
+            (!!g['kjempe:dal'] && !g.lysvist) ||
             s.gardene.feirer ||
             !!s.dagen.storre ||
             s.fiender.truer(s.jeg.x, s.jeg.z)

@@ -9,6 +9,7 @@ import { Tegn } from './drakt/tegn';
 import { trollstripa } from './drakt/troll';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
+import { Samling } from './samling';
 import { LITT, belonninger } from './regler/evner';
 import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
@@ -240,6 +241,7 @@ const Innholdet = ({ s, ikon }: Felles) => {
 };
 const FANER = [
     ['sekk', 'Sekken'],
+    ['samling', 'Samlingen'],
     ['ferdigheter', 'Ferdigheter'],
     ['krukkebok', 'Krukkeboka'],
 ] as const;
@@ -248,6 +250,7 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     const [fane, settFane] = useState(start),
         flate: Record<Fane, ReactNode> = {
             sekk: <Innholdet s={s} ikon={ikon} />,
+            samling: <Samling s={s} />,
             ferdigheter: <Ferdigheter s={s} ikon={ikon} />,
             krukkebok: <Krukkebok ikon={ikon} />,
         };
@@ -274,11 +277,9 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
                             }}
                         >
                             {navn}
+                            {f === 'samling' && s.skatter.nye > 0 && <i>{s.skatter.nye}</i>}
                         </button>
                     ))}
-                    <button type="button" onClick={() => s.vindu('speil')}>
-                        Hår og klær
-                    </button>
                 </>
             }
         >

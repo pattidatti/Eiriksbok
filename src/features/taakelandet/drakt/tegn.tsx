@@ -218,6 +218,12 @@ const TEGN = {
             />
         </>
     ),
+    venstre: (
+        <path d="M20.5 6.4C16.6 9.4 13 12.6 10.4 16C13.2 19.4 16.6 22.8 20.8 25.6" fill="none" />
+    ),
+    hoyre: (
+        <path d="M11.5 6.4C15.4 9.4 19 12.6 21.6 16C18.8 19.4 15.4 22.8 11.2 25.6" fill="none" />
+    ),
     pluss: (
         <>
             <path d="M16 5.4L16.2 26.6M5.4 16.2L26.6 16" fill="none" strokeWidth="3.4" />
@@ -320,46 +326,6 @@ const TEGN = {
                 d="M10.6 10.6V10.7M21.4 10.6V10.7M16 16V16.1M10.6 21.4V21.5M21.4 21.4V21.5"
                 fill="none"
                 strokeWidth="4"
-            />
-        </>
-    ),
-    mus: (
-        <>
-            <path
-                d="M16 3.8C21.4 3.8 24.4 7 24.4 12V20C24.4 25.2 21.2 28.4 16 28.4C10.8 28.4 7.6 25.2 7.6 20V12C7.6 7 10.6 3.8 16 3.8Z"
-                fill="currentColor"
-                fillOpacity="0.16"
-                strokeWidth="2"
-            />
-            <path d="M16 4V13.2M7.8 13.4C13 13 19 13 24.2 13.4" fill="none" strokeWidth="1.7" />
-            <path
-                d="M8.6 11.8C8.6 7.4 11 5 14.6 4.8V12Z"
-                fill="none"
-                strokeWidth="0.1"
-                className="fyll"
-            />
-        </>
-    ),
-    // Høyre knapp holdt inne, og musa som går fra side til side.
-    musdrag: (
-        <>
-            <path
-                d="M16 5.4C19.9 5.4 22.2 7.8 22.2 11.6V19C22.2 23 19.8 25.4 16 25.4C12.2 25.4 9.8 23 9.8 19V11.6C9.8 7.8 12.1 5.4 16 5.4Z"
-                fill="currentColor"
-                fillOpacity="0.16"
-                strokeWidth="2"
-            />
-            <path d="M16 5.6V13M10 13.2C14 12.9 18 12.9 22 13.2" fill="none" strokeWidth="1.6" />
-            <path
-                d="M21.4 11.8C21.4 8.4 19.8 6.5 17.1 6.3V12Z"
-                fill="none"
-                strokeWidth="0.1"
-                className="fyll"
-            />
-            <path
-                d="M5.6 12.4L2.4 15.8L5.6 19.2M26.4 12.4L29.6 15.8L26.4 19.2"
-                fill="none"
-                strokeWidth="2"
             />
         </>
     ),

@@ -498,8 +498,10 @@ export class Spill {
                 (q) => q !== k && q.t !== 'dod' && romVed(this.hule!.h, q.hx, q.hz) === rom
             )
         ) {
+            // Faller to i samme smell, er det nok å si det én gang.
+            const nytt = this.naa - (this.hule.tomt.get(rom.i) ?? -9) > 3;
             this.hule.tomt.set(rom.i, this.naa);
-            if (k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
+            if (nytt && k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
             this.hulene.pek(rom.i);
         }
         if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
@@ -550,13 +552,18 @@ export class Spill {
         };
         this.ramme = requestAnimationFrame(l);
     }
+    /** Eleven har ikke vært ute i landet ennå, og kan velge navn og klær før turen begynner. */
+    get erNy() {
+        const { sp, jeg } = this;
+        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 14;
+    }
     /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
     flyInn() {
         const j = this.jeg,
             K = this.kamera;
-        if (this.hule || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const ny = !this.sp.gjort.vinge && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 14,
-            topp = UTKIKKEN.topp;
+        const ny = this.erNy;
+        if (this.hule || (ROLIG.matches && !ny)) return;
+        const topp = UTKIKKEN.topp;
         if (ny)
             // Først bak den største av de store, så over hele skogen, og til slutt den lille prikken på
             // stupet. Det er deg.
@@ -575,7 +582,8 @@ export class Spill {
                     [j.x, topp + 1, j.z],
                     [j.x, topp + 1, j.z - 6],
                 ],
-                11
+                11,
+                true
             );
         else {
             const s = Math.sin(K.vend),
@@ -589,10 +597,32 @@ export class Spill {
                 2.6
             );
         }
-        this.tavle.sett({ flyr: ny ? 'ny' : 'hjem' });
+        this.tavle.sett({ flyr: ny ? 'bok' : 'hjem' });
+        // Boka ligger over verden til eleven går inn i bildet.
+        this.styring.sperret = ny;
         if (ny)
             for (let i = 0; i < 40; i++)
                 if (!this.terreng.oppdater((34 + j.x) / 2, (128 + j.z) / 2, 60, 1.6)) break;
+    }
+    /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
+    bildeSted(x: number, y: number) {
+        this.kamera.utsnitt = { x, y };
+    }
+    /** Eleven går inn i bildet i boka, og turen begynner. */
+    begynn() {
+        if (ROLIG.matches) this.kamera.fremme();
+        else this.kamera.gaa();
+        this.styring.sperret = false;
+        this.nett?.lagre();
+        this.lagre?.();
+        if (this.kamera.flyr) this.tavle.sett({ flyr: 'ny' });
+        lyd('fro');
+    }
+    /** Hos tjeneren er det den som svarer om navnet er ledig. */
+    byttNavn(navn: string) {
+        if (this.nett?.oppe) return this.nett.si(['navn', navn], true);
+        this.sp.navn = navn;
+        this.tavle.endret();
     }
     flyttTil(x: number, z: number, r = this.jeg.r) {
         const j = this.jeg;
@@ -697,6 +727,7 @@ export class Spill {
     }
     trykk(t: Trykk) {
         const aapent = this.tavle.s.vindu;
+        if (this.tavle.s.flyr === 'bok') return;
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
@@ -1570,11 +1601,12 @@ export class Spill {
             h = this.hule?.h,
             sted = h?.sted ?? null,
             // De du har såret, er såret når du kommer tilbake. Bare kjempene rekker å hvile seg litt.
-            saaret = h
-                ? this.fiender.liste
-                      .filter((k) => k.t !== 'dod' && k.liv < k.maks)
-                      .map((k) => ({ ...k, rom: romVed(h, k.hx, k.hz).i }))
-                : [];
+            saaret =
+                h && !this.fiender.speiler
+                    ? this.fiender.liste
+                          .filter((k) => k.t !== 'dod' && k.liv < k.maks)
+                          .map((k) => ({ ...k, rom: romVed(h, k.hx, k.hz).i }))
+                    : [];
         if (this.hule) this.gaaUt(false);
         this.nede = 0;
         this.jeg.ned = 0;
@@ -1589,7 +1621,7 @@ export class Spill {
                         f.liv === f.maks &&
                         romVed(this.hule!.h, f.hx, f.hz).i === q.rom
                 );
-                if (k) k.liv = k.dyr === 'kjempe' ? (q.liv + k.maks) / 2 : q.liv;
+                if (k) k.liv = k.dyr === 'kjempe' ? q.liv + (k.maks - q.liv) / 4 : q.liv;
             }
             this.usaarbar = 2;
             this.tavle.sett({ fall: null });
@@ -1973,8 +2005,10 @@ export class Spill {
                 true
             );
         if (vaakner) return;
-        if (sted) this.tavle.nyttSted(sted.navn, sted.om);
-        else
+        if (sted) {
+            if (this.fant.id !== sted.id || this.naa - this.fant.naar > 40)
+                this.tavle.nyttSted(sted.navn, sted.om);
+        } else
             this.tavle.nyttSted(
                 'Dalgrotta',
                 rom >= 6 ? 'Sjette rom' : 'Tolv rom ned til Haugkallen'
@@ -1988,6 +2022,8 @@ export class Spill {
     get inngang(): { x: number; z: number; r: number } | null {
         return this.hule && (this.hule.h.sted ?? { ...DALGROTTA, r: 0 });
     }
+    /** Hula du fant sist. Går du rett inn, har du alt lest navnet. */
+    private fant = { id: '', naar: -99 };
     /** Du går forbi åpningen til en hule ingen har fortalt deg om. */
     private huleVed() {
         const j = this.jeg,
@@ -1996,6 +2032,7 @@ export class Spill {
         if (!h || !this.sp.gjort.landet || this.kropp.over() > 6 || this.sp.gjort[`hule:${h.id}`])
             return;
         this.sp.gjort[`hule:${h.id}`] = 1;
+        this.fant = { id: h.id, naar: this.naa };
         this.tavle.nyttSted(
             h.navn,
             h.sover ? 'Noen snorker der nede. Tør du gå inn?' : 'Du fant en hemmelig hule'

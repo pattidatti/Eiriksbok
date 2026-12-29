@@ -18,13 +18,15 @@ import {
 import { Nett, kobleTil, type Kontakt } from './nett/nett';
 import { stoppLyd } from './lyd';
 import { fyllVedForsteTrykk, holdVaaken, morkRamme } from './telefon';
+import { ANTALL_NAVN, folkenavn } from './regler/navn';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
 import { gjettBilde, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
 import { ikoner } from './scene/ikoner';
+import { Forord } from './skjerm/forord';
 import { Start } from './skjerm/start';
 import { tegnet } from './skjerm/tegnet';
-import { kle } from './drakt/stoff';
+import { kle, skyndStoff } from './drakt/stoff';
 import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
@@ -67,10 +69,11 @@ const finnFram = async () => {
     }
     return alene();
 };
+const tall = (n: number) => Math.floor(Math.random() * n);
 const alene = () => {
     const v = hentVerden();
     return {
-        sp: hentSpiller() ?? nySpiller('Elev', Math.floor(Math.random() * 1e6)),
+        sp: hentSpiller() ?? nySpiller(folkenavn(tall(ANTALL_NAVN)), tall(1e6)),
         w: v?.w ?? egenVerden(),
         timer: v?.timer,
         hvor: 'alene' as const,
@@ -132,6 +135,7 @@ export function TaakelandetPage() {
             };
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settSpill({ s, ikon: ikoner() });
+            skyndStoff();
             if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
             s.start();
         };
@@ -153,6 +157,7 @@ export function TaakelandetPage() {
                 <>
                     <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
                     <Vinduer s={spill.s} ikon={spill.ikon} />
+                    <Forord s={spill.s} />
                 </>
             )}
             <Start ferdig={!!spill}>
