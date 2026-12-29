@@ -670,6 +670,8 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - Deploy (`.github/workflows/deploy.yml`) kjører lint, typesjekk og bygg som tre jobber samtidig, og
   alle må være grønne. Hver av dem husker forrige kjøring med `actions/cache`. Nye trege steg skal inn
   som egen jobb eller få sin egen cache, ikke legges etter hverandre i `build`.
+- Før siden legges ut, åpner `scripts/sjekk-side.mjs` det ferdige bygget i Chrome og stopper en blank
+  eller ødelagt side. Sletter eller flytter du en side som står i `SIDER` der, må lista rettes.
 - Bundle splitting configured in `vite.config.ts`:
   - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
   - `ui` chunk: lucide-react, @heroicons/react
