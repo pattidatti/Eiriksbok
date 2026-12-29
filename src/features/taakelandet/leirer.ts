@@ -72,6 +72,8 @@ export class Leirer {
     private lokk: Mange;
     private lys: Mange;
     private royk: Myk;
+    /** Løses opp når den står mellom kameraet og eleven. */
+    private vegg = stoff({}, 'vegg');
     private vent = 0;
     private glitter = 0;
     readonly baal: Ildsted[] = [];
@@ -89,6 +91,15 @@ export class Leirer {
             false
         );
         this.lys.m.renderOrder = 3;
+        // Der de holder til, er gresset tråkket ned.
+        const ellers = s.natur.utenGress;
+        s.natur.utenGress = (x, z) => {
+            for (const l of this.naere.values()) {
+                const d = Math.hypot(l.r.x - x, l.r.z - z);
+                if (d < 5.4 && d < 3.1 + ((x * 7.3 + z * 3.1) % 1) * 2.3) return true;
+            }
+            return ellers?.(x, z) ?? false;
+        };
         this.royk = new Myk(s.ute, 170, { kant: 0 });
     }
     /** Finner leirene rundt eleven og fjerner dem som er langt unna. */
@@ -132,6 +143,7 @@ export class Leirer {
                 });
                 nytt = true;
                 s.natur.rydd(r.x, r.z, 6.5);
+                s.natur.glemGress(r.x, r.z, 7);
                 const vegger = HINDER[dyr].map(([x, z, hr, h]) => {
                     const [wx, wz] = this.ut(r, vend, x, z),
                         y = bakke(wx, wz);
@@ -310,7 +322,7 @@ export class Leirer {
         for (const l of this.naere.values()) {
             const d = Math.hypot(l.r.x - c.x, l.r.z - c.z);
             if (d > 250) continue;
-            const m = (this.modell[l.dyr] ??= new Mange(s.ute, leirmodell(l.dyr), 10, stoff())),
+            const m = (this.modell[l.dyr] ??= new Mange(s.ute, leirmodell(l.dyr), 10, this.vegg)),
                 brenner = l.dyr === 'tusse' || l.dyr === 'troll';
             m.legg(l.r.x, l.y - 0.04, l.r.z, l.vend);
             if (brenner) {
@@ -323,9 +335,9 @@ export class Leirer {
                         l.r.x + f * f * 7 + Math.sin(k * 2.1 + f * 5) * f * 1.4,
                         l.y + 1.6 + f * 26,
                         l.r.z + Math.cos(k * 1.7 + f * 4) * f * 1.4,
-                        0.55 + f * 3.2,
-                        '#a79ca8',
-                        0.55 * Math.min(1, f * 8) * (1 - f),
+                        0.7 + f * 4.6,
+                        d > 45 ? '#6f6678' : '#a79ca8',
+                        0.62 * Math.min(1, f * 8) * (1 - f),
                         { r: k + f * 2 }
                     );
                 }

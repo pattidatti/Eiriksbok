@@ -110,6 +110,7 @@ export class Samfunn {
         if (!s.nett) this.samlet += (dt / DOGN) * TEMPO;
         if (s.hule) return this.gaaFram();
         const j = s.jeg;
+        this.steder.liv.steg(dt, j, s.himmel.klokke);
         this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
         this.leirvakt();
         this.klosser.steg(dt);
@@ -123,6 +124,7 @@ export class Samfunn {
             s.sp.kart = this.kart.tekst();
         }
         let endret = this.steder.oppdater(j.x, j.z, this.w);
+        if (endret) s.hoyder.sett('sted', this.steder.former);
         if (this.visTeiger()) endret = true;
         if (endret) s.nyeVegger();
         this.sjekkSkjote();
@@ -623,6 +625,7 @@ export class Samfunn {
     }
     tegn() {
         this.steder.tegn(this.w, this.s.kamera.c);
+        this.steder.liv.tegn(this.s.folk, this.s.himmel.klokke);
         this.teiger.tegn(this.w.dag);
         this.reisende.tegn(this.s.folk);
     }

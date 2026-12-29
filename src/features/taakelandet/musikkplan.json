@@ -1,0 +1,44 @@
+{
+    "dag": {
+        "takt": 2.22,
+        "slag": 3,
+        "deler": ["tema-a", "tema-b", "side-a", "side-b", "stille"],
+        "lag": ["bunn", "tema", "svar", "fyll"]
+    },
+    "sveve": {
+        "takt": 1.725,
+        "slag": 3,
+        "deler": ["bygg", "topp", "stille", "tema-a"],
+        "lag": ["bunn", "tema", "fyll"]
+    },
+    "natt": {
+        "takt": 2.76,
+        "slag": 3,
+        "deler": ["tema-a", "tema-b", "stille"],
+        "lag": ["bunn", "tema", "fyll"]
+    },
+    "by": {
+        "takt": 1.2,
+        "slag": 6,
+        "deler": ["tema-a", "tema-b", "side-a", "side-b"],
+        "lag": ["bunn", "tema", "svar", "fyll"]
+    },
+    "fare": {
+        "takt": 1.6,
+        "slag": 4,
+        "deler": ["trommer", "tema-a", "tema-b", "side-a"],
+        "lag": ["bunn", "tema", "fyll"]
+    },
+    "hule": {
+        "takt": 3.2,
+        "slag": 4,
+        "deler": ["tema-a", "stille", "side-a"],
+        "lag": ["bunn", "tema"]
+    },
+    "hjem": {
+        "takt": 1.76,
+        "slag": 4,
+        "deler": ["tema-a", "tema-b", "side-a"],
+        "lag": ["bunn", "tema", "fyll"]
+    }
+}

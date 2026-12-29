@@ -654,6 +654,8 @@ export const kistelokk = () => {
                 [0.78, 1, 1]
             );
     lok(0, 1.3, 0.43, '#a87443');
+    // Fôret på innsiden, som synes når lokket er oppe.
+    b.boks(1.24, 0.05, 0.62, '#8a3146', 0, 0.02, 0.43);
     for (const x of [-0.42, 0.42]) lok(x, 0.12, 0.455, GULL);
     fin(() => {
         for (const x of [-0.64, 0.64]) lok(x, 0.06, 0.45, TRE2);
