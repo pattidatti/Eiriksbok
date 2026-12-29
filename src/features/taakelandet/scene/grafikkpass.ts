@@ -346,9 +346,11 @@ export const sammen = (niva: number) =>
             skyggeF: { value: new T.Vector3() },
             hoylysF: { value: new T.Vector3() },
             fokusU: { value: new T.Vector2(5, 0) },
+            /** Hvor mye Ildland det er her, og hvor lyst det er. Der er himmelen mørk og rød. */
+            ildU: { value: new T.Vector2() },
         },
         `${DYBDE}\n${STED}\n${PRIKKSTOY}
- uniform sampler2D fraT, lysT, glodT, linseT, stoyT; uniform vec2 lysPx; uniform vec4 mengder, tone; uniform vec3 skyggeF, hoylysF; uniform float tidU;
+ uniform sampler2D fraT, lysT, glodT, linseT, stoyT; uniform vec2 lysPx; uniform vec4 mengder, tone; uniform vec3 skyggeF, hoylysF; uniform float tidU; uniform mat4 kameraM; uniform vec2 ildU;
  void main() {
   vec2 u = vU; float z = dybdeVed(vU);
   if (mengder.z > .01) {
@@ -375,6 +377,10 @@ export const sammen = (niva: number) =>
    float w = w2.x * w2.y / (.03 + abs(min(dybdeVed(p), 900.) - min(z, 900.)) / min(z, 900.) * 6.) + 1e-5; l += texture2D(lysT, p) * w; sum += w;
   }
   l /= sum; f = f * l.a + l.rgb * (1. - .55 * clamp(f, 0., 1.));
+  if (ildU.x > .01) {
+   float opp = (mat3(kameraM) * normalize(sted(vU, 1.))).y;
+   f = mix(f, f * vec3(.74, .47, .45) + vec3(.44, .115, .02) * ildU.y * exp(-max(opp, 0.) * 6.5), ildU.x * smoothstep(250., 4000., z));
+  }
   f += texture2D(glodT, u).rgb * mengder.x;
   // Fargene: varmt i lyset, kaldt i skyggen, og litt mer kontrast rundt midten.
   f *= tone.z; float s = dot(f, vec3(.3, .55, .15));

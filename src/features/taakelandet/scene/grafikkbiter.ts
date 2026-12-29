@@ -218,6 +218,16 @@ export const BAKKEKORN = (niva: number) =>
   ujevn += (straa * .009 + korn * .004) * naerK;
  }`
         : '';
+/** Bølgene vinden lager i sand, og sandkorn som skinner litt. `f` er den ferdige fargen på bakken. */
+export const SANDKORN = (niva: number) =>
+    niva > 1
+        ? `if (naerK * sandM > .01) {
+  vec2 w = vVerden.xz; float g1 = texture2D(stoyT, w * .11).r, k1 = texture2D(stoyT, w * 3.1).b, k2 = texture2D(stoyT, w * 5.3 + .3).g;
+  float bolge = sin((w.x * .8 + w.y * .6) * 17. + g1 * 26.) * .5 + .5; bolge = bolge * bolge * smoothstep(.35, .6, g1);
+  f *= 1. + naerK * sandM * ((k1 - .5) * .2 + (k2 - .5) * .12 + bolge * .1);
+  ujevn += naerK * sandM * (bolge * .012 + k1 * .003);
+ }`
+        : '';
 export const kobleKroker = (s: Skyggelegger, mye: number) => {
     s.fragmentShader = s.fragmentShader.replace(
         '#include <dithering_fragment>',

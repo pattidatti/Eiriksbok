@@ -16,7 +16,7 @@ import { tjernVed } from '../regler/former';
 import { tetthet } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis, kvalitet } from './bygg';
-import { BAKKEKORN } from './grafikkbiter';
+import { BAKKEKORN, SANDKORN } from './grafikkbiter';
 import { storvann } from './grafikkvann';
 import { Fosser } from './foss';
 
@@ -536,6 +536,7 @@ const bakkestoff = (hoy: boolean) => {
   float m = smoothstep(26., 22., rad + mid.r * 5.);
   f = mix(f, st, m * mix(.6, 1., naert)); ujevn = mix(ujevn, kantS * .05 * naert, m);
  }
+ ${SANDKORN(kvalitet.niva)}
  // Etter regn er bakken mørkere og sterkere i fargen, og det står vann i søkkene.
  if (vaatU > .01) {
  float flatt = smoothstep(.975, .996, vOpp.y) * (1. - snoM), pytt = smoothstep(.56, .63, mid.r + (fin.r - .5) * .08) * flatt * (.35 + .65 * max(veiM, sandM)) * midt;

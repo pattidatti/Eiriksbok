@@ -6,9 +6,9 @@
 //   skyggelag      Høy 3 lag à 1536 (to om gangen), Ultra 4 lag à 2048 (tre om gangen). 72 / 134 MB
 //   kroker         1/4, og to runder jevning i 1/4                    (12 byte per 4 piksler)
 //   våt bakke      1/4, bare når det er vått
-//   stråler        Høy 1/9 med 14 steg, Ultra 1/4 med 26 steg, og to runder jevning
+//   stråler        Høy 1/9 med 14 steg, Ultra 1/4 med 26 steg, dobbelt så mange i skogen, og to runder jevning
 //   glød           1/4 + 1/16 + ... , ned og opp, til sammen ca. 2/3
-//   linse          1/4, bare når du snakker, bygger klær eller flyr inn
+//   linse          1/4, bare når et vindu er åpent
 //   sammensetting  full, én runde
 
 import * as T from 'three';
@@ -299,6 +299,7 @@ export class Grafikk {
             T_[7] - 0.02 * lavt + 0.02 * natt
         );
         s.mengder.value.set(0.42, 0, under ? 0 : ild * (1 - H.regn) * 0.9, 0.012 + 0.012 * natt);
+        s.ildU.value.set(under ? 0 : ild, 1 - natt * 0.6);
         u.valg.u.hinneU.value = T_[8] + 0.03 * lavt + 0.02 * natt;
         /* strålene */
         const r = u.straaler.u,
