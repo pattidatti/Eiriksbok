@@ -112,7 +112,7 @@ class Vekstbygg {
         return g;
     }
 }
-const nyv = () => new Vekstbygg();
+export const nyv = () => new Vekstbygg();
 /** En grein eller stamme mellom to punkter. */
 const grein = (
     b: Bygg,
@@ -136,7 +136,7 @@ const grein = (
 type Dott = [x: number, y: number, z: number, r: number];
 type Farger = [mork: string, mellom: string, lys: string];
 /** Fyller dotter med bladkort. Mørkt inni og under, lyst øverst, så krona får form. */
-const krone = (
+export const krone = (
     v: Vekstbygg,
     dotter: Dott[],
     per: number,

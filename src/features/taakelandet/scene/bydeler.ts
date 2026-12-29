@@ -814,7 +814,7 @@ export const bytre = () => {
             6
         );
     }
-    const klase: [number, number, number, number][] = [[0, 9.9, 0, 2.7]];
+    // Greinene. Lauvet ligger i kroner.ts.
     for (let i = 0; i < 6; i++) {
         const a = i * 1.047 + 0.3,
             r = 3.1 + (i % 2) * 0.5,
@@ -832,44 +832,7 @@ export const bytre = () => {
             4,
             6
         );
-        klase.push([Math.sin(a) * r, y + 0.7, Math.cos(a) * r, 1.95 + (i % 2) * 0.3]);
     }
-    // Lauvet er lagvis: mørkt under, lyst og gyllent på toppen, med småklaser utenpå.
-    const farge = (y0: number) => (_: number, y: number) =>
-        y > y0 + 1 ? '#ffd66e' : y > y0 ? '#f8bd55' : y > y0 - 0.9 ? '#ec9f42' : '#cf7a38';
-    klase.forEach(([x, y, z, r], i) => {
-        b.legg(
-            new T.IcosahedronGeometry(r, K.fin ? 2 : 1),
-            farge(y + r * 0.2),
-            x,
-            y,
-            z,
-            i,
-            i * 2,
-            0,
-            [1, 0.78, 1]
-        );
-        fin(() => {
-            for (let k = 0; k < 11; k++) {
-                const a = k * 2.4 + i,
-                    h = 0.85 - (k / 11) * 1.25,
-                    q = Math.sqrt(Math.max(0, 1 - h * h));
-                ball(
-                    b,
-                    r * 0.36,
-                    farge(y + r * 0.2),
-                    x + Math.sin(a) * q * r * 0.9,
-                    y + h * r * 0.72,
-                    z + Math.cos(a) * q * r * 0.9,
-                    a,
-                    0,
-                    0,
-                    [1, 0.75, 1],
-                    0
-                );
-            }
-        });
-    });
     // Lykter i greinene.
     for (let i = 0; i < 6; i++) {
         const a = i * 1.047 + 0.75,
@@ -1662,13 +1625,13 @@ export const hagetre = () => () => {
         4,
         kanter(8)
     );
-    const kl: [number, number, number, number][] = [
-        [0, 3.1, 0, 1.15],
-        [0.85, 2.5, 0.3, 0.85],
-        [-0.8, 2.6, 0.35, 0.85],
-        [0.1, 2.5, -0.85, 0.85],
+    const kl: [number, number, number][] = [
+        [0, 3.1, 0],
+        [0.85, 2.5, 0.3],
+        [-0.8, 2.6, 0.35],
+        [0.1, 2.5, -0.85],
     ];
-    kl.forEach(([x, y, z, r], i) => {
+    kl.forEach(([x, y, z]) => {
         slange(
             b,
             [
@@ -1682,38 +1645,6 @@ export const hagetre = () => () => {
             3,
             5
         );
-        b.legg(
-            new T.IcosahedronGeometry(r, K.fin ? 2 : 1),
-            (_, py) =>
-                py > y + r * 0.35 ? '!#ffffff' : py > y - r * 0.2 ? '!#e9dbe0' : '!#c7b3c4',
-            x,
-            y,
-            z,
-            i,
-            i,
-            0,
-            [1, 0.82, 1]
-        );
-        fin(() => {
-            for (let k = 0; k < 6; k++) {
-                const a = k * 2.4 + i,
-                    h = 0.7 - k * 0.2,
-                    q = Math.sqrt(1 - h * h);
-                ball(
-                    b,
-                    r * 0.36,
-                    h > 0 ? '!#ffffff' : '!#d9c6d2',
-                    x + Math.sin(a) * q * r * 0.92,
-                    y + h * r * 0.76,
-                    z + Math.cos(a) * q * r * 0.92,
-                    a,
-                    0,
-                    0,
-                    [1, 0.8, 1],
-                    0
-                );
-            }
-        });
     });
     return b.geo(0.12);
 };

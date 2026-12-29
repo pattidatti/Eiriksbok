@@ -10,6 +10,7 @@ import * as del from './bydeler';
 import { lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
 import { Ildsted } from './ild';
+import { bykrone, fjernKroner, settKroner } from './kroner';
 import { Klynge, type Plass } from './klynge';
 import * as mod from './modeller';
 import { Myk } from './myk';
@@ -109,6 +110,7 @@ export class By {
     private ting: T.Object3D[] = [];
     private til: T.Object3D;
     private klynge: Klynge;
+    private kroner: (T.InstancedMesh | null)[] = [];
     private toy = new Toystoff();
     private toystoff = blafrestoff();
     private piper: P3[] = [];
@@ -738,6 +740,18 @@ export class By {
             sett(r() < 0.5 ? 'tust' : 'tust2', x, z, r() * 6, undefined, 0.8 + r() * 0.5);
         }
         this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 6);
+        this.kroner = [
+            settKroner(
+                til,
+                bykrone(),
+                plasser.filter((p) => p.m === 'bytre')
+            ),
+            settKroner(
+                til,
+                null,
+                plasser.filter((p) => p.m === 'hagetre')
+            ),
+        ];
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
         til.add(gater);
         this.ting.push(gater);
@@ -854,6 +868,7 @@ export class By {
     }
     dispose() {
         this.klynge.dispose();
+        this.kroner.forEach(fjernKroner);
         for (const m of this.ting) if (m instanceof T.Mesh) m.geometry.dispose();
         this.dott.dispose();
         this.toystoff.dispose();
