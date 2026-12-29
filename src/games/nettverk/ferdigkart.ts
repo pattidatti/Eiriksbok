@@ -53,6 +53,8 @@ type C = CanvasRenderingContext2D;
 /** Tegner det ferdige kartet og henter flisene rundt det eleven ser. */
 export class Ferdigkart {
     private henter = 0;
+    /** Så mange bilder manglet sist kartet ble tegnet. */
+    mangler = 0;
     private vent: ReturnType<typeof setTimeout> | undefined;
     private readonly nytt: () => void;
     /** `nytt` kalles når en ny flis er kommet, så kartet kan tegnes om. */
@@ -77,12 +79,14 @@ export class Ferdigkart {
             Math.max(0, Math.min(Math.ceil((y1 - y0) / flis) - 1, Math.floor((y - y0) / flis)));
         const [i0, i1] = [kol(-ox / skala), kol((b - ox) / skala)];
         const [j0, j1] = [rad(-oy / skala), rad((h - oy) / skala)];
+        this.mangler = 0;
         const fin = !grovt && skala > oversikt * 1.15;
         const her: { navn: string; i: number; j: number; bilde?: ImageBitmap }[] = [];
         for (let j = j0; j <= j1; j++)
             for (let i = i0; i <= i1; i++)
                 her.push({ navn: `${i}-${j}`, i, j, bilde: bilder.get(`${i}-${j}`) });
         const liten = bilder.get('oversikt');
+        this.mangler = fin ? her.filter((f) => !f.bilde).length : liten ? 0 : 1;
         if (liten && (!fin || her.some((f) => !f.bilde)))
             c.drawImage(liten, px(x0), py(y0), px(x1) - px(x0), py(y1) - py(y0));
         if (!fin) return;

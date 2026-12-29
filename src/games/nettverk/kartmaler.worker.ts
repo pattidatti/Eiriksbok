@@ -14,8 +14,12 @@ const over: Record<'snoe' | 'taake', { bilde: ImageBitmap | null; felt: Felt } |
 };
 let sist: Bestilling | null = null;
 let lerret: OffscreenCanvas | null = null;
+let vent: ReturnType<typeof setTimeout> | undefined;
+/** Så lenge ventes det på fliser fra nettet før kartet sendes slik det er. */
+const TAALMOD = 350;
 
-function mal() {
+/** `nok` er sant når det ikke skal ventes lenger. */
+function mal(nok = false) {
     if (!sist) return;
     const { b, h, skala, ox, oy } = sist;
     lerret ??= new OffscreenCanvas(b, h);
@@ -37,8 +41,14 @@ function mal() {
         c.drawImage(kilde.bilde, ox - kilde.ox * f, oy - kilde.oy * f, width * f, height * f);
         c.imageSmoothingQuality = 'low';
     } else {
-        ferdig ??= new Ferdigkart(mal);
+        ferdig ??= new Ferdigkart(() => mal());
         ferdig.tegn(c, skala, ox, oy);
+        if (ferdig.mangler && !nok) {
+            vent ??= setTimeout(() => mal(true), TAALMOD);
+            return;
+        }
+        clearTimeout(vent);
+        vent = undefined;
     }
     for (const slag of ['snoe', 'taake'] as const) {
         const o = over[slag];

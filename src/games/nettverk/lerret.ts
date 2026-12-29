@@ -215,6 +215,8 @@ export abstract class Lerret {
         igjen: number;
         /** Utgaven av kartet fra karttråden som ligger i laget. 0 er oversikten. */
         utgave: number;
+        /** Når laget sist ble tegnet. */
+        tid: number;
     } | null = null;
     /** Tråden som skalerer kartet. Null når spillet må gjøre det selv. */
     protected maler: Kartmaler | null = null;
@@ -639,16 +641,31 @@ export abstract class Lerret {
         }
         const nokkel = this.dekket ? null : this.lagNokkel();
         const c = this.c;
+        // I starten ligger det pergament over kartet til karttråden har svart, og så toner det fram
+        if (nokkel !== null && this.maler && !this.maler.svar && this.ur < 1.5) {
+            this.bestillFoerste();
+            this.pergament(1);
+            this.slor = 1;
+            this.etterBilde();
+            return;
+        }
         if (nokkel !== null) this.visLag(nokkel);
         else if (!this.dekket) {
             this.tegnKartet();
             this.tegnBunn();
             this.tegnLag();
         }
+        if (this.slor === 1) {
+            // Kartet er klart. Byer og skip tegnes først i neste bilde
+            this.slor = 0.999;
+            this.pergament(1);
+            return this.etterBilde();
+        }
         c.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
         c.lineCap = c.lineJoin = 'round';
         this.tegn();
         this.tegnFlytere(dt);
+        if (this.slor > 0) this.pergament((this.slor -= Math.min(dt, 0.05) * 3));
         // Det som tegnes ellers, som ikonene på kortene, skal alltid være skarpt
         nyttSkjermbilde(Infinity);
         this.etterBilde();
@@ -661,8 +678,7 @@ export abstract class Lerret {
     private visLag(nokkel: string) {
         const c = this.c;
         const { width: w, height: h } = this.lerret;
-        const kant =
-            this.ferdig || this.zMin < 1 || this.z > 1 ? Math.round(LAGKANT * this.dpr) : 0;
+        const { kant } = this;
         const [b, t] = [w + kant * 2, h + kant * 2];
         const l = (this.lag ??= {
             l: document.createElement('canvas'),
@@ -673,6 +689,7 @@ export abstract class Lerret {
             oy: 0,
             igjen: 0,
             utgave: -1,
+            tid: -9,
         });
         // Eleven zoomer ofte i flere små rykk. Laget tegnes ikke om mellom dem
         const stille = this.iRo() && this.ur - this.roFra > 0.1;
@@ -686,7 +703,11 @@ export abstract class Lerret {
             const svar = m.svar;
             const god = !!svar && svar.b === b && svar.h === t;
             const ferskt = god && l.utgave !== m.utgave && this.dekkes(kamera(svar), b, t);
-            const passer = ferskt && (stille || !dekker || svar.skala === l.s);
+            // Ligger alt på plass, er det bare snø eller skarpere fliser som er nytt. Det haster ikke
+            const haster = !dekker || svar?.skala !== this.skala || l.s !== this.skala;
+            const passer =
+                ferskt &&
+                (haster ? stille || !dekker || svar.skala === l.s : this.ur - l.tid > 0.35);
             if (nytt || passer) this.tegnLaget(l, k, b, t, kant, god ? svar : null);
         } else {
             const q = this.skala / l.s;
@@ -703,6 +724,24 @@ export abstract class Lerret {
             c.drawImage(l.l, x, y, b * q, t * q);
             c.imageSmoothingEnabled = true;
         }
+    }
+    private slor = 0;
+    protected pergament(styrke: number) {
+        const { c } = this;
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = Math.max(0, Math.min(1, styrke));
+        c.fillStyle = '#d3c18e';
+        c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+        c.restore();
+    }
+    private get kant() {
+        return this.ferdig || this.zMin < 1 || this.z > 1 ? Math.round(LAGKANT * this.dpr) : 0;
+    }
+    private bestillFoerste() {
+        const { width: w, height: h } = this.lerret;
+        const { kant } = this;
+        this.bestillKart(this.maler!, w + kant * 2, h + kant * 2, kant, true);
     }
     /** Dekker et bilde på b x t piksler, tegnet med kameraet `k`, hele skjermen nå? `luft` er ekstra kant. */
     private dekkes(k: Kamera, b: number, t: number, luft = 0, naa: Kamera = this.kameraet) {
@@ -797,6 +836,7 @@ export abstract class Lerret {
         this.tegnLag();
         Object.assign(l, { k, s: this.skala, ox: this.ox, oy: this.oy });
         l.utgave = svar ? this.maler!.utgave : 0;
+        l.tid = this.ur;
         [this.c, this.ox, this.oy, this.skala, this.z, this.perPiksel] = [
             c,
             ox,
@@ -806,7 +846,7 @@ export abstract class Lerret {
             perPiksel,
         ];
         // Fikk ikke alt tid til å bli skarpt, tegnes laget en gang til om litt
-        l.igjen = erUskarpt() ? this.ur + 0.12 : 0;
+        l.igjen = erUskarpt() ? this.ur + 0.25 : 0;
         nyttSkjermbilde(ro ? 5 : 0, 7);
     }
     /** Det nye kartet er ikke kommet ennå, og det gamle dekker ikke hele skjermen. Kanten tegnes grovt. */

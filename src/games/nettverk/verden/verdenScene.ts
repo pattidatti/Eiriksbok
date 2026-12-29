@@ -25,7 +25,7 @@ import {
     region,
     REGIONER,
 } from './faktor';
-import { type Raadet, raad } from './raad';
+import { type Raadet, raad, tiltakIBiter } from './raad';
 import {
     avtale,
     avtalepris,
@@ -86,7 +86,9 @@ export class VerdenScene extends StorbyScene {
     /** Når kortet med de tre ambisjonene kommer. Først får eleven se festen på kartet. */
     private velgFra = 0;
     private raadet: Raadet = { tekst: '' };
-    private raadetTid = 0;
+    /** Det første rådet venter litt, så spillet åpner uten å hakke. */
+    private raadetTid = 0.8;
+    private raadbiter: ReturnType<typeof tiltakIBiter> | null = null;
     /** Rådene eleven alt har fått hånda med på. */
     private pekt = new Map<string, number>();
 
@@ -102,7 +104,10 @@ export class VerdenScene extends StorbyScene {
             if (!t && nytt.hopp) g.hopp();
             return g;
         });
-        this.ferdig = new Ferdigkart(() => this.tegnOm());
+        this.ferdig = new Ferdigkart(() => {
+            // Har karttråden svart, trengs ikke det grove kartet
+            if (!this.maler?.svar) this.tegnOm();
+        });
         this.maler?.send({ slag: 'snoe', bilde: null, felt: this.vinterflate });
         this.alleSteder = this.steder;
         this.nyeSteder();
@@ -111,7 +116,7 @@ export class VerdenScene extends StorbyScene {
     protected override nyVinter() {
         void hentKartbilde('vinter').then((b) => {
             this.vinterlag = b;
-            this.tegnOm();
+            if (!this.maler?.svar) this.tegnOm();
         });
         return null;
     }
@@ -560,8 +565,18 @@ export class VerdenScene extends StorbyScene {
     protected override get raad() {
         if (!this.spill.fri) return super.raad;
         if (this.ur >= this.raadetTid) {
-            this.raadetTid = this.ur + 2.5;
-            this.raadet = raad(this.spill);
+            // Å finne det beste rådet tar tid i en stor verden, så det regnes ut litt i hvert bilde
+            const g = this.spill;
+            this.raadbiter ??= tiltakIBiter(g);
+            const fra = performance.now();
+            while (performance.now() - fra < 2) {
+                const b = this.raadbiter.next();
+                if (!b.done) continue;
+                this.raadet = raad(g, b.value);
+                this.raadetTid = this.ur + 2.5;
+                this.raadbiter = null;
+                break;
+            }
         }
         const { tekst, ved } = this.raadet;
         return { tekst, by: ved?.[0], til: ved?.[1] };

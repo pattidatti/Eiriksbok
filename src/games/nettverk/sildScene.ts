@@ -395,6 +395,8 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
 
     override start() {
         super.start();
+        // Er det alt vinter når spillet åpner, ligger snøen der
+        this.vinter = this.kaldt ? 1 : 0;
         // Males med en gang, så spillet ikke hakker når den første vinteren kommer
         this.settVinter();
         this.varmOpp();
@@ -2077,6 +2079,11 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
 
     // --- Kartet --------------------------------------------------------------------------
 
+    /** Skal det ligge snø nå? */
+    private get kaldt() {
+        const g = this.spill;
+        return g.s.startet && (g.del.is ? g.stengt : g.dag > 0.95 || g.dag < 0.14);
+    }
     protected tegn() {
         const { dt } = this;
         const z = this.zoomNaa;
@@ -2086,10 +2093,8 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         if (!this.innMaal && !this.flekk) this.by = null;
         // Snøen kommer og går sakte
         const g = this.spill;
-        const kaldt = g.del.is ? g.stengt : g.dag > 0.95 || g.dag < 0.14;
         this.vinter +=
-            ((g.s.startet && kaldt ? 1 : 0) - this.vinter) *
-            (this.rolig ? 1 : 1 - 0.982 ** (dt * 60));
+            ((this.kaldt ? 1 : 0) - this.vinter) * (this.rolig ? 1 : 1 - 0.982 ** (dt * 60));
         if (this.dekket) {
             this.tegnBykart(dt);
             this.merke(g.s.byer[this.by!]);

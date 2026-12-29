@@ -405,14 +405,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const framme = venter && this.zoomNaa > BYZOOM * 0.4;
         this.sloer += framme ? (this.ur < 0.5 ? 1 : this.dt * 6) : -this.dt * 2.5;
         this.sloer = Math.max(0, Math.min(1, this.sloer));
-        if (!this.sloer) return;
-        const { c } = this;
-        c.save();
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.globalAlpha = this.sloer;
-        c.fillStyle = '#d3c18e';
-        c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-        c.restore();
+        if (this.sloer) this.pergament(this.sloer);
     }
     private sloer = 0;
     private get bymalt() {
@@ -501,10 +494,20 @@ export abstract class StorbyScene extends SildScene<Verden> {
             }
         }
         const a = c.globalAlpha;
-        if (vinter < 1) c.drawImage(bilde.l, x0, y0, x1 - x0, y1 - y0);
+        const mal = (slag: 'l' | 'vinter') => {
+            c.drawImage(bilde[slag], x0, y0, x1 - x0, y1 - y0);
+            if (!bilde.flekker?.length) return;
+            // Husene som er kommet siden byen ble malt
+            const k = (x1 - x0) / (bilde[slag] as ImageBitmap).width;
+            for (const f of bilde.flekker) {
+                const l = f[slag];
+                if (l) c.drawImage(l, x0 + f.x * k, y0 + f.y * k, l.width * k, l.height * k);
+            }
+        };
+        if (vinter < 1) mal('l');
         if (!vinter) return;
         c.globalAlpha = a * vinter;
-        c.drawImage(bilde.vinter, x0, y0, x1 - x0, y1 - y0);
+        mal('vinter');
         c.globalAlpha = a;
     }
     /**
@@ -711,11 +714,23 @@ export abstract class StorbyScene extends SildScene<Verden> {
             }
             fra += r.length;
         }
-        p.forEach((a, i) =>
-            p.forEach((b, j) => {
-                if (i !== j && Math.hypot(a.x - b.x, a.y - b.y) < 17) ved[i].push(j);
-            })
-        );
+        // Punktene legges i ruter, så hvert punkt bare sammenlignes med dem som ligger nær
+        const rute = (x: number, y: number) => `${Math.floor(x / 17)},${Math.floor(y / 17)}`;
+        const ruter = new Map<string, number[]>();
+        p.forEach((a, i) => {
+            const k = rute(a.x, a.y);
+            const r = ruter.get(k);
+            if (r) r.push(i);
+            else ruter.set(k, [i]);
+        });
+        p.forEach((a, i) => {
+            const naer: number[] = [];
+            for (const dx of [-17, 0, 17])
+                for (const dy of [-17, 0, 17])
+                    for (const j of ruter.get(rute(a.x + dx, a.y + dy)) ?? [])
+                        if (i !== j && Math.hypot(a.x - p[j].x, a.y - p[j].y) < 17) naer.push(j);
+            ved[i].push(...naer.sort((x, y) => x - y));
+        });
         const naermest = this.nesteKnute(p, plan[til]);
         const langt = p.map(() => Infinity);
         n = p.map((q) => ({ p: [q.x, q.y] as P, mot: -1 }));
