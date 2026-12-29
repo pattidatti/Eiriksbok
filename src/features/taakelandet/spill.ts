@@ -65,6 +65,7 @@ import {
     type Sekk,
     type Tingen,
 } from './regler/ting';
+import { Blomsterspor } from './scene/blomsterspor';
 import { Smellring } from './scene/smell';
 import { Mange, felles, stoff, settKvalitet } from './scene/bygg';
 import { Byliv } from './scene/byliv';
@@ -124,6 +125,7 @@ export class Spill {
     readonly fiske: Fiske;
     readonly leirer: Leirer;
     private smellring: Smellring;
+    private blomsterspor: Blomsterspor;
     readonly apning: Apning;
     /** Spilles det med fingrene? */
     beroring = false;
@@ -222,6 +224,7 @@ export class Spill {
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
+        this.blomsterspor = new Blomsterspor(this);
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
         this.vegger = this.by.vegger;
@@ -354,6 +357,7 @@ export class Spill {
         this.vegger = [...this.by.vegger, ...this.samfunn.vegger];
     }
     drepte(k: Kryp) {
+        if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
         if (!this.hule) return;
         const rom = romVed(this.hule.h, k.hx, k.hz);
@@ -816,7 +820,10 @@ export class Spill {
                               ? 3
                               : 1.5
                           : 1),
-            liv = (this.tingliv.get(t.id) ?? h.liv) - kraft,
+            liv =
+                erTre(t.slag) && t.s < 0.95 && kan(this.sp, 'letthogg')
+                    ? 0
+                    : (this.tingliv.get(t.id) ?? h.liv) - kraft,
             y = t.y + 1;
         this.natur.ryst(t);
         if (h.redskap === 'oks') {
@@ -860,13 +867,23 @@ export class Spill {
         }
         this.tingliv.delete(t.id);
         this.frys = 0.05;
-        this.natur.fell(t, j.vilR, this.naa + h.tilbake);
+        this.natur.fell(
+            t,
+            j.vilR,
+            this.naa + h.tilbake * (erTre(t.slag) && kan(this.sp, 'skogvokter') ? 0.5 : 1)
+        );
         if (erTre(t.slag)) {
             lyd('knak');
             gjor(this.sp, 'hogd');
             this.felletid = this.naa;
         } else {
-            const g = t.slag === 'urt' && kan(this.sp, 'gronn') ? 2 : 1;
+            if (h.redskap === 'hakke' && t.slag !== 'stein') gjor(this.sp, 'malm');
+            const rik =
+                    h.redskap === 'hakke' &&
+                    t.slag !== 'stein' &&
+                    kan(this.sp, 'rikaare') &&
+                    this.sp.gjort.malm! % 5 === 0,
+                g = rik || (t.slag === 'urt' && kan(this.sp, 'gronn')) ? 2 : 1;
             for (const [q, n] of h.ut)
                 this.slippTing(q, n * g + this.bonus(niv), t.x, t.y + 0.4, t.z);
             lyd('fall', 0.5);
@@ -1270,6 +1287,9 @@ export class Spill {
             lyd('nei');
             return;
         }
+        // Flinke kastere får av og til igjen krukka.
+        if ((this.sp.gjort.kast ?? 0) % 4 === 3 && kan(this.sp, 'raskhand'))
+            legg(this.sp.sekk, k, 1);
         this.finnSikte();
         const { x, z } = this.siktpunkt;
         j.vilR = j.r = Math.atan2(x - j.x, z - j.z);
@@ -1353,6 +1373,15 @@ export class Spill {
                     : 'hugg'
         );
         gjor(s, `lagd:${op.id}`);
+        // Den som er flink, får av og til to for prisen av én.
+        const nr = s.gjort[`lagd:${op.id}`] ?? 0,
+            to =
+                (op.ferdighet === 'smi' && nr % 4 === 0 && kan(s, 'dobbeltstop')) ||
+                (op.ferdighet === 'koke' && nr % 3 === 0 && kan(s, 'rauskokk'));
+        if (to && 'ting' in op.ut && !legg(s.sekk, op.ut.ting, 1)) {
+            this.tavle.si('Du fikk én ekstra!', 'god');
+            lyd('fro');
+        }
         this.gaXp(op.ferdighet, op.xp);
         const j = this.jeg;
         j.kvetsj = 0.16;
@@ -1498,6 +1527,7 @@ export class Spill {
         this.leirer.steg(dt);
         this.malmsyn(dt);
         this.smellring.steg(dt);
+        this.blomsterspor.tegn(dt);
         this.funn.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) {
@@ -1557,7 +1587,8 @@ export class Spill {
                     this.hule.h.pynt.some(
                         (p) => p.slag === 'baal' && Math.hypot(p.x - j.x, p.z - j.z) < 4.5
                     );
-            if (trygt || baal) this.sp.liv += 9 * dt;
+            const kos = this.himmel.iHus && this.bygging.hjemme && kan(this.sp, 'hjemmekos');
+            if (trygt || baal || kos) this.sp.liv += 9 * dt;
             else if (this.skadetid > 7) this.sp.liv += 0.9 * dt;
             this.sp.liv = Math.min(maks, this.sp.liv);
         } else this.metthet = 0;
