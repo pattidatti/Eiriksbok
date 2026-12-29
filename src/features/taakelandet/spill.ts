@@ -1976,6 +1976,11 @@ export class Spill {
             h.hule = 0;
         }
     }
+    /** Rommet i hula der sekken din ligger, eller null. Skattkamrene hører til rommet ved siden av. */
+    get sekkrom() {
+        const p = this.hule && this.sekkpunkt;
+        return p ? romVed(this.hule!.h, p.x, p.z).i % 100 : 0;
+    }
     /** Der «Sekken» på kompasset peker. Ligger den i ei hule, peker den på åpningen. */
     get sekkpunkt(): { x: number; z: number } | undefined {
         const her = this.hule?.h.fro ?? 0,

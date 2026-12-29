@@ -254,6 +254,10 @@
     transform: scale(1.4);
     border-color: #fff;
 }
+.taake-rom i.sekk {
+    border-color: #ff9f5a;
+    box-shadow: 0 0 0 0.15em #ff9f5a;
+}
 .taake-rom span {
     margin-left: 0.6em;
     font-weight: 700;
@@ -2174,6 +2178,13 @@
     }
 }
 /* Fold-en i åpen tilstand: nesten kvadratisk, så det er plass til flere i bredden. */
+@media (min-width: 661px) and (max-width: 760px) {
+    /* Mellom livet og knappene. Ellers havner «Sekken» bak dem. */
+    .beroring .taake-kompass {
+        left: 46%;
+        width: 220px;
+    }
+}
 @media (min-width: 560px) and (max-width: 720px) {
     .taake-plasser {
         grid-template-columns: repeat(6, 1fr);
