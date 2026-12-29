@@ -5,7 +5,7 @@ import * as T from 'three';
 import type { Flate, Vegg } from '../regler/flater';
 import type { Funnslag } from '../regler/funn';
 import { bland, lagTilfeldig } from '../regler/tall';
-import { GLO, fro, ny, type Bygg } from './bygg';
+import { Bygg as Grunnbygg, GLO, fro } from './bygg';
 
 type P3 = [number, number, number];
 export type Mal = {
@@ -53,6 +53,164 @@ const TAU = Math.PI * 2,
     BEIN2 = '#d9cbb2';
 
 /* ---------- byggesteinene ---------- */
+const kantboks = (w: number, h: number, d: number, k: number) => {
+    // Seks flater, tolv skrå kanter og åtte hjørner: 44 trekanter som fanger lyset.
+    const p: number[] = [],
+        n: number[] = [],
+        H = [w / 2, h / 2, d / 2],
+        punkt = (a: number, s: number[]) => {
+            // Hjørnet slik flata på akse `a` ser det: helt ute på sin egen akse, trukket inn på de andre.
+            const q = [0, 0, 0];
+            for (let i = 0; i < 3; i++) q[i] = s[i] * (i === a ? H[i] : H[i] - k);
+            return q;
+        },
+        tri = (a: number[], b: number[], c: number[], na: number[], nb: number[], nc: number[]) => {
+            const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+                v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
+                x = [
+                    u[1] * v[2] - u[2] * v[1],
+                    u[2] * v[0] - u[0] * v[2],
+                    u[0] * v[1] - u[1] * v[0],
+                ];
+            const ut =
+                x[0] * (na[0] + nb[0] + nc[0]) +
+                    x[1] * (na[1] + nb[1] + nc[1]) +
+                    x[2] * (na[2] + nb[2] + nc[2]) >
+                0;
+            if (ut) (p.push(...a, ...b, ...c), n.push(...na, ...nb, ...nc));
+            else (p.push(...a, ...c, ...b), n.push(...na, ...nc, ...nb));
+        },
+        akse = (a: number, s: number) => {
+            const q = [0, 0, 0];
+            q[a] = s;
+            return q;
+        };
+    for (let a = 0; a < 3; a++) {
+        const [b, c] = [(a + 1) % 3, (a + 2) % 3];
+        for (const s of [-1, 1]) {
+            const f = (u: number, v: number) => {
+                    const q = [0, 0, 0];
+                    q[a] = s;
+                    q[b] = u;
+                    q[c] = v;
+                    return punkt(a, q);
+                },
+                m = akse(a, s);
+            tri(f(-1, -1), f(1, -1), f(1, 1), m, m, m);
+            tri(f(-1, -1), f(1, 1), f(-1, 1), m, m, m);
+            // Kanten mellom flata på akse a og flata på akse b.
+            for (const t of [-1, 1]) {
+                const g = (e: number, v: number) => {
+                        const q = [0, 0, 0];
+                        q[a] = s;
+                        q[b] = t;
+                        q[c] = v;
+                        return punkt(e, q);
+                    },
+                    na = akse(a, s),
+                    nb = akse(b, t);
+                tri(g(a, -1), g(a, 1), g(b, 1), na, na, nb);
+                tri(g(a, -1), g(b, 1), g(b, -1), na, nb, nb);
+            }
+        }
+    }
+    for (const x of [-1, 1])
+        for (const y of [-1, 1])
+            for (const z of [-1, 1]) {
+                const q = [x, y, z];
+                tri(punkt(0, q), punkt(1, q), punkt(2, q), akse(0, x), akse(1, y), akse(2, z));
+            }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+    return g;
+};
+type Lister = { p: number[]; n: number[]; c: number[]; t: number[] };
+type Plassert = [
+    x?: number,
+    y?: number,
+    z?: number,
+    rx?: number,
+    ry?: number,
+    rz?: number,
+    s?: number | P3,
+];
+/** Byggesettet med billigere skråkanter, og med farger som glir over i hverandre. */
+class Bygg extends Grunnbygg {
+    private fasen = 0;
+    override fas(n: number) {
+        this.fasen = n;
+        return this;
+    }
+    override boks(
+        w: number,
+        h: number,
+        d: number,
+        f: string | ((x: number, y: number, z: number) => string),
+        ...r: Plassert
+    ) {
+        const k = Math.min(this.fasen, Math.min(w, h, d) * 0.42);
+        return this.legg(k > 0.004 ? kantboks(w, h, d, k) : new T.BoxGeometry(w, h, d), f, ...r);
+    }
+    /** Legger inn en form og maler hvert hjørne for seg. `f` får plassen og normalen, og svarer med en farge. */
+    mal(
+        geo: T.BufferGeometry,
+        f: (x: number, y: number, z: number, ny: number) => T.Color,
+        ...r: Plassert
+    ) {
+        const l = this as unknown as Lister,
+            fra = l.t.length;
+        this.legg(geo, '#ffffff', ...r);
+        for (let i = fra; i < l.t.length; i++) {
+            const c = f(l.p[i * 3], l.p[i * 3 + 1], l.p[i * 3 + 2], l.n[i * 3 + 1]);
+            l.c[i * 3] = c.r;
+            l.c[i * 3 + 1] = c.g;
+            l.c[i * 3 + 2] = c.b;
+        }
+        return this;
+    }
+}
+const ny = () => new Bygg();
+const FG = new Map<string, T.Color>(),
+    fg = (h: string) => {
+        let c = FG.get(h);
+        if (!c) FG.set(h, (c = new T.Color(h)));
+        return c;
+    },
+    BL = new T.Color();
+/** Fra `a` til `b`, der `t` er 0-1. */
+const toner = (a: string, b: string, t: number) =>
+    BL.copy(fg(a)).lerp(fg(b), t < 0 ? 0 : t > 1 ? 1 : t);
+/** Mose der det vender opp, litt ujevnt i kanten. */
+const medMose =
+    (c: string, mengde = 0.5, mose = MOSE) =>
+    (x: number, y: number, z: number, n: number) =>
+        toner(c, mose, (n - (1 - mengde) + 0.16 * Math.sin(x * 2.1 + y) * Math.cos(z * 2.4)) * 4);
+/** Et rør som bøyer seg mykt gjennom punktene, tykkest først. */
+const slange = (
+    b: Bygg,
+    p: P3[],
+    r0: number,
+    r1: number,
+    f: string | ((x: number, y: number, z: number, n: number) => T.Color),
+    n = 0,
+    kant = 8
+) => {
+    const k = new T.CatmullRomCurve3(p.map((q) => new T.Vector3(...q))),
+        ledd = n || (p.length - 1) * 3,
+        g = new T.TubeGeometry(k, ledd, 1, kant, false),
+        a = g.attributes.position,
+        m = g.attributes.normal;
+    for (let i = 0; i <= ledd; i++) {
+        const c = k.getPointAt(i / ledd),
+            r = bland(r0, r1, i / ledd);
+        for (let q = 0; q <= kant; q++) {
+            const j = i * (kant + 1) + q;
+            a.setXYZ(j, c.x + m.getX(j) * r, c.y + m.getY(j) * r, c.z + m.getZ(j) * r);
+        }
+    }
+    return typeof f === 'string' ? b.legg(g, f) : b.mal(g, f);
+};
 const V = new T.Vector3(),
     A = new T.Vector3(),
     B = new T.Vector3();
@@ -122,10 +280,9 @@ const steinen = (
     rx = 0,
     d = 1
 ) => {
-    const topp = y + s[1] * mose;
-    return b.legg(
+    return b.mal(
         berg(fr, d),
-        (a, h, e) => (h > topp + Math.sin(a * 2.3 + e * 1.7) * 0.12 * s[1] ? MOSE : c),
+        mose > 1 ? () => fg(c) : medMose(c, 0.95 - mose * 0.75),
         x,
         y,
         z,
@@ -260,17 +417,19 @@ const krone = (
             d = Math.sqrt((i + 0.4) / n) * bred,
             h = (1 - (d / bred) ** 2) * hoy * (0.5 + r() * 0.5),
             s = bred * (0.34 + r() * 0.16);
-        b.kule(
-            s,
-            (_, q) => (q > y + hoy * 0.75 ? f[2] : q > y + hoy * 0.3 ? f[1] : f[0]),
+        b.mal(
+            new T.IcosahedronGeometry(s, 2),
+            (_, q, __, n) => {
+                const t = (q - y) / hoy + n * 0.35;
+                return t < 0.5 ? toner(f[0], f[1], t * 2) : toner(f[1], f[2], t * 1.6 - 0.7);
+            },
             x + Math.sin(a) * d,
             y + h,
             z + Math.cos(a) * d,
             r() * 3,
             r() * 3,
             0,
-            [1, 0.78, 1],
-            i % 3 === 0 ? 2 : 1
+            [1, 0.78, 1]
         );
     }
 };
@@ -390,11 +549,16 @@ const steinring = (b: Bygg, ut: Ut) => {
     for (let i = 1; i < 9; i++) {
         const a = (i / 9) * TAU,
             [x, z] = paa(a, R),
-            h = 2.5 + r() * 0.9,
+            h = [3, 4, 6, 7].includes(i) ? 3.05 : 2.5 + r() * 0.9,
             l = 0.62 + r() * 0.12;
-        b.legg(
+        b.mal(
             berg(i + 20, 1, 0.4, 7),
-            (_, y) => (y < 0.4 ? MOSE : i % 2 ? STEIN : STEIN2),
+            (u, y, v) =>
+                toner(
+                    MOSE,
+                    i % 2 ? STEIN : STEIN2,
+                    (y - 0.1 - Math.sin(u * 5 + v * 3) * 0.3) * 1.6
+                ),
             x,
             h * 0.42,
             z,
@@ -423,8 +587,8 @@ const steinring = (b: Bygg, ut: Ut) => {
     for (const i of [3, 6]) {
         const a = ((i + 0.5) / 9) * TAU,
             [x, z] = paa(a, R * 0.985);
-        b.fas(0.12).boks(4.9, 0.55, 0.85, STEIN3, x, 3.35, z, 0, a, 0.015).fas(0);
-        gulv(ut, x, z, 2.4, 0.42, 3.62, a);
+        b.fas(0.12).boks(4.9, 0.55, 0.85, STEIN3, x, 3.42, z, 0, a, 0.01).fas(0);
+        gulv(ut, x, z, 2.4, 0.42, 3.7, a);
     }
     b.fas(0.1)
         .boks(2.3, 0.3, 1.35, STEIN3, 0, 0.72, 0)
@@ -763,26 +927,53 @@ const gaard = (b: Bygg, ut: Ut) => {
 const hultre = (b: Bygg, ut: Ut) => {
     const r = lagTilfeldig(77),
         BARK = '#8d6a4c',
-        BARK2 = '#73543d';
+        BARK2 = '#73543d',
+        bark = (x: number, y: number, z: number, n: number) =>
+            toner(
+                toner(
+                    BARK2,
+                    BARK,
+                    0.5 + 0.5 * Math.sin(Math.atan2(x, z) * 13 + y * 0.7)
+                ).getStyle(),
+                MOSE,
+                (n - 0.15) * 1.3 - y * 0.12
+            );
     // Røttene står i ring rundt et rom du kan gå inn i.
     for (let i = 1; i < 11; i++) {
         const a = (i / 11) * TAU,
             [x, z] = paa(a, 2.35),
             [fx, fz] = paa(a + 0.1, 4.6 + r() * 1.2);
-        stang(
+        slange(
             b,
-            [x * 1.12, -0.6, z * 1.12],
-            [x * 0.78, 5.2, z * 0.78],
-            0.95,
-            0.85,
-            9,
-            i % 2 ? BARK : BARK2
+            [
+                [x * 1.2, -0.6, z * 1.2],
+                [x * 1.08, 1.6, z * 1.08],
+                [x * 0.92, 3.6, z * 0.92],
+                [x * 0.7, 5.8, z * 0.7],
+            ],
+            0.98,
+            0.8,
+            bark,
+            6,
+            9
         );
-        stang(b, [x * 1.1, 1.1, z * 1.1], [fx, -0.4, fz], 0.52, 0.16, 7, i % 2 ? BARK2 : BARK);
+        slange(
+            b,
+            [
+                [x * 1.0, 2.2, z * 1.0],
+                [x * 1.32, 0.9, z * 1.32],
+                [fx, -0.35, fz],
+            ],
+            0.56,
+            0.14,
+            bark,
+            6,
+            7
+        );
         stolpe(ut, x, z, 0.78, -1, 5);
     }
-    b.ror(2.15, 2.55, 2.2, 14, BARK, 0, 5.4, 0);
-    b.ror(1.5, 2.2, 3.6, 14, BARK, 0, 8, 0);
+    b.mal(new T.CylinderGeometry(2.05, 2.5, 2.4, 22, 3), bark, 0, 5.6, 0);
+    b.mal(new T.CylinderGeometry(1.35, 2.05, 3.6, 22, 3), bark, 0, 8.5, 0);
     b.kule(1.1, BARK2, 0.5, 5.2, 2, 0, 0, 0, [1.5, 0.7, 0.7], 1);
     stolpe(ut, 0, 0, 2.1, 4.4, 9.4);
     b.ror(1.9, 1.9, 0.12, 14, '#5d4330', 0, 0.06, 0);
@@ -790,22 +981,33 @@ const hultre = (b: Bygg, ut: Ut) => {
     for (let i = 0; i < 6; i++) {
         const a = i * 1.05 + 0.4,
             [x, z] = paa(a, 4.6);
-        stang(b, [x * 0.18, 8.2, z * 0.18], [x, 11.6 + (i % 2), z], 0.62, 0.26, 7, BARK2);
+        slange(
+            b,
+            [
+                [x * 0.12, 7.6, z * 0.12],
+                [x * 0.4, 9.6, z * 0.4],
+                [x, 11.6 + (i % 2), z],
+            ],
+            0.8,
+            0.24,
+            bark,
+            5,
+            8
+        );
     }
     krone(b, r, 15, 0, 10.8, 0, 7, 4.6, ['#5f8f3e', '#86b34a', '#b9d765']);
     for (let i = 0; i < 6; i++) {
         const [x, z] = paa(i * 1.05 + 0.9, 6.3);
-        b.kule(
-            1.7 + r() * 0.5,
-            (_, y) => (y > 11 ? '#8fba4e' : '#668f40'),
+        b.mal(
+            new T.IcosahedronGeometry(1.7 + r() * 0.5, 2),
+            (_, y, __, n) => toner('#5f8f3e', '#a3c958', (y - 10) * 0.32 + n * 0.4),
             x,
             10.6 + r(),
             z,
             r(),
             r(),
             0,
-            [1.1, 0.75, 1.1],
-            1
+            [1.1, 0.75, 1.1]
         );
     }
     // Kjuker som trinn opp til et rede.
@@ -956,14 +1158,42 @@ const svevestein = (b: Bygg, ut: Ut) => {
             [x, z] = paa(a, d),
             s = siste ? 2.7 : 1.05 + r() * 0.35;
         y += siste ? 1.15 : 1.08;
-        b.ror(s, s * 0.92, 0.3, 14, MOSE2, x, y - 0.13, z);
-        b.ror(s * 1.02, s * 0.8, 0.4, 14, '#a5805f', x, y - 0.42, z);
-        b.legg(berg(i + 9, 1, 0.4), i % 2 ? STEIN2 : STEIN, x, y - 0.55 - s * 0.5, z, 0, i, 0, [
-            s * 0.88,
-            s * 0.95,
-            s * 0.88,
-        ]);
-        b.kjegle(s * 0.5, s * 1.3, 7, STEIN2, x, y - 1 - s * 1.1, z, Math.PI, i);
+        b.ror(s, s * 0.97, 0.2, 18, MOSE2, x, y - 0.08, z);
+        for (let k = 0; k < 9; k++) {
+            const [u, v] = paa(k * 0.698 + i, s * 0.93);
+            b.kule(
+                0.26 + 0.08 * (k % 3),
+                k % 2 ? MOSE : MOSE2,
+                x + u,
+                y - 0.2 - 0.06 * (k % 2),
+                z + v,
+                0,
+                k,
+                0,
+                [1, 0.72, 1],
+                1
+            );
+        }
+        b.mal(
+            berg(i + 9, 2, 0.4, 12),
+            (_, h) => toner(i % 2 ? '#8b7f96' : '#a397a5', '#b0896a', (h - y + 0.75) * 2.2),
+            x,
+            y - 0.4 - s * 0.6,
+            z,
+            0,
+            i,
+            0,
+            [s * 0.92, s * 1.05, s * 0.92]
+        );
+        b.mal(
+            new T.ConeGeometry(s * 0.52, s * 1.5, 9),
+            (_, h) => toner('#6f6480', '#a397a5', (h - y + 2 + s) * 0.5),
+            x,
+            y - 1 - s * 1.15,
+            z,
+            Math.PI,
+            i
+        );
         b.legg(
             new T.OctahedronGeometry(0.16 + 0.05 * s),
             GLO,
@@ -999,16 +1229,7 @@ const svevestein = (b: Bygg, ut: Ut) => {
     ut.kiste = [0.6, y + 0.03, 0.3, 0.4];
     const [fx, fz] = paa(5 * 0.78 + Math.PI, 4);
     ut.fro = [fx, 7.4, fz];
-    b.legg(berg(33, 1), STEIN, fx, 6.3, fz, 0, 0, 0, [0.6, 0.55, 0.6]).ror(
-        0.6,
-        0.58,
-        0.16,
-        12,
-        MOSE2,
-        fx,
-        6.72,
-        fz
-    );
+    b.mal(berg(33, 1), medMose(STEIN, 0.6), fx, 6.3, fz, 0, 0, 0, [0.68, 0.6, 0.68]);
     plate(ut, fx, fz, 0.62, 6.82);
 };
 const ligg = (a: number, d: number, y: number): P3 => [Math.sin(a) * d, y, Math.cos(a) * d];
@@ -1238,16 +1459,7 @@ const beina = (drage: boolean) => (b: Bygg, ut: Ut) => {
                         [p[0] + c * w * 1.12, p[1] * 0.55, p[2] + d * w * 1.12],
                         [p[0] + c * w * 0.86, -0.5, p[2] + d * w * 0.86],
                     ];
-                for (let m = 0; m < 3; m++)
-                    stang(
-                        b,
-                        v[m],
-                        v[m + 1],
-                        0.2 - m * 0.03,
-                        0.17 - m * 0.04,
-                        7,
-                        m % 2 ? BEIN2 : BEIN
-                    );
+                slange(b, v, 0.21, 0.07, (_, h) => toner(BEIN2, BEIN, h * 0.35), 9, 6);
                 stolpe(ut, v[3][0], v[3][2], 0.24, -1, 1.8);
             }
         if (i < n - 1) {
@@ -1276,23 +1488,19 @@ const beina = (drage: boolean) => (b: Bygg, ut: Ut) => {
         for (const s of [-1, 1]) {
             b.kule(0.3, '#3a2a35', hx + s * 0.62, 1.4, hz + 1.95, 0, 0, 0, [0.8, 1, 0.8], 1);
             b.kule(0.12, GLO, hx + s * 0.66, 1.4, hz + 2.12, 0, 0, 0, 1, 1);
-            stang(
+            slange(
                 b,
-                [hx + s * 0.7, 1.8, hz + 0.7],
-                [hx + s * 1.5, 2.9, hz - 0.5],
-                0.26,
-                0.16,
-                8,
-                BEIN2
-            );
-            stang(
-                b,
-                [hx + s * 1.5, 2.9, hz - 0.5],
-                [hx + s * 1.6, 3.9, hz - 0.7],
-                0.16,
+                [
+                    [hx + s * 0.6, 1.6, hz + 0.9],
+                    [hx + s * 1.45, 2.5, hz - 0.2],
+                    [hx + s * 1.75, 3.6, hz - 0.5],
+                    [hx + s * 1.4, 4.4, hz + 0.1],
+                ],
+                0.28,
                 0.03,
-                8,
-                '#8a7a68'
+                (_, h) => toner(BEIN2, '#6f5f58', (h - 2) * 0.5),
+                9,
+                8
             );
             for (let k = 0; k < 4; k++)
                 b.kjegle(
@@ -1309,23 +1517,19 @@ const beina = (drage: boolean) => (b: Bygg, ut: Ut) => {
     } else {
         b.kule(1.3, BEIN, hx, 0.7, hz + 0.9, 0, 0, 0, [1.1, 0.7, 1.2], 2);
         for (const s of [-1, 1]) {
-            stang(
+            slange(
                 b,
-                [hx + s * 1, 0.5, hz + 1.2],
-                [hx + s * 0.9, 0.25, hz + 3.4],
-                0.3,
-                0.2,
-                8,
-                BEIN2
-            );
-            stang(
-                b,
-                [hx + s * 0.9, 0.25, hz + 3.4],
-                [hx + s * 0.15, 0.1, hz + 5],
-                0.2,
-                0.08,
-                8,
-                BEIN
+                [
+                    [hx + s * 0.9, 0.6, hz + 0.9],
+                    [hx + s * 1.25, 0.4, hz + 2.4],
+                    [hx + s * 0.85, 0.25, hz + 4],
+                    [hx + s * 0.1, 0.12, hz + 5.2],
+                ],
+                0.34,
+                0.1,
+                BEIN,
+                9,
+                8
             );
         }
     }
@@ -1525,23 +1729,25 @@ const kilde = (b: Bygg, ut: Ut) => {
         r = lagTilfeldig(9);
     const kum = (x: number, z: number, rad: number, y: number) => {
         b.ror(rad, rad * 1.14, y + 2, 20, KALK2, x, y / 2 - 1.12, z);
-        b.legg(new T.TorusGeometry(rad * 0.94, 0.2, 7, 24), KALK, x, y - 0.04, z, 1.5708);
+        b.legg(new T.TorusGeometry(rad * 0.96, 0.21, 6, 24), KALK, x, y - 0.04, z, 1.5708);
         // Kalken har rent ned over kanten.
-        for (let i = 0; i < rad * 7; i++) {
-            const a = (i / (rad * 7)) * TAU,
+        for (let i = 0; i < Math.floor(rad * 4); i++) {
+            const a = (i / Math.floor(rad * 4)) * TAU,
                 h = 0.4 + r() * Math.min(1.1, y * 0.7),
                 [u, v] = paa(a, rad * 1.05);
-            b.kule(
-                0.2,
+            b.ror(
+                0.24,
+                0.1,
+                h * 1.5,
+                5,
                 i % 2 ? KALK : KALK2,
                 x + u,
-                y - h * 0.5,
+                y - h * 0.62,
                 z + v,
                 0,
                 a,
                 0,
-                [1.1, (h / 0.4) * 1.2, 0.8],
-                1
+                [1.1, 1, 0.7]
             );
         }
         ut.vann.push([x, y - 0.1, z, rad * 0.9]);
@@ -1843,7 +2049,20 @@ const sopp = (
     helning = 0
 ) => {
     const tx = x + Math.sin(helning) * h * 0.12;
-    stang(b, [x, -0.8, z], [tx, h - s * 0.18, z], s * 0.3, s * 0.2, 12, '#f7ecd8');
+    slange(
+        b,
+        [
+            [x, -0.8, z],
+            [x + (tx - x) * 0.1, h * 0.3, z],
+            [tx, h * 0.72, z],
+            [tx, h - s * 0.2, z],
+        ],
+        s * 0.36,
+        s * 0.2,
+        (_, y) => toner('#c9b592', '#fbf2e0', y / Math.max(1, h * 0.6)),
+        7,
+        10
+    );
     b.ror(s * 0.42, s * 0.26, s * 0.18, 14, '#ead8bd', tx, h - s * 0.36, z);
     const g = new T.SphereGeometry(s, 20, 8, 0, TAU, 0, Math.PI * 0.52);
     b.legg(g, c, tx, h - s * 0.42, z, 0, x, 0, [1, 0.62, 1]);
@@ -1855,15 +2074,15 @@ const sopp = (
             v = Math.cos(a) * d,
             y = Math.sqrt(Math.max(0, 1 - u * u - v * v)) * 0.62;
         b.kule(
-            s * 0.13,
+            s * 0.14,
             lys,
             tx + u * s,
             h - s * 0.42 + y * s,
             z + v * s,
+            Math.cos(a) * d,
             0,
-            0,
-            0,
-            [1, 0.45, 1],
+            -Math.sin(a) * d,
+            [1, 0.4, 1],
             1
         );
     }
@@ -1891,7 +2110,7 @@ const sopper = (b: Bygg, ut: Ut) => {
     for (let i = 0; i < 13; i++) {
         const [x, z] = paa(i * 1.31, 3 + (i % 5) * 1.1),
             s = 0.16 + (i % 3) * 0.08;
-        b.ror(s * 0.3, s * 0.36, s * 2, 7, '#f7ecd8', x, s, z).kule(
+        b.ror(s * 0.3, s * 0.36, s * 2, 6, '#f7ecd8', x, s, z).kule(
             s,
             F[i % 2],
             x,
@@ -1965,14 +2184,25 @@ const hengebru = (b: Bygg, ut: Ut) => {
         r = lagTilfeldig(31);
     for (const s of [-1, 1]) {
         const x = s * D;
-        b.ror(2.5, 3.1, H + 2.6, 11, '#a9999c', x, H / 2 - 1.3, 0);
+        b.mal(
+            new T.CylinderGeometry(2.5, 3.1, H + 2.6, 18, 5),
+            (u, y, v) =>
+                toner(
+                    '#8f8189',
+                    '#c0afa9',
+                    0.5 + 0.5 * Math.sin(y * 2.3 + Math.sin(u * 1.4 + v) * 0.8)
+                ),
+            x,
+            H / 2 - 1.3,
+            0
+        );
         for (let i = 0; i < 9; i++) {
             const a = r() * TAU,
                 y = r() * (H - 1),
                 [u, v] = paa(a, 2.55);
-            b.legg(
+            b.mal(
                 berg(i + 7 * (s + 2), 1),
-                i % 2 ? '#b8a8a6' : '#998a92',
+                medMose(i % 2 ? '#b8a8a6' : '#998a92', 0.55),
                 x + u,
                 y,
                 v,
@@ -2068,9 +2298,6 @@ const krystaller = (
     y0 = -0.3
 ) => {
     // Seks sider og en spiss. Lys i kantene.
-    const q = ny().ror(s, s * 0.8, h, 5, f, 0, h / 2, 0);
-    q.legg(new T.ConeGeometry(s, s * 1.5, 6), f, 0, h + s * 0.75, 0);
-    void q;
     const e = new T.CylinderGeometry(s, s * 0.78, h, 6);
     e.translate(0, h / 2, 0);
     const k = new T.ConeGeometry(s, s * 1.7, 6);
@@ -2128,33 +2355,74 @@ const iskjempe = (b: Bygg, ut: Ut) => {
     const I = '#a9c9de',
         I2 = '#8bb1cf',
         I3 = '#d5e8f2';
-    const klump = (n: number, x: number, y: number, z: number, s: P3, c = I, ry = 0, rx = 0) =>
-        b.legg(
-            berg(n, 2, 0.25, 8),
-            (_, h, e) => (h > y + s[1] * 0.62 + Math.sin(e * 3) * 0.1 ? '#f7fbff' : c),
-            x,
-            y,
-            z,
-            rx,
-            ry,
-            0,
-            s
-        );
+    const sno = (c: string) => (x: number, y: number, z: number, n: number) =>
+            toner(c, '#fbfdff', (n - 0.42 + 0.12 * Math.sin(x * 3 + z * 2 + y)) * 4),
+        klump = (n: number, x: number, y: number, z: number, s: P3, c = I, ry = 0, rx = 0) =>
+            b.mal(berg(n, 2, 0.22, 8), sno(c), x, y, z, rx, ry, 0, s);
     // En kjempe som sitter med hendene på knærne, dekket av is.
     klump(1, 0, 1.3, -1.6, [2.6, 2.1, 2.1], I2);
     klump(2, 0, 3.7, -1.7, [2.3, 2.1, 1.7], I);
-    klump(3, 0, 6.2, -1.1, [1.25, 1.3, 1.25], I);
-    b.kule(0.5, I2, 0, 6, 0.15, 0, 0, 0, [0.7, 0.8, 1.1], 1);
+    klump(3, 0, 6.3, -1, [1.5, 1.35, 1.35], I);
+    b.mal(new T.IcosahedronGeometry(0.52, 2), sno(I2), 0, 6.05, 0.42, 0, 0, 0, [0.85, 0.95, 1.15]);
+    for (const s of [-1, 1])
+        b.mal(
+            new T.IcosahedronGeometry(0.4, 1),
+            sno(I2),
+            s * 1.5,
+            6.3,
+            -0.9,
+            0,
+            0,
+            s * 0.3,
+            [0.5, 1.1, 0.8]
+        );
+    // Skjegget er istapper.
+    b.mal(new T.IcosahedronGeometry(0.95, 2), sno(I3), 0, 5.35, -0.05, 0, 0, 0, [1.1, 0.5, 0.6]);
     for (const s of [-1, 1]) {
         klump(4 + s, s * 2.35, 4.6, -1.4, [1.05, 1, 1.05], I2);
-        stang(b, [s * 2.7, 4.4, -1.2], [s * 2.9, 2.9, 0.7], 0.72, 0.58, 10, I);
+        slange(
+            b,
+            [
+                [s * 2.4, 4.7, -1.4],
+                [s * 3.1, 3.7, -0.6],
+                [s * 2.75, 2.75, 1],
+            ],
+            0.82,
+            0.55,
+            sno(I),
+            7,
+            10
+        );
         klump(8 + s, s * 2.5, 2.7, 1.4, [0.8, 0.55, 0.85], I3);
-        stang(b, [s * 1.4, 1.5, -0.6], [s * 2.1, 2, 1.6], 1, 0.82, 10, I2);
-        stang(b, [s * 2.1, 2, 1.7], [s * 2, 0, 2.3], 0.8, 0.7, 10, I);
+        slange(
+            b,
+            [
+                [s * 1.1, 1.2, -1],
+                [s * 1.8, 2.1, 0.6],
+                [s * 2.15, 1.9, 1.9],
+                [s * 2.05, 0.8, 2.3],
+                [s * 2, 0, 2.5],
+            ],
+            1.05,
+            0.72,
+            sno(I2),
+            10,
+            10
+        );
         klump(12 + s, s * 2, 0.25, 2.9, [0.95, 0.6, 1.35], I2);
         // Øynene lyser svakt når det blir mørkt.
-        b.kule(0.17, GLO, s * 0.46, 6.45, -0.02, 0, 0, 0, [1, 0.6, 0.6], 1);
-        b.kule(0.42, I2, s * 0.44, 6.78, -0.1, 0.4, 0, -s * 0.2, [1.2, 0.36, 0.7], 1);
+        b.kule(0.2, GLO, s * 0.6, 6.5, 0.2, 0, 0, 0, [1, 0.62, 0.6], 1);
+        b.mal(
+            new T.IcosahedronGeometry(0.5, 1),
+            sno(I2),
+            s * 0.6,
+            6.85,
+            0.12,
+            0.3,
+            0,
+            -s * 0.22,
+            [1.2, 0.4, 0.75]
+        );
         stolpe(ut, s * 2.05, 1.9, 0.85, -1, 2.3);
         stolpe(ut, s * 2.35, -1.4, 0.8, 2, 5);
         plate(ut, s * 2, 3, 0.95, 0.88);
@@ -2163,13 +2431,13 @@ const iskjempe = (b: Bygg, ut: Ut) => {
     }
     for (let i = 0; i < 9; i++)
         b.kjegle(
-            0.16,
-            0.8 + (i % 3) * 0.35,
+            0.17,
+            0.9 + (4 - Math.abs(i - 4)) * 0.22,
             6,
-            I3,
-            -0.8 + i * 0.2,
-            5.1 - (i % 3) * 0.16,
-            0.05 - Math.abs(i - 4) * 0.05,
+            i % 2 ? I3 : '#eef7fc',
+            -0.88 + i * 0.22,
+            4.95 - (4 - Math.abs(i - 4)) * 0.1,
+            0.2 - Math.abs(i - 4) * 0.07,
             Math.PI
         );
     for (let i = 0; i < 16; i++) {
@@ -2409,16 +2677,46 @@ const runeport = (b: Bygg, ut: Ut) => {
 const trehytte = (b: Bygg, ut: Ut) => {
     const r = lagTilfeldig(19),
         H = 6,
-        BARK = '#86634a';
+        BARK = '#8f6b50',
+        bark = (x: number, y: number, z: number, n: number) =>
+            toner(
+                toner('#6d4f3c', BARK, 0.5 + 0.5 * Math.sin((x + z) * 9 + y * 0.9)).getStyle(),
+                MOSE,
+                n * 0.9 - y * 0.35
+            );
     const tre = (x: number, z: number, h: number, bred: number) => {
-        b.ror(0.62, 1, h + 1.4, 11, BARK, x, h / 2 - 0.7, z);
+        b.mal(new T.CylinderGeometry(0.62, 1, h + 1.4, 16, 4), bark, x, h / 2 - 0.7, z);
         for (let i = 0; i < 6; i++) {
             const [u, v] = paa(i * 1.047, 2);
-            stang(b, [x + u * 0.35, 0.7, z + v * 0.35], [x + u, -0.35, z + v], 0.34, 0.1, 6, BARK);
+            slange(
+                b,
+                [
+                    [x + u * 0.3, 1.5, z + v * 0.3],
+                    [x + u * 0.5, 0.5, z + v * 0.5],
+                    [x + u, -0.3, z + v],
+                ],
+                0.4,
+                0.1,
+                bark,
+                5,
+                6
+            );
         }
         for (let i = 0; i < 5; i++) {
             const [u, v] = paa(i * 1.26 + x, bred * 0.62);
-            stang(b, [x, h - 1.6, z], [x + u, h + 1.1, z + v], 0.36, 0.14, 6, BARK);
+            slange(
+                b,
+                [
+                    [x, h - 2, z],
+                    [x + u * 0.35, h - 0.6, z + v * 0.35],
+                    [x + u, h + 1.1, z + v],
+                ],
+                0.45,
+                0.14,
+                bark,
+                5,
+                7
+            );
         }
         krone(b, r, 11, x, h + 0.6, z, bred, 3.2, ['#4f8a4a', '#6ea552', '#a3cb62']);
         stolpe(ut, x, z, 0.85, -1, h);
@@ -2570,7 +2868,7 @@ const dam = (b: Bygg, ut: Ut) => {
         if (i % 3 === 0) {
             for (let k = 0; k < 6; k++)
                 b.kule(
-                    0.12,
+                    0.13,
                     '#ffb8cf',
                     x + Math.sin(k * 1.05) * 0.12,
                     0.6,
@@ -2579,7 +2877,7 @@ const dam = (b: Bygg, ut: Ut) => {
                     k * 1.05,
                     0,
                     [0.6, 0.4, 1.2],
-                    1
+                    0
                 );
             b.kule(0.08, '#ffe07a', x, 0.66, z);
         }
@@ -2645,10 +2943,10 @@ const blomsterring = (b: Bygg, ut: Ut) => {
                 0.3,
                 k * 1.257,
                 0,
-                [0.75, 0.35, 1.15],
-                1
+                [0.8, 0.35, 1.2],
+                0
             );
-        b.kule(0.075, i % 5 === 2 ? '#e8893a' : '#ffe07a', x + 0.05, h + 0.08, z, 0, 0, 0, 1, 1);
+        b.kule(0.075, i % 5 === 2 ? '#e8893a' : '#ffe07a', x + 0.05, h + 0.08, z, 0, 0, 0, 1, 0);
     }
     for (let i = 0; i < 12; i++) {
         const [x, z] = paa(i * 0.524 + 0.2, 3.9);
