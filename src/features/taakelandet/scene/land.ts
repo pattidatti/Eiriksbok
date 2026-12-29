@@ -267,7 +267,7 @@ const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; 
  f = mix(f, f * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
  float br = max(vSlag.x, stup) + (mid.r - .5) * .55, snoM = 0.;
  if (br > .3) {
-  vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rg * vec2(.02, .11), b2x, b2y).r;
+  vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rg * vec2(.02, .06), b2x, b2y).r;
   vec3 bergF = vBerg.rgb * (.77 + .4 * (mix(smoothstep(.32, .66, lag), lag, borte)) * mykt + (bs.r - .5) * .75 * mykt);
   bergF = mix(bergF, f * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
   f = mix(mix(f, f * vec3(.78, .62, .5), .55 * midt * step(br, .5)), bergF, smoothstep(.42, .58, br));
