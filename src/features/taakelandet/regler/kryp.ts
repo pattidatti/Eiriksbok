@@ -308,7 +308,11 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                 b = naer > 5 ? side * 1.1 : side * 0.3,
                 vx = mal.x - k.x,
                 vz = mal.z - k.z;
-            mot(mal.x + vz * b * 0.5, mal.z - vx * b * 0.5, a.fart);
+            const sx = mal.x + vz * b * 0.5,
+                sz = mal.z - vx * b * 0.5;
+            // Er det vegg ved siden av deg, går den rett på. Ellers ble den stående midt i rommet.
+            if (!o.seer || o.seer(k.x, k.z, sx, sz)) mot(sx, sz, a.fart);
+            else mot(mal.x, mal.z, a.fart);
             break;
         }
         case 'varsel':
