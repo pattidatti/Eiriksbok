@@ -13,7 +13,7 @@
 
 import * as T from 'three';
 import { BILDEVALG, type Bildevalg } from '../bildevalg';
-import { landIPunkt } from '../regler/kart';
+import { bakke, landIPunkt } from '../regler/kart';
 import { bland, jevn, klem } from '../regler/tall';
 import { felles, kvalitet } from './bygg';
 import { rikt } from './grafikkbiter';
@@ -119,6 +119,8 @@ export class Grafikk {
     private tone = new Float32Array(9);
     private land = new Float32Array(6);
     private vent = 0;
+    private lavest = 0;
+    private taakeY = 0;
     private fokusmal = { d: 5, mye: 0 };
     private readonly lysdel: number;
     /** Ledd som er slått av fordi maskinen strever: 1 våt bakke og linse, 2 stråler, 3 kroker. */
@@ -273,6 +275,16 @@ export class Grafikk {
             let sum = 0;
             for (const w of W) sum += w;
             for (let i = 0; i < 6; i++) this.land[i] = sum > 0.01 ? W[i] / sum : i === 2 ? 1 : 0;
+            // Tåka ligger ved føttene dine. Står du på et stup eller svever, ligger den nede i dalen,
+            // ellers ble all lufta under deg full av den.
+            const { x, y, z } = felles.jeg.value;
+            let ned = y;
+            for (let i = 0; i < 6; i++)
+                ned = Math.min(
+                    ned,
+                    bakke(x + Math.cos(i * 1.047) * 80, z + Math.sin(i * 1.047) * 80)
+                );
+            this.lavest = bland(y, ned, jevn(y - ned, 14, 30));
         }
         for (let k = 0; k < 9; k++) {
             let v = 0;
@@ -314,10 +326,11 @@ export class Grafikk {
             .lerp(MOT.set(0.72, 0.62, 1), taake * 0.85 * (1 - natt * 0.4));
         r.taakeF.value.copy(felles.lavfarge.value);
         const lav = felles.lavtaake.value;
+        this.taakeY = bland(this.taakeY, this.lavest, hopp ? 1 : Math.min(1, dt * 1.5));
         r.tettU.value.set(
             (0.0006 + 0.0008 * skog + 0.0006 * lavt + H.regn * 0.0006) * (1 - under),
             (klem(lav.x * 1.5, 0, 0.016) + 0.002 * skog * (0.4 + lavt)) * (1 - under),
-            felles.jeg.value.y + 0.2,
+            this.taakeY + 0.2,
             bland(0.34, 0.12, taake)
         );
         r.mengdeU.value.set(styrke * 1.5, kvalitet.niva > 2 ? 230 : 170);
