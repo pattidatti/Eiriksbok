@@ -37,6 +37,17 @@ export const prove = (m: T.Material, mange = true, skygge?: T.Material | true, g
     if (skygge && skygge !== true) o.customDepthMaterial = skygge;
     return o;
 };
+/** En ting med skjelett, slik kjempene er. */
+export const skjelettprove = (m: T.Material, skygge = true) => {
+    const g = ingenting(3);
+    for (const navn of ['skinIndex', 'skinWeight'])
+        g.setAttribute(navn, new T.Float32BufferAttribute(new Float32Array(12), 4));
+    const o = new T.SkinnedMesh(g, m);
+    o.bind(new T.Skeleton([new T.Bone()]), new T.Matrix4());
+    o.frustumCulled = false;
+    o.castShadow = skygge;
+    return o;
+};
 /** Bare disse tingene, og ingen lys. `compile` går gjennom alt den får. */
 class Utvalg extends T.Object3D {
     private liste: T.Object3D[];

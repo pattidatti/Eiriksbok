@@ -61,7 +61,7 @@ const Bildene = ({ s }: { s: Spill }) => {
                 {!rikt && ' De to fineste trenger et sterkere skjermkort.'}
             </p>
             {ny && (
-                <button type="button" className="hoved" onClick={() => s.byttBilde(valgt)}>
+                <button type="button" className="hoved" onClick={() => s.byttBilde(valgt, true)}>
                     Bytt til {BILDENAVN[valgt][0]}
                 </button>
             )}

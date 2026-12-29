@@ -26,6 +26,8 @@ export class Forberedelser {
     private sjekk = 0;
     private hvil = 0;
     private stille = 0;
+    /** Millisekunder vi tok av forrige bilde. */
+    brukt = 0;
 
     constructor(s: Spill) {
         this.s = s;
@@ -81,13 +83,15 @@ export class Forberedelser {
             this.finnHule();
         }
         const ms = this.tid(dt);
+        this.brukt = 0;
         if (naa < this.hvil) return;
         if (this.hule && !this.hule.bygd) this.byggHule();
         else if (ms && !this.ledig.tomt) this.ledig.steg(ms);
         else if (bok) s.samfunn.kart.tegn(6);
         else return;
         // Tok biten lang tid, får de neste bildene være i fred.
-        this.hvil = naa + (performance.now() - naa) * (bok ? 1.6 : 5);
+        this.brukt = performance.now() - naa;
+        this.hvil = naa + this.brukt * (bok ? 2.6 : 6);
     }
     private finnHule() {
         const { s } = this,

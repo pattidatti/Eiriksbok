@@ -41,6 +41,7 @@ import {
     type Skjelett,
 } from './kjempemodeller';
 import { Myk } from './myk';
+import { skjelettprove } from './forhaand';
 import { erTre } from './natur';
 import { synes } from './syn';
 
@@ -210,6 +211,11 @@ export class Kjempekropp {
         this.boks = k.slag === 'orm' ? 60 : k.hoy * 0.75;
         this.rot.visible = false;
         til.add(this.rot);
+    }
+    prover() {
+        return [this.stoffet, this.forstoff].flatMap((m) =>
+            m ? skjelettprove(m, this.k.slag !== 'hjort') : []
+        );
     }
     /** Setter på huden som passer til avstanden. Svarer nei til den er ferdig laget. */
     private kle(lager: Kjempelager, grov: boolean) {
@@ -638,6 +644,10 @@ export class Kjemper {
         this.taake = new Myk(s.ute, 60, { kant: 0 });
         this.glo = new Myk(s.ute, 40, { lys: true, kant: 0.1 });
         s.ute.add(this.lys.n, this.flekk.n);
+    }
+    /** Det skjermkortet må kunne for å tegne dem, enda ingen har vist seg. */
+    prover() {
+        return this.liste.flatMap((q) => q.prover());
     }
     /** Kan du se den akkurat nå, og hvor langt unna er den? */
     avstand(q: Kjempekropp) {

@@ -10,7 +10,15 @@ import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Leirer } from './leirer';
-import { lagreBilde, nyttForslag, merkFlyttet, minNokkel, slettSpiller } from './lagring';
+import {
+    forTungtBilde,
+    lagreBilde,
+    merkFlyttet,
+    minNokkel,
+    nyttForslag,
+    slettSpiller,
+    valgteSelv,
+} from './lagring';
 import { demp, dempMusikk, lyd, startLyd } from './lyd';
 import { Lydbilde } from './lydbilde';
 import {
@@ -282,7 +290,7 @@ export class Spill {
         g.toneMapping = T.NeutralToneMapping;
         g.toneMappingExposure = 1.02;
         this.maksSkala = [1, 1.6, 1.6, 2][niva_];
-        this.fart = new Fartsvakt({ maks: this.maksSkala, rik: niva_ > 1 });
+        this.fart = new Fartsvakt({ maks: this.maksSkala, rik: niva_ > 1, enkel: !niva_ });
         this.kort = new Kortmaaler(g);
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
         settKvalitet(niva_);
@@ -612,6 +620,7 @@ export class Spill {
         await f.resten([
             ...huleprover(),
             prove(dyrestoff()),
+            ...this.villmark.kjemper.prover(),
             prove(stoff({}, 'mobel')),
             prove(stoff({ transparent: true, depthWrite: false })),
         ]);
@@ -629,8 +638,9 @@ export class Spill {
             (k) => k.t !== 'dod' && Math.hypot(k.x - j.x, k.z - j.z) < d
         );
     }
+    private startet = 0;
     private start() {
-        this.sist = performance.now();
+        this.sist = this.startet = performance.now();
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
             const dt = klem((na - this.sist) / 1000, 0, 0.05);
@@ -725,33 +735,56 @@ export class Spill {
     }
     /** Færre piksler hvis maskinen strever, flere igjen hvis den har godt med krefter. */
     private tilpass(ms: number) {
-        const d = this.fart.maal(ms, this.kort.ms, this.skala, devicePixelRatio, this.naa);
+        if (this.byttTil && this.roligNaa()) return this.byttBilde(this.byttTil);
+        // Mens vi gjør klart resten av landet, går det tregere enn det kommer til å gjøre.
+        if (!this.forhaand?.klart && this.sist - this.startet < 8000) return;
+        const d = this.fart.maal(
+            Math.max(1, ms - this.forbered.brukt),
+            this.kort.ms,
+            this.skala,
+            devicePixelRatio
+        );
         if (!d) return;
         if (Math.abs(d.skala - this.skala) > 0.02) {
             this.skala = d.skala;
             this.passe();
         }
         if (d.spar) this.grafikk.spar();
-        const i = nivaAv(this.bildevalg);
-        // Når vi utvikler, bestemmer adressen bildevalget. Da ville siden lastet seg selv om og om igjen.
-        if (d.ned === 2 && !import.meta.env.DEV)
-            return this.byttBilde(BILDEVALG[Math.max(1, i - 1)]);
-        // Er det fortsatt tregt med få piksler, må noe annet vekk. Neste gang starter spillet enklere.
-        if (d.ned && this.tegner.shadowMap.autoUpdate) {
-            this.tegner.shadowMap.autoUpdate = false;
-            if (i) lagreBilde(BILDEVALG[i - 1]);
-        }
-        const finere = BILDEVALG[i + 1];
+        if (d.nod) this.grafikk.utenSkygger();
+        if (d.ned) this.forTungt(d.ned);
+        const i = nivaAv(this.bildevalg),
+            finere = BILDEVALG[i + 1];
         if (d.opp && finere && (i < 1 || taalerRikt()) && !this.beroring && nyttForslag(finere)) {
             this.foreslaaBilde = finere;
             this.tavle.si('Maskinen din er sterk. Prøv et finere bilde i innstillingene.', 'nyhet');
         }
     }
-    /** Et finere bilde som maskinen ser ut til å tåle. Skjermen kan spørre om eleven vil prøve. */
+    /** Et enklere bilde som venter på at eleven skal stå trygt. */
+    private byttTil: Bildevalg | null = null;
+    private forTungt(ned: 1 | 2) {
+        const enklere = BILDEVALG[nivaAv(this.bildevalg) - 1];
+        forTungtBilde(this.bildevalg);
+        // Har eleven valgt bildet selv, sier vi fra i stedet for å bytte.
+        if (valgteSelv()) {
+            this.foreslaaBilde = enklere;
+            this.tavle.si('Spillet går tregt. Velg et enklere bilde i innstillingene.', 'varsel');
+            return;
+        }
+        // Når vi utvikler, bestemmer adressen bildevalget. Da ville siden lastet seg selv om og om igjen.
+        if (import.meta.env.DEV) return;
+        lagreBilde(enklere);
+        if (ned === 2) this.byttTil = enklere;
+    }
+    private roligNaa() {
+        const { flyr, vindu } = this.tavle.s;
+        return flyr === 'bok' || (!vindu && !this.hule && !this.fiendeNaer(25));
+    }
+    /** Et bilde maskinen ser ut til å tåle bedre. Skjermen kan spørre om eleven vil prøve. */
     foreslaaBilde: Bildevalg | null = null;
     /** Bytter bildevalg. Alt som er bygd, må lages på nytt, så siden lastes en gang til. */
-    byttBilde(v: Bildevalg) {
-        lagreBilde(v);
+    byttBilde(v: Bildevalg, selv = false) {
+        this.byttTil = null;
+        lagreBilde(v, selv);
         if (v === this.bildevalg) return;
         this.lagre?.();
         this.nett?.lagre();

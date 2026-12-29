@@ -103,6 +103,8 @@ export const nyeste = (
 /* ---------- hvor pent bildet er ---------- */
 const BILDE = 'taakelandet:bilde',
     FORSLAG = 'taakelandet:bildeforslag',
+    SELV = 'taakelandet:bildeselv',
+    TAK = 'taakelandet:bildetak',
     /** Det valgene het før det ble fire av dem. */
     GAMLE: Record<string, Bildevalg> = { pent: 'vanlig', raskt: 'enkel' };
 /** Valget eleven har tatt, eller det spillet fant ut forrige gang. */
@@ -114,15 +116,27 @@ export const hentBilde = (): Bildevalg | null => {
         return null;
     }
 };
-export const lagreBilde = (b: Bildevalg) => skriv(BILDE, b);
-/** Hvert forslag om et finere bilde kommer bare én gang. */
-export const nyttForslag = (b: Bildevalg) => {
+/** `selv` er når eleven har valgt det i pausevinduet. Det valget rører spillet ikke. */
+export const lagreBilde = (b: Bildevalg, selv = false) => {
+    skriv(BILDE, b);
+    skriv(SELV, selv ? 'ja' : '');
+};
+const les = (n: string) => {
     try {
-        if (localStorage.getItem(FORSLAG) === b) return false;
+        return localStorage.getItem(n) ?? '';
     } catch {
-        return false;
+        return '';
     }
-    skriv(FORSLAG, b);
+};
+export const valgteSelv = () => les(SELV) === 'ja';
+/** Dette bildet var for tungt for maskinen. Det, og de finere, foreslås ikke igjen. */
+export const forTungtBilde = (b: Bildevalg) => skriv(TAK, b);
+/** Hvert forslag om et finere bilde kommer bare én gang, og aldri om vi vet at det er for tungt. */
+export const nyttForslag = (b: Bildevalg) => {
+    const sagt = les(FORSLAG).split(' '),
+        tak = BILDEVALG.indexOf(les(TAK) as Bildevalg);
+    if (sagt.includes(b) || (tak >= 0 && BILDEVALG.indexOf(b) >= tak)) return false;
+    skriv(FORSLAG, [...sagt, b].join(' ').trim());
     return true;
 };
 

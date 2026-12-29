@@ -31,6 +31,7 @@ import {
     vaatspeil,
     type Ledd,
 } from './grafikkpass';
+import { fartsprove } from './fartsprove';
 import { Kaskader } from './grafikkskygger';
 import type { Himmel } from './himmel';
 import { syn } from './syn';
@@ -71,16 +72,19 @@ export const maskin = (): Maskin => {
 /** Skjermkort laget for spill. Integrerte kort og telefoner er ikke med. */
 const STERKT =
     /RTX|GTX (?:1[06]\d0|9[78]0)|Radeon (?:RX|Pro) ?(?:[5-9]\d{2,3}|Vega)|Radeon RX|Arc(?:\(TM\))? [AB]\d{3}|Apple M\d(?: Pro| Max| Ultra)|Quadro RTX/i;
+/** Millisekunder på fartsprøven. En vanlig bærbar bruker under 1. */
+const FOR_TREGT = 2.2;
 const PROGRAMVARE = /SwiftShader|llvmpipe|Software|Basic Render/i;
 export const taalerRikt = () => maskin().flyt;
 /**
  * Det første valget, før vi vet noe. Forsiktig: heller litt for enkelt enn hakkete.
  * Ultra velges aldri av seg selv, og Høy bare når kortet er laget for spill.
  */
-export const gjettBilde = (m = maskin()): Bildevalg => {
+export const gjettBilde = (m = maskin(), prove = fartsprove): Bildevalg => {
     if (PROGRAMVARE.test(m.kort) || m.kjerner <= 4 || m.minne < 4) return 'enkel';
     if (m.flyt && !m.finger && STERKT.test(m.kort) && m.kjerner >= 6) return 'hoy';
-    return 'vanlig';
+    // Kortet og kjernene sier ikke alt. Mange skolemaskiner er tregere enn de ser ut til.
+    return prove() > FOR_TREGT ? 'enkel' : 'vanlig';
 };
 
 const W = new Float32Array(6),
@@ -245,6 +249,23 @@ export class Grafikk {
         if (!this.rik || this.spart > 2) return false;
         this.spart++;
         return true;
+    }
+    /**
+     * Siste utvei på Enkel. Lyset beholder skyggekartet sitt, for uten det måtte hvert program lages på nytt.
+     * Vi visker det bare ut, og tegner det aldri mer.
+     */
+    utenSkygger() {
+        const g = this.tegner,
+            kart = this.himmel.sol.shadow.map;
+        g.shadowMap.autoUpdate = false;
+        if (!kart) return;
+        const farge = g.getClearColor(new T.Color()),
+            a = g.getClearAlpha();
+        g.setRenderTarget(kart);
+        g.setClearColor('#ffffff', 1);
+        g.clear();
+        g.setClearColor(farge, a);
+        g.setRenderTarget(null);
     }
     /** Alt må tegnes på nytt når eleven har flyttet seg langt på en gang. */
     hopp() {
