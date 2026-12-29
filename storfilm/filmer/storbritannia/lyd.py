@@ -76,7 +76,7 @@ F.sus(400, 5000, .010, (A[24] - .5, 0), (A[24], 1), (O(24, 'men'), 1), (O(24, 'k
 klikk(A[25] + .4, .04); glid(A[25] + .5, 700, 90, 1.1, .02); bank(O(25, 'stopper'), 2.4); F.dunk(O(25, 'alt'), .10, 60, 24, 2.4); [damp(O(25, 'stopper') + .4 + i * .5, .012 / (i + 1)) for i in range(3)]; n(E[25] + .8, 1.8, CEL, 'D2', 24)
 stempel(A[26] - .5, .08); damp(A[26] - .3, .03)
 # 26-27
-groove(A[26], O(26, 'det', 1) - .1, ['Bm', 'G', 'A'], 48, 1, PIZZ, 22); bip(O(26, 'idé') - .1, 1175, .014, .2); [n(O(26, 'det', 1) + .1 + i * .11, .5, VIB, x, 58) for i, x in enumerate(FIG)]; bank(O(26, 'geni') + .1, 1.2); groove(O(26, 'det', 1), A[27] - .1, ['G', 'A', 'Bm', 'D'], 54, 1, CHIP, 32); mel(O(26, 'det', 1), B * .9, FELE, TEMA, 56); bip(O(26, 'sted'), 880, .012, .12)
+groove(A[26], O(26, 'det', 1) - .1, ['Bm', 'G', 'A'], 48, 1, PIZZ, 22); bip(O(26, 'idé') - .1, 1175, .014, .2); [n(O(26, 'det', 1) + .1 + i * .11, .5, VIB, x, 58) for i, x in enumerate(FIG)]; bank(O(26, 'idé') + .2, 1.2); groove(O(26, 'det', 1), A[27] - .1, ['G', 'A', 'Bm', 'D'], 54, 1, CHIP, 32); mel(O(26, 'det', 1), B * .9, FELE, TEMA, 56); bip(O(26, 'sted'), 880, .012, .12)
 groove(A[27], O(27, 'hva') - .1, ['G', 'D', 'A'], 48, 1, VIB, 28); [bip(O(27, 'kan') + i * .13, 440 + 60 * i, .009, .08) for i in range(6)]; t = O(27, 'hva'); groove(t, SL - 2.6, ['Bm', 'G', 'A'], 50, 1, PIZZ, 30); [n(t + i * .22, .4, VIB, x, 58) for i, x in enumerate(FIG[:5])]; mel(E[27] - .4, B * .95, FELE, 'F#5:.5 E5:.5 D5:1 B4:.5 A4:.5', 52); n(SL - 2.7, 2.6, SLO, 'D3 A3 D4 F#4', 38); n(SL - 2.7, 2.4, VIB, 'D5 A5', 56); n(SL - 2.7, 2.4, EBA, 'D2', 58)
 mus = F.orkester(sys.argv[2])
 for k, (p, niv, pan) in EGNE.items(): M.PROG[k], M.NIV[k], M.PAN[k] = p, niv, pan
