@@ -18,6 +18,7 @@ import { bland, jevn, klem, vinkel } from '../regler/tall';
 import { Baat, SETE } from '../scene/baat';
 import { Brygge, KANT, KAPTEIN, LIGGER, PLASS } from '../scene/brygga';
 import { drei, nyRolle, type Figur } from '../scene/figur';
+import { navngi } from '../scene/navnelapper';
 import type { Bruk, Spill } from '../spill';
 import { villyd } from '../villyd';
 
@@ -115,7 +116,11 @@ export class Baatturen {
         ])
             s.natur.rydd(x, z, 4.5);
         this.baat = new Baat(s.ute, s.hoy);
-        this.vilja = nyRolle('kaptein');
+        this.vilja = navngi(nyRolle('kaptein'), {
+            id: 'kaptein',
+            navn: 'Vilja',
+            rolle: 'Kaptein',
+        });
         this.fortoy();
         s.by.lykter.push(this.brygge.lykt, this.lykt);
         const trykk = () => this.vilVidere();
