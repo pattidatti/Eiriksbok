@@ -159,9 +159,14 @@ const nyStat = (fro: number): Verdensstat => ({
 
 const vestfor = (by: string) => VEST_FOR_SUNDET.includes(by);
 
+/** Dagen på året en ny verden begynner, fra 0 til 1. */
+const VAAR = 0.17;
+
 export class Verden extends Sild {
     constructor(lagret?: Tilstand, fro = 1) {
         super(lagret ?? { ...nyTilstand(), verden: nyStat(fro) });
+        // Verdenen begynner om våren, så det første eleven ser, er en grønn by
+        if (!lagret) this.s.tid = this.s.kapTid = TALL.aar * VAAR;
         for (const b of this.byer) this.tilStorby(b);
         this.v.rivaler ??= nyeRivaler();
         this.v.faktorer ??= [];
@@ -838,8 +843,14 @@ export class Verden extends Sild {
         this.v.hoppet = true;
         this.nyeByer();
         const sett = (by: string, slag: Byggslag[]) =>
-            slag.forEach((x, i) => {
-                s.byer[by].tomter[i] = { slag: x, trinn: 1, del: null, mangler: [], stille: 0 };
+            slag.forEach((x) => {
+                s.byer[by].tomter[this.besteTomt(by, x)] = {
+                    slag: x,
+                    trinn: 1,
+                    del: null,
+                    mangler: [],
+                    stille: 0,
+                };
             });
         sett('lubeck', ['hogst', 'bokker', 'lager']);
         sett('luneburg', ['saltverk']);
@@ -850,7 +861,7 @@ export class Verden extends Sild {
         this.koble('land', 'lubeck', 'hamburg');
         s.mark = 500;
         s.startet = true;
-        s.tid = TALL.aar;
+        s.tid = TALL.aar * (1 + VAAR);
         s.byer.lubeck.nivaa = 1;
         this.nyeTomter(s.byer.lubeck);
         this.hendelser = [];

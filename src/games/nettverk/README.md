@@ -363,14 +363,17 @@ mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger 
 - **Kameraet er elevens** etter starten. Rådene peker, men flytter aldri kartet. Bare en ny by henter kameraet.
 - **Langt ute** blir veiene til handelsårer, tykkere jo mer som går der, og farkostene skjules.
 
-### Storbyene (etappe 2a, Lübeck først)
+### Storbyene (etappe 2a)
 
-Lübeck er en hel by i liten skala: 18 tomter i fem bydeler, rundt 280 hus som kommer ett for ett, og fem store byggverk.
-De andre 18 byene bruker fortsatt de gamle bykartene (`byPlaner.ts`), og det gjør hele reisen også.
+Alle 19 byene er hele byer i liten skala: opptil 18 tomter i fem bydeler, 150 til 280 hus som kommer ett for ett, og store
+byggverk. Lübeck er tegnet for hånd. De andre 18 lages av en oppskrift i `storbyer.ts`. Reisen bruker fortsatt de gamle
+bykartene (`byPlaner.ts`).
 
 | Fil i `verden/` | Hva |
 |---|---|
 | `storby.ts` | Reglene: bydeler, hvilke tomter som åpner når, hva som passer hvor, og byggverkene (`VERK`) |
+| `storbyer.ts` | Oppskriftene for de 18 byene: form, bydeler, byggverk med navn og tekst, farger og hustyper |
+| `kart/storbyer.json` | Tomtene og plassene til byggverkene. Laget av `npx tsx scripts/nettverk-storbyer.mts [by]`, ikke rediger |
 | `storbyPlan.ts` | Kartet: elver, gater, bru, kai, mur og port |
 | `storbyTegn.ts` | `Bybilde` maler byen, og husene, byggverkene, folkene og dyrene tegnes her |
 | `storbyScene.ts` | Kameraet i byen, trykk på tomter og byggverk, og alt som rører seg |
@@ -378,8 +381,24 @@ De andre 18 byene bruker fortsatt de gamle bykartene (`byPlaner.ts`), og det gj�
 - **Stedet betyr noe.** Skog og åker ligger utenfor muren, bryggeri og salteri gir mer ved vannet, og naboer som lager
   noe for hverandre gir mer. En smie tett på andre bygg kan ta fyr. `grunner()` gir teksten eleven ser.
 - **Byggverk** tar flere år og går dobbelt så fort når det er ved på lageret.
-- **Ny storby:** legg den i `STORBYER`, `STORPLAN` og `VERKSTED`. Gamle lagrede verdener flyttes over av `tilStorby`.
+- **Ny storby eller endret oppskrift:** rediger `storbyer.ts`, kjør `scripts/nettverk-storbyer.mts` (omtrent 10 sekunder), og så
+  `npx vitest run src/games/nettverk/verden/storbyer.test.ts`. Gamle lagrede verdener flyttes over av `tilStorby`.
 - **Fart:** bakken er det dyre. `Bybilde` har byen ferdig om sommeren og om vinteren, `bredBakke` har den i skjermstørrelse
   med kant rundt, og `bakkeISkjermen` har den helt ferdig når kameraet står stille. Ett nytt hus maler bare sin egen bit.
   Tegn aldri noe over hele skjermen i `tegnBykart` uten å måle. Målt med fire ganger tregere maskin: rundt 50
   bilder i sekundet inne i byen, 23 til 28 mens den dras, og rundt 23 mens kameraet flyr inn.
+
+### De andre handelshusene og hjelperne (etappe 2b)
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `rival.ts` | Fem handelshus med hvert sitt lynne: når de kommer, hva de kjøper, og det eleven kan gjøre med dem |
+| `rivalregi.ts` | Hendelsene med dem: ankomst, veddemål, rykter, lån. De ligger i den samme lista som resten (`HENDELSER`) |
+| `faktor.ts` | Hjelperne: fire regioner, og hva de har lov til å gjøre |
+
+- **Et hus er en tomt** med bygget `rivalhus`. `rivalfeil()` sjekker at tomtene og lista over hus stemmer, og robotene kjører den.
+- **Skipene deres** er bare en plass på en vei (`skip.d`). Når de er framme, faller prisen på varen de selger. De tar aldri den
+  siste ledige tomta i en by.
+- **Eleven kan** kjøpe huset, lage en avtale på tre år eller starte en krig om prisene. Et hus som gir opp, kan komme igjen senere.
+- **Hjelperne** bruker rådgiveren (`tiltak()` i `raad.ts`) for sin region, og høyst en femdel av pengene på én ting.
+- **Nytt handelshus:** ett innslag i `HUSENE` og ett ansikt `r-<id>` i `folkTegn.ts`. Alle hendelsene virker da med en gang.

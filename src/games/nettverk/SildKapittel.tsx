@@ -513,7 +513,7 @@ function Lager(p: {
                 )}
                 {tett && (
                     <ul
-                        className={`mt-1 grid gap-y-1 ${staaende ? 'grid-cols-4 gap-x-4 sm:grid-cols-6' : 'grid-cols-2 gap-x-3'}`}
+                        className={`mt-1 grid gap-y-1 ${staaende ? 'grid-cols-4 gap-x-3 sm:grid-cols-6' : 'grid-cols-2 gap-x-3'}`}
                     >
                         {by.lager.map((x) => (
                             <li key={x.vare}>
@@ -529,7 +529,7 @@ function Lager(p: {
                                     {x.antall}
                                     {x.kjoper !== null && (
                                         <span
-                                            className={`ml-auto text-sm font-bold ${x.sperret ? 'text-[#a01414] line-through' : 'text-[#17653a]'}`}
+                                            className={`ml-auto whitespace-nowrap text-sm font-bold ${x.sperret ? 'text-[#a01414] line-through' : 'text-[#17653a]'}`}
                                         >
                                             <Pil pil={x.pil} />
                                             {x.kjoper}

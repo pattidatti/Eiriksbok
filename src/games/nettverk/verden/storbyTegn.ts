@@ -55,6 +55,9 @@ export interface Hus {
     snu: number;
 }
 
+/** Husene og trærne males i så mange omganger, så ingen av dem stanser spillet. */
+const BITER = 24;
+
 export class Bybilde {
     readonly l: HTMLCanvasElement;
     /** Den samme byen med snø, skumring og lys i vinduene. */
@@ -130,9 +133,9 @@ export class Bybilde {
                 this.c.restore();
             }
         );
-        for (let i = 0; i < 6; i++)
+        for (let i = 0; i < BITER; i++)
             this.jobber.push(() => {
-                const n = Math.ceil(this.ting.length / 6);
+                const n = Math.ceil(this.ting.length / BITER);
                 for (const t of this.ting.slice(i * n, i * n + n))
                     if (!t.vis || t.vis(this)) t.mal(this.c);
             });

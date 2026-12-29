@@ -327,15 +327,15 @@ export function vann(c: C, plan: Byplan, u: Flate, r: R) {
     jevn.addColorStop(1, plan.vann[1]);
     f.fillStyle = jevn;
     f.fillRect(0, 0, w, h);
-    // Det motsatte av vannet kaster et lyst skjær inn over kanten
-    const motsatt = lerret(w, h);
+    // Det motsatte av vannet kaster et lyst skjær inn over kanten. Skjæret er uklart uansett, så det
+    // males i en firedel av størrelsen. Det går ti ganger fortere
+    const [lw, lh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
+    const motsatt = lerret(lw, lh);
     const o = motsatt.getContext('2d')!;
     o.fillStyle = '#000';
-    o.fillRect(0, 0, w, h);
+    o.fillRect(0, 0, lw, lh);
     o.globalCompositeOperation = 'destination-out';
-    o.drawImage(flate, 0, 0);
-    // Skjæret er uklart uansett, så det males i en firedel av størrelsen. Det går ti ganger fortere
-    const [lw, lh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
+    o.drawImage(flate, 0, 0, lw, lh);
     const skjaer = lerret(lw, lh);
     const s = skjaer.getContext('2d')!;
     for (const [blur, a] of [
@@ -345,7 +345,7 @@ export function vann(c: C, plan: Byplan, u: Flate, r: R) {
         s.shadowColor = `rgba(238,248,228,${a})`;
         s.shadowBlur = (blur * m.a) / 4;
         s.shadowOffsetX = lw * 2;
-        s.drawImage(motsatt, -lw * 2, 0, lw, lh);
+        s.drawImage(motsatt, -lw * 2, 0);
     }
     f.globalCompositeOperation = 'source-atop';
     f.drawImage(skjaer, 0, 0, w, h);

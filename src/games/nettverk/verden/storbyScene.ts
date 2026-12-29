@@ -361,6 +361,19 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const bilde = this.bybildet(id);
         if (bilde.ferdig || bilde.steg()) this.maleKo.shift();
     }
+    /** Når kartet ligger stille, males byen midt på skjermen, så den er klar når eleven vil inn. */
+    protected override etterBilde() {
+        super.etterBilde();
+        if (this.innMaal || this.maleKo.length || this.roligSiden < 2.5 || this.zoomNaa < 0.95)
+            return;
+        const { x, y } = this.fraSkjerm(0.5, 0.5);
+        const langt = (b: Punkt) => Math.hypot(b.x - x, b.y - y);
+        const by = this.spill.byer
+            .filter((b) => STORPLAN[b.id])
+            .map((b) => ({ id: b.id, l: langt(this.spill.kart.by(b.id)) }))
+            .reduce((a, b) => (b.l < a.l ? b : a));
+        if (by.l < 260 && !this.bybilder.get(by.id)?.ferdig) this.maleKo.push(by.id);
+    }
     protected override hentBykart(id: string) {
         return STORPLAN[id] ? this.bybildet(id).helt().l : super.hentBykart(id);
     }
