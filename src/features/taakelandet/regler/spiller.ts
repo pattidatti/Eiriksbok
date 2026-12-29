@@ -88,7 +88,8 @@ export type Sted =
     | 'benk'
     | 'monster'
     | 'grotte'
-    | 'teig';
+    | 'teig'
+    | 'ledig';
 export type Maal = {
     id: string;
     tekst: string;
@@ -121,7 +122,7 @@ export const MAAL: Maal[] = [
     til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste', ['skjote', 'teig']),
     til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng', ['skjote', 'teig']),
     til('skjote', 'Åpne kista på enga', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
-    til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1),
+    til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
     til('hogg', 'Hogg tre trær', 'oks0', 'hogd', 3, 'tre'),
     til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),
     til('seng', 'Lag deg ei seng', 'bygg:seng', 'bygd:seng', 1, 'teig'),

@@ -8,12 +8,17 @@ type V3 = [number, number, number];
 /** Hvor en form står: plass, dreining og størrelse. */
 type Sted = Parameters<Bygg['legg']> extends [T.BufferGeometry, Farge, ...infer R] ? R : never;
 
+/** Når denne er på, lager alle formene under seg med omtrent en tredel av trekantene. */
+export const GROV = { paa: false };
+const kant = (n: number, minst = 5) =>
+    GROV.paa ? Math.max(Math.min(n, minst), Math.round(n * 0.55)) : n;
+
 /** Dreid form, som på en dreiebenk. `profil` er [radius, høyde] nedenfra og opp. */
 export const dreid = (b: Bygg, profil: [number, number][], n: number, f: Farge, ...r: Sted) =>
     b.legg(
         new T.LatheGeometry(
             profil.map(([a, y]) => new T.Vector2(Math.max(a, 0.0001), y)),
-            n
+            kant(n)
         ),
         f,
         ...r
@@ -36,7 +41,9 @@ export const ball = (
     d = 1
 ) =>
     b.legg(
-        new T.SphereGeometry(r, d > 1 ? 10 : d ? 7 : 5, d > 1 ? 7 : d ? 5 : 3),
+        GROV.paa
+            ? new T.SphereGeometry(r, [4, 5, 8][Math.min(2, d)], [2, 4, 5][Math.min(2, d)])
+            : new T.SphereGeometry(r, d > 1 ? 10 : d ? 7 : 5, d > 1 ? 7 : d ? 5 : 3),
         f,
         x,
         y,
@@ -48,7 +55,7 @@ export const ball = (
     );
 /** Avlang form med runde ender, langs y. */
 export const kapsel = (b: Bygg, r: number, l: number, f: Farge, ...q: Sted) =>
-    b.legg(new T.CapsuleGeometry(r, l, 2, 7), f, ...q);
+    b.legg(new T.CapsuleGeometry(r, l, GROV.paa ? 1 : 2, GROV.paa ? 5 : 7), f, ...q);
 /** En rund stang mellom to punkter. */
 export const stang = (b: Bygg, a: V3, c: V3, r0: number, r1: number, f: Farge, n = 6) => {
     const d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
@@ -58,7 +65,7 @@ export const stang = (b: Bygg, a: V3, c: V3, r0: number, r1: number, f: Farge, n
             'YXZ'
         );
     return b.legg(
-        new T.CylinderGeometry(r1, r0, l, n),
+        new T.CylinderGeometry(r1, r0, l, kant(n, 4), 1, GROV.paa),
         f,
         (a[0] + c[0]) / 2,
         (a[1] + c[1]) / 2,
@@ -77,7 +84,7 @@ export const ring = (
     bue = Math.PI * 2,
     n = 14,
     ...q: Sted
-) => b.legg(new T.TorusGeometry(r, tykk, 4, n, bue), f, ...q);
+) => b.legg(new T.TorusGeometry(r, tykk, GROV.paa ? 3 : 4, kant(n, 6), bue), f, ...q);
 /** Et rør gjennom noen punkter: haler, tau, greiner og horn. Tykkelsen går fra `r0` til `r1`. */
 export const slange = (
     b: Bygg,
@@ -86,18 +93,22 @@ export const slange = (
     r1: number,
     f: Farge,
     n = 8,
-    kant = 6,
+    sider = 6,
     ...q: Sted
 ) => {
+    if (GROV.paa) {
+        n = Math.max(2, Math.round(n * 0.6));
+        sider = Math.max(3, Math.round(sider * 0.65));
+    }
     const k = new T.CatmullRomCurve3(p.map((v) => new T.Vector3(...v))),
-        g = new T.TubeGeometry(k, n, 1, kant, false),
+        g = new T.TubeGeometry(k, n, 1, sider, false),
         a = g.attributes.position,
         c = new T.Vector3();
     for (let i = 0; i <= n; i++) {
         k.getPointAt(i / n, c);
         const r = r0 + (r1 - r0) * (i / n);
-        for (let j = 0; j <= kant; j++) {
-            const m = i * (kant + 1) + j;
+        for (let j = 0; j <= sider; j++) {
+            const m = i * (sider + 1) + j;
             a.setXYZ(
                 m,
                 c.x + (a.getX(m) - c.x) * r,
@@ -112,13 +123,19 @@ export const slange = (
 export const lokk = (b: Bygg, r: number, h: number, f: Farge, ...q: Sted) =>
     dreid(
         b,
-        [
-            [r * 0.45, -r * 0.55],
-            [r, 0],
-            [r * 0.72, h * 0.5],
-            [0, h],
-        ],
-        5,
+        GROV.paa
+            ? [
+                  [r * 0.5, -r * 0.5],
+                  [r, h * 0.12],
+                  [0, h],
+              ]
+            : [
+                  [r * 0.45, -r * 0.55],
+                  [r, 0],
+                  [r * 0.72, h * 0.5],
+                  [0, h],
+              ],
+        GROV.paa ? 4 : 5,
         f,
         ...q
     );
@@ -130,6 +147,8 @@ export const toy = (
     form: (u: number, v: number) => V3,
     f: Farge
 ) => {
+    nu = kant(nu, 3);
+    nv = kant(nv, 3);
     const p: number[] = [],
         ix: number[] = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...form(i / nu, j / nv));

@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { klem } from '../regler/tall';
 import { fro, ny, type Bygg } from './bygg';
-import { ball, dreid, kapsel, lokk, ring, slange, stang, toy } from './former';
+import { GROV, ball, dreid, kapsel, lokk, ring, slange, stang, toy } from './former';
 
 const LAER = '#7a5136',
     LAER2 = '#5c3b28',
@@ -281,7 +281,7 @@ const vest2 = () => {
 /* ---------- hodet ---------- */
 const hode = () => {
     const b = ny(),
-        g = new T.SphereGeometry(0.262, 14, 10),
+        g = new T.SphereGeometry(0.262, GROV.paa ? 9 : 14, GROV.paa ? 7 : 10),
         p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
         const u = p.getY(i) / 0.262,
@@ -388,7 +388,7 @@ const bryn = (b: Bygg, vipp = 0.12) => {
 /** Hetta av hår som all frisyrene bygger på. */
 const hette = (b: Bygg, ned = 1.6, vipp = -0.52) =>
     b.legg(
-        new T.SphereGeometry(0.284, 14, 7, 0, Math.PI * 2, 0, ned),
+        new T.SphereGeometry(0.284, GROV.paa ? 9 : 14, GROV.paa ? 5 : 7, 0, Math.PI * 2, 0, ned),
         '!#ffffff',
         0,
         0.29,
@@ -762,11 +762,11 @@ const kappe = () => {
     return ball(b, 0.03, GULL, 0, -0.01, 0.135, 0, 0, 0, [1, 1, 0.6], 2);
 };
 const ryggsekk = () => {
-    const b = ny().fas(0.05);
+    const b = ny().fas(GROV.paa ? 0 : 0.05);
     b.boks(0.36, 0.4, 0.2, '!#ffffff', 0, 0.36, -0.285, 0.06);
-    b.fas(0.03).boks(0.385, 0.17, 0.225, LAER, 0, 0.505, -0.285, 0.06);
+    b.fas(GROV.paa ? 0 : 0.03).boks(0.385, 0.17, 0.225, LAER, 0, 0.505, -0.285, 0.06);
     b.boks(0.19, 0.15, 0.08, '!#efe2d4', 0, 0.255, -0.405, 0.06);
-    b.fas(0.012)
+    b.fas(GROV.paa ? 0 : 0.012)
         .boks(0.05, 0.17, 0.03, LAER2, 0.09, 0.42, -0.405, 0.06)
         .boks(0.05, 0.17, 0.03, LAER2, -0.09, 0.42, -0.405, 0.06);
     for (const s of [-1, 1]) {
@@ -1093,7 +1093,7 @@ const fiskestang = () => {
     return b;
 };
 const hammer = () => {
-    const b = skaft(ny(), 0.5, 0.026).fas(0.02);
+    const b = skaft(ny(), 0.5, 0.026).fas(GROV.paa ? 0 : 0.02);
     b.boks(0.1, 0.24, 0.12, '#7d8498', 0, 0, 0.5).boks(
         0.115,
         0.05,
@@ -1279,12 +1279,16 @@ const SKYGGE: Partial<Record<Figurdel, number>> = {
     maske: 0.1,
     fjern: 0.25,
 };
-let ferdige: Record<Figurdel, T.BufferGeometry> | null = null;
-/** Alle delene, bygd én gang. */
-export const figurdeler = () => {
-    if (ferdige) return ferdige;
+const ferdige: (Record<Figurdel, T.BufferGeometry> | undefined)[] = [];
+/** Alle delene, bygd én gang. Den grove utgaven har en tredel av trekantene. */
+export const figurdeler = (grov = false) => {
+    const nr = grov ? 1 : 0;
+    if (ferdige[nr]) return ferdige[nr];
     fro(41);
-    return (ferdige = Object.fromEntries(
+    GROV.paa = grov;
+    const d = Object.fromEntries(
         Object.entries(DELER).map(([k, f]) => [k, f().geo(SKYGGE[k as Figurdel] ?? 0.12)])
-    ) as Record<Figurdel, T.BufferGeometry>);
+    ) as Record<Figurdel, T.BufferGeometry>;
+    GROV.paa = false;
+    return (ferdige[nr] = d);
 };

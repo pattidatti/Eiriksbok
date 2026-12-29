@@ -404,6 +404,25 @@ export class Samfunn {
         }
         s.tavle.sett({ tips: this.tips && `Teigen: ${this.tips}` });
     }
+    private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
+    /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
+    ledig() {
+        if (this.kanSettes) return null;
+        const { x, z } = this.s.jeg,
+            m = this.letesist;
+        if (Math.hypot(m.x - x, m.z - z) < 9 && m.n === this.alleTeiger.length) return m.p;
+        this.letesist = { x, z, n: this.alleTeiger.length, p: null };
+        for (let d = 10; d < 500 && !this.letesist.p; d += 9)
+            for (let a = 0; a < 6.28; a += 9 / d) {
+                const X = Math.round(x + Math.sin(a) * d),
+                    Z = Math.round(z + Math.cos(a) * d);
+                if (Math.hypot(X, Z) < BYRADIUS + 16 || hvorforIkke(X, Z, this.alleTeiger))
+                    continue;
+                this.letesist.p = { x: X, z: Z };
+                break;
+            }
+        return this.letesist.p;
+    }
     /** Tjeneren har noe nytt om teigen din. */
     minTeig(t: Teig) {
         const g = this.s.sp.teig;

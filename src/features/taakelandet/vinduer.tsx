@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { FERDIKON, useSpill } from './brukspill';
+import { lagreBilde } from './lagring';
 import { demp, lyd } from './lyd';
 import { LITT, belonninger } from './regler/evner';
 import { niva } from './regler/spiller';
@@ -597,6 +598,18 @@ const Meny = ({ s }: Felles) => {
                     }}
                 >
                     {t.demp ? 'Slå på lyden' : 'Slå av lyden'}
+                </button>
+                <button
+                    type="button"
+                    title={s.hoy ? 'Går det tregt? Prøv denne.' : 'For raske maskiner'}
+                    onClick={() => {
+                        s.lagre?.();
+                        s.nett?.lagre();
+                        lagreBilde(s.hoy ? 'raskt' : 'pent');
+                        location.reload();
+                    }}
+                >
+                    {s.hoy ? 'Enklere bilde, raskere spill' : 'Finere bilde'}
                 </button>
                 <a href="/spill" onClick={() => s.lagre?.()}>
                     Avslutt og lagre

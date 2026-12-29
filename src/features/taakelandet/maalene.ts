@@ -61,6 +61,8 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return benk('arbeidsbenk');
         case 'grotte':
             return DALGROTTA;
+        case 'ledig':
+            return s.samfunn.ledig();
         case 'teig':
             return s.sp.teig && !s.bygging.hjemme ? skiltet(s.sp.teig) : null;
         case 'monster': {
