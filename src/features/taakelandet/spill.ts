@@ -543,7 +543,9 @@ export class Spill {
         }
         if (d.spar) this.grafikk.spar();
         const i = nivaAv(this.bildevalg);
-        if (d.ned === 2) return this.byttBilde(BILDEVALG[Math.max(1, i - 1)]);
+        // Når vi utvikler, bestemmer adressen bildevalget. Da ville siden lastet seg selv om og om igjen.
+        if (d.ned === 2 && !import.meta.env.DEV)
+            return this.byttBilde(BILDEVALG[Math.max(1, i - 1)]);
         // Er det fortsatt tregt med få piksler, må noe annet vekk. Neste gang starter spillet enklere.
         if (d.ned && this.tegner.shadowMap.autoUpdate) {
             this.tegner.shadowMap.autoUpdate = false;
