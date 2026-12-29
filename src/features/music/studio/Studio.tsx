@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Target } from 'lucide-react';
 import { stop } from './actions';
 import { BlockPanel } from './blocks/BlockPanel';
 import { resetBlocks } from './blocks/place';
@@ -8,6 +8,10 @@ import { ClipPanel } from './ClipPanel';
 import { DeviceView } from './DeviceView';
 import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
 import { stopPlayback, patchOf } from './engine';
+import { ArrangeDialog } from './ArrangeDialog';
+import { MissionDialog, MissionStrip, TaskStrip } from './MissionStrip';
+import { FollowDialog } from './FollowDialog';
+import { EffectPicker } from './EffectPicker';
 import { drag } from './hooks';
 import { allUp, disconnectMidi, keyUp } from './keyboard';
 import { KeysPanel } from './KeysPanel';
@@ -48,6 +52,9 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const message = useStudio((s) => s.message);
     const tip = useTip(project);
     const menu = useStudio((s) => s.menu);
+    const mission = useStudio((s) => s.mission !== null);
+    const sheet = useStudio((s) => s.sheet);
+    const picker = useStudio((s) => s.picker);
     const renaming = useStudio((s) => s.renaming);
     const clipId = useStudio((s) => s.clipId);
     const layout = useLayoutKind();
@@ -113,14 +120,24 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
         if (get().mode === 'opptak') stop();
         else onClose();
     };
+    const strips = (
+        <>
+            <MissionStrip project={project} />
+            <TaskStrip project={project} />
+        </>
+    );
     const song =
         view === 'rute' ? (
             <>
                 <SessionView project={project} />
-                <Tips project={project} />
+                {strips}
+                {!mission && <Tips project={project} />}
             </>
         ) : (
-            <Timeline project={project} />
+            <>
+                <Timeline project={project} />
+                {strips}
+            </>
         );
     const bar = {
         project,
@@ -199,9 +216,16 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                                     )}
                                     <button
                                         type="button"
+                                        onClick={() => set({ sheet: { id: 'oppdrag' } })}
+                                        className="focus-ring ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-under font-bold text-blekk hover:bg-valgt"
+                                    >
+                                        <Target className="size-4" /> Oppdrag
+                                    </button>
+                                    <button
+                                        type="button"
                                         aria-label={panel ? 'Skjul verktøyene' : 'Vis verktøyene'}
                                         onClick={() => set({ panel: panel ? null : 'klosser' })}
-                                        className="focus-ring ml-auto grid size-7 place-items-center rounded-full text-blekk hover:bg-valgt"
+                                        className="focus-ring grid size-7 place-items-center rounded-full text-blekk hover:bg-valgt"
                                     >
                                         {panel ? (
                                             <ChevronDown className="size-5" />
@@ -219,7 +243,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                     </div>
                 </>
             )}
-            {message && !tip && (
+            {message && (mission || !tip) && (
                 <p
                     role="alert"
                     className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 bg-blekk px-6 py-3 text-center text-white shadow-lg ${compact ? 'bottom-32 w-max max-w-[92%] rounded-rad' : panel ? 'top-14 rounded-full' : 'bottom-12 rounded-full'}`}
@@ -227,7 +251,17 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                     {message}
                 </p>
             )}
+            {sheet?.id === 'form' && <ArrangeDialog project={project} />}
+            {sheet?.id === 'oppdrag' && <MissionDialog project={project} />}
+            {sheet?.id === 'etter' && <FollowDialog project={project} at={sheet} />}
             {menu && <Menu {...menu} />}
+            {picker && (
+                <EffectPicker
+                    key={`${picker.owner}/${picker.replace}/${picker.index}`}
+                    project={project}
+                    at={picker}
+                />
+            )}
             {renaming && <RenameDialog {...renaming} />}
             {dialog === 'ned' && <ExportDialog project={project} onClose={() => setDialog(null)} />}
             {dialog === 'hjelp' && <HelpDialog onClose={() => setDialog(null)} />}

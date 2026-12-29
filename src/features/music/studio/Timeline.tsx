@@ -8,13 +8,14 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { LocateFixed, ScanSearch, ZoomIn, ZoomOut } from 'lucide-react';
-import { emptyClip, moveSelection, putClip, scenesToTimeline, seek, selectClip } from './actions';
+import { emptyClip, moveSelection, putClip, seek, selectClip } from './actions';
 import { ClipView } from './ClipView';
 import { CurveLane } from './CurveLane';
 import { dropItem } from './dnd';
 import { heardBeat } from './engine';
 import { drag, usePlayhead } from './hooks';
-import { clipMenu, emptyMenu } from './menus';
+import { energyAt } from './arrange';
+import { markMenu, rulerMenu, clipMenu, emptyMenu } from './menus';
 import {
     BEATS_PER_BAR,
     barFloor,
@@ -64,7 +65,9 @@ export function Timeline({ project }: { project: Project }) {
     const HEAD = Math.round((compact ? 112 : head) * scale);
     // På mobil trenger knappene i spornavnet plassen, så der blir sporene aldri lavere.
     const LANE = Math.round((compact ? Math.max(68, lane) : lane) * scale);
-    const RULER = Math.round((compact ? 52 : 40) * scale);
+    const { marks = [] } = project;
+    const MARK = marks.length > 0 ? Math.round((compact ? 30 : 24) * scale) : 0;
+    const RULER = Math.round((compact ? 52 : 40) * scale) + MARK;
     const LOOP = Math.round((compact ? 24 : 16) * scale);
     const playing = useStudio((s) => s.mode !== 'stopp');
     const follow = useStudio((s) => s.follow);
@@ -416,11 +419,39 @@ export function Timeline({ project }: { project: Project }) {
                             className="relative border-b border-linje bg-band select-none"
                             style={{ width }}
                         >
+                            {marks.map(({ at, name }, i) => {
+                                const to =
+                                    marks[i + 1]?.at ?? Math.max(at + 4, projectEnd(project));
+                                return (
+                                    <button
+                                        key={i}
+                                        type="button"
+                                        data-merke={name}
+                                        title="Trykk for å gå hit. Høyreklikk for flere valg."
+                                        onClick={() => seek(at)}
+                                        onContextMenu={(e) => markMenu(e, i, at, to)}
+                                        className="focus-ring absolute top-0 overflow-hidden rounded-md bg-side text-left text-[max(13px,0.8125rem)] font-bold text-blekk hover:brightness-95"
+                                        style={{
+                                            left: at * zoom,
+                                            width: (to - at) * zoom - 2,
+                                            height: MARK - 2,
+                                        }}
+                                    >
+                                        <span
+                                            className="absolute inset-x-0 bottom-0 bg-himmel"
+                                            style={{
+                                                height: `${energyAt(project, at, to) * 100}%`,
+                                            }}
+                                        />
+                                        <span className="relative truncate px-1.5">{name}</span>
+                                    </button>
+                                );
+                            })}
                             <div
                                 title="Dra for å velge hva som skal gå i ring. Dra i kantene for å endre den. Trykk for å skru av og på."
                                 onPointerDown={paintLoop}
-                                className="absolute inset-x-0 top-0 cursor-crosshair touch-none"
-                                style={{ height: LOOP }}
+                                className="absolute inset-x-0 cursor-crosshair touch-none"
+                                style={{ top: MARK, height: LOOP }}
                             >
                                 <div
                                     className={`absolute top-0.5 bottom-0.5 rounded-full ${loop.on ? 'cursor-grab border-x-8 border-blekk bg-aksent' : 'bg-linje'}`}
@@ -436,7 +467,8 @@ export function Timeline({ project }: { project: Project }) {
                                 onPointerDown={onRuler}
                                 onDoubleClick={showAll}
                                 className="absolute inset-x-0 bottom-0 cursor-zoom-in touch-none"
-                                style={{ top: LOOP }}
+                                onContextMenu={(e) => rulerMenu(e, barFloor(beatAt(e)))}
+                                style={{ top: MARK + LOOP }}
                             >
                                 {Array.from({ length: Math.ceil(bars / everyBar) }, (_, i) => (
                                     <span
@@ -571,7 +603,7 @@ export function Timeline({ project }: { project: Project }) {
                                 project.tracks.some((t) => t.slots.some(Boolean)) && (
                                     <button
                                         type="button"
-                                        onClick={scenesToTimeline}
+                                        onClick={() => set({ sheet: { id: 'form' } })}
                                         className="pressable focus-ring inline-flex h-11 items-center rounded-full bg-blekk px-5 text-under font-bold text-white"
                                     >
                                         Lag låt av scenene
@@ -590,10 +622,10 @@ export function Timeline({ project }: { project: Project }) {
                     <div
                         className="pointer-events-none absolute z-10 overflow-hidden"
                         style={{
-                            top: LOOP,
+                            top: MARK + LOOP,
                             left: HEAD,
                             width,
-                            height: RULER - LOOP + project.tracks.length * LANE,
+                            height: RULER - MARK - LOOP + project.tracks.length * LANE,
                         }}
                     >
                         <div ref={line} className="h-full w-0.5 bg-korall will-change-transform" />

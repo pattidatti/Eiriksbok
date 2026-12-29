@@ -6,6 +6,7 @@ import { projectFile } from './audioBank';
 import { scenesToTimeline, stop } from './actions';
 import { renderProject } from './engine';
 import { projectEnd, type Project } from './model';
+import { LONG, linkTo, TASK_LENGTH } from './shareLink';
 import { IconButton } from './parts';
 import { SHORTCUTS } from './shortcuts';
 import { useCompact } from './screen';
@@ -109,7 +110,75 @@ export function ExportDialog({ project, onClose }: { project: Project; onClose: 
                     Last ned prosjektet
                 </Button>
             </section>
+            <ShareSong project={project} />
         </Dialog>
+    );
+}
+
+/** Lærere kan gi hele klassen samme utgangspunkt. Låta ligger i selve lenka. */
+function ShareSong({ project }: { project: Project }) {
+    const [task, setTask] = useState(project.task ?? '');
+    const [link, setLink] = useState('');
+    const [note, setNote] = useState('');
+    const field = useRef<HTMLInputElement>(null);
+    const audio = project.tracks.some(
+        (t) => t.sample || [...t.clips, ...t.slots].some((c) => c?.audio)
+    );
+    const share = async () => {
+        const made = await linkTo(project, task.trim()).catch(() => null);
+        if (!made) return setNote('Låta er for stor for en lenke. Del prosjektfila i stedet.');
+        setLink(made);
+        const long = made.length > LONG ? ' Lenka er lang, så prøv den før du sender den ut.' : '';
+        try {
+            await navigator.clipboard.writeText(made);
+            setNote(`Lenka er kopiert.${long}`);
+        } catch {
+            field.current?.select();
+            setNote(`Merk lenka og kopier den.${long}`);
+        }
+    };
+    return (
+        <section className="flex flex-col items-start gap-3 rounded-rad bg-band p-5">
+            <h3 className="text-kort">Del som startlåt</h3>
+            <p>
+                Alle som åpner lenka, får sin egen kopi å jobbe videre på. Ingen trenger å logge
+                inn.
+                {audio && ' Opptak blir ikke med i lenka.'}
+            </p>
+            <label className="flex w-full flex-col gap-1.5 text-under font-bold">
+                Oppgave som følger med (valgfritt)
+                <textarea
+                    value={task}
+                    maxLength={TASK_LENGTH}
+                    rows={2}
+                    placeholder="For eksempel: Lag et refreng som er sterkere enn verset."
+                    onChange={(e) => {
+                        setTask(e.target.value);
+                        setLink('');
+                        setNote('');
+                    }}
+                    className="focus-ring w-full rounded-lg border-2 border-linje bg-side px-3 py-2 text-base font-normal select-text"
+                />
+            </label>
+            <div className="flex w-full flex-wrap items-center gap-3">
+                <Button variant="lys" onClick={() => void share()}>
+                    Kopier lenka
+                </Button>
+                <span role="status" className="text-under font-bold">
+                    {note}
+                </span>
+            </div>
+            {link && (
+                <input
+                    ref={field}
+                    readOnly
+                    aria-label="Lenka til låta"
+                    value={link}
+                    onFocus={(e) => e.target.select()}
+                    className="focus-ring h-9 w-full rounded-lg border-2 border-linje bg-side px-3 text-under select-text"
+                />
+            )}
+        </section>
     );
 }
 
@@ -133,11 +202,27 @@ const TOUCH_STEPS = [
     'Start scenene etter hverandre, og ta opp med den røde knappen øverst. Da får du en hel låt på tidslinja.',
 ];
 
+const MissionsButton = ({ onClose }: { onClose: () => void }) => (
+    <div>
+        <Button
+            variant="aksent"
+            size="liten"
+            onClick={() => {
+                onClose();
+                set({ sheet: { id: 'oppdrag' } });
+            }}
+        >
+            Lær mer med et oppdrag
+        </Button>
+    </div>
+);
+
 export function HelpDialog({ onClose }: { onClose: () => void }) {
     const compact = useCompact();
     if (compact)
         return (
             <Dialog title="Slik bruker du Studio" onClose={onClose}>
+                <MissionsButton onClose={onClose} />
                 <ol className="flex list-decimal flex-col gap-2.5 pl-5">
                     {TOUCH_STEPS.map((step) => (
                         <li key={step}>{step}</li>
@@ -152,6 +237,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
                     <li key={step}>{step}</li>
                 ))}
             </ol>
+            <MissionsButton onClose={onClose} />
             <h3 className="text-kort">Snarveier</h3>
             <p className="text-under">
                 De fleste er de samme som i Ableton Live. Noen tar nettleseren selv, og de har fått
