@@ -4,6 +4,8 @@ import { Button } from '../../../components/ui/Button';
 import { Section } from '../../../components/ui/Headings';
 import { loadSongs, type Song } from '../latverksted/song';
 import { newProject, newTrack, projectEnd, type Project } from './model';
+import { MissionList } from './MissionList';
+import type { Mission } from './missions';
 import { STYLES } from './blocks/blocks';
 import { songOfBlocks } from './blocks/song';
 import { projectFromSong, surprise, TEMPLATES } from './templates';
@@ -15,6 +17,7 @@ interface StartScreenProps {
     onOpen: (project: Project) => void;
     onFile: (file: File) => void;
     onDelete: (project: Project) => void;
+    onMission: (mission: Mission) => void;
 }
 
 const day = new Intl.DateTimeFormat('nb', { day: 'numeric', month: 'long' });
@@ -33,7 +36,14 @@ const voice = (title: string): Project => ({
     tracks: [newTrack('audio', 'Mikrofon', '', 4)],
 });
 
-export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: StartScreenProps) {
+export function StartScreen({
+    projects,
+    onStart,
+    onOpen,
+    onFile,
+    onDelete,
+    onMission,
+}: StartScreenProps) {
     const file = useRef<HTMLInputElement>(null);
     const [songs] = useState<Song[]>(loadSongs);
     // Et navn med en gang, så lista over prosjekter ikke blir full av «Uten navn».
@@ -140,6 +150,13 @@ export function StartScreen({ projects, onStart, onOpen, onFile, onDelete }: Sta
                         }}
                     />
                 </div>
+            </Section>
+
+            <Section title="Lær med et oppdrag">
+                <p className="max-w-2xl text-lg text-dempet">
+                    Hvert oppdrag lærer deg ett grep. Studio krysser av når du har fått det til.
+                </p>
+                <MissionList onStart={onMission} />
             </Section>
 
             {songs.length > 0 && (

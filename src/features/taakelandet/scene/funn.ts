@@ -95,7 +95,7 @@ const F = new T.Color(),
     GRONN = new T.Color('#c9ff9a'),
     TAAKE = new T.Color('#c9b0ff');
 
-const lysstoff = (map: T.Texture) =>
+export const lysstoff = (map: T.Texture) =>
     rent({
         map,
         transparent: true,
@@ -124,7 +124,7 @@ const tegning = (b: number, h: number, f: (x: number, y: number) => [number, num
     return t;
 };
 /** Lyset som står opp av en kiste: en smal kjerne med et mykt slør rundt, borte øverst. */
-const soylen = () =>
+export const soylen = () =>
     tegning(32, 128, (x, y) => {
         const k = Math.exp(-x * x * 60) * 0.75 + Math.exp(-x * x * 9) * 0.4;
         return [1, k * (1 - y) ** 1.5 * jevn(y, 0, 0.05) * (1 - jevn(Math.abs(x), 0.75, 1))];

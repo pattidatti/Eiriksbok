@@ -1,36 +1,169 @@
-import { useEffect, useRef } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { useEffect, useRef, type MouseEvent } from 'react';
+import { Plus } from 'lucide-react';
 import { flipTrack } from './actions';
-import { findDevice } from './devices';
+import { findDevice, type Device } from './devices';
 import { level } from './engine';
-import { mapTrack, MASTER, percent, sideText, type Project, type Track } from './model';
+import { mapDevices, mapTrack, MASTER, percent, sideText, type Project, type Track } from './model';
 import { Knob } from './parts';
 import { onPulse } from './pulse';
 import { edit, set, showPanel } from './store';
 
-type Effects = Pick<Track, 'id' | 'name' | 'devices'>;
+type EffectOwner = Pick<Track, 'id' | 'name' | 'devices'>;
 
-/** Hvor mange effekter sporet har. Ett trykk viser dem. */
-export function EffectButton({ track, icon }: { track: Effects; icon?: boolean }) {
-    const count = track.devices.filter(({ on }) => on).length;
-    return (
-        <button
-            type="button"
-            title={
-                track.devices.map((d) => findDevice(d.type)?.name).join(', ') || 'Ingen effekter'
-            }
-            aria-label={`${count} effekter på ${track.name}`}
-            onClick={() => {
-                set({ trackId: track.id });
-                showPanel('enheter');
-            }}
-            className="pressable focus-ring flex h-6 items-center justify-center gap-1 rounded-md bg-pille px-1.5 text-[max(13px,0.8125rem)] font-bold whitespace-nowrap text-blekk hover:bg-valgt pointer-coarse:h-9"
-        >
-            <SlidersHorizontal className="size-3.5" />
-            {icon ? count : count === 1 ? '1 effekt' : `${count} effekter`}
-        </button>
+const openPicker = (event: MouseEvent, owner: string, replace?: string) => {
+    const { left, bottom } = event.currentTarget.getBoundingClientRect();
+    set({ picker: { x: left, y: bottom + 4, owner, replace } });
+};
+
+/** Går til effekten i feltet nederst. */
+function showDevice(owner: string, id?: string) {
+    set({ trackId: owner });
+    showPanel('enheter');
+    if (!id) return;
+    window.setTimeout(() =>
+        document
+            .querySelector(`[data-enhet="${CSS.escape(id)}"]`)
+            ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
     );
 }
+
+const nameOf = (device: Device) => findDevice(device.type)?.name ?? '';
+
+/** Effektene på én linje, når det er lite plass. Pluss legger til en ny. */
+export function EffectButton({ track, icon }: { track: EffectOwner; icon?: boolean }) {
+    const on = track.devices.filter((d) => d.on);
+    const names = on.map(nameOf).join(', ');
+    return (
+        <span className="flex min-w-0 gap-1">
+            <button
+                type="button"
+                title={names ? `${names}. Trykk for å endre.` : 'Ingen effekter'}
+                aria-label={`${on.length} effekter på ${track.name}`}
+                onClick={() => showDevice(track.id)}
+                className="pressable focus-ring h-6 min-w-0 flex-1 truncate rounded-md bg-pille px-1.5 text-left text-[max(13px,0.8125rem)] font-bold text-blekk hover:bg-valgt pointer-coarse:h-9"
+            >
+                {icon ? on.length : names || 'Ingen effekter'}
+            </button>
+            {!icon && (
+                <button
+                    type="button"
+                    title="Legg til en effekt"
+                    aria-label={`Legg til en effekt på ${track.name}`}
+                    onClick={(e) => openPicker(e, track.id)}
+                    className="pressable focus-ring grid size-6 shrink-0 place-items-center rounded-md bg-pille text-blekk hover:bg-valgt pointer-coarse:size-9"
+                >
+                    <Plus className="size-4" />
+                </button>
+            )}
+        </span>
+    );
+}
+
+/** Hver effekt på sin plass i mikseren. Prikken skrur den av og på. */
+function EffectSlots({ track }: { track: EffectOwner }) {
+    const change = (make: (all: Device[]) => Device[]) =>
+        edit((p) => mapDevices(p, track.id, make));
+    const flip = (id: string) =>
+        change((all) => all.map((d) => (d.id === id ? { ...d, on: !d.on } : d)));
+    const row = 'flex h-6 shrink-0 items-center rounded-md bg-pille';
+    return (
+        <ul
+            aria-label={`Effekter på ${track.name}`}
+            className="flex h-25 shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain"
+        >
+            {track.devices.map((device) => (
+                <li
+                    key={device.id}
+                    className={`${row} transition-opacity hover:bg-valgt ${device.on ? '' : 'opacity-50'}`}
+                    onContextMenu={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const { clientX: x, clientY: y } = e;
+                        set({
+                            menu: {
+                                x,
+                                y,
+                                items: [
+                                    {
+                                        label: 'Bytt effekt',
+                                        run: () =>
+                                            set({
+                                                picker: {
+                                                    x,
+                                                    y,
+                                                    owner: track.id,
+                                                    replace: device.id,
+                                                },
+                                            }),
+                                    },
+                                    {
+                                        label: device.on ? 'Skru av' : 'Skru på',
+                                        run: () => flip(device.id),
+                                    },
+                                    null,
+                                    {
+                                        label: 'Slett',
+                                        run: () =>
+                                            change((all) => all.filter((d) => d.id !== device.id)),
+                                    },
+                                ],
+                            },
+                        });
+                    }}
+                >
+                    <button
+                        type="button"
+                        aria-pressed={device.on}
+                        aria-label={`${nameOf(device)} på eller av`}
+                        title="På eller av"
+                        onClick={() => flip(device.id)}
+                        className="focus-ring grid h-full w-6 shrink-0 place-items-center rounded-md"
+                    >
+                        <span
+                            className={`size-2.5 rounded-full border-2 border-blekk ${device.on ? 'bg-gul' : ''}`}
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        title={`${nameOf(device)}: ${findDevice(device.type)?.text}`}
+                        onClick={() => showDevice(track.id, device.id)}
+                        className="focus-ring h-full min-w-0 flex-1 truncate rounded-md pr-1 text-left text-[max(13px,0.8125rem)] font-bold text-blekk"
+                    >
+                        {nameOf(device)}
+                    </button>
+                </li>
+            ))}
+            <li className="shrink-0">
+                <button
+                    type="button"
+                    aria-label={`Legg til en effekt på ${track.name}`}
+                    title="Legg til en effekt"
+                    onClick={(e) => openPicker(e, track.id)}
+                    className="pressable focus-ring flex h-6 w-full items-center justify-center rounded-md border-2 border-dashed border-linje text-dempet hover:bg-valgt hover:text-blekk"
+                >
+                    <Plus className="size-4" />
+                </button>
+            </li>
+        </ul>
+    );
+}
+
+/** Er skjermen lav, trenger klippene plassen selv. Da holder det med én linje. */
+const TALL = {
+    box: 'h-47 [@media(min-height:700px)]:h-66',
+    slots: 'hidden [@media(min-height:700px)]:contents',
+    line: '[@media(min-height:700px)]:hidden',
+};
+const Effects = ({ track }: { track: EffectOwner }) => (
+    <>
+        <span className={TALL.slots}>
+            <EffectSlots track={track} />
+        </span>
+        <span className={TALL.line}>
+            <EffectButton track={track} />
+        </span>
+    </>
+);
 
 const FALL = 0.886;
 /** Rødt når lyden er på vei til å sprekke. */
@@ -145,8 +278,8 @@ export function Channel({ track, small }: { track: Track; small: boolean }) {
         );
     }
     return (
-        <div className="flex h-47 flex-col gap-1.5 px-1.5 py-2">
-            <EffectButton track={track} />
+        <div className={`flex flex-col gap-1.5 px-1.5 py-2 ${TALL.box}`}>
+            <Effects track={track} />
             <div className="flex min-h-0 flex-1 items-stretch justify-center gap-2">
                 <Knob
                     label="Side"
@@ -205,8 +338,8 @@ export function MainChannel({ project, small }: { project: Project; small: boole
         );
     }
     return (
-        <div className="flex h-47 flex-col gap-1.5 px-1.5 py-2">
-            <EffectButton track={whole} />
+        <div className={`flex flex-col gap-1.5 px-1.5 py-2 ${TALL.box}`}>
+            <Effects track={whole} />
             <div className="flex min-h-0 flex-1 items-stretch justify-center gap-2">
                 {swing}
                 <Fader label="Volum på hele låta" value={project.volume} onChange={volume} />

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowDown, ArrowUp, Check, Copy, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Copy, Trash2, Wand2 } from 'lucide-react';
 import { findKey } from '../latverksted/theory';
 import { touch } from './actions';
 import { patchOf } from './engine';
+import { repeatCurves } from './curves';
 import { drag, placeIn, usePlayhead } from './hooks';
 import {
     clamp,
@@ -22,17 +23,19 @@ import {
 } from './model';
 import { IconButton, Picker, SmallButton } from './parts';
 import { edit, get, set, useStudio } from './store';
+import { ToolStrip } from './ToolStrip';
 import { useCompact } from './screen';
 import { useScale } from './size';
 import { dragRuler, dragSurface, useWheel } from './view';
 import { grab as hold, isFinger, usePinch, wasFinger } from './touch';
 import { PULSE_NAMES, PULSE_RATES } from './synth';
 
-const STRENGTH = 56;
+const STRENGTH = 66;
 let copied: Note[] = [];
 const ROWS = HIGH_PITCH - LOW_PITCH + 1;
 const LANES = [
     { id: 'styrke', name: 'Styrke', title: 'Hvor sterk hver tone er' },
+    { id: 'sjanse', name: 'Sjanse', title: 'Hvor ofte hver tone blir spilt' },
     { id: 'puls', name: 'Puls', title: 'Hvor fort lyden wobler på hver tone' },
 ];
 const GRIDS = [
@@ -62,6 +65,8 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const [onlyKey, setOnlyKey] = useState(true);
     const [lane, setLane] = useState('styrke');
     const synth = patchOf(track);
+    const [tools, setTools] = useState(false);
+    const chances = lane === 'sjanse';
     const pulses = synth !== null && lane === 'puls';
     const draw = useStudio((s) => s.draw);
     const [picked, setPicked] = useState<string[]>([]);
@@ -122,6 +127,16 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [clip.id]);
 
+    /** Verktøyene kan legge tonene et helt annet sted. Da følger ruta etter. */
+    const follow = (notes: Note[]) => {
+        const box = scroller.current;
+        if (!box || notes.length === 0) return;
+        const sorted = notes.map((n) => n.pitch).sort((a, b) => a - b);
+        const top = (HIGH_PITCH - sorted[sorted.length >> 1]) * ROW - box.clientHeight / 2;
+        if (Math.abs(top - box.scrollTop) > box.clientHeight / 4)
+            box.scrollTo({ top, behavior: 'smooth' });
+    };
+
     const save = (next: Note[], tag = '') =>
         edit((p) => mapClip(p, clip.id, (c) => ({ ...c, notes: next })), tag);
 
@@ -156,6 +171,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                 src: c.src * 2,
                 len: Math.max(c.len, c.src * 2),
                 notes: [...c.notes, ...again],
+                curves: repeatCurves(c.curves, c.src, c.src * 2),
             }))
         );
     };
@@ -415,7 +431,9 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
             const step = Math.round(high * PULSE_RATES.length) - 1;
             const change = pulses
                 ? { pulse: step < 0 ? undefined : step }
-                : { vel: Math.max(0.05, high) };
+                : chances
+                  ? { chance: high > 0.94 ? undefined : Math.max(0.05, high) }
+                  : { vel: Math.max(0.05, high) };
             const near = clip.notes
                 .map((n) => Math.abs(n.at - at))
                 .reduce((a, b) => Math.min(a, b), Infinity);
@@ -512,6 +530,13 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                             Akkord
                         </SmallButton>
                         <SmallButton
+                            on={tools}
+                            onClick={() => setTools(!tools)}
+                            title="Lag nye toner, eller gjør om på dem du har"
+                        >
+                            <Wand2 className="size-4" /> Verktøy
+                        </SmallButton>
+                        <SmallButton
                             on={onlyKey}
                             onClick={() => setOnlyKey(!onlyKey)}
                             title="Bare toner som passer i tonearten"
@@ -563,6 +588,16 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     </>
                 )}
             </div>
+            {tools && (
+                <ToolStrip
+                    clip={clip}
+                    keyId={keyId}
+                    drums={false}
+                    picked={picked}
+                    onMade={follow}
+                    onClose={() => setTools(false)}
+                />
+            )}
             <div
                 ref={scroller}
                 onPointerDownCapture={(e) => dragSurface(e, scroller.current!)}
@@ -676,6 +711,8 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 style={{
                                     left: note.at * zoom,
                                     top: (HIGH_PITCH - note.pitch) * ROW,
+                                    opacity:
+                                        note.chance === undefined ? 1 : 0.35 + 0.6 * note.chance,
                                     width: Math.max(5, note.len * zoom),
                                     height: ROW - 1,
                                 }}
@@ -714,27 +751,28 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     </div>
                 </div>
                 <div
-                    className="sticky bottom-0 z-30 flex border-t-2 border-linje bg-side"
+                    // Når verktøyene er åpne, trenger tonene plassen.
+                    className={`sticky bottom-0 z-30 border-t-2 border-linje bg-side ${tools ? 'hidden' : 'flex'}`}
                     style={{ width: KEYS_WIDTH + width + 40, height: STRENGTH }}
                 >
                     <div
                         className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[max(13px,0.8125rem)] font-bold text-dempet"
                         style={{ width: KEYS_WIDTH }}
                     >
-                        {synth
-                            ? LANES.map(({ id, name, title }) => (
-                                  <button
-                                      key={id}
-                                      type="button"
-                                      title={title}
-                                      aria-pressed={lane === id}
-                                      onClick={() => setLane(id)}
-                                      className={`focus-ring rounded px-1 text-left leading-5 ${lane === id ? 'bg-blekk text-white' : ''}`}
-                                  >
-                                      {name}
-                                  </button>
-                              ))
-                            : 'Styrke'}
+                        {LANES.filter(({ id }) => synth || id !== 'puls').map(
+                            ({ id, name, title }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    title={title}
+                                    aria-pressed={lane === id}
+                                    onClick={() => setLane(id)}
+                                    className={`focus-ring rounded px-1 text-left leading-5 ${lane === id ? 'bg-blekk text-white' : ''}`}
+                                >
+                                    {name}
+                                </button>
+                            )
+                        )}
                     </div>
                     <div
                         data-styrke
@@ -769,7 +807,9 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                     className={`pointer-events-none absolute bottom-0 w-1.5 rounded-t ${picked.includes(note.id) ? 'bg-aksent' : 'bg-blekk'}`}
                                     style={{
                                         left: note.at * zoom,
-                                        height: note.vel * (STRENGTH - 6),
+                                        height:
+                                            (chances ? (note.chance ?? 1) : note.vel) *
+                                            (STRENGTH - 6),
                                     }}
                                 />
                             ))}
