@@ -1,0 +1,38 @@
+{
+  "film": "krigsbarna",
+  "tittel": "Krigsbarna: straffet for å ha tysk far",
+  "kilde": "/historie/andre-verdenskrig/krigsbarna",
+  "varighet": 254.84,
+  "laget": "2026-12-29T04:32:59Z",
+  "utgave": "d8834c38b61d",
+  "kapitler": [
+    {
+      "navn": "Jenta i Ballangen",
+      "start": 0
+    },
+    {
+      "navn": "Kjærester i krigen",
+      "start": 35.8
+    },
+    {
+      "navn": "Sinnet etter freden",
+      "start": 73.4
+    },
+    {
+      "navn": "Rådet ingen fulgte",
+      "start": 108.7
+    },
+    {
+      "navn": "En jente må reise seg",
+      "start": 141.4
+    },
+    {
+      "navn": "Jenta som sang",
+      "start": 178.3
+    },
+    {
+      "navn": "Unnskyldningen",
+      "start": 201.4
+    }
+  ]
+}
