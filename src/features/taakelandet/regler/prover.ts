@@ -253,8 +253,8 @@ const RADER: Record<Mester, Rad[]> = {
             [
                 paaHuset('Vegger', 'vegg', VEGGER, (h) => h.vegger, (n) => `Vegger ${n} av ${VEGGER}`),
                 paaHuset('Dør', 'dor', 1, (h) => h.dor, () => 'Sett inn en dør i huset'),
-                paaHuset('Tak', 'tak', TAK, (h) => h.tak, (n) => `Tak ${n} av ${TAK}`),
-                paaHuset('Ingen hull i veggene', 'vegg', 1, (h) => +h.tett, (_, h) => h.raad),
+                paaHuset('Tak', 'tak', TAK, (h) => h.tak, () => 'Legg tak på huset'),
+                paaHuset('Ingen hull i vegger og tak', 'vegg', 1, (h) => +h.tett, (_, h) => h.raad),
             ],
             { mynter: 50, xp: [['snekre', 150]], ting: [['skinn', 2]] },
             { forst: ['teig'] }],

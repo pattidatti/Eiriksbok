@@ -26,13 +26,27 @@ const TEKSTENE = [
     '.taake-vink',
     '.taake-tips',
     '.taake-belte',
-    '.taake-trykk',
     '.taake-spak',
 ].join();
 const kortene = (hud: Element, flate: Element): Kort[] => {
     const o = flate.getBoundingClientRect();
+    // Knappene under tommelen er ett felt. Mellom dem så pila ut som en knapp til.
+    const k = [...hud.querySelectorAll('.taake-trykk')].map((el) => el.getBoundingClientRect()),
+        min = (f: (r: DOMRect) => number) => Math.min(...k.map(f)),
+        maks = (f: (r: DOMRect) => number) => Math.max(...k.map(f)),
+        klynge = k.length
+            ? [
+                  new DOMRect(
+                      min((r) => r.left),
+                      min((r) => r.top),
+                      maks((r) => r.right) - min((r) => r.left),
+                      maks((r) => r.bottom) - min((r) => r.top)
+                  ),
+              ]
+            : [];
     return [...hud.querySelectorAll(TEKSTENE)]
         .map((el) => el.getBoundingClientRect())
+        .concat(klynge)
         .filter((r) => r.width > 0 && r.height > 0)
         .map((r) => ({
             v: r.left - o.left - 30,

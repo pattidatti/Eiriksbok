@@ -466,7 +466,11 @@ export class Oya {
     /** Bakken, eller brua og brygga når hen står der. */
     private golv(p: P, under: number) {
         const { s } = this;
-        return Math.max(s.gulv(p.x, p.z), s.hoyder.stotte(p.x, p.z, under) ?? -99);
+        // Ingen går under brua. Kommer hen dit fra den lave bredden, løftes hen opp på den.
+        const u = p.x - OYA.x - BRUA.u,
+            v = p.z - OYA.z,
+            bru = Math.abs(u) < BRUA.bred && v < BRUA.sor && v > BRUA.nord ? BRUA.hoyde + 1 : -99;
+        return Math.max(s.gulv(p.x, p.z), s.hoyder.stotte(p.x, p.z, Math.max(under, bru)) ?? -99);
     }
     private synlig(p: P) {
         const c = this.s.kamera.c,
@@ -849,7 +853,7 @@ export class Oya {
             for_ = this.slo;
         this.slo = j.slag;
         if (for_ >= 0.38 || j.slag < 0.38 || !this.har('oy:ras')) return;
-        const i = this.dukkeVed(2.7);
+        const i = this.dukkeVed(3.4);
         if (i < 0) return;
         const [u, v] = DUKKER[i],
             p = paa(u, v),
@@ -1214,6 +1218,11 @@ export class Oya {
             case 'siv':
                 return opp(this.naermest(90, (t) => t.slag === 'siv') ?? fast, 2);
             case 'bru': {
+                // Står du ikke rett foran brua, går veien om enden av den. Ellers går du ut i elva.
+                const { x, z } = s.jeg,
+                    skjevt = Math.abs(x - OYA.x - BRUA.u) > BRUA.bred * 0.8;
+                if (skjevt && z - OYA.z > BRUA.sor - 1 && this.lagt)
+                    return { ...paa(BRUA.u, BRUA.sor + 1.6), y: BRUA.hoyde + 1.8 };
                 const p = paa(BRUA.u, BRUA.sor - this.lagt * BIT + 0.7);
                 return { ...p, y: BRUA.hoyde + 1.8 };
             }

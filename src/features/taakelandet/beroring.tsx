@@ -1,6 +1,6 @@
 // Styrespak og knapper for mobil, Fold og nettbrett.
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { urolig, useFramme, useNy, useSpill } from './brukspill';
 import { Tegn } from './drakt/tegn';
 import { harFaatt } from './regler/spiller';
@@ -22,22 +22,31 @@ const Trykknapp = ({
     /** Teksten som lyser når dette er knappen eleven trenger nå. */
     puls?: string;
     children: ReactNode;
-}) => (
-    <button
-        type="button"
-        aria-label={navn}
-        className={`taake-trykk ${className} ${puls ? 'puls' : ''}`}
-        onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            ned();
-        }}
-        onPointerUp={opp}
-        onPointerCancel={opp}
-    >
-        {children}
-        {puls && <span>{puls}</span>}
-    </button>
-);
+}) => {
+    // Blir knappen borte mens fingeren er på den, kommer det aldri noe slipp. Da slapp figuren aldri å slå.
+    const slipp = useRef(opp);
+    useEffect(() => {
+        slipp.current = opp;
+    });
+    useEffect(() => () => slipp.current?.(), []);
+    return (
+        <button
+            type="button"
+            aria-label={navn}
+            className={`taake-trykk ${className} ${puls ? 'puls' : ''}`}
+            onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                ned();
+            }}
+            onPointerUp={opp}
+            onPointerCancel={opp}
+            onLostPointerCapture={opp}
+        >
+            {children}
+            {puls && <span>{puls}</span>}
+        </button>
+    );
+};
 
 export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const t = useSpill(s),

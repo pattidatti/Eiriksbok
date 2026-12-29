@@ -5,7 +5,7 @@ import { ETASJE, KLOSS, RUTER, erGulv, kantene, pakkOpp, type Kloss } from './kl
 
 /** Så mye du blir bedt om før vi ser etter hull. Et mindre hus som er tett, er også et hus. */
 export const VEGGER = 4;
-export const TAK = 4;
+export const TAK = 1;
 export type Huset = {
     vegger: number;
     dor: number;
@@ -129,7 +129,7 @@ const regn = (l: Kloss[]): Huset => {
         if (v < VEGGER) continue;
         ut.dor = Math.max(ut.dor, dor);
         if (!dor) continue;
-        ut.tak = Math.max(ut.tak, tak);
+        ut.tak = Math.max(ut.tak, Math.min(TAK, tak));
         if (tak >= TAK && m.n < best) {
             best = m.n;
             ut.raad = m.tekst;

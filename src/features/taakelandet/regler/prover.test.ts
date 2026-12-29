@@ -261,7 +261,9 @@ class Robot {
             Vegger: () => this.bygg('vegg'),
             Dør: () => this.bygg('dor'),
             Tak: () => this.bygg('tak'),
-            'Ingen hull i veggene': () => this.bygg('vegg'),
+            // Rådet på skjermen sier om det er veggen eller taket som mangler noe.
+            'Ingen hull i vegger og tak': () =>
+                this.bygg(/^Legg tak/.test(skrittet(s, p).tekst) ? 'tak' : 'vegg'),
             Steinvegger: () => this.bygg('steinvegg'),
             Portbue: () => this.bygg('steindor'),
             Trapper: () => this.bygg('trapp'),

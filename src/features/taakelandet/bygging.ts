@@ -90,7 +90,8 @@ export class Bygging {
     get neste() {
         const { sp } = this.s,
             p = mine(sp).find((q) => q.id === 'snekker3');
-        return p ? skrittet(sp, p).tekst : '';
+        // Før teltet står, er det teltet det gjelder.
+        return p && this.forste !== 'telt' ? skrittet(sp, p).tekst : '';
     }
     /* ---------- av og på ---------- */
     /** Det første du bygger er teltet, så da er det det du får i hendene. */

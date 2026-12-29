@@ -177,7 +177,11 @@ const trangt = (s: Spill, naa: Oppskrift[]) => {
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
         [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
-        { naa, snart, resten } = oppskriftene(s, benk),
+        { naa: klare, snart, resten } = oppskriftene(s, benk),
+        // Rekkefølgen står stille mens vinduet er oppe. Ellers hopper en ny knapp inn under fingeren.
+        [rekke] = useState(() => klare.map((o) => o.id)),
+        plass = (o: Oppskrift) => (rekke.includes(o.id) ? rekke.indexOf(o.id) : 1e3),
+        naa = [...klare].sort((a, b) => plass(a) - plass(b)),
         rad = (o: Oppskrift) => (
             <Oppskriftrad
                 key={o.id}

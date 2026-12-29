@@ -257,7 +257,13 @@ export const finnPlass = (t: Tomt, l: Kloss[], slag: Klosslag, p: Pek, r: number
                     if (d && !erTrapp(slag)) hs.add(q.h + ETASJE);
                 } else if (d && (slag === 'tak' || erGulv(slag))) hs.add(q.h);
             }
-            const ledig = [...hs].filter((h) => h < H && !opptatt(l, { t: slag, i, j, h, r })),
+            // Der det går oppover, kan gulvet ved siden av ligge lavere enn bakken her. Da ville det nye blitt borte.
+            const jorda = erGulv(slag)
+                    ? jordHer(t, [[X + (i + 0.5) * RUTE, Z + (j + 0.5) * RUTE]])
+                    : -1e9,
+                ledig = [...hs].filter(
+                    (h) => h < H && h >= jorda && !opptatt(l, { t: slag, i, j, h, r })
+                ),
                 // Peker du høyt på en vegg, mener du toppen av den.
                 { h, d } = naermest(ledig, p.paa === 'vegg' ? py + 2.5 : py + 0.3);
             const x = X + i * RUTE,

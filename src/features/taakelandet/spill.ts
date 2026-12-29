@@ -324,7 +324,7 @@ export class Spill {
     private skatt: Skatt | null = null;
     private skattliv = new Map<string, number>();
     /** Lagres sammen med eleven, så en mistet sekk ligger der også når siden lastes på nytt. */
-    private get hauger(): Haug[] {
+    get hauger(): Haug[] {
         return (this.sp.hauger ??= []);
     }
     private set hauger(l: Haug[]) {
@@ -1391,9 +1391,10 @@ export class Spill {
         let best = 1e9,
             ut: Ting | null = null;
         for (const t of this.natur.naert(j.x, j.z, rekke)) {
-            if (!HENT[t.slag] || Math.abs(t.y - j.y) > 3) continue;
-            const d = Math.hypot(t.x - j.x, t.z - j.z),
-                a = Math.abs(vinkel(v, Math.atan2(t.x - j.x, t.z - j.z))),
+            const d = Math.hypot(t.x - j.x, t.z - j.z);
+            // Har du klatret opp på steinen, når hakka den fortsatt.
+            if (!HENT[t.slag] || Math.abs(t.y - j.y) > (d < 2.2 ? 6 : 3)) continue;
+            const a = Math.abs(vinkel(v, Math.atan2(t.x - j.x, t.z - j.z))),
                 q = d + a * 0.8;
             if ((a > 1.9 && d > 1.8) || q >= best) continue;
             best = q;
@@ -1987,6 +1988,7 @@ export class Spill {
     private skadetid = 9;
     private falle() {
         this.sp.liv = 0;
+        this.styring.slipp();
         lyd('tap');
         gjor(this.sp, 'slaatt');
         // I de farlige landene blir sekken liggende der du falt. I Dalen har du den alltid med hjem.
@@ -2015,7 +2017,7 @@ export class Spill {
                           ? 'Sekken har du fortsatt.'
                           : trygg
                             ? 'Alt du hadde med deg, har du fortsatt.'
-                            : 'Dalen er trygg, så sekken har du med deg.',
+                            : 'Her i Dalen mister du aldri sekken.',
                     igjen: '',
                 },
             });

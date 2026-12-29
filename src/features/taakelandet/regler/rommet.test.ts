@@ -32,7 +32,7 @@ const TAKET = [4, 5].flatMap((i) => [4, 5].map((j) => k('tak', i, j, 0, 26)));
 
 describe('huset', () => {
     it('er ferdig når rommet er tett, og ikke før', () => {
-        expect(paa(...RUNDT, ...TAKET)).toMatchObject({ vegger: 4, dor: 1, tak: 4, tett: true });
+        expect(paa(...RUNDT, ...TAKET)).toMatchObject({ vegger: 4, dor: 1, tak: 1, tett: true });
         for (const uten of RUNDT)
             expect(paa(...RUNDT.filter((q) => q !== uten), ...TAKET).tett).toBe(false);
         for (const uten of TAKET)

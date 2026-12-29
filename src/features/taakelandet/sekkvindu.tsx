@@ -210,7 +210,9 @@ const Innholdet = ({ s, ikon }: Felles) => {
                         <p>
                             {s.sp.sekk.some(Boolean)
                                 ? 'Trykk på en ting.'
-                                : 'Tom. Den blir fort for liten.'}
+                                : s.hauger.some((q) => q.mistet)
+                                  ? 'Tom. Den gamle sekken er merket av på kartet.'
+                                  : 'Tom. Den blir fort for liten.'}
                         </p>
                     )}
                 </div>
