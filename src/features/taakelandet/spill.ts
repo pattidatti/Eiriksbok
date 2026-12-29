@@ -145,7 +145,7 @@ import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 import { Navnelapper, navngi } from './scene/navnelapper';
 import { overSkiltet } from './scene/skilt';
-import { bysted, enSom } from './regler/byfolk';
+import { RAGNA, bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 
@@ -2848,6 +2848,8 @@ export class Spill {
         return ut;
     }
     private vinktid = -9;
+    /** Så mange ganger du har snakket med Ragna. */
+    private sagt = 0;
     /** Det slagknappen vil treffe akkurat nå, til bildet på knappen. */
     private slaarPaa() {
         const j = this.jeg,
@@ -2904,6 +2906,22 @@ export class Spill {
                 tekst: 'Gå ned i Dalgrotta',
                 gjor: () => this.gaaInn(nedgang(this.sp.gjort)),
             };
+        if (s.slag === 'stall') {
+            const f = this.by.arbeid.find((q) => q.hvem === 'stall')!;
+            return {
+                tekst: 'Snakk med Ragna',
+                gjor: () =>
+                    this.tall.vis(
+                        RAGNA[this.sagt++ % RAGNA.length],
+                        f.x,
+                        this.gulv(f.x, f.z) + 2.3,
+                        f.z,
+                        'tale',
+                        1,
+                        3.4
+                    ),
+            };
+        }
         const T_: Record<string, [string, Vindu]> = {
             marked: ['Kjøp og selg', 'marked'],
             tavle: ['Les oppslagstavla', 'tavle'],

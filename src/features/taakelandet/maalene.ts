@@ -58,7 +58,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
     if (slag === 'mester') return mesteren(s, navn);
     switch (sted) {
         case 'stall':
-            return s.by.soner.find((q) => q.slag === 'skyss') ?? null;
+            return s.by.brukssted('stall') ?? null;
         case 'vinge':
             return UTKIKKEN;
         case 'tre': {

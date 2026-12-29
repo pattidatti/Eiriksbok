@@ -162,7 +162,7 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
             cancelAnimationFrame(r);
             d.removeEventListener('wheel', hjul);
         };
-    }, [s, ark, lag]);
+    }, [s, ark, lag, rom]);
     const zoom = (k: number) => {
         const v = mot.current ?? syn.current;
         mot.current = { ...v, m: Math.min(LANGT, Math.max(NAER, v.m * k)) };

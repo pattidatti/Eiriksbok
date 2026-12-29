@@ -37,6 +37,7 @@ export type Sone =
               | 'skyss'
               | 'speil'
               | 'veiviser'
+              | 'stall'
               | 'teig'
               | 'kiste';
           x: number;
@@ -555,6 +556,8 @@ export class By {
                 [x, z] = paa(a, d),
                 [px, pz] = ut(x, z, a + Math.PI, -1.4, 4.4);
             this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, hvem: 'stall' });
+            const [bx, bz] = ut(px, pz, a + Math.PI, 0, 1.2);
+            this.soner.push({ slag: 'stall', x: bx, z: bz, r: 2.2 });
             skilt('stall', 'stolpe', [x, z], a + Math.PI, 2.6, 4.4, 3.5, -1);
         }
 
