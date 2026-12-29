@@ -67,12 +67,16 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return s.sp.teig && !s.bygging.hjemme ? skiltet(s.sp.teig) : null;
         case 'monster': {
             const k = naermest(
-                s.fiender.liste.filter((q) => q.t !== 'dod'),
+                s.fiender.liste.filter(
+                    (q) => q.t !== 'dod' && ['jag', 'varsel', 'slag', 'pust'].includes(q.t)
+                ),
                 x,
                 z
             );
             if (k && Math.hypot(k.x - x, k.z - z) < 90)
                 return { x: k.x, z: k.z, y: s.gulv(k.x, k.z) + 2.4 };
+            const l = s.leirer.naermest(x, z);
+            if (l) return l;
             // Ellers det nærmeste stedet monstrene har tatt.
             let d = 1e9,
                 best: Punkt = null;

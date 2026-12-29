@@ -127,7 +127,7 @@ export const MAAL: Maal[] = [
     til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),
     til('seng', 'Lag deg ei seng', 'bygg:seng', 'bygd:seng', 1, 'teig'),
     til('fisk', 'Fisk i elva', 'fisk', 'fisket', 1, 'vann'),
-    til('jakt', 'Slå tre monstre', 'vaapen0', 'drept', 3, 'monster'),
+    til('jakt', 'Slå vaktene og ta kista', 'bygg:kiste', 'leir', 1, 'monster'),
     til('leire', 'Grav leire ved elva', 'leire', 'leire', 4, 'leire'),
     til('krukke', 'Brenn krukker i ovnen i byen', 'krukke', 'lagd:krukke', 1, 'ovn'),
     til('ild', 'Lag en ildkrukke', 'ild', 'lagd:ild', 1, 'benk'),
