@@ -116,11 +116,8 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                         <Trykknapp
                             navn="Sett"
                             className="stor bygg"
-                            ned={() => {
-                                s.styring.holdSlag = true;
-                                s.bygging.sett();
-                            }}
-                            opp={() => (s.styring.holdSlag = false)}
+                            ned={() => s.holdSlag(true)}
+                            opp={() => s.holdSlag(false)}
                         >
                             <Hammer />
                         </Trykknapp>
@@ -155,11 +152,8 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                 <Trykknapp
                     navn="Hopp"
                     className={t.bygger ? 'd' : 'b'}
-                    ned={() => {
-                        s.styring.holdHopp = true;
-                        s.trykk('hopp');
-                    }}
-                    opp={() => (s.styring.holdHopp = false)}
+                    ned={() => s.holdHopp(true)}
+                    opp={() => s.holdHopp(false)}
                     puls={vink('hopp')}
                 >
                     <ChevronsUp />

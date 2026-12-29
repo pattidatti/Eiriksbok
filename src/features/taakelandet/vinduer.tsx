@@ -1,8 +1,10 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
 import { useState } from 'react';
+import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { FERDIKON, useSpill } from './brukspill';
 import { demp, lyd } from './lyd';
+import { LITT, belonninger } from './regler/evner';
 import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import {
@@ -70,6 +72,64 @@ export const Plasser = ({
         ))}
     </div>
 );
+/** Alle ferdighetene. Trykk på en, så ser du alt den låser opp. */
+const Ferdigheter = ({ s, ikon }: Felles) => {
+    const [valgt, velg] = useState<Ferdighet | null>(null),
+        sp = s.sp;
+    if (valgt) {
+        const n = niva(sp, valgt);
+        return (
+            <div className="taake-stige">
+                <button type="button" onClick={() => velg(null)}>
+                    <ArrowLeft /> Alle ferdigheter
+                </button>
+                <h3>
+                    <img src={ikon[FERDIKON[valgt]]} alt="" />
+                    {FERDIGHET[valgt]} {n}
+                </h3>
+                <p>Hvert nivå: {LITT[valgt].toLowerCase()}.</p>
+                <ul>
+                    {belonninger(valgt).map((b, i) => (
+                        <li key={i} className={b.niva <= n ? 'har' : ''}>
+                            <em>{b.niva}</em>
+                            <img src={ikon[b.ikon]} alt="" />
+                            <div>
+                                <strong>{b.navn}</strong>
+                                <span>{b.om}</span>
+                            </div>
+                            {b.niva <= n ? <Check /> : <Lock />}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        );
+    }
+    return (
+        <ul className="taake-ferdigheter">
+            {(Object.keys(FERDIGHET) as Ferdighet[]).map((f) => {
+                const n = niva(sp, f),
+                    a = xpFor(n),
+                    b = xpFor(n + 1),
+                    neste = belonninger(f).find((q) => q.niva > n);
+                return (
+                    <li key={f}>
+                        <button type="button" onClick={() => velg(f)}>
+                            <img src={ikon[FERDIKON[f]]} alt="" />
+                            <div>
+                                <strong>{FERDIGHET[f]}</strong>
+                                <i>
+                                    <b style={{ width: `${((sp.xp[f] - a) / (b - a)) * 100}%` }} />
+                                </i>
+                                <span>{neste ? `${neste.niva}: ${neste.navn}` : LITT[f]}</span>
+                            </div>
+                            <em>{n}</em>
+                        </button>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+};
 const Sekkvindu = ({ s, ikon }: Felles) => {
     const [fane, settFane] = useState<'sekk' | 'ferdigheter'>('sekk'),
         [valgt, velg] = useState(-1),
@@ -129,8 +189,8 @@ const Sekkvindu = ({ s, ikon }: Felles) => {
                                 </>
                             ) : (
                                 <p>
-                                    Trykk på en ting for å se hva den er. Sekken har tolv plasser,
-                                    så velg det som er verdt å bære.
+                                    Trykk på en ting for å se hva den er. Sekken har{' '}
+                                    {sp.sekk.length} plasser, så velg det som er verdt å bære.
                                 </p>
                             )}
                         </div>
@@ -161,29 +221,7 @@ const Sekkvindu = ({ s, ikon }: Felles) => {
                     </ul>
                 </div>
             ) : (
-                <ul className="taake-ferdigheter">
-                    {(Object.keys(FERDIGHET) as Ferdighet[]).map((f) => {
-                        const n = niva(sp, f),
-                            a = xpFor(n),
-                            b = xpFor(n + 1);
-                        return (
-                            <li key={f}>
-                                <img src={ikon[FERDIKON[f]]} alt="" />
-                                <div>
-                                    <strong>{FERDIGHET[f]}</strong>
-                                    <i>
-                                        <b
-                                            style={{
-                                                width: `${((sp.xp[f] - a) / (b - a)) * 100}%`,
-                                            }}
-                                        />
-                                    </i>
-                                </div>
-                                <em>{n}</em>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <Ferdigheter s={s} ikon={ikon} />
             )}
         </Ramme>
     );
@@ -197,10 +235,22 @@ export const Oppskriftrad = ({
     const sp = s.sp,
         n = niva(sp, op.ferdighet),
         laast = n < op.niva,
-        eier = 'utstyr' in op.ut && sp.utstyr[op.ut.utstyr] >= op.ut.trinn,
+        eier =
+            ('utstyr' in op.ut && sp.utstyr[op.ut.utstyr] >= op.ut.trinn) ||
+            ('sekk' in op.ut && sp.sekk.length >= op.ut.sekk),
         kan = !laast && !eier && op.inn.every(([t, k]) => antall(sp.sekk, t) >= k),
-        navn = 'ting' in op.ut ? TING[op.ut.ting].navn : UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
-        bilde = 'ting' in op.ut ? op.ut.ting : `${op.ut.utstyr}${op.ut.trinn}`,
+        navn =
+            'ting' in op.ut
+                ? TING[op.ut.ting].navn
+                : 'sekk' in op.ut
+                  ? `Sekk med ${op.ut.sekk} plasser`
+                  : UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
+        bilde =
+            'ting' in op.ut
+                ? op.ut.ting
+                : 'sekk' in op.ut
+                  ? 'sekk'
+                  : `${op.ut.utstyr}${op.ut.trinn}`,
         lag = (ganger: number) => {
             for (let i = 0; i < ganger; i++) if (!s.lagTing(op)) break;
             etter?.();

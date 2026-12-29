@@ -18,7 +18,16 @@ export type Vare =
     | 'stjernemalm';
 export type Krukke = 'ild' | 'olje' | 'is' | 'aate' | 'royk' | 'tau';
 export type Tingen =
-    Vare | Krukke | 'krukke' | 'barre' | 'jernbarre' | 'stek' | 'suppe' | 'gullskaal';
+    | Vare
+    | Krukke
+    | 'krukke'
+    | 'barre'
+    | 'jernbarre'
+    | 'stek'
+    | 'suppe'
+    | 'gullskaal'
+    | 'fisk'
+    | 'fiskesuppe';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -66,6 +75,8 @@ export const TING: Record<Tingen, Info> = {
     tau:         { navn: 'Snubletau', stabel: 5, pris: 7, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
     stek:        { navn: 'Stek', stabel: 5, pris: 5, slag: 'mat', om: 'Gir 25 liv.' },
     suppe:       { navn: 'Urtesuppe', stabel: 5, pris: 9, slag: 'mat', om: 'Gir 45 liv, litt etter litt.' },
+    fisk:        { navn: 'Fisk', stabel: 10, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
+    fiskesuppe:  { navn: 'Fiskesuppe', stabel: 5, pris: 8, slag: 'mat', om: 'Gir 35 liv og full pust.' },
     gullskaal:   { navn: 'Gullskål', stabel: 1, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
@@ -106,7 +117,11 @@ export type Oppskrift = {
     niva: number;
     xp: number;
     inn: [Tingen, number][];
-    ut: { ting: Tingen; n: number } | { utstyr: keyof Utstyr; trinn: number };
+    ut:
+        | { ting: Tingen; n: number }
+        | { utstyr: keyof Utstyr; trinn: number }
+        /** En ny sekk med så mange plasser. */
+        | { sekk: number };
 };
 const o = (
     id: string,
@@ -180,6 +195,30 @@ export const OPPSKRIFTER: Oppskrift[] = [
     ),
     o('tauUrt', 'arbeidsbenk', 'snekre', 1, 12, [['urt', 3]], { ting: 'tau', n: 1 }),
     o('tauSilke', 'arbeidsbenk', 'snekre', 5, 20, [['silke', 1]], { ting: 'tau', n: 2 }),
+    o(
+        'sekk1',
+        'arbeidsbenk',
+        'sy',
+        3,
+        60,
+        [
+            ['skinn', 3],
+            ['silke', 1],
+        ],
+        { sekk: 15 }
+    ),
+    o(
+        'sekk2',
+        'arbeidsbenk',
+        'sy',
+        8,
+        140,
+        [
+            ['skinn', 6],
+            ['silke', 5],
+        ],
+        { sekk: 18 }
+    ),
     o('klaer1', 'arbeidsbenk', 'sy', 1, 45, [['skinn', 4]], { utstyr: 'klaer', trinn: 1 }),
     o(
         'krukke',
@@ -313,6 +352,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
         ],
         { utstyr: 'vaapen', trinn: 3 }
     ),
+    o('fiskesuppe', 'gryte', 'koke', 2, 18, [['fisk', 2]], { ting: 'fiskesuppe', n: 1 }),
     o('stek', 'gryte', 'koke', 1, 12, [['kjott', 1]], { ting: 'stek', n: 1 }),
     o(
         'suppe',
@@ -343,6 +383,14 @@ export const BENKNAVN: Record<Benk, string> = {
 };
 
 /* ---------- sekken ---------- */
+/** Den største sekken du kan lage. */
+export const MAKSSEKK = 18;
+/** Det du kan spise, det beste først. */
+export const MAT: [Tingen, number][] = [
+    ['suppe', 45],
+    ['fiskesuppe', 35],
+    ['stek', 25],
+];
 export const PLASSER = 12;
 export type Plass = { t: Tingen; n: number } | null;
 export type Sekk = Plass[];

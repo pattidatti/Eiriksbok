@@ -52,7 +52,11 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         y = ((1 - ky) / 2) * h;
                     if (bak) x = x < b / 2 ? m : b - m;
                     const ux = Math.max(m, Math.min(b - m, x)),
-                        uy = Math.max(topp, Math.min(h - bunn, y)),
+                        // Oppe til venstre står livet og målet. Der skal bobla ikke ligge.
+                        uy = Math.max(
+                            ux < Math.min(300, b * 0.55) ? (h < 420 ? 150 : 188) : topp,
+                            Math.min(h - bunn, y)
+                        ),
                         ute = Math.abs(ux - x) + Math.abs(uy - y) > 4 || bak;
                     x = ux;
                     y = uy;

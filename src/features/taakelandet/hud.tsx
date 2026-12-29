@@ -5,12 +5,41 @@ import { Backpack, Hammer, Heart, Map as Kart, MessageCircle, Mouse, Settings } 
 import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
 import { Byggerad } from './byggerad';
+import { LITT, belonninger } from './regler/evner';
 import { maksLiv, naaMaal, niva } from './regler/spiller';
 import { ROP } from './regler/navn';
-import { FERDIGHET, KRUKKER, TING, antall, xpFor } from './regler/ting';
+import { FERDIGHET, KRUKKER, TING, antall, xpFor, type Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
 import { Viser } from './viser';
 
+/** Banneret når du går opp i nivå: det nye du kan, står størst. */
+const Nivaopp = ({ f, n, ikon }: { f: Ferdighet; n: number; ikon: Record<string, string> }) => {
+    const nytt = belonninger(f)
+            .filter((b) => b.niva === n)
+            .sort((a, b) => +!!b.evne - +!!a.evne),
+        b = nytt[0];
+    return (
+        <div className={`taake-niva ${b ? 'nytt' : ''}`}>
+            <img src={ikon[b?.ikon ?? FERDIKON[f]]} alt="" />
+            <div>
+                <small>
+                    {FERDIGHET[f]} <b>{n}</b>
+                </small>
+                <strong>{b ? b.navn : 'Nytt nivå'}</strong>
+                <span>{b ? b.om : LITT[f]}</span>
+                {nytt.length > 1 && (
+                    <span className="ogsaa">
+                        Også:{' '}
+                        {nytt
+                            .slice(1)
+                            .map((q) => q.navn)
+                            .join(', ')}
+                    </span>
+                )}
+            </div>
+        </div>
+    );
+};
 export const Knapp = ({
     children,
     tast,
@@ -221,10 +250,12 @@ export const Hud = ({
                     titel="Sekken"
                     tast={beroring ? undefined : 'I'}
                     paa={() => s.trykk('sekk')}
-                    className={fyllt === 12 ? 'full' : ''}
+                    className={fyllt === sp.sekk.length ? 'full' : ''}
                 >
                     <Backpack />
-                    <em>{fyllt}/12</em>
+                    <em>
+                        {fyllt}/{sp.sekk.length}
+                    </em>
                 </Knapp>
                 <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
                     <Kart />
@@ -257,17 +288,7 @@ export const Hud = ({
                     <span>{t.sted.under}</span>
                 </div>
             )}
-            {t.niva && (
-                <div className="taake-niva" key={t.niva.id}>
-                    <img src={ikon[FERDIKON[t.niva.f]]} alt="" />
-                    <div>
-                        <strong>
-                            {FERDIGHET[t.niva.f]} {t.niva.n}
-                        </strong>
-                        <span>Du gikk opp et nivå</span>
-                    </div>
-                </div>
-            )}
+            {t.niva && <Nivaopp key={t.niva.id} f={t.niva.f} n={t.niva.n} ikon={ikon} />}
             <div className="taake-xp">
                 {t.xp.map((x) => {
                     const n = niva(sp, x.f),

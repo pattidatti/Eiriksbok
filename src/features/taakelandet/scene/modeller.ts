@@ -709,7 +709,7 @@ export const flamme = () =>
         .geo();
 
 /* ---------- ting du kan bære ---------- */
-const TINGMODELL: Record<Tingen, () => Bygg> = {
+const TINGMODELL: Partial<Record<Tingen, () => Bygg>> = {
     tre: () =>
         ny()
             .ror(0.17, 0.18, 0.8, 7, '#8a5d38', 0, 0.2, 0, 0, 0.4, 1.5708)
@@ -885,6 +885,42 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
             .ror(0.06, 0.18, 0.2, 8, '#e8b03a', 0, 0.12, 0)
             .legg(new T.OctahedronGeometry(0.07, 0), '#e0523f', 0, 0.36, 0.28),
 };
+TINGMODELL.fisk = () => {
+    const b = ny()
+        .kule(0.26, '#7fa8c0', 0, 0.2, 0, 0, 0, 0.12, [1.7, 0.85, 0.6], 2)
+        .kule(0.24, '#e8f0ee', 0, 0.15, 0, 0, 0, 0.12, [1.6, 0.7, 0.55], 2)
+        .kjegle(0.2, 0.3, 4, '#5f8aa6', -0.52, 0.16, 0, 0, 0, -1.45, [1, 1, 0.3])
+        .kjegle(0.12, 0.2, 4, '#5f8aa6', 0.02, 0.42, 0, 0, 0, 0.3, [1.3, 1, 0.25]);
+    for (const s of [-1, 1])
+        b.kule(0.045, '#ffffff', 0.3, 0.27, s * 0.12, 0, 0, 0, 1, 1).kule(
+            0.028,
+            '#21183a',
+            0.32,
+            0.275,
+            s * 0.145,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+    return b;
+};
+TINGMODELL.fiskesuppe = () => {
+    const b = ny()
+        .ror(0.4, 0.26, 0.26, 12, '#b58250', 0, 0.14, 0)
+        .ror(0.43, 0.41, 0.06, 12, '#8a5a34', 0, 0.27, 0)
+        .ror(0.36, 0.36, 0.03, 12, '#f2dfae', 0, 0.28, 0)
+        .kule(0.13, '#7fa8c0', 0.05, 0.32, 0.04, 0, 0.6, 0.2, [1.6, 0.7, 0.6], 1)
+        .kjegle(0.1, 0.14, 4, '#5f8aa6', -0.16, 0.34, -0.1, 0, 0.6, -1.2, [1, 1, 0.3]);
+    for (const [x, z] of [
+        [0.2, -0.16],
+        [-0.05, 0.22],
+        [-0.22, 0.08],
+    ])
+        b.kule(0.05, '#6da545', x, 0.3, z, 0, 0, 0, [1, 0.6, 1], 1);
+    return b;
+};
 const krukkeB = (f: string) =>
     ny()
         .ror(0.13, 0.2, 0.12, 8, '#c96f4b', 0, 0.42, 0)
@@ -913,5 +949,5 @@ const barreB = (a: string, b: string) => {
 };
 export const tingmodell = (t: Tingen) => {
     fro(12);
-    return TINGMODELL[t]().geo();
+    return TINGMODELL[t]!().geo();
 };
