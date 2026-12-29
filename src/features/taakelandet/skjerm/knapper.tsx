@@ -2,11 +2,11 @@
 
 import type { ReactNode } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
+import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
 import { ROP, kanRope } from '../regler/navn';
 import { harFaatt, maksLiv, paaOya } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
-import { useByhint } from './byhint';
 import type { Spill } from '../spill';
 
 type Felles = { s: Spill; ikon: Record<string, string>; beroring: boolean };
