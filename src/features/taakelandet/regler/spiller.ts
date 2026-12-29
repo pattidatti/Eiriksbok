@@ -13,7 +13,8 @@ import {
     type Xp,
 } from './ting';
 
-export type Haug = { x: number; z: number; hule: number; innhold: Sekk };
+/** `mistet` er sekken fra et fall. Resten er ting det ikke var plass til. */
+export type Haug = { x: number; z: number; hule: number; innhold: Sekk; mistet?: boolean };
 export type Spiller = {
     v: 1;
     navn: string;

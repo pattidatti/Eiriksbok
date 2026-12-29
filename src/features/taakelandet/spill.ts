@@ -641,17 +641,24 @@ export class Spill {
         }
         this.tavle.endret();
     }
-    leggHaug(x: number, z: number, innhold: Sekk) {
+    leggHaug(x: number, z: number, innhold: Sekk, mistet = false) {
         const h = this.hauger.find(
-            (q) => q.hule === (this.hule?.h.fro ?? 0) && Math.hypot(q.x - x, q.z - z) < 2.5
+            (q) =>
+                q.hule === (this.hule?.h.fro ?? 0) &&
+                Math.hypot(q.x - x, q.z - z) < 2.5 &&
+                q.innhold.filter((p) => !p).length >= innhold.length
         );
         if (h) {
             for (const p of innhold) if (p) legg(h.innhold, p.t, p.n);
+            h.mistet ||= mistet;
             return;
         }
         const s = tomSekk(24);
         for (const p of innhold) if (p) legg(s, p.t, p.n);
-        this.hauger.push({ x, z, hule: this.hule?.h.fro ?? 0, innhold: s });
+        this.hauger.push({ x, z, hule: this.hule?.h.fro ?? 0, innhold: s, mistet });
+        // Lagringa skal ikke vokse for alltid. Mistede sekker blir liggende.
+        const eldst = this.hauger.findIndex((q) => !q.mistet);
+        if (this.hauger.length > 20 && eldst >= 0) this.hauger.splice(eldst, 1);
     }
     /** Hammeren: bygg hvis du er hjemme, ellers vis veien hjem eller hva som mangler. */
     byggeknapp() {
@@ -1233,7 +1240,7 @@ export class Spill {
             return;
         }
         if (mister && this.sp.sekk.some((p) => p)) {
-            this.leggHaug(this.jeg.x, this.jeg.z, this.sp.sekk);
+            this.leggHaug(this.jeg.x, this.jeg.z, this.sp.sekk, true);
             this.sp.sekk = tomSekk(this.sp.sekk.length);
             this.mistet = this.hule
                 ? 'Sekken din ligger igjen i hula. S på kartet viser hvor.'
@@ -1826,12 +1833,19 @@ export class Spill {
         const j = this.jeg;
         let b: Bruk = null;
         const ved = (x: number, z: number, d: number) => Math.hypot(x - j.x, z - j.z) < d;
-        const h = this.hauger.find((q) => q.hule === (this.hule?.h.fro ?? 0) && ved(q.x, q.z, 2.2));
+        const nede = this.hauger.filter(
+                (q) => q.hule === (this.hule?.h.fro ?? 0) && ved(q.x, q.z, 2.2)
+            ),
+            h = nede.find((q) => q.mistet) ?? nede[0];
         const andres =
             !this.hule &&
             this.nett &&
             [...this.nett.hauger.values()].find((q) => ved(q.x, q.z, 2.4));
-        if (h) b = { tekst: 'Ta opp sekken', gjor: () => this.taHaug(h) };
+        if (h)
+            b = {
+                tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
+                gjor: () => this.taHaug(h),
+            };
         else if (andres)
             b = {
                 tekst: 'Ta sekken',
@@ -1990,9 +2004,10 @@ export class Spill {
     /** Der «Sekken» på kompasset peker. Ligger den i ei hule, peker den på åpningen. */
     get sekkpunkt(): { x: number; z: number } | undefined {
         const her = this.hule?.h.fro ?? 0,
-            h = this.hauger.find((q) => q.hule === her);
-        if (h || her || !this.hauger.length) return h;
-        return this.hulested(this.hauger[0].hule);
+            mistet = this.hauger.filter((q) => q.mistet),
+            h = mistet.find((q) => q.hule === her);
+        if (h || her || !mistet.length) return h;
+        return this.hulested(mistet[0].hule);
     }
     /** Åpningen til hula med dette tallet. */
     hulested = (fro: number): { x: number; z: number } => smaahule(fro) ?? DALGROTTA;

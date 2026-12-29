@@ -157,6 +157,7 @@ export const Kart = ({ s }: { s: Spill }) => {
             }
             // Ligger sekken i ei hule, står merket ved åpningen.
             for (const h of s.haugene) {
+                if (!h.mistet) continue;
                 const q = h.hule ? s.hulested(h.hule) : h;
                 merke(X(q.x), Y(q.z), '#ff9f5a', 7, 'S');
             }
