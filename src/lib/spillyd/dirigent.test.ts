@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import FELTHERREN from '../../features/feltherren/musikkplan.json';
+import TAAKELANDET from '../../features/taakelandet/musikkplan.json';
 import KJOPMANNEN from '../../games/nettverk/musikkplan.json';
 import { LAG, nesteTakt, velgBit, velgMelodi, type Melodi, type Musikkplan } from './dirigent';
 
@@ -8,16 +9,17 @@ const STYKKER = (
     [
         ['kjopmannen', KJOPMANNEN],
         ['feltherren', FELTHERREN],
+        ['taakelandet', TAAKELANDET],
     ] as [string, Musikkplan<string>][]
 ).flatMap(([spill, plan]) =>
-    Object.entries(plan).map(([navn, { deler }]) => ({ spill, navn, deler }))
+    Object.entries(plan).map(([navn, { deler, lag }]) => ({ spill, navn, deler, lag: lag ?? LAG }))
 );
 
 describe('dirigenten', () => {
     it('har en lydfil for hvert lag i hver bit', () => {
-        for (const { spill, navn, deler } of STYKKER)
+        for (const { spill, navn, deler, lag } of STYKKER)
             for (const d of deler)
-                for (const l of LAG) {
+                for (const l of lag) {
                     const fil = `public/audio/${spill}/musikk/${navn}-${d}-${l}.mp3`;
                     expect(existsSync(fil), fil).toBe(true);
                 }

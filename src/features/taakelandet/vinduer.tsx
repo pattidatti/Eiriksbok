@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { FERDIKON, useSpill } from './brukspill';
-import { lagreBilde } from './lagring';
-import { demp, lyd } from './lyd';
+import { lagreBilde, lagreLydvalg } from './lagring';
+import { demp, dempMusikk, lyd } from './lyd';
 import { LITT, belonninger } from './regler/evner';
 import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
@@ -595,10 +595,23 @@ const Meny = ({ s }: Felles) => {
                     onClick={() => {
                         demp(!t.demp);
                         s.tavle.sett({ demp: !t.demp });
+                        lagreLydvalg({ demp: !t.demp, utenMusikk: t.utenMusikk });
                     }}
                 >
                     {t.demp ? 'Slå på lyden' : 'Slå av lyden'}
                 </button>
+                {!t.demp && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            dempMusikk(!t.utenMusikk);
+                            s.tavle.sett({ utenMusikk: !t.utenMusikk });
+                            lagreLydvalg({ demp: t.demp, utenMusikk: !t.utenMusikk });
+                        }}
+                    >
+                        {t.utenMusikk ? 'Slå på musikken' : 'Slå av musikken'}
+                    </button>
+                )}
                 <button
                     type="button"
                     title={s.hoy ? 'Går det tregt? Prøv denne.' : 'For raske maskiner'}

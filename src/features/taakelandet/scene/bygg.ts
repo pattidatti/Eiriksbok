@@ -429,7 +429,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
  float prikk = ${PRIKK};
- if (ved < 4.2 && prikk > smoothstep(${levende ? '.9, 2.1' : '2.2, 4.2'}, ved) * .9 + .02) discard;
+ if (ved < 4.2 && prikk > smoothstep(${levende ? '.9, 2.1' : '2.2, 4.2'}, ved)) discard;
  ${levende ? 'float naert = length(vSyn); if (naert < 3.4 && prikk > smoothstep(1.4, 3.4, naert)) discard;' : ''}`
                 );
         }

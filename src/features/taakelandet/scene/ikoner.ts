@@ -7,7 +7,7 @@ import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { figurdeler } from './folkdeler';
 import { klossmodell, takgeo } from './klosser';
-import { tingmodell } from './modeller';
+import { tingmodell } from './tingdeler';
 import { modellen } from './steder';
 import { modellnavn } from './teiger';
 
@@ -15,14 +15,14 @@ let ferdige: Record<string, string> | null = null;
 export const ikoner = (): Record<string, string> => {
     if (ferdige) return ferdige;
     const ut: Record<string, string> = {},
-        S = 112,
+        S = 128,
         g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     g.setSize(S, S, false);
     g.toneMapping = T.NeutralToneMapping;
     const s = new T.Scene(),
         k = new T.PerspectiveCamera(26, 1, 1, 200),
         l = new T.DirectionalLight('#fff2dc', 3.2),
-        mat = stoff();
+        mat = stoff({ side: T.DoubleSide });
     s.fog = new T.FogExp2('#ffffff', 0);
     l.position.set(2.5, 4, 3);
     s.add(l, new T.HemisphereLight('#dfe8ff', '#8a6a7a', 1.7));
@@ -33,7 +33,9 @@ export const ikoner = (): Record<string, string> => {
         farge = '#ffffff',
         rz = 0,
         ry = -0.5,
-        rx = 0
+        rx = 0,
+        /** Lange ting ligger på skrå fra hjørne til hjørne, så de fyller bildet. */
+        skraa = 0
     ) => {
         const l = Array.isArray(deler) ? deler : ([[deler, farge]] as [T.BufferGeometry, string][]),
             boks = new T.Box3();
@@ -44,7 +46,8 @@ export const ikoner = (): Record<string, string> => {
         const kule = boks.getBoundingSphere(new T.Sphere()),
             radius = kule.radius * 0.9,
             M = new T.Matrix4()
-                .makeRotationFromEuler(new T.Euler(rx, ry, rz))
+                .makeRotationAxis(new T.Vector3(0, 0.42, 0.92).normalize(), skraa)
+                .multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)))
                 // Stort og langt unna, for ting tett på kameraet løses opp.
                 .scale(new T.Vector3(9, 9, 9))
                 .multiply(
@@ -71,12 +74,12 @@ export const ikoner = (): Record<string, string> => {
     for (const t of Object.keys(TING) as Tingen[]) ta(t, tingmodell(t));
     const d = figurdeler();
     for (let i = 0; i < 3; i++) {
-        ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.5, Math.PI / 2 + 0.35);
-        ta(`hakke${i}`, i ? d.hakke : d.hakke0, REDSKAP[i].metall, 0.5, Math.PI / 2 + 0.35);
+        ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
+        ta(`hakke${i}`, i ? d.hakke : d.hakke0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
     }
-    ta('vaapen0', d.klubbe, '#ffffff', 0.7, Math.PI / 2 + 0.3);
+    ta('vaapen0', d.klubbe, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
     for (let i = 1; i < 4; i++)
-        ta(`vaapen${i}`, i === 3 ? d.sverd3 : d.sverd, VAAPEN[i].metall, 0.7, Math.PI / 2 + 0.3);
+        ta(`vaapen${i}`, i === 3 ? d.sverd3 : d.sverd, VAAPEN[i].metall, 0.9, Math.PI / 2, 0, 0.78);
     ta('klaer0', d.kropp, '#d2553d');
     ta('klaer1', [
         [d.kropp, '#a98a6c'],

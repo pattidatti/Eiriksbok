@@ -1,5 +1,6 @@
 // Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen, oppdragene og kartet.
 
+import { naboene } from './regler/naboer';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { BYRADIUS, LAND, STED, gulv, type Land } from './regler/kart';
@@ -79,7 +80,9 @@ export class Samfunn {
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {
-        const andre = this.s.nett ? [...this.s.nett.teiger.values()] : [];
+        const andre: Teig[] = this.s.nett
+            ? [...naboene(), ...this.s.nett.teiger.values()]
+            : naboene();
         return this.s.sp.teig ? [this.s.sp.teig, ...andre] : andre;
     }
     get soner(): Sone[] {
@@ -110,12 +113,14 @@ export class Samfunn {
         if (!s.nett) this.samlet += (dt / DOGN) * TEMPO;
         if (s.hule) return this.gaaFram();
         const j = s.jeg;
+        this.steder.liv.steg(dt, j, s.himmel.klokke);
         this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
         this.leirvakt();
         this.klosser.steg(dt);
         s.bygging.steg(dt);
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
+        this.les();
         this.gaaFram();
         const nytt = this.kart.avslor(j.x, j.z, j.y);
         if (nytt) {
@@ -123,6 +128,7 @@ export class Samfunn {
             s.sp.kart = this.kart.tekst();
         }
         let endret = this.steder.oppdater(j.x, j.z, this.w);
+        if (endret) s.hoyder.sett('sted', this.steder.former);
         if (this.visTeiger()) endret = true;
         if (endret) s.nyeVegger();
         this.sjekkSkjote();
@@ -147,10 +153,23 @@ export class Samfunn {
             if (this.s.sp.teig) besokTeig(this.s.sp.teig, this.w, n);
         }
     }
+    private uleste: Nyhet[] = [];
+    private sistLest = -9;
     private fortell(n: Nyhet) {
-        // Nyheter sier ingenting til den som nettopp har kommet.
-        if (!this.s.sp.gjort.teig && !this.s.sp.gjort.hule) return;
-        this.s.tavle.si(n.tekst, 'nyhet');
+        // Nyheter sier ingenting til den som ikke har handlet ennå.
+        const g = this.s.sp.gjort;
+        if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
+        this.uleste = [...this.uleste, n].slice(-2);
+    }
+    /** Nyheter venter til eleven har tid til å lese dem. */
+    private les() {
+        const { s } = this,
+            n = this.uleste[0];
+        if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
+        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        this.uleste.shift();
+        this.sistLest = s.naa;
+        s.tavle.si(n.tekst, 'nyhet');
         if (n.slag === 'stengt') lyd('lur', 0.35);
     }
     /** Verden slik tjeneren sier at den er. */
@@ -416,7 +435,17 @@ export class Samfunn {
             for (let a = 0; a < 6.28; a += 9 / d) {
                 const X = Math.round(x + Math.sin(a) * d),
                     Z = Math.round(z + Math.cos(a) * d);
-                if (Math.hypot(X, Z) < BYRADIUS + 16 || hvorforIkke(X, Z, this.alleTeiger))
+                if (Math.hypot(X, Z) < BYRADIUS + 16) continue;
+                // Litt plass til alle kanter, så du treffer selv om du ikke går helt fram til pila.
+                if (
+                    [
+                        [0, 0],
+                        [3, 0],
+                        [-3, 0],
+                        [0, 3],
+                        [0, -3],
+                    ].some(([u, v]) => hvorforIkke(X + u, Z + v, this.alleTeiger))
+                )
                     continue;
                 this.letesist.p = { x: X, z: Z };
                 break;
@@ -450,7 +479,9 @@ export class Samfunn {
             { hoyder, natur } = this.s,
             ting = this.teiger.vis(this.alleTeiger, x, z),
             hus = this.klosser.vis(
-                this.teiger.naere.filter((t) => Math.hypot(t.x - x, t.z - z) < 340)
+                this.teiger.naere.filter((t) => Math.hypot(t.x - x, t.z - z) < 460),
+                x,
+                z
             );
         if (!ting && !hus) return false;
         const her = new Set<string>();
@@ -477,6 +508,8 @@ export class Samfunn {
                 natur.rydd(p.x, p.z, 2);
             }
             this.gulvene.set(navn, { t, r: gulvene });
+            // Fri vei fram til porten.
+            if ('fast' in t) natur.rydd(t.x, t.z + TEIGSIDE / 2 + 6, 7);
             natur.glemGress(t.x, t.z, TEIGSIDE);
         }
         for (const n of this.gulvene.keys())
@@ -623,6 +656,7 @@ export class Samfunn {
     }
     tegn() {
         this.steder.tegn(this.w, this.s.kamera.c);
+        this.steder.liv.tegn(this.s.folk, this.s.himmel.klokke);
         this.teiger.tegn(this.w.dag);
         this.reisende.tegn(this.s.folk);
     }
