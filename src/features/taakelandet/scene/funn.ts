@@ -22,6 +22,8 @@ import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
 import {
+    enkelMal,
+    harMal,
     kistekasse,
     kistelokk,
     klokka,
@@ -356,22 +358,31 @@ export class Funnene {
     private finn() {
         const { x, z } = this.s.jeg,
             maks = this.hoy ? 1 : 0.72,
-            rundt = funnRundt(x, z, 900 * maks).filter(
-                (f) => Math.hypot(f.x - x, f.z - z) < FUNNSLAG[f.slag].synlig * maks
-            );
-        const for_ = new Map(this.aktive.map((a) => [a.f.id, a]));
-        this.aktive = rundt.map((f) => {
-            const a = for_.get(f.id);
+            rundt = funnRundt(x, z, 900 * maks)
+                .map((f) => ({ f, d: Math.hypot(f.x - x, f.z - z) }))
+                .filter(({ f, d }) => d < FUNNSLAG[f.slag].synlig * maks)
+                .sort((a, b) => a.d - b.d),
+            for_ = new Map(this.aktive.map((a) => [a.f.id, a]));
+        let bygd = 0;
+        this.aktive = [];
+        for (const { f, d } of rundt) {
+            let a = for_.get(f.id);
             for_.delete(f.id);
-            if (a) return a;
-            const ny = this.lagAktiv(f);
-            this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
-            return ny;
-        });
+            if (!a) {
+                // En ny modell tar noen millisekunder å lage. De som står langt unna, får vente på tur.
+                if (!harMal(f.slag) && d > 120 && bygd++) {
+                    this.sjekk = 0.1;
+                    continue;
+                }
+                a = this.lagAktiv(f);
+                this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
+            }
+            a.d = d;
+            this.aktive.push(a);
+        }
         for (const a of for_.values()) if (a.fast) this.s.hoyder.sett(`funn:${a.f.id}`, null);
         this.lykter.length = this.baal.length = 0;
         for (const a of this.aktive) {
-            a.d = Math.hypot(a.f.x - x, a.f.z - z);
             const vil = a.d < (a.fast ? 120 : 95);
             if (vil !== a.fast) {
                 a.fast = vil;
@@ -423,7 +434,13 @@ export class Funnene {
             if (!m)
                 l.set(
                     a.f.slag,
-                    (m = new Mange(this.s.ute, a.mal.geo, naer ? 6 : 24, this.mat, naer))
+                    (m = new Mange(
+                        this.s.ute,
+                        naer ? a.mal.geo : enkelMal(a.f.slag, this.hoy ? 0.34 : 0.55),
+                        naer ? 6 : 24,
+                        this.mat,
+                        naer
+                    ))
                 );
             m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
         }

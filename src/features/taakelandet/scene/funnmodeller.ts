@@ -3197,12 +3197,113 @@ export const malen = (slag: Funnslag): Mal => {
     }
     return m;
 };
+export const harMal = (slag: Funnslag) => ferdige.has(slag);
+/** Hjørnene samlet i små kuber: hvilken kube hvert hjørne ligger i, og midten og normalen til hver kube. */
+const kuber = (p: ArrayLike<number>, m: ArrayLike<number>, celle: number) => {
+    const n = p.length / 3,
+        nr = new Map<number, number>(),
+        sum: number[] = [],
+        id = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+        const k =
+            (Math.floor(p[i * 3] / celle) + 512) * 1048576 +
+            (Math.floor(p[i * 3 + 1] / celle) + 512) * 1024 +
+            Math.floor(p[i * 3 + 2] / celle) +
+            512;
+        let q = nr.get(k);
+        if (q === undefined) nr.set(k, (q = sum.push(0, 0, 0, 0, 0, 0, 0) / 7 - 1));
+        for (let u = 0; u < 3; u++) {
+            sum[q * 7 + u] += p[i * 3 + u];
+            sum[q * 7 + 3 + u] += m[i * 3 + u];
+        }
+        sum[q * 7 + 6]++;
+        id[i] = q;
+    }
+    return { id, sum };
+};
+/**
+ * Den samme formen med færre trekanter, til å se på avstand.
+ * Hjørner i samme lille kube slås sammen, og trekanter som da blir borte, tas ut.
+ * Lange, tynne ting som stolper får mindre kuber, så de ikke forsvinner.
+ */
+export const forenkle = (g: T.BufferGeometry, celle: number) => {
+    const p = g.attributes.position.array,
+        m = g.attributes.normal.array,
+        c = g.attributes.color.array,
+        t = g.attributes.tint.array,
+        n = p.length / 9,
+        nett = [kuber(p, m, celle), kuber(p, m, celle * 0.38)],
+        P: number[] = [],
+        C: number[] = [],
+        N: number[] = [],
+        S: number[] = [],
+        sett = new Set<string>(),
+        V = [new T.Vector3(), new T.Vector3(), new T.Vector3()],
+        e = new T.Vector3(),
+        f = new T.Vector3(),
+        lang = (i: number, a: number, b: number) =>
+            Math.hypot(
+                p[i * 9 + a * 3] - p[i * 9 + b * 3],
+                p[i * 9 + a * 3 + 1] - p[i * 9 + b * 3 + 1],
+                p[i * 9 + a * 3 + 2] - p[i * 9 + b * 3 + 2]
+            );
+    for (let i = 0; i < n; i++)
+        for (const [k, { id, sum }] of nett.entries()) {
+            const h = [id[i * 3], id[i * 3 + 1], id[i * 3 + 2]];
+            if (h[0] === h[1] || h[1] === h[2] || h[0] === h[2]) {
+                if (Math.max(lang(i, 0, 1), lang(i, 1, 2), lang(i, 0, 2)) < 1.3) break;
+                continue;
+            }
+            const navn = k + [...h].sort((x, y) => x - y).join();
+            if (sett.has(navn)) break;
+            sett.add(navn);
+            h.forEach((q, u) =>
+                V[u].set(sum[q * 7], sum[q * 7 + 1], sum[q * 7 + 2]).divideScalar(sum[q * 7 + 6])
+            );
+            e.subVectors(V[1], V[0]).cross(f.subVectors(V[2], V[0])).normalize();
+            h.forEach((q, u) => {
+                // Der formen er rund, beholdes den myke normalen.
+                f.set(sum[q * 7 + 3], sum[q * 7 + 4], sum[q * 7 + 5]).normalize();
+                const w = f.dot(e) > 0.75 ? f : e,
+                    o = i * 3 + u;
+                P.push(V[u].x, V[u].y, V[u].z);
+                N.push(w.x, w.y, w.z);
+                C.push(c[o * 3], c[o * 3 + 1], c[o * 3 + 2]);
+                S.push(t[o]);
+            });
+            break;
+        }
+    const ut = new T.BufferGeometry();
+    ut.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    ut.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+    ut.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+    ut.setAttribute('tint', new T.Float32BufferAttribute(S, 1));
+    return ut;
+};
+/** De største formene tåler de største kubene. */
+const GROV: Partial<Record<Funnslag, number>> = {
+    hultre: 1.8,
+    trehytte: 1.8,
+    svevestein: 1.7,
+    hengebru: 1.4,
+    iskjempe: 1.4,
+    bue: 1.4,
+    sopper: 1.4,
+};
+const enkle = new Map<Funnslag, T.BufferGeometry>();
+export const enkelMal = (slag: Funnslag, celle: number) => {
+    let g = enkle.get(slag);
+    if (!g) enkle.set(slag, (g = forenkle(malen(slag).geo, celle * (GROV[slag] ?? 1))));
+    return g;
+};
 export const slettMaler = () => {
     for (const m of ferdige.values()) {
         m.geo.dispose();
         m.roter?.geo.dispose();
     }
+    for (const g of enkle.values()) g.dispose();
     ferdige.clear();
+    enkle.clear();
 };
 
 /* ---------- det som er felles for alle stedene ---------- */
