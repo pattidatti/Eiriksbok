@@ -50,6 +50,7 @@
 .taake-overlegg,
 .taake-hud {
     position: absolute;
+    isolation: isolate;
     inset: 0;
     pointer-events: none;
 }
@@ -843,6 +844,8 @@
 /* berøring */
 .taake-spaksone {
     position: absolute;
+    /* Nederst av alt, ellers tar den trykkene fra krukkene og byggelista. */
+    z-index: -1;
     left: 0;
     bottom: 0;
     width: 46%;
