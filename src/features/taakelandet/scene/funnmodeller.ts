@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { Hoyder, type Flate, type Vegg } from '../regler/flater';
 import type { Funnslag } from '../regler/funn';
-import { bland, lagTilfeldig } from '../regler/tall';
+import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { Bygg as Grunnbygg, GLO, fro } from './bygg';
 
 type P3 = [number, number, number];
@@ -171,6 +171,18 @@ class Bygg extends Grunnbygg {
     }
 }
 const ny = () => new Bygg();
+/** Får fargen sin fra stedet, og lyser av seg selv når det blir mørkt. Mørkest ved foten. */
+const glodende = (b: Bygg, geo: T.BufferGeometry, y0: number, y1: number, ...r: Plassert) => {
+    const l = b as unknown as Lister,
+        fra = l.t.length;
+    b.legg(geo, '!#ffffff', ...r);
+    for (let i = fra; i < l.t.length; i++) {
+        const t = klem((l.p[i * 3 + 1] - y0) / (y1 - y0), 0, 1),
+            k = 0.62 + 0.5 * t + 0.14 * Math.abs(l.n[i * 3]);
+        l.t[i] = 2;
+        for (let q = 0; q < 3; q++) l.c[i * 3 + q] *= k;
+    }
+};
 const FG = new Map<string, T.Color>(),
     fg = (h: string) => {
         let c = FG.get(h);
@@ -2322,7 +2334,6 @@ const krystaller = (
     s: number,
     rx: number,
     ry: number,
-    f = '!#ffffff',
     y0 = -0.3
 ) => {
     // Seks sider og en spiss. Lys i kantene.
@@ -2333,7 +2344,7 @@ const krystaller = (
     for (const g of [e, k]) {
         const u = g.toNonIndexed();
         u.computeVertexNormals();
-        b.legg(u, f, x, y0, z, rx, ry, 0);
+        glodende(b, u, y0, y0 + h, x, y0, z, rx, ry, 0);
         g.dispose();
     }
 };
@@ -2348,17 +2359,17 @@ const krystall = (b: Bygg, ut: Ut) => {
             [x, z] = paa(a, 3.5 + (i % 2) * 0.7),
             h = [2.2, 3.9, 1.6, 5.2, 2.8, 4.4, 2, 3.3, 1.7, 2.6][i],
             s = 0.34 + h * 0.085;
-        krystaller(b, x, z, h, s, 0.14 + r() * 0.14, a, i % 3 === 2 ? '!#dcd4ff' : '!#ffffff');
+        krystaller(b, x, z, h, s, 0.14 + r() * 0.14, a);
         stolpe(ut, x, z, s * 0.95, -1, h);
         for (let k = 0; k < 2; k++) {
             const [u, v] = paa(a + 0.24 * (k ? 1 : -1), 3.1 + r() * 1.6);
-            krystaller(b, u, v, 0.5 + r() * 0.8, 0.17, 0.5, a + (k ? 1 : -1), '!#ffffff', -0.1);
+            krystaller(b, u, v, 0.5 + r() * 0.8, 0.17, 0.5, a + (k ? 1 : -1), -0.1);
         }
     }
     // Den største har veltet og er en vei opp.
     const g = new T.CylinderGeometry(0.75, 0.75, 6.4, 6).toNonIndexed();
     g.computeVertexNormals();
-    b.legg(g, '!#ffffff', -1.6, 1.75, 5.2, 1.5708 - 0.5, 1.9, 0);
+    glodende(b, g, -0.4, 3.4, -1.6, 1.75, 5.2, 1.5708 - 0.5, 1.9, 0);
     const lx = Math.sin(1.9),
         lz = Math.cos(1.9);
     gulv(ut, -1.6, 5.2, 0.55, 2.75, 0.95, 1.9 + Math.PI, 3.05);
@@ -2378,7 +2389,6 @@ const krystall = (b: Bygg, ut: Ut) => {
     plate(ut, 0, 0, 1.95, 0.32);
     ut.kiste = [0, 0.32, 0, 0.1];
     ut.fro = [-1.6 - lx * 4.4, 4.4, 5.2 - lz * 4.4];
-    ut.lys.push([0, 1.6, 0], [2, 2, -3]);
 };
 const iskjempe = (b: Bygg, ut: Ut) => {
     const I = '#a9c9de',
@@ -2472,17 +2482,7 @@ const iskjempe = (b: Bygg, ut: Ut) => {
     for (let i = 0; i < 16; i++) {
         const [x, z] = paa(i * 0.39, 3.3 + (i % 4) * 0.7);
         if (z > 2 && Math.abs(x) < 3.4) continue;
-        krystaller(
-            b,
-            x,
-            z,
-            0.6 + (i % 5) * 0.35,
-            0.2 + (i % 3) * 0.06,
-            0.3,
-            i * 0.39,
-            '#cfe6f2',
-            -0.2
-        );
+        krystaller(b, x, z, 0.6 + (i % 5) * 0.35, 0.2 + (i % 3) * 0.06, 0.3, i * 0.39, -0.2);
     }
     steinen(b, 71, -4.1, 0.6, 1.4, [1, 1.1, 1], '#b9c4d2', 0.5);
     plate(ut, -4.1, 1.4, 0.9, 1.66);

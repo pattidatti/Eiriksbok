@@ -1184,7 +1184,7 @@ export class Funnene {
                         z,
                         st + Math.sin(t * 1.3 + x0) * 0.5,
                         a.farge,
-                        0.12 + 0.36 * natt
+                        0.1 + 0.5 * natt
                     );
                 }
             if (f.slag === 'runeport' && d < 200) {
