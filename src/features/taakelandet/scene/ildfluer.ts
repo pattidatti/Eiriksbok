@@ -15,6 +15,8 @@ const RUTE = 46,
     /** Så langt unna ser du dem, og så lenge følger de deg, i sekunder. */
     SER = 64,
     FOLGER = 40,
+    /** Så lenge er det til neste sverm vil bli med. Natta skal fortsatt være farlig. */
+    HVILER = 80,
     GRONN = new T.Color('#d9ff8a'),
     GULL = new T.Color('#ffd36a'),
     BLAA = new T.Color('#8fe6ff');
@@ -44,7 +46,7 @@ const svermI = (i: number, j: number) => {
         land === 'ild' ||
         Math.hypot(x, z) < BYRADIUS + 16 ||
         vannflate(x, z) > bakke(x, z) - 0.2 ||
-        rutetall(i, j, 73) > (naerVei ? 0.95 : 0.5)
+        rutetall(i, j, 73) > (naerVei ? 0.95 : 0.7)
             ? null
             : { x, z, fro: rutetall(i, j, 74) * 99 };
     if (steder.size > 900) steder.clear();
@@ -56,6 +58,7 @@ export class Ildfluer {
     private s: Spill;
     private her = new Map<string, Sverm>();
     private vent = 0;
+    private hviler = 0;
     constructor(s: Spill) {
         this.s = s;
     }
@@ -97,10 +100,12 @@ export class Ildfluer {
             this.vent = 0.7;
             this.finn();
         }
+        this.hviler -= dt;
         for (const q of this.her.values()) {
             const d = Math.hypot(j.x - q.x, j.z - q.z);
-            if (q.folger <= 0 && d < 3.2 && s.kropp.modus === 'gaa' && !this.folger) {
+            if (q.folger <= 0 && d < 3.2 && s.kropp.modus === 'gaa' && this.hviler <= 0) {
                 q.folger = FOLGER;
+                this.hviler = FOLGER + HVILER;
                 lyd('fro', 0.35);
                 s.effekter.sprut(q.x, q.y + 1.3, q.z, 16, ['#d9ff8a', '#fff6c0'], {
                     fart: 2,
