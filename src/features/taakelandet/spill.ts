@@ -1695,6 +1695,8 @@ export class Spill {
             if (s) b = this.sonebruk(s);
         }
         b ??= this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+        // Høyt under vingen når du ingenting på bakken.
+        if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
         if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;
