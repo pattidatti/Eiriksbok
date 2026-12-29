@@ -32,8 +32,11 @@ import {
     prisPaa,
     solgtTil,
     stegVerden,
+    startVerden,
     taTilbake,
+    veiene,
     type Nyhet,
+    type Verden,
 } from './regler/verden';
 import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
@@ -425,6 +428,38 @@ describe('verden som lever', () => {
         taTilbake(a, i, 'Du');
         expect(a.stengt[i]).toBe(0);
         expect(a.m[i]).toBeLessThan(3);
+    });
+    it('har alltid et tatt sted i Dalen å jage monstrene fra', () => {
+        const dalen = STED.filter((s) => s.land === 'dal').map((s) => s.i),
+            tatt = (w: Verden) => dalen.filter((i) => w.stengt[i]);
+        for (let fro = 1; fro <= 20; fro++) {
+            const w = startVerden(fro, 34);
+            for (let d = 0; d < 20; d += 1 / 12) {
+                stegVerden(w, 1 / 12, 34);
+                expect(tatt(w).length, `frø ${fro}`).toBeGreaterThan(0);
+            }
+            // Tar en elev det ene, flytter monstrene til det andre. Slik er det nok til en hel klasse.
+            const i = tatt(w)[0];
+            w.stengt[dalen.find((q) => q !== i)!] = 0;
+            taTilbake(w, i, 'Du');
+            expect(w.stengt[i]).toBe(0);
+            expect(tatt(w)).toEqual([dalen.find((q) => q !== i)]);
+        }
+        // En gammel lagring uten tatt sted får ett ved neste steg.
+        const w = nyVerden(3);
+        expect(tatt(w)).toEqual([]);
+        stegVerden(w, 0.004, 34);
+        expect(tatt(w).length).toBe(1);
+    });
+    it('lar folk gå rundt leirene i Dalen', () => {
+        const w = nyVerden(4);
+        w.stengt[1] = w.stengt[2] = 1;
+        w.stengt[3] = w.stengt[11] = 0;
+        const v = veiene(w);
+        expect(v[3]).toEqual([1, 3]);
+        expect(v[11]).toEqual([2, 11]);
+        w.stengt[3] = 1;
+        expect(veiene(w)[5]).toBeNull();
     });
     it('betaler mindre når du selger mye, og har alltid arbeid til en ny elev', () => {
         const w = nyVerden(2),
