@@ -1,6 +1,7 @@
 // Scenene som hører til den første timen. De kommer på faste steder i historien, og regissøren velger dem
 // aldri selv. Hvem som starter dem og når, står i dagen.ts.
 
+import { enSom, hvemEr } from '../regler/byfolk';
 import { BYRADIUS, bakke } from '../regler/kart';
 import type { Gard } from '../regler/gardene';
 import type { Kort } from '../regler/regissor';
@@ -10,6 +11,8 @@ import { antall } from '../regler/ting';
 import { finnSti } from '../sti';
 import { lyd } from '../lyd';
 import type { Figur } from '../scene/figur';
+import { navngi } from '../scene/navnelapper';
+import type { Spill } from '../spill';
 import type { Scene } from './leder';
 import type { Rom } from './rom';
 
@@ -77,6 +80,17 @@ export const MOTTAKET: Kort = {
     hvile: 0,
     historie: true,
 };
+/** Står det et hus mellom deg og den som viser vei? */
+const bakHus = (s: Spill, f: { x: number; y: number; z: number }) => {
+    const { x, y, z } = s.jeg,
+        n = Math.ceil(Math.hypot(f.x - x, f.z - z) / 0.6);
+    for (let i = 1; i < n; i++) {
+        const t = i / n,
+            h = y + 1.5 + (f.y - y) * t;
+        if (s.hoyder.sperrer(x + (f.x - x) * t, h, z + (f.z - z) * t, h)) return true;
+    }
+    return false;
+};
 /** Embla fra smia står utenfor porten og vinker. Hun viser deg veien, og gir deg det du trenger til ditt
  * første sverd. */
 export const mottaket: Scene = {
@@ -94,7 +108,10 @@ export const mottaket: Scene = {
                 smia.x - Math.sin(v) * 1.6 - Math.cos(v) * 3,
                 smia.z - Math.cos(v) * 1.6 + Math.sin(v) * 3,
             ];
-        let vei: [number, number][] = [];
+        // Navnet hennes skimtes også gjennom vegger, så lenge hun viser deg vei.
+        navngi(f, { ...hvemEr('smed')!, viktig: true });
+        let vei: [number, number][] = [],
+            borte = 0;
         // Plassen hennes ved ambolten. Der tar byens egen smed over når hun er framme.
         const plass = s.by.arbeid.find((q) => q.slag === 'smed')!;
         type Fase = 'vink' | 'snakk' | 'gaa' | 'hent' | 'smi' | 'ferdig' | 'hjem';
@@ -192,8 +209,10 @@ export const mottaket: Scene = {
                     return false;
                 }
                 if (fase === 'gaa') {
-                    // Hun går aldri fra deg. Blir du igjen, står hun og vinker. Kommer du ikke, henter hun deg.
-                    if (d > 11) {
+                    // Hun går aldri fra deg. Blir du igjen, eller er hun kommet rundt et hjørne, står hun og
+                    // vinker. Kommer du ikke, henter hun deg.
+                    borte = d > 4.5 && bakHus(s, f) ? borte + dt : 0;
+                    if (d > 11 || borte > 0.5) {
                         r.staa(f, dt, s.jeg);
                         f.gjor = 'vinke';
                         if ((rop -= dt) > 0) return false;
@@ -236,6 +255,7 @@ export const mottaket: Scene = {
                 }
                 // Tilbake til ambolten.
                 if (fase === 'hjem') {
+                    navngi(f, hvemEr('smed')!);
                     f.gjor = null;
                     if (!gaar(dt, 2.6) && t < 14) return false;
                     r.folk = r.folk.filter((q) => q !== f);
@@ -298,6 +318,7 @@ export const budet = (g: Gard): Scene => ({
     lag: (r) => {
         const s = r.s,
             f = r.person('noen', r.x, r.z, Math.atan2(s.jeg.x - r.x, s.jeg.z - r.z));
+        navngi(f, { ...enSom(f.hode, g.navn.length, 'Fra gården'), viktig: true });
         let fase: 'mot' | 'snakk' | 'foran' | 'borte' = 'mot',
             t = 0,
             nr = 0,

@@ -1,6 +1,7 @@
 // Tall som spretter opp når noe treffer, og navn over ting. Vanlige tekstbokser som gjenbrukes.
 
 import * as T from 'three';
+import type { Boks } from './scene/navnelapper';
 
 type Tall = {
     el: HTMLDivElement;
@@ -64,9 +65,10 @@ export class Tallene {
         // Den som flytter seg mens hen snakker, kan flytte teksten med seg.
         return ny;
     }
-    oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number) {
+    /** `navn` er der det alt står et navn. Det noen sier, legger seg over navnet sitt. */
+    oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number, navn: Boks[] = []) {
         // To som snakker samtidig, får hver sin linje.
-        const sagt: [x: number, y: number, b: number, h: number][] = [];
+        const sagt = navn.map(([x, y, B, H]): Boks => [x, y - H / 2, B, H / 2]);
         this.aktive = this.aktive.filter((a) => {
             a.t += dt / a.maks;
             if (a.t >= 1) {

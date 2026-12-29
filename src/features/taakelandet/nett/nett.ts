@@ -75,12 +75,12 @@ export class Nett {
     /** Teiger du har betalt for å bruke, og hvor lenge det varer. */
     private betalt = new Map<number, number>();
 
-    constructor(s: Spill, ws: WebSocket, url: string, start: Start, overlegg: HTMLElement) {
+    constructor(s: Spill, ws: WebSocket, url: string, start: Start) {
         this.s = s;
         this.ws = ws;
         this.url = url;
         this.id = start.id;
-        this.andre = new Andre(s, overlegg);
+        this.andre = new Andre(s);
         this.hekt(ws);
     }
     /** Tjeneren vet ikke hvor vi er: vi er nettopp koblet på, gikk inn i en hule, eller noen kom nær. Da sier
