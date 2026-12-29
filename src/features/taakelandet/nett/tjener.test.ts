@@ -691,4 +691,28 @@ describe('hendelser sammen', () => {
         kjor(t, 1.5);
         expect(c.siste('tent')![4]).toBeLessThan(242);
     });
+    it('sier hva himmelklokka er hos den andre én gang, og med en gang når noen har sovet', () => {
+        // Den med høyest nummer retter seg etter den andre. Det avgjør nettleseren selv.
+        const { t, a, b } = sammen();
+        a.si(['tid', 12, 0]);
+        b.si(['tid', 21, 0]);
+        kjor(t, 4);
+        expect(b.alle('tid')).toHaveLength(1);
+        expect(b.siste('tid')![1]).toBe(a.id);
+        expect(b.siste('tid')![2]).toBeCloseTo(12, 0);
+        expect(a.siste('tid')![1]).toBe(b.id);
+        b.si(['tid', 6.5, 1]);
+        kjor(t, 0.5);
+        expect(a.siste('tid')).toEqual(['tid', b.id, 6.5, 1]);
+    });
+    it('sier hva klokka er flere ganger i starten, og sjelden etterpå', () => {
+        const { t } = ny(),
+            a = elev(t, 1);
+        a.gaa(X, Z);
+        kjor(t, 30);
+        const n = a.alle('ur').length;
+        expect(n).toBeGreaterThan(6);
+        kjor(t, 300);
+        expect(a.alle('ur').length - n).toBeLessThan(5);
+    });
 });

@@ -92,6 +92,8 @@ export type Kryp = {
     treg?: number;
     unna?: number;
     side?: number;
+    /** Hvor den sist sto fast, og hvor mange ganger på rad det var i nærheten av samme ting. */
+    fast?: { x: number; z: number; n: number };
     /** Den er slått av noen andre enn eleven. Da får eleven ingen poeng for den. */
     avAndre?: boolean;
 };
@@ -513,8 +515,14 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         k.treg = kom ? Math.max(0, (k.treg ?? 0) - dt * 2) : (k.treg ?? 0) + dt;
         if (k.treg > 0.6) {
             k.treg = 0;
-            k.unna = 0.9;
-            k.side = -(k.side ?? (k.id % 2 ? 1 : -1));
+            // Kommer den videre, holder den på samme side av huset. Står den i samme krok igjen, snur den.
+            const q = k.fast,
+                flyttet = q ? Math.hypot(p.x - q.x, p.z - q.z) : 99,
+                n = flyttet < 14 ? q!.n + 1 : 0;
+            k.fast = { x: p.x, z: p.z, n };
+            k.unna = Math.min(3.2, 0.9 + n * 0.7);
+            k.side ??= k.id % 2 ? 1 : -1;
+            if (flyttet < 1.3) k.side = -k.side;
             // Den som bare rusler, finner et annet sted å gå.
             if (k.t === 'ro') k.tid = 0;
         }

@@ -108,7 +108,7 @@ export class Leder {
         this.ting = ting;
         this.kjemper = kjemper;
         this.regissor = new Regissor(KORT, lagTilfeldig(Date.now() % 1e7), 16);
-        this.glo = new Myk(s.ute, 260, { lys: true, kant: 0.12 });
+        this.glo = new Myk(s.ute, 440, { lys: true, kant: 0.12 });
         this.royk = new Myk(s.ute, 120, { kant: 0 });
         const g = s.sp.gjort;
         this.slaatt = g.slaatt ?? 0;
@@ -448,7 +448,8 @@ export class Leder {
         this.apning += dt;
         // Mens noe skjer, står trappa stille.
         if (!this.naa)
-            this.morke = morkere(this.morke, dt, {
+            // Ildfluene lyser for deg, så da kommer natta saktere.
+            this.morke = morkere(this.morke, this.ildfluer() ? dt * 0.4 : dt, {
                 mork: felles.natt.value > 0.6 && !!s.sp.gjort.skjote,
                 lys: this.iLys,
                 vei: veiVed(s.jeg.x, s.jeg.z).d,
@@ -546,6 +547,8 @@ export class Leder {
             s.fiender.lys.some((b) => Math.hypot(b.x - j.x, b.z - j.z) < b.r + 3)
         );
     }
+    /** Følger det ildfluer med deg? */
+    ildfluer: () => boolean = () => false;
     /** Bål som ikke hører til en scene: de langs veien, og de du har tent selv. */
     faste: () => Baal[] = () => [];
     private alleBaal() {

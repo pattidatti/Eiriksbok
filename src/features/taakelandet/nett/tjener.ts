@@ -100,6 +100,9 @@ type Inne = {
     folge: number;
     spurt: Map<number, number>;
     kom: number;
+    /** Når den får klokka neste gang, og hvor mange ganger den har fått den. */
+    ur: number;
+    urNr: number;
     slag: number;
     vedSted: number;
     /** Hvor mange koder eleven har prøvd siden hen kom inn. */
@@ -110,6 +113,9 @@ type Inne = {
     /** Når eleven sist tente et bål, og hvilke bål eleven har fått vite om. */
     tente: number;
     serBaal: Set<number>;
+    /** Klokka på himmelen hos eleven, når vi fikk vite det, og hvem sin klokke eleven har fått. */
+    tid?: { klokke: number; naar: number };
+    tidFra: Set<number>;
 };
 /** Noe som skjer ute, og hvem som er med på det. */
 type Hendelse = {
@@ -150,7 +156,9 @@ const TAKT = 0.125,
     /** Er det flere monstre enn dette rundt dere, er det nok. */
     TRANGT = 34,
     /** Så lenge brenner et bål de andre har tent, i sekunder. */
-    BRENNER = 300;
+    BRENNER = 300,
+    /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
+    DOGN = 16 * 60;
 const MONSTERKORT = new Map(KORT.map((k) => [k.id, !!k.monstre]));
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -224,17 +232,20 @@ export class Tjener {
             folge: 0,
             spurt: new Map(),
             kom: this.naa,
+            ur: this.naa + 2,
+            urNr: 0,
             slag: 0,
             vedSted: 0,
             scene: -99,
             overtatt: -99,
             tente: -99,
             serBaal: new Set(),
+            tidFra: new Set(),
         };
         this.inne.set(id, j);
         const t = this.teiger.get(id);
         if (t) this.besok(t);
-        j.ko.push(['hei', id, l.s, this.w, t ?? null, []]);
+        j.ko.push(['hei', id, l.s, this.w, t ?? null, []], ['ur', this.klokke()]);
         if (!rad) this.skitten('spiller', id, l);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
         // En telefon som låser seg, mister kontakten. Da skal du ikke miste følget også.
@@ -523,6 +534,14 @@ export class Tjener {
                 return this.nyScene(j, p[1]);
             case 'valg':
                 return this.valgte(j, p[1], p[2]);
+            case 'tid': {
+                if (!nummer(p[1]) || j.rom) return;
+                const klokke = klem(p[1], 0, 24);
+                j.tid = { klokke, naar: this.naa };
+                // Har noen sovet, blir det morgen hos alle som er der.
+                if (p[2]) this.naere(j, SCENENAER, ['tid', j.id, klokke, 1]);
+                return;
+            }
             case 'tent': {
                 const [, x, z, st] = p;
                 if (
@@ -1095,6 +1114,12 @@ export class Tjener {
                 j.x = p.x;
                 j.z = p.z;
             }
+        // Oftest i starten, for da er maskinen opptatt med å bygge landet og leser beskjedene sent.
+        for (const j of alle)
+            if (this.naa > j.ur) {
+                j.ur = this.naa + (j.urNr++ < 8 ? 2.5 : 90);
+                j.ko.push(['ur', this.klokke()]);
+            }
         if (this.runde % 4 === 0) this.hvemErNaer(alle);
         for (const [rom, f] of this.felt) this.stegFelt(rom, f, dt);
         this.sidenVerden += dt;
@@ -1201,6 +1226,16 @@ export class Tjener {
                     j.serHaug.add(h.id);
                     j.ko.push(['haug', h.id, h.x, h.z]);
                 }
+            for (const o of alle) {
+                if (o === j || o.rom || !o.tid) continue;
+                const d = Math.hypot(o.x - j.x, o.z - j.z);
+                if (d > NAER[1]) j.tidFra.delete(o.id);
+                else if (d < SCENENAER && !j.tidFra.has(o.id)) {
+                    j.tidFra.add(o.id);
+                    const klokke = (o.tid.klokke + ((this.naa - o.tid.naar) * 24) / DOGN) % 24;
+                    j.ko.push(['tid', o.id, klokke, 0]);
+                }
+            }
             for (const b of this.baal.values())
                 if (!j.serBaal.has(b.id) && Math.hypot(b.x - j.x, b.z - j.z) < 150) {
                     j.serBaal.add(b.id);

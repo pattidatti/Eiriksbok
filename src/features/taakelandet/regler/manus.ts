@@ -436,7 +436,7 @@ const skattetusse: Skrift = {
 
 /* ---------- kjøpmannen som blir overfalt ---------- */
 /** Fase 0: overfallet. 1: reddet. 2: de tok lasset. 3: de fikk betalt. d: plassen til kusken, livet, og
- * hvor lenge alle har vært opptatt. */
+ * hvor lenge alle har vært opptatt, og om noen er nær. */
 export const veiretning = (m: Manus) => {
     const e = veiVed(m.x, m.z).d,
         a = veiVed(m.x + 4, m.z).d - e,
@@ -446,7 +446,7 @@ export const veiretning = (m: Manus) => {
 const overfallet: Skrift = {
     lag(q) {
         const n = 3 + Math.min(3, q.m.mer);
-        q.m.d = [q.m.x + 1.6, q.m.z, 60, 0];
+        q.m.d = [q.m.x + 1.6, q.m.z, 60, 0, 0];
         for (let i = 0; i < n; i++) {
             const a = (i / n) * 6.283;
             q.ny('tusse', [q.m.x + Math.sin(a) * 4.4, q.m.z + Math.cos(a) * 4.4], {
@@ -483,6 +483,8 @@ const overfallet: Skrift = {
             (k) => ['aate', 'spis', 'nede', 'let'].includes(k.t) || k.blind > 0 || k.brenner > 0
         );
         m.d[3] = opptatt ? m.d[3] + dt : 0;
+        // Han holder ut til noen er på vei bort til ham.
+        m.d[4] = q.naermest().d < 26 ? 1 : 0;
         if (!l.length || m.d[3] > 1.6) q.bytt(1);
         else if (m.d[2] <= 0) q.bytt(2);
         return m.fase > 0;
@@ -492,7 +494,7 @@ const overfallet: Skrift = {
     },
     maal: (m) => (m.fase ? null : { x: m.d[0], z: m.d[1], bare: 'tusser' }),
     treff(m, skade, fra) {
-        m.d[2] -= (skade * 1.65) / Math.max(3, m.n);
+        m.d[2] -= ((skade * 1.65) / Math.max(3, m.n)) * (m.d[4] ? 1 : 0.2);
         m.d[0] += Math.sin(fra.r) * 0.3;
         m.d[1] += Math.cos(fra.r) * 0.3;
     },

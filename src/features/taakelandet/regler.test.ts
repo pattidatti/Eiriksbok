@@ -574,6 +574,27 @@ describe('monstre som blir stående', () => {
         const h = kjor(k, o, 14, (q) => q.some((v) => v.slag === 'varsel'));
         expect(h.some((v) => v.slag === 'varsel')).toBe(true);
     });
+    it('finner veien rundt et helt hus, samme hvilken side den prøver først', () => {
+        const hus = (p: { x: number; z: number }, r: number) => {
+            const x = 5 + r - Math.abs(p.x),
+                z = 3.5 + r - Math.abs(p.z);
+            if (x <= 0 || z <= 0) return;
+            if (x < z) p.x += p.x > 0 ? x : -x;
+            else p.z += p.z > 0 ? z : -z;
+        };
+        for (const [id, x] of [
+            [1, 0],
+            [2, 0],
+            [3, 2.5],
+            [4, -3],
+        ]) {
+            const o = { ...verden(stein(), [elev(0.4, 6.5)]), kolliderer: hus },
+                k = nyttKryp('ulv', x, -6, 1, id);
+            k.t = 'jag';
+            const h = kjor(k, o, 14, (q) => q.some((v) => v.slag === 'varsel'));
+            expect(h.some((v) => v.slag === 'varsel')).toBe(true);
+        }
+    });
 });
 describe('ulvehiene', () => {
     it('har ulvene foran åpningen, ikke inne i steinene', () => {

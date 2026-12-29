@@ -3,6 +3,7 @@
 import { byttNokkel } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
+import { klem } from '../regler/tall';
 import type { Kryp, Treff } from '../regler/kryp';
 import { ROP } from '../regler/navn';
 import type { Spiller } from '../regler/spiller';
@@ -12,6 +13,8 @@ import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { kan } from '../regler/evner';
+import { DOGN } from '../scene/himmel';
+import { verdenstid } from '../scene/kjemper';
 import { FLAGG, FOLGE_MAKS, RIDBIT, type Inn, type Innedata, type Ut } from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
@@ -227,10 +230,40 @@ export class Nett {
             if (y !== undefined) p.push(y);
             this.si(p, true);
         }
+        this.delTida(dt);
+        glidUr(dt);
         this.sidenLagring += dt;
         if (this.sidenLagring > LAGREHVERT) return this.lagre();
         const vent = this.haster ? (this.naer ? this.takt * 0.85 : 0.12) : this.naer ? 0.8 : 4;
         if (na - this.sist > vent) this.send();
+    }
+    /* ---------- klokka på himmelen ---------- */
+    /** Klokka de andre har fått vite om, og den vi er på vei mot. */
+    private delt = -1;
+    private motTid: number | null = null;
+    private sidenTid = 0;
+    /** Går dere sammen, skal det være natt hos dere på likt. Da retter den med høyest nummer klokka si, og
+     * himmelen glir dit på noen sekunder. Sover en av dere, blir det morgen for alle. */
+    private delTida(dt: number) {
+        const h = this.s.himmel,
+            gaar = (dt * 24) / DOGN;
+        this.sidenTid += dt;
+        if (this.motTid !== null) {
+            this.motTid = (this.motTid + gaar) % 24;
+            const d = skjevt(this.motTid, h.klokke);
+            h.klokke = (h.klokke + klem(d, -1.1 * dt, 1.1 * dt) + 24) % 24;
+            if (Math.abs(d) > 0.05) return;
+            this.motTid = null;
+            this.delt = h.klokke;
+            return this.si(['tid', +h.klokke.toFixed(2), 0]);
+        }
+        if (!this.naer || this.s.hule) return void (this.delt = -1);
+        if (this.delt >= 0) this.delt = (this.delt + gaar) % 24;
+        const hopp = this.delt >= 0 && Math.abs(skjevt(h.klokke, this.delt)) > 0.8;
+        if ((this.delt >= 0 && !hopp) || this.sidenTid < 3) return;
+        this.sidenTid = 0;
+        this.delt = h.klokke;
+        this.si(['tid', +h.klokke.toFixed(2), hopp ? 1 : 0], true);
     }
     /** Står to elever inni hverandre, glir de fra hverandre. Den som går, kommer alltid forbi. */
     private gjorPlass(dt: number) {
@@ -284,6 +317,11 @@ export class Nett {
                     s.villmark.leder.slippes(u[4] ?? []);
                 }
                 return;
+            case 'tid':
+                if ((u[3] || u[1] < this.id) && !s.hule) this.motTid = u[2];
+                return;
+            case 'ur':
+                return stillUr(u[1]);
             case 'scene':
                 return this.styrt ? s.villmark.leder.fikk(u[1]) : undefined;
             case 'ikkescene':
@@ -484,6 +522,22 @@ export class Nett {
         this.ws.close();
     }
 }
+/** Timer fra `b` til `a` den korteste veien rundt klokka. */
+const skjevt = (a: number, b: number) => ((a - b + 36) % 24) - 12;
+/** Klokka på maskinen kan gå feil. De store skal være på samme sted hos alle, så de følger tjeneren.
+ * En beskjed kan bli liggende og vente mens landet bygges, og da ser tjeneren ut til å ligge etter. Derfor
+ * gjelder den av de siste beskjedene som kom fortest fram. */
+const ur = { prover: [] as number[], mal: 0 };
+const stillUr = (ms: number) => {
+    ur.prover.push((ms - Date.now()) / 1000);
+    if (ur.prover.length > 8) ur.prover.shift();
+    ur.mal = Math.max(...ur.prover);
+    if (ur.prover.length === 1 || Math.abs(ur.mal - verdenstid.skyv) > 40) verdenstid.skyv = ur.mal;
+};
+/** Små feil rettes litt etter litt, så ingen av de store hopper. */
+const glidUr = (dt: number) => {
+    if (ur.prover.length) verdenstid.skyv += klem(ur.mal - verdenstid.skyv, -0.8 * dt, 1.5 * dt);
+};
 const tilTolv = (l: Sekk) => {
     const s = tomSekk();
     for (const p of l) if (p) legg(s, p.t, p.n);
@@ -516,7 +570,9 @@ export const kobleTil = (url: string): Promise<Kontakt | string> =>
             clearTimeout(t);
             const l = JSON.parse(e.data as string) as Ut[],
                 [u] = l;
-            ko.push(...l.filter((q) => q[0] !== 'hei'));
+            // Klokka må stilles med en gang. Landet bruker noen sekunder på å bli bygd.
+            for (const q of l) if (q[0] === 'ur') stillUr(q[1]);
+            ko.push(...l.filter((q) => q[0] !== 'hei' && q[0] !== 'ur'));
             if (u[0] === 'hei')
                 ok({
                     ws,
