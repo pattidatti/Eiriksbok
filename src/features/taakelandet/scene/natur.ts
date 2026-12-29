@@ -904,7 +904,9 @@ export class Natur {
                     if (k < 6) lite('glor', x, y, z, st * 1.2, ar);
                     else if (k < 14 && eng > 0) lite('kveke', x, y, z, st, ar);
                 } else if (w[3] > 0.4) {
-                    if (k < 30 && h < 170 && eng > -0.2) lite('lyng', x, y, z, st * 1.2, ar);
+                    // Lyngen blir lavere og mer spredt jo nærmere snøen du kommer.
+                    if (k < 30 && h < 203 && eng > (h < 170 ? -0.2 : -0.05))
+                        lite('lyng', x, y, z, st * (h < 170 ? 1.2 : 0.95), ar);
                     else if (h > 205) {
                         // Oppe i snøen stikker steinen bare fram noen få steder.
                         if (k > 29 && k < 36 && stoy(x / 14, z / 14 + 9) > 0.24)
@@ -932,7 +934,7 @@ export class Natur {
             M.compose(P.set(x, y, z), Q, S.setScalar(s));
             const felt = blomsterfelt(x, z),
                 blom =
-                    w[0] + w[2] + w[1] * 0.5 > 0.5 &&
+                    w[0] + w[2] + w[1] * 0.5 + w[3] * 0.6 > 0.5 &&
                     (felt > 0.3 ? k % 3 === 0 : felt > 0.05 ? k % 23 === 0 : false);
             if (blom) {
                 b.push(...M.elements);

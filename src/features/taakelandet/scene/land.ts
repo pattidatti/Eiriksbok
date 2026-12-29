@@ -47,6 +47,9 @@ const FARGE = {
     glod: c('#ff7a3a'),
     barn: c('#8a6a3c'),
     mose: c('#8aa848'),
+    rust: c('#b8743c'),
+    roslyng: c('#a07a9c'),
+    gull: c('#c4a94e'),
     skog: {
         dal: c('#4d7f3a'),
         skog: c('#23553c'),
@@ -147,8 +150,20 @@ const grunn = (
     }
     G.glo = klem(w[4] * 1.3 - 0.3, 0, 1);
     const fjell = w[3];
+    if (fjell > 0.2) {
+        // Vidda: store felt med rustrødt, gull og røslyng der det er for høyt for skogen.
+        const q = stoy(x / 84 + 20, z / 84),
+            hei = jevn(fjell, 0.2, 0.6) * jevn(h, 45, 120);
+        mot(FARGE.gull, hei * jevn(0.3 - Math.abs(q), 0, 0.3) * 0.5);
+        mot(FARGE.rust, hei * jevn(q + n * 0.25, 0.08, 0.45) * 0.58);
+        mot(FARGE.roslyng, hei * jevn(-q - n * 0.25, 0.08, 0.45) * 0.62);
+    }
     G.berg = jevn(stup * 0.75 + bratt * 0.25, 0.6, 1.08);
-    if (fjell > 0.1) G.berg = Math.max(G.berg, jevn(h + n * 40, 105, 210) * fjell * 0.9);
+    if (fjell > 0.1)
+        G.berg = Math.max(
+            G.berg,
+            jevn(h + n * 40, 105, 210) * fjell * bland(0.4, 0.9, jevn(bratt, 0.25, 0.7))
+        );
     if (w[4] > 0.3) G.berg = Math.max(G.berg, (0.3 + 0.5 * jevn(h, 60, 200)) * w[4]);
     G.sno = fjell > 0.1 ? jevn(h + n * 60 - bratt * 80, 185, 275) * jevn(fjell, 0.1, 0.4) : 0;
     if (w[4] > 0.5) mot(FARGE.glod, jevn(h, 560, 610) * jevn(-n, -0.2, 0.5) * 0.6);
