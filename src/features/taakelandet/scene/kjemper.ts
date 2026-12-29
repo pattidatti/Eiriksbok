@@ -30,7 +30,7 @@ import { nykommer } from '../regler/rolig';
 import { gjor, maksLiv } from '../regler/spiller';
 import type { Spill } from '../spill';
 import { villyd } from '../villyd';
-import { felles, kobleDis, stoff } from './bygg';
+import { felles, helt, kobleDis, stoff } from './bygg';
 import type { Kjempebestilling, Kjempelevering } from './kjempearbeider';
 import {
     BEIN,
@@ -214,7 +214,10 @@ export class Kjempekropp {
             this.stoffet = taakestoff(false);
             this.forstoff = taakestoff(true);
             this.stoffet.userData.vis = this.forstoff.userData.vis = vis;
-        } else this.stoffet = stoff(k.id === 'troll2' ? { color: '#ffe3cf' } : {}, 'fast', 1, true);
+        } else
+            this.stoffet = helt(
+                stoff(k.id === 'troll2' ? { color: '#ffe3cf' } : {}, 'fast', 1, true)
+            );
         this.boks = k.slag === 'orm' ? 60 : k.hoy * 0.75;
         this.rot.visible = false;
         til.add(this.rot);

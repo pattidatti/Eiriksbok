@@ -29,6 +29,7 @@ import { skrittet, varene } from './regler/veien';
 import { BYGG } from './regler/teig';
 import { VED } from './dagen';
 import { BYSTEDER } from './regler/byfolk';
+import { nesteSving } from './pilvei';
 import { provepunkt } from './provesteder';
 import { urolig } from './brukspill';
 import { skiltet } from './scene/teiger';
@@ -42,8 +43,10 @@ export type Peiling = {
     ikon: string;
     /** Du går feil vei, og pila rører på seg så du ser den. */
     feil?: boolean;
-    /** Punktet er bare porten på veien. Så langt er det fra den og helt fram. */
+    /** Punktet er bare en sving på veien. Så langt er det fra den og helt fram. */
     videre?: number;
+    /** Der veien ender. */
+    til?: { x: number; z: number; id?: string };
 };
 type Punkt = { x: number; z: number; y?: number } | null;
 
@@ -402,27 +405,6 @@ const feilVei = (s: Spill, nokkel: string, p: { x: number; z: number }) => {
     }
     return naer.feil > 0;
 };
-/** Står muren mellom deg og målet, viser pila til porten. */
-const gjennomPorten = (s: Spill, p: { x: number; z: number; y?: number }) => {
-    const { x, z } = s.jeg,
-        her = Math.hypot(x, z),
-        der = Math.hypot(p.x, p.z),
-        ut = her < BYRADIUS - 1 && der > BYRADIUS + 3,
-        inn = her > BYRADIUS + 1 && her < BYRADIUS + 150 && der < BYRADIUS - 3;
-    if ((!ut && !inn) || s.kropp.modus === 'sveve') return p;
-    const R = BYRADIUS + (ut ? 6 : -5);
-    let best = p,
-        kort = 1e9;
-    for (const v of s.by.portene) {
-        const q = { x: Math.sin(v) * R, z: Math.cos(v) * R },
-            l = Math.hypot(q.x - x, q.z - z) + Math.hypot(q.x - p.x, q.z - p.z);
-        if (l < kort) {
-            kort = l;
-            best = q;
-        }
-    }
-    return best;
-};
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
@@ -434,8 +416,9 @@ export const peilingen = (s: Spill): Peiling | null => {
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
     const q = opp ?? (m && punktet(s, m.sted)),
-        p = q && gjennomPorten(s, q),
-        y = p && 'y' in p ? (p.y as number | undefined) : undefined;
+        sving = q && nesteSving(s, q),
+        p = sving ?? q,
+        y = sving || !q || !('y' in q) ? undefined : q.y;
     sist = {
         nokkel,
         tid: s.naa,
@@ -445,7 +428,8 @@ export const peilingen = (s: Spill): Peiling | null => {
             y: y ?? s.gulv(p.x, p.z) + 2.6,
             ikon: flagg?.ikon ?? (opp ? 'merke' : m!.ikon),
             feil: feilVei(s, nokkel, p),
-            videre: Math.hypot(q!.x - p.x, q!.z - p.z),
+            videre: sving?.videre ?? 0,
+            til: { x: q!.x, z: q!.z, id: flagg?.id },
         },
     };
     return sist.p;

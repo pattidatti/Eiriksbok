@@ -5,7 +5,7 @@ import * as T from 'three';
 import type { Ganglag } from '../regler/ganglag';
 import type { Ridedyrid } from '../regler/ridedyr';
 import type { Trinn } from '../regler/ting';
-import { egneFarger, hvitfarge, stoff } from './bygg';
+import { egneFarger, helt, hvitfarge, stoff } from './bygg';
 import { LEDDKODE } from './dyrekropp';
 import { prove } from './forhaand';
 import type { Modellhjelp } from './modellhjelp';
@@ -20,7 +20,7 @@ export type Stilling = Ganglag & {
     hale: number;
 };
 const ridestoff = () => {
-    const m = stoff({}, 'fast', 0.3),
+    const m = helt(stoff({}, 'fast', 0.3)),
         f = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         f.call(m, s, r);

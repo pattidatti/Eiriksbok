@@ -2803,6 +2803,8 @@ export class Spill {
         this.lyktene();
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
+        // Viser kameraet noe annet enn deg, skal ingenting vike.
+        felles.kam.value.set(c.x, this.kamera.bakDeg ? c.y : -1e4, c.z);
         felles.jeg.value.set(j.x, j.y, j.z);
         this.sikte();
         this.finnBruk();

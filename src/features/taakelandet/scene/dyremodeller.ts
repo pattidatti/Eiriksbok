@@ -3,7 +3,7 @@
 
 import { synes } from './syn';
 import * as T from 'three';
-import { egneFarger, fro, hvitfarge, stoff, stoffhint } from './bygg';
+import { egneFarger, fro, helt, hvitfarge, stoff, stoffhint } from './bygg';
 import { EMNE } from './emner';
 import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 
@@ -1264,7 +1264,7 @@ const hentForm = (slag: Dyreslag, enkel: boolean) => {
 
 /** Materialet som lar delene svinge om leddene sine. Tallene per dyr: bein, nikk, vri på hodet, vinger. */
 export const dyrestoff = () => {
-    const m = stoff({}, 'fast', 0.3),
+    const m = helt(stoff({}, 'fast', 0.3)),
         f = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         f.call(m, s, r);

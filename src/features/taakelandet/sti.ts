@@ -15,9 +15,15 @@ const NABO: P[] = [
     [-1, -1],
 ];
 /** Fra a til b, eller null hvis det ikke går. `rekke` er hvor langt fra midten av byen den får gå. */
-export const finnSti = (s: Spill, a: P, b: P, rekke: number): P[] | null => {
-    const fritt = new Map<string, boolean>(),
-        n = (i: number, j: number) => `${i},${j}`,
+export const finnSti = (
+    s: Spill,
+    a: P,
+    b: P,
+    rekke: number,
+    /** Rutene som er sjekket før. Send med det samme kartet flere ganger der ingenting flytter seg. */
+    fritt = new Map<string, boolean>()
+): P[] | null => {
+    const n = (i: number, j: number) => `${i},${j}`,
         kan = (x: number, z: number) => {
             const k = n(x, z);
             let f = fritt.get(k);

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
+import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
 import { ROP, kanRope } from '../regler/navn';
 import { harFaatt, maksLiv, paaOya } from '../regler/spiller';
@@ -49,6 +50,7 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
         kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         nySekk = useNy(s, (q) => harFaatt(q.sp, 'sekk')),
         nyttKart = useNy(s, (q) => harFaatt(q.sp, 'kart')),
+        byhint = useByhint(s),
         nett = useVelg(s, (q) => !!q.nett && harFaatt(q.sp, 'kart')),
         dyr = useVelg(s, (q) => q.funn.dyr.ri.har && !q.tavle.s.rom),
         rir = useVelg(s, (q) => q.funn.dyr.ri.oppe);
@@ -94,7 +96,7 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     titel="Kartet"
                     tast={beroring ? undefined : 'M'}
                     paa={() => s.trykk('kart')}
-                    className={nyttKart}
+                    className={byhint ? 'ny' : nyttKart}
                 >
                     <Tegn n="kart" />
                 </Knapp>

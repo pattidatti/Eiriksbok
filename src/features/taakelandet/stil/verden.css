@@ -401,7 +401,8 @@
     .taake-vindu .taake-finnhvem button {
         min-height: 44px;
     }
-    .taake-kart.medliste .kartknapper {
+    /* Samme plass med og uten lista, så knappen ikke flytter seg under fingeren. */
+    .taake-vindu.utbrett .kartknapper {
         top: 4em;
         bottom: auto;
     }
