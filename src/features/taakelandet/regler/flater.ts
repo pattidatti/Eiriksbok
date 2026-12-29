@@ -15,6 +15,8 @@ export type Flate = {
     y: number;
     stig?: number;
     rund?: boolean;
+    /** Fart rett opp når du lander her, som på en stor sopp. */
+    sprett?: number;
 };
 /** Noe du støter borti. Uten `y0` og `y1` er det i veien uansett hvor høyt du er. */
 export type Vegg = {
@@ -85,14 +87,37 @@ export class Hoyder {
     }
     /** Den høyeste flata som er under `y`, eller null. `r` gjør kantene litt snillere. */
     stotte(x: number, z: number, y: number, r = 0.18): number | null {
-        const l = this.flater.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE)));
-        if (!l) return null;
+        const k = nr(Math.floor(x / RUTE), Math.floor(z / RUTE)),
+            l = this.flater.get(k),
+            w = this.vegger.get(k);
         let best: number | null = null;
-        for (const f of l) {
-            const h = hoydeI(f, x, z, r);
-            if (h !== null && h <= y && (best === null || h > best)) best = h;
-        }
+        if (l)
+            for (const f of l) {
+                const h = hoydeI(f, x, z, r);
+                if (h !== null && h <= y && (best === null || h > best)) best = h;
+            }
+        // Toppen av alt du kan støte borti, kan du også stå på.
+        if (w)
+            for (const v of w)
+                if (
+                    v.y1 !== undefined &&
+                    v.y1 <= y &&
+                    (best === null || v.y1 > best) &&
+                    inniVegg(v, x, z, r)
+                )
+                    best = v.y1;
         return best;
+    }
+    /** Hvor hardt flata under deg kaster deg opp igjen, eller 0. */
+    sprett(x: number, z: number, y: number) {
+        const l = this.flater.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE)));
+        if (l)
+            for (const f of l) {
+                if (!f.sprett) continue;
+                const h = hoydeI(f, x, z, 0.2);
+                if (h !== null && Math.abs(h - y) < 0.3) return f.sprett;
+            }
+        return 0;
     }
     /** Alle flatene over et punkt, til kameraet og byggingen. */
     *over(x: number, z: number): Generator<Flate> {
@@ -112,20 +137,55 @@ export class Hoyder {
         if (!l) return false;
         for (const v of l) {
             if (y < (v.y0 ?? -1e9) || y > (v.y1 ?? 1e9)) continue;
-            const dx = x - v.x,
-                dz = z - v.z;
-            if (v.rund) {
-                if (Math.hypot(dx, dz) < v.hl + r) return true;
-                continue;
-            }
-            const c = Math.cos(v.r),
-                s = Math.sin(v.r);
-            if (Math.abs(dx * c - dz * s) < v.hl + r && Math.abs(dx * s + dz * c) < v.hb + r)
-                return true;
+            if (inniVegg(v, x, z, r)) return true;
         }
         return false;
     }
+    /** Den nærmeste veggen du kan klatre i fra høyden `y`: hvor den er høyest, og hvilken vei den vender. */
+    naer(p: { x: number; z: number }, r: number, y: number) {
+        const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
+        if (!l) return null;
+        let best = r,
+            ut: { nx: number; nz: number; topp: number } | null = null;
+        for (const v of l) {
+            if (v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6) continue;
+            const dx = p.x - v.x,
+                dz = p.z - v.z;
+            let nx = dx,
+                nz = dz,
+                d: number;
+            if (v.rund) {
+                const h = Math.hypot(dx, dz) || 1;
+                d = h - v.hl;
+                nx /= h;
+                nz /= h;
+            } else {
+                const c = Math.cos(v.r),
+                    s = Math.sin(v.r),
+                    a = dx * c - dz * s,
+                    b = dx * s + dz * c,
+                    ua = a - Math.max(-v.hl, Math.min(v.hl, a)),
+                    ub = b - Math.max(-v.hb, Math.min(v.hb, b));
+                d = Math.hypot(ua, ub);
+                if (d < 1e-4) continue;
+                nx = (ua * c + ub * s) / d;
+                nz = (-ua * s + ub * c) / d;
+            }
+            if (d > best) continue;
+            best = d;
+            ut = { nx, nz, topp: v.y1 };
+        }
+        return ut;
+    }
 }
+const inniVegg = (v: Vegg, x: number, z: number, r: number) => {
+    const dx = x - v.x,
+        dz = z - v.z;
+    if (v.rund) return Math.hypot(dx, dz) < v.hl + r;
+    const c = Math.cos(v.r),
+        s = Math.sin(v.r);
+    return Math.abs(dx * c - dz * s) < v.hl + r && Math.abs(dx * s + dz * c) < v.hb + r;
+};
 export const hoydeI = (f: Flate, x: number, z: number, r: number): number | null => {
     const dx = x - f.x,
         dz = z - f.z;

@@ -340,11 +340,13 @@ export class By {
     }
 }
 /** Skyver punktet ut av rette vegger. */
-export const skyvUt = (vegger: Vegg[], p: { x: number; z: number }, r: number) => {
+export const skyvUt = (vegger: Vegg[], p: { x: number; z: number }, r: number, y = -1e9) => {
     for (const v of vegger) {
         const dx = p.x - v.x,
             dz = p.z - v.z;
         if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue;
+        // Høyt over taket går du klar.
+        if (y > -1e8 && y > (v.y1 ?? bakke(v.x, v.z) + 7)) continue;
         const c = Math.cos(v.r),
             s = Math.sin(v.r),
             l = dx * c - dz * s,
