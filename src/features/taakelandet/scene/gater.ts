@@ -92,6 +92,6 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
     m.customProgramCacheKey = () => 'taake-gater';
     const n = new T.Mesh(g, m);
     n.receiveShadow = true;
-    if (kvalitet.niva > 1) n.renderOrder = 0.4;
+    if (kvalitet.niva > 1) n.renderOrder = 2.5;
     return n;
 };
