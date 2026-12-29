@@ -152,9 +152,16 @@
         margin: 0 auto;
     }
 }
+/* Lav skjerm: tegningen viser hvor langt dere er, så bare det du gjør nå står ved siden av. */
 @media (max-height: 480px) {
-    .taake-falk ol > li:not(.naa) h3 {
-        font-size: 1.05em;
+    .taake-falk ol > li:not(.naa) {
+        display: none;
+    }
+    .taake-falk .plan {
+        gap: 0.5em;
+    }
+    .taake-vingetegning {
+        max-height: 56vh;
     }
 }
 /* Notatene til Falk, skrevet for hånd med blekk. */
