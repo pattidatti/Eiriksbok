@@ -43,3 +43,60 @@ Ingen farge, klær eller ansiktsform viser hvem som er hutu, tutsi eller twa. Du
 - «Muraho!» er en hilsen på kinyarwanda. Den er skrevet etter det jeg vet, ikke sjekket i en kilde.
 - Klær, hus, kongens hodeplagg, kortet, flyet og uniformene er tegnet etter det jeg vet, ikke sammenlignet med bilder. Kartene har dagens grenser.
 - Filmen sier at landene ikke ville sende flere soldater. Artikkelen sier at forslaget ble avvist i Sikkerhetsrådet.
+
+## Svakheter fra de siste filmene som jeg prøvde å unngå
+
+- **Skyggeteater i alle alvorlige filmer** (eieren om `krigsbarna`): akvarell, med lyse, tydelige ansikter og grønne åser.
+- **Hendene i siden** (`peter`): armene henger ned når de ikke gjør noe. Det er bedre, men ikke borte: diplomatene og de tre i dress står slik.
+- **Samme utsnitt lenge** (`velferdsstaten`): det kommer noe nytt til nesten hver setning. Åsen er lengst, 32 sekunder.
+- **Mange kameraflyttinger** (`pietismen`): én i hele filmen. Resten er vannfarge som flyter inn fra ulike kanter.
+
+## Lyd
+
+Nyskrevet musikk, 76 slag i minuttet: en liten melodi på harpe og fele for de to naboene, og en kald cello når pennen skriver. Under de hundre dagene er det nesten ingen musikk og ingen trommer. Melodien kommer tilbake til slutt, men slutter på en åpen tone. Musikken ligger 19,5 dB og effektene 24,8 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet 3,5 dB i filmens egen `lyd.py`. Ett opptak, og stemmejobben målte 0,56 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen, én replikk om gangen, fant 524 av 546 ord. «Kyr» ble hørt som «skyr», og «Svaret var nei» falt ut i miksen, men ble hørt i det rene opptaket.
+
+## Porter og kontroll
+
+@PORTER@
+
+Jeg har sett hele den første ferdige videoen med ett bilde i sekundet. **Den hadde en feil portene ikke så:** flyktningene byttet klær midt i scenen, fordi flere folk delte lagret tegning. Det er rettet, og de seks bitene det gjaldt, er rendret og sett på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 15.31 til 16.05 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | 31 minutter |
+| Andre kjøring (6 av 48 biter) | @TID@ |
+| Et bilde i 1080p i skyøkta | 1,9 til 2,0 sekunder. Målet er under 1,5 |
+| Et bilde i 1080p hos GitHub | 1,4 til 2,0 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Ansiktet til naboen i gult, halvt i farge og halvt i blekk, med «Ett ord». Det andre forslaget var kortet med pennen. Ansiktet vekker flere spørsmål og er lettere å se i liten størrelse.
+
+## Fornøyd med
+
+- Åsen som mister all farge mens stemmen sier tallet, og stillheten etterpå.
+- Pennen som trekker streken mellom de to naboene, og at streken følger med til i dag.
+- Ordet som vaskes av kortet.
+
+## Ikke bra nok
+
+- Bildet er roligst mens naboene hilser og fortelleren sitter ved bålet (rundt 0:43), og når han som sier nei står foran barna (2:58). Porten fant de samme stedene.
+- Veisperringen er åpen og lite skjer de første sju sekundene.
+- Domstolen i gresset er trang: de eldste sitter halvveis bak de to naboene.
+- Bokstavene i håndskriften er vanskelige: «FN i New York» kan leses feil.
+- Mange kropper har samme form, og ansiktene er tegnet i samme vinkel.
+- Folk med fakler er enkle skygger, og de går litt oppå hverandre.
+- Åsen etter tallet står nesten stille i rundt fem sekunder. Det er med vilje.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Kigali», «twa», «kyr» og «Roméo Dallaire».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), én linje om akvarell i `stiler/STILER.md`, og et punkt i `KONTROLL.md` om folk som må være de samme hele scenen.
