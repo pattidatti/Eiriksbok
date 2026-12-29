@@ -2,6 +2,7 @@
 
 export type Trykk =
     | 'slag'
+    | 'hopp'
     | 'rull'
     | 'bruk'
     | 'spis'
@@ -14,7 +15,10 @@ export type Trykk =
     | `kast${number}`;
 const TAST: Record<string, Trykk> = {
     KeyJ: 'slag',
-    Space: 'rull',
+    Space: 'hopp',
+    ShiftLeft: 'rull',
+    ShiftRight: 'rull',
+    KeyK: 'rull',
     KeyE: 'bruk',
     KeyF: 'bruk',
     KeyQ: 'spis',
@@ -37,6 +41,8 @@ export class Styring {
     sikter = 0;
     /** Slagknappen holdes inne, så slagene kommer etter hverandre. */
     holdSlag = false;
+    /** Hoppknappen holdes inne, så hoppet blir høyere. */
+    holdHopp = false;
     /** Der musa peker, fra -1 til 1, og når den sist ble rørt. */
     peker: { x: number; y: number; tid: number } | null = null;
     private nede = new Set<string>();
@@ -87,6 +93,7 @@ export class Styring {
             if (tall) this.sikter = +tall[2];
             else if (t) {
                 if (t === 'slag') this.holdSlag = true;
+                if (t === 'hopp') this.holdHopp = true;
                 trykk(t);
             }
             if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')
@@ -95,6 +102,7 @@ export class Styring {
         paa(window, 'keyup', (e) => {
             this.nede.delete(e.code);
             if (TAST[e.code] === 'slag') this.holdSlag = false;
+            if (TAST[e.code] === 'hopp') this.holdHopp = false;
             const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
             if (tall && this.sikter === +tall[2]) {
                 this.sikter = 0;
@@ -114,6 +122,7 @@ export class Styring {
                 knapp: e.button,
             };
             el.setPointerCapture(e.pointerId);
+            if (e.button === 2 && !this.sperret) trykk('rull');
             // Venstre knapp slår. Holder du den inne uten å dra, slår du videre.
             if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret) {
                 this.holdSlag = true;
@@ -171,7 +180,7 @@ export class Styring {
     slipp() {
         this.nede.clear();
         this.sikter = 0;
-        this.holdSlag = false;
+        this.holdSlag = this.holdHopp = false;
         this.spak = { x: 0, y: 0 };
     }
     les(dt: number) {
