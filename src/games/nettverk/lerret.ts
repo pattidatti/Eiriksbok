@@ -1,5 +1,6 @@
 // Felles scene for kapitlene: lerret i full størrelse, kamera, fast tidssteg og kartet i bunnen.
 // Kartet tegnes én gang til et eget lerret, så Chromebooken bare tegner ruter, skip og byer hvert bilde.
+import { nyttSkjermbilde } from './hansaTegn';
 import { punktPaa, STEG, type Sjokart, type Vei } from './felles';
 
 export const BLEKK = '#2a2833';
@@ -317,6 +318,18 @@ export abstract class Lerret {
     get zoom() {
         return this.zMaal;
     }
+    /** Hvor langt ut og inn det går an å zoome akkurat nå. */
+    protected get zGrense(): [number, number] {
+        return [this.zMin, 3];
+    }
+    /** Holder kartet innenfor et eget felt. Gir null når det er de vanlige kantene som gjelder. */
+    protected klem(_ox: number, _oy: number, _skala: number): Punkt | null {
+        return null;
+    }
+    /** Zoomen da eleven satte to fingre på skjermen. */
+    protected get klypFra() {
+        return this.klyp?.z ?? this.z;
+    }
     /** Zoomen akkurat nå, mens kameraet er i bevegelse. */
     protected get zoomNaa() {
         return this.z;
@@ -405,8 +418,9 @@ export abstract class Lerret {
         const q = p ?? { x: this.lerret.width / 2, y: this.lerret.height / 2 };
         this.flukt = null;
         this.zFart = 0;
-        this.zMaal = Math.max(this.zMin, Math.min(3, this.zMaal * faktor));
-        if (this.zMaal < this.zMin * 1.04) this.zMaal = this.zMin;
+        const [min, maks] = this.zGrense;
+        this.zMaal = Math.max(min, Math.min(maks, this.zMaal * faktor));
+        if (this.zMaal < min * 1.04) this.zMaal = min;
         this.anker = {
             sx: q.x,
             sy: q.y,
@@ -426,6 +440,13 @@ export abstract class Lerret {
         this.z = z;
         this.skala = g.s * f;
         this.perPiksel = this.dpr / this.skala;
+        const fast = this.klem(sx - x * this.skala, sy - y * this.skala, this.skala);
+        if (fast) {
+            [this.ox, this.oy] = [fast.x, fast.y];
+            this.peker = this.fraPx(this.pekerPx);
+            this.nyttUtsnitt();
+            return;
+        }
         if (this.zMin < 1) {
             // Feltet eleven kan flytte seg i. Er det mindre enn skjermen, ligger det midt på.
             const s = this.skala;
@@ -538,6 +559,8 @@ export abstract class Lerret {
             if (v <= dt * 3) this.sprett.delete(k);
             else this.sprett.set(k, v - dt * 3);
         }
+        // Står kameraet stille, skal alt bli skarpt med en gang
+        nyttSkjermbilde(this.iRo() ? 30 : 2);
         const nokkel = this.dekket || !this.iRo() ? null : this.lagNokkel();
         const c = this.c;
         if (nokkel !== null) {
@@ -563,11 +586,13 @@ export abstract class Lerret {
         c.lineCap = c.lineJoin = 'round';
         this.tegn();
         this.tegnFlytere(dt);
+        // Det som tegnes ellers, som ikonene på kortene, skal alltid være skarpt
+        nyttSkjermbilde(Infinity);
         this.etterBilde();
     };
 
     /** Står kameraet stille? */
-    private iRo() {
+    protected iRo() {
         return (
             !this.flukt &&
             !this.folger &&
@@ -669,7 +694,8 @@ export abstract class Lerret {
             if (this.fingre.size < 2) return;
             const m = this.klypMidt();
             const faktor = m.avstand / this.klyp.avstand;
-            const z = Math.max(this.zMin, Math.min(3, this.klyp.z * faktor));
+            const [min, maks] = this.zGrense;
+            const z = Math.max(min, Math.min(maks, this.klyp.z * faktor));
             if (this.klypet(faktor, z, m)) return;
             this.flukt = null;
             this.zMaal = z;

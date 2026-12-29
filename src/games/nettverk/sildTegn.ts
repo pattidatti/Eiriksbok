@@ -1251,6 +1251,44 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
         }
     },
     // Vokser for hvert trinn: først skipet med stillas, så ett tårn, til slutt begge spirene
+    boder: (c) => {
+        // Tre boder med stripete tak, og kurver foran
+        for (const [x, y, f] of [
+            [-19, 0, '#b3301e'],
+            [17, 1, '#2f6f92'],
+            [-2, 11, '#c98a2c'],
+        ] as const) {
+            c.beginPath();
+            c.rect(x - 11, y - 6, 22, 8);
+            c.fillStyle = '#b98148';
+            c.fill();
+            strek(c, 1);
+            c.beginPath();
+            c.moveTo(x - 11, y - 5);
+            c.lineTo(x - 11, y - 17);
+            c.moveTo(x + 11, y - 5);
+            c.lineTo(x + 11, y - 17);
+            strek(c, 1.4, '#5a3516');
+            for (let i = 0; i < 6; i++) {
+                c.beginPath();
+                c.moveTo(x - 9 + i * 3, y - 24);
+                c.lineTo(x - 6 + i * 3, y - 24);
+                c.lineTo(x - 13 + (i + 1) * 4.33, y - 14);
+                c.lineTo(x - 13 + i * 4.33, y - 14);
+                c.closePath();
+                c.fillStyle = i % 2 ? '#fff6df' : f;
+                c.fill();
+                strek(c, 0.7);
+            }
+            for (const a of [-6, 0, 6]) {
+                c.beginPath();
+                c.arc(x + a, y - 7, 2.4, 0, 7);
+                c.fillStyle = ['#d8a531', '#a8412a', '#8da05a'][(a + 6) / 6];
+                c.fill();
+                strek(c, 0.6);
+            }
+        }
+    },
     katedral: (c, trinn = 3) => {
         const s = (x: number, y: number, b: number, h: number, f: string) => {
             c.beginPath();

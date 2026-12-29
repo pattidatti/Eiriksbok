@@ -362,3 +362,24 @@ mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger 
 - **Pris:** får folk mye av en vare, synker prisen. Trykk på en vare i lista for å se hvem som kjøper, og for å si «ikke selg her».
 - **Kameraet er elevens** etter starten. Rådene peker, men flytter aldri kartet. Bare en ny by henter kameraet.
 - **Langt ute** blir veiene til handelsårer, tykkere jo mer som går der, og farkostene skjules.
+
+### Storbyene (etappe 2a, Lübeck først)
+
+Lübeck er en hel by i liten skala: 18 tomter i fem bydeler, rundt 280 hus som kommer ett for ett, og fem store byggverk.
+De andre 18 byene bruker fortsatt de gamle bykartene (`byPlaner.ts`), og det gjør hele reisen også.
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `storby.ts` | Reglene: bydeler, hvilke tomter som åpner når, hva som passer hvor, og byggverkene (`VERK`) |
+| `storbyPlan.ts` | Kartet: elver, gater, bru, kai, mur og port |
+| `storbyTegn.ts` | `Bybilde` maler byen, og husene, byggverkene, folkene og dyrene tegnes her |
+| `storbyScene.ts` | Kameraet i byen, trykk på tomter og byggverk, og alt som rører seg |
+
+- **Stedet betyr noe.** Skog og åker ligger utenfor muren, bryggeri og salteri gir mer ved vannet, og naboer som lager
+  noe for hverandre gir mer. En smie tett på andre bygg kan ta fyr. `grunner()` gir teksten eleven ser.
+- **Byggverk** tar flere år og går dobbelt så fort når det er ved på lageret.
+- **Ny storby:** legg den i `STORBYER`, `STORPLAN` og `VERKSTED`. Gamle lagrede verdener flyttes over av `tilStorby`.
+- **Fart:** bakken er det dyre. `Bybilde` har byen ferdig om sommeren og om vinteren, `bredBakke` har den i skjermstørrelse
+  med kant rundt, og `bakkeISkjermen` har den helt ferdig når kameraet står stille. Ett nytt hus maler bare sin egen bit.
+  Tegn aldri noe over hele skjermen i `tegnBykart` uten å måle. Målt med fire ganger tregere maskin: rundt 50
+  bilder i sekundet inne i byen, 23 til 28 mens den dras, og rundt 23 mens kameraet flyr inn.
