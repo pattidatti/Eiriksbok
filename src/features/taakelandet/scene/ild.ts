@@ -210,12 +210,16 @@ export class Flekker extends Flater {
    float hett = max(0., fract(slag * 4.) * 1.35);
    c = mix(c, vec3(1., .42, .08) * (1. + .3 * sin(tidU * 5. + n.g * 40.)), glo * hett); a = max(a, a * glo * hett * 1.4);
   } else if (slag < 1.5) {
-   // Olje: nesten svart, med regnbuehinne og blanke refleksjoner.
+   // Olje: mørk og blank, med regnbuehinne som glir, og en lys kant der den buer ned mot gulvet.
    float h = n.r * 4.5 + m.r * .9 + glans * 1.6 + tidU * .05;
    vec3 bue = .5 + .5 * cos(6.283 * (h + vec3(0., .33, .67)));
-   float hinne = smoothstep(.42, .62, n.b * .6 + n.r * .5);
-   c = vec3(.075, .055, .11) + mix(vec3(dot(bue, vec3(.33))), bue, .55) * vec3(.24, .21, .34) * (.12 + hinne * .5 + glans * .7);
-   c = (mix(c, vec3(.62, .72, .92), glans * .6) + blink * 1.2) * mix(1., .5, nattU); a *= .94;
+   float hinne = smoothstep(.36, .6, n.b * .6 + n.r * .5), ut = r / max(styrke, .001);
+   c = mix(vec3(.13, .09, .16), vec3(.2, .13, .17), m.g) + bue * vec3(.3, .25, .4) * (.16 + hinne * .75 + glans * .7);
+   // Lange, myke lysstriper, så du ser at det er noe vått.
+   float stripe = texture2D(stoy, vec2(vV.x * .05 + vV.z * .03, vV.z * .16 - vV.x * .02) + tidU * .004).r;
+   c += vec3(.5, .55, .72) * smoothstep(.6, .72, stripe) * .55;
+   c += vec3(.62, .55, .74) * smoothstep(.7, .84, ut) * smoothstep(.98, .86, ut) * .5;
+   c = (mix(c, vec3(.62, .72, .92), glans * .6) + blink * 1.2) * mix(1., .55, nattU); a *= .9;
   } else if (slag < 2.5) {
    // Is: lyseblå, med hvite sprekker og rim langs kanten.
    float s1 = abs(texture2D(stoy, vV.xz * .11 + .2).r - .5), s2 = abs(texture2D(stoy, vV.xz * .19 + .7).g - .5);

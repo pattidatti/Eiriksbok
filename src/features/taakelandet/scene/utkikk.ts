@@ -7,6 +7,7 @@ import { lagTilfeldig } from '../regler/tall';
 import type { Vegg } from './by';
 import { fro, ny } from './bygg';
 import { ball, ring, stang } from './former';
+import { mykt } from './funnmodeller';
 import { K } from './hus';
 import { Ildsted } from './ild';
 import { Klynge, type Plass } from './klynge';
@@ -62,21 +63,47 @@ export const vete = () => {
     }
     return b.geo(0.22);
 };
-/** En flat stein å gå på. */
+/** En flat stein å gå på: ujevn i kanten, rund i hjørnene og litt slitt på midten. */
 const tramp = () => {
-    fro(172);
+    const n = K.fin ? 15 : 8,
+        ringer = K.fin
+            ? [
+                  [0.52, -0.16],
+                  [0.5, -0.01],
+                  [0.45, 0.035],
+                  [0.36, 0.05],
+              ]
+            : [
+                  [0.52, -0.16],
+                  [0.46, 0.04],
+              ],
+        p: number[] = [],
+        pkt = (i: number, q: number) => {
+            const a = ((i % n) / n) * 6.283,
+                kant = 1 + 0.07 * Math.sin(a * 2 + 0.6) + 0.05 * Math.sin(a * 3 + 2.1),
+                [r, y] = ringer[q];
+            return [Math.cos(a) * r * kant, y, Math.sin(a) * r * kant * 0.84];
+        };
+    for (let i = 0; i < n; i++) {
+        for (let q = 0; q + 1 < ringer.length; q++)
+            p.push(
+                ...pkt(i, q),
+                ...pkt(i, q + 1),
+                ...pkt(i + 1, q),
+                ...pkt(i + 1, q),
+                ...pkt(i, q + 1),
+                ...pkt(i + 1, q + 1)
+            );
+        p.push(...pkt(i, ringer.length - 1), 0, 0.045, 0, ...pkt(i + 1, ringer.length - 1));
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     return ny()
-        .legg(
-            new T.CylinderGeometry(0.4, 0.47, 0.2, K.fin ? 9 : 6),
-            '#918b9e',
-            0,
-            -0.045,
-            0,
-            0,
-            0.4,
-            0,
-            [1, 1, 0.8]
-        )
+        .legg(mykt(g, 0.15), (x, y, z) => {
+            // Lysest der flest har gått.
+            const d = Math.hypot(x, z * 1.2);
+            return y < 0 ? '#7d7789' : d < 0.12 ? '#aaa3b4' : d < 0.42 ? '#a19aac' : '#8f899b';
+        })
         .geo(0);
 };
 /** Tykke stokker å sitte på. */
