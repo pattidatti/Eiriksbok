@@ -202,9 +202,14 @@ export function Glow({ trackId, color }: { trackId: string; color: string }) {
     const light = useRef<HTMLSpanElement>(null);
     useEffect(() => {
         let shown = 0;
+        let lit = 0;
         return onPulse(() => {
             shown = Math.max(level(trackId), shown * 0.8);
-            if (light.current) light.current.style.opacity = Math.min(1, shown * 1.6).toFixed(2);
+            // Ti trinn er nok for øyet, og sparer maskinen for å tegne det samme på nytt.
+            const next = Math.round(Math.min(1, shown * 1.6) * 10) / 10;
+            if (next === lit || !light.current) return;
+            lit = next;
+            light.current.style.opacity = String(next);
         });
     }, [trackId]);
     return (
