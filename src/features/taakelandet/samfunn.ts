@@ -435,7 +435,17 @@ export class Samfunn {
             for (let a = 0; a < 6.28; a += 9 / d) {
                 const X = Math.round(x + Math.sin(a) * d),
                     Z = Math.round(z + Math.cos(a) * d);
-                if (Math.hypot(X, Z) < BYRADIUS + 16 || hvorforIkke(X, Z, this.alleTeiger))
+                if (Math.hypot(X, Z) < BYRADIUS + 16) continue;
+                // Litt plass til alle kanter, så du treffer selv om du ikke går helt fram til pila.
+                if (
+                    [
+                        [0, 0],
+                        [3, 0],
+                        [-3, 0],
+                        [0, 3],
+                        [0, -3],
+                    ].some(([u, v]) => hvorforIkke(X + u, Z + v, this.alleTeiger))
+                )
                     continue;
                 this.letesist.p = { x: X, z: Z };
                 break;
