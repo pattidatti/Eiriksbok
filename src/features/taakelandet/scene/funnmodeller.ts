@@ -4610,7 +4610,15 @@ export const enkelMal = (slag: Funnslag, celle: number) => {
     if (!g) {
         const { geo, skallgeo } = malen(slag),
             alt = skallgeo ? samlet(geo, skallgeo) : geo;
-        enkle.set(slag, (g = forenkle(alt, celle * (GROV[slag] ?? 1))));
+        // De største gjøres grovere til de er billige nok. Svake maskiner får enda færre trekanter.
+        const maks = celle > 0.5 ? 6600 : 8400;
+        let k = celle * (GROV[slag] ?? 1);
+        g = forenkle(alt, k);
+        for (let i = 0; i < 4 && g.attributes.position.count > maks; i++) {
+            g.dispose();
+            g = forenkle(alt, (k *= 1.25));
+        }
+        enkle.set(slag, g);
         if (skallgeo) alt.dispose();
     }
     return g;
