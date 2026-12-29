@@ -2,7 +2,7 @@
 video: T17
 tittel: Like store brøker
 bydel: Torget
-status: kontrollert av rutinen 2026-12-29
+status: ferdig film 2026-12-29, kontrollert av rutinen
 opprettet: 2026-12-29
 ---
 
