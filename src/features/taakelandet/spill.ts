@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { Apning, ENGA, VINGEKISTE } from './apning';
+import { Baatturen } from './hendelser/baatturen';
 import { Dagen } from './dagen';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
@@ -203,6 +204,7 @@ export class Spill {
     readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
     readonly apning: Apning;
+    readonly baatturen: Baatturen;
     readonly dagen: Dagen;
     readonly gardene: Gardene;
     readonly lysene: Lysene;
@@ -344,6 +346,7 @@ export class Spill {
         this.tavle.travelt = () => urolig(this);
         this.tavle.faarSkatt = () => this.skatter.opptatt;
         this.apning = new Apning(this);
+        this.baatturen = new Baatturen(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
@@ -2464,6 +2467,7 @@ export class Spill {
         this.fiender.steg(dt);
         this.samfunn.steg(dt);
         this.apning.steg(dt);
+        this.baatturen.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
         this.malmsyn(dt);
