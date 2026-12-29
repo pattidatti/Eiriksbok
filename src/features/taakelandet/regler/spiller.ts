@@ -22,6 +22,8 @@ export type Spiller = {
     navn: string;
     /** Frøet som bestemmer klær og hår. */
     utseende: number;
+    /** Det du har på deg fra samlingen, pakket i ett tall. Se skatter.ts. */
+    paa?: number;
     liv: number;
     penger: number;
     sekk: Sekk;

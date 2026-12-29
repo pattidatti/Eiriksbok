@@ -131,6 +131,7 @@ export class Gardene {
         s.slippTing('suppe', 2, g.x + 0.6, y + 1.5, g.z);
         // Pengene kommer etter at du har sett det skje.
         setTimeout(() => s.samfunn.sjekkOppdrag(), 9000);
+        setTimeout(() => s.skatter.fra('tattsted', g.x, y + 1.5, g.z), 13500);
         s.lagre?.();
     }
     /** Stedet er fritt. Kameraet løfter seg så du ser hele plassen mens den reiser seg. */

@@ -1,0 +1,528 @@
+// Stasen: alt fra samlingen som folk har på seg. Hatter, kapper, vinger, sekker, våpen og det som følger etter.
+// Alle slag ligger i samme buffer og tegnes i ett kall, så en hel klasse med hver sin hatt koster som én.
+
+import * as T from 'three';
+import { skattNr, type Paa } from '../regler/skatter';
+import { felles, folkestoff, kvalitet, type Bygg } from './bygg';
+import { GROV } from './former';
+import { Myk } from './myk';
+import { HATTDELER, froTil } from './stashatter';
+import { KAPPEDELER, SLAKK } from './staskapper';
+import { TINGDELER } from './stasting';
+
+const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER } satisfies Record<string, () => Bygg>;
+/** Deler som finnes i venstre utgave: samme form, sett i speil. */
+const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
+export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
+
+const speile = (g: T.BufferGeometry) => {
+    const ut = g.clone();
+    for (const k in ut.attributes) {
+        const a = ut.attributes[k] as T.BufferAttribute,
+            n = a.itemSize,
+            l = a.array as Float32Array;
+        if (k === 'position' || k === 'normal') for (let i = 0; i < l.length; i += 3) l[i] *= -1;
+        // To hjørner bytter plass, så trekantene fortsatt vender utover.
+        for (let i = 0; i < a.count; i += 3)
+            for (let q = 0; q < n; q++) {
+                const x = (i + 1) * n + q,
+                    y = (i + 2) * n + q,
+                    z = l[x];
+                l[x] = l[y];
+                l[y] = z;
+            }
+    }
+    return ut;
+};
+const former = new Map<string, T.BufferGeometry>();
+/** Formen til en del, bygd første gang noen trenger den. */
+export const stasform = (k: Stasdel, grov: boolean): T.BufferGeometry => {
+    const id = k + (grov ? '-' : '+');
+    let g = former.get(id);
+    if (g) return g;
+    if (k in SPEILET) {
+        former.set(id, (g = speile(stasform(SPEILET[k as keyof typeof SPEILET], grov))));
+        return g;
+    }
+    froTil(k);
+    GROV.paa = grov;
+    try {
+        g = DELER[k as keyof typeof DELER]().geo(0.12);
+    } finally {
+        GROV.paa = false;
+    }
+    // Hvor løst hvert punkt henger, 0 til 1. Bare tøy og hår blafrer.
+    const p = g.attributes.position,
+        s = new Float32Array(p.count),
+        f = SLAKK[k];
+    if (f) for (let i = 0; i < p.count; i++) s[i] = f(p.getX(i), p.getY(i), p.getZ(i));
+    g.setAttribute('slakk', new T.BufferAttribute(s, 1));
+    former.set(id, g);
+    return g;
+};
+
+/** Stoffet til folk, med tøy som blafrer. Hver figur er i sin egen takt. */
+export const stasstoff = () => {
+    const m = folkestoff({ side: T.DoubleSide }),
+        vanlig = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => {
+        vanlig.call(m, s, r);
+        s.uniforms.vindU = felles.vind;
+        s.vertexShader =
+            'attribute float slakk;\n' +
+            s.vertexShader.replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>
+ if (slakk > 0.) {
+  float takt = 0.;
+  #ifdef USE_BATCHING
+  takt = batchingMatrix[3].x * .7 + batchingMatrix[3].z * .9;
+  #endif
+  float bolge = position.y * 5.2 + position.x * 3.1 + takt;
+  float blaf = sin(tidU * 4.2 + bolge) * .055 + sin(tidU * 7.7 + bolge * 1.9) * .022;
+  transformed += normal * slakk * blaf * (.6 + .4 * vindU);
+ }`
+            );
+    };
+    m.customProgramCacheKey = () => 'taake-stas';
+    return m;
+};
+
+/** Så mange deler kan vises samtidig, og så mange hjørner det er plass til før bufferet må vokse. */
+const MAKS = 400,
+    PLASS = 36000,
+    M = new T.Matrix4(),
+    G = new T.Matrix4(),
+    P = new T.Vector3(),
+    Q = new T.Quaternion(),
+    E = new T.Euler(),
+    S = new T.Vector3();
+
+/** Det som får stasen til å svinge. */
+export type Liv = {
+    t: number;
+    /** 0-1,3 når figuren løper, hvor langt i steget den er, og hvor mye den svinger til siden. */
+    fart: number;
+    vei: number;
+    sving: number;
+    fro: number;
+};
+/** Id-ene til det figuren har på, slått opp én gang når det endrer seg. */
+export type Staspaa = {
+    hatt?: string;
+    kappe?: string;
+    vinge?: string;
+    sekk?: string;
+    vaapen?: string;
+    folge?: string;
+};
+export const staspaa = (p: Paa): Staspaa => {
+    const ut: Staspaa = {};
+    for (const k of ['hatt', 'kappe', 'vinge', 'sekk', 'vaapen', 'folge'] as const)
+        if (p[k]) ut[k] = skattNr(k, p[k])?.id;
+    return ut;
+};
+/** Hatter som dekker toppen av hodet. Håret under trykkes flatt, så det ikke stikker gjennom. */
+// prettier-ignore
+const DEKKER = new Set(['mollehatt', 'trollskog', 'ravnelue', 'nokk', 'fluesopp', 'kraake', 'rev', 'bjelle', 'sydvest', 'drake', 'balje', 'fyr', 'ulv', 'tusse', 'hjelm', 'snohetta']);
+export const dekkerHaaret = (id: string | undefined) => !!id && DEKKER.has(id);
+/** Kappene, vingene og våpnene heter det samme her som i samlingen. */
+const like = (l: Stasdel[]) =>
+    Object.fromEntries(l.map((k) => [k, k])) as Partial<Record<string, Stasdel>>;
+// prettier-ignore
+export const KAPPEDEL = like(['gullkappe', 'rimkappe', 'glokappe', 'mosekappe', 'slorkappe', 'fillerye', 'nattkappe', 'lauvkappe']);
+// prettier-ignore
+export const VINGEDEL = like(['skyvinge', 'ornevinge', 'sommerfugl', 'runevinge', 'svermer', 'svartseil', 'nordlys']);
+// prettier-ignore
+export const VAAPENDEL = like(['tannstikker', 'trollkolle', 'dryppstein', 'rubinkolle', 'istapp', 'hvalribbein']);
+
+/** Hvor følget vil være: til siden, opp og fram, i meter. */
+const PLASSEN: Record<string, [number, number, number]> = {
+    holme: [0.95, 1.55, -0.55],
+    lykt: [0.8, 1.35, 0.75],
+    blaalys: [-0.85, 1.3, 0.35],
+    skyunge: [0.75, 2.05, -0.5],
+    frosk: [-0.95, 0, -0.7],
+    ravnunge: [0.85, 1.75, -0.4],
+    ormunge: [-0.9, 1.15, -0.3],
+};
+/** Det følget må vite om den det følger, og hva det husker selv. */
+type Folger = {
+    x: number;
+    y: number;
+    z: number;
+    r: number;
+    id: number;
+    stas: Staspaa;
+    m: { fx: number; fy: number; fz: number; fr: number; fv: number; ft: number };
+};
+
+export class Stas {
+    private m: T.BatchedMesh;
+    private nr = new Map<string, number>();
+    private n = 0;
+    private forrige = 0;
+    private til: T.Object3D;
+    private glod: Myk | null = null;
+    private plass = PLASS;
+    constructor(til: T.Object3D) {
+        this.til = til;
+        this.m = new T.BatchedMesh(MAKS, PLASS, 0, stasstoff());
+        this.m.frustumCulled = false;
+        this.m.perObjectFrustumCulled = false;
+        this.m.sortObjects = false;
+        this.m.castShadow = kvalitet.hoy;
+        this.m.receiveShadow = true;
+        this.m.visible = false;
+        til.add(this.m);
+    }
+    /** Nummeret til en form i bufferet. Bufferet vokser når det trengs. */
+    private formen(k: Stasdel, grov: boolean) {
+        const id = k + (grov ? '-' : '+');
+        let i = this.nr.get(id);
+        if (i !== undefined) return i;
+        const g = stasform(k, grov),
+            n = g.attributes.position.count;
+        if (this.m.unusedVertexCount < n) {
+            this.plass += Math.max(n, PLASS * 2);
+            this.m.setGeometrySize(this.plass, 0);
+        }
+        i = this.m.addGeometry(g);
+        if (!this.nr.size)
+            for (let q = 0; q < MAKS; q++) this.m.setVisibleAt(this.m.addInstance(i), false);
+        this.nr.set(id, i);
+        return i;
+    }
+    tom() {
+        this.forrige = this.n;
+        this.n = 0;
+        this.glod?.tom();
+    }
+    legg(k: Stasdel, m: T.Matrix4, grov = false) {
+        if (this.n >= MAKS) return;
+        const g = this.formen(k, grov),
+            i = this.n++;
+        this.m.setGeometryIdAt(i, g);
+        this.m.setMatrixAt(i, m);
+        if (!this.m.getVisibleAt(i)) this.m.setVisibleAt(i, true);
+    }
+    /** Legger en del i forhold til en annen. `sy` strekker den oppover. */
+    paa(
+        k: Stasdel,
+        b: T.Matrix4,
+        grov: boolean,
+        x: number,
+        y: number,
+        z: number,
+        rx = 0,
+        ry = 0,
+        rz = 0,
+        s = 1,
+        sy = 1
+    ) {
+        this.legg(
+            k,
+            M.compose(
+                P.set(x, y, z),
+                Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')),
+                S.set(s, s * sy, s)
+            ).premultiply(b),
+            grov
+        );
+    }
+    ferdig() {
+        for (let i = this.n; i < this.forrige; i++) this.m.setVisibleAt(i, false);
+        this.m.visible = this.n > 0;
+        this.glod?.ferdig();
+    }
+    dispose() {
+        this.glod?.dispose();
+        this.m.removeFromParent();
+        (this.m.material as T.Material).dispose();
+        this.m.dispose();
+    }
+
+    /* ---------- hattene ---------- */
+    /** `h` er hodet. */
+    hatt(id: string, h: T.Matrix4, grov: boolean, l: Liv) {
+        const { t } = l,
+            sin = Math.sin,
+            /** Den faste delen, og så en del som rører på seg. */
+            fast = (k: Stasdel) => this.legg(k, h, grov),
+            del = (k: Stasdel, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sy = 1) =>
+                this.paa(k, h, grov, x, y, z, rx, ry, rz, 1, sy);
+        switch (id) {
+            case 'mollehatt':
+                fast('mollehatt');
+                return this.paa(
+                    'mollevinger',
+                    h,
+                    grov,
+                    -0.024,
+                    0.85,
+                    0.24,
+                    -0.08,
+                    0,
+                    l.vei * 1.5 + t * 0.7,
+                    0.82
+                );
+            case 'krans':
+                fast('krans');
+                if (grov) return;
+                return del('sommerfugler', 0, 0.52 + sin(t * 2.7) * 0.03, 0, 0, t * 0.9, 0);
+            case 'reir': {
+                fast('reir');
+                const y = 0.575 + Math.abs(sin(t * 4.1)) * 0.018;
+                return del('reirunger', 0, y, 0, sin(t * 2.2) * 0.07, sin(t * 0.8) * 0.3, 0);
+            }
+            case 'nokk': {
+                fast('nokk');
+                const b = (t + l.fro) % 5.3,
+                    apen = b < 0.5 ? Math.max(0.08, Math.abs(b - 0.25) * 4) : 1;
+                return del('nokkoyne', sin(t * 0.7) * 0.012, 0.565, 0.165, 0, 0, 0, apen);
+            }
+            case 'kraake': {
+                fast('kraakehatt');
+                // Den ser seg rundt i rykk, som kråker gjør.
+                const k = Math.floor(t / 2.3 + l.fro),
+                    hopp = l.fart > 0.2 ? Math.abs(sin(l.vei)) * 0.03 : 0;
+                return del('kraaka', 0.02, 0.76 + hopp, -0.05, 0, sin(k * 2.7) * 1.1, 0);
+            }
+            case 'rev': {
+                fast('revelue');
+                const v = sin(t * 1.7) * 0.08 + l.sving * 0.6 + sin(l.vei) * 0.25 * l.fart;
+                return del('revehale', 0, 0.33, -0.29, -0.15 - l.fart * 0.75, 0, v);
+            }
+            case 'steiner':
+                for (let i = 0; i < 3; i++)
+                    del(
+                        'sostre',
+                        0,
+                        0.6 + sin(t * 1.3 + i * 2.1) * 0.035,
+                        0,
+                        0,
+                        t * 0.35 + (i * Math.PI * 2) / 9
+                    );
+                return;
+            case 'bjelle': {
+                fast('bjellelue');
+                const v = sin(l.vei * 2) * 0.5 * l.fart + sin(t * 2) * 0.06;
+                return del('storbjelle', 0.305, 0.79, -0.18, -l.fart * 0.5, 0, v);
+            }
+            case 'lyskrone':
+                fast('lyskrone');
+                return del(
+                    'flammer',
+                    0,
+                    0.665,
+                    -0.02,
+                    -l.fart * 0.05,
+                    0,
+                    0,
+                    1 + sin(t * 13 + l.fro) * 0.1 + sin(t * 21) * 0.06
+                );
+            case 'sydvest':
+                fast('sydvest');
+                del('krabbe', 0, 0.585, -0.04, -0.05, sin(t * 0.6) * 0.4, 0);
+                for (const s of [-1, 1])
+                    del(
+                        s > 0 ? 'klo' : 'kloV',
+                        s * 0.085,
+                        0.62,
+                        -0.02,
+                        0,
+                        0,
+                        sin(t * 3 + s) * 0.35 * s
+                    );
+                return;
+            case 'balje':
+                fast('balje');
+                return del(
+                    'treand',
+                    0.06,
+                    0.755 + sin(t * 2.4) * 0.012,
+                    0.03,
+                    sin(t * 1.9) * 0.1,
+                    0.5 + sin(t * 0.5) * 0.7,
+                    sin(t * 2.3) * 0.12
+                );
+            case 'tusse':
+                fast('tussehette');
+                for (const s of [-1, 1]) {
+                    // Ørene rykker når de hører noe.
+                    const r = (t * 0.7 + l.fro + s * 0.6) % 3.1,
+                        rykk = r < 0.35 ? sin(r * 27) * 0.18 : 0;
+                    del(
+                        s > 0 ? 'tusseore' : 'tusseoreV',
+                        s * 0.265,
+                        0.36,
+                        -0.01,
+                        0,
+                        s * 0.35,
+                        s * (0.1 + rykk - l.fart * 0.12)
+                    );
+                }
+                return;
+            case 'snohetta':
+                fast('snohetta');
+                return del('skykrans', 0, 0.68, -0.01, 0.08, t * 0.12);
+            case 'krystall':
+                return fast('krystallkrone');
+            case 'fyr':
+                return fast('fyrhatt');
+            case 'ulv':
+                return fast('ulvehette');
+            case 'trollskog':
+            case 'krone':
+            case 'ravnelue':
+            case 'fluesopp':
+            case 'drake':
+            case 'hjelm':
+            case 'gevir':
+                return fast(id);
+        }
+    }
+
+    /* ---------- sekkene ---------- */
+    /** `b` er brystet. */
+    sekk(id: string, b: T.Matrix4, grov: boolean, l: Liv) {
+        if (id === 'kramsekk' || id === 'mosesekk') return this.legg(id, b, grov);
+        if (id !== 'ekornsekk') return;
+        this.legg('ekornsekk', b, grov);
+        const hopp = l.fart > 0.15 ? Math.abs(Math.sin(l.vei)) * 0.06 : 0,
+            snu = Math.sin(Math.floor(l.t / 1.9 + l.fro) * 3.1) * 0.9;
+        this.paa('ekorn', b, grov, -0.055, 0.595 + hopp, -0.33, hopp * 2, snu, 0);
+    }
+
+    /* ---------- det som følger etter ---------- */
+    /** Følget henger litt etter, og finner plassen sin når du stopper. */
+    folge(f: Folger, grov: boolean, t: number) {
+        const m = f.m,
+            id = f.stas.folge!,
+            hopper = id === 'frosk',
+            c = Math.cos(f.r),
+            s = Math.sin(f.r),
+            [ux, uy, uz] = PLASSEN[id] ?? [0.8, 1.4, -0.5],
+            vx = f.x + c * ux + s * uz,
+            vz = f.z - s * ux + c * uz,
+            vy = f.y + uy,
+            dt = klemt(t - m.ft, 0, 0.1);
+        m.ft = t;
+        if (Math.hypot(vx - m.fx, vz - m.fz) > 14 || Math.abs(vy - m.fy) > 14) {
+            m.fx = vx;
+            m.fy = vy;
+            m.fz = vz;
+            m.fr = f.r;
+        }
+        const k = 1 - Math.exp(-dt * (hopper ? 3.6 : 4.4)),
+            dx = (vx - m.fx) * k,
+            dz = (vz - m.fz) * k,
+            fart = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
+        m.fx += dx;
+        m.fz += dz;
+        m.fy += (vy - m.fy) * (1 - Math.exp(-dt * 7));
+        m.fv += dt * (2 + Math.min(7, fart) * 1.6);
+        const vil = (fart > 0.5 ? Math.atan2(dx, dz) : f.r) - m.fr;
+        m.fr += Math.atan2(Math.sin(vil), Math.cos(vil)) * Math.min(1, dt * 6);
+        const u = f.id * 1.7;
+        this.folget(id, m.fx, m.fy, m.fz, m.fr, m.fv, fart, u, grov, t);
+    }
+    /** Tegner følget på et bestemt sted. */
+    folget(
+        id: string,
+        x: number,
+        y: number,
+        z: number,
+        r: number,
+        vei: number,
+        fart: number,
+        u: number,
+        grov: boolean,
+        t: number,
+        str = 1
+    ) {
+        const sin = Math.sin,
+            duv = sin(t * 1.7 + u) * 0.06,
+            staa = (rx = 0, rz = 0, sx = 1, sy = 1) =>
+                G.compose(
+                    P.set(x, y, z),
+                    Q.setFromEuler(E.set(rx, r, rz, 'YXZ')),
+                    S.set(sx * str, sy * str, sx * str)
+                ),
+            del = (k: Stasdel, a: number, b: number, c: number, rx = 0, ry = 0, rz = 0, s = 1) =>
+                this.paa(k, G, grov, a, b, c, rx, ry, rz, s);
+        staa();
+        switch (id) {
+            case 'holme':
+                return del('holme', 0, duv, 0, sin(t + u) * 0.05, t * 0.15, sin(t * 0.8) * 0.05);
+            case 'lykt':
+                del('lykt', 0, duv, 0, -Math.min(0.5, fart * 0.09), 0, sin(t * 1.9 + u) * 0.1);
+                return this.skinn(0.62, '#ffbf66', 0.34, duv - 0.02);
+            case 'blaalys':
+                staa(-Math.min(0.6, fart * 0.1), sin(t * 2.3 + u) * 0.12, 1, 1 + sin(t * 9) * 0.05);
+                del('blaalys', 0, duv, 0);
+                return this.skinn(0.6, '#4f94f5', 0.4, 0.05);
+            case 'skyunge':
+                del('skyunge', 0, duv, 0, 0, sin(t * 0.6 + u) * 0.3);
+                for (let i = 0; !grov && i < 5; i++) {
+                    const q = (t * 1.1 + i * 0.2 + u) % 1,
+                        dy = duv - 0.13 - q * q * 0.75;
+                    del('skydraape', sin(i * 2.4) * 0.12, dy, 0.06 * (i % 2), 0, 0, 0, 1 - q * 0.6);
+                }
+                return;
+            case 'frosk': {
+                // Den tar lange hopp når du går, og blåser seg opp når du står.
+                const gaar = fart > 0.5,
+                    h = gaar ? Math.abs(sin(vei * 0.75)) : 0,
+                    pust = gaar ? 1 : 1 + sin(t * 3 + u) * 0.03;
+                y += h * 0.42;
+                staa(gaar ? -Math.cos(vei * 1.5) * 0.3 : 0, 0, pust, pust * (1 + h * 0.12));
+                return this.legg('frosk', G, grov);
+            }
+            case 'ravnunge': {
+                const slag = sin(t * 17 + u) * 0.75,
+                    h = duv - slag * 0.03;
+                del('ravnunge', 0, h, 0, 0.12, sin(t * 0.9 + u) * 0.25);
+                for (const q of [-1, 1])
+                    del(
+                        q > 0 ? 'ravneving' : 'ravnevingV',
+                        q * 0.075,
+                        0.04 + h,
+                        0,
+                        0,
+                        0,
+                        q * (0.15 + slag),
+                        1.25
+                    );
+                return;
+            }
+            case 'ormunge': {
+                // Hele kroppen går i bølger, og hodet leder an.
+                const n = grov ? 5 : 8;
+                for (let i = 0; i < n; i++) {
+                    const b = vei * 1.4 - i * 0.62;
+                    del(
+                        i ? 'ormledd' : 'ormhode',
+                        sin(b) * 0.07,
+                        duv + Math.cos(b) * 0.075,
+                        -i * 0.115,
+                        sin(b) * 0.4,
+                        Math.cos(b) * 0.3,
+                        0,
+                        i ? 1.02 - i * 0.085 : 1
+                    );
+                }
+                const b = vei * 1.4 - n * 0.62;
+                return del('ormhale', sin(b) * 0.07, duv, -n * 0.112, 0, Math.cos(b) * 0.4, 0, 0.8);
+            }
+        }
+    }
+    /** Et mykt skinn rundt det som lyser. Lages først når noen har slikt med seg. */
+    private skinn(r: number, farge: string, a: number, y: number) {
+        this.glod ??= new Myk(this.til, 40, { lys: true, kant: 0 });
+        P.setFromMatrixPosition(G);
+        const lys = a * (0.4 + 0.6 * felles.natt.value);
+        this.glod.legg(P.x, P.y + y, P.z, r, farge, lys, { glo: 1 });
+    }
+}
+const klemt = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);

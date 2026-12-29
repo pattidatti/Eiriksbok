@@ -17,7 +17,7 @@ import { Byggerad } from './byggerad';
 import { LITT, belonninger } from './regler/evner';
 import { maaletNaa } from './maalene';
 import { maksLiv, niva, teller } from './regler/spiller';
-import { ROP } from './regler/navn';
+import { ROP, kanRope } from './regler/navn';
 import { FERDIGHET, KRUKKER, MAT, TING, antall, xpFor, type Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
 import { Viser } from './viser';
@@ -357,12 +357,15 @@ export const Hud = ({
             </div>
             {t.rop && !t.vindu && (
                 <div className="taake-rop">
-                    {ROP.map((q, i) => (
-                        <button key={q} type="button" onClick={() => s.ropUt(i)}>
-                            {!beroring && <kbd>{i + 1}</kbd>}
-                            {q}
-                        </button>
-                    ))}
+                    {ROP.map(
+                        (q, i) =>
+                            kanRope(sp.gjort, i) && (
+                                <button key={q} type="button" onClick={() => s.ropUt(i)}>
+                                    {!beroring && i < 6 && <kbd>{i + 1}</kbd>}
+                                    {q}
+                                </button>
+                            )
+                    )}
                 </div>
             )}
             {t.tips && !t.vindu && <div className="taake-tips">{t.tips}</div>}
