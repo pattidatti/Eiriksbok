@@ -7,6 +7,7 @@ import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
 import { Mus } from './drakt/mus';
 import { Tegn } from './drakt/tegn';
+import { Forfra } from './forfra';
 import { lagreLydvalg } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
 import { Ramme } from './ramme';
@@ -124,8 +125,7 @@ const Styringen = ({ s }: { s: Spill }) => (
     </section>
 );
 export const Pause = ({ s }: { s: Spill }) => {
-    const [sikker, settSikker] = useState(false),
-        [full, settFull] = useState(erFull),
+    const [full, settFull] = useState(erFull),
         [mus] = useState(() => matchMedia('(pointer: fine)').matches),
         t = useSpill(s),
         lydvalg = { demp: t.demp, utenMusikk: t.utenMusikk, utenRist: t.utenRist },
@@ -220,18 +220,7 @@ export const Pause = ({ s }: { s: Spill }) => {
                         </div>
                     </section>
                     <Bildene s={s} />
-                    {!s.nett && (
-                        <button
-                            type="button"
-                            className="fare"
-                            onClick={() => {
-                                if (!sikker) return settSikker(true);
-                                s.glem();
-                            }}
-                        >
-                            {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
-                        </button>
-                    )}
+                    <Forfra s={s} />
                 </div>
                 {mus && <Styringen s={s} />}
             </div>

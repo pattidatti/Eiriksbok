@@ -208,7 +208,10 @@ export class Tjener {
         const d = lager.verden();
         const v = d ? (JSON.parse(d) as { w: Verden; tid: number }) : null;
         this.w = v?.w ?? startVerden(Math.floor(klokke() / 1000) % 1e6, BYFOLK);
-        for (const { id, d: t } of lager.teiger()) this.teiger.set(id, JSON.parse(t));
+        for (const { id, d: t } of lager.teiger()) {
+            const teig = JSON.parse(t) as Eiet | null;
+            if (teig) this.teiger.set(id, teig);
+        }
         // Var ingen inne, stod verden stille etter det første døgnet. Slik får ferien være ferie.
         if (v) this.gaaFram(klem((klokke() - v.tid) / 86_400_000, 0, 1));
     }
@@ -489,6 +492,8 @@ export class Tjener {
                 return;
             case 'lagre':
                 return this.taImot(j, p[1]);
+            case 'forfra':
+                return this.forfra(j);
             case 'flytt':
                 return this.lagKode(j, p[1]);
             case 'flyttet':
@@ -798,6 +803,27 @@ export class Tjener {
         j.l.s = ny;
         j.l.sist = naa;
         this.skitten('spiller', j.id, j.l);
+    }
+    /** Eleven begynner helt på nytt: samme navn, men en helt ny figur. Tomta blir ledig for andre. */
+    private forfra(j: Inne) {
+        const t = this.teiger.get(j.id);
+        if (t) {
+            this.teiger.delete(j.id);
+            // En tom rad er en slettet teig. Slik trenger ikke lageret å kunne slette.
+            this.skitten('teig', j.id, null);
+            for (const o of this.inne.values())
+                if (o.serTeig.delete(j.id)) o.ko.push(['teigborte', j.id]);
+        }
+        j.l = {
+            s: nySpiller(j.l.s.navn, j.l.s.utseende),
+            sist: this.klokke(),
+            venner: [],
+            rant: '',
+        };
+        this.skitten('spiller', j.id, j.l);
+        for (const o of this.inne.values()) o.ser.delete(j.id);
+        j.ko.push(['forfra']);
+        this.tom(j);
     }
     /** Falt du i Tåkelandet, ligger sekken der for den som finner den. Men bare én gang om dagen. */
     private falt(j: Inne, innhold: Sekk) {

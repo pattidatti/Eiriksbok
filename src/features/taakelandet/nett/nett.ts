@@ -1,6 +1,6 @@
 // Forbindelsen til tjeneren, sett fra maskinen til eleven. Sender så lite som mulig, for det er det som koster.
 
-import { byttNokkel } from '../lagring';
+import { byttNokkel, slettFelles } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
 import { klem, vinkel } from '../regler/tall';
@@ -181,7 +181,24 @@ export class Nett {
         this.styrt = false;
         this.s.fiender.sluttSpeil();
     }
+    /** Ber tjeneren slette figuren. Siden lastes på nytt når svaret kommer. */
+    forfra() {
+        if (this.sletter) return;
+        this.ko = [];
+        this.sletter = this.s.naa + 10;
+        this.si(['forfra'], true);
+    }
+    /** Når vi gir opp å vente på at figuren er slettet. 0 er til vanlig. */
+    private sletter = 0;
+    private slettet() {
+        // Ellers skriver siden den gamle figuren tilbake idet den lukkes.
+        this.s.lagre = null;
+        slettFelles();
+        location.reload();
+    }
     lagre() {
+        // En gammel lagring på vei ut skal ikke vekke figuren til live igjen.
+        if (this.sletter) return;
         this.si(['lagre', { ...this.s.sp, teig: null }], true);
         this.sidenLagring = 0;
         this.send();
@@ -202,6 +219,11 @@ export class Nett {
         if (this.spor && this.spor.til < na) {
             this.spor = null;
             s.tavle.endret();
+        }
+        // En gammel tjener kan ikke slette. Da skal eleven få spille videre med det hen har.
+        if (this.sletter && this.sletter < na && this.oppe) {
+            this.sletter = 0;
+            s.tavle.si('Det gikk ikke akkurat nå. Prøv igjen senere.', 'varsel');
         }
         if (!this.oppe) return;
         const fart = s.farten,
@@ -328,8 +350,11 @@ export class Nett {
         const s = this.s;
         switch (u[0]) {
             case 'hei':
-                // Tilbake etter et brudd.
+                // Tilbake etter et brudd. Røk nettet mens figuren ble slettet, henter vi den nye.
+                if (this.sletter) return this.slettet();
                 return s.samfunn.nyVerden(u[3]);
+            case 'forfra':
+                return this.slettet();
             case 'takt':
                 this.takt = u[1];
                 return;
@@ -407,6 +432,9 @@ export class Nett {
                 else this.teiger.set(t.eier!, t);
                 return s.samfunn.nyteiger();
             }
+            case 'teigborte':
+                this.teiger.delete(u[1]);
+                return s.samfunn.nyteiger();
             case 'kasse':
                 return s.faPenger(u[1], s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
             case 'nei':

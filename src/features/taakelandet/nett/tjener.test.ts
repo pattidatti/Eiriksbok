@@ -9,6 +9,7 @@ import type { Manus } from '../regler/manus';
 import { KORT } from '../regler/scener';
 import { FLAGG } from './pakker';
 import { legg, tomSekk } from '../regler/ting';
+import { nySpiller } from '../regler/spiller';
 import { hvorforIkke } from '../regler/teig';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
@@ -48,6 +49,44 @@ describe('tjeneren', () => {
         const b = elev(t, 1).siste('hei')![2]!;
         expect(b.penger).toBeLessThan(300);
         expect(b.xp.slaas).toBeLessThan(1000);
+    });
+    it('lar deg begynne helt på nytt, og gjør tomta ledig for andre', () => {
+        const { L, t, klokke } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!;
+        let x = 0,
+            z = 0;
+        ut: for (x = 200; x < 900; x += 25)
+            for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
+        a.si(['lagre', { ...s, penger: 90, gjort: { vinge: 1 } }], ['teig', x, z, 'Solhaugen']);
+        b.gaa(x + 30, z);
+        kjor(t, 1.2);
+        expect(b.siste('teig')![1].navn).toBe('Solhaugen');
+        a.si(['forfra']);
+        kjor(t, 1.2);
+        expect(a.siste('forfra')).toBeDefined();
+        expect(b.siste('teigborte')![1]).toBe(1);
+        // Alt er borte hos tjeneren også, men navnet er det samme.
+        const helt = nySpiller(s.navn, s.utseende),
+            frisk = (hei: unknown) =>
+                expect(hei).toMatchObject({
+                    navn: s.navn,
+                    penger: helt.penger,
+                    sekk: helt.sekk,
+                    xp: helt.xp,
+                    teig: null,
+                });
+        frisk(elev(t, 1).siste('hei')![2]);
+        expect(elev(t, 1).siste('hei')![2]!.gjort).toEqual(helt.gjort);
+        b.si(['teig', x, z, 'Reveborga']);
+        kjor(t, 1.2);
+        expect(t.teiger.get(2)!.navn).toBe('Reveborga');
+        t.gikk(1);
+        t.gikk(2);
+        const t2 = new Tjener(L, klokke);
+        expect([...t2.teiger.keys()]).toEqual([2]);
+        frisk(elev(t2, 1).siste('hei')![2]);
     });
     it('flytter figuren til en annen maskin med en kode som virker én gang', () => {
         const { t } = ny(),

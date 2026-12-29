@@ -887,7 +887,17 @@ export class Spill {
         this.nett?.lagre();
         this.nett?.si(['flyttet', kode.toUpperCase().replace(/[^A-Z0-9]/g, '')], true);
     }
+    /** Begynner helt på nytt, med ny figur. Hos tjeneren må figuren og tomta slettes der først. */
     glem() {
+        const { nett } = this;
+        if (nett && !nett.oppe) {
+            this.tavle.si(
+                'Du har ikke kontakt med de andre akkurat nå. Prøv igjen om litt.',
+                'varsel'
+            );
+            return;
+        }
+        if (nett) return nett.forfra();
         this.lagre = null;
         slettSpiller();
         location.reload();
