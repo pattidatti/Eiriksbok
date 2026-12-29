@@ -110,7 +110,8 @@ import { Funnene } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulescene } from './scene/hule';
 import { Klynge } from './scene/klynge';
-import { Kamera } from './scene/kamera';
+import { Blikk } from './scene/blikk';
+import { Kamera, UTE, type Kameraverden } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
@@ -146,6 +147,7 @@ export class Spill {
     readonly grafikk: Grafikk;
     readonly bildevalg: Bildevalg;
     readonly kamera = new Kamera();
+    readonly blikk = new Blikk();
     readonly styring: Styring;
     readonly himmel: Himmel;
     readonly vaer: Vaer;
@@ -379,6 +381,13 @@ export class Spill {
         this.hoyder.skyvUt(p, r, bunn);
         this.natur.kolliderer(p.x, p.z, r, p, y);
     };
+    private kameraverden: Kameraverden = {
+        hoyder: this.hoyder,
+        skyvUt: (p, r, y) => {
+            this.hoyder.skyvUt(p, r, y, 0.6);
+            this.natur.kolliderer(p.x, p.z, r, p, y);
+        },
+    };
     /** Støv fra føttene, i fargen til det du går på. */
     stov(x: number, y: number, z: number, n: number) {
         const vei = !this.hule && veiVed(x, z).d < 4;
@@ -550,6 +559,7 @@ export class Spill {
         j.r = j.vilR = r;
         this.kropp.stopp();
         this.kamera.vend = r;
+        if (!this.hule) this.kamera.vipp = UTE.vipp;
         this.kamera.hopp();
         this.grafikk.hopp();
     }
@@ -1439,7 +1449,10 @@ export class Spill {
                 ? { x: UTKIKKEN.x + 1, z: UTKIKKEN.z + 2, r: Math.PI, y: undefined }
                 : this.samfunn.vaknested(this.jeg.x, this.jeg.z);
         this.fiender.tom();
-        this.flyttTil(hjem?.x ?? v.x, hjem?.z ?? v.z, hjem?.r ?? Math.atan2(-v.x, -v.z));
+        // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
+        const d = Math.hypot(v.x, v.z),
+            k = (d - 5) / d;
+        this.flyttTil(hjem?.x ?? v.x * k, hjem?.z ?? v.z * k, hjem?.r ?? Math.atan2(-v.x, -v.z));
         this.varm();
         if (hjem?.y) this.jeg.y = hjem.y + 0.7;
         this.usaarbar = 2;
@@ -1807,8 +1820,8 @@ export class Spill {
         this.ute.visible = true;
         this.himmel.under = 0;
         this.kamera.ekstra = 0;
-        this.kamera.vipp = 0.3;
-        this.kamera.avstand = 7.4;
+        this.kamera.vipp = UTE.vipp;
+        this.kamera.avstand = UTE.avstand;
         this.tavle.sett({ rom: 0, sjef: null });
         this.sjefsliv = 1e9;
         if (flytt) {
@@ -1861,13 +1874,17 @@ export class Spill {
         this.vaer.steg(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
+        this.blikk.steg(this, dt0);
         this.kamera.oppdater(
             dt0,
             this.styring,
             j,
-            this.vegger,
+            this.kameraverden,
             this.hule ? this.gulv : null,
-            this.kropp.modus
+            this.kropp.modus,
+            this.blikk,
+            Math.hypot(this.kropp.v.x, this.kropp.v.z),
+            j.stuper
         );
         this.lyktene();
         const c = this.kamera.c.position;
