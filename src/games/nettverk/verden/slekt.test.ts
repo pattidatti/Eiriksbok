@@ -86,6 +86,26 @@ describe('Slekta', () => {
     });
 });
 
+describe('Jubileet', () => {
+    it('kommer etter 50 år og i år 1500, og bare én gang hver', () => {
+        const g = ny();
+        const sett: number[] = [];
+        for (const aar of [49, 51, 52, 99, 101, 151, 161, 162, 170]) {
+            g.s.tid = aar * 84 + 20;
+            const h = hendelse('jubileum');
+            const hvor = h.sted(g);
+            if (!hvor) continue;
+            sett.push(hvor.tall!);
+            const p = { id: h.id, ...hvor, fra: 0, til: 1 };
+            expect(`${sagt(h.tittel, p)} ${h.tekst(g, p)} ${h.logg(g, p)}`).not.toMatch(
+                /undefined/
+            );
+            h.valg[2].gjor?.(g, p);
+        }
+        expect(sett).toEqual([50, 100, 150, 160]);
+    });
+});
+
 describe('Pesten', () => {
     const syk = (valg: number, n: number) => {
         const g = ny();

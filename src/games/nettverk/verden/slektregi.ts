@@ -7,6 +7,7 @@ import {
     etTrekk,
     forhold,
     giftSeg,
+    huset,
     nyPerson,
     taOver,
     trekk,
@@ -158,5 +159,64 @@ export const SLEKTSHENDELSER: Hendelsesdef[] = [
         logg: (_, h) => `${p(h, 0).navn} dro for å gå i lære.`,
         fakta: 'Gutter som skulle bli hansakjøpmenn, ble sendt ut i lære når de var rundt tolv til femten år. Mange bodde i årevis på Bryggen i Bergen.',
     },
+    {
+        id: 'jubileum',
+        tittel: (h) => (h.tall === 160 ? 'Året er 1500' : `${h.tall} år!`),
+        slag: 'god',
+        bilde: (h) => h.ansikt ?? 'krone',
+        vekt: 0,
+        aar: 1,
+        virkning: (h) => (h.valg === 1 ? { arbeid: { alt: 1.2 } } : undefined),
+        sted: (g) => {
+            const tall = [160, 150, 100, 50].find((n) => g.aar >= n && g.aar < n + 3);
+            const s = g.v.slekt!;
+            if (!tall || (s.jubileum ?? 0) >= tall) return null;
+            return { tall, ansikt: ansiktet(g, s.leder) };
+        },
+        tekst: (g, h) => {
+            const s = g.v.slekt!;
+            const { byer, bygg } = huset(g);
+            const eier = `eier familien ${s.etternavn} ${bygg} bygg i ${byer} byer`;
+            const n = s.tidligere.length + 1;
+            return h.tall === 160
+                ? `Nå ${eier}. ${n === 1 ? 'Én leder' : `${n} ledere`} har holdt i nøklene siden 1340. Ute i verden seiler folk over havet til steder ingen her har hørt om. Hele historien din står i krøniken.`
+                : `For ${h.tall} år siden var det bare noen tomme tomter i Lübeck her. Nå ${eier}. Hvordan vil ${s.leder.navn} feire?`;
+        },
+        valg: [
+            {
+                knapp: 'Hold fest for hele byen',
+                hjelp: 'Mat, musikk og øl til alle. Folk blir glade i deg',
+                koster: 150,
+                gjor: (g, h) => {
+                    g.v.slekt!.jubileum = h.tall;
+                    g.omdomme(10);
+                },
+                svar: 'Det danses i gatene til langt på natt. Selv de strengeste rådmennene synger med.',
+            },
+            {
+                knapp: 'Gi arbeiderne en gave',
+                hjelp: 'Alle bygg arbeider 20 % fortere i et år',
+                koster: 80,
+                gjor: (g, h) => {
+                    g.v.slekt!.jubileum = h.tall;
+                },
+                svar: 'Alle får nye sko og en pose mynter. Dagen etter synges det i verkstedene.',
+            },
+            {
+                knapp: 'Skål med familien',
+                hjelp: 'Et stille kveldsmåltid koster ingenting',
+                gjor: (g, h) => {
+                    g.v.slekt!.jubileum = h.tall;
+                    g.omdomme(2);
+                },
+                svar: 'Dere sitter lenge ved bordet og forteller om alt som har hendt.',
+            },
+        ],
+        merke: 'Jubileum',
+        logg: (g, h) =>
+            h.tall === 160
+                ? `Det ble år 1500. Familien ${g.v.slekt!.etternavn} var fortsatt i gang.`
+                : `Handelshuset fylte ${h.tall} år.`,
+        fakta: 'Hansaen varte i over 400 år. Rundt 1500 ble den svakere, fordi kongene ble sterkere og kjøpmenn fra Nederland tok over mye av handelen.',
+    },
 ];
-export const slektssteg = ['arv', 'laeretid', 'bryllup'] as const;

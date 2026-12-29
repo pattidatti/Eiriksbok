@@ -26,7 +26,7 @@ export interface Valg {
     /** Det som står på kortet etterpå. */
     svar: string | ((h: Paagaar) => string);
 }
-type Sted = Pick<Paagaar, 'by' | 'vare' | 'farvann' | 'hus' | 'folk' | 'trekk' | 'ansikt'>;
+type Sted = Pick<Paagaar, 'by' | 'vare' | 'farvann' | 'hus' | 'folk' | 'trekk' | 'ansikt' | 'tall'>;
 export interface Hendelsesdef {
     id: string;
     tittel: string | ((h: Paagaar) => string);
@@ -921,7 +921,7 @@ export function nesteHendelse(g: Verden): Paagaar | null {
     const sisteOnde =
         v.vaert.slice(-2).every((id) => hendelse(id).slag === 'ond') && v.vaert.length > 1;
     // Dette kommer når tida er inne, og det viktigste først
-    for (const id of ['arv', 'pesten', 'nytt-hus', 'laeretid', 'bryllup']) {
+    for (const id of ['arv', 'jubileum', 'pesten', 'nytt-hus', 'laeretid', 'bryllup']) {
         const d = hendelse(id);
         const hvor = d.sted(g);
         if (hvor) return { id, ...hvor, fra: s.tid, til: s.tid + d.aar * TALL.aar };

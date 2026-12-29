@@ -27,6 +27,8 @@ export interface Paagaar {
     folk?: Person[];
     trekk?: string[];
     ansikt?: string;
+    /** Hvor gammelt handelshuset blir, når det er jubileum. */
+    tall?: number;
     /** Tida hendelsen begynte og slutter. */
     fra: number;
     til: number;
@@ -57,6 +59,8 @@ export interface Slekt {
     tidligere: (Person & { fra: number; til: number; byer: number; bygg: number })[];
     /** Året det tidligst kan bli bryllup. */
     fri: number;
+    /** Det siste jubileet som er feiret, i år. */
+    jubileum?: number;
     /** Lederen er død eller vil gi seg, og noen må ta over. */
     slutt?: 'dod' | 'gir';
 }
