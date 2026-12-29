@@ -252,3 +252,99 @@
         margin-top: 0.2em;
     }
 }
+
+/* ---------- balansen når du temmer ---------- */
+.taake-temmer {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b, 0px) + 5.2em);
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6em;
+    transform: translateX(-50%);
+    animation: taake-inn 0.3s both;
+}
+.taake-temmer svg {
+    width: 17em;
+    overflow: visible;
+    filter: drop-shadow(0 1px 4px #100b11b0);
+}
+.taake-temmer path {
+    fill: none;
+    stroke-linecap: round;
+}
+.taake-temmer .bak {
+    stroke: #100b1199;
+    stroke-width: 22;
+}
+.taake-temmer .trygt {
+    stroke: #a9c47a;
+    stroke-width: 12;
+}
+.taake-temmer .ute {
+    stroke: #c8452f;
+    stroke-width: 12;
+}
+.taake-temmer .tid {
+    stroke: #100b1199;
+    stroke-width: 6;
+}
+.taake-temmer .tid.gaatt {
+    stroke: #f5d48c;
+}
+.taake-temmer .naal {
+    stroke: #fdebcb;
+    stroke-width: 4.5;
+}
+.taake-temmer .hode {
+    fill: #fdebcb;
+    stroke: #2a1c18;
+    stroke-width: 2.5;
+}
+.taake-temmer.fare .hode {
+    fill: #ff9a80;
+}
+.taake .taake-temmer button {
+    display: grid;
+    place-items: center;
+    width: 3.6em;
+    height: 3.6em;
+    margin-bottom: 0.4em;
+    border: 0;
+    border-radius: 46% 54% 52% 48%;
+    background: #100b1180;
+    color: #fdebcb;
+    opacity: 0.55;
+    pointer-events: auto;
+    touch-action: none;
+    transition:
+        transform 0.08s,
+        opacity 0.08s;
+}
+.taake .taake-temmer button.naa {
+    background: #b3301f;
+    opacity: 1;
+    transform: scale(1.16);
+}
+.taake-temmer kbd {
+    font:
+        800 1.5em 'Alegreya Sans',
+        sans-serif;
+}
+.taake-temmer .tegn {
+    width: 2em;
+    height: 2em;
+}
+.taake .taake-temmer.finger button {
+    width: 5em;
+    height: 5em;
+}
+.taake-temmer.finger {
+    bottom: calc(var(--b, 0px) + 1.4em);
+    gap: 0.9em;
+}
+@media (max-width: 480px) {
+    .taake-temmer svg {
+        width: 11em;
+    }
+}

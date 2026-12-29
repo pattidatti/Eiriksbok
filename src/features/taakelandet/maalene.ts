@@ -259,7 +259,7 @@ export const vinket = (s: Spill): Vink | null => {
         k = s.kropp,
         j = s.jeg,
         paaStup = !s.hule && j.y > 52 && Math.hypot(j.x - 26, j.z - 322) < 60;
-    if (s.bygging.valgt || s.tavle.s.vindu) return null;
+    if (s.bygging.valgt || s.tavle.s.vindu || s.temming.paa) return null;
     // Vingen slår seg ut av seg selv de første gangene, så her holder det å hoppe.
     if (g.vinge && !g.landet && paaStup && k.modus === 'gaa' && j.z < 309)
         return { knapp: 'hopp', tekst: 'Hopp ut' };

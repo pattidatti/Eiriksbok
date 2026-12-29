@@ -202,7 +202,13 @@ export class Fiender {
     trygt(x: number, z: number) {
         const inne = (b: { x: number; z: number; r: number }) => Math.hypot(b.x - x, b.z - z) < b.r;
         // Bjørnen holder de små monstrene unna.
-        return this.lys.some(inne) || this.hjem.some(inne) || this.s.funn.dyr.ri.evne('skremmer');
+        return (
+            this.lys.some(inne) ||
+            this.hjem.some(inne) ||
+            this.s.funn.dyr.ri.evne('skremmer') ||
+            // Når du temmer et dyr, får du være i fred.
+            this.s.temming.naer
+        );
     }
     rekke(k: Kryp) {
         return ARTER[k.dyr].rekke;

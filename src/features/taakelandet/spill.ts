@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Baatturen } from './hendelser/baatturen';
+import { Temming } from './hendelser/temming';
 import { Dagen } from './dagen';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
@@ -222,6 +223,8 @@ export class Spill {
     private blomsterspor: Blomsterspor;
     readonly apning: Apning;
     readonly baatturen: Baatturen;
+    /** De ville dyrene som kan temmes. */
+    readonly temming: Temming;
     readonly dagen: Dagen;
     readonly gardene: Gardene;
     readonly lysene: Lysene;
@@ -383,6 +386,7 @@ export class Spill {
         this.tavle.faarSkatt = () => this.skatter.opptatt;
         this.apning = new Apning(this);
         this.baatturen = new Baatturen(this);
+        this.temming = new Temming(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
@@ -961,7 +965,7 @@ export class Spill {
     }
     trykk(t: Trykk) {
         const aapent = this.tavle.s.vindu;
-        if (this.tavle.s.flyr === 'bok' || this.baatturen.paaSjoen) return;
+        if (this.tavle.s.flyr === 'bok' || this.baatturen.paaSjoen || this.temming.paa) return;
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
@@ -2271,9 +2275,19 @@ export class Spill {
     /** Setter et merke der det ville dyret holder til. */
     visDyret(id: Ridedyrid) {
         const q = RIDEDYR[id].tem!;
-        this.samfunn.merke = { x: q.x, z: q.z, navn: RIDEDYR[id].navn, ikon: `sal${RIDEDYR[id].sal}` };
+        this.samfunn.merke = {
+            x: q.x,
+            z: q.z,
+            navn: RIDEDYR[id].navn,
+            ikon: `sal${RIDEDYR[id].sal}`,
+        };
         this.vindu(null);
-        this.tavle.si(`Følg pila til ${RIDEDYR[id].den}`, 'god');
+        this.tavle.si(
+            q.natt
+                ? 'Følg pila. Den kommer bare når det er mørkt.'
+                : `Følg pila til ${RIDEDYR[id].den}`,
+            'god'
+        );
     }
     lagSal() {
         const s = this.sp,
@@ -2554,7 +2568,12 @@ export class Spill {
             j.blink = Math.max(0, j.blink - dt);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
-        } else if (!this.skatter.fanger && !this.kongesal.opptatt && !this.baatturen.paaSjoen) {
+        } else if (
+            !this.skatter.fanger &&
+            !this.kongesal.opptatt &&
+            !this.baatturen.paaSjoen &&
+            !this.temming.paa
+        ) {
             this.kropp.steg(dt);
             this.gaaMotAapning();
         }
@@ -2569,6 +2588,7 @@ export class Spill {
         this.samfunn.steg(dt);
         this.apning.steg(dt);
         this.baatturen.steg(dt);
+        this.temming.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
         this.malmsyn(dt);
@@ -2892,6 +2912,7 @@ export class Spill {
         } else {
             // Kister, folk og dører først. Småting langs veien etterpå, og bålet aller sist.
             b =
+                this.temming.bruk() ??
                 this.leirer.bruk() ??
                 this.villmark.folkebruk() ??
                 this.funn.bruk() ??
@@ -3217,6 +3238,7 @@ export class Spill {
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.staldyr.tegn(dt);
+        if (!this.hule) this.temming.tegn();
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
         this.baatturen.tegn();

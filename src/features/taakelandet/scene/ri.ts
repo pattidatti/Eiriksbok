@@ -185,7 +185,10 @@ export class Ridet {
     }
     /** Dyret og salen, til de andre elevene. */
     get rir(): { id: Ridedyrid; sal: Trinn } | null {
-        const m = this.mitt;
+        const m = this.mitt,
+            vill = this.s.temming.id;
+        // Prøver du å temme et dyr, ser de andre at du sitter på det.
+        if (vill) return { id: vill, sal: 0 };
         return this.oppe && m ? { id: m.id, sal: m.sal ?? 0 } : null;
     }
     /** Hvilket dyr du sitter på. 0 er ingen. */
@@ -220,7 +223,8 @@ export class Ridet {
         const s = this.s,
             j = s.jeg;
         if (s.hule) return 'Dyret tør ikke gå ned hit';
-        if (s.baatturen.paaSjoen || s.funn.rir || s.nede > 0) return 'Ikke akkurat nå';
+        if (s.baatturen.paaSjoen || s.temming.paa || s.funn.rir || s.nede > 0)
+            return 'Ikke akkurat nå';
         if (s.fiender.fare > 0.45) return 'Ikke midt i en kamp';
         if (s.kropp.modus !== 'gaa') return 'Dyret når deg ikke her';
         if (!fritt(s, j.x, j.z) || Math.abs(j.y - bakke(j.x, j.z)) > 1.2)
@@ -319,7 +323,7 @@ export class Ridet {
         s.kropp.ritt = null;
         s.kamera.ekstra = 0;
         j.gjor = null;
-        j.hopp = 0;
+        j.hopp = j.lener = 0;
         if (!mitt) return;
         mitt.t = 'staar';
         mitt.tid = 0;
@@ -416,6 +420,8 @@ export class Ridet {
         const inn = Math.min(1, this.satte / 0.28);
         j.gjor = 'ri';
         j.fart = j.luft = j.vy = j.svommer = 0;
+        // Du legger deg inn i svingen sammen med dyret.
+        j.lener = d.krenk;
         j.hopp = (q.y - HOFTE) * inn + Math.sin(inn * Math.PI) * 0.5;
         this.evnene(dt, d, fart);
     }

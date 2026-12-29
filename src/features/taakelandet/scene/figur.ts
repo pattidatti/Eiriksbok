@@ -85,6 +85,8 @@ export type Figur = {
     /** 0-1: hvor mye du stuper med vingen, og hvor mye du vakler på en kant. */
     stuper?: number;
     vakler?: number;
+    /** Hvor mye den henger ut til siden på ryggen av et dyr. */
+    lener?: number;
     /** Farten opp og ned, i meter i sekundet. */
     vy: number;
     /** 0-1 gjennom et drag med fiskestanga, ellers -1. */
@@ -1427,7 +1429,7 @@ export class Folk {
             fall = f.ned > 0 ? f.ned + Math.sin(Math.min(1, f.ned) * Math.PI) * 0.12 : 0,
             c = (q: T.Color) => (f.blink > 0 ? HVIT : q),
             vakl = f.vakler ?? 0,
-            hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13;
+            hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13 + (f.lener ?? 0);
         rot.compose(
             P.set(
                 f.x,

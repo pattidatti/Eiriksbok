@@ -7,6 +7,7 @@ import { Byggerad } from './byggerad';
 import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
 import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
+import { Temmer } from './skjerm/temmer';
 import { Liv, Maal, Skilt } from './skjerm/topp';
 import { harFaatt } from './regler/spiller';
 import type { Spill } from './spill';
@@ -74,6 +75,7 @@ export const Hud = ({
                 {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
                 {!vindu && <Varsler s={s} ikon={ikon} />}
+                {!vindu && <Temmer s={s} beroring={beroring} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}
                 {tips && !vindu && <div className="taake-tips">{tips}</div>}
                 {bygger && !vindu && <Byggerad s={s} ikon={ikon} beroring={beroring} />}
