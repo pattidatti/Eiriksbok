@@ -600,6 +600,21 @@ export const klokketaarn = () => {
         );
         b.del(q, 0, 0, 0, (k * Math.PI) / 2);
     }
+    // Balkongen der trappa ender. Herfra går du inn til klokka, eller tar sats og svever.
+    b.boks(H * 2, 0.22, W, TRE, 0, G - 0.12, c);
+    for (const x of [-1.6, 0, 1.6])
+        stang(b, [x, G - 1.7, H], [x, G - 0.25, c + W / 2 - 0.2], 0.1, 0.1, TRE2, 4);
+    b.boks(H * 2 + 0.1, 0.13, 0.13, TRE2, 0, G + 0.98, c + W / 2 - 0.12).boks(
+        0.13,
+        0.13,
+        W,
+        TRE2,
+        -H,
+        G + 0.98,
+        c
+    );
+    for (let i = 0; i <= (K.fin ? 6 : 2); i++)
+        b.boks(0.1, 1, 0.1, TRE2, -H + (i / (K.fin ? 6 : 2)) * H * 2, G + 0.48, c + W / 2 - 0.12);
     // Rommet med urverket, og det høye spiret.
     b.boks(H * 2 + 0.3, 0.3, H * 2 + 0.3, STEIN2, 0, G + 4.65, 0);
     b.boks(H * 2 - 0.3, 2.9, H * 2 - 0.3, '#f3e6cf', 0, G + 6.1, 0);
@@ -905,13 +920,11 @@ export const bod = (vare: Vare) => () => {
                 0.2 + k * 0.14
             );
         b.legg(
-            new T.CylinderGeometry(w / 2, w / 2, 0.05, 10, 1, false, 0, Math.PI),
+            new T.CylinderGeometry(w / 2, w / 2, 0.05, 8, 1, false, -Math.PI / 2, Math.PI),
             f,
             x,
             2.26,
             1.36,
-            Math.PI / 2,
-            0,
             Math.PI / 2
         );
         b.boks(w, 0.2, 0.05, f, x, 2.34, 1.36);

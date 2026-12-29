@@ -4,12 +4,13 @@ import * as T from 'three';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
-import { Mange, felles, kobleDis, ny, stoff, type Bygg } from './bygg';
+import { felles, ny, stoff, type Bygg } from './bygg';
 import * as del from './bydeler';
 import { lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
 import { Klynge, type Plass } from './klynge';
 import * as mod from './modeller';
+import { Myk } from './myk';
 import { Toystoff, blafrestoff } from './toystoff';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -99,6 +100,9 @@ export class By {
     readonly gjemmer: { x: number; y: number; z: number; r: number }[] = [];
     /** Der folk jobber: hvem som står hvor, og hva de gjør. */
     readonly arbeid: { slag: string; x: number; z: number; r: number }[] = [];
+    /** Der hønene går, og der kattene sitter. */
+    readonly honsegard: [number, number][] = [];
+    readonly katteplasser: P3[] = [];
     readonly mat = stoff();
     private ting: T.Object3D[] = [];
     private til: T.Object3D;
@@ -106,7 +110,7 @@ export class By {
     private toy = new Toystoff();
     private toystoff = blafrestoff();
     private piper: P3[] = [];
-    private dott: Mange;
+    private dott: Myk;
     private klokke: T.Mesh;
     /** Sekunder igjen av klokkeslagene. */
     ringer = 0;
@@ -207,7 +211,7 @@ export class By {
                 const b = l / 2 - halv,
                     [a, c] = ut(x, z, p, s * (halv + b / 2), midt),
                     [e, f] = ut(x, z, p, s * taarn, bak);
-                vegg(a, c, b, tykk, p, MH - 0.02, true);
+                vegg(a, c, b, tykk, p, MH - 0.25, true);
                 vegg(e, f, 3.4, 3.4, p, 10, true);
                 const [g, h] = ut(x, z, p, s * 2.92, 2.4);
                 vegg(g, h, 0.3, 2.5, p, 3.4);
@@ -221,7 +225,7 @@ export class By {
             }
             // Du kan ikke gå rett gjennom buen, men under den.
             const [bx, bz] = ut(x, z, p, 0, midt);
-            vegg(bx, bz, halv * 2, tykk, p, MH - 0.02, false, 4.05);
+            vegg(bx, bz, halv * 2, tykk, p, MH - 0.25, false, 4.05);
             trapper.push(p + 0.3);
         }
         const antall = Math.round((BYRADIUS * Math.PI * 2) / 4.05);
@@ -231,7 +235,7 @@ export class By {
             const [x, z] = paa(a, BYRADIUS),
                 [mx, mz] = paa(a, BYRADIUS + midt);
             sett(['mur0', 'mur2', 'mur0', 'mur1', 'mur0'][i % 5], x, z, a);
-            vegg(mx, mz, 4.24, tykk, a, MH - 0.02, true);
+            vegg(mx, mz, 4.24, tykk, a, MH - 0.25, true);
             // Brystningen er til å hoppe over.
             const [yx, yz] = paa(a, BYRADIUS + MU - 0.2);
             vegg(yx, yz, 4.24, 0.5, a, MH + 0.8, false, MH);
@@ -272,10 +276,10 @@ export class By {
             });
             const [tx, tz] = ut(x, z, ry, l / 2 + 0.95, 0);
             flate(tx, tz, 1.95, b, ry, MH);
-            vegg(tx, tz, 1.9, b, ry, MH - 0.05);
-            for (let k = 0; k < 4; k++) {
+            vegg(tx, tz, 1.9, b, ry, MH - 0.3);
+            for (let k = 1; k < 4; k++) {
                 const [vx, vz] = ut(x, z, ry, -l / 2 + ((k + 0.5) / 4) * l, 0);
-                vegg(vx, vz, l / 4, b, ry, Math.max(0.3, (k / 4) * MH - 0.2));
+                vegg(vx, vz, l / 4, b, ry, (k / 4) * MH - 0.2);
             }
         }
 
@@ -491,6 +495,30 @@ export class By {
                     '#ffe08a'
                 );
             }
+            const [bx, bz] = ut(x, z, ry, 0, c);
+            flate(bx, bz, halv * 2, trapp, ry, gulv);
+            const [lx, lz] = ut(x, z, ry, -halv - 0.06, c);
+            vegger.push({
+                x: lx,
+                z: lz,
+                hl: 0.07,
+                hb: trapp / 2,
+                r: ry,
+                y0: H + gulv - 0.3,
+                y1: H + gulv + 0.9,
+                glatt: true,
+            });
+            const [ox, oz] = ut(x, z, ry, 0, c + trapp / 2 - 0.08);
+            vegger.push({
+                x: ox,
+                z: oz,
+                hl: halv,
+                hb: 0.07,
+                r: ry,
+                y0: H + gulv - 0.3,
+                y1: H + gulv + 0.9,
+                glatt: true,
+            });
             this.gjemmer.push({ x, y: H + gulv, z, r: ry });
             for (const s of [-1, 1]) this.lykter.push(new T.Vector3(x + s, H + gulv + 2.2, z));
             this.klokke = new T.Mesh(del.klokke(), this.mat);
@@ -501,6 +529,8 @@ export class By {
             this.ting.push(this.klokke);
         }
         const taarnA = -0.5;
+        const [kx2, kz2] = paa(-0.3, 22.5);
+        this.arbeid.push({ slag: 'feie', x: kx2, z: kz2, r: 1 });
 
         /* ---------- bolighusene ---------- */
         const LITE = ['lite', 'lite2', 'lite3'],
@@ -512,6 +542,21 @@ export class By {
                 ry = a + Math.PI + vri;
             bygning(navn, x, z, ry, SKODDER[n % 6]);
             hus.push({ x, z, ry, navn, a });
+            if (n % 7 === 2) {
+                const [e, f] = ut(x, z, ry, 0, INFO_FOR(navn).b / 2 + 3);
+                this.honsegard.push([e, f]);
+            }
+            // En katt på trappa.
+            if (n % 6 === 1) {
+                const [e, f] = ut(
+                    x,
+                    z,
+                    ry,
+                    navn.startsWith('lite') ? -0.2 : -2,
+                    INFO_FOR(navn).b / 2 + 0.7
+                );
+                this.katteplasser.push([e, H, f]);
+            }
             // Rot langs veggen.
             const i = INFO_FOR(navn),
                 side = r() < 0.5 ? -1 : 1,
@@ -665,7 +710,10 @@ export class By {
                 kloss('hoy', x, z, r() * 6);
                 if (r() < 0.6) kloss('hoy', x + 0.1, z, r() * 6, 0.85, 0.85);
             } else if (slag < 0.68) kloss('vogn', x, z, a + (r() < 0.5 ? 0 : Math.PI / 2));
-            else kloss(['kasse', 'tonne', 'sekker', 'tonne'][Math.floor(r() * 4)], x, z, r() * 6);
+            else {
+                kloss(['kasse', 'tonne', 'sekker', 'tonne'][Math.floor(r() * 4)], x, z, r() * 6);
+                if (i % 4 === 0) this.katteplasser.unshift([x, flater[flater.length - 1].y, z]);
+            }
         }
 
         // Blomster og gress inntil husveggene.
@@ -691,14 +739,7 @@ export class By {
         t.receiveShadow = true;
         til.add(t);
         this.ting.push(t);
-        const dottstoff = new T.MeshLambertMaterial({
-            color: '#ffffff',
-            transparent: true,
-            opacity: 0.72,
-            depthWrite: false,
-        });
-        dottstoff.onBeforeCompile = kobleDis;
-        this.dott = new Mange(til, new T.IcosahedronGeometry(1, 1), 130, dottstoff, false);
+        this.dott = new Myk(til, 220, { kant: 0.1 });
 
         /* ---------- utenfor byen ---------- */
         for (const br of alleBruer()) this.settMesh(mod.bru(br.lengde), br.x, br.h, br.z, br.r);
@@ -743,46 +784,46 @@ export class By {
         this.klokke.rotation.x = Math.sin(t * 3.2) * 0.5 * Math.min(1, this.ringer * 0.4);
         const d = this.dott;
         d.tom();
-        // Røyk fra pipene. Den driver med vinden og blir større og tynnere.
+        // Røyk fra pipene. Den driver med vinden, blir større og tynnere, og går i ett.
         const fx = -kam.matrixWorld.elements[8],
             fz = -kam.matrixWorld.elements[10];
+        let piper = 0;
         this.piper.forEach(([px, py, pz], i) => {
-            if ((i * 5) % 3 === 2 || d.m.count > 84) return;
+            if ((i * 5) % 3 === 2 || piper > 13) return;
             if ((px - x) * fx + (pz - z) * fz < -4) return;
-            for (let k = 0; k < 5; k++) {
-                const f = (t * 0.11 + k / 5 + i * 0.137) % 1,
-                    s = (0.2 + f * 0.75) * Math.min(1, f * 7) * Math.min(1, (1 - f) * 2.6);
+            piper++;
+            for (let k = 0; k < 11; k++) {
+                const f = (t * 0.075 + k / 11 + i * 0.137) % 1,
+                    s = 0.2 + f * 1.15;
                 d.legg(
-                    px + f * f * 3.4 + Math.sin(k * 3 + t * 0.6 + i) * 0.14,
-                    py + f * 4.6,
-                    pz + f * f * 1.2,
-                    k + f,
+                    px + f * f * 4.4 + Math.sin(k * 3 + t * 0.6 + i) * 0.16 * (0.4 + f),
+                    py + f * 5.6,
+                    pz + f * f * 1.6,
                     s,
-                    f * 2,
-                    0,
-                    ROYK
+                    ROYK,
+                    0.62 * Math.min(1, f * 9) * (1 - f) ** 1.3
                 );
             }
         });
-        // Fontenen: dråper i buer ned i begge skålene.
+        // Fontenen: dråper i buer ned i begge skålene, og skvett der de treffer.
         const [ax, ay, az] = this.fontene;
-        for (let k = 0; k < 40; k++) {
-            const f = (t * 0.85 + k * 0.618) % 1,
-                a = k * 2.39996,
-                ovre = k % 3 === 0,
-                r = ovre ? 0.1 + f * 0.85 : 1.05 + f * 0.85,
-                y = ovre ? 3.05 + f * 0.9 - f * f * 1.75 : 2.15 + f * 0.25 - f * f * 1.85;
-            d.legg(
-                ax + Math.sin(a) * r,
-                ay + y,
-                az + Math.cos(a) * r,
-                a,
-                [0.05, 0.12, 0.05],
-                0,
-                0,
-                VANN
-            );
-        }
+        if (Math.hypot(x - ax, z - az) < 45)
+            for (let k = 0; k < 54; k++) {
+                const f = (t * 0.85 + k * 0.618) % 1,
+                    a = k * 2.39996,
+                    ovre = k % 3 === 0,
+                    r = ovre ? 0.1 + f * 0.85 : 1.05 + f * 0.85,
+                    y = ovre ? 3.05 + f * 0.9 - f * f * 1.75 : 2.15 + f * 0.25 - f * f * 1.85;
+                d.legg(
+                    ax + Math.sin(a) * r,
+                    ay + y,
+                    az + Math.cos(a) * r,
+                    f > 0.93 ? 0.2 : 0.075,
+                    VANN,
+                    f > 0.93 ? 0.4 : 0.85,
+                    { lang: f > 0.93 ? 0.6 : 1.7 }
+                );
+            }
         d.ferdig();
     }
     private settMesh(g: T.BufferGeometry, x: number, y: number, z: number, r = 0) {
@@ -832,8 +873,7 @@ export class By {
     dispose() {
         this.klynge.dispose();
         for (const m of this.ting) if (m instanceof T.Mesh) m.geometry.dispose();
-        this.dott.m.geometry.dispose();
-        (this.dott.m.material as T.Material).dispose();
+        this.dott.dispose();
         this.toystoff.dispose();
         this.mat.dispose();
     }

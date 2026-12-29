@@ -61,6 +61,7 @@ import {
     type Tingen,
 } from './regler/ting';
 import { Mange, felles, stoff } from './scene/bygg';
+import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Folk, drei, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
@@ -70,6 +71,7 @@ import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene } from './scene/funn';
 import { Hulescene } from './scene/hule';
+import { Klynge } from './scene/klynge';
 import { Kamera } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
@@ -130,6 +132,7 @@ export class Spill {
     naa = 0;
     nede = 0;
     usaarbar = 0;
+    private byliv: Byliv;
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
     private lykt = new T.PointLight('#ffd9a0', 0, 19, 1.3);
@@ -200,6 +203,7 @@ export class Spill {
         this.funn = new Funnene(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
+        this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
         for (let i = 0; i < 5; i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
             this.lys.push(l);
@@ -209,6 +213,7 @@ export class Spill {
         this.jeg.utstyr = sp.utstyr;
         this.folk.oye = this.kamera.c.position;
         if (!hoy) this.folk.langt = 17;
+        Klynge.skarphet = hoy ? 1 : 0.5;
         this.flyttTil(sp.x, sp.z, Math.PI);
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
@@ -1338,7 +1343,10 @@ export class Spill {
         this.apning.steg(dt);
         this.funn.steg(dt);
         this.nett?.steg(dt0);
-        if (!this.hule) for (const b of this.beboere) this.styrBeboer(b, dt);
+        if (!this.hule) {
+            for (const b of this.beboere) this.styrBeboer(b, dt);
+            this.byliv.steg(dt, this.jeg, this.himmel.klokke);
+        }
         this.miljo(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         this.kamera.oppdater(
@@ -1754,6 +1762,7 @@ export class Spill {
         if (!this.hule)
             for (const b of this.beboere)
                 if (Math.hypot(b.f.x - x, b.f.z - z) < 120) this.folk.tegn(b.f);
+        if (!this.hule) this.byliv.tegn(this.folk, this.himmel.klokke);
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) this.funn.tegn(dt);
         this.samfunn.kart.tegn(2);
@@ -1798,6 +1807,7 @@ export class Spill {
         this.terreng.dispose();
         this.natur.dispose();
         this.by.dispose();
+        this.byliv.dispose();
         this.samfunn.dispose();
         this.funn.dispose();
         this.folk.dispose();
