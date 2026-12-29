@@ -23,10 +23,10 @@ import {
     LEIRTAKET,
     STED,
     elvVed,
+    bakke,
     gulv,
     landIPunkt,
     landsdel,
-    vannflate,
     veiVed,
     type Land,
 } from './regler/kart';
@@ -68,6 +68,7 @@ import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
 import { Hulescene } from './scene/hule';
 import { Kamera } from './scene/kamera';
+import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/modeller';
 import { Flokk } from './scene/monstre';
@@ -88,8 +89,7 @@ export type HuleRunde = {
     veien: (ax: number, az: number, bx: number, bz: number) => { x: number; z: number };
 };
 export type Bruk = { tekst: string; gjor: () => void } | null;
-const PLASS = new T.Vector3(),
-    SLAGTID = 0.42;
+const PLASS = new T.Vector3();
 
 export class Spill {
     readonly scene = new T.Scene();
@@ -131,10 +131,10 @@ export class Spill {
     private maalt = { n: 0, t: 0 };
     private rydd: (() => void)[] = [];
     private rnd = lagTilfeldig(81273);
-    private v = { x: 0, z: 0 };
+    readonly kropp = new Kropp(this);
     private frys = 0;
-    private siden = 9;
-    private slagpaa: 'kryp' | 'ting' | 'luft' = 'luft';
+    siden = 9;
+    slagpaa: 'kryp' | 'ting' | 'luft' = 'luft';
     private ting: Ting | null = null;
     private skatt: Skatt | null = null;
     private skattliv = new Map<string, number>();
@@ -146,7 +146,7 @@ export class Spill {
     private sted = -1;
     private stedsjekk = 0;
     private lagres = 0;
-    private rgn = lagTilfeldig(Date.now() % 1e6);
+    rgn = lagTilfeldig(Date.now() % 1e6);
     lagre: (() => void) | null = null;
     /** Forbindelsen til de andre. Uten den spiller du alene. */
     nett: Nett | null = null;
@@ -232,7 +232,7 @@ export class Spill {
     }
     /* ---------- verden akkurat nå, ute eller i hula ---------- */
     gulv = (x: number, z: number) => (this.hule ? gulvI(this.hule.h, x, z) : gulv(x, z));
-    kolliderer = (p: { x: number; z: number }, r: number) => {
+    kolliderer = (p: { x: number; z: number }, r: number, y?: number) => {
         if (this.hule) {
             kolliderI(this.hule.h, p, r);
             for (const s of this.hule.h.skatter)
@@ -242,9 +242,42 @@ export class Spill {
                     rundt(p, q.x, q.z, (q.slag === 'soyle' ? 1.05 * q.s : 0.55) + r);
             return;
         }
-        skyvUt(this.vegger, p, r);
-        this.natur.kolliderer(p.x, p.z, r, p);
+        const bunn = y ?? bakke(p.x, p.z);
+        skyvUt(this.vegger, p, r, y);
+        this.hoyder.skyvUt(p, r, bunn);
+        // Høyt oppe går du klar av trærne.
+        if (y === undefined || y < bakke(p.x, p.z) + 3.4) this.natur.kolliderer(p.x, p.z, r, p);
     };
+    /** Støv fra føttene, i fargen til det du går på. */
+    stov(x: number, y: number, z: number, n: number) {
+        const vei = !this.hule && veiVed(x, z).d < 4;
+        this.effekter.sprut(
+            x,
+            y + 0.06,
+            z,
+            n < 3 ? n * 2 : n,
+            vei || this.hule || y > bakke(x, z) + 0.4 ? '#cbb68f' : '#a9cf6a',
+            { fart: 0.8 + n * 0.14, opp: 1.2 + n * 0.1, s: 0.12 + n * 0.006, g: 4, liv: 0.45 }
+        );
+    }
+    /** Vind som løfter glidevingen, i meter i sekundet. Null der lufta er stille. */
+    oppdrift(x: number, y: number, z: number) {
+        return this.loft.reduce(
+            (a, o) => (Math.hypot(o.x - x, o.z - z) < o.r && y < o.topp ? Math.max(a, o.v) : a),
+            0
+        );
+    }
+    /** Steder der varm luft stiger. */
+    readonly loft: { x: number; z: number; r: number; topp: number; v: number }[] = [];
+    private meter: Record<string, number> = {};
+    /** Teller meter og gir litt trening i Klatre for hver femtiende. */
+    gaMeter(hva: string, m: number) {
+        const n = (this.meter[hva] ?? 0) + m;
+        this.meter[hva] = n % 50;
+        if (n < 50) return;
+        gjor(this.sp, hva, 50);
+        this.gaXpStille('klatre', 4);
+    }
     private W = new Float32Array(6);
     private gress(x: number, z: number) {
         if (Math.hypot(x, z) < BYRADIUS + 3 || veiVed(x, z).d < 3.4) return false;
@@ -258,10 +291,10 @@ export class Spill {
         return this.samfunn.trykkVed(x, z);
     }
     get farten() {
-        return this.nede > 0 ? 0 : Math.hypot(this.v.x, this.v.z);
+        return this.nede > 0 ? 0 : Math.hypot(this.kropp.v.x, this.kropp.v.z);
     }
     get fartsretning() {
-        return Math.atan2(this.v.x, this.v.z);
+        return Math.atan2(this.kropp.v.x, this.kropp.v.z);
     }
     nyeVegger() {
         this.vegger = [...this.by.vegger, ...this.samfunn.vegger];
@@ -302,6 +335,7 @@ export class Spill {
         this.tegner.setPixelRatio(this.skala);
         this.tegner.setSize(b, h, false);
         this.kamera.c.aspect = b / h;
+        this.kamera.vid = klem(56 * Math.pow(1.15 / (b / h), 0.32), 54, 78);
         this.kamera.c.updateProjectionMatrix();
     }
     start() {
@@ -322,7 +356,7 @@ export class Spill {
         j.z = z;
         j.y = this.gulv(x, z);
         j.r = j.vilR = r;
-        this.v.x = this.v.z = 0;
+        this.kropp.stopp();
         this.kamera.vend = r;
         this.kamera.hopp();
     }
@@ -382,6 +416,7 @@ export class Spill {
         if (this.nede > 0 || aapent) return;
         if (t === 'slag') this.sla();
         else if (t === 'rull') this.rull();
+        else if (t === 'hopp') this.kropp.hopp();
         else if (t === 'bruk') this.bruk?.gjor();
         else if (t === 'spis') this.spis();
         else if (t === 'vri') this.samfunn.vri();
@@ -409,6 +444,27 @@ export class Spill {
             );
             if (f === 'slaas') this.sp.liv = maksLiv(this.sp);
         }
+        this.tavle.endret();
+    }
+    /** Du fant et lysfrø. Hvert femte gir mer pust til å klatre og sveve. */
+    faLysfro(x: number, y: number, z: number) {
+        gjor(this.sp, 'lysfro');
+        const n = this.sp.gjort.lysfro;
+        this.effekter.sprut(x, y, z, 26, ['#fff6b0', '#b8ffcf', '#ffffff'], {
+            fart: 3,
+            opp: 5,
+            s: 0.14,
+            g: 2,
+            liv: 1.4,
+            glo: true,
+        });
+        lyd('fro');
+        this.kropp.pust = 1e9;
+        this.gaXp('klatre', 15);
+        if (n % 5 === 0) {
+            this.tavle.nyttSted('Mer pust', 'Du kan klatre høyere og sveve lenger');
+            lyd('niva');
+        } else this.tavle.nyttSted('Lysfrø', `${5 - (n % 5)} til, så får du mer pust`);
         this.tavle.endret();
     }
     faPenger(n: number, x: number, y: number, z: number) {
@@ -456,8 +512,9 @@ export class Spill {
         for (const p of innhold) if (p) legg(s, p.t, p.n);
         this.hauger.push({ x, z, hule: this.hule?.h.fro ?? 0, innhold: s });
     }
-    private sla() {
+    sla() {
         const j = this.jeg;
+        if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68)) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
         j.slag = 0;
@@ -500,8 +557,8 @@ export class Spill {
             const d = Math.hypot(fiende.x - j.x, fiende.z - j.z) - ARTER[fiende.dyr].r;
             // Et lite byks fram, så slaget når.
             const f = klem(d - 0.7, 0, 1.4) * 6;
-            this.v.x += Math.sin(j.vilR) * f;
-            this.v.z += Math.cos(j.vilR) * f;
+            this.kropp.v.x += Math.sin(j.vilR) * f;
+            this.kropp.v.z += Math.cos(j.vilR) * f;
         } else if (this.hule) {
             for (const s of this.hule.h.skatter) {
                 if (this.hule.tatt.has(s.id) || s.slag === 'kiste') continue;
@@ -553,7 +610,7 @@ export class Spill {
         if (this.slagpaa !== 'ting')
             this.effekter.slagbue(j.x, j.y + 0.95, j.z, j.vilR, j.kombo === 3 ? 2.5 : 2.1, j.kombo);
     }
-    private treff() {
+    treff() {
         const j = this.jeg;
         if (this.slagpaa === 'ting') {
             if (this.ting) this.hakk(this.ting);
@@ -722,7 +779,7 @@ export class Spill {
     private bonus(niv: number) {
         return this.rgn() < niv / 130 ? 1 : 0;
     }
-    private gaXpStille(f: Ferdighet, n: number) {
+    gaXpStille(f: Ferdighet, n: number) {
         const nytt = tren(this.sp, f, n);
         if (nytt) this.gaXp(f, 1);
     }
@@ -828,8 +885,10 @@ export class Spill {
         }
     }
     private rull() {
-        const j = this.jeg;
-        if (j.rull > 0) return;
+        const j = this.jeg,
+            { kropp } = this;
+        if (j.rull > 0 || kropp.modus === 'svom') return;
+        if (kropp.modus !== 'gaa') return kropp.modus === 'luft' ? undefined : kropp.dytt(0, 0);
         const l = Math.hypot(this.styring.gaa.x, this.styring.gaa.y);
         if (l > 0.1) j.r = j.vilR = this.retning().r;
         j.rull = 0.38;
@@ -870,14 +929,15 @@ export class Spill {
     private metthet = 0;
     skadet(n: number, fx: number, fz: number, dytt: number) {
         if (this.usaarbar > 0 || this.nede > 0) return;
+        // De når deg ikke når du står høyt over dem.
+        if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
             s = Math.max(1, Math.round(n * (1 - KLAER[this.sp.utstyr.klaer].vern)));
         this.sp.liv -= s;
         this.usaarbar = 0.55;
         this.skadetid = 0;
         const d = Math.hypot(j.x - fx, j.z - fz) || 1;
-        this.v.x += ((j.x - fx) / d) * dytt * 1.6;
-        this.v.z += ((j.z - fz) / d) * dytt * 1.6;
+        this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
         j.blink = 0.18;
         this.frys = 0.06;
         this.kamera.stot(0.32);
@@ -955,7 +1015,7 @@ export class Spill {
             this.mistet ? 'varsel' : 'vanlig'
         );
     }
-    private retning() {
+    retning() {
         const { x: ix, y: iy } = this.styring.gaa,
             v = this.kamera.vend,
             l = Math.hypot(ix, iy),
@@ -1233,7 +1293,7 @@ export class Spill {
             j.ned = Math.min(1, j.ned + dt * 4);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
-        } else this.styrMeg(dt);
+        } else this.kropp.steg(dt);
         this.stoffer.steg(dt);
         for (const h of this.stoffer.hendelser) {
             const v = klem(1.2 - Math.hypot(h.x - j.x, h.z - j.z) / 24, 0, 1);
@@ -1247,7 +1307,14 @@ export class Spill {
         if (!this.hule) for (const b of this.beboere) this.styrBeboer(b, dt);
         this.miljo(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
-        this.kamera.oppdater(dt0, this.styring, j, this.vegger, this.hule ? this.gulv : null);
+        this.kamera.oppdater(
+            dt0,
+            this.styring,
+            j,
+            this.vegger,
+            this.hule ? this.gulv : null,
+            this.kropp.modus
+        );
         this.lyktene();
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
@@ -1302,6 +1369,12 @@ export class Spill {
             natt: this.himmel.klokke > 20 || this.himmel.klokke < 5.5,
             hule: !!this.hule,
             fare: this.fiender.fare > 0.25 ? this.fiender.fare : 0,
+            fart:
+                this.kropp.modus === 'sveve'
+                    ? 0.8
+                    : this.kropp.modus === 'luft'
+                      ? klem(-this.kropp.vy / 26, 0, 1)
+                      : 0,
         });
     }
     private naerBaal() {
@@ -1358,95 +1431,11 @@ export class Spill {
             c: KRUKKEFARGE[k === 'olje' ? 'royk' : k],
         });
     }
-    private styrMeg(dt: number) {
-        const j = this.jeg,
-            q = this.retning();
-        if (this.styring.holdSlag && !this.tavle.s.vindu) this.sla();
-        let vx = 0,
-            vz = 0;
-        const paaVei = !this.hule && veiVed(j.x, j.z).d < 4;
-        if (j.rull > 0) {
-            j.rull -= dt;
-            vx = Math.sin(j.r) * 10.5;
-            vz = Math.cos(j.r) * 10.5;
-        } else if (q.l > 0.05) {
-            if (j.slag < 0) j.vilR = q.r;
-            const f =
-                6.1 *
-                q.l *
-                (paaVei && this.fiender.fare < 0.2 ? 1.34 : 1) *
-                (j.slag >= 0 ? (this.slagpaa === 'luft' ? 0.75 : 0.28) : 1);
-            vx = q.x * f;
-            vz = q.z * f;
-        }
-        const r = this.stoffer.rute(j.x, j.z),
-            // På is og olje glir du videre dit du var på vei.
-            grep =
-                r && r.is > 0
-                    ? r.olje > 0
-                        ? 0.9
-                        : 1.6
-                    : r && r.olje > 0
-                      ? 3.5
-                      : j.slag >= 0
-                        ? 9
-                        : 16,
-            f = Math.min(1, dt * grep);
-        this.v.x += (vx - this.v.x) * f;
-        this.v.z += (vz - this.v.z) * f;
-        const fart = Math.hypot(this.v.x, this.v.z);
-        if (fart > 0.02) this.flytt(j, this.v.x * dt, this.v.z * dt);
-        const m = klem(q.l > 0.05 ? fart / 6 : 0, 0, 1.3);
-        j.fart += (m - j.fart) * Math.min(1, dt * 12);
-        const for_ = j.fase;
-        j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? 1 : 0);
-        if (
-            j.fart > 0.5 &&
-            j.rull <= 0 &&
-            Math.floor(for_ / Math.PI) !== Math.floor(j.fase / Math.PI)
-        ) {
-            this.effekter.sprut(
-                j.x,
-                j.y + 0.05,
-                j.z,
-                2,
-                paaVei || this.hule ? '#cbb68f' : '#a9cf6a',
-                { fart: 0.8, opp: 1.4, s: 0.12, g: 4, liv: 0.4 }
-            );
-        }
-        drei(j, dt, j.slag >= 0 ? 26 : 14);
-        if (j.slag >= 0) {
-            const s = j.slag;
-            j.slag += dt / (j.kombo === 3 ? SLAGTID * 1.25 : SLAGTID);
-            if (s < 0.4 && j.slag >= 0.4) this.treff();
-            if (j.slag >= 1) {
-                j.slag = -1;
-                this.siden = 0;
-            }
-        } else if (this.siden > 1.6) j.holder = null;
-        j.kast = Math.max(0, j.kast - dt);
-        j.blink = Math.max(0, j.blink - dt);
-        j.kvetsj *= Math.exp(-9 * dt);
-        j.bunt = this.sp.sekk.filter((p) => p).length / 12;
-    }
     private flytt(f: Figur, dx: number, dz: number) {
         const p = { x: f.x + dx, z: f.z + dz };
-        if (!this.hule) {
-            const l = Math.hypot(dx, dz) || 1,
-                foran = this.gulv(f.x + (dx / l) * 0.9, f.z + (dz / l) * 0.9),
-                stigning = (foran - this.gulv(f.x, f.z)) / 0.9;
-            if (stigning > 1.05) return;
-            if (stigning > 0.4) {
-                const k = 1 - (stigning - 0.4) * 1.1;
-                p.x = f.x + dx * k;
-                p.z = f.z + dz * k;
-            }
-        }
         this.kolliderer(p, 0.35);
         f.x = p.x;
         f.z = p.z;
-        const y = Math.max(this.gulv(f.x, f.z), this.hule ? -1e9 : vannflate(f.x, f.z) - 1.05);
-        f.y += (y - f.y) * 0.5;
     }
     private styrBeboer(b: (typeof this.beboere)[number], dt: number) {
         const { f } = b;
