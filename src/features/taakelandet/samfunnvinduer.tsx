@@ -181,10 +181,10 @@ export const Tomtekontor = ({ s }: Felles) => {
             hvem="tomt"
             sier={
                 !pris && !sp.skjote && !sp.teig
-                    ? 'Tre mestre sier du er til å stole på. Da får du et stykke land!'
+                    ? 'Du har klart tre prøver. Da får du et stykke land!'
                     : undefined
             }
-            under="Her kjøper du retten til en egen bit av landet."
+            under="Her får du din egen bit av landet."
         >
             {sp.teig ? (
                 <p className="ingress">
@@ -192,13 +192,13 @@ export const Tomtekontor = ({ s }: Felles) => {
                 </p>
             ) : sp.skjote ? (
                 <p className="ingress">
-                    Du har skjøtet. Gå ut og finn et sted du liker, og trykk E der.
+                    Landet er ditt. Gå ut og finn et sted du liker, og trykk E der.
                 </p>
             ) : (
                 <>
                     <p className="ingress">
-                        Med et skjøte kan du sette teigen din nesten hvor som helst. Den er 36 meter
-                        på hver side, og ingen kan ta den fra deg.
+                        Dette papiret gir deg et stykke land. Du velger selv hvor. Det er 36 meter
+                        på hver side, og ingen kan ta det fra deg.
                     </p>
                     <div className="taake-knapperad">
                         <button
@@ -207,7 +207,7 @@ export const Tomtekontor = ({ s }: Felles) => {
                             disabled={sp.penger < pris}
                             onClick={() => s.samfunn.kjopSkjote()}
                         >
-                            {pris ? `Kjøp skjøte for ${pris} kobber` : 'Ta imot skjøtet'}
+                            {pris ? `Kjøp papiret for ${pris} kobber` : 'Ta imot papiret'}
                         </button>
                         {pris > 0 && (
                             <span>Klar tre prøver hos mestrene, så får du det gratis.</span>
@@ -271,7 +271,7 @@ export const Nabovindu = ({ s, ikon }: Felles) => {
 const HVEM: [Hvem, string, string][] = [
     ['meg', 'Bare meg', 'Benkene er stengt for andre.'],
     ['klan', 'Vennene mine', 'De du har slått følge med, får bruke dem.'],
-    ['alle', 'Alle', 'Gratis. Teigen din blir mer kjent for hver dag.'],
+    ['alle', 'Alle', 'Gratis. Tomta di blir mer kjent for hver dag.'],
     ['betaling', 'Mot betaling', 'Du tjener penger mens du gjør noe annet.'],
 ];
 export const Teigvindu = ({ s }: Felles) => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { kan } from './evner';
 import { GARDER } from './gardene';
 import { HULER } from './huler';
-import { KLOSS, KLOSSER, type Klosslag } from './klosser';
+import { KLOSS, KLOSSER, pakk, type Kloss, type Klosslag } from './klosser';
 import { HENT } from './natur';
 import {
     LAERES,
@@ -32,7 +32,7 @@ import {
     type Prove,
 } from './prover';
 import { RANGER, rangen } from './rang';
-import { gjor, niva, nySpiller, tren, type Spiller } from './spiller';
+import { felte, gjor, niva, nySpiller, tren, type Spiller } from './spiller';
 import { BYGG, nyTeig, type Byggting } from './teig';
 import { SKATTER } from './skatter';
 import { skrittet } from './veien';
@@ -120,7 +120,7 @@ class Robot {
     }
     private hogg() {
         this.n++;
-        gjor(this.s, 'hogd');
+        felte(this.s);
         tren(this.s, 'hogge', 22);
         this.faa('tre', 6);
     }
@@ -203,6 +203,22 @@ class Robot {
         if (!op) throw new Error(`Ingen oppskrift på ${del} ${trinn}`);
         this.lagt(op.id);
     }
+    /** Et hus på to ganger to ruter. Vegger og tak settes der, og alt annet et annet sted. */
+    private hus = [
+        ...(
+            [
+                [4, 4, 0],
+                [5, 4, 0],
+                [4, 6, 0],
+                [4, 4, 1],
+                [4, 5, 1],
+                [6, 4, 1],
+                [6, 5, 1],
+            ] as const
+        ).map(([i, j, r]): Kloss => ({ t: 'vegg', i, j, h: 20, r })),
+        { t: 'dor', i: 5, j: 6, h: 20, r: 0 } as Kloss,
+        ...[4, 5].flatMap((i) => [4, 5].map((j): Kloss => ({ t: 'tak', i, j, h: 26, r: 0 }))),
+    ];
     private bygg(t: string) {
         if (!this.s.teig) throw new Error('Har ingen tomt å bygge på');
         const k = KLOSSER.includes(t as Klosslag) ? KLOSS[t as Klosslag] : BYGG[t as Byggting];
@@ -210,7 +226,11 @@ class Robot {
         for (const [q, n] of k.koster) this.bruk(q, n);
         this.n++;
         if (t in BYGG) this.s.teig.bygg.push({ t: t as Byggting, x: 0, z: 0, r: 0 });
-        else this.s.teig.klosser = [this.s.teig.klosser, '3'].filter(Boolean).join('.');
+        else {
+            const n = this.hus.findIndex((q) => q.t === t),
+                ny = n < 0 ? '3' : pakk(this.hus.splice(n, 1));
+            this.s.teig.klosser = [this.s.teig.klosser, ny].filter(Boolean).join('.');
+        }
         gjor(this.s, `bygd:${t}`);
         gjor(this.s, 'bygd');
         tren(this.s, 'snekre', k.xp);
@@ -241,6 +261,7 @@ class Robot {
             Vegger: () => this.bygg('vegg'),
             Dør: () => this.bygg('dor'),
             Tak: () => this.bygg('tak'),
+            'Ingen hull i veggene': () => this.bygg('vegg'),
             Steinvegger: () => this.bygg('steinvegg'),
             Portbue: () => this.bygg('steindor'),
             Trapper: () => this.bygg('trapp'),
@@ -250,7 +271,7 @@ class Robot {
             Urteåker: () => this.bygg('aaker'),
             'Åkre hjemme': () => this.bygg('aaker'),
             Høstet: () => (this.faa('urt', 6), gjor(s, 'host'), tren(s, 'dyrke', 30), this.n++),
-            'Kos hjemme': () =>
+            'Koselige ting': () =>
                 (['peis', 'teppe', 'bord', 'stol', 'hylle', 'lykt'] as const)
                     .filter((t) => !s.teig!.bygg.some((b) => b.t === t))
                     .slice(0, 1)
@@ -385,7 +406,7 @@ describe('prøvene hos mestrene', () => {
             for (const t of [p.tekst, p.takk, ...p.sier]) expect(ord(t), t).toBeLessThanOrEqual(10);
             expect(p.sier.length).toBe(2);
             expect(p.krav.length).toBeGreaterThan(0);
-            expect(p.krav.length).toBeLessThanOrEqual(3);
+            expect(p.krav.length).toBeLessThanOrEqual(4);
         }
         expect(new Set(PROVER.map((p) => p.tekst)).size).toBe(PROVER.length);
     });

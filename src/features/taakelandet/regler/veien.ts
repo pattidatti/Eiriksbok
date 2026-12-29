@@ -178,7 +178,7 @@ const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
                 0
             )) ||
         k.bruk?.reduce<Skritt | null>((a, t) => a ?? mot(s, t, 1), null);
-    return q || { ikon: k.ikon, tekst: hvor(k), sted: k.sted, har, av: k.n };
+    return q || { ikon: k.ikon, tekst: k.raad?.(s, har) || hvor(k), sted: k.sted, har, av: k.n };
 };
 /** Det neste du skal gjøre i en prøve. Er alt gjort, er det å gå tilbake til mesteren. */
 export const skrittet = (s: Spiller, p: Prove): Skritt => {

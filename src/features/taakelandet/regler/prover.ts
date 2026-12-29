@@ -5,9 +5,10 @@
 import { nykommer } from './rolig';
 import { hvemEr } from './byfolk';
 import { STED } from './kart';
-import { kosen } from './kos';
+import { KOSETING, kosetingene, mangler as kosMangler } from './kos';
 import { gjor, niva, teller, tren, type Sted, type Spiller } from './spiller';
-import { SKJOTEPRIS } from './teig';
+import { TAK, VEGGER, huset, type Huset } from './rommet';
+import { BYGG, SKJOTEPRIS, type Teig } from './teig';
 import {
     FERDIGHET,
     TING,
@@ -67,6 +68,8 @@ export type Krav = {
     paa?: [keyof Utstyr, number];
     lag?: string;
     bruk?: Tingen[];
+    /** Det du skal gjøre nå, når navnet og tallet ikke sier nok. */
+    raad?: (s: Spiller, har: number) => string;
     /** Gjelder det en gammel lagring, holder dette. */
     gammel?: (s: Spiller) => boolean;
 };
@@ -129,6 +132,31 @@ const paa = (navn: string, del: keyof Utstyr, trinn: number, sted?: Provested): 
     paa: [del, trinn],
     sted,
 });
+/** Noe huset ditt må ha. Klossene må henge sammen, så en løs dør på gresset teller ikke. */
+const paaHuset = (
+    navn: string,
+    del: 'vegg' | 'dor' | 'tak',
+    n: number,
+    tall: (h: Huset) => number,
+    raad: (har: number, h: Huset) => string
+): Krav => ({
+    navn,
+    ikon: `kloss:${del}`,
+    n,
+    naa: (s) => tall(huset(s.teig?.klosser)),
+    sted: 'teig',
+    raad: (s, har) => raad(har, huset(s.teig?.klosser)),
+    // Før var det nok å ha satt ned så mange klosser.
+    gammel: (s) => teller(s, `bygd:${del}`) >= n,
+});
+/** «Prøv krakk, bord og teppe»: det du kan lage nå, og ikke har. */
+const prov = (s: Spiller, t: Teig) => {
+    const l = KOSETING.filter((k) => kosMangler(t).includes(BYGG[k].navn.toLowerCase()))
+        .sort((a, b) => +(BYGG[a].niva > niva(s, 'snekre')) - +(BYGG[b].niva > niva(s, 'snekre')))
+        .slice(0, 3)
+        .map((k) => BYGG[k].navn.toLowerCase());
+    return `Sett inn ${l.join(', ').replace(/, ([^,]*)$/, ' eller $1')}`;
+};
 const eldre = (k: Krav, gammel: (s: Spiller) => boolean): Krav => ({ ...k, gammel });
 
 type Rad = [
@@ -216,19 +244,24 @@ const RADER: Record<Mester, Rad[]> = {
         ['Smi ei kobberøks og fell fem trær', 'oks2',
             ['Med steinøks blir du aldri ferdig.', 'Be Embla om å få bruke smia.'],
             'Hør så fint det synger i øksa!',
-            [paa('Kobberøks', 'oks', 2, 'natur:kobber'), naa('Trær', 'tre', 'hogd', 5, 'tre')],
+            [paa('Kobberøks', 'oks', 2, 'natur:kobber'), eldre(har('Trær', 'tre', 'hogd:kobber', 5, 'tre'), (s) => teller(s, 'hogd') >= 5)],
             { mynter: 35, xp: [['hogge', 100]], ting: [['tre', 10]] },
             { forst: ['prove:smed1'], niva: ['smi', 2] }],
         ['Bygg et hus med dør og tak', 'kloss:tak',
             ['Et telt er ikke et hjem.', 'Lag et ordentlig hus på tomta di.'],
             'Der vil jeg gjerne på besøk.',
-            [har('Vegger', 'kloss:vegg', 'bygd:vegg', 4, 'teig'), har('Dør', 'kloss:dor', 'bygd:dor', 1, 'teig'), har('Tak', 'kloss:tak', 'bygd:tak', 4, 'teig')],
+            [
+                paaHuset('Vegger', 'vegg', VEGGER, (h) => h.vegger, (n) => `Vegger ${n} av ${VEGGER}`),
+                paaHuset('Dør', 'dor', 1, (h) => h.dor, () => 'Sett inn en dør i huset'),
+                paaHuset('Tak', 'tak', TAK, (h) => h.tak, (n) => `Tak ${n} av ${TAK}`),
+                paaHuset('Ingen hull i veggene', 'vegg', 1, (h) => +h.tett, (_, h) => h.raad),
+            ],
             { mynter: 50, xp: [['snekre', 150]], ting: [['skinn', 2]] },
             { forst: ['teig'] }],
-        ['Gjør huset koselig: seks av ti', 'bygg:peis',
+        ['Gjør huset koselig med fire ting', 'bygg:peis',
             ['Fire vegger er ikke nok.', 'Hva med et bord, en lykt og et teppe?'],
             'Nå får jeg ikke lyst til å gå hjem.',
-            [{ navn: 'Kos hjemme', ikon: 'bygg:bord', n: 6, naa: (s) => (s.teig ? kosen(s.teig) : 0), sted: 'teig' }],
+            [{ navn: 'Koselige ting', ikon: 'bygg:bord', n: 4, naa: (s) => (s.teig ? kosetingene(s.teig).length : 0), sted: 'teig', raad: (s) => (s.teig ? prov(s, s.teig) : '') }],
             { mynter: 70, xp: [['snekre', 160]], ting: [['tre', 15]] },
             { niva: ['snekre', 4] }],
         ['Fell et tre oppå et monster', 'oks2',
@@ -374,10 +407,10 @@ const RADER: Record<Mester, Rad[]> = {
             'Du har teft for dette.',
             [eldre({ navn: 'Slags varer', ikon: 'tegn:mynt', n: 5, naa: (s) => teller(s, 'solgt:*'), sted: 'marked' }, (s) => teller(s, 'solgt:*') > 4)],
             { mynter: 20, xp: [['sy', 40]], ting: [['skinn', 1]] }],
-        ['Sy deg ei skinnlue', 'hjelm1',
+        ['Sy deg ei skinnhette', 'hjelm1',
             ['Du fryser jo på ørene!', 'Ulveskinn er varmt. Ulven er mindre glad.'],
             'Den kler deg!',
-            [paa('Skinnlue', 'hjelm', 1, 'monster')],
+            [paa('Skinnhette', 'hjelm', 1, 'monster')],
             { mynter: 30, xp: [['sy', 80]], ting: [['skinn', 3]] },
             { niva: ['sy', 2] }],
         ['Gjør et oppdrag fra tavla', 'bygg:banner',
@@ -640,7 +673,7 @@ export const nyMester = (s: Spiller): Mester | null =>
         return !!p && !moett(s, m) && !venterPaa(s, p);
     }) ?? null;
 
-/** Når tre av mestrene går god for deg, gir Torkel deg landet ditt gratis. */
+/** Når du har klart tre prøver, gir Torkel deg landet ditt gratis. */
 export const skjotepris = (s: Spiller) => ((s.gjort.prove ?? 0) >= 3 ? 0 : SKJOTEPRIS);
 
 /* ---------- de som spilte før ---------- */

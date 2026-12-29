@@ -6,7 +6,7 @@ import type { Annen } from './nett/andre';
 import type { Bragd } from './nett/pakker';
 import { GARDER } from './regler/gardene';
 import { HENT, type Ting } from './regler/natur';
-import { gjor, maksLiv, paaOya } from './regler/spiller';
+import { felte, gjor, maksLiv, paaOya } from './regler/spiller';
 import { REDSKAP } from './regler/ting';
 import { FLAGG } from './nett/pakker';
 import { erTre } from './scene/natur';
@@ -243,7 +243,7 @@ export class Samspill {
         lyd('knak', Math.max(0, 1 - Math.hypot(x - s.jeg.x, z - s.jeg.z) / 60));
         if (!mitt) return;
         s.gaXp(HENT[t.slag]!.ferdighet, HENT[t.slag]!.xp);
-        gjor(s.sp, 'hogd');
+        felte(s.sp);
         gjor(s.sp, 'hentet');
         this.felteSammen(t, h?.navn ?? '');
     }

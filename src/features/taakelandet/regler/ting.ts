@@ -75,7 +75,7 @@ export const TING: Record<Tingen, Info> = {
     is:          { navn: 'Iskrukke', stabel: 10, pris: 10, slag: 'krukke', om: 'Fryser bakken. Alle sklir, du også.' },
     aate:        { navn: 'Åte', stabel: 10, pris: 8, slag: 'krukke', om: 'Lukter kjøtt. Monstre går dit og spiser.' },
     royk:        { navn: 'Røykkrukke', stabel: 10, pris: 8, slag: 'krukke', om: 'Ingen ser noe inne i røyken.' },
-    tau:         { navn: 'Snubletau', stabel: 10, pris: 9, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
+    tau:         { navn: 'Tau', stabel: 10, pris: 9, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
     stek:        { navn: 'Stek', stabel: 10, pris: 6, slag: 'mat', om: 'Gir 25 liv.' },
     stekfisk:    { navn: 'Stekt fisk', stabel: 10, pris: 6, slag: 'mat', om: 'Gir 20 liv.' },
     suppe:       { navn: 'Urtesuppe', stabel: 10, pris: 9, slag: 'mat', om: 'Gir 45 liv, litt etter litt.' },

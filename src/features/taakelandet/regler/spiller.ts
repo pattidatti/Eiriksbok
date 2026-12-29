@@ -91,6 +91,12 @@ export const tren = (s: Spiller, f: Ferdighet, xp: number) => {
 };
 export const gjor = (s: Spiller, hva: string, n = 1) => (s.gjort[hva] = (s.gjort[hva] ?? 0) + n);
 
+/** Et tre er felt. De som er felt med kobberøks eller bedre, telles for seg: det er dem Tyra vil se. */
+export const felte = (s: Spiller) => {
+    gjor(s, 'hogd');
+    if (s.utstyr.oks > 1) gjor(s, 'hogd:kobber');
+};
+
 /** Hvor mange ganger eleven har gjort noe. «slag:*» teller alt som begynner med «slag:». */
 export const teller = (s: Spiller, hva: string) =>
     // Det du har med deg av én ting, også det folk tar vare på.

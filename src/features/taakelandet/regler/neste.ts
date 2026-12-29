@@ -4,7 +4,6 @@ import {
     HJELM,
     KLAER,
     OPPSKRIFTER,
-    REDSKAP,
     SEKKENE,
     SKJOLD,
     settet,
@@ -42,7 +41,10 @@ export const oppskriften = (k: Utstyrsplass, trinn: number): Oppskrift | null =>
 /** Oppskriften på det neste du kan få på en plass. */
 export const neste = (u: Utstyr, k: Utstyrsplass) => oppskriften(k, u[k] + 1);
 const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD },
-    vernet = (k: keyof typeof VERN, n: number) => Math.round(VERN[k][n].vern * 100),
+    vernet = (k: keyof typeof VERN, n: number) => VERN[k][n].vern,
+    /** Hundredeler sier ingenting når tallet er tre. Ord gjør det. */
+    taaler = (d: number) =>
+        `Tåler ${d < 0.05 ? 'litt ' : d < 0.09 ? '' : d < 0.25 ? 'mye ' : 'veldig mye '}mer`,
     skade = (n: number, slaas: number) => Math.round(skadeAv(n, slaas)),
     FART = [
         'Du trenger en for å komme i gang',
@@ -52,14 +54,17 @@ const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD },
         'Tre ganger så rask',
         'Fire ganger så rask',
     ];
+/** Alltid målt mot den første du lagde, så den samme øksa sier det samme overalt. */
+const farten = (k: 'oks' | 'hakke', n: number) =>
+    n > 1 ? `${FART[n]} som ${k === 'oks' ? 'steinøksa' : 'steinhakka'}` : FART[n];
 /** Hva utstyret gjør for deg, i én linje. `slaas` er hvor god du er til å slåss. */
 export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
     const n = u[k];
     if (k === 'vaapen') return `Gjør rundt ${skade(n, slaas)} skade`;
     if (k === 'sekk') return `Plass til ${SEKKENE[n].plasser} slags ting`;
-    if (k === 'oks' || k === 'hakke') return FART[n];
+    if (k === 'oks' || k === 'hakke') return farten(k, n);
     return vernet(k, n)
-        ? `Stopper ${vernet(k, n)} av 100 skade`
+        ? taaler(vernet(k, n))
         : k === 'klaer'
           ? 'Varm, men stopper ingen slag'
           : 'Stopper ingenting ennå';
@@ -73,7 +78,6 @@ export const gevinsten = (u: Utstyr, k: Utstyrsplass, n: number, slaas: number) 
         if (!naa) return 'Da kan du hogge trær';
     } else if (k === 'hakke') {
         if (!naa) return 'Da kan du hakke i stein';
-    } else return `Stopper ${vernet(k, n)} av 100 skade, nå ${vernet(k, naa)}`;
-    const p = Math.round((REDSKAP[n].kraft / REDSKAP[naa].kraft - 1) * 10) * 10;
-    return `${p} prosent raskere enn den du har`;
+    } else return taaler(vernet(k, n) - vernet(k, naa));
+    return farten(k, n);
 };

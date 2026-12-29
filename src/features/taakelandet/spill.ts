@@ -71,6 +71,7 @@ import { nykommer } from './regler/rolig';
 import {
     fornyMaal,
     harFaatt,
+    felte,
     gjor,
     maksLiv,
     niva,
@@ -1617,7 +1618,7 @@ export class Spill {
         );
         if (erTre(t.slag)) {
             lyd('knak');
-            gjor(this.sp, 'hogd');
+            felte(this.sp);
             this.felletid = this.naa;
             this.samspill.mittTre(t, j.vilR);
         } else {
@@ -1733,7 +1734,7 @@ export class Spill {
                 med++;
                 this.natur.fell(o, vei + (this.rgn() - 0.5) * 0.5, this.naa + 240);
                 lyd('knak', v);
-                gjor(this.sp, 'hogd');
+                felte(this.sp);
                 this.gaXp('hogge', hentingAv(o).xp * 0.6);
             }
         /* et tre som faller, slår også monstre */

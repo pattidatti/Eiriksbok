@@ -123,7 +123,9 @@ const Prova = ({
                 {neste && (
                     <p className="neste">
                         <Tegn n="naal" /> {neste.tekst}
-                        {neste.av > 1 && ` (${neste.har} av ${neste.av})`}
+                        {neste.av > 1 &&
+                            !/ av \d/.test(neste.tekst) &&
+                            ` (${neste.har} av ${neste.av})`}
                     </p>
                 )}
                 {bor && !neste?.tekst.includes('nivå') && (

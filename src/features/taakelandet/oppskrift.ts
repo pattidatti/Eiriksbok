@@ -32,7 +32,7 @@ const VED: Record<Benk, string> = {
         krukke: 'tomme krukker',
         aate: 'krukker med åte',
         stek: 'steker',
-        tau: 'snubletau',
+        tau: 'tau',
         stekfisk: 'stekte fisker',
         fisk: 'fisker',
     };
@@ -69,18 +69,20 @@ export const veien = (sp: Spiller, op: Oppskrift) => {
         navnet = (o: Oppskrift) => navnPaa(o).toLowerCase(),
         utstyr = kan.filter((o) => !('ting' in o.ut)),
         rett = utstyr.find((o) => verdt(o) >= igjen);
-    if (rett) return `Lag ${navnet(rett)} først`;
+    // Først hvorfor, så hva: «Øv på å smi: lag kobberøks først».
+    const hvorfor = `Øv på å ${FERDIGHET[f].toLowerCase()}:`;
+    if (rett) return `${hvorfor} lag ${navnet(rett)} først`;
     // Heller to ting du får bruk for, enn mange barrer.
     const beste = [...utstyr].sort((a, b) => verdt(b) - verdt(a)),
         nok = beste.findIndex(
             (_, i) => beste.slice(0, i + 1).reduce((a, o) => a + verdt(o), 0) >= igjen
         );
-    if (nok === 1) return `Lag ${navnet(beste[0])} og ${navnet(beste[1])} først`;
-    if (nok > 1) return `Lag mer utstyr ${VED[beste[0].benk]} først`;
+    if (nok === 1) return `${hvorfor} lag ${navnet(beste[0])} og ${navnet(beste[1])} først`;
+    if (nok > 1) return `${hvorfor} lag mer utstyr ${VED[beste[0].benk]} først`;
     const ov = kan.filter((o) => 'ting' in o.ut).sort((a, b) => b.xp - a.xp)[0],
         ganger = ov ? Math.ceil(igjen / ov.xp) : 99;
     if (ganger > 25) return `Øv mer på å ${FERDIGHET[f].toLowerCase()}. Kommer på nivå ${op.niva}.`;
     const t = (ov.ut as { ting: Tingen }).ting,
         navn = TING[t].navn.toLowerCase();
-    return `Lag ${ganger} ${ganger < 2 ? navn : (FLERE[t] ?? `${navn}r`)} ${ov.benk === op.benk ? '' : `${VED[ov.benk]} `}først`;
+    return `${hvorfor} lag ${ganger} ${ganger < 2 ? navn : (FLERE[t] ?? `${navn}r`)} ${ov.benk === op.benk ? '' : `${VED[ov.benk]} `}først`;
 };
