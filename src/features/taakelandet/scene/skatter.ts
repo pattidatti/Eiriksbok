@@ -203,6 +203,8 @@ export class Skattene {
         this.mot = side.v;
         this.langt = side.d;
         s.kropp.stopp();
+        // Følget går til side, så det ikke svever foran ansiktet ditt.
+        j.alene = true;
         // Vennen din står ofte rett foran deg ved kista. Da er hen ute av bildet så lenge det varer.
         s.folk.skjul = (f) => {
             if (f === j) return false;
@@ -280,6 +282,7 @@ export class Skattene {
         if (forbi(PAA)) {
             this.paa = true;
             this.taPaa(q.id);
+            if (q.spor === 'folge') j.alene = false;
             lyd(q.spor === 'hilsen' ? 'lur' : 'plukk', 1, 8);
             s.effekter.sprut(j.x, j.y + 1.2, j.z, 26, [farge, '#ffffff'], {
                 fart: 5,
@@ -293,6 +296,7 @@ export class Skattene {
         if (t >= SLUTT) {
             this.naa = null;
             s.folk.skjul = null;
+            j.alene = false;
             j.loft = 0;
             j.svever = 0;
             s.tavle.sett({ skatt: null });
@@ -353,10 +357,20 @@ export class Skattene {
                 jevn(klem(t / 0.95, 0, 1), 0, 1) *
                 (1 - jevn(klem((t - SLUTT + 0.6) / 0.6, 0, 1), 0, 1)),
             hoyt = c.aspect < 1.1,
+            // Lange ting over en høy hatt trenger mer plass i bildet.
+            hoy =
+                (j.stas.hatt || ['vaapen', 'kappe'].includes(naa.q.spor)
+                    ? 1
+                    : naa.q.spor === 'hatt'
+                      ? 0.5
+                      : 0) *
+                jevn(klem((t - STIGER) / 0.5, 0, 1), 0, 1) *
+                (1 - jevn(klem((t - PAA) / 0.6, 0, 1), 0, 1)),
             // Kameraet går sakte nærmere mens tingen er i lufta, og litt bakover når vingen slås ut.
             d =
                 this.langt +
-                (naa.q.spor === 'vinge' ? 1.5 * jevn(klem((t - PAA + 0.3) / 0.5, 0, 1), 0, 1) : 0) -
+                (naa.q.spor === 'vinge' ? 1.5 * jevn(klem((t - PAA + 0.3) / 0.5, 0, 1), 0, 1) : 0) +
+                hoy * 1.1 -
                 0.35 * klem((t - LOFTET) / 1.4, 0, 1),
             // Rundt eleven, aldri rett gjennom.
             fra = Math.atan2(c.position.x - j.x, c.position.z - j.z),
@@ -365,7 +379,10 @@ export class Skattene {
             x = j.x + Math.sin(v) * l,
             z = j.z + Math.cos(v) * l,
             // Navnet på tingen står nederst, så figuren ligger litt over midten.
-            topp = bland(1.22, 0.86, jevn(klem((t - PAA) / 0.7, 0, 1), 0, 1)) - (hoyt ? 0.2 : 0);
+            topp =
+                bland(1.22, 0.86, jevn(klem((t - PAA) / 0.7, 0, 1), 0, 1)) -
+                (hoyt ? 0.2 : 0) +
+                hoy * 0.42;
         // Punktet kameraet så på fra før, målt fra eleven, blir med rundt.
         c.getWorldDirection(P).multiplyScalar(c.position.distanceTo(F.set(j.x, j.y + 1, j.z)));
         F.set(c.position.x + P.x - j.x, c.position.y + P.y, c.position.z + P.z - j.z);

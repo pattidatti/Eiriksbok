@@ -2367,8 +2367,8 @@ export class Spill {
         if (this.hule) {
             this.lykt.color.set(this.hule.scene.lys(this.tavle.s.rom));
             if (mitt) this.lykt.color.lerp(EGET.set(mitt), 0.35);
-            // På tronen kommer lyset forfra, så du ser ansiktet.
-            const ut = this.kongesal.opptatt ? 3.2 : 0;
+            // På tronen, og når du løfter noe fint, kommer lyset forfra. Da ser du ansiktet.
+            const ut = this.kongesal.opptatt || this.skatter.fanger ? 3.2 : 0;
             this.lykt.position.set(
                 c.x + Math.sin(this.jeg.r) * ut,
                 c.y + 3.6 - ut * 0.5,

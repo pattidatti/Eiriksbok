@@ -206,7 +206,7 @@ export class Kongesal {
                       HAUG.fram + (Math.cos(v) * ring) / tr.s
                   ),
             gulvet = s.gulv(lek.fx, lek.fz),
-            oppe = tr.y + (trone ? SETE.opp : 0.2) * tr.s;
+            oppe = tr.y + (trone ? SETE.opp : -0.08) * tr.s;
         s.usaarbar = Math.max(s.usaarbar, 0.2);
         j.x = bland(lek.fx, til.x, jevn(u, 0, 1));
         j.z = bland(lek.fz, til.z, jevn(u, 0, 1));
