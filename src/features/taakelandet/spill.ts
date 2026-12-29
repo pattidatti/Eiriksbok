@@ -697,7 +697,7 @@ export class Spill {
             // Rett etter en rull sitter slaget ekstra godt.
             ekstra = this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 2 : 1,
             hendt: Treff[] = [];
-        if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r + Math.PI, 2.9, 3);
+        if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4);
         let n = 0;
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
