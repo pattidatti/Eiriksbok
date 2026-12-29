@@ -51,3 +51,50 @@ Innledningen sa at alt var snudd fire dager etter at byen ble stengt. Kilden (Sa
 ## Lyd
 
 Nyskrevet musikk, 112 slag i minuttet: en stiv hoffmarsj i d-moll for kongen, som blir til D-dur når han hylles, en felemelodi for bygda, og en figur på tre toner for NEI. Den blir borte når plakatene faller, og kommer tilbake i dur til slutt. Musikken ligger 19,6 dB og effektene 22,0 dB under stemmen. `NIVÅ` er ikke endret. Ett opptak, og stemmejobben godkjente klangen.
+
+Talegjenkjenning på den ferdige videoen, én replikk om gangen, fant 500 av 513 ord. Resten er mest skrivemåter («Frederik den tredje» som «Fredrik 3.»). Ordet «amtmenn» ved 2:33 ble hørt som «annet menn», så det er litt utydelig. Skiltet og tekstingen viser ordet.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 513 ord, 223 sekunder, 85 % tale, 3 pauser på minst tre sekunder, 0 harde klipp, bevegelse 3,6 mens stemmen snakker (minst 4, eller 3 når det andre tallet er i orden), noe tydelig skjer i 96 % av replikkene, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 112 bilder ga største avvik 7,7 (grensen er 18).
+
+Jeg har sett hele den første ferdige videoen med to bilder i sekundet. En adelsmann var halvveis utenfor bildet ved 0:45, og et flagg var kuttet ved 2:31. Begge ble rettet, og de fem bitene det gjaldt, ble rendret på nytt og sett på.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 06.31 til 06.53 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | rundt 30 minutter |
+| Andre kjøring (5 av 48 biter) | 7 minutter |
+| Et bilde i 1080p i skyøkta | 0,9 sekunder |
+| Et bilde i 1080p hos GitHub | 1,0 til 1,7 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+To av bitene brukte 12 og 21 minutter i stedet for tre. Årsaken er ikke undersøkt.
+
+## Fornøyd med
+
+- NEI-plakatene som faller i 1660, og som ungdommene løfter igjen til slutt.
+- Kontrakten som ligger som et bånd rundt kongen til den rives.
+- Kongen som sitter på kista med den hemmelige loven og hysjer.
+- At hele filmen er ett sted vi reiser gjennom, uten klipp.
+
+## Ikke bra nok
+
+- Bevegelsen er i nedre kant av kravet. De rolige stedene er 0:26 til 0:31 (riksrådet står med kronen) og 2:14 til 2:18 (stua i Norge før kongen dukker opp).
+- Når møtet begynner (0:59 til 1:02), står kongen alene ved et tomt bord i to sekunder.
+- Vaktene står delvis foran borgeren og kjempekongen i starten.
+- Fogden og flaggene dekker kua og litt av bonden ved 2:37.
+- Mange står rett opp og ned uten å gjøre noe, særlig folkemengden på plassen og mennene på Eidsvoll.
+- Filmen er i samme stil som `katarina`, og ansiktene ligner.
+- De små borgene ved lensherren ligger delvis bak skiltet.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «håndfestning», «amtmenn» og «Eidsvoll».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og én linje om `eneveldet` ved utklippet papir i `stiler/STILER.md`.
