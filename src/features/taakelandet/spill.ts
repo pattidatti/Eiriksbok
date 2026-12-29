@@ -68,6 +68,7 @@ import {
     KLAER,
     KRUKKER,
     MAKSSEKK,
+    OPPSKRIFTER,
     REDSKAP,
     TING,
     UTSTYRNAVN,
@@ -312,6 +313,7 @@ export class Spill {
         this.lysene = new Lysene(this);
         this.gamleSekker();
         this.tavle.travelt = () => urolig(this);
+        this.tavle.faarSkatt = () => this.skatter.opptatt;
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
@@ -764,6 +766,8 @@ export class Spill {
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
+        // Tasten som åpnet boka, lukker den også.
+        if (t === 'bruk' && aapent) return this.vindu(null);
         if (t === 'sekk' || t === 'kart') return this.vindu(aapent === t ? null : t);
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
@@ -795,10 +799,11 @@ export class Spill {
     /* ---------- eleven ---------- */
     gaXp(f: Ferdighet, n: number) {
         if ((this.sp.gjort.hvile ?? 0) > 0) n = Math.ceil(n * HVILEBONUS);
-        const nytt = tren(this.sp, f, n);
+        const fra = niva(this.sp, f),
+            nytt = tren(this.sp, f, n);
         this.tavle.fikkXp(f, n);
         if (nytt) {
-            this.tavle.nyttNiva(f, nytt);
+            this.tavle.nyttNiva(f, nytt, fra);
             lyd('niva');
             const j = this.jeg;
             this.effekter.sprut(
@@ -812,6 +817,21 @@ export class Spill {
             if (f === 'slaas') this.sp.liv = maksLiv(this.sp);
         }
         this.tavle.endret();
+    }
+    /** Bålet i hula sier hva du kan lage med det du har. Har du ingenting å lage, er det bare et bål. */
+    private matbaal() {
+        const har = (t: Tingen) => antall(this.sp.sekk, t) > 0,
+            tekst = har('kjott')
+                ? 'Stek kjøtt på bålet'
+                : OPPSKRIFTER.some(
+                        (o) =>
+                            o.benk === 'gryte' &&
+                            niva(this.sp, o.ferdighet) >= o.niva &&
+                            harTil(this.sp.sekk, o)
+                    )
+                  ? 'Kok suppe på bålet'
+                  : '';
+        return tekst ? { tekst, gjor: () => this.vindu('gryte') } : null;
     }
     /** Du fant et lysfrø. Hvert femte gir mer pust til å klatre og sveve. */
     faLysfro(x: number, y: number, z: number) {
@@ -2466,7 +2486,7 @@ export class Spill {
             else if (this.hulene.vedGryta && antall(this.sp.sekk, 'suppe') < SUPPE)
                 b = { tekst: 'Ta med suppe fra gryta', gjor: () => this.hulene.suppe() };
             else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
-                b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
+                b = this.matbaal();
         } else {
             b = this.leirer.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
             const s = b ? null : this.sonen();

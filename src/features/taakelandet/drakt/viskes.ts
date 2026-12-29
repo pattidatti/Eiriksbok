@@ -16,18 +16,22 @@ export class Viskes {
     private mellom: HTMLCanvasElement;
     private uro: number[];
     private pensel: boolean;
+    private fra: number;
     constructor(
         el: HTMLCanvasElement,
         hel: HTMLCanvasElement,
         /** Det som står igjen under. */
         rest: HTMLCanvasElement,
         /** Tørr pensel med rufsete ende, i stedet for tåke. */
-        pensel: boolean
+        pensel: boolean,
+        /** Så mye av bredden (0–1) står helt til livet er slutt. */
+        fra = 0
     ) {
         this.el = el;
         this.hel = hel;
         this.rest = rest;
         this.pensel = pensel;
+        this.fra = fra;
         el.width = hel.width;
         el.height = hel.height;
         this.g = el.getContext('2d')!;
@@ -66,7 +70,9 @@ export class Viskes {
         g.drawImage(this.rest, 0, 0, b, h);
         if (vist >= 0.999) return void g.drawImage(hel, 0, 0);
         if (vist <= 0) return;
-        const x = b * vist;
+        // En stubb står igjen så lenge det er liv: tomt skal bety slutt.
+        const levende = this.maal > 0,
+            x = Math.max(levende ? 12 * s : 0, b * (this.fra + (1 - this.fra) * vist));
         if (this.pensel) {
             // Hver bust i penselen slipper på sitt sted.
             const n = Math.max(6, Math.round(h / s / 1.4)),
@@ -81,23 +87,25 @@ export class Viskes {
         m.globalCompositeOperation = 'copy';
         m.drawImage(hel, 0, 0);
         m.globalCompositeOperation = 'destination-out';
-        const bredde = 46 * s,
+        const bredde = 22 * s,
             q = m.createLinearGradient(x - bredde, 0, x + 6 * s, 0);
         q.addColorStop(0, 'rgba(0,0,0,0)');
         q.addColorStop(1, 'rgba(0,0,0,1)');
         m.fillStyle = q;
         m.fillRect(x - bredde, 0, b, h);
         for (let i = 0; i < 9; i++) {
-            const px = x - (0.5 + uro[i]) * bredde * 1.5,
+            const px = x - (0.5 + uro[i]) * bredde,
                 py = (0.5 + uro[i + 10]) * h,
-                R = (0.7 + uro[i + 20]) * 22 * s,
+                R = (0.7 + uro[i + 20]) * 13 * s,
                 k = m.createRadialGradient(px, py, 0, px, py, R);
             k.addColorStop(0, 'rgba(0,0,0,0.75)');
             k.addColorStop(1, 'rgba(0,0,0,0)');
             m.fillStyle = k;
             m.fillRect(px - R, py - R, R * 2, R * 2);
         }
+        g.globalAlpha = levende ? 1 : Math.min(1, vist * 12);
         g.drawImage(this.mellom, 0, 0);
+        g.globalAlpha = 1;
     }
     slutt() {
         cancelAnimationFrame(this.ramme);
