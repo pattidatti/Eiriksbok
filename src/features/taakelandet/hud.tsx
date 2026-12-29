@@ -83,7 +83,7 @@ const Kompass = ({ s }: { s: Spill }) => {
             const v = Math.PI - s.kamera.vend;
             if (baand.current)
                 baand.current.style.transform = `translateX(${(-((((v * 180) / Math.PI) % 360) + 360) % 360) * G}px)`;
-            const h = s.haugene.find((q) => q.hule === (s.hule?.h.fro ?? 0)),
+            const h = s.sekkpunkt,
                 el = sekk.current;
             if (!el) return;
             el.style.display = h ? '' : 'none';

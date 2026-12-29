@@ -21,7 +21,7 @@ import {
     type Hule,
     type Skatt,
 } from './regler/hule';
-import { HULER, huletall, type Smaahule } from './regler/huler';
+import { HULER, huletall, smaahule, type Smaahule } from './regler/huler';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -40,7 +40,16 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, type Ting } from './regler/natur';
-import { fornyMaal, gjor, maksLiv, niva, teller, tren, type Spiller } from './regler/spiller';
+import {
+    fornyMaal,
+    gjor,
+    maksLiv,
+    niva,
+    teller,
+    tren,
+    type Haug,
+    type Spiller,
+} from './regler/spiller';
 import { Stoffer } from './regler/stoffer';
 import { klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
@@ -97,7 +106,6 @@ import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 
-type Haug = { x: number; z: number; hule: number; innhold: Sekk };
 export type HuleRunde = {
     h: Hule;
     scene: Hulescene;
@@ -173,7 +181,13 @@ export class Spill {
     private ting: Ting | null = null;
     private skatt: Skatt | null = null;
     private skattliv = new Map<string, number>();
-    private hauger: Haug[] = [];
+    /** Lagres sammen med eleven, så en mistet sekk ligger der også når siden lastes på nytt. */
+    private get hauger(): Haug[] {
+        return (this.sp.hauger ??= []);
+    }
+    private set hauger(l: Haug[]) {
+        this.sp.hauger = l;
+    }
     private haugM: Mange;
     private bruk: Bruk = null;
     private ildtid = 0;
@@ -225,6 +239,7 @@ export class Spill {
         this.fiender = new Fiender(this);
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
+        this.gamleSekker();
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
@@ -1488,6 +1503,7 @@ export class Spill {
     /* ---------- hula ---------- */
     gaaInn(rom = 1, sted: Smaahule | null = null) {
         this.fiender.tom();
+        this.gamleSekker();
         const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
         const scene = new Hulescene(h, this.hoy);
         this.hule = {
@@ -1926,6 +1942,25 @@ export class Spill {
     }
     get haugene() {
         return this.hauger;
+    }
+    /** Hulene er nye hver dag. Sekker fra i går ligger ved åpningen. */
+    private gamleSekker() {
+        for (const h of this.hauger) {
+            const liten = smaahule(h.hule);
+            if (!h.hule || h.hule === (liten ? huletall(liten, this.idag()) : this.huleFro()))
+                continue;
+            const ut = liten ?? { ...DALGROTTA, r: 0 };
+            h.x = ut.x + Math.sin(ut.r) * 5;
+            h.z = ut.z + Math.cos(ut.r) * 5;
+            h.hule = 0;
+        }
+    }
+    /** Der «Sekken» på kompasset peker. Ligger den i ei hule, peker den på åpningen. */
+    get sekkpunkt(): { x: number; z: number } | undefined {
+        const her = this.hule?.h.fro ?? 0,
+            h = this.hauger.find((q) => q.hule === her);
+        if (h || her || !this.hauger.length) return h;
+        return smaahule(this.hauger[0].hule) ?? DALGROTTA;
     }
     /* ---------- hvor er du? ---------- */
     private stedene(dt: number) {

@@ -13,6 +13,7 @@ import {
     type Xp,
 } from './ting';
 
+export type Haug = { x: number; z: number; hule: number; innhold: Sekk };
 export type Spiller = {
     v: 1;
     navn: string;
@@ -34,6 +35,8 @@ export type Spiller = {
     /** Oppdraget du har tatt fra tavla, og hvor langt du var da du tok det. */
     oppdrag: { o: Oppdrag; fra: number } | null;
     skjote: boolean;
+    /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
+    hauger?: Haug[];
     x: number;
     z: number;
 };
