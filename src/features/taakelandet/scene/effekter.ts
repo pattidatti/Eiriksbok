@@ -9,6 +9,7 @@ import { Mange, felles, fro, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
+import { tingmodell } from './tingdeler';
 import { HOYDE } from './monstre';
 import { Myk } from './myk';
 
@@ -89,7 +90,10 @@ export class Effekter {
     /** Døde monstre som alt har løst seg opp. */
     private borte = new Set<number>();
     private vifter: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
-    private bue: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>;
+    private bue: T.Mesh<T.BufferGeometry, T.ShaderMaterial>;
+    /** Stjerna som smeller når du treffer. */
+    private smell: { x: number; y: number; z: number; t: number; s: number; r: number }[] = [];
+    private sist = new Map<number, number>();
     private buetid = 0;
     private sikte: T.Mesh;
     private prikker: Mange;
@@ -103,7 +107,20 @@ export class Effekter {
         fro(5);
         this.bitM = new Mange(
             r,
-            ny().legg(new T.OctahedronGeometry(0.5, 0), '!#ffffff').geo(),
+            // Et flak: ser ut som en flis, et blad eller en steinsplint, alt etter fargen.
+            ny()
+                .legg(
+                    new T.OctahedronGeometry(0.5, 0),
+                    '!#ffffff',
+                    0,
+                    0,
+                    0,
+                    0,
+                    0.4,
+                    0,
+                    [1.15, 0.38, 0.72]
+                )
+                .geo(),
             500,
             stoff(),
             false
@@ -165,10 +182,9 @@ export class Effekter {
         );
         this.sikte.renderOrder = 12;
         this.sikte.visible = false;
-        this.bue = new T.Mesh(
-            new T.RingGeometry(0.75, 1, 18, 1, Math.PI / 2 - 1.1, 2.2).rotateX(-Math.PI / 2),
-            rent({ color: '#fff6dc', transparent: true, side: T.DoubleSide, depthWrite: false })
-        );
+        this.bue = new T.Mesh(new T.PlaneGeometry(1, 1, 30, 1), buestoff());
+        this.bue.frustumCulled = false;
+        this.bue.renderOrder = 6;
         this.bue.visible = false;
         r.add(this.sikte, this.bue);
         for (let i = 0; i < 6; i++) {
@@ -276,13 +292,24 @@ export class Effekter {
             ta,
         });
     }
+    /** Buen etter våpenet. `vei` 1 er fra høyre, 2 fra venstre, 3 ovenfra og 4 hele veien rundt. */
     slagbue(x: number, y: number, z: number, r: number, stor: number, vei: number) {
-        const b = this.bue;
-        b.position.set(x, y, z);
-        b.rotation.set(vei === 3 ? -0.5 : 0, r + Math.PI, vei === 2 ? -0.25 : 0.25, 'YXZ');
+        const b = this.bue,
+            u = b.material.uniforms;
+        b.position.set(x, y + (vei === 3 ? 0.25 : 0), z);
+        b.rotation.set(
+            vei === 3 ? 0 : -0.06,
+            r,
+            vei === 3 ? 1.12 : vei === 2 ? -0.28 : vei === 1 ? 0.28 : 0,
+            'YXZ'
+        );
         b.scale.setScalar(stor);
+        u.spenn.value = vei === 4 ? 6.283 : vei === 3 ? 2.7 : 2.75;
+        u.midt.value = vei === 3 ? 0.55 : 0;
+        u.vei.value = vei === 1 || vei === 4 ? 1 : -1;
+        u.farge.value.set(vei > 2 ? '#ffb23f' : '#8fd0ff');
         b.visible = true;
-        this.buetid = 0.16;
+        this.buetid = BUETID;
     }
     settSikte(
         p: {
@@ -417,7 +444,7 @@ export class Effekter {
                 l.z += l.vz * dt;
                 l.y = Math.max(this.gulv(l.x, l.z) + 0.1, l.y + l.vy * dt);
             }
-            const m = (this.ting[l.t] ??= new Mange(this.rot, mod.tingmodell(l.t), 30, stoff()));
+            const m = (this.ting[l.t] ??= new Mange(this.rot, tingmodell(l.t), 30, stoff()));
             for (let i = 0; i < Math.min(l.n, 3); i++)
                 m.legg(l.x + i * 0.12, l.y + i * 0.2, l.z, l.liv * 5 + i, 0.9);
             return true;
@@ -557,6 +584,19 @@ export class Effekter {
                 });
         }
         this.bestilt.length = 0;
+        this.smell = this.smell.filter((h) => {
+            h.t += dt / 0.2;
+            const f = 1 - h.t;
+            if (f <= 0) return false;
+            this.glo.legg(h.x, h.y, h.z, h.s * (0.55 + h.t * 0.5), HVIT, f * f);
+            for (let i = 0; i < 4; i++)
+                this.glo.legg(h.x, h.y, h.z, h.s * 0.09 * f, i % 2 ? GULT : HVIT, 1, {
+                    r: h.r + i * 0.785,
+                    lang: (i % 2 ? 8 : 13) * (0.6 + h.t),
+                    glo: 1,
+                });
+            return true;
+        });
         ild.ferdig();
         flekker.ferdig();
         isbiter.ferdig();
@@ -632,6 +672,20 @@ export class Effekter {
                 m.visible = true;
             }
             // Monsteret løser seg opp i mørke dotter og noen lysende prikker som stiger.
+            // Et nytt treff: en stjerne som smeller, størst på det første bildet.
+            if (k.truffet > (this.sist.get(k.id) ?? 0) + 0.02) {
+                const h = HOYDE[k.dyr] * (k.stor ?? 1),
+                    mot = Math.atan2(meg.x - k.x, meg.z - k.z);
+                this.smell.push({
+                    x: k.x + Math.sin(mot) * a.r * 0.8,
+                    y: hoydeAv(k) + Math.min(1.5, h * 0.42),
+                    z: k.z + Math.cos(mot) * a.r * 0.8,
+                    t: 0,
+                    s: 0.75 + a.r * 0.35,
+                    r: Math.random() * 3,
+                });
+            }
+            this.sist.set(k.id, k.truffet);
             if (k.t !== 'dod') this.borte.delete(k.id);
             else if (k.tid >= 0.42 && !this.borte.has(k.id)) {
                 this.borte.add(k.id);
@@ -677,8 +731,7 @@ export class Effekter {
         this.liv.ferdig();
         if (this.buetid > 0) {
             this.buetid -= dt;
-            this.bue.material.opacity = Math.max(0, this.buetid / 0.16) * 0.85;
-            this.bue.scale.multiplyScalar(1 + dt * 1.6);
+            this.bue.material.uniforms.t.value = 1 - Math.max(0, this.buetid) / BUETID;
             if (this.buetid <= 0) this.bue.visible = false;
         }
     }
@@ -806,6 +859,37 @@ const kjottet = () => {
     lokk(b, 0.05, 0.16, '#82ba55', -0.05, 0.42, 0.02);
     return b.geo(0.15);
 };
+const BUETID = 0.24,
+    GULT = new T.Color('#ffcf5a');
+/** En månesigd som sveiper med våpenet: skarp ytterst og foran, og tynn bak. */
+const buestoff = () =>
+    new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        uniforms: {
+            t: { value: 0 },
+            spenn: { value: 2.7 },
+            midt: { value: 0 },
+            vei: { value: 1 },
+            farge: { value: new T.Color() },
+        },
+        vertexShader: `varying vec2 u2; uniform float spenn, midt, vei, t;
+ void main(){ u2 = uv; float a = midt + (uv.x - .5) * spenn * vei; float r = mix(.42, 1., uv.y) * (1. + t * .12);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(sin(a) * r, 0., cos(a) * r, 1.); }`,
+        fragmentShader: `varying vec2 u2; uniform float t; uniform vec3 farge;
+ void main(){ float hode = 1.15 * (1. - pow(1. - min(1., t * 1.7), 2.6)); float bak = hode - u2.x;
+  // Bredden: null helt foran, størst like bak, og så en lang, tynn hale.
+  float b = max(0., bak); float w = 1.75 * smoothstep(0., .2, b) * pow(max(0., 1. - b / .95), 1.5) * (1. - t * .5);
+  float ut = 1. - u2.y;
+  float form = smoothstep(w * .62 + .004, w * .3, ut) * smoothstep(0., .035, ut) * step(.001, bak);
+  float kjerne = smoothstep(w * .26, w * .06, ut) * form;
+  float a = form * smoothstep(1., .5, t) * smoothstep(0., .02, w);
+  vec3 c = mix(farge, vec3(1.), .1 + .9 * kjerne);
+  gl_FragColor = vec4(c, a * (.5 + .5 * kjerne));
+  #include <colorspace_fragment>
+ }`,
+    });
 const VN = 18,
     VR = 5;
 const vifteGeo = () => {

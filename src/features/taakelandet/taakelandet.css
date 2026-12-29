@@ -243,6 +243,17 @@
     margin-left: 0.6em;
     font-weight: 700;
 }
+@media (max-width: 480px) {
+    .taake-rom {
+        left: auto;
+        right: 10px;
+        top: 5.6em;
+        transform: none;
+    }
+    .taake-rom span {
+        display: none;
+    }
+}
 
 /* knapper oppe til høyre */
 .taake-knapper {
@@ -534,7 +545,7 @@
 }
 /* Ingenting nytt på dette nivået: en liten lapp øverst, så den ikke dekker det du gjør. */
 .taake-niva:not(.nytt) {
-    top: 4.6em;
+    top: 5.8em;
     padding: 0.3em 1.1em 0.3em 0.4em;
     gap: 0.6em;
 }
@@ -614,6 +625,18 @@
     translate: -50% 0;
     width: min(36em, 60vw);
     text-align: center;
+}
+/* På telefon ligger knappene nederst, så livet til kjempa står øverst. */
+.beroring .taake-sjef {
+    top: 2.9em;
+    bottom: auto;
+    width: min(36em, calc(100vw - 28em));
+}
+@media (max-width: 480px) {
+    .beroring .taake-sjef {
+        top: 9.4em;
+        width: 72vw;
+    }
 }
 .taake-sjef strong {
     font-size: 1.4em;

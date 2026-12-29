@@ -76,6 +76,10 @@ export interface Musikkvalg<S extends string> {
     hvile?: [number, number];
     /** Disse venter ikke på neste takt, bare på neste slag. */
     straks?: S[];
+    /** Filene begynner så mange sekunder før taktstreken, så trege instrumenter rekker å sette an. */
+    forslag?: number;
+    /** Neste bit hentes så mange sekunder før den trengs. Ellers med en gang. */
+    hentFor?: number;
     /** Lydfilene pakkes ut i denne takten (Hz). Lavere tall sparer minne. */
     rate?: number;
 }
@@ -138,6 +142,9 @@ export class Dirigent<S extends string> {
         void this.last(`${stykke}-${this.valg.plan[stykke].deler[0]}`);
     }
 
+    private get forslag() {
+        return this.valg.forslag ?? 0;
+    }
     private get stykke(): S {
         return this.liste[this.listeNr % this.liste.length];
     }
@@ -154,6 +161,9 @@ export class Dirigent<S extends string> {
         const b = this.bit;
         if (b && t > b.slutt) this.bit = null;
         if (t < this.stilleTil) return;
+        const { hentFor } = this.valg;
+        if (!this.neste && b && hentFor && b.stykke === this.stykke && t < b.slutt - hentFor)
+            return;
         if (!this.neste) this.hent();
         const n = this.neste;
         if (!n?.lyder) {
@@ -164,16 +174,16 @@ export class Dirigent<S extends string> {
             }
             return;
         }
-        if (!b) return this.start(n.stykke, n.del, n.lyder, t + 0.1);
+        if (!b) return this.start(n.stykke, n.del, n.lyder, t + 0.1 + this.forslag);
         if (b.stykke !== n.stykke) {
             // Nytt sted: det nye stykket kommer inn på neste taktslag, og det gamle toner ut
             const { takt, slag } = this.valg.plan[b.stykke],
                 hopp = slag && this.valg.straks?.includes(n.stykke) ? takt / slag : takt;
-            const naar = Math.min(b.slutt, nesteTakt(b.start, hopp, t));
+            const naar = Math.min(b.slutt, nesteTakt(b.start, hopp, t + this.forslag));
             this.slipp(b, naar);
             return this.start(n.stykke, n.del, n.lyder, naar);
         }
-        if (t > b.slutt - 0.5) this.start(n.stykke, n.del, n.lyder, b.slutt);
+        if (t > b.slutt - 0.5 - this.forslag) this.start(n.stykke, n.del, n.lyder, b.slutt);
     }
 
     /** Toner ut og begynner på nytt neste gang. */
@@ -253,7 +263,7 @@ export class Dirigent<S extends string> {
                 p.pan.value = PLASS[l];
                 const lg = (lag[l] = ac.createGain());
                 k.connect(lg).connect(p).connect(g);
-                k.start(naar);
+                k.start(Math.max(ac.currentTime, naar - this.forslag));
                 return k;
             }),
         };
