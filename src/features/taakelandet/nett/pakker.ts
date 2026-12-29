@@ -23,7 +23,7 @@ export const FLAGG = {
     /** Eleven er ved et bål eller hjemme. Der tør ikke de små monstrene seg inn. */
     lys: 4096,
 };
-/** Det eleven rir på ligger øverst i det samme tallet. */
+/** Bitene 8 til 10: dyret eleven rir på. Resten av dyret ligger høyere, se `ridedyr.ts`. */
 export const RIDBIT = 8;
 /** Bitene 13 til 18: hvor kroppen er vendt, målt fra den veien eleven går. Null er rett fram, så de som har
  * en eldre utgave åpen, ser det de alltid har sett. */

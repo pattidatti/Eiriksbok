@@ -263,7 +263,11 @@ export class Skattene {
                 skatt: {
                     id: q.id,
                     navn: q.navn,
-                    om: q.om,
+                    // Uten vinge er dette bare stoff til en, så ingen tror de kan fly nå.
+                    om:
+                        q.spor === 'vinge' && !s.sp.gjort.vinge
+                            ? 'Stoff til en glidevinge. Den passer når du har en.'
+                            : q.om,
                     spor: q.spor,
                     sjelden: q.sjelden,
                     farge,
