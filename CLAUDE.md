@@ -158,7 +158,8 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 npm install            # Install dependencies
 npm run dev            # Start dev server at localhost:5173 (auto-runs scan:content first)
 npm run build          # Production build (gen-version + scan:content + optimize-images + tsc -b + vite build + copy-404.js)
-npm run lint           # ESLint check
+npm run typesjekk      # Bare typesjekken (tsc -b). Husker forrige kjøring i node_modules/.tmp
+npm run lint           # ESLint check. Husker forrige kjøring i node_modules/.cache/eslint
 npm run preview        # Preview production build
 npm run scan:content   # Regenerate content-index.json + sync manifest dates
 npm run scan:concepts  # Scan articles for potential new flashcard concepts
@@ -667,6 +668,9 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 
 ## Build & Performance
 
+- Deploy (`.github/workflows/deploy.yml`) kjører lint, typesjekk og bygg som tre jobber samtidig, og
+  alle må være grønne. Hver av dem husker forrige kjøring med `actions/cache`. Nye trege steg skal inn
+  som egen jobb eller få sin egen cache, ikke legges etter hverandre i `build`.
 - Bundle splitting configured in `vite.config.ts`:
   - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
   - `ui` chunk: lucide-react, @heroicons/react
