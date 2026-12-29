@@ -125,6 +125,7 @@ export class By {
     private kroner: (T.InstancedMesh | null)[] = [];
     private toy = new Toystoff();
     private toystoff = blafrestoff();
+    private vimpler: T.Mesh;
     private piper: P3[] = [];
     private dott: Myk;
     private klokke: T.Mesh;
@@ -816,7 +817,7 @@ export class By {
                     busk(...ut(p.x, p.z, p.r ?? 0, s * (h.l / 2 + 0.35), (r() - 0.7) * h.b * 0.6));
             if (r() < 0.6) busk(...ut(p.x, p.z, p.r ?? 0, (r() - 0.5) * h.l * 0.7, -h.b / 2 - 0.5));
         }
-        this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 6);
+        this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 8, 34);
         this.kroner = [
             settEfoy(til, this.klynge.efoy),
             settKroner(til, blomsterbusk(), busker, true),
@@ -834,7 +835,7 @@ export class By {
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
         til.add(gater);
         this.ting.push(gater);
-        const t = new T.Mesh(this.toy.lag(), this.toystoff);
+        const t = (this.vimpler = new T.Mesh(this.toy.lag(), this.toystoff));
         t.receiveShadow = true;
         til.add(t);
         this.ting.push(t);
@@ -894,7 +895,10 @@ export class By {
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
         const { x, z } = kam.position,
-            naer = Math.hypot(x, z) < 150;
+            d0 = Math.hypot(x, z),
+            naer = d0 < 150;
+        // Fra Utkikken er vimplene mindre enn en piksel.
+        this.vimpler.visible = d0 < 270;
         this.dott.m.visible = this.klokke.visible = naer;
         this.klynge.velg(kam);
         if (!naer) return;
