@@ -128,7 +128,7 @@ export class Spill {
     readonly bygging = new Bygging(this);
     readonly fiske: Fiske;
     readonly leirer: Leirer;
-    private smellring: Smellring;
+    readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
     readonly apning: Apning;
     /** Spilles det med fingrene? */

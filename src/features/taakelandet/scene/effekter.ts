@@ -10,7 +10,7 @@ import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
 import { tingmodell } from './tingdeler';
-import { HOYDE } from './monstre';
+import { FALL, HOYDE } from './monstre';
 import { Myk } from './myk';
 
 type Bit = {
@@ -685,7 +685,7 @@ export class Effekter {
             }
             this.sist.set(k.id, k.truffet);
             if (k.t !== 'dod') this.borte.delete(k.id);
-            else if (k.tid >= 0.42 && !this.borte.has(k.id)) {
+            else if (k.tid >= FALL[k.dyr].los && !this.borte.has(k.id)) {
                 this.borte.add(k.id);
                 const st = HOYDE[k.dyr] * 0.42 * (k.stor ?? 1),
                     y = hoydeAv(k) + st * 0.5,
