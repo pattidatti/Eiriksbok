@@ -1570,11 +1570,12 @@ export class Spill {
             h = this.hule?.h,
             sted = h?.sted ?? null,
             // De du har såret, er såret når du kommer tilbake. Bare kjempene rekker å hvile seg litt.
-            saaret = h
-                ? this.fiender.liste
-                      .filter((k) => k.t !== 'dod' && k.liv < k.maks)
-                      .map((k) => ({ ...k, rom: romVed(h, k.hx, k.hz).i }))
-                : [];
+            saaret =
+                h && !this.fiender.speiler
+                    ? this.fiender.liste
+                          .filter((k) => k.t !== 'dod' && k.liv < k.maks)
+                          .map((k) => ({ ...k, rom: romVed(h, k.hx, k.hz).i }))
+                    : [];
         if (this.hule) this.gaaUt(false);
         this.nede = 0;
         this.jeg.ned = 0;

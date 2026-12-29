@@ -219,6 +219,8 @@ export class Skattene {
             j.svever = 0;
             s.tavle.sett({ skatt: null });
             s.usaarbar = Math.max(s.usaarbar, 1.2);
+            if (q.spor === 'bygg')
+                this.etterpaa(() => s.tavle.si(`${q.navn}: bygg den hjemme, under «Ute».`, 'god'));
             if (!this.ko.length) for (const f of this.siden.splice(0)) f();
         }
     }
@@ -242,6 +244,8 @@ export class Skattene {
         if ((g.lysfro ?? 0) >= 10) this.her('lysfro');
         if (g.tattsted) this.her('tattsted');
         if (g.hjortedag) this.her('hjort');
+        const n = antallSkatter(s.sp);
+        for (const k of [8, 20, 40]) if (n >= k) this.her(`samling${k}`);
         // De store som går rundt i landet: hold følge uten å bli tråkket på.
         const skadd = s.sp.liv < this.sistLiv - 1;
         this.sistLiv = s.sp.liv;

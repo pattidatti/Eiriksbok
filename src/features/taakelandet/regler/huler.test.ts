@@ -113,6 +113,7 @@ describe('Snorkehaugen', () => {
         const k = troll();
         expect(k.sover).toBe(true);
         expect(k.maks).toBeLessThan(ARTER.troll.liv);
+        expect(k.styrke).toBeLessThan(0.8);
         steg(k, 14, 20);
         expect(k.sover).toBe(true);
         expect(steg(k, 3, 3).some((q) => q.slag === 'oppdaget')).toBe(true);

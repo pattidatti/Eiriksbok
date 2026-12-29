@@ -123,7 +123,7 @@ export class Hulene {
             j = s.jeg;
         if (!h.sted?.sover) return;
         const k = s.fiender.liste.find(
-            (q) => q.dyr === 'troll' && q.t === 'nede' && q.liv === q.maks
+            (q) => q.dyr === 'troll' && (s.fiender.speiler ? q.t === 'nede' : q.sover)
         );
         if (!k || (this.snork -= dt) > 0) return;
         this.snork = 3.3;

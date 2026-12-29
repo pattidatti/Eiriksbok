@@ -5,7 +5,7 @@ import * as T from 'three';
 import { gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '../regler/hule';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import * as ben from './benker';
-import { felles, stoff } from './bygg';
+import { felles, kvalitet, stoff } from './bygg';
 import { GROV } from './former';
 import * as del from './huledeler';
 import { Flekker, Ildsted, stoytekstur } from './ild';
@@ -691,7 +691,9 @@ export class Hulescene {
             f = h.felt!,
             nz = f.length / h.nx,
             grov = new Set<number>(),
-            m = Math.ceil(UT / (G * GROVT)),
+            // På en svak maskin slutter fjellet der mørket uansett tar det.
+            langt = kvalitet.hoy ? UT : 11,
+            m = Math.ceil(langt / (G * GROVT)),
             ni = Math.ceil((h.nx - 1) / GROVT),
             nj = Math.ceil((nz - 1) / GROVT),
             hel = (i: number, j: number) => {
@@ -711,7 +713,7 @@ export class Hulescene {
                     z = h.z0 + (j + 0.5) * G * GROVT,
                     d = veggen(h, x, z);
                 grov.add((j + 500) * 5000 + i + 500);
-                if (d > UT) continue;
+                if (d > langt) continue;
                 const s = C[soneFor(h, romVed(h, x, z).i)].v,
                     p = [
                         [i, j],

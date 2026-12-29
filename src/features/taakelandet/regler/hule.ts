@@ -557,10 +557,8 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                 if (sjef) ny.taaler = sjef.slag;
                 if (dyr === 'troll' && h.sted?.sover) {
                     // Et ungt troll er mindre, tåler mindre og slår svakere.
-                    ny.styrke = h.sted.sover;
-                    ny.liv = ny.maks = Math.round(
-                        ny.maks * (h.sted.sover / (1 + (styrke - 1) * 0.21))
-                    );
+                    ny.styrke = h.sted.sover.styrke;
+                    ny.liv = ny.maks = h.sted.sover.liv;
                     ny.stor = 0.86;
                     ny.x = ny.hx = q.x;
                     ny.z = ny.hz = q.z;
