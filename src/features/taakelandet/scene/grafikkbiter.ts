@@ -27,6 +27,11 @@ export const PRIKKSTOY =
 export const DYBDE = `uniform sampler2D dybdeT; uniform vec4 skjermU;
  float dybdeVed(vec2 uv) { float z = texture2D(dybdeT, uv).r; return skjermU.z * skjermU.w / max(skjermU.w - z * (skjermU.w - skjermU.z), 1e-6); }`;
 export const dybdeverdier = () => ({ dybdeT: rikt.dybdeT, skjermU: rikt.skjerm });
+/** Røyk og ild som når ned i bakken, løser seg opp der i stedet for å bli kuttet av. */
+export const mykKant = (niva: number) =>
+    niva > 1
+        ? `${DYBDE}\n float mykKant(float dyp, float bredde) { return clamp((dybdeVed(gl_FragCoord.xy * skjermU.xy) - dyp) / bredde, 0., 1.); }\n`
+        : 'float mykKant(float dyp, float bredde) { return 1.; }\n';
 
 /** Hvor mange lag skyggen har. */
 export const KASKADER = (niva: number) => (niva > 2 ? 4 : 3);

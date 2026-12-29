@@ -229,9 +229,11 @@ export const straaler = (niva: number) =>
             tettU: { value: new T.Vector4() },
             /** Hvor sterk strålene er, og hvor langt de rekker. */
             mengdeU: { value: new T.Vector2(1, 160) },
+            /** Hvor mye skog det er her. Inne i skogen siler sola ned i tydelige strenger. */
+            skogU: { value: 0 },
         },
         `${DYBDE}\n${STED}\n${PRIKKSTOY}\n${skyggeoppslag(niva, '')}
- uniform sampler2D stoyT; uniform mat4 kameraM; uniform float tidU; uniform vec3 solRetning, solF, taakeF; uniform vec4 tettU; uniform vec2 mengdeU;
+ uniform sampler2D stoyT; uniform mat4 kameraM; uniform float tidU; uniform vec3 solRetning, solF, taakeF; uniform vec4 tettU; uniform vec2 mengdeU; uniform float skogU;
  void main() {
   float z = dybdeVed(vU); vec3 v = sted(vU, 1.), d = mat3(kameraM) * v; float l = length(v), langt = min(z * l, mengdeU.y); d /= l;
   float mot = max(dot(d, solRetning), 0.), lyst = 0., talt = 0., fase = (.2 + .55 * pow(mot, 3.) + 1.1 * pow(mot, 16.)) ;
@@ -255,6 +257,17 @@ export const straaler = (niva: number) =>
   // Strålene synes best der lufta er delt mellom sol og skygge. Der løftes de, ellers er det bare dis.
   lyst /= max(talt, .01);
   L += solF * (lyst * (1. - lyst) * 4.) * (.2 + .8 * pow(mot, 2.5)) * mengdeU.x * tettU.x * 34. * smoothstep(3., 26., langt);
+  if (skogU > .02) {
+   // Hullene mellom kronene er et mønster som ligger på tvers av sola. Da blir alle strengene parallelle.
+   vec3 a = normalize(vec3(solRetning.z, 0., -solRetning.x)), b = cross(solRetning, a); float strenger = 0., ut = min(langt, 78.); foer = 1.5;
+   for (int i = 0; i < ${niva > 2 ? 30 : 16}; i++) {
+    float u = (float(i) + skjelv) / ${niva > 2 ? '30.' : '16.'}, t = 1.5 + max(ut - 1.5, 0.) * u * (.35 + .65 * u), ds = t - foer; foer = t;
+    vec3 p = cameraPosition + d * t; vec2 q = vec2(dot(p, a), dot(p, b));
+    float hull = smoothstep(.58, .74, texture2D(stoyT, q * .031 + tidU * .0004).b * .55 + texture2D(stoyT, q * .0113 + 3.1).r * .5);
+    if (hull > .01) strenger += hull * max(kaskHard(p), .3) * ds * smoothstep(34., 9., p.y - tettU.z) * smoothstep(1.5, 7., t) * exp(-t * .012);
+   }
+   L += solF * vec3(1.05, .97, .8) * (1. - exp(-strenger * .042)) * skogU * mengdeU.x * (.3 + .62 * pow(mot, 3.));
+  }
   gl_FragColor = vec4(L, T_);
  }`
     );

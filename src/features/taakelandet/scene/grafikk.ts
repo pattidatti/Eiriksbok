@@ -312,12 +312,13 @@ export class Grafikk {
         r.taakeF.value.copy(felles.lavfarge.value);
         const lav = felles.lavtaake.value;
         r.tettU.value.set(
-            (0.0006 + 0.0012 * skog + 0.0006 * lavt + H.regn * 0.0006) * (1 - under),
+            (0.0006 + 0.0008 * skog + 0.0006 * lavt + H.regn * 0.0006) * (1 - under),
             (klem(lav.x * 1.5, 0, 0.016) + 0.002 * skog * (0.4 + lavt)) * (1 - under),
             felles.jeg.value.y + 0.2,
             bland(0.34, 0.12, taake)
         );
         r.mengdeU.value.set(styrke * 1.5, kvalitet.niva > 2 ? 230 : 170);
+        r.skogU.value = under ? 0 : klem(skog * 1.15, 0, 1) * (1 - natt * 0.35);
         /* krokene */
         const p = this.paalegg.material.uniforms;
         p.aoU.value.set(

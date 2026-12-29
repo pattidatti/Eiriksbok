@@ -20,7 +20,7 @@ import { LAND, bakke, hoyde, type Land } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
-import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import { Mange, felles, kobleDis, kvalitet, rent, stoff } from './bygg';
 import { Dyrene } from './dyr';
 import { funnkrone, kronestoff } from './funnkroner';
 import { KRONER, harKrone, type Lauvtre } from './kronedotter';
@@ -245,6 +245,7 @@ void main() {
  k = mix(k, vec3(1., .68, .16), b); k = mix(k, vec3(1., .95, .68), c);
  gl_FragColor = vec4(k, a * .95);
  #include <colorspace_fragment>
+ ${kvalitet.niva > 1 ? 'gl_FragColor.rgb *= 1. + .5 * b + .5 * c;' : ''}
 }`,
     });
 const vannflatene = () => {

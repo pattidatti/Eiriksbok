@@ -2323,6 +2323,12 @@ export class Spill {
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
         Sil.alleVelg();
         this.kort.start();
+        // Snakker eleven med noen, eller ser seg i speilet, blir resten av verden myk.
+        const { vindu } = this.tavle.s;
+        this.grafikk.fokus(
+            c.distanceTo(PLASS.set(j.x, j.y + 1.2, j.z)),
+            vindu && vindu !== 'kart' ? 1 : 0
+        );
         this.grafikk.tegn(dt);
         this.kort.stopp();
     }

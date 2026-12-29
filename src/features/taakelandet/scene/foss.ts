@@ -4,7 +4,8 @@ import * as T from 'three';
 import { FASTEFORMER, formerNaer, fossAv, tjernVed, type Form, type Foss } from '../regler/former';
 import { hoyde } from '../regler/kart';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
-import { felles, kobleDis } from './bygg';
+import { felles, kobleDis, kvalitet } from './bygg';
+import { dybdeverdier, mykKant } from './grafikkbiter';
 
 const fosstoff = () => {
     const m = new T.MeshLambertMaterial({
@@ -210,20 +211,22 @@ export class Fosser {
                     lys: felles.lavfarge,
                     dis: felles.himmelDis,
                     natt: felles.natt,
+                    ...(kvalitet.niva > 1 && dybdeverdier()),
                 },
-                vertexShader: `attribute vec4 plass; uniform float tid; varying vec2 vU; varying float vA; varying float vF; varying float vL;
+                vertexShader: `attribute vec4 plass; uniform float tid; varying vec2 vU; varying float vA; varying float vF; varying float vL; varying vec2 vDyp;
  void main(){
   vF = fract(sin(dot(plass.xz, vec2(12.9898, 78.233))) * 43758.5453);
   float t = fract(tid * mix(.16, .05, smoothstep(4., 20., plass.w)) + vF * 7.);
   vec4 v = viewMatrix * vec4(plass.xyz + vec3(sin(vF * 40.) * t, t * 1.1, cos(vF * 40.) * t) * plass.w * .7, 1.);
   v.xy += position.xy * plass.w * (.45 + .75 * t);
-  vU = position.xy; vA = sin(t * 3.1416); vL = length(v.xyz);
+  vU = position.xy; vA = sin(t * 3.1416); vL = length(v.xyz); vDyp = vec2(-v.z, plass.w);
   gl_Position = projectionMatrix * v;
  }`,
-                fragmentShader: `varying vec2 vU; varying float vA; varying float vF; varying float vL; uniform sampler2D stoyT; uniform vec3 lys, dis; uniform float tid, natt;
+                fragmentShader: `varying vec2 vU; varying float vA; varying float vF; varying float vL; varying vec2 vDyp; uniform sampler2D stoyT; uniform vec3 lys, dis; uniform float tid, natt;
+ ${mykKant(kvalitet.niva)}
  void main(){
   float r = length(vU), n = texture2D(stoyT, vU * .13 + vF + vec2(0., tid * .01)).r;
-  float a = smoothstep(1., .15, r + (n - .5) * .7) * vA * .5 * smoothstep(1.5, 9., vL);
+  float a = smoothstep(1., .15, r + (n - .5) * .7) * vA * .5 * smoothstep(1.5, 9., vL) * mykKant(vDyp.x, vDyp.y * .9);
   if (a < .01) discard;
   gl_FragColor = vec4(mix(mix(vec3(1.), lys, .3 + natt * .6), dis, clamp(vL / 5000., 0., .7)), a);
  }`,
