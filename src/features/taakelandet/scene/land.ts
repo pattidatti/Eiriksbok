@@ -825,6 +825,8 @@ export class Terreng {
     private fosser: Fosser;
     private nr = 0;
     private sistX = 1e9;
+    /** Biten vi holder på med. */
+    private halv: { k: string; jobb: Generator<undefined, Bit> } | null = null;
     private sistZ = 0;
     private gruppe = new T.Group();
 
@@ -892,7 +894,8 @@ export class Terreng {
         m.renderOrder = 1;
         return m;
     }
-    private lag(x: number, z: number, s: number): Bit {
+    /** Bygger en bit, noen rader om gangen, så bildet ikke må vente på hele. */
+    private *lag(x: number, z: number, s: number): Generator<undefined, Bit> {
         const n = N + 1,
             nn = n + 2,
             d = s / N,
@@ -914,7 +917,8 @@ export class Terreng {
             skog = s >= this.skogFra;
         let lav = 1e9,
             topp = -1e9;
-        for (let j = 0; j < nn; j++)
+        for (let j = 0; j < nn; j++) {
+            if (j % 9 === 8) yield;
             for (let i = 0; i < nn; i++) {
                 const h = hoyde(x + (i - 1) * d, z + (j - 1) * d);
                 hs[j * nn + i] = h;
@@ -922,6 +926,7 @@ export class Terreng {
                 lav = Math.min(lav, h);
                 topp = Math.max(topp, h);
             }
+        }
         // Hvor mye bakken ville flyttet seg med annethvert punkt. Merkes det ikke, holder det.
         let feil = s > MINST ? 0 : 1e9;
         for (let j = 1; j <= n && feil < 1e9; j++)
@@ -940,7 +945,8 @@ export class Terreng {
                 Math.max(en(q), en(q - 1), to(q - 1), en(q - nn), to(q - nn), to(q - nn - 1)) / d;
         let vei = false;
         const skjort = 2 + s * 0.05;
-        for (let j = 0; j < n; j++)
+        for (let j = 0; j < n; j++) {
+            if (j % 5 === 0) yield;
             for (let i = 0; i < n; i++) {
                 const k = j * n + i,
                     q = (j + 1) * nn + i + 1,
@@ -982,6 +988,7 @@ export class Terreng {
                 sl[k * 4 + 3] = d > 11 ? 0 : G.vei * 255;
                 if (d < 11 && (G.vei > 0.3 || G.sand > 0.3)) vei = true;
             }
+        }
         delt.kant.forEach((k, i) => {
             const q = n * n + i;
             p[q * 3] = p[k * 3];
@@ -1120,13 +1127,21 @@ export class Terreng {
         }
         const t = performance.now();
         this.ko.sort((a, b) => a.d - b.d);
-        let bygd = 0;
+        let ute = false;
         for (const { x, z, s } of this.ko) {
-            if (bygd && performance.now() - t > ms) break;
             const k = `${x},${z},${s}`;
             if (this.biter.has(k)) continue;
-            this.biter.set(k, this.lag(x, z, s));
-            bygd++;
+            if (this.halv?.k !== k) this.halv = { k, jobb: this.lag(x, z, s) };
+            // Minst én bit av den hver gang, ellers ble den aldri ferdig.
+            do {
+                const q = this.halv.jobb.next();
+                if (q.done) {
+                    this.biter.set(k, q.value);
+                    this.halv = null;
+                }
+                ute = performance.now() - t > ms;
+            } while (this.halv && !ute);
+            if (ute) break;
         }
         if (this.biter.size > 520)
             for (const [k, b] of this.biter)

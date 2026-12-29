@@ -4,7 +4,7 @@ import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
 import { lettereBiter, solskygge } from './lettelys';
-import { Sil, synes } from './syn';
+import { Sil, synes, type Gruppe } from './syn';
 import { bladark, stoyark } from './tegninger';
 import { EMNE, eier, emneT } from './emner';
 import { GRAD, STIL, stilfarge, tall, v3 } from './stil';
@@ -974,26 +974,34 @@ export class Mange {
     tom() {
         this.m.count = 0;
     }
+    /** Svarer med om tingen kom med. */
     legg(x: number, y: number, z: number, r = 0, s: Skala = 1, rx = 0, rz = 0, farge?: T.Color) {
-        if (this.m.count >= this.maks) return;
+        if (this.m.count >= this.maks) return false;
         if (Array.isArray(s)) S.set(...s);
         else S.setScalar(s);
         if (this.radius && !synes(x, y, z, this.radius * Math.max(S.x, S.y, S.z), this.luft))
-            return;
+            return false;
         this.m.setMatrixAt(
             this.m.count,
             M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
         );
         if (farge) farge.toArray(egneFarger(this.m), this.m.count * 3);
         this.m.count++;
+        return true;
     }
-    /** Én ferdig utregnet plass fra ei liste: ting nummer `i`. */
-    en(a: Float32Array, i: number) {
+    /** Én ferdig utregnet plass fra ei liste: ting nummer `i`. `skift` er når den byttet modell (skift.ts). */
+    en(a: Float32Array, i: number, skift = 0) {
         const ut = this.m.instanceMatrix.array as Float32Array,
             o = this.m.count * 16,
             f = i * 16;
         for (let k = 0; k < 16; k++) ut[o + k] = a[f + k];
+        ut[o + 3] = skift;
         this.m.count++;
+    }
+    /** Tingen som ble lagt sist, byttet modell da (skift.ts). Over null er på vei inn, under null på vei ut. */
+    skift(tid: number) {
+        if (this.m.count)
+            (this.m.instanceMatrix.array as Float32Array)[this.m.count * 16 - 13] = tid;
     }
     /** Ferdig utregnede plasser rett inn, 16 tall per ting. */
     leggMange(a: Float32Array) {
@@ -1005,13 +1013,14 @@ export class Mange {
         );
         this.m.count += n;
     }
-    ferdig() {
+    /** `grupper` er ting som ligger samlet, som et gressrute. Da velges hele gruppa på en gang. */
+    ferdig(grupper?: Gruppe[]) {
         this.m.visible = this.m.count > 0;
-        if (!this.m.count) return this.sil?.husk();
+        if (!this.m.count) return this.sil?.husk(grupper);
         this.m.instanceMatrix.clearUpdateRanges();
         this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);
         this.m.instanceMatrix.needsUpdate = true;
         if (this.m.instanceColor!.itemSize === 3) this.m.instanceColor!.needsUpdate = true;
-        this.sil?.husk();
+        this.sil?.husk(grupper);
     }
 }
