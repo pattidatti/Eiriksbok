@@ -1,5 +1,6 @@
 import type { Hand, Kind } from './groove';
 import { KIT, type PadId } from './kit';
+import type { Source } from './storage';
 
 /* Sammenligner slagene eleven slår med slagene i rytmen. Alt er regnet i slag og millisekunder,
    uten lyd og skjerm, så det kan testes alene. */
@@ -38,6 +39,8 @@ export interface Summary {
     medianMs: number;
     /** Hvor mye slagene spriker rundt midten. Lavt tall er jevnt spill. */
     spreadMs: number;
+    /** Hvor harde spøkelsesslagene var mot de vanlige. 1 er like harde. Null uten nok slag. */
+    ghostPower: number | null;
 }
 
 export const PERFECT_MS = 50;
@@ -64,6 +67,7 @@ export class Judge {
     private extra = 0;
     private offs: Partial<Record<PadId, number[]>> = {};
     private last = new Map<PadId | null, number>();
+    private louds = { ghost: [] as number[], other: [] as number[] };
     private flamAt = -Infinity;
     private windowMs: number;
     private msPerBeat: number;
@@ -91,7 +95,7 @@ export class Judge {
     }
 
     /** Eleven slo. Null betyr at slaget ikke skal telle. */
-    hit(pad: PadId | null, beat: number): Verdict | null {
+    hit(pad: PadId | null, beat: number, loud = 1): Verdict | null {
         const now = beat * this.msPerBeat;
         const since = now - (this.last.get(pad) ?? -Infinity);
         if (since < BOUNCE_MS) return null;
@@ -123,6 +127,9 @@ export class Judge {
         const together = this.anyPad ? free.filter(({ at }) => at === best.at) : [best];
         together.forEach((note) => (note.state = word));
         (this.offs[best.pad] ??= []).push(off);
+        if (best.pad === 'snare') {
+            this.louds[best.kind === 'ghost' ? 'ghost' : 'other'].push(loud);
+        }
         this.streak += 1;
         this.longest = Math.max(this.longest, this.streak);
         return { word, offMs: off, pad: best.pad };
@@ -164,6 +171,10 @@ export class Judge {
             missed,
             medianMs,
             spreadMs: median(all.map((off) => Math.abs(off - medianMs))),
+            ghostPower:
+                this.louds.ghost.length >= 4 && this.louds.other.length >= 4
+                    ? median(this.louds.ghost) / median(this.louds.other)
+                    : null,
         };
     }
 }
@@ -173,15 +184,16 @@ export const looksLikeDelay = ({ hit, medianMs, spreadMs }: Summary) =>
     hit >= 8 && Math.abs(medianMs) > 40 && spreadMs < 22;
 
 /** Ett råd etter runden: det som hjelper mest neste gang. */
-export function advice(summary: Summary, anyPad = false): string {
-    const { hit, total, extra, missed, offs, medianMs, spreadMs, score } = summary;
+export function advice(summary: Summary, source: Source): string {
+    const anyPad = source === 'mik';
+    const { hit, total, extra, missed, offs, medianMs, spreadMs, score, ghostPower } = summary;
     if (hit === 0)
-        return 'Vi hørte ingen slag som traff. Hør rytmen først, og slå når bitene når streken.';
+        return 'Vi hørte ingen slag som traff. Hør rytmen først, og slå når skivene lander på tromma.';
     if (hit < total * 0.5) {
         return 'Det gikk litt fort. Senk farten, eller ta «Steg for steg» til hendene husker rekkefølgen.';
     }
     if (extra > total * 0.15) {
-        return `Du hadde ${extra} slag for mye. Slå bare når en bit når streken.`;
+        return `Du hadde ${extra} slag for mye. Slå bare når en skive lander.`;
     }
     const lost = Object.entries(missed).sort((a, b) => b[1] - a[1])[0] as
         [PadId, number] | undefined;
@@ -202,6 +214,10 @@ export function advice(summary: Summary, anyPad = false): string {
         return medianMs < 0
             ? 'Du ligger litt foran bandet. Pust ut, og vent på slaget.'
             : 'Du ligger litt bak bandet. Tenk på slaget før det kommer.';
+    }
+    // Bare el-trommer vet hvor hardt eleven slår.
+    if (source === 'midi' && (ghostPower ?? 0) > 0.6) {
+        return 'Rytmen sitter! Men spøkelsesslagene dine er for harde. Løft stikka bare noen centimeter.';
     }
     if (score >= 95) return 'Helt midt i takten. Bandet kan stole på deg.';
     if (spreadMs > 28)

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { ArrowRight, Gauge, RotateCcw, Turtle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Ear, Footprints, Gauge, RotateCcw, Turtle } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { advice, GOOD_MS, looksLikeDelay, type Summary } from './judge';
 import { KIT, padColor, PADS } from './kit';
+import type { Source } from './storage';
 import { nextLesson, starsAt, starSpeeds, type Lesson } from './lessons';
 
 interface ResultProps {
@@ -12,10 +14,13 @@ interface ResultProps {
     summary: Summary;
     /** Maskinen spilte noe av rytmen, så runden gir ikke stjerner. */
     helped: boolean;
-    anyPad: boolean;
+    source: Source;
     /** Farten på neste runde, når den starter av seg selv. */
     rampTo: number | null;
     onPlay: (bpm: number) => void;
+    onHear: () => void;
+    /** Mangler i konsertene, som er for lange til å tas steg for steg. */
+    onSteps?: () => void;
     onBack: () => void;
     onNext: () => void;
     onFixDelay: () => void;
@@ -63,8 +68,9 @@ function Timing({ summary, anyPad }: { summary: Summary; anyPad: boolean }) {
 }
 
 export function Result(props: ResultProps) {
-    const { lesson, bpm, summary, helped, anyPad, rampTo, onPlay, onBack, onNext, onFixDelay } =
-        props;
+    const { lesson, bpm, summary, helped, source, rampTo } = props;
+    const { onPlay, onHear, onSteps, onBack, onNext, onFixDelay } = props;
+    const anyPad = source === 'mik';
     const { passed, score, longest, medianMs } = summary;
     const stars = passed && !helped ? starsAt(lesson, bpm) : 0;
     const faster = starSpeeds(lesson).find((speed) => speed > bpm);
@@ -85,13 +91,17 @@ export function Result(props: ResultProps) {
     }, []);
 
     const title = !passed
-        ? 'Nesten!'
+        ? score >= 50
+            ? 'Nesten!'
+            : 'Vi tar den igjen'
         : helped
           ? 'Det satt!'
           : ['Bra! Prøv fortere', 'Den satt!', 'Enda bedre!', 'Full fart!'][stars];
 
     let primary: { label: string; icon: React.ReactNode; run: () => void };
-    if (!passed) {
+    if (summary.hit === 0) {
+        primary = { label: 'Hør først', icon: <Ear className="size-5" />, run: onHear };
+    } else if (!passed) {
         primary = {
             label: 'Prøv igjen',
             icon: <RotateCcw className="size-5" />,
@@ -120,15 +130,33 @@ export function Result(props: ResultProps) {
     return (
         <div className="flex flex-col gap-4">
             <div aria-live="polite">
-                <p className="text-4xl tracking-widest" aria-label={`${stars} av 3 stjerner`}>
-                    <span className="text-gul">{'★'.repeat(stars)}</span>
-                    <span className="text-white/30">{'★'.repeat(3 - stars)}</span>
+                <p
+                    role="img"
+                    aria-label={`${stars} av 3 stjerner`}
+                    className="flex gap-1 text-5xl leading-none"
+                >
+                    {[0, 1, 2].map((i) => (
+                        <motion.span
+                            key={i}
+                            initial={i < stars ? { scale: 0, rotate: -40 } : false}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{
+                                type: 'spring',
+                                stiffness: 420,
+                                damping: 16,
+                                delay: 0.15 + i * 0.16,
+                            }}
+                            className={i < stars ? 'text-gul' : 'text-white/25'}
+                        >
+                            ★
+                        </motion.span>
+                    ))}
                 </p>
-                <h2 className="text-dor text-white">{title}</h2>
+                <h2 className="mt-2 text-dor text-white">{title}</h2>
                 <p className="mt-1 text-lg leading-snug text-white">
                     {late
                         ? `Slagene dine ligger ${Math.abs(Math.round(medianMs))} tusendels sekund for ${medianMs > 0 ? 'sent' : 'tidlig'}, like mye hver gang. Da er det ofte lyden som er treg, ikke du.`
-                        : advice(summary, anyPad)}
+                        : advice(summary, source)}
                 </p>
                 {late && (
                     <button
@@ -152,7 +180,6 @@ export function Result(props: ResultProps) {
                     </div>
                 ))}
             </dl>
-            {summary.hit > 0 && <Timing summary={summary} anyPad={anyPad} />}
 
             {rampTo !== null ? (
                 <div className="flex flex-col gap-2">
@@ -194,7 +221,17 @@ export function Result(props: ResultProps) {
                                 Igjen
                             </Button>
                         )}
-                        {passed && faster && next && !helped ? (
+                        {!passed && onSteps ? (
+                            <Button
+                                size="liten"
+                                variant="lys"
+                                className="whitespace-nowrap"
+                                icon={<Footprints className="size-5" />}
+                                onClick={onSteps}
+                            >
+                                Steg for steg
+                            </Button>
+                        ) : passed && faster && next && !helped ? (
                             <Button size="liten" variant="lys" onClick={onNext}>
                                 Neste øvelse
                             </Button>
@@ -205,6 +242,16 @@ export function Result(props: ResultProps) {
                         )}
                     </div>
                 </div>
+            )}
+            {summary.hit > 0 && (
+                <details>
+                    <summary className="focus-ring cursor-pointer rounded-lg py-1 font-bold text-himmel">
+                        Se hvert slag
+                    </summary>
+                    <div className="pt-2">
+                        <Timing summary={summary} anyPad={anyPad} />
+                    </div>
+                </details>
             )}
         </div>
     );

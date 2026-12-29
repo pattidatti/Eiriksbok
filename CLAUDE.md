@@ -207,7 +207,7 @@ The app uses a manifest-driven routing system:
 /musikk/oving/rytme             Rytmetrening (Rhythm Tapper)
 /musikk/oving/gehortrening      Gehørtrening
 /musikk/gitarstudio             Gitarstudio
-/musikk/trommeskolen            Trommeskolen: øvelser fra første slag til proff, jam med band og metronom (`src/features/music/trommeskole/`). Rytmene skrives som tabulatur i `lessons.ts` (språket står øverst i `groove.ts`), bandet i `band.ts`, og rettingen av slag i `judge.ts`. Eleven spiller på tastatur, skjerm, el-trommer (MIDI) eller ekte trommer foran mikrofonen (`inputs.ts`). `practice.ts` styrer en øvelse på lydklokka, utenfor React
+/musikk/trommeskolen            Trommeskolen: øvelser fra første slag til proff, jam med band og metronom (`src/features/music/trommeskole/`). Rytmene skrives som tabulatur i `lessons.ts` (språket står øverst i `groove.ts`), bandet i `band.ts`, og rettingen av slag i `judge.ts`. Eleven spiller på tastatur, skjerm, el-trommer (MIDI) eller ekte trommer foran mikrofonen (`inputs.ts`). `practice.ts` styrer en øvelse på lydklokka, utenfor React. Scenen (`KitStage.tsx`) er trommesettet med skiver som faller rett ned på tromma eleven skal slå på, og `kitLayout.ts` bestemmer hvor alt står
 
 /oving                          Practice hub
 /oving/dagens-okt               Dagens økt (daglig repetisjon)

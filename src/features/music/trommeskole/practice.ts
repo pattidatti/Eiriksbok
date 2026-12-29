@@ -3,7 +3,16 @@ import { showHit } from './hits';
 import { hitWord, Judge, type RoundNote, type Summary } from './judge';
 import { KIT, type PadId, type Struck } from './kit';
 import { starSpeeds, starsAt, type Lesson } from './lessons';
-import { heardNow, prepare, startRound, strike, strikeNote, wake, type Round } from './sound';
+import {
+    applause,
+    heardNow,
+    prepare,
+    startRound,
+    strike,
+    strikeNote,
+    wake,
+    type Round,
+} from './sound';
 
 /* Én øvelse mens eleven holder på med den. Ligger utenfor React, fordi alt som har med tid å
    gjøre må skje på lydklokka og ikke når skjermen har tid. */
@@ -37,6 +46,8 @@ export interface PracticeSettings {
     anyPad: boolean;
     /** Eleven hører sine egne slag fra maskinen. */
     ownSound: boolean;
+    /** Taster og skjerm kjenner ikke forskjell på harde, svake og åpne slag. Da velger rytmen. */
+    shape: boolean;
 }
 
 export interface Stroke {
@@ -46,20 +57,28 @@ export interface Stroke {
     atMs: number;
 }
 
-/** Ordet som flyter opp fra tromma etter et slag. Banen tegner det. */
+/** Ordet som flyter opp fra tromma etter et slag. Scenen tegner det. */
 export interface Flash {
     pad: PadId | null;
     text: string;
     good: boolean;
     atMs: number;
+    /** Vises stort midt på scenen: «25 på rad!» */
+    big?: boolean;
 }
+
+/** Rekker som feires. */
+const MILESTONES = [10, 25, 50, 100, 200, 300];
 
 /** Runden er ferdig. `helped` er sant når maskinen spilte noe av den. */
 type RoundDone = (summary: Summary, bpm: number, helped: boolean) => void;
 
+/** Så nær et slag må eleven være for at lyden skal formes etter det. */
+const MEANT_MS = 150;
+const FLASH_KEEP_MS = 1200;
 const ROUND_BARS = 8;
 const STEP_BARS = 2;
-/** Så langt foran første slag banen står når ingenting spiller. */
+/** Så langt foran første slag vi står når ingenting spiller. */
 const REST_BEAT = -0.35;
 
 export class Practice {
@@ -133,6 +152,16 @@ export class Practice {
         return (heardNow(atMs) - this.round.startTime) / this.round.secPerBeat;
     }
 
+    /** Hvor langt runden er kommet, fra 0 til 1. */
+    progress(): number {
+        const { phase } = this.state;
+        if (phase === 'steps') {
+            return Math.max(0, this.stepBeat) / (this.lesson.groove.beats * STEP_BARS);
+        }
+        if (!this.round) return 0;
+        return Math.min(1, Math.max(0, this.beat() / this.round.beats));
+    }
+
     private rhythm(bars: number): Groove {
         return this.lesson.concert ? this.lesson.groove : repeat(this.lesson.groove, bars);
     }
@@ -202,11 +231,12 @@ export class Practice {
             band: this.lesson.band,
             getSettings: () => this.settings,
             demo: phase === 'demo',
+            ending: this.lesson.concert,
         });
         this.look();
     }
 
-    /** Banen står stille og venter til eleven har slått riktig. */
+    /** Alt står stille og venter til eleven har slått riktig. */
     async startSteps() {
         this.halt();
         const session = (this.session += 1);
@@ -278,6 +308,7 @@ export class Practice {
         const summary = judge?.summary() ?? null;
         this.halt();
         this.set({ phase: summary ? 'done' : 'idle', summary, part: null });
+        if (summary?.passed && this.lesson.concert) applause();
         if (summary) this.onDone?.(summary, bpm, helped.length > 0);
         else this.notes = this.build(this.rhythm(STEP_BARS));
     }
@@ -301,20 +332,40 @@ export class Practice {
         this.notes = this.build(this.rhythm(STEP_BARS));
     }
 
+    /** Slaget eleven mener ved å slå på denne tromma nå. */
+    private meant(struck: Struck, atMs: number): RoundNote | undefined {
+        if (struck.open || !this.running) return undefined;
+        if (this.state.phase === 'steps') {
+            return this.waiting().find(({ pad }) => pad === struck.pad);
+        }
+        const beat = this.beat(atMs);
+        const near = (MEANT_MS / 60000) * this.state.bpm;
+        return this.notes
+            .filter(({ pad, state, auto }) => pad === struck.pad && state === 'wait' && !auto)
+            .find(({ at }) => Math.abs(at - beat) < near);
+    }
+
     /** Eleven slo, uansett om det var med tast, finger, stikke eller el-trommer. */
     stroke({ struck, loud, atMs }: Stroke) {
         if (struck) {
-            if (this.settings.ownSound) void wake().then(() => strike(struck, loud));
+            const note = this.settings.shape ? this.meant(struck, atMs) : undefined;
+            if (this.settings.ownSound) {
+                void wake().then(() => (note ? strikeNote(note) : strike(struck, loud)));
+            }
             showHit({ pad: struck.pad, loud });
         }
         if (this.state.phase === 'steps') this.strokeStep(struck, atMs);
         if (this.state.phase !== 'play' || !this.judge || !this.round) return;
         const beat = this.beat(atMs) - this.settings.delayMs / 1000 / this.round.secPerBeat;
-        const verdict = this.judge.hit(struck?.pad ?? null, beat);
+        const verdict = this.judge.hit(struck?.pad ?? null, beat, loud);
         if (!verdict) return;
         if (!struck && verdict.pad) showHit({ pad: verdict.pad, loud });
         this.flash(verdict.pad, hitWord(verdict), verdict.word === 'perfect', atMs);
-        this.set({ streak: this.judge.streak });
+        const { streak } = this.judge;
+        if (streak !== this.state.streak && MILESTONES.includes(streak)) {
+            this.flash(null, `${streak} på rad!`, true, atMs, true);
+        }
+        this.set({ streak });
     }
 
     private strokeStep(struck: Struck | null, atMs: number) {
@@ -338,10 +389,8 @@ export class Practice {
         this.flash(hits[0].pad, waiting.length > hits.length ? 'Og én til' : 'Riktig!', true, atMs);
     }
 
-    private flash(pad: PadId | null, text: string, good: boolean, atMs: number) {
-        this.flashes = [
-            ...this.flashes.filter((old) => atMs - old.atMs < 700),
-            { pad, text, good, atMs },
-        ];
+    private flash(pad: PadId | null, text: string, good: boolean, atMs: number, big = false) {
+        const fresh = this.flashes.filter((old) => atMs - old.atMs < FLASH_KEEP_MS);
+        this.flashes = [...fresh, { pad, text, good, atMs, big }];
     }
 }

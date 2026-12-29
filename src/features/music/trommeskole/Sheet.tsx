@@ -5,7 +5,7 @@ import { padColor } from './kit';
 import { beamsOf, isCymbal, layoutBar, placeOf, type NoteGroup, type Rest } from './notation';
 import type { Practice } from './practice';
 
-/* Trommenotene, to og to takter. Fargen bak hvert notehode er den samme som på banen, så eleven
+/* Trommenotene, to og to takter. Fargen bak hvert notehode er den samme som på settet, så eleven
    lærer å lese mens hendene alt kan beaten. */
 
 const LEFT = 62;
@@ -300,12 +300,8 @@ function Row({ groove, row, bars, playhead }: RowProps) {
     );
 }
 
-const LOOK: Record<NoteState, { opacity: string; back: string }> = {
-    wait: { opacity: '1', back: '1' },
-    perfect: { opacity: '0.35', back: '0.4' },
-    good: { opacity: '0.35', back: '0.4' },
-    miss: { opacity: '1', back: '0' },
-};
+/** Fargen bak notehodet. Den blekner når slaget er tatt, og blir borte når det ble bom. */
+const BACK: Record<NoteState, string> = { wait: '1', perfect: '0.22', good: '0.22', miss: '0' };
 
 export function Sheet({ practice }: { practice: Practice }) {
     const { groove } = practice.lesson;
@@ -333,14 +329,13 @@ export function Sheet({ practice }: { practice: Practice }) {
                 `translate(${xOf(groove, bar % BARS_PER_ROW, inBar * groove.perBeat)} 0)`
             );
 
-            // Notene blekner når de er tatt. De eleven mistet, blir stående uten farge.
+            // Notene blekner når de er tatt. De eleven mistet, blir røde.
             root.querySelectorAll<SVGGElement>('[data-note]').forEach((head) => {
                 const state = practice.notes[Number(head.dataset.note)]?.state ?? 'wait';
                 if (head.dataset.state === state) return;
                 head.dataset.state = state;
-                const { opacity, back } = LOOK[state];
-                head.style.opacity = opacity;
-                head.querySelector('[data-back]')?.setAttribute('opacity', back);
+                head.style.color = state === 'miss' ? 'var(--color-rose-600)' : '';
+                head.querySelector('[data-back]')?.setAttribute('opacity', BACK[state]);
             });
         };
         frame = requestAnimationFrame(draw);

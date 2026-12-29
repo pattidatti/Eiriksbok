@@ -74,7 +74,7 @@ const tripletFill = groove(TRIPLETS, {
 export const LEVELS: Level[] = [
     {
         id: 1,
-        name: 'Din første beat',
+        name: 'Første beat',
         text: 'Tre trommer er nok. Etter noen minutter spiller du en ekte rockebeat.',
         lessons: [
             {
@@ -245,7 +245,7 @@ export const LEVELS: Level[] = [
                     ['Disko', groove(FOUR_8, { h: 'xoxoxoxo', s: '--x---x-', k: 'x-x-x-x-' }), 4],
                     ['Slutt', end8],
                 ]),
-                tip: 'Fire deler med hver sin beat. Banen viser hvilken del som kommer.',
+                tip: 'Fire deler med hver sin beat. Øverst ser du hvilken del du er i.',
             },
         ],
     },
@@ -482,8 +482,8 @@ export const LEVELS: Level[] = [
     },
     {
         id: 5,
-        name: 'Små slag, stor groove',
-        text: 'Funk og hiphop. De stille slagene mellom de sterke får folk til å danse.',
+        name: 'Funk og hiphop',
+        text: 'Små slag, stor groove. De stille slagene mellom de sterke får folk til å danse.',
         lessons: [
             {
                 id: 'hihat-16',
@@ -597,7 +597,7 @@ export const LEVELS: Level[] = [
     },
     {
         id: 6,
-        name: 'Swing og treere',
+        name: 'Swing',
         text: 'Hvert slag er delt i tre. Da begynner musikken å gynge.',
         lessons: [
             {

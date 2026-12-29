@@ -59,8 +59,8 @@ function Drum({
 
 /** Der navnet på hver del står. */
 const LABELS: Record<PadId, [number, number]> = {
-    crash: [150, 78],
-    hat: [92, 176],
+    crash: [96, 80],
+    hat: [112, 190],
     snare: [186, 262],
     tom1: [262, 138],
     tom2: [386, 138],
@@ -131,8 +131,8 @@ export function KitDrawing({ onStroke, showKeys, className = '' }: KitDrawingPro
             className={`block touch-none select-none ${className}`}
         >
             <g stroke={INK} strokeWidth={5} strokeLinecap="round" fill="none">
-                <path d="M150 80 V372 M150 340 L118 378 M150 340 L182 378" />
-                <path d="M92 180 V372 M92 342 L62 378 M92 342 L122 378" />
+                <path d="M66 84 V372 M66 340 L36 378 M66 340 L96 378" />
+                <path d="M112 190 V372 M112 342 L84 378 M112 342 L140 378" />
                 <path d="M518 110 L560 372 M556 344 L528 378 M556 344 L590 378" />
                 <path d="M186 290 V372 M186 344 L156 378 M186 344 L216 378" />
                 <path d="M428 300 V374 M544 300 V374" />
@@ -163,13 +163,13 @@ export function KitDrawing({ onStroke, showKeys, className = '' }: KitDrawingPro
             {part('tom2', <Drum x={386} y={140} r={60} depth={52} color={padColor('tom2')} />)}
             {part('floor', <Drum x={486} y={270} r={72} depth={66} color={padColor('floor')} />)}
             {part('snare', <Drum x={186} y={264} r={66} depth={30} color={padColor('snare')} />)}
-            {part('crash', <Cymbal x={150} y={78} r={82} tilt={-10} color={padColor('crash')} />)}
+            {part('crash', <Cymbal x={96} y={80} r={80} tilt={-10} color={padColor('crash')} />)}
             {part('ride', <Cymbal x={518} y={108} r={96} tilt={10} color={padColor('ride')} />)}
             {part(
                 'hat',
                 <>
-                    <Cymbal x={92} y={186} r={64} tilt={0} color={padColor('hat')} />
-                    <Cymbal x={92} y={174} r={64} tilt={0} color={padColor('hat')} />
+                    <Cymbal x={112} y={200} r={64} tilt={0} color={padColor('hat')} />
+                    <Cymbal x={112} y={188} r={64} tilt={0} color={padColor('hat')} />
                 </>
             )}
         </svg>

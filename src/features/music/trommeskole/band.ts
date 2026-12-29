@@ -3,7 +3,7 @@
 type Instrument = 'bass' | 'kontrabass' | 'palm' | 'elgitar' | 'gitar' | 'nylon' | 'elpiano';
 
 /** Når i takten, halvtoner over grunntonen, hvor lenge, hvor hardt. */
-type BassNote = [at: number, up: number, length: number, loud?: number];
+type BassNote = [at: number, up: number | 'ters', length: number, loud?: number];
 type Stab = [at: number, length: number, loud?: number];
 
 /** Grunntonen i bassen, og tonene akkordinstrumentet spiller (MIDI). */
@@ -201,7 +201,7 @@ export const BANDS = {
         ],
         bassLine: [
             [0, 0, 0.9],
-            [1, 4, 0.9, 0.85],
+            [1, 'ters', 0.9, 0.85],
             [2, 7, 0.9],
             [3, 6, 0.9, 0.85],
         ],
@@ -382,16 +382,40 @@ export interface BandNote {
     loud: number;
 }
 
-/** Alle tonene bandet spiller i de første `bars` taktene. */
-export function bandNotes(id: BandId, bars: number): BandNote[] {
+/** Tersen i akkorden: tre halvtoner i moll, fire i dur. */
+const thirdOf = (root: number, notes: number[]) =>
+    notes.some((pitch) => (pitch - root) % 12 === 3) &&
+    !notes.some((pitch) => (pitch - root) % 12 === 4)
+        ? 3
+        : 4;
+
+/**
+ * Alle tonene bandet spiller i de første `bars` taktene. Med `ending` lander bandet på én lang
+ * akkord i siste takt, slik en låt slutter.
+ */
+export function bandNotes(id: BandId, bars: number, ending = false): BandNote[] {
     const style: BandStyle = BANDS[id];
     return Array.from({ length: bars }, (_, bar) => {
-        const [root, ...notes] = style.chords[bar % style.chords.length];
         const from = bar * style.beats;
+        if (ending && bar === bars - 1) {
+            const [root, ...notes] = style.chords[0];
+            const length = style.beats * 0.9;
+            return [
+                { instrument: style.bass, pitch: root, at: from, length, loud: 0.55 },
+                ...notes.map((pitch) => ({
+                    instrument: style.comp,
+                    pitch,
+                    at: from,
+                    length,
+                    loud: (style.compLoud * 1.1) / Math.sqrt(notes.length),
+                })),
+            ];
+        }
+        const [root, ...notes] = style.chords[bar % style.chords.length];
         return [
             ...style.bassLine.map(([at, up, length, loud = 1]) => ({
                 instrument: style.bass,
-                pitch: root + up,
+                pitch: root + (up === 'ters' ? thirdOf(root, notes) : up),
                 at: from + at,
                 length,
                 loud: loud * 0.5,

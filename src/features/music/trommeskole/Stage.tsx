@@ -1,14 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, Settings2, Square } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Highway } from './Highway';
+import { KitStage } from './KitStage';
 import type { InputState } from './inputs';
-import { padsIn } from './groove';
 import type { Summary } from './judge';
 import { levelOf, nextLesson, starsAt, type Lesson } from './lessons';
-import { Pads } from './Pads';
-import { PlayingPanel, ReadyPanel } from './Panel';
+import { MorePanel, ReadyCard } from './Panel';
 import { Practice, type PracticeSettings, type Stroke } from './practice';
+import { Progress } from './Progress';
 import { Result } from './Result';
 import { Sheet } from './Sheet';
 import { hasOwnSound, useStrokes } from './strokes';
@@ -31,12 +30,13 @@ const settingsFrom = (saved: Saved): PracticeSettings => ({
     delayMs: delayFor(saved),
     anyPad: saved.source === 'mik',
     ownSound: hasOwnSound(saved),
+    shape: saved.source === 'tast' || saved.source === 'skjerm',
 });
 
 const RAMP_WAIT_MS = 2600;
 const MAX_OVER = 1.15;
 
-/** Øvelsen i fullskjerm: panelet til venstre, banen og trommene til høyre. */
+/** Øvelsen i fullskjerm: trommesettet fyller skjermen, og resten ligger oppå. */
 export function Stage(props: StageProps) {
     const { lesson, saved, onSaved, onPassed, onSetup, covered, input } = props;
     const navigate = useNavigate();
@@ -50,8 +50,8 @@ export function Stage(props: StageProps) {
     }, [practice, lesson, onPassed]);
     const state = useSyncExternalStore(practice.subscribe, practice.getState);
     const { phase, summary, bpm } = state;
+    const [more, setMore] = useState(false);
     const running = phase === 'demo' || phase === 'play' || phase === 'steps';
-    const anyPad = saved.source === 'mik';
 
     useEffect(() => practice.configure(settingsFrom(saved)), [practice, saved]);
     useEffect(() => () => practice.stop(), [practice]);
@@ -100,6 +100,7 @@ export function Stage(props: StageProps) {
         const listen = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 if (practice.running) practice.stop();
+                else if (more) setMore(false);
                 else navigate('/musikk/trommeskolen', { replace: true });
             }
             const onButton =
@@ -115,14 +116,14 @@ export function Stage(props: StageProps) {
         };
         window.addEventListener('keydown', listen);
         return () => window.removeEventListener('keydown', listen);
-    }, [covered, navigate, practice]);
+    }, [covered, more, navigate, practice]);
 
     const stars = starsAt(lesson, saved.best[lesson.id]);
     const level = levelOf(lesson);
     const handheld = saved.source === 'midi' || saved.source === 'mik';
     const lost = handheld && !['klar', 'venter', 'av'].includes(input.status);
-    const panel = { practice, state, saved, onSaved };
-    const opens = lesson.groove.notes.some(({ kind }) => kind === 'open');
+    const panel = { practice, state, saved };
+    const notes = saved.view === 'noter';
 
     return (
         <div className="fixed inset-0 z-40 flex flex-col bg-blekk text-white">
@@ -142,6 +143,7 @@ export function Stage(props: StageProps) {
                     {level.lessons.length}
                 </span>
                 <span
+                    role="img"
                     aria-label={`${stars} av 3 stjerner`}
                     className="hidden tracking-wider sm:inline"
                 >
@@ -149,135 +151,142 @@ export function Stage(props: StageProps) {
                     <span className="text-white/30">{'★'.repeat(3 - stars)}</span>
                 </span>
                 <div className="ml-auto flex items-center gap-2">
-                    {running && (
+                    {running ? (
                         <button
                             type="button"
                             onClick={() => practice.stop()}
-                            className="focus-ring flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-bold text-blekk lg:hidden"
+                            className="focus-ring flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-bold text-blekk"
                         >
                             <Square className="size-4 fill-current" /> Stopp
                         </button>
-                    )}
-                    <div
-                        role="group"
-                        aria-label="Visning"
-                        className={`rounded-full bg-white/12 p-1 ${running ? 'hidden lg:flex' : 'flex'}`}
-                    >
-                        {(['bane', 'noter'] as const).map((view) => (
-                            <button
-                                key={view}
-                                type="button"
-                                aria-pressed={saved.view === view}
-                                onClick={() => onSaved({ view })}
-                                className={`focus-ring min-h-9 rounded-full px-3.5 text-under font-bold ${
-                                    saved.view === view ? 'bg-white text-blekk' : 'text-white'
-                                }`}
-                            >
-                                {view === 'bane' ? 'Bane' : 'Noter'}
-                            </button>
-                        ))}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onSetup}
-                        className="focus-ring flex min-h-11 items-center gap-2 rounded-full px-2.5 font-bold hover:bg-white/12"
-                    >
-                        <Settings2 className="size-5" />
-                        <span className="sr-only xl:not-sr-only">Oppsett</span>
-                    </button>
-                </div>
-            </header>
-
-            <div className="relative flex min-h-0 flex-1">
-                <aside
-                    className={`${
-                        running ? 'hidden lg:block' : 'absolute inset-0 z-10 lg:static'
-                    } shrink-0 overflow-y-auto bg-blekk p-4 lg:w-90 lg:border-r lg:border-white/12`}
-                >
-                    {lost && (
+                    ) : (
                         <button
                             type="button"
                             onClick={onSetup}
-                            className="focus-ring mb-4 w-full rounded-xl bg-gul px-4 py-3 text-left font-bold text-blekk"
+                            className="focus-ring flex min-h-11 items-center gap-2 rounded-full px-2.5 font-bold hover:bg-white/12"
                         >
-                            {saved.source === 'midi'
-                                ? 'Vi finner ikke el-trommene. Trykk her.'
-                                : 'Vi får ikke hørt deg. Trykk her.'}
+                            <Settings2 className="size-5" />
+                            <span className="sr-only sm:not-sr-only">Oppsett</span>
                         </button>
                     )}
-                    <div className="mx-auto h-full max-w-md">
-                        {phase === 'done' && summary ? (
-                            <Result
-                                lesson={lesson}
-                                bpm={bpm}
-                                summary={summary}
-                                helped={state.helped.length > 0}
-                                anyPad={anyPad}
-                                rampTo={rampTo}
-                                onPlay={play}
-                                onBack={() => {
-                                    practice.stop();
-                                    if (summary.passed)
-                                        state.helped.forEach((id) => practice.toggleHelp(id));
-                                }}
-                                onNext={goNext}
-                                onFixDelay={() => {
-                                    onSaved({
-                                        delay: {
-                                            ...saved.delay,
-                                            [saved.source]: Math.round(
-                                                delayFor(saved) + summary.medianMs
-                                            ),
-                                        },
-                                    });
-                                    practice.stop();
-                                }}
-                            />
-                        ) : running ? (
-                            <PlayingPanel {...panel} />
-                        ) : (
-                            <ReadyPanel {...panel} />
-                        )}
-                    </div>
-                </aside>
+                </div>
+            </header>
 
-                <section className="flex min-w-0 flex-1 flex-col gap-2 p-3" aria-label="Øvelsen">
-                    <div className="relative mx-auto min-h-0 w-full max-w-5xl flex-1">
-                        {saved.view === 'bane' ? (
-                            <Highway practice={practice} />
+            <Progress practice={practice} />
+            <section className="relative flex min-h-0 flex-1 flex-col" aria-label="Øvelsen">
+                {notes && (
+                    <div className="mx-auto min-h-0 w-full max-w-5xl flex-1 p-3 pb-0">
+                        <Sheet practice={practice} />
+                    </div>
+                )}
+                <div className={notes ? 'h-[44%] shrink-0' : 'min-h-0 flex-1'}>
+                    <KitStage
+                        practice={practice}
+                        showKeys={saved.source === 'tast'}
+                        falling={!notes}
+                    />
+                </div>
+
+                {state.count !== null && (
+                    <span
+                        key={state.count}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-[8%] text-center text-[9rem] leading-none font-extrabold text-gul motion-safe:animate-pulse"
+                    >
+                        {state.count}
+                    </span>
+                )}
+                {running && (
+                    <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-end">
+                        {phase === 'play' ? (
+                            <p className="text-right" aria-hidden="true">
+                                {state.part && (
+                                    <span className="block text-lg font-extrabold text-white">
+                                        {state.part}
+                                    </span>
+                                )}
+                                <span className="block text-5xl leading-none font-extrabold text-gul tabular-nums sm:text-6xl">
+                                    {state.streak}
+                                </span>
+                                <span className="font-bold text-himmel">på rad</span>
+                            </p>
                         ) : (
-                            <Sheet practice={practice} />
-                        )}
-                        {state.count !== null && (
-                            <span
-                                key={state.count}
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 grid place-items-center text-[9rem] leading-none font-extrabold text-gul motion-safe:animate-pulse"
-                            >
-                                {state.count}
-                            </span>
-                        )}
-                        {phase === 'play' && state.streak >= 8 && (
-                            <span className="absolute top-2 right-2 rounded-full bg-gul px-3 py-1 font-extrabold text-blekk tabular-nums lg:hidden">
-                                {state.streak} på rad
-                            </span>
-                        )}
-                        {state.part && (
-                            <span className="absolute top-2 left-12 rounded-full bg-white px-3 py-1 font-extrabold text-blekk lg:hidden">
-                                {state.part}
-                            </span>
+                            <p className="max-w-60 rounded-2xl bg-white px-4 py-2 font-bold text-blekk">
+                                {phase === 'demo'
+                                    ? (state.part ?? 'Hør og se')
+                                    : 'Slå på det som lyser. Alt venter på deg.'}
+                            </p>
                         )}
                     </div>
-                    <div className="mx-auto w-full max-w-5xl">
-                        <Pads
-                            pads={padsIn(lesson.groove)}
-                            withOpen={opens}
-                            showKeys={saved.source === 'tast'}
-                            onStroke={(stroke) => practice.stroke(stroke)}
-                        />
+                )}
+
+                {!running && (
+                    <div
+                        className={`pointer-events-none absolute inset-0 z-10 flex justify-center overflow-y-auto p-3 ${
+                            phase === 'done' ? 'bg-blekk/70' : ''
+                        }`}
+                    >
+                        <div
+                            className={`pointer-events-auto ${phase === 'done' ? 'my-auto' : 'mb-auto'} w-full max-w-lg rounded-flate border border-white/15 bg-blekk p-4 shadow-2xl sm:p-5`}
+                        >
+                            {lost && (
+                                <button
+                                    type="button"
+                                    onClick={onSetup}
+                                    className="focus-ring mb-4 w-full rounded-xl bg-gul px-4 py-3 text-left font-bold text-blekk"
+                                >
+                                    {saved.source === 'midi'
+                                        ? 'Vi finner ikke el-trommene. Trykk her.'
+                                        : 'Vi får ikke hørt deg. Trykk her.'}
+                                </button>
+                            )}
+                            {phase === 'done' && summary ? (
+                                <Result
+                                    lesson={lesson}
+                                    bpm={bpm}
+                                    summary={summary}
+                                    helped={state.helped.length > 0}
+                                    source={saved.source}
+                                    rampTo={rampTo}
+                                    onPlay={play}
+                                    onHear={() => void practice.start('demo')}
+                                    onSteps={
+                                        lesson.concert
+                                            ? undefined
+                                            : () => void practice.startSteps()
+                                    }
+                                    onBack={() => {
+                                        practice.stop();
+                                        if (summary.passed)
+                                            state.helped.forEach((id) => practice.toggleHelp(id));
+                                    }}
+                                    onNext={goNext}
+                                    onFixDelay={() => {
+                                        onSaved({
+                                            delay: {
+                                                ...saved.delay,
+                                                [saved.source]: Math.round(
+                                                    delayFor(saved) + summary.medianMs
+                                                ),
+                                            },
+                                        });
+                                        practice.stop();
+                                    }}
+                                />
+                            ) : more ? (
+                                <MorePanel
+                                    {...panel}
+                                    onSaved={onSaved}
+                                    onSetup={onSetup}
+                                    onClose={() => setMore(false)}
+                                />
+                            ) : (
+                                <ReadyCard {...panel} onMore={() => setMore(true)} />
+                            )}
+                        </div>
                     </div>
-                </section>
-            </div>
+                )}
+            </section>
         </div>
     );
 }

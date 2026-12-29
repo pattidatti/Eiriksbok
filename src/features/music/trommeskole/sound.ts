@@ -181,6 +181,35 @@ export function click(heavy: boolean, when: number, out: AudioNode = getMaster()
     wave.stop(when + 0.04);
 }
 
+/** Publikum etter en konsert: et par hundre klapp som tynnes ut. */
+export function applause(): void {
+    const ctx = getContext();
+    const seconds = 3.2;
+    const buffer = ctx.createBuffer(2, ctx.sampleRate * seconds, ctx.sampleRate);
+    for (let side = 0; side < 2; side++) {
+        const data = buffer.getChannelData(side);
+        for (let clap = 0; clap < 260; clap++) {
+            const at = Math.random() ** 1.6 * (seconds - 0.1);
+            const loud = (0.25 + Math.random() * 0.75) * (1 - at / seconds);
+            const start = Math.floor(at * ctx.sampleRate);
+            const fade = ctx.sampleRate * (0.004 + Math.random() * 0.006);
+            for (let i = 0; i < fade * 6 && start + i < data.length; i++) {
+                data[start + i] += (Math.random() * 2 - 1) * loud * Math.exp(-i / fade);
+            }
+        }
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1500;
+    filter.Q.value = 0.6;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.35;
+    source.connect(filter).connect(gain).connect(getMaster());
+    source.start();
+}
+
 /* --- En runde ------------------------------------------------------------------------------ */
 
 const AHEAD_SEC = 0.16;
@@ -229,6 +258,8 @@ export interface RoundOptions {
     getSettings: () => RoundSettings;
     /** Maskinen spiller alle trommene. */
     demo?: boolean;
+    /** Bandet avslutter låta i siste takt. */
+    ending?: boolean;
 }
 
 export interface Round {
@@ -249,7 +280,7 @@ interface Booking {
 
 /** Teller inn én takt og spiller runden. `wake` og `prepare` må være ferdige. */
 export function startRound(options: RoundOptions): Round {
-    const { time, bpm, bars, notes, band, getSettings, demo } = options;
+    const { time, bpm, bars, notes, band, getSettings, demo, ending } = options;
     const bus = openBus();
     const secPerBeat = 60 / bpm;
     const countIn = time.beats;
@@ -273,7 +304,7 @@ export function startRound(options: RoundOptions): Round {
             play: (when, settings) => settings.click && click(isHeavy(beat), when, bus.out),
         });
     }
-    bandNotes(band, bars).forEach(({ at, instrument, pitch, length, loud }) =>
+    bandNotes(band, bars, ending).forEach(({ at, instrument, pitch, length, loud }) =>
         bookings.push({
             at,
             play: (when, settings) =>

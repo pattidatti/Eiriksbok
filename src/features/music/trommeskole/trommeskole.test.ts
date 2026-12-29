@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BANDS, bandNotes, type BandStyle } from './band';
 import { countWord, groove, meter, repeat, stepsPerBar } from './groove';
 import { advice, Judge, looksLikeDelay, type RoundNote } from './judge';
+import { kitLayout, slotAt } from './kitLayout';
 import { padForKey, padForMidi, PADS, KIT } from './kit';
 import { LESSONS, starsAt, starSpeeds } from './lessons';
 import { beamsOf, layoutBar } from './notation';
@@ -40,6 +41,18 @@ describe('øvelsene', () => {
                 expect(at, id).toBeLessThan(style.beats)
             );
         });
+    });
+});
+
+describe('bandet', () => {
+    it('spiller liten ters i moll og stor ters i dur', () => {
+        const bass = bandNotes('jazz', 2).filter(({ instrument }) => instrument === 'kontrabass');
+        expect(bass[1].pitch - bass[0].pitch).toBe(3);
+        expect(bass[5].pitch - bass[4].pitch).toBe(4);
+    });
+    it('lander på én lang akkord når låta slutter', () => {
+        const last = bandNotes('rock', 4, true).filter(({ at }) => at >= 12);
+        expect(new Set(last.map(({ at }) => at))).toEqual(new Set([12]));
     });
 });
 
@@ -90,7 +103,7 @@ describe('retting av slag', () => {
         judge.sweep(5);
         const summary = judge.summary();
         expect(summary).toMatchObject({ hit: 0, passed: false, missed: { kick: 2, snare: 2 } });
-        expect(advice(summary)).toContain('ingen slag');
+        expect(advice(summary, 'tast')).toContain('ingen slag');
     });
     it('teller ikke et slag som spretter to ganger', () => {
         const judge = new Judge(beat(), 600);
@@ -135,6 +148,14 @@ describe('retting av slag', () => {
         judge.hit('snare', 1);
         judge.hit('snare', 3);
         expect(judge.summary()).toMatchObject({ score: 100, total: 2 });
+    });
+    it('hører om spøkelsesslagene er for harde, men bare på el-trommer', () => {
+        const all = notes(Array.from({ length: 16 }, (_, i) => [i, 'snare']));
+        all.forEach((note, i) => (note.kind = i % 2 ? 'ghost' : 'accent'));
+        const judge = new Judge(all, 600);
+        all.forEach(({ at }) => judge.hit('snare', at, 0.9));
+        expect(advice(judge.summary(), 'midi')).toContain('for harde');
+        expect(advice(judge.summary(), 'tast')).not.toContain('for harde');
     });
     it('kjenner igjen treg lyd', () => {
         const many = notes(Array.from({ length: 16 }, (_, i) => [i, 'snare']));
@@ -214,5 +235,30 @@ describe('trommenotene', () => {
                 );
             }
         });
+    });
+});
+
+describe('scenen', () => {
+    it('gir hver tromme sin egen stripe, og alle får plass', () => {
+        for (const [width, height] of [
+            [1366, 580],
+            [780, 300],
+            [390, 720],
+        ]) {
+            const { slots } = kitLayout([...PADS], width, height, true);
+            expect(slots).toHaveLength(PADS.length);
+            slots.forEach(({ x, y, r, left, right }, i) => {
+                expect(left).toBeGreaterThanOrEqual(i ? slots[i - 1].right - 0.01 : 0);
+                expect(right).toBeLessThanOrEqual(width);
+                expect(x - r).toBeGreaterThanOrEqual(left);
+                expect(y).toBeLessThan(height);
+            });
+        }
+    });
+    it('viser bare trommene i øvelsen på telefon', () => {
+        const { slots, top } = kitLayout(['snare', 'kick'], 390, 720, true);
+        expect(slots.map(({ pad }) => pad)).toEqual(['snare', 'kick']);
+        expect(slotAt({ slots, top }, slots[1].x, slots[1].y)?.pad).toBe('kick');
+        expect(slotAt({ slots, top }, slots[1].x, 20)).toBeNull();
     });
 });

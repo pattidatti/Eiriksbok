@@ -2,40 +2,93 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Choices } from '../../../components/ui/Choices';
 import { padsIn, stepsPerBar, type Groove } from './groove';
-import { padColor } from './kit';
+import { padColor, PADS } from './kit';
+import { fallen, flatOf, kitLayout, onLane } from './kitLayout';
 import { LEVELS, levelOf, starsAt, type Lesson } from './lessons';
 
-/** Rytmen som bilde: en prikk per slag. Konserter viser hele låta. */
-function GroovePicture({ groove, whole }: { groove: Groove; whole?: boolean }) {
-    const pads = padsIn(groove);
-    const bars = whole ? groove.bars : 1;
-    const size = stepsPerBar(groove) * bars;
-    const [w, h] = [320, 116];
-    const gapX = (w - 28) / size;
-    const gapY = Math.min(26, (h - 24) / pads.length);
-    const top = h / 2 - ((pads.length - 1) * gapY) / 2;
-    const width = Math.max(1.6, Math.min(30, gapX - (whole ? 0.4 : 4)));
-    const height = Math.min(16, gapY - 4);
+const [PICTURE_W, PICTURE_H] = [1000, 430];
+
+/** Øvelsen slik den ser ut på scenen: trommene som er med lyser, og én takt faller mot dem. */
+function GroovePicture({ groove }: { groove: Groove }) {
+    const used = padsIn(groove);
+    const { slots } = kitLayout(PADS.slice(), PICTURE_W, PICTURE_H, true);
+    const size = stepsPerBar(groove);
+    // En låt begynner ofte med lite. Vis takten der det skjer mest.
+    const counts = Array.from(
+        { length: groove.bars },
+        (_, bar) => groove.notes.filter(({ step }) => Math.floor(step / size) === bar).length
+    );
+    const from = counts.indexOf(Math.max(...counts)) * size;
+    const discs = groove.notes.filter(({ step }) => step >= from && step < from + size).reverse();
     return (
         <svg
-            viewBox={`0 0 ${w} ${h}`}
+            viewBox={`0 0 ${PICTURE_W} ${PICTURE_H}`}
             className="block w-full rounded-t-bilde bg-blekk"
             aria-hidden="true"
         >
-            {groove.notes
-                .filter(({ step }) => step < size)
-                .map(({ step, pad, kind }) => (
-                    <rect
+            {slots.map((slot) => {
+                const { pad, shape, x, y, r } = slot;
+                const on = used.includes(pad);
+                const far = onLane(slot, PICTURE_W, 0);
+                const wide = r * far.scale;
+                const ry = r * flatOf(shape);
+                const color = padColor(pad);
+                return (
+                    <g key={pad} opacity={on ? 1 : 0.22}>
+                        {on && (
+                            <path
+                                d={`M${far.x - wide} ${far.y} H${far.x + wide} L${x + r} ${y} H${x - r} Z`}
+                                fill={color}
+                                opacity={0.2}
+                            />
+                        )}
+                        {shape === 'kick' ? (
+                            <circle
+                                cx={x}
+                                cy={y}
+                                r={r * 0.9}
+                                fill="white"
+                                stroke={color}
+                                strokeWidth={r * 0.2}
+                            />
+                        ) : (
+                            <>
+                                {shape === 'drum' && (
+                                    <path
+                                        d={`M${x - r} ${y} v${r * 0.6} a${r} ${ry} 0 0 0 ${2 * r} 0 v${-r * 0.6} z`}
+                                        fill={color}
+                                    />
+                                )}
+                                <ellipse
+                                    cx={x}
+                                    cy={y}
+                                    rx={r}
+                                    ry={ry}
+                                    fill={shape === 'drum' ? 'white' : color}
+                                />
+                            </>
+                        )}
+                    </g>
+                );
+            })}
+            {discs.map(({ step, pad, kind }) => {
+                const slot = slots.find((one) => one.pad === pad);
+                if (!slot) return null;
+                const { x, y, scale } = onLane(slot, PICTURE_W, fallen((step - from) / size));
+                const rx = slot.r * scale * (kind === 'ghost' ? 0.42 : 0.8);
+                return (
+                    <ellipse
                         key={`${step}-${pad}`}
-                        x={14 + step * gapX}
-                        y={top + pads.indexOf(pad) * gapY - height / 2}
-                        width={width}
-                        height={height}
-                        rx={Math.min(5, width / 2)}
+                        cx={x}
+                        cy={y}
+                        rx={rx}
+                        ry={Math.min(rx * flatOf(slot.shape), 150 / size + 3)}
                         fill={padColor(pad)}
-                        opacity={kind === 'ghost' ? 0.45 : 1}
+                        stroke="white"
+                        strokeWidth={3}
                     />
-                ))}
+                );
+            })}
         </svg>
     );
 }
@@ -89,13 +142,14 @@ export function Path({ best, next }: PathProps) {
                                         : 'border-linje hover:border-blekk'
                                 }`}
                             >
-                                <GroovePicture groove={lesson.groove} whole={lesson.concert} />
+                                <GroovePicture groove={lesson.groove} />
                                 <span className="block px-4 py-3">
                                     <span className="block text-kort text-blekk">
                                         {i + 1}. {lesson.name}
                                     </span>
                                     <span className="mt-1 flex items-center justify-between gap-2 text-under text-dempet">
                                         <span
+                                            role="img"
                                             aria-label={`${stars} av 3 stjerner`}
                                             className="text-lg tracking-wider"
                                         >
