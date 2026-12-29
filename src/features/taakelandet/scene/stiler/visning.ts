@@ -4,7 +4,7 @@ import * as T from 'three';
 import { felles } from '../bygg';
 import { Folk, nyFigur, nyRolle, type Figur } from '../figur';
 import type { Utstyr } from '../../regler/ting';
-import { streken, tegnet } from './blekk';
+import { medBlekk } from './blekk';
 import type { Stil } from './felles';
 
 export type Handling = 'staa' | 'gaa' | 'lop' | 'slaa' | 'vinke' | 'hopp';
@@ -43,6 +43,8 @@ export class Visning {
     readonly figurer = oppstilling();
     vend = 0.35;
     handling: Handling = 'staa';
+    /** Tett på de to til venstre, for å se detaljene. */
+    naer = false;
     private folk = new Map<string, Folk>();
     private naa = '';
     private sol = new T.DirectionalLight('#fff0d2', 3.1);
@@ -73,10 +75,9 @@ export class Visning {
         plate.receiveShadow = true;
         this.scene.add(plate);
     }
-    /** Med `strek` får stilen blekkstrek og harde skygger oppå formene sine. */
-    vis(stil: Stil | null, strek = false) {
-        if (stil && strek && !stil.strek)
-            stil = { ...stil, id: `${stil.id}-strek`, stoff: tegnet, strek: streken() };
+    /** Med `strek` får stilen blekkstrek og harde skygger, og med `detaljer` malte klær, metall og hår. */
+    vis(stil: Stil | null, strek = false, detaljer = false) {
+        stil &&= medBlekk(stil, strek, detaljer);
         const id = stil?.id ?? 'naa';
         if (!this.folk.has(id)) this.folk.set(id, new Folk(this.scene, false, stil));
         this.folk.get(this.naa)?.tom();
@@ -89,10 +90,11 @@ export class Visning {
         const k = this.kamera,
             f = b / h;
         k.aspect = f;
-        // Smale skjermer må lenger unna for å få med alle fire.
-        const ut = Math.max(6.6, 11.8 / f);
-        k.position.set(0, 1.15, ut);
-        k.lookAt(0, 1.02, 0);
+        // Smale skjermer må lenger unna for å få med alle.
+        const ut = this.naer ? Math.max(3.3, 5.4 / f) : Math.max(7.2, 11.8 / f),
+            x = this.naer ? -1.28 : 0;
+        k.position.set(x, this.naer ? 1.4 : 1.15, ut);
+        k.lookAt(x, this.naer ? 1.22 : 1.02, 0);
         k.updateProjectionMatrix();
     }
     steg(dt: number) {

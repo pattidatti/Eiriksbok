@@ -4,6 +4,7 @@ import type * as T from 'three';
 import { ny, type Bygg } from '../bygg';
 import { figurdeler, type Figurdel } from '../folkdeler';
 import type { Rolle, Rolledel } from '../roller';
+import { brettUt, lagFor } from './maling';
 import { kanter, samling, type Maal, type Stil } from './felles';
 
 export type Deler = Partial<Record<Figurdel, (b: Bygg) => unknown>>;
@@ -26,7 +27,8 @@ export const lagStil = (
                 )
             ),
             knekk,
-            0.14
+            0.14,
+            (k) => (k.endsWith('hode') ? 'skaut' : k)
         ),
         lant = new Map<Figurdel, T.BufferGeometry>();
     let tom: T.BufferGeometry | null = null;
@@ -34,12 +36,21 @@ export const lagStil = (
         id,
         maal,
         rolle: (r, d) => drakt(r + d),
-        del: (k) => {
-            const g = egen(k);
+        del: (k, enkel) => {
+            const g = egen(k, enkel);
             if (g) return g;
             // Skinnvesten og fuglemasken er ikke laget i de nye stilene ennå.
             if (k === 'vest1' || k === 'maske') return (tom ??= ny().geo());
-            if (!lant.has(k)) lant.set(k, kanter(figurdeler(true)[k].clone(), knekk));
+            if (!lant.has(k)) {
+                // Våpnene fra spillet får metall på det som farges.
+                const g = kanter(figurdeler(true)[k].clone(), knekk),
+                    t = g.attributes.tint;
+                brettUt(
+                    g,
+                    Array.from({ length: t.count }, (_, i) => lagFor(k, t.getX(i) > 0 ? '!' : ''))
+                );
+                lant.set(k, g);
+            }
             return lant.get(k)!;
         },
         ...mer,

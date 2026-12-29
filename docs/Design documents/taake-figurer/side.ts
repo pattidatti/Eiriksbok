@@ -16,6 +16,14 @@ const INFO: Info[] = [
         mot: 'Alle får samme kraftige kropp. Slankere folk i byen må lages for seg.',
     },
     {
+        id: 'rank',
+        navn: 'Rank',
+        hoder: '6,2',
+        kort: 'Høye, smale skikkelser i lang kjortel, med lite hode og bare to prikker til øyne.',
+        for: 'Gir en rolig og litt gåtefull stemning. Omrisset forteller hvem det er.',
+        mot: 'Føles mindre som slåssing. Kjortelen skjuler beina, så løping og klatring ser stivere ut.',
+    },
+    {
         id: 'hogd',
         navn: 'Hogd',
         hoder: '5,1',
@@ -30,14 +38,6 @@ const INFO: Info[] = [
         kort: 'Tegneserie i 3D: tykk strek rundt alt, harde skygger og skravur der det er mørkt.',
         for: 'Hører sammen med vinduene i spillet, som er tegnet med penn og blekk. Figurene skiller seg godt fra bakgrunnen.',
         mot: 'Streken gjør at alt tegnes to ganger. Svake maskiner må få figurene uten strek.',
-    },
-    {
-        id: 'rank',
-        navn: 'Rank',
-        hoder: '6,2',
-        kort: 'Høye, smale skikkelser i lang kjortel, med lite hode og bare to prikker til øyne.',
-        for: 'Gir en rolig og litt gåtefull stemning. Omrisset forteller hvem det er.',
-        mot: 'Føles mindre som slåssing. Kjortelen skjuler beina, så løping og klatring ser stivere ut.',
     },
     {
         id: 'kloss',
@@ -86,19 +86,24 @@ $('stiler').innerHTML = INFO.map(
 $('gjor').innerHTML = GJOR.map(
     ([id, navn]) => `<button id="gjor-${id}" data-gjor="${id}">${navn}</button>`
 ).join('');
-// Etter Helt kommer Helt med strek, så det går an å sammenligne.
-const BYEN = [INFO[0], { id: 'helt-strek', navn: 'Helt med blekkstrek' }, ...INFO.slice(1)];
+const BYEN = [
+    { id: 'blandet', navn: 'Helt og Rank sammen' },
+    { id: 'helt-strek-malt', navn: 'Helt med blekk og maling' },
+    { id: 'rank-strek-malt', navn: 'Rank med blekk og maling' },
+    { id: 'naa', navn: 'Slik det er nå' },
+];
 $('byen').innerHTML = BYEN.map(
     (s) =>
-        `<figure><img src="by-${s.id}.webp" alt="Torget i byen med figurer i stilen ${s.navn}" width="1440" height="810" loading="lazy"><figcaption><b>${s.navn}</b><button id="se-${s.id}" data-stil="${s.id}">Se i 3D</button></figcaption></figure>`
+        `<figure><img src="by-${s.id}.webp" alt="Torget i byen med figurer i stilen ${s.navn}" width="1440" height="810" loading="lazy"><figcaption><b>${s.navn}</b></figcaption></figure>`
 ).join('');
 
 const vis = (id: string) => {
     valgt = INFO.find((s) => s.id === id) ?? INFO[0];
     const strek = $<HTMLInputElement>('strek'),
-        fast = id === 'naa' || id === 'blekk';
-    strek.disabled = fast;
-    v?.vis(STILER[id] ?? null, strek.checked && !fast);
+        malt = $<HTMLInputElement>('malt');
+    strek.disabled = id === 'naa' || id === 'blekk';
+    malt.disabled = id === 'naa';
+    v?.vis(STILER[id] ?? null, strek.checked, malt.checked);
     v?.steg(1 / 60);
     for (const b of document.querySelectorAll<HTMLElement>('#stiler button'))
         b.setAttribute('aria-pressed', String(b.dataset.stil === id));
@@ -135,14 +140,16 @@ new IntersectionObserver(([e]) => (synlig = e.isIntersecting)).observe(scene);
 document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (b?.dataset.stil) {
-        const [id, strek] = b.dataset.stil.split('-');
-        if (b.id.startsWith('se-')) $<HTMLInputElement>('strek').checked = !!strek;
-        vis(id);
-        if (b.id.startsWith('se-'))
-            scene.scrollIntoView({ behavior: rolig ? 'auto' : 'smooth', block: 'start' });
+        vis(b.dataset.stil);
     } else if (b?.dataset.gjor) gjor(b.dataset.gjor as Handling);
 });
-$('strek').addEventListener('change', () => vis(valgt.id));
+for (const id of ['strek', 'malt']) $(id).addEventListener('change', () => vis(valgt.id));
+$('naer').addEventListener('change', (e) => {
+    if (!v) return;
+    v.naer = (e.target as HTMLInputElement).checked;
+    passe();
+    v.steg(0);
+});
 
 // Dra sidelengs for å snu figurene. Opp og ned ruller siden som vanlig.
 let drar: number | null = null;
@@ -166,7 +173,7 @@ el.addEventListener('keydown', (e) => {
 
 passe();
 vis('helt');
-gjor(rolig ? 'staa' : 'slaa');
+gjor('staa');
 let sist = 0;
 const bilde = (na: number) => {
     requestAnimationFrame(bilde);

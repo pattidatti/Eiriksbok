@@ -57,6 +57,10 @@ export class Bygg {
     private n: number[] = [];
     private c: number[] = [];
     private t: number[] = [];
+    /** Hvilket malt lag hver farge hører til, i stilene som har malte detaljer. */
+    lagFor: ((farge: string) => number) | null = null;
+    /** Laget til hvert hjørne, i samme rekkefølge som hjørnene. */
+    readonly lag: number[] = [];
 
     legg(
         geo: T.BufferGeometry,
@@ -78,7 +82,8 @@ export class Bygg {
             n = q.attributes.normal,
             // Én liten fargeforskjell per del, ikke per trekant. Da ser flatene malte ut.
             ulik = 0.95 + rnd() * 0.1;
-        let tint = 0;
+        let tint = 0,
+            lag = 0;
         for (let i = 0; i < a.count; i++) {
             this.p.push(a.getX(i), a.getY(i), a.getZ(i));
             this.n.push(n.getX(i), n.getY(i), n.getZ(i));
@@ -92,6 +97,7 @@ export class Bygg {
                               (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3
                           )
                         : farge;
+                if (this.lagFor) lag = this.lagFor(f);
                 tint = f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : 0;
                 if (tint > 0 || tint === -2) f = f.slice(1);
                 F.set(f);
@@ -99,6 +105,7 @@ export class Bygg {
             }
             this.c.push(F.r, F.g, F.b);
             this.t.push(tint);
+            if (this.lagFor) this.lag.push(lag);
         }
         geo.dispose();
         return this;

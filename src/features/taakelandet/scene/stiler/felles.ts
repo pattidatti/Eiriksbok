@@ -6,6 +6,7 @@ import { bland, klem } from '../../regler/tall';
 import { ny, type Bygg } from '../bygg';
 import type { Figurdel } from '../folkdeler';
 import type { Rolle, Rolledel } from '../roller';
+import { brettUt, lagFor } from './maling';
 
 /** Der leddene sitter, i meter. Kropp og hofte måles fra bakken, resten fra kroppen eller leddet over. */
 export type Maal = {
@@ -35,7 +36,8 @@ export type Maal = {
 export type Stil = {
     id: string;
     maal: Maal;
-    del: (k: Figurdel) => T.BufferGeometry | null;
+    /** `enkel` er utgaven til figurer et stykke unna. */
+    del: (k: Figurdel, enkel?: boolean) => T.BufferGeometry | null;
     rolle: (r: Rolle, d: Rolledel) => T.BufferGeometry | null;
     /** Endrer materialet, for eksempel til harde skygger. */
     stoff?: (m: T.MeshLambertMaterial) => void;
@@ -50,6 +52,10 @@ type Sted = Parameters<Bygg['legg']> extends [T.BufferGeometry, Farge, ...infer 
 /** Ett snitt gjennom formen: høyde, halv bredde, halv dybde, og hvor langt fram og ut til siden det ligger. */
 export type Snitt = [y: number, rx: number, rz: number, z?: number, x?: number];
 
+/** Når denne er på, får formene omtrent halvparten så mange kanter. Til figurer et stykke unna. */
+export const ENKEL = { paa: false };
+const antall = (n: number) => (ENKEL.paa && n > 6 ? Math.max(6, Math.round(n * 0.55)) : n);
+
 /** Trekker en flate rundt snittene, nedenfra og opp. `n` er antall kanter. `skarp` 1 er oval, 0.2 er nesten firkant. */
 export const loft = (
     b: Bygg,
@@ -59,6 +65,7 @@ export const loft = (
     o: { skarp?: number; vri?: number } = {},
     ...r: Sted
 ) => {
+    n = antall(n);
     const p: number[] = [],
         ix: number[] = [],
         { skarp = 1, vri = 0 } = o,
@@ -124,7 +131,9 @@ export const skall = (
     },
     ...r: Sted
 ) => {
-    const { n, rader = 4, skjev = 0 } = o,
+    const n = antall(o.n),
+        rader = ENKEL.paa ? 3 : (o.rader ?? 4),
+        skjev = o.skjev ?? 0,
         p: number[] = [],
         ix: number[] = [],
         // Der hodet er bredest. Under følger skallet hodet, over er det en rund kuppel.
@@ -216,19 +225,25 @@ export const kanter = (g: T.BufferGeometry, knekk: number) => {
 export const samling = <K extends string>(
     deler: Partial<Record<K, (b: Bygg) => unknown>>,
     knekk: number | null,
-    skygge = 0.12
+    skygge = 0.12,
+    navn: (k: K) => string = (k) => k
 ) => {
-    const ferdig = new Map<K, T.BufferGeometry>();
-    return (k: K) => {
+    const ferdig = new Map<string, T.BufferGeometry>();
+    return (k: K, enkel = false) => {
         const lag = deler[k];
         if (!lag) return null;
-        let g = ferdig.get(k);
+        const nokkel = k + (enkel ? '-' : '');
+        let g = ferdig.get(nokkel);
         if (!g) {
             const b = ny();
+            b.lagFor = (f) => lagFor(navn(k), f);
+            ENKEL.paa = enkel;
             lag(b);
+            ENKEL.paa = false;
             g = b.geo(k === 'oyne' ? 0 : skygge);
             if (knekk !== null) kanter(g, knekk);
-            ferdig.set(k, g);
+            brettUt(g, b.lag);
+            ferdig.set(nokkel, g);
         }
         return g;
     };

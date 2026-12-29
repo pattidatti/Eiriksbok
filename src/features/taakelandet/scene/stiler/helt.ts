@@ -357,7 +357,7 @@ const deler: Deler = {
             {},
             0,
             0,
-            0.225
+            0.25
         );
         loft(
             b,
@@ -417,15 +417,7 @@ const deler: Deler = {
             6,
             '!#f3d6cc'
         );
-        loft(
-            b,
-            [
-                [0.066, 0.05, 0.008, 0.148],
-                [0.08, 0.056, 0.01, 0.15],
-            ],
-            6,
-            '!#a05a52'
-        );
+        // Munnen er malt, se `maling.ts`.
         // Kinnbein.
         for (const s of [-1, 1]) {
             loft(

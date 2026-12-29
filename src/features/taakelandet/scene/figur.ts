@@ -970,7 +970,7 @@ export class Folk {
     private lag(k: Figurdel) {
         const to = ['laar', 'legg', 'overarm', 'underarm', 'haand'].includes(k),
             n = new T.InstancedMesh(
-                this.stil?.del(k) ??
+                this.stil?.del(k, this.naa === 1) ??
                     this.form(
                         () => figurdeler(this.naa === 1)[k],
                         () => glattdel(k)

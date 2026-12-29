@@ -246,7 +246,7 @@ const deler: Deler = {
             8,
             '!#e2d2d2'
         );
-        loft(b, HODE, N, '!#ffffff');
+        loft(b, HODE, N, '!#fffefe');
     },
     // To små, mørke prikker. Mer trengs ikke.
     oyne: (b) => {

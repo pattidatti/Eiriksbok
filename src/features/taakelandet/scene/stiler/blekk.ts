@@ -2,7 +2,8 @@
 
 import * as T from 'three';
 import { GULL, LAER, LAER2, LIN, forkle, kurven } from './felles2';
-import { loft, paaKropp, skall, type Maal, type Snitt } from './felles';
+import { loft, paaKropp, skall, type Maal, type Snitt, type Stil } from './felles';
+import { malt } from './maling';
 import { lagStil, type Deler, type Drakter } from './lagstil';
 import { kobleDis, type Bygg } from '../bygg';
 import { slange, toy } from '../former';
@@ -620,3 +621,18 @@ export const blekk = lagStil('blekk', maal, deler, drakter, 0.8, {
     stoff: tegnet,
     strek: streken(),
 });
+
+/** En stil med blekkstrek, malte detaljer eller begge deler oppå de samme formene. */
+export const medBlekk = (stil: Stil, strek: boolean, detaljer: boolean): Stil => {
+    const ny = strek && !stil.strek;
+    if (!ny && !detaljer) return stil;
+    return {
+        ...stil,
+        id: `${stil.id}${strek ? '-strek' : ''}${detaljer ? '-malt' : ''}`,
+        strek: ny ? streken() : stil.strek,
+        stoff: (m) => {
+            (ny ? tegnet : stil.stoff)?.(m);
+            if (detaljer) malt(m);
+        },
+    };
+};
