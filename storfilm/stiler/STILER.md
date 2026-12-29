@@ -8,7 +8,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 |---|---|---|---|---|
 | Papirteater (utbrettsbok) | godkjent, mest behagelig å se | `motor/papir.js`, `papirtegning.js` | `asatro-papir` | myter, eventyr, religion |
 | Glassmaleri | godkjent, «nydelig» | `glass.js` (`verksted()`) | `klostrene`, referansen for en hel film | middelalder, kirke, lys og tro |
-| Tegneserie i halvtone | godkjent | `tegneserie.js` | `ajax-tegneserie` | 1900-tallet, spioner, politikk |
+| Tegneserie i halvtone | godkjent | `tegneserie.js`. Raster, bobler og folk med ansikt: `filmer/watergate/verktoy.js` og `folk.js`. Barn, familier, klær fra 1970 til i dag, dør, koffert, kart, vei, tog og kyst: `filmer/innvandring/felles.js` og `folk.js` | `ajax-tegneserie`, `watergate` og `innvandring` (hele filmer) | 1900-tallet, spioner, politikk, samfunn. Rask: under 1 s per bilde i skyøkta |
 | Broderi | godkjent | `broderi.js` | `normandie-broderi`, `norgesveldet` (hel film uten klipp, med kart) | vikinger, middelalder, kart. Ta med `norgesveldet/cpu.js`, ellers kan lag falle ut hos GitHub |
 | Skyggeteater | godkjent | `skygge.js`. Lyse papirdukker med ansikt, fra fire år til gammel: `filmer/krigsbarna/barn.js` | `finnmark-skygge`, `krigsbarna` (hel film) | krig, flukt, natt. **Brukt for ofte:** ikke bruk den når en av de to siste alvorlige filmene hadde den. Den må da også se tydelig annerledes ut enn mørke figurer foran en lampe på vevd duk |
 | Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser, eventyr. Figurer og delt skjerm uten klipp: se `klipp-eventyrlinja`. Hel film med folk fra 1700-tallet, kart, hærer og farge som renner ut: `peter` (rundt 2 s per bilde hos GitHub) |
