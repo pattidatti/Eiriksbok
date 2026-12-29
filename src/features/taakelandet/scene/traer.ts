@@ -366,7 +366,11 @@ const GRANFARGE = ['#12362f', '#2f7449', '#8fbf68'],
 const granbar = (v: Vekstmodell, sti: P3[], m: Granmal, fin: boolean) => {
     const hoy = kvalitet.hoy,
         f = m.sno ? SNOFARGE : GRANFARGE,
-        n = fin ? (hoy ? m.kranser : Math.round(m.kranser * 0.72)) : Math.round(m.kranser * 0.5),
+        n = fin
+            ? hoy
+                ? m.kranser
+                : Math.round(m.kranser * 0.72)
+            : Math.round(m.kranser * (hoy ? 0.62 : 0.5)),
         topp = m.knekt ?? m.H;
     // En mørk kjerne, så du ikke ser tvers gjennom.
     for (let i = 0; i < (fin ? 4 : 3); i++) {
@@ -375,13 +379,17 @@ const granbar = (v: Vekstmodell, sti: P3[], m: Granmal, fin: boolean) => {
             c = paa(sti, y);
         v.skjort(
             y,
-            ((topp - m.y0) / (fin ? 4 : 3)) * 1.15,
+            // Den øverste er smal og kort, så kvistene i toppen synes utenpå den.
+            ((topp - m.y0) / (fin ? 4 : 3)) * (t > 0.6 && !m.knekt ? 0.86 : 1.15),
             0.06,
-            m.B * Math.pow(1 - t * (topp / m.H), 0.9) * (fin ? 0.5 : 0.62),
+            m.B *
+                Math.pow(1 - t * (topp / m.H), 0.9) *
+                (fin ? 0.5 : 0.62) *
+                (t > 0.6 && fin ? 0.66 : 1),
             6,
             i + m.H,
             '#0c2622',
-            m.sno ? '#4d6f74' : '#1b4537',
+            m.sno ? '#4d6f74' : ['#1b4537', '#20503d', '#265b43', '#2c6549'][i],
             0,
             [c[0], c[2]]
         );
@@ -391,7 +399,9 @@ const granbar = (v: Vekstmodell, sti: P3[], m: Granmal, fin: boolean) => {
             y = bland(m.y0, m.H - 0.5, t0) + (tilf() - 0.5) * 0.4;
         if (y > topp) break;
         const t = klem((y - m.y0) / (m.H - m.y0), 0, 1),
-            L = m.B * Math.pow(1 - t, 0.82) * (0.9 + 0.25 * tilf()) + 0.35,
+            L =
+                m.B * Math.pow(1 - t, 0.74) * (0.9 + 0.25 * tilf()) +
+                bland(0.32, 0.62, jevn(m.H, 5, 20)),
             antall = fin ? Math.round(bland(7, 4, t)) : t > 0.7 ? 4 : 5,
             c = paa(sti, y),
             vri = tilf() * 6;

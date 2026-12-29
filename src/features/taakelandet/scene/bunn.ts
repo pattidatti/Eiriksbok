@@ -218,7 +218,7 @@ export const blaabaer = () => {
             [0.4, 0.09, 0.16, 0.28],
             [-0.34, 0.1, -0.2, 0.3],
         ],
-        kvalitet.hoy ? 6 : 4,
+        kvalitet.niva > 1 ? 7 : kvalitet.hoy ? 5 : 4,
         ['#23502f', '#4f8a3a', '#93b84e'] as Farger,
         { kort: 0.25, celle: CE.bjork, t: 0, flat: 0.55 }
     );
@@ -463,7 +463,7 @@ export const mosepute = () => {
             [x, -r * 0.14, z],
             [1, 0.46, 1],
             (_, y) => A.set('#41702f').lerp(B.set('#a9c95a'), jevn(y, 0, r * 0.4)),
-            kvalitet.hoy && r > 0.4 ? 2 : 1,
+            kvalitet.niva > 1 && r > 0.4 ? 2 : 1,
             0
         );
     return b.geo();

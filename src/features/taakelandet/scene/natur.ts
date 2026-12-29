@@ -212,6 +212,11 @@ const HOLT: { traer: [string, number, number][]; host: boolean }[] = [
 const ANTALLFOTO = ANTALLBILDE + HOLT.length;
 const w = new Float32Array(6),
     LETT = { paa: false };
+/** Eika i Dalen, grana i Storskogen, den brente i Ildlandet eller viftetreet i Tåkelandet. */
+const kjempeform = (x: number, z: number) => {
+    landIPunkt(x, z, w);
+    return w[4] > 0.4 ? 2 : w[5] > 0.4 ? 3 : w[1] > 0.45 ? 1 : 0;
+};
 /** Samme tre ser ulikt ut der det vokser: vindbøyd furu ved havet, snø på grana i fjellet. */
 const utgave = (t: Ting, tall: number) => {
     const en = (navn: string, bare?: number[]) => {
@@ -250,7 +255,7 @@ const utgave = (t: Ting, tall: number) => {
                   ? en('ung', [1])
                   : en('ung', [0, 1, 0, 1, 2]);
         case 'gammel':
-            return GRUPPE.kjempe[0] + (w[4] > 0.4 ? 2 : w[5] > 0.4 ? 3 : w[1] > 0.45 ? 1 : 0);
+            return GRUPPE.kjempe[0] + kjempeform(t.x, t.z);
         case 'blokk':
             return en('blokk', w[4] > 0.4 ? [2] : w[5] > 0.4 ? [3] : [0, 1]);
         case 'busk':
@@ -556,6 +561,62 @@ class Bilder {
         this.m.geometry.dispose();
     }
 }
+/**
+ * De tusenvis av trærne langt unna, delt i fire felt rundt deg som vingene på ei vindmølle.
+ * De som ligger bak ryggen din, blir ikke tegnet i det hele tatt.
+ */
+class Bilderring {
+    readonly deler: Bilder[] = [];
+    private boks = [0, 1, 2, 3].map(() => new T.Box3());
+    /** Så mange ruter er det inn til hullet i midten. */
+    private inne: number;
+    constructor(til: T.Object3D, mat: T.Material, maks: number, inne: number, nr: number) {
+        this.inne = inne;
+        for (let k = 0; k < 4; k++) {
+            const b = new Bilder(til, mat, Math.ceil(maks * 0.4));
+            b.m.renderOrder = nr;
+            this.deler.push(b);
+        }
+    }
+    tom() {
+        for (const d of this.deler) d.tom();
+        for (const b of this.boks) b.makeEmpty();
+    }
+    /** Alt i ei rute, som ligger `i` og `j` ruter unna deg. */
+    legg(i: number, j: number, a: Float32Array) {
+        const n = this.inne,
+            k = j < -n && i >= -n ? 0 : i > n && j >= -n ? 1 : j > n && i <= n ? 2 : 3,
+            { min, max } = this.boks[k];
+        this.deler[k].alle(a);
+        for (let q = 0; q < a.length; q += 5) {
+            const r = a[q + 3];
+            min.set(
+                Math.min(min.x, a[q] - r),
+                Math.min(min.y, a[q + 1]),
+                Math.min(min.z, a[q + 2] - r)
+            );
+            max.set(
+                Math.max(max.x, a[q] + r),
+                Math.max(max.y, a[q + 1] + r),
+                Math.max(max.z, a[q + 2] + r)
+            );
+        }
+    }
+    ferdig() {
+        for (const d of this.deler) d.ferdig();
+    }
+    /** Kalles i hvert bilde. */
+    vis() {
+        this.deler.forEach(
+            (d, k) =>
+                (d.m.visible =
+                    d.n > 0 && (!synsfelt.klar || synsfelt.naa.intersectsBox(this.boks[k])))
+        );
+    }
+    dispose() {
+        for (const d of this.deler) d.dispose();
+    }
+}
 
 /* ---------- skyggene langt unna ---------- */
 /** Skyggekartet rekker bare et stykke. Lenger ute får hvert tre en myk flekk, så det ikke svever. */
@@ -756,8 +817,7 @@ const formAv = (t: Ting, ut: Required<Former>) => {
             y1: t.y + 3.3 * t.s,
         });
     } else if (t.slag === 'gammel') {
-        landIPunkt(t.x, t.z, w);
-        const q = KJEMPER[w[4] > 0.4 ? 'ild' : w[5] > 0.4 ? 'taake' : w[1] > 0.45 ? 'skog' : 'dal'],
+        const q = KJEMPER[(['dal', 'skog', 'ild', 'taake'] as const)[kjempeform(t.x, t.z)]],
             r = q.r * t.s * 1.1,
             hylle = t.y + q.hylle * t.s;
         ut.vegger.push(
@@ -800,8 +860,8 @@ export class Natur {
     private stubber: Mange;
     private hakkene: Mange;
     private bilderNaer: Bilder;
-    private bilderFjern: Bilder;
-    private bilderHolt: Bilder;
+    private bilderFjern: Bilderring;
+    private bilderHolt: Bilderring;
     private foto: Fotograf;
     private fjernskog: Fjernskog | null = null;
     private gress: Mange;
@@ -887,13 +947,24 @@ export class Natur {
         this.stubber = new Mange(til, bunn.stubbe(), 40, this.blad).faste(70);
         this.hakkene = new Mange(til, mod.hogghakk(), 6, this.fast, false);
         this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000]));
-        this.bilderFjern = new Bilder(til, bs, velg([8500, 24000, 34000, 44000]));
-        this.bilderHolt = new Bilder(til, bs, velg([2600, 9000, 14000, 18000]));
-        this.maksNaer = flere;
-        // Trærne tegnes før bakken, de nærmeste først. Da slipper skjermkortet å male det de skjuler.
-        [this.bilderNaer, this.bilderFjern, this.bilderHolt].forEach(
-            (b, n) => (b.m.renderOrder = -3 + n * 0.5)
+        this.bilderFjern = new Bilderring(
+            til,
+            bs,
+            velg([8500, 24000, 34000, 44000]),
+            this.naerRuter,
+            -2.5
         );
+        this.bilderHolt = new Bilderring(
+            til,
+            bs,
+            velg([2600, 9000, 14000, 18000]),
+            // Ringen av holt er rund, så hullet i midten er det største kvadratet som får plass i den.
+            Math.floor((this.fjernt + 0.5) / Math.SQRT2),
+            -2
+        );
+        this.maksNaer = flere;
+        // Trærne tegnes de nærmeste først. Da slipper skjermkortet å male det de skjuler.
+        this.bilderNaer.m.renderOrder = -3;
         const ut = this.gressRadius * GRUTE - 2,
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
             hs = bunn.hoygresstoff(ut);
@@ -1481,7 +1552,7 @@ export class Natur {
                 if (v2 > 0.42) lite('lovdekke', x, y, z, 0.8 + v * 0.7, ar);
                 if (v2 > 0.3 && v2 < 0.42 && stoy(x / 15 - 9, z / 15) > -0.05)
                     lite('mosepute', x, y, z, 0.7 + v * 1.1, ar);
-                if (v2 < 0.007) lite('stokk', x, y, z, 0.8 + v, ar);
+                if (v2 < 0.007 && br < 0.26) lite('stokk', x, y, z, 0.8 + v, ar);
                 else if (v2 < 0.05) lite('sopp', x, y, z, st * (v < 0.15 ? 2 : 1.1), ar);
                 else if (v2 < 0.075) lite('smaastein', x, y - br * 0.45, z, st * 1.4, ar);
                 else if (felt > 0.02 && v < 0.35 + felt)
@@ -1849,7 +1920,7 @@ export class Natur {
         if (k !== this.her || this.mangler) {
             this.nr++;
             const t = performance.now(),
-                fjern: Rute[] = [];
+                fjern: [number, number, Rute][] = [];
             let mangler = false;
             for (let d = 0; d <= this.fjernt; d++)
                 for (let j = -d; j <= d; j++)
@@ -1865,12 +1936,12 @@ export class Natur {
                             continue;
                         }
                         const r = this.hent(i0 + i, j0 + j);
-                        if (d > this.naerRuter) fjern.push(r);
+                        if (d > this.naerRuter) fjern.push([i, j, r]);
                     }
             this.mangler = mangler;
             this.her = k;
             this.bilderFjern.tom();
-            for (const r of fjern) this.bilderFjern.alle(r.fjern);
+            for (const [i, j, r] of fjern) this.bilderFjern.legg(i, j, r.fjern);
             this.bilderFjern.ferdig();
             this.valgt.x = 1e9;
             this.leggFormer(i0, j0);
@@ -1883,14 +1954,21 @@ export class Natur {
             this.fjernt,
             [20, 44, 56, 64][this.niva],
             ANTALLBILDE,
-            this.lagHolt()
+            this.lagHolt(),
+            (x, z) => {
+                const a = GRUPPE.kjempe[0] + kjempeform(x, z);
+                this.klar(a);
+                return [a, this.foto.hoyder[a]];
+            }
         );
         const holt = this.mangler ? null : this.fjernskog.oppdater(i0, j0, ms * 0.5);
         if (holt) {
             this.bilderHolt.tom();
-            for (const a of holt) this.bilderHolt.alle(a);
+            for (const [i, j, a] of holt) this.bilderHolt.legg(i, j, a);
             this.bilderHolt.ferdig();
         }
+        this.bilderFjern.vis();
+        this.bilderHolt.vis();
     }
     dispose() {
         for (const m of [
