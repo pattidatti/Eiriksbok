@@ -57,7 +57,7 @@ Nyskrevet musikk, 76 slag i minuttet: en liten melodi på harpe og fele for de t
 
 ## Porter og kontroll
 
-@PORTER@
+Alle er grønne på den ferdige videoen: 546 ord, 258 sekunder, 85 % tale, 3 pauser på minst tre sekunder, 0 harde klipp, bevegelse 4,0 mens stemmen snakker (minst 1,5), noe tydelig skjer i 93 % av replikkene, ingen svarte eller hvite bilder, og 0,6 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 129 bilder ga største avvik 5,0 (grensen er 18).
 
 Jeg har sett hele den første ferdige videoen med ett bilde i sekundet. **Den hadde en feil portene ikke så:** flyktningene byttet klær midt i scenen, fordi flere folk delte lagret tegning. Det er rettet, og de seks bitene det gjaldt, er rendret og sett på nytt.
 
@@ -67,7 +67,7 @@ Jeg har sett hele den første ferdige videoen med ett bilde i sekundet. **Den ha
 |---|---|
 | Fra start til første rendring | 15.31 til 16.05 UTC |
 | Første kjøring hos GitHub, medregnet lyd og montering | 31 minutter |
-| Andre kjøring (6 av 48 biter) | @TID@ |
+| Andre kjøring (6 av 48 biter) | 10 minutter |
 | Et bilde i 1080p i skyøkta | 1,9 til 2,0 sekunder. Målet er under 1,5 |
 | Et bilde i 1080p hos GitHub | 1,4 til 2,0 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
 

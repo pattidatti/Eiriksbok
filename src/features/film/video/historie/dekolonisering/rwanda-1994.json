@@ -1,0 +1,38 @@
+{
+  "film": "rwanda",
+  "tittel": "Folkemordet i Rwanda: ordet på kortet",
+  "kilde": "/historie/dekolonisering/rwanda-1994",
+  "varighet": 258.44,
+  "laget": "2026-12-29T16:51:45Z",
+  "utgave": "3aea6bc71451",
+  "kapitler": [
+    {
+      "navn": "Ordet på kortet",
+      "start": 0
+    },
+    {
+      "navn": "Én ås, mange naboer",
+      "start": 33.5
+    },
+    {
+      "navn": "Pennen",
+      "start": 66.7
+    },
+    {
+      "navn": "Makten snur",
+      "start": 113.1
+    },
+    {
+      "navn": "Hundre dager",
+      "start": 147.5
+    },
+    {
+      "navn": "De som visste det",
+      "start": 191.3
+    },
+    {
+      "navn": "Etterpå",
+      "start": 227.5
+    }
+  ]
+}
