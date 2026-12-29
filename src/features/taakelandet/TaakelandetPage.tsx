@@ -148,8 +148,8 @@ export function TaakelandetPage() {
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settKlar(true);
             settBla(true);
-            const ikon = await ikoner();
-            if (!borte) settSpill({ s, ikon });
+            const den = s;
+            await ikoner((ikon) => !borte && settSpill({ s: den, ikon }));
         };
         void begynn();
         window.addEventListener('pagehide', lagre);
