@@ -56,8 +56,8 @@
     color: var(--blekklys);
     font-size: 1em;
 }
-.taake-pause .fare {
-    margin-top: 1.4em;
+.taake-forfra button {
+    margin: 0.4em 0.6em 0 0;
 }
 .taake-brytere {
     display: grid;
