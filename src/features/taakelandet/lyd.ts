@@ -5,6 +5,7 @@
 
 import PLAN from './lydplan.json';
 import { klem } from './regler/tall';
+import { rist } from './telefon';
 
 type Fil = keyof typeof PLAN;
 type Sus = 'bandpass' | 'lowpass' | 'highpass';
@@ -601,6 +602,7 @@ const opptak = (navn: Lyden, v: number, n?: number): boolean => {
     );
 };
 export const lyd = (navn: Lyden, v = 1, n?: number) => {
+    rist(navn, v);
     if (!ac || av || v < 0.03 || ac.state !== 'running') return;
     const t = ac.currentTime;
     if (t - (sist[navn] ?? -1) < 0.045) return;

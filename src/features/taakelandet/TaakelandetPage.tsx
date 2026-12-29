@@ -16,6 +16,7 @@ import {
 } from './lagring';
 import { Nett, kobleTil, type Kontakt } from './nett/nett';
 import { stoppLyd } from './lyd';
+import { fyllVedForsteTrykk, holdVaaken } from './telefon';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
 import { ikoner } from './scene/ikoner';
@@ -77,13 +78,18 @@ type Funn = Awaited<ReturnType<typeof finnFram>> & {
 export function TaakelandetPage() {
     const { setHideHeader } = useLayout();
     const lerret = useRef<HTMLCanvasElement>(null),
-        overlegg = useRef<HTMLDivElement>(null);
+        overlegg = useRef<HTMLDivElement>(null),
+        side = useRef<HTMLDivElement>(null);
     const [spill, settSpill] = useState<{ s: Spill; ikon: Record<string, string> } | null>(null),
         [feil, settFeil] = useState(false);
     useEffect(() => {
         setHideHeader(true);
         return () => setHideHeader(false);
     }, [setHideHeader]);
+    useEffect(() => {
+        const slipp = [holdVaaken(), fyllVedForsteTrykk(side.current!)];
+        return () => slipp.forEach((f) => f());
+    }, []);
     useEffect(() => {
         let s: Spill | null = null,
             borte = false;
@@ -135,7 +141,7 @@ export function TaakelandetPage() {
         };
     }, []);
     return (
-        <div className="taake">
+        <div className="taake" ref={side}>
             <canvas ref={lerret} className="verden" />
             <div ref={overlegg} className="taake-overlegg" />
             {spill && (

@@ -1,9 +1,10 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { FERDIKON, useSpill } from './brukspill';
 import { lagreBilde, lagreLydvalg } from './lagring';
+import { byttSkjerm, erFull, kanFylle, kanRiste, settRist } from './telefon';
 import { demp, dempMusikk, lyd } from './lyd';
 import { HULER } from './regler/huler';
 import { LITT, belonninger } from './regler/evner';
@@ -606,7 +607,14 @@ const Rykter = ({ s }: { s: Spill }) => {
 };
 const Meny = ({ s }: Felles) => {
     const [sikker, settSikker] = useState(false),
-        t = useSpill(s);
+        [full, settFull] = useState(erFull),
+        t = useSpill(s),
+        lydvalg = { demp: t.demp, utenMusikk: t.utenMusikk, utenRist: t.utenRist };
+    useEffect(() => {
+        const l = () => settFull(erFull());
+        document.addEventListener('fullscreenchange', l);
+        return () => document.removeEventListener('fullscreenchange', l);
+    }, []);
     return (
         <Ramme
             s={s}
@@ -653,7 +661,7 @@ const Meny = ({ s }: Felles) => {
                     onClick={() => {
                         demp(!t.demp);
                         s.tavle.sett({ demp: !t.demp });
-                        lagreLydvalg({ demp: !t.demp, utenMusikk: t.utenMusikk });
+                        lagreLydvalg({ ...lydvalg, demp: !t.demp });
                     }}
                 >
                     {t.demp ? 'Slå på lyden' : 'Slå av lyden'}
@@ -664,10 +672,27 @@ const Meny = ({ s }: Felles) => {
                         onClick={() => {
                             dempMusikk(!t.utenMusikk);
                             s.tavle.sett({ utenMusikk: !t.utenMusikk });
-                            lagreLydvalg({ demp: t.demp, utenMusikk: !t.utenMusikk });
+                            lagreLydvalg({ ...lydvalg, utenMusikk: !t.utenMusikk });
                         }}
                     >
                         {t.utenMusikk ? 'Slå på musikken' : 'Slå av musikken'}
+                    </button>
+                )}
+                {kanRiste() && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            settRist(t.utenRist);
+                            s.tavle.sett({ utenRist: !t.utenRist });
+                            lagreLydvalg({ ...lydvalg, utenRist: !t.utenRist });
+                        }}
+                    >
+                        {t.utenRist ? 'Slå på risting' : 'Slå av risting'}
+                    </button>
+                )}
+                {kanFylle() && (
+                    <button type="button" onClick={() => void byttSkjerm()}>
+                        {full ? 'Vanlig skjerm' : 'Full skjerm'}
                     </button>
                 )}
                 <button

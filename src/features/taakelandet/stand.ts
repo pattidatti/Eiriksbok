@@ -45,6 +45,8 @@ export type Stand = {
     klar: boolean;
     demp: boolean;
     utenMusikk: boolean;
+    /** Telefonen skal ikke riste. */
+    utenRist: boolean;
     /** En kort forklaring på hvorfor noe ikke går. */
     tips: string;
     /** Det du holder på å bygge. */
