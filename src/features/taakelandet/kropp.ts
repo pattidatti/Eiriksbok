@@ -434,8 +434,10 @@ export class Kropp {
             const l = Math.hypot(dx, dz) || 1,
                 h0 = bakke(j.x, j.z),
                 foran = bakke(j.x + (dx / l) * 0.9, j.z + (dz / l) * 0.9),
-                stigning = (foran - Math.max(j.y, h0)) / 0.9;
-            if (stigning > BRATT) {
+                // På øya hopper du deg ikke oppover berget. Det er for bratt til veien rundt er åpen.
+                oya = paaOya(s.sp),
+                stigning = (foran - (oya ? h0 : Math.max(j.y, h0))) / 0.9;
+            if (stigning > (oya ? 1 : BRATT)) {
                 ut.bakke = true;
                 // Gli langs berget i stedet for å stå bom fast.
                 const g = this.helling(j.x, j.z),
@@ -516,7 +518,7 @@ export class Kropp {
         if (g.m < 1.35) return;
         const opp = q.l > 0.2 ? (q.x * g.x + q.z * g.z) / g.m : 0;
         // Presser du oppover, står du støtt til du har fått tak.
-        if (opp > 0.6 && !this.slapp && !this.slaass) {
+        if (opp > 0.6 && !this.slapp && !this.slaass && !paaOya(s.sp)) {
             this.v.x *= 1 - Math.min(1, dt * 12);
             this.v.z *= 1 - Math.min(1, dt * 12);
             return;

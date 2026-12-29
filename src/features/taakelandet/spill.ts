@@ -746,16 +746,16 @@ export class Spill {
             // Fra havet, forbi det gamle fyret og lavt over bølgene inn mot stranda, der du ligger.
             K.fly(
                 [
-                    [OYA.x - 175, 58, OYA.z + 175],
-                    [OYA.x - 128, 30, OYA.z + 128],
-                    [OYA.x - 52, 7, OYA.z + 150],
-                    [j.x - 4, j.y + 3, j.z + 12],
+                    [OYA.x - 78, 46, OYA.z + 246],
+                    [OYA.x - 60, 20, OYA.z + 212],
+                    [OYA.x + 6, 4, OYA.z + 176],
+                    [j.x + 1, j.y + 2.4, j.z + 18],
                 ],
                 [
-                    [OYA.x + 6, 6, OYA.z - 10],
-                    [OYA.x, 8, OYA.z + 10],
-                    [j.x + 4, j.y + 4, j.z - 30],
-                    [j.x, j.y + 0.6, j.z - 2],
+                    [OYA.x - 42, 2, OYA.z + 40],
+                    [OYA.x - 20, 8, OYA.z + 40],
+                    [j.x + 2, j.y + 3, j.z - 30],
+                    [j.x + 1, j.y + 1, j.z - 6],
                 ],
                 8.5,
                 true

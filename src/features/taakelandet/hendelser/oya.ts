@@ -735,10 +735,10 @@ export class Oya {
         if (!this.har('oy:ras'))
             for (const k of [-1, 1])
                 vegger.push({
-                    ...paa(SKAR + k * 6.6, -30),
+                    ...paa(SKAR + k * 6.3, -30),
                     r: 0,
-                    hl: 2.2,
-                    hb: 4.5,
+                    hl: 2.6,
+                    hb: 5,
                     y1: 13,
                     glatt: true,
                 });

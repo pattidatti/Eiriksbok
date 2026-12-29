@@ -106,15 +106,18 @@ export const oyhoyde = (x: number, z: number): number | null => {
     if (fyr < 44) topp = bland(20, topp, jevn(fyr, 6, 42));
     // Ryggen stenger tvers over øya. Bare i skaret er det en vei.
     const rygg = Math.abs(v - ryggen(u));
+    let berg = 0;
     if (rygg < 15) {
-        const skar = jevn(Math.abs(u - SKAR), 2.4, 8),
-            h = 11.5 + 3.4 * stoy(u / 17 + 8, v / 23) + 1.4 * stoy(u / 6, v / 6);
-        topp += skar * h * (1 - jevn(rygg + 1.1 * stoy(u / 5 + 2, v / 5), 3.2, 12.5));
+        const skar = jevn(Math.abs(u - SKAR), 2.6, 6.8),
+            // Aldri så lav at noen kan gå over.
+            h = Math.max(9.6, 11.5 + 3.4 * stoy(u / 17 + 8, v / 23)) + 1.4 * stoy(u / 6, v / 6);
+        berg = skar * h * (1 - jevn(rygg + 1.1 * stoy(u / 5 + 2, v / 5), 3.2, 12.5));
     }
-    // Ut mot havet: ei slak strand, eller et stup.
+    // Ut mot havet: ei slak strand, eller et stup. Berget i ryggen går rett ut i sjøen.
     const slak = inn < 0 ? Math.max(-9, inn * 0.14) : topp * (1 - Math.exp((-0.105 * inn) / topp)),
-        bratt = bland(-6, topp, jevn(inn + 1.6 * stoy(u / 7, v / 7 + 4), -4.5, 4.5));
-    let h = bland(bratt, slak, strand);
+        ut = jevn(inn + 1.6 * stoy(u / 7, v / 7 + 4), -4.5, 4.5),
+        bratt = bland(-6, topp, ut);
+    let h = bland(bratt, slak, strand) + berg * ut;
     // Sundet. Sørsida er slak, og på nordsida er det berg rett opp.
     const s = v - sundet(u);
     if (s < 17 && s > -10)
