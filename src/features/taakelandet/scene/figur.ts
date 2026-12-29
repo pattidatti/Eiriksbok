@@ -494,7 +494,8 @@ const stilling = (f: Figur, t: number) => {
             Z.se *= 0.4;
         }
     }
-    if (f.gjor && !(f.rolle && f.gjor === 'prate')) syssel(f, t, u);
+    if (f.rolle && f.gjor === 'vinke' && ROLLER[f.rolle].vink) hilse(f, t, u);
+    else if (f.gjor && !(f.rolle && f.gjor === 'prate')) syssel(f, t, u);
     if (f.spiser > 0) {
         const s = Math.min(1, f.spiser * 6, (1 - Math.min(1, f.spiser)) * 8 + 0.2),
             tygg = Math.sin(t * 17);
@@ -765,6 +766,19 @@ const stilling = (f: Figur, t: number) => {
             }),
             f.ned
         );
+};
+/** De som har noe i høyre hånd, vinker med den venstre, eller nikker og bukker litt. */
+const hilse = (f: Figur, t: number, u: number) => {
+    const s = Math.sin(t * 8 + u);
+    if (ROLLER[f.rolle!].vink === 'venstre')
+        mot(p({ vs: -2.9, vr: 0, vu: 0.25 + s * 0.32, va: -0.35 + s * 0.2, nikk: -0.05 }), 1);
+    else {
+        const b = 0.5 + 0.5 * Math.sin(t * 4.2 + u);
+        Z.boy += 0.13 * b;
+        Z.nikk += 0.16 * b;
+        Z.senk += 0.02 * b;
+        Z.se = 0;
+    }
 };
 /** Folk i byen har noe å gjøre på. */
 const syssel = (f: Figur, t: number, u: number) => {

@@ -25,6 +25,8 @@ type Beskrivelse = Utseende & {
     stor?: number;
     /** Hvordan armene og hodet holdes når personen står og har noe i hendene. */
     pose: Partial<Stilling>;
+    /** Hånda de vinker med. Har de noe i begge hendene, nikker de i stedet. */
+    vink?: 'venstre' | 'nikk';
     deler: Partial<Record<Rolledel, (b: Bygg) => unknown>>;
 };
 type V3 = [number, number, number];
@@ -363,6 +365,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.05,
             nikk: 0.02,
         },
+        vink: 'nikk',
         deler: {
             hode: (b) => {
                 for (const s of [-1, 1]) {
@@ -507,6 +510,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.55,
             nikk: -0.04,
         },
+        vink: 'venstre',
         deler: {
             bryst: (b) => {
                 forkle(b, LIN, LIN2);
@@ -928,6 +932,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.5,
             nikk: -0.02,
         },
+        vink: 'venstre',
         deler: {
             bak: (b) => {
                 // Hesten titter fram over skulderen.
@@ -1191,6 +1196,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.5,
             nikk: 0,
         },
+        vink: 'venstre',
         deler: {
             hode: (b) => {
                 skaut(b, '#8c3a34', null, 1.5, -0.42);
@@ -1262,6 +1268,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.15,
             nikk: 0.02,
         },
+        vink: 'nikk',
         deler: {
             hode: (b) => {
                 // Hårbånd med knute, og leire på kinnet.
