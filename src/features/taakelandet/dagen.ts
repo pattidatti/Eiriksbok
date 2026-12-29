@@ -12,6 +12,7 @@ import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
 import { igang, proven } from './regler/prover';
+import { solfart } from './regler/rolig';
 import { LYSENE, gjor } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
@@ -40,6 +41,8 @@ export class Dagen {
     /** Bålene du har tent selv i dag. */
     private baal: (Baal & { tent: number })[] = [];
     private stille = 0;
+    /** Så lenge sola har ventet på deg i dag. */
+    private holdt = 0;
     /** Du har lagt deg den første kvelden, og mørket faller mens du ligger der. */
     private legger = 0;
     private ventet = 0;
@@ -356,6 +359,8 @@ export class Dagen {
     steg(dt: number) {
         const { s } = this;
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
+        s.himmel.fart = solfart(s.sp, s.himmel.klokke, this.holdt);
+        if (s.himmel.fart < 1) this.holdt += dt;
         // Teller dagene: en ny begynner når sola står opp, også når du sov deg fram til den.
         const siden5 = (s.himmel.klokke + 19) % 24;
         if (siden5 < this.siden5 - 1) gjor(s.sp, 'dager');
