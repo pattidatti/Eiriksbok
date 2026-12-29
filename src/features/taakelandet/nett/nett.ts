@@ -155,6 +155,7 @@ export class Nett {
             j = s.jeg,
             na = s.naa;
         this.andre.steg(dt);
+        this.gjorPlass(dt);
         if (this.spor && this.spor.til < na) {
             this.spor = null;
             s.tavle.endret();
@@ -190,6 +191,21 @@ export class Nett {
         if (this.sidenLagring > LAGREHVERT) return this.lagre();
         const vent = this.haster ? (this.naer ? this.takt * 0.85 : 0.12) : this.naer ? 0.8 : 4;
         if (na - this.sist > vent) this.send();
+    }
+    /** Står to elever inni hverandre, glir de fra hverandre. Den som går, kommer alltid forbi. */
+    private gjorPlass(dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            a = s.farten < 0.3 && !s.nede && this.andre.naermest(0.85);
+        if (!a) return;
+        const dx = j.x - a.f.x,
+            dz = j.z - a.f.z,
+            l = Math.hypot(dx, dz),
+            // Nøyaktig samme sted: tallene bestemmer hvem som går hvilken vei.
+            v = this.id > a.id ? 0 : Math.PI;
+        j.x += (l > 0.05 ? dx / l : Math.sin(v + 1)) * dt;
+        j.z += (l > 0.05 ? dz / l : Math.cos(v + 1)) * dt;
+        s.kolliderer(j, 0.35);
     }
     /* ---------- det tjeneren sier ---------- */
     private ut(u: Ut) {

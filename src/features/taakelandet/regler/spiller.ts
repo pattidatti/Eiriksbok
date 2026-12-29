@@ -54,8 +54,9 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         teig: null,
         oppdrag: null,
         skjote: false,
-        x: 2,
-        z: 15,
+        // Sør på torget, men ikke oppå hverandre når en hel klasse begynner samtidig.
+        x: -4 + ((utseende * 0.618) % 1) * 10,
+        z: 12 + ((utseende * 0.755) % 1) * 7,
     };
     s.liv = maksLiv(s);
     return s;
