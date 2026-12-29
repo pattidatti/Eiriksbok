@@ -997,7 +997,8 @@ export class Tjener {
                 (q.bo && har.has(q.bo)) ||
                 !nummer(q.x) ||
                 !nummer(q.z) ||
-                Math.hypot(q.x - j.x, q.z - j.z) > 260
+                // Hula er lang. Kjempa bor over 300 meter fra inngangen, og skal med.
+                Math.hypot(q.x - j.x, q.z - j.z) > (f.hule ? 800 : 260)
             )
                 continue;
             const k = nyttKryp(q.dyr, q.x, q.z, klem(q.styrke, 0.5, 8), this.nr++);

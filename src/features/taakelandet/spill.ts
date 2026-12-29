@@ -1599,6 +1599,14 @@ export class Spill {
         this.sp.gjort.slaatt = Math.max(0, (this.sp.gjort.slaatt ?? 1) - 1);
         this.nederlag.n = 0;
         this.tavle.sett({ fall: null });
+        // Falt sekken din ut, tar du den på deg igjen. I Tåkelandet kan en annen ha vært raskere.
+        const ved = (q: { x: number; z: number }) =>
+                Math.hypot(q.x - this.jeg.x, q.z - this.jeg.z) < 3,
+            fro = this.hule?.h.fro ?? 0,
+            min = this.hauger.find((q) => q.mistet && q.hule === fro && ved(q)),
+            iTaaka = !this.hule && [...(this.nett?.hauger.values() ?? [])].find(ved);
+        if (min) this.taHaug(min);
+        else if (iTaaka) this.nett!.si(['ta', iTaaka.id], true);
         this.tavle.endret();
     }
     private mistet = false;

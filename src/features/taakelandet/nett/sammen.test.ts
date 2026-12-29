@@ -172,6 +172,20 @@ describe('huler med to', () => {
         kjor(t, 1);
         return { t, a, b, p, H };
     };
+    it('tar med alle som bor der når dere går inn sammen, også kjempa innerst', () => {
+        for (const fro of [1, 2, 3, 4, 5]) {
+            const { t } = ny(),
+                a = elev(t, 1),
+                b = elev(t, 2),
+                alle = beboere(lagHule(fro));
+            for (const e of [a, b]) e.si(['hule', fro], ['p', 0, 2, 0, 0, 0]);
+            kjor(t, 1);
+            svar(a, alle);
+            kjor(t, 1);
+            expect(hulene(t)[0].liste).toHaveLength(alle.length);
+            expect(hulene(t)[0].liste.some((k) => k.dyr === 'kjempe')).toBe(true);
+        }
+    });
     it('lar den som falt, komme tilbake til den som slåss videre', () => {
         const { t, a, b, p } = inne(),
             for_ = kryp(a).map((k) => k.id);

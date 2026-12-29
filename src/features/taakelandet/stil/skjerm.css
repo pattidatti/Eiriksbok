@@ -877,6 +877,10 @@
 .kamp .taake-bruk {
     bottom: calc(var(--b) + 10em);
 }
+/* Rådet ligger over navnet på kjempa, ikke oppå det. */
+.kamp .taake-vink {
+    bottom: calc(var(--b) + 11em);
+}
 .taake-sjef strong {
     font-family: 'IM Fell English', serif;
     font-size: 1.9em;
@@ -1149,6 +1153,20 @@
     background: radial-gradient(circle, #100b11cc 20%, #100b11f2 75%);
     text-align: center;
     animation: taake-inn 0.8s both;
+}
+/* Er en venn på vei, skal du se hen komme. */
+.taake-falt.venter {
+    place-content: start center;
+    padding-top: calc(var(--t, 1em) + 6vh);
+    background: linear-gradient(#100b11e6, #100b1199 45%, #100b1100 70%);
+}
+.taake-falt.venter .bilde {
+    display: none;
+}
+.taake-falt .hjelp {
+    color: #f5d48c;
+    font-size: 1.5em;
+    font-weight: 800;
 }
 .taake-falt .bilde {
     width: min(26em, 84vw);

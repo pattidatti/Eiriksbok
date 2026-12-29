@@ -24,6 +24,8 @@ export type Annen = {
     /** Meter til en venn langt unna, skrevet ved siden av navnet. */
     langt: number;
     boble: number;
+    /** Så lenge eleven har stått stille. */
+    stille: number;
 };
 const P = new T.Vector3(),
     /** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
@@ -77,6 +79,7 @@ export class Andre {
             lapp: this.nyLapp(navn || 'Ukjent'),
             langt: 0,
             boble: 0,
+            stille: 0,
         });
     }
     private skrivNavn(a: Annen) {
@@ -183,8 +186,20 @@ export class Andre {
             if (f.slag >= 0 && (f.slag += dt / 0.42) >= 1) f.slag = -1;
             a.boble -= dt;
             if (a.boble < VINKET && f.gjor === 'vinke') f.gjor = null;
+            this.sitter(a, dt);
             drei(f, dt, 12);
         }
+    }
+    /** Den som er i ro ved et bål, setter seg, akkurat som du gjør selv. */
+    private sitter(a: Annen, dt: number) {
+        const { f } = a;
+        a.stille = a.fart < 0.2 && f.slag < 0 && !(a.flagg & FLAGG.nede) ? a.stille + dt : 0;
+        const vil =
+            a.stille > 1.6 &&
+            !!(a.flagg & FLAGG.lys) &&
+            this.s.fiender.lys.some((b) => Math.hypot(b.x - f.x, b.z - f.z) < 5.4);
+        if (vil) f.gjor ??= 'sitte';
+        else if (f.gjor === 'sitte') f.gjor = null;
     }
     tegn(folk: Folk, kamera: T.PerspectiveCamera, b: number, h: number) {
         for (const a of this.liste.values()) {

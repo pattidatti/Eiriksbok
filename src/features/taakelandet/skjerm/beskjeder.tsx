@@ -120,7 +120,11 @@ export const Falt = ({ s }: { s: Spill }) => {
     const f = useVelg(s, (q) => q.tavle.s.fall);
     return (
         f && (
-            <div className="taake-falt" role="alertdialog" aria-label="Du falt">
+            <div
+                className={`taake-falt ${f.hjelp ? 'venter' : ''}`}
+                role="alertdialog"
+                aria-label="Du falt"
+            >
                 <Tegning className="bilde" tegn={f.hvor ? sekkIgjen : baal} />
                 <strong>Du falt</strong>
                 {f.hjelp && <p className="hjelp">{f.hjelp}</p>}

@@ -264,6 +264,7 @@ export class Nett {
         const h = this.s.himmel,
             gaar = (dt * 24) / DOGN;
         this.sidenTid += dt;
+        if (this.s.dagen.skumrer) this.motTid = null;
         if (this.motTid !== null) {
             this.motTid = (this.motTid + gaar) % 24;
             const d = skjevt(this.motTid, h.klokke);
@@ -283,15 +284,17 @@ export class Nett {
     }
     /** Skal himmelen din følge klokka til denne eleven? I en hel klasse har alle hver sin første dag, og den
      * skal ingen fremmede få spole. De du går sammen med eller sitter ved bålet med, følger du. */
-    private tarTid(id: number, hopp: boolean) {
+    private tarTid(id: number, klokke: number, hopp: boolean) {
         const { s } = this,
             g = s.sp.gjort,
             a = this.andre.liste.get(id),
             d = a ? Math.hypot(a.x - s.jeg.x, a.z - s.jeg.z) : 1e9,
             sammen = this.iFolge(id) || d < 16;
-        if (s.hule || s.lysene.viser) return false;
-        // Den første natta di får du ha, selv om vennen din alt har sovet.
-        if (!g.sovet) return sammen && (hopp ? !!g.storforbi : id < this.id);
+        if (s.hule || s.lysene.viser || s.dagen.skumrer) return false;
+        // Den første natta di får du ha, selv om vennen din alt har sovet. Men er det kveld der dere sitter
+        // sammen, er det kveld for deg også.
+        if (!g.sovet)
+            return sammen && (hopp ? !!g.storforbi || klokke > 16 || klokke < 4 : id < this.id);
         return hopp ? sammen : id < this.id;
     }
     /** Står to elever inni hverandre, glir de fra hverandre. Den som går, kommer alltid forbi. */
@@ -347,7 +350,7 @@ export class Nett {
                 }
                 return;
             case 'tid':
-                if (this.tarTid(u[1], !!u[3])) this.motTid = u[2];
+                if (this.tarTid(u[1], u[2], !!u[3])) this.motTid = u[2];
                 return;
             case 'stor':
                 return s.villmark.storNatt(u[2]);
@@ -506,7 +509,10 @@ export class Nett {
     tilbud() {
         if (this.spor)
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
-        const a = this.oppe && this.andre.naermest(2.6);
+        // Midt i en kamp er det ikke tid for det.
+        const { s } = this,
+            travelt = !!s.tavle.s.sjef || s.fiender.fare > 0.2,
+            a = this.oppe && !travelt && this.andre.naermest(2.6);
         if (!a || !a.navn || this.iFolge(a.id) || this.harSpurt(a.id)) return null;
         return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };
     }
