@@ -469,7 +469,7 @@ export class Smaatt {
     }
 
     /* ---------- tegning ---------- */
-    tegn(d: Deler) {
+    tegn(d: Deler, soyler: readonly (readonly [x: number, y: number, z: number, h: number])[]) {
         const t = felles.tid.value,
             natt = felles.natt.value,
             losse = [
@@ -480,9 +480,9 @@ export class Smaatt {
                 this.blomst,
                 this.pil,
                 this.vind,
-            ],
-            k = this.s.kamera.c.position;
+            ];
         for (const m of losse) m.tom();
+        for (const [x, y, z, h] of soyler) this.vindsoyle(x, y, z, h, 1.5, t, natt);
         for (const q of this.liste) {
             const f = q.f,
                 gjort = this.gjort(f),
@@ -571,24 +571,7 @@ export class Smaatt {
                     this.pil.legg(f.x, f.y + 1.45 + Math.sin(t * 2) * 0.015, f.z, q.mot, 1);
                     break;
                 case 'vindhull':
-                    for (let i = 0; i < 13; i++) {
-                        const u = (t * 0.34 + i / 13) % 1,
-                            a = i * 2.4 + u * 5,
-                            r = 1.2 + (i % 4) * 0.45,
-                            y = f.y + 0.3 + u * 20;
-                        const x = f.x + Math.sin(a) * r,
-                            z = f.z + Math.cos(a) * r;
-                        this.vind.legg(
-                            x,
-                            y,
-                            z,
-                            Math.atan2(k.x - x, k.z - z),
-                            [1, 0.6 + 1.4 * Math.sin(u * 3.14), 1],
-                            0,
-                            0.25,
-                            F.copy(BLAA).multiplyScalar(Math.sin(u * 3.14) * (0.8 - 0.45 * natt))
-                        );
-                    }
+                    this.vindsoyle(f.x, f.y, f.z, 20, 1, t, natt);
                     break;
             }
             if (f.slag !== 'krukker' && f.slag !== 'blomstersti' && q.plasser.length)
@@ -616,6 +599,36 @@ export class Smaatt {
         for (const m of losse) {
             m.ferdig();
             m.m.visible = m.m.count > 0;
+        }
+    }
+    /** Lyse striper som virvler oppover der vinden løfter. */
+    private vindsoyle(
+        x0: number,
+        y0: number,
+        z0: number,
+        h: number,
+        bred: number,
+        t: number,
+        natt: number
+    ) {
+        const k = this.s.kamera.c.position,
+            n = Math.round(h * 0.65);
+        for (let i = 0; i < n; i++) {
+            const u = ((t * 6.8) / h + i / n) % 1,
+                a = i * 2.4 + u * h * 0.25,
+                r = (1.2 + (i % 4) * 0.45) * bred,
+                x = x0 + Math.sin(a) * r,
+                z = z0 + Math.cos(a) * r;
+            this.vind.legg(
+                x,
+                y0 + 0.3 + u * h,
+                z,
+                Math.atan2(k.x - x, k.z - z),
+                [bred, 0.6 + 1.4 * Math.sin(u * 3.14), 1],
+                0,
+                0.25,
+                F.copy(BLAA).multiplyScalar(Math.sin(u * 3.14) * (0.8 - 0.45 * natt))
+            );
         }
     }
     dispose() {

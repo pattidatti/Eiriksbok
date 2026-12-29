@@ -27,6 +27,10 @@ export type Mal = {
     vann: [...P3, number][];
     /** Plassene som hører til en gåte. */
     merker: P3[];
+    /** Vind som løfter: x, z, radius og hvor høyt den når. */
+    vind: [x: number, z: number, r: number, topp: number][];
+    /** Vann som faller: midten nederst, bredden, høyden og hvilken vei det vender. */
+    fall: { p: P3; b: number; h: number; r: number; ut: number }[];
 };
 type Ut = Omit<Mal, 'geo' | 'roter'> & { roter?: Mal['roter'] };
 const nyUt = (): Ut => ({
@@ -37,6 +41,8 @@ const nyUt = (): Ut => ({
     royk: [],
     vann: [],
     merker: [],
+    vind: [],
+    fall: [],
 });
 
 const TAU = Math.PI * 2,
@@ -2864,6 +2870,81 @@ const trehytte = (b: Bygg, ut: Ut) => {
     ut.fro = [-4.9, H + 4.3, -1.1];
     ut.royk.push({ p: [-5.6, H + 4, -1.5], stor: 0.5, c: '#ffffff' });
 };
+/** Skroget til en liten båt, med bord utenpå, ripe og mørk innside. Baugen peker langs egen z. */
+const skroget = (
+    b: Bygg,
+    x: number,
+    y: number,
+    z: number,
+    ry: number,
+    l: number,
+    bred: number,
+    h: number
+) => {
+    const N = 14,
+        K = 8,
+        p = (i: number, k: number, inn: number): P3 => {
+            const u = i / N,
+                v = (k / K) * 2 - 1,
+                w = (bred / 2 - inn) * Math.pow(Math.sin(Math.PI * bland(0.03, 0.97, u)), 0.55),
+                loft = (2 * u - 1) ** 2 * 0.24;
+            return [
+                Math.sin((v * Math.PI) / 2) * w,
+                -Math.cos((v * Math.PI) / 2) * (h - inn) * (0.75 + 0.25 * Math.sin(Math.PI * u)) +
+                    loft +
+                    0.32,
+                (u - 0.5) * (l - inn * 2),
+            ];
+        };
+    for (const inne of [false, true]) {
+        const q: number[] = [];
+        for (let i = 0; i < N; i++)
+            for (let k = 0; k < K; k++) {
+                const a = p(i, k, inne ? 0.05 : 0),
+                    c = p(i + 1, k, inne ? 0.05 : 0),
+                    d = p(i + 1, k + 1, inne ? 0.05 : 0),
+                    e = p(i, k + 1, inne ? 0.05 : 0);
+                q.push(
+                    ...(inne
+                        ? [...a, ...e, ...d, ...a, ...d, ...c]
+                        : [...a, ...d, ...e, ...a, ...c, ...d])
+                );
+            }
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(q, 3));
+        const gg = mykt(g, 0.1);
+        b.mal(
+            gg,
+            (_, hy) =>
+                inne
+                    ? toner('#6d4a33', '#a9764a', (hy - y + 0.2) * 1.6)
+                    : Math.floor((hy - y + 1) * 7) % 2
+                      ? fg('#c8573f')
+                      : fg('#b5493c'),
+            x,
+            y,
+            z,
+            0,
+            ry,
+            0
+        );
+    }
+    const c = Math.cos(ry),
+        s = Math.sin(ry);
+    for (const side of [0, K])
+        slange(
+            b,
+            Array.from({ length: 8 }, (_, i) => {
+                const [u, v, w] = p((i / 7) * N, side, 0);
+                return [x + u * c + w * s, y + v, z - u * s + w * c] as P3;
+            }),
+            0.055,
+            0.055,
+            '#f1dcb0',
+            12,
+            6
+        );
+};
 const dam = (b: Bygg, ut: Ut) => {
     const r = lagTilfeldig(23);
     // En lav voll av jord og stein holder på vannet.
@@ -2938,21 +3019,18 @@ const dam = (b: Bygg, ut: Ut) => {
     // Robåten.
     const bx = 2.3,
         bz = 3.4;
-    for (let k = 0; k < 7; k++) {
-        const t = k / 6 - 0.5,
-            w = 0.62 * Math.sqrt(1 - (t * 1.8) ** 2 * 0.98);
-        b.legg(
-            new T.TorusGeometry(Math.max(0.12, w), 0.09, 5, 10, Math.PI),
-            k % 2 ? '#b5493c' : '#c8573f',
-            bx + Math.sin(0.5) * t * 2.6,
-            0.86,
-            bz + Math.cos(0.5) * t * 2.6,
-            0,
-            0.5,
-            Math.PI,
-            [1, 0.8, 2.6]
+    skroget(b, bx, 0.52, bz, 0.5, 3.1, 1.25, 0.62);
+    b.boks(1.1, 0.07, 0.3, TRE, bx - 0.3, 0.86, bz - 0.55, 0, 0.5);
+    for (const q of [-1, 1])
+        stang(
+            b,
+            [bx + q * 0.75, 1.02, bz - q * 0.4],
+            [bx + q * 0.2, 0.86, bz + 1.1 - q * 0.1],
+            0.035,
+            0.03,
+            5,
+            '#c79a62'
         );
-    }
     b.boks(0.95, 0.07, 0.3, TRE, bx, 0.78, bz, 0, 0.5);
     ut.kiste = [-5.4, 0.3, -5.6, 0.7];
     ut.fro = [-2.9, 0.95, -2.4];
@@ -3144,6 +3222,317 @@ const lyktemann = (b: Bygg, ut: Ut) => {
     ut.fro = [0.1, 3.9, 0];
 };
 
+/* ---------- høyt oppe og godt gjemt ---------- */
+/** Øya som svever. Vinden ved siden av løfter deg opp. */
+const himmeloy = (b: Bygg, ut: Ut) => {
+    const H = 34,
+        r = lagTilfeldig(207),
+        kant = (a: number) => 8.4 + 0.7 * Math.sin(a * 3 + 1) + 0.45 * Math.sin(a * 5 + 2.3);
+    // Berget under: en kjegle av stein som er røft hogd til.
+    const g = new T.CylinderGeometry(1, 0.06, 1, 26, 7, false).toNonIndexed(),
+        p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i) + 0.5,
+            a = Math.atan2(p.getX(i), p.getZ(i)),
+            d = Math.hypot(p.getX(i), p.getZ(i)),
+            full = y > 0.999 ? d : 0.12 + 0.88 * y ** 0.62,
+            tagg =
+                1 +
+                0.13 * Math.sin(a * 7 + y * 9) * (1 - y) +
+                0.08 * Math.sin(a * 13 - y * 15) * (1 - y * 0.6),
+            q = (y > 0.999 ? d : full * tagg) * kant(a) * (y > 0.999 ? 1 : 0.985);
+        p.setXYZ(
+            i,
+            Math.sin(a) * q,
+            (y - 1) * 10.5 + (y > 0.999 ? 0.12 * Math.sin(a * 4) * d : 0),
+            Math.cos(a) * q
+        );
+    }
+    b.mal(
+        mykt(g, 0.45),
+        (x, y, z, n) =>
+            n > 0.8 && y > H - 1
+                ? toner(MOSE, MOSE2, 0.5 + 0.5 * Math.sin(x * 0.7) * Math.cos(z * 0.8))
+                : y > H - 1.1
+                  ? toner('#8a6448', '#a87c58', 0.5 + 0.5 * Math.sin(x * 3 + z * 4))
+                  : toner('#6f6480', '#a89ca9', (y - H + 10) * 0.1 + 0.2 * Math.sin(y * 2.6 + x)),
+        0,
+        H,
+        0
+    );
+    // Torv som henger over kanten.
+    for (let i = 0; i < 26; i++) {
+        const a = i * 0.2417,
+            [x, z] = paa(a, kant(a) * 0.985);
+        b.mal(
+            new T.IcosahedronGeometry(1, 1),
+            (_, y, __, n) => toner('#6f9a3f', MOSE2, n * 0.6 + 0.5 + (y - H)),
+            x,
+            H - 0.16,
+            z,
+            0,
+            a,
+            0,
+            [0.95, 0.34 + 0.12 * (i % 3), 0.6]
+        );
+        if (i % 4 === 1)
+            slange(
+                b,
+                [
+                    [x, H - 0.3, z],
+                    [x * 1.05, H - 1.6 - r(), z * 1.05],
+                    [x * 1.02, H - 3 - r() * 2, z * 1.02],
+                ],
+                0.07,
+                0.02,
+                '#6d9a43',
+                5,
+                4
+            );
+    }
+    // Krystaller i bunnen, så den synes om natta.
+    for (let i = 0; i < 7; i++) {
+        const [x, z] = paa(i * 0.9, i ? 1.9 + (i % 3) * 0.9 : 0),
+            y = H - (i ? 6.2 - (i % 3) * 1.2 : 10.2);
+        glodende(b, new T.OctahedronGeometry(0.5), y - 1.4, y + 1.2, x, y, z, 0, i, 0, [1, 2.4, 1]);
+    }
+    // Treet, buen og steinene oppå.
+    slange(
+        b,
+        [
+            [-3.6, H - 0.3, -2.4],
+            [-3.3, H + 1.6, -2.3],
+            [-3.7, H + 3.3, -2.1],
+        ],
+        0.5,
+        0.24,
+        (_, y, __, n) => toner(TRE3, '#a57a58', (y - H) * 0.25 + n * 0.3),
+        6,
+        9
+    );
+    krone(b, r, 9, -3.7, H + 3.4, -2.1, 2.1, 1.9, ['#c9688a', '#ee9db6', '#ffd2dc']);
+    for (const s of [-1, 1]) {
+        for (let k = 0; k < 4; k++)
+            b.fas(0.07)
+                .boks(
+                    0.72 - k * 0.03,
+                    0.72,
+                    0.72,
+                    k % 2 ? STEIN3 : STEIN,
+                    3 + s * 1.35,
+                    H + 0.35 + k * 0.72,
+                    -3.6,
+                    0,
+                    0.35 + 0.05 * Math.sin(k * 3 + s)
+                )
+                .fas(0);
+        stolpe(ut, 3 + s * 1.27, -3.6 - s * 0.46, 0.45, H - 0.5, H + 2.9);
+    }
+    b.fas(0.08)
+        .boks(3.7, 0.55, 0.85, STEIN2, 3, H + 3.15, -3.6, 0, 0.35)
+        .fas(0);
+    gulv(ut, 3, -3.6, 1.85, 0.42, H + 3.42, 0.35);
+    for (const [x, z, q] of [
+        [5.4, 1.6, 0.8],
+        [-5.6, 2.2, 1],
+        [-0.8, 5.9, 0.6],
+    ])
+        steinen(b, x * 7, x, H + 0.15, z, [q, q * 0.8, q], STEIN, 0.6);
+    for (let i = 0; i < 26; i++) {
+        const [x, z] = paa(i * 2.4, 1.6 + r() * 5.6);
+        b.kule(
+            0.13,
+            ['#fff4e0', '#ffd36b', '#ff9fb0', '#b9a2ff'][i % 4],
+            x,
+            H + 0.32,
+            z,
+            0,
+            0,
+            0,
+            [1, 0.6, 1],
+            0
+        );
+        stang(b, [x, H, z], [x, H + 0.3, z], 0.02, 0.02, 3, '#6da545');
+    }
+    // En liten dam som renner over kanten.
+    b.ror(1.55, 1.6, 0.24, 18, STEIN3, 3.6, H + 0.04, 3.9);
+    ut.vann.push([3.6, H + 0.2, 3.9, 1.4]);
+    ut.fall.push({ p: [5.9, H - 19, 6.2], b: 1.5, h: 19.3, r: 0.76, ut: 0.6 });
+    b.boks(1.3, 0.1, 1.9, '#7fd8e0', 4.9, H + 0.12, 5.2, 0, 0.76);
+    plate(ut, 0, 0, 8.35, H);
+    ut.vegger.push(
+        { x: 0, z: 0, hl: 7.4, hb: 7.4, r: 0, y0: H - 3.4, y1: H - 0.12, rund: true },
+        { x: 0, z: 0, hl: 4.4, hb: 4.4, r: 0, y0: H - 7, y1: H - 3.4, rund: true },
+        { x: -3.5, z: -2.3, hl: 0.42, hb: 0.42, r: 0, y0: H - 1, y1: H + 3.4, rund: true }
+    );
+    // På bakken: en ring av steiner der vinden stiger.
+    for (let i = 0; i < 8; i++) {
+        const [x, z] = paa(i * 0.785, 3);
+        steinen(
+            b,
+            i + 60,
+            x,
+            0.2,
+            z + 13,
+            [0.55, 0.5 + (i % 3) * 0.3, 0.42],
+            i % 2 ? STEIN : STEIN2,
+            0.5,
+            i
+        );
+    }
+    b.mal(
+        new T.CircleGeometry(2.6, 24).rotateX(-Math.PI / 2),
+        (x, _, z) => toner('#efe9d8', '#b5ad9b', Math.hypot(x, z - 13) * 0.4),
+        0,
+        0.12,
+        13
+    );
+    for (let i = 0; i < 20; i++) {
+        const [x, z] = paa(i * 0.5, 0.3 + i * 0.11);
+        b.boks(0.13, 0.06, 0.5, '#7fc0c9', x, 0.14, z + 13, 0, i * 0.5 + 1.45);
+    }
+    ut.vind.push([0, 13, 6.5, H + 6]);
+    ut.kiste = [2.7, H, -1.4, 0.35];
+    ut.fro = [-3.7, H + 6.2, -2.1];
+};
+/** Bak vannet er det et rom. */
+const foss = (b: Bygg, ut: Ut) => {
+    const r = lagTilfeldig(311),
+        C = ['#9a90a5', '#b1a6b2', '#857b93'];
+    const blokk = (x: number, y: number, z: number, s: P3, i: number) =>
+        b.mal(
+            berg(i + 400, 2, 0.4, 11),
+            medMose(C[i % 3], y + s[1] > 6 ? 0.62 : 0.4),
+            x,
+            y,
+            z,
+            0,
+            i * 1.3,
+            0,
+            s
+        );
+    // Sidene, bakveggen og taket rundt et rom på fem ganger fem meter.
+    [
+        [-5.2, 1.6, -0.6, 2.9, 3.6, 3.4],
+        [-4.6, 4.8, -1.6, 3, 3.1, 3.4],
+        [5.2, 1.4, -0.8, 2.9, 3.5, 3.5],
+        [4.7, 4.7, -1.8, 2.9, 3.2, 3.3],
+        [-2.6, 1.8, -5.6, 3.2, 3.8, 2.3],
+        [2.4, 1.8, -5.8, 3.3, 3.8, 2.3],
+        [0, 5.9, -4.6, 4, 2.5, 3],
+        [-2.2, 6.5, -1.2, 2.9, 2.1, 2.7],
+        [2.3, 6.4, -1.4, 2.9, 2.2, 2.7],
+        [0, 7.4, -3, 2.8, 1.6, 2.6],
+        [-6.9, 0.6, 1.4, 1.7, 1.7, 1.6],
+        [7, 0.6, 1.1, 1.6, 1.9, 1.7],
+        [-3.1, 9, -4.2, 1.5, 1.1, 1.4],
+        [6.6, 2.6, -4, 2, 2.4, 2.2],
+        [-6.4, 2.4, -4.2, 2.2, 2.5, 2.2],
+    ].forEach(([x, y, z, a, c, d], i) => blokk(x, y, z, [a, c, d], i));
+    // Leppa vannet renner over.
+    b.mal(berg(431, 2, 0.4), medMose('#a89ca9', 0.3), 0, 7.5, 0.5, 0, 0, 0, [2.3, 0.75, 1.5]);
+    b.boks(2.2, 0.16, 3.2, '#7fd8e0', 0, 8.18, 0, 0.05);
+    // Dammen foran, med steiner å hoppe på.
+    b.mal(new T.CylinderGeometry(4.6, 4.9, 0.5, 26), () => fg('#b8a88f'), 0, -0.05, 4.4);
+    ut.vann.push([0, 0.3, 4.4, 4.25]);
+    for (let i = 0; i < 17; i++) {
+        const a = -2.2 + i * 0.275,
+            [x, z] = paa(a, 4.6 + 0.3 * Math.sin(i * 3));
+        steinen(b, i + 440, x, 0.15, z + 4.4, [0.7 + 0.2 * (i % 3), 0.5, 0.62], C[i % 3], 0.6, i);
+    }
+    for (const [x, z] of [
+        [0.9, 7.4],
+        [-0.5, 5.6],
+        [0.6, 3.9],
+        [-0.2, 2.2],
+    ]) {
+        b.mal(
+            berg(x * 10 + 460, 1, 0.4),
+            medMose('#a89ca9', 0.4),
+            x,
+            0.12,
+            z,
+            0,
+            x * 4,
+            0,
+            [0.72, 0.42, 0.66]
+        );
+        plate(ut, x, z, 0.72, 0.5);
+    }
+    for (let i = 0; i < 9; i++) {
+        const [x, z] = paa(-1.9 + (i % 2 ? 3.2 : 0) + i * 0.09, 4 + (i % 3) * 0.3);
+        slange(
+            b,
+            [
+                [x, 0, z + 4.4],
+                [x + 0.05, 0.7, z + 4.4],
+                [x + 0.16, 1.4 + r() * 0.5, z + 4.45],
+            ],
+            0.05,
+            0.02,
+            '#6da545',
+            5,
+            4
+        );
+        b.ror(0.07, 0.07, 0.32, 6, '#7c5033', x + 0.16, 1.6, z + 4.45);
+    }
+    // Inne: gulv, krystaller som lyser, og to rader med runer.
+    b.mal(
+        new T.CircleGeometry(3.6, 20).rotateX(-Math.PI / 2),
+        (x, _, z) => toner('#6a5f7c', '#8f84a0', 0.5 + 0.5 * Math.sin(x * 2 + z * 3)),
+        0,
+        0.36,
+        -1.4
+    );
+    for (const [x, z, h, q] of [
+        [-2.5, -3, 1.7, 0.26],
+        [-2.1, -3.5, 1.1, 0.2],
+        [2.6, -2.8, 1.4, 0.24],
+        [2.3, -3.6, 2, 0.28],
+        [-2.7, -0.9, 0.8, 0.16],
+        [2.8, -0.6, 0.9, 0.17],
+    ])
+        krystaller(b, x, z, h, q, 0.24, x * 2, 0.2);
+    for (let i = 0; i < 5; i++)
+        b.boks(
+            0.09,
+            0.42,
+            0.06,
+            GLO,
+            -1.2 + i * 0.6,
+            2.3 + 0.12 * Math.sin(i * 2),
+            -3.72,
+            0,
+            0,
+            i * 0.8
+        );
+    for (let i = 0; i < 6; i++)
+        b.kule(
+            0.12,
+            GLO,
+            -1.8 + i * 0.7,
+            3.7 + 0.2 * Math.sin(i * 3),
+            -1.6 + Math.sin(i * 5),
+            0,
+            0,
+            0,
+            [1, 1.7, 1],
+            1
+        );
+    ut.royk.push({ p: [0, 0.4, 2.5], stor: 0.62, c: '#ffffff' });
+    ut.fall.push({ p: [0, 0.3, 1.9], b: 3.5, h: 7.85, r: 0, ut: 1.25 });
+    ut.lys.push([0, 2.4, -2]);
+    // Du kan gå inn mellom sidene, og klatre på utsiden.
+    vegg(ut, -4.9, -1.2, 1.9, 3, -2, 5.4);
+    vegg(ut, 4.9, -1.2, 1.9, 3, -2, 5.4);
+    vegg(ut, 0, -5.6, 6.6, 1.7, -2, 5.6);
+    vegg(ut, 0, -2.6, 3.9, 3.1, 4.1, 7.9);
+    plate(ut, 0, -1.4, 3.6, 0.37);
+    plate(ut, 0, -2.6, 2.6, 8.7);
+    vegg(ut, 0, 0.5, 2, 1.1, 6.8, 8.1);
+    ut.kiste = [0, 0.38, -2.9, 0];
+    ut.fro = [0, 9.7, -3];
+};
 const LAGE: Record<Funnslag, (b: Bygg, ut: Ut) => void> = {
     taarn,
     steinring,
@@ -3176,6 +3565,8 @@ const LAGE: Record<Funnslag, (b: Bygg, ut: Ut) => void> = {
     klokker,
     ildskaaler,
     lyktemann,
+    himmeloy,
+    foss,
 };
 const ferdige = new Map<Funnslag, Mal>();
 /** Modellen og formene til ett slag. Lages første gang noen trenger den. */
@@ -3285,6 +3676,8 @@ const GROV: Partial<Record<Funnslag, number>> = {
     hultre: 1.8,
     trehytte: 1.8,
     svevestein: 1.7,
+    himmeloy: 1.9,
+    foss: 1.6,
     hengebru: 1.4,
     iskjempe: 1.4,
     bue: 1.4,
