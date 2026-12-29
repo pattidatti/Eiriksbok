@@ -6,11 +6,15 @@ import { skattNr, type Paa } from '../regler/skatter';
 import { felles, folkestoff, kvalitet, type Bygg } from './bygg';
 import { GROV } from './former';
 import { Myk } from './myk';
+import { BYGGDELER } from './stasbygg';
 import { HATTDELER, froTil } from './stashatter';
 import { KAPPEDELER, SLAKK } from './staskapper';
 import { TINGDELER } from './stasting';
 
-const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER } satisfies Record<string, () => Bygg>;
+const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER, ...BYGGDELER } satisfies Record<
+    string,
+    () => Bygg
+>;
 /** Deler som finnes i venstre utgave: samme form, sett i speil. */
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
 export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
@@ -145,6 +149,7 @@ const MIDTEN: Record<string, [ned: number, fram: number, str: number, rx: number
     sekk: [0.32, -0.3, 1.1, 0],
     vaapen: [0, 0.25, 0.95, -1.25],
     hilsen: [0, 0, 1.2, 0],
+    bygg: [0.7, 0, 0.36, 0],
 };
 /** Hvor følget vil være: til siden, opp og fram, i meter. */
 const PLASSEN: Record<string, [number, number, number]> = {
@@ -566,6 +571,8 @@ export class Stas {
         if (q.spor === 'hatt') return this.hatt(q.id, U, false, liv);
         if (q.spor === 'sekk') return this.sekk(q.id, U, false, { ...liv, fart: 0 });
         if (q.spor === 'hilsen') return this.legg('lur', U);
+        if (q.id in BYGGDELER)
+            return this.legg(q.id as Stasdel, q.id === 'lyktetre' ? U.scale(P.setScalar(0.6)) : U);
         const k = KAPPEDEL[q.id] ?? VINGEDEL[q.id] ?? VAAPENDEL[q.id];
         if (k) this.legg(k, U);
     }

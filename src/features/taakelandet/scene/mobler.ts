@@ -3,6 +3,7 @@
 import type * as T from 'three';
 import { GLO, fro, kvalitet, ny, tilf } from './bygg';
 import { blomstertue, lovkule } from './former';
+import { BYGGDELER } from './stasbygg';
 
 const TRE = '#8a5a34',
     LYST = '#b58250',
@@ -231,4 +232,8 @@ export const MOBLER: Record<string, () => T.BufferGeometry> = {
     banner,
     plante,
     blomster,
+    // Gavene fra samlingen.
+    snorkestein: () => BYGGDELER.snorkestein().geo(0.2),
+    lyktetre: () => BYGGDELER.lyktetre().geo(0.2),
+    trollkonge: () => BYGGDELER.trollkonge().geo(0.2),
 };
