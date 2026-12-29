@@ -3,7 +3,15 @@
 import { erSmal, erStaaende } from './klasser';
 import { Effekter, tegnMaaker } from './hansaEffekter';
 import { KARTSKRIFT, malHansakart, malSlitasje } from './hansaKart';
-import { bilde, tegnBybilde, tegnKjolvann, tegnLapp, tegnSkip, tegnSkyer } from './hansaTegn';
+import {
+    bilde,
+    glemBilder,
+    tegnBybilde,
+    tegnKjolvann,
+    tegnLapp,
+    tegnSkip,
+    tegnSkyer,
+} from './hansaTegn';
 import type { Vei } from './felles';
 import { BLEKK, Lerret, type Punkt } from './lerret';
 import { Lydbok, type Stykke } from './lydbok';
@@ -25,6 +33,7 @@ import {
 import { type DelId, KONGEN, STARTAAR } from './sildDeler';
 import {
     malFlekk,
+    IS_FRA,
     malVinter,
     malVogn,
     MERKE_ST,
@@ -265,15 +274,6 @@ const FLOKKER: Record<DelId, number[][]> = {
         [700, 520, 64, 0.17],
     ],
 };
-/** Havet øst for denne streken fryser om vinteren. */
-const IS_FRA: Record<DelId, number | null> = {
-    sild: null,
-    oster: 730,
-    nord: 1045,
-    konge: 1045,
-    pels: 860,
-    verden: 1650,
-};
 export const SKUDD = ['#b3301e', '#1f5fa8', '#1d8a4e', '#d18a0e', '#7b3fa0', '#0f8b8d'];
 
 export class SildScene<G extends Sild = Sild> extends Lerret {
@@ -319,7 +319,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     protected visBok = false;
     protected rapport: string | null = null;
     protected rapportTid = 0;
-    protected vinterlag: HTMLCanvasElement | null = null;
+    protected vinterlag: CanvasImageSource | null = null;
     protected vinter = 0;
     /** Folk som bærer varer fra byggene og ned til kaia. */
     protected baerere: { vare: SildVare; sti: P[]; d: number }[] = [];
@@ -382,9 +382,13 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         this.lagre = lagre;
         this.fx = new Effekter(this.rolig);
         this.fxBy = new Effekter(this.rolig);
-        // Var skrifta for sen til første maling, males kartet én gang til når den er her
+        // Var skrifta for sen til første maling, males kartet og navnene én gang til når den er her
         if (!document.fonts?.check(`30px ${KARTSKRIFT}`))
-            void document.fonts?.load(`30px ${KARTSKRIFT}`).then(() => this.tilpass());
+            void document.fonts?.load(`30px ${KARTSKRIFT}`).then(() => {
+                glemBilder();
+                if (this.ferdig) this.tegnOm();
+                else this.tilpass();
+            });
     }
 
     override start() {
@@ -431,7 +435,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         const { bredde, hoyde } = this.spill.kart.kart;
         return vinterfelt(bredde, hoyde);
     }
-    protected nyVinter() {
+    protected nyVinter(): CanvasImageSource | null {
         return malVinter(this.landSti, IS_FRA[this.spill.del.id], this.vinterflate);
     }
     protected varmOpp() {
@@ -2335,10 +2339,9 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     protected override tegnLag() {
         const { c, krymp, spill: g } = this;
         if (this.snoetrinn) {
-            this.vinterlag ??= this.nyVinter();
             const f = this.vinterflate;
             c.globalAlpha = this.snoetrinn;
-            c.drawImage(this.vinterlag, f.x, f.y, f.b, f.h);
+            if (this.vinterlag) c.drawImage(this.vinterlag, f.x, f.y, f.b, f.h);
             c.globalAlpha = 1;
         }
         if (this.flekk < 1) this.tegnSteder();
@@ -3037,7 +3040,8 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
 
     // --- Bykartet ------------------------------------------------------------------------
 
-    protected hentBykart(id: string) {
+    /** Bykartet i riktig størrelse. Gir null for storbyene, som males for seg. */
+    protected hentBykart(id: string): HTMLCanvasElement | null {
         const { width: w, height: h } = this.lerret;
         const n = this.spill.s.byer[id].tomter.length;
         const { nivaa } = this.spill.s.byer[id];
@@ -3096,7 +3100,7 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
     protected tegnBykart(dt: number) {
         const c = this.c;
         const id = this.by!;
-        const kart = this.hentBykart(id);
+        const kart = this.hentBykart(id)!;
         const f = this.byflate();
         this.iByen();
         c.drawImage(kart, f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);

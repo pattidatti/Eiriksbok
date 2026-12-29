@@ -1,5 +1,6 @@
 // Tegner den åpne verdenen. Alt som er felles med reisen, står i sildScene.ts. Her er bare det nye:
 // tåka over det eleven ikke har funnet, skip som leter etter nye byer, og handelsårene når hele Europa vises.
+import { Ferdigkart, hentKartbilde } from '../ferdigkart';
 import { funnPaa } from '../funn';
 import { tegnLapp, tegnSkip } from '../hansaTegn';
 import { erSmal, erStaaende } from '../klasser';
@@ -51,14 +52,8 @@ import { Verden, VTALL } from './verden';
 
 /** Hele kartet: venstre, topp, høyre og bunn. */
 const FELT = [-400, -300, 3100, 2820];
-/** Nord males med en gang. Resten kommer når noen har fortalt eleven om en by der. */
+/** Eleven begynner i nord. Resten åpner seg når noen har fortalt om en by der. */
 const NORD = [-400, -300, 3100, 1900];
-const SOR = [
-    [-400, 1810, 520, 2820],
-    [430, 1810, 1400, 2820],
-    [1310, 1810, 2240, 2820],
-    [2150, 1810, 3100, 2820],
-];
 /** Byer sør for denne streken ligger så langt sør at kartet må bli større. */
 const SORGRENSE = 1640;
 /** Tåka regnes ut i en tidel av størrelsen og strekkes. Den er myk uansett. */
@@ -106,8 +101,17 @@ export class VerdenScene extends StorbyScene {
             if (!t && nytt.hopp) g.hopp();
             return g;
         });
+        this.ferdig = new Ferdigkart(() => this.tegnOm());
         this.alleSteder = this.steder;
         this.nyeSteder();
+    }
+    /** Snøen er også malt ferdig. */
+    protected override nyVinter() {
+        void hentKartbilde('vinter').then((b) => {
+            this.vinterlag = b;
+            this.tegnOm();
+        });
+        return null;
     }
 
     // --- Kartet og kameraet ---------------------------------------------------------------
@@ -121,7 +125,7 @@ export class VerdenScene extends StorbyScene {
                 : 0.55
             : // Like stort som på reisen, så byene og navnene er lette å lese
               Math.min(w / 1600, (h - 56) / 900);
-        return { s, ved, felt: this.sorpaa ? FELT : NORD, forst: NORD };
+        return { s, ved, felt: this.sorpaa ? FELT : NORD };
     }
     protected override get tett() {
         return true;
@@ -215,18 +219,16 @@ export class VerdenScene extends StorbyScene {
         for (const id of this.spill.rykter) hull(kart.by(id), 210, 0.42);
         k.globalCompositeOperation = 'source-over';
     }
-    /** Hører eleven om en by langt i sør, blir kartet større. Bitene males når det er stille. */
+    /** Hører eleven om en by langt i sør, blir kartet større. */
     private storreKart() {
         if (!this.sorpaa) {
             const { byer, rykter, kart } = this.spill;
             if (![...byer.map((b) => b.id), ...rykter].some((id) => kart.by(id).y > SORGRENSE))
                 return;
             this.sorpaa = true;
-            this.utvidFelt(SOR);
-        } else if (this.ur > this.nesteBit && this.roligSiden > 0.3 && this.malBit())
-            this.nesteBit = this.ur + 0.5;
+            this.settFelt(FELT);
+        }
     }
-    private nesteBit = 0;
     protected override etterBilde() {
         super.etterBilde();
         this.storreKart();

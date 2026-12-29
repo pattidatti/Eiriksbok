@@ -1,4 +1,5 @@
 // Skip og byer i Hansaen. Hver tegning lages én gang og gjenbrukes som et lite bilde.
+import { nyttLerret } from './flate';
 import { hus, KARTSKRIFT, SEPIA, taarn } from './hansaKart';
 import { SORIKONER } from './verden/sorIkoner';
 
@@ -13,6 +14,11 @@ let tidIgjen = Infinity;
 let uskarpt = false;
 export const nyttSkjermbilde = (ms: number) => void ((tidIgjen = ms), (uskarpt = false));
 export const erUskarpt = () => uskarpt;
+/** Alt tegnes på nytt neste gang det trengs. */
+export function glemBilder() {
+    bilder.clear();
+    nyligste.clear();
+}
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve bredden i kartenheter (`hoy` halve høyden), `px` piksler per enhet. */
 export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void, hoy = s) {
     // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
@@ -27,11 +33,8 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
     }
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
-        if (bilder.size > 640) {
-            bilder.clear();
-            nyligste.clear();
-        }
-        b = document.createElement('canvas');
+        if (bilder.size > 640) glemBilder();
+        b = nyttLerret();
         b.width = Math.ceil(s * 2 * px);
         b.height = Math.ceil(hoy * 2 * px);
         const g = b.getContext('2d')!;
@@ -576,13 +579,13 @@ export function tegnBybilde(c: C, id: string, px: number) {
 /** Lys kant og en mørk strek rundt hele tegningen, så den løfter seg fra kartet. */
 export function medKant(g: C, px: number) {
     const { width: w, height: h } = g.canvas;
-    const kopi = document.createElement('canvas');
+    const kopi = nyttLerret();
     kopi.width = w;
     kopi.height = h;
     const k = kopi.getContext('2d')!;
     k.drawImage(g.canvas, 0, 0);
     const form = (farge: string) => {
-        const l = document.createElement('canvas');
+        const l = nyttLerret();
         l.width = w;
         l.height = h;
         const f = l.getContext('2d')!;

@@ -9,14 +9,14 @@ import { erSmal, erStaaende } from '../klasser';
 import type { Punkt } from '../lerret';
 import { BYGG, type ByggSt, type BySt, type Farkost, SILDVARER, TALL } from '../sild';
 import { BYZOOM, glatt, ROEYK, SildScene, SKUDD } from '../sildScene';
-import { malFlekk, tegnBygg, tegnSildvare } from '../sildTegn';
+import { tegnBygg, tegnSildvare } from '../sildTegn';
+import { type Bymaleri, erBorte, erFjern, glemBymaleri, nyttBymaleri } from './bymaler';
 import type { VerdenHud } from './hud';
 import { erSyk } from './pest';
 import { huset, husPaa } from './rival';
 import { bydel, grunner, STORBYER, VERK, verkdef, type Verkslag, VERKSLAG } from './storby';
 import { inneI, paaVann, STORPLAN, type Storplan } from './storbyPlan';
 import {
-    Bybilde,
     type Byutseende,
     type Hus,
     tegnBod,
@@ -50,7 +50,7 @@ const BYGGRAAD = /\bbygg\b|plass til/i;
 type Knute = { p: P; mot: number };
 
 export abstract class StorbyScene extends SildScene<Verden> {
-    private bybilder = new Map<string, Bybilde>();
+    private bybilder = new Map<string, Bymaleri>();
     /** Et hus som nettopp er kommet, og når. */
     private nyeHus: { p: Hus; t: number }[] = [];
     private husTid = 0;
@@ -60,7 +60,6 @@ export abstract class StorbyScene extends SildScene<Verden> {
     /** Byggverket eleven har trykket på. */
     protected verkvalg: Verkslag | null = null;
     private hoverVerk: Verkslag | null = null;
-    private kantflekk: HTMLCanvasElement | null = null;
 
     // --- Kameraet ------------------------------------------------------------------------
 
@@ -352,15 +351,19 @@ export abstract class StorbyScene extends SildScene<Verden> {
         // På skjermer med mange punkter holder det med litt grovere bakke
         const skala = this.bySkala(id).s;
         const har = this.bybilder.get(id);
-        if (har?.skala === skala) return har;
+        if (har?.skala === skala && !erBorte(har)) return har;
         const px = Math.min(skala * 1.3, this.lett ? 0.95 : 1.25);
-        const ny = new Bybilde(id, px, this.utseende(b), (this.kantflekk ??= malFlekk()));
+        if (har) glemBymaleri(har);
+        const ny = nyttBymaleri(id, px, this.utseende(b));
         ny.skala = skala;
         // Et maleri tar mye plass i minnet, så bare de siste byene blir tatt vare på
         this.bybilder.delete(id);
         this.bybilder.set(id, ny);
-        for (const k of this.bybilder.keys())
-            if (this.bybilder.size > 3 && k !== this.by) this.bybilder.delete(k);
+        for (const [k, v] of this.bybilder)
+            if (this.bybilder.size > 3 && k !== this.by) {
+                glemBymaleri(v);
+                this.bybilder.delete(k);
+            }
         return ny;
     }
     protected override malNeste() {
@@ -373,7 +376,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
     /** Når kartet ligger stille, males byen midt på skjermen, så den er klar når eleven vil inn. */
     protected override etterBilde() {
         super.etterBilde();
-        if (this.innMaal || this.maleKo.length || this.roligSiden < 2.5 || this.zoomNaa < 0.95)
+        if (this.innMaal || this.maleKo.length || this.roligSiden < 0.8 || this.zoomNaa < 0.95)
             return;
         const { x, y } = this.fraSkjerm(0.5, 0.5);
         const langt = (b: Punkt) => Math.hypot(b.x - x, b.y - y);
@@ -384,18 +387,17 @@ export abstract class StorbyScene extends SildScene<Verden> {
         if (by.l < 260 && !this.bybilder.get(by.id)?.ferdig) this.maleKo.push(by.id);
     }
     protected override hentBykart(id: string) {
-        return STORPLAN[id] ? this.bybildet(id).helt().l : super.hentBykart(id);
+        if (!STORPLAN[id]) return super.hentBykart(id);
+        this.bybildet(id);
+        return null;
     }
-    /** Er byen ikke malt ennå når kameraet flyr inn, males den litt i hvert bilde og kommer til syne etterpå. */
+    /** Er byen ikke malt ennå når kameraet er framme, kommer den til syne så snart den er klar. */
     protected override tegn() {
         const bilde = this.storplan && this.innMaal ? this.bybildet(this.by!) : null;
         if (bilde && !bilde.ferdig) {
-            if (this.flekk === 1) bilde.helt();
-            else {
-                const fra = performance.now();
-                while (!bilde.ferdig && performance.now() - fra < 14) bilde.steg();
-                if (!bilde.ferdig) this.flekk = 0;
-            }
+            const fra = performance.now();
+            while (!bilde.steg() && !erFjern(bilde) && performance.now() - fra < 14);
+            if (!bilde.ferdig) this.flekk = 0;
         }
         super.tegn();
     }
@@ -415,17 +417,16 @@ export abstract class StorbyScene extends SildScene<Verden> {
     }
 
     /** Husene kommer ett for ett mens eleven ser på. */
-    private byggUt(bilde: Bybilde, b: BySt) {
+    private byggUt(bilde: Bymaleri, b: BySt) {
         if (this.ur < this.husTid) return;
         const ut = this.utseende(b);
         this.husTid = this.ur + (this.rolig ? 0 : 0.14);
         // Er mye endret siden sist, tas det meste med en gang
         const mye = Math.abs(ut.hus * bilde.hus.length - bilde.antall) > 60 ? 12 : 1;
-        for (let i = 0; i < mye; i++) {
-            const nytt = bilde.voks(ut);
-            if (!nytt) return void (this.husTid = this.ur + 0.8);
-            if (nytt.ny && !this.rolig && mye === 1) this.nyeHus.push({ p: nytt.p, t: this.ur });
-        }
+        const nye = bilde.voks(ut, mye);
+        if (!nye) return void (this.husTid = this.ur + 0.8);
+        if (this.rolig || mye > 1) return;
+        for (const { p, ny } of nye) if (ny) this.nyeHus.push({ p, t: this.ur });
     }
 
     protected override tegnBykart(dt: number) {
@@ -469,7 +470,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
         c.restore();
     }
     /** Byen i den årstida det er. Vinteren glir inn over sommeren. */
-    private bakken(bilde: Bybilde, vinter: number) {
+    private bakken(bilde: Bymaleri, vinter: number) {
         const c = this.c;
         const { x0, y0, x1, y1 } = bilde.u;
         if (this.dekket) {
@@ -496,7 +497,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
      * Bakken fyller hele skjermen, og er det dyreste som tegnes. Sommeren og vinteren ligger derfor
      * ferdig i riktig størrelse, med god kant rundt skjermen, så byen kan dras uten å males på nytt.
      */
-    private bredBakke(bilde: Bybilde, vinter: 0 | 1) {
+    private bredBakke(bilde: Bymaleri, vinter: 0 | 1) {
         const { width: w, height: h } = this.lerret;
         const kant = Math.round(KANT * this.dpr);
         const f = (this.bred[vinter] ??= {
@@ -520,7 +521,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
         this.c = c;
         return f;
     }
-    private bakkeISkjermen(bilde: Bybilde, vinter: number) {
+    private bakkeISkjermen(bilde: Bymaleri, vinter: number) {
         const { width: w, height: h } = this.lerret;
         const kant = Math.round(KANT * this.dpr);
         const legg = (c: CanvasRenderingContext2D) => {

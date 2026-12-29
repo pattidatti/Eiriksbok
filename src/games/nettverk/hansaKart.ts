@@ -1,6 +1,7 @@
 // Maler sjøkartet i bunnen av Hansaen: pergament, relieff, elver, skog, fjell, byer i det fjerne og pynt.
 // Alt her tegnes én gang når spillet starter eller vinduet endrer størrelse, så det kan være rikt uten
 // at spillet går tregere. Lyset kommer alltid fra øverst til venstre.
+import { nyttLerret } from './flate';
 import hansaNatur from './kart/hansa-natur.json';
 import hansaKart from './kart/hansa.json';
 
@@ -128,7 +129,7 @@ function fjellhoyde(x: number, y: number) {
 /** Tegner en form i lite format og svarer på om et punkt ligger inni den. */
 function maske(u: Utsnitt, mal: (g: C) => void) {
     const k = 0.5;
-    const l = document.createElement('canvas');
+    const l = nyttLerret();
     l.width = Math.ceil((u.x1 - u.x0) * k);
     l.height = Math.ceil((u.y1 - u.y0) * k);
     const g = l.getContext('2d', { willReadFrequently: true })!;
@@ -167,7 +168,7 @@ function flater(u: Utsnitt) {
             H[j * w + i] = fbm(x / 95, y / 95, 4) * 20 + m * rygg * 52;
         }
     const lag = () => {
-        const l = document.createElement('canvas');
+        const l = nyttLerret();
         l.width = w;
         l.height = h;
         const c = l.getContext('2d')!;
@@ -1029,7 +1030,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
 
     // Kystlinjer i gravyr: tynne streker som følger landet utover
     const px = Math.abs(m.a);
-    const grav = document.createElement('canvas');
+    const grav = nyttLerret();
     grav.width = c.canvas.width;
     grav.height = c.canvas.height;
     const gc = grav.getContext('2d')!;
@@ -1336,7 +1337,7 @@ export function malSlitasje(c: C, w: number, h: number, dpr: number, bareKorn = 
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     // Korn og fibre i pergamentet
-    const flis = document.createElement('canvas');
+    const flis = nyttLerret();
     flis.width = flis.height = 256;
     const f = flis.getContext('2d')!;
     const d = f.createImageData(256, 256);
