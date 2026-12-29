@@ -298,21 +298,24 @@ export class Grafikk {
             T_[6] + 0.008 * lavt,
             T_[7] - 0.02 * lavt + 0.02 * natt
         );
-        s.mengder.value.set(0.85, 0, under ? 0 : ild * (1 - H.regn) * 0.9, 0.012 + 0.012 * natt);
+        s.mengder.value.set(0.42, 0, under ? 0 : ild * (1 - H.regn) * 0.9, 0.012 + 0.012 * natt);
         u.valg.u.hinneU.value = T_[8] + 0.03 * lavt + 0.02 * natt;
         /* strålene */
         const r = u.straaler.u,
             dag = 1 - H.sky * 0.85,
             styrke = (bland(1, 0.34, natt) * (0.55 + 0.6 * lavt + 0.5 * skog) + taake * 0.3) * dag;
         A.copy(felles.disSol.value);
-        r.solF.value.copy(A).lerp(MOT.set(0.55, 0.68, 1), natt * 0.7);
-        r.taakeF.value.copy(felles.lavfarge.value).multiplyScalar(0.86);
+        r.solF.value
+            .copy(A)
+            .lerp(MOT.set(0.55, 0.68, 1), natt * 0.7)
+            .lerp(MOT.set(0.72, 0.62, 1), taake * 0.85 * (1 - natt * 0.4));
+        r.taakeF.value.copy(felles.lavfarge.value);
         const lav = felles.lavtaake.value;
         r.tettU.value.set(
-            (0.0006 + 0.0019 * skog + 0.0008 * lavt + H.regn * 0.0006) * (1 - under),
-            (klem(lav.x * 1.8, 0, 0.016) + 0.0028 * skog * (0.3 + lavt)) * (1 - under),
-            felles.jeg.value.y + 0.5,
-            0.16
+            (0.0006 + 0.0012 * skog + 0.0006 * lavt + H.regn * 0.0006) * (1 - under),
+            (klem(lav.x * 1.5, 0, 0.016) + 0.002 * skog * (0.4 + lavt)) * (1 - under),
+            felles.jeg.value.y + 0.2,
+            bland(0.34, 0.12, taake)
         );
         r.mengdeU.value.set(styrke * 1.5, kvalitet.niva > 2 ? 230 : 170);
         /* krokene */
@@ -380,7 +383,10 @@ export class Grafikk {
             g.clear(true, false, false);
             this.spart = 3.5;
         }
-        if (this.paalegg.material.uniforms.aoU.value.w > 0) L.vaat.tegn(g, this.vaat);
+        if (this.paalegg.material.uniforms.aoU.value.w > 0) {
+            L.vaat.tegn(g, this.vaat);
+            jevnUt([this.vaat, this.uklar], 1);
+        }
         if (this.spart < 2 && !this.himmel.under) {
             L.straaler.tegn(g, lys[0]);
             jevnUt(lys, 1);
@@ -410,7 +416,7 @@ export class Grafikk {
         for (let i = glod.length - 1; i > 0; i--) {
             L.opp.u.fraT.value = glod[i].texture;
             L.opp.u.px.value.set(1 / glod[i].width, 1 / glod[i].height);
-            L.opp.u.mye.value = 0.86;
+            L.opp.u.mye.value = 0.74;
             L.opp.tegn(g, glod[i - 1]);
         }
         const s = L.sammen.u;

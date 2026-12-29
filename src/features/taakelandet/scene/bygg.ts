@@ -357,8 +357,9 @@ type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
  * «lov» er bladklynger: små flater som alltid vender mot kameraet, med lys som om krona var en kule.
+ * `struktur` er hvor mye av årene i tre og kornene i stein som skal med på Høy og Ultra.
  */
-export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast') {
+export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast', struktur = 1) {
     const m = new T.MeshLambertMaterial({ vertexColors: true, ...o });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -490,12 +491,12 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 kobleBaklys(s, slag === 'gress' ? 0.8 : 1);
                 // Med glatte bladkanter styrer den fjerde kanalen kanten, så den må være i fred.
                 if (!m.alphaToCoverage) kobleKroker(s, slag === 'gress' ? 0.3 : 0.55);
-            } else kobleStruktur(s);
+            } else if (struktur) kobleStruktur(s, struktur);
         }
     };
     if (slag === 'gress' || slag === 'smaa') rekkevidde(m, 46);
     m.userData.lov = slag === 'lov';
-    m.customProgramCacheKey = () => 'taake-' + slag;
+    m.customProgramCacheKey = () => 'taake-' + slag + struktur;
     return m;
 }
 /** Hvor langt unna gress og småvekster er krympet helt bort. Med `fra` vokser de først fram der. */
@@ -508,7 +509,7 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
 };
 /** Folk løses først opp helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
 export const folkestoff = (o: T.MeshLambertMaterialParameters = {}) => {
-    const m = stoff(o);
+    const m = stoff(o, 'fast', 0.35);
     (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '1.3' };
     return m;
 };

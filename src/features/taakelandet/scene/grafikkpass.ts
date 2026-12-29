@@ -174,7 +174,7 @@ export const vaatspeil = (niva: number) =>
   vec3 n = normalize(cross(abs(h.z) < abs(v.z) ? h : v, abs(o.z) < abs(n_.z) ? o : n_)), nv = mat3(kameraM) * n; float flat_ = smoothstep(.93, .992, nv.y);
   if (flat_ < .02) return;
   vec3 w = (kameraM * vec4(p, 1.)).xyz; vec4 a = texture2D(stoyT, w.xz * .043), b = texture2D(stoyT, w.xz * .21);
-  float pytt = smoothstep(.5, .6, a.r + (b.r - .5) * .1), r = regnU * smoothstep(40., 8., z);
+  float pytt = smoothstep(.46, .56, a.r + (b.r - .5) * .1), r = regnU * smoothstep(40., 8., z);
   vec2 kr = (b.rg - .5) * mix(.34, .02, pytt);
   if (r > .02) { vec2 q = w.xz * 2.4; float e = .06; float m = ring(q, 1.) + ring(q * 1.4 + 3.7, 5.); kr += vec2(ring(q + vec2(e, 0.), 1.) + ring((q + vec2(e, 0.)) * 1.4 + 3.7, 5.) - m, ring(q + vec2(0., e), 1.) + ring((q + vec2(0., e)) * 1.4 + 3.7, 5.) - m) * .14 * r; }
   vec3 nn = normalize(transpose(mat3(kameraM)) * normalize(vec3(kr.x, 1., kr.y))), V = normalize(p), d = reflect(V, nn);
@@ -182,7 +182,7 @@ export const vaatspeil = (niva: number) =>
   vec4 t = speilstraale(p + nn * .04, d, .16, 1.3, prikkstoy(gl_FragCoord.xy));
   vec3 dv = mat3(kameraM) * d, him = mix(himD, himT, smoothstep(0., .5, abs(dv.y))) * .92;
   vec2 k = min(t.xy, 1. - t.xy); vec3 f = mix(him, texture2D(bildeT, t.xy).rgb, t.z * smoothstep(0., .08, min(k.x, k.y)));
-  float s = clamp(fr * 1.25 + .1 * pytt, 0., 1.) * mix(.3, 1., pytt) * flat_ * smoothstep(.1, .8, vaatU) * smoothstep(90., 45., z);
+  float s = clamp(fr * 1.7 + .14 * pytt, 0., .95) * mix(.62, 1., pytt) * flat_ * smoothstep(.1, .8, vaatU) * smoothstep(90., 45., z);
   gl_FragColor = vec4(min(f, 1.6) * s, s);
  }`
     );
@@ -234,7 +234,10 @@ export const straaler = (niva: number) =>
  uniform sampler2D stoyT; uniform mat4 kameraM; uniform float tidU; uniform vec3 solRetning, solF, taakeF; uniform vec4 tettU; uniform vec2 mengdeU;
  void main() {
   float z = dybdeVed(vU); vec3 v = sted(vU, 1.), d = mat3(kameraM) * v; float l = length(v), langt = min(z * l, mengdeU.y); d /= l;
-  float mot = max(dot(d, solRetning), 0.), fase = (.2 + .55 * pow(mot, 3.) + 1.1 * pow(mot, 16.)) * (z > 9000. ? .62 : 1.);
+  float mot = max(dot(d, solRetning), 0.), lyst = 0., talt = 0., fase = (.2 + .55 * pow(mot, 3.) + 1.1 * pow(mot, 16.)) ;
+  // Mot fjell og himmel langt borte er lufta alt disig. Der skal den ikke bli hvit.
+  fase *= mix(1., .24, smoothstep(180., 1400., z));
+  vec3 taakeN = mix(taakeF, solF, pow(mot, 2.5) * .8);
   const int N = ${niva > 2 ? 26 : 14}; float skjelv = prikkstoy(gl_FragCoord.xy), T_ = 1., foer = 0.; vec3 L = vec3(0.);
   for (int i = 0; i < N; i++) {
    float u = (float(i) + skjelv) / float(N), t = langt * u * u * .7 + langt * u * .3, ds = t - foer; foer = t;
@@ -245,9 +248,13 @@ export const straaler = (niva: number) =>
     float n = texture2D(stoyT, p.xz * .0105 + vec2(tidU * .0021, p.y * .012 + tidU * .0008)).r, m = texture2D(stoyT, p.xz * .037 - vec2(tidU * .0052, p.y * .05)).r;
     float hoyt = (p.y - tettU.z - (n - .5) * 9.) * tettU.w; lav = tettU.y * exp(-max(hoyt, 0.)) * smoothstep(.34, .72, n * .68 + m * .32);
    }
-   float tett = tettU.x + lav, s = kaskHard(p), w = T_ * (1. - exp(-tett * ds));
-   L += w * (solF * s * fase * mengdeU.x + taakeF * lav / max(tett, 1e-5)); T_ *= exp(-lav * ds);
+   float tett = tettU.x + lav, s = kaskHard(p), w = T_ * (1. - exp(-tett * ds)), naer = ds * smoothstep(95., 30., t);
+   lyst += s * naer; talt += naer;
+   L += w * (solF * s * fase * mengdeU.x + taakeN * (.8 + .22 * s) * lav / max(tett, 1e-5)); T_ *= exp(-lav * ds);
   }
+  // Strålene synes best der lufta er delt mellom sol og skygge. Der løftes de, ellers er det bare dis.
+  lyst /= max(talt, .01);
+  L += solF * (lyst * (1. - lyst) * 4.) * (.2 + .8 * pow(mot, 2.5)) * mengdeU.x * tettU.x * 34. * smoothstep(3., 26., langt);
   gl_FragColor = vec4(L, T_);
  }`
     );
@@ -359,7 +366,7 @@ export const sammen = (niva: number) =>
   f += skyggeF * (1. - smoothstep(0., .55, s)) + hoylysF * smoothstep(.45, 1., s);
   vec3 k = clamp(f, 0., 1.); f += (k * k * (3. - 2. * k) - k) * tone.x;
   // Det som er sterkere enn hvitt, bleker mot hvitt og ikke mot en grell farge.
-  float topp = max(f.r, max(f.g, f.b)); f += max(0., topp - 1.) * .3; f = mix(f, 1. - exp(-(f - .9) / .1) * .1, step(.9, f));
+  float topp = max(f.r, max(f.g, f.b)); if (topp > .9) f *= (1. - exp(-(topp - .9) / .1) * .1) / topp; f += (1. - f) * (1. - exp(-max(0., topp - 1.) * .28));
   vec2 m = (vU - .5) * vec2(1.05, 1.); f *= 1. - tone.w * smoothstep(.12, .62, dot(m, m) * 1.6);
   float korn = prikkstoy(gl_FragCoord.xy + fract(tidU * 7.) * 91.) - .5; f += korn * (mengder.w * (1. - s * .6) + .004);
   gl_FragColor = vec4(f, 1.);

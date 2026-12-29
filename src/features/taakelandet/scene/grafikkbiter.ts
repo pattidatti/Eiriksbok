@@ -120,7 +120,8 @@ export const rikereBiter = (niva: number) => {
     C.tonemapping_pars_fragment += '\nfloat lysHdr = 0.;';
     C.tonemapping_fragment = `#if defined( TONE_MAPPING )
  lysHdr = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
- gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
+ // Sterkt lys beholder fargen sin. Ellers blir lava hvit.
+ gl_FragColor.rgb = toneMapping( gl_FragColor.rgb * min( 1., 1.5 / max( lysHdr, .001 ) ) );
 #endif`;
     C.colorspace_fragment += `
 #if defined( TONE_MAPPING )

@@ -161,7 +161,7 @@ const bergtekstur = () => {
     return berg;
 };
 const bergstoff = (vegg: boolean) => {
-    const m = vegg ? stoff({}, 'vegg') : stoff(),
+    const m = vegg ? stoff({}, 'vegg', 0) : stoff({}, 'fast', 0),
         for0 = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         for0.call(m, s, r);

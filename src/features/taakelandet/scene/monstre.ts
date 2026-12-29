@@ -86,7 +86,7 @@ export class Flokk {
         this.til = til;
         this.blikk = new Myk(til, 360, { lys: true, kant: 0 });
         this.blikk.m.renderOrder = 7;
-        const mat = stoff();
+        const mat = stoff({}, 'fast', 0.6);
         for (const [k, g] of Object.entries(monsterdeler(grov))) {
             const m = new T.InstancedMesh(
                 g,

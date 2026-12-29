@@ -1,7 +1,7 @@
 // Brosteinsgatene og hagene i byen. Én flat ring rett over bakken, malt av skyggeleggeren.
 
 import * as T from 'three';
-import { felles, kobleDis } from './bygg';
+import { felles, kobleDis, kvalitet } from './bygg';
 
 const b1 = (v: number) => v - Math.floor(v),
     ht = (x: number, y: number) => b1(Math.sin(x * 127.1 + y * 311.7) * 43758.5453),
@@ -38,6 +38,13 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -4,
     });
+    // På Høy og Ultra tegnes gatene sammen med bakken, så de også får kroker og blir blanke i regn.
+    if (kvalitet.niva > 1) {
+        m.transparent = false;
+        m.blending = T.CustomBlending;
+        m.blendSrcAlpha = T.ZeroFactor;
+        m.blendDstAlpha = T.OneFactor;
+    }
     const retning = { value: portene.map((p) => new T.Vector2(Math.sin(p), Math.cos(p))) };
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -85,5 +92,6 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
     m.customProgramCacheKey = () => 'taake-gater';
     const n = new T.Mesh(g, m);
     n.receiveShadow = true;
+    if (kvalitet.niva > 1) n.renderOrder = 0.4;
     return n;
 };
