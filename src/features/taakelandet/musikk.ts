@@ -19,6 +19,8 @@ export interface Situasjon {
     fare: number;
     klokke: number;
     hule: boolean;
+    /** Tåka og Ildlandet: steder der ingenting er trygt. */
+    dystert: boolean;
     /** Meter til torget i byen. */
     by: number;
     /** Har du en kloss i hånda? */
@@ -98,6 +100,7 @@ export class Musikkvelger {
         // Før det første hoppet er det bare vind og fugler på stupet
         else if (n < this.stilleTil || (s.stupet && !s.svevd)) vil = null;
         else if (n < this.byggTil) vil = 'hjem';
+        else if (s.dystert) vil = 'hule';
         else if (erNatt(s.klokke)) vil = 'natt';
         else vil = this.iBy ? 'by' : 'dag';
 
@@ -105,7 +108,8 @@ export class Musikkvelger {
             this.ny = vil;
             this.nySiden = n;
         }
-        if (vil !== this.stykke && (!vil || n - this.nySiden >= TREG[vil])) this.stykke = vil;
+        const treg = !vil ? 0 : vil === 'hule' && !s.hule ? 5 : TREG[vil];
+        if (vil !== this.stykke && n - this.nySiden >= treg) this.stykke = vil;
         return this.valget(s);
     }
     /** Den store musikken når du svever: alltid første gang, og siden bare på de lange turene. */

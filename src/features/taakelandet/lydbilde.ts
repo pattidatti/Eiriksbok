@@ -84,7 +84,7 @@ export class Lydbilde {
         };
         lokkene(styrker);
         // I det første minuttet hentes bare det som trengs på stupet og i lufta.
-        if (lydtid() > 60 || fare > 0.3 || hule || by < 80 || dag < 0.6) hentResten();
+        if (lydtid() > 60 || fare > 0.3 || hule || dag < 0.6) hentResten();
         this.smaalyder(dt, hule, by, dag, nede * (1 - fare), gront);
         this.musikk.steg(lydanlegg(), {
             naa: s.naa,
@@ -93,6 +93,7 @@ export class Lydbilde {
             fare,
             klokke: t,
             hule,
+            dystert: h.land === 'taake' || h.land === 'ild',
             by,
             bygger: !!s.bygging.valgt,
             stupet: Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 45,

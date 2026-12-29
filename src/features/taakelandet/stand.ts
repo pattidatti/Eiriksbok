@@ -1,6 +1,7 @@
 // Det skjermen viser. Spillet skriver, React leser.
 
 import type { Valg } from './bygging';
+import { hentLydvalg } from './lagring';
 import type { Ferdighet, Tingen } from './regler/ting';
 
 export type Vindu =
@@ -43,6 +44,7 @@ export type Stand = {
     slaatt: boolean;
     klar: boolean;
     demp: boolean;
+    utenMusikk: boolean;
     /** En kort forklaring på hvorfor noe ikke går. */
     tips: string;
     /** Det du holder på å bygge. */
@@ -66,7 +68,7 @@ export class Tavle {
         rom: 0,
         slaatt: false,
         klar: false,
-        demp: false,
+        ...hentLydvalg(),
         tips: '',
         bygger: null,
         vink: null,

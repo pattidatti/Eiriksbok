@@ -12,6 +12,7 @@ const eng: Situasjon = {
     fare: 0,
     klokke: 12,
     hule: false,
+    dystert: false,
     by: 500,
     bygger: false,
     stupet: false,
@@ -102,6 +103,8 @@ describe('musikken i Tåkelandet', () => {
         expect(gaa(10, { by: 100 }).stykke).toBe('dag');
         expect(gaa(10, { klokke: 23 }).stykke).toBe('natt');
         expect(gaa(5, { hule: true }).stykke).toBe('hule');
+        expect(gaa(5).stykke).toBe('dag');
+        expect(gaa(6, { dystert: true }).stykke).toBe('hule');
         expect(gaa(5, { bygger: true }).stykke).toBe('hjem');
         expect(gaa(15).stykke).toBe('hjem');
         expect(gaa(20).stykke).toBe('dag');
