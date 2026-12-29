@@ -222,6 +222,7 @@ export class Oya {
                   : null;
         for (const l of this.folk) {
             navnPaa(l.f)!.viktig = l.id === naa;
+            l.f.helt = s.baatturen.paaSjoen;
             this.lev(l, dt, id);
         }
         this.bygg(dt);
@@ -486,6 +487,12 @@ export class Oya {
         if (id === 'tora' && l.id === 'tora') {
             f.vilR = mot;
             f.gjor = 'vinke';
+            return;
+        }
+        if (s.baatturen.paaSjoen) {
+            // Avskjeden. Alle står på stranda og vinker til du er borte i disen.
+            f.vilR = mot;
+            f.gjor = (t + f.id * 1.7) % 6 < 5 ? 'vinke' : null;
             return;
         }
         if (this.g.iland || id === 'reis' || id === 'baat') {
@@ -1034,12 +1041,11 @@ export class Oya {
         this.stillSeilet();
         lyd('seier', 0.9);
         s.kamera.stot(0.12);
-        s.effekter.sprut(m.x, 3, m.z, 46, ['#d9553f', '#fbf1da', '#f2c04e'], {
-            fart: 5,
+        s.effekter.sprut(m.x, 3, m.z, 34, ['#d9553f', '#fbf1da', '#f2c04e'], {
+            fart: 7,
             opp: 6,
-            s: 0.18,
-            liv: 1.6,
-            glo: true,
+            s: 0.13,
+            liv: 1.4,
         });
         s.tall.vis('Seilet er oppe!', m.x, 5.6, m.z, 'ord', 1.7, 2.2);
         this.lagre();

@@ -89,6 +89,8 @@ export type Figur = {
     vakler?: number;
     /** Hvor mye den henger ut til siden på ryggen av et dyr. */
     lener?: number;
+    /** Tegnes som seg selv også langt borte, der andre blir til én enkel form. */
+    helt?: boolean;
     /** Farten opp og ned, i meter i sekundet. */
     vy: number;
     /** 0-1 gjennom et drag med fiskestanga, ellers -1. */
@@ -1429,7 +1431,7 @@ export class Folk {
                 this.stasgrov = this.rustgrov = this.naa ? 1 : 0;
             }
             f.m.utgave = this.stasgrov;
-            if (dx * dx + dz * dz > this.langt * this.langt) {
+            if (dx * dx + dz * dz > this.langt * this.langt && !f.helt) {
                 const bob = Math.abs(Math.sin(f.fase)) * 0.08 * f.fart;
                 lok.compose(
                     P.set(f.x, f.y + bob + f.hopp, f.z),
