@@ -554,6 +554,16 @@ const hugget = (f: Figur): Partial<Stilling>[] => {
     if (f.holder === 'oks') return f.kombo === 2 ? HUGG.hoggVenstre : HUGG.hoggHoyre;
     return f.kombo === 2 ? HUGG.fraVenstre : HUGG.fraHoyre;
 };
+/* ---------- gange og løp ---------- */
+/** 0 når du går, 1 når du løper. `fart` er figurens egen: 1 er seks meter i sekundet. */
+const lopet = (fart: number) => jevn(fart, 0.5, 0.9);
+/**
+ * Hvor fort beina veksler, i radianer i sekundet. Et steg er en halv runde (π). Går du, er det tre små steg
+ * i sekundet. Løper du, er det også omtrent tre, for da er hvert steg langt og du er i lufta imellom.
+ */
+export const gangtakt = (fart: number) => bland(6 + 8.2 * fart, 5 + 4.1 * fart, lopet(fart));
+/** Hvor i halvrunden foten tar i bakken. Går du, er det når beina er lengst fra hverandre, løper du litt etter. */
+export const nedslag = (fart: number) => Math.PI * (0.5 + 0.25 * lopet(fart));
 const stilling = (f: Figur, t: number) => {
     const g = Math.sin(f.fase),
         c = Math.cos(f.fase),
@@ -567,27 +577,37 @@ const stilling = (f: Figur, t: number) => {
         se = bland(rutetall(k - 1, f.id, 5) - 0.5, rutetall(k, f.id, 5) - 0.5, kf),
         opp = bland(rutetall(k - 1, f.id, 6) - 0.5, rutetall(k, f.id, 6) - 0.5, kf),
         pust = Math.sin(t * 2.1 + u),
-        vekt = Math.sin(t * 0.62 + u);
-    Z.hs = g * 0.95 * lop - 0.05 * lop + pust * 0.02;
+        vekt = Math.sin(t * 0.62 + u),
+        // Den som rir eller svømmer, løper ikke.
+        r = f.gjor === 'ri' ? 0 : lopet(f.fart) * (1 - f.svommer),
+        arm = bland(0.95 * lop, 1.15, r),
+        bein = bland(0.9 * lop, 1.2, r),
+        kne = bland(1.5 * lop, 2.1, r),
+        boyd = bland(0.16 * lop + 0.03, 0.2, r);
+    Z.hs = g * arm - 0.05 * lop + pust * 0.02;
     Z.hr = -0.12 * lop;
     Z.hu = -(0.17 + 0.1 * lop + pust * 0.012);
     Z.ha = -(0.22 + 1.2 * lop + 0.25 * lop * Math.max(0, -g));
     Z.hh = 0.1;
-    Z.vs = -g * 0.95 * lop - 0.05 * lop - pust * 0.02;
+    Z.vs = -g * arm - 0.05 * lop - pust * 0.02;
     Z.vr = 0.12 * lop;
     Z.vu = 0.17 + 0.1 * lop + pust * 0.012;
     Z.va = -(0.22 + 1.2 * lop + 0.25 * lop * Math.max(0, g));
     Z.vri = g * 0.2 * lop + vekt * 0.05 * ro;
-    Z.boy = 0.17 * lop * lop - m.brems * 0.3 + pust * 0.012 * ro;
+    Z.boy = 0.17 * lop * lop + 0.07 * r - m.brems * 0.3 + pust * 0.012 * ro;
     Z.hell = -m.hell * 0.35 + vekt * 0.035 * ro;
     Z.nikk = -Z.boy * 0.7 + (opp * 0.28 - 0.02) * ro;
     Z.se = se * 1.35 * ro - Z.vri * 0.7 + klem(vinkel(f.r, f.vilR), -0.7, 0.7) * 0.6;
     // Beina: foten løftes på vei fram, og kneet er nesten rett når den tar i bakken.
-    Z.vl = g * 0.9 * lop - 0.12 * lop - vekt * 0.03 * ro;
-    Z.vk = Math.max(0, -c) * 1.5 * lop + 0.16 * lop + 0.03;
-    Z.hl = -g * 0.9 * lop - 0.12 * lop + vekt * 0.03 * ro;
-    Z.hk = Math.max(0, c) * 1.5 * lop + 0.16 * lop + 0.03;
-    Z.senk = 0.02 * lop - Math.abs(g) * 0.075 * lop + (0.006 - pust * 0.006) * ro;
+    // Løper du, gir kneet etter idet du lander på det.
+    Z.vl = g * bein - 0.12 * lop - vekt * 0.03 * ro;
+    Z.vk = Math.max(0, -c) * kne + boyd + Math.max(0, c) * 0.45 * r;
+    Z.hl = -g * bein - 0.12 * lop + vekt * 0.03 * ro;
+    Z.hk = Math.max(0, c) * kne + boyd + Math.max(0, -c) * 0.45 * r;
+    // Går du, vugger hoftene litt. Løper du, synker de på foten og løfter seg mens du er i lufta.
+    Z.senk =
+        bland(0.02 * lop - Math.abs(g) * 0.075 * lop, 0.06 - g * g * 0.15, r) +
+        (0.006 - pust * 0.006) * ro;
     if (f.holder && f.slag < 0) {
         const h = f.holder === 'kost' ? 0 : 1;
         Z.hs = Z.hs * 0.55 - 0.25 * h;
