@@ -190,6 +190,7 @@ export class Ridet {
         j.z = d.z;
         j.r = j.vilR = d.r;
         j.kvetsj = 0.2;
+        s.kamera.ekstra = 1.9;
         s.kropp.ekstra = q.fart;
         s.kropp.spenst = q.spenst;
         lyd('hopp', 0.8);
@@ -210,6 +211,7 @@ export class Ridet {
         if (!this.oppe) return;
         this.oppe = false;
         s.kropp.ekstra = s.kropp.spenst = 1;
+        s.kamera.ekstra = 0;
         j.gjor = null;
         j.hopp = 0;
         if (!venn) return;
@@ -336,6 +338,7 @@ export class Ridet {
             if (!this.nys && a < 45) this.nys = her;
             return;
         }
+        if (s.apning.kista || (s.farten < 1.5 && this.ventet < 45)) return;
         this.ventet += dt;
         if (this.ventet < 45 || Math.hypot(x, z) < BYRADIUS + 25) return;
         if (land !== 'dal' && land !== 'skog') return;
