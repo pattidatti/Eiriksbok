@@ -36,7 +36,7 @@
         },
         {
             "type": "text",
-            "content": "En livegen var likevel ikke det samme som en slave. Han hadde sitt eget gårdsbruk og dyrket sin egen mat (Holmboe & Thorsnæs, 2024). Han ble ikke solgt på et marked som en gjenstand. Men han fikk ikke velge hvor han skulle bo eller hvem han skulle arbeide for, og derfor kaller vi det ufrihet."
+            "content": "En livegen var likevel ikke det samme som en slave. Han hadde sitt eget gårdsbruk og dyrket sin egen mat (Holmboe & Thorsnæs, 2024). Som regel fulgte han med jorda når den fikk ny eier. Men noen livegne ble også solgt uten jord, slik man selger en ting. På 1800-tallet kom det forbud mot å selge bønder på markeder (Serfdom in Russia, 2026). Den livegne fikk ikke velge hvor han skulle bo eller hvem han skulle arbeide for, og derfor kaller vi det ufrihet."
         },
         {
             "type": "text",
@@ -162,7 +162,7 @@
                             "At bonden eier jorda si selv og betaler skatt av den",
                             "At bonden er bundet til et gods eller en jordherre og ikke kan flytte fritt",
                             "At bonden leier jord av staten for ett år om gangen",
-                            "At bonden blir solgt på et marked som en gjenstand"
+                            "At bonden må være soldat i hæren hele livet"
                         ],
                         "correctAnswer": 1,
                         "explanation": "En livegen hadde eget gårdsbruk, men var bundet til godset og trengte tillatelse for å flytte og gifte seg."
@@ -223,6 +223,7 @@
                     "Holm-Hansen, J., Bukkvoll, T. & Paulsen, M. (u.å.). *Krim*. Store norske leksikon. Hentet 28.12.2026 fra [snl.no/Krim](https://snl.no/Krim)",
                     "Holmboe, H. & Thorsnæs, J. (2024). *Livegenskap*. Store norske leksikon. Hentet 28.08.2026 fra [snl.no/livegenskap](https://snl.no/livegenskap)",
                     "Moe, A. & Nielsen, J. P. (2026). *Det russiske keiserdømmet fra 1721 til 1917*. Store norske leksikon. Hentet 28.08.2026 fra [snl.no](https://snl.no/Det_russiske_keiserd%C3%B8mmet_fra_1721_til_1917)",
+                    "*Serfdom in Russia*. (2026). Wikipedia. Hentet 28.12.2026 fra [en.wikipedia.org](https://en.wikipedia.org/wiki/Serfdom_in_Russia)",
                     "Store norske leksikon. (2024). *Aleksander 2. Nikolajevitsj*. Hentet 28.08.2026 fra [snl.no/Aleksander_2._Nikolajevitsj](https://snl.no/Aleksander_2._Nikolajevitsj)",
                     "Store norske leksikon. (2025). *Zemstvo*. Hentet 28.08.2026 fra [snl.no/zemstvo](https://snl.no/zemstvo)",
                     "Tøllefsen, T. O. (2026). *Krimkrigen*. Store norske leksikon. Hentet 28.08.2026 fra [snl.no/Krimkrigen](https://snl.no/Krimkrigen)"
