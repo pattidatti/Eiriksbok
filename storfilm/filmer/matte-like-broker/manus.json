@@ -1,0 +1,239 @@
+{
+ "tittel": "Like store brøker",
+ "kilde": "",
+ "serie": "matte",
+ "episode": "T17",
+ "beskrivelse": "Et halvt brød eller to firedeler, hva er mest? Se hvorfor to ulike brøker kan være like store, og lær å utvide og forkorte.",
+ "omtak": false,
+ "stemmer": {
+  "forteller": {
+   "stemme": "Algieba",
+   "regi": "warm, clear Norwegian narrator for teenagers, curious and slightly playful, natural forward-moving pace, clear pronunciation of numbers, short pauses only"
+  },
+  "selma": {
+   "stemme": "Aoede",
+   "regi": "Norwegian, natural and lively teenage girl"
+  }
+ },
+ "scener": [
+  {
+   "id": "boden",
+   "kapittel": "Er det rettferdig?",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Det er morgen på torget, og Selma har åpnet sin egen brødbod."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Brødene er like store, og to venner skal ha et halvt hver."
+    },
+    {
+     "hvem": "selma",
+     "si": "Vær så god, her er en halv i ett stykke!",
+     "regi": "Norwegian, natural teenage girl, cheerful, serving a friend at her new stall"
+    },
+    {
+     "hvem": "selma",
+     "si": "Og du får to av fire biter, altså to firedeler!",
+     "regi": "Norwegian, natural teenage girl, cheerful and quick, pleased with herself"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Den ene vennen blir sur. Den andre fikk jo to biter!"
+    },
+    {
+     "hvem": "selma",
+     "si": "Oi, har jeg gitt den ene for mye brød?",
+     "regi": "Norwegian, natural teenage girl, a little worried, honestly wondering"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Byggmester Gjert sier ingenting. Han legger bitene ved siden av hverandre."
+    },
+    {
+     "hvem": "selma",
+     "si": "De er jo akkurat like lange! Hvordan går det an?",
+     "regi": "Norwegian, natural teenage girl, amazed, laughing a little"
+    },
+    {
+     "hvem": "forteller",
+     "si": "En halv er like mye som to firedeler. Tallene er ulike, men brøkene er like store."
+    }
+   ]
+  },
+  {
+   "id": "hvorfor",
+   "kapittel": "Derfor er de like",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Se hva som skjer når Gjert kutter."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Her er et brød delt i to. Selma har den ene delen, altså en halv."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Så kutter han begge delene i to. Nå er det fire biter, og Selma har to av dem."
+    },
+    {
+     "hvem": "selma",
+     "si": "Jeg har dobbelt så mange biter, men ikke mer brød!",
+     "regi": "Norwegian, natural teenage girl, sudden realisation, delighted"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Nettopp. Det er dobbelt så mange biter i alt, og dobbelt så mange hos Selma."
+    },
+    {
+     "hvem": "selma",
+     "si": "Hva skjer hvis vi kutter hver halve i tre?",
+     "regi": "Norwegian, natural teenage girl, curious, wanting to try something"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Da blir det seks biter i alt, og Selma har tre av dem."
+    },
+    {
+     "hvem": "selma",
+     "si": "Tre seksdeler, og det er fortsatt et halvt brød!",
+     "regi": "Norwegian, natural teenage girl, proud and happy"
+    }
+   ]
+  },
+  {
+   "id": "kunden",
+   "kapittel": "To tredeler til kunden",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Så kommer en kunde. Hun vil ha to tredeler av et brød."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Men dette brødet er allerede kuttet i tolv skiver. Hvor mange skal hun få?"
+    },
+    {
+     "hvem": "selma",
+     "si": "Jeg bytter tre med tolv. Da får hun to tolvdeler!",
+     "regi": "Norwegian, natural teenage girl, confident, a bit too fast"
+    },
+    {
+     "hvem": "forteller",
+     "si": "To skiver? Det er jo mye mindre enn to tredeler."
+    },
+    {
+     "hvem": "selma",
+     "si": "Å nei, jeg endret bare tallet nederst!",
+     "regi": "Norwegian, natural teenage girl, realising her mistake, half laughing"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Se på brødet. Hver tredel er kuttet i fire skiver."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Derfor ganger vi med fire, både oppe og nede."
+    },
+    {
+     "hvem": "forteller",
+     "si": "To ganger fire er åtte. Tre ganger fire er tolv."
+    },
+    {
+     "hvem": "selma",
+     "si": "Åtte tolvdeler! Da skal hun ha åtte skiver.",
+     "regi": "Norwegian, natural teenage girl, triumphant, relieved"
+    }
+   ]
+  },
+  {
+   "id": "regelen",
+   "kapittel": "Utvide og forkorte",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Her er regelen. Gang oppe og nede med samme tall, bare ikke null, så er brøken like stor."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Det heter å utvide brøken."
+    },
+    {
+     "hvem": "selma",
+     "si": "Kan vi gå den andre veien også?",
+     "regi": "Norwegian, natural teenage girl, curious, an idea just struck her"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Ja. Gjert samler skivene i bunker på fire."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Åtte delt på fire er to. Tolv delt på fire er tre. Vi er tilbake på to tredeler."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Det heter å forkorte brøken. Tallene blir mindre, men brøken er like stor."
+    }
+   ]
+  },
+  {
+   "id": "hjemme",
+   "kapittel": "Halvveis i serien",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Dette kan du bruke hjemme også. Du har sett seks av tolv episoder i en serie."
+    },
+    {
+     "hvem": "selma",
+     "si": "Jeg deler begge tallene på seks. Da er jeg halvveis!",
+     "regi": "Norwegian, natural teenage girl, bright and quick, pleased"
+    }
+   ]
+  },
+  {
+   "id": "din-tur",
+   "kapittel": "Din tur",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Nå er det din tur."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hvor mange åttedeler er like mye som tre firedeler?"
+    },
+    {
+     "hvem": "selma",
+     "si": "Fire pluss fire er åtte, og tre pluss fire er sju. Sju åttedeler!",
+     "regi": "Norwegian, natural teenage girl, thinking out loud, then very sure of herself"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Selma la til fire oppe og nede. Men sju åttedeler er for mye."
+    },
+    {
+     "hvem": "selma",
+     "si": "Å, jeg må gange! Hver firedel blir jo til to åttedeler.",
+     "regi": "Norwegian, natural teenage girl, sudden realisation, delighted"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Tre ganger to er seks. Fire ganger to er åtte. Svaret er seks åttedeler."
+    },
+    {
+     "hvem": "selma",
+     "si": "Så like mye brød kan ha mange navn!",
+     "regi": "Norwegian, natural teenage girl, happy, summing it up for herself"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Ja. Brødet er det samme, det er bare tallene som skifter."
+    }
+   ]
+  }
+ ]
+}
