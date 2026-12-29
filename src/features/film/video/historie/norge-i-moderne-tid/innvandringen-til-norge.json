@@ -1,0 +1,38 @@
+{
+  "film": "innvandring",
+  "tittel": "Innvandringen til Norge: de skulle bare bli noen år",
+  "kilde": "/historie/norge-i-moderne-tid/innvandringen-til-norge",
+  "varighet": 220.55,
+  "laget": "2026-12-29T13:45:43Z",
+  "utgave": "d0e3bff3b4df",
+  "kapitler": [
+    {
+      "navn": "Mannen ved porten",
+      "start": 0
+    },
+    {
+      "navn": "Landet folk reiste fra",
+      "start": 31.7
+    },
+    {
+      "navn": "Norge trenger hender",
+      "start": 51.2
+    },
+    {
+      "navn": "Døra smeller igjen",
+      "start": 80.1
+    },
+    {
+      "navn": "Når krigen bestemmer",
+      "start": 117.8
+    },
+    {
+      "navn": "Døra åpnes igjen",
+      "start": 151.1
+    },
+    {
+      "navn": "Barnebarna",
+      "start": 176.1
+    }
+  ]
+}
