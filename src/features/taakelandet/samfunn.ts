@@ -202,12 +202,22 @@ export class Samfunn {
         if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
         this.uleste = [...this.uleste, n].slice(-2);
     }
+    /** Priser og sekker får vente mens det skjer noe stort. */
+    private opptatt() {
+        const { s } = this;
+        return (
+            s.kamera.flyr ||
+            s.gardene.feirer ||
+            !!s.dagen.storre ||
+            s.fiender.truer(s.jeg.x, s.jeg.z)
+        );
+    }
     /** Nyheter venter til eleven har tid til å lese dem. */
     private les() {
         const { s } = this,
             n = this.uleste[0];
         if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
-        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        if (this.opptatt()) return;
         this.uleste.shift();
         this.sistLest = s.naa;
         s.tavle.si(n.tekst, 'nyhet');
@@ -219,7 +229,7 @@ export class Samfunn {
             q = raadTilSekk(s.sp.sekk, s.sp.penger);
         if (!q || (s.sp.gjort.sekkraad ?? 0) >= q.plasser || s.tavle.s.vindu || s.bygging.valgt)
             return;
-        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        if (this.opptatt()) return;
         s.sp.gjort.sekkraad = q.plasser;
         s.tavle.si(`Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget.`, 'nyhet');
         lyd('mynt');

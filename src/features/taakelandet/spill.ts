@@ -124,12 +124,14 @@ import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
+type Falne = { rom: number; dyr: Kryp['dyr']; naar: number };
 export type HuleRunde = {
     h: Hule;
     scene: Hulescene;
     tatt: Set<string>;
     /** Når du tømte hvert rom. */
     tomt: Map<number, number>;
+    falne: Falne[];
     dypest: number;
     seer: (ax: number, az: number, bx: number, bz: number) => boolean;
     veien: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
@@ -490,6 +492,7 @@ export class Spill {
         this.sisteSlag(k);
         if (!this.hule) return;
         const rom = romVed(this.hule.h, k.hx, k.hz);
+        this.hule.falne.push({ rom: rom.i, dyr: k.dyr, naar: this.naa });
         if (
             !this.fiender.liste.some(
                 (q) => q !== k && q.t !== 'dod' && romVed(this.hule!.h, q.hx, q.hz) === rom
@@ -1564,7 +1567,14 @@ export class Spill {
     }
     private vaakne() {
         const ved = this.hulene.vaaknested,
-            sted = this.hule?.h.sted ?? null;
+            h = this.hule?.h,
+            sted = h?.sted ?? null,
+            // De du har såret, er såret når du kommer tilbake. Bare kjempene rekker å hvile seg litt.
+            saaret = h
+                ? this.fiender.liste
+                      .filter((k) => k.t !== 'dod' && k.liv < k.maks)
+                      .map((k) => ({ ...k, rom: romVed(h, k.hx, k.hz).i }))
+                : [];
         if (this.hule) this.gaaUt(false);
         this.nede = 0;
         this.jeg.ned = 0;
@@ -1572,6 +1582,15 @@ export class Spill {
         if (ved) {
             // Bålet i hula brenner fortsatt, så du kan prøve igjen med en gang.
             this.gaaInn(ved.rom, sted, true);
+            for (const q of saaret) {
+                const k = this.fiender.liste.find(
+                    (f) =>
+                        f.dyr === q.dyr &&
+                        f.liv === f.maks &&
+                        romVed(this.hule!.h, f.hx, f.hz).i === q.rom
+                );
+                if (k) k.liv = k.dyr === 'kjempe' ? (q.liv + k.maks) / 2 : q.liv;
+            }
             this.usaarbar = 2;
             this.tavle.sett({ fall: null });
             this.tavle.si(
@@ -1887,20 +1906,30 @@ export class Spill {
     /* ---------- hula ---------- */
     /** Rommene du alt har tømt i hver hule. Der er monstrene borte ei stund. */
     private tomme = new Map<number, Map<number, number>>();
+    /** Monstrene du har slått i hver hule. De ligger der de falt, også når du selv våkner ved bålet. */
+    private falne = new Map<number, Falne[]>();
     gaaInn(rom = 1, sted: Smaahule | null = null, vaakner = false) {
         this.fiender.tom();
         this.gamleSekker();
         const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
         const scene = new Hulescene(h, this.hoy),
             tatt = this.tattFoer(h),
-            tomt = this.tomme.get(h.fro) ?? new Map<number, number>(),
-            rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM);
+            tomt = this.tomme.get(h.fro) ?? new Map<number, number>();
+        // Den som våkner ved bålet, er fortsatt på samme tur. Da kommer ingen tilbake imens.
+        if (vaakner) for (const i of tomt.keys()) tomt.set(i, this.naa);
+        const rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM),
+            falne = (this.falne.get(h.fro) ?? []).filter(
+                (f) => vaakner || this.naa - f.naar < TOMTROM
+            ),
+            borte = [...falne];
         this.tomme.set(h.fro, tomt);
+        this.falne.set(h.fro, falne);
         this.hule = {
             h,
             scene,
             tatt,
             tomt,
+            falne,
             dypest: rom,
             seer: (a, b, c, d) => seerI(h, a, b, c, d),
             veien: (a, b, c, d, r) => veienI(h, a, b, c, d, r),
@@ -1913,7 +1942,12 @@ export class Spill {
         this.stoffer = new Stoffer(() => false);
         for (const [x, z, d] of h.olje) this.stoffer.dam(x, z, d, 'olje');
         for (const [x, z, d] of h.vann) this.stoffer.dam(x, z, d, 'vann');
-        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) this.fiender.legg(k);
+        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) {
+            const rom = romVed(h, k.hx, k.hz).i,
+                i = borte.findIndex((f) => f.rom === rom && f.dyr === k.dyr);
+            if (i < 0) this.fiender.legg(k);
+            else borte.splice(i, 1);
+        }
         this.himmel.under = 1;
         this.nett?.gikkInn(h.fro);
         const nr = rom >= 6 && !sted ? 6 : 1,
