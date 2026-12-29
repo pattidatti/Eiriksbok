@@ -52,8 +52,24 @@ export const veien = (sp: Spiller, op: Oppskrift) => {
         n = niva(sp, f),
         igjen = xpFor(op.niva) - sp.xp[f],
         kan = OPPSKRIFTER.filter((o) => o.ferdighet === f && o.niva <= n && !eies(sp, o)),
-        rett = kan.find((o) => !('ting' in o.ut) && o.xp >= igjen);
-    if (rett) return `Lag ${navnPaa(rett).toLowerCase()} først`;
+        // Barrene du smelter til en hjelm, er trening de også.
+        verdt = (o: Oppskrift) =>
+            o.xp +
+            o.inn.reduce((a, [t, k]) => {
+                const q = OPPSKRIFTER.find((r) => r.id === t);
+                return a + (q?.ferdighet === f ? q.xp * k : 0);
+            }, 0),
+        navnet = (o: Oppskrift) => navnPaa(o).toLowerCase(),
+        utstyr = kan.filter((o) => !('ting' in o.ut)),
+        rett = utstyr.find((o) => verdt(o) >= igjen);
+    if (rett) return `Lag ${navnet(rett)} først`;
+    // Heller to ting du får bruk for, enn mange barrer.
+    const beste = [...utstyr].sort((a, b) => verdt(b) - verdt(a)),
+        nok = beste.findIndex(
+            (_, i) => beste.slice(0, i + 1).reduce((a, o) => a + verdt(o), 0) >= igjen
+        );
+    if (nok === 1) return `Lag ${navnet(beste[0])} og ${navnet(beste[1])} først`;
+    if (nok > 1) return `Lag mer utstyr ${VED[beste[0].benk]} først`;
     const ov = kan.filter((o) => 'ting' in o.ut).sort((a, b) => b.xp - a.xp)[0],
         ganger = ov ? Math.ceil(igjen / ov.xp) : 99;
     if (ganger > 25) return `Øv mer på å ${FERDIGHET[f].toLowerCase()}. Kommer på nivå ${op.niva}.`;

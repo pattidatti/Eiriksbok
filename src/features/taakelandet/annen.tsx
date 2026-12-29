@@ -15,7 +15,6 @@ import {
     verdien,
     type Utstyrsplass,
 } from './regler/neste';
-import { RANGER } from './regler/rang';
 import { lesPaa, PAA, skattNr } from './regler/skatter';
 import { niva } from './regler/spiller';
 import { UTSTYRNAVN } from './regler/ting';
@@ -35,7 +34,12 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
         sett = settnavn(u),
         folge = !!elev && !!n?.iFolge(elev.id),
         under = elev
-            ? [elev.rang !== undefined && RANGER[elev.rang]?.navn, folge && 'Dere går sammen']
+            ? // Rangen hos mestrene står alt på lappen over hodet.
+              [
+                  elev.lapp.rolle,
+                  elev.dyr && `Rir på ${elev.dyr.toLowerCase()}`,
+                  folge && 'Dere går sammen',
+              ]
                   .filter(Boolean)
                   .join(' · ')
             : v.under;

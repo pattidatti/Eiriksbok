@@ -90,6 +90,17 @@ describe('det neste du kan få', () => {
             expect(veien(s, bryne)).toMatch(/^(Lag|Øv) .+/);
             expect(veien(s, bryne).length).toBeLessThan(70);
         }
+        // Heller noe du får bruk for, enn mange barrer.
+        const oks = oppskriften('oks', 3)!;
+        s.xp.smi = xpFor(oks.niva) - 400;
+        expect(veien(s, oks)).toBe('Lag mer utstyr i smia først');
+        const barre = OPPSKRIFTER.find((o) => o.id === 'jernbarre')!;
+        s.xp.smi = xpFor(barre.niva) - 400;
+        expect(veien(s, barre)).toBe('Lag mer utstyr i smia først');
+        s.xp.smi = xpFor(oks.niva) - 300;
+        expect(veien(s, oks)).toBe('Lag kobberbrynje og kobberskjold først');
+        s.xp.smi = xpFor(oks.niva) - 200;
+        expect(veien(s, oks)).toBe('Lag kobberbrynje først');
         s.xp.smi = xpFor(bryne.niva) - 10;
         s.utstyr = { ...TOMT, vaapen: 2, oks: 2, hakke: 2, hjelm: 2, skjold: 2 };
         expect(veien(s, bryne)).toBe('Lag 1 kobberbarre i ovnen først');

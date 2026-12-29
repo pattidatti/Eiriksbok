@@ -23,8 +23,8 @@ export type Annen = {
     utstyr: Utstyr;
     /** Det eleven har på seg fra samlingen, pakket. */
     paa: number;
-    /** Tallet på rangen hos mestrene, når tjeneren sender det. */
-    rang?: number;
+    /** Navnet på dyret eleven rir på, så vinduet «se på en annen» kan si det. */
+    dyr?: string;
     /** Navnet over hodet, og det eleven roper. Tegnes av scene/navnelapper.ts. */
     lapp: Lapp;
     boble: number;
