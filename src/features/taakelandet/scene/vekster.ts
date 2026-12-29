@@ -324,13 +324,56 @@ export const bjork = (n: number) => {
     }
     return v.fast(b, 0.2).geo();
 };
+/** Kystfuru: skjev rød stamme som vinden har bøyd, og krona som flate skyer øverst. */
+const FURU: Farger = ['#1f5548', '#4d9155', '#c2d873'];
+const FURUKRONE: Dott[][] = [
+    [
+        [1.15, 5.05, 0, 1.75],
+        [2.6, 4.45, 0.5, 1.15],
+        [-0.6, 4.3, -0.55, 1.2],
+        [1.35, 4.15, -1.45, 0.95],
+    ],
+    [
+        [-0.85, 6.05, 0.1, 1.6],
+        [-2.2, 5.1, -0.5, 1.1],
+        [0.75, 4.9, 0.55, 1.2],
+        [-0.6, 3.9, 1.1, 0.8],
+    ],
+];
+export const furu = (n: number) => {
+    fro(530 + n);
+    const b = ny(),
+        v = nyv(),
+        bark = (_: number, y: number) => (y < 1 ? '#6d4a3d' : y < 2.2 ? '#94583d' : '#c0764a'),
+        s = n ? -1 : 1,
+        H = n ? 5.4 : 4.4;
+    grein(b, [0, -0.1, 0], [0.5 * s, 1.5, 0.05], 0.27, 0.2, 7, bark, 2);
+    grein(b, [0.5 * s, 1.45, 0.05], [0.72 * s, H * 0.68, 0], 0.2, 0.14, 6, bark, 2);
+    grein(b, [0.72 * s, H * 0.67, 0], [0.95 * s, H, 0], 0.14, 0.07, 5, bark);
+    for (const [x, y, z] of FURUKRONE[n].slice(1))
+        grein(b, [0.7 * s, y * 0.66, 0], [x * 0.9, y - 0.2, z * 0.9], 0.085, 0.04, 4, bark);
+    rotter(b, 0.23, 4, '#6d4a3d');
+    krone(v, FURUKRONE[n], 11, FURU, { celle: 1, flat: 0.26, stor: 0.66, glatt: 0.6 });
+    return v.fast(b, 0.3).geo();
+};
+export const mellomFuru = (n: number) => {
+    fro(630 + n);
+    const b = ny(),
+        v = nyv(),
+        s = n ? -1 : 1;
+    grein(b, [0, -0.1, 0], [0.5 * s, 1.5, 0], 0.27, 0.2, 4, '#7d5040');
+    grein(b, [0.5 * s, 1.45, 0], [0.9 * s, n ? 5.4 : 4.4, 0], 0.2, 0.08, 4, '#b06c45');
+    krone(v, FURUKRONE[n].slice(0, 3), 6, FURU, { celle: 1, flat: 0.26, stor: 0.86, glatt: 0.6 });
+    return v.fast(b, 0.3).geo();
+};
 export const gran = (n: number) => {
     fro(540 + n);
     const b = ny(),
         v = nyv(),
         H = n === 1 ? 7.6 : 6.6,
         B = n === 1 ? 1.45 : 1.85,
-        lag = n === 1 ? 9 : 8;
+        lag = n === 1 ? 9 : 8,
+        sno = n === 2; // Oppe i fjellet ligger snøen på greinene.
     grein(b, [0, -0.1, 0], [0, H * 0.75, 0], 0.24, 0.05, 6, '#5e4233');
     rotter(b, 0.18, 3, '#53392d');
     for (let i = 0; i < lag; i++) {
@@ -340,7 +383,10 @@ export const gran = (n: number) => {
             h = bland(1.7, 1.15, t);
         F.set('#17443a').lerp(F2.set('#2f6b4a'), t);
         const inn = '#' + F.getHexString();
-        F.set('#33775069'.slice(0, 7)).lerp(F2.set('#8ec07a'), t * 0.8);
+        F.set(sno ? '#8fb3bd' : '#337750').lerp(
+            F2.set(sno ? '#f6f9ff' : '#8ec07a'),
+            sno ? 0.35 + t : t * 0.8
+        );
         v.skjort(y, h, r * 0.08, r, i < 3 ? 10 : 8, tilf() * 6, inn, '#' + F.getHexString());
     }
     return v.fast(b, 0.3).geo();
@@ -472,13 +518,17 @@ export const mellomGran = (n: number) => {
     const v = nyv(),
         b = ny(),
         H = n === 1 ? 7.6 : 6.6,
-        B = n === 1 ? 1.5 : 1.9;
+        B = n === 1 ? 1.5 : 1.9,
+        sno = n === 2;
     grein(b, [0, -0.1, 0], [0, 2, 0], 0.22, 0.16, 4, '#5e4233');
     for (let i = 0; i < 4; i++) {
         const t = i / 3;
         F.set('#17443a').lerp(F2.set('#2f6b4a'), t);
         const inn = '#' + F.getHexString();
-        F.set('#337750').lerp(F2.set('#8ec07a'), t * 0.8);
+        F.set(sno ? '#8fb3bd' : '#337750').lerp(
+            F2.set(sno ? '#f6f9ff' : '#8ec07a'),
+            sno ? 0.35 + t : t * 0.8
+        );
         v.skjort(
             bland(0.9, H - 1.7, t),
             bland(2.6, 1.75, t),
