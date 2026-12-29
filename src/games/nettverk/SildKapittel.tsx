@@ -29,6 +29,7 @@ import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
 import { lagreReise, lesReise } from './sildLagring';
 import { Bestillinger, Byvenn, Post, Vennerad } from './Folk';
+import { funnI } from './funn';
 import { Bokknapp, Funnkort, Reisebok, Turkort } from './Reise';
 import { Vareikon } from './Vareikon';
 import { Veiknapp, Veiliste } from './Veier';
@@ -1522,6 +1523,7 @@ export function SildKapittel({
                         <Funnkort
                             f={hud.funn}
                             antall={hud.funnet.length}
+                            alle={funnI(!!hud.verden).length}
                             lukk={() => scene.current?.lukkFunn()}
                             klasse={funnklasse(ark(hud.funn.x))}
                             stil={smal ? undefined : funnplass(hud.funn)}

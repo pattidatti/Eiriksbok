@@ -54,6 +54,8 @@ export class Villmark {
     private utsikt: Forbigang | null = null;
     /** Den store som går forbi den første natta, mens den er på vei. */
     natta: Forbigang | null = null;
+    /** Den første dagen velger veien, så han går der skogen er åpen og du ser ham hele tida. */
+    velgVei: (() => [number, number][] | null) | null = null;
     private sitter = 0;
     /** Lyset som flyr foran deg mot noe du ikke har funnet. */
     private veilys: { x: number; y: number; z: number; mx: number; mz: number; t: number } | null =
@@ -91,7 +93,10 @@ export class Villmark {
     forsteNatt(): Forbigang | null {
         const { s } = this;
         if (this.natta || s.hule) return this.natta;
-        this.natta = this.kjemper.gaaForbi('rise', s.jeg.x, s.jeg.z, 33, { snill: true });
+        const vei = this.velgVei?.();
+        this.natta = vei
+            ? this.kjemper.gaaRute('rise', vei, { snill: true })
+            : this.kjemper.gaaForbi('rise', s.jeg.x, s.jeg.z, 33, { snill: true });
         if (this.natta) gjor(s.sp, 'storforbi');
         return this.natta;
     }

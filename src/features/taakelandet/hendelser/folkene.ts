@@ -296,7 +296,7 @@ const PREMIER: [sjanse: number, tekst: string, ting: [Tingen, number][], kobber:
     [0.17, 'Åte. Lukter vondt, virker godt.', [['aate', 2]], 0],
     [0.16, 'Varm suppe. Spis mens du kan.', [['suppe', 1]], 0],
     [0.13, 'Mynter! Det var ikke meningen.', [], 13],
-    [0.12, 'En krukke uten noe i. Beklager.', [['krukke', 1]], 0],
+    [0.12, 'Et snubletau. Ikke prøv det på naboen.', [['tau', 1]], 0],
 ];
 const kramkaren: Scene['lag'] = (r) => {
     const s = r.s,

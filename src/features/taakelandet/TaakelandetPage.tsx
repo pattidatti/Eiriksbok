@@ -22,6 +22,9 @@ import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
 import { gjettBilde, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
 import { ikoner } from './scene/ikoner';
+import { Start } from './skjerm/start';
+import { tegnet } from './skjerm/tegnet';
+import { kle } from './drakt/stoff';
 import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
@@ -91,6 +94,7 @@ export function TaakelandetPage() {
         return () => setHideHeader(false);
     }, [setHideHeader]);
     useEffect(() => {
+        kle(side.current!);
         const slipp = [morkRamme(), holdVaaken(), fyllVedForsteTrykk(side.current!)];
         return () => slipp.forEach((f) => f());
     }, []);
@@ -103,10 +107,7 @@ export function TaakelandetPage() {
         };
         const begynn = async () => {
             // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
-            const [f] = await Promise.all([
-                finnFram() as Promise<Funn>,
-                new Promise((r) => setTimeout(r, 60)),
-            ]);
+            const [f] = await Promise.all([finnFram() as Promise<Funn>, tegnet()]);
             if (borte) return f.nett?.ws.close();
             const { sp, w, hvor } = f;
             try {
@@ -145,6 +146,7 @@ export function TaakelandetPage() {
     }, []);
     return (
         <div className="taake" ref={side}>
+            <i className="taake-stoffer" aria-hidden />
             <canvas ref={lerret} className="verden" />
             <div ref={overlegg} className="taake-overlegg" />
             {spill && (
@@ -153,15 +155,14 @@ export function TaakelandetPage() {
                     <Vinduer s={spill.s} ikon={spill.ikon} />
                 </>
             )}
-            <div className={`taake-start ${spill ? 'ut' : ''}`}>
-                <strong>Tåkelandet</strong>
+            <Start ferdig={!!spill}>
                 {feil && (
                     <p>
                         Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,
                         eller bruk en annen maskin. <Link to="/spill">Tilbake til Spill</Link>
                     </p>
                 )}
-            </div>
+            </Start>
         </div>
     );
 }

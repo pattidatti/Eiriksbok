@@ -279,7 +279,7 @@ function Meny({
                                 Åpen verden
                             </h2>
                             <p className="mt-1 text-lg font-bold leading-snug max-lg:text-base">
-                                Finn 19 byer, velg dine egne mål, og se hva årene bringer. Ingen
+                                Finn 36 byer, velg dine egne mål, og se hva årene bringer. Ingen
                                 verden er lik en annen.
                             </p>
                             <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
@@ -419,7 +419,7 @@ function Verdensmeny({
                                     </div>
                                     <p className="text-base font-bold leading-snug">
                                         {l
-                                            ? `${byer.length} av 19 byer, ${l.t.mark} mark og ${l.t.folk.venner.length === 1 ? '1 venn' : `${l.t.folk.venner.length} venner`}`
+                                            ? `${byer.length} av 36 byer, ${l.t.mark} mark og ${l.t.folk.venner.length === 1 ? '1 venn' : `${l.t.folk.venner.length} venner`}`
                                             : 'Alle begynner i Lübeck. Resten vet ingen ennå.'}
                                     </p>
                                     <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">

@@ -16,6 +16,7 @@ import {
 } from '../regler/natur';
 import type { Former } from '../regler/flater';
 import { tjernVed } from '../regler/former';
+import { JORDRAND, paaJordet } from '../regler/jorder';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import * as bunn from './bunn';
 import {
@@ -30,6 +31,7 @@ import {
     stoff,
 } from './bygg';
 import { Fjernskog } from './fjernskog';
+import { J, Jordene, jordfarge } from './jorder';
 import { synsfelt } from './kamera';
 import { BLOMST, bakkefarge, blomstefarge, vassefelt, blomsterfelt } from './land';
 import { bartPaaUtkikken } from './utkikk';
@@ -221,27 +223,22 @@ const kjempeform = (x: number, z: number) => {
 const utgave = (t: Ting, tall: number) => {
     const en = (navn: string, bare?: number[]) => {
         const [fra, antall] = GRUPPE[navn];
-        // Svake maskiner får færre ulike former. Hver form koster to tegnekall.
-        return (
-            fra +
-            (bare
-                ? bare[Math.floor(tall * bare.length)]
-                : Math.floor(tall * (LETT.paa ? Math.min(antall, 2) : antall)))
-        );
+        // Svake maskiner får én form av hvert slag. Hver form koster to tegnekall.
+        if (LETT.paa) return fra + (bare?.[0] ?? 0);
+        return fra + (bare ? bare[Math.floor(tall * bare.length)] : Math.floor(tall * antall));
     };
     landIPunkt(t.x, t.z, w);
     switch (t.slag) {
         case 'lauv':
-            return en(
-                'lauv',
-                LETT.paa ? (t.s > 1.05 ? [2] : [0]) : t.s > 1.12 ? [2, 0, 2] : [0, 1, 3, 1, 0]
-            );
+            return en('lauv', t.s > (LETT.paa ? 1.05 : 1.12) ? [2, 0, 2] : [0, 1, 3, 1, 0]);
         case 'bjork':
             return w[3] > 0.35 && t.y > 80 ? en('fjellbjork') : en('bjork');
         case 'gran':
             if (w[3] > 0.35 && t.y + tall * 60 > 130) return en('gran', [3]);
-            if (w[1] > 0.4 && tall < 0.075) return GRUPPE.gadd[0] + (tall < 0.04 ? 0 : 1);
-            return en('gran', LETT.paa ? [0, 1] : [0, 1, 2]);
+            if (w[1] > 0.4 && tall < 0.075)
+                return GRUPPE.gadd[0] + (LETT.paa || tall < 0.04 ? 0 : 1);
+            // I Storskogen er det så mye gran at også svake maskiner trenger to.
+            return en('gran', LETT.paa && tall > 0.5 ? [1] : [0, 1, 2]);
         case 'furu':
             // På kanten av stupet har vinden bøyd dem, som ute ved havet.
             return w[2] > 0.45 || Math.hypot(t.x - UTKIKKEN.x, t.z - UTKIKKEN.z) < 40
@@ -294,6 +291,7 @@ const SMAA = [
     'vannlilje',
     'siv',
     'lyng',
+    'lavendel',
     'kveke',
     'sopp',
     'lyssopp',
@@ -306,6 +304,7 @@ const SMAA = [
 type Smaa = (typeof SMAA)[number];
 /** Småvekstene som er laget av blader fra arket, og hvor mange av hver det er plass til på vanlig bildevalg. */
 const BLADET: Smaa[] = [
+    'lavendel',
     'storbregne',
     'taakebregne',
     'blaabaer',
@@ -325,6 +324,7 @@ const SMAAMAKS: Partial<Record<Smaa, number>> = {
     mosepute: 300,
     strandgress: 620,
     ranke: 380,
+    lavendel: 1100,
 };
 /** Hvor mange av småvekstene som tegnes, etter hvor langt ut i ringen de er (0-1). De store synes lengst. */
 const smaaDel = (s: Smaa, u: number, lav: boolean) => {
@@ -350,6 +350,8 @@ type Gressrute = {
 /* ---------- trærne som bilder ---------- */
 const BILDER = Math.ceil(Math.sqrt(ANTALLFOTO));
 /** Tar et bilde av hver tremodell første gang den trengs, så skogen i det fjerne er de samme trærne. */
+/** Litt tom plass øverst i hvert bilde. Ellers lekker roten av nabobildet inn som en strek over treet. */
+const LUFT = 1.05;
 class Fotograf {
     readonly maal: T.WebGLRenderTarget;
     /** Høyden på hvert bilde i meter, og bredden, høstfargen og snøen til skyggeleggeren. */
@@ -419,7 +421,7 @@ class Fotograf {
         tegner.autoClear = false;
         kamera.left = -ut;
         kamera.right = ut;
-        kamera.top = hoy;
+        kamera.top = hoy * LUFT;
         kamera.updateProjectionMatrix();
         maal.viewport.set((i % BILDER) * celle, Math.floor(i / BILDER) * celle, celle, celle);
         maal.scissor.copy(maal.viewport);
@@ -460,7 +462,7 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
  // Annethvert bilde er speilvendt, så skogen ikke gjentar seg.
  float ulik = fract(sin(dot(plass.xz, vec2(12.9898, 78.233))) * 43758.5453), snudd = step(.5, fract(ulik * 7.));
  vec3 form = formU[int(bildeNr + .5)];
- vMapUv = (vec2(mod(bildeNr, ${BILDER}.), floor(bildeNr / ${BILDER}.)) + vec2(mix(uv.x, 1. - uv.x, snudd), uv.y)) / ${BILDER}.;`
+ vMapUv = (vec2(mod(bildeNr, ${BILDER}.), floor(bildeNr / ${BILDER}.)) + vec2(mix(uv.x, 1. - uv.x, snudd), uv.y / ${LUFT})) / ${BILDER}.;`
                 )
                 .replace(
                     '#include <begin_vertex>',
@@ -717,6 +719,8 @@ class Flekker {
 }
 
 const HAGE = [0.25, 0.46, 0.09];
+const JF = [0, 0, 0],
+    KLOVERGRONN = [0.2, 0.42, 0.1];
 /** Ruter med blomster som bare synes på avstand. */
 const FRUTE = 24;
 /** Kula rundt ei rute av marka og det som vokser der. Brukes til å se om ruta er i bildet. */
@@ -917,6 +921,8 @@ export class Natur {
     private gressRadius: number;
     /** Bildevalget: 0 enkel, 1 vanlig, 2 høy, 3 ultra. */
     private niva: number;
+    /** Åkrene og steingjerdene rundt byen. */
+    readonly jordene: Jordene;
     /** Hvor tett kronetaket er over eleven, 0-1. Under et tett tak er det mørkt og tåkete. */
     dekke = 0;
     /** Hvor mye tåke det ligger mellom stammene, 0-1. */
@@ -936,7 +942,7 @@ export class Natur {
         for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) this.innerst.push([i, j]);
         this.innerst.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
         this.d0 = velg([13, 34, 48, 65]);
-        this.d1 = velg([50, 118, 165, 224]);
+        this.d1 = velg([44, 118, 165, 224]);
         this.gressRadius = velg([2, 4, 6, 8]);
         this.blad = bladstoff(hoy);
         this.fast = stoff();
@@ -944,6 +950,7 @@ export class Natur {
         this.foto = new Fotograf(tegner, velg([160, 224, 288, 320]));
         const bs = bildestoff(this.foto.maal.texture, hoy, this.foto.former);
         this.stoffer.push(bs);
+        this.jordene = new Jordene(til, hoy);
         this.stubber = new Mange(til, bunn.stubbe(), 40, this.blad).faste(70);
         this.hakkene = new Mange(til, mod.hogghakk(), 6, this.fast, false);
         this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000]));
@@ -1010,7 +1017,7 @@ export class Natur {
             false
         ).faste();
         this.blomstUte.m.name = 'blomstUte';
-        this.flekker = new Flekker(til, hoy ? 1400 : 600, hoy ? 190 : 125);
+        this.flekker = new Flekker(til, hoy ? 1400 : 500, hoy ? 190 : 90);
         if (this.blomstMidt) this.blomstMidt.m.receiveShadow = true;
         this.gress.m.receiveShadow =
             this.gressUte.m.receiveShadow =
@@ -1034,6 +1041,7 @@ export class Natur {
             vannlilje: mod.vannlilje,
             siv: mod.siv,
             lyng: mod.lyng,
+            lavendel: () => bunn.lavendel(hoy),
             kveke: mod.kveke,
             sopp: mod.sopp,
             lyssopp: mod.lyssopp,
@@ -1330,6 +1338,7 @@ export class Natur {
      */
     rydd(x: number, z: number, d: number) {
         const krone = d >= 2;
+        this.jordene.rydd(x, z, d);
         for (const t of [...this.naert(x, z, d + (krone ? 12 : 4))]) {
             const b = BREDDE[t.slag],
                 ut = krone ? Math.max(b, (KRONE[t.slag] ?? 0) * 0.7) : b;
@@ -1375,6 +1384,7 @@ export class Natur {
                 const f: Required<Former> = { flater: [], vegger: [] };
                 for (const t of this.hent(i0 + i, j0 + j).ting)
                     if (!this.borte.has(t.id)) formAv(t, f);
+                this.jordene.former(i0 + i, j0 + j, RUTE, f);
                 this.settFormer(`natur:${k}`, f);
                 this.medFormer.add(k);
             }
@@ -1407,6 +1417,7 @@ export class Natur {
                 M.compose(P.set(x, y, z), Q, S.setScalar(s));
                 (smaa[k] ??= []).push(...M.elements);
             };
+        const medJord = Math.hypot(X0 + GRUTE / 2, Z0 + GRUTE / 2) < JORDRAND + GRUTE;
         // Høyden og kronetaket i et lite rutenett først. Da slipper hvert strå å regne det ut selv.
         const D = GRUTE / 4,
             hs = new Float32Array(36),
@@ -1506,6 +1517,12 @@ export class Natur {
                 continue;
             }
             if (br > 0.85 || p.iBy) continue;
+            if (medJord && jordfarge(x, z, JF) > 0.4) {
+                // På åkrene står plantene på rad. Radene er der bakken har åkerens egen farge.
+                const paaRad = J.rad < 0.3 && v < 0.8;
+                if (J.lapp.slag === 'bar' && paaRad) lite('blaabaer', x, y, z, st * 1.35, ar);
+                continue;
+            }
             if (vann < 5 && w[0] + w[1] + w[2] > 0.5) {
                 if (v < 0.5) lite('siv', x, y, z, st, ar);
                 else if (v < 0.6 && vann > 3) lite('myrull', x, y, z, st, ar);
@@ -1550,7 +1567,7 @@ export class Natur {
                 const felt = stoy(x / 24 + 5, z / 24);
                 // Visne blader og nåler ligger overalt, og mosen i puter der det er fuktig.
                 if (v2 > 0.42) lite('lovdekke', x, y, z, 0.8 + v * 0.7, ar);
-                if (v2 > 0.3 && v2 < 0.42 && stoy(x / 15 - 9, z / 15) > -0.05)
+                if (this.niva && v2 > 0.3 && v2 < 0.42 && stoy(x / 15 - 9, z / 15) > -0.05)
                     lite('mosepute', x, y, z, 0.7 + v * 1.1, ar);
                 if (v2 < 0.007 && br < 0.26) lite('stokk', x, y, z, 0.8 + v, ar);
                 else if (v2 < 0.05) lite('sopp', x, y, z, st * (v < 0.15 ? 2 : 1.1), ar);
@@ -1605,16 +1622,42 @@ export class Natur {
                         ? vassefelt(x, z) + 0.34 * jevn(dekke, 0.02, 0.14)
                         : -1) -
                     0.8 * (1 - jevn(Math.hypot(x + 128, z - 152), 9, 20)),
-                hoyt = vass > 0.1 && br < 0.55;
+                // Svake maskiner får høyt gress ute på jordene, men ikke inne i skogen.
+                hoyt = vass > 0.1 && br < 0.55 && (this.niva > 0 || w[1] < 0.5);
             if (rutetall(i + k, j, 3) > tett * (hoyt ? 1 : 0.78 + 0.5 * eng)) continue;
             // I tråkket er gresset slitt helt ned.
             const slitt = iBy || w[3] + w[4] > 0.5 ? 0 : traakk(x, z);
             if (slitt > 0.3 + tilf * 0.5) continue;
             bakkefarge(x, z, h, br, f, dekke);
             if (iBy) [f[0], f[1], f[2]] = HAGE;
-            const s = (0.75 + tilf * 0.7) * (1 + 0.35 * eng);
+            let s = (0.75 + tilf * 0.7) * (1 + 0.35 * eng);
             N.set(-gx, 1, -gz).normalize();
             Q.setFromUnitVectors(OPP, N).multiply(Q2.setFromAxisAngle(OPP, ar));
+            if (medJord && jordfarge(x, z, JF) > 0.4) {
+                const slag = J.lapp.slag!,
+                    lys = 0.95 + tilf * 0.4;
+                if (slag === 'ployd' || (slag === 'bar' && J.rad < 0.5)) continue;
+                if (slag === 'lavendel' && J.rad < 0.5) {
+                    if (k % 3) lite('lavendel', x, y, z, 0.85 + tilf * 0.4, ar);
+                } else if (slag === 'korn' || slag === 'havre') {
+                    // Moden åker: tett, og høy nok til at bare hodet ditt stikker opp.
+                    const q = (slag === 'korn' ? 1.08 : 0.9) + tilf * 0.2;
+                    M.compose(P.set(x, y, z), Q, S.set(1.25, q, 1.25));
+                    hm.push(...M.elements);
+                    hc.push(JF[0] * lys * 1.15, JF[1] * lys * 1.12, JF[2] * lys);
+                } else if ((slag === 'raps' && k % 5 < 3) || (slag === 'klover' && k % 5 < 2)) {
+                    M.compose(P.set(x, y, z), Q, S.set(s, slag === 'raps' ? s * 1.6 : s, s));
+                    b.push(...M.elements);
+                    bc.push(...BLOMST[slag === 'raps' ? 1 : k % 4 ? 3 : 0]);
+                } else {
+                    // Der det nettopp er slått, er stråene korte.
+                    if (slag === 'slaatt') s *= 0.6;
+                    M.compose(P.set(x, y, z), Q, S.setScalar(s));
+                    m.push(...M.elements);
+                    c.push(...(slag === 'slaatt' || slag === 'hage' ? JF : KLOVERGRONN));
+                }
+                continue;
+            }
             const felt = blomsterfelt(x, z),
                 blom =
                     w[0] + w[2] + w[1] * 0.5 + w[3] * 0.6 > 0.5 &&
@@ -1807,6 +1850,7 @@ export class Natur {
             const x = (i + ((k % 6) + rutetall(i + k, j, 61)) / 6) * FRUTE,
                 z = (j + (Math.floor(k / 6) + rutetall(j - k, i, 62)) / 6) * FRUTE;
             if (blomsterfelt(x, z) < 0.27 || Math.hypot(x, z) < BYRADIUS + 4) continue;
+            if (paaJordet(x, z)) continue;
             landIPunkt(x, z, VEKT);
             if (VEKT[0] + VEKT[2] + VEKT[1] * 0.5 < 0.5) continue;
             const v = veiVed(x, z, V1);
@@ -1912,6 +1956,12 @@ export class Natur {
                 ned = Math.max(ned, her - hoyde(cx + Math.cos(k) * 75, cz + Math.sin(k) * 75));
             this.dis = bland(this.dis, mal * (1 - jevn(ned, 9, 26)), fort);
         }
+        if (this.jordene.oppdater(cx, cz, naa)) {
+            // Et gjerde er borte. Da må du kunne gå rett gjennom der det sto.
+            for (const q of this.medFormer) this.settFormer?.(`natur:${q}`, null);
+            this.medFormer.clear();
+            this.leggFormer(Math.floor(cx / RUTE), Math.floor(cz / RUTE));
+        }
         this.leggGress(cx, cz, ms);
         this.leggBlomster(cx, cz, ms * 0.4);
         const i0 = Math.floor(cx / RUTE),
@@ -1989,6 +2039,7 @@ export class Natur {
                 m.m.geometry.dispose();
                 m.m.dispose();
             }
+        this.jordene.dispose();
         this.bilderNaer.dispose();
         this.flekker.dispose();
         this.bilderFjern.dispose();

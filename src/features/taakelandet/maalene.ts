@@ -6,7 +6,7 @@ import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
 import { antall, type Tingen } from './regler/ting';
-import { LYSENE, naaMaal, type Sted } from './regler/spiller';
+import { LYSENE, naaMaal, type Maal, type Sted } from './regler/spiller';
 import { ENGA, VINGEKISTE } from './apning';
 import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
@@ -48,7 +48,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return h && { x: h.x, z: h.z, y: h.y + 3 };
         }
         case 'tre': {
-            if (Math.hypot(x, z) < BYRADIUS) return null;
+            if (Math.hypot(x, z) < BYRADIUS) return porten(s);
             const t = naermest(
                 [...s.natur.naert(x, z, 45)].filter(
                     (q) => HENT[q.slag]?.redskap === 'oks' && q.slag !== 'ung'
@@ -128,7 +128,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
 };
 /** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
-    const o = s.samfunn.mine[0]?.o;
+    const o = s.samfunn.fulgt?.o;
     if (!o || o.slag === 'sted' || o.slag === 'gard') return null;
     if (o.slag === 'jakt') return punktet(s, 'monster');
     if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
@@ -146,8 +146,20 @@ const oppdraget = (s: Spill): Punkt => {
 /** I en hule er det bare hula som teller. Alt annet venter til du er ute igjen. */
 const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
 /** Målet eleven skal se nå, eller null. */
-export const maaletNaa = (s: Spill) => {
+export const maaletNaa = (s: Spill): Maal | null => {
     const m = naaMaal(s.sp);
+    if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
+    if (m?.id === 'by' && s.dagen.vert && s.sp.gjort.hilst)
+        return { ...m, id: 'embla', tekst: 'Bli med Embla til smia' };
+    // Den store kista er åpnet. Da er det bare å komme seg ut igjen.
+    if (s.hule?.h.sted && s.hule.tatt.has('kH'))
+        return {
+            id: 'opp',
+            tekst: 'Klatre ut av hula',
+            ikon: 'kloss:trapp',
+            n: ['ute', 1],
+            ferdig: () => false,
+        };
     return m && s.hule && !IHULE.includes(m.sted) ? null : m;
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
@@ -167,16 +179,38 @@ const feilVei = (s: Spill, nokkel: string, p: { x: number; z: number }) => {
     }
     return naer.feil > 0;
 };
+/** Står muren mellom deg og målet, viser pila til porten. */
+const gjennomPorten = (s: Spill, p: { x: number; z: number; y?: number }) => {
+    const { x, z } = s.jeg,
+        her = Math.hypot(x, z),
+        der = Math.hypot(p.x, p.z),
+        ut = her < BYRADIUS - 1 && der > BYRADIUS + 3,
+        inn = her > BYRADIUS + 1 && her < BYRADIUS + 150 && der < BYRADIUS - 3;
+    if ((!ut && !inn) || s.kropp.modus === 'sveve') return p;
+    const R = BYRADIUS + (ut ? 6 : -5);
+    let best = p,
+        kort = 1e9;
+    for (const v of s.by.portene) {
+        const q = { x: Math.sin(v) * R, z: Math.cos(v) * R },
+            l = Math.hypot(q.x - x, q.z - z) + Math.hypot(q.x - p.x, q.z - p.z);
+        if (l < kort) {
+            kort = l;
+            best = q;
+        }
+    }
+    return best;
+};
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
-    if (s.hule) return null;
+    if (s.hule || s.kamera.flyr) return null;
     const m = naaMaal(s.sp),
         opp = s.samfunn.peiling() ?? oppdraget(s),
         nokkel = opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
-    const p = opp ?? (m && punktet(s, m.sted)),
+    const q = opp ?? (m && punktet(s, m.sted)),
+        p = q && gjennomPorten(s, q),
         y = p && 'y' in p ? (p.y as number | undefined) : undefined;
     sist = {
         nokkel,
@@ -212,5 +246,8 @@ export const vinket = (s: Spill): Vink | null => {
         return { knapp: 'slag', tekst: 'Slå' };
     if ((g.bygd ?? 0) < 3 && s.bygging.hjemme && antall(s.sp.sekk, 'tre') > 0)
         return { knapp: 'bygg', tekst: 'Bygg' };
+    // Vises bare for den som har mus, og bare til hen har snudd seg med den én gang.
+    if (!g.musa && s.dagen.harMus && !s.styring.medSpak && !s.kamera.flyr && !s.kamera.fram)
+        return { knapp: 'mus', tekst: 'Hold og dra' };
     return null;
 };

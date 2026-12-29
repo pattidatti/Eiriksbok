@@ -2,7 +2,9 @@
 
 import type { Valg } from './bygging';
 import { hentLydvalg } from './lagring';
-import type { Ferdighet, Tingen } from './regler/ting';
+import type { Sjelden, Spor } from './regler/skatter';
+import { belonninger } from './regler/evner';
+import { FERDIGHET, type Ferdighet, type Krukke, type Tingen } from './regler/ting';
 
 export type Vindu =
     | null
@@ -33,7 +35,28 @@ export type Melding = {
     ting?: Tingen;
     n?: number;
 };
-export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg'; tekst: string };
+/** Seire og gaver. De vises alltid, også foran et åpent vindu. Et stedsnavn kan vente eller droppes. */
+const FEST =
+    /slått$|fri$|ditt$|Et stykke land|Glidevinge|^Ulvene|venn$|følge$|Mer pust|Lysfrø|Stormfuglen|Hjertestein|Større sekk/;
+export type Fall = {
+    /** Hvor sekken ligger. Tom når du har den med deg. */
+    hvor: string;
+    lenge: string;
+    igjen: string;
+};
+export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'mus'; tekst: string };
+export type Skattenytt = {
+    id: string;
+    navn: string;
+    om: string;
+    spor: Spor;
+    sjelden: Sjelden;
+    /** Lyset rundt tingen. */
+    farge: string;
+    /** Tingen er nummer `nr` av `av` i samlingen. */
+    nr: number;
+    av: number;
+};
 export type Stand = {
     vindu: Vindu;
     meldinger: Melding[];
@@ -41,10 +64,15 @@ export type Stand = {
     bruk: string;
     xp: { id: number; f: Ferdighet; n: number }[];
     niva: { f: Ferdighet; n: number; id: number } | null;
-    sted: { navn: string; under: string; id: number } | null;
+    sted: { navn: string; under: string; id: number; fest: boolean; ikon?: string } | null;
+    /** Du får en ting til samlingen, akkurat nå. Figuren holder den over hodet. */
+    skatt: Skattenytt | null;
     sjef: { navn: string; liv: number; maks: number; glo?: boolean } | null;
     rom: number;
-    slaatt: boolean;
+    /** Du ligger nede. Her står det hva som skjer med sekken din. */
+    fall: Fall | null;
+    /** Krukka du ville kaste, men ikke har. */
+    tomt: { k: Krukke; id: number } | null;
     klar: boolean;
     demp: boolean;
     utenMusikk: boolean;
@@ -73,9 +101,11 @@ export class Tavle {
         xp: [],
         niva: null,
         sted: null,
+        skatt: null,
         sjef: null,
         rom: 0,
-        slaatt: false,
+        fall: null,
+        tomt: null,
         klar: false,
         ...hentLydvalg(),
         tips: '',
@@ -90,6 +120,18 @@ export class Tavle {
     private lyttere = new Set<() => void>();
     private venter = false;
     private nr = 0;
+    /** Er det farlig akkurat nå? Da holdes alt stort unna. Spillet setter denne. */
+    travelt = () => !!this.s.sjef;
+    /** Det du fikk mens du sloss mot en kjempe. Det vises etterpå, så ingenting ligger over kjempa. */
+    private spart = {
+        ting: new Map<Tingen, { tekst: string; slag: Melding['slag']; n: number }>(),
+        xp: new Map<Ferdighet, number>(),
+    };
+    /** Meldinger som venter på tur. Det vises én om gangen. */
+    private ko: Melding[] = [];
+    /** Store ting som venter på tur: navn på steder, gaver og nye nivåer. */
+    private stort: ({ sted: NonNullable<Stand['sted']> } | { niva: NonNullable<Stand['niva']> })[] =
+        [];
     lytt = (f: () => void) => {
         this.lyttere.add(f);
         return () => this.lyttere.delete(f);
@@ -109,43 +151,149 @@ export class Tavle {
         let nytt = false;
         for (const k in d) if (this.s[k as keyof Stand] !== d[k as keyof Stand]) nytt = true;
         if (!nytt) return;
+        // Først står navnet på kjempa du slo. Så kommer resten.
+        if (this.s.sjef && d.sjef === null) setTimeout(this.visSpart, 4400);
         Object.assign(this.s, d);
+        if (d.vindu === null) setTimeout(this.nesteMelding, 400);
         this.endret();
     }
-    si(tekst: string, slag: Melding['slag'] = 'vanlig', ting?: Tingen, n?: number) {
+    private visSpart = () => {
+        if (this.s.sjef) return;
+        const { ting, xp } = this.spart;
+        for (const [t, q] of ting) this.si(q.tekst, q.slag, t, q.n, 4200);
+        for (const [f, n] of xp) this.fikkXp(f, n, 3600);
+        ting.clear();
+        xp.clear();
+    };
+    si(tekst: string, slag: Melding['slag'] = 'vanlig', ting?: Tingen, n?: number, ms = 0) {
+        if (!ting) return this.siFra({ id: ++this.nr, tekst, slag, n });
+        if (this.s.sjef) {
+            const for_ = this.spart.ting.get(ting)?.n ?? 0;
+            return void this.spart.ting.set(ting, { tekst, slag, n: for_ + (n ?? 1) });
+        }
         // Samme ting to ganger på rad telles opp i stedet for å fylle skjermen.
-        const siste = ting
-            ? this.s.meldinger.find((m) => m.ting === ting)
-            : this.s.meldinger.find((m) => m.tekst === tekst);
-        const id = ++this.nr;
-        if (siste) {
+        const siste = this.s.meldinger.find((m) => m.ting === ting),
+            id = ++this.nr;
+        if (siste)
             this.s.meldinger = this.s.meldinger.map((m) =>
-                m === siste ? { ...m, id, tekst, n: ting ? (m.n ?? 0) + (n ?? 1) : m.n } : m
+                m === siste ? { ...m, id, tekst, n: (m.n ?? 0) + (n ?? 1) } : m
             );
-        } else this.s.meldinger = [...this.s.meldinger, { id, tekst, slag, ting, n }].slice(-5);
+        else {
+            // Tingene står først, og det spillet sier, står alltid nederst.
+            const l = this.s.meldinger.filter((m) => m.ting);
+            this.s.meldinger = [
+                ...l.slice(-3),
+                { id, tekst, slag, ting, n },
+                ...this.s.meldinger.filter((m) => !m.ting),
+            ];
+        }
         this.endret();
+        setTimeout(() => this.fjern(id), ms || 2800);
+    }
+    private fjern(id: number) {
+        const f = this.s.meldinger.filter((m) => m.id !== id);
+        if (f.length !== this.s.meldinger.length) this.sett({ meldinger: f });
+    }
+    private siFra(m: Melding) {
+        // «Sekken er full. Selg noe.» og «Sekken er full. Gå til byen.» er den samme beskjeden.
+        const kjerne = (q: Melding) => q.tekst.split(/[.!]/)[0],
+            lik = (q: Melding) => !q.ting && kjerne(q) === kjerne(m),
+            naa = this.s.meldinger.find((q) => !q.ting);
+        if ((naa && lik(naa)) || this.ko.some(lik)) return;
+        if (m.slag === 'varsel' && naa && naa.slag !== 'varsel') {
+            // Noe gikk ikke. Det må du få vite med en gang, og det andre kan vente.
+            this.ko.unshift(m, { ...naa, id: ++this.nr });
+            this.s.meldinger = this.s.meldinger.filter((q) => q !== naa);
+        } else this.ko.push(m);
+        // Blir køen lang, er det de vanlige beskjedene som ryker først.
+        const vanlig = this.ko.findIndex((q) => q.slag === 'vanlig');
+        if (this.ko.length > 3) this.ko.splice(Math.max(0, vanlig), 1);
+        this.nesteMelding();
+    }
+    private senere?: ReturnType<typeof setTimeout>;
+    private nesteMelding = () => {
+        if (this.s.meldinger.some((m) => !m.ting)) return;
+        if (!this.ko.length) return;
+        // Nytt om verden kan vente til kampen er over og boka er lukket.
+        const opptatt = !!this.s.vindu || this.travelt(),
+            i = this.ko.findIndex((q) => !opptatt || q.slag !== 'nyhet');
+        if (i < 0) {
+            clearTimeout(this.senere);
+            this.senere = setTimeout(this.nesteMelding, 1500);
+            return;
+        }
+        const [m] = this.ko.splice(i, 1);
+        this.sett({ meldinger: [...this.s.meldinger, m] });
+        // Lange setninger tar lengre tid å lese. Venter det flere, går det litt fortere.
+        const ms = 1500 + m.tekst.length * 55;
         setTimeout(
             () => {
-                const f = this.s.meldinger.filter((m) => m.id !== id);
-                if (f.length !== this.s.meldinger.length) this.sett({ meldinger: f });
+                this.fjern(m.id);
+                setTimeout(this.nesteMelding, 200);
             },
-            slag === 'nyhet' ? 7000 : slag === 'varsel' ? 4200 : 2800
+            Math.min(6500, m.slag === 'nyhet' ? ms * 1.4 : ms) * (this.ko.length > 1 ? 0.75 : 1)
         );
-    }
-    fikkXp(f: Ferdighet, n: number) {
+    };
+    fikkXp(f: Ferdighet, n: number, ms = 1500) {
+        if (this.s.sjef) return void this.spart.xp.set(f, (this.spart.xp.get(f) ?? 0) + n);
         const id = ++this.nr;
         this.s.xp = [...this.s.xp, { id, f, n: Math.round(n) }].slice(-4);
         this.endret();
-        setTimeout(() => this.sett({ xp: this.s.xp.filter((x) => x.id !== id) }), 1500);
+        setTimeout(() => this.sett({ xp: this.s.xp.filter((x) => x.id !== id) }), ms);
     }
     nyttNiva(f: Ferdighet, n: number) {
-        const id = ++this.nr;
-        this.sett({ niva: { f, n, id } });
-        setTimeout(() => this.s.niva?.id === id && this.sett({ niva: null }), 4600);
+        if (this.travelt() || this.s.vindu) {
+            // Midt i noe annet er det bare ei linje. Fikk du noe nytt, vises det når det passer.
+            this.si(`${FERDIGHET[f]} er nå nivå ${n}`, 'god');
+            if (!belonninger(f).some((b) => b.niva === n)) return;
+        }
+        this.stort = this.stort.filter((q) => !('niva' in q) || q.niva.f !== f);
+        this.stort.push({ niva: { f, n, id: ++this.nr } });
+        this.visStort();
     }
-    nyttSted(navn: string, under: string) {
+    nyttSted(navn: string, under: string, ikon?: string) {
+        const fest = !!ikon || FEST.test(navn);
+        // Navnet på stedet skal ikke ligge over dem du slåss mot.
+        if (!fest && this.travelt()) return this.si(`${navn}. ${under}`);
+        this.stort = this.stort.filter((q) => !('sted' in q) || q.sted.fest);
+        const sted = { navn, under, fest, ikon, id: ++this.nr };
+        if (fest) this.stort.unshift({ sted });
+        else this.stort.push({ sted });
+        this.visStort();
+    }
+    private venterStort = false;
+    /** Viser én stor ting om gangen. Nivåer venter til det er rolig. */
+    private visStort = () => {
+        const q = this.stort[0];
+        if (!q || this.s.sted || this.s.niva) return;
+        if ('niva' in q && this.travelt()) {
+            if (this.venterStort) return;
+            this.venterStort = true;
+            setTimeout(() => {
+                this.venterStort = false;
+                this.visStort();
+            }, 900);
+            return;
+        }
+        this.stort.shift();
+        this.sett(q);
+        const id = 'sted' in q ? q.sted.id : q.niva.id;
+        setTimeout(
+            () => (this.s.sted?.id === id || this.s.niva?.id === id) && this.videre(),
+            'sted' in q ? 4200 : 4600
+        );
+    };
+    /** Ferdig med det som vises. Trykker du, slipper du å vente. */
+    videre() {
+        this.sett({ sted: null, niva: null });
+        setTimeout(this.visStort, 150);
+    }
+    /** Du har ikke den krukka. Beltet dirrer litt, og det holder. */
+    mangler(k: Krukke) {
         const id = ++this.nr;
-        this.sett({ sted: { navn, under, id } });
-        setTimeout(() => this.s.sted?.id === id && this.sett({ sted: null }), 4200);
+        this.sett({ tomt: { k, id } });
+        setTimeout(() => this.s.tomt?.id === id && this.sett({ tomt: null }), 700);
     }
 }
+/** Vises det noe stort akkurat nå, som skal foran et åpent vindu? */
+export const gevinst = (s: Stand) => !!s.niva || !!s.sted?.fest;

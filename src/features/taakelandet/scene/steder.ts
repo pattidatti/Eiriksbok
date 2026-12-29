@@ -341,7 +341,9 @@ const lagPlan = (s: Tegnested): Plan => {
         }
         for (let k = 0; k < 40; k++) {
             const a = (k / 40) * 6.283;
-            if (fri(a, 0.2) && (k * 7 + i) % 5) sett('palisade', a, 27.5, a);
+            // Rundt en gård rakk de bare å sette opp stykker av muren, så du kommer inn fra alle kanter.
+            const staar = i < 100 ? (k * 7 + i) % 5 : (k + i) % 8 < 4;
+            if (fri(a, 0.2) && staar) sett('palisade', a, 27.5, a);
         }
         for (const v of veier) {
             sett('sperring', v + 0.07, 28, v);

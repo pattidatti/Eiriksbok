@@ -112,6 +112,13 @@ export class Lydbilde {
             bygger: !!s.bygging.valgt,
             stupet: Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 45,
             svevd: !!s.sp.gjort.svevd,
+            oyeblikk: s.lysene.viser
+                ? 'stort'
+                : s.gardene.feirer
+                  ? 'fest'
+                  : s.dagen.storre
+                    ? 'stille'
+                    : undefined,
             fart: klem(Math.hypot(s.kropp.v.x, s.kropp.v.z) / 6, 0, 1),
         });
     }

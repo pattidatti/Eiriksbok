@@ -4,7 +4,7 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import { klem } from '../regler/tall';
 import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
-import { drei, elevUtseende, kle, nyFigur, type Figur, type Folk } from '../scene/figur';
+import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
 import type { Spill } from '../spill';
 import { FLAGG, type Folkdata } from './pakker';
 
@@ -47,7 +47,7 @@ export class Andre {
         this.el.append(d);
         return d;
     }
-    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr) {
+    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr, paa = 0) {
         const g = this.liste.get(id);
         if (g) {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
@@ -55,12 +55,14 @@ export class Andre {
             kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
+            pynt(g.f, paa);
             this.skrivNavn(g);
             return;
         }
         const f = nyFigur(elevUtseende(utseende));
         f.maske = !navn;
         f.utstyr = utstyr;
+        pynt(f, paa);
         f.x = 1e6;
         this.liste.set(id, {
             id,

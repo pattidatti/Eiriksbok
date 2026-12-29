@@ -105,6 +105,44 @@ export const geitrams = () => {
     }
     return v.fast(b, 0).geo();
 };
+/** Lavendel: en tue med grågrønne blader og lilla aks. */
+export const lavendel = (hoy = true) => {
+    fro(265);
+    const v = nyv(),
+        n = hoy ? 11 : 6;
+    for (let i = 0; i < n; i++) {
+        const a = i * 2.4,
+            ut = 0.1 + 0.34 * Math.sqrt(i / n),
+            h = 0.42 + tilf() * 0.24,
+            [x, z] = [Math.cos(a), Math.sin(a)],
+            bred: [number, number, number] = [-z, 0, x];
+        v.blad(
+            [
+                [x * ut * 0.4, 0, z * ut * 0.4],
+                [x * ut * 0.8, h * 0.62, z * ut * 0.8],
+            ],
+            [hoy ? 0.03 : 0.05, hoy ? 0.02 : 0.03],
+            bred,
+            [0, 1, 0],
+            CE.mose,
+            '#5d7f58',
+            '#9ab882'
+        );
+        v.blad(
+            [
+                [x * ut * 0.76, h * 0.5, z * ut * 0.76],
+                [x * ut, h * 1.1, z * ut],
+            ],
+            [hoy ? 0.075 : 0.11, 0.03],
+            bred,
+            [0, 1, 0],
+            CE.mose,
+            '#7d5fc4',
+            '#c3a8f4'
+        );
+    }
+    return v.geo();
+};
 /** Hundekjeks: hvite skjermer på tynne stilker. */
 export const hundekjeks = () => {
     fro(264);

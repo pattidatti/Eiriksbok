@@ -217,8 +217,10 @@ export const GLO = '#ffd777';
 export const felles = {
     tid: { value: 0 },
     natt: { value: 0 },
-    /** Fra kameraet til eleven. Det som står imellom, løses opp. */
+    /** Fra kameraet til eleven. Det som står imellom, viker eller får et hull i seg. */
     jegSyn: { value: new T.Vector3(0, -1, 0) },
+    /** Hvor stort hullet i en vegg er når den står mellom deg og kameraet. Åpner seg når du går inn. */
+    skjaer: { value: 1.2 },
     /** 1 når eleven er inne i et hus. Da skjules møblene i etasjen over. */
     inne: { value: 0 },
     /** Der eleven står. Gresset bøyer seg unna. */
@@ -350,14 +352,30 @@ vec4 host(vec2 p) {
  return vec4(f, m);
 }
 `;
-const PRIKK = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))';
-
-const SYNK = `uniform vec3 jegSyn;
+// Ting som kommer i veien for blikket, blir aldri prikkete. Bregner og småbusker synker ned i bakken,
+// bladene krymper, og stammer og vegger får et rent snitt med mørk kant, som et dukkehus.
+const SYNK = `
  float synk(vec3 rot) {
   vec3 fra = rot + vec3(0., .5, 0.) - cameraPosition; float langs = clamp(dot(fra, jegSyn) / dot(jegSyn, jegSyn), 0., .86);
   return smoothstep(1.2, 5.2, length(fra)) * smoothstep(.5, 1.5, length(fra - jegSyn * langs));
  }
 `;
+const VIK = `
+ float viker(vec3 p) {
+  vec3 fra = p - cameraPosition; float langs = clamp(dot(fra, jegSyn) / dot(jegSyn, jegSyn), 0., .92);
+  return smoothstep(.5, mix(2.8, 1.4, langs), length(fra - jegSyn * langs));
+ }
+`;
+/** Et rent snitt der `avst` er mindre enn `r`. Kanten bukter seg litt, så den ser skåret ut for hånd. */
+const snitt = (avst: string, r: string, bukt: number) => `
+ float snittD = ${avst} - ${r};
+ if (snittD < 1.4) {
+  vec3 snittP = vSyn + cameraPosition;
+  snittD += (texture2D(stoyT, vec2(snittP.x + snittP.y * .6, snittP.z - snittP.y * .8) * .11).r - .5) * ${bukt.toFixed(2)};
+  if (snittD < 0.) discard;
+ }`;
+const SNITTKANT =
+    '#include <color_fragment>\n diffuseColor.rgb *= mix(vec3(.4, .33, .4), vec3(1.), smoothstep(.02, .13, snittD));';
 
 type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
@@ -375,11 +393,10 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
         s.uniforms.jegU = felles.jeg;
         const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa',
             // Vinduer og lykter lyser sterkere enn hvitt på Høy og Ultra, så de gløder om natta.
-            lyser = kvalitet.niva > 1,
-            // Bregner foran linsa synker ned på Høy og Ultra, i stedet for å bli prikkete.
-            synker = (slag === 'smaa' || slag === 'lov') && kvalitet.niva > 1;
+            lyser = kvalitet.niva > 1;
+        if (levende) s.uniforms.jegSyn = felles.jegSyn;
         s.vertexShader =
-            (synker ? SYNK : '') +
+            (levende ? `uniform vec3 jegSyn;${SYNK}${VIK}` : '') +
             'attribute float tint; uniform float nattU; uniform float tidU; uniform float vindU; uniform vec3 jegU;\n' +
             (levende ? HOST : '') +
             s.vertexShader.replace(
@@ -411,15 +428,15 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  ${
      slag === 'lov'
          ? `#ifdef GRESSUT
- transformed *= smoothstep(GRESSUT, GRESSUT * .75, length(rot - cameraPosition.xz));
- ${synker ? 'transformed *= synk(instanceMatrix[3].xyz);' : ''}
+ transformed *= smoothstep(GRESSUT, GRESSUT * .75, length(rot - cameraPosition.xz)) * synk(instanceMatrix[3].xyz);
+ #else
+ float vikF = viker((instanceMatrix * vec4(transformed, 1.)).xyz);
  #endif`
          : ''
  }
  ${
      slag === 'smaa'
-         ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz));
- ${synker ? 'transformed *= synk(instanceMatrix[3].xyz);' : ''}
+         ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz)) * synk(instanceMatrix[3].xyz);
  transformed.xz += max(0., transformed.y) * .09 * vindU * vec2(kast, kast * .7);
  vec3 dytt = instanceMatrix[3].xyz - jegU; float vik = smoothstep(1.2, .2, length(dytt.xz)) * step(abs(dytt.y), 1.6);
  transformed.y *= 1. - vik * .6;`
@@ -463,9 +480,10 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 )
                 .replace(
                     '#include <project_vertex>',
-                    synker
-                        ? KORT.replace('kortS *= ', 'kortS *= synk(instanceMatrix[3].xyz) * ')
-                        : KORT
+                    KORT.replace('kortS *= ', 'kortS *= synk(instanceMatrix[3].xyz) * ').replace(
+                        ' #endif\n #endif',
+                        ' #else\n kortS *= vikF;\n #endif\n #endif'
+                    )
                 );
         }
         if (levende || slag === 'gress') {
@@ -475,36 +493,50 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'
             );
         }
-        // Det som kommer mellom kameraet og eleven, løses opp.
-        if (slag === 'vegg' || slag === 'mobel' || levende) {
+        // Det som kommer mellom kameraet og eleven, får et hull i seg.
+        if (slag === 'plante' || slag === 'lov')
+            s.fragmentShader =
+                'uniform vec3 jegSyn;\n' +
+                s.fragmentShader
+                    .replace(
+                        '#include <clipping_planes_fragment>',
+                        `#include <clipping_planes_fragment>
+ float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
+ float ved = length(vSyn - jegSyn * langs) + max(0., langs - .88) * 30.;
+ ${snitt('ved', '.95', 0.5)}`
+                    )
+                    .replace('#include <color_fragment>', SNITTKANT);
+        if (slag === 'vegg' || slag === 'mobel') {
             s.uniforms.jegSyn = felles.jegSyn;
             s.uniforms.inneU = felles.inne;
+            s.uniforms.skjaerU = felles.skjaer;
             s.fragmentShader =
-                'uniform vec3 jegSyn; uniform float inneU;\n' +
-                s.fragmentShader.replace(
-                    '#include <clipping_planes_fragment>',
-                    `#include <clipping_planes_fragment>
+                'uniform vec3 jegSyn; uniform float inneU; uniform float skjaerU;\n' +
+                s.fragmentShader
+                    .replace(
+                        '#include <clipping_planes_fragment>',
+                        `#include <clipping_planes_fragment>
  float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
- float prikk = ${PRIKK};
- ${levende ? '' : '// Golvet du står på, blir liggende.\n if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;'}
- ${synker ? '#ifndef GRESSUT' : ''}
- if (ved < 4.2 && prikk > smoothstep(${levende ? '1.3, 1.9' : slag === 'mobel' ? '.3, 1.2' : '2.2, 4.2'}, ved)) discard;
+ // Golvet du står på, blir liggende.
+ if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${levende ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}
- ${synker ? '#endif' : ''}`
-                );
+ ${slag === 'mobel' ? snitt('ved', '.7', 0.3) : snitt('ved', 'skjaerU', 1.1)}`
+                    )
+                    .replace('#include <color_fragment>', SNITTKANT);
         }
+        // Helt inntil linsa: et rent snitt der også, så du aldri ser verden gjennom et såld.
         if (slag === 'fast')
-            s.fragmentShader = s.fragmentShader.replace(
-                '#include <clipping_planes_fragment>',
-                `#include <clipping_planes_fragment>
- float naert = length(vSyn);
+            s.fragmentShader = s.fragmentShader
+                .replace(
+                    '#include <clipping_planes_fragment>',
+                    `#include <clipping_planes_fragment>
  #ifndef NAERT
- #define NAERT 2.6
+ #define NAERT 1.1
  #endif
- if (naert < NAERT && ${PRIKK} > smoothstep(NAERT * .42, NAERT, naert)) discard;`
-            );
+ ${snitt('length(vSyn)', 'NAERT', 0.25)}`
+                )
+                .replace('#include <color_fragment>', SNITTKANT);
         if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
         if (kvalitet.niva > 1) {
             if (levende || slag === 'gress') {
@@ -527,10 +559,10 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
     };
     return m;
 };
-/** Folk løses først opp helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
+/** Folk skjæres først bort helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
 export const folkestoff = (o: T.MeshLambertMaterialParameters = {}) => {
     const m = stoff(o, 'fast', 0.35);
-    (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '1.3' };
+    (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '.8' };
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */

@@ -51,7 +51,7 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                         {liste.map((o) => {
                             const a = mine.find((q) => q.o.id === o.id),
                                 mitt = !!a,
-                                fulgt = mitt && a === mine[0],
+                                fulgt = mitt && a === S.fulgt,
                                 har = o.ting ? S.harTilOppdrag(o.ting) : 0;
                             return (
                                 <li key={o.id} className={mitt ? 'mitt' : ''}>
@@ -131,14 +131,15 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
     return (
         <Ramme
             s={s}
-            tittel={rom ? 'Kartrommet' : 'Det svarte kartet'}
+            tittel={rom ? 'Kartrommet' : 'Kartet'}
             hvem={rom ? 'kart' : undefined}
             under={
                 rom
                     ? 'Kartmakeren kjøper det du har sett av landet.'
-                    : 'Kartet viser bare det du har sett selv. Trykk for å sette et flagg.'
+                    : 'Det du ser, blir malt. Trykk for å sette et flagg.'
             }
             bred
+            utbrett={!rom}
         >
             <Kart s={s} />
             {rom && (

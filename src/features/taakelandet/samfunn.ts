@@ -11,7 +11,7 @@ import type { Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { HULER } from './regler/huler';
-import { maksLiv, gjor, naaMaal, niva } from './regler/spiller';
+import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
     BYGG,
     SKJOTEPRIS,
@@ -90,6 +90,7 @@ export class Samfunn {
                 if (Math.hypot(x - t.x, z - t.z) < 8.5) return true;
             return this.paaGulv(x, z);
         };
+        s.natur.jordene.teiger = () => this.alleTeiger;
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {
@@ -201,12 +202,22 @@ export class Samfunn {
         if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
         this.uleste = [...this.uleste, n].slice(-2);
     }
+    /** Priser og sekker får vente mens det skjer noe stort. */
+    private opptatt() {
+        const { s } = this;
+        return (
+            s.kamera.flyr ||
+            s.gardene.feirer ||
+            !!s.dagen.storre ||
+            s.fiender.truer(s.jeg.x, s.jeg.z)
+        );
+    }
     /** Nyheter venter til eleven har tid til å lese dem. */
     private les() {
         const { s } = this,
             n = this.uleste[0];
         if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
-        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        if (this.opptatt()) return;
         this.uleste.shift();
         this.sistLest = s.naa;
         s.tavle.si(n.tekst, 'nyhet');
@@ -218,7 +229,7 @@ export class Samfunn {
             q = raadTilSekk(s.sp.sekk, s.sp.penger);
         if (!q || (s.sp.gjort.sekkraad ?? 0) >= q.plasser || s.tavle.s.vindu || s.bygging.valgt)
             return;
-        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        if (this.opptatt()) return;
         s.sp.gjort.sekkraad = q.plasser;
         s.tavle.si(`Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget.`, 'nyhet');
         lyd('mynt');
@@ -362,6 +373,10 @@ export class Samfunn {
         ].filter((o) => !sp.gjort[`opp:${o.id}`]);
     }
     /** Ta et oppdrag, eller la pila vise vei til et du alt har. Ingenting forsvinner av det. */
+    /** Oppdraget pila viser vei til nå. Er ett ferdig, er det eventyret ditt som gjelder igjen. */
+    get fulgt(): Tatt | undefined {
+        return this.s.sp.gjort.ifred ? undefined : this.mine[0];
+    }
     taOppdrag(o: Oppdrag) {
         const { sp } = this.s,
             har = this.mine.find((q) => q.o.id === o.id);
@@ -371,18 +386,20 @@ export class Samfunn {
         }
         const ny = har ?? { o, fra: o.slag === 'jakt' ? (sp.gjort.drept ?? 0) : 0 };
         sp.oppdragene = [ny, ...this.mine.filter((q) => q !== har)];
+        sp.gjort.ifred = 0;
         this.merke = null;
         lyd('mynt');
         this.s.tavle.endret();
         this.sjekkOppdrag();
     }
     slippOppdrag(o: Oppdrag) {
+        this.s.sp.gjort.ifred = 1;
         this.s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
         lyd('klikk');
         this.s.tavle.endret();
     }
     /** Hvor langt du er kommet i oppdraget. Det du alt har i sekken, teller. */
-    framdrift(a: Tatt | undefined = this.mine[0]) {
+    framdrift(a: Tatt | undefined = this.fulgt) {
         const { sp } = this.s;
         if (!a) return 0;
         if (a.o.slag === 'lever') return Math.min(a.o.n, this.harTilOppdrag(a.o.ting!));
@@ -420,6 +437,7 @@ export class Samfunn {
             j = s.jeg;
         s.sp.gjort[`opp:${o.id}`] = 1;
         gjor(s.sp, 'oppdrag');
+        if (this.mine[0]?.o.id === o.id) s.sp.gjort.ifred = 1;
         s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
         s.faPenger(o.lonn, j.x, j.y + 1.5, j.z);
         for (let k = 0; k < 3; k++)
@@ -437,7 +455,7 @@ export class Samfunn {
     /** Punktet kompasset peker på: merket på kartet, eller stedet for oppdraget du følger. */
     peiling() {
         if (this.merke) return this.merke;
-        return this.oppdragssted(this.mine[0]?.o);
+        return this.oppdragssted(this.fulgt?.o);
     }
     /** Stedet et oppdrag gjelder, så det kan merkes på kartet. */
     oppdragssted(o?: Oppdrag): { x: number; z: number; navn: string } | null {
@@ -476,11 +494,15 @@ export class Samfunn {
                       !!v[q.i]
                     : !byen) && Math.hypot(q.x - j.x, q.z - j.z) > 120
         ).map((q) => ({ i: q.i, navn: q.navn, x: q.x, z: q.z }));
-        // Kusken kjører deg også nesten fram til en kjempe du leter etter, eller har slått før.
-        const maal = naaMaal(this.s.sp)?.sted;
+        // Når Haugkallen er slått, kjører kusken deg også nesten fram til de andre kjempene.
+        const g = this.s.sp.gjort;
         for (const h of HULER)
-            if (h.sjef && (h.id === maal || this.s.sp.gjort[`kjempe:${h.id}`]))
+            if (h.sjef && (g['kjempe:dal'] || g[`kjempe:${h.id}`]))
                 steder.push({ i: -1, navn: h.navn, x: h.x, z: h.z });
+        // Det fiolette lyset også. Der er det ingen landsby, men kusken tør nesten helt fram.
+        const taake = STED.find((q) => q.navn === LYSENE[2].sted)!;
+        if (g['kjempe:dal'] && !steder.some((q) => q.i === taake.i))
+            steder.push({ i: taake.i, navn: taake.navn, x: taake.x, z: taake.z });
         return steder.map((q) => ({
             ...q,
             pris:
@@ -565,7 +587,9 @@ export class Samfunn {
             this.kanSettes = !this.tips;
             this.teiger.kant(p, this.kanSettes);
         }
-        s.tavle.sett({ tips: this.tips && `Teigen: ${this.tips}` });
+        // Bare når det er dette du skal nå. Ellers er det mas.
+        const naa = naaMaal(s.sp)?.sted === 'ledig';
+        s.tavle.sett({ tips: this.tips && naa ? this.tips : '' });
     }
     private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
     /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
@@ -720,7 +744,8 @@ export class Samfunn {
         this.vent = 0;
         s.lagre?.();
         // Rett over i byggingen, så eleven ser hva teigen er til.
-        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn('gulv'), 1300);
+        const forst = s.sp.gjort['bygd:telt'] || !s.bygging.raad('telt') ? 'gulv' : 'telt';
+        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn(forst), 1300);
     }
     settHvem(hvem: Hvem, pris?: number) {
         const t = this.s.sp.teig;
@@ -789,7 +814,7 @@ export class Samfunn {
                         Math.hypot(b.x - j.x, b.z - j.z) < (b.t === 'seng' ? 2.2 : 3.2) &&
                         Math.abs((b.y ?? j.y) - j.y) < 1.5
                 );
-        if (seng)
+        if (seng && !s.dagen.lytter)
             return {
                 tekst: sent ? 'Sov' : 'Hvil deg',
                 gjor: () => {
@@ -799,8 +824,8 @@ export class Samfunn {
                     else s.sov(kl, 'Uthvilt', under, tid);
                 },
             };
-        // Hinden får hilse først. Hammeren virker likevel for den som har hastverk.
-        if (this.kanSettes && !s.funn.dyr.ri.frieren)
+        // Hinden og det første treet først. Hammeren virker likevel for den som har hastverk.
+        if (this.kanSettes && naaMaal(s.sp)?.sted === 'ledig')
             return { tekst: 'Bo her', gjor: () => this.slaNed() };
         return null;
     }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Anchor, BookOpen, Coins, MapPin, Route, X } from 'lucide-react';
 import { Venneliste } from './Folk';
 import { vennerI } from './folk';
-import { FUNN, funnet } from './funn';
+import { funnet, funnI } from './funn';
 import { tegnFunn } from './funnTegn';
 import { HOVED } from './klasser';
 import { TALL, VARENAVN } from './sild';
@@ -36,12 +36,15 @@ function Funnbilde({ id, str, kjent = true }: { id: string; str: number; kjent?:
 export function Funnkort({
     f,
     antall,
+    alle,
     lukk,
     klasse,
     stil,
 }: {
     f: NonNullable<SildHud['funn']>;
     antall: number;
+    /** Så mange steder finnes på dette kartet. */
+    alle: number;
     lukk: () => void;
     klasse: string;
     stil?: { left: number; top: number };
@@ -77,7 +80,7 @@ export function Funnkort({
                         <Coins size={18} aria-hidden /> {TALL.funn} mark
                     </span>
                     <span className="text-sm">
-                        Funn {antall} av {FUNN.length}
+                        Funn {antall} av {alle}
                     </span>
                 </p>
             )}
@@ -164,7 +167,7 @@ export function Bokknapp({ hud, aapne }: { hud: SildHud; aapne: () => void }) {
         >
             <BookOpen size={18} className="text-[#b9770a]" aria-hidden />
             Reiseboka {hud.folk.venner.length + hud.funnet.length}/
-            {vennerI(!!hud.verden).length + FUNN.length}
+            {vennerI(!!hud.verden).length + funnI(!!hud.verden).length}
         </button>
     );
 }
@@ -177,9 +180,11 @@ export function Reisebok({ hud, scene }: { hud: SildHud; scene: () => SildScene 
     );
     const [her, alle] = hud.funnHer;
     // Det eleven har funnet, kommer først
-    const liste = [...FUNN].sort((a, b) => +hud.funnet.includes(b.id) - +hud.funnet.includes(a.id));
+    const liste = [...funnI(!!hud.verden)].sort(
+        (a, b) => +hud.funnet.includes(b.id) - +hud.funnet.includes(a.id)
+    );
     const faner = [
-        ['funn', `Funn ${hud.funnet.length}/${FUNN.length}`],
+        ['funn', `Funn ${hud.funnet.length}/${funnI(!!hud.verden).length}`],
         ['venner', `Venner ${venner.length}/${vennerI(!!hud.verden).length}`],
     ] as const;
     return (

@@ -109,7 +109,8 @@ export type Ut =
       ]
     | ['verden', w: Verden]
     /** Andre elever i nærheten: hvem de er, hvor de er, og hvem som er borte. */
-    | ['hvem', id: number, navn: string, utseende: number, utstyr: Spiller['utstyr']]
+    /** `paa` er det eleven har på fra samlingen. Det er bare med når det er noe der. */
+    | ['hvem', id: number, navn: string, utseende: number, utstyr: Spiller['utstyr'], paa?: number]
     | ['folk', l: Folkdata[]]
     | ['borte', id: number]
     | ['naer', ja: 0 | 1]

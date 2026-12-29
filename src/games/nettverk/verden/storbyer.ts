@@ -2,10 +2,11 @@
 // Alle punkter er i de samme enhetene som i byPlan.ts, der vannet, broene og kaiene står. Lübeck har sin egen plan.
 // Tomtene velges av `npx tsx scripts/nettverk-storbyer.mts`, som skriver kart/storbyer.json. Kjør det når noe her endres.
 import type { Husstil, P } from '../byPlan';
+import { SOROPPSKRIFTER } from './sorbyer';
 import type { Bydel, Verkslag } from './storby';
 
-/** Fargene på de store byggverkene og muren: teglstein, gråstein eller hvitkalket. */
-export type Drakt = 'tegl' | 'stein' | 'hvit';
+/** Fargene på de store byggverkene og muren: teglstein, gråstein, hvitkalket eller gul sandstein. */
+export type Drakt = 'tegl' | 'stein' | 'hvit' | 'sand';
 export interface Verktekst {
     navn: string;
     tekst: string;
@@ -13,6 +14,8 @@ export interface Verktekst {
     trinn?: string[];
     /** Kirken har to tårn foran i stedet for ett. */
     toTaarn?: true;
+    /** Kirken har kuppel, eller er en moské. */
+    kuppel?: 'kirke' | 'moske';
     /** Omtrent her skal det stå. Skriptet finner nærmeste ledige plass. */
     ved?: P;
 }
@@ -41,6 +44,8 @@ export interface Oppskrift {
     port?: P;
     /** Veien skipene seiler inn. Mangler i byer uten havn. */
     innseiling?: P[];
+    /** Veien vognene kommer når de må fraktes over vannet på en flåte det siste stykket. */
+    ferge?: P[];
 }
 export const DELTEGN: Record<string, Bydel> = {
     m: 'markene',
@@ -51,6 +56,7 @@ export const DELTEGN: Record<string, Bydel> = {
 };
 
 export const OPPSKRIFTER: Record<string, Oppskrift> = {
+    ...SOROPPSKRIFTER,
     luneburg: {
         by: [
             [

@@ -308,47 +308,67 @@ export const alleFunn = () => {
 };
 
 /* ---------- det som ligger i kistene ---------- */
-type Bytte = { kobber: [number, number]; alltid: Tingen[]; kanskje: Tingen[] };
+/** Den store tingen fra hvert sted ligger i samlingen, se skatter.ts. Dette er det som kommer i tillegg. */
+type Bytte = {
+    kobber: [number, number];
+    /** To ulike av disse. Alt her kan brukes med en gang, så ingen kiste er et nedtur. */
+    bruk: [Tingen, number][];
+    /** Av og til noe som er verdt mer. */
+    ekstra: [Tingen, number][];
+};
+// prettier-ignore
 const BYTTE: Record<Land, Bytte> = {
     dal: {
-        kobber: [8, 22],
-        alltid: ['ild', 'stek', 'krukke', 'aate'],
-        kanskje: ['barre', 'iskrystall', 'fett', 'royk'],
+        kobber: [25, 34],
+        bruk: [['ild', 2], ['olje', 1], ['aate', 2], ['royk', 2], ['suppe', 1], ['tau', 1]],
+        ekstra: [['barre', 1], ['iskrystall', 1]],
     },
     skog: {
-        kobber: [14, 34],
-        alltid: ['tau', 'suppe', 'olje', 'royk'],
-        kanskje: ['silke', 'barre', 'gullskaal'],
+        kobber: [28, 42],
+        bruk: [['tau', 2], ['suppe', 1], ['olje', 1], ['royk', 2], ['ild', 2]],
+        ekstra: [['silke', 2], ['barre', 1], ['gullskaal', 1]],
     },
     kyst: {
-        kobber: [20, 48],
-        alltid: ['olje', 'suppe', 'fett', 'aate'],
-        kanskje: ['gullskaal', 'barre', 'is'],
+        kobber: [30, 52],
+        bruk: [['olje', 1], ['fiskesuppe', 1], ['aate', 2], ['is', 1], ['tau', 2]],
+        ekstra: [['gullskaal', 1], ['barre', 2]],
     },
     fjell: {
-        kobber: [28, 62],
-        alltid: ['is', 'jern', 'suppe', 'iskrystall'],
-        kanskje: ['jernbarre', 'gullskaal'],
+        kobber: [34, 64],
+        bruk: [['is', 2], ['suppe', 2], ['ild', 2], ['tau', 2]],
+        ekstra: [['jern', 2], ['jernbarre', 1], ['gullskaal', 1]],
     },
     ild: {
-        kobber: [45, 95],
-        alltid: ['is', 'suppe', 'varmestein', 'jernbarre'],
-        kanskje: ['gullskaal', 'varmestein'],
+        kobber: [48, 95],
+        bruk: [['is', 2], ['suppe', 2], ['royk', 2], ['olje', 2]],
+        ekstra: [['varmestein', 1], ['jernbarre', 1], ['gullskaal', 1]],
     },
     taake: {
-        kobber: [50, 110],
-        alltid: ['stjernemalm', 'suppe', 'ild', 'is'],
-        kanskje: ['gullskaal', 'stjernemalm'],
+        kobber: [52, 105],
+        bruk: [['suppe', 2], ['ild', 3], ['is', 2], ['royk', 3]],
+        ekstra: [['stjernemalm', 1], ['gullskaal', 1]],
     },
+};
+/** Ei kiste full av gull og stein skal gi gull og stein, også neste gang du finner en. */
+const PASSER: Partial<Record<Funnslag, [Tingen, number][]>> = {
+    hvelv: [
+        ['gullskaal', 1],
+        ['iskrystall', 2],
+    ],
+    krystall: [['iskrystall', 2]],
+    vrak: [['silke', 2]],
+    skjelett: [['gullskaal', 1]],
 };
 /** Innholdet er likt for alle, men alle får sitt eget. */
 export const innhold = (f: Funn): { kobber: number; ting: [Tingen, number][] } => {
     const r = lagTilfeldig(f.fro + 5),
         b = BYTTE[f.land],
-        v = (l: Tingen[]) => l[Math.floor(r() * l.length)],
-        ting: [Tingen, number][] = [[v(b.alltid), 1 + Math.floor(r() * 2.2)]];
-    if (r() < 0.6) ting.push([v(b.alltid), 1]);
-    if (r() < 0.45) ting.push([v(b.kanskje), 1]);
+        a = Math.floor(r() * b.bruk.length),
+        c = (a + 1 + Math.floor(r() * (b.bruk.length - 1))) % b.bruk.length,
+        ting: [Tingen, number][] = [[...b.bruk[a]], [...b.bruk[c]]],
+        passer = PASSER[f.slag];
+    if (passer) ting.push(...passer.map((q): [Tingen, number] => [...q]));
+    else if (r() < 0.4) ting.push([...b.ekstra[Math.floor(r() * b.ekstra.length)]]);
     return { kobber: Math.round(b.kobber[0] + r() * (b.kobber[1] - b.kobber[0])), ting };
 };
 

@@ -250,7 +250,7 @@ export class Apning {
             gjor(sp, 'vinge');
             this.viser = VISETID;
             s.kamera.drag(9);
-            s.tavle.nyttSted('Glidevingen er din', 'Løp utfor stupet. Den bærer deg');
+            s.tavle.nyttSted('Glidevingen er din', 'Løp utfor stupet. Den bærer deg', 'vinge');
         } else {
             sp.skjote = true;
             gjor(sp, 'skjote');

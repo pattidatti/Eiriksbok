@@ -1,0 +1,76 @@
+/* Du fikk en ting til samlingen. Knappene er borte så lenge, for du skal bare se på tingen. */
+.taake-hud.fikk-skatt > :not(.taake-skatt) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+.taake-skatt {
+    position: absolute;
+    left: 50%;
+    bottom: max(6%, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    width: min(92%, 34em);
+    text-align: center;
+    animation: taake-skatt 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.taake-skatt small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.25em 0.9em;
+    border-radius: 99em;
+    background: var(--lys);
+    color: #1a1030;
+    font-size: 1em;
+    font-weight: 800;
+    text-shadow: none;
+}
+.taake-skatt small i {
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 50%;
+    background: currentColor;
+}
+.taake-skatt strong {
+    display: block;
+    margin: 0.1em 0 0.05em;
+    font-size: 3.2em;
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-shadow:
+        0 3px 0 #2a1840,
+        0 0 26px #1a1030;
+}
+.taake-skatt span {
+    display: block;
+    font-size: 1.25em;
+    font-weight: 700;
+    text-wrap: balance;
+    text-shadow:
+        0 1px 0 #1a1030,
+        0 0 14px #1a1030,
+        0 0 14px #1a1030;
+}
+@keyframes taake-skatt {
+    from {
+        opacity: 0;
+        transform: translateY(1.2em) scale(0.92);
+    }
+}
+@media (max-height: 460px) {
+    .taake-skatt {
+        bottom: 3%;
+        font-size: 0.8em;
+    }
+}
+@media (max-width: 560px) {
+    .taake-skatt {
+        bottom: 14%;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-skatt {
+        animation: none;
+    }
+}

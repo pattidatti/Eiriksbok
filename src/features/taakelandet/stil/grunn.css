@@ -1,0 +1,301 @@
+/*
+ * Tåkelandet er en eventyrbok.
+ *   I verden: blekk. Krem pennestrek og skrift rett på lufta, med en svak, mørk vask bak der det trengs.
+ *   I vinduene: papir. Boka du åpner, med mørkt blekk, røde initialer og voksesegl.
+ * Skjermen skal være spillets. Det som ikke betyr noe akkurat nå, trekker seg tilbake.
+ */
+.taake {
+    --blekk: #2a1c18;
+    --blekklys: #583e2c;
+    --natt: #151118;
+    --krem: #f1e4c6;
+    --kremsvak: #d9cbab;
+    --papir: #d9c294;
+    --papirlys: #e9d7ad;
+    --rod: #8f241c;
+    --rodlys: #c4513c;
+    --gull: #e3b25a;
+    --god: #a9c98a;
+
+    /*
+     * Bildene tegnes i drakt/stoff.ts. Til de er klare, står det noe enkelt her, så ingen ser
+     * en ramme eller en knapp som mangler.
+     */
+    --vask: linear-gradient(90deg, #100b1100, #100b1199 14% 86%, #100b1100);
+    --rundvask: radial-gradient(closest-side, #000 82%, #0000);
+    --ring: radial-gradient(closest-side, #0000 89%, #f1e4c6cc 91% 95%, #0000 97%);
+    --segl: radial-gradient(closest-side, #8f241c 90%, #0000 94%);
+    --kompass: none;
+    --pust: none;
+    --pustring: linear-gradient(#0000, #0000);
+    --sprut: none;
+    --papirark: linear-gradient(#0000, #0000);
+    --ramme: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%232a1c18' stroke-width='1.5'%3E%3Cpath d='M5 5h70v70H5z'/%3E%3C/svg%3E");
+    --rammerod: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%238f241c' stroke-width='2.4'%3E%3Cpath d='M5 5h70v70H5z'/%3E%3Cpath d='M8.4 8.4h63.2v63.2H8.4z' stroke-width='1.4'/%3E%3C/svg%3E");
+    --initial: linear-gradient(#8f241c, #8f241c);
+    --strok: linear-gradient(90deg, #8f241c00, #8f241c 6% 94%, #8f241c00);
+
+    /* Skyggen bak krem skrift. Den gjør at teksten kan leses mot både snø og natt. */
+    --skygge: 0 0 2px #100b11f2, 0 0 4px #100b11cc, 0 1px 9px #100b1199;
+
+    /* Avstanden til kanten, også der telefonen har hakk og runde hjørner. */
+    --v: max(0.8em, env(safe-area-inset-left));
+    --h: max(0.8em, env(safe-area-inset-right));
+    --t: max(0.6em, env(safe-area-inset-top));
+    --b: max(0.7em, env(safe-area-inset-bottom));
+
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--papir);
+    color: var(--krem);
+    font-family: 'Alegreya Sans', 'Schibsted Grotesk', sans-serif;
+    font-size: clamp(15px, 0.42vw + 9.6px, 22px);
+    font-weight: 700;
+    font-variant-numeric: lining-nums;
+    line-height: 1.25;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Raske trykk skal slå, ikke zoome. Vinduene kan fortsatt rulles. */
+    touch-action: pan-x pan-y;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+/* Holder på bildene, så de er klare i det samme øyeblikket noe skal bruke dem. */
+.taake-stoffer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    pointer-events: none;
+    background:
+        var(--vask), var(--rundvask), var(--ring), var(--segl), var(--kompass), var(--pust),
+        var(--pustring), var(--sprut), var(--papirark), var(--ramme), var(--rammerod),
+        var(--initial), var(--strok);
+}
+.taake canvas.verden {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
+}
+.taake-overlegg,
+.taake-hud {
+    position: absolute;
+    isolation: isolate;
+    inset: 0;
+    pointer-events: none;
+}
+.taake button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.taake button:focus-visible {
+    outline: 3px solid var(--gull);
+    outline-offset: 2px;
+}
+.taake .tegn {
+    flex: none;
+    width: 1.4em;
+    height: 1.4em;
+    overflow: visible;
+}
+/* Tasten du kan trykke på. */
+.taake kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0.12em 0.4em 0.08em;
+    border: 1.5px solid currentColor;
+    border-radius: 0.35em 0.42em 0.33em 0.45em;
+    font: inherit;
+    font-size: 0.84em;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+}
+.taake .skjult {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* ---------- lasteskjermen ---------- */
+.taake-start {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--papir);
+    color: var(--blekk);
+    text-align: center;
+    transition:
+        opacity 0.9s,
+        transform 1.1s;
+}
+.taake-start.ut {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+}
+.taake-start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 45%, #0000 55%, #7a4a2059);
+}
+.taake-skoger {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: taake-inn 0.5s both;
+}
+.taake-start strong {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 9%;
+    font-family: 'IM Fell English', serif;
+    font-size: min(17vw, 7.4em, 21vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+/* Fakkelen blafrer og tåka driver selv om resten av maskinen har det travelt. */
+.taake-fakkel {
+    position: absolute;
+    width: 11em;
+    height: 11em;
+    margin: -5.5em;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffb14a8c, #f5963a40 45%, #f5963a00);
+    animation: taake-blafre 1.7s infinite;
+}
+.taake-dis {
+    position: absolute;
+    left: -60%;
+    bottom: 2%;
+    width: 220%;
+    height: 34%;
+    background:
+        radial-gradient(22% 50% at 18% 60%, #ecdcb6e6, #ecdcb600),
+        radial-gradient(26% 44% at 44% 74%, #ecdcb6cc, #ecdcb600),
+        radial-gradient(20% 50% at 70% 56%, #ecdcb6e6, #ecdcb600),
+        radial-gradient(24% 40% at 90% 76%, #ecdcb6cc, #ecdcb600);
+    animation: taake-drive 26s linear infinite alternate;
+}
+.taake-dis.to {
+    bottom: 22%;
+    opacity: 0.6;
+    animation-duration: 41s;
+    animation-direction: alternate-reverse;
+}
+.taake-start p {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 12%;
+    width: min(30em, 88%);
+    translate: -50% 0;
+    padding: 0.9em 1.2em;
+    background: var(--papirlys);
+    box-shadow: 0 2px 8px #0005;
+}
+.taake-start a {
+    font-weight: 900;
+    text-decoration: underline;
+}
+@keyframes taake-blafre {
+    0%,
+    100% {
+        opacity: 0.85;
+        transform: scale(1);
+    }
+    23% {
+        opacity: 1;
+        transform: scale(1.09) translate(1px, -2px);
+    }
+    41% {
+        opacity: 0.72;
+        transform: scale(0.95);
+    }
+    68% {
+        opacity: 0.96;
+        transform: scale(1.05) translate(-1px, 0);
+    }
+}
+@keyframes taake-drive {
+    from {
+        transform: translateX(-8%);
+    }
+    to {
+        transform: translateX(14%);
+    }
+}
+@keyframes taake-inn {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ---------- tittelen første gang ---------- */
+/* Mens kameraet flyr inn, er skjermen fri for knapper. */
+.taake-hud > * {
+    transition: opacity 0.5s;
+}
+.taake-hud.flyr > :not(.taake-tittel),
+.taake-hud.speiler > :not(.taake-tittel) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.taake-tittel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 20%;
+    text-align: center;
+    animation: taake-tittel 5.6s 0.5s both;
+}
+.taake-tittel strong {
+    display: block;
+    font-family: 'IM Fell English', serif;
+    font-size: min(18vw, 9.4em, 30vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow:
+        0 0 0.04em #100b11e6,
+        0 0.02em 0.3em #100b11b3;
+}
+@keyframes taake-tittel {
+    0% {
+        opacity: 0;
+        transform: translateY(0.4em) scale(0.94);
+    }
+    18%,
+    74% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-0.6em) scale(1.04);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake *,
+    .taake *::before,
+    .taake *::after {
+        animation-duration: 0.01s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01s !important;
+    }
+}

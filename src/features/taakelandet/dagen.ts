@@ -8,10 +8,13 @@ import { porten } from './maalene';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
+import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
-import { LYSENE, gjor } from './regler/spiller';
+import { LYSENE, gjor, naaMaal } from './regler/spiller';
+import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
+import { erTre } from './scene/natur';
 import { fritt } from './scene/ri';
 import type { Bruk, Spill } from './spill';
 
@@ -21,6 +24,13 @@ const VED = 3,
     /** Fra dette klokkeslettet får du legge deg, og da er det mørkt nok til at de store går. */
     KVELD = 17.5,
     MORKT = 20.2;
+
+const naermest = <P extends { x: number; z: number }>(l: P[], j: { x: number; z: number }) =>
+    l.reduce<P | null>(
+        (a, b) =>
+            !a || Math.hypot(b.x - j.x, b.z - j.z) < Math.hypot(a.x - j.x, a.z - j.z) ? b : a,
+        null
+    );
 
 export class Dagen {
     private s: Spill;
@@ -36,6 +46,10 @@ export class Dagen {
         const { leder } = s.villmark,
             langs = leder.faste;
         leder.faste = () => [...langs(), ...this.baal];
+        s.villmark.velgVei = () => {
+            const v = this.vei;
+            return v && Math.hypot(v.x - s.jeg.x, v.z - s.jeg.z) < 12 ? v.p : null;
+        };
     }
     /* ---------- tyvene på enga ---------- */
     private get tyver() {
@@ -68,7 +82,9 @@ export class Dagen {
             g = s.sp.gjort,
             j = s.jeg,
             d = Math.hypot(j.x, j.z);
-        if (g.mottatt || !g.landet || s.hule || this.vert || d > BYRADIUS + 85) return;
+        if (g.mottatt || !g.landet || s.hule || this.vert) return;
+        // Hula først: haugen som snorker, ligger på veien. Går eleven forbi den, er Embla ved porten likevel.
+        if (d > BYRADIUS + (naaMaal(s.sp)?.id === 'trollhule' ? 16 : 85)) return;
         if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
         const p = porten(s);
         s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
@@ -100,13 +116,18 @@ export class Dagen {
     private baalplass() {
         const { s } = this,
             j = s.jeg;
-        for (const v of [0, 0.7, -0.7, 1.4, -1.4]) {
-            const x = j.x + Math.sin(j.r + v) * 2.1,
-                z = j.z + Math.cos(j.r + v) * 2.1,
-                y = bakke(x, z);
-            if (Math.abs(y - j.y) > 1.1 || vannflate(x, z) > y - 0.15 || !fritt(s, x, z)) continue;
-            return { x, y, z };
-        }
+        // Helst rett foran deg. Står du i teltåpningen, havner det litt lenger ut.
+        for (const d of [2.1, 3.3, 4.5])
+            for (const v of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]) {
+                const x = j.x + Math.sin(j.r + v) * d,
+                    z = j.z + Math.cos(j.r + v) * d,
+                    y = bakke(x, z);
+                if (Math.abs(y - j.y) > 1.1 || vannflate(x, z) > y - 0.15 || !fritt(s, x, z))
+                    continue;
+                // Ikke inne i teltet.
+                if (s.sp.teig?.bygg.some((b) => Math.hypot(b.x - x, b.z - z) < 3.4)) continue;
+                return { x, y, z };
+            }
         return null;
     }
     private tenn() {
@@ -138,6 +159,10 @@ export class Dagen {
         const n = this.s.villmark.natta;
         return !!n && !n.forbi && !n.ferdig;
     }
+    /** Du ligger stille og hører på noe. Da er det ingenting å trykke på. */
+    get lytter() {
+        return this.storre || this.legger > 0;
+    }
     /** Legg deg. Den første natta får du ikke sove før det som går der ute, har gått forbi. */
     sov(tittel: string, under: string, hvile: number) {
         const { s } = this,
@@ -158,11 +183,12 @@ export class Dagen {
             h = s.himmel;
         if (s.hule || g.sovet) return void (this.legger = 0);
         const kl = h.klokke,
-            sent = kl > KVELD - 2.5 && kl < MORKT,
+            // Den første dagen er ferdig når bålet brenner, også for den som var rask.
+            sent = kl > (g.baal ? 5.5 : KVELD - 2.5) && kl < MORKT,
             sitter = s.farten < 0.4 && s.fiender.fare < 0.1 && this.vedBaal();
-        // Sitter du ved bålet den første kvelden, faller mørket mens du ser på.
+        // Sitter du ved bålet den første kvelden, går sola ned mens du ser på: fort først, og så roligere.
         if (sent && !g.storforbi && (this.legger || (sitter && this.stille > 2.5)))
-            h.klokke = Math.min(MORKT, kl + dt * (this.legger ? 0.75 : 0.3));
+            h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 6, 0.36, 1.1));
         if (!this.legger) return;
         this.legger += dt;
         // Reiser du deg, er du oppe igjen.
@@ -171,6 +197,92 @@ export class Dagen {
         // Er det ikke vei fram for noe så stort her, får du sove i fred.
         this.legger = 0;
         if (!s.villmark.forsteNatt()) g.storforbi = 1;
+    }
+    private sitter = false;
+    /** Du setter deg når du er rolig ved bålet, og blikket følger det store som går forbi. */
+    private sittNed(dt: number) {
+        const { s } = this,
+            j = s.jeg,
+            g = s.sp.gjort,
+            vil =
+                !g.sovet &&
+                !s.hule &&
+                !!g.baal &&
+                s.nede <= 0 &&
+                !s.bygging.valgt &&
+                !s.funn.dyr.ri.oppe &&
+                this.stille > 0.9 &&
+                s.fiender.fare < 0.1 &&
+                this.vedBaal(5.4);
+        if (vil && !j.gjor) {
+            j.gjor = 'sitte';
+            this.sitter = true;
+            const b = naermest(this.baal, j);
+            if (b) j.vilR = Math.atan2(b.x - j.x, b.z - j.z);
+        } else if (!vil && this.sitter) {
+            this.sitter = false;
+            if (j.gjor === 'sitte') j.gjor = null;
+        }
+        const n = s.villmark.natta;
+        if (!this.sitter) this.ut = null;
+        if (!this.sitter || n?.ferdig || g.sovet) return;
+        // Drar du i blikket selv, er det ditt.
+        if (performance.now() / 1000 - s.styring.sistDratt < 3) return;
+        const K = s.kamera,
+            f = Math.min(1, dt * 0.8);
+        if (!n) {
+            // Mens du venter, snur blikket seg dit skogen er åpnest. Den store går forbi der du ser.
+            if (g.storforbi) return;
+            this.ut ??= this.finnVei();
+            K.vend += vinkel(K.vend, this.ut) * f;
+            K.vipp += (0.06 - K.vipp) * f;
+            return;
+        }
+        const q = n.q.sted;
+        if (Math.hypot(q.x - j.x, q.z - j.z) > 130) return;
+        K.vend += vinkel(K.vend, Math.atan2(q.x - j.x, q.z - j.z)) * f;
+        K.vipp += (0.02 - K.vipp) * f;
+    }
+    /** Dit blikket snur seg mens du venter, og veien den store skal gå. */
+    private ut: number | null = null;
+    private vei: { x: number; z: number; p: [number, number][] } | null = null;
+    /** Veien forbi der det står færrest trær mellom deg og ham. Regnes ut én gang, når du setter deg. */
+    private finnVei() {
+        const { s } = this,
+            j = s.jeg,
+            tett: number[] = Array(16).fill(0),
+            i = (v: number) => ((Math.floor((v / 6.2832) * 16) % 16) + 16) % 16;
+        for (const t of s.natur.naert(j.x, j.z, 34)) {
+            const d = Math.hypot(t.x - j.x, t.z - j.z);
+            if (!erTre(t.slag) || d < 1.5) continue;
+            // Et tre rett ved deg dekker mye av himmelen, et langt unna nesten ingenting.
+            const a = i(Math.atan2(t.x - j.x, t.z - j.z));
+            for (let k = -2; k <= 2; k++) tett[(a + k + 16) % 16] += 1 / d / (1 + Math.abs(k));
+        }
+        for (const b of s.sp.teig?.bygg ?? []) {
+            const d = Math.hypot(b.x - j.x, b.z - j.z);
+            if (d < 9) tett[i(Math.atan2(b.x - j.x, b.z - j.z))] += 0.5 / Math.max(1, d);
+        }
+        const tomter = s.samfunn.alleTeiger.filter((t) => Math.hypot(t.x - j.x, t.z - j.z) < 260);
+        this.vei = null;
+        let pris = 1e9;
+        for (const [, k] of tett
+            .map((p, k) => [p, k] as const)
+            .sort((a, b) => a[0] - b[0])
+            .slice(0, 6)) {
+            const v = ((k + 0.5) / 16) * 6.2832,
+                // Nær nok til at han rager over telt og trær.
+                p = forbiVei(j.x, j.z, 26, v, tomter) ?? forbiVei(j.x, j.z, 33, v, tomter);
+            if (!p) break;
+            // Det teller hvor åpent det er hele veien han går forbi, ikke bare rett foran deg.
+            const m = i(Math.atan2(p[3][0] - j.x, p[3][1] - j.z)),
+                q = [-2, -1, 0, 1, 2].reduce((a, n) => a + tett[(m + n + 16) % 16], 0);
+            if (q >= pris) continue;
+            pris = q;
+            this.vei = { x: j.x, z: j.z, p };
+        }
+        const m = this.vei?.p[3];
+        return m ? Math.atan2(m[0] - j.x, m[1] - j.z) : s.kamera.vend;
     }
     private varslet = 0;
     /** Når den har gått, sier skogen fra: fuglene begynner igjen, og du kan sove. */
@@ -188,9 +300,11 @@ export class Dagen {
     steg(dt: number) {
         const { s } = this;
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
+        this.musa(dt);
         this.enga();
         this.byen();
         this.natta(dt);
+        this.sittNed(dt);
         this.etterpaa();
         for (const b of this.baal) b.brenner = s.naa - b.tent < BRENNER;
         if (this.baal.some((b) => s.naa - b.tent > BRENNER + 90))
@@ -200,12 +314,24 @@ export class Dagen {
         this.sjekk = 0.5;
         this.husk();
     }
+    /* ---------- musa ---------- */
+    readonly harMus = matchMedia('(pointer: fine)').matches;
+    private musvist = 0;
+    /** Tegnet med musa går bort når eleven holder høyre knapp og snur seg, eller når det har stått lenge nok. */
+    private musa(dt: number) {
+        const { s } = this,
+            g = s.sp.gjort;
+        if (g.musa || !this.harMus) return;
+        if (s.tavle.s.vink?.knapp === 'mus' && !s.tavle.s.bruk) this.musvist += dt;
+        const drar = s.styring.hoyre && performance.now() / 1000 - s.styring.sistDratt < 0.2;
+        if (drar || this.musvist > 25) g.musa = 1;
+    }
     /** Er det tid for et bål her og nå? */
     private kanTenne() {
         const { s } = this,
             j = s.jeg,
             kl = s.himmel.klokke,
-            forste = !s.sp.gjort.baal && !!s.sp.teig;
+            forste = !s.sp.gjort.baal && !!s.sp.gjort['bygd:telt'];
         return (
             !s.hule &&
             s.kropp.modus === 'gaa' &&
@@ -228,7 +354,13 @@ export class Dagen {
         const { s } = this,
             kl = s.himmel.klokke;
         // Ved et bål kan du sove under åpen himmel.
-        if ((kl > KVELD || kl < 5.5) && this.stille > 0.5 && this.vedBaal(4) && !s.hule)
+        if (
+            (kl > KVELD || kl < 5.5) &&
+            this.stille > 0.5 &&
+            this.vedBaal(5) &&
+            !s.hule &&
+            !this.lytter
+        )
             return {
                 tekst: 'Sov ved bålet',
                 gjor: () => this.sov('God morgen', 'Bålet er brent ned, og sola er oppe', 60),
