@@ -87,13 +87,13 @@ export function Stage(props: StageProps) {
               )
             : null;
     useEffect(() => {
-        if (rampTo === null) return;
+        if (rampTo === null || covered) return;
         const timer = window.setTimeout(() => {
             practice.setBpm(rampTo);
             void practice.start('play');
         }, RAMP_WAIT_MS);
         return () => window.clearTimeout(timer);
-    }, [practice, rampTo]);
+    }, [practice, rampTo, covered]);
 
     useEffect(() => {
         if (covered) return;
