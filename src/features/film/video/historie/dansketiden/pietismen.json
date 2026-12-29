@@ -1,0 +1,34 @@
+{
+  "film": "pietismen",
+  "tittel": "Pietismen: da kongen bestemte over søndagen",
+  "kilde": "/historie/dansketiden/pietismen",
+  "varighet": 236.32,
+  "laget": "2026-12-29T01:33:27Z",
+  "utgave": "49607195ede2",
+  "kapitler": [
+    {
+      "navn": "Forbudt på en søndag",
+      "start": 0
+    },
+    {
+      "navn": "Stua i Tyskland",
+      "start": 38.3
+    },
+    {
+      "navn": "Boka med 759 spørsmål",
+      "start": 74.5
+    },
+    {
+      "navn": "Skolen kommer på besøk",
+      "start": 105.7
+    },
+    {
+      "navn": "Loven som slo tilbake",
+      "start": 134.5
+    },
+    {
+      "navn": "Søndag i dag",
+      "start": 194.8
+    }
+  ]
+}
