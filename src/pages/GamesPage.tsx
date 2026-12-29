@@ -14,7 +14,8 @@ import {
 import type { PracticeItem } from '../data/practice';
 import { gradFor } from '../features/feltherren/grader';
 import { lesStjerner } from '../features/feltherren/lagring';
-import { lesReise } from '../games/nettverk/sildLagring';
+import { aarstall } from '../games/nettverk/verden/kalender';
+import { sisteVerden } from '../games/nettverk/verden/lagring';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 // Spill (/spill): de to storspillene øverst, så et utvalg av resten. Hva som står her,
@@ -35,10 +36,10 @@ const quick: PracticeItem[] = QUICK_GAMES.flatMap((id) => {
 
 /** Leser hvor langt eleven er kommet i de to storspillene. */
 function readProgress() {
-    const journey = lesReise();
+    const world = sisteVerden();
     const rank = gradFor(lesStjerner());
     return {
-        chapter: journey && `Du er i kapittel ${journey.kap + 1} av 4`,
+        world: world && `Du er i året ${aarstall(world.t.tid)}`,
         rank: rank.har > 0 ? `Graden din: ${rank.navn}` : undefined,
     };
 }
@@ -70,8 +71,8 @@ export function GamesPage() {
                 <div className="grid gap-5 lg:grid-cols-2">
                     <CoverCard
                         {...MERCHANT}
-                        status={progress.chapter}
-                        action={progress.chapter ? 'Fortsett' : 'Spill'}
+                        status={progress.world}
+                        action={progress.world ? 'Fortsett' : 'Spill'}
                     />
                     <CoverCard
                         {...COMMANDER}

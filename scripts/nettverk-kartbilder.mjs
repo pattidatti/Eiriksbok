@@ -15,11 +15,10 @@ const nettleser = await chromium.launch({
 const side = await nettleser.newPage();
 await side.goto(adresse, { waitUntil: 'domcontentloaded' });
 const bilder = await side.evaluate(async () => {
-    const { malHansakart, malSlitasje, KARTSKRIFT } =
-        await import('/src/games/nettverk/hansaKart.ts');
-    const { malVinter, vinterfelt, IS_FRA, PYNT } = await import('/src/games/nettverk/sildTegn.ts');
+    const { malHansakart, malSlitasje, malVinter, KARTSKRIFT, PYNT } =
+        await import('/src/games/nettverk/kartbilde.ts');
     const { Verden } = await import('/src/games/nettverk/verden/verden.ts');
-    const { FERDIG } = await import('/src/games/nettverk/ferdigkart.ts');
+    const { FERDIG, vinterfelt } = await import('/src/games/nettverk/ferdigkart.ts');
     for (const f of [`20px ${KARTSKRIFT}`, `italic 20px ${KARTSKRIFT}`])
         await document.fonts.load(f, 'Østersjøen');
     const [x0, y0, x1, y1] = FERDIG.felt;
@@ -40,7 +39,7 @@ const bilder = await side.evaluate(async () => {
     const hele = lerret((x1 - x0) * s, (y1 - y0) * s);
     const c = hele.getContext('2d', { alpha: false });
     c.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
-    malHansakart(c, land, { x0, y0, x1, y1 }, PYNT.verden);
+    malHansakart(c, land, { x0, y0, x1, y1 }, PYNT);
     malSlitasje(c, hele.width, hele.height, 1, true);
     const n = FERDIG.flis * s;
     for (let j = 0; j * n < hele.height; j++)
@@ -54,7 +53,7 @@ const bilder = await side.evaluate(async () => {
     g.imageSmoothingQuality = 'high';
     g.drawImage(hele, 0, 0, o.width, o.height);
     await ta('oversikt', o, 0.7);
-    await ta('vinter', malVinter(land, IS_FRA.verden, vinterfelt(kart.bredde, kart.hoyde)), 0.7);
+    await ta('vinter', malVinter(land, vinterfelt(kart)), 0.7);
     return ut;
 });
 await nettleser.close();

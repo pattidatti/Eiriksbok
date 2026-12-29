@@ -41,7 +41,6 @@ interface Vrak {
     y: number;
     snu: number;
     alder: number;
-    synker: boolean;
 }
 
 const MAKS = 220;
@@ -135,15 +134,11 @@ export class Effekter {
     /** Vaktskipet har tatt dem igjen: skipet krenger og går ned. */
     senk(p: Punkt, snu: number) {
         if (this.rolig) return;
-        this.vrak = { x: p.x, y: p.y, snu, alder: 0, synker: true };
+        this.vrak = { x: p.x, y: p.y, snu, alder: 0 };
         this.spre('flis', p, 20, 105, 1.3, 1.2);
         this.sprut(p, 20);
         this.mynter(p, 14);
         this.ring(p, 120, '#f2c14e', 0.9);
-    }
-    /** De slipper unna med byttet og forsvinner i disen. */
-    seilBort(p: Punkt, snu: number) {
-        if (!this.rolig) this.vrak = { x: p.x, y: p.y, snu, alder: 0, synker: false };
     }
 
     /** Det som ligger på vannet, under skip og byer. */
@@ -167,27 +162,24 @@ export class Effekter {
         const v = this.vrak;
         if (!v) return;
         v.alder += dt;
-        const varer = v.synker ? 2.1 : 1.6;
+        const varer = 2.1;
         const t = v.alder / varer;
         if (t >= 1) {
             this.vrak = null;
             return;
         }
         c.save();
-        c.translate(v.x + (v.synker ? 0 : v.snu * t * t * 90), v.y);
-        c.globalAlpha = v.synker ? 1 : 1 - t;
-        if (v.synker) {
-            // Alt under vannlinja klippes bort, så skipet går ned i sjøen
-            c.beginPath();
-            c.rect(-60, -70, 120, 78);
-            c.clip();
-            c.translate(0, t * t * 54);
-            c.rotate(v.snu * Math.min(1, t * 1.6) * 0.62);
-        }
+        c.translate(v.x, v.y);
+        // Alt under vannlinja klippes bort, så skipet går ned i sjøen
+        c.beginPath();
+        c.rect(-60, -70, 120, 78);
+        c.clip();
+        c.translate(0, t * t * 54);
+        c.rotate(v.snu * Math.min(1, t * 1.6) * 0.62);
         c.scale(v.snu, 1);
         tegnSkip(c, '#b41e1e', 'rover', px);
         c.restore();
-        if (v.synker && Math.random() < dt * 16)
+        if (Math.random() < dt * 16)
             this.spre('draape', { x: v.x + mellom(-22, 22), y: v.y + 8 }, 2, 16, 0.6);
     }
 
@@ -305,73 +297,8 @@ export class Effekter {
     }
 }
 
-/** Lave skyer og regn over kornlandet. `styrke` går fra 0 til 1 når uværet trekker inn. */
-export function tegnRegn(c: C, x: number, y: number, ur: number, styrke: number, rolig: boolean) {
-    const k = c.globalAlpha;
-    c.save();
-    c.translate(x, y);
-    const g = c.createRadialGradient(0, 10, 10, 0, 10, 125);
-    g.addColorStop(0, 'rgba(24,36,52,.5)');
-    g.addColorStop(1, 'rgba(24,36,52,0)');
-    c.globalAlpha = k * styrke;
-    c.fillStyle = g;
-    c.fillRect(-130, -120, 260, 260);
-    // Regnet
-    c.beginPath();
-    for (let i = 0; i < 44; i++) {
-        const fx = ((i * 61.8) % 150) - 60;
-        const t = rolig ? (i * 0.37) % 1 : (ur * 1.9 + i * 0.377) % 1;
-        const bx = fx - t * 16;
-        const by = -62 + t * 122;
-        c.moveTo(bx, by);
-        c.lineTo(bx - 2.6, by + 17);
-    }
-    c.strokeStyle = 'rgba(20,44,66,.5)';
-    c.lineWidth = 3;
-    c.stroke();
-    c.strokeStyle = 'rgba(226,243,250,.9)';
-    c.lineWidth = 1.7;
-    c.stroke();
-    c.restore();
-}
-
-/** Skyene for seg, så de kan ligge over byen mens regnet faller bak. */
-export function tegnTordensky(c: C, x: number, y: number, ur: number, styrke: number) {
-    c.save();
-    c.translate(x, y - 78);
-    c.globalAlpha *= styrke;
-    const lag: [number, number, number][] = [
-        [-62, 6, 21],
-        [-34, -6, 27],
-        [2, -13, 33],
-        [38, -5, 27],
-        [68, 7, 20],
-    ];
-    for (const [tillegg, farge, dy] of [
-        [3, SEPIA, 0],
-        [0, '#525d70', 0],
-        [-7, '#77849a', -6],
-    ] as const) {
-        c.beginPath();
-        lag.forEach(([a, b, r], i) => {
-            const o = Math.sin(ur * 0.8 + i * 1.9) * 2.2;
-            c.moveTo(a + r + tillegg, b + o + dy);
-            c.arc(a, b + o + dy, Math.max(2, r + tillegg), 0, 7);
-        });
-        c.fillStyle = farge;
-        c.fill();
-    }
-    c.restore();
-}
-
-/** Tre små måkeflokker som sirkler over havet. */
-const FLOKKER = [
-    [250, 500, 70, 0.21],
-    [560, 60, 60, -0.17],
-    [905, 300, 48, 0.24],
-];
 /** Hver flokk er x, y, hvor stor sirkel de flyr i, og farten. */
-export function tegnMaaker(c: C, ur: number, flokker = FLOKKER) {
+export function tegnMaaker(c: C, ur: number, flokker: number[][]) {
     c.save();
     c.lineCap = 'round';
     for (const [fx, fy, r, fart] of flokker)

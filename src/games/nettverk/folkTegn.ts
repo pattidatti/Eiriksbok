@@ -114,16 +114,6 @@ const ANSIKT: Record<string, Ansikt> = {
         skjegg: 'bart',
         bak: '#bcd0b4',
     },
-    mogens: {
-        hud: '#ecc4a0',
-        haar: '#2f2722',
-        klaer: '#5a1f2c',
-        plagg: 'hatt',
-        plaggfarge: '#7a1a24',
-        skjegg: 'bart',
-        streng: true,
-        bak: '#c9a2a0',
-    },
     oksinja: {
         hud: '#f0c8a4',
         haar: '#5a3a22',

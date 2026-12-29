@@ -21,7 +21,7 @@ export interface Ambisjonskort {
     trinn: number;
     lonn: number;
 }
-/** Det skjermen viser i den åpne verdenen, i tillegg til det som er felles med reisen. */
+/** Det skjermen viser i den åpne verdenen, i tillegg til det som gjelder handelen. */
 export interface VerdenHud {
     ambisjon: (Ambisjonskort & { naa: number; maal: number }) | null;
     /** Ambisjonene eleven skal velge mellom nå, og den som nettopp er nådd. */
