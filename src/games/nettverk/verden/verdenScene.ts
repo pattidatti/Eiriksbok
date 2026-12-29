@@ -144,10 +144,23 @@ export class VerdenScene extends StorbyScene {
         }
         return Math.max(0, Math.min(1, (400 - best) / 130));
     }
-    /** Bare stedene eleven kan se, går an å finne. */
+    /** Bare stedene eleven kan se, går an å finne. Noen ligger langt fra alt, og følger den nærmeste byen. */
     private nyeSteder() {
-        this.steder = this.alleSteder.filter((s) => this.klart(s) > 0.5);
+        const { kart, byer } = this.spill;
+        const kjent = new Set(byer.map((b) => b.id));
+        this.avsides = this.alleSteder.filter((s) => {
+            if (this.klart(s) > 0.5) return false;
+            const avstand = (id: string) => Math.hypot(kart.by(id).x - s.x, kart.by(id).y - s.y);
+            const [naermest] = Object.keys(this.spill.alleByer).sort(
+                (a, b) => avstand(a) - avstand(b)
+            );
+            return kjent.has(naermest);
+        });
+        this.steder = this.alleSteder.filter(
+            (s) => this.klart(s) > 0.5 || this.avsides.includes(s)
+        );
     }
+    private avsides: ReturnType<typeof funnPaa> = [];
 
     private malTaake() {
         const [x0, y0, x1, y1] = FELT;
@@ -197,6 +210,7 @@ export class VerdenScene extends StorbyScene {
             const langs = this.langsVei(this.spill.vei(r.slag, r.a, r.b));
             for (let i = 0; i < langs.length; i += 11) hull(langs[i], 190);
         }
+        for (const p of this.avsides) hull(p, 260);
         // Et rykte gir et lite glimt, så eleven ser om det er land eller hav
         for (const id of this.spill.rykter) hull(kart.by(id), 210, 0.42);
         k.globalCompositeOperation = 'source-over';
@@ -227,16 +241,26 @@ export class VerdenScene extends StorbyScene {
             5
         );
     }
+    /** Hvor tett tåka er, fra 1 til 0. Når alle byene er funnet, letter resten av den også. */
+    private get taaketetthet() {
+        if (this.spill.byer.length < Object.keys(this.spill.alleByer).length) return 1;
+        const sist = Math.max(-9, ...this.funnetTid.values());
+        return Math.max(0, Math.min(1, 1 - (this.ur - sist - LETTER) / 4));
+    }
     private get taakenokkel() {
-        const letter = [...this.funnetTid.values()].some((t) => this.ur - t < LETTER + 0.1);
+        const tett = this.taaketetthet;
+        const letter =
+            (tett > 0 && tett < 1) ||
+            [...this.funnetTid.values()].some((t) => this.ur - t < LETTER + 0.1);
         const { byer, rykter, s } = this.spill;
-        return `${byer.length}|${rykter.length}|${s.ruter.length}|${letter ? this.ur : 0}`;
+        return `${byer.length}|${rykter.length}|${s.ruter.length}|${letter ? this.ur : 0}|${tett > 0}`;
     }
     protected override lagNokkel() {
         return `${super.lagNokkel()}|${this.taakenokkel}`;
     }
     protected override tegnTaake() {
-        if (this.flekk >= 1) return;
+        const tett = this.taaketetthet;
+        if (this.flekk >= 1 || !tett) return;
         const k = this.taakenokkel;
         if (this.taakeK !== k) {
             this.taakeK = k;
@@ -244,6 +268,7 @@ export class VerdenScene extends StorbyScene {
         }
         const c = this.c;
         c.save();
+        c.globalAlpha *= tett;
         c.imageSmoothingQuality = 'medium';
         const [x0, y0, x1, y1] = FELT;
         c.drawImage(this.taake!, x0, y0, x1 - x0, y1 - y0);
