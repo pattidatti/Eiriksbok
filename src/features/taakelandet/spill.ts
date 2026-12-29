@@ -2151,12 +2151,15 @@ export class Spill {
         if ('utstyr' in op.ut) {
             if (s.utstyr[op.ut.utstyr] >= op.ut.trinn) return false;
             lag(s.sekk, op, bank);
+            const fra = s.utstyr[op.ut.utstyr];
             (s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
             this.nett?.lagre();
             this.feiring.start(
                 UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
                 `Du laget det selv. ${verdien(s.utstyr, op.ut.utstyr, niva(s, 'slaas'))}`,
-                `${op.ut.utstyr}${op.ut.trinn}`
+                `${op.ut.utstyr}${op.ut.trinn}`,
+                op.ut.utstyr,
+                fra
             );
         } else if ('sekk' in op.ut) {
             const { plasser } = SEKKENE[op.ut.sekk];
@@ -2202,12 +2205,15 @@ export class Spill {
     private nySekk(plasser: number) {
         const { sekk, utstyr } = this.sp;
         while (sekk.length < plasser) sekk.push(null);
-        const n = (utstyr.sekk = sekktrinn(plasser));
+        const fra = utstyr.sekk,
+            n = (utstyr.sekk = sekktrinn(plasser));
         this.nett?.lagre();
         this.feiring.start(
             SEKKENE[n].navn,
             `Nå har du plass til ${plasser} slags ting`,
-            `sekk${n}`
+            `sekk${n}`,
+            'sekk',
+            fra
         );
         lyd('niva');
     }
