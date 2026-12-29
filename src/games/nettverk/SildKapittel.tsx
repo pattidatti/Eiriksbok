@@ -100,7 +100,7 @@ function Lukk({ scene }: { scene: () => SildScene | null }) {
 function Topp({ hud }: { hud: SildHud }) {
     const smal = erSmal();
     const d = hud.dag;
-    const tid = d < 0.2 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
+    const tid = d < 0.16 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
     return (
         <div
             className={`nv-papir pointer-events-none rounded-2xl ${smal ? 'w-[172px] px-2.5 py-1' : 'absolute left-3 top-3 flex items-center gap-4 px-4 py-2'}`}
@@ -1105,7 +1105,7 @@ function Kapitteltittel({ nr, tittel }: { nr: number; tittel: string }) {
                 key={nr}
                 className="nv-kapittel nv-papir mx-3 rounded-2xl px-12 py-5 text-center max-sm:px-6"
             >
-                <div className="text-lg font-bold">Kapittel {nr}</div>
+                <div className="text-lg font-bold">{nr ? `Kapittel ${nr}` : 'Året er 1340'}</div>
                 <div className="nv-tittel text-6xl leading-none max-sm:text-4xl">{tittel}</div>
             </div>
         </div>
@@ -1344,7 +1344,12 @@ export function SildKapittel({
                     </p>
                 </div>
             )}
-            {hud?.tittel && !hud.ferdig && <Kapitteltittel nr={hud.kapittel} tittel={hud.tittel} />}
+            {hud?.tittel && !hud.ferdig && (
+                <Kapitteltittel
+                    nr={hud.kapittel}
+                    tittel={v ? `Familien ${v.slekt.navn}` : hud.tittel}
+                />
+            )}
             {hud && !hud.bytter && (
                 <>
                     {smal ? (

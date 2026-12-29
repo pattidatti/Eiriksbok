@@ -417,4 +417,6 @@ bykartene (`byPlaner.ts`).
   arbeider sakte. Etterpå mangler den folk i noen år, så arbeidet går litt saktere, men folk betaler mer.
 - **Kort som må komme** (arv, pest, nytt handelshus, læretid, bryllup) står i rekkefølge øverst i `nesteHendelse`. Alt annet er
   tilfeldig. Det er alltid minst et år mellom to kort, bortsett fra når eleven selv ber om en ny leder.
+- **Jubileet** kommer etter 50, 100 og 150 år, og i år 1500. Spillet stopper ikke der. Krøniken (`Kronike` i `VerdenUi.tsx`) har
+  ett kapittel for hver leder.
 - **Portrettene** i slekta lages av et tall: `s-<tall>-<k|m>-<b|v|g>` i `folkTegn.ts`.
