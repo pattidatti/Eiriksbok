@@ -1,7 +1,7 @@
 // Pennetegningene i lufta: ett motiv for hver landsdel, og en ås for hver kjempe.
 
 import { FARGE as F } from './farger';
-import { medSkygge, prikk, type G, type Punkt } from './lerret';
+import { medSkygge, prikk, pkt, type G, type Punkt } from './lerret';
 import { buen, gran, mykform, nyPenn, rn, strek } from './penn';
 
 export type Motiv = 'by' | 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake' | 'hule' | 'funn';
@@ -17,13 +17,7 @@ export const motiv = (g: G, m: Motiv, b: number, y: number, s: number, h: number
     };
     if (m === 'skog')
         begge((x) => {
-            for (const [u, k] of [
-                [0.98, 0.3],
-                [0.8, 0.46],
-                [0.58, 0.72],
-                [0.32, 1],
-                [0.1, 0.55],
-            ])
+            for (const [u, k] of pkt('0.98,0.3 0.8,0.46 0.58,0.72 0.32,1 0.1,0.55'))
                 gran(g, x(u), y, h * k, K, 0.62);
         });
     else if (m === 'fjell')
@@ -263,13 +257,7 @@ export const motiv = (g: G, m: Motiv, b: number, y: number, s: number, h: number
         });
     else if (m === 'hule')
         begge((x) => {
-            for (const [u, k] of [
-                [0.1, 0.42],
-                [0.24, 0.7],
-                [0.42, 0.34],
-                [0.6, 0.52],
-                [0.84, 0.26],
-            ]) {
+            for (const [u, k] of pkt('0.1,0.42 0.24,0.7 0.42,0.34 0.6,0.52 0.84,0.26')) {
                 const c = x(u);
                 strek(
                     g,
@@ -311,10 +299,7 @@ export const motiv = (g: G, m: Motiv, b: number, y: number, s: number, h: number
                 K,
                 { skj: 0.6 }
             );
-            for (const [u, k] of [
-                [0.2, 1],
-                [0.4, 0.72],
-            ]) {
+            for (const [u, k] of pkt('0.2,1 0.4,0.72')) {
                 const c = x(u),
                     t = h * k;
                 strek(
@@ -432,27 +417,9 @@ const ryggen = (slag: Kjempe, b: number, h: number) => {
         return [...p, [b, h * 0.86] as Punkt];
     }
     const hode = (
-        [
-            [0, 92],
-            [26, 84],
-            [52, 78],
-            [72, 64],
-            [88, 66],
-            [96, 52],
-            [106, 38],
-            [120, 30],
-            [134, 30],
-            [146, 36],
-            [152, 44],
-            [164, 45],
-            [174, 40],
-            [180, 47],
-            [172, 53],
-            [180, 58],
-            [176, 65],
-            [186, 68],
-            [204, 56],
-        ] as Punkt[]
+        pkt(
+            '0,92 26,84 52,78 72,64 88,66 96,52 106,38 120,30 134,30 146,36 152,44 164,45 174,40 180,47 172,53 180,58 176,65 186,68 204,56'
+        ) as Punkt[]
     ).map(([x, y]): Punkt => [x * u, y * u]);
     let x = 204 * u,
         k = 0;
@@ -550,16 +517,7 @@ export const aasen = (g: G, slag: Kjempe, b: number, h: number) => {
                 1.6,
                 F.rodlys
             );
-            strek(
-                g,
-                [
-                    [x + 28, y],
-                    [x + 31, y - 9],
-                    [x + 34, y],
-                ],
-                2.2,
-                A
-            );
+            strek(g, pkt('28,0 31,-9 34,0', x, y), 2.2, A);
         }
         return;
     }
@@ -582,73 +540,21 @@ export const aasen = (g: G, slag: Kjempe, b: number, h: number) => {
             );
         else {
             prikk(g, x + rn(-6, 6), y - rn(4, 18), rn(0.9, 1.9), A);
-            strek(
-                g,
-                [
-                    [x, y],
-                    [x + 3, y + 9],
-                    [x - 1, y + 18],
-                ],
-                1.8,
-                A
-            );
+            strek(g, pkt('0,0 3,9 -1,18', x, y), 1.8, A);
         }
     }
     // Krona, øyet, munnen og skjegget.
     for (const l of [
-        [
-            [98, 46],
-            [92, 14],
-            [106, 34],
-        ],
-        [
-            [108, 32],
-            [106, 4],
-            [118, 26],
-        ],
-        [
-            [121, 27],
-            [126, 0],
-            [134, 27],
-        ],
-        [
-            [137, 28],
-            [146, 8],
-            [149, 34],
-        ],
+        pkt('98,46 92,14 106,34'),
+        pkt('108,32 106,4 118,26'),
+        pkt('121,27 126,0 134,27'),
+        pkt('137,28 146,8 149,34'),
     ] as Punkt[][])
         strek(g, P(l), 1.9, A);
-    strek(
-        g,
-        P([
-            [120, 46],
-            [134, 41],
-            [146, 44],
-        ]),
-        2.6,
-        K
-    );
-    mykform(
-        g,
-        P([
-            [124, 52],
-            [134, 46],
-            [146, 49],
-            [137, 55],
-        ]),
-        slag === 'glo' ? '#ffcf5a' : '#f6fbf4'
-    );
+    strek(g, P(pkt('120,46 134,41 146,44')), 2.6, K);
+    mykform(g, P(pkt('124,52 134,46 146,49 137,55')), slag === 'glo' ? '#ffcf5a' : '#f6fbf4');
     prikk(g, 138 * u, 50.6 * u, 1.7 * u, F.natt);
-    strek(
-        g,
-        P([
-            [150, 62],
-            [162, 59],
-            [172, 60],
-        ]),
-        1.4,
-        K
-    );
+    strek(g, P(pkt('150,62 162,59 172,60')), 1.4, K);
     for (let i = 0; i < 9; i++)
         strek(
             g,
@@ -692,15 +598,15 @@ export const kompassrose = (b: number, h: number) =>
                         g,
                         [
                             [(i / 48) * b, y],
-                            [(i / 48) * b, y - (i % 3 ? 3 : 5)],
+                            [(i / 48) * b, y - (i % 3 ? 4 : 6)],
                         ],
-                        1,
+                        1.3,
                         F.krem
                     );
             g.textAlign = 'center';
             g.fillStyle = F.krem;
             ['N', 'NØ', 'Ø', 'SØ', 'S', 'SV', 'V', 'NV'].forEach((t, i) => {
-                g.font = t.length === 1 ? "400 21px 'IM Fell English'" : "700 12px 'Alegreya Sans'";
+                g.font = t.length === 1 ? "400 26px 'IM Fell English'" : "800 14px 'Alegreya Sans'";
                 for (const x of i ? [(i / 8) * b] : [0, b]) {
                     g.fillText(t, x, y - (t.length === 1 ? 4 : 6));
                     prikk(g, x, y, 1.6, F.krem);

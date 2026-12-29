@@ -58,3 +58,22 @@ export const medSkygge = (b: number, h: number, tegn: (g: G) => void, sterk = 5)
         g.drawImage(strek, 0, 0, b, h);
     });
 };
+const ko: (() => void)[] = [];
+let gaar = false;
+const neste = () => {
+    ko.shift()?.();
+    gaar = ko.length > 0;
+    if (gaar) requestAnimationFrame(neste);
+};
+/** Tegner én ting per bilde, så et vindu kan åpne uten å vente på tegningene i det. */
+export const etterTur = (f: () => void) => {
+    ko.push(f);
+    if (!gaar) requestAnimationFrame(neste);
+    gaar = true;
+};
+/** Punkter skrevet kort: '3,4 5,6'. Kan flyttes til et sted på tegningen. */
+export const pkt = (s: string, x = 0, y = 0) =>
+    s.split(' ').map((q): Punkt => {
+        const [a, b] = q.split(',');
+        return [x + +a, y + +b];
+    });

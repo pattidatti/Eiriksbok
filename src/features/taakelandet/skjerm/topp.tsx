@@ -125,42 +125,47 @@ const nokkel = (s: Spill) => {
     const q = saken(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';
 };
-/**
- * Målet folder seg sammen til bare bildet når du har lest det. Det folder seg ut igjen når noe
- * endrer seg, når du trykker på det, og når du står stille og kanskje lurer på hva du skal gjøre.
- */
+/** Så lenge står teksten før målet folder seg sammen til bare bildet. */
+const LESETID = 4000;
+/** Målet folder seg ut når det endrer seg, når du trykker, og når du holder musa over det. */
 export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
-    useVelg(s, nokkel);
-    const [ute, settUte] = useState(true),
-        trykket = useRef(0),
-        q = saken(s);
+    const naa = useVelg(s, nokkel),
+        [apen, settApen] = useState({ naa, ute: true }),
+        over = useRef(false),
+        q = saken(s),
+        ute = apen.ute || apen.naa !== naa,
+        settUte = (u: boolean) => settApen({ naa, ute: u });
+    // Noe er nytt, så teksten kommer fram igjen.
+    if (apen.naa !== naa) settApen({ naa, ute: true });
     useEffect(() => {
-        let sist = '',
-            til = 0,
-            stille = 0;
-        const n = setInterval(() => {
-            const naa = performance.now(),
-                k = nokkel(s);
-            if (k !== sist) til = naa + 7500;
-            sist = k;
-            stille = s.farten < 0.3 && s.fiender.fare < 0.1 ? stille + 0.4 : 0;
-            settUte(trykket.current > naa || (trykket.current >= 0 && (naa < til || stille > 3)));
-            if (trykket.current < 0 && s.farten > 0.3) trykket.current = 0;
-        }, 400);
-        return () => clearInterval(n);
-    }, [s]);
+        if (!ute) return;
+        const lukk = () => {
+            if (over.current) n = setTimeout(lukk, 800);
+            else settApen({ naa, ute: false });
+        };
+        let n = setTimeout(lukk, LESETID);
+        return () => clearTimeout(n);
+    }, [ute, naa]);
     if (!q) return null;
+    const holder = (paa: boolean) => (e: React.PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        over.current = paa;
+        if (paa) settUte(true);
+    };
     return (
-        <section className={`taake-maal ${ute ? 'ute' : ''} ${q.lonn ? 'oppdrag' : ''}`} key={q.id}>
+        <section
+            className={`taake-maal ${ute ? 'ute' : ''} ${q.lonn ? 'oppdrag' : ''}`}
+            key={q.id}
+            onPointerEnter={holder(true)}
+            onPointerLeave={holder(false)}
+        >
             <button
                 type="button"
                 className="rundel"
                 aria-expanded={ute}
                 aria-label={q.tekst}
                 onClick={(e) => {
-                    // Lukker du det selv, holder det seg lukket til du går videre.
-                    trykket.current = ute ? -1 : performance.now() + 7000;
-                    settUte(!ute);
+                    settUte(!ute || over.current);
                     e.currentTarget.blur();
                 }}
             >

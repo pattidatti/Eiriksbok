@@ -1,7 +1,7 @@
 // Trollet som bøyer seg over den lille med fakkelen. Bildet på lasteskjermen og nederst i boka.
 
 import { FARGE as F } from './farger';
-import type { G, Punkt } from './lerret';
+import { pkt, type G, type Punkt } from './lerret';
 import { buen, gran, mykform, nyPenn, rn, strek, taake } from './penn';
 
 /** Trollet som bøyer seg over den lille med fakkelen. Tegnet 200 høyt, føttene i (0, 0), nesa mot høyre. */
@@ -24,60 +24,14 @@ export const troll = (g: G, x: number, y: number, h: number) => {
         gran(g, a, c + 12, k, b, 0.8);
     mykform(
         g,
-        [
-            [-170, 6],
-            [-186, -40],
-            [-178, -84],
-            [-150, -116],
-            [-112, -140],
-            [-70, -156],
-            [-44, -168],
-            [-20, -188],
-            [18, -196],
-            [50, -186],
-            [66, -168],
-            [64, -158],
-            [82, -154],
-            [112, -138],
-            [134, -112],
-            [138, -84],
-            [122, -66],
-            [98, -66],
-            [82, -84],
-            [74, -90],
-            [84, -72],
-            [104, -60],
-            [98, -48],
-            [80, -44],
-            [88, -34],
-            [70, -18],
-            [40, -20],
-            [46, 6],
-        ],
+        pkt(
+            '-170,6 -186,-40 -178,-84 -150,-116 -112,-140 -70,-156 -44,-168 -20,-188 18,-196 50,-186 66,-168 64,-158 82,-154 112,-138 134,-112 138,-84 122,-66 98,-66 82,-84 74,-90 84,-72 104,-60 98,-48 80,-44 88,-34 70,-18 40,-20 46,6'
+        ),
         b
     );
     // Øret, og håret som henger nedover ryggen.
-    mykform(
-        g,
-        [
-            [-14, -140],
-            [-70, -172],
-            [-60, -146],
-            [-26, -118],
-        ],
-        b
-    );
-    strek(
-        g,
-        [
-            [-22, -138],
-            [-54, -158],
-            [-40, -138],
-        ],
-        1.6,
-        L,
-        { skj: 0.3 }
-    );
+    mykform(g, pkt('-14,-140 -70,-172 -60,-146 -26,-118'), b);
+    strek(g, pkt('-22,-138 -54,-158 -40,-138'), 1.6, L, { skj: 0.3 });
     for (let i = 0; i < 46; i++) {
         const q = rn(-46, 24),
             v = -190 + Math.abs(q) * 0.42 + rn(0, 14);
@@ -119,30 +73,8 @@ export const troll = (g: G, x: number, y: number, h: number) => {
     g.quadraticCurveTo(-24, -34, 46, -18);
     g.lineTo(96, -10);
     g.stroke();
-    strek(
-        g,
-        [
-            [-72, -104],
-            [-40, -46],
-            [16, -26],
-            [70, -24],
-        ],
-        1.8,
-        L,
-        { skj: 0.6 }
-    );
-    strek(
-        g,
-        [
-            [-40, -92],
-            [-14, -52],
-            [40, -36],
-            [80, -28],
-        ],
-        1.2,
-        L,
-        { skj: 0.6 }
-    );
+    strek(g, pkt('-72,-104 -40,-46 16,-26 70,-24'), 1.8, L, { skj: 0.6 });
+    strek(g, pkt('-40,-92 -14,-52 40,-36 80,-28'), 1.2, L, { skj: 0.6 });
     for (let i = 0; i < 4; i++) {
         g.strokeStyle = b;
         g.lineWidth = 12;
@@ -165,28 +97,8 @@ export const troll = (g: G, x: number, y: number, h: number) => {
         );
     }
     // Ansiktet: tungt bryn, gult øye, svær nese med en vorte, og ei tann.
-    strek(
-        g,
-        [
-            [24, -168],
-            [48, -170],
-            [70, -158],
-        ],
-        5,
-        '#6b5442',
-        { skj: 0.6 }
-    );
-    strek(
-        g,
-        [
-            [22, -172],
-            [48, -175],
-            [72, -162],
-        ],
-        1.8,
-        L,
-        { skj: 0.6 }
-    );
+    strek(g, pkt('24,-168 48,-170 70,-158'), 5, '#6b5442', { skj: 0.6 });
+    strek(g, pkt('22,-172 48,-175 72,-162'), 1.8, L, { skj: 0.6 });
     g.fillStyle = '#ffd36a';
     g.shadowColor = '#f0a030';
     g.shadowBlur = 12;
@@ -198,31 +110,10 @@ export const troll = (g: G, x: number, y: number, h: number) => {
     g.beginPath();
     g.arc(54, -150.5, 3, 0, 7);
     g.fill();
-    strek(
-        g,
-        [
-            [82, -146],
-            [112, -130],
-            [128, -104],
-            [128, -88],
-        ],
-        1.6,
-        L,
-        { skj: 0.5 }
-    );
+    strek(g, pkt('82,-146 112,-130 128,-104 128,-88'), 1.6, L, { skj: 0.5 });
     strek(g, buen(114, -78, 0.3, 2.9, 9, 7), 1.6, L, { skj: 0.2 });
     strek(g, buen(116, -124, 2.6, 6, 5, 4), 1.4, L, { skj: 0.1 });
-    strek(
-        g,
-        [
-            [62, -72],
-            [78, -62],
-            [98, -58],
-        ],
-        1.8,
-        L,
-        { skj: 0.4 }
-    );
+    strek(g, pkt('62,-72 78,-62 98,-58'), 1.8, L, { skj: 0.4 });
     g.fillStyle = F.papirlys;
     g.beginPath();
     g.moveTo(80, -60);
@@ -241,18 +132,7 @@ export const troll = (g: G, x: number, y: number, h: number) => {
             b
         );
     // Halen.
-    strek(
-        g,
-        [
-            [-168, -6],
-            [-204, 4],
-            [-232, -6],
-            [-244, -20],
-        ],
-        6,
-        b,
-        { ut: false }
-    );
+    strek(g, pkt('-168,-6 -204,4 -232,-6 -244,-20'), 6, b, { ut: false });
     for (let i = 0; i < 7; i++)
         strek(
             g,
@@ -276,104 +156,46 @@ export const lillen = (g: G, x: number, y: number, h: number) => {
     s.addColorStop(1, '#f5963a00');
     g.fillStyle = s;
     g.fillRect(-54, -92, 130, 130);
-    mykform(
-        g,
-        [
-            [-5, -5],
-            [-4, -15],
-            [0, -17],
-            [4, -15],
-            [5, -5],
-            [0, -4],
-        ],
-        '#8c2d22'
-    );
-    strek(
-        g,
-        [
-            [-2, -6],
-            [-3, 0],
-        ],
-        2.2,
-        F.blekk,
-        { skj: 0, ut: false }
-    );
-    strek(
-        g,
-        [
-            [2, -6],
-            [4, 0],
-        ],
-        2.2,
-        F.blekk,
-        { skj: 0, ut: false }
-    );
-    mykform(
-        g,
-        [
-            [-7, -7],
-            [-7.5, -14],
-            [-4, -15.5],
-            [-3, -7],
-        ],
-        '#6b4a35'
-    );
+    mykform(g, pkt('-5,-5 -4,-15 0,-17 4,-15 5,-5 0,-4'), '#8c2d22');
+    strek(g, pkt('-2,-6 -3,0'), 2.2, F.blekk, { skj: 0, ut: false });
+    strek(g, pkt('2,-6 4,0'), 2.2, F.blekk, { skj: 0, ut: false });
+    mykform(g, pkt('-7,-7 -7.5,-14 -4,-15.5 -3,-7'), '#6b4a35');
     g.fillStyle = F.blekk;
     g.beginPath();
     g.arc(0.4, -19.4, 3.5, 0, 7);
     g.fill();
-    strek(
-        g,
-        [
-            [2, -14],
-            [8, -17],
-        ],
-        1.8,
-        F.blekk,
-        { skj: 0, ut: false }
-    );
-    strek(
-        g,
-        [
-            [7, -12],
-            [10, -24],
-        ],
-        1.4,
-        F.blekk,
-        { skj: 0, ut: false }
-    );
-    mykform(
-        g,
-        [
-            [7.6, -24],
-            [7.4, -28],
-            [10, -35],
-            [12.8, -28],
-            [12.2, -24],
-        ],
-        '#f08a2c'
-    );
-    mykform(
-        g,
-        [
-            [9, -24.6],
-            [9, -27.4],
-            [10.2, -31],
-            [11.5, -27.4],
-            [11.2, -24.6],
-        ],
-        '#ffe08a'
-    );
+    strek(g, pkt('2,-14 8,-17'), 1.8, F.blekk, { skj: 0, ut: false });
+    strek(g, pkt('7,-12 10,-24'), 1.4, F.blekk, { skj: 0, ut: false });
+    mykform(g, pkt('7.6,-24 7.4,-28 10,-35 12.8,-28 12.2,-24'), '#f08a2c');
+    mykform(g, pkt('9,-24.6 9,-27.4 10.2,-31 11.5,-27.4 11.2,-24.6'), '#ffe08a');
     g.restore();
 };
 /** Hvor alt står i tegningen, så fakkelen kan lyse på rett sted. */
 export const trollplass = (b: number, h: number) => {
-    const hoyt = h > b * 1.1,
+    const hoyt = h > b * 0.95,
         bakke = h * (hoyt ? 0.9 : 0.93),
         t = Math.min(h * 0.52, b * (hoyt ? 0.62 : 0.4)),
         tx = b * (hoyt ? 0.3 : 0.52),
         lille = Math.max(20, t * 0.13);
     return { hoyt, bakke, t, tx, lille, lx: tx + t * 0.86 };
+};
+/** Nederst i sekken: trollet titter på den lille mellom granene. */
+export const trollstripa = (g: G, b: number, h: number) => {
+    nyPenn(23);
+    const bakke = h - 7,
+        t = h * 0.86,
+        tx = b * (b > 620 ? 0.7 : 0.56);
+    for (let i = 0; i < b / 34; i++)
+        gran(g, rn(b * 0.1, b * 0.92), bakke, h * rn(0.16, 0.42), '#2a1c1859', 0.6);
+    strek(
+        g,
+        Array.from({ length: 10 }, (_, i): Punkt => [(i / 9) * b, bakke + rn(-2, 2)]),
+        1.4
+    );
+    troll(g, tx, bakke + 1, t);
+    lillen(g, tx + t * 1.02, bakke + 2, Math.max(17, t * 0.17));
+    for (const [x, k] of pkt('0.02,0.96 0.055,0.66 0.085,0.42 0.985,0.9 0.95,0.58'))
+        gran(g, x * b, bakke + 3, h * k);
 };
 /** Skogen med trollet og den lille, i den størrelsen skjermen har. Brukes på lasteskjermen og baksida av kartet. */
 export const trollskogen = (g: G, b: number, h: number, papirfarge = '217,194,148') => {
@@ -393,18 +215,13 @@ export const trollskogen = (g: G, b: number, h: number, papirfarge = '217,194,14
     );
     troll(g, tx, bakke + 2, t);
     lillen(g, lx, bakke + 3, lille);
-    for (const [u, k] of [
-        [0.015, 0.78],
-        [0.065, 0.56],
-        [0.115, 0.4],
-        [0.16, 0.26],
-    ].slice(0, hoyt ? 2 : 4))
+    for (const [u, k] of pkt('0.015,0.78 0.065,0.56 0.115,0.4 0.16,0.26').slice(0, hoyt ? 2 : 4))
         for (const v of [0, 1])
             gran(
                 g,
                 v ? b - u * m * 0.92 : u * m,
                 bakke + 5,
-                h * k * (v ? 0.94 : 1) * (hoyt ? 0.62 : 1)
+                h * k * (hoyt ? (v ? 0.24 : 0.62) : v ? 0.94 : 1)
             );
     for (let i = 0; i < b / 9; i++) {
         const x = rn(0, b);

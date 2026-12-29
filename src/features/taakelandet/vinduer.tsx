@@ -245,23 +245,20 @@ const Marked = ({ s, ikon }: Felles) => {
             hvem="marked"
             under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til byen.`}
             bred
+            faner={(['selg', 'kjop'] as const).map((f) => (
+                <button
+                    key={f}
+                    type="button"
+                    className={fane === f ? 'paa' : ''}
+                    onClick={() => {
+                        settFane(f);
+                        lyd('klikk');
+                    }}
+                >
+                    {f === 'selg' ? 'Selg' : 'Kjøp'}
+                </button>
+            ))}
         >
-            <div className="taake-faner">
-                <button
-                    type="button"
-                    className={fane === 'selg' ? 'paa' : ''}
-                    onClick={() => settFane('selg')}
-                >
-                    Selg
-                </button>
-                <button
-                    type="button"
-                    className={fane === 'kjop' ? 'paa' : ''}
-                    onClick={() => settFane('kjop')}
-                >
-                    Kjøp
-                </button>
-            </div>
             <ul className="taake-varer">
                 {SEKKSALG.filter((q) => q.plasser > sp.sekk.length).map((q) => {
                     const raad = sp.penger >= q.pris;
@@ -310,11 +307,7 @@ const Marked = ({ s, ikon }: Felles) => {
                                     <button type="button" onClick={() => s.selg(t, 1)}>
                                         Selg 1
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="hoved"
-                                        onClick={() => s.selg(t, 999)}
-                                    >
+                                    <button type="button" onClick={() => s.selg(t, 999)}>
                                         Alle {antall(sp.sekk, t)}
                                     </button>
                                 </>

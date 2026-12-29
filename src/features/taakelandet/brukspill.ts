@@ -1,7 +1,7 @@
 // Det vinduene og skjermbildet trenger fra spillet.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { Ferdighet } from './regler/ting';
+import { KLAER, skadeAv, type Ferdighet, type Utstyr } from './regler/ting';
 import type { Spill } from './spill';
 
 export const useSpill = (s: Spill) => {
@@ -43,6 +43,21 @@ export const useFramme = (
     }, [s, ms]);
     return framme;
 };
+/** Om natta og nede i huler er øynene vant til mørket. Da er papiret mørkere. */
+export const dempet = ({ himmel: h }: Spill) => {
+    const k = h.klokke,
+        natt = k < 12 ? (7 - k) / 2 : (k - 18.5) / 2;
+    return Math.max(0, Math.min(1, Math.max(natt, h.under)));
+};
+/** Hva utstyret gjør for deg, i én linje. */
+export const verdien = (u: Utstyr, k: keyof Utstyr, slaas: number) =>
+    k === 'vaapen'
+        ? `Gjør rundt ${Math.round(skadeAv(u.vaapen, slaas))} skade`
+        : k === 'klaer'
+          ? KLAER[u.klaer].vern
+              ? `Stopper ${Math.round(KLAER[u.klaer].vern * 100)} av 100 skade`
+              : 'Varm, men stopper ingenting'
+          : ['Treg', 'Halvannen gang så rask', 'Over dobbelt så rask'][u[k]];
 export const FERDIKON: Record<Ferdighet, string> = {
     hogge: 'oks0',
     grave: 'hakke0',

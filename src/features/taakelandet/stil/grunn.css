@@ -6,7 +6,7 @@
  */
 .taake {
     --blekk: #2a1c18;
-    --blekklys: #674c38;
+    --blekklys: #583e2c;
     --natt: #151118;
     --krem: #f1e4c6;
     --kremsvak: #d9cbab;
@@ -19,11 +19,18 @@
 
     /* Bildene tegnes i drakt/stoff.ts. */
     --vask: none;
-    --rundvask: none;
+    --rundvask: linear-gradient(#0000, #0000);
     --ring: none;
     --segl: none;
     --kompass: none;
+    --pust: none;
+    --pustring: linear-gradient(#0000, #0000);
+    --sprut: none;
     --papirark: none;
+    --ramme: none;
+    --rammerod: none;
+    --initial: none;
+    --strok: none;
 
     /* Skyggen bak krem skrift. Den gjør at teksten kan leses mot både snø og natt. */
     --skygge: 0 0 2px #100b11f2, 0 0 4px #100b11cc, 0 1px 9px #100b1199;

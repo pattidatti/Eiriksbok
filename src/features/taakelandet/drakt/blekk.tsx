@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { FARGE as F } from './farger';
-import { lerret, medSkygge, skarphet, type G } from './lerret';
+import { etterTur, lerret, medSkygge, skarphet, type G } from './lerret';
 import { aasen, motiv, omriss, type Kjempe, type Motiv } from './motiv';
 import { nyPenn, rn, strek } from './penn';
 import { Viskes } from './viskes';
@@ -161,25 +161,38 @@ export const Stedsmotiv = ({ slag, navn }: { slag: Motiv; navn: string }) => {
     }, [slag, navn]);
     return <canvas ref={el} />;
 };
-/** Et tomt lerret i riktig størrelse, for det som tegnes en gang. */
+const tegnet = new Map<string, HTMLCanvasElement>();
+/** Et lerret for det som tegnes en gang. Med `navn` venter det på tur, og spares til neste gang. */
 export const Tegning = ({
     className,
     tegn,
-    skala,
+    navn,
 }: {
     className: string;
     tegn: (g: G, b: number, h: number) => void;
-    skala?: number;
+    navn?: string;
 }) => {
     const el = useRef<HTMLCanvasElement>(null);
     useLayoutEffect(() => {
         const c = el.current!,
             b = c.clientWidth,
             h = c.clientHeight,
-            t = lerret(b, h, (g) => tegn(g, b, h), skala ?? skarphet());
-        c.width = t.width;
-        c.height = t.height;
-        c.getContext('2d')!.drawImage(t, 0, 0);
+            k = `${navn} ${b} ${h} ${skarphet()}`;
+        if (!b || !h) return;
+        let borte = false;
+        const vis = () => {
+            if (borte) return;
+            const t = tegnet.get(k) ?? lerret(b, h, (g) => tegn(g, b, h));
+            if (navn) tegnet.set(k, t);
+            c.width = t.width;
+            c.height = t.height;
+            c.getContext('2d')!.drawImage(t, 0, 0);
+        };
+        if (navn && !tegnet.has(k)) etterTur(vis);
+        else vis();
+        return () => {
+            borte = true;
+        };
         // Tegningen er den samme hver gang.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

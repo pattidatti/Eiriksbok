@@ -2,8 +2,10 @@
 
 import { FERDIKON, useVelg } from '../brukspill';
 import { kjempen, type Motiv } from '../drakt/motiv';
+import { baal, sekkIgjen, straaler } from '../drakt/smaatt';
 import { Tegn } from '../drakt/tegn';
-import { Kjempeas, Stedsmotiv } from '../drakt/blekk';
+import { Kjempeas, Stedsmotiv, Tegning } from '../drakt/blekk';
+import { Ferdbilde } from '../drakt/ferdbilde';
 import { LITT, belonninger } from '../regler/evner';
 import { LAND, LANDENE, STED, landsdel } from '../regler/kart';
 import { niva } from '../regler/spiller';
@@ -13,7 +15,9 @@ import type { Spill } from '../spill';
 type Felles = { s: Spill; ikon: Record<string, string> };
 
 export const Varsler = ({ s, ikon }: Felles) => {
-    const meldinger = useVelg(s, (q) => q.tavle.s.meldinger),
+    const vindu = useVelg(s, (q) => q.tavle.s.vindu),
+        alle = useVelg(s, (q) => q.tavle.s.meldinger),
+        meldinger = vindu ? alle.filter((q) => q.slag !== 'nyhet') : alle,
         xp = useVelg(s, (q) => q.tavle.s.xp),
         // Øver du på det samme flere ganger på rad, holder det med ei linje.
         sisteHver = xp.filter((x, i) => !xp.slice(i + 1).some((y) => y.f === x.f)),
@@ -46,10 +50,8 @@ export const Varsler = ({ s, ikon }: Felles) => {
         </div>
     );
 };
-/** Dette er seire og gaver, ikke steder. De får kransen. */
-const FEST = /slått$|fri$|ditt$|Et eget sted|Glidevinge|venn$|følge$|Mer pust|Lysfrø|Stormfuglen/;
-const motivet = (s: Spill, navn: string): Motiv => {
-    if (FEST.test(navn)) return 'funn';
+const motivet = (s: Spill, navn: string, fest: boolean): Motiv => {
+    if (fest) return 'funn';
     if (s.hule) return 'hule';
     const sted =
         STED.find((q) => q.navn === navn)?.land ?? LANDENE.find((l) => LAND[l].navn === navn);
@@ -57,21 +59,33 @@ const motivet = (s: Spill, navn: string): Motiv => {
     const her = landsdel(s.jeg.x, s.jeg.z);
     return her === 'hav' ? 'kyst' : her;
 };
-export const Sted = ({ s }: { s: Spill }) => {
+/** Navnet på et sted, eller noe du har fått. Fikk du en ting, står den midt i tegningen. */
+export const Sted = ({ s, ikon }: Felles) => {
     const sted = useVelg(s, (q) => q.tavle.s.sted);
     return (
         sted && (
-            <div className="taake-sted" key={sted.id}>
+            <div
+                className={`taake-sted ${sted.fest ? 'fest' : ''} ${sted.ikon ? 'ting' : ''}`}
+                key={sted.id}
+                role="status"
+            >
                 <div className="dis" />
-                <Stedsmotiv navn={sted.navn} slag={motivet(s, sted.navn)} />
+                {sted.ikon ? (
+                    <div className="gave">
+                        <Tegning className="straaler" tegn={straaler} navn="straaler" />
+                        <img src={ikon[sted.ikon]} alt="" />
+                    </div>
+                ) : (
+                    <Stedsmotiv navn={sted.navn} slag={motivet(s, sted.navn, sted.fest)} />
+                )}
                 <strong className={sted.navn.length > 13 ? 'langt' : ''}>{sted.navn}</strong>
                 {sted.under && <p>{sted.under}</p>}
             </div>
         )
     );
 };
-/** Det nye du kan, står størst. */
-export const Nivaopp = ({ s, ikon }: Felles) => {
+/** Tegningen til ferdigheten får noe nytt mens du ser på. */
+export const Nivaopp = ({ s }: { s: Spill }) => {
     const t = useVelg(s, (q) => q.tavle.s.niva);
     if (!t) return null;
     const nytt = belonninger(t.f)
@@ -80,13 +94,13 @@ export const Nivaopp = ({ s, ikon }: Felles) => {
         b = nytt[0];
     return (
         <div className={`taake-niva ${b ? 'nytt' : ''}`} key={t.id} role="status">
-            <img className="tegning" src={ikon[b?.ikon ?? FERDIKON[t.f]]} alt="" />
+            <Ferdbilde f={t.f} n={t.n} luft tegnes />
             <div className="tekst">
                 <small>
                     {FERDIGHET[t.f]} {t.n}
                 </small>
-                <strong>{b ? b.navn : 'Nytt nivå'}</strong>
-                <span>{b ? b.om : LITT[t.f]}</span>
+                <strong>{b ? b.navn : LITT[t.f]}</strong>
+                {b && <span>{b.om}</span>}
                 {nytt.length > 1 && (
                     <span className="ogsaa">
                         Også:{' '}
@@ -98,6 +112,24 @@ export const Nivaopp = ({ s, ikon }: Felles) => {
                 )}
             </div>
         </div>
+    );
+};
+/** Du ligger nede. Her får du vite alt om sekken din, i ro og mak. */
+export const Falt = ({ s }: { s: Spill }) => {
+    const f = useVelg(s, (q) => q.tavle.s.fall);
+    return (
+        f && (
+            <div className="taake-falt" role="alertdialog" aria-label="Du falt">
+                <Tegning className="bilde" tegn={f.hvor ? sekkIgjen : baal} />
+                <strong>Du falt</strong>
+                {f.hvor && <p className="hvor">{f.hvor}</p>}
+                <p>{f.lenge}</p>
+                {f.igjen && <p>{f.igjen}</p>}
+                <button type="button" onClick={() => s.vaaknOpp()}>
+                    Våkn opp
+                </button>
+            </div>
+        )
     );
 };
 export const Sjef = ({ s }: { s: Spill }) => {

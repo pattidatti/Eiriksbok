@@ -1,11 +1,14 @@
 // Rammen rundt alle vinduer. Har vinduet en `hvem`, står den personen bak disken og sier noe.
 
 import { useState, type ReactNode } from 'react';
+import { dempet, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
+import { Tittel } from './drakt/tittel';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
+import { gevinst } from './stand';
 
 /** De som jobber ved benkene, er bare i byen. Ute i skogen lager du ting alene. */
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
@@ -19,6 +22,7 @@ export const Ramme = ({
     hvem,
     bred,
     faner,
+    fot,
     children,
 }: {
     s: Spill;
@@ -26,8 +30,10 @@ export const Ramme = ({
     under?: string;
     hvem?: Rolle;
     bred?: boolean;
-    /** Står ved siden av tittelen, og ruller ikke bort. */
+    /** Bokmerkene øverst. */
     faner?: ReactNode;
+    /** Tegningen nederst på sida. Den ruller ikke. */
+    fot?: ReactNode;
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
@@ -36,13 +42,25 @@ export const Ramme = ({
                 : null
         ),
         [borte, settBorte] = useState(false),
+        [demp] = useState(() => dempet(s)),
+        // Fikk du noe stort, toner boka bort så lenge det vises.
+        viker = useVelg(s, (q) => gevinst(q.tavle.s)),
         fjes = person && !borte;
     return (
         <div
-            className={`taake-bak ${fjes ? 'fjes' : ''}`}
-            onPointerDown={(e) => e.target === e.currentTarget && s.vindu(null)}
+            className={`taake-bak ${fjes ? 'fjes' : ''} ${viker ? 'viker' : ''}`}
+            onPointerDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (viker) s.tavle.videre();
+                else s.vindu(null);
+            }}
         >
-            <div className={`taake-vindu ${bred ? 'bred' : ''}`} role="dialog" aria-label={tittel}>
+            <div
+                className={`taake-vindu ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''}`}
+                style={{ '--demp': demp } as React.CSSProperties}
+                role="dialog"
+                aria-label={tittel}
+            >
                 <header>
                     {fjes && (
                         <img
@@ -53,7 +71,7 @@ export const Ramme = ({
                             onError={() => settBorte(true)}
                         />
                     )}
-                    <h2>{tittel}</h2>
+                    <Tittel key={tittel}>{tittel}</Tittel>
                     {person ? (
                         <p className={fjes ? 'taake-sier' : ''}>{person.sier}</p>
                     ) : (
@@ -75,6 +93,7 @@ export const Ramme = ({
                     </button>
                 </header>
                 <div className="taake-innhold">{children}</div>
+                {fot}
             </div>
         </div>
     );

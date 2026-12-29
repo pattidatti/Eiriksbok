@@ -115,6 +115,7 @@ import { Flokk } from './scene/monstre';
 import { Sil, settSyn, syn } from './scene/syn';
 import { Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
+import { urolig, verdien } from './brukspill';
 import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
@@ -135,6 +136,15 @@ export type HuleRunde = {
 export type Bruk = { tekst: string; gjor: () => void } | null;
 const PLASS = new T.Vector3();
 
+const HVOR: Record<Land | 'hav', string> = {
+    dal: 'i Dalen',
+    skog: 'i Storskogen',
+    kyst: 'på Kysten',
+    fjell: 'på Fjellet',
+    ild: 'i Ildlandet',
+    taake: 'i Tåkelandet',
+    hav: 'ute ved havet',
+};
 export class Spill {
     readonly scene = new T.Scene();
     readonly tegner: T.WebGLRenderer;
@@ -259,6 +269,7 @@ export class Spill {
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
         this.gamleSekker();
+        this.tavle.travelt = () => urolig(this);
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
@@ -601,7 +612,12 @@ export class Spill {
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
-        if (this.nede > 0 || aapent) return;
+        if (this.nede > 0) {
+            // Du fektet kanskje med knappene da du falt. Da skal ikke teksten forsvinne med en gang.
+            if (t === 'bruk' && this.jeg.ned >= 1) this.vaaknOpp();
+            return;
+        }
+        if (aapent) return;
         if (t === 'slag' && this.bygging.valgt) this.bygging.sett();
         else if (t === 'slag') this.sla();
         else if (t === 'rull') this.rull();
@@ -1298,34 +1314,64 @@ export class Spill {
     private skadetid = 9;
     private falle() {
         this.sp.liv = 0;
-        this.nede = 3.6;
         lyd('tap');
-        this.tavle.sett({ slaatt: true });
         gjor(this.sp, 'slaatt');
         // I de farlige landene blir sekken liggende der du falt. I Dalen har du den alltid med hjem.
         const land = this.hule ? 'dal' : landsdel(this.jeg.x, this.jeg.z);
-        const mister = this.hule ? true : land !== 'dal';
-        if (this.nett?.iTaaka() && this.sp.sekk.some((p) => p)) {
+        const mister = (!!this.hule || land !== 'dal') && this.sp.sekk.some((p) => p),
+            hule = this.hule?.h;
+        // Er sekken igjen, må du rekke å lese hvor den ligger. Du kan også våkne med en gang.
+        this.nede = mister ? 14 : 5;
+        this.mistet = mister;
+        if (!mister)
+            return this.tavle.sett({
+                fall: {
+                    hvor: '',
+                    lenge:
+                        land === 'dal' && !hule
+                            ? 'Dalen er trygg, så sekken har du med deg.'
+                            : 'Sekken var tom, så du mistet ingenting.',
+                    igjen: '',
+                },
+            });
+        if (this.nett?.iTaaka()) {
             // Her bestemmer tjeneren. Sekken din blir liggende så alle kan se den.
             this.nett.si(['fall', this.jeg.x, this.jeg.z, this.sp.sekk], true);
-            this.sp.sekk = tomSekk(this.sp.sekk.length);
-            this.mistet =
-                'Sekken din ligger igjen i Tåkelandet. Den som finner den først, får den.';
-            return;
-        }
-        if (mister && this.sp.sekk.some((p) => p)) {
+            this.tavle.sett({
+                fall: {
+                    hvor: 'Sekken din ligger igjen i Tåkelandet.',
+                    lenge: 'Den ligger der i en halv time. Den som finner den først, får den.',
+                    igjen: 'Faller du her en gang til i dag, beholder du sekken.',
+                },
+            });
+        } else {
+            const rom = hule && romVed(hule, this.jeg.x, this.jeg.z).i % 100;
             this.leggHaug(this.jeg.x, this.jeg.z, this.sp.sekk, true);
-            this.sp.sekk = tomSekk(this.sp.sekk.length);
-            this.mistet = this.hule
-                ? 'Sekken din ligger igjen i hula. S på kartet viser hvor.'
-                : 'Sekken din ligger der du falt. S på kartet viser hvor.';
-        } else this.mistet = '';
+            this.tavle.sett({
+                fall: {
+                    hvor: hule
+                        ? `Sekken din ligger i rom ${rom} i ${hule.sted?.navn ?? 'Dalgrotta'}.`
+                        : `Sekken din ligger der du falt, ${HVOR[land]}.`,
+                    lenge: hule
+                        ? 'Den venter på deg. Fra i morgen ligger den ved åpningen av hula.'
+                        : 'Den blir liggende til du henter den. Kompasset viser veien.',
+                    igjen: 'Faller du en gang til, ligger denne sekken der fortsatt.',
+                },
+            });
+        }
+        this.sp.sekk = tomSekk(this.sp.sekk.length);
     }
-    private mistet = '';
+    private mistet = false;
     /** Du er alt ranet i dag, så sekken blir med deg hjem. */
     mistetIngenting() {
-        this.mistet = '';
-        this.tavle.si('Du er ranet én gang i dag alt. Denne gangen beholder du sekken.', 'god');
+        this.mistet = false;
+        const lenge = 'Du er ranet én gang i dag alt, så denne gangen beholder du sekken.';
+        if (this.nede > 0) this.tavle.sett({ fall: { hvor: '', lenge, igjen: '' } });
+        else this.tavle.si(lenge, 'god');
+    }
+    /** Eleven har lest det som står, og vil videre. */
+    vaaknOpp() {
+        if (this.nede > 0) this.nede = 0.001;
     }
     /** Sekken til noen som falt i Tåkelandet. */
     faaSekk(l: Sekk) {
@@ -1354,10 +1400,9 @@ export class Spill {
         this.varm();
         if (hjem?.y) this.jeg.y = hjem.y + 0.7;
         this.usaarbar = 2;
-        this.tavle.sett({ slaatt: false });
+        this.tavle.sett({ fall: null });
         this.tavle.si(
-            this.mistet || `Du våknet ${hjem ? 'hjemme' : 'på vertshuset'}. Sekken har du med deg.`,
-            this.mistet ? 'varsel' : 'vanlig'
+            `Du våknet ${hjem ? 'hjemme' : 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
         );
     }
     retning() {
@@ -1433,11 +1478,7 @@ export class Spill {
         const j = this.jeg;
         this.effekter.settSikte(null);
         if (j.rull > 0 || j.kast > 0) return;
-        if (!ta(this.sp.sekk, k)) {
-            this.tavle.si(`Du har ingen ${TING[k].navn.toLowerCase()} i sekken.`, 'varsel');
-            lyd('nei');
-            return;
-        }
+        if (!ta(this.sp.sekk, k)) return this.tavle.mangler(k);
         // Flinke kastere får av og til igjen krukka.
         if ((this.sp.gjort.kast ?? 0) % 4 === 3 && kan(this.sp, 'raskhand'))
             legg(this.sp.sekk, k, 1);
@@ -1505,7 +1546,11 @@ export class Spill {
             lag(s.sekk, op, bank);
             (s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
             this.nett?.lagre();
-            this.tavle.nyttSted(UTSTYRNAVN(op.ut.utstyr, op.ut.trinn), 'Du har laget nytt utstyr');
+            this.tavle.nyttSted(
+                UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
+                `Laget av deg. ${verdien(s.utstyr, op.ut.utstyr, niva(s, 'slaas'))}`,
+                `${op.ut.utstyr}${op.ut.trinn}`
+            );
             lyd('niva');
         } else if ('sekk' in op.ut) {
             if (s.sekk.length >= op.ut.sekk) return false;

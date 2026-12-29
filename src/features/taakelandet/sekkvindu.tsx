@@ -1,8 +1,12 @@
 // Sekken, ferdighetene og krukkeboka. De bor i samme vindu, med faner mellom seg.
 
 import { useState, type ReactNode } from 'react';
-import { FERDIKON } from './brukspill';
+import { verdien } from './brukspill';
+import { Tegning } from './drakt/blekk';
+import { Ferdbilde } from './drakt/ferdbilde';
+import { Meg } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
+import { trollstripa } from './drakt/troll';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
 import { LITT, belonninger } from './regler/evner';
@@ -10,10 +14,8 @@ import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import {
     FERDIGHET,
-    KLAER,
     TING,
     UTSTYRNAVN,
-    skadeAv,
     xpFor,
     type Ferdighet,
     type Krukke,
@@ -50,7 +52,6 @@ export const Plasser = ({
                 key={p ? `${i}${p.t}` : i}
                 type="button"
                 className={`taake-rute ${p ? TING[p.t].slag : 'tom'} ${valgt === i ? 'valgt' : ''}`}
-                style={{ '--nr': i } as React.CSSProperties}
                 disabled={!p}
                 title={p ? TING[p.t].navn : undefined}
                 onClick={() => velg(i)}
@@ -69,7 +70,12 @@ const FERDIGHETER = Object.keys(FERDIGHET) as Ferdighet[];
 const framgangen = (xp: number, n: number) =>
     Math.max(0, Math.min(1, (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n))));
 
-/** Åkleet ditt. Hver ferdighet er ei stripe, og hvert nivå er ei rose. Trykk, så ser du hva den gir. */
+const Oving = ({ s, f, n }: { s: Spill; f: Ferdighet; n: number }) => (
+    <i className="oving">
+        <b style={{ transform: `scaleX(${framgangen(s.sp.xp[f], n)})` }} />
+    </i>
+);
+/** En tegning for hver ferdighet. Hvert nivå har tegnet noe nytt. Trykk, så ser du hva den gir. */
 const Ferdigheter = ({ s, ikon }: Felles) => {
     const [valgt, settValgt] = useState<Ferdighet | null>(null),
         velg = (f: Ferdighet | null) => {
@@ -80,17 +86,20 @@ const Ferdigheter = ({ s, ikon }: Felles) => {
     if (valgt) {
         const n = niva(sp, valgt);
         return (
-            <div className="taake-stige">
-                <div className="topp">
+            <div className="taake-to taake-stige">
+                <div>
                     <button type="button" onClick={() => velg(null)}>
                         <Tegn n="tilbake" />
-                        Tilbake
+                        Alle ferdigheter
                     </button>
+                    <div className="bilde">
+                        <Ferdbilde f={valgt} n={n} />
+                    </div>
                     <h3>
-                        <img src={ikon[FERDIKON[valgt]]} alt="" />
-                        {FERDIGHET[valgt]} {n}
+                        {FERDIGHET[valgt]} <em>{n}</em>
                     </h3>
-                    <p>Hvert nivå: {LITT[valgt].toLowerCase()}.</p>
+                    <Oving s={s} f={valgt} n={n} />
+                    <p>Hvert nivå: {LITT[valgt].toLowerCase()}, og noe nytt på tegningen.</p>
                 </div>
                 <ul>
                     {belonninger(valgt).map((b, i) => (
@@ -109,31 +118,29 @@ const Ferdigheter = ({ s, ikon }: Felles) => {
         );
     }
     return (
-        <div>
-            <ul className="taake-ferdigheter">
-                {FERDIGHETER.map((f) => {
-                    const n = niva(sp, f),
-                        neste = belonninger(f).find((q) => q.niva > n);
-                    return (
-                        <li key={f}>
-                            <button
-                                type="button"
-                                className="taake-ferdigheter-rad"
-                                onClick={() => velg(f)}
-                            >
-                                <span className="navn">
-                                    <img src={ikon[FERDIKON[f]]} alt="" />
-                                    <strong>{FERDIGHET[f]}</strong>
-                                    <span>{neste ? `${neste.niva}: ${neste.navn}` : LITT[f]}</span>
-                                    <em>{n}</em>
-                                </span>
-                                <i style={{ transform: `scaleX(${framgangen(sp.xp[f], n)})` }} />
-                            </button>
-                        </li>
-                    );
-                })}
-            </ul>
-        </div>
+        <ul className="taake-plater">
+            {FERDIGHETER.map((f) => {
+                const n = niva(sp, f),
+                    neste = belonninger(f).find((q) => q.niva > n);
+                return (
+                    <li key={f}>
+                        <button type="button" className="naken" onClick={() => velg(f)}>
+                            <Ferdbilde f={f} n={n} />
+                            <span className="navn">
+                                <strong>{FERDIGHET[f]}</strong>
+                                <em>{n}</em>
+                            </span>
+                            <Oving s={s} f={f} n={n} />
+                            <small>{neste ? `${neste.niva}: ${neste.navn}` : LITT[f]}</small>
+                        </button>
+                    </li>
+                );
+            })}
+            <li className="hint">
+                Går du opp et nivå, kommer det noe nytt på tegningen. Trykk på en for å se hva du
+                får.
+            </li>
+        </ul>
     );
 };
 const KRUKKENE: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
@@ -169,20 +176,29 @@ const Krukkebok = ({ ikon }: Omit<Felles, 's'>) => {
         </>
     );
 };
-const vern = (u: Utstyr, k: keyof Utstyr, slaas: number) =>
-    k === 'vaapen'
-        ? `Gjør rundt ${Math.round(skadeAv(u.vaapen, slaas))} skade`
-        : k === 'klaer'
-          ? KLAER[u.klaer].vern
-              ? `Stopper ${Math.round(KLAER[u.klaer].vern * 100)} av 100 skade`
-              : 'Varm, men stopper ingenting'
-          : ['Treg', 'Halvannen gang så rask', 'Over dobbelt så rask'][u[k]];
 const Innholdet = ({ s, ikon }: Felles) => {
     const [valgt, velg] = useState(-1),
         sp = s.sp,
         p = sp.sekk[valgt] ?? null;
     return (
-        <div className="taake-to">
+        <div className="taake-to sekken">
+            <div className="taake-meg">
+                <Meg s={s} />
+                <ul className="taake-utstyr">
+                    {(['vaapen', 'oks', 'hakke', 'klaer'] as (keyof Utstyr)[]).map((k) => (
+                        <li key={k}>
+                            <span className="taake-rute">
+                                <img src={ikon[`${k}${sp.utstyr[k]}`]} alt="" />
+                            </span>
+                            <div>
+                                <strong>{UTSTYRNAVN(k, sp.utstyr[k])}</strong>
+                                <span>{verdien(sp.utstyr, k, niva(sp, 'slaas'))}</span>
+                            </div>
+                        </li>
+                    ))}
+                    <li className="liten">Dette mister du aldri. Bare sekken.</li>
+                </ul>
+            </div>
             <div>
                 <Plasser sekk={sp.sekk} ikon={ikon} valgt={valgt} velg={velg} />
                 <div className="taake-valgt">
@@ -219,23 +235,6 @@ const Innholdet = ({ s, ikon }: Felles) => {
                     )}
                 </div>
             </div>
-            <div>
-                <ul className="taake-utstyr">
-                    {(['vaapen', 'oks', 'hakke', 'klaer'] as (keyof Utstyr)[]).map((k) => (
-                        <li key={k}>
-                            <span className="taake-rute">
-                                <img src={ikon[`${k}${sp.utstyr[k]}`]} alt="" />
-                            </span>
-                            <div>
-                                <strong>{UTSTYRNAVN(k, sp.utstyr[k])}</strong>
-                                <span>{vern(sp.utstyr, k, niva(sp, 'slaas'))}</span>
-                            </div>
-                        </li>
-                    ))}
-                    <li className="liten">Utstyret mister du aldri. Bare sekken.</li>
-                </ul>
-                <div className="taake-rosemaling" />
-            </div>
         </div>
     );
 };
@@ -257,6 +256,11 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
             s={s}
             tittel={FANER.find(([f]) => f === fane)![1]}
             bred
+            fot={
+                fane === 'sekk' && (
+                    <Tegning className="taake-stripe" tegn={trollstripa} navn="stripe" />
+                )
+            }
             faner={
                 <>
                     {FANER.map(([f, navn]) => (

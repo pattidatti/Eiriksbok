@@ -93,22 +93,26 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
     useVelg(s, beltet);
     const mat = useVelg(s, maten),
         sulten = useVelg(s, erSulten),
+        tomt = useVelg(s, (q) => q.tavle.s.tomt),
         framme = useFramme(s, beltet, (q) => urolig(q) || erSulten(q)),
         sekk = s.sp.sekk,
-        krukker = KRUKKER.map((k, i) => ({ k, i, n: antall(sekk, k) })).filter((q) => q.n);
+        krukker = KRUKKER.map((k, i) => ({ k, i, n: antall(sekk, k) })).filter(
+            // Kaster du en krukke du ikke har, vises plassen dens et øyeblikk, og dirrer.
+            (q) => q.n || q.k === tomt?.k
+        );
     if (!krukker.length && !mat) return null;
     return (
         <div className={`taake-belte ${framme ? 'framme' : ''}`}>
             {krukker.map(({ k, i, n }) => (
                 <button
-                    key={k}
+                    key={n ? k : `tom${tomt?.id}`}
                     type="button"
-                    className="taake-rute krukke"
+                    className={`taake-rute krukke ${n ? '' : 'tom'}`}
                     title={`${TING[k].navn}. ${TING[k].om}`}
                     onClick={() => s.trykk(`kast${i + 1}`)}
                 >
                     <img src={ikon[k]} alt={TING[k].navn} />
-                    <b>{n}</b>
+                    {n > 0 && <b>{n}</b>}
                     {!beroring && <kbd>{i + 1}</kbd>}
                 </button>
             ))}

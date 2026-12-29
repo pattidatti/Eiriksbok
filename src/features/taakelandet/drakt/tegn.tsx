@@ -340,6 +340,41 @@ const TEGN = {
             />
         </>
     ),
+    torg: (
+        <>
+            <path
+                d="M5 13L8.2 5.4L24 5L27 13C26 17 21 17 19.7 13C18.5 17 13.5 17 12.3 13C11 17 6 17 5 13Z"
+                fill="currentColor"
+                fillOpacity="0.2"
+                strokeWidth="2.1"
+            />
+            <path d="M8 16.4V27.2M24 16.4V27M6.4 21.6H25.6" fill="none" strokeWidth="2.1" />
+        </>
+    ),
+    tavle: (
+        <>
+            <path
+                d="M5.6 6.6L26.4 6V20L6 20.6Z"
+                fill="currentColor"
+                fillOpacity="0.2"
+                strokeWidth="2.1"
+            />
+            <path d="M10 20.6V28.4M22 20.4V28.4" fill="none" strokeWidth="2.1" />
+            <path d="M10 11.2H18M10 15.4H22" fill="none" strokeWidth="1.8" />
+        </>
+    ),
+    hus: (
+        <>
+            <path
+                d="M7.4 14.4V27.2H24.6V14.4"
+                fill="currentColor"
+                fillOpacity="0.2"
+                strokeWidth="2.1"
+            />
+            <path d="M3.8 16.4L16 5L28.2 16.4" fill="none" strokeWidth="2.3" />
+            <path d="M13.4 27V19.6H18.6V27" fill="none" strokeWidth="1.8" />
+        </>
+    ),
     naal: (
         <>
             <path

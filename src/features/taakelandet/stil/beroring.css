@@ -147,10 +147,9 @@
 }
 .beroring .taake-knapper {
     gap: 0;
-    opacity: 0.8;
 }
-.beroring.kamp .taake-knapper {
-    opacity: 0.45;
+.beroring .taake-maal strong {
+    font-size: 1.22em;
 }
 .beroring .taake-bruk {
     bottom: calc(var(--b) + 56px);
@@ -161,16 +160,18 @@
     bottom: calc(var(--b) + 112px);
 }
 .beroring .taake-kompass {
-    width: min(17em, 28vw);
+    width: min(18em, 28vw);
 }
-/* Nede til høyre ligger knappene, så varslene flytter opp til venstre, under målet. */
+/* Nede til høyre ligger knappene, så varslene står til venstre, rett over spaken. */
 .beroring .taake-varsler {
     left: var(--v);
     right: auto;
-    top: calc(var(--t) + 7.4em);
-    bottom: auto;
+    bottom: calc(var(--b) + 142px);
     justify-items: start;
-    max-width: min(15em, 42vw);
+    max-width: min(15em, 40vw);
+}
+.beroring .taake-varsler > div:nth-last-child(n + 4) {
+    display: none;
 }
 .beroring .taake-varsler > div {
     padding-inline: 0.6em;
@@ -244,36 +245,25 @@
     .taake-niva:not(.nytt) {
         width: auto;
     }
-    .taake-niva .tegning {
-        width: 3.6em;
-        height: 3.6em;
+    .taake-niva .taake-ferdbilde,
+    .taake-niva:not(.nytt) .taake-ferdbilde {
+        width: 9em;
+    }
+    .taake-niva {
+        gap: 0.7em;
+        padding-inline: 0.7em 1em;
     }
     .taake-niva strong {
-        font-size: 1.6em;
+        font-size: 1.7em;
     }
-    .taake-sted ~ .taake-niva {
-        top: calc(var(--t) + 14em);
-    }
-    .beroring .taake-varsler {
-        top: calc(var(--t) + 8em);
-        max-width: 46vw;
-    }
-    .beroring :is(.taake-sted, .taake-niva) ~ .taake-varsler {
-        top: calc(var(--t) + 14.4em);
-    }
+    /* Rett under livet, med navnet på samme linje, så kjempa får plass under. */
     .beroring .taake-sjef {
-        top: calc(var(--t) + 3.4em);
+        top: calc(var(--t) + 2.5em);
         bottom: auto;
-        width: calc(100% - 1em);
-    }
-    .taake-sjef canvas {
-        height: 3.9em;
+        width: calc(100% - 1.6em);
     }
     .taake-hud.kamp .taake-sted {
-        top: calc(var(--t) + 10.4em);
-    }
-    .beroring.kamp .taake-varsler {
-        top: calc(var(--t) + 11em);
+        top: calc(var(--t) + 6.6em);
     }
     .beroring .taake-folge,
     .beroring .taake-rop {
@@ -281,7 +271,7 @@
         max-width: 48vw;
     }
     .beroring.kamp .taake-folge {
-        top: calc(var(--t) + 11em);
+        top: calc(var(--t) + 6em);
     }
     .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
         display: none;
@@ -309,6 +299,10 @@
     .beroring .taake-tips {
         bottom: calc(var(--b) + 246px);
     }
+    /* Knappen har plassen rett over spaken. Da går beskjeden opp over den. */
+    .taake-hud:has(> .taake-bruk) .taake-varsler {
+        bottom: calc(var(--b) + 246px);
+    }
 }
 /* Telefonen på siden: lite høyde, så alt ligger langs kantene. */
 @media (max-height: 480px) {
@@ -328,17 +322,30 @@
         font-size: 1.8em;
         height: 2.15em;
     }
-    .taake-niva,
-    .taake-sted ~ .taake-niva {
+    .taake-niva {
         top: calc(var(--t) + 0.1em);
         padding: 0.4em 1.2em 0.4em 0.7em;
     }
-    .taake-sted:has(~ .taake-niva) {
-        display: none;
+    .taake-niva .taake-ferdbilde,
+    .taake-niva:not(.nytt) .taake-ferdbilde {
+        width: 7em;
     }
-    .taake-niva .tegning {
-        width: 3em;
-        height: 3em;
+    .taake-sted .gave {
+        height: 6em;
+    }
+    .taake-sted .gave img {
+        width: 4.8em;
+        height: 4.8em;
+    }
+    .taake-falt .bilde {
+        height: 5.5em;
+    }
+    .taake-falt strong {
+        font-size: 2.6em;
+    }
+    .taake-falt p {
+        max-width: 40em;
+        font-size: 1.1em;
     }
     .taake-niva .ogsaa {
         display: none;
@@ -347,12 +354,9 @@
         font-size: 1.45em;
     }
     .beroring .taake-sjef {
-        top: calc(var(--t) - 0.2em);
+        top: calc(var(--t) - 0.1em);
         bottom: auto;
         width: min(26em, 100% - 34em);
-    }
-    .taake-sjef canvas {
-        height: 3.6em;
     }
     .taake-hud.kamp .taake-sted {
         top: calc(var(--t) + 5em);
@@ -374,18 +378,9 @@
     .beroring .taake-tips {
         bottom: calc(var(--b) + 56px);
     }
-    /* Under knappene til høyre. */
-    .beroring .taake-varsler,
-    .beroring.kamp .taake-varsler,
-    .beroring :is(.taake-sted, .taake-niva) ~ .taake-varsler {
-        left: auto;
-        right: var(--h);
-        top: calc(var(--t) + 50px);
-        justify-items: end;
-        max-width: 15em;
-    }
-    .beroring .taake-varsler > div:nth-last-child(n + 4) {
-        display: none;
+    .beroring .taake-varsler {
+        bottom: calc(var(--b) + 128px);
+        max-width: 14em;
     }
     .taake-folge,
     .beroring .taake-folge {
@@ -397,5 +392,24 @@
     }
     .taake-folge .flere {
         display: block;
+    }
+}
+/* Når åsen ligger øverst, er den lav, og navnet står foran den. */
+@media (max-width: 560px), (max-height: 480px) {
+    .beroring .taake-sjef {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: end;
+        gap: 0.4em;
+    }
+    .beroring .taake-sjef strong {
+        max-width: 9em;
+        overflow: hidden;
+        padding-bottom: 0.18em;
+        font-size: 1.5em;
+        text-overflow: ellipsis;
+    }
+    .beroring .taake-sjef canvas {
+        height: 2.5em;
+        margin-top: 0;
     }
 }
