@@ -32,15 +32,32 @@ const TRE = '#7a4f2f',
 const sten = () => [STEIN, STEIN2, STEIN3][Math.floor(tilf() * 3)];
 const planke = () => ['#a87848', '#b38352', '#9b6d40', '#ad7d4d'][Math.floor(tilf() * 4)];
 
-/** Kløftede steiner på begge sider av en mur. Hull holdes fri. */
-const steiner = (b: Bygg, fri: (x: number, y: number) => boolean, n = 9) => {
-    for (const s of [-1, 1])
+/**
+ * Steinene som stikker litt ut av en mur, på begge sider. De ligger i rader og aldri oppå
+ * hverandre. Hull holdes fri. Side, bredde, høyde, farge, x og y.
+ */
+const RADER = 6;
+const steinplan = (fri: (x: number, y: number) => boolean, n: number) => {
+    const l: [number, number, number, string, number, number][] = [];
+    for (const s of [-1, 1]) {
+        const start = tilf();
         for (let i = 0; i < n; i++) {
-            const x = -1.3 + tilf() * 2.6,
-                y = 0.25 + tilf() * 2.5;
-            if (!fri(x, y)) continue;
-            b.boks(0.36 + tilf() * 0.35, 0.22 + tilf() * 0.16, 0.12, sten(), x, y, s * 0.24);
+            // Annenhver rad først, så resten. Den andre steinen i en rad havner et stykke fra den første.
+            const rad = (i * 5) % RADER,
+                w = 0.44 + tilf() * 0.4,
+                x =
+                    (((start + rad * 0.38 + Math.floor(i / RADER) * 0.5 + tilf() * 0.1) % 1) -
+                        0.5) *
+                    2.1,
+                y = 0.29 + rad * 0.46,
+                f = sten();
+            if (fri(x, y)) l.push([s, w, 0.37 + tilf() * 0.05, f, x, y]);
         }
+    }
+    return l;
+};
+const steiner = (b: Bygg, fri: (x: number, y: number) => boolean, n = 9) => {
+    for (const [s, w, h, f, x, y] of steinplan(fri, n)) b.boks(w, h, 0.12, f, x, y, s * 0.23);
     return b;
 };
 /** To rader stein i ulik lengde, lagt i forband. Bredde, høyde, farge, x og y. */
@@ -123,8 +140,8 @@ const MODELL: Record<Del, () => Bygg> = {
         ramme(ny())
             .boks(3, 2.7, 0.16, PUSS, 0, 1.5, 0)
             .boks(0.18, 2.6, 0.26, TRE, 0, 1.5, 0)
-            .boks(0.16, 1.55, 0.24, TRE2, -0.75, 0.85, 0, 0, 0, 0.62)
-            .boks(0.16, 1.55, 0.24, TRE2, 0.75, 0.85, 0, 0, 0, -0.62),
+            .boks(0.16, 2.2, 0.22, TRE2, -0.765, 1.1, 0, 0, 0, 0.657)
+            .boks(0.16, 2.2, 0.22, TRE2, 0.765, 1.1, 0, 0, 0, -0.657),
     dor: () => {
         const b = ramme(ny())
             .boks(0.72, 2.7, 0.16, PUSS, -1.14, 1.5, 0)
@@ -290,6 +307,8 @@ const ENKEL: Record<Del, () => Bygg> = {
         ny()
             .boks(3, 2.7, 0.18, PUSS, 0, 1.5, 0)
             .boks(0.2, 2.6, 0.26, TRE, 0, 1.5, 0)
+            .legg(new T.PlaneGeometry(0.16, 2.2), TRE2, -0.765, 1.1, 0.12, 0, 0, 0.657)
+            .legg(new T.PlaneGeometry(0.16, 2.2), TRE2, 0.765, 1.1, 0.12, 0, 0, -0.657)
             .boks(3, 0.22, 0.3, TRE, 0, 0.1, 0)
             .boks(3, 0.22, 0.3, TRE, 0, 2.89, 0),
     dor: () =>
@@ -351,20 +370,12 @@ const maltSkygge = (b: Bygg, l: Malt[]) => {
         malt(b, w + 0.02, h + 0.02, '#7d7478', x + 0.015, y - 0.035, z, 0, z < 0 ? Math.PI : 0);
     return b;
 };
-/** De samme steinene som `steiner` legger, men malt på. Tilfeldighetene trekkes i samme rekkefølge. */
-const malteSteiner = (b: Bygg, fri: (x: number) => boolean, n: number) => {
-    const l: Malt[] = [];
-    for (const s of [-1, 1])
-        for (let i = 0; i < n; i++) {
-            const x = -1.3 + tilf() * 2.6,
-                y = 0.25 + tilf() * 2.5;
-            if (fri(x))
-                l.push(
-                    maltStein(b, 0.36 + tilf() * 0.35, 0.22 + tilf() * 0.16, sten(), x, y, s * 0.25)
-                );
-        }
-    return maltSkygge(b, l);
-};
+/** De samme steinene som `steiner` legger, men malt på. */
+const malteSteiner = (b: Bygg, fri: (x: number) => boolean, n: number) =>
+    maltSkygge(
+        b,
+        steinplan(fri, n).map(([s, w, h, f, x, y]) => maltStein(b, w, h, f, x, y, s * 0.25))
+    );
 const STEINER = () => (kvalitet.hoy ? 9 : 4);
 /**
  * Klossene noen steg unna. Steiner og planker er malt på i stedet for å stikke ut, og det ser du
