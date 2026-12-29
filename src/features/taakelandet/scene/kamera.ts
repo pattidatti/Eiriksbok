@@ -46,7 +46,7 @@ export class Kamera {
     /** Lenger unna og litt høyere når du bygger, så du ser det du lager. */
     byggesyn(paa: boolean) {
         this.bygger = paa;
-        if (paa) this.vipp = Math.max(this.vipp, 0.42);
+        if (paa) this.vipp = Math.max(this.vipp, 0.56);
     }
     /** Små støt i bildet når noe treffer. */
     stot(n: number) {

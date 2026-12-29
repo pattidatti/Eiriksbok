@@ -65,7 +65,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
         settMidt(null);
         // Et kort trykk er ikke styring. Mens du bygger, peker det ut en plass.
         const { langt, tid } = start.current;
-        if (langt < 9 && performance.now() - tid < 300 && t.bygger) {
+        if (langt < 11 && e.timeStamp - tid < 400 && t.bygger) {
             const r = s.tegner.domElement.getBoundingClientRect();
             s.bygging.trykkI(
                 ((e.clientX - r.left) / r.width) * 2 - 1,
@@ -91,7 +91,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                     start.current = {
                         x: e.clientX,
                         y: e.clientY,
-                        tid: performance.now(),
+                        tid: e.timeStamp,
                         langt: 0,
                     };
                     settMidt({ x: e.clientX - r.left, y: e.clientY - r.top });
