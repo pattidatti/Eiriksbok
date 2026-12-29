@@ -1856,6 +1856,7 @@ export class Spill {
                       ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.villmark.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                   ],
             naer = alle.sort(
                 (a, b) =>
@@ -1866,7 +1867,7 @@ export class Spill {
             );
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
-            : [...this.by.baal, ...this.samfunn.baal, ...this.leirer.baal];
+            : [...this.by.baal, ...this.samfunn.baal, ...this.leirer.baal, ...this.villmark.baal];
         const lampe = this.lys.length < 5 && !this.hule ? this.lykt : null;
         [...this.lys, ...(lampe ? [lampe] : [])].forEach((l, i) => {
             const o = naer[i];
@@ -1999,7 +2000,8 @@ export class Spill {
                 );
             if (s) b = this.sonebruk(s);
         }
-        b ??= this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+        b ??=
+            this.villmark.bruk() ?? this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         this.bruk = b;

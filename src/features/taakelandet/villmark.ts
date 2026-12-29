@@ -1,24 +1,116 @@
 // Alt som lever og skjer mellom stedene. Spillet har bare én av denne, og kaller den noen få ganger i
 // hvert bilde. Selve innholdet ligger i egne filer:
 //   regler/kjemper.ts, scene/kjemper.ts   de store som går faste runder, likt for alle
-//   regler/regissor.ts, hendelser/        hendelseslederen og de små scenene den setter opp
+//   regler/regissor.ts, regler/scener.ts  hendelseslederen: når noe skjer, og hva slags øyeblikk
+//   hendelser/                            scenene, og rommet de spilles i
 //   regler/biter.ts, scene/biter.ts       små funn tett i tett
+//   villyd.ts                             lydene, laget i nettleseren
+//
+// Sammen med andre: de store går etter klokka i verden, så alle ser dem på samme sted uten at noe sendes.
+// Hendelser og små funn er bare dine. Scener med monstre settes ikke opp når tjeneren styrer monstrene.
 
-import type { Spill } from './spill';
+import * as T from 'three';
+import { SETT, funnRundt, harGjort } from './regler/funn';
+import { bakke } from './regler/kart';
+import { lyd } from './lyd';
+import { Biter } from './scene/biter';
+import { felles } from './scene/bygg';
+import type { Ildsted } from './scene/ild';
 import { Kjemper } from './scene/kjemper';
+import { Rekvisitter } from './scene/rekvisitter';
+import type { Bruk, Spill } from './spill';
+import { Leder } from './hendelser/leder';
+import { glemSverm } from './hendelser/dyrene';
+import './villmark.css';
+
+const VEILYS = new T.Color('#fff0a8');
 
 export class Villmark {
     readonly kjemper: Kjemper;
+    readonly leder: Leder;
+    readonly biter: Biter;
+    private ting: Rekvisitter;
+    private s: Spill;
+    /** Lyset som flyr foran deg mot noe du ikke har funnet. */
+    private veilys: { x: number; y: number; z: number; mx: number; mz: number; t: number } | null =
+        null;
     constructor(s: Spill) {
+        this.s = s;
+        this.ting = new Rekvisitter(s.ute);
         this.kjemper = new Kjemper(s);
+        this.leder = new Leder(s, this.ting, this.kjemper);
+        this.biter = new Biter(s, this.ting);
+        this.biter.visVei = this.leder.visVei = (x, y, z) => this.visVei(x, y, z);
+        this.kjemper.letter = (x, y, z, n) => s.funn.dyr.letterFra(x, y, z, n);
+    }
+    private visVei(x: number, y: number, z: number) {
+        const { s } = this,
+            f = funnRundt(x, z, 420)
+                .filter((q) => q.slag !== 'himmeloy' && !harGjort(s.sp, q, SETT))
+                .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+        if (!f) return null;
+        this.veilys = { x, y, z, mx: f.x, mz: f.z, t: 0 };
+        lyd('fro', 0.5);
+        return f.navn;
     }
     steg(dt: number) {
         this.kjemper.steg(dt);
+        this.leder.steg(dt);
+        if (!this.s.hule) this.biter.steg(dt);
+        const v = this.veilys,
+            j = this.s.jeg;
+        if (!v) return;
+        // Det venter på deg når du blir igjen, og slukner når dere er framme.
+        v.t += dt;
+        const d = Math.hypot(v.mx - v.x, v.mz - v.z),
+            a = Math.hypot(v.x - j.x, v.z - j.z),
+            f = a > 22 ? 0 : a > 14 ? 3 : 8;
+        if (v.t > 1) {
+            v.x += ((v.mx - v.x) / (d || 1)) * f * dt;
+            v.z += ((v.mz - v.z) / (d || 1)) * f * dt;
+        }
+        v.y += (bakke(v.x, v.z) + 2.6 + Math.sin(v.t * 2) * 0.4 - v.y) * Math.min(1, dt * 3);
+        if (d < 12 || v.t > 150 || a > 90 || this.s.hule) this.veilys = null;
+    }
+    bruk(): Bruk {
+        return this.s.hule ? null : (this.leder.bruk() ?? this.biter.bruk());
+    }
+    /** Bålene som scenene har tent, til lampene i spillet. */
+    get baal(): Ildsted[] {
+        return this.leder.baal;
     }
     tegn() {
         this.kjemper.tegn();
+        this.ting.tom();
+        this.leder.tegn();
+        this.ting.ferdig();
     }
     dispose() {
         this.kjemper.dispose();
+        this.leder.dispose();
+        this.ting.dispose();
+        glemSverm();
+    }
+    /** Lagt oppå scenene mens lederen tegner, så alt lyser i ett kall. */
+    ekstra() {
+        this.biter.tegn(this.leder.glo);
+        const v = this.veilys,
+            t = felles.tid.value;
+        if (!v) return;
+        const { glo } = this.leder;
+        glo.legg(v.x, v.y, v.z, 2.6, VEILYS, 0.6, { glo: 1 });
+        glo.legg(v.x, v.y, v.z, 0.6, VEILYS, 1, { glo: 1 });
+        for (let i = 0; i < 9; i++) {
+            const u = (t * 0.7 + i / 9) % 1;
+            glo.legg(
+                v.x + Math.sin(i * 2.4) * 0.4 * u,
+                v.y - u * 2.2,
+                v.z + Math.cos(i * 2.4) * 0.4 * u,
+                0.26 * (1 - u),
+                VEILYS,
+                0.8,
+                { glo: 1 }
+            );
+        }
     }
 }

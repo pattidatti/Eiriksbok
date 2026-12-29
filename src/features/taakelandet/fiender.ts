@@ -17,16 +17,24 @@ import { gjor } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
 import { lyd } from './lyd';
-import { FALL, type Syn } from './scene/monstre';
+import { FALL, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
 const R = lagTilfeldig(17);
+/** Et monster som er målet til et annet, har dette lagt til nummeret sitt. */
+const KRYPMAL = 1e6;
+/** Hvilke lag som slåss mot hverandre. */
+const KRIG: Record<string, string> = { ulver: 'tusser', tusser: 'ulver' };
 
 export class Fiender {
     liste: Kryp[] = [];
     readonly syn = new Map<number, Syn>();
     private s: Spill;
     readonly vakt = new Reirvakt();
+    /** Andre enn eleven som monstrene kan gå etter: folk og dyr i hendelsene. */
+    gjester: { mal: Mal; treff: (skade: number, fra: Kryp) => void }[] = [];
+    /** Bål som brenner. De små monstrene holder seg utenfor lyset. */
+    lys: { x: number; z: number; r: number }[] = [];
     private vent = 0;
     fare = 0;
     constructor(s: Spill) {
@@ -192,6 +200,7 @@ export class Fiender {
     }
     /** Du treffer et monster. Svarer med hvor mye det gjorde. */
     slaa(k: Kryp, skade: number, x: number, z: number, dytt: number, hendt: Treff[]) {
+        k.avAndre = false;
         if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
         k.truffet = 0.16;
         this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
@@ -225,7 +234,21 @@ export class Fiender {
                 seer: s.hule?.seer,
                 veien: s.hule?.veien,
                 lengst: s.hule ? 70 : 42,
+                lys: s.hule ? undefined : this.lys,
             };
+        for (const g of this.gjester) mal.push(g.mal);
+        // To slag som slåss: hver av dem er et mål for det andre laget.
+        for (const k of this.liste)
+            if (k.lag && KRIG[k.lag] && k.t !== 'dod')
+                mal.push({
+                    id: KRYPMAL + k.id,
+                    x: k.x,
+                    z: k.z,
+                    r: ARTER[k.dyr].r,
+                    ute: false,
+                    skjult: false,
+                    bare: KRIG[k.lag],
+                });
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         spre(this.liste);
     }
@@ -296,7 +319,9 @@ export class Fiender {
             if (k.t === 'dod') this.fall(k, v, dt);
             v.y += (y - v.y) * Math.min(1, dt * 14);
             v.vis = Math.min(1, v.vis + dt * 3);
-            v.fase += dt * k.fart * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 5.2 : 13);
+            v.fase +=
+                (dt * k.fart * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 5.2 : 13)) /
+                STORRELSE[k.dyr] ** 0.6;
             const a = ARTER[k.dyr],
                 d = Math.hypot(k.x - j.x, k.z - j.z);
             v.helling = Math.atan2(s.gulv(k.x + Math.sin(k.r), k.z + Math.cos(k.r)) - y, 1);
@@ -355,7 +380,8 @@ export class Fiender {
             tung = ARTER[k.dyr].tung > 2;
         switch (h.slag) {
             case 'treff':
-                s.skadet(h.skade, k.x, k.z, h.kast);
+                if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast);
+                else this.traffAndre(h.mal, h.skade, k);
                 break;
             case 'varsel':
                 lyd('varsel', v * (tung ? 1 : 0.5));
@@ -427,6 +453,11 @@ export class Fiender {
             case 'dod': {
                 const a = ARTER[k.dyr];
                 lyd('fall', v);
+                // Den ble tatt av noen andre. Det den hadde på seg, ligger igjen.
+                if (k.avAndre) {
+                    if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);
+                    break;
+                }
                 s.gaXp('slaas', a.xp * k.styrke);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
@@ -440,6 +471,26 @@ export class Fiender {
                 break;
             }
         }
+    }
+    private traffAndre(id: number, skade: number, fra: Kryp) {
+        if (id < KRYPMAL) return this.gjester.find((g) => g.mal.id === id)?.treff(skade, fra);
+        const k = this.liste.find((q) => q.id === id - KRYPMAL),
+            hendt: Treff[] = [];
+        if (!k || k.t === 'dod') return;
+        k.avAndre = true;
+        // De er seige mot hverandre, så slagsmålet varer til du rekker fram.
+        skad(k, skade * 0.45, fra.x, fra.z, 5, hendt);
+        // Den er fortsatt sint på dem den slåss mot, ikke på deg.
+        k.sint = 0;
+        const s = this.s;
+        s.effekter.sprut(k.x, s.gulv(k.x, k.z) + 1, k.z, 7, ['#ffffff', '#ffd23f'], {
+            fart: 4,
+            opp: 3,
+            s: 0.14,
+            liv: 0.4,
+        });
+        lyd('treff', klem(0.6 - Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z) / 50, 0, 1));
+        this.hendt(hendt);
     }
     /** Rimkallen lager is der han slår, og Glokallen setter fyr på gulvet. */
     private merkeGulvet(k: Kryp, f: number) {

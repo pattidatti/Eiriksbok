@@ -49,6 +49,14 @@ export const FALL: Record<Dyr, { land: number; los: number; ut: number }> = {
     troll: { land: 0.72, los: 1.25, ut: 1.6 },
     kjempe: { land: 1.5, los: 2.35, ut: 2.8 },
 };
+/** Hvor mye større de tegnes enn de er bygd. En ulv skal nå deg til brystet, og et troll skal rage over deg. */
+export const STORRELSE: Record<Dyr, number> = {
+    ulv: 1.42,
+    tusse: 1.12,
+    edderkopp: 1.38,
+    troll: 1.52,
+    kjempe: 1,
+};
 /** Så langt ut i slaget (0-1) treffer det. Det samme øyeblikket som reglene bruker. */
 const TREFFER = 0.364;
 /** Det kroppen husker fra forrige bilde, så den gynger etter et slag og reiser seg mykt. */
@@ -297,6 +305,7 @@ export class Flokk {
         const sliten = m.sliten,
             s =
                 v.vis *
+                STORRELSE[k.dyr] *
                 (k.stor ?? 1 + (k.styrke - 1) * 0.12) *
                 (dod
                     ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
@@ -769,9 +778,9 @@ const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle']
     F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
 export const HOYDE: Record<Dyr, number> = {
-    ulv: 2.1,
-    tusse: 2.35,
-    edderkopp: 2.05,
-    troll: 4.2,
+    ulv: 2.8,
+    tusse: 2.6,
+    edderkopp: 2.7,
+    troll: 6.1,
     kjempe: 6.6,
 };
