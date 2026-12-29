@@ -25,7 +25,9 @@ export type Annen = {
     langt: number;
     boble: number;
 };
-const P = new T.Vector3();
+const P = new T.Vector3(),
+    /** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
+    VINKET = 2.6;
 export class Andre {
     readonly liste = new Map<number, Annen>();
     private s: Spill;
@@ -133,14 +135,17 @@ export class Andre {
         if (!a || !t) return;
         a.lapp.firstElementChild!.textContent = t;
         a.boble = 4.5;
+        a.f.gjor ??= 'vinke';
         lyd('klikk', this.naerhet(a));
     }
     minBoble(t: string) {
         this.min.firstElementChild!.textContent = t;
-        this.minTid = 4;
+        this.minTid = 4.5;
+        this.s.jeg.gjor ??= 'vinke';
     }
     steg(dt: number) {
         this.minTid -= dt;
+        if (this.minTid < VINKET && this.s.jeg.gjor === 'vinke') this.s.jeg.gjor = null;
         for (const a of this.liste.values()) {
             const { f } = a;
             // Gjett litt fram mellom pakkene, og jevn ut forskjellen.
@@ -169,6 +174,7 @@ export class Andre {
             f.ned += ((a.flagg & FLAGG.nede ? 1 : 0) - f.ned) * Math.min(1, dt * 6);
             if (f.slag >= 0 && (f.slag += dt / 0.42) >= 1) f.slag = -1;
             a.boble -= dt;
+            if (a.boble < VINKET && f.gjor === 'vinke') f.gjor = null;
             drei(f, dt, 12);
         }
     }
