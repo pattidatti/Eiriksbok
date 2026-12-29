@@ -334,3 +334,7 @@
     display: block;
     color: #4b6b2c;
 }
+/* Tegningene blir til de første sekundene. Til da er plassen tom, ikke et knust bilde. */
+.taake img:not([src]) {
+    visibility: hidden;
+}

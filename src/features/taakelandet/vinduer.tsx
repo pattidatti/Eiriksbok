@@ -7,7 +7,7 @@ import { Ferdbilde } from './drakt/ferdbilde';
 import { Trengs } from './dukke';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
-import { eies, navnPaa, veien } from './oppskrift';
+import { eies, laast, navnPaa, veien } from './oppskrift';
 import { LITT, belonninger } from './regler/evner';
 import { HJERTESTEINER, HULER } from './regler/huler';
 import { gevinsten, utstyrFra } from './regler/neste';
@@ -56,11 +56,10 @@ export const Oppskriftrad = ({
     etter,
 }: Felles & { op: Oppskrift; etter?: () => void }) => {
     const sp = s.sp,
-        n = niva(sp, op.ferdighet),
-        laast = n < op.niva,
+        stengt = laast(sp, op),
         eier = eies(sp, op),
         bank = s.bankVed,
-        kan = !laast && !eier && harTil(sp.sekk, op, bank),
+        kan = !stengt && !eier && harTil(sp.sekk, op, bank),
         paa = utstyrFra(op),
         bilde = 'ting' in op.ut ? op.ut.ting : paa!.join(''),
         lag = (ganger: number) => {
@@ -68,7 +67,7 @@ export const Oppskriftrad = ({
             etter?.();
         };
     return (
-        <li className={kan ? 'kan' : laast ? 'laast' : ''}>
+        <li className={kan ? 'kan' : stengt ? 'laast' : ''}>
             <img src={ikon[bilde]} alt="" className="stor" />
             <div className="om">
                 <strong>
@@ -78,7 +77,7 @@ export const Oppskriftrad = ({
                 {paa && !eier && (
                     <span className="gir">{gevinsten(sp.utstyr, ...paa, niva(sp, 'slaas'))}</span>
                 )}
-                {laast ? (
+                {stengt ? (
                     <span>{veien(sp, op)}</span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
@@ -86,7 +85,7 @@ export const Oppskriftrad = ({
                     <Trengs sekk={sp.sekk} bank={bank} op={op} ikon={ikon} />
                 )}
             </div>
-            {laast || eier ? (
+            {stengt || eier ? (
                 eier ? (
                     <Tegn n="hake" className="merke" />
                 ) : (
@@ -112,13 +111,14 @@ export const Oppskriftrad = ({
 const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
         alle = OPPSKRIFTER.filter((o) => o.benk === benk),
-        laast = (o: Oppskrift) => niva(sp, o.ferdighet) < o.niva,
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
-        senere = alle.filter((o) => !eies(s.sp, o) && laast(o)).sort((a, b) => igjen(a) - igjen(b));
+        senere = alle
+            .filter((o) => !eies(s.sp, o) && laast(s.sp, o))
+            .sort((a, b) => igjen(a) - igjen(b));
     return {
         naa: alle
-            .filter((o) => !eies(s.sp, o) && !laast(o))
+            .filter((o) => !eies(s.sp, o) && !laast(s.sp, o))
             .sort((a, b) => mangler(a) - mangler(b)),
         snart: senere.slice(0, 2),
         resten: [...senere.slice(2), ...alle.filter((o) => eies(s.sp, o))],

@@ -32,6 +32,8 @@ const VED: Record<Benk, string> = {
         aate: 'krukker med åte',
         stek: 'steker',
         tau: 'snubletau',
+        stekfisk: 'stekte fisker',
+        fisk: 'fisker',
     };
 /** «hos Embla i smia». På øya er det bare Runa som har en benk. */
 export const hvor = (s: Pick<Spiller, 'gjort'>, benk: Benk) =>
@@ -46,6 +48,8 @@ export const eies = (sp: Spiller, op: Oppskrift) => {
         (sp.utstyr[q[0]] >= q[1] || (q[0] === 'sekk' && sp.sekk.length >= SEKKENE[q[1]].plasser))
     );
 };
+/** Kan eleven ikke lage dette ennå, samme hvor mye hen har i sekken? */
+export const laast = (sp: Spiller, op: Oppskrift) => niva(sp, op.ferdighet) < op.niva;
 /** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
 export const veien = (sp: Spiller, op: Oppskrift) => {
     const f = op.ferdighet,

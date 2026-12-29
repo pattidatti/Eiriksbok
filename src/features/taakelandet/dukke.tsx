@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Meg } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
-import { hvor, navnPaa, veien } from './oppskrift';
+import { hvor, laast, navnPaa, veien } from './oppskrift';
 import { PLASSER, gevinsten, neste, settnavn, verdien, type Utstyrsplass } from './regler/neste';
 import { niva } from './regler/spiller';
 import {
@@ -123,7 +123,7 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
         op = neste(sp.utstyr, k);
     if (!op) return <p>Bedre finnes ikke.</p>;
     const n = sp.utstyr[k] + 1,
-        laast = niva(sp, op.ferdighet) < op.niva,
+        stengt = laast(sp, op),
         pris = k === 'sekk' && SEKKSALG.find((q) => q.plasser === SEKKENE[n].plasser)?.pris;
     return (
         <div className="neste">
@@ -135,7 +135,7 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
                     Lages {hvor(sp, op.benk)}
                     {pris && s.sp.gjort.iland ? `, eller kjøp den på markedet for ${pris}` : ''}.
                 </span>
-                {laast ? (
+                {stengt ? (
                     <span className="laast">
                         <Tegn n="laas" /> {veien(sp, op)}
                     </span>
@@ -153,7 +153,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
         u = sp.utstyr,
         kan = PLASSER.filter((k) => {
             const op = neste(u, k);
-            return op && niva(sp, op.ferdighet) >= op.niva && harTil(sp.sekk, op, s.bankVed);
+            return op && !laast(sp, op) && harTil(sp.sekk, op, s.bankVed);
         }),
         sett = settnavn(u);
     return (
