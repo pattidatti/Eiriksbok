@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { klem, lagTilfeldig } from '../../regler/tall';
-import { folkestoff } from '../bygg';
+import { folkestoff, LEDDBIT } from '../bygg';
 
 const N = 256;
 /** Lagene i arket. */
@@ -1021,9 +1021,10 @@ export const figurstoff = (o: T.MeshLambertMaterialParameters = {}) => {
         s.uniforms.arkU = { value: maleark() };
         s.vertexShader =
             'attribute vec3 malt; attribute float ansikt; varying vec2 vMalt; flat varying float vLag;\n' +
-            s.vertexShader.replace(
+            LEDDBIT.hode +
+            s.vertexShader.replace('#include <beginnormal_vertex>', LEDDBIT.normal).replace(
                 '#include <begin_vertex>',
-                `#include <begin_vertex>
+                `${LEDDBIT.punkt}
  vMalt = malt.xy; vLag = malt.z + (malt.z > ${L.hogd - 0.5} ? ansikt : 0.);`
             );
         s.fragmentShader =

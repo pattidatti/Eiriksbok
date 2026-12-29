@@ -790,16 +790,31 @@ export const klarstoff = () => {
     return m;
 };
 /** Et lyst omriss rundt en figur: den samme formen, litt tykkere, sett bakfra og litt lenger inn i bildet. */
+/** Folk er myke: ryggen, anklene og håret bøyer seg inni delen, uten flere tegnekall. */
+export const LEDDBIT = {
+    hode: `attribute vec2 myk; attribute vec3 ledd;
+mat3 bend(vec3 v) {
+ vec3 s = sin(v), c = cos(v);
+ return mat3(c.y, 0., -s.y, 0., 1., 0., s.y, 0., c.y) * mat3(1., 0., 0., 0., c.x, s.x, 0., -s.x, c.x) * mat3(c.z, s.z, 0., -s.z, c.z, 0., 0., 0., 1.);
+}
+`,
+    normal: `#include <beginnormal_vertex>
+ mat3 leddM = bend(ledd * myk.x);
+ objectNormal = leddM * objectNormal;`,
+    punkt: `#include <begin_vertex>
+ transformed = leddM * (transformed - vec3(0., myk.y, 0.)) + vec3(0., myk.y, 0.);`,
+};
 export const omrisstoff = (tykk: { value: number }) => {
     const m = new T.MeshBasicMaterial({ color: '#ffe7ad', side: T.BackSide, fog: false });
     m.onBeforeCompile = (s) => {
         s.uniforms.tykkU = tykk;
         s.vertexShader =
             'uniform float tykkU;\n' +
+            LEDDBIT.hode +
             s.vertexShader
                 .replace(
                     '#include <begin_vertex>',
-                    '#include <begin_vertex>\n transformed += normalize(normal) * tykkU;'
+                    `${LEDDBIT.punkt.replace('leddM', 'bend(ledd * myk.x)')}\n transformed += normalize(normal) * tykkU;`
                 )
                 .replace(
                     '#include <project_vertex>',

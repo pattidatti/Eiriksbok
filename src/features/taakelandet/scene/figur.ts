@@ -2,16 +2,18 @@
 // Kroppen er et lite skjelett. Først regnes stillingen ut (`stilling`), så legges delene på plass.
 
 import * as T from 'three';
-import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
+import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
 import { lesPaa } from '../regler/skatter';
 import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utseende';
 import { felles, omrisstoff, kvalitet } from './bygg';
 import type { Figurdel } from './folkdeler';
 import { ETTER_OYET } from './frisikt';
+import { ANKEL, dybde, gang, maalGange, nyGange, type Gange } from './gang';
 import { ROLLER, type Rolle, type Rolledel } from './roller';
+import { nyMinne, stilling, Z, type Minne } from './stilling';
 import { STILER, type Bygning } from './stiler';
-import type { Stil, V3 } from './stiler/felles';
+import type { Maal, Stil, V3 } from './stiler/felles';
 import { ANSIKTER, figurstoff } from './stiler/maling';
 import {
     KAPPEDEL,
@@ -140,6 +142,9 @@ export type Figur = {
         fr: number;
         fv: number;
         ft: number;
+        /** Farten, tregheten og stillingen fra forrige bilde. */
+        gange: Gange;
+        minne: Minne;
     };
 };
 /** Huden er mørkere og mer værbitt her enn i speilet, for sola og disen lysner den. */
@@ -279,795 +284,12 @@ export const nyFigur = (u: Utseende): Figur => ({
         fr: 0,
         fv: 0,
         ft: 0,
+        gange: nyGange(),
+        minne: nyMinne(),
     },
 });
 export const drei = (f: { r: number; vilR: number }, dt: number, fart = 14) => {
     f.r += vinkel(f.r, f.vilR) * Math.min(1, dt * fart);
-};
-
-/* ---------- stillingen: hvor mye hvert ledd er bøyd ---------- */
-/** Høyre er hånda med redskapet (egen -x). Vinklene er i radianer, og armene henger rett ned på null. */
-export type Stilling = {
-    /** Skulder (fram er minus), rundt, ut til siden, albue, håndledd. */
-    hs: number;
-    hr: number;
-    hu: number;
-    ha: number;
-    hh: number;
-    vs: number;
-    vr: number;
-    vu: number;
-    va: number;
-    /** Kroppen: vridd, bøyd fram, lagt over. Hodet: opp og ned, til siden. */
-    vri: number;
-    boy: number;
-    hell: number;
-    nikk: number;
-    se: number;
-    /** Lår og kne på hver side, og hvor mye hoftene er senket. */
-    hl: number;
-    hk: number;
-    vl: number;
-    vk: number;
-    senk: number;
-};
-const LEDD = [
-    'hs',
-    'hr',
-    'hu',
-    'ha',
-    'hh',
-    'vs',
-    'vr',
-    'vu',
-    'va',
-    'vri',
-    'boy',
-    'hell',
-    'nikk',
-    'se',
-    'hl',
-    'hk',
-    'vl',
-    'vk',
-    'senk',
-] as const;
-const p = (d: Partial<Stilling>): Partial<Stilling> => d;
-/** Hvert slag har tre bilder: spenn, treff og etterpå. Imellom glir kroppen fra det ene til det neste. */
-const HUGG = {
-    fraHoyre: [
-        p({
-            hs: -1.5,
-            hr: -1.35,
-            hu: 0,
-            ha: -1.35,
-            hh: 0.5,
-            vs: -0.95,
-            vr: 0.1,
-            vu: 0.35,
-            va: -1.5,
-            vri: -0.85,
-            boy: -0.04,
-            senk: 0.03,
-        }),
-        p({
-            hs: -1.42,
-            hr: 0.05,
-            hu: 0,
-            ha: -0.12,
-            hh: 1.35,
-            vs: 0.45,
-            vr: 0,
-            vu: 0.55,
-            va: -0.9,
-            vri: 0.3,
-            boy: 0.2,
-            senk: 0.08,
-        }),
-        p({
-            hs: -1.15,
-            hr: 0.95,
-            hu: 0,
-            ha: -0.45,
-            hh: 1.3,
-            vs: 0.7,
-            vr: 0,
-            vu: 0.6,
-            va: -0.8,
-            vri: 0.75,
-            boy: 0.16,
-            senk: 0.06,
-        }),
-    ],
-    fraVenstre: [
-        p({
-            hs: -1.45,
-            hr: 1.15,
-            hu: 0,
-            ha: -1.5,
-            hh: 0.6,
-            vs: -0.6,
-            vr: 0,
-            vu: 0.4,
-            va: -1.3,
-            vri: 0.7,
-            boy: -0.02,
-            senk: 0.03,
-        }),
-        p({
-            hs: -1.42,
-            hr: 0.0,
-            hu: 0,
-            ha: -0.12,
-            hh: 1.35,
-            vs: -0.6,
-            vr: 0.3,
-            vu: 0.5,
-            va: -1.1,
-            vri: -0.25,
-            boy: 0.18,
-            senk: 0.08,
-        }),
-        p({
-            hs: -1.3,
-            hr: -1.2,
-            hu: 0,
-            ha: -0.3,
-            hh: 1.25,
-            vs: -0.9,
-            vr: 0.3,
-            vu: 0.4,
-            va: -1.2,
-            vri: -0.75,
-            boy: 0.12,
-            senk: 0.05,
-        }),
-    ],
-    ovenfra: [
-        p({
-            hs: -3.0,
-            hr: 0.15,
-            hu: 0,
-            ha: -1.1,
-            hh: 0.2,
-            vs: -2.9,
-            vr: -0.25,
-            vu: 0,
-            va: -1.1,
-            vri: -0.12,
-            boy: -0.3,
-            senk: -0.05,
-            nikk: -0.2,
-        }),
-        p({
-            hs: -1.15,
-            hr: 0.2,
-            hu: 0,
-            ha: -0.1,
-            hh: 1.3,
-            vs: -1.2,
-            vr: -0.4,
-            vu: 0,
-            va: -0.15,
-            vri: 0.1,
-            boy: 0.55,
-            senk: 0.14,
-            nikk: -0.25,
-        }),
-        p({
-            hs: -0.75,
-            hr: 0.2,
-            hu: 0,
-            ha: -0.12,
-            hh: 1.3,
-            vs: -0.85,
-            vr: -0.4,
-            vu: 0,
-            va: -0.2,
-            vri: 0.12,
-            boy: 0.6,
-            senk: 0.15,
-            nikk: -0.3,
-        }),
-    ],
-    hoggHoyre: [
-        p({
-            hs: -2.35,
-            hr: -0.95,
-            hu: 0,
-            ha: -1.35,
-            hh: 0.4,
-            vs: -1.9,
-            vr: -1.0,
-            vu: 0,
-            va: -1.2,
-            vri: -0.8,
-            boy: -0.12,
-            senk: 0.02,
-        }),
-        p({
-            hs: -1.25,
-            hr: 0.05,
-            hu: 0,
-            ha: -0.12,
-            hh: 1.35,
-            vs: -1.25,
-            vr: -0.55,
-            vu: 0,
-            va: -0.3,
-            vri: 0.3,
-            boy: 0.32,
-            senk: 0.12,
-        }),
-        p({
-            hs: -1.05,
-            hr: 0.45,
-            hu: 0,
-            ha: -0.2,
-            hh: 1.35,
-            vs: -1.05,
-            vr: -0.2,
-            vu: 0,
-            va: -0.5,
-            vri: 0.5,
-            boy: 0.32,
-            senk: 0.12,
-        }),
-    ],
-    hoggVenstre: [
-        p({
-            hs: -2.3,
-            hr: 0.95,
-            hu: 0,
-            ha: -1.4,
-            hh: 0.4,
-            vs: -2.3,
-            vr: 0.5,
-            vu: 0,
-            va: -1.3,
-            vri: 0.75,
-            boy: -0.12,
-            senk: 0.02,
-        }),
-        p({
-            hs: -1.25,
-            hr: 0.05,
-            hu: 0,
-            ha: -0.12,
-            hh: 1.35,
-            vs: -1.25,
-            vr: -0.5,
-            vu: 0,
-            va: -0.3,
-            vri: -0.2,
-            boy: 0.32,
-            senk: 0.12,
-        }),
-        p({
-            hs: -1.05,
-            hr: -0.35,
-            hu: 0,
-            ha: -0.2,
-            hh: 1.35,
-            vs: -1.05,
-            vr: -0.8,
-            vu: 0,
-            va: -0.3,
-            vri: -0.45,
-            boy: 0.32,
-            senk: 0.12,
-        }),
-    ],
-} satisfies Record<string, Partial<Stilling>[]>;
-const Z = Object.fromEntries(LEDD.map((k) => [k, 0])) as Stilling;
-/** Drar stillingen mot en annen. */
-const mot = (til: Partial<Stilling>, k: number) => {
-    if (k <= 0) return;
-    for (const l in til) {
-        const q = l as keyof Stilling;
-        Z[q] += (til[q]! - Z[q]) * k;
-    }
-};
-const hugget = (f: Figur): Partial<Stilling>[] => {
-    if (f.holder === 'hakke' || f.holder === 'hammer' || f.kombo === 3) return HUGG.ovenfra;
-    if (f.holder === 'oks') return f.kombo === 2 ? HUGG.hoggVenstre : HUGG.hoggHoyre;
-    return f.kombo === 2 ? HUGG.fraVenstre : HUGG.fraHoyre;
-};
-const stilling = (f: Figur, t: number) => {
-    const g = Math.sin(f.fase),
-        c = Math.cos(f.fase),
-        lop = Math.min(1.25, f.fart),
-        ro = 1 - Math.min(1, f.fart * 1.6),
-        m = f.m,
-        u = f.id * 1.7,
-        // Rolig blikk: ser et sted en stund, så et annet.
-        k = Math.floor(t / 3.3 + u),
-        kf = jevn(t / 3.3 + u - k, 0, 0.22),
-        se = bland(rutetall(k - 1, f.id, 5) - 0.5, rutetall(k, f.id, 5) - 0.5, kf),
-        opp = bland(rutetall(k - 1, f.id, 6) - 0.5, rutetall(k, f.id, 6) - 0.5, kf),
-        pust = Math.sin(t * 2.1 + u),
-        vekt = Math.sin(t * 0.62 + u);
-    Z.hs = g * 0.95 * lop - 0.05 * lop + pust * 0.02;
-    Z.hr = -0.12 * lop;
-    Z.hu = -(0.17 + 0.1 * lop + pust * 0.012);
-    Z.ha = -(0.22 + 1.2 * lop + 0.25 * lop * Math.max(0, -g));
-    Z.hh = 0.1;
-    Z.vs = -g * 0.95 * lop - 0.05 * lop - pust * 0.02;
-    Z.vr = 0.12 * lop;
-    Z.vu = 0.17 + 0.1 * lop + pust * 0.012;
-    Z.va = -(0.22 + 1.2 * lop + 0.25 * lop * Math.max(0, g));
-    Z.vri = g * 0.2 * lop + vekt * 0.05 * ro;
-    Z.boy = 0.17 * lop * lop - m.brems * 0.3 + pust * 0.012 * ro;
-    Z.hell = -m.hell * 0.35 + vekt * 0.035 * ro;
-    Z.nikk = -Z.boy * 0.7 + (opp * 0.28 - 0.02) * ro;
-    Z.se = se * 1.35 * ro - Z.vri * 0.7 + klem(vinkel(f.r, f.vilR), -0.7, 0.7) * 0.6;
-    // Beina: foten løftes på vei fram, og kneet er nesten rett når den tar i bakken.
-    Z.vl = g * 0.9 * lop - 0.12 * lop - vekt * 0.03 * ro;
-    Z.vk = Math.max(0, -c) * 1.5 * lop + 0.16 * lop + 0.03;
-    Z.hl = -g * 0.9 * lop - 0.12 * lop + vekt * 0.03 * ro;
-    Z.hk = Math.max(0, c) * 1.5 * lop + 0.16 * lop + 0.03;
-    Z.senk = 0.02 * lop - Math.abs(g) * 0.075 * lop + (0.006 - pust * 0.006) * ro;
-    if (f.holder && f.slag < 0) {
-        const h = f.holder === 'kost' ? 0 : 1;
-        Z.hs = Z.hs * 0.55 - 0.25 * h;
-        Z.ha = -0.75 * h - 0.5 * lop;
-        Z.hh = 0.35;
-    }
-    if (f.rolle) {
-        mot(ROLLER[f.rolle].pose, 1);
-        Z.ha += 0.05 * Math.sin(t * 1.9 + u);
-        Z.va += 0.04 * Math.sin(t * 1.5 + u * 2);
-        if (f.gjor === 'prate') {
-            Z.nikk += 0.07 * Math.sin(t * 4.1 + u);
-            Z.hs += 0.16 * Math.sin(t * 2.6 + u);
-            Z.se *= 0.4;
-        }
-    }
-    if (f.rolle && f.gjor === 'vinke' && ROLLER[f.rolle].vink) hilse(f, t, u);
-    else if (f.gjor && !(f.rolle && f.gjor === 'prate')) syssel(f, t, u);
-    if (f.spiser > 0) {
-        const s = Math.min(1, f.spiser * 6, (1 - Math.min(1, f.spiser)) * 8 + 0.2),
-            tygg = Math.sin(t * 17);
-        mot(
-            p({
-                hs: -1.55,
-                hr: 0.62,
-                hu: 0,
-                ha: -1.95 + tygg * 0.1,
-                hh: 0.2,
-                nikk: 0.1 + tygg * 0.05,
-                se: 0,
-            }),
-            s
-        );
-    }
-    if (f.kast > 0) {
-        const s = 1 - f.kast / 0.34,
-            v = jevn(s, 0.2, 0.62);
-        mot(
-            p({
-                hs: bland(-3.5, -0.7, v),
-                hr: bland(-0.3, 0.35, v),
-                hu: 0,
-                ha: bland(-1.3, -0.15, v),
-                vs: bland(-1.5, 0.6, v),
-                vu: 0.35,
-                va: -0.4,
-                vri: bland(-0.75, 0.6, v),
-                boy: bland(-0.2, 0.35, v),
-                nikk: 0,
-            }),
-            Math.min(1, s * 9, (1 - s) * 5)
-        );
-    }
-    if (f.slag >= 0) {
-        const s = f.slag,
-            [a, b, e] = hugget(f),
-            x = (n: number) => n * n;
-        if (s < 0.26) mot(a, 1 - x(1 - s / 0.26));
-        else if (s < 0.42) {
-            mot(a, 1);
-            mot(b, x((s - 0.26) / 0.16));
-        } else if (s < 0.64) {
-            mot(b, 1);
-            mot(e, 1 - x(1 - (s - 0.42) / 0.22));
-        } else mot(e, 1 - jevn(s, 0.64, 1));
-        // Et steg fram i slaget når du står stille.
-        const steg = jevn(s, 0.2, 0.42) * (1 - jevn(s, 0.66, 1)) * ro,
-            vs = f.kombo === 2 ? -1 : 1;
-        mot(
-            vs > 0
-                ? p({ vl: -0.75, vk: 0.75, hl: 0.62, hk: 0.3 })
-                : p({ hl: -0.75, hk: 0.75, vl: 0.62, vk: 0.3 }),
-            steg
-        );
-        Z.nikk -= Z.boy * 0.5 * (steg + 0.2);
-        Z.se = -Z.vri * 0.8;
-    }
-    if (f.fisker >= 0) {
-        const s = f.fisker,
-            ut = jevn(s, 0.12, 0.2),
-            inn = jevn(s, 0.9, 0.97),
-            rykk = Math.sin(t * 2.4) * 0.03;
-        const hs = bland(bland(-2.6, -0.85 + rykk, ut), -1.7, inn);
-        mot(
-            p({
-                hs,
-                hr: 0.25,
-                hu: 0,
-                ha: bland(-1.2, -0.75, ut),
-                hh: bland(-0.4, 0.25, ut),
-                vs: hs - 0.1,
-                vr: -0.5,
-                vu: 0,
-                va: -0.95,
-                vri: bland(-0.35, 0.05, ut),
-                boy: bland(-0.2, 0.06, ut) - 0.25 * inn,
-                hl: -0.2,
-                hk: 0.2,
-                vl: 0.15,
-                vk: 0.12,
-                senk: 0.03,
-                nikk: 0.12,
-                se: 0,
-            }),
-            Math.min(1, s * 14)
-        );
-    }
-    if (m.lande > 0)
-        mot(
-            p({
-                senk: 0.24,
-                hl: -0.95,
-                hk: 1.5,
-                vl: -0.75,
-                vk: 1.35,
-                boy: 0.42,
-                hu: -0.7,
-                vu: 0.7,
-            }),
-            m.lande * 0.8
-        );
-    if (f.luft > 0.01) {
-        const o = jevn(f.vy, -3, 3),
-            v = Math.sin(t * 15) * 0.28;
-        mot(
-            p({
-                hs: bland(-0.5 + v, -2.35, o),
-                hr: 0,
-                hu: bland(-1.55, -0.45, o),
-                ha: bland(-0.4, -0.7, o),
-                vs: bland(-0.5 - v, -2.0, o),
-                vr: 0,
-                vu: bland(1.55, 0.5, o),
-                va: bland(-0.4, -0.8, o),
-                hl: bland(-0.75, 0.35, o),
-                hk: bland(1.15, 0.8, o),
-                vl: bland(-0.25, -1.15, o),
-                vk: bland(0.7, 1.5, o),
-                vri: 0,
-                boy: bland(0.1, 0.02, o),
-                nikk: bland(0.25, -0.25, o),
-                se: 0,
-                senk: 0,
-            }),
-            f.luft * (f.slag >= 0 ? 0.5 : 1)
-        );
-    }
-    if (f.klatrer > 0.01)
-        mot(
-            p({
-                hs: -2.75 + 0.42 * g,
-                hr: 0.1,
-                hu: -0.22,
-                ha: -0.75 - 0.5 * g,
-                vs: -2.75 - 0.42 * g,
-                vr: -0.1,
-                vu: 0.22,
-                va: -0.75 + 0.5 * g,
-                hl: -1.05 - 0.45 * g,
-                hk: 1.55 + 0.35 * g,
-                vl: -1.05 + 0.45 * g,
-                vk: 1.55 - 0.35 * g,
-                vri: g * 0.14,
-                boy: 0.1,
-                hell: g * 0.07,
-                nikk: -0.42,
-                se: 0,
-                senk: 0.05,
-            }),
-            f.klatrer
-        );
-    if (f.svever > 0.01) {
-        const v = Math.sin(t * 2.3) * 0.1;
-        mot(
-            p({
-                hs: -2.95,
-                hr: 0,
-                hu: -0.24,
-                ha: -0.12,
-                vs: -2.95,
-                vr: 0,
-                vu: 0.24,
-                va: -0.12,
-                vri: 0,
-                boy: -0.08,
-                hell: 0,
-                hl: 0.38 + v,
-                hk: 0.5 - v,
-                vl: 0.16 - v,
-                vk: 0.75 + v,
-                nikk: -0.35,
-                se: 0,
-                senk: 0,
-            }),
-            f.svever
-        );
-    }
-    if (f.svommer > 0.01) {
-        const w = t * 5.2,
-            frem = Math.min(1, f.fart * 1.6),
-            pl = Math.sin(t * 9) * 0.35;
-        mot(
-            p({
-                hs: bland(-0.9 + Math.sin(t * 3) * 0.25, -Math.PI - (w % (Math.PI * 2)), frem),
-                hr: 0,
-                hu: bland(-0.95, -0.2, frem),
-                ha: bland(-0.7, -0.35, frem),
-                vs: bland(-0.9 - Math.sin(t * 3) * 0.25, -(w % (Math.PI * 2)), frem),
-                vr: 0,
-                vu: bland(0.95, 0.2, frem),
-                va: bland(-0.7, -0.35, frem),
-                hl: pl * 0.8,
-                hk: 0.35 - pl * 0.4,
-                vl: -pl * 0.8,
-                vk: 0.35 + pl * 0.4,
-                vri: 0.28 * Math.sin(w) * frem,
-                boy: 0,
-                nikk: bland(-0.3, -1.05, frem),
-                se: 0,
-                senk: 0,
-            }),
-            f.svommer
-        );
-    }
-    if (f.rull > 0)
-        mot(
-            p({
-                hs: -1.2,
-                hr: 0.4,
-                hu: 0,
-                ha: -1.7,
-                vs: -1.2,
-                vr: -0.4,
-                vu: 0,
-                va: -1.7,
-                hl: -1.75,
-                hk: 2.2,
-                vl: -1.75,
-                vk: 2.2,
-                boy: 0.75,
-                vri: 0,
-                hell: 0,
-                nikk: 0.6,
-                se: 0,
-                senk: 0,
-            }),
-            Math.min(1, (0.38 - f.rull) * 14, f.rull * 9 + 0.15)
-        );
-    if (f.loft > 0)
-        mot(
-            p({
-                hs: -2.85,
-                hr: 0,
-                hu: -0.1,
-                ha: -0.25,
-                vs: -2.85,
-                vr: 0,
-                vu: 0.1,
-                va: -0.25,
-                vri: 0,
-                boy: -0.1,
-                hell: 0,
-                nikk: -0.22,
-                se: 0,
-                hl: -0.05,
-                hk: 0.05,
-                vl: 0.12,
-                vk: 0.1,
-                senk: -0.015,
-            }),
-            f.loft
-        );
-    if (m.treff > 0)
-        mot(
-            p({
-                boy: -0.42,
-                hs: -0.7,
-                hu: -0.95,
-                vs: -0.9,
-                vu: 0.95,
-                va: -0.5,
-                nikk: -0.35,
-                hl: 0.25,
-                vl: -0.4,
-                vk: 0.5,
-            }),
-            m.treff
-        );
-    if (f.ned > 0)
-        mot(
-            p({
-                hs: -0.25,
-                hr: 0,
-                hu: -1.15,
-                ha: -0.35,
-                vs: -0.45,
-                vr: 0,
-                vu: 0.8,
-                va: -0.6,
-                hl: -0.12,
-                hk: 0.12,
-                vl: -0.4,
-                vk: 0.75,
-                boy: 0,
-                vri: 0,
-                hell: 0,
-                nikk: 0.15,
-                se: 0.4,
-                senk: 0,
-            }),
-            f.ned
-        );
-};
-/** De som har noe i høyre hånd, vinker med den venstre, eller nikker og bukker litt. */
-const hilse = (f: Figur, t: number, u: number) => {
-    const s = Math.sin(t * 8 + u);
-    if (ROLLER[f.rolle!].vink === 'venstre')
-        mot(p({ vs: -2.9, vr: 0, vu: 0.25 + s * 0.32, va: -0.35 + s * 0.2, nikk: -0.05 }), 1);
-    else {
-        const b = 0.5 + 0.5 * Math.sin(t * 4.2 + u);
-        Z.boy += 0.13 * b;
-        Z.nikk += 0.16 * b;
-        Z.senk += 0.02 * b;
-        Z.se = 0;
-    }
-};
-/** Folk i byen har noe å gjøre på. */
-const syssel = (f: Figur, t: number, u: number) => {
-    const s = Math.sin(t * 2.6 + u);
-    if (f.gjor === 'vinke')
-        mot(
-            p({
-                hs: -2.9,
-                hr: 0,
-                hu: -0.25 + Math.sin(t * 8 + u) * 0.32,
-                ha: -0.35 + Math.sin(t * 8 + u) * 0.2,
-                vs: 0.05,
-                va: -0.9,
-                vu: 0.55,
-                nikk: -0.05,
-            }),
-            1
-        );
-    else if (f.gjor === 'prate')
-        mot(
-            p({
-                hs: -0.55 + s * 0.35,
-                hu: -0.25 - 0.2 * Math.sin(t * 1.7 + u),
-                ha: -1.35 + s * 0.4,
-                vs: -0.25 - 0.3 * Math.sin(t * 1.9 + u),
-                va: -1.1,
-                nikk: 0.07 * Math.sin(t * 4.1 + u),
-            }),
-            1
-        );
-    else if (f.gjor === 'feie')
-        mot(
-            p({
-                hs: -0.95 + s * 0.12,
-                hr: 0.35 + s * 0.35,
-                hu: 0,
-                ha: -0.75,
-                hh: 1.25,
-                vs: -1.35,
-                vr: -0.35 + s * 0.35,
-                vu: 0,
-                va: -0.7,
-                vri: s * 0.3,
-                boy: 0.22,
-                nikk: 0.25,
-                se: 0,
-            }),
-            1
-        );
-    else if (f.gjor === 'sitte')
-        mot(
-            p({
-                hs: -0.75,
-                hu: -0.1,
-                ha: -0.65,
-                vs: -0.75,
-                vu: 0.1,
-                va: -0.65,
-                hl: -1.5,
-                hk: 1.45,
-                vl: -1.42,
-                vk: 1.38,
-                boy: 0.05,
-                senk: 0.33,
-            }),
-            1
-        );
-    else if (f.gjor === 'ri')
-        mot(
-            p({
-                hs: -0.85,
-                hr: 0.1,
-                hu: -0.12,
-                ha: -0.5,
-                vs: -0.85,
-                vr: -0.1,
-                vu: 0.12,
-                va: -0.5,
-                hl: -0.8,
-                hk: 0.9,
-                vl: -0.8,
-                vk: 0.9,
-                boy: 0.16,
-            }),
-            1
-        );
-    else if (f.gjor === 'hjelpe')
-        // Bøyd over en venn, med begge hendene ned mot hen.
-        mot(
-            p({
-                hs: -1.35 + s * 0.12,
-                hu: -0.12,
-                ha: -0.25,
-                vs: -1.35 - s * 0.12,
-                vu: 0.12,
-                va: -0.25,
-                hl: -0.85,
-                hk: 1.2,
-                vl: 0.1,
-                vk: 0.75,
-                boy: 0.62,
-                senk: 0.16,
-                nikk: 0.2,
-            }),
-            1
-        );
-    else if (f.gjor === 'juble')
-        mot(
-            p({
-                hs: -2.9,
-                hu: -0.3 + Math.sin(t * 11 + u) * 0.22,
-                ha: -0.25,
-                vs: -2.9,
-                vu: 0.3 - Math.sin(t * 11 + u) * 0.22,
-                va: -0.25,
-                boy: -0.12,
-                nikk: -0.18,
-                senk: 0.05 * Math.abs(Math.sin(t * 11 + u)),
-            }),
-            1
-        );
-    else if (f.gjor === 'baere')
-        mot(
-            p({
-                hs: -1.0,
-                hr: 0.05,
-                hu: -0.05,
-                ha: -0.65,
-                vs: -1.0,
-                vr: -0.05,
-                vu: 0.05,
-                va: -0.65,
-                boy: -0.1,
-            }),
-            1
-        );
 };
 
 const HVIT = new T.Color(3.2, 3.2, 3.2),
@@ -1075,6 +297,9 @@ const HVIT = new T.Color(3.2, 3.2, 3.2),
     MET = new T.Color(),
     rot = new T.Matrix4(),
     bryst = new T.Matrix4(),
+    hofter = new T.Matrix4(),
+    /** Hvor mye delen som legges nå, er bøyd inni seg selv. */
+    LEDD = new T.Vector3(),
     A = new T.Matrix4(),
     B = new T.Matrix4(),
     C = new T.Matrix4(),
@@ -1104,6 +329,28 @@ const SKYGGE: Figurdel[] = [
     'fjern',
 ];
 const LITE_SKYGGE: Figurdel[] = ['kropp', 'hode', 'laar', 'vinge', 'fjern'];
+
+/** Deler som bøyer seg inni seg selv: hvor mye hvert punkt er med, og høyden de dreier om. */
+const mykt = (k: string, M: Maal): ((y: number) => [number, number]) | null => {
+    const ankel = M.laar + ANKEL - M.hofte;
+    if (k === 'legg') return (y) => [1 - jevn(y, ankel, ankel + 0.07), ankel];
+    if (k === 'kropp' || k === 'bryst' || k === 'vest1' || k === 'vest2')
+        return (y) => [1 - jevn(y, -0.02, 0.32), 0];
+    if (k === 'skjort') return (y) => [klem(-y / 0.66, 0, 1) ** 1.4, 0];
+    if (k === 'fletter' || k === 'hale') return (y) => [klem((0.13 - y) / 0.22, 0, 1), 0.13];
+    if (k === 'skjegg') return (y) => [klem((0.03 - y) / 0.5, 0, 0.35), 0.03];
+    return null;
+};
+/** Gir formen plass til bøyen. Formen må være flokkens egen. */
+const medLedd = (g: T.BufferGeometry, f: (y: number) => [number, number], n: number) => {
+    const y = g.attributes.position,
+        a = new Float32Array(y.count * 2);
+    for (let i = 0; i < y.count; i++) a.set(f(y.getY(i)), i * 2);
+    g.setAttribute('myk', new T.BufferAttribute(a, 2));
+    const l = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+    l.setUsage(T.DynamicDrawUsage);
+    g.setAttribute('ledd', l);
+};
 
 /** Håret slik det blir under en hatt: alt som stikker opp, er trykket flatt. */
 type Hatthaar = `${Haar}H`;
@@ -1221,6 +468,11 @@ export class Folk {
             if (!par) this.egne.push(a);
             a.setAttribute('ansikt', new T.InstancedBufferAttribute(new Float32Array(MAKS), 1));
         }
+        const myk = mykt(del, stil.maal);
+        if (myk) {
+            if (n.geometry === g) this.egne.push((n.geometry = g.clone()));
+            medLedd(n.geometry, myk, n.instanceMatrix.count);
+        }
         return (sett[this.naa][k] = n);
     }
     private tykk = { value: 0 };
@@ -1263,7 +515,13 @@ export class Folk {
         if (!n) {
             const g = stil.rolle(r, d);
             if (!g) return;
-            n = roller[r + d] = new T.InstancedMesh(g, this.tosidig, 4);
+            const myk = mykt(d, stil.maal),
+                form = myk ? g.clone() : g;
+            if (myk) {
+                medLedd(form, myk, 4);
+                this.egne.push(form);
+            }
+            n = roller[r + d] = new T.InstancedMesh(form, this.tosidig, 4);
             n.renderOrder = ETTER_OYET;
             n.frustumCulled = false;
             n.castShadow = kvalitet.hoy && d !== 'bryst';
@@ -1275,6 +533,8 @@ export class Folk {
         if (n.count >= 4) return;
         m.toArray(n.instanceMatrix.array, n.count * 16);
         EN.toArray(n.instanceColor!.array, n.count * 3);
+        const ledd = n.geometry.attributes.ledd;
+        if (ledd) LEDD.toArray(ledd.array, n.count * 3);
         n.count++;
     }
     /** Det som er i hånda, står rett opp uansett hvordan armen er bøyd. */
@@ -1308,6 +568,8 @@ export class Folk {
         if (n.count >= n.instanceMatrix.count) return;
         m.toArray(n.instanceMatrix.array, n.count * 16);
         c.toArray(n.instanceColor!.array, n.count * 3);
+        const ledd = n.geometry.attributes.ledd;
+        if (ledd) LEDD.toArray(ledd.array, n.count * 3);
         n.count++;
     }
     tom() {
@@ -1334,6 +596,12 @@ export class Folk {
             n.instanceColor!.needsUpdate = true;
             const a = n.geometry.attributes.ansikt;
             if (a) a.needsUpdate = true;
+            const ledd = n.geometry.attributes.ledd as T.InstancedBufferAttribute | undefined;
+            if (ledd) {
+                ledd.clearUpdateRanges();
+                ledd.addUpdateRange(0, n.count * 3);
+                ledd.needsUpdate = true;
+            }
         }
     }
     /** Kroppen henger litt etter: den lener seg i svingen, bremser og bøyer knærne når den lander. */
@@ -1341,7 +609,8 @@ export class Folk {
         const m = f.m,
             dt = klem(t - m.t, 0, 0.1);
         m.t = t;
-        if (dt <= 0) return;
+        if (dt <= 0) return 0;
+        maalGange(f, m.gange, dt, m.utgave < 2);
         const snu = klem(vinkel(m.r, f.r) / dt / 7, -1, 1) * Math.min(1, f.fart),
             ned = klem((m.fart - f.fart) / dt / 6, -0.3, 1);
         m.r = f.r;
@@ -1354,9 +623,10 @@ export class Folk {
         if (m.luft > 0.6 && f.luft < m.luft - 0.05 && f.svommer < 0.1)
             m.lande = Math.max(m.lande, 1);
         m.luft = f.luft;
-        m.lande = Math.max(0, m.lande - dt * 4.2);
+        m.lande = Math.max(0, m.lande - dt * 3.4);
         m.ut += ((f.svever > 0.3 ? 1 : 0) - m.ut) * Math.min(1, dt * 11);
         f.spiser = Math.max(0, f.spiser - dt);
+        return dt;
     }
     tegn(f: Figur) {
         const g = f.stor,
@@ -1364,7 +634,7 @@ export class Folk {
         if (this.skjul?.(f)) return;
         const flokk = (this.denne = this.flokker[f.bygning]),
             { maal: M, hodemaal, skjort } = flokk.stil;
-        this.husk(f, t);
+        const dt = this.husk(f, t);
         let naer = true;
         if (this.oye) {
             const dx = f.x - this.oye.x,
@@ -1402,14 +672,17 @@ export class Folk {
                 return;
             }
         }
-        stilling(f, t);
+        stilling(f, t, M, dt);
         const m = f.m,
             rull = f.rull > 0 ? 1 - f.rull / 0.38 : 0,
             sv = f.svommer,
             frem = Math.min(1, f.fart * 1.6),
             legges = sv * bland(0.35, 1.22, frem),
             // Punktet kroppen vrir seg rundt: midt på når den ruller eller svømmer, ellers føttene.
-            midt = rull ? 0.72 : sv * 0.95,
+            midt = rull ? 0.62 : sv * 0.95,
+            // Kroppen ruller langs bakken, og er framme litt før beina retter seg ut.
+            rundt = 1 - (1 - rull) ** 1.5,
+            dypp = rull ? 0.26 * Math.sin(Math.PI * Math.min(1, rull * 1.12)) : 0,
             fall = f.ned > 0 ? f.ned + Math.sin(Math.min(1, f.ned) * Math.PI) * 0.12 : 0,
             c = (q: T.Color) => (f.blink > 0 ? HVIT : q),
             vakl = f.vakler ?? 0,
@@ -1417,12 +690,12 @@ export class Folk {
         rot.compose(
             P.set(
                 f.x,
-                f.y + (midt + f.hopp + fall * 0.17 + sv * 0.06 * Math.sin(t * 2.1)) * g,
+                f.y + (midt - dypp + f.hopp + fall * 0.17 + sv * 0.06 * Math.sin(t * 2.1)) * g,
                 f.z
             ),
             Q.setFromEuler(
                 E.set(
-                    rull * 6.283 +
+                    rundt * 6.283 +
                         legges -
                         fall * 1.45 +
                         f.svever * (0.32 + (f.stuper ?? 0) * 0.95) +
@@ -1436,13 +709,27 @@ export class Folk {
         );
         // Lengre bein må bøyes mer for at en voksen skal komme like langt ned.
         Z.senk *= f.gjor === 'sitte' ? (M.laar + 0.14) / 0.33 : 1.5 * M.hofte;
-        // Lange bein tar kortere steg, ellers går de i spagat når de løper.
-        if (f.luft < 0.5) {
-            const kort = bland(1, M.steg, Math.min(1, f.fart));
-            Z.hl *= kort;
-            Z.vl *= kort;
-        }
-        const y0 = -midt - Z.senk,
+        // På bakken bestemmer føttene hvor høyt hofta er, så ingen svever eller synker ned.
+        const loes = Math.min(
+                1,
+                f.luft +
+                    f.klatrer +
+                    f.svever +
+                    sv +
+                    (rull ? 1 : 0) +
+                    f.ned +
+                    Math.max(0, f.hopp * 4)
+            ),
+            sitter = f.gjor === 'sitte' || f.gjor === 'ri',
+            staar = sitter ? 0 : 1 - loes,
+            dyp = Math.max(dybde(M, Z.hl, Z.hk, Z.hf), dybde(M, Z.vl, Z.vk, Z.vf)),
+            hofte = bland(
+                M.hofte - Z.senk,
+                bland(dyp, gang.hofte, jevn(gang.mengde, 0.3, 1) * (1 - m.lande) * (1 - f.loft)) +
+                    m.gange.ned.x,
+                staar
+            ),
+            y0 = -midt + hofte - M.hofte,
             // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
             grov = this.stasgrov,
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: m.hell, fro: f.id * 1.7 };
@@ -1470,54 +757,74 @@ export class Folk {
         const bukse = c(f.f.bukse),
             hud = c(f.f.hud),
             tray = c(f.f.kjole);
+        // Hoftene. Beina henger i dem, og føttene blir stående når hoftene flytter seg.
+        lok.compose(
+            P.set(Z.bx, M.hofte + y0, Z.bz * staar),
+            Q.setFromEuler(E.set(0, Z.bv, Z.bh, 'YXZ')),
+            S.set(1, 1, 1)
+        );
+        hofter.multiplyMatrices(rot, lok);
         for (const s of [-1, 1]) {
             const l = s < 0 ? Z.hl : Z.vl,
-                k = s < 0 ? Z.hk : Z.vk;
+                k = s < 0 ? Z.hk : Z.vk,
+                fot = s < 0 ? Z.hf : Z.vf,
+                bredt = bland(0.055, -0.03, gang.lop) * s;
             this.legg(
                 'laar',
-                rot,
+                hofter,
                 A,
                 s * M.hofteX,
-                M.hofte + y0,
+                0,
                 0,
                 l,
-                s * 0.08,
-                s * (f.gjor === 'ri' ? 0.85 : 0.03),
+                s * 0.09 - (Z.bv - m.gange.skraa * gang.mengde) * 0.7,
+                f.gjor === 'ri' ? s * 0.85 : Math.atan2(bredt - Z.bx, hofte) * staar - Z.bh,
                 1,
                 1,
                 1,
-                bukse
+                // Under en lang kjortel er lårene i samme farge, så et kne aldri lyser gjennom.
+                skjort ? tray : bukse
             );
+            LEDD.set(klem(fot - l - k, -0.7, 0.85), 0, 0);
             this.legg('legg', A, B, 0, -M.laar, 0, k, 0, 0, 1, 1, 1, bukse);
         }
         const utst = f.utstyr;
         // Den lange kjortelen følger beina, så knærne ikke stikker gjennom.
+        let forkle = Z.bt;
         if (skjort) {
             // Den som sitter, har kjortelen flatt over lårene.
-            const sitter = f.gjor === 'sitte';
+            const sitter = f.gjor === 'sitte',
+                sum = Z.hl + Z.vl,
+                rx = sum * (sitter ? 0.47 : 0.5 * jevn(Math.max(-Z.hl, -Z.vl), 0.15, 0.4)),
+                vid = Math.min(1.5, Math.abs(Z.hl - Z.vl) * 1.1);
+            // Forkleet ligger utenpå, så det må like langt fram som kjortelen.
+            forkle = rx - (sitter ? 0 : vid * 0.38);
+            LEDD.set(m.gange.toy.x * 0.22, 0, m.gange.toyS.x);
             this.legg(
                 'skjort',
-                rot,
+                hofter,
                 A,
                 0,
-                M.kropp + y0,
+                M.kropp - M.hofte,
                 sitter ? 0.02 : 0,
-                (Z.hl + Z.vl) * (sitter ? 0.47 : 0.4),
+                rx,
                 0,
                 0,
                 1,
                 sitter ? 0.8 : 1,
-                sitter ? 0.62 : 1 + Math.min(1.5, Math.abs(Z.hl - Z.vl) * 0.95),
+                sitter ? 0.62 : 1 + vid,
                 tray
             );
         }
+        // Ryggen bøyer seg mykt: nederst følger den hoftene, og øverst skuldrene.
+        LEDD.set(Z.bt - Z.boy, Z.bv - Z.vri, Z.bh - Z.hell);
         this.legg(
             'kropp',
             rot,
             bryst,
-            0,
+            Z.bx,
             M.kropp + y0,
-            0,
+            Z.bz * staar,
             Z.boy,
             Z.vri,
             Z.hell,
@@ -1526,11 +833,14 @@ export class Folk {
             1,
             tray
         );
+        LEDD.set(Z.bt - Z.boy, Z.bv - Z.vri, Z.bh - Z.hell);
         if (utst?.klaer) this.sett(utst.klaer === 2 ? 'vest2' : 'vest1', bryst, c(EN));
         this.legg('hode', bryst, C, 0, M.hodeY, M.hodeZ, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         const hoder = flokk.sett[this.naa].hode!;
         hoder.geometry.attributes.ansikt.array[hoder.count - 1] = f.ansikt;
         const hatt = f.maske ? undefined : f.stas.hatt;
+        // Fletter, hale og skjegg svinger etter.
+        LEDD.set(klem(m.gange.haar.x - Z.nikk * 0.5, -0.35, 1.1), 0, m.gange.haarS.x);
         this.sett(
             dekkerHaaret(hatt) || (f.rolle && naer && ROLLER[f.rolle].hatt) ? `${f.hode}H` : f.hode,
             C,
@@ -1538,8 +848,11 @@ export class Folk {
         );
         if (hatt) this.stas.hatt(hatt, strukket(C, hodemaal), grov, liv);
         if (f.rolle && naer) {
+            LEDD.set(0, 0, 0);
             this.paakledd(f.rolle, 'hode', C);
+            LEDD.set(forkle - Z.boy, Z.bv - Z.vri, Z.bh - Z.hell);
             this.paakledd(f.rolle, 'bryst', bryst);
+            LEDD.set(0, 0, 0);
             if (this.portrett) this.paakledd(f.rolle, 'bak', bryst);
         }
         if (f.maske) this.sett('maske', C, c(EN));
@@ -1562,9 +875,12 @@ export class Folk {
                 0,
                 M.kappeY,
                 M.kappeZ,
-                0.1 + f.fart * 0.62 + f.luft * 0.7 + Math.sin(t * 5 + f.id) * 0.05 * (1 + f.fart),
+                0.08 +
+                    klem(m.gange.toy.x, -0.05, 0.9) +
+                    f.luft * 0.3 +
+                    Math.sin(t * 5 + f.id) * 0.04 * (1 + f.fart),
                 Z.vri * -0.3,
-                m.hell * 0.2,
+                m.gange.toyS.x * 0.7,
                 1,
                 1,
                 1,
@@ -1614,13 +930,44 @@ export class Folk {
             }
         }
         /* armene, og det høyre hånd holder */
-        this.legg('overarm', bryst, A, M.skX, M.skY, 0, Z.vs, Z.vr, Z.vu + M.ut, 1, 1, 1, tray);
+        // Skulderen følger armen: fram, bak og opp.
+        const skulder = (s: number) => klem(-s - 1.2, 0, 1.5) * 0.035,
+            fremI = (s: number) => -Math.sin(klem(s, -1.57, 1)) * 0.035;
+        this.legg(
+            'overarm',
+            bryst,
+            A,
+            M.skX,
+            M.skY + skulder(Z.vs),
+            fremI(Z.vs),
+            Z.vs,
+            Z.vr,
+            Z.vu + M.ut,
+            1,
+            1,
+            1,
+            tray
+        );
         this.legg('underarm', A, B, 0, -M.over, 0, Z.va, 0, 0, 1, 1, 1, tray);
-        this.legg('haand', B, C, 0, -M.under, 0, 0, 0.4, 0, 1, 1, 1, hud);
+        this.legg('haand', B, C, 0, -M.under, 0, -0.12, 0.4, 0, 1, 1, 1, hud);
         if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
-        this.legg('overarm', bryst, A, -M.skX, M.skY, 0, Z.hs, Z.hr, Z.hu - M.ut, 1, 1, 1, tray);
+        this.legg(
+            'overarm',
+            bryst,
+            A,
+            -M.skX,
+            M.skY + skulder(Z.hs),
+            fremI(Z.hs),
+            Z.hs,
+            Z.hr,
+            Z.hu - M.ut,
+            1,
+            1,
+            1,
+            tray
+        );
         this.legg('underarm', A, B, 0, -M.over, 0, Z.ha, 0, 0, 1, 1, 1, tray);
-        this.legg('haand', B, C, 0, -M.under, 0, 0, -0.4, 0, 1, 1, 1, hud);
+        this.legg('haand', B, C, 0, -M.under, 0, -0.12, -0.4, 0, 1, 1, 1, hud);
         if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
         const fri =
             f.kast <= 0 && !rull && f.klatrer < 0.4 && f.svever < 0.4 && sv < 0.4 && f.spiser <= 0;

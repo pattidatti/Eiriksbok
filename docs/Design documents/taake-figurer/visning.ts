@@ -1,7 +1,7 @@
 // En liten scene for å se på stilene: fire figurer på rekke, med de samme bevegelsene som i spillet.
 
 import * as T from 'three';
-import { lagTilfeldig } from '../../../src/features/taakelandet/regler/tall';
+import { lagTilfeldig, rutetall } from '../../../src/features/taakelandet/regler/tall';
 import type { Utstyr } from '../../../src/features/taakelandet/regler/ting';
 import { felles, settKvalitet } from '../../../src/features/taakelandet/scene/bygg';
 import {
@@ -48,6 +48,8 @@ export const GRUPPER: Record<string, () => Figur[]> = {
     innbyggere,
 };
 
+/** Antall tuer på bakken. Uten dem ser det ut som figurene går på stedet. */
+const TUER = 90;
 export class Visning {
     readonly scene = new T.Scene();
     readonly kamera = new T.PerspectiveCamera(26, 1, 0.5, 60);
@@ -60,6 +62,11 @@ export class Visning {
     private folk: Folk;
     private sol = new T.DirectionalLight('#fff0d8', 4.2);
     private t = 0;
+    private fart = 0;
+    /** Der figurene er kommet. */
+    private her = new T.Vector3();
+    private plate: T.Mesh;
+    private tuer: T.InstancedMesh;
     constructor(el: HTMLCanvasElement, bakke = '#6fa24a') {
         settKvalitet(1);
         // Uten fargene fra været i spillet.
@@ -81,13 +88,21 @@ export class Visning {
         const k = new T.DirectionalLight('#b9c8ff', 0.9);
         k.position.set(-5, 4, -6);
         this.scene.add(s, k, new T.HemisphereLight('#cfe0ff', '#9a8a6c', 2.6));
-        const plate = new T.Mesh(
+        const plate = (this.plate = new T.Mesh(
             new T.CylinderGeometry(60, 60, 0.22, 48),
             new T.MeshLambertMaterial({ color: bakke })
-        );
+        ));
         plate.position.y = -0.11;
         plate.receiveShadow = true;
-        this.scene.add(plate);
+        this.scene.add(plate, s.target);
+        this.tuer = new T.InstancedMesh(
+            new T.CylinderGeometry(0.16, 0.2, 0.012, 7),
+            new T.MeshLambertMaterial({ color: '#7fb257' }),
+            TUER
+        );
+        this.tuer.frustumCulled = false;
+        this.tuer.receiveShadow = true;
+        this.scene.add(this.tuer);
         this.folk = new Folk(this.scene, false, true);
     }
     vis(gruppe: string) {
@@ -103,8 +118,8 @@ export class Visning {
         const ut = this.naer ? Math.max(3.3, 5.4 / f) : Math.max(7.2, 11.8 / f),
             x = this.naer ? -1.28 : 0,
             ned = this.naer ? 0.28 : 0;
-        k.position.set(x, 1.15 + ned * 1.4, ut);
-        k.lookAt(x, 1.06 + ned, 0);
+        k.position.set(this.her.x + x, 1.15 + ned * 1.4, this.her.z + ut);
+        k.lookAt(this.her.x + x, 1.06 + ned, this.her.z);
         k.updateProjectionMatrix();
     }
     steg(dt: number) {
@@ -112,26 +127,29 @@ export class Visning {
         felles.tid.value += dt;
         const c = Math.cos(this.vend),
             s = Math.sin(this.vend);
+        const vil = this.handling === 'gaa' ? 0.4 : this.handling === 'lop' ? 1 : 0;
+        this.fart += (vil * 6 - this.fart) * Math.min(1, dt * 9);
+        this.flytt(s * this.fart * dt, c * this.fart * dt);
         this.figurer.forEach((f, i) => {
             const x = (i - 1.5) * 1.28,
                 z = i === 1 || i === 2 ? 0.12 : -0.1,
                 h = this.handling;
-            f.x = x;
-            f.z = z;
             f.r = f.vilR = Math.atan2(s, c);
-            const vil = h === 'gaa' ? 0.45 : h === 'lop' ? 1 : 0;
-            f.fart += (vil - f.fart) * Math.min(1, dt * 6);
-            f.fase += dt * (h === 'gaa' ? 6.2 : 11) * (f.fart > 0.03 ? 1 : 0);
+            f.fart += (vil - f.fart) * Math.min(1, dt * 9);
+            f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.03 ? 1 : 0);
+            // De flytter seg på ordentlig, og kameraet følger med.
+            f.x = x + this.her.x;
+            f.z = z + this.her.z;
             f.gjor = h === 'vinke' ? 'vinke' : null;
             f.holder = h === 'slaa' && f.utstyr ? 'sverd' : null;
             if (h === 'slaa' && f.utstyr) {
-                f.slag = f.slag < 0 ? 0 : f.slag + dt / 0.62;
+                f.slag = f.slag < 0 ? 0 : f.slag + dt / 0.5;
                 if (f.slag > 1.25) {
                     f.slag = 0;
                     f.kombo = (f.kombo % 3) + 1;
                 }
             } else f.slag = -1;
-            const u = (this.t * 1.15 + i * 0.13) % 1.5;
+            const u = (this.t + i * 0.13) % 1.6;
             f.luft = h === 'hopp' && u < 0.75 ? 1 : 0;
             f.y = f.luft ? Math.sin((u / 0.75) * Math.PI) * 0.85 : 0;
             f.vy = f.luft ? Math.cos((u / 0.75) * Math.PI) * 4 : 0;
@@ -141,6 +159,30 @@ export class Visning {
         for (const f of this.figurer) folk.tegn(f.slag > 1 ? { ...f, slag: -1 } : f);
         folk.ferdig();
         this.tegner.render(this.scene, this.kamera);
+    }
+    /** Flytter kameraet, sola og bakken dit figurene går. */
+    private flytt(dx: number, dz: number) {
+        const { her } = this;
+        her.x += dx;
+        her.z += dz;
+        this.kamera.position.x += dx;
+        this.kamera.position.z += dz;
+        this.sol.position.set(her.x + 4, 7.5, her.z + 6);
+        this.sol.target.position.copy(her);
+        this.plate.position.set(her.x, -0.11, her.z);
+        // De samme tuene brukes om igjen: de som havner bak, dukker opp foran.
+        const m = new T.Matrix4(),
+            rundt = (n: number, midt: number) => midt + ((((n - midt + 9) % 18) + 18) % 18) - 9;
+        for (let i = 0; i < TUER; i++) {
+            const k = 0.5 + rutetall(i, 3, 1) * 0.8;
+            m.makeScale(k, 1, k * 0.8).setPosition(
+                rundt(rutetall(i, 1, 1) * 18, her.x),
+                0.006,
+                rundt(rutetall(i, 2, 1) * 18, her.z)
+            );
+            this.tuer.setMatrixAt(i, m);
+        }
+        this.tuer.instanceMatrix.needsUpdate = true;
     }
     /** Trekanter og tegnekall for figurene, uten bakken. */
     tall() {

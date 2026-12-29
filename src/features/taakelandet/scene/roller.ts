@@ -5,7 +5,8 @@ import * as T from 'three';
 import { bland } from '../regler/tall';
 import type { Bygg } from './bygg';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
-import type { Stilling, Utseende } from './figur';
+import type { Utseende } from './figur';
+import type { Stilling } from './stilling';
 
 export type Rolle =
     | 'marked'
