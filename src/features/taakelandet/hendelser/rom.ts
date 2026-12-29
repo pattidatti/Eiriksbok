@@ -58,6 +58,8 @@ export class Rom {
     tid = 0;
     /** Så nær eleven har vært. */
     naermest = 1e9;
+    /** Sist gang eleven var nær, i sekunder ut i scenen. */
+    sistNaer = 0;
     folk: Figur[] = [];
     dyr: Dyr[] = [];
     kryp: Kryp[] = [];

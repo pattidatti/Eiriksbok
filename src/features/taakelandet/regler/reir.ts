@@ -5,12 +5,15 @@ import {
     DALGROTTA,
     LAND,
     STED,
+    bakke,
     elvVed,
     hoyde,
     landsdel,
+    vannflate,
     veiVed,
     type Land,
 } from './kart';
+import { funnIVeien } from './funn';
 import { nyttKryp, type Dyr, type Kryp } from './kryp';
 import { rutetall } from './tall';
 
@@ -47,6 +50,13 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
         return null;
     if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 46)) return null;
+    // Ikke ute i en dam, og ikke oppå noe annet som står der.
+    for (let k = 0; k < 6; k++) {
+        const u = x + Math.sin(k * 1.047) * 6,
+            w = z + Math.cos(k * 1.047) * 6;
+        if (vannflate(u, w) > bakke(u, w) - 0.3) return null;
+    }
+    if (funnIVeien(x, z, 7)) return null;
     const [dyr, a, c] = b.hvem[rutetall(i, j, 24) < 0.6 ? 0 : 1];
     return {
         x,

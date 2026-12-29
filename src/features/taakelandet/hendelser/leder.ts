@@ -30,6 +30,8 @@ export type Scene = {
     plass: number;
     /** Hvor langt foran eleven den settes, fra og til. */
     langt: [number, number];
+    /** Er eleven nærmere enn dette, er den med på det. 27 meter om ingenting er sagt. */
+    nok?: number;
     lag: (r: Rom) => Spilling | null;
 };
 const SCENER: Record<string, Scene> = {
@@ -256,20 +258,22 @@ export class Leder {
                 d = rom.naer(p.x, p.z);
             rom.tid += dt;
             rom.naermest = Math.min(rom.naermest, d);
+            if (d < (SCENER[k.id].nok ?? 27)) rom.sistNaer = rom.tid;
             this.sist = { x: p.x, z: p.z, r: d };
             // Overtar tjeneren monstrene midt i en scene, er den over.
             const brutt = !!k.monstre && !!s.nett?.styrt,
                 gikk =
                     d > 105 ||
                     (rom.tid > 12 && d > 68 && rom.naermest < 34) ||
-                    (rom.tid > 75 && rom.naermest > 26) ||
+                    // Eleven bryr seg ikke om det, eller er ferdig med det. Da er det plass til noe nytt.
+                    (rom.tid > 42 && rom.tid - rom.sistNaer > 28) ||
                     rom.tid > 300;
             if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
         } else {
             // Lengre mellom hendelsene så lenge eleven leter etter et sted å bo.
             const q = this.situasjon(),
                 k =
-                    this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.5, q, ute) ??
+                    this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.75, q, ute) ??
                     (ute && this.morke > TRAPP.folger ? this.natta(q) : null);
             if (k && !this.spill(k.id)) this.regissor.ikkePlass(k);
         }

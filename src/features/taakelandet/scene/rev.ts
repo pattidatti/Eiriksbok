@@ -127,7 +127,7 @@ export class Rev {
             return;
         }
         if (ferdig && (igjen < 14 || a < 30)) {
-            if (!this.framme || this.sint < 90) {
+            if (this.sint < 90) {
                 this.sint = 100;
                 gjor(s.sp, 'rev');
                 s.effekter.sprut(this.x, this.y + 1.1, this.z, 8, ['#ffd98a', '#ff8fa8'], {
