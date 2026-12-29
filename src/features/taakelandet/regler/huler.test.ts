@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ANTALLROM, PORTEN, beboere, hvilerom, inne, lagHule, nedgang, seerI } from './hule';
 import { HULER, huletall, smaahule } from './huler';
 import { bakke, vannflate } from './kart';
-import { ARTER, saarbar, skad, stegKryp, type Kryp, type Treff } from './kryp';
+import { LISTEFART, URO, ARTER, saarbar, skad, stegKryp, type Kryp, type Treff } from './kryp';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig } from './tall';
 import { hvorforIkke } from './teig';
@@ -146,7 +146,7 @@ describe('porten til Haugkallen', () => {
 describe('Snorkehaugen', () => {
     const sted = HULER.find((q) => q.id === 'snork')!,
         troll = () => beboere(lagHule(huletall(sted, 20820))).find((k) => k.dyr === 'troll')!,
-        steg = (k: Kryp, avstand: number, sek: number) => {
+        steg = (k: Kryp, avstand: number, sek: number, fart = 0) => {
             const h: Treff[] = [];
             for (let i = 0; i < sek * 20; i++)
                 stegKryp(
@@ -155,7 +155,15 @@ describe('Snorkehaugen', () => {
                     {
                         stoffer: new Stoffer(() => false),
                         mal: [
-                            { id: 1, x: k.x + avstand, z: k.z, r: 0.4, ute: false, skjult: false },
+                            {
+                                id: 1,
+                                x: k.x + avstand,
+                                z: k.z,
+                                r: 0.4,
+                                ute: false,
+                                skjult: false,
+                                fart,
+                            },
                         ],
                         r: lagTilfeldig(1),
                         kolliderer: () => {},
@@ -170,15 +178,46 @@ describe('Snorkehaugen', () => {
         expect(Math.hypot(sted.x, sted.z)).toBeLessThan(130);
         expect(sted.hvem.at(-1)).toEqual([['troll', 1]]);
     });
-    it('har et ungt troll som sover til du har stått for lenge ved det', () => {
+    it('har et ungt troll som sover til du løper for nær', () => {
         const k = troll();
         expect(k.sover).toBe(true);
         expect(k.maks).toBeLessThan(ARTER.troll.liv);
         expect(k.styrke).toBeLessThan(0.8);
-        steg(k, 14, 20);
+        steg(k, 14, 20, 6.3);
         expect(k.sover).toBe(true);
-        expect(steg(k, 3, 3).some((q) => q.slag === 'oppdaget')).toBe(true);
+        // Du kan stå helt inntil, og gå sakte, så lenge du vil.
+        steg(k, 3, 20);
+        steg(k, 5, 20, LISTEFART - 0.2);
+        expect(k.sover).toBe(true);
+        expect(steg(k, 5, 1.5, 6.3).some((q) => q.slag === 'oppdaget')).toBe(true);
         expect(k.sover).toBe(false);
+    });
+    it('trollet grynter før det våkner, så du rekker å stå stille', () => {
+        // Rett på: det grynter mens du er langt unna, og våkner før du er framme.
+        const rett = (stopp: boolean) => {
+            const k = troll();
+            let d = 16,
+                grynt = 0,
+                venter = 0;
+            for (let t = 0; t < 30 && d > 3 && k.sover; t += 1 / 20) {
+                if (stopp && !venter && k.teller > URO.grynt) venter = 1.5;
+                // Det tar et halvt sekund før du reagerer.
+                const gaar = !venter || venter > 1;
+                venter = Math.max(0, venter - 1 / 20);
+                if (gaar) d -= 6.3 / 20;
+                steg(k, d, 1 / 20, gaar ? 6.3 : 0);
+                if (!grynt && k.teller > URO.grynt) grynt = d;
+            }
+            return { d, grynt, sover: k.sover };
+        };
+        const a = rett(false),
+            b = rett(true);
+        expect(a.sover).toBe(false);
+        expect(a.grynt).toBeGreaterThan(7);
+        expect(a.d).toBeGreaterThan(3.4);
+        // Den som stopper hver gang det grynter, kommer helt fram.
+        expect(b.sover).toBe(true);
+        expect(b.d).toBeLessThan(3.1);
     });
     it('gir deg et ekstra hardt første slag når trollet sover', () => {
         const k = troll(),

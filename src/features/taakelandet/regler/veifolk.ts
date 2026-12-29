@@ -17,6 +17,13 @@ export type Veipost = {
     r: number;
     fro: number;
 };
+/** Folk som gjør seg klare til Haugkallen, der eleven løper mellom byen, Solbakken og Dalgrotta. Se
+ * hendelser/kongeveien.ts. */
+export const KONGEVEIEN = {
+    konge: { x: 304, z: -186, r: -1.07 },
+    krukker: { x: 265, z: 80, r: -0.24 },
+    leir: { x: 177, z: -101, r: -2.1 },
+};
 /** Meter mellom dem, fra og til. */
 const LANGT: [number, number] = [120, 210];
 let poster: Veipost[] | null = null;

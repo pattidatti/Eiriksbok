@@ -29,7 +29,14 @@ const treet: Scene['lag'] = (r) => {
     const stokk = r.legg('stokk', r.x, r.z, { r: v, vis: 0 }),
         f = r.person('snekker', r.x + Math.sin(v) * 0.9, r.z + Math.cos(v) * 0.9, v);
     f.ned = 1;
+    const lx = f.x + Math.cos(v) * 0.9,
+        lz = f.z - Math.sin(v) * 0.9;
+    // Lykta henger på staven i bakken ved siden av, så den synes over stokken og greinene.
+    const ly = bakke(lx, lz) + 2.1;
+    r.legg('stav', lx, lz, { r: v });
+    r.legg('lanterne', lx + Math.sin(v) * 0.42, lz + Math.cos(v) * 0.42, { s: 2, y: ly - 0.42 });
     let rop = 2.4,
+        sist = r.naer(),
         loft = 0,
         fri = 0,
         hakk = false;
@@ -66,18 +73,26 @@ const treet: Scene['lag'] = (r) => {
             if (slaar && !hakk) r.velg('loft');
             hakk = slaar;
             if ((rop -= dt) < 0) {
-                rop = 5 + r.R() * 3;
-                r.lyd('rop', f.x, f.z, 1, 110);
-                r.si(
-                    f,
-                    velg(['Hjelp! Her!', 'Jeg sitter fast!', 'Er det noen der?'], r.R),
-                    2.4,
-                    1.5
-                );
+                // Ropene sier om du går riktig vei: «Ja!» når du kommer nærmere, «Nei!» når du går feil.
+                const d = r.naer(),
+                    l =
+                        d < 9
+                            ? ['Her nede! Løft stokken!', 'Under stokken! Løft!']
+                            : d < sist - 4
+                              ? ['Ja! Den veien!', 'Jeg hører deg! Kom!']
+                              : d > sist + 4
+                                ? ['Nei! Andre veien!', 'Ikke gå! Her borte!']
+                                : ['Hjelp! Her!', 'Jeg sitter fast!', 'Ser du lykta mi?'];
+                sist = d;
+                rop = d < 60 ? 4.4 : 7;
+                r.rop(f, velg(l), 3.2, 3.1);
             }
             return false;
         },
         valg: hjelp,
+        tegn() {
+            if (!fri) r.blinklykt(lx + Math.sin(v) * 0.42, ly, lz + Math.cos(v) * 0.42);
+        },
         bruk: () =>
             !fri && r.naer() < 3 ? { tekst: 'Løft stokken', gjor: () => r.velg('loft') } : null,
     };
@@ -203,12 +218,17 @@ const PRIS = 12,
             langs = veiretning(m),
             f = r.person('kusk', r.x + 1.6, r.z, langs),
             [vx, vz] = [r.x - Math.sin(langs) * 1.4, r.z - Math.cos(langs) * 1.4];
+        // Lykta henger på vogna.
+        const lx = vx + Math.cos(langs) * 1.1,
+            lz = vz - Math.sin(langs) * 1.1,
+            ly = bakke(vx, vz) + 1.7;
         r.legg('vogn', vx, vz, { r: langs, rz: 0.13 });
         r.legg('kasse', r.x + Math.cos(langs) * 2.1, r.z - Math.sin(langs) * 2.1, {
             r: 1,
             rx: 1.57,
             s: 0.85,
         });
+        r.legg('lanterne', lx, lz, { s: 1.7, y: ly });
         r.legg('tonne', r.x - Math.cos(langs) * 2.6, r.z + Math.sin(langs) * 1.6, { r: 2 });
         let liv = 60,
             takket = false,
@@ -266,14 +286,16 @@ const PRIS = 12,
                 f.kvetsj = Math.max(f.kvetsj, 0.12);
                 if ((rop -= dt) < 0) {
                     rop = 3.4 + r.R() * 2;
-                    r.lyd('rop', f.x, f.z, 1, 130);
-                    r.si(
+                    r.rop(
                         f,
-                        velg(['Hjelp! Tyver!', 'Slipp lasset mitt!', 'Noen! Vær så snill!'], r.R),
-                        2.2
+                        velg(['Hjelp! Tyver!', 'Slipp lasset mitt!', 'Her borte! Hjelp!']),
+                        2.4
                     );
                 }
                 return false;
+            },
+            tegn() {
+                if (slutt !== 2) r.blinklykt(lx, ly + 0.2, lz);
             },
             valg(_, meg) {
                 if (meg) s.sp.penger -= PRIS;
@@ -402,9 +424,9 @@ const vandreren: Scene['lag'] = (r) => {
 };
 
 export const FOLKESCENER: Record<string, Scene> = {
-    treet: { plass: 4, langt: [44, 60], lag: treet },
+    treet: { plass: 4, langt: [32, 46], roper: true, lag: treet },
     baalet: { plass: 4, langt: [38, 54], lag: baalet },
-    overfallet: { plass: 5, langt: [44, 62], lag: overfallet },
+    overfallet: { plass: 5, langt: [38, 54], roper: true, lag: overfallet },
     kramkaren: { plass: 4, langt: [36, 52], lag: kramkaren },
     vandreren: { plass: 3, langt: [34, 48], lag: vandreren },
 };
