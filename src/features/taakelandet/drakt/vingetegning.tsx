@@ -28,7 +28,8 @@ const linje = (p: number[][]) => `M${p.map(([x, y]) => `${x} ${y}`).join('L')}`,
             ...rad(12, (t) => duk(b + (a - b) * t, 1)),
         ])}Z`,
     HELE = felt(0, 1),
-    STRIPER = [felt(0.31, 0.36), felt(0.64, 0.69), felt(0.13, 0.17), felt(0.83, 0.87)],
+    GULE = [felt(0.278, 0.333), felt(0.667, 0.722)],
+    LYSE = [felt(0.111, 0.167), felt(0.444, 0.556), felt(0.833, 0.889)],
     FORKANT = linje(rad(24, (t) => duk(t, 0))),
     RIBBER = [0.06, 0.2, 0.35, 0.5, 0.65, 0.8, 0.94].map((u) =>
         linje([duk(u, 0), duk(u, 0.5), duk(u, 1)])
@@ -60,10 +61,13 @@ const NOTATER = [
 export const Vingetegning = ({
     har,
     naa,
+    farge,
 }: {
     har: { ramma: boolean; duken: boolean; fjaer: boolean };
     /** Delen dere holder på med. */
     naa: string | null;
+    /** Fargen din. Den er på duken også. */
+    farge: string;
 }) => {
     const k = (d: 'ramma' | 'duken' | 'fjaer') => (har[d] ? 'har' : naa === d ? 'naa' : '');
     return (
@@ -74,8 +78,9 @@ export const Vingetegning = ({
             aria-label="Tegning av vingen din"
         >
             <g className={`duken ${k('duken')}`}>
-                <path d={HELE} className="flate" />
-                {har.duken && STRIPER.map((d) => <path key={d} d={d} className="stripe" />)}
+                {har.duken && <path d={HELE} style={{ fill: farge }} />}
+                {har.duken && LYSE.map((d) => <path key={d} d={d} className="lys" />)}
+                {har.duken && GULE.map((d) => <path key={d} d={d} className="gul" />)}
                 <path d={HELE} className="strek" />
             </g>
             <g className={`ramma ${k('ramma')}`}>

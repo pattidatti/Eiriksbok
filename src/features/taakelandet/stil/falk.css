@@ -41,10 +41,10 @@
     stroke-width: 2;
     animation: taake-tegnes 1.6s linear infinite;
 }
-.taake-vingetegning .duken.har .flate {
+.taake-vingetegning .duken .lys {
     fill: #fffaf0;
 }
-.taake-vingetegning .duken.har .stripe {
+.taake-vingetegning .duken .gul {
     fill: #f2bd45;
 }
 .taake-vingetegning .fjaer.har .flate {

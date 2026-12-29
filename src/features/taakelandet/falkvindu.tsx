@@ -89,7 +89,11 @@ export const Falkvindu = ({ s, ikon }: Felles) => {
     return (
         <Ramme s={s} tittel="Glidevingen din" hvem="falk" sier={sier(s)} bred>
             <div className="taake-falk">
-                <Vingetegning har={har} naa={d} />
+                <Vingetegning
+                    har={har}
+                    naa={d}
+                    farge={(s.jeg.f.kappe ?? s.jeg.f.kjole).getStyle()}
+                />
                 <div className="plan">
                     <ol>
                         {[...DELENE, 'prove' as const].map((q, i) => {

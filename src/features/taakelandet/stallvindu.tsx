@@ -159,7 +159,7 @@ const Salen = ({ s, ikon }: Felles) => {
                     )}
                 </p>
                 {laast ? (
-                    <Tegn n="laas" className="merke" />
+                    <Tegn n="laas" className="laast" />
                 ) : (
                     <button
                         type="button"

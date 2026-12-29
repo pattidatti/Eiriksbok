@@ -143,7 +143,7 @@
     margin-top: 0.5em;
 }
 .taake-stall .taake-hylle section > div {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
 }
 .taake-salen > div {
     display: flex !important;
@@ -193,7 +193,9 @@
 .taake-salen .trengs .mangler {
     color: var(--rod);
 }
-.taake-salen .merke {
+.taake-stall .taake-salen > div > .laast {
+    position: static;
+    flex: none;
     width: 1.8em;
     height: 1.8em;
     color: var(--blekklys);
