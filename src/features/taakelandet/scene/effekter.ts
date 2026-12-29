@@ -4,7 +4,7 @@ import * as T from 'three';
 import { ARTER, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { klem, rutetall } from '../regler/tall';
-import { TING, type Krukke, type Tingen } from '../regler/ting';
+import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
 import { Mange, egneFarger, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
@@ -332,7 +332,16 @@ export class Effekter {
         });
     }
     /** Buen etter våpenet. `vei` 1 er fra høyre, 2 fra venstre, 3 ovenfra og 4 hele veien rundt. */
-    slagbue(x: number, y: number, z: number, r: number, stor: number, vei: number) {
+    slagbue(
+        x: number,
+        y: number,
+        z: number,
+        r: number,
+        stor: number,
+        vei: number,
+        /** Trinnet på våpenet. Buen har den samme fargen som det. */
+        vaapen = 0
+    ) {
         const b = this.bue,
             u = b.material.uniforms;
         b.position.set(x, y + (vei === 3 ? 0.25 : 0), z);
@@ -346,7 +355,7 @@ export class Effekter {
         u.spenn.value = vei === 4 ? 6.283 : vei === 3 ? 2.7 : 2.75;
         u.midt.value = vei === 3 ? 0.55 : 0;
         u.vei.value = vei === 1 || vei === 4 ? 1 : -1;
-        u.farge.value.set(vei > 2 ? '#ffb23f' : '#8fd0ff');
+        u.farge.value.set(VAAPEN[vaapen].bue);
         b.visible = true;
         this.buetid = BUETID;
     }

@@ -1,0 +1,340 @@
+/* Papirdukka: figuren i midten, og plassene til utstyret på hver side. */
+.taake-kledd {
+    display: grid;
+    gap: 0.4em;
+}
+.taake-dukke {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr) 4.5em;
+    align-items: center;
+    margin-top: -0.1em;
+    gap: 0.2em;
+}
+.taake-dukke figure {
+    position: relative;
+    height: 22em;
+    margin: -2.4em 0 0;
+}
+.taake-dukke canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.taake-dukke canvas.klar {
+    opacity: 1;
+}
+.taake-dukke ul {
+    display: grid;
+    gap: 0.55em;
+}
+.taake-dukke .taake-rute {
+    --farge: #a08a5e;
+    width: 4.5em;
+    height: 4.5em;
+    transition: transform 0.12s;
+}
+/* Bunnen har fargen til metallet, så du ser med én gang hva som er finest. */
+.trinn1.trinn1 {
+    --farge: #a9835a;
+}
+.trinn2.trinn2 {
+    --farge: #b8683a;
+}
+.trinn3.trinn3 {
+    --farge: #6d7f99;
+}
+.trinn4.trinn4 {
+    --farge: #c9551f;
+}
+.trinn5.trinn5 {
+    --farge: #3f7fc4;
+}
+.taake-dukke .skygge {
+    --farge: #a08a5e55;
+}
+.taake-dukke .skygge img {
+    filter: brightness(0);
+    opacity: 0.3;
+}
+.taake-vindu .taake-dukke .valgt {
+    border-image: var(--rammerod) 16% / 0.7em;
+    transform: scale(1.05);
+}
+@media (hover: hover) {
+    .taake-dukke button.taake-rute:hover {
+        transform: scale(1.04);
+    }
+}
+/* Du har alt som trengs til det neste. */
+.taake-dukke .kan {
+    position: absolute;
+    top: -0.35em;
+    right: -0.35em;
+    width: 1.05em;
+    height: 1.05em;
+    border: 0.17em solid var(--papirlys);
+    border-radius: 50%;
+    background: #d99a1c;
+    box-shadow: 0 0 0.7em #e9ab2acc;
+    animation: taake-kan 1.5s ease-in-out infinite alternate;
+}
+@keyframes taake-kan {
+    from {
+        scale: 0.86;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-dukke .kan {
+        animation: none;
+    }
+}
+.taake-om {
+    display: grid;
+    align-content: start;
+    gap: 0.4em;
+    min-height: 8.4em;
+    line-height: 1.22;
+}
+.taake-om .har {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.7em;
+    margin: 0;
+}
+.taake-om strong {
+    color: var(--rod);
+    font-size: 1.18em;
+    font-weight: 900;
+}
+.taake-vindu .taake-om .har button.liten {
+    min-height: 0;
+    margin-left: auto;
+    padding: 0.25em 0.8em;
+}
+.taake-om .neste {
+    display: grid;
+    grid-template-columns: 4.4em 1fr;
+    align-items: center;
+    gap: 0.8em;
+    padding-top: 0.4em;
+    border-top: 1px solid #2a1c1833;
+}
+.taake-om .har + .neste {
+    margin-top: 0;
+}
+.taake-om .neste:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+.taake-om .neste > img {
+    width: 100%;
+}
+.taake-om .neste div > span {
+    display: block;
+}
+.taake-om .neste div > .gir {
+    display: inline;
+    margin-left: 0.6em;
+}
+.taake-om .neste div > .trengs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1em 0.9em;
+    margin-top: 0.1em;
+}
+.taake-om .trengs span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    font-weight: 900;
+}
+.taake-om .trengs img {
+    width: 1.8em;
+    height: 1.8em;
+}
+.taake-om .trengs .har {
+    color: #4b6b2c;
+}
+.taake-om .trengs .mangler {
+    color: var(--rod);
+}
+.taake-om .laast {
+    color: var(--blekklys);
+}
+.taake .gir {
+    color: #4b6b2c;
+    font-weight: 700;
+}
+@media (max-width: 760px) {
+    .taake-om .neste div > .gir {
+        display: block;
+        margin-left: 0;
+    }
+    .taake-dukke {
+        grid-template-columns: 3.7em minmax(0, 1fr) 3.7em;
+    }
+    .taake-dukke .taake-rute {
+        width: 3.7em;
+        height: 3.7em;
+    }
+    .taake-dukke figure {
+        height: 17em;
+        margin-inline: -0.6em;
+    }
+    .taake-dukke ul {
+        gap: 0.45em;
+    }
+}
+@media (max-width: 520px) {
+    .taake-dukke {
+        grid-template-columns: 4.4em minmax(0, 1fr) 4.4em;
+    }
+    /* En finger trenger 44 piksler. */
+    .taake-dukke .taake-rute {
+        width: max(4.4em, 46px);
+        height: max(4.4em, 46px);
+    }
+    .taake-dukke figure {
+        height: 19em;
+        margin-inline: 0;
+    }
+    .taake-om {
+        min-height: 9em;
+    }
+}
+@media (max-height: 480px) {
+    .taake-dukke figure {
+        height: 13.5em;
+    }
+    .taake-dukke .taake-rute {
+        width: 3em;
+        height: 3em;
+    }
+    .taake-dukke {
+        grid-template-columns: 3em minmax(0, 1fr) 3em;
+    }
+    .taake-dukke ul {
+        gap: 0.25em;
+    }
+}
+
+/* Trykk på figuren, så snur den seg. */
+.taake-vindu .taake-figur {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.taake-figur > svg {
+    position: absolute;
+    right: 12%;
+    bottom: 0.4em;
+    width: 1.5em;
+    height: 1.5em;
+    color: var(--blekklys);
+    opacity: 0.65;
+}
+/* ---------- å se på en annen ---------- */
+.taake-annen {
+    grid-template-columns: 1fr 1fr;
+}
+.taake-annen figure {
+    position: relative;
+    height: 30em;
+    margin: -1em 0 0;
+}
+.taake-annen canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.taake-annen canvas.klar {
+    opacity: 1;
+}
+.taake-annen .sett {
+    margin: 0 0 0.7em;
+}
+.taake-annen .sett strong {
+    display: block;
+    color: var(--rod);
+    font-size: 1.25em;
+}
+.taake-har {
+    display: grid;
+    gap: 0.45em;
+    margin-bottom: 0.9em;
+}
+.taake-vindu .taake-har button {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    width: 100%;
+    text-align: left;
+}
+.taake-har .taake-rute {
+    flex: none;
+    width: 3.6em;
+    height: 3.6em;
+}
+.taake-har strong,
+.taake-har small {
+    display: block;
+    line-height: 1.2;
+}
+.taake-har strong {
+    font-size: 1.14em;
+    font-weight: 900;
+}
+.taake-har small {
+    color: var(--blekklys);
+    font-size: 1em;
+}
+.taake-har .valgt strong {
+    color: var(--rod);
+}
+.taake-annen .stas {
+    margin: 0 0 0.9em;
+}
+@media (max-width: 760px) {
+    .taake-to.taake-annen {
+        grid-template-columns: 0.9fr 1fr;
+    }
+    .taake-annen figure {
+        height: 24em;
+    }
+}
+@media (max-width: 520px) {
+    .taake-to.taake-annen {
+        grid-template-columns: 1fr;
+    }
+    .taake-annen figure {
+        height: 20em;
+    }
+}
+@media (max-height: 480px) {
+    .taake-annen figure {
+        height: 17em;
+    }
+    .taake-har .taake-rute {
+        width: 2.8em;
+        height: 2.8em;
+    }
+}
+/* På benkene: det nye mot det du har. */
+.taake .taake-oppskrifter .om > .gir {
+    display: block;
+    color: #4b6b2c;
+}
+/* Tegningene blir til de første sekundene. Til da er plassen tom, ikke et knust bilde. */
+.taake img:not([src]) {
+    visibility: hidden;
+}

@@ -12,6 +12,7 @@ import {
     type Provested,
 } from './prover';
 import { STED } from './kart';
+import { HENT } from './natur';
 import { niva, type Spiller } from './spiller';
 import {
     FERDIGHET,
@@ -119,9 +120,12 @@ const mot = (s: Spiller, t: Tingen, n: number, dybde = 0): Skritt | null => {
         );
     const [tekst, sted] = KILDE[t] ?? [TING[t].navn, undefined];
     // Malm som er for hard, krever bedre hakke først.
-    const hakke = t === 'jern' || t === 'iskrystall' ? 2 : /varme|stjerne/.test(t) ? 3 : 0;
+    const malm = Object.values(HENT).find(
+            (h) => h?.redskap === 'hakke' && h.ut.some(([u]) => u === t)
+        ),
+        hakke = malm?.trinn ?? 0,
+        flink = malm?.niva ?? 0;
     if (s.utstyr.hakke < hakke) return utstyret(s, 'hakke', hakke, dybde + 1);
-    const flink = { jern: 12, iskrystall: 8, varmestein: 28, stjernemalm: 40 }[t as string] ?? 0;
     if (niva(s, 'grave') < flink) return oving(s, 'grave', flink, dybde);
     return { ikon: t, tekst, sted, har, av: n };
 };

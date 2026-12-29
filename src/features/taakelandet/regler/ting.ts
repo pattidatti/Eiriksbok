@@ -110,21 +110,22 @@ export type Utstyr = {
 export const TOMT: Utstyr = { vaapen: 0, oks: 0, hakke: 0, klaer: 0, hjelm: 0, skjold: 0, sekk: 0 };
 /** Fargen på hvert trinn: metallet i sverd, økser, hjelmer og skjold. */
 export const METALL = ['#ffffff', '#8f93a5', '#e08a4e', '#c9d2e0', '#ff8a3c', '#9fe0ff'] as const;
+/** `bue` er fargen på lyset som følger våpenet når du slår. */
 export const VAAPEN = [
-    { navn: 'Bare nevene', kraft: 2.5, metall: '#ffffff' },
-    { navn: 'Klubbe', kraft: 6, metall: '#a87443' },
-    { navn: 'Kobbersverd', kraft: 8, metall: METALL[2] },
-    { navn: 'Jernsverd', kraft: 10, metall: METALL[3] },
-    { navn: 'Glosverd', kraft: 11, metall: METALL[4] },
-    { navn: 'Stjernesverd', kraft: 12, metall: METALL[5] },
+    { navn: 'Bare nevene', kraft: 2.5, metall: '#ffffff', bue: '#e9e4f5' },
+    { navn: 'Klubbe', kraft: 6, metall: '#a87443', bue: '#f3d9a8' },
+    { navn: 'Kobbersverd', kraft: 8, metall: METALL[2], bue: '#ffa45c' },
+    { navn: 'Jernsverd', kraft: 10, metall: METALL[3], bue: '#cfe0ff' },
+    { navn: 'Glosverd', kraft: 11.2, metall: METALL[4], bue: '#ff6a1f' },
+    { navn: 'Stjernesverd', kraft: 12.3, metall: METALL[5], bue: '#6fd0ff' },
 ];
 export const REDSKAP = [
     { navn: 'ingenting', kraft: 0, metall: METALL[0] },
     { navn: 'stein', kraft: 1, metall: METALL[1] },
     { navn: 'kobber', kraft: 1.6, metall: METALL[2] },
     { navn: 'jern', kraft: 2.4, metall: METALL[3] },
-    { navn: 'glo', kraft: 2.9, metall: METALL[4] },
-    { navn: 'stjerne', kraft: 3.5, metall: METALL[5] },
+    { navn: 'glo', kraft: 3.1, metall: METALL[4] },
+    { navn: 'stjerne', kraft: 4, metall: METALL[5] },
 ];
 /** `vern` er hvor stor del av hvert slag det stopper. Klær, hjelm og skjold legges sammen. */
 export const KLAER = [
@@ -153,6 +154,9 @@ export const SKJOLD = [
 ];
 export const vernAv = (u: Utstyr) =>
     KLAER[u.klaer].vern + HJELM[u.hjelm].vern + SKJOLD[u.skjold].vern;
+/** Er klær, hjelm og skjold av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
+export const settet = (u: Utstyr): Trinn =>
+    u.klaer === u.hjelm && u.klaer === u.skjold ? u.klaer : 0;
 
 /* ---------- oppskrifter ---------- */
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -225,19 +229,19 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('skjold3',    'smie',        'smi',    22, 180, [['jernbarre', 4], ['tre', 4]], paa('skjold', 3)),
     o('klaer3',     'smie',        'smi',    24, 260, [['jernbarre', 7], ['skinn', 4]], paa('klaer', 3)),
     // Glo: metallet fra Ildlandet, som aldri blir kaldt.
-    o('sverdglo',   'smie',        'smi',    32, 320, [['varmestein', 6], ['jernbarre', 3]], paa('vaapen', 4)),
-    o('okseglo',    'smie',        'smi',    30, 260, [['varmestein', 4], ['jernbarre', 2]], paa('oks', 4)),
-    o('hakkeglo',   'smie',        'smi',    30, 260, [['varmestein', 4], ['jernbarre', 2]], paa('hakke', 4)),
-    o('hjelmglo',   'smie',        'smi',    34, 320, [['varmestein', 6], ['jernbarre', 3]], paa('hjelm', 4)),
-    o('skjoldglo',  'smie',        'smi',    36, 340, [['varmestein', 8], ['jernbarre', 4]], paa('skjold', 4)),
-    o('klaerglo',   'smie',        'smi',    38, 460, [['varmestein', 12], ['jernbarre', 6]], paa('klaer', 4)),
+    o('sverdglo',   'smie',        'smi',    27, 320, [['varmestein', 6], ['jernbarre', 3]], paa('vaapen', 4)),
+    o('okseglo',    'smie',        'smi',    26, 260, [['varmestein', 4], ['jernbarre', 2]], paa('oks', 4)),
+    o('hakkeglo',   'smie',        'smi',    26, 260, [['varmestein', 4], ['jernbarre', 2]], paa('hakke', 4)),
+    o('hjelmglo',   'smie',        'smi',    28, 320, [['varmestein', 6], ['jernbarre', 3]], paa('hjelm', 4)),
+    o('skjoldglo',  'smie',        'smi',    29, 340, [['varmestein', 8], ['jernbarre', 4]], paa('skjold', 4)),
+    o('klaerglo',   'smie',        'smi',    30, 460, [['varmestein', 12], ['jernbarre', 6]], paa('klaer', 4)),
     // Stjerne: det fineste som finnes.
-    o('sverd3',     'smie',        'smi',    45, 500, [['stjernemalm', 4], ['jernbarre', 2]], paa('vaapen', 5)),
-    o('oksstjerne', 'smie',        'smi',    45, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('oks', 5)),
-    o('hakkestjerne', 'smie',      'smi',    45, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('hakke', 5)),
-    o('hjelmstjerne', 'smie',      'smi',    48, 520, [['stjernemalm', 5], ['jernbarre', 3]], paa('hjelm', 5)),
-    o('skjoldstjerne', 'smie',     'smi',    50, 560, [['stjernemalm', 6], ['jernbarre', 4]], paa('skjold', 5)),
-    o('klaerstjerne', 'smie',      'smi',    54, 800, [['stjernemalm', 10], ['jernbarre', 6]], paa('klaer', 5)),
+    o('sverd3',     'smie',        'smi',    34, 500, [['stjernemalm', 4], ['jernbarre', 2]], paa('vaapen', 5)),
+    o('oksstjerne', 'smie',        'smi',    33, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('oks', 5)),
+    o('hakkestjerne', 'smie',      'smi',    33, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('hakke', 5)),
+    o('hjelmstjerne', 'smie',      'smi',    35, 520, [['stjernemalm', 5], ['jernbarre', 3]], paa('hjelm', 5)),
+    o('skjoldstjerne', 'smie',     'smi',    36, 560, [['stjernemalm', 6], ['jernbarre', 4]], paa('skjold', 5)),
+    o('klaerstjerne', 'smie',      'smi',    37, 800, [['stjernemalm', 10], ['jernbarre', 6]], paa('klaer', 5)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),
     o('stek',       'gryte',       'koke',   1,  12, [['kjott', 1]], ting('stek')),

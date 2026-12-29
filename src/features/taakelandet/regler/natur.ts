@@ -421,7 +421,7 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         xp: 90,
         ut: [['varmestein', 2]],
         tilbake: 500,
-        niva: 28,
+        niva: 24,
         trinn: 3,
     },
     stjernemalm: {
@@ -432,7 +432,7 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         xp: 110,
         ut: [['stjernemalm', 1]],
         tilbake: 600,
-        niva: 40,
+        niva: 32,
         trinn: 3,
     },
     silke: {

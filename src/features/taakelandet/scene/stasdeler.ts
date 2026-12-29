@@ -2,17 +2,27 @@
 // så de bygges i en egen tråd mens spillet går.
 
 import * as T from 'three';
-import { TYNT, type Bygg } from './bygg';
+import { BLANK, GLOR, STJERNE, TYNT, type Bygg } from './bygg';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
+import { RUSTDELER, RUSTFLEST, RUSTSLAKK } from './rustning';
+import { SEKKDELER, SEKKFLEST } from './sekkene';
 import { HATTDELER, froTil } from './stashatter';
 import { KAPPEDELER, KAPPETALL, SLAKK } from './staskapper';
 import { TINGDELER } from './stasting';
+import { VAAPENDELER, VAAPENFLEST } from './vaapen';
 
-const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER, ...BYGGDELER } satisfies Record<
-    string,
-    () => Bygg
->;
+const DELER = {
+    ...HATTDELER,
+    ...KAPPEDELER,
+    ...TINGDELER,
+    ...BYGGDELER,
+    ...RUSTDELER,
+    ...VAAPENDELER,
+    ...SEKKDELER,
+} satisfies Record<string, () => Bygg>;
+/** Hvor mange trekanter en del av utstyret kan ha langt unna. Det er mange av dem på hver figur. */
+const FAA: Partial<Record<string, number>> = { ...RUSTFLEST, ...VAAPENFLEST, ...SEKKFLEST };
 /** Deler som finnes i venstre utgave: samme form, sett i speil. */
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
 export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
@@ -179,21 +189,27 @@ const heng = (g: T.BufferGeometry) => {
     }
     return g;
 };
-/** Hvor sterkt det som lyser, skinner midt på dagen også. */
-const GLOD = 0.62;
+/** Hvor sterkt det som lyser, skinner midt på dagen også. Glørne i ei glorustning er sterkest. */
+const GLOD = 0.62,
+    GLO = 1.35;
 /**
- * Hvor løst hvert punkt henger, 0 til 1, og lyset i det: over null er tynt tøy som sola skinner gjennom,
- * under null lyser av seg selv.
+ * Hvor løst hvert punkt henger, 0 til 1, og hva slags stoff det er: 1 er tynt tøy som sola skinner gjennom,
+ * 2 er blankt metall, 3 er stjernemetall, og under null lyser det av seg selv.
  */
+const STOFFET = (v: number) =>
+    v < -0.5
+        ? v === GLOR
+            ? -GLO
+            : -GLOD
+        : [TYNT, BLANK, STJERNE].findIndex((q) => Math.abs(v - q) < 1e-3) + 1;
 const duken = (k: Stasdel, g: T.BufferGeometry) => {
     const p = g.attributes.position,
         t = g.attributes.tint,
         l = new Float32Array(p.count * 2),
-        f = SLAKK[k];
+        f = SLAKK[k] ?? RUSTSLAKK[k];
     for (let i = 0; i < p.count; i++) {
-        const v = t.getX(i);
         if (f) l[i * 2] = f(p.getX(i), p.getY(i), p.getZ(i));
-        l[i * 2 + 1] = v < 0 ? -GLOD : Math.abs(v - TYNT) < 1e-3 ? 1 : 0;
+        l[i * 2 + 1] = STOFFET(t.getX(i));
     }
     g.setAttribute('duk', new T.BufferAttribute(l, 2));
     return g;
@@ -209,8 +225,15 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
     let g: T.BufferGeometry;
     if (k in SPEILET) g = speile(stasform(SPEILET[k as keyof typeof SPEILET], u));
     else if (u > 1) {
-        const [ting, vinge] = u === 2 ? [FLEST, VINGE] : [MINST, MINSTVINGE];
-        g = duken(k, forenkle(stasform(k, 1), VINGER.has(k) ? vinge : ting));
+        const [ting, vinge] = u === 2 ? [FLEST, VINGE] : [MINST, MINSTVINGE],
+            faa = FAA[k];
+        g = duken(
+            k,
+            forenkle(
+                stasform(k, 1),
+                VINGER.has(k) ? vinge : faa ? (u === 2 ? faa : Math.ceil(faa * 0.36)) : ting
+            )
+        );
     } else {
         froTil(k);
         GROV.paa = u === 1;
