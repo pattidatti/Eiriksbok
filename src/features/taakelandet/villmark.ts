@@ -97,6 +97,7 @@ export class Villmark {
         this.smaadyr.tegn();
         this.ting.tom();
         this.leder.tegn();
+        this.kjemper.spor((x, y, z, r, k) => this.ting.legg('trollspor', x, y, z, r, k));
         this.ting.ferdig();
     }
     dispose() {

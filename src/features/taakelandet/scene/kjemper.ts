@@ -157,6 +157,8 @@ export class Kjempekropp {
     private forstoff: T.Material | null = null;
     private boks = 9;
     private grunn: number | null = null;
+    private bred = 0;
+    private gamle = new Map<number, { x: number; y: number; z: number; r: number }>();
     constructor(k: Kjempe, til: T.Object3D) {
         this.k = k;
         const h = (this.hvile = KJEMPEMODELL[k.slag].hvile.map((p) => new T.Vector3(...p)));
@@ -224,8 +226,26 @@ export class Kjempekropp {
         this.sted.s = s;
         return p;
     }
+    /** Et spor den satte for `n` steg siden med foten på den ene siden. Regnes ut fra runden, så det
+     * ligger der også når du kommer etterpå. */
+    sporet(side: number, n: number) {
+        const nr = this.fot[side].nr - n,
+            id = nr * 2 + side;
+        let q = this.gamle.get(id);
+        if (!q) {
+            if (this.gamle.size > 120) this.gamle.clear();
+            const p = paaRunden(this.k, (nr - side * 0.5 + STAAR / 2) * this.k.steg * 2),
+                ut = side ? -this.bred : this.bred,
+                x = p.x + Math.cos(p.r) * ut,
+                z = p.z - Math.sin(p.r) * ut;
+            q = { x, y: bakke(x, z) + 0.07, z, r: p.r };
+            this.gamle.set(id, q);
+        }
+        return q;
+    }
     /** Føttene, og høyden på kroppen. Gir nummeret på føtter som nettopp traff bakken. */
     trinn(dt: number, bred: number, langs: number): Fot[] {
+        this.bred = bred;
         const { k, sted } = this,
             ned: Fot[] = [];
         let sum = 0;
@@ -664,6 +684,8 @@ export class Kjemper {
                 g: 13,
             }
         );
+        // Dyrene løper før den tråkker på dem.
+        if (tung > 0.3 && f.nr % 2) s.funn.dyr.skremAlle(f.x, f.z, 30);
         // Trærne skjelver, og fuglene som satt der, letter.
         let n = 0;
         for (const t of s.natur.naert(f.x, f.z, 15)) {
@@ -688,6 +710,19 @@ export class Kjemper {
         } else if (a < 13 && j.y < y + 2) {
             const k = (1 - a / 13) * 5;
             s.kropp.dytt(((j.x - f.x) / (a || 1)) * k, ((j.z - f.z) / (a || 1)) * k);
+        }
+    }
+    /** Fotsporene bak de to som går på to bein. Eleven kan følge dem. */
+    spor(legg: (x: number, y: number, z: number, r: number, s: number) => void) {
+        for (const q of this.liste) {
+            if (q.k.slag !== 'troll' && q.k.slag !== 'rise') continue;
+            if (this.avstand(q) > 210 || q.fot[0].nr < 0) continue;
+            for (let n = 0; n < 17; n++)
+                for (const side of [0, 1]) {
+                    const p = q.sporet(side, n);
+                    if (Math.hypot(p.x - this.s.jeg.x, p.z - this.s.jeg.z) < 90)
+                        legg(p.x, p.y, p.z, p.r, (q.k.slag === 'troll' ? 3.1 : 2.1) * (1 - n / 30));
+                }
         }
     }
     /** Fugler som letter fra trærne. Settes av den som har dyrene. */
