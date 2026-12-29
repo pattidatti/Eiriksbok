@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
-import { felles, stoff, kvalitet } from './bygg';
+import { felles, folkestoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
@@ -930,8 +930,8 @@ export class Folk {
     /** Klærne og tingene til dem som har en jobb. */
     private roller: Partial<Record<string, T.InstancedMesh>> = {};
     private til: T.Object3D;
-    private vanlig = stoff();
-    private tosidig = stoff({ side: T.DoubleSide });
+    private vanlig = folkestoff();
+    private tosidig = folkestoff({ side: T.DoubleSide });
     /** Bare til bildene i vinduene: ekstra glatte former, som kastes etterpå. */
     private glatt: boolean;
     constructor(til: T.Object3D, glatt = false) {

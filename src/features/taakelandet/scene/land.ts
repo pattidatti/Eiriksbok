@@ -296,12 +296,13 @@ const vannstoff = (elv: boolean) => {
  float strand = vDyp + kr.x * .5;
  vec3 vannF = mix(mix(vec3(.13, .74, .64), vec3(.02, .43, .56), smoothstep(.2, 2.6, vDyp)), vec3(.01, .15, .36), smoothstep(2., 9., vDyp));
  // Blondemønsteret i skummet følger cellene i støyen.
- float blonde = 1. - smoothstep(.02, .3, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.2, .075) + kr * .06' : 'vXZ * .085 + kr * .05'}).b);
+ float blonde = 1. - smoothstep(.02, ${elv ? '.3' : '.22'}, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.2, .075) + kr * .06' : 'vXZ * .085 + kr * .13'}).b);
+ ${elv ? '' : '// Trådene ryker her og der, så det ikke blir et nett.\n blonde *= .15 + .85 * smoothstep(.4, .62, v2.g + (v1.g - .5) * .5);'}
  ${
      elv
          ? `skum = blonde * (.1 * smoothstep(.45, .6, v2.r) + vLop.z * 1.3) + smoothstep(.55, .75, v1.r) * vLop.z * 1.2 + smoothstep(.5, .16, strand) * .55;`
          : `float fase = fract(strand * .42 + tidU * .085 + kr.y * .2);
- skum = smoothstep(.5, .12, strand) + smoothstep(.55, .93, fase) * smoothstep(1., .95, fase) * smoothstep(3.4, .5, strand) * (.25 + .75 * blonde);`
+ skum = smoothstep(.5, .12, strand) + smoothstep(.55, .93, fase) * smoothstep(1., .95, fase) * smoothstep(3.4, .5, strand) * (.18 + .75 * blonde);`
  }
  skum = clamp(skum, 0., 1.)${elv ? '' : ' * (.25 + .75 * fjernt)'};
  diffuseColor.rgb = mix(vannF, vec3(.93, .98, 1.), skum);
@@ -469,8 +470,9 @@ const bakkestoff = (hoy: boolean) => {
  float sprekk = 0., knudr = .5;
  if (br > .3 && naert > .01) {
   vec2 nk = vec2(.19, .12); vec4 bn = textureGrad(stoyT, side * nk, sx * nk, sy * nk);
-  sprekk = smoothstep(.24, .0, bn.b) * smoothstep(.5, .72, bs.r + (bn.g - .5) * .3); knudr = bn.r;
-  bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .17);
+  // Bare biter av nettet av sprekker, ellers ser berget ut som brostein.
+  sprekk = smoothstep(.2, .0, bn.b) * smoothstep(.5, .72, bs.r + (bn.g - .5) * .3) * smoothstep(.46, .62, bn.r); knudr = bn.r;
+  bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .24);
  }
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
  vec3 jord = mark * vec3(.78, .62, .5);
