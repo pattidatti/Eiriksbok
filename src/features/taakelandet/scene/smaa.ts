@@ -106,8 +106,8 @@ export class Smaatt {
         this.langt = hoy ? 130 : 90;
         this.lett = hoy ? (g) => g : (g, celle = 0.11) => forenkle(g, celle);
         const lett = this.lett;
-        this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat);
-        this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false);
+        this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat).hvert();
+        this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false).hvert();
         this.stein = new Mange(s.ute, lett(steinformen()), 12, this.mat);
         this.jord = new Mange(s.ute, lett(jordformen()), 12, this.mat, false);
         this.blomst = new Mange(s.ute, lett(blomstformen()), 24, this.mat);
@@ -330,7 +330,7 @@ export class Smaatt {
                         this.lett(geo, f.slag === 'reirstolpe' ? 0.2 : 0.11),
                         12,
                         this.mat
-                    ))
+                    ).faste())
                 );
             m.legg(f.x, f.y, f.z, f.r);
         }

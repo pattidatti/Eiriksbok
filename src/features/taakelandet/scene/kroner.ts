@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bladstoff, fro, kvalitet, lovskygge, ny, tilf } from './bygg';
 import type { Plass } from './klynge';
+import { Sil } from './syn';
 import { krone, nyv } from './vekster';
 
 /** Det gylne treet midt på torget. */
@@ -98,7 +99,6 @@ export const blomsterbusk = () => {
     }
     return v.fast(b, 0).geo();
 };
-const P = new T.Vector3();
 let hagen: T.BufferGeometry | null = null,
     ranken: T.BufferGeometry | null = null;
 export const settEfoy = (til: T.Object3D, l: Plass[]) =>
@@ -134,20 +134,9 @@ export const settKroner = (
     m.receiveShadow = true;
     m.castShadow = kvalitet.hoy || !lite;
     m.customDepthMaterial = lovskygge();
-    m.computeBoundingSphere();
-    m.boundingSphere!.radius += 1.5;
-    if (lite) {
-        // Fra en topp langt unna er buskene og rankene mindre enn en piksel.
-        const n = m.count,
-            { center, radius } = m.boundingSphere!;
-        m.onBeforeRender = (_r, _s, kam) => {
-            m.count =
-                center.distanceTo(P.setFromMatrixPosition(kam.matrixWorld)) - radius > 110 ? 0 : n;
-        };
-        m.onAfterRender = () => {
-            m.count = n;
-        };
-    }
+    m.frustumCulled = false;
+    // Fra en topp langt unna er buskene og rankene mindre enn en piksel.
+    new Sil(m, lite ? 175 : undefined).husk();
     til.add(m);
     return m;
 };

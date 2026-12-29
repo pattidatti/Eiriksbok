@@ -8,6 +8,7 @@ import { felles, stoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
+import { synes } from './syn';
 
 const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
@@ -1069,6 +1070,7 @@ export class Folk {
         if (this.oye) {
             const dx = f.x - this.oye.x,
                 dz = f.z - this.oye.z;
+            if (!synes(f.x, f.y + g, f.z, 1.5 * g, 3)) return;
             naer = dx * dx + dz * dz < OYNE * OYNE;
             this.naa = dx * dx + dz * dz < this.fint * this.fint ? 0 : 1;
             if (dx * dx + dz * dz > this.langt * this.langt) {

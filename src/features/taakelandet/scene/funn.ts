@@ -384,9 +384,9 @@ export class Funnene {
         this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
-        this.kasse = new Mange(til, kistekasse(), 40, this.mat);
-        this.lokk = new Mange(til, kistelokk(), 40, this.mat);
-        this.fro = new Mange(til, lysfro(), 40, glans, false);
+        this.kasse = new Mange(til, kistekasse(), 40, this.mat).hvert();
+        this.lokk = new Mange(til, kistelokk(), 40, this.mat).hvert();
+        this.fro = new Mange(til, lysfro(), 40, glans, false).hvert();
         this.soyle = new Mange(
             til,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
@@ -404,7 +404,7 @@ export class Funnene {
         );
         // Eget stoff: det vanlige tones bort rundt eleven, og da ville steinen du bærer, vært usynlig.
         this.los = new Mange(til, losStein(), 12, stoff());
-        this.klokke = new Mange(til, klokka(), 24, this.mat);
+        this.klokke = new Mange(til, klokka(), 24, this.mat).hvert();
         this.ring = new Mange(
             til,
             new T.TorusGeometry(2.1, 0.11, 8, 36),
@@ -662,7 +662,7 @@ export class Funnene {
                         naer ? 6 : 24,
                         this.mat,
                         naer
-                    ))
+                    ).faste())
                 );
             m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
         }

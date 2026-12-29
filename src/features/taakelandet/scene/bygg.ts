@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
+import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 
 type Farge = string | ((x: number, y: number, z: number) => string);
@@ -512,6 +513,10 @@ export function rent(o: T.MeshBasicMaterialParameters = {}) {
 export class Mange {
     readonly m: T.InstancedMesh;
     readonly maks: number;
+    private sil: Sil | null = null;
+    /** Radien rundt tingen, når den legges ut på nytt i hvert bilde og bare skal med hvis den synes. */
+    private radius = 0;
+    private luft = 0;
     constructor(
         til: T.Object3D,
         geo: T.BufferGeometry,
@@ -529,6 +534,20 @@ export class Mange {
         this.m.count = 0;
         til.add(this.m);
     }
+    /** Til ting som legges ut på nytt i hvert eneste bilde: de som ikke kan synes, hoppes over. */
+    hvert() {
+        const g = this.m.geometry;
+        g.computeBoundingSphere();
+        const { center, radius } = g.boundingSphere!;
+        this.radius = center.length() + radius;
+        this.luft = this.m.castShadow ? 4 : 0;
+        return this;
+    }
+    /** Til ting som blir liggende der de er lagt: de som ikke kan synes, tas ut før bildet tegnes. */
+    faste(langt?: number) {
+        this.sil = new Sil(this.m, langt);
+        return this;
+    }
     /** Begynn et nytt bilde. */
     tom() {
         this.m.count = 0;
@@ -537,6 +556,8 @@ export class Mange {
         if (this.m.count >= this.maks) return;
         if (Array.isArray(s)) S.set(...s);
         else S.setScalar(s);
+        if (this.radius && !synes(x, y, z, this.radius * Math.max(S.x, S.y, S.z), this.luft))
+            return;
         this.m.setMatrixAt(
             this.m.count,
             M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
@@ -564,10 +585,11 @@ export class Mange {
     }
     ferdig() {
         this.m.visible = this.m.count > 0;
-        if (!this.m.count) return;
+        if (!this.m.count) return this.sil?.husk();
         this.m.instanceMatrix.clearUpdateRanges();
         this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);
         this.m.instanceMatrix.needsUpdate = true;
         if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+        this.sil?.husk();
     }
 }
