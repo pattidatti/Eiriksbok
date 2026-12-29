@@ -188,7 +188,6 @@ export class Oya {
             g['oy:sliten'] = 1;
             if (!g.fisket) s.sp.liv = Math.round(maksLiv(s.sp) * SLITEN);
         }
-        this.begynn();
     }
     /** Er eleven ny, og fortsatt på øya? Da er det bare øya som skjer. */
     get egen() {
@@ -219,7 +218,7 @@ export class Oya {
             sc = (this.scene = new Oyscene(s.ute, s.hoy));
         s.hoyder.sett('oya', sc.former);
         const p = (n: string) => OYSTED[n],
-            y = (q: P) => s.gulv(q.x, q.z);
+            y = (q: P) => this.golv(q, 9);
         this.folk = (
             [
                 ['tora', 'tora', 0.1],
@@ -496,8 +495,13 @@ export class Oya {
             }
             this.syssel(l, id, r, deg);
         }
-        f.y = s.gulv(f.x, f.z);
+        f.y = this.golv(f, f.y + 0.7);
         drei(f, dt, 7);
+    }
+    /** Bakken, eller brua og brygga når hen står der. */
+    private golv(p: P, under: number) {
+        const { s } = this;
+        return Math.max(s.gulv(p.x, p.z), s.hoyder.stotte(p.x, p.z, under) ?? -99);
     }
     private synlig(p: P) {
         const c = this.s.kamera.c,

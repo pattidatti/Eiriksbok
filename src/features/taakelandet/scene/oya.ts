@@ -1101,8 +1101,8 @@ export class Oyscene {
         );
         this.vange = new Mange(this.g, bruvange(), BRUA.planker, mat, skygge);
         this.tau = new Mange(this.g, sperretau(), 1, mat, skygge);
-        this.hauger = [0, 1].map((n) => new Mange(this.g, rashaug(n), 3, mat, skygge).hvert());
-        this.dukker = new Mange(this.g, dukkeform(), DUKKER.length, mat, skygge).hvert();
+        this.hauger = [0, 1].map((n) => new Mange(this.g, rashaug(n), 3, mat, skygge));
+        this.dukker = new Mange(this.g, dukkeform(), DUKKER.length, mat, skygge);
         const en = (g: T.BufferGeometry, u = 0, v = 0, r = 0) => {
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = skygge;

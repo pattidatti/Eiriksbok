@@ -18,6 +18,7 @@ import {
 } from '../regler/funn';
 import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
+import { paaOya } from '../regler/spiller';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
@@ -1121,10 +1122,14 @@ export class Funnene {
         this.kjenteListe = null;
         s.tavle.nyttSted(
             a.f.navn,
-            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
+            paaOya(s.sp)
+                ? 'Nesten ingen går hit lenger'
+                : nytt
+                  ? 'Du fant noe helt nytt'
+                  : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
         );
         // Å finne steder gjør deg rik, ikke flinkere til å klatre.
-        s.funnpenger(nytt ? 8 : 3);
+        if (!paaOya(s.sp)) s.funnpenger(nytt ? 8 : 3);
         lyd('lur', nytt ? 0.45 : 0.25);
     }
     private taFro(a: Aktiv) {
