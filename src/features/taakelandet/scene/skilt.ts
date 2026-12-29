@@ -55,31 +55,41 @@ export const formene = (vei: string) => {
     }
     return ut;
 };
-/** Skiva med bildet på begge sider. Midten er i (0, 0, 0). */
-const skive = (b: Bygg, id: Bystedid) => {
+/** Skiva med bildet på. Midten er i (0, 0, 0). `flat` er nok på baksiden, og når bildet er lite. */
+const skive = (b: Bygg, id: Bystedid, bak = true, flat = !kvalitet.hoy) => {
     const q = bysted(id)!,
-        fin = kvalitet.hoy,
-        n = fin ? 30 : 16;
+        n = flat ? 16 : 28;
     // Platen er malt, og kanten er av messing.
     b.legg(new T.CylinderGeometry(RADIUS, RADIUS, 0.12, n), `*${q.farge}`, 0, 0, 0, Math.PI / 2);
     ring(b, RADIUS, 0.075, GULL, Math.PI * 2, n, 0, 0, 0);
     for (const [vei, farge, lag] of SKILTTEGN[q.skilt])
-        for (const f of formene(vei)) {
-            const g = fin
-                ? new T.ExtrudeGeometry(f, { depth: 0.045, bevelEnabled: false, curveSegments: 6 })
-                : new T.ShapeGeometry(f, 3);
-            for (const s of [0, Math.PI])
+        for (const f of formene(vei))
+            for (const s of bak ? [1, -1] : [1]) {
+                const tykk = !flat && s === 1;
                 b.legg(
-                    g.clone(),
+                    tykk ? relieff(f) : new T.ShapeGeometry(f, 3),
                     `*${farge}`,
                     0,
                     0,
-                    (s ? -1 : 1) * (0.03 + lag * 0.034 + (fin ? 0 : 0.03)),
+                    s * (0.03 + lag * 0.034 + (tykk ? 0 : 0.035)),
                     0,
-                    s
+                    s === 1 ? 0 : Math.PI
                 );
-            g.dispose();
-        }
+            }
+};
+/** En form som stikker litt ut fra platen. Siden som ligger inni platen, ser ingen, så den tas bort. */
+const relieff = (f: T.Shape) => {
+    const g = new T.ExtrudeGeometry(f, { depth: 0.045, bevelEnabled: false, curveSegments: 4 }),
+        p = g.attributes.position,
+        ut: number[] = [];
+    for (let i = 0; i < p.count; i += 3)
+        if (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2) > 0.001)
+            for (let k = i; k < i + 3; k++) ut.push(p.getX(k), p.getY(k), p.getZ(k));
+    g.dispose();
+    const uten = new T.BufferGeometry();
+    uten.setAttribute('position', new T.Float32BufferAttribute(ut, 3));
+    uten.computeVertexNormals();
+    return uten;
 };
 /** Veiskiltet på torget: en stolpe med piler som peker rett mot stedene, med det samme bildet som på skiltet der. */
 const lagVeiviser = (b: Bygg, v: Veiviser, plasser: Skiltplass[]) => {
@@ -132,9 +142,9 @@ const lagVeiviser = (b: Bygg, v: Veiviser, plasser: Skiltplass[]) => {
             0,
             -0.045
         );
-        skive(skilt, p.id);
+        skive(skilt, p.id, false, true);
         // Ett bilde på hver side av planken.
-        for (const z of [-0.05, 0.05]) pil.del(skilt, 0.62, 0, z, 0, 0.27);
+        for (const v of [0, Math.PI]) pil.del(skilt, 0.62, 0, v ? -0.05 : 0.05, v, 0.27);
         q.del(pil, 0, topp - 0.24 - i * 0.47, 0, Math.atan2(p.x - v.x, p.z - v.z) - Math.PI / 2);
     });
     b.del(q, v.x, v.y, v.z);
@@ -147,7 +157,8 @@ export const lagSkilt = (plasser: Skiltplass[], veiviser?: Veiviser) => {
         const q = ny(),
             d = p.slag === 'stolpe' ? (p.side ?? 1) * ARM : 0,
             s = ny();
-        skive(s, p.id);
+        // Skiltene på taket har mønet bak seg.
+        skive(s, p.id, p.slag !== 'tak');
         q.del(s, d, p.h, 0);
         if (p.slag === 'stolpe') {
             const topp = p.h + RADIUS + 0.42;
