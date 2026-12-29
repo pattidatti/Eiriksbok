@@ -9,6 +9,7 @@ import { Mange, felles, fro, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
+import { tingmodell } from './tingdeler';
 import { HOYDE } from './monstre';
 import { Myk } from './myk';
 
@@ -443,7 +444,7 @@ export class Effekter {
                 l.z += l.vz * dt;
                 l.y = Math.max(this.gulv(l.x, l.z) + 0.1, l.y + l.vy * dt);
             }
-            const m = (this.ting[l.t] ??= new Mange(this.rot, mod.tingmodell(l.t), 30, stoff()));
+            const m = (this.ting[l.t] ??= new Mange(this.rot, tingmodell(l.t), 30, stoff()));
             for (let i = 0; i < Math.min(l.n, 3); i++)
                 m.legg(l.x + i * 0.12, l.y + i * 0.2, l.z, l.liv * 5 + i, 0.9);
             return true;
