@@ -2,9 +2,9 @@
 
 import * as T from 'three';
 import { lyd } from '../lyd';
-import { klem, lagTilfeldig } from '../regler/tall';
+import { klem } from '../regler/tall';
 import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
-import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from '../scene/figur';
+import { drei, elevUtseende, kle, nyFigur, type Figur, type Folk } from '../scene/figur';
 import type { Spill } from '../spill';
 import { FLAGG, type Folkdata } from './pakker';
 
@@ -48,12 +48,13 @@ export class Andre {
         if (g) {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
             Object.assign(g, { navn, utstyr });
+            kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
             g.lapp.lastElementChild!.textContent = navn || 'Ukjent';
             return;
         }
-        const f = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(utseende)), sekk: '#c79a63' });
+        const f = nyFigur(elevUtseende(utseende));
         f.maske = !navn;
         f.utstyr = utstyr;
         f.x = 1e6;

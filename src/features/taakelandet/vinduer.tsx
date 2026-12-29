@@ -40,6 +40,7 @@ import {
     Teigvindu,
     Tomtekontor,
 } from './samfunnvinduer';
+import { Speil } from './speil';
 import type { Spill } from './spill';
 import type { Vindu } from './stand';
 
@@ -160,6 +161,9 @@ const Sekkvindu = ({ s, ikon }: Felles) => {
                 </button>
                 <button type="button" onClick={() => s.vindu('krukkebok')}>
                     Krukkeboka
+                </button>
+                <button type="button" onClick={() => s.vindu('speil')}>
+                    Hår og klær
                 </button>
             </div>
             {fane === 'sekk' ? (
@@ -656,6 +660,9 @@ const Meny = ({ s }: Felles) => {
                 <button type="button" className="hoved" onClick={() => s.vindu(null)}>
                     Spill videre
                 </button>
+                <button type="button" onClick={() => s.vindu('speil')}>
+                    Hår og klær
+                </button>
                 <button
                     type="button"
                     onClick={() => {
@@ -766,6 +773,8 @@ export const Vinduer = ({ s, ikon }: Felles) => {
             return <Nabovindu {...f} />;
         case 'skyss':
             return <Skyss {...f} />;
+        case 'speil':
+            return <Speil s={s} />;
     }
     return null;
 };

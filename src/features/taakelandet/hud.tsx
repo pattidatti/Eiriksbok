@@ -164,7 +164,9 @@ export const Hud = ({
         opp = sp.oppdrag,
         framdrift = s.samfunn.framdrift();
     return (
-        <div className={`taake-hud ${beroring ? 'beroring' : ''} ${t.flyr ? 'flyr' : ''}`}>
+        <div
+            className={`taake-hud ${beroring ? 'beroring' : ''} ${t.flyr ? 'flyr' : ''} ${t.vindu === 'speil' ? 'speiler' : ''}`}
+        >
             {t.flyr === 'ny' && (
                 <div className="taake-tittel">
                     <strong>Tåkelandet</strong>

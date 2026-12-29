@@ -1532,6 +1532,118 @@
     }
 }
 
+/* speilet: figuren skal synes, så valgene ligger langs kanten */
+.taake-speil {
+    position: absolute;
+    right: 0.8em;
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    width: min(25em, 48%);
+    max-height: calc(100% - 1.6em);
+    padding: 1em 1.1em;
+    border-radius: 1.4em;
+    background: var(--natt);
+    box-shadow:
+        0 0 0 3px var(--strek),
+        0 0.6em 0 3px #120b24;
+    transform: translateY(-50%);
+    pointer-events: auto;
+}
+.taake-speil header,
+.taake-speil footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+}
+.taake-speil h2 {
+    font-size: 1.35em;
+    font-weight: 800;
+}
+.taake-speil h3 {
+    margin: 0.75em 0 0.35em;
+    color: var(--svak);
+    font-size: 0.86em;
+    font-weight: 700;
+}
+.taake-speil button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2.7em;
+    padding: 0 0.95em;
+    border-radius: 0.9em;
+    background: var(--natt3);
+    color: var(--flote);
+    font-weight: 700;
+}
+.taake-speil button.lukk {
+    padding: 0 0.7em;
+}
+.taake-speil button.hoved,
+.taake-speil .ord button.paa {
+    background: var(--messing);
+    color: var(--natt);
+}
+.taake-speil button:disabled {
+    background: var(--natt2);
+    color: var(--svak);
+}
+.taake-speil svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+.taake-speil i {
+    width: 1em;
+    height: 1em;
+    border-radius: 0.3em;
+}
+.taake-speilvalg {
+    min-height: 0;
+    padding: 0 0.3em 1.6em;
+    overflow: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(#000 calc(100% - 1.8em), transparent);
+}
+.taake-speil .ord,
+.taake-speil .farger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em;
+}
+.taake-speil .farger button {
+    justify-content: center;
+    width: 2.7em;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px #ffffff30;
+    color: #fff;
+}
+.taake-speil .farger button.paa {
+    outline: 3px solid var(--messing);
+    outline-offset: 2px;
+}
+.taake-speil .farger svg {
+    filter: drop-shadow(0 1px 2px #000a);
+}
+.taake-hud.speiler > :not(.taake-tittel) {
+    opacity: 0;
+    pointer-events: none;
+}
+@media (max-aspect-ratio: 11/10) {
+    .taake-speil {
+        top: auto;
+        right: 0.8em;
+        bottom: 1.2em;
+        left: 0.8em;
+        width: auto;
+        max-height: 52%;
+        transform: none;
+    }
+}
+
 /* vinduer */
 .taake-bak {
     position: absolute;

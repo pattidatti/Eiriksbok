@@ -22,7 +22,8 @@ export type Vindu =
     | 'teig'
     | 'skyss'
     | 'kartrom'
-    | 'nabo';
+    | 'nabo'
+    | 'speil';
 export type Melding = {
     id: number;
     tekst: string;

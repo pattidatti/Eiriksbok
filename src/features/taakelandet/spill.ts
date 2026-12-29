@@ -86,7 +86,15 @@ import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
-import { Folk, drei, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
+import {
+    Folk,
+    drei,
+    elevUtseende,
+    kle,
+    nyFigur,
+    tilfeldigUtseende,
+    type Figur,
+} from './scene/figur';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
@@ -262,7 +270,7 @@ export class Spill {
             this.lys.push(l);
             this.scene.add(l);
         }
-        this.jeg = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(sp.utseende)), sekk: '#c79a63' });
+        this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
         this.folk.oye = this.kamera.c.position;
         if (!hoy) {
@@ -518,6 +526,17 @@ export class Spill {
         if (v) this.styring.slipp();
         this.tavle.sett({ vindu: v });
         lyd('klikk');
+    }
+    /** Eleven ser seg i speilet, og de andre får se de nye klærne etterpå. */
+    speil(ser: boolean) {
+        this.kamera.speil = ser;
+        if (!ser) this.nett?.lagre();
+    }
+    kle(utseende: number) {
+        this.sp.utseende = utseende;
+        kle(this.jeg, elevUtseende(utseende));
+        this.jeg.kvetsj = 0.5;
+        lyd('ta', 0.5, 1.2);
     }
     /** Slagknappen på mobil: hold inne for å slå videre. */
     holdSlag(ja: boolean) {

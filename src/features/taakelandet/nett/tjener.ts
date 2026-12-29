@@ -24,6 +24,7 @@ import {
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { lovligUtseende } from '../regler/utseende';
 import {
     HANDEL,
     jaktVed,
@@ -529,10 +530,14 @@ export class Tjener {
             ny.xp[f] = klem(Math.round(ny.xp[f] ?? 0), for_.xp[f], for_.xp[f] + 700 + sek * 20);
         }
         ny.navn = for_.navn;
-        ny.utseende = for_.utseende;
+        // Eleven kan ha kledd seg om i speilet. Alt annet enn lovlige valg blir som før.
+        if (!lovligUtseende(ny)) ny.utseende = for_.utseende;
         ny.teig = null;
-        // Nytt sverd? Da skal de som ser deg, få se det.
-        if (JSON.stringify(ny.utstyr) !== JSON.stringify(for_.utstyr))
+        // Nytt sverd eller nye klær? Da skal de som ser deg, få se det.
+        if (
+            ny.utseende !== for_.utseende ||
+            JSON.stringify(ny.utstyr) !== JSON.stringify(for_.utstyr)
+        )
             for (const o of this.inne.values()) o.ser.delete(j.id);
         j.l.s = ny;
         j.l.sist = naa;

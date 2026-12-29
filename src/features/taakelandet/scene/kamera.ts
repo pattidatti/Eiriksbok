@@ -2,7 +2,7 @@
 
 import * as T from 'three';
 import { bakke } from '../regler/kart';
-import { bland, klem, vinkel } from '../regler/tall';
+import { bland, jevn, klem, vinkel } from '../regler/tall';
 import type { Modus } from '../kropp';
 import type { Styring } from '../styring';
 import type { Vegg } from './by';
@@ -57,6 +57,40 @@ export class Kamera {
     }
     hopp() {
         this.start = true;
+    }
+    /* ---------- speilet ---------- */
+    /** Eleven velger klær: kameraet går rundt og ser på figuren forfra. */
+    speil = false;
+    private forfra = 0;
+    private seForfra(p: { x: number; y: number; z: number; r: number }, iHule: boolean) {
+        const c = this.c,
+            e = jevn(this.forfra, 0, 1),
+            hoyt = c.aspect < 1.1,
+            fra = c.quaternion.clone(),
+            d = hoyt ? 5 : 3.3,
+            v = p.r + 0.12,
+            // Vinduet dekker nederste del på en smal skjerm og høyre del på en bred.
+            ned = hoyt ? 1.05 : 0,
+            ut = hoyt ? 0 : 0.62 * Math.min(1.7, c.aspect);
+        const mx = p.x - Math.cos(v) * -ut,
+            mz = p.z + Math.sin(v) * -ut;
+        c.position.lerp(
+            new T.Vector3(
+                mx + Math.sin(v) * d,
+                Math.max(
+                    p.y + 1.25 - ned * 0.6,
+                    iHule ? -1e3 : bakke(mx + Math.sin(v) * d, mz + Math.cos(v) * d) + 0.4
+                ),
+                mz + Math.cos(v) * d
+            ),
+            e
+        );
+        const m = new T.Matrix4().lookAt(
+            c.position,
+            new T.Vector3(mx, p.y + 1 - ned, mz),
+            new T.Vector3(0, 1, 0)
+        );
+        c.quaternion.copy(fra.slerp(new T.Quaternion().setFromRotationMatrix(m), e));
     }
     /* ---------- innflygingen ---------- */
     private flukt: { u: number; fart: number; p: T.Vector3[]; q: T.Quaternion } | null = null;
@@ -209,6 +243,8 @@ export class Kamera {
             this.mal.z + Math.cos(this.vend) * tett * 0.9
         );
         if (this.flukt) this.flyvei(dt);
+        this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
+        if (this.forfra) this.seForfra(p, !!hule);
         if (this.rist > 0.002) {
             const t = na * 43;
             c.position.x += Math.sin(t) * this.rist * 0.35;

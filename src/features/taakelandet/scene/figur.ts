@@ -2,8 +2,9 @@
 // Kroppen er et lite skjelett. Først regnes stillingen ut (`stilling`), så legges delene på plass.
 
 import * as T from 'three';
-import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
+import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
+import { FARGER, FRISYRER, KAPPER, lesUtseende } from '../regler/utseende';
 import { felles, folkestoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
@@ -87,27 +88,38 @@ export type Figur = {
         ut: number;
     };
 };
-const HUD = ['#f7cfae', '#ecb98f', '#cf9468', '#a06a47', '#fbdcc2', '#7d4f35'],
-    HAAR = ['#e9bd62', '#9a5730', '#d6752f', '#54392a', '#f3dfa8', '#382a36'],
-    KJOLE = [
-        '#d2553d',
-        '#3f86b8',
-        '#5ea566',
-        '#e2a03c',
-        '#8f69c4',
-        '#c06f3e',
-        '#469c95',
-        '#d3738f',
-    ];
+const HUD = FARGER.hud,
+    HAAR = FARGER.haar.slice(0, 6),
+    KJOLE = FARGER.kjole.slice(0, 8);
 export const tilfeldigUtseende = (r: () => number): Utseende => {
     const v = <X>(l: X[]) => l[Math.floor(r() * l.length)];
     return {
         kjole: v(KJOLE),
-        bukse: v(['#6a5644', '#7b6d58', '#4a5870']),
+        bukse: v(FARGER.bukse.slice(0, 3)),
         hud: v(HUD),
         haar: v(HAAR),
         hode: v(['skjegg', 'fletter', 'kort', 'hale', 'krolle', 'fletter', 'kort'] as Haar[]),
     };
+};
+/** Slik ser eleven med dette tallet ut: satt sammen i speilet, eller tilfeldig. */
+export const elevUtseende = (n: number): Utseende => {
+    const v = lesUtseende(n);
+    if (!v) return { ...tilfeldigUtseende(lagTilfeldig(n)), sekk: '#c79a63' };
+    return {
+        kjole: FARGER.kjole[v.kjole],
+        bukse: FARGER.bukse[v.bukse],
+        hud: FARGER.hud[v.hud],
+        haar: FARGER.haar[v.haar],
+        hode: FRISYRER[v.hode],
+        kappe: KAPPER[v.kappe - 1]?.farge,
+        sekk: '#c79a63',
+    };
+};
+/** Bytter klær og hår på en figur som alt er i verden. */
+export const kle = (f: Figur, u: Utseende) => {
+    const ny = nyFigur(u);
+    f.f = ny.f;
+    f.hode = u.hode;
 };
 let nr = 0;
 export const nyFigur = (u: Utseende): Figur => ({
