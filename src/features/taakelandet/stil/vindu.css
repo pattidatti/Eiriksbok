@@ -1014,8 +1014,25 @@ header .taake-faner {
         padding: 0;
         font-size: 1.6em;
     }
-    .taake-pung {
+    .taake-speil h2 {
+        font-size: 2em;
+    }
+    .fjes .taake-vindu header {
+        flex-wrap: nowrap;
+    }
+    .taake-vindu header .taake-pung {
         flex: none;
         margin-left: auto;
+        white-space: nowrap;
+    }
+    /* Under kartet skal knappen for å selge det også få plass. */
+    .taake-vindu:not(.utbrett) .taake-kart {
+        min-height: 8em;
+    }
+    .taake-vindu:not(.utbrett) .kartknapper {
+        grid-auto-flow: column;
+    }
+    .taake-vindu:not(.utbrett) .taake-kart .rose {
+        display: none;
     }
 }

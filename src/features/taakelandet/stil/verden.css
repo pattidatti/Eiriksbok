@@ -95,10 +95,12 @@
 .taake-priser .ned {
     color: #3d5a24;
 }
-/* En større sekk er det beste du kan kjøpe. Den får hele bredden og litt gull. */
+/* En større sekk er det beste du kan kjøpe. Er det bare en, får den hele bredden. */
 .taake-varer .sekken {
-    grid-column: 1 / -1;
     border-bottom: 0;
+}
+.taake-varer .sekken:first-child:not(:has(+ .sekken)) {
+    grid-column: 1 / -1;
 }
 .taake-varer .raad strong {
     color: var(--rod);
