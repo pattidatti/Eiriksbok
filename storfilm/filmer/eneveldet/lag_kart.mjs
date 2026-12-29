@@ -1,0 +1,9 @@
+// Lager data/kart.json: Danmark, Norge og naboene med dagens grenser. node lag_kart.mjs <mappe med node_modules>  (topojson-client og d3-geo)
+import fs from 'fs'; import { createRequire } from 'module'; const req = createRequire(process.argv[2] + '/'); const { feature } = await import(req.resolve('topojson-client')), { geoConicConformal, geoPath } = await import(req.resolve('d3-geo'));
+const v = JSON.parse(fs.readFileSync(new URL('../../../public/data/world/countries-50m.json', import.meta.url)));
+const pr = geoConicConformal().parallels([56, 68]).rotate([-15, 0]).center([0, 63]).scale(1750).translate([450, 400]).clipExtent([[0, 0], [900, 800]]).precision(0.3);
+const areal = (r) => Math.abs(r.reduce((s, q, i) => { const w = r[(i + 1) % r.length]; return s + q[0] * w[1] - w[0] * q[1]; }, 0) / 2), tynn = (r, e) => { const ut = [r[0]]; for (const q of r) { const a = ut.at(-1); if (Math.hypot(a[0] - q[0], a[1] - q[1]) > e) ut.push(q); } return ut; };
+const land = {}; for (const f of feature(v, v.objects.countries).features) { const R = []; let r = null; geoPath(pr, { beginPath() { }, moveTo(x, y) { r = [[x, y]]; }, lineTo(x, y) { r.push([x, y]); }, closePath() { if (r.length > 3 && areal(r) > 12) R.push(tynn(r, 2)); }, arc() { } })(f); if (R.length) land[f.properties.name] = R; }
+const d = (R) => R.map((r) => 'M' + r.map((q) => q.map((c) => c.toFixed(1)).join(',')).join('L') + 'Z').join('');
+const ut = { norge: d(land.Norway), danmark: d(land.Denmark), sverige: d(land.Sweden), andre: d(Object.entries(land).filter(([k]) => !['Norway', 'Denmark', 'Sweden'].includes(k)).flatMap(([, r]) => r)), S: Object.fromEntries(Object.entries({ kobenhavn: [12.57, 55.68], norge: [9.5, 61.3], danmark: [9.3, 56], sverige: [15.5, 61] }).map(([k, q]) => [k, pr(q).map(Math.round)])) };
+fs.writeFileSync(new URL('data/kart.json', import.meta.url), JSON.stringify(ut)); console.log(ut.S, JSON.stringify(ut).length);
