@@ -1,6 +1,6 @@
-// Passer på farten. Målet er 60 bilder i sekundet, om eleven ikke har valgt noe annet. Når skjermkortet ikke rekker det, tegnes verden i et litt
-// mindre bilde som gjøres skarpt igjen (oppskalering.ts). Er det langt unna, tas ett og ett ledd av, og til
-// slutt blir bildet enklere. Er det noe annet som holder igjen, hjelper ikke færre piksler, og da får bildet
+// Passer på farten. Målet er 60 bilder i sekundet, om eleven ikke har valgt noe annet. Når skjermkortet ikke
+// rekker det, tegnes verden i et litt mindre bilde som gjøres skarpt igjen (oppskalering.ts). Er det langt
+// unna, tas ett og ett ledd av, og til slutt blir bildet enklere. Er det noe annet som holder igjen, hjelper ikke færre piksler, og da får bildet
 // være skarpt. Går det lett, foreslås et finere bilde. Det byttes aldri av seg selv oppover, og det som var for
 // tungt én gang, prøves ikke igjen med det første. Ellers ville bildet hoppet fram og tilbake.
 
@@ -76,6 +76,11 @@ export type Dom = {
     /** Det går så lett at et finere bilde kan foreslås. */
     opp: boolean;
 };
+/**
+ * Så lenge venter vi minst mellom to bilder når eleven har valgt 30 i sekundet. Skjermen bestemmer resten, så
+ * med 33 ms ville skjermer på 75 og 100 Hz endt på 25. Nå får alle minst 30.
+ */
+export const SPARETID = 26;
 /** Et opphold så langt er en annen fane eller en maskin i dvale. Kommer flere på rad, er maskinen treg. */
 const OPPHOLD = 400,
     /** Så mange ganger lengre enn målet kan et bilde ta i snitt før vi sier at vi mister noen. */

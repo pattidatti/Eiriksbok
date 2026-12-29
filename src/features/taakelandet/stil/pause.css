@@ -131,6 +131,9 @@
 .taake-fint > div {
     margin-bottom: 0.7em;
 }
+.taake-fint > p {
+    margin-bottom: 0.9em;
+}
 .taake-fint > div b {
     display: block;
     margin-bottom: 0.2em;

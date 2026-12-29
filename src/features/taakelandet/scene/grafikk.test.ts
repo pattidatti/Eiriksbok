@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gjettBilde, nivaAv } from './grafikk';
 import { STANDARD, ryddFinvalg } from '../bildevalg';
-import { Fartsvakt, Skjermfart, type Dom } from './grafikkfart';
+import { Fartsvakt, SPARETID, Skjermfart, type Dom } from './grafikkfart';
 
 const M = { kort: '', flyt: true, kjerner: 8, minne: 8, finger: false };
 const RASK = () => 0.8,
@@ -143,6 +143,13 @@ describe('farten', () => {
         v.maalet = 30;
         const ut = kjor(v, 33.3, 60, 12);
         expect(ut.every((d) => d.skala === 1 && !d.spar && !d.ned)).toBe(true);
+    });
+    it('gir 30 til 40 bilder på alle skjermer når eleven sparer batteri', () => {
+        for (const hz of [60, 72, 75, 90, 100, 120, 144, 165, 180, 240]) {
+            const ms = Math.ceil((SPARETID * hz) / 1000) * (1000 / hz);
+            expect(1000 / ms, `${hz} Hz`).toBeGreaterThan(29.9);
+            expect(1000 / ms, `${hz} Hz`).toBeLessThan(40);
+        }
     });
     it('rører ikke skarpheten eleven har valgt selv', () => {
         const ut = kjor(new Fartsvakt({ ...RIK, fast: true }), 40, 60);

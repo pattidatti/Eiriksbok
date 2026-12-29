@@ -122,7 +122,7 @@ import {
 } from './scene/grafikk';
 import { Fartspanel } from './fartspanel';
 import type { Finvalg } from './bildevalg';
-import { Fartsvakt, Kortmaaler, Skjermfart } from './scene/grafikkfart';
+import { Fartsvakt, Kortmaaler, SPARETID, Skjermfart } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
@@ -729,8 +729,8 @@ export class Spill {
         if (panel) this.rydd.push(() => panel.dispose());
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
-            // Vil eleven spare batteri, hopper vi over annethvert bilde skjermen kunne vist.
-            if (this.finvalg.fart === 30 && na - this.sist < 31) return;
+            // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
+            if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
             const ms = na - this.sist,
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
