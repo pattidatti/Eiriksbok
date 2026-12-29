@@ -197,6 +197,21 @@ describe('tjeneren', () => {
         kjor(t, 0.5);
         expect(a.siste('folge')![1]).toHaveLength(0);
     });
+    it('blir aldri mer enn åtte, selv om en som mistet kontakten, kommer tilbake', () => {
+        const { t } = ny(),
+            l = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => elev(t, i)),
+            spor = (til: number) => {
+                l[0].si(['spor', til]);
+                l[til - 1].si(['ja', 1]);
+            };
+        for (const i of [2, 3, 4, 5, 6, 7, 8]) spor(i);
+        t.gikk(8);
+        spor(9);
+        const b = elev(t, 8);
+        kjor(t, 0.5);
+        expect(l[0].siste('folge')![1]).toHaveLength(8);
+        expect(b.siste('folge')![1]).toHaveLength(0);
+    });
     it('lar én spørre alle på én gang, og alle som sier ja, havner i samme følge', () => {
         const { t } = ny(),
             l = [1, 2, 3, 4, 5, 6].map((i) => elev(t, i));

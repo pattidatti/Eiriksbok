@@ -191,10 +191,11 @@ export class Tjener {
         if (!rad) this.skitten('spiller', id, l);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
         // En telefon som låser seg, mister kontakten. Da skal du ikke miste følget også.
-        const p = this.nyss.get(id);
+        const p = this.nyss.get(id),
+            med = p?.folge ? this.folget(p.folge).length : 0;
         this.nyss.delete(id);
-        if (p?.folge && this.naa - p.naar < VENTER && this.folget(p.folge).length)
-            j.folge = p.folge;
+        // Fylte følget seg opp mens du var borte, må du spørre på nytt.
+        if (p && med && med < FOLGE_MAKS && this.naa - p.naar < VENTER) j.folge = p.folge;
         this.tell(j, !p || this.naa - p.naar > 120);
         if (j.folge) this.sendFolge(j.folge);
         else j.ko.push(['folge', []]);
