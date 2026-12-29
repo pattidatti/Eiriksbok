@@ -21,6 +21,7 @@ import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import { Dyrene } from './dyr';
 import { Smaatt } from './smaa';
 import {
     enkelMal,
@@ -235,6 +236,37 @@ const vannflatene = () => {
     return m;
 };
 
+/** Vann som faller: hvite striper som renner fort nedover, tettest nederst. */
+const fallstoff = () =>
+    new T.ShaderMaterial({
+        uniforms: { tid: felles.tid, natt: felles.natt },
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        vertexShader: `varying vec2 vU; varying float vH;
+void main() { vU = uv; vH = length(instanceMatrix[1].xyz); gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }`,
+        fragmentShader: `varying vec2 vU; varying float vH; uniform float tid; uniform float natt;
+float hs(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
+float st(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1.)), f.x), f.y); }
+void main() {
+ float y = vU.y * vH, kant = abs(vU.x * 2. - 1.);
+ float a = st(vec2(vU.x * 17., y * .55 + tid * 5.2)), b = st(vec2(vU.x * 36. + 7., y * 1.1 + tid * 7.4));
+ float s = smoothstep(.42, .8, a * .62 + b * .42 + (1. - vU.y) * .16);
+ vec3 k = mix(vec3(.42, .8, .88), vec3(1.), s);
+ k = mix(k, vec3(1.), smoothstep(.16, 0., vU.y + (a - .5) * .1) * .8);
+ float d = (.62 + .38 * s) * smoothstep(1., .8, kant + (a - .5) * .3) * smoothstep(0., .02, vU.y);
+ gl_FragColor = vec4(k * mix(vec3(1.), vec3(.4, .46, .78), natt), d * .93);
+ #include <colorspace_fragment>
+}`,
+    });
+/** En flate som buer utover jo lenger ned vannet har falt. */
+const fallflaten = () => {
+    const g = new T.PlaneGeometry(1, 1, 1, 10).translate(0, 0.5, 0),
+        p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, -(p.getY(i) ** 2));
+    return g;
+};
+
 export class Funnene {
     /** Lys og bål i nærheten. Spillet henger lampene sine på dem. */
     readonly lykter: T.Vector3[] = [];
@@ -255,6 +287,8 @@ export class Funnene {
     private klokke: Mange;
     private ring: Mange;
     private vann: Mange;
+    private fall: Mange;
+    private bakfoss = false;
     private royk: Mange;
     private sjekk = 0;
     private nokkel = '';
@@ -263,6 +297,7 @@ export class Funnene {
     private hoy: boolean;
     private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
     private smaa: Smaatt;
+    private dyr: Dyrene;
     private forSlag = -1;
     private brukt = -99;
     private portTid = -99;
@@ -271,6 +306,7 @@ export class Funnene {
         this.s = s;
         this.hoy = s.natur.fjernt > 10;
         this.smaa = new Smaatt(s, this.hoy);
+        this.dyr = new Dyrene(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
@@ -307,6 +343,7 @@ export class Funnene {
             vannflatene(),
             false
         );
+        this.fall = new Mange(til, fallflaten(), 12, fallstoff(), false);
         this.royk = new Mange(
             til,
             new T.PlaneGeometry(2, 2),
@@ -314,7 +351,8 @@ export class Funnene {
             rent({ map: royken(), transparent: true, depthWrite: false }),
             false
         );
-        for (const m of [this.soyle, this.glo, this.royk, this.vann]) m.m.renderOrder = 3;
+        for (const m of [this.soyle, this.glo, this.royk, this.vann, this.fall])
+            m.m.renderOrder = 3;
         this.vann.m.renderOrder = 1;
     }
 
@@ -378,7 +416,7 @@ export class Funnene {
                     continue;
                 }
                 a = this.lagAktiv(f);
-                this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
+                this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 2);
             }
             a.d = d;
             this.aktive.push(a);
@@ -407,7 +445,14 @@ export class Funnene {
         }
     }
     private former(a: Aktiv) {
-        const navn = `funn:${a.f.id}`;
+        const navn = `funn:${a.f.id}`,
+            loft = this.s.loft;
+        for (const [x, z, r, topp] of a.mal.vind) {
+            const p = this.punkt(a, [x, 0, z]),
+                i = loft.findIndex((l) => l.x === p[0] && l.z === p[2]);
+            if (i >= 0) loft.splice(i, 1);
+            if (a.fast) loft.push({ x: p[0], z: p[2], r, topp: a.f.y + topp, v: 9 });
+        }
         if (!a.fast) return this.s.hoyder.sett(navn, null);
         const flytt = <X extends { x: number; z: number; r: number }>(q: X): X => {
             const [x, , z] = this.punkt(a, [q.x, 0, q.z]);
@@ -749,6 +794,7 @@ export class Funnene {
             j = s.jeg;
         if (s.hule) return;
         this.smaa.steg(dt);
+        this.dyr.steg(dt, this.aktive);
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.4;
             this.finn();
@@ -767,6 +813,7 @@ export class Funnene {
             }
             if (a.f.slag === 'kilde') this.bad(a, dt);
             else if (a.f.slag === 'damphull') this.damp(a, dt);
+            else if (a.f.slag === 'foss' && d < 14) this.gjennomFossen(a, dt);
         }
         this.forSlag = j.slag;
     }
@@ -806,6 +853,35 @@ export class Funnene {
         for (const [t, n] of q.ting) s.slippTing(t, n, x, y + 0.9, z);
         s.faPenger(q.kobber, x, y + 1, z);
         s.gaXp('klatre', { dal: 15, skog: 25, kyst: 30, fjell: 40, ild: 60, taake: 60 }[a.f.land]);
+    }
+    /** Sprut nederst i fossen, og over deg når du går rett gjennom. */
+    private gjennomFossen(a: Aktiv, dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            dx = j.x - a.f.x,
+            dz = j.z - a.f.z,
+            x = dx * a.cos - dz * a.sin,
+            z = dx * a.sin + dz * a.cos,
+            bak = z < 1.5;
+        if (this.rnd() < dt * 16) {
+            const p = this.punkt(a, [(this.rnd() - 0.5) * 3, 0.5, 2]);
+            s.effekter.sprut(p[0], p[1], p[2], 2, ['#ffffff', '#c9f0f6'], {
+                fart: 1.6,
+                opp: 3.2,
+                s: 0.13,
+                liv: 0.6,
+            });
+        }
+        if (bak !== this.bakfoss && Math.abs(x) < 2 && Math.abs(z - 1.5) < 1.2) {
+            lyd('skvulp', 0.9);
+            s.effekter.sprut(j.x, j.y + 1.3, j.z, 22, ['#ffffff', '#9fdcf0'], {
+                fart: 3,
+                opp: 3,
+                s: 0.15,
+                liv: 0.7,
+            });
+        }
+        this.bakfoss = bak;
     }
     /** Varmt vann leger. */
     private bad(a: Aktiv, dt: number) {
@@ -1061,12 +1137,13 @@ export class Funnene {
                 this.klokke,
                 this.ring,
                 this.vann,
+                this.fall,
                 this.royk,
                 ...this.roter.values(),
             ];
-        void dt;
         if (s.hule) return;
         for (const m of alle) m.tom();
+        const soyler: [number, number, number, number][] = [];
         for (const a of this.aktive) {
             const f = a.f,
                 d = a.d;
@@ -1156,6 +1233,15 @@ export class Funnene {
                     );
                 }
             if (d < 420) this.tegnRoyk(a, t);
+            for (const q of a.mal.fall) {
+                const [x, y, z] = this.punkt(a, q.p);
+                this.fall.legg(x, y, z, f.r + q.r, [q.b, q.h, q.ut]);
+            }
+            if (d < 300)
+                for (const [x0, z0, , topp] of a.mal.vind) {
+                    const [x, , z] = this.punkt(a, [x0, 0, z0]);
+                    soyler.push([x, f.y, z, topp]);
+                }
             if (d < 170) {
                 for (const p of a.mal.baal) {
                     if (f.slag === 'damphull') continue;
@@ -1197,7 +1283,8 @@ export class Funnene {
                 this.gloen(x, y, z, 8.5 + Math.sin(t * 1.7) * 0.6, TAAKE, 0.34 + 0.16 * natt);
             }
         }
-        this.smaa.tegn({ gloen: this.gloen, fro: this.tegnFro });
+        this.dyr.tegn(dt, this.gloen);
+        this.smaa.tegn({ gloen: this.gloen, fro: this.tegnFro }, soyler);
         // Steinen du bærer, over hodet.
         const b = this.aktive.find((a) => a.gate?.baerer);
         if (b)
@@ -1364,6 +1451,7 @@ export class Funnene {
     }
     dispose() {
         this.smaa.dispose();
+        this.dyr.dispose();
         for (const m of [
             ...this.naer.values(),
             ...this.langt.values(),
@@ -1378,6 +1466,7 @@ export class Funnene {
             this.klokke,
             this.ring,
             this.vann,
+            this.fall,
             this.royk,
         ]) {
             const mat = m.m.material as T.MeshBasicMaterial;
