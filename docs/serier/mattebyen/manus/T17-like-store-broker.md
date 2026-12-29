@@ -14,7 +14,7 @@ opprettet: 2026-12-29
 
 | Nr | Hvem | Replikk | Ordet hendelsen treffer | Det som skjer |
 |---|---|---|---|---|
-| 0 | Forteller | Det er morgen på torget, og Selma har åpnet sin egen brødbod. | brødbod | Boden kommer opp, et brød lander på disken |
+| 0 | Forteller | Det er morgen på torget, og Selma har åpnet sin egen brødbod. | brødbod | Skiltet snur fra «Åpner i morgen» til «Selmas brød, åpent!», og et brød lander på disken |
 | 1 | Forteller | Brødene er like store, og to venner skal ha et halvt hver. | like, halvt | To like lange brød på hver sin rad, med samme start og slutt |
 | 2 | Selma | Vær så god, her er en halv i ett stykke! | halv | Selma kutter det første brødet i to og løfter den ene halve |
 | 3 | Selma | Og du får to av fire biter, altså to firedeler! | fire, firedeler | Det andre brødet kuttes i fire, to biter lyser |
@@ -54,8 +54,8 @@ opprettet: 2026-12-29
 | 37 | Forteller | Selma la til fire oppe og nede. Men sju åttedeler er for mye. | for | Den sjuende biten stikker utenfor de tre firedelene |
 | 38 | Selma | Å, jeg må gange! Hver firedel blir jo til to åttedeler. | gange, to | Hver firedel kuttes i to |
 | 39 | Forteller | Tre ganger to er seks. Fire ganger to er åtte. Svaret er seks åttedeler. | seks, åttedeler | Skiltet: 3/4 = 6/8, og bitene er like lange |
-| 40 | Selma | Så like mye brød kan ha mange navn! | navn | Skiltene 3/4, 6/8 og 9/12 rundt det samme stykket |
-| 41 | Forteller | Ja. Brødet er det samme, det er bare tallene som skifter. | samme | Brødet kuttes finere, men blir like langt |
+| 40 | Selma | Så like mye brød kan ha mange navn! | navn | Flaggene 3/4, 6/8 og 9/12 settes i det samme stykket |
+| 41 | Forteller | Ja. Brødet er det samme, det er bare tallene som skifter. | samme | Et like langt stykke i tolvdeler. Skiltet: 3/4 = 6/8 = 9/12 |
 
 ## Kontrollregning
 
