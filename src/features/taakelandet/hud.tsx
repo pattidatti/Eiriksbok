@@ -385,7 +385,7 @@ export const Hud = ({
                     {mat > 0 && (
                         <button
                             type="button"
-                            className="mat"
+                            className={`mat ${sp.liv < maks * 0.5 && !s.spiser ? 'puls' : ''}`}
                             title="Spis"
                             onClick={() => s.trykk('spis')}
                         >

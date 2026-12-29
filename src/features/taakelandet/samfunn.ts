@@ -10,7 +10,8 @@ import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import type { Kryp } from './regler/kryp';
 import { lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
-import { maksLiv, gjor, niva } from './regler/spiller';
+import { HULER } from './regler/huler';
+import { maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
     BYGG,
     SKJOTEPRIS,
@@ -400,7 +401,7 @@ export class Samfunn {
             v = veiene(this.w),
             byen = Math.hypot(j.x, j.z) < BYRADIUS + 10,
             fylt = this.s.sp.sekk.filter((p) => p).length;
-        return STED.filter(
+        const steder = STED.filter(
             (q) =>
                 (q.i
                     ? this.w.hus[q.i] >= 2 &&
@@ -408,27 +409,37 @@ export class Samfunn {
                       this.s.sp.steder.includes(q.i) &&
                       !!v[q.i]
                     : !byen) && Math.hypot(q.x - j.x, q.z - j.z) > 120
-        ).map((q) => ({
-            i: q.i,
-            navn: q.navn,
+        ).map((q) => ({ i: q.i, navn: q.navn, x: q.x, z: q.z }));
+        // Kusken kjører deg også nesten fram til en kjempe du leter etter, eller har slått før.
+        const maal = naaMaal(this.s.sp)?.sted;
+        for (const h of HULER)
+            if (h.sjef && (h.id === maal || this.s.sp.gjort[`kjempe:${h.id}`]))
+                steder.push({ i: -1, navn: h.navn, x: h.x, z: h.z });
+        return steder.map((q) => ({
+            ...q,
             pris:
                 Math.max(2, Math.round(Math.hypot(q.x - j.x, q.z - j.z) / 450)) +
                 Math.ceil(fylt / 2),
         }));
     }
-    reis(i: number, pris: number) {
-        const s = this.s,
-            q = STED[i];
+    reis({ i, navn, x, z, pris }: ReturnType<Samfunn['skyss']>[number]) {
+        const s = this.s;
         if (s.sp.penger < pris) return lyd('nei');
         s.sp.penger -= pris;
         s.vindu(null);
         s.fiender.tom();
-        const a = i ? 0.9 : Math.PI;
-        s.flyttTil(q.x + Math.sin(a) * (i ? 13 : 0), q.z + (i ? Math.cos(a) * 13 : 15), Math.PI);
+        if (i < 0) {
+            // Vogna stopper et stykke unna, med hula rett foran deg.
+            const h = HULER.find((q) => q.navn === navn)!;
+            s.flyttTil(x + Math.sin(h.r) * 34, z + Math.cos(h.r) * 34, h.r + Math.PI);
+        } else {
+            const a = i ? 0.9 : Math.PI;
+            s.flyttTil(x + Math.sin(a) * (i ? 13 : 0), z + (i ? Math.cos(a) * 13 : 15), Math.PI);
+        }
         s.varm();
         this.vent = 0;
         lyd('rull');
-        s.tavle.nyttSted(q.navn, 'Skyssen er framme');
+        s.tavle.nyttSted(navn, 'Skyssen er framme');
     }
     /* ---------- teigen ---------- */
     kjopSkjote() {

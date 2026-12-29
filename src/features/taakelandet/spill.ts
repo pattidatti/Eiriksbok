@@ -66,6 +66,7 @@ import {
     UTSTYRNAVN,
     VAAPEN,
     antall,
+    harTil,
     lag,
     legg,
     plassTil,
@@ -117,11 +118,14 @@ import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 
+/** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
+const TOMTROM = 480;
 export type HuleRunde = {
     h: Hule;
     scene: Hulescene;
     tatt: Set<string>;
-    tomt: Set<number>;
+    /** Når du tømte hvert rom. */
+    tomt: Map<number, number>;
     dypest: number;
     seer: (ax: number, az: number, bx: number, bz: number) => boolean;
     veien: (ax: number, az: number, bx: number, bz: number) => { x: number; z: number };
@@ -405,7 +409,7 @@ export class Spill {
                 (q) => q !== k && q.t !== 'dod' && romVed(this.hule!.h, q.hx, q.hz) === rom
             )
         ) {
-            this.hule.tomt.add(rom.i);
+            this.hule.tomt.set(rom.i, this.naa);
             if (k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
         }
         if (k.dyr === 'kjempe') {
@@ -1074,6 +1078,7 @@ export class Spill {
         h.scene.fjern(s);
         const y = this.gulv(s.x, s.z);
         if (stille) return;
+        this.huskSkatt(h.h, s);
         for (const [t, n] of s.innhold) this.slippTing(t, n, s.x, y + 0.8, s.z);
         if (s.kobber) this.faPenger(s.kobber, s.x, y + 1, s.z);
         if (s.slag === 'kiste') {
@@ -1088,6 +1093,25 @@ export class Spill {
             this.gaXp('klatre', 12 + h.dypest * 3);
             if (s.id === 'kH' && h.h.sted) this.storkista(h.h.sted);
         } else this.gaXp('grave', 18);
+    }
+    /** Det du har tatt i en hule, er borte til i morgen, også om siden lastes på nytt. */
+    private huskSkatt(h: Hule, s: Skatt) {
+        const g = this.sp.gjort,
+            nr = h.skatter.indexOf(s);
+        if (nr < 50) g[`tatt:${h.fro}`] = (g[`tatt:${h.fro}`] ?? 0) + 2 ** nr;
+    }
+    private tattFoer(h: Hule) {
+        const g = this.sp.gjort,
+            ut = new Set<string>();
+        if (g.tattdag !== this.idag()) {
+            for (const k in g) if (k.startsWith('tatt:')) delete g[k];
+            g.tattdag = this.idag();
+        }
+        const tall = g[`tatt:${h.fro}`] ?? 0;
+        h.skatter.forEach((q, i) => {
+            if (Math.floor(tall / 2 ** i) % 2) ut.add(q.id);
+        });
+        return ut;
     }
     /** Kjempas slag knuser iskrystaller, og da blir det glatt. */
     knusIs(x: number, z: number, d: number) {
@@ -1154,6 +1178,10 @@ export class Spill {
         this.tavle.endret();
     }
     private metthet = 0;
+    /** Maten du nettopp spiste, virker fortsatt. */
+    get spiser() {
+        return this.metthet > 0;
+    }
     private rulltid = -9;
     /** Stupslaget treffer bakken: alt rundt deg får seg en smell. */
     smell(hoyde: number) {
@@ -1435,23 +1463,28 @@ export class Spill {
         );
     }
     /* ---------- lage ting ---------- */
+    /** I byen henter de som jobber ved benkene, det du har liggende i banken. */
+    get bankVed() {
+        const { x, z } = this.jeg;
+        return !this.hule && Math.hypot(x, z) < BYRADIUS ? this.sp.bank : undefined;
+    }
     lagTing(op: Oppskrift) {
-        const s = this.sp;
+        const s = this.sp,
+            bank = this.bankVed;
         if (niva(s, op.ferdighet) < op.niva) return false;
+        if (!harTil(s.sekk, op, bank)) return false;
         if ('utstyr' in op.ut) {
             if (s.utstyr[op.ut.utstyr] >= op.ut.trinn) return false;
-            if (!op.inn.every(([t, n]) => antall(s.sekk, t) >= n)) return false;
-            for (const [t, n] of op.inn) ta(s.sekk, t, n);
+            lag(s.sekk, op, bank);
             (s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
             this.nett?.lagre();
             this.tavle.nyttSted(UTSTYRNAVN(op.ut.utstyr, op.ut.trinn), 'Du har laget nytt utstyr');
             lyd('niva');
         } else if ('sekk' in op.ut) {
             if (s.sekk.length >= op.ut.sekk) return false;
-            if (!op.inn.every(([t, n]) => antall(s.sekk, t) >= n)) return false;
-            for (const [t, n] of op.inn) ta(s.sekk, t, n);
+            lag(s.sekk, op, bank);
             this.nySekk(op.ut.sekk);
-        } else if (!lag(s.sekk, op)) {
+        } else if (!lag(s.sekk, op, bank)) {
             this.fullSekk('Sekken er full. Selg noe, eller legg det i banken.');
             return false;
         }
@@ -1557,28 +1590,35 @@ export class Spill {
         gjor(this.sp, `solgt:${t}`, n);
     }
     /* ---------- hula ---------- */
+    /** Rommene du alt har tømt i hver hule. Der er monstrene borte ei stund. */
+    private tomme = new Map<number, Map<number, number>>();
     gaaInn(rom = 1, sted: Smaahule | null = null) {
         this.fiender.tom();
         this.gamleSekker();
         const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
-        const scene = new Hulescene(h, this.hoy);
+        const scene = new Hulescene(h, this.hoy),
+            tatt = this.tattFoer(h),
+            tomt = this.tomme.get(h.fro) ?? new Map<number, number>(),
+            rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM);
+        this.tomme.set(h.fro, tomt);
         this.hule = {
             h,
             scene,
-            tatt: new Set(),
-            tomt: new Set(),
+            tatt,
+            tomt,
             dypest: rom,
             seer: (a, b, c, d) => seerI(h, a, b, c, d),
             veien: (a, b, c, d) => veienI(h, a, b, c, d),
         };
         const sjef = h.sted?.sjef;
         this.flokk.kjempe = sjef ? { farge: sjef.farge, oye: new T.Color(sjef.oye) } : null;
+        for (const q of h.skatter) if (tatt.has(q.id)) scene.fjern(q);
         this.scene.add(scene.rot);
         this.ute.visible = false;
         this.stoffer = new Stoffer(() => false);
         for (const [x, z, d] of h.olje) this.stoffer.dam(x, z, d, 'olje');
         for (const [x, z, d] of h.vann) this.stoffer.dam(x, z, d, 'vann');
-        for (const k of beboere(h)) this.fiender.legg(k);
+        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) this.fiender.legg(k);
         this.himmel.under = 1;
         this.nett?.gikkInn(h.fro);
         const stige = h.pynt.find((p) => p.slag === 'stige' && p.rom === (rom >= 6 ? 6 : 1))!,

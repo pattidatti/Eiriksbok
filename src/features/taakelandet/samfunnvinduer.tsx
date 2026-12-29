@@ -341,7 +341,7 @@ export const Skyss = ({ s }: Felles) => {
         >
             <ul className="taake-varer en">
                 {l.map((q) => (
-                    <li key={q.i}>
+                    <li key={q.navn}>
                         <div>
                             <strong>{q.navn}</strong>
                             <span>{q.pris} kobber</span>
@@ -350,7 +350,7 @@ export const Skyss = ({ s }: Felles) => {
                             type="button"
                             className="hoved"
                             disabled={s.sp.penger < q.pris}
-                            onClick={() => s.samfunn.reis(q.i, q.pris)}
+                            onClick={() => s.samfunn.reis(q)}
                         >
                             Reis
                         </button>

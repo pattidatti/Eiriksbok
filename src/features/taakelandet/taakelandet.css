@@ -381,6 +381,29 @@
 .taake-belte .mat {
     margin-left: 0.8em;
 }
+/* Lite liv: maten lyser og sier hva den er til. */
+.taake-belte .mat.puls {
+    background: var(--messing);
+    box-shadow: 0 0.22em 0 #b9801f;
+    animation: taake-dunk 0.55s infinite alternate ease-in-out;
+}
+.taake-belte .mat.puls::before {
+    content: 'Spis';
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.25em);
+    padding: 0.1em 0.7em;
+    border-radius: 1em;
+    background: var(--messing);
+    color: var(--natt);
+    font-weight: 800;
+    text-shadow: none;
+    transform: translateX(-50%);
+}
+.taake-belte .mat.puls b {
+    color: var(--natt);
+    text-shadow: none;
+}
 .taake-bruk {
     position: absolute;
     left: 50%;

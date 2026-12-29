@@ -448,6 +448,20 @@ export class By {
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
 
+        /* ---------- skyssen: vogn, last og kusk ved veien ut ---------- */
+        {
+            const a = -2.66,
+                [x, z] = paa(a, 16),
+                r = a - 0.5;
+            kloss('vogn', x, z, r);
+            const [lx, lz] = ut(x, z, r, -1.9, 0.9);
+            kloss('kasse', lx, lz, r + 0.4);
+            const [px, pz] = paa(a, 13.4);
+            this.soner.push({ slag: 'skyss', x: px, z: pz, r: 2.8 });
+            const [kx, kz] = ut(x, z, r, 1.9, 0.6);
+            this.arbeid.push({ slag: 'staa', x: kx, z: kz, r: a + Math.PI, rolle: 'kusk' });
+        }
+
         /* ---------- klokketårnet ---------- */
         {
             const a = -0.5,

@@ -19,6 +19,7 @@ import {
     TING,
     UTSTYRNAVN,
     antall,
+    harTil,
     plassTil,
     legg,
     skadeAv,
@@ -247,7 +248,8 @@ export const Oppskriftrad = ({
         eier =
             ('utstyr' in op.ut && sp.utstyr[op.ut.utstyr] >= op.ut.trinn) ||
             ('sekk' in op.ut && sp.sekk.length >= op.ut.sekk),
-        kan = !laast && !eier && op.inn.every(([t, k]) => antall(sp.sekk, t) >= k),
+        bank = s.bankVed,
+        kan = !laast && !eier && harTil(sp.sekk, op, bank),
         navn =
             'ting' in op.ut
                 ? TING[op.ut.ting].navn
@@ -281,7 +283,7 @@ export const Oppskriftrad = ({
                 ) : (
                     <span className="trengs">
                         {op.inn.map(([t, k]) => {
-                            const har = antall(sp.sekk, t);
+                            const har = antall(sp.sekk, t) + (bank ? antall(bank, t) : 0);
                             return (
                                 <span
                                     key={t}
@@ -316,14 +318,14 @@ export const Oppskriftrad = ({
     );
 };
 /** Det du kan lage nå, står først. Så det du mangler noe til, og til slutt det som er låst. */
-const oppskriftene = ({ sp }: Spill, benk: Benk) => {
+const oppskriftene = ({ sp, bankVed }: Spill, benk: Benk) => {
     const plass = (o: Oppskrift) =>
         niva(sp, o.ferdighet) < o.niva
             ? 10 + o.niva
             : ('utstyr' in o.ut && sp.utstyr[o.ut.utstyr] >= o.ut.trinn) ||
                 ('sekk' in o.ut && sp.sekk.length >= o.ut.sekk)
               ? 200
-              : o.inn.every(([t, n]) => antall(sp.sekk, t) >= n)
+              : harTil(sp.sekk, o, bankVed)
                 ? 0
                 : 1;
     return OPPSKRIFTER.filter((o) => o.benk === benk).sort((a, b) => plass(a) - plass(b));
@@ -357,6 +359,7 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
                 niva(s.sp, 'smi') < 2 &&
                 'Du lærer å smi når du smelter kobbermalm i ovnen. '}
             Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
+            {s.bankVed?.some((p) => p) && ' Du kan også bruke det som ligger i banken.'}
         </p>
     </Ramme>
 );
@@ -568,7 +571,7 @@ const Vertshus = ({ s }: Felles) => (
                 type="button"
                 className="hoved"
                 onClick={() => {
-                    s.sov(7.2, 'God morgen', 'Du er uthvilt');
+                    s.sov(7.2, 'God morgen', 'Ny dag, og fullt liv');
                 }}
             >
                 Sov til morgenen

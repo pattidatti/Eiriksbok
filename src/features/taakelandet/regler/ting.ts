@@ -440,13 +440,28 @@ export const ta = (s: Sekk, t: Tingen, n = 1) => {
 export const ledige = (s: Sekk) => s.filter((p) => !p).length;
 export const harTil = (s: Sekk, op: Oppskrift, bank?: Sekk) =>
     op.inn.every(([t, n]) => antall(s, t) + (bank ? antall(bank, t) : 0) >= n);
+/** Tar det som trengs, fra sekken først og så fra banken. */
+const brukOpp = (s: Sekk, op: Oppskrift, bank?: Sekk) => {
+    for (const [t, n] of op.inn) {
+        const fraSekk = Math.min(n, antall(s, t));
+        ta(s, t, fraSekk);
+        if (bank && n > fraSekk) ta(bank, t, n - fraSekk);
+    }
+};
 /** Lager tingen. Gir false hvis noe mangler eller sekken er full etterpå. */
-export const lag = (s: Sekk, op: Oppskrift): boolean => {
-    if (!harTil(s, op)) return false;
-    const prove = s.map((p) => (p ? { ...p } : null));
-    for (const [t, n] of op.inn) ta(prove, t, n);
-    if ('ting' in op.ut && legg(prove, op.ut.ting, op.ut.n)) return false;
-    prove.forEach((p, i) => (s[i] = p));
+export const lag = (s: Sekk, op: Oppskrift, bank?: Sekk): boolean => {
+    if (!harTil(s, op, bank)) return false;
+    if ('ting' in op.ut) {
+        const prove = s.map((p) => (p ? { ...p } : null));
+        brukOpp(
+            prove,
+            op,
+            bank?.map((p) => (p ? { ...p } : null))
+        );
+        if (legg(prove, op.ut.ting, op.ut.n)) return false;
+    }
+    brukOpp(s, op, bank);
+    if ('ting' in op.ut) legg(s, op.ut.ting, op.ut.n);
     return true;
 };
 

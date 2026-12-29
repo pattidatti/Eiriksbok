@@ -86,8 +86,13 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
         case 'grotte':
             return DALGROTTA;
         case 'ishall':
-        case 'glo':
-            return HULER.find((q) => q.id === sted)!;
+        case 'glo': {
+            // Det er langt dit. Fra byen er vogna den raskeste veien.
+            const h = HULER.find((q) => q.id === sted)!;
+            return Math.hypot(x, z) < 500 && s.sp.penger >= 20
+                ? (s.by.soner.find((q) => q.slag === 'skyss') ?? h)
+                : h;
+        }
         case 'ledig':
             return s.samfunn.ledig();
         case 'teig':

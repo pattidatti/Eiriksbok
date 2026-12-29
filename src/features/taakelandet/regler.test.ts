@@ -130,6 +130,27 @@ describe('sekken', () => {
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
     });
+    it('bruker sekken først og banken etterpå når du lager noe i byen', () => {
+        const s = tomSekk(),
+            bank = tomSekk(40),
+            op = OPPSKRIFTER.find((o) => o.id === 'krukke')!,
+            trengs = op.inn.find(([t]) => t === 'leire')![1];
+        legg(s, 'leire', 1);
+        legg(bank, 'leire', trengs);
+        legg(bank, 'tre', 1);
+        expect(lag(s, op)).toBe(false);
+        expect(lag(s, op, bank)).toBe(true);
+        expect(antall(s, 'leire')).toBe(0);
+        expect(antall(bank, 'leire')).toBe(1);
+        expect(antall(bank, 'tre')).toBe(0);
+        // Full sekk: da skal ikke banken miste noe.
+        const full = tomSekk();
+        legg(full, 'stein', 999);
+        legg(bank, 'leire', trengs);
+        legg(bank, 'tre', 1);
+        expect(lag(full, op, bank)).toBe(false);
+        expect(antall(bank, 'tre')).toBe(1);
+    });
     it('selger den største sekken du har råd til, og aldri en du alt har', () => {
         expect(raadTilSekk(tomSekk(), 149)).toBeNull();
         expect(raadTilSekk(tomSekk(), 150)?.plasser).toBe(15);
