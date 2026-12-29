@@ -43,9 +43,61 @@ const STIGER = 0.95,
     BAK = new Set(['kappe', 'sekk', 'vaapen']);
 type Stund = { q: Skatteting; x: number; y: number; z: number; vent: number };
 const P = new T.Vector3(),
-    Q = new T.Quaternion(),
+    F = new T.Vector3(),
     M = new T.Matrix4(),
     OPP = new T.Vector3(0, 1, 0);
+
+/**
+ * Siden kameraet kan stå på og se deg fritt i en stund: nærmest der det er fra før, men aldri med kista,
+ * en vegg eller en søyle imellom. Svarer med vinkelen fra eleven, og hvor langt ut det er plass.
+ */
+export const fritt = (
+    s: Pick<Spill, 'jeg' | 'kolliderer' | 'hule'>,
+    kista: { x: number; z: number },
+    fra: number,
+    langt: number
+) => {
+    const j = s.jeg,
+        kx = kista.x - j.x,
+        kz = kista.z - j.z,
+        kd = Math.hypot(kx, kz),
+        kv = Math.atan2(kx, kz);
+    let ut = { v: fra, d: langt },
+        best = 1e9;
+    for (let i = 0; i < 36; i++) {
+        const v = fra + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 18),
+            sx = Math.sin(v),
+            sz = Math.cos(v);
+        let d = 0.6;
+        for (; d < langt + 0.4; d += 0.3) {
+            const x = j.x + sx * d,
+                z = j.z + sz * d,
+                p = { x, z };
+            s.kolliderer(p, 0.45, j.y);
+            if (Math.hypot(p.x - x, p.z - z) > 0.04) break;
+            if (!s.hule && bakke(x, z) > j.y + 1) break;
+            // Det som står løst på gulvet i ei hule, og er høyt nok til å dekke for deg.
+            if (
+                s.hule?.h.pynt.some(
+                    (q) =>
+                        (q.slag === 'fakkel' || (q.slag === 'sopp' && q.s > 1.1)) &&
+                        Math.hypot(q.x - x, q.z - z) < 0.7
+                )
+            )
+                break;
+        }
+        d = Math.min(langt, d - 0.4);
+        // Helt inntil deg eller bak deg gjør ikke kista noe. Foran deg må den godt ut til siden.
+        const bort = Math.abs(vinkel(v, kv)),
+            dekker = kd > 0.4 && kd < langt + 1.5 ? klem((1.35 - bort) / 0.5, 0, 1) : 0,
+            sum = Math.abs(vinkel(fra, v)) * 0.5 + (langt - d) * 2.2 + dekker * 9;
+        if (sum < best) {
+            best = sum;
+            ut = { v, d: Math.max(1.9, d) };
+        }
+    }
+    return ut;
+};
 
 export class Skattene {
     private s: Spill;
@@ -142,13 +194,17 @@ export class Skattene {
         this.t = 0;
         this.paa = false;
         this.slapp = Math.hypot(s.styring.gaa.x, s.styring.gaa.y) < 0.2;
-        this.mot = Math.atan2(c.x - j.x, c.z - j.z);
         this.langt = klem(
             Math.hypot(c.x - j.x, c.z - j.z),
-            1.9,
+            2.6,
             s.kamera.c.aspect < 1.1 ? 4.7 : 3.5
         );
+        const side = fritt(s, n, Math.atan2(c.x - j.x, c.z - j.z), this.langt);
+        this.mot = side.v;
+        this.langt = side.d;
         s.kropp.stopp();
+        // Følget går til side, så det ikke svever foran ansiktet ditt.
+        j.alene = true;
         // Vennen din står ofte rett foran deg ved kista. Da er hen ute av bildet så lenge det varer.
         s.folk.skjul = (f) => {
             if (f === j) return false;
@@ -197,6 +253,9 @@ export class Skattene {
         // Vingen må ut i lufta for å vises.
         j.svever = q.spor === 'vinge' && siden > 0.1 && siden < 1.35 ? 1 : 0;
         if (forbi(0.12)) lyd('fro', 0.8);
+        // Mens stunden dekker for det, stiller det vanlige kameraet seg på samme side. Da slipper det å
+        // svinge tilbake etterpå.
+        if (forbi(1.1)) s.kamera.vend = this.mot + Math.PI;
         if (forbi(LOFTET)) {
             lyd(q.sjelden > 1 ? 'seier' : 'skatt');
             s.tavle.sett({
@@ -223,6 +282,7 @@ export class Skattene {
         if (forbi(PAA)) {
             this.paa = true;
             this.taPaa(q.id);
+            if (q.spor === 'folge') j.alene = false;
             lyd(q.spor === 'hilsen' ? 'lur' : 'plukk', 1, 8);
             s.effekter.sprut(j.x, j.y + 1.2, j.z, 26, [farge, '#ffffff'], {
                 fart: 5,
@@ -236,6 +296,7 @@ export class Skattene {
         if (t >= SLUTT) {
             this.naa = null;
             s.folk.skjul = null;
+            j.alene = false;
             j.loft = 0;
             j.svever = 0;
             s.tavle.sett({ skatt: null });
@@ -296,20 +357,47 @@ export class Skattene {
                 jevn(klem(t / 0.95, 0, 1), 0, 1) *
                 (1 - jevn(klem((t - SLUTT + 0.6) / 0.6, 0, 1), 0, 1)),
             hoyt = c.aspect < 1.1,
+            // Lange ting over en høy hatt trenger mer plass i bildet.
+            hoy =
+                (j.stas.hatt || ['vaapen', 'kappe'].includes(naa.q.spor)
+                    ? 1
+                    : naa.q.spor === 'hatt'
+                      ? 0.5
+                      : 0) *
+                jevn(klem((t - STIGER) / 0.5, 0, 1), 0, 1) *
+                (1 - jevn(klem((t - PAA) / 0.6, 0, 1), 0, 1)),
             // Kameraet går sakte nærmere mens tingen er i lufta, og litt bakover når vingen slås ut.
             d =
                 this.langt +
-                (naa.q.spor === 'vinge' ? 1.5 * jevn(klem((t - PAA + 0.3) / 0.5, 0, 1), 0, 1) : 0) -
+                (naa.q.spor === 'vinge' ? 1.5 * jevn(klem((t - PAA + 0.3) / 0.5, 0, 1), 0, 1) : 0) +
+                hoy * 1.1 -
                 0.35 * klem((t - LOFTET) / 1.4, 0, 1),
-            x = j.x + Math.sin(this.mot) * d,
-            z = j.z + Math.cos(this.mot) * d,
+            // Rundt eleven, aldri rett gjennom.
+            fra = Math.atan2(c.position.x - j.x, c.position.z - j.z),
+            v = fra + vinkel(fra, this.mot) * e,
+            l = bland(Math.hypot(c.position.x - j.x, c.position.z - j.z), d, e),
+            x = j.x + Math.sin(v) * l,
+            z = j.z + Math.cos(v) * l,
             // Navnet på tingen står nederst, så figuren ligger litt over midten.
-            topp = bland(1.22, 0.86, jevn(klem((t - PAA) / 0.7, 0, 1), 0, 1)) - (hoyt ? 0.2 : 0);
-        P.set(x, Math.max(j.y + 1.25, s.hule ? -1e3 : bakke(x, z) + 0.45), z);
-        Q.copy(c.quaternion);
-        c.position.lerp(P, e);
-        M.lookAt(c.position, P.set(j.x, j.y + topp, j.z), OPP);
-        c.quaternion.copy(Q.slerp(new T.Quaternion().setFromRotationMatrix(M), e));
+            topp =
+                bland(1.22, 0.86, jevn(klem((t - PAA) / 0.7, 0, 1), 0, 1)) -
+                (hoyt ? 0.2 : 0) +
+                hoy * 0.42;
+        // Punktet kameraet så på fra før, målt fra eleven, blir med rundt.
+        c.getWorldDirection(P).multiplyScalar(c.position.distanceTo(F.set(j.x, j.y + 1, j.z)));
+        F.set(c.position.x + P.x - j.x, c.position.y + P.y, c.position.z + P.z - j.z);
+        const dreid = v - fra,
+            cs = Math.cos(dreid),
+            sn = Math.sin(dreid),
+            hoyde = Math.max(j.y + 1.25, s.hule ? -1e3 : bakke(x, z) + 0.45);
+        c.position.set(x, bland(c.position.y, hoyde, e), z);
+        P.set(
+            j.x + (F.x * cs + F.z * sn) * (1 - e),
+            bland(F.y, j.y + topp, e),
+            j.z + (F.z * cs - F.x * sn) * (1 - e)
+        );
+        M.lookAt(c.position, P, OPP);
+        c.quaternion.setFromRotationMatrix(M);
         c.updateMatrixWorld();
         s.kamera.bilde();
     }

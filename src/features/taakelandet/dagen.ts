@@ -135,6 +135,8 @@ export class Dagen {
             }
     }
     /* ---------- bålet ---------- */
+    /** Timer siden sola sto opp, i forrige steg. */
+    private siden5 = 0;
     /** Et bål du kan sitte ved: ditt eget, eller et du har funnet. */
     vedBaal(d = 5.5) {
         const j = this.s.jeg;
@@ -335,6 +337,10 @@ export class Dagen {
     steg(dt: number) {
         const { s } = this;
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
+        // Teller dagene: en ny begynner når sola står opp, også når du sov deg fram til den.
+        const siden5 = (s.himmel.klokke + 19) % 24;
+        if (siden5 < this.siden5 - 1) gjor(s.sp, 'dager');
+        this.siden5 = siden5;
         this.musa(dt);
         this.enga();
         this.mynter.steg();

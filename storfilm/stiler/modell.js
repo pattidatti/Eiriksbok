@@ -107,3 +107,15 @@ export function byliv(t) {
     const u = KRAN[0] + 2.3 + 0.7 * Math.sin(t * 0.25), zz = 3.9 + 0.5 * Math.sin(t * 0.31); strek3([[u, KRAN[1], 5.6], [u, KRAN[1], zz + 0.5]], '#8b7d68', 4); boks(u - 0.3, KRAN[1] - 0.3, zz, 0.6, 0.6, 0.45, '#d9b98a');
     ved(1.5, 15.4, 0, () => { g.rotate(Math.sin(t * 1.2) * 0.05); P('M-52 -18H58L40 8H-34Z', '#fffdf8'); g.fillStyle = '#8b7d68'; g.fillRect(-2, -128, 5, 112); P('M8 -124Q60 -70 50 -28H8Z', '#e9c9a2'); P('M-8 -112L-44 -28H-8Z', '#fffdf8'); });
 }
+
+
+// ---------- Kutt, smuler, tall og malte ruter. Brukes av alle mattefilmene ----------
+const puls_ = (t, a, d) => { const u = (t - a) / d; return u < 0 || u > 1 ? 0 : Math.sin(Math.PI * u); }, EE = (t, a, d) => { const u = klamp((t - a) / d); return u * u * (3 - 2 * u); };
+/** Kniven slår ned på a og går opp igjen. */
+export const hakk = (t, a, x, y, z) => { const u = t - a; if (u < -0.28 || u > 0.5) return; kniv(x, y, z + (u < 0 ? 2.2 * (u / -0.28) : 0.05 + 2.4 * EE(t, a + 0.14, 0.36)), klamp((u + 0.28) * 8) * (1 - EE(t, a + 0.24, 0.24))); };
+export const smuler = (t, a, x, y, z) => { const u = t - a; if (u < 0 || u > 0.7) return; const [A, B] = pr(x, y, z + 0.8); for (let i = 0; i < 9; i++) { const v = -1.57 + ((i * 0.618) % 1 - 0.5) * 2.6, s = 200 + ((i * 0.37) % 1) * 200; g.fillStyle = i % 2 ? F.smule : F.brod; g.beginPath(); g.arc(A + Math.cos(v) * s * u, B + Math.sin(v) * s * u + 620 * u * u, 7 * (1 - u / 0.7), 0, 7); g.fill(); } };
+export const tallknapp = (x, y, z, s, k, f = F.blekk) => { if (k <= 0.01) return; ved(x, y, z, () => { g.fillStyle = f; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); skrift(s, 0, 18, 52, '#fff'); }, k); };
+/** Høyden til noe som faller ned og lander på a. */
+export const faller = (t, a, h = 6) => { const u = klamp((t - a + 0.4) / 0.4); return u < 1 ? h * (1 - u * u) : 0.22 * puls_(t, a, 0.28); };
+/** Malte ruter på gulvet fra x0 til x1. a: hvor tydelig, u: hvor mye som er malt. */
+export const felt = (x0, x1, y0, y1, f, a, u = 1) => { if (a <= 0.01 || u <= 0.01) return; const e = x0 + (x1 - x0) * klamp(u); g.save(); g.globalAlpha *= klamp(a); flate([pr(x0 + 0.06, y0), pr(e - 0.06, y0), pr(e - 0.06, y1), pr(x0 + 0.06, y1)], f); g.globalAlpha *= 0.35; for (let i = Math.ceil(x0 + 0.1); i < e - 0.1; i++) strek3([[i, y0, 0], [i, y1, 0]], '#fff', 3); for (let j = Math.ceil(y0 + 0.1); j < y1 - 0.1; j++) strek3([[x0 + 0.06, j, 0], [e - 0.06, j, 0]], '#fff', 3); g.restore(); };

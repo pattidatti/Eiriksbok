@@ -27,8 +27,9 @@ import {
     veienI,
     type Hule,
     type Skatt,
+    TROLLROM,
 } from './regler/hule';
-import { HULER, huletall, smaahule, type Smaahule } from './regler/huler';
+import { HJERTESTEINER, HULER, huletall, smaahule, type Smaahule } from './regler/huler';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -108,6 +109,7 @@ import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulene, SUPPE } from './hulene';
 import { Hulescene } from './scene/hule';
+import { Kongesal } from './kongesal';
 import { Skattene } from './scene/skatter';
 import { Klynge } from './scene/klynge';
 import { Blikk, ruver } from './scene/blikk';
@@ -130,6 +132,8 @@ import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
+/** Så langt unna når du stigen når du ser mot den. */
+const STIGENAER = 3.6;
 type Falne = { rom: number; dyr: Kryp['dyr']; naar: number };
 export type HuleRunde = {
     h: Hule;
@@ -192,6 +196,7 @@ export class Spill {
     /** Samlingen: tingene du aldri mister, og det du har på deg. */
     readonly skatter: Skattene;
     readonly hulene = new Hulene(this);
+    readonly kongesal = new Kongesal(this);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -419,6 +424,7 @@ export class Spill {
                     q.slag === 'totem'
                 )
                     rundt(p, q.x, q.z, (q.slag === 'soyle' ? 1.05 * q.s : 0.55) + r);
+            this.kongesal.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             return;
         }
         const bunn = y ?? bakke(p.x, p.z);
@@ -787,6 +793,8 @@ export class Spill {
         }
         if (aapent) return;
         if (this.skatter.fanger) return this.skatter.videre();
+        // Du sitter på tronen eller ligger i gullet. Du reiser deg når du går.
+        if (this.kongesal.opptatt) return;
         if (t === 'slag' && this.bygging.valgt) this.bygging.sett();
         else if (t === 'slag') this.sla();
         else if (t === 'rull') this.rull();
@@ -1425,6 +1433,8 @@ export class Spill {
                 glo: true,
             });
             if (s.id === 'kH' && h.h.sted) this.storkista(h.h.sted, s);
+            // To troll vokter kista i niende rom. Hjertesteinen deres er verdt slagene.
+            else if (s.id === `k${TROLLROM}` && !h.h.sted) this.hjertestein('trollrom');
             // Sidekamrene i Dalgrotta må du lete etter.
             else if (s.rom > 100 && !h.h.sted) this.skatter.fra('kammer', s.x, y, s.z);
         } else this.gaXp('grave', 18);
@@ -2190,15 +2200,21 @@ export class Spill {
         const g = this.sp.gjort;
         g[`kiste:${h.id}`] = this.idag();
         this.skatter.fra(`hule:${h.id}`, s.x, this.gulv(s.x, s.z), s.z, 0.35);
-        if (g[`hjerte:${h.id}`]) return;
-        g[`hjerte:${h.id}`] = 1;
+        this.hjertestein(h.id);
+    }
+    /** En stein som gjør at du tåler mer, for alltid. Hvert sted har bare én. */
+    hjertestein(fra: string) {
+        const g = this.sp.gjort;
+        if (g[`hjerte:${fra}`]) return;
+        g[`hjerte:${fra}`] = 1;
         // Tingen først, så hjertesteinen. Kommer de samtidig, ser du ingen av dem.
         this.skatter.etterpaa(() => {
             this.sp.liv = maksLiv(this.sp);
             const n = teller(this.sp, 'hjerte:*');
-            this.tavle.nyttSted('Hjertestein', `Nå tåler du mer. ${n} av ${HULER.length} funnet`);
+            this.tavle.nyttSted('Hjertestein', `Nå tåler du mer. ${n} av ${HJERTESTEINER} funnet`);
             lyd('skatt');
         });
+        this.lagre?.();
     }
     gaaUt(flytt = true) {
         const h = this.hule,
@@ -2248,7 +2264,7 @@ export class Spill {
             j.blink = Math.max(0, j.blink - dt);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
-        } else if (!this.skatter.fanger) this.kropp.steg(dt);
+        } else if (!this.skatter.fanger && !this.kongesal.opptatt) this.kropp.steg(dt);
         this.stoffer.steg(dt);
         for (const h of this.stoffer.hendelser) {
             const v = klem(1.2 - Math.hypot(h.x - j.x, h.z - j.z) / 24, 0, 1);
@@ -2272,6 +2288,7 @@ export class Spill {
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
         this.hulene.steg(dt);
+        this.kongesal.steg(dt);
         this.samspill.steg(dt);
         this.skatter.steg(dt0);
         this.nett?.steg(dt0);
@@ -2298,6 +2315,7 @@ export class Spill {
             j.stuper,
             this.front.paa
         );
+        this.kongesal.kamera();
         this.skatter.kamera();
         this.lyktene();
         const c = this.kamera.c.position;
@@ -2417,7 +2435,13 @@ export class Spill {
         if (this.hule) {
             this.lykt.color.set(this.hule.scene.lys(this.tavle.s.rom));
             if (mitt) this.lykt.color.lerp(EGET.set(mitt), 0.35);
-            this.lykt.position.set(c.x, c.y + 3.6, c.z);
+            // På tronen, og når du løfter noe fint, kommer lyset forfra. Da ser du ansiktet.
+            const ut = this.kongesal.opptatt || this.skatter.fanger ? 3.2 : 0;
+            this.lykt.position.set(
+                c.x + Math.sin(this.jeg.r) * ut,
+                c.y + 3.6 - ut * 0.5,
+                c.z + Math.cos(this.jeg.r) * ut
+            );
         }
     }
     private sikte() {
@@ -2481,6 +2505,12 @@ export class Spill {
         drei(f, dt, 6);
     }
     /* ---------- det du kan bruke der du står ---------- */
+    /** Eleven snur seg mot det som blir brukt. */
+    vendMot(p: { x: number; z: number }) {
+        const j = this.jeg;
+        j.vilR = Math.atan2(p.x - j.x, p.z - j.z);
+        this.front.sett(j.vilR);
+    }
     private finnBruk() {
         const j = this.jeg;
         let b: Bruk = null;
@@ -2515,12 +2545,26 @@ export class Spill {
         else if (this.hule) {
             const s = this.hule.h.skatter.find(
                     (q) =>
-                        q.slag === 'kiste' && !this.hule!.tatt.has(q.id) && ved(q.x, q.z, KISTENAER)
+                        q.slag === 'kiste' &&
+                        !this.hule!.tatt.has(q.id) &&
+                        // Den store kista innerst er bredere.
+                        ved(q.x, q.z, KISTENAER + (q.id === 'kH' ? 0.6 : 0))
                 ),
+                konge = this.kongesal.bruk(),
+                baal = this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)),
                 ut = this.hule.h.snarvei,
-                st =
-                    this.hule.h.pynt.some((p) => p.slag === 'stige' && ved(p.x, p.z, 1.9)) ||
-                    (this.hule.scene.ute && !!ut && ved(ut.x, ut.z, 1.9));
+                st = [
+                    ...this.hule.h.pynt.filter((p) => p.slag === 'stige'),
+                    ...(this.hule.scene.ute && ut ? [ut] : []),
+                ].find(
+                    (p) =>
+                        ved(p.x, p.z, 1.9) ||
+                        // Litt lenger unna må du se mot den, eller ha vært her en stund. Ellers klatrer du
+                        // opp igjen idet du kom ned.
+                        (ved(p.x, p.z, STIGENAER) &&
+                            (Math.abs(vinkel(j.r, Math.atan2(p.x - j.x, p.z - j.z))) < 1.2 ||
+                                (this.hulene.inne > 5 && !konge && !baal)))
+                );
             const vaktet =
                 s?.id === 'kH' &&
                 this.fiender.liste.some(
@@ -2534,12 +2578,19 @@ export class Spill {
                         this.tavle.si('Slå alle som vokter den først.');
                     },
                 };
-            else if (s) b = { tekst: 'Åpne kista', gjor: () => this.taSkatt(s) };
+            else if (s)
+                b = {
+                    tekst: 'Åpne kista',
+                    gjor: () => {
+                        this.vendMot(s);
+                        this.taSkatt(s);
+                    },
+                };
             else if (st) b = { tekst: 'Klatre opp', gjor: () => this.gaaUt() };
+            else if (konge) b = konge;
             else if (this.hulene.vedGryta && antall(this.sp.sekk, 'suppe') < SUPPE)
                 b = { tekst: 'Ta med suppe fra gryta', gjor: () => this.hulene.suppe() };
-            else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
-                b = this.matbaal();
+            else if (baal) b = this.matbaal();
         } else {
             // Kister, folk og dører først. Småting langs veien etterpå, og bålet aller sist.
             b =
@@ -2558,7 +2609,7 @@ export class Spill {
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         // Den som ligger nede, kan ikke gjøre noe før eleven våkner.
-        if (this.nede > 0 || this.skatter.fanger) b = null;
+        if (this.nede > 0 || this.skatter.fanger || this.kongesal.opptatt) b = null;
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
         if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;

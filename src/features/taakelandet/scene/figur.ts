@@ -93,6 +93,8 @@ export type Figur = {
     stas: Staspaa;
     /** 0-1: løfter noe over hodet med begge hender. */
     loft: number;
+    /** Følget holder seg unna, så det ikke dekker ansiktet i nærbilde. */
+    alene: boolean;
     /** Folk med en jobb har egne klær og noe i hendene. */
     rolle: Rolle | null;
     bunt: number;
@@ -224,6 +226,7 @@ export const nyFigur = (u: Utseende): Figur => ({
     maske: false,
     stas: {},
     loft: 0,
+    alene: false,
     rolle: null,
     bunt: 0,
     hode: u.hode,
@@ -1595,7 +1598,7 @@ export class Folk {
                 c(MET.set(v ? VAAPEN[v].metall : '#ffffff'))
             );
         }
-        if (f.stas.folge) this.stas.folge(f, grov, t);
+        if (f.stas.folge && !f.alene) this.stas.folge(f, grov, t);
     }
     /** Det du ser av stasen på lang avstand, i den grove utgaven. `lok` er der figuren står. */
     private fjernstas(f: Figur, t: number) {

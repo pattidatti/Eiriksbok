@@ -336,7 +336,9 @@ export class Hulescene {
         for (const k in antall) {
             const o = new T.InstancedMesh(
                 former[k](),
-                /blokk|soyle|stige|bjelker|rot|istapp|spiss|trone|vev|port|totem|k\d/.test(k)
+                // Stigen er veien ut. Den skal aldri skjæres bort, heller ikke når den står foran deg.
+                // Tronen og gullet står inntil veggen, og der skal det heller ikke bli hull.
+                /blokk|soyle|bjelker|rot|istapp|spiss|vev|port|totem|k\d/.test(k)
                     ? this.skjermer
                     : this.mat,
                 Math.min(antall[k], 260)
@@ -465,8 +467,12 @@ export class Hulescene {
             uz = (q.z - inn.z) / l;
         let d = q.r - 5;
         while (d < q.r + 3 && inne(h, q.x + ux * d, q.z + uz * d) < -1.5) d += 0.2;
-        this.sett('trone', q.x + ux * d, q.y, q.z + uz * d, Math.atan2(-ux, -uz), 1.05);
+        const t = { x: q.x + ux * d, y: q.y, z: q.z + uz * d, r: Math.atan2(-ux, -uz), s: 1.05 };
+        this.tronen = t;
+        this.sett('trone', t.x, t.y, t.z, t.r, t.s);
     }
+    /** Der tronen står, hvilken vei den er vendt, og hvor stor den er. */
+    tronen: { x: number; y: number; z: number; r: number; s: number } | null = null;
     /** Steiner, dryppstein, sopp, røtter og krystaller der gulvet møter veggen. Alt er likt for alle. */
     private langsVeggene() {
         const F = SONE.map((s) => new T.Color(s.stein)),
@@ -633,7 +639,7 @@ export class Hulescene {
         const v = this.h.snarvei;
         if (!v) return;
         const o = new T.Group(),
-            m = new T.Mesh(del.stige(), this.skjermer);
+            m = new T.Mesh(del.stige(), this.mat);
         m.castShadow = m.receiveShadow = true;
         // Ryggen mot veggen, så du klatrer opp med ansiktet inn i berget.
         const q = this.h.rom.find((r) => r.i === v.rom)!;

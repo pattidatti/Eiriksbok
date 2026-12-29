@@ -325,7 +325,7 @@ const fallflaten = () => {
 };
 
 /** Så langt fra midten av kista når du den: to meter fra kanten. */
-export const KISTENAER = 2.9;
+export const KISTENAER = 3.6;
 /** Steder folk har bygd. Der må du hoppe mot veggen for å klatre, så ingen gjør det ved et uhell. */
 const BYGD = new Set<Funn['slag']>([
     'gaard',
@@ -1139,6 +1139,7 @@ export class Funnene {
         const s = this.s,
             [x, y, z] = a.kiste!,
             q = innhold(a.f);
+        s.vendMot({ x, z });
         merkGjort(s.sp, a.f, KISTE);
         lyd('knak', 0.5);
         lyd('seier', 0.45);

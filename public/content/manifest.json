@@ -12004,6 +12004,13 @@
       "image": "/images/musikkhistorie/rock-n-roll-hero.webp",
       "tools": [
         {
+          "id": "trommeskolen-tool",
+          "title": "Trommeskolen",
+          "description": "Lær å spille trommer med band, fra første slag til proff.",
+          "link": "/musikk/trommeskolen",
+          "icon": "drums"
+        },
+        {
           "id": "akkordbank-tool",
           "title": "Akkordbank",
           "description": "Slå opp akkorder på piano, gitar og ukulele, og hør hvordan de låter.",

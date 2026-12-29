@@ -52,6 +52,11 @@ export class Lysene {
         const { s } = this,
             g = s.sp.gjort,
             j = s.jeg;
+        // Går eleven inn igjen midt i visningen, må kameraet bli med. Da kommer den på nytt neste gang.
+        if (this.viser && s.hule) {
+            this.t = -1;
+            s.kamera.fram = null;
+        }
         if (!g['kjempe:dal'] || s.hule) return void (this.g.visible = false);
         this.g.visible = true;
         if (!g.lysvist && this.t < 0 && s.nede <= 0) {
