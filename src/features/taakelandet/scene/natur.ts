@@ -30,6 +30,7 @@ type Rute = {
 };
 const V1 = { d: 0, h: 0, bred: 0 },
     TJ = { d: 0, y: 0 },
+    VEKT = new Float32Array(6),
     M = new T.Matrix4(),
     Q2 = new T.Quaternion(),
     Q = new T.Quaternion(),
@@ -108,12 +109,31 @@ MODELL.forEach((q, i) => (FORST[q.slag] ??= [i, 0])[1]++);
 const TRAER: Vekst[] = ['lauv', 'bjork', 'gran', 'dod', 'taake'];
 export const erTre = (v: Vekst) => TRAER.includes(v);
 
+/** Hvor mange av småvekstene som tegnes, etter hvor mange ruter unna de er. De store synes lengst. */
+const smaaDel = (s: Smaa, d: number, lav: boolean) => {
+    if (s === 'stokk' || s === 'busk' || s === 'siv' || s === 'vannlilje')
+        return d < 3 ? 1 : s === 'busk' ? 0.55 : 0.8;
+    if (lav)
+        return s === 'ranke'
+            ? d < 2
+                ? 0.5
+                : 0.15
+            : s === 'smaastein'
+              ? d < 2
+                  ? 0.5
+                  : 0
+              : d < 2
+                ? 0.6
+                : 0.35;
+    return d < 2 ? 1 : d < 3 ? 0.65 : d < 4 ? 0.4 : 0.2;
+};
 const GRUTE = 12;
 /** Småvekster ingen kan plukke: de er der for at skogbunnen skal leve. */
 const SMAA = [
     'bregne',
     'taakebregne',
     'ranke',
+    'vannlilje',
     'siv',
     'lyng',
     'kveke',
@@ -353,8 +373,8 @@ export class Natur {
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
         this.fjernt = hoy ? 13 : 8;
         this.naerRuter = hoy ? 3 : 2;
-        this.d0 = hoy ? 44 : 27;
-        this.d1 = hoy ? 150 : 95;
+        this.d0 = hoy ? 40 : 24;
+        this.d1 = hoy ? 122 : 85;
         this.gressRadius = hoy ? 4 : 2;
         const blad = bladstoff(hoy),
             fast = stoff();
@@ -395,7 +415,7 @@ export class Natur {
                         : k === 'bregne' || k === 'taakebregne'
                           ? mod[k](hoy)
                           : mod[k](),
-                    k === 'stokk' ? 60 : 500,
+                    k === 'stokk' ? 60 : k === 'bregne' ? 340 : 500,
                     k === 'busk' ? sb : ss,
                     false
                 );
@@ -584,6 +604,10 @@ export class Natur {
             }
         }
     }
+    private lilje(x: number, z: number) {
+        const f = landIPunkt(x, z, VEKT);
+        return f[0] + f[1] + f[5] > 0.6;
+    }
     private lagGress(i: number, j: number): Gressrute {
         const m: number[] = [],
             c: number[] = [],
@@ -613,7 +637,18 @@ export class Natur {
             const e = elvVed(x, z, V1);
             const hoyKvalitet = this.gressRadius > 2;
             const elveD = Math.min(e.d - e.bred, tjernVed(x, z, TJ).d);
-            if (elveD < 1.2) continue;
+            if (elveD < 1.2) {
+                // Vannliljer på det grunne i tjernene, i klynger.
+                if (
+                    TJ.d < -1.2 &&
+                    TJ.d > -7 &&
+                    k < 200 &&
+                    stoy(x / 7, z / 7) > 0.12 &&
+                    this.lilje(x, z)
+                )
+                    lite('vannlilje', x, TJ.y + 0.02, z, 0.7 + rutetall(k, i, j) * 0.7, k);
+                continue;
+            }
             const fx = (x - X0) / D + 0.5,
                 fz = (z - Z0) / D + 0.5,
                 a0 = Math.min(4, Math.floor(fx)),
@@ -716,7 +751,7 @@ export class Natur {
         if (k === this.gressHer) return;
         const start = performance.now();
         let mangler = false;
-        const liste: [Gressrute, number, boolean][] = [];
+        const liste: [Gressrute, number, number][] = [];
         for (let d = 0; d <= R; d++)
             for (let j = -d; j <= d; j++)
                 for (let i = -d; i <= d; i++) {
@@ -733,8 +768,8 @@ export class Natur {
                     // Glissere og grovere lenger ute, der du ikke ser forskjellen.
                     liste.push([
                         g,
-                        d < 2 ? (R < 3 ? 0.8 : 1) : R < 3 ? 0.5 : d < 3 ? 0.8 : 0.5,
-                        d < 2,
+                        d < 2 ? (R < 3 ? 0.68 : 0.92) : R < 3 ? 0.45 : d < 3 ? 0.7 : 0.4,
+                        d,
                     ]);
                 }
         if (!mangler) this.gressHer = k;
@@ -742,8 +777,8 @@ export class Natur {
             m.tom();
             if (!m.m.instanceColor) m.m.setColorAt(0, new T.Color());
             const c = m.m.instanceColor!.array as Float32Array;
-            for (const [g, del, naer] of liste) {
-                if (!med(naer)) continue;
+            for (const [g, del, d] of liste) {
+                if (!med(d < 2)) continue;
                 const fra = m.m.count;
                 m.leggMange(g[a].subarray(0, Math.ceil((g[a].length / 16) * del) * 16));
                 c.set(g[f].subarray(0, (m.m.count - fra) * 3), fra * 3);
@@ -756,14 +791,11 @@ export class Natur {
         for (const s of SMAA) {
             const m = this.smaa[s];
             m.tom();
-            for (const [g] of liste) {
+            for (const [g, , d] of liste) {
                 const a = g.smaa[s];
-                if (a)
-                    m.leggMange(
-                        R < 3 && (s === 'bregne' || s === 'taakebregne' || s === 'lyng')
-                            ? a.subarray(0, Math.ceil(a.length / 32) * 16)
-                            : a
-                    );
+                if (!a) continue;
+                const n = a.length / 16;
+                m.leggMange(a.subarray(0, Math.round(n * smaaDel(s, d, R < 3)) * 16));
             }
             m.ferdig();
         }
