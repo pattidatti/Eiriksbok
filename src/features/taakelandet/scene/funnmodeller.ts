@@ -77,8 +77,8 @@ const kantboks = (w: number, h: number, d: number, k: number) => {
                     x[1] * (na[1] + nb[1] + nc[1]) +
                     x[2] * (na[2] + nb[2] + nc[2]) >
                 0;
-            if (ut) (p.push(...a, ...b, ...c), n.push(...na, ...nb, ...nc));
-            else (p.push(...a, ...c, ...b), n.push(...na, ...nc, ...nb));
+            p.push(...a, ...(ut ? [...b, ...c] : [...c, ...b]));
+            n.push(...na, ...(ut ? [...nb, ...nc] : [...nc, ...nb]));
         },
         akse = (a: number, s: number) => {
             const q = [0, 0, 0];
