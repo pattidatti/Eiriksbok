@@ -68,6 +68,8 @@ const navnPaa = ({ ut }: Oppskrift) =>
         aate: 'krukker med åte',
         stek: 'steker',
         tau: 'snubletau',
+        stekfisk: 'stekte fisker',
+        fisk: 'fisker',
     };
 const eies = ({ sp }: Spill, { ut }: Oppskrift) =>
     ('utstyr' in ut && sp.utstyr[ut.utstyr] >= ut.trinn) ||

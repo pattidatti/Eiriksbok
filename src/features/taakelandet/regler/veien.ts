@@ -168,3 +168,6 @@ export const skrittet = (s: Spiller, p: Prove): Skritt => {
     const k = mangler(s, p) ?? p.krav[0];
     return forKravet(s, k, framgang(s, p)[p.krav.indexOf(k)]);
 };
+/** Det neste du mangler for å bygge noe som koster `koster`, eller null når du har alt. */
+export const varene = (s: Spiller, koster: [Tingen, number][]): Skritt | null =>
+    koster.reduce<Skritt | null>((a, [t, n]) => a ?? mot(s, t, n), null);

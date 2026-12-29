@@ -208,10 +208,10 @@ const RADER: Record<Mester, Rad[]> = {
     ],
     snekker: [
         ['Tvinn to tau til taket mitt', 'tau',
-            ['Taket mitt blåser av i natt!', 'Tau lager du av urter, på benken min.'],
+            ['Det blåser opp, og taket mitt er løst!', 'Tau lager du av urter, på benken min.'],
             'Det holder. Du har gode hender.',
             [lever('tau', 2, 'natur:urt')],
-            { mynter: 25, xp: [['snekre', 40], ['hogge', 20]] }],
+            { mynter: 25, xp: [['snekre', 40], ['hogge', 20]], ting: [['skinn', 1]] }],
         ['Smi ei kobberøks og fell fem trær', 'oks2',
             ['Med steinøks blir du aldri ferdig.', 'Be Embla om å få bruke smia.'],
             'Hør så fint det synger i øksa!',
@@ -268,7 +268,7 @@ const RADER: Record<Mester, Rad[]> = {
     ],
     kokk: [
         ['Stek to fisker i gryta mi', 'stekfisk',
-            ['Vaktene er sultne, og gryta er tom!', 'Fisken biter ved brygga.'],
+            ['Vaktene er sultne, og gryta er tom!', 'Fang et par fisker, og stek dem her.'],
             'Mm! Du har gjort dette før.',
             [lever('stekfisk', 2, 'vann')],
             { mynter: 20, xp: [['koke', 45], ['fiske', 20]] }],

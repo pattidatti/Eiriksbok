@@ -81,7 +81,12 @@ export class Bygging {
         return this.vare(v).koster.every(([q, n]) => this.har(q) >= n);
     }
     /* ---------- av og på ---------- */
-    begynn(v: Valg = this.valgt ?? 'gulv') {
+    /** Det første du bygger er teltet, så da er det det du får i hendene. */
+    private get forste(): Valg {
+        const g = this.s.sp.gjort;
+        return g['bygd:telt'] || g.sovet || g.bygd ? 'gulv' : 'telt';
+    }
+    begynn(v: Valg = this.valgt ?? this.forste) {
         if (!this.hjemme) return lyd('nei');
         this.valgt = v;
         this.sist = [];

@@ -718,9 +718,11 @@ export class Kjemper {
     /** Går forbi dette stedet, `d` meter unna. */
     gaaForbi(slag: Kjempeslag, x: number, z: number, d = 30, valg: { snill?: boolean } = {}) {
         const tomter = this.s.samfunn.alleTeiger.filter((t) => Math.hypot(t.x - x, t.z - z) < 260),
-            vei =
-                forbiVei(x, z, d, this.s.kamera.vend, tomter) ??
-                forbiVei(x, z, d + 26, this.s.kamera.vend, tomter);
+            // Bor du tett på byen eller et tjern, går den litt lenger ute.
+            vei = [0, 7, 17, 26, 42, 57].reduce<[number, number][] | null>(
+                (a, ut) => a ?? forbiVei(x, z, d + ut, this.s.kamera.vend, tomter),
+                null
+            );
         return vei && this.gaaRute(slag, vei, valg);
     }
     private folg(q: Kjempekropp, d: number) {

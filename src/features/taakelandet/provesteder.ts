@@ -1,5 +1,6 @@
 // Hvor du finner det en prøve trenger: malm, urter, vann, et bestemt monster, eller en benk i byen. Pila spør her.
 
+import { porten } from './maalene';
 import { BYRADIUS, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
 import { ENGA } from './regler/skog';
 import { KNAUSEN } from './regler/malm';
@@ -10,10 +11,8 @@ type Punkt = { x: number; z: number; y?: number } | null;
 /** Står det ikke noe i nærheten, går du dit det vokser mye av det. */
 const HJEM: Record<string, { x: number; z: number }> = {
     kobber: KNAUSEN,
-    stein: KNAUSEN,
     leire: LEIRTAKET,
     siv: LEIRTAKET,
-    urt: { x: -78, z: 52 },
     silke: STED[3],
     jern: STED[8],
     is: STED[10],
@@ -60,7 +59,8 @@ export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
             return min || (s.by.soner.find((q) => q.slag === 'benk' && q.benk === hva) ?? null);
         }
         case 'natur': {
-            const hjem = HJEM[hva];
+            // Urter og stein finnes utenfor alle portene. Da er det den nærmeste som gjelder.
+            const hjem = /^(urt|stein)$/.test(hva) ? porten(s) : HJEM[hva];
             if (Math.hypot(x, z) < BYRADIUS) return hjem;
             const t = naermest(
                 [...s.natur.naert(x, z, 75)].filter((q) => q.slag === hva),

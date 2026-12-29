@@ -805,9 +805,12 @@ export class Samfunn {
         s.tavle.nyttSted(t.navn, 'Her bor du nå');
         this.vent = 0;
         s.lagre?.();
-        // Rett over i byggingen, så eleven ser hva teigen er til.
-        const forst = s.sp.gjort['bygd:telt'] || !s.bygging.raad('telt') ? 'gulv' : 'telt';
-        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn(forst), 1300);
+        // Rett over i byggingen, så eleven ser hva teigen er til. Mangler det ved, viser pila til skogen først.
+        if (s.sp.gjort['bygd:telt'] || s.bygging.raad('telt'))
+            setTimeout(() => {
+                if (!s.bygging.valgt && s.bygging.hjemme)
+                    s.bygging.begynn(s.sp.gjort['bygd:telt'] ? 'gulv' : 'telt');
+            }, 1300);
     }
     settHvem(hvem: Hvem, pris?: number) {
         const t = this.s.sp.teig;

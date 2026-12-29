@@ -21,8 +21,8 @@ import { fritt } from './scene/ri';
 import type { Bruk, Spill } from './spill';
 
 /** Så mye ved går med til et bål, og så lenge brenner det, i sekunder. */
-const VED = 3,
-    BRENNER = 420,
+export const VED = 3;
+const BRENNER = 420,
     /** Fra dette klokkeslettet får du legge deg, og da er det mørkt nok til at de store går. */
     KVELD = 17.5,
     MORKT = 20.2;
@@ -138,6 +138,21 @@ export class Dagen {
                 s.tavle.endret();
             }
     }
+    /** Du er hjemme med alt teltet trenger. Da kommer det fram av seg selv, klart til å settes ned. */
+    private slaaLeir() {
+        const { s } = this,
+            g = s.sp.gjort;
+        if (g['bygd:telt'] || g.sovet || !s.bygging.hjemme || !s.bygging.raad('telt')) {
+            this.leirklar = true;
+            return;
+        }
+        if (s.bygging.valgt) return void (this.leirklar = false);
+        if (!this.leirklar || this.stille < 0.4 || s.tavle.s.vindu) return;
+        if (s.fiender.fare > 0.1 || s.tavle.s.sted) return;
+        this.leirklar = false;
+        s.bygging.begynn('telt');
+    }
+    private leirklar = false;
     /* ---------- bålet ---------- */
     /** Timer siden sola sto opp, i forrige steg. */
     private siden5 = 0;
@@ -359,6 +374,7 @@ export class Dagen {
         if ((this.sjekk -= dt) > 0) return;
         this.sjekk = 0.5;
         this.husk();
+        this.slaaLeir();
     }
     /* ---------- musa ---------- */
     readonly harMus = matchMedia('(pointer: fine)').matches;
@@ -377,7 +393,9 @@ export class Dagen {
         const { s } = this,
             j = s.jeg,
             kl = s.himmel.klokke,
-            forste = !s.sp.gjort.baal && !!s.sp.gjort['bygd:telt'];
+            g = s.sp.gjort,
+            // Den første kvelden kan du tenne når du vil, også på nytt hvis det brant ut.
+            forste = !!g['bygd:telt'] && !g.storforbi && !g.sovet;
         return (
             !s.hule &&
             s.kropp.modus === 'gaa' &&

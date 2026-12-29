@@ -31,8 +31,10 @@ import {
     type Prove,
     type Provested,
 } from './regler/prover';
-import { LYSENE, naaMaal, paaOya, teller, type Maal } from './regler/spiller';
-import { skrittet } from './regler/veien';
+import { LYSENE, MAAL, naaMaal, paaOya, teller, type Maal } from './regler/spiller';
+import { skrittet, varene } from './regler/veien';
+import { BYGG } from './regler/teig';
+import { VED } from './dagen';
 import { BYSTEDER } from './regler/byfolk';
 import { provepunkt } from './provesteder';
 import { urolig } from './brukspill';
@@ -222,15 +224,28 @@ const FASTE = ['by', 'skjote', 'teig', 'ly', 'baal', 'natt', 'stille', 'sov'],
         rom: 'vaktsjef4',
         kjempe: 'vaktsjef5',
     };
-const eventyret = (s: Spill, m: Maal): Naa => ({
-    id: m.id,
-    tekst: m.tekst,
-    om: '',
-    ikon: m.ikon,
-    sted: m.sted,
-    har: Math.min(m.n[1], teller(s.sp, m.n[0])),
-    av: m.n[1],
-});
+/** Det du må ha i sekken før du kan slå leir. */
+const LEIR: Record<string, [Tingen, number][]> = { ly: BYGG.telt.koster, baal: [['tre', VED]] };
+const eventyret = (s: Spill, m: Maal): Naa => {
+    // Bålet brant ut før natta kom. Da må du tenne det på nytt.
+    if (m.id === 'natt' && !s.dagen.vedBaal(30)) {
+        const b = eventyret(
+            s,
+            MAAL.find((q) => q.id === 'baal')!
+        );
+        return b.om ? b : { ...b, har: 0 };
+    }
+    const q = LEIR[m.id] && varene(s.sp, LEIR[m.id]);
+    return {
+        id: m.id,
+        tekst: m.tekst,
+        om: q?.tekst ?? '',
+        ikon: q?.ikon ?? m.ikon,
+        sted: q?.sted ?? m.sted,
+        har: q?.har ?? Math.min(m.n[1], teller(s.sp, m.n[0])),
+        av: q?.av ?? m.n[1],
+    };
+};
 const somProve = (s: Spill, p: Prove): Naa => {
     const q = skrittet(s.sp, p);
     return {

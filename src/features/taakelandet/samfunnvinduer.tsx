@@ -7,6 +7,7 @@ import { Oppdragsbilde } from './drakt/oppdragsbilde';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
 import { skjotepris } from './regler/prover';
+import { nykommer } from './regler/rolig';
 import { BYGG, benkene, gaarForbi, type Hvem } from './regler/teig';
 import { TING } from './regler/ting';
 import { HANDEL, type Nyhet } from './regler/verden';
@@ -214,20 +215,25 @@ export const Tomtekontor = ({ s }: Felles) => {
                     </div>
                 </>
             )}
-            <h3>Her går det folk forbi</h3>
-            <ul className="taake-forbi">
-                {best.map((q) => (
-                    <li key={q.i}>
-                        <strong>{q.navn}</strong>
-                        <i
-                            style={{
-                                width: `${Math.min(100, (w.flyt[q.i] / Math.max(1, w.flyt[best[0].i])) * 100)}%`,
-                            }}
-                        />
-                        <span>{Math.round(w.flyt[q.i])} om dagen</span>
-                    </li>
-                ))}
-            </ul>
+            {/* Hvor det går kunder forbi, angår den som har en bod. Ikke den som skal sette opp et telt. */}
+            {!nykommer(sp) && (
+                <>
+                    <h3>Her går det folk forbi</h3>
+                    <ul className="taake-forbi">
+                        {best.map((q) => (
+                            <li key={q.i}>
+                                <strong>{q.navn}</strong>
+                                <i
+                                    style={{
+                                        width: `${Math.min(100, (w.flyt[q.i] / Math.max(1, w.flyt[best[0].i])) * 100)}%`,
+                                    }}
+                                />
+                                <span>{Math.round(w.flyt[q.i])} om dagen</span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
         </Ramme>
     );
 };

@@ -2836,7 +2836,7 @@ export class Spill {
         b ??= this.nett?.tilbud() ?? this.fiske.bruk() ?? this.dagen.bruk();
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;
-        if (!this.hule) b ??= this.funn.dyr.ri.bruk();
+        if (!this.hule && !this.dagen.storre) b ??= this.funn.dyr.ri.bruk();
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         // Den som ligger nede, kan ikke gjøre noe før eleven våkner.

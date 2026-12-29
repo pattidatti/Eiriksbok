@@ -509,6 +509,17 @@ export class By {
         skilt('gryte', 'stolpe', [gx, gz], 3 + Math.PI, -2.3, -0.4, 3.3);
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
+        // Du kan gå bort til den som jobber der, og ikke bare til benken. Ellers snakker du med feil person.
+        const HOS: Partial<Record<Rolle, Benk>> = {
+            smed: 'smie',
+            krukkemaker: 'ovn',
+            snekker: 'arbeidsbenk',
+            kokk: 'gryte',
+        };
+        for (const { rolle, x, z } of this.arbeid) {
+            const benk = rolle && HOS[rolle];
+            if (benk) this.soner.push({ slag: 'benk', benk, x, z, r: 1.7 });
+        }
 
         /* ---------- øvingsplassen til vaktene ---------- */
         for (const [x, z, a] of VAKTPLASS.dukker) {
