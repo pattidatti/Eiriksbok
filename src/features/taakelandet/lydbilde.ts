@@ -62,7 +62,7 @@ export class Lydbilde {
             dag = mellom(t, 5.2, 20.3),
             fare = s.fiender.fare,
             // Været kommer fra himmelen. Fugler og gresshopper tier når det regner.
-            regn = hule ? 0 : klem((s.himmel as { regn?: number }).regn ?? 0, 0, 1),
+            regn = hule ? 0 : s.himmel.regn,
             torrt = klem(1 - regn * 2.2, 0, 1),
             // Høyt til værs hører du nesten bare vind.
             nede = hule ? 0 : klem(1.15 - h.over / 32, 0, 1),
@@ -97,7 +97,7 @@ export class Lydbilde {
             // Fjernt og sjelden. Er ikke fila framme ennå, prøver vi igjen snart.
             const v = 0.25 + 0.45 * Math.random() * regn;
             this.vent.torden = stedlyd('torden', v, Math.random() * 1.2 - 0.6)
-                ? 28 + Math.random() * 50
+                ? 45 + Math.random() * 60
                 : 5;
         }
         this.musikk.steg(lydanlegg(), {
