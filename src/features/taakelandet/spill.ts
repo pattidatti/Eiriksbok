@@ -7,7 +7,8 @@ import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Leirer } from './leirer';
 import { lagreBilde, slettSpiller } from './lagring';
-import { lyd, omgivelse, startLyd } from './lyd';
+import { lyd, startLyd } from './lyd';
+import { Lydbilde } from './lydbilde';
 import {
     ANTALLROM,
     beboere,
@@ -141,6 +142,7 @@ export class Spill {
     nede = 0;
     usaarbar = 0;
     private byliv: Byliv;
+    private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
     private lykt = new T.PointLight('#ffd9a0', 0, 19, 1.3);
@@ -878,7 +880,7 @@ export class Spill {
             l = 3.4 * t.s,
             d = Math.hypot(t.x - this.jeg.x, t.z - this.jeg.z),
             v = klem(1.2 - d / 30, 0, 1);
-        lyd('fall', v);
+        lyd('tre', v);
         this.kamera.stot(0.22 * v);
         for (let i = 1; i < 5; i++) {
             const x = t.x + Math.sin(vei) * l * (i / 4) * 1.6,
@@ -1551,21 +1553,7 @@ export class Spill {
             this.sp.liv = Math.min(maks, this.sp.liv);
         } else this.metthet = 0;
         if (Math.ceil(this.sp.liv) !== for_) this.tavle.endret();
-        const e = this.hule ? 1e9 : elvVed(j.x, j.z).d;
-        omgivelse(this.naa, {
-            vind: this.hule ? 0.2 : klem(j.y / 250, 0, 1),
-            ild: klem(this.effekter.brann[0].intensity / 40 + (this.naerBaal() ? 0.4 : 0), 0, 1),
-            vann: this.hule ? 0 : klem(1 - e / 40, 0, 1),
-            natt: this.himmel.klokke > 20 || this.himmel.klokke < 5.5,
-            hule: !!this.hule,
-            fare: this.fiender.fare > 0.25 ? this.fiender.fare : 0,
-            fart:
-                this.kropp.modus === 'sveve'
-                    ? 0.8
-                    : this.kropp.modus === 'luft'
-                      ? klem(-this.kropp.vy / 26, 0, 1)
-                      : 0,
-        });
+        this.lydbilde.steg(dt, this.naerBaal());
     }
     private naerBaal() {
         const l = this.hule ? this.hule.scene.fakler : [...this.by.baal, ...this.samfunn.baal];

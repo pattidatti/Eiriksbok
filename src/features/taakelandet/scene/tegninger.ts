@@ -270,7 +270,7 @@ export const skyark = () => {
                 [0.52, 0.55],
             ],
             dotter: [x: number, y: number, r: number, z: number][] = [];
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 90; i++) {
             const u = r() * 2 - 1,
                 h =
                     Math.max(
@@ -295,26 +295,14 @@ export const skyark = () => {
                     // Myk overgang der to dotter møtes.
                     z[k] = Math.max(ny, z[k]) + m * m * 2.2;
                 }
-        const jevnUt = () => {
+        // Snitt av de fire naboene, tre ganger. Kanten er tom og kan stå urørt.
+        for (let n = 0; n < 3; n++) {
             const ny = new Float32Array(CB * CH);
-            for (let q = 0; q < CH; q++)
-                for (let p = 0; p < CB; p++) {
-                    let sum = 0,
-                        t = 0;
-                    for (let dq = -1; dq <= 1; dq++)
-                        for (let dp = -1; dp <= 1; dp++) {
-                            const a = p + dp,
-                                b = q + dq;
-                            if (a < 0 || b < 0 || a >= CB || b >= CH) continue;
-                            sum += z[b * CB + a];
-                            t++;
-                        }
-                    ny[q * CB + p] = sum / t;
-                }
+            for (let q = 1; q < CH - 1; q++)
+                for (let p = 1, k = q * CB + 1; p < CB - 1; p++, k++)
+                    ny[k] = z[k] * 0.3 + (z[k - 1] + z[k + 1] + z[k - CB] + z[k + CB]) * 0.175;
             z = ny;
-        };
-        jevnUt();
-        jevnUt();
+        }
         const v = (p: number, q: number) => z[klem(q, 0, CH - 1) * CB + klem(p, 0, CB - 1)];
         for (let q = 0; q < CH; q++)
             for (let p = 0; p < CB; p++) {

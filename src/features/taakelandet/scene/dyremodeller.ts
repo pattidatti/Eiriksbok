@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { fro, stoff } from './bygg';
-import { fg, myk, slange, toner, type MykBygg, type P3 } from './funnmodeller';
+import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 
 /** Hva en del svinger med: bein i takt, bein i motsatt takt, hode, venstre og høyre vinge, hale. */
 const BEIN = 1,
@@ -24,13 +24,33 @@ export type Dyreslag =
     | 'orn'
     | 'sommerfugl'
     | 'krabbe'
-    | 'fisk';
+    | 'fisk'
+    | 'stormfugl'
+    | 'hval';
 
+/** Lages den enkle utgaven nå? Den brukes på avstand, og alltid på svake maskiner. */
+let grov = false;
+const slange: typeof fullSlange = (b, p, r0, r1, f, n = 0, kant = 8) =>
+    grov
+        ? fullSlange(
+              b,
+              p,
+              r0,
+              r1,
+              f,
+              Math.max(2, Math.ceil(n * 0.5)),
+              Math.max(4, Math.ceil(kant * 0.6))
+          )
+        : fullSlange(b, p, r0, r1, f, n, kant);
 type Del = (ledd: number, om: P3, f: () => void) => void;
 const form = (f: (b: MykBygg, del: Del) => void, skygge = 0.16) => {
     fro(5);
-    const b = myk(),
-        t = (b as unknown as { t: number[] }).t,
+    const b = myk();
+    if (grov) {
+        const kule = b.kule.bind(b);
+        b.kule = (r, c, x, y, z, rx, ry, rz, s) => kule(r, c, x, y, z, rx, ry, rz, s, 0);
+    }
+    const t = (b as unknown as { t: number[] }).t,
         l: number[] = [];
     const fyll = (ledd: number, om: P3) => {
         while (l.length < t.length * 4) l.push(om[0], om[1], om[2], ledd);
@@ -46,11 +66,15 @@ const form = (f: (b: MykBygg, del: Del) => void, skygge = 0.16) => {
     return g;
 };
 const ball = (d = 2) =>
-    d > 2
-        ? new T.SphereGeometry(1, 16, 10)
-        : d > 1
-          ? new T.SphereGeometry(1, 11, 8)
-          : new T.IcosahedronGeometry(1, 1);
+    grov
+        ? d > 1
+            ? new T.SphereGeometry(1, d > 2 ? 9 : 7, d > 2 ? 6 : 5)
+            : new T.OctahedronGeometry(1, 1)
+        : d > 2
+          ? new T.SphereGeometry(1, 16, 10)
+          : d > 1
+            ? new T.SphereGeometry(1, 11, 8)
+            : new T.IcosahedronGeometry(1, 1);
 /** To farger: rygg og buk. */
 const pels =
     (rygg: string, buk: string, der = -0.15) =>
@@ -755,6 +779,167 @@ const fisk = () =>
         });
     });
 
+/** Den store fuglen som en sjelden gang flyr over landet. Vingene er brede, og halen er lange bånd. */
+const stormfugl = () =>
+    form((b, del) => {
+        const kropp = (_: number, __: number, z: number, n: number) =>
+                n < -0.1
+                    ? toner('#fffaf0', '#ffe9b8', -n)
+                    : toner('#1f6f8c', '#48b7b4', n * 0.6 + 0.2 + z * 0.3),
+            FJ = ['#1f6f8c', '#2f93a3', '#48b7b4', '#8fd9c4'];
+        b.mal(ball(3), kropp, 0, 0, 0, 0, 0, 0, [0.2, 0.19, 0.56]);
+        b.mal(ball(2), kropp, 0, 0.04, 0.42, 0, 0, 0, [0.15, 0.15, 0.26]);
+        slange(
+            b,
+            [
+                [0, 0.05, 0.5],
+                [0, 0.15, 0.72],
+                [0, 0.17, 0.9],
+            ],
+            0.12,
+            0.08,
+            (x, y, z, n) => kropp(x, y, z, n),
+            6,
+            9
+        );
+        b.mal(ball(2), kropp, 0, 0.19, 0.95, 0, 0, 0, [0.095, 0.095, 0.13]);
+        b.kjegle(0.045, 0.24, 7, '#f2b33a', 0, 0.16, 1.13, Math.PI / 2 + 0.25);
+        oyne(b, 0.078, 0.22, 1, 0.02, '#2a1a30');
+        for (let i = 0; i < 4; i++)
+            slange(
+                b,
+                [
+                    [0, 0.24, 0.95 - i * 0.03],
+                    [0, 0.36 + i * 0.015, 0.84 - i * 0.06],
+                    [0, 0.4 + i * 0.01, 0.68 - i * 0.09],
+                ],
+                0.022,
+                0.008,
+                i % 2 ? '#ffd257' : '#ff9b54',
+                6,
+                4
+            );
+        del(HALE, [0, 0, -0.45], () => {
+            for (let i = -2; i <= 2; i++) {
+                const l = 1.5 - Math.abs(i) * 0.24;
+                slange(
+                    b,
+                    [
+                        [i * 0.05, 0, -0.42],
+                        [i * 0.13, 0.03, -0.42 - l * 0.5],
+                        [i * 0.24, -0.02, -0.42 - l],
+                    ],
+                    0.055,
+                    0.03,
+                    (_, __, z) => toner('#ffd257', FJ[1], (z + 0.5 + l) * 0.9),
+                    9,
+                    5
+                );
+                b.kule(
+                    0.085,
+                    '#ffd257',
+                    i * 0.245,
+                    -0.02,
+                    -0.46 - l,
+                    0,
+                    0,
+                    0,
+                    [1, 0.25, 1.35],
+                    1
+                ).kule(0.048, '!#ffffff', i * 0.245, 0.0, -0.46 - l, 0, 0, 0, [1, 0.5, 1.3], 1);
+            }
+        });
+        for (const s of [-1, 1])
+            del(s < 0 ? VINGE : VINGE2, [s * 0.13, 0.05, 0.1], () => {
+                b.mal(ball(2), kropp, s * 0.55, 0.07, 0.12, 0, 0, s * 0.05, [0.52, 0.06, 0.24]);
+                b.mal(ball(2), kropp, s * 1.2, 0.11, 0.1, 0, s * 0.16, 0, [0.46, 0.045, 0.17]);
+                // Tre lag med fjær, lengst ytterst.
+                for (let l = 0; l < 3; l++)
+                    for (let i = 0; i < 12; i++) {
+                        const u = i / 11,
+                            a = s * (0.05 + u * u * 1.05),
+                            L = (0.62 + 0.3 * u) * (1 - l * 0.28),
+                            x = s * (0.2 + u * 1.42);
+                        b.mal(
+                            ball(1),
+                            (_, __, z, n) =>
+                                toner(
+                                    n < 0 || (l === 0 && u > 0.35) ? '#ffe9b0' : FJ[l + 1],
+                                    n < 0 ? '#a8ecdf' : FJ[l],
+                                    (z + 0.55) * 2
+                                ),
+                            x + Math.sin(a) * L * 0.5,
+                            0.07 + 0.04 * u + l * 0.012,
+                            0.06 - u * 0.02 - Math.cos(a) * L * 0.5,
+                            0,
+                            -a,
+                            0,
+                            [0.075, 0.014, L * 0.55]
+                        );
+                    }
+                for (let i = 0; i < 4; i++)
+                    b.kule(
+                        0.035,
+                        '!#ffffff',
+                        s * (0.5 + i * 0.27),
+                        0.125 + i * 0.006,
+                        0.14 - i * 0.02,
+                        0,
+                        0,
+                        0,
+                        [1, 0.4, 1],
+                        1
+                    );
+            });
+    }, 0);
+/** Hvalen. Halen slår opp og ned, og luffene står ut til siden. */
+const hval = () =>
+    form((b, del) => {
+        const hud = (x: number, _y: number, z: number, n: number) =>
+            n < -0.12 + 0.1 * Math.sin(z * 2)
+                ? toner('#e9f1f2', '#b9ccd6', 0.5 + 0.5 * Math.sin(x * 16))
+                : toner('#33506e', '#5d86a4', n * 0.7 + 0.15 + 0.12 * Math.sin(z * 3 + x * 5));
+        slange(
+            b,
+            [
+                [0, 0, 2.7],
+                [0, 0.05, 2.2],
+                [0, 0.06, 1.2],
+                [0, 0.02, 0],
+                [0, 0, -1.2],
+                [0, 0.03, -2.1],
+            ],
+            0.5,
+            0.5,
+            hud,
+            4,
+            6
+        );
+        b.mal(ball(3), hud, 0, 0, 0.75, 0, 0, 0, [0.86, 0.8, 2.5]);
+        b.mal(ball(3), hud, 0, 0.06, -1.3, 0, 0, 0, [0.52, 0.52, 1.7]);
+        b.kjegle(0.16, 0.42, 7, '#41627f', 0, 0.62, -1.15, -0.6);
+        oyne(b, 0.72, -0.05, 2.1, 0.07);
+        for (const s of [-1, 1])
+            del(s < 0 ? VINGE : VINGE2, [s * 0.7, -0.2, 1.2], () => {
+                b.mal(
+                    ball(2),
+                    hud,
+                    s * 1.4,
+                    -0.32,
+                    0.85,
+                    0,
+                    s * 0.45,
+                    -s * 0.12,
+                    [0.85, 0.08, 0.26]
+                );
+            });
+        del(HODE, [0, 0.05, -2], () => {
+            b.mal(ball(2), hud, 0, 0.05, -2.75, 0, 0, 0, [0.24, 0.24, 0.95]);
+            for (const s of [-1, 1])
+                b.mal(ball(2), hud, s * 0.62, 0.06, -3.6, 0, s * 0.55, 0, [0.72, 0.07, 0.34]);
+        });
+    }, 0);
+
 const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
     hjort: () => hjortedyr(true),
     hind: () => hjortedyr(false),
@@ -768,6 +953,8 @@ const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
     sommerfugl,
     krabbe,
     fisk,
+    stormfugl,
+    hval,
 };
 
 /** Materialet som lar delene svinge om leddene sine. Tallene per dyr: bein, nikk, vri på hodet, vinger. */
@@ -815,8 +1002,17 @@ export class Flokk {
     private E = new T.Euler();
     private P = new T.Vector3();
     private S = new T.Vector3();
-    constructor(til: T.Object3D, slag: Dyreslag, maks: number, mat: T.Material, skygge: boolean) {
+    constructor(
+        til: T.Object3D,
+        slag: Dyreslag,
+        maks: number,
+        mat: T.Material,
+        skygge: boolean,
+        enkel = false
+    ) {
+        grov = enkel;
         const g = LAGE[slag]();
+        grov = false;
         this.maks = maks;
         this.liv = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
         this.liv.setUsage(T.DynamicDrawUsage);

@@ -50,6 +50,7 @@
 .taake-overlegg,
 .taake-hud {
     position: absolute;
+    isolation: isolate;
     inset: 0;
     pointer-events: none;
 }
@@ -531,6 +532,19 @@
     max-width: min(30em, 92vw);
     animation: taake-niva 4.6s both;
 }
+/* Ingenting nytt på dette nivået: en liten lapp øverst, så den ikke dekker det du gjør. */
+.taake-niva:not(.nytt) {
+    top: 4.6em;
+    padding: 0.3em 1.1em 0.3em 0.4em;
+    gap: 0.6em;
+}
+.taake-niva:not(.nytt) img {
+    width: 2.8em;
+    height: 2.8em;
+}
+.taake-niva:not(.nytt) strong {
+    display: none;
+}
 .taake-niva img {
     width: 4em;
     height: 4em;
@@ -843,6 +857,8 @@
 /* berøring */
 .taake-spaksone {
     position: absolute;
+    /* Nederst av alt, ellers tar den trykkene fra krukkene og byggelista. */
+    z-index: -1;
     left: 0;
     bottom: 0;
     width: 46%;
