@@ -462,6 +462,9 @@ const HOGD = `
   }
   return vec3(h, nest - h, nr);
  }`;
+/** Små flater inni de store, helt nær deg. De koster en del regning, så de er bare med på Høy og Ultra. */
+const SMAAFLATER = `float fint = smoothstep(34., 12., langt);
+  if (fint > .01) { vec3 h2 = hogd(hp * vec3(.95, 1.3, .95) + 7.3); hogH -= h2.x * .3 * fint; flek *= mix(1., mix(.92, 1.08, h2.z), fint); fure *= mix(1., mix(.86, 1., smoothstep(.0, .05, h2.y)), fint); }`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
 const bakkestoff = (hoy: boolean) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
@@ -548,8 +551,7 @@ const bakkestoff = (hoy: boolean) => {
   vec3 hp = vVerden + .4 * sin(vVerden.yzx * vec3(.83, .61, .74) + vec3(0., 2., 4.)) + .12 * sin(vVerden.zxy * 2.3), h1 = hogd(hp * vec3(.3, .46, .3));
   hogH = -h1.x * 1.5;
   float flek = mix(.84, 1.14, h1.z), fure = smoothstep(.0, .07, h1.y);
-  float fint = smoothstep(34., 12., langt);
-  if (fint > .01) { vec3 h2 = hogd(hp * vec3(.95, 1.3, .95) + 7.3); hogH -= h2.x * .3 * fint; flek *= mix(1., mix(.92, 1.08, h2.z), fint); fure *= mix(1., mix(.86, 1., smoothstep(.0, .05, h2.y)), fint); }
+  ${kvalitet.niva > 1 ? SMAAFLATER : ''}
   bergF = mix(bergF, mix(bergF, vBerg.rgb * (.72 + .4 * lag), .45) * flek * mix(.62, 1., fure), hogM);
  }
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
