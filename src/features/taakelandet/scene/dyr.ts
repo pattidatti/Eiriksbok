@@ -4,7 +4,8 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import type { Funn } from '../regler/funn';
-import { bakke, landsdel, vannflate, type Land } from '../regler/kart';
+import { bakke, landsdel, markdel, vannflate, type Land } from '../regler/kart';
+import { vedOya } from '../regler/oya';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
 import { felles } from './bygg';
@@ -318,12 +319,14 @@ export class Dyrene {
                     a = Math.hypot(px - x, pz - z);
                 if (a > langt || a < 24) continue;
                 if (Math.hypot(px, pz) < 75) continue;
-                const land = landsdel(px, pz);
+                const land = markdel(px, pz);
                 if (land === 'hav') continue;
                 let q = u();
                 const art = HJEMME[land].find(([p]) => (q -= p) < 0);
                 if (!art) continue;
-                const [, slag, fra, til] = art,
+                const [, dyret, fra, til] = art,
+                    // Hjorten kan ikke svømme ut til øya der alle begynner.
+                    slag = dyret === 'hind' && vedOya(px, pz) ? 'kanin' : dyret,
                     natt = felles.natt.value > 0.6;
                 if (natt && slag === 'fugl') continue;
                 if (slag === 'krabbe' && bakke(px, pz) > 5) continue;

@@ -2,7 +2,7 @@
 // og flate bilder av de samme trærne i det fjerne. Hver rute regnes ut én gang.
 
 import * as T from 'three';
-import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, landIPunkt } from '../regler/kart';
+import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, markI } from '../regler/kart';
 import {
     BREDDE,
     KRONE,
@@ -221,7 +221,7 @@ const w = new Float32Array(6),
     LETT = { paa: false };
 /** Eika i Dalen, grana i Storskogen, den brente i Ildlandet eller viftetreet i Tåkelandet. */
 const kjempeform = (x: number, z: number) => {
-    landIPunkt(x, z, w);
+    markI(x, z, w);
     return w[4] > 0.4 ? 2 : w[5] > 0.4 ? 3 : w[1] > 0.45 ? 1 : 0;
 };
 /** Samme tre ser ulikt ut der det vokser: vindbøyd furu ved havet, snø på grana i fjellet. */
@@ -232,7 +232,7 @@ const utgave = (t: Ting, tall: number) => {
         if (LETT.paa) return fra + (bare?.[0] ?? 0);
         return fra + (bare ? bare[Math.floor(tall * bare.length)] : Math.floor(tall * antall));
     };
-    landIPunkt(t.x, t.z, w);
+    markI(t.x, t.z, w);
     switch (t.slag) {
         case 'lauv':
             return en('lauv', t.s > (LETT.paa ? 1.05 : 1.12) ? [2, 0, 2] : [0, 1, 3, 1, 0]);
@@ -1410,7 +1410,7 @@ export class Natur {
             }
     }
     private lilje(x: number, z: number) {
-        const f = landIPunkt(x, z, VEKT);
+        const f = markI(x, z, VEKT);
         return f[0] + f[1] + f[5] > 0.6;
     }
     private lagGress(i: number, j: number): Gressrute {
@@ -1494,7 +1494,7 @@ export class Natur {
             G.vann = vann;
             G.dekke = mellom(ds);
             G.iBy = iBy;
-            landIPunkt(x, z, w);
+            markI(x, z, w);
             return G;
         };
 
@@ -1882,7 +1882,7 @@ export class Natur {
                 z = (j + (Math.floor(k / 6) + rutetall(j - k, i, 62)) / 6) * FRUTE;
             if (blomsterfelt(x, z) < 0.27 || Math.hypot(x, z) < BYRADIUS + 4) continue;
             if (paaJordet(x, z)) continue;
-            landIPunkt(x, z, VEKT);
+            markI(x, z, VEKT);
             if (VEKT[0] + VEKT[2] + VEKT[1] * 0.5 < 0.5) continue;
             const v = veiVed(x, z, V1);
             if (v.d < v.bred + 2) continue;

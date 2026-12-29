@@ -13,7 +13,7 @@
 
 import * as T from 'three';
 import { BILDEVALG, type Bildevalg } from '../bildevalg';
-import { bakke, landIPunkt } from '../regler/kart';
+import { bakke, markI } from '../regler/kart';
 import { bland, jevn, klem } from '../regler/tall';
 import { felles, kvalitet } from './bygg';
 import { rikt } from './grafikkbiter';
@@ -292,7 +292,7 @@ export class Grafikk {
         const hopp = this.vent === 0 && !this.tone[1];
         if ((this.vent -= dt) <= 0) {
             this.vent = 0.4;
-            landIPunkt(felles.jeg.value.x, felles.jeg.value.z, W);
+            markI(felles.jeg.value.x, felles.jeg.value.z, W);
             let sum = 0;
             for (const w of W) sum += w;
             for (let i = 0; i < 6; i++) this.land[i] = sum > 0.01 ? W[i] / sum : i === 2 ? 1 : 0;

@@ -2,7 +2,7 @@
 // Ingenting av dette lagres. Det regnes ut likt på alle maskiner, og på tjeneren.
 
 import { formet, tjernVed } from './former';
-import { oyhoyde } from './oya';
+import { innPaaLand, oyhoyde, oymark, vedOya } from './oya';
 import { bland, jevn, klem, stoy } from './tall';
 
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
@@ -179,6 +179,12 @@ export const landIPunkt = (x: number, z: number, ut: Float32Array = W) => {
             (vekter[b + l] * (1 - u) + vekter[b + 6 + l] * u) * v;
     return ut;
 };
+/**
+ * Det samme for det som males og vokser: gress, trær, lys og luft. Øya der alle begynner, er ikke med i
+ * `landIPunkt`, så ingenting tilfeldig havner der, men den skal være grønn likevel.
+ */
+export const markI = (x: number, z: number, ut: Float32Array = W) =>
+    oymark(x, z, landIPunkt(x, z, ut));
 const inneIFjellet = (x: number, z: number) => {
     const fx = klem((x - KANT.x0) / RUTE, 0, NX - 1.001),
         fz = klem((z - KANT.z0) / RUTE, 0, NZ - 1.001),
@@ -197,6 +203,12 @@ export const landsdel = (x: number, z: number): Land | 'hav' => {
     let best = 0;
     for (let l = 1; l < 6; l++) if (w[l] > w[best]) best = l;
     return w[best] > 0.3 ? LANDENE[best] : 'hav';
+};
+/** Hva det ser ut som der du er. På øya er det kyst ute ved havet og dal inne på tunet. */
+export const markdel = (x: number, z: number): Land | 'hav' => {
+    if (!vedOya(x, z)) return landsdel(x, z);
+    if (innPaaLand(x, z) < 0) return 'hav';
+    return markI(x, z)[2] > 0.5 ? 'kyst' : 'dal';
 };
 
 /* ---------- høyden før veier og elv ---------- */

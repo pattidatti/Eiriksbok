@@ -1,7 +1,7 @@
 // Himmelen, sola, disen, tåka og skyene. Et døgn i spillet varer seksten minutter.
 
 import * as T from 'three';
-import { landIPunkt } from '../regler/kart';
+import { markI } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { felles, hentStoy, kvalitet } from './bygg';
 import { syn } from './syn';
@@ -309,7 +309,7 @@ export class Himmel {
             hopp = Math.abs(x - l.x) + Math.abs(z - l.z) > 60;
         if ((l.vent -= dt) < 0 || hopp) {
             l.vent = 0.3;
-            landIPunkt(x, z, W);
+            markI(x, z, W);
             let sum = 0;
             m.r = m.g = m.b = m.mye = m.lav = m.lys = 0;
             m.tett = 0;

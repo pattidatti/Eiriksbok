@@ -48,7 +48,7 @@ import {
     elvVed,
     bakke,
     gulv,
-    landIPunkt,
+    markI,
     landsdel,
     veiVed,
     type Land,
@@ -511,7 +511,7 @@ export class Spill {
         if (Math.hypot(x, z) < BYRADIUS + 3 || veiVed(x, z).d < 3.4) return false;
         const e = elvVed(x, z);
         if (e.d < e.bred + 2) return false;
-        const w = landIPunkt(x, z, this.W);
+        const w = markI(x, z, this.W);
         return w[0] + w[1] + w[2] * 0.6 > 0.5;
     }
     /** Hvor mange monstre det er i et område. 1 er vanlig. */

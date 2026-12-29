@@ -7,13 +7,14 @@ import {
     FINRUTE,
     elvVed,
     hoyde,
-    landIPunkt,
+    markI,
     linjene,
     veiVed,
     type Naer,
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
 import { tetthet, traakk } from '../regler/natur';
+import { stiVed, vedOya } from '../regler/oya';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis, kvalitet } from './bygg';
 import { BAKKEKORN, SANDKORN } from './grafikkbiter';
@@ -106,7 +107,7 @@ const grunn = (
     dekke = 0
 ) => {
     const fjernt = steg > 11;
-    landIPunkt(x, z, w);
+    markI(x, z, w);
     let r = 0,
         g = 0,
         b = 0,
@@ -240,6 +241,9 @@ const grunn = (
             kant = v.bred < 2 ? 1.8 + n * 0.35 : 3 + n * 0.6;
         G.vei = klem(0.47 + (kant - v.d) / (2 * myk), 0, 1);
     }
+    // Stien på øya der alle begynner.
+    const sti = vedOya(x, z) && !fjernt ? stiVed(x, z) : 9;
+    if (sti < 4) G.vei = klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1);
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)
         mot(FARGE.by, jevn(-by, -BYRADIUS + 10 + n * 14, -BYRADIUS + 26 + n * 14) * 0.9);
