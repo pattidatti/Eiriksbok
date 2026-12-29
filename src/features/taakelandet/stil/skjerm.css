@@ -615,10 +615,14 @@
 .taake-vink.mus {
     animation: none;
 }
-.taake-vink.mus .tegn {
-    width: 2em;
-    height: 2em;
+.taake .taake-vink.mus .tegn {
+    width: 2.9em;
+    height: 2.9em;
+    margin: -0.5em 0;
     animation: taake-drag 1.6s ease-in-out infinite;
+}
+.taake .taake-vink.mus .fyll {
+    fill: #ffc94d;
 }
 @keyframes taake-drag {
     25% {
@@ -629,7 +633,7 @@
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .taake-vink.mus .tegn {
+    .taake .taake-vink.mus .tegn {
         animation: none;
     }
 }

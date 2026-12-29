@@ -1474,9 +1474,15 @@ export class Spill {
         lyd('tap');
         gjor(this.sp, 'slaatt');
         // I de farlige landene blir sekken liggende der du falt. I Dalen har du den alltid med hjem.
-        const land = this.hule ? 'dal' : landsdel(this.jeg.x, this.jeg.z);
-        const mister = (!!this.hule || land !== 'dal') && this.sp.sekk.some((p) => p),
-            hule = this.hule?.h;
+        // Det gjelder hulene også, helt til Haugkallen er slått: krukkene trengs der du falt.
+        const land = this.hule ? 'dal' : landsdel(this.jeg.x, this.jeg.z),
+            hule = this.hule?.h,
+            harNoe = this.sp.sekk.some((p) => p),
+            mister = harNoe && (hule ? !!this.sp.gjort['kjempe:dal'] : land !== 'dal');
+        if (hule) {
+            const her = `${hule.fro}:${romVed(hule, this.jeg.x, this.jeg.z).i}`;
+            this.nederlag = { her, n: this.nederlag.her === her ? this.nederlag.n + 1 : 1 };
+        }
         // Er sekken igjen, må du rekke å lese hvor den ligger. Du kan også våkne med en gang.
         this.nede = mister ? 14 : 5;
         this.mistet = mister;
@@ -1484,10 +1490,11 @@ export class Spill {
             return this.tavle.sett({
                 fall: {
                     hvor: '',
-                    lenge:
-                        land === 'dal' && !hule
-                            ? 'Dalen er trygg, så sekken har du med deg.'
-                            : 'Sekken var tom, så du mistet ingenting.',
+                    lenge: !harNoe
+                        ? 'Sekken var tom, så du mistet ingenting.'
+                        : hule
+                          ? 'Sekken har du fortsatt.'
+                          : 'Dalen er trygg, så sekken har du med deg.',
                     igjen: '',
                 },
             });
@@ -1519,6 +1526,16 @@ export class Spill {
         this.sp.sekk = tomSekk(this.sp.sekk.length);
     }
     private mistet = false;
+    /** Rommet du falt i sist, og hvor mange ganger på rad. */
+    private nederlag = { her: '', n: 0 };
+    /** Har samme rom slått deg flere ganger, får du vite hva som hjelper. */
+    private raad() {
+        if (this.nederlag.n < 2) return '';
+        const { sekk, utstyr } = this.sp;
+        if (antall(sekk, 'ild')) return ' Kast ildkrukker på dem før de når deg.';
+        if (!MAT.some(([t]) => antall(sekk, t))) return ' Ta med stekt mat neste gang.';
+        return utstyr.vaapen < 2 ? ' Et bedre sverd hjelper.' : ' Rull unna når gulvet lyser rødt.';
+    }
     /** Du er alt ranet i dag, så sekken blir med deg hjem. */
     mistetIngenting() {
         this.mistet = false;
@@ -1560,7 +1577,7 @@ export class Spill {
             this.tavle.si(
                 this.mistet
                     ? 'Du våknet ved bålet. Sekken ligger der du falt.'
-                    : 'Du våknet ved bålet.',
+                    : `Du våknet ved bålet.${this.raad()}`,
                 this.mistet ? 'varsel' : 'vanlig'
             );
             return;

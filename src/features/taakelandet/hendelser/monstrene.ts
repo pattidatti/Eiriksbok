@@ -137,7 +137,7 @@ const sporene: Scene['lag'] = (r) => {
                 kobber: 24,
                 ting: [
                     [velg<Tingen>(['barre', 'olje', 'suppe']), 1],
-                    ['fett', 1],
+                    ['ild', 1],
                 ],
                 xp: ['klatre', 16],
             });
