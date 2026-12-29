@@ -5,12 +5,41 @@ import { Backpack, Hammer, Heart, Map as Kart, MessageCircle, Mouse, Settings } 
 import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
 import { Byggerad } from './byggerad';
-import { maksLiv, naaMaal, niva } from './regler/spiller';
+import { LITT, belonninger } from './regler/evner';
+import { maksLiv, naaMaal, niva, teller } from './regler/spiller';
 import { ROP } from './regler/navn';
-import { FERDIGHET, KRUKKER, TING, antall, xpFor } from './regler/ting';
+import { FERDIGHET, KRUKKER, MAT, TING, antall, xpFor, type Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
 import { Viser } from './viser';
 
+/** Banneret når du går opp i nivå: det nye du kan, står størst. */
+const Nivaopp = ({ f, n, ikon }: { f: Ferdighet; n: number; ikon: Record<string, string> }) => {
+    const nytt = belonninger(f)
+            .filter((b) => b.niva === n)
+            .sort((a, b) => +!!b.evne - +!!a.evne),
+        b = nytt[0];
+    return (
+        <div className={`taake-niva ${b ? 'nytt' : ''}`}>
+            <img src={ikon[b?.ikon ?? FERDIKON[f]]} alt="" />
+            <div>
+                <small>
+                    {FERDIGHET[f]} <b>{n}</b>
+                </small>
+                <strong>{b ? b.navn : 'Nytt nivå'}</strong>
+                <span>{b ? b.om : LITT[f]}</span>
+                {nytt.length > 1 && (
+                    <span className="ogsaa">
+                        Også:{' '}
+                        {nytt
+                            .slice(1)
+                            .map((q) => q.navn)
+                            .join(', ')}
+                    </span>
+                )}
+            </div>
+        </div>
+    );
+};
 export const Knapp = ({
     children,
     tast,
@@ -129,8 +158,8 @@ export const Hud = ({
         maks = maksLiv(sp),
         liv = Math.max(0, Math.ceil(sp.liv)),
         m = naaMaal(sp),
-        gjort = m ? Math.min(m.n[1], sp.gjort[m.n[0]] ?? 0) : 0,
-        mat = antall(sp.sekk, 'suppe') + antall(sp.sekk, 'stek'),
+        gjort = m ? Math.min(m.n[1], teller(sp, m.n[0])) : 0,
+        mat = MAT.reduce((a, [q]) => a + antall(sp.sekk, q), 0),
         fyllt = sp.sekk.filter((p) => p).length,
         opp = sp.oppdrag,
         framdrift = s.samfunn.framdrift();
@@ -221,10 +250,12 @@ export const Hud = ({
                     titel="Sekken"
                     tast={beroring ? undefined : 'I'}
                     paa={() => s.trykk('sekk')}
-                    className={fyllt === 12 ? 'full' : ''}
+                    className={fyllt === sp.sekk.length ? 'full' : ''}
                 >
                     <Backpack />
-                    <em>{fyllt}/12</em>
+                    <em>
+                        {fyllt}/{sp.sekk.length}
+                    </em>
                 </Knapp>
                 <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
                     <Kart />
@@ -257,17 +288,7 @@ export const Hud = ({
                     <span>{t.sted.under}</span>
                 </div>
             )}
-            {t.niva && (
-                <div className="taake-niva" key={t.niva.id}>
-                    <img src={ikon[FERDIKON[t.niva.f]]} alt="" />
-                    <div>
-                        <strong>
-                            {FERDIGHET[t.niva.f]} {t.niva.n}
-                        </strong>
-                        <span>Du gikk opp et nivå</span>
-                    </div>
-                </div>
-            )}
+            {t.niva && <Nivaopp key={t.niva.id} f={t.niva.f} n={t.niva.n} ikon={ikon} />}
             <div className="taake-xp">
                 {t.xp.map((x) => {
                     const n = niva(sp, x.f),
@@ -318,7 +339,11 @@ export const Hud = ({
                 </div>
             )}
             {t.bruk && !t.vindu && !t.bygger && (
-                <button type="button" className="taake-bruk" onClick={() => s.trykk('bruk')}>
+                <button
+                    type="button"
+                    className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(t.bruk) ? 'puls' : ''}`}
+                    onClick={() => s.trykk('bruk')}
+                >
                     {!beroring && <kbd>E</kbd>}
                     {t.bruk}
                 </button>
@@ -351,10 +376,7 @@ export const Hud = ({
                             onClick={() => s.trykk('spis')}
                         >
                             {!beroring && <kbd>Q</kbd>}
-                            <img
-                                src={ikon[antall(sp.sekk, 'suppe') ? 'suppe' : 'stek']}
-                                alt="Mat"
-                            />
+                            <img src={ikon[MAT.find(([q]) => antall(sp.sekk, q))![0]]} alt="Mat" />
                             <b>{mat}</b>
                         </button>
                     )}

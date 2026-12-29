@@ -5,6 +5,7 @@ import { lyd } from './lyd';
 import { bakke, bruVed, vannflate, veiVed } from './regler/kart';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
+import { kan } from './regler/evner';
 import { gjor, niva } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
@@ -64,6 +65,7 @@ export class Kropp {
     stopp() {
         this.v.x = this.v.z = this.vy = 0;
         this.modus = 'gaa';
+        this.stuper = false;
         this.fallFra = 0;
         this.vilHoppe = 0;
     }
@@ -88,6 +90,15 @@ export class Kropp {
             j = s.jeg;
         if (j.rull > 0) return;
         if (modus === 'sveve') {
+            if (kan(s.sp, 'vindkast') && !this.blaast) {
+                this.blaast = true;
+                this.vy = 9;
+                this.v.x *= 1.25;
+                this.v.z *= 1.25;
+                s.stov(j.x, j.y, j.z, 10);
+                s.kamera.drag(7);
+                return lyd('puff', 1);
+            }
             this.slipp();
             return lyd('puff', 0.4);
         }
@@ -112,6 +123,17 @@ export class Kropp {
         this.vilHoppe = 0.14;
     }
     private takk = 0;
+    /** Har du brukt vindkastet siden du sist sto på bakken? */
+    private blaast = false;
+    /** Du er på vei rett ned med et stupslag. */
+    stuper = false;
+    stup() {
+        this.stuper = true;
+        this.vy = Math.min(this.vy, 0) - 13;
+        this.s.jeg.kombo = 3;
+        this.s.jeg.slag = 0;
+        lyd('sving', 1);
+    }
     /** Et puff framover og litt opp, fra en lysring eller en vind. */
     skyv(v: number) {
         if (this.modus !== 'sveve') return;
@@ -153,7 +175,7 @@ export class Kropp {
             q = s.retning();
         this.hvil(dt);
         this.vilHoppe -= dt;
-        if (s.styring.holdSlag && !s.tavle.s.vindu && this.modus !== 'klatre') s.sla();
+        if (s.styring.holdSlag && !s.tavle.s.vindu && this.modus === 'gaa') s.sla();
         if (this.modus === 'klatre') this.klatre(dt, q);
         else if (this.modus === 'sveve') this.sveve(dt, q);
         else this.gaa(dt, q);
@@ -275,14 +297,21 @@ export class Kropp {
         }
         this.modus = 'gaa';
         this.vy = 0;
+        this.blaast = false;
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
+        if (this.stuper) {
+            this.stuper = false;
+            s.smell(klem(fall, 1, 14));
+            this.fallFra = y;
+            return;
+        }
         if (fart > 6) {
             s.stov(j.x, y, j.z, klem(fart, 4, 16));
             lyd('dunk', klem(fart / 40, 0.08, 0.6));
         }
         if (fart > 15) s.kamera.stot(klem((fart - 14) / 40, 0.05, 0.4));
         // Et fall på mer enn sju meter gjør vondt. Høyt nivå i Klatre tåler mer.
-        const taaler = 7 + niva(s.sp, 'klatre') * 0.12;
+        const taaler = (7 + niva(s.sp, 'klatre') * 0.12) * (kan(s.sp, 'kattefot') ? 2 : 1);
         if (fall > taaler && fart > 17) {
             const u = s.usaarbar;
             s.usaarbar = 0;
@@ -421,7 +450,7 @@ export class Kropp {
             niv = niva(s.sp, 'klatre'),
             sprang = this.takk > 0;
         this.takk -= dt;
-        const fart = (2.5 + niv * 0.022) * (sprang ? 3.4 : 1);
+        const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1);
         if (!sprang) this.bruk((q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * dt);
         if (this.slapp) return this.slipp();
         const y0 = j.y,

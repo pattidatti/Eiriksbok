@@ -873,7 +873,7 @@ export class Folk {
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
-    langt = 34;
+    langt = 27;
     constructor(til: T.Object3D) {
         const vanlig = stoff(),
             tosidig = stoff({ side: T.DoubleSide });

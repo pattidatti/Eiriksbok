@@ -23,7 +23,7 @@ import {
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
-import { KRUKKER, TING, type Sekk } from '../regler/ting';
+import { MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import {
     HANDEL,
     jaktVed,
@@ -864,7 +864,8 @@ const gyldigSekk = (s: Sekk) =>
 const gyldig = (s: Spiller) =>
     nummer(s.penger) &&
     Array.isArray(s.sekk) &&
-    s.sekk.length === 12 &&
+    s.sekk.length >= 12 &&
+    s.sekk.length <= MAKSSEKK &&
     gyldigSekk(s.sekk) &&
     Array.isArray(s.bank) &&
     gyldigSekk(s.bank) &&

@@ -1,6 +1,6 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke } from './regler/kart';
+import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
 import { HENT } from './regler/natur';
 import { antall } from './regler/ting';
 import { naaMaal, type Sted } from './regler/spiller';
@@ -17,6 +17,17 @@ const naermest = <P extends { x: number; z: number }>(l: P[], x: number, z: numb
         (a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a),
         null
     );
+/** Nærmeste vann som er dypt nok til å fiske i. */
+const vannet = (x: number, z: number): Punkt => {
+    for (let d = 4; d < 260; d += 6)
+        for (let a = 0; a < 6.28; a += Math.max(0.12, 5 / d)) {
+            const X = x + Math.sin(a) * d,
+                Z = z + Math.cos(a) * d,
+                y = vannflate(X, Z);
+            if (y - bakke(X, Z) > 0.6) return { x: X, z: Z, y: y + 1.6 };
+        }
+    return null;
+};
 const punktet = (s: Spill, sted?: Sted): Punkt => {
     const { x, z } = s.jeg,
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
@@ -42,6 +53,8 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             );
             return l ? { x: l.x, z: l.z, y: bakke(l.x, l.z) + 1.6 } : LEIRTAKET;
         }
+        case 'vann':
+            return vannet(x, z) ?? LEIRTAKET;
         case 'ovn':
             return benk('ovn');
         case 'benk':

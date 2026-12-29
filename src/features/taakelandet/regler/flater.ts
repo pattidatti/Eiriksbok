@@ -30,6 +30,8 @@ export type Vegg = {
     y1?: number;
     /** Rund i stedet for firkantet. Da er `hl` radien. */
     rund?: boolean;
+    /** Ikke noe å holde seg fast i: rekkverk og blanke murer kan ikke klatres. */
+    glatt?: boolean;
 };
 export type Former = { flater?: Flate[]; vegger?: Vegg[] };
 
@@ -148,7 +150,7 @@ export class Hoyder {
         let best = r,
             ut: { nx: number; nz: number; topp: number } | null = null;
         for (const v of l) {
-            if (v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6) continue;
+            if (v.glatt || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6) continue;
             const dx = p.x - v.x,
                 dz = p.z - v.z;
             let nx = dx,

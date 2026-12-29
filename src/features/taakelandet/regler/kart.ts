@@ -445,6 +445,9 @@ export const hoyde = (x: number, z: number) => {
         h = Math.min(h, dal);
         h = bland(e.h - 1.7, h, jevn(e.d, e.bred * 0.45, e.bred + 1.8));
     }
+    // Byen står på helt flat grunn, så gater, murer og trapper møtes.
+    const fraBy = x * x + z * z;
+    if (fraBy < 104 * 104) h = bland(BYHOYDE, h, jevn(Math.sqrt(fraBy), BYRADIUS + 10, 104));
     // Berget Dalgrotta går inn i.
     const gx = x - DALGROTTA.x,
         gz = z - DALGROTTA.z;

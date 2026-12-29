@@ -32,7 +32,8 @@ export const ikoner = (): Record<string, string> => {
         deler: T.BufferGeometry | [T.BufferGeometry, string][],
         farge = '#ffffff',
         rz = 0,
-        ry = -0.5
+        ry = -0.5,
+        rx = 0
     ) => {
         const l = Array.isArray(deler) ? deler : ([[deler, farge]] as [T.BufferGeometry, string][]),
             boks = new T.Box3();
@@ -43,7 +44,7 @@ export const ikoner = (): Record<string, string> => {
         const kule = boks.getBoundingSphere(new T.Sphere()),
             radius = kule.radius * 0.9,
             M = new T.Matrix4()
-                .makeRotationFromEuler(new T.Euler(0, ry, rz))
+                .makeRotationFromEuler(new T.Euler(rx, ry, rz))
                 // Stort og langt unna, for ting tett på kameraet løses opp.
                 .scale(new T.Vector3(9, 9, 9))
                 .multiply(
@@ -86,7 +87,7 @@ export const ikoner = (): Record<string, string> => {
         [d.vest2, '#ffffff'],
     ]);
     ta('sekk', d.ryggsekk, '#d3a468', 0, Math.PI + 0.5);
-    ta('vinge', d.vinge, '#d2553d', 0, Math.PI + 0.6);
+    ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
     for (const b of BYGGTING) ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {
         const rute = (i: number, j: number) => ({ t: 'tak' as const, i, j, h: 0, r: 0 });

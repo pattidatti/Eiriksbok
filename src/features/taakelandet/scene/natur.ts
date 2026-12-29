@@ -373,7 +373,7 @@ export class Natur {
         this.bilderFjern = new Bilder(til, bs, hoy ? 26000 : 11000);
         const ut = this.gressRadius * GRUTE - 2,
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut);
-        this.gress = new Mange(til, mod.gress(), hoy ? 9000 : 4200, gs, false);
+        this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false);
         this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false);
         this.blomst = new Mange(til, mod.blomst(), 900, gs, false);
         this.gress.m.receiveShadow =
@@ -387,7 +387,11 @@ export class Natur {
             SMAA.map((k) => {
                 const m = new Mange(
                     til,
-                    k === 'busk' ? mod.busk(1) : mod[k](),
+                    k === 'busk'
+                        ? mod.busk(1)
+                        : k === 'bregne' || k === 'taakebregne'
+                          ? mod[k](hoy)
+                          : mod[k](),
                     k === 'stokk' ? 60 : 500,
                     k === 'busk' ? sb : ss,
                     false
@@ -642,8 +646,8 @@ export class Natur {
                 if (w[1] > 0.45) {
                     if (k < 22 && eng > -0.35) lite('bregne', x, y, z, st * 1.15, ar);
                     else if (k === 23 && tilf < 0.4) lite('stokk', x, y, z, 0.8 + tilf, ar);
-                    else if (k > 23 && k < 26) lite('sopp', x, y, z, st, ar);
-                    else if (k > 25 && k < 29 && eng > 0) lite('busk', x, y - 0.1, z, st, ar);
+                    else if (k === 24 && tilf < 0.75) lite('sopp', x, y, z, st, ar);
+                    else if (k > 25 && k < 28 && eng > 0) lite('busk', x, y - 0.1, z, st, ar);
                 } else if (w[5] > 0.45) {
                     if (k < 7 && eng > -0.1) lite('lyssopp', x, y, z, st, ar);
                     else if (k < 13) lite('taakebregne', x, y, z, st, ar);
@@ -723,7 +727,11 @@ export class Natur {
                         this.gressruter.set(n, (g = this.lagGress(i0 + i, j0 + j)));
                     }
                     // Glissere og grovere lenger ute, der du ikke ser forskjellen.
-                    liste.push([g, d < 2 ? 1 : R < 3 ? 0.55 : d < 3 ? 0.8 : 0.5, d < 2]);
+                    liste.push([
+                        g,
+                        d < 2 ? (R < 3 ? 0.8 : 1) : R < 3 ? 0.5 : d < 3 ? 0.8 : 0.5,
+                        d < 2,
+                    ]);
                 }
         if (!mangler) this.gressHer = k;
         const fyll = (m: Mange, a: 'm' | 'b', f: 'c' | 'bc', med: (naer: boolean) => boolean) => {
@@ -744,7 +752,15 @@ export class Natur {
         for (const s of SMAA) {
             const m = this.smaa[s];
             m.tom();
-            for (const [g] of liste) if (g.smaa[s]) m.leggMange(g.smaa[s]);
+            for (const [g] of liste) {
+                const a = g.smaa[s];
+                if (a)
+                    m.leggMange(
+                        R < 3 && (s === 'bregne' || s === 'taakebregne' || s === 'lyng')
+                            ? a.subarray(0, Math.ceil(a.length / 32) * 16)
+                            : a
+                    );
+            }
             m.ferdig();
         }
         if (this.gressruter.size > 420) this.gressruter.clear();
