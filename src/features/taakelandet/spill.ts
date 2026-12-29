@@ -119,6 +119,7 @@ import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
+import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
@@ -159,6 +160,8 @@ export class Spill {
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
+    /** Det som lever og skjer mellom stedene. */
+    readonly villmark: Villmark;
     private munner: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
@@ -267,6 +270,7 @@ export class Spill {
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
+        this.villmark = new Villmark(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
@@ -1757,6 +1761,7 @@ export class Spill {
         this.blomsterspor.tegn(dt);
         this.funn.steg(dt);
         this.munner.steg(dt);
+        this.villmark.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
@@ -2262,6 +2267,7 @@ export class Spill {
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
+        if (!this.hule) this.villmark.tegn();
         this.samfunn.kart.tegn(2);
         const el = this.tegner.domElement;
         this.nett?.andre.tegn(this.folk, this.kamera.c, el.clientWidth, el.clientHeight);
@@ -2311,6 +2317,7 @@ export class Spill {
         this.samfunn.dispose();
         this.funn.dispose();
         this.munner.dispose();
+        this.villmark.dispose();
         this.folk.dispose();
         this.flokk.dispose();
         this.effekter.dispose();

@@ -293,6 +293,9 @@ export const stoppLyd = () => {
 /** Det musikken trenger. Null når lyden ikke er i gang, eller når eleven har slått av musikken. */
 export const lydanlegg = () =>
     ac && !av && !utenMusikk && ac.state === 'running' ? { ac, ut: musikk } : null;
+/** Det lydene i villmarka trenger. De lages i nettleseren, i villyd.ts. */
+export const effektanlegg = () =>
+    ac && !av && ac.state === 'running' ? { ac, ut, sus: buf, ekko: ihule ? ekko : null } : null;
 /** Når musikken er selve øyeblikket, legger fanfarene seg bak den i stedet for omvendt. */
 export const musikkForan = (v: boolean) => {
     foran = v;
