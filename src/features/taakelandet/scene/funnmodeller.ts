@@ -2407,9 +2407,20 @@ const krystall = (b: Bygg, ut: Ut) => {
     const tx = -1.6 - lx * 4.4,
         tz = 5.2 - lz * 4.4;
     steinen(b, 71, tx, 0.35, tz, [2, 1.25, 1.85], '#857b9a', 2, 0.4);
-    steinen(b, 72, tx + 0.15, 1.65, tz - 0.1, [1.55, 1.05, 1.5], '#8f86a2', 2, 1.9);
+    steinen(b, 72, tx + 0.15, 1.65, tz - 0.1, [1.6, 1.05, 1.55], '#9b92ae', 2, 1.9);
     steinen(b, 73, tx - 0.1, 2.85, tz + 0.1, [1.45, 0.95, 1.4], '#857b9a', 2, 3.1);
-    b.ror(1.72, 1.35, 0.5, 9, '#a89fb8', tx, 3.56, tz);
+    steinen(b, 74, tx, 3.42, tz, [1.85, 0.42, 1.8], '#a89fb8', 2, 0.9);
+    b.ror(1.35, 1.6, 0.14, 13, '#bdb4cc', tx, 3.75, tz);
+    // Små krystaller i sprekkene, så du ser trinnene om natta.
+    for (const [q, y, h] of [
+        [0.2, 3.5, 0.55],
+        [2.9, 3.5, 0.7],
+        [4.9, 3.5, 0.5],
+        [1.4, 2.1, 0.6],
+        [3.6, 2.2, 0.5],
+        [5.6, 0.9, 0.8],
+    ])
+        krystaller(b, tx + Math.sin(q) * 1.5, tz + Math.cos(q) * 1.5, h, 0.12, 0.75, q, y);
     for (const [q, h] of [
         [0.5, 1.3],
         [2.4, 0.9],
