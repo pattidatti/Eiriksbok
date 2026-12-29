@@ -29,7 +29,7 @@ import {
 import { GARDER } from './regler/gardene';
 import { LAND, STED } from './regler/kart';
 import { By } from './scene/by';
-import { ledigLinje, type Boks as Lappboks } from './scene/navnelapper';
+import { holdInne, ledigLinje, type Boks as Lappboks } from './scene/navnelapper';
 import { ROLLER } from './scene/roller';
 import { formene } from './scene/skilt';
 import type { Spill } from './spill';
@@ -81,6 +81,15 @@ describe('lappene på skjermen', () => {
         expect(ledigLinje(lapp(100, 100), [], 0)).toBe(0);
         expect(ledigLinje(lapp(110, 100), [lapp(100, 100)], 0)).toBe(1);
         expect(ledigLinje(lapp(300, 100), [lapp(100, 100)], 0)).toBe(0);
+    });
+    it('holder hele navnet i bildet, og glir jevnt ut med stedet', () => {
+        expect(holdInne(200, 40, 400)).toBe(200);
+        expect(holdInne(395, 40, 400)).toBe(354);
+        expect(holdInne(2, 40, 400)).toBe(46);
+        for (let x = -60; x < 460; x++)
+            expect(Math.abs(holdInne(x + 1, 40, 400) - holdInne(x, 40, 400))).toBeLessThanOrEqual(
+                1
+            );
     });
     it('gir opp når det er fullt, og spretter ikke ned igjen med en gang', () => {
         const fullt = [0, 1, 2].map((n) => lapp(100, 100 - n * 33));
