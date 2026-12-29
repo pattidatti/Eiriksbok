@@ -2,9 +2,10 @@
 // stedene på kartet er felles for alle, men feiringen er den samme: røyken letter, husene reiser seg ett
 // for ett, og folkene kommer løpende ut av skogen.
 
+import { BUDET, budet } from './hendelser/forste';
 import { lyd } from './lyd';
 import { GARDER, GARDSRAD, erFri, type Gard } from './regler/gardene';
-import { bakke } from './regler/kart';
+import { bakke, vannflate } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { klem } from './regler/tall';
 import type { Oppdrag } from './regler/verden';
@@ -38,6 +39,11 @@ export class Gardene {
     /** Hvor mange som sto igjen da du falt. De du slo, kommer ikke tilbake. */
     private igjen = new Map<string, number>();
     private her: Gard | null = null;
+    private ferdigTid = -1;
+    /** Stedet reiser seg, og folkene er på vei hjem. Da skal ingenting annet komme foran. */
+    get feirer() {
+        return this.s.naa < this.ferdigTid;
+    }
     private vent = 0;
     constructor(s: Spill) {
         this.s = s;
@@ -97,6 +103,7 @@ export class Gardene {
             this.alene = 0;
             if (!g) s.tavle.sett({ sjef: null });
         }
+        this.sendBud();
         if (!g) return;
         const d = Math.hypot(g.x - j.x, g.z - j.z);
         if (d < 62 && !s.sp.gjort[`sett:${g.id}`]) {
@@ -118,6 +125,24 @@ export class Gardene {
         // Var det ingen her, stakk de av da de hørte at du kom.
         if (this.alene > (this.sett ? 0.6 : 5)) this.fri(g);
     }
+    /** Halvveis til gården kommer det noen løpende mot deg. Da er ikke turen dit bare gress. */
+    private sendBud() {
+        const { s } = this,
+            g = GARDER.find((q) => q.id === s.samfunn.fulgt?.o.gard),
+            j = s.jeg;
+        if (!g || s.hule || s.sp.gjort[`bud:${g.id}`] || s.villmark.leder.naa) return;
+        const d = Math.hypot(g.x - j.x, g.z - j.z);
+        if (d > 330 || d < 130 || s.kropp.modus === 'sveve' || s.fiender.fare > 0.2) return;
+        const v = Math.atan2(g.x - j.x, g.z - j.z);
+        for (const u of [0.25, -0.25, 0.5, -0.5, 0]) {
+            const x = j.x + Math.sin(v + u) * 38,
+                z = j.z + Math.cos(v + u) * 38;
+            if (vannflate(x, z) > bakke(x, z) - 0.2) continue;
+            if (!s.villmark.leder.spillEgen(BUDET, budet(g), [x, z])) return;
+            s.sp.gjort[`bud:${g.id}`] = 1;
+            return;
+        }
+    }
     private fri(g: Gard) {
         const { s } = this;
         gjor(s.sp, `gard:${g.id}`);
@@ -131,7 +156,6 @@ export class Gardene {
         s.slippTing('suppe', 2, g.x + 0.6, y + 1.5, g.z);
         // Pengene kommer etter at du har sett det skje.
         setTimeout(() => s.samfunn.sjekkOppdrag(), 9000);
-        setTimeout(() => s.skatter.fra('tattsted', g.x, y + 1.5, g.z), 13500);
         s.lagre?.();
     }
     /** Stedet er fritt. Kameraet løfter seg så du ser hele plassen mens den reiser seg. */
@@ -145,6 +169,7 @@ export class Gardene {
             // Ut fra midten gjennom deg, så både du og husene er i bildet.
             ux = l > 3 ? (j.x - g.x) / l : -Math.sin(K.vend),
             uz = l > 3 ? (j.z - g.z) / l : -Math.cos(K.vend);
+        this.ferdigTid = s.naa + 14;
         s.samfunn.steder.feir = true;
         s.samfunn.straks();
         s.samfunn.steder.liv.kommerHjem(g.x, g.z);
@@ -156,7 +181,7 @@ export class Gardene {
                     [c.x, c.y, c.z],
                     [g.x + ux * 38, y + 19, g.z + uz * 38],
                     [g.x + ux * 46 + uz * 14, y + 25, g.z + uz * 46 - ux * 14],
-                    [g.x + ux * 40 + uz * 26, y + 16, g.z + uz * 40 - ux * 26],
+                    [g.x + ux * 42 + uz * 22, y + 22, g.z + uz * 42 - ux * 22],
                 ],
                 [
                     [g.x, y + 3, g.z],

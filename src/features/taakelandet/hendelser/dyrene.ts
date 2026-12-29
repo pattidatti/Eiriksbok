@@ -38,7 +38,8 @@ const vik = (r: Rom, d: Dyr, x: number, z: number): [number, number] => {
 };
 
 const flokken: Scene['lag'] = (r) => {
-    const side = R() < 0.5 ? -1 : 1,
+    const { R } = r,
+        side = R() < 0.5 ? -1 : 1,
         n = r.s.hoy ? 15 : 9,
         [tx, tz] = r.ved(12, side * 78),
         d = Array.from({ length: n }, (_, i) => {
@@ -89,7 +90,7 @@ const hjortekamp: Scene['lag'] = (r) => {
     return {
         steg(dt) {
             t -= dt;
-            const naer = Math.min(r.naer(a.x, a.z), r.naer(b.x, b.z));
+            const naer = Math.min(r.noen(a.x, a.z), r.noen(b.x, b.z));
             if (naer < 18 && r.stille) sett += dt;
             if (fase !== 'slutt' && naer < (r.stille ? 4.5 : 8)) t = -1;
             if (fase !== 'slutt' && (smell >= 6 || (naer < 8 && t < 0 && !r.stille))) {
@@ -97,7 +98,7 @@ const hjortekamp: Scene['lag'] = (r) => {
                 fase = 'slutt';
                 t = 3;
                 gevir = { x: r.x, z: r.z };
-                r.legg('gevir', r.x, r.z, { r: R() * 6 });
+                r.legg('gevir', r.x, r.z, { r: r.R() * 6 });
                 r.lyd('brol', a.x, a.z, 1, 110);
                 r.s.funn.dyr.slipp(b, a.x, a.z);
             }
@@ -158,18 +159,16 @@ const hjortekamp: Scene['lag'] = (r) => {
             }
             return false;
         },
+        valg() {
+            if (tatt) return;
+            tatt = true;
+            r.ting = [];
+            r.gi(r.x, r.z, { kobber: 12, xp: ['klatre', sett > 5 ? 30 : 12] });
+            if (sett > 5) r.s.tavle.si('Du satt stille, og fikk se alt sammen.', 'god');
+        },
         bruk: () =>
             gevir && !tatt && r.naer(gevir.x, gevir.z) < 2
-                ? {
-                      tekst: 'Ta geviret',
-                      gjor: () => {
-                          tatt = true;
-                          r.ting = [];
-                          r.gi(r.x, r.z, { kobber: 12, xp: ['klatre', sett > 5 ? 30 : 12] });
-                          if (sett > 5)
-                              r.s.tavle.si('Du satt stille, og fikk se alt sammen.', 'god');
-                      },
-                  }
+                ? { tekst: 'Ta geviret', gjor: () => r.velg('gevir') }
                 : null,
     };
 };
@@ -256,8 +255,8 @@ const staerene: Scene['lag'] = (r) => {
 const kraakene: Scene['lag'] = (r) => {
     const kad = r.dyret('hind', r.x, r.z, 1.05);
     kad.ligger = 1;
-    kad.r = R() * 6;
-    r.legg('knokler', ...r.ved(2.2, 1.6), { r: R() * 6, s: 0.8 });
+    kad.r = r.R() * 6;
+    r.legg('knokler', ...r.ved(2.2, 1.6), { r: r.R() * 6, s: 0.8 });
     const paa = Array.from({ length: 5 }, (_, i) => {
         const v = i * 1.3,
             f = r.dyret(
@@ -273,6 +272,7 @@ const kraakene: Scene['lag'] = (r) => {
     let lettet = false,
         kra = 1,
         tatt = false,
+        varslet = false,
         venter = 0;
     return {
         steg(dt) {
@@ -285,7 +285,7 @@ const kraakene: Scene['lag'] = (r) => {
                     f.manus.nikk = Math.max(0, Math.sin(r.tid * 5 + f.x * 9)) * 1.1;
                     f.vinge = -1.25;
                 }
-            const d = r.naer();
+            const d = r.noen();
             if (!lettet && d < (r.stille ? 5 : 11)) {
                 lettet = true;
                 for (const f of paa) r.s.funn.dyr.slipp(f);
@@ -296,6 +296,13 @@ const kraakene: Scene['lag'] = (r) => {
             }
             if (!tatt) return false;
             venter += dt;
+            // Den som la dyret her, er kanskje ikke langt unna.
+            const k = r.levende[0];
+            if (k && !varslet) {
+                varslet = true;
+                r.lyd('knurr', k.x, k.z, 1, 60);
+                r.s.tavle.si('Noen vil ha maten sin tilbake!', 'varsel');
+            }
             return venter > 2;
         },
         tegn() {
@@ -315,28 +322,20 @@ const kraakene: Scene['lag'] = (r) => {
                 );
             }
         },
+        valg() {
+            if (tatt) return;
+            tatt = true;
+            r.gi(r.x, r.z, {
+                kobber: 7,
+                ting: [
+                    ['kjott', 2],
+                    ['skinn', 1],
+                ],
+            });
+        },
         bruk: () =>
             !tatt && r.naer() < 2.6
-                ? {
-                      tekst: 'Let rundt dyret',
-                      gjor: () => {
-                          tatt = true;
-                          r.gi(r.x, r.z, {
-                              kobber: 7,
-                              ting: [
-                                  ['kjott', 2],
-                                  ['skinn', 1],
-                              ],
-                          });
-                          // Den som la dyret her, er ikke langt unna.
-                          if (r.s.nett?.styrt || r.l.ny || r.l.regissor.fredet || R() < 0.45)
-                              return;
-                          const [x, z] = r.ved(15, R() * 16 - 8);
-                          const k = r.monster(R() < 0.5 ? 'ulv' : 'edderkopp', x, z, { sint: 6 });
-                          r.lyd('knurr', k.x, k.z, 1, 60);
-                          r.s.tavle.si('Noen vil ha maten sin tilbake!', 'varsel');
-                      },
-                  }
+                ? { tekst: 'Let rundt dyret', gjor: () => r.velg('let') }
                 : null,
     };
 };
@@ -344,68 +343,64 @@ const kraakene: Scene['lag'] = (r) => {
 /* ---------- ulveungen ---------- */
 const GODT: Tingen[] = ['kjott', 'fisk', 'stek', 'aate', 'urt'];
 const ungen: Scene['lag'] = (r) => {
-    const ung = r.monster('ulv', r.x, r.z, { stor: 0.55, vaken: 0, styrke: 0.5 }),
-        [mx, mz] = r.ved(8, 4),
-        mor = r.monster('ulv', mx, mz, { stor: 1.45, vaken: 0, styrke: 1.5 });
     let pip = 0.5,
         knurr = 0,
-        hjulpet = -1,
-        sint = false;
+        ulte = false,
+        sint = false,
+        hjulpet = false,
+        gave: Tingen | null = null;
+    const ung = () => r.k(0) ?? { x: r.x, z: r.z };
     return {
         steg(dt) {
-            const d = r.naer(ung.x, ung.z);
-            if (hjulpet >= 0) {
-                hjulpet += dt;
-                // Moren leder ungen vekk, og snur seg én gang.
-                const [x, z] = r.ved(60, 20);
-                mor.vei = { x, z, fart: hjulpet < 3 ? 0 : 0.6 };
-                ung.vei = hjulpet < 2 ? null : { x: mor.x, z: mor.z, fart: 0.75 };
-                mor.hx = mor.x;
-                mor.hz = mor.z;
-                ung.hx = ung.x;
-                ung.hz = ung.z;
-                if (hjulpet > 8 && hjulpet - dt <= 8) r.lyd('ul', mor.x, mor.z, 0.8, 140);
-                if (hjulpet < 14) return false;
-                r.s.fiender.fjern([ung, mor]);
-                return true;
+            const { fase, ft, over } = r.m,
+                u = r.k(0),
+                mor = r.k(1);
+            if (fase === 2) {
+                if (ft > 8 && !ulte && mor) {
+                    ulte = true;
+                    r.lyd('ul', mor.x, mor.z, 0.8, 140);
+                }
+                return !!over;
             }
-            if (!sint && (ung.liv < ung.maks || mor.liv < mor.maks)) {
+            if (fase === 1) {
+                if (!sint && mor) r.lyd('knurr', mor.x, mor.z, 1, 60);
                 sint = true;
-                mor.vaken = 1;
-                mor.sint = 30;
-                ung.vaken = 0;
-                r.lyd('knurr', mor.x, mor.z, 1, 60);
+                return !!over;
             }
-            if (sint) return mor.t === 'dod' || !r.s.fiender.liste.includes(mor);
+            if (!u || !mor) return !!over;
             if ((pip -= dt) < 0) {
                 pip = 2.2 + R() * 1.6;
-                r.lyd('ul', ung.x, ung.z, 0.35, 70);
+                r.lyd('ul', u.x, u.z, 0.35, 70);
             }
-            // Ungen halter i ring. Moren stiller seg mellom dere.
-            ung.vei = {
-                x: r.x + Math.sin(r.tid * 0.5) * 0.9,
-                z: r.z + Math.cos(r.tid * 0.5) * 0.9,
-                fart: 0.12,
-            };
-            const j = r.s.jeg,
-                a = Math.atan2(j.x - ung.x, j.z - ung.z),
-                foran = d < 16 ? 2.4 : 6;
-            mor.vei = {
-                x: ung.x + Math.sin(a + 0.7) * foran,
-                z: ung.z + Math.cos(a + 0.7) * foran,
-                fart: 0.5,
-            };
-            if (Math.hypot(mor.vei.x - mor.x, mor.vei.z - mor.z) < 0.9)
-                mor.r += Math.sin(Math.atan2(j.x - mor.x, j.z - mor.z) - mor.r) * dt * 6;
-            if (d < 12 && (knurr -= dt) < 0) {
+            if (r.noen(u.x, u.z) < 12 && (knurr -= dt) < 0) {
                 knurr = 3;
                 r.lyd('knurr', mor.x, mor.z, 0.8, 40);
             }
             return false;
         },
-        sted: () => ung,
+        sted: ung,
+        valg(_, meg) {
+            if (hjulpet) return;
+            hjulpet = true;
+            const u = ung(),
+                mor = r.k(1) ?? u;
+            if (meg && gave) ta(r.s.sp.sekk, gave);
+            gjor(r.s.sp, 'ulvevenn');
+            lyd('spis');
+            r.s.effekter.sprut(u.x, r.s.gulv(u.x, u.z) + 0.8, u.z, 14, ['#ff9fb0', '#ff5d73'], {
+                fart: 1.4,
+                opp: 3.4,
+                g: 1.5,
+                s: 0.16,
+                liv: 1.3,
+                glo: true,
+            });
+            r.gi(mor.x, mor.z, { kobber: 14, ting: [['skinn', 1]], xp: ['slaas', 26] });
+            r.s.tavle.nyttSted('Ulvene husker deg', 'Flokken lar deg være i fred i natt');
+        },
         bruk: () => {
-            if (hjulpet >= 0 || sint || r.naer(ung.x, ung.z) > 2.7) return null;
+            const u = r.k(0);
+            if (r.m.fase || !u || r.naer(u.x, u.z) > 2.7) return null;
             const g = GODT.find((t) => antall(r.s.sp.sekk, t));
             if (!g)
                 return {
@@ -421,20 +416,8 @@ const ungen: Scene['lag'] = (r) => {
             return {
                 tekst: g === 'urt' ? 'Legg urter på såret' : 'Gi ungen mat',
                 gjor: () => {
-                    ta(r.s.sp.sekk, g);
-                    hjulpet = 0;
-                    gjor(r.s.sp, 'ulvevenn');
-                    lyd('spis');
-                    r.s.effekter.sprut(
-                        ung.x,
-                        r.s.gulv(ung.x, ung.z) + 0.8,
-                        ung.z,
-                        14,
-                        ['#ff9fb0', '#ff5d73'],
-                        { fart: 1.4, opp: 3.4, g: 1.5, s: 0.16, liv: 1.3, glo: true }
-                    );
-                    r.gi(mor.x, mor.z, { kobber: 14, ting: [['skinn', 1]], xp: ['slaas', 26] });
-                    r.s.tavle.nyttSted('Ulvene husker deg', 'Flokken lar deg være i fred i natt');
+                    gave = g;
+                    r.velg('hjelp');
                 },
             };
         },
@@ -449,12 +432,12 @@ const raset: Scene['lag'] = (r) => {
             return r.dyret(slag, x, z, slag === 'sau' ? 0.95 : 1);
         }),
         [bx, bz] = r.ved(-90, 0);
-    let troll: ReturnType<Rom['monster']> | null = null,
-        gikk = 0;
+    let kom = false,
+        sist = { x: r.x, z: r.z };
     r.lyd('vinger', r.x, r.z, 1, 110);
     r.s.funn.dyr.letterFra(r.x, r.y + 6, r.z, 9);
     return {
-        sted: () => troll ?? flykt[0] ?? r,
+        sted: () => (kom ? sist : (flykt[0] ?? r)),
         steg(dt) {
             klover(r, flykt, dt, 0.3);
             flykt.forEach((q, i) => {
@@ -463,27 +446,16 @@ const raset: Scene['lag'] = (r) => {
             });
             if (r.tid > 1.6 && r.tid - dt <= 1.6) r.lyd('trinn', r.x, r.z, 0.8, 120);
             if (r.tid > 2.9 && r.tid - dt <= 2.9) r.lyd('stonn', r.x, r.z, 0.9, 120);
-            if (!troll) {
-                if (r.tid < 3.4) return false;
-                const [x, z] = r.ved(20, 0);
-                troll = r.monster('troll', x, z, { stor: 1.25, vaken: 0.62 });
-                r.s.kamera.stot(0.12);
-                return false;
+            // Står du stille, eller går du til side, ser det deg kanskje ikke.
+            const troll = r.levende[0];
+            if (troll) {
+                sist = troll;
+                if (!kom) r.s.kamera.stot(0.12);
+                kom = true;
             }
-            if (troll.t === 'dod' || !r.s.fiender.liste.includes(troll)) return true;
-            // Den går videre samme vei som dyra. Står du stille, eller går du til side, ser den deg kanskje ikke.
-            troll.vaken = r.stille ? 0.4 : 0.72;
-            troll.vei = { x: bx, z: bz, fart: 0.62 };
-            if (troll.t === 'ro') {
-                troll.hx = troll.x;
-                troll.hz = troll.z;
-                gikk += dt;
-            }
-            if (gikk > 38 || (gikk > 20 && r.naer(troll.x, troll.z) > 45)) {
-                if (r.naermest < 22) r.s.gaXp('klatre', 20);
-                return true;
-            }
-            return false;
+            if (!r.m.over) return false;
+            if (!r.tomt && r.kortest < 22) r.s.gaXp('klatre', 20);
+            return true;
         },
     };
 };

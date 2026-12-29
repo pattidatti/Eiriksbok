@@ -1,6 +1,6 @@
 // Maler storbyene. Kartet males i små biter, så ingenting stopper opp, og blir liggende.
 // Når et nytt hus kommer, males bare den lille flekken der det står.
-import type { Husstil, P } from '../byPlan';
+import { type Husstil, mildt, type P } from '../byPlan';
 import {
     bakke,
     bro,
@@ -18,7 +18,7 @@ import {
     vann,
     vei,
 } from '../byTegn';
-import { aaker, SEPIA, taarn, tilfeldig, tre } from '../hansaKart';
+import { aaker, SEPIA, sortre, taarn, tilfeldig, tre } from '../hansaKart';
 import { bilde } from '../hansaTegn';
 import { tegnSildvare } from '../sildTegn';
 import type { SildVare } from '../sild';
@@ -101,7 +101,7 @@ export class Bybilde {
         this.l = lerret((x1 - x0) * px, (y1 - y0) * px);
         this.bunn = lerret(this.l.width, this.l.height);
         this.c = this.l.getContext('2d')!;
-        this.vinter = lerret(this.l.width, this.l.height);
+        this.vinter = mildt(plan) ? lerret(1, 1) : lerret(this.l.width, this.l.height);
         this.v = this.vinter.getContext('2d')!;
         const b = this.bunn.getContext('2d')!;
         for (const c of [this.c, b, this.v]) {
@@ -222,6 +222,8 @@ export class Bybilde {
     }
     /** Maler vinteren over en bit av byen. */
     private snoe([x0, y0, x1, y1]: Ting['r']) {
+        // I sør blir ikke snøen liggende
+        if (mildt(this.plan)) return;
         const c = this.v;
         const [u, b, h] = [this.u, x1 - x0, y1 - y0];
         c.save();
@@ -275,6 +277,8 @@ export class Bybilde {
         const n = Math.sin(x / 170 + 1.3) * Math.cos(y / 130) + Math.sin((x - y) / 260) * 0.7;
         const ut = this.utenfor(x, y);
         if (plan.rundt === 'aaker' || plan.rundt === 'eng') return ut > 90 && n > 0.75;
+        if (plan.rundt === 'oliven') return ut > 60 && n > 0.5;
+        if (plan.rundt === 'palmer') return ut > 40 && n > 1;
         return ut > 25 && n > -0.55;
     }
     /** Åkrene rundt byen, og den tråkkete jorda innenfor muren. */
@@ -284,7 +288,7 @@ export class Bybilde {
         for (let i = 0; i < 260; i++) {
             const [x, y] = [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)];
             const ute = !c.isPointInPath(by, (x - x0) * this.px, (y - y0) * this.px);
-            if (['sand', 'gran', 'fjell'].includes(this.plan.rundt) && i % 5) continue;
+            if (['sand', 'gran', 'fjell', 'palmer'].includes(this.plan.rundt) && i % 5) continue;
             const s = 1.7 + r() * 0.8;
             if (!ute || this.skog(x, y)) continue;
             c.save();
@@ -377,7 +381,12 @@ export class Bybilde {
             const c = l.getContext('2d')!;
             c.setTransform(s, 0, 0, s, 15 * s, 34 * s);
             c.lineCap = c.lineJoin = 'round';
-            tre(c, 0, 0, 1.15 + (i % 3) * 0.12, i > 5, tilfeldig(i * 7 + 3));
+            const st = 1.15 + (i % 3) * 0.12;
+            const r = tilfeldig(i * 7 + 3);
+            if (this.plan.rundt === 'palmer') sortre(c, 0, 0, st, i % 4 ? 'palme' : 'oliven', r);
+            else if (this.plan.rundt === 'oliven')
+                sortre(c, 0, 0, st, i % 3 === 1 ? 'sypress' : 'oliven', r);
+            else tre(c, 0, 0, st, i > 5, r);
             return l;
         });
     }
@@ -597,8 +606,12 @@ export class Bybilde {
             if (!ledig(x, y, 9, 10, by ? 2 : 0)) continue;
             if (naer(x, y, by ? 24 : skog ? 17 : 70, by ? 20 : skog ? 13 : 46)) continue;
             satt.push([x, y]);
-            if (!by && (plan.rundt === 'sand' || plan.rundt === 'eng') && t > 0.3) {
-                const sand = plan.rundt === 'sand';
+            if (
+                !by &&
+                (plan.rundt === 'sand' || plan.rundt === 'eng' || plan.rundt === 'palmer') &&
+                t > 0.3
+            ) {
+                const sand = plan.rundt !== 'eng';
                 this.ting.push({
                     y,
                     r: [x - 24, y - 22, x + 28, y + 8],
@@ -719,6 +732,15 @@ const FARGER: Record<Drakt, Farger> = {
         fuge: '#c9bb99',
         tak: '#5f9183',
         taarn: '#7a5a34',
+    },
+    sand: {
+        vegg: '#e0c48c',
+        lys: '#ecd6a4',
+        mork: '#d2b47a',
+        dyp: '#c8a86c',
+        fuge: '#a98a54',
+        tak: '#c4623a',
+        taarn: '#b8552f',
     },
 };
 
@@ -955,6 +977,7 @@ const skygge = (c: C, b: number) => {
 
 const VERKTEGN: Record<Verkslag, (c: C, trinn: number, f: Farger, plan: Storplan) => void> = {
     kirke: (c, n, f, plan) => {
+        if (plan.kuppel) return kuppelkirke(c, n, f, plan.kuppel === 'moske');
         skygge(c, n ? 88 : 34);
         if (!n) {
             // Den gamle, lille trekirken
@@ -1191,12 +1214,94 @@ const VERKTEGN: Record<Verkslag, (c: C, trinn: number, f: Farger, plan: Storplan
     },
     mur: () => {},
 };
+/** Et hvelvet tak med lys side og mørk side. */
+function kuppel(c: C, x: number, y: number, r: number, f: string, hoy = 1) {
+    c.beginPath();
+    c.ellipse(x, y, r, r * hoy, 0, Math.PI, 0);
+    c.closePath();
+    fyll(c, f, 1.6);
+    c.save();
+    c.clip();
+    c.beginPath();
+    c.ellipse(x + r * 0.62, y, r * 0.7, r * hoy * 1.1, 0, 0, 7);
+    c.fillStyle = 'rgba(40,24,10,.24)';
+    c.fill();
+    c.restore();
+    c.beginPath();
+    for (const u of [-0.5, 0, 0.5]) {
+        c.moveTo(x + r * u, y);
+        c.quadraticCurveTo(x + r * u * 1.1, y - r * hoy * 0.75, x, y - r * hoy);
+    }
+    strek(c, 0.8, 'rgba(40,24,10,.45)');
+}
+/** Kirken med kuppel, slik de bygde den i øst, eller en moské med kuppel og firkantet tårn. */
+function kuppelkirke(c: C, n: number, f: Farger, moske: boolean) {
+    skygge(c, n ? 84 : 32);
+    const tak = moske ? '#5f9183' : f.vegg === FARGER.sand.vegg ? '#c4623a' : '#8a9aa0';
+    const buer = (x: number, y: number, antall: number, b: number, h: number) => {
+        for (let i = 0; i < antall; i++) vindu(c, x + i * b, y, b * 0.6, h, '#4a3320');
+    };
+    const pynt = (x: number, y: number) => {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x, y - 11);
+        if (!moske) {
+            c.moveTo(x - 4, y - 7);
+            c.lineTo(x + 4, y - 7);
+        }
+        strek(c, 2, '#b8860b');
+        if (!moske) return;
+        c.beginPath();
+        c.arc(x, y - 14, 4, 0.6, 4.6);
+        strek(c, 1.8, '#d8a531');
+    };
+    if (!n) {
+        boks(c, -26, 4, 52, 22, f.lys);
+        kuppel(c, 0, -18, 14, tak, 0.8);
+        buer(-20, 0, 4, 12, 11);
+        return;
+    }
+    // Salen
+    boks(c, -72, 4, 132, 34, f.vegg);
+    c.beginPath();
+    c.rect(-75, -34, 138, 6);
+    fyll(c, f.lys, 1.4);
+    buer(-66, 2, 9, 14.4, 22);
+    if (n > 1) {
+        boks(c, -36, -32, 62, 20, f.lys);
+        buer(-31, -35, 5, 11.6, 11);
+        kuppel(c, -5, -52, 30, tak, 0.92);
+        pynt(-5, -79);
+        for (const x of [-56, 45]) kuppel(c, x, -33, 13, tak, 0.85);
+    }
+    if (n > 2) {
+        // Tårnet ved siden av
+        boks(c, 58, 7, 27, 104, f.lys);
+        for (const e of [24, 50, 76]) buer(63, 7 - e, 2, 10, 15);
+        c.beginPath();
+        for (const y of [-14, -40, -66]) c.rect(56, y, 31, 4);
+        fyll(c, f.mork, 1.2);
+        if (moske) {
+            boks(c, 64, -97, 15, 22, f.vegg);
+            kuppel(c, 71.5, -119, 8, tak, 1.1);
+            pynt(71.5, -127);
+        } else {
+            c.beginPath();
+            c.moveTo(55, -97);
+            c.lineTo(71.5, -138);
+            c.lineTo(88, -97);
+            c.closePath();
+            fyll(c, f.taarn, 1.6);
+            pynt(71.5, -137);
+        }
+    }
+}
 /** Byggverket slik det står nå. */
 export function tegnVerk(c: C, by: string, slag: Verkslag, trinn: number, px: number) {
     if (slag === 'mur') return;
     const plan = STORPLAN[by];
     // Byer med like byggverk deler bildene
-    const n = `verk-${slag}-${trinn}-${plan.drakt}-${plan.toTaarn}-${plan.hoyVegg}-${plan.kran}`;
+    const n = `verk-${slag}-${trinn}-${plan.drakt}-${plan.toTaarn}-${plan.kuppel}-${plan.hoyVegg}-${plan.kran}`;
     bilde(c, n, 100, px, (k) => VERKTEGN[slag](k, trinn, FARGER[plan.drakt], plan), 178);
 }
 /** Høyden på det som står, før det første trinnet er ferdig og etter hvert av dem. */
@@ -1294,6 +1399,25 @@ export function tegnBom(c: C, by: string, trinn: number, ur: number, laster: boo
     c.ellipse(x, y + tau + 5, 4.2, 5.4, 0, 0, 7);
     fyll(c, '#c98f4e', 1.2);
     c.restore();
+}
+
+/** En flat pram som frakter vogna over vannet. */
+export function tegnFlaate(c: C) {
+    c.beginPath();
+    c.ellipse(0, 13, 48, 9, 0, 0, 7);
+    c.fillStyle = 'rgba(255,255,255,.3)';
+    c.fill();
+    c.beginPath();
+    c.moveTo(-44, 3);
+    c.lineTo(44, 3);
+    c.lineTo(38, 14);
+    c.lineTo(-38, 14);
+    c.closePath();
+    fyll(c, '#a9773a', 1.6);
+    c.beginPath();
+    c.moveTo(-41, 8);
+    c.lineTo(41, 8);
+    strek(c, 1, 'rgba(40,20,6,.55)');
 }
 
 // --- Livet i byen -------------------------------------------------------------------------

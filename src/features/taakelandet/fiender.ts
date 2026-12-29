@@ -5,6 +5,7 @@ import {
     ARTER,
     nyId,
     nyttKryp,
+    saarbar,
     skad,
     spre,
     stegKryp,
@@ -12,6 +13,7 @@ import {
     type Mal,
     type Treff,
 } from './regler/kryp';
+import { krigsmaal, manusmaal, slossKryp, treffManus, type Manus } from './regler/manus';
 import { pakkUt, type Krypdata } from './nett/pakker';
 import { gjor } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
@@ -21,20 +23,18 @@ import { FALL, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
 const R = lagTilfeldig(17);
-/** Et monster som er målet til et annet, har dette lagt til nummeret sitt. */
-const KRYPMAL = 1e6;
-/** Hvilke lag som slåss mot hverandre. */
-const KRIG: Record<string, string> = { ulver: 'tusser', tusser: 'ulver' };
 
 export class Fiender {
     liste: Kryp[] = [];
     readonly syn = new Map<number, Syn>();
     private s: Spill;
     readonly vakt = new Reirvakt();
-    /** Andre enn eleven som monstrene kan gå etter: folk og dyr i hendelsene. */
-    gjester: { mal: Mal; treff: (skade: number, fra: Kryp) => void }[] = [];
+    /** Hendelsen som er i gang. Folk og dyr i den kan monstrene også gå etter. */
+    manus: Manus | null = null;
     /** Bål som brenner. De små monstrene holder seg utenfor lyset. */
     lys: { x: number; z: number; r: number }[] = [];
+    /** Hjemmene i nærheten. Der tør de seg ikke inn. */
+    hjem: { x: number; z: number; r: number }[] = [];
     private vent = 0;
     fare = 0;
     constructor(s: Spill) {
@@ -195,6 +195,11 @@ export class Fiender {
         }
         this.hendte({ slag, fra: k });
     }
+    /** Er det trygt for de små monstrene her? */
+    trygt(x: number, z: number) {
+        const inne = (b: { x: number; z: number; r: number }) => Math.hypot(b.x - x, b.z - z) < b.r;
+        return this.lys.some(inne) || this.hjem.some(inne);
+    }
     rekke(k: Kryp) {
         return ARTER[k.dyr].rekke;
     }
@@ -204,7 +209,7 @@ export class Fiender {
         if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
         k.truffet = 0.16;
         this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
-        return Math.round(skade * (k.t === 'nede' || k.t === 'spis' ? 1.5 : 1));
+        return Math.round(skade * saarbar(k));
     }
     private stegSelv(dt: number, hendt: Treff[]) {
         const s = this.s,
@@ -234,21 +239,10 @@ export class Fiender {
                 seer: s.hule?.seer,
                 veien: s.hule?.veien,
                 lengst: s.hule ? 70 : 42,
-                lys: s.hule ? undefined : this.lys,
+                lys: s.hule ? undefined : [...this.lys, ...this.hjem],
             };
-        for (const g of this.gjester) mal.push(g.mal);
-        // To slag som slåss: hver av dem er et mål for det andre laget.
-        for (const k of this.liste)
-            if (k.lag && KRIG[k.lag] && k.t !== 'dod')
-                mal.push({
-                    id: KRYPMAL + k.id,
-                    x: k.x,
-                    z: k.z,
-                    r: ARTER[k.dyr].r,
-                    ute: false,
-                    skjult: false,
-                    bare: KRIG[k.lag],
-                });
+        if (this.manus) mal.push(...manusmaal(this.manus));
+        mal.push(...krigsmaal(this.liste));
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         spre(this.liste);
     }
@@ -473,15 +467,10 @@ export class Fiender {
         }
     }
     private traffAndre(id: number, skade: number, fra: Kryp) {
-        if (id < KRYPMAL) return this.gjester.find((g) => g.mal.id === id)?.treff(skade, fra);
-        const k = this.liste.find((q) => q.id === id - KRYPMAL),
-            hendt: Treff[] = [];
-        if (!k || k.t === 'dod') return;
-        k.avAndre = true;
-        // De er seige mot hverandre, så slagsmålet varer til du rekker fram.
-        skad(k, skade * 0.45, fra.x, fra.z, 5, hendt);
-        // Den er fortsatt sint på dem den slåss mot, ikke på deg.
-        k.sint = 0;
+        if (id < 0) return void (this.manus && treffManus(this.manus, skade, fra));
+        const hendt: Treff[] = [],
+            k = slossKryp(this.liste, id, skade, fra, hendt);
+        if (!k) return;
         const s = this.s;
         s.effekter.sprut(k.x, s.gulv(k.x, k.z) + 1, k.z, 7, ['#ffffff', '#ffd23f'], {
             fart: 4,

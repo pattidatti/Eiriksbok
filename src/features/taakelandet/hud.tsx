@@ -1,6 +1,7 @@
 // Det som ligger oppå spillet mens du spiller. Hver del følger bare sine egne tall.
 
 import { Beroring } from './beroring';
+import { Skattelapp } from './skattelapp';
 import { urolig, useFramme, useVelg } from './brukspill';
 import { Byggerad } from './byggerad';
 import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
@@ -30,12 +31,14 @@ export const Hud = ({
         nede = useVelg(s, (q) => !!q.tavle.s.fall),
         slaass = useFramme(s, () => 0, urolig, 0),
         stort = useVelg(s, (q) => gevinst(q.tavle.s)),
+        skatt = useVelg(s, (q) => q.tavle.s.skatt),
         klasser = [
             beroring && 'beroring',
             flyr && 'flyr',
             vindu === 'speil' && 'speiler',
             vindu && 'bak',
             stort && 'gevinst',
+            skatt && 'fikk-skatt',
             slaass && 'slaass',
             nede && 'nede',
             kjempe && 'kamp',
@@ -60,6 +63,7 @@ export const Hud = ({
                 <Folge s={s} beroring={beroring} />
                 <Sjef s={s} />
                 <Sted s={s} ikon={ikon} />
+                {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
                 {!vindu && <Varsler s={s} ikon={ikon} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}

@@ -2,14 +2,18 @@
 // over, rydder rommet opp etter seg: folk går videre, dyr løper sin vei, og resten forsvinner når du
 // ikke ser. En hendelse skal aldri selv røre listene til spillet.
 //
-// Er dere flere sammen, styrer tjeneren monstrene. Derfor settes scener med monstre bare opp når du er
-// alene (se regissor.ts). Alt annet i et rom er pynt som bare finnes hos deg, og kan aldri krasje med noe.
+// Er dere flere sammen, ser alle den samme scenen. Alle bygger de samme tingene av det samme frøet (`r.R`),
+// og monstrene følger manuset i regler/manus.ts, som tjeneren kjører. Derfor gjelder dette i en scene:
+//   Bruk `r.R` når noe legges ut, og Math.random bare til lyd og småting.
+//   Bruk `r.noen()` når det er nok at én av dere er nær, og `r.naer()` når det må være deg.
+//   Gjør eleven noe som teller for alle, gå gjennom `r.velg()`. Da skjer det hos alle sammen.
 
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { bakke, vannflate } from '../regler/kart';
-import { nyttKryp, type Dyr as Monster, type Kryp, type Mal } from '../regler/kryp';
-import { klem, vinkel } from '../regler/tall';
+import { nyttKryp, type Dyr as Monster, type Kryp } from '../regler/kryp';
+import { levende, slippManus, ved, type Manus } from '../regler/manus';
+import { klem, lagTilfeldig, vinkel, type Tilfeldig } from '../regler/tall';
 import type { Ferdighet, Tingen } from '../regler/ting';
 import type { Dyr } from '../scene/dyr';
 import type { Dyreslag } from '../scene/dyremodeller';
@@ -39,17 +43,24 @@ export type Spilling = {
     steg(dt: number): boolean | void;
     tegn?(): void;
     bruk?(): Bruk;
+    /** En av dere gjorde noe som teller for alle. `meg` er om det var deg. */
+    valg?(v: string, meg: boolean): void;
     /** Rydder det scenen har laget selv, også når den blir avbrutt. */
     slutt?(): void;
     /** Der blikket skal dras, til målingene og til dem som vil vite hvor noe skjer. */
     sted?: () => { x: number; z: number };
 };
-const R = Math.random;
-let malnr = 5000;
 
 export class Rom {
     readonly s: Spill;
     readonly l: Leder;
+    /** Det scenen husker, og som er likt for alle. */
+    readonly m: Manus;
+    /** Samme rekke tall hos alle som ser scenen. */
+    readonly R: Tilfeldig;
+    /** Tjeneren styrer monstrene her, og sekundene vi venter på at den skal svare. */
+    felles = false;
+    venter = 0;
     /** Midten av scenen, og retningen fra eleven og dit. */
     readonly x: number;
     readonly z: number;
@@ -57,39 +68,48 @@ export class Rom {
     readonly r: number;
     tid = 0;
     /** Så nær eleven har vært. */
-    naermest = 1e9;
+    kortest = 1e9;
     /** Sist gang eleven var nær, i sekunder ut i scenen. */
     sistNaer = 0;
     folk: Figur[] = [];
     dyr: Dyr[] = [];
-    kryp: Kryp[] = [];
     ting: Tingpaa[] = [];
     baal: Baal[] = [];
-    private gjester: Spill['fiender']['gjester'] = [];
-    constructor(l: Leder, x: number, z: number, r: number) {
+    constructor(l: Leder, m: Manus) {
         this.l = l;
         this.s = l.s;
-        this.x = x;
-        this.z = z;
-        this.y = bakke(x, z);
-        this.r = r;
+        this.m = m;
+        this.x = m.x;
+        this.z = m.z;
+        this.y = bakke(m.x, m.z);
+        this.r = m.r;
+        this.tid = this.sistNaer = m.t;
+        this.R = lagTilfeldig(m.fro + 7);
     }
     /** Avstanden fra eleven. */
     naer(x = this.x, z = this.z) {
         return Math.hypot(this.s.jeg.x - x, this.s.jeg.z - z);
     }
+    /** Avstanden fra den av dere som er nærmest. */
+    noen(x = this.x, z = this.z) {
+        return this.l.folk.reduce((d, f) => Math.min(d, Math.hypot(f.x - x, f.z - z)), 1e9);
+    }
+    /** Den av dere som er nærmest. */
+    naermest(x: number, z: number): { x: number; z: number } {
+        const d = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - z);
+        return [...this.l.folk].sort((a, b) => d(a) - d(b))[0] ?? this.s.jeg;
+    }
     /** Et punkt `fram` meter videre bort fra eleven og `side` meter til høyre. */
     ved(fram: number, side = 0): [number, number] {
-        const s = Math.sin(this.r),
-            c = Math.cos(this.r);
-        return [this.x + s * fram - c * side, this.z + c * fram + s * side];
+        return ved(this.m, fram, side);
     }
     /* ---------- hvem som er med ---------- */
     person(hvem: Rolle | 'noen', x: number, z: number, r = 0) {
-        const f =
-            hvem === 'noen'
-                ? nyFigur({ ...tilfeldigUtseende(R), sekk: R() < 0.6 ? '#b58652' : undefined })
-                : nyRolle(hvem);
+        const { R } = this,
+            f =
+                hvem === 'noen'
+                    ? nyFigur({ ...tilfeldigUtseende(R), sekk: R() < 0.6 ? '#b58652' : undefined })
+                    : nyRolle(hvem);
         f.x = x;
         f.z = z;
         f.y = this.s.gulv(x, z);
@@ -103,11 +123,12 @@ export class Rom {
         this.dyr.push(d);
         return d;
     }
+    /** Et monster som ikke har noe manus. Bare til scenene i historien, som bare er dine. */
     monster(slag: Monster, x: number, z: number, o: Partial<Kryp> & { styrke?: number } = {}) {
         const k = nyttKryp(slag, x, z, o.styrke ?? this.l.styrke);
-        Object.assign(k, o, { styrke: k.styrke });
-        k.r = R() * 6.28;
-        this.kryp.push(k);
+        this.m.n = Math.max(0, this.m.n);
+        Object.assign(k, o, { styrke: k.styrke, rolle: [this.m.nr, this.m.n++] });
+        k.r = this.R() * 6.28;
         return this.s.fiender.legg(k);
     }
     legg(navn: Rekvisitt, x: number, z: number, o: Partial<Tingpaa> = {}) {
@@ -131,24 +152,21 @@ export class Rom {
         this.baal.push(b);
         return b;
     }
-    /** Et mål monstrene kan gå etter: et dyr de jager, eller en som er overfalt. */
-    maal(p: { x: number; z: number }, bare: string, treff: (n: number, k: Kryp) => void) {
-        const mal: Mal = {
-                id: malnr++,
-                x: p.x,
-                z: p.z,
-                r: 0.5,
-                ute: false,
-                skjult: false,
-                bare,
-            },
-            g = { mal, treff };
-        this.gjester.push(g);
-        this.s.fiender.gjester.push(g);
-        return mal;
-    }
+    /** Monstrene i scenen som lever, i samme rekkefølge som de kom. */
     get levende() {
-        return this.kryp.filter((k) => k.t !== 'dod' && k.liv > 0);
+        return levende(this.m, this.s.fiender.liste);
+    }
+    /** Monster nummer `i`, også når det nettopp er slått. */
+    k(i: number): Kryp | undefined {
+        return this.s.fiender.liste.find((k) => k.rolle?.[0] === this.m.nr && k.rolle[1] === i);
+    }
+    /** Alle monstrene som kom, er slått. */
+    get tomt() {
+        return !!this.m.tomt;
+    }
+    /** Eleven gjør noe som teller for alle som er med. */
+    velg(v: string) {
+        this.l.velg(this, v);
     }
     /* ---------- hva de gjør ---------- */
     /** Går mot et punkt. Svarer ja når den er framme. */
@@ -200,6 +218,8 @@ export class Rom {
     ) {
         const { s } = this,
             y = s.gulv(x, z) + 1;
+        // Alle som er med, får like mye. Den som er langt unna, får ingenting.
+        if (this.felles && this.naer(x, z) > 60) return;
         s.effekter.sprut(x, y, z, 18, ['#ffcf4a', '#fff2b0', '#ffffff'], {
             fart: 3.4,
             opp: 6,
@@ -235,13 +255,8 @@ export class Rom {
     slipp() {
         for (const d of this.dyr) if (d.gjest) this.s.funn.dyr.slipp(d);
         this.dyr = [];
-        this.s.fiender.gjester = this.s.fiender.gjester.filter((g) => !this.gjester.includes(g));
-        this.gjester = [];
-        for (const k of this.kryp) {
-            k.vei = null;
-            k.vaken = 1;
-            k.lag = undefined;
-        }
+        this.m.over = true;
+        if (!this.felles) slippManus(this.m, this.s.fiender.liste);
     }
     /** Rydder bit for bit. Svarer ja når alt er borte. `alt` tar alt med en gang. */
     rydd(dt: number, alt = false) {
@@ -263,15 +278,8 @@ export class Rom {
             return true;
         });
         this.baal = this.baal.filter((b) => !alt && this.naer(b.x, b.z) < 80);
-        const borte = this.kryp.filter(
-            (k) => alt || !s.fiender.liste.includes(k) || this.naer(k.x, k.z) > 85
-        );
-        if (borte.length) {
-            if (!s.nett?.styrt) s.fiender.fjern(borte);
-            this.kryp = this.kryp.filter((k) => !borte.includes(k));
-        }
         if (alt) this.slipp();
-        return !this.folk.length && !this.ting.length && !this.baal.length && !this.kryp.length;
+        return !this.folk.length && !this.ting.length && !this.baal.length;
     }
 }
 /** Hvor mye noe skal synes når eleven er `d` meter unna. */

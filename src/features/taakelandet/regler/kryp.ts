@@ -72,6 +72,8 @@ export type Kryp = {
     teller: number;
     /** Høvdinger er større enn de andre. */
     stor?: number;
+    /** Den sover til noen bråker eller slår den. */
+    sover?: boolean;
     /** Landet de hører til, som gir dem farge. */
     land?: Land;
     /** Reiret, leiren eller rommet de bor i. */
@@ -84,6 +86,8 @@ export type Kryp = {
     vaken?: number;
     /** Dit den går når den er rolig, og hvor fort. Hendelsene styrer den med dette. */
     vei?: { x: number; z: number; fart: number } | null;
+    /** Hendelsen den er med i, og hvilken av dem den er (regler/manus.ts). */
+    rolle?: [hendelse: number, nr: number];
     /** Hvor lenge den har presset mot noe uten å komme videre, sekunder igjen den går til siden, og hvilken. */
     treg?: number;
     unna?: number;
@@ -125,7 +129,7 @@ export type Omgivelse = {
     /** Er det gulv hele veien mellom to punkter? */
     seer?: (ax: number, az: number, bx: number, bz: number) => boolean;
     /** Neste punkt på veien mot målet i ei hule. */
-    veien?: (ax: number, az: number, bx: number, bz: number) => { x: number; z: number };
+    veien?: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
     lengst: number;
     /** Bål som holder de små monstrene unna: de går rundt i mørket utenfor lyset. */
     lys?: { x: number; z: number; r: number }[];
@@ -165,6 +169,8 @@ export const nyttKryp = (dyr: Dyr, x: number, z: number, styrke = 1, id = nr++):
         teller: 0,
     };
 };
+/** Den som ligger nede eller spiser, tar halvannen gang så mye. Den som sover, får seg en ordentlig smell. */
+export const saarbar = (k: Kryp) => (k.sover ? 4 : k.t === 'nede' || k.t === 'spis' ? 1.5 : 1);
 export const skad = (
     k: Kryp,
     skade: number,
@@ -174,8 +180,7 @@ export const skad = (
     hendt: Treff[]
 ) => {
     if (k.t === 'dod') return 0;
-    // Den som ligger nede eller spiser, tar halvannen gang så mye.
-    const s = Math.round(skade * (k.t === 'nede' || k.t === 'spis' ? 1.5 : 1));
+    const s = Math.round(skade * saarbar(k));
     k.liv -= s;
     k.truffet = 0.16;
     k.sint = 8;
@@ -205,6 +210,26 @@ const velt = (k: Kryp, tid: number, hendt: Treff[], slag: 'snublet' | 'sklir') =
     k.tid = tid;
     hendt.push({ slag, fra: k });
 };
+/** Den som sover, våkner når noen slår den, tenner på den eller er for lenge for nær. */
+const sovVidere = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
+    const d = Math.min(...o.mal.map((m) => (m.skjult ? 99 : Math.hypot(m.x - k.x, m.z - k.z))), 99),
+        r = o.stoffer.rute(k.x, k.z);
+    k.teller = Math.max(0, k.teller + (d < 8.5 ? ((9.5 - d) / 6) * dt : -dt * 0.4));
+    if (k.teller < 1.7 && k.liv === k.maks && !(r && r.ild > 0)) {
+        k.t = 'nede';
+        k.tid = 1;
+        k.fart = 0;
+        return true;
+    }
+    k.sover = false;
+    k.teller = 0;
+    k.sint = 10;
+    k.t = 'pust';
+    // Den bruker litt tid på å komme seg opp. Det er sjansen din.
+    k.tid = 1.1;
+    hendt.push({ slag: 'oppdaget', fra: k });
+    return false;
+};
 export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
     const a = ARTER[k.dyr],
         r = o.stoffer.rute(k.x, k.z);
@@ -215,6 +240,7 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         k.fart = 0;
         return;
     }
+    if (k.sover && sovVidere(k, dt, o, hendt)) return;
     k.tid -= dt;
     k.kald = r && r.is > 0 && k.taaler !== 'is' ? 1 : Math.max(0, k.kald - dt);
     k.olje = r && r.olje > 0 ? 8 : Math.max(0, k.olje - dt);
@@ -282,7 +308,7 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         vilZ = 0,
         vil = 0;
     const mot = (x: number, z: number, fart: number) => {
-        const p = o.veien ? o.veien(k.x, k.z, x, z) : { x, z },
+        const p = o.veien ? o.veien(k.x, k.z, x, z, a.r) : { x, z },
             d = Math.hypot(p.x - k.x, p.z - k.z) || 1;
         vilX = (p.x - k.x) / d;
         vilZ = (p.z - k.z) / d;
@@ -346,7 +372,8 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
             const sx = mal.x + vz * b * 0.5,
                 sz = mal.z - vx * b * 0.5;
             // Er det vegg ved siden av deg, går den rett på. Ellers ble den stående midt i rommet.
-            if (!o.seer || o.seer(k.x, k.z, sx, sz)) mot(sx, sz, a.fart);
+            const p = o.veien?.(k.x, k.z, sx, sz, a.r);
+            if (!p || (p.x === sx && p.z === sz)) mot(sx, sz, a.fart);
             else mot(mal.x, mal.z, a.fart);
             break;
         }

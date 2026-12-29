@@ -55,6 +55,29 @@ describe('kameraet ute', () => {
         expect(p.z - z).toBeLessThan(4);
         expect(hoyder.inni(x, y, z)).toBe(false);
     });
+    it('står aldri inne i huset eller på loftet når du har ryggen mot veggen', () => {
+        const { hoyder, k, p, gaa, st } = rigg();
+        hoyder.sett('hus', {
+            // Veggen slutter ved takskjegget, og taket går videre opp til mønet.
+            vegger: [{ x: p.x, z: p.z - 3.4, hl: 6, hb: 3, r: 0, y0: p.y - 2, y1: p.y + 2.9 }],
+            flater: [
+                { x: p.x, z: p.z - 1.7, hl: 6, hb: 1.7, r: Math.PI, y: p.y + 2.9, stig: 3.4 },
+                { x: p.x, z: p.z - 5.1, hl: 6, hb: 1.7, r: 0, y: p.y + 2.9, stig: 3.4 },
+            ],
+        });
+        for (const y of [1, 0]) {
+            st.gaa.y = y;
+            k.vend = 0;
+            for (let i = 0; i < 40; i++) {
+                gaa(0.05);
+                const c = k.c.position;
+                expect(c.z > p.z - 0.4 || c.y > p.y + 6.3).toBe(true);
+            }
+        }
+        // Når du står stille, finner det et sted med utsyn langs veggen.
+        gaa(3);
+        expect(Math.hypot(k.c.position.x - p.x, k.c.position.z - p.z)).toBeGreaterThan(3);
+    });
     it('snur seg ikke når eleven går rett mot det', () => {
         const { k, p, gaa } = rigg();
         p.r = Math.PI - 0.4;

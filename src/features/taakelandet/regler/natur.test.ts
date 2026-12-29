@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { STED, elvVed, hoyde, veiVed } from './kart';
+import { jordalt, paaJordet } from './jorder';
+import { BYRADIUS, STED, elvVed, hoyde, veiVed } from './kart';
 import { BREDDE, KRONE, RUTE, hentingAv, lagRute, type Ting } from './natur';
 
 const rundt = (x: number, z: number, r: number) => {
@@ -67,5 +68,30 @@ describe('naturen', () => {
         expect(stor.ut[0][1]).toBeGreaterThan(liten.ut[0][1]);
         const ung = hentingAv({ ...tre(1), slag: 'ung' });
         expect(ung.liv).toBeLessThan(liten.liv);
+    });
+});
+
+describe('jordene rundt byen', () => {
+    it('ligger ikke på veier, elva, byen eller enga der du lander', () => {
+        let dyrket = 0;
+        for (let x = -330; x < 330; x += 7)
+            for (let z = -330; z < 330; z += 7) {
+                if (!paaJordet(x, z)) continue;
+                dyrket++;
+                const e = elvVed(x, z);
+                expect(veiVed(x, z).d).toBeGreaterThan(2.6);
+                expect(e.d).toBeGreaterThan(e.bred + 4);
+                expect(Math.hypot(x, z)).toBeGreaterThan(BYRADIUS + 5);
+                expect(Math.hypot(x + 128, z - 152)).toBeGreaterThan(34);
+            }
+        // Det skal være nok av dem til at landet ikke ser tomt ut fra lufta.
+        expect(dyrket).toBeGreaterThan(900);
+    });
+    it('har gjerder du kommer gjennom og trær som ikke står i veien', () => {
+        const { gjerder, traer } = jordalt();
+        expect(gjerder.length).toBeGreaterThan(150);
+        for (const [x, z] of gjerder) expect(veiVed(x, z).d).toBeGreaterThan(2.6);
+        for (const [slag, x, z, s] of [...traer.values()].flat())
+            expect(veiVed(x, z).d).toBeGreaterThan(3.5 + BREDDE[slag] * s);
     });
 });

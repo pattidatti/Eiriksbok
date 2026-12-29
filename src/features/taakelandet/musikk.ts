@@ -31,6 +31,8 @@ export interface Situasjon {
     svevd: boolean;
     /** 0 når du står, 1 når du løper. */
     fart: number;
+    /** Noe du skal huske: landet åpner seg, en gård reiser seg, eller alle holder pusten. */
+    oyeblikk?: 'stort' | 'fest' | 'stille';
 }
 export interface Valg {
     stykke: Stykke | null;
@@ -93,7 +95,12 @@ export class Musikkvelger {
         this.iBy = s.by < (this.iBy ? 92 : 66);
 
         let vil: Stykke | null;
-        if (this.flyr && this.forste) vil = 'sveve';
+        const { oyeblikk } = s;
+        // De store øyeblikkene går foran alt: det store temaet når landet åpner seg, bymusikken når en
+        // gård reiser seg, og helt stille når noe stort går forbi i mørket.
+        if (oyeblikk)
+            vil = { stort: 'sveve' as const, fest: 'by' as const, stille: null }[oyeblikk];
+        else if (this.flyr && this.forste) vil = 'sveve';
         else if (slaass) vil = 'fare';
         else if (s.hule) vil = 'hule';
         else if (this.flyr) vil = 'sveve';
@@ -108,7 +115,7 @@ export class Musikkvelger {
             this.ny = vil;
             this.nySiden = n;
         }
-        const treg = !vil ? 0 : vil === 'hule' && !s.hule ? 5 : TREG[vil];
+        const treg = !vil || oyeblikk ? 0 : vil === 'hule' && !s.hule ? 5 : TREG[vil];
         if (vil !== this.stykke && n - this.nySiden >= treg) this.stykke = vil;
         return this.valget(s);
     }
@@ -144,19 +151,22 @@ export class Musikkvelger {
         const styrke = {
             dag: 0.28 + 0.25 * s.fart + (s.modus === 'sveve' ? 0.35 : 0),
             natt: 0.35 + 0.15 * s.fart,
-            by: 0.5 + 0.15 * s.fart,
+            by: s.oyeblikk ? 1 : 0.5 + 0.15 * s.fart,
             fare: 0.55 + 0.45 * s.fare,
             hule: 0.4,
             hjem: s.bygger ? 0.65 : 0.45,
-            sveve: this.forste ? 1 : 0.7,
+            sveve: this.forste || s.oyeblikk ? 1 : 0.7,
         }[stykke];
         // Den første turen er det største øyeblikket i spillet. Da får musikken være foran
-        const foran = stykke === 'sveve' && this.forste,
+        const stort = s.oyeblikk === 'stort',
+            foran = stort || (stykke === 'sveve' && this.forste),
             kraft = foran
                 ? 1.7
-                : stykke === 'by'
-                  ? KRAFT.by * klem(1.25 - s.by / 130, 0.5, 1)
-                  : KRAFT[stykke];
+                : s.oyeblikk === 'fest'
+                  ? 1.3
+                  : stykke === 'by'
+                    ? KRAFT.by * klem(1.25 - s.by / 130, 0.5, 1)
+                    : KRAFT[stykke];
         return { stykke, styrke, kraft, foran };
     }
 }

@@ -12,6 +12,7 @@ import {
     fornySkatter,
     gi,
     har,
+    harPaa,
     lesPaa,
     lysetDitt,
     merkSett,
@@ -24,7 +25,7 @@ import {
     taPaa,
 } from './skatter';
 import { tomSekk } from './ting';
-import { KAPPER } from './utseende';
+import { KAPPER, lesUtseende, pakkUtseende } from './utseende';
 import { nySpiller } from './spiller';
 
 const ny = () => nySpiller('Rask rev', 0);
@@ -52,7 +53,11 @@ describe('samlingen', () => {
         for (const q of SKATTER) {
             const [hva, id] = q.fra.split(':');
             if (hva === 'funn') expect(slag.has(id as never), q.fra).toBe(true);
-            if (hva === 'hule') expect(id === 'snork' || HULER.some((h) => h.id === id)).toBe(true);
+            if (hva === 'hule')
+                expect(
+                    HULER.some((h) => h.id === id),
+                    q.fra
+                ).toBe(true);
         }
     }, 60000);
     it('pakker det du har på i ett tall, og tar det fram igjen', () => {
@@ -96,6 +101,27 @@ describe('samlingen', () => {
         taAv(s, 'hatt');
         expect(lesPaa(s.paa).hatt).toBe(0);
         expect(har(s, 'krone')).toBe(true);
+    });
+    it('lar kappene fra kjempene bo i klærne, så speilet også finner dem', () => {
+        const klaer = pakkUtseende({ kjole: 1, haar: 1, hode: 1, hud: 1, bukse: 1, kappe: 0 }),
+            s = { ...ny(), utseende: klaer };
+        gi(s, 'rimkappe');
+        gi(s, 'nattkappe');
+        taPaa(s, 'rimkappe');
+        expect(lesUtseende(s.utseende)!.kappe).toBe(2);
+        expect(harPaa(s, 'rimkappe')).toBe(true);
+        taPaa(s, 'nattkappe');
+        expect(lesUtseende(s.utseende)!.kappe).toBe(0);
+        expect(harPaa(s, 'rimkappe')).toBe(false);
+        expect(harPaa(s, 'nattkappe')).toBe(true);
+        taPaa(s, 'rimkappe');
+        expect(harPaa(s, 'nattkappe')).toBe(false);
+        taAv(s, 'kappe');
+        expect(s.utseende).toBe(klaer);
+        // En elev som aldri har valgt klær, kan også ha dem på.
+        const t = ny();
+        gi(t, 'gullkappe');
+        expect(taPaa(t, 'gullkappe') && harPaa(t, 'gullkappe')).toBe(true);
     });
     it('blir hos deg når du faller og mister sekken', () => {
         const s = ny();

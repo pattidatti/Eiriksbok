@@ -880,6 +880,8 @@ export class By {
             const ux = Math.sin(h.r),
                 uz = Math.cos(h.r);
             this.soner.push({ slag: 'smaahule', x: h.x + ux, z: h.z + uz, r: 2.8 });
+            // Haugen har sine egne former, for den kan du gå opp på.
+            if (h.haug) continue;
             // Berget rundt åpningen. Du kan ikke gå tvers gjennom det.
             for (const [a, b, l] of [
                 [0, -2.3, 2.2],

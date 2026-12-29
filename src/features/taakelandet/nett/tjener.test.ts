@@ -4,7 +4,10 @@ import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
-import { nyttKryp } from '../regler/kryp';
+import { nyttKryp, type Kryp } from '../regler/kryp';
+import type { Manus } from '../regler/manus';
+import { KORT } from '../regler/scener';
+import { FLAGG } from './pakker';
 import { legg, tomSekk } from '../regler/ting';
 import { hvorforIkke } from '../regler/teig';
 import { erFolkenavn } from '../regler/navn';
@@ -521,5 +524,193 @@ describe('tjeneren', () => {
         for (const r of rot) expect(() => a.si(r as unknown as Inn)).not.toThrow();
         kjor(t, 1);
         expect(t.inne.size).toBe(1);
+    });
+});
+
+/* ---------- hendelsene dere opplever sammen ---------- */
+const manus = (id: string, x: number, z: number, o: Partial<Manus> = {}): Manus => ({
+    id,
+    nr: 4001,
+    x,
+    z,
+    r: 0,
+    fro: 12,
+    t: 0,
+    fase: 0,
+    ft: 0,
+    styrke: 1,
+    mer: 1,
+    flagg: 0,
+    n: -1,
+    d: [],
+    ...o,
+});
+/** Et stykke tørt og åpent land uten reir, så bare hendelsen har monstre. */
+const X = 268,
+    Z = 60;
+/** To elever som går sammen, og alt som er i nærheten fra før, er ryddet bort. */
+const sammen = () => {
+    const q = ny(),
+        a = elev(q.t, 1),
+        b = elev(q.t, 2);
+    a.gaa(X, Z);
+    b.gaa(X + 6, Z);
+    kjor(q.t, 1);
+    a.si(['kryp', []]);
+    b.si(['kryp', []]);
+    kjor(q.t, 7);
+    const kryp = (e: typeof a, nr = 4001) => e.siste('k')![1].filter((k) => k[16] === nr);
+    return { ...q, a, b, kryp };
+};
+
+describe('hendelser sammen', () => {
+    it('gir alle i nærheten den samme hendelsen med de samme monstrene', () => {
+        const { t, a, b, kryp } = sammen();
+        a.si(['scene', manus('tyvene', X, Z + 45)]);
+        kjor(t, 0.5);
+        expect(b.siste('scene')![1]).toMatchObject({ id: 'tyvene', nr: 4001, fro: 12, n: 4 });
+        expect(a.siste('scene')![1].nr).toBe(4001);
+        expect(kryp(a)).toHaveLength(4);
+        expect(kryp(a)).toEqual(kryp(b));
+        expect(
+            kryp(a)
+                .map((k) => k[17])
+                .sort()
+        ).toEqual([0, 1, 2, 3]);
+        // De krangler om kista til noen tar den, og da får den andre vite det.
+        b.gaa(X, Z + 43);
+        b.si(['valg', 4001, 'kiste'], ['valg', 4001, 'kiste']);
+        kjor(t, 0.5);
+        expect(a.alle('valg')).toEqual([['valg', 4001, 'kiste']]);
+        expect(b.alle('valg')).toEqual([]);
+        expect(a.siste('scene')![1].over).toBe(true);
+    });
+    it('sier nei til det som ikke kan stemme', () => {
+        const { t, a, b } = sammen(),
+            nei = () => a.alle('ikkescene').length;
+        a.si(['scene', manus('finnesikke', X, Z + 40)]);
+        a.si(['scene', manus('tyvene', X, Z + 240)]);
+        a.si(['scene', manus('tyvene', X, Z + 40, { mer: 400 })]);
+        a.si(['scene', manus('tyvene', X, Z + 40, { t: 90 })]);
+        a.si(['scene', null as unknown as Manus]);
+        kjor(t, 0.5);
+        expect(nei()).toBe(4);
+        expect(b.alle('scene')).toEqual([]);
+        // Én går bra. Den neste kommer for fort.
+        a.si(['scene', manus('flokken', X, Z + 40)]);
+        a.si(['scene', manus('tyvene', X, Z + 40, { nr: 4002 })]);
+        b.si(['scene', manus('tyvene', X, Z + 40, { nr: 4003 })]);
+        kjor(t, 0.5);
+        expect(nei()).toBe(5);
+        expect(b.alle('ikkescene')).toHaveLength(1);
+        expect(new Set(b.alle('scene').map((u) => u[1].nr))).toEqual(new Set([4001]));
+    });
+    it('setter ikke ut flere monstre når det er trangt', () => {
+        const { t, a } = sammen();
+        a.si(['kryp', Array.from({ length: 40 }, (_, i) => nyttKryp('ulv', X + 40 + i, Z + 60))]);
+        a.si(['scene', manus('krigen', X, Z + 45)]);
+        kjor(t, 0.5);
+        expect(a.siste('ikkescene')![1]).toBe(4001);
+    });
+    it('lar hendelsen leve videre når dere møtes, og når dere skiller lag', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        a.gaa(X, Z);
+        b.gaa(X + 6, Z);
+        kjor(t, 1);
+        // a var midt i en hendelse da b kom.
+        const ulver = [0, 1, 2].map((i): Kryp => ({
+                ...nyttKryp('ulv', X + 24 + i * 2, Z + 20),
+                lag: 'jegere',
+                vaken: 0.45,
+                rolle: [4001, i],
+            })),
+            m = manus('jakten', X, Z + 30, { t: 9, ft: 9, n: 3, d: [X + 12, Z + 20, 40, 1, 1, 0] });
+        a.si(['kryp', ulver, m]);
+        b.si(['kryp', []]);
+        kjor(t, 1);
+        expect(b.siste('scene')![1]).toMatchObject({ id: 'jakten', n: 3, fase: 0 });
+        expect(b.siste('scene')![1].t).toBeGreaterThan(9.5);
+        expect(b.siste('k')![1].filter((k) => k[16] === 4001)).toHaveLength(3);
+        // Ulvene går etter hjorten hos tjeneren også.
+        kjor(t, 24);
+        const na = a.siste('scene')![1];
+        expect(na.d[2] < 40 || na.fase > 0).toBe(true);
+        // b går. Hendelsen og ulvene blir med a.
+        b.gaa(X + 700, Z);
+        kjor(t, 1);
+        const s = a.siste('styrer')!;
+        expect(s[1]).toBe(0);
+        const med = b.siste('styrer')![4] ?? [];
+        expect(med).toEqual([]);
+        if (!na.over) {
+            expect(s[4]!.map((q) => q.nr)).toEqual([4001]);
+            expect(s[3]!.filter((k) => k.rolle?.[0] === 4001).length).toBeGreaterThan(0);
+        }
+    });
+    it('gir flere monstre når dere er flere', () => {
+        const n = [0, 3].map((mer) => {
+            const { t, a, kryp } = sammen();
+            a.si(['scene', manus('overfallet', X, Z + 45, { mer })]);
+            kjor(t, 0.5);
+            return kryp(a).length;
+        });
+        expect(n).toEqual([3, 6]);
+    });
+    it('lar kortene i scener.ts og manusene henge sammen', () => {
+        for (const k of KORT.filter((q) => q.monstre)) {
+            const { t, a, b, kryp } = sammen();
+            a.si(['scene', manus(k.id, X, Z + 45)]);
+            // Raset og følgeren kommer ikke med en gang.
+            kjor(t, k.id === 'folgeren' ? 20 : 5);
+            expect([k.id, kryp(b).length > 0]).toEqual([k.id, true]);
+        }
+    });
+    it('holder de små monstrene unna den som sitter ved et bål', () => {
+        const naermest = (flagg: number) => {
+            const { t, a, b } = sammen();
+            b.gaa(X + 60, Z);
+            a.si(['p', X, Z, 0, 0, flagg]);
+            b.si(['p', X + 60, Z, 0, 0, flagg]);
+            kjor(t, 0.5);
+            a.si(['kryp', [nyttKryp('ulv', X, Z + 14), nyttKryp('ulv', X + 3, Z + 15)]]);
+            let d = 99;
+            for (let i = 0; i < 20; i++) {
+                kjor(t, 0.5);
+                for (const k of a.siste('k')![1])
+                    if (k[7] !== 10) d = Math.min(d, Math.hypot(k[2] / 20 - X, k[3] / 20 - Z));
+            }
+            return { d, au: a.alle('au').length };
+        };
+        const morkt = naermest(0),
+            lyst = naermest(FLAGG.lys);
+        expect(morkt.au).toBeGreaterThan(0);
+        expect(lyst.au).toBe(0);
+        expect(lyst.d).toBeGreaterThan(6);
+    });
+    it('sender følgeren etter den som går i mørket', () => {
+        const { t, a, b, kryp } = sammen();
+        a.si(['p', X, Z, 0, 0, FLAGG.lys]);
+        b.gaa(X + 30, Z);
+        a.si(['scene', manus('folgeren', X, Z + 25)]);
+        kjor(t, 45);
+        expect(kryp(b).length + b.alle('h').length).toBeGreaterThan(0);
+        expect(a.alle('au').length).toBe(0);
+        expect(b.alle('au').length).toBeGreaterThan(0);
+    });
+    it('viser bålet du tente til de andre, også til dem som kommer etterpå', () => {
+        const { t, a, b } = sammen();
+        a.si(['tent', X + 2, Z, 1.1]);
+        a.si(['tent', X + 4, Z, 1.1]);
+        kjor(t, 1.5);
+        expect(b.alle('tent')).toHaveLength(1);
+        expect(b.siste('tent')!.slice(0, 4)).toEqual(['tent', X + 2, Z, 1.1]);
+        expect(a.alle('tent')).toHaveLength(0);
+        kjor(t, 60);
+        const c = elev(t, 3);
+        c.gaa(X, Z);
+        kjor(t, 1.5);
+        expect(c.siste('tent')![4]).toBeLessThan(242);
     });
 });

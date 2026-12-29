@@ -95,7 +95,7 @@ export const Skilt = ({ s }: { s: Spill }) => {
 
 /** Oppdraget eller målet du har nå, og hvor langt du har kommet. */
 const saken = (s: Spill) => {
-    const o = s.samfunn.mine[0];
+    const o = s.samfunn.fulgt;
     if (o)
         return {
             id: `o${o.o.id}`,

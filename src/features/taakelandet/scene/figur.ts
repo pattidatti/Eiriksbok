@@ -1054,6 +1054,8 @@ export class Folk {
     /** Alt fra samlingen, i ett tegnekall. */
     readonly stas: Stas;
     private naa = 0;
+    /** De som står foran kameraet mens du feirer noe, tegnes ikke. */
+    skjul: ((f: Figur) => boolean) | null = null;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
@@ -1203,6 +1205,7 @@ export class Folk {
     tegn(f: Figur) {
         const g = f.stor,
             t = felles.tid.value;
+        if (this.skjul?.(f)) return;
         this.husk(f, t);
         let naer = true;
         if (this.oye) {

@@ -237,7 +237,8 @@ export class Kropp {
             vx = Math.sin(j.r) * 10.5;
             vz = Math.cos(j.r) * 10.5;
         } else if (q.l > 0.05) {
-            if (j.slag < 0) j.vilR = q.r;
+            // Tastene snur kroppen selv, i front.ts.
+            if (j.slag < 0 && !s.front.paa) j.vilR = q.r;
             const f =
                 (svom ? (this.ekstra > 1 ? 5.4 : 3.9) : 6.3 * this.ekstra) *
                 q.l *
@@ -356,7 +357,14 @@ export class Kropp {
             s.stov(j.x, y, j.z, klem(fart, 4, 16));
             lyd('lande', klem(fart / 40, 0.08, 0.6));
         }
-        if (fart > 15) s.kamera.stot(klem((fart - 14) / 40, 0.05, 0.4));
+        // Bildet synker litt når knærne bøyer seg, mer jo hardere du lander.
+        if (fart > 5) s.kamera.dytt(0, -1, 0, klem((fart - 4) / 70, 0.02, 0.3));
+        if (fart > 16) {
+            s.kamera.stot(klem((fart - 15) / 60, 0.04, 0.22));
+            // Støvet går utover i en ring.
+            s.stov(j.x, y, j.z, 12);
+            lyd('dunk', klem((fart - 14) / 30, 0.1, 0.6));
+        }
         // Et fall på mer enn sju meter gjør vondt. Høyt nivå i Klatre tåler mer.
         const taaler = (7 + niva(s.sp, 'klatre') * 0.12) * (kan(s.sp, 'kattefot') ? 2 : 1);
         if (fall > taaler && fart > 17) {
@@ -500,7 +508,8 @@ export class Kropp {
             this.dytter = 0;
             return;
         }
-        let mot = 0;
+        let mot = 0,
+            bare = false;
         const her = this.helling(j.x, j.z),
             skrent = !luft && her.m > 1.3 && j.y - bakke(j.x, j.z) < 0.3;
         if (stengt.bakke || skrent) {
@@ -523,14 +532,15 @@ export class Kropp {
                 this.dytter = 0;
                 return;
             }
-            if (v?.hopp && !luft) mot = 0;
             // Nesten over i et hopp: dra deg opp på kanten.
             if (v && mot > 0.6 && luft && v.topp - j.y < 1 && this.vy < 3)
                 return this.overKanten(v);
+            // En grunnmur går du opp på, men du klatrer ikke i den.
+            bare = !!v && (v.lav || (!!v.hopp && !luft));
             if (!v && s.hoyder.forGlatt(j, j.y + 0.25)) this.skli(dt);
         }
         this.dytter = mot > (luft ? 0.55 : 0.8) ? this.dytter + dt : 0;
-        if (this.dytter > (luft ? 0.04 : 0.4)) this.taTak();
+        if (!bare && this.dytter > (luft ? 0.04 : 0.4)) this.taTak();
     }
     private sklir = 0;
     /** Veggen er blank: hendene glipper, og du får vite hvorfor. */
@@ -672,7 +682,7 @@ export class Kropp {
             s.stov(j.x, j.y, j.z, 2);
         }
     }
-    private sveve(dt: number, q: { l: number; x: number; z: number; r: number }) {
+    private sveve(dt: number, q: { l: number; x: number; z: number; kropp: number }) {
         const s = this.s,
             j = s.jeg,
             niv = niva(s.sp, 'klatre');
@@ -680,7 +690,7 @@ export class Kropp {
         // Først når du har kommet et stykke, har du skjønt det.
         if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;
-        if (q.l > 0.15) j.vilR = q.r;
+        if (q.l > 0.15 || s.front.paa) j.vilR = q.kropp;
         // Slipp knappen og hold den inne igjen, så stuper du. Vingen retter seg ut før bakken kommer.
         this.holdt = !s.styring.holdHopp ? 0 : this.holdt < 0 ? -1 : this.holdt + dt;
         const oppe = this.over(),
@@ -729,7 +739,10 @@ export class Kropp {
         j.x = p.x;
         j.z = p.z;
         j.y = y1;
-        if (vegg && !this.slapp && s.hoyder.naer(j, 0.5, j.y + 0.25)) return this.taTak();
+        if (vegg && !this.slapp) {
+            const v = s.hoyder.naer(j, 0.5, j.y + 0.25);
+            if (v && !v.lav) return this.taTak();
+        }
         const g = this.stotte(j.x, j.z, j.y - TRINN + 0.15),
             flate = vannflate(j.x, j.z);
         if (flate - g > 1.2 && j.y < flate - 0.7) {
@@ -769,7 +782,7 @@ export class Kropp {
             m = klem(q.l > 0.05 && gaar ? fart / 6 : 0, 0, 1.3);
         j.fart += (m - j.fart) * Math.min(1, dt * 12);
         const for_ = j.fase;
-        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? 1 : 0);
+        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
         if (
             this.modus === 'gaa' &&
             j.fart > 0.5 &&

@@ -3,6 +3,7 @@
 // Punktene er i byens egne enheter. Synlig på en Chromebook er omtrent x 340-1240 og y 110-770.
 
 import { VERDENSPLANER } from './verden/byPlaner';
+import { SORPLANER } from './verden/sorPlaner';
 
 export type P = [number, number];
 /** Hvordan husene i byen ser ut. */
@@ -15,7 +16,10 @@ export type Husstil =
     | 'telt'
     | 'rodt'
     | 'korn'
-    | 'tommer';
+    | 'tommer'
+    /** Hvitkalket med lavt tak av takstein, og med flatt tak. */
+    | 'sor'
+    | 'flat';
 
 export interface Byplan {
     /** Der kirken eller borgen byen er kjent for, står. */
@@ -42,15 +46,20 @@ export interface Byplan {
     stil: Husstil;
     tak: string[];
     /** Det som ligger rundt byen. */
-    rundt: 'aaker' | 'skog' | 'gran' | 'sand' | 'eng' | 'fjell';
+    rundt: 'aaker' | 'skog' | 'gran' | 'sand' | 'eng' | 'fjell' | 'oliven' | 'palmer';
     /** Steder der det ikke skal stå hus, fordi noe annet står der. */
     fri?: P[];
     /** Bymur: streken den følger. */
     mur?: P[];
 }
 
+/** Er det for varmt her til at snøen blir liggende? */
+export const mildt = (plan: Pick<Byplan, 'rundt'>) =>
+    plan.rundt === 'oliven' || plan.rundt === 'palmer';
+
 export const BYPLAN: Record<string, Byplan> = {
     ...VERDENSPLANER,
+    ...SORPLANER,
     // To halvdeler med elva Volkhov imellom: borgen i vest, torget og hansakontoret i øst
     novgorod: {
         merke: [530, 196],

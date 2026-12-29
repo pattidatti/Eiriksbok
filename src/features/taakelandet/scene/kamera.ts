@@ -37,6 +37,8 @@ export const ROLIG =
         ? { matches: false }
         : matchMedia('(prefers-reduced-motion: reduce)');
 const P = { x: 0, z: 0 };
+/** Hvor stramt kameraet fjærer tilbake etter et dytt. */
+const FJAER = 15;
 /** Standardvinkelen og avstanden når du er ute. */
 export const UTE = { vipp: 0.12, avstand: 7.4 };
 
@@ -45,6 +47,10 @@ export class Kamera {
     vend = Math.PI;
     vipp = UTE.vipp;
     avstand = UTE.avstand;
+    /** Hvor høyt fjellet rundt rommene er. Bare i ei hule. */
+    private fjell: ((x: number, z: number) => number) | null = null;
+    private over = 0;
+    private nyhule = false;
     /** Litt lenger unna når noe stort er i nærheten. */
     ekstra = 0;
     private lagt = 0;
@@ -76,15 +82,31 @@ export class Kamera {
     drag(n: number) {
         this.spark = n;
     }
+    private skjov = new T.Vector3();
+    private skjovfart = new T.Vector3();
+    /**
+     * Et dytt i én retning: `n` meter ut, og så rolig tilbake uten å svinge. Det forteller hvilken vei
+     * slaget gikk, og er snillere mot øynene enn risting.
+     */
+    dytt(x: number, y: number, z: number, n: number) {
+        const v = n * FJAER * Math.E * (ROLIG.matches ? 0.2 : 1);
+        this.skjovfart.x += x * v;
+        this.skjovfart.y += y * v;
+        this.skjovfart.z += z * v;
+        this.skjovfart.clampLength(0, 0.4 * FJAER * Math.E);
+    }
     hopp() {
         this.start = true;
+        this.vippet = false;
     }
+    /** Eleven har valgt selv hvor høyt kameraet skal se. */
+    private vippet = false;
     private senk = 0;
     /* ---------- speilet ---------- */
     /** Eleven velger klær: kameraet går nær og ser på figuren forfra. */
     speil = false;
-    /** Uten vindu foran, som når du feirer noe: da står figuren midt i bildet. */
-    midt = false;
+    /** Uten vindu foran, som når du feirer noe: da står figuren midt i bildet, sett fra denne kanten. */
+    midt: number | null = null;
     private forfra = 0;
     private seForfra(p: { x: number; y: number; z: number; r: number }, iHule: boolean) {
         const c = this.c,
@@ -93,10 +115,10 @@ export class Kamera {
             fra = c.quaternion.clone(),
             d = hoyt ? 5 : 3.3,
             // Figuren snur seg mot kameraet. Der er det alltid fri sikt, også ved en bod eller en vegg.
-            v = this.vend + Math.PI + 0.12,
+            v = this.midt ?? this.vend + Math.PI + 0.12,
             // Vinduet dekker nederste del på en smal skjerm og høyre del på en bred.
-            ned = hoyt && !this.midt ? 1.05 : 0,
-            ut = hoyt || this.midt ? 0 : 0.62 * Math.min(1.7, c.aspect);
+            ned = hoyt && this.midt === null ? 1.05 : 0,
+            ut = hoyt || this.midt !== null ? 0 : 0.62 * Math.min(1.7, c.aspect);
         const mx = p.x - Math.cos(v) * -ut,
             mz = p.z + Math.sin(v) * -ut;
         c.position.lerp(
@@ -112,7 +134,7 @@ export class Kamera {
         );
         const m = new T.Matrix4().lookAt(
             c.position,
-            new T.Vector3(mx, p.y + 1 - ned, mz),
+            new T.Vector3(mx, p.y + (this.midt === null ? 1 : 1.5) - ned, mz),
             new T.Vector3(0, 1, 0)
         );
         c.quaternion.copy(fra.slerp(new T.Quaternion().setFromRotationMatrix(m), e));
@@ -129,7 +151,7 @@ export class Kamera {
      * boka er åpen, er verden et bilde på den ene sida. */
     utsnitt: { x: number; y: number } | null = null;
     get flyr() {
-        return !!this.flukt;
+        return !!this.flukt || !!this.fram;
     }
     /** Kameraet kommer flygende over landet, og lander bak eleven. Underveis ser det på `mot`, ett punkt
      * etter det andre. */
@@ -188,6 +210,22 @@ export class Kamera {
         c.quaternion.slerp(slutt, jevn(u, 0.86, 1));
         if (u >= 1) this.flukt = null;
     }
+    /** Noe skal vises fram: kameraet står her og ser dit, til du tar det bort. Går mykt inn og ut. */
+    fram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
+    private sistFram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
+    private framme = 0;
+    private visFram(dt: number) {
+        if (this.fram) this.sistFram = this.fram;
+        this.framme = klem(this.framme + dt * (this.fram ? 0.4 : -0.55), 0, 1);
+        const v = this.sistFram;
+        if (!v || !this.framme) return;
+        const e = jevn(this.framme, 0, 1),
+            c = this.c,
+            fra = c.quaternion.clone();
+        c.position.lerp(v.fra, e);
+        c.lookAt(v.mot);
+        c.quaternion.copy(fra.slerp(c.quaternion, e));
+    }
     oppdater(
         dt: number,
         s: Styring,
@@ -198,7 +236,9 @@ export class Kamera {
         o: Blikk | null = null,
         /** Farten bortover, i meter i sekundet, og hvor mye du stuper. */
         fart = 0,
-        stup = 0
+        stup = 0,
+        /** Musa og tastene styrer. Da bestemmer eleven, og front.ts svinger kameraet inn bak ryggen. */
+        selv = false
     ) {
         const na = performance.now() / 1000,
             svever = modus === 'sveve',
@@ -211,12 +251,14 @@ export class Kamera {
             inne = !!o?.iHus,
             stig = (o?.stigning ?? 0) * (1 - (o?.utsikt ?? 0));
         if (Math.abs(s.blikk.y) > 0.5) this.valgt = na;
-        this.vend -= s.blikk.x * 0.0052;
+        if (Math.abs(s.blikk.y) > 1) this.vippet = true;
         this.vipp = klem(this.vipp + s.blikk.y * 0.0042, hule ? 0.35 : -0.42, 1.25);
         this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
-        s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
+        s.blikk.y = s.blikk.zoom = 0;
         const urort = na - s.sistDratt;
-        if (kamp > 0.3 && !svever && !klatrer) {
+        if (selv && !klatrer) {
+            // Ingenting: front.ts svinger det.
+        } else if (kamp > 0.3 && !svever && !klatrer) {
             // I kamp holder kameraet dem foran deg, også når du har rullet forbi. Midten er din. Men
             // løper du din vei, rører det seg ikke. Ellers ville «fram» plutselig bli mot dem.
             const { x, y } = s.gaa,
@@ -253,8 +295,9 @@ export class Kamera {
                     kamp > 0.3 ||
                     inne ||
                     (o?.utsikt ?? 0) > 0.2;
-            // Har du valgt en vinkel selv, får den stå en stund.
-            if (gaar && na - this.valgt > (kamp > 0.3 || svever || klatrer ? 1.4 : 4))
+            // Har du valgt en vinkel selv, får den stå en stund. Med musa blir den til du sier noe annet.
+            const fast = selv && this.vippet && !svever && !klatrer && !inne;
+            if (gaar && !fast && na - this.valgt > (kamp > 0.3 || svever || klatrer ? 1.4 : 4))
                 this.vipp = bland(this.vipp, vil, Math.min(1, dt * (svever || kamp ? 1.1 : 0.7)));
         }
         const f = this.start ? 1 : Math.min(1, dt * 13);
@@ -288,7 +331,7 @@ export class Kamera {
                 const d = (vil * k) / 14,
                     krav = Math.atan2(bakke(m.x + sx * d, m.z + sz * d) + 0.55 - m.y, d);
                 if (krav > 0.85) {
-                    fri = Math.max(1.4, d - vil / 14);
+                    fri = Math.max(0.6, d - vil / 14);
                     break;
                 }
                 maa = Math.max(maa, krav);
@@ -303,17 +346,16 @@ export class Kamera {
             uy = Math.sin(vipp),
             ux = sx * cv,
             uz = sz * cv;
+        // Så husene, steinene og de tykke stammene.
         if (!hule && !inne) {
-            // Så husene, steinene og de tykke stammene.
-            let y0 = m.y;
-            for (let d = 0.7; d < fri; d += 0.4) {
-                const y = m.y + uy * d;
-                if (verden.hoyder.sperrer(m.x + ux * d, y, m.z + uz * d, y0)) {
-                    fri = Math.max(1.4, d - 0.5);
-                    break;
-                }
-                y0 = y;
-            }
+            fri = this.friVei(verden, this.vend, vipp, fri);
+            this.finnPlass(
+                dt,
+                verden,
+                vipp,
+                fri,
+                urort > 0.7 && Math.hypot(s.gaa.x, s.gaa.y) < 0.2
+            );
         }
         this.naa =
             fri < this.naa
@@ -350,15 +392,31 @@ export class Kamera {
                       Math.max(0, -0.1 - this.vipp) * n * 1.7,
             Math.min(1, dt * 3.5)
         );
+        // Utenfor veggen i ei hule holder kameraet seg over fjellet. Inni det er det bare mørkt.
+        const oppe = hule && this.fjell ? this.fjell(c.position.x, c.position.z) + 0.9 : -1e9;
+        this.over = bland(
+            this.over,
+            Math.max(0, oppe - c.position.y),
+            this.nyhule ? 1 : Math.min(1, dt * 6)
+        );
+        this.nyhule = false;
+        c.position.y += this.over;
         c.lookAt(
-            m.x - sx * tett * 0.9,
+            m.x - sx * tett * 1.7,
             m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
-            m.z - sz * tett * 0.9
+            m.z - sz * tett * 1.7
         );
         if (this.flukt) this.flyvei(dt);
+        this.visFram(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
-        if (!this.forfra) this.midt = false;
+        if (!this.forfra) this.midt = null;
         if (this.forfra) this.seForfra(p, !!hule);
+        // En fjær som er akkurat så stiv at den ikke svinger forbi.
+        const { skjov, skjovfart: sf } = this,
+            du = Math.min(dt, 0.04);
+        sf.addScaledVector(skjov, -FJAER * FJAER * du).multiplyScalar(Math.exp(-2 * FJAER * du));
+        skjov.addScaledVector(sf, du);
+        c.position.add(skjov);
         if (this.rist > 0.002) {
             const t = na * 43,
                 k = rolig ? 0.25 : 1;
@@ -394,6 +452,32 @@ export class Kamera {
         c.clearViewOffset();
         this.utsnitt = null;
     }
+    /** Hvor langt bak deg kameraet kan stå når det ser denne veien, før noe stenger. */
+    private friVei({ hoyder }: Kameraverden, vend: number, vipp: number, vil: number) {
+        const m = this.mal,
+            ux = -Math.sin(vend) * Math.cos(vipp),
+            uy = Math.sin(vipp),
+            uz = -Math.cos(vend) * Math.cos(vipp);
+        let y0 = m.y;
+        for (let d = 0.4; d < vil; d += 0.35) {
+            const y = m.y + uy * d;
+            if (hoyder.sperrer(m.x + ux * d, y, m.z + uz * d, y0)) return Math.max(0.25, d - 0.5);
+            y0 = y;
+        }
+        return vil;
+    }
+    private plass: number | null = null;
+    /** Står du stille med ryggen mot en vegg, går kameraet rolig til siden, dit det er plass. */
+    private finnPlass(dt: number, v: Kameraverden, vipp: number, fri: number, stille: boolean) {
+        if (!stille || (this.plass === null && fri > 2.4)) return void (this.plass = null);
+        this.plass ??=
+            [0.6, -0.6, 1.1, -1.1, 1.75, -1.75, 2.3, -2.3]
+                .map((a) => this.vend + a)
+                .find((a) => this.friVei(v, a, vipp, 4.5) >= 4.5) ?? this.vend;
+        const d = vinkel(this.vend, this.plass);
+        this.vend += Math.sign(d) * Math.min(Math.abs(d), dt * klem(Math.abs(d) * 2.4, 0.1, 1.5));
+        if (Math.abs(d) < 0.02) this.plass = null;
+    }
     /** Linsa står aldri inni noe: ikke i berget, ikke i en stein og ikke i en stamme. */
     private utAv(dt: number, verden: Kameraverden, inne: boolean) {
         const q = this.c.position,
@@ -416,5 +500,14 @@ export class Kamera {
             Math.max(bakke(x + 0.7, z), bakke(x - 0.7, z), bakke(x, z + 0.7), bakke(x, z - 0.7)) +
                 0.12
         );
+    }
+    /** Inn i ei hule, eller ut igjen. */
+    iHule(fjell: ((x: number, z: number) => number) | null) {
+        this.fjell = fjell;
+        this.nyhule = true;
+    }
+    /** Noen har flyttet kameraet etterpå: det vi ser, må regnes ut på nytt. */
+    bilde() {
+        settSynsfelt(this.c);
     }
 }

@@ -2,6 +2,7 @@
 
 import type { Valg } from './bygging';
 import { hentLydvalg } from './lagring';
+import type { Sjelden, Spor } from './regler/skatter';
 import { belonninger } from './regler/evner';
 import { FERDIGHET, type Ferdighet, type Krukke, type Tingen } from './regler/ting';
 
@@ -44,6 +45,18 @@ export type Fall = {
     igjen: string;
 };
 export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg'; tekst: string };
+export type Skattenytt = {
+    id: string;
+    navn: string;
+    om: string;
+    spor: Spor;
+    sjelden: Sjelden;
+    /** Lyset rundt tingen. */
+    farge: string;
+    /** Tingen er nummer `nr` av `av` i samlingen. */
+    nr: number;
+    av: number;
+};
 export type Stand = {
     vindu: Vindu;
     meldinger: Melding[];
@@ -52,6 +65,8 @@ export type Stand = {
     xp: { id: number; f: Ferdighet; n: number }[];
     niva: { f: Ferdighet; n: number; id: number } | null;
     sted: { navn: string; under: string; id: number; fest: boolean; ikon?: string } | null;
+    /** Du får en ting til samlingen, akkurat nå. Figuren holder den over hodet. */
+    skatt: Skattenytt | null;
     sjef: { navn: string; liv: number; maks: number; glo?: boolean } | null;
     rom: number;
     /** Du ligger nede. Her står det hva som skjer med sekken din. */
@@ -86,6 +101,7 @@ export class Tavle {
         xp: [],
         niva: null,
         sted: null,
+        skatt: null,
         sjef: null,
         rom: 0,
         fall: null,
