@@ -24,6 +24,7 @@ import {
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { rensPaa } from '../regler/skatter';
 import { lovligUtseende } from '../regler/utseende';
 import {
     HANDEL,
@@ -598,10 +599,15 @@ export class Tjener {
         ny.navn = for_.navn;
         // Eleven kan ha kledd seg om i speilet. Alt annet enn lovlige valg blir som før.
         if (!lovligUtseende(ny)) ny.utseende = for_.utseende;
+        // Bare ting eleven eier, blir vist til de andre.
+        const paa = rensPaa(ny);
+        if (paa) ny.paa = paa;
+        else delete ny.paa;
         ny.teig = null;
         // Nytt sverd eller nye klær? Da skal de som ser deg, få se det.
         if (
             ny.utseende !== for_.utseende ||
+            ny.paa !== for_.paa ||
             JSON.stringify(ny.utstyr) !== JSON.stringify(for_.utstyr)
         )
             for (const o of this.inne.values()) o.ser.delete(j.id);
@@ -927,12 +933,14 @@ export class Tjener {
                 if (ser && j.ser.get(o.id) !== maske) {
                     j.ser.set(o.id, maske);
                     // I Tåkelandet har alle maske, og bare de du går sammen med, ser hvem du er.
+                    const paa = maske ? 0 : (o.l.s.paa ?? 0);
                     j.ko.push([
                         'hvem',
                         o.id,
                         maske ? '' : o.l.s.navn,
                         o.l.s.utseende,
                         o.l.s.utstyr,
+                        ...(paa ? ([paa] as const) : ([] as const)),
                     ]);
                 } else if (!ser && j.ser.delete(o.id)) j.ko.push(['borte', o.id]);
                 if (ser) {

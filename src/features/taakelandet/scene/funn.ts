@@ -1072,6 +1072,8 @@ export class Funnene {
             [x, y, z] = a.fro!;
         merkGjort(s.sp, a.f, FRO);
         s.faLysfro(x, y, z);
+        // Alveringen har ingen kiste. Der ligger tingen sammen med frøet.
+        if (!a.kiste) s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
     }
     private aapne(a: Aktiv) {
         const s = this.s,
@@ -1089,6 +1091,7 @@ export class Funnene {
         });
         for (const [t, n] of q.ting) s.slippTing(t, n, x, y + 0.9, z);
         s.faPenger(q.kobber, x, y + 1, z);
+        s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
         s.gaXp('klatre', { dal: 15, skog: 25, kyst: 30, fjell: 40, ild: 60, taake: 60 }[a.f.land]);
     }
     /** Er eleven inne, tas skallet bort. Er kista urørt, klinger det svakt derinne fra. */

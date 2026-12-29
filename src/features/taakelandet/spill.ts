@@ -50,6 +50,7 @@ import {
     type Haug,
     type Spiller,
 } from './regler/spiller';
+import { fornySkatter } from './regler/skatter';
 import { Stoffer } from './regler/stoffer';
 import { klem, lagTilfeldig, vinkel } from './regler/tall';
 import { KAPPER, pakkUtseende } from './regler/utseende';
@@ -94,6 +95,7 @@ import {
     elevUtseende,
     kle,
     nyFigur,
+    pynt,
     tilfeldigUtseende,
     type Figur,
     valgNaa,
@@ -108,6 +110,7 @@ import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulescene } from './scene/hule';
+import { Skattene } from './scene/skatter';
 import { Klynge } from './scene/klynge';
 import { Kamera } from './scene/kamera';
 import { Kropp } from './kropp';
@@ -165,6 +168,8 @@ export class Spill {
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
+    /** Samlingen: tingene du aldri mister, og det du har på deg. */
+    readonly skatter: Skattene;
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
     private munner: Hulemunner;
@@ -298,6 +303,9 @@ export class Spill {
         }
         this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
+        fornySkatter(sp);
+        pynt(this.jeg, sp.paa);
+        this.skatter = new Skattene(this);
         this.folk.oye = this.kamera.c.position;
         if (!hoy) {
             this.folk.langt = 19;
@@ -1826,6 +1834,7 @@ export class Spill {
         this.funn.steg(dt);
         this.munner.steg(dt);
         this.villmark.steg(dt);
+        this.skatter.steg(dt0);
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);

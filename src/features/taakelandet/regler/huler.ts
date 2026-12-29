@@ -50,11 +50,11 @@ export const HULER: Smaahule[] = (
             sone: 1,
             dyp: 2,
             hvem: [[], [['tusse', 2]], [['tusse', 3]], [['tusse', 4]]],
-            kobber: 22,
+            kobber: 34,
             skatt: [
                 ['ild', 3],
+                ['suppe', 2],
                 ['kobbermalm', 5],
-                ['stek', 2],
             ],
         },
         {
@@ -76,9 +76,9 @@ export const HULER: Smaahule[] = (
                     ['edderkopp', 1],
                 ],
             ],
-            kobber: 30,
+            kobber: 40,
             skatt: [
-                ['barre', 2],
+                ['barre', 3],
                 ['olje', 2],
                 ['tau', 2],
             ],
@@ -94,7 +94,7 @@ export const HULER: Smaahule[] = (
             sone: 4,
             dyp: 4,
             hvem: [[], [['edderkopp', 2]], [['edderkopp', 3]], [['tusse', 4]], [['edderkopp', 4]]],
-            kobber: 40,
+            kobber: 48,
             skatt: [
                 ['urt', 6],
                 ['silke', 4],
@@ -121,7 +121,7 @@ export const HULER: Smaahule[] = (
                     ['troll', 1],
                 ],
             ],
-            kobber: 48,
+            kobber: 56,
             skatt: [
                 ['iskrystall', 4],
                 ['barre', 3],

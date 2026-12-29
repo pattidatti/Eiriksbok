@@ -25,17 +25,17 @@ import type { Spill } from './spill';
 /** Det som ligger i kista: kobber fra og til, og ting med antall. */
 const SKATT: Record<Land, { penger: [number, number]; ting: [Tingen, number][] }> = {
     // prettier-ignore
-    dal: { penger: [4, 9], ting: [['krukke', 2], ['ild', 2], ['stek', 2], ['kobbermalm', 3], ['skinn', 2], ['tau', 1], ['aate', 1]] },
+    dal: { penger: [25, 32], ting: [['ild', 2], ['suppe', 1], ['tau', 1], ['aate', 2], ['royk', 1], ['olje', 1]] },
     // prettier-ignore
-    skog: { penger: [8, 15], ting: [['silke', 3], ['ild', 2], ['royk', 2], ['suppe', 1], ['kobbermalm', 4], ['barre', 1]] },
+    skog: { penger: [27, 36], ting: [['ild', 2], ['royk', 2], ['suppe', 1], ['tau', 2], ['silke', 3]] },
     // prettier-ignore
-    kyst: { penger: [10, 18], ting: [['fiskesuppe', 2], ['fett', 3], ['olje', 2], ['barre', 2], ['is', 1]] },
+    kyst: { penger: [28, 40], ting: [['fiskesuppe', 2], ['olje', 2], ['is', 1], ['aate', 2], ['barre', 2]] },
     // prettier-ignore
-    fjell: { penger: [14, 24], ting: [['jern', 3], ['is', 2], ['iskrystall', 3], ['suppe', 2], ['jernbarre', 1]] },
+    fjell: { penger: [30, 46], ting: [['is', 2], ['suppe', 2], ['ild', 2], ['jern', 3], ['jernbarre', 1]] },
     // prettier-ignore
-    ild: { penger: [22, 34], ting: [['varmestein', 2], ['olje', 3], ['jernbarre', 2], ['gullskaal', 1]] },
+    ild: { penger: [36, 54], ting: [['olje', 3], ['is', 2], ['suppe', 2], ['varmestein', 2], ['jernbarre', 2]] },
     // prettier-ignore
-    taake: { penger: [20, 32], ting: [['stjernemalm', 1], ['silke', 4], ['jernbarre', 1], ['gullskaal', 1], ['royk', 3]] },
+    taake: { penger: [36, 54], ting: [['royk', 3], ['suppe', 2], ['ild', 3], ['stjernemalm', 1], ['gullskaal', 1]] },
 };
 /** Hvor kista står, målt fra midten av leiren. */
 const KISTE: Record<Leirdyr, [number, number]> = {
@@ -241,7 +241,10 @@ export class Leirer {
             y = bakke(l.kx, l.kz) + 0.8,
             r = lagTilfeldig(Math.floor(l.r.x * 3 + l.r.z * 7 + s.naa)),
             { penger, ting } = SKATT[l.r.land],
-            n = Math.round(penger[0] + r() * (penger[1] - penger[0])) + l.r.n;
+            // Kista fylles igjen etter noen minutter. Da er det mindre i den, så ingen blir rik av å vente.
+            n = Math.round(
+                (penger[0] + r() * (penger[1] - penger[0]) + l.r.n) * (l.tatt > 0 ? 0.4 : 1)
+            );
         for (let i = 0; i < 2; i++)
             s.effekter.sprut(l.kx, y + i * 0.4, l.kz, 18, ['#ffcf4a', '#fff2b0', '#8fe0ff'], {
                 fart: 5,
@@ -254,9 +257,11 @@ export class Leirer {
         s.kamera.stot(0.14);
         lyd('skatt', 0.9);
         s.faPenger(n, l.kx, y + 0.6, l.kz);
+        // To ulike ting hver gang.
         const a = Math.floor(r() * ting.length),
-            to = r() < 0.55 ? (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length : -1;
-        for (const i of [a, to]) if (i >= 0) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
+            to = (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length;
+        for (const i of [a, to]) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
+        s.skatter.fra('leir', l.kx, y, l.kz);
         gjor(s.sp, 'leir');
         s.gaXp('slaas', Math.round(14 * l.r.styrke));
         s.tavle.endret();

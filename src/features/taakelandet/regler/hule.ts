@@ -59,6 +59,25 @@ const HVEM: [Dyr, number][][] = [
     [], [['tusse', 1]], [['tusse', 3]], [['edderkopp', 1], ['tusse', 2]], [['edderkopp', 3]], [['troll', 1], ['tusse', 2]], [],
     [['tusse', 6]], [['edderkopp', 4]], [['troll', 2]], [['edderkopp', 3], ['tusse', 3]], [['troll', 2], ['edderkopp', 2]], [['kjempe', 1]],
 ];
+/** Det som ligger i de vanlige kistene. Alltid to ting du kan bruke i neste rom. */
+const ROMKISTE: [Tingen, number][][] = [
+    [
+        ['ild', 2],
+        ['suppe', 1],
+    ],
+    [
+        ['olje', 1],
+        ['aate', 2],
+    ],
+    [
+        ['royk', 2],
+        ['suppe', 1],
+    ],
+    [
+        ['is', 1],
+        ['tau', 2],
+    ],
+];
 
 export const lagHule = (fro: number): Hule => {
     const sted = smaahule(fro),
@@ -179,7 +198,7 @@ export const lagHule = (fro: number): Hule => {
                 z: q.z,
                 r: 0,
                 rom: q.i,
-                kobber: Math.round(8 + n * 3 + r() * 6),
+                kobber: Math.round(25 + n * 3 + r() * 6),
                 innhold: [
                     ['gullskaal', 1],
                     [n > 6 ? 'iskrystall' : 'kobbermalm', 3],
@@ -271,14 +290,8 @@ export const lagHule = (fro: number): Hule => {
                     z: p[1],
                     r: Math.atan2(q.x - p[0], q.z - p[1]),
                     rom: q.i,
-                    kobber: Math.round(3 + n * 2 + r() * 4),
-                    innhold:
-                        r() < 0.5
-                            ? [['fett', 1 + Math.floor(dypt * 2)]]
-                            : [
-                                  ['stek', 1],
-                                  ['krukke', 2],
-                              ],
+                    kobber: Math.round(25 + n + r() * 4),
+                    innhold: ROMKISTE[Math.floor(r() * ROMKISTE.length)],
                 });
         }
         if (n === 4 || n === 8 || n === 9)

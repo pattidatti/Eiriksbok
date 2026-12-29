@@ -1,4 +1,5 @@
 import { pakk } from '../regler/klosser';
+import { lesPaa, pakkPaa, skatt } from '../regler/skatter';
 import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
@@ -248,6 +249,24 @@ describe('tjeneren', () => {
         a.si(['lagre', { ...s, gjort, utseende: pakkUtseende({ ...klaer, kappe: 1 }) }]);
         kjor(t, 1);
         expect(b.siste('hvem')![3]).toBe(pakkUtseende({ ...klaer, kappe: 1 }));
+    });
+    it('viser det du har på fra samlingen, men bare det du har funnet', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!,
+            krone = pakkPaa({ ...lesPaa(0), hatt: skatt('krone')!.nr });
+        a.gaa(0, 0);
+        b.gaa(8, 0);
+        kjor(t, 1);
+        // Den som ikke har noe på, koster ikke en byte.
+        expect(b.siste('hvem')).toHaveLength(5);
+        a.si(['lagre', { ...s, paa: krone }]);
+        kjor(t, 1);
+        expect(b.siste('hvem')![5] ?? 0).toBe(0);
+        a.si(['lagre', { ...s, paa: krone, gjort: { ...s.gjort, 'skatt:krone': 1 } }]);
+        kjor(t, 1);
+        expect(b.siste('hvem')![5]).toBe(krone);
     });
     it('viser elevene for hverandre når de er nær, og ikke ellers', () => {
         const { t } = ny(),
