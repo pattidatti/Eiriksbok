@@ -59,7 +59,7 @@ export const verksted = () => {
     for (const under of [0, 1])
         toy(
             b,
-            fin ? 20 : 8,
+            fin ? 20 : 10,
             fin ? 8 : 3,
             (u, v) => {
                 const x = (under ? 0.5 - u : u - 0.5) * (2 * L + 0.7),
@@ -79,7 +79,7 @@ export const verksted = () => {
                     z - kant * 0.2,
                 ];
             },
-            (x) => (Math.floor((x + 20) / 0.61) % 2 ? '#3f8a99' : '#f6ead2')
+            (x) => (Math.floor((x + 3.05) / 0.61) % 2 ? '#3f8a99' : '#f6ead2')
         );
     // Bakveggen, med hyller, en tegning av vingen og verktøy på rad.
     b.fas(fin ? 0.03 : 0);
@@ -169,7 +169,9 @@ export const verksted = () => {
     if (fin) stang(b, [1.5, hoyFram, FRAM], [1.5, hoyFram - 0.4, FRAM], 0.012, 0.012, LAER, 3);
     b.ror(0.09, 0.11, 0.24, 8, '*#ffd777', 1.5, hoyFram - 0.54, FRAM);
     b.ror(0.02, 0.13, 0.09, 8, MESSING, 1.5, hoyFram - 0.38, FRAM);
-    return b.geo(0.25);
+    const g = b.geo(0.25);
+    g.userData.under = true;
+    return g;
 };
 export const VERKSTEDLYKT = { x: 1.5, y: 2.5, z: 1.35 };
 /** Stativet vingen står på, som et staffeli: den lener seg bakover, så du ser hele oversida. */
