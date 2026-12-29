@@ -45,7 +45,7 @@ Tegneserie i halvtone, som er godkjent og passer til 1970-tallet, politikk og sa
 
 ## Svakheter fra de siste filmene som jeg prøvde å unngå
 
-- **Samme utsnitt i 45 sekunder** (`velferdsstaten`): lengste scene her er døra, på rundt 24 sekunder, og der skjer det noe hele tida.
+- **Samme utsnitt i 45 sekunder** (`velferdsstaten`): de lengste scenene her er døra og veien, på rundt 21 sekunder hver, og der skjer det noe hele tida.
 - **Folkemengder som bare står** (`eneveldet`): de fleste går, jobber, bærer eller vinker.
 - **For stille steder** (`krigsbarna`, `eneveldet`): bevegelsen er godt over kravet, og alle replikkene har en tydelig hendelse.
 - **Stråler i mange scener** (`watergate`): bare i én liten rute.
@@ -56,4 +56,45 @@ Nyskrevet musikk, 104 slag i minuttet: en vandrevise i a-moll på cello og horn,
 
 ## Porter og kontroll
 
-Fylles ut når rendringen hos GitHub er ferdig og sett gjennom.
+Alle er grønne på den ferdige videoen: 518 ord, 221 sekunder, 84 % tale, 4 pauser på minst tre sekunder, 0 harde klipp, bevegelse 9,6 mens stemmen snakker (minst 4), noe tydelig skjer i 96 % av replikkene, ingen svarte eller hvite bilder, og 0,7 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 110 bilder ga største avvik 8,8 (grensen er 18).
+
+Jeg har sett hele den ferdige videoen med fem bilder hvert fjerde sekund. Filmen ble rendret én gang.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til rendring | 12.31 til 12.58 UTC |
+| Rendring hos GitHub, medregnet lyd og montering | 44 minutter |
+| Et bilde i 1080p i skyøkta | 0,7 til 0,8 sekunder |
+| Et bilde i 1080p hos GitHub | 0,9 til 2,0 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Mannen med store øyne foran stoppdøra: «Dra eller bli?». Det andre forslaget var bare døra med «1 år?». Ansiktet gjør at du lurer på hva han velger.
+
+## Fornøyd med
+
+- Døra som smeller igjen, og den lille familiedøra ved siden av.
+- Blokka der mennene med koffert blir til familier, vindu for vindu.
+- Den samme porten 50 år senere, med koffert, barnebarn og flagg.
+
+## Ikke bra nok
+
+- Mannen i dress ved døra (3:05 til 3:13) står og peker nesten i ro. Porten fant det samme stedet.
+- Etter smellet (1:29 til 1:32) skjer det lite utenom dem som banker på vinduet.
+- Døra med stoppskiltet står stille i to sekunder før den åpnes i 2004 (2:31).
+- Armer som er bøyd forfra, kan se ut som pølser, særlig når noen holder et ark eller en hammer.
+- Navnet «Syria» kommer på skiltet rett før scenen skifter, og hodene dekker litt av «Kosovo».
+- Alle ansikter er tegnet i samme vinkel som i `watergate`, og flere figurer går igjen i ulike roller.
+- De to hendene i avtalen ligner mer på knyttnever enn et håndtrykk.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «fremmedarbeidere» og «Litauen».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om tegneserie i `stiler/STILER.md`.
