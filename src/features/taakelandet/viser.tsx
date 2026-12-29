@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as T from 'three';
+import { bildeAv } from './drakt/provebilde';
 import { Tegn } from './drakt/tegn';
 import { peilingen } from './maalene';
 import type { Spill } from './spill';
@@ -90,8 +91,9 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 if (p) {
                     if (p.ikon !== sist && bilde.current) {
                         sist = p.ikon;
-                        B.classList.toggle('merke', !ikon[p.ikon]);
-                        bilde.current.src = ikon[p.ikon] ?? '';
+                        const q = bildeAv(ikon, p.ikon);
+                        B.classList.toggle('merke', !q);
+                        bilde.current.src = q ?? '';
                     }
                     const d = Math.hypot(p.x - j.x, p.z - j.z),
                         igjen = d + (p.videre ?? 0);

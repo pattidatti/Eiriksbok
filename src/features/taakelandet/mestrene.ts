@@ -49,8 +49,9 @@ export class Mestrene {
     }
     /** Mesteren har noe nytt å si, eller du kan levere. */
     merket(m: Mester) {
-        // Går Embla sammen med deg gjennom byen, sier hun det selv.
-        if (paaOya(this.s.sp) || (m === 'smed' && this.s.dagen.emblaUte)) return null;
+        const { sp, dagen } = this.s;
+        // Så lenge Embla er ute hos deg, sier hun det selv.
+        if (paaOya(sp) || (m === 'smed' && dagen.emblaUte && !sp.gjort.mottatt)) return null;
         return merketHos(this.s.sp, m);
     }
     /** Det E gjør ved en benk når mesteren har noe til deg. Tomt når det bare er benken som gjelder. */
@@ -64,8 +65,11 @@ export class Mestrene {
         const { sp } = this.s,
             p = provaHos(sp, m);
         if (!moett(sp, m)) gjor(sp, `mott:${m}`);
+        // Gikk du rett forbi Embla på knausen, er det nå hun tar imot deg.
+        if (m === 'smed' && this.iByen) for (const k of ['hilst', 'mottatt']) sp.gjort[k] ??= 1;
         begynn(sp, m);
         if (p) sp.gjort[`sett:${p.id}`] ??= 1;
+        this.sjekk = 0;
     }
     /** Du gir mesteren det hen ba om. Vinduet lukker seg, og lønna kommer flygende. */
     lever(p: Prove) {
@@ -81,7 +85,11 @@ export class Mestrene {
             fra = this.hvor(p.mester) ?? s.jeg,
             y = s.jeg.y + 1.5,
             etter = (om: number, gjor: () => void) => this.kommer.push({ om, gjor });
-        s.feiring.start(ny > rang ? `Nå er du ${RANGER[ny].navn.toLowerCase()}` : 'Prøven er bestått', sier, p.ikon);
+        s.feiring.start(
+            ny > rang ? `Nå er du ${RANGER[ny].navn.toLowerCase()}` : 'Prøven er bestått',
+            sier,
+            p.ikon
+        );
         // Myntene kommer i fire kast, og så tingene, én for én.
         for (let i = 0; i < 4; i++) {
             const n = Math.floor(lonn.mynter / 4) + (i < lonn.mynter % 4 ? 1 : 0);
@@ -99,7 +107,9 @@ export class Mestrene {
             const laert = OPPSKRIFTER.filter((o) => lonn.laer?.includes(o.id));
             if (laert.length)
                 s.tavle.nyttSted(
-                    laert.length > 1 ? 'Nå kan du lage glødende utstyr' : `${navnPaa(laert[0])}: nå kan du lage det`,
+                    laert.length > 1
+                        ? 'Nå kan du lage glødende utstyr'
+                        : `${navnPaa(laert[0])}: nå kan du lage det`,
                     `${MESTER[p.mester].navn} har lært deg det`,
                     p.ikon
                 );
@@ -108,6 +118,7 @@ export class Mestrene {
                 s.tavle.si(`${nye.map((i) => STED[i].navn).join(' og ')} er på kartet nå`, 'nyhet');
         });
         begynn(sp, p.mester);
+        this.sjekk = 0;
         s.nett?.lagre();
         s.tavle.endret();
     }
@@ -124,8 +135,12 @@ export class Mestrene {
             this.kommer = this.kommer.filter((k) => k.om > 0);
             for (const k of naa) k.gjor();
         }
-        if ((this.sjekk -= dt) > 0 || paaOya(s.sp)) return;
+        if ((this.sjekk -= dt) > 0) return;
         this.sjekk = 0.5;
+        for (const m of MESTRENE) s.lapper.merk(m, this.merket(m));
+        const { gjort: g, skjote, teig } = s.sp;
+        s.lapper.merk('tomt', (g.prove ?? 0) >= 3 && !g.skjote && !skjote && !teig ? 'klar' : null);
+        if (paaOya(s.sp)) return;
         // Når Leif har hjulpet deg, begynner prøven hos Embla av seg selv.
         for (const m of MESTRENE) begynn(s.sp, m);
         const klare = mine(s.sp).filter((p) => kanLeveres(s.sp, p));
@@ -147,9 +162,3 @@ export class Mestrene {
         return !hule && Math.hypot(j.x, j.z) < BYRADIUS;
     }
 }
-/**
- * Merket over hodet til en mester: 'ny' når hen har noe å fortelle, 'klar' når du kan levere, ellers null.
- * Navnelappene spør om dette.
- */
-export const merket = (s: Spill, rolle: string) =>
-    (MESTRENE as string[]).includes(rolle) ? s.mestrene.merket(rolle as Mester) : null;

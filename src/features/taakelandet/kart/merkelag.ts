@@ -5,6 +5,7 @@ import { buen, nyPenn, strek } from '../drakt/penn';
 import { lillen } from '../drakt/troll';
 import { kartmerker, type Kartmerke } from '../kartmerker';
 import { maalPaaKartet } from '../maalene';
+import { hortOm } from '../regler/prover';
 import { LAND, STED, type Land } from '../regler/kart';
 import type { Spill } from '../spill';
 import { paaArket, type Flate, type Syn } from './ark';
@@ -157,6 +158,8 @@ export class Merkelag {
             maalene.push(naa);
         for (const q of STED) {
             const sett = s.sp.steder.includes(q.i) || K.harSett(q.x, q.z);
+            // Landet er stort. Et sted kommer på kartet når du har vært der, eller når en mester har nevnt det.
+            if (!sett && !hortOm(s.sp, q.i)) continue;
             ut.push(
                 sett || q.i === 0
                     ? {
@@ -176,7 +179,15 @@ export class Merkelag {
                           s: q.i ? 0.95 : 1.25,
                           pri: q.i ? 3 : 1,
                       }
-                    : { x: q.x, z: q.z, navn: '', tegn: 'hus', s: 0.8, pri: 9, ukjent: true }
+                    : {
+                          x: q.x,
+                          z: q.z,
+                          navn: s.sp.gjort[`hort:${q.i}`] ? q.navn : '',
+                          tegn: 'hus',
+                          s: 0.8,
+                          pri: 5,
+                          ukjent: true,
+                      }
             );
         }
         for (const q of this.merker)
@@ -297,6 +308,7 @@ export class Merkelag {
                 g.fillStyle = BLYANT;
                 g.fillText('?', x, y);
                 g.globalAlpha = 1;
+                if (q.navn) navn.push([q, x, y + 6, null]);
                 continue;
             }
             const k = q.s * liten;

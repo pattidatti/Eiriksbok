@@ -3,15 +3,15 @@
 // Fører ikke regnskap med noe eget: alt som er gjort, står i `gjort`, så det tåler at siden lastes på nytt.
 
 import { lyd } from './lyd';
-import { ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
+import { EMBLAPLASS, ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
 import type { Rom } from './hendelser/rom';
 import { Myntspor } from './myntspor';
-import { porten } from './maalene';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
+import { igang, proven } from './regler/prover';
 import { LYSENE, gjor } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
@@ -64,11 +64,16 @@ export class Dagen {
     get tyveneHolder() {
         return !!this.tyver?.levende.length;
     }
+    /** Tyvene på enga er der når Sigrun har bedt deg jage dem. */
+    get tyvejakt() {
+        const g = this.s.sp.gjort;
+        return !g.tyver && igang(this.s.sp, proven('vaktsjef1')!);
+    }
     private enga() {
         const { s } = this,
             g = s.sp.gjort,
             j = s.jeg;
-        if (g.tyver || g.skjote || g.teig || !g.vinge || this.tyver) return;
+        if (g.tyver || this.tyver || !this.tyvejakt) return;
         const d = Math.hypot(j.x - ENGA.x, j.z - ENGA.z);
         if (d > 95) return;
         // Er dere flere her, kan noen andre holde på med dem alt. Da blir du med på det, og prøver igjen litt
@@ -96,19 +101,18 @@ export class Dagen {
         return !!this.emblarom?.folk.length;
     }
     private emblarom: Rom | null = null;
+    /** Embla går foran deg til smia nå. */
+    viserVei = false;
     private byen() {
         const { s } = this,
             g = s.sp.gjort,
-            j = s.jeg,
-            d = Math.hypot(j.x, j.z);
-        if (g.mottatt || !g.landet || s.hule || this.vert) return;
-        // Hun roper på lang avstand først når du har vært hos trollet som snorker. Går du forbi alt det andre,
-        // står hun ved porten likevel.
-        const klar = g.trollhule || g.hule || g['lagd:sverd1'];
-        if (d > BYRADIUS + (klar ? 85 : 16)) return;
-        if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
-        const p = porten(s);
-        s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
+            j = s.jeg;
+        if (g.mottatt || !g.iland || s.hule || this.vert || s.kropp.modus === 'sveve') return;
+        if (Math.hypot(j.x, j.z) < BYRADIUS - 2) return;
+        // Hun står på knausen fra du går i land, så du ser henne fra brygga.
+        const d = Math.hypot(j.x - EMBLAPLASS.x, j.z - EMBLAPLASS.z);
+        if (d < (g.hilst ? 45 : 100))
+            s.villmark.leder.spillEgen(MOTTAKET, mottaket, [EMBLAPLASS.x, EMBLAPLASS.z]);
     }
     /* ---------- resten av landet ---------- */
     /** Husker det som målene spør om, og som ikke har et eget sted i koden. */

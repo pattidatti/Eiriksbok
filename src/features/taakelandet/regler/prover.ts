@@ -2,8 +2,11 @@
 // viser mesteren deg den neste. Rekkene henger sammen: smia trenger krukker, og kokken vil ha fisk fra kysten.
 // Bare rene regler her. Vinduet er mestervindu.tsx, og `Prover` i mestrene.ts kobler dem til spillet.
 
+import { hvemEr } from './byfolk';
+import { STED } from './kart';
 import { kosen } from './kos';
 import { gjor, niva, teller, tren, type Sted, type Spiller } from './spiller';
+import { SKJOTEPRIS } from './teig';
 import {
     FERDIGHET,
     TING,
@@ -20,21 +23,19 @@ import {
 export type Mester = 'smed' | 'snekker' | 'kokk' | 'krukkemaker' | 'marked' | 'vaktsjef';
 /** Rekkefølgen er lagret hos den som følger en prøve. Nye mestre legges sist. */
 export const MESTRENE: Mester[] = ['smed', 'snekker', 'kokk', 'krukkemaker', 'marked', 'vaktsjef'];
-export const MESTER: Record<
-    Mester,
-    { navn: string; fag: string; ferdighet: Ferdighet; kappe: string }
-> = {
-    smed: { navn: 'Embla', fag: 'smed', ferdighet: 'smi', kappe: 'smedkappe' },
-    snekker: { navn: 'Tyra', fag: 'snekker', ferdighet: 'snekre', kappe: 'snekkerkappe' },
-    kokk: { navn: 'Oda', fag: 'kokk', ferdighet: 'koke', kappe: 'kokkekappe' },
-    krukkemaker: {
-        navn: 'Leif',
-        fag: 'krukkemaker',
-        ferdighet: 'brygge',
-        kappe: 'krukkekappe',
-    },
-    marked: { navn: 'Solveig', fag: 'handelskvinne', ferdighet: 'sy', kappe: 'handelskappe' },
-    vaktsjef: { navn: 'Sigrun', fag: 'vaktsjef', ferdighet: 'slaas', kappe: 'vaktkappe' },
+/** Navnene står i byfolk.ts, sammen med alle de andre i byen. */
+const mester = (rolle: Mester, ferdighet: Ferdighet, kappe: string) => ({
+    navn: hvemEr(rolle)!.navn as string,
+    ferdighet,
+    kappe,
+});
+export const MESTER: Record<Mester, ReturnType<typeof mester>> = {
+    smed: mester('smed', 'smi', 'smedkappe'),
+    snekker: mester('snekker', 'snekre', 'snekkerkappe'),
+    kokk: mester('kokk', 'koke', 'kokkekappe'),
+    krukkemaker: mester('krukkemaker', 'brygge', 'krukkekappe'),
+    marked: mester('marked', 'sy', 'handelskappe'),
+    vaktsjef: mester('vaktsjef', 'slaas', 'vaktkappe'),
 };
 export const erMester = (r: string): r is Mester => r in MESTER;
 
@@ -48,7 +49,8 @@ export type Provested =
     | 'vann'
     | 'hav'
     | 'hule'
-    | 'marked';
+    | 'marked'
+    | 'enga';
 export type Krav = {
     /** Det som telles, med få ord. */
     navn: string;
@@ -413,11 +415,11 @@ const RADER: Record<Mester, Rad[]> = {
             { niva: ['sy', 18] }],
     ],
     vaktsjef: [
-        ['Jag bort tre monstre', 'vaapen2',
-            ['De kommer nærmere for hver dag.', 'Ulver og tusser. Slå tre av dem.'],
-            'Bra! Du står støtt.',
-            [naa('Slått', 'vaapen2', 'drept', 3, 'monster')],
-            { mynter: 25, xp: [['slaas', 50]], ting: [['stek', 2]] }],
+        ['Ta tilbake pengekassa på enga', 'bygg:kiste',
+            ['Tusser stjal pengekassa vår i natt!', 'De mistet mynter utenfor porten. Følg sporet.'],
+            'Alt er her! Byen takker deg.',
+            [har('Pengekassa', 'bygg:kiste', 'tyver', 1, 'enga')],
+            { mynter: 35, xp: [['slaas', 60]], ting: [['stek', 2]] }],
         ['Ta kista fra en leir', 'bygg:kiste',
             ['De har slått leir og tatt kista vår.', 'Slå vaktene, så åpner den seg.'],
             'Det som var i, er ditt.',
@@ -528,6 +530,10 @@ export const begynn = (s: Spiller, m: Mester) => {
     const p = moett(s, m) ? provaHos(s, m) : null;
     if (!p || venterPaa(s, p)) return false;
     let nytt = false;
+    // Nevner mesteren et sted, er det på kartet fra nå av.
+    for (const q of STED)
+        if (q.i && [p.tekst, ...p.sier].some((l) => l.includes(q.navn)))
+            s.gjort[`hort:${q.i}`] ??= 1;
     p.krav.forEach((k, i) => {
         const q = startnokkel(p, i);
         if (!k.fra || s.gjort[q] !== undefined) return;
@@ -607,6 +613,8 @@ export const mine = (s: Spiller) =>
 /** Skal du levere dette til en mester, blir det aldri liggende igjen på bakken. */
 export const trengs = (s: Spiller, t: Tingen) =>
     mine(s).some((p) => p.krav.some((k) => k.lever === t));
+/** Tallet i `folger` når du heller vil følge eventyret enn en prøve. */
+export const EVENTYRET = 99;
 /** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den hos den siste du snakket med. */
 export const folger = (s: Spiller): Prove | null => {
     const l = mine(s),
@@ -616,14 +624,15 @@ export const folger = (s: Spiller): Prove | null => {
 export const folg = (s: Spiller, m: Mester) => {
     s.gjort.folger = MESTRENE.indexOf(m) + 1;
 };
-/** Mesteren du bør gå til når du ikke har noe å gjøre: den første som har en prøve til deg. */
-export const nesteMester = (s: Spiller): Mester | null =>
+/** Den første mesteren du ikke har møtt, og som har en prøve til deg. */
+export const nyMester = (s: Spiller): Mester | null =>
     MESTRENE.find((m) => {
         const p = provaHos(s, m);
         return !!p && !moett(s, m) && !venterPaa(s, p);
-    }) ??
-    mine(s)[0]?.mester ??
-    null;
+    }) ?? null;
+
+/** Når tre av mestrene går god for deg, gir Torkel deg landet ditt gratis. */
+export const skjotepris = (s: Spiller) => ((s.gjort.prove ?? 0) >= 3 ? 0 : SKJOTEPRIS);
 
 /* ---------- de som spilte før ---------- */
 /** Kravet er oppfylt i en gammel lagring, der ingen har talt siden prøven ble gitt. */
@@ -636,6 +645,8 @@ export const godkjennGamle = (s: Spiller) => {
     const g = s.gjort;
     if (g.prover) return;
     g.prover = 1;
+    // Embla og du har alt møtt hverandre.
+    if (g.mottatt) g['mott:smed'] ??= 1;
     // Er du ikke kommet til byen ennå, møter du mestrene som alle andre.
     if (!g.mottatt && !g.teig && !g['kjempe:dal']) return;
     g['laert:alt'] = g['hort:alt'] = 1;

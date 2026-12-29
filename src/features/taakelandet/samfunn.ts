@@ -14,7 +14,6 @@ import { HULER } from './regler/huler';
 import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
     BYGG,
-    SKJOTEPRIS,
     TEIGSIDE,
     besokTeig,
     harHjem,
@@ -23,6 +22,7 @@ import {
     type Hvem,
     type Teig,
 } from './regler/teig';
+import { skjotepris } from './regler/prover';
 import { klem } from './regler/tall';
 import { antall, raadTilSekk, ta, type Tingen } from './regler/ting';
 import {
@@ -605,14 +605,19 @@ export class Samfunn {
     }
     /* ---------- teigen ---------- */
     kjopSkjote() {
-        const sp = this.s.sp;
-        if (sp.penger < SKJOTEPRIS || sp.skjote || sp.teig) return lyd('nei');
-        sp.penger -= SKJOTEPRIS;
+        const sp = this.s.sp,
+            pris = skjotepris(sp);
+        if (sp.penger < pris || sp.skjote || sp.teig) return lyd('nei');
+        sp.penger -= pris;
         sp.skjote = true;
         gjor(sp, 'skjote');
         lyd('niva');
-        this.s.vindu(null);
-        this.s.tavle.nyttSted('Skjøtet er ditt', 'Finn et sted du liker, og sett ned teigen');
+        this.s.feiring.start(
+            'Et stykke land er ditt',
+            'Finn et sted du liker utenfor byen',
+            'skilt:tomt'
+        );
+        this.s.nett?.lagre();
     }
     /** Mens du har et skjøte i lomma, viser bakken om teigen kan ligge der du står. */
     private sjekkSkjote() {

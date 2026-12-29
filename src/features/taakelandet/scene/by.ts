@@ -521,6 +521,7 @@ export class By {
             vegg(x, z, 2.3, 0.7, a, 1.4);
             this.soner.push({ slag: 'vakt', ...VAKTPLASS.sone });
             this.arbeid.push({ slag: 'staa', ...VAKTPLASS.sjef, rolle: 'vaktsjef' });
+            skilt('vakt', 'stolpe', VAKTPLASS.skilt, Math.PI, 0, 0, 3.3);
         }
 
         /* ---------- skyssen: vogn, last og kusk ved veien ut ---------- */

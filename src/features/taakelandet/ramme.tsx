@@ -20,6 +20,7 @@ export const Ramme = ({
     tittel,
     under,
     hvem,
+    sier,
     bred,
     faner,
     fot,
@@ -30,6 +31,8 @@ export const Ramme = ({
     tittel: string;
     under?: string;
     hvem?: Rolle;
+    /** Det personen sier. Ellers blir det en vanlig hilsen. */
+    sier?: string;
     bred?: boolean;
     /** Bokmerkene øverst. */
     faner?: ReactNode;
@@ -76,7 +79,7 @@ export const Ramme = ({
                     )}
                     <Tittel key={tittel}>{tittel}</Tittel>
                     {person ? (
-                        <p className={fjes ? 'taake-sier' : ''}>{person.sier}</p>
+                        <p className={fjes ? 'taake-sier' : ''}>{sier ?? person.sier}</p>
                     ) : (
                         under && <p>{under}</p>
                     )}

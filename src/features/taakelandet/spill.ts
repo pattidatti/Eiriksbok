@@ -2920,7 +2920,7 @@ export class Spill {
         const T_: Record<string, [string, Vindu]> = {
             marked: ['Kjøp og selg', 'marked'],
             tavle: ['Les oppslagstavla', 'tavle'],
-            tomt: ['Snakk med tomtekontoret', 'tomt'],
+            tomt: ['Snakk med Torkel', 'tomt'],
             bank: ['Åpne banken', 'bank'],
             kartrom: ['Gå inn i kartrommet', 'kartrom'],
             skyss: ['Spør om skyss', 'skyss'],

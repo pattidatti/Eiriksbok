@@ -16,7 +16,25 @@ import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
 import { antall, type Tingen } from './regler/ting';
-import { LYSENE, naaMaal, type Maal, type Sted } from './regler/spiller';
+import {
+    EVENTYRET,
+    MESTER,
+    folger,
+    kanLeveres,
+    klart,
+    mine,
+    moett,
+    nyMester,
+    proven,
+    rekka,
+    type Mester,
+    type Prove,
+    type Provested,
+} from './regler/prover';
+import { LYSENE, naaMaal, paaOya, teller, type Maal } from './regler/spiller';
+import { skrittet } from './regler/veien';
+import { BYSTEDER } from './regler/byfolk';
+import { provepunkt } from './provesteder';
 import { urolig } from './brukspill';
 import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
@@ -47,15 +65,14 @@ export const porten = (s: Spill) => {
         );
     return { x: Math.sin(p) * (BYRADIUS + 9), z: Math.cos(p) * (BYRADIUS + 9), a: p };
 };
-/** Den mesteren målet gjelder. */
-const mesteren = (s: Spill, rolle: string): Punkt =>
-    s.by.arbeid.find((q) => q.rolle === (rolle === 'neste' ? 'smed' : rolle)) ?? null;
-const punktet = (s: Spill, sted?: Sted): Punkt => {
+const punktet = (s: Spill, sted?: Provested): Punkt => {
+    const prove = sted && provepunkt(s, sted);
+    if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
         [slag, navn] = sted?.split(':') ?? [],
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
     if (slag === 'oy') return OYSTED[navn] ?? null;
-    if (slag === 'mester') return mesteren(s, navn);
+    if (slag === 'mester') return s.by.arbeid.find((q) => q.rolle === navn) ?? null;
     switch (sted) {
         case 'stall':
             return s.by.soner.find((q) => q.slag === 'skyss') ?? null;
@@ -91,7 +108,9 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return TROLLHULA;
         case 'port': {
             const v = s.dagen.vert;
-            return v ? { x: v.x, z: v.z, y: v.y + 2.8 } : porten(s);
+            if (v) return { x: v.x, z: v.z, y: v.y + 2.8 };
+            // Er du alt inne i byen, står hun ved ambolten.
+            return Math.hypot(x, z) < BYRADIUS ? punktet(s, 'mester:smed') : porten(s);
         }
         case 'tavle':
             return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
@@ -158,23 +177,14 @@ const oppdraget = (s: Spill): Punkt => {
     return naermest(kilder, s.jeg.x, s.jeg.z);
 };
 /** I en hule er det bare den hula som teller. Alt annet venter til du er ute igjen. */
-const gjelderHula = (s: Spill, sted?: Sted) =>
+const gjelderHula = (s: Spill, sted?: Provested) =>
     s.hule!.h.sted ? sted === 'trollhule' && s.hule!.h.sted.id === TROLLHULA.id : sted === 'grotte';
-/** Målet som et sted på kartet. Det som flytter seg eller finnes overalt, står ikke der. */
-export const maalPaaKartet = (s: Spill) => {
-    const m = s.hule ? null : naaMaal(s.sp);
-    if (!m || ['tre', 'monster', 'rart', 'lysene', 'teig'].includes(m.sted ?? 'tre')) return null;
-    const p = punktet(s, m.sted);
-    return p && { x: p.x, z: p.z, navn: m.tekst };
-};
-/** Målet eleven skal se nå, eller null. */
-export const maaletNaa = (s: Spill): Maal | null => {
+/** Det neste i den faste historien, eller null når det er noe annet du skal se på. */
+const maaletNaa = (s: Spill): Maal | null => {
     // Mens gården reiser seg eller lysene tennes, er det bare det du skal se på.
     if (s.gardene.feirer || s.lysene.viser) return null;
     const m = naaMaal(s.sp);
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
-    if (m?.id === 'by' && s.dagen.vert && s.sp.gjort.hilst)
-        return { ...m, id: 'embla', tekst: 'Bli med Embla til smia' };
     // Hvor langt ned du er, står øverst på skjermen. To tall om det samme er ett for mye.
     if (m?.id === 'rom') return { ...m, n: ['rom', 1] };
     // Den store kista er åpnet. Da er det bare å komme seg ut igjen.
@@ -187,6 +197,115 @@ export const maaletNaa = (s: Spill): Maal | null => {
             ferdig: () => false,
         };
     return m && s.hule && !gjelderHula(s, m.sted) ? null : m;
+};
+
+/* ---------- det du holder på med ---------- */
+export type Naa = {
+    id: string;
+    tekst: string;
+    /** Det neste du skal gjøre, når det er noe annet enn det som står i teksten. */
+    om: string;
+    ikon: string;
+    sted?: Provested;
+    har: number;
+    av: number;
+    /** Mesteren prøven hører til. */
+    hos?: Mester;
+};
+/** De faste målene som går foran alt annet: veien til byen, hjemmet ditt og den første natta. */
+const FASTE = ['by', 'skjote', 'teig', 'ly', 'baal', 'natt', 'stille', 'sov'],
+    /** Mål i historien som også er en prøve. Holder du på med den, står det bare én gang. */
+    SAMME: Record<string, string> = {
+        gard: 'vaktsjef3',
+        rustning: 'smed4',
+        hule: 'vaktsjef4',
+        rom: 'vaktsjef4',
+        kjempe: 'vaktsjef5',
+    };
+const eventyret = (s: Spill, m: Maal): Naa => ({
+    id: m.id,
+    tekst: m.tekst,
+    om: '',
+    ikon: m.ikon,
+    sted: m.sted,
+    har: Math.min(m.n[1], teller(s.sp, m.n[0])),
+    av: m.n[1],
+});
+const somProve = (s: Spill, p: Prove): Naa => {
+    const q = skrittet(s.sp, p);
+    return {
+        id: `prove:${p.id}`,
+        tekst: p.tekst,
+        om: q.tekst,
+        ikon: p.ikon,
+        sted: q.sted,
+        har: q.har,
+        av: q.av,
+        hos: p.mester,
+    };
+};
+/** En mester du ikke har snakket med. */
+const hilsPaa = (m: Mester): Naa => {
+    const q = BYSTEDER.find((b) => b.rolle === m)!;
+    return {
+        id: `hils:${m}`,
+        tekst: `Hils på ${MESTER[m].navn}`,
+        om: q.gjor,
+        ikon: `skilt:${q.id}`,
+        sted: `mester:${m}`,
+        har: 0,
+        av: 1,
+    };
+};
+/** De tre første prøvene er hos tre ulike mestre, så du har vært innom hele byen før du får et sted å bo. */
+const deTreForste = (s: Spill): Naa[] => {
+    const { sp } = s,
+        l = mine(sp),
+        p =
+            (sp.gjort.folger ? folger(sp) : null) ??
+            l.find((q) => kanLeveres(sp, q)) ??
+            l.find((q) => !rekka(q.mester).some((r) => klart(sp, r))),
+        ny = nyMester(sp);
+    return p ? [somProve(s, p)] : ny ? [hilsPaa(ny)] : l.slice(0, 1).map((q) => somProve(s, q));
+};
+/**
+ * Alt du holder på med utenom oppdragene. Det første er det pila viser vei til. Først er det bare én ting om
+ * gangen. Når den første natta er over, er det prøven du følger som står først, og eventyret rett etter.
+ */
+export const gjoremaal = (s: Spill): Naa[] => {
+    if (s.gardene.feirer || s.lysene.viser) return [];
+    const { sp } = s,
+        m = maaletNaa(s);
+    if (s.hule) {
+        const p = m ? null : mine(sp).find((q) => gjelderHula(s, skrittet(sp, q).sted));
+        return m ? [eventyret(s, m)] : p ? [somProve(s, p)] : [];
+    }
+    if (m?.id === 'sverd') {
+        if (s.dagen.viserVei)
+            return [
+                { ...eventyret(s, m), tekst: 'Bli med Embla til smia', id: 'embla', sted: 'port' },
+            ];
+        return [moett(sp, 'smed') ? somProve(s, proven('smed1')!) : hilsPaa('smed')];
+    }
+    if (m?.id === 'prover') return deTreForste(s);
+    if (paaOya(sp) || (m && FASTE.includes(m.id))) return m ? [eventyret(s, m)] : [];
+    const valgt = folger(sp),
+        prover = mine(sp)
+            .sort((a, b) => +(b === valgt) - +(a === valgt))
+            .slice(0, 3)
+            .map((p) => somProve(s, p)),
+        ny = prover.length ? null : nyMester(sp),
+        hist = m && !prover.some((p) => p.id === `prove:${SAMME[m.id]}`) ? [eventyret(s, m)] : [];
+    if (ny) prover.push(hilsPaa(ny));
+    return sp.gjort.folger === EVENTYRET ? [...hist, ...prover] : [...prover, ...hist];
+};
+/** Målet som et sted på kartet. Det som flytter seg eller finnes overalt, står ikke der. */
+export const maalPaaKartet = (s: Spill) => {
+    const [m] = s.hule ? [] : gjoremaal(s);
+    if (!m?.sted || /^(tre|monster|rart|lysene|teig|vann|hav|(natur|dyr):.*)$/.test(m.sted))
+        return null;
+    const p = punktet(s, m.sted);
+    return p && { x: p.x, z: p.z, navn: m.tekst };
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
 const naer = { nokkel: '', x: 0, z: 0, d: 1e9, feil: 0 };
@@ -230,7 +349,7 @@ let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
     if (s.hule || s.kamera.flyr) return null;
-    const m = naaMaal(s.sp),
+    const [m] = gjoremaal(s),
         opp = s.samfunn.peiling() ?? oppdraget(s),
         nokkel = opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.

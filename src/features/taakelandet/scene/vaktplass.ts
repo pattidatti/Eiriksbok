@@ -165,5 +165,6 @@ export const VAKTPLASS = {
         [-52.2, 21.4, 1.15],
         [-49.4, 17.6, 0.75],
     ] as [number, number, number][],
+    skilt: [-44.6, 22.6] as [number, number],
     stativ: [-53.6, 25.2, 1.95] as [number, number, number],
 };

@@ -22,7 +22,7 @@ import {
     mangler,
     merketHos,
     mine,
-    nesteMester,
+    nyMester,
     provaHos,
     proven,
     rekka,
@@ -280,7 +280,7 @@ class Robot {
                     this.solgt(t)
                 ),
             Oppdrag: () => gjor(s, 'oppdrag'),
-            Slått: () => this.slaa('tusse'),
+            Pengekassa: () => (this.slaa('tusse'), this.slaa('tusse'), gjor(s, 'tyver')),
             Leir: () => gjor(s, 'leir'),
             Gård: () => gjor(s, `gard:${GARDER[0].id}`),
             Rom: () => gjor(s, 'rom'),
@@ -479,16 +479,17 @@ describe('prøvene hos mestrene', () => {
     });
     it('teller bare det du gjør etter at du fikk prøven', () => {
         const s = fraOya(),
-            p = proven('vaktsjef1')!;
-        gjor(s, 'drept', 40);
-        gjor(s, 'mott:vaktsjef');
-        begynn(s, 'vaktsjef');
+            p = proven('krukkemaker7')!;
+        for (let i = 1; i < 7; i++) s.gjort[`prove:krukkemaker${i}`] = 1;
+        gjor(s, 'sprengt', 40);
+        gjor(s, 'mott:krukkemaker');
+        begynn(s, 'krukkemaker');
         expect(framgang(s, p)).toEqual([0]);
-        gjor(s, 'drept', 2);
-        expect(framgang(s, p)).toEqual([2]);
+        gjor(s, 'sprengt', 7);
+        expect(framgang(s, p)).toEqual([7]);
         expect(fullfor(s, p)).toBeNull();
-        gjor(s, 'drept', 2);
-        expect(framgang(s, p)).toEqual([3]);
+        gjor(s, 'sprengt', 4);
+        expect(framgang(s, p)).toEqual([10]);
         expect(kanLeveres(s, p)).toBe(true);
     });
     it('tar det du leverer, fra sekken først og så fra banken', () => {
@@ -506,7 +507,7 @@ describe('prøvene hos mestrene', () => {
     it('følger den prøven du velger, og ellers den du kan levere', () => {
         const s = fraOya();
         expect(folger(s)).toBeNull();
-        expect(nesteMester(s)).toBe('smed');
+        expect(nyMester(s)).toBe('smed');
         gjor(s, 'mott:smed');
         gjor(s, 'mott:kokk');
         expect(mine(s).map((p) => p.id)).toEqual(['smed1', 'kokk1']);
@@ -555,6 +556,7 @@ describe('prøvene for dem som spilte før', () => {
                 sovet: 1,
                 drept: 90,
                 leir: 4,
+                tyver: 1,
                 'gard:solbakken': 1,
                 rom: 9,
                 'kjempe:dal': 1,

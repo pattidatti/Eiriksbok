@@ -59,7 +59,8 @@ describe('eventyret i den første timen', () => {
             ['hakke', 'ras'],
             ['skjold', 'seil'],
             ['reis', 'by'],
-            ['prover', 'teig'],
+            ['prover', 'skjote'],
+            ['skjote', 'teig'],
             ['sov', 'trollhule'],
             ['gard', 'hule'],
             ['ridedyr', 'vinge'],
@@ -91,7 +92,7 @@ describe('eventyret i den første timen', () => {
         });
         fornyMaal(langt);
         // Uten tomt får hen lov til å hente skjøtet først. Med tomt er det rett videre.
-        expect(naaMaal(langt)?.id).toBe('teig');
+        expect(naaMaal(langt)?.id).toBe('skjote');
         langt.gjort.teig = langt.gjort.skjote = 1;
         expect(naaMaal(langt)?.id).toBe('ridedyr');
     });

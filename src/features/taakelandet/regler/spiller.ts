@@ -173,10 +173,11 @@ export const MAAL: Maal[] = [
     til('seil', 'Ta seilet tilbake fra tussene', 'vaapen1', 'oy:seil', 1, 'oy:leir', ['iland']),
     til('baat', 'Gjør båten ferdig', 'tegn:baat', 'oy:baat', 1, 'oy:baat', ['iland']),
     til('reis', 'Seil til fastlandet', 'tegn:baat', 'iland', 1, 'oy:baat'),
-    // Byen og mestrene.
-    til('by', 'Gå til byen. Noen venter på deg', 'bygg:port', 'mottatt', 1, 'port'),
-    til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['kjempe:dal']),
-    til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:neste', ['kjempe:dal']),
+    // Byen og mestrene. Embla ser deg fra knausen, og det første sverdet smir du av malm du har hakket selv.
+    til('by', 'Gå mot byen. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
+    til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
+    til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
+    til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),
     til('teig', 'Velg stedet der du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
     // Den første natta ute.
     til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet']),
