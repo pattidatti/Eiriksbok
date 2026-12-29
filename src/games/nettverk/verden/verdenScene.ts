@@ -54,8 +54,10 @@ const FELT = [-400, -300, 3100, 2820];
 /** Nord males med en gang. Resten kommer når noen har fortalt eleven om en by der. */
 const NORD = [-400, -300, 3100, 1900];
 const SOR = [
-    [-400, 1810, 1400, 2820],
-    [1310, 1810, 3100, 2820],
+    [-400, 1810, 520, 2820],
+    [430, 1810, 1400, 2820],
+    [1310, 1810, 2240, 2820],
+    [2150, 1810, 3100, 2820],
 ];
 /** Byer sør for denne streken ligger så langt sør at kartet må bli større. */
 const SORGRENSE = 1640;
@@ -207,7 +209,8 @@ export class VerdenScene extends StorbyScene {
                 return;
             this.sorpaa = true;
             this.utvidFelt(SOR);
-        } else if (this.ur > this.nesteBit && this.malBit()) this.nesteBit = this.ur + 0.6;
+        } else if (this.ur > this.nesteBit && this.roligSiden > 0.3 && this.malBit())
+            this.nesteBit = this.ur + 0.5;
     }
     private nesteBit = 0;
     protected override etterBilde() {

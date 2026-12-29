@@ -2855,19 +2855,21 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         }
         const toll = g.toll(b.id);
         if (toll) {
-            c.beginPath();
-            c.roundRect(by.x - 52, by.y + 60, 104, 25, 12);
-            c.fillStyle = toll > TALL.toll[0] ? '#a01414' : '#5a3516';
-            c.fill();
-            this.tekst(
-                `toll ${Math.round(toll * 100)} %`,
-                by.x,
-                by.y + 74,
-                17,
-                '#fff8e4',
-                800,
-                '#3a1d0c'
-            );
+            const t = `toll ${Math.round(toll * 100)} %`;
+            const hoy = toll > TALL.toll[0];
+            const mal = (k: CanvasRenderingContext2D) => {
+                k.beginPath();
+                k.roundRect(-52, -14, 104, 25, 12);
+                k.fillStyle = hoy ? '#a01414' : '#5a3516';
+                k.fill();
+                this.c = k;
+                this.tekst(t, 0, 0, 17, '#fff8e4', 800, '#3a1d0c');
+                this.c = c;
+            };
+            c.save();
+            c.translate(by.x, by.y + 74);
+            bilde(c, `${t}-${hoy}`, 56, px, mal, 18);
+            c.restore();
         }
         if (g.klar(b.id) && !g.lukket(b.id)) {
             // En gullmynt med pil: her kan byen vokse

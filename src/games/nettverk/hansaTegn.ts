@@ -27,7 +27,7 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
     }
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
-        if (bilder.size > 420) {
+        if (bilder.size > 640) {
             bilder.clear();
             nyligste.clear();
         }

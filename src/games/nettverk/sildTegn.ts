@@ -1639,11 +1639,14 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
 };
 
 /** Bygget med en mørk strek rundt. `px` er skjermpiksler per enhet i bykartet. */
+/** Byggene fra sør har trær og boder som stikker lenger ut. */
+const erSorvarebygg = (slag: Byggslag) => slag in SORBYGG;
+
 export function tegnBygg(c: C, slag: Byggslag, px: number, k = 2.9, trinn = 3) {
     bilde(
         c,
         `bygg-${slag}-${k}${slag === 'katedral' ? trinn : ''}`,
-        (slag === 'katedral' ? 52 : 36) * k,
+        (slag === 'katedral' ? 52 : erSorvarebygg(slag) ? 46 : 36) * k,
         px,
         (g) => {
             g.scale(k, k);
