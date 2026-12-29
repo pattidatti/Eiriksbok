@@ -328,7 +328,7 @@ export class Dyrene {
                 if (natt && slag === 'fugl') continue;
                 if (slag === 'krabbe' && bakke(px, pz) > 5) continue;
                 const n = fra + Math.floor(u() * (til - fra + 1));
-                if (this.dyr.length + n > (this.hoy ? 52 : 22)) continue;
+                if (this.dyr.length + n > (this.hoy ? 52 : 21)) continue;
                 for (let k = 0; k < n; k++) {
                     const v = u() * TAU,
                         d = 1 + u() * (slag === 'hind' ? 11 : 4),

@@ -161,11 +161,11 @@ const folgeren: Scene['lag'] = (r) => {
             if (fase !== 'oyne') return;
             for (const o of oyne) {
                 const [x, z] = rundt(v0 + o.v, o.d),
-                    y = bakke(x, z) + 1.05,
+                    y = bakke(x, z) + 1.3,
                     b = Math.sin(r.tid * 1.3 + o.blunk) > 0.96 ? 0 : o.vis,
                     w = v0 + o.v;
-                for (const e of [-0.14, 0.14]) {
-                    r.l.glo.legg(x + Math.cos(w) * e, y, z - Math.sin(w) * e, 0.17, GUL, b, {
+                for (const e of [-0.19, 0.19]) {
+                    r.l.glo.legg(x + Math.cos(w) * e, y, z - Math.sin(w) * e, 0.25, GUL, b, {
                         glo: 1,
                     });
                     r.l.glo.legg(x + Math.cos(w) * e, y, z - Math.sin(w) * e, 0.5, GUL, b * 0.35, {

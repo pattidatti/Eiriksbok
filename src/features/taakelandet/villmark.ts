@@ -6,6 +6,7 @@
 //   regler/biter.ts, scene/biter.ts       små funn tett i tett
 //   scene/smaadyr.ts                      frosker, ekorn, pinnsvin og ryper
 //   regler/veifolk.ts, scene/veifolk.ts   de som jobber langs veien, og bålene deres om natta
+//   scene/morket.ts                       øynene og ulinga om natta
 //   villyd.ts                             lydene, laget i nettleseren
 //
 // Sammen med andre: de store går etter klokka i verden, så alle ser dem på samme sted uten at noe sendes.
@@ -13,12 +14,14 @@
 
 import * as T from 'three';
 import { SETT, funnRundt, harGjort } from './regler/funn';
+import { farlighet } from './regler/regissor';
 import { bakke } from './regler/kart';
 import { lyd } from './lyd';
 import { Biter } from './scene/biter';
 import { felles } from './scene/bygg';
 import type { Ildsted } from './scene/ild';
 import { Kjemper } from './scene/kjemper';
+import { Morket } from './scene/morket';
 import { Rekvisitter } from './scene/rekvisitter';
 import { Smaadyr } from './scene/smaadyr';
 import { Veifolk } from './scene/veifolk';
@@ -35,6 +38,7 @@ export class Villmark {
     readonly biter: Biter;
     readonly smaadyr: Smaadyr;
     readonly veifolk: Veifolk;
+    private morket: Morket;
     private ting: Rekvisitter;
     private s: Spill;
     /** Lyset som flyr foran deg mot noe du ikke har funnet. */
@@ -48,6 +52,7 @@ export class Villmark {
         this.biter = new Biter(s, this.ting);
         this.smaadyr = new Smaadyr(s);
         this.veifolk = new Veifolk(s);
+        this.morket = new Morket(s);
         this.leder.faste = () => [...this.veifolk.baal, ...this.biter.baal];
         this.biter.visVei = this.leder.visVei = (x, y, z) => this.visVei(x, y, z);
         this.kjemper.letter = (x, y, z, n) => s.funn.dyr.letterFra(x, y, z, n);
@@ -69,6 +74,11 @@ export class Villmark {
             this.biter.steg(dt);
             this.smaadyr.steg(dt);
             this.veifolk.steg(dt);
+            this.morket.steg(
+                dt,
+                farlighet(this.leder.situasjon()),
+                this.leder.naa?.k.id === 'folgeren' || !this.s.sp.gjort.skjote
+            );
         }
         const v = this.veilys,
             j = this.s.jeg;
@@ -111,6 +121,7 @@ export class Villmark {
     ekstra() {
         this.biter.tegn(this.leder.glo);
         this.veifolk.tegn(this.ting, this.leder.glo);
+        this.morket.tegn(this.leder.glo);
         const v = this.veilys,
             t = felles.tid.value;
         if (!v) return;

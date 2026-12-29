@@ -68,7 +68,7 @@ export class Veifolk {
     private finn() {
         const { s } = this,
             { x, z } = s.jeg,
-            langt = s.hoy ? 105 : 72;
+            langt = s.hoy ? 105 : 64;
         this.her = this.her.filter((h) => {
             if (Math.hypot(h.p.x - x, h.p.z - z) < langt + 18) return true;
             for (const d of h.sau) s.funn.dyr.fjern(d);

@@ -83,7 +83,7 @@ export class Biter {
         const { s } = this,
             { x, z } = s.jeg,
             for_ = new Set(this.naere.map((b) => b.id));
-        this.naere = biterRundt(x, z, s.hoy ? 78 : 54).filter(
+        this.naere = biterRundt(x, z, s.hoy ? 78 : 44).filter(
             (b) =>
                 for_.has(b.id) ||
                 !s.samfunn.alleTeiger.some(

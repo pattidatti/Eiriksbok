@@ -81,7 +81,7 @@ export class Smaadyr {
     private finn() {
         const { s } = this,
             { x, z } = s.jeg,
-            langt = s.hoy ? 66 : 42,
+            langt = s.hoy ? 66 : 36,
             natt = felles.natt.value,
             her = new Set(this.liste.map((d) => d.rute));
         this.liste = this.liste.filter(

@@ -318,7 +318,7 @@ export class Leder {
     visVei: (x: number, y: number, z: number) => string | null = () => null;
     /** En tynn røykstripe som synes over trærne. */
     roykfra(x: number, y: number, z: number, v: number, t: number) {
-        const n = 13;
+        const n = this.s.hoy ? 13 : 6;
         for (let k = 0; k < n; k++) {
             const f = (t * 0.055 + k / n) % 1;
             this.royk.legg(
