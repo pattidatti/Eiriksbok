@@ -476,6 +476,8 @@ export class Natur {
     private gressUte: Mange;
     private blomst: Mange;
     private smaa: Record<Smaa, Mange>;
+    /** Enklere blomster fra 12 meter og utover. På svake maskiner er alle enkle. */
+    private blomstMidt: Mange | null = null;
     private blomstUte: Mange;
     private flekker: Flekker;
     private blomstruter = new Map<string, { m: Float32Array; c: Float32Array }>();
@@ -530,6 +532,7 @@ export class Natur {
         this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false);
         this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false);
         this.blomst = new Mange(til, mod.blomst(hoy), 900, gs, false);
+        if (hoy) this.blomstMidt = new Mange(til, mod.blomst(false), 900, gs, false);
         const blomstUt = hoy ? 185 : 125,
             fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt, ut);
         this.stoffer.push(fs);
@@ -542,6 +545,7 @@ export class Natur {
         );
         this.blomstUte.m.name = 'blomstUte';
         this.flekker = new Flekker(til, hoy ? 1400 : 700, hoy ? 190 : 125);
+        if (this.blomstMidt) this.blomstMidt.m.receiveShadow = true;
         this.gress.m.receiveShadow =
             this.gressUte.m.receiveShadow =
             this.blomst.m.receiveShadow =
@@ -944,7 +948,9 @@ export class Natur {
         };
         fyll(this.gress, 'm', 'c', (n) => n);
         fyll(this.gressUte, 'm', 'c', (n) => !n);
-        fyll(this.blomst, 'b', 'bc', () => true);
+        const midt = this.blomstMidt;
+        fyll(this.blomst, 'b', 'bc', (n) => n || !midt);
+        if (midt) fyll(midt, 'b', 'bc', (n) => !n);
         for (const s of SMAA) {
             const m = this.smaa[s];
             m.tom();
@@ -1118,6 +1124,7 @@ export class Natur {
             this.gress,
             this.gressUte,
             this.blomst,
+            this.blomstMidt,
             this.blomstUte,
             ...Object.values(this.smaa),
         ])
