@@ -17,7 +17,7 @@ import {
 } from './lagring';
 import { Nett, kobleTil, type Kontakt } from './nett/nett';
 import { stoppLyd } from './lyd';
-import { fyllVedForsteTrykk, holdVaaken } from './telefon';
+import { fyllVedForsteTrykk, holdVaaken, morkRamme } from './telefon';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
 import { ikoner } from './scene/ikoner';
@@ -88,7 +88,7 @@ export function TaakelandetPage() {
         return () => setHideHeader(false);
     }, [setHideHeader]);
     useEffect(() => {
-        const slipp = [holdVaaken(), fyllVedForsteTrykk(side.current!)];
+        const slipp = [morkRamme(), holdVaaken(), fyllVedForsteTrykk(side.current!)];
         return () => slipp.forEach((f) => f());
     }, []);
     useEffect(() => {
