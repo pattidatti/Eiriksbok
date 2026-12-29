@@ -85,7 +85,6 @@ import {
     REDSKAP,
     TING,
     UTSTYRNAVN,
-    VAAPEN,
     antall,
     harTil,
     lag,
@@ -1174,20 +1173,19 @@ export class Spill {
                   : u.vaapen
                     ? 'klubbe'
                     : null;
-        j.metall.set(
-            r === 'oks'
-                ? REDSKAP[u.oks].metall
-                : r === 'hakke'
-                  ? REDSKAP[u.hakke].metall
-                  : u.vaapen > 1
-                    ? VAAPEN[u.vaapen].metall
-                    : '#ffffff'
-        );
         lyd('sving', 0.8);
         if (this.nett?.naer)
             this.nett.si(['s', j.kombo, r === 'oks' ? 1 : r === 'hakke' ? 2 : 0], true);
         if (this.slagpaa !== 'ting')
-            this.effekter.slagbue(j.x, j.y + 0.95, j.z, j.vilR, j.kombo === 3 ? 2.5 : 2.1, j.kombo);
+            this.effekter.slagbue(
+                j.x,
+                j.y + 0.95,
+                j.z,
+                j.vilR,
+                j.kombo === 3 ? 2.5 : 2.1,
+                j.kombo,
+                u.vaapen
+            );
     }
     /** Det du kan hogge eller plukke der du står. Slaget, musa og tegnet på knappen spør alle her, så
      * knappen aldri lover noe som ikke skjer. */
@@ -1230,7 +1228,8 @@ export class Spill {
             // Rett etter en rull sitter slaget ekstra godt.
             ekstra = this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 2 : 1,
             hendt: Treff[] = [];
-        if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4);
+        if (rundt)
+            this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4, this.sp.utstyr.vaapen);
         let n = 0,
             tyngst = 0;
         for (const k of this.fiender.liste) {

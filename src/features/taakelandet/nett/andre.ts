@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { klem, vinkel } from '../regler/tall';
-import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
+import { KRUKKER, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
 import type { Spill } from '../spill';
 import { FLAGG, lesVend, type Folkdata } from './pakker';
@@ -140,8 +140,10 @@ export class Andre {
                     : a.utstyr.vaapen
                       ? 'klubbe'
                       : null;
-        a.f.metall.set(VAAPEN[a.utstyr.vaapen].metall);
-        if (!holder) this.s.effekter.slagbue(a.f.x, a.f.y + 0.95, a.f.z, a.f.r, 2.1, kombo);
+        if (!holder) {
+            const { x, y, z, r } = a.f;
+            this.s.effekter.slagbue(x, y + 0.95, z, r, 2.1, kombo, a.utstyr.vaapen);
+        }
         if (holder === 1) this.s.samspill.andreHugg(a);
         lyd('sving', 0.4 * this.naerhet(a));
     }

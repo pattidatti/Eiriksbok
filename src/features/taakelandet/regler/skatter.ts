@@ -178,7 +178,8 @@ export const gi = (s: Eier, id: string): Skatteting | null => {
 export const antallSkatter = (s: Eier) => SKATTER.filter((q) => har(s, q.id)).length;
 
 /* ---------- det eleven har på seg ---------- */
-export type Paa = Record<PaaSpor, number>;
+/** `bar` er 1 når eleven har valgt å gjemme hjelmen. Den ligger sist, så eldre utgaver ser hjelmen som før. */
+export type Paa = Record<PaaSpor, number> & { bar?: number };
 export const lesPaa = (n: number | undefined): Paa => {
     let r = Number.isSafeInteger(n) && n! > 0 ? n! : 0;
     const ut = {} as Paa;
@@ -186,6 +187,7 @@ export const lesPaa = (n: number | undefined): Paa => {
         ut[k] = r % PLASS[k];
         r = Math.floor(r / PLASS[k]);
     }
+    if (r % 2) ut.bar = 1;
     return ut;
 };
 export const pakkPaa = (p: Paa) => {
@@ -195,7 +197,7 @@ export const pakkPaa = (p: Paa) => {
         n += p[k] * g;
         g *= PLASS[k];
     }
-    return n;
+    return p.bar ? n + g : n;
 };
 const kanBrukes = (q: Skatteting): q is Skatteting & { spor: PaaSpor } =>
     (PAA as readonly string[]).includes(q.spor);

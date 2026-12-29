@@ -94,9 +94,9 @@ export class Bygg {
                               (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3
                           )
                         : farge;
-                tint =
-                    f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : f[0] === '~' ? TYNT : 0;
-                if (tint > 0 || tint === -2) f = f.slice(1);
+                const merke = MERKE[f[0]] ?? 0;
+                tint = f === GLO ? -1 : merke;
+                if (merke) f = f.slice(1);
                 F.set(f);
                 if (tint >= 0) F.multiplyScalar(ulik);
             }
@@ -213,6 +213,21 @@ export const ny = () => new Bygg();
 
 /** «~» foran fargen er tynt tøy som lyset slipper gjennom. Bare stoffet til samlingen bruker det. */
 export const TYNT = 0.01;
+/**
+ * «%» er blankt metall, «$» er stjernemetall som glitrer, og «&» gløder hele døgnet. Bare stoffet til
+ * samlingen og utstyret bruker dem.
+ */
+export const BLANK = 0.02,
+    STJERNE = 0.03,
+    GLOR = -3;
+const MERKE: Record<string, number> = {
+    '!': 1,
+    '*': -2,
+    '~': TYNT,
+    '%': BLANK,
+    $: STJERNE,
+    '&': GLOR,
+};
 /** Vinduer og lykter med denne fargen lyser når det blir natt. */
 export const GLO = '#ffd777';
 

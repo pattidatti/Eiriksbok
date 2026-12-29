@@ -110,13 +110,14 @@ export type Utstyr = {
 export const TOMT: Utstyr = { vaapen: 0, oks: 0, hakke: 0, klaer: 0, hjelm: 0, skjold: 0, sekk: 0 };
 /** Fargen på hvert trinn: metallet i sverd, økser, hjelmer og skjold. */
 export const METALL = ['#ffffff', '#8f93a5', '#e08a4e', '#c9d2e0', '#ff8a3c', '#9fe0ff'] as const;
+/** `bue` er fargen på lyset som følger våpenet når du slår. */
 export const VAAPEN = [
-    { navn: 'Bare nevene', kraft: 2.5, metall: '#ffffff' },
-    { navn: 'Klubbe', kraft: 6, metall: '#a87443' },
-    { navn: 'Kobbersverd', kraft: 8, metall: METALL[2] },
-    { navn: 'Jernsverd', kraft: 10, metall: METALL[3] },
-    { navn: 'Glosverd', kraft: 11, metall: METALL[4] },
-    { navn: 'Stjernesverd', kraft: 12, metall: METALL[5] },
+    { navn: 'Bare nevene', kraft: 2.5, metall: '#ffffff', bue: '#e9e4f5' },
+    { navn: 'Klubbe', kraft: 6, metall: '#a87443', bue: '#f3d9a8' },
+    { navn: 'Kobbersverd', kraft: 8, metall: METALL[2], bue: '#ffa45c' },
+    { navn: 'Jernsverd', kraft: 10, metall: METALL[3], bue: '#cfe0ff' },
+    { navn: 'Glosverd', kraft: 11, metall: METALL[4], bue: '#ff6a1f' },
+    { navn: 'Stjernesverd', kraft: 12, metall: METALL[5], bue: '#6fd0ff' },
 ];
 export const REDSKAP = [
     { navn: 'ingenting', kraft: 0, metall: METALL[0] },
@@ -153,6 +154,9 @@ export const SKJOLD = [
 ];
 export const vernAv = (u: Utstyr) =>
     KLAER[u.klaer].vern + HJELM[u.hjelm].vern + SKJOLD[u.skjold].vern;
+/** Er klær, hjelm og skjold av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
+export const settet = (u: Utstyr): Trinn =>
+    u.klaer === u.hjelm && u.klaer === u.skjold ? u.klaer : 0;
 
 /* ---------- oppskrifter ---------- */
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
