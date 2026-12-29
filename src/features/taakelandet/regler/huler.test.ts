@@ -121,6 +121,11 @@ describe('porten til Haugkallen', () => {
             expect(naer, `dag ${dag}`).toBeLessThan(3.3);
             // Fra bålet til kanten av salen, i rett linje. Du løper 6 meter i sekundet.
             expect(Math.hypot(sal.x - b.x, sal.z - b.z) - sal.r, `dag ${dag}`).toBeLessThan(27);
+            // Stigen står lenger fra porten enn midten av rommet, så den ikke dekker for den.
+            const st = h.pynt.find((p) => p.slag === 'stige' && p.rom === PORTEN)!;
+            expect(Math.hypot(st.x - sal.x, st.z - sal.z), `stige ${dag}`).toBeGreaterThan(
+                Math.hypot(her.x - sal.x, her.z - sal.z)
+            );
             // Han ser deg ikke mens du spiser.
             expect(
                 Math.hypot(sal.x - b.x, sal.z - b.z) > 21 || !seerI(h, sal.x, sal.z, b.x, b.z)

@@ -34,7 +34,10 @@ const MAKS = 120,
     STASGROVT = 12,
     /** Så mange tegnes med alle detaljer samtidig, og så mange til litt enklere. */
     FINE = 8,
-    GROVE = 14;
+    GROVE = 14,
+    /** På Enkel: så mange er litt enklere, og så mange er enkle. Resten får den minste utgaven. */
+    LITEGROVE = 2,
+    LITEENKLE = 5;
 export type Haar = 'skjegg' | 'fletter' | 'kort' | 'lue' | 'hale' | 'krolle';
 export type Utseende = {
     kjole: string;
@@ -1059,6 +1062,22 @@ const trykt = (g: T.BufferGeometry) => {
     return ut;
 };
 
+/** Legger den grove formen etter den fine i samme buffer, så skyggen kan tegne den i stedet. */
+const medSkygge = (fin: T.BufferGeometry, grov: T.BufferGeometry) => {
+    const g = new T.BufferGeometry(),
+        n = fin.attributes.position.count,
+        m = grov.attributes.position.count;
+    for (const k in fin.attributes) {
+        const a = fin.attributes[k],
+            l = new Float32Array((n + m) * a.itemSize);
+        l.set(a.array);
+        l.set(grov.attributes[k].array, n * a.itemSize);
+        g.setAttribute(k, new T.BufferAttribute(l, a.itemSize));
+    }
+    g.setDrawRange(0, n);
+    return { g, skygge: () => g.setDrawRange(n, m), vanlig: () => g.setDrawRange(0, n) };
+};
+
 export class Folk {
     /** Delene som tegnes, i to utgaver: fine til dem som er nær, og grove til resten. */
     private sett_: Partial<Record<Figurdel | Hatthaar, T.InstancedMesh>>[] = [{}, {}];
@@ -1072,6 +1091,7 @@ export class Folk {
     private avstand: number[] = [];
     private fineste = Infinity;
     private groveste = Infinity;
+    private enkleste = Infinity;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Eleven selv: alltid med alle detaljer, også når kameraet trekker seg unna mens du flyr. */
@@ -1082,6 +1102,8 @@ export class Folk {
     fint = 11;
     /** Klærne og tingene til dem som har en jobb. */
     private roller: Partial<Record<string, T.InstancedMesh>> = {};
+    /** Former med både det som synes og skyggen. De hører bare til denne flokken. */
+    private egne: T.BufferGeometry[] = [];
     private til: T.Object3D;
     // Uten årer og sprekker: hud og kjole er verken tre eller stein.
     private vanlig = folkestoff({}, 0);
@@ -1110,12 +1132,23 @@ export class Folk {
                 () => figurdeler(this.naa === 1)[del],
                 () => glattdel(del)
             ),
+            skygge = (kvalitet.hoy ? SKYGGE : LITE_SKYGGE).includes(del),
+            // De som står nær, kaster den samme skyggen som de grove. Ingen ser forskjell på den.
+            par =
+                skygge && !under && !this.naa && !this.glatt
+                    ? medSkygge(g, figurdeler(true)[del])
+                    : null,
             n = new T.InstancedMesh(
-                under ? trykt(g) : g,
+                par?.g ?? (under ? trykt(g) : g),
                 k === 'kappe' || k === 'vinge' || k === 'maske' ? this.tosidig : this.vanlig,
                 to ? MAKS * 2 : MAKS
             );
-        n.castShadow = (kvalitet.hoy ? SKYGGE : LITE_SKYGGE).includes(del);
+        n.castShadow = skygge;
+        if (par) {
+            n.onBeforeShadow = par.skygge;
+            n.onAfterShadow = par.vanlig;
+            this.egne.push(par.g);
+        }
         n.receiveShadow = k !== 'oyne';
         n.frustumCulled = false;
         n.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -1193,7 +1226,8 @@ export class Folk {
         const l = this.avstand.sort((a, b) => a - b),
             grense = (n: number) => (l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity);
         this.fineste = grense(FINE);
-        this.groveste = grense(this.fint ? GROVE : 3);
+        this.groveste = grense(this.fint ? GROVE : LITEGROVE);
+        this.enkleste = this.fint ? Infinity : grense(LITEENKLE);
         l.length = 0;
         for (const n of this.alle()) {
             n.visible = n.count > 0;
@@ -1249,7 +1283,9 @@ export class Folk {
                     ? 0
                     : d < Math.min(STASGROVT, this.groveste) * (f.m.utgave < 2 ? 1.06 : 1)
                       ? 1
-                      : 2;
+                      : d < this.enkleste * (f.m.utgave < 3 ? 1.06 : 1)
+                        ? 2
+                        : 3;
             if (f === this.selv) {
                 this.naa = this.fint ? 0 : 1;
                 this.stasgrov = this.naa ? 1 : 0;
@@ -1563,6 +1599,7 @@ export class Folk {
             m.dispose();
             if (this.glatt) m.geometry.dispose();
         }
+        for (const g of this.egne) g.dispose();
         this.stas.dispose();
         this.vanlig.dispose();
         this.tosidig.dispose();
