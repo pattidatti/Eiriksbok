@@ -14,6 +14,7 @@ import {
     startKrig,
 } from './rival';
 import { type Tiltak, tiltak, utfor } from './raad';
+import { giSeg } from './slekt';
 import { Verden } from './verden';
 
 export interface Lynne {
@@ -121,6 +122,9 @@ export interface Resultat {
     kb: number;
     /** Handelshusene ved slutten: hvor mange hus de har, hvor mange som er gitt opp, og hvor mange eleven fikk bort. */
     rivalhus: number;
+    /** Lederne huset har hatt, og gangene pesten har vært innom. */
+    ledere: number;
+    pest: number;
     ute: number;
     tatt: number;
 }
@@ -142,6 +146,7 @@ export function umulig(g: Verden): string[] {
             ut.push(`kortet ${h.id} uten gratis svar`);
     }
     ut.push(...rivalfeil(g));
+    if (!g.v.slekt!.leder.lynne || !g.v.slekt!.leder.navn) ut.push('lederen mangler noe');
     if (!Number.isFinite(g.s.mark) || g.s.mark < 0) ut.push(`mark ${g.s.mark}`);
     for (const b of g.byer)
         for (const v of SILDVARER)
@@ -241,6 +246,7 @@ export function spill(
         if (farlig && l.treg < 5) g.kjopVakt(farlig.id);
         if (Math.floor(g.s.tid / 21) !== Math.floor((g.s.tid - l.treg) / 21)) {
             if (l.rival) motRivalene(g, l.rival);
+            if (l.navn === 'byggeren') giSeg(g);
             if (l.hjelpere)
                 for (const r of REGIONER)
                     if (kanAnsette(g, r.id) && ansett(g, r.id)) giOrdre(g, r.id, 'alt');
@@ -270,6 +276,8 @@ export function spill(
         stille: Math.round((stille / 84) * 10) / 10,
         startAar: Math.round(startAar * 10) / 10,
         feil: [...feil],
+        ledere: g.v.slekt!.tidligere.length + 1,
+        pest: g.v.pest!.ganger,
         rivalhus: g.v.rivaler!.hus.reduce((n, r) => n + r.hus.length, 0),
         ute: g.v.rivaler!.ute.length,
         tatt: g.v.rivaler!.tatt,

@@ -4,13 +4,13 @@ import {
     ArrowUp,
     Award,
     Ban,
+    Bell,
     Check,
     Coins,
     Compass,
     Crown,
     Flame,
     Gift,
-    House,
     type LucideIcon,
     Mail,
     Snowflake,
@@ -25,7 +25,7 @@ import type { SildHud } from '../sildScene';
 import { malVogn } from '../sildTegn';
 import { Vareikon } from '../Vareikon';
 import { VERDENSAAR } from './data';
-import type { Ambisjonskort, VerdenHud } from './hud';
+import type { Ambisjonskort, Slektning as Slektsperson, VerdenHud } from './hud';
 import type { VerdenScene } from './verdenScene';
 
 // Kortene som bare finnes i den åpne verdenen: ambisjonene, hendelsene, ryktene og handelshuset.
@@ -37,6 +37,7 @@ type Hent = () => VerdenScene | null;
 const IKON: Record<string, [LucideIcon, string]> = {
     brann: [Flame, '#b3301e'],
     brev: [Mail, '#8a5510'],
+    klokke: [Bell, '#3a2a48'],
     is: [Snowflake, '#2f6f92'],
     kompass: [Compass, '#1d6a5a'],
     krone: [Crown, '#a8720a'],
@@ -70,7 +71,7 @@ function Farkostbilde({ slag, str }: { slag: string; str: number }) {
 export function Bilde({ id, str }: { id: string; str: number }) {
     if ((SILDVARER as string[]).includes(id)) return <Vareikon vare={id as SildVare} str={str} />;
     if (id in BYGG) return <Vareikon bygg={id as Byggslag} str={str} />;
-    if (/^[rf]-/.test(id)) return <Ansikt id={id} str={str} />;
+    if (/^[rfs]-/.test(id)) return <Ansikt id={id} str={str} />;
     if (id === 'skip' || id === 'vogn') return <Farkostbilde slag={id} str={str} />;
     const [Ikon, farge] = IKON[id] ?? IKON.kompass;
     return (
@@ -150,7 +151,7 @@ export function Ambisjon({ a, scene }: { a: NonNullable<VerdenHud['ambisjon']>; 
         >
             <span className="flex items-center justify-between gap-2">
                 <span
-                    className={`nv-tittel truncate leading-tight ${smal ? 'text-lg' : a.tittel.length > 11 ? 'text-xl' : 'text-2xl'}`}
+                    className={`nv-tittel truncate leading-tight ${smal ? 'text-lg' : a.tittel.length > 14 ? 'text-lg' : a.tittel.length > 11 ? 'text-xl' : 'text-2xl'}`}
                 >
                     {a.tittel}
                 </span>
@@ -245,7 +246,8 @@ export function Hendelse({ k, scene }: { k: NonNullable<VerdenHud['kort']>; scen
                         onClick={() => scene()?.svarHendelse(i)}
                         className={`flex items-center justify-between gap-3 rounded-2xl border-2 border-[#8a6535] px-4 py-2 text-left [@media(max-height:460px)]:py-1 ${FOKUS} ${v.kan ? 'bg-[#fffaf0] transition-transform hover:translate-x-1' : 'bg-[#dcc696]'}`}
                     >
-                        <span>
+                        {v.ansikt && <Bilde id={v.ansikt} str={innerHeight < 460 ? 34 : 46} />}
+                        <span className="flex-1">
                             <span className="block text-lg font-extrabold leading-tight">
                                 {v.knapp}
                             </span>
@@ -322,8 +324,13 @@ export function Husknapp({ v, scene }: { v: VerdenHud; scene: Hent }) {
             className={`nv-papir w-[236px] rounded-2xl px-4 py-2 text-left hover:brightness-105 ${FOKUS}`}
         >
             <span className="flex items-center gap-2 text-base font-extrabold leading-tight">
-                <House size={18} className="shrink-0 text-[#b9770a]" aria-hidden />
-                <span className="flex-1">{v.grad}</span>
+                <Bilde id={v.slekt.leder.ansikt} str={40} />
+                <span className="min-w-0 flex-1">
+                    <span className="block truncate">
+                        {v.slekt.leder.navn} {v.slekt.navn}
+                    </span>
+                    <span className="block text-sm font-bold">{v.grad}</span>
+                </span>
             </span>
             <Omdomme v={v} />
             <span className="mt-1 block text-sm font-bold tabular-nums">
@@ -511,14 +518,15 @@ export function Prisliste({
     );
 }
 
-type Fane = 'huset' | 'andre' | 'hjelpere';
+type Fane = 'huset' | 'slekta' | 'andre' | 'hjelpere';
 /** Siden om handelshuset: det eleven har oppnådd, de andre handelshusene, og hjelperne. */
 export function Handelshus({ v, mark, scene }: { v: VerdenHud; mark: number; scene: Hent }) {
     const [fane, setFane] = useState<Fane>('huset');
     const smal = erSmal();
     const faner: [Fane, string][] = [
         ['huset', smal ? 'Ditt hus' : 'Handelshuset ditt'],
-        ['andre', `De andre (${v.rivaler.length})`],
+        ['slekta', smal ? 'Slekta' : 'Slekta di'],
+        ['andre', smal ? 'De andre' : `De andre (${v.rivaler.length})`],
         ['hjelpere', 'Hjelpere'],
     ];
     return (
@@ -557,6 +565,8 @@ export function Handelshus({ v, mark, scene }: { v: VerdenHud; mark: number; sce
             </div>
             {fane === 'huset' ? (
                 <Husfane v={v} scene={scene} />
+            ) : fane === 'slekta' ? (
+                <Slektsfane s={v.slekt} scene={scene} />
             ) : fane === 'andre' ? (
                 <Rivalfane v={v} mark={mark} scene={scene} />
             ) : (
@@ -640,6 +650,97 @@ function Husfane({ v, scene }: { v: VerdenHud; scene: Hent }) {
                     <p className="text-base font-bold leading-snug">
                         Her skrives det viktigste som skjer.
                     </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function Slektning({ p, rolle, str = 56 }: { p: Slektsperson; rolle: string; str?: number }) {
+    return (
+        <div className="flex items-center gap-3">
+            <Bilde id={p.ansikt} str={str} />
+            <div className="min-w-0 flex-1">
+                <div className={`nv-tittel leading-none ${str > 60 ? 'text-3xl' : 'text-xl'}`}>
+                    {p.navn}
+                </div>
+                <div className="text-base font-extrabold leading-tight">
+                    {rolle}, {p.alder ? `${p.alder} år` : 'født i år'}
+                </div>
+                {p.lynne && (
+                    <div className="text-sm font-bold leading-snug">
+                        <span className="text-[#17653a]">{p.lynne}:</span> {p.evne}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+function Slektsfane({ s, scene }: { s: VerdenHud['slekt']; scene: Hent }) {
+    const kort = 'rounded-2xl border-2 border-[#8a6535] bg-[#fffaf0] p-3';
+    return (
+        <div className="mt-3 grid gap-x-6 gap-y-3 md:grid-cols-2">
+            <div className="flex flex-col gap-3">
+                <h3 className="text-lg font-extrabold">Familien {s.navn}</h3>
+                <div className={kort}>
+                    <Slektning
+                        p={s.leder}
+                        rolle={s.aar ? `Har ledet huset i ${s.aar} år` : 'Ny leder'}
+                        str={76}
+                    />
+                    {s.kanGi && (
+                        <button
+                            type="button"
+                            onClick={() => scene()?.giSeg()}
+                            className={`mt-2 w-full rounded-full border-2 border-[#8a6535] px-3 py-1.5 text-base font-extrabold hover:bg-[#e6cf9f] ${FOKUS}`}
+                        >
+                            La en ny leder ta over
+                        </button>
+                    )}
+                </div>
+                {s.make ? (
+                    <div className={kort}>
+                        <Slektning p={s.make} rolle="Gift med lederen" />
+                    </div>
+                ) : (
+                    <p className="text-base font-bold leading-snug">
+                        {s.leder.navn} er ikke gift. Uten barn tar en niese eller nevø over en dag.
+                    </p>
+                )}
+            </div>
+            <div className="flex flex-col gap-3">
+                <h3 className="text-lg font-extrabold">Barna</h3>
+                {s.barn.length ? (
+                    s.barn.map((b) => (
+                        <div key={b.navn} className={kort}>
+                            <Slektning
+                                p={b}
+                                rolle={b.lynne ? 'Har vært i lære' : 'Leker på kaia'}
+                            />
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-base font-bold leading-snug">
+                        Ingen barn ennå. Når de blir elleve, velger du hva de skal lære.
+                    </p>
+                )}
+                {s.tidligere.length > 0 && (
+                    <>
+                        <h3 className="text-lg font-extrabold">De som ledet huset før</h3>
+                        <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                            {s.tidligere.map((p) => (
+                                <li key={p.fra} className="flex items-center gap-2">
+                                    <Bilde id={p.ansikt} str={40} />
+                                    <span className="text-base font-extrabold leading-tight">
+                                        {p.navn}
+                                        <span className="block text-sm font-bold tabular-nums">
+                                            {p.fra} til {p.til}
+                                        </span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
                 )}
             </div>
         </div>

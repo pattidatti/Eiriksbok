@@ -41,7 +41,10 @@ import {
     startKrig,
     vilAvtale,
 } from './rival';
+import { erSyk } from './pest';
 import { hendelse, sagt } from './regi';
+import { alder, ansiktet, giSeg, kanGiSeg, trekk } from './slekt';
+import type { Person } from './tilstand';
 import { iSetning, STORBYER, verkdef, type Verkslag } from './storby';
 import { StorbyScene } from './storbyScene';
 import { Verden, VTALL } from './verden';
@@ -331,8 +334,48 @@ export class VerdenScene extends StorbyScene {
             this.tekst('?', 0, 2, 34, '#7a3412', 800, '#fff3d6');
             c.restore();
         }
+        this.sykebyer();
         this.hendelsesmerke();
         c.globalAlpha = alfa;
+    }
+    /** Mørk dis over byene som har pest, og et svart flagg. */
+    private sykebyer() {
+        const { c, spill: g } = this;
+        for (const id of Object.keys(g.v.pest!.syk)) {
+            if (this.by === id && this.innMaal) continue;
+            const b = g.kart.by(id);
+            const st = Math.max(0.7, this.krymp);
+            c.save();
+            c.translate(b.x, b.y);
+            c.scale(st, st);
+            const pust = this.rolig ? 0 : Math.sin(this.ur * 0.8 + b.x) * 4;
+            const dis = c.createRadialGradient(0, -8, 8, 0, -8, 62 + pust);
+            dis.addColorStop(0, 'rgba(38,24,48,.55)');
+            dis.addColorStop(0.55, 'rgba(38,24,48,.3)');
+            dis.addColorStop(1, 'rgba(38,24,48,0)');
+            c.fillStyle = dis;
+            c.fillRect(-70, -78, 140, 140);
+            const vei = this.rolig ? 0 : Math.sin(this.ur * 2.2 + b.y);
+            c.beginPath();
+            c.moveTo(-24, -14);
+            c.lineTo(-24, -52);
+            c.strokeStyle = '#2a1a12';
+            c.lineWidth = 3;
+            c.lineCap = 'round';
+            c.stroke();
+            c.beginPath();
+            c.moveTo(-24, -52);
+            c.quadraticCurveTo(-13, -56 + vei * 2, -2, -50 + vei * 2);
+            c.lineTo(-2, -35 + vei * 2);
+            c.quadraticCurveTo(-13, -41 + vei * 2, -24, -37);
+            c.closePath();
+            c.fillStyle = '#241726';
+            c.fill();
+            c.strokeStyle = '#fff3d6';
+            c.lineWidth = 1.6;
+            c.stroke();
+            c.restore();
+        }
     }
     /** Et skilt over stedet der hendelsen virker. */
     private hendelsesmerke() {
@@ -631,6 +674,27 @@ export class VerdenScene extends StorbyScene {
                     this.lyd.spill('fan_koblet');
                     this.lagre(g.s);
                     break;
+                case 'syk':
+                    if (g.v.pest!.hatt.length > 1)
+                        this.si(`Pesten har nådd ${b!.navn}. Folk holder seg inne.`, 5);
+                    this.lyd.spill('fan_trist', 0.6, side);
+                    this.lagre(g.s);
+                    break;
+                case 'frisk':
+                    this.si(`${b!.navn} er kvitt pesten. Men mange hus står tomme.`, 5);
+                    break;
+                case 'pest-over':
+                    this.si('Pesten er over. Folk åpner dørene og går ut i sola igjen.', 7);
+                    this.lyd.spill('fan_kapittel', 0.7);
+                    this.lagre(g.s);
+                    break;
+                case 'fodt':
+                    this.si(
+                        `Et barn er født i handelshuset! ${h.tekst} skriker så hele kaia hører det.`,
+                        6
+                    );
+                    this.lyd.spill('fan_brev');
+                    break;
                 case 'uten-lonn':
                     this.si(
                         `Det var ikke nok penger til lønn. ${region(h.tekst!).hvem} tar fri.`,
@@ -744,6 +808,11 @@ export class VerdenScene extends StorbyScene {
         if (hva === 'kjop') this.tomt = null;
         this.hudTid = 0;
     }
+    /** Lederen gir nøklene videre. Kortet med arvingene kommer med en gang. */
+    giSeg() {
+        if (!giSeg(this.spill)) return this.nei();
+        this.hus(false);
+    }
     gave(id: string) {
         if (!gave(this.spill, id)) return this.nei();
         this.hudTid = 0;
@@ -774,6 +843,7 @@ export class VerdenScene extends StorbyScene {
     override gaaInn(id: string) {
         this.speidkort = null;
         super.gaaInn(id);
+        if (erSyk(this.spill, id)) this.si('Pesten er i byen. Folk holder seg inne.', 5);
     }
 
     // --- Det skjermen viser ----------------------------------------------------------------
@@ -827,9 +897,10 @@ export class VerdenScene extends StorbyScene {
                 valg: hendelse(kort.id).valg.map((x) => {
                     const pris = g.valgpris(x.koster);
                     return {
-                        knapp: x.knapp,
+                        knapp: sagt(x.knapp, kort),
                         hjelp: typeof x.hjelp === 'string' ? x.hjelp : x.hjelp(g, kort),
                         pris,
+                        ansikt: x.ansikt?.(g, kort),
                         kan: g.s.mark >= pris && (!x.kan || x.kan(g, kort)),
                     };
                 }),
@@ -844,6 +915,7 @@ export class VerdenScene extends StorbyScene {
             speid: id ? this.speidhud(id) : null,
             verk: this.verkhud(),
             ...this.rivalhud(),
+            slekt: this.slektshud(),
             byer: [g.byer.length, Object.keys(VERDENSBYER).length],
             omdomme: Math.round(g.v.omdomme),
             grad: VTALL.grader[g.grad][1],
@@ -858,6 +930,31 @@ export class VerdenScene extends StorbyScene {
             logg: g.v.logg,
             hus: this.visHus,
             pris: this.prishud(),
+        };
+    }
+    private slektning = (p: Person) => ({
+        navn: p.navn,
+        ansikt: ansiktet(this.spill, p),
+        alder: alder(this.spill, p),
+        lynne: p.lynne ? trekk(p.lynne).navn : null,
+        evne: p.lynne ? trekk(p.lynne).evne : null,
+    });
+    private slektshud(): VerdenHud['slekt'] {
+        const g = this.spill;
+        const s = g.v.slekt!;
+        return {
+            navn: s.etternavn,
+            leder: this.slektning(s.leder),
+            aar: g.aar - s.fra,
+            make: s.make && this.slektning(s.make),
+            barn: this.visHus ? s.barn.map(this.slektning) : [],
+            tidligere: s.tidligere.map((p) => ({
+                navn: p.navn,
+                ansikt: `s-${p.fro}-${p.k ? 'k' : 'm'}-g`,
+                fra: VERDENSAAR + p.fra,
+                til: VERDENSAAR + p.til,
+            })),
+            kanGi: kanGiSeg(g),
         };
     }
     private rivalhud(): Pick<VerdenHud, 'rival' | 'rivaler' | 'regioner' | 'ledig'> {

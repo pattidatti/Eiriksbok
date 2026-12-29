@@ -21,6 +21,10 @@ export interface Paagaar {
     farvann?: string;
     /** Handelshuset det gjelder. */
     hus?: string;
+    /** Menneskene i slekta det gjelder, det et barn kan lære, og portrettet på kortet. */
+    folk?: Person[];
+    trekk?: string[];
+    ansikt?: string;
     /** Tida hendelsen begynte og slutter. */
     fra: number;
     til: number;
@@ -28,6 +32,31 @@ export interface Paagaar {
     valg?: number;
     /** Gikk det eleven våget, bra? */
     vant?: boolean;
+}
+export interface Person {
+    navn: string;
+    /** Er det en kvinne? */
+    k: boolean;
+    /** Året i spillet personen ble født. Det er negativt for den som er født før 1340. */
+    fodt: number;
+    /** Tallet ansiktet tegnes ut fra. */
+    fro: number;
+    /** Det personen er god til (slekt.ts). Barn har det ikke før de har vært i lære. */
+    lynne?: string;
+}
+/** Familien som eier handelshuset. */
+export interface Slekt {
+    etternavn: string;
+    leder: Person;
+    /** Året lederen tok over. */
+    fra: number;
+    make: Person | null;
+    barn: Person[];
+    tidligere: (Person & { fra: number; til: number })[];
+    /** Året det tidligst kan bli bryllup. */
+    fri: number;
+    /** Lederen er død eller vil gi seg, og noen må ta over. */
+    slutt?: 'dod' | 'gir';
 }
 /** Et hus en rival eier i en by. */
 export interface Rivalhus {
@@ -97,6 +126,17 @@ export interface Verdensstat {
         neste: number;
     };
     faktorer?: FaktorSt[];
+    slekt?: Slekt;
+    pest?: {
+        /** Året den kommer neste gang, og hvor mange ganger den har vært her. */
+        neste: number;
+        ganger: number;
+        /** Byene som er syke, og de som mangler folk etterpå, med tida det går over. */
+        syk: Record<string, number>;
+        etter: Record<string, number>;
+        /** Byene som er rammet denne gangen. */
+        hatt: string[];
+    };
     /** Hoppet eleven over starten? */
     hoppet?: true;
 }

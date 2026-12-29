@@ -402,3 +402,19 @@ bykartene (`byPlaner.ts`).
 - **Eleven kan** kjøpe huset, lage en avtale på tre år eller starte en krig om prisene. Et hus som gir opp, kan komme igjen senere.
 - **Hjelperne** bruker rådgiveren (`tiltak()` i `raad.ts`) for sin region, og høyst en femdel av pengene på én ting.
 - **Nytt handelshus:** ett innslag i `HUSENE` og ett ansikt `r-<id>` i `folkTegn.ts`. Alle hendelsene virker da med en gang.
+
+### Slekta og pesten (etappe 4)
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `slekt.ts` | Lederen, ektefellen, barna og arven. `TREKK` er det hver av dem kan være god til |
+| `slektregi.ts` | Kortene for bryllup, læretid og arv |
+| `pest.ts` | Pesten: når den kommer, hvordan den går fra by til by, og kortet |
+
+- **Tida:** lederen er 28 år når spillet begynner. Etter 45 kan eleven gi nøklene videre selv. Etter 54 kan lederen dø ved nyttår.
+- **Arven** gir alltid tre å velge mellom: voksne barn, så ektefellen, så en niese eller nevø. Ingen kan stå uten arving.
+- **Pesten** kommer første gang i 1349 og følger veiene eleven har laget. Holdes skipene igjen, når den færre byer. En syk by
+  arbeider sakte. Etterpå mangler den folk i noen år, så arbeidet går litt saktere, men folk betaler mer.
+- **Kort som må komme** (arv, pest, nytt handelshus, læretid, bryllup) står i rekkefølge øverst i `nesteHendelse`. Alt annet er
+  tilfeldig. Det er alltid minst et år mellom to kort, bortsett fra når eleven selv ber om en ny leder.
+- **Portrettene** i slekta lages av et tall: `s-<tall>-<k|m>-<b|v|g>` i `folkTegn.ts`.

@@ -31,7 +31,9 @@ import {
 } from './data';
 import { hendelse, nesteHendelse, sagt } from './regi';
 import { faktorene, lonning } from './faktor';
+import { nyPest, pesten, pestvirkning } from './pest';
 import { nyeRivaler, rivalene } from './rival';
+import { nySlekt, slektsaar, slektsvirkning } from './slekt';
 import {
     passer,
     stedfaktor,
@@ -170,6 +172,10 @@ export class Verden extends Sild {
         for (const b of this.byer) this.tilStorby(b);
         this.v.rivaler ??= nyeRivaler();
         this.v.faktorer ??= [];
+        this.v.pest ??= nyPest();
+        // I en gammel lagring er det for sent til at den første pesten kan komme på dagen
+        if (lagret && !this.v.slekt) this.v.pest.neste = Math.max(this.v.pest.neste, this.aar + 2);
+        this.v.slekt ??= nySlekt(this);
     }
     /** En by fra en eldre lagring får plass til alt det nye, og beholder alt den hadde. */
     private tilStorby(b: BySt) {
@@ -434,6 +440,9 @@ export class Verden extends Sild {
 
     /** Regnes ut på nytt når en ambisjon er nådd, eller en hendelse kommer eller går. */
     private virkninger: Virkning[] | null = null;
+    regnPaaNytt() {
+        this.virkninger = null;
+    }
     /** Alt som virker på reglene nå: ambisjonene eleven har nådd, og hendelsen som er i gang. */
     get virkning(): Virkning[] {
         if (!this.virkninger) {
@@ -441,6 +450,7 @@ export class Verden extends Sild {
             const alle = Object.entries(this.v.evner).map(([id, n]) => ambisjon(id).evne(n));
             const x = h && hendelse(h.id).virkning?.(h);
             if (x) alle.push(x);
+            alle.push(...slektsvirkning(this.v.slekt!), ...pestvirkning(this));
             this.virkninger = alle;
         }
         return this.virkninger;
@@ -792,6 +802,7 @@ export class Verden extends Sild {
         if (this.velger) return;
         this.regi();
         faktorene(this);
+        pesten(this);
     }
     protected nyttAar() {
         const renter = this.v.evner.bankhuset;
@@ -800,6 +811,7 @@ export class Verden extends Sild {
             this.s.mark += n;
         }
         lonning(this);
+        if (this.fri) slektsaar(this);
     }
     protected tollrapport() {
         if (this.fri) super.tollrapport();

@@ -286,9 +286,48 @@ const ANSIKT: Record<string, Ansikt> = {
     },
 };
 
+const velg = <T>(l: T[], n: number) => l[n % l.length];
+/** En i slekta til eleven. Navnet er `s-<tall>-<k|m>-<b|v|g>`: tallet gir utseendet, så kjønn, og barn, voksen eller gammel. */
+function slektning(id: string): Ansikt {
+    const [, tall, kj, tid] = id.split('-');
+    // Tallet stokkes, så to som ligger tett, ikke ligner
+    const n = (Number(tall) * 7919 + 13) % 10007;
+    const kvinne = kj === 'k';
+    const barn = tid === 'b';
+    const plagg: Ansikt['plagg'] = barn
+        ? kvinne
+            ? 'skaut'
+            : 'lue'
+        : kvinne
+          ? velg<Ansikt['plagg']>(['slor', 'skaut', 'hatt', 'slor'], n)
+          : velg<Ansikt['plagg']>(['hatt', 'lue', 'hatt', 'hette'], n);
+    return {
+        hud: velg(['#f2caa6', '#eab98a', '#e2b48c', '#f4d2b0', '#d99a6c', '#c98d62'], n >> 1),
+        haar:
+            tid === 'g'
+                ? velg(['#a8a298', '#c4beb2', '#8f8a80'], n)
+                : velg(['#4a3324', '#8a5a2c', '#c9622a', '#e0b45a', '#2c1a10', '#6b4a2a'], n >> 3),
+        klaer: velg(['#8c2f39', '#2f5a68', '#4f7048', '#6a2a4a', '#a8720a', '#34506b'], n >> 2),
+        plagg,
+        // En mann i hvit hette ser ut som en nonne
+        plaggfarge: velg(
+            kvinne
+                ? ['#b3301e', '#fffaf0', '#2f6f92', '#e9c25a', '#4f7048', '#7a4c6a']
+                : ['#b3301e', '#5a3a10', '#2f6f92', '#7a1a24', '#4f7048', '#34506b'],
+            n >> 4
+        ),
+        skjegg:
+            kvinne || barn
+                ? undefined
+                : velg<Ansikt['skjegg']>([undefined, 'bart', 'fullt'], n >> 5),
+        gammel: tid === 'g' || undefined,
+        bak: velg(['#dcc39a', '#a9c6cc', '#cbdcae', '#e6cfae', '#c9b7d6'], n >> 1),
+    };
+}
+
 /** Et rundt portrett med radius 50, midt i (0, 0). `px` er piksler per enhet. */
 export function tegnAnsikt(c: C, id: string, px: number) {
-    const a = ANSIKT[id];
+    const a = ANSIKT[id] ?? (id.startsWith('s-') ? slektning(id) : null);
     if (a) bilde(c, `ansikt-${id}`, 54, px, (g) => mal(g, a));
 }
 

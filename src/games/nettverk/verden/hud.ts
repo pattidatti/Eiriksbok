@@ -2,6 +2,14 @@ import type { SildVare } from '../sild';
 import type { Verkslag } from './storby';
 import type { Logg } from './tilstand';
 
+export interface Slektning {
+    navn: string;
+    ansikt: string;
+    alder: number;
+    /** Det personen er god til, og hva det gjør. Null for barn som ikke har vært i lære. */
+    lynne: string | null;
+    evne: string | null;
+}
 /** Et kort for en ambisjon: hva den går ut på, og hva eleven får. */
 export interface Ambisjonskort {
     id: string;
@@ -30,7 +38,7 @@ export interface VerdenHud {
         bilde: string;
         slag: 'god' | 'ond' | 'valg';
         tekst: string;
-        valg: { knapp: string; hjelp: string; pris: number; kan: boolean }[];
+        valg: { knapp: string; hjelp: string; pris: number; kan: boolean; ansikt?: string }[];
     } | null;
     /** Det som skjedde etter svaret. */
     svar: { tittel: string; bilde: string; tekst: string; fakta?: string } | null;
@@ -121,6 +129,18 @@ export interface VerdenHud {
         gjort: number;
         brukt: number;
     }[];
+    /** Slekta som eier handelshuset. */
+    slekt: {
+        navn: string;
+        leder: Slektning;
+        /** Så mange år lederen har styrt. */
+        aar: number;
+        make: Slektning | null;
+        barn: Slektning[];
+        tidligere: { navn: string; ansikt: string; fra: number; til: number }[];
+        /** Kan lederen gi nøklene videre? */
+        kanGi: boolean;
+    };
     /** Navnet på en hjelper eleven kan ansette nå. */
     ledig: string | null;
     byer: [number, number];

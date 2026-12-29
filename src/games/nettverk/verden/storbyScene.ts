@@ -11,6 +11,7 @@ import { BYGG, type ByggSt, type BySt, type Farkost, SILDVARER, TALL } from '../
 import { BYZOOM, glatt, ROEYK, SildScene, SKUDD } from '../sildScene';
 import { malFlekk, tegnBygg, tegnSildvare } from '../sildTegn';
 import type { VerdenHud } from './hud';
+import { erSyk } from './pest';
 import { huset, husPaa } from './rival';
 import { bydel, grunner, STORBYER, VERK, verkdef, type Verkslag, VERKSLAG } from './storby';
 import { inneI, STORPLAN, type Storplan } from './storbyPlan';
@@ -331,8 +332,11 @@ export abstract class StorbyScene extends SildScene<Verden> {
             : 0;
         const mellom = (l: number[]) => l[n] + ((l[n + 1] ?? l[n]) - l[n]) * mett * 0.75;
         const bygd = b.tomter.filter(Boolean).length / STORBYER[b.id].tomter.length;
+        // Etter pesten står mange hus tomme og blir revet. De bygges opp igjen når folk kommer tilbake
+        const { syk, etter } = this.spill.v.pest!;
+        const igjen = b.id in syk ? 0.8 : b.id in etter ? 0.72 : 1;
         return {
-            hus: Math.min(1, mellom([0.13, 0.36, 0.64, 0.92]) + bygd * 0.08),
+            hus: Math.min(1, mellom([0.13, 0.36, 0.64, 0.92]) + bygd * 0.08) * igjen,
             stein: mellom([0.04, 0.22, 0.55, 0.88]),
             tomter: b.tomter.length,
             mur: this.spill.verktrinn(b.id, 'mur'),
@@ -442,6 +446,12 @@ export abstract class StorbyScene extends SildScene<Verden> {
             c.imageSmoothingEnabled = !(zoomer && this.lett);
             this.bakken(bilde, vinter);
             c.imageSmoothingEnabled = true;
+        }
+        if (erSyk(g, id)) {
+            // Lyset blir mørkt og kaldt over gatene. Byggene eleven bruker, er like tydelige
+            const [x0, y0, x1, y1] = plan.felt;
+            c.fillStyle = `rgba(42,28,64,${0.3 * this.flekk})`;
+            c.fillRect(x0 - 900, y0 - 900, x1 - x0 + 1800, y1 - y0 + 1800);
         }
         this.fxBy.tegnUnder(c, dt, px);
         this.stoev();
@@ -624,6 +634,8 @@ export abstract class StorbyScene extends SildScene<Verden> {
         c.restore();
     }
     protected override folketall(b: BySt) {
+        // Når pesten er i byen, er gatene nesten tomme
+        if (STORPLAN[b.id] && erSyk(this.spill, b.id)) return 4;
         return STORPLAN[b.id]
             ? (this.lett ? 8 : 12) + b.nivaa * (this.lett ? 6 : 10)
             : super.folketall(b);

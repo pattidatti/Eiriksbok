@@ -6,14 +6,18 @@ import { BYGG, type SildVare, TALL, VARENAVN } from '../sild';
 import { brannfare } from './storby';
 import { VEST_FOR_SUNDET, VERDENSBYER, VERDENSFARVANN } from './data';
 import type { Paagaar, Virkning } from './tilstand';
+import { PESTEN } from './pest';
 import { RIVALHENDELSER } from './rivalregi';
+import { SLEKTSHENDELSER } from './slektregi';
 import { kast } from './tilfeldig';
 import type { Verden } from './verden';
 
 export interface Valg {
-    knapp: string;
+    knapp: string | ((h: Paagaar) => string);
     /** Hva valget fører til, i en liten linje under knappen. */
     hjelp: string | ((g: Verden, h: Paagaar) => string);
+    /** Portrettet på knappen, når valget er et menneske. */
+    ansikt?: (g: Verden, h: Paagaar) => string;
     /** Prisen for et lite handelshus. Den stiger med størrelsen. */
     koster?: number;
     /** Går valget an nå? */
@@ -22,7 +26,7 @@ export interface Valg {
     /** Det som står på kortet etterpå. */
     svar: string | ((h: Paagaar) => string);
 }
-type Sted = Pick<Paagaar, 'by' | 'vare' | 'farvann' | 'hus'>;
+type Sted = Pick<Paagaar, 'by' | 'vare' | 'farvann' | 'hus' | 'folk' | 'trekk' | 'ansikt'>;
 export interface Hendelsesdef {
     id: string;
     tittel: string | ((h: Paagaar) => string);
@@ -897,6 +901,8 @@ export const HENDELSER: Hendelsesdef[] = [
         logg: () => 'Åkrene ga mer korn enn på mange år.',
     },
     ...RIVALHENDELSER,
+    ...SLEKTSHENDELSER,
+    PESTEN,
 ];
 /** Teksten, enten den er fast eller avhenger av hvem det gjelder. */
 export const sagt = (x: string | ((h: Paagaar) => string), h: Paagaar) =>
@@ -914,16 +920,22 @@ export function nesteHendelse(g: Verden): Paagaar | null {
     const nylig = v.vaert.slice(-7);
     const sisteOnde =
         v.vaert.slice(-2).every((id) => hendelse(id).slag === 'ond') && v.vaert.length > 1;
+    // Dette kommer når tida er inne, og det viktigste først
+    for (const id of ['arv', 'pesten', 'nytt-hus', 'laeretid', 'bryllup']) {
+        const d = hendelse(id);
+        const hvor = d.sted(g);
+        if (hvor) return { id, ...hvor, fra: s.tid, til: s.tid + d.aar * TALL.aar };
+    }
     // Den som vil ha fred på havet, må få noen å jage
-    if (v.ambisjon?.id === 'fredpahavet' && !g.roverne) {
+    if (
+        v.ambisjon?.id === 'fredpahavet' &&
+        !g.roverne &&
+        !v.vaert.slice(-2).includes('sjorovere')
+    ) {
         const d = hendelse('sjorovere');
         const sted = d.sted(g);
         if (sted) return { id: d.id, ...sted, fra: s.tid, til: s.tid + d.aar * TALL.aar };
     }
-    // Et nytt handelshus kommer når tida er inne
-    const nytt = hendelse('nytt-hus');
-    const hvor = nytt.sted(g);
-    if (hvor) return { id: nytt.id, ...hvor, fra: s.tid, til: s.tid + nytt.aar * TALL.aar };
     const nesteAlt: { d: Hendelsesdef; vekt: number }[] = [];
     HENDELSER.forEach((d, i) => {
         if (nylig.includes(d.id)) return;
