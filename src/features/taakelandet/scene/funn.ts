@@ -1063,7 +1063,14 @@ export class Funnene {
             if (harGjort(s.sp, a.f, KISTE)) a.lokk = Math.min(1, a.lokk + dt * 2.6);
             if (d > 130) continue;
             // Den første dagen venter navnet. Stedet er der, og du kan åpne kista, men ingenting roper.
-            if (!harGjort(s.sp, a.f, SETT) && !nykommer(s.sp) && this.serStedet(a, d))
+            // Etterpå kommer de ett om gangen, og aldri oppå noe annet som står på skjermen.
+            if (
+                !harGjort(s.sp, a.f, SETT) &&
+                !nykommer(s.sp) &&
+                !s.tavle.s.sted &&
+                s.naa - this.sistNavn > 12 &&
+                this.serStedet(a, d)
+            )
                 this.oppdaget(a);
             this.gate(a, dt);
             if (a.mal.rom) this.rommet(a, dt, d);
@@ -1116,7 +1123,9 @@ export class Funnene {
         }
         return true;
     }
+    private sistNavn = -99;
     private oppdaget(a: Aktiv) {
+        this.sistNavn = this.s.naa;
         const s = this.s,
             nytt = !(`slag:${a.f.slag}` in s.sp.gjort);
         merkGjort(s.sp, a.f, SETT);

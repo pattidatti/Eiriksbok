@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as T from 'three';
-import { bildeAv } from './drakt/provebilde';
+import { bildeAv } from './drakt/bildevalg';
 import { Tegn } from './drakt/tegn';
 import { peilingen } from './maalene';
 import type { Spill } from './spill';

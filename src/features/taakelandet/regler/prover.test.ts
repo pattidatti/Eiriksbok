@@ -47,6 +47,7 @@ import {
     tomSekk,
     type Ferdighet,
     type Tingen,
+    type Trinn,
     type Utstyr,
 } from './ting';
 
@@ -189,7 +190,7 @@ class Robot {
         tren(this.s, op.ferdighet, op.xp);
         if ('utstyr' in op.ut)
             (this.s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
-        else if ('sekk' in op.ut) this.s.utstyr.sekk = op.ut.sekk;
+        else if ('sekk' in op.ut) this.s.utstyr.sekk = op.ut.sekk as Trinn;
         this.rydd();
     }
     private utstyr(del: keyof Utstyr, trinn: number) {
