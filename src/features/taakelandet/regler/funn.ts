@@ -52,7 +52,9 @@ export type Funnslag =
     | 'ildskaaler'
     | 'lyktemann'
     | 'himmeloy'
-    | 'foss';
+    | 'foss'
+    | 'rothule'
+    | 'hvelv';
 
 export type Funn = {
     /** Fast navn på tvers av maskiner. */
@@ -116,21 +118,23 @@ export const FUNNSLAG: Record<Funnslag, Krav> = {
     lyktemann:    { rad: 4, ujevn: 1.8, synlig: 300, gate: true, navn: ['Lyktemannens stolpe', 'Lyset som lokker', 'Den gamle lykta', 'Blålyset'] },
     himmeloy:     { rad: 11, ujevn: 5, synlig: 900, navn: ['Himmeløya', 'Skyholmen', 'Øya i vinden', 'Ørnøya', 'Drømmeholmen'] },
     foss:         { rad: 11, ujevn: 3.4, synlig: 480, navn: ['Slørfossen', 'Sølvfossen', 'Huldrefossen', 'Hviskefossen', 'Stjernefossen'] },
+    rothule:      { rad: 7.5, ujevn: 1.9, synlig: 420, navn: ['Rotkammeret', 'Treet med døra', 'Under Gammeleika', 'Hiet', 'Mosekammeret'] },
+    hvelv:        { rad: 9.5, ujevn: 1.9, synlig: 380, navn: ['Det glemte hvelvet', 'Den hule steinen', 'Kammeret i stein', 'Lyset i sprekken', 'Det stille rommet'] },
 };
 /** Hvor rekkefølgen er slik at naboruter nesten aldri får det samme. */
 const LISTE: Record<Land, Funnslag[]> = {
     // prettier-ignore
-    dal: ['taarn', 'blomsterring', 'gaard', 'heller', 'hultre', 'leir', 'steinring', 'molle', 'klokker', 'dam', 'bue', 'vogn', 'ildskaaler', 'svevestein', 'bronn', 'lyktemann', 'helligsted', 'taarn', 'gaard', 'sopper', 'hengebru', 'foss', 'himmeloy'],
+    dal: ['taarn', 'blomsterring', 'gaard', 'heller', 'hultre', 'leir', 'steinring', 'molle', 'klokker', 'dam', 'bue', 'vogn', 'ildskaaler', 'svevestein', 'bronn', 'lyktemann', 'helligsted', 'taarn', 'gaard', 'sopper', 'hengebru', 'foss', 'himmeloy', 'rothule', 'hvelv'],
     // prettier-ignore
-    skog: ['trehytte', 'foss', 'sopper', 'helligsted', 'blomsterring', 'hultre', 'leir', 'lyktemann', 'taarn', 'steinring', 'dam', 'klokker', 'hengebru', 'ildskaaler', 'vogn', 'svevestein', 'heller', 'kilde', 'himmeloy'],
+    skog: ['trehytte', 'rothule', 'foss', 'hvelv', 'sopper', 'helligsted', 'blomsterring', 'hultre', 'leir', 'lyktemann', 'taarn', 'steinring', 'dam', 'klokker', 'hengebru', 'ildskaaler', 'vogn', 'svevestein', 'heller', 'kilde', 'himmeloy'],
     // prettier-ignore
-    kyst: ['fyr', 'vrak', 'bue', 'leir', 'hvalbein', 'klokker', 'molle', 'svevestein', 'ildskaaler', 'steinring', 'vrak', 'taarn', 'dam', 'lyktemann', 'heller', 'himmeloy', 'foss'],
+    kyst: ['fyr', 'vrak', 'bue', 'leir', 'hvalbein', 'klokker', 'molle', 'svevestein', 'ildskaaler', 'steinring', 'vrak', 'taarn', 'dam', 'lyktemann', 'heller', 'himmeloy', 'foss', 'hvelv'],
     // prettier-ignore
-    fjell: ['varde', 'krystall', 'kilde', 'hengebru', 'iskjempe', 'kilde', 'helligsted', 'taarn', 'ildskaaler', 'svevestein', 'varde', 'klokker', 'bue', 'foss', 'himmeloy'],
+    fjell: ['varde', 'krystall', 'kilde', 'hengebru', 'iskjempe', 'kilde', 'helligsted', 'taarn', 'ildskaaler', 'svevestein', 'varde', 'klokker', 'bue', 'foss', 'himmeloy', 'hvelv'],
     // prettier-ignore
     ild: ['damphull', 'skjelett', 'ildskaaler', 'krystall', 'taarn', 'bue', 'hengebru', 'damphull', 'varde', 'steinring', 'heller'],
     // prettier-ignore
-    taake: ['obelisk', 'sopper', 'svevestein', 'runeport', 'skjelett', 'lyktemann', 'krystall', 'obelisk', 'steinring', 'runeport', 'klokker', 'hultre', 'himmeloy'],
+    taake: ['obelisk', 'sopper', 'svevestein', 'runeport', 'skjelett', 'lyktemann', 'krystall', 'obelisk', 'steinring', 'runeport', 'klokker', 'hultre', 'himmeloy', 'rothule', 'hvelv'],
 };
 
 export const FUNNRUTE = 200;
@@ -171,6 +175,8 @@ const FASTE: { slag: Funnslag; x: number; z: number; r: number; navn: string; ly
         { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
         { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
         { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
+        { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
+        { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
     ];
 const lagFast = (n: number): Funn => {
     const q = FASTE[n],

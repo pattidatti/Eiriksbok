@@ -10,7 +10,7 @@ import { TEIGSIDE } from '../regler/teig';
 import { jevn, klem, lagTilfeldig } from '../regler/tall';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, stoff } from './bygg';
-import type { P3 } from './funnmodeller';
+import { forenkle, type P3 } from './funnmodeller';
 import {
     blomstformen,
     jordformen,
@@ -75,16 +75,20 @@ export class Smaatt {
     private myntrad = 0;
     private mynttid = -9;
     private langt: number;
+    /** På svake maskiner tegnes alt med færre trekanter. */
+    private lett: (g: T.BufferGeometry) => T.BufferGeometry;
     private rnd = lagTilfeldig(77);
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
         this.langt = hoy ? 130 : 90;
-        this.krukke = new Mange(s.ute, krukkeformen(), 60, this.mat);
-        this.mynt = new Mange(s.ute, myntformen(), 80, this.mat, false);
-        this.stein = new Mange(s.ute, steinformen(), 12, this.mat);
-        this.jord = new Mange(s.ute, jordformen(), 12, this.mat, false);
-        this.blomst = new Mange(s.ute, blomstformen(), 24, this.mat);
+        this.lett = hoy ? (g) => g : (g) => forenkle(g, 0.11);
+        const lett = this.lett;
+        this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat);
+        this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false);
+        this.stein = new Mange(s.ute, lett(steinformen()), 12, this.mat);
+        this.jord = new Mange(s.ute, lett(jordformen()), 12, this.mat, false);
+        this.blomst = new Mange(s.ute, lett(blomstformen()), 24, this.mat);
         this.pil = new Mange(s.ute, pila(), 12, this.mat);
         const g = new T.PlaneGeometry(0.09, 1.7, 1, 6),
             m = new T.MeshBasicMaterial({
@@ -295,7 +299,11 @@ export class Smaatt {
             const geo = smaamal(f.slag).geo;
             if (!geo) continue;
             let m = this.modeller.get(f.slag);
-            if (!m) this.modeller.set(f.slag, (m = new Mange(this.s.ute, geo, 12, this.mat)));
+            if (!m)
+                this.modeller.set(
+                    f.slag,
+                    (m = new Mange(this.s.ute, this.lett(geo), 12, this.mat))
+                );
             m.legg(f.x, f.y, f.z, f.r);
         }
         for (const m of this.modeller.values()) {
