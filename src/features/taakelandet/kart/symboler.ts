@@ -22,7 +22,9 @@ export type Merke =
     | 'gard'
     | 'tattgard'
     | 'hule'
-    | 'lys'
+    | 'lys-rim'
+    | 'lys-glo'
+    | 'lys-taake'
     | 'sekk'
     | 'maal'
     | 'flagg'
@@ -404,6 +406,20 @@ const hus = (q: Penn, x: number, y: number, b: number, tak: string, vegg = '#ead
         BLEKK
     );
 };
+/** Lysene etter Haugkallen har hver sin farge i lufta, og den samme på kartet. */
+const lyset = (dis: string, strek: string) => (q: Penn) => {
+    q.g.fillStyle = dis;
+    q.g.globalAlpha = 0.35;
+    q.g.fillRect(19, 0, 10, 42);
+    q.g.globalAlpha = 1;
+    for (const [x, w] of [
+        [19, 0.9],
+        [29, 0.9],
+        [24, 1.8],
+    ])
+        linje(q, `${x},42 ${x},1`, w, strek);
+    linje(q, buen(24, 42, 3.4, 6, 16, 5, 9), 1.2);
+};
 const MERKENE: Record<Merke, (q: Penn) => void> = {
     by: (q) => {
         for (const [x, y, b, h] of [
@@ -481,19 +497,9 @@ const MERKENE: Record<Merke, (q: Penn) => void> = {
         linje(q, '37,22 41,30', 0.9);
         for (const x of [21, 27]) prikk(q.g, x, 33, 1.5, '#ffd36a');
     },
-    lys: (q) => {
-        q.g.fillStyle = '#6fa9b8';
-        q.g.globalAlpha = 0.35;
-        q.g.fillRect(19, 0, 10, 42);
-        q.g.globalAlpha = 1;
-        for (const [x, w] of [
-            [19, 0.9],
-            [29, 0.9],
-            [24, 1.8],
-        ])
-            linje(q, `${x},42 ${x},1`, w, '#2f6f82');
-        linje(q, buen(24, 42, 3.4, 6, 16, 5, 9), 1.2);
-    },
+    'lys-rim': lyset('#6fa9b8', '#2f6f82'),
+    'lys-glo': lyset('#e08a5a', '#a8391f'),
+    'lys-taake': lyset('#a98cc8', '#694590'),
     sekk: (q) => {
         lukket(q, '9,42 7,28 13,17 24,14 35,17 41,28 39,42', '#8a5231', 1.6);
         lukket(q, '11,19 24,30 37,19 24,13', '#a5673d', 1.3);

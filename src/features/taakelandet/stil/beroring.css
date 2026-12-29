@@ -6,6 +6,8 @@
     bottom: 0;
     width: 52%;
     height: 72%;
+    /* Under alt annet. Ellers tok spaken trykkene til knappene som ligger inne i sona. */
+    z-index: -1;
     pointer-events: auto;
     touch-action: none;
 }
@@ -197,6 +199,10 @@
 }
 /* Fold, åpen: mellom livet og knappene er det bare så vidt plass. */
 @media (min-width: 561px) and (max-width: 780px) {
+    .beroring .taake-sjef {
+        left: calc(50% - 14px);
+        width: calc(100% - 370px);
+    }
     .beroring .taake-liv canvas {
         width: 9.5em;
     }

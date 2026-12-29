@@ -445,7 +445,7 @@ const lagPlan = (s: Tegnested): Plan => {
         });
         const a = mellom(3),
             [x, z] = sett('vogn', a, 12, a + 1.2);
-        ut.soner.push({ slag: 'skyss', x, z, r: 3.2 });
+        ut.soner.push({ slag: 'skyss', x, z, r: 4.2 });
         // Kusken står ved vogna og ser inn mot plassen.
         ut.folk.push({
             slag: 'prate',

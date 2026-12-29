@@ -57,7 +57,7 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
                     navn: q.navn,
                     slag: 'lys',
                     maal: true,
-                    tegn: 'lys',
+                    tegn: `lys-${l.id}`,
                 });
         }
     return ut;

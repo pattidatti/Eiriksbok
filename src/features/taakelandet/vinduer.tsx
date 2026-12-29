@@ -17,6 +17,7 @@ import {
     UTSTYRNAVN,
     antall,
     harTil,
+    lag,
     plassTil,
     legg,
     xpFor,
@@ -205,6 +206,12 @@ const HVEM = {
         smie: 'Her blir metall til verktøy og våpen.',
         gryte: 'Her lager du mat. Mat gir liv når du er ute.',
     };
+/** Du har det som trengs, men ingenting av det du kan lage, får plass. */
+const trangt = (s: Spill, naa: Oppskrift[]) => {
+    const kan = naa.filter((o) => harTil(s.sp.sekk, o, s.bankVed)),
+        kopi = (l?: Sekk) => l?.map((p) => (p ? { ...p } : null));
+    return kan.length > 0 && !kan.some((o) => lag(kopi(s.sp.sekk)!, o, kopi(s.bankVed)));
+};
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
         { naa, snart, resten } = oppskriftene(s, benk),
@@ -212,9 +219,7 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     return (
         <Ramme s={s} tittel={BENKNAVN[benk]} hvem={HVEM[benk]} under={OMBENK[benk]} bred>
             {naa.length > 0 && <ul className="taake-oppskrifter">{naa.map(rad)}</ul>}
-            {!s.sp.sekk.some((p) => !p) && (
-                <p className="fot">Sekken er full. Legg noe i banken først.</p>
-            )}
+            {trangt(s, naa) && <p className="fot">Sekken er full. Legg noe i banken først.</p>}
             {snart.length > 0 && (
                 <>
                     <h3>Snart</h3>

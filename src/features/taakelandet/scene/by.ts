@@ -461,8 +461,10 @@ export class By {
             const [lx, lz] = ut(x, z, r, -1.9, 0.9);
             kloss('kasse', lx, lz, r + 0.4);
             const [px, pz] = paa(a, 13.4);
-            this.soner.push({ slag: 'skyss', x: px, z: pz, r: 2.8 });
             const [kx, kz] = ut(x, z, r, 1.9, 0.6);
+            // Både der du kommer til vogna, og ved kusken selv.
+            this.soner.push({ slag: 'skyss', x: px, z: pz, r: 2.8 });
+            this.soner.push({ slag: 'skyss', x: kx, z: kz, r: 2.4 });
             this.arbeid.push({ slag: 'staa', x: kx, z: kz, r: a + Math.PI, rolle: 'kusk' });
         }
 

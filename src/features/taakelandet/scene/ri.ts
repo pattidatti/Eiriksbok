@@ -233,8 +233,14 @@ export class Ridet {
         for (const d of [this.venn, this.nys]) {
             if (!d || !this.kan(d) || Math.abs(d.y - j.y) > 1.6) continue;
             const a = Math.hypot(d.x - j.x, d.z - j.z);
-            if (a > (d === this.venn ? 2.4 : 3.2)) continue;
-            if (a > 1.2 && Math.cos(vinkel(j.r, Math.atan2(d.x - j.x, d.z - j.z))) < 0.4) continue;
+            const min = d === this.venn;
+            if (a > (min ? 2.9 : 3.2)) continue;
+            // Står du ved siden av din egen, vil du opp. En vill en må du se på.
+            if (
+                a > 1.2 &&
+                Math.cos(vinkel(j.r, Math.atan2(d.x - j.x, d.z - j.z))) < (min ? -0.4 : 0.4)
+            )
+                continue;
             return { tekst: `Ri på ${RIDBARE[d.slag]!.navn}`, gjor: () => this.opp(d) };
         }
         return null;

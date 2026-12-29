@@ -1753,7 +1753,9 @@ export class Spill {
                 fall: {
                     hvor: '',
                     lenge: !harNoe
-                        ? 'Sekken var tom, så du mistet ingenting.'
+                        ? this.hauger.some((q) => q.mistet)
+                            ? 'Sekken din ligger fortsatt der du mistet den.'
+                            : 'Du hadde ingenting i sekken.'
                         : hule
                           ? 'Sekken har du fortsatt.'
                           : 'Dalen er trygg, så sekken har du med deg.',
@@ -2700,7 +2702,8 @@ export class Spill {
             const vaktet =
                 s?.id === 'kH' &&
                 this.fiender.liste.some(
-                    (k) => k.t !== 'dod' && romVed(this.hule!.h, k.hx, k.hz).i === s.rom
+                    // Har du listet deg forbi den som sover, er kista din.
+                    (k) => k.t !== 'dod' && !k.sover && romVed(this.hule!.h, k.hx, k.hz).i === s.rom
                 );
             if (s && vaktet)
                 b = {
