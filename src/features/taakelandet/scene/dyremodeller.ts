@@ -1150,6 +1150,23 @@ const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
     hval,
 };
 
+/** Formen til ett dyr. `enkel` er den som brukes på avstand og på svake maskiner. */
+export const dyreform = (slag: Dyreslag, enkel: boolean) => {
+    grov = enkel;
+    const g = LAGE[slag]();
+    grov = false;
+    return g;
+};
+const klare = new Map<string, T.BufferGeometry>();
+/** Legger inn en form som er laget i en annen tråd. Den brukes av den første flokken som trenger den. */
+export const leggInnDyr = (slag: Dyreslag, enkel: boolean, g: T.BufferGeometry) =>
+    klare.set(`${slag}${enkel}`, g);
+const hentForm = (slag: Dyreslag, enkel: boolean) => {
+    const g = klare.get(`${slag}${enkel}`);
+    klare.delete(`${slag}${enkel}`);
+    return g ?? dyreform(slag, enkel);
+};
+
 /** Materialet som lar delene svinge om leddene sine. Tallene per dyr: bein, nikk, vri på hodet, vinger. */
 export const dyrestoff = () => {
     const m = stoff(),
@@ -1205,9 +1222,7 @@ export class Flokk {
         skygge: boolean,
         enkel = false
     ) {
-        grov = enkel;
-        const g = LAGE[slag]();
-        grov = false;
+        const g = hentForm(slag, enkel);
         this.maks = maks;
         this.liv = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
         this.liv.setUsage(T.DynamicDrawUsage);
