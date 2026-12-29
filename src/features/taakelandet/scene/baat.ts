@@ -13,7 +13,7 @@ const LANG = 7.8,
     BRED = 1.22,
     /** Fem bord på hver side, lagt utenpå hverandre. */
     BORD = 5,
-    NZ = 20,
+    NZ = 16,
     /** Høyden på golvet inni. */
     GOLV = 0.1,
     /** Så mye høyere enn vannflata båten ligger, så bølgene ikke går over golvet. */
@@ -120,7 +120,7 @@ const skroget = (b: MykBygg) => {
             const [x, y, z] = skrogpunkt(-0.985 + (1.97 * k) / 12, 1, s, -0.01);
             rekke.push([x, y + 0.02, z]);
         }
-        slange(b, rekke, 0.058, 0.058, LYS, 30, 6);
+        slange(b, rekke, 0.058, 0.058, LYS, 16, 5);
         // Skjold langs rekka, slik alle kjenner et langskip på.
         for (const [z, f, g] of [
             [-1.35, '#4f8f8a', '#f0d9a0'],
@@ -129,12 +129,12 @@ const skroget = (b: MykBygg) => {
         ] as const) {
             const [x, y] = skrogpunkt((z * 2) / LANG, 0.96, s, 0.05),
                 v = 0.14 * Math.sign(z);
-            b.ror(0.34, 0.34, 0.05, 16, f, s * Math.abs(x), y - 0.06, z, 0, v * s, Math.PI / 2);
+            b.ror(0.34, 0.34, 0.05, 14, f, s * Math.abs(x), y - 0.06, z, 0, v * s, Math.PI / 2);
             b.ror(
                 0.36,
                 0.36,
                 0.03,
-                16,
+                14,
                 MORK,
                 s * Math.abs(x) - s * 0.012,
                 y - 0.06,
@@ -155,7 +155,7 @@ const skroget = (b: MykBygg) => {
                 0,
                 0,
                 [0.7, 1, 1],
-                2
+                1
             );
         }
     }
@@ -175,11 +175,11 @@ const stevn = (b: MykBygg, foran: number, h: number) => {
             [0, y + h * 0.7, z * 0.845],
             [0, y + h * 0.66, z * 0.88],
         ];
-    slange(b, p, 0.105, 0.05, (_, yy) => toner(TRE2, LYS, (yy + 0.2) * 0.6), 34, 7);
+    slange(b, p, 0.105, 0.05, (_, yy) => toner(TRE2, LYS, (yy + 0.2) * 0.6), 24, 6);
     b.kule(0.075, LYS, 0, y + h * 0.67, z * 0.883, 0, 0, 0, 1, 1);
     for (let i = 0; i < 3; i++)
         b.legg(
-            new T.TorusGeometry(0.1, 0.028, 5, 12),
+            new T.TorusGeometry(0.1, 0.028, 4, 9),
             i % 2 ? '#e3b04c' : ROD,
             0,
             y - 0.05 + i * 0.1,
@@ -202,8 +202,8 @@ const kropp = (b: MykBygg) => {
         0.07,
         0.07,
         MORK,
-        12,
-        5
+        6,
+        4
     );
     stevn(b, 1, 0.95);
     stevn(b, -1, 0.7);
@@ -227,7 +227,7 @@ const kropp = (b: MykBygg) => {
         for (const s of [-1, 1]) {
             const p: P3[] = [];
             for (let k = 0; k <= 4; k++) p.push(skrogpunkt(t, 0.3 + k * 0.17, s, -0.075));
-            slange(b, p, 0.045, 0.035, TRE2, 6, 5);
+            slange(b, p, 0.045, 0.035, TRE2, 4, 4);
         }
     for (const [z, w] of [
         [-2.45, 0.62],
@@ -240,14 +240,14 @@ const kropp = (b: MykBygg) => {
     b.fas(0);
     // Mastefoten med tau rundt.
     b.ror(0.2, 0.27, 0.36, 10, TRE2, 0, GOLV + 0.13, MAST.z);
-    b.legg(new T.TorusGeometry(0.15, 0.035, 5, 12), TAU, 0, GOLV + 0.33, MAST.z, Math.PI / 2);
-    b.legg(new T.TorusGeometry(0.145, 0.035, 5, 12), TAU, 0, GOLV + 0.39, MAST.z, Math.PI / 2);
+    b.legg(new T.TorusGeometry(0.15, 0.035, 4, 9), TAU, 0, GOLV + 0.33, MAST.z, Math.PI / 2);
+    b.legg(new T.TorusGeometry(0.145, 0.035, 4, 9), TAU, 0, GOLV + 0.39, MAST.z, Math.PI / 2);
     b.ror(0.055, 0.095, MAST.h, 9, TRE, 0, MAST.h / 2, MAST.z);
     b.kule(0.09, '#e3b04c', 0, MAST.h + 0.05, MAST.z, 0, 0, 0, 1, 2);
     // Litt av det en båt har med seg: tauverk, ei kiste og ei tønne.
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < 3; i++)
         b.legg(
-            new T.TorusGeometry(0.24 - i * 0.018, 0.034, 5, 14),
+            new T.TorusGeometry(0.24 - i * 0.018, 0.04, 4, 11),
             i % 2 ? '#d4b67c' : TAU,
             0.3,
             GOLV + 0.04 + i * 0.055,
@@ -261,7 +261,7 @@ const kropp = (b: MykBygg) => {
     b.boks(0.1, 0.12, 0.03, '#e3b04c', -0.44, GOLV + 0.29, -0.235, 0, 0.1);
     b.ror(0.2, 0.2, 0.46, 12, TRE, 0.55, GOLV + 0.24, -0.35);
     for (const y of [GOLV + 0.09, GOLV + 0.39])
-        b.legg(new T.TorusGeometry(0.205, 0.018, 4, 14), MORK, 0.55, y, -0.35, Math.PI / 2);
+        b.legg(new T.TorusGeometry(0.205, 0.018, 3, 11), MORK, 0.55, y, -0.35, Math.PI / 2);
 };
 /** Ei åre fra tollepinnen og ut. `inn` er at den ligger langs båten. */
 const aare = (b: MykBygg, s: number, z: number, inn: boolean) => {
@@ -379,7 +379,7 @@ const riggen = (b: MykBygg) => {
     b.kule(0.06, TRE2, 0, RAA + 0.05, MAST.z + 0.08, 0, 0, 0, [1.6, 1.6, 1], 1);
     for (const u of [0.04, 0.22, 0.4, 0.6, 0.78, 0.96]) {
         const [x, y, z] = seilpunkt(u, 0, 1);
-        b.legg(new T.TorusGeometry(0.075, 0.017, 4, 9), TAU, x, y + 0.06, z, 0, Math.PI / 2);
+        b.legg(new T.TorusGeometry(0.075, 0.017, 3, 7), TAU, x, y + 0.06, z, 0, Math.PI / 2);
     }
     // Tauene fra toppen og ned i båten.
     for (const [x, z] of [

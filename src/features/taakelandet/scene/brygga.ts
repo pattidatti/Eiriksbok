@@ -67,7 +67,7 @@ const modell = () => {
     // Stolpene går ned i elva, mørke der de er våte.
     const stolpe = (x: number, z: number, h: number) => {
         b.mal(
-            new T.CylinderGeometry(0.115, 0.14, h - bunn, 8, 4),
+            new T.CylinderGeometry(0.115, 0.14, h - bunn, 7, 3),
             (_, y) => toner(MORK, TRE2, (y - bunn - 1.3) * 1.3),
             x,
             (h + bunn) / 2,
@@ -104,16 +104,16 @@ const modell = () => {
             0.026,
             0.026,
             TAU,
-            20,
-            5
+            10,
+            4
         );
     // Fortøyningene: to tau rundt hver sin stolpe, og ned til båten.
     for (const [z, til] of [
         [3.6, 3.3],
         [-3.6, -2.9],
     ]) {
-        for (const y of [0.52, 0.6, 0.68])
-            b.legg(new T.TorusGeometry(0.15, 0.033, 5, 12), TAU, 3.92, y, z, Math.PI / 2, 0, 0.06);
+        for (const y of [0.54, 0.63])
+            b.legg(new T.TorusGeometry(0.15, 0.04, 4, 9), TAU, 3.92, y, z, Math.PI / 2, 0, 0.06);
         slange(
             b,
             [
@@ -155,15 +155,15 @@ const modell = () => {
         b.ror(0.29 * s, 0.29 * s, 0.7 * s, 12, TRE2, x, -1 + 0.35 * s + 1, z);
         b.ror(0.325 * s, 0.325 * s, 0.34 * s, 12, '#a4744a', x, 0.35 * s, z);
         for (const y of [0.14, 0.56])
-            b.legg(new T.TorusGeometry(0.31 * s, 0.021, 4, 14), MORK, x, y * s, z, Math.PI / 2);
+            b.legg(new T.TorusGeometry(0.31 * s, 0.021, 3, 12), MORK, x, y * s, z, Math.PI / 2);
         b.ror(0.26 * s, 0.26 * s, 0.03, 12, '#c09566', x, 0.71 * s, z);
     }
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < 4; i++)
         b.legg(
-            new T.TorusGeometry(0.3 - i * 0.02, 0.04, 5, 16),
+            new T.TorusGeometry(0.3 - i * 0.025, 0.048, 4, 12),
             i % 2 ? '#cfb27a' : TAU,
             3.2,
-            0.04 + i * 0.066,
+            0.05 + i * 0.08,
             -2.3,
             Math.PI / 2
         );
@@ -182,7 +182,7 @@ const modell = () => {
             0.5 + i,
             0,
             [0.7, 0.45, 2],
-            1
+            0
         );
     return b.geo(0.26);
 };

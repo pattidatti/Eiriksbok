@@ -165,6 +165,7 @@ export class Baatturen {
         s.vindu(null);
         s.kropp.stopp();
         s.tavle.sett({ flyr: 'tur', bruk: '', vink: null });
+        s.tall.dekket = 0.08;
         this.kamera(0);
         s.kamera.fram = { fra: V.clone(), mot: M.clone() };
         villyd(s, 'rop', fra.x, fra.z, 0.8);
@@ -489,6 +490,7 @@ export class Baatturen {
         const { s } = this,
             forste = tur.til === 'land' && !s.sp.gjort.iland;
         this.hoppet.nede = true;
+        s.tall.dekket = 0;
         lyd('steg');
         s.stov(s.jeg.x, s.jeg.y, s.jeg.z, 5);
         if (forste) {

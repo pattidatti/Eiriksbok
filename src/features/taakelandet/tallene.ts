@@ -27,6 +27,8 @@ export class Tallene {
     private ledige: HTMLDivElement[] = [];
     private aktive: Tall[] = [];
     private til: HTMLElement;
+    /** Så stor del av høyden som er dekket øverst og nederst, som av de mørke stripene på båtturen. */
+    dekket = 0;
     constructor(til: HTMLElement) {
         this.til = til;
     }
@@ -92,7 +94,7 @@ export class Tallene {
                 const px = x,
                     py = y;
                 x = Math.max(B + KANT, Math.min(b - B - KANT, x));
-                y = Math.max(H + TOPP, Math.min(h - H - KANT, y - H));
+                y = Math.max(H + TOPP, Math.min(h * (1 - this.dekket) - H - KANT, y - H));
                 if (a.rop) {
                     // Nederst ligger beltet og knappene.
                     y = Math.min(y, h - H - BUNN);
