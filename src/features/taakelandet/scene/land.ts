@@ -78,7 +78,20 @@ const w = new Float32Array(6),
     e: Naer = { d: 0, h: 0, bred: 0 };
 /** Hva bakken er laget av i ett punkt. Skyggeleggeren blander det med støy, så overgangene blir skarpe og malte. */
 const tj = { d: 0, y: 0 };
-const G = { r: 0, g: 0, b: 0, br: 0, bg: 0, bb: 0, berg: 0, sno: 0, sand: 0, vei: 0, glo: 0 };
+const G = {
+    r: 0,
+    g: 0,
+    b: 0,
+    br: 0,
+    bg: 0,
+    bb: 0,
+    berg: 0,
+    sno: 0,
+    sand: 0,
+    vei: 0,
+    glo: 0,
+    kryp: 0,
+};
 /** `steg` er meter mellom punktene. I de grove bitene langt borte ville små flekker blitt til utsmurte striper.
  *  `stup` er den bratteste flata som møtes i punktet. Da følger berget ikke kantene på trekantene. */
 const grunn = (
@@ -194,7 +207,18 @@ const grunn = (
             jevn(h + n * 40, 105, 210) * fjell * bland(0.4, 0.9, jevn(bratt, 0.25, 0.7))
         );
     if (w[4] > 0.3) G.berg = Math.max(G.berg, (0.3 + 0.5 * jevn(h, 60, 200)) * w[4]);
-    G.sno = fjell > 0.1 ? jevn(h + n * 60 - bratt * 80, 185, 275) * jevn(fjell, 0.1, 0.4) : 0;
+    G.kryp = 0;
+    if (fjernt && fjell > 0.3 && h > 40) {
+        // Skogen kryper oppover fjellsida i tunger, høyest der det er le.
+        const q = stoy(x / 105 + 7, z / 130) + 0.45 * stoy(x / 41, z / 60 + 3);
+        G.kryp =
+            jevn(-h, -190 - 170 * q, -95 - 120 * q) *
+            jevn(fjell, 0.3, 0.7) *
+            jevn(-bratt, -1.9, -1.2);
+        mot(FARGE.skog.fjell, G.kryp * 0.85);
+        G.berg *= 1 - 0.95 * G.kryp;
+    }
+    G.sno = fjell > 0.1 ? jevn(h + n * 60 - bratt * 80, 160, 300) * jevn(fjell, 0.1, 0.4) : 0;
     if (w[4] > 0.5) mot(FARGE.glod, jevn(h, 560, 610) * jevn(-n, -0.2, 0.5) * 0.6);
     G.sand = jevn(-h, -3.4 - n, -1.2) * (1 - w[4] * 0.7);
     mot(FARGE.bunn, jevn(-h, 0.4, 6));
@@ -388,6 +412,26 @@ const vannstoff = (elv: boolean) => {
 };
 
 /* ---------- bakken ---------- */
+/**
+ * Fjell sett langveisfra: rygger og kløfter som løper nedover sida. Flata mot sola er varm, den andre blå,
+ * og snøen blir liggende nedover i kløftene. Da ser fjellet hogd ut, uten en eneste trekant til.
+ * Trenger `side`, `sx`, `sy` og `grov`. `rygg` er 0 i bunnen av ei kløft og 1 på en rygg.
+ */
+const fjellform = (fin: boolean) => `
+  vec2 fk = vec2(.0019, .00042), fu = vec2(side.x + (grov.r - .5) * 58., side.y) * fk, fx = sx * fk, fy = sy * fk;
+  float tvers = tversZ ? solRetning.z : solRetning.x, sk = .0125 * (tvers < 0. ? -1. : 1.);
+  vec4 r1 = textureGrad(stoyT, fu, fx, fy);
+  rygg = smoothstep(.3, .7, r1.r); relieff = (r1.r - textureGrad(stoyT, fu + vec2(sk, .0), fx, fy).r) * 5.;
+  ${
+      fin
+          ? `vec2 fu2 = fu * vec2(3.1, 2.6) + .37; float r2 = textureGrad(stoyT, fu2, fx * 3.1, fy * 2.6).r;
+  relieff += (r2 - textureGrad(stoyT, fu2 + vec2(sk, .0), fx * 3.1, fy * 2.6).r) * 2.6; rygg = mix(rygg, r2, .22);`
+          : ''
+  }
+  relieff = clamp(relieff, -1., 1.) * (.45 + .55 * abs(tvers));`,
+    /** Fargen på berget med lys og skygge på ryggene. */
+    FJELLFARGE =
+        'vBerg.rgb * (.66 + .52 * rygg) * (1. + .5 * relieff) * mix(vec3(.84, .9, 1.12), vec3(1.14, 1.02, .87), relieff * .5 + .5)';
 /** Den samme bakken for svake maskiner: to oppslag i støyen, ett til helt nær, og to der det er berg. */
 const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float gloM = 0.;
@@ -396,8 +440,8 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
  vec4 grov = texture2D(stoyT, vVerden.xz * .0093), mid = texture2D(stoyT, vVerden.xz * .061);
  // Overgangen mellom to retninger prikkes ut, så den ikke blir en strek.
  float hakk = (mid.r - .5) * .5 + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) * .1;
- vec3 px3 = dFdx(vSyn), py3 = dFdy(vSyn); vec2 side = vVerden.xy, sx = px3.xy, sy = py3.xy;
- if (vOpp.y > .8 + hakk * .5) { side = vVerden.xz; sx = px3.xz; sy = py3.xz; } else if (abs(vOpp.x) + hakk > abs(vOpp.z)) { side = vVerden.zy; sx = px3.zy; sy = py3.zy; } side += (grov.rg - .5) * 6.;
+ vec3 px3 = dFdx(vSyn), py3 = dFdy(vSyn); vec2 side = vVerden.xy, sx = px3.xy, sy = py3.xy; bool tversZ = false;
+ if (vOpp.y > .8 + hakk * .5) { side = vVerden.xz; sx = px3.xz; sy = py3.xz; } else if (abs(vOpp.x) + hakk > abs(vOpp.z)) { side = vVerden.zy; sx = px3.zy; sy = py3.zy; tversZ = true; } side += (grov.rg - .5) * 6.;
  // Langt borte brukes et mye større mønster, ellers ser fjellet rutete ut.
  float borte = step(330., langt), mykt = clamp(abs(langt - 330.) / 90., 0., 1.);
  vec2 b1 = side * mix(vec2(.024, .011), vec2(.0037, .0016), borte), lk = mix(vec2(.0042, .047), vec2(.0011, .0117), borte), b2 = vec2(side.x, vVerden.y) * lk;
@@ -419,14 +463,18 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
   vec3 treF = f * vec3(.62, .7, .72) * (.72 + 1.15 * clamp(.42 + (kr1 - kr2) * 1.25, 0., 1.));
   f = mix(f, mix(f * 1.1, treF, krone), skogM);
  }
- float br = vSlag.x + (mid.r - .5) * .55, snoM = 0.;
- if (br > .3) {
+ float br = vSlag.x + (mid.r - .5) * .55, snoM = 0., rygg = .5, relieff = 0., fjernM = smoothstep(380., 760., langt);
+ if (br > .3 && fjernM > .99) {
+${fjellform(false)}
+  vec3 bergF = ${FJELLFARGE};
+  f = mix(f, bergF, smoothstep(.42, .58, br));
+ } else if (br > .3) {
   vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rg * vec2(.02, .06), b2x, b2y).r;
   vec3 bergF = vBerg.rgb * (.77 + .4 * (mix(smoothstep(.32, .66, lag), lag, borte)) * mykt + (bs.r - .5) * .75 * mykt);
   bergF = mix(bergF, f * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
   f = mix(mix(f, f * vec3(.78, .62, .5), .55 * midt * step(br, .5)), bergF, smoothstep(.42, .58, br));
  }
- f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))), smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35));
+ f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))) * (1. + .16 * relieff), smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35 + (.5 - rygg) * .7 * step(.99, fjernM)));
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
  f = mix(f, vec3(.86, .69, .4) * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
  f = mix(f, vec3(.47, .33, .18) * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
@@ -527,14 +575,17 @@ const bakkestoff = (hoy: boolean) => {
  // Berg: lag på lag i høyden, sprekker, og litt mose på det flate.
  // Overgangen mellom to retninger prikkes ut, så den ikke blir en strek.
  float hakk = (mid.r - .5) * .5 + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) * .1;
- vec3 px3 = dFdx(vSyn), py3 = dFdy(vSyn); vec2 side = vVerden.xy, sx = px3.xy, sy = py3.xy;
- if (vOpp.y > .8 + hakk * .5) { side = vVerden.xz; sx = px3.xz; sy = py3.xz; } else if (abs(vOpp.x) + hakk > abs(vOpp.z)) { side = vVerden.zy; sx = px3.zy; sy = py3.zy; }
+ vec3 px3 = dFdx(vSyn), py3 = dFdy(vSyn); vec2 side = vVerden.xy, sx = px3.xy, sy = py3.xy; bool tversZ = false;
+ if (vOpp.y > .8 + hakk * .5) { side = vVerden.xz; sx = px3.xz; sy = py3.xz; } else if (abs(vOpp.x) + hakk > abs(vOpp.z)) { side = vVerden.zy; sx = px3.zy; sy = py3.zy; tversZ = true; }
  // Der teksturen skifter retning, hopper mønsteret. Der skal det ikke bli noen kant.
  som = step(length(dFdx(side) - sx) + length(dFdy(side) - sy), .06);
  float br = vSlag.x + (mid.r - .5) * .5 * smoothstep(.5, .85, vOpp.y) + (fin.r - .5) * .3 * naert, lag = 0., skift = 0., stort = mid.r;
- vec4 bs = vec4(.5), bf = vec4(.5); vec3 bergF = vBerg.rgb;
- // De fire oppslagene her trengs bare der det faktisk er berg.
- if (br > .14) {
+ vec4 bs = vec4(.5), bf = vec4(.5); vec3 bergF = vBerg.rgb; float rygg = .5, relieff = 0., fjernM = smoothstep(380., 900., langt);
+ if (br > .14 && fjernM > 0.) {
+${fjellform(kvalitet.niva > 1)}
+ }
+ // Oppslagene her trengs bare der det faktisk er berg, og ikke helt langt borte.
+ if (br > .14 && fjernM < 1.) {
  vec4 bg = textureGrad(stoyT, side * vec2(.0041, .0027) + .37, sx * vec2(.0041, .0027), sy * vec2(.0041, .0027));
  vec2 vridd = side + (bg.rg - .5) * 16.; stort = mix(bg.g, mid.r, midt);
  bs = textureGrad(stoyT, vridd * vec2(.034, .0075), sx * vec2(.034, .0075), sy * vec2(.034, .0075)); bf = textureGrad(stoyT, vridd * vec2(.1, .05), sx * vec2(.1, .05), sy * vec2(.1, .05));
@@ -547,6 +598,7 @@ const bakkestoff = (hoy: boolean) => {
  bergF = mix(bergF, bergF * vec3(1.13, 1.02, .87), smoothstep(.45, .8, lag));
  bergF = mix(bergF, mark * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
  }
+ if (fjernM > 0.) { bergM = mix(bergM, smoothstep(.42, .58, br), fjernM); bergF = mix(bergF, ${FJELLFARGE}, fjernM); }
  // Helt nær: sprekker og knudrete stein, så det ikke ser ut som asfalt.
  float sprekk = 0., knudr = .5;
  if (br > .3 && naert > .01) {
@@ -569,7 +621,7 @@ const bakkestoff = (hoy: boolean) => {
  vec3 f = mix(mix(mark, jord, kant * .55 * midt), bergF, bergM);
  ujBerg = (smoothstep(.36, .62, skift) * .55 + bs.r * .8 + smoothstep(0., .4, bs.b) * .05) * .62 * midt * (1. - .75 * hogM) + (bf.r * .2 + knudr * .1) * naert * (1. - .5 * hogM);
  // Snø: legger seg på det flate først.
- snoM = smoothstep(.42, .62, vSlag.y + (stort - .5) * mix(.6, .35, midt) + (grov.r - .5) * .3 * bergM * midt);
+ snoM = smoothstep(.42, .62, vSlag.y + (stort - .5) * mix(.6, .35, midt) * (1. - fjernM) + (.5 - rygg) * .75 * fjernM + (grov.r - .5) * .3 * bergM * midt);
  if (snoM > .01) {
   // Vinden har laget lange bølger i snøen, med blått lys i søkkene.
   vec2 sp = vec2(vVerden.x * .8 + vVerden.z * .6, vVerden.z * .8 - vVerden.x * .6), sj = vec2(.013, .075);
@@ -577,7 +629,7 @@ const bakkestoff = (hoy: boolean) => {
   float flatt = midt * mix(.3, 1., smoothstep(.72, .95, vOpp.y)) * (1. - .55 * smoothstep(50., 260., langt));
   float driv = mix(.55, textureGrad(stoyT, sp * sj + grov.rg * .12, jx * sj * 4.76, jy * sj * 4.76).r, flatt);
   ujDriv = driv * .5 * midt;
-  f = mix(f, mix(vec3(.6, .71, .95), vec3(.87, .91, 1.), smoothstep(.28, .64, driv + (mid.r - .5) * .3 * flatt)), snoM);
+  f = mix(f, mix(vec3(.6, .71, .95), vec3(.87, .91, 1.), smoothstep(.28, .64, driv + (mid.r - .5) * .3 * flatt)) * (1. + .16 * relieff * fjernM), snoM);
  }
  ujSno = mid.r * .25 * midt + ujDriv;
  // Sand: rillete, og våt og mørk helt nede ved vannet.
@@ -849,7 +901,7 @@ export class Terreng {
                     dekke
                 );
                 skrivFarge(f, k * 4, G.r, G.g, G.b);
-                f[k * 4 + 3] = tre * 255;
+                f[k * 4 + 3] = Math.max(tre, skog ? G.kryp * 0.9 : 0) * 255;
                 skrivFarge(bf, k * 4, G.br, G.bg, G.bb);
                 bf[k * 4 + 3] = G.glo * 255;
                 sl[k * 4] = G.berg * 255;

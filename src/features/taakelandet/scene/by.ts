@@ -127,7 +127,7 @@ export class By {
     private toy = new Toystoff();
     private toystoff = blafrestoff();
     private vimpler: T.Mesh;
-    private piper: P3[] = [];
+    readonly piper: P3[] = [];
     private dott: Myk;
     private klokke: T.Mesh;
     /** Sekunder igjen av klokkeslagene. */

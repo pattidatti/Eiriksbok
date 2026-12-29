@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { UTKIKKEN, bakke } from '../regler/kart';
-import { lagTilfeldig } from '../regler/tall';
+import { bland, jevn, lagTilfeldig, stoy } from '../regler/tall';
 import type { Vegg } from './by';
 import { fro, ny } from './bygg';
 import { ball, ring, stang } from './former';
@@ -132,6 +132,22 @@ const BART: [number, number, number][] = [
     [(BAAL.x + TELT.x) / 2, (BAAL.z + TELT.z) / 2, 1.6],
     [VETE.x, VETE.z, 1.5],
 ];
+/** Her er gresset høyt og fullt av blomster: på begge sider av deg når du begynner, men ikke i veien. */
+export const blomsterkant = (x: number, z: number) => {
+    if (
+        Math.abs(x - UTKIKKEN.x) > 17 ||
+        Math.abs(z - 312) > 11 ||
+        Math.hypot(x - 22.4, z - 306.9) < 2
+    )
+        return 0;
+    const bak = jevn(z, 311.6, 313.4),
+        side = Math.abs(x - 27.2);
+    return (
+        bland(jevn(side, 3.6, 6), jevn(side, 1.7, 3), bak) *
+        (1 - jevn(z, 320, 323)) *
+        jevn(stoy(x / 3.1 + 5, z / 3.1), -0.55, -0.1)
+    );
+};
 export const bartPaaUtkikken = (x: number, z: number) =>
     Math.abs(x - UTKIKKEN.x) < 20 &&
     Math.abs(z - 316) < 12 &&
