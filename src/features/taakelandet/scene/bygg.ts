@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
+import { lettereBiter, solskygge } from './lettelys';
 import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 import { EMNE, eier, emneT } from './emner';
@@ -121,6 +122,10 @@ export class Bygg {
     private n: number[] = [];
     private c: number[] = [];
     private t: number[] = [];
+    /** Hvilket malt lag hver farge hører til, i stilene som har malte detaljer. */
+    lagFor: ((farge: string) => number) | null = null;
+    /** Laget til hvert hjørne, i samme rekkefølge som hjørnene. */
+    readonly lag: number[] = [];
     /** Langs årene, på tvers av dem, og hva delen er laget av. */
     private e: number[] = [];
 
@@ -146,7 +151,8 @@ export class Bygg {
             n = q.attributes.normal,
             // Én liten fargeforskjell per del, ikke per trekant. Da ser flatene malte ut.
             ulik = 0.95 + rnd() * 0.1;
-        let tint = 0;
+        let tint = 0,
+            lag = 0;
         for (let i = 0; i < a.count; i++) {
             this.p.push(a.getX(i), a.getY(i), a.getZ(i));
             this.n.push(n.getX(i), n.getY(i), n.getZ(i));
@@ -160,6 +166,7 @@ export class Bygg {
                               (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3
                           )
                         : farge;
+                if (this.lagFor) lag = this.lagFor(f);
                 tint =
                     f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : f[0] === '~' ? TYNT : 0;
                 if (tint > 0 || tint === -2) f = f.slice(1);
@@ -171,6 +178,7 @@ export class Bygg {
             }
             this.c.push(F.r, F.g, F.b);
             this.t.push(tint);
+            if (this.lagFor) this.lag.push(lag);
         }
         geo.dispose();
         return this;
@@ -337,8 +345,8 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
   return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
-/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, i grafikkpass.ts. */
-export const gradIStoff = () => kvalitet.niva < 2;
+/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, én gang per piksel. */
+export const gradIStoff = () => kvalitet.niva < 1;
 /** Bitene til three slik de var. De settes tilbake når spillet lukkes, ellers ødelegger vi andre 3D-sider. */
 const FOER: Partial<typeof T.ShaderChunk> = {};
 for (const k of [
@@ -360,17 +368,28 @@ export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
 export const settKvalitet = (niva: number) => {
     slippKvalitet();
     kvalitet.niva = niva;
-    const hoy = (kvalitet.hoy = niva > 0),
-        C = T.ShaderChunk;
-    C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n${hoy ? '' : ` varying vec4 vDis;\n ${DIS}`}\n#endif`;
-    C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n${hoy ? '' : ' vDis = vec4(disen(vSyn), skyen(vSyn));'}\n#endif`;
+    kvalitet.hoy = niva > 0;
+    const C = T.ShaderChunk;
+    // Et blad er så lite at disen er lik over hele. Der regnes den ut i hjørnene, også på de fineste bildene.
+    C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n #ifdef LETTDIS\n varying vec4 vDis;\n ${DIS}\n #endif\n#endif`;
+    C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n #ifdef LETTDIS\n vDis = vec4(disen(vSyn), skyen(vSyn));\n #endif\n#endif`;
     C.fog_pars_fragment = `#ifdef USE_FOG
  ${gradIStoff() ? `uniform vec2 flateU; ${GRAD()}` : ''}
  uniform vec3 fogColor; varying vec3 vSyn; uniform vec3 disSol; uniform vec3 lavfargeU;
- ${hoy ? `${DIS}\n float skyskygge() { return skyen(vSyn); }` : 'uniform vec3 solRetning; uniform sampler2D stoyT; varying vec4 vDis;\n float skyskygge() { return vDis.w; }'}
+ #ifdef LETTDIS
+ uniform vec3 solRetning; uniform sampler2D stoyT; varying vec4 vDis;
+ float skyskygge() { return vDis.w; }
+ #else
+ ${DIS}
+ float skyskygge() { return skyen(vSyn); }
+ #endif
 #endif`;
     C.fog_fragment = `#ifdef USE_FOG
- vec3 disV = ${hoy ? 'disen(vSyn)' : 'vDis.xyz'};
+ #ifdef LETTDIS
+ vec3 disV = vDis.xyz;
+ #else
+ vec3 disV = disen(vSyn);
+ #endif
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disV.z * .6), disV.x);
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disV.z * .75), disV.y);
  ${gradIStoff() ? 'gl_FragColor.rgb = grad(gl_FragColor.rgb, gl_FragCoord.xy / flateU);' : ''}
@@ -382,6 +401,7 @@ export const settKvalitet = (niva: number) => {
  directLight.color *= skyskygge();
  #endif`
     );
+    lettereBiter(niva);
     if (niva > 1) rikereBiter(niva);
 };
 
@@ -394,8 +414,15 @@ export const hentStoy = () => {
     t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
     felles.stoy.value = t;
 };
+/** Disen regnes ut i hjørnene, og skyggen leses med færre oppslag. Til små ting, og til alt på svake maskiner. */
+export const lettDis = (s: Skyggelegger) => {
+    if (s.vertexShader.includes('LETTDIS')) return;
+    s.vertexShader = '#define LETTDIS\n' + s.vertexShader;
+    s.fragmentShader = '#define LETTDIS\n#define LETTSKYGGE\n' + s.fragmentShader;
+};
 export const kobleDis = (s: Skyggelegger) => {
     hentStoy();
+    if (!kvalitet.hoy) lettDis(s);
     s.uniforms.solRetning = felles.solRetning;
     s.uniforms.disSol = felles.disSol;
     s.uniforms.stoyT = felles.stoy;
@@ -405,6 +432,7 @@ export const kobleDis = (s: Skyggelegger) => {
     s.uniforms.flateU = felles.flate;
     s.uniforms.gradU = felles.grad;
     if (kvalitet.niva > 1) kobleRikt(s);
+    else s.uniforms.solskyggeT = solskygge;
 };
 /** Mykt himmellys langs kantene, mest på det som vender opp. Gjør at ting skiller seg fra bakgrunnen. */
 export const kobleKant = (s: Skyggelegger, styrke = 1) => {
@@ -424,7 +452,10 @@ const GJENNOM = T.ShaderChunk.lights_lambert_pars_fragment.replace(
     'saturate( ( dot( geometryNormal, directLight.direction ) + .42 ) / 1.42 )'
 );
 export const kobleGjennomlys = (s: Skyggelegger) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', GJENNOM);
+    // Lyset når lenger rundt på et blad, så skyggen må også det.
+    s.fragmentShader =
+        '#define SOLKANT -.42\n' +
+        s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', GJENNOM);
 };
 
 /** Høstfarger: noen lunder er gule og røde, og et og annet tre ellers. `p` er der treet står. */
@@ -588,6 +619,7 @@ export function stoff(
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;
+        if (slag === 'lov' || slag === 'smaa' || slag === 'gress') lettDis(s);
         const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa',
             // Vinduer og lykter lyser sterkere enn hvitt på Høy og Ultra, så de gløder om natta.
             lyser = kvalitet.niva > 1;
@@ -783,16 +815,31 @@ export const klarstoff = () => {
     return m;
 };
 /** Et lyst omriss rundt en figur: den samme formen, litt tykkere, sett bakfra og litt lenger inn i bildet. */
+/** Folk er myke: ryggen, anklene og håret bøyer seg inni delen, uten flere tegnekall. */
+export const LEDDBIT = {
+    hode: `attribute vec2 myk; attribute vec3 ledd;
+mat3 bend(vec3 v) {
+ vec3 s = sin(v), c = cos(v);
+ return mat3(c.y, 0., -s.y, 0., 1., 0., s.y, 0., c.y) * mat3(1., 0., 0., 0., c.x, s.x, 0., -s.x, c.x) * mat3(c.z, s.z, 0., -s.z, c.z, 0., 0., 0., 1.);
+}
+`,
+    normal: `#include <beginnormal_vertex>
+ mat3 leddM = bend(ledd * myk.x);
+ objectNormal = leddM * objectNormal;`,
+    punkt: `#include <begin_vertex>
+ transformed = leddM * (transformed - vec3(0., myk.y, 0.)) + vec3(0., myk.y, 0.);`,
+};
 export const omrisstoff = (tykk: { value: number }) => {
     const m = new T.MeshBasicMaterial({ color: '#ffe7ad', side: T.BackSide, fog: false });
     m.onBeforeCompile = (s) => {
         s.uniforms.tykkU = tykk;
         s.vertexShader =
             'uniform float tykkU;\n' +
+            LEDDBIT.hode +
             s.vertexShader
                 .replace(
                     '#include <begin_vertex>',
-                    '#include <begin_vertex>\n transformed += normalize(normal) * tykkU;'
+                    `${LEDDBIT.punkt.replace('leddM', 'bend(ledd * myk.x)')}\n transformed += normalize(normal) * tykkU;`
                 )
                 .replace(
                     '#include <project_vertex>',

@@ -44,6 +44,26 @@ const STANDARD = {
 const MIN_GEVINST_ANDEL = 0.05;
 const MIN_GEVINST_BYTES = 8 * 1024;
 
+/**
+ * Husker resultatet per bilde, slik at samme bilde ikke komprimeres i hver deploy.
+ *
+ * Boka i repoet er ikke nok: rutinene legger inn bilder uten å sende med boka, og
+ * det GitHub regner ut under en deploy blir aldri lagret i repoet. I desember 2026
+ * manglet nesten 800 bilder i boka, og hver deploy brukte et minutt på de samme.
+ * GitHub tar vare på denne mappa mellom kjøringene (se deploy.yml).
+ *
+ * Navnet er hashen av originalen. En tom fil betyr «prøvd, ikke verdt det».
+ * Innstillingene er med i mappenavnet, så endrer du dem, begynner den på nytt.
+ */
+const HUSKET = path.join(
+    'node_modules/.cache/bilder',
+    crypto
+        .createHash('sha1')
+        .update(JSON.stringify([STANDARD, MIN_GEVINST_ANDEL, MIN_GEVINST_BYTES]))
+        .digest('hex')
+        .slice(0, 8)
+);
+
 const tving = process.argv.includes('--tving');
 const torr = process.argv.includes('--tørr') || process.argv.includes('--torr');
 
@@ -107,8 +127,10 @@ async function optimaliser() {
     }
 
     const kvitteringer = foregaaende ?? {};
+    if (!torr) fs.mkdirSync(HUSKET, { recursive: true });
     let optimalisert = 0;
     let hoppet = 0;
+    let gjenbrukt = 0;
     let spart = 0;
 
     for (const sti of filer) {
@@ -130,6 +152,19 @@ async function optimaliser() {
             continue;
         }
 
+        // «kart» i stien gir andre mål, så det må være med i navnet.
+        const husket = path.join(HUSKET, `${hash}${erKart ? '-kart' : ''}.webp`);
+        if (!tving && fs.existsSync(husket)) {
+            if (fs.statSync(husket).size > 0 && !torr) {
+                fs.copyFileSync(husket, sti);
+                kvitteringer[sti] = hashAv(sti);
+            } else {
+                kvitteringer[sti] = hash;
+            }
+            gjenbrukt++;
+            continue;
+        }
+
         const midlertidig = `${sti}.opt.webp`;
         try {
             const bilde = sharp(sti);
@@ -147,6 +182,7 @@ async function optimaliser() {
 
             if (nokTilBryet && !torr) {
                 fs.copyFileSync(midlertidig, sti);
+                fs.copyFileSync(midlertidig, husket);
                 kvitteringer[sti] = hashAv(sti);
                 optimalisert++;
                 spart += gevinst;
@@ -157,6 +193,7 @@ async function optimaliser() {
                 // For liten gevinst til å være verdt kvalitetstapet. Kvitter for
                 // originalen, ellers prøver vi det samme igjen ved neste build.
                 kvitteringer[sti] = hash;
+                if (!torr) fs.writeFileSync(husket, '');
                 if (gevinst > 0) {
                     console.log(
                         `⏩ ${sti}: bare ${kb(gevinst)} å spare - beholder originalen`
@@ -185,6 +222,7 @@ async function optimaliser() {
     const halen = [
         `${optimalisert} optimalisert`,
         `${hoppet} uendret`,
+        gjenbrukt ? `${gjenbrukt} hentet fra forrige kjøring` : null,
         fjernet ? `${fjernet} slettet fra boka` : null,
         spart ? `spart ${(spart / 1024 / 1024).toFixed(2)} MB` : null,
         torr ? '(tørrkjøring - ingenting skrevet)' : null,

@@ -1,8 +1,11 @@
-// Passer på farten: færre piksler når maskinen strever, så ett og ett ledd av, og til slutt et enklere
-// bilde. Går det lett, foreslås et finere bilde. Det byttes aldri av seg selv oppover, og det som var for
+// Passer på farten. Målet er 60 bilder i sekundet. Når skjermkortet ikke rekker det, tegnes verden i et litt
+// mindre bilde som gjøres skarpt igjen (oppskalering.ts). Er det langt unna, tas ett og ett ledd av, og til
+// slutt blir bildet enklere. Er det noe annet som holder igjen, hjelper ikke færre piksler, og da får bildet
+// være skarpt. Går det lett, foreslås et finere bilde. Det byttes aldri av seg selv oppover, og det som var for
 // tungt én gang, prøves ikke igjen med det første. Ellers ville bildet hoppet fram og tilbake.
 
 import type * as T from 'three';
+import { klem } from '../regler/tall';
 
 /** Måler hvor lenge skjermkortet holder på med et bilde, der nettleseren lar oss få vite det. */
 export class Kortmaaler {
@@ -18,20 +21,28 @@ export class Kortmaaler {
         this.gl = tegner.getContext() as WebGL2RenderingContext;
         this.ext = this.gl.getExtension('EXT_disjoint_timer_query_webgl2');
     }
-    /** Hvert tjuende bilde måles. Svaret kommer noen bilder senere. */
+    /** Glem det vi vet. Kalles når bildet har fått en ny størrelse. */
+    nullstill() {
+        this.ms = this.n = 0;
+        this.gammel = !!this.venter;
+    }
+    /** Er svaret vi venter på, fra før bildet fikk ny størrelse? */
+    private gammel = false;
+    /** Hvert niende bilde måles. Et oddetall, for skyggene tegnes bare i annethvert. Svaret kommer litt senere. */
     start() {
         const { gl, ext } = this;
         if (!ext) return;
         if (this.venter) {
             if (!gl.getQueryParameter(this.venter, gl.QUERY_RESULT_AVAILABLE)) return;
             const ms = gl.getQueryParameter(this.venter, gl.QUERY_RESULT) / 1e6;
-            if (!gl.getParameter(ext.GPU_DISJOINT_EXT) && ms > 0 && ms < 500) {
-                this.ms = this.n++ ? this.ms * 0.8 + ms * 0.2 : ms;
+            if (!gl.getParameter(ext.GPU_DISJOINT_EXT) && !this.gammel && ms > 0 && ms < 500) {
+                this.ms = this.n++ ? this.ms * 0.7 + ms * 0.3 : ms;
             }
+            this.gammel = false;
             gl.deleteQuery(this.venter);
             this.venter = null;
         }
-        if (++this.nr % 20) return;
+        if (++this.nr % 9) return;
         this.venter = gl.createQuery();
         if (!this.venter) return;
         gl.beginQuery(ext.TIME_ELAPSED_EXT, this.venter);
@@ -65,6 +76,12 @@ export type Dom = {
 };
 /** Et opphold så langt er en annen fane eller en maskin i dvale. Kommer flere på rad, er maskinen treg. */
 const OPPHOLD = 400,
+    /** Et bilde tar 16,7 ms når det går i 60. Er det lenger enn dette i snitt, mister vi noen. */
+    GLATT = 18.8,
+    /** Skjermkortet skal være ferdig på så mange millisekunder, så det er litt å gå på. */
+    MAAL = 13,
+    /** Finere enn dette ofrer vi for å komme helt opp i 60. Grovere blir bildet bare når det hakker. */
+    FINT_NOK = 0.75,
     /** Så lenge etter starten bytter vi bilde med en gang, i millisekunder. */
     NY = 60_000;
 
@@ -83,6 +100,10 @@ export class Fartsvakt {
     private forTungt = 9;
     private vent = 0;
     private venting = 30_000;
+    /** Da vi sist tok bort piksler for å nå 60: hvor lang tid et bilde tok, og hvor skarpt det var. */
+    private prove: { s: number; skala: number; ganger: number } | null = null;
+    /** Så lenge til vi prøver igjen, når det viste seg at færre piksler ikke hjalp. */
+    private nytteloest = 0;
     private readonly v: Fartsvalg;
     constructor(v: Fartsvalg) {
         this.v = v;
@@ -110,7 +131,12 @@ export class Fartsvakt {
             ut: Dom = { skala, spar: false, ned: 0, nod: false, opp: false };
         l.length = this.t = 0;
         this.vent -= tid;
-        if (s > 27) {
+        this.nytteloest -= tid;
+        // Bruker skjermkortet bare en del av tida, er det noe annet som holder igjen. Det kan være
+        // prosessoren, eller nettleseren som sparer strøm.
+        const kortetErTregt = !kort || kort > s * 0.6;
+        if (s > 27 && kortetErTregt) {
+            this.prove = null;
             // På Høy og Ultra tas pynten før bildet blir grovt.
             if (rik && skala <= 0.8 && this.spart < 3) {
                 ut.spar = true;
@@ -120,8 +146,12 @@ export class Fartsvakt {
             if (skala >= this.forTungt * 0.97) this.venting = Math.min(480_000, this.venting * 2);
             this.forTungt = Math.min(this.forTungt, skala);
             this.vent = this.venting;
-        } else if (s < 17.5 && (!kort || kort < 11)) {
-            const opp = Math.min(skjerm, maks, skala * 1.08);
+        } else if (s > GLATT && s <= 27 && kortetErTregt) this.motSeksti(s, kort, skala, ut);
+        else if (s < 17.5 && (!kort || kort < 11)) {
+            this.prove = null;
+            // Vet vi hvor mye kortet har å gå på, tar vi det i ett steg.
+            const steg = kort ? klem(Math.sqrt((MAAL - 1) / kort), 1, 1.25) : 1.08,
+                opp = Math.min(skjerm, maks, skala * steg);
             if (opp < this.forTungt * 0.97 || this.vent <= 0) ut.skala = opp;
         }
         // Så tregt at færre piksler ikke er nok, to ganger på rad.
@@ -138,5 +168,27 @@ export class Fartsvakt {
                 : 0;
         if (this.lett > 12_000 && !this.foreslaatt) ut.opp = this.foreslaatt = true;
         return ut;
+    }
+    /** Mellom 37 og 60 bilder i sekundet: litt færre piksler, så lenge det hjelper og bildet er fint nok. */
+    private motSeksti(s: number, kort: number, skala: number, ut: Dom) {
+        if (this.nytteloest > 0 || skala <= FINT_NOK) return;
+        const p = this.prove;
+        // To forsøk uten at det gikk fortere. Da var det ikke pikslene, og eleven får dem tilbake.
+        if (p && s > p.s * 0.95 && p.ganger >= 2) {
+            ut.skala = p.skala;
+            this.prove = null;
+            this.nytteloest = 180_000;
+            return;
+        }
+        this.prove = p
+            ? { s: Math.max(p.s, s), skala: p.skala, ganger: p.ganger + 1 }
+            : { s, skala, ganger: 1 };
+        ut.skala = Math.max(
+            FINT_NOK,
+            skala * (kort ? klem(Math.sqrt(MAAL / kort), 0.75, 0.95) : 0.9)
+        );
+        if (skala >= this.forTungt * 0.97) this.venting = Math.min(480_000, this.venting * 2);
+        this.forTungt = Math.min(this.forTungt, skala);
+        this.vent = this.venting;
     }
 }

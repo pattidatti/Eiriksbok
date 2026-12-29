@@ -4,16 +4,8 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import { klem, vinkel } from '../regler/tall';
 import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
-import {
-    drei,
-    elevUtseende,
-    kle,
-    nyFigur,
-    pynt,
-    type Figur,
-    type Folk,
-    gangtakt,
-} from '../scene/figur';
+import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
+import { gangtakt } from '../scene/gang';
 import type { Spill } from '../spill';
 import { FLAGG, lesVend, type Folkdata } from './pakker';
 

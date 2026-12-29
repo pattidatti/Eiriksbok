@@ -9,7 +9,8 @@ import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { gjor, niva } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
-import { drei, gangtakt, nedslag } from './scene/figur';
+import { drei } from './scene/figur';
+import { gangtakt } from './scene/gang';
 import type { Spill } from './spill';
 
 export type Modus = 'gaa' | 'luft' | 'klatre' | 'sveve' | 'svom';
@@ -848,9 +849,13 @@ export class Kropp {
         // Svømmetakene holder sin egen takt.
         const takt = this.modus === 'svom' ? 6 + 8.2 * j.fart : gangtakt(j.fart);
         if (gaar) j.fase += dt * takt * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
-        // Lyden og støvet kommer når foten tar i bakken.
-        const fot = (fase: number) => Math.floor((fase - nedslag(j.fart)) / Math.PI);
-        if (this.modus === 'gaa' && j.fart > 0.5 && j.rull <= 0 && fot(for_) !== fot(j.fase)) {
+        // Føttene settes ned hver halve runde (se scene/gang.ts). Da kommer lyden og støvet.
+        if (
+            this.modus === 'gaa' &&
+            j.fart > 0.5 &&
+            j.rull <= 0 &&
+            Math.floor(for_ / Math.PI) !== Math.floor(j.fase / Math.PI)
+        ) {
             s.stov(j.x, j.y, j.z, 1);
             lyd('steg', 0.22 * j.fart);
         }

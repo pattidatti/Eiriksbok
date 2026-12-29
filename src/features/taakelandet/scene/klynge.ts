@@ -5,7 +5,7 @@ import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
 import { stilfarge } from './stil';
-import { synes } from './syn';
+import { synes, type MedAvstand } from './syn';
 
 export type Plass = {
     m: string;
@@ -320,6 +320,7 @@ export class Klynge {
         this.grov.forEach((m, i) => {
             const { center, radius } = m.geometry.boundingSphere!,
                 d = Math.hypot(center.x - kx, center.y - ky, center.z - kz) - radius;
+            (m as MedAvstand).naerest = Math.max(0, d);
             let k = 0;
             while (k < SMAATT.length && d > SMAATT[k][1] * Klynge.skarphet) k++;
             const n = this.trinn[i][k];
