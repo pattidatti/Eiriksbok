@@ -21,6 +21,7 @@ import {
 import { RANGER, rangen } from './regler/rang';
 import { gjor, niva, paaOya } from './regler/spiller';
 import { OPPSKRIFTER, TING, type Oppskrift } from './regler/ting';
+import { erSent } from './scene/byliv';
 import type { Spill } from './spill';
 
 const navnPaa = ({ ut }: Oppskrift) => ('ting' in ut ? TING[ut.ting].navn : '');
@@ -48,6 +49,10 @@ export class Mestrene {
     hvor(m: Mester) {
         return this.s.by.arbeid.find((q) => q.rolle === m) ?? null;
     }
+    /** Mesteren har gått hjem for natta. Prøvene ligger på benken, så du kan hente og levere likevel. */
+    sover(m: Mester) {
+        return m !== 'smed' && erSent(this.s.himmel.klokke);
+    }
     /** Mesteren har noe nytt å si, eller du kan levere. */
     merket(m: Mester) {
         const { sp, dagen } = this.s;
@@ -55,14 +60,20 @@ export class Mestrene {
         if (paaOya(sp) || (m === 'smed' && dagen.emblaUte && !sp.gjort.mottatt)) return null;
         return merketHos(this.s.sp, m);
     }
-    /** Det E gjør ved en benk når mesteren har noe til deg. Tomt når det bare er benken som gjelder. */
+    /** Det E gjør hos mesteren når det er noe nytt eller noe å levere. */
+    tilbud(m: Mester) {
+        const q = this.merket(m),
+            { navn } = MESTER[m];
+        if (!q) return '';
+        return this.sover(m)
+            ? `${q === 'klar' ? 'Legg igjen til' : 'Les lappen fra'} ${navn}`
+            : `${q === 'klar' ? 'Lever til' : 'Snakk med'} ${navn}`;
+    }
+    /** Det samme ved en benk. Tomt når det bare er benken som gjelder. */
     vedBenken(b: keyof typeof VED_BENKEN) {
-        const m = VED_BENKEN[b],
-            q = this.merket(m),
-            sted = gjoremaal(this.s)[0]?.sted;
+        const sted = gjoremaal(this.s)[0]?.sted;
         // Er det nettopp denne benken pila viser vei til, er det den du vil bruke.
-        if (sted === `benk:${b}` || sted === b) return '';
-        return q ? `${q === 'klar' ? 'Lever til' : 'Snakk med'} ${MESTER[m].navn}` : '';
+        return sted === `benk:${b}` || sted === b ? '' : this.tilbud(VED_BENKEN[b]);
     }
     /** Du snakker med mesteren. Fra nå av er dere kjente, og det du gjør, teller. */
     moet(m: Mester) {
@@ -130,6 +141,8 @@ export class Mestrene {
     folg(m: Mester) {
         folg(this.s.sp, m);
         this.s.samfunn.folgEventyret();
+        // Hadde du valgt et sted på kartet, er det prøven som gjelder nå.
+        this.s.samfunn.merke = null;
     }
     steg(dt: number) {
         const { s } = this;

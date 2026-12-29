@@ -3,6 +3,7 @@
 import { kan } from './regler/evner';
 import { hviletid, kosen } from './regler/kos';
 import { naboene } from './regler/naboer';
+import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { BYRADIUS, LAND, STED, bakke, gulv, landsdel, vannflate, type Land } from './regler/kart';
@@ -91,7 +92,7 @@ export class Samfunn {
     readonly kart: Kartet;
     leir: Leir | null = null;
     /** Et punkt eleven har satt på kartet, som kompasset peker på. */
-    merke: { x: number; z: number } | null = null;
+    merke: Kartflagg | null = null;
     private s: Spill;
     private vent = 0;
     private samlet = 0;
@@ -175,6 +176,7 @@ export class Samfunn {
         s.bygging.steg(dt);
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
+        sjekkFramme(s);
         this.les();
         this.sekkraad();
         this.gaaFram();

@@ -6,6 +6,7 @@ import { Tegn } from './drakt/tegn';
 import { Tittel } from './drakt/tittel';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
+import type { Mester } from './regler/prover';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
 import { gevinst } from './stand';
@@ -43,7 +44,9 @@ export const Ramme = ({
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
-            hvem && (!BARE_I_BYEN.includes(hvem) || Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS)
+            hvem &&
+            (!BARE_I_BYEN.includes(hvem) ||
+                (Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS && !s.mestrene.sover(hvem as Mester)))
                 ? { hvem, sier: hils(hvem) }
                 : null
         ),

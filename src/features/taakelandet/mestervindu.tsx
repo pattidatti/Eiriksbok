@@ -135,7 +135,8 @@ const Prova = ({
                 <Lonnen ikon={ikon} p={p} />
                 {klar ? (
                     <button type="button" className="hoved" onClick={() => s.mestrene.lever(p)}>
-                        Lever til {MESTER[p.mester].navn}
+                        {s.mestrene.sover(p.mester) ? 'Legg igjen til' : 'Lever til'}{' '}
+                        {MESTER[p.mester].navn}
                     </button>
                 ) : (
                     erNaa &&
@@ -228,7 +229,8 @@ export const Mestervindu = ({
         [valg, velg] = useState<Prove | null>(null),
         vises = valg ?? naa ?? l[l.length - 1],
         venter = naa ? venterPaa(sp, naa) : '',
-        hjelper = naa && hjelperen(sp, naa);
+        hjelper = naa && hjelperen(sp, naa),
+        [sover] = useState(() => s.mestrene.sover(m));
     useEffect(() => s.mestrene.moet(m), [s, m]);
     const sier = !naa
         ? 'Nå kan du alt jeg kan. Du er mesteren her.'
@@ -237,10 +239,20 @@ export const Mestervindu = ({
           : venter
             ? `${venter}. Så har jeg noe til deg.`
             : kanLeveres(sp, naa)
-              ? 'Har du det med deg? La meg få se!'
+              ? sover
+                  ? 'Legg det på benken, så er lønna di.'
+                  : 'Har du det med deg? La meg få se!'
               : naa.sier.join(' ');
     return (
-        <Ramme s={s} tittel={MESTER[m].navn} hvem={m} sier={sier} bred faner={faner}>
+        <Ramme
+            s={s}
+            tittel={MESTER[m].navn}
+            hvem={sover ? undefined : m}
+            sier={sier}
+            under={`${MESTER[m].navn} har gått hjem. Det ligger en lapp her: «${sier}»`}
+            bred
+            faner={faner}
+        >
             <Prova key={vises.id} s={s} ikon={ikon} p={vises} naa={naa} faar={!venter} />
             <Rekka s={s} ikon={ikon} m={m} naa={naa} vises={vises} velg={velg} />
         </Ramme>

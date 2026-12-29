@@ -35,8 +35,8 @@ export type Bysted = {
 export const BYSTEDER = [
     { id: 'marked', rolle: 'marked', navn: 'Markedet', skilt: 'kurv', farge: '#a8482f', hvem: 'Solveig', gjor: 'Kjøp og selg' },
     { id: 'smie', rolle: 'smed', navn: 'Smia', skilt: 'ambolt', farge: '#3c4a63', hvem: 'Embla', gjor: 'Smed' },
-    { id: 'bank', rolle: 'bank', navn: 'Banken', skilt: 'mynt', farge: '#2f5f7c', hvem: 'Birk', gjor: 'Bank' },
-    { id: 'vertshus', rolle: 'vert', navn: 'Vertshuset', skilt: 'seng', farge: '#7c3a52', hvem: 'Marit', gjor: 'Vertshus' },
+    { id: 'bank', rolle: 'bank', navn: 'Banken', skilt: 'mynt', farge: '#2f5f7c', hvem: 'Birk', gjor: 'Passer på penger' },
+    { id: 'vertshus', rolle: 'vert', navn: 'Vertshuset', skilt: 'seng', farge: '#7c3a52', hvem: 'Marit', gjor: 'Mat og seng' },
     { id: 'tavle', rolle: 'utroper', navn: 'Tavla', skilt: 'rull', farge: '#93662e', hvem: 'Rolf', gjor: 'Nyheter og oppdrag' },
     { id: 'gryte', rolle: 'kokk', navn: 'Gryta', skilt: 'gryte', farge: '#a35a24', hvem: 'Oda', gjor: 'Kokk' },
     { id: 'arbeidsbenk', rolle: 'snekker', navn: 'Snekkeren', skilt: 'hammer', farge: '#4f6b3a', hvem: 'Tyra', gjor: 'Snekker' },
@@ -60,13 +60,15 @@ export const hvemEr = (rolle: string) => {
 };
 /** De andre som står ved et arbeid i byen. De har navn, men ikke noe vindu. */
 export const HJELPERE: Record<string, { navn: string; gjor: string }> = {
-    frukt: { navn: 'Astrid', gjor: 'Selger frukt' },
-    fisk: { navn: 'Njål', gjor: 'Selger fisk' },
-    krukker: { navn: 'Berit', gjor: 'Selger krukker' },
-    feier: { navn: 'Halvor', gjor: 'Feier gata' },
-    gjest1: { navn: 'Frode', gjor: 'Gjest' },
-    gjest2: { navn: 'Tuva', gjor: 'Gjest' },
+    frukt: { navn: 'Gerd', gjor: 'Selger frukt' },
+    fisk: { navn: 'Torbjørn', gjor: 'Selger fisk' },
+    krukker: { navn: 'Siri', gjor: 'Selger krukker' },
+    feier: { navn: 'Ola', gjor: 'Feier gata' },
+    gjest1: { navn: 'Eirik', gjor: 'Gjest' },
+    gjest2: { navn: 'Hanna', gjor: 'Gjest' },
 };
+/** Ungene som løper rundt treet på torget. */
+export const BARNA = ['Pia', 'Adam', 'Jonas'];
 /** Navnelappen til en som står ved et arbeid i byen: en av mestrene, eller en av hjelperne. */
 export const hvemStaar = (hvem: string) => {
     const h = HJELPERE[hvem];
@@ -86,6 +88,14 @@ export const YRKE: Record<string, string> = {
     kokk: 'Kokk',
     utroper: 'Utroper',
 };
+
+/** Det Ragna sier når du snakker med henne. */
+export const RAGNA = [
+    'Hei! Jeg passer på dyrene i byen.',
+    'Dyr liker folk som er rolige.',
+    'En gulrot gjør alle hester glade.',
+    'Kom igjen! Det er alltid noe nytt her.',
+];
 
 /* ---------- alle de andre ---------- */
 // prettier-ignore
