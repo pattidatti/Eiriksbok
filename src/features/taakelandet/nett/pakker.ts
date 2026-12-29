@@ -8,9 +8,19 @@ import type { Krukke, Sekk } from '../regler/ting';
 import type { Handelsvare, Verden } from '../regler/verden';
 
 /** Hva eleven driver med, som biter i et tall. */
-export const FLAGG = { rull: 1, skjult: 2, nede: 4, slag: 8 };
+export const FLAGG = {
+    rull: 1,
+    skjult: 2,
+    nede: 4,
+    slag: 8,
+    luft: 16,
+    klatre: 32,
+    sveve: 64,
+    svom: 128,
+};
 export type Inn =
-    | ['p', x: number, z: number, r: number, fart: number, flagg: number]
+    /** `y` er bare med når du ikke står rett på bakken. */
+    | ['p', x: number, z: number, r: number, fart: number, flagg: number, y?: number]
     | ['s', kombo: number, holder: number]
     | ['t', kryp: number, skade: number, fx: number, fz: number, dytt: number]
     | ['k', slag: Krukke, x: number, z: number, fx: number, fz: number]
@@ -51,7 +61,15 @@ export type Krypdata = [
     fart: number,
     leir: number,
 ];
-export type Folkdata = [id: number, x: number, z: number, r: number, fart: number, flagg: number];
+export type Folkdata = [
+    id: number,
+    x: number,
+    z: number,
+    r: number,
+    fart: number,
+    flagg: number,
+    y?: number,
+];
 export type Ut =
     | [
           'hei',

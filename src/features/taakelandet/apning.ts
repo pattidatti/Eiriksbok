@@ -56,10 +56,11 @@ export const vingemodell = () => {
 };
 /** En myk lyssøyle som synes på lang avstand. */
 const soyle = () => {
-    const g = new T.CylinderGeometry(0.7, 1.25, 26, 14, 1, true).translate(0, 13, 0),
+    const g = new T.CylinderGeometry(0.55, 1.1, 30, 16, 6, true).translate(0, 15, 0),
         c = new Float32Array(g.attributes.position.count * 4),
         p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) c.set([1, 0.88, 0.5, p.getY(i) < 1 ? 0.5 : 0], i * 4);
+    for (let i = 0; i < p.count; i++)
+        c.set([1, 0.8, 0.36, 0.34 * Math.max(0, 1 - p.getY(i) / 30) ** 1.7], i * 4);
     g.setAttribute('color', new T.BufferAttribute(c, 4));
     return new T.Mesh(
         g,
@@ -67,8 +68,8 @@ const soyle = () => {
             vertexColors: true,
             transparent: true,
             depthWrite: false,
-            side: T.DoubleSide,
-            blending: T.AdditiveBlending,
+            fog: false,
+            toneMapped: false,
         })
     );
 };
@@ -86,11 +87,11 @@ export class Apning {
         this.s = s;
         this.kister = new Mange(this.g, modellen('kiste').clone(), 4, stoff());
         this.g.add(this.lys);
-        const geo = new T.TorusGeometry(3.5, 0.16, 8, 40);
+        const geo = new T.TorusGeometry(3.6, 0.24, 8, 44);
         for (const r of RINGENE) {
             const m = new T.Mesh(
                 geo,
-                rent({ color: '#ffe27a', transparent: true, opacity: 0.9, depthWrite: false })
+                rent({ color: '#ffd95e', transparent: true, fog: false, depthWrite: false })
             );
             m.position.set(r.x, r.y, r.z);
             m.rotation.y = r.r;
@@ -169,7 +170,7 @@ export class Apning {
             r.m.visible = (paa || r.tatt > 0) && r.tatt < 1;
             if (!r.m.visible) return;
             const m = r.m.material as T.MeshBasicMaterial;
-            m.opacity = (0.65 + Math.sin(s.naa * 3 - i * 0.7) * 0.25) * (1 - r.tatt);
+            m.opacity = (0.8 + Math.sin(s.naa * 3 - i * 0.7) * 0.2) * (1 - r.tatt);
             r.m.scale.setScalar(1 + r.tatt * 1.3);
             r.m.rotation.z = s.naa * 0.4;
             if (r.tatt || Math.hypot(q.x - j.x, q.y - j.y - 1, q.z - j.z) > 4) return;

@@ -638,6 +638,9 @@
     font-size: 1.05em;
     line-height: 1.2;
 }
+.taake-maal strong:last-child {
+    grid-row: span 2;
+}
 .taake-maal .fremdrift {
     margin-top: 0.3em;
 }
@@ -894,6 +897,7 @@
 .taake-hud .taake-trykk.puls {
     background: var(--messing);
     color: var(--natt);
+    z-index: 2;
     box-shadow: 0 4px 0 #b9801f;
     animation: taake-lys 0.7s infinite alternate ease-in-out;
 }
@@ -1083,6 +1087,10 @@
     width: 12px;
     height: 12px;
 }
+.beroring .taake-byggerad .topp strong {
+    min-width: 0;
+    font-size: 0;
+}
 .beroring .taake-byggerad {
     left: 158px;
     right: 222px;
@@ -1131,7 +1139,7 @@
         font-size: 2.2em;
     }
     .taake-maal {
-        top: 5.4em;
+        top: 76px;
         font-size: 0.9em;
     }
     .taake-klynge {
@@ -1139,7 +1147,18 @@
         transform-origin: 100% 100%;
     }
     .taake-byggerad .topp button {
-        height: 30px;
+        height: 28px;
+    }
+    .taake-byggerad .rad {
+        padding: 4px 6px;
+    }
+    .taake-byggerad .rad button {
+        width: 56px;
+        padding-bottom: 1px;
+    }
+    .taake-byggerad .rad button > img {
+        width: 36px;
+        height: 32px;
     }
     .beroring .taake-bruk {
         bottom: 24px;

@@ -17,6 +17,8 @@ export type Annen = {
     r: number;
     fart: number;
     flagg: number;
+    /** Høyden, når eleven ikke står på bakken. */
+    y?: number;
     utstyr: Utstyr;
     lapp: HTMLDivElement;
     boble: number;
@@ -68,7 +70,7 @@ export class Andre {
         });
     }
     folk(l: Folkdata[]) {
-        for (const [id, x, z, r, fart, flagg] of l) {
+        for (const [id, x, z, r, fart, flagg, y] of l) {
             const a = this.liste.get(id);
             if (!a) continue;
             a.x = x / 10;
@@ -77,10 +79,12 @@ export class Andre {
             a.fart = fart / 10;
             if (flagg & FLAGG.rull && !(a.flagg & FLAGG.rull)) a.f.rull = 0.38;
             a.flagg = flagg;
+            a.y = y === undefined ? undefined : y / 10;
             if (Math.hypot(a.f.x - a.x, a.f.z - a.z) > 12) {
                 a.f.x = a.x;
                 a.f.z = a.z;
                 a.f.r = a.f.vilR = a.r;
+                a.f.y = a.y ?? this.s.gulv(a.x, a.z);
             }
         }
     }
@@ -135,10 +139,20 @@ export class Andre {
             const k = Math.min(1, dt * 9);
             f.x += (a.x - f.x) * k;
             f.z += (a.z - f.z) * k;
-            f.y += (this.s.gulv(f.x, f.z) - f.y) * Math.min(1, dt * 16);
-            if (Math.abs(f.y - this.s.gulv(f.x, f.z)) > 4) f.y = this.s.gulv(f.x, f.z);
+            const paa = (n: number) => (a.flagg & n ? 1 : 0),
+                sveve = paa(FLAGG.sveve),
+                bakken = this.s.gulv(f.x, f.z);
+            if (a.y !== undefined && sveve) a.y -= 1.75 * dt;
+            f.y += ((a.y ?? bakken) - f.y) * Math.min(1, dt * (a.y === undefined ? 16 : 8));
+            if (a.y === undefined && Math.abs(f.y - bakken) > 6) f.y = bakken;
+            f.svever += (sveve - f.svever) * Math.min(1, dt * 9);
+            f.klatrer += (paa(FLAGG.klatre) - f.klatrer) * Math.min(1, dt * 12);
+            f.svommer += (paa(FLAGG.svom) - f.svommer) * Math.min(1, dt * 9);
             if (a.fart > 0.3 || f.slag >= 0) f.vilR = a.r;
-            f.fart += (klem(a.fart / 6, 0, 1.3) - f.fart) * Math.min(1, dt * 10);
+            f.fart +=
+                (klem(sveve || f.klatrer > 0.5 ? 0 : a.fart / 6, 0, 1.3) - f.fart) *
+                Math.min(1, dt * 10);
+            if (f.klatrer > 0.5) f.fase += dt * 5;
             f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.05 ? 1 : 0);
             f.rull = Math.max(0, f.rull - dt);
             f.kast = Math.max(0, f.kast - dt);

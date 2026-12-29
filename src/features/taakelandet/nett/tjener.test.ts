@@ -1,3 +1,4 @@
+import { pakk } from '../regler/klosser';
 import { describe, expect, it } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
@@ -205,6 +206,39 @@ describe('tjeneren', () => {
         expect(t.teiger.get(1)!.kasse).toBeCloseTo(for_ + 3);
         a.si(['bygg', [{ t: 'ovn', x: x + 500, z, r: 0 }]]);
         expect(t.teiger.get(1)!.bygg[0].x).toBe(x);
+    });
+    it('sender huset til de andre, men ikke rot', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        let x = 0,
+            z = 0;
+        ut: for (x = 200; x < 900; x += 25)
+            for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
+        a.si(['teig', x, z, 'Solhaugen']);
+        b.gaa(x + 30, z);
+        const hus = pakk([
+            { t: 'gulv', i: 3, j: 3, h: 28, r: 0 },
+            { t: 'dor', i: 3, j: 3, h: 28, r: 0 },
+        ]);
+        a.si(['bygg', [{ t: 'seng', x, z, r: 0, y: 14.5 }], hus]);
+        kjor(t, 1.2);
+        expect(b.siste('teig')![1]).toMatchObject({ klosser: hus, bygg: [{ y: 14.5 }] });
+        a.si(['bygg', [], '<script>']);
+        a.si(['bygg', [], 'x'.repeat(9999)]);
+        expect(t.teiger.get(1)!.klosser).toBe(hus);
+    });
+    it('forteller de andre at du svever', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        a.gaa(20, 300);
+        b.gaa(24, 300);
+        a.si(['p', 20, 300, 0, 9, 64, 71.5]);
+        kjor(t, 1.2);
+        const f = b.siste('folk')![1].find((q) => q[0] === 1)!;
+        expect(f[5] & 64).toBe(64);
+        expect(f[6]).toBe(715);
     });
     it('åpner stedet når leiren er slått, og alle får vite det', () => {
         const { t } = ny(),

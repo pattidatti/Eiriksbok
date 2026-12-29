@@ -21,6 +21,8 @@ export type Vekst =
     | 'gran'
     | 'dod'
     | 'taake'
+    /** Eldgamle, svære trær. De kan ikke hogges. */
+    | 'gammel'
     | 'busk'
     | 'stein'
     | 'kobber'
@@ -50,6 +52,7 @@ export const BREDDE: Record<Vekst, number> = {
     gran: 0.42,
     dod: 0.4,
     taake: 0.5,
+    gammel: 0.52,
     busk: 0,
     stein: 1.25,
     kobber: 1.15,

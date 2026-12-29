@@ -4,9 +4,9 @@ import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { klem } from '../regler/tall';
 import { BYGG, TEIGSIDE, type Bygd, type Byggting, type Teig } from '../regler/teig';
-import { Mange, rent, stoff } from './bygg';
+import { Mange, bladstoff, rent, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
-import { urt } from './modeller';
+import { urt } from './vekster';
 import { fjern, modellen, settUt, type Plassering } from './steder';
 
 const FARGE = ['#3f7fa8', '#c8503a', '#5f9a63', '#8a63b8', '#ffcf5a'];
@@ -29,7 +29,7 @@ export class Teiger {
     private ring: T.LineLoop;
     constructor(til: T.Object3D) {
         this.til = til;
-        this.planter = new Mange(til, urt(), 400, stoff({}, 'plante'));
+        this.planter = new Mange(til, urt(), 400, bladstoff());
         this.spokelse = new T.Mesh(
             new T.BufferGeometry(),
             rent({ color: '#8effa0', transparent: true, opacity: 0.5, depthWrite: false })
