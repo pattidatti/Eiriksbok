@@ -23,7 +23,7 @@ import {
     type Teig,
 } from './regler/teig';
 import { klem } from './regler/tall';
-import { antall, ta, type Tingen } from './regler/ting';
+import { antall, raadTilSekk, ta, type Tingen } from './regler/ting';
 import {
     jaktVed,
     naermesteSted,
@@ -134,6 +134,7 @@ export class Samfunn {
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
         this.les();
+        this.sekkraad();
         this.gaaFram();
         const nytt = this.kart.avslor(j.x, j.z, j.y);
         if (nytt) {
@@ -193,6 +194,17 @@ export class Samfunn {
         this.sistLest = s.naa;
         s.tavle.si(n.tekst, 'nyhet');
         if (n.slag === 'stengt') lyd('lur', 0.35);
+    }
+    /** Første gang du har råd til en større sekk, får du vite det. */
+    private sekkraad() {
+        const { s } = this,
+            q = raadTilSekk(s.sp.sekk, s.sp.penger);
+        if (!q || (s.sp.gjort.sekkraad ?? 0) >= q.plasser || s.tavle.s.vindu || s.bygging.valgt)
+            return;
+        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        s.sp.gjort.sekkraad = q.plasser;
+        s.tavle.si(`Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget.`, 'nyhet');
+        lyd('mynt');
     }
     /** Verden slik tjeneren sier at den er. */
     nyVerden(w: Verden) {

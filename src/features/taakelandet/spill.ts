@@ -60,6 +60,7 @@ import {
     FERDIGHET,
     KLAER,
     KRUKKER,
+    MAKSSEKK,
     REDSKAP,
     TING,
     UTSTYRNAVN,
@@ -75,6 +76,7 @@ import {
     type Krukke,
     type Oppskrift,
     type Sekk,
+    type Sekkvare,
     type Tingen,
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
@@ -636,8 +638,7 @@ export class Spill {
         }
         if (rest) {
             this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: rest }]);
-            this.tavle.si('Sekken er full. Resten ligger på bakken.', 'varsel');
-            lyd('nei');
+            this.fullSekk('Sekken er full. Resten ligger på bakken.');
         }
         this.tavle.endret();
     }
@@ -870,8 +871,7 @@ export class Spill {
             j = this.jeg,
             u = this.sp.utstyr;
         if (h.redskap !== 'hand' && plassTil(this.sp.sekk, h.ut[0][0]) === 0) {
-            this.tavle.si('Sekken er full. Gå til byen og selg eller legg i banken.', 'varsel');
-            lyd('nei');
+            this.fullSekk('Sekken er full. Gå til byen og selg eller legg i banken.');
         }
         const niv = niva(this.sp, h.ferdighet);
         if (niv < (h.niva ?? 0) || (h.redskap === 'hakke' && u.hakke < (h.trinn ?? 0))) {
@@ -1431,13 +1431,9 @@ export class Spill {
             if (s.sekk.length >= op.ut.sekk) return false;
             if (!op.inn.every(([t, n]) => antall(s.sekk, t) >= n)) return false;
             for (const [t, n] of op.inn) ta(s.sekk, t, n);
-            while (s.sekk.length < op.ut.sekk) s.sekk.push(null);
-            this.nett?.lagre();
-            this.tavle.nyttSted('Større sekk', `Nå har du ${op.ut.sekk} plasser`);
-            lyd('niva');
+            this.nySekk(op.ut.sekk);
         } else if (!lag(s.sekk, op)) {
-            this.tavle.si('Sekken er full. Selg noe, eller legg det i banken.', 'varsel');
-            lyd('nei');
+            this.fullSekk('Sekken er full. Selg noe, eller legg det i banken.');
             return false;
         }
         lyd(
@@ -1471,6 +1467,32 @@ export class Spill {
             { fart: 3, opp: 5, s: 0.13, glo: op.benk !== 'arbeidsbenk' }
         );
         return true;
+    }
+    private nySekk(plasser: number) {
+        const { sekk } = this.sp;
+        while (sekk.length < plasser) sekk.push(null);
+        this.nett?.lagre();
+        this.tavle.nyttSted('Større sekk', `Nå har du ${plasser} plasser`);
+        lyd('niva');
+    }
+    kjopSekk({ plasser, pris }: Sekkvare) {
+        const s = this.sp;
+        if (s.penger < pris || s.sekk.length >= plasser) return lyd('nei');
+        s.penger -= pris;
+        this.nySekk(plasser);
+        lyd('mynt');
+        this.tavle.endret();
+    }
+    private fulltid = -99;
+    /** Sekken er full. Tredje gangen får du vite hvor du får en større. */
+    private fullSekk(tekst: string) {
+        lyd('nei');
+        this.tavle.si(tekst, 'varsel');
+        // Mange ting på rad er bare én gang.
+        const ny = this.naa - this.fulltid > 20 && this.sp.sekk.length < MAKSSEKK;
+        this.fulltid = this.naa;
+        if (ny && gjor(this.sp, 'fullsekk') % 3 === 0)
+            this.tavle.si('Større sekk får du kjøpt på torget.', 'nyhet');
     }
     /* ---------- prisene ---------- */
     pris(t: Tingen) {
@@ -1975,10 +1997,7 @@ export class Spill {
         });
         if (!h.innhold.some((p) => p)) this.hauger = this.hauger.filter((q) => q !== h);
         if (tok) lyd('plukk', 1, 5);
-        else {
-            lyd('nei');
-            this.tavle.si('Sekken din er full.', 'varsel');
-        }
+        else this.fullSekk('Sekken din er full.');
         this.tavle.endret();
     }
     get haugene() {

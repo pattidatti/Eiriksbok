@@ -386,6 +386,15 @@ export const BENKNAVN: Record<Benk, string> = {
 /* ---------- sekken ---------- */
 /** Den største sekken du kan lage. */
 export const MAKSSEKK = 18;
+/** Sekkene handelsmannen selger, og hva de koster i kobber. Du kan også sy dem selv. */
+export const SEKKSALG = [
+    { plasser: 15, pris: 150 },
+    { plasser: MAKSSEKK, pris: 400 },
+];
+export type Sekkvare = (typeof SEKKSALG)[number];
+/** Den største sekken du har råd til, hvis den er større enn den du har. */
+export const raadTilSekk = (s: Sekk, penger: number): Sekkvare | null =>
+    SEKKSALG.filter((q) => q.plasser > s.length && q.pris <= penger).at(-1) ?? null;
 /** Det du kan spise, det beste først. */
 export const MAT: [Tingen, number][] = [
     ['suppe', 45],

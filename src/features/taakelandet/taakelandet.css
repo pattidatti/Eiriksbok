@@ -2159,6 +2159,16 @@
 .taake-varer .ned {
     color: #8fe0ff;
 }
+.taake-varer .sekken {
+    margin-bottom: 0.4em;
+}
+.taake-varer .raad {
+    background: #4a3a63;
+    box-shadow: inset 0 0 0 0.16em var(--messing);
+}
+.taake-varer .raad span {
+    color: var(--messing);
+}
 .taake-varer .tomt {
     grid-column: 1 / -1;
     padding: 1.2em;

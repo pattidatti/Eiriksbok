@@ -42,13 +42,16 @@ import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
 import {
     KRUKKER,
+    MAKSSEKK,
     OPPSKRIFTER,
+    SEKKSALG,
     TING,
     antall,
     lag,
     legg,
     livAv,
     nivaFor,
+    raadTilSekk,
     skadeAv,
     ta,
     tomSekk,
@@ -120,6 +123,16 @@ describe('sekken', () => {
         ta(s, 'leire', 10);
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
+    });
+    it('selger den største sekken du har råd til, og aldri en du alt har', () => {
+        expect(raadTilSekk(tomSekk(), 149)).toBeNull();
+        expect(raadTilSekk(tomSekk(), 150)?.plasser).toBe(15);
+        expect(raadTilSekk(tomSekk(), 400)?.plasser).toBe(MAKSSEKK);
+        expect(raadTilSekk(tomSekk(15), 399)).toBeNull();
+        expect(raadTilSekk(tomSekk(MAKSSEKK), 9999)).toBeNull();
+        // Den som syr selv, får de samme sekkene.
+        const sydd = OPPSKRIFTER.flatMap((o) => ('sekk' in o.ut ? [o.ut.sekk] : []));
+        expect(SEKKSALG.map((q) => q.plasser)).toEqual(sydd);
     });
     it('gir alltid mer verdi å lage noe enn å selge råvarene', () => {
         for (const o of OPPSKRIFTER)
