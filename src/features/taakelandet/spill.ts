@@ -69,6 +69,7 @@ import { Smellring } from './scene/smell';
 import { Mange, felles, stoff, settKvalitet } from './scene/bygg';
 import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
+import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Folk, drei, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
 import { Himmel } from './scene/himmel';
@@ -1569,12 +1570,12 @@ export class Spill {
                 ? this.hule.scene.fakler.map((p) => ({ p, k: 1 }))
                 : [
                       ...this.by.lykter.map((p) => ({ p, k: n })),
-                      ...this.by.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
+                      ...this.by.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.lykter.map((p) => ({ p, k: n })),
-                      ...this.funn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
-                      ...this.samfunn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
-                      ...this.leirer.baal.map((p) => ({ p, k: 0.4 + 0.6 * n })),
+                      ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.samfunn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                   ],
             naer = alle.sort(
                 (a, b) =>
@@ -1591,7 +1592,7 @@ export class Spill {
             const o = naer[i];
             if (!o) return void (l.intensity = 0);
             l.intensity = o.k * 26 * (0.92 + 0.08 * Math.sin(felles.tid.value * 11 + i * 3));
-            l.position.copy(o.p);
+            l.position.copy(o.p instanceof Ildsted ? o.p.lampe : o.p);
             l.color.set(this.hule && this.hule.dypest >= 12 ? '#a9d4ff' : '#ffb45e');
         });
         if (!lampe) this.lykt.intensity = this.hule ? 42 : 0;
