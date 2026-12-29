@@ -111,8 +111,8 @@ export class Utrustning {
     /** Skinnene på underarmen og leggen. Langt unna synes de ikke. */
     skinne(f: Figur, slag: 'arm' | 'legg', m: T.Matrix4, s: 1 | -1, u: Utgave, blink: T.Color) {
         const n = f.utstyr!.klaer;
-        if (n < 2 || u > 2) return;
-        u = u ? 2 : 0;
+        if (n < 2 || (u > 2 && (n < 4 || slag === 'arm'))) return;
+        u = u > 2 ? 3 : u > 1.5 ? 2 : u && 1.5;
         if (slag === 'arm' && s < 0) m = A.copy(m).multiply(B.makeRotationY(PI));
         this.stas.legg(`${slag}skinne${n}` as Stasdel, m, u, blink, !u);
     }

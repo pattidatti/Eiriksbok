@@ -16,9 +16,9 @@ export const SKINN = '#94613c',
     SOM = '#dcbd8c',
     PELS = ['#e2d6c6', '#c9b9a6', '#efe6d9'],
     /** Kobber som er pusset, og irret grønt i fordypningene. */
-    KOB = '%#e58d50',
-    KOB2 = '%#f6ab6e',
-    KOB3 = '%#b9683a',
+    KOB = '%#d9662a',
+    KOB2 = '%#ee8544',
+    KOB3 = '%#a34a1f',
     IRR = '#4fa594',
     JERN = '%#cbd4e3',
     JERN2 = '%#98a3b8',
@@ -26,7 +26,7 @@ export const SKINN = '#94613c',
     GULL = '%#f2c04e',
     GULL2 = '%#ffd977',
     /** Stein og metall som aldri ble helt kaldt. */
-    SOT = ['%#3f3846', '%#322c39', '%#4d4453'],
+    SOT = ['%#39363c', '%#2b292e', '%#48454b'],
     SOT2 = '#231d28',
     GLO = '&#ff7a22',
     GLO2 = '&#ffb547',
@@ -297,7 +297,7 @@ const brynje1 = () => {
         OVAL
     );
     belte(b, SKINN3, GULL);
-    // Slaget over skuldrene, i to lag med frynsete kant.
+    // Kragen, i to lag med frynsete kant. Skuldrene og ermene er bare.
     const slag = (r: P2[], f: string, kant: string, n: number) =>
         lapp(
             b,
@@ -317,11 +317,11 @@ const brynje1 = () => {
         );
     slag(
         [
-            [0.2, 0.672],
-            [0.3, 0.625],
-            [0.362, 0.535],
-            [0.385, 0.42],
-            [0.392, 0.34],
+            [0.12, 0.69],
+            [0.205, 0.655],
+            [0.252, 0.6],
+            [0.268, 0.53],
+            [0.27, 0.48],
         ],
         SKINN2,
         SKINN3,
@@ -329,11 +329,11 @@ const brynje1 = () => {
     );
     slag(
         [
-            [0.12, 0.7],
-            [0.25, 0.672],
-            [0.335, 0.6],
-            [0.368, 0.51],
-            [0.374, 0.47],
+            [0.1, 0.705],
+            [0.17, 0.685],
+            [0.222, 0.64],
+            [0.243, 0.585],
+            [0.246, 0.56],
         ],
         SKINN,
         '#a9744a',
@@ -503,7 +503,7 @@ const brynje2 = () => {
         0,
         OVAL
     );
-    skjell(b, 0.2, 0.5, 5, 13, 0.022, [KOB, KOB2, KOB, '%#d27c44']);
+    skjell(b, 0.2, 0.5, 5, 13, 0.022, [KOB, KOB2, KOB, '%#c25a25']);
     // Bærestykket øverst er helt og blankt, med nagler og en irrgrønn stein.
     dreid(
         b,
@@ -1593,7 +1593,9 @@ export const RUSTFLEST: Partial<Record<string, number>> = Object.fromEntries(
               ? 120
               : k.startsWith('skulder')
                 ? 44
-                : 20,
+                : /^leggskinne[45]$/.test(k)
+                  ? 44
+                  : 20,
     ])
 );
 /** Hvor løst det henger. Alt annet er stivt. */

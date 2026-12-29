@@ -14,7 +14,11 @@ export const TILPASSET = /^(brynje|hjelm|armskinne|leggskinne|sekk)\d$/;
 const [BUNN, LIVET, HALS] = [-0.1, 0.232, 0.645],
     [NY_BUNN, NYTT_LIV, NY_HALS] = [-0.18, 0.14, 0.575],
     /** Så bratt må to flater møtes før det blir en skarp kant. */
-    KNEKK = 0.62;
+    KNEKK = 0.62,
+    /** Skinn har mykere kanter enn metall. */
+    MYKT = 1.1,
+    /** Undersiden av foten, målt fra kneet. */
+    SAALE = -0.452;
 /** Hvert punkt beholder vinkelen og avstanden fra kroppen, men følger den nye kroppen. */
 const sy = (p: T.BufferAttribute | T.InterleavedBufferAttribute, tykk: number) => {
     for (let i = 0; i < p.count; i++) {
@@ -40,8 +44,10 @@ export const paaHogd = (k: string, g: T.BufferGeometry) => {
     else if (k.startsWith('sekk')) sy(p, 0.88);
     else if (k.startsWith('hjelm')) g.scale(...STILER.hogd.hodemaal);
     else if (k.startsWith('arm')) g.scale(1.02, 1.27, 1.02);
-    // Støvlene er videre enn de gamle leggene. De to siste settene lå tett inntil.
-    else if (/[45]$/.test(k)) g.scale(1.22, 1.32, 1.2);
-    else g.scale(1.03, 1.32, 1.03);
-    return kanter(g, KNEKK);
+    else if (/[45]$/.test(k)) {
+        // De to dyreste settene dekker hele støvelen, helt ned på foten.
+        g.scale(1.22, 1.6, 1.34);
+        for (let i = 0; i < p.count; i++) p.setY(i, Math.max(p.getY(i), SAALE));
+    } else g.scale(1.1, 1.32, 1.16);
+    return kanter(g, k === 'brynje1' || k === 'hjelm1' ? MYKT : KNEKK);
 };

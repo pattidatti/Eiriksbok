@@ -50,10 +50,11 @@ const MAKS = 120,
     /** Så høy må en figur være i bildet, i piksler, for å få alle detaljene, den grove formen og den enkle.
      * Blir den lavere, får den den minste. Du er selv rundt 170 høy på en Chromebook. */
     PIKSLER = [165, 104, 62],
-    /** Og så mange får dem på en gang, uten deg selv. Da koster en hel klasse nesten like mye som noen få. */
-    MANGE = [3, 6, 14],
+    /** Og så mange får dem på en gang, uten deg selv. Da koster en hel klasse nesten like mye som noen få.
+     * Den grove formen sparer lite på Høy, men må tegnes for seg. Derfor går de rett til den enkle. */
+    MANGE = [5, 5, 14],
     /** Det samme på Enkel. Der får ingen alle detaljene. */
-    LITEMANGE = [0, 4, 8],
+    LITEMANGE = [0, 3, 8],
     /** Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa. */
     SLARK = 1.07,
     /** Rustningene har mange deler. Så stor må du være for å få dem helt fine, og for å få dem grove. */

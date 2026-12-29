@@ -64,7 +64,7 @@ const FLEST = 190,
     /** Hvor mye av det de andre utgavene får. Utstyret er små deler, og de tåler minst. */
     MYE = {
         1.5: { stas: 2.6, utstyr: 3 },
-        2: { stas: 1, utstyr: 1 },
+        2: { stas: 1, utstyr: 1.5 },
         3: { stas: 0.305, utstyr: 0.36 },
     };
 /** Trekanter i håret til figurer rundt 150, 100 og 60 piksler høye. Under en hatt er det bare kanten som synes. */

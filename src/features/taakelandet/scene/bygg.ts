@@ -172,7 +172,8 @@ export class Bygg {
                 if (merke) f = f.slice(1);
                 const slag = tint < 0 ? 0 : emneAv(f, geo.type);
                 for (let k = 0; k < 3; k++) this.e[e0 + (i + k) * 3 + 2] = slag;
-                if (tint >= 0) f = stilfarge(f, tint > 0);
+                // Metallet beholder fargen sin. Kobber, jern, glo og stjerne skal kjennes på avstand.
+                if (tint >= 0 && tint !== BLANK && tint !== STJERNE) f = stilfarge(f, tint > 0);
                 F.set(f);
                 if (tint >= 0) F.multiplyScalar(ulik);
             }

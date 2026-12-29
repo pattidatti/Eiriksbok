@@ -32,6 +32,9 @@ const HELTEN: Utseende = {
         hud: '#d9a07a',
         haar: '#f1efe9',
         hode: 'skjegg',
+        // De som går i rustning, er breie. Rustningen er sydd til den kroppen.
+        bygning: 'hogd',
+        ansikt: 1,
     },
     LAERLING: Utseende = {
         kjole: '#3f8f86',
@@ -39,6 +42,8 @@ const HELTEN: Utseende = {
         hud: '#b67a52',
         haar: '#3a2620',
         hode: 'krolle',
+        bygning: 'hogd',
+        ansikt: 0,
     },
     VAKTNAVN = ['Ivar', 'Dagny', 'Samir', 'Hedda', 'Vegard', 'Liv', 'Trygve', 'Idun'],
     HODER = ['skjegg', 'fletter', 'kort', 'hale'] as const,
@@ -81,6 +86,8 @@ export class Vakter {
                         hud: HUD[n % 4],
                         haar: HAAR[(n * 3) % 4],
                         hode: HODER[n % 4],
+                        bygning: 'hogd',
+                        ansikt: n % 2,
                     },
                     helt(3, { klaer: n % 3 === 1 ? 2 : 3 }),
                     Math.sin(v) * d,
