@@ -49,11 +49,13 @@ export class Andre {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
             Object.assign(g, { navn, utstyr });
             g.f.maske = !navn;
+            g.f.utstyr = utstyr;
             g.lapp.lastElementChild!.textContent = navn || 'Ukjent';
             return;
         }
         const f = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(utseende)), sekk: '#c79a63' });
         f.maske = !navn;
+        f.utstyr = utstyr;
         f.x = 1e6;
         this.liste.set(id, {
             id,

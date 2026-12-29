@@ -6,7 +6,7 @@ import { lyd } from './lyd';
 import { UTKIKKEN, bakke } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { legg } from './regler/ting';
-import { Mange, ny, rent, stoff } from './scene/bygg';
+import { Mange, rent, stoff } from './scene/bygg';
 import { modellen } from './scene/steder';
 import type { Spill } from './spill';
 
@@ -45,15 +45,6 @@ export const RINGENE = (() => {
     }
     return ut;
 })();
-/** Vingen, slik den ser ut på bilder og når du får den. */
-export const vingemodell = () => {
-    const b = ny();
-    for (const s of [-1, 1])
-        b.kjegle(0.9, 2.2, 3, '#c8503a', s * 0.75, 0.3, 0, 0, 0, s * -1.35, [0.5, 1, 0.16])
-            .kjegle(0.6, 1.5, 3, '#ffcf6a', s * 0.55, 0.42, -0.05, 0, 0, s * -1.35, [0.5, 1, 0.16])
-            .ror(0.03, 0.03, 1.1, 5, '#7a4e30', s * 0.28, -0.3, 0, 0, 0, s * 0.45);
-    return b.ror(0.04, 0.04, 0.62, 6, '#5e3d27', 0, -0.8, 0, 0, 0, Math.PI / 2).geo(0);
-};
 /** En myk lyssøyle som synes på lang avstand. */
 const soyle = () => {
     const g = new T.CylinderGeometry(0.55, 1.1, 30, 16, 6, true).translate(0, 15, 0),
