@@ -2444,7 +2444,9 @@ export class Spill {
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
         this.blikk.steg(this, dt0);
-        this.kamera.saaDeg(dt0, this.oye.svar(), j);
+        // Et monster foran deg blir gjennomsiktig. Da skal ikke kameraet flytte seg også.
+        const ser = this.oye.svar();
+        this.kamera.saaDeg(dt0, ser === false && this.blikk.sikt.dekket > 0.3 ? true : ser, j);
         this.kamera.oppdater(
             dt0,
             this.styring,
