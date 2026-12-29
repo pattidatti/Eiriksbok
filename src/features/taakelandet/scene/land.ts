@@ -13,7 +13,7 @@ import {
     type Naer,
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
-import { tetthet } from '../regler/natur';
+import { tetthet, traakk } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis } from './bygg';
 import { Fosser } from './foss';
@@ -47,6 +47,8 @@ const FARGE = {
     glod: c('#ff7a3a'),
     barn: c('#8a6a3c'),
     mose: c('#8aa848'),
+    modent: c('#b9bb4c'),
+    frodig: c('#3f8a35'),
     rust: c('#b8743c'),
     roslyng: c('#a07a9c'),
     gull: c('#c4a94e'),
@@ -62,6 +64,9 @@ const FARGE = {
 /** Fargene på blomstene. Samme sted gir samme farge i gresset og på bakken langt unna. */
 export const BLOMST = ['#fff6f2', '#ffcf55', '#c9a4ff', '#ff8fa8', '#8fc4ff', '#ff7a5a'].map(c);
 export const blomsterfelt = (x: number, z: number) => stoy(x / 17 + 90, z / 17);
+/** Der gresset får stå til det er modent: over 0.1 vasser du i det. Bakken gulner på samme sted. */
+export const vassefelt = (x: number, z: number) =>
+    stoy(x / 46 + 12, z / 46) + 0.3 * stoy(x / 12, z / 12 + 4);
 export const blomstefarge = (x: number, z: number, eng: number, n: number) =>
     Math.floor(rutetall(Math.floor(x / 26 + eng), Math.floor(z / 26), 4 + n) * 6);
 const REKKE = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'] as const;
@@ -80,7 +85,9 @@ const grunn = (
     bratt: number,
     skog: number,
     steg = 0,
-    stup = bratt
+    stup = bratt,
+    /** Hvor tett kronetaket er over punktet, 0-1. */
+    dekke = 0
 ) => {
     const fjernt = steg > 11;
     landIPunkt(x, z, w);
@@ -128,13 +135,32 @@ const grunn = (
         g = bland(g, f[1], t);
         b = bland(b, f[2], t);
     };
-    if (w[1] > 0.3 && !fjernt) {
-        // Skogbunnen: brune felt med barnåler og lyse felt med mose.
+    const skygge = jevn(dekke, 0.16, 0.62) * (1 - w[4]) * (1 - w[5] * 0.6);
+    if (skygge > 0.01 && !fjernt) {
+        // Skogbunnen: brune felt med løv og barnåler, og felt med mose.
         const q = stoy(x / 23, z / 23 + 40);
-        mot(FARGE.barn, w[1] * jevn(q, 0.02, 0.42) * 0.62);
-        mot(FARGE.mose, w[1] * jevn(-q, 0.08, 0.5) * 0.55);
+        mot(FARGE.barn, skygge * jevn(q, -0.12, 0.3) * 0.78);
+        mot(FARGE.mose, skygge * jevn(-q, 0.02, 0.45) * 0.6);
     }
-    if (w[0] + w[2] > 0.5 && h > 2 && !fjernt) {
+    if (skygge > 0.01) {
+        // Under kronene når lite av himmellyset ned.
+        const m = 1 - 0.46 * skygge;
+        r *= m * 0.96;
+        g *= m;
+        b *= m;
+    }
+    if (steg < 5 && h > 2 && w[4] + w[3] < 0.5) {
+        const q = traakk(x, z);
+        if (q > 0) mot(FARGE.barn, q * (0.34 + 0.3 * jevn(dekke, 0.1, 0.5)));
+    }
+    if (w[0] + w[1] + w[2] > 0.5 && h > 2 && !fjernt && dekke < 0.5) {
+        // Modne felt gulner, og i søkkene mellom dem er gresset mørkt og saftig. Da blir enga aldri en plen.
+        const q = vassefelt(x, z),
+            ute = 1 - jevn(dekke, 0.2, 0.5);
+        mot(FARGE.modent, jevn(q, 0.04, 0.42) * 0.5 * ute);
+        mot(FARGE.frodig, jevn(-q, 0.1, 0.5) * 0.42 * ute);
+    }
+    if (w[0] + w[2] > 0.5 && h > 2 && !fjernt && dekke < 0.4) {
         // Blomsterengene synes som farge på lang avstand.
         const q = blomsterfelt(x, z);
         if (q > 0.24) {
@@ -195,8 +221,15 @@ const grunn = (
     G.b = b;
 };
 /** Den ferdige fargen på bakken. Brukes av gresset og kartet. */
-export function bakkefarge(x: number, z: number, h: number, bratt: number, ut: number[]) {
-    grunn(x, z, h, bratt, 0);
+export function bakkefarge(
+    x: number,
+    z: number,
+    h: number,
+    bratt: number,
+    ut: number[],
+    dekke = 0
+) {
+    grunn(x, z, h, bratt, 0, 0, bratt, dekke);
     let { r, g, b } = G;
     const mot = (fr: number, fg: number, fb: number, t: number) => {
         r = bland(r, fr, t);
@@ -757,10 +790,8 @@ export class Terreng {
                 no[k * 3] = -dx * l;
                 no[k * 3 + 1] = l;
                 no[k * 3 + 2] = -dz * l;
-                const tre =
-                    skog && h > 2
-                        ? klem(tetthet(vx, vz, h) * 1.25, 0, 0.92) * jevn(-br, -0.9, -0.55)
-                        : 0;
+                const dekke = h > 2 ? tetthet(vx, vz, h) * jevn(-br, -0.9, -0.55) : 0,
+                    tre = skog ? klem(dekke * 1.25, 0, 0.92) : 0;
                 // Langt borte er skråningene jevnet ut, så berget må slå inn tidligere.
                 const brL = br * (1 + d * 0.004);
                 grunn(
@@ -770,7 +801,8 @@ export class Terreng {
                     brL,
                     tre * 0.75,
                     d,
-                    bland(brL, stupe(q), klem(1.2 - d / 45, 0, 1))
+                    bland(brL, stupe(q), klem(1.2 - d / 45, 0, 1)),
+                    dekke
                 );
                 skrivFarge(f, k * 4, G.r, G.g, G.b);
                 f[k * 4 + 3] = tre * 255;
