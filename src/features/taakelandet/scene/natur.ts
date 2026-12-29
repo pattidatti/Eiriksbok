@@ -456,6 +456,8 @@ export class Natur {
     /** Hagene i byen: der er det gress mellom husene. */
     byGress: ((x: number, z: number) => boolean) | null = null;
     utenGress: ((x: number, z: number) => boolean) | null = null;
+    /** Her skal det ikke stå busker. */
+    utenBusk: ((x: number, z: number) => boolean) | null = null;
     /** Regner ut gresset på nytt rundt et punkt. */
     glemGress(x: number, z: number, d: number) {
         for (let j = Math.floor((z - d) / GRUTE); j <= Math.floor((z + d) / GRUTE); j++)
@@ -647,6 +649,7 @@ export class Natur {
         const X0 = i * GRUTE,
             Z0 = j * GRUTE,
             lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number) => {
+                if (k === 'busk' && this.utenBusk?.(x, z)) return;
                 M.compose(P.set(x, y, z), Q.setFromAxisAngle(OPP, a), S.setScalar(s));
                 (smaa[k] ??= []).push(...M.elements);
             };
