@@ -102,7 +102,8 @@ export class Utrustning {
             klem(ut * s, -0.2, 1.6) * 0.45 * s
         );
         if (s < 0) A.multiply(B.makeRotationY(PI));
-        this.stas.legg(`skulder${n}` as Stasdel, A, u, blink);
+        // Så små ting synes ikke i skyggen når figuren er langt unna.
+        this.stas.legg(`skulder${n}` as Stasdel, A, u, blink, u < 3);
     }
     /** Skinnene på underarmen og leggen. Langt unna synes de ikke. */
     skinne(f: Figur, slag: 'arm' | 'legg', m: T.Matrix4, s: 1 | -1, u: Utgave, blink: T.Color) {
@@ -110,11 +111,12 @@ export class Utrustning {
         if (n < 2 || u > 2) return;
         u = u ? 2 : 0;
         if (slag === 'arm' && s < 0) m = A.copy(m).multiply(B.makeRotationY(PI));
-        this.stas.legg(`${slag}skinne${n}` as Stasdel, m, u, blink);
+        this.stas.legg(`${slag}skinne${n}` as Stasdel, m, u, blink, !u);
     }
     hjelm(f: Figur, hode: T.Matrix4, u: Utgave, egen: T.Color) {
         const n = hjelmen(f);
-        if (n) this.stas.legg(`hjelm${n}` as Stasdel, hode, u, egen);
+        // Hodet har alt en skygge. Langt unna er det nok.
+        if (n) this.stas.legg(`hjelm${n}` as Stasdel, hode, u, egen, u < 3);
     }
     /** Sekken. Er den full, buler den litt. */
     sekk(f: Figur, bryst: T.Matrix4, n: number, u: Utgave, blink: T.Color) {
@@ -132,7 +134,7 @@ export class Utrustning {
             1 + 0.03 * b,
             1 + 0.1 * b
         );
-        this.stas.legg(`sekk${n}` as Stasdel, A, u, blink);
+        this.stas.legg(`sekk${n}` as Stasdel, A, u, blink, u < 3);
     }
     /** Hvor langt bak sverdet og skjoldet må ligge for å gå klar av klær, sekk og kappe. */
     rygg(f: Figur, sekk: number, stasesekk: boolean, kappe: boolean) {
@@ -150,7 +152,7 @@ export class Utrustning {
             .multiply(B.makeRotationX(n === 1 ? -PI / 2 : PI / 2))
             // Flatsida mot ryggen.
             .multiply(B.makeRotationZ(PI / 2));
-        this.stas.legg(`vaapen${n}` as Stasdel, A, u, blink);
+        this.stas.legg(`vaapen${n}` as Stasdel, A, u, blink, u < 3);
     }
     /** Skjoldet: på ryggen når du går, og på armen når du slåss. `arm` er underarmen. */
     skjold(f: Figur, bryst: T.Matrix4, arm: T.Matrix4, bak: number, u: Utgave, egen: T.Color) {
@@ -163,7 +165,7 @@ export class Utrustning {
             sted(A, B.copy(A), 0.05, 0.02, 0.09, 0, 0.42, 0, bland(0.7, 1, (k - 0.5) * 2));
         } else
             sted(A, bryst, 0.05, 0.25, -bak, 0.05, PI, n === 3 ? 0.16 : 0, bland(0.94, 0.7, k * 2));
-        this.stas.legg(`skjold${n}` as Stasdel, A, u, egen);
+        this.stas.legg(`skjold${n}` as Stasdel, A, u, egen, u < 3);
     }
     /** Øksa og hakka henger i beltet når du ikke bruker dem. */
     redskap(f: Figur, bryst: T.Matrix4, u: Utgave, blink: T.Color) {
@@ -171,11 +173,11 @@ export class Utrustning {
         u = Math.min(2, u + 1) as Utgave;
         if (oks && f.holder !== 'oks') {
             sted(A, bryst, -0.3, 0.06, -0.03, -PI / 2 - 0.22, 0, 0, 0.62);
-            this.stas.legg(`oks${oks}` as Stasdel, A, u, blink);
+            this.stas.legg(`oks${oks}` as Stasdel, A, u, blink, false);
         }
         if (hakke && f.holder !== 'hakke') {
             sted(A, bryst, 0.3, 0.06, -0.05, -PI / 2 - 0.22, 0, 0, 0.6);
-            this.stas.legg(`hakke${hakke}` as Stasdel, A, u, blink);
+            this.stas.legg(`hakke${hakke}` as Stasdel, A, u, blink, false);
         }
     }
     /** Et helt sett i det samme metallet: gnister ved føttene av glo, og et svakt skinn av stjerne. */

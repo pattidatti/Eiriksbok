@@ -288,7 +288,7 @@ export class Klynge {
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
             // Skyggen trenger bare de store formene. Lister og vinduer gir ingen skygge du legger merke til.
-            const stort = trinn[kvalitet.hoy ? 1 : 2];
+            const stort = trinn[kvalitet.hoy ? 1 : 3];
             let vist = 0;
             m.onBeforeShadow = () => {
                 vist = g.drawRange.count;

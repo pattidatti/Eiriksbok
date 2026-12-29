@@ -2,7 +2,7 @@
 // står det hvordan du får det selv.
 
 import { useState } from 'react';
-import { Meg } from './drakt/meg';
+import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { hvor } from './oppskrift';
@@ -81,7 +81,13 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                                         }}
                                     >
                                         <span className={`taake-rute trinn${u[k]}`}>
-                                            <img src={ikon[`${k}${u[k]}`]} alt="" />
+                                            <Utstyrsbilde
+                                                s={s}
+                                                k={k}
+                                                n={u[k]}
+                                                utseende={v.selv.utseende}
+                                                ikon={ikon}
+                                            />
                                         </span>
                                         <span>
                                             <strong>{UTSTYRNAVN(k, u[k])}</strong>

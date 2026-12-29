@@ -2,7 +2,7 @@
 // det neste du kan få. Trykker du, står det hvor du lager det.
 
 import { useState } from 'react';
-import { Meg } from './drakt/meg';
+import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { hvor, laast, navnPaa, veien } from './oppskrift';
@@ -90,7 +90,13 @@ const Dukken = ({
                                     settBak(k === 'sekk' && valgt !== k);
                                 }}
                             >
-                                <img src={ikon[`${k}${tom ? 1 : u[k]}`]} alt="" />
+                                <Utstyrsbilde
+                                    s={s}
+                                    k={k}
+                                    n={tom ? 1 : u[k]}
+                                    utseende={s.sp.utseende}
+                                    ikon={ikon}
+                                />
                                 {kan.includes(k) && <i className="kan" />}
                             </button>
                         </li>
@@ -127,7 +133,7 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
         pris = k === 'sekk' && SEKKSALG.find((q) => q.plasser === SEKKENE[n].plasser)?.pris;
     return (
         <div className="neste">
-            <img src={ikon[`${k}${n}`]} alt="" />
+            <Utstyrsbilde s={s} k={k} n={n} utseende={sp.utseende} ikon={ikon} />
             <div>
                 <strong>{navnPaa(op)}</strong>
                 <span className="gir">{gevinsten(sp.utstyr, k, n, niva(sp, 'slaas'))}</span>

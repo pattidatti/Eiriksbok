@@ -15,6 +15,7 @@ import {
 import { tjernVed } from '../regler/former';
 import { tetthet, traakk } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
+import { bakkenett } from './bakkenett';
 import { felles, kobleDis, kvalitet } from './bygg';
 import { BAKKEKORN, SANDKORN } from './grafikkbiter';
 import { storvann } from './grafikkvann';
@@ -713,40 +714,17 @@ ${fjellform(kvalitet.niva > 1)}
 };
 
 /* ---------- bitene ---------- */
-const lagDelt = () => {
-    const i: number[] = [],
-        n = N + 1,
+/** Punktene rundt en bit, i rekkefølge. Under hvert av dem henger det et punkt til, så glippene mellom bitene dekkes. */
+const lagKant = () => {
+    const n = N + 1,
         kant: number[] = [];
-    for (let z = 0; z < N; z++)
-        for (let x = 0; x < N; x++) {
-            const a = z * n + x;
-            // Samme diagonal som bakke() i kart.ts, ellers ville føttene sunket ned.
-            i.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
-        }
     for (let k = 0; k <= N; k++) kant.push(k);
     for (let k = 1; k <= N; k++) kant.push(k * n + N);
     for (let k = N - 1; k >= 0; k--) kant.push(N * n + k);
     for (let k = N - 1; k >= 0; k--) kant.push(k * n);
-    const start = n * n;
-    for (let k = 0; k < kant.length - 1; k++)
-        i.push(kant[k], kant[k + 1], start + k, kant[k + 1], start + k + 1, start + k);
-    // Annethvert punkt: en fjerdedel av trekantene, til biter som er nesten flate.
-    const g: number[] = [];
-    for (let z = 0; z < N; z += 2)
-        for (let x = 0; x < N; x += 2) {
-            const a = z * n + x,
-                b = a + 2 * n;
-            g.push(a, b, a + 2, a + 2, b, b + 2);
-        }
-    for (let k = 0; k < kant.length - 2; k += 2)
-        g.push(kant[k], kant[k + 2], start + k, kant[k + 2], start + k + 2, start + k);
-    return {
-        index: new T.Uint16BufferAttribute(i, 1),
-        grov: new T.Uint16BufferAttribute(g, 1),
-        kant,
-    };
+    return kant;
 };
-let delt = lagDelt();
+let kant = lagKant();
 
 type Bit = { mesh: T.Mesh; vann: T.Mesh | null; dyp: boolean; brukt: number };
 export class Terreng {
@@ -759,6 +737,8 @@ export class Terreng {
     private vei: T.Mesh;
     private fosser: Fosser;
     private nr = 0;
+    /** Der vi sist valgte hvilke biter som vises. */
+    private sist = { x: 1e9, z: 1e9, faktor: 0 };
     private gruppe = new T.Group();
 
     /** Hvor fine bitene er, og hvor store de er før skogen males rett på bakken. */
@@ -772,7 +752,7 @@ export class Terreng {
             N = hoy ? 32 : 24;
             MINST = N * FINRUTE;
             STORST = MINST * 128;
-            delt = lagDelt();
+            kant = lagKant();
         }
         this.finhet = hoy ? 0.55 : 0.35;
         this.skogFra = MINST * (hoy ? 8 : 4);
@@ -829,7 +809,7 @@ export class Terreng {
         const n = N + 1,
             nn = n + 2,
             d = s / N,
-            antall = n * n + delt.kant.length,
+            antall = n * n + kant.length,
             p = new Float32Array(antall * 3),
             f = new Uint8Array(antall * 4),
             bf = new Uint8Array(antall * 4),
@@ -854,17 +834,6 @@ export class Terreng {
                 if (!i || !j || i > n || j > n) continue;
                 lav = Math.min(lav, h);
                 topp = Math.max(topp, h);
-            }
-        // Hvor mye bakken ville flyttet seg med annethvert punkt. Merkes det ikke, holder det.
-        let feil = s > MINST ? 0 : 1e9;
-        for (let j = 1; j <= n && feil < 1e9; j++)
-            for (let i = 1 + (j & 1); i <= n; i += j & 1 ? 2 : 1) {
-                if (!(i & 1) || !(j & 1)) {
-                    const q = j * nn + i,
-                        a = i & 1 ? q - nn : j & 1 ? q - 1 : q - nn + 1,
-                        b = i & 1 ? q + nn : j & 1 ? q + 1 : q + nn - 1;
-                    feil = Math.max(feil, Math.abs(hs[q] - (hs[a] + hs[b]) / 2));
-                }
             }
         // Den bratteste av de seks trekantene som møtes i et punkt. Samme diagonal som i lagDelt().
         const en = (q: number) => Math.hypot(hs[q + 1] - hs[q], hs[q + nn] - hs[q]),
@@ -915,7 +884,7 @@ export class Terreng {
                 sl[k * 4 + 3] = d > 11 ? 0 : G.vei * 255;
                 if (d < 11 && (G.vei > 0.3 || G.sand > 0.3)) vei = true;
             }
-        delt.kant.forEach((k, i) => {
+        kant.forEach((k, i) => {
             const q = n * n + i;
             p[q * 3] = p[k * 3];
             p[q * 3 + 1] = p[k * 3 + 1] - skjort;
@@ -931,11 +900,7 @@ export class Terreng {
         g.setAttribute('color', new T.BufferAttribute(f, 4, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
-        g.setIndex(
-            !vei && feil < s * (this.hoy ? (kvalitet.niva > 1 ? 0.002 : 0.0035) : 0.01)
-                ? delt.grov
-                : delt.index
-        );
+        g.setIndex(new T.BufferAttribute(this.trekanter(s, vei, p, no, [f, bf, sl]), 1));
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);
@@ -987,6 +952,71 @@ export class Terreng {
         // Helt ute på dypet synes ikke bunnen.
         return { mesh, vann, dyp: topp < -9, brukt: this.nr };
     }
+    /**
+     * Velger trekantene i en bit. Ruter slås sammen når ingen ville sett forskjellen fra så nær som biten vises:
+     * verken på formen, lyset eller fargen.
+     */
+    private trekanter(
+        s: number,
+        vei: boolean,
+        p: Float32Array,
+        no: Int8Array,
+        farger: Uint8Array[]
+    ) {
+        const n = N + 1,
+            naer = s <= MINST,
+            // Annethvert punkt i bitene langt borte: der har bare formen noe å si.
+            to = s * (this.hoy ? (kvalitet.niva > 1 ? 0.002 : 0.0035) : 0.01),
+            flere = naer ? 0.015 : s * (this.hoy ? 0.0012 : 0.004),
+            lys = naer ? (this.hoy ? 5 : 10) : this.hoy ? 9 : 20,
+            farge = naer ? (this.hoy ? 6 : 15) : this.hoy ? 12 : 30,
+            // Avviket i ett tall når punktet (u, v) regnes ut fra hjørnene, 0-1 langs hver side.
+            avvik = (
+                l: ArrayLike<number>,
+                w: number,
+                q: number,
+                a: number,
+                k: number,
+                x: number,
+                z: number
+            ) => {
+                const u = x / k,
+                    v = z / k,
+                    b = (a + k) * w + q,
+                    c = (a + k * n) * w + q,
+                    e =
+                        u + v <= 1
+                            ? l[a * w + q] * (1 - u - v) + l[b] * u + l[c] * v
+                            : l[(a + k * n + k) * w + q] * (u + v - 1) +
+                              l[b] * (1 - v) +
+                              l[c] * (1 - u);
+                return Math.abs(l[(a + z * n + x) * w + q] - e);
+            },
+            { ix, brukt } = bakkenett(N, (i, j, k) => {
+                const a = j * n + i,
+                    bareForm = k === 2 && !naer && !vei;
+                for (let z = 0; z <= k; z++)
+                    for (let x = 0; x <= k; x++) {
+                        if ((x === 0 || x === k) && (z === 0 || z === k)) continue;
+                        if (avvik(p, 3, 1, a, k, x, z) > (k === 2 && !naer ? to : flere))
+                            return false;
+                        if (bareForm) continue;
+                        for (let q = 0; q < 3; q++)
+                            if (avvik(no, 3, q, a, k, x, z) > lys) return false;
+                        for (const l of farger)
+                            for (let q = 0; q < 4; q++)
+                                if (avvik(l, 4, q, a, k, x, z) > farge) return false;
+                    }
+                return true;
+            });
+        let for_ = 0;
+        for (let k = 1; k < kant.length; k++) {
+            if (!brukt[kant[k]]) continue;
+            ix.push(kant[for_], kant[k], n * n + for_, kant[k], n * n + k, n * n + for_);
+            for_ = k;
+        }
+        return new Uint16Array(ix);
+    }
     private besok(
         x: number,
         z: number,
@@ -1030,8 +1060,15 @@ export class Terreng {
     }
     /** Velger hvilke biter som vises, og bygger nye så lenge tida rekker. Svarer med hvor mange som manglet. */
     oppdater(cx: number, cz: number, ms: number, faktor: number) {
-        this.nr++;
         this.fosser.oppdater(cx, cz);
+        // Bitene er de samme til du har gått en meter. Å lete gjennom dem lager mange hundre små tekster.
+        const { sist } = this;
+        if (!this.ko.length && faktor === sist.faktor && Math.hypot(cx - sist.x, cz - sist.z) < 1)
+            return 0;
+        sist.x = cx;
+        sist.z = cz;
+        sist.faktor = faktor;
+        this.nr++;
         this.ko.length = 0;
         for (const b of this.synlige) {
             b.mesh.visible = false;
@@ -1057,7 +1094,7 @@ export class Terreng {
         }
         if (this.biter.size > 520)
             for (const [k, b] of this.biter)
-                if (this.nr - b.brukt > 240) {
+                if (this.nr - b.brukt > 90) {
                     this.gruppe.remove(b.mesh);
                     b.mesh.geometry.dispose();
                     if (b.vann) {

@@ -37,6 +37,8 @@ export type Melding = {
     slag: 'god' | 'varsel' | 'vanlig' | 'nyhet';
     ting?: Tingen;
     n?: number;
+    /** Svaret på noe eleven nettopp trykket på i et vindu. */
+    svar?: boolean;
 };
 /** Seire og gaver. De vises alltid, også foran et åpent vindu. Et stedsnavn kan vente eller droppes. */
 const FEST =
@@ -104,6 +106,8 @@ export type Stand = {
     /** Kameraet flyr inn over landet. Da er knappene borte. `bok` er før turen, mens du velger klær. */
     flyr: '' | 'bok' | 'ny' | 'hjem';
 };
+/** Så lenge etter et trykk i et vindu regnes en beskjed som svaret på det, i millisekunder. */
+const SVARTID = 900;
 export class Tavle {
     s: Stand = {
         vindu: null,
@@ -176,8 +180,10 @@ export class Tavle {
             Object.assign(this.s, { sted: null, niva: null });
             setTimeout(this.visStort, 900);
         }
+        const apner = !!d.vindu && !this.s.vindu;
         Object.assign(this.s, d);
         if (d.vindu === null) setTimeout(this.nesteMelding, 400);
+        else if (apner) this.vikForVindu();
         this.endret();
     }
     private visSpart = () => {
@@ -217,7 +223,20 @@ export class Tavle {
         const f = this.s.meldinger.filter((m) => m.id !== id);
         if (f.length !== this.s.meldinger.length) this.sett({ meldinger: f });
     }
+    /** Eleven trykket på noe i et vindu. Det spillet sier rett etterpå, er svaret på det. */
+    trykk() {
+        this.trykket = performance.now();
+    }
+    private trykket = -1e9;
+    /** Et vindu åpnet seg over en beskjed. Den kommer igjen når vinduet er lukket. */
+    private vikForVindu() {
+        const naa = this.s.meldinger.find((q) => !q.ting);
+        if (!naa || naa.slag === 'varsel') return;
+        this.ko.unshift({ ...naa, id: ++this.nr });
+        this.s.meldinger = this.s.meldinger.filter((q) => q !== naa);
+    }
     private siFra(m: Melding) {
+        m.svar = performance.now() - this.trykket < SVARTID;
         // «Sekken er full. Selg noe.» og «Sekken er full. Gå til byen.» er den samme beskjeden.
         const kjerne = (q: Melding) => q.tekst.split(/[.!]/)[0],
             lik = (q: Melding) => !q.ting && kjerne(q) === kjerne(m),
@@ -237,9 +256,13 @@ export class Tavle {
     private nesteMelding = () => {
         if (this.s.meldinger.some((m) => !m.ting)) return;
         if (!this.ko.length) return;
-        // Nytt om verden kan vente til kampen er over og boka er lukket.
-        const opptatt = !!this.s.vindu || this.travelt(),
-            i = this.ko.findIndex((q) => !opptatt || q.slag !== 'nyhet');
+        // Nytt om verden kan vente til kampen er over. Er boka åpen, slipper bare svar og varsler fram.
+        const { vindu } = this.s,
+            travelt = this.travelt(),
+            i = this.ko.findIndex(
+                (q) =>
+                    q.slag === 'varsel' || ((!vindu || q.svar) && !(travelt && q.slag === 'nyhet'))
+            );
         if (i < 0) {
             clearTimeout(this.senere);
             this.senere = setTimeout(this.nesteMelding, 1500);
