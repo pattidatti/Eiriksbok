@@ -214,8 +214,8 @@ export const BAKKEKORN = (niva: number) =>
   vec2 w = vVerden.xz;
   float s1 = texture2D(stoyT, vec2(w.x * .88 + w.y * .47, w.y * .62 - w.x * .33) * 1.7).b, s2 = texture2D(stoyT, vec2(w.x * .56 - w.y * .83, w.x * .58 + w.y * .39) * 2.1 + .4).b;
   float straa = s1 * .55 + s2 * .45, korn = texture2D(stoyT, w * 2.3).g;
-  mark *= mix(1., .8 + .32 * smoothstep(.2, .8, straa) + .16 * (korn - .5), naerK);
-  ujevn += (straa * .014 + korn * .004) * naerK;
+  mark *= mix(1., .87 + .22 * smoothstep(.2, .8, straa) + .14 * (korn - .5), naerK);
+  ujevn += (straa * .009 + korn * .004) * naerK;
  }`
         : '';
 export const kobleKroker = (s: Skyggelegger, mye: number) => {

@@ -374,6 +374,8 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;
         const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa',
+            // Vinduer og lykter lyser sterkere enn hvitt på Høy og Ultra, så de gløder om natta.
+            lyser = kvalitet.niva > 1,
             // Bregner foran linsa synker ned på Høy og Ultra, i stedet for å bli prikkete.
             synker = (slag === 'smaa' || slag === 'lov') && kvalitet.niva > 1;
         s.vertexShader =
@@ -383,11 +385,11 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
             s.vertexShader.replace(
                 '#include <color_vertex>',
                 `vColor = vec3(1.0); vColor *= color;
- if (tint < -1.5) vColor *= 1. + nattU * 2.6;
- else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
+ if (tint < -1.5) vColor *= 1. + nattU * ${lyser ? '5.' : '2.6'};
+ else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(${lyser ? '9.5, 6.6, 2.7' : '3.6, 2.7, 1.2'});
  #ifdef USE_INSTANCING_COLOR
  vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, clamp(tint, 0., 1.));
- ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * 3.4;'}
+ ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * ' + (lyser ? '6.' : '3.4') + ';'}
  #endif
  ${
      levende
