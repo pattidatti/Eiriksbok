@@ -217,7 +217,8 @@ export class Leirer {
         for (const l of this.naere.values()) {
             if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 2.6)
                 continue;
-            if (Math.abs(bakke(l.kx, l.kz) - j.y) > 2) continue;
+            // Du når den også fra taket på hiet.
+            if (Math.abs(bakke(l.kx, l.kz) - j.y) > 4.5) continue;
             return l.klar
                 ? { tekst: 'Åpne kista', gjor: () => this.apne(l) }
                 : {
