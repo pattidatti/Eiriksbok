@@ -403,7 +403,50 @@ export const dodtre = (n: number) => {
         sk = n ? 0.5 : -0.35;
     // Forkullet stamme med glør i sprekkene.
     const kull = (x: number, y: number, z: number) =>
-        stoy(x * 5 + z * 4, y * 2.1 + n * 9) > 0.42 ? '*#ff7a34' : '#3a2a30';
+            stoy(x * 5 + z * 4, y * 2.1 + n * 9) > 0.1 ? '#45343a' : '#35262c',
+        // Midten og tykkelsen på stammen i høyden `y`.
+        stamme = (y: number): [number, number, number] =>
+            y < 1.7
+                ? [jevn(y, -0.1, 1.7) * sk * 0.4, jevn(y, -0.1, 1.7) * 0.1, 0.32 - y * 0.058]
+                : [
+                      sk * (0.4 + 0.6 * jevn(y, 1.7, 3.4)),
+                      0.1 - 0.2 * jevn(y, 1.7, 3.4),
+                      0.22 - 0.13 * jevn(y, 1.7, 3.4),
+                  ];
+    // Smale sprekker som slynger seg oppover, med glør innerst.
+    for (let i = 0; i < 7; i++) {
+        const y0 = 0.1 + ((i * 0.618) % 1) * 1.9,
+            l = 0.6 + tilf() * 0.8,
+            a0 = i * 2.1 + n;
+        for (const [bred, ut, farge] of [
+            [0.062, 0.99, '*#e2501c'],
+            [0.026, 1.03, '*#ffb95c'],
+        ] as const) {
+            const p: number[] = [],
+                rad = (k: number, side: number) => {
+                    const y = y0 + (k / 6) * l,
+                        [x, z, r] = stamme(y),
+                        a =
+                            a0 +
+                            Math.sin(k * 2.3 + i * 1.7) * 0.28 +
+                            (side * bred * Math.sin((k / 6) * Math.PI)) / r;
+                    return [x + Math.sin(a) * r * ut, y, z + Math.cos(a) * r * ut];
+                };
+            for (let k = 0; k < 6; k++)
+                p.push(
+                    ...rad(k, -1),
+                    ...rad(k, 1),
+                    ...rad(k + 1, 1),
+                    ...rad(k, -1),
+                    ...rad(k + 1, 1),
+                    ...rad(k + 1, -1)
+                );
+            const g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+            g.computeVertexNormals();
+            b.legg(g, farge);
+        }
+    }
     grein(b, [0, -0.1, 0], [sk * 0.4, 1.7, 0.1], 0.32, 0.22, 7, kull, 5);
     grein(b, [sk * 0.4, 1.65, 0.1], [sk, 3.4, -0.1], 0.22, 0.09, 6, kull, 5);
     grein(b, [sk, 3.35, -0.1], [sk * 1.9, 4.5, 0.1], 0.09, 0.02, 4, '#46343a');
