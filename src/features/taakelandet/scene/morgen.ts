@@ -49,7 +49,8 @@ export class Morgen {
         this.royk = mer.length / 3;
         for (const [x, z, b, h, opp] of BANKER.slice(0, kvalitet.hoy ? 12 : 8))
             legg(x, bakke(x, z) + opp, z, b, h, DIS);
-        for (const [x, z, b, l] of STRAALER.slice(0, kvalitet.hoy ? 5 : 3))
+        // På Enkel synes strålene for lite til at de er verdt det.
+        for (const [x, z, b, l] of kvalitet.hoy ? STRAALER : [])
             legg(x, bakke(x, z) + 4, z, b, l, LYS);
         this.alt = mer.length / 3;
         const g = new T.InstancedBufferGeometry();
@@ -91,7 +92,7 @@ export class Morgen {
                 fragmentShader: `varying vec2 vU; varying vec3 vMer; varying vec3 vSe; varying float vB;
  uniform sampler2D stoyT; uniform vec3 lavF, solF, sol; uniform vec2 styrke; uniform float tid, natt;
  void main(){
-  float l = length(vSe), mot = pow(max(dot(vSe / l, sol), 0.), 3.), side = 1. - abs(vU.x), a;
+  float l = length(vSe), mot = pow(max(dot(vSe / l, sol), 0.), 3.), side = 1. - abs(vU.x), dekker = 1., a;
   vec3 f = mix(lavF, solF, .28 + .6 * mot);
   if (vMer.y < .5) {
    // Smal ved pipa. Høyere oppe blir den bredere, og vinden tar den med seg.
@@ -107,11 +108,11 @@ export class Morgen {
    a = smoothstep(0., .5, side) * smoothstep(0., .1, vU.y) * smoothstep(1., .05, vU.y + (n - .5) * 1.2) * smoothstep(.24, .62, n + .1) * smoothstep(70., 260., l) * styrke.x * .68;
   } else {
    float n = texture2D(stoyT, vec2(vU.x * .05 + vMer.z + tid * .0016, .3)).r;
-   a = smoothstep(0., .9, side) * smoothstep(0., .1, vU.y) * pow(1. - vU.y, 1.1) * (.35 + n) * smoothstep(80., 260., l) * styrke.x * .24;
-   gl_FragColor = vec4(mix(solF, vec3(1., .93, .74), .5) * a, 0.); return;
+   a = smoothstep(0., .9, side) * smoothstep(0., .1, vU.y) * pow(1. - vU.y, 1.1) * (.35 + n) * smoothstep(80., 260., l) * styrke.x * .32;
+   f = mix(solF, vec3(1., .93, .74), .5); dekker = 0.;
   }
   if (a < .004) discard;
-  gl_FragColor = vec4(f * a, a);
+  gl_FragColor = vec4(f * a, a * dekker);
  }`,
             })
         );
