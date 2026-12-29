@@ -116,6 +116,8 @@ type Inne = {
     overtatt: number;
     /** Når eleven sist tente et bål, og hvilke bål eleven har fått vite om. */
     tente: number;
+    /** Når noe stort sist gikk forbi leiren til eleven. */
+    stor: number;
     serBaal: Set<number>;
     /** Klokka på himmelen hos eleven, når vi fikk vite det, og hvem sin klokke eleven har fått. */
     tid?: { klokke: number; naar: number };
@@ -145,9 +147,8 @@ type Felt = {
     forlatt: number;
     /** Når noen sist lå nede her. */
     falt: number;
-    /** Når noen sist jaget monstrene fra hver av gårdene, og hvem som er med på det nå. */
+    /** Når noen sist jaget monstrene fra hver av gårdene. */
     jaget: Map<string, number>;
-    jegere: Map<string, Set<number>>;
 };
 type Haug = { id: number; x: number; z: number; innhold: Sekk; til: number };
 const NOKKELFORM = /^[\w-]{20,60}$/,
@@ -172,6 +173,8 @@ const TAKT = 0.125,
     BRENNER = 300,
     /** Så mange sekunder er det fred på en gård før tussene kommer tilbake til en ny elev. */
     GARDFRED = 24,
+    /** Så lenge er du med på en gård etter at du slo noen der, også om du falt. */
+    HUSKER = 240,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
     DOGN = 16 * 60;
 const MONSTERKORT = new Map([...KORT, ENGTYVER].map((k) => [k.id, !!k.monstre]));
@@ -257,6 +260,7 @@ export class Tjener {
             scene: -99,
             overtatt: -99,
             tente: -99,
+            stor: -99,
             serBaal: new Set(),
             tidFra: new Set(),
         };
@@ -389,7 +393,6 @@ export class Tjener {
                     forlatt: -1,
                     falt: -999,
                     jaget: new Map(),
-                    jegere: new Map(),
                 })
             );
         }
@@ -696,10 +699,35 @@ export class Tjener {
                 o.flagg &= ~FLAGG.nede;
                 return void o.ko.push(['opp', j.id]);
             }
+            case 'gard': {
+                const g = GARDER[p[1]];
+                // Er dere flere der, vet vi det selv.
+                if (!g || j.styrt || j.rom || Math.hypot(g.x - j.x, g.z - j.z) > 80) return;
+                const med = this.jegere.get(gardrute(g));
+                if (med && [...med.keys()].some((id) => id !== j.id && this.inne.has(id)))
+                    this.gardenFri(g);
+                return;
+            }
             case 'tre':
                 if (!p.slice(1).every(nummer) || j.rom || Math.hypot(p[1] - j.x, p[2] - j.z) > 9)
                     return;
                 return this.naere(j, 90, ['tre', j.id, p[1], p[2], p[3]]);
+            case 'stor': {
+                const v = p[1];
+                if (
+                    !Array.isArray(v) ||
+                    v.length < 4 ||
+                    v.length > 24 ||
+                    v.length % 2 ||
+                    !v.every(nummer) ||
+                    j.rom ||
+                    this.naa - j.stor < 60 ||
+                    v.some((n, i) => Math.abs(n - (i % 2 ? j.z : j.x)) > 260)
+                )
+                    return;
+                j.stor = this.naa;
+                return this.naere(j, 60, ['stor', j.id, v]);
+            }
             case 'ta': {
                 const h = this.hauger.get(p[1]);
                 if (!h || j.rom || Math.hypot(h.x - j.x, h.z - j.z) > 8) return;
@@ -1077,10 +1105,13 @@ export class Tjener {
             if (f.hule) continue;
             const g = GARDER.find((q) => gardrute(q) === h.fra.bo);
             if (g) {
-                const jegere = f.jegere.get(h.fra.bo!) ?? new Set<number>();
-                for (const id of med) jegere.add(id);
-                f.jegere.set(h.fra.bo!, jegere);
-                if (!f.liste.some((k) => k.bo === h.fra.bo && k.t !== 'dod')) this.gardenFri(f, g);
+                const jegere = this.jegere.get(h.fra.bo!) ?? new Map<number, number>();
+                for (const id of med) jegere.set(id, this.naa);
+                this.jegere.set(h.fra.bo!, jegere);
+                if (!f.liste.some((k) => k.bo === h.fra.bo && k.t !== 'dod')) {
+                    f.jaget.set(h.fra.bo!, this.naa);
+                    this.gardenFri(g);
+                }
             }
             const i = h.fra.bo?.startsWith('L') ? +h.fra.bo.slice(1) : 0;
             if (!i) {
@@ -1114,7 +1145,7 @@ export class Tjener {
                 )
             )
                 continue;
-            f.jegere.delete(bo);
+            this.jegere.delete(bo);
             for (const k of lagGard(g, naer.length)) {
                 k.id = this.nr++;
                 f.liste.push(k);
@@ -1123,20 +1154,23 @@ export class Tjener {
         }
     }
     /** Den siste på gården er jaget. Alle som var med, får vite det, også den som falt på veien. */
-    private gardenFri(f: Felt, g: Gard) {
+    private gardenFri(g: Gard) {
         const bo = gardrute(g),
-            med = f.jegere.get(bo) ?? new Set<number>();
-        f.jegere.delete(bo);
-        f.jaget.set(bo, this.naa);
+            med = this.jegere.get(bo);
+        this.jegere.delete(bo);
         this.sammen(
             'gard',
             GARDER.indexOf(g),
             [...this.inne.values()].filter(
-                (o) => med.has(o.id) || (!o.rom && Math.hypot(o.x - g.x, o.z - g.z) < 60)
+                (o) =>
+                    this.naa - (med?.get(o.id) ?? -999) < HUSKER ||
+                    (!o.rom && Math.hypot(o.x - g.x, o.z - g.z) < 60)
             ),
             (o) => trenger(o, g)
         );
     }
+    /** Hvem som har slått noen på hver av gårdene, og når. */
+    private jegere = new Map<string, Map<number, number>>();
     private sammen(hva: Bragd, nr: number, l: Inne[], trengte: (o: Inne) => boolean = () => false) {
         const navn = l.map((o) => o.l.s.navn).slice(0, 8),
             t = l.filter(trengte).map((o) => o.l.s.navn);

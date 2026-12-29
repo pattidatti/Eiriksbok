@@ -2,11 +2,11 @@
 
 import * as T from 'three';
 import { lyd } from '../lyd';
-import { klem } from '../regler/tall';
+import { klem, vinkel } from '../regler/tall';
 import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
 import type { Spill } from '../spill';
-import { FLAGG, type Folkdata } from './pakker';
+import { FLAGG, lesVend, type Folkdata } from './pakker';
 
 export type Annen = {
     id: number;
@@ -97,7 +97,7 @@ export class Andre {
             if (Math.hypot(a.f.x - a.x, a.f.z - a.z) > 12) {
                 a.f.x = a.x;
                 a.f.z = a.z;
-                a.f.r = a.f.vilR = a.r;
+                a.f.r = a.f.vilR = a.r + lesVend(flagg);
                 a.f.y = a.y ?? this.s.gulv(a.x, a.z);
             }
         }
@@ -166,12 +166,17 @@ export class Andre {
             f.svever += (sveve - f.svever) * Math.min(1, dt * 9);
             f.klatrer += (paa(FLAGG.klatre) - f.klatrer) * Math.min(1, dt * 12);
             f.svommer += (paa(FLAGG.svom) - f.svommer) * Math.min(1, dt * 9);
-            if (a.fart > 0.3 || f.slag >= 0) f.vilR = a.r;
+            // Går du sidelengs eller rygger, er kroppen vendt en annen vei enn den går. Står du stille, snur
+            // den seg bare når det er noe å snu seg etter.
+            const vend = lesVend(a.flagg),
+                bak = Math.abs(vend) > 1.7;
+            if (a.fart > 0.3 || f.slag >= 0 || Math.abs(vinkel(f.vilR, a.r)) > 0.3)
+                f.vilR = a.r + vend;
             f.fart +=
                 (klem(sveve || f.klatrer > 0.5 ? 0 : a.fart / 6, 0, 1.3) - f.fart) *
                 Math.min(1, dt * 10);
             if (f.klatrer > 0.5) f.fase += dt * 5;
-            f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.05 ? 1 : 0);
+            f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.05 ? (bak ? -1 : 1) : 0);
             f.rull = Math.max(0, f.rull - dt);
             f.kast = Math.max(0, f.kast - dt);
             f.ned += ((a.flagg & FLAGG.nede ? 1 : 0) - f.ned) * Math.min(1, dt * 6);

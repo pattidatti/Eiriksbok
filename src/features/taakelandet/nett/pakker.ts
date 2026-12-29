@@ -25,6 +25,17 @@ export const FLAGG = {
 };
 /** Det eleven rir på ligger øverst i det samme tallet. */
 export const RIDBIT = 8;
+/** Bitene 13 til 18: hvor kroppen er vendt, målt fra den veien eleven går. Null er rett fram, så de som har
+ * en eldre utgave åpen, ser det de alltid har sett. */
+const VENDBIT = 13;
+export const VENDT = 63 << VENDBIT;
+export const medVend = (flagg: number, v: number) =>
+    (flagg & ~VENDT) | ((Math.round((v / (2 * Math.PI)) * 64) & 63) << VENDBIT);
+/** Vinkelen fra -π til π. */
+export const lesVend = (flagg: number) => {
+    const n = (flagg >> VENDBIT) & 63;
+    return ((n > 32 ? n - 64 : n) / 64) * 2 * Math.PI;
+};
 /** Så mange kan slå følge. */
 export const FOLGE_MAKS = 8;
 export type Inn =
@@ -65,8 +76,12 @@ export type Inn =
     | ['ta', haug: number]
     /** Reis opp en som ligger nede ved siden av deg. */
     | ['opp', id: number]
+    /** Du jaget de siste fra en gård alene. Var noen med deg før de falt, skal de få vite det. */
+    | ['gard', nr: number]
     /** Du felte et tre. De som er nær, ser det falle. */
     | ['tre', x: number, z: number, vei: number]
+    /** Noe stort går forbi leiren din om natta. Veien er x og z etter hverandre. */
+    | ['stor', vei: number[]]
     /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
     | ['flytt', nokkel: string]
     /** Hvem er inne akkurat nå? */
@@ -143,6 +158,7 @@ export type Ut =
     /** Noen reiste deg opp. */
     | ['opp', fra: number]
     | ['tre', fra: number, x: number, z: number, vei: number]
+    | ['stor', fra: number, vei: number[]]
     | ['au', fra: number, skade: number, x: number, z: number, kast: number]
     | ['s', id: number, kombo: number, holder: number]
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]

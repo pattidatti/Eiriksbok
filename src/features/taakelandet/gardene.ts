@@ -142,13 +142,16 @@ export class Gardene {
         const { s } = this,
             j = s.jeg,
             g =
-                min || s.hule || !s.nett?.styrt
+                min || s.hule || !(s.nett?.styrt || this.hjelper)
                     ? null
                     : (GARDER.find(
                           (q) => erFri(s.sp.gjort, q) && Math.hypot(q.x - j.x, q.z - j.z) < 62
                       ) ?? null),
             l = g ? this.vaktene(g) : [];
         if (!g || !l.length) {
+            // Falt vennen din, og du tok resten alene? Da er gården hens likevel.
+            if (g && this.hjelper === g && !s.nett?.styrt)
+                s.nett?.si(['gard', GARDER.indexOf(g)], true);
             if (this.hjelper && !min) s.tavle.sett({ sjef: null });
             this.hjelper = null;
             return;
@@ -203,6 +206,7 @@ export class Gardene {
     }
     private fri(g: Gard, andre: string[] = []) {
         const { s } = this;
+        if (s.nett && !s.nett.styrt) s.nett.si(['gard', GARDER.indexOf(g)], true);
         gjor(s.sp, `gard:${g.id}`);
         gjor(s.sp, 'tattsted');
         this.her = null;

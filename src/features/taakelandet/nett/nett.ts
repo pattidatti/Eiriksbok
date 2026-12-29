@@ -3,7 +3,7 @@
 import { byttNokkel } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
-import { klem } from '../regler/tall';
+import { klem, vinkel } from '../regler/tall';
 import type { Kryp, Treff } from '../regler/kryp';
 import { ROP } from '../regler/navn';
 import type { Spiller } from '../regler/spiller';
@@ -15,7 +15,17 @@ import { Andre } from './andre';
 import { kan } from '../regler/evner';
 import { DOGN } from '../scene/himmel';
 import { verdenstid } from '../scene/kjemper';
-import { FLAGG, FOLGE_MAKS, RIDBIT, type Inn, type Innedata, type Ut } from './pakker';
+import {
+    FLAGG,
+    FOLGE_MAKS,
+    RIDBIT,
+    VENDT,
+    lesVend,
+    medVend,
+    type Inn,
+    type Innedata,
+    type Ut,
+} from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
@@ -187,7 +197,11 @@ export class Nett {
             s.tavle.endret();
         }
         if (!this.oppe) return;
-        const flagg =
+        const fart = s.farten,
+            r = fart > 0.3 ? s.fartsretning : j.vilR,
+            // Hvor kroppen er vendt når du går sidelengs eller rygger.
+            vend = fart > 0.3 && s.kropp.modus !== 'klatre' ? vinkel(r, j.vilR) : 0,
+            flagg =
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
@@ -199,7 +213,6 @@ export class Nett {
                 ],
             // Et vanlig hopp er kort. Det holder å si fra når du er et annet sted enn på bakken.
             y = s.hule || Math.abs(j.y - s.gulv(j.x, j.z)) < 0.4 ? undefined : +j.y.toFixed(1),
-            fart = s.farten,
             p = this.sistP,
             siden = na - p.tid,
             gjettY = (p.y ?? j.y) + (p.flagg & FLAGG.sveve ? -1.75 * Math.min(siden, 3) : 0),
@@ -212,20 +225,23 @@ export class Nett {
         const maa = this.naer
             ? siden > this.takt * 0.95 &&
               (feil > 0.7 ||
-                  flagg !== p.flagg ||
+                  flagg !== (p.flagg & ~VENDT) ||
                   Math.abs(fart - p.fart) > 1.5 ||
+                  Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
+                  // Snur du deg på stedet, holder det at de ser det litt etter.
+                  (fart < 0.3 && siden > 0.8 && Math.abs(vinkel(p.r, r)) > 0.5) ||
                   (fart > 0.5 && siden > 2.5))
             : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6;
         if (maa) {
-            const r = fart > 0.3 ? s.fartsretning : j.r;
-            this.sistP = { x: j.x, z: j.z, r, fart, flagg, y, tid: na };
+            const alt = medVend(flagg, Math.abs(vend) > 0.15 ? vend : 0);
+            this.sistP = { x: j.x, z: j.z, r, fart, flagg: alt, y, tid: na };
             const p: Inn = [
                 'p',
                 +j.x.toFixed(1),
                 +j.z.toFixed(1),
                 +r.toFixed(2),
                 +fart.toFixed(1),
-                flagg,
+                alt,
             ];
             if (y !== undefined) p.push(y);
             this.si(p, true);
@@ -264,6 +280,19 @@ export class Nett {
         this.sidenTid = 0;
         this.delt = h.klokke;
         this.si(['tid', +h.klokke.toFixed(2), hopp ? 1 : 0], true);
+    }
+    /** Skal himmelen din følge klokka til denne eleven? I en hel klasse har alle hver sin første dag, og den
+     * skal ingen fremmede få spole. De du går sammen med eller sitter ved bålet med, følger du. */
+    private tarTid(id: number, hopp: boolean) {
+        const { s } = this,
+            g = s.sp.gjort,
+            a = this.andre.liste.get(id),
+            d = a ? Math.hypot(a.x - s.jeg.x, a.z - s.jeg.z) : 1e9,
+            sammen = this.iFolge(id) || d < 16;
+        if (s.hule || s.lysene.viser) return false;
+        // Den første natta di får du ha, selv om vennen din alt har sovet.
+        if (!g.sovet) return sammen && (hopp ? !!g.storforbi : id < this.id);
+        return hopp ? sammen : id < this.id;
     }
     /** Står to elever inni hverandre, glir de fra hverandre. Den som går, kommer alltid forbi. */
     private gjorPlass(dt: number) {
@@ -318,8 +347,10 @@ export class Nett {
                 }
                 return;
             case 'tid':
-                if ((u[3] || u[1] < this.id) && !s.hule) this.motTid = u[2];
+                if (this.tarTid(u[1], !!u[3])) this.motTid = u[2];
                 return;
+            case 'stor':
+                return s.villmark.storNatt(u[2]);
             case 'ur':
                 return stillUr(u[1]);
             case 'scene':
