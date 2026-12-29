@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ChevronDown, MapPin, Minus, Plus, Route, Shield, X } from 'lucide-react';
+import { ChevronDown, MapPin, Minus, Plus, Route, Skull, X } from 'lucide-react';
 import { HOVED } from './klasser';
 import { VARENAVN } from './sild';
-import type { SildHud, SildScene, Veirad } from './sildScene';
+import type { SildHud, Veirad } from './sildScene';
+import type { VerdenScene } from './verden/verdenScene';
 import { Vareikon } from './Vareikon';
 
 // Tabellen over alle veiene: hvor fulle de er, og knapper for å kjøpe skip, sende vakt og velge varer.
@@ -40,7 +41,12 @@ const rekke = (rader: Veirad[], etter: (typeof SORTER)[number][0]) =>
         .map((r) => r.id);
 
 function Fylt({ r }: { r: Veirad }) {
-    if (r.frosset) return <span className="text-sm font-bold">Ligger i isen</span>;
+    if (r.frosset)
+        return (
+            <span className="text-sm font-bold">
+                {r.frosset === 'is' ? 'Ligger i isen' : 'Havna er stengt'}
+            </span>
+        );
     if (r.fylt === null) return <span className="text-sm font-bold">Ny vei</span>;
     const farge = r.fylt > 85 ? '#b3301e' : r.fylt < 35 ? '#8a7a5a' : '#1d7a45';
     return (
@@ -58,10 +64,9 @@ function Fylt({ r }: { r: Veirad }) {
     );
 }
 
-function Rad({ r, hud, scene }: { r: Veirad; hud: SildHud; scene: () => SildScene | null }) {
+function Rad({ r, hud, scene }: { r: Veirad; hud: SildHud; scene: () => VerdenScene | null }) {
     const navn = r.navn.join(' - ');
     const slag = r.slag === 'land' ? (r.antall === 1 ? 'vogn' : 'vogner') : 'skip';
-    const vaktpris = hud.rovere?.vaktpris ?? 0;
     const [aapen, setAapen] = useState(false);
     const av = r.varer.filter((x) => x.av).length;
     return (
@@ -132,22 +137,18 @@ function Rad({ r, hud, scene }: { r: Veirad; hud: SildHud; scene: () => SildScen
                 </button>
             </div>
             <div className="flex items-center justify-end gap-1.5">
-                {r.vakt && (
-                    <span className="flex items-center gap-1 text-sm font-extrabold text-[#17653a]">
-                        <Shield size={18} strokeWidth={2.5} aria-hidden />
-                        Vakt
-                    </span>
-                )}
-                {!r.vakt && r.farlig.length > 0 && (
+                {r.farlig.length > 0 && (
                     <button
                         type="button"
-                        disabled={hud.mark < vaktpris}
-                        onClick={() => scene()?.vakt(r.id)}
+                        onClick={() => {
+                            scene()?.veiliste(false);
+                            scene()?.sjopanel(true);
+                        }}
                         title={`Sjørøvere ved ${r.farlig.join(' og ')}`}
-                        className={`flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-[#8a6535] bg-[#fffaf0] px-2.5 py-1 text-sm font-extrabold hover:brightness-105 disabled:opacity-40 ${FOKUS}`}
+                        className={`flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-[#a01414] bg-[#fffaf0] px-2.5 py-1 text-sm font-extrabold hover:brightness-105 ${FOKUS}`}
                     >
-                        <Shield size={16} strokeWidth={2.5} aria-hidden />
-                        {vaktpris ? `Vakt ${vaktpris}` : 'Gratis vakt'}
+                        <Skull size={16} strokeWidth={2.5} aria-hidden />
+                        Sjørøvere
                     </button>
                 )}
                 <button
@@ -194,7 +195,7 @@ function Rad({ r, hud, scene }: { r: Veirad; hud: SildHud; scene: () => SildScen
     );
 }
 
-export function Veiliste({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
+export function Veiliste({ hud, scene }: { hud: SildHud; scene: () => VerdenScene | null }) {
     const rader = hud.veier!;
     const [etter, setEtter] = useState<(typeof SORTER)[number][0]>('fylt');
     const [orden, setOrden] = useState(() => rekke(rader, 'fylt'));

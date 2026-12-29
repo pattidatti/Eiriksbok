@@ -889,6 +889,10 @@ export abstract class Lerret {
         else this.flytere.push({ x, y, tekst, farge, t: 0 });
     }
 
+    /** Beløpene hører til kartet, og skal ikke synes når noe annet dekker det. */
+    protected fjernFlytere() {
+        this.flytere = [];
+    }
     /** Størrelsen på beløpene som stiger opp fra byene. */
     protected get flytst() {
         return 1;

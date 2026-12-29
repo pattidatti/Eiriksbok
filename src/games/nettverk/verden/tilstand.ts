@@ -1,5 +1,6 @@
 // Det den åpne verdenen må huske i tillegg til byene, skipene og pengene (sild.ts). Ren JSON.
 import type { Byggslag, SildVare } from '../sild';
+import type { Slag } from './sjoslag';
 
 /** Ambisjonen eleven holder på med. */
 export interface Ambisjon {
@@ -95,6 +96,78 @@ export interface FaktorSt {
     gjort: number;
     brukt: number;
 }
+export type Skipstype = 'snekke' | 'kogge' | 'holk';
+/** Det en admiral kan gjøre én gang i hvert slag. */
+export type Knep = 'kalk' | 'ild' | 'horn';
+export interface Krigsskip {
+    id: number;
+    navn: string;
+    type: Skipstype;
+    /** Hvor stor del av folkene som er friske, fra 0 til 1. */
+    hel: number;
+    /** Lånt av byene så lenge krigen varer. */
+    laant?: true;
+    /** Tatt fra fienden. */
+    tatt?: true;
+}
+export type Flaatemaal =
+    | { slag: 'havn' | 'steng'; by: string }
+    | { slag: 'vokt' }
+    | { slag: 'jag'; id: number }
+    | { slag: 'rovere'; farvann: string };
+export interface Flaate {
+    id: number;
+    eier: 'du' | 'kongen';
+    admiral: { navn: string; k: boolean; fro: number; knep: Knep; seire: number };
+    skip: Krigsskip[];
+    x: number;
+    y: number;
+    /** Resten av veien, som x,y,x,y. Tom når flåten er framme. */
+    sti: number[];
+    maal: Flaatemaal;
+    /** Tida den tidligst kan møte noen igjen. */
+    ro: number;
+}
+/** Avtalen om Øresund. */
+export type Vilkaar = 'toll' | 'land' | 'smugling' | 'borger' | 'handel' | 'venner' | 'kjopt';
+/** Alt som har med kampskip å gjøre (sjokrig.ts). */
+export interface Sjomakt {
+    flaater: Flaate[];
+    nr: number;
+    /** Hvem som har Øresund, på hvilke vilkår, og hvor lenge avtalen varer. */
+    sund: { hvem: 'fritt' | 'kongen' | 'deg'; vilkaar?: Vilkaar; til: number };
+    krig?: {
+        fra: number;
+        /** Fra -100, der kongen har vunnet, til 100. */
+        stilling: number;
+        /** Kaperbrevet, som gir lov til å ta kongens handelsskip. */
+        brev?: true;
+        /** Kraften kongen begynte med, sekunder til neste skip er ferdig, og hva han holder på med. */
+        kraft: number;
+        bygger: number;
+        plan: 'sund' | 'lubeck' | 'hjem';
+        planTil: number;
+        tatt: number;
+    };
+    /** Kongens handelsskip, og hvor langt de er kommet. */
+    handel: { id: number; a: string; b: string; d: number }[];
+    /** Slaget eleven må si noe om, eller som er i gang. */
+    slag?: Sjoslaget;
+    /** Slutten på en krig, som venter på svar. */
+    utfall?: 'vunnet' | 'tapt';
+    kriger: number;
+    seire: number;
+    tap: number;
+    /** Skip eleven har tatt fra fiender, i alt. */
+    tatt: number;
+}
+export interface Sjoslaget {
+    /** Flåten til eleven, og flåten eller farvannet den møter. */
+    du: number;
+    mot: { flaate: number } | { farvann: string };
+    /** Slaget når eleven leder det selv. */
+    felt?: Slag;
+}
 export interface Verdensstat {
     v: 1;
     /** Tallet alt det tilfeldige regnes ut fra. */
@@ -115,6 +188,8 @@ export interface Verdensstat {
     /** Hvor godt folk tror på eleven, fra 0 til 100. */
     omdomme: number;
     hendelse: Paagaar | null;
+    /** En hendelse som måtte vente på freden om Øresund. */
+    utsatt?: Paagaar;
     /** Tidligste tid for neste hendelse. */
     neste: number;
     /** Hendelsene som har vært, den siste sist. */
@@ -143,6 +218,7 @@ export interface Verdensstat {
         /** Byene som er rammet denne gangen. */
         hatt: string[];
     };
+    sjo?: Sjomakt;
     /** Hoppet eleven over starten? */
     hoppet?: true;
 }
@@ -161,6 +237,9 @@ export interface Virkning {
     /** Det det koster å bygge, å kjøpe farkoster og å åpne veier. */
     bygg?: number;
     farkost?: number;
+    /** Prisen på kampskip, og hvor mange folk som er med på hvert av dem. */
+    kampskip?: number;
+    mannskap?: number;
     vei?: number;
     /** Betalingen for bestillinger. */
     bestilling?: number;

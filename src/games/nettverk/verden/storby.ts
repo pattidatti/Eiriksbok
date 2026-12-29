@@ -224,7 +224,7 @@ const UTE: Byggslag[] = [
 /** Bygg som bruker mye vann. */
 const VANN: Byggslag[] = ['bryggeri', 'salteri', 'sagbruk', 'papirmolle'];
 /** Bygg som må ligge ved vannet. */
-const HAVN: Byggslag[] = ['fiske'];
+const HAVN: Byggslag[] = ['fiske', 'verft'];
 /** Så nær må to tomter ligge for å være naboer, i byens enheter. */
 const NABO = 178;
 

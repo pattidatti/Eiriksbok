@@ -16,10 +16,16 @@ import {
 } from './rival';
 import { hendelse, sagt } from './regi';
 import { LYNNER, spill } from './robot';
+import { styr } from './sjokrig';
 import { RIVALHENDELSER } from './rivalregi';
 import { STORBYER } from './storby';
 import { Verden } from './verden';
 
+/** Velger det første svaret som er gratis og lov. */
+function svarGratis(g: Verden) {
+    const h = g.kort!;
+    g.svar(hendelse(h.id).valg.findIndex((v) => !v.koster && (!v.kan || v.kan(g, h))));
+}
 /** En verden der eleven har spilt noen år, og det ene huset har flyttet inn. */
 function verden(): Verden {
     let g!: Verden;
@@ -33,8 +39,10 @@ const start = JSON.stringify(verden().s);
 const ny = () => new Verden(JSON.parse(start));
 const gaa = (g: Verden, sek: number) => {
     for (let t = 0; t < sek; t += 0.2) {
-        if (g.kort) g.svar(hendelse(g.kort.id).valg.findIndex((v) => !v.koster));
+        if (g.kort) svarGratis(g);
         if (g.velger) g.velgAmbisjon(g.v.tilbud[0]);
+        // Tida står når to flåter møtes, til eleven har valgt
+        if (g.v.sjo?.slag) styr(g);
         g.steg(0.2);
         g.hendelser.length = 0;
     }

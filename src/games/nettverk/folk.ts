@@ -264,7 +264,7 @@ export const FOLK: Person[] = [
             svar: [
                 {
                     knapp: 'Nei. Dere skal stoppes',
-                    svar: 'Da ses vi på havet! (Byene hører hva du svarte. De betaler det neste vaktskipet ditt.)',
+                    svar: 'Da ses vi på havet! (Byene hører hva du svarte. De betaler den neste krigssnekka di.)',
                     gjor: (g) => {
                         g.s.rovere.gratis++;
                     },

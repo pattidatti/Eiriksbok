@@ -21,18 +21,25 @@ import {
 import { type Bydata, type Farvann, OPPDRAG, type Rammer } from '../oppstart';
 import type { Bestilling } from '../folk';
 import { AMBISJONER, ambisjon, nyeTilbud } from './ambisjoner';
-import {
-    ISVINTER,
-    VEST_FOR_SUNDET,
-    VERDENSBYER,
-    VERDENSFARVANN,
-    VERDENSKART,
-    VERDENSVEIER,
-} from './data';
+import { ISVINTER, VERDENSBYER, VERDENSFARVANN, VERDENSKART, VERDENSVEIER } from './data';
 import { hendelse, nesteHendelse, sagt } from './regi';
 import { faktorene, lonning } from './faktor';
 import { nyPest, pesten, pestvirkning } from './pest';
 import { nyeRivaler, rivalene } from './rival';
+import {
+    fraVakter,
+    gjennomSundet,
+    kongens,
+    nySjomakt,
+    sjoaar,
+    sjosteg,
+    sjovirkning,
+    stengt,
+    SUNDET,
+    sundtoll,
+    verftTrenger,
+    vernet,
+} from './sjokrig';
 import { nySlekt, slektsaar, slektsvirkning } from './slekt';
 import {
     passer,
@@ -44,7 +51,7 @@ import {
     type Verkslag,
     VERKSLAG,
 } from './storby';
-import type { Verdensstat, Virkning } from './tilstand';
+import type { Paagaar, Verdensstat, Virkning } from './tilstand';
 import { kast, merke, stokk } from './tilfeldig';
 
 /** Så mange oppdrag er det i starten, før eleven velger selv. */
@@ -93,6 +100,7 @@ export function innhold(fro: number): Innhold {
         if (stor) slag.push('boder');
         if (!stor?.verk.raadhus) slag.push(d.fremmed ? 'kontor' : 'raadhus');
         if (!stor && !d.innland) slag.push('katedral');
+        if (!d.innland) slag.push('verft');
         // I starten åpner byggene ett for ett, i takt med oppdragene
         const naar = (b: Byggslag) =>
             b === 'hogst' && id === 'lubeck'
@@ -162,8 +170,6 @@ const nyStat = (fro: number): Verdensstat => ({
     faktorer: [],
 });
 
-const vestfor = (by: string) => VEST_FOR_SUNDET.includes(by);
-
 /** Dagen på året en ny verden begynner, fra 0 til 1. */
 export const VAAR = 0.17;
 
@@ -184,6 +190,11 @@ export class Verden extends Sild {
         // I en gammel lagring er det for sent til at den første pesten kan komme på dagen
         if (lagret && !this.v.slekt) this.v.pest.neste = Math.max(this.v.pest.neste, this.aar + 2);
         this.v.slekt ??= nySlekt(this);
+        this.v.sjo ??= nySjomakt();
+        fraVakter(this);
+        // Tollen i sundet var en hendelse før. Nå er den en avtale som varer
+        const h = this.v.hendelse;
+        if (h?.id === 'sundtoll' && h.valg !== undefined) this.v.hendelse = null;
     }
     /** En by fra en eldre lagring får plass til alt det nye, og beholder alt den hadde. */
     private tilStorby(b: BySt) {
@@ -437,6 +448,7 @@ export class Verden extends Sild {
             const x = h && hendelse(h.id).virkning?.(h);
             if (x) alle.push(x);
             alle.push(...slektsvirkning(this.v.slekt!), ...pestvirkning(this));
+            alle.push(...sjovirkning(this));
             this.virkninger = alle;
         }
         return this.virkninger;
@@ -452,6 +464,8 @@ export class Verden extends Sild {
             | 'bestilling'
             | 'toll'
             | 'salg'
+            | 'kampskip'
+            | 'mannskap'
     ) {
         let n = 1;
         for (const x of this.virkning) n *= x[hva] ?? 1;
@@ -731,19 +745,34 @@ export class Verden extends Sild {
         this.si('svart', { tekst: h.id, by: h.by });
         return sagt(valg.svar, h);
     }
+    private ferdig(h: Paagaar) {
+        hendelse(h.id).etter?.(this, h);
+        this.v.vaert.push(h.id);
+        this.v.hendelse = this.v.utsatt ?? null;
+        delete this.v.utsatt;
+        this.virkninger = null;
+        this.si('over', { tekst: h.id, by: h.by });
+    }
     /** Regissøren: én hendelse om gangen, og minst et år mellom dem. */
     private regi() {
         const { v, s } = this;
         const h = v.hendelse;
+        // Slutten på krigen om Øresund venter ikke på tur, bare på at kortet før er borte
+        const utfall = v.sjo!.utfall;
+        if (utfall && (!h || h.valg !== undefined)) {
+            // Holdt noe annet på, fortsetter det etterpå
+            if (h) v.utsatt = h;
+            const id = utfall === 'vunnet' ? 'sund-vunnet' : 'sund-tapt';
+            v.hendelse = { id, farvann: SUNDET.id, fra: s.tid, til: s.tid + 1 };
+            v.neste = Math.max(v.neste, s.tid + TALL.aar * VTALL.ro[0]);
+            this.si('hendelse', { tekst: id });
+            return;
+        }
         if (h) {
             if (h.valg === undefined) return;
             const slutt = hendelse(h.id).slutt?.(this, h);
             if (s.tid < h.til && !slutt) return;
-            hendelse(h.id).etter?.(this, h);
-            v.vaert.push(h.id);
-            v.hendelse = null;
-            this.virkninger = null;
-            this.si('over', { tekst: h.id, by: h.by });
+            this.ferdig(h);
             return;
         }
         if (!v.neste) v.neste = s.tid + TALL.aar * (0.7 + this.tall() * 0.6);
@@ -759,39 +788,72 @@ export class Verden extends Sild {
     krysser(r: Rute, w: Farvann) {
         return r.slag === 'sjo' && this.naermest(r.a, r.b, w).naer < w.r;
     }
-    /** Sjørøverne kommer til ett farvann. */
-    slippRovere(farvann: string, antall: number) {
-        this.roverneKommer((id) => (id === farvann ? antall : 0));
+    /** Sjørøverne kommer til ett farvann, eller til flere. */
+    slippRovere(farvann: string | Record<string, number>, antall = 0) {
+        const hvor = typeof farvann === 'string' ? { [farvann]: antall } : farvann;
+        this.roverneKommer((id) => hvor[id] ?? 0);
     }
-    /** Sjørøverne er borte, og vaktskipene selges. */
+    /** Sjørøverne er borte. */
     ingenRovere() {
-        for (const r of this.s.ruter)
-            if (r.vakt) {
-                delete r.vakt;
-                this.s.mark += Math.round(this.vaktpris() / 2);
-            }
         Object.assign(this.s.rovere, { skip: {}, ny: {}, ro: {}, gjem: {}, fredTil: 0, gratis: 0 });
     }
-    /** Kongen tar penger av skipene som går gjennom Øresund. */
+    protected vernet(farvann: string) {
+        return vernet(
+            this,
+            this.farvannene.find((w) => w.id === farvann)!
+        );
+    }
+    /** Et skip blir liggende når havna er stengt av is eller av en flåte. */
+    frosset(r: Rute) {
+        return super.frosset(r) || (r.slag === 'sjo' && this.sperret(r));
+    }
+    /** Er en av byene på veien stengt av en flåte? */
+    sperret(r: Rute) {
+        return !!this.v.sjo?.krig && (stengt(this, r.a) || stengt(this, r.b));
+    }
+    /** Kongen tar penger av skipene som går gjennom Øresund, eller tar lasten når det er krig. */
     protected stopp(r: Rute, f: Farkost) {
-        const h = this.hendelsen;
-        if (h?.id !== 'sundtoll' || h.valg !== 1 || f.tatt || r.slag !== 'sjo') return;
-        if (vestfor(f.fra) === vestfor(f.til)) return;
-        const { d, naer } = this.naermest(f.fra, f.til, { id: 'sundet', x: 1300, y: 880 });
-        if (naer > 90 || f.d < d) return;
+        if (f.tatt || r.slag !== 'sjo') return;
+        const { sund, krig } = this.v.sjo!;
+        if ((!krig && sund.hvem !== 'kongen') || !gjennomSundet(f.fra, f.til)) return;
+        const { d } = this.naermest(f.fra, f.til, SUNDET);
+        if (f.d < d) return;
         f.tatt = true;
+        if (krig) {
+            const her = kongens(this).some(
+                (k) => Math.hypot(k.x - SUNDET.x, k.y - SUNDET.y) < SUNDET.r
+            );
+            const n = her ? this.halver(f) : 0;
+            if (n) this.si('kongen-tok', { tall: n, skip: f.id });
+            return;
+        }
+        if (sund.vilkaar === 'smugling') {
+            // Om natta går det bra, som oftest
+            if (this.tall() > 0.3) return;
+            const n = this.halver(f);
+            if (n) this.si('kongen-tok', { tall: n, skip: f.id });
+            return;
+        }
         const n = Object.values(f.last).reduce((a, b) => a + b, 0);
         if (!n) return;
-        const tar = Math.min(this.s.mark, n * 3);
+        const tar = Math.min(this.s.mark, n * sundtoll(this));
         this.s.mark -= tar;
         this.si('sundtoll', { tall: tar, skip: f.id });
+    }
+    protected verksted(by: string, v: SildVare) {
+        return super.verksted(by, v) || verftTrenger(this, by, v) > 0;
+    }
+    protected savner(by: string, v: SildVare) {
+        const n = super.savner(by, v);
+        const verft = verftTrenger(this, by, v);
+        return verft ? Math.max(n, verft - this.s.byer[by].lager[v]) : n;
     }
 
     // --- Tida ----------------------------------------------------------------------------
 
     steg(dt: number) {
         // Kortene stanser tida, så ingen mister noe mens de leser
-        if (this.kort || this.velger) return;
+        if (this.kort || this.velger || this.v.sjo!.slag) return;
         const jaget = this.s.rovere.jaget;
         super.steg(dt);
         if (!this.s.startet) return;
@@ -799,6 +861,7 @@ export class Verden extends Sild {
         this.prisene(dt);
         this.verkene(dt);
         rivalene(this, dt);
+        sjosteg(this, dt);
         for (const x of this.v.speidere.filter((x) => this.s.tid >= x.ferdig)) this.finnBy(x.by);
         if (Math.floor(this.s.tid * 2) === Math.floor((this.s.tid - dt) * 2) || !this.fri) return;
         this.ambisjonen();
@@ -814,6 +877,7 @@ export class Verden extends Sild {
             this.s.mark += n;
         }
         lonning(this);
+        sjoaar(this);
         if (this.fri) slektsaar(this);
     }
     protected tollrapport() {

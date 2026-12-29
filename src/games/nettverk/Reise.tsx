@@ -107,7 +107,9 @@ export function Turkort({
                 <div className="nv-tittel text-2xl leading-tight">{tur.navn}</div>
                 <div className="text-sm font-bold leading-tight">
                     {tur.frosset
-                        ? `I havn i ${tur.fra} til isen går`
+                        ? tur.frosset === 'is'
+                            ? `I havn i ${tur.fra} til isen går`
+                            : `Havna er stengt. Skipet ligger i ${tur.fra}`
                         : tur.inne
                           ? `Laster i ${tur.fra}`
                           : `Fra ${tur.fra} til ${tur.til}`}

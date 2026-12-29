@@ -12,6 +12,9 @@ import {
 import { oppstartsraad } from '../oppstart';
 import { ambisjon } from './ambisjoner';
 import { iSetning, stedfaktor, verkdef, type Verkslag, VERKSLAG } from './storby';
+import { VERDENSFARVANN } from './data';
+import { egne, iHavn, KONGENS, kongens, roverflaate, stengt, styrke } from './sjokrig';
+import { kraft } from './sjoslag';
 import type { Verden } from './verden';
 
 export type Tiltak = { verdi: number; pris: number } & (
@@ -281,6 +284,37 @@ export function utfor(g: Verden, t: Tiltak): boolean {
 }
 
 export type Raadet = { tekst: string; ved?: string[] };
+/** Det viktigste på havet nå, når det er krig eller sjørøvere der. */
+function sjoraad(g: Verden): Raadet | null {
+    const { krig } = g.v.sjo!;
+    const vi = egne(g);
+    const sterkest = Math.max(0, ...vi.map(styrke));
+    if (krig) {
+        const [k] = kongens(g);
+        if (!vi.length) return { tekst: 'Du trenger kampskip. Trykk på Til sjøs og kjøp et.' };
+        if (stengt(g, 'lubeck'))
+            return {
+                tekst:
+                    k && sterkest > styrke(k) * 0.9
+                        ? 'Kongen stenger Lübeck! Dra flåten din rett mot skipene hans.'
+                        : 'Kongen stenger Lübeck! Skaff flere skip før du møter ham.',
+            };
+        if (!k || iHavn(k))
+            return stengt(g, KONGENS)
+                ? { tekst: 'Hold København stengt. Snart må kongen gi seg.' }
+                : { tekst: 'Kongen er svak nå. Dra flåten til København og steng havna!' };
+        if (sterkest > styrke(k) * 1.05)
+            return { tekst: 'Flåten din er sterkest. Dra den mot kongens skip!' };
+        return {
+            tekst: 'Kongen er sterkere enn deg. Samle skipene i én flåte, og skaff flere.',
+        };
+    }
+    const w = g.betalt ? null : VERDENSFARVANN.find((x) => g.s.rovere.skip[x.id] > 0);
+    if (!w || vi.some((f) => f.maal.slag === 'rovere')) return null;
+    if (sterkest > kraft(roverflaate(g, w.id)) * 0.85)
+        return { tekst: `Det er sjørøvere ved ${w.navn}. Dra flåten din dit!` };
+    return { tekst: `Det er sjørøvere ved ${w.navn}. Trykk på Til sjøs og skaff kampskip.` };
+}
 /** Et råd i klartekst. Det beste eleven har råd til nå, eller det som er verdt å spare til. */
 export function raad(g: Verden, alle?: Tiltak[]): Raadet {
     if (!g.fri) {
@@ -289,6 +323,8 @@ export function raad(g: Verden, alle?: Tiltak[]): Raadet {
     }
     const navn = (by: string) => g.kart.by(by).navn;
     alle ??= tiltak(g);
+    const sjo = sjoraad(g);
+    if (sjo) return sjo;
     const n = g.ambisjonNaa;
     const beste = alle.find((t) => t.pris <= g.s.mark && t.verdi > 0.35) ?? alle[0];
     if (!beste) return { tekst: n ? n.a.raad : 'Se deg om i byene. Kanskje noen trenger noe?' };

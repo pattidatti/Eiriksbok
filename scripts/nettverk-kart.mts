@@ -857,6 +857,38 @@ function tynn(p: P[]): P[] {
             }
         }
     }
+    // Et grovere rutenett til flåtene, som seiler fritt (verden/hav.ts): en bit for hver rute, 1 er hav
+    {
+        const G = 3;
+        const [gx, gy] = [Math.floor(nx / G), Math.floor(ny / G)];
+        const apen = new Uint8Array(gx * gy);
+        for (let j = 0; j < gy; j++)
+            for (let i = 0; i < gx; i++) {
+                let [n, smal] = [0, false];
+                for (let q = 0; q < G * G; q++) {
+                    const c = (j * G + ((q / G) | 0)) * nx + i * G + (q % G);
+                    n += hav[c];
+                    smal ||= !!trangt[c] && !!hav[c];
+                }
+                if (n >= 4 || smal) apen[j * gx + i] = 1;
+            }
+        // Bare det som henger sammen med det store havet
+        const [si, sj] = celle(kart(k.hav));
+        const ko = [Math.floor(sj / G) * gx + Math.floor(si / G)];
+        const bits = Buffer.alloc(Math.ceil((gx * gy) / 8));
+        apen[ko[0]] = 2;
+        while (ko.length) {
+            const c = ko.pop()!;
+            bits[c >> 3] |= 1 << (c & 7);
+            for (const d of [1, -1, gx, -gx, gx + 1, gx - 1, 1 - gx, -gx - 1])
+                if (Math.abs(((c + d) % gx) - (c % gx)) < 2 && apen[c + d] === 1) {
+                    apen[c + d] = 2;
+                    ko.push(c + d);
+                }
+        }
+        const ut = { x: -M, y: -M, rute: C * G, nx: gx, ny: gy, hav: bits.toString('base64') };
+        writeFileSync('src/games/nettverk/kart/hav.json', JSON.stringify(ut) + '\n');
+    }
     const havn = (b: { id: string; x: number; y: number }) => {
         const [ci, cj] = celle([b.x, b.y]);
         let best = -1;

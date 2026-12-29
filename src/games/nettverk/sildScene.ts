@@ -27,7 +27,6 @@ import {
     type Sild,
     SILDVARER,
     type SildVare,
-    TALL,
     type Tilstand,
     VARENAVN,
     type Veislag,
@@ -128,24 +127,12 @@ export interface SildHud {
         varer: { vare: SildVare; av: boolean }[];
         /** Hvor fulle de pleier å være, i prosent. */
         fylt: number | null;
-        /** Vaktskipet på veien, og farvannene med sjørøvere den går gjennom. */
-        vakt: boolean;
-        vaktpris: number;
+        /** Farvannene med sjørøvere veien går gjennom. */
         farlig: string[];
     } | null;
     /** Alle veiene i en tabell. Null når den er lukket. */
     veier: Veirad[] | null;
     antallVeier: number;
-    /** Sjørøverne, farvann for farvann. Null når de ikke er kommet, eller er borte. */
-    rovere: {
-        /** `vei` er veien et nytt vaktskip vil passe på, eller null når ingen vei trenger det. */
-        farvann: { id: string; navn: string; skip: number; vei: string | null }[];
-        maks: number;
-        vaktpris: number;
-        vakter: number;
-        /** Sekunder de fortsatt lar eleven være. */
-        betalt: number;
-    } | null;
     folk: {
         brev: {
             hvem: string;
@@ -177,7 +164,7 @@ export interface SildHud {
         /** Ligger ved kai. */
         inne: boolean;
         /** Ligger i havn til isen går. */
-        frosset: boolean;
+        frosset: 'is' | 'krig' | null;
         /** Eleven går i land når de er framme. */
         iLand: boolean;
     } | null;
@@ -201,10 +188,9 @@ export interface Veirad {
     varer: { vare: SildVare; av: boolean }[];
     /** Sekunder mellom byene. */
     tid: number;
-    vakt: boolean;
     farlig: string[];
-    /** Ligger skipene i havn til isen går? */
-    frosset: boolean;
+    /** Ligger skipene i havn, er det isen eller krigen som stopper dem. */
+    frosset: 'is' | 'krig' | null;
 }
 
 const TREFF = 74;
@@ -933,7 +919,7 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
                 antall: f.last[vare]!,
             })),
             inne: f.kai > 0,
-            frosset: f.kai > 0 && this.spill.frosset(r),
+            frosset: f.kai > 0 ? this.stans(r) : null,
             iLand: this.tur!.iLand,
         };
     }
@@ -1136,19 +1122,6 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
         else this.nei();
         this.hudTid = 0;
     }
-    vakt(id = this.ruteId) {
-        if (id === null || !this.spill.kjopVakt(id)) this.nei();
-        this.hudTid = 0;
-    }
-    /** Et vaktskip til farvannet. Det går på veien som trenger det mest. */
-    sendVakt(farvann: string) {
-        const r = this.spill.vaktvei(farvann);
-        const { kart } = this.spill;
-        if (r && this.spill.kjopVakt(r.id))
-            this.si(`Vaktskipet passer på veien ${kart.by(r.a).navn} - ${kart.by(r.b).navn}.`, 5);
-        else this.nei();
-        this.hudTid = 0;
-    }
     protected override nyttUtsnitt() {
         // Kameraet flytter seg hele tida når eleven er med på et skip
         if (this.tur) return;
@@ -1348,16 +1321,9 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
                     this.rapportTid = this.ur + 16;
                     break;
                 case 'sjorovere':
-                    this.si(
-                        'Sjørøvere! De ligger på lur i Østersjøen. Send vaktskip fra lista til venstre.',
-                        10
-                    );
+                    this.si('Sjørøvere! Trykk på Til sjøs, og send en flåte mot dem.', 10);
                     this.lyd.spill('fan_fare');
                     this.lagre(g.s);
-                    break;
-                case 'vakt':
-                    this.fx.festet(b!, '#b3301e');
-                    this.lyd.spill('skip', 0.9, side);
                     break;
                 case 'ranet': {
                     const p = this.skipSted(h.skip!);
@@ -1366,18 +1332,6 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
                         this.flyt(p.x, p.y - 34, `Ranet for ${h.tall}`, '#a01414');
                         this.lyd.spill('pil', 0.8, this.side(p));
                     }
-                    break;
-                }
-                case 'jaget': {
-                    const r = g.s.ruter.find((x) => x.id === h.skip);
-                    if (!r?.vakt || this.innMaal) break;
-                    const p = this.vaktsted(r)!;
-                    const q = this.roverskip(h.tekst!, 0);
-                    this.fx.skudd(p, q);
-                    this.fx.senk(q, q.x < p.x ? 1 : -1);
-                    this.flyt(q.x, q.y - 30, `+${h.tall}`, '#1d7a45');
-                    this.lyd.spill('pil', 0.7, this.side(p));
-                    this.lyd.spill('plask', 0.8, this.side(q));
                     break;
                 }
                 case 'fritt': {
@@ -1612,14 +1566,11 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
                       pris: g.farkostpris(r),
                       varer: this.varer(r),
                       fylt: r.fylt === undefined ? null : Math.round(r.fylt * 100),
-                      vakt: !!r.vakt && g.roverne,
-                      vaktpris: g.vaktpris(),
                       farlig: g
                           .farlig(r)
                           .map((id) => this.spill.farvannene.find((x) => x.id === id)!.navn),
                   }
                 : null,
-            rovere: this.roverHud(),
             veier: this.visVeier ? this.veirader() : null,
             antallVeier: g.s.ruter.length,
             folk: {
@@ -1676,32 +1627,15 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
         return {};
     }
 
-    protected roverHud(): SildHud['rovere'] {
-        const g = this.spill;
-        if (!g.roverne) return null;
-        const v = g.s.rovere;
-        return {
-            farvann: g.farvannene.map((w) => {
-                const r = g.vaktvei(w.id);
-                return {
-                    id: w.id,
-                    navn: w.navn,
-                    skip: v.skip[w.id],
-                    vei: r && [r.a, r.b].map((b) => g.kart.by(b).navn).join(' - '),
-                };
-            }),
-            vaktpris: g.vaktpris(),
-            maks: TALL.rovere.skip,
-            vakter: g.s.ruter.filter((r) => r.vakt).length,
-            betalt: Math.max(0, Math.ceil((v.fredTil - g.s.tid) / g.rammer.tempo)),
-        };
-    }
-
     protected varer(r: Rute) {
         // Bare varene som finnes i spillet nå, ellers blir raden lang
         return SILDVARER.filter(
             (v) => this.spill.s.laget[v] > 0 && (v !== 'sild' || r.stopp.includes(v))
         ).map((vare) => ({ vare, av: r.stopp.includes(vare) }));
+    }
+    /** Hvorfor skipene på veien ligger i ro. */
+    protected stans(r: Rute): 'is' | 'krig' | null {
+        return this.spill.frosset(r) ? 'is' : null;
     }
     protected veirader(): Veirad[] {
         const g = this.spill;
@@ -1718,9 +1652,8 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
             })).filter((x) => x.antall),
             varer: this.varer(r),
             tid: g.turtid(r.slag, g.vei(r.slag, r.a, r.b).lengde),
-            vakt: !!r.vakt && g.roverne,
             farlig: g.farlig(r).map((id) => this.spill.farvannene.find((x) => x.id === id)!.navn),
-            frosset: g.frosset(r),
+            frosset: this.stans(r),
         }));
     }
 
@@ -1878,39 +1811,21 @@ export abstract class SildScene<G extends Sild = Sild> extends Lerret {
         const v = (this.rolig ? 1 : this.ur * 0.16) + i * 2.2 + w.x;
         return { x: w.x + Math.cos(v) * 34, y: w.y + Math.sin(v) * 15 };
     }
-    /** Vaktskipet på veien, eller null når det ligger i havn til isen går. */
-    protected vaktsted(r: Rute): (Punkt & { vinkel: number }) | null {
-        const w = r.vakt;
-        if (!w || (this.spill.frosset(r) && !w.d)) return null;
-        return this.skipPunkt(this.spill.vei('sjo', w.fra, w.fra === r.a ? r.b : r.a), w.d, 0);
-    }
-    /** Sjørøverne og vaktskipene. Bare noen av skipene syns, så havet ikke blir fullt. */
+    /** Sjørøverne. Bare noen av skipene syns, så havet ikke blir fullt. */
     protected jakten(krymp: number) {
         const { c, spill: g } = this;
-        if (!Object.keys(g.s.rovere.skip).length) return;
-        const ett = (p: Punkt, slag: 'rover' | 'vakt', snu: number, st: number, i: number) => {
-            c.save();
-            c.translate(p.x, p.y);
-            c.rotate(this.rolig ? 0 : Math.sin(this.ur * 1.7 + i) * 0.05);
-            c.scale(snu * st, st);
-            tegnSkip(c, slag === 'rover' ? '#3a3f45' : '#b3301e', slag, this.skala * st);
-            c.restore();
-        };
         for (const w of g.farvannene) {
             const n = Math.ceil((g.s.rovere.skip[w.id] ?? 0) / 2);
             for (let i = 0; i < n; i++) {
                 const p = this.roverskip(w.id, i);
-                ett(p, 'rover', p.y > w.y ? -1 : 1, krymp, i);
+                c.save();
+                c.translate(p.x, p.y);
+                c.rotate(this.rolig ? 0 : Math.sin(this.ur * 1.7 + i) * 0.05);
+                c.scale(p.y > w.y ? -krymp : krymp, krymp);
+                tegnSkip(c, '#3a3f45', 'rover', this.skala * krymp);
+                c.restore();
             }
         }
-        const alfa = c.globalAlpha;
-        for (const r of g.s.ruter) {
-            const p = this.vaktsted(r);
-            if (!p) continue;
-            c.globalAlpha = alfa * this.demp(r);
-            ett(p, 'vakt', Math.cos(p.vinkel) < 0 ? -1 : 1, krymp, r.id);
-        }
-        c.globalAlpha = alfa;
     }
 
     /** Når eleven peker på en by, trer veiene som ikke går dit, tilbake. */

@@ -975,6 +975,73 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
         strek(c, 1.1);
     },
     // En kogge på beddingen, halvferdig, med planker og en kran
+    // En kogge på beddingen, halvferdig, med planker og en kran
+    verft: (c) => {
+        hus(c, -35, 6, 11, 11, '#8c6b35', 12);
+        c.beginPath();
+        c.moveTo(-14, 12);
+        c.lineTo(34, 12);
+        c.moveTo(-8, 12);
+        c.lineTo(-5, 6);
+        c.moveTo(8, 12);
+        c.lineTo(8, 7);
+        c.moveTo(24, 12);
+        c.lineTo(22, 6);
+        strek(c, 2.4, '#6b431c');
+        // Spantene stikker opp der bordene mangler
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+            c.moveTo(-3 + i * 5, 4);
+            c.quadraticCurveTo(-5 + i * 5.2, -4, -4 + i * 5.6, -12);
+        }
+        strek(c, 2.6);
+        strek(c, 1.3, '#d9a765');
+        const skrog = new Path2D(
+            'M-14,-8 L-12,-2 L26,-2 Q31,-5 34,-11 Q34,2 23,7 L-3,7 Q-12,5 -14,-8 Z'
+        );
+        c.fillStyle = '#c98f4e';
+        c.fill(skrog);
+        c.save();
+        c.clip(skrog);
+        c.beginPath();
+        for (const y of [0.6, 3.6]) {
+            c.moveTo(-15, y - 2);
+            c.quadraticCurveTo(8, y + 2, 34, y - 4);
+        }
+        strek(c, 0.8, 'rgba(40,18,4,.75)');
+        c.restore();
+        c.strokeStyle = SEPIA;
+        c.lineWidth = 1.3;
+        c.stroke(skrog);
+        // Masta med seilet på plass
+        c.beginPath();
+        c.moveTo(9, -3);
+        c.lineTo(9, -34);
+        strek(c, 2.8);
+        strek(c, 1.4, '#c98f4e');
+        c.beginPath();
+        c.moveTo(-2, -29);
+        c.quadraticCurveTo(10, -32, 21, -29);
+        c.quadraticCurveTo(26, -20, 20, -12);
+        c.quadraticCurveTo(9, -9, -1, -12);
+        c.quadraticCurveTo(5, -20, -2, -29);
+        c.closePath();
+        c.fillStyle = '#fbf1d6';
+        c.fill();
+        c.save();
+        c.clip();
+        c.fillStyle = '#b3301e';
+        c.fillRect(-4, -20, 32, 12);
+        c.restore();
+        strek(c, 1.1);
+        for (let i = 0; i < 3; i++) {
+            c.beginPath();
+            c.rect(-37 + i, 9 - i * 2.6, 17, 2.4);
+            c.fillStyle = i % 2 ? '#e0b377' : '#c98f4e';
+            c.fill();
+            strek(c, 0.8);
+        }
+    },
     // Vokser for hvert trinn: først skipet med stillas, så ett tårn, til slutt begge spirene
     // Et høyt kjøpmannshus med trappegavl og varekrok
     rivalhus: (c) => {

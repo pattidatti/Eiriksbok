@@ -3,7 +3,6 @@ import {
     ArrowLeft,
     ArrowUp,
     BookOpen,
-    Check,
     Coins,
     Flame,
     House,
@@ -12,7 +11,6 @@ import {
     Package,
     Plus,
     Route,
-    Shield,
     Skull,
     X,
     ZoomIn,
@@ -48,6 +46,16 @@ import {
     Velg,
     Virker,
 } from './verden/VerdenUi';
+import {
+    Flaatekort,
+    Moete,
+    Resultat,
+    Sjoknapp,
+    Sjopanel,
+    Slagflate,
+    Verftvalg,
+} from './verden/SjoUi';
+import type { SjoHud } from './verden/hud';
 
 // Knappene og kortene oppå kartet. Reglene står i sild.ts, tegningen i sildScene.ts.
 
@@ -205,73 +213,6 @@ function Oppdrag({ o }: { o: NonNullable<SildHud['oppdrag']> }) {
                 <span className="text-base font-extrabold tabular-nums">
                     {o.naa}/{o.maal}
                 </span>
-            </div>
-        </div>
-    );
-}
-
-/** Sjørøverne: ett merke for hvert skip som er igjen i farvannet. */
-function Sjorovere({
-    v,
-    mark,
-    send,
-}: {
-    v: NonNullable<SildHud['rovere']>;
-    mark: number;
-    send: (farvann: string) => void;
-}) {
-    return (
-        <div className="nv-papir w-[236px] rounded-2xl px-4 py-3">
-            <div className="nv-tittel text-2xl leading-tight">Sjørøvere</div>
-            <ul className="mt-1 flex flex-col gap-1.5">
-                {v.farvann.map((w) => (
-                    <li
-                        key={w.id}
-                        className="flex flex-wrap items-center justify-between text-base font-bold"
-                    >
-                        {w.navn}
-                        {w.skip ? (
-                            <span className="flex gap-1" role="img" aria-label={`${w.skip} skip`}>
-                                {Array.from({ length: Math.max(v.maks, w.skip) }, (_, i) => (
-                                    <span
-                                        key={i}
-                                        className={`h-3.5 w-2.5 rounded-sm ${i < w.skip ? 'bg-[#2f2925]' : 'bg-[#e0cb9c]'}`}
-                                    />
-                                ))}
-                            </span>
-                        ) : (
-                            <span className="flex items-center gap-1 text-[#17653a]">
-                                <Check size={18} strokeWidth={4} aria-hidden />
-                                Fritt
-                            </span>
-                        )}
-                        {w.skip > 0 && w.vei && (
-                            <button
-                                type="button"
-                                disabled={mark < v.vaktpris}
-                                onClick={() => send(w.id)}
-                                title={`Passer på veien ${w.vei}`}
-                                className="mt-1 flex w-full items-center justify-between gap-1 rounded-full border-2 border-[#8a6535] bg-[#fffaf0] px-3 py-1 text-sm font-extrabold hover:brightness-105 focus-visible:outline-4 focus-visible:outline-[#2a2833] disabled:opacity-50"
-                            >
-                                <span className="flex items-center gap-1.5">
-                                    <Shield size={16} strokeWidth={2.5} aria-hidden />
-                                    Send vakt
-                                    <span className="sr-only"> til {w.navn}</span>
-                                </span>
-                                <span className="tabular-nums">
-                                    {v.vaktpris ? `${v.vaktpris} mark` : 'Gratis'}
-                                </span>
-                            </button>
-                        )}
-                    </li>
-                ))}
-            </ul>
-            <div className="mt-1 text-sm font-bold">
-                {v.betalt
-                    ? `De lar deg være i ${v.betalt} sekunder`
-                    : v.vakter
-                      ? `Du har vaktskip på ${v.vakter} ${v.vakter === 1 ? 'vei' : 'veier'}`
-                      : 'De tar halve lasten på skip uten vakt'}
             </div>
         </div>
     );
@@ -539,12 +480,14 @@ function Tomt(p: {
     tomt: NonNullable<SildHud['tomt']>;
     mark: number;
     tilKontor: number | null;
-    scene: () => SildScene | null;
+    verft: SjoHud['verft'];
+    scene: () => VerdenScene | null;
 }) {
     const { bygg, valg, x, y } = p.tomt;
     const bredde = 340;
     // Radene blir lavere når det er mange av dem på en lav skjerm, så alle er synlige
     const antall = valg.length + (p.tilKontor === null ? 0 : 1);
+    const { verft } = p;
     const smal = erSmal();
     const rad = smal ? 52 : Math.max(44, Math.min(62, (window.innerHeight - 156) / antall - 6));
     // Er det farlig å bygge her uansett hva, sies det én gang øverst
@@ -553,7 +496,11 @@ function Tomt(p: {
     const ekstra = valg.reduce((n, v) => n + (synes(v.grunner)?.length ?? 0) * 18, fare ? 40 : 0);
     const hoyde = Math.min(
         window.innerHeight - 92,
-        bygg ? 260 : 64 + antall * (rad + 6) + (rad < 56 ? ekstra : 0)
+        verft && !verft.bygger
+            ? 450
+            : bygg
+              ? 260
+              : 64 + antall * (rad + 6) + (rad < 56 ? ekstra : 0)
     );
     const { left, top } = plasser({ x, y }, bredde, hoyde, 100, true);
     // Å rive kan ikke angres, så eleven må trykke to ganger
@@ -583,6 +530,7 @@ function Tomt(p: {
                     <Grunner g={p.tomt.grunner} />
                     <p className="mt-1 text-base leading-snug">{BYGG[bygg.slag].tekst}</p>
                     <p className="mt-1 text-base font-bold leading-snug">{bygg.status}</p>
+                    {verft && <Verftvalg v={verft} mark={p.mark} scene={p.scene} />}
                     {bygg.flid !== null && (
                         <div className="mt-1.5 flex items-center gap-2 text-sm font-bold">
                             <span>I arbeid {bygg.flid} % av tida</span>
@@ -620,7 +568,9 @@ function Tomt(p: {
                                 ? `Utvidelsen gir plass til ${TALL.lagerhus} mer.`
                                 : bygg.slag === 'katedral'
                                   ? 'Hvert trinn gjør kirken større.'
-                                  : 'Et større bygg arbeider nesten dobbelt så fort.'}
+                                  : bygg.slag === 'verft'
+                                    ? 'Et større verft bygger fortere, og lager også holker.'
+                                    : 'Et større bygg arbeider nesten dobbelt så fort.'}
                         </p>
                     )}
                 </>
@@ -671,7 +621,9 @@ function Tomt(p: {
                                                         ? 'Bygges i tre trinn'
                                                         : slag === 'boder'
                                                           ? 'Folk handler oftere'
-                                                          : 'Folk betaler mer'}
+                                                          : slag === 'verft'
+                                                            ? 'Her bygger du kampskip'
+                                                            : 'Folk betaler mer'}
                                             </span>
                                         )}
                                         <Grunner g={synes(grunner)} kort />
@@ -765,10 +717,10 @@ function Vei({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
 
 const funnplass = (f: { x: number; y: number }) => plasser(f, 310, 250, 42, false);
 
-function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
+function Ruta({ hud, scene }: { hud: SildHud; scene: () => VerdenScene | null }) {
     const r = hud.rute!;
     const navn = r.slag === 'land' ? (r.antall === 1 ? 'vogn' : 'vogner') : 'skip';
-    const hoyde = 185 + Math.ceil(r.varer.length / 6) * 44 + (r.farlig.length || r.vakt ? 80 : 0);
+    const hoyde = 185 + Math.ceil(r.varer.length / 6) * 44 + (r.farlig.length ? 60 : 0);
     const { left, top } = plasser(r, 270, hoyde, 50, false);
     return (
         <div
@@ -812,33 +764,15 @@ function Ruta({ hud, scene }: { hud: SildHud; scene: () => SildScene | null }) {
                           : `De er ${r.fylt} % fulle i snitt.`}
                 </p>
             )}
-            {r.vakt ? (
-                <p className="mt-2 flex items-center justify-center gap-1.5 text-base font-bold text-[#17653a]">
-                    <Shield size={18} strokeWidth={2.5} aria-hidden />
-                    Vaktskipet passer på
-                </p>
-            ) : (
-                r.farlig.length > 0 && (
-                    <button
-                        type="button"
-                        disabled={hud.mark < r.vaktpris}
-                        onClick={() => scene()?.vakt()}
-                        className={`mt-2 w-full rounded-xl border-2 border-[#8a6535] px-3 py-1.5 text-left focus-visible:outline-4 focus-visible:outline-[#2a2833] ${hud.mark < r.vaktpris ? 'bg-[#dcc696]' : 'bg-[#fffaf0] hover:brightness-105'}`}
-                    >
-                        <span className="flex items-center justify-between text-base font-extrabold">
-                            <span className="flex items-center gap-1.5">
-                                <Shield size={18} strokeWidth={2.5} aria-hidden />
-                                Kjøp vaktskip
-                            </span>
-                            <span className="tabular-nums">
-                                {r.vaktpris ? `${r.vaktpris} mark` : 'Gratis'}
-                            </span>
-                        </span>
-                        <span className="block text-sm font-bold leading-snug">
-                            Sjørøvere ved {r.farlig.join(', ').replace(/, ([^,]*)$/, ' og $1')}
-                        </span>
-                    </button>
-                )
+            {r.farlig.length > 0 && (
+                <button
+                    type="button"
+                    onClick={() => scene()?.sjopanel(true)}
+                    className="mt-2 flex w-full items-center gap-2 rounded-xl border-2 border-[#a01414] bg-[#fffaf0] px-3 py-1.5 text-left text-base font-extrabold leading-tight hover:brightness-105 focus-visible:outline-4 focus-visible:outline-[#2a2833]"
+                >
+                    <Skull size={20} className="shrink-0 text-[#a01414]" aria-hidden />
+                    Sjørøvere ved {r.farlig.join(' og ')}
+                </button>
             )}
             {r.varer.length > 0 && (
                 <>
@@ -931,11 +865,6 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => VerdenScene | null 
     const [vis, setVis] = useState<string | null>(null);
     const { best, venner, brev } = hud.folk;
     const merker = [
-        !!hud.rovere?.farvann.length && {
-            id: 'rovere',
-            ikon: Skull,
-            tekst: `Sjørøvere ${hud.rovere.farvann.reduce((n, f) => n + f.skip, 0)}`,
-        },
         best.length > 0 && {
             id: 'best',
             ikon: Package,
@@ -964,6 +893,7 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => VerdenScene | null 
     return (
         <>
             <div className="flex flex-wrap justify-end gap-1.5">
+                {hud.verden.sjo.finnes && <Sjoknapp s={hud.verden.sjo} scene={scene} smal />}
                 {merker.map(({ id, ikon: Ikon, tekst, navn }) => (
                     <button
                         key={id}
@@ -993,13 +923,6 @@ function Merker({ hud, scene }: { hud: SildHud; scene: () => VerdenScene | null 
             </div>
             <div className="flex max-h-[calc(100dvh-142px)] flex-col items-end gap-1.5 overflow-y-auto">
                 {hud.verden.hendelse && !vis && <Virker h={hud.verden.hendelse} />}
-                {vis === 'rovere' && hud.rovere && (
-                    <Sjorovere
-                        v={hud.rovere}
-                        mark={hud.mark}
-                        send={(id) => scene()?.sendVakt(id)}
-                    />
-                )}
                 {vis === 'best' && (
                     <Bestillinger hud={hud} avbestill={(id) => scene()?.avbestill(id)} />
                 )}
@@ -1090,6 +1013,8 @@ export function Spillflate({
             !!hud.vei ||
             !!hud.verden.speid ||
             !!hud.verden.pris ||
+            !!hud.verden.sjo.valgt ||
+            hud.verden.sjo.aapen ||
             (!hud.by && (!!hud.rute || !!hud.funn || !!hud.rapport)));
     const lager = hud?.by && (
         <Lager
@@ -1137,7 +1062,13 @@ export function Spillflate({
                 </div>
             )}
             {hud?.tittel && <Tittel navn={hud.verden.slekt.navn} />}
-            {hud && v && (
+            {hud && v && v.sjo.slag && !v.sjo.resultat && (
+                <Slagflate s={v.sjo.slag!} scene={hent} />
+            )}
+            {hud && v && v.sjo.slag && v.sjo.resultat && (
+                <Resultat r={v.sjo.resultat} scene={hent} />
+            )}
+            {hud && v && !v.sjo.slag && (
                 <>
                     {smal ? (
                         <div className="pointer-events-none absolute inset-x-2 top-2 z-[1] flex flex-col gap-1.5 [&_button]:pointer-events-auto">
@@ -1188,16 +1119,12 @@ export function Spillflate({
                                     </>
                                 )}
                             </div>
-                            {!hud.oppdrag && !hud.by && (
+                            {!hud.oppdrag && !hud.by && !v.sjo.aapen && (
                                 <div className="absolute left-3 top-[104px] flex flex-col gap-2">
                                     <Husknapp v={v} scene={hent} />
                                     {v.hendelse && <Virker h={v.hendelse} />}
-                                    {!!hud.rovere?.farvann.length && (
-                                        <Sjorovere
-                                            v={hud.rovere}
-                                            mark={hud.mark}
-                                            send={(id) => scene.current?.sendVakt(id)}
-                                        />
+                                    {v.sjo.finnes && !v.sjo.aapen && (
+                                        <Sjoknapp s={v.sjo} scene={hent} />
                                     )}
                                 </div>
                             )}
@@ -1231,6 +1158,7 @@ export function Spillflate({
                             tomt={hud.tomt}
                             mark={hud.mark}
                             tilKontor={hud.by?.tilKontor ?? null}
+                            verft={v.sjo.verft}
                             scene={hent}
                         />
                     )}
@@ -1286,6 +1214,26 @@ export function Spillflate({
                             stil={smal ? undefined : plasser(v.speid, 310, 230, 42, false)}
                         />
                     )}
+                    {v.sjo.valgt && !hud.by && (
+                        <Flaatekort
+                            f={v.sjo.valgt}
+                            scene={hent}
+                            klasse={funnklasse(ark(v.sjo.valgt.x))}
+                            stil={smal ? undefined : plasser(v.sjo.valgt, 310, 300, 70, false)}
+                        />
+                    )}
+                    {v.sjo.aapen && v.sjo.finnes && !hud.by && !(smal && v.sjo.valgt) && (
+                        <Sjopanel
+                            s={v.sjo}
+                            mark={hud.mark}
+                            scene={hent}
+                            klasse={
+                                smal
+                                    ? `${ark(0)} overflow-y-auto`
+                                    : 'absolute left-3 top-[104px] z-[2] max-h-[calc(100dvh-180px)] w-[300px] overflow-y-auto'
+                            }
+                        />
+                    )}
                     {v.verk && !hud.tomt && (
                         <Byggverk
                             v={v.verk}
@@ -1307,7 +1255,11 @@ export function Spillflate({
                     )}
                     {hud.folk.bok && <Reisebok hud={hud} scene={hent} />}
                     {hud.veier && <Veiliste hud={hud} scene={hent} />}
-                    {v.kort ? (
+                    {v.sjo.resultat ? (
+                        <Resultat r={v.sjo.resultat} scene={hent} />
+                    ) : v.sjo.moete ? (
+                        <Moete m={v.sjo.moete} scene={hent} />
+                    ) : v.kort ? (
                         <Hendelse k={v.kort} scene={hent} />
                     ) : v.svar ? (
                         <Svar s={v.svar} scene={hent} />

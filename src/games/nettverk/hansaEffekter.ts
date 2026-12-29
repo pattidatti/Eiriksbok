@@ -131,7 +131,7 @@ export class Effekter {
                 vent: i * 0.06,
             });
     }
-    /** Vaktskipet har tatt dem igjen: skipet krenger og går ned. */
+    /** Et skip krenger og går ned. */
     senk(p: Punkt, snu: number) {
         if (this.rolig) return;
         this.vrak = { x: p.x, y: p.y, snu, alder: 0 };
