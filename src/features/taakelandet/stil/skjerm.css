@@ -190,6 +190,12 @@
         clip-path 0.4s ease-in,
         opacity 0.35s 0.1s;
 }
+/* På en brettet Fold er det trangt mellom målet og kompasset. Da går teksten på to linjer. */
+@media (min-width: 600px) and (max-width: 1000px) {
+    .taake-maal .tekst {
+        max-width: calc(33vw - 4.4em);
+    }
+}
 .taake-maal.ute .tekst {
     clip-path: inset(-1em -1em -1em -1em);
     opacity: 1;

@@ -134,7 +134,9 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
         [apen, settApen] = useState({ naa, ute: true }),
         over = useRef(false),
         q = saken(s),
-        ute = apen.ute || apen.naa !== naa,
+        // Står det noe stort midt på skjermen, venter målet til du har lest det.
+        stort = useVelg(s, (t) => !!t.tavle.s.sted || !!t.tavle.s.niva),
+        ute = !stort && (apen.ute || apen.naa !== naa),
         settUte = (u: boolean) => settApen({ naa, ute: u });
     // Noe er nytt, så teksten kommer fram igjen.
     if (apen.naa !== naa) settApen({ naa, ute: true });

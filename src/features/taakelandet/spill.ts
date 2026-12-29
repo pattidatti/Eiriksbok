@@ -498,8 +498,10 @@ export class Spill {
                 (q) => q !== k && q.t !== 'dod' && romVed(this.hule!.h, q.hx, q.hz) === rom
             )
         ) {
+            // Faller to i samme smell, er det nok å si det én gang.
+            const nytt = this.naa - (this.hule.tomt.get(rom.i) ?? -9) > 3;
             this.hule.tomt.set(rom.i, this.naa);
-            if (k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
+            if (nytt && k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
             this.hulene.pek(rom.i);
         }
         if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
@@ -2003,8 +2005,10 @@ export class Spill {
                 true
             );
         if (vaakner) return;
-        if (sted) this.tavle.nyttSted(sted.navn, sted.om);
-        else
+        if (sted) {
+            if (this.fant.id !== sted.id || this.naa - this.fant.naar > 40)
+                this.tavle.nyttSted(sted.navn, sted.om);
+        } else
             this.tavle.nyttSted(
                 'Dalgrotta',
                 rom >= 6 ? 'Sjette rom' : 'Tolv rom ned til Haugkallen'
@@ -2018,6 +2022,8 @@ export class Spill {
     get inngang(): { x: number; z: number; r: number } | null {
         return this.hule && (this.hule.h.sted ?? { ...DALGROTTA, r: 0 });
     }
+    /** Hula du fant sist. Går du rett inn, har du alt lest navnet. */
+    private fant = { id: '', naar: -99 };
     /** Du går forbi åpningen til en hule ingen har fortalt deg om. */
     private huleVed() {
         const j = this.jeg,
@@ -2026,6 +2032,7 @@ export class Spill {
         if (!h || !this.sp.gjort.landet || this.kropp.over() > 6 || this.sp.gjort[`hule:${h.id}`])
             return;
         this.sp.gjort[`hule:${h.id}`] = 1;
+        this.fant = { id: h.id, naar: this.naa };
         this.tavle.nyttSted(
             h.navn,
             h.sover ? 'Noen snorker der nede. Tør du gå inn?' : 'Du fant en hemmelig hule'
