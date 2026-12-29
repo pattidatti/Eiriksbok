@@ -238,7 +238,8 @@ export class Nett {
                       Math.abs(fart - p.fart) > 1.5 ||
                       Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
                       // Snur du deg på stedet, holder det at de ser det litt etter.
-                      (fart < 0.3 && siden > 0.8 && Math.abs(vinkel(p.r, r)) > 0.5) ||
+                      (fart < 0.3 &&
+                          Math.abs(vinkel(p.r, r)) > (siden > 2 ? 0.2 : siden > 0.8 ? 0.5 : 9)) ||
                       (fart > 0.5 && siden > 2.5))
                 : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6);
         if (maa) {
@@ -521,7 +522,12 @@ export class Nett {
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
         // Midt i en kamp er det ikke tid for det.
         const { s } = this,
-            travelt = !!s.tavle.s.sjef || s.fiender.fare > 0.2,
+            travelt =
+                !!s.tavle.s.sjef ||
+                s.fiender.fare > 0.2 ||
+                s.lysene.viser ||
+                s.kamera.flyr ||
+                s.gardene.feirer,
             a = this.oppe && !travelt && this.andre.naermest(2.6);
         if (!a || !a.navn || this.iFolge(a.id) || this.harSpurt(a.id)) return null;
         return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };

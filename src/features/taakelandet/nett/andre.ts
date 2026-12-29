@@ -26,6 +26,8 @@ export type Annen = {
     boble: number;
     /** Så lenge eleven har stått stille. */
     stille: number;
+    /** Navnet står på skjermen nå. */
+    framme: boolean;
 };
 const P = new T.Vector3(),
     /** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
@@ -80,6 +82,7 @@ export class Andre {
             langt: 0,
             boble: 0,
             stille: 0,
+            framme: false,
         });
     }
     private skrivNavn(a: Annen) {
@@ -157,7 +160,9 @@ export class Andre {
             // Gjett litt fram mellom pakkene, og jevn ut forskjellen.
             a.x += Math.sin(a.r) * a.fart * dt;
             a.z += Math.cos(a.r) * a.fart * dt;
-            const k = Math.min(1, dt * 9);
+            // Snur noen brått, er gjettingen et par meter feil. Da løper figuren dit, den hopper ikke.
+            const feil = Math.hypot(a.x - f.x, a.z - f.z),
+                k = Math.min(1, dt * 9, feil > 0.01 ? ((a.fart + 8) * dt) / feil : 1);
             f.x += (a.x - f.x) * k;
             f.z += (a.z - f.z) * k;
             const paa = (n: number) => (a.flagg & n ? 1 : 0),
@@ -202,30 +207,42 @@ export class Andre {
         else if (f.gjor === 'sitte') f.gjor = null;
     }
     tegn(folk: Folk, kamera: T.PerspectiveCamera, b: number, h: number) {
-        for (const a of this.liste.values()) {
-            const d = Math.hypot(a.f.x - this.s.jeg.x, a.f.z - this.s.jeg.z);
+        const { nett, jeg: j } = this.s,
+            alle = [...this.liste.values()].map((a) => ({
+                a,
+                d: Math.hypot(a.f.x - j.x, a.f.z - j.z),
+                venn: !!nett?.iFolge(a.id),
+            })),
+            // Er det mange rundt deg, er det navnene på de nærmeste du trenger.
+            rekke = alle.filter((q) => q.d < 42).length > 9 ? 22 : 42;
+        this.brukt.length = 0;
+        // Mens du velger klær, er det bare deg det handler om.
+        const bok = this.s.tavle.s.flyr === 'bok';
+        // Vennene først, så de nærmeste. Den som hadde navnet framme, beholder det litt til, så det ikke blinker.
+        const orden = (q: (typeof alle)[number]) => q.d - (q.venn ? 1e4 : 0) - (q.a.framme ? 3 : 0);
+        alle.sort((p, q) => orden(p) - orden(q));
+        for (const { a, d, venn } of alle) {
             if (d < 170) folk.tegn(a.f);
             // De du går sammen med, ser du navnet på uansett hvor langt unna de er.
-            const venn = !!this.s.nett?.iFolge(a.id),
-                langt = venn && d > 42 ? Math.round(d / 5) * 5 : 0;
+            const langt = venn && d > 42 ? Math.round(d / 5) * 5 : 0;
             if (langt !== a.langt) {
                 a.langt = langt;
                 this.skrivNavn(a);
             }
-            this.plasser(
+            a.framme = this.plasser(
                 a.lapp,
                 a.f.x,
                 a.f.y + a.f.hopp + 2.25,
                 a.f.z,
-                d < 42 || venn,
+                !bok && (d < rekke || venn),
                 a.boble > 0,
                 kamera,
                 b,
-                h
+                h,
+                venn
             );
             a.lapp.classList.toggle('venn', venn);
         }
-        const j = this.s.jeg;
         this.plasser(
             this.min,
             j.x,
@@ -235,9 +252,12 @@ export class Andre {
             this.minTid > 0,
             kamera,
             b,
-            h
+            h,
+            true
         );
     }
+    /** Der det alt står et navn på skjermen: midten, bunnen og halve bredden. */
+    private brukt: [x: number, y: number, bred: number, hoy: number][] = [];
     private plasser(
         el: HTMLDivElement,
         x: number,
@@ -247,14 +267,33 @@ export class Andre {
         boble: boolean,
         c: T.PerspectiveCamera,
         b: number,
-        h: number
+        h: number,
+        alltid: boolean
     ) {
         const p = P.set(x, y, z).project(c),
-            ok = vis && p.z < 1 && Math.abs(p.x) < 1.1;
+            sx = ((p.x + 1) / 2) * b,
+            sy = ((1 - p.y) / 2) * h,
+            tekst = (q: Element | null) => (q?.textContent?.length ?? 0) * 4.6 + 8,
+            bred = Math.max(
+                tekst(el.lastElementChild),
+                boble ? tekst(el.firstElementChild) * 1.2 : 0
+            ),
+            hoy = boble ? 54 : 20,
+            // To navn oppå hverandre kan ingen lese. Da viker det som er lengst unna.
+            ok =
+                vis &&
+                p.z < 1 &&
+                Math.abs(p.x) < 1.1 &&
+                (alltid ||
+                    !this.brukt.some(
+                        ([u, v, w, l]) => Math.abs(u - sx) < w + bred && sy - hoy < v && sy > v - l
+                    ));
         el.style.display = ok ? '' : 'none';
-        if (!ok) return;
+        if (!ok) return false;
+        this.brukt.push([sx, sy, bred, hoy]);
         el.classList.toggle('boble', boble);
-        el.style.transform = `translate(${((p.x + 1) / 2) * b}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -100%)`;
+        el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -100%)`;
+        return true;
     }
     /** Den nærmeste du kan hilse på. */
     naermest(d: number) {
