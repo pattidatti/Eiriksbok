@@ -129,7 +129,7 @@ export class Kamera {
             tett = hule ? 0 : (1 - klem((n - 1.7) / 2.4, 0, 1)) ** 2;
         c.position.set(
             this.mal.x + ux * n,
-            this.mal.y + uy * n + (this.loft * n) / vil + tett * 1.15,
+            this.mal.y + uy * n + (this.loft * n) / vil + tett * 2.1,
             this.mal.z + uz * n
         );
         if (!hule) {
@@ -148,9 +148,9 @@ export class Kamera {
             );
         }
         c.lookAt(
-            this.mal.x + Math.sin(this.vend) * tett * 1.7,
+            this.mal.x + Math.sin(this.vend) * tett * 0.9,
             this.mal.y + 0.35,
-            this.mal.z + Math.cos(this.vend) * tett * 1.7
+            this.mal.z + Math.cos(this.vend) * tett * 0.9
         );
         if (this.rist > 0.002) {
             const t = na * 43;
