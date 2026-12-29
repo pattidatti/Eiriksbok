@@ -268,7 +268,8 @@
     overflow: hidden;
     mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000);
 }
-/* I ro er det bare streken igjen. */
+/* I ro er det bare streken igjen. Er kompasset ikke tegnet ennå, er heller ikke skyggen der. */
+.taake:not(.tegnet) .taake-kompass::before,
 .taake-kompass.rolig::before {
     opacity: 0;
     transition-duration: 1.5s;

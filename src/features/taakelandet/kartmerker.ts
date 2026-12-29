@@ -6,6 +6,7 @@ import { erFri } from './regler/gardene';
 import { HULER } from './regler/huler';
 import { DALGROTTA, STED } from './regler/kart';
 import { LYSENE } from './regler/spiller';
+import { FUNNTEGN, type Merke } from './kart/symboler';
 import type { Spill } from './spill';
 
 export type Kartmerke = {
@@ -13,25 +14,27 @@ export type Kartmerke = {
     z: number;
     navn: string;
     slag: 'funn' | 'hule' | 'gard' | 'lys';
+    /** Den lille tegningen. */
+    tegn: Merke;
     /** Noe du skal: et oppdrag du har tatt, eller et av de tre lysene. */
     maal?: boolean;
     /** Monstrene har det. */
     tatt?: boolean;
-    farge: string;
 };
 let alle: Funn[] | null = null;
 export const kartmerker = (s: Spill): Kartmerke[] => {
     const { sp, samfunn, gardene } = s,
         ut: Kartmerke[] = [];
     // Hele landet regnes ut én gang. Funnene flytter seg aldri.
-    for (const f of (alle ??= alleFunn()))
+    if (samfunn.kart.grunn.funnKlare) alle ??= alleFunn();
+    for (const f of alle ?? [])
         if (harGjort(sp, f, SETT))
-            ut.push({ x: f.x, z: f.z, navn: f.navn, slag: 'funn', farge: '#ffe3a8' });
+            ut.push({ x: f.x, z: f.z, navn: f.navn, slag: 'funn', tegn: FUNNTEGN[f.slag] });
     for (const h of HULER)
         if (sp.gjort[`hule:${h.id}`])
-            ut.push({ x: h.x, z: h.z, navn: h.navn, slag: 'hule', farge: '#ff9fc0' });
+            ut.push({ x: h.x, z: h.z, navn: h.navn, slag: 'hule', tegn: 'hule' });
     if (sp.gjort.hule || samfunn.kart.harSett(DALGROTTA.x, DALGROTTA.z))
-        ut.push({ ...DALGROTTA, navn: 'Dalgrotta', slag: 'hule', farge: '#b8a4ff' });
+        ut.push({ ...DALGROTTA, navn: 'Dalgrotta', slag: 'hule', tegn: 'hule' });
     for (const g of gardene.kjente) {
         const fri = erFri(sp.gjort, g);
         ut.push({
@@ -41,7 +44,7 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
             slag: 'gard',
             tatt: !fri,
             maal: samfunn.mine.some((q) => q.o.gard === g.id),
-            farge: fri ? '#9fdc7a' : '#e8576b',
+            tegn: fri ? 'gard' : 'tattgard',
         });
     }
     if (sp.gjort['kjempe:dal'])
@@ -54,7 +57,7 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
                     navn: q.navn,
                     slag: 'lys',
                     maal: true,
-                    farge: '#8fe0ff',
+                    tegn: 'lys',
                 });
         }
     return ut;

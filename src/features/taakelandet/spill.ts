@@ -2547,7 +2547,8 @@ export class Spill {
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
-        this.samfunn.kart.tegn(2);
+        // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
+        if (this.naa > 4) this.samfunn.kart.tegn(1.4);
         const el = this.tegner.domElement;
         this.nett?.andre.tegn(this.folk, this.kamera.c, el.clientWidth, el.clientHeight);
         this.folk.ferdig();
