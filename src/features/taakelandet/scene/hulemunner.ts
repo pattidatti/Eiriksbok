@@ -2,11 +2,16 @@
 
 import * as T from 'three';
 import { HULER, type Smaahule } from '../regler/huler';
+import { lyd } from '../lyd';
 import { bakke } from '../regler/kart';
+import { klem } from '../regler/tall';
 import type { Spill } from '../spill';
 import { fro, kvalitet, stoff, tilf } from './bygg';
 import { berg, medMose, myk } from './funnmodeller';
+import { GROV } from './former';
 import * as del from './huledeler';
+import { Ildsted } from './ild';
+import { NESE, haugformer, haugkropp, haugnese } from './snorkehaug';
 
 /** Stein, mose og skinnet innerst, for hvert slag hule. */
 const FARGE: {
@@ -117,7 +122,8 @@ const munn = (h: Smaahule) => {
     }
     return b.geo(0.22);
 };
-type Munn = { h: Smaahule; o: T.Group; geo: T.BufferGeometry[] };
+const P = new T.Vector3();
+type Munn = { h: Smaahule; o: T.Group; geo: T.BufferGeometry[]; kropp?: T.Mesh; nese?: T.Mesh };
 
 export class Hulemunner {
     private mat = stoff();
@@ -129,7 +135,43 @@ export class Hulemunner {
         this.s = s;
         this.til = til;
     }
+    /** Faklene ved Snorkehaugen brenner og lyser. */
+    readonly baal: Ildsted[] = [];
+    private pust = 0;
+    /** Haugen puster inn i nesten to sekunder, og blåser ut så nesa blafrer. */
+    private snork(dt: number) {
+        const m = [...this.paa.values()].find((q) => q.nese);
+        if (!m) return;
+        const for_ = this.pust,
+            t = (this.pust = (this.pust + dt) % 3.6),
+            inn = t < 1.7 ? t / 1.7 : 1 - (t - 1.7) / 1.9,
+            u = inn * inn * (3 - 2 * inn),
+            ut = t > 1.7 && t < 2.9 ? Math.sin((t - 1.7) * 34) * 0.035 * (2.9 - t) : 0;
+        m.kropp!.scale.set(1 + u * 0.012, 1 + u * 0.035, 1 + u * 0.012);
+        m.nese!.scale.set(1.22 + u * 0.11 + ut, 1.22 + u * 0.07 - ut, 1.22 + u * 0.06);
+        m.nese!.rotation.x = -u * 0.07 + ut;
+        const { s } = this,
+            d = Math.hypot(m.h.x - s.jeg.x, m.h.z - s.jeg.z);
+        if (d > 70 || s.hule) return;
+        if (t < for_) lyd('snork', klem(0.95 - d / 60, 0, 1) ** 1.3 * 0.8);
+        if (!(for_ < 1.75 && t >= 1.75)) return;
+        // Pusten kommer ut av neseborene som varm damp.
+        for (const q of [-1, 1]) {
+            m.nese!.updateWorldMatrix(true, false);
+            P.set(q * 0.5, -0.75, 1.1).applyMatrix4(m.nese!.matrixWorld);
+            s.effekter.sprut(P.x, P.y, P.z, 5, ['#f4ecff', '#e4dcf4'], {
+                fart: 0.7,
+                opp: -0.4,
+                s: 0.34,
+                g: -1.1,
+                liv: 1.5,
+                sprett: false,
+                spred: 0.12,
+            });
+        }
+    }
     steg(dt: number) {
+        this.snork(dt);
         if ((this.sjekk -= dt) > 0) return;
         this.sjekk = 0.7;
         const { x, z } = this.s.jeg;
@@ -143,6 +185,7 @@ export class Hulemunner {
     private lag(h: Smaahule) {
         const o = new T.Group(),
             geo: T.BufferGeometry[] = [],
+            ny: Munn = { h, o, geo },
             legg = (g: T.BufferGeometry, x: number, y: number, z: number, r: number, s: number) => {
                 const m = new T.Mesh(g, this.mat);
                 m.position.set(x, y, z);
@@ -151,15 +194,40 @@ export class Hulemunner {
                 m.castShadow = m.receiveShadow = true;
                 o.add(m);
                 if (!geo.includes(g)) geo.push(g);
+                return m;
             },
             k = del.krystall(FARGE[h.sone].krystall, 5, 90 + h.nr);
-        legg(munn(h), 0, 0, 0, 0, 1);
+        if (h.haug) {
+            GROV.paa = !kvalitet.hoy;
+            ny.kropp = legg(haugkropp(), 0, 0, 0, 0, 1);
+            ny.nese = legg(haugnese(), ...NESE, 0, 1.22);
+            GROV.paa = false;
+            // Lys på hver side av munnen, så ingen leter etter veien inn.
+            const p = del.fakkel();
+            for (const q of [-1, 1]) {
+                legg(p, q * 3.7, 0, 1.6, q, 1.15);
+                const c = Math.cos(h.r),
+                    v = Math.sin(h.r);
+                this.baal.push(
+                    new Ildsted(
+                        h.x + c * q * 3.7 + v * 1.6,
+                        bakke(h.x, h.z) + 2.55,
+                        h.z - v * q * 3.7 + c * 1.6,
+                        0.5,
+                        0.48
+                    )
+                );
+            }
+            this.s.hoyder.sett('haugen', haugformer(h.x, bakke(h.x, h.z), h.z, h.r));
+        } else legg(munn(h), 0, 0, 0, 0, 1);
         // Det som vokser inne i hula, har funnet veien ut. Den som ser etter, ser det.
-        legg(k, 2.9, 0, 1.5, 0.6, 0.85);
-        legg(k, -3.5, -0.05, 1, 2.2, 0.6);
-        if (h.sone === 0 || h.sone === 4) legg(del.rot(), 0.1, 2.95, 0.75, 0, 0.62);
+        if (!h.haug) {
+            legg(k, 2.9, 0, 1.5, 0.6, 0.85);
+            legg(k, -3.5, -0.05, 1, 2.2, 0.6);
+        }
+        if ((h.sone === 0 && !h.haug) || h.sone === 4) legg(del.rot(), 0.1, 2.95, 0.75, 0, 0.62);
         if (h.sone === 3) legg(del.istapp(), 0, 2.45, 0.7, 0, 0.95);
-        if (h.sone !== 3 && h.sone !== 5) {
+        if (h.sone !== 3 && h.sone !== 5 && !h.haug) {
             const p = del.sopp();
             legg(p, -2.6, 0, 2, 0, 0.95);
             legg(p, 3.8, 0, 2.4, 1.9, 0.6);
@@ -171,12 +239,29 @@ export class Hulemunner {
         o.position.set(h.x, bakke(h.x, h.z) - 0.05, h.z);
         o.rotation.y = h.r;
         this.til.add(o);
-        this.s.natur.rydd(h.x, h.z, 5);
-        this.s.natur.rydd(h.x + Math.sin(h.r) * 6, h.z + Math.cos(h.r) * 6, 3.5);
-        this.paa.set(h.nr, { h, o, geo });
+        // Stien inn mot åpningen er fri. En stein midt foran stoppet folk i et halvt minutt.
+        for (const [d, r] of h.haug
+            ? [
+                  [-7.5, 12],
+                  [2, 6],
+                  [9, 5],
+                  [15, 4],
+              ]
+            : [
+                  [0, 5],
+                  [5, 4.6],
+                  [10, 4.2],
+                  [15, 3.6],
+              ])
+            this.s.natur.rydd(h.x + Math.sin(h.r) * d, h.z + Math.cos(h.r) * d, r);
+        this.paa.set(h.nr, ny);
     }
     private vekk(m: Munn) {
         this.til.remove(m.o);
+        if (m.h.haug) {
+            this.s.hoyder.sett('haugen', null);
+            this.baal.length = 0;
+        }
         for (const g of m.geo) g.dispose();
         this.paa.delete(m.h.nr);
     }

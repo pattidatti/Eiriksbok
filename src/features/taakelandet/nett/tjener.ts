@@ -889,6 +889,7 @@ export class Tjener {
             k.tid = klem(q.tid, 0, 5);
             k.r = q.r;
             k.stor = q.stor;
+            k.sover = q.sover === true;
             k.land = q.land;
             k.bo = q.bo;
             k.sint = klem(+q.sint || 0, 0, 30);
@@ -1033,7 +1034,8 @@ export class Tjener {
                     ? (a: number, b: number, c: number, d: number) => seerI(h, a, b, c, d)
                     : undefined,
                 veien: h
-                    ? (a: number, b: number, c: number, d: number) => veienI(h, a, b, c, d)
+                    ? (a: number, b: number, c: number, d: number, r: number) =>
+                          veienI(h, a, b, c, d, r)
                     : undefined,
                 lengst: h ? 70 : 42,
                 // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.

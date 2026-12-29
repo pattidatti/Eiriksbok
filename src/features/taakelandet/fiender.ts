@@ -5,6 +5,7 @@ import {
     ARTER,
     nyId,
     nyttKryp,
+    saarbar,
     skad,
     spre,
     stegKryp,
@@ -208,7 +209,7 @@ export class Fiender {
         if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
         k.truffet = 0.16;
         this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
-        return Math.round(skade * (k.t === 'nede' || k.t === 'spis' ? 1.5 : 1));
+        return Math.round(skade * saarbar(k));
     }
     private stegSelv(dt: number, hendt: Treff[]) {
         const s = this.s,

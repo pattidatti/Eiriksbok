@@ -47,6 +47,10 @@ export class Kamera {
     vend = Math.PI;
     vipp = UTE.vipp;
     avstand = UTE.avstand;
+    /** Hvor høyt fjellet rundt rommene er. Bare i ei hule. */
+    private fjell: ((x: number, z: number) => number) | null = null;
+    private over = 0;
+    private nyhule = false;
     /** Litt lenger unna når noe stort er i nærheten. */
     ekstra = 0;
     private lagt = 0;
@@ -355,6 +359,15 @@ export class Kamera {
                       Math.max(0, -0.1 - this.vipp) * n * 1.7,
             Math.min(1, dt * 3.5)
         );
+        // Utenfor veggen i ei hule holder kameraet seg over fjellet. Inni det er det bare mørkt.
+        const oppe = hule && this.fjell ? this.fjell(c.position.x, c.position.z) + 0.9 : -1e9;
+        this.over = bland(
+            this.over,
+            Math.max(0, oppe - c.position.y),
+            this.nyhule ? 1 : Math.min(1, dt * 6)
+        );
+        this.nyhule = false;
+        c.position.y += this.over;
         c.lookAt(
             m.x - sx * tett * 1.7,
             m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
@@ -444,6 +457,11 @@ export class Kamera {
             Math.max(bakke(x + 0.7, z), bakke(x - 0.7, z), bakke(x, z + 0.7), bakke(x, z - 0.7)) +
                 0.12
         );
+    }
+    /** Inn i ei hule, eller ut igjen. */
+    iHule(fjell: ((x: number, z: number) => number) | null) {
+        this.fjell = fjell;
+        this.nyhule = true;
     }
     /** Noen har flyttet kameraet etterpå: det vi ser, må regnes ut på nytt. */
     bilde() {

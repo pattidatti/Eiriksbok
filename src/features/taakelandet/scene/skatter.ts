@@ -50,6 +50,7 @@ const P = new T.Vector3(),
 export class Skattene {
     private s: Spill;
     private ko: Stund[] = [];
+    private siden: (() => void)[] = [];
     private naa: Stund | null = null;
     private t = 0;
     private paa = false;
@@ -98,6 +99,11 @@ export class Skattene {
     her(fra: string, vent = 0.35) {
         const j = this.s.jeg;
         return this.fra(fra, j.x + Math.sin(j.r) * 1.1, j.y, j.z + Math.cos(j.r) * 1.1, vent);
+    }
+    /** Beskjeder som ellers ville lagt seg oppå tingen, kommer når stunden er over. */
+    etterpaa(f: () => void) {
+        if (this.naa || this.ko.length) this.siden.push(f);
+        else f();
     }
     /** Eleven står stille og blir sett på. Ingen kan skade deg imens. */
     get fanger() {
@@ -213,6 +219,7 @@ export class Skattene {
             j.svever = 0;
             s.tavle.sett({ skatt: null });
             s.usaarbar = Math.max(s.usaarbar, 1.2);
+            if (!this.ko.length) for (const f of this.siden.splice(0)) f();
         }
     }
     steg(dt: number) {
