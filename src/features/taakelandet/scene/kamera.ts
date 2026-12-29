@@ -16,6 +16,7 @@ export class Kamera {
     ekstra = 0;
     private lagt = 0;
     private naa = 7.4;
+    private loft = 0;
     private mal = new T.Vector3();
     private rist = 0;
     private spark = 0;
@@ -122,21 +123,38 @@ export class Kamera {
             Math.min(1, dt * 2)
         );
         const vil = this.avstand + this.lagt;
-        let fri = vil;
-        if (!hule)
+        let fri = vil,
+            loft = 0,
+            iBakken = false;
+        /** Hvor langt kameraet kan stå unna når det løftes `l` meter. */
+        const sikt = (l: number) => {
+            iBakken = false;
             for (let k = 1; k <= 9; k++) {
                 const d = (vil * k) / 9,
                     x = this.mal.x + ux * d,
-                    y = this.mal.y + uy * d,
+                    y = this.mal.y + uy * d + (l * k) / 9,
                     z = this.mal.z + uz * d;
                 if (
-                    y < bakke(x, z) + 0.35 ||
+                    (iBakken = y < bakke(x, z) + (l && k > 1 ? 0.8 : 0.35)) ||
                     vegger.some((v) => iVegg(v, x, z) && y < (v.y1 ?? bakke(v.x, v.z) + 6) + 0.5)
-                ) {
-                    fri = Math.max(1.7, d - vil / 9);
-                    break;
-                }
+                )
+                    return Math.max(1.7, d - vil / 9);
             }
+            return vil;
+        };
+        if (!hule) {
+            fri = sikt(0);
+            // Er det bare en bakke bak deg, løfter kameraet seg over den. Ellers ser du bare en nakke.
+            if (iBakken && fri < vil * 0.75)
+                for (const l of [1.6, 3.2, 4.8, 7]) {
+                    const f = sikt(l);
+                    if (f <= fri + 0.5) continue;
+                    fri = f;
+                    loft = l;
+                    if (f === vil) break;
+                }
+        }
+        this.loft = this.start ? loft : bland(this.loft, loft, Math.min(1, dt * 4));
         this.naa =
             fri < this.naa
                 ? bland(this.naa, fri, Math.min(1, dt * 16))
@@ -145,7 +163,11 @@ export class Kamera {
         this.start = false;
         const c = this.c,
             n = this.naa;
-        c.position.set(this.mal.x + ux * n, this.mal.y + uy * n, this.mal.z + uz * n);
+        c.position.set(
+            this.mal.x + ux * n,
+            this.mal.y + uy * n + (this.loft * n) / vil,
+            this.mal.z + uz * n
+        );
         if (!hule) {
             // I bratte stup må også bakken rundt linsa være under, ellers ser du inn i fjellet.
             const { x, z } = c.position,

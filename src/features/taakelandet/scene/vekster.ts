@@ -1210,7 +1210,7 @@ export const blomst = (hoy = true) => {
 /** Et kålhode i åkeren: brede blader rundt et lyst hode. */
 export const kaal = (hoy = true) => {
     fro(31);
-    return krone(nyv(), [[0, 0.2, 0, 0.27]], hoy ? 13 : 8, ['#3f7f4a', '#86c06a', '#e6f2b0'], {
+    return krone(nyv(), [[0, 0.2, 0, 0.27]], hoy ? 13 : 8, ['#2f6e3e', '#6cab50', '#c4dc8c'], {
         stor: hoy ? 0.78 : 0.95,
         t: 0,
         flat: 0.75,

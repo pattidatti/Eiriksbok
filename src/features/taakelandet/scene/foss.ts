@@ -1,7 +1,7 @@
 // Tjernene og fossene. Vannflata følger bunnen, og fossen følger stupet den faller utfor.
 
 import * as T from 'three';
-import { FASTEFORMER, formerNaer, fossAv, type Form, type Foss } from '../regler/former';
+import { FASTEFORMER, formerNaer, fossAv, tjernVed, type Form, type Foss } from '../regler/former';
 import { hoyde } from '../regler/kart';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { felles, kobleDis } from './bygg';
@@ -132,6 +132,8 @@ const flate = (f: Form) => {
         n = N + 1,
         p: number[] = [],
         dyp: number[] = [],
+        inni: boolean[] = [],
+        tj = { d: 0, y: 0 },
         ix: number[] = [];
     for (let j = 0; j < n; j++)
         for (let i = 0; i < n; i++) {
@@ -139,11 +141,16 @@ const flate = (f: Form) => {
                 z = j * d - side;
             p.push(x, 0, z);
             dyp.push(v.y - hoyde(v.x + x, v.z + z));
+            // Bak strandkanten kan landet falle bort. Der skal det ikke ligge vann i lufta.
+            inni.push(tjernVed(v.x + x, v.z + z, tj).d < 1.5);
         }
     for (let j = 0; j < N; j++)
         for (let i = 0; i < N; i++) {
             const a = j * n + i;
-            if (Math.max(dyp[a], dyp[a + 1], dyp[a + n], dyp[a + n + 1]) > -0.1)
+            if (
+                [a, a + 1, a + n, a + n + 1].some((q) => inni[q]) &&
+                Math.max(dyp[a], dyp[a + 1], dyp[a + n], dyp[a + n + 1]) > -0.1
+            )
                 ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
         }
     const g = new T.BufferGeometry();

@@ -502,6 +502,17 @@ export class Klossbygg {
             this.mat
         ));
     }
+    /** Muren legges i skift, så steinene er like store enten muren er lav eller høy. */
+    private grunnmur(x: number, y: number, z: number, r: number, h: number, langt: boolean) {
+        if (langt) return this.hent('grunnmur', true).legg(x, y, z, r, [1, h, 1]);
+        const n = Math.max(1, Math.round(h / 1.3)),
+            skift = h / n,
+            fine = kvalitet.hoy ? n : Math.min(n, 2);
+        for (let i = 0; i < fine; i++)
+            this.hent('grunnmur').legg(x, y - i * skift, z, r, [1, skift, 1]);
+        if (fine < n)
+            this.hent('grunnmur', true).legg(x, y - fine * skift, z, r, [1, h - fine * skift, 1]);
+    }
     /** Viser klossene på teigene i nærheten. Svarer ja når noe er endret. */
     vis(teiger: Teig[], x: number, z: number) {
         let nytt = false;
@@ -624,7 +635,7 @@ export class Klossbygg {
                             q.h < k.h
                     )
                 )
-                    this.hent('grunnmur', langt).legg(p.x, p.y, p.z, p.r, [1, p.y - lav + 0.4, 1]);
+                    this.grunnmur(p.x, p.y, p.z, p.r, p.y - lav + 0.4, langt);
             }
             if (v.sort === 'kant' && v.hoy >= ETASJE) {
                 const ender =
@@ -667,11 +678,7 @@ export class Klossbygg {
                                     bakke(x, z)
                                 ) +
                                 0.5;
-                        this.hent('grunnmur', langt).legg(x, p.y - 0.02, z, r, [
-                            1,
-                            Math.max(0.6, dyp),
-                            1,
-                        ]);
+                        this.grunnmur(x, p.y - 0.02, z, r, Math.max(0.6, dyp), langt);
                     }
                 else
                     // Høyt oppe står gulvet på stolper.

@@ -56,6 +56,28 @@ const harLysfro = (f: Smaa) =>
     (f.slag === 'hoppesopp' && f.fro % 2 === 0) ||
     (f.slag === 'reirstolpe' && f.fro % 3 !== 0);
 
+/** En buet stripe av vind: et stykke av en spiral, smalere og svakere mot endene. */
+const vindform = () => {
+    const p: number[] = [],
+        c: number[] = [],
+        ix: number[] = [],
+        N = 9;
+    for (let i = 0; i <= N; i++) {
+        const u = i / N,
+            v = (u - 0.5) * 1.5,
+            b = Math.sin(u * Math.PI);
+        for (const s of [-1, 1]) {
+            p.push(Math.sin(v), v * 0.95 + s * 0.085 * b, Math.cos(v));
+            c.push(b ** 1.4, b ** 1.4, b ** 1.4);
+        }
+        if (i < N) ix.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    g.setIndex(ix);
+    return g;
+};
 export class Smaatt {
     private s: Spill;
     private liste: Ting[] = [];
@@ -90,11 +112,12 @@ export class Smaatt {
         this.jord = new Mange(s.ute, lett(jordformen()), 12, this.mat, false);
         this.blomst = new Mange(s.ute, lett(blomstformen()), 24, this.mat);
         this.pil = new Mange(s.ute, pila(), 12, this.mat);
-        const g = new T.PlaneGeometry(0.09, 1.7, 1, 6),
+        const g = vindform(),
             m = new T.MeshBasicMaterial({
                 color: '#ffffff',
+                vertexColors: true,
                 transparent: true,
-                opacity: 0.5,
+                opacity: 0.75,
                 depthWrite: false,
                 blending: T.AdditiveBlending,
                 side: T.DoubleSide,
@@ -624,22 +647,19 @@ export class Smaatt {
         t: number,
         natt: number
     ) {
-        const k = this.s.kamera.c.position,
-            n = Math.round(h * 0.65);
+        const n = Math.round(h * 0.65);
         for (let i = 0; i < n; i++) {
             const u = ((t * 6.8) / h + i / n) % 1,
                 a = i * 2.4 + u * h * 0.25,
-                r = (1.2 + (i % 4) * 0.45) * bred,
-                x = x0 + Math.sin(a) * r,
-                z = z0 + Math.cos(a) * r;
+                r = (0.9 + (i % 4) * 0.5) * bred;
             this.vind.legg(
-                x,
-                y0 + 0.3 + u * h,
-                z,
-                Math.atan2(k.x - x, k.z - z),
-                [bred, 0.6 + 1.4 * Math.sin(u * 3.14), 1],
+                x0,
+                y0 + 0.6 + u * h,
+                z0,
+                a,
+                [r, 0.8 + 0.6 * Math.sin(u * 3.14), r],
                 0,
-                0.25,
+                0,
                 F.copy(BLAA).multiplyScalar(Math.sin(u * 3.14) * (0.8 - 0.45 * natt))
             );
         }
