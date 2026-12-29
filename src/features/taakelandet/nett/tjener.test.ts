@@ -1,4 +1,5 @@
 import { pakk } from '../regler/klosser';
+import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
@@ -78,6 +79,26 @@ describe('tjeneren', () => {
         const b = elev(t, 1).siste('hei')![2]!;
         expect(b.penger).toBeLessThan(300);
         expect(b.xp.slaas).toBeLessThan(1000);
+    });
+    it('viser nye klær til de andre, men ikke en kappe ingen har tjent', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!,
+            klaer = { kjole: 4, haar: 7, hode: 2, hud: 1, bukse: 0, kappe: 0 };
+        a.gaa(0, 0);
+        b.gaa(8, 0);
+        kjor(t, 1);
+        a.si(['lagre', { ...s, utseende: pakkUtseende(klaer) }]);
+        kjor(t, 1);
+        expect(b.siste('hvem')![3]).toBe(pakkUtseende(klaer));
+        a.si(['lagre', { ...s, utseende: pakkUtseende({ ...klaer, kappe: 1 }) }]);
+        kjor(t, 1);
+        expect(b.siste('hvem')![3]).toBe(pakkUtseende(klaer));
+        const gjort = { ...s.gjort, 'kjempe:dal': 1 };
+        a.si(['lagre', { ...s, gjort, utseende: pakkUtseende({ ...klaer, kappe: 1 }) }]);
+        kjor(t, 1);
+        expect(b.siste('hvem')![3]).toBe(pakkUtseende({ ...klaer, kappe: 1 }));
     });
     it('viser elevene for hverandre når de er nær, og ikke ellers', () => {
         const { t } = ny(),

@@ -536,7 +536,7 @@ export class Spill {
         this.sp.utseende = utseende;
         kle(this.jeg, elevUtseende(utseende));
         this.jeg.kvetsj = 0.5;
-        lyd('ta', 0.5, 1.2);
+        lyd('klikk');
     }
     /** Slagknappen på mobil: hold inne for å slå videre. */
     holdSlag(ja: boolean) {
