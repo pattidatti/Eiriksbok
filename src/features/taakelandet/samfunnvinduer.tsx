@@ -51,7 +51,7 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                         {liste.map((o) => {
                             const a = mine.find((q) => q.o.id === o.id),
                                 mitt = !!a,
-                                fulgt = mitt && a === mine[0],
+                                fulgt = mitt && a === S.fulgt,
                                 har = o.ting ? S.harTilOppdrag(o.ting) : 0;
                             return (
                                 <li key={o.id} className={mitt ? 'mitt' : ''}>

@@ -2,6 +2,7 @@
 // aldri selv. Hvem som starter dem og når, står i dagen.ts.
 
 import { BYRADIUS, bakke } from '../regler/kart';
+import type { Gard } from '../regler/gardene';
 import type { Kort } from '../regler/regissor';
 import { gjor } from '../regler/spiller';
 import { antall } from '../regler/ting';
@@ -232,3 +233,88 @@ export const mottaket: Scene = {
         };
     },
 };
+
+export const BUDET: Kort = {
+    id: 'budet',
+    stemning: 'lokkende',
+    tid: 'alltid',
+    vekt: 0,
+    hvile: 0,
+    historie: true,
+};
+/** Noen som rømte fra gården, møter deg på veien, forteller hva som skjedde, og løper foran deg dit. */
+export const budet = (g: Gard): Scene => ({
+    plass: 2,
+    langt: [0, 0],
+    lag: (r) => {
+        const s = r.s,
+            f = r.person('noen', r.x, r.z, Math.atan2(s.jeg.x - r.x, s.jeg.z - r.z));
+        let fase: 'mot' | 'snakk' | 'foran' | 'borte' = 'mot',
+            t = 0,
+            nr = 0,
+            rop = 0.5;
+        const si = (tid: number, n: number, tekst: string, sek = 3) => {
+            if (nr !== n || t < tid) return;
+            nr++;
+            r.si(f, tekst, sek);
+        };
+        return {
+            sted: () => f,
+            steg(dt) {
+                const j = s.jeg,
+                    d = r.naer(f.x, f.z),
+                    igjen = Math.hypot(f.x - g.x, f.z - g.z);
+                t += dt;
+                if (s.sp.gjort[`gard:${g.id}`]) return true;
+                if (fase === 'mot') {
+                    r.gaa(f, j.x, j.z, 5, dt);
+                    if ((rop -= dt) < 0 && d < 45) {
+                        rop = 3.2;
+                        r.si(f, 'Vent! Vent på meg!', 2);
+                    }
+                    if (d < 4.5) {
+                        fase = 'snakk';
+                        t = 0;
+                    }
+                    return t > 40;
+                }
+                if (fase === 'snakk') {
+                    // Hen snakker mens dere går, så du slipper å stå og vente.
+                    if (d > 6) r.gaa(f, j.x, j.z, 6.5, dt);
+                    else r.staa(f, dt, j);
+                    si(0.1, 0, `Er det du som skal til ${g.navn}?`, 2.6);
+                    si(2.8, 1, g.bud, 3.2);
+                    si(6.1, 2, 'Jeg viser deg veien. Kom!', 2.4);
+                    if (t > 7) {
+                        fase = 'foran';
+                        t = rop = 0;
+                    }
+                    return false;
+                }
+                if (fase === 'foran') {
+                    if (igjen < 58) {
+                        fase = 'borte';
+                        t = 0;
+                        r.si(f, 'Der er det. Jeg venter her!', 3.4);
+                        return false;
+                    }
+                    if (d > 17) {
+                        r.staa(f, dt, j);
+                        f.gjor = 'vinke';
+                        if ((rop -= dt) < 0) {
+                            rop = 6;
+                            r.si(f, 'Denne veien!', 2);
+                        }
+                        return t > 150;
+                    }
+                    f.gjor = null;
+                    r.gaa(f, g.x, g.z, d < 7 ? 7.4 : 5.6, dt);
+                    return false;
+                }
+                r.staa(f, dt, { x: g.x, z: g.z });
+                f.gjor = t > 1.5 ? 'sitte' : null;
+                return t > 8;
+            },
+        };
+    },
+});

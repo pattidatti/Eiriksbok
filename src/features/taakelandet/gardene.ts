@@ -2,9 +2,10 @@
 // stedene på kartet er felles for alle, men feiringen er den samme: røyken letter, husene reiser seg ett
 // for ett, og folkene kommer løpende ut av skogen.
 
+import { BUDET, budet } from './hendelser/forste';
 import { lyd } from './lyd';
 import { GARDER, GARDSRAD, erFri, type Gard } from './regler/gardene';
-import { bakke } from './regler/kart';
+import { bakke, vannflate } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { klem } from './regler/tall';
 import type { Oppdrag } from './regler/verden';
@@ -97,6 +98,7 @@ export class Gardene {
             this.alene = 0;
             if (!g) s.tavle.sett({ sjef: null });
         }
+        this.sendBud();
         if (!g) return;
         const d = Math.hypot(g.x - j.x, g.z - j.z);
         if (d < 62 && !s.sp.gjort[`sett:${g.id}`]) {
@@ -117,6 +119,24 @@ export class Gardene {
         s.tavle.sett({ sjef: d < 60 ? { navn: g.hvem, liv: n, maks: g.n } : null });
         // Var det ingen her, stakk de av da de hørte at du kom.
         if (this.alene > (this.sett ? 0.6 : 5)) this.fri(g);
+    }
+    /** Halvveis til gården kommer det noen løpende mot deg. Da er ikke turen dit bare gress. */
+    private sendBud() {
+        const { s } = this,
+            g = GARDER.find((q) => q.id === s.samfunn.fulgt?.o.gard),
+            j = s.jeg;
+        if (!g || s.hule || s.sp.gjort[`bud:${g.id}`] || s.villmark.leder.naa) return;
+        const d = Math.hypot(g.x - j.x, g.z - j.z);
+        if (d > 330 || d < 130 || s.kropp.modus === 'sveve' || s.fiender.fare > 0.2) return;
+        const v = Math.atan2(g.x - j.x, g.z - j.z);
+        for (const u of [0.25, -0.25, 0.5, -0.5, 0]) {
+            const x = j.x + Math.sin(v + u) * 38,
+                z = j.z + Math.cos(v + u) * 38;
+            if (vannflate(x, z) > bakke(x, z) - 0.2) continue;
+            if (!s.villmark.leder.spillEgen(BUDET, budet(g), [x, z])) return;
+            s.sp.gjort[`bud:${g.id}`] = 1;
+            return;
+        }
     }
     private fri(g: Gard) {
         const { s } = this;

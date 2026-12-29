@@ -6,7 +6,7 @@ import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
 import { antall, type Tingen } from './regler/ting';
-import { LYSENE, naaMaal, type Sted } from './regler/spiller';
+import { LYSENE, naaMaal, type Maal, type Sted } from './regler/spiller';
 import { ENGA, VINGEKISTE } from './apning';
 import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
@@ -131,7 +131,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
 };
 /** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
-    const o = s.samfunn.mine[0]?.o;
+    const o = s.samfunn.fulgt?.o;
     if (!o || o.slag === 'sted' || o.slag === 'gard') return null;
     if (o.slag === 'jakt') return punktet(s, 'monster');
     if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
@@ -149,11 +149,20 @@ const oppdraget = (s: Spill): Punkt => {
 /** I en hule er det bare hula som teller. Alt annet venter til du er ute igjen. */
 const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
 /** Målet eleven skal se nå, eller null. */
-export const maaletNaa = (s: Spill) => {
+export const maaletNaa = (s: Spill): Maal | null => {
     const m = naaMaal(s.sp);
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
     if (m?.id === 'sverd' && s.dagen.vert && antall(s.sp.sekk, 'barre') < 3)
         return { ...m, id: 'embla', tekst: 'Bli med Embla til smia' };
+    // Den store kista er åpnet. Da er det bare å komme seg ut igjen.
+    if (s.hule?.h.sted && s.hule.tatt.has('kH'))
+        return {
+            id: 'opp',
+            tekst: 'Klatre ut av hula',
+            ikon: 'kloss:trapp',
+            n: ['ute', 1],
+            ferdig: () => false,
+        };
     return m && s.hule && !IHULE.includes(m.sted) ? null : m;
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */

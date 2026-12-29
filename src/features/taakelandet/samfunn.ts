@@ -362,6 +362,10 @@ export class Samfunn {
         ].filter((o) => !sp.gjort[`opp:${o.id}`]);
     }
     /** Ta et oppdrag, eller la pila vise vei til et du alt har. Ingenting forsvinner av det. */
+    /** Oppdraget pila viser vei til nå. Er ett ferdig, er det eventyret ditt som gjelder igjen. */
+    get fulgt(): Tatt | undefined {
+        return this.s.sp.gjort.ifred ? undefined : this.mine[0];
+    }
     taOppdrag(o: Oppdrag) {
         const { sp } = this.s,
             har = this.mine.find((q) => q.o.id === o.id);
@@ -371,18 +375,20 @@ export class Samfunn {
         }
         const ny = har ?? { o, fra: o.slag === 'jakt' ? (sp.gjort.drept ?? 0) : 0 };
         sp.oppdragene = [ny, ...this.mine.filter((q) => q !== har)];
+        sp.gjort.ifred = 0;
         this.merke = null;
         lyd('mynt');
         this.s.tavle.endret();
         this.sjekkOppdrag();
     }
     slippOppdrag(o: Oppdrag) {
+        this.s.sp.gjort.ifred = 1;
         this.s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
         lyd('klikk');
         this.s.tavle.endret();
     }
     /** Hvor langt du er kommet i oppdraget. Det du alt har i sekken, teller. */
-    framdrift(a: Tatt | undefined = this.mine[0]) {
+    framdrift(a: Tatt | undefined = this.fulgt) {
         const { sp } = this.s;
         if (!a) return 0;
         if (a.o.slag === 'lever') return Math.min(a.o.n, this.harTilOppdrag(a.o.ting!));
@@ -420,6 +426,7 @@ export class Samfunn {
             j = s.jeg;
         s.sp.gjort[`opp:${o.id}`] = 1;
         gjor(s.sp, 'oppdrag');
+        if (this.mine[0]?.o.id === o.id) s.sp.gjort.ifred = 1;
         s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
         s.faPenger(o.lonn, j.x, j.y + 1.5, j.z);
         for (let k = 0; k < 3; k++)
@@ -437,7 +444,7 @@ export class Samfunn {
     /** Punktet kompasset peker på: merket på kartet, eller stedet for oppdraget du følger. */
     peiling() {
         if (this.merke) return this.merke;
-        return this.oppdragssted(this.mine[0]?.o);
+        return this.oppdragssted(this.fulgt?.o);
     }
     /** Stedet et oppdrag gjelder, så det kan merkes på kartet. */
     oppdragssted(o?: Oppdrag): { x: number; z: number; navn: string } | null {

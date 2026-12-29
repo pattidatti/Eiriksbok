@@ -108,7 +108,7 @@ export class Dagen {
     private baalplass() {
         const { s } = this,
             j = s.jeg;
-        for (const v of [0, 0.7, -0.7, 1.4, -1.4]) {
+        for (const v of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]) {
             const x = j.x + Math.sin(j.r + v) * 2.1,
                 z = j.z + Math.cos(j.r + v) * 2.1,
                 y = bakke(x, z);
