@@ -331,7 +331,8 @@ const smaaDel = (s: Smaa, u: number, lav: boolean) => {
     if (s === 'stokk' || s === 'siv' || s === 'vannlilje' || s === 'busk') return u < 0.7 ? 1 : 0.7;
     if (s === 'lovdekke') return u < 0.35 ? 1 : u < 0.5 ? 0.5 : 0;
     if (lav) return s === 'ranke' ? (u < 0.9 ? 0.5 : 0.15) : u < 0.9 ? 0.75 : 0.42;
-    if (s === 'smaastein' || s === 'blaabaer' || s === 'sopp' || s === 'mosepute')
+    if (s === 'mosepute') return u < 0.4 ? 1 : u < 0.6 ? 0.4 : 0;
+    if (s === 'smaastein' || s === 'blaabaer' || s === 'sopp')
         return u < 0.5 ? 1 : u < 0.75 ? 0.5 : 0.15;
     return u < 0.5 ? 1 : u < 0.75 ? 0.75 : 0.5;
 };
@@ -1166,6 +1167,15 @@ export class Natur {
         r.brukt = this.nr;
         return r;
     }
+    /** Langt unna i tett skog skjuler trærne hverandre. Der holder det med to av tre. */
+    private glissen(r: Rute) {
+        const a = r.fjern;
+        if (a.length < 40 * 5) return a;
+        const ut: number[] = [];
+        for (let i = 0; i < a.length; i += 5)
+            if ((i / 5) % 3 !== 1) for (let k = 0; k < 5; k++) ut.push(a[i + k]);
+        return new Float32Array(ut);
+    }
     private skjult(t: Ting) {
         return this.borte.has(t.id) || this.levende.has(t.id);
     }
@@ -1970,7 +1980,7 @@ export class Natur {
         if (k !== this.her || this.mangler) {
             this.nr++;
             const t = performance.now(),
-                fjern: [number, number, Rute][] = [];
+                fjern: [number, number, Rute, number][] = [];
             let mangler = false;
             for (let d = 0; d <= this.fjernt; d++)
                 for (let j = -d; j <= d; j++)
@@ -1986,12 +1996,13 @@ export class Natur {
                             continue;
                         }
                         const r = this.hent(i0 + i, j0 + j);
-                        if (d > this.naerRuter) fjern.push([i, j, r]);
+                        if (d > this.naerRuter) fjern.push([i, j, r, d]);
                     }
             this.mangler = mangler;
             this.her = k;
             this.bilderFjern.tom();
-            for (const [i, j, r] of fjern) this.bilderFjern.legg(i, j, r.fjern);
+            for (const [i, j, r, d] of fjern)
+                this.bilderFjern.legg(i, j, this.niva < 2 && d > 6 ? this.glissen(r) : r.fjern);
             this.bilderFjern.ferdig();
             this.valgt.x = 1e9;
             this.leggFormer(i0, j0);
