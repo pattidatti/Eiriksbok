@@ -10,7 +10,7 @@ import { legg, tomSekk, type Sekk } from '../regler/ting';
 import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
-import { FLAGG, type Inn, type Ut } from './pakker';
+import { FLAGG, RIDBIT, type Inn, type Ut } from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
@@ -173,6 +173,7 @@ export class Nett {
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
+                (s.funn.dyr.ri.nummer << RIDBIT) |
                 { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
                     s.kropp.modus
                 ],

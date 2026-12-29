@@ -18,6 +18,8 @@ export const FLAGG = {
     sveve: 64,
     svom: 128,
 };
+/** Dyret eleven rir på, 1 til 3, ligger øverst i det samme tallet. */
+export const RIDBIT = 8;
 export type Inn =
     /** `y` er bare med når du ikke står rett på bakken. */
     | ['p', x: number, z: number, r: number, fart: number, flagg: number, y?: number]

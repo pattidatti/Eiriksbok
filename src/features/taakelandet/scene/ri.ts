@@ -3,13 +3,15 @@
 
 import * as T from 'three';
 import { lyd } from '../lyd';
-import { bakke, BYRADIUS, vannflate } from '../regler/kart';
+import { bakke, BYRADIUS, landsdel, vannflate } from '../regler/kart';
 import { gjor } from '../regler/spiller';
 import { klem, vinkel } from '../regler/tall';
+import { RIDBIT } from '../nett/pakker';
 import type { Spill } from '../spill';
 import type { Dyr } from './dyr';
 import type { Dyreslag } from './dyremodeller';
 
+type Plass = { x: number; y: number; z: number; r: number; s: number };
 type Ridbar = {
     navn: string;
     /** Hvor høyt ryggen er, og hvor langt fram på dyret du sitter. */
@@ -61,9 +63,11 @@ export class Ridet {
     private s: Spill;
     private nytt: (slag: Dyreslag, x: number, z: number, flokk: string) => Dyr;
     private stille = 0;
+    private hjerte = 0;
     private staar = 0;
     private satte = 0;
     private gaar = false;
+    private faser = new Map<number, number>();
     /** Spranget akkurat nå: hvor høyt dyret er over bakken, og hvor mye det vipper. */
     loft = 0;
     vipp = 0;
@@ -83,6 +87,52 @@ export class Ridet {
     /** Er dyret for lite til å bære deg? */
     private kan(d: Dyr) {
         return !!RIDBARE[d.slag] && d.s > 0.8 && d.t !== 'borte';
+    }
+
+    /** Hvilket dyr du sitter på, til de andre elevene. 0 er ingen. */
+    get nummer() {
+        return this.oppe ? SLAG.indexOf(this.venn!.slag) + 1 : 0;
+    }
+    /** Dyrene de andre elevene rir på. */
+    tegnAndre(
+        dt: number,
+        legg: (slag: Dyreslag, p: Plass, bein: number, vipp: number, farge: T.Color) => void
+    ) {
+        for (const a of this.s.nett?.andre.liste.values() ?? []) {
+            const { f } = a,
+                slag = SLAG[((a.flagg >> RIDBIT) & 3) - 1],
+                q = RIDBARE[slag];
+            if (!q) {
+                if (f.gjor === 'ri') {
+                    f.gjor = null;
+                    f.hopp = 0;
+                }
+                continue;
+            }
+            const s = slag === 'hjort' ? 1.14 : 1,
+                sprang = klem((a.fart - 4) / 6, 0, 1),
+                fase = (this.faser.get(a.id) ?? 0) + a.fart * dt * (a.fart > 5 ? 0.98 : 1.7),
+                loft = Math.max(0, Math.sin(fase)) * 0.55 * sprang * s,
+                vipp = -Math.cos(fase) * 0.15 * sprang,
+                fram = Math.sin(vipp) * q.rygg * s;
+            this.faser.set(a.id, fase);
+            f.gjor = 'ri';
+            f.fart = f.luft = 0;
+            f.hopp = q.rygg * s - HOFTE + loft;
+            legg(
+                slag,
+                {
+                    x: f.x - Math.sin(f.r) * fram,
+                    y: f.y + loft,
+                    z: f.z - Math.cos(f.r) * fram,
+                    r: f.r,
+                    s,
+                },
+                Math.sin(fase) * Math.min(1, a.fart * 0.8) * 0.5 * (1 + Math.min(1, a.fart / 9)),
+                vipp,
+                f.f.kjole
+            );
+        }
     }
 
     /* ---------- opp og av ---------- */
@@ -179,6 +229,7 @@ export class Ridet {
                         Math.abs(j.y - d.y - 1.4) < 1
                     )
                         return this.opp(d);
+            this.modig(dt, dyr);
             return this.nysgjerrig(dt, dyr);
         }
         const d = this.venn!,
@@ -241,6 +292,35 @@ export class Ridet {
             return;
         }
     }
+    private forste: Dyr | null = null;
+    private ventet = 0;
+    /** Har du aldri ridd, kommer det et modig dyr bort til deg etter ei stund. */
+    private modig(dt: number, dyr: Dyr[]) {
+        const s = this.s,
+            { x, z } = s.jeg;
+        if (this.venn || s.sp.gjort.ri || s.kropp.modus !== 'gaa' || s.fiender.fare > 0.2) return;
+        const land = landsdel(x, z),
+            her = this.forste && dyr.includes(this.forste) ? this.forste : null;
+        if (her) {
+            // Det holder følge et stykke unna til du stopper.
+            const a = Math.hypot(her.x - x, her.z - z);
+            if (!this.nys && a < 45) this.nys = her;
+            return;
+        }
+        this.ventet += dt;
+        if (this.ventet < 45 || Math.hypot(x, z) < BYRADIUS + 25) return;
+        if (land !== 'dal' && land !== 'skog') return;
+        this.ventet = 25;
+        const v = s.kamera.vend + Math.PI + (this.ventet % 2 ? 0.5 : -0.5),
+            nx = x + Math.sin(v) * 46,
+            nz = z + Math.cos(v) * 46;
+        if (vannflate(nx, nz) > bakke(nx, nz) - 0.1 || Math.abs(bakke(nx, nz) - s.jeg.y) > 9)
+            return;
+        const d = this.nytt('hind', nx, nz, 'modig');
+        d.s = 1;
+        this.forste = d;
+        dyr.push(d);
+    }
     /** Står du helt stille, vinner nysgjerrigheten. */
     private nysgjerrig(dt: number, dyr: Dyr[]) {
         const s = this.s,
@@ -248,9 +328,21 @@ export class Ridet {
             n = this.nys;
         this.stille = s.farten < 0.3 && j.slag < 0 ? this.stille + dt : 0;
         if (n) {
-            const a = Math.hypot(n.x - j.x, n.z - j.z);
-            if (a > 34 || !dyr.includes(n) || (s.farten > 4.4 && a > 3.5) || j.slag >= 0)
-                this.nys = null;
+            const a = Math.hypot(n.x - j.x, n.z - j.z),
+                brydd = n !== this.forste && s.farten > 4.4 && a > 3.5;
+            if (a > 46 || !dyr.includes(n) || brydd || j.slag >= 0) this.nys = null;
+            // Små hjerter når det er framme, så du ser at det liker deg.
+            if (a < 3.4 && (this.hjerte -= dt) < 0) {
+                this.hjerte = 1.1;
+                s.effekter.sprut(n.x, n.y + 2.1, n.z, 2, ['#ff8fa8', '#ffc4d2'], {
+                    fart: 0.5,
+                    opp: 1.6,
+                    s: 0.17,
+                    liv: 1.1,
+                    g: 1,
+                    glo: true,
+                });
+            }
         } else if (this.stille > 1.1 && s.fiender.fare < 0.2) {
             let best = 27;
             for (const d of dyr) {
@@ -275,11 +367,13 @@ export class Ridet {
             // Den nøler litt, går noen skritt, og snuser når den er framme.
             const nol = Math.sin(this.s.naa * 1.3 + d.s * 40) > 0.75 && a > 6;
             return {
-                fart: a > 2.3 && !nol ? (a > 11 ? 3 : 1.7) : 0,
+                fart: a > 2.3 && !nol ? (a > 13 ? 6.5 : a > 7 ? 3 : 1.7) : 0,
                 nikk: a < 2.6 ? 0.55 + 0.2 * Math.sin(this.s.naa * 3) : 0.15,
                 vri: ser,
             };
         }
+        // Det modige dyret blir stående og ser på deg når du løper.
+        if (d === this.forste && !this.venn) return { fart: 0, nikk: 0, vri: ser };
         if (d !== this.venn) return null;
         d.t = 'ro';
         d.fase += dt * 0.6;

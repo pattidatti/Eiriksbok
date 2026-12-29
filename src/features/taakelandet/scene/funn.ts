@@ -339,7 +339,7 @@ export class Funnene {
     private hoy: boolean;
     private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
     private smaa: Smaatt;
-    private dyr: Dyrene;
+    readonly dyr: Dyrene;
     private topper: Toppene;
     private stunder: Stunder;
     private forSlag = -1;

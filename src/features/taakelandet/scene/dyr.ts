@@ -546,6 +546,9 @@ export class Dyrene {
                 d.farge ?? this.ri.farge(d)
             );
         }
+        this.ri.tegnAndre(dt, (slag, p, bein, vipp, farge) =>
+            this.flokk(slag).legg(p, [bein, 0, 0, 1], vipp, 0, farge)
+        );
         this.ornen(dt, t);
         this.taarnfuglene(t);
         this.folget(dt, t);
