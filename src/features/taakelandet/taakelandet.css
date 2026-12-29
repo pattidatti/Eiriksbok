@@ -2639,3 +2639,28 @@
 .taake-kodefelt input::placeholder {
     color: #21183a55;
 }
+
+/* Navnet står alt over livet til kjempa. Da holder det med én linje, så ansiktet synes. */
+.beroring:has(> .taake-sjef) > .taake-sted.taake-sted {
+    top: 6.2em;
+}
+.beroring:has(> .taake-sjef) > .taake-sted strong {
+    display: none;
+}
+.beroring:has(> .taake-sjef) > .taake-niva.taake-niva:not(.nytt) {
+    top: auto;
+    bottom: 12em;
+}
+@media (max-width: 480px) {
+    .beroring:has(> .taake-sjef) > .taake-sted.taake-sted {
+        top: 12.8em;
+    }
+    .beroring:has(> .taake-sjef) > .taake-niva.taake-niva:not(.nytt) {
+        bottom: 19em;
+    }
+}
+@media (max-height: 480px) {
+    .beroring:has(> .taake-sjef) > .taake-niva.taake-niva:not(.nytt) {
+        bottom: 0.7em;
+    }
+}
