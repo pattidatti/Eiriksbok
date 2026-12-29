@@ -910,7 +910,10 @@ export class VerdenScene extends StorbyScene {
                 merke: hendelse(h.id).merke,
                 slag: hendelse(h.id).slag,
                 igjen: Math.max(0, Math.min(1, (h.til - g.s.tid) / (h.til - h.fra))),
-                sted: sted(h),
+                sted:
+                    h.id === 'pesten' && Object.keys(g.v.pest!.syk).length > 1
+                        ? `${Object.keys(g.v.pest!.syk).length} byer`
+                        : sted(h),
             },
             speid: id ? this.speidhud(id) : null,
             verk: this.verkhud(),
