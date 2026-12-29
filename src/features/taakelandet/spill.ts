@@ -2912,6 +2912,7 @@ export class Spill {
             kartrom: ['Gå inn i kartrommet', 'kartrom'],
             skyss: ['Spør om skyss', 'skyss'],
             speil: ['Prøv klær', 'speil'],
+            veiviser: ['Finn noen i byen', 'kart'],
             kiste: ['Åpne kista di', 'bank'],
             vertshus: ['Gå inn på vertshuset', 'vertshus'],
         };

@@ -44,7 +44,7 @@ export const velgSted = (s: Spill, id: string) => {
         s.tavle.endret();
         return false;
     }
-    S.merke = { x: q.x, z: q.z, y: q.skiltet.y + 1.3, id, navn: q.navn, ikon: `skilt:${id}` };
+    S.merke = { x: q.x, z: q.z, y: q.skiltet.y + 2.4, id, navn: q.navn, ikon: `skilt:${id}` };
     lyd('mynt');
     s.tavle.si(`Følg pila til ${q.hvem}.`);
     s.tavle.endret();

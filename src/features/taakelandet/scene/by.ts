@@ -17,7 +17,7 @@ import { Klynge, type Plass } from './klynge';
 import type { Rolle } from './roller';
 import * as mod from './modeller';
 import { Myk } from './myk';
-import { lagSkilt, type Skiltplass } from './skilt';
+import { lagSkilt, type Skiltplass, type Veiviser } from './skilt';
 import { syn } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
 
@@ -36,6 +36,7 @@ export type Sone =
               | 'smaahule'
               | 'skyss'
               | 'speil'
+              | 'veiviser'
               | 'teig'
               | 'kiste';
           x: number;
@@ -124,6 +125,7 @@ export class By {
     }[] = [];
     /** Skiltene på husene og bodene, ett for hvert sted i `BYSTEDER`. */
     readonly skilt: Skiltplass[] = [];
+    readonly veiviser: Veiviser;
     /** Der hønene går, og der kattene sitter. */
     readonly honsegard: [number, number][] = [];
     readonly katteplasser: P3[] = [];
@@ -355,7 +357,15 @@ export class By {
             sett(m, x, z, a + Math.PI, c);
             // Markedet står foran verkstedet. Skiltet henger høyt, så du ser alle fire fra torget.
             if (m === 'brod' || m === 'toy')
-                skilt(m === 'toy' ? 'speil' : 'marked', 'mast', [x, z], a + Math.PI, 0, 0.1, m === 'toy' ? 4.35 : 5.5);
+                skilt(
+                    m === 'toy' ? 'speil' : 'marked',
+                    'mast',
+                    [x, z],
+                    a + Math.PI,
+                    0,
+                    0.1,
+                    m === 'toy' ? 4.35 : 5.5
+                );
             const [dx, dz] = paa(a, d - 0.45);
             vegg(dx, dz, 3.5, 1, a + Math.PI, 0.96);
             flate(dx, dz, 3.5, 1, a + Math.PI, 0.96);
@@ -524,6 +534,19 @@ export class By {
             this.soner.push({ slag: 'skyss', x: kx, z: kz, r: 2.4 });
             this.arbeid.push({ slag: 'staa', x: kx, z: kz, r: a + Math.PI, rolle: 'kusk' });
             skilt('skyss', 'stolpe', [x, z], a + Math.PI, 2.6, 0.6, 3.3, -1);
+        }
+
+        /* ---------- veiskiltet på torget ---------- */
+        {
+            const [x, z] = paa(-1.85, 9.4);
+            this.veiviser = {
+                x,
+                y: H,
+                z,
+                til: ['vertshus', 'bank', 'kartrom', 'marked', 'smie', 'stall'],
+            };
+            vegg(x, z, 0.4, 0.4, 0, 4.4);
+            this.soner.push({ slag: 'veiviser', x, z, r: 2.1 });
         }
 
         /* ---------- stallen: Ragna og skiltet hennes. Huset bak er satt av plass til. ---------- */
@@ -919,7 +942,7 @@ export class By {
                 plasser.filter((p) => p.m === 'hagetre')
             ),
         ];
-        const skiltene = this.settMesh(lagSkilt(this.skilt), 0, 0, 0);
+        const skiltene = this.settMesh(lagSkilt(this.skilt, this.veiviser), 0, 0, 0);
         skiltene.receiveShadow = false;
         this.skiltene = skiltene;
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
