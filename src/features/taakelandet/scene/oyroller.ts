@@ -5,9 +5,10 @@
 
 import type { Bygg } from './bygg';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
+import type { Oyrolle } from '../regler/oyprat';
 import type { Beskrivelse } from './roller';
 
-export type Oyrolle = 'tora' | 'ask' | 'runa' | 'nils' | 'sverre' | 'kaptein';
+export type { Oyrolle };
 type V3 = [number, number, number];
 export type Drakthjelp = {
     paa: (a: number, y: number, ut?: number) => V3;

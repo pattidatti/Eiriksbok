@@ -23,6 +23,7 @@ import {
     SKAR,
     SKYLT,
     SLITEN,
+    STOKKEN,
     TJERNET,
     TRENGER,
     aapne,
@@ -37,116 +38,26 @@ import {
 import { gjor, maksLiv, naaMaal, paaOya, type Maal } from '../regler/spiller';
 import { klem, vinkel } from '../regler/tall';
 import { MAT, antall, harTil, OPPSKRIFTER, type Tingen } from '../regler/ting';
+import {
+    ELLERS,
+    ETTER,
+    KLOKKA,
+    OYFOLK,
+    ROPER,
+    SIER,
+    TUSSEPRAT,
+    type Gest,
+    type Linje,
+    type Oyrolle,
+} from '../regler/oyprat';
 import type { Flate, Vegg } from '../regler/flater';
 import { drei, nyRolle, type Figur } from '../scene/figur';
-import type { Oyrolle } from '../scene/oyroller';
 import { navngi, navnPaa } from '../scene/navnelapper';
 import { BIT, DUKKER, Oyscene, SEILET, TJERNBRYGGE } from '../scene/oya';
 import type { Bruk, Spill } from '../spill';
 import { styrkeVed, villyd } from '../villyd';
 
 type P = { x: number; z: number; y?: number };
-type Gest = 'vinke' | 'peke' | 'prate' | 'juble' | null;
-type Linje = [hvem: Oyrolle, tekst: string, gest?: Gest, mot?: string];
-/** De som bor på øya, i den rekkefølgen du møter dem. */
-export const OYFOLK: { id: Oyrolle; navn: string; jobb: string }[] = [
-    { id: 'tora', navn: 'Tora', jobb: 'Strandfinner' },
-    { id: 'ask', navn: 'Ask', jobb: 'Snekker' },
-    { id: 'runa', navn: 'Runa', jobb: 'Kurvfletter' },
-    { id: 'nils', navn: 'Nils', jobb: 'Fisker' },
-    { id: 'sverre', navn: 'Sverre', jobb: 'Vakt' },
-    { id: 'kaptein', navn: 'Vilja', jobb: 'Kaptein' },
-];
-/** Hva hver av dem sier når det er de som har noe å lære deg. Nøkkelen er målet du er på. */
-const SIER: Record<string, Linje[]> = {
-    plukk: [
-        ['tora', 'Bølgene tok båten, men du lever!', 'prate'],
-        ['tora', 'Plukk tre pinner og en stein.', 'peke', 'pinner'],
-    ],
-    oks: [['tora', 'Fint! Lag øksa di her på stubben.', 'peke', 'stubbe']],
-    hogg: [['tora', 'For ei øks! Hogg ned et tre.', 'peke', 'skog']],
-    bru: [
-        ['ask', 'Hei! Brua røk i stormen.', 'prate'],
-        ['ask', 'Legg på en stokk for hver bit.', 'peke', 'bru'],
-    ],
-    siv: [
-        ['runa', 'Så bra at brua er hel!', 'prate'],
-        ['runa', 'Plukk siv borte ved tjernet.', 'peke', 'siv'],
-    ],
-    sekk: [
-        ['runa', 'Lommene er fulle!', 'prate'],
-        ['runa', 'Flett en sekk av sivet på benken.', 'peke', 'benk'],
-    ],
-    fisk: [
-        ['nils', 'Sulten? Lån stanga mi.', 'prate'],
-        ['nils', 'Dra når duppen går under!', 'peke', 'dupp'],
-    ],
-    mat: [['nils', 'For en fin fisk! Stek den på bålet.', 'peke', 'baal']],
-    hakke: [
-        ['runa', 'Et ras sperrer veien nordover.', 'peke', 'ras'],
-        ['runa', 'Lag ei hakke på benken min.', 'peke', 'benk'],
-    ],
-    ras: [['runa', 'Hakk deg gjennom, stein for stein.', 'peke', 'ras']],
-    klubbe: [
-        ['sverre', 'Du er jo ikke en tusse! Velkommen.', 'prate'],
-        ['sverre', 'De tok seilet til Vilja.', 'peke', 'leir'],
-        ['sverre', 'Lag ei klubbe på benken her.', 'peke', 'sverrebenk'],
-    ],
-    dukke: [['sverre', 'Slå på halmdukka!', 'peke', 'dukker']],
-    skjold: [['sverre', 'Lag et skjold også. Da gjør det mindre vondt.', 'peke', 'sverrebenk']],
-    seil: [['sverre', 'Kom, jeg viser deg veien!', 'prate']],
-    baat: [
-        ['kaptein', 'Seilet mitt! Så modig du er.', 'juble'],
-        ['kaptein', 'Heng det på masta.', 'peke', 'baat'],
-    ],
-    reis: [['kaptein', 'Klar? Fastlandet venter på deg.', 'peke', 'land']],
-};
-/** Det de sier idet du får det til. Nøkkelen er målet du nettopp ble ferdig med. */
-const ETTER: Record<string, Linje> = {
-    hogg: ['tora', 'Ta veden til Ask ved brua.', 'peke', 'bru'],
-    sekk: ['runa', 'Så fin den ble!', 'juble'],
-    fisk: ['nils', 'Der har vi den!', 'juble'],
-    mat: ['nils', 'Nå har du krefter igjen!', 'juble'],
-    dukke: ['sverre', 'Slik ja! Du er sterk.', 'juble'],
-    skjold: ['sverre', 'Nå er du klar.', 'juble'],
-};
-/** Det de sier når det ikke er deres tur. */
-const ELLERS: Record<Oyrolle, string[]> = {
-    tora: ['Havet gir, og havet tar.', 'Så god du er med øksa!', 'Jeg fant et skjell i dag.'],
-    ask: ['Den brua holder i hundre år.', 'Bjørk er best til bruer.', 'Hør så fint det banker!'],
-    runa: ['Siv, over og under, over og under.', 'Sekken kler deg!', 'Tjernet er fullt av fisk.'],
-    nils: [
-        'Hysj. Du skremmer fisken.',
-        'Den største slapp unna. Igjen.',
-        'Fyret der ute er gammelt.',
-    ],
-    sverre: ['Jeg holder øye med dem.', 'Tusser er små, men sinte.', 'Bank gjerne på dukka.'],
-    kaptein: [
-        'Uten seil kommer vi ingen vei.',
-        'Vinden er god i dag.',
-        'Ser du fjellene der borte?',
-    ],
-};
-/** Klokka på øya følger historien: morgen på stranda, sol over tunet, og kveld når du seiler. */
-const KLOKKA: Record<string, number> = {
-    tora: 7.6,
-    plukk: 7.8,
-    oks: 8.2,
-    hogg: 8.6,
-    bru: 9.2,
-    siv: 10,
-    sekk: 10.6,
-    fisk: 11.4,
-    mat: 12.4,
-    hakke: 13.4,
-    ras: 14.2,
-    klubbe: 15.2,
-    dukke: 15.7,
-    skjold: 16.2,
-    seil: 17.2,
-    baat: 18.6,
-    reis: 19.1,
-};
 const FLIS = ['#ecca98', '#d9ad73', '#ffffff'],
     GULL = ['#ffe27a', '#ffffff', '#ffb35c'],
     VANN = ['#ffffff', '#9fdcf0', '#d8f3fa'],
@@ -212,6 +123,17 @@ export class Oya {
     }
     get lykter() {
         return this.scene && this.naer ? this.scene.lykter : [];
+    }
+
+    /** Musikken på øya: bare hav og måker til du møter Tora, varmt på stranda og tunet, og det store temaet
+     * når seilet er oppe. */
+    get stemning(): { oyeblikk?: 'stort' | 'stille'; helst?: 'hjem' | 'by' | 'dag' } {
+        const id = this.egen ? this.maalid : '';
+        if (!id) return {};
+        if (id === 'tora') return { oyeblikk: 'stille' };
+        if (id === 'reis') return { oyeblikk: 'stort' };
+        if (['siv', 'sekk', 'fisk', 'mat', 'hakke'].includes(id)) return { helst: 'by' };
+        return { helst: this.g['oy:bru'] ? 'dag' : 'hjem' };
     }
 
     /* ---------- når øya kommer og går ---------- */
@@ -878,6 +800,8 @@ export class Oya {
             her = delen(j.x, j.z);
         if (!her || s.kropp.modus !== 'gaa') return;
         const v = j.z - OYA.z;
+        if (!this.g['oy:hopp'] && her === 'sor' && v < STOKKEN.v - 0.6 && v > STOKKEN.v - 4)
+            this.g['oy:hopp'] = 1;
         if (her === 'tun' && v < BRUA.nord - 1 && !this.g['oy:tun']) {
             this.g['oy:tun'] = 1;
             s.tavle.nyttSted('Tunet', 'Her bor Runa og Nils');
@@ -1411,6 +1335,8 @@ export class Oya {
             id = this.maalid;
         if (!this.egen || s.kamera.flyr || s.tavle.s.vindu) return null;
         if (id === 'tora' && s.farten < 1 && this.gikk < 8) return { knapp: 'gaa', tekst: 'Gå' };
+        if (!g['oy:hopp'] && L(paa(STOKKEN.u, STOKKEN.v + 1), s.jeg.x, s.jeg.z) < 2.6)
+            return { knapp: 'hopp', tekst: 'Hopp over' };
         if (s.fiender.truer(s.jeg.x, s.jeg.z)) return { knapp: 'rull', tekst: 'Rull unna' };
         if (id === 'hogg' || (id === 'bru' && this.lagt + this.antall('tre') < BRUA.planker))
             if (this.naermest(3, (t) => HENT[t.slag]?.redskap === 'oks'))
@@ -1452,19 +1378,4 @@ const V = new T.Vector3(),
         hakke1: 'Lag ei hakke',
         klubbe: 'Lag ei klubbe',
         skjold1: 'Lag et skjold',
-    },
-    /** Det de roper når du er på vei, men ikke har sett dem ennå. */
-    ROPER: Record<string, string> = {
-        bru: 'Hallo! Kom hit med veden!',
-        siv: 'Hei! Velkommen til tunet!',
-        fisk: 'Sulten? Kom hit!',
-        klubbe: 'Stopp! Hvem der?',
-        baat: 'Er det seilet mitt?',
-    },
-    TUSSEPRAT = [
-        'Vårt telt! Vårt!',
-        'Rødt er finest!',
-        'Ingen tør ta det!',
-        'Hi hi hi!',
-        'Dans, dans!',
-    ];
+    };

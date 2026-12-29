@@ -437,7 +437,11 @@ export class Kropp {
                 // På øya hopper du deg ikke oppover berget. Det er for bratt til veien rundt er åpen.
                 oya = paaOya(s.sp),
                 stigning = (foran - (oya ? h0 : Math.max(j.y, h0))) / 0.9;
-            if (stigning > (oya ? 1 : BRATT)) {
+            // Og ingen sniker seg skrått opp der det er for bratt å gå rett.
+            const forBratt =
+                stigning > (oya ? 1 : BRATT) ||
+                (oya && stigning > 0.1 && this.helling(j.x, j.z).m > 1.25);
+            if (forBratt) {
                 ut.bakke = true;
                 // Gli langs berget i stedet for å stå bom fast.
                 const g = this.helling(j.x, j.z),

@@ -5,7 +5,18 @@
 
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BRUA, BAATEN, KAIA, OYA, RASET, SKAR, TAARNET, oyhoyde, paa } from '../regler/oya';
+import {
+    BRUA,
+    BAATEN,
+    KAIA,
+    OYA,
+    RASET,
+    SKAR,
+    STOKKEN,
+    TAARNET,
+    oyhoyde,
+    paa,
+} from '../regler/oya';
 import type { Flate, Former, Vegg } from '../regler/flater';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { baat } from './baat';
@@ -256,6 +267,68 @@ const rekved = () => {
     return b.geo(0.2);
 };
 /** Et tak av seilduk mot vinden. Her har Tora sovet. */
+/** Et tre som stormen har veltet: rota i været, mose på ryggen, og noen knekte greiner. */
+const veltet = () => {
+    fro(77);
+    const b = ny(),
+        l = STOKKEN.l;
+    slange(
+        b,
+        [
+            [-l, 0.36, 0],
+            [-l * 0.4, 0.33, 0.06],
+            [l * 0.35, 0.31, -0.05],
+            [l + 0.2, 0.27, 0.04],
+        ],
+        0.4,
+        0.27,
+        (_, h) => (h > 0.52 ? '#7f9a45' : h > 0.4 ? '#8d6b45' : '#6b4a30'),
+        14,
+        11
+    );
+    // Endeflaten, der den brakk.
+    ball(b, 0.27, '#e3c08c', l + 0.2, 0.27, 0.04, 0, 0, 0, [0.16, 1, 1], 1);
+    ball(b, 0.15, '#c99a62', l + 0.225, 0.27, 0.04, 0, 0, 0, [0.16, 1, 1], 1);
+    // Rotvelta: jord i midten, og røtter i alle retninger.
+    ball(b, 0.72, '#5a4030', -l - 0.12, 0.42, 0, 0, 0, 0, [0.32, 0.95, 1.05], 1);
+    for (let i = 0; i < 9; i++) {
+        const v = (i / 9) * 6.283 + tilf() * 0.4,
+            r = 0.75 + tilf() * 0.5,
+            y1 = Math.max(0.04, 0.42 + Math.cos(v) * r);
+        slange(
+            b,
+            [
+                [-l, 0.4, 0],
+                [-l - 0.2, 0.42 + Math.cos(v) * r * 0.55, Math.sin(v) * r * 0.55],
+                [-l - 0.42 - tilf() * 0.3, y1, Math.sin(v) * r],
+            ],
+            0.11,
+            0.025,
+            () => '#6b4a30',
+            6,
+            5
+        );
+    }
+    for (const [x, v, k] of [
+        [-0.9, 0.7, 0.55],
+        [0.7, -0.8, 0.7],
+        [1.7, 0.5, 0.45],
+    ])
+        slange(
+            b,
+            [
+                [x, 0.5, Math.sin(v) * 0.2],
+                [x + 0.14, 0.5 + k * 0.7, Math.sin(v) * 0.36],
+                [x + 0.3, 0.5 + k, Math.sin(v) * 0.42],
+            ],
+            0.07,
+            0.03,
+            () => '#7a5538',
+            5,
+            5
+        );
+    return b.geo(0.1);
+};
 const vindskjul = () => {
     fro(5);
     const b = ny();
@@ -662,7 +735,7 @@ const grus = () => {
     const b = ny(),
         r = lagTilfeldig(9);
     for (let i = 0; i < 46; i++) {
-        const u = (r() - 0.5) * 9.5,
+        const u = (r() - 0.5) * 7.4,
             v = -24.8 - r() * 9.5,
             s = 0.1 + r() * r() * 0.42;
         b.stein(
@@ -679,10 +752,10 @@ const grus = () => {
     }
     // De store på sidene blir liggende, så du ser at det var her det gikk.
     for (const [u, v, s] of [
-        [-4.9, -29.4, 1],
-        [5.2, -30.2, 1.15],
-        [-5, -32.4, 0.75],
-        [5.1, -27, 0.65],
+        [-3.9, -25.2, 0.7],
+        [3.9, -35.4, 0.8],
+        [-3.7, -36.2, 0.55],
+        [4, -24.4, 0.5],
     ])
         b.stein(s, STEINER[1], u, y(SKAR + u, v) + s * 0.3, v, u, v, 0, [1.2, 0.95, 1]);
     return b.geo(0.3);
@@ -984,6 +1057,7 @@ export class Oyscene {
             [rek('flaske'), 9.8, 113.6, 1, 1.1],
             [rek('garn'), 13.4, 95.6, -0.5],
             [rekved(), 8.4, 97.2, 0.1],
+            [veltet(), STOKKEN.u, STOKKEN.v, STOKKEN.r],
             [rek('lossekk'), 11.2, 100.8, 0.5],
             [vindskjul(), 9.4, 92.2, 0.12],
             [baalform(), 8, 99.5, 0],
@@ -1208,6 +1282,7 @@ export class Oyscene {
         boks(9.4, 91.6, 0.12, 1.6, 0.9, 1.8);
         boks(BRUA.u + 7.4, BRUA.sor + 3.4, 0.5, 1.3, 0.4, 1.1);
         boks(BRUA.u + 8.6, BRUA.sor - 1.2, -0.5, 1.15, 0.4, 1.4);
+        boks(STOKKEN.u, STOKKEN.v, STOKKEN.r, STOKKEN.l + 0.3, 0.34, STOKKEN.h);
         rund(18, 14.2, 0.75, 0.5);
         rund(-20.6, -3.2, 0.8, 1);
         rund(-7.6, 20.4, 0.4);

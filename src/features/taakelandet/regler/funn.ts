@@ -179,19 +179,38 @@ type Fast = {
     ting?: [Tingen, number][];
 };
 const FASTE: Fast[] = [
-
-        { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
-        { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
-        { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
-        { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
-        { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
-        { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
-        { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
-        { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
-        // Øya der alle begynner har to gamle bygg. Ingen peker på kistene i dem.
-        { slag: 'fyr', ...paa(FYRET.u, FYRET.v), r: 1.6, navn: 'Gamlefyret', lysfro: false, ting: [['skinn', 2], ['barre', 1]] },
-        { slag: 'taarn', ...paa(TAARNET.u, TAARNET.v), r: -1.2, navn: 'Tussetårnet', lysfro: false, ting: [['skinn', 1], ['stein', 4]] },
-    ];
+    { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
+    { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
+    { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
+    { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
+    { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
+    { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
+    { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
+    { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
+    // Øya der alle begynner har to gamle bygg. Ingen peker på kistene i dem.
+    {
+        slag: 'fyr',
+        ...paa(FYRET.u, FYRET.v),
+        r: 1.6,
+        navn: 'Gamlefyret',
+        lysfro: false,
+        ting: [
+            ['skinn', 2],
+            ['barre', 1],
+        ],
+    },
+    {
+        slag: 'taarn',
+        ...paa(TAARNET.u, TAARNET.v),
+        r: -1.2,
+        navn: 'Tussetårnet',
+        lysfro: false,
+        ting: [
+            ['skinn', 1],
+            ['stein', 4],
+        ],
+    },
+];
 const lagFast = (n: number): Funn => {
     const q = FASTE[n],
         rad = FUNNSLAG[q.slag].rad;

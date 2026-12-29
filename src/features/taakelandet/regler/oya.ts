@@ -17,6 +17,8 @@ import type { Tingen } from './ting';
 
 /** Midten av øya, ute i havet sør for Kysten. */
 export const OYA = { x: -1500, z: 3420, r: 190 };
+/** Det folk kaller den. */
+export const OYNAVN = 'Morgenøya';
 /** Fra meter på øya til plassen i verden. */
 export const paa = (u: number, v: number) => ({ x: OYA.x + u, z: OYA.z + v });
 /** Stranda der en ny elev våkner. */
@@ -111,7 +113,7 @@ export const oyhoyde = (x: number, z: number): number | null => {
         const skar = jevn(Math.abs(u - SKAR), 2.6, 6.8),
             // Aldri så lav at noen kan gå over.
             h = Math.max(9.6, 11.5 + 3.4 * stoy(u / 17 + 8, v / 23)) + 1.4 * stoy(u / 6, v / 6);
-        berg = skar * h * (1 - jevn(rygg + 1.1 * stoy(u / 5 + 2, v / 5), 3.2, 12.5));
+        berg = skar * h * (1 - jevn(rygg + 1.1 * stoy(u / 5 + 2, v / 5), 4.6, 10.6));
     }
     // Ut mot havet: ei slak strand, eller et stup. Berget i ryggen går rett ut i sjøen.
     const slak = inn < 0 ? Math.max(-9, inn * 0.14) : topp * (1 - Math.exp((-0.105 * inn) / topp)),
@@ -341,6 +343,8 @@ export const OYSTED: Record<string, { x: number; z: number; y?: number }> = {
     /** Der du våkner hvis du faller på øya. */
     vaakne: sted(-2.4, 9.5),
 };
+/** Treet stormen veltet over stien. Det første du hopper over. */
+export const STOKKEN = { u: -0.6, v: 80.6, r: 0.16, l: 2.7, h: 0.72 };
 /** Steinene i raset, forrest først. Hakka tar dem én for én. */
 export const RASET: [number, number, number][] = [
     [SKAR - 2.5, -27.2, 1.05],

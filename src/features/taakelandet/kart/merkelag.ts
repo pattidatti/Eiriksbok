@@ -6,6 +6,7 @@ import { lillen } from '../drakt/troll';
 import { kartmerker, type Kartmerke } from '../kartmerker';
 import { maalPaaKartet } from '../maalene';
 import { LAND, STED, type Land } from '../regler/kart';
+import { OYA, OYNAVN } from '../regler/oya';
 import type { Spill } from '../spill';
 import { paaArket, type Flate, type Syn } from './ark';
 import { BLYANT, MERKEMAAL, merke, type Merke } from './symboler';
@@ -276,6 +277,11 @@ export class Merkelag {
             g.strokeStyle = PAPIR;
             store.push(buetekst(g, LAND[l].navn, X(x), Y(z), nst, vri, bue));
         }
+        // Øya der alle begynner, har et lite navn i havet under seg.
+        g.globalAlpha = 0.72;
+        g.fillStyle = BLEKK;
+        g.strokeStyle = PAPIR;
+        store.push(buetekst(g, OYNAVN, X(OYA.x), Y(OYA.z + OYA.r) + nst * 0.5, nst * 0.6, 0, -0.2));
         g.globalAlpha = 1;
         /* stedene, de viktigste oppå */
         const alle = this.ting().sort((p, q) => q.pri - p.pri || p.z - q.z),
