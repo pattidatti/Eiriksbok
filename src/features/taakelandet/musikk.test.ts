@@ -67,14 +67,14 @@ describe('lydfilene i Tåkelandet', () => {
                 filer.filter(
                     (f) =>
                         /^musikk\/sveve-(bygg|topp|stille)/.test(f) ||
-                        ['naer.mp3', 'miljo-vind.mp3', 'miljo-fart.mp3'].includes(f)
+                        ['naer.mp3', 'steg.mp3', 'miljo-vind.mp3', 'miljo-fart.mp3'].includes(f)
                 )
             )
         ).toBeLessThan(1.5);
     });
     it('har minst tre utgaver av det som høres hele tida', () => {
         const navn = Object.values(LYDER).flatMap((f) => Object.keys(f));
-        for (const n of 'hugg tre stein steg_gress steg_stein steg_tre bygg treff hopp lande vinge skvulp plukk sving'.split(
+        for (const n of 'hugg tre stein steg_gress steg_jord steg_stein steg_tre bygg treff hopp lande vinge skvulp plukk sving'.split(
             ' '
         ))
             expect(navn.filter((q) => q.replace(/\d+$/, '') === n).length, n).toBeGreaterThan(2);
