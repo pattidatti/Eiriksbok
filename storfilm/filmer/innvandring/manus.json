@@ -1,0 +1,136 @@
+{
+ "tittel": "Innvandringen til Norge: de skulle bare bli noen år",
+ "kilde": "/historie/norge-i-moderne-tid/innvandringen-til-norge",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, calmer when the story turns to war, short pauses only",
+ "scener": [
+  {
+   "id": "porten",
+   "kapittel": "Mannen ved porten",
+   "replikker": [
+    {
+     "si": "Oslo, tidlig på 1970-tallet. Tenk deg en ung mann foran en fabrikkport. Han har reist hit fra Pakistan, og han kan omtrent tre ord norsk.",
+     "uttale": "Oslo, tidlig på nittensyttitallet. Tenk deg en ung mann foran en fabrikkport. Han har reist hit fra Pakistan, og han kan omtrent tre ord norsk."
+    },
+    {
+     "si": "I lomma har han en adresse, og navnet på en sjef som kanskje trenger folk. Planen er enkel: jobbe noen år, spare penger og reise hjem."
+    },
+    {
+     "si": "Men han reiser ikke hjem. Han blir. Og en av grunnene er en regel som skulle stoppe innvandringen. Hvordan henger det sammen?"
+    }
+   ]
+  },
+  {
+   "id": "motsatt",
+   "kapittel": "Landet folk reiste fra",
+   "replikker": [
+    {
+     "si": "Innvandring er når folk flytter til et land for å bo der. Men lenge var Norge et land folk reiste fra."
+    },
+    {
+     "si": "Norge var fattig. Fra 1836 til 1915 dro over 750 000 nordmenn til Amerika.",
+     "uttale": "Norge var fattig. Fra attentrettiseks til nittenfemten dro over sju hundre og femti tusen nordmenn til Amerika."
+    },
+    {
+     "si": "Noen kom hit også. På 1800-tallet kom over 100 000 svensker for å jobbe.",
+     "uttale": "Noen kom hit også. På attenhundretallet kom over hundre tusen svensker for å jobbe."
+    }
+   ]
+  },
+  {
+   "id": "hender",
+   "kapittel": "Norge trenger hender",
+   "replikker": [
+    {
+     "si": "Så blir Norge rikere. På 1960-tallet trenger fabrikker og byggeplasser flere hender. Og mange norske ungdommer går på skole i stedet for å jobbe der.",
+     "uttale": "Så blir Norge rikere. På nittensekstitallet trenger fabrikker og byggeplasser flere hender. Og mange norske ungdommer går på skole i stedet for å jobbe der."
+    },
+    {
+     "si": "Derfor kommer det folk fra Jugoslavia, Tyrkia og Pakistan. De fleste er unge menn som reiser alene. De blir kalt fremmedarbeidere."
+    },
+    {
+     "si": "De vasker opp, jobber om natta og tar tunge jobber som mange nordmenn ikke vil ha."
+    },
+    {
+     "si": "Pengene sender de hjem. For snart skal de jo tilbake. Det tror både de selv og staten."
+    }
+   ]
+  },
+  {
+   "id": "stopp",
+   "kapittel": "Døra smeller igjen",
+   "replikker": [
+    {
+     "si": "Men så blir flere arbeidsledige, og det er for få boliger. I 1975 sier Norge stopp. Nye arbeidere får ikke komme inn. Stoppen skal vare i ett år.",
+     "uttale": "Men så blir flere arbeidsledige, og det er for få boliger. I nittensyttifem sier Norge stopp. Nye arbeidere får ikke komme inn. Stoppen skal vare i ett år."
+    },
+    {
+     "si": "Tenk deg at du står på innsiden av den døra. Drar du hjem nå, slipper du kanskje aldri inn igjen. Hva gjør du?"
+    },
+    {
+     "si": "Mange blir. Og stoppen gjelder arbeidere, ikke familien deres. Derfor henter de kona og barna hit."
+    },
+    {
+     "si": "Regelen skulle gi mindre innvandring. Men den gjorde også at menn som bare var innom, ble til familier som bor her."
+    },
+    {
+     "si": "Og det ene året? Det varte i nesten seksten."
+    }
+   ]
+  },
+  {
+   "id": "krig",
+   "kapittel": "Når krigen bestemmer",
+   "replikker": [
+    {
+     "si": "Senere er det ofte krig, ikke jobb, som får folk til å reise. De som må flykte, kaller vi flyktninger."
+    },
+    {
+     "si": "Jugoslavia går i stykker i krig. I 1993 kommer mange fra Bosnia. I 1999 kommer mange fra Kosovo. Og i 2015 kommer folk som flykter fra krigen i Syria.",
+     "uttale": "Jugoslavia går i stykker i krig. I nittennittitre kommer mange fra Bosnia. I nittennittini kommer mange fra Kosovo. Og i tjuefemten kommer folk som flykter fra krigen i Syria."
+    },
+    {
+     "si": "I 2022 angriper Russland Ukraina. Bare det første året får rundt 31 000 ukrainere et nytt hjem i Norge.",
+     "uttale": "I tjuetjueto angriper Russland Ukraina. Bare det første året får rundt trettien tusen ukrainere et nytt hjem i Norge."
+    }
+   ]
+  },
+  {
+   "id": "jobbene",
+   "kapittel": "Døra åpnes igjen",
+   "replikker": [
+    {
+     "si": "Og arbeiderne? For dem åpnet døra seg igjen i 2004. Da ble Polen og Litauen med i EU.",
+     "uttale": "Og arbeiderne? For dem åpnet døra seg igjen i totusenogfire. Da ble Polen og Litauen med i EU."
+    },
+    {
+     "si": "Norge har en avtale med EU. Derfor kan folk derfra søke jobb her, akkurat som nordmenn."
+    },
+    {
+     "si": "Fram til 2016 kommer nesten 240 000 arbeidere til Norge. De bygger hus, reparerer skip og pakker fisk, over hele landet.",
+     "uttale": "Fram til tjueseksten kommer nesten to hundre og førti tusen arbeidere til Norge. De bygger hus, reparerer skip og pakker fisk, over hele landet."
+    }
+   ]
+  },
+  {
+   "id": "idag",
+   "kapittel": "Barnebarna",
+   "replikker": [
+    {
+     "si": "Så hvem bor her i dag? Omtrent én av fem har selv flyttet hit, eller er født her av foreldre som gjorde det."
+    },
+    {
+     "si": "Flest kommer fra Polen. Så kommer Ukraina, Litauen og Syria. Og nummer fem? Svenskene. Dem glemmer vi ofte."
+    },
+    {
+     "si": "Så hvem bestemte hvem som skulle komme? Ofte var det ikke Norge. Det var kriger, jobber og ting som skjedde i andre land."
+    },
+    {
+     "si": "Og mannen ved porten? Han skulle bare bli noen år. Nå er han bestefar, og barnebarna hans er nordmenn."
+    },
+    {
+     "si": "Folk har alltid flyttet på seg. Når kom familien din dit dere bor nå?"
+    }
+   ]
+  }
+ ]
+}
