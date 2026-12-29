@@ -36,10 +36,10 @@ describe('det neste du kan få', () => {
     });
     it('sier alltid hva det gir, i forhold til det du har', () => {
         const u = { ...TOMT, klaer: 1 as Trinn, oks: 1 as Trinn, vaapen: 1 as Trinn };
-        expect(gevinsten(u, 'klaer', 2, 1)).toBe('Stopper 20 av 100 skade, nå 13');
-        expect(gevinsten(u, 'hjelm', 2, 1)).toBe('Stopper 6 av 100 skade, nå 0');
+        expect(gevinsten(u, 'klaer', 2, 1)).toBe('Tåler mer');
+        expect(gevinsten(u, 'hjelm', 2, 1)).toBe('Tåler mer');
         expect(gevinsten(u, 'vaapen', 2, 1)).toBe('Gjør 8 skade, nå 6');
-        expect(gevinsten(u, 'oks', 2, 1)).toBe('60 prosent raskere enn den du har');
+        expect(gevinsten(u, 'oks', 2, 1)).toBe('Halvannen gang så rask som steinøksa');
         expect(gevinsten(u, 'hakke', 1, 1)).toBe('Da kan du hakke i stein');
         expect(gevinsten(u, 'sekk', 1, 1)).toBe('10 plasser, nå 4');
         for (const k of PLASSER)
@@ -93,20 +93,20 @@ describe('det neste du kan få', () => {
         // Heller noe du får bruk for, enn mange barrer.
         const oks = oppskriften('oks', 3)!;
         s.xp.smi = xpFor(oks.niva) - 400;
-        expect(veien(s, oks)).toBe('Lag mer utstyr i smia først');
+        expect(veien(s, oks)).toBe('Øv på å smi: lag mer utstyr i smia først');
         const barre = OPPSKRIFTER.find((o) => o.id === 'jernbarre')!;
         s.xp.smi = xpFor(barre.niva) - 400;
         // Noen oppskrifter må en mester lære bort. Da er det det du får vite først.
         expect(veien(s, barre)).toBe('Embla kan lære deg det');
         s.gjort['laert:alt'] = 1;
-        expect(veien(s, barre)).toBe('Lag mer utstyr i smia først');
+        expect(veien(s, barre)).toBe('Øv på å smi: lag mer utstyr i smia først');
         s.xp.smi = xpFor(oks.niva) - 300;
-        expect(veien(s, oks)).toBe('Lag kobberbrynje og kobberskjold først');
+        expect(veien(s, oks)).toBe('Øv på å smi: lag kobberbrynje og kobberskjold først');
         s.xp.smi = xpFor(oks.niva) - 200;
-        expect(veien(s, oks)).toBe('Lag kobberbrynje først');
+        expect(veien(s, oks)).toBe('Øv på å smi: lag kobberbrynje først');
         s.xp.smi = xpFor(bryne.niva) - 10;
         s.utstyr = { ...TOMT, vaapen: 2, oks: 2, hakke: 2, hjelm: 2, skjold: 2 };
-        expect(veien(s, bryne)).toBe('Lag 1 kobberbarre i ovnen først');
+        expect(veien(s, bryne)).toBe('Øv på å smi: lag 1 kobberbarre i ovnen først');
     });
 });
 
