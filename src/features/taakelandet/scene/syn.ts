@@ -164,6 +164,8 @@ export class Sil {
             o++;
         }
         m.count = o;
+        // Uten noe å vise skal skjermkortet slippe å gjøre seg klar til å tegne formen.
+        m.layers.mask = o ? 1 : 0;
         if (!o) return;
         m.instanceMatrix.clearUpdateRanges();
         m.instanceMatrix.addUpdateRange(0, o * 16);
