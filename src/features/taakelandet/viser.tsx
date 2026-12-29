@@ -86,6 +86,7 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 B = boble.current,
                 j = s.jeg;
             s.lapper.pila = null;
+            s.lapper.maal = p?.til ?? null;
             if (B) {
                 B.style.display = p ? '' : 'none';
                 B.classList.toggle('feil', !!p?.feil);

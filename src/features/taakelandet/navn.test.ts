@@ -27,9 +27,10 @@ import {
     hvemStaar,
 } from './regler/byfolk';
 import { GARDER } from './regler/gardene';
-import { LAND, STED } from './regler/kart';
+import { BYRADIUS, LAND, STED } from './regler/kart';
+import { forbiMuren } from './regler/pilvei';
 import { By } from './scene/by';
-import { holdInne, ledigLinje, type Boks as Lappboks } from './scene/navnelapper';
+import { GRUNN, grunnen, holdInne, ledigLinje, type Boks as Lappboks } from './scene/navnelapper';
 import { ROLLER } from './scene/roller';
 import { formene } from './scene/skilt';
 import type { Spill } from './spill';
@@ -267,5 +268,65 @@ describe('navnene på kartet', () => {
             expect(navn.map((q) => q.navn)).toContain('Eikeli');
             for (const b of land) expect(dekket(tegninger, b)).toBe(0);
         }
+    });
+});
+
+describe('hvilke navn som synes', () => {
+    const jobb = { langt: 21 },
+        sted = { slag: 'sted' as const, langt: 58 };
+    it('viser målet, det du står ved, og de som har noe til deg', () => {
+        expect(grunnen(jobb, 40, false, true, 0)).toBe(GRUNN.maal);
+        expect(grunnen(jobb, 3, false, false, 1)).toBe(GRUNN.naer);
+        expect(grunnen(jobb, 25, true, false, 1)).toBe(GRUNN.merke);
+    });
+    it('lar resten være borte', () => {
+        expect(grunnen(jobb, 16, false, false, 0)).toBe(-1);
+        expect(grunnen(sted, 30, false, false, 0.5)).toBe(-1);
+        // Bare det ene stedet du ser rett på.
+        expect(grunnen(sted, 30, false, false, 0.05)).toBe(GRUNN.ser);
+        // En som bare går forbi, har navn når du er helt nær.
+        expect(grunnen({ langt: 4.6 }, 4, false, false, 0)).toBe(GRUNN.naer);
+        expect(grunnen({ langt: 4.6 }, 7, false, false, 0)).toBe(-1);
+    });
+});
+describe('pila rundt muren', () => {
+    const porter = [-1, 1.92, -2.98, 0.09],
+        gaa = (x: number, z: number, m: { x: number; z: number }) => {
+            const p = { x, z };
+            let kryss = 0,
+                skritt = 0;
+            for (; skritt < 4000; skritt++) {
+                const q = forbiMuren(p, m, porter) ?? m,
+                    l = Math.hypot(q.x - p.x, q.z - p.z);
+                if (Math.hypot(m.x - p.x, m.z - p.z) < 1) break;
+                p.x += (q.x - p.x) / Math.max(1, l * 2);
+                p.z += (q.z - p.z) / Math.max(1, l * 2);
+                const a = Math.atan2(p.x, p.z);
+                // I muren, og ikke i en port.
+                if (
+                    Math.abs(Math.hypot(p.x, p.z) - BYRADIUS) < 1 &&
+                    !porter.some((v) => Math.abs(Math.sin((a - v) / 2)) * 2 * BYRADIUS < 4.5)
+                )
+                    kryss++;
+            }
+            return { skritt, kryss };
+        };
+    it('leder deg inn, ut og forbi uten å gå gjennom muren', () => {
+        const smia = { x: 26, z: 3 },
+            ute = { x: 150, z: 60 };
+        for (let i = 0; i < 24; i++)
+            for (const r of [64, 90, 300]) {
+                const v = (i / 24) * Math.PI * 2,
+                    [x, z] = [Math.sin(v) * r, Math.cos(v) * r];
+                for (const [a, b] of [
+                    [{ x, z }, smia],
+                    [smia, { x, z }],
+                    ...(r < 200 ? [[{ x, z }, ute]] : []),
+                ]) {
+                    const q = gaa(a.x, a.z, b);
+                    expect(q.skritt, `${i} ${r}`).toBeLessThan(3900);
+                    expect(q.kryss, `${i} ${r}`).toBe(0);
+                }
+            }
     });
 });

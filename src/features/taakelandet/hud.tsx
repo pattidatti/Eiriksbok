@@ -5,6 +5,7 @@ import { Skattelapp } from './skattelapp';
 import { urolig, useFramme, useVelg } from './brukspill';
 import { Byggerad } from './byggerad';
 import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
+import { Byhint } from './skjerm/byhint';
 import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
 import { Temmer } from './skjerm/temmer';
@@ -70,6 +71,7 @@ export const Hud = ({
                 {iHula ? <Dybde s={s} /> : !kjempe && kart && <Kompass s={s} />}
                 <Viser s={s} ikon={ikon} />
                 <Knapper s={s} beroring={beroring} />
+                <Byhint s={s} beroring={beroring} />
                 <Folge s={s} beroring={beroring} />
                 <Sjef s={s} />
                 <Sted s={s} ikon={ikon} />

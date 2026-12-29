@@ -998,6 +998,10 @@ export class By {
         const { g: skiltform, uten } = lagSkilt(this.skilt, this.veiviser),
             skiltene = this.settMesh(skiltform, 0, 0, 0);
         skiltene.receiveShadow = false;
+        // Et skilt rett foran linsa skal ikke dekke halve bildet.
+        const m = stoff();
+        m.userData.naert = { value: 4.6 };
+        skiltene.material = m;
         // På Enkel er skyggen av et skilt bare et par ruter stor.
         skiltene.castShadow = kvalitet.hoy;
         // Bare stolper og plater kaster skygge. Bildene ligger inntil platen, så skyggen blir den samme.

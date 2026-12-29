@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { Land } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp } from '../regler/kryp';
 import { bland, jevn, klem } from '../regler/tall';
-import { felles, klarstoff, stoff } from './bygg';
+import { felles, helt, klarstoff, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
 import { Myk } from './myk';
 import { syn, synes } from './syn';
@@ -100,7 +100,7 @@ export class Flokk {
         this.til = til;
         this.blikk = new Myk(til, 360, { lys: true, kant: 0 });
         this.blikk.m.renderOrder = 7;
-        const mat = stoff({}, 'fast', 0.6),
+        const mat = helt(stoff({}, 'fast', 0.6)),
             klarmat = klarstoff();
         for (const [k, g] of Object.entries(monsterdeler(grov))) {
             const m = new T.InstancedMesh(

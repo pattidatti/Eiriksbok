@@ -11,6 +11,7 @@ import { Merkelag, rose } from './kart/merkelag';
 import type { Boks } from './kart/navneplass';
 import { iByen, velgSted } from './finnfram';
 import { lyd } from './lyd';
+import { gjor } from './regler/spiller';
 import { BYRADIUS, KANT } from './regler/kart';
 import type { Spill } from './spill';
 
@@ -32,7 +33,12 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
         [ark] = useState(() => new Ark(s.samfunn.kart, s.by)),
         /** Er det byen du ser på nå? Da står lista ved siden av. */
         [byen, settByen] = useState(() => !rom && iByen(s)),
-        visByen = useRef(() => {});
+        visByen = useRef(() => {}),
+        byttet = useRef(-1e9);
+    useEffect(() => {
+        // Nå vet eleven at bykartet finnes.
+        if (byen) gjor(s.sp, 'bykart');
+    }, [byen, s]);
     useEffect(() => {
         const c = bunn.current!,
             d = topp.current!,
@@ -90,6 +96,7 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
             return { x: ((H - V) / 2) * m, z: ((B - topp) / 2) * m, m };
         };
         visByen.current = () => {
+            byttet.current = performance.now();
             mot.current =
                 syn.current.m < STEDENE
                     ? { x: 0, z: 0, m: LANDET }
@@ -169,6 +176,8 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
         lyd('klikk');
     };
     const velg = (id: string) => {
+        // Kartet er akkurat byttet. Et dobbelttrykk skal ikke velge det som tilfeldigvis kom under fingeren.
+        if (performance.now() - byttet.current < 700) return;
         // Er pila på vei dit, er du ferdig med kartet.
         if (velgSted(s, id)) s.vindu(null);
     };

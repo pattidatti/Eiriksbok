@@ -478,6 +478,29 @@
 .kamp .taake-knapper {
     opacity: 0.5;
 }
+/* Rett under kartknappen, bare til du har sett bykartet én gang. */
+.taake-byhint {
+    position: absolute;
+    right: var(--h);
+    top: calc(var(--t) + 3.4em);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.6em;
+    padding: 0.35em 1.1em;
+    border-radius: 999px;
+    background: #100b11d9;
+    box-shadow:
+        0 0 0 0.12em #ffe3a0,
+        0 0 1.2em 0.1em #ffc65c99;
+    color: #ffe9b8;
+    font-size: 1.1em;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: auto;
+    animation: taake-kominn 0.7s cubic-bezier(0.2, 1.7, 0.5, 1) both;
+}
 .taake-rund {
     position: relative;
     display: grid;

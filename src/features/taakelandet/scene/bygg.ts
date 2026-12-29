@@ -241,6 +241,8 @@ export const felles = {
     natt: { value: 0 },
     /** Fra kameraet til eleven. Det som står imellom, viker eller får et hull i seg. */
     jegSyn: { value: new T.Vector3(0, -1, 0) },
+    /** Der kameraet i spillet er. Små bilder av ting tegnes av et annet kamera, og der er det ingen hull. */
+    kam: { value: new T.Vector3(0, -1e4, 0) },
     /** Hvor stort hullet i en vegg er når den står mellom deg og kameraet. Åpner seg når du går inn. */
     skjaer: { value: 1.2 },
     /** 1 når eleven er inne i et hus. Da skjules møblene i etasjen over. */
@@ -403,7 +405,11 @@ const SNITTKANT =
 
 /** Så nær linsa må noe være før det skjæres bort, i meter. */
 const VANLIG_NAERT = { value: 1.1 },
-    FOLK_NAERT = { value: 0.8 };
+    FOLK_NAERT = { value: 0.8 },
+    /** Så langt foran deg begynner hullet, i meter. Folk har armer, skjold og sekk som ikke skal skjæres av. */
+    VANLIG_VERN = { value: 0.5 },
+    FOLK_VERN = { value: 1 },
+    HELT = { value: 1e4 };
 type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
@@ -552,18 +558,35 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  // Golvet du står på, blir liggende.
  if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${slag === 'mobel' ? snitt('ved', '.7', 0.3) : snitt('ved', `skjaerU * ${SMALNER}`, 0.4)}`
+ ${slag === 'mobel' ? snitt('min(ved - .7, length(vSyn) - 1.1)', '0.', 0.3) : snitt('ved', `skjaerU * ${SMALNER}`, 0.4)}`
                     )
                     .replace('#include <color_fragment>', SNITTKANT);
         }
         // Helt inntil linsa: et rent snitt der også, så du aldri ser verden gjennom et såld.
         if (slag === 'fast') {
             s.uniforms.naertU = m.userData.naert ?? VANLIG_NAERT;
-            s.fragmentShader = ('uniform float naertU;\n' + s.fragmentShader)
+            s.uniforms.vernU = m.userData.vern ?? VANLIG_VERN;
+            s.uniforms.jegSyn = felles.jegSyn;
+            s.uniforms.kamU = felles.kam;
+            // Det samme gjelder tak, stolper, piper og folk som står mellom kameraet og deg: der blir det et rundt
+            // vindu inn til deg. Golvet og alt som er lavere enn knærne dine, blir liggende.
+            // Vinduet er like stort på skjermen uansett hvor nær linsa det er, så folk ikke blir delt i to.
+            s.fragmentShader = (
+                'uniform float naertU; uniform float vernU; uniform vec3 jegSyn; uniform vec3 kamU;\n' +
+                s.fragmentShader
+            )
                 .replace(
                     '#include <clipping_planes_fragment>',
                     `#include <clipping_planes_fragment>
- ${snitt('length(vSyn)', 'naertU', 0.25)}`
+ float langt = length(jegSyn), langs = dot(vSyn, jegSyn) / (langt * langt);
+ float ved = length(vSyn - jegSyn * langs) - (.08 + .8 * langs) + max(0., vernU - langt * (1. - langs)) * 5.;
+ if (langs < 0. || vSyn.y - jegSyn.y < -.6 || distance(kamU, cameraPosition) > .6) ved = 9.;
+ // Folk skjæres ikke i to. De blir prikkete og gjennomsiktige der de dekker deg.
+ if (vernU > .8) {
+  if (fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))) < smoothstep(.4, -.15, ved) * .88) discard;
+  ved = 9.;
+ }
+ ${snitt('min(length(vSyn) - naertU, ved)', '0.', 0.25)}`
                 )
                 .replace('#include <color_fragment>', SNITTKANT);
         }
@@ -585,7 +608,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
 }
 /** Til dem som står mellom deg og kameraet. Du ser tvers gjennom midten, men kanten står igjen som et omriss. */
 export const klarstoff = () => {
-    const m = stoff({ transparent: true }, 'fast', 0.6),
+    const m = helt(stoff({ transparent: true }, 'fast', 0.6)),
         vanlig = m.onBeforeCompile,
         nokkel = m.customProgramCacheKey;
     m.onBeforeCompile = (s, g) => {
@@ -642,6 +665,12 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
 export const folkestoff = (o: T.MeshLambertMaterialParameters = {}, struktur = 0.35) => {
     const m = stoff(o, 'fast', struktur);
     m.userData.naert = FOLK_NAERT;
+    m.userData.vern = FOLK_VERN;
+    return m;
+};
+/** Dyr du rir på, båten du står i, og monstre du slåss mot, får aldri et vindu i seg. */
+export const helt = <M extends T.Material>(m: M) => {
+    m.userData.vern = HELT;
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */

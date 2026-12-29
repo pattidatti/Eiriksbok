@@ -6,7 +6,7 @@
 
 import * as T from 'three';
 import { bland, jevn, klem } from '../regler/tall';
-import { GLO, felles, fro, rent, stoff } from './bygg';
+import { GLO, felles, fro, helt, rent, stoff } from './bygg';
 import { fg, myk, slange, toner, type MykBygg, type P3 } from './funnmodeller';
 
 const LANG = 7.8,
@@ -598,7 +598,7 @@ export class Baat {
     constructor(til: T.Object3D, skygge = true) {
         this.til = til;
         fro(31);
-        const mat = stoff({}, 'fast', 0.7),
+        const mat = helt(stoff({}, 'fast', 0.7)),
             b = myk();
         kropp(b);
         riggen(b);
@@ -611,7 +611,10 @@ export class Baat {
         g.computeVertexNormals();
         g.setAttribute('tint', new T.Float32BufferAttribute(new Float32Array(n), 1));
         // Lyset skinner litt gjennom duken.
-        this.seil = new T.Mesh(g, stoff({ side: T.DoubleSide, emissive: '#3a2c1c' }, 'fast', 0));
+        this.seil = new T.Mesh(
+            g,
+            helt(stoff({ side: T.DoubleSide, emissive: '#3a2c1c' }, 'fast', 0))
+        );
         this.seil.castShadow = skygge;
         this.seil.frustumCulled = false;
         const l = myk();

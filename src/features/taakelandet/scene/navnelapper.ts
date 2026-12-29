@@ -40,11 +40,16 @@ export type Lapp = {
 };
 export type Hvem = Pick<Lapp, 'navn'> & Partial<Lapp>;
 
-const MAKS = 12,
-    LANGT = 21,
+const LANGT = 21,
     /** Så langt unna synes et merke, også når navnet er for lite til å leses. */
-    MERKELANGT = 46,
+    MERKELANGT = 40,
     VIKTIGLANGT = 90,
+    /** Den du skal til, finner du igjen tvers over torget. */
+    MAALLANGT = 60,
+    /** Det du står ved. Innenfor dette har de nærmeste alltid navnet sitt. */
+    NAER = 12,
+    /** Her er du så nær at ingen kan ta feil av hvem navnet hører til. */
+    INNTIL = 5,
     /** Så mange bilder går det mellom hver gang vi ser etter om noe står i veien. */
     SJELDEN = 8;
 
@@ -116,6 +121,34 @@ const lagEl = () => {
     );
     return d;
 };
+/** Hvorfor en lapp vises. Lavest går først, og det er bare plass til så mange av hver. */
+export const GRUNN = { maal: 0, naer: 1, merke: 2, elev: 3, ser: 4 } as const;
+const PLASS = [6, 5, 3, 3, 1];
+/**
+ * Hvorfor denne lappen skal synes, eller -1. Målet og det du står ved, går først. Så de som har noe til deg, de
+ * andre elevene, og til slutt det ene stedet du ser rett på. Resten er bare i veien.
+ */
+export const grunnen = (
+    l: Pick<Lapp, 'slag' | 'viktig' | 'langt' | 'sier'>,
+    d: number,
+    merke: boolean,
+    maal: boolean,
+    /** Hvor langt fra midten av bildet, 0-1. */
+    skjevt: number,
+    framme = false
+) => {
+    // Litt slark, så ingen blinker når du står akkurat på grensa.
+    const slark = framme ? 1.5 : 0,
+        langt = (l.langt ?? LANGT) + slark;
+    if (l.slag === 'venn' || (l.viktig && d < VIKTIGLANGT) || (l.sier && d < langt))
+        return GRUNN.maal;
+    if (maal && d < MAALLANGT + slark) return GRUNN.maal;
+    if (d < Math.min(langt, NAER + slark)) return GRUNN.naer;
+    if (merke && d < MERKELANGT + slark) return GRUNN.merke;
+    if (d > langt) return -1;
+    if (l.slag === 'elev') return GRUNN.elev;
+    return l.slag === 'sted' && skjevt < (framme ? 0.2 : 0.13) ? GRUNN.ser : -1;
+};
 export class Navnelapper {
     /** Der det står noe på skjermen nå. Det folk sier, legger seg over dette. */
     readonly brukt: Boks[] = [];
@@ -123,6 +156,10 @@ export class Navnelapper {
     readonly staar: Boks[] = [];
     /** Der pila mot målet står. Settes av viser.tsx, og navnene holder seg unna. */
     pila: Boks | null = null;
+    /** Dit pila går til slutt. Navnet på den som står der, er tydeligst av alle. */
+    maal: { x: number; z: number; id?: string } | null = null;
+    /** Hodene i bildet nå: et navn skal ikke stå over hodet på feil person. */
+    private hoder: { l: Lapp; x: number; y: number; d: number }[] = [];
     private til: HTMLElement;
     private hoyder: Hoyder;
     private vist = new Map<string, Vist>();
@@ -160,10 +197,12 @@ export class Navnelapper {
         this.naa.push(l);
     }
 
-    private skriv(v: Vist, l: Lapp, merke: Lappmerke | null) {
+    private skriv(v: Vist, l: Lapp, merke: Lappmerke | null, maal: boolean) {
         const slag = l.slag ?? 'folk',
             sier = l.sier ?? '',
-            tekst = [l.navn, l.rolle, l.ikon, slag, merke, sier, l.viktig ? 1 : 0].join('|');
+            tekst = [l.navn, l.rolle, l.ikon, slag, merke, sier, l.viktig || maal ? 1 : 0].join(
+                '|'
+            );
         v.l = l;
         if (tekst === v.tekst) return;
         v.tekst = tekst;
@@ -178,7 +217,7 @@ export class Navnelapper {
         b.style.backgroundImage = l.ikon ? `url("${l.ikon}")` : '';
         s.textContent = l.rolle ?? '';
         s.hidden = !l.rolle;
-        v.el.className = `taake-navn ${slag}${l.ikon ? ' bilde' : ''}${l.viktig ? ' viktig' : ''}`;
+        v.el.className = `taake-navn ${slag}${l.ikon ? ' bilde' : ''}${l.viktig || maal ? ' viktig' : ''}`;
         // Målene leses bare når teksten er ny.
         v.el.style.display = '';
         v.b = v.el.offsetWidth / 2;
@@ -217,14 +256,22 @@ export class Navnelapper {
             // Midt på hodet, eller midt på skiltet.
             topp = v.y - 0.7,
             d = Math.hypot(x - q.x, z - q.z),
-            n = Math.min(70, Math.ceil(d / 0.6));
+            n = Math.min(90, Math.ceil(d / 0.6));
         v.skjult = false;
-        let y0 = q.y;
+        let x0 = q.x,
+            y0 = q.y,
+            z0 = q.z;
         for (let i = 1; i < n && !v.skjult; i++) {
             const t = i / n,
-                y = q.y + (topp - q.y) * t;
-            v.skjult = this.hoyder.sperrer(q.x + (x - q.x) * t, y, q.z + (z - q.z) * t, y0);
-            y0 = y;
+                x1 = q.x + (x - q.x) * t,
+                y1 = q.y + (topp - q.y) * t,
+                z1 = q.z + (z - q.z) * t;
+            v.skjult =
+                this.hoyder.sperrer(x1, y1, z1, y0, topp + 0.4, 0.45) ||
+                this.hoyder.gjennomTak(x0, y0, z0, x1, y1, z1);
+            x0 = x1;
+            y0 = y1;
+            z0 = z1;
         }
         return v.skjult;
     }
@@ -250,45 +297,50 @@ export class Navnelapper {
             for (const v of this.vist.values()) v.tekst = '';
         }
         const c = kamera.position,
-            alle: { v: Vist; d: number; o: number; fra: number }[] = [];
+            alle: { v: Vist; d: number; o: number; g: number; fra: number }[] = [],
+            naa = stille ? [] : this.naa,
+            maal = stille ? null : this.finnMaal(ute);
+        this.hoder.length = 0;
         const ta = (l: Lapp) => {
-            const d = Math.min(
-                    Math.hypot(l.x - jeg.x, l.z - jeg.z),
-                    Math.hypot(l.x - c.x, l.z - c.z)
-                ),
-                merke = this.merker.get(l.id) ?? l.merke ?? null,
-                fra = l.viktig
-                    ? VIKTIGLANGT
-                    : merke
-                      ? Math.max(MERKELANGT, l.langt ?? 0)
-                      : (l.langt ?? LANGT);
+            const d = Math.hypot(l.x - jeg.x, l.z - jeg.z);
+            if (d > VIKTIGLANGT && l.slag !== 'venn') return;
+            P.set(l.x, l.y, l.z).project(kamera);
+            const foran = P.z < 1,
+                fast = l.slag === 'sted';
+            if (foran && !fast && Math.abs(P.x) < 1.1)
+                this.hoder.push({
+                    l,
+                    x: ((P.x + 1) / 2) * b,
+                    y: ((1 - P.y) / 2) * h,
+                    d: Math.hypot(l.x - c.x, l.z - c.z),
+                });
             let v = this.vist.get(l.id);
-            // Litt slark, så ingen blinker når du står akkurat på grensa.
-            if (d > fra + (v?.framme ? 1.5 : 0) || (l.naer && d < l.naer)) return;
+            const merke = this.merker.get(l.id) ?? l.merke ?? null,
+                g = grunnen(
+                    l,
+                    d,
+                    !!merke,
+                    l === maal,
+                    foran ? Math.abs(P.x) : 1,
+                    v?.framme && v.syn > 0
+                );
+            if (g < 0 || (l.naer && d < l.naer)) return;
             v ??= this.ny(l);
             v.ramme = this.ramme;
-            this.skriv(v, l, merke);
-            const o =
-                d -
-                (l.slag === 'venn' ? 1e4 : 0) -
-                (l.viktig ? 1e3 : 0) -
-                (l.sier ? 500 : 0) -
-                (merke ? 8 : 0) -
-                (l.slag === 'sted' ? 6 : 0) +
-                (l.slag === 'elev' ? 6 : 0) -
-                (v.framme ? 3 : 0);
-            alle.push({ v, d, o, fra });
+            this.skriv(v, l, merke, l === maal);
+            const fra = [VIKTIGLANGT, NAER, MERKELANGT, l.langt ?? LANGT, l.langt ?? LANGT][g];
+            // Den som kan hjelpe deg med noe, går foran en som bare går forbi.
+            alle.push({ v, d, o: g * 1e3 + d - (v.framme ? 1.5 : 0) - (l.rolle ? 4 : 0), g, fra });
         };
-        if (!stille) {
-            for (const l of this.naa) ta(l);
-            if (ute) for (const l of this.faste.values()) ta(l);
-        }
+        for (const l of naa) ta(l);
+        if (!stille && ute) for (const l of this.faste.values()) ta(l);
         this.naa.length = 0;
         alle.sort((p, q) => p.o - q.o);
-        let n = 0;
-        for (const { v, d, fra } of alle) {
+        const n = PLASS.map(() => 0);
+        for (const { v, d, g, fra } of alle) {
             const { l } = v,
-                fast = l.viktig || l.slag === 'venn';
+                venn = l.slag === 'venn',
+                fast = venn || !!l.viktig || l === maal;
             v.y = Math.abs(l.y - v.y) > 3 ? l.y : v.y + (l.y - v.y) * Math.min(1, dt * 7);
             P.set(l.x, v.y, l.z).project(kamera);
             const inne = P.z < 1 && Math.abs(P.x) < 1.08 && Math.abs(P.y) < 1.15;
@@ -299,8 +351,12 @@ export class Navnelapper {
                 this.sett(v, 0);
                 continue;
             }
-            const skjult = this.bakNoe(v, c);
-            if ((n < MAKS || fast) && (!skjult || fast)) {
+            const plass = n[g] < PLASS[g] || fast;
+            // Bare de du går sammen med, ser du navnet på gjennom vegger. Ellers viser pila hvor du skal.
+            if (
+                plass &&
+                (venn || (!this.bakNoe(v, c) && (d < INNTIL || !this.feilHode(l, v, b, h))))
+            ) {
                 const x = ((P.x + 1) / 2) * b,
                     y = ((1 - P.y) / 2) * h,
                     q: Boks = [holdInne(x, v.b, b), y, v.b, v.h];
@@ -312,10 +368,10 @@ export class Navnelapper {
                 }
                 const linje = fast
                     ? 0
-                    : ledigLinje(q, this.brukt, v.linje, l.slag === 'sted' || l.rolle ? 3 : 2);
+                    : ledigLinje(q, this.brukt, v.linje, l.slag === 'sted' || d < INNTIL ? 3 : 2);
                 if (linje >= 0) {
                     v.framme = true;
-                    n++;
+                    n[g]++;
                     v.linje = linje;
                     const opp = linje * (v.h + 3);
                     v.opp = v.syn <= 0 ? opp : v.opp + (opp - v.opp) * Math.min(1, dt * 9);
@@ -323,9 +379,9 @@ export class Navnelapper {
                     if (fast) this.staar.push(q);
                     v.el.style.transform = `translate3d(${q[0].toFixed(1)}px, ${(q[1] - v.opp).toFixed(1)}px, 0) translate(-50%, -100%)`;
                     // De lengst unna er svakere, så du ser hvem som er nær.
-                    const ut = klem((fra - d) / (fra * 0.22), 0, 1),
-                        inn = l.naer ? klem((d - l.naer) / 2.5, 0, 1) : 1;
-                    const vil = Math.min(ut, inn) * (skjult ? 0.55 : d > fra * 0.6 ? 0.88 : 1);
+                    const ut = klem((fra + 1.5 - d) / (fra * 0.22), 0, 1),
+                        inn = l.naer ? klem((d - l.naer) / 2.5, 0, 1) : 1,
+                        vil = fast ? 1 : Math.min(ut, inn) * [1, 1, 0.85, 0.7, 0.6][g];
                     this.sett(v, v.syn + (vil - v.syn) * Math.min(1, dt * 9));
                     continue;
                 }
@@ -342,6 +398,43 @@ export class Navnelapper {
             this.vist.delete(id);
             this.ledige.push(v.el);
         }
+    }
+    /** Den som står der pila ender. Er det både en person og et skilt der, er det personen. */
+    private finnMaal(ute: boolean) {
+        const m = this.maal;
+        if (!m) return null;
+        const valgt = m.id && this.faste.get(`sted:${m.id}`);
+        if (valgt) return ute ? valgt : null;
+        let best: Lapp | null = null,
+            kort = 4.5;
+        const se = (l: Lapp, tillegg: number) => {
+            const d = Math.hypot(l.x - m.x, l.z - m.z) + tillegg;
+            if (d >= kort) return;
+            kort = d;
+            best = l;
+        };
+        // De som bare går forbi, har ingen rolle.
+        for (const l of this.naa) if (l.rolle && l.slag !== 'elev') se(l, 0);
+        if (ute) for (const l of this.faste.values()) se(l, 1.5);
+        return best as Lapp | null;
+    }
+    /** Står det en annen foran, så navnet ville sett ut som det var hens? `P` er der lappen skal stå. */
+    private feilHode(l: Lapp, v: Vist, b: number, h: number) {
+        if (l.slag === 'sted') return false;
+        const x = ((P.x + 1) / 2) * b,
+            y = ((1 - P.y) / 2) * h,
+            meg = this.hoder.find((q) => q.l === l);
+        return (
+            !!meg &&
+            this.hoder.some(
+                (q) =>
+                    q.l !== l &&
+                    q.d < meg.d - 0.8 &&
+                    Math.abs(q.x - x) < Math.min(v.b, 34) &&
+                    q.y > y - 14 &&
+                    q.y < y + 64
+            )
+        );
     }
     /** En som tones ut, blir stående over hodet sitt så lenge. */
     private flytt(v: Vist, b: number, h: number, kamera?: T.PerspectiveCamera) {
