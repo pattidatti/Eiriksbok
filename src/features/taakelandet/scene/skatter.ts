@@ -128,6 +128,8 @@ export class Skattene {
             s.kropp.modus === 'gaa' &&
             !s.tavle.s.vindu &&
             !s.tavle.s.flyr &&
+            // Står det noe stort på skjermen, leses det først.
+            ((!s.tavle.s.niva && !s.tavle.s.sted) || vent < -6) &&
             !s.bygging.valgt &&
             !s.funn.rir
         );

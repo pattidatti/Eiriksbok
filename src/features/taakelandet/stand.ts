@@ -273,7 +273,8 @@ export class Tavle {
     private visStort = () => {
         const q = this.stort[0];
         if (!q || this.s.sted || this.s.niva) return;
-        if ('niva' in q && this.travelt()) {
+        // En skatt du nettopp har fått, skal ingen beskjed ligge oppå.
+        if (this.s.skatt || ('niva' in q && this.travelt())) {
             if (this.venterStort) return;
             this.venterStort = true;
             setTimeout(() => {

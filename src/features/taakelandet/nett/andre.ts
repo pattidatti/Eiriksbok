@@ -28,6 +28,9 @@ export type Annen = {
     stille: number;
     /** Navnet står på skjermen nå. */
     framme: boolean;
+    /** Står det et hus mellom kameraet og hen? Regnes ut noen ganger i sekundet. */
+    skjult: boolean;
+    sett: number;
 };
 const P = new T.Vector3(),
     /** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
@@ -86,6 +89,8 @@ export class Andre {
             boble: 0,
             stille: 0,
             framme: false,
+            skjult: false,
+            sett: id % 8,
         });
     }
     private skrivNavn(a: Annen) {
@@ -211,6 +216,26 @@ export class Andre {
         if (vil) f.gjor ??= 'sitte';
         else if (f.gjor === 'sitte') f.gjor = null;
     }
+    /** Et navn skal ikke stå på en husvegg. Hver elev sjekkes hvert åttende bilde, og ikke alle i samme bilde. */
+    private bakNoe(a: Annen, kamera: T.PerspectiveCamera) {
+        a.sett = (a.sett + 1) % 8;
+        if (a.sett) return a.skjult;
+        const { hoyder } = this.s,
+            q = kamera.position,
+            { x, z, y } = a.f,
+            topp = y + 1.4,
+            d = Math.hypot(x - q.x, z - q.z),
+            n = Math.min(60, Math.ceil(d / 0.6));
+        a.skjult = false;
+        let y0 = q.y;
+        for (let i = 1; i < n && !a.skjult; i++) {
+            const t = i / n,
+                yy = q.y + (topp - q.y) * t;
+            a.skjult = hoyder.sperrer(q.x + (x - q.x) * t, yy, q.z + (z - q.z) * t, y0);
+            y0 = yy;
+        }
+        return a.skjult;
+    }
     tegn(folk: Folk, kamera: T.PerspectiveCamera, b: number, h: number) {
         const { nett, jeg: j } = this.s,
             alle = [...this.liste.values()].map((a) => ({
@@ -239,7 +264,7 @@ export class Andre {
                 a.f.x,
                 a.f.y + a.f.hopp + 2.25,
                 a.f.z,
-                !bok && (d < rekke || venn),
+                !bok && (venn || (d < rekke && !this.bakNoe(a, kamera))),
                 a.boble > 0,
                 kamera,
                 b,

@@ -8,9 +8,10 @@ import { vinkel } from './regler/tall';
 import { antall, type Tingen } from './regler/ting';
 import { LYSENE, naaMaal, type Maal, type Sted } from './regler/spiller';
 import { ENGA, VINGEKISTE } from './apning';
+import { urolig } from './brukspill';
 import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
-import type { Vink } from './stand';
+import { gevinst, type Vink } from './stand';
 
 export type Peiling = {
     x: number;
@@ -258,7 +259,18 @@ export const vinket = (s: Spill): Vink | null => {
     if ((g.bygd ?? 0) < 3 && s.bygging.hjemme && antall(s.sp.sekk, 'tre') > 0)
         return { knapp: 'bygg', tekst: 'Bygg' };
     // Vises bare for den som har mus, og bare til hen har snudd seg med den én gang.
-    if (!g.musa && s.dagen.harMus && !s.styring.medSpak && !s.kamera.flyr && !s.kamera.fram)
+    // Aldri midt i en kamp, i ei hule eller oppå noe annet du skal lese.
+    if (
+        !g.musa &&
+        s.dagen.harMus &&
+        !s.styring.medSpak &&
+        !s.kamera.flyr &&
+        !s.kamera.fram &&
+        !s.hule &&
+        !urolig(s) &&
+        !s.skatter.opptatt &&
+        !gevinst(s.tavle.s)
+    )
         return { knapp: 'styr', tekst: 'Hold og snu deg' };
     return null;
 };
