@@ -258,7 +258,7 @@ export const haugkropp = () => {
     // Gress og blomster, så haugen ikke ser klippet ut.
     const LOV = ['#5f9440', '#76ab4c', '#9ac95c', '#6a9f45'],
         BLOMST = ['#fff3da', '#f2b84a', '#c9a0ea', '#ff9fae'];
-    for (let i = 0; i < (kvalitet.hoy ? 150 : 50); i++) {
+    for (let i = 0; i < (kvalitet.hoy ? 150 : 14); i++) {
         const a = i * 2.39996,
             d = Math.sqrt((i + 6) / 160) * 0.96,
             x = Math.sin(a) * d * BRED,
@@ -356,7 +356,8 @@ export const haugformer = (x0: number, y0: number, z0: number, r: number): Forme
     return {
         flater,
         vegger: [
-            { ...ut(0, -2.3), r: 0, hl: 1.7, hb: 1.7, rund: true, y1: y0 + 5 },
+            // Munnen er glatt innvendig: du går inn i den, og klatrer på kinnene.
+            { ...ut(0, -1.55), r: 0, hl: 1.95, hb: 1.95, rund: true, y1: y0 + 5, glatt: true },
             { ...ut(2.9, -0.9), r: 0, hl: 1.05, hb: 1.05, rund: true, y1: y0 + 4 },
             { ...ut(-2.9, -0.9), r: 0, hl: 1.05, hb: 1.05, rund: true, y1: y0 + 4 },
         ],
