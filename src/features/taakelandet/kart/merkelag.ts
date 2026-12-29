@@ -205,7 +205,9 @@ export class Merkelag {
             ut.push({
                 x: maal.x,
                 z: maal.z,
-                navn: der ? '' : maal.navn,
+                // På bykartet er seglet nok. Der står navnene på butikkene tett.
+                navn:
+                    der || (m < STEDENE && Math.hypot(maal.x, maal.z) < BYRADIUS) ? '' : maal.navn,
                 tegn: 'maal',
                 s: 0.74,
                 pri: 0.4,
