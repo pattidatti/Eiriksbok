@@ -2152,6 +2152,8 @@ export class Spill {
         if (this.nede > 0) {
             this.nede -= dt0;
             j.ned = Math.min(1, j.ned + dt * 4);
+            // Ellers blir du liggende helt hvit etter det siste slaget.
+            j.blink = Math.max(0, j.blink - dt);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
         } else if (!this.skatter.fanger) this.kropp.steg(dt);
