@@ -4612,6 +4612,11 @@ export const enkelMal = (slag: Funnslag, celle: number) => {
     }
     return g;
 };
+/** Legger inn en modell som er laget i en annen tråd. */
+export const leggInnMal = (slag: Funnslag, m: Mal, enkel: T.BufferGeometry) => {
+    ferdige.set(slag, m);
+    enkle.set(slag, enkel);
+};
 export const slettMaler = () => {
     for (const m of ferdige.values()) {
         m.geo.dispose();

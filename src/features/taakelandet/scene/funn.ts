@@ -17,11 +17,13 @@ import {
     type Funnslag,
 } from '../regler/funn';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
-import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
+import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
 import { Dyrene } from './dyr';
+import type { Dyreslag } from './dyremodeller';
+import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
 import { Toppene } from './topper';
 
@@ -40,6 +42,23 @@ import {
     type Mal,
 } from './funnmodeller';
 
+/** Dyrene som lages på forhånd, de vanligste først. */
+const DYR: Dyreslag[] = [
+    'hind',
+    'hjort',
+    'rev',
+    'kanin',
+    'fugl',
+    'sommerfugl',
+    'geit',
+    'sau',
+    'hone',
+    'and',
+    'orn',
+    'krabbe',
+    'stormfugl',
+    'hval',
+];
 type P3 = [number, number, number];
 type Aktiv = {
     f: Funn;
@@ -108,7 +127,6 @@ const fargen = (f: Funn) => {
     return v(['#d1503f', '#3f86a8', '#e0a63c', '#6fa35a', '#8f63b8']);
 };
 const F = new T.Color(),
-    V = new T.Vector3(),
     GULL = new T.Color('#ffd98a'),
     GRONN = new T.Color('#c9ff9a'),
     TAAKE = new T.Color('#c9b0ff');
@@ -327,6 +345,13 @@ export class Funnene {
     private klangtid = 0;
     /** Så nær må du være for å se den fulle modellen. */
     private naert: number;
+    /** Lager modellene i en egen tråd. */
+    private hjelp: Modellhjelp;
+    private bestilt = false;
+    /** Hvor grove modellene på avstand er. */
+    private get celle() {
+        return this.hoy ? 0.34 : 0.62;
+    }
     private skall = new Map<string, Mange>();
     private helle: Mange;
     private spor: Mange;
@@ -351,9 +376,10 @@ export class Funnene {
         this.hoy = s.natur.fjernt > 10;
         this.smaa = new Smaatt(s, this.hoy);
         this.naert = this.hoy ? 62 : 38;
+        this.hjelp = new Modellhjelp(this.celle);
         this.dyr = new Dyrene(s, this.hoy);
         this.topper = new Toppene(s, this.hoy);
-        this.stunder = new Stunder(s);
+        this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
@@ -525,6 +551,10 @@ export class Funnene {
             for_.delete(f.id);
             if (!a) {
                 // En ny modell tar noen millisekunder å lage. De som står langt unna, får vente på tur.
+                if (!harMal(f.slag) && d > 70 && this.hjelp.funn(f.slag)) {
+                    this.sjekk = 0.1;
+                    continue;
+                }
                 if (!harMal(f.slag) && d > 120 && bygd++) {
                     this.sjekk = 0.1;
                     continue;
@@ -557,6 +587,14 @@ export class Funnene {
                     ([u, y, v], i) =>
                         a.gate!.trinn & (1 << i) && this.baal.push(new T.Vector3(u, y + 0.5, v))
                 );
+        }
+        if (!this.bestilt) {
+            // Det som står nærmest er bestilt først. Så kommer resten, så alt er klart når du møter det.
+            this.bestilt = true;
+            for (const slag of DYR)
+                for (const e of this.hoy ? [false, true] : [true]) this.hjelp.dyr(slag, e);
+            for (const slag of Object.keys(FUNNSLAG) as Funnslag[])
+                if (!harMal(slag)) this.hjelp.funn(slag);
         }
         const k = this.aktive.map((a) => `${a.f.id}${a.d < this.naert ? 'n' : ''}`).join();
         if (k !== this.nokkel) {
@@ -608,7 +646,7 @@ export class Funnene {
                     a.f.slag,
                     (m = new Mange(
                         this.s.ute,
-                        naer ? a.mal.geo : enkelMal(a.f.slag, this.hoy ? 0.34 : 0.62),
+                        naer ? a.mal.geo : enkelMal(a.f.slag, this.celle),
                         naer ? 6 : 24,
                         this.mat,
                         naer
@@ -991,7 +1029,7 @@ export class Funnene {
         this.kjenteListe = null;
         s.tavle.nyttSted(
             a.f.navn,
-            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${i(a.f.land)}`
+            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
         );
         s.gaXp('klatre', nytt ? 30 : 10);
         lyd('lur', nytt ? 0.45 : 0.25);
@@ -1782,9 +1820,7 @@ export class Funnene {
             m.m.geometry.dispose();
             m.m.dispose();
         }
+        this.hjelp.dispose();
         slettMaler();
     }
 }
-const i = (l: Land) => LAND[l].navn.replace(/^./, (c) => c);
-void V;
-void vinkel;
