@@ -4,7 +4,7 @@ import * as T from 'three';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
-import { felles, ny, stoff, type Bygg } from './bygg';
+import { felles, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
 import { lagGater } from './gater';
@@ -843,35 +843,11 @@ export class By {
     }
     /** Et veiskilt og en lykt der veiene møtes. Resten bygger folk selv. */
     private lagSted(x: number, z: number, i: number) {
-        const b: Bygg = ny()
-            .boks(0.2, 3, 0.2, '#74492c', 0, 1.5, 0)
-            .stein(0.5, '#938da3', 0.1, 0.1, 0.1);
-        const naboer = VEI.filter((v) => v.includes(i)).map((v) => STED[v[0] === i ? v[1] : v[0]]);
-        naboer.forEach((n, k) => {
-            const a = Math.atan2(n.x - x, n.z - z);
-            b.boks(
-                0.09,
-                0.36,
-                1.5,
-                k % 2 ? '#c08a58' : '#a87443',
-                Math.sin(a) * 0.7,
-                2.7 - k * 0.45,
-                Math.cos(a) * 0.7,
-                0,
-                a
-            ).kjegle(
-                0.25,
-                0.3,
-                4,
-                k % 2 ? '#c08a58' : '#a87443',
-                Math.sin(a) * 1.58,
-                2.7 - k * 0.45,
-                Math.cos(a) * 1.58,
-                Math.PI / 2,
-                a
-            );
+        const retninger = VEI.filter((v) => v.includes(i)).map((v) => {
+            const n = STED[v[0] === i ? v[1] : v[0]];
+            return Math.atan2(n.x - x, n.z - z);
         });
-        this.settMesh(b.geo(), x + 6, bakke(x + 6, z), z);
+        this.settMesh(del.veiskilt(retninger), x + 6, bakke(x + 6, z), z);
     }
     kolliderer(p: { x: number; z: number }, r: number) {
         skyvUt(this.vegger, p, r);

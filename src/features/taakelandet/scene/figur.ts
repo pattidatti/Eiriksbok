@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
-import { felles, stoff } from './bygg';
+import { felles, stoff, kvalitet } from './bygg';
 import { figurdeler, type Figurdel } from './folkdeler';
 
 const MAKS = 120,
@@ -867,6 +867,7 @@ const SKYGGE: Figurdel[] = [
     'vinge',
     'fjern',
 ];
+const LITE_SKYGGE: Figurdel[] = ['kropp', 'hode', 'laar', 'vinge', 'fjern'];
 
 export class Folk {
     /** Delene som tegnes, i to utgaver: fine til dem som er nær, og grove til resten. */
@@ -892,7 +893,7 @@ export class Folk {
                 k === 'kappe' || k === 'vinge' || k === 'maske' ? this.tosidig : this.vanlig,
                 to ? MAKS * 2 : MAKS
             );
-        n.castShadow = SKYGGE.includes(k);
+        n.castShadow = (kvalitet.hoy ? SKYGGE : LITE_SKYGGE).includes(k);
         n.receiveShadow = k !== 'oyne';
         n.frustumCulled = false;
         n.instanceMatrix.setUsage(T.DynamicDrawUsage);

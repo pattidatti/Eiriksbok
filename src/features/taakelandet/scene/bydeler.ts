@@ -1904,3 +1904,99 @@ export const bronn = () => {
     b.del(del).boks(3.5, 0.15, 0.15, TRE2, 0, 3.66, 0);
     return b.geo(0.2);
 };
+/** Veiskiltet: én pil for hver vei ut, på en stolpe med et lite tak og en lykt. */
+export const veiskilt = (retninger: number[]) => {
+    fro(131);
+    const b = ny(),
+        topp = 2.35 + retninger.length * 0.44;
+    stang(b, [0, -0.3, 0], [0.04, topp, 0], 0.14, 0.1, '#7d5334', 9);
+    for (let i = 0; i < 6; i++)
+        ball(
+            b,
+            0.26 + (i % 3) * 0.05,
+            i % 2 ? '#aaa3b8' : '#8a839b',
+            Math.sin(i * 1.05) * 0.3,
+            0.06,
+            Math.cos(i * 1.05) * 0.3,
+            0,
+            i,
+            0,
+            [1.15, 0.8, 1],
+            1
+        );
+    retninger.forEach((a, k) => {
+        const q = ny(),
+            y = topp - 0.42 - k * 0.46,
+            f = ['#c08a58', '#a87443', '#d0a06c'][k % 3];
+        // Pila er en planke som er spisset med øks.
+        const form = new T.Shape();
+        form.moveTo(-0.32, -0.17);
+        form.lineTo(1.12, -0.19);
+        form.lineTo(1.5, 0.01);
+        form.lineTo(1.12, 0.2);
+        form.lineTo(-0.3, 0.17);
+        form.lineTo(-0.22, 0);
+        q.legg(
+            new T.ExtrudeGeometry(form, {
+                depth: 0.07,
+                bevelEnabled: true,
+                bevelSize: 0.022,
+                bevelThickness: 0.022,
+                bevelSegments: 1,
+            }),
+            f,
+            0,
+            0,
+            0.1,
+            0,
+            0,
+            (k % 2 ? 1 : -1) * 0.035
+        );
+        for (let i = 0; i < 3; i++)
+            q.boks(
+                0.32 - i * 0.05,
+                0.035,
+                0.012,
+                '#7d5334',
+                0.28 + i * 0.32,
+                0.03 - (i % 2) * 0.05,
+                0.2
+            );
+        for (const e of [-0.09, 0.09]) ball(q, 0.028, '#4a4258', e, 0, 0.2, 0, 0, 0, 1, 0);
+        b.del(q, 0.02, y, 0, a - Math.PI / 2);
+    });
+    for (const s of [-1, 1])
+        b.fas(0.02).boks(0.62, 0.06, 0.42, '#c8503a', 0.04, topp + 0.12, s * 0.15, s * 0.62);
+    b.fas(0);
+    slange(
+        b,
+        [
+            [0.05, topp - 0.12, 0],
+            [-0.3, topp + 0.02, 0.02],
+            [-0.46, topp - 0.16, 0.03],
+        ],
+        0.028,
+        0.022,
+        '#4a4258',
+        6,
+        5
+    );
+    dreid(
+        b,
+        [
+            [0.03, -0.42],
+            [0.1, -0.4],
+            [0.115, -0.36],
+            [0.1, -0.12],
+            [0.13, -0.09],
+            [0.05, 0],
+            [0, 0.01],
+        ],
+        8,
+        (_, y) => (y > -0.37 && y < -0.13 ? GLO : '#4a4258'),
+        -0.46,
+        topp - 0.16,
+        0.03
+    );
+    return b.geo(0.12);
+};

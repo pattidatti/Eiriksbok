@@ -2,7 +2,7 @@
 // skyggen, og bare det som er nær og foran kameraet får den fine modellen i tillegg.
 
 import * as T from 'three';
-import type { Bygg } from './bygg';
+import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
 
 export type Plass = {
@@ -152,7 +152,8 @@ export class Klynge {
                     mat: new Float32Array(l.length * 16),
                     farge: new Float32Array(l.length * 3),
                     midt: new Float32Array(l.length * 3),
-                    grense: 15 + kule * 3.6,
+                    // Svake maskiner får aldri de store byggene fine: de koster mest og er like fine grove.
+                    grense: kvalitet.hoy || kule < 9 ? 15 + kule * 3.6 : 0,
                     radius: kule,
                 };
             l.forEach((p, i) => {
