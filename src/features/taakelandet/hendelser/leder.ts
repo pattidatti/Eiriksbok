@@ -606,9 +606,9 @@ export class Leder {
     rekvisitt(...q: Parameters<Rekvisitter['legg']>) {
         this.ting.legg(...q);
     }
-    mynt(x: number, y: number, z: number) {
-        this.ting.legg('mynt', x, y, z, felles.tid.value * 3 + x, 1, 1.571);
-        this.glo.legg(x, y, z, 0.7, GULL, 0.4, { glo: 1 });
+    mynt(x: number, y: number, z: number, stor = 1) {
+        this.ting.legg('mynt', x, y, z, felles.tid.value * 3 + x, stor, 1.571);
+        this.glo.legg(x, y, z, 0.7 * stor, GULL, 0.4, { glo: 1 });
     }
     /** Et lys flyr mot det nærmeste stedet du ikke har funnet. Svarer med navnet på det, eller null. */
     visVei: (x: number, y: number, z: number) => string | null = () => null;

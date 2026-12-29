@@ -2444,6 +2444,10 @@ export class Spill {
     private finnBruk() {
         const j = this.jeg;
         let b: Bruk = null;
+        const ut = this.komUt;
+        // Har du gått et stykke, eller stått der en stund, er det ikke et uhell lenger.
+        if (ut && (Math.hypot(ut.x - j.x, ut.z - j.z) > 7.5 || this.naa - ut.tid > 12))
+            this.komUt = null;
         const ved = (x: number, z: number, d: number) => Math.hypot(x - j.x, z - j.z) < d;
         const nede = this.hauger.filter(
                 (q) => q.hule === (this.hule?.h.fro ?? 0) && ved(q.x, q.z, 2.2)
@@ -2494,7 +2498,10 @@ export class Spill {
             else if (st) b = { tekst: 'Klatre opp', gjor: () => this.gaaUt() };
             else if (this.hulene.vedGryta && antall(this.sp.sekk, 'suppe') < SUPPE)
                 b = { tekst: 'Ta med suppe fra gryta', gjor: () => this.hulene.suppe() };
-            else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
+            else if (
+                antall(this.sp.sekk, 'kjott') + antall(this.sp.sekk, 'fisk') &&
+                this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6))
+            )
                 b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
         } else {
             // Kister, folk og dører først. Småting langs veien etterpå, og bålet aller sist.
@@ -2560,10 +2567,7 @@ export class Spill {
     private komUt: { x: number; z: number; tid: number } | null = null;
     private nettoppUte(s: { x: number; z: number }) {
         const u = this.komUt;
-        if (!u) return false;
-        const d = Math.hypot(u.x - this.jeg.x, u.z - this.jeg.z);
-        if (d > 7.5 || this.naa - u.tid > 12) this.komUt = null;
-        return !!this.komUt && Math.hypot(u.x - s.x, u.z - s.z) < 4;
+        return !!u && Math.hypot(u.x - s.x, u.z - s.z) < 4;
     }
     private sonebruk(s: Sone): Bruk {
         if ((s.slag === 'smaahule' || s.slag === 'grotte') && this.nettoppUte(s)) return null;
