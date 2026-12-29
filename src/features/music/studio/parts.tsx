@@ -188,7 +188,7 @@ export function Knob(props: KnobProps) {
             onContextMenu={onContextMenu}
         >
             {!hideText && (
-                <span className="max-w-full truncate text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk">
+                <span className="-mx-2 max-w-20 truncate text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk">
                     {label}
                 </span>
             )}

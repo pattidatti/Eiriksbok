@@ -145,7 +145,7 @@ const Face = memo(function Face(props: FaceProps) {
             onContextMenu={onMenu}
             onPointerEnter={(e) => !isFinger(e) && setPrismeView({ at: id })}
         >
-            <span className="max-w-full truncate text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk">
+            <span className="-mx-3 max-w-22 truncate text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk">
                 {label}
             </span>
             <div

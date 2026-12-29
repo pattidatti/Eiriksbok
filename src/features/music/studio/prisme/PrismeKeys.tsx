@@ -64,7 +64,7 @@ export function PrismeKeys({ project, from, octaves }: PrismeKeysProps) {
             onPointerMove={(e) => held.current.has(e.pointerId) && press(e)}
             onPointerUp={lift}
             onPointerCancel={lift}
-            className="relative flex h-full min-h-20 min-w-0 flex-1 touch-none gap-px overflow-hidden rounded-lg bg-linje p-px"
+            className="studio-tangenter relative flex h-full min-h-20 min-w-0 flex-1 touch-none gap-px overflow-hidden rounded-lg bg-linje p-px"
         >
             {white.map((p) => (
                 <span
