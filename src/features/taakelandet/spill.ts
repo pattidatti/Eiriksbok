@@ -175,7 +175,7 @@ export class Spill {
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
         this.terreng = new Terreng(this.ute);
-        this.natur = new Natur(this.ute, hoy);
+        this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.folk = new Folk(this.scene);
         this.flokk = new Flokk(this.scene);
@@ -1247,6 +1247,7 @@ export class Spill {
         this.lyktene();
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
+        felles.jeg.value.set(j.x, j.y, j.z);
         this.sikte();
         this.finnBruk();
         this.stedene(dt);

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { klem } from '../regler/tall';
 import { BYGG, TEIGSIDE, type Byggting, type Teig } from '../regler/teig';
-import { Mange, rent, stoff } from './bygg';
+import { Mange, bladstoff, rent, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
 import { urt } from './vekster';
 import { fjern, modellen, settUt, type Plassering } from './steder';
@@ -29,7 +29,7 @@ export class Teiger {
     private ring: T.LineLoop;
     constructor(til: T.Object3D) {
         this.til = til;
-        this.planter = new Mange(til, urt(), 400, stoff({}, 'plante'));
+        this.planter = new Mange(til, urt(), 400, bladstoff());
         this.spokelse = new T.Mesh(
             new T.BufferGeometry(),
             rent({ color: '#8effa0', transparent: true, opacity: 0.5, depthWrite: false })

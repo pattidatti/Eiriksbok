@@ -79,7 +79,10 @@ export function TaakelandetPage() {
                 new Promise((r) => setTimeout(r, 60)),
             ]);
             if (borte) return f.nett?.ws.close();
-            const svak = beroring() || (navigator.hardwareConcurrency ?? 4) <= 4,
+            const sok = new URLSearchParams(location.search),
+                svak =
+                    sok.has('lav') ||
+                    (!sok.has('hoy') && (navigator.hardwareConcurrency ?? 4) <= 4),
                 { sp, w, hvor } = f;
             try {
                 s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
