@@ -19,7 +19,12 @@ export type Annen = {
     flagg: number;
     /** Høyden, når eleven ikke står på bakken. */
     y?: number;
+    utseende: number;
     utstyr: Utstyr;
+    /** Det eleven har på seg fra samlingen, pakket. */
+    paa: number;
+    /** Tallet på rangen hos mestrene, når tjeneren sender det. */
+    rang?: number;
     /** Navnet over hodet, og det eleven roper. Tegnes av scene/navnelapper.ts. */
     lapp: Lapp;
     boble: number;
@@ -42,7 +47,7 @@ export class Andre {
         const g = this.liste.get(id);
         if (g) {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
-            Object.assign(g, { navn, utstyr });
+            Object.assign(g, { navn, utseende, utstyr, paa });
             kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
@@ -63,7 +68,9 @@ export class Andre {
             r: 0,
             fart: 0,
             flagg: 0,
+            utseende,
             utstyr,
+            paa,
             lapp: nyLapp(`e${id}`, navn),
             boble: 0,
             stille: 0,

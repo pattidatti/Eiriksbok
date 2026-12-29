@@ -16,12 +16,14 @@ export type Utstyrsplass = keyof Utstyr;
 /** Hvilken plass på kroppen en oppskrift gir noe til, og hvilket trinn. Null når den lager en vanlig ting. */
 export const utstyrFra = ({ ut }: Oppskrift): [Utstyrsplass, number] | null =>
     'utstyr' in ut ? [ut.utstyr, ut.trinn] : 'sekk' in ut ? ['sekk', ut.sekk] : null;
-/** Oppskriften på det neste trinnet, eller null når det ikke finnes noe bedre. */
-export const neste = (u: Utstyr, k: Utstyrsplass): Oppskrift | null =>
+/** Oppskriften som gir dette trinnet, eller null når det ikke finnes. */
+export const oppskriften = (k: Utstyrsplass, trinn: number): Oppskrift | null =>
     OPPSKRIFTER.find((o) => {
         const q = utstyrFra(o);
-        return q?.[0] === k && q[1] === u[k] + 1;
+        return q?.[0] === k && q[1] === trinn;
     }) ?? null;
+/** Oppskriften på det neste du kan få på en plass. */
+export const neste = (u: Utstyr, k: Utstyrsplass) => oppskriften(k, u[k] + 1);
 const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD },
     vernet = (k: keyof typeof VERN, n: number) => Math.round(VERN[k][n].vern * 100),
     skade = (n: number, slaas: number) => Math.round(skadeAv(n, slaas)),

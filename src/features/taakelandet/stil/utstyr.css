@@ -37,19 +37,19 @@
     transition: transform 0.12s;
 }
 /* Bunnen har fargen til metallet, så du ser med én gang hva som er finest. */
-.taake-dukke .trinn1 {
+.trinn1.trinn1 {
     --farge: #a9835a;
 }
-.taake-dukke .trinn2 {
+.trinn2.trinn2 {
     --farge: #b8683a;
 }
-.taake-dukke .trinn3 {
+.trinn3.trinn3 {
     --farge: #6d7f99;
 }
-.taake-dukke .trinn4 {
+.trinn4.trinn4 {
     --farge: #c9551f;
 }
-.taake-dukke .trinn5 {
+.trinn5.trinn5 {
     --farge: #3f7fc4;
 }
 .taake-dukke .skygge {
@@ -219,5 +219,113 @@
     }
     .taake-dukke ul {
         gap: 0.25em;
+    }
+}
+
+/* Trykk på figuren, så snur den seg. */
+.taake-vindu .taake-figur {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.taake-figur > svg {
+    position: absolute;
+    right: 12%;
+    bottom: 0.4em;
+    width: 1.5em;
+    height: 1.5em;
+    color: var(--blekklys);
+    opacity: 0.65;
+}
+/* ---------- å se på en annen ---------- */
+.taake-annen {
+    grid-template-columns: 1fr 1fr;
+}
+.taake-annen figure {
+    position: relative;
+    height: 30em;
+    margin: -1em 0 0;
+}
+.taake-annen canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.taake-annen canvas.klar {
+    opacity: 1;
+}
+.taake-annen .sett {
+    margin: 0 0 0.7em;
+}
+.taake-annen .sett strong {
+    display: block;
+    color: var(--rod);
+    font-size: 1.25em;
+}
+.taake-har {
+    display: grid;
+    gap: 0.45em;
+    margin-bottom: 0.9em;
+}
+.taake-vindu .taake-har button {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    width: 100%;
+    text-align: left;
+}
+.taake-har .taake-rute {
+    flex: none;
+    width: 3.6em;
+    height: 3.6em;
+}
+.taake-har strong,
+.taake-har small {
+    display: block;
+    line-height: 1.2;
+}
+.taake-har strong {
+    font-size: 1.14em;
+    font-weight: 900;
+}
+.taake-har small {
+    color: var(--blekklys);
+    font-size: 1em;
+}
+.taake-har .valgt strong {
+    color: var(--rod);
+}
+.taake-annen .stas {
+    margin: 0 0 0.9em;
+}
+@media (max-width: 760px) {
+    .taake-to.taake-annen {
+        grid-template-columns: 0.9fr 1fr;
+    }
+    .taake-annen figure {
+        height: 24em;
+    }
+}
+@media (max-width: 520px) {
+    .taake-to.taake-annen {
+        grid-template-columns: 1fr;
+    }
+    .taake-annen figure {
+        height: 20em;
+    }
+}
+@media (max-height: 480px) {
+    .taake-annen figure {
+        height: 17em;
+    }
+    .taake-har .taake-rute {
+        width: 2.8em;
+        height: 2.8em;
     }
 }

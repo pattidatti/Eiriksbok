@@ -104,6 +104,7 @@ import { Blomsterspor } from './scene/blomsterspor';
 import { Smellring } from './scene/smell';
 import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { Byliv } from './scene/byliv';
+import { Vakter } from './scene/vakter';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
@@ -137,6 +138,7 @@ import { Sil, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { urolig } from './brukspill';
+import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
 import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
@@ -247,6 +249,8 @@ export class Spill {
      * du ser bildet og kan styre. */
     trygg = 0;
     private byliv: Byliv;
+    /** Folk i byen som går i utstyret du kan lage. */
+    readonly vakter: Vakter;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
@@ -377,6 +381,7 @@ export class Spill {
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
+        this.vakter = new Vakter(this.by.portene, bakke(0, 0));
         // Hvert lys koster på alt som tegnes, så svake maskiner får to, og lykta i hula er ett av dem.
         for (let i = 0; i < (hoy ? 5 : 1); i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
@@ -410,7 +415,12 @@ export class Spill {
             (t) => this.trykk(t),
             (x, y) => this.bygging.trykkI(x, y),
             () => !!this.bygging.valgt,
-            () => this.harMaal()
+            () => this.harMaal(),
+            (x, y, finger) => {
+                const v = truffet(this, x, y, finger);
+                if (v) this.sePaa(v);
+                return !!v;
+            }
         );
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
@@ -867,6 +877,12 @@ export class Spill {
         if (v) this.styring.slipp();
         this.tavle.sett({ vindu: v });
         lyd('klikk');
+    }
+    /** Den du ser nærmere på, i vinduet «annen». */
+    viser: Vist | null = null;
+    sePaa(v: Vist) {
+        this.viser = v;
+        this.vindu('annen');
     }
     /** Eleven ser seg i speilet, og de andre får se de nye klærne etterpå. */
     speil(ser: boolean) {
@@ -2505,6 +2521,7 @@ export class Spill {
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
             this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.dagen.emblaUte);
+            this.vakter.steg(dt, this.jeg, this.naa);
         }
         this.miljo(dt);
         this.vaer.steg(dt);
@@ -2816,6 +2833,7 @@ export class Spill {
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;
         if (!this.hule) b ??= this.funn.dyr.ri.bruk();
+        b ??= seBruk(this);
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         // Den som ligger nede, kan ikke gjøre noe før eleven våkner.
@@ -3110,7 +3128,10 @@ export class Spill {
         if (!this.hule)
             for (const b of this.beboere)
                 if (Math.hypot(b.f.x - x, b.f.z - z) < 120) this.folk.tegn(b.f);
-        if (!this.hule) this.byliv.tegn(this.folk, this.himmel.klokke);
+        if (!this.hule) {
+            this.byliv.tegn(this.folk, this.himmel.klokke);
+            this.vakter.tegn(this.folk);
+        }
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);

@@ -20,7 +20,6 @@ import {
     type Sekk,
     type Utstyr,
 } from './regler/ting';
-import type { Selv } from './scene/selvbilde';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
@@ -50,8 +49,9 @@ export const Trengs = ({
     </span>
 );
 const VENSTRE: Utstyrsplass[] = ['hjelm', 'klaer', 'skjold', 'sekk'],
-    HOYRE: Utstyrsplass[] = ['vaapen', 'oks', 'hakke'],
-    PLASSNAVN: Record<Utstyrsplass, string> = {
+    HOYRE: Utstyrsplass[] = ['vaapen', 'oks', 'hakke'];
+export const PLASSER = [...VENSTRE, ...HOYRE];
+const PLASSNAVN: Record<Utstyrsplass, string> = {
         hjelm: 'Hjelm',
         klaer: 'Klær',
         skjold: 'Skjold',
@@ -67,23 +67,19 @@ export const settnavn = (u: Utstyr) => {
     return n ? `Et helt sett i ${SETTNAVN[n]}` : '';
 };
 /** Figuren med plassene rundt. `kan` er plassene der du har alt som trengs til det neste. */
-export const Dukken = ({
+const Dukken = ({
     s,
     ikon,
-    den,
-    navn,
     valgt,
     velg,
-    kan = [],
+    kan,
 }: Felles & {
-    /** En annen enn deg selv. */
-    den?: Selv;
-    navn?: string;
     valgt: Utstyrsplass | null;
     velg: (k: Utstyrsplass) => void;
-    kan?: Utstyrsplass[];
+    kan: Utstyrsplass[];
 }) => {
-    const u = (den ?? s.sp).utstyr,
+    const [bak, settBak] = useState(false),
+        u = s.sp.utstyr,
         rad = (l: Utstyrsplass[]) => (
             <ul>
                 {l.map((k) => {
@@ -97,7 +93,10 @@ export const Dukken = ({
                                 aria-label={hva}
                                 aria-pressed={valgt === k}
                                 title={hva}
-                                onClick={() => velg(k)}
+                                onClick={() => {
+                                    velg(k);
+                                    settBak(k === 'sekk' && valgt !== k);
+                                }}
                             >
                                 <img src={ikon[`${k}${tom ? 1 : u[k]}`]} alt="" />
                                 {kan.includes(k) && <i className="kan" />}
@@ -110,7 +109,18 @@ export const Dukken = ({
     return (
         <div className="taake-dukke">
             {rad(VENSTRE)}
-            <Meg s={s} den={den} navn={navn} vis={valgt === 'sekk' ? 'rygg' : undefined} />
+            <button
+                type="button"
+                className="naken taake-figur"
+                aria-label={bak ? 'Se forfra' : 'Se bakfra'}
+                onClick={() => {
+                    settBak(!bak);
+                    lyd('klikk');
+                }}
+            >
+                <Meg s={s} vis={bak ? 'rygg' : undefined} />
+                <Tegn n="vri" />
+            </button>
             {rad(HOYRE)}
         </div>
     );
@@ -149,7 +159,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
     const [valgt, settValgt] = useState<Utstyrsplass | null>(null),
         { sp } = s,
         u = sp.utstyr,
-        kan = [...VENSTRE, ...HOYRE].filter((k) => {
+        kan = PLASSER.filter((k) => {
             const op = neste(u, k);
             return op && niva(sp, op.ferdighet) >= op.niva && harTil(sp.sekk, op, s.bankVed);
         }),

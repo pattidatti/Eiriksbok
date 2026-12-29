@@ -7,7 +7,7 @@ import type { Utstyr } from '../regler/ting';
 import { vask } from '../drakt/penn';
 import { felles, folkestoff } from './bygg';
 import { naarKlare, prove } from './forhaand';
-import { Folk, elevUtseende, nyFigur, pynt } from './figur';
+import { Folk, elevUtseende, nyFigur, pynt, type Utseende } from './figur';
 
 /** Figuren tegnes stor og langt unna, for ting tett på kameraet løses opp. */
 export const G = 9;
@@ -133,7 +133,8 @@ const ferdige = new Map<string, HTMLCanvasElement>(),
     BAK: (Vis | undefined)[] = ['kappe', 'sekk', 'rygg'];
 /** Det eleven ser på akkurat nå. `rygg` er bare for å se seg selv bakfra. */
 export type Vis = PaaSpor | 'rygg';
-export type Selv = { utseende: number; utstyr: Utstyr; paa?: number };
+/** `utseende` er tallet til en elev, eller fargene til en som bor i byen. */
+export type Selv = { utseende: number | Utseende; utstyr: Utstyr; paa?: number };
 /**
  * Eleven i piksler. Samme klær og utstyr gir det samme bildet uten å tegne på nytt. `vis` er det eleven
  * ser på akkurat nå, så figuren snur seg og viser det fram.
@@ -148,14 +149,22 @@ export const selvbilde = (
     const p = lesPaa(paa),
         svever = vis === 'vinge',
         bak = BAK.includes(vis),
-        nokkel = [utseende, ...Object.values(utstyr), paa ?? 0, svever, bak, b, h].join(),
+        nokkel = [
+            JSON.stringify(utseende),
+            ...Object.values(utstyr),
+            paa ?? 0,
+            svever,
+            bak,
+            b,
+            h,
+        ].join(),
         spart = ferdige.get(nokkel);
     if (spart) return spart;
     if (!erKlar(tegner)) return null;
     let bakken = 0,
         meter = 0;
     const { c, rute } = bildet(tegner, b, h, ({ k, folk }) => {
-        const f = nyFigur(elevUtseende(utseende));
+        const f = nyFigur(typeof utseende === 'number' ? elevUtseende(utseende) : utseende);
         pynt(f, paa);
         f.utstyr = utstyr;
         f.stor = G;

@@ -1,6 +1,7 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
 import { useState } from 'react';
+import { Annenvindu } from './annen';
 import { useSpill, useVelg } from './brukspill';
 import { Ferdbilde } from './drakt/ferdbilde';
 import { Trengs } from './dukke';
@@ -473,6 +474,8 @@ const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
             return <Speil s={s} />;
         case 'folk':
             return <Folkevindu s={s} />;
+        case 'annen':
+            return <Annenvindu {...f} key={s.viser?.navn} />;
     }
     return null;
 };

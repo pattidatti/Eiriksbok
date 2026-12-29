@@ -24,7 +24,15 @@ import {
     type Utgave,
 } from './stas';
 import { synes } from './syn';
-import { Utrustning, beinfarge, ermefarge, handfarge, hjelmen, iKamp } from './utrustning';
+import {
+    Utrustning,
+    beinfarge,
+    ermefarge,
+    handfarge,
+    hjelmen,
+    iKamp,
+    skjoldFramme,
+} from './utrustning';
 
 const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
@@ -88,6 +96,8 @@ export type Figur = {
     spiser: number;
     stor: number;
     holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'hammer' | 'kost' | null;
+    /** Holder vakt: skjoldet er på armen hele tida, og sverdet på ryggen. */
+    vakt?: boolean;
     /** Det figuren eier. Klær, våpen på ryggen og verktøy tegnes etter dette. */
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
@@ -1353,7 +1363,7 @@ export class Folk {
         m.luft = f.luft;
         m.lande = Math.max(0, m.lande - dt * 4.2);
         m.ut += ((f.svever > 0.3 ? 1 : 0) - m.ut) * Math.min(1, dt * 11);
-        m.skjold = klem(m.skjold + (iKamp(f) ? dt : -dt) * 6, 0, 1);
+        m.skjold = klem(m.skjold + (skjoldFramme(f) ? dt : -dt) * 6, 0, 1);
         f.spiser = Math.max(0, f.spiser - dt);
     }
     tegn(f: Figur) {
