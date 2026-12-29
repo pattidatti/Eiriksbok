@@ -272,21 +272,21 @@ VINGE = sammen(puls('rask', 50, 6, 40, (2,), .95, (0, 3)), arp('bratsj', '1 2 3 
 STYKKER['sveve'] = Stk(3, .575, drakt(
     dict(mel=A, ak=HA, kurve='7 7 7 7 7 7 7 7', fyll=satt('stryk', 40, 4, 55, 76)),
     # Første takt er bare sus, harpe og tilløpet. På neste ener er hele orkesteret der
-    bygg=dict(
+    bygg=dict(kbit=56,
         bunn=sammen(lop('harpe', 'G2', 1, 84, steg=.125, skala='G A B D E'), toner('storslag', (0, 3, [49], 30), (1, 5, [49], 88), (1, 5, [36], 96), (5, 5, [36], 84), (5, 4, [49], 54)),
                     toner('pauke', *[(.5 + i / 12, .4, 'D3', 34 + 9 * i) for i in range(6)], (1, 3, 'G2', 92), (3, 2, 'D3', 70), (5, 2, 'C3', 84), (7, 2, 'G2', 80)),
                     fra(1, arp('rask', '0 2 3 4 3 2', 62, heng=.5), arp('bratsj', '1 2 3 2 3 2', 54, heng=.5), bass('bass', 66), bass('cello', 58, 40))),
         tema=[('horn', -12, 92, 1.0), ('rask', 0, 66, 1.02), ('horn', 0, 58, 1.0)],
-        fyll=sammen(fra(1, satt('stryk', 52, 4, 55, 76), satt('kor', 42, 3, 60, 79)), toner('svusj', (.0, 3, [72], 80)),
+        fyll=sammen(fra(1, satt('stryk', 52, 4, 55, 76), satt('kor', 42, 3, 60, 79), satt('skjelv', 34, 3, 67, 84)), toner('svusj', (.0, 3, [72], 80)),
                     linje('trombone', '-:3 | B3:3 | C4:2 E4:1 | D4:2 C4:1 | B3:2 A3:1 | G3:2 C4:1 | D4:2 F#4:1 | G4:3', 58),
                     linje('floyte', '-:3 | -:1 D5:.25 E5:.25 F#5:.25 G5:.25 A5:.5 B5:.5 | G5:3 | -:1 A5:.25 B5:.25 C6:.25 D6:.25 F#5:1 | G5:3 | -:1 E5:.25 F#5:.25 G5:.25 A5:.25 C6:1 | B5:3 | D6:3', 56)),
         kurve='2-4 9 8 8 8-9 9 8 7-8'),
     # Det tredje spranget er det største
-    topp=dict(mel=TOPP, ak=HT,
+    topp=dict(mel=TOPP, ak=HT, kbit=56,
         bunn=sammen(arp('rask', '0 2 3 4 3 2', 66, heng=.5), arp('bratsj', '1 2 3 2 3 2', 56, heng=.5), arp('harpe', '0 2 3 4 5 6', 66), bass('bass', 70), bass('cello', 62, 40),
                     toner('storslag', (0, 3, [36], 70), (4 + .34, 3, [49], 40), (5, 6, [49], 104), (5, 5, [36], 104), (6, 4, [36], 90), (7, 6, [49], 92), (7, 5, [36], 100)),
                     toner('pauke', (0, 2, 'E2', 70), (2, 2, 'C3', 70), *[(4 + i / 12, .4, 'G2', 40 + 5 * i) for i in range(12)], (5, 3, 'Eb3', 100), (6, 3, 'F2', 96), (7, 1, 'G2', 104), (7.34, 1, 'D3', 80), (7.67, 1, 'G2', 90))),
-        tema=[('horn', -12, 98, 1.0), ('rask', 0, 76, 1.02), ('fiolin', 0, 62, 1.02), ('trompet', -12, 66, 1.0)],
+        tema=[('horn', -12, 98, 1.0), ('rask', 0, 76, 1.02), ('fiolin', 0, 62, 1.02), ('trompet', -12, 66, 1.0), ('oh', 0, 84, 1.03)],
         fyll=sammen(satt('stryk', 58, 4, 55, 79), satt('kor', 54, 4, 58, 82), linje('trombone', 'E3:3 | G3:3 | E3:2 G3:1 | F#3:3 | E3:3 | Eb4:3 | F4:3 | G4:3', 70),
                     lop('klang', 'D5', .67, 60, steg=.25, skala='G A B C D E', til=5), linje('floyte', '-:3 | -:3 | -:3 | -:1 A5:.25 B5:.25 C6:.25 D6:.25 E6:.25 F#6:.25 G6:.5 | -:3 | Bb5:1 G5:1 Bb5:1 | C6:3 | D6:3', 60)),
         kurve='6 7 7 6 6-8 9 9 9'),
@@ -492,7 +492,7 @@ def lag_stykke(navn, st):
         for h, x in b.items():
             mono = h in ('tema', 'svar')
             fil = UT / 'musikk' / f'{navn}-{d}-{h}.mp3'
-            skriv(fil, x.mean(1, keepdims=True) if mono else x, 32 if mono else st.kbit)
+            skriv(fil, x.mean(1, keepdims=True) if mono else x, 32 if mono else st.deler[d].get('kbit', st.kbit))
             kb += fil.stat().st_size / 1024
         print(f'{navn:6} {d:7} {lufs(alt):6.1f} LUFS  topp {20 * np.log10(np.abs(sum(b.values())).max()):5.1f} dB  senket {20 * np.log10(ned):4.1f}  ', ' '.join(f'{h} {db(x):.0f}' for h, x in b.items()))
     print(f'{navn:6} {len(biter)} biter à {8 * st.takt * st.slag:.1f} s, {kb:.0f} kB')

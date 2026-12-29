@@ -191,7 +191,14 @@ const synlig = () => {
     if (document.hidden) void ac.suspend().catch(() => {});
     else if (!av) void ac.resume().catch(() => {});
 };
+/** Nettleseren slipper først til lyd når fingeren har sluppet skjermen. Musa teller med en gang. */
+const SLIPP = ['pointerup', 'click', 'keyup'] as const;
+const vaakn = () => startLyd();
 export const startLyd = () => {
+    if (!ac && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+        for (const n of SLIPP) window.addEventListener(n, vaakn, true);
+        return;
+    }
     if (ac) {
         if (!av && !document.hidden && ac.state !== 'running') void ac.resume().catch(() => {});
         return;
@@ -202,6 +209,7 @@ export const startLyd = () => {
         return;
     }
     const a = ac;
+    for (const n of SLIPP) window.addEventListener(n, vaakn, true);
     startet = a.currentTime;
     alt = a.createGain();
     alt.gain.value = av ? 0 : 1;
@@ -235,6 +243,7 @@ export const demp = (v: boolean) => {
 };
 export const stoppLyd = () => {
     document.removeEventListener('visibilitychange', synlig);
+    for (const n of SLIPP) window.removeEventListener(n, vaakn, true);
     void ac?.close().catch(() => {});
     ac = null;
     filer = {};
