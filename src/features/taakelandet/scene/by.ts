@@ -942,8 +942,12 @@ export class By {
                 plasser.filter((p) => p.m === 'hagetre')
             ),
         ];
-        const skiltene = this.settMesh(lagSkilt(this.skilt, this.veiviser), 0, 0, 0);
+        const { g: skiltform, uten } = lagSkilt(this.skilt, this.veiviser),
+            skiltene = this.settMesh(skiltform, 0, 0, 0);
         skiltene.receiveShadow = false;
+        // Bare stolper og plater kaster skygge. Bildene ligger inntil platen, så skyggen blir den samme.
+        skiltene.onBeforeShadow = () => skiltform.setDrawRange(0, uten);
+        skiltene.onAfterShadow = () => skiltform.setDrawRange(0, Infinity);
         this.skiltene = skiltene;
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
         til.add(gater);

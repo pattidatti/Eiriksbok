@@ -55,14 +55,22 @@ export const formene = (vei: string) => {
     }
     return ut;
 };
-/** Skiva med bildet på. Midten er i (0, 0, 0). `flat` er nok på baksiden, og når bildet er lite. */
-const skive = (b: Bygg, id: Bystedid, bak = true, flat = !kvalitet.hoy) => {
-    const q = bysted(id)!,
-        n = flat ? 16 : 28;
-    // Platen er malt, og kanten er av messing.
-    b.legg(new T.CylinderGeometry(RADIUS, RADIUS, 0.12, n), `*${q.farge}`, 0, 0, 0, Math.PI / 2);
+/** Platen under bildet: malt, med en kant av messing. Midten er i (0, 0, 0). */
+const plate = (b: Bygg, id: Bystedid) => {
+    const n = kvalitet.hoy ? 28 : 16;
+    b.legg(
+        new T.CylinderGeometry(RADIUS, RADIUS, 0.12, n),
+        `*${bysted(id)!.farge}`,
+        0,
+        0,
+        0,
+        Math.PI / 2
+    );
     ring(b, RADIUS, 0.075, GULL, Math.PI * 2, n, 0, 0, 0);
-    for (const [vei, farge, lag] of SKILTTEGN[q.skilt])
+};
+/** Bildet på platen. `flat` er nok på baksiden, og når bildet er lite. */
+const bilde = (b: Bygg, id: Bystedid, bak = true, flat = !kvalitet.hoy) => {
+    for (const [vei, farge, lag] of SKILTTEGN[bysted(id)!.skilt])
         for (const f of formene(vei))
             for (const s of bak ? [1, -1] : [1]) {
                 const tykk = !flat && s === 1;
@@ -92,10 +100,11 @@ const relieff = (f: T.Shape) => {
     return uten;
 };
 /** Veiskiltet på torget: en stolpe med piler som peker rett mot stedene, med det samme bildet som på skiltet der. */
-const lagVeiviser = (b: Bygg, v: Veiviser, plasser: Skiltplass[]) => {
+const lagVeiviser = (b: Bygg, bilder: Bygg, v: Veiviser, plasser: Skiltplass[]) => {
     const l = v.til.flatMap((id) => plasser.find((q) => q.id === id) ?? []),
         topp = 1.75 + l.length * 0.47,
-        q = ny();
+        q = ny(),
+        alle = ny();
     stang(q, [0, -0.3, 0], [0, topp + 0.1, 0], 0.15, 0.11, TRE, 9);
     for (let i = 0; i < 6; i++)
         ball(
@@ -128,7 +137,10 @@ const lagVeiviser = (b: Bygg, v: Veiviser, plasser: Skiltplass[]) => {
     l.forEach((p, i) => {
         const pil = ny(),
             form = new T.Shape(),
-            skilt = ny();
+            skilt = ny(),
+            sider = ny(),
+            y = topp - 0.24 - i * 0.47,
+            r = Math.atan2(p.x - v.x, p.z - v.z) - Math.PI / 2;
         form.moveTo(-0.34, -0.2);
         form.lineTo(1.02, -0.2);
         form.lineTo(1.36, 0);
@@ -142,24 +154,34 @@ const lagVeiviser = (b: Bygg, v: Veiviser, plasser: Skiltplass[]) => {
             0,
             -0.045
         );
-        skive(skilt, p.id, false, true);
+        skilt.legg(new T.CircleGeometry(RADIUS * 1.09, 16), GULL, 0, 0, 0.03);
+        skilt.legg(new T.CircleGeometry(RADIUS * 0.96, 16), `*${bysted(p.id)!.farge}`, 0, 0, 0.05);
+        bilde(skilt, p.id, false, true);
         // Ett bilde på hver side av planken.
-        for (const v of [0, Math.PI]) pil.del(skilt, 0.62, 0, v ? -0.05 : 0.05, v, 0.27);
-        q.del(pil, 0, topp - 0.24 - i * 0.47, 0, Math.atan2(p.x - v.x, p.z - v.z) - Math.PI / 2);
+        for (const k of [0, Math.PI]) sider.del(skilt, 0.62, 0, k ? -0.05 : 0.05, k, 0.27);
+        q.del(pil, 0, y, 0, r);
+        alle.del(sider, 0, y, 0, r);
     });
+    bilder.del(alle, v.x, v.y, v.z);
     b.del(q, v.x, v.y, v.z);
 };
-/** Alle skiltene som én modell, i landets egne mål. */
+/** Alle skiltene som én modell, i landets egne mål. Bildene ligger sist, etter de `uten` første punktene. */
 export const lagSkilt = (plasser: Skiltplass[], veiviser?: Veiviser) => {
     fro(412);
-    const b = ny();
+    const b = ny(),
+        bilder = ny();
     for (const p of plasser) {
         const q = ny(),
             d = p.slag === 'stolpe' ? (p.side ?? 1) * ARM : 0,
             s = ny();
-        // Skiltene på taket har mønet bak seg.
-        skive(s, p.id, p.slag !== 'tak');
+        plate(s, p.id);
         q.del(s, d, p.h, 0);
+        // Skiltene på taket har mønet bak seg.
+        const m = ny(),
+            n = ny();
+        bilde(m, p.id, p.slag !== 'tak');
+        n.del(m, d, p.h, 0);
+        bilder.del(n, p.x, p.y, p.z, p.r);
         if (p.slag === 'stolpe') {
             const topp = p.h + RADIUS + 0.42;
             stang(q, [0, -0.2, 0], [0, topp + 0.25, 0], 0.13, 0.1, TRE, 8);
@@ -209,7 +231,9 @@ export const lagSkilt = (plasser: Skiltplass[], veiviser?: Veiviser) => {
                 stang(q, [k, p.h - 0.7, -0.05], [k, p.h - 0.35, -0.75], 0.05, 0.05, TRE, 6);
         b.del(q, p.x, p.y, p.z, p.r);
     }
-    if (veiviser) lagVeiviser(b, veiviser, plasser);
+    if (veiviser) lagVeiviser(b, bilder, veiviser, plasser);
+    const uten = b.punkter;
+    b.del(bilder);
     const g = b.geo(0.12),
         { color, tint } = g.attributes;
     // Malingen er klarere enn alt rundt, så bildet kan leses tvers over torget.
@@ -219,7 +243,7 @@ export const lagSkilt = (plasser: Skiltplass[], veiviser?: Veiviser) => {
                 i,
                 ...([color.getX(i), color.getY(i), color.getZ(i)].map((c) => c * KLAR) as V3)
             );
-    return g;
+    return { g, uten };
 };
 /** Rett over skiva. Der står navnet. */
 export const overSkiltet = (p: Skiltplass) => {
