@@ -13,6 +13,7 @@ import { Ildsted } from './ild';
 import { Klynge, type Plass } from './klynge';
 import { fjernKroner, settKroner } from './kroner';
 import { Toystoff } from './toystoff';
+import { VERKSTED, VINGEN, iVerkstedet, verksted } from './falk';
 import { vakttre } from './traer';
 
 const TOMMER = ['#a8744a', '#8f5f3c', '#bb8656', '#7d5236'],
@@ -131,6 +132,9 @@ const BART: [number, number, number][] = [
     [TELT.x, TELT.z, 1.9],
     [(BAAL.x + TELT.x) / 2, (BAAL.z + TELT.z) / 2, 1.6],
     [VETE.x, VETE.z, 1.5],
+    [VERKSTED.x, VERKSTED.z - 1.5, 1.9],
+    [VERKSTED.x, VERKSTED.z + 1.5, 1.9],
+    [VERKSTED.x + 4, VERKSTED.z, 1.7],
 ];
 /** Her er gresset høyt og fullt av blomster: på begge sider av deg når du begynner, men ikke i veien. */
 export const blomsterkant = (x: number, z: number) => {
@@ -176,6 +180,7 @@ export class Utkikk {
                 { m: 'ved', x: 36.4, z: 318, r: 0.45, s: 0.8 },
                 { m: 'sekker', x: 38.6, z: 310.6, r: -0.7, s: 0.9 },
                 { m: 'kasse', x: 35.6, z: 315.9, r: 0.5, s: 0.9 },
+                { m: 'verksted', ...VERKSTED },
             ];
         for (const [x, z] of [
             [33.7, 313.2],
@@ -196,7 +201,7 @@ export class Utkikk {
         this.g = new Klynge(
             til,
             mat,
-            { ...modeller, vete, tramp, sittestokk },
+            { ...modeller, vete, tramp, sittestokk, verksted },
             ting.map((p) => ({ ...p, y: bakke(p.x, p.z) }))
         );
         const toy = new Toystoff(),
@@ -235,6 +240,13 @@ export class Utkikk {
             boks(38.6, 310.6, 0.7, 0.45, 0.6, -0.7),
             boks(35.6, 315.9, 0.4, 0.4, 0.75, 0.5),
             boks(TRE.x, TRE.z, 0.7, 0.7, 4),
+            // Bakveggen og benken til Falk, og stolpene foran.
+            boks(iVerkstedet(0, -1.05).x, VERKSTED.z, 2.7, 0.4, 2.3, VERKSTED.r),
+            ...[-2.7, 2.7].map((x) => {
+                const p = iVerkstedet(x, 1.35);
+                return boks(p.x, p.z, 0.14, 0.14, 3);
+            }),
+            boks(VINGEN.x, VINGEN.z, 1.25, 0.65, 1.2, VINGEN.r),
         ];
         // Treet har en enkel utgave til når du ser det fra landet nedenfor.
         const tre = { m: 'tre', ...TRE, y: bakke(TRE.x, TRE.z) - 0.1 };

@@ -7,7 +7,7 @@ import { Livstrek } from '../drakt/blekk';
 import { Oppdragsbilde } from '../drakt/oppdragsbilde';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal } from '../maalene';
-import { EVENTYRET, type Mester } from '../regler/prover';
+import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
 import { harFaatt, maksLiv } from '../regler/spiller';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
@@ -230,7 +230,7 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                             onClick={() => {
                                 if (x.o) return s.samfunn.taOppdrag(x.o);
                                 if (x.hos) return s.mestrene.folg(x.hos);
-                                s.sp.gjort.folger = EVENTYRET;
+                                s.sp.gjort.folger = x.id === 'vinge' ? VINGEN : EVENTYRET;
                                 s.samfunn.folgEventyret();
                             }}
                         >

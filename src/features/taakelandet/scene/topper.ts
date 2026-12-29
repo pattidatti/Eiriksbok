@@ -199,7 +199,8 @@ export class Toppene {
     tegn(d: Deler, soyler: [x: number, y: number, z: number, h: number][]) {
         const t = felles.tid.value,
             j = this.s.jeg,
-            svever = this.s.kropp.modus === 'sveve';
+            svever = this.s.kropp.modus === 'sveve',
+            vinge = this.s.kropp.harVinge && !this.s.falk.laaner;
         for (const m of [this.stang, this.vimpel, this.ring]) m.tom();
         for (const q of this.liste) {
             const { x, y, z } = q.t,
@@ -220,6 +221,8 @@ export class Toppene {
             );
             if (u < 1 && q.d < 260)
                 d.gloen(x, y + 1.1, z, 1.6 + 0.4 * Math.sin(t * 2), NESTE, 0.55);
+            // Vinden og ringene ser du først når du har noe å fange dem med.
+            if (!vinge) continue;
             for (const w of q.vind)
                 if (Math.hypot(w.x - j.x, w.z - j.z) < 260)
                     soyler.push([w.x, w.y, w.z, w.topp - w.y]);

@@ -1676,7 +1676,7 @@ export class Funnene {
                         );
                     }
             }
-            if (d < 300)
+            if (d < 300 && s.kropp.harVinge)
                 for (const [x0, z0, , topp] of a.mal.vind) {
                     const [x, , z] = this.punkt(a, [x0, 0, z0]);
                     soyler.push([x, f.y, z, topp]);
@@ -1900,7 +1900,7 @@ export class Funnene {
                 }
                 break;
             case 'varde':
-                if (this.harFro(a))
+                if (this.harFro(a) && this.s.kropp.harVinge)
                     g.punkter.forEach(([x, y, z], i) => {
                         if (i < g.trinn || (a.d > 120 && !g.trinn)) return;
                         const n = g.punkter[Math.min(5, i + 1)],

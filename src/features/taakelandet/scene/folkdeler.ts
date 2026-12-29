@@ -806,10 +806,10 @@ const kost = () => {
     );
     return ring(b, 0.052, 0.016, '#c8503a', Math.PI * 2, 9, 0, 0, 0.8);
 };
-/** Glidevingen: seil av tøy over et ribbet stativ. Hendene holder i bøylen under. */
-const vinge = () => {
-    const b = ny();
-    const V = 1.95;
+/** Halve vingespennet. */
+const V = 1.95;
+/** Duken på glidevingen: silke i felt, med gult der ribbene går. */
+export const vingeduk = (b: Bygg) =>
     toy(
         b,
         18,
@@ -843,7 +843,8 @@ const vinge = () => {
             ][Math.min(8, felt)];
         }
     );
-    // Forkanten, ribbene og bøylen.
+/** Ramma: forkanten, ribbene og bøylen du holder i. */
+export const vingeramme = (b: Bygg) => {
     for (const s of [-1, 1]) {
         slange(
             b,
@@ -877,7 +878,6 @@ const vinge = () => {
         stang(b, [s * 0.3, 0.02, 0.06], [s * 0.42, 0.44, 0.3], 0.017, 0.017, TREV, 5);
         stang(b, [s * 0.3, 0.02, 0.06], [s * 0.36, 0.44, -0.3], 0.017, 0.017, TREV, 5);
         stang(b, [s * 0.3, 0.02, 0.06], [s * V * 0.7, 0.29, 0.2], 0.007, 0.007, LIN, 3);
-        lokk(b, 0.05, 0.22, '#e0523f', s * V, 0.08, 0.02, -1.9, s * 0.4);
     }
     slange(
         b,
@@ -894,6 +894,48 @@ const vinge = () => {
     );
     return stang(b, [-0.34, 0.02, 0.06], [0.34, 0.02, 0.06], 0.022, 0.022, LAER2);
 };
+/** Ei ørnefjær: hvit, med mørk spiss. Den peker oppover fra (x, y, z) før den blir dreid. */
+export const ornefjaer = (
+    b: Bygg,
+    l: number,
+    x: number,
+    y: number,
+    z: number,
+    rx = 0,
+    ry = 0,
+    rz = 0
+) =>
+    lokk(
+        b,
+        l * 0.16,
+        l,
+        (a, h, c) => (Math.hypot(a - x, h - y, c - z) > l * 0.6 ? '#4a3a34' : '#fbf6ea'),
+        x,
+        y,
+        z,
+        rx,
+        ry,
+        rz,
+        [0.2, 1, 1]
+    );
+/** Fjærene ytterst på hver vinge, spredt som fingre. */
+export const vingefjaer = (b: Bygg) => {
+    for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++)
+            ornefjaer(
+                b,
+                0.46 - i * 0.05,
+                s * (V - 0.06 - i * 0.05),
+                0.09,
+                0.02 - i * 0.12,
+                0,
+                s * (0.2 + i * 0.32),
+                -s * 1.35
+            );
+    return b;
+};
+/** Glidevingen. Hendene holder i bøylen under. */
+const vinge = () => vingefjaer(vingeramme(vingeduk(ny())));
 /** Et enkelt lite menneske til lang avstand. */
 const fjern = () => {
     const b = ny();

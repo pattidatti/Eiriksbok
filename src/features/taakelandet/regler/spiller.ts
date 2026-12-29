@@ -102,6 +102,9 @@ export type Sted =
     /** En av mestrene i byen, med rollen etter kolonet. */
     | `mester:${string}`
     | 'vinge'
+    /** Et ørnereir du ikke har vært ved, og en topp du ikke har tatt. */
+    | 'reir'
+    | 'topp'
     | 'stall'
     | 'tre'
     | 'ledig'
@@ -196,10 +199,12 @@ export const MAAL: Maal[] = [
     // Resten av landet.
     til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),
-    til('vinge', 'Bygg en glidevinge hos Falk', 'vinge', 'vinge', 1, 'vinge'),
+    til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
     til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
     til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15, 'rart'),
+    // Vingen tar uker å bygge, så den står aldri i veien for det andre. Se `vingemaal` i vinge.ts.
+    til('vinge', 'Bygg en glidevinge med Falk', 'vinge', 'vinge', 1, 'vinge'),
 ];
 export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
 /** Det som er nytt i historien siden de første spilte. Den som er forbi det, skal ikke sendes tilbake. */

@@ -31,6 +31,7 @@ export type Vindu =
     | 'flytt'
     | 'folk'
     | 'stall'
+    | 'falk'
     | 'annen';
 export type Melding = {
     id: number;

@@ -8,7 +8,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { GANGFART, type Dyreevne } from './regler/ridedyr';
-import { gjor, niva } from './regler/spiller';
+import { gjor, maksLiv, niva } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
 import type { Spill } from './spill';
@@ -113,8 +113,9 @@ export class Kropp {
         this.lukket = true;
         lyd('puff', 0.4);
     }
+    /** Har du en vinge? På prøveturen låner du den av Falk. */
     get harVinge() {
-        return !!this.s.sp.gjort.vinge;
+        return !!this.s.sp.gjort.vinge || this.s.falk.laaner;
     }
     /** Hoppknappen. Hva den gjør, kommer an på hvor du er. */
     hopp() {
@@ -346,8 +347,8 @@ export class Kropp {
             // Hold inne for å hoppe høyere.
             const lett = this.vy > 0 && this.hoppet && s.styring.holdHopp ? 0.62 : 1;
             this.vy = Math.max(
-                // Stjernehjorten daler ned.
-                this.ritt?.evne === 'svever' ? -4.2 : -34,
+                // Stjernehjorten daler ned, og Stormfuglen slipper deg ikke rett i bakken.
+                this.ritt?.evne === 'svever' ? -4.2 : this.daler ? -7 : -34,
                 this.vy - TYNGDE * lett * dt
             );
             if (this.vilHoppe > 0 && this.sidenBakke < 0.11 && !this.hoppet)
@@ -360,9 +361,20 @@ export class Kropp {
                 this.modus = 'svom';
                 this.vy = 0;
                 this.fallFra = j.y;
+                this.daler = false;
             } else if (this.vy <= 0 && j.y <= under) this.land(under);
         }
         this.vegg(dt, q, stengt);
+    }
+    private daler = false;
+    /** Slipper taket høyt oppe. Med vinge svever du. Uten daler du ned, som ei fjær. */
+    slippLos() {
+        if (this.harVinge) return this.svev();
+        this.modus = 'luft';
+        this.vy = 0;
+        this.fallFra = this.s.jeg.y;
+        this.daler = true;
+        this.sidenBakke = 0.2;
     }
     private get spranget() {
         return HOPP * (this.ritt?.spenst ?? 1) * (kan(this.s.sp, 'hoyhopp') ? 1.22 : 1);
@@ -401,7 +413,7 @@ export class Kropp {
         this.modus = 'gaa';
         this.vy = 0;
         this.blaast = 0;
-        this.lukket = false;
+        this.lukket = this.daler = false;
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
         if (this.stuper) {
             this.stuper = false;
@@ -426,9 +438,11 @@ export class Kropp {
         // Noen dyr lander mykt, samme hvor høyt dere falt.
         const myk = this.ritt?.evne === 'myk' || this.ritt?.evne === 'svever';
         if (fall > taaler && fart > 17 && !myk) {
-            const u = s.usaarbar;
+            // Et fall alene slår deg aldri ut. Fra en topp er det alltid en vei ned, også uten vinge.
+            const u = s.usaarbar,
+                n = Math.min(maksLiv(s.sp) * 0.75, 6 + (fall - taaler) * 3.4, s.sp.liv - 1);
             s.usaarbar = 0;
-            s.skadet(Math.min(70, 6 + (fall - taaler) * 3.4), j.x, j.z, 0);
+            if (n >= 1) s.skadet(n, j.x, j.z, 0);
             s.usaarbar = Math.max(u, s.usaarbar);
         }
         this.fallFra = y;
@@ -686,7 +700,10 @@ export class Kropp {
         this.takk -= dt;
         const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1),
             opp = sprang ? 1 : q.opp;
-        if (!sprang) this.bruk((q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * dt);
+        if (!sprang)
+            this.bruk(
+                (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * (kan(s.sp, 'godtgrep') ? 0.7 : 1) * dt
+            );
         if (this.slapp) return this.slipp();
         const y0 = j.y,
             v = s.hoyder.naer(j, 0.35 + 0.28, j.y + 0.02);
@@ -745,7 +762,7 @@ export class Kropp {
         this.sidenBakke = 0.2;
         const steg = Math.abs(j.y - y0);
         j.fase += steg * 3.2 + (q.l > 0.2 && steg < 0.004 ? dt * 5 : 0);
-        if (j.y > y0) this.klatret += j.y - y0;
+        this.ovd(j.x, j.y, j.z, y0);
         if (this.klatret > 3) {
             this.klatret -= 3;
             s.gaXpStille('klatre', 3);
@@ -753,6 +770,18 @@ export class Kropp {
             s.stov(j.x, j.y, j.z, 2);
         }
     }
+    /**
+     * Du øver bare når du kommer høyere enn du har vært her før. Opp og ned i den samme veggen gir ingenting, så
+     * den som vil bli god, må finne nye berg.
+     */
+    private ovd(x: number, y: number, z: number, y0: number) {
+        const k = `${Math.round(x / 24)},${Math.round(z / 24)}${this.s.hule ? 'h' : ''}`,
+            hoyest = this.vaert.get(k) ?? -1e9;
+        if (y <= hoyest) return;
+        this.klatret += Math.max(0, y - Math.max(y0, hoyest));
+        this.vaert.set(k, y);
+    }
+    private vaert = new Map<string, number>();
     private sveve(dt: number, q: { l: number; x: number; z: number; kropp: number }) {
         const s = this.s,
             j = s.jeg,
@@ -779,7 +808,7 @@ export class Kropp {
                 this.stupt
             ),
             f = Math.min(1, dt * 1.9);
-        const vind = ned ? null : s.apning.medvind(fart);
+        const vind = ned ? null : (s.falk.medvind(fart) ?? s.apning.medvind(fart));
         if (vind) this.styrMot(vind.r, dt, q.l);
         this.v.x += (Math.sin(j.r) * fart + (vind ? Math.sin(vind.r) * 3 : 0) - this.v.x) * f;
         this.v.z += (Math.cos(j.r) * fart + (vind ? Math.cos(vind.r) * 3 : 0) - this.v.z) * f;

@@ -187,7 +187,7 @@ export class Samfunn {
             // Å klatre høyt lønner seg: herfra ser du nye deler av landet.
             this.utsikt += nytt;
             if (s.kropp.modus === 'gaa') {
-                if (this.utsikt >= 60 && j.y > 45 && s.sp.gjort.vinge) {
+                if (this.utsikt >= 60 && j.y > 45) {
                     lyd('fro');
                     s.tavle.si('For en utsikt! Kartet ditt ble større.', 'god');
                 }
@@ -581,7 +581,7 @@ export class Samfunn {
             a = s.nett?.andre.liste.get(id);
         if (s.hule) return 'Du må ut av hula først.';
         if (!a) return 'Nede i en hule.';
-        if (!s.sp.gjort.vinge) return 'Åpne kista di først.';
+        if (!s.sp.gjort.iland) return 'Først må du over til fastlandet.';
         if (landsdel(a.x, a.z) !== 'dal') return 'Langt unna. Dit må du gå selv.';
         if (landsdel(j.x, j.z) !== 'dal') return 'Gå tilbake til Dalen først.';
         if (Math.hypot(a.x - j.x, a.z - j.z) < 25) return 'Rett ved deg.';

@@ -1,8 +1,9 @@
 // Selve spillet: binder sammen reglene, scenen og styringen.
 
 import * as T from 'three';
-import { Apning, ENGA, VINGEKISTE } from './apning';
+import { Apning, ENGA } from './apning';
 import { Baatturen } from './hendelser/baatturen';
+import { Falk } from './hendelser/falk';
 import { Temming } from './hendelser/temming';
 import { Dagen } from './dagen';
 import { Mestrene } from './mestrene';
@@ -230,6 +231,7 @@ export class Spill {
     readonly baatturen: Baatturen;
     /** De ville dyrene som kan temmes. */
     readonly temming: Temming;
+    readonly falk: Falk;
     readonly dagen: Dagen;
     readonly mestrene: Mestrene;
     readonly gardene: Gardene;
@@ -395,12 +397,13 @@ export class Spill {
         this.apning = new Apning(this);
         this.baatturen = new Baatturen(this);
         this.temming = new Temming(this);
+        this.falk = new Falk(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
         this.blomsterspor = new Blomsterspor(this);
         this.isflak = new Isflak(this);
-        for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
+        for (const k of [{ x: 22.4, z: 306.9 }, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
         this.villmark = new Villmark(this);
@@ -1833,7 +1836,8 @@ export class Spill {
         // De når deg ikke når du står høyt over dem.
         if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
-            s = Math.max(1, Math.round(n * (1 - vernAv(this.sp.utstyr))));
+            som = kan(this.sp, 'sterksom') ? 0.92 : 1,
+            s = Math.max(1, Math.round(n * (1 - vernAv(this.sp.utstyr)) * som));
         this.sp.liv -= s;
         this.usaarbar = 0.55;
         this.skadetid = 0;
@@ -2611,6 +2615,7 @@ export class Spill {
         this.apning.steg(dt);
         this.baatturen.steg(dt);
         this.temming.steg(dt);
+        this.falk.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
         this.malmsyn(dt);
@@ -2717,7 +2722,8 @@ export class Spill {
                     );
             const kos = this.himmel.iHus && this.bygging.hjemme && kan(this.sp, 'hjemmekos');
             if (trygt || baal || kos) this.sp.liv += 9 * dt;
-            else if (this.skadetid > 7) this.sp.liv += 0.9 * dt;
+            else if (this.skadetid > (kan(this.sp, 'varmeklaer') ? 5 : 7))
+                this.sp.liv += (kan(this.sp, 'varmeklaer') ? 2.2 : 0.9) * dt;
             this.sp.liv = Math.min(maks, this.sp.liv);
         } else this.metthet = 0;
         if (Math.ceil(this.sp.liv) !== for_) this.tavle.endret();
@@ -2937,6 +2943,7 @@ export class Spill {
             // Kister, folk og dører først. Småting langs veien etterpå, og bålet aller sist.
             b =
                 this.temming.bruk() ??
+                this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.villmark.folkebruk() ??
                 this.funn.bruk() ??
@@ -3272,6 +3279,7 @@ export class Spill {
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.staldyr.tegn(dt);
         if (!this.hule) this.temming.tegn();
+        if (!this.hule) this.falk.tegn();
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
         this.baatturen.tegn();
