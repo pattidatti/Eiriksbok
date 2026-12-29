@@ -1178,6 +1178,8 @@ export class Spill {
         this.tavle.endret();
     }
     private metthet = 0;
+    /** Livet til kjempa sist vi så etter. */
+    private sjefsliv = 1e9;
     /** Maten du nettopp spiste, virker fortsatt. */
     get spiser() {
         return this.metthet > 0;
@@ -1691,6 +1693,7 @@ export class Spill {
         this.kamera.vipp = 0.3;
         this.kamera.avstand = 7.4;
         this.tavle.sett({ rom: 0, sjef: null });
+        this.sjefsliv = 1e9;
         if (flytt) {
             this.flyttTil(ut.x + Math.sin(ut.r) * 5, ut.z + Math.cos(ut.r) * 5, ut.r);
             this.varm();
@@ -2113,6 +2116,13 @@ export class Spill {
             if (!sted && n > (this.sp.gjort.rom ?? 0)) this.sp.gjort.rom = n;
             const k = this.fiender.liste.find((q2) => q2.dyr === 'kjempe' && q2.t !== 'dod');
             this.kamera.ekstra = k && n === innerst ? 4.5 : 0;
+            // Går du ut av salen, legger kjempa seg til å hvile. Det må eleven få vite.
+            if (k && this.sjefsliv < k.maks * 0.85 && k.liv === k.maks)
+                this.tavle.si(
+                    `${sjefsnavn} hvilte og fikk livet tilbake. Bli i salen til kampen er over.`,
+                    'varsel'
+                );
+            this.sjefsliv = k ? k.liv : 1e9;
             if (k && n === innerst)
                 this.tavle.sett({
                     sjef: {
