@@ -213,6 +213,9 @@ export class Spill {
     naa = 0;
     nede = 0;
     usaarbar = 0;
+    /** Sekunder igjen ingen kan se deg eller skade deg etter at du kom til et nytt sted. Tida går bare når
+     * du ser bildet og kan styre. */
+    trygg = 0;
     private byliv: Byliv;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
@@ -473,6 +476,10 @@ export class Spill {
     get farten() {
         return this.nede > 0 ? 0 : Math.hypot(this.kropp.v.x, this.kropp.v.z);
     }
+    /** Hvor mye du høres. Den som hakker i stein og tre, bråker like mye som den som løper. */
+    get braak() {
+        return this.jeg.slag >= 0 && this.slagpaa === 'ting' ? 6 : this.farten;
+    }
     get fartsretning() {
         return Math.atan2(this.kropp.v.x, this.kropp.v.z);
     }
@@ -665,6 +672,7 @@ export class Spill {
         j.r = j.vilR = r;
         this.front.sett(r);
         this.kropp.stopp();
+        this.trygg = 1.5;
         this.kamera.vend = r;
         if (!this.hule) this.kamera.vipp = UTE.vipp;
         this.kamera.hopp();
@@ -917,9 +925,11 @@ export class Spill {
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
             const d = Math.hypot(k.x - j.x, k.z - j.z) - ARTER[k.dyr].r,
-                a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z)));
-            if (d > 3.4 || (a > 1.9 && d > 1.4)) continue;
-            const q = d + a * 0.9;
+                a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z))),
+                // En som er våken og kan nå deg, går alltid foran krystaller og trær, også når den står bak deg.
+                vaaken = !k.sover && k.t !== 'ro';
+            if (d > 3.4 || (!vaaken && a > 1.9 && d > 1.4)) continue;
+            const q = d + a * 0.9 + (vaaken ? 0 : 3);
             if (q < best) {
                 best = q;
                 fiende = k;
@@ -1053,7 +1063,10 @@ export class Spill {
                 tung || vaaken ? 'stort' : 'skade',
                 tung ? 1.35 : 1
             );
-            if (sov) this.tall.vis('Overrumplet!', k.x, y + a.r + 1, k.z, 'ord', 1.6, 1.6);
+            if (sov) {
+                gjor(this.sp, 'overrumplet');
+                this.tall.vis('Overrumplet!', k.x, y + a.r + 1, k.z, 'ord', 1.6, 1.6);
+            }
             this.effekter.sprut(k.x, y, k.z, tung ? 18 : 9, ['#ffffff', '#ffd23f', '#ff5d73'], {
                 fart: tung ? 5 : 3,
                 opp: 4,
@@ -1522,7 +1535,7 @@ export class Spill {
     private malmtid = 0;
     private felletid = -9;
     skadet(n: number, fx: number, fz: number, dytt: number) {
-        if (this.usaarbar > 0 || this.nede > 0) return;
+        if (this.usaarbar > 0 || this.trygg > 0 || this.nede > 0) return;
         // De når deg ikke når du står høyt over dem.
         if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
@@ -2170,6 +2183,10 @@ export class Spill {
         this.styring.les(this.kropp.modus === 'klatre');
         this.front.steg(dt0, this.styring, this.kamera, j, this.kropp.modus);
         this.usaarbar = Math.max(0, this.usaarbar - dt);
+        if (this.trygg > 0) {
+            if (!this.styring.sperret && !this.kamera.flyr && this.nede <= 0) this.trygg -= dt0;
+            this.usaarbar = Math.max(this.usaarbar, 0.7);
+        }
         this.siden += dt;
         this.skadetid += dt;
         if (this.nede > 0) {
