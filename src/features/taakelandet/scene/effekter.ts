@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { ARTER, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
-import { rutetall } from '../regler/tall';
+import { klem, rutetall } from '../regler/tall';
 import { TING, type Krukke, type Tingen } from '../regler/ting';
 import { Mange, egneFarger, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
@@ -89,6 +89,34 @@ export class Effekter {
     private liv: Mange;
     private ting: Partial<Record<Tingen, Mange>> = {};
     private tingmat = stoff();
+    /** Der skjæret rundt ilden ligger: høyden i midten, der det skal ligge, og hvor bratt det er. */
+    private skinnplass = new Map<string, [bunn: number, y: number, hx: number, hz: number]>();
+    /**
+     * Skjæret er ei flat skive. Den følger helningen så langt ut som den rekker, og løftes over det som
+     * stikker opp. Ellers kuttet bakken den med en rett, skarp kant.
+     */
+    private skinn(x: number, z: number, s: number) {
+        const bunn = this.gulv(x, z),
+            navn = `${x.toFixed(1)},${z.toFixed(1)}`;
+        let q = this.skinnplass.get(navn);
+        if (!q || Math.abs(q[0] - bunn) > 0.05) {
+            const d = s * 0.6,
+                [a, b, c, e] = [
+                    this.gulv(x + d, z),
+                    this.gulv(x - d, z),
+                    this.gulv(x, z + d),
+                    this.gulv(x, z - d),
+                ],
+                // En vegg eller en stein rett ved siden av er ikke helning.
+                hx = klem((a - b) / (2 * d), -0.6, 0.6),
+                hz = klem((c - e) / (2 * d), -0.6, 0.6),
+                over = Math.max(a - hx * d, b + hx * d, c - hz * d, e + hz * d) - bunn;
+            q = [bunn, bunn + klem(over, 0, 0.45) + 0.1, hx, hz];
+            if (this.skinnplass.size > 300) this.skinnplass.clear();
+            this.skinnplass.set(navn, q);
+        }
+        this.flekker.legg('skinn', x, q[1], z, s, 1, q[2], q[3]);
+    }
     private lagTing(t: Tingen) {
         return (this.ting[t] = new Mange(this.rot, tingmodell(t), 30, this.tingmat));
     }
@@ -509,7 +537,7 @@ export class Effekter {
                 b1z += z;
                 bn++;
                 flekker.legg('svidd', x, y + 0.03, z, stor * 1.3, kraft, hx, hz, 1);
-                if (v < 0.25) flekker.legg('skinn', x, y + 0.08, z, 4.2 * kraft, 1, hx, hz);
+                if (v < 0.25) this.skinn(x, z, 4.2 * kraft);
             } else if (r.gress > 0)
                 flekker.legg('svidd', x, y + 0.03, z, stor * 1.25, 1, hx, hz, 0);
             if (r.olje > 0)
@@ -564,7 +592,7 @@ export class Effekter {
             const [x, y, z, s] = this.bestilt.slice(i, i + 4),
                 u = Math.abs((x * 0.37 + z * 0.71) % 1);
             ild.legg(x, y, z, s, u);
-            if (s > 0.35) flekker.legg('skinn', x, this.gulv(x, z) + 0.1, z, 2.2 + s * 2.6, 1);
+            if (s > 0.35) this.skinn(x, z, 2.2 + s * 2.6);
             // To mindre tunger foran og bak gjør bålet rundt.
             if (s > 0.55) {
                 ild.legg(x + 0.26 * s, y, z + 0.18 * s, s * 0.62, u + 0.31, 1, 1, 0);

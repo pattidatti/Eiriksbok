@@ -161,6 +161,8 @@ export class Ild extends Flater {
   // Varmen som skinner rundt.
   vec2 g = vec2(vP.x * .95, (y - .34) * .82); float r = dot(g, g);
   float skinn = max(0., exp(-r * 3.4) - .045) * (.3 + .34 * nattU) * (.9 + .1 * sin(t * 9.));
+  // Der flata går ned i bakken, er skjæret borte. Ellers ble kanten rett og skarp.
+  skinn *= smoothstep(-.08, .42, y);
   float s = vD.z; a *= s;
   ${
       rik
