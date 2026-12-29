@@ -5,6 +5,7 @@ import type { Tatt } from './verden';
 import { BRYGGA, START } from './oya';
 import {
     TOMT,
+    antall,
     livAv,
     nivaFor,
     nullXp,
@@ -12,6 +13,7 @@ import {
     tomSekk,
     type Ferdighet,
     type Sekk,
+    type Tingen,
     type Trinn,
     type Utstyr,
     type Xp,
@@ -90,9 +92,12 @@ export const gjor = (s: Spiller, hva: string, n = 1) => (s.gjort[hva] = (s.gjort
 
 /** Hvor mange ganger eleven har gjort noe. «slag:*» teller alt som begynner med «slag:». */
 export const teller = (s: Spiller, hva: string) =>
-    hva.endsWith('*')
-        ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
-        : (s.gjort[hva] ?? 0);
+    // Det du har med deg av én ting, også det folk tar vare på.
+    hva.startsWith('har:')
+        ? antall(s.sekk, hva.slice(4) as Tingen) + antall(s.bank, hva.slice(4) as Tingen)
+        : hva.endsWith('*')
+          ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
+          : (s.gjort[hva] ?? 0);
 
 /** Er eleven fortsatt på øya der alle begynner? */
 export const paaOya = (s: Pick<Spiller, 'gjort'>) => !s.gjort.iland;
@@ -159,17 +164,18 @@ export const MAAL: Maal[] = [
     til('plukk', 'Plukk tre pinner og en stein', 'tre', 'plukk', 4, 'oy:pinner', ['lagd:oks1', 'iland']),
     til('oks', 'Lag ei øks på stubben', 'oks1', 'lagd:oks1', 1, 'oy:stubbe', ['iland']),
     til('hogg', 'Hogg ned et tre', 'oks1', 'hogd', 1, 'oy:skog', ['iland']),
-    til('bru', 'Reparer brua', 'kloss:gulv', 'oy:bru', 1, 'oy:bru', ['iland']),
+    til('bru', 'Reparer brua', 'kloss:gulv', 'oy:planke', 5, 'oy:bru', ['oy:bru', 'iland']),
     // Tunet.
-    til('siv', 'Plukk siv ved tjernet', 'siv', 'plukk:siv', 6, 'oy:siv', ['lagd:sekk1', 'iland']),
+    til('siv', 'Plukk siv ved tjernet', 'siv', 'plukk:siv', 8, 'oy:siv', ['lagd:sekk1', 'iland']),
     til('sekk', 'Flett en sekk hos Runa', 'sekk1', 'lagd:sekk1', 1, 'oy:runa', ['iland']),
     til('fisk', 'Få en fisk på kroken', 'fisk', 'fisket', 1, 'oy:nils', ['iland']),
     til('mat', 'Stek fisken og spis den', 'stekfisk', 'spist', 1, 'oy:baal', ['iland']),
     til('hakke', 'Lag ei hakke', 'hakke1', 'lagd:hakke1', 1, 'oy:runa', ['iland']),
-    til('ras', 'Hakk deg gjennom raset', 'hakke1', 'oy:ras', 1, 'oy:ras', ['iland']),
+    til('ras', 'Hakk deg gjennom raset', 'hakke1', 'oy:stein', 5, 'oy:ras', ['oy:ras', 'iland']),
     // Nordsida.
-    til('klubbe', 'Lag ei klubbe hos Sverre', 'vaapen1', 'lagd:klubbe', 1, 'oy:sverre', ['iland']),
-    til('skjold', 'Lag et skjold', 'skjold1', 'lagd:skjold1', 1, 'oy:sverre', ['iland']),
+    til('klubbe', 'Lag ei klubbe hos Sverre', 'vaapen1', 'lagd:klubbe', 1, 'oy:sverrebenk', ['iland']),
+    til('dukke', 'Øv på halmdukkene', 'vaapen1', 'oy:dukke', 3, 'oy:dukker', ['lagd:skjold1', 'iland']),
+    til('skjold', 'Lag et skjold', 'skjold1', 'lagd:skjold1', 1, 'oy:sverrebenk', ['iland']),
     til('seil', 'Ta seilet tilbake fra tussene', 'vaapen1', 'oy:seil', 1, 'oy:leir', ['iland']),
     til('baat', 'Gjør båten ferdig', 'tegn:baat', 'oy:baat', 1, 'oy:baat', ['iland']),
     til('reis', 'Seil til fastlandet', 'tegn:baat', 'iland', 1, 'oy:baat'),
@@ -252,11 +258,13 @@ export const fornyMaal = (s: Spiller) => {
  * har alt.
  */
 export type Skjermting =
-    'sekk' | 'evner' | 'mat' | 'kart' | 'penger' | 'klokke' | 'belte' | 'samling' | 'folge';
+    'sekk' | 'liv' | 'evner' | 'mat' | 'kart' | 'penger' | 'klokke' | 'belte' | 'samling' | 'folge';
 export const harFaatt = (s: Spiller, d: Skjermting) => {
     if (!paaOya(s)) return true;
     const g = s.gjort;
     if (d === 'sekk') return !!g.plukk || s.sekk.some((p) => p);
+    // Livet viser vi når det er noe å gjøre med det: like før du får mat.
+    if (d === 'liv') return !!g['lagd:sekk1'];
     if (d === 'evner') return !!g['oy:bru'];
     if (d === 'mat') return !!g.fisket;
     // Andre elever kan du alltid slå følge med. Alt annet venter på fastlandet.

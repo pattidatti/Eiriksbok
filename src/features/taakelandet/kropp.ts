@@ -7,7 +7,7 @@ import { motAapningen, vedMunning } from './regler/munning';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
-import { gjor, niva } from './regler/spiller';
+import { gjor, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
 import type { Spill } from './spill';
@@ -611,6 +611,8 @@ export class Kropp {
     /** Slik spaken sto da du tok tak. Så lenge du holder den slik, er det rett opp. */
     private grep = { x: 0, y: 1 };
     private taTak() {
+        // På øya klatrer ingen ennå. Berget er for bratt, og veien videre er noe du lager.
+        if (paaOya(this.s.sp)) return void (this.dytter = 0);
         if (this.modus === 'svom') this.plask(0.3);
         this.modus = 'klatre';
         this.vy = 0;

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Baatturen } from './hendelser/baatturen';
+import { Oya } from './hendelser/oya';
 import { Dagen } from './dagen';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
@@ -56,7 +57,7 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, hentingAv, type Ting } from './regler/natur';
-import { OYA, OYSTED, START } from './regler/oya';
+import { OYA, START } from './regler/oya';
 import {
     fornyMaal,
     harFaatt,
@@ -205,6 +206,7 @@ export class Spill {
     private blomsterspor: Blomsterspor;
     readonly apning: Apning;
     readonly baatturen: Baatturen;
+    readonly oya: Oya;
     readonly dagen: Dagen;
     readonly gardene: Gardene;
     readonly lysene: Lysene;
@@ -258,7 +260,7 @@ export class Spill {
     private rydd: (() => void)[] = [];
     private rnd = lagTilfeldig(81273);
     readonly kropp = new Kropp(this);
-    private frys = 0;
+    frys = 0;
     /** Kort sakte film etter det siste slaget mot noe stort, i ekte sekunder. */
     private sakte = 0;
     siden = 9;
@@ -347,6 +349,7 @@ export class Spill {
         this.tavle.faarSkatt = () => this.skatter.opptatt;
         this.apning = new Apning(this);
         this.baatturen = new Baatturen(this);
+        this.oya = new Oya(this, overlegg);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
@@ -1041,10 +1044,21 @@ export class Spill {
         }
         if (rest) {
             // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
-            const viktig = TING[t].slag !== 'vare' || this.samfunn.mine.some((q) => q.o.ting === t),
+            // På øya tar de andre vare på det for deg.
+            const paaOya_ = this.oya.egen,
+                viktig =
+                    paaOya_ ||
+                    TING[t].slag !== 'vare' ||
+                    this.samfunn.mine.some((q) => q.o.ting === t),
                 igjen = viktig ? legg(this.sp.bank, t, rest) : rest;
             if (igjen) this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: igjen }]);
-            this.fullSekk(igjen ? 'Resten ligger på bakken.' : 'Resten ligger i banken din.');
+            this.fullSekk(
+                igjen
+                    ? 'Resten ligger på bakken.'
+                    : paaOya_
+                      ? 'Runa tar vare på resten.'
+                      : 'Resten ligger i banken din.'
+            );
         }
         this.tavle.endret();
     }
@@ -1323,6 +1337,13 @@ export class Spill {
         return n;
     }
     private tingliv = new Map<string, number>();
+    /** Bruk-knappen plukker opp det som ligger ved føttene dine. */
+    plukk(t: Ting) {
+        if (this.jeg.rull > 0) return;
+        this.vendMot(t);
+        this.jeg.kvetsj = 0.16;
+        this.hakk(t);
+    }
     private hakk(t: Ting) {
         const h = hentingAv(t),
             j = this.jeg,
@@ -1417,7 +1438,9 @@ export class Spill {
         this.natur.fell(
             t,
             j.vilR,
-            this.naa + h.tilbake * (erTre(t.slag) && kan(this.sp, 'skogvokter') ? 0.5 : 1)
+            this.naa +
+                this.oya.tilbake(t.slag, h.tilbake) *
+                    (erTre(t.slag) && kan(this.sp, 'skogvokter') ? 0.5 : 1)
         );
         if (erTre(t.slag)) {
             lyd('knak');
@@ -1437,6 +1460,7 @@ export class Spill {
             for (const [q, n] of h.ut)
                 this.slippTing(q, n * g + this.bonus(niv), t.x, t.y + 0.4, t.z);
             lyd('fall', 0.5);
+            this.oya.hentet(t);
         }
         this.gaXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
@@ -1783,7 +1807,8 @@ export class Spill {
         gjor(this.sp, 'slaatt');
         // I de farlige landene blir sekken liggende der du falt. I Dalen har du den alltid med hjem.
         // Det gjelder hulene også, helt til Haugkallen er slått: krukkene trengs der du falt.
-        const land = this.hule ? 'dal' : landsdel(this.jeg.x, this.jeg.z),
+        const trygg = this.oya.egen,
+            land = this.hule || trygg ? 'dal' : landsdel(this.jeg.x, this.jeg.z),
             hule = this.hule?.h,
             harNoe = this.sp.sekk.some((p) => p),
             mister = harNoe && (hule ? !!this.sp.gjort['kjempe:dal'] : land !== 'dal');
@@ -1804,7 +1829,9 @@ export class Spill {
                             : 'Du hadde ingenting i sekken.'
                         : hule
                           ? 'Sekken har du fortsatt.'
-                          : 'Dalen er trygg, så sekken har du med deg.',
+                          : trygg
+                            ? 'Alt du hadde med deg, har du fortsatt.'
+                            : 'Dalen er trygg, så sekken har du med deg.',
                     igjen: '',
                 },
             });
@@ -1938,7 +1965,7 @@ export class Spill {
             // Den som fortsatt er på øya, våkner ved bålet der.
             paaOya_ = !g.iland,
             hjem = paaOya_
-                ? { ...OYSTED.vaakne, r: Math.PI, y: undefined }
+                ? { ...this.oya.vaaknested, r: Math.PI, y: undefined }
                 : this.samfunn.vaknested(this.jeg.x, this.jeg.z);
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
@@ -2108,7 +2135,9 @@ export class Spill {
     /** I byen henter de som jobber ved benkene, det du har liggende i banken. */
     get bankVed() {
         const { x, z } = this.jeg;
-        return !this.hule && Math.hypot(x, z) < BYRADIUS ? this.sp.bank : undefined;
+        return !this.hule && (this.oya.egen || Math.hypot(x, z) < BYRADIUS)
+            ? this.sp.bank
+            : undefined;
     }
     lagTing(op: Oppskrift) {
         const s = this.sp,
@@ -2468,6 +2497,7 @@ export class Spill {
         this.samfunn.steg(dt);
         this.apning.steg(dt);
         this.baatturen.steg(dt);
+        this.oya.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
         this.malmsyn(dt);
@@ -2475,7 +2505,8 @@ export class Spill {
         this.blomsterspor.tegn(dt);
         this.funn.steg(dt);
         this.munner.steg(dt);
-        this.villmark.steg(dt);
+        // På øya skjer bare det som hører til der.
+        if (!this.oya.egen) this.villmark.steg(dt);
         this.dagen.steg(dt);
         this.gardene.steg(dt);
         this.lysene.steg(dt);
@@ -2568,14 +2599,18 @@ export class Spill {
                     );
             const kos = this.himmel.iHus && this.bygging.hjemme && kan(this.sp, 'hjemmekos');
             if (trygt || baal || kos) this.sp.liv += 9 * dt;
-            else if (this.skadetid > 7) this.sp.liv += 0.9 * dt;
+            // Den aller første dagen er det maten som gir deg krefter.
+            else if (this.skadetid > 7 && (!this.oya.egen || this.sp.gjort.spist))
+                this.sp.liv += 0.9 * dt;
             this.sp.liv = Math.min(maks, this.sp.liv);
         } else this.metthet = 0;
         if (Math.ceil(this.sp.liv) !== for_) this.tavle.endret();
         this.lydbilde.steg(dt, this.naerBaal());
     }
     private naerBaal() {
-        const l = this.hule ? this.hule.scene.fakler : [...this.by.baal, ...this.samfunn.baal];
+        const l = this.hule
+            ? this.hule.scene.fakler
+            : [...this.by.baal, ...this.samfunn.baal, ...this.oya.baal];
         return l.some((p) => Math.hypot(p.x - this.jeg.x, p.z - this.jeg.z) < 6);
     }
     private lyktene() {
@@ -2593,6 +2628,8 @@ export class Spill {
                       ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.villmark.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.munner.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.oya.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.oya.lykter.map((p) => ({ p, k: n })),
                   ],
             naer = alle.sort(
                 (a, b) =>
@@ -2609,6 +2646,7 @@ export class Spill {
                   ...this.leirer.baal,
                   ...this.villmark.baal,
                   ...this.munner.baal,
+                  ...this.oya.baal,
               ];
         // Den som har på seg noe som lyser, bærer med seg et lite lys.
         const mitt = this.skatter.lys,
@@ -2784,7 +2822,8 @@ export class Spill {
             else if (this.hulene.vedGryta && antall(this.sp.sekk, 'suppe') < SUPPE)
                 b = { tekst: 'Ta med suppe fra gryta', gjor: () => this.hulene.suppe() };
             else if (baal) b = this.matbaal();
-        } else {
+        } else if (this.oya.egen) b = this.oya.bruk();
+        else {
             // Kister, folk og dører først. Småting langs veien etterpå, og bålet aller sist.
             b =
                 this.leirer.bruk() ??
@@ -3098,6 +3137,7 @@ export class Spill {
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
+        this.oya.tegn();
         if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);
@@ -3163,6 +3203,7 @@ export class Spill {
         this.funn.dispose();
         this.munner.dispose();
         this.villmark.dispose();
+        this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();
         this.folk.dispose();

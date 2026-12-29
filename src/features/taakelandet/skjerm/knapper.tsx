@@ -98,9 +98,13 @@ const erSulten = (s: Spill) => s.sp.liv < maksLiv(s.sp) * 0.5 && !s.spiser;
 export const Belte = ({ s, ikon, beroring }: Felles) => {
     useVelg(s, beltet);
     const mat = useVelg(s, maten),
-        sulten = useVelg(s, erSulten),
+        sulten = useVelg(s, (q) => erSulten(q) || q.tavle.s.vink?.knapp === 'spis'),
         tomt = useVelg(s, (q) => q.tavle.s.tomt),
-        framme = useFramme(s, beltet, (q) => urolig(q) || erSulten(q)),
+        framme = useFramme(
+            s,
+            beltet,
+            (q) => urolig(q) || erSulten(q) || q.tavle.s.vink?.knapp === 'spis'
+        ),
         sekk = s.sp.sekk,
         krukker = KRUKKER.map((k, i) => ({ k, i, n: antall(sekk, k) })).filter(
             // Kaster du en krukke du ikke har, vises plassen dens et øyeblikk, og dirrer.

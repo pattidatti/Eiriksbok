@@ -12,7 +12,7 @@ import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
-import { LYSENE, gjor } from './regler/spiller';
+import { LYSENE, gjor, paaOya } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
@@ -342,6 +342,7 @@ export class Dagen {
         if (siden5 < this.siden5 - 1) gjor(s.sp, 'dager');
         this.siden5 = siden5;
         this.musa(dt);
+        if (paaOya(s.sp)) return;
         this.enga();
         this.mynter.steg();
         this.byen();
@@ -389,6 +390,7 @@ export class Dagen {
     }
     private kan = false;
     bruk(): Bruk {
+        if (paaOya(this.s.sp)) return null;
         if (this.ventet <= 0) {
             this.ventet = 0.2;
             this.kan = this.kanTenne();

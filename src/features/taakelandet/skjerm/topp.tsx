@@ -34,7 +34,9 @@ export const Liv = ({ s }: { s: Spill }) => {
     const liv = useVelg(s, livet),
         maks = useVelg(s, (q) => maksLiv(q.sp)),
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
-        lavt = liv > 0 && liv / maks < 0.3;
+        lavt = liv > 0 && liv / maks < 0.3,
+        faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv'));
+    if (!faatt) return null;
     return (
         <>
             <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />

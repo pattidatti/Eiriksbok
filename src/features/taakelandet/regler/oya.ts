@@ -42,7 +42,9 @@ export const tjernkant = (x: number, z: number) =>
         (1 + 0.17 * stoy(x / 11 + TJERNET.x, z / 11) + 0.06 * stoy(x / 4, z / 4 + TJERNET.z));
 export const FYRET = { u: -116, v: 2 };
 export const TAARNET = { u: 58, v: -92 };
-export const BAATEN = { u: -14, v: -128 };
+/** Brygga mot fastlandet, fra stranda og ut, og båten som ligger ved den. */
+export const KAIA = { u: -10.8, fra: -120, til: -141, bred: 1.45 };
+export const BAATEN = { u: -14.6, v: -136 };
 
 const klokke = (a: number, midt: number, bred: number) => {
     const d = Math.atan2(Math.sin(a - midt), Math.cos(a - midt)) / bred;
@@ -142,7 +144,12 @@ export const oyhoyde = (x: number, z: number): number | null => {
     if (inn < -6)
         for (const [a, b, r, t] of SKJAER) {
             const l = Math.hypot(u - a, v - b);
-            if (l < r) h = Math.max(h, bland(t, -9, Math.pow(l / r, 0.8)));
+            // Rund på toppen, og med hyller i berget.
+            if (l < r)
+                h = Math.max(
+                    h,
+                    bland(t, -9, Math.pow(l / r, 2.4)) + 1.3 * stoy(u / 3.4 + r, v / 3.4) - 0.5
+                );
         }
     return h;
 };
@@ -162,6 +169,18 @@ export const innPaaLand = (x: number, z: number) => {
     const u = x - OYA.x,
         v = z - OYA.z;
     return kysten(u, v, Math.hypot(u, v)).inn;
+};
+/** 0-1: hvor mye bar sand det er. Strendene i sør og nord er brede og lyse. */
+export const oysand = (x: number, z: number) => {
+    const u = x - OYA.x,
+        v = z - OYA.z,
+        d = Math.hypot(u, v);
+    if (d > OYA.r) return 0;
+    const { inn, strand } = kysten(u, v, d);
+    return (
+        jevn(strand, 0.25, 0.7) *
+        (1 - jevn(inn + 3 * stoy(u / 7, v / 7), v > 0 ? 17 : 11, v > 0 ? 29 : 19))
+    );
 };
 /** Så langt eleven har kommet: hvilke deler av øya som er åpne. */
 export const aapne = (gjort: Record<string, number>): Del[] =>
@@ -199,8 +218,8 @@ const STIER: [number, number][][] = [
         [-3, -60],
         [-8, -76],
         [-16, -94],
-        [-15, -112],
-        [BAATEN.u, -120],
+        [-13, -110],
+        [KAIA.u, KAIA.fra],
     ],
     [
         [3, 25],
@@ -303,15 +322,18 @@ export const OYSTED: Record<string, { x: number; z: number; y?: number }> = {
     runa: sted(17, 16.5),
     benk: sted(14.2, 13.6),
     nils: sted(33.4, 18.6),
-    brygge: sted(36.2, 13.8),
+    tjernbrygge: sted(36.2, 13.8),
     baal: sted(1, 6),
     ras: sted(SKAR, ryggen(SKAR)),
     sverre: sted(8, -69.5),
     sverrebenk: sted(12.4, -71.6),
     dukker: sted(17, -64),
     leir: sted(TAARNET.u - 4, TAARNET.v + 3),
-    vilja: sted(BAATEN.u + 2.6, -118),
-    baat: sted(BAATEN.u, -124),
+    vilja: sted(KAIA.u - 0.6, -128.5),
+    /** Der du går i land hvis du kommer tilbake. */
+    brygga: sted(KAIA.u, -124),
+    baat: sted(BAATEN.u, BAATEN.v),
+    mast: sted(KAIA.u, BAATEN.v + 1.5),
     fyr: sted(FYRET.u, FYRET.v),
     /** Der du våkner hvis du faller på øya. */
     vaakne: sted(-2.4, 9.5),
@@ -339,7 +361,7 @@ const FRITT: [number, number, number][] = [
     [SKAR, -52, 8],
     [10, -68, 12],
     [TAARNET.u, TAARNET.v, 17],
-    [BAATEN.u, -122, 14],
+    [KAIA.u, -122, 14],
     [FYRET.u, FYRET.v, 11],
 ];
 const fritt = (u: number, v: number, kant: number) =>

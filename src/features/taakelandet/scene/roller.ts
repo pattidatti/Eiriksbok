@@ -6,6 +6,7 @@ import { bland } from '../regler/tall';
 import { fro, ny, type Bygg } from './bygg';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
 import type { Stilling, Utseende } from './figur';
+import { oyroller, type Oyrolle } from './oyroller';
 
 export type Rolle =
     | 'marked'
@@ -21,7 +22,7 @@ export type Rolle =
     | 'utroper';
 /** «bak» er bare med på bildet i vinduet: det som står bak personen. */
 export type Rolledel = 'hode' | 'bryst' | 'hoyre' | 'venstre' | 'bak';
-type Beskrivelse = Utseende & {
+export type Beskrivelse = Utseende & {
     stor?: number;
     /** Hvordan armene og hodet holdes når personen står og har noe i hendene. */
     pose: Partial<Stilling>;
@@ -283,7 +284,8 @@ const linjer = (b: Bygg, x: number, y: number, n: number, l: number, bukt: numbe
 };
 
 /* ---------- rollene ---------- */
-export const ROLLER: Record<Rolle, Beskrivelse> = {
+export const ROLLER: Record<Rolle | Oyrolle, Beskrivelse> = {
+    ...oyroller({ paa, forkle, skaut, glis, bart, fjaer }),
     marked: {
         kjole: '#4f9a63',
         bukse: '#6a5644',
@@ -1735,9 +1737,9 @@ const lagdel = (f: (b: Bygg) => unknown, k: Rolledel) => {
     return b.geo(k === 'bryst' ? 0.18 : 0.1);
 };
 const DEL: Rolledel[] = ['hode', 'bryst', 'hoyre', 'venstre'];
-const ferdige: Partial<Record<Rolle, Partial<Record<Rolledel, T.BufferGeometry>>>> = {};
+const ferdige: Partial<Record<Rolle | Oyrolle, Partial<Record<Rolledel, T.BufferGeometry>>>> = {};
 /** Det rollen har på hodet, på kroppen og i hendene. Bygges første gang noen trenger det. */
-export const rolledeler = (r: Rolle) => {
+export const rolledeler = (r: Rolle | Oyrolle) => {
     let d = ferdige[r];
     if (d) return d;
     d = ferdige[r] = {};
@@ -1750,7 +1752,7 @@ export const rolledeler = (r: Rolle) => {
     return d;
 };
 /** Den samme delen, bygd ekstra glatt. Den som ber om den, må kaste den selv. */
-export const glattrolle = (r: Rolle, k: Rolledel) => {
+export const glattrolle = (r: Rolle | Oyrolle, k: Rolledel) => {
     fro(77);
     return lagdel(ROLLER[r].deler[k]!, k);
 };

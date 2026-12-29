@@ -10,7 +10,8 @@ import { felles, folkestoff, omrisstoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
 import { ETTER_OYET } from './frisikt';
-import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
+import type { Oyrolle } from './oyroller';
+import { ROLLER, glattrolle, rolledeler, type Rolle as Byrolle, type Rolledel } from './roller';
 import {
     KAPPEDEL,
     Stas,
@@ -39,6 +40,7 @@ const MAKS = 120,
     /** På Enkel: så mange er litt enklere, og så mange er enkle. Resten får den minste utgaven. */
     LITEGROVE = 2,
     LITEENKLE = 5;
+type Rolle = Byrolle | Oyrolle;
 export type Haar = 'skjegg' | 'fletter' | 'kort' | 'lue' | 'hale' | 'krolle';
 export type Utseende = {
     kjole: string;
@@ -88,7 +90,17 @@ export type Figur = {
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
     gjor:
-        'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'ri' | 'baere' | 'hjelpe' | 'juble' | null;
+        | 'hamre'
+        | 'feie'
+        | 'vinke'
+        | 'prate'
+        | 'peke'
+        | 'sitte'
+        | 'ri'
+        | 'baere'
+        | 'hjelpe'
+        | 'juble'
+        | null;
     maske: boolean;
     /** Det figuren har på seg fra samlingen. Settes med `pynt`. */
     stas: Staspaa;
@@ -939,6 +951,21 @@ const syssel = (f: Figur, t: number, u: number) => {
                 vs: -0.25 - 0.3 * Math.sin(t * 1.9 + u),
                 va: -1.1,
                 nikk: 0.07 * Math.sin(t * 4.1 + u),
+            }),
+            1
+        );
+    else if (f.gjor === 'peke')
+        // Armen rett fram, med et lite rykk i hånda: der borte!
+        mot(
+            p({
+                hs: -1.5 + 0.06 * Math.sin(t * 7 + u),
+                hr: 0,
+                hu: -0.08,
+                ha: -0.06,
+                nikk: -0.04,
+                se: 0,
+                boy: 0.05,
+                vri: 0.12,
             }),
             1
         );

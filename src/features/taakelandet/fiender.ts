@@ -15,7 +15,7 @@ import {
 } from './regler/kryp';
 import { krigsmaal, manusmaal, slossKryp, treffManus, type Manus } from './regler/manus';
 import { pakkUt, type Krypdata } from './nett/pakker';
-import { gjor } from './regler/spiller';
+import { gjor, paaOya } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
 import { lyd } from './lyd';
@@ -461,6 +461,8 @@ export class Fiender {
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
                 s.drepte(k);
+                // På øya er seilet det eneste de har.
+                if (paaOya(s.sp)) break;
                 for (const [t, sjanse] of a.slipp)
                     if (R() < sjanse) s.slippTing(t, 1, k.x, y + 0.8, k.z);
                 const kobber = Math.round(

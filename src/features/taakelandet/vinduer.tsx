@@ -165,7 +165,15 @@ const oppskriftene = (s: Spill, benk: Benk) => {
         laast = (o: Oppskrift) => niva(sp, o.ferdighet) < o.niva,
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
-        senere = alle.filter((o) => !eies(s, o) && laast(o)).sort((a, b) => igjen(a) - igjen(b));
+        senere = alle.filter((o) => !eies(s, o) && laast(o)).sort((a, b) => igjen(a) - igjen(b)),
+        // På øya ligger bare det framme som du skal lage der og da.
+        bare = s.oya.oppskrifter();
+    if (bare)
+        return {
+            naa: alle.filter((o) => bare.includes(o.id) && !eies(s, o)),
+            snart: [],
+            resten: [],
+        };
     return {
         naa: alle.filter((o) => !eies(s, o) && !laast(o)).sort((a, b) => mangler(a) - mangler(b)),
         snart: senere.slice(0, 2),
@@ -216,7 +224,22 @@ const trangt = (s: Spill, naa: Oppskrift[]) => {
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
         { naa, snart, resten } = oppskriftene(s, benk),
-        rad = (o: Oppskrift) => <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />;
+        rad = (o: Oppskrift) => (
+            <Oppskriftrad
+                key={o.id}
+                s={s}
+                ikon={ikon}
+                op={o}
+                // På øya er det én ting å lage, og så er du ute igjen.
+                etter={s.oya.egen ? () => s.vindu(null) : undefined}
+            />
+        );
+    if (s.oya.egen)
+        return (
+            <Ramme s={s} tittel={s.oya.benknavn ?? (benk === 'gryte' ? 'Bålet' : BENKNAVN[benk])}>
+                <ul className="taake-oppskrifter">{naa.map(rad)}</ul>
+            </Ramme>
+        );
     return (
         <Ramme s={s} tittel={BENKNAVN[benk]} hvem={HVEM[benk]} under={OMBENK[benk]} bred>
             {naa.length > 0 && <ul className="taake-oppskrifter">{naa.map(rad)}</ul>}

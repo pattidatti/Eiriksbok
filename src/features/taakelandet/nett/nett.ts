@@ -6,7 +6,7 @@ import { landsdel } from '../regler/kart';
 import { klem, vinkel } from '../regler/tall';
 import type { Kryp, Treff } from '../regler/kryp';
 import { ROP } from '../regler/navn';
-import type { Spiller } from '../regler/spiller';
+import { paaOya, type Spiller } from '../regler/spiller';
 import type { Teig } from '../regler/teig';
 import { legg, tomSekk, type Sekk } from '../regler/ting';
 import type { Verden } from '../regler/verden';
@@ -284,6 +284,8 @@ export class Nett {
         const h = this.s.himmel,
             gaar = (dt * 24) / DOGN;
         this.sidenTid += dt;
+        // På øya følger klokka din egen historie.
+        if (paaOya(this.s.sp)) return void ((this.motTid = null), (this.delt = -1));
         if (this.s.dagen.skumrer) this.motTid = null;
         if (this.motTid !== null) {
             this.motTid = (this.motTid + gaar) % 24;
@@ -360,6 +362,8 @@ export class Nett {
             case 'styrer':
                 // Svaret kan gjelde stedet du nettopp gikk fra.
                 if (u[2] !== this.bytter) return;
+                // Tussene på øya er dine egne.
+                if (u[1] && paaOya(s.sp)) return;
                 if (u[1]) {
                     this.styrt = true;
                     const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),

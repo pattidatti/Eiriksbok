@@ -10,7 +10,6 @@ import {
     bakke,
     type Land,
 } from './regler/kart';
-import { OYSTED } from './regler/oya';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
@@ -54,7 +53,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
     const { x, z } = s.jeg,
         [slag, navn] = sted?.split(':') ?? [],
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
-    if (slag === 'oy') return OYSTED[navn] ?? null;
+    if (slag === 'oy') return s.oya.punkt(navn);
     if (slag === 'mester') return mesteren(s, navn);
     switch (sted) {
         case 'stall':
@@ -186,7 +185,7 @@ export const maaletNaa = (s: Spill): Maal | null => {
             n: ['ute', 1],
             ferdig: () => false,
         };
-    return m && s.hule && !gjelderHula(s, m.sted) ? null : m;
+    return m && s.hule && !gjelderHula(s, m.sted) ? null : m && s.oya.maalet(m);
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
 const naer = { nokkel: '', x: 0, z: 0, d: 1e9, feil: 0 };
@@ -230,7 +229,8 @@ let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
     if (s.hule || s.kamera.flyr) return null;
-    const m = naaMaal(s.sp),
+    const maal = naaMaal(s.sp),
+        m = maal && s.oya.maalet(maal),
         opp = s.samfunn.peiling() ?? oppdraget(s),
         nokkel = opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
@@ -259,6 +259,8 @@ export const vinket = (s: Spill): Vink | null => {
         j = s.jeg,
         paaStup = !s.hule && j.y > 52 && Math.hypot(j.x - 26, j.z - 322) < 60;
     if (s.bygging.valgt || s.tavle.s.vindu) return null;
+    const oyvink = s.oya.vink();
+    if (oyvink) return oyvink;
     // Vingen slår seg ut av seg selv de første gangene, så her holder det å hoppe.
     if (g.vinge && !g.landet && paaStup && k.modus === 'gaa' && j.z < 309)
         return { knapp: 'hopp', tekst: 'Hopp ut' };
