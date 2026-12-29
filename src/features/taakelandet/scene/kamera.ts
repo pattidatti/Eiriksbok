@@ -5,7 +5,8 @@ import { bakke } from '../regler/kart';
 import { bland, jevn, klem, vinkel } from '../regler/tall';
 import type { Modus } from '../kropp';
 import type { Styring } from '../styring';
-import type { Vegg } from './by';
+import type { Hoyder } from '../regler/flater';
+import type { Blikk } from './blikk';
 
 /**
  * Det kameraet ser akkurat nå (`naa`), og det samme med god margin til sidene (`vidt`).
@@ -25,16 +26,36 @@ const settSynsfelt = (c: T.PerspectiveCamera) => {
     synsfelt.klar = true;
 };
 
+/** Det kameraet trenger å vite om alt som står i veien. */
+export type Kameraverden = {
+    hoyder: Hoyder;
+    skyvUt: (p: { x: number; z: number }, r: number, y: number) => void;
+};
+/** Noen blir uvel av bilder som rister og drar seg. De har sagt fra om det i maskinen sin. */
+const ROLIG =
+    typeof matchMedia === 'undefined'
+        ? { matches: false }
+        : matchMedia('(prefers-reduced-motion: reduce)');
+const P = { x: 0, z: 0 };
+/** Standardvinkelen og avstanden når du er ute. */
+export const UTE = { vipp: 0.12, avstand: 7.4 };
+
 export class Kamera {
     readonly c = new T.PerspectiveCamera(56, 16 / 9, 0.25, 16000);
     vend = Math.PI;
-    vipp = 0.3;
-    avstand = 7.4;
+    vipp = UTE.vipp;
+    avstand = UTE.avstand;
     /** Litt lenger unna når noe stort er i nærheten. */
     ekstra = 0;
     private lagt = 0;
     private naa = 7.4;
-    private loft = 0;
+    /** Så bratt må kameraet se ned for å komme over bakken bak deg. */
+    private maa = -9;
+    /** Når eleven sist valgte hvor høyt kameraet står. */
+    private valgt = -9;
+    /** Hvor langt over hodet ditt kameraet ser. */
+    private hode = 0.9;
+    private ut = { x: 0, z: 0 };
     private mal = new T.Vector3();
     private rist = 0;
     private spark = 0;
@@ -136,28 +157,66 @@ export class Kamera {
         dt: number,
         s: Styring,
         p: { x: number; y: number; z: number; r: number; fart: number },
-        vegger: Vegg[],
+        verden: Kameraverden,
         hule: ((x: number, z: number) => number) | null,
-        modus: Modus = 'gaa'
+        modus: Modus = 'gaa',
+        o: Blikk | null = null,
+        /** Farten bortover, i meter i sekundet, og hvor mye du stuper. */
+        fart = 0,
+        stup = 0
     ) {
-        const na = performance.now() / 1000;
+        const na = performance.now() / 1000,
+            svever = modus === 'sveve',
+            klatrer = modus === 'klatre',
+            rolig = ROLIG.matches,
+            // 0 på en bred skjerm, 1 på en telefon som holdes høyt.
+            hoy = klem((1.25 - this.c.aspect) / 0.7, 0, 1),
+            kamp = o?.kamp ?? 0,
+            stor = o?.stor ?? 0,
+            inne = !!o?.iHus,
+            stig = (o?.stigning ?? 0) * (1 - (o?.utsikt ?? 0));
+        if (Math.abs(s.blikk.y) > 0.5) this.valgt = na;
         this.vend -= s.blikk.x * 0.0052;
-        this.vipp = klem(this.vipp + s.blikk.y * 0.0042, hule ? 0.35 : -0.12, 1.25);
+        this.vipp = klem(this.vipp + s.blikk.y * 0.0042, hule ? 0.35 : -0.42, 1.25);
         this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
         s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
-        // Følg etter når eleven løper og ikke har rørt blikket på en stund.
-        const svever = modus === 'sveve',
-            klatrer = modus === 'klatre';
-        if ((p.fart > 0.3 || svever || klatrer) && na - s.sistDratt > (klatrer ? 0.6 : 1.1)) {
-            const d = vinkel(this.vend, p.r);
-            if (Math.abs(d) < 2.5 || svever)
-                this.vend += d * Math.min(1, dt * 1.25 * (0.35 + Math.abs(Math.sin(d))));
-            if (!hule && !this.bygger)
-                this.vipp = bland(
-                    this.vipp,
-                    svever ? 0.36 : klatrer ? 0.02 : 0.27,
-                    Math.min(1, dt * (svever ? 0.9 : 0.5))
-                );
+        const urort = na - s.sistDratt;
+        if (kamp > 0.3 && !svever && !klatrer) {
+            // I kamp holder kameraet dem foran deg, også når du har rullet forbi. Midten er din.
+            const d = vinkel(this.vend, o!.mot),
+                over = Math.abs(d) - 0.6;
+            if (over > 0 && urort > 0.7)
+                this.vend += Math.sign(d) * over * Math.min(1, dt * 2.8 * kamp);
+        } else if ((p.fart > 0.3 || svever || klatrer) && urort > (klatrer ? 0.6 : 1.1)) {
+            // Følg etter når eleven løper, og ikke har rørt blikket på en stund. Går du mot kameraet
+            // eller rett til siden, blir det stående, så du ikke mister retningen.
+            const d = vinkel(this.vend, p.r),
+                f = svever ? 1 : jevn(Math.cos(d), -0.25, 0.45);
+            this.vend += d * f * Math.min(1, dt * 1.25 * (0.35 + Math.abs(Math.sin(d))));
+        }
+        /* Hvor bratt ser kameraet ned? Lavt ute, så himmelen og trekronene fyller bildet. */
+        if (!hule && !this.bygger) {
+            const vil = svever
+                    ? bland(0.24, 0.62, stup)
+                    : klatrer
+                      ? -0.02
+                      : inne
+                        ? 0.42
+                        : bland(0.1, 0.17, hoy) +
+                          0.05 * (o?.by ?? 0) +
+                          kamp * (0.18 + 0.07 * Math.min(stor, 1.6)) +
+                          (o?.utsikt ?? 0) * 0.04 -
+                          stig * (stig > 0 ? 0.22 : 0.45),
+                gaar =
+                    p.fart > 0.3 ||
+                    svever ||
+                    klatrer ||
+                    kamp > 0.3 ||
+                    inne ||
+                    (o?.utsikt ?? 0) > 0.2;
+            // Har du valgt en vinkel selv, får den stå en stund.
+            if (gaar && na - this.valgt > (kamp > 0.3 || svever || klatrer ? 1.4 : 4))
+                this.vipp = bland(this.vipp, vil, Math.min(1, dt * (svever || kamp ? 1.1 : 0.7)));
         }
         const f = this.start ? 1 : Math.min(1, dt * 13);
         this.mal.x = bland(this.mal.x, p.x, f);
@@ -166,55 +225,62 @@ export class Kamera {
         const vilY = p.y + 1.55,
             fy = modus === 'luft' && Math.abs(vilY - this.mal.y) < 1.7 ? 3 : 9;
         this.mal.y = bland(this.mal.y, vilY, this.start ? 1 : Math.min(1, dt * fy));
-        const cv = Math.cos(this.vipp),
-            ux = -Math.sin(this.vend) * cv,
-            uy = Math.sin(this.vipp),
-            uz = -Math.cos(this.vend) * cv;
-        // Kom nærmere hvis et hus eller en bakke står i veien.
         this.lagt = bland(
             this.lagt,
-            this.ekstra + (svever ? 2.6 : 0) + (this.bygger ? 2.4 : 0),
-            Math.min(1, dt * 2)
+            this.ekstra +
+                (svever ? 2.8 : 0) +
+                (this.bygger ? 2.4 : 0) +
+                (hule ? kamp * 0.6 : kamp * 1.1) +
+                stor * (hule ? 1.4 : 2.6) +
+                (o?.utsikt ?? 0) * 3 -
+                (inne ? this.avstand * 0.42 : 0),
+            this.start ? 1 : Math.min(1, dt * 1.8)
         );
-        const vil = this.avstand + this.lagt;
+        const vil = Math.max(2.4, this.avstand + this.lagt),
+            sx = -Math.sin(this.vend),
+            sz = -Math.cos(this.vend),
+            m = this.mal;
         let fri = vil,
-            loft = 0,
-            iBakken = false;
-        /** Hvor langt kameraet kan stå unna når det løftes `l` meter. */
-        const sikt = (l: number) => {
-            iBakken = false;
-            for (let k = 1; k <= 9; k++) {
-                const d = (vil * k) / 9,
-                    x = this.mal.x + ux * d,
-                    y = this.mal.y + uy * d + (l * k) / 9,
-                    z = this.mal.z + uz * d;
-                if (
-                    (iBakken = y < bakke(x, z) + (l && k > 1 ? 0.8 : 0.35)) ||
-                    vegger.some((v) => iVegg(v, x, z) && y < (v.y1 ?? bakke(v.x, v.z) + 6) + 0.5)
-                )
-                    return Math.max(1.7, d - vil / 9);
-            }
-            return vil;
-        };
+            maa = -9;
         if (!hule) {
-            fri = sikt(0);
-            // Er det bare en bakke bak deg, løfter kameraet seg over den. Ellers ser du bare en nakke.
-            if (iBakken && fri < vil * 0.75)
-                for (const l of [1.6, 3.2, 4.8, 7]) {
-                    const f = sikt(l);
-                    if (f <= fri + 0.5) continue;
-                    fri = f;
-                    loft = l;
-                    if (f === vil) break;
+            // Bakken bak deg: kameraet løfter seg akkurat nok til å se over den. Er det en bergvegg, må
+            // det nærmere i stedet.
+            for (let k = 1; k <= 14; k++) {
+                const d = (vil * k) / 14,
+                    krav = Math.atan2(bakke(m.x + sx * d, m.z + sz * d) + 0.55 - m.y, d);
+                if (krav > 0.85) {
+                    fri = Math.max(1.4, d - vil / 14);
+                    break;
                 }
+                maa = Math.max(maa, krav);
+            }
         }
-        this.loft = this.start ? loft : bland(this.loft, loft, Math.min(1, dt * 4));
+        this.maa =
+            this.start || maa < this.vipp
+                ? Math.max(maa, this.vipp)
+                : bland(Math.max(this.maa, this.vipp), maa, Math.min(1, dt * 7));
+        const vipp = Math.max(this.vipp, this.maa),
+            cv = Math.cos(vipp),
+            uy = Math.sin(vipp),
+            ux = sx * cv,
+            uz = sz * cv;
+        if (!hule && !inne) {
+            // Så husene, steinene og de tykke stammene.
+            let y0 = m.y;
+            for (let d = 0.7; d < fri; d += 0.4) {
+                const y = m.y + uy * d;
+                if (verden.hoyder.sperrer(m.x + ux * d, y, m.z + uz * d, y0)) {
+                    fri = Math.max(1.4, d - 0.5);
+                    break;
+                }
+                y0 = y;
+            }
+        }
         this.naa =
             fri < this.naa
                 ? bland(this.naa, fri, Math.min(1, dt * 16))
-                : bland(this.naa, fri, Math.min(1, dt * 3));
+                : bland(this.naa, fri, Math.min(1, dt * 2.6));
         if (this.start) this.naa = fri;
-        this.start = false;
         // På en smal skjerm ligger byggeklossene midt på. Da ser kameraet lavere, så du står over dem.
         this.senk = bland(
             this.senk,
@@ -224,57 +290,81 @@ export class Kamera {
         const c = this.c,
             n = this.naa,
             // Tett inntil en vegg ser kameraet over hodet ditt, ikke rett inn i nakken.
-            tett = hule ? 0 : (1 - klem((n - 1.7) / 2.4, 0, 1)) ** 2;
-        c.position.set(
-            this.mal.x + ux * n,
-            this.mal.y + uy * n + (this.loft * n) / vil + tett * 2.1,
-            this.mal.z + uz * n
+            tett = hule || inne ? 0 : (1 - klem((n - 1.4) / 2.2, 0, 1)) ** 2;
+        let loft = tett * 1.5;
+        while (
+            loft > 0.2 &&
+            verden.hoyder.sperrer(m.x + ux * n, m.y + uy * n + loft, m.z + uz * n, m.y)
+        )
+            loft -= 0.4;
+        c.position.set(m.x + ux * n, m.y + uy * n + Math.max(0, loft), m.z + uz * n);
+        if (!hule) this.utAv(dt, verden, inne);
+        this.start = false;
+        // Ute ser kameraet litt over hodet ditt. Da står du lavt i bildet med landet over deg.
+        this.hode = bland(
+            this.hode,
+            hule || this.bygger || inne
+                ? 0.35
+                : (svever ? 0.1 : bland(1.05, 0.35, hoy)) * (1 - 0.35 * kamp) +
+                      stor * 0.75 +
+                      // Ser du oppover, ser du trekronene.
+                      Math.max(0, -0.1 - this.vipp) * n * 1.7,
+            Math.min(1, dt * 3.5)
         );
-        if (!hule) {
-            // I bratte stup må også bakken rundt linsa være under, ellers ser du inn i fjellet.
-            const { x, z } = c.position,
-                y = bakke(x, z);
-            c.position.y = Math.max(
-                c.position.y,
-                y + 0.45,
-                Math.max(
-                    bakke(x + 0.7, z),
-                    bakke(x - 0.7, z),
-                    bakke(x, z + 0.7),
-                    bakke(x, z - 0.7)
-                ) + 0.12
-            );
-        }
         c.lookAt(
-            this.mal.x + Math.sin(this.vend) * tett * 0.9,
-            this.mal.y + 0.35 - this.senk,
-            this.mal.z + Math.cos(this.vend) * tett * 0.9
+            m.x - sx * tett * 0.9,
+            m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
+            m.z - sz * tett * 0.9
         );
         if (this.flukt) this.flyvei(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
         if (this.forfra) this.seForfra(p, !!hule);
         if (this.rist > 0.002) {
-            const t = na * 43;
-            c.position.x += Math.sin(t) * this.rist * 0.35;
-            c.position.y += Math.sin(t * 1.3 + 2) * this.rist * 0.35;
-            c.rotation.z += Math.sin(t * 0.9) * this.rist * 0.04;
+            const t = na * 43,
+                k = rolig ? 0.25 : 1;
+            c.position.x += Math.sin(t) * this.rist * 0.35 * k;
+            c.position.y += Math.sin(t * 1.3 + 2) * this.rist * 0.35 * k;
+            c.rotation.z += Math.sin(t * 0.9) * this.rist * 0.04 * k;
             this.rist *= Math.exp(-9 * dt);
         }
         this.spark *= Math.exp(-7 * dt);
-        const syn = this.vid + p.fart * 3 + (svever ? 7 : 0) + this.spark;
+        const syn =
+            this.vid +
+            (rolig
+                ? 0
+                : klem((fart - 3) / 9, 0, 1) * 7 +
+                  (svever ? 4 + stup * 7 : 0) +
+                  (o?.utsikt ?? 0) * 4 +
+                  this.spark) +
+            (inne ? 8 : 0);
         if (Math.abs(c.fov - syn) > 0.05) {
-            c.fov = bland(c.fov, syn, Math.min(1, dt * 6));
+            c.fov = bland(c.fov, syn, Math.min(1, dt * 5));
             c.updateProjectionMatrix();
         }
         c.updateMatrixWorld();
         settSynsfelt(c);
     }
+    /** Linsa står aldri inni noe: ikke i berget, ikke i en stein og ikke i en stamme. */
+    private utAv(dt: number, verden: Kameraverden, inne: boolean) {
+        const q = this.c.position,
+            u = this.ut;
+        if (!inne) {
+            P.x = q.x;
+            P.z = q.z;
+            verden.skyvUt(P, 0.6, q.y - 0.3);
+            const f = this.start ? 1 : Math.min(1, dt * 9);
+            u.x = bland(u.x, P.x - q.x, f);
+            u.z = bland(u.z, P.z - q.z, f);
+            q.x += u.x;
+            q.z += u.z;
+            verden.skyvUt(q, 0.3, q.y - 0.3);
+        }
+        const { x, z } = q;
+        q.y = Math.max(
+            q.y,
+            bakke(x, z) + 0.45,
+            Math.max(bakke(x + 0.7, z), bakke(x - 0.7, z), bakke(x, z + 0.7), bakke(x, z - 0.7)) +
+                0.12
+        );
+    }
 }
-const iVegg = (v: Vegg, x: number, z: number) => {
-    const dx = x - v.x,
-        dz = z - v.z;
-    if (Math.abs(dx) > 9 || Math.abs(dz) > 9) return false;
-    const c = Math.cos(v.r),
-        s = Math.sin(v.r);
-    return Math.abs(dx * c - dz * s) < v.hl + 0.3 && Math.abs(dx * s + dz * c) < v.hb + 0.3;
-};

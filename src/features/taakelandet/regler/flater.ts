@@ -143,6 +143,34 @@ export class Hoyder {
         }
         return false;
     }
+    /**
+     * Stenger noe for kameraet på vei fra høyden `for_` til `y`? Stolper, gjerder og annet tynt teller
+     * ikke. Kameraet ser forbi dem.
+     */
+    sperrer(x: number, y: number, z: number, for_: number) {
+        const k = nr(Math.floor(x / RUTE), Math.floor(z / RUTE)),
+            w = this.vegger.get(k),
+            l = this.flater.get(k);
+        if (w)
+            for (const v of w) {
+                if (y < (v.y0 ?? -1e9) - 0.1 || y > (v.y1 ?? 1e9) + 0.2) continue;
+                if (v.rund && v.hl < 0.6) continue;
+                if (
+                    !v.rund &&
+                    Math.min(v.hl, v.hb) < 0.24 &&
+                    (Math.max(v.hl, v.hb) < 0.8 || (v.y1 ?? 1e9) - (v.y0 ?? -1e9) < 1.7)
+                )
+                    continue;
+                if (inniVegg(v, x, z, 0.25)) return true;
+            }
+        if (l)
+            for (const f of l) {
+                if (f.rund ? f.hl < 0.6 : Math.min(f.hl, f.hb) < 0.35) continue;
+                const h = hoydeI(f, x, z, 0.1);
+                if (h !== null && (for_ - h) * (y - h) <= 0) return true;
+            }
+        return false;
+    }
     /** Den nærmeste veggen du kan klatre i fra høyden `y`: hvor den er høyest, og hvilken vei den vender. */
     naer(p: { x: number; z: number }, r: number, y: number) {
         const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
