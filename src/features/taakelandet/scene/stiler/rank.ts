@@ -454,17 +454,17 @@ const deler: Deler = {
             N,
             '!#ffffff'
         );
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 24; i++) {
             const a = i * 2.4,
-                h = 0.41 - i * 0.017,
+                h = 0.41 - i * 0.0125,
                 r = Math.sqrt(Math.max(0, 1 - ((h - 0.25) / 0.19) ** 2));
-            if (Math.cos(a) * r > 0.45 && h < 0.29) continue;
-            b.kule(
-                0.05,
-                i % 2 ? '!#ffffff' : '!#e9dede',
-                Math.sin(a) * r * 0.165,
-                h,
-                Math.cos(a) * r * 0.145 - 0.035,
+            if (Math.cos(a) * r > 0.4 && h < 0.3) continue;
+            b.stein(
+                0.074,
+                i % 3 ? '!#ffffff' : '!#e9dede',
+                Math.sin(a) * r * 0.142,
+                h - 0.012,
+                Math.cos(a) * r * 0.122 - 0.035,
                 a,
                 a
             );

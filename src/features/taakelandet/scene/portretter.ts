@@ -5,7 +5,7 @@
 
 import * as T from 'three';
 import { lagTilfeldig } from '../regler/tall';
-import { felles } from './bygg';
+import { felles, settKvalitet, slippKvalitet } from './bygg';
 import { Folk, nyRolle } from './figur';
 import { ROLLER, type Rolle } from './roller';
 
@@ -17,6 +17,9 @@ const B = 420,
     /** Folk tegnes store og langt unna, for ting tett på kameraet løses opp. */
     G = 9;
 export const tegnPortretter = (runder = 48, bare?: Rolle[]) => {
+    // Vinduene har sitt eget lys, så fargene fra været i spillet er av.
+    settKvalitet(1);
+    felles.grad.value.x = -1;
     const g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }),
         s = new T.Scene(),
         k = new T.PerspectiveCamera(20, B / H, 1, 200),
@@ -65,8 +68,8 @@ export const tegnPortretter = (runder = 48, bare?: Rolle[]) => {
         gl = g.getContext();
     // Blikket flytter seg med klokka. Her ser alle rett fram, med åpne øyne.
     felles.tid.value = 0;
-    k.position.set(0, 1.62 * G, 4.3 * G);
-    k.lookAt(0, 1.36 * G, 0);
+    k.position.set(0, 1.74 * G, 3.3 * G);
+    k.lookAt(0, 1.57 * G, 0);
     for (const navn of bare ?? (Object.keys(ROLLER) as Rolle[])) {
         const f = nyRolle(navn);
         f.stor *= G;
@@ -120,5 +123,7 @@ export const tegnPortretter = (runder = 48, bare?: Rolle[]) => {
     folk.dispose();
     g.dispose();
     g.forceContextLoss();
+    slippKvalitet();
+    felles.grad.value.x = 0;
     return ut;
 };

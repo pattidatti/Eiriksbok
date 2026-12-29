@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Figurstiler i Tåkelandet</title>
-<meta name="claude:search" content="Prøver på nye figurer i et 3D-spill, med tegneseriestrek og malte detaljer. Velg stil, snu figurene, se dem tett på, og få dem til å gå, løpe, slå, hoppe og vinke. Slå strek og detaljer av og på. Under er bilder fra torget i spillet. Karakterdesign, håndmalt, low poly, cel shading.">
+<meta name="claude:search" content="De nye figurene i et 3D-spill, med malte ansikter og klær. Se spillerne og alle som jobber i byen, snu dem, se dem tett på, og få dem til å gå, løpe, slå, hoppe og vinke. Under er bilder fra torget i spillet. Karakterdesign, håndmalt, low poly.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Schibsted+Grotesk:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.navn{font-family:Grenze,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,4vw,40px)}.navn{font-size:38px}
-p{margin:0;max-width:66ch}
+p{margin:0;max-width:66ch}h2+p{margin-top:10px}
 .band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
 .inn{max-width:1240px;margin:auto}
 header .inn{display:grid;gap:8px}header.band{padding-block:clamp(16px,2vw,28px)}
@@ -26,52 +26,47 @@ canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}canva
 button{font:inherit;font-weight:600;line-height:1.2;color:inherit;background:var(--felt);border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
 button[aria-pressed=true]{background:var(--rod);color:var(--paa)}
 :focus-visible{outline:3px solid var(--rod);outline-offset:2px}
-#stiler{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+#stiler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 button[hidden]{display:none}#stiler button{align-content:start;padding:6px 4px 10px;display:grid;justify-items:center;gap:4px;font-size:15px}
-#stiler img{width:100%;max-width:130px;height:auto}
+#stiler img{width:100%;max-width:120px;height:auto}
 #valg{display:grid;gap:22px}
 .rad{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}#ekstra{margin-left:auto;gap:4px 22px}
 label:has(:disabled){opacity:.5;cursor:default}
 input{width:22px;height:22px;accent-color:var(--rod)}
-#om{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px 36px}
-#om h3{margin:0 0 4px;font-size:16px}
-#om .navn{margin-bottom:6px}#om p+p{margin-top:10px;color:var(--dus)}
+#om{display:grid;gap:6px}
 #byen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;margin-top:20px}
 figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px}
 figcaption{display:flex;justify-content:space-between;align-items:center;padding-top:8px;font-size:18px}
-.felt{background:var(--felt)}.felt .inn{display:grid;gap:12px}
+.felt{background:var(--felt)}.felt .inn{display:grid;gap:4px}
 @media(max-width:480px){#scene{height:270px}}
-@media(max-width:760px){#valg{gap:14px}#stiler{display:flex;overflow-x:auto;margin-inline:-16px;padding:4px 16px 8px}#stiler button{flex:none;width:92px;font-size:14px;align-content:start}#stiler img{width:72px}#gjor{gap:6px}#gjor button{padding:8px 11px}#om{grid-template-columns:minmax(0,1fr)}#byen{grid-template-columns:minmax(0,1fr)}#ekstra{margin-left:0}}
+@media(max-width:760px){#valg{gap:14px}#stiler{display:flex;overflow-x:auto;margin-inline:-16px;padding:4px 16px 8px}#stiler button{flex:none;width:92px;font-size:14px;align-content:start}#stiler img{width:72px}#gjor{gap:6px}#gjor button{padding:8px 11px}#byen{grid-template-columns:minmax(0,1fr)}#ekstra{margin-left:0}}
 </style>
 </head>
 <body>
 <header class="band"><div class="inn">
-<h1>Hogd med nytt ansikt</h1>
-<p>Siluetten er den samme. Ansikt, hår, krage, belte og rustning er nye. Fra venstre: to spillere, smeden og kona på markedet.</p>
+<h1>Hogd og Rank, uten blekk</h1>
+<p>Elevene er Hogd. De som bor i landet, er Rank og har fått malte ansikter. Trykk på en gruppe for å se dem.</p>
 </div></header>
-<div id="scene"><canvas id="lerret" tabindex="0" aria-label="Fire figurer i 3D. Dra eller bruk piltastene for å snu dem."></canvas><span id="hint">Dra for å snu dem</span><p id="feil" hidden>Nettleseren viser ikke 3D her. Bildene fra byen lenger nede viser alle stilene.</p></div>
+<div id="scene"><canvas id="lerret" tabindex="0" aria-label="Fire figurer i 3D. Dra eller bruk piltastene for å snu dem."></canvas><span id="hint">Dra for å snu dem</span><p id="feil" hidden>Nettleseren viser ikke 3D her. Se bildene fra spillet lenger nede.</p></div>
 <main>
 <section class="band"><div class="inn" id="valg">
-<div id="stiler" role="group" aria-label="Stil"></div>
-<div class="rad"><div class="rad" id="gjor" role="group" aria-label="Bevegelse"></div><div class="rad" id="klaer" role="group" aria-label="Klær på spillerne"></div><div class="rad" id="ekstra"><label for="naer"><input type="checkbox" id="naer">Tett på</label><label for="malt"><input type="checkbox" id="malt" checked>Malte detaljer</label><label for="strek"><input type="checkbox" id="strek" checked>Blekkstrek</label></div></div>
-<div id="om">
-<div><div class="navn" id="navn"></div><p id="kort"></p><p>Figuren er <b id="hoder"></b> hoder høy og har rundt <b id="trekanter"></b> trekanter på nært hold. Færre trekanter er lettere for skolemaskinene.</p></div>
-<div><h3>Taler for</h3><p id="for"></p></div>
-<div><h3>Taler mot</h3><p id="mot"></p></div>
+<div id="stiler" role="group" aria-label="Gruppe"></div>
+<div class="rad"><div class="rad" id="gjor" role="group" aria-label="Bevegelse"></div><div class="rad" id="ekstra"><label for="naer"><input type="checkbox" id="naer">Tett på</label></div></div>
+<div id="om"><div class="navn" id="navn"></div><p id="kort"></p></div>
+</div></section>
+<section class="band felt"><div class="inn">
+<h2>Slik ser det ut i spillet</h2>
+<div id="byen">
+<figure><img src="by-folk.webp" alt="En spiller med rustning står på torget foran elleve som jobber i byen" width="1366" height="768"><figcaption>Alle som jobber i byen, samlet på torget</figcaption></figure>
+<figure><img src="by-jeg.webp" alt="En spiller med rustning og sverd på ryggen, sett forfra" width="1366" height="768"><figcaption>En spiller med rustning</figcaption></figure>
+<figure><img src="by-stas.webp" alt="Tolv spillere med ulike hatter, kapper og våpen fra samlingen" width="1366" height="768"><figcaption>Hattene og kappene fra samlingen</figcaption></figure>
+<figure><img src="by-bak.webp" alt="De samme spillerne sett bakfra, med kapper og sekker" width="1366" height="768"><figcaption>De samme bakfra</figcaption></figure>
 </div>
 </div></section>
-<section class="band felt"><div class="inn">
-<h2>Hogd til spillerne, Rank til byen</h2>
-<p>De to har samme strek og maling. Hogd har bein å løpe med og rustning som vokser, mens Rank er høy og smal i lang kjortel. Da ser elevene med en gang hvem som er spiller og hvem som hører til i byen.</p>
-</div></section>
 <section class="band"><div class="inn">
-<h2>Slik ser de ut på torget</h2>
-<div id="byen"></div>
-</div></section>
-<section class="band felt"><div class="inn">
-<h2>Hvorfor det koster så lite</h2>
-<p>Alle figurene deler ett lite ark med gråtoner. Arket fargelegges av klærne hver figur har på seg, så grønn og blå kjole bruker den samme tegningen. Hver ny detalj er bare en ny strek på arket. Jeg tegnet 40 figurer på en maskin uten skjermkort. Hogd med blekk og maling tok 245 ms per bilde, mot 305 ms for dagens figurer. Tallene er høye fordi skjermkortet mangler, så det er forskjellen som teller. Malingen alene la til rundt fem prosent. Blekkstreken gir nesten dobbelt så mange tegnekall, så den bør kunne slås av på svake maskiner. Dette er ikke prøvd på en Chromebook ennå.</p>
+<h2>Lettere å tegne enn før</h2>
+<p>Jeg tegnet 40 figurer på en maskin uten skjermkort, først med dagens spill og så med de nye. På Vanlig tok det 134 ms i stedet for 158 ms, og på Enkel 55 ms i stedet for 61 ms. Tallene er høye fordi skjermkortet mangler, så det er forskjellen som teller. Det er ikke prøvd på en Chromebook ennå.</p>
 </div></section>
 </main>
 <script src="side.js"></script>
