@@ -410,10 +410,10 @@ const HOSTMYK: Record<string, string> = {
 export const HOST = `
 vec4 host(vec2 p) {
  float a = fract(sin(dot(floor(p * 4.), vec2(12.9898, 78.233))) * 43758.5453), b = fract(a * 57.31);
- float lund = sin(p.x * .0061 + 1.3) * sin(p.y * .0073 + .4) + .35 * sin(p.x * .017 + p.y * .021);
+ float lund = sin(p.x * .0061 + 1.3) * sin(p.y * .0073 + .4) + .35 * sin(p.x * .017 + p.y * .021) + ${tall(STIL.v?.host ?? 0)};
  float m = step(1. - smoothstep(.62, .95, lund) * .85 - .035, b);
  vec3 f = a < .45 ? vec3(1.75, .98, .1) : a < .78 ? vec3(1.85, .62, .07) : vec3(1.6, .3, .1);
- return vec4(${STIL.v ? (HOSTMYK[STIL.v.id] ?? 'f') : 'f'}, m);
+ return vec4(${STIL.v ? (HOSTMYK[STIL.v.id.split('-')[0]] ?? 'f') : 'f'}, m);
 }
 `;
 const PRIKK = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))';

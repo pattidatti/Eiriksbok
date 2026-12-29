@@ -7,6 +7,7 @@ import { klem, lagTilfeldig } from '../regler/tall';
 import { pentVaer, vaerVed, type Vaeret } from '../regler/vaer';
 import type { Spill } from '../spill';
 import { felles, hentStoy, kvalitet } from './bygg';
+import { S as STIL } from './stil';
 
 const LEDD = ['regn', 'sno', 'aske', 'dotter', 'sky', 'vaat', 'bue'] as const;
 /** Hvor lenge et plask, en ring i vannet og en tåkedott varer, i sekunder. */
@@ -239,7 +240,7 @@ export class Vaer {
         h.sky = naa.sky * ute;
         h.bue = naa.bue * ute;
         h.morgendis = naa.dotter * ute;
-        felles.vaat.value = naa.vaat * ute;
+        felles.vaat.value = Math.max(naa.vaat, STIL.v?.vaat ?? 0) * ute;
         // Det blåser mer når det regner og snør.
         felles.vind.value = 1 + 0.9 * Math.max(naa.regn, naa.sno * 0.5) * ute;
         const mest = Math.max(naa.regn, naa.sno, naa.aske);

@@ -4,10 +4,25 @@
 // En stil bestemmer fargene på alt som bygges, lyset gjennom døgnet, hvor slitt flatene er,
 // og hva som gjøres med det ferdige bildet. Reglene og kartet er de samme i alle.
 
-export type StilId = 'eventyr' | 'nord' | 'riker' | 'olje' | 'blekk';
+export type StilId =
+    | 'eventyr'
+    | 'nord'
+    | 'nord-gull'
+    | 'nord-storm'
+    | 'nord-host'
+    | 'nord-frost'
+    | 'nord-klar'
+    | 'riker'
+    | 'olje'
+    | 'blekk';
 export const STILER: { id: StilId; navn: string }[] = [
     { id: 'eventyr', navn: 'Eventyr' },
     { id: 'nord', navn: 'Kaldt nord' },
+    { id: 'nord-gull', navn: 'Kaldt nord: Gyllen kveld' },
+    { id: 'nord-storm', navn: 'Kaldt nord: Uvær' },
+    { id: 'nord-host', navn: 'Kaldt nord: Høst' },
+    { id: 'nord-frost', navn: 'Kaldt nord: Frost' },
+    { id: 'nord-klar', navn: 'Kaldt nord: Klar luft' },
     { id: 'riker', navn: 'Falne riker' },
     { id: 'olje', navn: 'Oljemaleri' },
     { id: 'blekk', navn: 'Blekk og aske' },
@@ -69,6 +84,9 @@ export type Stil = {
         /** Harde kanter gir godværsskyer, myke gir et grått dekke. */
         myk: number;
     };
+    /** Hvor mye av skogen som har høstfarger utover det vanlige, og hvor våt bakken alltid er. */
+    host?: number;
+    vaat?: number;
     tone: 'agx' | 'aces' | 'noytral';
     eksponering: number;
     /** Siste behandling av bildet: kontrast, metning, farge i skyggene og i det lyse, mørke hjørner. */
@@ -165,6 +183,167 @@ const NORD: Stil = {
         korn: 0.022,
     },
     etter: { ao: 1, glod: 0.35, straaler: 0.35, filter: null },
+};
+
+/* ---------- utgaver av Kaldt nord ---------- */
+const bland2 = (a: string, b: string, t: number) =>
+    '#' +
+    [1, 3, 5]
+        .map((i) => {
+            const x = parseInt(a.slice(i, i + 2), 16),
+                y = parseInt(b.slice(i, i + 2), 16);
+            return Math.round(x + (y - x) * t)
+                .toString(16)
+                .padStart(2, '0');
+        })
+        .join('');
+type Drag = Partial<Record<'sol' | 'opp' | 'ned' | 'topp' | 'dis' | 'varm', [string, number]>> & {
+    styrke?: number;
+    fyll?: number;
+    lav?: number;
+};
+/** Drar lyset gjennom hele dagen mot andre farger. Om natta slår det bare litt inn. */
+const drag = (d: Drag): Stemning[] =>
+    NORD.stemning.map((s) => {
+        const m = 1 - s.natt * 0.75,
+            ut = { ...s };
+        for (const k of ['sol', 'opp', 'ned', 'topp', 'dis', 'varm'] as const)
+            if (d[k]) ut[k] = bland2(s[k], d[k]![0], d[k]![1] * m);
+        ut.styrke = s.styrke * (1 + ((d.styrke ?? 1) - 1) * m);
+        ut.fyll = s.fyll * (1 + ((d.fyll ?? 1) - 1) * m);
+        ut.lav = s.lav * (d.lav ?? 1);
+        return ut;
+    });
+/** Drar alle fargene på marka og løvet mot én farge. */
+const drad = <V extends Record<string, string | readonly string[]>>(o: V, f: string, t: number) =>
+    Object.fromEntries(
+        Object.entries(o).map(([k, v]) => [
+            k,
+            typeof v === 'string' ? bland2(v, f, t) : v.map((h) => bland2(h, f, t)),
+        ])
+    ) as unknown as V;
+
+const GULL: Stil = {
+    ...NORD,
+    id: 'nord-gull',
+    stemning: drag({
+        sol: ['#ffb060', 0.72],
+        varm: ['#ffbe6a', 0.75],
+        dis: ['#cfa878', 0.5],
+        topp: ['#4f6272', 0.4],
+        ned: ['#6a5238', 0.4],
+        styrke: 1.22,
+        fyll: 0.86,
+        lav: 1.4,
+    }),
+    himmel: { dekke: 0.62, stor: 1, myk: 0.6 },
+    grad: { ...NORD.grad, mett: 1.06, skygge: [0.93, 0.98, 1.08], lys: [1.08, 1.01, 0.88] },
+    etter: { ...NORD.etter, glod: 0.5, straaler: 0.7 },
+};
+const STORM: Stil = {
+    ...NORD,
+    id: 'nord-storm',
+    mark: drad(NORD.mark, '#2c3432', 0.24),
+    slitt: { ...NORD.slitt, skitt: 0.8, glans: 1.15 },
+    vaat: 0.75,
+    stemning: drag({
+        sol: ['#b4c4cf', 0.8],
+        varm: ['#a9b6b8', 0.75],
+        dis: ['#76858c', 0.7],
+        topp: ['#36434e', 0.75],
+        opp: ['#8a9fb0', 0.4],
+        styrke: 0.78,
+        fyll: 1.22,
+        lav: 2.4,
+    }),
+    dis: 2.5,
+    himmel: { dekke: 1, stor: 0.8, myk: 0.95 },
+    grad: {
+        ...NORD.grad,
+        kontrast: 1.36,
+        mett: 0.86,
+        skygge: [0.9, 1, 1.1],
+        lys: [0.99, 1.01, 1.01],
+    },
+    etter: { ...NORD.etter, glod: 0.6, straaler: 0.15 },
+};
+const HOST: Stil = {
+    ...NORD,
+    id: 'nord-host',
+    host: 0.75,
+    farge: { ...NORD.farge, mett: 0.6, tak: 0.5 },
+    mark: {
+        ...NORD.mark,
+        dal: ['#74653a', '#94753f', '#54502e', '#5f6163'],
+        skog: ['#5c4a2c', '#7d5a30', '#3b3a26', '#56585a'],
+        fjell: ['#7d5a3c', '#97683c', '#584a35', '#5d6064'],
+    },
+    grunn: { ...NORD.grunn, barn: '#6b3f20', mose: '#7a6a2c' },
+    skog: { ...NORD.skog, dal: '#5c4526', skog: '#3a3524' },
+    lauv: {
+        ...NORD.lauv,
+        eik: ['#3d2012', '#8a4a1e', '#c07a30'],
+        ask: ['#42260f', '#97601f', '#cc963a'],
+        bjork: ['#6a4814', '#bb8424', '#e6b544'],
+    },
+    stemning: drag({
+        sol: ['#ffd0a0', 0.4],
+        dis: ['#b3aba0', 0.5],
+        ned: ['#64503a', 0.4],
+        lav: 2.2,
+    }),
+    dis: 1.9,
+    grad: { ...NORD.grad, mett: 1.08, lys: [1.06, 1.005, 0.92] },
+};
+const FROST: Stil = {
+    ...NORD,
+    id: 'nord-frost',
+    farge: { ...NORD.farge, mett: 0.46, lys: '#b4bcc2', mye: 0.34 },
+    mark: drad(NORD.mark, '#b9c6ce', 0.52),
+    grunn: { ...drad(NORD.grunn as Record<string, string>, '#aeb9c0', 0.34), sno: '#e0e8ef' },
+    skog: drad(NORD.skog as Record<string, string>, '#93a3ac', 0.4),
+    lauv: {
+        eik: ['#34352c', '#6f6d58', '#b9bcb4'],
+        ask: ['#34362e', '#74735e', '#bcc0b8'],
+        bjork: ['#57523c', '#9a9070', '#d2d2c4'],
+        furu: ['#1f2d2b', '#5b6e69', '#b2c0c2'],
+        gran: ['#14201f', '#4a5e5e', '#b9c8cd'],
+    },
+    // Det som ellers er mose på tak og steiner, er rim og snø her.
+    slitt: { ...NORD.slitt, mose: 1.15, mosefarge: [0.6, 0.67, 0.74], glans: 0.7 },
+    stemning: drag({
+        sol: ['#ffe2c4', 0.5],
+        dis: ['#c3d0da', 0.6],
+        topp: ['#6f8ca6', 0.5],
+        opp: ['#b4cbe2', 0.5],
+        ned: ['#7d8992', 0.5],
+        fyll: 0.92,
+        lav: 1.5,
+    }),
+    himmel: { dekke: 0.55, stor: 1.1, myk: 0.9 },
+    eksponering: 1.22,
+    grad: { ...NORD.grad, skygge: [0.9, 0.98, 1.12], lys: [1.02, 1.01, 0.99] },
+};
+const KLAR: Stil = {
+    ...NORD,
+    id: 'nord-klar',
+    farge: { ...NORD.farge, mett: 0.62, tak: 0.48, mye: 0.24, styrke: 0.8 },
+    mark: {
+        ...NORD.mark,
+        dal: ['#5c6634', '#857e44', '#40502c', '#62676b'],
+        skog: ['#40502a', '#646236', '#2b3e28', '#585e62'],
+    },
+    stemning: drag({
+        sol: ['#fff0d2', 0.5],
+        topp: ['#3f78ab', 0.6],
+        dis: ['#aecbdc', 0.5],
+        opp: ['#a2c4e6', 0.4],
+        styrke: 1.15,
+        lav: 0.4,
+    }),
+    dis: 1.05,
+    himmel: { dekke: 0.45, stor: 1.1, myk: 0.3 },
+    grad: { ...NORD.grad, kontrast: 1.24, mett: 1.03, hjorner: 0.2 },
 };
 
 const RIKER: Stil = {
@@ -412,6 +591,11 @@ const BLEKK: Stil = {
 
 const ALLE: Partial<Record<StilId, Stil>> = {
     nord: NORD,
+    'nord-gull': GULL,
+    'nord-storm': STORM,
+    'nord-host': HOST,
+    'nord-frost': FROST,
+    'nord-klar': KLAR,
     riker: RIKER,
     olje: OLJE,
     blekk: BLEKK,
