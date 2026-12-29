@@ -192,6 +192,9 @@ export class Spill {
             this.scene.add(l);
         }
         this.jeg = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(sp.utseende)), sekk: '#c79a63' });
+        this.jeg.utstyr = sp.utstyr;
+        this.folk.oye = this.kamera.c.position;
+        if (!hoy) this.folk.langt = 22;
         this.flyttTil(sp.x, sp.z, Math.PI);
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
@@ -853,6 +856,7 @@ export class Spill {
         ta(this.sp.sekk, m);
         this.metthet += m === 'suppe' ? 45 : 25;
         lyd('spis');
+        this.jeg.spiser = 1;
         this.effekter.sprut(this.jeg.x, this.jeg.y + 1.5, this.jeg.z, 10, ['#ff9fb0', '#ff5d73'], {
             fart: 1.4,
             opp: 3,
