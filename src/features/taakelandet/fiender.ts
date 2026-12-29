@@ -375,6 +375,7 @@ export class Fiender {
                         ['#b8a68a', '#8f8296', '#d8c8a8'],
                         { fart: 7, opp: 5, s: 0.26 }
                     );
+                    if (k.dyr === 'kjempe') this.merkeGulvet(k, f);
                     s.smellring.vis(
                         k.x + Math.sin(k.r) * f,
                         y + 0.12,
@@ -430,5 +431,18 @@ export class Fiender {
                 break;
             }
         }
+    }
+    /** Rimkallen lager is der han slår, og Glokallen setter fyr på gulvet. */
+    private merkeGulvet(k: Kryp, f: number) {
+        const s = this.s,
+            slag = s.hule?.h.sted?.sjef?.slag,
+            x = k.x + Math.sin(k.r) * f,
+            z = k.z + Math.cos(k.r) * f;
+        if (slag === 'is') s.stoffer.is(x, z, f ? 3 : 5.2);
+        if (slag !== 'ild') return;
+        // Ilden ligger i en ring utenfor beina hans.
+        if (f) return s.stoffer.ild(x + Math.sin(k.r) * 1.6, z + Math.cos(k.r) * 1.6, 1.7);
+        for (let i = 0; i < 7; i++)
+            s.stoffer.ild(x + Math.sin(i * 0.898) * 5, z + Math.cos(i * 0.898) * 5, 1.3);
     }
 }

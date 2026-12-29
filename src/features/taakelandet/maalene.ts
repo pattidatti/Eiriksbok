@@ -2,6 +2,7 @@
 
 import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
 import { SETT, funnRundt, harGjort } from './regler/funn';
+import { HULER } from './regler/huler';
 import { HENT } from './regler/natur';
 import { antall } from './regler/ting';
 import { naaMaal, type Sted } from './regler/spiller';
@@ -62,6 +63,9 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return benk('arbeidsbenk');
         case 'grotte':
             return DALGROTTA;
+        case 'ishall':
+        case 'glo':
+            return HULER.find((q) => q.id === sted)!;
         case 'ledig':
             return s.samfunn.ledig();
         case 'teig':

@@ -90,6 +90,8 @@ export type Sted =
     | 'benk'
     | 'monster'
     | 'grotte'
+    | 'ishall'
+    | 'glo'
     | 'teig'
     | 'tatt'
     | 'rart'
@@ -143,6 +145,8 @@ export const MAAL: Maal[] = [
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'tatt'),
     til('borg', 'Bygg videre: en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
+    til('rim', 'Slå Rimkallen under Isen', 'iskrystall', 'kjempe:ishall', 1, 'ishall'),
+    til('glo', 'Slå Glokallen ved Krateret', 'varmestein', 'kjempe:glo', 1, 'glo'),
     til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
     til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15),
 ];

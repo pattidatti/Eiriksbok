@@ -39,7 +39,7 @@ export type Stand = {
     xp: { id: number; f: Ferdighet; n: number }[];
     niva: { f: Ferdighet; n: number; id: number } | null;
     sted: { navn: string; under: string; id: number } | null;
-    sjef: { navn: string; liv: number; maks: number } | null;
+    sjef: { navn: string; liv: number; maks: number; glo?: boolean } | null;
     rom: number;
     slaatt: boolean;
     klar: boolean;

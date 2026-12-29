@@ -380,9 +380,13 @@ export class Spill {
             if (k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
         }
         if (k.dyr === 'kjempe') {
-            gjor(this.sp, 'kjempe:dal');
+            const sted = this.hule.h.sted;
+            gjor(this.sp, `kjempe:${sted?.id ?? 'dal'}`);
             this.tavle.sett({ sjef: null });
-            this.tavle.nyttSted('Haugkallen er slått', 'Hodet hans henger du på veggen hjemme');
+            this.tavle.nyttSted(
+                `${sted?.sjef?.navn ?? ARTER.kjempe.navn} er slått`,
+                sted ? 'Den store kista er din' : 'Hodet hans henger du på veggen hjemme'
+            );
             lyd('seier');
             for (let i = 0; i < 5; i++)
                 this.effekter.sprut(
@@ -1499,6 +1503,8 @@ export class Spill {
             seer: (a, b, c, d) => seerI(h, a, b, c, d),
             veien: (a, b, c, d) => veienI(h, a, b, c, d),
         };
+        const sjef = h.sted?.sjef;
+        this.flokk.kjempe = sjef ? { farge: sjef.farge, oye: new T.Color(sjef.oye) } : null;
         this.scene.add(scene.rot);
         this.ute.visible = false;
         this.stoffer = new Stoffer(() => false);
@@ -1812,7 +1818,20 @@ export class Spill {
                     (q) => q.slag === 'kiste' && !this.hule!.tatt.has(q.id) && ved(q.x, q.z, 2.2)
                 ),
                 st = this.hule.h.pynt.find((p) => p.slag === 'stige' && ved(p.x, p.z, 1.9));
-            if (s) b = { tekst: 'Åpne kista', gjor: () => this.taSkatt(s) };
+            const vaktet =
+                s?.id === 'kH' &&
+                this.fiender.liste.some(
+                    (k) => k.t !== 'dod' && romVed(this.hule!.h, k.hx, k.hz).i === s.rom
+                );
+            if (s && vaktet)
+                b = {
+                    tekst: 'Kista er vaktet',
+                    gjor: () => {
+                        lyd('nei');
+                        this.tavle.si('Slå alle som vokter den først.');
+                    },
+                };
+            else if (s) b = { tekst: 'Åpne kista', gjor: () => this.taSkatt(s) };
             else if (st) b = { tekst: 'Klatre opp', gjor: () => this.gaaUt() };
             else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
                 b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
@@ -1936,21 +1955,30 @@ export class Spill {
         if (this.hule) {
             const q = romVed(this.hule.h, j.x, j.z),
                 n = q.i > ANTALLROM ? q.i - 100 : q.i,
-                liten = !!this.hule.h.sted;
+                sted = this.hule.h.sted,
+                innerst = this.hule.h.antall,
+                sjefsnavn = sted?.sjef?.navn ?? ARTER.kjempe.navn;
             this.tavle.sett({ rom: n });
             if (n > this.hule.dypest) {
                 this.hule.dypest = n;
                 this.gaXp('klatre', 6 + n * 2);
-                if (n === 12 && !liten) {
-                    this.tavle.nyttSted('Haugkallen', 'Kjempa under Dalen');
+                if (n === innerst && (!sted || sted.sjef)) {
+                    this.tavle.nyttSted(sjefsnavn, sted?.sjef?.under ?? 'Kjempa under Dalen');
                     lyd('brol');
                 }
             }
-            if (!liten && n > (this.sp.gjort.rom ?? 0)) this.sp.gjort.rom = n;
+            if (!sted && n > (this.sp.gjort.rom ?? 0)) this.sp.gjort.rom = n;
             const k = this.fiender.liste.find((q2) => q2.dyr === 'kjempe' && q2.t !== 'dod');
-            this.kamera.ekstra = k && n === 12 ? 4.5 : 0;
-            if (k && n === 12)
-                this.tavle.sett({ sjef: { navn: ARTER.kjempe.navn, liv: k.liv, maks: k.maks } });
+            this.kamera.ekstra = k && n === innerst ? 4.5 : 0;
+            if (k && n === innerst)
+                this.tavle.sett({
+                    sjef: {
+                        navn: sjefsnavn,
+                        liv: k.liv,
+                        maks: k.maks,
+                        glo: sted?.sjef?.slag === 'ild',
+                    },
+                });
             else this.tavle.sett({ sjef: null });
             return;
         }

@@ -674,6 +674,9 @@
     background: linear-gradient(#a9ecff, #4fa8d8);
     transition: width 0.2s;
 }
+.taake-sjef.glo i {
+    background: linear-gradient(#ffd07a, #ec5a2a);
+}
 .taake-slaatt {
     position: absolute;
     inset: 0;

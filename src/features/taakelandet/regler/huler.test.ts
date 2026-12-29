@@ -39,4 +39,20 @@ describe('de hemmelige hulene', () => {
             expect(hvorforIkke(h.x + ux * 8, h.z + uz * 8), h.id).not.toBe('');
         }
     });
+    it('har en kjempe innerst i de to farligste, og de tåler sitt eget', () => {
+        for (const [id, slag] of [
+            ['ishall', 'is'],
+            ['glo', 'ild'],
+        ] as const) {
+            const h = lagHule(
+                    huletall(
+                        HULER.find((q) => q.id === id)!,
+                        3
+                    )
+                ),
+                sjefer = beboere(h).filter((k) => k.dyr === 'kjempe');
+            expect(sjefer).toHaveLength(1);
+            expect(sjefer[0].taaler).toBe(slag);
+        }
+    });
 });

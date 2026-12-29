@@ -285,7 +285,7 @@ export const Hud = ({
             </nav>
             {s.nett && <Folge s={s} beroring={beroring} />}
             {t.sjef && (
-                <div className="taake-sjef">
+                <div className={`taake-sjef ${t.sjef.glo ? 'glo' : ''}`}>
                     <strong>{t.sjef.navn}</strong>
                     <div>
                         <i style={{ width: `${(t.sjef.liv / t.sjef.maks) * 100}%` }} />

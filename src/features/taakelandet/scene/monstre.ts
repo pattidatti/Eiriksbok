@@ -77,6 +77,8 @@ export class Flokk {
     private del: Record<string, T.InstancedMesh> = {};
     private til: T.Object3D;
     private minner = new WeakMap<Kryp, Minne>();
+    /** Fargene til kjempa i den hula du er i. */
+    kjempe: { farge: [number, number, number]; oye: T.Color } | null = null;
     /** Lyset fra øynene, og glimtet som sier at slaget kommer. */
     private blikk: Myk;
     constructor(til: T.Object3D, grov = false) {
@@ -140,7 +142,8 @@ export class Flokk {
     }
     /** Lys i øynene når det er mørkt, og sterkere når den skal til å slå. */
     private oyelys(k: Kryp, m: T.Matrix4, s: number, varsel: number) {
-        const [x, y, z, r, farge] = OYNE[k.dyr],
+        const [x, y, z, r, vanlig] = OYNE[k.dyr],
+            farge = (k.dyr === 'kjempe' && this.kjempe?.oye) || vanlig,
             styrke = Math.max(0, felles.natt.value - 0.25) * 0.85 + varsel * 0.75;
         if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
         for (const e of [-x, x]) {
@@ -288,7 +291,7 @@ export class Flokk {
         else if (k.kald > 0) C.setRGB(0.75, 1.1, 1.5);
         else {
             C.setRGB(1, 1, 1);
-            const f = k.land && TONE[k.land];
+            const f = k.dyr === 'kjempe' ? this.kjempe?.farge : k.land && TONE[k.land];
             if (f) C.setRGB(f[0], f[1], f[2]);
             C.r = bland(C.r, 1.75 + blink * 0.9, varsel * 0.75);
             C.g = bland(C.g, 0.72 + blink * 0.6, varsel * 0.7);
