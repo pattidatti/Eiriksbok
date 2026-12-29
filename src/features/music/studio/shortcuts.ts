@@ -30,6 +30,7 @@ import { rollBlock, rollScene, stepBlock } from './blocks/place';
 import { keyDown, shiftOctave, shiftVelocity } from './keyboard';
 import { renameClip, renameTrack } from './menus';
 import { clamp, findClip, projectEnd } from './model';
+import { sampleSounds, stopAudition } from './engine';
 import { changeScale, setScale } from './size';
 import { flipTheme } from './theme';
 import { edit, get, redo, saveNow, say, set, undo } from './store';
@@ -338,7 +339,11 @@ export function onShortcut(e: KeyboardEvent): void {
     }
     if (e.key === ' ') {
         if (control) return;
-        return run(e.repeat ? () => undefined : () => toggle(e.shiftKey));
+        if (e.repeat) return run(() => undefined);
+        // Lytter eleven til en smakebit, er det den som skal stoppe. Opptak stoppes alltid.
+        const { mode } = get();
+        if (sampleSounds() && (mode === 'stopp' || mode === 'spiller')) return run(stopAudition);
+        return run(() => toggle(e.shiftKey));
     }
     if (e.key === 'Escape') return run(() => set({ range: null, clipId: null }));
     if (control && e.key === 'Enter') return;
