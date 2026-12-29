@@ -1,253 +1,34 @@
-// Monstrene som deler som beveger seg. Hver del tegnes for alle dyr i ett kall.
+// Monstrene beveger seg. Delene ligger i `monsterdeler.ts`, og hver del tegnes for alle dyr i ett kall.
 
 import * as T from 'three';
 import type { Land } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp } from '../regler/kryp';
 import { bland, jevn, klem } from '../regler/tall';
-import { felles, fro, ny, stoff, type Bygg } from './bygg';
-
-const deler = () => {
-    fro(77);
-    const d: Record<string, Bygg> = {};
-    /* ulv */
-    const P1 = '!#7d7f99',
-        P2 = '!#5b5a78',
-        P3 = '!#c9c6d8';
-    d.ulvkropp = ny()
-        .kule(
-            0.42,
-            (_, y) => (y > 0.12 ? P2 : y < -0.18 ? P3 : P1),
-            0,
-            0,
-            0.2,
-            0,
-            0,
-            0,
-            [0.85, 0.95, 1.15],
-            1
-        )
-        .kule(0.34, (_, y) => (y > 0.1 ? P2 : P1), 0, -0.03, -0.38, 0, 0, 0, [0.8, 0.85, 1.25], 1);
-    for (let i = 0; i < 5; i++)
-        d.ulvkropp.kjegle(0.12, 0.3, 4, P2, 0, 0.38 - i * 0.03, 0.42 - i * 0.2, -0.9, 0.4);
-    d.ulvhode = ny()
-        .kule(
-            0.3,
-            (_, y, z) => (z > 0.18 && y < 0.05 ? P3 : P1),
-            0,
-            0.02,
-            0.05,
-            0,
-            0,
-            0,
-            [1, 0.92, 1],
-            1
-        )
-        .boks(0.2, 0.16, 0.34, P1, 0, -0.03, 0.4)
-        .boks(0.17, 0.07, 0.3, P3, 0, -0.14, 0.37, 0.12)
-        .kule(0.06, '!#2a2230', 0, 0.05, 0.58, 0, 0, 0, 1, 0)
-        .kjegle(0.11, 0.3, 4, P2, -0.17, 0.32, -0.02, -0.1, 0, 0.2)
-        .kjegle(0.11, 0.3, 4, P2, 0.17, 0.32, -0.02, -0.1, 0, -0.2)
-        .boks(0.07, 0.06, 0.04, '#ffd23f', -0.12, 0.1, 0.29, 0, 0, -0.3)
-        .boks(0.07, 0.06, 0.04, '#ffd23f', 0.12, 0.1, 0.29, 0, 0, 0.3);
-    for (const s of [-1, 1])
-        d.ulvhode.kjegle(0.025, 0.09, 3, '#fff8ea', s * 0.07, -0.13, 0.5, Math.PI);
-    d.ulvbein = ny()
-        .ror(0.095, 0.065, 0.5, 5, P1, 0, -0.22, 0)
-        .boks(0.13, 0.09, 0.2, P2, 0, -0.47, 0.04);
-    d.ulvhale = ny()
-        .kjegle(0.15, 0.75, 5, P2, 0, 0, -0.36, -Math.PI / 2)
-        .kule(0.08, P3, 0, 0, -0.72, 0, 0, 0, 1, 0);
-    /* tusse */
-    const G1 = '!#7fb069',
-        G2 = '!#5d8a52';
-    d.tussekropp = ny()
-        .kule(0.33, '!#8b5a3c', 0, 0.3, 0, 0, 0, 0, [1, 1.1, 0.9], 1)
-        .ror(0.33, 0.4, 0.3, 7, '!#74492c', 0, 0.12, 0)
-        .ror(0.34, 0.34, 0.07, 7, '#e0b34a', 0, 0.25, 0);
-    d.tussehode = ny()
-        .kule(0.33, G1, 0, 0.18, 0, 0, 0, 0, [1.12, 0.9, 1], 1)
-        .kjegle(0.09, 0.3, 5, G2, 0, 0.13, 0.4, Math.PI / 2 + 0.25)
-        .legg(new T.ConeGeometry(0.12, 0.62, 4), G1, -0.5, 0.26, -0.03, 0, 0, 1.15, [1, 1, 0.4])
-        .legg(new T.ConeGeometry(0.12, 0.62, 4), G1, 0.5, 0.26, -0.03, 0, 0, -1.15, [1, 1, 0.4])
-        .kule(0.085, '#fff2b0', -0.14, 0.23, 0.27, 0, 0, 0, 1, 0)
-        .kule(0.085, '#fff2b0', 0.14, 0.23, 0.27, 0, 0, 0, 1, 0)
-        .boks(0.05, 0.07, 0.04, '#7a1c2c', -0.13, 0.23, 0.35)
-        .boks(0.05, 0.07, 0.04, '#7a1c2c', 0.13, 0.23, 0.35)
-        .boks(0.26, 0.05, 0.05, '#3a2430', 0, 0.01, 0.29);
-    for (const s of [-1, 1]) d.tussehode.kjegle(0.03, 0.1, 3, '#fff8ea', s * 0.09, 0.05, 0.31);
-    d.tussearm = ny()
-        .ror(0.07, 0.06, 0.4, 5, G1, 0, -0.18, 0)
-        .kule(0.09, G2, 0, -0.4, 0, 0, 0, 0, 1, 0);
-    d.tussebein = ny()
-        .ror(0.085, 0.07, 0.24, 5, G2, 0, -0.1, 0)
-        .boks(0.16, 0.09, 0.26, G2, 0, -0.24, 0.05);
-    d.tusseklubbe = ny()
-        .ror(0.12, 0.045, 0.7, 5, '!#8a5d38', 0, 0, 0.28, Math.PI / 2)
-        .kjegle(0.05, 0.16, 4, '#d8d2e2', 0, 0.13, 0.5)
-        .kjegle(0.05, 0.16, 4, '#d8d2e2', 0.13, 0, 0.42, 0, 0, -1.57);
-    /* edderkopp */
-    const E1 = '!#4a3a63',
-        E2 = '!#6d5490';
-    d.eddkropp = ny()
-        .kule(
-            0.62,
-            (x, y) => (y > 0.25 && Math.abs(x) < 0.25 ? '!#e8576b' : y > 0 ? E2 : E1),
-            0,
-            0.12,
-            -0.6,
-            0,
-            0,
-            0,
-            [0.95, 0.85, 1.1],
-            1
-        )
-        .kule(0.38, E1, 0, 0, 0.12, 0, 0, 0, [1, 0.8, 1], 1);
-    for (let i = 0; i < 6; i++)
-        d.eddkropp.kule(
-            0.055 + (i % 3 === 0 ? 0.03 : 0),
-            '#ff5d73',
-            (i % 2 ? 1 : -1) * (0.08 + Math.floor(i / 2) * 0.075),
-            0.12 + (i % 3) * 0.05,
-            0.46 - Math.floor(i / 2) * 0.04,
-            0,
-            0,
-            0,
-            1,
-            0
-        );
-    for (const s of [-1, 1])
-        d.eddkropp.kjegle(0.06, 0.28, 4, '#f3e6d0', s * 0.12, -0.16, 0.45, 2.7);
-    d.eddbein = ny()
-        .ror(0.05, 0.065, 0.75, 4, E2, 0.3, 0.22, 0, 0, 0, -1.0)
-        .ror(0.03, 0.05, 0.85, 4, E1, 0.8, 0.02, 0, 0, 0, 0.42)
-        .kjegle(0.03, 0.12, 4, '#ff5d73', 0.97, -0.42, 0, Math.PI);
-    /* troll */
-    const T1 = '!#7a8c86',
-        T2 = '!#5c6c70',
-        MOSE = '!#83a84d';
-    d.trollkropp = ny()
-        .kule(
-            1.02,
-            (_, y, z) => (y > 0.55 || (z < -0.45 && y > 0) ? MOSE : y < -0.2 ? T2 : T1),
-            0,
-            0.2,
-            0,
-            0,
-            0,
-            0,
-            [1.06, 1, 0.92],
-            1
-        )
-        .ror(0.8, 0.95, 0.5, 8, '!#8b5a3c', 0, -0.62, 0)
-        .ror(0.97, 0.97, 0.14, 8, '#5a3a24', 0, -0.4, 0)
-        .kule(0.16, '#e8dcc0', 0, -0.42, 0.93, 0, 0, 0, 1, 0);
-    for (let i = 0; i < 4; i++)
-        d.trollkropp.stein(
-            0.2 + (i % 2) * 0.1,
-            i % 2 ? '#938da3' : '#7c7690',
-            -0.5 + i * 0.34,
-            0.98 - (i % 2) * 0.16,
-            -0.36,
-            i,
-            i
-        );
-    d.trollkropp
-        .ror(0.05, 0.07, 0.24, 5, '#fff2dc', 0.42, 1.2, 0, 0, 0, -0.2)
-        .legg(
-            new T.SphereGeometry(0.17, 7, 3, 0, 6.3, 0, 1.6),
-            '#e0523f',
-            0.45,
-            1.3,
-            0,
-            0,
-            0,
-            -0.2
-        );
-    d.trollhode = ny()
-        .kule(0.52, (_, y) => (y > 0.42 ? MOSE : T1), 0, 0.16, 0.06, 0, 0, 0, [1.05, 0.92, 1], 1)
-        .kule(0.24, '!#9fae9c', 0, 0.06, 0.62, 0, 0, 0, [0.85, 0.95, 1.2], 1)
-        .boks(0.74, 0.13, 0.18, T2, 0, 0.36, 0.44, 0.2)
-        .kule(0.085, '#ffe27a', -0.21, 0.23, 0.5, 0, 0, 0, 1, 0)
-        .kule(0.085, '#ffe27a', 0.21, 0.23, 0.5, 0, 0, 0, 1, 0)
-        .boks(0.6, 0.2, 0.3, T2, 0, -0.22, 0.4);
-    for (const s of [-1, 1])
-        d.trollhode
-            .kjegle(0.075, 0.28, 4, '#fff2dc', s * 0.2, -0.05, 0.58)
-            .legg(
-                new T.ConeGeometry(0.14, 0.5, 4),
-                T1,
-                s * 0.62,
-                0.26,
-                0,
-                0,
-                0,
-                s * -1.2,
-                [1, 1, 0.45]
-            );
-    d.trollarm = ny()
-        .kule(0.34, T1, 0, 0, 0, 0, 0, 0, 1, 1)
-        .ror(0.25, 0.2, 0.85, 6, T1, 0, -0.5, 0)
-        .ror(0.24, 0.3, 0.55, 6, T2, 0, -1.05, 0)
-        .kule(0.31, T1, 0, -1.4, 0.03, 0, 0, 0, 1, 1);
-    d.trollbein = ny()
-        .ror(0.3, 0.27, 0.6, 6, T2, 0, -0.26, 0)
-        .boks(0.5, 0.22, 0.72, T2, 0, -0.55, 0.12);
-    d.trollkolle = ny()
-        .ror(0.3, 0.11, 2, 7, '!#74492c', 0, 0, 0.75, Math.PI / 2)
-        .kule(0.3, '!#5a3823', 0, 0, 1.7, 0, 0, 0, 1, 0);
-    for (let i = 0; i < 6; i++) {
-        const a = i * 1.047;
-        d.trollkolle.kjegle(
-            0.08,
-            0.32,
-            4,
-            '#c9c3dc',
-            Math.cos(a) * 0.32,
-            Math.sin(a) * 0.32,
-            1.25 + (i % 2) * 0.35,
-            0,
-            0,
-            a - Math.PI / 2
-        );
-    }
-    /* kjempas skjegg og krone */
-    d.krone = ny().legg(
-        new T.CylinderGeometry(0.42, 0.62, 1.15, 7, 1, false),
-        '!#cfd8d2',
-        0,
-        -0.55,
-        0.36,
-        0.12,
-        0,
-        0,
-        [1, 1, 0.55]
-    );
-    for (let i = 0; i < 7; i++)
-        d.krone.kjegle(
-            0.13,
-            0.5,
-            5,
-            i % 2 ? '#5ad0e6' : '#a9ecff',
-            Math.cos(i * 0.9) * 0.4,
-            0.64 + (i % 2) * 0.08,
-            Math.sin(i * 0.9) * 0.4 + 0.05,
-            0,
-            0,
-            -Math.cos(i * 0.9) * 0.4
-        );
-    return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.geo()]));
-};
+import { felles, stoff } from './bygg';
+import { monsterdeler } from './monsterdeler';
+import { Myk } from './myk';
 
 const base = new T.Matrix4(),
     lok = new T.Matrix4(),
     ut = new T.Matrix4(),
     haand = new T.Matrix4(),
+    hodet = new T.Matrix4(),
     P = new T.Vector3(),
     Q = new T.Quaternion(),
     E = new T.Euler(),
     S = new T.Vector3(),
     C = new T.Color(),
-    HVIT = new T.Color(1, 1, 1);
+    HVIT = new T.Color(1, 1, 1),
+    VARSEL = new T.Color('#ff5a24'),
+    GLIMT = new T.Color('#fff2c4');
+/** Hvor øynene sitter på hodet, hvor store de er, og fargen de lyser med. */
+const OYNE: Record<Dyr, [number, number, number, number, T.Color]> = {
+    ulv: [0.115, 0.085, 0.3, 0.2, new T.Color('#ffb52e')],
+    tusse: [0.14, 0.2, 0.34, 0.26, new T.Color('#ffd23a')],
+    edderkopp: [0.115, 0.1, 0.54, 0.3, new T.Color('#ff3350')],
+    troll: [0.215, 0.27, 0.54, 0.3, new T.Color('#ff9a24')],
+    kjempe: [0.21, 0.27, 0.54, 0.42, new T.Color('#46d6ff')],
+};
 export type Syn = { y: number; fase: number; vis: number; helling: number };
 
 /** Hvert land har sin egen farge på monstrene. */
@@ -260,14 +41,24 @@ const TONE: Partial<Record<Land, [number, number, number]>> = {
 export class Flokk {
     private del: Record<string, T.InstancedMesh> = {};
     private til: T.Object3D;
-    constructor(til: T.Object3D) {
+    /** Lyset fra øynene, og glimtet som sier at slaget kommer. */
+    private blikk: Myk;
+    constructor(til: T.Object3D, grov = false) {
         this.til = til;
+        this.blikk = new Myk(til, 200, { lys: true, kant: 0 });
+        this.blikk.m.renderOrder = 7;
         const mat = stoff();
-        for (const [k, g] of Object.entries(deler())) {
+        for (const [k, g] of Object.entries(monsterdeler(grov))) {
             const m = new T.InstancedMesh(
                 g,
                 mat,
-                k.endsWith('bein') ? 96 : k.endsWith('arm') ? 48 : 24
+                k.startsWith('kj')
+                    ? 4
+                    : k === 'eddbein'
+                      ? 96
+                      : /bein|arm|fram|bak/.test(k)
+                        ? 48
+                        : 24
             );
             m.castShadow = m.receiveShadow = true;
             m.frustumCulled = false;
@@ -299,8 +90,10 @@ export class Flokk {
     }
     tom() {
         for (const k in this.del) this.del[k].count = 0;
+        this.blikk.tom();
     }
     ferdig() {
+        this.blikk.ferdig();
         for (const k in this.del) {
             const n = this.del[k];
             n.visible = n.count > 0;
@@ -309,201 +102,346 @@ export class Flokk {
             n.instanceColor!.needsUpdate = true;
         }
     }
+    /** Lys i øynene når det er mørkt, og sterkere når den skal til å slå. */
+    private oyelys(k: Kryp, m: T.Matrix4, s: number, varsel: number) {
+        const [x, y, z, r, farge] = OYNE[k.dyr],
+            styrke = Math.max(0, felles.natt.value - 0.25) * 0.85 + varsel * 0.75;
+        if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
+        for (const e of [-x, x]) {
+            P.set(e, y, z).applyMatrix4(m);
+            this.blikk.legg(
+                P.x,
+                P.y,
+                P.z,
+                r * s * (1 + varsel * 0.7),
+                F2.copy(farge).lerp(VARSEL, varsel),
+                styrke
+            );
+        }
+    }
+    /** Et stjerneglimt der slaget kommer fra. Det er størst midt i oppladningen. */
+    private glimt(p: T.Vector3, s: number, raa: number) {
+        const g = Math.sin(klem(raa * 1.7, 0, 1) * Math.PI);
+        if (g < 0.03) return;
+        this.blikk.legg(p.x, p.y, p.z, 0.75 * s * g, VARSEL, 0.8);
+        for (const r of [0.35, 0.35 + Math.PI / 2])
+            this.blikk.legg(p.x, p.y, p.z, 0.1 * s * g, GLIMT, 1, { r: r + raa * 0.6, lang: 9 });
+    }
     tegn(k: Kryp, v: Syn) {
         const a = ARTER[k.dyr],
             t = felles.tid.value + k.id * 1.7,
-            varsel = k.t === 'varsel' ? jevn(1 - k.tid / a.varsel, 0, 0.8) : 0,
+            raa = k.t === 'varsel' ? klem(1 - k.tid / a.varsel, 0, 1) : 0,
+            /** Går fort opp og holder. Da rekker øyet å se det før slaget kommer. */
+            varsel = jevn(raa, 0, 0.55),
             slag =
-                k.t === 'slag' ? 1 : k.t === 'pust' ? klem((k.tid / a.pust - 0.6) * 2.5, 0, 1) : 0,
+                k.t === 'slag' ? 1 : k.t === 'pust' ? klem((k.tid / a.pust - 0.55) * 2.3, 0, 1) : 0,
+            /** Etter slaget er den sliten, og det er da du skal slå. */
+            sliten = k.t === 'pust' ? 1 - slag : 0,
             nede = k.t === 'nede' ? 1 : 0,
             dod = k.t === 'dod' ? k.tid : 0,
             spis = k.t === 'spis' ? 1 : 0,
             f = klem(k.fart, 0, 1.3),
             gaa = Math.sin(v.fase),
-            tramp = k.dyr === 'kjempe' && k.slag === 1;
+            tramp = k.dyr === 'kjempe' && k.slag === 1,
+            tung = a.tung > 2;
         const s =
-            v.vis * (k.stor ?? 1 + (k.styrke - 1) * 0.12) * (dod ? 1 - jevn(dod, 0.45, 0.85) : 1);
+            v.vis *
+            (k.stor ?? 1 + (k.styrke - 1) * 0.12) *
+            (dod ? 1 + jevn(dod, 0.28, 0.42) * 0.12 - jevn(dod, 0.4, 0.6) * 1.12 : 1);
         if (s <= 0.01) return;
-        if (k.truffet > 0) C.setRGB(3.2, 3.2, 3.2);
+        // Blinker raskere og raskere mot slutten av oppladningen.
+        const blink = raa > 0.5 ? 0.5 + 0.5 * Math.sin(raa * raa * 42) : 0;
+        if (k.truffet > 0 || (dod && dod < 0.09)) C.setRGB(3.4, 3.4, 3.4);
         else if (k.brenner > 0) C.setRGB(1.7 + 0.4 * Math.sin(t * 23), 0.8, 0.45);
         else if (k.olje > 0) C.setRGB(0.42, 0.36, 0.4);
-        else if (k.kald > 0) C.setRGB(0.75, 1.05, 1.4);
+        else if (k.kald > 0) C.setRGB(0.75, 1.1, 1.5);
         else {
-            C.setRGB(1 + varsel * 0.75, 1 - varsel * 0.1, 1 - varsel * 0.2);
+            C.setRGB(1, 1, 1);
             const f = k.land && TONE[k.land];
-            if (f) {
-                C.r *= f[0];
-                C.g *= f[1];
-                C.b *= f[2];
-            }
+            if (f) C.setRGB(f[0], f[1], f[2]);
+            C.r = bland(C.r, 1.75 + blink * 0.9, varsel * 0.75);
+            C.g = bland(C.g, 0.72 + blink * 0.6, varsel * 0.7);
+            C.b = bland(C.b, 0.55 + blink * 0.3, varsel * 0.7);
+            if (dod) C.multiplyScalar(1 - jevn(dod, 0.1, 0.5) * 0.7);
         }
-        const kv = k.truffet > 0 ? 0.14 : varsel * -0.08 + slag * 0.06,
+        const pust = Math.sin(t * (sliten ? 7 : 2.1)) * (sliten ? 0.045 : 0.014),
+            // Klem sammen, og så strekk ut: positivt tall er bred og lav.
+            kv =
+                (k.truffet > 0 ? Math.sin((k.truffet / 0.16) * Math.PI) * 0.24 : 0) +
+                pust +
+                (k.t === 'slag' ? -0.08 : slag * 0.2),
+            dirr = raa > 0.45 ? Math.sin(t * 74) * 0.022 * raa : 0,
             sprell = nede ? Math.sin(t * 15) * 0.09 : 0;
-        const settBase = (hoyde: number, stor: number, lean: number) => {
-            const veltet = nede * 1.35 + Math.min(1, dod * 4) * 1.5;
+        /** `lad` er hvor mye den kryper sammen (pluss) eller reiser seg (minus) før slaget. */
+        const settBase = (hoyde: number, stor: number, lean: number, lad = 0, strekk = 0) => {
+            const veltet = nede * 1.35 + jevn(dod, 0, 0.26) * 1.5,
+                q = kv + lad;
             base.compose(
                 P.set(
-                    k.x,
+                    k.x + dirr * Math.cos(k.r),
                     v.y +
-                        (hoyde * (1 - Math.min(1, veltet)) + 0.45 * Math.min(1, veltet)) * stor * s,
-                    k.z
+                        (hoyde * (1 - q) * (1 - Math.min(1, veltet)) +
+                            0.45 * Math.min(1, veltet) +
+                            Math.sin(jevn(dod, 0, 0.3) * Math.PI) * 0.6) *
+                            stor *
+                            s,
+                    k.z - dirr * Math.sin(k.r)
                 ),
                 Q.setFromEuler(E.set(lean - v.helling, k.r, veltet + sprell, 'YXZ')),
-                S.set(stor * s * (1 + kv), stor * s * (1 - kv), stor * s * (1 + kv))
+                S.set(
+                    stor * s * (1 + q * 0.8),
+                    stor * s * (1 - q),
+                    stor * s * (1 + q * 0.8 + strekk)
+                )
             );
         };
         if (k.dyr === 'ulv') {
-            const byks = k.t === 'slag' ? 0.35 : 0;
+            const byks = k.t === 'slag' ? 1 : 0;
             settBase(
-                0.62 + byks + Math.abs(gaa) * 0.09 * f - varsel * 0.16,
-                1.12,
-                varsel * 0.28 - byks * 0.8
+                0.6 + byks * 0.42 + Math.abs(gaa) * 0.1 * f,
+                1.32,
+                varsel * 0.3 - byks * 0.32 + gaa * 0.09 * f + sliten * 0.08,
+                varsel * 0.2,
+                byks * 0.24
             );
-            this.legg('ulvkropp', base, 0, 0, 0, gaa * 0.07 * f);
+            this.legg('ulvkropp', base, 0, 0, 0);
+            const nikk = spis * 0.75 + Math.sin(t * 9) * 0.14 * spis;
             this.legg(
                 'ulvhode',
                 base,
                 0,
-                0.26 - spis * 0.42 - varsel * 0.12,
-                0.62,
-                spis * 0.7 + Math.sin(t * 9) * 0.12 * spis - byks
+                0.27 - spis * 0.42 - varsel * 0.1 - f * 0.06 - sliten * 0.12,
+                0.6 + varsel * -0.06 + byks * 0.1,
+                nikk - varsel * 0.42 + byks * 0.25 - gaa * 0.08 * f + sliten * 0.25,
+                Math.sin(t * 0.8) * 0.3 * (1 - f) * (1 - varsel) * (1 - spis),
+                Math.sin(t * 0.5) * 0.08 * (1 - f)
             );
-            for (const [x, z, p] of [
-                [-0.2, 0.42, 0],
-                [0.2, 0.42, 2.6],
-                [-0.18, -0.5, 3.4],
-                [0.18, -0.5, 0.6],
-            ])
+            hodet.copy(ut);
+            // Kjeften åpner seg når den lader opp, og henger når den er sliten.
+            this.legg(
+                'ulvkjeve',
+                hodet,
+                0,
+                -0.1,
+                0.13,
+                0.08 +
+                    varsel * 0.6 +
+                    byks * 0.75 +
+                    sliten * (0.35 + Math.sin(t * 12) * 0.08) +
+                    spis * (0.3 + 0.3 * Math.sin(t * 14))
+            );
+            this.oyelys(k, hodet, s, varsel);
+            if (raa) this.glimt(P.set(0.13, 0.1, 0.34).applyMatrix4(hodet), s * 0.8, raa);
+            for (const [navn, x, z, p] of [
+                ['ulvfram', -0.19, 0.38, 0],
+                ['ulvfram', 0.19, 0.38, 0.7],
+                ['ulvbak', -0.17, -0.5, 3.2],
+                ['ulvbak', 0.17, -0.5, 3.9],
+            ] as [string, number, number, number][])
                 this.legg(
-                    'ulvbein',
+                    navn,
                     base,
                     x,
-                    -0.1,
-                    z,
-                    Math.sin(v.fase + p) * 0.85 * f + (byks ? (z > 0 ? -1.1 : 0.9) : 0)
+                    -0.06,
+                    z + (z > 0 ? varsel * 0.14 : varsel * -0.08),
+                    Math.sin(v.fase + p) * 0.95 * f +
+                        byks * (z > 0 ? -1.35 : 1.15) -
+                        varsel * (z > 0 ? 0.5 : -0.2),
+                    0,
+                    Math.sign(x) * (0.06 + varsel * 0.16)
                 );
             this.legg(
                 'ulvhale',
                 base,
                 0,
-                0.12,
-                -0.74,
-                0.35 + varsel * 0.6 - f * 0.4,
-                Math.sin(t * 5) * 0.25
+                0.13,
+                -0.7,
+                0.5 + varsel * 0.75 - f * 0.45 - byks * 0.5 - sliten * 0.7,
+                Math.sin(t * (varsel ? 14 : 3)) * (0.22 + varsel * 0.12) + gaa * 0.2 * f
             );
         } else if (k.dyr === 'tusse') {
-            settBase(0.42 + Math.abs(gaa) * 0.1 * f, 1.1, f * 0.15 - varsel * 0.25 + slag * 0.3);
-            this.legg('tussekropp', base, 0, 0, 0, 0, gaa * 0.15 * f);
+            const hopp =
+                Math.abs(gaa) * 0.13 * f +
+                (raa ? Math.sin(klem(raa * 2, 0, 1) * Math.PI) * 0.22 : 0);
+            settBase(
+                0.42 + hopp + (k.t === 'slag' ? 0.12 : 0),
+                1.1,
+                f * 0.2 - varsel * 0.32 + slag * 0.5 + sliten * 0.12,
+                varsel * -0.1,
+                k.t === 'slag' ? 0.15 : 0
+            );
+            const vrikk = gaa * 0.22 * f;
+            this.legg('tussekropp', base, 0, 0, 0, 0, vrikk, gaa * 0.07 * f);
             this.legg(
                 'tussehode',
                 base,
                 0,
-                0.66 + Math.sin(t * 3) * 0.02,
-                0.05,
-                spis * 0.7,
-                Math.sin(t * 1.3) * 0.2 * (1 - f)
+                0.62 + Math.sin(t * 3) * 0.015,
+                0.05 + slag * 0.1,
+                spis * 0.7 - varsel * 0.12 + slag * 0.2 + sliten * 0.3,
+                Math.sin(t * 1.3) * 0.35 * (1 - f) * (1 - varsel) - vrikk * 0.6,
+                Math.sin(t * 1.9) * 0.1 * (1 - f) - gaa * 0.12 * f
             );
-            this.legg('tussebein', base, -0.15, -0.02, 0, gaa * f);
-            this.legg('tussebein', base, 0.15, -0.02, 0, -gaa * f);
-            const ax = varsel ? -2.9 * varsel : slag ? bland(-0.2, 0.5, slag) : gaa * 0.7 * f - 0.4;
-            this.legg('tussearm', base, -0.36, 0.5, 0, -gaa * 0.8 * f, 0, -0.4);
-            this.legg('tussearm', base, 0.36, 0.5, 0, ax, 0, 0.3);
-            lok.compose(
-                P.set(0.36, 0.5, 0),
-                Q.setFromEuler(E.set(ax, 0, 0.3, 'YXZ')),
-                S.setScalar(1)
+            hodet.copy(ut);
+            this.oyelys(k, hodet, s, varsel);
+            this.legg('tussebein', base, -0.15, -0.06, 0, gaa * 1.1 * f - varsel * 0.3);
+            this.legg('tussebein', base, 0.15, -0.06, 0, -gaa * 1.1 * f + varsel * 0.35);
+            const ax = varsel
+                ? bland(-0.4, -2.95, varsel)
+                : slag
+                  ? bland(-0.3, 0.55, slag)
+                  : gaa * 0.8 * f - 0.45;
+            this.legg(
+                'tussearm',
+                base,
+                -0.31,
+                0.47,
+                0.02,
+                varsel ? -1.5 * varsel : -gaa * 0.9 * f - slag * 0.8,
+                0,
+                -0.45 - varsel * 0.5
             );
-            haand.multiplyMatrices(base, lok);
-            this.legg('tusseklubbe', haand, 0, -0.4, 0.02, 0.5);
+            this.legg('tussearm', base, 0.31, 0.47, 0.02, ax, 0, 0.38 - varsel * 0.2);
+            haand.copy(ut);
+            this.legg('tusseklubbe', haand, 0, -0.42, 0.05, 0.45 - varsel * 0.35);
+            if (raa) this.glimt(P.set(0, 0, 0.75).applyMatrix4(ut), s, raa);
         } else if (k.dyr === 'edderkopp') {
+            const byks = k.t === 'slag' ? 1 : 0;
             settBase(
-                0.56 + Math.sin(t * 6) * 0.02 - varsel * 0.2 + (k.t === 'slag' ? 0.4 : 0),
+                0.56 + Math.sin(t * 6) * 0.018 + byks * 0.42,
                 1.15,
-                varsel * -0.3
+                varsel * -0.52 + byks * 0.3 + sliten * 0.12,
+                varsel * 0.02 + sliten * 0.12,
+                byks * 0.15
             );
-            this.legg('eddkropp', base, 0, 0, 0, spis * 0.3);
+            this.legg(
+                'eddkropp',
+                base,
+                0,
+                0,
+                0,
+                spis * 0.3,
+                0,
+                gaa * 0.05 * f,
+                1 + varsel * 0.04 * Math.sin(t * 20)
+            );
+            hodet.copy(ut);
+            this.oyelys(k, hodet, s, varsel);
+            if (raa) this.glimt(P.set(0, -0.36, 0.55).applyMatrix4(hodet), s, raa);
             for (let i = 0; i < 8; i++) {
                 const side = i % 2 ? 1 : -1,
                     n = Math.floor(i / 2),
                     fase = v.fase * 1.3 + n * 1.57 + (side > 0 ? 3.14 : 0),
-                    sving = Math.sin(fase) * 0.35 * f,
+                    sving = Math.sin(fase) * 0.36 * f,
+                    // De fremste beina reises høyt mens den lader opp.
+                    opp = n === 0 ? 1.15 : n === 1 ? 0.5 : -0.18,
                     loft =
-                        Math.max(0, Math.cos(fase)) * 0.3 * f +
-                        (varsel && n === 0 ? varsel * 0.9 : 0);
+                        Math.max(0, Math.cos(fase)) * 0.32 * f +
+                        varsel * opp +
+                        (byks ? 0.35 : 0) +
+                        Math.sin(t * 2 + n) * 0.02;
                 this.legg(
                     'eddbein',
                     base,
-                    side * 0.22,
+                    side * 0.24,
+                    -0.04,
+                    0.34 - n * 0.17,
                     0,
-                    0.32 - n * 0.2,
-                    0,
-                    (side > 0 ? 0 : Math.PI) + side * (0.75 - n * 0.5) * -1 + sving,
+                    (side > 0 ? 0 : Math.PI) + side * (0.85 - n * 0.56) * -1 + sving,
                     loft,
-                    1
+                    1.04
                 );
             }
         } else {
-            const stor = k.dyr === 'kjempe' ? 1.75 : 1.05,
-                hopp = tramp && varsel ? Math.sin(varsel * 2.6) * 0.5 : 0;
-            if (k.dyr === 'kjempe' && k.truffet <= 0 && k.brenner <= 0 && k.olje <= 0)
-                C.multiply(KALD);
+            const sjef = k.dyr === 'kjempe',
+                stor = sjef ? 1.75 : 1.05,
+                [kropp, hode, arm, bein, vaapen] = sjef ? KJEMPE : TROLL,
+                // Kjempa hopper med begge beina når hele bakken skal riste.
+                hopp = tramp ? Math.sin(klem((raa - 0.35) * 1.5, 0, 1) * Math.PI) * 0.75 : 0,
+                truer = sjef && !varsel && !slag ? Math.max(0, Math.sin(t * 0.7) - 0.9) * 6 : 0;
             settBase(
-                1.42 + Math.abs(gaa) * 0.08 * f + hopp,
+                1.42 + Math.abs(gaa) * 0.09 * f + hopp,
                 stor,
-                f * 0.1 - varsel * 0.2 + slag * 0.42
+                f * 0.1 - varsel * 0.24 + slag * 0.46 + sliten * 0.14,
+                varsel * (raa < 0.3 && tung ? 0.1 : -0.09),
+                k.t === 'slag' ? 0.12 : 0
             );
+            const vri = varsel && !tramp ? varsel * -0.7 : slag * 0.45;
+            this.legg(kropp, base, 0, 0, 0, 0, gaa * 0.13 * f + vri, gaa * 0.06 * f);
+            const hy = 1.0 - spis * 0.5 - slag * 0.15 - sliten * 0.12;
             this.legg(
-                'trollkropp',
-                base,
-                0,
-                0,
-                0,
-                0,
-                gaa * 0.12 * f + (varsel && !tramp ? varsel * -0.55 : slag * 0.4),
-                0,
-                1 + Math.sin(t * 2) * 0.012
-            );
-            const hy = 1.0 - spis * 0.5 - slag * 0.15;
-            this.legg(
-                'trollhode',
+                hode,
                 base,
                 0,
                 hy,
-                0.5 + spis * 0.4,
-                spis * 0.8 + Math.sin(t * 8) * 0.12 * spis,
-                Math.sin(t * 0.9) * 0.2 * (1 - f)
+                0.52 + spis * 0.4 + slag * 0.12,
+                spis * 0.8 + Math.sin(t * 8) * 0.12 * spis - varsel * 0.2 + sliten * 0.25,
+                Math.sin(t * 0.9) * 0.26 * (1 - f) * (1 - varsel) + vri * 0.3,
+                Math.sin(t * 1.1) * 0.05 - gaa * 0.05 * f
             );
-            if (k.dyr === 'kjempe') this.legg('krone', base, 0, hy, 0.5 + spis * 0.4, spis * 0.8);
-            this.legg('trollbein', base, -0.42, -0.72, 0, gaa * 0.6 * f);
-            this.legg('trollbein', base, 0.42, -0.72, 0, -gaa * 0.6 * f);
-            const ax = varsel
-                ? tramp
-                    ? -2.4 * varsel
-                    : -2.8 * varsel
-                : slag
-                  ? bland(-0.4, 0.75, slag)
-                  : gaa * 0.45 * f - 0.25;
+            hodet.copy(ut);
+            this.oyelys(k, hodet, s * (sjef ? 1.5 : 1), varsel);
             this.legg(
-                'trollarm',
+                bein,
                 base,
-                -1.0,
+                -0.44,
+                -0.72,
+                0,
+                gaa * 0.68 * f - (tramp ? varsel * 0.35 : varsel * -0.15)
+            );
+            this.legg(
+                bein,
+                base,
+                0.44,
+                -0.72,
+                0,
+                -gaa * 0.68 * f - (tramp ? varsel * 0.35 : varsel * 0.25)
+            );
+            const ax = varsel
+                ? bland(-0.3, tramp ? -2.75 : -2.95, varsel)
+                : slag
+                  ? bland(-0.4, 0.7, slag)
+                  : gaa * 0.5 * f - 0.25 - truer * 0.8 + sliten * 0.25;
+            this.legg(
+                arm,
+                base,
+                -1.02,
                 0.55,
                 0.05,
-                tramp && varsel ? ax : -gaa * 0.5 * f - slag * 0.5,
+                tramp ? ax : -gaa * 0.55 * f - slag * 0.6 - varsel * 0.9 - truer * 0.8,
                 0,
-                -0.32
+                -0.3 - (tramp ? 0 : varsel * 0.6) - truer * 0.5
             );
-            this.legg('trollarm', base, 1.0, 0.55, 0.05, ax, 0, 0.28);
-            lok.compose(
-                P.set(1.0, 0.55, 0.05),
-                Q.setFromEuler(E.set(ax, 0, 0.28, 'YXZ')),
-                S.setScalar(1)
+            this.legg(
+                arm,
+                base,
+                1.02,
+                0.55,
+                0.05,
+                ax,
+                0,
+                0.28 - (tramp ? varsel * 0.35 : 0) + truer * 0.4
             );
-            haand.multiplyMatrices(base, lok);
-            this.legg('trollkolle', haand, 0, -1.4, 0.05, varsel || slag ? 0.55 : 1.05);
+            haand.copy(ut);
+            this.legg(vaapen, haand, 0, -1.4, 0.05, varsel ? 0.35 : slag ? 0.55 : 1.05 - f * 0.1);
+            if (raa) this.glimt(P.set(0, 0, 1.8).applyMatrix4(ut), s * (sjef ? 3.4 : 1.9), raa);
+            // Rune og krone på Haugkallen lyser alltid litt, også om dagen.
+            if (sjef && k.t !== 'dod') {
+                const g = 0.32 + 0.12 * Math.sin(t * 2) + varsel * 0.5;
+                this.blikk.legg(P.set(0, 0, 1.75).applyMatrix4(ut).x, P.y, P.z, 1.5 * s, ISLYS, g);
+                this.blikk.legg(
+                    P.set(0, 0.95, 0).applyMatrix4(hodet).x,
+                    P.y,
+                    P.z,
+                    1.35 * s,
+                    ISLYS,
+                    g
+                );
+            }
         }
     }
     dispose() {
+        this.blikk.dispose();
         for (const k in this.del) {
             this.til.remove(this.del[k]);
             this.del[k].geometry.dispose();
@@ -512,12 +450,15 @@ export class Flokk {
         (Object.values(this.del)[0].material as T.Material).dispose();
     }
 }
-const KALD = new T.Color(0.86, 1, 1.3);
+const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle'],
+    KJEMPE = ['kjkropp', 'kjhode', 'kjarm', 'kjbein', 'kjhammer'],
+    ISLYS = new T.Color('#3aa8e8'),
+    F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
 export const HOYDE: Record<Dyr, number> = {
-    ulv: 1.75,
-    tusse: 1.95,
-    edderkopp: 1.9,
-    troll: 3.6,
-    kjempe: 5.9,
+    ulv: 2.1,
+    tusse: 2.35,
+    edderkopp: 2.05,
+    troll: 4.2,
+    kjempe: 6.6,
 };

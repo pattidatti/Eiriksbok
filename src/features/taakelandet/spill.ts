@@ -203,7 +203,7 @@ export class Spill {
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.folk = new Folk(this.scene);
-        this.flokk = new Flokk(this.scene);
+        this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
         this.haugM = new Mange(this.scene, sekkmodell(), 40, stoff());
         this.tall = new Tallene(overlegg);

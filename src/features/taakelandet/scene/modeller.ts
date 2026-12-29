@@ -123,6 +123,7 @@ export const bru = (lengde: number) => {
     }
     return b.geo(0.2);
 };
+const M = new T.Matrix4();
 /** Steinporten der berget åpner seg. Det svarte inni er selve inngangen. */
 export const grotteport = () => {
     fro(38);
@@ -158,7 +159,7 @@ export const grotteport = () => {
         ).fas(0);
         if (i % 2 === 0) {
             const x = 0.64 + (i === 6 ? 0.12 : 0);
-            q.boks(0.07, 0.5, 0.03, '#8fe0ff', 0, 0, x)
+            q.boks(0.07, 0.5, 0.03, '*#8fe0ff', 0, 0, x)
                 .boks(0.26, 0.07, 0.03, '#8fe0ff', 0.08, 0.12, x, 0, 0, 0.7)
                 .boks(
                     0.2,
@@ -173,11 +174,7 @@ export const grotteport = () => {
                     i % 4 ? 0.7 : -0.7
                 );
         }
-        // Dreid rundt buen: `del` kan bare snu rundt y, så vi legger bitene i en ferdig bue.
-        const g = q.geo(0.05);
-        g.rotateZ(a - Math.PI / 2);
-        g.translate(c * 3.45, s * 3.45 + 0.1, 0.45);
-        leggFerdig(b, g);
+        b.ferdig(q, M.makeRotationZ(a - Math.PI / 2).setPosition(c * 3.45, s * 3.45 + 0.1, 0.45));
     }
     // Knauser og rasstein på sidene, med mose og busker.
     for (const s of [-1, 1]) {
@@ -308,18 +305,6 @@ export const grotteport = () => {
             1.1 + i * 0.68
         );
     return b.fas(0).geo(0.2);
-};
-/** Legger en ferdig form inn igjen, med fargene den har. */
-const leggFerdig = (b: Bygg, g: T.BufferGeometry) => {
-    const c = g.attributes.color,
-        F = new T.Color(),
-        p = g.attributes.position;
-    let i = 0;
-    const farger: string[] = [];
-    for (; i < p.count; i += 3)
-        farger.push('#' + F.fromBufferAttribute(c as T.BufferAttribute, i).getHexString());
-    let k = 0;
-    b.legg(g, () => farger[k++]);
 };
 /** Krukka: rund i magen, smal hals, og et bånd i fargen til det som er inni. */
 const krukkeB = (f: string) => {
