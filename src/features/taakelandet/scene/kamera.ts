@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { bland, klem, vinkel } from '../regler/tall';
+import type { Modus } from '../kropp';
 import type { Styring } from '../styring';
 import type { Vegg } from './by';
 
@@ -19,7 +20,15 @@ export class Kamera {
     private rist = 0;
     private spark = 0;
     private start = true;
+    /** Synsvinkelen opp og ned. Høyere på smale skjermer, så du ser nok til sidene. */
+    vid = 56;
 
+    private bygger = false;
+    /** Lenger unna og litt høyere når du bygger, så du ser det du lager. */
+    byggesyn(paa: boolean) {
+        this.bygger = paa;
+        if (paa) this.vipp = Math.max(this.vipp, 0.42);
+    }
     /** Små støt i bildet når noe treffer. */
     stot(n: number) {
         this.rist = Math.min(0.6, this.rist + n);
@@ -35,7 +44,8 @@ export class Kamera {
         s: Styring,
         p: { x: number; y: number; z: number; r: number; fart: number },
         vegger: Vegg[],
-        hule: ((x: number, z: number) => number) | null
+        hule: ((x: number, z: number) => number) | null,
+        modus: Modus = 'gaa'
     ) {
         const na = performance.now() / 1000;
         this.vend -= s.blikk.x * 0.0052;
@@ -43,22 +53,36 @@ export class Kamera {
         this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
         s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
         // Følg etter når eleven løper og ikke har rørt blikket på en stund.
-        if (p.fart > 0.3 && na - s.sistDratt > 1.1) {
+        const svever = modus === 'sveve',
+            klatrer = modus === 'klatre';
+        if ((p.fart > 0.3 || svever || klatrer) && na - s.sistDratt > (klatrer ? 0.6 : 1.1)) {
             const d = vinkel(this.vend, p.r);
-            if (Math.abs(d) < 2.5)
+            if (Math.abs(d) < 2.5 || svever)
                 this.vend += d * Math.min(1, dt * 1.25 * (0.35 + Math.abs(Math.sin(d))));
-            if (!hule) this.vipp = bland(this.vipp, 0.27, Math.min(1, dt * 0.5));
+            if (!hule && !this.bygger)
+                this.vipp = bland(
+                    this.vipp,
+                    svever ? 0.36 : klatrer ? 0.02 : 0.27,
+                    Math.min(1, dt * (svever ? 0.9 : 0.5))
+                );
         }
         const f = this.start ? 1 : Math.min(1, dt * 13);
         this.mal.x = bland(this.mal.x, p.x, f);
         this.mal.z = bland(this.mal.z, p.z, f);
-        this.mal.y = bland(this.mal.y, p.y + 1.55, this.start ? 1 : Math.min(1, dt * 8));
+        // Små hopp får ikke kameraet til å hoppe med.
+        const vilY = p.y + 1.55,
+            fy = modus === 'luft' && Math.abs(vilY - this.mal.y) < 1.7 ? 3 : 9;
+        this.mal.y = bland(this.mal.y, vilY, this.start ? 1 : Math.min(1, dt * fy));
         const cv = Math.cos(this.vipp),
             ux = -Math.sin(this.vend) * cv,
             uy = Math.sin(this.vipp),
             uz = -Math.cos(this.vend) * cv;
         // Kom nærmere hvis et hus eller en bakke står i veien.
-        this.lagt = bland(this.lagt, this.ekstra, Math.min(1, dt * 2));
+        this.lagt = bland(
+            this.lagt,
+            this.ekstra + (svever ? 2.6 : 0) + (this.bygger ? 2.4 : 0),
+            Math.min(1, dt * 2)
+        );
         const vil = this.avstand + this.lagt;
         let fri = vil;
         if (!hule)
@@ -69,7 +93,7 @@ export class Kamera {
                     z = this.mal.z + uz * d;
                 if (
                     y < bakke(x, z) + 0.35 ||
-                    vegger.some((v) => iVegg(v, x, z) && y < bakke(v.x, v.z) + 6.5)
+                    vegger.some((v) => iVegg(v, x, z) && y < (v.y1 ?? bakke(v.x, v.z) + 6) + 0.5)
                 ) {
                     fri = Math.max(1.7, d - vil / 9);
                     break;
@@ -94,7 +118,7 @@ export class Kamera {
             this.rist *= Math.exp(-9 * dt);
         }
         this.spark *= Math.exp(-7 * dt);
-        const syn = 56 + p.fart * 3 + this.spark;
+        const syn = this.vid + p.fart * 3 + (svever ? 7 : 0) + this.spark;
         if (Math.abs(c.fov - syn) > 0.05) {
             c.fov = bland(c.fov, syn, Math.min(1, dt * 6));
             c.updateProjectionMatrix();

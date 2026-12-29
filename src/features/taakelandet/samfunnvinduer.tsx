@@ -1,12 +1,9 @@
 // Vinduene som handler om verden: tavla, kartrommet, tomtekontoret, teigen og skyssen.
 
-import { useState } from 'react';
 import { useSpill } from './brukspill';
-import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
-import { niva } from './regler/spiller';
-import { BYGG, BYGGTING, SKJOTEPRIS, benkene, gaarForbi, type Hvem } from './regler/teig';
+import { BYGG, SKJOTEPRIS, benkene, gaarForbi, type Hvem } from './regler/teig';
 import { TING, antall } from './regler/ting';
 import { HANDEL, type Nyhet } from './regler/verden';
 import type { Spill } from './spill';
@@ -201,56 +198,6 @@ export const Tomtekontor = ({ s }: Felles) => {
         </Ramme>
     );
 };
-export const Settvindu = ({ s }: Felles) => {
-    const tilfeldig = () => [
-            TEIGNAVN_A[Math.floor(Math.random() * TEIGNAVN_A.length)],
-            TEIGNAVN_B[Math.floor(Math.random() * TEIGNAVN_B.length)],
-        ],
-        [[a, b], settNavn] = useState(tilfeldig),
-        navn = a + b,
-        forbi = Math.round(gaarForbi(s.samfunn.w, s.jeg.x, s.jeg.z));
-    return (
-        <Ramme
-            s={s}
-            tittel={`Skal ${navn} ligge her?`}
-            under={
-                forbi
-                    ? `Rundt ${forbi} går forbi her hver dag.`
-                    : 'Her er det stille. Ingen vei går forbi.'
-            }
-        >
-            <div className="taake-felt">
-                <label>
-                    Første del
-                    <select value={a} onChange={(e) => settNavn([e.target.value, b])}>
-                        {TEIGNAVN_A.map((q) => (
-                            <option key={q}>{q}</option>
-                        ))}
-                    </select>
-                </label>
-                <label>
-                    Andre del
-                    <select value={b} onChange={(e) => settNavn([a, e.target.value])}>
-                        {TEIGNAVN_B.map((q) => (
-                            <option key={q}>{q}</option>
-                        ))}
-                    </select>
-                </label>
-                <button type="button" onClick={() => settNavn(tilfeldig())}>
-                    Trekk et navn
-                </button>
-            </div>
-            <div className="taake-knapperad">
-                <button type="button" className="hoved" onClick={() => s.samfunn.settTeig(navn)}>
-                    Sett ned teigen
-                </button>
-                <button type="button" onClick={() => s.vindu(null)}>
-                    Se videre
-                </button>
-            </div>
-        </Ramme>
-    );
-};
 /** Teigen til en annen elev. */
 export const Nabovindu = ({ s, ikon }: Felles) => {
     const t = s.samfunn.nabo;
@@ -288,12 +235,10 @@ const HVEM: [Hvem, string, string][] = [
     ['alle', 'Alle', 'Gratis. Teigen din blir mer kjent for hver dag.'],
     ['betaling', 'Mot betaling', 'Du tjener penger mens du gjør noe annet.'],
 ];
-export const Teigvindu = ({ s, ikon }: Felles) => {
+export const Teigvindu = ({ s }: Felles) => {
     useSpill(s);
-    const [fane, settFane] = useState<'bygg' | 'hvem'>('bygg'),
-        S = s.samfunn,
+    const S = s.samfunn,
         t = s.sp.teig!,
-        n = niva(s.sp, 'snekre'),
         kasse = Math.floor(t.kasse),
         b = benkene(t),
         forbi = Math.round(gaarForbi(S.w, t.x, t.z));
@@ -304,126 +249,62 @@ export const Teigvindu = ({ s, ikon }: Felles) => {
             under={`${forbi ? `Rundt ${forbi} går forbi hver dag.` : 'Ingen vei går forbi.'} ${Math.floor(t.besok)} har vært innom og brukt benkene.`}
             bred
         >
-            <div className="taake-faner">
-                <button
-                    type="button"
-                    className={fane === 'bygg' ? 'paa' : ''}
-                    onClick={() => settFane('bygg')}
-                >
+            <div className="taake-knapperad">
+                <button type="button" className="hoved" onClick={() => s.bygging.begynn()}>
                     Bygg
                 </button>
-                <button
-                    type="button"
-                    className={fane === 'hvem' ? 'paa' : ''}
-                    onClick={() => settFane('hvem')}
-                >
-                    Hvem får bruke den?
-                </button>
-                {!!t.bygg.length && (
-                    <button type="button" onClick={() => S.begynnBygg('riv')}>
-                        Riv noe
-                    </button>
-                )}
                 {kasse > 0 && (
-                    <button type="button" className="hoved" onClick={() => S.tomKassa()}>
+                    <button type="button" onClick={() => S.tomKassa()}>
                         Ta {kasse} kobber fra kassa
                     </button>
                 )}
             </div>
-            {fane === 'bygg' ? (
-                (['Hjem', 'Benker', 'Gård', 'Borg'] as const).map((g) => (
-                    <section key={g} className="taake-byggliste">
-                        <h3>{g}</h3>
-                        <ul>
-                            {BYGGTING.filter(
-                                (k) =>
-                                    BYGG[k].gruppe === g &&
-                                    (!BYGG[k].krever || s.sp.gjort[BYGG[k].krever!])
-                            ).map((k) => {
-                                const v = BYGG[k],
-                                    laast = n < v.niva;
-                                return (
-                                    <li key={k}>
-                                        <button
-                                            type="button"
-                                            disabled={!S.kanLage(k)}
-                                            title={v.om}
-                                            onClick={() => S.begynnBygg(k)}
-                                        >
-                                            <img src={ikon[`bygg:${k}`]} alt="" />
-                                            <strong>{v.navn}</strong>
-                                            {laast ? (
-                                                <span>Snekre {v.niva}</span>
-                                            ) : (
-                                                <span className="koster">
-                                                    {v.koster.map(([q, m]) => (
-                                                        <i
-                                                            key={q}
-                                                            className={S.har(q) >= m ? 'ok' : 'nei'}
-                                                            title={TING[q].navn}
-                                                        >
-                                                            <img src={ikon[q]} alt={TING[q].navn} />
-                                                            {Math.min(S.har(q), m)}/{m}
-                                                        </i>
-                                                    ))}
-                                                </span>
-                                            )}
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </section>
-                ))
-            ) : (
-                <>
-                    <ul className="taake-hvem">
-                        {HVEM.map(([k, navn, om]) => (
-                            <li key={k}>
-                                <button
-                                    type="button"
-                                    className={t.hvem === k ? 'valgt' : ''}
-                                    onClick={() => {
-                                        S.settHvem(k);
-                                    }}
-                                >
-                                    <strong>{navn}</strong>
-                                    <span>{om}</span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                    {t.hvem === 'betaling' && (
-                        <div className="taake-pris">
-                            <button
-                                type="button"
-                                aria-label="Billigere"
-                                disabled={t.pris <= 1}
-                                onClick={() => S.settHvem('betaling', t.pris - 1)}
-                            >
-                                −
-                            </button>
-                            <span>
-                                <b>{t.pris}</b> kobber hver gang
-                            </span>
-                            <button
-                                type="button"
-                                aria-label="Dyrere"
-                                disabled={t.pris >= 9}
-                                onClick={() => S.settHvem('betaling', t.pris + 1)}
-                            >
-                                +
-                            </button>
-                        </div>
-                    )}
-                    <p className="fot">
-                        {b
-                            ? `Du har ${b} ${b === 1 ? 'slags benk' : 'slags benker'}.`
-                            : 'Bygg en benk, så har andre noe å komme for.'}{' '}
-                        Kjent: {Math.round(t.kjent * 100)} av 100.
-                    </p>
-                </>
+            <h3>Hvem får bruke benkene dine?</h3>
+            <ul className="taake-hvem">
+                {HVEM.map(([k, navn, om]) => (
+                    <li key={k}>
+                        <button
+                            type="button"
+                            className={t.hvem === k ? 'valgt' : ''}
+                            onClick={() => {
+                                S.settHvem(k);
+                            }}
+                        >
+                            <strong>{navn}</strong>
+                            <span>{om}</span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            {t.hvem === 'betaling' && (
+                <div className="taake-pris">
+                    <button
+                        type="button"
+                        aria-label="Billigere"
+                        disabled={t.pris <= 1}
+                        onClick={() => S.settHvem('betaling', t.pris - 1)}
+                    >
+                        −
+                    </button>
+                    <span>
+                        <b>{t.pris}</b> kobber hver gang
+                    </span>
+                    <button
+                        type="button"
+                        aria-label="Dyrere"
+                        disabled={t.pris >= 9}
+                        onClick={() => S.settHvem('betaling', t.pris + 1)}
+                    >
+                        +
+                    </button>
+                </div>
             )}
+            <p className="fot">
+                {b
+                    ? `Du har ${b} ${b === 1 ? 'slags benk' : 'slags benker'}.`
+                    : 'Bygg en benk, så har andre noe å komme for.'}{' '}
+                Kjent: {Math.round(t.kjent * 100)} av 100.
+            </p>
         </Ramme>
     );
 };

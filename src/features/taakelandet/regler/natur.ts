@@ -5,6 +5,7 @@ import {
     DALGROTTA,
     LEIRTAKET,
     STED,
+    UTKIKKEN,
     bakke,
     elvVed,
     hoyde,
@@ -21,6 +22,8 @@ export type Vekst =
     | 'gran'
     | 'dod'
     | 'taake'
+    /** Eldgamle, svære trær. De kan ikke hogges. */
+    | 'gammel'
     | 'busk'
     | 'stein'
     | 'kobber'
@@ -50,6 +53,7 @@ export const BREDDE: Record<Vekst, number> = {
     gran: 0.42,
     dod: 0.4,
     taake: 0.5,
+    gammel: 0.52,
     busk: 0,
     stein: 1.25,
     kobber: 1.15,
@@ -88,6 +92,30 @@ export const lagRute = (i: number, j: number): Ting[] => {
         z0 = j * RUTE;
     const legg = (slag: Vekst, x: number, z: number, s = 1) =>
         ut.push({ id: `${i},${j},${ut.length}`, slag, x, y: bakke(x, z), z, r: r() * 6.283, s });
+    // Noen få steder står et eldgammelt tre, og rundt det har ingenting annet fått lys.
+    let gx = 1e9,
+        gz = 0;
+    if (rutetall(i, j, 41) < 0.16) {
+        const x = x0 + (0.2 + 0.6 * rutetall(i, j, 42)) * RUTE,
+            z = z0 + (0.2 + 0.6 * rutetall(i, j, 43)) * RUTE;
+        landIPunkt(x, z, w);
+        const e = elvVed(x, z);
+        if (
+            w[0] + w[1] > 0.7 &&
+            Math.hypot(x, z) > 105 &&
+            veiVed(x, z).d > 9 &&
+            e.d > e.bred + 6 &&
+            hoyde(x, z) > 3 &&
+            bratthet(x, z) < 0.4 &&
+            Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) > 45 &&
+            Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) > 34 &&
+            Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z) > 40 &&
+            !STED.some((s) => Math.abs(s.x - x) < 45 && Math.abs(s.z - z) < 45)
+        ) {
+            gx = x;
+            gz = z;
+        }
+    }
     const STEG = 6.4;
     for (let a = 0; a < 10; a++)
         for (let b = 0; b < 10; b++) {
@@ -102,6 +130,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z + 8) < 33) continue;
             if (Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 24) continue;
             if (veiVed(x, z).d < 5.5) continue;
+            if (Math.hypot(x - gx, z - gz) < 9) continue;
             const e = elvVed(x, z);
             if (e.d < e.bred + 3) continue;
             if (STED.some((s) => s.i && Math.abs(s.x - x) < 30 && Math.abs(s.z - z) < 30)) continue;
@@ -130,6 +159,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             else if (valg > 0.957 && w[0] + w[3] > 0.6 && (h > 21 || w[3] > 0.3))
                 legg('kobber', x, z, 0.85 + r() * 0.4);
         }
+    if (gx < 1e8) legg('gammel', gx, gz, 2.3 + rutetall(i, j, 44) * 0.9);
     // Leirtaket ved elva, og mindre leirhull langs resten av elvebredden.
     if (
         LEIRTAKET.x >= x0 &&
@@ -181,11 +211,11 @@ const tre = (navn: string, liv: number, n: number, xp: number): Henting => ({
     tilbake: 240,
 });
 export const HENT: Partial<Record<Vekst, Henting>> = {
-    lauv: tre('Eik', 4, 3, 14),
-    bjork: tre('Bjørk', 3, 2, 10),
-    gran: tre('Gran', 5, 4, 18),
-    dod: tre('Dødt tre', 3, 2, 12),
-    taake: tre('Tåketre', 7, 4, 30),
+    lauv: tre('Eik', 4, 4, 14),
+    bjork: tre('Bjørk', 3, 3, 10),
+    gran: tre('Gran', 5, 5, 18),
+    dod: tre('Dødt tre', 3, 3, 12),
+    taake: tre('Tåketre', 7, 6, 30),
     stein: {
         navn: 'Stein',
         redskap: 'hakke',

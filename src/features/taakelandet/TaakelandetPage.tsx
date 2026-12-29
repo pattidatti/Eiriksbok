@@ -17,6 +17,15 @@ import './taakelandet.css';
 
 const beroring = () => matchMedia('(pointer: coarse)').matches;
 
+/** Skal vi spare på pynten? Nye telefoner klarer alt, men skolemaskiner med få kjerner gjør ikke det. */
+const svakMaskin = () => {
+    const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
+    if (valg?.has('hoy')) return false;
+    if (valg?.has('lav')) return true;
+    const kjerner = navigator.hardwareConcurrency ?? 4,
+        minne = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
+    return kjerner <= 4 || minne < 4;
+};
 /** Adressen til tjeneren. Er den ikke satt, spiller du alene. */
 const tjeneren = () => {
     const prove = import.meta.env.DEV && new URLSearchParams(location.search).get('tjener');
@@ -79,7 +88,7 @@ export function TaakelandetPage() {
                 new Promise((r) => setTimeout(r, 60)),
             ]);
             if (borte) return f.nett?.ws.close();
-            const svak = beroring() || (navigator.hardwareConcurrency ?? 4) <= 4,
+            const svak = svakMaskin(),
                 { sp, w, hvor } = f;
             try {
                 s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
@@ -88,6 +97,7 @@ export function TaakelandetPage() {
                 f.nett?.ws.close();
                 return settFeil(true);
             }
+            s.beroring = beroring();
             if (f.nett) {
                 s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
                 s.nett.begynn(f.nett.ko);

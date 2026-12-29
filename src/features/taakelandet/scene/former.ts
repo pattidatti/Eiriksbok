@@ -1,0 +1,147 @@
+// Myke grunnformer som figurene, monstrene og byen er satt sammen av.
+
+import * as T from 'three';
+import type { Bygg } from './bygg';
+
+type Farge = string | ((x: number, y: number, z: number) => string);
+type V3 = [number, number, number];
+/** Hvor en form står: plass, dreining og størrelse. */
+type Sted = Parameters<Bygg['legg']> extends [T.BufferGeometry, Farge, ...infer R] ? R : never;
+
+/** Dreid form, som på en dreiebenk. `profil` er [radius, høyde] nedenfra og opp. */
+export const dreid = (b: Bygg, profil: [number, number][], n: number, f: Farge, ...r: Sted) =>
+    b.legg(
+        new T.LatheGeometry(
+            profil.map(([a, y]) => new T.Vector2(Math.max(a, 0.0001), y)),
+            n
+        ),
+        f,
+        ...r
+    );
+/**
+ * En myk kule med få trekanter. Samme rekkefølge som `Bygg.kule`, og `d` er hvor fin den er:
+ * 0 til småting, 1 til det vanlige, 2 til det du ser tett på.
+ */
+export const ball = (
+    b: Bygg,
+    r: number,
+    f: Farge,
+    x = 0,
+    y = 0,
+    z = 0,
+    rx = 0,
+    ry = 0,
+    rz = 0,
+    s: number | V3 = 1,
+    d = 1
+) =>
+    b.legg(
+        new T.SphereGeometry(r, d > 1 ? 10 : d ? 7 : 5, d > 1 ? 7 : d ? 5 : 3),
+        f,
+        x,
+        y,
+        z,
+        rx,
+        ry,
+        rz,
+        s
+    );
+/** Avlang form med runde ender, langs y. */
+export const kapsel = (b: Bygg, r: number, l: number, f: Farge, ...q: Sted) =>
+    b.legg(new T.CapsuleGeometry(r, l, 2, 7), f, ...q);
+/** En rund stang mellom to punkter. */
+export const stang = (b: Bygg, a: V3, c: V3, r0: number, r1: number, f: Farge, n = 6) => {
+    const d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
+        l = d.length(),
+        e = new T.Euler().setFromQuaternion(
+            new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()),
+            'YXZ'
+        );
+    return b.legg(
+        new T.CylinderGeometry(r1, r0, l, n),
+        f,
+        (a[0] + c[0]) / 2,
+        (a[1] + c[1]) / 2,
+        (a[2] + c[2]) / 2,
+        e.x,
+        e.y,
+        e.z
+    );
+};
+/** En ring, eller en bit av en. Ligger i xy-planet. */
+export const ring = (
+    b: Bygg,
+    r: number,
+    tykk: number,
+    f: Farge,
+    bue = Math.PI * 2,
+    n = 14,
+    ...q: Sted
+) => b.legg(new T.TorusGeometry(r, tykk, 4, n, bue), f, ...q);
+/** Et rør gjennom noen punkter: haler, tau, greiner og horn. Tykkelsen går fra `r0` til `r1`. */
+export const slange = (
+    b: Bygg,
+    p: V3[],
+    r0: number,
+    r1: number,
+    f: Farge,
+    n = 8,
+    kant = 6,
+    ...q: Sted
+) => {
+    const k = new T.CatmullRomCurve3(p.map((v) => new T.Vector3(...v))),
+        g = new T.TubeGeometry(k, n, 1, kant, false),
+        a = g.attributes.position,
+        c = new T.Vector3();
+    for (let i = 0; i <= n; i++) {
+        k.getPointAt(i / n, c);
+        const r = r0 + (r1 - r0) * (i / n);
+        for (let j = 0; j <= kant; j++) {
+            const m = i * (kant + 1) + j;
+            a.setXYZ(
+                m,
+                c.x + (a.getX(m) - c.x) * r,
+                c.y + (a.getY(m) - c.y) * r,
+                c.z + (a.getZ(m) - c.z) * r
+            );
+        }
+    }
+    return b.legg(g, f, ...q);
+};
+/** En myk dråpe eller tunge som peker oppover: hårlokker, blader og flammer. */
+export const lokk = (b: Bygg, r: number, h: number, f: Farge, ...q: Sted) =>
+    dreid(
+        b,
+        [
+            [r * 0.45, -r * 0.55],
+            [r, 0],
+            [r * 0.72, h * 0.5],
+            [0, h],
+        ],
+        5,
+        f,
+        ...q
+    );
+/** En bit tøy som henger. `form` flytter hvert punkt, der u og v går fra 0 til 1. */
+export const toy = (
+    b: Bygg,
+    nu: number,
+    nv: number,
+    form: (u: number, v: number) => V3,
+    f: Farge
+) => {
+    const p: number[] = [],
+        ix: number[] = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...form(i / nu, j / nv));
+    for (let j = 0; j < nv; j++)
+        for (let i = 0; i < nu; i++) {
+            const a = j * (nu + 1) + i,
+                c = a + nu + 1;
+            ix.push(a, c, a + 1, a + 1, c, c + 1);
+        }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    return b.legg(g, f);
+};

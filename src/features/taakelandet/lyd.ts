@@ -150,6 +150,38 @@ const LYD = {
         sus(600, 0.12, 0.4 * v);
     },
     rull: (v: number) => sus(300, 0.22, 0.28 * v, 0.8, 'bandpass', 900),
+    hopp: (v: number) => {
+        sus(420, 0.12, 0.2 * v, 0.8, 'bandpass', 1300);
+        tone(240, 0.1, 0.08 * v, 'triangle', 400);
+    },
+    sprett: (v: number) => {
+        tone(130, 0.28, 0.4 * v, 'sine', 420);
+        sus(500, 0.1, 0.2 * v, 1, 'lowpass', 200);
+    },
+    steg: (v: number) => sus(260 + Math.random() * 160, 0.07, 0.32 * v, 0.7, 'lowpass', 140),
+    bygg: (v: number) => {
+        sus(1100, 0.06, 0.5 * v, 1.4);
+        tone(210, 0.1, 0.45 * v, 'triangle', 120);
+        sus(900, 0.06, 0.4 * v, 1.4, 'bandpass', 0, 0.12);
+        tone(250, 0.1, 0.4 * v, 'triangle', 140, 0.12);
+    },
+    fro: (v: number) =>
+        [784, 988, 1175, 1568].forEach((f, i) => {
+            tone(f, 0.9, 0.12 * v, 'sine', 0, i * 0.07);
+            tone(f * 2, 0.5, 0.04 * v, 'triangle', 0, i * 0.07);
+        }),
+    ring: (v: number, n = 1) => {
+        const f = 523 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 24][Math.min(9, n - 1)] / 12);
+        tone(f, 0.7, 0.16 * v, 'triangle');
+        tone(f * 1.5, 0.6, 0.08 * v, 'sine', 0, 0.06);
+        sus(900, 0.3, 0.2 * v, 0.8, 'bandpass', 2600);
+    },
+    kiste: (v: number) => {
+        sus(300, 0.3, 0.4 * v, 2, 'bandpass', 700);
+        [392, 523, 659, 784, 1047].forEach((f, i) =>
+            tone(f, 1.1, 0.13 * v, 'triangle', 0, 0.22 + i * 0.09)
+        );
+    },
     varsel: (v: number) => tone(98, 0.6, 0.35 * v, 'sawtooth', 65),
     dunk: (v: number) => {
         tone(70, 0.5, 1 * v, 'sine', 30);
@@ -228,11 +260,23 @@ const DUR = [196, 220, 246.9, 293.7, 329.6, 392],
 /** Kalles hele tida: susen rundt deg, og en rolig harpe som følger stemningen. */
 export const omgivelse = (
     t: number,
-    o: { vind: number; ild: number; vann: number; natt: boolean; hule: boolean; fare: number }
+    o: {
+        vind: number;
+        ild: number;
+        vann: number;
+        natt: boolean;
+        hule: boolean;
+        fare: number;
+        fart?: number;
+    }
 ) => {
     if (!ac || av) return;
     const na = ac.currentTime;
-    vind.gain.setTargetAtTime((0.02 + 0.05 * o.vind) * (0.7 + 0.3 * Math.sin(t * 0.6)), na, 0.4);
+    vind.gain.setTargetAtTime(
+        (0.02 + 0.05 * o.vind) * (0.7 + 0.3 * Math.sin(t * 0.6)) + 0.16 * (o.fart ?? 0),
+        na,
+        o.fart ? 0.15 : 0.4
+    );
     ild.gain.setTargetAtTime(0.08 * o.ild, na, 0.2);
     vann.gain.setTargetAtTime(0.05 * o.vann, na, 0.4);
     if (na < neste) return;

@@ -1,6 +1,6 @@
 // Det skjermen viser. Spillet skriver, React leser.
 
-import type { Byggting } from './regler/teig';
+import type { Valg } from './bygging';
 import type { Ferdighet, Tingen } from './regler/ting';
 
 export type Vindu =
@@ -19,7 +19,6 @@ export type Vindu =
     | 'krukkebok'
     | 'meny'
     | 'teig'
-    | 'sett'
     | 'skyss'
     | 'kartrom'
     | 'nabo';
@@ -30,6 +29,7 @@ export type Melding = {
     ting?: Tingen;
     n?: number;
 };
+export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg'; tekst: string };
 export type Stand = {
     vindu: Vindu;
     meldinger: Melding[];
@@ -46,7 +46,11 @@ export type Stand = {
     /** En kort forklaring på hvorfor noe ikke går. */
     tips: string;
     /** Det du holder på å bygge. */
-    bygger: Byggting | 'riv' | null;
+    bygger: Valg | null;
+    /** Knappen som passer akkurat nå. Den lyser, og på maskin vises tasten. */
+    vink: Vink | null;
+    /** Det slagknappen vil treffe. */
+    slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
 };
@@ -65,6 +69,8 @@ export class Tavle {
         demp: false,
         tips: '',
         bygger: null,
+        vink: null,
+        slaar: 'vaapen',
         rop: false,
     };
     versjon = 0;
@@ -122,7 +128,7 @@ export class Tavle {
     nyttNiva(f: Ferdighet, n: number) {
         const id = ++this.nr;
         this.sett({ niva: { f, n, id } });
-        setTimeout(() => this.s.niva?.id === id && this.sett({ niva: null }), 3600);
+        setTimeout(() => this.s.niva?.id === id && this.sett({ niva: null }), 4600);
     }
     nyttSted(navn: string, under: string) {
         const id = ++this.nr;

@@ -101,6 +101,7 @@
     left: 1.2em;
     top: 1.1em;
     width: 17em;
+    isolation: isolate;
 }
 .taake-liv .rad {
     display: flex;
@@ -153,31 +154,6 @@
     border: 0.18em solid #c97b2a;
 }
 
-.taake-maal {
-    position: absolute;
-    left: 1.2em;
-    top: 7em;
-    width: 17.5em;
-    padding: 0.75em 0.95em 0.85em;
-    border-radius: 0.9em;
-    background: #21183ad9;
-    border-left: 0.32em solid var(--messing);
-    text-shadow: none;
-    animation: taake-inn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-.taake-maal small {
-    color: var(--svak);
-}
-.taake-maal strong {
-    display: block;
-    font-size: 1.14em;
-    line-height: 1.2;
-}
-.taake-maal p {
-    margin: 0.25em 0 0;
-    color: var(--svak);
-    font-size: 0.93em;
-}
 .fremdrift {
     position: relative;
     height: 1.15em;
@@ -208,7 +184,7 @@
     top: 0.9em;
     width: 350px;
     height: 46px;
-    margin-left: -175px;
+    transform: translateX(-50%);
 }
 .taake-kompass .baand {
     position: absolute;
@@ -235,39 +211,8 @@
     font-weight: 900;
     opacity: 1;
 }
-.taake-kompass .merke {
-    position: absolute;
-    left: 50%;
-    top: 24px;
-    width: 0;
-}
-.taake-kompass .merke i {
-    position: absolute;
-    left: -7px;
-    top: 0;
-    border: 7px solid #0000;
-    border-bottom: 9px solid var(--messing);
-    border-top: 0;
-    filter: drop-shadow(0 1px 1px #1a1030);
-}
-.taake-kompass .merke span {
-    position: absolute;
-    top: 9px;
-    transform: translateX(-50%);
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-}
 .taake-kompass .merke.sekk i {
     border-bottom-color: #8fe0ff;
-}
-.taake-kompass .klokke {
-    position: absolute;
-    right: -4.2em;
-    top: 0;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.85;
 }
 .taake-rom {
     position: absolute;
@@ -418,6 +363,17 @@
     background: var(--natt);
     color: var(--flote);
     box-shadow: none;
+}
+
+.taake-bruk.puls {
+    background: var(--messing);
+    box-shadow: 0 0.22em 0 #b9801f;
+    animation: taake-dunk 0.55s infinite alternate ease-in-out;
+}
+@keyframes taake-dunk {
+    to {
+        scale: 1.09;
+    }
 }
 
 /* beskjeder */
@@ -571,13 +527,46 @@
     color: var(--natt);
     text-shadow: none;
     box-shadow: 0 0.3em 0 #b9801f;
-    animation: taake-niva 3.6s both;
+    width: max-content;
+    max-width: min(30em, 92vw);
+    animation: taake-niva 4.6s both;
 }
 .taake-niva img {
     width: 4em;
     height: 4em;
     border-radius: 1em;
     background: #fff3;
+}
+.taake-niva small {
+    display: block;
+    font-size: 0.95em;
+    font-weight: 700;
+}
+.taake-niva span {
+    display: block;
+    font-size: 1.05em;
+    line-height: 1.25;
+}
+.taake-niva .ogsaa {
+    margin-top: 0.2em;
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+.taake-niva.nytt img {
+    width: 5em;
+    height: 5em;
+    animation: taake-hopp 0.7s 0.3s both;
+}
+@keyframes taake-hopp {
+    0% {
+        transform: rotate(-20deg) scale(0.4);
+    }
+    60% {
+        transform: rotate(10deg) scale(1.25);
+    }
+    100% {
+        transform: none;
+    }
 }
 .taake-niva strong {
     display: block;
@@ -667,85 +656,561 @@
     }
 }
 
-/* berøring */
-.taake-spak {
+/* målet: et bilde og noen få ord */
+.taake-maal {
     position: absolute;
-    left: 1.6em;
-    bottom: 1.6em;
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    background: #21183a88;
-    box-shadow: inset 0 0 0 3px #ffffff44;
-    pointer-events: auto;
-    touch-action: none;
+    left: 1.2em;
+    top: 6.6em;
+    max-width: 17em;
     display: grid;
-    place-items: center;
+    grid-template-columns: 2.9em auto;
+    align-items: center;
+    column-gap: 0.6em;
+    padding: 0.4em 1em 0.4em 0.45em;
+    border-radius: 1em;
+    background: #21183ad9;
+    text-shadow: none;
+    animation: taake-inn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-.taake-spak i {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: var(--flote);
+.taake-maal img {
+    grid-row: span 2;
+    width: 2.9em;
+    height: 2.9em;
+    border-radius: 0.8em;
+    background: var(--natt3);
+}
+.taake-maal strong {
+    font-size: 1.05em;
+    line-height: 1.2;
+}
+.taake-maal strong:last-child {
+    grid-row: span 2;
+}
+.taake-maal .fremdrift {
+    margin-top: 0.3em;
+}
+.taake-maal.oppdrag {
+    display: block;
+    padding: 0.6em 0.9em 0.7em;
+}
+.taake-maal small,
+.taake-maal p {
+    margin: 0.2em 0 0;
+    color: var(--svak);
+    font-size: 0.93em;
+}
+.taake-kompass .merke {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    width: 0;
+}
+.taake-kompass .merke i {
+    position: absolute;
+    left: -7px;
+    top: 0;
+    border: 7px solid #0000;
+    border-bottom: 9px solid var(--messing);
+    border-top: 0;
+    filter: drop-shadow(0 1px 1px #1a1030);
+}
+.taake-kompass .merke span {
+    position: absolute;
+    top: 9px;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.taake-liv .klokke {
+    margin-left: 0.7em;
     opacity: 0.85;
 }
-.taake-slag {
+
+/* pila mot målet, og pusten */
+.taake-viser {
     position: absolute;
-    right: 1.5em;
-    bottom: 1.5em;
-    width: 92px;
-    height: 92px;
-    border: 0;
-    border-radius: 50%;
-    background: #c43a50 !important;
-    box-shadow: 0 4px 0 #6e1c30;
-    touch-action: none;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    will-change: transform;
 }
-.taake-slag img {
-    width: 100%;
-    height: 100%;
-    padding: 14px;
-}
-.taake-rull {
+.taake-viser > div {
     position: absolute;
-    right: 122px;
-    bottom: 1.2em;
-    width: 64px;
-    height: 64px;
-    border: 0;
+    left: -23px;
+    top: -54px;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
-    background: var(--natt3) !important;
-    font-weight: 800 !important;
-    box-shadow: 0 4px 0 #120b24;
-    touch-action: none;
+    background: var(--messing);
+    box-shadow: 0 2px 0 #b9801f;
 }
-.beroring .taake-meldinger {
-    bottom: 130px;
+.taake-viser img {
+    width: 42px;
+    height: 42px;
 }
-.beroring .taake-maal {
-    top: 5.6em;
-    width: 14em;
+.taake-viser svg {
+    display: none;
+    width: 26px;
+    height: 26px;
+    color: var(--natt);
 }
-.beroring .taake-maal p {
+.taake-viser.merke img {
     display: none;
 }
-@media (max-height: 480px) {
-    /* På mobil er det knapper der klokka står. */
-    .taake-kompass .klokke {
+.taake-viser.merke svg {
+    display: block;
+}
+.taake-viser > i {
+    position: absolute;
+    left: -13px;
+    top: -44px;
+    width: 26px;
+    height: 26px;
+    transform-origin: 13px 13px;
+}
+.taake-viser > i::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 30px;
+    border: 10px solid #0000;
+    border-top: 13px solid var(--messing);
+    border-bottom: 0;
+}
+.taake-viser span {
+    position: absolute;
+    top: 6px;
+    transform: translateX(-50%);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.taake-pust {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: conic-gradient(#b8f58a var(--a), #1a103099 0);
+    -webkit-mask: radial-gradient(#0000 8px, #000 9px);
+    mask: radial-gradient(#0000 8px, #000 9px);
+}
+.taake-pust.tom {
+    background: conic-gradient(var(--korall) var(--a), #1a103099 0);
+}
+.taake-vink {
+    position: absolute;
+    left: 50%;
+    bottom: 7em;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.5em 1em;
+    border-radius: 1.4em;
+    background: var(--messing);
+    color: var(--natt);
+    font-weight: 800;
+    text-shadow: none;
+    animation:
+        taake-inn 0.22s cubic-bezier(0.2, 1.6, 0.4, 1),
+        taake-dunk 0.9s 0.3s infinite alternate ease-in-out;
+}
+.taake-vink kbd {
+    background: var(--natt);
+    color: var(--flote);
+    box-shadow: none;
+}
+@keyframes taake-dunk {
+    to {
+        transform: translateY(-5px);
+    }
+}
+.taake-rund.puls,
+.taake-rund.paa {
+    background: var(--messing);
+    color: var(--natt);
+}
+.taake-rund.puls {
+    animation: taake-dunk 0.45s infinite alternate ease-in-out;
+}
+
+/* berøring */
+.taake-spaksone {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 46%;
+    height: min(62%, 420px);
+    pointer-events: auto;
+    touch-action: none;
+}
+.taake-spak {
+    position: absolute;
+    left: 22px;
+    bottom: 22px;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: #21183a55;
+    box-shadow: inset 0 0 0 3px #ffffff33;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.taake-spak.paa {
+    background: #21183a88;
+    box-shadow: inset 0 0 0 3px #ffffff66;
+}
+.taake-spak i {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--flote);
+    opacity: 0.8;
+}
+.taake-klynge {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    width: 190px;
+    height: 190px;
+}
+.taake-hud .taake-trykk {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #43356bee;
+    box-shadow:
+        inset 0 0 0 3px #ffffff2e,
+        0 4px 0 #120b24;
+    touch-action: none;
+}
+.taake-hud .taake-trykk:active {
+    transform: translateY(3px) scale(0.96);
+}
+.taake-trykk svg {
+    width: 34px;
+    height: 34px;
+}
+.taake-hud .taake-trykk.stor {
+    right: 0;
+    bottom: 0;
+    width: 100px;
+    height: 100px;
+    background: #c43a50f2;
+    box-shadow:
+        inset 0 0 0 3px #ffffff3d,
+        0 5px 0 #6e1c30;
+}
+.taake-hud .taake-trykk.bygg {
+    background: #2f8a55f2;
+    box-shadow:
+        inset 0 0 0 3px #ffffff3d,
+        0 5px 0 #17492d;
+}
+.taake-trykk.stor img {
+    width: 80px;
+    height: 80px;
+}
+.taake-trykk.stor svg {
+    width: 46px;
+    height: 46px;
+}
+.taake-trykk.b {
+    right: 110px;
+    bottom: 8px;
+}
+.taake-trykk.c {
+    right: 84px;
+    bottom: 86px;
+}
+.taake-trykk.d {
+    right: 6px;
+    bottom: 112px;
+}
+.taake-hud .taake-trykk.puls {
+    background: var(--messing);
+    color: var(--natt);
+    z-index: 2;
+    box-shadow: 0 4px 0 #b9801f;
+    animation: taake-lys 0.7s infinite alternate ease-in-out;
+}
+.taake-trykk span {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: 3px 12px;
+    border-radius: 14px;
+    background: var(--messing);
+    color: var(--natt);
+    font-size: 15px;
+    font-weight: 900;
+    text-shadow: none;
+    white-space: nowrap;
+}
+@keyframes taake-lys {
+    to {
+        outline: 9px solid #ffcc4d44;
+        scale: 1.06;
+    }
+}
+.beroring .taake-kompass {
+    width: calc(100% - 420px);
+    max-width: 320px;
+}
+.beroring .taake-liv {
+    width: 14em;
+}
+.beroring .taake-rund {
+    width: 46px;
+    height: 46px;
+}
+.beroring .taake-belte {
+    bottom: 1em;
+    left: 160px;
+    right: 224px;
+    transform: none;
+    justify-content: center;
+    flex-wrap: wrap-reverse;
+}
+.beroring .taake-belte button {
+    width: 54px;
+    height: 54px;
+}
+.beroring .taake-belte .mat {
+    margin-left: 0;
+}
+.beroring .taake-bruk {
+    left: auto;
+    right: 20px;
+    bottom: 218px;
+    transform: none;
+    padding: 0.75em 1.3em;
+    font-size: 1.1em;
+}
+.beroring .taake-meldinger {
+    bottom: 280px;
+}
+
+/* byggelista */
+.taake-byggerad {
+    position: absolute;
+    left: 50%;
+    bottom: 0.8em;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - 2em);
+    border-radius: 1.1em;
+    background: #170f2ce8;
+    pointer-events: auto;
+    text-shadow: none;
+    animation: taake-inn 0.24s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.taake-byggerad button {
+    border: 0;
+    color: inherit;
+}
+.taake-byggerad .topp {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 6px 0;
+}
+.taake-byggerad .topp button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 34px;
+    padding: 0;
+    border-radius: 10px;
+    background: none;
+}
+.taake-byggerad .topp img {
+    width: 34px;
+    height: 34px;
+    opacity: 0.75;
+}
+.taake-byggerad .topp svg {
+    width: 21px;
+    height: 21px;
+}
+.taake-byggerad .topp .paa {
+    background: var(--strek);
+}
+.taake-byggerad .topp .paa img {
+    opacity: 1;
+}
+.taake-byggerad .topp .riv.paa {
+    background: #a83244;
+}
+.taake-byggerad .topp strong {
+    flex: 1;
+    min-width: 5.5em;
+    padding: 0 0.4em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.taake-byggerad .topp .ferdig {
+    background: #2f8a55;
+    width: 46px;
+}
+.taake-byggerad kbd {
+    position: absolute;
+    left: -3px;
+    top: -5px;
+    padding: 2px 4px;
+    font-size: 10px;
+}
+.taake-byggerad .rad {
+    display: flex;
+    gap: 5px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+}
+.taake-byggerad .rad button {
+    flex: none;
+    width: 66px;
+    padding: 0 0 4px;
+    border-radius: 12px;
+    background: #30244f;
+}
+.taake-byggerad .rad button.valgt {
+    background: var(--messing);
+    color: var(--natt);
+}
+.taake-byggerad .rad button.laast > img {
+    filter: grayscale(1) brightness(0.6);
+}
+.taake-byggerad .rad button > img {
+    display: block;
+    width: 52px;
+    height: 48px;
+    margin: 0 auto;
+    object-fit: contain;
+}
+.taake-byggerad .rad span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 18px;
+}
+.taake-byggerad .rad i {
+    display: inline-flex;
+    align-items: center;
+    font-style: normal;
+}
+.taake-byggerad .rad i.nei {
+    color: #ff8b96;
+}
+.taake-byggerad .rad button.valgt i.nei {
+    color: #a3142a;
+}
+.taake-byggerad .rad i img {
+    width: 20px;
+    height: 20px;
+}
+.taake-byggerad .laas svg {
+    width: 12px;
+    height: 12px;
+}
+.beroring .taake-byggerad .topp strong {
+    min-width: 0;
+    font-size: 0;
+}
+.beroring .taake-byggerad {
+    left: 158px;
+    right: 222px;
+    translate: 0 0;
+    width: auto;
+    max-width: none;
+}
+@media (max-width: 660px) {
+    .beroring .taake-byggerad {
+        left: 8px;
+        right: 8px;
+        bottom: 222px;
+    }
+    .beroring .taake-belte {
+        left: 12px;
+        right: 12px;
+        bottom: 172px;
+        justify-content: flex-start;
+        width: 46%;
+    }
+    .beroring .taake-kompass {
         display: none;
     }
+    .beroring .taake-liv {
+        left: 10px;
+        width: 10.5em;
+    }
+    .beroring .taake-knapper {
+        right: 8px;
+        gap: 6px;
+    }
+    .beroring .taake-rund {
+        width: 41px;
+        height: 41px;
+    }
+    .beroring .taake-maal {
+        left: 10px;
+        top: 5.4em;
+    }
+}
+@media (max-height: 480px) {
     .taake-sted {
-        top: 22%;
+        top: 20%;
     }
     .taake-sted strong {
         font-size: 2.2em;
     }
-    .taake-belte button {
-        width: 3.3em;
-        height: 3.3em;
+    .taake-maal {
+        top: 76px;
+        font-size: 0.9em;
     }
-    .taake-bruk {
-        bottom: 5.4em;
+    .taake-klynge {
+        transform: scale(0.88);
+        transform-origin: 100% 100%;
+    }
+    .taake-byggerad .topp button {
+        height: 28px;
+    }
+    .taake-byggerad .rad {
+        padding: 4px 6px;
+    }
+    .taake-byggerad .rad button {
+        width: 56px;
+        padding-bottom: 1px;
+    }
+    .taake-byggerad .rad button > img {
+        width: 36px;
+        height: 32px;
+    }
+    .beroring .taake-bruk {
+        bottom: 24px;
+        right: 214px;
+    }
+    .beroring .taake-meldinger {
+        bottom: 200px;
     }
 }
 
@@ -1122,13 +1587,88 @@
 .taake-ferdigheter {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.35em 1.8em;
+    gap: 0.4em;
 }
-.taake-ferdigheter li {
+.taake-ferdigheter button {
     display: grid;
     grid-template-columns: 2.7em 1fr 2.2em;
     align-items: center;
     gap: 0.7em;
+    width: 100%;
+    padding: 0.4em 0.6em;
+    border-radius: 0.9em;
+    background: var(--natt2);
+    text-align: left;
+}
+.taake-ferdigheter span {
+    display: block;
+    margin-top: 0.15em;
+    font-size: 0.82em;
+    opacity: 0.8;
+}
+.taake-stige button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.4em 0.9em 0.4em 0.6em;
+    border-radius: 2em;
+    background: var(--natt2);
+    font-weight: 700;
+}
+.taake-stige svg {
+    width: 1.2em;
+    height: 1.2em;
+}
+.taake-stige h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0.5em 0 0.1em;
+    font-size: 1.5em;
+    font-weight: 900;
+}
+.taake-stige h3 img {
+    width: 2em;
+    height: 2em;
+}
+.taake-stige ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4em;
+    margin-top: 0.7em;
+}
+.taake-stige li {
+    display: grid;
+    grid-template-columns: 1.6em 2.7em 1fr 1.4em;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.4em 0.7em;
+    border-radius: 0.9em;
+    background: var(--natt2);
+}
+.taake-stige li:not(.har) > :not(svg) {
+    opacity: 0.62;
+}
+.taake-stige li.har {
+    box-shadow: inset 0 0 0 2px var(--gronn);
+}
+.taake-stige li img {
+    width: 2.7em;
+    height: 2.7em;
+}
+.taake-stige li em {
+    font-style: normal;
+    font-weight: 900;
+    font-size: 1.2em;
+    text-align: center;
+}
+.taake-stige li strong,
+.taake-stige li span {
+    display: block;
+    line-height: 1.25;
+}
+.taake-stige li span {
+    font-size: 0.85em;
 }
 .taake-ferdigheter img {
     width: 2.7em;
@@ -1166,6 +1706,13 @@
     padding: 0.5em 0.7em 0.5em 0.5em;
     border-radius: 1em;
     background: var(--natt2);
+}
+.taake-oppskrifter .merke {
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+    margin: 0 0.5em;
+    opacity: 0.7;
 }
 .taake-oppskrifter li.kan {
     box-shadow: inset 0 0 0 2px var(--messing);
@@ -1320,11 +1867,30 @@
     .taake-oppskrifter,
     .taake-varer,
     .taake-par,
-    .taake-ferdigheter {
+    .taake-ferdigheter,
+    .taake-stige ul {
         grid-template-columns: 1fr;
     }
     .taake-krukkevalg {
         grid-template-columns: repeat(3, 1fr);
+    }
+    .taake-valgt {
+        min-height: 5.4em;
+    }
+}
+/* Fold-en i åpen tilstand: nesten kvadratisk, så det er plass til flere i bredden. */
+@media (min-width: 560px) and (max-width: 720px) {
+    .taake-plasser {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .taake-ferdigheter,
+    .taake-stige ul,
+    .taake-oppskrifter {
+        grid-template-columns: 1fr 1fr;
+    }
+    .taake-utstyr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
     }
 }
 
@@ -1489,75 +2055,6 @@
 .taake-forbi span {
     color: var(--svak);
 }
-.taake-felt {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.7em;
-}
-.taake-felt label {
-    display: grid;
-    gap: 0.35em;
-    font-weight: 700;
-}
-.taake-felt select {
-    padding: 0.6em 0.8em;
-    border: 0;
-    border-radius: 0.8em;
-    background: var(--natt2);
-    color: inherit;
-    font: inherit;
-    font-weight: 800;
-    font-size: 1.2em;
-}
-.taake-byggliste h3 {
-    margin: 0 0 0.35em;
-}
-.taake-byggliste ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.6em, 1fr));
-    gap: 0.5em;
-}
-.taake-vindu .taake-byggliste button {
-    display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 0.1em;
-    width: 100%;
-    height: 100%;
-    padding: 0.4em 0.4em 0.55em;
-    background: var(--natt2);
-    line-height: 1.2;
-}
-.taake-byggliste button > img {
-    width: 4.4em;
-    height: 4.4em;
-}
-.taake-byggliste button > span {
-    font-size: 0.9em;
-    color: var(--svak);
-}
-.taake-byggliste .koster {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 0.55em;
-}
-.taake-byggliste .koster i {
-    display: inline-flex;
-    align-items: center;
-    font-style: normal;
-}
-.taake-byggliste .koster img {
-    width: 1.5em;
-    height: 1.5em;
-}
-.taake-byggliste .ok {
-    color: #b6e89a;
-}
-.taake-byggliste .nei {
-    color: #ff9fae;
-}
 .taake-hvem {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1602,38 +2099,6 @@
     background: #120b24cc;
     font-weight: 700;
     white-space: nowrap;
-}
-.taake-byggerad {
-    position: absolute;
-    left: 50%;
-    top: 4.4em;
-    translate: -50% 0;
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    padding: 0.45em 0.6em 0.45em 1.1em;
-    border-radius: 1em;
-    background: #120b24d9;
-    pointer-events: auto;
-}
-.taake-byggerad strong {
-    margin-right: 0.4em;
-    font-size: 1.1em;
-    font-weight: 900;
-}
-.taake-byggerad button {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.4em 0.8em;
-    border: 0;
-    border-radius: 0.7em;
-    background: var(--natt3);
-    color: inherit;
-    font-weight: 700;
-}
-.taake-byggerad kbd {
-    position: static;
 }
 .taake-maal.oppdrag {
     border-color: #8fe0ff;

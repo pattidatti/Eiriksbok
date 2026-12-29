@@ -2,24 +2,31 @@
 
 export type Trykk =
     | 'slag'
+    | 'hopp'
     | 'rull'
     | 'bruk'
     | 'spis'
     | 'sekk'
     | 'kart'
     | 'vri'
+    | 'bygg'
+    | 'angre'
     | 'rop'
     | 'folge'
     | 'lukk'
     | `kast${number}`;
 const TAST: Record<string, Trykk> = {
     KeyJ: 'slag',
-    Space: 'rull',
+    Space: 'hopp',
+    ShiftLeft: 'rull',
+    ShiftRight: 'rull',
+    KeyK: 'rull',
     KeyE: 'bruk',
     KeyF: 'bruk',
     KeyQ: 'spis',
     KeyI: 'sekk',
-    KeyB: 'sekk',
+    KeyB: 'bygg',
+    KeyZ: 'angre',
     KeyM: 'kart',
     KeyR: 'vri',
     KeyT: 'rop',
@@ -37,6 +44,8 @@ export class Styring {
     sikter = 0;
     /** Slagknappen holdes inne, så slagene kommer etter hverandre. */
     holdSlag = false;
+    /** Hoppknappen holdes inne, så hoppet blir høyere. */
+    holdHopp = false;
     /** Der musa peker, fra -1 til 1, og når den sist ble rørt. */
     peker: { x: number; y: number; tid: number } | null = null;
     private nede = new Set<string>();
@@ -54,7 +63,13 @@ export class Styring {
     /** Når et vindu er åpent, går tastene dit i stedet. */
     sperret = false;
 
-    constructor(el: HTMLElement, trykk: (t: Trykk) => void) {
+    constructor(
+        el: HTMLElement,
+        trykk: (t: Trykk) => void,
+        /** Et kort trykk rett i verden, mens du bygger. */
+        paaVerden: (x: number, y: number) => void = () => {},
+        bygger: () => boolean = () => false
+    ) {
         this.trykk = trykk;
         const paa = <K extends keyof WindowEventMap>(
             m: HTMLElement | Window,
@@ -87,6 +102,7 @@ export class Styring {
             if (tall) this.sikter = +tall[2];
             else if (t) {
                 if (t === 'slag') this.holdSlag = true;
+                if (t === 'hopp') this.holdHopp = true;
                 trykk(t);
             }
             if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')
@@ -95,6 +111,7 @@ export class Styring {
         paa(window, 'keyup', (e) => {
             this.nede.delete(e.code);
             if (TAST[e.code] === 'slag') this.holdSlag = false;
+            if (TAST[e.code] === 'hopp') this.holdHopp = false;
             const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
             if (tall && this.sikter === +tall[2]) {
                 this.sikter = 0;
@@ -114,8 +131,9 @@ export class Styring {
                 knapp: e.button,
             };
             el.setPointerCapture(e.pointerId);
+            if (e.button === 2 && !this.sperret) trykk('rull');
             // Venstre knapp slår. Holder du den inne uten å dra, slår du videre.
-            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret) {
+            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret && !bygger()) {
                 this.holdSlag = true;
                 trykk('slag');
             }
@@ -148,9 +166,19 @@ export class Styring {
             if (!d || d.id !== e.pointerId) return;
             this.drag = null;
             this.holdSlag = false;
+            if (d.langt < 9 && performance.now() - d.tid < 420 && d.knapp === 0 && bygger()) {
+                const r = el.getBoundingClientRect();
+                paaVerden(
+                    ((e.clientX - r.left) / r.width) * 2 - 1,
+                    1 - ((e.clientY - r.top) / r.height) * 2
+                );
+            }
         };
         paa(el, 'pointerup', slutt);
-        paa(el, 'pointercancel', slutt);
+        paa(el, 'pointercancel', () => {
+            this.drag = null;
+            this.holdSlag = false;
+        });
         paa(
             el,
             'wheel',
@@ -171,7 +199,7 @@ export class Styring {
     slipp() {
         this.nede.clear();
         this.sikter = 0;
-        this.holdSlag = false;
+        this.holdSlag = this.holdHopp = false;
         this.spak = { x: 0, y: 0 };
     }
     les(dt: number) {

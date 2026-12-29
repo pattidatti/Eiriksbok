@@ -54,9 +54,9 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         teig: null,
         oppdrag: null,
         skjote: false,
-        // Sør på torget, men ikke oppå hverandre når en hel klasse begynner samtidig.
-        x: -4 + ((utseende * 0.618) % 1) * 10,
-        z: 12 + ((utseende * 0.755) % 1) * 7,
+        // På Utkikken med byen foran seg, men ikke oppå hverandre når en hel klasse begynner samtidig.
+        x: 26 + ((utseende * 0.618) % 1) * 8 - 4,
+        z: 322 + ((utseende * 0.755) % 1) * 7,
     };
     s.liv = maksLiv(s);
     return s;
@@ -72,102 +72,77 @@ export const tren = (s: Spiller, f: Ferdighet, xp: number) => {
 };
 export const gjor = (s: Spiller, hva: string, n = 1) => (s.gjort[hva] = (s.gjort[hva] ?? 0) + n);
 
+/** Hvor mange ganger eleven har gjort noe. «slag:*» teller alt som begynner med «slag:». */
+export const teller = (s: Spiller, hva: string) =>
+    hva.endsWith('*')
+        ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
+        : (s.gjort[hva] ?? 0);
+
+export type Sted =
+    | 'vingekiste'
+    | 'eng'
+    | 'tre'
+    | 'leire'
+    | 'vann'
+    | 'ovn'
+    | 'benk'
+    | 'monster'
+    | 'grotte'
+    | 'teig';
 export type Maal = {
     id: string;
     tekst: string;
-    hint: string;
+    /** Navnet på bildet som viser hva det gjelder. */
+    ikon: string;
+    n: [string, number];
+    sted?: Sted;
     ferdig: (s: Spiller) => boolean;
-    n?: [string, number];
-    sted?: 'port' | 'leire' | 'ovn' | 'benk' | 'grotte' | 'gryte' | 'marked' | 'tomt' | 'teig';
 };
 const til = (
     id: string,
     tekst: string,
-    hint: string,
+    ikon: string,
     hva: string,
     n: number,
-    sted?: Maal['sted']
-): Maal => ({ id, tekst, hint, n: [hva, n], sted, ferdig: (s) => (s.gjort[hva] ?? 0) >= n });
-/** De første målene viser fram kroppen i spillet. Etter det er det tavla og kartet som lokker. */
+    sted?: Sted,
+    /** Andre ting som også viser at eleven er forbi dette. */
+    eller: string[] = []
+): Maal => ({
+    id,
+    tekst,
+    ikon,
+    n: [hva, n],
+    sted,
+    ferdig: (s) => teller(s, hva) >= n || eller.some((q) => s.gjort[q]),
+});
+/** De første målene. Verden viser fram hvert av dem: ei kiste, et tre, en hammer som lyser. */
+// prettier-ignore
 export const MAAL: Maal[] = [
-    til(
-        'hogg',
-        'Hogg to trær',
-        'Gå ut av byen. Hold inne J eller museknappen foran et tre.',
-        'hogd',
-        2,
-        'port'
-    ),
-    til('leire', 'Grav leire ved elva', 'Leirtaket ligger vest for byen.', 'leire', 4, 'leire'),
-    til(
-        'krukke',
-        'Brenn krukker i ovnen',
-        'Ovnen står i verkstedet i byen. Du trenger leire og tre.',
-        'lagd:krukke',
-        1,
-        'ovn'
-    ),
-    til('ild', 'Lag en ildkrukke', 'Arbeidsbenken står rett ved ovnen.', 'lagd:ild', 1, 'benk'),
-    til(
-        'kast',
-        'Kast krukka på et monster',
-        'Hold inne 1 for å sikte. Slipp for å kaste.',
-        'kast',
-        1
-    ),
-    til(
-        'jakt',
-        'Slå tre monstre',
-        'De holder til ute i Dalen. Rull unna med mellomrom når bakken blir rød.',
-        'drept',
-        3
-    ),
-    til(
-        'hule',
-        'Gå ned i Dalgrotta',
-        'Hula ligger nordøst for byen. Ta med krukker og mat.',
-        'hule',
-        1,
-        'grotte'
-    ),
-    til(
-        'rom',
-        'Kom deg til det sjette rommet',
-        'Snu når sekken er full. Du kan alltid prøve igjen.',
-        'rom',
-        6,
-        'grotte'
-    ),
-    til(
-        'skjote',
-        'Kjøp et skjøte',
-        'Et skjøte gir deg en egen teig. Tomtekontoret har det grønne taket.',
-        'skjote',
-        1,
-        'tomt'
-    ),
-    til(
-        'teig',
-        'Finn et sted du vil bo',
-        'Gå dit du vil ha teigen din, og trykk E. Langs en vei kommer det folk forbi.',
-        'teig',
-        1
-    ),
-    til(
-        'bygg',
-        'Bygg en benk på teigen',
-        'Trykk E ved skiltet ditt. Andre kan bruke benkene dine hvis du vil.',
-        'benkbygd',
-        1,
-        'teig'
-    ),
-    til(
-        'kjempe',
-        'Slå Haugkallen',
-        'Han bor i det tolvte rommet. Is gjør ham ustø.',
-        'kjempe:dal',
-        1,
-        'grotte'
-    ),
+    til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste', ['skjote', 'teig']),
+    til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng', ['skjote', 'teig']),
+    til('skjote', 'Åpne kista på enga', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
+    til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1),
+    til('hogg', 'Hogg tre trær', 'oks0', 'hogd', 3, 'tre'),
+    til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),
+    til('seng', 'Lag deg ei seng', 'bygg:seng', 'bygd:seng', 1, 'teig'),
+    til('fisk', 'Fisk i elva', 'fisk', 'fisket', 1, 'vann'),
+    til('jakt', 'Slå tre monstre', 'vaapen0', 'drept', 3, 'monster'),
+    til('leire', 'Grav leire ved elva', 'leire', 'leire', 4, 'leire'),
+    til('krukke', 'Brenn krukker i ovnen i byen', 'krukke', 'lagd:krukke', 1, 'ovn'),
+    til('ild', 'Lag en ildkrukke', 'ild', 'lagd:ild', 1, 'benk'),
+    til('kast', 'Kast den på et monster', 'ild', 'kast', 1, 'monster'),
+    til('se', 'Finn tre rare steder', 'gullskaal', 'slag:*', 3),
+    til('hule', 'Gå ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
+    til('rom', 'Kom deg til det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),
+    til('benk', 'Bygg en benk hjemme', 'bygg:arbeidsbenk', 'benkbygd', 1, 'teig'),
+    til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
+    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'monster'),
+    til('borg', 'Bygg videre: en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
+    til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
+    til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15),
 ];
 export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
+/** De som spilte før vingen fantes, skal ikke tilbake til start. */
+export const fornyMaal = (s: Spiller) => {
+    if (s.gjort.hogd || s.teig || s.skjote) s.gjort.vinge ??= 1;
+};

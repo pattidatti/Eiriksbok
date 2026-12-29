@@ -11,13 +11,13 @@ export const useSpill = (s: Spill) => {
 export const FERDIKON: Record<Ferdighet, string> = {
     hogge: 'oks0',
     grave: 'hakke0',
-    fiske: 'fett',
+    fiske: 'fisk',
     dyrke: 'urt',
     smi: 'barre',
-    snekre: 'tre',
+    snekre: 'kloss:vegg',
     koke: 'stek',
     brygge: 'krukke',
     sy: 'skinn',
     slaas: 'vaapen1',
-    klatre: 'tau',
+    klatre: 'vinge',
 };
