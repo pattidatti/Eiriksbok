@@ -550,13 +550,15 @@ export const mellomGran = (n: number) => {
 };
 
 /* ---------- stein og malm ---------- */
+/** Fargen i et punkt, ut fra plassen og hvor mye flata vender opp. */
+type Maling = (x: number, y: number, z: number, ny: number) => T.Color;
 /** En hogd stein: en kule skåret av noen plan, så den får flater med myke kanter. */
 const berg = (
     b: Bygg,
     r: number,
     [x, y, z]: P3,
     [sx, sy, sz]: P3,
-    f: string | ((x: number, y: number, z: number) => string),
+    f: string | Maling,
     detalj = 2,
     kutt = 9
 ) => {
@@ -586,21 +588,35 @@ const berg = (
         N.set(N.x / sx, N.y / sy, N.z / sz).normalize();
         n.setXYZ(i, N.x, N.y, N.z);
     }
-    return b.legg(g, f);
+    if (typeof f === 'string') return b.legg(g, f);
+    // Hvert hjørne får sin egen farge, så mose og skygger glir over i hverandre.
+    const l = b as unknown as { p: number[]; n: number[]; c: number[] },
+        fra = l.c.length;
+    b.legg(g, '#ffffff');
+    for (let i = fra; i < l.c.length; i += 3) {
+        const c = f(l.p[i], l.p[i + 1], l.p[i + 2], l.n[i + 1]);
+        l.c[i] *= c.r;
+        l.c[i + 1] *= c.g;
+        l.c[i + 2] *= c.b;
+    }
+    return b;
 };
 const GRAA = '#a5a0b0',
     MOSE = '#7d9a4c';
-/** Stein med mose på toppen. */
-const mosete = (graa: string, mork: string, hoyde: number) => (x: number, y: number, z: number) => {
-    const s = stoy(x * 1.9 + 3, z * 1.9);
-    return y > hoyde * (0.8 + s * 0.35)
-        ? s > 0.1
-            ? MOSE
-            : '#8fae58'
-        : stoy(x * 1.3, y * 2.4 + z) > 0.1
-          ? graa
-          : mork;
-};
+const FA = new T.Color(),
+    FB = new T.Color();
+/** Fra `a` til `b`, der `t` er 0-1. */
+const mellom = (a: string | T.Color, b: string, t: number) =>
+    FA.set(a).lerp(FB.set(b), Math.max(0, Math.min(1, t)));
+/** Stein med mose på toppen, ujevn i kanten og lysest øverst. */
+const mosete =
+    (graa: string, mork: string, hoyde: number): Maling =>
+    (x, y, z, ny) => {
+        const s = stoy(x * 1.9 + 3, z * 1.9),
+            m = (y / hoyde - 0.7 - s * 0.3) * 4.5 + (ny - 0.5) * 0.9;
+        mellom(mork, graa, 0.5 + stoy(x * 1.3, y * 2.4 + z) * 1.4 + ny * 0.25);
+        return m > 0 ? mellom(FA, s > 0.05 ? MOSE : '#8fae58', m) : FA;
+    };
 export const stein = (d = 2) => {
     fro(11);
     const b = ny();
@@ -622,7 +638,7 @@ const malm = (
 ) => {
     fro(n);
     const b = ny(),
-        f = (x: number, y: number, z: number) => (stoy(x * 1.4 + n, y * 2.2 + z) > 0 ? a : b2);
+        f: Maling = (x, y, z) => mellom(b2, a, 0.5 + stoy(x * 1.4 + n, y * 2.2 + z) * 1.8);
     berg(b, 1, [0, 0.42, 0], [1.2, 0.95, 1], f, d);
     berg(b, 0.55, [0.92, 0.26, 0.35], [1, 0.9, 1], f, d - 1, 7);
     berg(b, 0.42, [-0.9, 0.2, 0.42], [1, 0.9, 1], f, d - 1, 6);
