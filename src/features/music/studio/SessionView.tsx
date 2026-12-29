@@ -13,6 +13,7 @@ import {
     stopTrack,
 } from './actions';
 import { dropItem } from './dnd';
+import { Blink } from './Blink';
 import { heardBeat, isRunning, liveTracks } from './engine';
 import { GOALS, rowNow } from './follow';
 import { clipMenu, emptyMenu, newTrackMenu, renameScene, sceneMenu, trackMenu } from './menus';
@@ -141,6 +142,10 @@ export function SessionView({ project }: { project: Project }) {
         set({ aim: { trackId: track.id, scene: row }, browser: true, shelf: 'mine' });
     };
 
+    const rowWaits = (row: number) =>
+        project.tracks.some((t) => t.slots[row] && live.next[t.id] === t.slots[row].id) &&
+        project.tracks.every((t) => !live.next[t.id] || live.next[t.id] === t.slots[row]?.id);
+
     const cell = (track: Track, row: number) => {
         const key = `${track.id}/${row}`;
         const clip = track.slots[row];
@@ -193,7 +198,7 @@ export function SessionView({ project }: { project: Project }) {
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') launchClip(track.id, row);
                             }}
-                            className={`focus-ring grid h-full shrink-0 place-items-center text-blekk ${compact ? 'w-10' : 'w-7'} hover:bg-blekk/15 ${waits ? 'animate-pulse' : ''}`}
+                            className={`focus-ring grid h-full shrink-0 place-items-center text-blekk ${compact ? 'w-10' : 'w-7'} hover:bg-blekk/15`}
                         >
                             {taping ? (
                                 <span className="size-3 animate-pulse rounded-full bg-rose-600" />
@@ -219,6 +224,7 @@ export function SessionView({ project }: { project: Project }) {
                             />
                         )}
                         {plays && <Progress trackId={track.id} length={clip.src} />}
+                        {waits && <Blink className="inset-0 rounded-md bg-side/55" />}
                     </div>
                 ) : (
                     <div
@@ -321,9 +327,10 @@ export function SessionView({ project }: { project: Project }) {
                                 onClick={() => stopTrack(track.id)}
                                 aria-label={`Stopp ${track.name}`}
                                 title="Stopp klippet på dette sporet"
-                                className={`focus-ring grid ${compact ? 'h-10' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${stopping ? 'animate-pulse' : ''} ${busy ? 'text-blekk' : 'text-slate-400'}`}
+                                className={`focus-ring relative grid ${compact ? 'h-10' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${busy ? 'text-blekk' : 'text-slate-400'}`}
                             >
                                 <Square className="size-3.5 fill-current" />
+                                {stopping && <Blink className="inset-0 bg-aksent/30" />}
                             </button>
                             <span className="flex-1" />
                             {mixerOn && (
@@ -396,12 +403,13 @@ export function SessionView({ project }: { project: Project }) {
                                     if (compact) set({ scene: row });
                                 })}
                                 onKeyDown={(e) => e.key === 'Enter' && launchScene(row)}
-                                className="focus-ring flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-under font-bold text-blekk hover:bg-pille"
+                                className="focus-ring relative flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-under font-bold text-blekk hover:bg-pille"
                             >
                                 <Play
                                     className={`size-4 shrink-0 ${live.running && live.row === row ? 'fill-emerald-700 text-emerald-700' : 'fill-current'}`}
                                 />
                                 <span className="truncate">{name || row + 1}</span>
+                                {rowWaits(row) && <Blink className="inset-0 bg-aksent/25" />}
                             </button>
                             {project.follows?.[row] && (
                                 <button

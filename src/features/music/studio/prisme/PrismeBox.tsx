@@ -116,7 +116,9 @@ export function PrismeBox({ track }: { track: Track }) {
                         {[1, 2, 3, 4].map((n) =>
                             knob(`m${n}`, 60, patch.macros[n - 1] || `Makro ${n}`)
                         )}
-                        <span className="mx-1 w-0.5 self-stretch bg-linje" />
+                        <span
+                            className={wrap ? 'basis-full' : 'mx-1 w-0.5 self-stretch bg-linje'}
+                        />
                         {knob('f_apning', 60)}
                         {knob('e1_r', 60)}
                         {knob('ut', 60)}

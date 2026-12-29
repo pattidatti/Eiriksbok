@@ -260,11 +260,13 @@ export function EqView({ trackId, device, onChange, full }: EqViewProps) {
                     })}
                 </svg>
             </div>
-            <div className={`flex ${full ? 'justify-around' : 'w-32 flex-col items-center'}`}>
+            <div
+                className={`flex ${full ? 'justify-around' : 'flex-col items-center justify-center'}`}
+            >
                 <span className="text-under leading-5 font-bold whitespace-nowrap text-blekk">
                     {band.name}
                 </span>
-                <div className={`flex justify-center ${full ? '' : 'flex-wrap'}`}>
+                <div className={`flex justify-center ${full ? '' : 'flex-nowrap'}`}>
                     <Knob
                         size={34}
                         label="Plass"

@@ -59,7 +59,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const key = findKey(keyId);
     const compact = useCompact();
     const scale = useScale();
-    const [ROW, KEYS_WIDTH] = (compact ? [28, 56] : [16, 64]).map((v) => Math.round(v * scale));
+    const [ROW, KEYS_WIDTH] = (compact ? [28, 66] : [16, 64]).map((v) => Math.round(v * scale));
     const RULER = Math.round((compact ? 30 : 22) * scale);
     const [gridId, setGridId] = useState('0.5');
     // Klippet fyller feltet til eleven zoomer selv.
@@ -81,7 +81,8 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const grid = Number(gridId);
     const notes = draft ?? clip.notes;
     const room = useRoom(scroller);
-    const fits = clamp((room - KEYS_WIDTH - 44) / clip.src, 22 * scale, WIDEST);
+    // Hele klippet får plass, men på mobil må en tone være bred nok til å treffe.
+    const fits = clamp((room - KEYS_WIDTH - 44) / clip.src, (compact ? 40 : 22) * scale, WIDEST);
     const zoom = zoomed?.id === clip.id ? zoomed.zoom : fits;
     const width = clip.src * zoom;
 
@@ -523,7 +524,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         <SmallButton
                             on={draw}
                             onClick={() => set({ draw: !draw })}
-                            title="Trykk i rutene for å lage toner (B)"
+                            title="Trykk i rutene for å lage toner. Shift og dra for å merke flere (B)"
                         >
                             Tegn
                         </SmallButton>
@@ -581,7 +582,9 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         >
                             Se alt
                         </SmallButton>
-                        <span className="text-under whitespace-nowrap text-dempet">
+                        <span
+                            className={`text-under whitespace-nowrap text-dempet ${compact || picked.length > 0 ? '' : 'max-[1700px]:hidden'}`}
+                        >
                             {picked.length > 0
                                 ? `${picked.length} valgt`
                                 : compact

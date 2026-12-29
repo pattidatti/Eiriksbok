@@ -302,7 +302,7 @@ export function BlockPanel({ project }: { project: Project }) {
             <div className="flex shrink-0 gap-1.5 overflow-x-auto border-t border-linje bg-band px-2 py-1.5">
                 {tools}
                 {dice}
-                {mobile && chords}
+                {mobile && <div className="flex w-44 shrink-0">{chords}</div>}
                 <SmallButton
                     onClick={() =>
                         set({
