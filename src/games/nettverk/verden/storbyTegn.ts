@@ -58,6 +58,17 @@ export interface Hus {
 /** Husene og trærne males i så mange omganger, så ingen av dem stanser spillet. */
 const BITER = 24;
 
+/** Feltet byen dekker, og det grovt malte landet rundt. */
+export function flater(id: string): { u: Flate; vidde: Flate } {
+    const [x0, y0, x1, y1] = STORPLAN[id].felt;
+    const V = UTENFOR;
+    return {
+        u: { x0, y0, x1, y1 },
+        vidde: { x0: x0 - V, y0: y0 - V, x1: x1 + V, y1: y1 + V },
+    };
+}
+const UTENFOR = 620;
+
 export class Bybilde {
     readonly l: HTMLCanvasElement;
     /** Den samme byen med snø, skumring og lys i vinduene. */
@@ -95,7 +106,8 @@ export class Bybilde {
         [this.id, this.px] = [id, px];
         const plan = (this.plan = STORPLAN[id]);
         const [x0, y0, x1, y1] = plan.felt;
-        this.u = { x0, y0, x1, y1 };
+        const f = flater(id);
+        [this.u, this.vidde] = [f.u, f.vidde];
         const [xx, yy] = [0, 1].map((i) => plan.by.flat().map((p) => p[i]));
         this.ramme = [Math.min(...xx), Math.min(...yy), Math.max(...xx), Math.max(...yy)];
         this.l = lerret((x1 - x0) * px, (y1 - y0) * px);
@@ -109,8 +121,7 @@ export class Bybilde {
             c.lineCap = c.lineJoin = 'round';
         }
         const r = tilfeldig(id.length * 77 + 5);
-        const V = 620;
-        this.vidde = { x0: x0 - V, y0: y0 - V, x1: x1 + V, y1: y1 + V };
+        const V = UTENFOR;
         this.utenom = lerret((x1 - x0 + V * 2) * 0.3, (y1 - y0 + V * 2) * 0.3);
         this.jobber.push(
             () => {
@@ -163,17 +174,26 @@ export class Bybilde {
         this.ferdig = !this.jobber.length;
         return this.ferdig;
     }
-    helt() {
-        while (!this.ferdig) this.steg();
-        return this;
-    }
     private maal(ut: Byutseende) {
         const antall = Math.round(this.hus.length * Math.min(1, ut.hus));
         return { antall, stein: Math.round(antall * Math.min(1, ut.stein)) };
     }
-    /** Ett hus mer eller mindre, eller ett som blir bygd om i stein. Gir stedet det skjedde. */
-    voks(ut: Byutseende): { p: Hus; ny: boolean } | null {
+    /** Lar inntil `n` hus komme eller gå. Stedene som er malt på nytt, legges i `steder`. */
+    voks(ut: Byutseende, n: number, steder?: Ting['r'][]) {
         if (!this.ferdig) return null;
+        this.steder = steder ?? null;
+        const nye: { p: Hus; ny: boolean }[] = [];
+        for (let i = 0; i < n; i++) {
+            const h = this.ettHus(ut);
+            if (!h) break;
+            nye.push(h);
+        }
+        this.steder = null;
+        return nye.length ? nye : null;
+    }
+    private steder: Ting['r'][] | null = null;
+    /** Ett hus mer eller mindre, eller ett som blir bygd om i stein. Gir stedet det skjedde. */
+    private ettHus(ut: Byutseende): { p: Hus; ny: boolean } | null {
         if (ut.tomter !== this.tomter || ut.mur !== this.mur) {
             const fra = this.tomter;
             [this.tomter, this.mur] = [ut.tomter, ut.mur];
@@ -218,6 +238,7 @@ export class Bybilde {
                 if (!t.vis || t.vis(this)) t.mal(c);
         c.restore();
         this.snoe(r);
+        this.steder?.push(r);
         this.utgave++;
     }
     /** Maler vinteren over en bit av byen. */

@@ -1,5 +1,6 @@
 // Maler bykartene ut fra planene i byPlan.ts. Alt males én gang og legges på lager.
 // Jo mer byen har vokst, jo tettere står husene.
+import { nyttLerret as lerret } from './flate';
 import { aaker, SEPIA, stoy, tilfeldig, tre } from './hansaKart';
 import { type Byplan, BYPLAN, type Husstil, type P } from './byPlan';
 
@@ -21,12 +22,7 @@ export const fyll = (c: C, f: string, b = 0.9) => {
     c.fill();
     if (b) strek(c, b);
 };
-export const lerret = (b: number, h: number) => {
-    const l = document.createElement('canvas');
-    l.width = Math.max(1, Math.round(b));
-    l.height = Math.max(1, Math.round(h));
-    return l;
-};
+export { lerret };
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 /** En myk strek gjennom punktene. */
