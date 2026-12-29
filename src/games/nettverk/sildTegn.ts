@@ -1360,9 +1360,6 @@ export function tegnBygg(c: C, slag: Byggslag, px: number, k = 2.9, trinn = 3) {
 
 // --- Bykartet ----------------------------------------------------------------------------
 
-/** Størrelsen på kirken eller borgen i bykartet. Den er den samme som på det store kartet. */
-export const MERKE_ST = 2.15;
-
 /** En myk, ujevn flekk. Gir bykartet kanter som går over i det store kartet. */
 export function malFlekk(farge = '#fff') {
     const l = nyttLerret();

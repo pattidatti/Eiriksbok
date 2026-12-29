@@ -248,7 +248,6 @@ export function passer(by: string, plass: number, slag: Byggslag) {
     if (!t) return false;
     return (t.del === 'markene') === UTE.includes(slag) && (!HAVN.includes(slag) || !!t.vann);
 }
-export const erUte = (slag: Byggslag) => UTE.includes(slag);
 
 /** Det stedet gjør med bygget. */
 export interface Grunn {

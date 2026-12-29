@@ -879,10 +879,6 @@ export class Verden extends Sild {
         this.hendelser = [];
     }
 
-    /** Varene eleven har solgt i alt, til ambisjonene. */
-    solgtAlt(...v: SildVare[]) {
-        return v.reduce((n, x) => n + this.s.solgt[x], 0);
-    }
     /** Hvor mange ulike varer som er solgt i år. */
     get slagIAar() {
         return SILDVARER.filter((v) => (this.s.iAar[v] ?? 0) > 0).length;

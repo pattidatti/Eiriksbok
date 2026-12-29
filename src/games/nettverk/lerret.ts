@@ -84,8 +84,6 @@ export abstract class Lerret {
     protected perPiksel = 1;
     /** Størrelsen på skjermbildet i vanlige piksler. Å spørre nettleseren hver gang er dyrt. */
     protected skjerm = { w: 1, h: 1 };
-    /** Plass til butikken på høyre side. */
-    protected luftHoyre = 0;
     pause = false;
     fart = 1;
     private flytere: Flyter[] = [];

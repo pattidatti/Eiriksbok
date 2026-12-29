@@ -789,10 +789,6 @@ export abstract class Sild {
     get betalt() {
         return this.s.tid < this.s.rovere.fredTil;
     }
-    /** Farvannene sjørøverne er jaget bort fra. */
-    get frie() {
-        return Object.values(this.s.rovere.skip).filter((n) => !n).length;
-    }
     /** Farvannene denne sjøveien går gjennom, og hvor langt ute på veien de ligger. */
     farvann(slag: Veislag, a: string, b: string): { id: string; d: number }[] {
         if (slag !== 'sjo' || !this.harRovere) return [];

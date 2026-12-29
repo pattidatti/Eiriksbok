@@ -593,9 +593,8 @@ export class VerdenScene extends StorbyScene {
         if (this.svarkort || this.visHus) return;
         super.steg(dt);
     }
-    protected override voksTekst(by: string, nivaa: number, tomt: boolean) {
+    protected voksTekst(by: string, nivaa: number) {
         const plan = STORBYER[by];
-        if (!plan) return super.voksTekst(by, nivaa, tomt);
         const n = plan.aapner[nivaa] - plan.aapner[nivaa - 1];
         return `${this.spill.kart.by(by).navn} vokser! Nå kan du bygge ${plan.nytt[nivaa - 1]}. Du fikk ${n} nye tomter.`;
     }
