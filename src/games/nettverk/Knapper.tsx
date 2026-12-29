@@ -1,4 +1,4 @@
-// Det kapitlene deler av knapper og kort.
+// Knappene øverst til høyre.
 import { useEffect, useState, type ReactNode } from 'react';
 import { FastForward, Maximize, Menu, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { byttFullskjerm } from '../bryggen/ui/fullskjerm';
@@ -119,16 +119,6 @@ export function Knapper({
             ) : (
                 mer
             )}
-        </div>
-    );
-}
-
-export function Kort({ children }: { children: ReactNode }) {
-    return (
-        <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#2a2833]/45 p-4">
-            <div className="nv-papir m-auto w-full max-w-xl rounded-3xl bg-[#fffdf6] p-7 text-center max-sm:p-4">
-                {children}
-            </div>
         </div>
     );
 }

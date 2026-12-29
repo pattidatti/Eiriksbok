@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Coins, Mail, X } from 'lucide-react';
-import { person, vennerI } from './folk';
+import { person, VENNER } from './folk';
 import { tegnAnsikt } from './folkTegn';
 import { VARENAVN } from './sild';
-import { BYER } from './sildDeler';
 import type { SildHud } from './sildScene';
 import { Vareikon } from './Vareikon';
 
@@ -54,7 +53,7 @@ function Hode({ id, by }: { id: string; by: string }) {
                 <div className="nv-tittel text-3xl leading-none">{p.navn}</div>
                 <div className="text-base font-bold">
                     {p.yrke}
-                    {p.id !== 'mogens' && p.id !== 'tore' && ` i ${by}`}
+                    {p.id !== 'tore' && ` i ${by}`}
                 </div>
             </div>
         </div>
@@ -180,9 +179,7 @@ export function Post({
                         <span className="text-[#17653a]">{brev.lonn} mark</span>
                     </div>
                     <p className="mt-1 text-sm font-bold">
-                        {hud.verden
-                            ? 'Halvparten ekstra. Du har ett år på deg, og folk husker om du holder ord.'
-                            : 'Halvparten ekstra hvis du klarer det på ett år.'}
+                        Halvparten ekstra. Du har ett år på deg, og folk husker om du holder ord.
                     </p>
                     <div className="mt-3 flex gap-2">
                         <button type="button" onClick={lov} className={MORK}>
@@ -227,13 +224,7 @@ export function Bestillinger({
                         style={{ width: `${(b.naa / b.maal) * 100}%` }}
                     />
                 </div>
-                <div className="text-sm font-bold tabular-nums">
-                    {hud.verden
-                        ? `Frist om ${b.sek} s`
-                        : b.sek > 0
-                          ? `Ekstra betalt i ${b.sek} s`
-                          : 'Tar den tida det tar'}
-                </div>
+                <div className="text-sm font-bold tabular-nums">Frist om {b.sek} s</div>
             </div>
             <button
                 type="button"
@@ -258,41 +249,11 @@ export function Byvenn({ id }: { id: string }) {
     );
 }
 
-/** Alle vennene på rad når reisen er ferdig. */
-export function Vennerad({ venner }: { venner: string[] }) {
-    if (!venner.length) return null;
-    return (
-        <div className="mt-2">
-            <div className="flex flex-wrap justify-center gap-1">
-                {venner.map((id) => (
-                    <span key={id} title={person(id).navn}>
-                        <Ansikt id={id} str={44} />
-                    </span>
-                ))}
-            </div>
-            <p className="text-base font-bold">
-                {venner.length === 1
-                    ? `Du har fått en venn: ${person(venner[0]).navn}.`
-                    : `Du har fått ${venner.length} venner.`}
-            </p>
-        </div>
-    );
-}
-
 /** Alle eleven har møtt, og det de lærte bort. */
-export function Venneliste({
-    venner,
-    navn,
-    verden,
-}: {
-    venner: string[];
-    navn: SildHud['bynavn'];
-    verden: boolean;
-}) {
-    const folk = vennerI(verden);
+export function Venneliste({ venner, navn }: { venner: string[]; navn: SildHud['bynavn'] }) {
     return (
         <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            {folk.map((p) => {
+            {VENNER.map((p) => {
                 const kjent = venner.includes(p.id);
                 return (
                     <li key={p.id} className="flex gap-3">
@@ -304,7 +265,7 @@ export function Venneliste({
                             <div className="text-sm font-bold leading-snug">
                                 {kjent
                                     ? `${p.yrke}, ${navn[p.by]}`
-                                    : BYER[p.by] && navn[p.by]
+                                    : navn[p.by]
                                       ? `Bor i ${navn[p.by]}`
                                       : 'Bor i en by du ikke har funnet ennå'}
                             </div>

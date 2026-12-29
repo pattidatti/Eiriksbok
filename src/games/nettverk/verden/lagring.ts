@@ -39,3 +39,11 @@ export function slettVerden(plass: number) {
         // Ingenting å slette
     }
 }
+/** Verdenen eleven spilte sist. */
+export function sisteVerden() {
+    const alle = PLASSER.flatMap((plass) => {
+        const l = lesVerden(plass);
+        return l ? [{ plass, ...l }] : [];
+    });
+    return alle.sort((a, b) => b.sist - a.sist)[0];
+}

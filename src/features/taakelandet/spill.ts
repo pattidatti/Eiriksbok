@@ -120,6 +120,7 @@ import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulene, SUPPE } from './hulene';
 import { huleprover, type Hulescene } from './scene/hule';
+import { Oye } from './scene/frisikt';
 import { Forberedelser } from './forbered';
 import { Kongesal } from './kongesal';
 import { dyrestoff } from './scene/dyremodeller';
@@ -191,6 +192,8 @@ export class Spill {
     readonly natur: Natur;
     readonly by: By;
     readonly folk: Folk;
+    /** Ser etter om hodet ditt synes. */
+    private oye: Oye;
     readonly flokk: Flokk;
     readonly effekter: Effekter;
     readonly fiender: Fiender;
@@ -329,6 +332,8 @@ export class Spill {
         this.natur.knak = (t) =>
             lyd('knak', klem(1.1 - Math.hypot(t.x - this.jeg.x, t.z - this.jeg.z) / 60, 0, 1));
         this.folk = new Folk(this.scene);
+        this.oye = new Oye(this.scene, g.getContext() as WebGL2RenderingContext, this.kamera.c);
+        this.rydd.push(() => this.oye.dispose());
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
         this.haugM = new Mange(this.scene, sekkmodell(), 40, stoff());
@@ -2449,6 +2454,9 @@ export class Spill {
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
         this.blikk.steg(this, dt0);
+        // Et monster foran deg blir gjennomsiktig. Da skal ikke kameraet flytte seg også.
+        const ser = this.oye.svar();
+        this.kamera.saaDeg(dt0, ser === false && this.blikk.sikt.dekket > 0.3 ? true : ser, j);
         this.kamera.oppdater(
             dt0,
             this.styring,
@@ -3034,6 +3042,8 @@ export class Spill {
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, naturtid);
         } else this.hule.scene.steg(dt, j.x, j.z);
+        this.oye.settPaa(this.kamera.bakDeg && !this.kongesal.opptatt && this.nede <= 0);
+        this.oye.legg(j.x, j.y + j.hopp + 1.5, j.z, c);
         this.folk.tom();
         this.folk.tegn(j);
         this.folk.ramme(this.blikk.sikt.dekket);

@@ -117,8 +117,10 @@ if (process.send) {
     const naadd = new Set(ut.flatMap((r) => r.evner));
     const usett = HENDELSER.filter((h) => !sett.has(h.id)).map((h) => h.id);
     const unaadd = AMBISJONER.filter((a) => !naadd.has(a.id)).map((a) => a.id);
-    if (deler === 1 && usett.length) feil.push(`hendelser som aldri kom: ${usett}`);
-    if (deler === 1 && unaadd.length) feil.push(`ambisjoner ingen nådde: ${unaadd}`);
+    // Noe kommer først etter mer enn 40 år, så bare det lange løpet kan si at det aldri skjer
+    const alt = deler === 1 && LANG ? feil : [];
+    if (usett.length) alt.push(`hendelser som aldri kom: ${usett}`);
+    if (unaadd.length) alt.push(`ambisjoner ingen nådde: ${unaadd}`);
     // 3. Alt en by ønsker seg, kan lages et sted i den samme verdenen
     for (let f = 1; f <= 200; f++) {
         const { byer } = innhold(f);

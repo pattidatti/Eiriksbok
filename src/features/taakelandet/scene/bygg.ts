@@ -121,7 +121,7 @@ export class Bygg {
     private n: number[] = [];
     private c: number[] = [];
     private t: number[] = [];
-    /** Langs årene, på tvers av dem, og hva delen er laget av.*/
+    /** Langs årene, på tvers av dem, og hva delen er laget av. */
     private e: number[] = [];
 
     legg(

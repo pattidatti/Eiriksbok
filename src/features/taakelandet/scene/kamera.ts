@@ -7,6 +7,7 @@ import type { Modus } from '../kropp';
 import type { Styring } from '../styring';
 import type { Hoyder } from '../regler/flater';
 import type { Blikk } from './blikk';
+import { Frisikt } from './frisikt';
 
 /**
  * Det kameraet ser akkurat nå (`naa`), og det samme med god margin til sidene (`vidt`).
@@ -39,6 +40,8 @@ export const ROLIG =
         ? { matches: false }
         : matchMedia('(prefers-reduced-motion: reduce)');
 const P = { x: 0, z: 0 };
+/** Tett på ser kameraet så langt foran deg, i meter. Mer enn dette, og hodet havner under bildet. */
+const FORAN = 0.7;
 /** Hvor stramt kameraet fjærer tilbake etter et dytt. */
 const FJAER = 15;
 /** Standardvinkelen og avstanden når du er ute. */
@@ -99,6 +102,7 @@ export class Kamera {
     }
     hopp() {
         this.start = true;
+        this.frisikt.nullstill();
         this.vippet = false;
     }
     /** Eleven har valgt selv hvor høyt kameraet skal se. */
@@ -354,7 +358,12 @@ export class Kamera {
             hule || inne || kamp < 0.25 ? 0 : this.finnOver(verden, loftes, fri),
             this.start ? 1 : Math.min(1, dt * 3)
         );
-        const vipp = loftes + this.overVegg,
+        const fs = this.frisikt,
+            { valg } = fs,
+            fast = loftes + this.overVegg,
+            bratt = Math.max(0, (valg.sok ? this.finnOpp(verden, fast, valg) : valg.vipp) - fast);
+        this.bratt = bland(this.bratt, bratt, Math.min(1, dt * (bratt > this.bratt ? 24 : 4)));
+        const vipp = loftes + this.overVegg + this.bratt,
             cv = Math.cos(vipp),
             uy = Math.sin(vipp),
             ux = sx * cv,
@@ -370,9 +379,11 @@ export class Kamera {
                 urort > 0.7 && !s.venstre && !s.hoyre && Math.hypot(s.gaa.x, s.gaa.y) < 0.2
             );
         }
+        this.forst = fri;
+        fri = valg.fritt ? fs.naer : Math.min(fri, fs.naer);
         this.naa =
-            fri < this.naa
-                ? bland(this.naa, fri, Math.min(1, dt * 16))
+            fri < this.naa || valg.fritt
+                ? bland(this.naa, fri, Math.min(1, dt * (fs.paa ? 30 : 16)))
                 : bland(this.naa, fri, Math.min(1, dt * 2.6));
         if (this.start) this.naa = fri;
         // På en smal skjerm ligger byggeklossene midt på. Da ser kameraet lavere, så du står over dem.
@@ -385,7 +396,7 @@ export class Kamera {
             n = this.naa,
             // Tett inntil en vegg ser kameraet over hodet ditt, ikke rett inn i nakken.
             tett = hule || inne ? 0 : (1 - klem((n - 1.4) / 2.2, 0, 1)) ** 2;
-        let loft = tett * 1.5;
+        let loft = valg.loft ? tett * 1.5 : 0;
         while (
             loft > 0.2 &&
             verden.hoyder.sperrer(
@@ -399,7 +410,7 @@ export class Kamera {
         )
             loft -= 0.4;
         c.position.set(m.x + ux * n, m.y + uy * n + Math.max(0, loft), m.z + uz * n);
-        if (!hule) this.utAv(dt, verden, inne);
+        if (!hule) this.utAv(dt, verden, inne || !!valg.fritt);
         this.start = false;
         // Ute ser kameraet litt over hodet ditt. Da står du lavt i bildet med landet over deg.
         this.hode = bland(
@@ -422,9 +433,9 @@ export class Kamera {
         this.nyhule = false;
         c.position.y += this.over;
         c.lookAt(
-            m.x - sx * tett * 1.7,
+            m.x - sx * tett * FORAN,
             m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
-            m.z - sz * tett * 1.7
+            m.z - sz * tett * FORAN
         );
         if (this.flukt) this.flyvei(dt);
         this.visFram(dt);
@@ -503,6 +514,26 @@ export class Kamera {
         return vil;
     }
     private overVegg = 0;
+    /** Sørger for at du synes, uansett hva som er tegnet mellom deg og linsa. */
+    private frisikt = new Frisikt();
+    private bratt = 0;
+    /** Den laveste vinkelen med fri vei, eller rett ned. */
+    private finnOpp(v: Kameraverden, fra: number, { naer, vipp }: { naer: number; vipp: number }) {
+        for (let a = Math.max(fra, vipp); a < 1.5; a += 0.12)
+            if (this.friVei(v, this.vend, a, naer) >= naer) return a;
+        return 1.5;
+    }
+    /** Så langt unna ville kameraet stått uten den regelen. */
+    private forst = 7.4;
+    /** `ser` er om hodet ditt var synlig i bildet. Null betyr at vi ikke vet noe nytt. */
+    saaDeg(dt: number, ser: boolean | null, p: { x: number; z: number }) {
+        if (!this.bakDeg) this.frisikt.nullstill();
+        else this.frisikt.steg(dt, ser, p, this.vend, this.naa, this.forst);
+    }
+    /** Kameraet står bak deg, og viser ikke fram noe annet. */
+    get bakDeg() {
+        return !this.flukt && !this.fram && !this.framme && !this.forfra && !this.speil;
+    }
     /** Står du med ryggen mot et gjerde eller et hus i kamp, ser kameraet over det. Svarer med hvor mye brattere. */
     private finnOver(v: Kameraverden, vipp: number, vil: number) {
         const nok = Math.min(vil, 5);

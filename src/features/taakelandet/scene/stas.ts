@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { skattNr, type Paa } from '../regler/skatter';
 import { felles, folkestoff, kvalitet } from './bygg';
+import { ETTER_OYET } from './frisikt';
 import { Myk } from './myk';
 import { BYGGDELER } from './stasbygg';
 import { formnavn, harForm, type Stasdel, type Utgave } from './stasdeler';
@@ -210,6 +211,7 @@ export class Stas {
         };
         m.onBeforeRender = () => velg(this.vis);
         m.onBeforeShadow = () => velg(this.skygge);
+        m.renderOrder = ETTER_OYET;
         til.add(m);
         this.varm = straks ? 0 : 3;
     }

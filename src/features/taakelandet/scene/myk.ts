@@ -5,6 +5,8 @@ import * as T from 'three';
 import { stoytekstur } from './ild';
 import { felles, kvalitet } from './bygg';
 import { dybdeverdier, mykKant } from './grafikkbiter';
+import { bakke } from '../regler/kart';
+import { syn } from './syn';
 
 const F = new T.Color();
 export type Dottvalg = {
@@ -15,6 +17,14 @@ export type Dottvalg = {
     /** Hvor mye lengre enn brei, og hvilken vei den peker på skjermen. */
     lang?: number;
 };
+/**
+ * Et stort lysskjær er ei flat skive. Der den går ned i bakken, ble det en rett, skarp kant. Derfor toner den
+ * ut nedover, og må vite hvor høyt over bakken midten er. Små gnister har ingen kant å se.
+ */
+const overBakken = (x: number, y: number, z: number, s: number) => {
+    const h = s > 1.4 && syn.ute ? y - bakke(x, z) : 0;
+    return h > 0.05 && h < s ? h : 1e3;
+};
 export class Myk {
     readonly m: T.Mesh;
     private g: T.InstancedBufferGeometry;
@@ -23,10 +33,12 @@ export class Myk {
     private mer: T.InstancedBufferAttribute;
     private n = 0;
     private readonly maks: number;
+    private readonly lys: boolean;
 
     /** `lys` legger fargene oppå hverandre, til ild og gnister. `kant` er hvor myk kanten er. */
     constructor(til: T.Object3D, maks: number, o: { lys?: boolean; kant?: number } = {}) {
         this.maks = maks;
+        this.lys = !!o.lys;
         const g = (this.g = new T.InstancedBufferGeometry());
         g.setAttribute(
             'position',
@@ -54,27 +66,30 @@ export class Myk {
                 stoy: { value: stoytekstur() },
             },
             vertexShader: `attribute vec4 plass; attribute vec4 farge; attribute vec4 mer;
- uniform float nattU; varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; varying vec2 vDyp;
+ uniform float nattU; varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; varying vec2 vDyp; varying vec2 vBunn;
  #include <fog_pars_vertex>
  void main(){
   vec4 mvPosition = viewMatrix * vec4(plass.xyz, 1.);
   // Helt inntil kameraet krymper dottene, ellers fyller én gnist hele skjermen.
   float tett = smoothstep(.4, 5., -mvPosition.z);
   float c = cos(mer.x), s = sin(mer.x); vec2 p = position.xy * vec2(1., mer.z);
-  mvPosition.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c) * plass.w * tett;
+  vec2 ut = vec2(p.x * c - p.y * s, p.x * s + p.y * c) * plass.w * tett;
+  mvPosition.xy += ut;
+  // Hvor høyt over bakken dette hjørnet er. Se overBakken.
+  vBunn = vec2(mer.w + ut.x * viewMatrix[1][0] + ut.y * viewMatrix[1][1], clamp(mer.w, .1, .9));
   gl_Position = projectionMatrix * mvPosition;
   vDyp = vec2(-mvPosition.z, plass.w); vUv2 = position.xy; vFarge = farge; vSkift = vec2(mer.w, mer.w * 1.7 + .3);
   vFarge.rgb *= mix(mix(vec3(1.), vec3(.32, .36, .52), nattU), vec3(1.), mer.y);
   #include <fog_vertex>
  }`,
-            fragmentShader: `varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; varying vec2 vDyp; uniform float kant; uniform sampler2D stoy;
+            fragmentShader: `varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; varying vec2 vDyp; varying vec2 vBunn; uniform float kant; uniform sampler2D stoy;
  #include <common>
  #include <fog_pars_fragment>
  ${mykKant(kvalitet.niva)}
  void main(){
   ${o.lys ? 'float r = length(vUv2);' : 'float r = length(vUv2) * 1.02 + texture2D(stoy, vUv2 * .16 + vSkift).r * .62 - .24;'}
   float a = smoothstep(1., kant, r) * vFarge.a;
-  ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25;' : ''}
+  ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25 * smoothstep(0., vBunn.y, vBunn.x);' : ''}
   ${rik && !o.lys ? 'a *= mykKant(vDyp.x, max(vDyp.y * .8, .05));' : ''}
   ${o.lys ? 'a *= .6;' : ''}
   if (a < .004) discard;
@@ -110,7 +125,7 @@ export class Myk {
             o?.r ?? 0,
             o?.glo ?? 0,
             o?.lang ?? 1,
-            ((o?.r ?? 0) * 0.02 + (i % 7) * 0.143) % 1
+            this.lys ? overBakken(x, y, z, s) : ((o?.r ?? 0) * 0.02 + (i % 7) * 0.143) % 1
         );
     }
     ferdig() {

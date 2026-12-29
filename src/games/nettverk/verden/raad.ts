@@ -9,7 +9,7 @@ import {
     VARENAVN,
     type Veislag,
 } from '../sild';
-import { DELER } from '../sildDeler';
+import { oppstartsraad } from '../oppstart';
 import { ambisjon } from './ambisjoner';
 import { iSetning, stedfaktor, verkdef, type Verkslag, VERKSLAG } from './storby';
 import type { Verden } from './verden';
@@ -284,7 +284,7 @@ export type Raadet = { tekst: string; ved?: string[] };
 /** Et råd i klartekst. Det beste eleven har råd til nå, eller det som er verdt å spare til. */
 export function raad(g: Verden, alle?: Tiltak[]): Raadet {
     if (!g.fri) {
-        const r = DELER[0].hint(g);
+        const r = oppstartsraad(g);
         return typeof r === 'string' ? { tekst: r } : { tekst: r[0], ved: r.slice(1) as string[] };
     }
     const navn = (by: string) => g.kart.by(by).navn;

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// Knappene som går igjen i alle kapitlene.
+// Knappene som går igjen i hele spillet.
 export const RUND =
     'flex h-11 w-11 items-center justify-center nv-papir rounded-full bg-[#fffdf6] text-[#2a2833] hover:bg-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a2833]';
 export const HOVED =

@@ -9,6 +9,7 @@ import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utse
 import { felles, folkestoff, omrisstoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
+import { ETTER_OYET } from './frisikt';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
 import {
     KAPPEDEL,
@@ -1233,6 +1234,7 @@ export class Folk {
             this.egne.push(par.g);
         }
         n.receiveShadow = k !== 'oyne';
+        n.renderOrder = ETTER_OYET;
         n.frustumCulled = false;
         n.instanceMatrix.setUsage(T.DynamicDrawUsage);
         n.setColorAt(0, HVIT);
@@ -1257,6 +1259,7 @@ export class Folk {
                 let r = this.rammer.get(n);
                 if (!r) {
                     r = new T.InstancedMesh(n.geometry, this.omriss, 2);
+                    r.renderOrder = ETTER_OYET;
                     r.frustumCulled = false;
                     r.instanceMatrix.setUsage(T.DynamicDrawUsage);
                     this.rammer.set(n, r);
@@ -1283,6 +1286,7 @@ export class Folk {
                 () => glattrolle(r, d)
             );
             n = this.roller[r + d] = new T.InstancedMesh(g, this.tosidig, 4);
+            n.renderOrder = ETTER_OYET;
             n.frustumCulled = false;
             n.castShadow = kvalitet.hoy && d !== 'bryst';
             n.receiveShadow = true;

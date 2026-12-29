@@ -3,7 +3,7 @@
 import verdenJson from '../kart/verden.json';
 import { type Kart, Sjokart } from '../felles';
 import type { Byggslag, SildVare } from '../sild';
-import type { Farvann } from '../sildDeler';
+import type { Farvann } from '../oppstart';
 import { SORBYER } from './sordata';
 
 /** Varen, prisen og sekundene mellom hvert kjøp. */
@@ -515,5 +515,3 @@ export const VEST_FOR_SUNDET = [
     'boston',
     ...Object.keys(SORBYER),
 ];
-/** Året den åpne verdenen begynner. */
-export const VERDENSAAR = 1340;

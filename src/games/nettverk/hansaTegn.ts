@@ -1,6 +1,6 @@
 // Skip og byer i Hansaen. Hver tegning lages én gang og gjenbrukes som et lite bilde.
 import { nyttLerret } from './flate';
-import { hus, KARTSKRIFT, SEPIA, taarn } from './hansaKart';
+import { hus, SEPIA, taarn } from './hansaKart';
 import { SORIKONER } from './verden/sorIkoner';
 
 type C = CanvasRenderingContext2D;
@@ -80,7 +80,7 @@ const strek = (c: C, b: number, f = SEPIA) => {
 
 // --- Skip ----------------------------------------------------------------------------
 
-export type Skipsslag = 'kogge' | 'rover' | 'vakt' | 'konge';
+export type Skipsslag = 'kogge' | 'rover' | 'vakt';
 
 /** En kogge fra siden, med baugen mot høyre. Vannlinja ligger på y = 8. */
 function malKogge(c: C, farge: string, slag: Skipsslag) {
@@ -128,13 +128,6 @@ function malKogge(c: C, farge: string, slag: Skipsslag) {
     if (slag === 'vakt') {
         c.fillStyle = '#b3301e';
         c.fillRect(-20, -20, 50, 20);
-    } else if (slag === 'konge') {
-        // Dannebrog
-        c.fillStyle = '#b3301e';
-        c.fillRect(-20, -40, 50, 40);
-        c.fillStyle = '#fbf1d6';
-        c.fillRect(-1, -40, 5, 40);
-        c.fillRect(-20, -22, 50, 5);
     } else {
         c.strokeStyle = farge;
         c.lineWidth = 6.2;
@@ -349,25 +342,6 @@ const BYER: Record<string, (c: C) => void> = {
             c.fillStyle = '#4a2414';
             c.fill();
         }
-    },
-    // Porten med de to spisse tårnene
-    kampen: (c) => {
-        for (const x of [-37, 26]) hus(c, x, 13, 10, 12, TEGL, 2);
-        hus(c, -23, 12, 11, 14, '#b5702c', 4);
-        c.beginPath();
-        c.rect(-4, -11, 20, 24);
-        c.fillStyle = '#e3c79a';
-        c.fill();
-        strek(c, 1);
-        c.beginPath();
-        c.moveTo(1, 13);
-        c.lineTo(1, 3);
-        c.arc(6, 3, 5, Math.PI, 0);
-        c.lineTo(11, 13);
-        c.fillStyle = '#3a1d0c';
-        c.fill();
-        taarn(c, -10, 13, 9, 27, 19, SKIFER);
-        taarn(c, 14, 13, 9, 27, 19, SKIFER);
     },
     // Bymur med runde tårn
     reval: (c) => {
@@ -630,44 +604,6 @@ export function medKant(g: C, px: number) {
     g.drawImage(kopi, 0, 0);
 }
 
-/** Rundt skilt i voks og gull der varen ligger. Firkantet når byen har kontor. */
-export function tegnSkilt(c: C, kontor: boolean, krise: boolean, px: number) {
-    bilde(c, `skilt-${kontor}-${krise}`, 34, px, (g) => {
-        const form = (r: number) => {
-            g.beginPath();
-            if (kontor) g.roundRect(-r, -r, r * 2, r * 2, r * 0.32);
-            else g.arc(0, 0, r, 0, 7);
-        };
-        g.save();
-        g.shadowColor = 'rgba(30,14,2,.7)';
-        g.shadowBlur = 8 * px;
-        g.shadowOffsetY = 3 * px;
-        form(23.5);
-        g.fillStyle = SEPIA;
-        g.fill();
-        g.restore();
-        const kant = g.createLinearGradient(-18, -18, 18, 18);
-        if (krise) {
-            kant.addColorStop(0, '#ff8a70');
-            kant.addColorStop(1, '#9c1c12');
-        } else {
-            kant.addColorStop(0, '#ffe9a8');
-            kant.addColorStop(0.5, '#cf9a3a');
-            kant.addColorStop(1, '#7d4f14');
-        }
-        form(21.5);
-        g.fillStyle = kant;
-        g.fill();
-        form(17.6);
-        const flate = g.createRadialGradient(-5, -7, 2, 0, 0, 20);
-        flate.addColorStop(0, '#ffffff');
-        flate.addColorStop(1, '#fff6df');
-        g.fillStyle = flate;
-        g.fill();
-        strek(g, 1.8, '#2a1606');
-    });
-}
-
 /** Hvit snakkeboble til varene byen mangler. `hale` peker ned mot byen. */
 export function tegnLapp(c: C, bredde: number, ute: boolean, hale: boolean, px: number) {
     bilde(c, `lapp-${bredde}-${ute}-${hale}`, 40, px, (g) => {
@@ -725,5 +661,3 @@ export function tegnSkyer(c: C, ur: number) {
         c.restore();
     }
 }
-
-export const byskrift = (str: number) => `${str}px ${KARTSKRIFT}`;

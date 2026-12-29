@@ -2,8 +2,6 @@
 // Alt her tegnes én gang når spillet starter eller vinduet endrer størrelse, så det kan være rikt uten
 // at spillet går tregere. Lyset kommer alltid fra øverst til venstre.
 import { nyttLerret } from './flate';
-import hansaNatur from './kart/hansa-natur.json';
-import hansaKart from './kart/hansa.json';
 
 type C = CanvasRenderingContext2D;
 /** Det som synes på skjermen, i kartenheter. */
@@ -943,30 +941,8 @@ interface Ting {
     mal: () => void;
 }
 
-const HANSA_NAVN: Kartpynt['navn'] = [
-    ['NORGE', 588, 238, 31, -0.95, 7],
-    ['SVERIGE', 796, 268, 32, -1.2, 11],
-    ['DANMARK', 601, 494, 18, -1.42, 3],
-    ['ENGLAND', 120, 582, 26, 0.8, 4],
-    ['DET TYSK-ROMERSKE RIKET', 640, 792, 27, -0.04, 6],
-    ['POLEN', 1010, 676, 30, 0.04, 10],
-    ['LITAUEN', 1240, 560, 31, -0.1, 12],
-    ['Nordsjøen', 312, 474, 34, -0.06, 3, true],
-    ['Østersjøen', 902, 420, 27, -1.2, 3, true],
-];
-const HANSA: Kartpynt = {
-    natur: hansaNatur,
-    byer: hansaKart.byer.filter((b) => !b.id.startsWith('hav')),
-    navn: HANSA_NAVN,
-    skilt: { x: 1262, y: 742, tittel: 'HANSAEN', under: 'Handelsbyene i nord' },
-    kompass: { x: 300, y: 330 },
-    sjoorm: { x: 966, y: 152 },
-    hval: { x: 120, y: 270 },
-    sor: 0,
-    luft: 1,
-};
-/** Kartet som males akkurat nå. */
-let K = HANSA;
+/** Pynten på kartet som males akkurat nå. */
+let K!: Kartpynt;
 
 /** Under navnene står det ikke noe, så de alltid kan leses. */
 const underNavn = (x: number, y: number) =>
@@ -983,7 +959,7 @@ const opptatt = (x: number, y: number) =>
     ) ||
     (Math.abs(x - K.skilt.x) < 188 && y > K.skilt.y - 92 && y < K.skilt.y + 62);
 
-export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
+export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt: Kartpynt) {
     if (K !== pynt) fjellnett = null;
     K = pynt;
     // Store kart trenger et større nett over fjellene
