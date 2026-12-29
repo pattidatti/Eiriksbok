@@ -253,7 +253,8 @@ export class Leder {
                     rom.tid > 300;
             if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
         } else {
-            const k = this.regissor.steg(dt, this.situasjon(), ute);
+            // Lengre mellom hendelsene så lenge eleven leter etter et sted å bo.
+            const k = this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.5, this.situasjon(), ute);
             if (k && !this.spill(k.id)) this.regissor.ikkePlass(k);
         }
         // Bålene varmer, og de små monstrene holder seg unna lyset.
