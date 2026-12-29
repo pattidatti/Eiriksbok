@@ -160,7 +160,7 @@ export const mur = (nr: number) => () => {
         b.boks(0.86, 0.62, 0.54, STEIN, x, MURHOYDE + 0.98, ut - 0.2);
         fin(() => void b.boks(0.96, 0.13, 0.64, STEIN2, x, MURHOYDE + 1.33, ut - 0.2));
     }
-    if (nr === 1) efoy(b, 0.5, inn - 0.02, Math.PI, 3.9, 2.6, 26);
+    if (nr === 1) efoy(0.5, inn - 0.02, Math.PI, 3.9, 2.6);
     if (nr === 2) {
         // Støttepilar og en fakkel.
         b.boks(0.9, 3.4, 0.9, STEIN2, 0, 1.7, inn - 0.35).boks(
@@ -648,7 +648,7 @@ export const klokketaarn = () => {
         for (const e of [-1, 1])
             lanterne(b, s * (H - 0.8), G + 2.2, e * (H - 1.1), e > 0 ? Math.PI : 0);
     dor(b, 0.3, 0.1, -H - 0.02, Math.PI, 1.2, 2, '#4f7a6a');
-    efoy(b, H + 0.02, 1.2, Math.PI / 2, 6, 1.6, 22);
+    efoy(H + 0.02, 1.2, Math.PI / 2, 6, 1.6);
     return b.geo(0.16);
 };
 /** Selve klokka. Henger i bjelken og svinger når den slår. */

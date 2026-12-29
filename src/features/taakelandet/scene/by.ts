@@ -10,7 +10,7 @@ import * as del from './bydeler';
 import { lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
 import { Ildsted } from './ild';
-import { bykrone, fjernKroner, settKroner } from './kroner';
+import { blomsterbusk, bykrone, fjernKroner, settEfoy, settKroner } from './kroner';
 import { Klynge, type Plass } from './klynge';
 import * as mod from './modeller';
 import { Myk } from './myk';
@@ -739,8 +739,45 @@ export class By {
                 continue;
             sett(r() < 0.5 ? 'tust' : 'tust2', x, z, r() * 6, undefined, 0.8 + r() * 0.5);
         }
+        // Blomsterbusker langs muren og inntil husene.
+        const busker: Plass[] = [],
+            BUSK = ['#ff9fb8', '#ffffff', '#ffd45e', '#c9a6ff', '#ff8a6a'],
+            busk = (x: number, z: number) => {
+                if (
+                    vegger.every(
+                        (v) => Math.hypot(v.x - x, v.z - z) > Math.min(v.hl, v.hb, 1.2) + 0.45
+                    )
+                )
+                    busker.push({
+                        m: 'busk',
+                        x,
+                        y: bakke(x, z),
+                        z,
+                        r: r() * 6.283,
+                        s: 0.8 + r() * 0.55,
+                        c: BUSK[Math.floor(r() * 5)],
+                    });
+            };
+        for (let i = 0; i < 64; i++) {
+            const a = (i / 64) * 6.283 + (r() - 0.5) * 0.06,
+                d = BYRADIUS - 2.9 + r() * 0.5,
+                [x, z] = paa(a, d);
+            if (r() < 0.3 || vedPort(a, 7 / d)) continue;
+            busk(x, z);
+            if (r() < 0.5) busk(x + r() - 0.5, z + r() - 0.5);
+        }
+        for (const p of plasser) {
+            const h = INFO[p.m];
+            if (!h || Math.hypot(p.x, p.z) < 27) continue;
+            for (const s of [-1, 1])
+                if (r() < 0.75)
+                    busk(...ut(p.x, p.z, p.r ?? 0, s * (h.l / 2 + 0.35), (r() - 0.7) * h.b * 0.6));
+            if (r() < 0.6) busk(...ut(p.x, p.z, p.r ?? 0, (r() - 0.5) * h.l * 0.7, -h.b / 2 - 0.5));
+        }
         this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 6);
         this.kroner = [
+            settEfoy(til, this.klynge.efoy),
+            settKroner(til, blomsterbusk(), busker),
             settKroner(
                 til,
                 bykrone(),

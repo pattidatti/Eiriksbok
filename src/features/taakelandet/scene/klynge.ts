@@ -74,14 +74,17 @@ const rens = (g: T.BufferGeometry, fin: boolean) => {
     return ut;
 };
 /** De fine og grove formene, én gang per modell. Deles av byen og landsbyene. */
-const ferdige = new Map<string, T.BufferGeometry>();
+const ferdige = new Map<string, T.BufferGeometry>(),
+    efoyen = new Map<string, typeof K.efoy>();
 const form = (navn: string, lag: Lag, fin: boolean) => {
     const k = navn + (fin ? '+' : '-');
     let g = ferdige.get(k);
     if (!g) {
         K.fin = fin;
+        K.efoy = [];
         g = lag();
         K.fin = true;
+        efoyen.set(navn, K.efoy);
         g = rens(g, fin);
         ferdige.set(k, g);
     }
@@ -98,6 +101,8 @@ export class Klynge {
     /** Hvor langt unna de fine formene vises, i forhold til vanlig. Lavere på svake maskiner. */
     static skarphet = 1;
     readonly grov: T.Mesh[] = [];
+    /** Der klatreplantene vokser. `s` er høyden på dem. */
+    readonly efoy: Plass[] = [];
     private slag: Slag[] = [];
     private til: T.Object3D;
     private stoffet: T.Material;
@@ -193,6 +198,19 @@ export class Klynge {
                 }
                 ut[kake(p)].o = o;
             });
+            for (const p of l)
+                for (const [x, z, ry, h] of efoyen.get(navn) ?? []) {
+                    const r = p.r ?? 0,
+                        k = p.s ?? 1;
+                    this.efoy.push({
+                        m: 'efoy',
+                        x: p.x + (Math.cos(r) * x + Math.sin(r) * z) * k,
+                        y: p.y,
+                        z: p.z + (-Math.sin(r) * x + Math.cos(r) * z) * k,
+                        r: r + ry,
+                        s: (k * h) / 3,
+                    });
+                }
             this.slag.push(sl);
             this.navn.push(navn);
         }

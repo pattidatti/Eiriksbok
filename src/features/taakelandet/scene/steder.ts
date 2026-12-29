@@ -11,7 +11,7 @@ import * as ben from './benker';
 import * as del from './bydeler';
 import { ball, stang } from './former';
 import { HUSENE, INFO, K } from './hus';
-import { fjernKroner, settKroner } from './kroner';
+import { fjernKroner, settEfoy, settKroner } from './kroner';
 import { Landsbyliv } from './landsbyliv';
 import { Toystoff, blafrestoff } from './toystoff';
 import type { Sone, Vegg } from './by';
@@ -456,6 +456,7 @@ export class Steder {
     private royk: Myk;
     private toy: T.Mesh | null = null;
     private kroner: T.InstancedMesh | null = null;
+    private efoy: T.InstancedMesh | null = null;
     private toymat = blafrestoff();
     readonly liv: Landsbyliv;
     constructor(til: T.Object3D) {
@@ -549,6 +550,8 @@ export class Steder {
             this.til.add(this.toy);
         }
         fjernKroner(this.kroner);
+        fjernKroner(this.efoy);
+        this.efoy = settEfoy(this.til, this.g?.efoy ?? []);
         this.kroner = settKroner(
             this.til,
             null,
@@ -564,6 +567,7 @@ export class Steder {
         this.toy?.geometry.dispose();
         this.toymat.dispose();
         fjernKroner(this.kroner);
+        fjernKroner(this.efoy);
         this.liv.dispose();
         this.royk.dispose();
         this.mat.dispose();

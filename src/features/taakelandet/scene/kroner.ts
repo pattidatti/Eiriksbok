@@ -1,7 +1,7 @@
 // Lauvet på trærne i byen og landsbyene: de samme bladkortene som i skogen, men i egne farger.
 
 import * as T from 'three';
-import { bladstoff, fro, kvalitet, lovskygge } from './bygg';
+import { bladstoff, fro, kvalitet, lovskygge, ny, tilf } from './bygg';
 import type { Plass } from './klynge';
 import { krone, nyv } from './vekster';
 
@@ -42,7 +42,67 @@ export const hagekrone = () => {
         { stor: kvalitet.hoy ? 0.62 : 0.78, t: 1 }
     ).geo();
 };
-let hagen: T.BufferGeometry | null = null;
+/** Klatreplante på en vegg som vender mot +z: tre meter høy, tett nede og tynn øverst. */
+export const efoykrone = () => {
+    fro(143);
+    const v = nyv(),
+        n = kvalitet.hoy ? 46 : 22,
+        F = new T.Color(),
+        F2 = new T.Color();
+    for (let i = 0; i < n; i++) {
+        const t = i / n,
+            dx = (tilf() - 0.5) * 1.15 * (1 - t * 0.55) + Math.sin(t * 5) * 0.16;
+        F.set('#3f7d3a').lerp(F2.set('#a8d163'), t * 0.75 + tilf() * 0.25);
+        v.kort(
+            [dx, 0.1 + t * 3 + tilf() * 0.16, 0.07 + tilf() * 0.07],
+            [dx * 0.5, 0.35, 0.85],
+            (0.3 - t * 0.12) * (kvalitet.hoy ? 1 : 1.35),
+            F,
+            0,
+            tilf() * 6.283,
+            0
+        );
+    }
+    return v.geo();
+};
+/** En rund busk med blomster i fargen til hver enkelt busk. */
+export const blomsterbusk = () => {
+    fro(144);
+    const v = nyv(),
+        b = ny();
+    krone(
+        v,
+        [
+            [0, 0.52, 0, 0.56],
+            [0.46, 0.38, 0.12, 0.42],
+            [-0.44, 0.36, -0.08, 0.42],
+        ],
+        kvalitet.hoy ? 11 : 7,
+        ['#3a7a3c', '#6fae4a', '#b5d968'],
+        { stor: kvalitet.hoy ? 0.62 : 0.8, t: 0 }
+    );
+    for (let i = 0; i < 13; i++) {
+        const a = i * 2.4,
+            d = 0.35 + tilf() * 0.42;
+        b.kule(
+            0.075,
+            i % 3 ? '!#ffffff' : '!#ffe9c4',
+            Math.cos(a) * d,
+            0.62 + (0.75 - d) * 0.55 + tilf() * 0.08,
+            Math.sin(a) * d * 0.8,
+            0,
+            i,
+            0,
+            [1, 0.7, 1],
+            0
+        );
+    }
+    return v.fast(b, 0).geo();
+};
+let hagen: T.BufferGeometry | null = null,
+    ranken: T.BufferGeometry | null = null;
+export const settEfoy = (til: T.Object3D, l: Plass[]) =>
+    settKroner(til, (ranken ??= efoykrone()), l);
 /** Setter krona på alle trær av ett slag. Tegnes i ett kall, og kaster skygge selv. */
 export const settKroner = (til: T.Object3D, geo: T.BufferGeometry | null, plasser: Plass[]) => {
     if (!plasser.length) return null;
