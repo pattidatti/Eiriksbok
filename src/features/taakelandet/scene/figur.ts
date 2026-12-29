@@ -36,7 +36,10 @@ const MAKS = 120,
     /** Lenger unna enn dette holder det med form og farge. */
     STASGROVT = 12,
     /** Så mange tegnes med alle detaljer samtidig, og så mange til litt enklere. */
-    FINE = 8,
+    FINE = 7,
+    /** Rustningene har mange deler. Bare du og de aller nærmeste får dem helt fine. */
+    RUSTFINE = 3,
+    RUSTGROVE = 9,
     GROVE = 14,
     /** På Enkel: så mange er litt enklere, og så mange er enkle. Resten får den minste utgaven. */
     LITEGROVE = 2,
@@ -1135,9 +1138,12 @@ export class Folk {
     /** De som står foran kameraet mens du feirer noe, tegnes ikke. */
     skjul: ((f: Figur) => boolean) | null = null;
     private stasgrov: Utgave = 0;
+    private rustgrov: Utgave = 0;
     /** Hvor langt unna alle i forrige bilde var, og hvor langt ut de nærmeste av dem står. */
     private avstand: number[] = [];
     private fineste = Infinity;
+    private rustfineste = Infinity;
+    private rustgroveste = Infinity;
     private groveste = Infinity;
     private enkleste = Infinity;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
@@ -1309,6 +1315,8 @@ export class Folk {
         const l = this.avstand.sort((a, b) => a - b),
             grense = (n: number) => (l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity);
         this.fineste = grense(FINE);
+        this.rustfineste = grense(RUSTFINE);
+        this.rustgroveste = grense(RUSTGROVE);
         this.groveste = grense(this.fint ? GROVE : LITEGROVE);
         this.enkleste = this.fint ? Infinity : grense(LITEENKLE);
         l.length = 0;
@@ -1370,9 +1378,13 @@ export class Folk {
                       : d < this.enkleste * (f.m.utgave < 3 ? 1.06 : 1)
                         ? 2
                         : 3;
+            this.rustgrov = Math.max(
+                this.stasgrov,
+                d > this.rustgroveste ? 2 : d > this.rustfineste ? 1 : 0
+            ) as Utgave;
             if (f === this.selv) {
                 this.naa = this.fint ? 0 : 1;
-                this.stasgrov = this.naa ? 1 : 0;
+                this.stasgrov = this.rustgrov = this.naa ? 1 : 0;
             }
             f.m.utgave = this.stasgrov;
             if (dx * dx + dz * dz > this.langt * this.langt) {
@@ -1426,6 +1438,7 @@ export class Folk {
         const y0 = -midt - Z.senk,
             // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
             grov = this.stasgrov,
+            rust = this.rustgrov,
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: m.hell, fro: f.id * 1.7 };
         // Vingen først, i samme retning som kroppen, men ikke med i svaiet.
         if (m.ut > 0.02) {
@@ -1475,11 +1488,12 @@ export class Folk {
                 bukse
             );
             this.legg('legg', A, B, 0, -LAAR, 0, k, 0, 0, 1, 1, 1, bukse);
-            if (utst) U.skinne(f, 'legg', B, s as 1 | -1, grov, blink);
+            if (utst) U.skinne(f, 'legg', B, s as 1 | -1, rust, blink);
         }
         this.legg(
             // Brynja dekker hele kjolen. På Enkel er det bare kjolen som kaster skygge.
-            utst?.klaer && kvalitet.hoy ? null : 'kropp',
+            // Du selv har den på innerst, for den trengs til omrisset når noe står foran deg.
+            utst?.klaer && kvalitet.hoy && f !== this.selv ? null : 'kropp',
             rot,
             bryst,
             0,
@@ -1493,7 +1507,7 @@ export class Folk {
             1,
             egen
         );
-        if (utst?.klaer) U.bryst(f, bryst, grov, egen);
+        if (utst?.klaer) U.bryst(f, bryst, rust, egen);
         this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         const hatt = f.maske ? undefined : f.stas.hatt;
         this.sett(
@@ -1502,7 +1516,7 @@ export class Folk {
             c(f.hode === 'lue' ? f.f.kjole : f.f.haar)
         );
         if (hatt) this.stas.hatt(hatt, C, grov, liv);
-        U.hjelm(f, C, grov, egen);
+        U.hjelm(f, C, rust, egen);
         if (f.rolle && naer) {
             this.paakledd(f.rolle, 'hode', C);
             this.paakledd(f.rolle, 'bryst', bryst);
@@ -1545,7 +1559,7 @@ export class Folk {
         if (egenSekk) {
             lok.makeRotationZ(Math.sin(f.fase) * 0.03 * f.fart);
             this.stas.sekk(f.stas.sekk!, A.multiplyMatrices(bryst, lok), grov, liv);
-        } else if (sekk) U.sekk(f, bryst, sekk, grov, blink);
+        } else if (sekk) U.sekk(f, bryst, sekk, rust, blink);
         else if (!utst && f.f.sekk && !skjult) this.veisekk(f, bryst, c(f.f.sekk));
         /* armene, og det høyre hånd holder */
         this.legg('overarm', bryst, A, 0.235, 0.565, 0, Z.vs, Z.vr, Z.vu, 1, 1, 1, tray);
@@ -1554,17 +1568,17 @@ export class Folk {
         if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
         const bak = utst ? U.rygg(f, egenSekk ? 0 : sekk, egenSekk, medKappe) : 0;
         if (utst) {
-            U.skulder(f, bryst, 1, Z.vs, Z.vu, grov, blink);
-            U.skinne(f, 'arm', B, 1, grov, blink);
+            U.skulder(f, bryst, 1, Z.vs, Z.vu, rust, blink);
+            U.skinne(f, 'arm', B, 1, rust, blink);
             if (utst.skjold)
-                U.skjold(f, bryst, B, bak + (utst.vaapen && !f.holder ? 0.1 : 0.05), grov, egen);
+                U.skjold(f, bryst, B, bak + (utst.vaapen && !f.holder ? 0.1 : 0.05), rust, egen);
         }
         this.legg('overarm', bryst, A, -0.235, 0.565, 0, Z.hs, Z.hr, Z.hu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.ha, 0, 0, 1, 1, 1, tray);
         this.legg('haand', B, C, 0, -UNDERARM, 0, 0, -0.4, 0, 1, 1, 1, hand);
         if (utst) {
-            U.skulder(f, bryst, -1, Z.hs, Z.hu, grov, blink);
-            U.skinne(f, 'arm', B, -1, grov, blink);
+            U.skulder(f, bryst, -1, Z.hs, Z.hu, rust, blink);
+            U.skinne(f, 'arm', B, -1, rust, blink);
         }
         if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
         const fri =
@@ -1600,7 +1614,7 @@ export class Folk {
                 this.stas.paa(
                     (slaass && eget) || iHaanda(f),
                     B,
-                    grov,
+                    rust,
                     0,
                     -UNDERARM - 0.055,
                     0.025,
@@ -1621,8 +1635,8 @@ export class Folk {
                 ),
                 grov
             );
-        } else if (utst?.vaapen) U.vaapen(f, bryst, bak, grov, egen);
-        if (utst && grov < 2) U.redskap(f, bryst, grov, egen);
+        } else if (utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
+        if (utst && rust < 2) U.redskap(f, bryst, rust, egen);
         if (utst) U.sett(f, rot, grov, t);
         if (f.stas.folge && !f.alene) this.stas.folge(f, grov, t);
     }

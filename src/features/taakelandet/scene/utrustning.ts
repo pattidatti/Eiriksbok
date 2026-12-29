@@ -107,6 +107,7 @@ export class Utrustning {
     skinne(f: Figur, slag: 'arm' | 'legg', m: T.Matrix4, s: 1 | -1, u: Utgave, blink: T.Color) {
         const n = f.utstyr!.klaer;
         if (n < 2 || u > 2) return;
+        u = u ? 2 : 0;
         if (slag === 'arm' && s < 0) m = A.copy(m).multiply(B.makeRotationY(PI));
         this.stas.legg(`${slag}skinne${n}` as Stasdel, m, u, blink);
     }
@@ -166,6 +167,7 @@ export class Utrustning {
     /** Øksa og hakka henger i beltet når du ikke bruker dem. */
     redskap(f: Figur, bryst: T.Matrix4, u: Utgave, blink: T.Color) {
         const { oks, hakke } = f.utstyr!;
+        u = Math.min(2, u + 1) as Utgave;
         if (oks && f.holder !== 'oks') {
             sted(A, bryst, -0.3, 0.06, -0.03, -PI / 2 - 0.22, 0, 0, 0.62);
             this.stas.legg(`oks${oks}` as Stasdel, A, u, blink);
