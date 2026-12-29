@@ -534,6 +534,7 @@ export class Spill {
     /** Eleven ser seg i speilet, og de andre får se de nye klærne etterpå. */
     speil(ser: boolean) {
         this.kamera.speil = ser;
+        if (ser) this.jeg.vilR = this.kamera.vend + Math.PI;
         if (!ser) this.nett?.lagre();
     }
     kle(utseende: number) {
@@ -2054,6 +2055,7 @@ export class Spill {
             bank: ['Åpne banken', 'bank'],
             kartrom: ['Gå inn i kartrommet', 'kartrom'],
             skyss: ['Spør om skyss', 'skyss'],
+            speil: ['Prøv klær', 'speil'],
             kiste: ['Åpne kista di', 'bank'],
             vertshus: ['Gå inn på vertshuset', 'vertshus'],
         };

@@ -60,7 +60,7 @@ export class Kamera {
     }
     private senk = 0;
     /* ---------- speilet ---------- */
-    /** Eleven velger klær: kameraet går rundt og ser på figuren forfra. */
+    /** Eleven velger klær: kameraet går nær og ser på figuren forfra. */
     speil = false;
     private forfra = 0;
     private seForfra(p: { x: number; y: number; z: number; r: number }, iHule: boolean) {
@@ -69,7 +69,8 @@ export class Kamera {
             hoyt = c.aspect < 1.1,
             fra = c.quaternion.clone(),
             d = hoyt ? 5 : 3.3,
-            v = p.r + 0.12,
+            // Figuren snur seg mot kameraet. Der er det alltid fri sikt, også ved en bod eller en vegg.
+            v = this.vend + Math.PI + 0.12,
             // Vinduet dekker nederste del på en smal skjerm og høyre del på en bred.
             ned = hoyt ? 1.05 : 0,
             ut = hoyt ? 0 : 0.62 * Math.min(1.7, c.aspect);

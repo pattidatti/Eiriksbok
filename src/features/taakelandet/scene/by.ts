@@ -33,6 +33,7 @@ export type Sone =
               | 'grotte'
               | 'smaahule'
               | 'skyss'
+              | 'speil'
               | 'teig'
               | 'kiste';
           x: number;
@@ -342,6 +343,9 @@ export class By {
         }
         const [mx, mz] = paa(0.95, 12.6);
         this.soner.push({ slag: 'marked', x: mx, z: mz, r: 5 });
+        // Boden med tøy: her prøver eleven klær.
+        const [ox, oz] = paa(-1.62, 13.2);
+        this.soner.push({ slag: 'speil', x: ox, z: oz, r: 2.4 });
         const [tx, tz] = paa(-0.62, 14);
         sett('tavle', tx, tz, -0.62 + Math.PI);
         vegg(tx, tz, 3.2, 0.4, -0.62 + Math.PI, 3.1);
