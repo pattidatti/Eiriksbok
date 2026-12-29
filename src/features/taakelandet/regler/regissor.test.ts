@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KORT } from './scener';
-import { NAADE, Regissor, farlighet, type Kort, type Situasjon } from './regissor';
+import { NAADE, Regissor, farlighet, type Kort, type Situasjon, TRAPP, morkere } from './regissor';
 import { lagTilfeldig } from './tall';
 
 const SIT: Situasjon = {
@@ -100,5 +100,23 @@ describe('hendelseslederen', () => {
             return farlig / alle;
         };
         expect(del({ natt: 1, vei: 200 })).toBeGreaterThan(del({ natt: 0, vei: 5 }) + 0.12);
+    });
+});
+
+describe('nattas trapp', () => {
+    const gaa = (sek: number, vei: number, lys = false, fra = 0) => {
+        let t = fra;
+        for (let i = 0; i < sek * 10; i++) t = morkere(t, 0.1, { mork: true, lys, vei });
+        return t;
+    };
+    it('sender noe etter deg innen et minutt i mørket utenfor veien', () => {
+        expect(gaa(20, 80)).toBeGreaterThanOrEqual(TRAPP.oyne);
+        expect(gaa(60, 80)).toBeGreaterThan(TRAPP.folger);
+        // Langs veien får du dobbelt så god tid.
+        expect(gaa(60, 3)).toBeLessThan(TRAPP.folger);
+    });
+    it('gir seg fort ved et bål, og finnes ikke om dagen', () => {
+        expect(gaa(5, 80, true, TRAPP.folger)).toBe(0);
+        expect(morkere(10, 5, { mork: false, lys: false, vei: 80 })).toBe(0);
     });
 });

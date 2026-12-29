@@ -59,6 +59,9 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     };
 };
 
+/** Hvilken vei leiren vender. Åpningen på hiet er foran. */
+export const reirvend = (i: number, j: number) => ((i * 7 + j * 13) % 8) * 0.785;
+
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
@@ -69,6 +72,10 @@ export class Reirvakt {
     }
     er(bo: string, naa: number) {
         return this.levende.has(bo) || (this.tomt.get(bo) ?? 0) > naa;
+    }
+    /** Er reiret tømt akkurat nå? */
+    tom(bo: string, naa: number) {
+        return !this.levende.has(bo) && (this.tomt.get(bo) ?? 0) > naa;
     }
     /** Noen andre har passet på disse til nå. */
     overta(bo: string) {
@@ -103,11 +110,16 @@ export class Reirvakt {
                     const r = reirI(i, j, trykk(i * REIR, j * REIR));
                     if (!r || Math.hypot(r.x - p.x, r.z - p.z) > 95) continue;
                     for (let n = 0; n < r.n; n++) {
-                        const a = (n / r.n) * 6.283,
+                        // Ulvene ligger i en bue foran hiet, ikke inne i steinene. De andre sitter rundt.
+                        const hi = r.dyr === 'ulv',
+                            a = hi
+                                ? reirvend(i, j) + (n - (r.n - 1) / 2) * 1.05
+                                : (n / r.n) * 6.283,
+                            ut = hi ? 3 : 2.4,
                             k = nyttKryp(
                                 r.dyr,
-                                r.x + Math.cos(a) * 2.4,
-                                r.z + Math.sin(a) * 2.4,
+                                r.x + (hi ? Math.sin(a) : Math.cos(a)) * ut,
+                                r.z + (hi ? Math.cos(a) : Math.sin(a)) * ut,
                                 r.styrke
                             );
                         k.land = r.land;

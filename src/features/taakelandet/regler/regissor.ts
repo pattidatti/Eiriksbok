@@ -86,6 +86,18 @@ const passerTid = (k: Kort, natt: number) =>
           : // Skumringa er tida mellom dag og natt.
             natt > 0.08 && natt < 0.92);
 
+/**
+ * Nattas trapp: hvor lenge du har vært ute i mørket uten lys i nærheten, i sekunder, og hva det fører til.
+ * Først ser du øyne. Så hører du dem. Så er det noe som følger etter deg, og det angriper til slutt.
+ * Et bål, byen eller huset ditt tar deg ned igjen på noen sekunder.
+ */
+export const TRAPP = { oyne: 5, lyder: 20, folger: 42 };
+export const morkere = (t: number, dt: number, s: { mork: boolean; lys: boolean; vei: number }) =>
+    !s.mork || s.lys
+        ? Math.max(0, t - dt * 9)
+        : // Langs veien går det halvparten så fort. Der er det folk og lykter.
+          t + dt * bland(0.5, 1, jevn(s.vei, 6, 30));
+
 export class Regissor {
     /** Når hver scene sist ble brukt. */
     private brukt = new Map<string, number>();
@@ -146,6 +158,22 @@ export class Regissor {
         }
         let q = this.r() * sum;
         return this.kort[v.findIndex((w) => (q -= w) < 0)] ?? null;
+    }
+    /** Natta har ventet lenge nok: denne skal komme nå, hvis den kan. */
+    krev(id: string, s: Situasjon, hvile: number): Kort | null {
+        const k = this.kort.find((q) => q.id === id)!;
+        if (
+            s.ny ||
+            this.fred > 0 ||
+            s.liv < 0.45 ||
+            s.fare > 0.25 ||
+            (k.monstre && s.styrt) ||
+            !passerTid(k, s.natt) ||
+            s.utetid < (k.utetid ?? 0) ||
+            s.naa - (this.brukt.get(id) ?? -1e9) < hvile
+        )
+            return null;
+        return k;
     }
     /** Scenen fikk plass og er i gang. */
     startet(k: Kort, naa: number) {

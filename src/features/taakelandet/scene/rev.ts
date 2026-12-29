@@ -16,7 +16,9 @@ import { fritt } from './ri';
 const GULL = new T.Color('#ffd98a'),
     /** Så lenge går du uten å finne noe før reven kommer. */
     VENT = 55,
-    IGJEN = 100;
+    IGJEN = 100,
+    /** Den aller første gangen kommer den nesten med en gang. */
+    FORST = 16;
 
 export class Rev {
     private s: Spill;
@@ -42,6 +44,10 @@ export class Rev {
     private treg = 0;
     constructor(s: Spill) {
         this.s = s;
+        this.om = this.vent;
+    }
+    private get vent() {
+        return this.s.sp.gjort.rev ? VENT : FORST;
     }
     /** Hvor mange steder eleven har sett. Endrer det seg, har eleven nettopp funnet noe selv. */
     private antall() {
@@ -96,7 +102,7 @@ export class Rev {
                 n = this.antall();
             if (n !== this.funnet) {
                 this.funnet = n;
-                this.om = Math.max(this.om, VENT);
+                this.om = Math.max(this.om, this.vent);
             }
             if (by || s.fiender.fare > 0.2 || kropp.modus !== 'gaa' || s.tavle.s.vindu) return;
             // Skjer det noe annet, venter reven på tur.
