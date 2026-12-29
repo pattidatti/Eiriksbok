@@ -2,6 +2,7 @@
 // viser mesteren deg den neste. Rekkene henger sammen: smia trenger krukker, og kokken vil ha fisk fra kysten.
 // Bare rene regler her. Vinduet er mestervindu.tsx, og `Prover` i mestrene.ts kobler dem til spillet.
 
+import { nykommer } from './rolig';
 import { hvemEr } from './byfolk';
 import { STED } from './kart';
 import { kosen } from './kos';
@@ -547,7 +548,13 @@ export const merketHos = (s: Spiller, m: Mester): 'ny' | 'klar' | null => {
     const p = provaHos(s, m);
     if (!p) return null;
     if (kanLeveres(s, p)) return 'klar';
-    return venterPaa(s, p) || s.gjort[`sett:${p.id}`] ? null : 'ny';
+    if (venterPaa(s, p) || s.gjort[`sett:${p.id}`]) return null;
+    // Den første dagen roper bare én mester om gangen, ellers vet du ikke hvor du skal begynne.
+    if (nykommer(s) && (s.gjort.prove ?? 0) < 3) {
+        const neste = s.gjort['prove:smed1'] ? nyMester(s) : 'smed';
+        if (m !== neste) return null;
+    }
+    return 'ny';
 };
 /** Mesterkappa du får når hele rekka er ferdig. */
 export const FERDIGMERKE = (m: Mester) => `mester:${m}`;
