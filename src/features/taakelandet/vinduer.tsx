@@ -416,12 +416,16 @@ const Meny = ({ s }: Felles) => {
             {matchMedia('(pointer: fine)').matches && (
                 <dl className="taake-taster">
                     {[
-                        ['W A S D', 'Gå'],
-                        ['Mus', 'Se deg rundt'],
+                        ['W og S', 'Gå fram og tilbake'],
+                        ['A og D', 'Snu deg'],
+                        ['Høyre museknapp', 'Hold inne og styr med musa. A og D går sidelengs'],
+                        ['Venstre museknapp', 'Hold inne og se deg rundt'],
+                        ['Begge knappene', 'Løp fram'],
+                        ['C', 'Fortsett å gå av deg selv'],
                         ['Klikk', 'Slå, hogg og grav'],
                         ['Mellomrom', 'Hopp, og svev i lufta'],
                         ['Shift', 'Rull unna'],
-                        ['E', 'Bruk det du står ved'],
+                        ['E eller høyreklikk', 'Bruk det du står ved'],
                         ['B', 'Bygg'],
                         ['1 til 6', 'Kast en krukke'],
                         ['Q', 'Spis'],

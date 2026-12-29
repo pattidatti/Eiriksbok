@@ -1,6 +1,7 @@
 // Den åpne verdenen. Handelen følger de samme reglene som reisen (sild.ts), men her er det ingen kapitler:
 // eleven finner byene selv, velger sin egen ambisjon, og regissøren (regi.ts) sørger for at to spill ikke blir like.
 // Ingen ting kan tapes for godt. Et uhell koster penger, tid eller omdømme.
+import { SORBYER } from './sordata';
 import { type Person, person } from '../folk';
 import {
     BYGG,
@@ -108,31 +109,37 @@ export function innhold(fro: number): Innhold {
             fra: d.start === undefined ? [99, 0] : [0, start],
             tomter: stor?.aapner[0] ?? d.tomter,
             bygg: slag.map((b) => [b, 0, naar(b)]),
-            marked: [...d.marked, ...stokk(d.ekstra, tall).slice(0, 2)].map(
-                ([vare, pris, tid]) => ({
-                    vare,
-                    // Saltet og silda har faste priser i starten, så alle får den samme begynnelsen
-                    pris:
-                        pris < 4
-                            ? pris
-                            : Math.max(3, Math.round(pris * (0.85 + tall() * 0.3) * 0.9)),
-                    tid,
-                    kap: 0,
-                })
-            ),
+            marked: [...d.marked, ...stokk(d.ekstra, tall).slice(0, 2)].map<
+                Bydata['marked'][number]
+            >(([vare, pris, tid]) => ({
+                vare,
+                // Saltet og silda har faste priser i starten, så alle får den samme begynnelsen
+                pris: pris < 4 ? pris : Math.max(3, Math.round(pris * (0.85 + tall() * 0.3) * 0.9)),
+                tid,
+                kap: 0,
+            })),
             vokser: d.vokser,
         };
+        byer[id].marked.push(
+            ...(d.sor ?? []).map(([vare, pris, tid]) => ({ vare, pris, tid, kap: 0 }))
+        );
     }
+    // Fem byer i nord og fire i sør er ekstra flinke til én ting. De trekkes hver for seg, så en eldre verden er den samme
     const gaver: Record<string, Byggslag> = {};
-    let n = 40000;
-    const steder = stokk(Object.keys(VERDENSBYER), () => kast(fro, n++));
-    for (const id of steder) {
-        if (Object.keys(gaver).length >= 5) break;
-        const slag = byer[id].bygg
-            .map(([b]) => b)
-            .filter((b) => BYGG[b].ut && !['bokker', 'hogst', 'saltverk'].includes(b));
-        const valgt = slag[Math.floor(kast(fro, n++) * slag.length)];
-        if (valgt && !Object.values(gaver).includes(valgt)) gaver[id] = valgt;
+    const del = (sor: boolean) => Object.keys(VERDENSBYER).filter((id) => id in SORBYER === sor);
+    for (const [ider, antall, fra] of [
+        [del(false), 5, 40000],
+        [del(true), 9, 45000],
+    ] as const) {
+        let n = fra;
+        for (const id of stokk([...ider], () => kast(fro, n++))) {
+            if (Object.keys(gaver).length >= antall) break;
+            const slag = byer[id].bygg
+                .map(([b]) => b)
+                .filter((b) => BYGG[b].ut && !['bokker', 'hogst', 'saltverk'].includes(b));
+            const valgt = slag[Math.floor(kast(fro, n++) * slag.length)];
+            if (valgt && !Object.values(gaver).includes(valgt)) gaver[id] = valgt;
+        }
     }
     const ny = { byer, gaver };
     verdener.set(fro, ny);
@@ -170,6 +177,11 @@ export class Verden extends Sild {
         // Verdenen begynner om våren, så det første eleven ser, er en grønn by
         if (!lagret) this.s.tid = this.s.kapTid = TALL.aar * VAAR;
         for (const b of this.byer) this.tilStorby(b);
+        // Folk kan ha begynt å kjøpe noe nytt siden sist
+        for (const [by, p] of Object.entries(this.v.priser)) {
+            const n = this.bydata(by).marked.length;
+            while (p.length < n) p.push(1.25);
+        }
         this.v.rivaler ??= nyeRivaler();
         this.v.faktorer ??= [];
         this.v.pest ??= nyPest();
@@ -553,10 +565,23 @@ export class Verden extends Sild {
     /** Byer eleven har hørt om, men ikke funnet. */
     get rykter(): string[] {
         if (!this.fri) return [];
-        return Object.keys(VERDENSBYER).filter(
-            (id) => !this.s.byer[id] && VERDENSBYER[id].nabo.some((x) => x in this.s.byer)
-        );
+        const n = this.byer.length;
+        if (this.hort.n !== n)
+            this.hort = {
+                n,
+                ider: Object.keys(VERDENSBYER).filter((id) => {
+                    const d = VERDENSBYER[id];
+                    return (
+                        !this.s.byer[id] &&
+                        n >= (d.etter ?? 0) &&
+                        d.nabo.some((x) => x in this.s.byer) &&
+                        !!this.speidFra(id)
+                    );
+                }),
+            };
+        return this.hort.ider;
     }
+    private hort = { n: -1, ider: [] as string[] };
     speider(by: string) {
         return this.v.speidere.find((x) => x.by === by);
     }
@@ -567,20 +592,23 @@ export class Verden extends Sild {
     /** Byen skipet drar ut fra: den nærmeste eleven kjenner. */
     speidFra(by: string) {
         const til = this.kart.by(by);
-        const land = this.innland(by);
         return this.byer
             .map((b) => b.id)
-            .filter((id) => (land ? !!this.landevei(id, by) : !this.innland(id)))
+            .filter((id) => !!this.speidvei(id, by))
             .map((id) => {
                 const p = this.kart.by(id);
                 return { id, l: Math.hypot(p.x - til.x, p.y - til.y) };
             })
             .sort((a, b) => a.l - b.l)[0]?.id;
     }
+    /** Drar speideren dit med skip eller vogn? Null når det ikke går noen vei. */
+    speidvei(fra: string, by: string): Veislag | null {
+        if (!this.innland(by) && !this.innland(fra) && this.kart.har(fra, by)) return 'sjo';
+        return this.landevei(fra, by) ? 'land' : null;
+    }
     /** Hvor lenge skipet er ute. */
     speidtid(by: string, fra: string) {
-        const slag = this.innland(by) ? 'land' : 'sjo';
-        return Math.min(20, 3 + this.vei(slag, fra, by).lengde / 60);
+        return Math.min(20, 3 + this.vei(this.speidvei(fra, by)!, fra, by).lengde / 60);
     }
     speid(by: string): boolean {
         const pris = this.speidpris();

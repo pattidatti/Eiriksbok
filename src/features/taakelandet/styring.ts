@@ -1,4 +1,5 @@
 // Tastatur, mus, pekeplate og berøring, samlet til det spillet trenger å vite.
+// Musa og tastene virker som i World of Warcraft. Reglene for hvor figuren er vendt, står i front.ts.
 
 export type Trykk =
     | 'slag'
@@ -14,7 +15,19 @@ export type Trykk =
     | 'rop'
     | 'folge'
     | 'lukk'
+    | 'hoyreklikk'
     | `kast${number}`;
+type Lytt = <K extends keyof WindowEventMap>(
+    m: HTMLElement | Window,
+    n: K,
+    f: (e: WindowEventMap[K]) => void,
+    o?: AddEventListenerOptions
+) => void;
+/** Et sted på skjermen, fra -1 til 1 begge veier. */
+const punkt = (el: HTMLElement, e: MouseEvent): [number, number] => {
+    const r = el.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2];
+};
 const TAST: Record<string, Trykk> = {
     KeyJ: 'slag',
     Space: 'hopp',
@@ -34,9 +47,22 @@ const TAST: Record<string, Trykk> = {
     Escape: 'lukk',
 };
 
+/** Så langt må musa flyttes før det er å se seg rundt, og ikke et klikk. */
+const SLARK = 4;
+/** Fortsett å gå uten å holde noe inne. */
+const AUTO = ['NumLock', 'KeyC'];
+
 export class Styring {
-    /** Dit eleven vil gå, sett fra kameraet. y er framover. */
+    /** Dit eleven vil gå. y er framover: dit figuren er vendt med taster, dit kameraet ser med spaken. */
     readonly gaa = { x: 0, y: 0 };
+    /** A og D snur deg når du ikke styrer med musa. 1 er mot høyre. */
+    snu = 0;
+    /** Museknappene som holdes inne for å styre kameraet. */
+    venstre = false;
+    hoyre = false;
+    /** Spaken på skjermen er i bruk nå, eller var den siste som ble brukt. */
+    medSpak = false;
+    private auto = false;
     /** Hvor mye blikket er dratt siden sist. */
     readonly blikk = { x: 0, y: 0, zoom: 0 };
     sistDratt = -9;
@@ -50,14 +76,12 @@ export class Styring {
     peker: { x: number; y: number; tid: number } | null = null;
     private nede = new Set<string>();
     private spak = { x: 0, y: 0 };
-    private drag: {
-        id: number;
-        x: number;
-        y: number;
-        langt: number;
-        tid: number;
-        knapp: number;
-    } | null = null;
+    private drag: { id: number; x: number; y: number; langt: number; tid: number } | null = null;
+    /** Musa: der den er, hvor langt den er dratt, og hva de to knappene ble brukt til. */
+    private mus = { x: 0, y: 0, langt: 0, tid: 0, slo: false, hopp: false, sluppet: -999 };
+    private vent = 0;
+    private sistFinger = -999;
+    private el: HTMLElement;
     private rydd: (() => void)[] = [];
     private trykk: (t: Trykk) => void;
     /** Når et vindu er åpent, går tastene dit i stedet. */
@@ -68,15 +92,13 @@ export class Styring {
         trykk: (t: Trykk) => void,
         /** Et kort trykk rett i verden, mens du bygger. */
         paaVerden: (x: number, y: number) => void = () => {},
-        bygger: () => boolean = () => false
+        bygger: () => boolean = () => false,
+        /** Står du ved noe du kan slå på? */
+        harMaal: () => boolean = () => false
     ) {
         this.trykk = trykk;
-        const paa = <K extends keyof WindowEventMap>(
-            m: HTMLElement | Window,
-            n: K,
-            f: (e: WindowEventMap[K]) => void,
-            o?: AddEventListenerOptions
-        ) => {
+        this.el = el;
+        const paa: Lytt = (m, n, f, o) => {
             m.addEventListener(n, f as EventListener, o);
             this.rydd.push(() => m.removeEventListener(n, f as EventListener, o));
         };
@@ -99,6 +121,8 @@ export class Styring {
                 return;
             }
             this.nede.add(e.code);
+            if (AUTO.includes(e.code)) this.auto = !this.auto;
+            else if (['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown'].includes(e.code)) this.auto = false;
             if (tall) this.sikter = +tall[2];
             else if (t) {
                 if (t === 'slag') this.holdSlag = true;
@@ -119,68 +143,13 @@ export class Styring {
             }
         });
         paa(window, 'blur', () => this.slipp());
-        paa(el, 'contextmenu', (e) => e.preventDefault());
-        paa(el, 'pointerdown', (e) => {
-            if (this.drag) return;
-            this.drag = {
-                id: e.pointerId,
-                x: e.clientX,
-                y: e.clientY,
-                langt: 0,
-                // Da fingeren traff, ikke da spillet rakk å svare. På en treg maskin er det stor forskjell.
-                tid: e.timeStamp,
-                knapp: e.button,
-            };
-            el.setPointerCapture(e.pointerId);
-            if (e.button === 2 && !this.sperret) trykk('rull');
-            // Venstre knapp slår. Holder du den inne uten å dra, slår du videre.
-            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret && !bygger()) {
-                this.holdSlag = true;
-                trykk('slag');
-            }
+        paa(window, 'contextmenu', (e) => {
+            // Slipper du høyre knapp over en knapp på skjermen, skal heller ikke menyen komme.
+            if (this.hoyre || e.timeStamp - this.mus.sluppet < 400 || el.contains(e.target as Node))
+                e.preventDefault();
         });
-        paa(el, 'pointermove', (e) => {
-            if (e.pointerType === 'mouse') {
-                const r = el.getBoundingClientRect();
-                this.peker = {
-                    x: ((e.clientX - r.left) / r.width) * 2 - 1,
-                    y: 1 - ((e.clientY - r.top) / r.height) * 2,
-                    tid: performance.now() / 1000,
-                };
-            }
-            const d = this.drag;
-            if (!d || d.id !== e.pointerId) return;
-            const dx = e.clientX - d.x,
-                dy = e.clientY - d.y;
-            d.x = e.clientX;
-            d.y = e.clientY;
-            d.langt += Math.abs(dx) + Math.abs(dy);
-            if (d.langt < 6) return;
-            this.holdSlag = false;
-            const k = e.pointerType === 'touch' ? 1.5 : 1;
-            this.blikk.x += dx * k;
-            this.blikk.y += dy * k;
-            this.sistDratt = performance.now() / 1000;
-        });
-        const slutt = (e: PointerEvent) => {
-            const d = this.drag;
-            if (!d || d.id !== e.pointerId) return;
-            this.drag = null;
-            this.holdSlag = false;
-            const slark = e.pointerType === 'touch' ? 14 : 9;
-            if (d.langt < slark && e.timeStamp - d.tid < 420 && d.knapp === 0 && bygger()) {
-                const r = el.getBoundingClientRect();
-                paaVerden(
-                    ((e.clientX - r.left) / r.width) * 2 - 1,
-                    1 - ((e.clientY - r.top) / r.height) * 2
-                );
-            }
-        };
-        paa(el, 'pointerup', slutt);
-        paa(el, 'pointercancel', () => {
-            this.drag = null;
-            this.holdSlag = false;
-        });
+        this.fingre(el, paa, paaVerden, bygger);
+        this.musa(el, paa, paaVerden, bygger, harMaal);
         paa(
             el,
             'wheel',
@@ -191,9 +160,168 @@ export class Styring {
             { passive: false }
         );
     }
+    /** Fingre og penn: dra for å se deg rundt. Knappene ligger på skjermen. */
+    private fingre(
+        el: HTMLElement,
+        paa: Lytt,
+        paaVerden: (x: number, y: number) => void,
+        bygger: () => boolean
+    ) {
+        paa(el, 'pointerdown', (e) => {
+            if (e.pointerType === 'mouse') return;
+            // Ellers melder nettleseren om et museklikk rett etterpå.
+            e.preventDefault();
+            this.sistFinger = e.timeStamp;
+            if (this.drag) return;
+            this.drag = {
+                id: e.pointerId,
+                x: e.clientX,
+                y: e.clientY,
+                langt: 0,
+                // Da fingeren traff, ikke da spillet rakk å svare. På en treg maskin er det stor forskjell.
+                tid: e.timeStamp,
+            };
+            el.setPointerCapture(e.pointerId);
+        });
+        paa(el, 'pointermove', (e) => {
+            const d = this.drag;
+            if (!d || d.id !== e.pointerId) return;
+            const dx = e.clientX - d.x,
+                dy = e.clientY - d.y;
+            d.x = e.clientX;
+            d.y = e.clientY;
+            d.langt += Math.abs(dx) + Math.abs(dy);
+            if (d.langt >= 6) this.se(dx * 1.5, dy * 1.5);
+        });
+        const slutt = (e: PointerEvent) => {
+            const d = this.drag;
+            if (!d || d.id !== e.pointerId) return;
+            this.drag = null;
+            this.sistFinger = e.timeStamp;
+            if (e.type === 'pointerup' && d.langt < 14 && e.timeStamp - d.tid < 420 && bygger())
+                paaVerden(...punkt(el, e));
+        };
+        paa(el, 'pointerup', slutt);
+        paa(el, 'pointercancel', slutt);
+    }
+    /**
+     * Musa, som i World of Warcraft. Mens en knapp holdes, er pekeren låst til spillet, så du kan snu deg
+     * så langt du vil. Slipper du, er pekeren tilbake der den var.
+     */
+    private musa(
+        el: HTMLElement,
+        paa: Lytt,
+        paaVerden: (x: number, y: number) => void,
+        bygger: () => boolean,
+        harMaal: () => boolean
+    ) {
+        const m = this.mus,
+            slaa = () => {
+                m.slo = this.holdSlag = true;
+                this.trykk('slag');
+            };
+        paa(el, 'mousedown', (e) => {
+            if (this.sperret || e.timeStamp - this.sistFinger < 900) return;
+            // Mellomrom skal hoppe, ikke trykke på knappen du brukte sist.
+            (document.activeElement as HTMLElement | null)?.blur?.();
+            if (e.button === 1) {
+                e.preventDefault();
+                this.auto = !this.auto;
+            }
+            if (e.button !== 0 && e.button !== 2) return;
+            if (!this.venstre && !this.hoyre) {
+                m.x = e.clientX;
+                m.y = e.clientY;
+                m.langt = 0;
+            }
+            m.tid = e.timeStamp;
+            if (e.button === 2) this.hoyre = true;
+            else {
+                this.venstre = true;
+                m.slo = false;
+                if (!bygger() && harMaal()) slaa();
+            }
+            if (this.venstre && this.hoyre) this.auto = false;
+            clearTimeout(this.vent);
+            this.vent = window.setTimeout(() => {
+                // Holdt rolig: da er det ikke et klikk. Venstre slår videre, høyre styrer.
+                if (this.venstre && !this.hoyre && m.langt < SLARK && !m.slo && !bygger()) slaa();
+                if (this.hoyre) this.laas();
+            }, 170);
+        });
+        paa(window, 'mousemove', (e) => {
+            const laast = document.pointerLockElement === el;
+            if (!laast && el.contains(e.target as Node)) {
+                const [x, y] = punkt(el, e);
+                this.peker = { x, y, tid: performance.now() / 1000 };
+            }
+            if (!this.venstre && !this.hoyre) return;
+            // Slapp eleven knappen utenfor vinduet, får vi ikke vite det før nå.
+            if (this.venstre && !(e.buttons & 1)) this.slippMus(0);
+            if (this.hoyre && !(e.buttons & 2)) this.slippMus(2);
+            const dx = laast ? e.movementX : e.clientX - m.x,
+                dy = laast ? e.movementY : e.clientY - m.y;
+            m.x = e.clientX;
+            m.y = e.clientY;
+            // Rett etter at pekeren låses, og av og til ellers, melder nettleseren om et langt hopp.
+            if (m.hopp || Math.abs(dx) + Math.abs(dy) > 420) return void (m.hopp = false);
+            m.langt += Math.abs(dx) + Math.abs(dy);
+            if (m.langt < SLARK) return;
+            this.laas();
+            this.se(dx, dy);
+        });
+        paa(window, 'mouseup', (e) => {
+            const min = e.button === 0 ? this.venstre : e.button === 2 && this.hoyre;
+            if (!min) return;
+            const klikk = m.langt < SLARK && e.timeStamp - m.tid < 420,
+                alene = !(this.venstre && this.hoyre);
+            this.slippMus(e.button);
+            if (e.button === 2) m.sluppet = e.timeStamp;
+            if (!klikk || !alene || this.sperret) return;
+            if (e.button === 0 && bygger()) paaVerden(...punkt(el, e));
+            else if (e.button === 0 && !m.slo) this.trykk('slag');
+            // Høyreklikk bruker det du står ved, eller slår det som står foran deg.
+            else if (e.button === 2) this.trykk('hoyreklikk');
+        });
+        const laast = () => {
+            if (document.pointerLockElement !== el) return;
+            this.mus.hopp = true;
+            this.peker = null;
+            if (!this.venstre && !this.hoyre) document.exitPointerLock();
+        };
+        document.addEventListener('pointerlockchange', laast);
+        this.rydd.push(() => document.removeEventListener('pointerlockchange', laast));
+    }
+    /** Låser pekeren til spillet. Går det ikke, drar du bare i bildet som før. */
+    private laas() {
+        const { el } = this;
+        if (document.pointerLockElement || !el.requestPointerLock || this.spurt) return;
+        this.spurt = true;
+        try {
+            const svar = el.requestPointerLock() as unknown;
+            if (svar instanceof Promise) svar.catch(() => {});
+        } catch {
+            /* Nettleseren sa nei. */
+        }
+    }
+    private spurt = false;
+    private slippMus(knapp: number) {
+        if (knapp === 0) this.venstre = this.holdSlag = false;
+        else this.hoyre = false;
+        if (this.venstre || this.hoyre) return;
+        clearTimeout(this.vent);
+        this.spurt = false;
+        if (document.pointerLockElement === this.el) document.exitPointerLock();
+    }
+    private se(dx: number, dy: number) {
+        this.blikk.x += dx;
+        this.blikk.y += dy;
+        this.sistDratt = performance.now() / 1000;
+    }
     /** Styrespaken på mobil. */
     settSpak(x: number, y: number) {
         this.spak = { x, y };
+        if (x || y) this.medSpak = true;
     }
     trykkNed(t: Trykk) {
         this.trykk(t);
@@ -201,13 +329,25 @@ export class Styring {
     slipp() {
         this.nede.clear();
         this.sikter = 0;
-        this.holdSlag = this.holdHopp = false;
+        this.holdSlag = this.holdHopp = this.auto = false;
         this.spak = { x: 0, y: 0 };
+        this.slippMus(0);
+        this.slippMus(2);
     }
-    les(dt: number) {
-        const n = (...k: string[]) => (k.some((x) => this.nede.has(x)) ? 1 : 0);
-        let x = this.spak.x + n('KeyD') - n('KeyA'),
-            y = this.spak.y + n('KeyW', 'ArrowUp') - n('KeyS', 'ArrowDown');
+    /** `sidelengs`: du henger i en vegg, og da går A og D til siden. */
+    les(sidelengs = false) {
+        const n = (...k: string[]) => (k.some((x) => this.nede.has(x)) ? 1 : 0),
+            ad = n('KeyD', 'ArrowRight') - n('KeyA', 'ArrowLeft'),
+            side = sidelengs || this.hoyre,
+            // Begge museknappene løper fram, men ikke mens du slår.
+            fram =
+                n('KeyW', 'ArrowUp') || this.auto || (this.venstre && this.hoyre && !this.mus.slo);
+        let x = side ? ad : 0,
+            y = (fram ? 1 : 0) - n('KeyS', 'ArrowDown');
+        this.snu = side || this.sperret ? 0 : ad;
+        if (x || y || ad || this.venstre || this.hoyre) this.medSpak = false;
+        x += this.spak.x;
+        y += this.spak.y;
         const l = Math.hypot(x, y);
         if (l > 1) {
             x /= l;
@@ -216,13 +356,9 @@ export class Styring {
         if (this.sperret) x = y = 0;
         this.gaa.x = x;
         this.gaa.y = y;
-        const snu = n('ArrowRight') - n('ArrowLeft');
-        if (snu && !this.sperret) {
-            this.blikk.x += snu * dt * 520;
-            this.sistDratt = performance.now() / 1000;
-        }
     }
     dispose() {
+        this.slipp();
         for (const f of this.rydd) f();
     }
 }

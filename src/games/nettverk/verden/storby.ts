@@ -2,7 +2,7 @@
 // Hvor noe står, betyr noe, og alle reglene kan ses på kartet: bryggeriet vil ha vann, smia er farlig for naboen,
 // og et verksted går fortere vegg i vegg med det som lager varene det trenger.
 // Lübeck har sin egen plan her. De andre byene har en oppskrift i storbyer.ts. Tegningen står i storbyTegn.ts.
-import type { P } from '../byPlan';
+import { BYPLAN, type P } from '../byPlan';
 import storbyerJson from '../kart/storbyer.json';
 import { BYGG, type Byggslag, type BySt } from '../sild';
 import { DELTEGN, OPPSKRIFTER, type Verktekst } from './storbyer';
@@ -163,7 +163,7 @@ for (const [id, o] of Object.entries(OPPSKRIFTER)) {
     const dele = [...o.tomter.replace(/ /g, '')].map((t) => DELTEGN[t]);
     const nytt = [1, 2, 3].map((n) => {
         const nye = [...new Set(dele.slice(o.aapner[n - 1], o.aapner[n]))];
-        const navn = nye.map((d) => bydelnavn(mur, d));
+        const navn = nye.map((d) => bydelnavn(id, mur, d));
         return navn.length > 1
             ? `${navn.slice(0, -1).join(', ')} og ${navn[navn.length - 1]}`
             : navn[0];
@@ -181,13 +181,18 @@ for (const [id, o] of Object.entries(OPPSKRIFTER)) {
         mur,
     };
 }
-function bydelnavn(mur: boolean, del: Bydel) {
+/** Legger skip til i byen? I innlandet er det bare ei elv der. */
+function harKai(by: string) {
+    return !BYPLAN[by] || BYPLAN[by].kaier.length > 0;
+}
+function bydelnavn(by: string, mur: boolean, del: Bydel) {
+    if (del === 'havna' && !harKai(by)) return 'ved elva';
     return del === 'markene' && !mur ? 'utenfor byen' : BYDELER[del];
 }
-export const bydel = (by: string, del: Bydel) => bydelnavn(STORBYER[by].mur, del);
+export const bydel = (by: string, del: Bydel) => bydelnavn(by, STORBYER[by].mur, del);
 /** Navnet midt i en setning. Kirker og andre egennavn beholder den store bokstaven. */
 export const iSetning = (navn: string) =>
-    /^(Rådhuset|Rådstua|Fogdehuset|Gildehallen|Helligåndshuset|Hospitalet|Domkirken|Den |By|Ringmuren|Borgmuren|Havnekrana|Vippekrana|Ullkrana|Krana|Kaia)/.test(
+    /^(Rådhuset|Rådstua|Fogdehuset|Gildehallen|Helligåndshuset|Hospitalet|Domkirken|Den |By|Ringmuren|Borgmuren|Havnekrana|Vinkrana|Klokketårnet|Kornhallen|Klosterkirken|Moskeen|Rektorens|Skolen|Apoteket|Vippekrana|Ullkrana|Krana|Kaia)/.test(
         navn
     )
         ? navn[0].toLowerCase() + navn.slice(1)
@@ -206,9 +211,18 @@ export function verkdef(by: string, slag: Verkslag): Verkdef {
 }
 
 /** Bare åker, eng, skog og gruver får plass utenfor byen, og de får ikke plass noe annet sted. */
-const UTE: Byggslag[] = ['hogst', 'korngard', 'sauegard', 'linaker', 'gruve'];
+const UTE: Byggslag[] = [
+    'hogst',
+    'korngard',
+    'sauegard',
+    'linaker',
+    'gruve',
+    'kobbergruve',
+    'solvgruve',
+    'saltdam',
+];
 /** Bygg som bruker mye vann. */
-const VANN: Byggslag[] = ['bryggeri', 'salteri', 'sagbruk'];
+const VANN: Byggslag[] = ['bryggeri', 'salteri', 'sagbruk', 'papirmolle'];
 /** Bygg som må ligge ved vannet. */
 const HAVN: Byggslag[] = ['fiske'];
 /** Så nær må to tomter ligge for å være naboer, i byens enheter. */
@@ -256,7 +270,7 @@ export function grunner(b: BySt, plass: number, slag: Byggslag): Grunn[] {
             tekst: `Ved ${ETTER[hjelper] ?? BYGG[hjelper].navn.toLowerCase()}: 20 % fortere`,
             god: true,
         });
-    if (slag === 'lager' && tomt.del === 'havna')
+    if (slag === 'lager' && tomt.del === 'havna' && harKai(b.id))
         ut.push({ id: 'kai', tekst: 'Ved kaia: skip laster fortere', god: true });
     if (slag === 'boder' && tomt.del === 'torget')
         ut.push({ id: 'torg', tekst: 'På torget: virker dobbelt så godt', god: true });
@@ -272,6 +286,12 @@ const ETTER: Partial<Record<Byggslag, string>> = {
     veveri: 'veveriet',
     salteri: 'salteriet',
     smie: 'smia',
+    kobbergruve: 'kobbergruva',
+    linaker: 'linåkeren',
+    sauegard: 'sauegården',
+    solvgruve: 'sølvgruva',
+    gruve: 'gruva',
+    hogst: 'skogen',
 };
 /** Så mye fortere bygget arbeider på grunn av stedet. */
 export function stedfaktor(b: BySt, plass: number, slag: Byggslag) {

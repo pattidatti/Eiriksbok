@@ -237,7 +237,8 @@ export class Kropp {
             vx = Math.sin(j.r) * 10.5;
             vz = Math.cos(j.r) * 10.5;
         } else if (q.l > 0.05) {
-            if (j.slag < 0) j.vilR = q.r;
+            // Tastene snur kroppen selv, i front.ts.
+            if (j.slag < 0 && !s.front.paa) j.vilR = q.r;
             const f =
                 (svom ? (this.ekstra > 1 ? 5.4 : 3.9) : 6.3 * this.ekstra) *
                 q.l *
@@ -681,7 +682,7 @@ export class Kropp {
             s.stov(j.x, j.y, j.z, 2);
         }
     }
-    private sveve(dt: number, q: { l: number; x: number; z: number; r: number }) {
+    private sveve(dt: number, q: { l: number; x: number; z: number; kropp: number }) {
         const s = this.s,
             j = s.jeg,
             niv = niva(s.sp, 'klatre');
@@ -689,7 +690,7 @@ export class Kropp {
         // Først når du har kommet et stykke, har du skjønt det.
         if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;
-        if (q.l > 0.15) j.vilR = q.r;
+        if (q.l > 0.15 || s.front.paa) j.vilR = q.kropp;
         // Slipp knappen og hold den inne igjen, så stuper du. Vingen retter seg ut før bakken kommer.
         this.holdt = !s.styring.holdHopp ? 0 : this.holdt < 0 ? -1 : this.holdt + dt;
         const oppe = this.over(),
@@ -781,7 +782,7 @@ export class Kropp {
             m = klem(q.l > 0.05 && gaar ? fart / 6 : 0, 0, 1.3);
         j.fart += (m - j.fart) * Math.min(1, dt * 12);
         const for_ = j.fase;
-        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? 1 : 0);
+        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
         if (
             this.modus === 'gaa' &&
             j.fart > 0.5 &&

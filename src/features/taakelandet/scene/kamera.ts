@@ -97,7 +97,10 @@ export class Kamera {
     }
     hopp() {
         this.start = true;
+        this.vippet = false;
     }
+    /** Eleven har valgt selv hvor høyt kameraet skal se. */
+    private vippet = false;
     private senk = 0;
     /* ---------- speilet ---------- */
     /** Eleven velger klær: kameraet går nær og ser på figuren forfra. */
@@ -208,7 +211,9 @@ export class Kamera {
         o: Blikk | null = null,
         /** Farten bortover, i meter i sekundet, og hvor mye du stuper. */
         fart = 0,
-        stup = 0
+        stup = 0,
+        /** Musa og tastene styrer. Da bestemmer eleven, og front.ts svinger kameraet inn bak ryggen. */
+        selv = false
     ) {
         const na = performance.now() / 1000,
             svever = modus === 'sveve',
@@ -221,12 +226,14 @@ export class Kamera {
             inne = !!o?.iHus,
             stig = (o?.stigning ?? 0) * (1 - (o?.utsikt ?? 0));
         if (Math.abs(s.blikk.y) > 0.5) this.valgt = na;
-        this.vend -= s.blikk.x * 0.0052;
+        if (Math.abs(s.blikk.y) > 1) this.vippet = true;
         this.vipp = klem(this.vipp + s.blikk.y * 0.0042, hule ? 0.35 : -0.42, 1.25);
         this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
-        s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
+        s.blikk.y = s.blikk.zoom = 0;
         const urort = na - s.sistDratt;
-        if (kamp > 0.3 && !svever && !klatrer) {
+        if (selv && !klatrer) {
+            // Ingenting: front.ts svinger det.
+        } else if (kamp > 0.3 && !svever && !klatrer) {
             // I kamp holder kameraet dem foran deg, også når du har rullet forbi. Midten er din. Men
             // løper du din vei, rører det seg ikke. Ellers ville «fram» plutselig bli mot dem.
             const { x, y } = s.gaa,
@@ -263,8 +270,9 @@ export class Kamera {
                     kamp > 0.3 ||
                     inne ||
                     (o?.utsikt ?? 0) > 0.2;
-            // Har du valgt en vinkel selv, får den stå en stund.
-            if (gaar && na - this.valgt > (kamp > 0.3 || svever || klatrer ? 1.4 : 4))
+            // Har du valgt en vinkel selv, får den stå en stund. Med musa blir den til du sier noe annet.
+            const fast = selv && this.vippet && !svever && !klatrer && !inne;
+            if (gaar && !fast && na - this.valgt > (kamp > 0.3 || svever || klatrer ? 1.4 : 4))
                 this.vipp = bland(this.vipp, vil, Math.min(1, dt * (svever || kamp ? 1.1 : 0.7)));
         }
         const f = this.start ? 1 : Math.min(1, dt * 13);

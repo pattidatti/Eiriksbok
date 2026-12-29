@@ -52,7 +52,15 @@ export type SildVare =
     | 'voks'
     | 'tommer'
     | 'lin'
-    | 'vin';
+    | 'vin'
+    | 'kobber'
+    | 'solv'
+    | 'vaapen'
+    | 'olje'
+    | 'silke'
+    | 'krydder'
+    | 'glass'
+    | 'papir';
 export const SILDVARER: SildVare[] = [
     'ved',
     'korn',
@@ -71,6 +79,14 @@ export const SILDVARER: SildVare[] = [
     'tommer',
     'lin',
     'vin',
+    'kobber',
+    'solv',
+    'vaapen',
+    'olje',
+    'silke',
+    'krydder',
+    'glass',
+    'papir',
 ];
 export const VARENAVN: Record<SildVare, string> = {
     ved: 'ved',
@@ -90,6 +106,14 @@ export const VARENAVN: Record<SildVare, string> = {
     tommer: 'tømmer',
     lin: 'lin',
     vin: 'vin',
+    kobber: 'kobber',
+    solv: 'sølv',
+    vaapen: 'våpen',
+    olje: 'olivenolje',
+    silke: 'silke',
+    krydder: 'krydder',
+    glass: 'glass',
+    papir: 'papir',
 };
 
 export type Byggslag =
@@ -111,6 +135,15 @@ export type Byggslag =
     | 'sagbruk'
     | 'linaker'
     | 'vinhus'
+    | 'kobbergruve'
+    | 'solvgruve'
+    | 'vaapensmie'
+    | 'saltdam'
+    | 'oljepresse'
+    | 'silkebod'
+    | 'krydderbod'
+    | 'glassverk'
+    | 'papirmolle'
     | 'kontor'
     | 'verft'
     | 'katedral'
@@ -297,7 +330,89 @@ export const BYGG: Record<Byggslag, Bygg> = {
         ut: 'vin',
         antall: 2,
         tid: 4,
-        tekst: 'Kjøper vin fra bøndene langs elva Rhinen og tapper den på tønner.',
+        tekst: 'Kjøper vin fra bøndene langs elva og tapper den på tønner.',
+    },
+    kobbergruve: {
+        navn: 'Kobbergruve',
+        pris: 80,
+        inn: ['korn'],
+        ut: 'kobber',
+        antall: 2,
+        tid: 4,
+        tekst: 'Henter kobber ut av fjellene. Av kobber laget folk kjeler, klokker og tak på kirkene.',
+    },
+    solvgruve: {
+        navn: 'Sølvgruve',
+        pris: 110,
+        inn: ['korn'],
+        ut: 'solv',
+        antall: 3,
+        tid: 5,
+        tekst: 'Hogger sølv ut av fjellet. Det er tungt og mørkt der nede, og gruvefolkene spiser mye.',
+    },
+    vaapensmie: {
+        navn: 'Våpensmie',
+        pris: 110,
+        inn: ['jern', 'kobber'],
+        ut: 'vaapen',
+        antall: 1,
+        tid: 2.8,
+        tekst: 'Smir sverd, hjelmer og rustninger av jern, med pynt av kobber.',
+    },
+    saltdam: {
+        navn: 'Saltdammer',
+        pris: 60,
+        inn: [],
+        ut: 'salt',
+        antall: 1,
+        tid: 0.9,
+        tekst: 'Slipper havet inn i grunne dammer. Sola tørker bort vannet, og saltet ligger igjen. Det trengs ikke ved.',
+        sesong: [0.4, 0.75],
+    },
+    oljepresse: {
+        navn: 'Oljepresse',
+        pris: 80,
+        inn: ['tonner'],
+        ut: 'olje',
+        antall: 2,
+        tid: 3.6,
+        tekst: 'Knuser oliven og presser ut oljen. Folk brukte den til mat, lamper og såpe.',
+    },
+    silkebod: {
+        navn: 'Silkeverksted',
+        pris: 140,
+        inn: ['klede'],
+        ut: 'silke',
+        antall: 2,
+        tid: 5,
+        tekst: 'Larver spinner tråden, og folk vever den til skinnende stoff. De bytter den mot varmt klede fra nord.',
+    },
+    krydderbod: {
+        navn: 'Krydderhandel',
+        pris: 140,
+        inn: ['solv'],
+        ut: 'krydder',
+        antall: 3,
+        tid: 5,
+        tekst: 'Pepper og kanel kommer med skip og kameler fra India. Selgerne vil ha sølv for det.',
+    },
+    glassverk: {
+        navn: 'Glassverk',
+        pris: 120,
+        inn: ['ved', 'salt'],
+        ut: 'glass',
+        antall: 1,
+        tid: 2.8,
+        tekst: 'Smelter sand til glass i ovner som brenner dag og natt, og blåser det til flasker og beger.',
+    },
+    papirmolle: {
+        navn: 'Papirmølle',
+        pris: 90,
+        inn: ['lin'],
+        ut: 'papir',
+        antall: 2,
+        tid: 3.6,
+        tekst: 'Banker gamle filler av lin til grøt og lager ark av den. Papir var mye billigere enn skinn.',
     },
     kontor: {
         navn: 'Kontor',
@@ -640,6 +755,9 @@ export const nyTilstand = (): Tilstand => ({
 
 /** Lønna for en bestilling, i forhold til det varene koster, kapittel for kapittel. */
 const BESTLONN = [1.2, 1.6, 2.2, 3, 3.6];
+
+/** Varer folk gjerne kjøper, men som også trengs i et verksted. Folk nøyer seg med litt mindre, så noe kommer fram. */
+const SPARES: SildVare[] = ['klede', 'pels', 'solv', 'kobber', 'lin', 'redskap'];
 
 export class Sild {
     s: Tilstand;
@@ -1066,7 +1184,7 @@ export class Sild {
             const l = this.vei('land', a, b).lengde;
             ut.push({ slag: 'land', pris: Math.round(((30 + l * 0.15) * k) / 5) * 5, lengde: l });
         }
-        if (!this.innland(a) && !this.innland(b))
+        if (!this.innland(a) && !this.innland(b) && this.kart.har(a, b))
             ut.push({ slag: 'sjo', pris: 60 * k, lengde: this.kart.vei(a, b).lengde });
         return ut.filter((v) => !this.finnRute(v.slag, a, b));
     }
@@ -1771,7 +1889,7 @@ export class Sild {
         this.gjerne.clear();
         for (const v of SILDVARER)
             for (const b of this.byer) {
-                const maa = this.savner(b.id, v) || (v === 'klede' && this.verksted(b.id, v));
+                const maa = this.savner(b.id, v) || (SPARES.includes(v) && this.verksted(b.id, v));
                 if (!maa) continue;
                 const ko = [b.id];
                 const sett = new Set(ko);
