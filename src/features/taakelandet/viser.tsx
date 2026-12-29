@@ -55,7 +55,14 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         // Oppe til venstre står livet og målet. Der skal bobla ikke ligge.
                         uy = Math.max(
                             ux < Math.min(300, b * 0.55) ? (h < 420 ? 150 : 188) : topp,
-                            Math.min(h - bunn, y)
+                            // Nede til høyre ligger knappene.
+                            Math.min(
+                                h -
+                                    (s.beroring && ux > b - 215
+                                        ? Math.max(bunn, h < 420 ? 205 : 270)
+                                        : bunn),
+                                y
+                            )
                         ),
                         ute = Math.abs(ux - x) + Math.abs(uy - y) > 4 || bak;
                     x = ux;

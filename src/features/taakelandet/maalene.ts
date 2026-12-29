@@ -1,6 +1,7 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
 import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
+import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { antall } from './regler/ting';
 import { naaMaal, type Sted } from './regler/spiller';
@@ -67,13 +68,29 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return s.sp.teig && !s.bygging.hjemme ? skiltet(s.sp.teig) : null;
         case 'monster': {
             const k = naermest(
-                s.fiender.liste.filter((q) => q.t !== 'dod'),
+                s.fiender.liste.filter(
+                    (q) => q.t !== 'dod' && ['jag', 'varsel', 'slag', 'pust'].includes(q.t)
+                ),
                 x,
                 z
             );
             if (k && Math.hypot(k.x - x, k.z - z) < 90)
                 return { x: k.x, z: k.z, y: s.gulv(k.x, k.z) + 2.4 };
-            // Ellers det nærmeste stedet monstrene har tatt.
+            return s.leirer.naermest(x, z);
+        }
+        case 'rart': {
+            // Det nærmeste stedet av et slag eleven ikke har sett før.
+            const f = naermest(
+                funnRundt(x, z, 1100, 3).filter(
+                    (q) => !s.sp.gjort[`slag:${q.slag}`] && !harGjort(s.sp, q, SETT)
+                ),
+                x,
+                z
+            );
+            return f && { x: f.x, z: f.z, y: f.y + 4 };
+        }
+        case 'tatt': {
+            // Det nærmeste stedet monstrene har tatt.
             let d = 1e9,
                 best: Punkt = null;
             STED.forEach((q, i) => {

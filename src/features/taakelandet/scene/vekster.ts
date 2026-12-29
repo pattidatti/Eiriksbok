@@ -1004,6 +1004,70 @@ export const kveke = () =>
         tint: 0,
         fro: 65,
     });
+/** Vannliljer: flate blader med et hakk, og én blomst. */
+export const vannlilje = () => {
+    fro(74);
+    const p: number[] = [],
+        n: number[] = [],
+        c: number[] = [],
+        t: number[] = [],
+        tri = (a: P3, b: P3, d: P3, f: string, tint = 0) => {
+            F.set(f);
+            for (const u of [a, b, d]) {
+                p.push(...u);
+                n.push(0, 1, 0);
+                c.push(F.r, F.g, F.b);
+                t.push(tint);
+            }
+        };
+    for (const [x, z, r, f] of [
+        [0, 0, 0.42, '#5fa84a'],
+        [0.72, 0.3, 0.32, '#77b953'],
+        [-0.4, 0.66, 0.36, '#4d9447'],
+        [0.25, -0.7, 0.26, '#8cc45a'],
+    ] as [number, number, number, string][]) {
+        const a0 = tilf() * 6;
+        for (let i = 0; i < 7; i++) {
+            const a = a0 + 0.25 + (i / 7) * 5.8,
+                b = a0 + 0.25 + ((i + 1) / 7) * 5.8;
+            tri(
+                [x, 0.02, z],
+                [x + Math.cos(b) * r, 0.045, z + Math.sin(b) * r],
+                [x + Math.cos(a) * r, 0.045, z + Math.sin(a) * r],
+                f
+            );
+        }
+    }
+    for (const [m, r, h, f] of [
+        [7, 0.2, 0.1, '#ffd9ec'],
+        [5, 0.12, 0.17, '#fff3f8'],
+    ] as [number, number, number, string][])
+        for (let i = 0; i < m; i++) {
+            const a = (i / m) * 6.283 + h * 9,
+                w = 0.32;
+            tri(
+                [0.05, 0.06, 0.05],
+                [
+                    0.05 + Math.cos(a - w) * r * 0.75,
+                    0.06 + h * 0.7,
+                    0.05 + Math.sin(a - w) * r * 0.75,
+                ],
+                [0.05 + Math.cos(a) * r, 0.06 + h, 0.05 + Math.sin(a) * r],
+                f
+            );
+            tri(
+                [0.05, 0.06, 0.05],
+                [0.05 + Math.cos(a) * r, 0.06 + h, 0.05 + Math.sin(a) * r],
+                [
+                    0.05 + Math.cos(a + w) * r * 0.75,
+                    0.06 + h * 0.7,
+                    0.05 + Math.sin(a + w) * r * 0.75,
+                ],
+                f
+            );
+        }
+    return flateGeo(p, n, c, t);
+};
 /** Klatreplante som henger utfor et stup: tre skudd med blader ut til sidene. */
 export const ranke = () => {
     fro(73);
@@ -1021,12 +1085,11 @@ export const ranke = () => {
                 s = 0.15 * (1 - q * 0.5),
                 v = (k % 2 ? 1 : -1) * (0.6 + tilf() * 0.5),
                 z = 0.1 + tilf() * 0.12,
-                a: P3 = [x, y + 0.05, z - 0.08],
-                b: P3 = [x + v * s, y + s * 0.35, z + 0.06],
-                d: P3 = [x + v * s * 1.5, y - s * 0.9, z + 0.1],
-                e: P3 = [x + v * s * 0.2, y - s * 0.95, z];
+                a: P3 = [x - v * s * 0.3, y + 0.04, z - 0.06],
+                b: P3 = [x + v * s * 1.2, y + s * 0.4, z + 0.06],
+                d: P3 = [x + v * s * 0.7, y - s * 1.5, z + 0.1];
             F.set('#2f6b34').lerp(F2.set('#8cc152'), tilf() * 0.8 + 0.2 * (1 - q));
-            for (const u of [a, b, d, a, d, e]) {
+            for (const u of [a, b, d]) {
                 p.push(...u);
                 n.push(v * 0.25, 0.6, 0.75);
                 c.push(F.r, F.g, F.b);

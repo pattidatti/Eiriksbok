@@ -50,6 +50,7 @@
 .taake-overlegg,
 .taake-hud {
     position: absolute;
+    isolation: isolate;
     inset: 0;
     pointer-events: none;
 }
@@ -241,6 +242,17 @@
 .taake-rom span {
     margin-left: 0.6em;
     font-weight: 700;
+}
+@media (max-width: 480px) {
+    .taake-rom {
+        left: auto;
+        right: 10px;
+        top: 5.6em;
+        transform: none;
+    }
+    .taake-rom span {
+        display: none;
+    }
 }
 
 /* knapper oppe til høyre */
@@ -531,6 +543,19 @@
     max-width: min(30em, 92vw);
     animation: taake-niva 4.6s both;
 }
+/* Ingenting nytt på dette nivået: en liten lapp øverst, så den ikke dekker det du gjør. */
+.taake-niva:not(.nytt) {
+    top: 5.8em;
+    padding: 0.3em 1.1em 0.3em 0.4em;
+    gap: 0.6em;
+}
+.taake-niva:not(.nytt) img {
+    width: 2.8em;
+    height: 2.8em;
+}
+.taake-niva:not(.nytt) strong {
+    display: none;
+}
 .taake-niva img {
     width: 4em;
     height: 4em;
@@ -600,6 +625,18 @@
     translate: -50% 0;
     width: min(36em, 60vw);
     text-align: center;
+}
+/* På telefon ligger knappene nederst, så livet til kjempa står øverst. */
+.beroring .taake-sjef {
+    top: 2.9em;
+    bottom: auto;
+    width: min(36em, calc(100vw - 28em));
+}
+@media (max-width: 480px) {
+    .beroring .taake-sjef {
+        top: 9.4em;
+        width: 72vw;
+    }
 }
 .taake-sjef strong {
     font-size: 1.4em;
@@ -843,6 +880,8 @@
 /* berøring */
 .taake-spaksone {
     position: absolute;
+    /* Nederst av alt, ellers tar den trykkene fra krukkene og byggelista. */
+    z-index: -1;
     left: 0;
     bottom: 0;
     width: 46%;
@@ -2099,6 +2138,18 @@
     background: #120b24cc;
     font-weight: 700;
     white-space: nowrap;
+}
+/* På telefon: over knappene når skjermen er høy, øverst når den er lav. */
+@media (max-width: 480px) {
+    .taake-tips {
+        bottom: 13.6em;
+    }
+}
+@media (max-height: 420px) {
+    .taake-tips {
+        top: 3.4em;
+        bottom: auto;
+    }
 }
 .taake-maal.oppdrag {
     border-color: #8fe0ff;

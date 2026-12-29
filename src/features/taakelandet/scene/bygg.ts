@@ -103,6 +103,20 @@ export class Bygg {
         geo.dispose();
         return this;
     }
+    /** Legger inn en ferdig del med vilkårlig plassering. Fargene og lyset i den følger med. */
+    ferdig(b: Bygg, m: T.Matrix4) {
+        const v = new T.Vector3(),
+            n = new T.Matrix3().getNormalMatrix(m);
+        for (let i = 0; i < b.p.length; i += 3) {
+            v.fromArray(b.p, i).applyMatrix4(m);
+            this.p.push(v.x, v.y, v.z);
+            v.fromArray(b.n, i).applyMatrix3(n).normalize();
+            this.n.push(v.x, v.y, v.z);
+        }
+        for (const c of b.c) this.c.push(c);
+        for (const t of b.t) this.t.push(t);
+        return this;
+    }
     /** Avrundede kanter på boksene som kommer etter denne, i meter. 0 gir skarpe kanter. */
     fas(n: number) {
         this.kant = n;
@@ -261,8 +275,16 @@ T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replac
 );
 
 type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
+/** Støybildet alle materialer slår opp i. På svake maskiner leses det på den billigste måten. */
+export const hentStoy = () => {
+    if (felles.stoy.value) return;
+    const t = stoyark();
+    t.anisotropy = kvalitet.hoy ? 2 : 1;
+    t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
+    felles.stoy.value = t;
+};
 export const kobleDis = (s: Skyggelegger) => {
-    felles.stoy.value ??= stoyark();
+    hentStoy();
     s.uniforms.solRetning = felles.solRetning;
     s.uniforms.disSol = felles.disSol;
     s.uniforms.stoyT = felles.stoy;
@@ -407,8 +429,8 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
  float prikk = ${PRIKK};
- if (ved < 4.2 && prikk > smoothstep(${levende ? '1.1, 2.9' : '2.2, 4.2'}, ved) * .9 + .02) discard;
- ${levende ? 'float naert = length(vSyn); if (naert < 4.5 && prikk > smoothstep(1.6, 4.5, naert)) discard;' : ''}`
+ if (ved < 4.2 && prikk > smoothstep(${levende ? '.9, 2.1' : '2.2, 4.2'}, ved)) discard;
+ ${levende ? 'float naert = length(vSyn); if (naert < 3.4 && prikk > smoothstep(1.4, 3.4, naert)) discard;' : ''}`
                 );
         }
         if (slag === 'fast')

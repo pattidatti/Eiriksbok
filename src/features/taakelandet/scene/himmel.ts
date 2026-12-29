@@ -3,8 +3,8 @@
 import * as T from 'three';
 import { landIPunkt } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
-import { felles, kvalitet } from './bygg';
-import { skyark, stoyark } from './tegninger';
+import { felles, hentStoy, kvalitet } from './bygg';
+import { skyark } from './tegninger';
 
 export const DOGN = 16 * 60;
 
@@ -67,6 +67,7 @@ export class Himmel {
     under = 0;
     private kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
     private skyer: T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>;
+    private bilde = 1;
     private topp = new T.Color();
     private horisont = new T.Color();
     private varm = new T.Color();
@@ -76,7 +77,7 @@ export class Himmel {
 
     constructor(scene: T.Scene, skygge: number) {
         scene.fog = this.dis;
-        felles.stoy.value ??= stoyark();
+        hentStoy();
         const s = this.sol;
         if (skygge) {
             s.castShadow = true;
@@ -316,6 +317,11 @@ export class Himmel {
                 .normalize();
         this.sol.position.copy(mal).addScaledVector(r, 130);
         this.sol.target.position.copy(mal);
+        // På svake maskiner tegnes skyggene annethvert bilde. Det er halve jobben, og synes ikke.
+        if (!kvalitet.hoy) {
+            this.sol.shadow.autoUpdate = false;
+            this.sol.shadow.needsUpdate = (this.bilde = 1 - this.bilde) === 0;
+        }
         this.dis.color.copy(this.horisont);
         this.dis.density = bland(0.00019 * luft.tett, 0.021, u);
         const tid = felles.tid.value;

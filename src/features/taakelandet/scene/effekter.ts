@@ -86,6 +86,8 @@ export class Effekter {
     private bak: Mange;
     private liv: Mange;
     private ting: Partial<Record<Tingen, Mange>> = {};
+    /** Døde monstre som alt har løst seg opp. */
+    private borte = new Set<number>();
     private vifter: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
     private bue: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>;
     private buetid = 0;
@@ -348,7 +350,7 @@ export class Effekter {
             if (b.glo) {
                 // En lysende prikk som blir en strek når den er rask.
                 const v = Math.hypot(b.vx, b.vy, b.vz);
-                this.glo.legg(b.x, b.y, b.z, s * 1.5, b.c, 0.95, {
+                this.glo.legg(b.x, b.y, b.z, s * 0.8, b.c, 0.95, {
                     lang: 1 + Math.min(1.2, v * 0.1),
                     glo: 1,
                 });
@@ -629,6 +631,33 @@ export class Effekter {
                 m.material.uniforms.fylt.value = 1 - k.tid / a.varsel;
                 m.visible = true;
             }
+            // Monsteret løser seg opp i mørke dotter og noen lysende prikker som stiger.
+            if (k.t !== 'dod') this.borte.delete(k.id);
+            else if (k.tid >= 0.42 && !this.borte.has(k.id)) {
+                this.borte.add(k.id);
+                const st = HOYDE[k.dyr] * 0.42 * (k.stor ?? 1),
+                    y = hoydeAv(k) + st * 0.5,
+                    n = k.dyr === 'kjempe' ? 3 : 1;
+                this.sprut(k.x, y, k.z, 14 * n, ['#4a3b6e', '#6d5a99', '#352a52', '#8f7bb8'], {
+                    fart: 2.6 * st,
+                    opp: 1.5 * st,
+                    s: 0.34 * st,
+                    g: 0.5,
+                    liv: 0.75,
+                    sprett: false,
+                    spred: st,
+                });
+                this.sprut(k.x, y, k.z, 9 * n, ['#ffe9a8', '#c9a6ff'], {
+                    fart: 1.4 * st,
+                    opp: 3.2,
+                    s: 0.09 + st * 0.03,
+                    g: -1,
+                    liv: 1.3,
+                    sprett: false,
+                    glo: true,
+                    spred: st,
+                });
+            }
             if (k.t !== 'dod' && k.liv < k.maks && k.dyr !== 'kjempe') {
                 const y = hoydeAv(k) + HOYDE[k.dyr];
                 strek(this.bak, k.x, y, k.z, 0, 1);
@@ -813,7 +842,10 @@ const vifteStoff = () =>
             'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
         fragmentShader: `varying vec2 u; uniform float fylt;
  void main(){ float kant = max(smoothstep(.93, .97, u.y), max(smoothstep(.03, .0, u.x), smoothstep(.97, 1., u.x)));
- float inne = step(u.y, fylt); float a = .24 + .34 * inne + .5 * kant; gl_FragColor = vec4(mix(vec3(.95, .08, .1), vec3(1., .45, .2), kant), a);
+ float inne = step(u.y, fylt), front = smoothstep(.09, 0., abs(u.y - fylt)), siste = smoothstep(.7, 1., fylt);
+ float striper = smoothstep(.42, .5, abs(fract(u.y * 5. - fylt * 2.) - .5)) * .1;
+ vec3 c = mix(vec3(.96, .1, .12), vec3(1., .5, .18), max(kant, front)); c = mix(c, vec3(1., .9, .62), siste * .6 * inne);
+ float a = (.2 + .3 * inne + striper + .52 * kant + .4 * front) * smoothstep(0., .12, fylt + .04); gl_FragColor = vec4(c, min(.92, a));
  #include <colorspace_fragment>
  }`,
     });

@@ -60,6 +60,9 @@ const ART: Record<Dyreslag, Art> = {
     orn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     sommerfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     fisk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    // De to store tegnes av stunder.ts og bruker ikke tallene.
+    stormfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    hval: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
 };
 /** Hvem som bor hvor, og hvor mange de er. Rekkefølgen er sjansen. */
 const HJEMME: Record<Land, [sjanse: number, slag: Dyreslag, fra: number, til: number][]> = {
@@ -112,11 +115,12 @@ export type Gloen = (
     styrke?: number
 ) => void;
 
+type Kretser = { x: number; y: number; z: number; fro: number; d: number };
 export class Dyrene {
     private s: Spill;
     private hoy: boolean;
     private dyr: Dyr[] = [];
-    private flokker = new Map<Dyreslag, Flokk>();
+    private flokker = new Map<string, Flokk>();
     private mat = dyrestoff();
     private rnd = lagTilfeldig(Math.floor(Math.random() * 1e6));
     private sjekk = 0.4;
@@ -174,7 +178,7 @@ export class Dyrene {
         );
     }
     /** Fyller opp naturen rundt eleven og rydder bort det som er langt unna. */
-    private finn(naere: { f: Funn; d: number }[]) {
+    private finn(naere: { f: Funn; d: number }[], kretser: readonly Kretser[]) {
         const s = this.s,
             { x, z } = s.jeg,
             langt = this.hoy ? 105 : 72,
@@ -263,15 +267,18 @@ export class Dyrene {
                     d,
                 }))
             );
+        for (const q of kretser)
+            for (let k = 0; k < 4; k++) this.taarn.push({ ...q, f: k * 1.57 + q.fro });
     }
 
     /* ---------- hva hvert dyr gjør ---------- */
-    steg(dt: number, naere: { f: Funn; d: number }[]) {
+    /** Over `kretser` flyr det svaler, for der er det noe eleven ikke har funnet. */
+    steg(dt: number, naere: { f: Funn; d: number }[], kretser: readonly Kretser[] = []) {
         const s = this.s,
             j = s.jeg;
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.7;
-            this.finn(naere);
+            this.finn(naere, kretser);
         }
         this.letter -= dt;
         // Løper du, skremmer du dem før. Sniker du deg, kommer du nærmere.
@@ -334,7 +341,7 @@ export class Dyrene {
                         q.t !== 'lufta' &&
                         q.t !== 'borte'
                     )
-                        ((q.tid = Math.min(q.tid, r() * 0.35)), (q.t = 'ser'), (q.hr = -1));
+                        Object.assign(q, { tid: Math.min(q.tid, r() * 0.35), t: 'ser', hr: -1 });
         } else if (d.hr < 0 && d.tid <= 0) {
             d.hr = 9;
             this.skrem(d, j.x, j.z);
@@ -441,8 +448,10 @@ export class Dyrene {
                 nz = d.z + Math.cos(q) * d.fart * dt;
             if (vann) {
                 const m = Math.hypot(nx - d.hx, nz - d.hz);
-                if (m < 3.6) ((d.x = nx), (d.z = nz));
-                else this.nyttMaal(d);
+                if (m < 3.6) {
+                    d.x = nx;
+                    d.z = nz;
+                } else this.nyttMaal(d);
             } else if (vannflate(nx, nz) < bakke(nx, nz) - 0.05) {
                 d.x = nx;
                 d.z = nz;
@@ -469,8 +478,11 @@ export class Dyrene {
     }
 
     /* ---------- tegning ---------- */
-    private flokk(slag: Dyreslag) {
-        let f = this.flokker.get(slag);
+    /** Dyr som står et stykke unna, tegnes med en enklere modell. */
+    private flokk(slag: Dyreslag, langt = false) {
+        const enkel = langt || !this.hoy,
+            navn = enkel ? `${slag}-` : slag;
+        let f = this.flokker.get(navn);
         if (!f) {
             const stor = ['hjort', 'hind', 'geit', 'sau'].includes(slag);
             f = new Flokk(
@@ -478,9 +490,10 @@ export class Dyrene {
                 slag,
                 slag === 'fugl' || slag === 'sommerfugl' ? 48 : 20,
                 this.mat,
-                stor && this.hoy
+                stor && !enkel,
+                enkel
             );
-            this.flokker.set(slag, f);
+            this.flokker.set(navn, f);
         }
         return f;
     }
@@ -508,7 +521,7 @@ export class Dyrene {
                 bein = Math.cos(d.fase * 2) * 0.7 * h;
             } else if (d.slag === 'and') p.y += Math.sin(t * 1.7 + d.fase) * 0.025;
             else if (d.slag === 'krabbe' && d.t === 'borte') p.y -= (1 - d.vis) * 0.4;
-            this.flokk(d.slag).legg(
+            this.flokk(d.slag, Math.hypot(d.x - this.s.jeg.x, d.z - this.s.jeg.z) > 15).legg(
                 p,
                 [bein, d.nikk, d.vri, d.vinge],
                 vipp,
@@ -560,7 +573,7 @@ export class Dyrene {
         for (const q of this.taarn) {
             const v = t * (0.42 + (q.f % 3) * 0.05) + q.f,
                 r = 6 + 2.4 * Math.sin(q.f * 7) + 1.6 * Math.sin(t * 0.5 + q.f);
-            this.flokk('fugl').legg(
+            this.flokk('fugl', true).legg(
                 {
                     x: q.x + Math.sin(v) * r,
                     y: q.y + Math.sin(t * 0.8 + q.f * 3) * 1.8,
@@ -608,7 +621,7 @@ export class Dyrene {
             f.x += (x - f.x) * k + (med ? 0 : (q + side * c) * 8 * dt);
             f.z += (z - f.z) * k + (med ? 0 : (c - side * q) * 8 * dt);
             f.y += (y - f.y) * k + (med ? 0 : 4 * dt);
-            this.flokk('fugl').legg(
+            this.flokk('fugl', true).legg(
                 { x: f.x, y: f.y, z: f.z, r, s: 1.6 * f.vis },
                 [
                     0,
@@ -690,6 +703,10 @@ export class Dyrene {
             const q = this.svermer[i];
             if (!this.sverm(q)) continue;
             q.f += dt;
+            if (vannflate(q.x, q.z) > bakke(q.x, q.z)) {
+                q.x = 1e9;
+                continue;
+            }
             // De viker unna når du kommer, og flagrer opp.
             const dx = q.x - x,
                 dz = q.z - z,
@@ -703,7 +720,7 @@ export class Dyrene {
             q.z += (Math.cos(v) * 1.1 + q.vz) * dt;
             // Av og til setter de seg på en blomst.
             const sitter = jevn(Math.sin(q.f * 0.31 + i * 2), 0.72, 0.9) * (1 - loft);
-            this.flokk('sommerfugl').legg(
+            this.flokk('sommerfugl', Math.hypot(q.x - x, q.z - z) > 9).legg(
                 {
                     x: q.x,
                     y:
