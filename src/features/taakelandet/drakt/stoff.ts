@@ -63,5 +63,10 @@ const skrift = Promise.all([
     document.fonts.load("700 20px 'Alegreya Sans'", 'NØ'),
 ]).catch(() => {});
 export const kle = (el: HTMLElement) => {
-    void skrift.then(() => lag(el, FORST)).then(() => naarLedig(() => void lag(el, SENERE)));
+    void skrift
+        .then(() => lag(el, FORST))
+        .then(() => {
+            el.classList.add('tegnet');
+            naarLedig(() => void lag(el, SENERE));
+        });
 };

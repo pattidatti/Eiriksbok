@@ -197,6 +197,21 @@ export const trollstripa = (g: G, b: number, h: number) => {
     for (const [x, k] of pkt('0.02,0.96 0.055,0.66 0.085,0.42 0.985,0.9 0.95,0.58'))
         gran(g, x * b, bakke + 3, h * k);
 };
+/** I hjørnet av kartet: trollet følger med på den lille som går inn i landet. */
+export const trollhjornet = (g: G, b: number, h: number) => {
+    nyPenn(23);
+    const bakke = h - 6,
+        t = h * 0.8;
+    strek(
+        g,
+        Array.from({ length: 9 }, (_, i): Punkt => [(i / 8) * b, bakke + rn(-1.6, 1.6)]),
+        1.3
+    );
+    troll(g, t * 0.92, bakke + 1, t);
+    lillen(g, t * 1.98, bakke + 2, Math.max(15, t * 0.17));
+    for (const [x, k] of pkt('0.03,1.02 0.13,0.7 0.95,0.5'))
+        gran(g, x * b, bakke + 2, h * 0.88 * k);
+};
 /** Skogen med trollet og den lille, i den størrelsen skjermen har. Brukes på lasteskjermen og baksida av kartet. */
 export const trollskogen = (g: G, b: number, h: number, papirfarge = '217,194,148') => {
     nyPenn(23);

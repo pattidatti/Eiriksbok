@@ -17,20 +17,23 @@
     --gull: #e3b25a;
     --god: #a9c98a;
 
-    /* Bildene tegnes i drakt/stoff.ts. */
-    --vask: none;
-    --rundvask: linear-gradient(#0000, #0000);
-    --ring: none;
-    --segl: none;
+    /*
+     * Bildene tegnes i drakt/stoff.ts. Til de er klare, står det noe enkelt her, så ingen ser
+     * en ramme eller en knapp som mangler.
+     */
+    --vask: linear-gradient(90deg, #100b1100, #100b1199 14% 86%, #100b1100);
+    --rundvask: radial-gradient(closest-side, #000 82%, #0000);
+    --ring: radial-gradient(closest-side, #0000 89%, #f1e4c6cc 91% 95%, #0000 97%);
+    --segl: radial-gradient(closest-side, #8f241c 90%, #0000 94%);
     --kompass: none;
     --pust: none;
     --pustring: linear-gradient(#0000, #0000);
     --sprut: none;
-    --papirark: none;
-    --ramme: none;
-    --rammerod: none;
-    --initial: none;
-    --strok: none;
+    --papirark: linear-gradient(#0000, #0000);
+    --ramme: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%232a1c18' stroke-width='1.5'%3E%3Cpath d='M5 5h70v70H5z'/%3E%3C/svg%3E");
+    --rammerod: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%238f241c' stroke-width='2.4'%3E%3Cpath d='M5 5h70v70H5z'/%3E%3Cpath d='M8.4 8.4h63.2v63.2H8.4z' stroke-width='1.4'/%3E%3C/svg%3E");
+    --initial: linear-gradient(#8f241c, #8f241c);
+    --strok: linear-gradient(90deg, #8f241c00, #8f241c 6% 94%, #8f241c00);
 
     /* Skyggen bak krem skrift. Den gjør at teksten kan leses mot både snø og natt. */
     --skygge: 0 0 2px #100b11f2, 0 0 4px #100b11cc, 0 1px 9px #100b1199;
@@ -57,6 +60,20 @@
     touch-action: pan-x pan-y;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+}
+/* Holder på bildene, så de er klare i det samme øyeblikket noe skal bruke dem. */
+.taake-stoffer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    pointer-events: none;
+    background:
+        var(--vask), var(--rundvask), var(--ring), var(--segl), var(--kompass), var(--pust),
+        var(--pustring), var(--sprut), var(--papirark), var(--ramme), var(--rammerod),
+        var(--initial), var(--strok);
 }
 .taake canvas.verden {
     position: absolute;

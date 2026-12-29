@@ -23,6 +23,7 @@ export const Ramme = ({
     bred,
     faner,
     fot,
+    utbrett,
     children,
 }: {
     s: Spill;
@@ -34,6 +35,8 @@ export const Ramme = ({
     faner?: ReactNode;
     /** Tegningen nederst på sida. Den ruller ikke. */
     fot?: ReactNode;
+    /** Innholdet fyller hele sida, og tittelen ligger oppå. */
+    utbrett?: boolean;
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
@@ -56,7 +59,7 @@ export const Ramme = ({
             }}
         >
             <div
-                className={`taake-vindu ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''}`}
+                className={`taake-vindu ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''} ${utbrett ? 'utbrett' : ''}`}
                 style={{ '--demp': demp } as React.CSSProperties}
                 role="dialog"
                 aria-label={tittel}

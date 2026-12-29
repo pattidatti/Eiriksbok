@@ -131,14 +131,15 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
     return (
         <Ramme
             s={s}
-            tittel={rom ? 'Kartrommet' : 'Det svarte kartet'}
+            tittel={rom ? 'Kartrommet' : 'Kartet'}
             hvem={rom ? 'kart' : undefined}
             under={
                 rom
                     ? 'Kartmakeren kjøper det du har sett av landet.'
-                    : 'Kartet viser bare det du har sett selv. Trykk for å sette et flagg.'
+                    : 'Det du ser, blir malt. Trykk for å sette et flagg.'
             }
             bred
+            utbrett={!rom}
         >
             <Kart s={s} />
             {rom && (

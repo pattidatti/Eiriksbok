@@ -146,6 +146,7 @@ export function TaakelandetPage() {
     }, []);
     return (
         <div className="taake" ref={side}>
+            <i className="taake-stoffer" aria-hidden />
             <canvas ref={lerret} className="verden" />
             <div ref={overlegg} className="taake-overlegg" />
             {spill && (
