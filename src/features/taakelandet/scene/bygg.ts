@@ -317,6 +317,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
  #ifdef USE_INSTANCING_COLOR
  vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, clamp(tint, 0., 1.));
+ ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * 3.4;'}
  #endif
  ${
      levende

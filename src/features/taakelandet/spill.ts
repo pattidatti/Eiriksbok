@@ -68,6 +68,7 @@ import { Himmel } from './scene/himmel';
 import { Samfunn } from './samfunn';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
+import { Funnene } from './scene/funn';
 import { Hulescene } from './scene/hule';
 import { Kamera } from './scene/kamera';
 import { Kropp } from './kropp';
@@ -112,6 +113,7 @@ export class Spill {
     readonly apning: Apning;
     /** Spilles det med fingrene? */
     beroring = false;
+    readonly funn: Funnene;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
     /** Alt du kan stå på eller støte borti utenom bakken: gulv, trapper, tak, heller og tårn. */
@@ -195,6 +197,7 @@ export class Spill {
         fornyMaal(sp);
         this.apning = new Apning(this);
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
+        this.funn = new Funnene(this);
         this.vegger = this.by.vegger;
         for (let i = 0; i < 5; i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
@@ -1332,6 +1335,7 @@ export class Spill {
         this.fiender.steg(dt);
         this.samfunn.steg(dt);
         this.apning.steg(dt);
+        this.funn.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) for (const b of this.beboere) this.styrBeboer(b, dt);
         this.miljo(dt);
@@ -1420,6 +1424,8 @@ export class Spill {
                       ...this.by.lykter.map((p) => ({ p, k: n })),
                       ...this.by.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
                       ...this.samfunn.lykter.map((p) => ({ p, k: n })),
+                      ...this.funn.lykter.map((p) => ({ p, k: n })),
+                      ...this.funn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
                       ...this.samfunn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
                   ],
             naer = alle.sort(
@@ -1528,7 +1534,7 @@ export class Spill {
             else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
                 b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
         } else {
-            b = this.apning.bruk() ?? this.samfunn.bruk();
+            b = this.apning.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
             const s =
                 !b &&
                 [...this.by.soner, ...this.samfunn.soner].find(
@@ -1747,6 +1753,7 @@ export class Spill {
             for (const b of this.beboere)
                 if (Math.hypot(b.f.x - x, b.f.z - z) < 120) this.folk.tegn(b.f);
         if (!this.hule) this.samfunn.tegn();
+        if (!this.hule) this.funn.tegn(dt);
         this.samfunn.kart.tegn(2);
         const el = this.tegner.domElement;
         this.nett?.andre.tegn(this.folk, this.kamera.c, el.clientWidth, el.clientHeight);
@@ -1790,6 +1797,7 @@ export class Spill {
         this.natur.dispose();
         this.by.dispose();
         this.samfunn.dispose();
+        this.funn.dispose();
         this.folk.dispose();
         this.flokk.dispose();
         this.effekter.dispose();
