@@ -2574,6 +2574,7 @@ export class Spill {
         const land = landsdel(j.x, j.z) as Land | null;
         if (i !== this.sted) {
             this.sted = i;
+            if (i === 0) this.sp.gjort.varby = 1;
             if (i >= 0) {
                 const s = STED[i],
                     nytt = !this.sp.steder.includes(i);

@@ -34,6 +34,8 @@ export class Andre {
     private el: HTMLElement;
     private min: HTMLDivElement;
     private minTid = 0;
+    /** Halve bredden og høyden på det noen sier nå. */
+    private maal = new Map<HTMLElement, [tekst: string, b: number, h: number]>();
     constructor(s: Spill, el: HTMLElement) {
         this.s = s;
         this.el = el;
@@ -103,7 +105,9 @@ export class Andre {
         }
     }
     borte(id: number) {
-        this.liste.get(id)?.lapp.remove();
+        const l = this.liste.get(id)?.lapp;
+        if (l) this.maal.delete(l);
+        l?.remove();
         this.liste.delete(id);
     }
     tom() {
@@ -233,7 +237,19 @@ export class Andre {
         el.style.display = ok ? '' : 'none';
         if (!ok) return;
         el.classList.toggle('boble', boble);
-        el.style.transform = `translate(${((p.x + 1) / 2) * b}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -100%)`;
+        let px = ((p.x + 1) / 2) * b,
+            py = ((1 - p.y) / 2) * h;
+        if (boble) {
+            // Hele setningen skal kunne leses, også når den som sier den, står i kanten. Målene leses
+            // bare når teksten er ny.
+            const sier = el.textContent!;
+            if (this.maal.get(el)?.[0] !== sier)
+                this.maal.set(el, [sier, el.offsetWidth / 2, el.offsetHeight]);
+            const [, B, H] = this.maal.get(el)!;
+            px = klem(px, B + 10, b - B - 10);
+            py = klem(py, H + 58, h - 10);
+        }
+        el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
     }
     /** Den nærmeste du kan hilse på. */
     naermest(d: number) {

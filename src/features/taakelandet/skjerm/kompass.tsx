@@ -13,13 +13,20 @@ const GRAD = RUNDE / 360;
 type Punkt = { x: number; z: number } | null | undefined;
 type Merke = { n: Tegnet; navn: string; hvor: (s: Spill) => Punkt; fast?: boolean };
 const langtFraByen = (s: Spill) => Math.hypot(s.jeg.x, s.jeg.z) > BYRADIUS + 60;
+/** Før du har vært i byen, vet du ikke hva torget er. Da viser kompasset bare det du leter etter. */
+const kjennerByen = ({ sp: { gjort: g } }: Spill) => !!(g.varby || g.mottatt || g.tavlelest);
 /** Det kompasset viser. `fast` betyr at merket blir stående i kanten når du ser en annen vei. */
 const MERKER: Merke[] = [
-    { n: 'torg', navn: 'Torget', hvor: (s) => (langtFraByen(s) ? { x: 0, z: 0 } : null) },
+    {
+        n: 'torg',
+        navn: 'Torget',
+        hvor: (s) => (kjennerByen(s) && langtFraByen(s) ? { x: 0, z: 0 } : null),
+    },
     {
         n: 'tavle',
         navn: 'Tavla',
-        hvor: (s) => (langtFraByen(s) ? null : s.by.soner.find((q) => q.slag === 'tavle')),
+        hvor: (s) =>
+            kjennerByen(s) && !langtFraByen(s) ? s.by.soner.find((q) => q.slag === 'tavle') : null,
     },
     { n: 'hus', navn: 'Huset ditt', hvor: (s) => (s.sp.teig ? skiltet(s.sp.teig) : null) },
     { n: 'naal', navn: 'Målet', hvor: (s) => peilingen(s) },

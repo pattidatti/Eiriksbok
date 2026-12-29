@@ -129,7 +129,7 @@ export const selvbilde = (
     if (spart) return spart;
     let bakken = 0,
         meter = 0;
-    const { c } = bildet(tegner, b, h, ({ k, folk }) => {
+    const { c, rute } = bildet(tegner, b, h, ({ k, folk }) => {
         const f = nyFigur(elevUtseende(utseende));
         pynt(f, paa);
         f.utstyr = utstyr;
@@ -177,6 +177,8 @@ export const selvbilde = (
         g.translate(b / 2 - B / 2, bakken - H * 0.52);
         vask(g, B, H, 0.42, H * 0.03, 2.2);
     }
+    // Ble bildet tomt, var ikke tegneren klar. Da prøver den som spurte, igjen.
+    if (rute[2] < 2) return null;
     if (ferdige.size > 8) ferdige.clear();
     ferdige.set(nokkel, c);
     return c;

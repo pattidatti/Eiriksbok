@@ -276,27 +276,7 @@ export class Merkelag {
             g.strokeStyle = PAPIR;
             store.push(buetekst(g, LAND[l].navn, X(x), Y(z), nst, vri, bue));
         }
-        /* det ingen har tegnet */
         g.globalAlpha = 1;
-        g.save();
-        g.globalAlpha = 0.85 * Math.max(0, Math.min(1, (13 - v.m) / 3));
-        g.fillStyle = BLYANT;
-        g.font = `${smal ? 19 : 23}px ${SKRIFT}`;
-        const tomt = 'Ingen har tegnet dette ennå',
-            halv = g.measureText(tomt).width / 2,
-            bx = X(this.blankt.x),
-            // Setningen viker for knappene, så lenge den er på arket.
-            tx = bx > 0 && bx < b ? Math.max(halv + 10, Math.min(b - 62 - halv, bx)) : bx,
-            by = Y(this.blankt.z),
-            ty =
-                by +
-                ([0, 44, -44, 88, -88].find((d) =>
-                    ledig(store, [tx - halv, by + d - 20, tx + halv, by + d + 20])
-                ) ?? 0);
-        g.translate(tx, ty);
-        g.rotate(-0.05);
-        g.fillText(tomt, 0, 0);
-        g.restore();
         /* stedene, de viktigste oppå */
         const alle = this.ting().sort((p, q) => q.pri - p.pri || p.z - q.z),
             navn: [Ting, number, number, Boks | null][] = [],
@@ -335,6 +315,25 @@ export class Merkelag {
         this.deg(g, X, Y, naa);
         for (const [q, x, y, egen] of navn.reverse())
             this.navnet(g, q, x, y, bokser, egen, kort, b);
+        /* det ingen har tegnet, der det er plass til å skrive det */
+        const tomt = 'Ingen har tegnet dette ennå',
+            bx = X(this.blankt.x),
+            by = Y(this.blankt.z);
+        g.fillStyle = BLYANT;
+        g.font = `${smal ? 19 : 23}px ${SKRIFT}`;
+        const halv = g.measureText(tomt).width / 2,
+            // Setningen viker for knappene, så lenge den er på arket.
+            tx = bx > 0 && bx < b ? Math.max(halv + 10, Math.min(b - 62 - halv, bx)) : bx,
+            fri = [0, 44, -44, 88, -88].find((d) =>
+                ledig([...store, ...bokser], [tx - halv, by + d - 20, tx + halv, by + d + 20])
+            );
+        if (fri === undefined) return;
+        g.save();
+        g.globalAlpha = 0.85 * Math.max(0, Math.min(1, (13 - v.m) / 3));
+        g.translate(tx, by + fri);
+        g.rotate(-0.05);
+        g.fillText(tomt, 0, 0);
+        g.restore();
     }
     private navnet(
         g: CanvasRenderingContext2D,

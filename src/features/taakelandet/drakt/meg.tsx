@@ -18,14 +18,16 @@ export const Meg = ({ s, vis }: { s: Spill; vis?: PaaSpor }) => {
             h = Math.round(c.clientHeight * q);
         if (!b || !h) return;
         let borte = false;
-        etterTur(() => {
+        const tegn = () => {
             if (borte) return;
             const t = selvbilde(s.tegner, { utseende, utstyr, paa }, b, h, vis);
+            if (!t) return void setTimeout(tegn, 200);
             c.width = b;
             c.height = h;
             c.getContext('2d')!.drawImage(t, 0, 0);
             c.classList.add('klar');
-        }, true);
+        };
+        etterTur(tegn, true);
         return () => {
             borte = true;
         };
