@@ -197,7 +197,7 @@ The app uses a manifest-driven routing system:
 /himmel                         Stjernehimmelen
 /samfunnskunnskap/okonomi/verden  Økonomi i verden (kartvisning)
 
-/spill                          Spill-siden: Kjøpmannen og Feltherren øverst, så et utvalg (`src/data/games.ts`)
+/spill                          Spill-siden: Kjøpmannen og Eventyrmarka øverst, så et utvalg (`src/data/games.ts`)
 
 /mikrospill                     Mikrospill-galleri (lette inline-spill)
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
@@ -234,7 +234,7 @@ The app uses a manifest-driven routing system:
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
 /oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
 /oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
-/oving/taakelandet              Tåkelandet - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`. `?fart` i adressen viser bilder i sekundet og hva som holder igjen
+/oving/taakelandet              Eventyrmarka (het Tåkelandet; koden og adressen har det gamle navnet) - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`. `?fart` i adressen viser bilder i sekundet og hva som holder igjen
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
