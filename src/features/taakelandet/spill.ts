@@ -115,6 +115,7 @@ import {
     type Tingen,
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
+import { Isflak } from './scene/isflak';
 import { Smellring } from './scene/smell';
 import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { Byliv } from './scene/byliv';
@@ -224,6 +225,7 @@ export class Spill {
     readonly leirer: Leirer;
     readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
+    private isflak: Isflak;
     readonly apning: Apning;
     readonly baatturen: Baatturen;
     /** De ville dyrene som kan temmes. */
@@ -397,6 +399,7 @@ export class Spill {
         this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
         this.blomsterspor = new Blomsterspor(this);
+        this.isflak = new Isflak(this);
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
@@ -2613,6 +2616,7 @@ export class Spill {
         this.malmsyn(dt);
         this.smellring.steg(dt);
         this.blomsterspor.tegn(dt);
+        this.isflak.tegn(dt);
         this.funn.steg(dt);
         this.munner.steg(dt);
         this.villmark.steg(dt);
