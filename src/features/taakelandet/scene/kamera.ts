@@ -58,6 +58,7 @@ export class Kamera {
     hopp() {
         this.start = true;
     }
+    private senk = 0;
     /* ---------- speilet ---------- */
     /** Eleven velger klær: kameraet går rundt og ser på figuren forfra. */
     speil = false;
@@ -213,6 +214,12 @@ export class Kamera {
                 : bland(this.naa, fri, Math.min(1, dt * 3));
         if (this.start) this.naa = fri;
         this.start = false;
+        // På en smal skjerm ligger byggeklossene midt på. Da ser kameraet lavere, så du står over dem.
+        this.senk = bland(
+            this.senk,
+            this.bygger && this.c.aspect < 0.7 ? 2.1 : 0,
+            Math.min(1, dt * 4)
+        );
         const c = this.c,
             n = this.naa,
             // Tett inntil en vegg ser kameraet over hodet ditt, ikke rett inn i nakken.
@@ -239,7 +246,7 @@ export class Kamera {
         }
         c.lookAt(
             this.mal.x + Math.sin(this.vend) * tett * 0.9,
-            this.mal.y + 0.35,
+            this.mal.y + 0.35 - this.senk,
             this.mal.z + Math.cos(this.vend) * tett * 0.9
         );
         if (this.flukt) this.flyvei(dt);

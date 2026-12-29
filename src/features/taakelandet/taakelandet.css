@@ -1302,6 +1302,16 @@
         left: 10px;
         top: 5.9em;
     }
+    /* På en smal skjerm ville lappen dekket målet. Da får den plass under navnet på stedet. */
+    .taake-niva:not(.nytt) {
+        top: 32%;
+    }
+    :has(> .taake-niva:not(.nytt)) > .taake-sted {
+        top: 17%;
+    }
+    .taake-sted strong {
+        font-size: 2.9em;
+    }
 }
 @media (max-height: 480px) {
     /* På en liggende telefon er midten full. Da ligger lappen nederst, mellom knappene. */
