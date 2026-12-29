@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { klem } from '../regler/tall';
-import { BYGG, TEIGSIDE, type Byggting, type Teig } from '../regler/teig';
+import { BYGG, TEIGSIDE, type Bygd, type Byggting, type Teig } from '../regler/teig';
 import { Mange, bladstoff, rent, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
 import { urt } from './vekster';
@@ -56,7 +56,7 @@ export class Teiger {
         }
         this.synlige = this.synlige.filter((q) => naer.includes(q.t));
         for (const t of naer) {
-            const k = t.bygg.map((b) => `${b.t}${b.x},${b.z},${b.r}`).join(';');
+            const k = t.bygg.map((b) => `${b.t}${b.x},${b.z},${b.r},${b.y}`).join(';');
             const s = this.synlige.find((q) => q.t === t);
             if (s?.nokkel === k) continue;
             if (s) fjern(s.g);
@@ -85,10 +85,41 @@ export class Teiger {
                 m: modellnavn(b.t),
                 x: b.x,
                 z: b.z,
+                y: b.y,
                 r: b.r,
                 c,
             });
         return settUt(l, this.mat);
+    }
+    /** Det du støter borti på en teig: møbler, benker og gjerder. */
+    former(t: Teig): Vegg[] {
+        const ut: Vegg[] = [];
+        for (const b of t.bygg) {
+            const v = BYGG[b.t],
+                y = b.y ?? bakke(b.x, b.z);
+            if (b.t === 'port')
+                for (const q of [-1, 1])
+                    ut.push({
+                        x: b.x + Math.cos(b.r) * q * 2.15,
+                        z: b.z - Math.sin(b.r) * q * 2.15,
+                        hl: 0.6,
+                        hb: 0.75,
+                        r: b.r,
+                        y0: y - 1,
+                        y1: y + v.h,
+                    });
+            else if (v.h)
+                ut.push({
+                    x: b.x,
+                    z: b.z,
+                    hl: v.l / 2 - 0.05,
+                    hb: v.b / 2 - 0.05,
+                    r: b.r,
+                    y0: y - 1,
+                    y1: y + v.h,
+                });
+        }
+        return ut;
     }
     private regnUt() {
         this.vegger.length = this.soner.length = this.lykter.length = this.baal.length = 0;
@@ -102,24 +133,7 @@ export class Teiger {
                         x: b.x + Math.sin(b.r) * d,
                         z: b.z + Math.cos(b.r) * d,
                     }),
-                    y = bakke(b.x, b.z);
-                if (b.t === 'port')
-                    for (const q of [-1, 1])
-                        this.vegger.push({
-                            x: b.x + Math.cos(b.r) * q * 2.15,
-                            z: b.z - Math.sin(b.r) * q * 2.15,
-                            hl: 0.6,
-                            hb: 0.75,
-                            r: b.r,
-                        });
-                else if (b.t !== 'aaker' && b.t !== 'telt')
-                    this.vegger.push({
-                        x: b.x,
-                        z: b.z,
-                        hl: v.l / 2 - 0.05,
-                        hb: v.b / 2 - 0.05,
-                        r: b.r,
-                    });
+                    y = b.y ?? bakke(b.x, b.z);
                 if (v.benk) {
                     this.soner.push({ slag: 'benk', benk: v.benk, ...foran(1.9), r: 2, teig: t });
                     if (v.benk !== 'arbeidsbenk')
@@ -149,7 +163,7 @@ export class Teiger {
                         z = b.z - l * s + d * c;
                     this.planter.legg(
                         x,
-                        bakke(b.x, b.z) + 0.24,
+                        (b.y ?? bakke(b.x, b.z)) + 0.24,
                         z,
                         i * 1.3,
                         v * (0.85 + (i % 3) * 0.12)
@@ -159,11 +173,11 @@ export class Teiger {
         this.planter.ferdig();
     }
     /** Det du er i ferd med å sette ned, grønt hvis det går. */
-    skygge(b: { t: Byggting; x: number; z: number; r: number } | null, ok = true) {
+    skygge(b: Bygd | null, ok = true) {
         this.spokelse.visible = !!b;
         if (!b) return;
         this.spokelse.geometry = modellen(modellnavn(b.t));
-        this.spokelse.position.set(b.x, bakke(b.x, b.z) + 0.03, b.z);
+        this.spokelse.position.set(b.x, (b.y ?? bakke(b.x, b.z)) + 0.03, b.z);
         this.spokelse.rotation.y = b.r;
         (this.spokelse.material as T.MeshBasicMaterial).color.set(ok ? '#8effa0' : '#ff7a7a');
     }

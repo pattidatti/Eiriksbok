@@ -97,6 +97,7 @@ export function TaakelandetPage() {
                 f.nett?.ws.close();
                 return settFeil(true);
             }
+            s.beroring = beroring();
             if (f.nett) {
                 s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
                 s.nett.begynn(f.nett.ko);

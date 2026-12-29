@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { FERDIKON, useSpill } from './brukspill';
-import { lyd } from './lyd';
+import { demp, lyd } from './lyd';
 import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import {
@@ -29,7 +29,6 @@ import {
     Kartvindu,
     Nabovindu,
     Oppslagstavle,
-    Settvindu,
     Skyss,
     Teigvindu,
     Tomtekontor,
@@ -479,7 +478,8 @@ const Vertshus = ({ s }: Felles) => (
     </Ramme>
 );
 const Meny = ({ s }: Felles) => {
-    const [sikker, settSikker] = useState(false);
+    const [sikker, settSikker] = useState(false),
+        t = useSpill(s);
     return (
         <Ramme
             s={s}
@@ -490,32 +490,45 @@ const Meny = ({ s }: Felles) => {
                     : 'Du spiller alene på denne maskinen.'
             }
         >
-            <dl className="taake-taster">
-                {[
-                    ['W A S D', 'Gå. Hold på en vei for å løpe fortere.'],
-                    ['Mus eller piltaster', 'Dra for å se deg rundt.'],
-                    ['J eller klikk', 'Slå, hogg og grav. Hold inne for å fortsette.'],
-                    ['Mellomrom', 'Rull unna.'],
-                    ['1 til 6', 'Hold inne for å sikte med en krukke. Slipp for å kaste.'],
-                    ['Q', 'Spis.'],
-                    ['E', 'Bruk det du står ved.'],
-                    ['I og M', 'Sekken og kartet.'],
-                    ...(s.nett
-                        ? [
-                              ['T', 'Rop noe til dem rundt deg.'],
-                              ['G', 'Slå følge med en annen elev.'],
-                          ]
-                        : []),
-                ].map(([a, b]) => (
-                    <div key={a}>
-                        <dt>{a}</dt>
-                        <dd>{b}</dd>
-                    </div>
-                ))}
-            </dl>
+            {matchMedia('(pointer: fine)').matches && (
+                <dl className="taake-taster">
+                    {[
+                        ['W A S D', 'Gå'],
+                        ['Mus', 'Se deg rundt'],
+                        ['Klikk', 'Slå, hogg og grav'],
+                        ['Mellomrom', 'Hopp, og svev i lufta'],
+                        ['Shift', 'Rull unna'],
+                        ['E', 'Bruk det du står ved'],
+                        ['B', 'Bygg'],
+                        ['1 til 6', 'Kast en krukke'],
+                        ['Q', 'Spis'],
+                        ['I og M', 'Sekken og kartet'],
+                        ...(s.nett
+                            ? [
+                                  ['T', 'Rop noe'],
+                                  ['G', 'Slå følge med noen'],
+                              ]
+                            : []),
+                    ].map(([a, b]) => (
+                        <div key={a}>
+                            <dt>{a}</dt>
+                            <dd>{b}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
             <div className="taake-knapperad">
                 <button type="button" className="hoved" onClick={() => s.vindu(null)}>
                     Spill videre
+                </button>
+                <button
+                    type="button"
+                    onClick={() => {
+                        demp(!t.demp);
+                        s.tavle.sett({ demp: !t.demp });
+                    }}
+                >
+                    {t.demp ? 'Slå på lyden' : 'Slå av lyden'}
                 </button>
                 <a href="/spill" onClick={() => s.lagre?.()}>
                     Avslutt og lagre
@@ -570,8 +583,6 @@ export const Vinduer = ({ s, ikon }: Felles) => {
             return <Kartvindu {...f} rom />;
         case 'tomt':
             return <Tomtekontor {...f} />;
-        case 'sett':
-            return <Settvindu {...f} />;
         case 'teig':
             return s.sp.teig && <Teigvindu {...f} />;
         case 'nabo':

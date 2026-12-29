@@ -9,6 +9,7 @@ import { Mange, felles, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
 import * as mod from './modeller';
 import * as mod2 from './modeller2';
+import { MOBLER } from './mobler';
 
 const LAGE: Record<string, () => T.BufferGeometry> = {
     ...mod.HUSENE,
@@ -37,6 +38,7 @@ const LAGE: Record<string, () => T.BufferGeometry> = {
     hode: mod2.haugkallhode,
     skilt: mod2.skilt,
     stolpe: mod2.hjornestolpe,
+    ...MOBLER,
 };
 const ferdige = new Map<string, T.BufferGeometry>();
 /** Hver modell bygges én gang og brukes om igjen. */

@@ -22,14 +22,26 @@ export type Byggting =
     | 'mur'
     | 'port'
     | 'taarn'
-    | 'hode';
-export type Bygd = { t: Byggting; x: number; z: number; r: number; tid?: number };
+    | 'hode'
+    | 'seng'
+    | 'bord'
+    | 'stol'
+    | 'peis'
+    | 'teppe'
+    | 'hylle'
+    | 'plante'
+    | 'banner'
+    | 'blomster';
+/** `y` er med når tingen står på et gulv og ikke på bakken. */
+export type Bygd = { t: Byggting; x: number; z: number; r: number; tid?: number; y?: number };
 export type Hvem = 'meg' | 'klan' | 'alle' | 'betaling';
 export type Teig = {
     x: number;
     z: number;
     navn: string;
     bygg: Bygd[];
+    /** Vegger, gulv og tak, pakket til én tekst. Se klosser.ts. */
+    klosser?: string;
     hvem: Hvem;
     pris: number;
     /** Mynter andre har lagt igjen. */
@@ -41,34 +53,45 @@ export type Teig = {
 export type Byggvare = {
     navn: string;
     om: string;
-    gruppe: 'Hjem' | 'Benker' | 'Gård' | 'Borg';
+    gruppe: 'Møbler' | 'Benker' | 'Ute' | 'Gammelt';
     koster: [Tingen, number][];
     niva: number;
     xp: number;
     /** Lengde og bredde i meter. */
     l: number;
     b: number;
+    /** Hvor høy den er å støte borti. 0 kan du gå over. */
+    h: number;
     benk?: Benk;
     /** Må være gjort før den kan settes ned. */
     krever?: string;
 };
 // prettier-ignore
 export const BYGG: Record<Byggting, Byggvare> = {
-    telt:        { navn: 'Telt', gruppe: 'Hjem', om: 'Faller du i nærheten, våkner du her og ikke i byen.', koster: [['tre', 6], ['skinn', 2]], niva: 1, xp: 30, l: 3, b: 3.4 },
-    hytte:       { navn: 'Hytte', gruppe: 'Hjem', om: 'Et ordentlig hus med seng og vinduer.', koster: [['tre', 20], ['stein', 10]], niva: 5, xp: 120, l: 5.6, b: 5 },
-    hus:         { navn: 'Stort hus', gruppe: 'Hjem', om: 'To etasjer. Synes langt av gårde.', koster: [['tre', 35], ['stein', 25], ['leire', 10]], niva: 14, xp: 300, l: 5.6, b: 5.4 },
-    kiste:       { navn: 'Kiste', gruppe: 'Hjem', om: 'Åpner banken din hjemmefra.', koster: [['tre', 6]], niva: 2, xp: 24, l: 1.5, b: 1.1 },
-    arbeidsbenk: { navn: 'Arbeidsbenk', gruppe: 'Benker', om: 'Fyll krukker og sy klær.', koster: [['tre', 8]], niva: 1, xp: 30, l: 2.2, b: 1.1, benk: 'arbeidsbenk' },
-    gryte:       { navn: 'Gryte', gruppe: 'Benker', om: 'Stek kjøtt og kok suppe.', koster: [['stein', 6], ['tre', 2]], niva: 2, xp: 30, l: 1.7, b: 1.5, benk: 'gryte' },
-    ovn:         { navn: 'Ovn', gruppe: 'Benker', om: 'Brenn krukker og smelt malm.', koster: [['stein', 10], ['leire', 6]], niva: 3, xp: 50, l: 2.2, b: 2.1, benk: 'ovn' },
-    smie:        { navn: 'Smie', gruppe: 'Benker', om: 'Lag våpen og redskap.', koster: [['stein', 10], ['barre', 4]], niva: 6, xp: 90, l: 1.9, b: 1.5, benk: 'smie' },
-    aaker:       { navn: 'Urteåker', gruppe: 'Gård', om: 'Gir seks urter hver gang den er moden.', koster: [['tre', 2], ['urt', 3]], niva: 2, xp: 30, l: 4, b: 3 },
-    lykt:        { navn: 'Lykt', gruppe: 'Gård', om: 'Lyser opp når det blir mørkt.', koster: [['tre', 2], ['fett', 1]], niva: 1, xp: 12, l: 0.5, b: 0.5 },
-    gjerde:      { navn: 'Gjerde', gruppe: 'Gård', om: 'Tre meter lavt gjerde.', koster: [['tre', 2]], niva: 1, xp: 6, l: 3, b: 0.3 },
-    mur:         { navn: 'Steinmur', gruppe: 'Borg', om: 'Fire meter høy mur.', koster: [['stein', 5]], niva: 7, xp: 24, l: 4, b: 1 },
-    port:        { navn: 'Borgport', gruppe: 'Borg', om: 'Porten i muren din.', koster: [['stein', 10], ['tre', 6]], niva: 10, xp: 90, l: 5.4, b: 1.4 },
-    taarn:       { navn: 'Tårn', gruppe: 'Borg', om: 'Et rundt tårn med flagg på toppen.', koster: [['stein', 20], ['tre', 6]], niva: 12, xp: 160, l: 3.6, b: 3.6 },
-    hode:        { navn: 'Haugkallens hode', gruppe: 'Hjem', om: 'Beviset på at du slo ham.', koster: [], niva: 1, xp: 0, l: 1.6, b: 1.2, krever: 'kjempe:dal' },
+    seng:        { navn: 'Seng', gruppe: 'Møbler', om: 'Faller du i nærheten, våkner du her.', koster: [['tre', 3]], niva: 1, xp: 20, l: 1.5, b: 2.4, h: 0.6 },
+    kiste:       { navn: 'Kiste', gruppe: 'Møbler', om: 'Åpner banken din hjemmefra.', koster: [['tre', 4]], niva: 2, xp: 24, l: 1.5, b: 1.1, h: 0.9 },
+    bord:        { navn: 'Bord', gruppe: 'Møbler', om: 'Med duk, mat og lys.', koster: [['tre', 2]], niva: 2, xp: 10, l: 2, b: 1.2, h: 0.9 },
+    stol:        { navn: 'Krakk', gruppe: 'Møbler', om: 'En krakk til bordet.', koster: [['tre', 1]], niva: 2, xp: 6, l: 0.7, b: 0.7, h: 0.5 },
+    teppe:       { navn: 'Teppe', gruppe: 'Møbler', om: 'Mykt under føttene.', koster: [['urt', 2]], niva: 3, xp: 10, l: 2.6, b: 1.8, h: 0 },
+    peis:        { navn: 'Peis', gruppe: 'Møbler', om: 'Varmer og lyser. Du kan lage mat på den.', koster: [['stein', 5]], niva: 4, xp: 30, l: 1.9, b: 1, h: 2.4, benk: 'gryte' },
+    hylle:       { navn: 'Hylle', gruppe: 'Møbler', om: 'Full av krukker og bøker.', koster: [['tre', 2]], niva: 4, xp: 12, l: 1.8, b: 0.6, h: 2 },
+    banner:      { navn: 'Banner', gruppe: 'Møbler', om: 'I fargen til teigen din.', koster: [['tre', 1], ['urt', 1]], niva: 5, xp: 12, l: 1.1, b: 0.3, h: 0 },
+    hode:        { navn: 'Haugkallens hode', gruppe: 'Møbler', om: 'Beviset på at du slo ham.', koster: [], niva: 1, xp: 0, l: 1.6, b: 1.2, h: 1.6, krever: 'kjempe:dal' },
+    arbeidsbenk: { navn: 'Arbeidsbenk', gruppe: 'Benker', om: 'Fyll krukker og sy klær.', koster: [['tre', 5]], niva: 1, xp: 30, l: 2.2, b: 1.1, h: 1, benk: 'arbeidsbenk' },
+    gryte:       { navn: 'Gryte', gruppe: 'Benker', om: 'Stek kjøtt og kok suppe.', koster: [['stein', 4], ['tre', 2]], niva: 2, xp: 30, l: 1.7, b: 1.5, h: 0.8, benk: 'gryte' },
+    ovn:         { navn: 'Ovn', gruppe: 'Benker', om: 'Brenn krukker og smelt malm.', koster: [['stein', 8], ['leire', 4]], niva: 3, xp: 50, l: 2.2, b: 2.1, h: 2.2, benk: 'ovn' },
+    smie:        { navn: 'Smie', gruppe: 'Benker', om: 'Lag våpen og redskap.', koster: [['stein', 8], ['barre', 3]], niva: 6, xp: 90, l: 1.9, b: 1.5, h: 1.1, benk: 'smie' },
+    telt:        { navn: 'Telt', gruppe: 'Ute', om: 'Faller du i nærheten, våkner du her og ikke i byen.', koster: [['tre', 4], ['skinn', 1]], niva: 1, xp: 30, l: 3, b: 3.4, h: 0 },
+    lykt:        { navn: 'Lykt', gruppe: 'Ute', om: 'Lyser opp når det blir mørkt.', koster: [['tre', 2]], niva: 1, xp: 12, l: 0.5, b: 0.5, h: 2.9 },
+    gjerde:      { navn: 'Gjerde', gruppe: 'Ute', om: 'Tre meter lavt gjerde.', koster: [['tre', 1]], niva: 1, xp: 6, l: 3, b: 0.3, h: 1.1 },
+    blomster:    { navn: 'Blomsterbed', gruppe: 'Ute', om: 'Får sommerfuglene til å komme.', koster: [['urt', 1]], niva: 2, xp: 10, l: 2, b: 1.2, h: 0 },
+    aaker:       { navn: 'Urteåker', gruppe: 'Ute', om: 'Gir seks urter hver gang den er moden.', koster: [['tre', 2], ['urt', 3]], niva: 2, xp: 30, l: 4, b: 3, h: 0 },
+    plante:      { navn: 'Lite tre', gruppe: 'Ute', om: 'Et tre som aldri blir hogd.', koster: [['urt', 1], ['tre', 1]], niva: 3, xp: 10, l: 1, b: 1, h: 3 },
+    hytte:       { navn: 'Hytte', gruppe: 'Gammelt', om: '', koster: [['tre', 20], ['stein', 10]], niva: 5, xp: 120, l: 5.6, b: 5, h: 5 },
+    hus:         { navn: 'Stort hus', gruppe: 'Gammelt', om: '', koster: [['tre', 35], ['stein', 25], ['leire', 10]], niva: 14, xp: 300, l: 5.6, b: 5.4, h: 7 },
+    mur:         { navn: 'Steinmur', gruppe: 'Gammelt', om: '', koster: [['stein', 5]], niva: 7, xp: 24, l: 4, b: 1, h: 3 },
+    port:        { navn: 'Borgport', gruppe: 'Gammelt', om: '', koster: [['stein', 10], ['tre', 6]], niva: 10, xp: 90, l: 5.4, b: 1.4, h: 5 },
+    taarn:       { navn: 'Tårn', gruppe: 'Gammelt', om: '', koster: [['stein', 20], ['tre', 6]], niva: 12, xp: 160, l: 3.6, b: 3.6, h: 8 },
 };
 export const BYGGTING = Object.keys(BYGG) as Byggting[];
 export const nyTeig = (x: number, z: number, navn: string): Teig => ({
@@ -129,17 +152,21 @@ export const hvorforIkkeBygge = (t: Teig, ny: Bygd) => {
         h = TEIGSIDE / 2 - Math.min(v.l, v.b) / 2;
     if (Math.abs(ny.x - t.x) > h || Math.abs(ny.z - t.z) > h) return 'Det er utenfor teigen din.';
     if (
-        t.bygg.some((q) =>
-            overlapper({ ...ny, l: v.l, b: v.b }, { ...q, l: BYGG[q.t].l, b: BYGG[q.t].b })
+        t.bygg.some(
+            (q) =>
+                Math.abs((q.y ?? ny.y ?? 0) - (ny.y ?? q.y ?? 0)) < 1.5 &&
+                // Tepper kan ligge under andre ting.
+                (q.t === 'teppe') === (ny.t === 'teppe') &&
+                overlapper({ ...ny, l: v.l, b: v.b }, { ...q, l: BYGG[q.t].l, b: BYGG[q.t].b })
         )
     )
         return 'Det står noe der.';
-    if (t.bygg.length >= 80) return 'Teigen er full.';
+    if (t.bygg.length >= 120) return 'Teigen er full.';
     return '';
 };
 export const benkene = (t: Teig) => new Set(t.bygg.map((b) => BYGG[b.t].benk).filter(Boolean)).size;
 export const harHjem = (t: Teig | null) =>
-    !!t?.bygg.some((b) => b.t === 'telt' || b.t === 'hytte' || b.t === 'hus');
+    !!t?.bygg.some((b) => ['telt', 'seng', 'hytte', 'hus'].includes(b.t));
 
 /** Hvor mange som går forbi et punkt på en dag. Veier forbi stengte steder er tomme. */
 export const gaarForbi = (w: Verden, x: number, z: number) => {
