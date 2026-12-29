@@ -2,6 +2,17 @@
 import { SILDVARER } from '../sild';
 import { ambisjon, mulig } from './ambisjoner';
 import { hendelse } from './regi';
+import { ansett, giOrdre, kanAnsette, REGIONER } from './faktor';
+import {
+    avtale,
+    avtalepris,
+    husPaa,
+    kjoperpris,
+    kjopUt,
+    krigspris,
+    rivalfeil,
+    startKrig,
+} from './rival';
 import { type Tiltak, tiltak, utfor } from './raad';
 import { Verden } from './verden';
 
@@ -16,9 +27,20 @@ export interface Lynne {
     /** Hvilket svar den helst gir på kort: det første, det siste eller et tilfeldig. */
     svar: 'forst' | 'sist' | 'noe';
     skriver: boolean;
+    /** Hva den gjør med de andre handelshusene, og om den ansetter hjelpere. */
+    rival?: 'kjop' | 'krig' | 'avtale';
+    hjelpere?: true;
 }
 export const LYNNER: Lynne[] = [
-    { navn: 'kjøpmannen', treg: 1.5, liker: {}, kasse: 0, svar: 'forst', skriver: true },
+    {
+        navn: 'kjøpmannen',
+        treg: 1.5,
+        liker: {},
+        kasse: 0,
+        svar: 'forst',
+        skriver: true,
+        rival: 'kjop',
+    },
     {
         navn: 'oppdageren',
         treg: 2,
@@ -26,6 +48,8 @@ export const LYNNER: Lynne[] = [
         kasse: 0,
         svar: 'noe',
         skriver: true,
+        rival: 'krig',
+        hjelpere: true,
     },
     {
         navn: 'byggeren',
@@ -34,8 +58,18 @@ export const LYNNER: Lynne[] = [
         kasse: 20,
         svar: 'forst',
         skriver: false,
+        rival: 'avtale',
+        hjelpere: true,
     },
-    { navn: 'den trege', treg: 9, liker: {}, kasse: 40, svar: 'sist', skriver: false },
+    {
+        navn: 'den trege',
+        treg: 9,
+        liker: {},
+        kasse: 40,
+        svar: 'sist',
+        skriver: false,
+        hjelpere: true,
+    },
     {
         navn: 'den forsiktige',
         treg: 4,
@@ -85,6 +119,10 @@ export interface Resultat {
     startAar: number;
     feil: string[];
     kb: number;
+    /** Handelshusene ved slutten: hvor mange hus de har, hvor mange som er gitt opp, og hvor mange eleven fikk bort. */
+    rivalhus: number;
+    ute: number;
+    tatt: number;
 }
 
 /** Ber spillet om noe som ikke går an? */
@@ -103,11 +141,28 @@ export function umulig(g: Verden): string[] {
         if (!d.valg.some((v) => !v.koster && (!v.kan || v.kan(g, h))))
             ut.push(`kortet ${h.id} uten gratis svar`);
     }
+    ut.push(...rivalfeil(g));
     if (!Number.isFinite(g.s.mark) || g.s.mark < 0) ut.push(`mark ${g.s.mark}`);
     for (const b of g.byer)
         for (const v of SILDVARER)
             if (!(b.lager[v] >= 0)) ut.push(`lager ${v} i ${b.id}: ${b.lager[v]}`);
     return ut;
+}
+
+/** Tar for seg ett av husene til de andre, slik en elev som liker det, ville gjort. */
+function motRivalene(g: Verden, hva: NonNullable<Lynne['rival']>) {
+    for (const r of g.v.rivaler!.hus)
+        for (const h of r.hus) {
+            const { by, plass } = h;
+            if (!husPaa(g, by, plass)) continue;
+            if (hva === 'kjop' && kjoperpris(g, r, h) < g.s.mark * 0.25)
+                return kjopUt(g, by, plass);
+            if (hva === 'krig' && krigspris(g, h) < g.s.mark * 0.6 && startKrig(g, by, plass))
+                return true;
+            if (hva === 'avtale' && avtalepris(g, r) < g.s.mark * 0.6 && avtale(g, by, plass))
+                return true;
+        }
+    return false;
 }
 
 /** Lar roboten spille. `ferdig` får verdenen slik den ble, så den kan ses på i nettleseren. */
@@ -184,6 +239,12 @@ export function spill(
         // Sjørøvere: et vaktskip på veien der det trengs mest
         const farlig = g.s.ruter.find((r) => !r.vakt && g.farlig(r).length);
         if (farlig && l.treg < 5) g.kjopVakt(farlig.id);
+        if (Math.floor(g.s.tid / 21) !== Math.floor((g.s.tid - l.treg) / 21)) {
+            if (l.rival) motRivalene(g, l.rival);
+            if (l.hjelpere)
+                for (const r of REGIONER)
+                    if (kanAnsette(g, r.id) && ansett(g, r.id)) giOrdre(g, r.id, 'alt');
+        }
         // Halvveis lagres og lastes spillet, for å se at alt er med
         if (g.aar === Math.floor(aar / 2) && !hendelser.some((h) => h.id === '-')) {
             const kopi = JSON.stringify(g.s);
@@ -209,6 +270,9 @@ export function spill(
         stille: Math.round((stille / 84) * 10) / 10,
         startAar: Math.round(startAar * 10) / 10,
         feil: [...feil],
+        rivalhus: g.v.rivaler!.hus.reduce((n, r) => n + r.hus.length, 0),
+        ute: g.v.rivaler!.ute.length,
+        tatt: g.v.rivaler!.tatt,
         kb: Math.round(JSON.stringify(g.s).length / 1024),
     };
 }

@@ -11,6 +11,7 @@ import { BYGG, type ByggSt, type BySt, type Farkost, SILDVARER, TALL } from '../
 import { BYZOOM, glatt, ROEYK, SildScene, SKUDD } from '../sildScene';
 import { malFlekk, tegnBygg, tegnSildvare } from '../sildTegn';
 import type { VerdenHud } from './hud';
+import { huset, husPaa } from './rival';
 import { bydel, grunner, STORBYER, VERK, verkdef, type Verkslag, VERKSLAG } from './storby';
 import { inneI, STORPLAN, type Storplan } from './storbyPlan';
 import {
@@ -965,6 +966,10 @@ export abstract class StorbyScene extends SildScene<Verden> {
         c.scale((1 - pust) * st, (1 + pust) * st);
         tegnBygg(c, t.slag, px, BYGGST, t.trinn);
         c.restore();
+        if (t.slag === 'rivalhus') {
+            this.vimpel(b.id, i, px);
+            return c.restore();
+        }
         for (let k = 1; k < t.trinn; k++) this.flagg(-50 + (k - 1) * 13, 0, 0.6);
         const royk = ROEYK[t.slag];
         if (royk && jobber && !this.rolig)
@@ -1002,6 +1007,42 @@ export abstract class StorbyScene extends SildScene<Verden> {
                 tegnSildvare(c, v, 11.5);
                 c.restore();
             });
+        c.restore();
+    }
+    /** Flagget til handelshuset som eier huset, og varen de selger der. */
+    private vimpel(by: string, plass: number, px: number) {
+        const x = husPaa(this.spill, by, plass);
+        if (!x) return;
+        const c = this.c;
+        const { farge } = huset(x.r.id);
+        const vei = this.rolig ? 0 : Math.sin(this.ur * 2.6 + plass);
+        c.beginPath();
+        c.moveTo(0, -30);
+        c.lineTo(0, -58);
+        c.strokeStyle = '#4a2c12';
+        c.lineWidth = 2.6;
+        c.stroke();
+        c.beginPath();
+        c.moveTo(0, -58);
+        c.quadraticCurveTo(12, -62 + vei * 3, 27, -56 + vei * 2);
+        c.lineTo(20, -50 + vei * 2);
+        c.lineTo(27, -43 + vei * 2);
+        c.quadraticCurveTo(12, -48 + vei * 3, 0, -43);
+        c.closePath();
+        c.fillStyle = farge;
+        c.fill();
+        c.lineWidth = 1.6;
+        c.stroke();
+        c.save();
+        c.translate(43, 27);
+        c.globalAlpha *= x.h.ro ? 0.45 : 1;
+        tegnRing(c, x.h.vare, px);
+        c.restore();
+        if (!x.h.krig) return;
+        c.save();
+        c.translate(0, -76 + vei * 1.5);
+        tegnLapp(c, 30, true, true, px);
+        this.tekst('!', 0, 1, 24, '#a01414', 800);
         c.restore();
     }
     /** Sekunder igjen av et trinn som bygges, til skjermen. */

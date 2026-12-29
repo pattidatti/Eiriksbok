@@ -284,6 +284,21 @@ export const AMBISJONER: Ambisjonsdef[] = [
         raad: 'Trykk på et bygg som har mye å gjøre, og bygg det ut.',
     },
     {
+        id: 'enekongen',
+        tittel: 'Her er det jeg som selger',
+        bilde: 'rivalhus',
+        tekst: (n) =>
+            n === 1 ? 'Få bort et fremmed handelshus' : `Få bort ${n} fremmede handelshus`,
+        maal: [1, 3, 6],
+        naa: (g) => g.v.rivaler!.tatt,
+        start: (g) => g.v.rivaler!.tatt,
+        kan: (g, n) => g.v.rivaler!.hus.reduce((x, r) => x + r.hus.length, 0) >= n,
+        evne: (n) => ({ salg: pros(n, 0.07) }),
+        evnetekst: 'Folk kjøper 7 % oftere',
+        liker: {},
+        raad: 'Trykk på huset til et annet handelshus i en by. Der kan du kjøpe dem ut eller presse prisen.',
+    },
+    {
         id: 'katedralene',
         tittel: 'Byggmesteren',
         bilde: 'katedral',

@@ -6,6 +6,7 @@ import { BYGG, type SildVare, TALL, VARENAVN } from '../sild';
 import { brannfare } from './storby';
 import { VEST_FOR_SUNDET, VERDENSBYER, VERDENSFARVANN } from './data';
 import type { Paagaar, Virkning } from './tilstand';
+import { RIVALHENDELSER } from './rivalregi';
 import { kast } from './tilfeldig';
 import type { Verden } from './verden';
 
@@ -19,15 +20,15 @@ export interface Valg {
     kan?: (g: Verden, h: Paagaar) => boolean;
     gjor?: (g: Verden, h: Paagaar) => void;
     /** Det som står på kortet etterpå. */
-    svar: string;
+    svar: string | ((h: Paagaar) => string);
 }
-type Sted = Pick<Paagaar, 'by' | 'vare' | 'farvann'>;
+type Sted = Pick<Paagaar, 'by' | 'vare' | 'farvann' | 'hus'>;
 export interface Hendelsesdef {
     id: string;
-    tittel: string;
+    tittel: string | ((h: Paagaar) => string);
     /** Er det godt eller dårlig nytt, eller et valg som kan gå begge veier? */
     slag: 'god' | 'ond' | 'valg';
-    bilde: string;
+    bilde: string | ((h: Paagaar) => string);
     vekt: number;
     /** Når på året den kan komme, fra 0 til 1. */
     dag?: [number, number];
@@ -895,7 +896,11 @@ export const HENDELSER: Hendelsesdef[] = [
         merke: 'Mye korn',
         logg: () => 'Åkrene ga mer korn enn på mange år.',
     },
+    ...RIVALHENDELSER,
 ];
+/** Teksten, enten den er fast eller avhenger av hvem det gjelder. */
+export const sagt = (x: string | ((h: Paagaar) => string), h: Paagaar) =>
+    typeof x === 'string' ? x : x(h);
 
 function farvannnavn(h: Paagaar) {
     return VERDENSFARVANN.find((w) => w.id === h.farvann)!.navn;
@@ -915,6 +920,10 @@ export function nesteHendelse(g: Verden): Paagaar | null {
         const sted = d.sted(g);
         if (sted) return { id: d.id, ...sted, fra: s.tid, til: s.tid + d.aar * TALL.aar };
     }
+    // Et nytt handelshus kommer når tida er inne
+    const nytt = hendelse('nytt-hus');
+    const hvor = nytt.sted(g);
+    if (hvor) return { id: nytt.id, ...hvor, fra: s.tid, til: s.tid + nytt.aar * TALL.aar };
     const nesteAlt: { d: Hendelsesdef; vekt: number }[] = [];
     HENDELSER.forEach((d, i) => {
         if (nylig.includes(d.id)) return;

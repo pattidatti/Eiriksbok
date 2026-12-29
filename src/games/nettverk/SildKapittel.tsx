@@ -44,6 +44,7 @@ import {
     Husknapp,
     Pil,
     Prisliste,
+    Rivalkort,
     Speid,
     Svar,
     Velg,
@@ -1460,7 +1461,16 @@ export function SildKapittel({
                             />
                         )}
                     {(!smal || arkBrev) && post}
-                    {hud.tomt && (
+                    {hud.tomt && v?.rival && (
+                        <Rivalkort
+                            r={v.rival}
+                            mark={hud.mark}
+                            scene={hentVerden}
+                            klasse={funnklasse(ark(v.rival.x))}
+                            stil={smal ? undefined : plasser(v.rival, 320, 340, 90, true)}
+                        />
+                    )}
+                    {hud.tomt && !v?.rival && (
                         <Tomt
                             key={hud.tomt.nr}
                             tomt={hud.tomt}
@@ -1549,7 +1559,7 @@ export function SildKapittel({
                     ) : v?.velg ? (
                         <Velg v={v.velg} scene={hentVerden} />
                     ) : (
-                        v?.hus && <Handelshus v={v} scene={hentVerden} />
+                        v?.hus && <Handelshus v={v} mark={hud.mark} scene={hentVerden} />
                     )}
                     <p className="sr-only" aria-live="polite">
                         {hud.sagt}

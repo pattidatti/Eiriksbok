@@ -1251,6 +1251,61 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
         }
     },
     // Vokser for hvert trinn: først skipet med stillas, så ett tårn, til slutt begge spirene
+    // Et høyt kjøpmannshus med trappegavl og varekrok
+    rivalhus: (c) => {
+        c.beginPath();
+        c.moveTo(-16, 14);
+        c.lineTo(-16, -14);
+        for (const [x, y] of [
+            [-11, -14],
+            [-11, -21],
+            [-6, -21],
+            [-6, -28],
+            [6, -28],
+            [6, -21],
+            [11, -21],
+            [11, -14],
+            [16, -14],
+            [16, 14],
+        ])
+            c.lineTo(x, y);
+        c.closePath();
+        c.fillStyle = '#b0563a';
+        c.fill();
+        strek(c, 1.4);
+        c.fillStyle = '#e9d9b0';
+        c.fillRect(-15.4, -4, 30.8, 1.6);
+        c.fillRect(-15.4, -13.6, 30.8, 1.6);
+        c.fillStyle = '#ffe2a0';
+        for (const [x, y] of [
+            [-10, -11],
+            [0, -11],
+            [10, -11],
+            [-10, -1],
+            [10, -1],
+            [0, -20],
+        ]) {
+            c.beginPath();
+            c.rect(x - 2.4, y, 4.8, 5.6);
+            c.fill();
+            strek(c, 0.8);
+        }
+        c.beginPath();
+        c.moveTo(-5, 14);
+        c.lineTo(-5, 4);
+        c.arc(0, 4, 5, Math.PI, 0);
+        c.lineTo(5, 14);
+        c.closePath();
+        c.fillStyle = '#5a3516';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(0, -26);
+        c.lineTo(0, -31);
+        c.lineTo(7, -31);
+        c.lineTo(7, -28);
+        strek(c, 1.3, '#5a3516');
+    },
     boder: (c) => {
         // Tre boder med stripete tak, og kurver foran
         for (const [x, y, f] of [

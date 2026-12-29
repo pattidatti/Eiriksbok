@@ -19,11 +19,46 @@ export interface Paagaar {
     by?: string;
     vare?: SildVare;
     farvann?: string;
+    /** Handelshuset det gjelder. */
+    hus?: string;
     /** Tida hendelsen begynte og slutter. */
     fra: number;
     til: number;
     /** Svaret til eleven. Mangler til kortet er besvart. */
     valg?: number;
+    /** Gikk det eleven våget, bra? */
+    vant?: boolean;
+}
+/** Et hus en rival eier i en by. */
+export interface Rivalhus {
+    by: string;
+    plass: number;
+    /** Varen de selger der, i stedet for eleven. */
+    vare: SildVare;
+    trinn: number;
+    /** Tida krigen om prisene er over, og tida avtalen med eleven går ut. */
+    krig?: number;
+    ro?: number;
+}
+export interface RivalSt {
+    id: string;
+    mark: number;
+    /** Hva de synes om eleven, fra -100 til 60. */
+    forhold: number;
+    /** Når de tenker seg om neste gang. */
+    neste: number;
+    hus: Rivalhus[];
+    /** Skipene, og hvor langt de har seilt av turen fram og tilbake. */
+    skip: { a: string; b: string; d: number }[];
+}
+/** En som passer på en region for eleven (faktor.ts). */
+export interface FaktorSt {
+    id: string;
+    ordre: 'skip' | 'alt' | 'fri';
+    neste: number;
+    /** Hvor mange ting hjelperen har ordnet, og hva det har kostet. */
+    gjort: number;
+    brukt: number;
 }
 export interface Verdensstat {
     v: 1;
@@ -53,6 +88,15 @@ export interface Verdensstat {
     jaget: number;
     /** Det viktigste som har skjedd. */
     logg: Logg[];
+    /** De andre handelshusene: de som er her, de som har gitt opp, og hvor mange hus eleven har fått bort. */
+    rivaler?: {
+        hus: RivalSt[];
+        ute: string[];
+        tatt: number;
+        /** Året det neste huset kan komme. */
+        neste: number;
+    };
+    faktorer?: FaktorSt[];
     /** Hoppet eleven over starten? */
     hoppet?: true;
 }

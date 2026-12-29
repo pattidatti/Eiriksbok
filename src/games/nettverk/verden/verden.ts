@@ -29,7 +29,9 @@ import {
     VERDENSKART,
     VERDENSVEIER,
 } from './data';
-import { hendelse, nesteHendelse } from './regi';
+import { hendelse, nesteHendelse, sagt } from './regi';
+import { faktorene, lonning } from './faktor';
+import { nyeRivaler, rivalene } from './rival';
 import {
     passer,
     stedfaktor,
@@ -151,6 +153,8 @@ const nyStat = (fro: number): Verdensstat => ({
     vaert: [],
     jaget: 0,
     logg: [],
+    rivaler: nyeRivaler(),
+    faktorer: [],
 });
 
 const vestfor = (by: string) => VEST_FOR_SUNDET.includes(by);
@@ -159,6 +163,8 @@ export class Verden extends Sild {
     constructor(lagret?: Tilstand, fro = 1) {
         super(lagret ?? { ...nyTilstand(), verden: nyStat(fro) });
         for (const b of this.byer) this.tilStorby(b);
+        this.v.rivaler ??= nyeRivaler();
+        this.v.faktorer ??= [];
     }
     /** En by fra en eldre lagring får plass til alt det nye, og beholder alt den hadde. */
     private tilStorby(b: BySt) {
@@ -406,10 +412,14 @@ export class Verden extends Sild {
         const n = super.pris(by, pris);
         return this.verktrinn(by, 'raadhus') > 1 ? Math.round(n * 1.08) : n;
     }
+    /** Det andre eier, kan ikke rives. */
+    riv(by: string, plass: number) {
+        return this.s.byer[by].tomter[plass]?.slag !== 'rivalhus' && super.riv(by, plass);
+    }
     /** Naboen til smia brenner. Et stort hus mister et trinn, og et lite må bygges opp igjen. */
     brenn(by: string, plass: number) {
         const t = this.s.byer[by].tomter[plass];
-        if (!t) return;
+        if (!t || t.slag === 'rivalhus') return;
         if (t.trinn > 1) t.trinn--;
         t.del = null;
         this.si('brant', { by, tall: plass });
@@ -701,7 +711,7 @@ export class Verden extends Sild {
         valg.gjor?.(this, h);
         this.skriv(hendelse(h.id).logg(this, h));
         this.si('svart', { tekst: h.id, by: h.by });
-        return valg.svar;
+        return sagt(valg.svar, h);
     }
     /** Regissøren: én hendelse om gangen, og minst et år mellom dem. */
     private regi() {
@@ -770,10 +780,13 @@ export class Verden extends Sild {
         this.v.jaget += this.s.rovere.jaget - jaget;
         this.prisene(dt);
         this.verkene(dt);
+        rivalene(this, dt);
         for (const x of this.v.speidere.filter((x) => this.s.tid >= x.ferdig)) this.finnBy(x.by);
         if (Math.floor(this.s.tid * 2) === Math.floor((this.s.tid - dt) * 2) || !this.fri) return;
         this.ambisjonen();
-        if (!this.velger) this.regi();
+        if (this.velger) return;
+        this.regi();
+        faktorene(this);
     }
     protected nyttAar() {
         const renter = this.v.evner.bankhuset;
@@ -781,6 +794,7 @@ export class Verden extends Sild {
             const n = Math.round(Math.min(2000, this.s.mark * 0.02 * renter));
             this.s.mark += n;
         }
+        lonning(this);
     }
     protected tollrapport() {
         if (this.fri) super.tollrapport();
