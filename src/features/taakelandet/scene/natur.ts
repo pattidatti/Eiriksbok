@@ -109,6 +109,23 @@ MODELL.forEach((q, i) => (FORST[q.slag] ??= [i, 0])[1]++);
 const TRAER: Vekst[] = ['lauv', 'bjork', 'gran', 'dod', 'taake'];
 export const erTre = (v: Vekst) => TRAER.includes(v);
 
+/** Hvor mange av småvekstene som tegnes, etter hvor mange ruter unna de er. De store synes lengst. */
+const smaaDel = (s: Smaa, d: number, lav: boolean) => {
+    if (s === 'stokk' || s === 'busk' || s === 'siv' || s === 'vannlilje') return d < 3 ? 1 : 0.8;
+    if (lav)
+        return s === 'ranke'
+            ? d < 2
+                ? 0.5
+                : 0.15
+            : s === 'smaastein'
+              ? d < 2
+                  ? 0.5
+                  : 0
+              : d < 2
+                ? 0.6
+                : 0.35;
+    return d < 2 ? 1 : d < 3 ? 0.65 : d < 4 ? 0.4 : 0.2;
+};
 const GRUTE = 12;
 /** Småvekster ingen kan plukke: de er der for at skogbunnen skal leve. */
 const SMAA = [
@@ -733,7 +750,7 @@ export class Natur {
         if (k === this.gressHer) return;
         const start = performance.now();
         let mangler = false;
-        const liste: [Gressrute, number, boolean][] = [];
+        const liste: [Gressrute, number, number][] = [];
         for (let d = 0; d <= R; d++)
             for (let j = -d; j <= d; j++)
                 for (let i = -d; i <= d; i++) {
@@ -750,8 +767,8 @@ export class Natur {
                     // Glissere og grovere lenger ute, der du ikke ser forskjellen.
                     liste.push([
                         g,
-                        d < 2 ? (R < 3 ? 0.8 : 1) : R < 3 ? 0.5 : d < 3 ? 0.8 : 0.5,
-                        d < 2,
+                        d < 2 ? (R < 3 ? 0.68 : 0.92) : R < 3 ? 0.45 : d < 3 ? 0.7 : 0.4,
+                        d,
                     ]);
                 }
         if (!mangler) this.gressHer = k;
@@ -759,8 +776,8 @@ export class Natur {
             m.tom();
             if (!m.m.instanceColor) m.m.setColorAt(0, new T.Color());
             const c = m.m.instanceColor!.array as Float32Array;
-            for (const [g, del, naer] of liste) {
-                if (!med(naer)) continue;
+            for (const [g, del, d] of liste) {
+                if (!med(d < 2)) continue;
                 const fra = m.m.count;
                 m.leggMange(g[a].subarray(0, Math.ceil((g[a].length / 16) * del) * 16));
                 c.set(g[f].subarray(0, (m.m.count - fra) * 3), fra * 3);
@@ -773,14 +790,11 @@ export class Natur {
         for (const s of SMAA) {
             const m = this.smaa[s];
             m.tom();
-            for (const [g] of liste) {
+            for (const [g, , d] of liste) {
                 const a = g.smaa[s];
-                if (a)
-                    m.leggMange(
-                        R < 3 && (s === 'bregne' || s === 'taakebregne' || s === 'lyng')
-                            ? a.subarray(0, Math.ceil(a.length / 32) * 16)
-                            : a
-                    );
+                if (!a) continue;
+                const n = a.length / 16;
+                m.leggMange(a.subarray(0, Math.round(n * smaaDel(s, d, R < 3)) * 16));
             }
             m.ferdig();
         }
