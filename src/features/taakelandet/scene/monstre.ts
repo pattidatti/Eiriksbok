@@ -108,6 +108,24 @@ export class Flokk {
             this.del[k] = m;
         }
     }
+    /** Kjempa får fargene til hula si. Ildkjempa har glør i krona der de andre har is. */
+    settKjempe(sjef: { farge: [number, number, number]; oye: string; slag: string } | null) {
+        this.kjempe = sjef && { farge: sjef.farge, oye: new T.Color(sjef.oye) };
+        const glo = sjef?.slag === 'ild';
+        for (const [k, { geometry: g }] of Object.entries(this.del)) {
+            if (!k.startsWith('kj') || !!g.userData.glo === glo) continue;
+            g.userData.glo = glo;
+            const c = g.getAttribute('color'),
+                is = (g.userData.is ??= c.array.slice()) as Float32Array;
+            for (let i = 0; i < is.length; i += 3) {
+                const [r, gr, b] = [is[i], is[i + 1], is[i + 2]];
+                // Bare de klare krystallene bytter. Gullet og steinen er som før.
+                if (glo && b > 0.6 && b > r * 1.6) c.setXYZ(i / 3, b, gr * 0.5, r * 0.3);
+                else c.setXYZ(i / 3, r, gr, b);
+            }
+            c.needsUpdate = true;
+        }
+    }
     private legg(
         k: string,
         b: T.Matrix4,

@@ -2647,7 +2647,7 @@
 .beroring:has(> .taake-sjef) > .taake-sted strong {
     display: none;
 }
-.beroring:has(> .taake-sjef) > .taake-niva.taake-niva:not(.nytt) {
+.beroring:has(> .taake-sjef) > .taake-niva.taake-niva {
     top: auto;
     bottom: 12em;
 }
@@ -2655,12 +2655,12 @@
     .beroring:has(> .taake-sjef) > .taake-sted.taake-sted {
         top: 12.8em;
     }
-    .beroring:has(> .taake-sjef) > .taake-niva.taake-niva:not(.nytt) {
+    .beroring:has(> .taake-sjef) > .taake-niva.taake-niva {
         bottom: 19em;
     }
 }
 @media (max-height: 480px) {
-    .beroring:has(> .taake-sjef) > .taake-niva.taake-niva:not(.nytt) {
+    .beroring:has(> .taake-sjef) > .taake-niva.taake-niva {
         bottom: 0.7em;
     }
 }

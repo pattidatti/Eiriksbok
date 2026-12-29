@@ -1637,8 +1637,7 @@ export class Spill {
             seer: (a, b, c, d) => seerI(h, a, b, c, d),
             veien: (a, b, c, d) => veienI(h, a, b, c, d),
         };
-        const sjef = h.sted?.sjef;
-        this.flokk.kjempe = sjef ? { farge: sjef.farge, oye: new T.Color(sjef.oye) } : null;
+        this.flokk.settKjempe(h.sted?.sjef ?? null);
         for (const q of h.skatter) if (tatt.has(q.id)) scene.fjern(q);
         this.scene.add(scene.rot);
         this.ute.visible = false;
