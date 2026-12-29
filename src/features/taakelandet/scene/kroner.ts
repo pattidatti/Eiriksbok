@@ -81,20 +81,19 @@ export const blomsterbusk = () => {
         ['#3a7a3c', '#6fae4a', '#b5d968'],
         { stor: kvalitet.hoy ? 0.62 : 0.8, t: 0 }
     );
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < (kvalitet.hoy ? 13 : 6); i++) {
         const a = i * 2.4,
             d = 0.35 + tilf() * 0.42;
-        b.kule(
-            0.075,
+        b.legg(
+            new T.OctahedronGeometry(kvalitet.hoy ? 0.085 : 0.11, 0),
             i % 3 ? '!#ffffff' : '!#ffe9c4',
             Math.cos(a) * d,
             0.62 + (0.75 - d) * 0.55 + tilf() * 0.08,
             Math.sin(a) * d * 0.8,
-            0,
+            0.3,
             i,
             0,
-            [1, 0.7, 1],
-            0
+            [1, 0.62, 1]
         );
     }
     return v.fast(b, 0).geo();
@@ -102,9 +101,15 @@ export const blomsterbusk = () => {
 let hagen: T.BufferGeometry | null = null,
     ranken: T.BufferGeometry | null = null;
 export const settEfoy = (til: T.Object3D, l: Plass[]) =>
-    settKroner(til, (ranken ??= efoykrone()), l);
+    settKroner(til, (ranken ??= efoykrone()), l, true);
 /** Setter krona på alle trær av ett slag. Tegnes i ett kall, og kaster skygge selv. */
-export const settKroner = (til: T.Object3D, geo: T.BufferGeometry | null, plasser: Plass[]) => {
+export const settKroner = (
+    til: T.Object3D,
+    geo: T.BufferGeometry | null,
+    plasser: Plass[],
+    /** Små busker og klatreplanter kaster ikke skygge på svake maskiner. */
+    lite = false
+) => {
     if (!plasser.length) return null;
     const m = new T.InstancedMesh(
             geo ?? (hagen ??= hagekrone()),
@@ -125,7 +130,8 @@ export const settKroner = (til: T.Object3D, geo: T.BufferGeometry | null, plasse
         );
         m.setColorAt(i, new T.Color(p.c ?? '#ffffff'));
     });
-    m.castShadow = m.receiveShadow = true;
+    m.receiveShadow = true;
+    m.castShadow = kvalitet.hoy || !lite;
     m.customDepthMaterial = lovskygge();
     m.computeBoundingSphere();
     m.boundingSphere!.radius += 1.5;
