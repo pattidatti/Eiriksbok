@@ -99,13 +99,20 @@ const beina = (
                 b.mal(
                     new Kropp(
                         [
-                            [q.hofte + 0.2 * l, q.z + (foran ? 0.02 : 0.05), r0 * 0.55, r0 * 0.8],
-                            [q.hofte - 0.05 * l, q.z + (foran ? 0.01 : 0.04), r0 * 0.92, r0 * 1.32],
+                            // Øverst går låret mykt over i kroppen.
+                            [q.hofte + 0.62 * l, q.z + (foran ? -0.02 : 0.03), r0 * 0.2, r0 * 0.4],
+                            [q.hofte + 0.3 * l, q.z + (foran ? 0 : 0.05), r0 * 0.68, r0 * 1.12],
+                            [q.hofte - 0.05 * l, q.z + (foran ? 0.01 : 0.04), r0 * 0.9, r0 * 1.32],
                             [q.hofte - 0.55 * l, q.z - (foran ? 0 : 0.02), r0 * 0.7, r0 * 0.95],
                             [q.kne + 0.04, kz, r1, r1 * 1.12],
                             [q.kne - 0.12 * q.kne, kz + 0.01, r1 * 0.92, r1],
                             [q.kne * 0.45, (kz + fz) / 2, r2 * 0.95, r2],
-                            [h * 1.25, fz, r2 * 1.08, r2 * 1.12],
+                            [
+                                h * 1.25,
+                                fz,
+                                r2 * (fot === 'pote' ? 0.92 : 1.08),
+                                r2 * (fot === 'pote' ? 1 : 1.12),
+                            ],
                             [h * 0.7, fz + 0.01, r2 * 0.95, r2],
                         ],
                         X
@@ -117,7 +124,7 @@ const beina = (
                         b,
                         fotfarge,
                         [X, h * 0.5, fz + r2 * 0.55],
-                        [r2 * 1.28, h * 0.52, r2 * 1.75],
+                        [r2 * 1.26, h * 0.62, r2 * 1.72],
                         0,
                         0,
                         0,
@@ -314,7 +321,17 @@ const hest = (b: MykBygg, del: Del): Rigg => {
                 );
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.03, rygg: rygghoyde(kropp, -0.03), maal, mule: 0.62, panne: 0.2 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.03,
+        rygg: rygghoyde(kropp, -0.03),
+        maal,
+        mule: 0.62,
+        panne: 0.2,
+    };
 };
 
 /* ---------- kua ---------- */
@@ -452,7 +469,17 @@ const ku = (b: MykBygg, del: Del): Rigg => {
                 );
         }
     );
-    return { kropp, hode, om, nakke, sete: 0, rygg: rygghoyde(kropp, 0), maal, mule: 0.62, panne: 0.24 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: 0,
+        rygg: rygghoyde(kropp, 0),
+        maal,
+        mule: 0.62,
+        panne: 0.24,
+    };
 };
 
 /* ---------- villsvinet ---------- */
@@ -610,7 +637,17 @@ const villsvin = (b: MykBygg, del: Del): Rigg => {
                 );
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.08, rygg: rygghoyde(kropp, -0.08), maal, mule: 0.6, panne: 0.26 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.08,
+        rygg: rygghoyde(kropp, -0.08),
+        maal,
+        mule: 0.6,
+        panne: 0.26,
+    };
 };
 
 /* ---------- geita ---------- */
@@ -691,13 +728,29 @@ const geit = (b: MykBygg, del: Del): Rigg => {
                 p
             );
             for (let i = 0; i < 5; i++)
-                b.kjegle(0.06, 0.24, 5, i % 2 ? '#ece3da' : H, 0, 1.0 + i * 0.075, 0.66 + 0.02 * i, Math.PI - 0.35);
+                b.kjegle(
+                    0.06,
+                    0.24,
+                    5,
+                    i % 2 ? '#ece3da' : H,
+                    0,
+                    1.0 + i * 0.075,
+                    0.66 + 0.02 * i,
+                    Math.PI - 0.35
+                );
         },
         () => {
             b.mal(hode.geo(11, 12), (x, y, z, n) =>
                 toner(p(x, y, z, n).getStyle(), '#e3b7ab', (z - 1.02) * 9)
             );
-            orer(b, [0.22, 1.66, 0.62], [0.13, 0.045, 0.03], [0, 0.35, -0.22], '#ece3da', '#eac3b5');
+            orer(
+                b,
+                [0.22, 1.66, 0.62],
+                [0.13, 0.045, 0.03],
+                [0, 0.35, -0.22],
+                '#ece3da',
+                '#eac3b5'
+            );
             oyne(b, 0.118, 1.68, 0.8, 0.036);
             neser(b, 0.035, 1.425, 1.11, 0.014, '#8a5a56');
             // Skjegget.
@@ -723,14 +776,23 @@ const geit = (b: MykBygg, del: Del): Rigg => {
                     ],
                     0.066,
                     0.012,
-                    (_, y, z) =>
-                        toner('#8b7a70', '#5a4a48', 0.5 + 0.5 * Math.sin(z * 46 + y * 30)),
+                    (_, y, z) => toner('#8b7a70', '#5a4a48', 0.5 + 0.5 * Math.sin(z * 46 + y * 30)),
                     18,
                     7
                 );
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.04, rygg: rygghoyde(kropp, -0.04), maal, mule: 0.6, panne: 0.24 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.04,
+        rygg: rygghoyde(kropp, -0.04),
+        maal,
+        mule: 0.6,
+        panne: 0.24,
+    };
 };
 
 /* ---------- elgen ---------- */
@@ -827,7 +889,17 @@ const elg = (b: MykBygg, del: Del): Rigg => {
                     5,
                     7
                 );
-                b.mal(kule(3), H, s * 0.68, 2.17, 0.84, -0.42, s * 0.25, s * 0.42, [0.33, 0.045, 0.25]);
+                b.mal(
+                    kule(3),
+                    H,
+                    s * 0.68,
+                    2.17,
+                    0.84,
+                    -0.42,
+                    s * 0.25,
+                    s * 0.42,
+                    [0.33, 0.045, 0.25]
+                );
                 for (let i = 0; i < 7; i++) {
                     const v = -0.95 + i * 0.36,
                         x = 0.68 + Math.cos(v) * 0.27,
@@ -867,7 +939,17 @@ const elg = (b: MykBygg, del: Del): Rigg => {
             }
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.12, rygg: rygghoyde(kropp, -0.12), maal, mule: 0.6, panne: 0.24 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.12,
+        rygg: rygghoyde(kropp, -0.12),
+        maal,
+        mule: 0.6,
+        panne: 0.24,
+    };
 };
 
 /* ---------- reven og jerven ---------- */
@@ -924,7 +1006,7 @@ const storrev = (b: MykBygg, del: Del): Rigg => {
                 [1.05, -1.82, 0.165, 0.175],
                 [1.19, -2.05, 0.02, 0.02],
             ]).geo(14, 13),
-            (_, y, z, n) =>
+            (_, __, z, n) =>
                 z < -1.68 ? fg(H) : toner('#f3a765', R, (n + 0.75) * 1.3 + (z + 1.2) * 0.12)
         )
     );
@@ -994,7 +1076,17 @@ const storrev = (b: MykBygg, del: Del): Rigg => {
             oyne(b, 0.132, 1.475, 0.945, 0.036, '#2a1a12', 0.25);
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.06, rygg: rygghoyde(kropp, -0.06), maal, mule: 0.62, panne: 0.3 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.06,
+        rygg: rygghoyde(kropp, -0.06),
+        maal,
+        mule: 0.62,
+        panne: 0.3,
+    };
 };
 const jerv = (b: MykBygg, del: Del): Rigg => {
     const R = '#43302a',
@@ -1033,7 +1125,7 @@ const jerv = (b: MykBygg, del: Del): Rigg => {
                 0.84,
                 s * 0.78,
                 s * 1.5,
-                (_, v) => 0.012 * Math.sin(v * Math.PI),
+                (_, v) => 0.012 + 0.014 * Math.sin(v * Math.PI),
                 14,
                 4,
                 (u) => 0.35 + 0.65 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.6
@@ -1084,21 +1176,38 @@ const jerv = (b: MykBygg, del: Del): Rigg => {
         () => {
             b.mal(hode.geo(12, 13), p);
             // Lys panne og mørk maske rundt øynene.
-            b.mal(hode.flate(0.08, 0.42, -1.25, 1.25, 0.008, 6, 7), (x) =>
+            b.mal(hode.flate(0.08, 0.42, -1.25, 1.25, 0.013, 8, 12), (x) =>
                 toner(G, '#8f6844', Math.abs(x) * 3.4)
             );
-            b.mal(hode.flate(0.36, 0.55, -1.5, 1.5, 0.01, 4, 7), () => fg(M));
+            b.mal(hode.flate(0.38, 0.55, -1.5, 1.5, 0.017, 5, 12), () => fg(M));
             for (const s of [-1, 1]) {
                 klump(b, R, [s * 0.185, 1.34, 0.72], [0.075, 0.075, 0.04], 0, s * 0.3);
                 klump(b, '#8f6844', [s * 0.183, 1.335, 0.75], [0.048, 0.05, 0.025], 0, s * 0.3);
                 b.kule(0.017, '#fff0c0', s * 0.155, 1.18, 1.012, 0, 0, 0, 1, 0);
-                b.legg(new T.ConeGeometry(0.013, 0.06, 4), '#fbf1da', s * 0.045, 0.93, 1.2, Math.PI);
+                b.legg(
+                    new T.ConeGeometry(0.013, 0.06, 4),
+                    '#fbf1da',
+                    s * 0.045,
+                    0.93,
+                    1.2,
+                    Math.PI
+                );
             }
             oyne(b, 0.135, 1.165, 1.005, 0.034, '#0f0a0c', 0.3);
             klump(b, M, [0, 1.03, 1.255], [0.042, 0.034, 0.03], 0, 0, 0, 1);
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.08, rygg: rygghoyde(kropp, -0.08), maal, mule: 0.62, panne: 0.27 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.08,
+        rygg: rygghoyde(kropp, -0.08),
+        maal,
+        mule: 0.62,
+        panne: 0.27,
+    };
 };
 
 /* ---------- bjørnene ---------- */
@@ -1190,7 +1299,17 @@ const bjorn = (b: MykBygg, del: Del, is: boolean): Rigg => {
             oyne(b, 0.14, 1.34 + y, 1.12 + z, 0.036, M, 0.25);
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.08, rygg: rygghoyde(kropp, -0.08), maal, mule: 0.64, panne: 0.28 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.08,
+        rygg: rygghoyde(kropp, -0.08),
+        maal,
+        mule: 0.64,
+        panne: 0.28,
+    };
 };
 
 /* ---------- hjortene ---------- */
@@ -1245,14 +1364,14 @@ const HJORTER: Record<'hjort' | 'hind' | 'hvit' | 'stjerne', Hjortefarger> = {
         stort: 1.12,
     },
     stjerne: {
-        rygg: '#2c2a6b',
-        buk: '#6f62c8',
-        bein: '#8f9cf0',
-        hals: '#383381',
+        rygg: '#3b3a94',
+        buk: '#a48cf0',
+        bein: '#a9b4ff',
+        hals: '#4a43a6',
         gevir: '*#a9e6ff',
         hov: '*#bdf0ff',
-        mule: '#1c1a44',
-        ore: '#8f7fe0',
+        mule: '#27245c',
+        ore: '#c3aaff',
         oye: '*#e2f8ff',
         stort: 1.2,
     },
@@ -1290,7 +1409,11 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
             b.kule(
                 0.026,
                 '#fdf0d4',
-                ...kropp.punkt(0.18 + (i % 13) * 0.052, (i < 13 ? 1 : -1) * (0.55 + 0.35 * ((i * 7) % 3)), 0),
+                ...kropp.punkt(
+                    0.18 + (i % 13) * 0.052,
+                    (i < 13 ? 1 : -1) * (0.55 + 0.35 * ((i * 7) % 3)),
+                    0
+                ),
                 0,
                 0,
                 0,
@@ -1300,12 +1423,16 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
     if (stjerne) {
         // Stjernehimmelen på pelsen: små og store lys, og tåka som går over ryggen.
         b.mal(kropp.flate(0.12, 0.9, -0.62, 0.62, 0.005, 14, 6), (x, _, z) =>
-            toner('#4a3f9c', '#7a5fd0', 0.5 + 0.5 * Math.sin(z * 9 + x * 14) * Math.cos(x * 9 - z * 4))
+            toner(
+                '#5a4fc0',
+                '#b07ae0',
+                0.5 + 0.5 * Math.sin(z * 9 + x * 14) * Math.cos(x * 9 - z * 4)
+            )
         );
         for (let i = 0; i < 46; i++) {
             const u = 0.13 + tilf() * 0.74,
                 a = (tilf() - 0.5) * 4.6,
-                s = 0.009 + 0.02 * tilf() ** 3;
+                s = 0.013 + 0.03 * tilf() ** 3;
             b.legg(
                 new T.OctahedronGeometry(s, 0),
                 i % 3 ? '*#dff4ff' : '*#ffe9b0',
@@ -1355,7 +1482,14 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
                 [q.kne, q.z]
             );
     medHale(del, [0, 1.36, -0.74], stjerne ? 0.8 : 0.26, () => {
-        if (!stjerne) return void klump(b, pels(F.rygg, F.buk, -0.1), [0, 1.3, -0.82], [0.065, 0.16, 0.06], 0.45);
+        if (!stjerne)
+            return void klump(
+                b,
+                pels(F.rygg, F.buk, -0.1),
+                [0, 1.3, -0.82],
+                [0.065, 0.16, 0.06],
+                0.45
+            );
         b.mal(
             new Kropp([
                 [1.36, -0.72, 0.03, 0.03],
@@ -1411,10 +1545,28 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
             orer(b, [0.215, 2.09, 0.74], [0.052, 0.15, 0.03], [-0.15, 0.2, 1.0], F.rygg, F.ore);
             if (stjerne)
                 for (const s of [-1, 1]) {
-                    b.mal(kule(2), () => fg('#1c1a44'), s * 0.112, 2.01, 0.95, 0, 0, 0, [0.03, 0.05, 0.045]);
-                    b.legg(new T.IcosahedronGeometry(0.03, 1), '*#e2f8ff', s * 0.124, 2.012, 0.958, 0, 0, 0, [
-                        0.6, 1.1, 1,
-                    ]);
+                    b.mal(
+                        kule(2),
+                        () => fg('#1c1a44'),
+                        s * 0.112,
+                        2.01,
+                        0.95,
+                        0,
+                        0,
+                        0,
+                        [0.03, 0.05, 0.045]
+                    );
+                    b.legg(
+                        new T.IcosahedronGeometry(0.03, 1),
+                        '*#e2f8ff',
+                        s * 0.124,
+                        2.012,
+                        0.958,
+                        0,
+                        0,
+                        0,
+                        [0.6, 1.1, 1]
+                    );
                 }
             else oyne(b, 0.112, 2.01, 0.95, 0.038, F.oye);
             neser(b, 0.028, 1.8, 1.3, 0.013, '#1d1417');
@@ -1441,7 +1593,13 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
                 ];
                 slange(
                     b,
-                    [o(0.07, 2.12, 0.8), o(0.26, 2.36, 0.64), o(0.46, 2.68, 0.58), o(0.44, 2.98, 0.68), o(0.3, 3.18, 0.86)],
+                    [
+                        o(0.07, 2.12, 0.8),
+                        o(0.26, 2.36, 0.64),
+                        o(0.46, 2.68, 0.58),
+                        o(0.44, 2.98, 0.68),
+                        o(0.3, 3.18, 0.86),
+                    ],
                     0.05,
                     0.014,
                     F.gevir,
@@ -1457,7 +1615,11 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
                 ])
                     slange(
                         b,
-                        [o(x, y, z), o((x + u) * 0.51, (y + v) / 2 - 0.04, (z + w) / 2 + 0.02), o(u, v, w)],
+                        [
+                            o(x, y, z),
+                            o((x + u) * 0.51, (y + v) / 2 - 0.04, (z + w) / 2 + 0.02),
+                            o(u, v, w),
+                        ],
                         0.034,
                         0.009,
                         F.gevir,
@@ -1467,7 +1629,17 @@ const hjort = (b: MykBygg, del: Del, slag: keyof typeof HJORTER): Rigg => {
             }
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.06, rygg: rygghoyde(kropp, -0.06), maal, mule: 0.62, panne: 0.26 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.06,
+        rygg: rygghoyde(kropp, -0.06),
+        maal,
+        mule: 0.62,
+        panne: 0.26,
+    };
 };
 
 /* ---------- ildværen ---------- */
@@ -1504,7 +1676,7 @@ const ildvaer = (b: MykBygg, del: Del): Rigg => {
             bak: { hofte: 0.8, kne: 0.45, z: -0.44 },
         };
     b.mal(kropp.geo(16, 15), ull);
-    for (let i = 0; i < 44; i++) {
+    for (let i = 0; i < 40; i++) {
         const u = 0.1 + ((i * 0.618) % 1) * 0.78,
             a = ((i * 2.4) % 4.4) - 2.2,
             s = 0.1 + 0.045 * Math.sin(i * 3.1);
@@ -1541,7 +1713,9 @@ const ildvaer = (b: MykBygg, del: Del): Rigg => {
         '#ffb04a',
         1
     );
-    medHale(del, [0, 1.12, -0.68], 0.3, () => klump(b, K1, [0, 1.04, -0.74], [0.09, 0.14, 0.09], 0.3));
+    medHale(del, [0, 1.12, -0.68], 0.3, () =>
+        klump(b, K1, [0, 1.04, -0.74], [0.09, 0.14, 0.09], 0.3)
+    );
     medHals(
         del,
         om,
@@ -1587,14 +1761,28 @@ const ildvaer = (b: MykBygg, del: Del): Rigg => {
                 );
             for (const s of [-1, 1]) {
                 klump(b, '#3a2c33', [s * 0.24, 1.47, 0.68], [0.1, 0.035, 0.05], 0, 0, s * 0.45);
-                b.legg(new T.IcosahedronGeometry(0.036, 1), '*#ffd068', s * 0.128, 1.5, 0.83, 0, 0, 0, [0.6, 1, 1]);
+                b.legg(
+                    new T.IcosahedronGeometry(0.036, 1),
+                    '*#ffd068',
+                    s * 0.128,
+                    1.5,
+                    0.83,
+                    0,
+                    0,
+                    0,
+                    [0.6, 1, 1]
+                );
                 b.kule(0.018, '#2a1414', s * 0.147, 1.5, 0.845, 0, 0, 0, [0.5, 1.4, 0.8], 0);
                 // Hornene: en spiral av glør, mørk ved rota og hvitglødende ytterst.
                 const v: P3[] = [];
                 for (let i = 0; i <= 11; i++) {
                     const a = -0.5 + i * 0.52,
                         r = 0.27 - i * 0.0135;
-                    v.push([s * (0.13 + i * 0.026), 1.56 + Math.cos(a) * r - 0.03, 0.55 - Math.sin(a) * r]);
+                    v.push([
+                        s * (0.13 + i * 0.026),
+                        1.56 + Math.cos(a) * r - 0.03,
+                        0.55 - Math.sin(a) * r,
+                    ]);
                 }
                 slange(b, v, 0.088, 0.016, '*#ff8a3c', 26, 8);
                 const u = v.map(([x, y, z], i): P3 => [x + s * (0.045 - i * 0.003), y, z]);
@@ -1623,7 +1811,17 @@ const ildvaer = (b: MykBygg, del: Del): Rigg => {
             neser(b, 0.035, 1.225, 1.185, 0.016, '*#ff8a3c');
         }
     );
-    return { kropp, hode, om, nakke, sete: -0.04, rygg: rygghoyde(kropp, -0.04), maal, mule: 0.62, panne: 0.26 };
+    return {
+        kropp,
+        hode,
+        om,
+        nakke,
+        sete: -0.04,
+        rygg: rygghoyde(kropp, -0.04),
+        maal,
+        mule: 0.62,
+        panne: 0.26,
+    };
 };
 
 const LAGE: Record<Ridedyrid, (b: MykBygg, del: Del) => Rigg> = {
@@ -1644,7 +1842,7 @@ const LAGE: Record<Ridedyrid, (b: MykBygg, del: Del) => Rigg> = {
 };
 const RIGGER = new Map<Ridedyrid, Rigg>();
 /** Dyret, ferdig formet. */
-export const dyreform = (id: Ridedyrid, fin: number) => {
+export const rideform = (id: Ridedyrid, fin: number) => {
     finhet.v = fin;
     fro(41);
     const b = myk();
@@ -1656,6 +1854,6 @@ export const dyreform = (id: Ridedyrid, fin: number) => {
 };
 /** Målene på dyret, til salen og til den som sitter på. */
 export const rigg = (id: Ridedyrid): Rigg => {
-    if (!RIGGER.has(id)) dyreform(id, 0.35).dispose();
+    if (!RIGGER.has(id)) rideform(id, 0.35).dispose();
     return RIGGER.get(id)!;
 };

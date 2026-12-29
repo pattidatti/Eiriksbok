@@ -123,7 +123,52 @@ export class Kropp {
                 const a = k * (na + 1) + q;
                 i.push(a, a + na + 1, a + 1, a + 1, a + na + 1, a + na + 2);
             }
-        return ferdig(p, i);
+        return ferdig(p, i, this.punkt((u0 + u1) / 2, m, 1), true);
+    }
+    /**
+     * Et teppe over ryggen, `l` meter ned på hver side. Der kroppen buer innover igjen, henger det rett ned.
+     * `folder` er hvor mye det bølger nederst.
+     */
+    teppe(
+        u0: number,
+        u1: number,
+        l: number,
+        ut: number,
+        nu: number,
+        na: number,
+        folder = 0,
+        kutt: (u: number) => number = () => 1
+    ) {
+        nu = Math.max(2, Math.round(nu * finhet.v));
+        na = Math.max(4, 2 * Math.round((na * finhet.v) / 2));
+        const p: number[] = [],
+            i: number[] = [];
+        for (let k = 0; k <= nu; k++) {
+            const u = u0 + ((u1 - u0) * k) / nu,
+                [, , rx, ry] = this.snitt(u),
+                r = (rx + ry) / 2,
+                L = l * kutt(k / nu),
+                buet = Math.min(L, r * 1.42);
+            for (let q = 0; q <= na; q++) {
+                const t = (q / na) * 2 - 1,
+                    s = Math.abs(t) * L,
+                    a = Math.min(s, buet) / r,
+                    ned = Math.max(0, s - buet),
+                    v = this.punkt(u, Math.sign(t) * a, ut);
+                v[0] +=
+                    Math.sign(t) *
+                    (ned * 0.12 + folder * (s / l) ** 2 * Math.sin((k / nu) * Math.PI * 7));
+                v[1] -= ned;
+                p.push(...v);
+            }
+        }
+        for (let k = 0; k < nu; k++)
+            for (let q = 0; q < na; q++) {
+                const a = k * (na + 1) + q;
+                i.push(a, a + na + 1, a + 1, a + 1, a + na + 1, a + na + 2);
+            }
+        const m = this.punkt((u0 + u1) / 2, 0, 1);
+        return ferdig(p, i, m, true);
     }
     /** En flekk i pelsen med ujevn kant. */
     flekk(u: number, a: number, ru: number, ra: number, fro: number, ut = 0.004) {
@@ -155,15 +200,28 @@ export class Kropp {
         return ferdig(p, i, this.punkt(u, a, 1));
     }
 }
-/** Former av punkter og trekanter, med myke normaler. Peker forsiden innover mot `ut`, snus den. */
-const ferdig = (p: number[], i: number[], ut?: P3) => {
+const U = new T.Vector3();
+/**
+ * Former av punkter og trekanter, med myke normaler. Forsiden skal peke mot `ut`. For et rutenett (`midt`) er det
+ * trekanten midt i som avgjør, ellers den første.
+ */
+const ferdig = (p: number[], i: number[], ut?: P3, midt = false) => {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     if (ut) {
-        const v = (k: number) => new T.Vector3().fromArray(p, k * 3),
-            a = v(i[0]),
-            n = v(i[1]).sub(a).cross(v(i[2]).sub(a));
-        if (n.dot(new T.Vector3(...ut).sub(a)) < 0) i.reverse();
+        const v = (k: number) => new T.Vector3().fromArray(p, k * 3);
+        let f = 0,
+            naer = 1e9;
+        if (midt)
+            for (let k = 0; k < i.length; k += 3) {
+                const d = v(i[k]).distanceTo(U.set(...ut));
+                if (d < naer) [naer, f] = [d, k];
+            }
+        const a = v(i[f]),
+            n = v(i[f + 1])
+                .sub(a)
+                .cross(v(i[f + 2]).sub(a));
+        if (n.dot(U.set(...ut).sub(a)) < 0) i.reverse();
     }
     g.setIndex(i);
     g.computeVertexNormals();
