@@ -260,6 +260,7 @@ export class Grafikk {
             under = H.under,
             u = this.ledd;
         rikt.skjerm.value.set(1 / this.hoved.width, 1 / this.hoved.height, c.near, c.far);
+        rikt.skyggeM.value = 1 - 0.5 * natt;
         rikt.proj.value.copy(c.projectionMatrix);
         rikt.projInv.value.copy(c.projectionMatrixInverse);
         synsverdier.tanU.value.set(t * c.aspect, t);
@@ -287,10 +288,11 @@ export class Grafikk {
             taake = this.land[5],
             ild = this.land[4];
         s.tone.value.set(
-            T_[0] + 0.06 * lavt + 0.06 * natt,
+            // Under trærne om natta må monstrene synes. Der er bildet mykere og lysere.
+            T_[0] * (1 - 0.6 * natt * skog) + 0.06 * lavt + 0.06 * natt * (1 - skog),
             T_[1] + 0.05 * lavt - 0.04 * H.sky,
-            1 + 0.02 * lavt,
-            bland(0.09, 0.22, Math.max(natt, under))
+            1 + 0.02 * lavt + 0.14 * natt * skog,
+            bland(0.09, 0.2, Math.max(natt * 0.5, under))
         );
         s.skyggeF.value.set(T_[2] - 0.008 * natt, T_[3] - 0.004 * natt, T_[4] + 0.014 * natt);
         s.hoylysF.value.set(
@@ -323,7 +325,7 @@ export class Grafikk {
         /* krokene */
         const p = this.paalegg.material.uniforms;
         p.aoU.value.set(
-            bland(1.2, 1.5, under),
+            bland(bland(1.2, 0.95, natt), 1.5, under),
             0.42 * (1 - natt * 0.6) * (1 - H.sky * 0.7),
             this.himmel.dis.density,
             felles.vaat.value > 0.03 && !this.spart && !under ? 1 : 0

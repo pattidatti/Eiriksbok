@@ -11,6 +11,8 @@ export const rikt = {
     kaskT: { value: null as T.Texture | null },
     kaskM: { value: Array.from({ length: 4 }, () => new T.Matrix4()) },
     kaskI: { value: Array.from({ length: 4 }, () => new T.Vector4(0.02, 0.0002, 400, 0.02)) },
+    /** Hvor mørk skyggen er. Lysere om natta, så monstrene synes under trærne. */
+    skyggeM: { value: 1 },
     /** Bildet og dybden av alt som er tett, tatt før vann, ild og røyk tegnes. */
     bildeT: { value: null as T.Texture | null },
     dybdeT: { value: null as T.Texture | null },
@@ -108,6 +110,7 @@ export const rikereBiter = (niva: number) => {
         'vDirectionalShadowCoord[ i ] = worldPosition;'
     );
     C.shadowmap_pars_fragment += `
+uniform float skyggeM;
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
  #ifdef USE_FOG
  ${skyggeoppslag(niva, 'directionalShadowMap[0]')}
@@ -119,7 +122,7 @@ export const rikereBiter = (niva: number) => {
 #endif`;
     C.lights_fragment_begin = C.lights_fragment_begin.replace(
         /getShadow\( directionalShadowMap\[ i \][^?]*vDirectionalShadowCoord\[ i \] \)/,
-        'skyggeFra( vDirectionalShadowCoord[ i ].xyz, inverseTransformDirection( geometryNormal, viewMatrix ) )'
+        'mix( 1., skyggeFra( vDirectionalShadowCoord[ i ].xyz, inverseTransformDirection( geometryNormal, viewMatrix ) ), skyggeM )'
     );
     // Det som er sterkere enn hvitt, beholder styrken sin. Bare det gir glød rundt seg.
     C.tonemapping_pars_fragment += '\nfloat lysHdr = 0.;';
@@ -138,6 +141,7 @@ export const kobleRikt = (s: Skyggelegger) => {
     s.uniforms.kaskT = rikt.kaskT;
     s.uniforms.kaskM = rikt.kaskM;
     s.uniforms.kaskI = rikt.kaskI;
+    s.uniforms.skyggeM = rikt.skyggeM;
 };
 
 /** Sola skinner gjennom blader og strå når du ser mot den. */

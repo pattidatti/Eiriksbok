@@ -103,7 +103,9 @@ export const storvann = (elv: boolean, fram: string) => {
   if (fr > .035) {
    if (dV.z < -.02) { vec2 u = paaSkjerm(pv + dV * 9000.); vec2 k = min(u, 1. - u); float i = smoothstep(0., .12, min(k.x, k.y)); if (i > 0. && dybdeVed(u) > 9000.) him = mix(him, texture2D(bildeT, u).rgb, i); }
    vec4 t = speilstraale(pv + mat3(viewMatrix) * vec3(0., .06, 0.), dV, max(.25, ls * .012), ${kvalitet.niva > 2 ? '1.24' : '1.42'}, prikkstoy(gl_FragCoord.xy));
-   vec2 k = min(t.xy, 1. - t.xy); him = mix(him, texture2D(bildeT, t.xy).rgb, t.z * smoothstep(0., .07, min(k.x, k.y)));
+   // Går strålen ut på siden av bildet, brukes det ytterste vi ser. Ellers ble vannet hvitt langs kanten.
+   float ut = step(t.z, .5) * max(step(t.x, 0.), step(1., t.x)) * step(0., t.y);
+   him = mix(him, texture2D(bildeT, clamp(t.xy, .004, .996)).rgb, max(ut * .85, t.z * mix(smoothstep(0., .07, min(t.y, 1. - t.y)), 1., ut)));
   }
   v = mix(v, min(him, vec3(1.4)), fr);
   // Sola og månen brekker i tusen små blink, sterke nok til å gløde.

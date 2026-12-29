@@ -165,7 +165,7 @@ export class Ild extends Flater {
   ${
       rik
           ? `// Kjernen er mye sterkere enn hvitt, så den gløder. Gnister løsner og stiger.
-  a *= mykKant(vDyp.x, vDyp.y * .22); c *= 1. + .9 * smoothstep(.25, .75, k - slikk * .4);
+  a *= mykKant(vDyp.x, vDyp.y * .22); c *= 1. + .5 * smoothstep(.3, .8, k - slikk * .4);
   vec3 gn = vec3(0.);
   for (int i = 0; i < 6; i++) {
    float f = float(i), h = fract(sin(f * 12.9 + vD.x * 78.2) * 437.5), u = fract(tidU * (.3 + .28 * h) + h * 7.);
