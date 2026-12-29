@@ -464,8 +464,9 @@ const bakkestoff = (hoy: boolean) => {
  float sprekk = 0., knudr = .5;
  if (br > .3 && naert > .01) {
   vec2 nk = vec2(.19, .12); vec4 bn = textureGrad(stoyT, side * nk, sx * nk, sy * nk);
-  sprekk = smoothstep(.24, .0, bn.b) * smoothstep(.5, .72, bs.r + (bn.g - .5) * .3); knudr = bn.r;
-  bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .17);
+  // Bare biter av nettet av sprekker, ellers ser berget ut som brostein.
+  sprekk = smoothstep(.2, .0, bn.b) * smoothstep(.5, .72, bs.r + (bn.g - .5) * .3) * smoothstep(.46, .62, bn.r); knudr = bn.r;
+  bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .24);
  }
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
  vec3 jord = mark * vec3(.78, .62, .5);
