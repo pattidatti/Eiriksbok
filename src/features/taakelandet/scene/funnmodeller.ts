@@ -2,7 +2,7 @@
 // Alt er bygd rundt origo. Nederste del går under bakken, så modellen tåler at lia er ujevn.
 
 import * as T from 'three';
-import type { Flate, Vegg } from '../regler/flater';
+import { Hoyder, type Flate, type Vegg } from '../regler/flater';
 import type { Funnslag } from '../regler/funn';
 import { bland, lagTilfeldig } from '../regler/tall';
 import { Bygg as Grunnbygg, GLO, fro } from './bygg';
@@ -1326,6 +1326,34 @@ const vrak = (b: Bygg, ut: Ut) => {
     stang(b, [-6.5, 6, -2.2], [-6.5, 7.9, -2.2], 0.06, 0.05, 5, TRE2);
     b.boks(0.9, 0.5, 0.04, '!#ffffff', -6.05, 7.6, -2.2);
     plate(ut, -6.5, -2.2, 0.95, 6.98);
+    // Taustigen opp til utkikkstønna.
+    for (const u of [-0.3, 0.3])
+        slange(
+            b,
+            [
+                [-7.45 + u * 0.2, 7, -2.2 + u],
+                [-7.6, 3.6, -2.2 + u],
+                [-7.5, -0.4, -2.2 + u * 1.1],
+            ],
+            0.05,
+            0.05,
+            '#c9a878',
+            6,
+            5
+        );
+    for (let i = 0; i < 13; i++)
+        b.ror(
+            0.05,
+            0.05,
+            0.72,
+            5,
+            TRE2,
+            -7.58 + Math.abs(i - 6) * 0.012,
+            0.2 + i * 0.54,
+            -2.2,
+            Math.PI / 2
+        );
+    vegg(ut, -7.35, -2.2, 0.16, 0.4, -1, 6.94);
     // Seilet er revet, og henger over ripa.
     for (let i = 0; i < 5; i++)
         b.boks(
@@ -2345,6 +2373,7 @@ const krystall = (b: Bygg, ut: Ut) => {
         5.2 - lz * 4.4
     );
     plate(ut, -1.6 - lx * 4.4, 5.2 - lz * 4.4, 1.65, 3.82);
+    stolpe(ut, -1.6 - lx * 4.4, 5.2 - lz * 4.4, 1, -1, 3.78);
     b.ror(1.9, 2.2, 0.5, 14, '#a89fb8', 0, 0.05, 0);
     plate(ut, 0, 0, 1.95, 0.32);
     ut.kiste = [0, 0.32, 0, 0.1];
@@ -2633,7 +2662,10 @@ const runeport = (b: Bygg, ut: Ut) => {
             b.boks(0.09, 0.36, 0.05, GLO, x, y, s * 0.49, 0, 0, a + (i % 3) * 0.5);
     }
     for (const s of [-1, 1]) {
-        vegg(ut, s * 2.8, 0, 0.5, 0.45, 0, 6);
+        vegg(ut, s * 2.8, 0, 0.5, 0.45, 0, 4.55);
+        // Over buen kan du gå, fra begge sider.
+        gulv(ut, s * 2.4, 0, 0.45, 0.55, 4.55, (-s * Math.PI) / 2, 1.1);
+        gulv(ut, s * 1.4, 0, 0.45, 0.55, 5.6, (-s * Math.PI) / 2, 0.6);
         b.fas(0.12)
             .boks(1.2, 1.1, 1.5, M1, s * 2.9, 0.85, 0)
             .fas(0);
@@ -3154,6 +3186,13 @@ export const malen = (slag: Funnslag): Mal => {
         const b = ny(),
             ut = nyUt();
         LAGE[slag](b, ut);
+        // Står det et tak rett over en vegg, går veggen helt opp til taket. Da kommer du over kanten.
+        const h = new Hoyder();
+        h.sett('m', { flater: ut.flater });
+        for (const v of ut.vegger) {
+            const y = h.stotte(v.x, v.z, (v.y1 ?? 0) + 1.2, 0);
+            if (y !== null && v.y1 !== undefined && y > v.y1) v.y1 = y - 0.04;
+        }
         ferdige.set(slag, (m = { ...ut, geo: b.geo(0.26) }));
     }
     return m;

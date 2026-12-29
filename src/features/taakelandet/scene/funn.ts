@@ -93,11 +93,9 @@ const F = new T.Color(),
     GRONN = new T.Color('#c9ff9a'),
     TAAKE = new T.Color('#c9b0ff');
 
-const lysstoff = (kart: T.Texture | null) =>
+const lysstoff = (map: T.Texture) =>
     rent({
-        color: '#ffffff',
-        vertexColors: !kart,
-        map: kart,
+        map,
         transparent: true,
         depthWrite: false,
         blending: T.AdditiveBlending,
@@ -129,6 +127,31 @@ const soylen = () =>
         const k = Math.exp(-x * x * 60) * 0.75 + Math.exp(-x * x * 9) * 0.4;
         return [1, k * (1 - y) ** 1.5 * jevn(y, 0, 0.05) * (1 - jevn(Math.abs(x), 0.75, 1))];
     });
+/** To lange lysstråler ut fra et fyr, mykere og bredere jo lenger ut de kommer. */
+const straalene = () => {
+    const p: number[] = [],
+        u: number[] = [],
+        i: number[] = [];
+    for (const vei of [-1, 1])
+        for (const opp of [0, 1]) {
+            const n = p.length / 3;
+            for (const [l, b, x, y] of [
+                [0.6, -0.8, 0, 0],
+                [0.6, 0.8, 1, 0],
+                [46, 6, 1, 1],
+                [46, -6, 0, 1],
+            ]) {
+                p.push(opp ? 0 : b, opp ? b * 0.6 : 0, l * vei);
+                u.push(x, y * 0.94 + 0.05);
+            }
+            i.push(n, n + 1, n + 2, n, n + 2, n + 3);
+        }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
+    g.setIndex(i);
+    return g;
+};
 const glorund = () =>
     tegning(64, 64, (x, y) => {
         const d = Math.hypot(x, y * 2 - 1);
@@ -219,8 +242,6 @@ export class Funnene {
     private langt = new Map<Funnslag, Mange>();
     private roter = new Map<Funnslag, Mange>();
     private mat = stoff();
-    private lysmat = lysstoff(null);
-    private glomat: T.Material;
     private kasse: Mange;
     private lokk: Mange;
     private fro: Mange;
@@ -247,7 +268,6 @@ export class Funnene {
         this.hoy = s.natur.fjernt > 10;
         const til = s.ute,
             glans = rent({ vertexColors: true });
-        this.glomat = lysstoff(glorund());
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
         this.lokk = new Mange(til, kistelokk(), 40, this.mat);
         this.fro = new Mange(til, lysfro(), 40, glans, false);
@@ -258,7 +278,7 @@ export class Funnene {
             lysstoff(soylen()),
             false
         );
-        this.glo = new Mange(til, new T.PlaneGeometry(1, 1), 260, this.glomat, false);
+        this.glo = new Mange(til, new T.PlaneGeometry(1, 1), 260, lysstoff(glorund()), false);
         this.flamme = new Mange(
             til,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
@@ -1035,9 +1055,9 @@ export class Funnene {
                 if (!m) {
                     m = new Mange(
                         s.ute,
-                        q.geo,
+                        f.slag === 'fyr' ? straalene() : q.geo,
                         12,
-                        f.slag === 'fyr' ? this.lysmat : this.mat,
+                        f.slag === 'fyr' ? (this.soyle.m.material as T.Material) : this.mat,
                         f.slag !== 'fyr'
                     );
                     this.roter.set(f.slag, m);
@@ -1047,7 +1067,7 @@ export class Funnene {
                 if (f.slag !== 'fyr')
                     m.legg(x, y, z, f.r + (q.akse === 'y' ? v : 0), 1, 0, q.akse === 'z' ? v : 0);
                 else if (natt > 0.05)
-                    m.legg(x, y, z, v, 1, 0, 0, F.copy(GULL).multiplyScalar(natt * 0.22));
+                    m.legg(x, y, z, v, 1, 0, 0, F.copy(GULL).multiplyScalar(natt * 0.7));
             }
             // Kista, med lys over seg til du har åpnet den.
             if (this.harKiste(a) && d < 260) {
@@ -1151,6 +1171,22 @@ export class Funnene {
                     }
             }
             if (a.gate && d < 190) this.tegnGate(a, t);
+            if (f.slag === 'krystall' && d < 170)
+                for (const [x0, y0, z0, st] of [
+                    [2.6, 2, 1.4, 6],
+                    [-2.2, 1.8, -1.4, 6],
+                    [0, 1, 0, 9],
+                ]) {
+                    const [x, y, z] = this.punkt(a, [x0, y0, z0]);
+                    this.gloen(
+                        x,
+                        y,
+                        z,
+                        st + Math.sin(t * 1.3 + x0) * 0.5,
+                        a.farge,
+                        0.12 + 0.36 * natt
+                    );
+                }
             if (f.slag === 'runeport' && d < 200) {
                 const [x, y, z] = this.punkt(a, [0, 3.1, 0]);
                 this.gloen(x, y, z, 8.5 + Math.sin(t * 1.7) * 0.6, TAAKE, 0.34 + 0.16 * natt);
@@ -1321,11 +1357,12 @@ export class Funnene {
             this.vann,
             this.royk,
         ]) {
+            const mat = m.m.material as T.MeshBasicMaterial;
+            mat.map?.dispose();
+            mat.dispose();
             m.m.geometry.dispose();
-            (m.m.material as T.Material).dispose();
             m.m.dispose();
         }
-        (this.glomat as T.MeshBasicMaterial).map?.dispose();
         slettMaler();
     }
 }
