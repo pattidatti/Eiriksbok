@@ -18,6 +18,8 @@ export const ruver = (k: Pick<Kryp, 'dyr' | 'stor'>) =>
 export class Blikk {
     /** 0-1: hvor midt i en kamp du er. */
     kamp = 0;
+    /** Du slo nettopp. */
+    slaar = false;
     /** Hvor stor den største av dem er. */
     stor = 0;
     /** Retningen til dem du slåss mot, sett fra deg. */
@@ -59,6 +61,7 @@ export class Blikk {
         this.kamp += (klem(tyngde * 4, 0, 1) - this.kamp) * f(tyngde ? 3.5 : 0.9);
         this.stor += (stor - this.stor) * f(stor > this.stor ? 2.4 : 0.8);
         if (Math.hypot(x, z) > 0.02) this.mot = Math.atan2(x, z);
+        this.slaar = s.siden < 1.2;
         this.iHus = !s.hule && s.himmel.iHus;
         if (s.hule) {
             this.utsikt = this.stigning = this.by = 0;

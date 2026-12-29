@@ -192,11 +192,15 @@ export class Kamera {
         s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
         const urort = na - s.sistDratt;
         if (kamp > 0.3 && !svever && !klatrer) {
-            // I kamp holder kameraet dem foran deg, også når du har rullet forbi. Midten er din.
-            const d = vinkel(this.vend, o!.mot),
+            // I kamp holder kameraet dem foran deg, også når du har rullet forbi. Midten er din. Men
+            // løper du din vei, rører det seg ikke. Ellers ville «fram» plutselig bli mot dem.
+            const { x, y } = s.gaa,
+                l = Math.hypot(x, y),
+                lyst = o!.slaar || l < 0.2 ? 1 : 0.6 * jevn(Math.abs(x) / l, 0.75, 1),
+                d = vinkel(this.vend, o!.mot),
                 over = Math.abs(d) - 0.6;
             if (over > 0 && urort > 0.7)
-                this.vend += Math.sign(d) * over * Math.min(1, dt * 2.8 * kamp);
+                this.vend += Math.sign(d) * over * Math.min(1, dt * 2.8 * kamp * lyst);
         } else if ((p.fart > 0.3 || svever || klatrer) && urort > (klatrer ? 0.6 : 1.1)) {
             // Følg etter når eleven løper, og ikke har rørt blikket på en stund. Går du mot kameraet
             // eller rett til siden, blir det stående, så du ikke mister retningen.
