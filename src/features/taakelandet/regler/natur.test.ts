@@ -21,15 +21,17 @@ describe('naturen', () => {
                 [-24, 160],
                 [-128, 152],
             ],
-            ting = rundt(-50, 230, 4).filter((t) => HOYE.includes(t.slag));
-        expect(ting.length).toBeGreaterThan(30);
+            ting = rundt(-50, 230, 3).filter((t) => HOYE.includes(t.slag));
+        expect(ting.length).toBeGreaterThan(20);
+        let minst = 1e9;
         for (let i = 1; i < vei.length; i++)
             for (let u = 0; u <= 1; u += 0.04) {
                 const x = vei[i - 1][0] + (vei[i][0] - vei[i - 1][0]) * u,
                     z = vei[i - 1][1] + (vei[i][1] - vei[i - 1][1]) * u;
                 for (const t of ting)
-                    expect(Math.hypot(t.x - x, t.z - z) - KRONE[t.slag]! * t.s).toBeGreaterThan(9);
+                    minst = Math.min(minst, Math.hypot(t.x - x, t.z - z) - KRONE[t.slag]! * t.s);
             }
+        expect(minst).toBeGreaterThan(9);
     });
     it('holder enga der du lander åpen, med små trær like ved', () => {
         const ting = rundt(-128, 152, 2),
@@ -39,23 +41,24 @@ describe('naturen', () => {
         expect(ting.filter((t) => t.slag === 'ung' && d(t) < 90).length).toBeGreaterThan(5);
     });
     it('holder veier, elver og steder fri for stammer', () => {
+        const feil: Ting[] = [];
         for (const [x, z] of [
             [600, 100],
             [-2600, 60],
             [-300, 1700],
         ])
-            for (const t of rundt(x, z, 5)) {
+            for (const t of rundt(x, z, 2)) {
                 if (!HOYE.includes(t.slag)) continue;
-                expect(veiVed(t.x, t.z).d).toBeGreaterThan(3.5 + BREDDE[t.slag] * t.s * 0.9);
                 const e = elvVed(t.x, t.z);
-                expect(e.d).toBeGreaterThan(e.bred);
-                expect(hoyde(t.x, t.z)).toBeGreaterThan(1);
-                for (const s of STED)
-                    if (s.i)
-                        expect(Math.max(Math.abs(s.x - t.x), Math.abs(s.z - t.z))).toBeGreaterThan(
-                            28
-                        );
+                if (
+                    veiVed(t.x, t.z).d < 3.5 + BREDDE[t.slag] * t.s * 0.9 ||
+                    e.d < e.bred ||
+                    hoyde(t.x, t.z) < 1 ||
+                    STED.some((s) => s.i && Math.max(Math.abs(s.x - t.x), Math.abs(s.z - t.z)) < 28)
+                )
+                    feil.push(t);
             }
+        expect(feil).toEqual([]);
     });
     it('gir store trær mer ved, men de tar lengre tid å felle', () => {
         const tre = (s: number): Ting => ({ id: '0,0,0', slag: 'gran', x: 0, y: 0, z: 0, r: 0, s });

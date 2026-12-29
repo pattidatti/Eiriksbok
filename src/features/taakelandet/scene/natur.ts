@@ -2,7 +2,7 @@
 // og flate bilder av de samme trærne i det fjerne. Hver rute regnes ut én gang.
 
 import * as T from 'three';
-import { BYRADIUS, bakke, elvVed, hoyde, veiVed, landIPunkt } from '../regler/kart';
+import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, landIPunkt } from '../regler/kart';
 import {
     BREDDE,
     KRONE,
@@ -238,7 +238,10 @@ const utgave = (t: Ting, tall: number) => {
             if (w[1] > 0.4 && tall < 0.075) return GRUPPE.gadd[0] + (tall < 0.04 ? 0 : 1);
             return en('gran', LETT.paa ? [0, 1] : [0, 1, 2]);
         case 'furu':
-            return w[2] > 0.45 ? en('kystfuru') : en('furu');
+            // På kanten av stupet har vinden bøyd dem, som ute ved havet.
+            return w[2] > 0.45 || Math.hypot(t.x - UTKIKKEN.x, t.z - UTKIKKEN.z) < 40
+                ? en('kystfuru')
+                : en('furu');
         case 'ung':
             if (w[1] > 0.45) return en('ung', [2, 2, 1, 0]);
             return w[3] > 0.4
@@ -369,6 +372,9 @@ class Fotograf {
     ta(i: number, deler: { g: T.BufferGeometry; x: number; s: number }[], host: boolean) {
         const { tegner, maal, scene, kamera, celle } = this,
             kant = felles.kantlys.value.clone(),
+            // Tåke og nattlys skal ikke bli med på bildet. De legges på når bildet tegnes.
+            dis = felles.lavtaake.value.x,
+            natt = felles.natt.value,
             for_ = tegner.getRenderTarget(),
             klar = tegner.getClearColor(new T.Color()),
             alfa = tegner.getClearAlpha(),
@@ -394,6 +400,8 @@ class Fotograf {
         this.hoyder[i] = hoy;
         this.former.value[i].set((ut * 2) / hoy, host ? 1 : 0, 0);
         felles.kantlys.value.setRGB(0, 0, 0);
+        felles.lavtaake.value.x = 0;
+        felles.natt.value = 0;
         tegner.shadowMap.enabled = false;
         tegner.setRenderTarget(maal);
         tegner.setClearColor(0x33502f, 0);
@@ -418,6 +426,8 @@ class Fotograf {
             m.dispose();
         }
         felles.kantlys.value.copy(kant);
+        felles.lavtaake.value.x = dis;
+        felles.natt.value = natt;
         tegner.setRenderTarget(for_);
         tegner.setClearColor(klar, alfa);
         tegner.autoClear = auto;

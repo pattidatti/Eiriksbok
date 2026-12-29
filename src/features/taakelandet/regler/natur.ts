@@ -95,6 +95,8 @@ export const KRONE: Partial<Record<Vekst, number>> = {
 };
 /** Steder med en fast kjempe: den første store eika en ny elev ser når den lander på enga. */
 const FASTE: [number, number, number][] = [[-198, 178, 1.05]];
+/** Gamle, vindbøyde furuer på kanten av stupet. De rammer inn det aller første bildet av landet. */
+const FASTTRE: [Vekst, number, number, number][] = [['furu', 11, 312, 1.2]];
 /** Veien gjennom lufta fra stupet til enga. Der skal ingen fly inn i et tre. */
 const FLYVEI: [number, number][] = [
     [26, 322],
@@ -386,6 +388,8 @@ export const lagRute = (i: number, j: number): Ting[] => {
         }
     const kjempe = kjempeI(i, j);
     if (kjempe) legg('gammel', ...kjempe);
+    for (const [slag, x, z, s] of FASTTRE)
+        if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j) legg(slag, x, z, s);
     // Leirtaket ved elva, og mindre leirhull langs resten av elvebredden.
     if (
         LEIRTAKET.x >= x0 &&
