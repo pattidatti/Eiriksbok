@@ -4,16 +4,14 @@ import { CoverCard } from '../components/ui/CoverCard';
 import { PageTitle, Section } from '../components/ui/Headings';
 import { PictureCard, PICTURE_GRID } from '../components/ui/PictureCard';
 import {
+    ADVENTURE,
     BIG_GAMES,
-    COMMANDER,
     MERCHANT,
     MORE_GAMES,
     QUICK_GAMES,
     WORLD_GAMES,
 } from '../data/games';
 import type { PracticeItem } from '../data/practice';
-import { gradFor } from '../features/feltherren/grader';
-import { lesStjerner } from '../features/feltherren/lagring';
 import { aarstall } from '../games/nettverk/verden/kalender';
 import { sisteVerden } from '../games/nettverk/verden/lagring';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -34,14 +32,10 @@ const quick: PracticeItem[] = QUICK_GAMES.flatMap((id) => {
     };
 });
 
-/** Leser hvor langt eleven er kommet i de to storspillene. */
+/** Leser hvor langt eleven er kommet i Kjøpmannen. */
 function readProgress() {
     const world = sisteVerden();
-    const rank = gradFor(lesStjerner());
-    return {
-        world: world && `Du er i året ${aarstall(world.t.tid)}`,
-        rank: rank.har > 0 ? `Graden din: ${rank.navn}` : undefined,
-    };
+    return world && `Du er i året ${aarstall(world.t.tid)}`;
 }
 
 function Cards({ items }: { items: PracticeItem[] }) {
@@ -63,7 +57,7 @@ function Cards({ items }: { items: PracticeItem[] }) {
 
 export function GamesPage() {
     usePageTitle('Spill');
-    const [progress] = useState(readProgress);
+    const [year] = useState(readProgress);
     return (
         <div className="flex flex-col gap-10 pt-4 pb-18 lg:gap-13 lg:pt-6">
             <div className="flex flex-col gap-5 lg:gap-6">
@@ -71,14 +65,10 @@ export function GamesPage() {
                 <div className="grid gap-5 lg:grid-cols-2">
                     <CoverCard
                         {...MERCHANT}
-                        status={progress.world}
-                        action={progress.world ? 'Fortsett' : 'Spill'}
+                        status={year}
+                        action={year ? 'Fortsett' : 'Spill'}
                     />
-                    <CoverCard
-                        {...COMMANDER}
-                        status={progress.rank}
-                        action={progress.rank ? 'Fortsett' : 'Spill'}
-                    />
+                    <CoverCard {...ADVENTURE} status="Under arbeid" action="Spill" />
                 </div>
             </div>
             <Section title="Spill du kan holde på med lenge">
