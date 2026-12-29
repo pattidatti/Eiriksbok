@@ -318,6 +318,8 @@ export class Oya {
             b.l.gest = null;
             this.boble = null;
         }
+        // Navnet på et nytt sted står der replikken kommer. Da venter læreren litt.
+        if (this.s.tavle.s.sted) return;
         const n = this.ko.shift();
         if (!n) return;
         const [hvem, tekst, gest = 'prate', mot] = n,
@@ -1358,7 +1360,7 @@ export class Oya {
         gjor(s.sp, 'stang');
         s.vendMot(this.laerer('nils').f);
         // Den er ikke din, og du tar den ikke på deg. Da holder det med navnet og litt gnister.
-        s.tavle.nyttSted('Fiskestang', 'Du låner den av Nils', 'fisk');
+        s.tavle.nyttSted('Fiskestang', 'Du låner den av Nils', 'tegn:stang');
         lyd('seier', 0.7);
         s.effekter.sprut(s.jeg.x, s.jeg.y + 1.3, s.jeg.z, 14, ['#ffcf4a', '#fff2b0'], {
             fart: 3.4,

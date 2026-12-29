@@ -38,7 +38,7 @@ export const SIER: Record<string, Linje[]> = {
         ['runa', 'Flett en sekk av sivet på benken.', 'peke', 'benk'],
     ],
     fisk: [
-        ['nils', 'Sulten? Lån stanga mi.', 'prate'],
+        ['nils', 'Havet tok kreftene dine. Lån stanga mi!', 'prate'],
         ['nils', 'Dra når duppen går under!', 'peke', 'dupp'],
     ],
     mat: [['nils', 'For en fin fisk! Stek den på bålet.', 'peke', 'baal']],

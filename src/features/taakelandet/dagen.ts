@@ -435,7 +435,7 @@ export class Dagen {
         )
             return {
                 tekst: 'Sov ved bålet',
-                gjor: () => this.sov('God morgen', 'Bålet er brent ned, og sola er oppe', 60),
+                gjor: () => this.sov('God morgen', 'Bålet varmet deg hele natta', 60),
             };
         return null;
     }

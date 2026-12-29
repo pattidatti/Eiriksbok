@@ -101,6 +101,8 @@ export type Stand = {
     vink: Vink | null;
     /** Det slagknappen vil treffe. */
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
+    /** Det hånda plukker nå. */
+    haand: Tingen;
     /** Koden som henter figuren til en annen maskin. */
     kode: string;
     /** Lista med ting du kan rope, er åpen. */
@@ -130,6 +132,7 @@ export class Tavle {
         bygger: null,
         vink: null,
         slaar: 'vaapen',
+        haand: 'urt',
         rop: false,
         kode: '',
         flyr: '',

@@ -17,6 +17,7 @@ import {
     type Trinn,
     type Utstyr,
     type Xp,
+    TING,
 } from './ting';
 
 /** `mistet` er sekken fra et fall. Resten er ting det ikke var plass til. */
@@ -282,8 +283,16 @@ export type Skjermting =
     | 'slag'
     | 'rull';
 export const harFaatt = (s: Spiller, d: Skjermting) => {
-    if (!paaOya(s)) return true;
     const g = s.gjort;
+    // To av fanene i sekken er tomme til du har noe å legge i dem.
+    if (d === 'samling')
+        return !paaOya(s) && Object.keys(g).some((k) => g[k] && k.startsWith('skatt:'));
+    if (d === 'belte')
+        return (
+            !paaOya(s) &&
+            (!!g.hule || [...s.sekk, ...s.bank].some((p) => p && TING[p.t].slag === 'krukke'))
+        );
+    if (!paaOya(s)) return true;
     if (d === 'sekk') return !!g.plukk || s.sekk.some((p) => p);
     // Livet viser vi når det er noe å gjøre med det: like før du får mat.
     if (d === 'liv') return !!g['lagd:sekk1'];

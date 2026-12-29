@@ -123,6 +123,7 @@ const tegnAlle = async () => {
     for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
     const d = figurdeler();
     await ta('klaer0', d.kropp, '#d2553d');
+    await ta('tegn:stang', d.stang, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
     for (let i = 1; i <= 5; i++)
         await ta(`sal${i}`, salform('hest', i as Trinn, 1), '#c8503a', 0, 0.9, 0.12);
     await ta('tegn:rev', rideform('rev', 0.6), '#ffffff', 0, 0.8);

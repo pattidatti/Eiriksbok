@@ -3070,7 +3070,10 @@ export class Spill {
                 ? 'hakke'
                 : 'vaapen';
         const t = this.hentbar();
-        return t ? HENT[t.slag]!.redskap : 'vaapen';
+        if (!t) return 'vaapen';
+        const h = HENT[t.slag]!;
+        if (h.redskap === 'hand') this.tavle.sett({ haand: h.ut[0][0] });
+        return h.redskap;
     }
     /** Åpningen du nettopp kom ut av. Verken knappen eller føttene skal sende deg rett inn igjen. */
     private komUt: { x: number; z: number; tid: number } | null = null;
