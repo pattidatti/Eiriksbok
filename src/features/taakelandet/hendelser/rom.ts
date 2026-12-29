@@ -39,6 +39,8 @@ export type Spilling = {
     steg(dt: number): boolean | void;
     tegn?(): void;
     bruk?(): Bruk;
+    /** Rydder det scenen har laget selv, også når den blir avbrutt. */
+    slutt?(): void;
     /** Der blikket skal dras, til målingene og til dem som vil vite hvor noe skjer. */
     sted?: () => { x: number; z: number };
 };

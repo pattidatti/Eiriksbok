@@ -11,6 +11,7 @@
     text-align: center;
     text-shadow: none;
     white-space: normal;
+    text-wrap: balance;
     width: max-content;
     box-shadow: 0 3px 0 #2a184033;
 }

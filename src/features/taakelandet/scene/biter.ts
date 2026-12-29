@@ -4,9 +4,10 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import { BITSLAG, biterRundt, type Bit, type Bitslag } from '../regler/biter';
 import { bakke, vannflate } from '../regler/kart';
+import type { Baal } from '../hendelser/rom';
 import { gjor, maksLiv } from '../regler/spiller';
 import { lagTilfeldig } from '../regler/tall';
-import type { Tingen } from '../regler/ting';
+import { antall, ta, type Tingen } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { villyd } from '../villyd';
 import { felles } from './bygg';
@@ -44,8 +45,12 @@ const SKATT: Record<Bitslag, Skatt> = {
     oksestubbe: { kobber: [0, 0], ting: [['tre', 5]], xp: 8 },
     snare:      { kobber: [2, 4], xp: 10 },
     alter:      { kobber: [0, 0], xp: 10 },
+    baalplass:  { kobber: [0, 0], xp: 4 },
     lossekk:    { kobber: [3, 7], ting: [['krukke', 1]], xp: 6 },
 };
+
+/** Så mye ved et bål koster. */
+const VED = 2;
 
 export class Biter {
     private s: Spill;
@@ -57,6 +62,9 @@ export class Biter {
     private ros: { b: Bit; t: number } | null = null;
     private mumler = 0;
     private bier: { x: number; z: number; t: number; stikk: number } | null = null;
+    /** Bålplassene, og hvor lenge de du har tent, brenner. */
+    private brenner = new Map<string, number>();
+    private plasser = new Map<string, Baal>();
     /** Viser vei til et sted du ikke har funnet. */
     visVei: (x: number, y: number, z: number) => string | null = () => null;
     constructor(s: Spill, ting: Rekvisitter) {
@@ -96,6 +104,11 @@ export class Biter {
             this.finn();
         }
         if (this.ros && (this.ros.t += dt) > 3) this.ros = null;
+        for (const [id, t] of this.brenner)
+            if (t < s.naa) {
+                this.brenner.delete(id);
+                this.tatt.delete(id);
+            }
         this.mumler -= dt;
         for (const b of this.naere) {
             if (this.tatt.has(b.id)) continue;
@@ -127,7 +140,48 @@ export class Biter {
             if (d < 1.6 && s.sp.liv > 12) s.skadet(2, q.x, q.z, 0);
         }
     }
+    /** Bål du kan tenne selv. De brenner i fem minutter og koster to ved. */
+    private tenn(b: Bit) {
+        const { s } = this,
+            y = bakke(b.x, b.z);
+        if (antall(s.sp.sekk, 'tre') < VED) {
+            lyd('nei');
+            s.tavle.si(`Du trenger ${VED} tre for å få fyr.`, 'vanlig');
+            return;
+        }
+        ta(s.sp.sekk, 'tre', VED);
+        this.brenner.set(b.id, s.naa + 300);
+        this.tatt.set(b.id, s.naa);
+        lyd('brann', 0.8);
+        s.effekter.sprut(b.x, y + 0.4, b.z, 26, ['#ffb63c', '#ff7a2e'], {
+            fart: 2.4,
+            opp: 6,
+            s: 0.17,
+            g: 1,
+            liv: 1.4,
+            glo: true,
+        });
+        s.gaXp('koke', 4);
+        if (gjor(s.sp, 'tentbaal') === 1) s.tavle.si('Ulvene holder seg unna lyset.', 'god');
+        s.tavle.endret();
+    }
+    /** Bålplassene i nærheten, også de som er sluknet. */
+    get baal(): Baal[] {
+        return this.naere
+            .filter((b) => b.slag === 'baalplass')
+            .map((b) => {
+                let p = this.plasser.get(b.id);
+                if (!p)
+                    this.plasser.set(
+                        b.id,
+                        (p = { x: b.x, y: bakke(b.x, b.z), z: b.z, s: 1.05, brenner: false })
+                    );
+                p.brenner = this.brenner.has(b.id);
+                return p;
+            });
+    }
     private ta(b: Bit) {
+        if (b.slag === 'baalplass') return this.tenn(b);
         const { s } = this,
             q = SKATT[b.slag],
             r = lagTilfeldig(b.fro),
@@ -228,6 +282,8 @@ export class Biter {
                 y = bakke(b.x, b.z);
             // Det du plukket med deg, er borte.
             if (tatt && (b.slag === 'lossekk' || b.slag === 'flaske')) continue;
+            // Bålene tegnes av lederen, sammen med de andre.
+            if (b.slag === 'baalplass') continue;
             const mot = Math.atan2(j.x - b.x, j.z - b.z),
                 // Fugleskremselet følger deg med blikket når du ikke ser.
                 r = b.slag === 'skremsel' && d < 16 ? mot : b.r,

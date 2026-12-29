@@ -19,7 +19,7 @@ import type { Rekvisitter } from '../scene/rekvisitter';
 import { fritt } from '../scene/ri';
 import type { Bruk, Spill } from '../spill';
 import type { Kjemper } from '../scene/kjemper';
-import { Rom, type Spilling } from './rom';
+import { Rom, type Baal, type Spilling } from './rom';
 import { DYRESCENER } from './dyrene';
 import { FOLKESCENER } from './folkene';
 import { MONSTERSCENER } from './monstrene';
@@ -203,6 +203,7 @@ export class Leder {
     }
     private avslutt(opplevd: boolean) {
         const n = this.naa!;
+        n.spill.slutt?.();
         n.rom.slipp();
         this.rester.push(n.rom);
         this.naa = null;
@@ -235,24 +236,46 @@ export class Leder {
             this.sist = { x: p.x, z: p.z, r: d };
             // Overtar tjeneren monstrene midt i en scene, er den over.
             const brutt = !!k.monstre && !!s.nett?.styrt,
-                gikk = d > 105 || (rom.tid > 75 && rom.naermest > 26) || rom.tid > 300;
+                gikk =
+                    d > 105 ||
+                    (rom.tid > 12 && d > 68 && rom.naermest < 34) ||
+                    (rom.tid > 75 && rom.naermest > 26) ||
+                    rom.tid > 300;
             if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
         } else {
             const k = this.regissor.steg(dt, this.situasjon(), ute);
             if (k && !this.spill(k.id)) this.regissor.ikkePlass(k);
         }
         // Bålene varmer, og de små monstrene holder seg unna lyset.
-        s.fiender.lys = [
-            ...this.alleBaal().map((b) => ({ x: b.x, z: b.z, r: 6.4 * b.s })),
-            ...this.ekstraLys.map((b) => ({ x: b.x, z: b.z, r: 6.4 })),
-        ];
+        s.fiender.lys = [...this.alleBaal().map((b) => ({ x: b.x, z: b.z, r: LYSRING * b.s }))];
+        // Ved et bål får du kreftene tilbake.
+        if (
+            s.fiender.fare < 0.2 &&
+            s.fiender.lys.some((b) => Math.hypot(b.x - s.jeg.x, b.z - s.jeg.z) < b.r)
+        )
+            s.sp.liv = Math.max(s.sp.liv, Math.min(maksLiv(s.sp), s.sp.liv + dt * 5));
     }
-    /** Bål som ikke hører til en scene: de du har tent selv. */
-    ekstraLys: { x: number; z: number }[] = [];
+    /** Bål som ikke hører til en scene: de langs veien, og de du har tent selv. */
+    faste: () => Baal[] = () => [];
     private alleBaal() {
-        return [...(this.naa ? [this.naa.rom] : []), ...this.rester].flatMap((r) =>
-            r.baal.filter((b) => b.brenner)
-        );
+        return [
+            ...(this.naa ? [this.naa.rom] : []).flatMap((r) => r.baal),
+            ...this.rester.flatMap((r) => r.baal),
+            ...this.faste(),
+        ].filter((b) => b.brenner);
+    }
+    private tegnBaal(b: Baal, t: number) {
+        const { s } = this;
+        this.ting.legg('baal', b.x, b.y, b.z, 0, b.s);
+        this.roykfra(b.x, b.y + 0.9, b.z, b.brenner ? 1 : 0.55, t);
+        if (!b.brenner) {
+            this.glo.legg(b.x, b.y + 0.25, b.z, 0.9, GLO, 0.35 + 0.12 * Math.sin(t * 2), {
+                glo: 1,
+            });
+            return;
+        }
+        s.effekter.ildsted(b.x, b.y + 0.3, b.z, b.s);
+        this.baal.push(new Ildsted(b.x, b.y + 0.7, b.z, b.s, 0.5));
     }
     bruk(): Bruk {
         return this.naa?.spill.bruk?.() ?? null;
@@ -268,19 +291,9 @@ export class Leder {
             for (const q of r.ting)
                 if (q.vis > 0.01)
                     this.ting.legg(q.navn, q.x, q.y, q.z, q.r, q.s * q.vis, q.rx, q.rz, q.farge);
-            for (const b of r.baal) {
-                this.ting.legg('baal', b.x, b.y, b.z, 0, b.s);
-                this.roykfra(b.x, b.y + 0.9, b.z, b.brenner ? 1 : 0.55, t);
-                if (!b.brenner) {
-                    this.glo.legg(b.x, b.y + 0.25, b.z, 0.9, GLO, 0.35 + 0.12 * Math.sin(t * 2), {
-                        glo: 1,
-                    });
-                    continue;
-                }
-                s.effekter.ildsted(b.x, b.y + 0.3, b.z, b.s);
-                this.baal.push(new Ildsted(b.x, b.y + 0.7, b.z, b.s, 0.5));
-            }
+            for (const b of r.baal) this.tegnBaal(b, t);
         }
+        for (const b of this.faste()) this.tegnBaal(b, t);
         this.naa?.spill.tegn?.();
         s.villmark.ekstra();
         this.glo.ferdig();
@@ -333,5 +346,7 @@ export class Leder {
         this.royk.dispose();
     }
 }
+/** Så langt fra et bål de små monstrene holder seg, i meter. */
+const LYSRING = 6.4;
 const GLO = new T.Color('#ff7a2e'),
     GULL = new T.Color('#ffd98a');

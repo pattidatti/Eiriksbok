@@ -110,7 +110,6 @@ const baalet: Scene['lag'] = (r) => {
             const d = r.naer();
             if (b.brenner && d < 5) {
                 lenge += dt;
-                s.sp.liv = Math.min(maksLiv(s.sp), s.sp.liv + dt * 6);
             }
             if (b.brenner && kommer && !eier && lenge > 5 && !tatt) {
                 eier = r.person('noen', ex, ez, v + Math.PI);
@@ -342,10 +341,11 @@ const kramkaren: Scene['lag'] = (r) => {
         a = r.r + Math.PI,
         f = r.person('marked', r.x, r.z, a);
     f.gjor = 'sitte';
+    r.legg('benk', r.x, r.z, { r: a + 1.57 });
     r.legg('teppe', r.x + Math.sin(a) * 1.5, r.z + Math.cos(a) * 1.5, { r: a });
     r.legg('lanterne', r.x + Math.cos(a) * 1.2, r.z - Math.sin(a) * 1.2, { s: 1.5 });
     r.legg('sekk', r.x - Math.cos(a) * 1.3, r.z + Math.sin(a) * 1.3, { r: 1.2, s: 1.2 });
-    const b = r.tenn(...r.ved(1.6, 2.6), 0.75);
+    r.tenn(...r.ved(1.6, 2.6), 0.75);
     let trukket = 0,
         hilst = false,
         sang = 1;
@@ -360,7 +360,6 @@ const kramkaren: Scene['lag'] = (r) => {
                 hilst = true;
                 r.si(f, 'Trekk en lapp! Den første er gratis.', 3.6, 1.9);
             }
-            if (r.naer(b.x, b.z) < 5) s.sp.liv = Math.min(maksLiv(s.sp), s.sp.liv + dt * 6);
             return trukket >= 4 && r.naer() > 30;
         },
         bruk: () => {
@@ -394,7 +393,7 @@ const vandreren: Scene['lag'] = (r) => {
     const s = r.s,
         f = r.person('vert', r.x, r.z, r.r + Math.PI);
     f.gjor = 'sitte';
-    r.legg('stokk', ...r.ved(0.8, 0.6), { r: r.r + 1.57, s: 0.62 });
+    r.legg('benk', r.x, r.z, { r: r.r + 1.57 });
     r.legg('lossekk', ...r.ved(-0.3, 1.7));
     let t = -1,
         hilst = false;

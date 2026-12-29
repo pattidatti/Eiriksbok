@@ -4,6 +4,8 @@
 //   regler/regissor.ts, regler/scener.ts  hendelseslederen: når noe skjer, og hva slags øyeblikk
 //   hendelser/                            scenene, og rommet de spilles i
 //   regler/biter.ts, scene/biter.ts       små funn tett i tett
+//   scene/smaadyr.ts                      frosker, ekorn, pinnsvin og ryper
+//   regler/veifolk.ts, scene/veifolk.ts   de som jobber langs veien, og bålene deres om natta
 //   villyd.ts                             lydene, laget i nettleseren
 //
 // Sammen med andre: de store går etter klokka i verden, så alle ser dem på samme sted uten at noe sendes.
@@ -18,6 +20,8 @@ import { felles } from './scene/bygg';
 import type { Ildsted } from './scene/ild';
 import { Kjemper } from './scene/kjemper';
 import { Rekvisitter } from './scene/rekvisitter';
+import { Smaadyr } from './scene/smaadyr';
+import { Veifolk } from './scene/veifolk';
 import type { Bruk, Spill } from './spill';
 import { Leder } from './hendelser/leder';
 import { glemSverm } from './hendelser/dyrene';
@@ -29,6 +33,8 @@ export class Villmark {
     readonly kjemper: Kjemper;
     readonly leder: Leder;
     readonly biter: Biter;
+    readonly smaadyr: Smaadyr;
+    readonly veifolk: Veifolk;
     private ting: Rekvisitter;
     private s: Spill;
     /** Lyset som flyr foran deg mot noe du ikke har funnet. */
@@ -40,6 +46,9 @@ export class Villmark {
         this.kjemper = new Kjemper(s);
         this.leder = new Leder(s, this.ting, this.kjemper);
         this.biter = new Biter(s, this.ting);
+        this.smaadyr = new Smaadyr(s);
+        this.veifolk = new Veifolk(s);
+        this.leder.faste = () => [...this.veifolk.baal, ...this.biter.baal];
         this.biter.visVei = this.leder.visVei = (x, y, z) => this.visVei(x, y, z);
         this.kjemper.letter = (x, y, z, n) => s.funn.dyr.letterFra(x, y, z, n);
     }
@@ -56,7 +65,11 @@ export class Villmark {
     steg(dt: number) {
         this.kjemper.steg(dt);
         this.leder.steg(dt);
-        if (!this.s.hule) this.biter.steg(dt);
+        if (!this.s.hule) {
+            this.biter.steg(dt);
+            this.smaadyr.steg(dt);
+            this.veifolk.steg(dt);
+        }
         const v = this.veilys,
             j = this.s.jeg;
         if (!v) return;
@@ -73,7 +86,7 @@ export class Villmark {
         if (d < 12 || v.t > 150 || a > 90 || this.s.hule) this.veilys = null;
     }
     bruk(): Bruk {
-        return this.s.hule ? null : (this.leder.bruk() ?? this.biter.bruk());
+        return this.s.hule ? null : (this.leder.bruk() ?? this.biter.bruk() ?? this.veifolk.bruk());
     }
     /** Bålene som scenene har tent, til lampene i spillet. */
     get baal(): Ildsted[] {
@@ -81,6 +94,7 @@ export class Villmark {
     }
     tegn() {
         this.kjemper.tegn();
+        this.smaadyr.tegn();
         this.ting.tom();
         this.leder.tegn();
         this.ting.ferdig();
@@ -88,12 +102,14 @@ export class Villmark {
     dispose() {
         this.kjemper.dispose();
         this.leder.dispose();
+        this.smaadyr.dispose();
         this.ting.dispose();
         glemSverm();
     }
     /** Lagt oppå scenene mens lederen tegner, så alt lyser i ett kall. */
     ekstra() {
         this.biter.tegn(this.leder.glo);
+        this.veifolk.tegn(this.ting, this.leder.glo);
         const v = this.veilys,
             t = felles.tid.value;
         if (!v) return;

@@ -21,7 +21,8 @@ export type Bitslag =
     | 'oksestubbe'
     | 'snare'
     | 'alter'
-    | 'lossekk';
+    | 'lossekk'
+    | 'baalplass';
 type Info = {
     navn: string;
     /** Det som står på knappen. Uten tekst skjer det av seg selv når du kommer nær. */
@@ -50,6 +51,7 @@ export const BITSLAG: Record<Bitslag, Info> = {
     oksestubbe: { navn: 'En øks i en stubbe',     tekst: 'Dra løs øksa',        rad: 1.2, vekt: 0.9, land: ['dal', 'skog', 'kyst'] },
     snare:      { navn: 'En snare',               tekst: 'Slipp kaninen fri',   rad: 0.8, vekt: 0.8, land: ['dal', 'skog'] },
     alter:      { navn: 'Et lite alter',          tekst: 'Tenn lysene',         rad: 1,   vekt: 0.8 },
+    baalplass:  { navn: 'En gammel bålplass',     tekst: 'Tenn bålet',          rad: 1.1, vekt: 1.1 },
     lossekk:    { navn: 'En glemt sekk',          tekst: 'Åpne sekken',         rad: 0.5, vekt: 0.9 },
 };
 export type Bit = { id: string; slag: Bitslag; x: number; z: number; r: number; fro: number };

@@ -11,7 +11,7 @@ export const KORT: Kort[] = [
     { id: 'treet',      stemning: 'lokkende',  tid: 'alltid',   vekt: 1,   hvile: 600 },
     { id: 'baalet',     stemning: 'lokkende',  tid: 'alltid',   vekt: 1.1, hvile: 500 },
     { id: 'kraakene',   stemning: 'lokkende',  tid: 'dag',      vekt: 1.1, hvile: 500 },
-    { id: 'ungen',      stemning: 'lokkende',  tid: 'alltid',   vekt: 1,   hvile: 900, utetid: 200 },
+    { id: 'ungen',      stemning: 'lokkende',  tid: 'alltid',   vekt: 0.6, hvile: 1200, utetid: 200, monstre: true },
     { id: 'tyvene',     stemning: 'lokkende',  tid: 'alltid',   vekt: 1.1, hvile: 600, utetid: 260, monstre: true },
     { id: 'sporene',    stemning: 'lokkende',  tid: 'alltid',   vekt: 1,   hvile: 700, utetid: 300, monstre: true },
     { id: 'lyktetog',   stemning: 'lokkende',  tid: 'natt',     vekt: 1.5, hvile: 700 },
@@ -25,7 +25,7 @@ export const KORT: Kort[] = [
     { id: 'sauetroll',  stemning: 'kamp',      tid: 'alltid',   vekt: 1,   hvile: 700, utetid: 500, monstre: true },
     { id: 'krigen',     stemning: 'kamp',      tid: 'alltid',   vekt: 0.9, hvile: 600, utetid: 420, monstre: true, vei: 'borte' },
     // Belønning: flaks, og folk som er snille.
-    { id: 'skattetusse', stemning: 'belonning', tid: 'alltid',  vekt: 1.1, hvile: 500, utetid: 150 },
+    { id: 'skattetusse', stemning: 'belonning', tid: 'alltid',  vekt: 1.1, hvile: 500, utetid: 150, monstre: true },
     { id: 'kramkaren',  stemning: 'belonning', tid: 'alltid',   vekt: 1,   hvile: 700 },
     { id: 'vandreren',  stemning: 'belonning', tid: 'dag',      vekt: 1,   hvile: 700 },
 ];

@@ -112,19 +112,55 @@ const FORMER = {
                 4,
                 5
             );
-        for (let i = 0; i < 6; i++)
-            kule(
-                b,
-                0.6,
-                ['#3f7d3c', '#a4cc54'],
-                -3.2 + i * 0.95,
-                1.2 + (i % 2) * 0.3,
-                (i % 2 ? 1 : -1) * 1.35,
-                i,
-                i,
-                0,
-                [1, 0.8, 1]
+        // Greinene er fulle av løv. Hvert blad er en liten flat rute, så krona ser lett ut.
+        const blad = new T.OctahedronGeometry(1, 0);
+        for (let i = 0; i < 84; i++) {
+            const g = i % 6,
+                u = Math.sin(i * 12.9) * 0.5 + 0.5,
+                a = i * 2.39996,
+                r = 0.25 + 0.62 * Math.sqrt(((i * 7) % 84) / 84);
+            b.mal(
+                blad.clone(),
+                () => toner('#2f6b30', '#a6d052', 0.15 + u * 0.75),
+                -3.3 + g * 0.95 + Math.cos(a) * r,
+                1.15 + (g % 2) * 0.35 + Math.sin(a * 1.7) * r * 0.6,
+                (g % 2 ? 1 : -1) * 1.3 + Math.sin(a) * r,
+                a,
+                a * 1.3,
+                u * 2,
+                [0.3, 0.05, 0.19]
             );
+        }
+    },
+    /** En stokk å sitte på, flat på toppen. */
+    benk: (b: MykBygg) => {
+        b.mal(
+            new T.CylinderGeometry(0.25, 0.27, 1.9, 9, 2),
+            (x, y, z) => toner('#5b3a28', '#8a6244', 0.5 + 0.5 * Math.sin(x * 14 + z * 17 + y * 2)),
+            0,
+            0.2,
+            0,
+            1.571,
+            0,
+            0
+        );
+        for (const s of [-1, 1]) {
+            b.ror(0.21, 0.22, 0.04, 9, '#f0d2a0', 0, 0.2, s * 0.95, 1.571, 0, 0);
+            b.ror(0.11, 0.12, 0.05, 8, '#d9b078', 0, 0.2, s * 0.955, 1.571, 0, 0);
+        }
+        b.kule(0.1, '#7fae48', 0.1, 0.42, -0.4, 0, 0, 0, [1, 0.35, 1.8], 1);
+    },
+    /** Ved i en stabel, med en påle i hver ende. */
+    vedstabel: (b: MykBygg) => {
+        for (let r = 0; r < 4; r++)
+            for (let k = 0; k < 6 - (r % 2); k++) {
+                const x = (k - (5 - (r % 2)) / 2) * 0.33,
+                    y = 0.17 + r * 0.29,
+                    v = 0.02 * Math.sin(k * 5 + r * 3);
+                b.ror(0.16, 0.16, 0.86, 7, k % 2 ? TRE : '#8a5d3c', x, y, v, 1.571, 0, 0);
+                b.ror(0.135, 0.135, 0.03, 7, '#efcf9c', x, y, v + 0.44, 1.571, 0, 0);
+            }
+        for (const s of [-1, 1]) b.ror(0.06, 0.07, 1.5, 6, TREM, s * 1.1, 0.75, 0, 0, 0, s * -0.05);
     },
     gevir: (b: MykBygg) => {
         for (const s of [-1, 1]) {

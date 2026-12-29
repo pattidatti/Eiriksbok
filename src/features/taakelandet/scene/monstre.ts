@@ -7,7 +7,7 @@ import { bland, jevn, klem } from '../regler/tall';
 import { felles, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
 import { Myk } from './myk';
-import { synes } from './syn';
+import { syn, synes } from './syn';
 
 const base = new T.Matrix4(),
     lok = new T.Matrix4(),
@@ -175,11 +175,14 @@ export class Flokk {
         if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
         for (const e of [-x, x]) {
             P.set(e, y, z).applyMatrix4(m);
+            // Langt unna i mørket er øynene det eneste du ser. Derfor krymper de ikke som resten.
+            const fjern =
+                1 + klem((Math.hypot(P.x - syn.x, P.z - syn.z) - 9) / 16, 0, 3) * felles.natt.value;
             this.blikk.legg(
                 P.x,
                 P.y,
                 P.z,
-                r * s * (1 + varsel * 0.7),
+                r * s * (1 + varsel * 0.7) * fjern,
                 F2.copy(farge).lerp(VARSEL, varsel),
                 styrke
             );

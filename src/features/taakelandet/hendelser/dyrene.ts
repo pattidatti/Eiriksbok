@@ -189,7 +189,7 @@ const fuglform = () => {
 let sverm: Mange | null = null;
 /** Tusen stærer som former seg som røyk på himmelen. */
 const staerene: Scene['lag'] = (r) => {
-    const n = r.s.hoy ? 420 : 150,
+    const n = r.s.hoy ? 900 : 220,
         u = lagTilfeldig(9),
         m = (sverm ??= new Mange(
             r.s.ute,
@@ -218,10 +218,11 @@ const staerene: Scene['lag'] = (r) => {
                 const [x, , z] = sentrum(r.tid);
                 r.lyd('vinger', x, z, 0.3, 90);
             }
-            if (r.tid < 46) return false;
+            return r.tid > 46;
+        },
+        slutt() {
             m.tom();
             m.ferdig();
-            return true;
         },
         tegn() {
             const t = r.tid,
@@ -241,7 +242,7 @@ const staerene: Scene['lag'] = (r) => {
                     y + (1 - inn) * 30,
                     z,
                     a + 1.57,
-                    0.36,
+                    0.42,
                     0,
                     Math.sin(t * 17 + f.a * 9) * 0.7
                 );

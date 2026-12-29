@@ -70,7 +70,10 @@ const ART: Record<Dyreslag, Art> = {
     orn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     sommerfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     fisk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
-    // Reven styres av rev.ts, og de to store av stunder.ts. De bruker ikke tallene.
+    // Reven styres av rev.ts, de tre små av smaadyr.ts, og de to store av stunder.ts.
+    frosk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    ekorn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    pinnsvin: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     rev: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     stormfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     hval: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
@@ -78,26 +81,27 @@ const ART: Record<Dyreslag, Art> = {
 /** Hvem som bor hvor, og hvor mange de er. Rekkefølgen er sjansen. */
 const HJEMME: Record<Land, [sjanse: number, slag: Dyreslag, fra: number, til: number][]> = {
     dal: [
-        [0.3, 'fugl', 5, 9],
-        [0.26, 'kanin', 2, 4],
-        [0.2, 'hind', 3, 5],
+        [0.28, 'fugl', 6, 11],
+        [0.24, 'kanin', 2, 5],
+        [0.36, 'hind', 5, 9],
     ],
     skog: [
-        [0.34, 'hind', 3, 5],
+        [0.4, 'hind', 4, 7],
         [0.26, 'kanin', 2, 4],
-        [0.2, 'fugl', 4, 7],
+        [0.24, 'fugl', 5, 8],
     ],
     kyst: [
         [0.4, 'fugl', 5, 9],
         [0.4, 'krabbe', 3, 6],
     ],
     fjell: [
-        [0.5, 'geit', 2, 5],
-        [0.15, 'fugl', 3, 6],
+        [0.6, 'geit', 3, 7],
+        [0.2, 'fugl', 3, 6],
     ],
     ild: [[0.3, 'fugl', 4, 7]],
     taake: [
-        [0.28, 'kanin', 2, 4],
+        [0.3, 'hind', 3, 6],
+        [0.24, 'kanin', 2, 4],
         [0.25, 'fugl', 4, 8],
     ],
 };
@@ -319,10 +323,10 @@ export class Dyrene {
                 if (natt && slag === 'fugl') continue;
                 if (slag === 'krabbe' && bakke(px, pz) > 5) continue;
                 const n = fra + Math.floor(u() * (til - fra + 1));
-                if (this.dyr.length + n > (this.hoy ? 38 : 21)) continue;
+                if (this.dyr.length + n > (this.hoy ? 52 : 22)) continue;
                 for (let k = 0; k < n; k++) {
                     const v = u() * TAU,
-                        d = 1 + u() * (slag === 'hind' ? 7 : 4),
+                        d = 1 + u() * (slag === 'hind' ? 11 : 4),
                         dx = px + Math.sin(v) * d,
                         dz = pz + Math.cos(v) * d;
                     if (!this.kanStaa(dx, dz, slag === 'geit' ? 2.6 : 1)) continue;
@@ -334,7 +338,7 @@ export class Dyrene {
                         slag === 'fugl' ? 4 : 10
                     );
                     if (w.slag === 'hjort') w.s = 1.14;
-                    else if (slag === 'hind' && k > 2) w.s = 0.62;
+                    else if (slag === 'hind' && k % 3 === 2) w.s = 0.62;
                     if (slag === 'fugl') {
                         w.farge = FUGLER[land][Math.floor(rutetall(i, j, 7) * FUGLER[land].length)];
                         w.s = land === 'kyst' ? 1.7 : land === 'ild' ? 1.5 : 1.15;
