@@ -16,7 +16,7 @@ import {
     rekkevidde,
     stoff,
 } from './bygg';
-import { bakkefarge } from './land';
+import { BLOMST, bakkefarge, blomstefarge, blomsterfelt } from './land';
 import * as mod from './vekster';
 
 type Rute = {
@@ -591,10 +591,7 @@ export class Natur {
             bc: number[] = [],
             smaa: Partial<Record<Smaa, number[]>> = {},
             f = [0, 0, 0],
-            w = new Float32Array(6),
-            BL = ['#fff6f2', '#ffcf55', '#c9a4ff', '#ff8fa8', '#8fc4ff', '#ff7a5a'].map(
-                (q) => new T.Color(q)
-            );
+            w = new Float32Array(6);
         const X0 = i * GRUTE,
             Z0 = j * GRUTE,
             lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number) => {
@@ -614,6 +611,7 @@ export class Natur {
             const v = veiVed(x, z, V1);
             if (v.d < (v.bred < 2 ? 2 : 3.3)) continue;
             const e = elvVed(x, z, V1);
+            const hoyKvalitet = this.gressRadius > 2;
             const elveD = Math.min(e.d - e.bred, tjernVed(x, z, TJ).d);
             if (elveD < 1.2) continue;
             const fx = (x - X0) / D + 0.5,
@@ -636,8 +634,15 @@ export class Natur {
                 eng = stoy(x / 21, z / 21),
                 y = bakke(x, z);
             // Ranker henger utfor stupene.
-            if (k > 45 && k < 150 && br > 1.15 && h > 2 && w[3] + w[4] < 0.5 && eng > -0.4)
-                lite('ranke', x, y + 0.2, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
+            if (
+                k > 45 &&
+                k < (hoyKvalitet ? 190 : 110) &&
+                br > 1.5 &&
+                h > 2 &&
+                w[3] + w[4] < 0.5 &&
+                eng > -0.4
+            )
+                lite('ranke', x, y + 0.1, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
             // Småvekster: hver landsdel har sine egne.
             if (k < 46 && br < 0.85) {
                 const st = 0.75 + tilf * 0.6;
@@ -665,9 +670,12 @@ export class Natur {
                     else if (k < 36) lite('smaastein', x, y, z, st * 1.3, ar);
                 } else {
                     if (k < 2) lite('smaastein', x, y, z, st, ar);
-                    else if (k < 8 && eng < -0.25) lite('bregne', x, y, z, st * 0.9, ar);
+                    else if (k < 12 && eng < -0.25) lite('bregne', x, y, z, st * 0.9, ar);
+                    else if (k === 18 && tilf < 0.07) lite('stokk', x, y, z, 0.8 + tilf * 4, ar);
+                    else if (k < 34 && k > 18 && stoy(x / 30 + 7, z / 30 + 50) > 0.3)
+                        lite('kveke', x, y, z, st, ar);
                     else if (k < 16 && w[2] > 0.5) lite('kveke', x, y, z, st, ar);
-                    else if (k === 17 && eng > 0.2) lite('busk', x, y - 0.1, z, st, ar);
+                    else if (k === 17 && eng > 0.05) lite('busk', x, y - 0.1, z, st, ar);
                 }
             }
             const tett = w[0] + w[1] * 0.75 + w[2] * 0.6 + w[3] * 0.4 + w[5] * 0.5;
@@ -678,23 +686,13 @@ export class Natur {
             N.set(-gx, 1, -gz).normalize();
             Q.setFromUnitVectors(OPP, N).multiply(Q2.setFromAxisAngle(OPP, ar));
             M.compose(P.set(x, y, z), Q, S.setScalar(s));
-            const felt = stoy(x / 17 + 90, z / 17),
+            const felt = blomsterfelt(x, z),
                 blom =
                     w[0] + w[2] + w[1] * 0.5 > 0.5 &&
                     (felt > 0.3 ? k % 3 === 0 : felt > 0.05 ? k % 23 === 0 : false);
             if (blom) {
                 b.push(...M.elements);
-                const g =
-                    BL[
-                        Math.floor(
-                            rutetall(
-                                Math.floor(x / 26 + eng),
-                                Math.floor(z / 26),
-                                4 + (k % 5 === 0 ? 1 : 0)
-                            ) * 6
-                        )
-                    ];
-                bc.push(g.r, g.g, g.b);
+                bc.push(...BLOMST[blomstefarge(x, z, eng, k % 5 === 0 ? 1 : 0)]);
             } else {
                 m.push(...M.elements);
                 c.push(f[0], f[1], f[2]);

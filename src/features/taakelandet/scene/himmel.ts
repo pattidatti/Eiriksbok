@@ -38,14 +38,14 @@ const STEMNING: Stemning[] = [
     { t: 21,   sol: '#a9bcff', styrke: 1.15, opp: '#8898e8', ned: '#434072', fyll: 1.45, topp: '#151a4e', dis: '#3d4488', varm: '#7a70b8', natt: 1, lav: 0.0018 },
     { t: 24,   sol: '#a9c4ff', styrke: 1.25, opp: '#829ce8', ned: '#3f3f70', fyll: 1.45, topp: '#0e1440', dis: '#334684', varm: '#6a78c4', natt: 1, lav: 0.0016 },
 ];
-/** Lufta i hver landsdel: farge, hvor mye den slår inn, hvor mye tettere disen er, og ekstra lav tåke. */
-const LUFT: [string, number, number, number][] = [
-    ['#cfe3f7', 0, 1, 0],
-    ['#a8cfae', 0.24, 1.5, 0.0012],
-    ['#cfeaf2', 0.12, 0.9, 0],
-    ['#dbe6ff', 0.2, 1, 0],
-    ['#c9805f', 0.5, 2.1, 0.0008],
-    ['#8a72cc', 0.72, 4.2, 0.0105],
+/** Lufta i hver landsdel: farge, hvor mye den slår inn, hvor mye tettere disen er, ekstra lav tåke, og lyset i skyggene. */
+const LUFT: [string, number, number, number, number][] = [
+    ['#cfe3f7', 0, 1, 0, 1.12],
+    ['#a8cfae', 0.24, 1.5, 0.0012, 1.42],
+    ['#cfeaf2', 0.12, 0.9, 0, 1.1],
+    ['#dbe6ff', 0.2, 1, 0, 1.1],
+    ['#cc7048', 0.62, 2.1, 0.0008, 1.65],
+    ['#8a72cc', 0.72, 4.2, 0.0105, 1.15],
 ];
 const A = new T.Color(),
     B = new T.Color(),
@@ -71,8 +71,8 @@ export class Himmel {
     private horisont = new T.Color();
     private varm = new T.Color();
     /** Lufta akkurat her, jevnet ut så den ikke hopper ved en grense. */
-    private luft = { r: 0, g: 0, b: 0, mye: 0, tett: 1, lav: 0, x: 1e9, z: 1e9, vent: 0 };
-    private luftmal = { r: 0, g: 0, b: 0, mye: 0, tett: 1, lav: 0 };
+    private luft = { r: 0, g: 0, b: 0, mye: 0, tett: 1, lav: 0, lys: 1, x: 1e9, z: 1e9, vent: 0 };
+    private luftmal = { r: 0, g: 0, b: 0, mye: 0, tett: 1, lav: 0, lys: 1 };
 
     constructor(scene: T.Scene, skygge: number) {
         scene.fog = this.dis;
@@ -137,9 +137,9 @@ export class Himmel {
   // Stjernene, og et belte der de står tettere.
   vec3 g = floor(d * 170.); float tilf = h(g), belte = exp(-pow(dot(d, normalize(vec3(.55, .42, -.62))), 2.) * 9.);
   float sky = texture2D(stoyT, d.xz * .7 + d.y * .4).r;
-  float st = step(1. - .0022 - belte * .005, tilf) * smoothstep(.0, .22, y);
+  float st = step(1. - .0026 - belte * .006, tilf) * smoothstep(.0, .22, y) * smoothstep(.5, .12, length(fract(d * 170.) - .5));
   float stor = step(.55, h(g + 7.));
-  f += st * natt * (.35 + .65 * stor) * (.6 + .4 * sin(tid * 1.7 + tilf * 9000.)) * mix(vec3(.75, .86, 1.), vec3(1., .9, .78), h(g + 3.));
+  f += st * natt * natt * (.5 + .9 * stor) * (.6 + .4 * sin(tid * 1.7 + tilf * 9000.)) * mix(vec3(.75, .86, 1.), vec3(1., .9, .78), h(g + 3.));
   f += belte * smoothstep(.3, .8, sky) * vec3(.2, .2, .36) * natt * smoothstep(0., .3, y);
   // Nordlyset henger som gardiner over fjellene i nord.
   float nord = smoothstep(.1, -.55, d.z);
@@ -151,7 +151,7 @@ export class Himmel {
     float bolge = texture2D(stoyT, vec2(a * 1.6 + fi * .4 + n * .5, tid * .006)).g;
     lys += smoothstep(0., .035, y - fot) * exp(-max(0., y - fot) * (6.5 + 4. * bolge)) * (.35 + .95 * bolge) * (1. - fi * .35);
    }
-   f += mix(vec3(.12, .95, .55), vec3(.5, .35, .95), clamp((y - .24) * 2.4, 0., 1.)) * lys * nord * natt * .55;
+   f += mix(vec3(.12, .95, .55), vec3(.5, .35, .95), clamp((y - .24) * 2.4, 0., 1.)) * lys * nord * natt * natt * .55;
   }
   f = mix(f, vec3(.96, .97, 1.) * (.78 + .3 * krater), m * natt);
   f += vec3(.55, .65, 1.) * pow(mot, 60.) * natt * .22;
@@ -239,11 +239,11 @@ export class Himmel {
             l.vent = 0.3;
             landIPunkt(x, z, W);
             let sum = 0;
-            m.r = m.g = m.b = m.mye = m.lav = 0;
+            m.r = m.g = m.b = m.mye = m.lav = m.lys = 0;
             m.tett = 0;
             for (let i = 0; i < 6; i++) sum += W[i];
             sum = Math.max(sum, 0.001);
-            LUFT.forEach(([f, mye, tett, lav], i) => {
+            LUFT.forEach(([f, mye, tett, lav, lys], i) => {
                 const k = W[i] / sum;
                 A.set(f);
                 m.r += A.r * k;
@@ -252,10 +252,12 @@ export class Himmel {
                 m.mye += mye * k;
                 m.tett += tett * k;
                 m.lav += lav * k;
+                m.lys += lys * k;
             });
         }
         const t = hopp ? 1 : Math.min(1, dt * 0.6);
-        for (const k of ['r', 'g', 'b', 'mye', 'tett', 'lav'] as const) l[k] = bland(l[k], m[k], t);
+        for (const k of ['r', 'g', 'b', 'mye', 'tett', 'lav', 'lys'] as const)
+            l[k] = bland(l[k], m[k], t);
         l.x = x;
         l.z = z;
         return l;
@@ -275,7 +277,7 @@ export class Himmel {
         this.sol.intensity = bland(a.styrke, b.styrke, t) * (1 - u);
         farge(a.opp, b.opp, t, this.fyll.color);
         farge(a.ned, b.ned, t, this.fyll.groundColor);
-        this.fyll.intensity = bland(a.fyll, b.fyll, t);
+        this.fyll.intensity = bland(a.fyll, b.fyll, t) * luft.lys;
         farge(a.topp, b.topp, t, this.topp);
         farge(a.dis, b.dis, t, this.horisont);
         farge(a.varm, b.varm, t, this.varm);
