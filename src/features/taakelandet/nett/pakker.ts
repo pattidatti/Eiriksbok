@@ -17,6 +17,8 @@ export const FLAGG = {
     klatre: 32,
     sveve: 64,
     svom: 128,
+    /** Det vokser blomster i fotsporene. Bitene 8 til 10 er dyret eleven rir på. */
+    blomster: 2048,
 };
 /** Det eleven rir på ligger øverst i det samme tallet. */
 export const RIDBIT = 8;

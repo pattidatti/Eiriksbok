@@ -1,5 +1,6 @@
 // Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen, oppdragene og kartet.
 
+import { kan } from './regler/evner';
 import { naboene } from './regler/naboer';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
@@ -638,7 +639,7 @@ export class Samfunn {
                 tekst: 'Høst urtene',
                 gjor: () => {
                     b.tid = this.w.dag;
-                    for (let k = 0; k < 6; k++)
+                    for (let k = 0; k < (kan(s.sp, 'rikavling') ? 12 : 6); k++)
                         s.slippTing('urt', 1, b.x, gulv(b.x, b.z) + 0.5, b.z);
                     s.gaXp('dyrke', 30);
                     lyd('plukk');
