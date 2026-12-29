@@ -525,7 +525,7 @@ export class Flokk {
                 0,
                 -0.42,
                 0.05,
-                0.45 - lad * 0.35 + slag * 0.2 + sliten * 0.12
+                0.45 - lad * 0.35 + slag * 0.2 + sliten * 0.12 + jevn(dod, land * 0.5, land)
             );
             if (raa) this.glimt(P.set(0, 0, 0.75).applyMatrix4(ut), s, raa);
             this.svisj(
@@ -694,7 +694,7 @@ export class Flokk {
                 0,
                 -1.4,
                 0.05,
-                ro * 0.47 + lad * 0.35 + slag * 0.5 - sliten * 0.04
+                ro * 0.47 + lad * 0.35 + slag * 0.5 - sliten * 0.04 + ligger
             );
             if (raa) this.glimt(P.set(0, 0, 1.8).applyMatrix4(ut), s * (sjef ? 3.4 : 1.9), raa);
             this.svisj(

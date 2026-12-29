@@ -358,7 +358,8 @@ export class Fiender {
                 break;
             case 'slam':
                 if (tung) {
-                    const f = ARTER[k.dyr].rekke * 0.6;
+                    // Et tramp rister rundt hele kjempa. Ellers er det foran, der våpenet lander.
+                    const f = k.dyr === 'kjempe' && k.slag === 1 ? 0 : ARTER[k.dyr].rekke * 0.6;
                     lyd('dunk', v);
                     s.kamera.stot((k.dyr === 'kjempe' ? 0.5 : 0.28) * v);
                     s.knusIs(
