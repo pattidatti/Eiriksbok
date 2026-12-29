@@ -63,6 +63,9 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             const har = (t: Tingen) => antall(s.sp.sekk, t),
                 mangler = 3 - har('barre');
             if (mangler < 1) return benk('smie');
+            // Embla har barrene. Følg henne.
+            const v = s.dagen.vert;
+            if (v) return { x: v.x, z: v.z, y: v.y + 2.8 };
             if (har('kobbermalm') >= mangler * 2) return benk('ovn');
             const k = naermest(
                 [...s.natur.naert(x, z, 90)].filter((q) => q.slag === 'kobber'),
@@ -149,6 +152,8 @@ const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
 export const maaletNaa = (s: Spill) => {
     const m = naaMaal(s.sp);
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
+    if (m?.id === 'sverd' && s.dagen.vert && antall(s.sp.sekk, 'barre') < 3)
+        return { ...m, id: 'embla', tekst: 'Bli med Embla til smia' };
     return m && s.hule && !IHULE.includes(m.sted) ? null : m;
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
@@ -168,16 +173,38 @@ const feilVei = (s: Spill, nokkel: string, p: { x: number; z: number }) => {
     }
     return naer.feil > 0;
 };
+/** Står muren mellom deg og målet, viser pila til porten. */
+const gjennomPorten = (s: Spill, p: { x: number; z: number; y?: number }) => {
+    const { x, z } = s.jeg,
+        her = Math.hypot(x, z),
+        der = Math.hypot(p.x, p.z),
+        ut = her < BYRADIUS - 1 && der > BYRADIUS + 3,
+        inn = her > BYRADIUS + 1 && her < BYRADIUS + 150 && der < BYRADIUS - 3;
+    if ((!ut && !inn) || s.kropp.modus === 'sveve') return p;
+    const R = BYRADIUS + (ut ? 6 : -5);
+    let best = p,
+        kort = 1e9;
+    for (const v of s.by.portene) {
+        const q = { x: Math.sin(v) * R, z: Math.cos(v) * R },
+            l = Math.hypot(q.x - x, q.z - z) + Math.hypot(q.x - p.x, q.z - p.z);
+        if (l < kort) {
+            kort = l;
+            best = q;
+        }
+    }
+    return best;
+};
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
-    if (s.hule) return null;
+    if (s.hule || s.kamera.flyr) return null;
     const m = naaMaal(s.sp),
         opp = s.samfunn.peiling() ?? oppdraget(s),
         nokkel = opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
-    const p = opp ?? (m && punktet(s, m.sted)),
+    const q = opp ?? (m && punktet(s, m.sted)),
+        p = q && gjennomPorten(s, q),
         y = p && 'y' in p ? (p.y as number | undefined) : undefined;
     sist = {
         nokkel,

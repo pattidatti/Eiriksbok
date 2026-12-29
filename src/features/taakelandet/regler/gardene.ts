@@ -20,9 +20,10 @@ export type Gard = {
 };
 // prettier-ignore
 export const GARDER: Gard[] = [
-    { id: 'solbakken', navn: 'Solbakken', x: -432, z: -104, dyr: 'tusse', n: 5, styrke: 0.8, hvem: 'Tussene på Solbakken',
+    // Den første ligger på veien fra byen til Dalgrotta, så turen videre er kort.
+    { id: 'solbakken', navn: 'Solbakken', x: 416, z: 104, dyr: 'tusse', n: 5, styrke: 0.8, hvem: 'Tussene på Solbakken',
       tekst: 'Jag tussene bort fra Solbakken', om: 'De tok gården i går kveld. Folkene gjemmer seg i skogen og venter på deg.', lonn: 60 },
-    { id: 'eikeli', navn: 'Eikeli', x: 416, z: 104, dyr: 'ulv', n: 5, styrke: 1, hvem: 'Ulvene på Eikeli',
+    { id: 'eikeli', navn: 'Eikeli', x: -432, z: -104, dyr: 'ulv', n: 5, styrke: 1, hvem: 'Ulvene på Eikeli',
       tekst: 'Få ulvene vekk fra Eikeli', om: 'Flokken sover i fjøset og har spist opp alle ostene.', lonn: 85 },
     { id: 'furumo', navn: 'Furumo', x: 120, z: -608, dyr: 'troll', n: 2, styrke: 1.1, hvem: 'Trollene på Furumo',
       tekst: 'Kast trollene ut av Furumo', om: 'To troll har flyttet inn. De sier at de skal bli til jul.', lonn: 130 },

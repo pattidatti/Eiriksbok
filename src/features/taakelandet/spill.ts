@@ -5,6 +5,7 @@ import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Dagen } from './dagen';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
+import { Lysene } from './lysene';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
@@ -172,6 +173,7 @@ export class Spill {
     readonly apning: Apning;
     readonly dagen: Dagen;
     readonly gardene: Gardene;
+    readonly lysene: Lysene;
     readonly feiring = new Feiring(this);
     /** Spilles det med fingrene? */
     beroring = false;
@@ -291,6 +293,7 @@ export class Spill {
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
         this.gardene = new Gardene(this);
+        this.lysene = new Lysene(this);
         this.gamleSekker();
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
@@ -1896,6 +1899,7 @@ export class Spill {
         this.villmark.steg(dt);
         this.dagen.steg(dt);
         this.gardene.steg(dt);
+        this.lysene.steg(dt);
         this.feiring.steg(dt0);
         this.skatter.steg(dt0);
         this.nett?.steg(dt0);
@@ -2484,6 +2488,7 @@ export class Spill {
         this.funn.dispose();
         this.munner.dispose();
         this.villmark.dispose();
+        this.lysene.dispose();
         this.folk.dispose();
         this.flokk.dispose();
         this.effekter.dispose();

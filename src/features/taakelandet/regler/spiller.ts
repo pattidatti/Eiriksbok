@@ -159,9 +159,9 @@ export const MAAL: Maal[] = [
     // Dagen etter: ild i hendene, og noe som bor under bakken.
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
     til('trollhule', 'Gå ned i trollhula', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),
-    til('by', 'Gå til byen. Noen venter på deg', 'merke', 'mottatt', 1, 'port'),
+    til('by', 'Gå til byen. Noen venter på deg', 'bygg:port', 'mottatt', 1, 'port'),
     til('sverd', 'Smi ditt første sverd', 'vaapen1', 'lagd:sverd1', 1, 'smie', ['kjempe:dal']),
-    til('tavla', 'Les tavla på torget', 'merke', 'tavlelest', 1, 'tavle', ['oppdrag']),
+    til('tavla', 'Les tavla på torget', 'bygg:banner', 'tavlelest', 1, 'tavle', ['oppdrag']),
     til('gard', 'Jag tussene bort fra Solbakken', 'vaapen1', 'gard:*', 1, 'gard'),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Finn det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),

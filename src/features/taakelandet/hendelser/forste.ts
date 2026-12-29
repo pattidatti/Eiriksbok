@@ -5,6 +5,7 @@ import { BYRADIUS, bakke } from '../regler/kart';
 import type { Kort } from '../regler/regissor';
 import { gjor } from '../regler/spiller';
 import { antall } from '../regler/ting';
+import { finnSti } from '../sti';
 import { lyd } from '../lyd';
 import type { Scene } from './leder';
 
@@ -100,14 +101,13 @@ export const mottaket: Scene = {
             smia = s.by.soner.find((q) => q.slag === 'benk' && q.benk === 'smie')!,
             tavla = s.by.soner.find((q) => q.slag === 'tavle')!,
             f = r.person('smed', r.x, r.z, Math.atan2(r.x, r.z)),
-            p = Math.atan2(r.x, r.z),
             v = Math.atan2(smia.x, smia.z),
-            // Inn gjennom porten, over plassen, og fram til smia fra den siden du kommer fra.
-            vei: [number, number][] = [
-                [Math.sin(p) * (BYRADIUS - 9), Math.cos(p) * (BYRADIUS - 9)],
-                [smia.x - Math.sin(v) * 9, smia.z - Math.cos(v) * 9],
-                [smia.x - Math.cos(v) * 1.8, smia.z + Math.sin(v) * 1.8],
+            // Foran smia, på den siden som vender mot torget.
+            maal: [number, number] = [
+                smia.x - Math.sin(v) * 1.2 - Math.cos(v) * 1.8,
+                smia.z - Math.cos(v) * 1.2 + Math.sin(v) * 1.8,
             ];
+        let vei: [number, number][] = [];
         type Fase = 'vink' | 'snakk' | 'gaa' | 'smi' | 'ferdig';
         let fase: Fase = 'vink',
             t = 0,
@@ -165,7 +165,10 @@ export const mottaket: Scene = {
                             : 'Jeg er Embla. Kom, du skal få noe av meg.',
                         3.2
                     );
-                    if (t > 6) bytt('gaa');
+                    if (t > 6) {
+                        vei = finnSti(s, [f.x, f.z], maal, BYRADIUS + 14) ?? [maal];
+                        bytt('gaa');
+                    }
                     return false;
                 }
                 if (fase === 'gaa') {

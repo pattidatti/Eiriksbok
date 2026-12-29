@@ -156,7 +156,7 @@ export class Gardene {
                     [c.x, c.y, c.z],
                     [g.x + ux * 38, y + 19, g.z + uz * 38],
                     [g.x + ux * 46 + uz * 14, y + 25, g.z + uz * 46 - ux * 14],
-                    [g.x + ux * 40 + uz * 26, y + 16, g.z + uz * 40 - ux * 26],
+                    [g.x + ux * 42 + uz * 22, y + 22, g.z + uz * 42 - ux * 22],
                 ],
                 [
                     [g.x, y + 3, g.z],

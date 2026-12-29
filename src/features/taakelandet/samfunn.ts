@@ -11,7 +11,7 @@ import type { Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { HULER } from './regler/huler';
-import { maksLiv, gjor, naaMaal, niva } from './regler/spiller';
+import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
     BYGG,
     SKJOTEPRIS,
@@ -476,11 +476,15 @@ export class Samfunn {
                       !!v[q.i]
                     : !byen) && Math.hypot(q.x - j.x, q.z - j.z) > 120
         ).map((q) => ({ i: q.i, navn: q.navn, x: q.x, z: q.z }));
-        // Kusken kjører deg også nesten fram til en kjempe du leter etter, eller har slått før.
-        const maal = naaMaal(this.s.sp)?.sted;
+        // Når Haugkallen er slått, kjører kusken deg også nesten fram til de andre kjempene.
+        const g = this.s.sp.gjort;
         for (const h of HULER)
-            if (h.sjef && (h.id === maal || this.s.sp.gjort[`kjempe:${h.id}`]))
+            if (h.sjef && (g['kjempe:dal'] || g[`kjempe:${h.id}`]))
                 steder.push({ i: -1, navn: h.navn, x: h.x, z: h.z });
+        // Det fiolette lyset også. Der er det ingen landsby, men kusken tør nesten helt fram.
+        const taake = STED.find((q) => q.navn === LYSENE[2].sted)!;
+        if (g['kjempe:dal'] && !steder.some((q) => q.i === taake.i))
+            steder.push({ i: taake.i, navn: taake.navn, x: taake.x, z: taake.z });
         return steder.map((q) => ({
             ...q,
             pris:

@@ -83,8 +83,8 @@ export class Kamera {
     /* ---------- speilet ---------- */
     /** Eleven velger klær: kameraet går nær og ser på figuren forfra. */
     speil = false;
-    /** Uten vindu foran, som når du feirer noe: da står figuren midt i bildet. */
-    midt = false;
+    /** Uten vindu foran, som når du feirer noe: da står figuren midt i bildet, sett fra denne kanten. */
+    midt: number | null = null;
     private forfra = 0;
     private seForfra(p: { x: number; y: number; z: number; r: number }, iHule: boolean) {
         const c = this.c,
@@ -93,10 +93,10 @@ export class Kamera {
             fra = c.quaternion.clone(),
             d = hoyt ? 5 : 3.3,
             // Figuren snur seg mot kameraet. Der er det alltid fri sikt, også ved en bod eller en vegg.
-            v = this.vend + Math.PI + 0.12,
+            v = this.midt ?? this.vend + Math.PI + 0.12,
             // Vinduet dekker nederste del på en smal skjerm og høyre del på en bred.
-            ned = hoyt && !this.midt ? 1.05 : 0,
-            ut = hoyt || this.midt ? 0 : 0.62 * Math.min(1.7, c.aspect);
+            ned = hoyt && this.midt === null ? 1.05 : 0,
+            ut = hoyt || this.midt !== null ? 0 : 0.62 * Math.min(1.7, c.aspect);
         const mx = p.x - Math.cos(v) * -ut,
             mz = p.z + Math.sin(v) * -ut;
         c.position.lerp(
@@ -120,7 +120,7 @@ export class Kamera {
     /* ---------- innflygingen ---------- */
     private flukt: { u: number; fart: number; p: T.Vector3[]; mot: T.Vector3[] } | null = null;
     get flyr() {
-        return !!this.flukt;
+        return !!this.flukt || !!this.fram;
     }
     /** Kameraet kommer flygende over landet, og lander bak eleven. Underveis ser det på `mot`, ett punkt
      * etter det andre. */
@@ -162,6 +162,22 @@ export class Kamera {
         c.lookAt(bue([...f.mot, fram], e));
         c.quaternion.slerp(slutt, jevn(u, 0.86, 1));
         if (u >= 1) this.flukt = null;
+    }
+    /** Noe skal vises fram: kameraet står her og ser dit, til du tar det bort. Går mykt inn og ut. */
+    fram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
+    private sistFram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
+    private framme = 0;
+    private visFram(dt: number) {
+        if (this.fram) this.sistFram = this.fram;
+        this.framme = klem(this.framme + dt * (this.fram ? 0.4 : -0.55), 0, 1);
+        const v = this.sistFram;
+        if (!v || !this.framme) return;
+        const e = jevn(this.framme, 0, 1),
+            c = this.c,
+            fra = c.quaternion.clone();
+        c.position.lerp(v.fra, e);
+        c.lookAt(v.mot);
+        c.quaternion.copy(fra.slerp(c.quaternion, e));
     }
     oppdater(
         dt: number,
@@ -331,8 +347,9 @@ export class Kamera {
             m.z - sz * tett * 0.9
         );
         if (this.flukt) this.flyvei(dt);
+        this.visFram(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
-        if (!this.forfra) this.midt = false;
+        if (!this.forfra) this.midt = null;
         if (this.forfra) this.seForfra(p, !!hule);
         if (this.rist > 0.002) {
             const t = na * 43,
