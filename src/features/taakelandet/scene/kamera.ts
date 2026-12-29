@@ -57,7 +57,10 @@ export class Kamera {
     }
     hopp() {
         this.start = true;
+        this.vippet = false;
     }
+    /** Eleven har valgt selv hvor høyt kameraet skal se. */
+    private vippet = false;
     private senk = 0;
     /* ---------- speilet ---------- */
     /** Eleven velger klær: kameraet går nær og ser på figuren forfra. */
@@ -138,21 +141,24 @@ export class Kamera {
         p: { x: number; y: number; z: number; r: number; fart: number },
         vegger: Vegg[],
         hule: ((x: number, z: number) => number) | null,
-        modus: Modus = 'gaa'
+        modus: Modus = 'gaa',
+        /** Musa og tastene styrer. Da bestemmer eleven, og front.ts svinger kameraet inn bak ryggen. */
+        selv = false
     ) {
         const na = performance.now() / 1000;
-        this.vend -= s.blikk.x * 0.0052;
+        if (Math.abs(s.blikk.y) > 1) this.vippet = true;
         this.vipp = klem(this.vipp + s.blikk.y * 0.0042, hule ? 0.35 : -0.12, 1.25);
         this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
-        s.blikk.x = s.blikk.y = s.blikk.zoom = 0;
+        s.blikk.y = s.blikk.zoom = 0;
         // Følg etter når eleven løper og ikke har rørt blikket på en stund.
         const svever = modus === 'sveve',
             klatrer = modus === 'klatre';
         if ((p.fart > 0.3 || svever || klatrer) && na - s.sistDratt > (klatrer ? 0.6 : 1.1)) {
             const d = vinkel(this.vend, p.r);
-            if (Math.abs(d) < 2.5 || svever)
+            if ((!selv || klatrer) && (Math.abs(d) < 2.5 || svever))
                 this.vend += d * Math.min(1, dt * 1.25 * (0.35 + Math.abs(Math.sin(d))));
-            if (!hule && !this.bygger)
+            // Har du vippet kameraet med musa, blir det slik til du klatrer eller svever.
+            if (!hule && !this.bygger && !(selv && this.vippet && !svever && !klatrer))
                 this.vipp = bland(
                     this.vipp,
                     svever ? 0.36 : klatrer ? 0.02 : 0.27,

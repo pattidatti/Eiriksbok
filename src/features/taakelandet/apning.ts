@@ -210,7 +210,7 @@ export class Apning {
         lyd('seier', 0.8);
         if (k.hva === 'vinge') {
             gjor(sp, 'vinge');
-            s.tavle.nyttSted('Glidevinge', 'Hopp ut fra stupet, og hopp en gang til i lufta');
+            s.tavle.nyttSted('Glidevinge', 'Hopp ut fra stupet, og trykk på hopp i lufta');
         } else {
             sp.skjote = true;
             gjor(sp, 'skjote');
