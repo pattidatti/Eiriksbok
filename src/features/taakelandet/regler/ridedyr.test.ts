@@ -25,6 +25,7 @@ import {
     type Ridedyrid,
 } from './ridedyr';
 import { funnRundt } from './funn';
+import { REIR, reirI } from './reir';
 import { nySpiller } from './spiller';
 import { MAKSNIVA, SEKKENE, TING, legg, type Trinn } from './ting';
 
@@ -133,6 +134,14 @@ describe('ridedyrene', () => {
             const naer = Math.min(...STED.map((q) => Math.hypot(q.x - t.x, q.z - t.z)));
             expect(naer, id).toBeLessThan(800);
             expect(funnRundt(t.x, t.z, 35), id).toEqual([]);
+            // Ingen monstre bor rett ved siden av.
+            const i = Math.round(t.x / REIR),
+                j = Math.round(t.z / REIR);
+            for (let a = i - 2; a <= i + 2; a++)
+                for (let b = j - 2; b <= j + 2; b++) {
+                    const r = reirI(a, b);
+                    if (r) expect(Math.hypot(r.x - t.x, r.z - t.z), id).toBeGreaterThan(60);
+                }
         }
     });
     it('blir litt raskere for hvert steg, og aldri for raske', () => {
