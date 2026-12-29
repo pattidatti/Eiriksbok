@@ -507,7 +507,8 @@ export class Samfunn {
         if (this.kanSettes) return null;
         const { x, z } = this.s.jeg,
             m = this.letesist;
-        if (Math.hypot(m.x - x, m.z - z) < 9 && m.n === this.alleTeiger.length) return m.p;
+        // Letingen tar tid når mange bor her. Pila kan peke på samme tomt mens du går dit.
+        if (Math.hypot(m.x - x, m.z - z) < 50 && m.n === this.alleTeiger.length) return m.p;
         this.letesist = { x, z, n: this.alleTeiger.length, p: null };
         for (let d = 10; d < 500 && !this.letesist.p; d += 9)
             for (let a = 0; a < 6.28; a += 9 / d) {

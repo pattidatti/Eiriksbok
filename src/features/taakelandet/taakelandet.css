@@ -14,7 +14,7 @@
     overflow: hidden;
     background: var(--natt);
     color: var(--flote);
-    font-size: clamp(13px, 0.45vw + 9px, 17px);
+    font-size: clamp(13px, 0.45vw + 9px, 22px);
     line-height: 1.35;
     user-select: none;
     -webkit-user-select: none;
