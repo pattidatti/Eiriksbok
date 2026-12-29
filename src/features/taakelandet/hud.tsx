@@ -379,7 +379,7 @@ export const Hud = ({
             {t.bruk && !t.vindu && !t.bygger && (
                 <button
                     type="button"
-                    className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(t.bruk) ? 'puls' : ''}`}
+                    className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(t.bruk) || (s.nett?.spor && t.bruk === svar(s.nett.spor.navn)) ? 'puls' : ''}`}
                     onClick={() => s.trykk('bruk')}
                 >
                     {!beroring && <kbd>E</kbd>}
@@ -431,22 +431,26 @@ export const Hud = ({
     );
 };
 
-/** De du går sammen med, og de som vil bli med. */
+const svar = (navn: string) => `Slå følge med ${navn}`;
+/** De du går sammen med, og de som vil bli med. Står svaret alt på bruk-knappen, holder det der. */
 const Folge = ({ s, beroring }: { s: Spill; beroring: boolean }) => {
     const n = s.nett!,
         andre = n.folge.filter(([id]) => id !== n.id);
     return (
         <div className="taake-folge">
             {!n.oppe && <span className="borte">Du er alene akkurat nå</span>}
-            {andre.map(([id, navn]) => (
-                <span key={id}>{navn}</span>
-            ))}
-            {n.spor && (
+            {n.spor && !s.tavle.s.bruk.startsWith(svar(n.spor.navn)) && (
                 <button type="button" onClick={() => s.trykk('folge')}>
                     {!beroring && <kbd>G</kbd>}
-                    Slå følge med {n.spor.navn}
+                    {svar(n.spor.navn)}
                 </button>
             )}
+            {andre.map(([id, navn]) => (
+                <span key={id} className="navn">
+                    {navn}
+                </span>
+            ))}
+            {andre.length > 3 && <span className="flere">og {andre.length - 2} til</span>}
         </div>
     );
 };

@@ -2721,3 +2721,21 @@
     width: 100%;
     margin-bottom: 0.7em;
 }
+.taake-folge .flere {
+    display: none;
+}
+/* På en liggende telefon ligger knappene rett under. Da får bare to navn plass. */
+@media (max-height: 480px) {
+    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
+        display: none;
+    }
+    .taake-folge .flere {
+        display: block;
+    }
+}
+/* På en smal telefon står målet i veien for spørsmålet. */
+@media (max-width: 480px) {
+    .taake-folge:has(button) {
+        top: 9em;
+    }
+}
