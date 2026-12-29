@@ -6,11 +6,15 @@ import { skattNr, type Paa } from '../regler/skatter';
 import { felles, folkestoff, kvalitet, type Bygg } from './bygg';
 import { GROV } from './former';
 import { Myk } from './myk';
+import { BYGGDELER } from './stasbygg';
 import { HATTDELER, froTil } from './stashatter';
 import { KAPPEDELER, SLAKK } from './staskapper';
 import { TINGDELER } from './stasting';
 
-const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER } satisfies Record<string, () => Bygg>;
+const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER, ...BYGGDELER } satisfies Record<
+    string,
+    () => Bygg
+>;
 /** Deler som finnes i venstre utgave: samme form, sett i speil. */
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
 export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
@@ -63,7 +67,7 @@ export const stasform = (k: Stasdel, grov: boolean): T.BufferGeometry => {
 
 /** Stoffet til folk, med tøy som blafrer. Hver figur er i sin egen takt. */
 export const stasstoff = () => {
-    const m = folkestoff({ side: T.DoubleSide }),
+    const m = folkestoff({ side: T.DoubleSide }, 0.18),
         vanlig = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         vanlig.call(m, s, r);
@@ -90,6 +94,8 @@ export const stasstoff = () => {
 
 /** Så mange deler kan vises samtidig, og så mange hjørner det er plass til før bufferet må vokse. */
 const MAKS = 400,
+    /** Så mange millisekunder brukes på nye former før resten må vente til neste bilde. */
+    BYGGETID = 5,
     PLASS = 36000,
     M = new T.Matrix4(),
     G = new T.Matrix4(),
@@ -145,6 +151,7 @@ const MIDTEN: Record<string, [ned: number, fram: number, str: number, rx: number
     sekk: [0.32, -0.3, 1.1, 0],
     vaapen: [0, 0.25, 0.95, -1.25],
     hilsen: [0, 0, 1.2, 0],
+    bygg: [0.7, 0, 0.36, 0],
 };
 /** Hvor følget vil være: til siden, opp og fram, i meter. */
 const PLASSEN: Record<string, [number, number, number]> = {
@@ -175,8 +182,13 @@ export class Stas {
     private til: T.Object3D;
     private glod: Myk | null = null;
     private plass = PLASS;
-    constructor(til: T.Object3D) {
+    /** Tida som er brukt på å bygge nye former i dette bildet. */
+    private brukt = 0;
+    /** Til stillbilder: bygg alt med en gang. */
+    private straks: boolean;
+    constructor(til: T.Object3D, straks = false) {
         this.til = til;
+        this.straks = straks;
         this.m = new T.BatchedMesh(MAKS, PLASS, 0, stasstoff());
         this.m.frustumCulled = false;
         this.m.perObjectFrustumCulled = false;
@@ -206,10 +218,21 @@ export class Stas {
     tom() {
         this.forrige = this.n;
         this.n = 0;
+        this.brukt = 0;
         this.glod?.tom();
     }
     legg(k: Stasdel, m: T.Matrix4, grov = false) {
         if (this.n >= MAKS) return;
+        if (!this.nr.has(k + (grov ? '-' : '+'))) {
+            // Kommer en hel klasse gående med hver sin hatt, bygges hattene over flere bilder.
+            if (this.brukt > BYGGETID) {
+                if (!grov && this.nr.has(k + '-')) this.legg(k, m, true);
+                return;
+            }
+            const start = this.straks ? 0 : performance.now();
+            this.formen(k, grov);
+            if (start) this.brukt += performance.now() - start;
+        }
         const g = this.formen(k, grov),
             i = this.n++;
         this.m.setGeometryIdAt(i, g);
@@ -321,6 +344,7 @@ export class Stas {
             }
             case 'lyskrone':
                 fast('lyskrone');
+                this.skinn(0.95, '#ffb04a', 0.42 + sin(t * 13 + l.fro) * 0.04, 0.72, h);
                 return del(
                     'flammer',
                     0,
@@ -377,9 +401,17 @@ export class Stas {
                 fast('snohetta');
                 return del('skykrans', 0, 0.68, -0.01, 0.08, t * 0.12);
             case 'krystall':
+                this.skinn(0.8, '#6fa8ff', 0.3 + sin(t * 1.7 + l.fro) * 0.06, 0.68, h);
                 return fast('krystallkrone');
-            case 'fyr':
+            case 'fyr': {
+                // Et ekte fyr blinker: lenge mørkt, så ett sterkt glimt.
+                const blink = Math.max(0, sin(t * 1.5 + l.fro)) ** 10;
+                this.skinn(0.55 + blink * 1.5, '#ffe29a', 0.35 + blink * 0.5, 1.2, h);
                 return fast('fyrhatt');
+            }
+            case 'gevir':
+                for (const s of [-1, 1]) this.skinn(0.6, '#8ff0d2', 0.26, 0.95, h, s * 0.4);
+                return fast('gevir');
             case 'ulv':
                 return fast('ulvehette');
             case 'trollskog':
@@ -388,7 +420,6 @@ export class Stas {
             case 'fluesopp':
             case 'drake':
             case 'hjelm':
-            case 'gevir':
                 return fast(id);
         }
     }
@@ -467,11 +498,11 @@ export class Stas {
                 return del('holme', 0, duv, 0, sin(t + u) * 0.05, t * 0.15, sin(t * 0.8) * 0.05);
             case 'lykt':
                 del('lykt', 0, duv, 0, -Math.min(0.5, fart * 0.09), 0, sin(t * 1.9 + u) * 0.1);
-                return this.skinn(0.62, '#ffbf66', 0.34, duv - 0.02);
+                return this.skinn(1, '#ffb04a', 0.5, duv - 0.02);
             case 'blaalys':
                 staa(-Math.min(0.6, fart * 0.1), sin(t * 2.3 + u) * 0.12, 1, 1 + sin(t * 9) * 0.05);
                 del('blaalys', 0, duv, 0);
-                return this.skinn(0.6, '#4f94f5', 0.4, 0.05);
+                return this.skinn(0.85, '#4f94f5', 0.45, 0.05);
             case 'skyunge':
                 del('skyunge', 0, duv, 0, 0, sin(t * 0.6 + u) * 0.3);
                 for (let i = 0; !grov && i < 5; i++) {
@@ -558,15 +589,17 @@ export class Stas {
         if (q.spor === 'hatt') return this.hatt(q.id, U, false, liv);
         if (q.spor === 'sekk') return this.sekk(q.id, U, false, { ...liv, fart: 0 });
         if (q.spor === 'hilsen') return this.legg('lur', U);
+        if (q.id in BYGGDELER)
+            return this.legg(q.id as Stasdel, q.id === 'lyktetre' ? U.scale(P.setScalar(0.6)) : U);
         const k = KAPPEDEL[q.id] ?? VINGEDEL[q.id] ?? VAAPENDEL[q.id];
         if (k) this.legg(k, U);
     }
     /** Et mykt skinn rundt det som lyser. Lages først når noen har slikt med seg. */
-    private skinn(r: number, farge: string, a: number, y: number) {
-        this.glod ??= new Myk(this.til, 40, { lys: true, kant: 0 });
-        P.setFromMatrixPosition(G);
-        const lys = a * (0.4 + 0.6 * felles.natt.value);
-        this.glod.legg(P.x, P.y + y, P.z, r, farge, lys, { glo: 1 });
+    private skinn(r: number, farge: string, a: number, y: number, m = G, x = 0) {
+        this.glod ??= new Myk(this.til, 60, { lys: true, kant: 0 });
+        P.set(x, y, 0).applyMatrix4(m);
+        const lys = a * (0.25 + 0.75 * felles.natt.value);
+        this.glod.legg(P.x, P.y, P.z, r, farge, lys, { glo: 1 });
     }
 }
 const klemt = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);

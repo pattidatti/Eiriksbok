@@ -165,6 +165,7 @@ export class Teiger {
                 if (b.t === 'aaker')
                     this.soner.push({ slag: 'teig', x: b.x, z: b.z, r: 2.6, teig: t, nr });
                 if (b.t === 'lykt') this.lykter.push(new T.Vector3(b.x, y + 2.9, b.z));
+                if (b.t === 'lyktetre') this.lykter.push(new T.Vector3(b.x, y + 2.3, b.z));
             });
         }
     }

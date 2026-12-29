@@ -121,7 +121,11 @@ const RADER: Record<Spor, Rad[]> = {
         ['ropHysj', 'Hysj!', 2, 'rise', 'Du sto rett ved Lyktemannen, og han så deg ikke.', 'Snik deg innpå Lyktemannen om natta'],
         ['ropSeier', 'Stedet er vårt!', 2, 'tattsted', 'Monstrene hører det helt til neste dal.', 'Jag monstrene ut av et sted'],
     ],
-    bygg: [],
+    bygg: [
+        ['snorkestein', 'Snorkesteinen', 1, 'samling8', 'Den fant en hage som var myk nok. Nå sover den hos deg.', 'Samle åtte ting'],
+        ['lyktetre', 'Lyktetreet', 2, 'samling20', 'Det tenner en lykt for hvert sted du har funnet.', 'Samle tjue ting'],
+        ['trollkonge', 'Trollkongen', 3, 'samling40', 'Han satt stille én dag for lenge. Krona er ekte.', 'Samle førti ting'],
+    ],
 };
 /** Ting som lyser i mørket, og fargen på lyset. */
 const LYSER: Record<string, string> = {

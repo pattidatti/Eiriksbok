@@ -34,7 +34,10 @@ export type Byggting =
     | 'hylle'
     | 'plante'
     | 'banner'
-    | 'blomster';
+    | 'blomster'
+    | 'snorkestein'
+    | 'lyktetre'
+    | 'trollkonge';
 /** `y` er med når tingen står på et gulv og ikke på bakken. */
 export type Bygd = { t: Byggting; x: number; z: number; r: number; tid?: number; y?: number };
 export type Hvem = 'meg' | 'klan' | 'alle' | 'betaling';
@@ -90,6 +93,9 @@ export const BYGG: Record<Byggting, Byggvare> = {
     blomster:    { navn: 'Blomsterbed', gruppe: 'Ute', om: 'Får sommerfuglene til å komme.', koster: [['urt', 1]], niva: 2, xp: 10, l: 2, b: 1.2, h: 0 },
     aaker:       { navn: 'Urteåker', gruppe: 'Ute', om: 'Gir seks urter hver gang den er moden.', koster: [['tre', 2], ['urt', 3]], niva: 2, xp: 30, l: 4, b: 3, h: 0 },
     plante:      { navn: 'Lite tre', gruppe: 'Ute', om: 'Et tre som aldri blir hogd.', koster: [['urt', 1], ['tre', 1]], niva: 3, xp: 10, l: 1, b: 1, h: 3 },
+    snorkestein: { navn: 'Snorkesteinen', gruppe: 'Ute', om: 'Et lite troll som sover i hagen din.', koster: [], niva: 1, xp: 0, l: 1.9, b: 1.7, h: 1.2, krever: 'skatt:snorkestein' },
+    lyktetre:    { navn: 'Lyktetreet', gruppe: 'Ute', om: 'Lyser opp hagen når det blir mørkt.', koster: [], niva: 1, xp: 0, l: 0.9, b: 0.9, h: 3, krever: 'skatt:lyktetre' },
+    trollkonge:  { navn: 'Trollkongen', gruppe: 'Ute', om: 'Han passer på huset ditt.', koster: [], niva: 1, xp: 0, l: 1.8, b: 1.8, h: 2.2, krever: 'skatt:trollkonge' },
     hytte:       { navn: 'Hytte', gruppe: 'Gammelt', om: '', koster: [['tre', 20], ['stein', 10]], niva: 5, xp: 120, l: 5.6, b: 5, h: 5 },
     hus:         { navn: 'Stort hus', gruppe: 'Gammelt', om: '', koster: [['tre', 35], ['stein', 25], ['leire', 10]], niva: 14, xp: 300, l: 5.6, b: 5.4, h: 7 },
     mur:         { navn: 'Steinmur', gruppe: 'Gammelt', om: '', koster: [['stein', 5]], niva: 7, xp: 24, l: 4, b: 1, h: 3 },

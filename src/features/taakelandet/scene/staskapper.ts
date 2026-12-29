@@ -103,15 +103,24 @@ const pelskrage = (b: Bygg, f: string, f2: string, prikk = '') => {
     }
 };
 
+/** Et punkt litt utenpå tøyet. Uten dette stikker foldene tvers gjennom stjernene. */
+const utenpaa = (p: (u: number, v: number) => V3, u: number, v: number, o: number): V3 => {
+    const a = new T.Vector3(...p(u + 0.02, v)).sub(new T.Vector3(...p(u - 0.02, v))),
+        c = new T.Vector3(...p(u, v + 0.02)).sub(new T.Vector3(...p(u, v - 0.02))),
+        q = new T.Vector3(...p(u, v)),
+        n = a.cross(c).normalize();
+    if (n.x * q.x + n.z * q.z < 0) n.negate();
+    return q.addScaledVector(n, o).toArray();
+};
 const gullkappe = () => {
     const b = ny(),
-        F = ['#e0a92f', '#d1962a', '#edbd4a'];
+        F = ['#f5bd32', '#e9a823', '#ffd254'];
     kappen(b, {}, (u, v) => {
         if (v > 0.9) return '#8e2740';
         if (v > 0.78 && v < 0.89) return Math.floor(u * 40) % 2 ? '#fff0b8' : '#b87a1e';
         // Broderte ruter i gull på gull.
         return (Math.floor(u * 10) + Math.floor(v * 9)) % 4 === 0
-            ? '#ffe08a'
+            ? '#fff0a0'
             : F[Math.floor(u * 20) % 3];
     });
     pelskrage(b, '#fffaf0', '#f3e6d2', '#2a2230');
@@ -142,14 +151,19 @@ const rimkappe = () => {
         );
     }
     for (let i = 0; i < antall(12); i++) {
-        const [x, y, z] = p(0.1 + ((i * 0.618) % 1) * 0.8, 0.25 + ((i * 0.37) % 1) * 0.5);
+        const [x, y, z] = utenpaa(
+            p,
+            0.1 + ((i * 0.618) % 1) * 0.8,
+            0.25 + ((i * 0.37) % 1) * 0.5,
+            0.014
+        );
         for (let q = 0; q < 3; q++)
             b.legg(
                 new T.BoxGeometry(0.007, 0.062, 0.007),
                 '*#ffffff',
-                x * 1.03,
+                x,
                 y,
-                z * 1.03 - 0.008,
+                z,
                 0,
                 Math.atan2(x, z),
                 (q * Math.PI) / 3
@@ -411,10 +425,7 @@ const nattkappe = () => {
                   ? '#252a58'
                   : '#1b2047';
     });
-    const paa = (u: number, v: number): V3 => {
-        const [x, y, z] = p(u, v);
-        return [x * 1.045, y, z * 1.045 - 0.006];
-    };
+    const paa = (u: number, v: number) => utenpaa(p, u, v, 0.017);
     // Karlsvogna, og ellers stjerner i alle størrelser.
     const VOGN: [number, number][] = [
         [0.3, 0.3],

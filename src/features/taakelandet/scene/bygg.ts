@@ -560,8 +560,8 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
     return m;
 };
 /** Folk skjæres først bort helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
-export const folkestoff = (o: T.MeshLambertMaterialParameters = {}) => {
-    const m = stoff(o, 'fast', 0.35);
+export const folkestoff = (o: T.MeshLambertMaterialParameters = {}, struktur = 0.35) => {
+    const m = stoff(o, 'fast', struktur);
     (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '.8' };
     return m;
 };
