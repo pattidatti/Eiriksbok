@@ -97,7 +97,8 @@ export class Nett {
                 'varsel'
             );
         }
-        if (performance.now() - this.paaSiden > 60_000) this.forsok = 0;
+        // Du bytter gjerne app flere ganger på rad. Da skal du ikke vente lenger for hver gang.
+        if (performance.now() - this.paaSiden > 8_000) this.forsok = 0;
         this.s.tavle.si('Du mistet de andre. Prøver igjen.', 'varsel');
         this.igjen();
     }
@@ -108,20 +109,25 @@ export class Nett {
             return document.addEventListener('visibilitychange', () => this.igjen(), {
                 once: true,
             });
-        setTimeout(
-            () => {
-                if (this.slutt) return;
-                const ws = new WebSocket(this.url);
-                ws.onmessage = (e) => {
-                    const l = JSON.parse(e.data as string) as Ut[];
-                    if (l[0][0] === 'hei') this.tilbake(ws);
-                    // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
-                    if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
-                };
-                ws.onclose = () => this.igjen();
-            },
-            Math.min(300, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
+        const prov = () => {
+            clearTimeout(klokke);
+            removeEventListener('online', prov);
+            if (this.slutt || this.oppe) return;
+            const ws = new WebSocket(this.url);
+            ws.onmessage = (e) => {
+                const l = JSON.parse(e.data as string) as Ut[];
+                if (l[0][0] === 'hei') this.tilbake(ws);
+                // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
+                if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
+            };
+            ws.onclose = () => this.igjen();
+        };
+        const klokke = setTimeout(
+            prov,
+            Math.min(60, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
         );
+        // Kommer nettet tilbake, er det ingen grunn til å vente.
+        addEventListener('online', prov);
     }
     private tilbake(ws: WebSocket) {
         this.ws = ws;
