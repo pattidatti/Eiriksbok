@@ -542,30 +542,53 @@ const bergsoyle = (
         z
     );
 };
+const LOVGRONT = ['#5f9440', '#76ab4c', '#8dbd58', '#6a9f45'];
 /** Gress på toppen av en søyle, som henger ujevnt utover kanten. */
 const gresstak = (b: Bygg, x: number, y: number, z: number, r: number, fr: number, n = 24) => {
     const lengde = Math.min(1, 0.35 + r * 0.25);
     b.mal(
         mykt(
-            duk(n, 3, (i, j) => {
+            duk(n, 4, (i, j) => {
                 const q = i % n,
                     a = (q / n) * TAU,
                     kant = 1 + 0.03 * Math.sin(a * 5 + fr),
-                    d = [0, 0.93, 1.04, 1.03][j] * r * kant,
+                    d = [0, 0.55, 0.93, 1.04, 1.03][j] * r * kant,
                     ned =
                         lengde *
-                        [0, 0, 0.13, 0.34 + (q % 2) * 0.26 + 0.14 * Math.sin(a * 4 + fr)][j];
+                        [0, 0, 0, 0.13, 0.34 + (q % 2) * 0.26 + 0.14 * Math.sin(a * 4 + fr)][j];
                 return [Math.sin(a) * d, -ned, Math.cos(a) * d];
             }),
             0.2
         ),
-        (_, q, __, m) => toner('#7ba244', MOSE2, m * 0.9 + (q - y) * 0.6 + 0.2),
+        (u, q, v, m) =>
+            toner(
+                '#739a40',
+                MOSE2,
+                m * 0.75 + (q - y) * 0.6 + 0.22 * Math.sin(u * 1.9 + fr) * Math.cos(v * 2.3)
+            ),
         x,
         y,
         z
     );
+    // Noen tuster, så det ikke ser klippet ut.
+    for (let i = 0; i < Math.round(r * r * 1.7); i++) {
+        const [u, v] = paa(i * 2.4 + fr, r * 0.9 * Math.sqrt(((i * 0.618) % 1) * 0.6 + 0.4));
+        for (let k = 0; k < 4; k++) {
+            const [p, q] = paa(k * 1.7 + i, 0.05 + k * 0.02),
+                h = 0.2 + ((i * 7 + k * 5) % 4) * 0.06;
+            b.legg(
+                new T.ConeGeometry(0.035, h, 3, 1, true).translate(0, h / 2, 0),
+                LOVGRONT[(i + k) % 4],
+                x + u + p,
+                y - 0.02,
+                z + v + q,
+                q * 5,
+                k,
+                -p * 5
+            );
+        }
+    }
 };
-const LOVGRONT = ['#5f9440', '#76ab4c', '#8dbd58', '#6a9f45'];
 /** Et blad med brett på midten. Det henger ned fra festet og vender ut mot `a`. */
 const blad = (b: Bygg, p: P3, a: number, s: number, f: string, ut = 0.35, begge = false) => {
     const o: P3 = [0, 0, 0],
@@ -1353,41 +1376,37 @@ const svevestein = (b: Bygg, ut: Ut) => {
             [x, z] = paa(a, d),
             s = siste ? 2.7 : 1.05 + r() * 0.35;
         y += siste ? 1.15 : 1.08;
-        b.ror(s, s * 0.97, 0.2, 18, MOSE2, x, y - 0.08, z);
-        for (let k = 0; k < 7; k++) {
-            const [u, v] = paa(k * 0.898 + i, s * 0.93);
-            b.kule(
-                0.26 + 0.08 * (k % 3),
-                k % 2 ? MOSE : MOSE2,
-                x + u,
-                y - 0.2 - 0.06 * (k % 2),
-                z + v,
-                0,
-                k,
-                0,
-                [1, 0.72, 1],
-                1
-            );
-        }
+        gresstak(b, x, y + 0.02, z, s * 0.98, i, siste ? 24 : 16);
+        // Berget under er bredest rett under gresset og spisser seg nedover i lag.
+        const lang = s * 0.75 + 1.4 + s * 0.85,
+            kant = siste ? 20 : 13;
         b.mal(
-            berg(i + 9, 2, 0.4, 12),
-            (_, h) => toner(i % 2 ? '#8b7f96' : '#a397a5', '#b0896a', (h - y + 0.75) * 2.2),
+            mykt(
+                duk(kant, siste ? 11 : 8, (p, q) => {
+                    const v = ((p % kant) / kant) * TAU,
+                        ned = q / (siste ? 11 : 8),
+                        k =
+                            (1 - ned) ** 0.62 *
+                            (1 +
+                                0.09 * Math.sin(v * 3 + i * 2 + ned * 4) +
+                                hylle(-ned * lang * 1.7, v * 2, i) * 0.3 * Math.min(1, ned * 6));
+                    return [
+                        Math.sin(v) * s * 0.95 * k,
+                        -0.12 - ned * lang,
+                        Math.cos(v) * s * 0.95 * k,
+                    ];
+                }),
+                0.4
+            ),
+            (_, h) => {
+                const ned = (y - h) / lang;
+                return ned < 0.22
+                    ? toner('#a9825f', i % 2 ? '#93879a' : '#a89ca8', ned * 5)
+                    : toner(i % 2 ? '#93879a' : '#a89ca8', '#665c7a', ned * 1.15 - 0.2);
+            },
             x,
-            y - 0.4 - s * 0.6,
-            z,
-            0,
-            i,
-            0,
-            [s * 0.92, s * 1.05, s * 0.92]
-        );
-        b.mal(
-            new T.ConeGeometry(s * 0.52, s * 1.5, 9),
-            (_, h) => toner('#6f6480', '#a397a5', (h - y + 2 + s) * 0.5),
-            x,
-            y - 1 - s * 1.15,
-            z,
-            Math.PI,
-            i
+            y,
+            z
         );
         b.legg(
             new T.OctahedronGeometry(0.16 + 0.05 * s),
@@ -1402,25 +1421,14 @@ const svevestein = (b: Bygg, ut: Ut) => {
         );
         for (let k = 0; k < 3; k++) {
             const [u, v] = paa(k * 2.1 + i, s * 0.94);
-            stang(
-                b,
-                [x + u, y - 0.2, z + v],
-                [x + u * 1.05, y - 0.9 - r(), z + v * 1.05],
-                0.05,
-                0.015,
-                4,
-                '#6d9a43'
-            );
+            ranke(b, [x + u, y - 0.16, z + v], 0.6 + r(), () => k * 0.31);
         }
-        if (i % 3 === 1) b.kule(0.32, '#8bb552', x + s * 0.5, y + 0.16, z, 0, 0, 0, [1, 0.8, 1], 1);
         plate(ut, x, z, s * 1.02, y + 0.03);
         ut.vegger.push({ x, z, hl: s * 0.8, hb: 1, r: 0, y0: y - 1.6, y1: y - 0.2, rund: true });
     }
     // Øverst står et lite tre.
     stang(b, [-1.4, y, -0.9], [-1.1, y + 1.9, -0.7], 0.16, 0.09, 7, '#8d6a4c');
-    b.kule(0.95, '#e79ab4', -1.1, y + 2.5, -0.7, 0, 0, 0, [1.1, 0.85, 1.1], 2)
-        .kule(0.6, '#f4bccb', -0.5, y + 2.7, -0.2, 0, 1, 0, 1, 1)
-        .kule(0.62, '#d9809f', -1.8, y + 2.3, -0.5, 1, 0, 0, 1, 1);
+    kjerne(b, 'svevestein');
     ut.kiste = [0.6, y + 0.03, 0.3, 0.4];
     const [fx, fz] = paa(5 * 0.78 + Math.PI, 4);
     ut.fro = [fx, 7.4, fz];
@@ -1947,32 +1955,49 @@ const helligsted = (b: Bygg, ut: Ut) => {
     ut.fro = [0, y + 6.3, 0];
 };
 const kilde = (b: Bygg, ut: Ut) => {
-    const KALK = '#f3ead9',
-        KALK2 = '#dfd0ba',
-        r = lagTilfeldig(9);
+    // Kalken har rent over kanten i tusen år og lagt seg i folder, lys øverst og rustrød nederst.
     const kum = (x: number, z: number, rad: number, y: number) => {
-        b.ror(rad, rad * 1.14, y + 2, 20, KALK2, x, y / 2 - 1.12, z);
-        b.legg(new T.TorusGeometry(rad * 0.96, 0.21, 6, 24), KALK, x, y - 0.04, z, 1.5708);
-        // Kalken har rent ned over kanten.
-        for (let i = 0; i < Math.floor(rad * 4); i++) {
-            const a = (i / Math.floor(rad * 4)) * TAU,
-                h = 0.4 + r() * Math.min(1.1, y * 0.7),
-                [u, v] = paa(a, rad * 1.05);
-            b.ror(
-                0.24,
-                0.1,
-                h * 1.5,
-                5,
-                i % 2 ? KALK : KALK2,
-                x + u,
-                y - h * 0.62,
-                z + v,
-                0,
-                a,
-                0,
-                [1.1, 1, 0.7]
-            );
-        }
+        const n = Math.round(rad * 14),
+            folder = Math.round(rad * 5),
+            kant = [
+                [0.86, -0.4],
+                [0.9, -0.02],
+                [0.97, 0.07],
+                [1.05, 0.02],
+            ];
+        b.mal(
+            mykt(
+                duk(n, 11, (i, j) => {
+                    const a = ((i % n) / n) * TAU,
+                        fold = Math.abs(Math.sin((a * folder) / 2 + rad)),
+                        skjev = 1 + 0.03 * Math.sin(a * 3 + x);
+                    if (j < 4) {
+                        const [r, h] = kant[j];
+                        return [
+                            Math.sin(a) * rad * r * skjev,
+                            y + h,
+                            Math.cos(a) * rad * r * skjev,
+                        ];
+                    }
+                    const t = (j - 3) / 8,
+                        ned = t * (y + 0.6),
+                        // Hyller som buler ut og trekker seg inn igjen, mest der foldene er.
+                        bul = Math.abs(Math.sin(ned * 3.4 + Math.sin(a * 2 + z) * 0.5)),
+                        r = rad * skjev * (1.03 + 0.13 * t) + 0.16 * fold * bul + 0.1 * bul;
+                    return [Math.sin(a) * r, y - ned, Math.cos(a) * r];
+                }),
+                0.12
+            ),
+            (u, h, v) =>
+                toner(
+                    '#fdf6e8',
+                    '#d9a078',
+                    (y - h) * 0.42 + 0.16 * Math.sin(h * 7 + Math.sin(u * 2 + v) * 0.8) - 0.12
+                ),
+            x,
+            0,
+            z
+        );
         ut.vann.push([x, y - 0.1, z, rad * 0.9]);
         plate(ut, x, z, rad * 1.02, y - 0.24);
         stolpe(ut, x, z, rad * 1, -2, y - 0.3);

@@ -5,7 +5,7 @@ import type { Funnslag } from '../regler/funn';
 import { lagTilfeldig } from '../regler/tall';
 
 export type Dott = [x: number, y: number, z: number, r: number];
-export type Lauvtre = 'hultre' | 'trehytte' | 'himmeloy' | 'rothule' | 'foss';
+export type Lauvtre = 'hultre' | 'trehytte' | 'himmeloy' | 'svevestein' | 'rothule' | 'foss';
 /** En kuppel av runde klumper: `n` klumper innenfor `bred` meter, `hoy` meter opp på midten. */
 const kuppel = (
     fro: number,
@@ -55,7 +55,11 @@ export const KRONER: Record<Lauvtre, Krone> = {
     },
     himmeloy: {
         d: kuppel(81, 12, -3.7, 37.3, -2.1, 2.5, 2.1),
-        f: ['#c25d90', '#f7a3c2', '#fff4f2'],
+        f: ['#d97fa9', '#f9b0cb', '#fff4f2'],
+    },
+    svevestein: {
+        d: kuppel(83, 7, -1.1, 15.3, -0.7, 1.25, 1),
+        f: ['#d97fa9', '#f9b0cb', '#fff4f2'],
     },
     rothule: { d: kuppel(82, 17, 0, 9.7, 0, 4.7, 3.7), f: ['#33703d', '#79b647', '#e8ee7c'] },
     foss: {
