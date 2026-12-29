@@ -63,3 +63,40 @@ Jeg har også rettet at folketrygden ble samlet i to omganger, i 1967 og 1971, o
 Nyskrevet musikk, 108 slag i minuttet: en liten vise på fele og horn i G-dur, og en figur på fem toner for nettet. Figuren får én ny tone for hver lov. Musikken ligger 19,5 dB og effektene 23,4 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet 3 dB i filmens egen `lyd.py`, fordi de lå lavere enn i de andre filmene. Ett opptak, og stemmejobben godkjente klangen.
 
 «Men hvem skal betale?» lå hos feil replikk i tidene fra stemmejobben. Det er rettet i tidslinja.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 536 ord, 225 sekunder, 84 % tale, 2 pauser på minst tre sekunder, 0 harde klipp, bevegelse 4,4 mens stemmen snakker (minst 4), noe tydelig skjer i 93 % av replikkene, ingen svarte eller hvite bilder, og ingen stille bilder. Kameraet verken nøler eller haster. `sammenlign.py` på 113 bilder ga største avvik 10,4 (grensen er 18).
+
+Jeg har sett hele den ferdige videoen med ett bilde i sekundet, og prøvefilmen med to. Talegjenkjenning på miksen fant 510 av 536 ord, én replikk om gangen. I to replikker (12 og 21) stoppet den før slutten. Da den leste det rene opptaket, fant den alle ordene i replikk 12 og slutten på replikk 21. Resten er mest skrivemåter («syke trygd»).
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til rendring | 09.31 til 10.00 UTC |
+| Rendring hos GitHub, medregnet lyd og montering | 26 minutter |
+| Et bilde i 1080p i skyøkta | 1,1 sekunder (sluttscenen) |
+| Et bilde i 1080p hos GitHub | 1,2 til 2,0 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Fornøyd med
+
+- Det samme fallet to ganger, først uten nett og så med.
+- Nettet som blir tettere for hver lov, og ungdommene som tar tauet.
+- Fattigkassa, der familien krymper foran den høye skranken.
+
+## Ikke bra nok
+
+- Bildet med nettet har samme utsnitt i over 45 sekunder (2:00 til 2:47). De fire som knytter, gjør nesten det samme hele tida.
+- Bonden står og går lenge før han klatrer (0:00 til 0:05). Porten fant det samme.
+- Fra 2:18 til 2:24 skjer det lite mens uføretrygden forklares.
+- Folk i nettet er små på mobil, og oljeplattformen ved låven er delvis skjult.
+- Ansiktene er tegnet i samme vinkel, som i `rock-plakat`, og de eldre ligner på hverandre.
+- Ringene av knutetau foran pannene kan se ut som små glorier.
+- Banneret i 1945 er tomt i to sekunder før teksten kommer.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «uføretrygden» og «syketrygd».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
