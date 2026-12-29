@@ -12,7 +12,7 @@ import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { kan } from '../regler/evner';
-import { FLAGG, RIDBIT, type Inn, type Innedata, type Ut } from './pakker';
+import { FLAGG, FOLGE_MAKS, RIDBIT, type Inn, type Innedata, type Ut } from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
@@ -387,6 +387,23 @@ export class Nett {
         this.si(['spor', id], true);
         lyd('klikk');
         this.s.tavle.si(`Du spurte ${navn} om å slå følge.`);
+    }
+    /** De du kan spørre på én gang. Er dere flere enn det er plass til i et følge, må du velge selv. */
+    kanSporre() {
+        const l = this.inne.filter(([id]) => !this.iFolge(id));
+        return l.length + Math.max(1, this.folge.length) > FOLGE_MAKS
+            ? []
+            : l.filter(([id]) => !this.harSpurt(id));
+    }
+    sporAlle() {
+        const l = this.kanSporre();
+        if (!l.length) return;
+        for (const [id] of l) {
+            this.spurt.set(id, this.s.naa);
+            this.si(['spor', id], true);
+        }
+        lyd('klikk');
+        this.s.tavle.si('Du spurte alle om å slå følge.');
     }
     /** Står du ved en annen elev og ikke noe annet, kan du slå følge. */
     tilbud() {

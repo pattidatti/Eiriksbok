@@ -197,6 +197,18 @@ describe('tjeneren', () => {
         kjor(t, 0.5);
         expect(a.siste('folge')![1]).toHaveLength(0);
     });
+    it('lar én spørre alle på én gang, og alle som sier ja, havner i samme følge', () => {
+        const { t } = ny(),
+            l = [1, 2, 3, 4, 5, 6].map((i) => elev(t, i));
+        for (const i of [2, 3, 4, 5, 6]) l[0].si(['spor', i]);
+        kjor(t, 0.5);
+        for (const e of l.slice(1)) {
+            expect(e.siste('spor')![1]).toBe(1);
+            e.si(['ja', 1]);
+        }
+        kjor(t, 0.5);
+        for (const e of l) expect(e.siste('folge')![1]).toHaveLength(6);
+    });
     it('gir ikke to som er inne, samme navn', () => {
         const { t } = ny(),
             navn = Array.from({ length: 60 }, (_, i) => elev(t, i + 1).siste('hei')![2]!.navn);

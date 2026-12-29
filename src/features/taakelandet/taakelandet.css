@@ -2717,3 +2717,7 @@
 .taake-be p {
     margin: 0;
 }
+.taake-vindu button.taake-alle {
+    width: 100%;
+    margin-bottom: 0.7em;
+}

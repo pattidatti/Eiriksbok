@@ -75,6 +75,11 @@ export const Folkevindu = ({ s }: { s: Spill }) => {
             tittel="Hvem er her?"
             under={`Du er ${s.sp.navn}. Slår dere følge, finner dere hverandre på kartet og møter de samme monstrene.`}
         >
+            {oppe && n!.kanSporre().length > 1 && (
+                <button type="button" className="hoved taake-alle" onClick={() => n!.sporAlle()}>
+                    Spør alle om å slå følge
+                </button>
+            )}
             {oppe ? (
                 <ul className="taake-varer en folk">
                     {l.map(([id, navn, utseende, sted]) => {

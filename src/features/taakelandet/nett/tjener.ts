@@ -35,7 +35,15 @@ import {
     taTilbake,
     type Verden,
 } from '../regler/verden';
-import { FLAGG, pakkKryp, type Folkdata, type Inn, type Innedata, type Ut } from './pakker';
+import {
+    FLAGG,
+    FOLGE_MAKS,
+    pakkKryp,
+    type Folkdata,
+    type Inn,
+    type Innedata,
+    type Ut,
+} from './pakker';
 
 export type Rad = { tabell: 'spiller' | 'teig' | 'verden'; id: number; d: string };
 export type Lager = {
@@ -501,7 +509,7 @@ export class Tjener {
                     med = new Set([o, j]);
                 for (const q of this.inne.values())
                     if (q.folge && (q.folge === o.folge || q.folge === j.folge)) med.add(q);
-                if (med.size > 8)
+                if (med.size > FOLGE_MAKS)
                     return void j.ko.push(['nei', 'Følget er fullt. Dere kan være åtte.']);
                 for (const q of med) q.folge = f;
                 for (const [a, b] of [

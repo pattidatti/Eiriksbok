@@ -22,6 +22,8 @@ export const FLAGG = {
 };
 /** Det eleven rir på ligger øverst i det samme tallet. */
 export const RIDBIT = 8;
+/** Så mange kan slå følge. */
+export const FOLGE_MAKS = 8;
 export type Inn =
     /** `y` er bare med når du ikke står rett på bakken. */
     | ['p', x: number, z: number, r: number, fart: number, flagg: number, y?: number]
