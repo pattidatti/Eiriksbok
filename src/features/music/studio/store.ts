@@ -37,7 +37,10 @@ export interface PickerState {
 }
 /** Vinduet som ligger over låta. */
 export type Sheet =
-    { id: 'form' } | { id: 'oppdrag' } | { id: 'etter'; scene: number; clipId?: string };
+    | { id: 'form' }
+    | { id: 'oppdrag' }
+    | { id: 'finn' }
+    | { id: 'etter'; scene: number; clipId?: string };
 
 export interface Renaming {
     title: string;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Menu, Redo2, Repeat, SkipBack, Undo2 } from 'lucide-react';
+import { ArrowLeft, Menu, Redo2, Repeat, Search, SkipBack, Undo2 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { KEYS } from '../latverksted/theory';
 import { seek } from './actions';
@@ -26,6 +26,8 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
     const canUndo = useStudio((s) => s.past.length > 0);
     const canRedo = useStudio((s) => s.future.length > 0);
     const wide = layout !== 'mobil';
+    // Knappen ligger over låta. Er et felt åpent, ville den dekket det eleven holder på med.
+    const covered = useStudio((s) => s.browser || s.panel !== null);
     return (
         <div className="flex h-13 shrink-0 items-center justify-between gap-1 border-b border-linje px-1.5">
             <div className="flex min-w-0 items-center gap-1">
@@ -70,8 +72,8 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
                     <Menu className="size-5" />
                 </IconButton>
             </div>
-            {!wide && (
-                <span className="fixed top-28 right-3 z-40 shadow-lg empty:hidden">
+            {!wide && !covered && (
+                <span className="fixed right-3 bottom-32 z-40 rounded-full shadow-lg empty:hidden">
                     <LiveButton />
                 </span>
             )}
@@ -183,8 +185,10 @@ function SongSheet({ project, layout, onClose, onExport, onHelp }: MobileBarProp
                     <Redo2 className="size-4" /> Gjør om igjen
                 </SmallButton>
             </div>
+            <SmallButton onClick={go(() => set({ sheet: { id: 'finn' } }))}>
+                <Search className="size-4" /> Finn alt
+            </SmallButton>
             <div className={field}>
-                Utseende
                 <LookPanel />
             </div>
             <div className="flex flex-wrap gap-2 border-t border-linje pt-4">

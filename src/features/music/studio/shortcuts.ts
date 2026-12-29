@@ -56,6 +56,7 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Tab', 'Bytt mellom rutenett og tidslinje'],
             ['Shift + Tab', 'Bytt mellom klipp og enheter'],
             ['Ctrl + Alt + B', 'Biblioteket'],
+            ['Ctrl + K', 'Finn alt: skriv hva du vil gjøre'],
             ['Ctrl + F', 'Søk i biblioteket'],
             ['Q', 'Finn en annen lyd til sporet'],
             ['K', 'Bygg med klosser'],
@@ -234,6 +235,7 @@ function withCtrl(e: KeyboardEvent): (() => void) | undefined {
         KeyL: loopSelection,
         KeyR: rename,
         KeyF: findSounds,
+        KeyK: () => set({ sheet: { id: 'finn' } }),
         KeyI: () => addScene(),
         KeyS: () => {
             void saveNow();

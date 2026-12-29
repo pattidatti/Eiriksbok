@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp, Target } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Target } from 'lucide-react';
 import { stop } from './actions';
 import { BlockPanel } from './blocks/BlockPanel';
 import { resetBlocks } from './blocks/place';
@@ -10,6 +10,7 @@ import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
 import { stopPlayback, patchOf } from './engine';
 import { ArrangeDialog } from './ArrangeDialog';
 import { MissionDialog, MissionStrip, TaskStrip } from './MissionStrip';
+import { Finder } from './Finder';
 import { FollowDialog } from './FollowDialog';
 import { EffectPicker } from './EffectPicker';
 import { drag } from './hooks';
@@ -218,8 +219,16 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                                     )}
                                     <button
                                         type="button"
-                                        onClick={() => set({ sheet: { id: 'oppdrag' } })}
+                                        title="Skriv hva du vil gjøre (Ctrl + K)"
+                                        onClick={() => set({ sheet: { id: 'finn' } })}
                                         className="focus-ring ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-under font-bold text-blekk hover:bg-valgt"
+                                    >
+                                        <Search className="size-4" /> Finn alt
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => set({ sheet: { id: 'oppdrag' } })}
+                                        className="focus-ring flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-under font-bold text-blekk hover:bg-valgt"
                                     >
                                         <Target className="size-4" /> Oppdrag
                                     </button>
@@ -254,7 +263,8 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                 </p>
             )}
             {sheet?.id === 'form' && <ArrangeDialog project={project} />}
-            {sheet?.id === 'oppdrag' && <MissionDialog project={project} />}
+            {sheet?.id === 'oppdrag' && <MissionDialog />}
+            {sheet?.id === 'finn' && <Finder project={project} />}
             {sheet?.id === 'etter' && <FollowDialog project={project} at={sheet} />}
             {menu && <Menu {...menu} />}
             {picker && (
@@ -321,7 +331,7 @@ function SmallStudio({ project, layout, song, bar }: SmallStudioProps) {
                             {fold && (
                                 <span
                                     onPointerDown={resize}
-                                    className="grid h-6 shrink-0 cursor-ns-resize touch-none place-items-center border-t-2 border-blekk bg-band"
+                                    className="grid h-6 shrink-0 cursor-ns-resize touch-none place-items-center border-t-2 studio-kant bg-band"
                                 >
                                     <span className="h-1.5 w-14 rounded-full bg-slate-400" />
                                 </span>

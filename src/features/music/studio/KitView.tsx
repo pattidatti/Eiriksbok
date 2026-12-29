@@ -123,7 +123,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                         </button>
                     ))}
                 </div>
-                <div className={`flex flex-col gap-2 ${mobile ? '' : 'w-88'}`}>
+                <div className={`flex flex-col gap-2 ${mobile ? '' : 'w-102'}`}>
                     <div className="flex items-center gap-1">
                         <button
                             type="button"
@@ -186,7 +186,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                             </select>
                         )}
                     </div>
-                    <div className="flex items-start gap-1">
+                    <div className="flex flex-wrap items-start gap-1">
                         <Knob
                             label="Tone"
                             value={pad.tune}
@@ -223,7 +223,9 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                             show={sideText}
                             onChange={(pan) => setPad(track, drum, { pan }, 'side')}
                         />
-                        <div className="flex flex-1 flex-col items-end gap-1">
+                        <div
+                            className={`flex shrink-0 gap-1 ${mobile ? 'mt-1' : 'ml-auto flex-col items-stretch'}`}
+                        >
                             <SmallButton
                                 onClick={() => file.current?.click()}
                                 title="Bruk en lydfil på denne trommen"

@@ -1,7 +1,7 @@
 import { useInsertionEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { create } from 'zustand';
-import { readable, toHex, type Shade } from './color';
+import { contrast, readable, toHex, type Shade } from './color';
 import './theme.css';
 
 /* Utseendet i Studio. Fargene regnes ut fra noen få valg og legges oppå temaet til resten av
@@ -135,9 +135,13 @@ export function paletteOf(look: Look, theme = themeOf(look)): Record<string, str
     const way = (dark ? 1 : -1) * (look.strong ? 1.3 : 1);
     const lit = theme.ground + look.bright * (dark ? 0.09 : 0.11);
     const ground = Math.min(1, Math.max(0.04, look.strong ? lit + (dark ? -0.08 : 0.06) : lit));
+    const ink = (l: number): Shade => ({ l, c: tone.c * (dark ? 0.015 : 0.06), h: tone.h });
+    const blekk = look.strong ? ink(dark ? 1 : 0.1) : ink(dark ? 0.945 : 0.245);
     /** Flate som ligger et stykke unna bakgrunnen. Fargetonen synes best midt på skalaen. */
     const flat = (by: number): Shade => {
-        const l = ground + way * by * theme.step * (dark ? 1 : 0.5);
+        let l = ground + way * by * theme.step * (dark ? 1 : 0.5);
+        // Lyse valg i et mørkt tema stopper før teksten blir vanskelig å lese.
+        while (dark && l > 0 && contrast({ l, c: 0, h: 0 }, blekk) < 5) l -= 0.01;
         return {
             l,
             c:
@@ -150,8 +154,6 @@ export function paletteOf(look: Look, theme = themeOf(look)): Record<string, str
     };
     const side: Shade = ground > 0.995 ? { l: 1, c: 0, h: 0 } : flat(0);
     const [band, pille, valgt] = [flat(0.035), flat(0.085), flat(0.13)];
-    const ink = (l: number): Shade => ({ l, c: tone.c * (dark ? 0.015 : 0.06), h: tone.h });
-    const blekk = look.strong ? ink(dark ? 1 : 0.1) : ink(dark ? 0.945 : 0.245);
     // Undertekst skal kunne leses på alle flatene, også på den som er valgt.
     const dempet = readable(ink(dark ? 0.72 : 0.48), valgt, look.strong ? 7 : 4.6);
     const linje = look.strong ? readable(flat(0.3), side, 3) : flat(dark ? 0.17 : 0.24);
