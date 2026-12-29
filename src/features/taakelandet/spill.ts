@@ -181,7 +181,7 @@ export class Spill {
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
-        this.terreng = new Terreng(this.ute);
+        this.terreng = new Terreng(this.ute, hoy);
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.folk = new Folk(this.scene);

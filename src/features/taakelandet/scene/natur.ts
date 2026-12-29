@@ -110,6 +110,7 @@ const GRUTE = 12;
 /** Småvekster ingen kan plukke: de er der for at skogbunnen skal leve. */
 const SMAA = [
     'bregne',
+    'taakebregne',
     'siv',
     'lyng',
     'kveke',
@@ -364,6 +365,10 @@ export class Natur {
             q.mellom ? new Mange(til, q.mellom(), q.maks[1], q.blad ? blad : fast, false) : null
         );
         this.los = MODELL.map((q, i) => new Mange(til, geo[i], 10, q.blad ? blad : fast));
+        MODELL.forEach((q, i) => {
+            this.naer[i].m.name = `${q.slag}${i}`;
+            if (this.mellom[i]) this.mellom[i]!.m.name = `${q.slag}${i} mellom`;
+        });
         this.bilderNaer = new Bilder(til, bs, 3000);
         this.bilderFjern = new Bilder(til, bs, hoy ? 26000 : 11000);
         const ut = this.gressRadius * GRUTE - 2,
@@ -388,6 +393,7 @@ export class Natur {
                     false
                 );
                 m.m.receiveShadow = true;
+                m.m.name = k;
                 return [k, m];
             })
         ) as Record<Smaa, Mange>;
@@ -640,7 +646,7 @@ export class Natur {
                     else if (k > 25 && k < 29 && eng > 0) lite('busk', x, y - 0.1, z, st, ar);
                 } else if (w[5] > 0.45) {
                     if (k < 7 && eng > -0.1) lite('lyssopp', x, y, z, st, ar);
-                    else if (k < 13) lite('bregne', x, y, z, st, ar);
+                    else if (k < 13) lite('taakebregne', x, y, z, st, ar);
                 } else if (w[4] > 0.45) {
                     if (k < 6) lite('glor', x, y, z, st * 1.2, ar);
                     else if (k < 14 && eng > 0) lite('kveke', x, y, z, st, ar);

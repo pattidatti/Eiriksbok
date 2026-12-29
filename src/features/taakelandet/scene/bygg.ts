@@ -359,7 +359,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  iV.xyz += vindR; iV.y -= (kast * .12 + vik * .75) * hoyG;
  vec4 mvPosition = viewMatrix * iV;
  gl_Position = projectionMatrix * mvPosition;
- vColor.rgb *= 1. + hoyG * smoothstep(.55, 1.5, bolge) * .55;`
+ vColor.rgb *= mix(vec3(.86, .9, .9), vec3(1.42, 1.34, 1.08), clamp(hoyG * 2.6, 0., 1.)) * (1. + hoyG * smoothstep(.55, 1.5, bolge) * .6);`
                 );
         if (slag === 'lov') {
             s.vertexShader = s.vertexShader
