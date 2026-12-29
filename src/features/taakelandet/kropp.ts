@@ -102,6 +102,8 @@ export class Kropp {
                 s.kamera.drag(7);
                 return lyd('puff', 1);
             }
+            // Den som er ny, trykker gjerne en gang til. Da skal ikke vingen lukke seg høyt over bakken.
+            if ((s.sp.gjort.svevd ?? 0) < 3 && this.over() > 5) return;
             this.slipp();
             return lyd('puff', 0.4);
         }
