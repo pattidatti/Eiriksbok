@@ -5,7 +5,8 @@ import * as T from 'three';
 import { lesPaa, skattNr, type PaaSpor } from '../regler/skatter';
 import type { Utstyr } from '../regler/ting';
 import { vask } from '../drakt/penn';
-import { felles, folkestoff } from './bygg';
+import { felles } from './bygg';
+import { figurstoff } from './stiler/maling';
 import { naarKlare, prove } from './forhaand';
 import { Folk, elevUtseende, nyFigur, pynt } from './figur';
 
@@ -40,7 +41,7 @@ const erKlar = (tegner: T.WebGLRenderer) => {
     const { s, k, maal } = (rom ??= nyttRom()),
         for_ = tegner.getRenderTarget(),
         skygge = tegner.shadowMap.enabled,
-        prover = [prove(folkestoff()), prove(folkestoff({ side: T.DoubleSide }))];
+        prover = [prove(figurstoff()), prove(figurstoff({ side: T.DoubleSide }))];
     s.add(...prover);
     tegner.shadowMap.enabled = false;
     tegner.setRenderTarget(maal);

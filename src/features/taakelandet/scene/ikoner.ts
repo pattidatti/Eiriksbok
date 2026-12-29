@@ -7,6 +7,7 @@ import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { prove, pust } from './forhaand';
 import { figurdeler } from './folkdeler';
+import { STILER } from './stiler';
 import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './tingdeler';
 import { modellen } from './steder';
@@ -92,7 +93,10 @@ const tegnAlle = async () => {
         fra = performance.now();
     };
     for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
-    const d = figurdeler();
+    const d = figurdeler(),
+        [kropp, vest1, vest2, ryggsekk] = (['kropp', 'vest1', 'vest2', 'ryggsekk'] as const).map(
+            (k) => STILER.hogd.del(k)
+        );
     for (let i = 0; i < 3; i++) {
         await ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
         await ta(
@@ -116,16 +120,16 @@ const tegnAlle = async () => {
             0,
             0.78
         );
-    await ta('klaer0', d.kropp, '#d2553d');
+    await ta('klaer0', kropp, '#d2553d');
     await ta('klaer1', [
-        [d.kropp, '#a98a6c'],
-        [d.vest1, '#ffffff'],
+        [kropp, '#a98a6c'],
+        [vest1, '#ffffff'],
     ]);
     await ta('klaer2', [
-        [d.kropp, '#6d7f9c'],
-        [d.vest2, '#ffffff'],
+        [kropp, '#6d7f9c'],
+        [vest2, '#ffffff'],
     ]);
-    await ta('sekk', d.ryggsekk, '#d3a468', 0, Math.PI + 0.5);
+    await ta('sekk', ryggsekk, '#d3a468', 0, Math.PI + 0.5);
     await ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
     for (const b of BYGGTING) await ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {
