@@ -921,7 +921,7 @@ header .taake-faner {
     }
     .fjes .taake-vindu header h2 {
         padding-right: 1.2em;
-        font-size: min(2em, 19em / var(--n));
+        font-size: clamp(1.3em, 15em / var(--n), 1.85em);
     }
 }
 /* Trollet får bare være med når det er plass til alt annet først. */

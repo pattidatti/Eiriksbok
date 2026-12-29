@@ -378,7 +378,7 @@ export class Merkelag {
                 a + b + 3,
                 c - st / 2 + h,
             ],
-            paaArk = plasser.filter(([a]) => a - b > 2 && a + b < bred - 2);
+            paaArk = plasser.filter(([a, c]) => a - b > 2 && a + b < bred - 2 && c - st / 2 > 2);
         let p = paaArk.slice(0, q.pri < 5 ? 10 : 4).find((k) => ledig(andre, boksen(k)));
         // Det du leter etter, må ha navnet sitt. Da står det der det dekker minst.
         if (!p && q.pri < 1 && paaArk.length)
