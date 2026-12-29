@@ -106,6 +106,7 @@ import { Blomsterspor } from './scene/blomsterspor';
 import { Smellring } from './scene/smell';
 import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { Byliv } from './scene/byliv';
+import { Staldyr } from './scene/stall';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
@@ -249,6 +250,8 @@ export class Spill {
      * du ser bildet og kan styre. */
     trygg = 0;
     private byliv: Byliv;
+    /** Dyrene som står i stallen til Ragna. */
+    private staldyr: Staldyr;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
@@ -380,6 +383,7 @@ export class Spill {
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
+        this.staldyr = new Staldyr(this, this.by.stallen);
         // Hvert lys koster på alt som tegnes, så svake maskiner får to, og lykta i hula er ett av dem.
         for (let i = 0; i < (hoy ? 5 : 1); i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
@@ -3149,6 +3153,7 @@ export class Spill {
         if (!this.hule) this.byliv.tegn(this.folk, this.himmel.klokke);
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) this.leirer.tegn(dt);
+        if (!this.hule) this.staldyr.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
         this.baatturen.tegn();

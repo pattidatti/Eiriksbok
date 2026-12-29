@@ -192,6 +192,10 @@ export class Ridet {
     get nummer() {
         return this.rir ? nummerAv(this.rir.id) : 0;
     }
+    /** Dyret som er ute hos deg nå, så det ikke står i stallen samtidig. */
+    get ute() {
+        return this.mitt?.id ?? null;
+    }
     get har() {
         return !!valgtDyr(this.s.sp);
     }
@@ -497,6 +501,8 @@ export class Ridet {
         let vil = 0,
             mot = m.r;
         if (m.t === 'kommer') {
+            // Formene lages i en egen tråd. Dyret venter utenfor bildet til de er klare.
+            if (!this.flokk.varm(m.id, m.sal)) return void (m.tid = 0);
             m.vis = Math.min(1, m.vis + dt * 4);
             mot = Math.atan2(dx, dz);
             // Det bremser først når det er helt framme.
