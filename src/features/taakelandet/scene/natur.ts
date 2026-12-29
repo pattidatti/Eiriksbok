@@ -672,9 +672,9 @@ export class Natur {
             if (
                 k > 45 &&
                 k < (hoyKvalitet ? 190 : 110) &&
-                br > 1.5 &&
+                br > 2.2 &&
                 h > 2 &&
-                w[3] + w[4] < 0.5 &&
+                w[3] + w[4] < 0.35 &&
                 eng > -0.4
             )
                 lite('ranke', x, y + 0.1, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));

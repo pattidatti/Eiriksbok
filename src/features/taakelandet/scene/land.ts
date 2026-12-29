@@ -267,7 +267,7 @@ const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; 
  f = mix(f, f * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
  float br = max(vSlag.x, stup) + (mid.r - .5) * .55, snoM = 0.;
  if (br > .3) {
-  vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rr * .03, b2x, b2y).r;
+  vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rg * vec2(.02, .11), b2x, b2y).r;
   vec3 bergF = vBerg.rgb * (.77 + .4 * (mix(smoothstep(.32, .66, lag), lag, borte)) * mykt + (bs.r - .5) * .75 * mykt);
   bergF = mix(bergF, f * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
   f = mix(mix(f, f * vec3(.78, .62, .5), .55 * midt * step(br, .5)), bergF, smoothstep(.42, .58, br));
@@ -307,7 +307,7 @@ const bakkestoff = (hoy: boolean) => {
         s.fragmentShader =
             `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
- float gloM = 0., ujevn = 0., bergM = 0., snoM = 0., vaatt = 0.;
+ float gloM = 0., ujevn = 0., ujBerg = 0., ujSno = 0., som = 1., bergM = 0., snoM = 0., vaatt = 0.;
  ` +
             s.fragmentShader
                 .replace(
@@ -329,6 +329,8 @@ const bakkestoff = (hoy: boolean) => {
  float hakk = (mid.r - .5) * .5;
  vec3 px3 = dFdx(vVerden), py3 = dFdy(vVerden); vec2 side = vVerden.xy, sx = px3.xy, sy = py3.xy;
  if (vOpp.y > .8 + hakk * .5) { side = vVerden.xz; sx = px3.xz; sy = py3.xz; } else if (abs(vOpp.x) + hakk > abs(vOpp.z)) { side = vVerden.zy; sx = px3.zy; sy = py3.zy; }
+ // Der teksturen skifter retning, hopper mønsteret. Der skal det ikke bli noen kant.
+ som = step(length(dFdx(side) - sx) + length(dFdy(side) - sy), .06);
  float br = max(vSlag.x, stup) + (mid.r - .5) * .5 * smoothstep(.5, .85, vOpp.y) + (fin.r - .5) * .16 * naert, lag = 0., skift = 0.;
  vec4 bs = vec4(.5), bf = vec4(.5); vec3 bergF = vBerg.rgb;
  // De fire oppslagene her trengs bare der det faktisk er berg.
@@ -337,22 +339,22 @@ const bakkestoff = (hoy: boolean) => {
  vec2 vridd = side + (bg.rg - .5) * 16.;
  bs = textureGrad(stoyT, vridd * vec2(.034, .0075), sx * vec2(.034, .0075), sy * vec2(.034, .0075)); bf = textureGrad(stoyT, vridd * vec2(.1, .05), sx * vec2(.1, .05), sy * vec2(.1, .05));
  // Smale hyller bortover, som om fjellet er lagt i lag.
- skift = textureGrad(stoyT, vec2(vridd.x * .0045, vVerden.y * .052 + bg.a * .22), vec2(sx.x * .0045, px3.y * .052), vec2(sy.x * .0045, py3.y * .052)).r;
- lag = textureGrad(stoyT, vec2(vridd.x * .0021, vVerden.y * .0135 + bg.a * .06 + bs.r * .012), vec2(sx.x * .0021, px3.y * .0135), vec2(sy.x * .0021, py3.y * .0135)).r;
+ skift = textureGrad(stoyT, vec2(vridd.x * .0045, vVerden.y * .052 + bg.a * .22 + bs.r * .085 + bf.r * .03 * midt), vec2(sx.x * .0045, px3.y * .052), vec2(sy.x * .0045, py3.y * .052)).r;
+ lag = textureGrad(stoyT, vec2(vridd.x * .0021, vVerden.y * .0135 + bg.a * .16 + bs.r * .012), vec2(sx.x * .0021, px3.y * .0135), vec2(sy.x * .0021, py3.y * .0135)).r;
  br += (bs.r - .5) * .5 * (1. - smoothstep(.5, .85, vOpp.y));
  bergM = smoothstep(.42, .58, br);
- bergF = vBerg.rgb * (.3 + .42 * lag + .34 * bs.r + .4 * bg.r + .3 * mix(.5, smoothstep(.32, .68, skift), midt)) * (1. - .1 * midt * smoothstep(.3, .05, bs.b)) * (1. + ((bf.r - .5) * .42 + (bf.g - .5) * .12) * naert);
+ bergF = vBerg.rgb * (.3 + .42 * lag + .34 * mix(bg.g, bs.r, .3 + .7 * midt) + .4 * bg.r + .3 * mix(.5, smoothstep(.32, .68, skift), midt)) * (1. - .1 * midt * smoothstep(.3, .05, bs.b)) * (1. + ((bf.r - .5) * .42 + (bf.g - .5) * .12) * naert);
  bergF = mix(bergF, bergF * vec3(1.13, 1.02, .87), smoothstep(.45, .8, lag));
  bergF = mix(bergF, mark * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
  }
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
  vec3 jord = mark * vec3(.78, .62, .5);
  vec3 f = mix(mix(mark, jord, kant * .55 * midt), bergF, bergM);
- ujevn = mix(ujevn, (smoothstep(.36, .62, skift) * .55 + bs.r * .8 + smoothstep(0., .4, bs.b) * .05) * .62 * midt + bf.r * .2 * naert, bergM);
+ ujBerg = (smoothstep(.36, .62, skift) * .55 + bs.r * .8 + smoothstep(0., .4, bs.b) * .05) * .62 * midt + bf.r * .2 * naert;
  // Snø: legger seg på det flate først.
  snoM = smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35 + (grov.r - .5) * .3 * bergM);
  f = mix(f, vec3(.86, .9, 1.) * (.93 + .1 * mid.r), snoM);
- ujevn = mix(ujevn, mid.r * .25 * midt, snoM);
+ ujSno = mid.r * .25 * midt;
  // Sand: rillete, og våt og mørk helt nede ved vannet.
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3 - stup);
  float rille = sin(vVerden.x * 2.1 + vVerden.z * 1.3 + mid.r * 9.) * .5 + .5;
@@ -388,9 +390,10 @@ const bakkestoff = (hoy: boolean) => {
   // Bratt berg får litt av de harde flatene tilbake, så fjellene ser hogd ut.
   vec3 flat_ = normalize(cross(px, py));
   normal = normalize(mix(normal, flat_, bergM * .34));
-  ujevn *= smoothstep(.55, .12, max(length(dFdx(vVerden)), length(dFdy(vVerden))));
+  float tett = smoothstep(.55, .12, max(length(dFdx(vVerden)), length(dFdy(vVerden))));
   // Taket hindrer streker der teksturen skifter retning.
-  vec2 dH = vec2(dFdx(ujevn), dFdy(ujevn)), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
+  // Hvert lag for seg. Ellers blir det en svart strek der det ene går over i det andre.
+  vec2 dH = tett * mix(mix(vec2(dFdx(ujevn), dFdy(ujevn)), vec2(dFdx(ujBerg), dFdy(ujBerg)) * som, bergM), vec2(dFdx(ujSno), dFdy(ujSno)), snoM), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
   vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
   vec3 g_ = sign(det) * (dH.x * r1 + dH.y * r2);
   normal = normalize(abs(det) * normal - g_ * 1.25);

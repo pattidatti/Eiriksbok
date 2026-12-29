@@ -1076,15 +1076,38 @@ export const ranke = () => {
         c: number[] = [],
         t: number[] = [];
     for (let i = 0; i < 3; i++) {
-        const x0 = (i - 1) * 0.5 + tilf() * 0.2,
-            lang = 1.8 + tilf() * 2;
+        const x0 = (i - 1) * 0.42 + tilf() * 0.2,
+            lang = 1.8 + tilf() * 2,
+            ledd = (q: number): [number, number, number] => [
+                x0 + Math.sin(q * 4 + i * 2) * 0.13,
+                0.3 - q * lang,
+                0.06 + q * lang * 0.16,
+            ];
+        // Stilken, så bladene ikke svever.
+        for (let k = 0; k < 3; k++) {
+            const a = ledd(k / 3),
+                b = ledd((k + 1) / 3);
+            F.set('#3f5a2c');
+            for (const u of [
+                a,
+                b,
+                [a[0] + 0.05, a[1], a[2]],
+                [a[0] + 0.05, a[1], a[2]],
+                b,
+                [b[0] + 0.04, b[1], b[2]],
+            ]) {
+                p.push(...u);
+                n.push(0, 0.6, 0.75);
+                c.push(F.r, F.g, F.b);
+                t.push(0);
+            }
+        }
         for (let k = 0; k < 11; k++) {
             const q = k / 11,
-                y = 0.4 - q * lang,
-                x = x0 + Math.sin(q * 4 + i * 2) * 0.13,
-                s = 0.15 * (1 - q * 0.5),
+                [x, y, ut] = ledd(q),
+                s = 0.17 * (1 - q * 0.45),
                 v = (k % 2 ? 1 : -1) * (0.6 + tilf() * 0.5),
-                z = 0.1 + tilf() * 0.12,
+                z = ut + tilf() * 0.08,
                 a: P3 = [x - v * s * 0.3, y + 0.04, z - 0.06],
                 b: P3 = [x + v * s * 1.2, y + s * 0.4, z + 0.06],
                 d: P3 = [x + v * s * 0.7, y - s * 1.5, z + 0.1];
