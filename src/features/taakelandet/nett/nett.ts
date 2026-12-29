@@ -334,6 +334,12 @@ export class Nett {
                 return this.styrt ? s.fiender.speile(u[1]) : undefined;
             case 'h':
                 return s.fiender.fraTjener(u[1] as Exclude<Treff['slag'], 'treff'>, u[2], !!u[3]);
+            case 'sammen':
+                return s.samspill.sammen(u[1], u[2], u[3], u[4]);
+            case 'opp':
+                return s.samspill.reist(u[1]);
+            case 'tre':
+                return s.samspill.treFalt(u[2], u[3], u[4]);
             case 'au': {
                 const [, fra, skade, x, z, kast] = u;
                 if (fra > 0) {

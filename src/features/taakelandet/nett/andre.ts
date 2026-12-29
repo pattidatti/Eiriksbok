@@ -118,6 +118,7 @@ export class Andre {
             holder === 1 ? 'oks' : holder === 2 ? 'hakke' : a.utstyr.vaapen ? 'sverd' : 'klubbe';
         a.f.metall.set(VAAPEN[a.utstyr.vaapen].metall);
         if (!holder) this.s.effekter.slagbue(a.f.x, a.f.y + 0.95, a.f.z, a.f.r, 2.1, kombo);
+        if (holder === 1) this.s.samspill.andreHugg(a);
         lyd('sving', 0.4 * this.naerhet(a));
     }
     private naerhet(a: Annen) {

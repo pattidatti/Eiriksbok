@@ -67,10 +67,16 @@ export class Dagen {
         if (g.tyver || g.skjote || g.teig || !g.vinge || this.tyver) return;
         const d = Math.hypot(j.x - ENGA.x, j.z - ENGA.z);
         if (d > 95) return;
-        // Styrer tjeneren monstrene, er dere mange her. Da har tyvene stukket av.
-        if (s.nett?.styrt) return void (d < 16 && gjor(s.sp, 'tyver') && s.tavle.endret());
+        // Er dere flere her, kan noen andre holde på med dem alt. Da blir du med på det, og prøver igjen litt
+        // etter litt hvis det ikke skjer.
+        if (s.naa < this.tyveprove) return;
+        this.tyveprove = s.naa + 3.5;
+        // Fikk du ingen tyver etter noen forsøk, har de stukket av. Kista skal aldri vente på noe som ikke kommer.
+        if (d < 16 && ++this.tyveforsok > 4) return void (gjor(s.sp, 'tyver') && s.tavle.endret());
         s.villmark.leder.spillEgen(ENGTYVER, engtyvene, [ENGA.x, ENGA.z]);
     }
+    private tyveprove = 0;
+    private tyveforsok = 0;
     /* ---------- byen tar imot deg ---------- */
     /** Hun som vinker ved porten, mens hun er der. */
     get vert() {

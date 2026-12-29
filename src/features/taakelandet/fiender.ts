@@ -191,7 +191,10 @@ export class Fiender {
             k.tid = 0;
             k.liv = 0;
             // Alle som var med på å slå det, får like mye.
-            if (!delaktig) return lyd('fall', 0.4);
+            if (!delaktig) {
+                this.s.andreDrepte(k);
+                return lyd('fall', 0.4);
+            }
         }
         this.hendte({ slag, fra: k });
     }

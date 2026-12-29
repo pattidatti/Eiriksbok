@@ -77,7 +77,8 @@ export type Figur = {
     /** Det figuren eier. Klær, våpen på ryggen og verktøy tegnes etter dette. */
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
-    gjor: 'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'ri' | 'baere' | null;
+    gjor:
+        'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'ri' | 'baere' | 'hjelpe' | 'juble' | null;
     maske: boolean;
     /** Det figuren har på seg fra samlingen. Settes med `pynt`. */
     stas: Staspaa;
@@ -978,6 +979,41 @@ const syssel = (f: Figur, t: number, u: number) => {
                 vl: -0.8,
                 vk: 0.9,
                 boy: 0.16,
+            }),
+            1
+        );
+    else if (f.gjor === 'hjelpe')
+        // Bøyd over en venn, med begge hendene ned mot hen.
+        mot(
+            p({
+                hs: -1.35 + s * 0.12,
+                hu: -0.12,
+                ha: -0.25,
+                vs: -1.35 - s * 0.12,
+                vu: 0.12,
+                va: -0.25,
+                hl: -0.85,
+                hk: 1.2,
+                vl: 0.1,
+                vk: 0.75,
+                boy: 0.62,
+                senk: 0.16,
+                nikk: 0.2,
+            }),
+            1
+        );
+    else if (f.gjor === 'juble')
+        mot(
+            p({
+                hs: -2.9,
+                hu: -0.3 + Math.sin(t * 11 + u) * 0.22,
+                ha: -0.25,
+                vs: -2.9,
+                vu: 0.3 - Math.sin(t * 11 + u) * 0.22,
+                va: -0.25,
+                boy: -0.12,
+                nikk: -0.18,
+                senk: 0.05 * Math.abs(Math.sin(t * 11 + u)),
             }),
             1
         );

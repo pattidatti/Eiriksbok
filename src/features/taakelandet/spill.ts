@@ -97,6 +97,7 @@ import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
+import { Samspill } from './samspill';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene, KISTENAER } from './scene/funn';
@@ -186,6 +187,8 @@ export class Spill {
     /** Samlingen: tingene du aldri mister, og det du har på deg. */
     readonly skatter: Skattene;
     private hulene = new Hulene(this);
+    /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
+    readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
     private munner: Hulemunner;
@@ -490,6 +493,13 @@ export class Spill {
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
         this.sisteSlag(k);
+        this.andreDrepte(k);
+        if (!this.hule) return;
+        if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
+        if (k.dyr === 'kjempe') this.kjempenFalt(k);
+    }
+    /** Noen i hula falt, for deg eller for en venn. Vi husker det, så de ikke står der når du blir alene. */
+    andreDrepte(k: Kryp) {
         if (!this.hule) return;
         const rom = romVed(this.hule.h, k.hx, k.hz);
         this.hule.falne.push({ rom: rom.i, dyr: k.dyr, naar: this.naa });
@@ -504,29 +514,34 @@ export class Spill {
             if (nytt && k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
             this.hulene.pek(rom.i);
         }
-        if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
-        if (k.dyr === 'kjempe') {
-            const sted = this.hule.h.sted;
-            const slo = `kjempe:${sted?.id ?? 'dal'}`;
-            gjor(this.sp, slo);
-            // Beviset på at du klarte det: kappa kommer på med en gang.
-            this.skatter.her(slo, 2.6);
-            this.tavle.sett({ sjef: null });
-            this.tavle.nyttSted(
-                `${sted?.sjef?.navn ?? ARTER.kjempe.navn} er slått`,
-                sted ? 'Den store kista er din' : 'Hodet hans henger du på veggen hjemme'
+    }
+    private kjempetid = -99;
+    /** Kjempa i hula er slått. Svarer med navnet. Er dere flere, kan tjeneren si fra også til den som var falt. */
+    kjempenFalt(p: { x: number; z: number } = this.jeg) {
+        const sted = this.hule?.h.sted,
+            navn = sted?.sjef?.navn ?? ARTER.kjempe.navn;
+        if (this.naa - this.kjempetid < 20 || !this.hule) return navn;
+        this.kjempetid = this.naa;
+        const slo = `kjempe:${sted?.id ?? 'dal'}`;
+        gjor(this.sp, slo);
+        // Beviset på at du klarte det: kappa kommer på med en gang.
+        this.skatter.her(slo, 2.6);
+        this.tavle.sett({ sjef: null });
+        this.tavle.nyttSted(
+            `${navn} er slått`,
+            sted ? 'Den store kista er din' : 'Hodet hans henger du på veggen hjemme'
+        );
+        lyd('seier');
+        for (let i = 0; i < 5; i++)
+            this.effekter.sprut(
+                p.x,
+                this.gulv(p.x, p.z) + 1 + i,
+                p.z,
+                24,
+                ['#ffcf4a', '#8fe0ff', '#ff8a3c', '#ffffff'],
+                { fart: 8, opp: 9, s: 0.26, liv: 1.8, glo: true }
             );
-            lyd('seier');
-            for (let i = 0; i < 5; i++)
-                this.effekter.sprut(
-                    k.x,
-                    this.gulv(k.x, k.z) + 1 + i,
-                    k.z,
-                    24,
-                    ['#ffcf4a', '#8fe0ff', '#ff8a3c', '#ffffff'],
-                    { fart: 8, opp: 9, s: 0.26, liv: 1.8, glo: true }
-                );
-        }
+        return navn;
     }
     /* ---------- skjerm og løkke ---------- */
     passe() {
@@ -1157,6 +1172,7 @@ export class Spill {
             );
         }
         this.kamera.stot(0.05);
+        if (erTre(t.slag)) this.samspill.mittHugg(t);
         if (liv > 0) {
             this.tingliv.set(t.id, liv);
             this.gaXpStille(h.ferdighet, 1);
@@ -1173,6 +1189,7 @@ export class Spill {
             lyd('knak');
             gjor(this.sp, 'hogd');
             this.felletid = this.naa;
+            this.samspill.mittTre(t, j.vilR);
         } else {
             if (h.redskap === 'hakke' && t.slag !== 'stein') gjor(this.sp, 'malm');
             const rik =
@@ -1187,6 +1204,13 @@ export class Spill {
         }
         this.gaXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
+    }
+    /** En venn hogger i det samme treet. Det siste hugget er alltid ditt eller vennens, aldri begges. */
+    delHugg(t: Ting, kraft: number) {
+        this.tingliv.set(
+            t.id,
+            Math.max(0.01, (this.tingliv.get(t.id) ?? hentingAv(t).liv) - kraft)
+        );
     }
     /** Høyt nivå gir av og til en ekstra. */
     private bonus(niv: number) {
@@ -1241,6 +1265,8 @@ export class Spill {
                     spred: 1.3,
                 });
         }
+        // Felte en annen det, er veden og resten deres.
+        if (this.samspill.erAndres(t)) return;
         const niv = niva(this.sp, h.ferdighet);
         const g = kan(this.sp, 'dobbelved') && (this.sp.gjort.hogd ?? 0) % 4 === 0 ? 2 : 1;
         for (const [q, n] of h.ut)
@@ -1520,8 +1546,8 @@ export class Spill {
         // Er sekken igjen, må du rekke å lese hvor den ligger. Du kan også våkne med en gang.
         this.nede = mister ? 14 : 5;
         this.mistet = mister;
-        if (!mister)
-            return this.tavle.sett({
+        if (!mister) {
+            this.tavle.sett({
                 fall: {
                     hvor: '',
                     lenge: !harNoe
@@ -1532,6 +1558,8 @@ export class Spill {
                     igjen: '',
                 },
             });
+            return this.samspill.falt();
+        }
         if (this.nett?.iTaaka()) {
             // Her bestemmer tjeneren. Sekken din blir liggende så alle kan se den.
             this.nett.si(['fall', this.jeg.x, this.jeg.z, this.sp.sekk], true);
@@ -1558,6 +1586,20 @@ export class Spill {
             });
         }
         this.sp.sekk = tomSekk(this.sp.sekk.length);
+        this.samspill.falt();
+    }
+    /** En venn reiste deg opp. Da er det som om du aldri falt. */
+    reisDeg(liv: number) {
+        this.nede = 0;
+        this.jeg.ned = 0;
+        this.jeg.kvetsj = 0.3;
+        this.mistet = false;
+        this.sp.liv = Math.round(liv);
+        this.usaarbar = 2.5;
+        this.sp.gjort.slaatt = Math.max(0, (this.sp.gjort.slaatt ?? 1) - 1);
+        this.nederlag.n = 0;
+        this.tavle.sett({ fall: null });
+        this.tavle.endret();
     }
     private mistet = false;
     /** Rommet du falt i sist, og hvor mange ganger på rad. */
@@ -2120,6 +2162,7 @@ export class Spill {
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
         this.hulene.steg(dt);
+        this.samspill.steg(dt);
         this.skatter.steg(dt0);
         this.nett?.steg(dt0);
         if (!this.hule) {
@@ -2337,8 +2380,10 @@ export class Spill {
             !this.hule &&
             this.nett &&
             [...this.nett.hauger.values()].find((q) => ved(q.x, q.z, 2.4));
-        // Kista går alltid foran. Bare din egen mistede sekk er viktigere.
-        if (kiste && !h?.mistet) b = kiste;
+        // En venn som ligger nede, går foran alt. Ellers er det kista. Bare din egen mistede sekk er viktigere.
+        const venn = this.samspill.bruk();
+        if (venn) b = venn;
+        else if (kiste && !h?.mistet) b = kiste;
         else if (h)
             b = {
                 tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',

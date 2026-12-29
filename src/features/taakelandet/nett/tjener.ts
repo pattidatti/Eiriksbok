@@ -23,11 +23,12 @@ import {
     type Manus,
     type Med,
 } from '../regler/manus';
-import { KORT } from '../regler/scener';
+import { ENGTYVER, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
-import { Reirvakt, lagLeir, leirstorrelse } from '../regler/reir';
+import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
+import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
 import { nySpiller, type Spiller } from '../regler/spiller';
 import {
     BYGG,
@@ -57,6 +58,7 @@ import {
     FLAGG,
     FOLGE_MAKS,
     pakkKryp,
+    type Bragd,
     type Folkdata,
     type Inn,
     type Innedata,
@@ -89,6 +91,8 @@ type Inne = {
     /** '' ute, ellers navnet på hula de er i, og når de gikk inn. */
     rom: string;
     inngang: number;
+    /** Hula eleven sist var i, og når hen gikk ut av den. */
+    forrige: { rom: string; naar: number };
     /** Hvor mange ganger de har gått inn eller ut. */
     bytter: number;
     naer: boolean;
@@ -137,6 +141,13 @@ type Felt = {
     klar: number;
     kast: { tid: number; gjor: () => void }[];
     hendelser: Hendelse[];
+    /** Når den siste gikk ut av hula. */
+    forlatt: number;
+    /** Når noen sist lå nede her. */
+    falt: number;
+    /** Når noen sist jaget monstrene fra hver av gårdene, og hvem som er med på det nå. */
+    jaget: Map<string, number>;
+    jegere: Map<string, Set<number>>;
 };
 type Haug = { id: number; x: number; z: number; innhold: Sekk; til: number };
 const NOKKELFORM = /^[\w-]{20,60}$/,
@@ -150,6 +161,8 @@ const TAKT = 0.125,
     SEKKER = 1800,
     /** Så mange sekunder etter at noen gikk inn i en hule, kan andre slå følge der inne. */
     SAMMEN = 120,
+    /** Så mange sekunder etter at du gikk ut av en hule, kommer du tilbake til de du var sammen med. */
+    TILBAKE = 300,
     /** Sekunder mellom hver hendelse en elev kan begynne, og hvor nær den må være. */
     MELLOM = 20,
     SCENENAER = 110,
@@ -157,9 +170,13 @@ const TAKT = 0.125,
     TRANGT = 34,
     /** Så lenge brenner et bål de andre har tent, i sekunder. */
     BRENNER = 300,
+    /** Så mange sekunder er det fred på en gård før tussene kommer tilbake til en ny elev. */
+    GARDFRED = 24,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
     DOGN = 16 * 60;
-const MONSTERKORT = new Map(KORT.map((k) => [k.id, !!k.monstre]));
+const MONSTERKORT = new Map([...KORT, ENGTYVER].map((k) => [k.id, !!k.monstre]));
+/** Er ikke denne eleven ferdig med gården? De som har et eldre spill, vet ikke om gårdene. */
+const trenger = (o: { l: Lagret }, g: Gard) => !!o.l.s.gjort.buen && !erFri(o.l.s.gjort, g);
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 export class Tjener {
@@ -173,7 +190,7 @@ export class Tjener {
     private skitne = new Map<string, Rad>();
     private nr = 1;
     /** De som nettopp gikk ut, og følget de var i. */
-    private nyss = new Map<number, { folge: number; naar: number }>();
+    private nyss = new Map<number, { folge: number; naar: number; rom: string }>();
     private runde = 0;
     private verdenEndret = false;
     private sidenVerden = 0;
@@ -223,6 +240,7 @@ export class Tjener {
             flagg: 0,
             rom: '',
             inngang: 0,
+            forrige: { rom: '', naar: -999 },
             bytter: 0,
             naer: false,
             styrt: false,
@@ -252,6 +270,7 @@ export class Tjener {
         const p = this.nyss.get(id),
             med = p?.folge ? this.folget(p.folge).length : 0;
         this.nyss.delete(id);
+        if (p?.rom) j.forrige = { rom: p.rom, naar: p.naar };
         // Fylte følget seg opp mens du var borte, må du spørre på nytt.
         if (p && med && med < FOLGE_MAKS && this.naa - p.naar < VENTER) j.folge = p.folge;
         this.tell(j, !p || this.naa - p.naar > 120);
@@ -264,7 +283,7 @@ export class Tjener {
         if (!j) return;
         if (j.styrt) this.slipp(j);
         this.inne.delete(id);
-        this.nyss.set(id, { folge: j.folge, naar: this.naa });
+        this.nyss.set(id, { folge: j.folge, naar: this.naa, rom: j.rom });
         j.l.sist = this.klokke();
         this.skitten('spiller', id, j.l);
         for (const o of this.inne.values()) if (o.ser.delete(id)) o.ko.push(['borte', id]);
@@ -321,17 +340,28 @@ export class Tjener {
     }
     /** Går elever inn i den samme hula omtrent samtidig, havner de sammen. Et følge holder alltid sammen. */
     private huleRom(j: Inne, fro: number) {
-        const start = `h:${fro}:`;
+        const start = `h:${fro}:`,
+            der = [...this.inne.values()].filter((o) => o !== j && o.rom.startsWith(start)),
+            // De kan ha slått følge etter at de gikk inn. Da er det rommet de er i, som gjelder.
+            venn = j.folge && der.find((o) => o.folge === j.folge);
+        if (venn) return venn.rom;
+        // Våknet du ved bålet, eller mistet du kontakten litt, er du fortsatt med de du var med.
+        if (
+            this.naa - j.forrige.naar < TILBAKE &&
+            j.forrige.rom.startsWith(start) &&
+            der.some((o) => o.rom === j.forrige.rom)
+        )
+            return j.forrige.rom;
         if (!j.folge)
-            for (const o of this.inne.values())
-                if (
-                    o !== j &&
-                    o.rom.startsWith(start) &&
-                    this.naa - o.inngang < SAMMEN &&
-                    [...this.inne.values()].filter((q) => q.rom === o.rom).length < 5
-                )
+            for (const o of der)
+                if (this.naa - o.inngang < SAMMEN && der.filter((q) => q.rom === o.rom).length < 5)
                     return o.rom;
         return start + (j.folge || `s${j.id}`);
+    }
+    private gaarUt(j: Inne) {
+        if (j.styrt) this.slipp(j, true);
+        if (j.rom) j.forrige = { rom: j.rom, naar: this.naa };
+        j.rom = '';
     }
     private maske(j: Inne) {
         return !j.rom && landsdel(j.x, j.z) === 'taake';
@@ -356,6 +386,10 @@ export class Tjener {
                     klar: 0,
                     kast: [],
                     hendelser: [],
+                    forlatt: -1,
+                    falt: -999,
+                    jaget: new Map(),
+                    jegere: new Map(),
                 })
             );
         }
@@ -418,7 +452,7 @@ export class Tjener {
                     klem(+p[5] || 0, 0, 12),
                     hendt
                 );
-                (this.med.get(k.id) ?? this.med.set(k.id, new Set()).get(k.id)!).add(j.id);
+                this.erMed(k, j);
                 return this.hendt(f, j.rom, hendt);
             }
             case 'k': {
@@ -430,6 +464,9 @@ export class Tjener {
                     return;
                 const f = this.felt.get(j.rom),
                     [, slag, x, z, fx, fz] = p;
+                // Den som kaster, er med i kampen like mye som den som slår.
+                for (const k of f?.liste ?? [])
+                    if (Math.hypot(k.x - x, k.z - z) < 7) this.erMed(k, j);
                 // Krukka bruker like lang tid i lufta her som på skjermen.
                 f?.kast.push({
                     tid: this.naa + 0.28 + Math.hypot(x - fx, z - fz) * 0.028,
@@ -559,15 +596,14 @@ export class Tjener {
             }
             case 'hule': {
                 if (!nummer(p[1])) return;
-                if (j.styrt) this.slipp(j, true);
+                this.gaarUt(j);
                 j.rom = this.huleRom(j, p[1] | 0);
                 j.inngang = this.naa;
                 j.bytter++;
                 return;
             }
             case 'ut':
-                if (j.styrt) this.slipp(j, true);
-                j.rom = '';
+                this.gaarUt(j);
                 j.bytter++;
                 return;
             case 'inne':
@@ -645,6 +681,25 @@ export class Tjener {
             }
             case 'fall':
                 return this.falt(j, p[3]);
+            case 'opp': {
+                const o = this.inne.get(p[1]);
+                if (
+                    !o ||
+                    o === j ||
+                    o.rom !== j.rom ||
+                    !(o.flagg & FLAGG.nede) ||
+                    j.flagg & FLAGG.nede ||
+                    Math.hypot(o.x - j.x, o.z - j.z) > 5
+                )
+                    return;
+                // Er den oppe, kan ikke to andre reise den opp en gang til.
+                o.flagg &= ~FLAGG.nede;
+                return void o.ko.push(['opp', j.id]);
+            }
+            case 'tre':
+                if (!p.slice(1).every(nummer) || j.rom || Math.hypot(p[1] - j.x, p[2] - j.z) > 9)
+                    return;
+                return this.naere(j, 90, ['tre', j.id, p[1], p[2], p[3]]);
             case 'ta': {
                 const h = this.hauger.get(p[1]);
                 if (!h || j.rom || Math.hypot(h.x - j.x, h.z - j.z) > 8) return;
@@ -831,6 +886,7 @@ export class Tjener {
             fart: o.fart,
             borte: !!(o.flagg & (FLAGG.nede | FLAGG.skjult)) || Math.hypot(o.x, o.z) < BYRADIUS + 6,
             lys: !!(o.flagg & FLAGG.lys),
+            oppe: !!(o.flagg & FLAGG.sveve),
         };
     }
     private bane(f: Felt, rom: string): Bane {
@@ -925,6 +981,7 @@ export class Tjener {
             k.r = q.r;
             k.stor = q.stor;
             k.sover = q.sover === true;
+            if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
             k.land = q.land;
             k.bo = q.bo;
             k.sint = klem(+q.sint || 0, 0, 30);
@@ -969,9 +1026,18 @@ export class Tjener {
         f.hendelser = f.hendelser.filter((h) => !med.includes(h));
         for (const h of f.hendelser) h.med.delete(j.id);
         f.liste = f.liste.filter((k) => !mine.includes(k));
+        // Falt dere samtidig, går dere ut og inn i det samme øyeblikket. Da skal hula være som dere forlot den.
+        if (stille && f.hule && !andre.length) {
+            f.liste.push(...mine);
+            f.forlatt = this.naa;
+            return;
+        }
         for (const k of mine) this.med.delete(k.id);
         if (!stille) j.ko.push(['styrer', 0, j.bytter, mine, med.map((h) => kortManus(h.m))]);
         if (!andre.length) this.felt.delete(j.rom);
+    }
+    private erMed(k: Kryp, j: Inne) {
+        (this.med.get(k.id) ?? this.med.set(k.id, new Set()).get(k.id)!).add(j.id);
     }
     private hendt(f: Felt, rom: string, l: Treff[]) {
         for (const h of l) {
@@ -990,13 +1056,32 @@ export class Tjener {
                 this.inne.get(h.mal)?.ko.push(['au', h.fra.id, h.skade, h.fra.x, h.fra.z, h.kast]);
                 continue;
             }
-            const av = this.med.get(h.fra.id);
+            const stor = h.fra.dyr === 'kjempe' || h.fra.dyr === 'troll';
+            if (h.slag === 'dod' && h.fra.dyr === 'kjempe')
+                // Ingen skal gå tomhendt fra ei kjempe fordi vennen fikk inn det siste slaget.
+                for (const o of this.inne.values())
+                    if (o.rom === rom && Math.hypot(o.x - h.fra.x, o.z - h.fra.z) < 40)
+                        this.erMed(h.fra, o);
             for (const o of this.inne.values())
                 if (o.styrt && o.rom === rom && Math.hypot(o.x - h.fra.x, o.z - h.fra.z) < 90)
-                    o.ko.push(['h', h.slag, h.fra.id, av?.has(o.id) ? 1 : 0]);
+                    o.ko.push(['h', h.slag, h.fra.id, this.med.get(h.fra.id)?.has(o.id) ? 1 : 0]);
             if (h.slag !== 'dod') continue;
+            const med = [...(this.med.get(h.fra.id) ?? [])];
             this.med.delete(h.fra.id);
+            if (stor && med.length > 1)
+                this.sammen(
+                    h.fra.dyr as Bragd,
+                    0,
+                    med.flatMap((id) => this.inne.get(id) ?? []).filter((o) => o.rom === rom)
+                );
             if (f.hule) continue;
+            const g = GARDER.find((q) => gardrute(q) === h.fra.bo);
+            if (g) {
+                const jegere = f.jegere.get(h.fra.bo!) ?? new Set<number>();
+                for (const id of med) jegere.add(id);
+                f.jegere.set(h.fra.bo!, jegere);
+                if (!f.liste.some((k) => k.bo === h.fra.bo && k.t !== 'dod')) this.gardenFri(f, g);
+            }
             const i = h.fra.bo?.startsWith('L') ? +h.fra.bo.slice(1) : 0;
             if (!i) {
                 jaktVed(this.w, naermesteSted(h.fra.x, h.fra.z), h.fra.styrke);
@@ -1013,15 +1098,63 @@ export class Tjener {
                 );
         }
     }
+    /** Gårdene er ulike fra elev til elev. Er en av dere ikke ferdig med den, er tussene der, og de andre kan
+     * hjelpe til. Er alle ferdige, er det fred. */
+    private fyllGardene(f: Felt, her: Inne[]) {
+        for (const g of GARDER) {
+            const bo = gardrute(g),
+                naer = her.filter((o) => Math.hypot(o.x - g.x, o.z - g.z) < 75);
+            if (
+                !naer.some((o) => trenger(o, g)) ||
+                f.liste.some((k) => k.bo === bo && k.t !== 'dod') ||
+                // De som nettopp gjorde det, skal få se gården reise seg først.
+                this.naa - (f.jaget.get(bo) ?? -99) < GARDFRED ||
+                [...this.teiger.values()].some(
+                    (t) => Math.hypot(t.x - g.x, t.z - g.z) < GARDSRAD + 20
+                )
+            )
+                continue;
+            f.jegere.delete(bo);
+            for (const k of lagGard(g, naer.length)) {
+                k.id = this.nr++;
+                f.liste.push(k);
+            }
+            f.vakt.overta(bo);
+        }
+    }
+    /** Den siste på gården er jaget. Alle som var med, får vite det, også den som falt på veien. */
+    private gardenFri(f: Felt, g: Gard) {
+        const bo = gardrute(g),
+            med = f.jegere.get(bo) ?? new Set<number>();
+        f.jegere.delete(bo);
+        f.jaget.set(bo, this.naa);
+        this.sammen(
+            'gard',
+            GARDER.indexOf(g),
+            [...this.inne.values()].filter(
+                (o) => med.has(o.id) || (!o.rom && Math.hypot(o.x - g.x, o.z - g.z) < 60)
+            ),
+            (o) => trenger(o, g)
+        );
+    }
+    private sammen(hva: Bragd, nr: number, l: Inne[], trengte: (o: Inne) => boolean = () => false) {
+        const navn = l.map((o) => o.l.s.navn).slice(0, 8),
+            t = l.filter(trengte).map((o) => o.l.s.navn);
+        for (const o of l) o.ko.push(['sammen', hva, nr, navn, t]);
+    }
     private stegFelt(rom: string, f: Felt, dt: number) {
         const her = [...this.inne.values()].filter((o) => o.styrt && o.rom === rom);
         if (!her.length) return;
         if (!f.hule && this.naa > f.klar) {
+            if (this.runde % 4 === 0) this.fyllGardene(f, her);
             f.vakt.steg(
                 this.naa,
                 her,
                 f.liste,
                 (x, z) => {
+                    // Gårdene passer vi på selv. De er fulle bare når noen trenger det.
+                    if (gardI(Math.floor(x / REIR + 1e-6), Math.floor(z / REIR + 1e-6), REIR))
+                        return 0;
                     const i = naermesteSted(x, z);
                     return i ? klem(0.25 + this.w.m[i] / 4.6, 0.35, 2.4) : 0.7;
                 },
@@ -1089,7 +1222,18 @@ export class Tjener {
         const vaakne = f.liste.filter((k) =>
             her.some((q) => Math.hypot(q.x - k.x, q.z - k.z) < 80)
         );
+        if (h && her.some((q) => q.flagg & FLAGG.nede)) f.falt = this.naa;
+        // Falt dere alle sammen, er de like såret når dere kommer tilbake. Bare kjempa rekker å hvile seg litt.
+        const saaret =
+            h && this.naa - f.falt < 45
+                ? vaakne
+                      .filter((k) => k.t === 'hjem' && k.liv < k.maks)
+                      .map((k) => [k, k.liv] as const)
+                : [];
         for (let n = 0; n < 2; n++) for (const k of vaakne) stegKryp(k, dt / 2, o, hendt);
+        for (const [k, liv] of saaret)
+            if (k.t === 'ro')
+                k.liv = Math.round(k.dyr === 'kjempe' ? liv + (k.maks - liv) / 4 : liv);
         spre(vaakne);
         this.hendt(f, rom, hendt);
         f.liste = f.liste.filter((k) => k.t !== 'dod' || k.tid < 0.4);
@@ -1184,6 +1328,14 @@ export class Tjener {
                 if (f.hule && !f.tom) f.tom = -this.naa;
             } else if (!styrt && j.styrt) this.slipp(j);
         }
+        // Alle gikk ut, og ingen kom tilbake med det samme.
+        for (const [rom, f] of this.felt)
+            if (
+                f.forlatt >= 0 &&
+                this.naa - f.forlatt > 4 &&
+                !alle.some((o) => o.styrt && o.rom === rom)
+            )
+                this.felt.delete(rom);
         for (const f of this.felt.values())
             if (f.hule && f.tom < 0 && !f.liste.length && this.naa + f.tom > 3) {
                 f.tom = 1;
