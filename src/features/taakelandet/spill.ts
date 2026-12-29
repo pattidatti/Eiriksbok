@@ -2479,6 +2479,7 @@ export class Spill {
                         ved(q.x, q.z, KISTENAER + (q.id === 'kH' ? 0.6 : 0))
                 ),
                 konge = this.kongesal.bruk(),
+                baal = this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)),
                 ut = this.hule.h.snarvei,
                 st = [
                     ...this.hule.h.pynt.filter((p) => p.slag === 'stige'),
@@ -2486,9 +2487,11 @@ export class Spill {
                 ].find(
                     (p) =>
                         ved(p.x, p.z, 1.9) ||
-                        // Litt lenger unna må du se mot den, så du ikke klatrer opp igjen idet du kom ned.
+                        // Litt lenger unna må du se mot den, eller ha vært her en stund. Ellers klatrer du
+                        // opp igjen idet du kom ned.
                         (ved(p.x, p.z, STIGENAER) &&
-                            Math.abs(vinkel(j.r, Math.atan2(p.x - j.x, p.z - j.z))) < 1.2)
+                            (Math.abs(vinkel(j.r, Math.atan2(p.x - j.x, p.z - j.z))) < 1.2 ||
+                                (this.hulene.inne > 5 && !konge && !baal)))
                 );
             const vaktet =
                 s?.id === 'kH' &&
@@ -2515,8 +2518,7 @@ export class Spill {
             else if (konge) b = konge;
             else if (this.hulene.vedGryta && antall(this.sp.sekk, 'suppe') < SUPPE)
                 b = { tekst: 'Ta med suppe fra gryta', gjor: () => this.hulene.suppe() };
-            else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
-                b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
+            else if (baal) b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
         } else {
             b = this.leirer.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
             const s = b ? null : this.sonen();

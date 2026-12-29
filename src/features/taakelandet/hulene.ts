@@ -12,6 +12,8 @@ export class Hulene {
     private s: Spill;
     /** Rommet med det siste bålet du var ved, og hula det er i. */
     private baal: { fro: number; rom: number } | null = null;
+    /** Sekunder siden eleven kom inn i hula. */
+    inne = 0;
     private snork = 1;
     private hvisket = false;
     /** Til neste gang Haugkallen slår i gulvet der inne. */
@@ -29,7 +31,7 @@ export class Hulene {
         const { h } = this;
         if (!h) return;
         this.baal = { fro: h.fro, rom };
-        this.vis = 0;
+        this.vis = this.inne = 0;
         this.hvisket = this.senket = false;
         if (this.ferdig()) this.s.hule!.scene.aapneUt();
     }
@@ -64,6 +66,7 @@ export class Hulene {
         const { s, h } = this,
             j = s.jeg;
         if (!h) return;
+        this.inne += dt;
         // Det er nok å komme inn i rommet. Bålet blåser opp, og fra da av våkner du der.
         const her = romVed(h, j.x, j.z);
         for (const p of h.pynt) {
