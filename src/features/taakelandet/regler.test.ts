@@ -13,7 +13,7 @@ import {
 import { nyeste } from './lagring';
 import { nySpiller } from './regler/spiller';
 import { STED, bakke, hoyde, linjene, vannflate } from './regler/kart';
-import { lagRute } from './regler/natur';
+import { RUTE, lagRute } from './regler/natur';
 import {
     ANTALLROM,
     beboere,
@@ -100,6 +100,12 @@ describe('kartet', () => {
         expect(lagRute(4, 7)).toEqual(lagRute(4, 7));
         for (const t of [...lagRute(0, 0), ...lagRute(-1, -1)])
             expect(Math.hypot(t.x, t.z)).toBeGreaterThan(65);
+    });
+    it('legger alt inni ruta si, så du når det fra alle sider', () => {
+        for (let i = -8; i <= 8; i++)
+            for (let j = -8; j <= 8; j++)
+                for (const t of lagRute(i, j))
+                    expect([Math.floor(t.x / RUTE), Math.floor(t.z / RUTE)], t.id).toEqual([i, j]);
     });
 });
 

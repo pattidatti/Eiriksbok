@@ -175,7 +175,8 @@ export const lagRute = (i: number, j: number): Ting[] => {
                 d = 3 + k * 1.35;
             legg(
                 'leire',
-                LEIRTAKET.x + Math.cos(a) * d,
+                // Inni ruta si, ellers finner ikke hakka den fra den andre sida.
+                Math.max(x0 + 0.5, LEIRTAKET.x + Math.cos(a) * d),
                 LEIRTAKET.z + Math.sin(a) * d,
                 0.85 + r() * 0.4
             );
