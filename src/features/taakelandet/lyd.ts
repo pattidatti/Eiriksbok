@@ -21,12 +21,15 @@ let ac: AudioContext | null = null,
     /** Effektene. */
     ut: GainNode,
     musikk: GainNode,
+    bryter: GainNode,
     ekko: GainNode,
     buf: AudioBuffer,
     av = false,
+    utenMusikk = false,
     aktive = 0,
     underlag: Underlag = 'gress',
     ihule = false,
+    foran = false,
     startet = 0;
 let filer: Partial<Record<Fil, AudioBuffer | 'henter' | 'feil'>> = {};
 interface Ring {
@@ -190,7 +193,14 @@ const synlig = () => {
     if (document.hidden) void ac.suspend().catch(() => {});
     else if (!av) void ac.resume().catch(() => {});
 };
+/** Nettleseren slipper først til lyd når fingeren har sluppet skjermen. Musa teller med en gang. */
+const SLIPP = ['pointerup', 'click', 'keyup'] as const;
+const vaakn = () => startLyd();
 export const startLyd = () => {
+    if (!ac && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+        for (const n of SLIPP) window.addEventListener(n, vaakn, true);
+        return;
+    }
     if (ac) {
         if (!av && !document.hidden && ac.state !== 'running') void ac.resume().catch(() => {});
         return;
@@ -201,6 +211,7 @@ export const startLyd = () => {
         return;
     }
     const a = ac;
+    for (const n of SLIPP) window.addEventListener(n, vaakn, true);
     startet = a.currentTime;
     alt = a.createGain();
     alt.gain.value = av ? 0 : 1;
@@ -213,7 +224,9 @@ export const startLyd = () => {
     ut.gain.value = STYRKE;
     ut.connect(alt);
     musikk = a.createGain();
-    musikk.connect(alt);
+    bryter = a.createGain();
+    bryter.gain.value = utenMusikk ? 0 : 1;
+    musikk.connect(bryter).connect(alt);
     buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -222,6 +235,11 @@ export const startLyd = () => {
     document.addEventListener('visibilitychange', synlig);
     // Første trykk skal ikke hakke, så hentingen venter et øyeblikk.
     setTimeout(() => ac === a && hent('naer'), 250);
+};
+/** Bare musikken av eller på. Fugler, vann og skritt høres fortsatt. */
+export const dempMusikk = (v: boolean) => {
+    utenMusikk = v;
+    if (ac) bryter.gain.setTargetAtTime(v ? 0 : 1, ac.currentTime, 0.2);
 };
 export const demp = (v: boolean) => {
     av = v;
@@ -234,17 +252,22 @@ export const demp = (v: boolean) => {
 };
 export const stoppLyd = () => {
     document.removeEventListener('visibilitychange', synlig);
+    for (const n of SLIPP) window.removeEventListener(n, vaakn, true);
     void ac?.close().catch(() => {});
     ac = null;
     filer = {};
     lokker = new Map();
     sist = {};
     aktive = 0;
-    ihule = false;
+    ihule = foran = false;
     klang = null;
 };
 /** Det musikken trenger. Null når lyden ikke er i gang. */
 export const lydanlegg = () => (ac && !av && ac.state === 'running' ? { ac, ut: musikk } : null);
+/** Når musikken er selve øyeblikket, legger fanfarene seg bak den i stedet for omvendt. */
+export const musikkForan = (v: boolean) => {
+    foran = v;
+};
 /** Sekunder siden lyden kom i gang. */
 export const lydtid = () => (ac ? ac.currentTime - startet : 0);
 
@@ -380,6 +403,13 @@ const LYD = {
         sus(1400, 0.5, 0.2 * v, 0.8, 'bandpass', 500);
         sus(500, 0.6, 0.4 * v, 0.8, 'lowpass', 120, 0.5);
         tone(90, 0.35, 0.6 * v, 'sine', 42, 0.5);
+    },
+    /** Reven roper på deg: to korte, lyse bjeff. */
+    bjeff: (v: number) => {
+        for (const t of [0, 0.17]) {
+            tone(980, 0.1, 0.16 * v, 'triangle', 520, t);
+            sus(1900, 0.09, 0.22 * v, 2.5, 'bandpass', 900, t);
+        }
     },
     knak: (v: number) => {
         for (let i = 0; i < 4; i++)
@@ -544,8 +574,10 @@ export const lyd = (navn: Lyden, v = 1, n?: number) => {
     if (t - (sist[navn] ?? -1) < 0.045) return;
     sist[navn] = t;
     v = Math.min(1, v);
+    const stor = STORE.has(navn);
+    if (foran && stor) v *= 0.55;
     if (!opptak(navn, v, n)) LYD[navn](v * 0.6, n);
-    if (!STORE.has(navn) || v < 0.3) return;
+    if (!stor || foran || v < 0.3) return;
     // Musikken trekker seg litt unna, og kommer tilbake.
     const g = musikk.gain;
     g.cancelScheduledValues(t);

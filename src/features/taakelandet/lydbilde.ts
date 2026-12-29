@@ -66,7 +66,7 @@ export class Lydbilde {
         settSted(h.underlag, hule);
 
         const styrker: Record<Lokke, number> = {
-            vind: hule ? 0 : 0.07 + 0.12 * klem(j.y / 130, 0, 1) + (gront ? 0 : 0.07),
+            vind: hule ? 0 : 0.05 + 0.14 * klem(j.y / 130, 0, 1) + (gront ? 0 : 0.07),
             fart: hule
                 ? 0
                 : modus === 'sveve'
@@ -78,13 +78,13 @@ export class Lydbilde {
             foss: 0.6 * h.foss,
             hav: 0.34 * h.hav * nede,
             natt: gront || h.land === 'taake' ? 0.14 * (1 - dag) * nede : 0,
-            by: 0.22 * klem(1.2 - by / 75, 0, 1) * (0.2 + 0.8 * mellom(t, 6, 21.5)) * nede,
+            by: 0.11 * klem(1.2 - by / 75, 0, 1) * (0.2 + 0.8 * mellom(t, 6, 21.5)) * nede,
             ild: 0.3 * klem(s.effekter.brann[0].intensity / 40 + (baal ? 0.5 : 0), 0, 1),
             hule: hule ? 0.25 : 0,
         };
         lokkene(styrker);
         // I det første minuttet hentes bare det som trengs på stupet og i lufta.
-        if (lydtid() > 60 || fare > 0.3 || hule || by < 80 || dag < 0.6) hentResten();
+        if (lydtid() > 60 || fare > 0.3 || hule || dag < 0.6) hentResten();
         this.smaalyder(dt, hule, by, dag, nede * (1 - fare), gront);
         this.musikk.steg(lydanlegg(), {
             naa: s.naa,
@@ -93,6 +93,7 @@ export class Lydbilde {
             fare,
             klokke: t,
             hule,
+            dystert: h.land === 'taake' || h.land === 'ild',
             by,
             bygger: !!s.bygging.valgt,
             stupet: Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 45,
@@ -113,7 +114,7 @@ export class Lydbilde {
         h.bekk = klem(1 - (e.d - e.bred * 0.5) / 34, 0, 1) ** 1.5;
         h.foss = formerNaer(x, z, 130).reduce((v, f) => {
             const q = fossAv(f);
-            if (!q || q.hoy < 2) return v;
+            if (!q) return v;
             const d = Math.hypot(q.x - x, q.y - y, q.z - z);
             return Math.max(v, klem(1.1 - d / 85, 0, 1) ** 2 * klem(q.bred / 9, 0.45, 1));
         }, 0);

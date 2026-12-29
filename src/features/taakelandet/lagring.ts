@@ -94,3 +94,16 @@ export const hentBilde = (): Bilde | null => {
     }
 };
 export const lagreBilde = (b: Bilde) => skriv(BILDE, b);
+
+/* ---------- lyd ---------- */
+const LYD = 'taakelandet:lyd';
+export type Lydvalg = { demp: boolean; utenMusikk: boolean };
+export const hentLydvalg = (): Lydvalg => {
+    try {
+        const v = JSON.parse(localStorage.getItem(LYD) ?? '{}') as Partial<Lydvalg>;
+        return { demp: !!v.demp, utenMusikk: !!v.utenMusikk };
+    } catch {
+        return { demp: false, utenMusikk: false };
+    }
+};
+export const lagreLydvalg = (v: Lydvalg) => skriv(LYD, v);

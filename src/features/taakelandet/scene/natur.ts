@@ -47,6 +47,8 @@ type Modell = {
     blad: boolean;
     maks: [number, number];
     tre?: boolean;
+    /** Bare for denne landsdelen. De andre modellene brukes ikke der. */
+    bare?: 'kyst' | 'fjell';
 };
 const tre = (
     slag: Vekst,
@@ -90,6 +92,17 @@ const MODELL: Modell[] = [
         maks: [8, 24],
         tre: true,
     },
+    ...tre('gran', 2, mod.furu, mod.mellomFuru, [60, 260]).map((q): Modell => ({
+        ...q,
+        bare: 'kyst',
+    })),
+    ...tre(
+        'gran',
+        1,
+        () => mod.gran(2),
+        () => mod.mellomGran(2),
+        [60, 260]
+    ).map((q): Modell => ({ ...q, bare: 'fjell' })),
     { slag: 'busk', naer: () => mod.busk(0), mellom: null, blad: true, maks: [160, 0] },
     { slag: 'busk', naer: () => mod.busk(1), mellom: null, blad: true, maks: [160, 0] },
     ting('stein', mod.stein),
@@ -105,7 +118,20 @@ const MODELL: Modell[] = [
 ];
 const ANTALLTRE = MODELL.filter((q) => q.tre).length,
     FORST = {} as Record<Vekst, [fra: number, antall: number]>;
-MODELL.forEach((q, i) => (FORST[q.slag] ??= [i, 0])[1]++);
+MODELL.forEach((q, i) => q.bare || (FORST[q.slag] ??= [i, 0])[1]++);
+const FURU = MODELL.findIndex((q) => q.bare === 'kyst'),
+    SNOGRAN = MODELL.findIndex((q) => q.bare === 'fjell');
+const w = new Float32Array(6);
+/** Samme tre ser ulikt ut der det vokser: vindbøyd furu ved havet, snø på grana i fjellet. */
+const utgave = (t: Ting, tall: number) => {
+    if (t.slag === 'gran' || t.slag === 'lauv') {
+        landIPunkt(t.x, t.z, w);
+        if (w[2] > 0.5 && (t.slag === 'gran' || tall < 0.7)) return FURU + ((tall * 20) & 1);
+        if (t.slag === 'gran' && w[3] > 0.4 && t.y + tall * 60 > 155) return SNOGRAN;
+    }
+    const [fra, antall] = FORST[t.slag];
+    return fra + Math.floor(tall * antall);
+};
 const TRAER: Vekst[] = ['lauv', 'bjork', 'gran', 'dod', 'taake'];
 export const erTre = (v: Vekst) => TRAER.includes(v);
 
@@ -374,7 +400,7 @@ export class Natur {
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
         this.fjernt = hoy ? 13 : 8;
         this.naerRuter = hoy ? 3 : 2;
-        this.d0 = hoy ? 40 : 24;
+        this.d0 = hoy ? 40 : 18;
         this.d1 = hoy ? 122 : 85;
         this.gressRadius = hoy ? 4 : 2;
         const blad = bladstoff(hoy),
@@ -445,8 +471,7 @@ export class Natur {
                 art = new Uint8Array(l.length),
                 m = new Float32Array(l.length * 16);
             l.forEach((t, n) => {
-                const [fra, antall] = FORST[t.slag];
-                art[n] = fra + Math.floor(rutetall(i * 31 + n, j, 77) * antall);
+                art[n] = utgave(t, rutetall(i * 31 + n, j, 77));
                 M.compose(
                     P.set(t.x, t.y - 0.05, t.z),
                     Q.setFromAxisAngle(OPP, t.r),
@@ -676,9 +701,9 @@ export class Natur {
             if (
                 k > 45 &&
                 k < (hoyKvalitet ? 190 : 110) &&
-                br > 1.5 &&
+                br > 2.2 &&
                 h > 2 &&
-                w[3] + w[4] < 0.5 &&
+                w[3] + w[4] < 0.35 &&
                 eng > -0.4
             )
                 lite('ranke', x, y + 0.1, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
@@ -706,9 +731,9 @@ export class Natur {
                     else if (k < 14 && eng > 0) lite('kveke', x, y, z, st, ar);
                 } else if (w[3] > 0.4) {
                     if (k < 30 && h < 170 && eng > -0.2) lite('lyng', x, y, z, st * 1.2, ar);
-                    else if (k < 36) lite('smaastein', x, y, z, st * 1.3, ar);
+                    else if (k < 36) lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
                 } else {
-                    if (k < 2) lite('smaastein', x, y, z, st, ar);
+                    if (k < 2) lite('smaastein', x, y - br * 0.45, z, st, ar);
                     else if (k < 12 && eng < -0.25) lite('bregne', x, y, z, st * 0.9, ar);
                     else if (k === 18 && tilf < 0.07) lite('stokk', x, y, z, 0.8 + tilf * 4, ar);
                     else if (k < 34 && k > 18 && stoy(x / 30 + 7, z / 30 + 50) > 0.3)
@@ -773,7 +798,7 @@ export class Natur {
                     // Glissere og grovere lenger ute, der du ikke ser forskjellen.
                     liste.push([
                         g,
-                        d < 2 ? (R < 3 ? 0.68 : 0.92) : R < 3 ? 0.45 : d < 3 ? 0.7 : 0.4,
+                        d < 2 ? (R < 3 ? 0.58 : 0.92) : R < 3 ? 0.38 : d < 3 ? 0.7 : 0.4,
                         d,
                     ]);
                 }

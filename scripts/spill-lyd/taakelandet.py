@@ -2,7 +2,7 @@
 
     python scripts/spill-lyd/taakelandet.py mg.sf2 [stykke ...]
 
-Temaet handler om å ta sats. To toner tilløp (g-a), og så et sprang. Spranget blir større for hver gang:
+Temaet handler om å ta sats: et lite tilløp (g, g-a), og så et sprang. Spranget blir større for hver gang,
 først opp til d, så til e, og til slutt helt opp til den høye g-en. Bassen går oppover sammen med melodien.
 Alt går i G-dur eller g-moll, så lydmerkene i spillet (ring, kiste, nivå) passer oppå hvilket stykke som helst.
 
@@ -23,6 +23,8 @@ UT = ROT / 'public/audio/taakelandet'
 SPILL = ROT / 'src/features/taakelandet'
 RATE = 24000
 HALE = 2.6
+# Fila begynner litt før taktstreken. Strykere og horn bruker tid på å komme i gang, så de må sette an tidligere enn harpa
+FORSLAG = .2
 LUFS = -20.0
 
 V.INS.update(
@@ -138,7 +140,7 @@ def satt(ins, v, antall=3, lav=53, hoy=72, opp=0):
 
 def linje(ins, mel, v, opp=0, bind=1.03):
     """En motstemme som er skrevet ut."""
-    return lambda s, ak, takt: s.mel(0, ins, mel, v, opp, bind)
+    return lambda s, ak, takt: syng(s, ins, mel, v, opp, bind)
 
 
 def puls(ins, v, antall, lav=40, trinn=(0,), kort=.8, tung=(0,)):
@@ -185,6 +187,22 @@ def toner(ins, *liste):
     return lambda s, ak, takt: [s.n(t * takt, d, ins, x, v) for t, d, x, v in liste]
 
 
+def syng(s, ins, linje_, v, opp=0, bind=1.02):
+    """Som s.mel, men med form: melodien blir sterkere når den stiger, og slipper seg ned på slutten av hver frase."""
+    alle = [w.split(':') for w in linje_.replace('|', ' ').split()]
+    hoyde = [T(a)[0] for a, _ in alle if a != '-']
+    snitt, t = np.mean(hoyde), 0
+    for i, (a, d) in enumerate(alle):
+        d = float(d)
+        if a != '-':
+            x = T(a)[0]
+            slutter = i + 1 == len(alle) or alle[i + 1][0] == '-'
+            g = v + .9 * (x - snitt) + (3 if d >= 2 else -3 if d <= .5 else 0) - (6 if slutter else 0)
+            s.n(t, d * bind, ins, [x + opp], int(np.clip(g, 20, 120)))
+        t += d
+    return t
+
+
 def sammen(*f):
     def g(s, ak, takt):
         for x in f:
@@ -194,15 +212,15 @@ def sammen(*f):
 
 # ------------------------------------------------------------------ temaet
 
-A = 'G4:2 A4:1 | D5:3 | C5:1.5 B4:.5 G4:1 | A4:3 | G4:2 A4:1 | E5:3 | D5:1.5 B4:.5 A4:1 | G4:3'
-B = 'B4:2 C5:1 | D5:3 | E5:1.5 D5:.5 B4:1 | A4:3 | G4:2 A4:1 | G5:3 | F#5:1.5 E5:.5 D5:1 | G4:3'
-HA = 'G Bm C D Em C D G'
+A = 'G4:1.5 G4:.5 A4:1 | D5:3 | C5:1.5 B4:.5 G4:1 | A4:3 | G4:1.5 G4:.5 A4:1 | E5:3 | D5:1.5 B4:.5 A4:1 | G4:3'
+B = 'B4:1.5 B4:.5 C5:1 | D5:3 | E5:1.5 D5:.5 B4:1 | A4:3 | G4:1.5 G4:.5 A4:1 | G5:3 | F#5:1.5 E5:.5 D5:1 | G4:3'
+HA = 'G Bm C>C>Em D Em C D G'
 HB = 'Em>Em>Am G/B C>C>Em D Em C D G'
 # Toppen: det siste spranget lander på en akkord ingen venter (Eb), og derfra går det trinn for trinn opp til lyset
-TOPP = 'B4:2 C5:1 | D5:3 | E5:1.5 D5:.5 B4:1 | A4:2 F#4:1 | G4:2 A4:1 | G5:3 | F5:1 G5:1 A5:1 | B5:3'
+TOPP = 'B4:1.5 B4:.5 C5:1 | D5:3 | E5:1.5 D5:.5 B4:1 | A4:2 F#4:1 | G4:1.5 G4:.5 A4:1 | G5:3 | F5:1 G5:1 A5:1 | B5:3'
 HT = 'Em>Em>Am G/B C>C>Em D C Eb F G'
 # Bare tilløpet og spranget, og så hvile
-RO = 'D4:2 G4:1 | A4:3 | -:3 | -:3 | G4:2 A4:1 | D5:3 | -:3 | -:3'
+RO = 'G4:1.5 G4:.5 A4:1 | D5:3 | -:3 | -:3 | G4:1.5 G4:.5 A4:1 | E5:3 | -:3 | -:3'
 
 
 class Stk:
@@ -219,7 +237,7 @@ class Stk:
             d[hva](s, d['ak'], self.takt)
         else:
             for ins, opp, v, bind in d[hva]:
-                s.mel(0, ins, d['mel'] if hva == 'tema' else d.get('svarmel', d['mel']), v, opp, bind)
+                syng(s, ins, d['mel'], v, opp, bind)
         return s
 
 
@@ -245,85 +263,85 @@ STYKKER['dag'] = Stk(3, .74, drakt(
     side_b=dict(mel='B4:2 D5:1 | C#5:2 A4:1 | B4:1 A4:1 G4:1 | A4:3 | G4:1 B4:1 E5:1 | D5:2 C5:1 | B4:1 A4:2 | G4:3', ak='G A/G G A/G Em C>Am D G',
                 bunn=arp('harpe', '0 2 4 5 4 2 | 0 2 4 6 - -', 44), tema=[('floyte', 0, 60, 1.03)], svar=[('klarinett', 0, 56, 1.03)],
                 fyll=sammen(satt('stryk', 30, 3, 55, 74), linje('celesta', '-:3 | -:1 E6:1 C#6:1 | -:3 | -:1 A5:1 E6:1 | -:3 | -:3 | -:3 | -:1 D6:1 B5:1', 40, 0, 1.6)), kurve='4 5 5 5 5 6 5 4'),
-    stille=dict(mel=RO, ak='Gs Gs C9 C9 Em7 Em7 C9 Ds', bunn=arp('harpe', '0 - 2 - 3 - | - - 4 - - -', 44, heng=3), tema=[('klarinett', 0, 52, 1.05)], svar=[('floyte', 0, 50, 1.05)],
-                fyll=sammen(satt('stryk', 24, 3, 55, 74), linje('celesta', '-:3 | -:3 | G5:2 A5:1 | D6:3 | -:3 | -:3 | G5:2 A5:1 | E6:3', 40, 0, 1.8)), kurve='4 4 3 3 4 4 3 3'),
+    stille=dict(mel=RO, ak='G9 G9 C9 C9 Em7 C9 C9 Ds', bunn=arp('harpe', '0 - 2 - 3 - | - - 4 - - -', 44, heng=3), tema=[('klarinett', 0, 52, 1.05)], svar=[('floyte', 0, 50, 1.05)],
+                fyll=sammen(satt('stryk', 24, 3, 55, 74), linje('celesta', '-:3 | -:3 | G5:1.5 G5:.5 A5:1 | D6:3 | -:3 | -:3 | G5:1.5 G5:.5 A5:1 | D6:3', 40, 0, 1.8)), kurve='4 4 3 3 4 4 3 3'),
 ), 'bunn tema svar fyll', 3.0, .75, dict(bunn=.62, tema=.9, svar=.9, fyll=.55))
 
 # --------------------------------------------- sveve: tilløpet i første takt, og så løfter alt på én gang
 VINGE = sammen(puls('rask', 50, 6, 40, (2,), .95, (0, 3)), arp('bratsj', '1 2 3 4 3 2', 50, heng=.5))
 STYKKER['sveve'] = Stk(3, .575, drakt(
     dict(mel=A, ak=HA, kurve='7 7 7 7 7 7 7 7', fyll=satt('stryk', 40, 4, 55, 76)),
-    # Første takt er bare sus, harpe og to toner. På neste ener er hele orkesteret der
-    bygg=dict(
+    # Første takt er bare sus, harpe og tilløpet. På neste ener er hele orkesteret der
+    bygg=dict(kbit=56,
         bunn=sammen(lop('harpe', 'G2', 1, 84, steg=.125, skala='G A B D E'), toner('storslag', (0, 3, [49], 30), (1, 5, [49], 88), (1, 5, [36], 96), (5, 5, [36], 84), (5, 4, [49], 54)),
                     toner('pauke', *[(.5 + i / 12, .4, 'D3', 34 + 9 * i) for i in range(6)], (1, 3, 'G2', 92), (3, 2, 'D3', 70), (5, 2, 'C3', 84), (7, 2, 'G2', 80)),
                     fra(1, arp('rask', '0 2 3 4 3 2', 62, heng=.5), arp('bratsj', '1 2 3 2 3 2', 54, heng=.5), bass('bass', 66), bass('cello', 58, 40))),
         tema=[('horn', -12, 92, 1.0), ('rask', 0, 66, 1.02), ('horn', 0, 58, 1.0)],
-        fyll=sammen(fra(1, satt('stryk', 52, 4, 55, 76), satt('kor', 42, 3, 60, 79)), toner('svusj', (.0, 3, [72], 80)),
+        fyll=sammen(fra(1, satt('stryk', 52, 4, 55, 76), satt('kor', 42, 3, 60, 79), satt('skjelv', 34, 3, 67, 84)), toner('svusj', (.0, 3, [72], 80)),
                     linje('trombone', '-:3 | B3:3 | C4:2 E4:1 | D4:2 C4:1 | B3:2 A3:1 | G3:2 C4:1 | D4:2 F#4:1 | G4:3', 58),
                     linje('floyte', '-:3 | -:1 D5:.25 E5:.25 F#5:.25 G5:.25 A5:.5 B5:.5 | G5:3 | -:1 A5:.25 B5:.25 C6:.25 D6:.25 F#5:1 | G5:3 | -:1 E5:.25 F#5:.25 G5:.25 A5:.25 C6:1 | B5:3 | D6:3', 56)),
         kurve='2-4 9 8 8 8-9 9 8 7-8'),
     # Det tredje spranget er det største
-    topp=dict(mel=TOPP, ak=HT,
+    topp=dict(mel=TOPP, ak=HT, kbit=56,
         bunn=sammen(arp('rask', '0 2 3 4 3 2', 66, heng=.5), arp('bratsj', '1 2 3 2 3 2', 56, heng=.5), arp('harpe', '0 2 3 4 5 6', 66), bass('bass', 70), bass('cello', 62, 40),
                     toner('storslag', (0, 3, [36], 70), (4 + .34, 3, [49], 40), (5, 6, [49], 104), (5, 5, [36], 104), (6, 4, [36], 90), (7, 6, [49], 92), (7, 5, [36], 100)),
                     toner('pauke', (0, 2, 'E2', 70), (2, 2, 'C3', 70), *[(4 + i / 12, .4, 'G2', 40 + 5 * i) for i in range(12)], (5, 3, 'Eb3', 100), (6, 3, 'F2', 96), (7, 1, 'G2', 104), (7.34, 1, 'D3', 80), (7.67, 1, 'G2', 90))),
-        tema=[('horn', -12, 98, 1.0), ('rask', 0, 76, 1.02), ('fiolin', 0, 62, 1.02), ('trompet', -12, 66, 1.0)],
+        tema=[('horn', -12, 98, 1.0), ('rask', 0, 76, 1.02), ('fiolin', 0, 62, 1.02), ('trompet', -12, 66, 1.0), ('oh', 0, 84, 1.03)],
         fyll=sammen(satt('stryk', 58, 4, 55, 79), satt('kor', 54, 4, 58, 82), linje('trombone', 'E3:3 | G3:3 | E3:2 G3:1 | F#3:3 | E3:3 | Eb4:3 | F4:3 | G4:3', 70),
                     lop('klang', 'D5', .67, 60, steg=.25, skala='G A B C D E', til=5), linje('floyte', '-:3 | -:3 | -:3 | -:1 A5:.25 B5:.25 C6:.25 D6:.25 E6:.25 F#6:.25 G6:.5 | -:3 | Bb5:1 G5:1 Bb5:1 | C6:3 | D6:3', 60)),
         kurve='6 7 7 6 6-8 9 9 9'),
     # Høyt over landet. Alt faller bort, og bare lufta er igjen
-    stille=dict(mel='D5:3 | -:3 | G4:2 A4:1 | E5:3 | D5:2 B4:1 | A4:3 | G4:2 A4:1 | D5:3', ak='G9 G9 C9 C9 Em7 Em7 C9 D',
+    stille=dict(mel='D5:3 | -:3 | G4:1.5 G4:.5 A4:1 | E5:3 | D5:2 B4:1 | A4:3 | G4:1.5 G4:.5 A4:1 | D5:3', ak='G9 G9 C9 C9 Em7 Em7 C9 D',
         bunn=sammen(arp('harpe', '0 2 3 4 5 4 | 2 3 4 6 5 4', 52), bass('cello', 38, 40)), tema=[('floyte', 0, 66, 1.05)],
         fyll=sammen(satt('kor', 40, 4, 58, 79), satt('stryk', 32, 3, 55, 74)), kurve='6 5 5 5 5 5 5 5'),
     # Til lange turer: temaet lett og lyst
     tema_a=dict(bunn=sammen(arp('rask', '- 2 3 4 3 2', 50, heng=.5), arp('harpe', '0 2 3 4 3 2', 58), bass('bass', 50)),
         tema=[('fiolin', 0, 62, 1.04), ('floyte', 0, 60, 1.04)], fyll=sammen(satt('stryk', 40, 3, 55, 76), linje('horn', 'G3:3 | B3:3 | C4:2 E4:1 | D4:3 | B3:2 A3:1 | G3:2 C4:1 | D4:3 | D4:3', 58)), kurve='6 6 6 6 7 7 6 6'),
-), 'bunn tema fyll', 3.0, .85, dict(bunn=.75, tema=1.0, fyll=.8), dybde=.12)
+), 'bunn tema fyll', 3.0, .85, dict(bunn=.75, tema=1.3, fyll=.75), dybde=.12)
 
 
 # --------------------------------------------- natt: de samme tonene, men over molakkorder. Klokkespill og dype strykere
 STYKKER['natt'] = Stk(3, .92, drakt(
     dict(mel=A, ak='Em Bm C D Em Am Bm Em', bunn=sammen(arp('harpe', '0 - 2 - 3 - | - - 4 - - -', 40, heng=2.6), bass('cello', 34, 40)),
-         tema=[('celesta', 12, 54, 1.5)], fyll=sammen(satt('oh', 34, 3, 55, 72), satt('stryk', 26, 3, 52, 69)), kurve='5 5 5 5 5 6 5 4'),
+         tema=[('celesta', 12, 54, 1.15)], fyll=sammen(satt('oh', 34, 3, 55, 72), satt('stryk', 26, 3, 52, 69)), kurve='5 5 5 5 5 6 5 4'),
     tema_a={},
     tema_b=dict(mel=B, ak='G>G>C G/B C>C>Em Am Em C Bm Em', bunn=sammen(arp('harpe', '0 - 2 - 4 - | - - 3 - 5 -', 40, heng=2.6), bass('cello', 34, 40)),
-                tema=[('celesta', 0, 58, 1.5), ('floyte', -12, 40, 1.03)], kurve='4 5 5 5 5 6 5 4'),
+                tema=[('celesta', 0, 58, 1.15), ('floyte', -12, 40, 1.03)], kurve='4 5 5 5 5 6 5 4'),
     # Klarinetten alene, langt nede
     stille=dict(mel='E4:3 | G4:2 F#4:1 | E4:3 | -:3 | D4:2 G4:1 | A4:2 G4:1 | E4:3 | -:3', ak='Em7 Em7 C9 C9 G9 D>D>G Em7 Em7',
                 bunn=sammen(arp('harpe', '0 - - - 3 - | - - 4 - - -', 38, heng=3), bass('cello', 30, 40)), tema=[('klarinett', 0, 48, 1.04)],
-                fyll=sammen(satt('stryk', 26, 3, 52, 71), linje('celesta', '-:3 | -:3 | -:1 G5:1 A5:1 | D6:3 | -:3 | -:3 | -:1 B5:1 A5:1 | G5:3', 40, 0, 1.8)), kurve='5 5 4 4 5 5 4 3'),
-), 'bunn tema fyll', 3.6, .6, dict(bunn=.62, tema=.85, fyll=.6))
+                fyll=sammen(satt('stryk', 26, 3, 52, 71), linje('celesta', '-:3 | -:3 | G5:1.5 G5:.5 A5:1 | D6:3 | -:3 | -:3 | -:1 B5:1 A5:1 | G5:3', 40, 0, 1.8)), kurve='5 5 4 4 5 5 4 3'),
+), 'bunn tema fyll', 3.6, .6, dict(bunn=.6, tema=1.05, fyll=.55))
 
 # --------------------------------------------- by: temaet som dans. To takter er blitt til én
 TROMME = sammen(slagverk('haand', 64, 'X..x..|X..x.x', 62), slagverk('haand', 62, '..o..o|..o.o.', 60))
 BYMEL = dict(
-    a='G4:2 A4:1 D5:3 | C5:2 B4:1 G4:3 | G4:2 A4:1 E5:3 | D5:2 B4:1 A4:3 | G4:2 A4:1 D5:2 D5:1 | E5:1 D5:1 C5:1 G4:3 | C5:2 B4:1 A4:2 F#4:1 | G4:5 -:1',
-    b='B4:2 C5:1 D5:2 B4:1 | E5:2 D5:1 B4:3 | C5:2 B4:1 A4:2 G4:1 | A4:3 D4:3 | G4:2 A4:1 G5:3 | F#5:2 E5:1 D5:3 | E5:1 D5:1 B4:1 A4:2 F#4:1 | G4:5 -:1',
+    a='G4:1 G4:1 A4:1 D5:3 | C5:2 B4:1 G4:3 | G4:1 G4:1 A4:1 E5:3 | D5:2 B4:1 A4:3 | G4:1 G4:1 A4:1 D5:2 D5:1 | E5:1 D5:1 C5:1 G4:3 | C5:2 B4:1 A4:2 F#4:1 | G4:5 -:1',
+    b='B4:1 B4:1 C5:1 D5:2 B4:1 | E5:2 D5:1 B4:3 | C5:2 B4:1 A4:2 G4:1 | A4:3 D4:3 | G4:1 G4:1 A4:1 G5:3 | F#5:2 E5:1 D5:3 | E5:1 D5:1 B4:1 A4:2 F#4:1 | G4:5 -:1',
     c='D5:1 B4:1 G4:1 D5:1 B4:1 G4:1 | E5:2 D5:1 C5:3 | C5:1 A4:1 F#4:1 C5:1 A4:1 F#4:1 | D5:2 C5:1 B4:3 | D5:1 B4:1 G4:1 D5:1 B4:1 G4:1 | E5:2 F#5:1 G5:3 | F#5:1 E5:1 D5:1 C5:1 A4:1 F#4:1 | G4:5 -:1',
     d='E5:2 B4:1 G4:2 B4:1 | A4:3 B4:3 | C5:2 G4:1 E4:2 G4:1 | D4:6 | E4:2 G4:1 C5:2 E5:1 | D5:2 C5:1 B4:3 | A4:1 B4:1 C5:1 A4:1 F#4:1 A4:1 | G4:5 -:1')
 STYKKER['by'] = Stk(6, .2, drakt(
     dict(bunn=sammen(arp('lutt', '0 3 2 4 3 2 | 0 3 2 4 5 4', 62, heng=2), arp('pizz', '0 - - 1 - -', 58, 28, 1.4), TROMME), tema=[('blokk', 12, 66, .96)], svar=[('fele', 0, 64, .98), ('hakkebrett', 0, 50, 1.4)],
          fyll=sammen(satt('stryk', 34, 3, 55, 72), arp('hakkebrett', '- 3 4 - 4 3', 46, heng=1.5), slagverk('tamburin', 54, 'o.xo.x', 52)), kurve='7 7 7 7 7 7 7 7'),
-    tema_a=dict(mel=BYMEL['a'], ak='G C C D G C D7 G'),
+    tema_a=dict(mel=BYMEL['a'], ak='G C>G C D G C D7 G'),
     tema_b=dict(mel=BYMEL['b'], ak='G Em>G Am D Em>C D Em>D G', svar=[('klarinett', 0, 64, .98)]),
     side_a=dict(mel=BYMEL['c'], ak='G C D7 G G C D7 G', tema=[('fele', 0, 62, .94)], svar=[('blokk', 12, 62, .94)]),
     # Et mørkere vers, bare lutt, bass og sang
     side_b=dict(mel=BYMEL['d'], ak='Em Bm C G C G D7 G', bunn=sammen(arp('lutt', '0 2 3 4 3 2', 62, heng=2), arp('pizz', '0 - - 1 - -', 56, 28, 1.4), slagverk('haand', 64, 'x.....|x..o..', 60)),
                 tema=[('klarinett', 0, 62, .98)], svar=[('fele', 0, 58, 1.0)], kurve='6 6 6 6 6 6 7 7'),
-), 'bunn tema svar fyll', 1.8, .7, dict(bunn=.85, tema=.95, svar=.95, fyll=.6))
+), 'bunn tema svar fyll', 1.8, .7, dict(bunn=.8, tema=1.2, svar=1.2, fyll=.6))
 
 # --------------------------------------------- fare: det samme temaet i moll. Det andre spranget (a-ess) er blitt skummelt
-FA = 'G4:3 A4:1 | D5:4 | C5:1.5 Bb4:.5 G4:2 | A4:4 | G4:3 A4:1 | Eb5:4 | D5:1.5 Bb4:.5 A4:2 | G4:4'
-FB = 'Bb4:3 C5:1 | D5:4 | Eb5:1.5 D5:.5 Bb4:2 | A4:4 | G4:3 A4:1 | G5:4 | F5:1.5 Eb5:.5 D5:2 | G4:4'
+FA = 'G4:1.5 G4:.5 A4:2 | D5:4 | C5:1.5 Bb4:.5 G4:2 | A4:4 | G4:1.5 G4:.5 A4:2 | Eb5:4 | D5:1.5 Bb4:.5 A4:2 | G4:4'
+FB = 'Bb4:1.5 Bb4:.5 C5:2 | D5:4 | Eb5:1.5 D5:.5 Bb4:2 | A4:4 | G4:1.5 G4:.5 A4:2 | G5:4 | F5:1.5 Eb5:.5 D5:2 | G4:4'
 JAG = sammen(puls('cello', 58, 8, 40, kort=.75, tung=(0, 3, 6)), puls('bass', 56, 8, 28, kort=.7, tung=(0, 3, 6)))
 STYKKER['fare'] = Stk(4, .4, drakt(
     dict(bunn=sammen(JAG, slagverk('taiko', 45, 'X..x..X.|X..x..Xx|X..x..X.|X.xX.xXx', 88), slagverk('storslag', 36, 'X.......', 84)), tema=[('horn', -12, 92, 1.0), ('trombone', -12, 64, 1.0)],
          fyll=sammen(satt('skjelv', 50, 3, 55, 72), puls('rask', 50, 8, 52, (1, 2), .5, (0, 3, 6)), slagverk('haand', 41, '..x.x..x', 70)), kurve='7 7 7 7 7 8 8 7'),
     # Trommene kommer først, og hornene roper bare de tre første tonene
-    trommer=dict(mel='-:4 | -:4 | G4:1 A4:1 D5:2 | -:4 | -:4 | -:4 | G4:1 A4:1 Eb5:2 | D5:4', ak='Gm Gm Gm Gm Gm Gm Cm D', bunn=sammen(slagverk('taiko', 45, 'X..x..X.|X..x..Xx|X..X..X.|x.x.X.X.', 94), slagverk('storslag', 36, 'X...X...', 88), fra(2, JAG)), kurve='8 7 7 7 7 7 8 9'),
-    tema_a=dict(mel=FA, ak='Gm Gm Eb D Gm Cm D Gm'),
-    tema_b=dict(mel=FB, ak='Gm Bb Eb D Gm Eb Bb Gm', fyll=sammen(satt('skjelv', 54, 3, 55, 74), linje('trompet', '-:4 | -:4 | -:2 G4:1 F4:1 | F#4:4 | -:4 | Bb4:4 | Bb4:2 F4:2 | G4:4', 54), slagverk('haand', 41, '..x.x..x', 70), slagverk('storslag', 49, '........|X.......|........|........|........|X.......|........|........', 60)), kurve='7 7 7 7 7-8 9 8 7'),
+    trommer=dict(mel='-:4 | -:4 | G4:.5 G4:.5 A4:1 D5:2 | -:4 | -:4 | -:4 | G4:.5 G4:.5 A4:1 Eb5:2 | D5:4', ak='Gm Gm Gm Gm Gm Gm Cm D', bunn=sammen(slagverk('taiko', 45, 'X..x..X.|X..x..Xx|X..X..X.|x.x.X.X.', 94), slagverk('storslag', 36, 'X...X...', 88), fra(2, JAG)), kurve='8 7 7 7 7 7 8 9'),
+    tema_a=dict(mel=FA, ak='Gm>D Gm Eb D Gm>F Cm D Gm'),
+    tema_b=dict(mel=FB, ak='Gm>Cm Bb Eb D Gm>F Eb Bb Gm', fyll=sammen(satt('skjelv', 54, 3, 55, 74), linje('trompet', '-:4 | -:4 | -:2 G4:1 F4:1 | F#4:4 | -:4 | Bb4:4 | Bb4:2 F4:2 | G4:4', 54), slagverk('haand', 41, '..x.x..x', 70), slagverk('storslag', 49, '........|X.......|........|........|........|X.......|........|........', 60)), kurve='7 7 7 7 7-8 9 8 7'),
     # Alt trekker seg sammen: bare hjerteslag og bass
     side_a=dict(mel='G3:2 Bb3:2 | A3:4 | G3:2 C4:2 | Bb3:2 A3:2 | G3:2 Bb3:2 | D4:4 | Eb4:2 D4:1 C4:1 | D4:4', ak='Gm D Cm Gm>D Gm Gm Cm>Dm D', bunn=sammen(slagverk('taiko', 45, 'X.x.....|X.x.....|X.x...x.|X.x.X.X.', 84), puls('bass', 58, 4, 28, kort=.8), fra(4, puls('cello', 54, 8, 40, kort=.7, tung=(0, 3, 6)))),
                 tema=[('cello', 0, 84, 1.0), ('fagott', 0, 64, 1.0)], kurve='5 5 5 6 6 7 7 8'),
@@ -347,24 +365,24 @@ def drypp(ins, v, froe, antall, skala, lav, hoy):
 
 STYKKER['hule'] = Stk(4, .8, drakt(
     dict(tema=[('englesk', -12, 58, 1.05)], kurve='6 6 6 6 6 6 6 6'),
-    tema_a=dict(mel='-:4 | G4:3 A4:1 | D5:4 | -:4 | -:4 | C5:1.5 Bb4:.5 G4:2 | A4:4 | -:4', ak='Gq Gq Gm Gm Ab/G Cm D Gq', bunn=sammen(bass('bass', 58), bass('cello', 38, 40), drypp('kalimba', 60, 3, 11, 'G A Bb C D Eb', 67, 91), drypp('vibra', 40, 8, 6, 'G Bb C D', 55, 74))),
+    tema_a=dict(mel='-:4 | G4:2 G4:1 A4:1 | D5:4 | -:4 | -:4 | C5:1.5 Bb4:.5 G4:2 | A4:4 | -:4', ak='Gq Gq Gm Gm Ab/G Cm D Gq', bunn=sammen(bass('bass', 58), bass('cello', 38, 40), drypp('kalimba', 60, 3, 11, 'G A Bb C D Eb', 67, 91), drypp('vibra', 40, 8, 6, 'G Bb C D', 55, 74))),
     stille=dict(mel='-:4 | -:4 | D5:2 C5:2 | Bb4:4 | -:4 | -:4 | C5:2 Bb4:1 A4:1 | G4:4', ak='Gm Gm Ab/G Gm Cm Cm Gm>D Gm', tema=[('klarinett', -12, 50, 1.05)], bunn=sammen(bass('bass', 56), satt('oh', 30, 2, 48, 62), drypp('kalimba', 56, 5, 9, 'G A Bb C D Eb', 67, 91))),
-    side_a=dict(mel='-:4 | G4:2 Bb4:2 | A4:4 | -:4 | G4:2 A4:2 | Eb5:4 | D5:4 | -:4', ak='Gm Gm D D Gm Cm Gm Gq', tema=[('cello', -12, 58, 1.05)], bunn=sammen(bass('bass', 58), satt('stryk', 26, 2, 48, 62), drypp('celesta', 44, 7, 9, 'G A Bb C D Eb', 67, 91), drypp('vibra', 40, 9, 5, 'G Bb C D', 55, 74))),
+    side_a=dict(mel='-:4 | G4:2 Bb4:2 | A4:4 | -:4 | G4:2 G4:1 A4:1 | Eb5:4 | D5:4 | -:4', ak='Gm Gm D D Gm Cm Gm Gq', tema=[('cello', -12, 58, 1.05)], bunn=sammen(bass('bass', 58), satt('stryk', 26, 2, 48, 62), drypp('celesta', 44, 7, 9, 'G A Bb C D Eb', 67, 91), drypp('vibra', 40, 9, 5, 'G Bb C D', 55, 74))),
 ), 'bunn tema', 5.5, .5, dict(bunn=.9, tema=.75), dybde=.3, kbit=40)
 
 # --------------------------------------------- hjem: når du bygger. Lune, plukkede strenger
 HJ = dict(
-    a='G4:1.5 A4:.5 D5:2 | C5:1 B4:1 G4:2 | G4:1.5 A4:.5 E5:2 | D5:1 B4:1 A4:2 | G4:1.5 A4:.5 D5:1 E5:1 | D5:1 B4:1 G4:2 | A4:1.5 B4:.5 A4:1 F#4:1 | G4:3 -:1',
-    b='B4:1.5 C5:.5 D5:1 B4:1 | E5:1 D5:1 B4:2 | C5:1 B4:1 A4:1 E4:1 | A4:3 D4:1 | G4:1.5 A4:.5 G5:2 | F#5:1 D5:1 B4:2 | C5:1 B4:1 A4:1 F#4:1 | G4:3 -:1',
+    a='G4:1 G4:.5 A4:.5 D5:2 | C5:1 B4:1 G4:2 | G4:1 G4:.5 A4:.5 E5:2 | D5:1 B4:1 A4:2 | G4:1 G4:.5 A4:.5 D5:1 E5:1 | D5:1 B4:1 G4:2 | A4:1.5 B4:.5 A4:1 F#4:1 | G4:3 -:1',
+    b='B4:1 B4:.5 C5:.5 D5:1 B4:1 | E5:1 D5:1 B4:2 | C5:1 B4:1 A4:1 E4:1 | A4:3 D4:1 | G4:1 G4:.5 A4:.5 G5:2 | F#5:1 D5:1 B4:2 | C5:1 B4:1 A4:1 F#4:1 | G4:3 -:1',
     c='D4:1 G4:1 B4:2 | A4:1 G4:1 E4:2 | D4:1 G4:1 A4:1 B4:1 | A4:4 | E4:1 G4:1 C5:2 | B4:1 A4:1 G4:2 | E4:1 G4:1 F#4:1 A4:1 | G4:3 -:1')
 STYKKER['hjem'] = Stk(4, .44, drakt(
     dict(bunn=sammen(arp('gitar', '0 2 3 4 2 3 4 3 | 0 2 3 5 4 3 2 3', 52, heng=1.6), arp('pizz', '0 - 1 -', 50, 28, 1.2)), tema=[('klarinett', 0, 58, 1.0)],
          fyll=sammen(satt('stryk', 28, 3, 55, 71), arp('kalimba', '- - 4 - - 5 - 4 | - 4 - - 5 - - -', 46, heng=1.5)), kurve='6 6 6 6 6 6 6 6'),
     tema_a=dict(mel=HJ['a'], ak='G C C D G Em D G'),
     tema_b=dict(mel=HJ['b'], ak='G Em Am D Em Bm D7 G', tema=[('floyte', 0, 58, 1.0)]),
-    side_a=dict(mel=HJ['c'], ak='G C G D C Em C>D G', tema=[('gitar2', 0, 76, 1.5), ('kalimba', 12, 40, 1.5)], bunn=sammen(arp('gitar', '0 - 2 3 - 2 3 -', 50, heng=1.6), arp('pizz', '0 - 1 -', 48, 28, 1.2)),
+    side_a=dict(mel=HJ['c'], ak='G C G D C Em C>D G', tema=[('gitar2', 0, 76, 1.1), ('kalimba', 12, 40, 1.1)], bunn=sammen(arp('gitar', '0 - 2 3 - 2 3 -', 50, heng=1.6), arp('pizz', '0 - 1 -', 48, 28, 1.2)),
                 fyll=sammen(satt('stryk', 28, 3, 55, 71), linje('klarinett', '-:4 | -:4 | -:4 | -:1 F#4:1 A4:1 D5:1 | C5:4 | -:4 | -:4 | -:1 D5:1 B4:2', 46))),
-), 'bunn tema fyll', 1.9, .7, dict(bunn=.75, tema=.85, fyll=.55))
+), 'bunn tema fyll', 1.9, .7, dict(bunn=.75, tema=1.0, fyll=.55))
 
 
 # ------------------------------------------------------------------ fra noter til lyd
@@ -393,21 +411,32 @@ def lufs(x):
     return -.691 + 10 * np.log10(p.mean())
 
 
+def anslag(ins, noter, husk={}):
+    """Hvor lenge instrumentet bruker på å høres, i sekunder. Så mye tidligere må det sette an."""
+    x = int(np.median([n[2] for n in noter]))
+    if (ins, x // 6) not in husk:
+        y = V.SY.spill([(.02, 1.2, x, 70)], ins, int(1.2 * SR), np.random.default_rng(1)).mean(1)
+        e = np.sqrt(np.convolve(y ** 2, np.ones(720) / 720, 'same'))
+        husk[ins, x // 6] = float(np.clip(np.flatnonzero(e > e[:int(.7 * SR)].max() * .42)[0] / SR - .04, 0, FORSLAG - .02))
+    return husk[ins, x // 6]
+
+
 def lyd(s, st):
-    n = int(s.slutt * SR)
+    n = int((s.slutt + FORSLAG) * SR)
     torr, vaat = np.zeros((n, 2)), np.zeros((n, 2))
     t = np.arange(n) / SR
     for ins, no in s.noter.items():
-        x = V.SY.spill(no, ins, n, s.r)
+        f = FORSLAG - anslag(ins, no)
+        x = V.SY.spill([(a + f, d, x, v) for a, d, x, v in no], ins, n, s.r)
         if ins in PUST and st.dybde:  # strykerne puster over to takter
-            x = x * (1 - st.dybde + st.dybde * np.abs(np.sin(np.pi * t / (2 * st.takt * st.slag))) ** .8)[:, None]
+            x = x * (1 - st.dybde + st.dybde * np.abs(np.sin(np.pi * (t - f) / (2 * st.takt * st.slag))) ** .8)[:, None]
         torr += x
         vaat += x * (.4 if ins in ('storslag', 'haand', 'tamburin', 'taiko') else 1)
     x = filt(torr, 34, 10500, 1) * .75 + romklang(vaat, st.klang, 5600) * .55
     # Mindre grums og litt mer glans, for små høyttalere
     grums = filt(filt(x, 130, None, 1), None, 380, 1)
     x = x - grums * .35 + filt(x, 1500, None, 1) * st.lys
-    return x * np.minimum(1, (s.slutt - np.arange(n) / SR) / 1.0)[:, None]
+    return x * np.minimum(1, (n - np.arange(n)) / SR / 1.0)[:, None]
 
 
 def kurve(tekst, takt, n):
@@ -415,7 +444,7 @@ def kurve(tekst, takt, n):
     t, v = [], []
     for k, q in enumerate(tekst.split()):
         a, b = (float(x) for x in (q.split('-') if '-' in q else (q, q)))
-        t += [k * takt + .05, (k + 1) * takt - .05]
+        t += [FORSLAG + k * takt + .05 - .12 * (a > 7), FORSLAG + (k + 1) * takt - .05 - .12 * (b < 5)]
         v += [a, b]
     assert len(t) == 16, tekst
     return ((np.interp(np.arange(n) / SR, t, v) / 9) ** 1.4)[:, None]
@@ -454,7 +483,7 @@ def lag_stykke(navn, st):
             b[h] = b[h] * maal[h] / styrke(b[h]) * kurve(st.deler[d]['kurve'], st.takt * st.slag, len(b[h])) ** (1 if h in ('bunn', 'fyll') else .7)
         biter[d] = b
     # Hele stykket måles under ett, slik at en stille bit får være stille
-    mix = np.concatenate([sum(b[h] for h in b if h != 'svar')[:-int(HALE * SR)] for b in biter.values()])
+    mix = np.concatenate([sum(b[h] for h in b if h != 'svar')[int(FORSLAG * SR):-int(HALE * SR)] for b in biter.values()])
     g = 10 ** ((LUFS - lufs(mix)) / 20)
     kb = 0
     for d, b in biter.items():
@@ -463,7 +492,7 @@ def lag_stykke(navn, st):
         for h, x in b.items():
             mono = h in ('tema', 'svar')
             fil = UT / 'musikk' / f'{navn}-{d}-{h}.mp3'
-            skriv(fil, x.mean(1, keepdims=True) if mono else x, 32 if mono else st.kbit)
+            skriv(fil, x.mean(1, keepdims=True) if mono else x, 32 if mono else st.deler[d].get('kbit', st.kbit))
             kb += fil.stat().st_size / 1024
         print(f'{navn:6} {d:7} {lufs(alt):6.1f} LUFS  topp {20 * np.log10(np.abs(sum(b.values())).max()):5.1f} dB  senket {20 * np.log10(ned):4.1f}  ', ' '.join(f'{h} {db(x):.0f}' for h, x in b.items()))
     print(f'{navn:6} {len(biter)} biter à {8 * st.takt * st.slag:.1f} s, {kb:.0f} kB')

@@ -1,9 +1,10 @@
-// Musikken i Tåkelandet. Alle stykkene er bygd av det samme temaet: to toner tilløp, og så et sprang.
+// Musikken i Tåkelandet. Alle stykkene er bygd av det samme temaet: et lite tilløp, og så et sprang.
 // Her velges stykket etter det som skjer. Dirigenten (src/lib/spillyd) setter det sammen på takten.
 // Filene lages av scripts/spill-lyd/taakelandet.py.
 
 import { Dirigent } from '../../lib/spillyd/dirigent';
 import type { Modus } from './kropp';
+import { musikkForan } from './lyd';
 import PLAN from './musikkplan.json';
 import { klem } from './regler/tall';
 
@@ -18,6 +19,8 @@ export interface Situasjon {
     fare: number;
     klokke: number;
     hule: boolean;
+    /** Tåka og Ildlandet: steder der ingenting er trygt. */
+    dystert: boolean;
     /** Meter til torget i byen. */
     by: number;
     /** Har du en kloss i hånda? */
@@ -35,6 +38,8 @@ export interface Valg {
     styrke: number;
     /** Hvor sterkt musikken ligger i forhold til resten av lyden. */
     kraft: number;
+    /** Musikken er selve øyeblikket, og de andre lydene holder seg bak. */
+    foran: boolean;
 }
 
 /** Så lenge må noe nytt vare før musikken skifter. Ellers hopper den fram og tilbake. */
@@ -50,8 +55,8 @@ const TREG: Record<Stykke, number> = {
 const KRAFT: Record<Stykke, number> = {
     dag: 0.9,
     natt: 0.85,
-    by: 0.8,
-    fare: 1.1,
+    by: 0.95,
+    fare: 1.05,
     hule: 0.95,
     hjem: 0.85,
     sveve: 1.15,
@@ -95,6 +100,7 @@ export class Musikkvelger {
         // Før det første hoppet er det bare vind og fugler på stupet
         else if (n < this.stilleTil || (s.stupet && !s.svevd)) vil = null;
         else if (n < this.byggTil) vil = 'hjem';
+        else if (s.dystert) vil = 'hule';
         else if (erNatt(s.klokke)) vil = 'natt';
         else vil = this.iBy ? 'by' : 'dag';
 
@@ -102,7 +108,8 @@ export class Musikkvelger {
             this.ny = vil;
             this.nySiden = n;
         }
-        if (vil !== this.stykke && (!vil || n - this.nySiden >= TREG[vil])) this.stykke = vil;
+        const treg = !vil ? 0 : vil === 'hule' && !s.hule ? 5 : TREG[vil];
+        if (vil !== this.stykke && n - this.nySiden >= treg) this.stykke = vil;
         return this.valget(s);
     }
     /** Den store musikken når du svever: alltid første gang, og siden bare på de lange turene. */
@@ -133,7 +140,7 @@ export class Musikkvelger {
     }
     private valget(s: Situasjon): Valg {
         const { stykke } = this;
-        if (!stykke) return { stykke, styrke: 0, kraft: 0 };
+        if (!stykke) return { stykke, styrke: 0, kraft: 0, foran: false };
         const styrke = {
             dag: 0.28 + 0.25 * s.fart + (s.modus === 'sveve' ? 0.35 : 0),
             natt: 0.35 + 0.15 * s.fart,
@@ -144,18 +151,18 @@ export class Musikkvelger {
             sveve: this.forste ? 1 : 0.7,
         }[stykke];
         // Den første turen er det største øyeblikket i spillet. Da får musikken være foran
-        const kraft =
-            stykke === 'sveve' && this.forste
-                ? 2.1
+        const foran = stykke === 'sveve' && this.forste,
+            kraft = foran
+                ? 1.7
                 : stykke === 'by'
                   ? KRAFT.by * klem(1.25 - s.by / 130, 0.5, 1)
                   : KRAFT[stykke];
-        return { stykke, styrke, kraft };
+        return { stykke, styrke, kraft, foran };
     }
 }
 
 /** Grunnstyrken. Musikken skal ligge bak spillet, ikke oppå. */
-const STYRKE = 0.4;
+const STYRKE = 0.52;
 
 /** Kobler velgeren til dirigenten. Lages på nytt når lyden startes på nytt. */
 export class Musikk {
@@ -165,6 +172,7 @@ export class Musikk {
     private g!: GainNode;
     private kraft = 0;
     private spilte = false;
+    private nesteHenting = 0;
 
     steg(anlegg: { ac: AudioContext; ut: AudioNode } | null, s: Situasjon) {
         const gaar = this.dirigent?.spiller;
@@ -172,8 +180,12 @@ export class Musikk {
         if (!anlegg) return;
         if (this.ac !== anlegg.ac) this.koble(anlegg);
         const d = this.dirigent!;
+        musikkForan(v.foran);
         // Hentes mens eleven står på stupet, så den kan starte i samme øyeblikk som vingen slår ut
-        if (!s.svevd || (s.modus === 'luft' && s.hoyde > 12)) d.forbered('sveve');
+        if (s.naa > this.nesteHenting && (!s.svevd || (s.modus === 'luft' && s.hoyde > 12))) {
+            this.nesteHenting = s.naa + 15;
+            d.forbered('sveve');
+        }
         if (!v.stykke) {
             if (this.spilte) d.stopp();
             this.spilte = false;
@@ -204,6 +216,8 @@ export class Musikk {
             treg: 0,
             hvile: [20, 40],
             straks: ['sveve', 'fare'],
+            forslag: 0.2,
+            hentFor: 10,
             rate: 24000,
         });
     }

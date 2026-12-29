@@ -4,7 +4,7 @@
 
 Lyder som kommer ofte, finnes i flere utgaver (hugg1, hugg2 ...), og spillet bytter mellom dem.
 Effektene ligger etter hverandre i to filer: «naer» trengs med en gang, «resten» hentes når det blir ro.
-Alt med toner går i G og følger temaet (g-a-d), så det passer oppå musikken.
+Alt med toner går i G og følger temaet (g, g-a-d), så det passer oppå musikken.
 """
 import json
 
@@ -12,7 +12,7 @@ import numpy as np
 
 import lag as V
 from lag import KANT, ROT, RUNDE, SR, Stykke, bolge, filt, klang, lag, stoy, stoyslag, sus, tid
-from taakelandet import SPILL, UT, lufs, skriv
+from taakelandet import FORSLAG, SPILL, UT, anslag, lufs, skriv
 
 R = np.random.default_rng(7)
 u = R.uniform
@@ -63,7 +63,7 @@ def knirk(d, f0, f1, tetthet=(30, 70), fall=70):
     while t < d:
         w = tid(.06)
         a = t / d
-        f = f0 + (f1 - f0) * a
+        f = (f0 + (f1 - f0) * a) * u(.95, 1.05)
         s = (np.sin(2 * np.pi * f * w) + .5 * np.sin(2 * np.pi * f * 2.37 * w)) * np.exp(-w * fall) * u(.5, 1)
         i = int(t * SR)
         s = s[:len(y) - i]
@@ -87,11 +87,13 @@ def spill(slag, d, bygg, klangtid=2.2, lys=.6):
     """Noter gjennom orkesteret, i mono."""
     s = Stykke(slag, d, 3)
     bygg(s)
-    n = int(d * SR)
-    x = sum(V.SY.spill(no, ins, n, s.r) for ins, no in s.noter.items())
+    # Trege instrumenter setter an før lyden begynner, så den er der i samme øyeblikk som den skal
+    n, f = int((d + FORSLAG) * SR), int(FORSLAG * SR)
+    x = sum(V.SY.spill([(a + FORSLAG - anslag(ins, no), l, y, v) for a, l, y, v in no], ins, n, s.r) for ins, no in s.noter.items())[f:]
+    x[:300] *= np.linspace(0, 1, 300)[:, None]
     x = filt(x, 60, 11000, 1) * .8 + V.romklang(x, klangtid, 5600) * .5
     x = x + filt(x, 1500, None, 1) * lys
-    return x.mean(1) * np.minimum(1, (d - tid(d)) / .6)
+    return x.mean(1) * np.minimum(1, np.arange(len(x), 0, -1) / SR / .6)
 
 
 FEM = 'G4 A4 B4 D5 E5 G5 A5 B5 D6 E6 G6'.split()
@@ -104,7 +106,9 @@ def hugg(f):
 
 
 def stein(f):
-    return rom(lag(.5, (0, klang([(f, 1, 30), (f * 1.52, .7, 38), (f * 2.63, .45, 60), (f * 3.9, .25, 90)], .3), .34), (0, stoyslag(.06, 1200, 9000, 110, .0003), .7), (0, dump(150, 95, 40), .6), (.04, biter(.42, 14, 1200, 6500, (.003, .012)), .16)), .3, .15, 6000)
+    # Spissen synger lyst, berget svarer med et tørt klakk, og så drysser det litt grus
+    return rom(lag(.5, (0, klang([(f, 1, 34), (f * 1.52, .7, 42), (f * 2.63, .4, 65)], .3), .22), (0, klang([(f * .29, 1, 60), (f * .43, .9, 70), (f * .66, .7, 85)], .2), .6), (0, stoyslag(.06, 500, 5000, 100, .0003), .7), (0, dump(150, 95, 40), .55),
+                   (.05, biter(.4, 12, 900, 5000, (.003, .012), (.1, .8), 2.2), .1)), .3, .15, 6000)
 
 
 def steg_gress():
@@ -129,13 +133,13 @@ def vinge(f, g=1.0):
 def plask(d, dybde, g=1.0):
     q = tid(d)
     x = stoyslag(d, 350, 5200, 6 / d, .008) * .6 + stoyslag(d, 120, 700, 9 / d, .004) * .6 * dybde
-    for _ in range(int(26 * d)):
-        f0, a = u(380, 1300), u(.03, d * .75)
-        w = tid(.08)
+    for _ in range(int(90 * d)):
+        f0, a = u(420, 2200), u(.02, d * .8)
+        w = tid(u(.02, .07))
         y = np.sin(2 * np.pi * np.cumsum(f0 * (1 + u(3, 8) * w)) / SR) * np.exp(-w * u(35, 70)) * np.minimum(1, w * 600)
         i = int(a * SR)
         y = y[:max(0, len(x) - i)]
-        x[i:i + len(y)] += y * u(.15, .7) * (1 - a / d)
+        x[i:i + len(y)] += y * u(.06, .4) * (1 - a / d)
     return x * np.minimum(1, (d - q) * 9) * g
 
 
@@ -168,7 +172,7 @@ def fugl(slag):
     else:  # svarttrosten: rolig og fløytende
         for a, f, d in ((0, 1900, .2), (.24, 2300, .16), (.44, 2050, .3), (.82, 2700, .1), (.95, 2450, .22)):
             pip(a, f * u(.97, 1.03), f * u(.93, 1.08), d, .9, u(-120, 160))
-    return rom(ut, 1.2, .5, 6000)
+    return rom(ut, .9, .22, 6000)
 
 
 def ugle(f):
@@ -235,8 +239,9 @@ def naer():
         f[f'plukk{i}'] = norm(spill(.1, .8, lambda s, i=i: (s.n(0, 5, 'kalimba', FEM[i], 96), s.n(0, 3, 'pizz', FEM[i], 60)), 1.0)) + .3 * np.pad(biter(.1, 6, 900, 4500), (0, int(.7 * SR)))[:int(.8 * SR)]
     f['fro'] = spill(.1, 2.3, lambda s: ([s.n(i, 9, 'celesta', x, 66 + 4 * i) for i, x in enumerate('D5 E5 A5 D6'.split())], [s.n(i + .5, 9, 'klang', x, 44) for i, x in enumerate('A5 D6 E6 A6'.split())], s.n(3, 10, 'oh', 'D4 A4', 40)))
     f['niva'] = spill(.125, 2.7, lambda s: ([s.n(i, 8, 'harpe', x, 84) for i, x in enumerate('G4 A4 D5 G5'.split())], [s.n(i, 8, 'klang', x, 56) for i, x in enumerate('G5 A5 D6 G6'.split())], s.n(3, 8, 'horn', 'G3 D4 B4', 66), s.n(3, 8, 'stryk', 'G3 D4 B4', 58), s.n(3, 6, 'pizz', 'G2', 84)))
-    f['seier'] = spill(.17, 4.3, lambda s: (s.mel(0, 'horn', 'G3:2 A3:1 D4:4 E4:1 G4:9', 92), s.mel(0, 'rask', 'G4:2 A4:1 D5:4 E5:1 G5:9', 78), s.n(3, 5, 'stryk', 'G3 D4 B4', 62), s.n(8, 9, 'stryk', 'G3 D4 G4 B4', 70), s.n(3, 5, 'horn', 'B3', 64), s.n(8, 9, 'horn', 'B3 D4', 76),
-                                          [s.n(8 + i * .33, 8, 'harpe', x, 80) for i, x in enumerate('G3 D4 G4 B4 D5 G5'.split())], [s.n(8 + i * .4, 8, 'klang', x, 56) for i, x in enumerate('D5 G5 B5 D6 G6'.split())], s.n(3, 1.5, 'pauke', 'G2', 86), [s.n(6 + i * .4, .4, 'pauke', 'D3', 54 + 6 * i) for i in range(5)], s.n(8, 5, 'pauke', 'G2', 100), s.n(8, 6, 'storslag', [49], 72)))
+    # Tilløpet og spranget fra temaet, og så helt hjem
+    f['seier'] = spill(.19, 4.3, lambda s: (s.mel(0, 'horn', 'G3:1.5 G3:.5 A3:1 D4:4 E4:1 G4:9', 92), s.mel(0, 'rask', 'G4:1.5 G4:.5 A4:1 D5:4 E5:1 G5:9', 78), s.n(3, 5, 'stryk', 'G3 D4 B4', 62), s.n(8, 9, 'stryk', 'G3 D4 G4 B4', 70), s.n(3, 5, 'horn', 'B3', 64), s.n(8, 9, 'horn', 'B3 D4', 76),
+                                           [s.n(8 + i * .33, 8, 'harpe', x, 80) for i, x in enumerate('G3 D4 G4 B4 D5 G5'.split())], [s.n(8 + i * .4, 8, 'klang', x, 56) for i, x in enumerate('D5 G5 B5 D6 G6'.split())], s.n(3, 1.5, 'pauke', 'G2', 86), [s.n(6 + i * .4, .4, 'pauke', 'D3', 54 + 6 * i) for i in range(5)], s.n(8, 5, 'pauke', 'G2', 100), s.n(8, 6, 'storslag', [49], 72)))
     flere('fugl', *[fugl(i % 4) for i in range(8)])
     return e, f
 
@@ -254,7 +259,7 @@ def resten():
     flere('mynt', *[lag(.55, (0, V.mynt(m[i]), .7), (.06 + i * .012, V.mynt(m[(i + 1) % 3] * 1.12), .6), (.13, V.mynt(m[(i + 2) % 3]), .3)) for i in range(3)])
     flere('sprett', *[lag(.6, (0, np.sin(2 * np.pi * np.cumsum(f * (1 + 2.2 * tid(.45))) / SR) * np.exp(-tid(.45) * 7) * np.minimum(1, tid(.45) * 200), .8), (0, stoyslag(.15, 200, 900, 30), .4)) for f in (150, 172)])
     flere('au', *[lag(.5, (0, treff(f), .8), (.02, strupe(.26, [f * 1.5, f], [(420, 700, 1), (1000, 1400, .5)], .2, .01, ru=11), .35)) for f in (150, 165, 140)])
-    flere('smi', *[rom(lag(1.2, (0, klang([(f, 1, 4.5), (f * 2.41, .7, 6), (f * 3.93, .5, 9), (f * 5.6, .3, 14)], 1.1), .5), (0, stoyslag(.03, 2500, 9000, 150, .0003), .6), (0, dump(160, 90, 30), .5)), .5, .2) for f in (1180, 1240, 1120)])
+    flere('smi', *[rom(lag(1.2, (0, klang([(f, 1, 4.5), (f * 1.006, .5, 5), (f * 2.41, .7, 6), (f * 2.43, .4, 7), (f * 3.93, .5, 9), (f * 5.6, .3, 14)], 1.1), .5), (0, stoyslag(.03, 2500, 9000, 150, .0003), .6), (0, dump(160, 90, 30), .5)), .5, .2) for f in (1180, 1240, 1120)])
     flere('varsel', *[strupe(.7, [f, f * 1.35, f * .8], [(260, 520, 1), (800, 1300, .5)], .35) for f in (88, 98, 80)])
     flere('snubl', *[lag(.6, (0, dump(150, 70, 16), .9), (.02, strupe(.3, [f * 1.6, f], [(300, 600, 1), (900, 1300, .4)], .25), .4), (.1, biter(.4, 14, 600, 3000), .25)) for f in (120, 135)])
     flere('gurgl', *[lag(.85, *[(i * .13 + u(0, .03), strupe(u(.1, .16), [f * u(.9, 1.2), f * .7], [(250, 500, 1), (700, 1100, .5)], .2, ru=33), u(.6, 1)) for i in range(5)]) for f in (120, 105, 140)])

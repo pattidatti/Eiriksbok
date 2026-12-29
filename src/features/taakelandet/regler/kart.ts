@@ -258,6 +258,30 @@ const jevnUt = (h: number[], ganger: number, r: number) => {
     }
     return a;
 };
+/** Ingen vei skal være brattere enn at du kan gå den. Topper graves ned, og litt fylles opp.
+ *  Endene ligger fast og er flate et stykke, så stedet veien går til får flat grunn. */
+const ikkeBratt = (x: number[], z: number[], h: number[], bratt: number, flatt: number) => {
+    const n = h.length - 1,
+        s = [0];
+    for (let i = 1; i <= n; i++) s.push(s[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]));
+    const g = Math.max(bratt, (Math.abs(h[n] - h[0]) / Math.max(20, s[n] - 2 * flatt)) * 1.05),
+        lav = h.slice(),
+        topp = h.slice();
+    for (let i = 1; i <= n; i++) {
+        lav[i] = Math.min(lav[i], lav[i - 1] + g * (s[i] - s[i - 1]));
+        topp[i] = Math.max(topp[i], topp[i - 1] - g * (s[i] - s[i - 1]));
+    }
+    for (let i = n - 1; i >= 0; i--) {
+        lav[i] = Math.min(lav[i], lav[i + 1] + g * (s[i + 1] - s[i]));
+        topp[i] = Math.max(topp[i], topp[i + 1] - g * (s[i + 1] - s[i]));
+    }
+    return h.map((_, i) => {
+        const a = g * Math.max(0, s[i] - flatt),
+            b = g * Math.max(0, s[n] - s[i] - flatt),
+            m = lav[i] * 0.72 + topp[i] * 0.28;
+        return Math.min(Math.max(m, h[0] - a, h[n] - b), h[0] + a, h[n] + b);
+    });
+};
 const BYHOYDE = 16;
 const stedHoyde = (s: Sted) => (s.i ? Math.max(3.4, raaHoyde(s.x, s.z)) : BYHOYDE);
 
@@ -283,7 +307,7 @@ const lagVei = ([a, b]: [number, number]): Linje => {
     }
     h[0] = stedHoyde(A);
     h[n] = stedHoyde(B);
-    return { x, z, h: jevnUt(h, 6, 5), bred: x.map(() => 3.1) };
+    return { x, z, h: ikkeBratt(x, z, jevnUt(h, 6, 5), 0.4, 38), bred: x.map(() => 3.1) };
 };
 // prettier-ignore
 const ELVEPUNKT = [[-420, -1500], [-330, -1180], [-300, -860], [-215, -560], [-250, -330], [-205, -130], [-222, 40], [-262, 210], [-430, 400], [-760, 560], [-1080, 760], [-1330, 800], [-1420, 1040], [-1220, 1330], [-1090, 1640], [-1010, 1960]];
@@ -338,7 +362,7 @@ const lagSti = (): Linje => {
     }
     for (let i = 0; i < x.length; i++) h.push(utenVei(x[i], z[i]));
     h[h.length - 1] = UTKIKKEN.topp;
-    return { x, z, h: jevnUt(h, 4, 3), bred: x.map(() => 1.8) };
+    return { x, z, h: ikkeBratt(x, z, jevnUt(h, 4, 3), 0.42, 8), bred: x.map(() => 1.8) };
 };
 /** Landet rundt byen og Utkikken, før veiene er gravd inn. */
 export const utenVei = (x: number, z: number) => {
