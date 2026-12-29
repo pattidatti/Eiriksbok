@@ -6,8 +6,10 @@ import { lyd } from './lyd';
 import { UTKIKKEN, bakke } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { legg } from './regler/ting';
+import { klem } from './regler/tall';
 import { Mange, rent, stoff } from './scene/bygg';
-import { modellen } from './scene/steder';
+import { lysstoff, soylen } from './scene/funn';
+import { kistekasse, kistelokk } from './scene/funnmodeller';
 import type { Spill } from './spill';
 
 /** Kista med vingen, på kanten med byen foran seg. */
@@ -45,38 +47,25 @@ export const RINGENE = (() => {
     }
     return ut;
 })();
-/** En myk lyssøyle som synes på lang avstand. */
-const soyle = () => {
-    const g = new T.CylinderGeometry(0.55, 1.1, 30, 16, 6, true).translate(0, 15, 0),
-        c = new Float32Array(g.attributes.position.count * 4),
-        p = g.attributes.position;
-    for (let i = 0; i < p.count; i++)
-        c.set([1, 0.8, 0.36, 0.34 * Math.max(0, 1 - p.getY(i) / 30) ** 1.7], i * 4);
-    g.setAttribute('color', new T.BufferAttribute(c, 4));
-    return new T.Mesh(
-        g,
-        new T.MeshBasicMaterial({
-            vertexColors: true,
-            transparent: true,
-            depthWrite: false,
-            fog: false,
-            toneMapped: false,
-        })
-    );
-};
-
 export class Apning {
     private s: Spill;
     private kister: Mange;
     private ringer: { m: T.Mesh; tatt: number }[] = [];
-    private lys = soyle();
-    private apnes: { x: number; z: number; t: number; hva: 'vinge' | 'skjote' } | null = null;
+    private lokk: Mange;
+    private lys = new T.Mesh(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0), lysstoff(soylen()));
+    private gull = new T.Color('#ffd257');
+    private tre = new T.Color('#a8683a');
+    private apnes: { x: number; z: number; r: number; t: number; hva: 'vinge' | 'skjote' } | null =
+        null;
     private paaRad = 0;
     private g = new T.Group();
     private glitter = 0;
     constructor(s: Spill) {
         this.s = s;
-        this.kister = new Mange(this.g, modellen('kiste').clone(), 4, stoff());
+        this.kister = new Mange(this.g, kistekasse(), 2, stoff());
+        this.lokk = new Mange(this.g, kistelokk(), 2, stoff());
+        this.lys.material.color.copy(this.gull);
+        this.lys.renderOrder = 3;
         this.g.add(this.lys);
         const geo = new T.TorusGeometry(3.6, 0.24, 8, 44);
         for (const r of RINGENE) {
@@ -106,7 +95,7 @@ export class Apning {
             ? { tekst: 'Åpne kista', gjor: () => this.apne(k) }
             : null;
     }
-    private apne(k: { x: number; z: number; hva: 'vinge' | 'skjote' }) {
+    private apne(k: { x: number; z: number; r: number; hva: 'vinge' | 'skjote' }) {
         this.apnes = { ...k, t: 0 };
         this.s.jeg.vilR = Math.atan2(k.x - this.s.jeg.x, k.z - this.s.jeg.z);
         lyd('kiste');
@@ -120,21 +109,34 @@ export class Apning {
         this.g.visible = !s.hule && (!!v || this.ringer.some((r) => r.tatt > 0 && r.tatt < 1));
         if (!this.g.visible) return;
         this.kister.tom();
+        this.lokk.tom();
         this.lys.visible = !!v;
         if (v) {
             const y = bakke(v.x, v.z),
-                r = k?.r ?? 0.25,
-                rist = aa ? Math.sin(aa.t * 60) * 0.06 * Math.min(1, aa.t * 3) : 0;
-            this.lys.position.set(v.x, y, v.z);
-            this.lys.scale.setScalar(1 + Math.sin(s.naa * 2.2) * 0.06);
-            if (!aa || aa.t < 0.75)
-                this.kister.legg(
-                    v.x,
-                    y + Math.abs(rist),
-                    v.z,
-                    r + rist,
-                    1.25 + (aa ? aa.t * 0.25 : 0)
-                );
+                c = s.kamera.c.position,
+                d = Math.hypot(v.x - j.x, v.z - j.z),
+                st = 1.15,
+                // Først rister den, så slår lokket opp.
+                rist = aa && aa.t < 0.75 ? Math.sin(aa.t * 60) * 0.06 * Math.min(1, aa.t * 3) : 0,
+                opp = aa ? klem((aa.t - 0.68) * 5, 0, 1) : 0,
+                r = v.r + rist;
+            this.lys.position.set(v.x, y + 0.2, v.z);
+            this.lys.rotation.y = Math.atan2(c.x - v.x, c.z - v.z);
+            this.lys.scale.set(2.6 + d * 0.02, 12 + d * 0.06, 1);
+            this.lys.material.opacity = aa
+                ? klem(2.4 - aa.t, 0, 1)
+                : 0.9 + Math.sin(s.naa * 2) * 0.1;
+            this.kister.legg(v.x, y + Math.abs(rist), v.z, r, st, 0, 0, this.tre);
+            this.lokk.legg(
+                v.x - Math.sin(r) * 0.41 * st,
+                y + 0.66 * st + Math.abs(rist),
+                v.z - Math.cos(r) * 0.41 * st,
+                r,
+                st,
+                -1.95 * (1 - (1 - opp) ** 3),
+                0,
+                this.tre
+            );
             if (!aa && (this.glitter -= dt) < 0 && Math.hypot(v.x - j.x, v.z - j.z) < 70) {
                 this.glitter = 0.16;
                 s.effekter.sprut(v.x, y + 0.5, v.z, 1, ['#ffe27a', '#ffffff'], {
@@ -149,10 +151,11 @@ export class Apning {
             }
         }
         this.kister.ferdig();
+        this.lokk.ferdig();
         if (aa) {
             aa.t += dt;
             if (aa.t > 0.75 && aa.t - dt <= 0.75) this.sprett(aa);
-            if (aa.t > 1.1) this.apnes = null;
+            if (aa.t > 2.4) this.apnes = null;
         }
         const paa = !!s.sp.gjort.vinge && !!k;
         this.ringer.forEach((r, i) => {
