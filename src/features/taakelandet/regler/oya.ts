@@ -23,8 +23,8 @@ export const OYNAVN = 'Morgenøya';
 export const paa = (u: number, v: number) => ({ x: OYA.x + u, z: OYA.z + v });
 /** Stranda der en ny elev våkner. */
 export const START = { ...paa(-2, 111), bredde: 10 };
-/** Der båten legger til på fastlandet: ved elva, rett utenfor byen. */
-export const BRYGGA = { x: -168, z: 8, r: 1.6 };
+/** Der båten legger til på fastlandet: på brygga i elva, rett utenfor byen. Eleven ser opp mot land. */
+export const BRYGGA = { x: -203.8, z: 4.4, r: 1.42 };
 
 /* ---------- formen ---------- */
 /** Midten av sundet, og midten av ryggen, for hver `u`. */

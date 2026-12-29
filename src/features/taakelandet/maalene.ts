@@ -1,23 +1,17 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import {
-    BYRADIUS,
-    DALGROTTA,
-    LAND,
-    LEIRTAKET,
-    STED,
-    UTKIKKEN,
-    bakke,
-    type Land,
-} from './regler/kart';
+import { BYRADIUS, DALGROTTA, LAND, LEIRTAKET, STED, bakke, type Land } from './regler/kart';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
-import { antall, type Tingen } from './regler/ting';
+import { topperNaer, type Topp } from './regler/topper';
+import { steget, vingemaal } from './regler/vinge';
+import { TING, antall, type Tingen } from './regler/ting';
 import {
     EVENTYRET,
     MESTER,
+    VINGEN,
     folger,
     kanLeveres,
     klart,
@@ -66,6 +60,19 @@ export const porten = (s: Spill) => {
         );
     return { x: Math.sin(p) * (BYRADIUS + 9), z: Math.cos(p) * (BYRADIUS + 9), a: p };
 };
+/** Den nærmeste toppen du ikke har vært på. Der øver du deg i å klatre. Regnes ut igjen når du har gått et stykke. */
+const topp = { x: 1e9, z: 1e9, l: [] as Topp[] };
+const toppen = (s: Spill): Punkt => {
+    const { x, z } = s.jeg;
+    if (Math.hypot(topp.x - x, topp.z - z) > 150)
+        Object.assign(topp, { x, z, l: topperNaer(x, z, 1100) });
+    const t = naermest(
+        topp.l.filter((q) => !s.sp.gjort[`t:${q.id}`]),
+        x,
+        z
+    );
+    return t && { x: t.x, z: t.z, y: t.y + 3 };
+};
 const punktet = (s: Spill, sted?: Provested): Punkt => {
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
@@ -78,7 +85,11 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
         case 'stall':
             return s.by.brukssted('stall') ?? null;
         case 'vinge':
-            return UTKIKKEN;
+            return s.falk.punkt;
+        case 'reir':
+            return s.falk.reiret;
+        case 'topp':
+            return toppen(s);
         case 'tre': {
             if (Math.hypot(x, z) < BYRADIUS) return porten(s);
             const t = naermest(
@@ -150,7 +161,11 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
             // Det nærmeste stedet av et slag eleven ikke har sett før.
             const f = naermest(
                 funnRundt(x, z, 1100, 3).filter(
-                    (q) => !s.sp.gjort[`slag:${q.slag}`] && !harGjort(s.sp, q, SETT)
+                    (q) =>
+                        !s.sp.gjort[`slag:${q.slag}`] &&
+                        !harGjort(s.sp, q, SETT) &&
+                        // Øyene i lufta når du bare med vinge.
+                        (q.slag !== 'himmeloy' || s.kropp.harVinge)
                 ),
                 x,
                 z
@@ -286,12 +301,41 @@ const deTreForste = (s: Spill): Naa[] => {
         ny = nyMester(sp);
     return p ? [somProve(s, p)] : ny ? [hilsPaa(ny)] : l.slice(0, 1).map((q) => somProve(s, q));
 };
+/** Hvor du finner det Falk mangler. */
+const HENTES: Partial<Record<Tingen, Provested>> = {
+    tre: 'tre',
+    silke: 'natur:silke',
+    skinn: 'dyr:ulv',
+};
+/** Vingen du bygger. Den tar lang tid, så den står sammen med alt det andre og er aldri i veien. */
+const vingen = (s: Spill): Naa[] => {
+    const v = vingemaal(s.sp);
+    if (!v) return [];
+    const har = (t: Tingen) => antall(s.sp.sekk, t),
+        sted: Provested =
+            v.sted === 'vinge' || v.sted === 'reir' || v.sted === 'topp'
+                ? v.sted
+                : v.sted === 'jernbarre'
+                  ? har('jern') >= 2
+                      ? 'benk:ovn'
+                      : 'natur:jern'
+                  : (HENTES[v.sted] ?? 'vinge'),
+        mangler = v.sted in TING ? TING[v.sted as Tingen] : null;
+    return [
+        { ...v, id: 'vinge', om: v.om || `Falk trenger ${mangler?.navn.toLowerCase()}.`, sted },
+    ];
+};
 /**
  * Alt du holder på med utenom oppdragene. Det første er det pila viser vei til. Først er det bare én ting om
  * gangen. Når den første natta er over, er det prøven du følger som står først, og eventyret rett etter.
  */
 export const gjoremaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];
+    // På prøveturen er det bare Falk og ringene du skal se på.
+    if (s.falk.laaner) {
+        const [har, av] = s.falk.ringer;
+        return [{ id: 'prove', tekst: 'Følg Falk', om: '', ikon: 'vinge', sted: 'vinge', har, av }];
+    }
     const { sp } = s,
         m = maaletNaa(s);
     if (s.hule) {
@@ -313,9 +357,19 @@ export const gjoremaal = (s: Spill): Naa[] => {
             .slice(0, 3)
             .map((p) => somProve(s, p)),
         ny = prover.length ? null : nyMester(sp),
-        hist = m && !prover.some((p) => p.id === `prove:${SAMME[m.id]}`) ? [eventyret(s, m)] : [];
+        // Er vingen alt som er igjen av historien, står den bare én gang.
+        hist =
+            m &&
+            !(m.id === 'vinge' && steget(sp)) &&
+            !prover.some((p) => p.id === `prove:${SAMME[m.id]}`)
+                ? [eventyret(s, m)]
+                : [],
+        falk = vingen(s);
     if (ny) prover.push(hilsPaa(ny));
-    return sp.gjort.folger === EVENTYRET ? [...hist, ...prover] : [...prover, ...hist];
+    if (sp.gjort.folger === VINGEN && falk.length) return [...falk, ...prover, ...hist];
+    return sp.gjort.folger === EVENTYRET
+        ? [...hist, ...prover, ...falk]
+        : [...prover, ...hist, ...falk];
 };
 /** Målet som et sted på kartet. Det som flytter seg eller finnes overalt, står ikke der. */
 export const maalPaaKartet = (s: Spill) => {
@@ -396,11 +450,15 @@ export const vinket = (s: Spill): Vink | null => {
         k = s.kropp,
         j = s.jeg,
         paaStup = !s.hule && j.y > 52 && Math.hypot(j.x - 26, j.z - 322) < 60;
-    if (s.bygging.valgt || s.tavle.s.vindu) return null;
+    if (s.bygging.valgt || s.tavle.s.vindu || s.temming.paa) return null;
     const oyvink = s.oya.vink();
     if (oyvink) return oyvink;
     // Vingen slår seg ut av seg selv de første gangene, så her holder det å hoppe.
-    if (g.vinge && !g.landet && paaStup && k.modus === 'gaa' && j.z < 309)
+    if (
+        s.falk.laaner
+            ? paaStup && k.modus === 'gaa' && j.z < 312
+            : g.vinge && !g.landet && paaStup && k.modus === 'gaa' && j.z < 309
+    )
         return { knapp: 'hopp', tekst: 'Hopp ut' };
     if ((g.rullet ?? 0) < 3 && s.fiender.truer(j.x, j.z))
         return { knapp: 'rull', tekst: 'Rull unna' };

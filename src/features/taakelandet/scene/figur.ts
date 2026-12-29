@@ -87,6 +87,8 @@ export type Figur = {
     /** 0-1: hvor mye du stuper med vingen, og hvor mye du vakler på en kant. */
     stuper?: number;
     vakler?: number;
+    /** Hvor mye den henger ut til siden på ryggen av et dyr. */
+    lener?: number;
     /** Farten opp og ned, i meter i sekundet. */
     vy: number;
     /** 0-1 gjennom et drag med fiskestanga, ellers -1. */
@@ -1435,6 +1437,13 @@ export class Folk {
                     S.setScalar(g)
                 );
                 this.sett('fjern', lok, f.blink > 0 ? HVIT : f.f.kjole);
+                // Den som svever, ser du på vingen, uansett hvor langt unna.
+                if (f.svever > 0.3 && !VINGEDEL[f.stas.vinge ?? '']) {
+                    rot.copy(lok);
+                    const farge = f.f.kappe ?? f.f.kjole;
+                    this.legg('vinge', rot, A, 0, 1.6, 0.02, -0.22, 0, 0, 1, 1, 1, farge);
+                    lok.copy(rot);
+                }
                 // Hatten, kappa og vingen er det du kjenner folk på når de er langt unna.
                 if (dx * dx + dz * dz < STASEN * STASEN) {
                     this.fjernstas(f, t);
@@ -1454,7 +1463,7 @@ export class Folk {
             fall = f.ned > 0 ? f.ned + Math.sin(Math.min(1, f.ned) * Math.PI) * 0.12 : 0,
             c = (q: T.Color) => (f.blink > 0 ? HVIT : q),
             vakl = f.vakler ?? 0,
-            hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13;
+            hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13 + (f.lener ?? 0);
         rot.compose(
             P.set(
                 f.x,

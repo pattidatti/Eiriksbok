@@ -18,7 +18,6 @@ import { verdenstid } from '../scene/kjemper';
 import {
     FLAGG,
     FOLGE_MAKS,
-    RIDBIT,
     VENDT,
     lesVend,
     medVend,
@@ -202,10 +201,23 @@ export class Nett {
         this.haster = false;
         this.sist = this.s.naa;
     }
+    /** Eleven er på båtturen. De andre skal ikke se hen sveve over havet, så hen er borte til turen er over. */
+    private paaHavet = false;
+    omBord() {
+        const j = this.s.jeg;
+        this.paaHavet = true;
+        this.sistP = { ...this.sistP, x: j.x, z: j.z, fart: 0, y: -60, tid: this.s.naa };
+        this.si(['p', +j.x.toFixed(1), +j.z.toFixed(1), +j.vilR.toFixed(2), 0, 0, -60], true);
+    }
+    iLand() {
+        this.paaHavet = false;
+        this.nyP = true;
+    }
     steg(dt: number) {
         const s = this.s,
             j = s.jeg,
-            na = s.naa;
+            na = s.naa,
+            { ri } = s.funn.dyr;
         this.andre.steg(dt);
         this.gjorPlass(dt);
         if (this.spor && this.spor.til < na) {
@@ -221,8 +233,8 @@ export class Nett {
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
-                (s.funn.rir << RIDBIT) |
-                (kan(s.sp, 'blomsterspor') ? FLAGG.blomster : 0) |
+                s.funn.medRitt(0) |
+                (kan(s.sp, 'blomsterspor') || ri.evne('lyser') ? FLAGG.blomster : 0) |
                 (!s.hule && s.fiender.trygt(j.x, j.z) ? FLAGG.lys : 0) |
                 { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
                     s.kropp.modus
@@ -240,17 +252,19 @@ export class Nett {
         // Alene holder det å si fra av og til. Sammen med andre sier vi fra når de ellers ville gjettet feil.
         const maa =
             this.nyP ||
-            (this.naer
-                ? siden > this.takt * 0.95 &&
-                  (feil > 0.7 ||
-                      flagg !== (p.flagg & ~VENDT) ||
-                      Math.abs(fart - p.fart) > 1.5 ||
-                      Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
-                      // Snur du deg på stedet, holder det at de ser det litt etter.
-                      (fart < 0.3 &&
-                          Math.abs(vinkel(p.r, r)) > (siden > 2 ? 0.2 : siden > 0.8 ? 0.5 : 9)) ||
-                      (fart > 0.5 && siden > 2.5))
-                : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6);
+            (this.paaHavet
+                ? false
+                : this.naer
+                  ? siden > this.takt * 0.95 &&
+                    (feil > 0.7 ||
+                        flagg !== (p.flagg & ~VENDT) ||
+                        Math.abs(fart - p.fart) > 1.5 ||
+                        Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
+                        // Snur du deg på stedet, holder det at de ser det litt etter.
+                        (fart < 0.3 &&
+                            Math.abs(vinkel(p.r, r)) > (siden > 2 ? 0.2 : siden > 0.8 ? 0.5 : 9)) ||
+                        (fart > 0.5 && siden > 2.5))
+                  : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6);
         if (maa) {
             this.nyP = false;
             const alt = medVend(flagg, Math.abs(vend) > 0.15 ? vend : 0);

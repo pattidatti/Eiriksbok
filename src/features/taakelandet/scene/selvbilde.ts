@@ -30,6 +30,8 @@ const nyttRom = (): Rom => {
         maal: new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 4 }),
     };
 };
+/** Rommet bildene tegnes i. Bildene av ridedyrene bruker det samme. */
+export const rommet = () => (rom ??= nyttRom());
 let klarFor: T.WebGLRenderer | null = null,
     lagesFor: T.WebGLRenderer | null = null;
 /** Lager programmene til bildet uten å stoppe siden. Svarer nei til de er klare. */
