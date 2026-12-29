@@ -2,10 +2,11 @@
 // Konseptet: docs/Design documents/mmo-konsept.md
 
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLayout } from '../../context/LayoutContext';
 import { Hud } from './hud';
 import { hentSpiller, hentVerden, lagreSpiller, lagreVerden, minNokkel, nyeste } from './lagring';
-import { Nett, kobleTil, type Start } from './nett/nett';
+import { Nett, kobleTil, type Kontakt } from './nett/nett';
 import { stoppLyd } from './lyd';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
@@ -29,7 +30,7 @@ const finnFram = async () => {
             svar = await kobleTil(url),
             kopi = hentSpiller('felles');
         if (typeof svar !== 'string') {
-            const sp = nyeste(svar.start.s, kopi);
+            const sp = nyeste(svar.start.s, kopi, hentSpiller());
             return { sp, w: svar.start.w, hvor: 'felles' as const, nett: { ...svar, url } };
         }
         // Uten kontakt spiller du videre på kopien. Den sendes inn neste gang.
@@ -49,7 +50,7 @@ const alene = () => {
     };
 };
 type Funn = Awaited<ReturnType<typeof finnFram>> & {
-    nett?: { ws: WebSocket; start: Start; url: string };
+    nett?: Kontakt & { url: string };
     timer?: number;
     si?: string;
 };
@@ -58,7 +59,8 @@ export function TaakelandetPage() {
     const { setHideHeader } = useLayout();
     const lerret = useRef<HTMLCanvasElement>(null),
         overlegg = useRef<HTMLDivElement>(null);
-    const [spill, settSpill] = useState<{ s: Spill; ikon: Record<string, string> } | null>(null);
+    const [spill, settSpill] = useState<{ s: Spill; ikon: Record<string, string> } | null>(null),
+        [feil, settFeil] = useState(false);
     useEffect(() => {
         setHideHeader(true);
         return () => setHideHeader(false);
@@ -79,9 +81,16 @@ export function TaakelandetPage() {
             if (borte) return f.nett?.ws.close();
             const svak = beroring() || (navigator.hardwareConcurrency ?? 4) <= 4,
                 { sp, w, hvor } = f;
-            s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
+            try {
+                s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
+            } catch {
+                // Nettleseren har ikke 3D, eller den er slått av.
+                f.nett?.ws.close();
+                return settFeil(true);
+            }
             if (f.nett) {
                 s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
+                s.nett.begynn(f.nett.ko);
                 s.varm();
             }
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
@@ -116,6 +125,12 @@ export function TaakelandetPage() {
             )}
             <div className={`taake-start ${spill ? 'ut' : ''}`}>
                 <strong>Tåkelandet</strong>
+                {feil && (
+                    <p>
+                        Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,
+                        eller bruk en annen maskin. <Link to="/spill">Tilbake til Spill</Link>
+                    </p>
+                )}
             </div>
         </div>
     );

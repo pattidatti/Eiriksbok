@@ -164,7 +164,7 @@ fram.
 | Flere elever i samme verden, prøvd med to nettlesere | Flytte figuren til en annen maskin |
 | Maske og kamp mellom elever i Tåkelandet | Prøve med ekte elever og ekte Chromebook |
 
-Tjeneren er ikke lagt ut. Se `cloudflare/taakelandet/LESMEG.md`.
+Spillet ligger på Spill-siden. Om tjeneren: `cloudflare/taakelandet/LESMEG.md`.
 
 ## Kilder
 

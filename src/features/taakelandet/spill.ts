@@ -216,7 +216,7 @@ export class Spill {
     /** Bygger landet rundt eleven før første bilde. */
     varm() {
         const { x, z } = this.jeg;
-        for (let i = 0; i < 40; i++) if (this.terreng.oppdater(x, z, 60, 1.6) <= 0) break;
+        for (let i = 0; i < 40; i++) if (!this.terreng.oppdater(x, z, 60, 1.6)) break;
         this.natur.oppdater(x, z, 120);
         if (this.samfunn) {
             this.samfunn.steder.oppdater(x, z, this.samfunn.w);

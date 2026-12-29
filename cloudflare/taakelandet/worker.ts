@@ -174,19 +174,21 @@ const nummer = async (n: string) => {
     const d = new DataView(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(n)));
     return d.getUint32(0) * 2 ** 20 + (d.getUint32(4) >>> 12);
 };
+/** Den ene verdenen. Alt om elevene ligger i EU, og Cloudflare flytter det ikke ut. Lokalt finnes ikke den låsen. */
+const landet = (env: Miljo) =>
+    (env.PROVE ? env.VERDEN : env.VERDEN.jurisdiction('eu')).getByName('landet');
 export default {
     fetch(req, env) {
         const u = new URL(req.url),
             fra = req.headers.get('Origin') ?? '';
         if (req.headers.get('Upgrade') !== 'websocket') {
-            if (env.PROVE && u.pathname === '/tall')
-                return env.VERDEN.getByName('landet').fetch(req);
+            if (env.PROVE && u.pathname === '/tall') return landet(env).fetch(req);
             return new Response('Tåkelandet', { status: 200 });
         }
         if (!env.PROVE && !env.SIDER.split(',').includes(fra))
             return new Response('Feil side', { status: 403 });
         if (!/^[\w-]{20,60}$/.test(u.searchParams.get('n') ?? ''))
             return new Response('Mangler nøkkel', { status: 400 });
-        return env.VERDEN.getByName('landet').fetch(req);
+        return landet(env).fetch(req);
     },
 } satisfies ExportedHandler<Miljo>;

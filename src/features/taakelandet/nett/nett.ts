@@ -14,7 +14,9 @@ import { FLAGG, type Inn, type Ut } from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
-const LAGREHVERT = 100;
+const LAGREHVERT = 100,
+    /** Koden tjeneren lukker med når du åpner spillet et annet sted. */
+    ANNETVINDU = 4002;
 
 export class Nett {
     readonly id: number;
@@ -37,6 +39,8 @@ export class Nett {
     private haster = false;
     private url: string;
     private forsok = 0;
+    /** Når du sist fikk kontakt. Brytes den fort igjen, venter vi lenger for hver gang. */
+    private paaSiden = performance.now();
     private takt = 0.4;
     /** Hvor mange ganger du har gått inn eller ut av en hule. Tjeneren teller det samme. */
     private bytter = 0;
@@ -56,14 +60,28 @@ export class Nett {
         ws.onmessage = (e) => {
             for (const u of JSON.parse(e.data as string) as Ut[]) this.ut(u);
         };
-        ws.onclose = () => this.borte();
+        ws.onclose = (e) => this.borte(e.code);
     }
-    private borte() {
+    /** Det tjeneren rakk å si mens landet ble bygd. */
+    begynn(ko: Ut[]) {
+        for (const u of ko) this.ut(u);
+    }
+    private borte(kode: number) {
         if (this.slutt || !this.oppe) return;
         this.oppe = false;
         this.naer = this.styrt = false;
         this.andre.tom();
         this.s.fiender.sluttSpeil();
+        if (kode === ANNETVINDU) {
+            // Prøvde vi igjen, ville de to vinduene kastet hverandre ut i det uendelige.
+            this.slutt = true;
+            this.s.lagre = null;
+            return this.s.tavle.si(
+                'Du åpnet spillet i et annet vindu. Det du gjør her nå, blir ikke lagret.',
+                'varsel'
+            );
+        }
+        if (performance.now() - this.paaSiden > 60_000) this.forsok = 0;
         this.s.tavle.si('Du mistet de andre. Prøver igjen.', 'varsel');
         this.igjen();
     }
@@ -78,21 +96,27 @@ export class Nett {
             () => {
                 if (this.slutt) return;
                 const ws = new WebSocket(this.url);
-                ws.onopen = () => {
-                    this.ws = ws;
-                    this.forsok = 0;
-                    this.oppe = true;
-                    this.hekt(ws);
-                    this.sistP.tid = -99;
-                    this.bytter = 0;
-                    if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
-                    this.sidenLagring = LAGREHVERT;
-                    this.s.tavle.si('Du er sammen med de andre igjen.', 'god');
+                ws.onmessage = (e) => {
+                    const l = JSON.parse(e.data as string) as Ut[];
+                    if (l[0][0] === 'hei') this.tilbake(ws);
+                    // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
+                    if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
                 };
-                ws.onerror = () => this.igjen();
+                ws.onclose = () => this.igjen();
             },
-            Math.min(60, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
+            Math.min(300, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
         );
+    }
+    private tilbake(ws: WebSocket) {
+        this.ws = ws;
+        this.oppe = true;
+        this.paaSiden = performance.now();
+        this.hekt(ws);
+        this.sistP.tid = -99;
+        this.bytter = 0;
+        if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
+        this.sidenLagring = LAGREHVERT;
+        this.s.tavle.si('Du er sammen med de andre igjen.', 'god');
     }
     /** Legger en beskjed i neste pakke. */
     si(p: Inn, haster = false) {
@@ -376,18 +400,26 @@ const kort = (k: Kryp): Kryp => ({
 });
 
 /** Kobler til tjeneren. Gir null hvis det ikke går, så spillet kan starte uten. */
-export const kobleTil = (url: string): Promise<{ ws: WebSocket; start: Start } | string> =>
+export type Kontakt = { ws: WebSocket; start: Start; ko: Ut[] };
+export const kobleTil = (url: string): Promise<Kontakt | string> =>
     new Promise((ok) => {
         const ws = new WebSocket(url),
+            ko: Ut[] = [],
             t = setTimeout(() => {
                 ok('Fant ikke de andre akkurat nå.');
                 ws.close();
             }, 6000);
         ws.onmessage = (e) => {
             clearTimeout(t);
-            const [u] = JSON.parse(e.data as string) as Ut[];
+            const l = JSON.parse(e.data as string) as Ut[],
+                [u] = l;
+            ko.push(...l.filter((q) => q[0] !== 'hei'));
             if (u[0] === 'hei')
-                ok({ ws, start: { id: u[1], s: { ...u[2]!, teig: u[4] }, w: u[3], teig: u[4] } });
+                ok({
+                    ws,
+                    ko,
+                    start: { id: u[1], s: { ...u[2]!, teig: u[4] }, w: u[3], teig: u[4] },
+                });
             else if (u[0] === 'nei') ok(u[1]);
             else ok('Den felles verdenen hviler til i morgen.');
         };

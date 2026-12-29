@@ -10,6 +10,8 @@ import {
     type Omgivelse,
     type Treff,
 } from './regler/kryp';
+import { nyeste } from './lagring';
+import { nySpiller } from './regler/spiller';
 import { STED, bakke, hoyde, linjene, vannflate } from './regler/kart';
 import { lagRute } from './regler/natur';
 import {
@@ -339,6 +341,30 @@ describe('hula', () => {
         expect(b.filter((k) => k.dyr === 'kjempe').length).toBe(1);
         expect(romVed(h, b.at(-1)!.x, b.at(-1)!.z).i).toBe(ANTALLROM);
         expect(seerI(h, h.rom[0].x, h.rom[0].z, h.rom[5].x, h.rom[5].z)).toBe(false);
+    });
+});
+
+describe('eleven på maskinen og hos tjeneren', () => {
+    const elev = (navn: string, xp: number) => {
+        const s = nySpiller(navn, 5);
+        s.xp.hogge += xp;
+        return s;
+    };
+    it('velger den som har spilt mest, men aldri en annen elev', () => {
+        const tjener = elev('Glad Tiur', 100);
+        expect(nyeste(tjener, elev('Glad Tiur', 300)).xp.hogge).toBeGreaterThan(tjener.xp.hogge);
+        expect(nyeste(tjener, elev('Glad Tiur', 50))).toBe(tjener);
+        expect(nyeste(tjener, elev('Lur Hjort', 900))).toBe(tjener);
+    });
+    it('tar med figuren når du har spilt alene først, med skjøte for teigen', () => {
+        const alene = { ...elev('Elev', 400), teig: { navn: 'Hjemme' } as never },
+            s = nyeste(elev('Glad Tiur', 0), null, alene);
+        expect(s.navn).toBe('Glad Tiur');
+        expect(s.xp.hogge).toBe(alene.xp.hogge);
+        expect(s.teig).toBeNull();
+        expect(s.skjote).toBe(true);
+        const kjent = elev('Glad Tiur', 20);
+        expect(nyeste(kjent, null, alene)).toBe(kjent);
     });
 });
 

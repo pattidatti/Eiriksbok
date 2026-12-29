@@ -1,5 +1,5 @@
 # Tjeneren til Tåkelandet (/oving/taakelandet). Ett Durable Object er hele verden.
-# Se LESMEG.md. Ikke lagt ut ennå: det gjør eieren selv, eller sier fra om.
+# Se LESMEG.md. Legges ut av .github/workflows/taakelandet-tjener.yml.
 name = "eiriksbok-taakelandet"
 main = "worker.ts"
 compatibility_date = "2026-10-01"

@@ -353,7 +353,7 @@ export class Terreng {
         this.synlige.add(egen);
         return true;
     }
-    /** Velger hvilke biter som vises, og bygger nye så lenge tida rekker. */
+    /** Velger hvilke biter som vises, og bygger nye så lenge tida rekker. Svarer med hvor mange som manglet. */
     oppdater(cx: number, cz: number, ms: number, faktor: number) {
         this.nr++;
         this.ko.length = 0;
@@ -390,7 +390,8 @@ export class Terreng {
                     }
                     this.biter.delete(k);
                 }
-        return this.ko.length - bygd;
+        // Ikke trekk fra dem vi bygde nå: under hver av dem kan det ligge finere biter.
+        return this.ko.length;
     }
     dispose() {
         for (const b of this.biter.values()) {

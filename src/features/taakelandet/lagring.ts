@@ -60,7 +60,23 @@ export const minNokkel = () => {
 };
 const erfaring = (s: Spiller) => Object.values(s.xp).reduce((a, b) => a + b, 0);
 /** Har du spilt uten kontakt siden sist, er kopien på maskinen den nyeste. */
-export const nyeste = (tjener: Spiller, her: Spiller | null) =>
-    her && her.navn === tjener.navn && erfaring(her) >= erfaring(tjener)
-        ? { ...her, teig: tjener.teig }
-        : tjener;
+export const nyeste = (
+    tjener: Spiller,
+    her: Spiller | null,
+    alene: Spiller | null = null
+): Spiller => {
+    if (her)
+        return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener)
+            ? { ...her, teig: tjener.teig }
+            : tjener;
+    // Ny hos tjeneren, men har spilt alene først: ta med figuren. Teigen setter du ned på nytt.
+    if (alene && erfaring(tjener) <= erfaring(nySpiller('', 0)))
+        return {
+            ...alene,
+            navn: tjener.navn,
+            utseende: tjener.utseende,
+            teig: tjener.teig,
+            skjote: !tjener.teig && (alene.skjote || !!alene.teig),
+        };
+    return tjener;
+};

@@ -2,8 +2,6 @@
 
 Spillet ligger på `/oving/taakelandet`. Uten tjener spiller hver elev alene på sin egen maskin. Med tjener er alle i den samme verdenen.
 
-**Ikke lagt ut ennå.** Spillet på nettsiden er derfor bare for én.
-
 ## Slik er det satt sammen
 
 | Fil | Hva den gjør |
@@ -32,12 +30,15 @@ npm run dev
 Åpne `http://localhost:5173/oving/taakelandet?tjener=ws://localhost:8790/`. Bruk et privat vindu for elev nummer to, for hver nettleser er én elev.
 `PROVE` slår av sjekken av hvilken side du kommer fra, og åpner `http://localhost:8790/tall`, som viser hva som er brukt i dag. Den skal aldri være på når tjeneren er lagt ut.
 
-## Legge den ut
+## Slik legges den ut
 
-1. Legg ut tjeneren: `npx wrangler@4 deploy` fra denne mappa. Det kan også gjøres av GitHub, slik `.github/workflows/lyd-worker.yml` gjør for filmene.
-2. Bygg nettsiden med adressen: `VITE_TAAKELANDET=wss://eiriksbok-taakelandet.<konto>.workers.dev/`.
+GitHub gjør det selv når tjeneren eller reglene endres på `main` (`.github/workflows/taakelandet-tjener.yml`). Etterpå går to prøveelever inn i byen og sjekker at de ser hverandre (`sjekk.mjs`). Blir den røde, virker ikke tjeneren, men elevene kan fortsatt spille alene.
 
-Skal du ta den bort igjen, bygger du uten `VITE_TAAKELANDET`. Da spiller alle alene som før.
+Nettsiden får adressen fra `VITE_TAAKELANDET` i `.github/workflows/deploy.yml`.
+
+- **Slå av flerspiller:** Ta bort linja med `VITE_TAAKELANDET`. Da spiller alle alene, på kopien de har på maskinen.
+- **Når tjeneren legges ut på nytt,** mister elevene de andre i noen sekunder og kobler seg på igjen selv.
+- **Endrer du beskjedene i `pakker.ts`,** må gamle og nye nettlesere forstå hverandre en stund. Noen har siden åpen fra før.
 
 ## Hva det koster
 
@@ -64,7 +65,7 @@ Blir det travelt, bremser tjeneren selv, før Cloudflare gjør det:
 
 ## Personvern
 
-Tjeneren kjenner ingen navn. Spillet lager en hemmelig nøkkel i nettleseren, og tjeneren lagrer bare et tall regnet ut av den. Navnet («Glad Tiur») velges fra en liste, og elevene kan bare rope seks faste ting til hverandre. Sletter eleven nettleserdataene, er figuren borte.
+Alt lagres i EU, og det er låst i `worker.ts`. Tjeneren kjenner ingen navn. Spillet lager en hemmelig nøkkel i nettleseren, og tjeneren lagrer bare et tall regnet ut av den. Navnet («Glad Tiur») velges fra en liste, og elevene kan bare rope seks faste ting til hverandre. Sletter eleven nettleserdataene, er figuren borte.
 
 ## Dette stoler tjeneren på
 
