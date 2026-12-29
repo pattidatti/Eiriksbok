@@ -186,14 +186,14 @@ const fuglform = () => {
     return g;
 };
 let sverm: Mange | null = null;
-/** Tusen stærer som former seg som røyk på himmelen. */
+/** Nesten tusen stærer som former seg som røyk på himmelen. */
 const staerene: Scene['lag'] = (r) => {
     const n = r.s.hoy ? 900 : 220,
         u = lagTilfeldig(9),
         m = (sverm ??= new Mange(
             r.s.ute,
             fuglform(),
-            420,
+            900,
             rent({ color: '#2a2433', side: T.DoubleSide }),
             false
         )),

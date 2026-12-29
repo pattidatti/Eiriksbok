@@ -37,6 +37,8 @@ export class Rev {
     private bort = 0;
     private bjeff = 0;
     private framme = false;
+    /** Tida i spretten den gjør mens den venter på deg langt unna, 0 til 1. */
+    private sprett = 0;
     private sint = 0;
     private fast = 0;
     /** Hvor nær målet den har vært, og hvor lenge det er siden den kom nærmere. */
@@ -181,6 +183,10 @@ export class Rev {
             Math.min(1, dt * 7);
         this.fase += dt * 5;
         this.y = bland(this.y, bakke(this.x, this.z), Math.min(1, dt * 12));
+        // Er du langt unna, spretter den opp over gresset så du ser den.
+        const langt = Math.hypot(j.x - this.x, j.z - this.z) > 8;
+        if (this.sprett > 0 || langt) this.sprett += dt / 0.62;
+        if (this.sprett > 1) this.sprett = langt ? -1.1 : 0;
     }
     private lop(dt: number, fart: number, mot: number) {
         // Finner en vei rundt vann, stup og hus.
@@ -221,7 +227,8 @@ export class Rev {
             v = this.vis * this.vis * (3 - 2 * this.vis),
             h = klem((this.fart - 3) / 4, 0, 1),
             // Den bykser gjennom gresset, så du ser den hele veien.
-            loft = Math.max(0, Math.sin(this.fase)) * 0.55 * h,
+            opp = Math.sin(Math.PI * klem(this.sprett, 0, 1)),
+            loft = Math.max(0, Math.sin(this.fase)) * 0.55 * h + opp * 1.25 * (1 - h),
             s = 1.5 * v,
             bein =
                 this.fart > 0.4
@@ -230,7 +237,8 @@ export class Rev {
         flokk.legg(
             { x: this.x, y: this.y + loft, z: this.z, r: this.r, s },
             [bein, this.nikk, this.vri, 0],
-            -Math.cos(this.fase) * 0.22 * h
+            -Math.cos(this.fase) * 0.22 * h -
+                Math.cos(Math.PI * klem(this.sprett, 0, 1)) * 0.4 * opp * (1 - h)
         );
         const w = -1.42;
         gloen(

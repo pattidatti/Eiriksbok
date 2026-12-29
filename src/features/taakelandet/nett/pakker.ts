@@ -53,6 +53,8 @@ export type Inn =
     | ['valg', hendelse: number, valg: string]
     /** Eleven tente et bål. */
     | ['tent', x: number, z: number, s: number]
+    /** Hva klokka er hos meg. `hopp` er 1 når eleven har sovet, eller natta falt på fort. */
+    | ['tid', klokke: number, hopp: 0 | 1]
     | ['hule', fro: number]
     | ['ut']
     | ['spor', id: number]
@@ -121,6 +123,10 @@ export type Ut =
     /** Den hendelsen ble det ikke noe av. */
     | ['ikkescene', hendelse: number]
     | ['valg', hendelse: number, valg: string]
+    /** Klokka hos en i nærheten, så det er natt hos alle på likt. */
+    | ['tid', id: number, klokke: number, hopp: 0 | 1]
+    /** Hva tjeneren har på klokka, i millisekunder. De store går etter den. */
+    | ['ur', ms: number]
     /** Et bål noen har tent, og hvor mange sekunder det brenner til. */
     | ['tent', x: number, z: number, s: number, sek: number]
     | ['k', l: Krypdata[]]

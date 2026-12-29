@@ -5,7 +5,7 @@ import { Tegning } from './drakt/blekk';
 import { Tegn } from './drakt/tegn';
 import { trollhjornet } from './drakt/troll';
 import { Ark, RAND, type Syn } from './kart/ark';
-import { Merkelag, rose } from './kart/merkelag';
+import { Merkelag, rose, type Boks } from './kart/merkelag';
 import { lyd } from './lyd';
 import { KANT } from './regler/kart';
 import type { Spill } from './spill';
@@ -39,7 +39,23 @@ export const Kart = ({ s }: { s: Spill }) => {
         });
         let r = 0,
             tegnet = '',
-            sist = 0;
+            sist = 0,
+            maalt = -1e9;
+        /** Tittelen og knappene ligger oppå arket når kartet er brettet helt ut. */
+        const finnFaste = () => {
+            const o = d.getBoundingClientRect();
+            lag.faste = [
+                ...(d.closest('.taake-vindu')?.querySelectorAll('header > *, .kartknapper') ?? []),
+            ]
+                .map((q) => q.getBoundingClientRect())
+                .map((q): Boks => [
+                    q.left - o.left,
+                    q.top - o.top,
+                    q.right - o.left,
+                    q.bottom - o.top,
+                ])
+                .filter((q) => q[2] > q[0] && q[3] > 0);
+        };
         const tegn = (naa: number) => {
             r = requestAnimationFrame(tegn);
             const px = Math.min(2, devicePixelRatio),
@@ -52,6 +68,10 @@ export const Kart = ({ s }: { s: Spill }) => {
                     q.width = Math.round(b * px);
                     q.height = Math.round(h * px);
                 }
+            if (naa - maalt > 1000) {
+                maalt = naa;
+                finnFaste();
+            }
             if (m) {
                 v.x += (m.x - v.x) * 0.2;
                 v.z += (m.z - v.z) * 0.2;

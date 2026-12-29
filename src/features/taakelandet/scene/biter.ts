@@ -46,7 +46,7 @@ const SKATT: Record<Bitslag, Skatt> = {
     snare:      { kobber: [2, 4], xp: 10 },
     alter:      { kobber: [0, 0], xp: 10 },
     baalplass:  { kobber: [0, 0], xp: 4 },
-    lossekk:    { kobber: [3, 7], ting: [['krukke', 1]], xp: 6 },
+    lossekk:    { kobber: [3, 7], ting: [['ild', 1]], xp: 6 },
 };
 
 /** Så mye ved et bål koster. */

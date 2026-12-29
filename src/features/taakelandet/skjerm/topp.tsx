@@ -161,7 +161,9 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
         vindu = useVelg(s, (q) => !!q.tavle.s.vindu),
         over = useRef(false),
         [q, ...flere] = sakene(s),
-        ute = apen.ute || apen.naa !== naa,
+        // Står det noe stort midt på skjermen, venter målet til du har lest det.
+        stort = useVelg(s, (t) => !!t.tavle.s.sted || !!t.tavle.s.niva),
+        ute = !stort && (apen.ute || apen.naa !== naa),
         alle = ute && !vindu && apen.alle && flere.length > 0,
         settUte = (u: boolean) => settApen({ naa, ute: u, alle: u });
     useVelg(s, resten);

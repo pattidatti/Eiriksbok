@@ -11,7 +11,7 @@ import type { Scene } from './leder';
 import type { Rom } from './rom';
 
 const R = Math.random,
-    velg = <X>(l: X[]) => l[Math.floor(R() * l.length)];
+    velg = <X>(l: X[], r = R) => l[Math.floor(r() * l.length)];
 
 /* ---------- tyvene som krangler ---------- */
 const tyvene: Scene['lag'] = (r) => {
@@ -40,19 +40,23 @@ const tyvene: Scene['lag'] = (r) => {
             }
             if (!krig && lever.length > 1 && lever.every((k) => k.t === 'ro'))
                 if ((snakk -= dt) < 0) {
-                    snakk = 1.7 + R();
-                    const k = velg(lever);
+                    // De samme ordene hos alle som hører på.
+                    snakk = 1.7 + r.R();
+                    const k = velg(lever, r.R);
                     r.lyd(R() < 0.5 ? 'fnis' : 'knurr', k.x, k.z, 0.7, 65);
                     r.si(
                         { x: k.x, y: bakke(k.x, k.z), z: k.z },
-                        velg([
-                            'Min!',
-                            'Nei, min!',
-                            'Jeg så den først!',
-                            'Slipp!',
-                            'Du bærer. Jeg bestemmer.',
-                            'Tyv!',
-                        ]),
+                        velg(
+                            [
+                                'Min!',
+                                'Nei, min!',
+                                'Jeg så den først!',
+                                'Slipp!',
+                                'Du bærer. Jeg bestemmer.',
+                                'Tyv!',
+                            ],
+                            r.R
+                        ),
                         1.7,
                         2.5
                     );
@@ -137,7 +141,7 @@ const sporene: Scene['lag'] = (r) => {
                 kobber: 24,
                 ting: [
                     [velg<Tingen>(['barre', 'olje', 'suppe']), 1],
-                    ['fett', 1],
+                    ['ild', 1],
                 ],
                 xp: ['klatre', 16],
             });
@@ -413,7 +417,7 @@ const skattetusse: Scene['lag'] = (r) => {
                     lyd('mynt', Math.max(0, 0.5 - r.naer(k.x, k.z) / 60));
                     r.si(
                         { x: k.x, y: r.y, z: k.z },
-                        velg(['Én til meg …', 'To til meg …', 'Tre til meg …']),
+                        velg(['Én til meg …', 'To til meg …', 'Tre til meg …'], r.R),
                         1.4,
                         2.4
                     );

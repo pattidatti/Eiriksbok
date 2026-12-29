@@ -4,6 +4,7 @@ import { lerret } from '../drakt/lerret';
 import { buen, nyPenn, strek } from '../drakt/penn';
 import { lillen } from '../drakt/troll';
 import { kartmerker, type Kartmerke } from '../kartmerker';
+import { maalPaaKartet } from '../maalene';
 import { LAND, STED, type Land } from '../regler/kart';
 import type { Spill } from '../spill';
 import { paaArket, type Flate, type Syn } from './ark';
@@ -13,6 +14,7 @@ const BLEKK = '#2a1c18',
     ROD = '#8f241c',
     PAPIR = '#e2cd9f',
     SKRIFT = "'IM Fell English', serif";
+export type Boks = [x0: number, y0: number, x1: number, y1: number];
 type Ting = {
     x: number;
     z: number;
@@ -68,7 +70,19 @@ const buetekst = (
         p += br[i];
     });
     g.restore();
+    return [x - hel / 2, y - st, x + hel / 2, y + st * 0.8] as Boks;
 };
+const ledig = (l: Boks[], [a, b, c, d]: Boks) =>
+    !l.some((k) => a < k[2] && c > k[0] && b < k[3] && d > k[1]);
+/** Hvor mye av en tekst som ligger oppå noe annet. */
+const dekket = (l: Boks[], [a, b, c, d]: Boks) =>
+    l.reduce(
+        (n, k) =>
+            n +
+            Math.max(0, Math.min(c, k[2]) - Math.max(a, k[0])) *
+                Math.max(0, Math.min(d, k[3]) - Math.max(b, k[1])),
+        0
+    );
 /** Et sted i nærheten som ingen har tegnet, med plass til å skrive det. */
 const blanktSted = (s: Spill) => {
     const K = s.samfunn.kart,
@@ -109,7 +123,6 @@ const avstand = (d: number) =>
     d < 950
         ? `${Math.max(10, Math.round(d / 10) * 10)} m`
         : `${(d / 1000).toFixed(1).replace('.', ',')} km`;
-type Boks = [x0: number, y0: number, x1: number, y1: number];
 export type Trykkfelt = { x: number; y: number; til: { x: number; z: number } };
 export class Merkelag {
     private s: Spill;
@@ -117,6 +130,10 @@ export class Merkelag {
     private tid = -1e9;
     private blankt: { x: number; z: number };
     felt: Trykkfelt[] = [];
+    /** Tittelen, knappene og andre ting som ligger oppå arket. Her skal det ikke stå noe. */
+    faste: Boks[] = [];
+    /** Der navnene står nå. */
+    tekster: Boks[] = [];
     constructor(s: Spill) {
         this.s = s;
         this.blankt = blanktSted(s);
@@ -130,8 +147,14 @@ export class Merkelag {
             this.tid = performance.now();
             this.merker = kartmerker(s);
         }
-        const opp = S.mine[0]?.o,
-            maal = S.oppdragssted(opp);
+        // Alle oppdragene du har tatt, og det historien vil akkurat nå.
+        const maalene = S.mine.flatMap(({ o }) => {
+                const p = S.oppdragssted(o);
+                return p ? [{ x: p.x, z: p.z, navn: o.tekst }] : [];
+            }),
+            naa = maalPaaKartet(s);
+        if (naa && !maalene.some((q) => Math.hypot(q.x - naa.x, q.z - naa.z) < 30))
+            maalene.push(naa);
         for (const q of STED) {
             const sett = s.sp.steder.includes(q.i) || K.harSett(q.x, q.z);
             ut.push(
@@ -183,20 +206,23 @@ export class Merkelag {
                 pri: 0.6,
                 fast: true,
             });
-        // Har stedet et navn fra før, er seglet nok. To tekster oppå hverandre kan ingen lese.
-        const der = maal && ut.find((q) => q.navn && Math.hypot(q.x - maal.x, q.z - maal.z) < 60);
-        if (der) der.pri = Math.min(der.pri, 0.9);
-        if (maal)
+        for (const maal of maalene) {
+            // Har stedet et navn fra før, er seglet nok. To skrifter oppå hverandre kan ingen lese.
+            const der = ut.find(
+                (q) => q.navn && q.tegn !== 'maal' && Math.hypot(q.x - maal.x, q.z - maal.z) < 60
+            );
+            if (der) der.pri = Math.min(der.pri, 0.9);
             ut.push({
                 x: maal.x,
                 z: maal.z,
-                navn: der ? '' : opp!.tekst,
+                navn: der ? '' : maal.navn,
                 tegn: 'maal',
                 s: 0.74,
                 pri: 0.4,
                 fast: true,
                 rod: true,
             });
+        }
         // Ligger sekken i ei hule, står den ved åpningen.
         for (const h of s.haugene) {
             if (!h.mistet) continue;
@@ -225,10 +251,17 @@ export class Merkelag {
     tegn({ g, b, h, px }: Flate, v: Syn, naa: number, smal: boolean) {
         const { s } = this,
             [X, Y] = paaArket(v, b, h),
-            bokser: Boks[] = [];
+            jeg = s.inngang ?? s.jeg,
+            // Du skal alltid synes, så ingen navn står oppå deg.
+            bokser: Boks[] = [
+                ...this.faste,
+                [X(jeg.x) - 17, Y(jeg.z) - 40, X(jeg.x) + 17, Y(jeg.z) + 6],
+            ],
+            store: Boks[] = [...this.faste];
         // Langt unna er det bare navnene det er plass til.
         const kort = smal || v.m > 8;
         this.felt = [];
+        this.tekster = [];
         g.setTransform(px, 0, 0, px, 0, 0);
         g.clearRect(0, 0, b, h);
         g.textAlign = 'center';
@@ -241,7 +274,7 @@ export class Merkelag {
             g.globalAlpha = (kjent ? 0.72 : 0.5) * Math.min(1, Math.max(0.35, v.m / 4));
             g.fillStyle = kjent ? BLEKK : BLYANT;
             g.strokeStyle = PAPIR;
-            buetekst(g, LAND[l].navn, X(x), Y(z), nst, vri, bue);
+            store.push(buetekst(g, LAND[l].navn, X(x), Y(z), nst, vri, bue));
         }
         /* det ingen har tegnet */
         g.globalAlpha = 1;
@@ -249,10 +282,18 @@ export class Merkelag {
         g.globalAlpha = 0.85 * Math.max(0, Math.min(1, (13 - v.m) / 3));
         g.fillStyle = BLYANT;
         g.font = `${smal ? 19 : 23}px ${SKRIFT}`;
-        const [bx, tomt] = [X(this.blankt.x), 'Ingen har tegnet dette ennå'],
-            // Til høyre står knappene. Setningen viker litt, så lenge den er på arket.
-            hoyst = b - 62 - g.measureText(tomt).width / 2;
-        g.translate(bx > hoyst && bx < b ? hoyst : bx, Y(this.blankt.z));
+        const tomt = 'Ingen har tegnet dette ennå',
+            halv = g.measureText(tomt).width / 2,
+            bx = X(this.blankt.x),
+            // Setningen viker for knappene, så lenge den er på arket.
+            tx = bx > 0 && bx < b ? Math.max(halv + 10, Math.min(b - 62 - halv, bx)) : bx,
+            by = Y(this.blankt.z),
+            ty =
+                by +
+                ([0, 44, -44, 88, -88].find((d) =>
+                    ledig(store, [tx - halv, by + d - 20, tx + halv, by + d + 20])
+                ) ?? 0);
+        g.translate(tx, ty);
         g.rotate(-0.05);
         g.fillText(tomt, 0, 0);
         g.restore();
@@ -290,10 +331,10 @@ export class Merkelag {
             bokser.push(boks);
             if (q.navn && (q.pri < 6 || v.m < 3.2)) navn.push([q, x, y, boks]);
         }
+        for (const [q, x, y] of kanten) bokser.push(this.utenfor(g, q, x, y, b, h));
         this.deg(g, X, Y, naa);
         for (const [q, x, y, egen] of navn.reverse())
             this.navnet(g, q, x, y, bokser, egen, kort, b);
-        for (const [q, x, y] of kanten) this.utenfor(g, q, x, y, b, h);
     }
     private navnet(
         g: CanvasRenderingContext2D,
@@ -305,46 +346,61 @@ export class Merkelag {
         kort: boolean,
         bred: number
     ) {
-        const st = q.pri <= 1 ? 20 : q.pri < 5 ? 17 : 15;
+        if (!q.navn) return;
+        const st = q.pri <= 1 ? 20 : q.pri < 5 ? 17 : 15,
+            liten = `700 13px 'Alegreya Sans', sans-serif`,
+            under = kort ? undefined : q.under;
+        g.font = liten;
+        const ub = under ? g.measureText(under).width / 2 : 0;
         g.font = `${st}px ${SKRIFT}`;
-        const b = g.measureText(q.navn).width / 2,
-            h = q.under && !kort ? st + 15 : st,
+        const b = Math.max(ub, g.measureText(q.navn).width / 2),
+            h = under ? st + 15 : st,
             // Teksten skal ikke gå ut av arket.
             midt = Math.max(b + 6, Math.min(bred - b - 6, x)),
+            ned = y + st * 0.62 + 3,
+            opp = y - 50 * q.s - 4 - (h - st),
             // Under stedet først, så over, så til siden. Er alt opptatt, litt lenger unna.
             plasser: [number, number][] = [
-                [midt, y + st * 0.62 + 3],
-                [midt, y - 50 * q.s - 4],
+                [midt, ned],
+                [midt, opp],
                 [x + b + 24, y - 14],
                 [x - b - 24, y - 14],
-                [midt, y + st * 0.62 + 24],
-                [midt, y - 50 * q.s - 25],
-            ];
-        const treffer = ([a, c]: [number, number]) =>
-            bokser.some(
-                (k) =>
-                    k !== egen &&
-                    a + b > k[0] &&
-                    a - b < k[2] &&
-                    c + h - st / 2 > k[1] &&
-                    c - st / 2 < k[3]
-            );
-        const p =
-            plasser.slice(0, q.pri < 5 ? 6 : 4).find((k) => !treffer(k)) ??
-            (q.pri < 1 ? plasser[0] : null);
+                [midt, ned + 21],
+                [midt, opp - 21],
+                [x + b + 26, y + 12],
+                [x - b - 26, y + 12],
+                [midt, ned + 42],
+                [midt, opp - 42],
+            ],
+            andre = bokser.filter((k) => k !== egen),
+            boksen = ([a, c]: [number, number]): Boks => [
+                a - b - 3,
+                c - st / 2,
+                a + b + 3,
+                c - st / 2 + h,
+            ],
+            paaArk = plasser.filter(([a]) => a - b > 2 && a + b < bred - 2);
+        let p = paaArk.slice(0, q.pri < 5 ? 10 : 4).find((k) => ledig(andre, boksen(k)));
+        // Det du leter etter, må ha navnet sitt. Da står det der det dekker minst.
+        if (!p && q.pri < 1 && paaArk.length)
+            p = paaArk
+                .map((k) => [dekket(andre, boksen(k)), k] as const)
+                .reduce((a, k) => (k[0] < a[0] ? k : a))[1];
         if (!p) return;
-        bokser.push([p[0] - b - 3, p[1] - st / 2, p[0] + b + 3, p[1] - st / 2 + h]);
+        const her = boksen(p);
+        bokser.push(her);
+        this.tekster.push(her);
         const skriv = (t: string, yy: number, f: string) => {
             g.lineWidth = 4;
             g.strokeStyle = `${PAPIR}d9`;
-            g.strokeText(t, p[0], yy);
+            g.strokeText(t, her[0] + b + 3, yy);
             g.fillStyle = f;
-            g.fillText(t, p[0], yy);
+            g.fillText(t, her[0] + b + 3, yy);
         };
         skriv(q.navn, p[1], q.rod ? ROD : BLEKK);
-        if (q.under && !kort) {
-            g.font = `700 13px 'Alegreya Sans', sans-serif`;
-            skriv(q.under, p[1] + st * 0.5 + 7, ROD);
+        if (under) {
+            g.font = liten;
+            skriv(under, p[1] + st * 0.5 + 7, ROD);
         }
     }
     /** Er tingen utenfor bildet, står den i kanten med en pil og hvor langt det er. */
@@ -355,7 +411,7 @@ export class Merkelag {
         y: number,
         b: number,
         h: number
-    ) {
+    ): Boks {
         const { x: hx, z: hz } = this.s.inngang ?? this.s.jeg,
             v = Math.atan2(y - h / 2, x - b / 2),
             R = 21,
@@ -398,6 +454,7 @@ export class Merkelag {
             ty = py + R + 10;
         g.strokeText(t, px, ty);
         g.fillText(t, px, ty);
+        return [px - R - 8, py - R - 8, px + R + 8, ty + 8];
     }
     /** Du er den lille med fakkelen. Den røde pila viser hvilken vei du ser. */
     private deg(

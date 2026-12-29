@@ -124,12 +124,14 @@ import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
+type Falne = { rom: number; dyr: Kryp['dyr']; naar: number };
 export type HuleRunde = {
     h: Hule;
     scene: Hulescene;
     tatt: Set<string>;
     /** Når du tømte hvert rom. */
     tomt: Map<number, number>;
+    falne: Falne[];
     dypest: number;
     seer: (ax: number, az: number, bx: number, bz: number) => boolean;
     veien: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
@@ -490,13 +492,16 @@ export class Spill {
         this.sisteSlag(k);
         if (!this.hule) return;
         const rom = romVed(this.hule.h, k.hx, k.hz);
+        this.hule.falne.push({ rom: rom.i, dyr: k.dyr, naar: this.naa });
         if (
             !this.fiender.liste.some(
                 (q) => q !== k && q.t !== 'dod' && romVed(this.hule!.h, q.hx, q.hz) === rom
             )
         ) {
+            // Faller to i samme smell, er det nok å si det én gang.
+            const nytt = this.naa - (this.hule.tomt.get(rom.i) ?? -9) > 3;
             this.hule.tomt.set(rom.i, this.naa);
-            if (k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
+            if (nytt && k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
             this.hulene.pek(rom.i);
         }
         if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
@@ -1503,9 +1508,15 @@ export class Spill {
         lyd('tap');
         gjor(this.sp, 'slaatt');
         // I de farlige landene blir sekken liggende der du falt. I Dalen har du den alltid med hjem.
-        const land = this.hule ? 'dal' : landsdel(this.jeg.x, this.jeg.z);
-        const mister = (!!this.hule || land !== 'dal') && this.sp.sekk.some((p) => p),
-            hule = this.hule?.h;
+        // Det gjelder hulene også, helt til Haugkallen er slått: krukkene trengs der du falt.
+        const land = this.hule ? 'dal' : landsdel(this.jeg.x, this.jeg.z),
+            hule = this.hule?.h,
+            harNoe = this.sp.sekk.some((p) => p),
+            mister = harNoe && (hule ? !!this.sp.gjort['kjempe:dal'] : land !== 'dal');
+        if (hule) {
+            const her = `${hule.fro}:${romVed(hule, this.jeg.x, this.jeg.z).i}`;
+            this.nederlag = { her, n: this.nederlag.her === her ? this.nederlag.n + 1 : 1 };
+        }
         // Er sekken igjen, må du rekke å lese hvor den ligger. Du kan også våkne med en gang.
         this.nede = mister ? 14 : 5;
         this.mistet = mister;
@@ -1513,10 +1524,11 @@ export class Spill {
             return this.tavle.sett({
                 fall: {
                     hvor: '',
-                    lenge:
-                        land === 'dal' && !hule
-                            ? 'Dalen er trygg, så sekken har du med deg.'
-                            : 'Sekken var tom, så du mistet ingenting.',
+                    lenge: !harNoe
+                        ? 'Sekken var tom, så du mistet ingenting.'
+                        : hule
+                          ? 'Sekken har du fortsatt.'
+                          : 'Dalen er trygg, så sekken har du med deg.',
                     igjen: '',
                 },
             });
@@ -1548,6 +1560,16 @@ export class Spill {
         this.sp.sekk = tomSekk(this.sp.sekk.length);
     }
     private mistet = false;
+    /** Rommet du falt i sist, og hvor mange ganger på rad. */
+    private nederlag = { her: '', n: 0 };
+    /** Har samme rom slått deg flere ganger, får du vite hva som hjelper. */
+    private raad() {
+        if (this.nederlag.n < 2) return '';
+        const { sekk, utstyr } = this.sp;
+        if (antall(sekk, 'ild')) return ' Kast ildkrukker på dem før de når deg.';
+        if (!MAT.some(([t]) => antall(sekk, t))) return ' Ta med stekt mat neste gang.';
+        return utstyr.vaapen < 2 ? ' Et bedre sverd hjelper.' : ' Rull unna når gulvet lyser rødt.';
+    }
     /** Du er alt ranet i dag, så sekken blir med deg hjem. */
     mistetIngenting() {
         this.mistet = false;
@@ -1576,8 +1598,15 @@ export class Spill {
     }
     private vaakne() {
         const ved = this.hulene.vaaknested,
-            saaret = this.hulene.saaret,
-            sted = this.hule?.h.sted ?? null;
+            h = this.hule?.h,
+            sted = h?.sted ?? null,
+            // De du har såret, er såret når du kommer tilbake. Bare kjempene rekker å hvile seg litt.
+            saaret =
+                h && !this.fiender.speiler
+                    ? this.fiender.liste
+                          .filter((k) => k.t !== 'dod' && k.liv < k.maks)
+                          .map((k) => ({ ...k, rom: romVed(h, k.hx, k.hz).i }))
+                    : [];
         if (this.hule) this.gaaUt(false);
         this.nede = 0;
         this.jeg.ned = 0;
@@ -1585,13 +1614,21 @@ export class Spill {
         if (ved) {
             // Bålet i hula brenner fortsatt, så du kan prøve igjen med en gang.
             this.gaaInn(ved.rom, sted, true);
-            this.hulene.saaret = saaret;
+            for (const q of saaret) {
+                const k = this.fiender.liste.find(
+                    (f) =>
+                        f.dyr === q.dyr &&
+                        f.liv === f.maks &&
+                        romVed(this.hule!.h, f.hx, f.hz).i === q.rom
+                );
+                if (k) k.liv = k.dyr === 'kjempe' ? q.liv + (k.maks - q.liv) / 4 : q.liv;
+            }
             this.usaarbar = 2;
             this.tavle.sett({ fall: null });
             this.tavle.si(
                 this.mistet
                     ? 'Du våknet ved bålet. Sekken ligger der du falt.'
-                    : 'Du våknet ved bålet.',
+                    : `Du våknet ved bålet.${this.raad()}`,
                 this.mistet ? 'varsel' : 'vanlig'
             );
             return;
@@ -1901,20 +1938,30 @@ export class Spill {
     /* ---------- hula ---------- */
     /** Rommene du alt har tømt i hver hule. Der er monstrene borte ei stund. */
     private tomme = new Map<number, Map<number, number>>();
+    /** Monstrene du har slått i hver hule. De ligger der de falt, også når du selv våkner ved bålet. */
+    private falne = new Map<number, Falne[]>();
     gaaInn(rom = 1, sted: Smaahule | null = null, vaakner = false) {
         this.fiender.tom();
         this.gamleSekker();
         const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
         const scene = new Hulescene(h, this.hoy),
             tatt = this.tattFoer(h),
-            tomt = this.tomme.get(h.fro) ?? new Map<number, number>(),
-            rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM);
+            tomt = this.tomme.get(h.fro) ?? new Map<number, number>();
+        // Den som våkner ved bålet, er fortsatt på samme tur. Da kommer ingen tilbake imens.
+        if (vaakner) for (const i of tomt.keys()) tomt.set(i, this.naa);
+        const rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM),
+            falne = (this.falne.get(h.fro) ?? []).filter(
+                (f) => vaakner || this.naa - f.naar < TOMTROM
+            ),
+            borte = [...falne];
         this.tomme.set(h.fro, tomt);
+        this.falne.set(h.fro, falne);
         this.hule = {
             h,
             scene,
             tatt,
             tomt,
+            falne,
             dypest: rom,
             seer: (a, b, c, d) => seerI(h, a, b, c, d),
             veien: (a, b, c, d, r) => veienI(h, a, b, c, d, r),
@@ -1927,7 +1974,12 @@ export class Spill {
         this.stoffer = new Stoffer(() => false);
         for (const [x, z, d] of h.olje) this.stoffer.dam(x, z, d, 'olje');
         for (const [x, z, d] of h.vann) this.stoffer.dam(x, z, d, 'vann');
-        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) this.fiender.legg(k);
+        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) {
+            const rom = romVed(h, k.hx, k.hz).i,
+                i = borte.findIndex((f) => f.rom === rom && f.dyr === k.dyr);
+            if (i < 0) this.fiender.legg(k);
+            else borte.splice(i, 1);
+        }
         this.himmel.under = 1;
         this.nett?.gikkInn(h.fro);
         const nr = rom >= 6 && !sted ? 6 : 1,
@@ -1953,8 +2005,10 @@ export class Spill {
                 true
             );
         if (vaakner) return;
-        if (sted) this.tavle.nyttSted(sted.navn, sted.om);
-        else
+        if (sted) {
+            if (this.fant.id !== sted.id || this.naa - this.fant.naar > 40)
+                this.tavle.nyttSted(sted.navn, sted.om);
+        } else
             this.tavle.nyttSted(
                 'Dalgrotta',
                 rom >= 6 ? 'Sjette rom' : 'Tolv rom ned til Haugkallen'
@@ -1968,6 +2022,8 @@ export class Spill {
     get inngang(): { x: number; z: number; r: number } | null {
         return this.hule && (this.hule.h.sted ?? { ...DALGROTTA, r: 0 });
     }
+    /** Hula du fant sist. Går du rett inn, har du alt lest navnet. */
+    private fant = { id: '', naar: -99 };
     /** Du går forbi åpningen til en hule ingen har fortalt deg om. */
     private huleVed() {
         const j = this.jeg,
@@ -1976,6 +2032,7 @@ export class Spill {
         if (!h || !this.sp.gjort.landet || this.kropp.over() > 6 || this.sp.gjort[`hule:${h.id}`])
             return;
         this.sp.gjort[`hule:${h.id}`] = 1;
+        this.fant = { id: h.id, naar: this.naa };
         this.tavle.nyttSted(
             h.navn,
             h.sover ? 'Noen snorker der nede. Tør du gå inn?' : 'Du fant en hemmelig hule'

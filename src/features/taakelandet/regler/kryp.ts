@@ -33,7 +33,7 @@ export const ARTER: Record<Dyr, Art> = {
     tusse:     { navn: 'Tusse', liv: 20, fart: 4.1, r: 0.45, rekke: 1.9, skade: 7, varsel: 0.45, pust: 0.9, syn: 13, vifte: 0.9, kast: 1.2, xp: 8, tung: 0.8, sult: 1.2, slipp: [['kobbermalm', 0.5], ['fett', 0.4], ['iskrystall', 0.2]] },
     edderkopp: { navn: 'Edderkopp', liv: 34, fart: 4.7, r: 0.85, rekke: 3.4, skade: 10, varsel: 0.6, pust: 1.1, syn: 15, vifte: 0.6, kast: 4.2, xp: 15, tung: 1.1, sult: 0.8, slipp: [['silke', 1], ['silke', 0.4]] },
     troll:     { navn: 'Troll', liv: 130, fart: 2.9, r: 1.4, rekke: 4.1, skade: 18, varsel: 0.95, pust: 1.5, syn: 16, vifte: 1.15, kast: 0.6, xp: 42, tung: 4, sult: 2.5, slipp: [['fett', 1], ['fett', 0.6], ['gullskaal', 0.3]] },
-    kjempe:    { navn: 'Haugkallen', liv: 880, fart: 3.1, r: 1.7, rekke: 5.2, skade: 26, varsel: 1.05, pust: 1.7, syn: 21, vifte: 1.25, kast: 1.4, xp: 500, tung: 12, sult: 2, slipp: [['gullskaal', 1], ['gullskaal', 1], ['iskrystall', 1], ['fett', 1]] },
+    kjempe:    { navn: 'Haugkallen', liv: 880, fart: 3.1, r: 1.7, rekke: 5.2, skade: 26, varsel: 1.05, pust: 1.7, syn: 21, vifte: 1.25, kast: 1.4, xp: 500, tung: 12, sult: 2, slipp: [['gullskaal', 1], ['gullskaal', 1], ['iskrystall', 1]] },
 };
 export type Tilstand =
     'ro' | 'jag' | 'varsel' | 'slag' | 'pust' | 'aate' | 'spis' | 'nede' | 'let' | 'hjem' | 'dod';
@@ -92,6 +92,8 @@ export type Kryp = {
     treg?: number;
     unna?: number;
     side?: number;
+    /** Hvor den sist sto fast, og hvor mange ganger på rad det var i nærheten av samme ting. */
+    fast?: { x: number; z: number; n: number };
     /** Den er slått av noen andre enn eleven. Da får eleven ingen poeng for den. */
     avAndre?: boolean;
 };
@@ -513,8 +515,14 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         k.treg = kom ? Math.max(0, (k.treg ?? 0) - dt * 2) : (k.treg ?? 0) + dt;
         if (k.treg > 0.6) {
             k.treg = 0;
-            k.unna = 0.9;
-            k.side = -(k.side ?? (k.id % 2 ? 1 : -1));
+            // Kommer den videre, holder den på samme side av huset. Står den i samme krok igjen, snur den.
+            const q = k.fast,
+                flyttet = q ? Math.hypot(p.x - q.x, p.z - q.z) : 99,
+                n = flyttet < 14 ? q!.n + 1 : 0;
+            k.fast = { x: p.x, z: p.z, n };
+            k.unna = Math.min(3.2, 0.9 + n * 0.7);
+            k.side ??= k.id % 2 ? 1 : -1;
+            if (flyttet < 1.3) k.side = -k.side;
             // Den som bare rusler, finner et annet sted å gå.
             if (k.t === 'ro') k.tid = 0;
         }

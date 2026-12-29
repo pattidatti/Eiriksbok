@@ -11,7 +11,7 @@ import type { Scene } from './leder';
 import type { Rom } from './rom';
 
 const R = Math.random,
-    velg = <X>(l: X[]) => l[Math.floor(R() * l.length)];
+    velg = <X>(l: X[], r = R) => l[Math.floor(r() * l.length)];
 
 /* ---------- treet som falt ---------- */
 const treet: Scene['lag'] = (r) => {
@@ -66,9 +66,14 @@ const treet: Scene['lag'] = (r) => {
             if (slaar && !hakk) r.velg('loft');
             hakk = slaar;
             if ((rop -= dt) < 0) {
-                rop = 5 + R() * 3;
+                rop = 5 + r.R() * 3;
                 r.lyd('rop', f.x, f.z, 1, 110);
-                r.si(f, velg(['Hjelp! Her!', 'Jeg sitter fast!', 'Er det noen der?']), 2.4, 1.5);
+                r.si(
+                    f,
+                    velg(['Hjelp! Her!', 'Jeg sitter fast!', 'Er det noen der?'], r.R),
+                    2.4,
+                    1.5
+                );
             }
             return false;
         },
@@ -260,11 +265,11 @@ const PRIS = 12,
                 r.staa(f, dt, r.levende[0]);
                 f.kvetsj = Math.max(f.kvetsj, 0.12);
                 if ((rop -= dt) < 0) {
-                    rop = 3.4 + R() * 2;
+                    rop = 3.4 + r.R() * 2;
                     r.lyd('rop', f.x, f.z, 1, 130);
                     r.si(
                         f,
-                        velg(['Hjelp! Tyver!', 'Slipp lasset mitt!', 'Noen! Vær så snill!']),
+                        velg(['Hjelp! Tyver!', 'Slipp lasset mitt!', 'Noen! Vær så snill!'], r.R),
                         2.2
                     );
                 }
@@ -291,7 +296,7 @@ const PREMIER: [sjanse: number, tekst: string, ting: [Tingen, number][], kobber:
     [0.17, 'Åte. Lukter vondt, virker godt.', [['aate', 2]], 0],
     [0.16, 'Varm suppe. Spis mens du kan.', [['suppe', 1]], 0],
     [0.13, 'Mynter! Det var ikke meningen.', [], 13],
-    [0.12, 'En krukke uten noe i. Beklager.', [['krukke', 1]], 0],
+    [0.12, 'Et snubletau. Ikke prøv det på naboen.', [['tau', 1]], 0],
 ];
 const kramkaren: Scene['lag'] = (r) => {
     const s = r.s,

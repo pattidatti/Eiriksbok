@@ -82,7 +82,11 @@ export class Dagen {
             g = s.sp.gjort,
             j = s.jeg,
             d = Math.hypot(j.x, j.z);
-        if (g.mottatt || !g.landet || s.hule || this.vert || d > BYRADIUS + 85) return;
+        if (g.mottatt || !g.landet || s.hule || this.vert) return;
+        // Hun roper på lang avstand først når du har vært hos trollet som snorker. Går du forbi alt det andre,
+        // står hun ved porten likevel.
+        const klar = g.trollhule || g.hule || g['lagd:sverd1'];
+        if (d > BYRADIUS + (klar ? 85 : 16)) return;
         if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
         const p = porten(s);
         s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
@@ -184,6 +188,12 @@ export class Dagen {
             // Den første dagen er ferdig når bålet brenner, også for den som var rask.
             sent = kl > (g.baal ? 5.5 : KVELD - 2.5) && kl < MORKT,
             sitter = s.farten < 0.4 && s.fiender.fare < 0.1 && this.vedBaal();
+        // Gikk du rundt hele natta i stedet for å sove, er det morgen likevel, og historien går videre.
+        if (g.storforbi && !this.storre && kl > 5.6 && kl < 12 && s.fiender.fare < 0.1) {
+            gjor(s.sp, 'sovet');
+            lyd('niva');
+            return s.tavle.nyttSted('Sola står opp', 'Du var våken hele natta');
+        }
         // Sitter du ved bålet den første kvelden, går sola ned mens du ser på: fort først, og så roligere.
         if (sent && !g.storforbi && (this.legger || (sitter && this.stille > 2.5)))
             h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 6, 0.36, 1.1));
@@ -298,6 +308,7 @@ export class Dagen {
     steg(dt: number) {
         const { s } = this;
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
+        this.musa(dt);
         this.enga();
         this.byen();
         this.natta(dt);
@@ -310,6 +321,18 @@ export class Dagen {
         if ((this.sjekk -= dt) > 0) return;
         this.sjekk = 0.5;
         this.husk();
+    }
+    /* ---------- musa ---------- */
+    readonly harMus = matchMedia('(pointer: fine)').matches;
+    private musvist = 0;
+    /** Tegnet med musa går bort når eleven holder høyre knapp og snur seg, eller når det har stått lenge nok. */
+    private musa(dt: number) {
+        const { s } = this,
+            g = s.sp.gjort;
+        if (g.musa || !this.harMus) return;
+        if (s.tavle.s.vink?.knapp === 'styr' && !s.tavle.s.bruk) this.musvist += dt;
+        const drar = s.styring.hoyre && performance.now() / 1000 - s.styring.sistDratt < 0.2;
+        if (drar || this.musvist > 25) g.musa = 1;
     }
     /** Er det tid for et bål her og nå? */
     private kanTenne() {
