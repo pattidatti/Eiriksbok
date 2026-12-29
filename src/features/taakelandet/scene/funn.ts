@@ -278,7 +278,7 @@ export class Funnene {
     private naer = new Map<Funnslag, Mange>();
     private langt = new Map<Funnslag, Mange>();
     private roter = new Map<Funnslag, Mange>();
-    private mat = stoff();
+    private mat = stoff({}, 'vegg');
     private kasse: Mange;
     private lokk: Mange;
     private fro: Mange;
