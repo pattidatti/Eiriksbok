@@ -68,14 +68,17 @@ const w = new Float32Array(6),
 /** Hva bakken er laget av i ett punkt. Skyggeleggeren blander det med støy, så overgangene blir skarpe og malte. */
 const tj = { d: 0, y: 0 };
 const G = { r: 0, g: 0, b: 0, br: 0, bg: 0, bb: 0, berg: 0, sno: 0, sand: 0, vei: 0, glo: 0 };
-const grunn = (x: number, z: number, h: number, bratt: number, skog: number) => {
+/** `fjernt` er sant for grove biter langt borte. Der ville små flekker blitt til utsmurte striper. */
+const grunn = (x: number, z: number, h: number, bratt: number, skog: number, fjernt = false) => {
     landIPunkt(x, z, w);
     let r = 0,
         g = 0,
         b = 0,
         s = 0;
     G.br = G.bg = G.bb = 0;
-    const n = stoy(x / 58, z / 58) * 0.62 + stoy(x / 15, z / 15) * 0.38;
+    const n = fjernt
+        ? stoy(x / 240, z / 240) * 0.75
+        : stoy(x / 58, z / 58) * 0.62 + stoy(x / 15, z / 15) * 0.38;
     for (let l = 0; l < 6; l++) {
         const k = w[l];
         if (k < 0.02) continue;
@@ -112,13 +115,13 @@ const grunn = (x: number, z: number, h: number, bratt: number, skog: number) => 
         g = bland(g, f[1], t);
         b = bland(b, f[2], t);
     };
-    if (w[1] > 0.3) {
+    if (w[1] > 0.3 && !fjernt) {
         // Skogbunnen: brune felt med barnåler og lyse felt med mose.
         const q = stoy(x / 23, z / 23 + 40);
         mot(FARGE.barn, w[1] * jevn(q, 0.02, 0.42) * 0.62);
         mot(FARGE.mose, w[1] * jevn(-q, 0.08, 0.5) * 0.55);
     }
-    if (w[0] + w[2] > 0.5 && h > 2) {
+    if (w[0] + w[2] > 0.5 && h > 2 && !fjernt) {
         // Blomsterengene synes som farge på lang avstand.
         const q = blomsterfelt(x, z);
         if (q > 0.24) {
@@ -137,7 +140,7 @@ const grunn = (x: number, z: number, h: number, bratt: number, skog: number) => 
     mot(FARGE.bunn, jevn(-h, 0.4, 6));
     elvVed(x, z, e);
     tjernVed(x, z, tj);
-    if (tj.d < 4) {
+    if (tj.d < 4 && !fjernt) {
         G.sand = Math.max(G.sand, jevn(-tj.d, -2.2 - n * 1.4, -0.3) * 0.9 * jevn(tj.d, -5, -1.5));
         mot(FARGE.tjern, jevn(-tj.d, 0.2, 4));
     }
@@ -174,6 +177,64 @@ export function bakkefarge(x: number, z: number, h: number, bratt: number, ut: n
     ut[2] = b;
 }
 
+/** Langt borte er bakken for grov til elva og veiene. Da tegnes de litt nærmere enn de er, så de ikke graves ned. */
+const FRAM = `#include <project_vertex>
+ gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1. - .05 * smoothstep(220., 1400., length(mvPosition.xyz))), 1.);`;
+/* ---------- veiene sett langveisfra ---------- */
+const veistoff = () => {
+    const m = new T.MeshLambertMaterial({ color: '#c9ab84', transparent: true, depthWrite: false });
+    m.onBeforeCompile = (s) => {
+        kobleDis(s);
+        s.vertexShader =
+            'attribute float side; varying float vSide;\n' +
+            s.vertexShader
+                .replace('#include <begin_vertex>', '#include <begin_vertex>\n vSide = side;')
+                .replace('#include <project_vertex>', FRAM);
+        s.fragmentShader =
+            'varying float vSide;\n' +
+            s.fragmentShader.replace(
+                '#include <color_fragment>',
+                'diffuseColor.a = smoothstep(300., 620., length(vSyn)) * smoothstep(1., .35, abs(vSide)) * .85;'
+            );
+    };
+    m.customProgramCacheKey = () => 'taake-vei';
+    return m;
+};
+const fjerneVeier = () => {
+    const p: number[] = [],
+        n: number[] = [],
+        sd: number[] = [],
+        ix: number[] = [];
+    for (const v of linjene().veier) {
+        if (v.bred[0] < 2) continue;
+        const siste = v.x.length - 1;
+        for (let i = 0; ; i = Math.min(siste, i + 3)) {
+            const a = Math.max(0, i - 1),
+                b = Math.min(siste, i + 1),
+                dx = v.x[b] - v.x[a],
+                dz = v.z[b] - v.z[a],
+                l = Math.hypot(dx, dz) || 1,
+                q = p.length / 3;
+            for (const t of [-1, 0, 1]) {
+                p.push(v.x[i] - (dz / l) * t * 7, v.h[i] + 0.5, v.z[i] + (dx / l) * t * 7);
+                n.push(0, 1, 0);
+                sd.push(t);
+            }
+            if (i === siste) break;
+            ix.push(q, q + 1, q + 3, q + 1, q + 4, q + 3, q + 1, q + 2, q + 4, q + 2, q + 5, q + 4);
+        }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+    g.setAttribute('side', new T.Float32BufferAttribute(sd, 1));
+    g.setIndex(ix);
+    const m = new T.Mesh(g, veistoff());
+    m.frustumCulled = false;
+    m.renderOrder = 0.5;
+    return m;
+};
+
 /* ---------- vannet ---------- */
 /**
  * Vannet speiler himmelen når du ser langs det, og er klart når du ser rett ned.
@@ -194,6 +255,7 @@ const vannstoff = (elv: boolean) => {
  vDyp = dyp; vec4 vPos = modelMatrix * vec4(position, 1.); vXZ = vPos.xz;
  ${elv ? 'vLop = lop;' : 'float bolge = clamp(dyp * .25, 0., 1.) * smoothstep(85., 40., length(vPos.xz - cameraPosition.xz)); transformed.y += bolge * (.13 * sin(vXZ.x * .21 + tidU * 1.1) + .1 * sin(vXZ.y * .27 - tidU * .9 + vXZ.x * .06));'}`
             );
+        if (elv) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', FRAM);
         s.fragmentShader =
             `${elv ? 'varying vec3 vLop;' : ''} varying float vDyp; varying vec2 vXZ; uniform float tidU; uniform vec3 himT, himD; float skum = 0.; vec3 vannN;\n` +
             s.fragmentShader
@@ -248,7 +310,7 @@ const vannstoff = (elv: boolean) => {
 
 /* ---------- bakken ---------- */
 /** Den samme bakken for svake maskiner: to oppslag i støyen, og to til bare der det er berg. */
-const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
+const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float gloM = 0.;
 `,
     LAVFARGE = `float langt = length(vSyn), midt = smoothstep(500., 60., langt);
@@ -263,8 +325,17 @@ const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; 
  float borte = step(330., langt), mykt = clamp(abs(langt - 330.) / 90., 0., 1.);
  vec2 b1 = side * mix(vec2(.024, .011), vec2(.0037, .0016), borte), lk = mix(vec2(.0042, .047), vec2(.0011, .0117), borte), b2 = vec2(side.x, vVerden.y) * lk;
  vec2 bk = mix(vec2(.024, .011), vec2(.0037, .0016), borte), b1x = sx * bk, b1y = sy * bk, b2x = vec2(sx.x, px3.y) * lk, b2y = vec2(sy.x, py3.y) * lk;
- vec3 f = vColor * (.86 + .3 * mid.r * midt + .15 * (1. - midt) + (grov.a - .5) * .3 + (mid.g - .5) * .16 * midt);
+ vec2 dFdxK = px3.xz * .0072, dFdyK = py3.xz * .0072;
+ vec3 f = vColor.rgb * (.86 + .3 * mid.r * midt + .15 * (1. - midt) + (grov.a - .5) * .3 + (mid.g - .5) * .16 * midt);
  f = mix(f, f * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
+ // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
+ if (vColor.a > .03 && langt > 160.) {
+  vec2 tp = vVerden.xz * .0072 + (grov.rg - .5) * .1;
+  float kr1 = textureGrad(stoyT, tp, dFdxK, dFdyK).b, kr2 = textureGrad(stoyT, tp + normalize(solRetning.xz + 1e-4) * .022, dFdxK, dFdyK).b;
+  float krone = smoothstep(.04, .22, kr1 - (.8 - vColor.a) * .75), skogM = smoothstep(160., 420., langt);
+  vec3 treF = f * vec3(.62, .7, .72) * (.72 + 1.15 * clamp(.42 + (kr1 - kr2) * 1.25, 0., 1.));
+  f = mix(f, mix(f * 1.1, treF, krone), skogM);
+ }
  float br = max(vSlag.x, stup) + (mid.r - .5) * .55, snoM = 0.;
  if (br > .3) {
   vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rg * vec2(.02, .06), b2x, b2y).r;
@@ -285,13 +356,15 @@ const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; 
   vec3 st = mix(vec3(.27, .22, .25), vec3(.56, .46, .42), hh) * mix(.45, 1., smoothstep(.02, .11, min(fuge.x, fuge.y)));
   f = mix(f, st, smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh));
  }
- diffuseColor.rgb = f;`;
+ f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * vec3(.3, .22, .2));
+ diffuseColor.rgb = max(f, 0.);`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
 const bakkestoff = (hoy: boolean) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
         s.uniforms.tidU = felles.tid;
+        s.uniforms.vaatU = felles.vaat;
         s.vertexShader =
             'attribute vec4 berg; attribute vec4 slag; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vVerden; varying vec3 vOpp;\n' +
             s.vertexShader.replace(
@@ -305,7 +378,7 @@ const bakkestoff = (hoy: boolean) => {
             return;
         }
         s.fragmentShader =
-            `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
+            `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
  float gloM = 0., ujevn = 0., ujBerg = 0., ujSno = 0., som = 1., bergM = 0., snoM = 0., vaatt = 0.;
  ` +
@@ -316,10 +389,18 @@ const bakkestoff = (hoy: boolean) => {
  vec4 grov = texture2D(stoyT, vVerden.xz * .0093), mid = texture2D(stoyT, vVerden.xz * .043), fin = vec4(.5);
  vec2 jx = dFdx(vVerden.xz) * .21, jy = dFdy(vVerden.xz) * .21;
  if (naert > 0.) fin = textureGrad(stoyT, vVerden.xz * .21, jx, jy);
- vec3 mark = vColor;
+ vec3 mark = vColor.rgb; vec2 dFdxK = jx * .0343, dFdyK = jy * .0343;
  // Gress: lyse og mørke felt, litt jord der det er tynt.
  mark *= .8 + .36 * mid.r * midt + .18 * (1. - midt) + (grov.a - .5) * .3;
  mark = mix(mark, mark * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
+ // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
+ if (vColor.a > .03 && langt > 160.) {
+  vec2 tp = vVerden.xz * .0072 + (grov.rg - .5) * .1;
+  float kr1 = textureGrad(stoyT, tp, dFdxK, dFdyK).b, kr2 = textureGrad(stoyT, tp + normalize(solRetning.xz + 1e-4) * .022, dFdxK, dFdyK).b;
+  float krone = smoothstep(.04, .22, kr1 - (.8 - vColor.a) * .75), skogM = smoothstep(160., 420., langt);
+  vec3 treF = mark * vec3(.62, .7, .72) * (.72 + 1.15 * clamp(.42 + (kr1 - kr2) * 1.25, 0., 1.));
+  mark = mix(mark, mix(mark * 1.1, treF, krone), skogM);
+ }
  mark *= 1. + (fin.g - .5) * .2 * naert;
  ujevn = fin.g * .012 * naert;
  // Berg: lag på lag i høyden, sprekker, og litt mose på det flate.
@@ -380,7 +461,13 @@ const bakkestoff = (hoy: boolean) => {
   float m = smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh);
   f = mix(f, st, m * mix(.6, 1., naert)); ujevn = mix(ujevn, kantS * .05 * naert, m);
  }
- diffuseColor.rgb = f;`
+ // Etter regn er bakken mørkere og sterkere i fargen, og det står vann i søkkene.
+ if (vaatU > .01) {
+ float flatt = smoothstep(.975, .996, vOpp.y) * (1. - snoM), pytt = smoothstep(.56, .63, mid.r + (fin.r - .5) * .08) * flatt * (.35 + .65 * max(veiM, sandM)) * midt;
+ f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * (1. - snoM) * vec3(.3, .22, .2));
+ pytt *= smoothstep(.25, .8, vaatU); f *= 1. - .3 * pytt; ujevn *= 1. - pytt; vaatt = max(vaatt, max(pytt * 1.5, vaatU * flatt * .22));
+ }
+ diffuseColor.rgb = max(f, 0.);`
                 )
                 .replace(
                     '#include <normal_fragment_begin>',
@@ -405,7 +492,7 @@ const bakkestoff = (hoy: boolean) => {
   // Snøen glitrer, og våt sand speiler himmelen.
   vec3 synR = normalize(vSyn);
   if (snoM * naert > .02) { float gnist = texture2D(stoyT, vVerden.xz * .9 + synR.xz * .12).g * texture2D(stoyT, vVerden.zx * 1.3 - synR.zx * .1).g;
-  outgoingLight += vec3(1.) * smoothstep(.62, .75, gnist) * snoM * naert * 1.4; }
+  outgoingLight += vec3(1.) * smoothstep(.62, .75, gnist) * snoM * naert * 1.3 * smoothstep(.25, .8, reflectedLight.directDiffuse.g); }
   outgoingLight += vec3(1.9, .42, .05) * gloM * (.75 + .25 * sin(tidU * .9 + vVerden.x * .13 + vVerden.z * .09));
   float sp = pow(1. - clamp(-synR.y, 0., 1.), 3.);
   outgoingLight = mix(outgoingLight, kantU * .8, vaatt * sp * .6);
@@ -462,6 +549,7 @@ export class Terreng {
     private bakkeStoff: T.MeshLambertMaterial;
     private vannStoff = vannstoff(false);
     private elv: T.Mesh;
+    private vei: T.Mesh;
     private fosser: Fosser;
     private nr = 0;
     private gruppe = new T.Group();
@@ -483,7 +571,8 @@ export class Terreng {
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
         this.elv = this.lagElv();
-        this.gruppe.add(this.elv);
+        this.vei = fjerneVeier();
+        this.gruppe.add(this.elv, this.vei);
         this.fosser = new Fosser(this.gruppe, this.vannStoff, hoy);
         til.add(this.gruppe);
     }
@@ -532,7 +621,7 @@ export class Terreng {
             d = s / N,
             antall = n * n + delt.kant.length,
             p = new Float32Array(antall * 3),
-            f = new Uint8Array(antall * 3),
+            f = new Uint8Array(antall * 4),
             bf = new Uint8Array(antall * 4),
             sl = new Uint8Array(antall * 4),
             no = new Int8Array(antall * 3),
@@ -586,17 +675,14 @@ export class Terreng {
                 no[k * 3] = -dx * l;
                 no[k * 3 + 1] = l;
                 no[k * 3 + 2] = -dz * l;
-                // Langt borte er skråningene jevnet ut, så berget må slå inn tidligere.
-                grunn(
-                    vx,
-                    vz,
-                    h,
-                    br * (1 + d * 0.004),
+                const tre =
                     skog && h > 2
                         ? klem(tetthet(vx, vz, h) * 1.25, 0, 0.92) * jevn(-br, -0.9, -0.55)
-                        : 0
-                );
-                skrivFarge(f, k * 3, G.r, G.g, G.b);
+                        : 0;
+                // Langt borte er skråningene jevnet ut, så berget må slå inn tidligere.
+                grunn(vx, vz, h, br * (1 + d * 0.004), tre * 0.75, d > 11);
+                skrivFarge(f, k * 4, G.r, G.g, G.b);
+                f[k * 4 + 3] = tre * 255;
                 skrivFarge(bf, k * 4, G.br, G.bg, G.bb);
                 bf[k * 4 + 3] = G.glo * 255;
                 sl[k * 4] = G.berg * 255;
@@ -611,7 +697,7 @@ export class Terreng {
             p[q * 3] = p[k * 3];
             p[q * 3 + 1] = p[k * 3 + 1] - skjort;
             p[q * 3 + 2] = p[k * 3 + 2];
-            f.copyWithin(q * 3, k * 3, k * 3 + 3);
+            f.copyWithin(q * 4, k * 4, k * 4 + 4);
             bf.copyWithin(q * 4, k * 4, k * 4 + 4);
             no.copyWithin(q * 3, k * 3, k * 3 + 3);
             sl.copyWithin(q * 4, k * 4, k * 4 + 4);
@@ -619,7 +705,7 @@ export class Terreng {
         const g = new T.BufferGeometry();
         g.setAttribute('position', new T.BufferAttribute(p, 3));
         g.setAttribute('normal', new T.BufferAttribute(no, 3, true));
-        g.setAttribute('color', new T.BufferAttribute(f, 3, true));
+        g.setAttribute('color', new T.BufferAttribute(f, 4, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
         g.setIndex(!vei && feil < s * (this.hoy ? 0.002 : 0.007) ? delt.grov : delt.index);
@@ -762,6 +848,8 @@ export class Terreng {
             b.vann?.geometry.dispose();
         }
         this.elv.geometry.dispose();
+        this.vei.geometry.dispose();
+        (this.vei.material as T.Material).dispose();
         this.fosser.dispose();
         this.bakkeStoff.dispose();
         this.vannStoff.dispose();

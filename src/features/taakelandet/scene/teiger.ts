@@ -19,12 +19,12 @@ type Synlig = { t: Teig; g: T.Group; nokkel: string };
 
 export class Teiger {
     readonly vegger: Vegg[] = [];
-    readonly soner: (Sone & { teig: Teig; nr?: number })[] = [];
+    readonly soner: (Sone & { teig: Teig; nr?: number; y?: number })[] = [];
     readonly lykter: T.Vector3[] = [];
     readonly baal: T.Vector3[] = [];
     private synlige: Synlig[] = [];
     private til: T.Object3D;
-    private mat = stoff();
+    private mat = stoff({}, 'mobel');
     private planter: Mange;
     private spokelse: T.Mesh;
     private ring: T.LineLoop;
@@ -138,12 +138,19 @@ export class Teiger {
                     }),
                     y = b.y ?? bakke(b.x, b.z);
                 if (v.benk) {
-                    this.soner.push({ slag: 'benk', benk: v.benk, ...foran(1.9), r: 2, teig: t });
+                    this.soner.push({
+                        slag: 'benk',
+                        benk: v.benk,
+                        ...foran(1.9),
+                        r: 2,
+                        teig: t,
+                        y,
+                    });
                     if (v.benk !== 'arbeidsbenk')
                         this.baal.push(benkild(v.benk!, b.x, y, b.z, b.r));
                 }
                 if (b.t === 'kiste')
-                    this.soner.push({ slag: 'kiste', ...foran(1), r: 1.9, teig: t });
+                    this.soner.push({ slag: 'kiste', ...foran(1), r: 1.9, teig: t, y });
                 if (b.t === 'aaker')
                     this.soner.push({ slag: 'teig', x: b.x, z: b.z, r: 2.6, teig: t, nr });
                 if (b.t === 'lykt') this.lykter.push(new T.Vector3(b.x, y + 2.9, b.z));

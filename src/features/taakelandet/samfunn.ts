@@ -106,6 +106,7 @@ export class Samfunn {
         const i = naermesteSted(x, z);
         return i ? klem(0.25 + this.w.m[i] / 4.6, 0.35, 2.4) : 0.7;
     };
+    private utsikt = 0;
     /* ---------- tida ---------- */
     steg(dt: number) {
         const s = this.s;
@@ -113,6 +114,10 @@ export class Samfunn {
         if (!s.nett) this.samlet += (dt / DOGN) * TEMPO;
         if (s.hule) return this.gaaFram();
         const j = s.jeg;
+        s.himmel.iHus =
+            this.teiger.naere.some(
+                (t) => Math.max(Math.abs(t.x - j.x), Math.abs(t.z - j.z)) < 18
+            ) && (s.hoyder.stotte(j.x, j.z, j.y + 24) ?? -99) > j.y + 2.3;
         this.steder.liv.steg(dt, j, s.himmel.klokke);
         this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
         this.leirvakt();
@@ -126,6 +131,15 @@ export class Samfunn {
         if (nytt) {
             gjor(s.sp, 'ruter', nytt);
             s.sp.kart = this.kart.tekst();
+            // Å klatre høyt lønner seg: herfra ser du nye deler av landet.
+            this.utsikt += nytt;
+            if (s.kropp.modus === 'gaa') {
+                if (this.utsikt >= 60 && j.y > 45 && s.sp.gjort.vinge) {
+                    lyd('fro');
+                    s.tavle.si('For en utsikt! Kartet ditt ble større.', 'god');
+                }
+                this.utsikt = 0;
+            }
         }
         let endret = this.steder.oppdater(j.x, j.z, this.w);
         if (endret) s.hoyder.sett('sted', this.steder.former);

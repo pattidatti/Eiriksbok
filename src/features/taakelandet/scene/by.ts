@@ -4,12 +4,13 @@ import * as T from 'three';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
-import { felles, ny, stoff, type Bygg } from './bygg';
+import { felles, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
-import { lagGater } from './gater';
+import { erHage, lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
 import { Ildsted } from './ild';
+import { blomsterbusk, bykrone, fjernKroner, settEfoy, settKroner } from './kroner';
 import { Klynge, type Plass } from './klynge';
 import * as mod from './modeller';
 import { Myk } from './myk';
@@ -109,6 +110,7 @@ export class By {
     private ting: T.Object3D[] = [];
     private til: T.Object3D;
     private klynge: Klynge;
+    private kroner: (T.InstancedMesh | null)[] = [];
     private toy = new Toystoff();
     private toystoff = blafrestoff();
     private piper: P3[] = [];
@@ -737,7 +739,56 @@ export class By {
                 continue;
             sett(r() < 0.5 ? 'tust' : 'tust2', x, z, r() * 6, undefined, 0.8 + r() * 0.5);
         }
+        // Blomsterbusker langs muren og inntil husene.
+        const busker: Plass[] = [],
+            BUSK = ['#ff9fb8', '#ffffff', '#ffd45e', '#c9a6ff', '#ff8a6a'],
+            busk = (x: number, z: number) => {
+                if (
+                    vegger.every(
+                        (v) => Math.hypot(v.x - x, v.z - z) > Math.min(v.hl, v.hb, 1.2) + 0.45
+                    )
+                )
+                    busker.push({
+                        m: 'busk',
+                        x,
+                        y: bakke(x, z),
+                        z,
+                        r: r() * 6.283,
+                        s: 0.8 + r() * 0.55,
+                        c: BUSK[Math.floor(r() * 5)],
+                    });
+            };
+        for (let i = 0; i < 64; i++) {
+            const a = (i / 64) * 6.283 + (r() - 0.5) * 0.06,
+                d = BYRADIUS - 2.9 + r() * 0.5,
+                [x, z] = paa(a, d);
+            if (r() < 0.3 || vedPort(a, 7 / d)) continue;
+            busk(x, z);
+            if (r() < 0.5) busk(x + r() - 0.5, z + r() - 0.5);
+        }
+        for (const p of plasser) {
+            const h = INFO[p.m];
+            if (!h || Math.hypot(p.x, p.z) < 27) continue;
+            for (const s of [-1, 1])
+                if (r() < 0.75)
+                    busk(...ut(p.x, p.z, p.r ?? 0, s * (h.l / 2 + 0.35), (r() - 0.7) * h.b * 0.6));
+            if (r() < 0.6) busk(...ut(p.x, p.z, p.r ?? 0, (r() - 0.5) * h.l * 0.7, -h.b / 2 - 0.5));
+        }
         this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 6);
+        this.kroner = [
+            settEfoy(til, this.klynge.efoy),
+            settKroner(til, blomsterbusk(), busker, true),
+            settKroner(
+                til,
+                bykrone(),
+                plasser.filter((p) => p.m === 'bytre')
+            ),
+            settKroner(
+                til,
+                null,
+                plasser.filter((p) => p.m === 'hagetre')
+            ),
+        ];
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
         til.add(gater);
         this.ting.push(gater);
@@ -843,41 +894,34 @@ export class By {
     }
     /** Et veiskilt og en lykt der veiene møtes. Resten bygger folk selv. */
     private lagSted(x: number, z: number, i: number) {
-        const b: Bygg = ny()
-            .boks(0.2, 3, 0.2, '#74492c', 0, 1.5, 0)
-            .stein(0.5, '#938da3', 0.1, 0.1, 0.1);
-        const naboer = VEI.filter((v) => v.includes(i)).map((v) => STED[v[0] === i ? v[1] : v[0]]);
-        naboer.forEach((n, k) => {
-            const a = Math.atan2(n.x - x, n.z - z);
-            b.boks(
-                0.09,
-                0.36,
-                1.5,
-                k % 2 ? '#c08a58' : '#a87443',
-                Math.sin(a) * 0.7,
-                2.7 - k * 0.45,
-                Math.cos(a) * 0.7,
-                0,
-                a
-            ).kjegle(
-                0.25,
-                0.3,
-                4,
-                k % 2 ? '#c08a58' : '#a87443',
-                Math.sin(a) * 1.58,
-                2.7 - k * 0.45,
-                Math.cos(a) * 1.58,
-                Math.PI / 2,
-                a
-            );
+        const retninger = VEI.filter((v) => v.includes(i)).map((v) => {
+            const n = STED[v[0] === i ? v[1] : v[0]];
+            return Math.atan2(n.x - x, n.z - z);
         });
-        this.settMesh(b.geo(), x + 6, bakke(x + 6, z), z);
+        this.settMesh(del.veiskilt(retninger), x + 6, bakke(x + 6, z), z);
+    }
+    /** Vokser det gress her? Ikke i gatene, og ikke inne i husene. */
+    gress(x: number, z: number) {
+        return (
+            erHage(this.portene, x, z) &&
+            this.vegger.every((v) => {
+                const dx = x - v.x,
+                    dz = z - v.z,
+                    c = Math.cos(v.r),
+                    s = Math.sin(v.r);
+                return (
+                    Math.abs(dx * c - dz * s) > v.hl + 0.15 ||
+                    Math.abs(dx * s + dz * c) > v.hb + 0.15
+                );
+            })
+        );
     }
     kolliderer(p: { x: number; z: number }, r: number) {
         skyvUt(this.vegger, p, r);
     }
     dispose() {
         this.klynge.dispose();
+        this.kroner.forEach(fjernKroner);
         for (const m of this.ting) if (m instanceof T.Mesh) m.geometry.dispose();
         this.dott.dispose();
         this.toystoff.dispose();

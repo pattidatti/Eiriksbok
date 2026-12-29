@@ -69,9 +69,11 @@ import { Smellring } from './scene/smell';
 import { Mange, felles, stoff, settKvalitet } from './scene/bygg';
 import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
+import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Folk, drei, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
 import { Himmel } from './scene/himmel';
+import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
@@ -109,6 +111,7 @@ export class Spill {
     readonly kamera = new Kamera();
     readonly styring: Styring;
     readonly himmel: Himmel;
+    readonly vaer: Vaer;
     readonly terreng: Terreng;
     readonly natur: Natur;
     readonly by: By;
@@ -201,9 +204,11 @@ export class Spill {
         settKvalitet(hoy);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
+        this.vaer = new Vaer(this);
         this.terreng = new Terreng(this.ute, hoy);
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
+        this.natur.byGress = (x, z) => this.by.gress(x, z);
         this.folk = new Folk(this.scene);
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
@@ -222,7 +227,8 @@ export class Spill {
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
-        for (let i = 0; i < 5; i++) {
+        // Hvert lys koster på alt som tegnes, så svake maskiner får to, og lykta i hula er ett av dem.
+        for (let i = 0; i < (hoy ? 5 : 1); i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
             this.lys.push(l);
             this.scene.add(l);
@@ -1499,6 +1505,7 @@ export class Spill {
             this.byliv.steg(dt, this.jeg, this.himmel.klokke);
         }
         this.miljo(dt);
+        this.vaer.steg(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         this.kamera.oppdater(
             dt0,
@@ -1562,18 +1569,18 @@ export class Spill {
         return l.some((p) => Math.hypot(p.x - this.jeg.x, p.z - this.jeg.z) < 6);
     }
     private lyktene() {
-        const n = this.himmel.under ? 1 : felles.natt.value,
+        const n = this.himmel.under ? 1 : Math.max(felles.natt.value, this.himmel.iHus ? 0.7 : 0),
             c = this.jeg,
             alle = this.hule
                 ? this.hule.scene.fakler.map((p) => ({ p, k: 1 }))
                 : [
                       ...this.by.lykter.map((p) => ({ p, k: n })),
-                      ...this.by.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
+                      ...this.by.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.lykter.map((p) => ({ p, k: n })),
-                      ...this.funn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
-                      ...this.samfunn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
-                      ...this.leirer.baal.map((p) => ({ p, k: 0.4 + 0.6 * n })),
+                      ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.samfunn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                   ],
             naer = alle.sort(
                 (a, b) =>
@@ -1585,14 +1592,15 @@ export class Spill {
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
             : [...this.by.baal, ...this.samfunn.baal, ...this.leirer.baal];
-        this.lys.forEach((l, i) => {
+        const lampe = this.lys.length < 5 && !this.hule ? this.lykt : null;
+        [...this.lys, ...(lampe ? [lampe] : [])].forEach((l, i) => {
             const o = naer[i];
             if (!o) return void (l.intensity = 0);
             l.intensity = o.k * 26 * (0.92 + 0.08 * Math.sin(felles.tid.value * 11 + i * 3));
-            l.position.copy(o.p);
+            l.position.copy(o.p instanceof Ildsted ? o.p.lampe : o.p);
             l.color.set(this.hule && this.hule.dypest >= 12 ? '#a9d4ff' : '#ffb45e');
         });
-        this.lykt.intensity = this.hule ? 42 : 0;
+        if (!lampe) this.lykt.intensity = this.hule ? 42 : 0;
         if (this.hule) {
             this.lykt.color.set(this.hule.scene.lys(this.tavle.s.rom));
             this.lykt.position.set(c.x, c.y + 3.6, c.z);
@@ -1688,11 +1696,17 @@ export class Spill {
             const s =
                 !b &&
                 [...this.by.soner, ...this.samfunn.soner].find(
-                    (q) => q.slag !== 'teig' && ved(q.x, q.z, q.r)
+                    (q) =>
+                        q.slag !== 'teig' &&
+                        ved(q.x, q.z, q.r) &&
+                        // Gryta i første etasje nås ikke fra loftet.
+                        !('y' in q && Math.abs((q.y as number) - j.y) > 2.6)
                 );
             if (s) b = this.sonebruk(s);
         }
         b ??= this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+        // Høyt under vingen når du ingenting på bakken.
+        if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
         if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;
@@ -1959,6 +1973,7 @@ export class Spill {
         this.effekter.dispose();
         this.tall.dispose();
         this.himmel.dispose();
+        this.vaer.dispose();
         this.tegner.dispose();
     }
 }

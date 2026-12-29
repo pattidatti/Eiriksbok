@@ -6,6 +6,7 @@ import { gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '../regler
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import * as ben from './benker';
 import { felles, stoff } from './bygg';
+import { GROV } from './former';
 import * as del from './huledeler';
 import { Flekker, Ildsted, stoytekstur } from './ild';
 import { Myk } from './myk';
@@ -269,6 +270,7 @@ export class Hulescene {
             k2: () => del.krystall(SONE[2].krystall, 6, 82),
             k3: () => del.krystall(SONE[3].krystall, 8, 83),
         };
+        GROV.paa = !hoy;
         for (const k in antall) {
             const o = new T.InstancedMesh(
                 former[k](),
@@ -285,6 +287,7 @@ export class Hulescene {
             this.rot.add(o);
             this.del[k] = o;
         }
+        GROV.paa = false;
         this.skattene();
         this.lyset();
         this.lys2 = new Myk(this.rot, 130, { lys: true, kant: 0 });

@@ -56,8 +56,10 @@ export class Myk {
  #include <fog_pars_vertex>
  void main(){
   vec4 mvPosition = viewMatrix * vec4(plass.xyz, 1.);
+  // Helt inntil kameraet krymper dottene, ellers fyller én gnist hele skjermen.
+  float tett = smoothstep(.4, 5., -mvPosition.z);
   float c = cos(mer.x), s = sin(mer.x); vec2 p = position.xy * vec2(1., mer.z);
-  mvPosition.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c) * plass.w;
+  mvPosition.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c) * plass.w * tett;
   gl_Position = projectionMatrix * mvPosition;
   vUv2 = position.xy; vFarge = farge; vSkift = vec2(mer.w, mer.w * 1.7 + .3);
   vFarge.rgb *= mix(mix(vec3(1.), vec3(.32, .36, .52), nattU), vec3(1.), mer.y);

@@ -270,20 +270,22 @@ export class Flekker extends Flater {
 export class Ildsted extends T.Vector3 {
     readonly s: number;
     readonly ned: number;
-    constructor(x: number, y: number, z: number, s = 1, ned = 0.4) {
+    /** Her henger lampa: litt over eller foran flammen, så det nærmeste ikke brenner ut. */
+    readonly lampe: T.Vector3;
+    constructor(x: number, y: number, z: number, s = 1, ned = 0.4, fx = 0, fz = 0) {
         super(x, y, z);
         this.s = s;
         this.ned = ned;
+        this.lampe = new T.Vector3(x + fx, y + 0.75, z + fz);
     }
 }
 /** Ilden i en benk som står på bakken `y` og vender mot `r`. */
 export const benkild = (slag: string, x: number, y: number, z: number, r: number) => {
-    const fram = slag === 'ovn' ? 1.04 : 0,
-        px = x + Math.sin(r) * fram,
-        pz = z + Math.cos(r) * fram;
+    const sx = Math.sin(r),
+        sz = Math.cos(r);
     return slag === 'gryte'
-        ? new Ildsted(x, y + 0.5, z, 0.72, 0.38)
+        ? new Ildsted(x, y + 0.5, z, 0.72, 0.38, sx * 1.3, sz * 1.3)
         : slag === 'ovn'
-          ? new Ildsted(px, y + 1.1, pz, 0.4, 0.56)
-          : new Ildsted(px, y + 1.4, pz, 0.6, 0.35);
+          ? new Ildsted(x + sx * 1.04, y + 1.1, z + sz * 1.04, 0.4, 0.56, sx * 0.9, sz * 0.9)
+          : new Ildsted(x, y + 1.4, z, 0.6, 0.35, sx * 1.6, sz * 1.6);
 };

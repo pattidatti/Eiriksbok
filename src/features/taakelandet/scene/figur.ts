@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
-import { felles, stoff } from './bygg';
+import { felles, stoff, kvalitet } from './bygg';
 import { figurdeler, type Figurdel } from './folkdeler';
 
 const MAKS = 120,
@@ -55,7 +55,7 @@ export type Figur = {
     /** Det figuren eier. Klær, våpen på ryggen og verktøy tegnes etter dette. */
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
-    gjor: 'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'baere' | null;
+    gjor: 'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'ri' | 'baere' | null;
     maske: boolean;
     bunt: number;
     f: {
@@ -817,6 +817,25 @@ const syssel = (f: Figur, t: number, u: number) => {
             }),
             1
         );
+    else if (f.gjor === 'ri')
+        mot(
+            p({
+                hs: -0.85,
+                hr: 0.1,
+                hu: -0.12,
+                ha: -0.5,
+                vs: -0.85,
+                vr: -0.1,
+                vu: 0.12,
+                va: -0.5,
+                hl: -0.8,
+                hk: 0.9,
+                vl: -0.8,
+                vk: 0.9,
+                boy: 0.16,
+            }),
+            1
+        );
     else if (f.gjor === 'baere')
         mot(
             p({
@@ -867,6 +886,7 @@ const SKYGGE: Figurdel[] = [
     'vinge',
     'fjern',
 ];
+const LITE_SKYGGE: Figurdel[] = ['kropp', 'hode', 'laar', 'vinge', 'fjern'];
 
 export class Folk {
     /** Delene som tegnes, i to utgaver: fine til dem som er nær, og grove til resten. */
@@ -892,7 +912,7 @@ export class Folk {
                 k === 'kappe' || k === 'vinge' || k === 'maske' ? this.tosidig : this.vanlig,
                 to ? MAKS * 2 : MAKS
             );
-        n.castShadow = SKYGGE.includes(k);
+        n.castShadow = (kvalitet.hoy ? SKYGGE : LITE_SKYGGE).includes(k);
         n.receiveShadow = k !== 'oyne';
         n.frustumCulled = false;
         n.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -1046,7 +1066,7 @@ export class Folk {
                 0,
                 l,
                 s * 0.08,
-                s * 0.03,
+                s * (f.gjor === 'ri' ? 0.85 : 0.03),
                 1,
                 1,
                 1,
