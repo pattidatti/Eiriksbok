@@ -34,6 +34,8 @@ export type Vegg = {
     glatt?: boolean;
     /** Noe folk har bygd: hus, porter, boder og lykter. Det klatrer ingen i. */
     hus?: boolean;
+    /** Grunnmuren under et hus folk bor i. Den går du opp på når den er lav nok. */
+    trinn?: boolean;
     /** Låver, møller og lykter ute i landet. Du må hoppe mot veggen for å få tak. */
     hopp?: boolean;
 };
@@ -61,7 +63,11 @@ export class Hoyder {
         }
         if (!f || !(f.flater?.length || f.vegger?.length)) return;
         this.grupper.set(navn, f);
-        if (HUS.test(navn)) for (const v of f.vegger ?? []) v.hus = true;
+        if (HUS.test(navn))
+            for (const v of f.vegger ?? []) {
+                v.hus = true;
+                v.trinn = navn.startsWith('teig');
+            }
         this.inn(this.flater, f.flater);
         this.inn(this.vegger, f.vegger);
     }
@@ -192,9 +198,17 @@ export class Hoyder {
         const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
         if (!l) return null;
         let best = r,
-            ut: { nx: number; nz: number; topp: number; hopp?: boolean } | null = null;
+            ut: { nx: number; nz: number; topp: number; hopp?: boolean; lav: boolean } | null =
+                null;
         for (const v of l) {
-            if (v.glatt || v.hus || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6)
+            const lav = !!v.trinn && v.y1! - y < 0.9;
+            if (
+                v.glatt ||
+                (v.hus && !lav) ||
+                v.y1 === undefined ||
+                y > v.y1 ||
+                y < (v.y0 ?? -1e9) - 0.6
+            )
                 continue;
             const dx = p.x - v.x,
                 dz = p.z - v.z;
@@ -220,7 +234,7 @@ export class Hoyder {
             }
             if (d > best) continue;
             best = d;
-            ut = { nx, nz, topp: v.y1, hopp: v.hopp };
+            ut = { nx, nz, topp: v.y1, hopp: v.hopp, lav };
         }
         return ut;
     }

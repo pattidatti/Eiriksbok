@@ -500,7 +500,8 @@ export class Kropp {
             this.dytter = 0;
             return;
         }
-        let mot = 0;
+        let mot = 0,
+            bare = false;
         const her = this.helling(j.x, j.z),
             skrent = !luft && her.m > 1.3 && j.y - bakke(j.x, j.z) < 0.3;
         if (stengt.bakke || skrent) {
@@ -523,14 +524,15 @@ export class Kropp {
                 this.dytter = 0;
                 return;
             }
-            if (v?.hopp && !luft) mot = 0;
             // Nesten over i et hopp: dra deg opp på kanten.
             if (v && mot > 0.6 && luft && v.topp - j.y < 1 && this.vy < 3)
                 return this.overKanten(v);
+            // En grunnmur går du opp på, men du klatrer ikke i den.
+            bare = !!v && (v.lav || (!!v.hopp && !luft));
             if (!v && s.hoyder.forGlatt(j, j.y + 0.25)) this.skli(dt);
         }
         this.dytter = mot > (luft ? 0.55 : 0.8) ? this.dytter + dt : 0;
-        if (this.dytter > (luft ? 0.04 : 0.4)) this.taTak();
+        if (!bare && this.dytter > (luft ? 0.04 : 0.4)) this.taTak();
     }
     private sklir = 0;
     /** Veggen er blank: hendene glipper, og du får vite hvorfor. */
@@ -729,7 +731,10 @@ export class Kropp {
         j.x = p.x;
         j.z = p.z;
         j.y = y1;
-        if (vegg && !this.slapp && s.hoyder.naer(j, 0.5, j.y + 0.25)) return this.taTak();
+        if (vegg && !this.slapp) {
+            const v = s.hoyder.naer(j, 0.5, j.y + 0.25);
+            if (v && !v.lav) return this.taTak();
+        }
         const g = this.stotte(j.x, j.z, j.y - TRINN + 0.15),
             flate = vannflate(j.x, j.z);
         if (flate - g > 1.2 && j.y < flate - 0.7) {

@@ -5,6 +5,7 @@ import { ARTER, type Kryp } from '../regler/kryp';
 import { BYRADIUS, bakke } from '../regler/kart';
 import { bland, jevn, klem } from '../regler/tall';
 import type { Spill } from '../spill';
+import { felles } from './bygg';
 
 const SINT = ['jag', 'varsel', 'slag', 'pust'];
 /** Hvor ruvende den er: 0 for ulv og tusse, 1 for et troll, mer for høvdinger og kjemper. */
@@ -30,7 +31,9 @@ export class Blikk {
     stigning = 0;
     /** 0-1: inne i byen, der husene står tett. */
     by = 0;
+    /** Inne i et hus eller et rom ute i landet: tak over deg og vegger rundt. */
     iHus = false;
+    private rom = false;
     private vent = 0;
     private vilSe = 0;
     private vilStige = 0;
@@ -62,7 +65,10 @@ export class Blikk {
         this.stor += (stor - this.stor) * f(stor > this.stor ? 2.4 : 0.8);
         if (Math.hypot(x, z) > 0.02) this.mot = Math.atan2(x, z);
         this.slaar = s.siden < 1.2;
-        this.iHus = !s.hule && s.himmel.iHus;
+        this.iHus = !s.hule && (s.himmel.iHus || this.rom);
+        // Hullet i veggen mellom deg og kameraet åpner seg når du går inn.
+        const hull = s.hule ? 3.1 : this.iHus ? 2.9 : 1;
+        felles.skjaer.value += (hull - felles.skjaer.value) * f(4);
         if (s.hule) {
             this.utsikt = this.stigning = this.by = 0;
             return;
@@ -71,9 +77,29 @@ export class Blikk {
         if ((this.vent -= dt) < 0) {
             this.vent = 0.2;
             this.seUt(j, s.kamera.vend, s.kropp.modus === 'gaa');
+            this.rom = this.erIRom(s);
         }
         this.utsikt += (this.vilSe - this.utsikt) * f(this.vilSe > this.utsikt ? 0.55 : 1.1);
         this.stigning = bland(this.stigning, this.vilStige, f(2));
+    }
+    private erIRom({ jeg: j, hoyder: h }: Spill) {
+        const tak = h.stotte(j.x, j.z, j.y + 9, 0);
+        if (tak === null || tak < j.y + 2.2) return false;
+        let vegger = 0;
+        for (let k = 0; k < 8; k++)
+            for (let d = 1; d < 6; d += 0.5)
+                if (
+                    h.inni(
+                        j.x + Math.sin(k * 0.785) * d,
+                        j.y + 1.3,
+                        j.z + Math.cos(k * 0.785) * d,
+                        0.1
+                    )
+                ) {
+                    vegger++;
+                    break;
+                }
+        return vegger >= 5;
     }
     private seUt(j: { x: number; y: number; z: number }, v: number, gaar: boolean) {
         const fram = (d: number, a = 0) =>

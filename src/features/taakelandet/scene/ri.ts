@@ -432,17 +432,21 @@ export class Ridet {
             ivei = this.s.opptatt || Math.cos(vinkel(her, v + Math.PI)) > 0.75;
         if (a < (this.unna ? 5 : 3.6) && ivei && this.s.farten < 3) {
             this.unna = true;
-            const side = Math.sign(Math.sin(vinkel(v, her))) || 1,
-                til = v + side * 1.15;
-            d.mx = j.x + Math.sin(til) * 5.6;
-            d.mz = j.z + Math.cos(til) * 5.6;
+            const side = Math.sign(Math.sin(vinkel(v, her))) || 1;
+            for (const k of [1.15, -1.15, 2]) {
+                d.mx = j.x + Math.sin(v + side * k) * 5.6;
+                d.mz = j.z + Math.cos(v + side * k) * 5.6;
+                if (fritt(this.s, d.mx, d.mz)) break;
+            }
             this.gaar = false;
             return { fart: 2.6, nikk: 0, vri: 0 };
         }
         this.unna = false;
         if (a > 62) this.bak(d, 26);
-        d.mx = j.x;
-        d.mz = j.z;
+        // Den kommer opp ved siden av deg, ikke bakfra gjennom kameraet.
+        const side = Math.sign(Math.sin(vinkel(v, her))) || 1;
+        d.mx = j.x + Math.sin(v + side * 1.7) * 4;
+        d.mz = j.z + Math.cos(v + side * 1.7) * 4;
         this.gaar = a > (this.gaar ? 5 : 9);
         return {
             fart: this.gaar ? klem((a - 3.5) * 0.9, 1.6, 12.5) : 0,
