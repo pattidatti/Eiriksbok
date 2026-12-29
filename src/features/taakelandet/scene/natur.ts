@@ -111,7 +111,8 @@ export const erTre = (v: Vekst) => TRAER.includes(v);
 
 /** Hvor mange av småvekstene som tegnes, etter hvor mange ruter unna de er. De store synes lengst. */
 const smaaDel = (s: Smaa, d: number, lav: boolean) => {
-    if (s === 'stokk' || s === 'busk' || s === 'siv' || s === 'vannlilje') return d < 3 ? 1 : 0.8;
+    if (s === 'stokk' || s === 'busk' || s === 'siv' || s === 'vannlilje')
+        return d < 3 ? 1 : s === 'busk' ? 0.55 : 0.8;
     if (lav)
         return s === 'ranke'
             ? d < 2
@@ -372,8 +373,8 @@ export class Natur {
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
         this.fjernt = hoy ? 13 : 8;
         this.naerRuter = hoy ? 3 : 2;
-        this.d0 = hoy ? 44 : 27;
-        this.d1 = hoy ? 150 : 95;
+        this.d0 = hoy ? 40 : 24;
+        this.d1 = hoy ? 122 : 85;
         this.gressRadius = hoy ? 4 : 2;
         const blad = bladstoff(hoy),
             fast = stoff();
@@ -414,7 +415,7 @@ export class Natur {
                         : k === 'bregne' || k === 'taakebregne'
                           ? mod[k](hoy)
                           : mod[k](),
-                    k === 'stokk' ? 60 : 500,
+                    k === 'stokk' ? 60 : k === 'bregne' ? 340 : 500,
                     k === 'busk' ? sb : ss,
                     false
                 );
