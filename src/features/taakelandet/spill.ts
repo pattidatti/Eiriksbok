@@ -116,7 +116,7 @@ import { Hulescene } from './scene/hule';
 import { Skattene } from './scene/skatter';
 import { Klynge } from './scene/klynge';
 import { Blikk } from './scene/blikk';
-import { Kamera, UTE, type Kameraverden } from './scene/kamera';
+import { Kamera, ROLIG, UTE, type Kameraverden } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
@@ -531,13 +531,18 @@ export class Spill {
         };
         this.ramme = requestAnimationFrame(l);
     }
+    /** Eleven har ikke vært ute i landet ennå, og kan velge navn og klær før turen begynner. */
+    get erNy() {
+        const { sp, jeg } = this;
+        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 14;
+    }
     /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
     flyInn() {
         const j = this.jeg,
             K = this.kamera;
-        if (this.hule || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const ny = !this.sp.gjort.vinge && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 14,
-            topp = UTKIKKEN.topp;
+        const ny = this.erNy;
+        if (this.hule || (ROLIG.matches && !ny)) return;
+        const topp = UTKIKKEN.topp;
         if (ny)
             // Først bak den største av de store, så over hele skogen, og til slutt den lille prikken på
             // stupet. Det er deg.
@@ -556,7 +561,8 @@ export class Spill {
                     [j.x, topp + 1, j.z],
                     [j.x, topp + 1, j.z - 6],
                 ],
-                11
+                11,
+                true
             );
         else {
             const s = Math.sin(K.vend),
@@ -570,10 +576,32 @@ export class Spill {
                 2.6
             );
         }
-        this.tavle.sett({ flyr: ny ? 'ny' : 'hjem' });
+        this.tavle.sett({ flyr: ny ? 'bok' : 'hjem' });
+        // Boka ligger over verden til eleven går inn i bildet.
+        this.styring.sperret = ny;
         if (ny)
             for (let i = 0; i < 40; i++)
                 if (!this.terreng.oppdater((34 + j.x) / 2, (128 + j.z) / 2, 60, 1.6)) break;
+    }
+    /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
+    bildeSted(x: number, y: number) {
+        this.kamera.utsnitt = { x, y };
+    }
+    /** Eleven går inn i bildet i boka, og turen begynner. */
+    begynn() {
+        if (ROLIG.matches) this.kamera.fremme();
+        else this.kamera.gaa();
+        this.styring.sperret = false;
+        this.nett?.lagre();
+        this.lagre?.();
+        if (this.kamera.flyr) this.tavle.sett({ flyr: 'ny' });
+        lyd('fro');
+    }
+    /** Hos tjeneren er det den som svarer om navnet er ledig. */
+    byttNavn(navn: string) {
+        if (this.nett?.oppe) return this.nett.si(['navn', navn], true);
+        this.sp.navn = navn;
+        this.tavle.endret();
     }
     flyttTil(x: number, z: number, r = this.jeg.r) {
         const j = this.jeg;
@@ -678,6 +706,7 @@ export class Spill {
     }
     trykk(t: Trykk) {
         const aapent = this.tavle.s.vindu;
+        if (this.tavle.s.flyr === 'bok') return;
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');

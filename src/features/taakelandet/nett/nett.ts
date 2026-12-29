@@ -341,6 +341,9 @@ export class Nett {
                 return s.faaSekk(u[1]);
             case 'kode':
                 return s.tavle.sett({ kode: u[1] });
+            case 'navn':
+                s.sp.navn = u[1];
+                return s.tavle.endret();
             case 'nokkel':
                 this.slutt = true;
                 s.lagre = null;

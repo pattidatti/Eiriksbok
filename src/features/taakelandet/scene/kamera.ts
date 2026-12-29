@@ -32,7 +32,7 @@ export type Kameraverden = {
     skyvUt: (p: { x: number; z: number }, r: number, y: number) => void;
 };
 /** Noen blir uvel av bilder som rister og drar seg. De har sagt fra om det i maskinen sin. */
-const ROLIG =
+export const ROLIG =
     typeof matchMedia === 'undefined'
         ? { matches: false }
         : matchMedia('(prefers-reduced-motion: reduce)');
@@ -118,7 +118,16 @@ export class Kamera {
         c.quaternion.copy(fra.slerp(new T.Quaternion().setFromRotationMatrix(m), e));
     }
     /* ---------- innflygingen ---------- */
-    private flukt: { u: number; fart: number; p: T.Vector3[]; mot: T.Vector3[] } | null = null;
+    private flukt: {
+        u: number;
+        fart: number;
+        venter: boolean;
+        p: T.Vector3[];
+        mot: T.Vector3[];
+    } | null = null;
+    /** Så langt fra midten av skjermen midten av bildet skal ligge, i deler av bredden og høyden. Mens
+     * boka er åpen, er verden et bilde på den ene sida. */
+    utsnitt: { x: number; y: number } | null = null;
     get flyr() {
         return !!this.flukt;
     }
@@ -127,25 +136,35 @@ export class Kamera {
     fly(
         p: [number, number, number][],
         mot: [number, number, number] | [number, number, number][],
-        tid: number
+        tid: number,
+        /** Står i ro på det første punktet til noen sier `gaa`. */
+        venter = false
     ) {
         const l = (typeof mot[0] === 'number' ? [mot] : mot) as [number, number, number][];
         this.flukt = {
             u: 0,
             fart: 1 / tid,
+            venter,
             p: p.map((k) => new T.Vector3(...k)),
             mot: l.map((k) => new T.Vector3(...k)),
         };
     }
+    gaa() {
+        if (this.flukt) this.flukt.venter = false;
+    }
+    fremme() {
+        this.flukt = null;
+        this.hopp();
+    }
     /** Eleven rørte skjermen: gjør resten av turen kort, men ikke brå. */
     landNaa() {
         const f = this.flukt;
-        if (f) f.fart = Math.max(f.fart, (1 - f.u) / 0.8);
+        if (f && !f.venter) f.fart = Math.max(f.fart, (1 - f.u) / 0.8);
     }
     private flyvei(dt: number) {
         const f = this.flukt!,
             c = this.c;
-        f.u = Math.min(1, f.u + dt * f.fart);
+        if (!f.venter) f.u = Math.min(1, f.u + dt * f.fart);
         const u = f.u,
             e = u * u * u * (u * (u * 6 - 15) + 10),
             // En myk bue gjennom punktene.
@@ -159,6 +178,12 @@ export class Kamera {
             fram = c.getWorldDirection(new T.Vector3()).multiplyScalar(60).add(c.position),
             slutt = c.quaternion.clone();
         c.position.copy(bue([...f.p, c.position], e));
+        if (f.venter && !ROLIG.matches) {
+            // Mens du velger, står ikke bildet helt stille.
+            const t = performance.now() / 1000;
+            c.position.x += Math.sin(t * 0.21) * 2.4;
+            c.position.y += Math.sin(t * 0.3) * 0.7;
+        }
         c.lookAt(bue([...f.mot, fram], e));
         c.quaternion.slerp(slutt, jevn(u, 0.86, 1));
         if (u >= 1) this.flukt = null;
@@ -356,8 +381,18 @@ export class Kamera {
             c.fov = bland(c.fov, syn, Math.min(1, dt * 5));
             c.updateProjectionMatrix();
         }
+        if (this.utsnitt) this.skyvBildet(this.utsnitt);
         c.updateMatrixWorld();
         settSynsfelt(c);
+    }
+    /** Bildet ligger der boka har hullet sitt, og glir ut på hele skjermen når turen begynner. */
+    private skyvBildet({ x, y }: { x: number; y: number }) {
+        const f = this.flukt,
+            c = this.c,
+            a = f?.venter ? 1 : f ? 1 - jevn(f.u, 0, 0.12) : 0;
+        if (a) return c.setViewOffset(c.aspect, 1, -x * a * c.aspect, -y * a, c.aspect, 1);
+        c.clearViewOffset();
+        this.utsnitt = null;
     }
     /** Linsa står aldri inni noe: ikke i berget, ikke i en stein og ikke i en stamme. */
     private utAv(dt: number, verden: Kameraverden, inne: boolean) {

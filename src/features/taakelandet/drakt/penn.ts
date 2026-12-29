@@ -82,7 +82,7 @@ export const mykform = (g: G, p: Punkt[], f: string) => {
     g.fill();
 };
 /** En ujevn flekk. `uro` er hvor mye kanten bukter seg, og høy `rund` gir rettere sider. */
-const klatt = (
+export const klatt = (
     x: number,
     y: number,
     b: number,

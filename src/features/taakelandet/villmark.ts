@@ -94,6 +94,9 @@ export class Villmark {
         if (s.hule) return;
         if (!g.vinge && !this.utsikt && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 60)
             this.utsikt = this.kjemper.gaaRute('troll', UTSIKTEN, { straks: true, ...URKALLEN });
+        // Så lenge boka er åpen, venter han på deg og vugger litt fram og tilbake.
+        if (this.utsikt && s.tavle.s.flyr === 'bok')
+            this.utsikt.start = s.naa - 2.8 - Math.sin(s.naa * 0.7) * 0.35;
         if (g.storforbi || !g.skjote || felles.natt.value < 0.6) return;
         // Du må ha satt deg til ro, hjemme eller ved et bål.
         const ro =
