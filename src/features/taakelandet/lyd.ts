@@ -1,20 +1,198 @@
-// All lyd lages i nettleseren, så det er ingen lydfiler å vente på.
+// Lyden i Tåkelandet: effektene, løkkene rundt deg og bryteren som slår alt av.
+// Opptakene lages av scripts/spill-lyd/taakelandet_lyder.py og hentes i bakgrunnen etter første trykk.
+// Til de er her, og hvis nettet svikter, lages effektene i nettleseren i stedet.
+// Hva som høres hvor, bestemmes i lydbilde.ts. Musikken ligger i musikk.ts.
 
+import PLAN from './lydplan.json';
+import { klem } from './regler/tall';
+
+type Fil = keyof typeof PLAN;
 type Sus = 'bandpass' | 'lowpass' | 'highpass';
+/** Løkkene som går i ring rundt deg. */
+export type Lokke = 'vind' | 'fart' | 'bekk' | 'foss' | 'hav' | 'natt' | 'by' | 'ild' | 'hule';
+export type Underlag = 'gress' | 'jord' | 'stein' | 'tre';
+
+const MAPPE = '/audio/taakelandet/';
+/** Samlet styrke på effektene. Musikken og løkkene har sine egne tall. */
+const STYRKE = 0.8;
 let ac: AudioContext | null = null,
+    /** Alt går gjennom denne, så den tier alt på en gang. */
+    alt: GainNode,
+    /** Effektene. */
     ut: GainNode,
+    musikk: GainNode,
+    ekko: GainNode,
     buf: AudioBuffer,
     av = false,
-    neste = 0,
-    vind: GainNode,
-    ild: GainNode,
-    vann: GainNode;
-const sist: Record<string, number> = {};
-const STYRKE = 0.5;
+    aktive = 0,
+    underlag: Underlag = 'gress',
+    ihule = false,
+    startet = 0;
+let filer: Partial<Record<Fil, AudioBuffer | 'henter' | 'feil'>> = {};
+interface Ring {
+    g: GainNode;
+    buf?: AudioBuffer;
+    k?: AudioBufferSourceNode;
+    maal: number;
+    /** Sist den hørtes. */
+    stille: number;
+}
+let lokker = new Map<Lokke, Ring>();
+let sist: Record<string, number> = {};
 
+/* ---------- opptakene ---------- */
+type Opptak = { fil: Fil; fra: number; lengde: number };
+/** Alle utgavene av hver lyd: hugg1, hugg2 ... samles under hugg. */
+const OPPTAK: Record<string, Opptak[]> = {};
+for (const fil of Object.keys(PLAN) as Fil[])
+    for (const [navn, [fra, lengde]] of Object.entries(PLAN[fil]))
+        (OPPTAK[navn.replace(/\d+$/, '')] ??= []).push({ fil, fra, lengde });
+/** Lyder med toner skal ikke skifte tonehøyde. De må passe til musikken. */
+const REINE = new Set(['ring', 'plukk', 'fro', 'niva', 'seier', 'tap', 'lur', 'kiste', 'klikk']);
+/** Disse er så viktige at musikken gir plass. */
+const STORE = new Set(['fro', 'niva', 'seier', 'tap', 'lur']);
+/** Hvor sterkt opptaket spilles når koden ber om full styrke. */
+const VOLUM: Record<string, number> = {
+    steg_gress: 1.05,
+    steg_stein: 1.25,
+    steg_tre: 1.25,
+    lande: 1.3,
+    hopp: 0.45,
+    vinge: 0.7,
+    inn: 0.5,
+    rull: 0.5,
+    sving: 0.35,
+    skvulp: 0.75,
+    hugg: 0.8,
+    knak: 0.5,
+    tre: 0.75,
+    stein: 0.7,
+    bygg: 0.65,
+    treff: 0.85,
+    hardt: 0.95,
+    dunk: 0.95,
+    knus: 0.42,
+    smi: 0.38,
+    sprett: 0.45,
+    snubl: 0.5,
+    brann: 0.55,
+    frys: 0.3,
+    damp: 0.35,
+    varsel: 0.8,
+    gurgl: 0.6,
+    klikk: 0.35,
+    nei: 0.5,
+    plukk: 0.5,
+    mynt: 0.4,
+    spis: 0.5,
+    ring: 0.55,
+    kiste: 0.65,
+    fro: 0.5,
+    niva: 0.6,
+    seier: 1,
+    tap: 0.5,
+    lur: 0.9,
+    fugl: 0.35,
+    ugle: 0.45,
+    drypp: 0.5,
+    hammer: 0.3,
+};
+const forrige: Record<string, number> = {};
+/** Ett av opptakene, aldri det samme to ganger på rad. */
+const velg = (navn: string) => {
+    const l = OPPTAK[navn];
+    if (!l) return null;
+    let i = Math.floor(Math.random() * l.length);
+    if (l.length > 1 && i === forrige[navn]) i = (i + 1) % l.length;
+    forrige[navn] = i;
+    return l[i];
+};
+const FEM = [7, 9, 11, 14, 16, 19, 21, 23, 26, 28, 31];
+/** Tonene er spilt inn på annethvert trinn. De andre låner den nærmeste og spilles litt fortere. */
+const tone5 = (navn: string, trinn: number) => {
+    const t = klem(Math.round(trinn), 0, FEM.length - 1),
+        i = Math.min(4, Math.floor(t / 2));
+    return { o: OPPTAK[navn][i], fart: 2 ** ((FEM[t] - FEM[i * 2]) / 12) };
+};
+/** Spiller et opptak. Svarer nei hvis det ikke er hentet ennå. `side` er -1 til venstre og 1 til høyre. */
+const spill = (o: Opptak | null, v: number, fart = 1, side = 0, langt = 0) => {
+    if (!o) return false;
+    const b = filer[o.fil];
+    if (!(b instanceof AudioBuffer)) {
+        hent(o.fil);
+        return false;
+    }
+    if (aktive > 26) return true;
+    const a = ac!,
+        k = a.createBufferSource(),
+        g = a.createGain();
+    k.buffer = b;
+    k.playbackRate.value = fart;
+    g.gain.value = v;
+    let siste: AudioNode = k.connect(g);
+    if (langt) {
+        // Langt borte er det bare de dype tonene som når fram.
+        const f = a.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 9000 - 7000 * langt;
+        siste = siste.connect(f);
+    }
+    if (side) {
+        const p = a.createStereoPanner();
+        p.pan.value = side;
+        siste = siste.connect(p);
+    }
+    siste.connect(ut);
+    if (ihule) siste.connect(ekko);
+    k.start(a.currentTime, o.fra, o.lengde);
+    aktive++;
+    k.onended = () => {
+        aktive--;
+        siste.disconnect();
+    };
+    return true;
+};
+/** Fugler, dråper og hammerslag: lyder som hører til stedet. De har ingen erstatning. */
+export const stedlyd = (navn: 'fugl' | 'ugle' | 'drypp' | 'hammer', v: number, side = 0) => {
+    if (!ac || av || v < 0.02) return;
+    spill(velg(navn), v * VOLUM[navn], 0.94 + Math.random() * 0.12, side, klem(1 - v * 1.6, 0, 1));
+};
+
+/* ---------- henting ---------- */
+/** Henter og pakker ut en lydfil. Gir null hvis nettet svikter. */
+const fil = async (navn: string, rate: number) => {
+    try {
+        const r = await fetch(`${MAPPE}${navn}.mp3`);
+        if (!r.ok) return null;
+        return await new OfflineAudioContext(1, 1, rate).decodeAudioData(await r.arrayBuffer());
+    } catch {
+        return null;
+    }
+};
+const hent = (n: Fil) => {
+    if (filer[n]) return;
+    const mine = filer;
+    mine[n] = 'henter';
+    void fil(n, 32000).then((b) => {
+        mine[n] = b ?? 'feil';
+        // Prøver igjen om en stund. Spillet går uansett.
+        if (!b) setTimeout(() => delete mine[n], 30000);
+    });
+};
+/** Lydene som ikke trengs med en gang: kamp, by og kveld. */
+export const hentResten = () => {
+    if (ac) hent('resten');
+};
+
+/* ---------- av og på ---------- */
+const synlig = () => {
+    if (!ac) return;
+    if (document.hidden) void ac.suspend().catch(() => {});
+    else if (!av) void ac.resume().catch(() => {});
+};
 export const startLyd = () => {
     if (ac) {
-        void ac.resume();
+        if (!av && !document.hidden && ac.state !== 'running') void ac.resume().catch(() => {});
         return;
     }
     try {
@@ -23,38 +201,122 @@ export const startLyd = () => {
         return;
     }
     const a = ac;
+    startet = a.currentTime;
+    alt = a.createGain();
+    alt.gain.value = av ? 0 : 1;
+    // Mange lyder på en gang skal bli tettere, ikke skurre.
+    const tak = a.createDynamicsCompressor();
+    tak.threshold.value = -10;
+    tak.ratio.value = 5;
+    alt.connect(tak).connect(a.destination);
     ut = a.createGain();
-    ut.gain.value = av ? 0 : STYRKE;
-    ut.connect(a.createDynamicsCompressor()).connect(a.destination);
+    ut.gain.value = STYRKE;
+    ut.connect(alt);
+    musikk = a.createGain();
+    musikk.connect(alt);
     buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const evig = (f: number, q: number, type: Sus = 'bandpass') => {
-        const s = a.createBufferSource(),
-            b = a.createBiquadFilter(),
-            g = a.createGain();
-        s.buffer = buf;
-        s.loop = true;
-        b.type = type;
-        b.frequency.value = f;
-        b.Q.value = q;
-        g.gain.value = 0;
-        s.connect(b).connect(g).connect(ut);
-        s.start();
-        return g;
-    };
-    vind = evig(240, 0.7);
-    ild = evig(1300, 0.7);
-    vann = evig(620, 0.4);
+    ekko = a.createGain();
+    ekko.gain.value = 0.5;
+    document.addEventListener('visibilitychange', synlig);
+    // Første trykk skal ikke hakke, så hentingen venter et øyeblikk.
+    setTimeout(() => ac === a && hent('naer'), 250);
 };
 export const demp = (v: boolean) => {
     av = v;
-    if (ac) ut.gain.setTargetAtTime(v ? 0 : STYRKE, ac.currentTime, 0.05);
+    if (!ac) return;
+    const a = ac;
+    alt.gain.setTargetAtTime(v ? 0 : 1, a.currentTime, 0.05);
+    if (!v) void a.resume().catch(() => {});
+    // Når lyden er borte, trenger maskinen ikke å regne på den.
+    else setTimeout(() => av && ac === a && void a.suspend().catch(() => {}), 350);
 };
 export const stoppLyd = () => {
-    void ac?.close();
+    document.removeEventListener('visibilitychange', synlig);
+    void ac?.close().catch(() => {});
     ac = null;
+    filer = {};
+    lokker = new Map();
+    sist = {};
+    aktive = 0;
+    ihule = false;
+    klang = null;
 };
+/** Det musikken trenger. Null når lyden ikke er i gang. */
+export const lydanlegg = () => (ac && !av && ac.state === 'running' ? { ac, ut: musikk } : null);
+/** Sekunder siden lyden kom i gang. */
+export const lydtid = () => (ac ? ac.currentTime - startet : 0);
+
+/* ---------- lyden av stedet ---------- */
+let klang: ConvolverNode | null = null;
+/** Hvor du er: det bestemmer fottrinnene, og om det er ekko. */
+export const settSted = (u: Underlag, hule: boolean) => {
+    underlag = u;
+    if (hule === ihule || !ac) return;
+    ihule = hule;
+    if (!hule || klang) return;
+    const a = ac,
+        n = Math.floor(a.sampleRate * 1.7),
+        ir = a.createBuffer(2, n, a.sampleRate);
+    for (let c = 0; c < 2; c++) {
+        const d = ir.getChannelData(c);
+        let l = 0;
+        for (let i = 0; i < n; i++) {
+            // Mørkere jo lenger ut i halen, slik stein svarer.
+            l += (Math.random() * 2 - 1 - l) * (0.5 - 0.35 * (i / n));
+            d[i] = l * (1 - i / n) ** 3.2;
+        }
+    }
+    klang = a.createConvolver();
+    klang.buffer = ir;
+    ekko.connect(klang).connect(alt);
+};
+/** Skrur løkkene opp og ned. De hentes først når de trengs. */
+export const lokkene = (styrker: Partial<Record<Lokke, number>>) => {
+    if (!ac || av) return;
+    const a = ac,
+        t = a.currentTime;
+    for (const navn of Object.keys(styrker) as Lokke[]) {
+        const v = styrker[navn]!;
+        let l = lokker.get(navn);
+        if (!l) {
+            if (v < 0.01) continue;
+            const g = a.createGain();
+            g.gain.value = 0;
+            g.connect(alt);
+            const ny: Ring = (l = { g, maal: 0, stille: t });
+            lokker.set(navn, ny);
+            void fil(`miljo-${navn}`, 24000).then((b) => {
+                if (b) ny.buf = b;
+                else setTimeout(() => lokker.get(navn) === ny && lokker.delete(navn), 30000);
+            });
+        }
+        if (v >= 0.01) {
+            l.stille = t;
+            if (!l.k && l.buf) {
+                l.k = a.createBufferSource();
+                l.k.buffer = l.buf;
+                l.k.loop = true;
+                // Fila er litt lengre enn runden, så skjøten ikke høres.
+                l.k.loopStart = 0.2;
+                l.k.loopEnd = 14.2;
+                l.k.connect(l.g);
+                l.k.start(0, Math.random() * 13);
+            }
+        } else if (l.k && t - l.stille > 6) {
+            l.k.stop();
+            l.k.disconnect();
+            l.k = undefined;
+        }
+        if (Math.abs(v - l.maal) > 0.004 || (v === 0 && l.maal !== 0)) {
+            l.maal = v;
+            l.g.gain.setTargetAtTime(v, t, navn === 'fart' ? 0.2 : 0.6);
+        }
+    }
+};
+
+/* ---------- lyder laget i nettleseren, til opptakene er her ---------- */
 const sus = (
     f: number,
     len: number,
@@ -112,6 +374,12 @@ const LYD = {
     fall: (v: number) => {
         sus(500, 0.6, 0.4 * v, 0.8, 'lowpass', 120);
         tone(90, 0.35, 0.6 * v, 'sine', 42);
+    },
+    /** Et tre som går over ende. */
+    tre: (v: number) => {
+        sus(1400, 0.5, 0.2 * v, 0.8, 'bandpass', 500);
+        sus(500, 0.6, 0.4 * v, 0.8, 'lowpass', 120, 0.5);
+        tone(90, 0.35, 0.6 * v, 'sine', 42, 0.5);
     },
     knak: (v: number) => {
         for (let i = 0; i < 4; i++)
@@ -183,6 +451,10 @@ const LYD = {
         );
     },
     varsel: (v: number) => tone(98, 0.6, 0.35 * v, 'sawtooth', 65),
+    lande: (v: number) => {
+        tone(110, 0.16, 0.5 * v, 'sine', 55);
+        sus(400, 0.12, 0.5 * v, 0.6, 'lowpass', 120);
+    },
     dunk: (v: number) => {
         tone(70, 0.5, 1 * v, 'sine', 30);
         sus(220, 0.5, 0.9 * v, 0.6, 'lowpass', 60);
@@ -244,56 +516,39 @@ const LYD = {
     },
 };
 export type Lyden = keyof typeof LYD;
+/** Hvilket opptak som hører til et navn. Noen navn dekker flere lyder. */
+const opptak = (navn: Lyden, v: number, n?: number): boolean => {
+    if (navn === 'ring' || navn === 'plukk') {
+        const { o, fart } = tone5(navn, navn === 'ring' ? (n ?? 1) - 1 : (n ?? 0) + 3);
+        return spill(o, v * VOLUM[navn], fart);
+    }
+    const ekte =
+            navn === 'steg'
+                ? `steg_${underlag === 'jord' ? 'gress' : underlag}`
+                : navn === 'puff'
+                  ? v > 0.55
+                      ? 'vinge'
+                      : 'inn'
+                  : navn,
+        spenn = REINE.has(ekte) ? 0 : ekte === 'bygg' ? 0.012 : 0.13,
+        fart = 1 + (Math.random() - 0.5) * spenn;
+    return spill(
+        velg(ekte),
+        v * (VOLUM[ekte] ?? 0.8),
+        navn === 'steg' && underlag === 'jord' ? fart * 0.8 : fart
+    );
+};
 export const lyd = (navn: Lyden, v = 1, n?: number) => {
-    if (!ac || av || v < 0.03) return;
+    if (!ac || av || v < 0.03 || ac.state !== 'running') return;
     const t = ac.currentTime;
     if (t - (sist[navn] ?? -1) < 0.045) return;
     sist[navn] = t;
-    LYD[navn](Math.min(1, v), n);
-};
-
-// Tonene for hvert sted. Femtoneskalaer, så ingenting skurrer mot noe annet.
-const DUR = [196, 220, 246.9, 293.7, 329.6, 392],
-    NATT = [146.8, 174.6, 196, 220, 261.6],
-    HULE = [110, 130.8, 146.8, 164.8, 196],
-    FARE = [98, 103.8, 116.5, 146.8];
-/** Kalles hele tida: susen rundt deg, og en rolig harpe som følger stemningen. */
-export const omgivelse = (
-    t: number,
-    o: {
-        vind: number;
-        ild: number;
-        vann: number;
-        natt: boolean;
-        hule: boolean;
-        fare: number;
-        fart?: number;
-    }
-) => {
-    if (!ac || av) return;
-    const na = ac.currentTime;
-    vind.gain.setTargetAtTime(
-        (0.02 + 0.05 * o.vind) * (0.7 + 0.3 * Math.sin(t * 0.6)) + 0.16 * (o.fart ?? 0),
-        na,
-        o.fart ? 0.15 : 0.4
-    );
-    ild.gain.setTargetAtTime(0.08 * o.ild, na, 0.2);
-    vann.gain.setTargetAtTime(0.05 * o.vann, na, 0.4);
-    if (na < neste) return;
-    if (o.fare > 0) {
-        // Kampen har en puls i bunnen.
-        neste = na + 0.36;
-        const i = Math.round(t / 0.36) % 8;
-        if (i % 4 === 0) {
-            tone(65, 0.3, 0.3 * o.fare, 'sine', 40);
-            sus(160, 0.12, 0.2 * o.fare, 0.7, 'lowpass');
-        }
-        if (i % 2 === 0 || Math.random() < 0.3)
-            streng(FARE[(Math.random() * 4) | 0] * (i % 3 ? 2 : 1), 0.05);
-        return;
-    }
-    const sk = o.hule ? HULE : o.natt ? NATT : DUR;
-    neste = na + (o.hule ? 0.7 : o.natt ? 0.42 : 0.62) * (1 + ((Math.random() * 3) | 0));
-    streng(sk[(Math.random() * sk.length) | 0] * (Math.random() < 0.25 ? 2 : 1), 0.05);
-    if (Math.random() < 0.3) streng(sk[0] / 2, 0.065);
+    v = Math.min(1, v);
+    if (!opptak(navn, v, n)) LYD[navn](v * 0.6, n);
+    if (!STORE.has(navn) || v < 0.3) return;
+    // Musikken trekker seg litt unna, og kommer tilbake.
+    const g = musikk.gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.35, t, 0.08);
+    g.setTargetAtTime(1, t + 1.6, 0.8);
 };

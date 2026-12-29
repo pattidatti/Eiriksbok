@@ -1,9 +1,15 @@
 // Dirigenten setter sammen musikken mens eleven spiller. Alle stykkene er bygd rundt samme tema.
 // Hvert stykke er delt i biter på åtte takter, og hver bit i fire lag som kan skrus opp og ned hver for seg.
-// Bitene lages av scripts/spill-lyd/. Brukes av Kjøpmannen og Feltherren.
+// Bitene lages av scripts/spill-lyd/. Brukes av Kjøpmannen, Feltherren og Tåkelandet.
 
-/** Stykkene i et spill: hvor lang en takt er i sekunder, og hvilke biter som finnes. */
-export type Musikkplan<S extends string> = Record<S, { takt: number; deler: string[] }>;
+/**
+ * Stykkene i et spill: hvor lang en takt er i sekunder, og hvilke biter som finnes.
+ * `lag` er lagene stykket har (alle fire hvis det mangler), og `slag` er slagene i takten.
+ */
+export type Musikkplan<S extends string> = Record<
+    S,
+    { takt: number; deler: string[]; lag?: string[]; slag?: number }
+>;
 export type Lag = 'bunn' | 'tema' | 'svar' | 'fyll';
 export const LAG: Lag[] = ['bunn', 'tema', 'svar', 'fyll'];
 /** Hvem som har melodien i en bit. */
@@ -51,10 +57,10 @@ interface Bit<S> {
     slutt: number;
     melodi: Melodi;
     g: GainNode;
-    lag: Record<Lag, GainNode>;
+    lag: Partial<Record<Lag, GainNode>>;
     kilder: AudioBufferSourceNode[];
 }
-type Lyder = Record<Lag, AudioBuffer>;
+type Lyder = Partial<Record<Lag, AudioBuffer>>;
 
 export interface Musikkvalg<S extends string> {
     plan: Musikkplan<S>;
@@ -66,6 +72,12 @@ export interface Musikkvalg<S extends string> {
     treg: number;
     /** Trommene følger også med på hvor mye som skjer, ikke bare orkesteret. */
     dynamisk?: boolean;
+    /** Så mange sekunder er det stille mellom stykkene, fra og til. Ellers 6 til 12. */
+    hvile?: [number, number];
+    /** Disse venter ikke på neste takt, bare på neste slag. */
+    straks?: S[];
+    /** Lydfilene pakkes ut i denne takten (Hz). Lavere tall sparer minne. */
+    rate?: number;
 }
 
 export class Dirigent<S extends string> {
@@ -121,6 +133,11 @@ export class Dirigent<S extends string> {
         if (this.bit) this.bland(this.bit, 0.8);
     }
 
+    /** Henter begynnelsen på et stykke, så det kan starte med en gang når det trengs. */
+    forbered(stykke: S) {
+        void this.last(`${stykke}-${this.valg.plan[stykke].deler[0]}`);
+    }
+
     private get stykke(): S {
         return this.liste[this.listeNr % this.liste.length];
     }
@@ -150,7 +167,9 @@ export class Dirigent<S extends string> {
         if (!b) return this.start(n.stykke, n.del, n.lyder, t + 0.1);
         if (b.stykke !== n.stykke) {
             // Nytt sted: det nye stykket kommer inn på neste taktslag, og det gamle toner ut
-            const naar = Math.min(b.slutt, nesteTakt(b.start, this.valg.plan[b.stykke].takt, t));
+            const { takt, slag } = this.valg.plan[b.stykke],
+                hopp = slag && this.valg.straks?.includes(n.stykke) ? takt / slag : takt;
+            const naar = Math.min(b.slutt, nesteTakt(b.start, hopp, t));
             this.slipp(b, naar);
             return this.start(n.stykke, n.del, n.lyder, naar);
         }
@@ -178,25 +197,29 @@ export class Dirigent<S extends string> {
     private last(navn: string) {
         const har = this.laster.get(navn);
         if (har) return har;
-        const p = this.lastNed(navn);
+        const p = this.lastNed(navn, this.lagI(navn.split('-')[0] as S));
         this.laster.set(navn, p);
         void p.then((l) => l || this.laster.delete(navn));
         // Bare de siste bitene ligger utpakket, ellers fylles minnet på en Chromebook
         for (const k of this.laster.keys()) if (this.laster.size > 3) this.laster.delete(k);
         return p;
     }
-    private async lastNed(navn: string): Promise<Lyder | null> {
+    private lagI(stykke: S) {
+        const { lag } = this.valg.plan[stykke];
+        return lag ? LAG.filter((l) => lag.includes(l)) : LAG;
+    }
+    private async lastNed(navn: string, lag: Lag[]): Promise<Lyder | null> {
         try {
             const b = await Promise.all(
-                LAG.map(async (l) => {
+                lag.map(async (l) => {
                     const r = await fetch(`${this.valg.mappe}${navn}-${l}.mp3`);
                     if (!r.ok) throw new Error(navn);
                     // Pakkes ut i 32 kHz, som i fila. Det sparer en tredel av minnet
-                    const c = new OfflineAudioContext(1, 1, 32000);
-                    return c.decodeAudioData(await r.arrayBuffer());
+                    const c = new OfflineAudioContext(1, 1, this.valg.rate ?? 32000);
+                    return [l, await c.decodeAudioData(await r.arrayBuffer())] as const;
                 })
             );
-            return { bunn: b[0], tema: b[1], svar: b[2], fyll: b[3] };
+            return Object.fromEntries(b);
         } catch {
             return null;
         }
@@ -206,32 +229,30 @@ export class Dirigent<S extends string> {
         const { ac } = this;
         const g = ac.createGain();
         g.connect(this.ut);
-        const lag = {} as Record<Lag, GainNode>;
+        const lag: Bit<S>['lag'] = {};
+        const finnes = this.lagI(stykke);
+        const melodi: Melodi =
+            del === 'topp'
+                ? 'begge'
+                : del === 'bygg' || del === 'stille'
+                  ? 'tema'
+                  : velgMelodi(this.nr, this.bit?.melodi ?? 'ingen', this.styrke, Math.random());
         const bit: Bit<S> = {
             stykke,
             del,
             start: naar,
             slutt: naar + this.valg.plan[stykke].takt * TAKTER,
-            melodi:
-                del === 'topp'
-                    ? 'begge'
-                    : del === 'bygg' || del === 'stille'
-                      ? 'tema'
-                      : velgMelodi(
-                            this.nr,
-                            this.bit?.melodi ?? 'ingen',
-                            this.styrke,
-                            Math.random()
-                        ),
+            // Har stykket bare én stemme med melodi, spiller den også når de andre skulle hatt den
+            melodi: melodi === 'ingen' || finnes.includes('svar') ? melodi : 'tema',
             g,
             lag,
-            kilder: LAG.map((l) => {
+            kilder: finnes.map((l) => {
                 const k = ac.createBufferSource();
-                k.buffer = lyder[l];
+                k.buffer = lyder[l]!;
                 const p = ac.createStereoPanner();
                 p.pan.value = PLASS[l];
-                lag[l] = ac.createGain();
-                k.connect(lag[l]).connect(p).connect(g);
+                const lg = (lag[l] = ac.createGain());
+                k.connect(lg).connect(p).connect(g);
                 k.start(naar);
                 return k;
             }),
@@ -246,7 +267,8 @@ export class Dirigent<S extends string> {
         if (this.nr >= this.lengde && !this.valg.utenHvile.includes(stykke)) {
             this.listeNr++;
             this.nyttStykke();
-            this.stilleTil = bit.slutt + 6 + Math.random() * 6;
+            const [min, maks] = this.valg.hvile ?? [6, 12];
+            this.stilleTil = bit.slutt + min + Math.random() * (maks - min);
         }
     }
     private slipp(b: Bit<S>, naar: number) {
@@ -270,7 +292,8 @@ export class Dirigent<S extends string> {
             fyll: dempet ? 0 : Math.min(1.1, 0.12 + kraft),
         };
         for (const l of LAG) {
-            const p = b.lag[l].gain;
+            const p = b.lag[l]?.gain;
+            if (!p) continue;
             if (tid) p.setTargetAtTime(maal[l], this.ac.currentTime, tid);
             else p.value = maal[l];
         }
