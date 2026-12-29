@@ -25,7 +25,7 @@ export function HeadButton({ onClick, title, disabled, children }: HeadProps) {
             onClick={onClick}
             title={title}
             disabled={disabled}
-            className="pressable focus-ring flex h-6 shrink-0 items-center gap-1 rounded-full bg-side px-2.5 text-[max(13px,0.8125rem)] font-bold whitespace-nowrap text-blekk disabled:opacity-40 pointer-coarse:h-9"
+            className="pressable focus-ring flex h-6 shrink-0 items-center gap-1 rounded-full bg-side px-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold whitespace-nowrap text-blekk disabled:opacity-40 pointer-coarse:h-9"
         >
             {children}
         </button>
@@ -35,7 +35,7 @@ export function HeadButton({ onClick, title, disabled, children }: HeadProps) {
 export function Unsafe() {
     if (canPrisme()) return null;
     return (
-        <p className="rounded-lg bg-fag-historie-svak px-3 py-1.5 text-[max(13px,0.8125rem)] text-blekk">
+        <p className="rounded-lg bg-fag-historie-svak px-3 py-1.5 text-[max(var(--minst,13px),0.8125rem)] text-blekk">
             Nettleseren får ikke startet denne synthen her, så du hører en enklere lyd. Åpne siden
             med https, så virker den.
         </p>
@@ -116,7 +116,9 @@ export function PrismeBox({ track }: { track: Track }) {
                         {[1, 2, 3, 4].map((n) =>
                             knob(`m${n}`, 60, patch.macros[n - 1] || `Makro ${n}`)
                         )}
-                        <span className="mx-1 w-0.5 self-stretch bg-linje" />
+                        <span
+                            className={wrap ? 'basis-full' : 'mx-1 w-0.5 self-stretch bg-linje'}
+                        />
                         {knob('f_apning', 60)}
                         {knob('e1_r', 60)}
                         {knob('ut', 60)}

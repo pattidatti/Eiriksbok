@@ -7,6 +7,7 @@ import { inScale, pitchName, TRACK_COLORS, type Track } from './model';
 import { IconButton, SmallButton } from './parts';
 import type { Layout } from './screen';
 import { padName } from './kits';
+import { CatchThis } from './Transport';
 import { DRUMS } from './sounds';
 import { set, useStudio } from './store';
 
@@ -31,6 +32,7 @@ export function TouchKeys({ track, keyId, layout }: TouchKeysProps) {
         <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
             <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto">
                 <RecordHere trackId={track.id} />
+                <CatchThis />
                 {!drums && (
                     <>
                         <SmallButton on={onlyKey} onClick={() => set({ onlyKey: !onlyKey })}>
@@ -171,7 +173,7 @@ function Pad({ code, name, color }: { code: string; name: string; color: string 
         <button
             type="button"
             data-tast={code}
-            className={`focus-ring min-h-0 min-w-0 overflow-hidden rounded-rad px-0.5 text-[max(13px,0.8125rem)] leading-tight sm:text-under font-bold transition-transform duration-75 ${down ? 'scale-95 bg-blekk text-white' : `text-blekk ${color}`}`}
+            className={`focus-ring min-h-0 min-w-0 overflow-hidden rounded-rad px-0.5 text-[max(var(--minst,13px),0.8125rem)] leading-tight sm:text-under font-bold transition-transform duration-75 ${down ? 'scale-95 bg-blekk text-white' : `text-blekk ${color}`}`}
         >
             {name}
         </button>
@@ -197,7 +199,7 @@ function PianoRow({ from, whites, keyId }: { from: number; whites: number; keyId
         </>
     );
     return (
-        <div className="flex min-h-0 flex-1">
+        <div className="studio-tangenter flex min-h-0 flex-1">
             {white.map((i, at) => {
                 const code = `tone${i}`;
                 const black = BLACK.includes((i + 1) % 12) && at < white.length - 1;

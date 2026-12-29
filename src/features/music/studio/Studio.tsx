@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Target } from 'lucide-react';
 import { stop } from './actions';
 import { BlockPanel } from './blocks/BlockPanel';
 import { resetBlocks } from './blocks/place';
@@ -8,6 +8,11 @@ import { ClipPanel } from './ClipPanel';
 import { DeviceView } from './DeviceView';
 import { ExportDialog, HelpDialog, RenameDialog } from './Dialogs';
 import { stopPlayback, patchOf } from './engine';
+import { ArrangeDialog } from './ArrangeDialog';
+import { MissionDialog, MissionStrip, TaskStrip } from './MissionStrip';
+import { Finder } from './Finder';
+import { FollowDialog } from './FollowDialog';
+import { EffectPicker } from './EffectPicker';
 import { drag } from './hooks';
 import { allUp, disconnectMidi, keyUp } from './keyboard';
 import { KeysPanel } from './KeysPanel';
@@ -21,6 +26,7 @@ import { SessionView } from './SessionView';
 import { onShortcut } from './shortcuts';
 import { resizePart, useRootScale, useSizes } from './size';
 import { get, saveNow, set, useStudio, type PanelId } from './store';
+import { useStudioTheme } from './theme';
 import { Timeline } from './Timeline';
 import { useTip } from './hints';
 import { Tips } from './Tips';
@@ -48,12 +54,16 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const message = useStudio((s) => s.message);
     const tip = useTip(project);
     const menu = useStudio((s) => s.menu);
+    const mission = useStudio((s) => s.mission !== null);
+    const sheet = useStudio((s) => s.sheet);
+    const picker = useStudio((s) => s.picker);
     const renaming = useStudio((s) => s.renaming);
     const clipId = useStudio((s) => s.clipId);
     const layout = useLayoutKind();
     const compact = layout !== 'bred';
     const root = useRef<HTMLDivElement>(null);
     useFingers(root);
+    useStudioTheme();
     useRootScale();
     const { scale, devices } = useSizes();
     // Oppsettet byttes når en Fold åpnes. Da forsvinner tangentene fingrene lå på.
@@ -113,14 +123,24 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
         if (get().mode === 'opptak') stop();
         else onClose();
     };
+    const strips = (
+        <>
+            <MissionStrip project={project} />
+            <TaskStrip project={project} />
+        </>
+    );
     const song =
         view === 'rute' ? (
             <>
                 <SessionView project={project} />
-                <Tips project={project} />
+                {strips}
+                {!mission && <Tips project={project} />}
             </>
         ) : (
-            <Timeline project={project} />
+            <>
+                <Timeline project={project} />
+                {strips}
+            </>
         );
     const bar = {
         project,
@@ -170,7 +190,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                             <section
                                 aria-label="Verktøy"
                                 onPointerDownCapture={() => set({ focus: 'panel' })}
-                                className="relative flex shrink-0 flex-col border-t-2 border-blekk bg-side"
+                                className="relative flex shrink-0 flex-col border-t-2 studio-kant bg-side"
                                 style={{ height: panel ? shown + strip : strip }}
                             >
                                 {panel && (
@@ -199,9 +219,24 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                                     )}
                                     <button
                                         type="button"
+                                        title="Skriv hva du vil gjøre (Ctrl + K)"
+                                        onClick={() => set({ sheet: { id: 'finn' } })}
+                                        className="focus-ring ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-under font-bold text-blekk hover:bg-valgt"
+                                    >
+                                        <Search className="size-4" /> Finn alt
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => set({ sheet: { id: 'oppdrag' } })}
+                                        className="focus-ring flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-under font-bold text-blekk hover:bg-valgt"
+                                    >
+                                        <Target className="size-4" /> Oppdrag
+                                    </button>
+                                    <button
+                                        type="button"
                                         aria-label={panel ? 'Skjul verktøyene' : 'Vis verktøyene'}
                                         onClick={() => set({ panel: panel ? null : 'klosser' })}
-                                        className="focus-ring ml-auto grid size-7 place-items-center rounded-full text-blekk hover:bg-valgt"
+                                        className="focus-ring grid size-7 place-items-center rounded-full text-blekk hover:bg-valgt"
                                     >
                                         {panel ? (
                                             <ChevronDown className="size-5" />
@@ -219,15 +254,26 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                     </div>
                 </>
             )}
-            {message && !tip && (
+            {message && (mission || !tip) && (
                 <p
                     role="alert"
-                    className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 bg-blekk px-6 py-3 text-center text-white shadow-lg ${compact ? 'bottom-32 w-max max-w-[92%] rounded-rad' : panel ? 'top-14 rounded-full' : 'bottom-12 rounded-full'}`}
+                    className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 studio-topp px-6 py-3 text-center shadow-lg ${compact ? 'bottom-32 w-max max-w-[92%] rounded-rad' : panel ? 'top-14 rounded-full' : 'bottom-12 rounded-full'}`}
                 >
                     {message}
                 </p>
             )}
+            {sheet?.id === 'form' && <ArrangeDialog project={project} />}
+            {sheet?.id === 'oppdrag' && <MissionDialog />}
+            {sheet?.id === 'finn' && <Finder project={project} />}
+            {sheet?.id === 'etter' && <FollowDialog project={project} at={sheet} />}
             {menu && <Menu {...menu} />}
+            {picker && (
+                <EffectPicker
+                    key={`${picker.owner}/${picker.replace}/${picker.index}`}
+                    project={project}
+                    at={picker}
+                />
+            )}
             {renaming && <RenameDialog {...renaming} />}
             {dialog === 'ned' && <ExportDialog project={project} onClose={() => setDialog(null)} />}
             {dialog === 'hjelp' && <HelpDialog onClose={() => setDialog(null)} />}
@@ -285,7 +331,7 @@ function SmallStudio({ project, layout, song, bar }: SmallStudioProps) {
                             {fold && (
                                 <span
                                     onPointerDown={resize}
-                                    className="grid h-6 shrink-0 cursor-ns-resize touch-none place-items-center border-t-2 border-blekk bg-band"
+                                    className="grid h-6 shrink-0 cursor-ns-resize touch-none place-items-center border-t-2 studio-kant bg-band"
                                 >
                                     <span className="h-1.5 w-14 rounded-full bg-slate-400" />
                                 </span>

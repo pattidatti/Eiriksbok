@@ -1,0 +1,21 @@
+// Navn og beskjeder velges fra lister. Ingen kan skrive fritt til andre elever.
+
+// prettier-ignore
+export const FORNAVN = ['Rask', 'Modig', 'Lur', 'Stille', 'Sterk', 'Glad', 'Vill', 'Snill', 'Klok', 'Rød', 'Blå', 'Grå', 'Gyllen', 'Sprek', 'Trygg', 'Tapper', 'Liten', 'Stor', 'Søvnig', 'Heldig', 'Frisk', 'Seig', 'Ivrig', 'Lykkelig'];
+// prettier-ignore
+export const ETTERNAVN = ['Rev', 'Ulv', 'Ørn', 'Bjørn', 'Elg', 'Gaupe', 'Oter', 'Ravn', 'Hare', 'Ugle', 'Mår', 'Hjort', 'Falk', 'Grevling', 'Laks', 'Tiur', 'Røyskatt', 'Bever', 'Sel', 'Lom', 'Jerv', 'Spurv', 'Rein', 'Hval'];
+// prettier-ignore
+export const TEIGNAVN_A = ['Sol', 'Måne', 'Stjerne', 'Ulve', 'Reve', 'Ørne', 'Bjørke', 'Furu', 'Eike', 'Stein', 'Elve', 'Skog', 'Honning', 'Troll', 'Nord', 'Vind', 'Blomster', 'Kobber', 'Sølv', 'Ild'];
+// prettier-ignore
+export const TEIGNAVN_B = ['bakken', 'haugen', 'tunet', 'borga', 'sletta', 'lia', 'vika', 'toppen', 'heimen', 'lunden', 'festningen', 'gården'];
+export const folkenavn = (n: number) =>
+    `${FORNAVN[n % FORNAVN.length]} ${ETTERNAVN[Math.floor(n / FORNAVN.length) % ETTERNAVN.length]}`;
+export const ANTALL_NAVN = FORNAVN.length * ETTERNAVN.length;
+export const erFolkenavn = (s: string) => {
+    const [a, b, c] = s.split(' ');
+    return !c && FORNAVN.includes(a) && ETTERNAVN.includes(b);
+};
+export const erTeignavn = (s: string) =>
+    TEIGNAVN_A.some((a) => s.startsWith(a) && TEIGNAVN_B.includes(s.slice(a.length)));
+/** Det du kan si til andre, med én tast. */
+export const ROP = ['Hei!', 'Kom hit!', 'Hjelp!', 'Takk!', 'Pass på!', 'Bra jobba!'];

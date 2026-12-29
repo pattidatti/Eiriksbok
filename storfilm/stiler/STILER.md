@@ -10,7 +10,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Glassmaleri | godkjent, «nydelig» | `glass.js` (`verksted()`) | `klostrene`, referansen for en hel film | middelalder, kirke, lys og tro |
 | Tegneserie i halvtone | godkjent | `tegneserie.js` | `ajax-tegneserie` | 1900-tallet, spioner, politikk |
 | Broderi | godkjent | `broderi.js` | `normandie-broderi`, `norgesveldet` (hel film uten klipp, med kart) | vikinger, middelalder, kart. Ta med `norgesveldet/cpu.js`, ellers kan lag falle ut hos GitHub |
-| Skyggeteater | godkjent | `skygge.js` | `finnmark-skygge` | krig, flukt, alvor |
+| Skyggeteater | godkjent | `skygge.js`. Lyse papirdukker med ansikt, fra fire år til gammel: `filmer/krigsbarna/barn.js` | `finnmark-skygge`, `krigsbarna` (hel film) | krig, flukt, alvor |
 | Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser, eventyr. Figurer og delt skjerm uten klipp: se `klipp-eventyrlinja`. Hel film med folk fra 1700-tallet, kart, hærer og farge som renner ut: `peter` (rundt 2 s per bilde hos GitHub) |
 | Plakat | godkjent | `plakat.js` | `rock-plakat` | musikk, reklame, 1900-tallet |
 | Trefigurer | godkjent | `trefigurer.js`, `trelek.js` | `roller-tre` | samfunn, hverdag, begreper. Treg: rundt 9 s per bilde |

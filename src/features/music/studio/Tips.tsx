@@ -1,5 +1,4 @@
 import { Lightbulb, X } from 'lucide-react';
-import { scenesToTimeline } from './actions';
 import { closeTips, useTip } from './hints';
 import { projectEnd, type Project } from './model';
 import { useCompact } from './screen';
@@ -28,7 +27,7 @@ export function Tips({ project }: { project: Project }) {
             {last && !message && (
                 <button
                     type="button"
-                    onClick={() => (ready ? set({ view: 'tid' }) : scenesToTimeline())}
+                    onClick={() => set(ready ? { view: 'tid' } : { sheet: { id: 'form' } })}
                     className="pressable focus-ring h-8 shrink-0 rounded-full bg-blekk px-4 text-under font-bold text-white pointer-coarse:h-11"
                 >
                     {ready ? 'Vis tidslinja' : 'Lag låt'}

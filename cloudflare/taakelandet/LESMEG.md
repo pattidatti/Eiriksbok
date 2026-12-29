@@ -1,0 +1,74 @@
+# Tjeneren til Tåkelandet
+
+Spillet ligger på `/oving/taakelandet`. Uten tjener spiller hver elev alene på sin egen maskin. Med tjener er alle i den samme verdenen.
+
+## Slik er det satt sammen
+
+| Fil | Hva den gjør |
+|---|---|
+| `worker.ts` | Skallet: tar imot elever, lagrer, og passer på at vi holder oss på gratisnivået |
+| `src/features/taakelandet/nett/tjener.ts` | Selve tjeneren. Ren kode uten Cloudflare, så den kan prøves med `npx vitest run src/features/taakelandet` |
+| `src/features/taakelandet/nett/pakker.ts` | Beskjedene mellom elev og tjener |
+| `src/features/taakelandet/regler/` | Reglene. De samme brukes av spillet, prøvene og tjeneren |
+
+Hele verden er ett «Durable Object»: et lite program hos Cloudflare som husker ting mellom besøk.
+
+- **Er du alene, styrer maskinen din monstrene.** Da sender den nesten ingenting.
+- **Er en annen elev nærmere enn 75 meter, tar tjeneren over** de samme monstrene. Den gir dem tilbake når dere går fra hverandre.
+- **Et døgn i verden er et døgn på ordentlig**, men verden går aldri mer enn ett døgn framover om gangen når ingen har vært der. Derfor står den stille i feriene.
+
+## Prøv den på din egen maskin
+
+```bash
+npx wrangler@4 dev --config cloudflare/taakelandet/wrangler.toml --port 8790 --var PROVE:1
+```
+
+```bash
+npm run dev
+```
+
+Åpne `http://localhost:5173/oving/taakelandet?tjener=ws://localhost:8790/`. Bruk et privat vindu for elev nummer to, for hver nettleser er én elev.
+`PROVE` slår av sjekken av hvilken side du kommer fra, og åpner `http://localhost:8790/tall`, som viser hva som er brukt i dag. Den skal aldri være på når tjeneren er lagt ut.
+
+## Slik legges den ut
+
+GitHub gjør det selv når tjeneren eller reglene endres på `main` (`.github/workflows/taakelandet-tjener.yml`). Etterpå går to prøveelever inn i byen og sjekker at de ser hverandre (`sjekk.mjs`). Blir den røde, virker ikke tjeneren, men elevene kan fortsatt spille alene.
+
+Nettsiden får adressen fra `VITE_TAAKELANDET` i `.github/workflows/deploy.yml`.
+
+- **Slå av flerspiller:** Ta bort linja med `VITE_TAAKELANDET`. Da spiller alle alene, på kopien de har på maskinen.
+- **Når tjeneren legges ut på nytt,** mister elevene de andre i noen sekunder og kobler seg på igjen selv.
+- **Endrer du beskjedene i `pakker.ts`,** må gamle og nye nettlesere forstå hverandre en stund. Noen har siden åpen fra før.
+
+## Hva det koster
+
+Gratisnivået er 100 000 forespørsler i døgnet, der 20 beskjeder inn teller som én. Målt mot den lokale tjeneren:
+
+| | Forespørsler per elev i timen |
+|---|---|
+| Alene | 41 |
+| Sammen, går og hogger | 230 |
+| Sammen, slåss | 248 |
+
+Det gir rundt 400 spilletimer i døgnet hvis alle er sammen hele tida, og rundt 800 når halvparten av tida er alene.
+
+Blir det travelt, bremser tjeneren selv, før Cloudflare gjør det:
+
+| Brukt av dagen | Hva som skjer |
+|---|---|
+| Over 60 % | Litt lenger mellom beskjedene |
+| Over 80 % | Enda lenger |
+| Over 90 % | Ingen nye slipper inn |
+| Over 97 % | Alle lagres, og spillet går videre alene |
+
+150 elever på en gang brukte i snitt 3,5 av de 125 millisekundene tjeneren har på hvert steg. Det er målt på utviklingsmaskinen, ikke hos Cloudflare.
+
+## Personvern
+
+Alt lagres i EU, og det er låst i `worker.ts`. Tjeneren kjenner ingen navn. Spillet lager en hemmelig nøkkel i nettleseren, og tjeneren lagrer bare et tall regnet ut av den. Navnet («Glad Tiur») velges fra en liste, og elevene kan bare rope seks faste ting til hverandre. Sletter eleven nettleserdataene, er figuren borte.
+
+Vil eleven bruke figuren på to maskiner, lager den ene en kode på seks tegn. Da ligger nøkkelen i minnet hos tjeneren i opptil ti minutter, og den blir aldri skrevet ned. Koden virker én gang, og ingen får prøve mer enn åtte koder på rad.
+
+## Dette stoler tjeneren på
+
+Tjeneren setter tak på hvor fort penger og erfaring kan vokse, men sjekker ikke hver ting i sekken. En elev som kan programmere, kan derfor lage seg gjenstander. Ingen kan ødelegge for andres teiger.

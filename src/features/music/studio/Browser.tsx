@@ -347,7 +347,7 @@ export function Browser({ project }: { project: Project }) {
                                 set({ shelf: id });
                                 list.current?.scrollTo(0, 0);
                             }}
-                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[max(13px,0.8125rem)] font-bold transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
+                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[max(var(--minst,13px),0.8125rem)] font-bold transition-colors ${on ? 'studio-topp' : 'text-blekk hover:bg-valgt'}`}
                         >
                             <Icon className="size-5" aria-hidden />
                             {name}
@@ -397,7 +397,7 @@ export function Browser({ project }: { project: Project }) {
                     </button>
                 </div>
                 {LOOP_SHELF[shelf] && shelf !== 'beats' && !words.trim() && (
-                    <label className="block px-2 pb-2 text-[max(13px,0.8125rem)] font-bold text-blekk">
+                    <label className="block px-2 pb-2 text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk">
                         Akkorder
                         <select
                             value={progression}
@@ -452,7 +452,7 @@ export function Browser({ project }: { project: Project }) {
                     {groups.map((group) => (
                         <div key={group.name}>
                             {group.rows.length > 0 && (
-                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[max(13px,0.8125rem)] font-extrabold text-dempet">
+                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[max(var(--minst,13px),0.8125rem)] font-extrabold text-dempet">
                                     {group.name}
                                 </h3>
                             )}
@@ -484,7 +484,7 @@ export function Browser({ project }: { project: Project }) {
                                                 {row.name}
                                             </span>
                                             {row.hint && (
-                                                <span className="truncate text-[max(13px,0.8125rem)] text-dempet">
+                                                <span className="truncate text-[max(var(--minst,13px),0.8125rem)] text-dempet">
                                                     {row.hint}
                                                 </span>
                                             )}

@@ -1,0 +1,479 @@
+// Forbindelsen til tjeneren, sett fra maskinen til eleven. Sender så lite som mulig, for det er det som koster.
+
+import { byttNokkel } from '../lagring';
+import { lyd } from '../lyd';
+import { landsdel } from '../regler/kart';
+import type { Kryp, Treff } from '../regler/kryp';
+import { ROP } from '../regler/navn';
+import type { Spiller } from '../regler/spiller';
+import type { Teig } from '../regler/teig';
+import { legg, tomSekk, type Sekk } from '../regler/ting';
+import type { Verden } from '../regler/verden';
+import type { Spill } from '../spill';
+import { Andre } from './andre';
+import { kan } from '../regler/evner';
+import { FLAGG, RIDBIT, type Inn, type Ut } from './pakker';
+
+export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
+export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
+const LAGREHVERT = 100,
+    /** Koden tjeneren lukker med når du åpner spillet et annet sted. */
+    ANNETVINDU = 4002;
+
+export class Nett {
+    readonly id: number;
+    readonly andre: Andre;
+    readonly teiger = new Map<number, AndresTeig>();
+    readonly hauger = new Map<number, { id: number; x: number; z: number }>();
+    folge: [number, string][] = [];
+    /** Noen har spurt om å slå følge. */
+    spor: { id: number; navn: string; til: number } | null = null;
+    naer = false;
+    /** Tjeneren styrer monstrene, fordi vi er flere her. */
+    styrt = false;
+    oppe = true;
+    private s: Spill;
+    private ws: WebSocket;
+    private ko: Inn[] = [];
+    private sist = 0;
+    private sistP: {
+        x: number;
+        z: number;
+        r: number;
+        fart: number;
+        flagg: number;
+        y?: number;
+        tid: number;
+    } = { x: 0, z: 0, r: 0, fart: 0, flagg: 0, tid: -99 };
+    private sidenLagring = 0;
+    private haster = false;
+    private url: string;
+    private forsok = 0;
+    /** Når du sist fikk kontakt. Brytes den fort igjen, venter vi lenger for hver gang. */
+    private paaSiden = performance.now();
+    private takt = 0.4;
+    /** Hvor mange ganger du har gått inn eller ut av en hule. Tjeneren teller det samme. */
+    private bytter = 0;
+    private slutt = false;
+    /** Teiger du har betalt for å bruke, og hvor lenge det varer. */
+    private betalt = new Map<number, number>();
+
+    constructor(s: Spill, ws: WebSocket, url: string, start: Start, overlegg: HTMLElement) {
+        this.s = s;
+        this.ws = ws;
+        this.url = url;
+        this.id = start.id;
+        this.andre = new Andre(s, overlegg);
+        this.hekt(ws);
+    }
+    private hekt(ws: WebSocket) {
+        ws.onmessage = (e) => {
+            for (const u of JSON.parse(e.data as string) as Ut[]) this.ut(u);
+        };
+        ws.onclose = (e) => this.borte(e.code);
+    }
+    /** Det tjeneren rakk å si mens landet ble bygd. */
+    begynn(ko: Ut[]) {
+        for (const u of ko) this.ut(u);
+    }
+    private borte(kode: number) {
+        if (this.slutt || !this.oppe) return;
+        this.oppe = false;
+        this.naer = this.styrt = false;
+        this.andre.tom();
+        this.s.fiender.sluttSpeil();
+        if (kode === ANNETVINDU) {
+            // Prøvde vi igjen, ville de to vinduene kastet hverandre ut i det uendelige.
+            this.slutt = true;
+            this.s.lagre = null;
+            return this.s.tavle.si(
+                'Du åpnet spillet i et annet vindu. Det du gjør her nå, blir ikke lagret.',
+                'varsel'
+            );
+        }
+        if (performance.now() - this.paaSiden > 60_000) this.forsok = 0;
+        this.s.tavle.si('Du mistet de andre. Prøver igjen.', 'varsel');
+        this.igjen();
+    }
+    private igjen() {
+        if (this.slutt) return;
+        // Ligger fanen bak en annen, venter vi til eleven kommer tilbake.
+        if (document.hidden)
+            return document.addEventListener('visibilitychange', () => this.igjen(), {
+                once: true,
+            });
+        setTimeout(
+            () => {
+                if (this.slutt) return;
+                const ws = new WebSocket(this.url);
+                ws.onmessage = (e) => {
+                    const l = JSON.parse(e.data as string) as Ut[];
+                    if (l[0][0] === 'hei') this.tilbake(ws);
+                    // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
+                    if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
+                };
+                ws.onclose = () => this.igjen();
+            },
+            Math.min(300, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
+        );
+    }
+    private tilbake(ws: WebSocket) {
+        this.ws = ws;
+        this.oppe = true;
+        this.paaSiden = performance.now();
+        this.hekt(ws);
+        this.sistP.tid = -99;
+        this.bytter = 0;
+        if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
+        this.sidenLagring = LAGREHVERT;
+        this.s.tavle.si('Du er sammen med de andre igjen.', 'god');
+    }
+    /** Legger en beskjed i neste pakke. */
+    si(p: Inn, haster = false) {
+        if (!this.oppe) return;
+        if (p[0] === 'p') this.ko = this.ko.filter((q) => q[0] !== 'p');
+        this.ko.push(p);
+        if (haster) this.haster = true;
+    }
+    gikkInn(fro: number) {
+        this.bytte();
+        this.si(['hule', fro], true);
+    }
+    gikkUt() {
+        this.bytte();
+        this.si(['ut'], true);
+    }
+    private bytte() {
+        this.bytter++;
+        this.styrt = false;
+        this.s.fiender.sluttSpeil();
+    }
+    lagre() {
+        this.si(['lagre', { ...this.s.sp, teig: null }], true);
+        this.sidenLagring = 0;
+        this.send();
+    }
+    private send() {
+        if (!this.ko.length || this.ws.readyState !== WebSocket.OPEN) return;
+        this.ws.send(JSON.stringify(this.ko));
+        this.ko = [];
+        this.haster = false;
+        this.sist = this.s.naa;
+    }
+    steg(dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            na = s.naa;
+        this.andre.steg(dt);
+        this.gjorPlass(dt);
+        if (this.spor && this.spor.til < na) {
+            this.spor = null;
+            s.tavle.endret();
+        }
+        if (!this.oppe) return;
+        const flagg =
+                (j.rull > 0 ? FLAGG.rull : 0) |
+                (s.nede > 0 ? FLAGG.nede : 0) |
+                (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
+                (s.funn.rir << RIDBIT) |
+                (kan(s.sp, 'blomsterspor') ? FLAGG.blomster : 0) |
+                { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
+                    s.kropp.modus
+                ],
+            // Et vanlig hopp er kort. Det holder å si fra når du er et annet sted enn på bakken.
+            y = s.hule || Math.abs(j.y - s.gulv(j.x, j.z)) < 0.4 ? undefined : +j.y.toFixed(1),
+            fart = s.farten,
+            p = this.sistP,
+            siden = na - p.tid,
+            gjettY = (p.y ?? j.y) + (p.flagg & FLAGG.sveve ? -1.75 * Math.min(siden, 3) : 0),
+            gjettX = p.x + Math.sin(p.r) * p.fart * Math.min(siden, 3),
+            gjettZ = p.z + Math.cos(p.r) * p.fart * Math.min(siden, 3),
+            feil =
+                Math.hypot(gjettX - j.x, gjettZ - j.z) +
+                (p.y === undefined ? (y === undefined ? 0 : 0.8) : Math.abs(gjettY - j.y) * 0.8);
+        // Alene holder det å si fra av og til. Sammen med andre sier vi fra når de ellers ville gjettet feil.
+        const maa = this.naer
+            ? siden > this.takt * 0.95 &&
+              (feil > 0.7 ||
+                  flagg !== p.flagg ||
+                  Math.abs(fart - p.fart) > 1.5 ||
+                  (fart > 0.5 && siden > 2.5))
+            : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6;
+        if (maa) {
+            const r = fart > 0.3 ? s.fartsretning : j.r;
+            this.sistP = { x: j.x, z: j.z, r, fart, flagg, y, tid: na };
+            const p: Inn = [
+                'p',
+                +j.x.toFixed(1),
+                +j.z.toFixed(1),
+                +r.toFixed(2),
+                +fart.toFixed(1),
+                flagg,
+            ];
+            if (y !== undefined) p.push(y);
+            this.si(p, true);
+        }
+        this.sidenLagring += dt;
+        if (this.sidenLagring > LAGREHVERT) return this.lagre();
+        const vent = this.haster ? (this.naer ? this.takt * 0.85 : 0.12) : this.naer ? 0.8 : 4;
+        if (na - this.sist > vent) this.send();
+    }
+    /** Står to elever inni hverandre, glir de fra hverandre. Den som går, kommer alltid forbi. */
+    private gjorPlass(dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            a = s.farten < 0.3 && !s.nede && this.andre.naermest(0.85);
+        if (!a) return;
+        const dx = j.x - a.f.x,
+            dz = j.z - a.f.z,
+            l = Math.hypot(dx, dz),
+            // Nøyaktig samme sted: tallene bestemmer hvem som går hvilken vei.
+            v = this.id > a.id ? 0 : Math.PI;
+        j.x += (l > 0.05 ? dx / l : Math.sin(v + 1)) * dt;
+        j.z += (l > 0.05 ? dz / l : Math.cos(v + 1)) * dt;
+        s.kolliderer(j, 0.35);
+    }
+    /* ---------- det tjeneren sier ---------- */
+    private ut(u: Ut) {
+        const s = this.s;
+        switch (u[0]) {
+            case 'hei':
+                // Tilbake etter et brudd.
+                return s.samfunn.nyVerden(u[3]);
+            case 'takt':
+                this.takt = u[1];
+                return;
+            case 'verden':
+                return s.samfunn.nyVerden(u[1]);
+            case 'hvem':
+                return this.andre.hvem(u[1], u[2], u[3], u[4]);
+            case 'folk':
+                return this.andre.folk(u[1]);
+            case 'borte':
+                return this.andre.borte(u[1]);
+            case 'naer':
+                this.naer = !!u[1];
+                this.sistP.tid = -99;
+                return;
+            case 'styrer':
+                // Svaret kan gjelde stedet du nettopp gikk fra.
+                if (u[2] !== this.bytter) return;
+                if (u[1]) {
+                    this.styrt = true;
+                    this.si(['kryp', s.fiender.liste.filter((k) => k.t !== 'dod').map(kort)], true);
+                    s.fiender.begynnSpeil();
+                } else {
+                    this.styrt = false;
+                    s.fiender.sluttSpeil(u[3] ?? []);
+                }
+                return;
+            case 'k':
+                return this.styrt ? s.fiender.speile(u[1]) : undefined;
+            case 'h':
+                return s.fiender.fraTjener(u[1] as Exclude<Treff['slag'], 'treff'>, u[2], !!u[3]);
+            case 'au': {
+                const [, fra, skade, x, z, kast] = u;
+                if (fra > 0) {
+                    const k = s.fiender.liste.find((q) => q.id === fra);
+                    // Rakk du å komme deg unna på din skjerm, gjelder det.
+                    if (k && Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z) > s.fiender.rekke(k) + 1.4)
+                        return;
+                }
+                return s.skadet(skade, x, z, kast);
+            }
+            case 's':
+                return this.andre.slo(u[1], u[2], u[3]);
+            case 'kast':
+                return this.andre.kastet(u[1], u[2], u[3], u[4], u[5], u[6]);
+            case 'rop':
+                return this.andre.ropte(u[1], ROP[u[2]]);
+            case 'teig': {
+                const t = u[1] as AndresTeig;
+                if (t.eier === this.id) s.samfunn.minTeig(t);
+                else this.teiger.set(t.eier!, t);
+                return s.samfunn.nyteiger();
+            }
+            case 'kasse':
+                return s.faPenger(u[1], s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
+            case 'nei':
+                lyd('nei');
+                return s.tavle.si(u[1], 'varsel');
+            case 'spor':
+                this.spor = { id: u[1], navn: u[2], til: s.naa + 25 };
+                lyd('lur', 0.4);
+                return s.tavle.si(`${u[2]} vil slå følge med deg.`, 'nyhet');
+            case 'folge':
+                if (u[1].length > this.folge.length && u[1].length) {
+                    s.tavle.nyttSted(
+                        'Dere slår følge',
+                        'Gå ned i hula sammen, så møter dere de samme monstrene'
+                    );
+                    lyd('niva');
+                }
+                this.folge = u[1];
+                return s.tavle.endret();
+            case 'haug':
+                this.hauger.set(u[1], { id: u[1], x: u[2], z: u[3] });
+                return;
+            case 'haugborte':
+                this.hauger.delete(u[1]);
+                return;
+            case 'gi':
+                return s.faaSekk(u[1]);
+            case 'kode':
+                return s.tavle.sett({ kode: u[1] });
+            case 'nokkel':
+                this.slutt = true;
+                s.lagre = null;
+                byttNokkel(u[1]);
+                return location.reload();
+            case 'beholdt':
+                s.sp.sekk = tilTolv(u[1]);
+                s.mistetIngenting();
+                return;
+            case 'hviler':
+                this.slutt = true;
+                this.oppe = false;
+                this.andre.tom();
+                s.fiender.sluttSpeil();
+                return s.tavle.si(
+                    'Den felles verdenen hviler til i morgen. Det du gjorde til nå, er lagret.',
+                    'nyhet'
+                );
+        }
+    }
+    /* ---------- sammen ---------- */
+    iFolge(id: number) {
+        return this.folge.some(([i]) => i === id);
+    }
+    navn(id: number) {
+        return this.andre.liste.get(id)?.navn ?? '';
+    }
+    /** Si ja til den som spurte, eller spør den som står nærmest. */
+    folgeKnapp() {
+        if (this.spor) {
+            this.si(['ja', this.spor.id], true);
+            this.spor = null;
+            return this.s.tavle.endret();
+        }
+        const a = this.andre.naermest(9);
+        if (!a || !a.navn || this.iFolge(a.id))
+            return this.s.tavle.si('Gå bort til en annen elev først.', 'varsel');
+        this.sporOm(a.id, a.navn);
+    }
+    private spurt = new Map<number, number>();
+    private sporOm(id: number, navn: string) {
+        if (this.s.naa - (this.spurt.get(id) ?? -99) < 12) return;
+        this.spurt.set(id, this.s.naa);
+        this.si(['spor', id], true);
+        lyd('klikk');
+        this.s.tavle.si(`Du spurte ${navn} om å slå følge.`);
+    }
+    /** Står du ved en annen elev og ikke noe annet, kan du slå følge. */
+    tilbud() {
+        if (this.spor)
+            return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
+        const a = this.oppe && this.andre.naermest(2.6);
+        if (!a || !a.navn || this.iFolge(a.id) || this.s.naa - (this.spurt.get(a.id) ?? -99) < 12)
+            return null;
+        return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };
+    }
+    forlat() {
+        this.si(['forlat'], true);
+        this.folge = [];
+        this.s.tavle.endret();
+    }
+    rop(n: number) {
+        this.si(['rop', n], true);
+        this.andre.minBoble(ROP[n]);
+        lyd('klikk');
+    }
+    iTaaka() {
+        return this.oppe && !this.s.hule && landsdel(this.s.jeg.x, this.s.jeg.z) === 'taake';
+    }
+    /** Får du bruke benken her? Koster det noe, betaler du for fem minutter. */
+    faarBruke(t: AndresTeig): 'ja' | 'nei' | number {
+        if (t.eier === undefined || t.eier === this.id || t.hvem === 'alle') return 'ja';
+        if (t.hvem !== 'betaling') return t.apen || this.iFolge(t.eier) ? 'ja' : 'nei';
+        return (this.betalt.get(t.eier) ?? -1) > this.s.naa ? 'ja' : t.pris;
+    }
+    bruk(t: AndresTeig) {
+        if (
+            t.eier === undefined ||
+            t.eier === this.id ||
+            (this.betalt.get(t.eier) ?? -1) > this.s.naa
+        )
+            return true;
+        const pris = t.hvem === 'betaling' ? t.pris : 0;
+        if (this.s.sp.penger < pris) {
+            lyd('nei');
+            this.s.tavle.si(`Det koster ${pris} kobber.`, 'varsel');
+            return false;
+        }
+        this.s.sp.penger -= pris;
+        if (pris) lyd('mynt');
+        this.betalt.set(t.eier, this.s.naa + 300);
+        this.si(['bruk', t.eier]);
+        return true;
+    }
+    /** Navnet på stedet en i følget er ved, til kartet. */
+    get prikker() {
+        return this.folge.flatMap(([id, navn]) => {
+            const a = this.andre.liste.get(id);
+            return a ? [{ x: a.f.x, z: a.f.z, navn }] : [];
+        });
+    }
+    dispose() {
+        this.slutt = true;
+        if (this.oppe) this.lagre();
+        this.andre.dispose();
+        this.ws.close();
+    }
+}
+const tilTolv = (l: Sekk) => {
+    const s = tomSekk();
+    for (const p of l) if (p) legg(s, p.t, p.n);
+    return s;
+};
+const kort = (k: Kryp): Kryp => ({
+    ...k,
+    x: +k.x.toFixed(1),
+    z: +k.z.toFixed(1),
+    hx: +k.hx.toFixed(1),
+    hz: +k.hz.toFixed(1),
+    r: +k.r.toFixed(2),
+    tid: +k.tid.toFixed(2),
+    vx: 0,
+    vz: 0,
+    lart: [],
+});
+
+/** Kobler til tjeneren. Gir null hvis det ikke går, så spillet kan starte uten. */
+export type Kontakt = { ws: WebSocket; start: Start; ko: Ut[] };
+export const kobleTil = (url: string): Promise<Kontakt | string> =>
+    new Promise((ok) => {
+        const ws = new WebSocket(url),
+            ko: Ut[] = [],
+            t = setTimeout(() => {
+                ok('Fant ikke de andre akkurat nå.');
+                ws.close();
+            }, 6000);
+        ws.onmessage = (e) => {
+            clearTimeout(t);
+            const l = JSON.parse(e.data as string) as Ut[],
+                [u] = l;
+            ko.push(...l.filter((q) => q[0] !== 'hei'));
+            if (u[0] === 'hei')
+                ok({
+                    ws,
+                    ko,
+                    start: { id: u[1], s: { ...u[2]!, teig: u[4] }, w: u[3], teig: u[4] },
+                });
+            else if (u[0] === 'nei') ok(u[1]);
+            else ok('Den felles verdenen hviler til i morgen.');
+        };
+        ws.onerror = () => {
+            clearTimeout(t);
+            ok('Fant ikke de andre akkurat nå.');
+        };
+    });

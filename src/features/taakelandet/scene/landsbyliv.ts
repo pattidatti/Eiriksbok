@@ -1,0 +1,171 @@
+// Folk og høner i landsbyen du er i. Bare pynt, og de samme for alle som går forbi.
+
+import * as T from 'three';
+import { gulv } from '../regler/kart';
+import { lagTilfeldig, vinkel } from '../regler/tall';
+import { Mange, felles } from './bygg';
+import { enkel, flytt, hone, type Dyr } from './byliv';
+import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
+import type { Landsbyjobb } from './steder';
+
+type Landsbyboer = Landsbyjobb & { f: Figur; t: number };
+const HONS = ['#fff6ea', '#d99a5a', '#b56a3a', '#8a7a86'];
+
+export class Landsbyliv {
+    private folk: Landsbyboer[] = [];
+    private unger: { f: Figur; x: number; z: number }[] = [];
+    private honer: Dyr[] = [];
+    private m: Mange;
+    private r = lagTilfeldig(911);
+    constructor(til: T.Object3D, mat: T.Material) {
+        this.m = new Mange(til, enkel(hone), 10, mat);
+    }
+    /** Nye folk når du kommer til et nytt sted, eller når det er bygd noe der. */
+    flytt(jobber: Landsbyjobb[], honer: [number, number][]) {
+        const forst = jobber[0],
+            r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
+        this.folk = jobber.map((j) => {
+            const f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
+            f.x = j.x;
+            f.z = j.z;
+            f.y = gulv(j.x, j.z);
+            f.r = f.vilR = j.r;
+            if (j.slag === 'smed') {
+                f.holder = 'hammer';
+            } else if (j.slag === 'feie') f.holder = 'kost';
+            else if (j.slag !== 'sitte') f.f.kappe = null;
+            f.gjor =
+                j.slag === 'smed'
+                    ? 'hamre'
+                    : j.slag === 'feie'
+                      ? 'feie'
+                      : j.slag === 'sitte'
+                        ? 'sitte'
+                        : null;
+            return { ...j, f, t: r() * 5 };
+        });
+        this.unger = [];
+        // To unger løper rundt bålet når det bor nok folk her.
+        const midt = jobber.filter((j) => j.slag === 'sitte');
+        if (jobber.length > 4 && midt[0])
+            for (let i = 0; i < 2; i++) {
+                const f = nyFigur(tilfeldigUtseende(r));
+                f.stor = 0.68 + i * 0.06;
+                f.hode = i ? 'fletter' : 'krolle';
+                // Krakkene står tre meter fra bålet og ser mot det.
+                const x = midt[0].x + Math.sin(midt[0].r) * 3,
+                    z = midt[0].z + Math.cos(midt[0].r) * 3;
+                f.x = x + 5;
+                f.z = z + i * 2;
+                this.unger.push({ f, x, z });
+            }
+        this.honer = honer.flatMap(([x, z]) =>
+            [0, 1, 2, 3].map((i): Dyr => ({
+                x: x + r() * 2 - 1,
+                y: 0,
+                z: z + r() * 2 - 1,
+                r: r() * 6.28,
+                mx: x,
+                mz: z,
+                t: r() * 4,
+                opp: 0,
+                farge: new T.Color(HONS[(i + Math.floor(r() * 4)) % 4]),
+            }))
+        );
+    }
+    steg(dt: number, jeg: { x: number; z: number }, klokke: number) {
+        const t = felles.tid.value,
+            sent = klokke > 21.5 || klokke < 6;
+        for (const a of this.folk) {
+            const { f } = a,
+                d = Math.hypot(jeg.x - f.x, jeg.z - f.z);
+            if (d > 130) return;
+            const mot = Math.atan2(jeg.x - f.x, jeg.z - f.z);
+            a.t -= dt;
+            if (a.slag === 'smed' || a.slag === 'feie') {
+                if (a.t < 0) a.t = 7 + this.r() * 6;
+                f.gjor = d < 6 && a.t < 1.6 ? 'vinke' : a.slag === 'smed' ? 'hamre' : 'feie';
+                f.vilR = f.gjor === 'vinke' ? mot : a.r;
+                if (a.slag === 'feie') {
+                    const u = t * 0.16 + a.r;
+                    f.x = a.x + Math.sin(u) * 1.3;
+                    f.z = a.z + Math.cos(u * 0.7) * 0.8;
+                    f.y = gulv(f.x, f.z);
+                    f.fart = 0.12;
+                    f.fase += dt * 3;
+                }
+            } else if (a.slag !== 'sitte') {
+                const ser = d < 9 && Math.abs(vinkel(a.r, mot)) < 1.9;
+                f.vilR = ser ? mot : a.r + Math.sin(t * 0.3 + a.x) * 0.5;
+                f.gjor = ser
+                    ? d > 4.2
+                        ? 'vinke'
+                        : 'prate'
+                    : Math.sin(t * 0.21 + a.z) > 0.3
+                      ? 'prate'
+                      : null;
+            }
+            drei(f, dt, 5);
+        }
+        if (!sent)
+            this.unger.forEach(({ f, x, z }, i) => {
+                const u = t * 0.6 + i * 0.5 + Math.sin(t * 0.7 + i * 2) * 0.25,
+                    R = 4.6 + Math.sin(t * 0.53 + i * 1.7) * 0.7,
+                    mx = x + Math.sin(u) * R,
+                    mz = z + Math.cos(u) * R,
+                    l = Math.hypot(mx - f.x, mz - f.z),
+                    v = Math.min(l / Math.max(dt, 1e-3), 4.2);
+                f.vilR = Math.atan2(mx - f.x, mz - f.z);
+                f.x += Math.sin(f.vilR) * v * dt;
+                f.z += Math.cos(f.vilR) * v * dt;
+                f.y = gulv(f.x, f.z);
+                f.fart = v / 6.3;
+                f.fase += dt * (6 + v * 2.2);
+                drei(f, dt, 10);
+            });
+        for (const h of this.honer) {
+            if (Math.hypot(jeg.x - h.x, jeg.z - h.z) < 1.7 && h.opp < 0.4) {
+                const a = Math.atan2(h.x - jeg.x, h.z - jeg.z) + this.r() - 0.5;
+                h.mx = h.x + Math.sin(a) * 2.4;
+                h.mz = h.z + Math.cos(a) * 2.4;
+                h.opp = 1;
+            }
+            h.opp = Math.max(0, h.opp - dt * 1.3);
+            if (!flytt(h, dt, h.opp > 0 ? 3.4 : 0.7) && (h.t -= dt) < 0) {
+                h.t = 1.5 + this.r() * 4;
+                h.mx = h.x + this.r() * 2 - 1;
+                h.mz = h.z + this.r() * 2 - 1;
+            }
+            h.y = gulv(h.x, h.z);
+        }
+    }
+    tegn(folk: Folk, klokke: number) {
+        const t = felles.tid.value,
+            sent = klokke > 21.5 || klokke < 6;
+        for (const a of this.folk)
+            if (!sent || a.slag === 'sitte' || a.slag === 'smed') folk.tegn(a.f);
+        if (!sent) for (const u of this.unger) folk.tegn(u.f);
+        this.m.tom();
+        this.honer.forEach((h, i) => {
+            const pikk =
+                h.opp > 0
+                    ? 0
+                    : Math.max(0, Math.sin(t * 2.3 + i * 1.9)) ** 3 *
+                      (0.75 + 0.15 * Math.sin(t * 19));
+            this.m.legg(
+                h.x,
+                h.y + Math.sin(Math.min(1, h.opp) * Math.PI) * 0.5,
+                h.z,
+                h.r,
+                1,
+                pikk,
+                Math.sin(t * 9 + i) * 0.05,
+                h.farge
+            );
+        });
+        this.m.ferdig();
+    }
+    dispose() {
+        this.m.m.geometry.dispose();
+    }
+}

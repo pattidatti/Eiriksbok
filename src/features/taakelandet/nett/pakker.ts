@@ -1,0 +1,171 @@
+// Det som går mellom elevene og tjeneren. Hver pakke er en liste av korte beskjeder.
+
+import { LANDENE } from '../regler/kart';
+import { ARTER, type Dyr, type Kryp, type Tilstand } from '../regler/kryp';
+import type { Spiller } from '../regler/spiller';
+import type { Bygd, Hvem, Teig } from '../regler/teig';
+import type { Krukke, Sekk } from '../regler/ting';
+import type { Handelsvare, Verden } from '../regler/verden';
+
+/** Hva eleven driver med, som biter i et tall. */
+export const FLAGG = {
+    rull: 1,
+    skjult: 2,
+    nede: 4,
+    slag: 8,
+    luft: 16,
+    klatre: 32,
+    sveve: 64,
+    svom: 128,
+    /** Det vokser blomster i fotsporene. Bitene 8 til 10 er dyret eleven rir på. */
+    blomster: 2048,
+};
+/** Det eleven rir på ligger øverst i det samme tallet. */
+export const RIDBIT = 8;
+export type Inn =
+    /** `y` er bare med når du ikke står rett på bakken. */
+    | ['p', x: number, z: number, r: number, fart: number, flagg: number, y?: number]
+    | ['s', kombo: number, holder: number]
+    | ['t', kryp: number, skade: number, fx: number, fz: number, dytt: number]
+    | ['k', slag: Krukke, x: number, z: number, fx: number, fz: number]
+    | ['rop', n: number]
+    | ['jakt', sted: number, styrke: number]
+    | ['leir', sted: number, andel: number]
+    | ['solgt', vare: Handelsvare, n: number]
+    | ['lagre', s: Spiller]
+    | ['teig', x: number, z: number, navn: string]
+    | ['bygg', l: Bygd[], klosser?: string]
+    | ['hvem', h: Hvem, pris: number]
+    | ['bruk', eier: number]
+    | ['kasse']
+    | ['kryp', l: Kryp[]]
+    | ['hule', fro: number]
+    | ['ut']
+    | ['spor', id: number]
+    | ['ja', id: number]
+    | ['forlat']
+    | ['pvp', id: number, skade: number]
+    | ['fall', x: number, z: number, innhold: Sekk]
+    | ['ta', haug: number]
+    /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
+    | ['flytt', nokkel: string]
+    | ['flyttet', kode: string];
+export type Krypdata = [
+    id: number,
+    dyr: number,
+    x: number,
+    z: number,
+    r: number,
+    liv: number,
+    maks: number,
+    t: number,
+    tid: number,
+    flagg: number,
+    styrke: number,
+    stor: number,
+    land: number,
+    slag: number,
+    fart: number,
+    leir: number,
+];
+export type Folkdata = [
+    id: number,
+    x: number,
+    z: number,
+    r: number,
+    fart: number,
+    flagg: number,
+    y?: number,
+];
+export type Ut =
+    | [
+          'hei',
+          id: number,
+          s: Spiller | null,
+          w: Verden,
+          teig: Teig | null,
+          folge: [number, string][],
+      ]
+    | ['verden', w: Verden]
+    /** Andre elever i nærheten: hvem de er, hvor de er, og hvem som er borte. */
+    | ['hvem', id: number, navn: string, utseende: number, utstyr: Spiller['utstyr']]
+    | ['folk', l: Folkdata[]]
+    | ['borte', id: number]
+    | ['naer', ja: 0 | 1]
+    /** Tjeneren tar over monstrene, eller gir dem tilbake. `sted` teller hvor mange ganger du har gått inn og ut av huler. */
+    | ['styrer', ja: 0 | 1, sted: number, l?: Kryp[]]
+    | ['k', l: Krypdata[]]
+    | ['h', slag: string, kryp: number, delaktig: 0 | 1]
+    | ['au', fra: number, skade: number, x: number, z: number, kast: number]
+    | ['s', id: number, kombo: number, holder: number]
+    | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
+    | ['rop', id: number, n: number]
+    | ['teig', t: Teig]
+    | ['kasse', n: number]
+    | ['nei', hvorfor: string]
+    | ['spor', id: number, navn: string]
+    | ['folge', l: [number, string][]]
+    | ['haug', id: number, x: number, z: number]
+    | ['haugborte', id: number]
+    | ['gi', innhold: Sekk]
+    | ['beholdt', innhold: Sekk]
+    | ['kode', kode: string]
+    | ['nokkel', nokkel: string]
+    /** Hvor lenge du bør vente mellom pakkene. Høyere når dagen er travel. */
+    | ['takt', sek: number]
+    | ['hviler'];
+
+const DYR = Object.keys(ARTER) as Dyr[],
+    TILSTAND: Tilstand[] = [
+        'ro',
+        'jag',
+        'varsel',
+        'slag',
+        'pust',
+        'aate',
+        'spis',
+        'nede',
+        'let',
+        'hjem',
+        'dod',
+    ];
+const R = Math.round;
+export const pakkKryp = (k: Kryp): Krypdata => [
+    k.id,
+    DYR.indexOf(k.dyr),
+    R(k.x * 20),
+    R(k.z * 20),
+    R(k.r * 50),
+    k.liv,
+    k.maks,
+    TILSTAND.indexOf(k.t),
+    R(k.tid * 100),
+    (k.brenner > 0 ? 1 : 0) | (k.olje > 0 ? 2 : 0) | (k.kald > 0 ? 4 : 0) | (k.truffet > 0 ? 8 : 0),
+    R(k.styrke * 100),
+    R((k.stor ?? 0) * 100),
+    k.land ? LANDENE.indexOf(k.land) : -1,
+    k.slag,
+    R(k.fart * 50),
+    k.bo?.[0] === 'L' ? +k.bo.slice(1) : 0,
+];
+/** Retter et monster etter det tjeneren sier. Plassen jevnes ut av den som tegner. */
+export const pakkUt = (d: Krypdata, k: Kryp) => {
+    k.id = d[0];
+    k.dyr = DYR[d[1]];
+    k.r = d[4] / 50;
+    k.liv = d[5];
+    k.maks = d[6];
+    k.t = TILSTAND[d[7]];
+    k.tid = d[8] / 100;
+    k.brenner = d[9] & 1 ? Math.max(k.brenner, 0.5) : 0;
+    k.olje = d[9] & 2 ? 1 : 0;
+    k.kald = d[9] & 4 ? 1 : 0;
+    if (d[9] & 8) k.truffet = Math.max(k.truffet, 0.1);
+    k.styrke = d[10] / 100;
+    k.stor = d[11] ? d[11] / 100 : undefined;
+    k.land = d[12] < 0 ? undefined : LANDENE[d[12]];
+    k.slag = d[13];
+    k.fart = d[14] / 50;
+    k.bo = d[15] ? `L${d[15]}` : undefined;
+    return { x: d[2] / 20, z: d[3] / 20 };
+};

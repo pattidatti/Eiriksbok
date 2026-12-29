@@ -1,0 +1,721 @@
+// Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen, oppdragene og kartet.
+
+import { kan } from './regler/evner';
+import { hviletid, kosen } from './regler/kos';
+import { naboene } from './regler/naboer';
+import { Kartet } from './kartet';
+import { lyd } from './lyd';
+import { BYRADIUS, LAND, STED, gulv, type Land } from './regler/kart';
+import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
+import type { Kryp } from './regler/kryp';
+import { lagLeir, leirlonn, leirstorrelse } from './regler/reir';
+import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
+import { HULER } from './regler/huler';
+import { maksLiv, gjor, naaMaal, niva } from './regler/spiller';
+import {
+    BYGG,
+    SKJOTEPRIS,
+    TEIGSIDE,
+    besokTeig,
+    harHjem,
+    hvorforIkke,
+    nyTeig,
+    type Hvem,
+    type Teig,
+} from './regler/teig';
+import { klem } from './regler/tall';
+import { antall, raadTilSekk, ta, type Tingen } from './regler/ting';
+import {
+    jaktVed,
+    naermesteSted,
+    oppdragene,
+    prisPaa,
+    solgtTil,
+    startVerden,
+    stegVerden,
+    taTilbake,
+    veiene,
+    DRIVER,
+    type Nyhet,
+    type Oppdrag,
+    type Verden,
+} from './regler/verden';
+import type { Sone, Vegg } from './scene/by';
+import { DOGN } from './scene/himmel';
+import { Klossbygg } from './scene/klosser';
+import { Reisende } from './scene/reisende';
+import { Steder } from './scene/steder';
+import { MODEN, Teiger, skiltet } from './scene/teiger';
+import type { AndresTeig } from './nett/nett';
+import type { Bruk, Spill } from './spill';
+
+/** Så mange dager går det i verden på ett døgn på himmelen, når du spiller alene. */
+const TEMPO = 2,
+    FOLK = 34;
+type Leir = { i: number; av: number };
+
+export class Samfunn {
+    readonly w: Verden;
+    readonly steder: Steder;
+    readonly teiger: Teiger;
+    readonly klosser: Klossbygg;
+    readonly reisende: Reisende;
+    readonly kart: Kartet;
+    leir: Leir | null = null;
+    /** Et punkt eleven har satt på kartet, som kompasset peker på. */
+    merke: { x: number; z: number } | null = null;
+    private s: Spill;
+    private vent = 0;
+    private samlet = 0;
+    private tips = '';
+    /** Teigen til en annen, som du står og ser på. */
+    nabo: AndresTeig | null = null;
+    private kanSettes = false;
+
+    constructor(s: Spill, w: Verden) {
+        this.s = s;
+        this.w = w;
+        this.steder = new Steder(s.ute);
+        this.teiger = new Teiger(s.ute);
+        this.klosser = new Klossbygg(s.ute);
+        this.reisende = new Reisende(s.ute);
+        s.natur.utenGress = this.paaGulv;
+        // Og ingen busker midt på teigen, der huset skal stå.
+        s.natur.utenBusk = (x, z) => {
+            for (const { t } of this.gulvene.values())
+                if (Math.hypot(x - t.x, z - t.z) < 8.5) return true;
+            return this.paaGulv(x, z);
+        };
+        this.kart = new Kartet(s.sp.kart);
+    }
+    get alleTeiger(): Teig[] {
+        const andre: Teig[] = this.s.nett
+            ? [...naboene(), ...this.s.nett.teiger.values()]
+            : naboene();
+        return this.s.sp.teig ? [this.s.sp.teig, ...andre] : andre;
+    }
+    get soner(): Sone[] {
+        // Kista di er bare din.
+        const mine = this.teiger.soner.filter(
+            (q) => q.slag !== 'kiste' || q.teig === this.s.sp.teig
+        );
+        return [...this.steder.plan.soner, ...mine];
+    }
+    get vegger(): Vegg[] {
+        return [...this.steder.plan.vegger, ...this.teiger.vegger];
+    }
+    get lykter() {
+        return [...this.steder.plan.lykter, ...this.teiger.lykter];
+    }
+    get baal() {
+        return [...this.steder.plan.baal, ...this.teiger.baal];
+    }
+    /** Hvor mange reir det er her. Følger hvor mange monstre stedet har. */
+    trykkVed = (x: number, z: number) => {
+        const i = naermesteSted(x, z);
+        return i ? klem(0.25 + this.w.m[i] / 4.6, 0.35, 2.4) : 0.7;
+    };
+    private utsikt = 0;
+    /* ---------- tida ---------- */
+    steg(dt: number) {
+        const s = this.s;
+        // Sammen med andre er det tjeneren som lar dagene gå.
+        if (!s.nett) this.samlet += (dt / DOGN) * TEMPO;
+        if (s.hule) return this.gaaFram();
+        const j = s.jeg;
+        s.himmel.iHus =
+            this.teiger.naere.some(
+                (t) => Math.max(Math.abs(t.x - j.x), Math.abs(t.z - j.z)) < 18
+            ) && (s.hoyder.stotte(j.x, j.z, j.y + 24) ?? -99) > j.y + 2.3;
+        this.steder.liv.steg(dt, j, s.himmel.klokke);
+        this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
+        this.leirvakt();
+        this.klosser.steg(dt);
+        s.bygging.steg(dt);
+        if ((this.vent -= dt) > 0) return;
+        this.vent = 0.5;
+        this.les();
+        this.sekkraad();
+        this.gaaFram();
+        const nytt = this.kart.avslor(j.x, j.z, j.y);
+        if (nytt) {
+            gjor(s.sp, 'ruter', nytt);
+            s.sp.kart = this.kart.tekst();
+            // Å klatre høyt lønner seg: herfra ser du nye deler av landet.
+            this.utsikt += nytt;
+            if (s.kropp.modus === 'gaa') {
+                if (this.utsikt >= 60 && j.y > 45 && s.sp.gjort.vinge) {
+                    lyd('fro');
+                    s.tavle.si('For en utsikt! Kartet ditt ble større.', 'god');
+                }
+                this.utsikt = 0;
+            }
+        }
+        let endret = this.steder.oppdater(j.x, j.z, this.w);
+        if (endret) s.hoyder.sett('sted', this.steder.former);
+        if (this.visTeiger()) endret = true;
+        if (endret) s.nyeVegger();
+        this.sjekkSkjote();
+    }
+    /** Lar verden gå videre, og forteller det som skjedde. */
+    gaaFram(minst = 0.004) {
+        if (this.samlet < minst) return;
+        const w = this.w,
+            siste = w.nyheter.at(-1),
+            dt = this.samlet;
+        this.samlet = 0;
+        stegVerden(w, dt, FOLK);
+        if (this.s.sp.teig) besokTeig(this.s.sp.teig, w, dt);
+        const k = siste ? w.nyheter.indexOf(siste) + 1 : 0;
+        for (const n of w.nyheter.slice(k)) this.fortell(n);
+    }
+    /** Eleven har vært borte. Verden har gått videre, men ikke lenger enn tre dager. */
+    varBorte(dager: number) {
+        for (let d = Math.min(3, dager); d > 0; d -= 1 / 12) {
+            const n = Math.min(d, 1 / 12);
+            stegVerden(this.w, n, FOLK);
+            if (this.s.sp.teig) besokTeig(this.s.sp.teig, this.w, n);
+        }
+    }
+    private uleste: Nyhet[] = [];
+    private sistLest = -9;
+    private fortell(n: Nyhet) {
+        // Nyheter sier ingenting til den som ikke har handlet ennå.
+        const g = this.s.sp.gjort;
+        if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
+        this.uleste = [...this.uleste, n].slice(-2);
+    }
+    /** Nyheter venter til eleven har tid til å lese dem. */
+    private les() {
+        const { s } = this,
+            n = this.uleste[0];
+        if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
+        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        this.uleste.shift();
+        this.sistLest = s.naa;
+        s.tavle.si(n.tekst, 'nyhet');
+        if (n.slag === 'stengt') lyd('lur', 0.35);
+    }
+    /** Første gang du har råd til en større sekk, får du vite det. */
+    private sekkraad() {
+        const { s } = this,
+            q = raadTilSekk(s.sp.sekk, s.sp.penger);
+        if (!q || (s.sp.gjort.sekkraad ?? 0) >= q.plasser || s.tavle.s.vindu || s.bygging.valgt)
+            return;
+        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        s.sp.gjort.sekkraad = q.plasser;
+        s.tavle.si(`Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget.`, 'nyhet');
+        lyd('mynt');
+    }
+    /** Verden slik tjeneren sier at den er. */
+    nyVerden(w: Verden) {
+        const sett = new Set(this.w.nyheter.map((n) => n.tekst));
+        Object.assign(this.w, w);
+        for (const n of w.nyheter) if (!sett.has(n.tekst)) this.fortell(n);
+        this.vent = 0;
+        this.s.tavle.endret();
+    }
+    /* ---------- leirene ---------- */
+    private leirvakt() {
+        const s = this.s,
+            w = this.w,
+            j = s.jeg,
+            L = this.leir;
+        if (L) {
+            const p = STED[L.i],
+                d = Math.hypot(p.x - j.x, p.z - j.z),
+                bo = `L${L.i}`,
+                kryp = s.fiender.liste.filter((k) => k.bo === bo);
+            if (!w.stengt[L.i] || d > 150) {
+                if (!s.nett?.styrt) s.fiender.fjern(kryp);
+                this.leir = null;
+                this.krever = null;
+                s.tavle.sett({ sjef: null });
+                // Er vi flere, sier tjeneren fra når den siste er slått.
+                if (!w.stengt[L.i] && this.felles && d < 70) this.vant(L.i);
+                return;
+            }
+            if (this.krever && this.krever.til < s.naa) this.krev(L.i);
+            if (!kryp.length && w.leir[L.i] > 0 && !this.krever && !s.nett?.styrt && s.nede <= 0)
+                this.fyllLeir(L.i);
+            const igjen = kryp.length
+                ? kryp.filter((k) => k.t !== 'dod' && k.liv > 0).length
+                : Math.round(w.leir[L.i] * L.av);
+            s.tavle.sett({
+                sjef: d < 62 ? { navn: `Leiren ved ${p.navn}`, liv: igjen, maks: L.av } : null,
+            });
+            return;
+        }
+        const i = this.steder.i;
+        if (
+            i > 0 &&
+            w.stengt[i] &&
+            s.nede <= 0 &&
+            Math.hypot(STED[i].x - j.x, STED[i].z - j.z) < 95
+        ) {
+            this.leir = { i, av: leirstorrelse(i) };
+            if (!s.nett?.styrt && !s.fiender.liste.some((k) => k.bo === `L${i}`)) this.fyllLeir(i);
+        }
+    }
+    private fyllLeir(i: number) {
+        for (const k of lagLeir(i, this.w.leir[i])) this.s.fiender.legg(k);
+    }
+    /** Du slo den siste alene. Si fra til tjeneren til den svarer. */
+    private krever: { til: number } | null = null;
+    private krev(i: number) {
+        this.krever = { til: this.s.naa + 4.2 };
+        this.s.nett?.si(['leir', i, 0], true);
+    }
+    /** Spiller du sammen med andre akkurat nå? */
+    private get felles() {
+        return !!this.s.nett?.oppe;
+    }
+    private vant(i: number) {
+        const s = this.s,
+            p = STED[i],
+            lonn = leirlonn(i);
+        this.leir = null;
+        if (!this.felles) taTilbake(this.w, i, 'Du');
+        gjor(s.sp, 'tattsted');
+        s.tavle.sett({ sjef: null });
+        s.tavle.nyttSted(
+            `${p.navn} er fri`,
+            `Veien er åpen igjen, takket være ${s.nett?.naer ? 'dere' : 'deg'}`
+        );
+        lyd('seier');
+        s.kamera.stot(0.3);
+        const y = gulv(p.x, p.z);
+        for (let k = 0; k < 6; k++)
+            s.effekter.sprut(
+                p.x + Math.sin(k) * 6,
+                y + 1 + k * 0.6,
+                p.z + Math.cos(k) * 6,
+                22,
+                ['#ffcf4a', '#8fe0ff', '#ff8a3c', '#ffffff', '#9fdc7a'],
+                { fart: 7, opp: 10, s: 0.24, liv: 1.9, glo: true }
+            );
+        s.faPenger(lonn, p.x, y + 2, p.z);
+        s.slippTing('gullskaal', 1, p.x, y + 1.5, p.z);
+        s.gaXp('slaas', 60 + LAND[p.land as Land].niva * 8);
+        this.vent = 0;
+        this.sjekkOppdrag();
+        s.lagre?.();
+    }
+    drepte(k: Kryp) {
+        const { nett, hule, fiender } = this.s,
+            w = this.w;
+        // Er vi flere her, holder tjeneren regnskapet.
+        if (!hule && !nett?.styrt) {
+            const i = naermesteSted(k.x, k.z),
+                n = k.styrke * (k.dyr === 'troll' ? 2.5 : 1);
+            jaktVed(w, i, n);
+            nett?.si(['jakt', i, +n.toFixed(1)]);
+            const L = this.leir;
+            if (L && k.bo === `L${L.i}`) {
+                const igjen = fiender.liste.filter(
+                    (q) => q !== k && q.bo === k.bo && q.t !== 'dod' && q.liv > 0
+                ).length;
+                w.leir[L.i] = igjen / L.av;
+                if (igjen) nett?.si(['leir', L.i, igjen / L.av], true);
+                else if (this.felles) this.krev(L.i);
+                else this.vant(L.i);
+            }
+        }
+        this.sjekkOppdrag();
+    }
+    /* ---------- prisene ---------- */
+    pris(t: Tingen) {
+        return prisPaa(this.w, t);
+    }
+    solgte(t: Tingen, n: number) {
+        const g = DRIVER[t];
+        if (!g) return;
+        solgtTil(this.w, g, n);
+        this.s.nett?.si(['solgt', g, n]);
+    }
+    /* ---------- oppdragene ---------- */
+    oppdrag() {
+        const sp = this.s.sp;
+        return oppdragene(this.w, niva(sp, 'slaas')).filter((o) => !sp.gjort[`opp:${o.id}`]);
+    }
+    taOppdrag(o: Oppdrag | null) {
+        const sp = this.s.sp;
+        sp.oppdrag = o && { o, fra: o.slag === 'jakt' ? (sp.gjort.drept ?? 0) : 0 };
+        lyd(o ? 'mynt' : 'klikk');
+        this.s.tavle.endret();
+    }
+    /** Hvor langt du er kommet i oppdraget. */
+    framdrift() {
+        const sp = this.s.sp,
+            a = sp.oppdrag;
+        if (!a) return 0;
+        if (a.o.slag === 'lever') return Math.min(a.o.n, antall(sp.sekk, a.o.ting!));
+        if (a.o.slag === 'jakt') return Math.min(a.o.n, (sp.gjort.drept ?? 0) - a.fra);
+        return this.w.stengt[a.o.sted!] ? 0 : 1;
+    }
+    sjekkOppdrag() {
+        const a = this.s.sp.oppdrag;
+        if (a && a.o.slag !== 'lever' && this.framdrift() >= a.o.n) this.ferdigOppdrag(a.o);
+    }
+    lever(o: Oppdrag) {
+        if (!ta(this.s.sp.sekk, o.ting!, o.n)) return lyd('nei');
+        this.solgte(o.ting!, o.n);
+        this.ferdigOppdrag(o);
+    }
+    private ferdigOppdrag(o: Oppdrag) {
+        const s = this.s,
+            j = s.jeg;
+        s.sp.gjort[`opp:${o.id}`] = 1;
+        gjor(s.sp, 'oppdrag');
+        if (s.sp.oppdrag?.o.id === o.id) s.sp.oppdrag = null;
+        s.faPenger(o.lonn, j.x, j.y + 1.5, j.z);
+        s.tavle.si(`Oppdraget er ferdig. Du fikk ${o.lonn} kobber.`, 'god');
+        lyd('niva', 0.6);
+    }
+    /** Punktet kompasset peker på når de første målene er gjort. */
+    peiling() {
+        if (this.merke) return this.merke;
+        const o = this.s.sp.oppdrag?.o;
+        return o?.sted ? STED[o.sted] : null;
+    }
+    /* ---------- kartet ---------- */
+    get usolgt() {
+        return (this.s.sp.gjort.ruter ?? 0) - (this.s.sp.gjort.rutersolgt ?? 0);
+    }
+    get kartlonn() {
+        return Math.floor(this.usolgt / 10);
+    }
+    selgKart() {
+        const sp = this.s.sp,
+            n = this.kartlonn;
+        if (!n) return lyd('nei');
+        sp.gjort.rutersolgt = (sp.gjort.rutersolgt ?? 0) + n * 10;
+        sp.penger += n;
+        this.s.gaXp('klatre', n * 2);
+        lyd('mynt');
+        this.s.tavle.endret();
+    }
+    /* ---------- skyss ---------- */
+    skyss() {
+        const j = this.s.jeg,
+            v = veiene(this.w),
+            byen = Math.hypot(j.x, j.z) < BYRADIUS + 10,
+            fylt = this.s.sp.sekk.filter((p) => p).length;
+        const steder = STED.filter(
+            (q) =>
+                (q.i
+                    ? this.w.hus[q.i] >= 2 &&
+                      !this.w.stengt[q.i] &&
+                      this.s.sp.steder.includes(q.i) &&
+                      !!v[q.i]
+                    : !byen) && Math.hypot(q.x - j.x, q.z - j.z) > 120
+        ).map((q) => ({ i: q.i, navn: q.navn, x: q.x, z: q.z }));
+        // Kusken kjører deg også nesten fram til en kjempe du leter etter, eller har slått før.
+        const maal = naaMaal(this.s.sp)?.sted;
+        for (const h of HULER)
+            if (h.sjef && (h.id === maal || this.s.sp.gjort[`kjempe:${h.id}`]))
+                steder.push({ i: -1, navn: h.navn, x: h.x, z: h.z });
+        return steder.map((q) => ({
+            ...q,
+            pris:
+                Math.max(2, Math.round(Math.hypot(q.x - j.x, q.z - j.z) / 450)) +
+                Math.ceil(fylt / 2),
+        }));
+    }
+    reis({ i, navn, x, z, pris }: ReturnType<Samfunn['skyss']>[number]) {
+        const s = this.s;
+        if (s.sp.penger < pris) return lyd('nei');
+        s.sp.penger -= pris;
+        s.vindu(null);
+        s.fiender.tom();
+        if (i < 0) {
+            // Vogna stopper et stykke unna, med hula rett foran deg.
+            const h = HULER.find((q) => q.navn === navn)!;
+            s.flyttTil(x + Math.sin(h.r) * 34, z + Math.cos(h.r) * 34, h.r + Math.PI);
+        } else {
+            const a = i ? 0.9 : Math.PI;
+            s.flyttTil(x + Math.sin(a) * (i ? 13 : 0), z + (i ? Math.cos(a) * 13 : 15), Math.PI);
+        }
+        s.varm();
+        this.vent = 0;
+        lyd('rull');
+        s.tavle.nyttSted(navn, 'Skyssen er framme');
+    }
+    /* ---------- teigen ---------- */
+    kjopSkjote() {
+        const sp = this.s.sp;
+        if (sp.penger < SKJOTEPRIS || sp.skjote || sp.teig) return lyd('nei');
+        sp.penger -= SKJOTEPRIS;
+        sp.skjote = true;
+        gjor(sp, 'skjote');
+        lyd('niva');
+        this.s.vindu(null);
+        this.s.tavle.nyttSted('Skjøtet er ditt', 'Finn et sted du liker, og sett ned teigen');
+    }
+    /** Mens du har et skjøte i lomma, viser bakken om teigen kan ligge der du står. */
+    private sjekkSkjote() {
+        const s = this.s,
+            j = s.jeg;
+        if (!s.sp.skjote || Math.hypot(j.x, j.z) < BYRADIUS + 12) {
+            if (this.tips || this.kanSettes) this.teiger.kant(null);
+            this.tips = '';
+            this.kanSettes = false;
+        } else {
+            const p = { x: Math.round(j.x), z: Math.round(j.z) };
+            this.tips = hvorforIkke(p.x, p.z, this.alleTeiger);
+            this.kanSettes = !this.tips;
+            this.teiger.kant(p, this.kanSettes);
+        }
+        s.tavle.sett({ tips: this.tips && `Teigen: ${this.tips}` });
+    }
+    private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
+    /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
+    ledig() {
+        if (this.kanSettes) return null;
+        const { x, z } = this.s.jeg,
+            m = this.letesist;
+        if (Math.hypot(m.x - x, m.z - z) < 9 && m.n === this.alleTeiger.length) return m.p;
+        this.letesist = { x, z, n: this.alleTeiger.length, p: null };
+        for (let d = 10; d < 500 && !this.letesist.p; d += 9)
+            for (let a = 0; a < 6.28; a += 9 / d) {
+                const X = Math.round(x + Math.sin(a) * d),
+                    Z = Math.round(z + Math.cos(a) * d);
+                if (Math.hypot(X, Z) < BYRADIUS + 16) continue;
+                // Litt plass til alle kanter, så du treffer selv om du ikke går helt fram til pila.
+                if (
+                    [
+                        [0, 0],
+                        [3, 0],
+                        [-3, 0],
+                        [0, 3],
+                        [0, -3],
+                    ].some(([u, v]) => hvorforIkke(X + u, Z + v, this.alleTeiger))
+                )
+                    continue;
+                this.letesist.p = { x: X, z: Z };
+                break;
+            }
+        return this.letesist.p;
+    }
+    /** Tjeneren har noe nytt om teigen din. */
+    minTeig(t: Teig) {
+        const g = this.s.sp.teig;
+        if (!g) return this.flyttInn(t);
+        const { kasse, kjent, besok, hvem, pris } = t;
+        Object.assign(g, { kasse, kjent, besok, hvem, pris });
+        this.s.tavle.endret();
+    }
+    private ryddet = new Map<string, string>();
+    private gulvene = new Map<string, { t: Teig; r: Set<string> }>();
+    /** Ligger det et gulv her? Da skal det ikke vokse gress. */
+    paaGulv = (x: number, z: number) => {
+        for (const { t, r } of this.gulvene.values()) {
+            if (Math.abs(x - t.x) > TEIGSIDE / 2 || Math.abs(z - t.z) > TEIGSIDE / 2) continue;
+            if (r.has(`${Math.floor((x - x0(t)) / RUTE)},${Math.floor((z - z0(t)) / RUTE)}`))
+                return true;
+        }
+        return false;
+    };
+    nyteiger() {
+        this.vent = 0;
+    }
+    visTeiger() {
+        const { x, z } = this.s.jeg,
+            { hoyder, natur } = this.s,
+            ting = this.teiger.vis(this.alleTeiger, x, z),
+            hus = this.klosser.vis(
+                this.teiger.naere.filter((t) => Math.hypot(t.x - x, t.z - z) < 460),
+                x,
+                z
+            );
+        if (!ting && !hus) return false;
+        const her = new Set<string>();
+        for (const t of this.teiger.naere) {
+            const navn = `teig:${t.x},${t.z}`,
+                l = this.klosser.klosser(t),
+                f = formene(t, l);
+            her.add(navn);
+            hoyder.sett(navn, {
+                flater: f.flater,
+                vegger: [...f.vegger!, ...this.teiger.former(t)],
+            });
+            // Trær og gress skal ikke vokse inn i husene.
+            const n = `${t.klosser ?? ''}|${t.bygg.length}`;
+            if (this.ryddet.get(navn) === n) continue;
+            this.ryddet.set(navn, n);
+            const q = skiltet(t);
+            natur.rydd(q.x, q.z, 1.6);
+            // Midt på teigen er det åpent, så det er plass til et hus med en gang.
+            natur.rydd(t.x, t.z, 6.5);
+            for (const b of t.bygg) natur.rydd(b.x, b.z, Math.max(BYGG[b.t].l, BYGG[b.t].b) / 2);
+            const gulvene = new Set<string>();
+            for (const k of l) {
+                const p = plass(t, k);
+                if (KLOSS[k.t].sort === 'rute') gulvene.add(`${k.i},${k.j}`);
+                natur.rydd(p.x, p.z, 2);
+            }
+            this.gulvene.set(navn, { t, r: gulvene });
+            // Fri vei fram til porten.
+            if ('fast' in t) natur.rydd(t.x, t.z + TEIGSIDE / 2 + 6, 7);
+            natur.glemGress(t.x, t.z, TEIGSIDE);
+        }
+        for (const n of this.gulvene.keys())
+            if (!her.has(n)) {
+                this.gulvene.delete(n);
+                this.ryddet.delete(n);
+                hoyder.sett(n, null);
+            }
+        return true;
+    }
+    /** Hammeren mens du er et annet sted enn hjemme. */
+    vilBygge() {
+        const { s } = this,
+            t = s.sp.teig;
+        if (t) {
+            this.merke = { x: t.x, z: t.z };
+            lyd('klikk');
+            return s.tavle.si('Du bygger hjemme. Følg pila dit.');
+        }
+        if (this.kanSettes) return this.slaNed();
+        lyd('nei');
+        s.tavle.si(this.tips || 'Gå litt lenger ut fra byen først.', 'varsel');
+    }
+    private slaNed() {
+        const en = (l: string[]) => l[Math.floor(Math.random() * l.length)];
+        this.settTeig(en(TEIGNAVN_A) + en(TEIGNAVN_B));
+    }
+    settTeig(navn: string) {
+        const s = this.s,
+            x = Math.round(s.jeg.x),
+            z = Math.round(s.jeg.z);
+        if (!s.sp.skjote || hvorforIkke(x, z, this.alleTeiger)) return lyd('nei');
+        if (!s.nett) return this.flyttInn(nyTeig(x, z, navn));
+        s.vindu(null);
+        if (!this.felles) return s.tavle.si('Vent til du er sammen med de andre igjen.', 'varsel');
+        s.nett.lagre();
+        s.nett.si(['teig', x, z, navn], true);
+    }
+    private flyttInn(t: Teig) {
+        const s = this.s;
+        s.sp.skjote = false;
+        s.sp.teig = t;
+        gjor(s.sp, 'teig');
+        this.teiger.kant(null);
+        this.kanSettes = false;
+        s.vindu(null);
+        lyd('seier');
+        s.kamera.stot(0.15);
+        const q = skiltet(t);
+        s.natur.rydd(q.x, q.z, 1.6);
+        for (let k = 0; k < 4; k++)
+            s.effekter.sprut(
+                q.x,
+                gulv(q.x, q.z) + 1 + k * 0.4,
+                q.z,
+                16,
+                ['#ffcf4a', '#9fdc7a', '#ffffff'],
+                { fart: 5, opp: 8, s: 0.18, liv: 1.4, glo: true }
+            );
+        s.tavle.nyttSted(t.navn, 'Her bor du nå');
+        this.vent = 0;
+        s.lagre?.();
+        // Rett over i byggingen, så eleven ser hva teigen er til.
+        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn('gulv'), 1300);
+    }
+    settHvem(hvem: Hvem, pris?: number) {
+        const t = this.s.sp.teig;
+        if (!t) return;
+        t.hvem = hvem;
+        if (pris) t.pris = klem(pris, 1, 9);
+        this.s.nett?.si(['hvem', hvem, t.pris], true);
+        lyd('klikk');
+        this.s.tavle.endret();
+    }
+    tomKassa() {
+        const s = this.s,
+            t = s.sp.teig,
+            n = Math.floor(t?.kasse ?? 0);
+        if (!t || !n) return lyd('nei');
+        if (s.nett) return s.nett.si(['kasse'], true);
+        t.kasse -= n;
+        s.faPenger(n, s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
+    }
+    /** Hjemme, hvis du falt nærmere teigen enn byen. */
+    vaknested(x: number, z: number) {
+        const t = this.s.sp.teig;
+        if (!t || !harHjem(t) || Math.hypot(t.x - x, t.z - z) > Math.hypot(x, z)) return null;
+        const h = t.bygg.find((b) => ['seng', 'telt', 'hytte', 'hus'].includes(b.t))!,
+            d = h.t === 'seng' ? 0 : BYGG[h.t].b / 2 + 1.4;
+        return { x: h.x + Math.sin(h.r) * d, z: h.z + Math.cos(h.r) * d, r: h.r, y: h.y };
+    }
+    /* ---------- det du kan gjøre der du står ---------- */
+    bruk(): Bruk {
+        const s = this.s,
+            j = s.jeg;
+        if (s.bygging.valgt) return null;
+        for (const q of this.teiger.soner) {
+            if (q.slag !== 'teig' || Math.hypot(q.x - j.x, q.z - j.z) > q.r) continue;
+            const min = q.teig === s.sp.teig;
+            if (q.nr === undefined)
+                return {
+                    tekst: `Se på ${q.teig.navn}`,
+                    gjor: () => {
+                        this.nabo = q.teig;
+                        s.vindu(min ? 'teig' : 'nabo');
+                    },
+                };
+            if (!min) continue;
+            const b = q.teig.bygg[q.nr];
+            if (this.w.dag - (b.tid ?? 0) < MODEN) continue;
+            return {
+                tekst: 'Høst urtene',
+                gjor: () => {
+                    b.tid = this.w.dag;
+                    for (let k = 0; k < (kan(s.sp, 'rikavling') ? 12 : 6); k++)
+                        s.slippTing('urt', 1, b.x, gulv(b.x, b.z) + 0.5, b.z);
+                    s.gaXp('dyrke', 30);
+                    lyd('plukk');
+                },
+            };
+        }
+        const kl = s.himmel.klokke,
+            sent = kl > 17.5 || kl < 5.5,
+            seng =
+                (sent || s.sp.liv < maksLiv(s.sp) || (s.sp.gjort.hvile ?? 0) < 60) &&
+                s.sp.teig?.bygg.some(
+                    (b) =>
+                        b.t === 'seng' &&
+                        Math.hypot(b.x - j.x, b.z - j.z) < 2.2 &&
+                        Math.abs((b.y ?? j.y) - j.y) < 1.5
+                );
+        if (seng)
+            return {
+                tekst: sent ? 'Sov' : 'Hvil deg',
+                gjor: () => {
+                    const tid = hviletid(kosen(s.sp.teig!));
+                    s.sov(
+                        sent ? 6.6 : kl,
+                        sent ? 'God morgen' : 'Uthvilt',
+                        `Du lærer fortere i ${tid / 60} minutter`,
+                        tid
+                    );
+                },
+            };
+        if (this.kanSettes) return { tekst: 'Bo her', gjor: () => this.slaNed() };
+        return null;
+    }
+    tegn() {
+        this.steder.tegn(this.w, this.s.kamera.c);
+        this.steder.liv.tegn(this.s.folk, this.s.himmel.klokke);
+        this.teiger.tegn(this.w.dag);
+        this.reisende.tegn(this.s.folk);
+    }
+    dispose() {
+        this.steder.dispose();
+        this.teiger.dispose();
+        this.klosser.dispose();
+        this.reisende.dispose();
+    }
+}
+/** En verden for den som spiller alene. */
+export const egenVerden = () => startVerden(Math.floor(Math.random() * 1e6) + 1, FOLK);

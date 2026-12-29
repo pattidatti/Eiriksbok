@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { CornerUpLeft, Play, Square } from 'lucide-react';
-import { followTimeline, gridPlays, record, toggle } from './actions';
+import { CornerUpLeft, Magnet, Play, Square } from 'lucide-react';
+import { capture, followTimeline, gridPlays, record, toggle } from './actions';
+import { Blink } from './Blink';
 import { usePlayhead, write } from './hooks';
 import { clamp, MAX_BPM, MIN_BPM, setTempo, type Project } from './model';
 import { IconButton } from './parts';
@@ -14,8 +15,11 @@ export function PlayButton() {
         <IconButton
             label={stopped ? 'Spill (mellomrom)' : 'Stopp (mellomrom)'}
             onClick={() => toggle()}
-            className="size-10! bg-blekk text-white pointer-coarse:size-11!"
+            className="relative size-10! bg-blekk text-white pointer-coarse:size-11!"
         >
+            {!stopped && (
+                <Blink share={0.25} className="inset-0 rounded-full ring-4 ring-aksent/50" />
+            )}
             {stopped ? (
                 <Play className="size-5 fill-current" />
             ) : (
@@ -46,6 +50,42 @@ export function RecordButton() {
         >
             <span className="size-4 rounded-full bg-current" />
         </IconButton>
+    );
+}
+
+/** Tar vare på det eleven nettopp gjorde. Lyser når det er noe å fange. */
+export function CatchButton() {
+    const ready = useStudio((s) => s.canCatch && s.mode !== 'opptak' && s.mode !== 'teller');
+    return (
+        <IconButton
+            label="Fang: ta vare på det du nettopp spilte eller skrudde på (N)"
+            onClick={capture}
+            className={
+                ready
+                    ? 'bg-gul text-blekk hover:brightness-95'
+                    : 'bg-pille text-dempet hover:bg-valgt'
+            }
+        >
+            <Magnet
+                className={`size-5 transition-transform duration-200 ${ready ? 'motion-safe:scale-110' : ''}`}
+            />
+        </IconButton>
+    );
+}
+
+/** Vises først når eleven har spilt noe. */
+export function CatchThis() {
+    const ready = useStudio((s) => s.canCatch);
+    if (!ready) return null;
+    return (
+        <button
+            type="button"
+            onClick={capture}
+            title="Gjør det du nettopp spilte, om til et klipp (N)"
+            className="pressable focus-ring inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-gul px-3.5 text-under font-bold whitespace-nowrap text-blekk pointer-coarse:h-11 starting:scale-75"
+        >
+            <Magnet className="size-4" /> Fang det
+        </button>
     );
 }
 

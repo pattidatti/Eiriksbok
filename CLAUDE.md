@@ -233,6 +233,7 @@ The app uses a manifest-driven routing system:
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
 /oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
 /oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
+/oving/taakelandet              Tåkelandet - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
@@ -705,7 +706,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/prisme-nivaer.mjs` | Det samme for de ferdige lydene i Prisme-synthen (`prisme/levels.ts`) |
 | `scripts/nettverk-storbyer.mts` | Legger ut tomter og byggverk i de 18 byene i Kjøpmannen etter oppskriftene i `src/games/nettverk/verden/storbyer.ts` (`npx tsx`). Porten til reglene er `scripts/nettverk-verden-sim.mts` |
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
-| `scripts/spill-lyd/` | Innspilt musikk og effekter til Kjøpmannen (`kjopmannen_musikk.py`, `lag.py`) og Feltherren (`feltherren.py`). Hvert spill har ett tema i mange drakter, delt i biter og lag som `src/lib/spillyd/` setter sammen mens eleven spiller. Nye spill med musikk bruker den samme motoren: se `src/features/feltherren/lyd.ts` (oppsett) og `stemning.ts` (hva som spilles når) |
+| `scripts/spill-lyd/` | Innspilt musikk og effekter til Kjøpmannen (`kjopmannen_musikk.py`, `lag.py`) og Feltherren (`feltherren.py`), og musikk, effekter og lyden av landet i Tåkelandet (`taakelandet.py`, `taakelandet_lyder.py`). Hvert spill har ett tema i mange drakter, delt i biter og lag som `src/lib/spillyd/` setter sammen mens eleven spiller. Nye spill med musikk bruker den samme motoren: se `src/features/feltherren/lyd.ts` (oppsett) og `stemning.ts` (hva som spilles når) |
 | `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
 | `scripts/fetch_feedback.cjs` | Exports Firebase feedback data |
 | `scripts/update-learning-paths.cjs` | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene |

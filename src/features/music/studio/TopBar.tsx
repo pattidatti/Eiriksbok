@@ -19,8 +19,8 @@ import { IconButton, Picker } from './parts';
 import { switchView, toggleKeys } from './shortcuts';
 import { edit, redo, set, undo, useStudio } from './store';
 import { useScale } from './size';
-import { SizeButton } from './SizeButton';
-import { LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
+import { LookButton } from './LookPanel';
+import { CatchButton, LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
 function onResize(changed: () => void) {
     window.addEventListener('resize', changed);
@@ -102,13 +102,14 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
             </div>
 
             <span className="mx-auto" />
-            {roomy && (
+            {width >= 1440 && (
                 <IconButton label="Til starten (Home)" onClick={() => seek(0)}>
                     <SkipBack className="size-4 fill-current" />
                 </IconButton>
             )}
             <PlayButton />
             <RecordButton />
+            <CatchButton />
             <LiveButton />
             <Place className="w-14" />
             {view === 'tid' ? (
@@ -158,7 +159,7 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
                     <Spline className={icon} />
                 </IconButton>
             )}
-            <SizeButton />
+            <LookButton />
             <IconButton label="Hjelp og snarveier (?)" onClick={onHelp}>
                 <CircleHelp className={icon} />
             </IconButton>

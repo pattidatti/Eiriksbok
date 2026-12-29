@@ -86,6 +86,7 @@ export const routeFactories: Record<string, PageFactory> = {
     MicroGamePreviewPage: () => import('./pages/MicroGamePreviewPage').then(module => ({ default: module.MicroGamePreviewPage })),
     ArkadePage: () => import('./pages/ArkadePage').then(module => ({ default: module.ArkadePage })),
     Pengeliv: () => import('./features/okonomi/PengelivPage').then(module => ({ default: module.PengelivPage })),
+    TaakelandetPage: () => import('./features/taakelandet/TaakelandetPage').then(module => ({ default: module.TaakelandetPage })),
     FeltherrenPage: () => import('./features/feltherren/FeltherrenPage').then(module => ({ default: module.FeltherrenPage })),
     FilmPage: () => import('./features/film/FilmPage').then(module => ({ default: module.FilmPage })),
     FilmerPage: () => import('./pages/FilmerPage').then(module => ({ default: module.FilmerPage })),

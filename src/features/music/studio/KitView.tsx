@@ -87,7 +87,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                         type="button"
                         onClick={run}
                         title={title}
-                        className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-blekk px-2.5 text-[max(13px,0.8125rem)] font-bold whitespace-nowrap text-white pointer-coarse:h-9"
+                        className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-blekk px-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold whitespace-nowrap text-white pointer-coarse:h-9"
                     >
                         <Icon className="size-3.5" />
                         {name}
@@ -111,7 +111,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                                 set({ pad: i });
                                 touch(track, i, 0.9);
                             }}
-                            className={`pressable focus-ring h-8 overflow-hidden rounded-lg px-1 text-[max(13px,0.8125rem)] leading-tight font-bold pointer-coarse:h-12 ${mobile ? '' : 'w-24'} ${
+                            className={`pressable focus-ring h-8 overflow-hidden rounded-lg px-1 text-[max(var(--minst,13px),0.8125rem)] leading-tight font-bold pointer-coarse:h-12 ${mobile ? '' : 'w-24'} ${
                                 i === drum
                                     ? 'bg-blekk text-white'
                                     : track.pads?.[i]
@@ -123,7 +123,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                         </button>
                     ))}
                 </div>
-                <div className={`flex flex-col gap-2 ${mobile ? '' : 'w-88'}`}>
+                <div className={`flex flex-col gap-2 ${mobile ? '' : 'w-102'}`}>
                     <div className="flex items-center gap-1">
                         <button
                             type="button"
@@ -186,7 +186,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                             </select>
                         )}
                     </div>
-                    <div className="flex items-start gap-1">
+                    <div className="flex flex-wrap items-start gap-1">
                         <Knob
                             label="Tone"
                             value={pad.tune}
@@ -223,7 +223,9 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                             show={sideText}
                             onChange={(pan) => setPad(track, drum, { pan }, 'side')}
                         />
-                        <div className="flex flex-1 flex-col items-end gap-1">
+                        <div
+                            className={`flex shrink-0 gap-1 ${mobile ? 'mt-1' : 'ml-auto flex-col items-stretch'}`}
+                        >
                             <SmallButton
                                 onClick={() => file.current?.click()}
                                 title="Bruk en lydfil på denne trommen"

@@ -1,44 +1,13 @@
 import { Drum, Mic, Piano } from 'lucide-react';
-import { findDevice } from './devices';
-import { patchOf, prismeOf } from './engine';
-import { longName, PRISME } from './prisme/spec';
+import { curveChoices } from './curveNames';
 import { trackMenu } from './menus';
 import { EffectButton, Meter, MuteSolo } from './Mixer';
 import { mapTrack, percent, TRACK_COLORS, type Track } from './model';
 import { useCompact } from './screen';
 import { edit, set, showPanel, useStudio } from './store';
 import { pressing, wasFinger } from './touch';
-import { fullName, SYNTH } from './synth';
 
 const ICONS = { drums: Drum, synth: Piano, audio: Mic };
-
-/** Alt på et spor som kan styres med en kurve. */
-const curveChoices = (track: Track) => [
-    { id: 'volum', name: 'Volum' },
-    { id: 'side', name: 'Side' },
-    ...(patchOf(track)
-        ? SYNTH.params
-              .filter((p) => !p.choices || p.id === 'fart')
-              .map((p) => ({ id: `synth.${p.id}`, name: `Synth: ${fullName(p)}` }))
-        : []),
-    ...(prismeOf(track)
-        ? PRISME.params
-              .filter((p) => !p.choices)
-              .map((p) => ({
-                  id: `prisme.${p.id}`,
-                  name: `Prisme: ${longName(p.id, prismeOf(track)!.macros)}`,
-              }))
-        : []),
-    ...track.devices.flatMap((device) => {
-        const spec = findDevice(device.type);
-        return spec?.group === 'Lyd'
-            ? spec.params.map((p) => ({
-                  id: `${device.id}.${p.id}`,
-                  name: `${spec.name}: ${p.name}`,
-              }))
-            : [];
-    }),
-];
 
 interface TrackHeaderProps {
     track: Track;
@@ -88,7 +57,7 @@ export function TrackHeader({ track, selected, low }: TrackHeaderProps) {
                         onChange={(e) =>
                             set((s) => ({ curveOf: { ...s.curveOf, [track.id]: e.target.value } }))
                         }
-                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[max(13px,0.8125rem)] font-bold text-blekk"
+                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk"
                     >
                         {curveChoices(track).map(({ id, name }) => (
                             <option key={id} value={id}>

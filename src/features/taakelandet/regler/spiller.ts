@@ -1,0 +1,169 @@
+// Eleven i spillet: det som lagres, og de første målene.
+
+import type { Teig } from './teig';
+import type { Oppdrag } from './verden';
+import {
+    livAv,
+    nivaFor,
+    nullXp,
+    tomSekk,
+    type Ferdighet,
+    type Sekk,
+    type Utstyr,
+    type Xp,
+} from './ting';
+
+/** `mistet` er sekken fra et fall. Resten er ting det ikke var plass til. */
+export type Haug = { x: number; z: number; hule: number; innhold: Sekk; mistet?: boolean };
+export type Spiller = {
+    v: 1;
+    navn: string;
+    /** Frøet som bestemmer klær og hår. */
+    utseende: number;
+    liv: number;
+    penger: number;
+    sekk: Sekk;
+    bank: Sekk;
+    xp: Xp;
+    utstyr: Utstyr;
+    /** Hvor mange ganger du har gjort noe. Målene og tavla leser dette. */
+    gjort: Record<string, number>;
+    /** Rutene på kartet du har sett, én bit per rute. */
+    kart: string;
+    /** Stedene du har vært på. */
+    steder: number[];
+    teig: Teig | null;
+    /** Oppdraget du har tatt fra tavla, og hvor langt du var da du tok det. */
+    oppdrag: { o: Oppdrag; fra: number } | null;
+    skjote: boolean;
+    /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
+    hauger?: Haug[];
+    x: number;
+    z: number;
+};
+export const nySpiller = (navn: string, utseende: number): Spiller => {
+    const s: Spiller = {
+        v: 1,
+        navn,
+        utseende,
+        liv: 0,
+        penger: 5,
+        sekk: tomSekk(),
+        bank: tomSekk(40),
+        xp: nullXp(),
+        utstyr: { vaapen: 0, oks: 0, hakke: 0, klaer: 0 },
+        gjort: {},
+        kart: '',
+        steder: [0],
+        teig: null,
+        oppdrag: null,
+        skjote: false,
+        // På Utkikken med byen foran seg, men ikke oppå hverandre når en hel klasse begynner samtidig.
+        x: 26 + ((utseende * 0.618) % 1) * 8 - 4,
+        z: 322 + ((utseende * 0.755) % 1) * 7,
+    };
+    s.liv = maksLiv(s);
+    return s;
+};
+export const niva = (s: Spiller, f: Ferdighet) => nivaFor(s.xp[f]);
+/** Hver hjertestein fra de hemmelige hulene gir deg litt mer å gå på. */
+export const HJERTELIV = 4;
+export const maksLiv = (s: Spiller) => livAv(niva(s, 'slaas')) + teller(s, 'hjerte:*') * HJERTELIV;
+/** Gir trening. Svarer med det nye nivået hvis du gikk opp. */
+export const tren = (s: Spiller, f: Ferdighet, xp: number) => {
+    const for_ = niva(s, f);
+    s.xp[f] += Math.max(1, Math.round(xp));
+    const na = niva(s, f);
+    return na > for_ ? na : 0;
+};
+export const gjor = (s: Spiller, hva: string, n = 1) => (s.gjort[hva] = (s.gjort[hva] ?? 0) + n);
+
+/** Hvor mange ganger eleven har gjort noe. «slag:*» teller alt som begynner med «slag:». */
+export const teller = (s: Spiller, hva: string) =>
+    hva.endsWith('*')
+        ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
+        : (s.gjort[hva] ?? 0);
+
+export type Sted =
+    | 'vingekiste'
+    | 'eng'
+    | 'tre'
+    | 'leire'
+    | 'vann'
+    | 'ovn'
+    | 'benk'
+    | 'smie'
+    | 'monster'
+    | 'grotte'
+    | 'ishall'
+    | 'glo'
+    | 'teig'
+    | 'tatt'
+    | 'rart'
+    | 'ledig';
+export type Maal = {
+    id: string;
+    tekst: string;
+    /** Navnet på bildet som viser hva det gjelder. */
+    ikon: string;
+    n: [string, number];
+    sted?: Sted;
+    ferdig: (s: Spiller) => boolean;
+};
+const til = (
+    id: string,
+    tekst: string,
+    ikon: string,
+    hva: string,
+    n: number,
+    sted?: Sted,
+    /** Andre ting som også viser at eleven er forbi dette. */
+    eller: string[] = []
+): Maal => ({
+    id,
+    tekst,
+    ikon,
+    n: [hva, n],
+    sted,
+    ferdig: (s) => teller(s, hva) >= n || eller.some((q) => s.gjort[q]),
+});
+/** De første målene. Verden viser fram hvert av dem: ei kiste, et tre, en hammer som lyser. */
+// prettier-ignore
+export const MAAL: Maal[] = [
+    til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste'),
+    til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng'),
+    til('skjote', 'Åpne kista på enga', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
+    til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
+    til('hogg', 'Hogg tre trær', 'oks0', 'hogd', 3, 'tre'),
+    til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),
+    til('seng', 'Lag deg ei seng', 'bygg:seng', 'bygd:seng', 1, 'teig'),
+    til('fisk', 'Fisk i elva', 'fisk', 'fisket', 1, 'vann'),
+    til('jakt', 'Slå vaktene og ta kista', 'bygg:kiste', 'leir', 1, 'monster'),
+    til('leire', 'Grav leire ved elva', 'leire', 'leire', 4, 'leire'),
+    til('krukke', 'Brenn krukker i ovnen i byen', 'krukke', 'lagd:krukke', 1, 'ovn'),
+    til('ild', 'Lag en ildkrukke', 'ild', 'lagd:ild', 1, 'benk'),
+    til('kast', 'Kast den på et monster', 'ild', 'kast', 1, 'monster'),
+    til('se', 'Finn tre rare steder', 'gullskaal', 'slag:*', 3, 'rart'),
+    til('hule', 'Gå ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
+    til('rom', 'Kom deg til det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),
+    // Fra sjuende rom tåler trollene mye mer. Da trenger eleven mer enn klubba.
+    til('sverd', 'Smi et kobbersverd i byen', 'vaapen1', 'lagd:sverd1', 1, 'smie', ['kjempe:dal']),
+    til('benk', 'Bygg en benk hjemme', 'bygg:arbeidsbenk', 'benkbygd', 1, 'teig'),
+    til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
+    til('borg', 'Bygg videre: en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
+    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'tatt'),
+    til('rim', 'Slå Rimkallen under Isen', 'iskrystall', 'kjempe:ishall', 1, 'ishall'),
+    til('glo', 'Slå Glokallen ved Krateret', 'varmestein', 'kjempe:glo', 1, 'glo'),
+    til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
+    til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15),
+];
+export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
+/** Gjør en gammel lagring klar for det som er nytt. */
+export const fornyMaal = (s: Spiller) => {
+    if (s.teig) s.gjort.teig ??= 1;
+    if (s.gjort.vinge || !(s.gjort.hogd || s.teig || s.skjote)) return;
+    // Begynte før glidevingen fantes: de henter den på Utkikken, som alle andre.
+    const ny = nySpiller(s.navn, s.utseende);
+    s.x = ny.x;
+    s.z = ny.z;
+};

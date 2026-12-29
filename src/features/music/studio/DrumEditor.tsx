@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Replace } from 'lucide-react';
+import { Replace, Wand2 } from 'lucide-react';
 import { touch } from './actions';
-import { placeIn, usePlayhead } from './hooks';
+import { repeatCurves } from './curves';
+import { placeIn, usePlayhead, useRoom } from './hooks';
 import { padName } from './kits';
-import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
+import { clamp, mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
 import { SmallButton } from './parts';
+import { ToolStrip } from './ToolStrip';
 import { DRUMS } from './sounds';
 import { useCompact } from './screen';
 import { useScale } from './size';
@@ -15,19 +17,59 @@ const STEP = 0.25;
 const WEAK = 0.45;
 const STRONG = 0.9;
 
+/** Det et trykk i en rute gjør. De tre siste går ett hakk videre for hvert trykk. */
+type Pen = 'slag' | 'svakt' | 'sjanse' | 'gjenta' | 'skyv';
+const PENS: { id: Pen; name: string; title: string }[] = [
+    { id: 'slag', name: 'Slag', title: 'Sett inn vanlige slag' },
+    { id: 'svakt', name: 'Svakt', title: 'Sett inn svake slag' },
+    {
+        id: 'sjanse',
+        name: 'Sjanse',
+        title: 'Slaget kommer bare noen ganger: 75, 50 eller 25 prosent',
+    },
+    { id: 'gjenta', name: 'Gjenta', title: 'Del slaget i to, tre, fire eller seks raske' },
+    { id: 'skyv', name: 'Skyv', title: 'Slaget kommer litt sent, mer sent eller litt tidlig' },
+];
+const CHANCES = [undefined, 0.75, 0.5, 0.25];
+const REPEATS = [undefined, 2, 3, 4, 6];
+const PUSHES = [0, 0.05, 0.1, -0.05];
+const HINTS: Record<Pen, string> = {
+    slag: 'Trykk i rutene. Dra for å fylle flere.',
+    svakt: 'Trykk i rutene. Dra for å fylle flere.',
+    sjanse: 'Trykk på et slag til det står så ofte du vil ha det.',
+    gjenta: 'Trykk på et slag for å dele det i flere.',
+    skyv: 'Trykk på et slag for å flytte det litt.',
+};
+const nextOf = <T,>(list: T[], now: T) => list[(list.indexOf(now) + 1) % list.length];
+const pushOf = (note: Note) => note.at - Math.round(note.at / STEP) * STEP;
+const nearest = (push: number) =>
+    PUSHES.reduce((a, b) => (Math.abs(b - push) < Math.abs(a - push) ? b : a));
+
+/** Ett hakk videre for det pennen styrer. */
+function turned(note: Note, pen: Pen): Partial<Note> {
+    if (pen === 'sjanse') return { chance: nextOf(CHANCES, note.chance) };
+    if (pen === 'gjenta') return { rep: nextOf(REPEATS, note.rep) };
+    const home = Math.round(note.at / STEP) * STEP;
+    return { at: Math.max(0, home + nextOf(PUSHES, nearest(pushOf(note)))) };
+}
+
 interface DrumEditorProps {
     clip: Clip;
     track: Track;
+    keyId: string;
 }
 
 const at = (note: Note, drum: number, step: number) =>
     note.pitch === drum && Math.round(note.at / STEP) === step;
 
-export function DrumEditor({ clip, track }: DrumEditorProps) {
+export function DrumEditor({ clip, track, keyId }: DrumEditorProps) {
     const compact = useCompact();
     const scale = useScale();
-    const [CELL, ROW, NAMES] = (compact ? [42, 42, 128] : [30, 24, 148]).map((v) => v * scale);
-    const [weak, setWeak] = useState(false);
+    const [least, ROW, NAMES] = (compact ? [42, 42, 128] : [30, 24, 148]).map((v) => v * scale);
+    const [pen, setPen] = useState<Pen>('slag');
+    const [tools, setTools] = useState(false);
+    const weak = pen === 'svakt';
+    const special = pen === 'sjanse' || pen === 'gjenta' || pen === 'skyv';
     const line = useRef<HTMLDivElement>(null);
     const scroller = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -39,6 +81,9 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [clip.id]);
     const steps = Math.max(1, Math.round(clip.src / STEP));
+    // Korte klipp får bredere ruter, så feltet er fullt.
+    const room = useRoom(scroller);
+    const CELL = clamp(Math.floor((room - NAMES - 24) / steps), least, least * 2);
 
     usePlayhead((beat) => {
         if (!line.current) return;
@@ -62,11 +107,53 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
         if (on) touch(track, drum, vel);
     };
 
+    /** Sjanse, gjentakelse og skyv. Drar eleven videre, får de andre slagene det samme. */
+    const change = (event: PointerEvent, drum: number, step: number, old?: Note) => {
+        const stroke = `slag${newId()}`;
+        const first = old ?? { id: newId(), at: step * STEP, len: STEP, pitch: drum, vel: STRONG };
+        const part = turned(first, pen);
+        const push = part.at === undefined ? 0 : part.at - step * STEP;
+        const seen = new Set<string>();
+        const put = (d: number, s: number) => {
+            if (seen.has(`${d}-${s}`)) return;
+            seen.add(`${d}-${s}`);
+            const mine = seen.size === 1;
+            edit(
+                (p) =>
+                    mapClip(p, clip.id, (c) => {
+                        const notes = mine && !old ? [...c.notes, first] : c.notes;
+                        return {
+                            ...c,
+                            notes: notes.map((n) => {
+                                if (!at(n, d, s)) return n;
+                                if (pen !== 'skyv') return { ...n, ...part };
+                                return { ...n, at: Math.max(0, s * STEP + push) };
+                            }),
+                        };
+                    }),
+                stroke
+            );
+        };
+        const move = (_: number, __: number, e: globalThis.PointerEvent) => {
+            const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-rute]');
+            const [d, s] = (cell?.getAttribute('data-rute') ?? '').split('-').map(Number);
+            if (cell) put(d, s);
+        };
+        grab(event, {
+            start: () => {
+                put(drum, step);
+                touch(track, drum, first.vel);
+            },
+            move,
+        });
+    };
+
     /** Ett trykk setter eller fjerner et slag. Dra for å fylle flere ruter. */
     const start = (event: PointerEvent, drum: number, step: number) => {
         if (event.button !== 0) return;
         if (event.pointerType === 'mouse') event.preventDefault();
         const old = clip.notes.find((n) => at(n, drum, step));
+        if (special) return change(event, drum, step, old);
         const same = old && Math.abs(old.vel - (weak ? WEAK : STRONG)) < 0.2;
         const on = !same;
         const stroke = `slag${newId()}`;
@@ -90,6 +177,7 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                 src: c.src * 2,
                 len: Math.max(c.len, c.src * 2),
                 notes: [...c.notes, ...again],
+                curves: repeatCurves(c.curves, c.src, c.src * 2),
             }))
         );
     };
@@ -115,13 +203,28 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
     };
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-1.5">
-                <SmallButton on={!weak} onClick={() => setWeak(false)}>
-                    Vanlig slag
-                </SmallButton>
-                <SmallButton on={weak} onClick={() => setWeak(true)}>
-                    Svakt slag
+                <div className="flex shrink-0 rounded-full bg-pille p-0.5">
+                    {PENS.map(({ id, name, title }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            title={title}
+                            aria-pressed={pen === id}
+                            onClick={() => setPen(id)}
+                            className={`focus-ring h-8 rounded-full px-3 text-under font-bold pointer-coarse:h-10 ${pen === id ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
+                        >
+                            {name}
+                        </button>
+                    ))}
+                </div>
+                <SmallButton
+                    on={tools}
+                    onClick={() => setTools(!tools)}
+                    title="Lag en rytme, eller gjør den mer levende"
+                >
+                    <Wand2 className="size-4" /> Verktøy
                 </SmallButton>
                 <SmallButton
                     disabled={clip.notes.length === 0}
@@ -140,11 +243,12 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                     Varier
                 </SmallButton>
                 <span className="text-under whitespace-nowrap text-dempet">
-                    {compact
+                    {compact && !special
                         ? 'Trykk i rutene. Hold inne og dra for å fylle flere.'
-                        : 'Trykk i rutene. Dra for å fylle flere.'}
+                        : HINTS[pen]}
                 </span>
             </div>
+            {tools && <ToolStrip clip={clip} keyId={keyId} drums onClose={() => setTools(false)} />}
             <div
                 ref={scroller}
                 className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-linje"
@@ -188,20 +292,50 @@ export function DrumEditor({ clip, track }: DrumEditorProps) {
                                             aria-pressed={Boolean(hit)}
                                             onPointerDown={(e) => start(e, drum, step)}
                                             onKeyDown={(e) => {
-                                                if (e.key === 'Enter') paint(drum, step, !hit, '');
+                                                if (e.key !== 'Enter') return;
+                                                if (special && hit) {
+                                                    const part = turned(hit, pen);
+                                                    edit((p) =>
+                                                        mapClip(p, clip.id, (c) => ({
+                                                            ...c,
+                                                            notes: c.notes.map((n) =>
+                                                                n.id === hit.id
+                                                                    ? { ...n, ...part }
+                                                                    : n
+                                                            ),
+                                                        }))
+                                                    );
+                                                } else paint(drum, step, !hit, '');
                                             }}
                                             className={`focus-ring shrink-0 p-0.5 ${step % 16 === 0 && step > 0 ? 'border-l-2 border-blekk' : ''}`}
                                             style={{ width: CELL }}
                                         >
                                             <span
-                                                className={`block h-full rounded-md ${
+                                                className={`grid h-full place-items-center overflow-hidden rounded-md text-[max(var(--minst,13px),0.8125rem)] leading-none font-bold text-blekk transition-transform duration-100 ${
                                                     hit
-                                                        ? `${TRACK_COLORS[track.color]} border-2 border-blekk ${hit.vel < 0.6 ? 'scale-75 opacity-70' : ''}`
+                                                        ? `${hit.chance === undefined ? TRACK_COLORS[track.color] : 'bg-side'} border-2 border-blekk ${hit.vel < 0.6 ? 'scale-75 opacity-70' : ''}`
                                                         : beat % 2 === 0
                                                           ? 'bg-pille'
                                                           : 'bg-slate-200'
                                                 }`}
-                                            />
+                                                style={
+                                                    hit && Math.abs(pushOf(hit)) > 0.01
+                                                        ? {
+                                                              translate: `${(pushOf(hit) / STEP) * CELL}px`,
+                                                          }
+                                                        : undefined
+                                                }
+                                            >
+                                                {hit &&
+                                                    [
+                                                        hit.chance !== undefined &&
+                                                            Math.round(hit.chance * 100),
+                                                        hit.chance === undefined &&
+                                                            hit.rep &&
+                                                            hit.rep > 1 &&
+                                                            `×${hit.rep}`,
+                                                    ].filter(Boolean)}
+                                            </span>
                                         </button>
                                     );
                                 })}

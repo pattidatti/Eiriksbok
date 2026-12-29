@@ -1,0 +1,165 @@
+// Tåkelandet (`/oving/taakelandet`): en stor, felles verden å utforske, bygge og slåss i.
+// Konseptet: docs/Design documents/mmo-konsept.md
+
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLayout } from '../../context/LayoutContext';
+import { Hud } from './hud';
+import {
+    hentBilde,
+    hentSpiller,
+    hentVerden,
+    lagreSpiller,
+    lagreVerden,
+    minNokkel,
+    erFlyttet,
+    nyeste,
+} from './lagring';
+import { Nett, kobleTil, type Kontakt } from './nett/nett';
+import { stoppLyd } from './lyd';
+import { fyllVedForsteTrykk, holdVaaken } from './telefon';
+import { nySpiller } from './regler/spiller';
+import { egenVerden } from './samfunn';
+import { ikoner } from './scene/ikoner';
+import { Spill } from './spill';
+import { Vinduer } from './vinduer';
+import './taakelandet.css';
+
+const beroring = () => matchMedia('(pointer: coarse)').matches;
+
+/** Skal vi spare på pynten? Nye telefoner klarer alt, men skolemaskiner med få kjerner gjør ikke det. */
+const svakMaskin = () => {
+    const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
+    if (valg?.has('hoy')) return false;
+    if (valg?.has('lav')) return true;
+    const husket = hentBilde();
+    if (husket) return husket === 'raskt';
+    const kjerner = navigator.hardwareConcurrency ?? 4,
+        minne = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
+    return kjerner <= 4 || minne < 4;
+};
+/** Adressen til tjeneren. Er den ikke satt, spiller du alene. */
+const tjeneren = () => {
+    const prove = import.meta.env.DEV && new URLSearchParams(location.search).get('tjener');
+    return prove || (import.meta.env.VITE_TAAKELANDET as string | undefined) || null;
+};
+/** Finner eleven og verden, hos tjeneren hvis den svarer. */
+const finnFram = async () => {
+    const adresse = tjeneren();
+    if (adresse) {
+        const url = `${adresse}?n=${encodeURIComponent(minNokkel())}`,
+            svar = await kobleTil(url),
+            kopi = hentSpiller('felles');
+        if (typeof svar !== 'string') {
+            const sp = nyeste(svar.start.s, kopi, hentSpiller(), erFlyttet());
+            return { sp, w: svar.start.w, hvor: 'felles' as const, nett: { ...svar, url } };
+        }
+        // Uten kontakt spiller du videre på kopien. Den sendes inn neste gang.
+        const w = hentVerden('felles')?.w;
+        if (kopi && w) return { sp: kopi, w, hvor: 'felles' as const, si: svar };
+        return { ...alene(), si: svar };
+    }
+    return alene();
+};
+const alene = () => {
+    const v = hentVerden();
+    return {
+        sp: hentSpiller() ?? nySpiller('Elev', Math.floor(Math.random() * 1e6)),
+        w: v?.w ?? egenVerden(),
+        timer: v?.timer,
+        hvor: 'alene' as const,
+    };
+};
+type Funn = Awaited<ReturnType<typeof finnFram>> & {
+    nett?: Kontakt & { url: string };
+    timer?: number;
+    si?: string;
+};
+
+export function TaakelandetPage() {
+    const { setHideHeader } = useLayout();
+    const lerret = useRef<HTMLCanvasElement>(null),
+        overlegg = useRef<HTMLDivElement>(null),
+        side = useRef<HTMLDivElement>(null);
+    const [spill, settSpill] = useState<{ s: Spill; ikon: Record<string, string> } | null>(null),
+        [feil, settFeil] = useState(false);
+    useEffect(() => {
+        setHideHeader(true);
+        return () => setHideHeader(false);
+    }, [setHideHeader]);
+    useEffect(() => {
+        const slipp = [holdVaaken(), fyllVedForsteTrykk(side.current!)];
+        return () => slipp.forEach((f) => f());
+    }, []);
+    useEffect(() => {
+        let s: Spill | null = null,
+            borte = false;
+        const lagre = () => {
+            s?.lagre?.();
+            s?.nett?.lagre();
+        };
+        const begynn = async () => {
+            // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
+            const [f] = await Promise.all([
+                finnFram() as Promise<Funn>,
+                new Promise((r) => setTimeout(r, 60)),
+            ]);
+            if (borte) return f.nett?.ws.close();
+            const svak = svakMaskin(),
+                { sp, w, hvor } = f;
+            try {
+                s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
+            } catch {
+                // Nettleseren har ikke 3D, eller den er slått av.
+                f.nett?.ws.close();
+                return settFeil(true);
+            }
+            s.beroring = beroring();
+            if (f.nett) {
+                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
+                s.nett.begynn(f.nett.ko);
+                s.varm();
+            }
+            // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
+            if (f.timer) s.samfunn.varBorte(f.timer / 8);
+            if (f.si) s.tavle.si(`${f.si} Du spiller alene.`, 'varsel');
+            s.lagre = () => {
+                lagreSpiller(sp, hvor);
+                lagreVerden(w, hvor);
+            };
+            if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
+            settSpill({ s, ikon: ikoner() });
+            if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
+            s.start();
+        };
+        void begynn();
+        window.addEventListener('pagehide', lagre);
+        return () => {
+            borte = true;
+            window.removeEventListener('pagehide', lagre);
+            s?.dispose();
+            stoppLyd();
+        };
+    }, []);
+    return (
+        <div className="taake" ref={side}>
+            <canvas ref={lerret} className="verden" />
+            <div ref={overlegg} className="taake-overlegg" />
+            {spill && (
+                <>
+                    <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
+                    <Vinduer s={spill.s} ikon={spill.ikon} />
+                </>
+            )}
+            <div className={`taake-start ${spill ? 'ut' : ''}`}>
+                <strong>Tåkelandet</strong>
+                {feil && (
+                    <p>
+                        Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,
+                        eller bruk en annen maskin. <Link to="/spill">Tilbake til Spill</Link>
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}

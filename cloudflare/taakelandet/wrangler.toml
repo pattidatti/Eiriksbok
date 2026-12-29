@@ -1,0 +1,18 @@
+# Tjeneren til Tåkelandet (/oving/taakelandet). Ett Durable Object er hele verden.
+# Se LESMEG.md. Legges ut av .github/workflows/taakelandet-tjener.yml.
+name = "eiriksbok-taakelandet"
+main = "worker.ts"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[vars]
+# Sidene som får koble seg til.
+SIDER = "https://bok.haaland.de"
+
+[[durable_objects.bindings]]
+name = "VERDEN"
+class_name = "Taakelandet"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Taakelandet"]

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Menu, Redo2, Repeat, SkipBack, Undo2 } from 'lucide-react';
+import { ArrowLeft, Menu, Redo2, Repeat, Search, SkipBack, Undo2 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { KEYS } from '../latverksted/theory';
 import { seek } from './actions';
@@ -7,9 +7,9 @@ import { Dialog } from './Dialogs';
 import { changeKey, percent, QUANTUMS, type Project } from './model';
 import { Dial, IconButton, Picker, SmallButton } from './parts';
 import type { Layout } from './screen';
-import { SizeSteps } from './SizeButton';
+import { LookPanel } from './LookPanel';
 import { edit, redo, set, undo, useStudio } from './store';
-import { LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
+import { CatchButton, LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
 interface MobileBarProps {
     project: Project;
@@ -26,6 +26,8 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
     const canUndo = useStudio((s) => s.past.length > 0);
     const canRedo = useStudio((s) => s.future.length > 0);
     const wide = layout !== 'mobil';
+    // Knappen ligger over låta. Er et felt åpent, ville den dekket det eleven holder på med.
+    const covered = useStudio((s) => s.browser || s.panel !== null);
     return (
         <div className="flex h-13 shrink-0 items-center justify-between gap-1 border-b border-linje px-1.5">
             <div className="flex min-w-0 items-center gap-1">
@@ -63,14 +65,15 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
                 )}
                 <PlayButton />
                 <RecordButton />
+                {wide && <CatchButton />}
                 <Place className="w-12" />
                 {wide && <LiveButton small />}
                 <IconButton label="Tempo, toneart og mer" onClick={() => setOpen(true)}>
                     <Menu className="size-5" />
                 </IconButton>
             </div>
-            {!wide && (
-                <span className="fixed top-28 right-3 z-40 shadow-lg empty:hidden">
+            {!wide && !covered && (
+                <span className="fixed right-3 bottom-32 z-40 rounded-full shadow-lg empty:hidden">
                     <LiveButton />
                 </span>
             )}
@@ -103,7 +106,6 @@ function SongSheet({ project, layout, onClose, onExport, onHelp }: MobileBarProp
         onClose();
         action();
     };
-    const screen = document.documentElement;
     return (
         <Dialog title="Låta" onClose={onClose}>
             <label className={field}>
@@ -182,22 +184,12 @@ function SongSheet({ project, layout, onClose, onExport, onHelp }: MobileBarProp
                 <SmallButton disabled={!canRedo} onClick={redo}>
                     <Redo2 className="size-4" /> Gjør om igjen
                 </SmallButton>
-                {document.fullscreenEnabled && (
-                    <SmallButton
-                        onClick={go(() => {
-                            const change = document.fullscreenElement
-                                ? document.exitFullscreen()
-                                : screen.requestFullscreen({ navigationUI: 'hide' });
-                            change.catch(() => undefined);
-                        })}
-                    >
-                        {document.fullscreenElement ? 'Vanlig skjerm' : 'Fullskjerm'}
-                    </SmallButton>
-                )}
             </div>
+            <SmallButton onClick={go(() => set({ sheet: { id: 'finn' } }))}>
+                <Search className="size-4" /> Finn alt
+            </SmallButton>
             <div className={field}>
-                Størrelse på knapper og tekst
-                <SizeSteps />
+                <LookPanel />
             </div>
             <div className="flex flex-wrap gap-2 border-t border-linje pt-4">
                 <Button onClick={go(onExport)}>Last ned</Button>

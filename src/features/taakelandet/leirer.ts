@@ -1,0 +1,393 @@
+// Leirene ute i landet: monstre rundt en kiste. Slår du alle, åpner kista seg.
+
+import * as T from 'three';
+import { lyd } from './lyd';
+import { bakke, type Land } from './regler/kart';
+import { REIR, reirI, type Reir } from './regler/reir';
+import { gjor } from './regler/spiller';
+import { klem, lagTilfeldig } from './regler/tall';
+import type { Tingen } from './regler/ting';
+import { Mange, stoff } from './scene/bygg';
+import { lysstoff, soylen } from './scene/funn';
+import { kistekasse, kistelokk } from './scene/funnmodeller';
+import { Ildsted } from './scene/ild';
+import {
+    HINDER,
+    LEIRDYR,
+    baalmodell,
+    leirdyr,
+    leirmodell,
+    type Leirdyr,
+} from './scene/leirmodeller';
+import { Myk } from './scene/myk';
+import type { Spill } from './spill';
+
+/** Det som ligger i kista: kobber fra og til, og ting med antall. */
+const SKATT: Record<Land, { penger: [number, number]; ting: [Tingen, number][] }> = {
+    // prettier-ignore
+    dal: { penger: [4, 9], ting: [['krukke', 2], ['ild', 2], ['stek', 2], ['kobbermalm', 3], ['skinn', 2], ['tau', 1], ['aate', 1]] },
+    // prettier-ignore
+    skog: { penger: [8, 15], ting: [['silke', 3], ['ild', 2], ['royk', 2], ['suppe', 1], ['kobbermalm', 4], ['barre', 1]] },
+    // prettier-ignore
+    kyst: { penger: [10, 18], ting: [['fiskesuppe', 2], ['fett', 3], ['olje', 2], ['barre', 2], ['is', 1]] },
+    // prettier-ignore
+    fjell: { penger: [14, 24], ting: [['jern', 3], ['is', 2], ['iskrystall', 3], ['suppe', 2], ['jernbarre', 1]] },
+    // prettier-ignore
+    ild: { penger: [22, 34], ting: [['varmestein', 2], ['olje', 3], ['jernbarre', 2], ['gullskaal', 1]] },
+    // prettier-ignore
+    taake: { penger: [20, 32], ting: [['stjernemalm', 1], ['silke', 4], ['jernbarre', 1], ['gullskaal', 1], ['royk', 3]] },
+};
+/** Hvor kista står, målt fra midten av leiren. */
+const KISTE: Record<Leirdyr, [number, number]> = {
+    tusse: [-1.1, -3.6],
+    ulv: [0.2, -1.9],
+    edderkopp: [0, 0],
+    troll: [2.1, -3.7],
+};
+type Leir = {
+    r: Reir;
+    dyr: Leirdyr;
+    y: number;
+    vend: number;
+    kx: number;
+    kz: number;
+    /** Har noen sett vaktene her siden sist kista var stengt? */
+    voktet: boolean;
+    klar: boolean;
+    tatt: number;
+    apnes: number;
+    alene: number;
+};
+const TRE = new T.Color('#8a4f3a'),
+    KLAR = new T.Color('#a8683a');
+
+export class Leirer {
+    private s: Spill;
+    private naere = new Map<string, Leir>();
+    /** Kister du har tømt, og når. De fylles igjen etter en stund. */
+    private tomt = new Map<string, number>();
+    private modell: Partial<Record<Leirdyr, Mange>> = {};
+    private baalene: Mange;
+    private kasse: Mange;
+    private lokk: Mange;
+    private lys: Mange;
+    private royk: Myk;
+    /** Løses opp når den står mellom kameraet og eleven. */
+    private vegg = stoff({}, 'vegg');
+    private vent = 0;
+    private glitter = 0;
+    readonly baal: Ildsted[] = [];
+    constructor(s: Spill) {
+        this.s = s;
+        const m = stoff();
+        this.baalene = new Mange(s.ute, baalmodell(), 12, m).hvert();
+        this.kasse = new Mange(s.ute, kistekasse(), 12, m).hvert();
+        this.lokk = new Mange(s.ute, kistelokk(), 12, m).hvert();
+        this.lys = new Mange(
+            s.ute,
+            new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+            6,
+            lysstoff(soylen()),
+            false
+        );
+        this.lys.m.renderOrder = 3;
+        // Der de holder til, er gresset tråkket ned.
+        const ellers = s.natur.utenGress;
+        s.natur.utenGress = (x, z) => {
+            for (const l of this.naere.values()) {
+                const d = Math.hypot(l.r.x - x, l.r.z - z);
+                if (d < 5.4 && d < 3.1 + ((x * 7.3 + z * 3.1) % 1) * 2.3) return true;
+            }
+            return ellers?.(x, z) ?? false;
+        };
+        this.royk = new Myk(s.ute, 170, { kant: 0 });
+    }
+    /** Finner leirene rundt eleven og fjerner dem som er langt unna. */
+    private finn() {
+        const { s, naere } = this,
+            j = s.jeg,
+            i0 = Math.floor(j.x / REIR),
+            j0 = Math.floor(j.z / REIR);
+        let nytt = false;
+        for (const [id, l] of naere)
+            if (Math.hypot(l.r.x - j.x, l.r.z - j.z) > 270) {
+                naere.delete(id);
+                s.hoyder.sett(`leir:${id}`, null);
+                nytt = true;
+            }
+        for (let a = -2; a <= 2; a++)
+            for (let b = -2; b <= 2; b++) {
+                const i = i0 + a,
+                    k = j0 + b,
+                    id = `${i},${k}`;
+                if (naere.has(id)) continue;
+                const r = reirI(i, k, s.trykkVed(i * REIR, k * REIR));
+                // Bygger noen der, har monstrene flyttet.
+                if (!r || s.samfunn.alleTeiger.some((t) => Math.hypot(t.x - r.x, t.z - r.z) < 32))
+                    continue;
+                const dyr = leirdyr(r.dyr),
+                    vend = ((i * 7 + k * 13) % 8) * 0.785,
+                    [kx, kz] = this.ut(r, vend, ...KISTE[dyr]);
+                naere.set(id, {
+                    r,
+                    dyr,
+                    y: bakke(r.x, r.z),
+                    vend,
+                    kx,
+                    kz,
+                    voktet: false,
+                    klar: false,
+                    tatt: this.tomt.get(id) ?? -1e9,
+                    apnes: -1,
+                    alene: 0,
+                });
+                nytt = true;
+                s.natur.rydd(r.x, r.z, 6.5);
+                s.natur.glemGress(r.x, r.z, 7);
+                const vegger = HINDER[dyr].map(([x, z, hr, h]) => {
+                    const [wx, wz] = this.ut(r, vend, x, z),
+                        y = bakke(wx, wz);
+                    return { x: wx, z: wz, hl: hr, hb: hr, r: 0, y0: y - 1, y1: y + h, rund: true };
+                });
+                vegger.push({
+                    x: kx,
+                    z: kz,
+                    hl: 0.6,
+                    hb: 0.6,
+                    r: 0,
+                    y0: -99,
+                    y1: bakke(kx, kz) + 0.9,
+                    rund: true,
+                });
+                s.hoyder.sett(`leir:${id}`, { vegger });
+            }
+        if (nytt) {
+            this.baal.length = 0;
+            for (const l of naere.values())
+                if (l.dyr === 'tusse' || l.dyr === 'troll')
+                    this.baal.push(
+                        new Ildsted(l.r.x, l.y + 0.7, l.r.z, l.dyr === 'troll' ? 1.5 : 1.15, 0.5)
+                    );
+        }
+    }
+    private ut(r: Reir, vend: number, x: number, z: number): [number, number] {
+        const c = Math.cos(vend),
+            n = Math.sin(vend);
+        return [r.x + x * c + z * n, r.z - x * n + z * c];
+    }
+    private vaktene(l: Leir) {
+        return this.s.fiender.liste.filter(
+            (k) => k.t !== 'dod' && Math.hypot(k.hx - l.r.x, k.hz - l.r.z) < 14
+        );
+    }
+    /** Nærmeste leir med en kiste du ikke har tatt. Pila viser hit. */
+    naermest(x: number, z: number) {
+        let best: Leir | null = null,
+            d = 1e9;
+        for (const l of this.naere.values()) {
+            const a = Math.hypot(l.r.x - x, l.r.z - z);
+            if (a < d && !this.ferdig(l)) {
+                d = a;
+                best = l;
+            }
+        }
+        if (best) return { x: best.kx, z: best.kz, y: bakke(best.kx, best.kz) + 2 };
+        // Ingen her. Let videre utover.
+        const i0 = Math.floor(x / REIR),
+            j0 = Math.floor(z / REIR);
+        for (let n = 3; n < 12; n++)
+            for (let a = -n; a <= n; a++)
+                for (const [i, k] of [
+                    [i0 + a, j0 - n],
+                    [i0 + a, j0 + n],
+                    [i0 - n, j0 + a],
+                    [i0 + n, j0 + a],
+                ]) {
+                    const r = reirI(i, k, this.s.trykkVed(i * REIR, k * REIR));
+                    if (r && this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200)
+                        return { x: r.x, z: r.z, y: bakke(r.x, r.z) + 2 };
+                }
+        return null;
+    }
+    private ferdig(l: Leir) {
+        return this.s.naa - l.tatt < 200;
+    }
+    bruk() {
+        const j = this.s.jeg;
+        for (const l of this.naere.values()) {
+            if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 2.6)
+                continue;
+            // Du når den også fra taket på hiet.
+            if (Math.abs(bakke(l.kx, l.kz) - j.y) > 4.5) continue;
+            return l.klar
+                ? { tekst: 'Åpne kista', gjor: () => this.apne(l) }
+                : {
+                      tekst: 'Kista er vaktet',
+                      gjor: () => {
+                          lyd('nei');
+                          this.s.tavle.si('Slå alle som vokter den først.');
+                      },
+                  };
+        }
+        return null;
+    }
+    private apne(l: Leir) {
+        l.apnes = 0;
+        this.s.jeg.vilR = Math.atan2(l.kx - this.s.jeg.x, l.kz - this.s.jeg.z);
+        lyd('kiste');
+    }
+    private spreng(l: Leir) {
+        const s = this.s,
+            y = bakke(l.kx, l.kz) + 0.8,
+            r = lagTilfeldig(Math.floor(l.r.x * 3 + l.r.z * 7 + s.naa)),
+            { penger, ting } = SKATT[l.r.land],
+            n = Math.round(penger[0] + r() * (penger[1] - penger[0])) + l.r.n;
+        for (let i = 0; i < 2; i++)
+            s.effekter.sprut(l.kx, y + i * 0.4, l.kz, 18, ['#ffcf4a', '#fff2b0', '#8fe0ff'], {
+                fart: 5,
+                opp: 8,
+                s: 0.17,
+                liv: 1.3,
+                g: 9,
+                glo: true,
+            });
+        s.kamera.stot(0.14);
+        lyd('skatt', 0.9);
+        s.faPenger(n, l.kx, y + 0.6, l.kz);
+        const a = Math.floor(r() * ting.length),
+            to = r() < 0.55 ? (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length : -1;
+        for (const i of [a, to]) if (i >= 0) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
+        gjor(s.sp, 'leir');
+        s.gaXp('slaas', Math.round(14 * l.r.styrke));
+        s.tavle.endret();
+        s.lagre?.();
+    }
+    steg(dt: number) {
+        const s = this.s;
+        if (s.hule) return;
+        const j = s.jeg;
+        if ((this.vent -= dt) < 0) {
+            this.vent = 0.3;
+            this.finn();
+            for (const l of this.naere.values()) {
+                const d = Math.hypot(l.r.x - j.x, l.r.z - j.z);
+                if (d > 60 || l.apnes >= 0) continue;
+                const n = this.vaktene(l).length;
+                if (n) {
+                    // Nye vakter: kista er stengt og full igjen.
+                    l.alene = 0;
+                    if (!l.voktet || (l.klar && d > 20)) {
+                        l.voktet = true;
+                        l.klar = false;
+                    }
+                } else if (!l.klar && !this.ferdig(l)) {
+                    l.alene += 0.3;
+                    // Var det ingen her da du kom, har andre vært her først. Da er kista din likevel.
+                    if (l.voktet ? l.alene > 0.5 : d < 30 && l.alene > 6) this.seier(l);
+                }
+            }
+        }
+        for (const [id, l] of this.naere) {
+            if (l.apnes < 0) continue;
+            const f = l.apnes;
+            l.apnes += dt;
+            if (f <= 0.75 && l.apnes > 0.75) this.spreng(l);
+            if (l.apnes > 2.4) {
+                l.apnes = -1;
+                l.klar = l.voktet = false;
+                l.tatt = s.naa;
+                this.tomt.set(id, s.naa);
+            }
+        }
+    }
+    private seier(l: Leir) {
+        l.klar = true;
+        const y = bakke(l.kx, l.kz);
+        lyd('fro');
+        this.s.effekter.sprut(l.kx, y + 0.9, l.kz, 26, ['#ffe27a', '#ffffff'], {
+            fart: 4,
+            opp: 6,
+            s: 0.16,
+            liv: 1.1,
+            glo: true,
+        });
+    }
+    tegn(dt: number) {
+        const s = this.s,
+            c = s.kamera.c.position,
+            t = s.naa;
+        for (const d of LEIRDYR) this.modell[d]?.tom();
+        for (const m of [this.baalene, this.kasse, this.lokk, this.lys]) m.tom();
+        this.royk.tom();
+        this.glitter -= dt;
+        for (const l of this.naere.values()) {
+            const d = Math.hypot(l.r.x - c.x, l.r.z - c.z);
+            if (d > 250) continue;
+            const m = (this.modell[l.dyr] ??= new Mange(
+                    s.ute,
+                    leirmodell(l.dyr),
+                    10,
+                    this.vegg
+                ).hvert()),
+                brenner = l.dyr === 'tusse' || l.dyr === 'troll';
+            m.legg(l.r.x, l.y - 0.04, l.r.z, l.vend);
+            if (brenner) {
+                this.baalene.legg(l.r.x, l.y, l.r.z, l.vend, l.dyr === 'troll' ? 1.5 : 1.15);
+                // Røyken ses langt over trærne.
+                const n = d > 45 ? 26 : 12;
+                for (let k = 0; k < n; k++) {
+                    const f = (t * 0.06 + k / n) % 1;
+                    this.royk.legg(
+                        l.r.x + f * f * 7 + Math.sin(k * 2.1 + f * 5) * f * 1.4,
+                        l.y + 1.6 + f * 26,
+                        l.r.z + Math.cos(k * 1.7 + f * 4) * f * 1.4,
+                        0.7 + f * 4.6,
+                        d > 45 ? '#6f6678' : '#a79ca8',
+                        0.62 * Math.min(1, f * 8) * (1 - f),
+                        { r: k + f * 2 }
+                    );
+                }
+            }
+            // Kista: rister litt mens den er vaktet, lyser når den er klar.
+            const aa = l.apnes,
+                rist = aa >= 0 && aa < 0.75 ? Math.sin(aa * 60) * 0.06 * Math.min(1, aa * 3) : 0,
+                aapen = this.ferdig(l) ? 1 : aa < 0 ? 0 : klem((aa - 0.68) * 5, 0, 1),
+                r = l.vend + rist,
+                y = bakke(l.kx, l.kz),
+                f = l.klar || aapen ? KLAR : TRE,
+                sprett = l.klar && aa < 0 ? Math.max(0, Math.sin(t * 5)) ** 8 * 0.07 : 0;
+            if (d > 120) continue;
+            this.kasse.legg(l.kx, y + sprett, l.kz, r, 1, 0, 0, f);
+            this.lokk.legg(
+                l.kx - Math.sin(r) * 0.41,
+                y + 0.66 + sprett,
+                l.kz - Math.cos(r) * 0.41,
+                r,
+                1,
+                -1.95 * (1 - (1 - aapen) ** 3),
+                0,
+                f
+            );
+            if (l.klar && aa < 1) {
+                this.lys.legg(l.kx, y + 0.2, l.kz, Math.atan2(c.x - l.kx, c.z - l.kz), [2.2, 9, 1]);
+                if (this.glitter < 0)
+                    s.effekter.sprut(l.kx, y + 0.5, l.kz, 1, ['#ffe27a', '#ffffff'], {
+                        fart: 0.8,
+                        opp: 1.6,
+                        s: 0.12,
+                        g: -0.6,
+                        liv: 1.4,
+                        spred: 0.7,
+                        glo: true,
+                    });
+            }
+        }
+        if (this.glitter < 0) this.glitter = 0.16;
+        for (const d of LEIRDYR) this.modell[d]?.ferdig();
+        for (const m of [this.baalene, this.kasse, this.lokk, this.lys]) m.ferdig();
+        this.royk.ferdig();
+    }
+    dispose() {
+        this.royk.dispose();
+    }
+}
