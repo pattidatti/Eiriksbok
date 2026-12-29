@@ -97,6 +97,58 @@ export const synes = (x: number, y: number, z: number, r: number, luft = 0) => {
 };
 
 const MIDT = new T.Vector3();
+/** Ting i trekroner sorteres i så mange ringer utover, hver så mange meter bred. */
+const RINGER = 48,
+    BREDDE = 2.5,
+    ringtall = new Uint16Array(RINGER + 1);
+let ringnr = new Uint8Array(256),
+    sortert = new Float32Array(256 * 16);
+/** Hvor langt unna den nærmeste i samlingen er. Tegneren tar de nærmeste først. */
+export type MedAvstand = T.Object3D & { naerest?: number };
+/**
+ * Bladklynger dekker hverandre mange lag på lag. Tegnes de nærmeste først, slipper skjermkortet å regne ut
+ * alle dem som er skjult bak.
+ */
+const naermestFoerst = (m: T.InstancedMesh, n: number) => {
+    const p = m.instanceMatrix.array as Float32Array;
+    let naer = 1e9;
+    if (ringnr.length < n) {
+        ringnr = new Uint8Array(n * 2);
+        sortert = new Float32Array(n * 32);
+    }
+    ringtall.fill(0);
+    for (let i = 0; i < n; i++) {
+        const d = Math.hypot(p[i * 16 + 12] - syn.x, p[i * 16 + 14] - syn.z),
+            r = Math.min(RINGER - 1, Math.floor(d / BREDDE));
+        naer = Math.min(naer, d);
+        ringnr[i] = r;
+        ringtall[r + 1]++;
+    }
+    (m as MedAvstand).naerest = naer;
+    for (let r = 0; r < RINGER; r++) ringtall[r + 1] += ringtall[r];
+    for (let i = 0; i < n; i++) {
+        const b = ringtall[ringnr[i]]++ * 16,
+            a = i * 16;
+        for (let k = 0; k < 16; k++) sortert[b + k] = p[a + k];
+    }
+    p.set(n * 16 === sortert.length ? sortert : sortert.subarray(0, n * 16));
+};
+type Tegneting = {
+    groupOrder: number;
+    renderOrder: number;
+    z: number;
+    id: number;
+    object: T.Object3D;
+    material: { id: number };
+};
+/** Som i three, men av bladklynger på samme trinn kommer de nærmeste først. */
+export const rekkefolge = (a: Tegneting, b: Tegneting) =>
+    a.groupOrder - b.groupOrder ||
+    a.renderOrder - b.renderOrder ||
+    ((a.object as MedAvstand).naerest ?? 0) - ((b.object as MedAvstand).naerest ?? 0) ||
+    a.material.id - b.material.id ||
+    a.z - b.z ||
+    a.id - b.id;
 /**
  * Mange faste ting i ett tegnekall. Alle plassene ligger her, og bare de som kan synes, legges i
  * skjermkortet. Det regnes ut på nytt når kameraet har flyttet eller snudd seg.
@@ -111,10 +163,12 @@ export class Sil {
     private fra2 = 0;
     private til2 = Infinity;
     private luft: number;
+    private lov: boolean;
     /** `langt` er hvor langt unna tingene i det hele tatt vises. */
     constructor(m: T.InstancedMesh, langt = Infinity) {
         this.m = m;
         this.luft = m.castShadow ? 5 : 0;
+        this.lov = !!(m.material as T.Material).userData.lov;
         // Gress og blomster krympes helt bort av materialet både langt unna og tett på.
         const d = (m.material as unknown as { defines?: Record<string, string> }).defines;
         this.til2 = Math.min(langt, Number.parseFloat(d?.GRESSUT ?? 'Infinity')) ** 2;
@@ -174,6 +228,8 @@ export class Sil {
             o++;
         }
         m.count = o;
+        // Har tingene hver sin farge, må de få stå der de står.
+        if (this.lov && o > 1 && !c3) naermestFoerst(m, o);
         // Uten noe å vise skal skjermkortet slippe å gjøre seg klar til å tegne formen.
         m.layers.mask = o ? 1 : 0;
         if (!o) return;

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
+import { lettereBiter, solskygge } from './lettelys';
 import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 import { EMNE, eier, emneT } from './emner';
@@ -344,8 +345,8 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
   return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
-/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, i grafikkpass.ts. */
-export const gradIStoff = () => kvalitet.niva < 2;
+/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, én gang per piksel. */
+export const gradIStoff = () => kvalitet.niva < 1;
 /** Bitene til three slik de var. De settes tilbake når spillet lukkes, ellers ødelegger vi andre 3D-sider. */
 const FOER: Partial<typeof T.ShaderChunk> = {};
 for (const k of [
@@ -367,17 +368,28 @@ export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
 export const settKvalitet = (niva: number) => {
     slippKvalitet();
     kvalitet.niva = niva;
-    const hoy = (kvalitet.hoy = niva > 0),
-        C = T.ShaderChunk;
-    C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n${hoy ? '' : ` varying vec4 vDis;\n ${DIS}`}\n#endif`;
-    C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n${hoy ? '' : ' vDis = vec4(disen(vSyn), skyen(vSyn));'}\n#endif`;
+    kvalitet.hoy = niva > 0;
+    const C = T.ShaderChunk;
+    // Et blad er så lite at disen er lik over hele. Der regnes den ut i hjørnene, også på de fineste bildene.
+    C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n #ifdef LETTDIS\n varying vec4 vDis;\n ${DIS}\n #endif\n#endif`;
+    C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n #ifdef LETTDIS\n vDis = vec4(disen(vSyn), skyen(vSyn));\n #endif\n#endif`;
     C.fog_pars_fragment = `#ifdef USE_FOG
  ${gradIStoff() ? `uniform vec2 flateU; ${GRAD()}` : ''}
  uniform vec3 fogColor; varying vec3 vSyn; uniform vec3 disSol; uniform vec3 lavfargeU;
- ${hoy ? `${DIS}\n float skyskygge() { return skyen(vSyn); }` : 'uniform vec3 solRetning; uniform sampler2D stoyT; varying vec4 vDis;\n float skyskygge() { return vDis.w; }'}
+ #ifdef LETTDIS
+ uniform vec3 solRetning; uniform sampler2D stoyT; varying vec4 vDis;
+ float skyskygge() { return vDis.w; }
+ #else
+ ${DIS}
+ float skyskygge() { return skyen(vSyn); }
+ #endif
 #endif`;
     C.fog_fragment = `#ifdef USE_FOG
- vec3 disV = ${hoy ? 'disen(vSyn)' : 'vDis.xyz'};
+ #ifdef LETTDIS
+ vec3 disV = vDis.xyz;
+ #else
+ vec3 disV = disen(vSyn);
+ #endif
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disV.z * .6), disV.x);
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disV.z * .75), disV.y);
  ${gradIStoff() ? 'gl_FragColor.rgb = grad(gl_FragColor.rgb, gl_FragCoord.xy / flateU);' : ''}
@@ -389,6 +401,7 @@ export const settKvalitet = (niva: number) => {
  directLight.color *= skyskygge();
  #endif`
     );
+    lettereBiter(niva);
     if (niva > 1) rikereBiter(niva);
 };
 
@@ -401,8 +414,15 @@ export const hentStoy = () => {
     t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
     felles.stoy.value = t;
 };
+/** Disen regnes ut i hjørnene, og skyggen leses med færre oppslag. Til små ting, og til alt på svake maskiner. */
+export const lettDis = (s: Skyggelegger) => {
+    if (s.vertexShader.includes('LETTDIS')) return;
+    s.vertexShader = '#define LETTDIS\n' + s.vertexShader;
+    s.fragmentShader = '#define LETTDIS\n#define LETTSKYGGE\n' + s.fragmentShader;
+};
 export const kobleDis = (s: Skyggelegger) => {
     hentStoy();
+    if (!kvalitet.hoy) lettDis(s);
     s.uniforms.solRetning = felles.solRetning;
     s.uniforms.disSol = felles.disSol;
     s.uniforms.stoyT = felles.stoy;
@@ -412,6 +432,7 @@ export const kobleDis = (s: Skyggelegger) => {
     s.uniforms.flateU = felles.flate;
     s.uniforms.gradU = felles.grad;
     if (kvalitet.niva > 1) kobleRikt(s);
+    else s.uniforms.solskyggeT = solskygge;
 };
 /** Mykt himmellys langs kantene, mest på det som vender opp. Gjør at ting skiller seg fra bakgrunnen. */
 export const kobleKant = (s: Skyggelegger, styrke = 1) => {
@@ -431,7 +452,10 @@ const GJENNOM = T.ShaderChunk.lights_lambert_pars_fragment.replace(
     'saturate( ( dot( geometryNormal, directLight.direction ) + .42 ) / 1.42 )'
 );
 export const kobleGjennomlys = (s: Skyggelegger) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', GJENNOM);
+    // Lyset når lenger rundt på et blad, så skyggen må også det.
+    s.fragmentShader =
+        '#define SOLKANT -.42\n' +
+        s.fragmentShader.replace('#include <lights_lambert_pars_fragment>', GJENNOM);
 };
 
 /** Høstfarger: noen lunder er gule og røde, og et og annet tre ellers. `p` er der treet står. */
@@ -595,6 +619,7 @@ export function stoff(
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;
+        if (slag === 'lov' || slag === 'smaa' || slag === 'gress') lettDis(s);
         const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa',
             // Vinduer og lykter lyser sterkere enn hvitt på Høy og Ultra, så de gløder om natta.
             lyser = kvalitet.niva > 1;
