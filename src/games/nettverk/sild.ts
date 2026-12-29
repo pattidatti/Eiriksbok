@@ -115,7 +115,9 @@ export type Byggslag =
     | 'verft'
     | 'katedral'
     | 'raadhus'
-    | 'boder';
+    | 'boder'
+    /** Eies av et annet handelshus (verden/rival.ts). */
+    | 'rivalhus';
 interface Bygg {
     navn: string;
     pris: number;
@@ -335,6 +337,16 @@ export const BYGG: Record<Byggslag, Bygg> = {
         antall: 0,
         tid: 1,
         tekst: 'Her møtes kjøpmennene som styrer byen. Folk kommer langveisfra for å handle.',
+        fast: true,
+    },
+    rivalhus: {
+        navn: 'Et annet handelshus',
+        pris: 0,
+        inn: [],
+        ut: null,
+        antall: 0,
+        tid: 1,
+        tekst: 'Her selger noen andre varene sine.',
         fast: true,
     },
     boder: {
@@ -939,7 +951,7 @@ export class Sild {
         return this.s.oppdrag >= this.del.oppdrag.length;
     }
 
-    protected si(type: string, h: Partial<Hendelse> = {}) {
+    si(type: string, h: Partial<Hendelse> = {}) {
         this.hendelser.push({ type, ...h });
     }
 

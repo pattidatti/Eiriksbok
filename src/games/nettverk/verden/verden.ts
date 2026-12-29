@@ -29,8 +29,21 @@ import {
     VERDENSKART,
     VERDENSVEIER,
 } from './data';
-import { hendelse, nesteHendelse } from './regi';
-import { passer, stedfaktor, STORBYER, tomtverdi, VERK, type Verkslag, VERKSLAG } from './storby';
+import { hendelse, nesteHendelse, sagt } from './regi';
+import { faktorene, lonning } from './faktor';
+import { nyPest, pesten, pestvirkning } from './pest';
+import { nyeRivaler, rivalene } from './rival';
+import { nySlekt, slektsaar, slektsvirkning } from './slekt';
+import {
+    passer,
+    stedfaktor,
+    STORBYER,
+    tomtverdi,
+    VERK,
+    verkdef,
+    type Verkslag,
+    VERKSLAG,
+} from './storby';
 import type { Verdensstat, Virkning } from './tilstand';
 import { kast, merke, stokk } from './tilfeldig';
 
@@ -76,11 +89,10 @@ export function innhold(fro: number): Innhold {
         const start = d.start ?? STARTOPPDRAG;
         const slag = [...d.bygg, ...stokk(d.kanskje, tall).slice(0, tall() < 0.4 ? 2 : 1)];
         // I storbyene er rådhuset og kirken store byggverk med sin egen plass
-        if (STORBYER[id]) slag.push('boder');
-        else {
-            slag.push(d.fremmed ? 'kontor' : 'raadhus');
-            if (!d.innland) slag.push('katedral');
-        }
+        const stor = STORBYER[id];
+        if (stor) slag.push('boder');
+        if (!stor?.verk.raadhus) slag.push(d.fremmed ? 'kontor' : 'raadhus');
+        if (!stor && !d.innland) slag.push('katedral');
         // I starten åpner byggene ett for ett, i takt med oppdragene
         const naar = (b: Byggslag) =>
             b === 'hogst' && id === 'lubeck'
@@ -94,7 +106,7 @@ export function innhold(fro: number): Innhold {
                     : STARTOPPDRAG;
         byer[id] = {
             fra: d.start === undefined ? [99, 0] : [0, start],
-            tomter: d.tomter,
+            tomter: stor?.aapner[0] ?? d.tomter,
             bygg: slag.map((b) => [b, 0, naar(b)]),
             marked: [...d.marked, ...stokk(d.ekstra, tall).slice(0, 2)].map(
                 ([vare, pris, tid]) => ({
@@ -143,27 +155,45 @@ const nyStat = (fro: number): Verdensstat => ({
     vaert: [],
     jaget: 0,
     logg: [],
+    rivaler: nyeRivaler(),
+    faktorer: [],
 });
 
 const vestfor = (by: string) => VEST_FOR_SUNDET.includes(by);
 
+/** Dagen på året en ny verden begynner, fra 0 til 1. */
+const VAAR = 0.17;
+
 export class Verden extends Sild {
     constructor(lagret?: Tilstand, fro = 1) {
         super(lagret ?? { ...nyTilstand(), verden: nyStat(fro) });
+        // Verdenen begynner om våren, så det første eleven ser, er en grønn by
+        if (!lagret) this.s.tid = this.s.kapTid = TALL.aar * VAAR;
         for (const b of this.byer) this.tilStorby(b);
+        this.v.rivaler ??= nyeRivaler();
+        this.v.faktorer ??= [];
+        this.v.pest ??= nyPest();
+        // I en gammel lagring er det for sent til at den første pesten kan komme på dagen
+        if (lagret && !this.v.slekt) this.v.pest.neste = Math.max(this.v.pest.neste, this.aar + 2);
+        this.v.slekt ??= nySlekt(this);
     }
     /** En by fra en eldre lagring får plass til alt det nye, og beholder alt den hadde. */
     private tilStorby(b: BySt) {
         const plan = STORBYER[b.id];
         if (!plan) return;
-        b.verk ??= {};
         b.tomter.forEach((t, i) => {
-            const slag = t && VERKSLAG.find((x) => VERK[x].som === t.slag);
+            const slag = t && VERKSLAG.find((x) => plan.verk[x] && VERK[x].som === t.slag);
             if (!slag) return;
-            b.verk![slag] = { trinn: Math.min(t.trinn, VERK[slag].trinn.length) };
+            (b.verk ??= {})[slag] = { trinn: Math.min(t.trinn, VERK[slag].trinn.length) };
             b.tomter[i] = null;
         });
         this.nyeTomter(b);
+        // En gammel åker midt i byen flytter ut, og fiskebuene ned til vannet
+        b.tomter.forEach((t, i) => {
+            if (!t || passer(b.id, i, t.slag)) return;
+            const ny = b.tomter.findIndex((x, j) => !x && passer(b.id, j, t.slag));
+            if (ny >= 0) [b.tomter[ny], b.tomter[i]] = [t, null];
+        });
     }
     protected nyeTomter(b: BySt) {
         const plan = STORBYER[b.id];
@@ -353,12 +383,13 @@ export class Verden extends Sild {
                     delete v.tom;
                 } else v.tom = true;
             }
-            const d = VERK[slag].trinn[v.trinn];
+            const verk = verkdef(b.id, slag);
+            const d = verk.trinn[v.trinn];
             v.del! += ((dt / (d.aar * TALL.aar)) * (v.tom ? 1 : 2)) / 2;
             if (v.del! < 1) continue;
             b.verk![slag] = { trinn: v.trinn + 1 };
             this.omdomme(4);
-            this.skriv(`${d.navn} i ${this.kart.by(b.id).navn} sto ferdig (${VERK[slag].navn}).`);
+            this.skriv(`${d.navn} i ${this.kart.by(b.id).navn} sto ferdig (${verk.navn}).`);
             this.si('verk-ferdig', { by: b.id, tekst: slag, tall: v.trinn + 1 });
         }
     }
@@ -392,10 +423,14 @@ export class Verden extends Sild {
         const n = super.pris(by, pris);
         return this.verktrinn(by, 'raadhus') > 1 ? Math.round(n * 1.08) : n;
     }
+    /** Det andre eier, kan ikke rives. */
+    riv(by: string, plass: number) {
+        return this.s.byer[by].tomter[plass]?.slag !== 'rivalhus' && super.riv(by, plass);
+    }
     /** Naboen til smia brenner. Et stort hus mister et trinn, og et lite må bygges opp igjen. */
     brenn(by: string, plass: number) {
         const t = this.s.byer[by].tomter[plass];
-        if (!t) return;
+        if (!t || t.slag === 'rivalhus') return;
         if (t.trinn > 1) t.trinn--;
         t.del = null;
         this.si('brant', { by, tall: plass });
@@ -405,6 +440,9 @@ export class Verden extends Sild {
 
     /** Regnes ut på nytt når en ambisjon er nådd, eller en hendelse kommer eller går. */
     private virkninger: Virkning[] | null = null;
+    regnPaaNytt() {
+        this.virkninger = null;
+    }
     /** Alt som virker på reglene nå: ambisjonene eleven har nådd, og hendelsen som er i gang. */
     get virkning(): Virkning[] {
         if (!this.virkninger) {
@@ -412,6 +450,7 @@ export class Verden extends Sild {
             const alle = Object.entries(this.v.evner).map(([id, n]) => ambisjon(id).evne(n));
             const x = h && hendelse(h.id).virkning?.(h);
             if (x) alle.push(x);
+            alle.push(...slektsvirkning(this.v.slekt!), ...pestvirkning(this));
             this.virkninger = alle;
         }
         return this.virkninger;
@@ -446,7 +485,7 @@ export class Verden extends Sild {
     protected fangst(slag: Byggslag, by: string, plass: number) {
         let n = this.gaver[by] === slag ? 1.5 : 1;
         const b = this.s.byer[by];
-        if (b.verk) n *= stedfaktor(b, plass, slag) * (1 + this.verktrinn(by, 'hospital') * 0.08);
+        n *= stedfaktor(b, plass, slag) * (1 + this.verktrinn(by, 'hospital') * 0.08);
         for (const x of this.virkning)
             if (!x.by || x.by === by) n *= (x.arbeid?.[slag] ?? 1) * (x.arbeid?.alt ?? 1);
         return n;
@@ -582,8 +621,9 @@ export class Verden extends Sild {
         }
     }
     skriv(tekst: string) {
-        this.v.logg.push({ aar: this.aar, tekst });
-        if (this.v.logg.length > 80) this.v.logg.shift();
+        this.v.logg.push({ aar: this.aar, tekst, leder: this.v.slekt?.tidligere.length ?? 0 });
+        // Nok til at hele spillet fra 1340 til 1500 får plass i krøniken
+        if (this.v.logg.length > 400) this.v.logg.shift();
     }
     protected blirVenn(id: string) {
         const ny = !this.s.folk.venner.includes(id);
@@ -687,7 +727,7 @@ export class Verden extends Sild {
         valg.gjor?.(this, h);
         this.skriv(hendelse(h.id).logg(this, h));
         this.si('svart', { tekst: h.id, by: h.by });
-        return valg.svar;
+        return sagt(valg.svar, h);
     }
     /** Regissøren: én hendelse om gangen, og minst et år mellom dem. */
     private regi() {
@@ -756,10 +796,14 @@ export class Verden extends Sild {
         this.v.jaget += this.s.rovere.jaget - jaget;
         this.prisene(dt);
         this.verkene(dt);
+        rivalene(this, dt);
         for (const x of this.v.speidere.filter((x) => this.s.tid >= x.ferdig)) this.finnBy(x.by);
         if (Math.floor(this.s.tid * 2) === Math.floor((this.s.tid - dt) * 2) || !this.fri) return;
         this.ambisjonen();
-        if (!this.velger) this.regi();
+        if (this.velger) return;
+        this.regi();
+        faktorene(this);
+        pesten(this);
     }
     protected nyttAar() {
         const renter = this.v.evner.bankhuset;
@@ -767,6 +811,8 @@ export class Verden extends Sild {
             const n = Math.round(Math.min(2000, this.s.mark * 0.02 * renter));
             this.s.mark += n;
         }
+        lonning(this);
+        if (this.fri) slektsaar(this);
     }
     protected tollrapport() {
         if (this.fri) super.tollrapport();
@@ -810,8 +856,14 @@ export class Verden extends Sild {
         this.v.hoppet = true;
         this.nyeByer();
         const sett = (by: string, slag: Byggslag[]) =>
-            slag.forEach((x, i) => {
-                s.byer[by].tomter[i] = { slag: x, trinn: 1, del: null, mangler: [], stille: 0 };
+            slag.forEach((x) => {
+                s.byer[by].tomter[this.besteTomt(by, x)] = {
+                    slag: x,
+                    trinn: 1,
+                    del: null,
+                    mangler: [],
+                    stille: 0,
+                };
             });
         sett('lubeck', ['hogst', 'bokker', 'lager']);
         sett('luneburg', ['saltverk']);
@@ -822,7 +874,7 @@ export class Verden extends Sild {
         this.koble('land', 'lubeck', 'hamburg');
         s.mark = 500;
         s.startet = true;
-        s.tid = TALL.aar;
+        s.tid = TALL.aar * (1 + VAAR);
         s.byer.lubeck.nivaa = 1;
         this.nyeTomter(s.byer.lubeck);
         this.hendelser = [];

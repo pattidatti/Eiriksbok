@@ -284,6 +284,21 @@ export const AMBISJONER: Ambisjonsdef[] = [
         raad: 'Trykk på et bygg som har mye å gjøre, og bygg det ut.',
     },
     {
+        id: 'enekongen',
+        tittel: 'Her er det jeg som selger',
+        bilde: 'rivalhus',
+        tekst: (n) =>
+            n === 1 ? 'Få bort et fremmed handelshus' : `Få bort ${n} fremmede handelshus`,
+        maal: [1, 3, 6],
+        naa: (g) => g.v.rivaler!.tatt,
+        start: (g) => g.v.rivaler!.tatt,
+        kan: (g, n) => g.v.rivaler!.hus.reduce((x, r) => x + r.hus.length, 0) >= n,
+        evne: (n) => ({ salg: pros(n, 0.07) }),
+        evnetekst: 'Folk kjøper 7 % oftere',
+        liker: {},
+        raad: 'Trykk på huset til et annet handelshus i en by. Der kan du kjøpe dem ut eller presse prisen.',
+    },
+    {
         id: 'katedralene',
         tittel: 'Byggmesteren',
         bilde: 'katedral',
@@ -293,11 +308,11 @@ export const AMBISJONER: Ambisjonsdef[] = [
         kan: (g, n) =>
             alle(g, 'katedral') < n &&
             g.eier > 14 * n &&
-            g.byer.filter((b) => b.nivaa > (b.verk ? 1 : 0) && !g.innland(b.id)).length >= n,
+            g.byer.filter((b) => b.nivaa > 1 && !g.innland(b.id)).length >= n,
         evne: (n) => ({ salg: pros(n, 0.08) }),
         evnetekst: 'Folk kjøper 8 % oftere',
         liker: { kontor: 6, verk: 6 },
-        raad: 'Kirken i Lübeck kan bygges når byen har vokst to ganger. Andre byer må ha vokst én gang.',
+        raad: 'En by får bygge stor kirke når den har vokst to ganger. Se etter hammeren på bykartet.',
     },
     {
         id: 'fredpahavet',

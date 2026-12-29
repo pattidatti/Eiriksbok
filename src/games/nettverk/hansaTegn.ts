@@ -6,9 +6,12 @@ type C = CanvasRenderingContext2D;
 const bilder = new Map<string, HTMLCanvasElement>();
 /** Det siste bildet av hver tegning, og størrelsen det har. */
 const nyligste = new Map<string, [HTMLCanvasElement, number]>();
-/** Så mange tegninger det er tid til å lage i ny størrelse i dette skjermbildet. */
-let nyeIgjen = Infinity;
-export const nyttSkjermbilde = (antall: number) => void (nyeIgjen = antall);
+/** Så mange millisekunder det er igjen til å lage tegninger i ny størrelse i dette skjermbildet. */
+let tidIgjen = Infinity;
+/** Ble noe tegnet med et gammelt, uskarpt bilde fordi tida var ute? */
+let uskarpt = false;
+export const nyttSkjermbilde = (ms: number) => void ((tidIgjen = ms), (uskarpt = false));
+export const erUskarpt = () => uskarpt;
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve bredden i kartenheter (`hoy` halve høyden), `px` piksler per enhet. */
 export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void, hoy = s) {
     // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
@@ -17,7 +20,10 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
     let b = bilder.get(k);
     // Er det mange nye på én gang, som midt i en zoom, brukes det nærmeste så lenge
     const annet = b ? undefined : nyligste.get(navn);
-    if (annet && nyeIgjen <= 0) [b, px] = annet;
+    if (annet && tidIgjen <= 0) {
+        [b, px] = annet;
+        uskarpt = true;
+    }
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
         if (bilder.size > 420) {
@@ -31,10 +37,11 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
         g.setTransform(px, 0, 0, px, b.width / 2, b.height / 2);
         g.lineJoin = g.lineCap = 'round';
         // Det som tegnes inni et bilde som skal gjemmes, må være skarpt
-        const igjen = nyeIgjen;
-        nyeIgjen = Infinity;
+        const igjen = tidIgjen;
+        const start = performance.now();
+        tidIgjen = Infinity;
         mal(g);
-        nyeIgjen = igjen - 1;
+        tidIgjen = igjen - (performance.now() - start);
         bilder.set(k, b);
         nyligste.set(navn, [b, px]);
     }

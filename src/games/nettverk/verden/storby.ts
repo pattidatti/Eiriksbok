@@ -1,9 +1,11 @@
 // Storbyene: byer med bydeler, mange tomter og store byggverk. Her står reglene og stedene, uten noe som tegner.
 // Hvor noe står, betyr noe, og alle reglene kan ses på kartet: bryggeriet vil ha vann, smia er farlig for naboen,
 // og et verksted går fortere vegg i vegg med det som lager varene det trenger.
-// Lübeck er den første. Nye storbyer legges til i STORBYER. Tegningen står i storbyTegn.ts.
+// Lübeck har sin egen plan her. De andre byene har en oppskrift i storbyer.ts. Tegningen står i storbyTegn.ts.
 import type { P } from '../byPlan';
+import storbyerJson from '../kart/storbyer.json';
 import { BYGG, type Byggslag, type BySt } from '../sild';
+import { DELTEGN, OPPSKRIFTER, type Verktekst } from './storbyer';
 
 export type Bydel = 'havna' | 'torget' | 'handverk' | 'kirken' | 'markene';
 export const BYDELER: Record<Bydel, string> = {
@@ -107,9 +109,13 @@ export interface Storby {
     tomter: Tomt[];
     /** Så mange tomter er åpne på hvert trinn byen har vokst. */
     aapner: [number, number, number, number];
-    /** Bydelen som åpner på hvert trinn, slik det sies til eleven. */
+    /** Det som åpner på hvert trinn, slik det sies til eleven. */
     nytt: [string, string, string];
     verk: Partial<Record<Verkslag, P>>;
+    /** Byggverkene heter noe annet utenfor Lübeck, og har sin egen historie. */
+    tekster: Partial<Record<Verkslag, Verktekst>>;
+    /** Har byen en mur? */
+    mur: boolean;
 }
 export const STORBYER: Record<string, Storby> = {
     lubeck: {
@@ -143,13 +149,68 @@ export const STORBYER: Record<string, Storby> = {
             kirke: [1125, 664],
             mur: [610, 335],
         },
+        tekster: {},
+        mur: true,
     },
 };
+const PLASSER = storbyerJson as unknown as Record<
+    string,
+    { tomter: [number, number, Bydel, 0 | 1][]; verk: Partial<Record<Verkslag, P>> }
+>;
+for (const [id, o] of Object.entries(OPPSKRIFTER)) {
+    const { tomter, verk } = PLASSER[id];
+    const mur = !!o.verk.mur;
+    const dele = [...o.tomter.replace(/ /g, '')].map((t) => DELTEGN[t]);
+    const nytt = [1, 2, 3].map((n) => {
+        const nye = [...new Set(dele.slice(o.aapner[n - 1], o.aapner[n]))];
+        const navn = nye.map((d) => bydelnavn(mur, d));
+        return navn.length > 1
+            ? `${navn.slice(0, -1).join(', ')} og ${navn[navn.length - 1]}`
+            : navn[0];
+    });
+    STORBYER[id] = {
+        tomter: tomter.map(([x, y, del, vann]) => ({
+            p: [x, y],
+            del,
+            ...(vann ? { vann: true as const } : {}),
+        })),
+        aapner: o.aapner,
+        nytt: nytt as [string, string, string],
+        verk,
+        tekster: o.verk,
+        mur,
+    };
+}
+function bydelnavn(mur: boolean, del: Bydel) {
+    return del === 'markene' && !mur ? 'utenfor byen' : BYDELER[del];
+}
+export const bydel = (by: string, del: Bydel) => bydelnavn(STORBYER[by].mur, del);
+/** Navnet midt i en setning. Kirker og andre egennavn beholder den store bokstaven. */
+export const iSetning = (navn: string) =>
+    /^(Rådhuset|Rådstua|Fogdehuset|Gildehallen|Helligåndshuset|Hospitalet|Domkirken|Den |By|Ringmuren|Borgmuren|Havnekrana|Vippekrana|Ullkrana|Krana|Kaia)/.test(
+        navn
+    )
+        ? navn[0].toLowerCase() + navn.slice(1)
+        : navn;
+/** Byggverket slik det heter og ser ut i denne byen. */
+export function verkdef(by: string, slag: Verkslag): Verkdef {
+    const v = VERK[slag];
+    const t = STORBYER[by]?.tekster[slag];
+    if (!t) return v;
+    return {
+        ...v,
+        navn: t.navn,
+        tekst: t.tekst,
+        trinn: v.trinn.map((x, i) => ({ ...x, navn: t.trinn?.[i] ?? x.navn })),
+    };
+}
 
-/** Bare åker, eng og skog får plass utenfor muren, og de får ikke plass noe annet sted. */
-const UTE: Byggslag[] = ['hogst', 'korngard', 'sauegard', 'linaker'];
+/** Bare åker, eng, skog og gruver får plass utenfor byen, og de får ikke plass noe annet sted. */
+const UTE: Byggslag[] = ['hogst', 'korngard', 'sauegard', 'linaker', 'gruve'];
 /** Bygg som bruker mye vann. */
-const VANN: Byggslag[] = ['bryggeri', 'salteri'];
+const VANN: Byggslag[] = ['bryggeri', 'salteri', 'sagbruk'];
+/** Bygg som må ligge ved vannet. */
+const HAVN: Byggslag[] = ['fiske'];
 /** Så nær må to tomter ligge for å være naboer, i byens enheter. */
 const NABO = 178;
 
@@ -168,8 +229,11 @@ export function naboene(by: string): number[][] {
     }
     return n;
 }
-export const passer = (by: string, plass: number, slag: Byggslag) =>
-    (STORBYER[by].tomter[plass]?.del === 'markene') === UTE.includes(slag);
+export function passer(by: string, plass: number, slag: Byggslag) {
+    const t = STORBYER[by].tomter[plass];
+    if (!t) return false;
+    return (t.del === 'markene') === UTE.includes(slag) && (!HAVN.includes(slag) || !!t.vann);
+}
 export const erUte = (slag: Byggslag) => UTE.includes(slag);
 
 /** Det stedet gjør med bygget. */
@@ -183,7 +247,7 @@ export function grunner(b: BySt, plass: number, slag: Byggslag): Grunn[] {
     const tomt = STORBYER[b.id].tomter[plass];
     const ut: Grunn[] = [];
     if (tomt.vann && VANN.includes(slag))
-        ut.push({ id: 'vann', tekst: 'Vann fra elva: 25 % fortere', god: true });
+        ut.push({ id: 'vann', tekst: 'Like ved vannet: 25 % fortere', god: true });
     const ved = naboene(b.id)[plass].flatMap((i) => b.tomter[i]?.slag ?? []);
     const hjelper = ved.find((x) => BYGG[x].ut && BYGG[slag].inn.includes(BYGG[x].ut!));
     if (hjelper)
@@ -224,7 +288,7 @@ export function tomtverdi(b: BySt, plass: number, slag: Byggslag) {
             g.id === 'ild' || g.id === 'fare' ? -0.15 : g.id === 'kai' || g.id === 'torg' ? 0.3 : 0;
     // De beste stedene holdes av til dem som trenger dem
     const t = STORBYER[b.id].tomter[plass];
-    if (t.vann && !VANN.includes(slag) && slag !== 'lager') n -= 0.05;
+    if (t.vann && ![...VANN, ...HAVN].includes(slag) && slag !== 'lager') n -= 0.05;
     if (t.del === 'torget' && slag !== 'boder') n -= 0.03;
     return n;
 }

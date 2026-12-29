@@ -11,7 +11,7 @@ import {
 } from '../sild';
 import { DELER } from '../sildDeler';
 import { ambisjon } from './ambisjoner';
-import { stedfaktor, VERK, type Verkslag, VERKSLAG } from './storby';
+import { iSetning, stedfaktor, verkdef, type Verkslag, VERKSLAG } from './storby';
 import type { Verden } from './verden';
 
 export type Tiltak = { verdi: number; pris: number } & (
@@ -86,14 +86,16 @@ export function tiltak(g: Verden): Tiltak[] {
                 for (const x of d.inn)
                     if (lages[x] - brukes[x] < 0.1) verdi[x] = Math.max(verdi[x], 12);
 
+    // Ett stort byggverk om gangen holder for de fleste. Ellers går alle pengene til murer og tårn
+    const byggerAlt = g.byer.some((b) => g.iArbeid(b.id));
     for (const by of med) {
         const b = g.s.byer[by];
         if (g.klar(by)) ut.push({ slag: 'voks', by, pris: g.vokspris(by), verdi: 4 + b.nivaa });
-        for (const verk of b.verk ? VERKSLAG : []) {
+        for (const verk of VERKSLAG) {
             if (!g.kanVerk(by, verk)) continue;
             const pris = g.verkpris(by, verk)!;
             // Et stort byggverk er for den som har råd uten at handelen stanser
-            const verdi = pris < g.s.mark * 0.35 ? 1.4 : 0.42;
+            const verdi = pris > g.s.mark * 0.35 ? 0.1 : byggerAlt ? 0.5 : 1.1;
             ut.push({ slag: 'verk', by, verk, pris, verdi });
         }
         const kan = b.tomter.includes(null) ? g.kanBygge(by) : [];
@@ -125,7 +127,7 @@ export function tiltak(g: Verden): Tiltak[] {
                 Math.min(rom, fart * d.antall * mat) *
                 verdi[d.ut] *
                 (g.gaver[by] === slag ? 1.4 : 1) *
-                (b.verk ? stedfaktor(b, ledig, slag) : 1);
+                stedfaktor(b, ledig, slag);
             ut.push({
                 slag: 'bygg',
                 by,
@@ -270,7 +272,7 @@ export function raad(g: Verden): Raadet {
             };
         case 'verk':
             return {
-                tekst: `${navn(beste.by)} er klar for noe stort: ${VERK[beste.verk].trinn[g.verktrinn(beste.by, beste.verk)].navn.toLowerCase()} til ${VERK[beste.verk].navn.toLowerCase()}. Se etter det på bykartet.`,
+                tekst: `${navn(beste.by)} er klar for noe stort: ${iSetning(verkdef(beste.by, beste.verk).trinn[g.verktrinn(beste.by, beste.verk)].navn)} til ${iSetning(verkdef(beste.by, beste.verk).navn)}. Se etter det på bykartet.`,
                 ved: [beste.by],
             };
         case 'utvid':

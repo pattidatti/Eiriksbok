@@ -1737,6 +1737,8 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         return [['reisen', 'hverdag', 'havet'], styrke];
     }
 
+    /** Sekunder siden kameraet stanset. */
+    protected roligSiden = 0;
     protected etterBilde() {
         this.hendelser();
         this.visSalg();
@@ -1748,18 +1750,14 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
             this.gaaUt();
         }
         const g = this.spill;
+        this.roligSiden = this.iRo() && !this.drag ? this.roligSiden + this.dt : 0;
         // Bykartet males først når musa har hvilt på byen litt, ikke når den bare farer forbi
         const { hoverBy } = this;
         if (this.pektPaa.by !== hoverBy) this.pektPaa = { by: hoverBy, fra: this.ur };
         if (hoverBy && this.ur - this.pektPaa.fra > 0.25)
             if (!this.bykart.has(hoverBy) && !this.maleKo.includes(hoverBy))
                 this.maleKo.push(hoverBy);
-        if (
-            (this.maleKo.length || this.maleSmaa.length) &&
-            this.zoomNaa === this.zoom &&
-            !this.drag
-        )
-            this.malNeste();
+        if ((this.maleKo.length || this.maleSmaa.length) && this.roligSiden > 0.5) this.malNeste();
         // Kapittelet er løst: først fyrverkeriet, så sluttkortet
         if (g.ferdig !== this.varFerdig) {
             this.varFerdig = g.ferdig;
@@ -1789,7 +1787,9 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         }
         if (this.ur > this.rapportTid) this.rapport = null;
         if (this.ur < this.hudTid) return;
-        this.hudTid = this.ur + 0.12;
+        // Panelene er det dyreste nettleseren gjør. Kort som følger kartet, må likevel henge med
+        const flytter = !this.iRo() && (this.tomt ?? this.ruteId ?? this.vei ?? this.funn) !== null;
+        this.hudTid = this.ur + (flytter ? 0.08 : this.lett ? 0.4 : 0.25);
         const o = g.del.oppdrag[g.s.oppdrag];
         const b = this.innMaal && this.by ? g.s.byer[this.by] : null;
         const r = this.ruteId === null ? null : g.s.ruter.find((x) => x.id === this.ruteId);
@@ -2183,7 +2183,10 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         for (const r of this.spill.s.ruter)
             for (const f of r.farkoster)
                 if (f.id === id)
-                    return this.skipPunkt(this.spill.vei(r.slag, f.fra, f.til), f.d, 0);
+                    // Ved kai er `til` den samme byen til farkosten har fått last
+                    return f.fra === f.til
+                        ? this.spill.kart.by(f.fra)
+                        : this.skipPunkt(this.spill.vei(r.slag, f.fra, f.til), f.d, 0);
         return null;
     }
     /** Kongens skip går fram og tilbake i Øresund, utenfor borgen i Skanør. */
@@ -3284,10 +3287,13 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
             }
     }
 
+    protected folketall(b: BySt) {
+        return 5 + b.nivaa * 5 + b.tomter.filter(Boolean).length;
+    }
     /** Folk som går i gatene. Flere når byen har vokst. */
     protected folk(id: string, dt: number) {
         const b = this.spill.s.byer[id];
-        const antall = 5 + b.nivaa * 5 + b.tomter.filter(Boolean).length;
+        const antall = this.folketall(b);
         const veier = this.gangveier(id);
         const prater = this.boble?.i;
         this.gatefolk.length = antall;

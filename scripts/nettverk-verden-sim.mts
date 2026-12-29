@@ -63,6 +63,9 @@ if (process.send) {
         console.log(
             `  ${navn.padEnd(16)}starten ${snitt(l, (r) => r.startAar)} år   mark ${Math.min(...l.map((r) => r.mark))}-${Math.max(...l.map((r) => r.mark))}   byer ${snitt(l, (r) => r.byer)}   vekst ${snitt(l, (r) => r.nivaaer)}   ambisjoner ${snitt(l, (r) => r.evner.length)}   hendelser ${snitt(l, (r) => r.hendelser.length)}   lån ${snitt(l, (r) => r.laan)}   stille ${Math.max(...l.map((r) => r.stille))} år   ${Math.max(...l.map((r) => r.kb))} kB`
         );
+        console.log(
+            `  ${''.padEnd(16)}rivalene har ${snitt(l, (r) => r.rivalhus)} hus   ga opp ${snitt(l, (r) => r.ute)}   fikk bort ${snitt(l, (r) => r.tatt)}   ledere ${snitt(l, (r) => r.ledere)}   pest ${snitt(l, (r) => r.pest)}`
+        );
     }
     // 1. Ingen krasjer, går i stå eller blir uendelig rike, og ingen blir bedt om noe umulig
     for (const r of ut) {
@@ -78,8 +81,23 @@ if (process.send) {
         // 4. Minst ett år mellom to hendelser
         r.hendelser.forEach((h, i) => {
             const ro = i ? h.aar - r.hendelser[i - 1].aar : 9;
-            if (ro < 1) feil.push(`${hvor}: bare ${ro.toFixed(2)} år før ${h.id}`);
+            // Gir lederen seg selv, kommer arven med en gang
+            if (ro < 1 && !(h.id === 'arv' && r.lynne === 'byggeren'))
+                feil.push(`${hvor}: bare ${ro.toFixed(2)} år før ${h.id}`);
         });
+    }
+    // De andre handelshusene skal klare seg selv, men ikke ta alt
+    const fred = ut.filter((r) => r.lynne === 'den trege');
+    if (
+        fred.length > 3 &&
+        (snitt(fred, (r) => r.rivalhus) < 3 || fred.some((r) => r.rivalhus > 18))
+    )
+        feil.push(`rivalene har ${fred.map((r) => r.rivalhus)} hus når ingen plager dem`);
+    // Pesten kommer i alle verdener, og på 160 år må huset gå i arv
+    for (const r of ut) {
+        if (!r.pest) feil.push(`${r.lynne} i verden ${r.fro} så aldri pesten`);
+        if (LANG && r.ledere < 3)
+            feil.push(`${r.lynne} i verden ${r.fro} hadde ${r.ledere} ledere`);
     }
     // 2. Den samme roboten i to verdener får ulik historie
     let [like, par] = [0, 0];

@@ -202,11 +202,131 @@ const ANSIKT: Record<string, Ansikt> = {
         plaggfarge: '#f0d9a0',
         bak: '#d6b0a8',
     },
+    // Lederne for de andre handelshusene
+    'r-brask': {
+        hud: '#efc6a2',
+        haar: '#3a2418',
+        klaer: '#2f6f92',
+        plagg: 'slor',
+        plaggfarge: '#dfe9ee',
+        streng: true,
+        bak: '#a8c6d6',
+    },
+    'r-sturmer': {
+        hud: '#d99f76',
+        haar: '#2a1c16',
+        klaer: '#5a2c7a',
+        plagg: 'hatt',
+        plaggfarge: '#7b3fa0',
+        skjegg: 'fullt',
+        streng: true,
+        bak: '#c8b0d6',
+    },
+    'r-vanaken': {
+        hud: '#f1cba8',
+        haar: '#c08a3c',
+        klaer: '#a8720a',
+        plagg: 'hatt',
+        plaggfarge: '#5a3a10',
+        bak: '#e6d29c',
+    },
+    'r-rode': {
+        hud: '#e2b48c',
+        haar: '#a8a298',
+        klaer: '#1d6a5a',
+        plagg: 'lue',
+        plaggfarge: '#174f44',
+        skjegg: 'fullt',
+        gammel: true,
+        bak: '#a9cdbf',
+    },
+    'r-halding': {
+        hud: '#d89a6c',
+        haar: '#c8562a',
+        klaer: '#b0442a',
+        plagg: 'hette',
+        plaggfarge: '#7a2a1a',
+        skjegg: 'fullt',
+        bak: '#a9c3cf',
+    },
+    // Hjelperne som kan passe på en region
+    'f-grete': {
+        hud: '#f2cda8',
+        haar: '#8a5a2c',
+        klaer: '#4f7048',
+        plagg: 'skaut',
+        plaggfarge: '#ffc928',
+        bak: '#cbdcae',
+    },
+    'f-jurgen': {
+        hud: '#cf9468',
+        haar: '#4a3020',
+        klaer: '#7a3b2a',
+        plagg: 'lue',
+        plaggfarge: '#2f5a68',
+        skjegg: 'bart',
+        bak: '#bcd0d6',
+    },
+    'f-sunniva': {
+        hud: '#f4d2b0',
+        haar: '#e6bd62',
+        klaer: '#34506b',
+        plagg: 'skaut',
+        plaggfarge: '#dfe5e6',
+        bak: '#a9c6cc',
+    },
+    'f-pieter': {
+        hud: '#b97c50',
+        haar: '#2a1a12',
+        klaer: '#8c2f39',
+        plagg: 'hatt',
+        plaggfarge: '#2f3a44',
+        skjegg: 'bart',
+        bak: '#dcc39a',
+    },
 };
+
+const velg = <T>(l: T[], n: number) => l[n % l.length];
+/** En i slekta til eleven. Navnet er `s-<tall>-<k|m>-<b|v|g>`: tallet gir utseendet, så kjønn, og barn, voksen eller gammel. */
+function slektning(id: string): Ansikt {
+    const [, tall, kj, tid] = id.split('-');
+    // Tallet stokkes, så to som ligger tett, ikke ligner
+    const n = (Number(tall) * 7919 + 13) % 10007;
+    const kvinne = kj === 'k';
+    const barn = tid === 'b';
+    const plagg: Ansikt['plagg'] = barn
+        ? kvinne
+            ? 'skaut'
+            : 'lue'
+        : kvinne
+          ? velg<Ansikt['plagg']>(['slor', 'skaut', 'hatt', 'slor'], n)
+          : velg<Ansikt['plagg']>(['hatt', 'lue', 'hatt'], n);
+    return {
+        hud: velg(['#f2caa6', '#eab98a', '#e2b48c', '#f4d2b0', '#d99a6c', '#c98d62'], n >> 1),
+        haar:
+            tid === 'g'
+                ? velg(['#a8a298', '#c4beb2', '#8f8a80'], n)
+                : velg(['#4a3324', '#8a5a2c', '#c9622a', '#e0b45a', '#2c1a10', '#6b4a2a'], n >> 3),
+        klaer: velg(['#8c2f39', '#2f5a68', '#4f7048', '#6a2a4a', '#a8720a', '#34506b'], n >> 2),
+        plagg,
+        plaggfarge: velg(
+            kvinne
+                ? ['#b3301e', '#fffaf0', '#2f6f92', '#e9c25a', '#4f7048', '#7a4c6a']
+                : ['#b3301e', '#5a3a10', '#2f6f92', '#7a1a24', '#4f7048', '#34506b'],
+            n >> 4
+        ),
+        skjegg:
+            kvinne || barn
+                ? undefined
+                : velg<Ansikt['skjegg']>([undefined, 'bart', 'fullt'], n >> 5),
+        gammel: tid === 'g' || undefined,
+        bak: velg(['#dcc39a', '#a9c6cc', '#cbdcae', '#e6cfae', '#c9b7d6'], n >> 1),
+    };
+}
 
 /** Et rundt portrett med radius 50, midt i (0, 0). `px` er piksler per enhet. */
 export function tegnAnsikt(c: C, id: string, px: number) {
-    const a = ANSIKT[id];
+    const a = ANSIKT[id] ?? (id.startsWith('s-') ? slektning(id) : null);
     if (a) bilde(c, `ansikt-${id}`, 54, px, (g) => mal(g, a));
 }
 
@@ -369,11 +489,23 @@ function mal(c: C, a: Ansikt) {
             a.haar,
             1.8
         );
-    strek(() => {
-        const y = a.skjegg === 'bart' ? 15 : 12;
-        c.moveTo(-6, y);
-        c.quadraticCurveTo(0, a.streng ? y - 2 : y + 4.5, 6, y);
-    }, 2);
+    if (a.skjegg === 'fullt')
+        // Leppene syns også i mørkt skjegg
+        form(
+            () => {
+                c.moveTo(-7, 11);
+                c.quadraticCurveTo(0, a.streng ? 9 : 13, 7, 11);
+                c.quadraticCurveTo(0, a.streng ? 13 : 18.5, -7, 11);
+            },
+            '#c46a50',
+            1.4
+        );
+    else
+        strek(() => {
+            const y = a.skjegg === 'bart' ? 15 : 12;
+            c.moveTo(-6, y);
+            c.quadraticCurveTo(0, a.streng ? y - 2 : y + 4.5, 6, y);
+        }, 2);
 
     // Det personen har på hodet
     if (a.plagg === 'slor') {
