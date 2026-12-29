@@ -70,6 +70,12 @@ const HILSENER: Record<Rolle, string[]> = {
         'Noen der ute trenger hjelp. Kanskje av deg?',
         'Ta et oppdrag, så får du betalt.',
     ],
+    vaktsjef: [
+        'Jeg heter Sigrun, og jeg passer på byen.',
+        'Stå støtt, og se på det du slår.',
+        'Rull unna når de løfter armen!',
+        'Så du noe rart der ute? Fortell!',
+    ],
 };
 const nr: Partial<Record<Rolle, number>> = {};
 /** Neste setning fra en av dem. Etter den første bytter de tre andre på. */

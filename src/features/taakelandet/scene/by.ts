@@ -18,6 +18,7 @@ import * as mod from './modeller';
 import { Myk } from './myk';
 import { syn } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
+import { VAKTPLASS, halmmann, vaapenstativ } from './vaktplass';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
 export type Sone =
@@ -35,7 +36,8 @@ export type Sone =
               | 'skyss'
               | 'speil'
               | 'teig'
-              | 'kiste';
+              | 'kiste'
+              | 'vakt';
           x: number;
           z: number;
           r: number;
@@ -81,6 +83,8 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     smie: ben.smie,
     gryte: ben.gryte,
     benk: ben.benk,
+    halmmann,
+    vaapenstativ,
 };
 /** Lengde, bredde og høyde på det du støter borti og kan hoppe opp på. */
 const KLOSSER: Record<string, [number, number, number]> = {
@@ -451,6 +455,19 @@ export class By {
         this.baal.push(new Ildsted(gx, H + 0.5, gz, 0.72, 0.38));
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
+
+        /* ---------- øvingsplassen til vaktene ---------- */
+        for (const [x, z, a] of VAKTPLASS.dukker) {
+            sett('halmmann', x, z, a);
+            vegg(x, z, 0.7, 0.7, a, 1.9);
+        }
+        {
+            const [x, z, a] = VAKTPLASS.stativ;
+            sett('vaapenstativ', x, z, a);
+            vegg(x, z, 2.3, 0.7, a, 1.4);
+            this.soner.push({ slag: 'vakt', ...VAKTPLASS.sone });
+            this.arbeid.push({ slag: 'staa', ...VAKTPLASS.sjef, rolle: 'vaktsjef' });
+        }
 
         /* ---------- skyssen: vogn, last og kusk ved veien ut ---------- */
         {

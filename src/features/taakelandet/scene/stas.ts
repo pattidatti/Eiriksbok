@@ -122,7 +122,7 @@ export const gjorKlar = (q: { id: string; spor: string }, utgaver: Utgave[] = [0
 const like = (l: Stasdel[]) =>
     Object.fromEntries(l.map((k) => [k, k])) as Partial<Record<string, Stasdel>>;
 // prettier-ignore
-export const KAPPEDEL = like(['gullkappe', 'rimkappe', 'glokappe', 'mosekappe', 'slorkappe', 'fillerye', 'nattkappe', 'lauvkappe']);
+export const KAPPEDEL = like(['gullkappe', 'rimkappe', 'glokappe', 'mosekappe', 'slorkappe', 'fillerye', 'nattkappe', 'lauvkappe', 'smedkappe', 'snekkerkappe', 'kokkekappe', 'krukkekappe', 'handelskappe', 'vaktkappe']);
 // prettier-ignore
 export const VINGEDEL = like(['skyvinge', 'ornevinge', 'sommerfugl', 'runevinge', 'svermer', 'svartseil', 'nordlys']);
 // prettier-ignore

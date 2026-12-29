@@ -5,7 +5,7 @@
 
 import * as T from 'three';
 import { lagTilfeldig } from '../regler/tall';
-import { felles } from './bygg';
+import { felles, settKvalitet, slippKvalitet } from './bygg';
 import { Folk, nyRolle } from './figur';
 import { ROLLER, type Rolle } from './roller';
 
@@ -17,6 +17,12 @@ const B = 420,
     /** Folk tegnes store og langt unna, for ting tett på kameraet løses opp. */
     G = 9;
 export const tegnPortretter = (runder = 48, bare?: Rolle[]) => {
+    // Stoffene våre spør etter tåka i spillet. Resten av bitene skal være slik three har dem, ellers blir
+    // bakgrunnen ikke gjennomsiktig.
+    settKvalitet(2);
+    const { fog_pars_vertex, fog_vertex, fog_pars_fragment, fog_fragment } = T.ShaderChunk;
+    slippKvalitet();
+    Object.assign(T.ShaderChunk, { fog_pars_vertex, fog_vertex, fog_pars_fragment, fog_fragment });
     const g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }),
         s = new T.Scene(),
         k = new T.PerspectiveCamera(20, B / H, 1, 200),
@@ -120,5 +126,6 @@ export const tegnPortretter = (runder = 48, bare?: Rolle[]) => {
     folk.dispose();
     g.dispose();
     g.forceContextLoss();
+    slippKvalitet();
     return ut;
 };

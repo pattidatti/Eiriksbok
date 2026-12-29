@@ -6,7 +6,7 @@ import { TYNT, type Bygg } from './bygg';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
 import { HATTDELER, froTil } from './stashatter';
-import { KAPPEDELER, SLAKK } from './staskapper';
+import { KAPPEDELER, KAPPETALL, SLAKK } from './staskapper';
 import { TINGDELER } from './stasting';
 
 const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER, ...BYGGDELER } satisfies Record<
@@ -198,7 +198,7 @@ const duken = (k: Stasdel, g: T.BufferGeometry) => {
     g.setAttribute('duk', new T.BufferAttribute(l, 2));
     return g;
 };
-const VINGER = new Set<string>(Object.keys(KAPPEDELER).slice(8)),
+const VINGER = new Set<string>(Object.keys(KAPPEDELER).slice(KAPPETALL)),
     ferdige = new Map<string, T.BufferGeometry>();
 export const formnavn = (k: Stasdel, u: Utgave) => k + u;
 /** Formen til en del, bygd her og nå første gang noen trenger den. */

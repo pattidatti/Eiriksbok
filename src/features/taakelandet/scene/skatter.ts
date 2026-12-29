@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { bakke } from '../regler/kart';
+import { FERDIGMERKE, MESTRENE } from '../regler/prover';
 import {
     SKATTER,
     antallSkatter,
@@ -328,6 +329,8 @@ export class Skattene {
         if ((g.lysfro ?? 0) >= 10) this.her('lysfro');
         if (g.tattsted) this.her('tattsted');
         if (g.hjortedag) this.her('hjort');
+        // Hele rekka hos en mester er klar.
+        for (const m of MESTRENE) if (g[FERDIGMERKE(m)]) this.her(FERDIGMERKE(m));
         const n = antallSkatter(s.sp);
         for (const k of [8, 20, 40]) if (n >= k) this.her(`samling${k}`);
         // De store som går rundt i landet: hold følge uten å bli tråkket på.
