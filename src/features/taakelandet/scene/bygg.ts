@@ -6,7 +6,7 @@ import { kobleBaklys, kobleKroker, kobleRikt, kobleStruktur, rikereBiter } from 
 import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 
-type Farge = string | ((x: number, y: number, z: number) => string);
+export type Farge = string | ((x: number, y: number, z: number) => string);
 type Skala = number | [number, number, number];
 
 const F = new T.Color(),

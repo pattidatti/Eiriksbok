@@ -7,6 +7,7 @@ import { figurdeler, trykt, type Figurdel, type Hatthaar } from './folkdeler';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
 import { RUSTDELER, RUSTFLEST, RUSTSLAKK } from './rustning';
+import { smaadel } from './smaafolk';
 import { SEKKDELER, SEKKFLEST } from './sekkene';
 import { HATTDELER, froTil } from './stashatter';
 import { KAPPEDELER, SLAKK } from './staskapper';
@@ -60,19 +61,9 @@ const FLEST = 190,
     /** Det samme på Enkel, når mange står sammen. */
     MINST = 58,
     MINSTVINGE = 104;
-/** Trekanter i kroppen og i håret: først til figurer rundt 100 piksler høye, så til dem under 60. */
-const FOLK: Partial<Record<string, [enkel: number, minst: number]>> = {
-    laar: [18, 10],
-    legg: [34, 14],
-    overarm: [18, 10],
-    underarm: [24, 10],
-    haand: [14, 6],
-    kropp: [96, 42],
-    hode: [130, 48],
-    oyne: [44, 8],
-    fjern: [78, 60],
-    haar: [120, 46],
-};
+/** Trekanter i håret og alt annet på folk: først til figurer rundt 100 piksler høye, så til dem under 60. */
+const HAARET = [120, 46],
+    FJERN = 78;
 /**
  * Den enkle utgaven: hjørner som ligger tett, slås sammen til ett, og fargene blandes slik øyet
  * uansett gjør på den avstanden. Rutene vokser til det er få nok trekanter igjen.
@@ -242,7 +233,10 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
     if (k.startsWith('folk:')) {
         const under = k.endsWith('H'),
             navn = k.slice(5, under ? -1 : undefined) as Figurdel;
-        if (u > 1) g = forenkle(stasform(k, 1), (FOLK[navn] ?? FOLK.haar!)[u - 2]);
+        if (u > 1)
+            g =
+                smaadel(navn, u === 3, stasform(k, 1)) ??
+                forenkle(stasform(k, 1), navn === 'fjern' ? FJERN : HAARET[u - 2]);
         else {
             const h = figurdeler(u === 1)[navn];
             g = under ? trykt(h) : h.clone();

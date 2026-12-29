@@ -53,10 +53,10 @@ const MAKS = 120,
     /** Så høy må en figur være i bildet, i piksler, for å få alle detaljene, den grove formen og den enkle.
      * Blir den lavere, får den den minste. Du er selv rundt 170 høy på en Chromebook. */
     PIKSLER = [165, 104, 62],
-    /** Og så mange får dem på en gang, med deg selv. Da koster en hel klasse nesten like mye som noen få. */
-    MANGE = [3, 6, 16],
+    /** Og så mange får dem på en gang, uten deg selv. Da koster en hel klasse nesten like mye som noen få. */
+    MANGE = [4, 7, 18],
     /** Det samme på Enkel. Der får ingen alle detaljene. */
-    LITEMANGE = [0, 3, 10],
+    LITEMANGE = [0, 2, 9],
     /** Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa. */
     SLARK = 1.07,
     /** Rustningene har mange deler. Så stor må du være for å få dem helt fine. */
@@ -274,7 +274,7 @@ export const nyFigur = (u: Utseende): Figur => ({
         lande: 0,
         ut: 0,
         skjold: 0,
-        niva: 0,
+        niva: 3,
         fx: 1e6,
         fy: 0,
         fz: 0,
@@ -1147,6 +1147,8 @@ export class Folk {
     /** Hvor langt unna alle i forrige bilde var, og hvor langt ut de nærmeste av dem står. */
     private avstand: number[] = [];
     private lengst = [Infinity, Infinity, Infinity];
+    /** Den som alt har detaljene, beholder dem til to har gått forbi. Da blinker ingen fram og tilbake. */
+    private slipp = [Infinity, Infinity, Infinity];
     /** Hvor mange piksler en meter er, en meter unna kameraet. */
     skjerm = 740;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
@@ -1331,10 +1333,12 @@ export class Folk {
         this.mengde?.ferdig();
         this.utrustning.ferdig(felles.tid.value);
         // Står en hel klasse tett, er det bare de nærmeste som får alle detaljene.
-        const l = this.avstand.sort((a, b) => a - b);
-        this.lengst = (this.enkel ? LITEMANGE : MANGE).map((n) =>
-            !n ? 0 : l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity
-        );
+        const l = this.avstand.sort((a, b) => a - b),
+            grense = (n: number) => (l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity);
+        (this.enkel ? LITEMANGE : MANGE).forEach((n, i) => {
+            this.lengst[i] = n ? grense(n) : 0;
+            this.slipp[i] = n ? grense(n + 1) : 0;
+        });
         l.length = 0;
         for (const n of this.alle()) {
             n.visible = n.count > 0;
@@ -1354,8 +1358,9 @@ export class Folk {
         let n = 0;
         while (
             n < 3 &&
-            (hoy * (for_ <= n ? SLARK : 1) < PIKSLER[n] ||
-                d > this.lengst[n] * (for_ <= n ? SLARK : 1))
+            (for_ <= n
+                ? hoy * SLARK < PIKSLER[n] || d > this.slipp[n]
+                : hoy < PIKSLER[n] || d > this.lengst[n])
         )
             n++;
         const selv = f === this.selv;
@@ -1424,7 +1429,7 @@ export class Folk {
                 }
                 return;
             }
-            this.avstand.push(d);
+            if (f !== this.selv) this.avstand.push(d);
             this.velg(f, d);
         }
         stilling(f, t);
