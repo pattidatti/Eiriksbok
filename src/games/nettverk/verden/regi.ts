@@ -3,6 +3,7 @@
 // Hendelsene er diktet, men slike ting skjedde. Det som står i `fakta`, er sant.
 // Nye hendelser legges bare til i lista her.
 import { BYGG, type SildVare, TALL, VARENAVN } from '../sild';
+import { brannfare } from './storby';
 import { VEST_FOR_SUNDET, VERDENSBYER, VERDENSFARVANN } from './data';
 import type { Paagaar, Virkning } from './tilstand';
 import { kast } from './tilfeldig';
@@ -11,7 +12,7 @@ import type { Verden } from './verden';
 export interface Valg {
     knapp: string;
     /** Hva valget fører til, i en liten linje under knappen. */
-    hjelp: string;
+    hjelp: string | ((g: Verden, h: Paagaar) => string);
     /** Prisen for et lite handelshus. Den stiger med størrelsen. */
     koster?: number;
     /** Går valget an nå? */
@@ -335,9 +336,16 @@ export const HENDELSER: Hendelsesdef[] = [
         bilde: 'brann',
         vekt: 2.2,
         aar: 0.8,
-        sted: (g) => handelsby(g, (id) => g.s.byer[id].tomter.some((t) => t && BYGG[t.slag].ut)),
+        sted: (g) => {
+            // En smie med naboer er farligst
+            const farlig = g.byer.filter((b) => brannfare(b));
+            if (farlig.length && g.tall() < 0.6) return { by: ta(g, farlig)!.id };
+            return handelsby(g, (id) => g.s.byer[id].tomter.some((t) => t && BYGG[t.slag].ut));
+        },
         tekst: (g, h) =>
-            `Midt på natta ringte klokkene i ${navn(g, h.by)}. Flammene hoppet fra tak til tak. Nå står folk i asken og spør hva de skal gjøre.`,
+            brannfare(g.s.byer[h.by!])
+                ? `Midt på natta ringte klokkene i ${navn(g, h.by)}. En gnist fra smia tente taket på huset ved siden av. Nå står folk i asken og spør hva de skal gjøre.`
+                : `Midt på natta ringte klokkene i ${navn(g, h.by)}. Flammene hoppet fra tak til tak. Nå står folk i asken og spør hva de skal gjøre.`,
         virkning: (h) => ({
             by: h.by,
             arbeid: { alt: h.valg === 0 ? 0.9 : h.valg === 1 ? 0.75 : 0.45 },
@@ -365,8 +373,18 @@ export const HENDELSER: Hendelsesdef[] = [
             },
             {
                 knapp: 'De må klare seg selv',
-                hjelp: 'Arbeidet i byen går sakte lenge',
-                gjor: (g) => g.omdomme(-4),
+                hjelp: (g, h) => {
+                    const f = brannfare(g.s.byer[h.by!]);
+                    const nabo = f && g.s.byer[h.by!].tomter[f.nabo];
+                    return nabo && nabo.trinn > 1
+                        ? `Arbeidet går sakte lenge, og ${BYGG[nabo.slag].navn.toLowerCase()} ved smia blir mindre`
+                        : 'Arbeidet i byen går sakte lenge';
+                },
+                gjor: (g, h) => {
+                    g.omdomme(-4);
+                    const f = brannfare(g.s.byer[h.by!]);
+                    if (f) g.brenn(h.by!, f.nabo);
+                },
                 svar: 'Folk rydder med bare hendene. Det kommer til å ta tid.',
             },
         ],

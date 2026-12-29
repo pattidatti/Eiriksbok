@@ -1,4 +1,5 @@
 import type { SildVare } from '../sild';
+import type { Verkslag } from './storby';
 import type { Logg } from './tilstand';
 
 /** Et kort for en ambisjon: hva den går ut på, og hva eleven får. */
@@ -47,6 +48,27 @@ export interface VerdenHud {
         tar: number;
         /** Sekunder til skipet er framme. Null når ingen er sendt. */
         igjen: number | null;
+    } | null;
+    /** Det store byggverket eleven har trykket på i en storby. */
+    verk: {
+        slag: Verkslag;
+        x: number;
+        y: number;
+        navn: string;
+        tekst: string;
+        trinn: { navn: string; gir: string }[];
+        /** Hvor mange trinn som er ferdige. */
+        naa: number;
+        /** Prisen for neste trinn. Null når alt er ferdig. */
+        pris: number | null;
+        aar: number;
+        /** Hvor langt arbeidet er kommet, og sekundene som er igjen. */
+        del: number | null;
+        sek: number;
+        /** Mangler arbeiderne ved? */
+        tom: boolean;
+        /** Byggverket byggmesteren holder på med et annet sted i byen. */
+        opptatt: string | null;
     } | null;
     byer: [number, number];
     omdomme: number;

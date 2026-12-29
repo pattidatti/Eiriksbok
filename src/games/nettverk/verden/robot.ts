@@ -50,7 +50,7 @@ export const LYNNER: Lynne[] = [
 function starten(g: Verden) {
     const bygg = (by: string, slag: Parameters<Verden['antall']>[1], n = 1) => {
         if (!g.s.byer[by] || g.antall(by, slag) >= n) return false;
-        const plass = g.s.byer[by].tomter.indexOf(null);
+        const plass = g.besteTomt(by, slag);
         return plass >= 0 && g.bygg(by, plass, slag);
     };
     const vei = (slag: 'land' | 'sjo', a: string, b: string) =>

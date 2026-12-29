@@ -6,12 +6,14 @@ import { erSmal, erStaaende } from '../klasser';
 import type { Punkt } from '../lerret';
 import type { Stykke } from '../lydbok';
 import { BYGG, type Farkost, type Rute, type SildVare, type Tilstand, VARENAVN } from '../sild';
-import { type SildHud, SildScene } from '../sildScene';
+import type { SildHud } from '../sildScene';
 import { AMBISJONER, ambisjon } from './ambisjoner';
 import { VERDENSAAR, VERDENSBYER } from './data';
 import type { Ambisjonskort, VerdenHud } from './hud';
 import { type Raadet, raad } from './raad';
 import { hendelse } from './regi';
+import { STORBYER, VERK, type Verkslag } from './storby';
+import { StorbyScene } from './storbyScene';
 import { Verden, VTALL } from './verden';
 
 /** Det malte feltet av kartet: venstre, topp, høyre og bunn. */
@@ -23,7 +25,7 @@ const AARER = [0.7, 0.86];
 /** Så lenge byen bruker på å komme ut av tåka. */
 const LETTER = 1.6;
 
-export class VerdenScene extends SildScene<Verden> {
+export class VerdenScene extends StorbyScene {
     /** Eleven har nådd en ambisjon, og det teller i «Min læring». */
     paaNaadd: (id: string, tittel: string, trinn: number) => void = () => {};
 
@@ -407,6 +409,12 @@ export class VerdenScene extends SildScene<Verden> {
         if (this.svarkort || this.visHus) return;
         super.steg(dt);
     }
+    protected override voksTekst(by: string, nivaa: number, tomt: boolean) {
+        const plan = STORBYER[by];
+        if (!plan) return super.voksTekst(by, nivaa, tomt);
+        const n = plan.aapner[nivaa] - plan.aapner[nivaa - 1];
+        return `${this.spill.kart.by(by).navn} vokser! Nå kan du bygge ${plan.nytt[nivaa - 1]}. Du fikk ${n} nye tomter.`;
+    }
     protected override nyByTekst(by: string) {
         const g = this.spill;
         if (!g.fri) return super.nyByTekst(by);
@@ -451,6 +459,34 @@ export class VerdenScene extends SildScene<Verden> {
                 case 'grad':
                     this.si(`Folk snakker om deg. Nå kaller de deg ${h.tekst!.toLowerCase()}!`, 7);
                     this.lyd.spill('fan_vekst', 0.8);
+                    break;
+                case 'verk':
+                    this.verkvalg = null;
+                    this.lyd.spill('bygg', 1, side);
+                    this.si(
+                        `Arbeiderne er i gang med ${VERK[h.tekst as Verkslag].navn.toLowerCase()}. Med ved på lageret går det dobbelt så fort.`,
+                        7
+                    );
+                    break;
+                case 'verk-ferdig': {
+                    const verk = VERK[h.tekst as Verkslag];
+                    const trinn = verk.trinn[h.tall! - 1];
+                    const [x, y] = STORBYER[h.by!].verk[h.tekst as Verkslag]!;
+                    this.fxBy.festet({ x, y: y - 40 }, '#ffc928');
+                    if (!this.innMaal) this.fx.festet(b!, '#ffc928');
+                    this.si(`${trinn.navn} i ${b!.navn} er ferdig! ${trinn.gir}.`, 8);
+                    this.lyd.spill('fan_vekst');
+                    this.lagre(g.s);
+                    break;
+                }
+                case 'portpenger':
+                    if (this.innMaal && this.by === h.by) {
+                        const [x, y] = this.plan(h.by!).merke;
+                        this.fxBy.mynter({ x, y: y - 20 }, 2);
+                    }
+                    break;
+                case 'brant':
+                    this.lyd.spill('riv', 1, side);
                     break;
                 case 'forsent':
                     this.si(
@@ -642,7 +678,7 @@ export class VerdenScene extends SildScene<Verden> {
                     const pris = g.valgpris(x.koster);
                     return {
                         knapp: x.knapp,
-                        hjelp: x.hjelp,
+                        hjelp: typeof x.hjelp === 'string' ? x.hjelp : x.hjelp(g, kort),
                         pris,
                         kan: g.s.mark >= pris && (!x.kan || x.kan(g, kort)),
                     };
@@ -656,6 +692,7 @@ export class VerdenScene extends SildScene<Verden> {
                 sted: sted(h),
             },
             speid: id ? this.speidhud(id) : null,
+            verk: this.verkhud(),
             byer: [g.byer.length, Object.keys(VERDENSBYER).length],
             omdomme: Math.round(g.v.omdomme),
             grad: VTALL.grader[g.grad][1],

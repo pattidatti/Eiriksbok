@@ -4,6 +4,7 @@ import {
     ArrowUp,
     Award,
     Ban,
+    Check,
     Coins,
     Compass,
     Crown,
@@ -585,5 +586,90 @@ export function Handelshus({ v, scene }: { v: VerdenHud; scene: Hent }) {
                 </div>
             </div>
         </Ark>
+    );
+}
+
+/** Et stort byggverk i en storby: trinnene, hva de gir, og hvor langt arbeiderne er kommet. */
+export function Byggverk({
+    v,
+    mark,
+    scene,
+    klasse,
+    stil,
+}: {
+    v: NonNullable<VerdenHud['verk']>;
+    mark: number;
+    scene: Hent;
+    klasse: string;
+    stil?: { left: number; top: number };
+}) {
+    const bygges = v.del !== null;
+    const raad = v.pris !== null && mark >= v.pris;
+    return (
+        <div
+            className={`nv-papir rounded-2xl p-3 ${klasse}`}
+            style={stil}
+            role="dialog"
+            aria-label={v.navn}
+        >
+            <button
+                type="button"
+                aria-label="Lukk"
+                onClick={() => scene()?.avbryt()}
+                className={`float-right -mr-1 -mt-1 flex h-9 w-9 items-center justify-center rounded-full hover:bg-[#e6cf9f] ${FOKUS}`}
+            >
+                <X size={22} strokeWidth={2.6} aria-hidden />
+            </button>
+            <div className="nv-tittel text-2xl">{v.navn}</div>
+            <p className="mt-1 text-base leading-snug">{v.tekst}</p>
+            <ol className="mt-2 flex flex-col gap-1.5">
+                {v.trinn.map((t, i) => (
+                    <li
+                        key={t.navn}
+                        className={`flex items-center gap-2 rounded-xl border-2 px-2 py-1 ${i < v.naa ? 'border-[#1d7a45] bg-[#e4efd2]' : i === v.naa ? 'border-[#8a6535] bg-[#fffaf0]' : 'border-dashed border-[#b79a68]'}`}
+                    >
+                        <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-extrabold ${i < v.naa ? 'bg-[#1d7a45] text-white' : 'bg-[#e0cb9c]'}`}
+                        >
+                            {i < v.naa ? <Check size={18} strokeWidth={3} aria-hidden /> : i + 1}
+                        </span>
+                        <span className="leading-tight">
+                            <span className="block text-base font-extrabold">{t.navn}</span>
+                            <span className="block text-sm font-bold">{t.gir}</span>
+                        </span>
+                    </li>
+                ))}
+            </ol>
+            {bygges ? (
+                <>
+                    <div className="mt-2.5 h-3 overflow-hidden rounded-full bg-[#e0cb9c]">
+                        <div
+                            className="h-full bg-[#1d7a45]"
+                            style={{ width: `${Math.round(v.del! * 100)}%` }}
+                        />
+                    </div>
+                    <p className="mt-1 text-base font-bold leading-snug">
+                        {v.tom
+                            ? 'Arbeiderne mangler ved, så det går sakte.'
+                            : `Ferdig om omtrent ${v.sek} s.`}
+                    </p>
+                </>
+            ) : v.pris === null ? (
+                <p className="mt-2 text-base font-bold">Ferdig. Det blir stående for alltid.</p>
+            ) : v.opptatt ? (
+                <p className="mt-2 text-base font-bold leading-snug">
+                    Byggmesteren er opptatt med {v.opptatt.toLowerCase()} nå.
+                </p>
+            ) : (
+                <button
+                    type="button"
+                    disabled={!raad}
+                    onClick={() => scene()?.byggVerk()}
+                    className={`mt-2.5 w-full rounded-full px-4 py-2 text-lg font-bold ${FOKUS} ${raad ? 'bg-[#38220f] text-[#fffdf6] hover:bg-[#54361b]' : 'bg-[#dcc696]'}`}
+                >
+                    {raad ? `Bygg for ${v.pris} mark` : `Koster ${v.pris} mark`}
+                </button>
+            )}
+        </div>
     );
 }

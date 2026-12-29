@@ -3,6 +3,7 @@
 // Fagregelen i del 1: silda kommer til Øresund bare om høsten, og fersk sild råtner fort. Skal den kunne
 // selges, må salt og tønner ligge klare i Skanør FØR silda kommer. Da kan folk spise fisk hele året.
 // Ingenting kan tapes. Eleven løser oppdrag i sitt eget tempo.
+import type { Verkslag, VerkSt } from './verden/storby';
 import { type Hendelse, type Vei } from './felles';
 import type { Verdensstat } from './verden/tilstand';
 import {
@@ -113,7 +114,8 @@ export type Byggslag =
     | 'kontor'
     | 'verft'
     | 'katedral'
-    | 'raadhus';
+    | 'raadhus'
+    | 'boder';
 interface Bygg {
     navn: string;
     pris: number;
@@ -335,6 +337,16 @@ export const BYGG: Record<Byggslag, Bygg> = {
         tekst: 'Her møtes kjøpmennene som styrer byen. Folk kommer langveisfra for å handle.',
         fast: true,
     },
+    boder: {
+        navn: 'Boder',
+        pris: 80,
+        inn: [],
+        ut: null,
+        antall: 0,
+        tid: 1,
+        tekst: 'Små utsalg der folk kan kjøpe varene dine hver dag, ikke bare når det er marked.',
+        fast: true,
+    },
 };
 
 export const TALL = {
@@ -468,6 +480,8 @@ export interface BySt {
     spist: Partial<Record<SildVare, number>>;
     nivaa: number;
     raatt: number;
+    /** De store byggverkene, i byene som har slike (verden/storby.ts). */
+    verk?: Partial<Record<Verkslag, VerkSt>>;
 }
 export interface Sesong {
     laget: number;
@@ -950,7 +964,8 @@ export class Sild {
 
     // --- Elevens grep ---------------------------------------------------------
 
-    kanBygge(by: string): Byggslag[] {
+    /** Det som kan bygges i byen. Med `plass`: på akkurat den tomta. */
+    kanBygge(by: string, _plass?: number): Byggslag[] {
         if (this.lukket(by)) return [];
         return this.bydata(by)
             .bygg.filter(([b, kap, oppdrag]) => {
@@ -978,7 +993,11 @@ export class Sild {
     bygg(by: string, plass: number, slag: Byggslag): boolean {
         const b = this.s.byer[by];
         const pris = this.byggpris(slag);
-        if (b.tomter[plass] !== null || !this.kanBygge(by).includes(slag) || this.s.mark < pris)
+        if (
+            b.tomter[plass] !== null ||
+            !this.kanBygge(by, plass).includes(slag) ||
+            this.s.mark < pris
+        )
             return false;
         this.s.mark -= pris;
         b.tomter[plass] = { slag, trinn: 1, del: null, mangler: [], stille: 0 };
@@ -1152,9 +1171,12 @@ export class Sild {
         this.s.mark -= pris;
         b.nivaa++;
         b.spist = {};
-        if (b.nivaa < 3 && b.tomter.length < 6) b.tomter.push(null);
+        this.nyeTomter(b);
         this.si('vokst', { by, tall: b.nivaa });
         return true;
+    }
+    protected nyeTomter(b: BySt) {
+        if (b.nivaa < 3 && b.tomter.length < 6) b.tomter.push(null);
     }
     /** Mangler byen denne varen før den kan vokse, eller til en bestilling? */
     protected savner(by: string, v: SildVare) {
@@ -1608,7 +1630,7 @@ export class Sild {
             t.del = 0;
             t.stille = 0;
         }
-        t.del += (dt / v.tid) * (1 + (t.trinn - 1) * TALL.trinn) * this.fangst(t.slag, b.id);
+        t.del += (dt / v.tid) * (1 + (t.trinn - 1) * TALL.trinn) * this.fangst(t.slag, b.id, plass);
         if (t.del < 1) return;
         t.del = null;
         if (!v.ut) {
@@ -1623,7 +1645,7 @@ export class Sild {
     }
 
     /** I et godt sildeår biter silda mye bedre. */
-    protected fangst(slag: Byggslag, _by: string): number {
+    protected fangst(slag: Byggslag, _by: string, _plass: number): number {
         return slag === 'fiske' && this.uvanlig(this.aar) ? 1.6 : 1;
     }
 
@@ -1638,11 +1660,16 @@ export class Sild {
     protected selges(_by: string, _v: SildVare) {
         return true;
     }
-    /** Folk kjøper. En by som har vokst, kjøper oftere. */
+    /** Hvor ofte folk kjøper. En by som har vokst, kjøper oftere. */
+    protected kjopelyst(b: BySt) {
+        return 1 + b.nivaa * 0.35;
+    }
+    /** Folk kjøper. */
     protected selg(b: BySt, dt: number) {
+        const lyst = this.kjopelyst(b);
         this.bydata(b.id).marked.forEach((m, i) => {
             if (m.kap > this.s.kap) return;
-            b.marked[i] -= dt * (1 + b.nivaa * 0.35);
+            b.marked[i] -= dt * lyst;
             if (b.marked[i] > 0) return;
             if (m.vare === 'korn' && b.id === 'stockholm' && this.stengt && b.lager.korn < 1) {
                 const t = this.s.sesong.mangel;
@@ -1880,7 +1907,7 @@ export class Sild {
         if (f.d < this.vei(r.slag, f.fra, f.til).lengde) return;
         f.fra = f.til;
         f.d = 0;
-        f.kai = t.kai;
+        f.kai = t.kai * this.kaitid(r.slag, f.til);
         let n = 0;
         for (const v of SILDVARER) {
             let x = f.last[v] ?? 0;
@@ -1897,7 +1924,14 @@ export class Sild {
         }
         f.last = {};
         if (n) this.si('losset', { by: f.fra, tall: n });
+        this.framme(r, f.fra);
     }
+    /** Hvor lang tid det tar å laste her, i forhold til vanlig. */
+    protected kaitid(_slag: Veislag, _by: string) {
+        return 1;
+    }
+    /** En farkost er kommet fram til en by. */
+    protected framme(_r: Rute, _by: string) {}
 
     /** Stjernene for kapittelet slik det går nå. */
     get stjerner() {
