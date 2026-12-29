@@ -12,7 +12,11 @@ const rigg = () => {
     const hoyder = new Hoyder(),
         k = new Kamera(),
         o = new Blikk(),
-        st = { blikk: { x: 0, y: 0, zoom: 0 }, sistDratt: -99 } as unknown as Styring,
+        st = {
+            gaa: { x: 0, y: 0 },
+            blikk: { x: 0, y: 0, zoom: 0 },
+            sistDratt: -99,
+        } as unknown as Styring,
         p = { ...ENG, y: bakke(ENG.x, ENG.z), r: 0, fart: 0 },
         verden = {
             hoyder,
@@ -23,7 +27,7 @@ const rigg = () => {
             for (let t = 0; t < sek; t += DT) k.oppdater(DT, st, p, verden, null, 'gaa', o);
         };
     k.vend = 0;
-    return { hoyder, k, o, p, gaa };
+    return { hoyder, k, o, p, gaa, st };
 };
 
 describe('kameraet ute', () => {
@@ -64,6 +68,15 @@ describe('kameraet ute', () => {
         o.mot = Math.PI - 0.1;
         gaa(2.5);
         expect(Math.abs(vinkel(k.vend, o.mot))).toBeLessThan(0.75);
+    });
+    it('lar deg løpe din vei uten at fram blir mot fienden', () => {
+        const { k, o, p, st, gaa } = rigg();
+        o.kamp = 1;
+        o.mot = Math.PI - 0.1;
+        st.gaa.y = 1;
+        p.fart = 1;
+        gaa(2.5);
+        expect(Math.abs(k.vend)).toBeLessThan(0.05);
     });
     it('går bakover og opp når et troll er nær', () => {
         const { k, o, p, gaa } = rigg();

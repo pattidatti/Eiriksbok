@@ -7,7 +7,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { gjor, niva } from './regler/spiller';
-import { bland, klem, vinkel } from './regler/tall';
+import { bland, klem } from './regler/tall';
 import { drei } from './scene/figur';
 import type { Spill } from './spill';
 
@@ -123,9 +123,7 @@ export class Kropp {
         }
         if (modus === 'klatre') {
             // Et langt tak oppover, eller et sprang bort fra veggen.
-            const q = s.retning(),
-                bort = q.l > 0.3 && Math.cos(vinkel(q.r, j.r)) < -0.3;
-            if (bort) {
+            if (s.styring.gaa.y < -0.3) {
                 this.modus = 'luft';
                 this.v.x = -Math.sin(j.r) * 6;
                 this.v.z = -Math.cos(j.r) * 6;
@@ -218,8 +216,10 @@ export class Kropp {
             q = s.retning();
         this.hvil(dt);
         this.vilHoppe -= dt;
+        if (q.l < 0.1 || this.modus !== 'gaa') this.oppe = false;
+        if (q.l < 0.1) this.sklir = 0;
         if (s.styring.holdSlag && !s.tavle.s.vindu && this.modus === 'gaa') s.sla();
-        if (this.modus === 'klatre') this.klatre(dt, q);
+        if (this.modus === 'klatre') this.klatre(dt);
         else if (this.modus === 'sveve') this.sveve(dt, q);
         else this.gaa(dt, q);
         this.figuren(dt, q);
@@ -383,7 +383,7 @@ export class Kropp {
             j = s.jeg,
             p = { x: j.x + dx, z: j.z + dz },
             ut = { bakke: false, vegg: false };
-        if (this.paaKanten(dx, dz)) return ut;
+        if (this.paaKanten(dx, dz) || this.stansPaaKanten(dx, dz)) return ut;
         if (!s.hule) {
             const l = Math.hypot(dx, dz) || 1,
                 h0 = bakke(j.x, j.z),
@@ -439,6 +439,18 @@ export class Kropp {
         }
         return true;
     }
+    /** Du kom nettopp opp, og holder fortsatt spaken fram. Da går du ikke rett ut på andre siden. */
+    private stansPaaKanten(dx: number, dz: number) {
+        const s = this.s,
+            j = s.jeg,
+            l = Math.hypot(dx, dz);
+        if (!this.oppe || this.modus !== 'gaa' || l < 1e-4) return false;
+        const x = j.x + (dx / l) * 0.3,
+            z = j.z + (dz / l) * 0.3;
+        if (j.y - this.stotte(x, z, j.y) < 1.4) return false;
+        this.v.x = this.v.z = 0;
+        return true;
+    }
     private G = { x: 0, z: 0, m: 0 };
     /** Hvor bratt bakken er, og hvilken vei som er opp. */
     private helling(x: number, z: number) {
@@ -457,87 +469,153 @@ export class Kropp {
         const g = this.helling(j.x, j.z);
         if (g.m < 1.35) return;
         const opp = q.l > 0.2 ? (q.x * g.x + q.z * g.z) / g.m : 0;
-        if (opp > 0.2 && !this.slapp) return this.taTak();
+        // Presser du oppover, står du støtt til du har fått tak.
+        if (opp > 0.6 && !this.slapp && !this.slaass) {
+            this.v.x *= 1 - Math.min(1, dt * 12);
+            this.v.z *= 1 - Math.min(1, dt * 12);
+            return;
+        }
         const f = Math.min(9, 3 + g.m * 2.4);
         this.v.x = bland(this.v.x, (-g.x / g.m) * f, Math.min(1, dt * 8));
         this.v.z = bland(this.v.z, (-g.z / g.m) * f, Math.min(1, dt * 8));
         if (Math.hypot(j.x - x0, j.z - z0) > 0.04 && s.rgn() < 0.5) s.stov(j.x, j.y, j.z, 2);
     }
-    /** Presser du mot en vegg eller en bratt skrent, tar du tak i den. */
+    /** Midt i en kamp tar du aldri tak i noe. Er du på flukt, kan du hoppe mot berget og komme unna. */
+    private get slaass() {
+        return this.s.blikk.kamp > 0.35 && (this.modus !== 'luft' || this.s.siden < 3);
+    }
+    /**
+     * Klatring er noe du velger: du hopper mot veggen, eller holder rett mot den en liten stund.
+     * Hus, porter, boder og lykter klatrer ingen i.
+     */
     private vegg(
         dt: number,
         q: { l: number; x: number; z: number },
         stengt: { bakke: boolean; vegg: boolean }
     ) {
         const s = this.s,
-            j = s.jeg;
-        if (s.hule || q.l < 0.4 || this.slapp || j.rull > 0 || j.slag >= 0) {
+            j = s.jeg,
+            luft = this.modus === 'luft';
+        if (s.hule || q.l < 0.4 || this.slapp || j.rull > 0 || j.slag >= 0 || this.slaass) {
             this.dytter = 0;
             return;
         }
-        let mot = false;
-        if (stengt.bakke) {
-            const g = this.helling(j.x + q.x * 0.6, j.z + q.z * 0.6);
-            mot = g.m > 0.9 && (q.x * g.x + q.z * g.z) / g.m > 0.45;
-        } else if (stengt.vegg) {
+        let mot = 0;
+        const her = this.helling(j.x, j.z),
+            skrent = !luft && her.m > 1.3 && j.y - bakke(j.x, j.z) < 0.3;
+        if (stengt.bakke || skrent) {
+            const g = skrent ? her : this.helling(j.x + q.x * 0.6, j.z + q.z * 0.6);
+            if (g.m > 0.9) mot = (q.x * g.x + q.z * g.z) / g.m;
+        }
+        if (stengt.vegg && mot < 0.6) {
             const v = s.hoyder.naer(j, 0.35 + 0.1, j.y + 0.25);
-            mot = !!v && -(v.nx * q.x + v.nz * q.z) > 0.6 && v.topp - j.y > TRINN;
-            // Lave ting kommer du over uten å klatre.
-            if (mot && v!.topp - j.y < 1.25 && this.modus === 'gaa' && this.dytter > 0.07) {
-                this.sprett(Math.sqrt(2 * TYNGDE * (v!.topp - j.y + 0.35)));
+            if (v && v.topp - j.y > TRINN) mot = -(v.nx * q.x + v.nz * q.z);
+            // Lave steiner og stokker kommer du over uten å klatre.
+            if (
+                v &&
+                mot > 0.7 &&
+                v.topp - j.y < 1.25 &&
+                !luft &&
+                !this.oppe &&
+                this.dytter > 0.12
+            ) {
+                this.sprett(Math.sqrt(2 * TYNGDE * (v.topp - j.y + 0.35)));
                 this.dytter = 0;
                 return;
             }
+            if (v?.hopp && !luft) mot = 0;
             // Nesten over i et hopp: dra deg opp på kanten.
-            if (mot && this.modus === 'luft' && v!.topp - j.y < 1 && this.vy < 3)
-                return this.overKanten(v!);
+            if (v && mot > 0.6 && luft && v.topp - j.y < 1 && this.vy < 3)
+                return this.overKanten(v);
+            if (!v && s.hoyder.forGlatt(j, j.y + 0.25)) this.skli(dt);
         }
-        this.dytter = mot ? this.dytter + dt : 0;
-        if (this.dytter > (this.modus === 'luft' ? 0.02 : 0.16)) this.taTak();
+        this.dytter = mot > (luft ? 0.55 : 0.8) ? this.dytter + dt : 0;
+        if (this.dytter > (luft ? 0.04 : 0.4)) this.taTak();
     }
+    private sklir = 0;
+    /** Veggen er blank: hendene glipper, og du får vite hvorfor. */
+    private skli(dt: number) {
+        const s = this.s,
+            j = s.jeg,
+            for_ = this.sklir;
+        this.sklir += dt;
+        if (Math.floor(this.sklir / 0.55) === Math.floor(for_ / 0.55)) return;
+        j.kvetsj = 0.05;
+        s.stov(j.x + Math.sin(j.r) * 0.4, j.y + 1.1, j.z + Math.cos(j.r) * 0.4, 3);
+        lyd('rull', 0.35);
+        if (for_ < 0.55 && s.naa - this.sagt > 25) {
+            this.sagt = s.naa;
+            s.tavle.si('Denne veggen er for glatt til å klatre i.');
+        }
+    }
+    private sagt = -99;
+    /** Slik spaken sto da du tok tak. Så lenge du holder den slik, er det rett opp. */
+    private grep = { x: 0, y: 1 };
     private taTak() {
         if (this.modus === 'svom') this.plask(0.3);
         this.modus = 'klatre';
         this.vy = 0;
-        this.dytter = 0;
+        this.dytter = this.sklir = 0;
         this.takk = 0;
+        const { x, y } = this.s.styring.gaa,
+            l = Math.hypot(x, y);
+        this.grep.x = l > 0.2 ? x / l : 0;
+        this.grep.y = l > 0.2 ? y / l : 1;
         this.s.jeg.slag = -1;
         this.v.x = this.v.z = 0;
         this.fallFra = this.s.jeg.y;
+        lyd('rull', 0.3);
     }
+    /** Fram på spaken er opp, uansett hvor kameraet står. */
+    private spaken() {
+        const { x, y } = this.s.styring.gaa,
+            l = Math.min(1, Math.hypot(x, y));
+        if (l < 0.15) return { opp: 0, bort: 0, l: 0 };
+        if (this.grep.y !== 1 && (x * this.grep.x + y * this.grep.y) / l > 0.8)
+            return { opp: l, bort: 0, l };
+        this.grep.x = 0;
+        this.grep.y = 1;
+        return { opp: y, bort: x, l };
+    }
+    /** Oppe: du blir stående på kanten til du slipper spaken og går videre selv. */
+    private oppe = false;
     private overKanten(v: { nx: number; nz: number; topp: number }) {
         const j = this.s.jeg;
         j.y = v.topp + 0.02;
-        j.x -= v.nx * 0.55;
-        j.z -= v.nz * 0.55;
+        j.x -= v.nx * 0.5;
+        j.z -= v.nz * 0.5;
+        this.paaToppen();
+        this.v.x = this.v.z = 0;
+    }
+    private paaToppen() {
+        const j = this.s.jeg;
         this.modus = 'gaa';
         this.vy = 0;
         this.fallFra = j.y;
-        this.v.x = -v.nx * 3;
-        this.v.z = -v.nz * 3;
+        this.oppe = true;
         j.kvetsj = 0.1;
         lyd('rull', 0.4);
     }
-    private klatre(dt: number, q: { l: number; x: number; z: number }) {
+    private klatre(dt: number) {
         const s = this.s,
             j = s.jeg,
+            q = this.spaken(),
             niv = niva(s.sp, 'klatre'),
             sprang = this.takk > 0;
         this.takk -= dt;
-        const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1);
+        const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1),
+            opp = sprang ? 1 : q.opp;
         if (!sprang) this.bruk((q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * dt);
         if (this.slapp) return this.slipp();
         const y0 = j.y,
             v = s.hoyder.naer(j, 0.35 + 0.28, j.y + 0.02);
         if (v) {
             // En loddrett vegg.
-            const opp = sprang ? 1 : -(v.nx * q.x + v.nz * q.z) * q.l,
-                bort = (q.x * v.nz - q.z * v.nx) * q.l;
             j.vilR = Math.atan2(-v.nx, -v.nz);
             j.y += opp * fart * dt;
             const p = {
-                x: j.x + v.nz * bort * fart * 0.8 * dt - v.nx * 0.12,
-                z: j.z - v.nx * bort * fart * 0.8 * dt - v.nz * 0.12,
+                x: j.x + v.nz * q.bort * fart * 0.8 * dt - v.nx * 0.12,
+                z: j.z - v.nx * q.bort * fart * 0.8 * dt - v.nz * 0.12,
             };
             s.kolliderer(p, 0.35, Math.min(j.y, v.topp - 0.2));
             j.x = p.x;
@@ -552,31 +630,35 @@ export class Kropp {
                 this.modus = 'gaa';
             }
         } else {
-            const g = this.helling(j.x, j.z);
+            // Ved foten av berget er det bratt først et lite skritt fram.
+            const her = this.helling(j.x, j.z).m,
+                r = Math.hypot(this.G.x, this.G.z) > 0.05 ? Math.atan2(this.G.x, this.G.z) : j.vilR,
+                fram = this.helling(j.x + Math.sin(r) * 0.7, j.z + Math.cos(r) * 0.7).m,
+                g = her >= fram ? this.helling(j.x, j.z) : this.G;
             if (g.m < 0.88 || j.y - bakke(j.x, j.z) > 1.2) {
+                const kant = j.y - bakke(j.x, j.z) < 1.2 && opp > 0;
                 this.modus = 'gaa';
                 this.fallFra = j.y;
-                if (g.m > 0.05) {
-                    this.v.x = (g.x / g.m) * 3;
-                    this.v.z = (g.z / g.m) * 3;
+                if (kant) {
+                    this.paaToppen();
+                    this.v.x = Math.sin(j.r) * 1.6;
+                    this.v.z = Math.cos(j.r) * 1.6;
                 }
                 if (this.over() > 0.6) this.slipp();
                 return;
             }
             const ux = g.x / g.m,
                 uz = g.z / g.m,
-                opp = sprang ? 1 : (q.x * ux + q.z * uz) * q.l,
-                bort = (-q.x * uz + q.z * ux) * q.l,
-                h = (opp * fart * dt) / Math.sqrt(1 + g.m * g.m);
+                h = (opp * fart * dt) / Math.sqrt(1 + g.m * g.m),
+                b = q.bort * fart * 0.8 * dt;
             j.vilR = Math.atan2(ux, uz);
-            const p = {
-                x: j.x + ux * h - uz * bort * fart * 0.8 * dt,
-                z: j.z + uz * h + ux * bort * fart * 0.8 * dt,
-            };
+            const p = { x: j.x + ux * h - uz * b, z: j.z + uz * h + ux * b };
             s.kolliderer(p, 0.35, j.y);
             j.x = p.x;
             j.z = p.z;
             j.y = bakke(j.x, j.z);
+            // Tilbake nede på flat mark.
+            if (opp < 0 && her < 0.6) this.modus = 'gaa';
         }
         this.fallFra = j.y;
         this.sidenBakke = 0.2;
@@ -634,17 +716,20 @@ export class Kropp {
         const y1 = j.y + this.vy * dt,
             p = { x: j.x + this.v.x * dt, z: j.z + this.v.z * dt };
         s.kolliderer(p, 0.35, y1);
-        // Flyr du inn i en bergvegg, tar du tak.
+        // Flyr du inn i en bergvegg, tar du tak. Er du for sliten, siger du ned langs den.
         const h = bakke(p.x, p.z);
         if (h > y1 + 0.7) {
             j.y = y1;
-            return this.slapp ? this.slipp() : this.taTak();
+            if (!this.slapp) return this.taTak();
+            this.v.x = this.v.z = 0;
+            p.x = j.x;
+            p.z = j.z;
         }
         const vegg = Math.hypot(p.x - j.x - this.v.x * dt, p.z - j.z - this.v.z * dt) > 0.01;
         j.x = p.x;
         j.z = p.z;
         j.y = y1;
-        if (vegg && s.hoyder.naer(j, 0.5, j.y + 0.25)) return this.taTak();
+        if (vegg && !this.slapp && s.hoyder.naer(j, 0.5, j.y + 0.25)) return this.taTak();
         const g = this.stotte(j.x, j.z, j.y - TRINN + 0.15),
             flate = vannflate(j.x, j.z);
         if (flate - g > 1.2 && j.y < flate - 0.7) {

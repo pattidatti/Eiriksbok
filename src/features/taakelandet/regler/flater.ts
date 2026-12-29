@@ -32,9 +32,15 @@ export type Vegg = {
     rund?: boolean;
     /** Ikke noe å holde seg fast i: rekkverk og blanke murer kan ikke klatres. */
     glatt?: boolean;
+    /** Noe folk har bygd: hus, porter, boder og lykter. Det klatrer ingen i. */
+    hus?: boolean;
+    /** Låver, møller og lykter ute i landet. Du må hoppe mot veggen for å få tak. */
+    hopp?: boolean;
 };
 export type Former = { flater?: Flate[]; vegger?: Vegg[] };
 
+/** Navnene på det folk og monstre har bygd: byen, stedene, tomtene og leirene. */
+const HUS = /^(by|sted|teig|leir)\b/;
 const RUTE = 8,
     nr = (i: number, j: number) => i * 65536 + j;
 /** Hvor høyt eleven stiger opp uten å hoppe. */
@@ -55,6 +61,7 @@ export class Hoyder {
         }
         if (!f || !(f.flater?.length || f.vegger?.length)) return;
         this.grupper.set(navn, f);
+        if (HUS.test(navn)) for (const v of f.vegger ?? []) v.hus = true;
         this.inn(this.flater, f.flater);
         this.inn(this.vegger, f.vegger);
     }
@@ -171,14 +178,24 @@ export class Hoyder {
             }
         return false;
     }
+    /** Står du mot en vegg som ser ut som noe å klatre i, men som er for glatt? */
+    forGlatt(p: { x: number; z: number }, y: number) {
+        const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
+        if (!l) return false;
+        for (const v of l)
+            if (v.glatt && !v.hus && y > (v.y0 ?? -1e9) - 0.6 && (v.y1 ?? 1e9) > y + 1.8)
+                if (inniVegg(v, p.x, p.z, 0.5)) return true;
+        return false;
+    }
     /** Den nærmeste veggen du kan klatre i fra høyden `y`: hvor den er høyest, og hvilken vei den vender. */
     naer(p: { x: number; z: number }, r: number, y: number) {
         const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
         if (!l) return null;
         let best = r,
-            ut: { nx: number; nz: number; topp: number } | null = null;
+            ut: { nx: number; nz: number; topp: number; hopp?: boolean } | null = null;
         for (const v of l) {
-            if (v.glatt || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6) continue;
+            if (v.glatt || v.hus || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6)
+                continue;
             const dx = p.x - v.x,
                 dz = p.z - v.z;
             let nx = dx,
@@ -203,7 +220,7 @@ export class Hoyder {
             }
             if (d > best) continue;
             best = d;
-            ut = { nx, nz, topp: v.y1 };
+            ut = { nx, nz, topp: v.y1, hopp: v.hopp };
         }
         return ut;
     }

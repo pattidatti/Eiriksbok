@@ -16,6 +16,7 @@ import {
     type Funn,
     type Funnslag,
 } from '../regler/funn';
+import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
@@ -322,6 +323,18 @@ const fallflaten = () => {
     return g;
 };
 
+/** Steder folk har bygd. Der må du hoppe mot veggen for å klatre, så ingen gjør det ved et uhell. */
+const BYGD = new Set<Funn['slag']>([
+    'gaard',
+    'molle',
+    'lyktemann',
+    'bronn',
+    'helligsted',
+    'ildskaaler',
+    'runeport',
+    'fyr',
+    'trehytte',
+]);
 export class Funnene {
     /** Lys og bål i nærheten. Spillet henger lampene sine på dem. */
     readonly lykter: T.Vector3[] = [];
@@ -634,10 +647,12 @@ export class Funnene {
             const [x, , z] = this.punkt(a, [q.x, 0, q.z]);
             return { ...q, x, z, r: q.r + a.f.r };
         };
-        const vegger = a.mal.vegger.map((v) => ({
+        const vegger = a.mal.vegger.map((v): Vegg => ({
             ...flytt(v),
             y0: (v.y0 ?? -3) + a.f.y,
             y1: (v.y1 ?? 50) + a.f.y,
+            hus: a.f.slag === 'leir' || a.f.slag === 'vogn',
+            hopp: BYGD.has(a.f.slag),
         }));
         if (a.kiste && this.harKiste(a)) {
             const [x, y, z] = a.kiste;
