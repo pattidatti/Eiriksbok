@@ -5,7 +5,7 @@ import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
-import { slettSpiller } from './lagring';
+import { lagreBilde, slettSpiller } from './lagring';
 import { lyd, omgivelse, startLyd } from './lyd';
 import {
     ANTALLROM,
@@ -146,7 +146,10 @@ export class Spill {
     private sist = 0;
     private skala = 1;
     private maksSkala: number;
-    private maalt = { n: 0, t: 0 };
+    private maalt = { n: 0, t: 0, tregt: 0 };
+    /** Skyggene tegnes bare i hvert tredje bilde når maskinen strever. */
+    private spar = 0;
+    readonly hoy: boolean;
     private rydd: (() => void)[] = [];
     private rnd = lagTilfeldig(81273);
     readonly kropp = new Kropp(this);
@@ -179,6 +182,7 @@ export class Spill {
         hoy: boolean
     ) {
         this.sp = sp;
+        this.hoy = hoy;
         const g = (this.tegner = new T.WebGLRenderer({
             canvas: el,
             antialias: hoy,
@@ -411,6 +415,12 @@ export class Spill {
         if (Math.abs(ny - this.skala) > 0.02) {
             this.skala = ny;
             this.passe();
+        }
+        // Er det fortsatt tregt med få piksler, må noe annet vekk. Neste gang starter spillet enklere.
+        m.tregt = s > 34 && ny < 0.75 && this.naa > 8 ? m.tregt + 1 : 0;
+        if (m.tregt === 2 && this.tegner.shadowMap.autoUpdate) {
+            this.tegner.shadowMap.autoUpdate = false;
+            if (this.hoy) lagreBilde('raskt');
         }
     }
     vindu(v: Vindu) {
@@ -1924,6 +1934,8 @@ export class Spill {
             j
         );
         this.tall.oppdater(dt, this.kamera.c, el.clientWidth, el.clientHeight);
+        const skygge = this.tegner.shadowMap;
+        if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
         this.tegner.render(this.scene, this.kamera.c);
     }
     dispose() {
