@@ -2100,6 +2100,18 @@
     font-weight: 700;
     white-space: nowrap;
 }
+/* På telefon: over knappene når skjermen er høy, øverst når den er lav. */
+@media (max-width: 480px) {
+    .taake-tips {
+        bottom: 13.6em;
+    }
+}
+@media (max-height: 420px) {
+    .taake-tips {
+        top: 3.4em;
+        bottom: auto;
+    }
+}
 .taake-maal.oppdrag {
     border-color: #8fe0ff;
 }
