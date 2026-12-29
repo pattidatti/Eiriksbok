@@ -68,7 +68,7 @@ export class Fiender {
         );
     }
     /* ---------- når tjeneren styrer monstrene ---------- */
-    private speiler = false;
+    speiler = false;
     private nyss = false;
     private maal = new Map<number, { x: number; z: number; vx: number; vz: number }>();
     begynnSpeil() {

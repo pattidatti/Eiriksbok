@@ -1407,6 +1407,7 @@ export class Spill {
     }
     private vaakne() {
         const ved = this.hulene.vaaknested,
+            saaret = this.hulene.saaret,
             sted = this.hule?.h.sted ?? null;
         if (this.hule) this.gaaUt(false);
         this.nede = 0;
@@ -1415,6 +1416,7 @@ export class Spill {
         if (ved) {
             // Bålet i hula brenner fortsatt, så du kan prøve igjen med en gang.
             this.gaaInn(ved.rom, sted, true);
+            this.hulene.saaret = saaret;
             this.usaarbar = 2;
             this.tavle.sett({ slaatt: false });
             this.tavle.si(

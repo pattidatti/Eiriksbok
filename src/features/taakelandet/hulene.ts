@@ -50,6 +50,19 @@ export class Hulene {
             p = h.pynt.find((q) => q.slag === 'baal' && q.rom === rom);
         return p ? { x: p.x, z: p.z, rom } : null;
     }
+    /** Hvor mye trollet som sover, har igjen. Faller du, må du ikke begynne helt på nytt. */
+    get saaret() {
+        const { h, s } = this,
+            k =
+                h?.sted?.sover &&
+                !s.fiender.speiler &&
+                s.fiender.liste.find((q) => q.dyr === 'troll');
+        return k && k.liv > 0 ? k.liv : 0;
+    }
+    set saaret(liv: number) {
+        const k = liv && this.s.fiender.liste.find((q) => q.sover);
+        if (k) k.liv = Math.min(k.maks, liv);
+    }
     /** Rommet er tomt: gnister og et drag i lufta viser hvor du skal videre. */
     pek(rom: number) {
         const d = this.h?.dorer.find((q) => q.rom === rom);
@@ -123,7 +136,7 @@ export class Hulene {
             j = s.jeg;
         if (!h.sted?.sover) return;
         const k = s.fiender.liste.find(
-            (q) => q.dyr === 'troll' && q.t === 'nede' && q.liv === q.maks
+            (q) => q.dyr === 'troll' && (s.fiender.speiler ? q.t === 'nede' : q.sover)
         );
         if (!k || (this.snork -= dt) > 0) return;
         this.snork = 3.3;

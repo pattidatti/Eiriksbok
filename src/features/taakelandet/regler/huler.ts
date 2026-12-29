@@ -37,8 +37,8 @@ export type Smaahule = {
     sjef?: Hulekjempe;
     /** Hula går ned i en haug på flat mark, og ikke inn i et berg. */
     haug?: true;
-    /** Det siste rommet har et ungt troll som sover. Så sterkt er det, der 1 er et vanlig troll. */
-    sover?: number;
+    /** Det siste rommet har et ungt troll som sover. Et voksent har 130 liv og styrke 1. */
+    sover?: { liv: number; styrke: number };
     /** Kister som alltid står i et bestemt rom, så eleven er klar for det neste. */
     fast?: Record<number, [Tingen, number][]>;
 };
@@ -271,7 +271,7 @@ export const HULER: Smaahule[] = (
             dyp: 1,
             hvem: [[], [['tusse', 2]], [['tusse', 3]], [['troll', 1]]],
             haug: true,
-            sover: 0.75,
+            sover: { liv: 96, styrke: 0.55 },
             fast: {
                 3: [
                     ['ild', 3],

@@ -209,7 +209,7 @@ const sovVidere = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
     const d = Math.min(...o.mal.map((m) => (m.skjult ? 99 : Math.hypot(m.x - k.x, m.z - k.z))), 99),
         r = o.stoffer.rute(k.x, k.z);
     k.teller = Math.max(0, k.teller + (d < 8.5 ? ((9.5 - d) / 6) * dt : -dt * 0.4));
-    if (k.teller < 1.7 && k.liv === k.maks && !(r && r.ild > 0)) {
+    if (k.teller < 2.6 && !k.truffet && !(r && r.ild > 0)) {
         k.t = 'nede';
         k.tid = 1;
         k.fart = 0;
