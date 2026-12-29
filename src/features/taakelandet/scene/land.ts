@@ -875,7 +875,11 @@ export class Terreng {
         g.setAttribute('color', new T.BufferAttribute(f, 4, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
-        g.setIndex(!vei && feil < s * (this.hoy ? 0.002 : 0.01) ? delt.grov : delt.index);
+        g.setIndex(
+            !vei && feil < s * (this.hoy ? (kvalitet.niva > 1 ? 0.002 : 0.0035) : 0.01)
+                ? delt.grov
+                : delt.index
+        );
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);
