@@ -8,6 +8,7 @@ import { felles, stoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
+import type { Maal, Stil } from './stiler/felles';
 
 const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
@@ -881,12 +882,27 @@ const HVIT = new T.Color(3.2, 3.2, 3.2),
     Q = new T.Quaternion(),
     E = new T.Euler(),
     S = new T.Vector3();
-/** Leddene i meter fra bakken. */
-const HOFTE = 0.625,
-    LAAR = 0.285,
-    OVERARM = 0.232,
-    UNDERARM = 0.205,
-    KJOLEN = 0.52;
+/** Der leddene sitter, i meter. En annen stil har andre mål, men det samme skjelettet. */
+export const VANLIG: Maal = {
+    hofte: 0.625,
+    hofteX: 0.1,
+    laar: 0.285,
+    kropp: 0.52,
+    skX: 0.235,
+    skY: 0.565,
+    over: 0.232,
+    under: 0.205,
+    ut: 0,
+    hodeY: 0.675,
+    hodeZ: 0.01,
+    oyeY: 0.278,
+    kappeY: 0.645,
+    kappeZ: -0.03,
+    ryggY: 0.7,
+    ryggZ: -0.22,
+    vaapen: 1,
+    steg: 1,
+};
 
 /** Bare de store delene kaster skygge. Resten synes ikke i skyggen likevel. */
 const SKYGGE: Figurdel[] = [
@@ -920,9 +936,28 @@ export class Folk {
     private tosidig = stoff({ side: T.DoubleSide });
     /** Bare til bildene i vinduene: ekstra glatte former, som kastes etterpå. */
     private glatt: boolean;
-    constructor(til: T.Object3D, glatt = false) {
+    /** Et annet formspråk enn det vanlige. Se `stiler/`. */
+    private stil: Stil | null;
+    private maal: Maal;
+    /** Streken rundt hver del, i stilene som har det. */
+    private strek = new Map<T.InstancedMesh, T.InstancedMesh>();
+    constructor(til: T.Object3D, glatt = false, stil: Stil | null = null) {
         this.til = til;
         this.glatt = glatt;
+        this.stil = stil;
+        this.maal = stil?.maal ?? VANLIG;
+        stil?.stoff?.(this.vanlig);
+        stil?.stoff?.(this.tosidig);
+    }
+    /** Tegner streken rundt en del. Den deler plassene med delen selv. */
+    private medStrek(n: T.InstancedMesh, maks: number) {
+        if (!this.stil?.strek) return;
+        const m = new T.InstancedMesh(n.geometry, this.stil.strek, maks);
+        m.instanceMatrix = n.instanceMatrix;
+        m.frustumCulled = false;
+        m.count = 0;
+        this.til.add(m);
+        this.strek.set(n, m);
     }
     private form<X>(vanlig: () => X, fin: () => X) {
         if (!this.glatt) return vanlig();
@@ -935,10 +970,11 @@ export class Folk {
     private lag(k: Figurdel) {
         const to = ['laar', 'legg', 'overarm', 'underarm', 'haand'].includes(k),
             n = new T.InstancedMesh(
-                this.form(
-                    () => figurdeler(this.naa === 1)[k],
-                    () => glattdel(k)
-                ),
+                this.stil?.del(k) ??
+                    this.form(
+                        () => figurdeler(this.naa === 1)[k],
+                        () => glattdel(k)
+                    ),
                 k === 'kappe' || k === 'vinge' || k === 'maske' ? this.tosidig : this.vanlig,
                 to ? MAKS * 2 : MAKS
             );
@@ -949,6 +985,7 @@ export class Folk {
         n.setColorAt(0, HVIT);
         n.count = 0;
         this.til.add(n);
+        if (k !== 'oyne') this.medStrek(n, to ? MAKS * 2 : MAKS);
         return (this.sett_[this.naa][k] = n);
     }
     private *alle() {
@@ -957,13 +994,15 @@ export class Folk {
     }
     /** Legger en del av rolledrakten på plass. */
     private paakledd(r: Rolle, d: Rolledel, m: T.Matrix4) {
-        if (!ROLLER[r].deler[d]) return;
+        if (this.stil ? !this.stil.rolle(r, d) : !ROLLER[r].deler[d]) return;
         let n = this.roller[r + d];
         if (!n) {
-            const g = this.form(
-                () => rolledeler(r)[d]!,
-                () => glattrolle(r, d)
-            );
+            const g =
+                this.stil?.rolle(r, d) ??
+                this.form(
+                    () => rolledeler(r)[d]!,
+                    () => glattrolle(r, d)
+                );
             n = this.roller[r + d] = new T.InstancedMesh(g, this.tosidig, 4);
             n.frustumCulled = false;
             n.castShadow = kvalitet.hoy && d !== 'bryst';
@@ -971,6 +1010,7 @@ export class Folk {
             n.setColorAt(0, EN);
             this.til.add(n);
             n.count = 0;
+            this.medStrek(n, 4);
         }
         if (n.count >= 4) return;
         m.toArray(n.instanceMatrix.array, n.count * 16);
@@ -979,7 +1019,7 @@ export class Folk {
     }
     /** Det som er i hånda, står rett opp uansett hvordan armen er bøyd. */
     private iHaand(r: Rolle, d: 'hoyre' | 'venstre', arm: T.Matrix4) {
-        P.set(0, -UNDERARM - 0.045, 0.01).applyMatrix4(arm);
+        P.set(0, -this.maal.under - 0.045, 0.01).applyMatrix4(arm);
         this.paakledd(r, d, lok.copy(bryst).setPosition(P));
     }
     /** Legger en del på plass i forhold til `b`, og gir plassen videre i `ut` til den neste delen. */
@@ -1024,6 +1064,10 @@ export class Folk {
             n.instanceColor!.addUpdateRange(0, n.count * 3);
             n.instanceColor!.needsUpdate = true;
         }
+        for (const [n, m] of this.strek) {
+            m.count = n.count;
+            m.visible = n.count > 0;
+        }
     }
     /** Kroppen henger litt etter: den lener seg i svingen, bremser og bøyer knærne når den lander. */
     private husk(f: Figur, t: number) {
@@ -1049,6 +1093,7 @@ export class Folk {
     }
     tegn(f: Figur) {
         const g = f.stor,
+            M = this.maal,
             t = felles.tid.value;
         this.husk(f, t);
         let naer = true;
@@ -1109,6 +1154,12 @@ export class Folk {
                 f.f.kappe ?? f.f.kjole
             );
         }
+        // Lange bein tar kortere steg, ellers går de i spagat når de løper.
+        if (M.steg < 1 && f.luft < 0.5) {
+            const kort = bland(1, M.steg, Math.min(1, f.fart));
+            Z.hl *= kort;
+            Z.vl *= kort;
+        }
         const bukse = c(f.f.bukse),
             hud = c(f.f.hud),
             tray = c(f.f.kjole);
@@ -1119,8 +1170,8 @@ export class Folk {
                 'laar',
                 rot,
                 A,
-                s * 0.1,
-                HOFTE + y0,
+                s * M.hofteX,
+                M.hofte + y0,
                 0,
                 l,
                 s * 0.08,
@@ -1130,15 +1181,32 @@ export class Folk {
                 1,
                 bukse
             );
-            this.legg('legg', A, B, 0, -LAAR, 0, k, 0, 0, 1, 1, 1, bukse);
+            this.legg('legg', A, B, 0, -M.laar, 0, k, 0, 0, 1, 1, 1, bukse);
         }
         const utst = f.utstyr;
+        // Lange kjoler følger beina, så knærne ikke stikker gjennom.
+        if (this.stil?.skjort)
+            this.legg(
+                'skjort',
+                rot,
+                A,
+                0,
+                M.kropp + y0,
+                0,
+                (Z.hl + Z.vl) * 0.4,
+                0,
+                0,
+                1,
+                1,
+                1 + Math.min(1.5, Math.abs(Z.hl - Z.vl) * 0.95),
+                tray
+            );
         this.legg(
             'kropp',
             rot,
             bryst,
             0,
-            KJOLEN + y0,
+            M.kropp + y0,
             0,
             Z.boy,
             Z.vri,
@@ -1149,7 +1217,7 @@ export class Folk {
             tray
         );
         if (utst?.klaer) this.sett(utst.klaer === 2 ? 'vest2' : 'vest1', bryst, c(EN));
-        this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
+        this.legg('hode', bryst, C, 0, M.hodeY, M.hodeZ, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         this.sett(f.hode, C, c(f.hode === 'lue' ? f.f.kjole : f.f.haar));
         if (f.rolle && naer) {
             this.paakledd(f.rolle, 'hode', C);
@@ -1165,7 +1233,7 @@ export class Folk {
                         : b < 0.13
                           ? 0.12 + Math.abs(b - 0.065) * 13
                           : 1;
-            this.legg('oyne', C, A, 0, 0.278, 0, 0, 0, 0, 1, Math.min(1, lukket), 1, EN);
+            this.legg('oyne', C, A, 0, M.oyeY, 0, 0, 0, 0, 1, Math.min(1, lukket), 1, EN);
         }
         if (f.f.kappe)
             this.legg(
@@ -1173,8 +1241,8 @@ export class Folk {
                 bryst,
                 A,
                 0,
-                0.645,
-                -0.03,
+                M.kappeY,
+                M.kappeZ,
                 0.1 + f.fart * 0.62 + f.luft * 0.7 + Math.sin(t * 5 + f.id) * 0.05 * (1 + f.fart),
                 Z.vri * -0.3,
                 m.hell * 0.2,
@@ -1220,18 +1288,18 @@ export class Folk {
             }
         }
         /* armene, og det høyre hånd holder */
-        this.legg('overarm', bryst, A, 0.235, 0.565, 0, Z.vs, Z.vr, Z.vu, 1, 1, 1, tray);
-        this.legg('underarm', A, B, 0, -OVERARM, 0, Z.va, 0, 0, 1, 1, 1, tray);
-        this.legg('haand', B, C, 0, -UNDERARM, 0, 0, 0.4, 0, 1, 1, 1, hud);
+        this.legg('overarm', bryst, A, M.skX, M.skY, 0, Z.vs, Z.vr, Z.vu + M.ut, 1, 1, 1, tray);
+        this.legg('underarm', A, B, 0, -M.over, 0, Z.va, 0, 0, 1, 1, 1, tray);
+        this.legg('haand', B, C, 0, -M.under, 0, 0, 0.4, 0, 1, 1, 1, hud);
         if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
-        this.legg('overarm', bryst, A, -0.235, 0.565, 0, Z.hs, Z.hr, Z.hu, 1, 1, 1, tray);
-        this.legg('underarm', A, B, 0, -OVERARM, 0, Z.ha, 0, 0, 1, 1, 1, tray);
-        this.legg('haand', B, C, 0, -UNDERARM, 0, 0, -0.4, 0, 1, 1, 1, hud);
+        this.legg('overarm', bryst, A, -M.skX, M.skY, 0, Z.hs, Z.hr, Z.hu - M.ut, 1, 1, 1, tray);
+        this.legg('underarm', A, B, 0, -M.over, 0, Z.ha, 0, 0, 1, 1, 1, tray);
+        this.legg('haand', B, C, 0, -M.under, 0, 0, -0.4, 0, 1, 1, 1, hud);
         if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
         const fri =
             f.kast <= 0 && !rull && f.klatrer < 0.4 && f.svever < 0.4 && sv < 0.4 && f.spiser <= 0;
         if (f.fisker >= 0)
-            this.legg('stang', B, C, 0, -UNDERARM - 0.06, 0.02, Z.hh, 0, 0, 1, 1, 1, EN);
+            this.legg('stang', B, C, 0, -M.under - 0.06, 0.02, Z.hh, 0, 0, 1, 1, 1, EN);
         else if (f.holder && fri) {
             const [d, farge] = this.redskap(f);
             this.legg(
@@ -1239,14 +1307,14 @@ export class Folk {
                 B,
                 C,
                 0,
-                -UNDERARM - 0.055,
+                -M.under - 0.055,
                 0.025,
                 Z.hh + 0.15,
                 0,
                 0,
-                1.12,
-                1.12,
-                1.12,
+                1.12 * M.vaapen,
+                1.12 * M.vaapen,
+                1.12 * M.vaapen,
                 c(farge)
             );
         } else if (utst) {
@@ -1258,14 +1326,14 @@ export class Folk {
                 bryst,
                 C,
                 -0.2,
-                0.7,
-                f.f.sekk ? -0.43 : -0.22,
+                M.ryggY,
+                M.ryggZ - (f.f.sekk ? 0.21 : 0),
                 1.5708 - 0.06,
                 0,
                 -0.5,
-                1,
-                1,
-                1,
+                M.vaapen,
+                M.vaapen,
+                M.vaapen,
                 c(MET.set(v ? VAAPEN[v].metall : '#ffffff'))
             );
         }
@@ -1295,6 +1363,10 @@ export class Folk {
             m.removeFromParent();
             m.dispose();
             if (this.glatt) m.geometry.dispose();
+        }
+        for (const m of this.strek.values()) {
+            m.removeFromParent();
+            m.dispose();
         }
         this.vanlig.dispose();
         this.tosidig.dispose();

@@ -1282,6 +1282,8 @@ const DELER = {
     stang: fiskestang,
     vinge,
     fjern,
+    /** Bare i stiler med lang kjole. */
+    skjort: ny,
 };
 export type Figurdel = keyof typeof DELER;
 const SKYGGE: Partial<Record<Figurdel, number>> = {

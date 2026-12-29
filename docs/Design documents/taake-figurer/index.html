@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Figurstiler i Tåkelandet</title>
+<meta name="claude:search" content="Seks nye stiler for spillerne og folkene i et 3D-spill, vist side om side med dagens figurer. Velg stil, snu figurene, og få dem til å gå, løpe, slå, hoppe og vinke. Under er bilder av hver stil på torget i spillet. Karakterdesign, low poly, voxel, tegneserie.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Schibsted+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131a2c);--ink:light-dark(#1b2136,#eef1fa);--dus:light-dark(#4b536b,#b6bfd6);--felt:light-dark(#e4eefb,#1e2944);--rod:light-dark(#c73d2b,#ff8d78);--paa:light-dark(#ffffff,#1b1414);--himmel:light-dark(linear-gradient(#5aa3e6,#cfe6f8 78%),linear-gradient(#1c3a72,#7f9ccb 78%))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.navn{font-family:Grenze,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,4vw,40px)}.navn{font-size:38px}
+p{margin:0;max-width:66ch}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
+.inn{max-width:1240px;margin:auto}
+header .inn{display:grid;gap:8px}header.band{padding-block:clamp(16px,2vw,28px)}
+#scene{position:relative;height:clamp(330px,54vh,600px);background:linear-gradient(#5aa3e6,#cfe6f8 78%);scroll-margin-top:0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #scene{background:linear-gradient(#1c3a72,#7f9ccb 78%)}}
+:root[data-theme=dark] #scene{background:linear-gradient(#1c3a72,#7f9ccb 78%)}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+#hint{position:absolute;left:max(4vw,16px);top:12px;background:#1b2136;color:#fff;border-radius:6px;padding:4px 10px;font-size:14px;pointer-events:none}
+#feil{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#1b2136}#feil[hidden]{display:none}
+button{font:inherit;font-weight:600;line-height:1.2;color:inherit;background:var(--felt);border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--rod);color:var(--paa)}
+:focus-visible{outline:3px solid var(--rod);outline-offset:2px}
+#stiler{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#stiler button{padding:6px 4px 10px;display:grid;justify-items:center;gap:4px;font-size:15px}
+#stiler img{width:100%;max-width:130px;height:auto}
+#valg{display:grid;gap:22px}
+.rad{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:flex;gap:10px;align-items:center;min-height:44px;margin-left:auto;cursor:pointer}
+label:has(:disabled){opacity:.5;cursor:default}
+input{width:22px;height:22px;accent-color:var(--rod)}
+#om{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px 36px}
+#om h3{margin:0 0 4px;font-size:16px}
+#om .navn{margin-bottom:6px}#om p+p{margin-top:10px;color:var(--dus)}
+#byen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;margin-top:20px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px}
+figcaption{display:flex;justify-content:space-between;align-items:center;padding-top:8px;font-size:18px}
+.felt{background:var(--felt)}.felt .inn{display:grid;gap:12px}
+@media(max-width:480px){#scene{height:270px}}
+@media(max-width:760px){#valg{gap:14px}#stiler{display:flex;overflow-x:auto;margin-inline:-16px;padding:4px 16px 8px}#stiler button{flex:none;width:92px;font-size:14px;align-content:start}#stiler img{width:72px}#gjor{gap:6px}#gjor button{padding:8px 11px}#om{grid-template-columns:minmax(0,1fr)}#byen{grid-template-columns:minmax(0,1fr)}label{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band"><div class="inn">
+<h1>Seks nye figurstiler til Tåkelandet</h1>
+<p>Alle er bygd i spillet, på det samme skjelettet og med de samme bevegelsene. Fra venstre: en spiller, en spiller med den beste rustningen, smeden og kona på markedet.</p>
+</div></header>
+<div id="scene"><canvas id="lerret" tabindex="0" aria-label="Fire figurer i 3D. Dra eller bruk piltastene for å snu dem."></canvas><span id="hint">Dra for å snu dem</span><p id="feil" hidden>Nettleseren viser ikke 3D her. Bildene fra byen lenger nede viser alle stilene.</p></div>
+<main>
+<section class="band"><div class="inn" id="valg">
+<div id="stiler" role="group" aria-label="Stil"></div>
+<div class="rad"><div class="rad" id="gjor" role="group" aria-label="Bevegelse"></div><label for="strek"><input type="checkbox" id="strek">Prøv med blekkstrek</label></div>
+<div id="om">
+<div><div class="navn" id="navn"></div><p id="kort"></p><p>Figuren er <b id="hoder"></b> hoder høy og har rundt <b id="trekanter"></b> trekanter på nært hold. Færre trekanter er lettere for skolemaskinene.</p></div>
+<div><h3>Taler for</h3><p id="for"></p></div>
+<div><h3>Taler mot</h3><p id="mot"></p></div>
+</div>
+</div></section>
+<section class="band felt"><div class="inn">
+<h2>Jeg ville valgt Helt</h2>
+<p>Du vil at det skal føles som World of Warcraft å gå rundt, og at spilleren skal være liten i en farlig verden. Store skuldre og våpen gjør at du likevel ser hvem som kommer, og at bedre utstyr synes. Kryss av for blekkstrek hvis du vil se Helt med den samme streken som i Blekk. De to kan blandes.</p>
+</div></section>
+<section class="band"><div class="inn">
+<h2>Slik ser de ut på torget</h2>
+<div id="byen"></div>
+</div></section>
+<section class="band felt"><div class="inn">
+<h2>Dette mangler i de nye</h2>
+<p>De er prøver. Bare smeden og kona på markedet har fått egne klær. De ni andre som jobber i byen, skinnvesten, fuglemasken og bildene i butikkvinduene må lages i den stilen du velger. Hender, våpen og bevegelser må også finpusses.</p>
+</div></section>
+</main>
+<script src="side.js"></script>
+</body>
+</html>
