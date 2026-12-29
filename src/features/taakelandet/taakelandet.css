@@ -615,6 +615,18 @@
     width: min(36em, 60vw);
     text-align: center;
 }
+/* På telefon ligger knappene nederst, så livet til kjempa står øverst. */
+.beroring .taake-sjef {
+    top: 2.9em;
+    bottom: auto;
+    width: min(36em, calc(100vw - 28em));
+}
+@media (max-width: 480px) {
+    .beroring .taake-sjef {
+        top: 9.4em;
+        width: 72vw;
+    }
+}
 .taake-sjef strong {
     font-size: 1.4em;
     font-weight: 900;

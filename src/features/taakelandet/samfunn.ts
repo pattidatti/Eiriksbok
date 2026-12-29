@@ -117,6 +117,7 @@ export class Samfunn {
         s.bygging.steg(dt);
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
+        this.les();
         this.gaaFram();
         const nytt = this.kart.avslor(j.x, j.z, j.y);
         if (nytt) {
@@ -149,10 +150,23 @@ export class Samfunn {
             if (this.s.sp.teig) besokTeig(this.s.sp.teig, this.w, n);
         }
     }
+    private uleste: Nyhet[] = [];
+    private sistLest = -9;
     private fortell(n: Nyhet) {
-        // Nyheter sier ingenting til den som nettopp har kommet.
-        if (!this.s.sp.gjort.teig && !this.s.sp.gjort.hule) return;
-        this.s.tavle.si(n.tekst, 'nyhet');
+        // Nyheter sier ingenting til den som ikke har handlet ennå.
+        const g = this.s.sp.gjort;
+        if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
+        this.uleste = [...this.uleste, n].slice(-2);
+    }
+    /** Nyheter venter til eleven har tid til å lese dem. */
+    private les() {
+        const { s } = this,
+            n = this.uleste[0];
+        if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
+        if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
+        this.uleste.shift();
+        this.sistLest = s.naa;
+        s.tavle.si(n.tekst, 'nyhet');
         if (n.slag === 'stengt') lyd('lur', 0.35);
     }
     /** Verden slik tjeneren sier at den er. */
