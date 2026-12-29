@@ -95,7 +95,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
                 best: Punkt = null;
             STED.forEach((q, i) => {
                 const a = Math.hypot(q.x - x, q.z - z);
-                if (i && s.samfunn.w.m[i] > 0.6 && a < d) {
+                if (i && s.samfunn.w.stengt[i] && a < d) {
                     d = a;
                     best = q;
                 }
