@@ -43,8 +43,7 @@
 .taake-par span,
 .taake-forbi span,
 .taake-nytt small,
-.taake-hvem span,
-.taake-taster dd {
+.taake-hvem span {
     color: var(--blekklys);
 }
 .taake-oppskrifter li.laast .stor {
@@ -156,25 +155,6 @@
 }
 .taake-par span {
     display: block;
-}
-
-/* ---------- pause ---------- */
-.taake-taster {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.35em 1.6em;
-    margin: 0;
-}
-.taake-taster div {
-    display: grid;
-    grid-template-columns: 6.4em 1fr;
-}
-.taake-taster dt {
-    color: var(--rod);
-    font-weight: 900;
-}
-.taake-taster dd {
-    margin: 0;
 }
 
 /* ---------- tavla ---------- */
@@ -779,8 +759,7 @@
 }
 @media (max-width: 760px) {
     .taake-hvem,
-    .taake-par,
-    .taake-taster {
+    .taake-par {
         grid-template-columns: 1fr;
     }
     .taake-krukkevalg {

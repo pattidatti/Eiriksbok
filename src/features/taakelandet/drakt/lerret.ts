@@ -61,13 +61,21 @@ export const medSkygge = (b: number, h: number, tegn: (g: G) => void, sterk = 5)
 const ko: (() => void)[] = [];
 let gaar = false;
 const neste = () => {
-    ko.shift()?.();
-    gaar = ko.length > 0;
-    if (gaar) requestAnimationFrame(neste);
+    const t = performance.now();
+    gaar = true;
+    try {
+        // Små ting går fort, så da rekker vi flere i det samme bildet.
+        do ko.shift()?.();
+        while (ko.length && performance.now() - t < 5);
+    } finally {
+        gaar = ko.length > 0;
+        if (gaar) requestAnimationFrame(neste);
+    }
 };
-/** Tegner én ting per bilde, så et vindu kan åpne uten å vente på tegningene i det. */
-export const etterTur = (f: () => void) => {
-    ko.push(f);
+/** Tegner litt i hvert bilde, så et vindu kan åpne uten å vente på tegningene i det. `forst` går foran køen. */
+export const etterTur = (f: () => void, forst = false) => {
+    if (forst) ko.unshift(f);
+    else ko.push(f);
     if (!gaar) requestAnimationFrame(neste);
     gaar = true;
 };

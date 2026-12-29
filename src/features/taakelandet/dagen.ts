@@ -330,7 +330,7 @@ export class Dagen {
         const { s } = this,
             g = s.sp.gjort;
         if (g.musa || !this.harMus) return;
-        if (s.tavle.s.vink?.knapp === 'mus' && !s.tavle.s.bruk) this.musvist += dt;
+        if (s.tavle.s.vink?.knapp === 'styr' && !s.tavle.s.bruk) this.musvist += dt;
         const drar = s.styring.hoyre && performance.now() / 1000 - s.styring.sistDratt < 0.2;
         if (drar || this.musvist > 25) g.musa = 1;
     }

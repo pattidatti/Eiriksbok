@@ -257,6 +257,6 @@ export const vinket = (s: Spill): Vink | null => {
         return { knapp: 'bygg', tekst: 'Bygg' };
     // Vises bare for den som har mus, og bare til hen har snudd seg med den én gang.
     if (!g.musa && s.dagen.harMus && !s.styring.medSpak && !s.kamera.flyr && !s.kamera.fram)
-        return { knapp: 'mus', tekst: 'Hold og dra' };
+        return { knapp: 'styr', tekst: 'Hold og snu deg' };
     return null;
 };

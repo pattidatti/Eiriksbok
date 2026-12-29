@@ -1,0 +1,188 @@
+/* Samlingen: figuren på den ene sida, hylla med alle tingene på den andre. */
+.taake-samling {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0 3.6em;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+/* Bare hylla ruller, så du ser figuren hele tida. */
+.taake-innhold:has(> .taake-samling) {
+    overflow: hidden;
+    padding-bottom: 0;
+}
+.taake-samling .taake-meg {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+    padding-bottom: 1.4em;
+}
+.taake-samling .taake-meg figure {
+    height: 100%;
+    max-height: 36em;
+}
+.taake-samling .omtale {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 0.35em;
+}
+.taake-samling .omtale h3 {
+    margin: 0;
+    font-size: 1.7em;
+}
+.taake-samling .omtale em {
+    padding: 0.05em 0.6em 0.1em;
+    border-radius: 0.5em 0.65em 0.45em 0.7em;
+    background: var(--farge);
+    font-size: 0.95em;
+    font-style: normal;
+    font-weight: 900;
+}
+.taake-samling .omtale p {
+    font-size: 1.12em;
+    text-wrap: pretty;
+}
+.taake-samling .omtale small {
+    color: var(--blekklys);
+    font-size: 1em;
+}
+.taake-samling .omtale button {
+    margin-top: 0.8em;
+}
+.taake-hylle {
+    min-height: 0;
+    padding: 0 0.5em 1.6em 0.2em;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #7a4a2080 #0000;
+}
+.taake-hylle section + section {
+    margin-top: 0.9em;
+}
+.taake-hylle h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.2em;
+    padding-right: 0.2em;
+}
+.taake-hylle h3 small {
+    color: var(--blekklys);
+    font-family: 'Alegreya Sans', sans-serif;
+    font-size: 0.66em;
+    font-weight: 800;
+}
+.taake-hylle section > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(4.6em, 58px), 1fr));
+    gap: 0.4em;
+}
+.taake-samling .grad1 {
+    --farge: #cf9f48;
+}
+.taake-samling .grad2 {
+    --farge: #6f9db0;
+}
+.taake-samling .grad3 {
+    --farge: #a27ab8;
+}
+.taake .taake-hylle button.taake-rute {
+    display: block;
+    aspect-ratio: 1;
+    transition: transform 0.12s;
+}
+.taake .taake-hylle button.taake-rute::before {
+    inset: 1%;
+}
+.taake-hylle canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+.taake-hylle canvas.klar {
+    opacity: 1;
+}
+.taake-hylle .mangler::before {
+    display: none;
+}
+.taake-hylle .mangler canvas.klar {
+    opacity: 0.46;
+}
+.taake .taake-hylle.taake-hylle button.taake-rute {
+    border-image-source: none;
+}
+.taake .taake-hylle.taake-hylle button.taake-rute.valgt {
+    border-image-source: var(--ramme);
+}
+.taake .taake-hylle.taake-hylle button.taake-rute.bruker {
+    border-image-source: var(--rammerod);
+}
+.taake-hylle .tegn {
+    position: absolute;
+    right: -0.1em;
+    bottom: -0.1em;
+    width: 1.5em;
+    height: 1.5em;
+    padding: 0.2em;
+    border-radius: 50%;
+    background: var(--rod);
+    color: #fdebcb;
+}
+.taake .taake-hylle .taake-rute b {
+    position: absolute;
+    left: -0.35em;
+    top: -0.35em;
+    right: auto;
+    bottom: auto;
+    padding: 0.05em 0.45em 0.1em;
+    border-radius: 0.5em 0.4em 0.55em 0.35em;
+    background: var(--rod);
+    color: #fdebcb;
+    font-size: 0.95em;
+    text-shadow: none;
+}
+@media (hover: hover) {
+    .taake-hylle button:hover {
+        transform: scale(1.05);
+    }
+}
+/* På smale skjermer står figuren øverst, med hylla under. */
+@media (max-width: 760px) {
+    .taake-samling {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .taake-samling .taake-meg {
+        grid-template-columns: 0.8fr 1fr;
+        /* Like høyt for alle tingene, så hylla ligger i ro når du trykker. */
+        height: 17em;
+        padding-bottom: 0.4em;
+    }
+    .taake-samling .taake-meg figure {
+        height: 15em;
+        margin: 0 0 0 -0.6em;
+    }
+    .taake-samling .omtale h3 {
+        font-size: 1.5em;
+    }
+}
+@media (max-height: 480px) {
+    .taake-samling .taake-meg {
+        height: auto;
+    }
+    .taake-samling {
+        gap: 0 1.4em;
+    }
+    .taake-samling .taake-meg {
+        padding-bottom: 0.4em;
+    }
+    .taake-samling .omtale button {
+        margin-top: 0.2em;
+    }
+}

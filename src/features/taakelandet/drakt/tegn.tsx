@@ -329,46 +329,6 @@ const TEGN = {
             />
         </>
     ),
-    mus: (
-        <>
-            <path
-                d="M16 3.8C21.4 3.8 24.4 7 24.4 12V20C24.4 25.2 21.2 28.4 16 28.4C10.8 28.4 7.6 25.2 7.6 20V12C7.6 7 10.6 3.8 16 3.8Z"
-                fill="currentColor"
-                fillOpacity="0.16"
-                strokeWidth="2"
-            />
-            <path d="M16 4V13.2M7.8 13.4C13 13 19 13 24.2 13.4" fill="none" strokeWidth="1.7" />
-            <path
-                d="M8.6 11.8C8.6 7.4 11 5 14.6 4.8V12Z"
-                fill="none"
-                strokeWidth="0.1"
-                className="fyll"
-            />
-        </>
-    ),
-    // Høyre knapp holdt inne, og musa som går fra side til side.
-    musdrag: (
-        <>
-            <path
-                d="M16 5.4C19.9 5.4 22.2 7.8 22.2 11.6V19C22.2 23 19.8 25.4 16 25.4C12.2 25.4 9.8 23 9.8 19V11.6C9.8 7.8 12.1 5.4 16 5.4Z"
-                fill="currentColor"
-                fillOpacity="0.16"
-                strokeWidth="2"
-            />
-            <path d="M16 5.6V13M10 13.2C14 12.9 18 12.9 22 13.2" fill="none" strokeWidth="1.6" />
-            <path
-                d="M21.4 11.8C21.4 8.4 19.8 6.5 17.1 6.3V12Z"
-                fill="none"
-                strokeWidth="0.1"
-                className="fyll"
-            />
-            <path
-                d="M5.6 12.4L2.4 15.8L5.6 19.2M26.4 12.4L29.6 15.8L26.4 19.2"
-                fill="none"
-                strokeWidth="2"
-            />
-        </>
-    ),
     torg: (
         <>
             <path

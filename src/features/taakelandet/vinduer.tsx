@@ -1,11 +1,9 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
-import { useEffect, useState } from 'react';
-import { useSpill } from './brukspill';
+import { useState } from 'react';
+import { useSpill, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
-import { lagreLydvalg } from './lagring';
-import { byttSkjerm, erFull, kanFylle, kanRiste, settRist } from './telefon';
-import { demp, dempMusikk, lyd } from './lyd';
+import { lyd } from './lyd';
 import { HULER } from './regler/huler';
 import { niva } from './regler/spiller';
 import {
@@ -24,6 +22,7 @@ import {
     type Sekk,
     type Tingen,
 } from './regler/ting';
+import { Pause } from './pause';
 import { Ramme } from './ramme';
 import { Plasser, Sekkvindu } from './sekkvindu';
 import {
@@ -37,6 +36,7 @@ import {
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
 import { Speil } from './speil';
+import { Vern } from './vern';
 import type { Spill } from './spill';
 import type { Vindu } from './stand';
 
@@ -393,147 +393,20 @@ const Rykter = ({ s }: { s: Spill }) => {
         </>
     );
 };
-const Meny = ({ s }: Felles) => {
-    const [sikker, settSikker] = useState(false),
-        [full, settFull] = useState(erFull),
-        t = useSpill(s),
-        lydvalg = { demp: t.demp, utenMusikk: t.utenMusikk, utenRist: t.utenRist };
-    useEffect(() => {
-        const l = () => settFull(erFull());
-        document.addEventListener('fullscreenchange', l);
-        return () => document.removeEventListener('fullscreenchange', l);
-    }, []);
+export const Vinduer = ({ s, ikon }: Felles) => {
+    const v = useVelg(s, (q) => q.tavle.s.vindu);
     return (
-        <Ramme
-            s={s}
-            tittel="Pause"
-            under={
-                s.nett
-                    ? `Du heter ${s.sp.navn}. Alt du gjør, blir lagret.`
-                    : 'Du spiller alene på denne maskinen.'
-            }
-        >
-            {matchMedia('(pointer: fine)').matches && (
-                <dl className="taake-taster">
-                    {[
-                        ['W og S', 'Gå fram og tilbake'],
-                        ['A og D', 'Snu deg'],
-                        ['Høyre museknapp', 'Hold inne og styr med musa. A og D går sidelengs'],
-                        ['Venstre museknapp', 'Hold inne og se deg rundt'],
-                        ['Begge knappene', 'Løp fram'],
-                        ['C', 'Fortsett å gå av deg selv'],
-                        ['Klikk', 'Slå, hogg og grav'],
-                        ['Mellomrom', 'Hopp, og svev i lufta'],
-                        ['Shift', 'Rull unna'],
-                        ['E eller høyreklikk', 'Bruk det du står ved'],
-                        ['B', 'Bygg'],
-                        ['1 til 6', 'Kast en krukke'],
-                        ['Q', 'Spis'],
-                        ['I og M', 'Sekken og kartet'],
-                        ...(s.nett
-                            ? [
-                                  ['T', 'Rop noe'],
-                                  ['G', 'Slå følge med noen'],
-                              ]
-                            : []),
-                    ].map(([a, b]) => (
-                        <div key={a}>
-                            <dt>{a}</dt>
-                            <dd>{b}</dd>
-                        </div>
-                    ))}
-                </dl>
-            )}
-            <div className="taake-knapperad">
-                <button type="button" className="hoved" onClick={() => s.vindu(null)}>
-                    Spill videre
-                </button>
-                <button type="button" onClick={() => s.vindu('speil')}>
-                    Hår og klær
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        demp(!t.demp);
-                        s.tavle.sett({ demp: !t.demp });
-                        lagreLydvalg({ ...lydvalg, demp: !t.demp });
-                    }}
-                >
-                    {t.demp ? 'Slå på lyden' : 'Slå av lyden'}
-                </button>
-                {!t.demp && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            dempMusikk(!t.utenMusikk);
-                            s.tavle.sett({ utenMusikk: !t.utenMusikk });
-                            lagreLydvalg({ ...lydvalg, utenMusikk: !t.utenMusikk });
-                        }}
-                    >
-                        {t.utenMusikk ? 'Slå på musikken' : 'Slå av musikken'}
-                    </button>
-                )}
-                {kanRiste() && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            settRist(t.utenRist);
-                            s.tavle.sett({ utenRist: !t.utenRist });
-                            lagreLydvalg({ ...lydvalg, utenRist: !t.utenRist });
-                        }}
-                    >
-                        {t.utenRist ? 'Slå på risting' : 'Slå av risting'}
-                    </button>
-                )}
-                {kanFylle() && (
-                    <button type="button" onClick={() => void byttSkjerm()}>
-                        {full ? 'Vanlig skjerm' : 'Full skjerm'}
-                    </button>
-                )}
-                <button
-                    type="button"
-                    title={s.hoy ? 'Går det tregt? Prøv denne.' : 'For raske maskiner'}
-                    onClick={() => s.byttBilde(s.hoy ? 'enkel' : 'vanlig')}
-                >
-                    {s.hoy ? 'Enklere bilde, raskere spill' : 'Finere bilde'}
-                </button>
-                <a href="/spill" onClick={() => s.lagre?.()}>
-                    Avslutt og lagre
-                </a>
-                {s.nett && (
-                    <button type="button" onClick={() => s.vindu('folk')}>
-                        Hvem er her?
-                    </button>
-                )}
-                {s.nett?.oppe && (
-                    <button type="button" onClick={() => s.vindu('flytt')}>
-                        Spill på en annen maskin
-                    </button>
-                )}
-                {!!s.nett?.folge.length && (
-                    <button type="button" onClick={() => s.nett?.forlat()}>
-                        Gå alene igjen
-                    </button>
-                )}
-                {!s.nett && (
-                    <button
-                        type="button"
-                        className="fare"
-                        onClick={() => {
-                            if (!sikker) return settSikker(true);
-                            s.glem();
-                        }}
-                    >
-                        {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
-                    </button>
-                )}
-            </div>
-        </Ramme>
+        v && (
+            <Vern key={v} s={s}>
+                <Vinduet s={s} ikon={ikon} v={v} />
+            </Vern>
+        )
     );
 };
-export const Vinduer = ({ s, ikon }: Felles) => {
-    const v: Vindu = useSpill(s).vindu,
-        f = { s, ikon };
+const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
+    const f = { s, ikon };
+    // Alt i vinduet følger med på det som skjer i spillet.
+    useSpill(s);
     switch (v) {
         case 'sekk':
             return <Sekkvindu {...f} start="sekk" key="sekk" />;
@@ -542,6 +415,8 @@ export const Vinduer = ({ s, ikon }: Felles) => {
         case 'smie':
         case 'gryte':
             return <Benkvindu {...f} benk={v} key={v} />;
+        case 'samling':
+            return <Sekkvindu {...f} start="samling" key="samling" />;
         case 'krukkebok':
             return <Sekkvindu {...f} start="krukkebok" key="bok" />;
         case 'bank':
@@ -551,7 +426,7 @@ export const Vinduer = ({ s, ikon }: Felles) => {
         case 'vertshus':
             return <Vertshus {...f} />;
         case 'meny':
-            return <Meny {...f} />;
+            return <Pause s={s} />;
         case 'tavle':
             return <Oppslagstavle {...f} />;
         case 'kart':

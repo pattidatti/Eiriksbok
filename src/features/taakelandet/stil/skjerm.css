@@ -617,32 +617,6 @@
     white-space: nowrap;
     animation: taake-dunk 1.2s infinite;
 }
-/* Musa går fra side til side, slik hånda skal gjøre. */
-.taake-vink.mus {
-    animation: none;
-}
-.taake .taake-vink.mus .tegn {
-    width: 2.9em;
-    height: 2.9em;
-    margin: -0.5em 0;
-    animation: taake-drag 1.6s ease-in-out infinite;
-}
-.taake .taake-vink.mus .fyll {
-    fill: #ffc94d;
-}
-@keyframes taake-drag {
-    25% {
-        transform: translateX(-5px);
-    }
-    75% {
-        transform: translateX(5px);
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .taake .taake-vink.mus .tegn {
-        animation: none;
-    }
-}
 .taake-tips {
     position: absolute;
     left: 50%;
