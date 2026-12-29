@@ -12,6 +12,7 @@ import {
     lagreSpiller,
     lagreVerden,
     minNokkel,
+    erFlyttet,
     nyeste,
 } from './lagring';
 import { Nett, kobleTil, type Kontakt } from './nett/nett';
@@ -50,7 +51,7 @@ const finnFram = async () => {
             svar = await kobleTil(url),
             kopi = hentSpiller('felles');
         if (typeof svar !== 'string') {
-            const sp = nyeste(svar.start.s, kopi, hentSpiller());
+            const sp = nyeste(svar.start.s, kopi, hentSpiller(), erFlyttet());
             return { sp, w: svar.start.w, hvor: 'felles' as const, nett: { ...svar, url } };
         }
         // Uten kontakt spiller du videre på kopien. Den sendes inn neste gang.

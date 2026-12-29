@@ -6,7 +6,7 @@ import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Leirer } from './leirer';
-import { lagreBilde, slettSpiller } from './lagring';
+import { lagreBilde, merkFlyttet, minNokkel, slettSpiller } from './lagring';
 import { demp, dempMusikk, lyd, startLyd } from './lyd';
 import { Lydbilde } from './lydbilde';
 import {
@@ -562,6 +562,17 @@ export class Spill {
         this.tavle.nyttSted(tittel, under);
     }
     /** Sletter alt og begynner på nytt. */
+    /** Ber om en kode, så eleven kan hente figuren på en annen maskin. */
+    lagKode() {
+        merkFlyttet();
+        this.lagre?.();
+        this.nett?.lagre();
+        this.nett?.si(['flytt', minNokkel()], true);
+    }
+    brukKode(kode: string) {
+        this.nett?.lagre();
+        this.nett?.si(['flyttet', kode.toUpperCase().replace(/[^A-Z0-9]/g, '')], true);
+    }
     glem() {
         this.lagre = null;
         slettSpiller();

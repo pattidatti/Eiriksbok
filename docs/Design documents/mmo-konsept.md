@@ -161,7 +161,7 @@ fram.
 | Hente, lage, slåss, fiske, og krukkene som virker på hverandre | Klaner. «Vennene mine» er de du har fulgt |
 | Bygge selv: gulv, vegger, tak, trapper, stein, møbler og benker i flere etasjer | Nytt Tåkeland hver måned |
 | Elleve ferdigheter fra 1 til 99 med evner som låses opp | Skilt med ferdige beskjeder |
-| Dalgrotta med tolv rom og Haugkallen, Rimkallen under Isen og Glokallen ved Krateret. Rom du har tømt, er tomme ei stund, og kister fylles igjen neste dag | Flytte figuren til en annen maskin |
+| Dalgrotta med tolv rom og Haugkallen, Rimkallen under Isen og Glokallen ved Krateret. Rom du har tømt, er tomme ei stund, og kister fylles igjen neste dag | |
 | Ni hemmelige huler med hver sin hjertestein (`regler/huler.ts`) | Prøve med ekte elever og ekte Chromebook |
 | 35 slags rare steder, leirer med vakter, og dyr du kan ri på | |
 | Steder som tas og åpnes, priser, oppdrag, marked | |
@@ -169,6 +169,7 @@ fram.
 | Flere elever i samme verden, også nede i hulene, prøvd med to nettlesere | |
 | Maske og kamp mellom elever i Tåkelandet | |
 | Skyss fra torget til landsbyer du har vært i, og til kjempen du leter etter | |
+| Samme figur på to maskiner: den ene lager en kode, den andre skriver den inn | |
 | Speil der eleven velger hår, klær og farger. Hver kjempe gir en kappe | |
 | Telefon: full skjerm, skjermen slukker ikke, og et lite rist når noe treffer (`telefon.ts`) | |
 

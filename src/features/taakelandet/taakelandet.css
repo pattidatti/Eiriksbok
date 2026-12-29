@@ -2605,3 +2605,37 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* samme figur på en annen maskin */
+.taake-vindu .taake-kode {
+    padding: 0.35em 0.6em;
+    border-radius: 0.5em;
+    background: var(--natt2);
+    color: var(--messing);
+    font-size: 2.6em;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-align: center;
+    user-select: text;
+}
+.taake-kodefelt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+}
+.taake-kodefelt input {
+    flex: 1 1 8em;
+    min-width: 0;
+    padding: 0.35em 0.7em;
+    border: 0;
+    border-radius: 0.7em;
+    background: var(--flote);
+    color: var(--natt);
+    font: inherit;
+    font-size: 1.4em;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+.taake-kodefelt input::placeholder {
+    color: #21183a55;
+}

@@ -23,7 +23,8 @@ export type Vindu =
     | 'skyss'
     | 'kartrom'
     | 'nabo'
-    | 'speil';
+    | 'speil'
+    | 'flytt';
 export type Melding = {
     id: number;
     tekst: string;
@@ -56,6 +57,8 @@ export type Stand = {
     vink: Vink | null;
     /** Det slagknappen vil treffe. */
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
+    /** Koden som henter figuren til en annen maskin. */
+    kode: string;
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
     /** Kameraet flyr inn over landet. Da er knappene borte. */
@@ -79,6 +82,7 @@ export class Tavle {
         vink: null,
         slaar: 'vaapen',
         rop: false,
+        kode: '',
         flyr: '',
     };
     versjon = 0;

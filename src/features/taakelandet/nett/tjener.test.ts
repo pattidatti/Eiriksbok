@@ -80,6 +80,38 @@ describe('tjeneren', () => {
         expect(b.penger).toBeLessThan(300);
         expect(b.xp.slaas).toBeLessThan(1000);
     });
+    it('flytter figuren til en annen maskin med en kode som virker én gang', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            nokkel = 'en-hemmelig-nokkel-til-elev-en';
+        a.si(['flytt', nokkel]);
+        kjor(t, 0.5);
+        const kode = a.siste('kode')![1];
+        expect(kode).toMatch(/^[A-Z0-9]{6}$/);
+        b.si(['flyttet', 'AAAAAA']);
+        kjor(t, 0.5);
+        expect(b.siste('nokkel')).toBeUndefined();
+        expect(b.siste('nei')).toBeDefined();
+        b.si(['flyttet', kode]);
+        kjor(t, 0.5);
+        expect(b.siste('nokkel')![1]).toBe(nokkel);
+        const c = elev(t, 3);
+        c.si(['flyttet', kode]);
+        kjor(t, 0.5);
+        expect(c.siste('nokkel')).toBeUndefined();
+    });
+    it('lar ingen gjette seg fram til en kode', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        a.si(['flytt', 'en-hemmelig-nokkel-til-elev-en']);
+        kjor(t, 0.5);
+        for (let i = 0; i < 8; i++) b.si(['flyttet', `AAAAA${i}`]);
+        b.si(['flyttet', a.siste('kode')![1]]);
+        kjor(t, 0.5);
+        expect(b.siste('nokkel')).toBeUndefined();
+    });
     it('viser nye klær til de andre, men ikke en kappe ingen har tjent', () => {
         const { t } = ny(),
             a = elev(t, 1),

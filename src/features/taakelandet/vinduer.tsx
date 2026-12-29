@@ -41,6 +41,7 @@ import {
     Teigvindu,
     Tomtekontor,
 } from './samfunnvinduer';
+import { Flytt } from './flytt';
 import { Speil } from './speil';
 import type { Spill } from './spill';
 import type { Vindu } from './stand';
@@ -720,6 +721,11 @@ const Meny = ({ s }: Felles) => {
                 <a href="/spill" onClick={() => s.lagre?.()}>
                     Avslutt og lagre
                 </a>
+                {s.nett?.oppe && (
+                    <button type="button" onClick={() => s.vindu('flytt')}>
+                        Spill på en annen maskin
+                    </button>
+                )}
                 {!!s.nett?.folge.length && (
                     <button type="button" onClick={() => s.nett?.forlat()}>
                         Gå alene igjen
@@ -776,6 +782,8 @@ export const Vinduer = ({ s, ikon }: Felles) => {
             return <Nabovindu {...f} />;
         case 'skyss':
             return <Skyss {...f} />;
+        case 'flytt':
+            return <Flytt s={s} />;
         case 'speil':
             return <Speil s={s} />;
     }

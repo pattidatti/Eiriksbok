@@ -46,7 +46,10 @@ export type Inn =
     | ['forlat']
     | ['pvp', id: number, skade: number]
     | ['fall', x: number, z: number, innhold: Sekk]
-    | ['ta', haug: number];
+    | ['ta', haug: number]
+    /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
+    | ['flytt', nokkel: string]
+    | ['flyttet', kode: string];
 export type Krypdata = [
     id: number,
     dyr: number,
@@ -106,6 +109,8 @@ export type Ut =
     | ['haugborte', id: number]
     | ['gi', innhold: Sekk]
     | ['beholdt', innhold: Sekk]
+    | ['kode', kode: string]
+    | ['nokkel', nokkel: string]
     /** Hvor lenge du bør vente mellom pakkene. Høyere når dagen er travel. */
     | ['takt', sek: number]
     | ['hviler'];

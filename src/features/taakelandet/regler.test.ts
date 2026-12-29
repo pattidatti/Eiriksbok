@@ -441,6 +441,10 @@ describe('eleven på maskinen og hos tjeneren', () => {
         expect(nyeste(tjener, elev('Glad Tiur', 300)).xp.hogge).toBeGreaterThan(tjener.xp.hogge);
         expect(nyeste(tjener, elev('Glad Tiur', 50))).toBe(tjener);
         expect(nyeste(tjener, elev('Lur Hjort', 900))).toBe(tjener);
+        // Brukes figuren på to maskiner, er det tjeneren som vet best når alt er likt.
+        const lik = elev(tjener.navn, tjener.xp.hogge);
+        expect(nyeste(tjener, lik).penger).toBe(lik.penger);
+        expect(nyeste(tjener, lik, null, true)).toBe(tjener);
     });
     it('tar med figuren når du har spilt alene først, med skjøte for teigen', () => {
         const alene = { ...elev('Elev', 400), teig: { navn: 'Hjemme' } as never },

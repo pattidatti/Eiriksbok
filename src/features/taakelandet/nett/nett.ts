@@ -1,5 +1,6 @@
 // Forbindelsen til tjeneren, sett fra maskinen til eleven. Sender så lite som mulig, for det er det som koster.
 
+import { byttNokkel } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
 import type { Kryp, Treff } from '../regler/kryp';
@@ -319,6 +320,13 @@ export class Nett {
                 return;
             case 'gi':
                 return s.faaSekk(u[1]);
+            case 'kode':
+                return s.tavle.sett({ kode: u[1] });
+            case 'nokkel':
+                this.slutt = true;
+                s.lagre = null;
+                byttNokkel(u[1]);
+                return location.reload();
             case 'beholdt':
                 s.sp.sekk = tilTolv(u[1]);
                 s.mistetIngenting();

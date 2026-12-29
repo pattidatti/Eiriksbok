@@ -58,15 +58,33 @@ export const minNokkel = () => {
     if (!n) skriv(NOKKEL, (n = crypto.randomUUID()));
     return n;
 };
+const FLYTTET = 'taakelandet:flyttet';
+/** Eleven bruker figuren på flere maskiner. Da er det tjeneren som vet best når alt er likt. */
+export const merkFlyttet = () => skriv(FLYTTET, '1');
+export const erFlyttet = () => {
+    try {
+        return !!localStorage.getItem(FLYTTET);
+    } catch {
+        return false;
+    }
+};
+/** Henter figuren fra en annen maskin. Den gamle nøkkelen blir liggende, så ingenting er tapt. */
+export const byttNokkel = (ny: string) => {
+    skriv(`${NOKKEL}:gammel`, minNokkel());
+    skriv(NOKKEL, ny);
+    merkFlyttet();
+    localStorage.removeItem(ELEV.felles);
+};
 const erfaring = (s: Spiller) => Object.values(s.xp).reduce((a, b) => a + b, 0);
 /** Har du spilt uten kontakt siden sist, er kopien på maskinen den nyeste. */
 export const nyeste = (
     tjener: Spiller,
     her: Spiller | null,
-    alene: Spiller | null = null
+    alene: Spiller | null = null,
+    flyttet = false
 ): Spiller => {
     if (her)
-        return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener)
+        return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener) + (flyttet ? 1 : 0)
             ? { ...her, teig: tjener.teig }
             : tjener;
     // Ny hos tjeneren, men har spilt alene først: ta med figuren. Teigen setter du ned på nytt.

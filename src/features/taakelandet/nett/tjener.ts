@@ -74,6 +74,8 @@ type Inne = {
     kom: number;
     slag: number;
     vedSted: number;
+    /** Hvor mange koder eleven har prøvd siden hen kom inn. */
+    gjettet?: number;
 };
 type Felt = {
     liste: Kryp[];
@@ -86,6 +88,9 @@ type Felt = {
     kast: { tid: number; gjor: () => void }[];
 };
 type Haug = { id: number; x: number; z: number; innhold: Sekk; til: number };
+const NOKKELFORM = /^[\w-]{20,60}$/,
+    /** Uten tegn som er lette å blande, som O og 0. */
+    KODETEGN = 'ACDEFHJKLMNPRTUVXY34679';
 const TAKT = 0.125,
     /** Folk fra byen som går rundt og henter og jakter, også når få elever er inne. */
     BYFOLK = 22,
@@ -345,6 +350,10 @@ export class Tjener {
                 return;
             case 'lagre':
                 return this.taImot(j, p[1]);
+            case 'flytt':
+                return this.lagKode(j, p[1]);
+            case 'flyttet':
+                return this.brukKode(j, p[1]);
             case 'teig': {
                 const x = Math.round(+p[1]),
                     z = Math.round(+p[2]),
@@ -555,6 +564,33 @@ export class Tjener {
     private fjernHaug(id: number) {
         this.hauger.delete(id);
         for (const o of this.inne.values()) if (o.serHaug.delete(id)) o.ko.push(['haugborte', id]);
+    }
+    /* ---------- samme figur på en annen maskin ---------- */
+    /** Kodene ligger bare i minnet, virker én gang, og er borte etter ti minutter. */
+    private koder = new Map<string, { nokkel: string; til: number }>();
+    private lagKode(j: Inne, nokkel: string) {
+        if (typeof nokkel !== 'string' || !NOKKELFORM.test(nokkel)) return;
+        for (const [k, v] of this.koder)
+            if (v.til < this.naa || v.nokkel === nokkel) this.koder.delete(k);
+        if (this.koder.size > 400) return void j.ko.push(['nei', 'Prøv igjen om litt.']);
+        const kode = [...crypto.getRandomValues(new Uint8Array(6))]
+            .map((n) => KODETEGN[n % KODETEGN.length])
+            .join('');
+        this.koder.set(kode, { nokkel, til: this.naa + 600 });
+        j.ko.push(['kode', kode]);
+    }
+    private brukKode(j: Inne, kode: string) {
+        // Seks tegn og få forsøk: ingen kan gjette seg til figuren til en annen.
+        if ((j.gjettet = (j.gjettet ?? 0) + 1) > 8)
+            return void j.ko.push(['nei', 'For mange forsøk. Last siden på nytt og prøv igjen.']);
+        const k = typeof kode === 'string' ? this.koder.get(kode) : undefined;
+        if (!k || k.til < this.naa)
+            return void j.ko.push([
+                'nei',
+                'Den koden virker ikke. Lag en ny på den andre maskinen.',
+            ]);
+        this.koder.delete(kode);
+        j.ko.push(['nokkel', k.nokkel]);
     }
     /* ---------- steder og leirer ---------- */
     private leirAlene(j: Inne, i: number, andel: number) {
