@@ -200,6 +200,8 @@ export class Samfunn {
         // Nyheter sier ingenting til den som ikke har handlet ennå.
         const g = this.s.sp.gjort;
         if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
+        // Og de handler bare om steder du har vært. Et navn du aldri har hørt, er bare støy.
+        if (n.sted && !this.s.sp.steder.includes(n.sted)) return;
         this.uleste = [...this.uleste, n].slice(-2);
     }
     /** Priser og sekker får vente mens det skjer noe stort. */

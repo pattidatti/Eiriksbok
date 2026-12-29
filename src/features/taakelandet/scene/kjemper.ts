@@ -811,7 +811,7 @@ export class Kjemper {
                     {
                         troll1: 'Det vokser trær på hodet hans. Han har ikke merket det',
                         troll2: 'Hun bærer et helt fjell på ryggen. Hold deg unna føttene',
-                    }[id] ?? 'Større enn kirketårnet hjemme. Hold deg unna føttene',
+                    }[id] ?? 'Den aller største. Han merker ikke at du er her',
                 hjort: 'Følg sporene dens. De lyser',
                 orm: 'Den er lengre enn båten din. Mye lengre',
                 rise: q.egen?.snill ? 'Sitt stille, så går han forbi' : 'Gjem deg for lyset',
