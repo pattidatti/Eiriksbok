@@ -112,6 +112,7 @@ export type Gloen = (
     styrke?: number
 ) => void;
 
+type Kretser = { x: number; y: number; z: number; fro: number; d: number };
 export class Dyrene {
     private s: Spill;
     private hoy: boolean;
@@ -174,7 +175,7 @@ export class Dyrene {
         );
     }
     /** Fyller opp naturen rundt eleven og rydder bort det som er langt unna. */
-    private finn(naere: { f: Funn; d: number }[]) {
+    private finn(naere: { f: Funn; d: number }[], kretser: readonly Kretser[]) {
         const s = this.s,
             { x, z } = s.jeg,
             langt = this.hoy ? 105 : 72,
@@ -263,15 +264,18 @@ export class Dyrene {
                     d,
                 }))
             );
+        for (const q of kretser)
+            for (let k = 0; k < 4; k++) this.taarn.push({ ...q, f: k * 1.57 + q.fro });
     }
 
     /* ---------- hva hvert dyr gjør ---------- */
-    steg(dt: number, naere: { f: Funn; d: number }[]) {
+    /** Over `kretser` flyr det svaler, for der er det noe eleven ikke har funnet. */
+    steg(dt: number, naere: { f: Funn; d: number }[], kretser: readonly Kretser[] = []) {
         const s = this.s,
             j = s.jeg;
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.7;
-            this.finn(naere);
+            this.finn(naere, kretser);
         }
         this.letter -= dt;
         // Løper du, skremmer du dem før. Sniker du deg, kommer du nærmere.
@@ -334,7 +338,7 @@ export class Dyrene {
                         q.t !== 'lufta' &&
                         q.t !== 'borte'
                     )
-                        ((q.tid = Math.min(q.tid, r() * 0.35)), (q.t = 'ser'), (q.hr = -1));
+                        Object.assign(q, { tid: Math.min(q.tid, r() * 0.35), t: 'ser', hr: -1 });
         } else if (d.hr < 0 && d.tid <= 0) {
             d.hr = 9;
             this.skrem(d, j.x, j.z);
@@ -441,8 +445,10 @@ export class Dyrene {
                 nz = d.z + Math.cos(q) * d.fart * dt;
             if (vann) {
                 const m = Math.hypot(nx - d.hx, nz - d.hz);
-                if (m < 3.6) ((d.x = nx), (d.z = nz));
-                else this.nyttMaal(d);
+                if (m < 3.6) {
+                    d.x = nx;
+                    d.z = nz;
+                } else this.nyttMaal(d);
             } else if (vannflate(nx, nz) < bakke(nx, nz) - 0.05) {
                 d.x = nx;
                 d.z = nz;
@@ -690,22 +696,31 @@ export class Dyrene {
             const q = this.svermer[i];
             if (!this.sverm(q)) continue;
             q.f += dt;
-            const v = Math.sin(q.f * 0.7 + i) * 2.2 + i;
-            q.x += Math.sin(v) * dt * 1.25;
-            q.z += Math.cos(v) * dt * 1.25;
+            // De viker unna når du kommer, og flagrer opp.
+            const dx = q.x - x,
+                dz = q.z - z,
+                d = Math.hypot(dx, dz) || 1,
+                redd = 1 - jevn(d, 1.4, 3.6);
+            q.vx += ((dx / d) * redd * 5.5 - q.vx) * Math.min(1, dt * 5);
+            q.vz += ((dz / d) * redd * 5.5 - q.vz) * Math.min(1, dt * 5);
+            const loft = klem(Math.hypot(q.vx, q.vz) / 4, 0, 1),
+                v = loft > 0.25 ? Math.atan2(q.vx, q.vz) : Math.sin(q.f * 0.7 + i) * 2.2 + i;
+            q.x += (Math.sin(v) * 1.1 + q.vx) * dt;
+            q.z += (Math.cos(v) * 1.1 + q.vz) * dt;
             // Av og til setter de seg på en blomst.
-            const sitter = jevn(Math.sin(q.f * 0.31 + i * 2), 0.72, 0.9);
+            const sitter = jevn(Math.sin(q.f * 0.31 + i * 2), 0.72, 0.9) * (1 - loft);
             this.flokk('sommerfugl').legg(
                 {
                     x: q.x,
                     y:
                         bakke(q.x, q.z) +
-                        0.55 +
+                        0.5 +
+                        loft * 0.7 +
                         (1 - sitter) *
                             (0.55 + 0.5 * Math.sin(q.f * 1.3 + i) + 0.12 * Math.sin(q.f * 9)),
                     z: q.z,
                     r: v,
-                    s: land === 'taake' ? 1.7 : 1.05 + (i % 3) * 0.15,
+                    s: land === 'taake' ? 0.95 : 0.5 + (i % 3) * 0.08,
                 },
                 [0, 0, 0, 0.55 + Math.sin(t * bland(17, 2.5, sitter) + i * 2) * 0.85],
                 -0.15,

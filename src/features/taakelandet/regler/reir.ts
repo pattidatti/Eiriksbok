@@ -14,11 +14,11 @@ import {
 import { nyttKryp, type Dyr, type Kryp } from './kryp';
 import { rutetall } from './tall';
 
-const REIR = 92;
+export const REIR = 92;
 /** Hvor tett det er med reir, og hvem som bor der. */
 // prettier-ignore
 const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][]; styrke: number }> = {
-    dal:   { tett: 0.2, hvem: [['ulv', 1, 2], ['tusse', 1, 2]], styrke: 1 },
+    dal:   { tett: 0.32, hvem: [['ulv', 1, 2], ['tusse', 1, 2]], styrke: 1 },
     skog:  { tett: 0.42, hvem: [['edderkopp', 1, 3], ['ulv', 2, 3]], styrke: 1.5 },
     kyst:  { tett: 0.24, hvem: [['tusse', 2, 4], ['troll', 1, 1]], styrke: 1.7 },
     fjell: { tett: 0.42, hvem: [['troll', 1, 1], ['ulv', 2, 3]], styrke: 2 },

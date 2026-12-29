@@ -5,6 +5,7 @@ import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
+import { Leirer } from './leirer';
 import { lagreBilde, slettSpiller } from './lagring';
 import { lyd, omgivelse, startLyd } from './lyd';
 import {
@@ -117,6 +118,7 @@ export class Spill {
     readonly samfunn: Samfunn;
     readonly bygging = new Bygging(this);
     readonly fiske: Fiske;
+    readonly leirer: Leirer;
     private smellring: Smellring;
     readonly apning: Apning;
     /** Spilles det med fingrene? */
@@ -211,6 +213,7 @@ export class Spill {
         fornyMaal(sp);
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
+        this.leirer = new Leirer(this);
         this.smellring = new Smellring(this.scene);
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
@@ -1481,6 +1484,7 @@ export class Spill {
         this.samfunn.steg(dt);
         this.apning.steg(dt);
         this.fiske.steg(dt);
+        this.leirer.steg(dt);
         this.malmsyn(dt);
         this.smellring.steg(dt);
         this.funn.steg(dt);
@@ -1578,6 +1582,7 @@ export class Spill {
                       ...this.funn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
                       ...this.samfunn.baal.map((p) => ({ p, k: 0.35 + 0.65 * n })),
+                      ...this.leirer.baal.map((p) => ({ p, k: 0.4 + 0.6 * n })),
                   ],
             naer = alle.sort(
                 (a, b) =>
@@ -1588,7 +1593,7 @@ export class Spill {
             );
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
-            : [...this.by.baal, ...this.samfunn.baal];
+            : [...this.by.baal, ...this.samfunn.baal, ...this.leirer.baal];
         this.lys.forEach((l, i) => {
             const o = naer[i];
             if (!o) return void (l.intensity = 0);
@@ -1696,7 +1701,7 @@ export class Spill {
                 );
             if (s) b = this.sonebruk(s);
         }
-        b ??= this.nett?.tilbud() ?? this.fiske.bruk();
+        b ??= this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
         if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;
@@ -1909,6 +1914,7 @@ export class Spill {
                 if (Math.hypot(b.f.x - x, b.f.z - z) < 120) this.folk.tegn(b.f);
         if (!this.hule) this.byliv.tegn(this.folk, this.himmel.klokke);
         if (!this.hule) this.samfunn.tegn();
+        if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         this.samfunn.kart.tegn(2);
         const el = this.tegner.domElement;
