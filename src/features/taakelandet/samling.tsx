@@ -29,11 +29,13 @@ const Omtale = ({ q }: { q: Bokside }) => (
         <p>{q.har ? q.om : `${q.hint}.`}</p>
         {q.har && (
             <small>
-                {!kanTas(q.spor)
-                    ? 'Den ligger blant ropene dine.'
-                    : q.paa
-                      ? 'Du har den på. Trykk igjen for å ta den av.'
-                      : 'Trykk for å ta den på.'}
+                {q.spor === 'bygg'
+                    ? 'Bygg den hjemme på din egen jord, under «Ute».'
+                    : !kanTas(q.spor)
+                      ? 'Den ligger blant ropene dine.'
+                      : q.paa
+                        ? 'Du har den på. Trykk igjen for å ta den av.'
+                        : 'Trykk for å ta den på.'}
             </small>
         )}
     </>

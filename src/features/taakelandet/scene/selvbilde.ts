@@ -1,5 +1,5 @@
-// Tegner eleven stort, med alt hen har på seg, og tingene i samlingen hver for seg. Bruker den samme
-// tegneren som spillet, men i et eget lite rom, så det går fort og ingenting i verden forstyrrer.
+// Tegner eleven stort, med alt hen har på seg. Bruker den samme tegneren som spillet, men i et eget
+// lite rom, så det går fort og ingenting i verden forstyrrer.
 
 import * as T from 'three';
 import { lesPaa, skattNr, type PaaSpor } from '../regler/skatter';
@@ -9,7 +9,7 @@ import { felles } from './bygg';
 import { Folk, elevUtseende, nyFigur, pynt } from './figur';
 
 /** Figuren tegnes stor og langt unna, for ting tett på kameraet løses opp. */
-const G = 9;
+export const G = 9;
 type Rom = { s: T.Scene; k: T.PerspectiveCamera; folk: Folk; maal: T.WebGLRenderTarget };
 let rom: Rom | null = null,
     /** Fra tall i halv presisjon til fargen på skjermen. */
@@ -32,7 +32,7 @@ const nyttRom = (): Rom => {
 const tilSkjerm = (v: number) =>
     255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.min(1, v) ** (1 / 2.4) - 0.055);
 /** Det `legg` setter inn i rommet, som et bilde uten bakgrunn. */
-const bildet = (tegner: T.WebGLRenderer, b: number, h: number, legg: (r: Rom) => void) => {
+export const bildet = (tegner: T.WebGLRenderer, b: number, h: number, legg: (r: Rom) => void) => {
     const r = (rom ??= nyttRom()),
         { s, k, folk, maal } = r,
         tid = felles.tid.value,
@@ -180,31 +180,4 @@ export const selvbilde = (
     if (ferdige.size > 8) ferdige.clear();
     ferdige.set(nokkel, c);
     return c;
-};
-/** En ting i samlingen, midt i et kvadrat på `S` piksler. Har du den ikke, ser du bare skyggen av den. */
-export const skattbilde = (
-    tegner: T.WebGLRenderer,
-    q: { id: string; spor: string },
-    S: number,
-    skygge: string | null
-) => {
-    const R = Math.round(S * 1.7),
-        { c, rute } = bildet(tegner, R, R, ({ k, folk }) => {
-            folk.stas.utstilt(q, 0, 0, 0, 0.55, G, 1.3);
-            k.position.set(0, 0.7 * G, 4.4 * G);
-            k.lookAt(0, 0, 0);
-        }),
-        [x, y, b, h] = rute,
-        m = (S * 0.94) / Math.max(b, h),
-        ut = document.createElement('canvas');
-    ut.width = ut.height = S;
-    const g = ut.getContext('2d')!;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(c, x, y, b, h, (S - b * m) / 2, (S - h * m) / 2, b * m, h * m);
-    if (skygge) {
-        g.globalCompositeOperation = 'source-in';
-        g.fillStyle = skygge;
-        g.fillRect(0, 0, S, S);
-    }
-    return ut;
 };

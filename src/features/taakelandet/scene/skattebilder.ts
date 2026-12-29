@@ -1,85 +1,50 @@
-// Små bilder av alt i samlingen, til boka. De lages først når noen åpner den, og bare én gang.
+// Små bilder av alt i samlingen, til boka. Ett om gangen, i det samme lille rommet som selvbildet:
+// da slipper maskinen å bygge en tegner til, og spillet hakker ikke mens boka fylles.
 
-import * as T from 'three';
-import { SKATTER, type Spor } from '../regler/skatter';
-import { felles } from './bygg';
-import { Stas } from './stas';
+import type * as T from 'three';
+import type { Skatteting, Spor } from '../regler/skatter';
+import { G, bildet } from './selvbilde';
 
-const S = 160,
-    M = 64,
-    /** Stort og langt unna, for ting tett på kameraet løses opp. */
-    STR = 9;
 /** Hvilken vei tingen er vendt, og hvor mye bildet er lagt på skrå. */
 const VRI: Record<Spor, [vri: number, skraa: number]> = {
-    hatt: [0.42, 0],
+    hatt: [0.5, 0],
     kappe: [0.4, 0],
     vinge: [0.35, 0],
     sekk: [0.45, 0],
     vaapen: [0.7, 0.75],
-    folge: [0.4, 0],
+    folge: [0.45, 0],
     hilsen: [0.5, 0],
     bygg: [0.42, 0],
 };
-let ferdige: Promise<Record<string, string>> | null = null;
-/** Nøkkelen er `id`. Gi bildet `filter: brightness(0)` for å vise det du ikke har, som en skygge. */
-export const skattebilder = () => (ferdige ??= lag());
-
-const lag = async () => {
-    const ut: Record<string, string> = {},
-        g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }),
-        s = new T.Scene(),
-        k = new T.PerspectiveCamera(24, 1, 1, 200),
-        sol = new T.DirectionalLight('#fff2dc', 3.1),
-        stas = new Stas(s, true),
-        maal = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-    maal.canvas.width = maal.canvas.height = M;
-    g.setSize(S, S, false);
-    g.toneMapping = T.NeutralToneMapping;
-    s.fog = new T.FogExp2('#ffffff', 0);
-    sol.position.set(2.5, 4, 3);
-    s.add(sol, new T.HemisphereLight('#dfe8ff', '#8a6a7a', 1.8));
-    for (let i = 0; i < SKATTER.length; i++) {
-        // Noen få om gangen, så spillet ikke hakker mens boka fylles.
-        if (i % 6 === 0) await new Promise((r) => setTimeout(r, 0));
-        const q = SKATTER[i],
-            [vri, skraa] = VRI[q.spor],
-            natt = felles.natt.value,
-            tid = felles.tid.value;
-        felles.natt.value = 0;
-        felles.tid.value = 0.6;
-        stas.tom();
-        stas.utstilt(q, 0, 0, 0, vri, STR, 0.6);
-        stas.ferdig();
-        k.clearViewOffset();
-        k.up.set(Math.sin(skraa), Math.cos(skraa), 0);
-        // Vingene må sees ovenfra, ellers blir de bare en strek.
-        if (q.spor === 'vinge') k.position.set(0, STR * 4.4, STR * 3.1);
-        else k.position.set(0, STR * 1.6, STR * 5.1);
-        k.lookAt(0, 0, 0);
-        g.render(s, k);
-        // Finn kantene av tingen, og ta bildet på nytt så den fyller ruta.
-        maal.clearRect(0, 0, M, M);
-        maal.drawImage(g.domElement, 0, 0, M, M);
-        const p = maal.getImageData(0, 0, M, M).data;
-        let [x0, y0, x1, y1] = [M, M, 0, 0];
-        for (let n = 0; n < M * M; n++) {
-            if (p[n * 4 + 3] < 20) continue;
-            x0 = Math.min(x0, n % M);
-            x1 = Math.max(x1, (n % M) + 1);
-            y0 = Math.min(y0, Math.floor(n / M));
-            y1 = Math.max(y1, Math.floor(n / M) + 1);
-        }
-        if (x1 > x0) {
-            const b = Math.max(x1 - x0, y1 - y0) * 1.1;
-            k.setViewOffset(M, M, (x0 + x1 - b) / 2, (y0 + y1 - b) / 2, b, b);
-            g.render(s, k);
-        }
-        ut[q.id] = g.domElement.toDataURL('image/png');
-        felles.natt.value = natt;
-        felles.tid.value = tid;
+/** En ting i samlingen, midt i et kvadrat på `S` piksler. Har du den ikke, ser du bare skyggen av den. */
+export const skattbilde = (
+    tegner: T.WebGLRenderer,
+    q: Skatteting,
+    S: number,
+    skygge: string | null
+) => {
+    const R = Math.round(S * 1.7),
+        [vri, skraa] = VRI[q.spor],
+        { c, rute } = bildet(tegner, R, R, ({ k, folk }) => {
+            folk.stas.utstilt(q, 0, 0, 0, vri, G, 1.3);
+            k.up.set(Math.sin(skraa), Math.cos(skraa), 0);
+            // Vingene må sees ovenfra, ellers blir de bare en strek.
+            if (q.spor === 'vinge') k.position.set(0, 3.5 * G, 2.6 * G);
+            else k.position.set(0, 0.95 * G, 4.3 * G);
+            k.lookAt(0, 0, 0);
+            k.up.set(0, 1, 0);
+        }),
+        [x, y, b, h] = rute,
+        m = (S * 0.94) / Math.max(b, h),
+        ut = document.createElement('canvas');
+    ut.width = ut.height = S;
+    const g = ut.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(c, x, y, b, h, (S - b * m) / 2, (S - h * m) / 2, b * m, h * m);
+    if (skygge) {
+        g.globalCompositeOperation = 'source-in';
+        g.fillStyle = skygge;
+        g.fillRect(0, 0, S, S);
     }
-    stas.dispose();
-    g.dispose();
-    g.forceContextLoss();
     return ut;
 };

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from 'react';
 import type { Skatteting } from '../regler/skatter';
-import { skattbilde } from '../scene/selvbilde';
+import { skattbilde } from '../scene/skattebilder';
 import type { Spill } from '../spill';
 import { etterTur, skarphet } from './lerret';
 
