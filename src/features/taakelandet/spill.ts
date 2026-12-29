@@ -1399,7 +1399,7 @@ export class Spill {
     gaaInn(rom = 1) {
         this.fiender.tom();
         const h = lagHule(this.huleFro());
-        const scene = new Hulescene(h);
+        const scene = new Hulescene(h, this.hoy);
         this.hule = {
             h,
             scene,
@@ -1901,7 +1901,7 @@ export class Spill {
             this.by.steg(dt, this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, 4);
-        }
+        } else this.hule.scene.steg(dt, j.x, j.z);
         this.folk.tom();
         this.folk.tegn(j);
         if (!this.hule)
