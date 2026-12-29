@@ -550,6 +550,8 @@ const stativ = (b: Bygg, f = TRE, f2 = LIN) => {
 /** Høyden på seilet der ute, og forkanten. */
 const hoyden = (a: number) => 0.5 - 0.42 * a * a,
     foran = (a: number) => 0.62 * (1 - 0.55 * a * a) - 0.25 * a;
+/** Tynn duk: sola skinner gjennom den, så fargene lyser når du ser dem nedenfra. */
+const tynt = (f: string) => (f[0] === '*' ? f : `~${f}`);
 /** Et helt seil. `bak` sier hvor langt bakover det går der ute, og `u` går fra -1 til 1. */
 const seil = (
     b: Bygg,
@@ -574,7 +576,7 @@ const seil = (
                 foran(a) - v * bak(x),
             ];
         },
-        (u, v) => farge((u - 0.5) * 2, v)
+        (u, v) => tynt(farge((u - 0.5) * 2, v))
     );
 const vanligBak = (x: number) => 1.12 * (1 - 0.55 * x * x) + 0.12;
 
@@ -757,7 +759,7 @@ const lapp = (
                 q = Math.min(1, Math.abs(x) / V);
             return [s * x, y0 - 0.38 * q * q + 0.05 * Math.sin(v * Math.PI), 0.1 + Math.cos(a) * r];
         },
-        farge
+        (u, v) => tynt(farge(u, v))
     );
 const sommerfugl = () => {
     const b = ny();

@@ -19,6 +19,7 @@ import {
     staspaa,
     type Liv,
     type Staspaa,
+    type Utgave,
 } from './stas';
 import { synes } from './syn';
 
@@ -28,7 +29,12 @@ const MAKS = 120,
     /** Så langt unna ser du hva folk har på seg fra samlingen. */
     STASEN = 90,
     /** Så nær tegnes det fra samlingen med alle detaljer. Du er selv 7,4 meter fra kameraet. */
-    STASFINT = 8.5;
+    STASFINT = 8.5,
+    /** Lenger unna enn dette holder det med form og farge. */
+    STASGROVT = 12,
+    /** Så mange tegnes med alle detaljer samtidig, og så mange til litt enklere. */
+    FINE = 8,
+    GROVE = 14;
 export type Haar = 'skjegg' | 'fletter' | 'kort' | 'lue' | 'hale' | 'krolle';
 export type Utseende = {
     kjole: string;
@@ -110,6 +116,8 @@ export type Figur = {
         luft: number;
         lande: number;
         ut: number;
+        /** Hvor fint det figuren har på seg, ble tegnet sist. */
+        utgave: Utgave;
         /** Der følget er, veien det ser, og hvor langt det har kommet. */
         fx: number;
         fy: number;
@@ -236,6 +244,7 @@ export const nyFigur = (u: Utseende): Figur => ({
         luft: 0,
         lande: 0,
         ut: 0,
+        utgave: 0,
         fx: 1e6,
         fy: 0,
         fz: 0,
@@ -1058,7 +1067,11 @@ export class Folk {
     private naa = 0;
     /** De som står foran kameraet mens du feirer noe, tegnes ikke. */
     skjul: ((f: Figur) => boolean) | null = null;
-    private stasgrov = false;
+    private stasgrov: Utgave = 0;
+    /** Hvor langt unna alle i forrige bilde var, og hvor langt ut de nærmeste av dem står. */
+    private avstand: number[] = [];
+    private fineste = Infinity;
+    private groveste = Infinity;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
@@ -1073,10 +1086,11 @@ export class Folk {
     private tosidig = folkestoff({ side: T.DoubleSide }, 0);
     /** Bare til bildene i vinduene: ekstra glatte former, som kastes etterpå. */
     private glatt: boolean;
-    constructor(til: T.Object3D, glatt = false) {
+    /** `straks` er til stillbilder: alt må være bygd før bildet tas. */
+    constructor(til: T.Object3D, glatt = false, straks = glatt) {
         this.til = til;
         this.glatt = glatt;
-        this.stas = new Stas(til, glatt);
+        this.stas = new Stas(til, straks);
     }
     private form<X>(vanlig: () => X, fin: () => X) {
         if (!this.glatt) return vanlig();
@@ -1173,6 +1187,12 @@ export class Folk {
     }
     ferdig() {
         this.stas.ferdig();
+        // Står en hel klasse tett, er det bare de nærmeste som får alle detaljene.
+        const l = this.avstand.sort((a, b) => a - b),
+            grense = (n: number) => (l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity);
+        this.fineste = grense(FINE);
+        this.groveste = grense(this.fint ? GROVE : 3);
+        l.length = 0;
         for (const n of this.alle()) {
             n.visible = n.count > 0;
             if (!n.count) continue;
@@ -1217,8 +1237,18 @@ export class Folk {
                 dz = f.z - this.oye.z;
             if (!synes(f.x, f.y + g, f.z, 1.5 * g, 3)) return;
             naer = dx * dx + dz * dz < OYNE * OYNE;
-            this.naa = dx * dx + dz * dz < this.fint * this.fint ? 0 : 1;
-            this.stasgrov = this.naa === 1 || dx * dx + dz * dz > STASFINT * STASFINT;
+            const d = Math.hypot(dx, dz),
+                // Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa.
+                slark = f.m.utgave ? 1 : 1.06;
+            this.avstand.push(d);
+            this.naa = d < Math.min(this.fint, this.fineste) * slark ? 0 : 1;
+            this.stasgrov =
+                !this.naa && d < STASFINT * slark
+                    ? 0
+                    : d < Math.min(STASGROVT, this.groveste) * (f.m.utgave < 2 ? 1.06 : 1)
+                      ? 1
+                      : 2;
+            f.m.utgave = this.stasgrov;
             if (dx * dx + dz * dz > this.langt * this.langt) {
                 const bob = Math.abs(Math.sin(f.fase)) * 0.08 * f.fart;
                 lok.compose(
@@ -1495,11 +1525,11 @@ export class Folk {
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: 0, fro: f.id * 1.7 };
         rot.copy(lok);
         if (hatt && !f.maske)
-            this.stas.hatt(hatt, C.makeTranslation(0, 1.195, 0.01).premultiply(rot), true, liv);
+            this.stas.hatt(hatt, C.makeTranslation(0, 1.195, 0.01).premultiply(rot), 2, liv);
         const k = KAPPEDEL[kappe ?? ''] ?? f.f.kappedel;
-        if (k) this.stas.paa(k, rot, true, 0, 1.165, -0.03, 0.1 + f.fart * 0.5);
+        if (k) this.stas.paa(k, rot, 2, 0, 1.165, -0.03, 0.1 + f.fart * 0.5);
         const v = VINGEDEL[vinge ?? ''];
-        if (f.svever > 0.3 && v) this.stas.paa(v, rot, true, 0, 1.6, 0.02, -0.22);
+        if (f.svever > 0.3 && v) this.stas.paa(v, rot, 2, 0, 1.6, 0.02, -0.22);
     }
     private redskap(f: Figur): [Figurdel, T.Color] {
         const u = f.utstyr;
