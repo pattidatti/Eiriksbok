@@ -6,6 +6,7 @@ import { DALGROTTA } from './regler/kart';
 import { lagHule, type Hule } from './regler/hule';
 import { HULER, huletall } from './regler/huler';
 import { figurdeler } from './scene/folkdeler';
+import { forberedFolk } from './scene/stiler';
 import { Hulescene } from './scene/hule';
 import { Ledig, hver } from './scene/ledig';
 
@@ -36,6 +37,7 @@ export class Forberedelser {
     begynn() {
         const { s, ledig: l } = this;
         l.legg(hver([true, false], figurdeler));
+        l.legg(forberedFolk());
         l.legg(s.munner.forbered());
         l.legg(s.villmark.ting.forbered());
         l.legg(s.funn.smaa.forbered());

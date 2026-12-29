@@ -18,6 +18,7 @@ import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis, kvalitet } from './bygg';
 import { BAKKEKORN, SANDKORN } from './grafikkbiter';
 import { storvann } from './grafikkvann';
+import type { MedAvstand } from './syn';
 import { JORDHODE, jordbilde, jordfarge, jordmaling } from './jorder';
 import { EMNE, emneT } from './emner';
 import { STIL, stilfarge, tall } from './stil';
@@ -823,6 +824,8 @@ export class Terreng {
     private vei: T.Mesh;
     private fosser: Fosser;
     private nr = 0;
+    private sistX = 1e9;
+    private sistZ = 0;
     private gruppe = new T.Group();
 
     /** Hvor fine bitene er, og hvor store de er før skogen males rett på bakken. */
@@ -1089,13 +1092,19 @@ export class Terreng {
             return false;
         }
         egen.brukt = this.nr;
+        // Åsen foran tegnes før den bak. Da regnes ikke bakken ut to ganger på samme sted.
+        (egen.mesh as MedAvstand).naerest = avst;
         this.synlige.add(egen);
         return true;
     }
     /** Velger hvilke biter som vises, og bygger nye så lenge tida rekker. Svarer med hvor mange som manglet. */
     oppdater(cx: number, cz: number, ms: number, faktor: number) {
-        this.nr++;
         this.fosser.oppdater(cx, cz);
+        // Står kameraet nesten stille og alt er bygd, er svaret det samme som sist.
+        if (!this.ko.length && Math.hypot(cx - this.sistX, cz - this.sistZ) < 0.3) return 0;
+        this.sistX = cx;
+        this.sistZ = cz;
+        this.nr++;
         this.ko.length = 0;
         for (const b of this.synlige) {
             b.mesh.visible = false;
