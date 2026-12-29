@@ -575,8 +575,8 @@ export class Natur {
         this.bilderFjern = new Bilder(til, bs, hoy ? 26000 : 11000);
         const ut = this.gressRadius * GRUTE - 2,
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut);
-        this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false).faste();
-        this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false).faste();
+        this.gress = new Mange(til, mod.gress(hoy), hoy ? 12500 : 4200, gs, false).faste();
+        this.gressUte = new Mange(til, mod.gressUte(), hoy ? 15000 : 3800, gs, false).faste();
         this.blomst = new Mange(til, mod.blomst(hoy), 900, gs, false).faste();
         if (hoy) this.blomstMidt = new Mange(til, mod.blomst(false), 900, gs, false).faste();
         const blomstUt = hoy ? 185 : 125,
@@ -827,7 +827,9 @@ export class Natur {
         for (let q = 0; q < 6; q++)
             for (let p = 0; p < 6; p++)
                 hs[q * 6 + p] = hoyde(X0 + (p - 0.5) * D, Z0 + (q - 0.5) * D);
-        for (let k = 0; k < 330; k++) {
+        // Tettere gress på maskiner som tåler det.
+        const antall = this.gressRadius > 2 ? 450 : 330;
+        for (let k = 0; k < antall; k++) {
             const x = X0 + rutetall(i, j, k * 2 + 7) * GRUTE,
                 z = Z0 + rutetall(j, i, k * 2 + 8) * GRUTE;
             const iBy = Math.hypot(x, z) < BYRADIUS + 1;
