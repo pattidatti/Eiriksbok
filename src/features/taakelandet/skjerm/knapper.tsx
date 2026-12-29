@@ -1,10 +1,10 @@
 // Knappene: de runde oppe til høyre, beltet med krukker, og den store som gjør det du står ved.
 
 import type { ReactNode } from 'react';
-import { urolig, useFramme, useVelg } from '../brukspill';
+import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { ROP, kanRope } from '../regler/navn';
-import { harFaatt, maksLiv } from '../regler/spiller';
+import { harFaatt, maksLiv, paaOya } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
 import type { Spill } from '../spill';
 
@@ -47,7 +47,9 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
         vink = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'bygg'),
         sekk = useVelg(s, (q) => harFaatt(q.sp, 'sekk')),
         kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
-        nett = useVelg(s, (q) => !!q.nett);
+        nySekk = useNy(s, (q) => harFaatt(q.sp, 'sekk')),
+        nyttKart = useNy(s, (q) => harFaatt(q.sp, 'kart')),
+        nett = useVelg(s, (q) => !!q.nett && harFaatt(q.sp, 'kart'));
     return (
         <nav className="taake-knapper">
             {kanBygge && (
@@ -65,7 +67,7 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     titel="Sekken"
                     tast={beroring ? undefined : 'I'}
                     paa={() => s.trykk('sekk')}
-                    className={fyllt === plasser ? 'full' : ''}
+                    className={`${fyllt === plasser ? 'full' : ''} ${nySekk}`}
                 >
                     <Tegn n="sekk" />
                     {telling && (
@@ -76,7 +78,12 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                 </Knapp>
             )}
             {kart && (
-                <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
+                <Knapp
+                    titel="Kartet"
+                    tast={beroring ? undefined : 'M'}
+                    paa={() => s.trykk('kart')}
+                    className={nyttKart}
+                >
                     <Tegn n="kart" />
                 </Knapp>
             )}
@@ -99,6 +106,7 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
     useVelg(s, beltet);
     const mat = useVelg(s, maten),
         sulten = useVelg(s, (q) => erSulten(q) || q.tavle.s.vink?.knapp === 'spis'),
+        ny = useNy(s, (q) => paaOya(q.sp) && maten(q) > 0),
         tomt = useVelg(s, (q) => q.tavle.s.tomt),
         framme = useFramme(
             s,
@@ -129,7 +137,7 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
             {mat > 0 && (
                 <button
                     type="button"
-                    className={`taake-rute mat ${sulten ? 'puls' : ''}`}
+                    className={`taake-rute mat ${sulten ? 'puls' : ''} ${ny}`}
                     title="Spis"
                     onClick={() => s.trykk('spis')}
                 >
@@ -169,7 +177,7 @@ export const Folge = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
     const andre = n.folge.filter(([id]) => id !== n.id);
     return (
         <div className="taake-folge">
-            {!oppe && <span className="borte">Du er alene akkurat nå</span>}
+            {!oppe && !paaOya(s.sp) && <span className="borte">Du er alene akkurat nå</span>}
             {spor && !svarer && (
                 <button type="button" onClick={() => s.trykk('folge')}>
                     {!beroring && <kbd>G</kbd>}

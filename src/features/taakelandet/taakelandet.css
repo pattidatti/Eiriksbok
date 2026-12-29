@@ -1,6 +1,7 @@
 /* Skjermen i Tåkelandet. Begynn i stil/grunn.css, der fargene og stoffene står. */
 @import './stil/grunn.css';
 @import './stil/skjerm.css';
+@import './stil/oya.css';
 @import './stil/verden.css';
 @import './stil/vindu.css';
 @import './stil/forord.css';

@@ -1,6 +1,6 @@
 // Det vinduene og skjermbildet trenger fra spillet.
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HJELM, KLAER, SEKKENE, SKJOLD, skadeAv, type Ferdighet, type Utstyr } from './regler/ting';
 import type { Spill } from './spill';
 
@@ -42,6 +42,20 @@ export const useFramme = (
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [s, ms]);
     return framme;
+};
+/** «ny» en liten stund etter at eleven fikk en ny del av skjermen, så hen ser at den kom. */
+export const useNy = (s: Spill, faatt: (s: Spill) => boolean, ms = 9000) => {
+    const har = useVelg(s, faatt),
+        [ny, sett] = useState(false),
+        for_ = useRef(har);
+    useEffect(() => {
+        if (har === for_.current) return;
+        for_.current = har;
+        sett(har);
+        const t = setTimeout(() => sett(false), ms);
+        return () => clearTimeout(t);
+    }, [har, ms]);
+    return ny ? 'ny' : '';
 };
 /** Om natta og nede i huler er øynene vant til mørket. Da er papiret mørkere. */
 export const dempet = ({ himmel: h }: Spill) => {

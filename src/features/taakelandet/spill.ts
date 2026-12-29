@@ -729,33 +729,33 @@ export class Spill {
             Math.hypot(jeg.x - START.x, jeg.z - START.z) < 24
         );
     }
-    /** Det første en elev ser: tidlig morgen, med kameraet litt høyere, så dalen ligger åpen foran. */
+    /** Det første en elev ser: tidlig morgen, og øya som ligger der i sola. */
     private nyMorgen() {
         this.himmel.klokke = 7.5;
         this.kamera.vipp = 0.2;
     }
-    /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
+    /** Første gang flyr kameraet inn fra havet til stranda. Siden er turen bare et lite dykk. */
     flyInn() {
         const j = this.jeg,
             K = this.kamera;
         const ny = this.erNy;
         if (this.hule || (ROLIG.matches && !ny)) return;
         if (ny)
-            // Fra havet, over øya og ned til den lille prikken på stranda. Det er deg.
+            // Fra havet, forbi det gamle fyret og lavt over bølgene inn mot stranda, der du ligger.
             K.fly(
                 [
-                    [OYA.x + 150, 46, OYA.z - 190],
-                    [OYA.x + 120, 62, OYA.z - 40],
-                    [OYA.x + 46, 40, OYA.z + 120],
-                    [j.x + 6, j.y + 7, j.z + 13],
+                    [OYA.x - 175, 58, OYA.z + 175],
+                    [OYA.x - 128, 30, OYA.z + 128],
+                    [OYA.x - 52, 7, OYA.z + 150],
+                    [j.x - 4, j.y + 3, j.z + 12],
                 ],
                 [
-                    [OYA.x, 6, OYA.z],
-                    [OYA.x, 6, OYA.z + 20],
-                    [j.x, j.y, j.z - 20],
-                    [j.x, j.y + 1, j.z - 8],
+                    [OYA.x + 6, 6, OYA.z - 10],
+                    [OYA.x, 8, OYA.z + 10],
+                    [j.x + 4, j.y + 4, j.z - 30],
+                    [j.x, j.y + 0.6, j.z - 2],
                 ],
-                9,
+                8.5,
                 true
             );
         else {
@@ -1705,7 +1705,12 @@ export class Spill {
         const m = MAT.find(([t]) => (!valgt || t === valgt) && antall(this.sp.sekk, t)),
             slapp = this.kropp.pust < this.kropp.maks * 0.8;
         if (!m) return void (this.tavle.si('Du har ingen mat i sekken.', 'varsel'), lyd('nei'));
-        if (this.sp.liv >= maksLiv(this.sp) && !(slapp && m[0] === 'fiskesuppe'))
+        if (
+            this.sp.liv >= maksLiv(this.sp) &&
+            !(slapp && m[0] === 'fiskesuppe') &&
+            // Den aller første fisken får du alltid spise.
+            (!this.oya.egen || this.sp.gjort.spist)
+        )
             return void this.tavle.si('Du er ikke sulten.', 'vanlig');
         ta(this.sp.sekk, m[0]);
         gjor(this.sp, 'spist');
@@ -2501,6 +2506,9 @@ export class Spill {
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
         } else if (!this.skatter.fanger && !this.kongesal.opptatt) {
+            // Du ligger i sanda til kameraet er framme, og så reiser du deg.
+            if (this.erNy && this.kamera.flyr) j.ned = 0.96;
+            else j.ned = Math.max(0, j.ned - dt * 0.8);
             this.kropp.steg(dt);
             this.gaaMotAapning();
         }

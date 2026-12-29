@@ -40,6 +40,7 @@ import { MAT, antall, harTil, OPPSKRIFTER, type Tingen } from '../regler/ting';
 import type { Flate, Vegg } from '../regler/flater';
 import { drei, nyRolle, type Figur } from '../scene/figur';
 import type { Oyrolle } from '../scene/oyroller';
+import { navngi, navnPaa } from '../scene/navnelapper';
 import { BIT, DUKKER, Oyscene, SEILET, TJERNBRYGGE } from '../scene/oya';
 import type { Bruk, Spill } from '../spill';
 import { styrkeVed, villyd } from '../villyd';
@@ -47,7 +48,7 @@ import { styrkeVed, villyd } from '../villyd';
 type P = { x: number; z: number; y?: number };
 type Gest = 'vinke' | 'peke' | 'prate' | 'juble' | null;
 type Linje = [hvem: Oyrolle, tekst: string, gest?: Gest, mot?: string];
-/** De som bor på øya, i den rekkefølgen du møter dem. Navneskiltene henter navnene her. */
+/** De som bor på øya, i den rekkefølgen du møter dem. */
 export const OYFOLK: { id: Oyrolle; navn: string; jobb: string }[] = [
     { id: 'tora', navn: 'Tora', jobb: 'Strandfinner' },
     { id: 'ask', navn: 'Ask', jobb: 'Snekker' },
@@ -99,6 +100,14 @@ const SIER: Record<string, Linje[]> = {
         ['kaptein', 'Heng det på masta.', 'peke', 'baat'],
     ],
     reis: [['kaptein', 'Klar? Fastlandet venter på deg.', 'peke', 'land']],
+};
+/** Det de sier idet du får det til. Nøkkelen er målet du nettopp ble ferdig med. */
+const ETTER: Record<string, Linje> = {
+    hogg: ['tora', 'Ta veden til Ask ved brua.', 'peke', 'bru'],
+    sekk: ['runa', 'Så fin den ble!', 'juble'],
+    fisk: ['nils', 'Der har vi den!', 'juble'],
+    mat: ['nils', 'Nå har du krefter igjen!', 'juble'],
+    skjold: ['sverre', 'Nå er du klar.', 'juble'],
 };
 /** Det de sier når det ikke er deres tur. */
 const ELLERS: Record<Oyrolle, string[]> = {
@@ -156,6 +165,8 @@ class Laerer {
         this.id = id;
         this.f = nyRolle(id);
         Object.assign(this.f, { x: p.x, z: p.z, y, r, vilR: r });
+        const { navn, jobb } = OYFOLK.find((q) => q.id === id)!;
+        navngi(this.f, { id: `oy:${id}`, navn, rolle: jobb });
         this.vend = r;
     }
 }
@@ -199,18 +210,6 @@ export class Oya {
     }
     get lykter() {
         return this.scene && this.naer ? this.scene.lykter : [];
-    }
-    /** Folkene på øya og hvor de er, til navneskiltene. */
-    get navn() {
-        return this.scene && this.naer
-            ? this.folk.map(({ id, f }) => ({
-                  ...OYFOLK.find((q) => q.id === id)!,
-                  f,
-                  x: f.x,
-                  y: f.y,
-                  z: f.z,
-              }))
-            : [];
     }
 
     /* ---------- når øya kommer og går ---------- */
@@ -270,10 +269,12 @@ export class Oya {
         }
         const id = this.g.iland ? '' : this.maalid;
         if (id !== this.forrige) {
+            const e = ETTER[this.forrige];
             this.forrige = id;
             this.sagt.clear();
             this.ko.length = 0;
             this.stille = 0;
+            if (e && L(this.laerer(e[0]).f, s.jeg.x, s.jeg.z) < 26) this.ko.push(e);
         }
         if (this.egen) {
             this.tida(dt, id);
@@ -286,7 +287,13 @@ export class Oya {
             this.dukkene();
         }
         this.snakk(dt);
-        for (const l of this.folk) this.lev(l, dt, id);
+        // Navnet på den du skal til nå, synes langt unna.
+        const naa =
+            id === 'tora' ? 'tora' : id && !this.sagt.has(id) ? (SIER[id]?.[0][0] ?? null) : null;
+        for (const l of this.folk) {
+            navnPaa(l.f)!.viktig = l.id === naa;
+            this.lev(l, dt, id);
+        }
         this.bygg(dt);
         this.baer(dt);
         sc.tegn(dt, s.naa, this.egen && !this.g['oy:bru']);
@@ -333,7 +340,7 @@ export class Oya {
             if ((this.rop -= dt) < 0) {
                 this.rop = 5.5;
                 villyd(s, 'rop', tora.f.x, tora.f.z, 1, 90);
-                this.vis(tora, 'Hei! Her borte!', 2.6, true);
+                this.vis(tora, 'Hei! Her borte!', 2.6);
             }
             return;
         }
@@ -349,26 +356,19 @@ export class Oya {
         } else if (d < 34 && !this.boble && (this.rop -= dt) < 0 && ROPER[id]) {
             this.rop = 9;
             villyd(s, 'rop', hvem.f.x, hvem.f.z, 1, 90);
-            this.vis(hvem, ROPER[id], 2.8, true);
+            this.vis(hvem, ROPER[id], 2.8);
         }
     }
-    private vis(l: Laerer, tekst: string, sek: number, rop = false) {
-        const { f } = l;
-        this.s.tall.vis(
-            tekst,
-            f.x,
-            f.y + 2.05 * f.stor + 0.25,
-            f.z,
-            rop ? 'tale rop' : 'tale',
-            1,
-            sek
-        );
+    /** Hen sier noe: ei boble over navnet, så lenge det tar å lese det. */
+    private vis(l: Laerer, tekst: string, sek: number) {
+        navnPaa(l.f)!.sier = tekst;
         this.boble = { l, igjen: sek };
     }
     private snakk(dt: number) {
         const b = this.boble;
         if (b) {
-            if ((b.igjen -= dt) > -0.15) return;
+            if ((b.igjen -= dt) <= 0) navnPaa(b.l.f)!.sier = '';
+            if (b.igjen > -0.2) return;
             b.l.gest = null;
             this.boble = null;
         }
@@ -1107,8 +1107,15 @@ export class Oya {
             sted: `oy:${sted}`,
             n: ['oy:-', 1],
         });
-        const trenger = m.id === 'bru' ? TRENGER.bru : TRENGER[m.id];
-        for (const [t, n] of trenger ?? []) {
+        // Til brua trenger du én stokk for hver bit som er igjen. Har du begynt å legge, bruker du opp det du har.
+        const igjen = BRUA.planker - this.lagt,
+            trenger: [Tingen, number][] =
+                m.id !== 'bru'
+                    ? (TRENGER[m.id] ?? [])
+                    : this.lagt && this.antall('tre')
+                      ? []
+                      : [['tre', igjen]];
+        for (const [t, n] of trenger) {
             const har = this.antall(t);
             if (har >= n) continue;
             const q = nytt(
