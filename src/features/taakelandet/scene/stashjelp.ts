@@ -44,9 +44,10 @@ export const bestill = (del: Stasdel, utgave: Utgave) => {
 /** Formen hvis den er klar, ellers null. Da er den bestilt. `naa` bygger den her uansett. */
 export const formen = (del: Stasdel, utgave: Utgave, naa = false) =>
     harForm(del, utgave) || naa || !bestill(del, utgave) ? stasform(del, utgave) : null;
-/** Tråden lever så lenge noen bruker den. */
-export const brukHjelp = () => {
+/** Tråden lever så lenge noen bruker den. Med `straks` startes den nå, så den er våken når det trengs. */
+export const brukHjelp = (straks: boolean) => {
     brukere++;
+    if (straks) hjelper();
     return () => {
         if (--brukere) return;
         slutt();

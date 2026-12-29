@@ -553,7 +553,7 @@ const furu = (n: number, fin: boolean) => {
         }),
         FURU,
         fin,
-        { kort: 0.95, celle: CE.furu, flat: 0.42, t: 0, bark, tett: 5, glatt: 0.55, grov: 1.7 }
+        { kort: 0.74, celle: CE.furu, flat: 0.42, t: 0, bark, tett: 5.4, glatt: 0.55, grov: 2.18 }
     );
     return v.geo();
 };
@@ -588,14 +588,14 @@ const kystfuru = (n: number, fin: boolean) => {
     for (const d of k.dotter) d[0] += (d[1] - H * 0.5) * 0.35;
     for (const g of k.grener) g.til[0] += (g.til[1] - H * 0.5) * 0.3;
     kledKrone(v, { ...k, grener: k.grener.filter((_, i) => i % 2 === 0) }, FURU, fin, {
-        kort: 0.85,
+        kort: 0.5,
         celle: CE.furu,
         flat: 0.34,
         t: 0,
         bark,
-        tett: 5,
+        tett: 5.6,
         glatt: 0.6,
-        grov: 1.7,
+        grov: 2.9,
     });
     return v.geo();
 };
@@ -1193,6 +1193,185 @@ const kjempe = (n: number, fin: boolean) => {
         skjerm(v, [-3, H * 0.47, -1.6], 6.6, TAAKE[0], fin, { kort: 1.4, traader: 11, lang: 5 });
     }
     return v.geo();
+};
+
+/**
+ * Vakttreet på Utkikken, det første treet en ny elev ser: tre stammer som har vridd seg om hverandre i
+ * hundrevis av år, og en lang grein som strekker seg ut over stupet. Det finnes bare ett.
+ */
+export const vakttre = (fin: boolean) => {
+    fro(1712);
+    const v = nyv(),
+        hoy = kvalitet.hoy,
+        bark: Barkfarge = (y, a, t) => {
+            mix('#4e3a30', '#b08a6c', 0.3 + 0.5 * jevn(y, 0, 3) + 0.26 * Math.sin(a * 4 + y * 2.1));
+            const m =
+                (1 - jevn(y, 1.2, 4.4 + Math.sin(a * 2))) *
+                jevn(Math.cos(a - 1.4), -0.1, 0.8) *
+                0.8;
+            if (m > 0) A.lerp(B.set('#8aa548'), m);
+            return A.multiplyScalar((0.6 + 0.4 * jevn(y, -0.3, 0.9)) * (1 - 0.3 * jevn(t, 0.7, 1)));
+        },
+        /** Hver grein: punktene den går gjennom, tykkelsen, og hvor lauvet sitter ytterst. */
+        greiner: { p: P3[]; r: number[] }[] = [
+            // Den lange, ut til siden og fram over kanten.
+            {
+                p: [
+                    [0.2, 2.6, 0],
+                    [1, 3.9, -0.4],
+                    [2.5, 4.7, -0.5],
+                    [3.7, 5.9, -1.3],
+                    [5.5, 6.2, -1.7],
+                    [7, 7, -2.6],
+                ],
+                r: [0.42, 0.36, 0.3, 0.22, 0.14, 0.05],
+            },
+            {
+                p: [
+                    [-0.2, 2.6, 0.1],
+                    [-0.7, 4.1, 0.5],
+                    [-0.2, 5.6, 0.9],
+                    [0.9, 6.9, 0.6],
+                    [1.2, 8.7, 0.9],
+                ],
+                r: [0.42, 0.34, 0.26, 0.18, 0.05],
+            },
+            {
+                p: [
+                    [-0.1, 2.5, -0.2],
+                    [-1.3, 3.7, -0.9],
+                    [-2.7, 4.3, -0.7],
+                    [-3.6, 5.7, -1.5],
+                    [-5.1, 6.3, -1.4],
+                ],
+                r: [0.4, 0.32, 0.25, 0.17, 0.05],
+            },
+            {
+                p: [
+                    [3, 5.1, -0.8],
+                    [3.4, 6.4, 0.2],
+                    [4.6, 7.5, 0.6],
+                ],
+                r: [0.19, 0.13, 0.04],
+            },
+            {
+                p: [
+                    [-0.3, 5.3, 0.8],
+                    [-1.6, 6.6, 1.3],
+                    [-2.4, 8.2, 0.7],
+                ],
+                r: [0.2, 0.13, 0.04],
+            },
+            {
+                p: [
+                    [-0.6, 3.9, 0.5],
+                    [-1.6, 4.8, 1.9],
+                    [-3, 5.6, 2.6],
+                ],
+                r: [0.2, 0.14, 0.04],
+            },
+        ];
+    // Stammene har tvunnet seg om hverandre, og hver av dem fortsetter ut i en grein.
+    [2, 1, 0].forEach((nr, s) => {
+        const g = greiner[nr],
+            p: P3[] = [];
+        for (let i = 0; i <= 5; i++) {
+            const t = i / 5,
+                a = (s / 3) * TAU + t * 2.9,
+                q = 0.34 - 0.1 * t + 0.42 * (1 - t) ** 4;
+            p.push([Math.cos(a) * q + 0.3 * Math.sin(t * 3), -0.7 + t * 3.5, Math.sin(a) * q]);
+        }
+        g.p = [...p, ...g.p.slice(1)];
+        g.r = [0.62, 0.47, 0.4, 0.38, 0.38, 0.4, ...g.r.slice(1)];
+    });
+    // Røttene klorer seg fast i berget.
+    const rotter = fin ? 9 : 6;
+    for (let k = 0; k < rotter; k++) {
+        const a = (k / rotter) * TAU + 0.3 * Math.sin(k * 4.1),
+            l = 2.1 + 1.1 * Math.abs(Math.sin(k * 2.3 + 1)),
+            b = a + 0.45 * Math.sin(k * 3.3),
+            pt = (d: number, y: number, w: number): P3 => [Math.cos(w) * d, y, Math.sin(w) * d];
+        v.ror(
+            [
+                pt(0.35, 1.05, a),
+                pt(0.85, 0.44, a),
+                pt(l * 0.6, 0.2 + 0.1 * (k % 3), b),
+                pt(l, -0.02, (a + b) / 2),
+                pt(l + 0.5, -0.6, b),
+            ],
+            [0.3, 0.27, 0.19, 0.13, 0.05],
+            fin ? 7 : 4,
+            bark,
+            { ledd: fin ? 9 : 4, celle: fin ? CE.bark : null }
+        );
+    }
+    const dotter: Dott[] = [];
+    greiner.forEach(({ p, r }, nr) => {
+        const tykk = nr < 3;
+        v.ror(p, r, fin ? (tykk ? 10 : 7) : tykk ? 5 : 4, bark, {
+            ledd: (p.length - 1) * (fin ? 3 : 1),
+            celle: fin ? CE.bark : null,
+            // Knuter og kuler etter greiner som falt av for lenge siden.
+            buk: tykk
+                ? (y, a) =>
+                      1 +
+                      0.12 * Math.sin(y * 3.1 + a * 2 + nr) +
+                      0.32 *
+                          Math.max(0, Math.cos(a - nr * 2)) ** 6 *
+                          Math.max(0, Math.sin(y * 2.2 + nr)) ** 4
+                : undefined,
+        });
+        const kurve = new T.CatmullRomCurve3(p.map((q) => new T.Vector3(...q))),
+            antall = nr === 0 ? 6 : nr < 3 ? 4 : 3;
+        for (let i = 0; i < antall; i++) {
+            const t = 1 - (i / antall) * (nr === 0 ? 0.36 : nr < 3 ? 0.3 : 0.55),
+                c = kurve.getPoint(t),
+                rd = (nr === 0 ? 1.12 : 1.3) * (0.8 + 0.45 * tilf()),
+                a = tilf() * TAU;
+            dotter.push([
+                c.x + Math.cos(a) * 0.5,
+                c.y + 0.4 + tilf() * 0.5,
+                c.z + Math.sin(a) * 0.5,
+                rd,
+            ]);
+            dotter.push([
+                c.x + Math.cos(a + 2.2) * rd,
+                c.y + 0.15 + (tilf() - 0.4) * 0.8,
+                c.z + Math.sin(a + 2.2) * rd,
+                rd * 0.68,
+            ]);
+            // Kvister som henger ned under lauvet, med mose på.
+            if (fin && i < 3) {
+                const h = 0.7 + tilf() * 0.9;
+                v.blad(
+                    [
+                        [c.x - 0.5, c.y - h * 0.8, c.z],
+                        [c.x + 0.5, c.y - h * 0.9, c.z + 0.2],
+                    ],
+                    [h, h * 0.8],
+                    [0, 1, 0],
+                    [0.3, 0.5, 0.6],
+                    CE.lav,
+                    '#6d8f50',
+                    '#a6bd74'
+                );
+            }
+        }
+    });
+    const kort = fin ? (hoy ? 0.56 : 0.82) / ekstra() ** 0.25 : 1.15;
+    return krone(
+        v,
+        dotter,
+        kortfor(kort, fin ? 4.6 * Math.sqrt(ekstra()) : 3.4),
+        ['#2c5a2b', '#7da33a', '#eadb6c'],
+        {
+            celle: CE.lov,
+            kort,
+            t: 0,
+            flat: 0.68,
+            glatt: 0.45,
+        }
+    ).geo();
 };
 
 export type Treform = { naer: () => T.BufferGeometry; mellom: () => T.BufferGeometry };

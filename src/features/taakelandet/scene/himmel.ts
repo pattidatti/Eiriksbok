@@ -404,8 +404,10 @@ export class Himmel {
         const dag = k > 5.4 && k < 20,
             v = dag ? klem((k - 5.4) / 14.6, 0, 1) : ((k + 4) % 24) / 9.4,
             h = Math.sin(v * Math.PI),
+            // Om morgenen kommer lyset rett fra sida, lavt over dalen.
+            sor = dag ? bland(0.06, 0.52, jevn(k, 7.6, 11.5)) : 0.52,
             r = felles.solRetning.value
-                .set(Math.cos(v * Math.PI), 0.16 + h * (dag ? 0.95 : 0.7), 0.52)
+                .set(Math.cos(v * Math.PI), 0.16 + h * (dag ? 0.95 : 0.7), sor)
                 .normalize();
         this.sol.position.copy(mal).addScaledVector(r, 130);
         this.sol.target.position.copy(mal);

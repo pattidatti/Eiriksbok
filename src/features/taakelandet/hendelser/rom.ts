@@ -11,7 +11,7 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { bakke, vannflate } from '../regler/kart';
-import { nyttKryp, type Dyr as Monster, type Kryp } from '../regler/kryp';
+import type { Kryp } from '../regler/kryp';
 import { levende, slippManus, ved, type Manus } from '../regler/manus';
 import { klem, lagTilfeldig, vinkel, type Tilfeldig } from '../regler/tall';
 import type { Ferdighet, Tingen } from '../regler/ting';
@@ -122,14 +122,6 @@ export class Rom {
         const d = this.s.funn.dyr.gjest(slag, x, z, s);
         this.dyr.push(d);
         return d;
-    }
-    /** Et monster som ikke har noe manus. Bare til scenene i historien, som bare er dine. */
-    monster(slag: Monster, x: number, z: number, o: Partial<Kryp> & { styrke?: number } = {}) {
-        const k = nyttKryp(slag, x, z, o.styrke ?? this.l.styrke);
-        this.m.n = Math.max(0, this.m.n);
-        Object.assign(k, o, { styrke: k.styrke, rolle: [this.m.nr, this.m.n++] });
-        k.r = this.R() * 6.28;
-        return this.s.fiender.legg(k);
     }
     legg(navn: Rekvisitt, x: number, z: number, o: Partial<Tingpaa> = {}) {
         const t: Tingpaa = {

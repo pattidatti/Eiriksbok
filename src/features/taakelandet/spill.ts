@@ -108,6 +108,7 @@ import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
+import { Samspill } from './samspill';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene, KISTENAER } from './scene/funn';
@@ -133,6 +134,7 @@ import { vinket } from './maalene';
 import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
+import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
@@ -199,8 +201,11 @@ export class Spill {
     /** Samlingen: tingene du aldri mister, og det du har på deg. */
     readonly skatter: Skattene;
     readonly hulene = new Hulene(this);
+    /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
+    readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
+    private readonly morgen: Morgen;
     readonly munner: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
@@ -328,6 +333,7 @@ export class Spill {
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
         this.villmark = new Villmark(this);
+        this.morgen = new Morgen(this, this.by.piper);
         this.dagen = new Dagen(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
@@ -350,6 +356,7 @@ export class Spill {
         }
         Klynge.skarphet = hoy ? 1 : 0.5;
         this.flyttTil(sp.x, sp.z, Math.PI);
+        if (this.erNy) this.nyMorgen();
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
                 s = this.by.soner[2 + (i % 9)];
@@ -523,6 +530,13 @@ export class Spill {
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
         this.sisteSlag(k);
+        this.andreDrepte(k);
+        if (!this.hule) return;
+        if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
+        if (k.dyr === 'kjempe') this.kjempenFalt(k);
+    }
+    /** Noen i hula falt, for deg eller for en venn. Vi husker det, så de ikke står der når du blir alene. */
+    andreDrepte(k: Kryp) {
         if (!this.hule) return;
         const rom = romVed(this.hule.h, k.hx, k.hz);
         this.hule.falne.push({ rom: rom.i, dyr: k.dyr, naar: this.naa });
@@ -537,29 +551,34 @@ export class Spill {
             if (nytt && k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
             this.hulene.pek(rom.i);
         }
-        if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
-        if (k.dyr === 'kjempe') {
-            const sted = this.hule.h.sted;
-            const slo = `kjempe:${sted?.id ?? 'dal'}`;
-            gjor(this.sp, slo);
-            // Beviset på at du klarte det: kappa kommer på med en gang.
-            this.skatter.her(slo, 2.6);
-            this.tavle.sett({ sjef: null });
-            this.tavle.nyttSted(
-                `${sted?.sjef?.navn ?? ARTER.kjempe.navn} er slått`,
-                sted ? 'Den store kista er din' : 'Hodet hans henger du på veggen hjemme'
+    }
+    private kjempetid = -99;
+    /** Kjempa i hula er slått. Svarer med navnet. Er dere flere, kan tjeneren si fra også til den som var falt. */
+    kjempenFalt(p: { x: number; z: number } = this.jeg) {
+        const sted = this.hule?.h.sted,
+            navn = sted?.sjef?.navn ?? ARTER.kjempe.navn;
+        if (this.naa - this.kjempetid < 20 || !this.hule) return navn;
+        this.kjempetid = this.naa;
+        const slo = `kjempe:${sted?.id ?? 'dal'}`;
+        gjor(this.sp, slo);
+        // Beviset på at du klarte det: kappa kommer på med en gang.
+        this.skatter.her(slo, 2.6);
+        this.tavle.sett({ sjef: null });
+        this.tavle.nyttSted(
+            `${navn} er slått`,
+            sted ? 'Den store kista er din' : 'Hodet hans henger du på veggen hjemme'
+        );
+        lyd('seier');
+        for (let i = 0; i < 5; i++)
+            this.effekter.sprut(
+                p.x,
+                this.gulv(p.x, p.z) + 1 + i,
+                p.z,
+                24,
+                ['#ffcf4a', '#8fe0ff', '#ff8a3c', '#ffffff'],
+                { fart: 8, opp: 9, s: 0.26, liv: 1.8, glo: true }
             );
-            lyd('seier');
-            for (let i = 0; i < 5; i++)
-                this.effekter.sprut(
-                    k.x,
-                    this.gulv(k.x, k.z) + 1 + i,
-                    k.z,
-                    24,
-                    ['#ffcf4a', '#8fe0ff', '#ff8a3c', '#ffffff'],
-                    { fart: 8, opp: 9, s: 0.26, liv: 1.8, glo: true }
-                );
-        }
+        return navn;
     }
     /* ---------- skjerm og løkke ---------- */
     /** Størrelsen på bildet. Å spørre sida om den i hvert bilde får den til å regne ut alt på nytt. */
@@ -654,7 +673,12 @@ export class Spill {
     /** Eleven har ikke vært ute i landet ennå, og kan velge navn og klær før turen begynner. */
     get erNy() {
         const { sp, jeg } = this;
-        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 14;
+        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 20;
+    }
+    /** Det første en elev ser: tidlig morgen, med kameraet litt høyere, så dalen ligger åpen foran. */
+    private nyMorgen() {
+        this.himmel.klokke = 7.5;
+        this.kamera.vipp = 0.2;
     }
     /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
     flyInn() {
@@ -664,20 +688,20 @@ export class Spill {
         if (this.hule || (ROLIG.matches && !ny)) return;
         const topp = UTKIKKEN.topp;
         if (ny)
-            // Først bak den største av de store, så over hele skogen, og til slutt den lille prikken på
-            // stupet. Det er deg.
+            // Først ansikt til ansikt med den største av de store. Så trekker kameraet seg opp og tilbake over
+            // jordene, mens han kommer gående etter, til det står bak den lille prikken på stupet. Det er deg.
             K.fly(
                 [
-                    [158, 40, -62],
-                    [170, 104, 50],
-                    [96, 92, 236],
-                    [74, topp + 9, 306],
-                    [44, topp + 7, 344],
+                    [52, 33, 174],
+                    [34, 74, 196],
+                    [66, 104, 262],
+                    [62, topp + 13, 330],
+                    [40, topp + 7, 340],
                 ],
                 [
-                    [96, 46, 74],
-                    [60, 60, 190],
-                    [j.x, topp + 1, j.z],
+                    [101, 45, 64],
+                    [70, 34, 40],
+                    [6, 20, 0],
                     [j.x, topp + 1, j.z],
                     [j.x, topp + 1, j.z - 6],
                 ],
@@ -701,8 +725,8 @@ export class Spill {
         this.styring.sperret = ny;
     }
     /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
-    bildeSted(x: number, y: number) {
-        this.kamera.utsnitt = { x, y };
+    bildeSted(x: number, y: number, hoyde = 1) {
+        this.kamera.utsnitt = { x, y, hoyde };
     }
     /** Eleven går inn i bildet i boka, og turen begynner. */
     begynn() {
@@ -1276,6 +1300,7 @@ export class Spill {
             );
         }
         this.kamera.stot(0.05);
+        if (erTre(t.slag)) this.samspill.mittHugg(t);
         if (liv > 0) {
             this.tingliv.set(t.id, liv);
             this.gaXpStille(h.ferdighet, 1);
@@ -1292,6 +1317,7 @@ export class Spill {
             lyd('knak');
             gjor(this.sp, 'hogd');
             this.felletid = this.naa;
+            this.samspill.mittTre(t, j.vilR);
         } else {
             if (h.redskap === 'hakke' && t.slag !== 'stein') gjor(this.sp, 'malm');
             const rik =
@@ -1306,6 +1332,13 @@ export class Spill {
         }
         this.gaXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
+    }
+    /** En venn hogger i det samme treet. Det siste hugget er alltid ditt eller vennens, aldri begges. */
+    delHugg(t: Ting, kraft: number) {
+        this.tingliv.set(
+            t.id,
+            Math.max(0.01, (this.tingliv.get(t.id) ?? hentingAv(t).liv) - kraft)
+        );
     }
     /** Høyt nivå gir av og til en ekstra. */
     private bonus(niv: number) {
@@ -1360,6 +1393,8 @@ export class Spill {
                     spred: 1.3,
                 });
         }
+        // Felte en annen det, er veden og resten deres.
+        if (this.samspill.erAndres(t)) return;
         const niv = niva(this.sp, h.ferdighet);
         const g = kan(this.sp, 'dobbelved') && (this.sp.gjort.hogd ?? 0) % 4 === 0 ? 2 : 1;
         for (const [q, n] of h.ut)
@@ -1639,8 +1674,8 @@ export class Spill {
         // Er sekken igjen, må du rekke å lese hvor den ligger. Du kan også våkne med en gang.
         this.nede = mister ? 14 : 5;
         this.mistet = mister;
-        if (!mister)
-            return this.tavle.sett({
+        if (!mister) {
+            this.tavle.sett({
                 fall: {
                     hvor: '',
                     lenge: !harNoe
@@ -1651,6 +1686,8 @@ export class Spill {
                     igjen: '',
                 },
             });
+            return this.samspill.falt();
+        }
         if (this.nett?.iTaaka()) {
             // Her bestemmer tjeneren. Sekken din blir liggende så alle kan se den.
             this.nett.si(['fall', this.jeg.x, this.jeg.z, this.sp.sekk], true);
@@ -1677,6 +1714,28 @@ export class Spill {
             });
         }
         this.sp.sekk = tomSekk(this.sp.sekk.length);
+        this.samspill.falt();
+    }
+    /** En venn reiste deg opp. Da er det som om du aldri falt. */
+    reisDeg(liv: number) {
+        this.nede = 0;
+        this.jeg.ned = 0;
+        this.jeg.kvetsj = 0.3;
+        this.mistet = false;
+        this.sp.liv = Math.round(liv);
+        this.usaarbar = 2.5;
+        this.sp.gjort.slaatt = Math.max(0, (this.sp.gjort.slaatt ?? 1) - 1);
+        this.nederlag.n = 0;
+        this.tavle.sett({ fall: null });
+        // Falt sekken din ut, tar du den på deg igjen. I Tåkelandet kan en annen ha vært raskere.
+        const ved = (q: { x: number; z: number }) =>
+                Math.hypot(q.x - this.jeg.x, q.z - this.jeg.z) < 3,
+            fro = this.hule?.h.fro ?? 0,
+            min = this.hauger.find((q) => q.mistet && q.hule === fro && ved(q)),
+            iTaaka = !this.hule && [...(this.nett?.hauger.values() ?? [])].find(ved);
+        if (min) this.taHaug(min);
+        else if (iTaaka) this.nett!.si(['ta', iTaaka.id], true);
+        this.tavle.endret();
     }
     private mistet = false;
     /** Rommet du falt i sist, og hvor mange ganger på rad. */
@@ -2069,11 +2128,9 @@ export class Spill {
             tomt = this.tomme.get(h.fro) ?? new Map<number, number>();
         // Den som våkner ved bålet, er fortsatt på samme tur. Da kommer ingen tilbake imens.
         if (vaakner) for (const i of tomt.keys()) tomt.set(i, this.naa);
-        const rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM),
-            falne = (this.falne.get(h.fro) ?? []).filter(
-                (f) => vaakner || this.naa - f.naar < TOMTROM
-            ),
-            borte = [...falne];
+        const falne = (this.falne.get(h.fro) ?? []).filter(
+            (f) => vaakner || this.naa - f.naar < TOMTROM
+        );
         this.tomme.set(h.fro, tomt);
         this.falne.set(h.fro, falne);
         this.hule = {
@@ -2094,12 +2151,7 @@ export class Spill {
         this.stoffer = new Stoffer(() => false);
         for (const [x, z, d] of h.olje) this.stoffer.dam(x, z, d, 'olje');
         for (const [x, z, d] of h.vann) this.stoffer.dam(x, z, d, 'vann');
-        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) {
-            const rom = romVed(h, k.hx, k.hz).i,
-                i = borte.findIndex((f) => f.rom === rom && f.dyr === k.dyr);
-            if (i < 0) this.fiender.legg(k);
-            else borte.splice(i, 1);
-        }
+        this.fyllHula();
         this.himmel.under = 1;
         this.nett?.gikkInn(h.fro);
         const nr = sted ? 1 : hvilerom(rom),
@@ -2139,6 +2191,21 @@ export class Spill {
                       : 'Tolv rom ned til Haugkallen'
             );
         lyd('dunk', 0.6);
+    }
+    /** Setter ut dem som bor i hula, bortsett fra dem som er slått. Med `utenfor` fyller vi bare på dem som er
+     * lenger unna deg enn det. Slik er hula hel også når nettet falt ut mens tjeneren passet på den. */
+    fyllHula(utenfor = 0) {
+        if (!this.hule) return;
+        const { h, tomt, falne } = this.hule,
+            borte = [...falne],
+            rolig = [...tomt].filter(([, naar]) => this.naa - naar < TOMTROM);
+        for (const k of beboere(h, new Set(rolig.map(([i]) => i)))) {
+            const rom = romVed(h, k.hx, k.hz).i,
+                i = borte.findIndex((f) => f.rom === rom && f.dyr === k.dyr);
+            if (i >= 0) borte.splice(i, 1);
+            else if (Math.hypot(k.hx - this.jeg.x, k.hz - this.jeg.z) >= utenfor)
+                this.fiender.legg(k);
+        }
     }
     /** Hula ser lik ut hele dagen, og er ny i morgen. */
     huleFro = () => this.idag() % 9973;
@@ -2219,6 +2286,8 @@ export class Spill {
         if (this.nede > 0) {
             this.nede -= dt0;
             j.ned = Math.min(1, j.ned + dt * 4);
+            // Ellers blir du liggende helt hvit etter det siste slaget.
+            j.blink = Math.max(0, j.blink - dt);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
         } else if (!this.skatter.fanger) this.kropp.steg(dt);
@@ -2245,6 +2314,7 @@ export class Spill {
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
         this.hulene.steg(dt);
+        this.samspill.steg(dt);
         this.skatter.steg(dt0);
         this.nett?.steg(dt0);
         if (!this.hule) {
@@ -2253,6 +2323,8 @@ export class Spill {
         }
         this.miljo(dt);
         this.vaer.steg(dt);
+        // Sola venter på eleven som fortsatt velger klær.
+        if (this.tavle.s.flyr === 'bok') this.nyMorgen();
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
         this.blikk.steg(this, dt0);
@@ -2464,8 +2536,10 @@ export class Spill {
             !this.hule &&
             this.nett &&
             [...this.nett.hauger.values()].find((q) => ved(q.x, q.z, 2.4));
-        // Kista går alltid foran. Bare din egen mistede sekk er viktigere.
-        if (kiste && !h?.mistet) b = kiste;
+        // En venn som ligger nede, går foran alt. Ellers er det kista. Bare din egen mistede sekk er viktigere.
+        const venn = this.samspill.bruk();
+        if (venn) b = venn;
+        else if (kiste && !h?.mistet) b = kiste;
         else if (h)
             b = {
                 tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
@@ -2807,6 +2881,7 @@ export class Spill {
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
+        if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);
         this.nett?.andre.tegn(this.folk, this.kamera.c, this.bredde, this.hoyden);
@@ -2870,6 +2945,7 @@ export class Spill {
         this.funn.dispose();
         this.munner.dispose();
         this.villmark.dispose();
+        this.morgen.dispose();
         this.lysene.dispose();
         this.folk.dispose();
         this.flokk.dispose();

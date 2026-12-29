@@ -44,6 +44,8 @@ export type Fall = {
     hvor: string;
     lenge: string;
     igjen: string;
+    /** En venn er nær nok til å reise deg opp. */
+    hjelp?: string;
 };
 /** Et vink om hva du kan gjøre. `styr`, `se` og `lop` er musa: høyre knapp, venstre knapp og begge to. */
 export type Vink = {
@@ -271,7 +273,8 @@ export class Tavle {
     private visStort = () => {
         const q = this.stort[0];
         if (!q || this.s.sted || this.s.niva) return;
-        if ('niva' in q && this.travelt()) {
+        // En skatt du nettopp har fått, skal ingen beskjed ligge oppå.
+        if (this.s.skatt || ('niva' in q && this.travelt())) {
             if (this.venterStort) return;
             this.venterStort = true;
             setTimeout(() => {

@@ -17,8 +17,9 @@ const DELER = { ...HATTDELER, ...KAPPEDELER, ...TINGDELER, ...BYGGDELER } satisf
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
 export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
 export const STASDELER = [...Object.keys(DELER), ...Object.keys(SPEILET)] as Stasdel[];
-/** 0 er den fine, 1 den grove. 2 er den enkle: bare form og farge, til dem langt unna og til skyggen. */
-export type Utgave = 0 | 1 | 2;
+/** 0 er den fine, 1 den grove. 2 er den enkle: bare form og farge, til dem langt unna og til skyggen.
+ * 3 er den minste, og brukes bare på Enkel. */
+export type Utgave = 0 | 1 | 2 | 3;
 
 const speile = (g: T.BufferGeometry) => {
     const ut = g.clone();
@@ -42,7 +43,10 @@ const speile = (g: T.BufferGeometry) => {
 
 /** Så få trekanter er nok til en ting på størrelse med et hode, 12 meter unna. Vingene er mye større. */
 const FLEST = 190,
-    VINGE = 340;
+    VINGE = 340,
+    /** Det samme på Enkel, når mange står sammen. */
+    MINST = 58,
+    MINSTVINGE = 104;
 /**
  * Den enkle utgaven: hjørner som ligger tett, slås sammen til ett, og fargene blandes slik øyet
  * uansett gjør på den avstanden. Rutene vokser til det er få nok trekanter igjen.
@@ -204,8 +208,10 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
     if (spart) return spart;
     let g: T.BufferGeometry;
     if (k in SPEILET) g = speile(stasform(SPEILET[k as keyof typeof SPEILET], u));
-    else if (u === 2) g = duken(k, forenkle(stasform(k, 1), VINGER.has(k) ? VINGE : FLEST));
-    else {
+    else if (u > 1) {
+        const [ting, vinge] = u === 2 ? [FLEST, VINGE] : [MINST, MINSTVINGE];
+        g = duken(k, forenkle(stasform(k, 1), VINGER.has(k) ? vinge : ting));
+    } else {
         froTil(k);
         GROV.paa = u === 1;
         try {

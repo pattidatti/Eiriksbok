@@ -14,7 +14,7 @@ import { kistekasse, kistelokk } from './scene/funnmodeller';
 import type { Spill } from './spill';
 
 /** Kista med vingen, på kanten med byen foran seg. */
-export const VINGEKISTE = { x: 25, z: 310 };
+export const VINGEKISTE = { x: 22.4, z: 306.9 };
 /** Enga der eleven lander. Flatt, nær elva og leira, og langt nok fra byen til å bo. */
 export const ENGA = { x: -128, z: 152 };
 const SPAREFART = 0.178,
@@ -141,12 +141,16 @@ export class Apning {
             j = s.jeg,
             k = this.kista,
             aa = this.apnes,
-            v = aa ?? k;
+            // Hjelper du en ny en mot tyvene, ser du kista de drar i.
+            v =
+                aa ??
+                k ??
+                (s.dagen.tyveneHolder ? { ...ENGA, r: 1.2, hva: 'skjote' as const } : null);
         this.g.visible = !s.hule && (!!v || this.ringer.some((r) => r.tatt > 0 && r.tatt < 1));
         if (!this.g.visible) return;
         this.kister.tom();
         this.lokk.tom();
-        this.lys.visible = !!v;
+        this.lys.visible = !!(aa ?? k);
         if (v) {
             const y = bakke(v.x, v.z),
                 c = s.kamera.c.position,

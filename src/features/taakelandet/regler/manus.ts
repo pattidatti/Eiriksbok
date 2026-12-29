@@ -50,6 +50,8 @@ export type Med = {
     /** Trygg i byen eller slått ned. Ved et bål eller hjemme. */
     borte: boolean;
     lys: boolean;
+    /** Høyt oppe under vingen. Der ser de små deg ikke. */
+    oppe?: boolean;
 };
 export type Bane = {
     liste: Kryp[];
@@ -178,6 +180,37 @@ type Skrift = {
     /** Noen monstrene går etter, som ikke er en elev, og hva som skjer når de treffer. */
     maal?: (m: Manus) => { x: number; z: number; bare: string } | null;
     treff?: (m: Manus, skade: number, fra: Kryp) => void;
+};
+
+/* ---------- tyvene på enga: den aller første kampen ---------- */
+const engtyvene: Skrift = {
+    lag(q) {
+        // To er nok for én. Kommer dere flere, er det litt mer å ta seg av.
+        const n = 2 + Math.min(3, q.m.mer);
+        for (let i = 0; i < n; i++) {
+            const a = (i / n) * 6.283 + 0.4;
+            q.ny('tusse', [q.m.x + Math.cos(a) * 1.5, q.m.z + Math.sin(a) * 1.5], {
+                vaken: 0.35,
+                stor: i % 2 ? 1.1 : 0.95,
+                styrke: 0.55,
+            });
+        }
+    },
+    steg(q) {
+        const { m, levende: l } = q;
+        if (!l.length) return true;
+        // Kommer noen nær, ser de deg, og da løper de mot deg alle sammen.
+        if (!m.fase && q.folk.some((f) => !f.oppe && AVSTAND(f, m) < 8.5)) q.bytt(1);
+        for (const k of l) {
+            // De drar i lokket fra hver sin side.
+            const a = (k.rolle![1] / m.n) * 6.283 + Math.sin(m.t * 0.6 + k.rolle![1]) * 0.35;
+            k.vaken = m.fase ? 1 : 0.35;
+            k.vei = { x: m.x + Math.cos(a) * 1.25, z: m.z + Math.sin(a) * 1.25, fart: 0.35 };
+            if (k.t === 'ro' && AVSTAND(k.vei, k) < 0.9) k.r = Math.atan2(m.x - k.x, m.z - k.z);
+        }
+        // De gir seg ikke før de er jaget, uansett hvor lenge du venter.
+        m.t = Math.min(m.t, 200);
+    },
 };
 
 /* ---------- tyvene som krangler ---------- */
@@ -687,6 +720,7 @@ const kraakene: Skrift = {
 };
 
 const SKRIFT: Record<string, Skrift> = {
+    engtyvene,
     tyvene,
     sporene,
     jakten,

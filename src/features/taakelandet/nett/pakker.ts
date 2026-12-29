@@ -25,6 +25,17 @@ export const FLAGG = {
 };
 /** Det eleven rir på ligger øverst i det samme tallet. */
 export const RIDBIT = 8;
+/** Bitene 13 til 18: hvor kroppen er vendt, målt fra den veien eleven går. Null er rett fram, så de som har
+ * en eldre utgave åpen, ser det de alltid har sett. */
+const VENDBIT = 13;
+export const VENDT = 63 << VENDBIT;
+export const medVend = (flagg: number, v: number) =>
+    (flagg & ~VENDT) | ((Math.round((v / (2 * Math.PI)) * 64) & 63) << VENDBIT);
+/** Vinkelen fra -π til π. */
+export const lesVend = (flagg: number) => {
+    const n = (flagg >> VENDBIT) & 63;
+    return ((n > 32 ? n - 64 : n) / 64) * 2 * Math.PI;
+};
 /** Så mange kan slå følge. */
 export const FOLGE_MAKS = 8;
 export type Inn =
@@ -63,11 +74,21 @@ export type Inn =
     | ['pvp', id: number, skade: number]
     | ['fall', x: number, z: number, innhold: Sekk]
     | ['ta', haug: number]
+    /** Reis opp en som ligger nede ved siden av deg. */
+    | ['opp', id: number]
+    /** Du jaget de siste fra en gård alene. Var noen med deg før de falt, skal de få vite det. */
+    | ['gard', nr: number]
+    /** Du felte et tre. De som er nær, ser det falle. */
+    | ['tre', x: number, z: number, vei: number]
+    /** Noe stort går forbi leiren din om natta. Veien er x og z etter hverandre. */
+    | ['stor', vei: number[]]
     /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
     | ['flytt', nokkel: string]
     /** Hvem er inne akkurat nå? */
     | ['inne']
     | ['flyttet', kode: string];
+/** Det flere kan klare sammen. */
+export type Bragd = 'kjempe' | 'troll' | 'gard';
 export type Krypdata = [
     id: number,
     dyr: number,
@@ -131,6 +152,13 @@ export type Ut =
     | ['tent', x: number, z: number, s: number, sek: number]
     | ['k', l: Krypdata[]]
     | ['h', slag: string, kryp: number, delaktig: 0 | 1]
+    /** Dere klarte noe sammen: hva det var, hvem som var med, og hvem av dem som trengte det. For en gård er
+     * `nr` plassen i lista over gårdene. */
+    | ['sammen', hva: Bragd, nr: number, med: string[], trengte: string[]]
+    /** Noen reiste deg opp. */
+    | ['opp', fra: number]
+    | ['tre', fra: number, x: number, z: number, vei: number]
+    | ['stor', fra: number, vei: number[]]
     | ['au', fra: number, skade: number, x: number, z: number, kast: number]
     | ['s', id: number, kombo: number, holder: number]
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
@@ -179,7 +207,11 @@ export const pakkKryp = (k: Kryp): Krypdata => [
     k.maks,
     TILSTAND.indexOf(k.t),
     R(k.tid * 100),
-    (k.brenner > 0 ? 1 : 0) | (k.olje > 0 ? 2 : 0) | (k.kald > 0 ? 4 : 0) | (k.truffet > 0 ? 8 : 0),
+    (k.brenner > 0 ? 1 : 0) |
+        (k.olje > 0 ? 2 : 0) |
+        (k.kald > 0 ? 4 : 0) |
+        (k.truffet > 0 ? 8 : 0) |
+        (k.sover ? 16 : 0),
     R(k.styrke * 100),
     R((k.stor ?? 0) * 100),
     k.land ? LANDENE.indexOf(k.land) : -1,
@@ -201,6 +233,7 @@ export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.olje = d[9] & 2 ? 1 : 0;
     k.kald = d[9] & 4 ? 1 : 0;
     if (d[9] & 8) k.truffet = Math.max(k.truffet, 0.1);
+    k.sover = !!(d[9] & 16);
     k.styrke = d[10] / 100;
     k.stor = d[11] ? d[11] / 100 : undefined;
     k.land = d[12] < 0 ? undefined : LANDENE[d[12]];

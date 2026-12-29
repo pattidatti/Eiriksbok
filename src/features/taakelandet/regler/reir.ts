@@ -14,7 +14,7 @@ import {
     type Land,
 } from './kart';
 import { funnIVeien } from './funn';
-import { gardI, gardVed } from './gardene';
+import { gardI, gardVed, type Gard } from './gardene';
 import { nyttKryp, type Dyr, type Kryp } from './kryp';
 import { rutetall } from './tall';
 
@@ -99,6 +99,39 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
 /** Hvilken vei leiren vender. Åpningen på hiet er foran. */
 export const reirvend = (i: number, j: number) => ((i * 7 + j * 13) % 8) * 0.785;
 
+/** De som bor i et reir, på plass. */
+const fyll = (r: Reir, i: number, j: number): Kryp[] => {
+    const ut: Kryp[] = [];
+    for (let n = 0; n < r.n; n++) {
+        // Ulvene ligger i en bue foran hiet, ikke inne i steinene. De andre sitter rundt.
+        // På en gård går de fritt mellom husene.
+        const hi = r.dyr === 'ulv' && !r.gard,
+            sjef = r.gard && !n && r.dyr !== 'troll',
+            a = hi ? reirvend(i, j) + (n - (r.n - 1) / 2) * 1.05 : (n / r.n) * 6.283,
+            d = hi ? 3 : !r.gard ? 2.4 : sjef ? 1.5 : 7.5,
+            k = nyttKryp(
+                r.dyr,
+                r.x + (hi ? Math.sin(a) : Math.cos(a)) * d,
+                r.z + (hi ? Math.cos(a) : Math.sin(a)) * d,
+                r.styrke * (sjef ? 2.2 : 1)
+            );
+        if (sjef) k.stor = 1.5;
+        k.land = r.land;
+        k.bo = r.id;
+        ut.push(k);
+    }
+    return ut;
+};
+/** Ruta en gård ligger i. Det er også navnet på reiret der. */
+export const gardrute = (g: Gard) => `${Math.floor(g.x / REIR)},${Math.floor(g.z / REIR)}`;
+/** De som har tatt en gård. Er dere flere som kommer for å jage dem, er de flere også. */
+export const lagGard = (g: Gard, folk = 1): Kryp[] => {
+    const [i, j] = gardrute(g).split(',').map(Number),
+        r = reirI(i, j)!,
+        flere = (folk - 1) * (g.n > 3 ? 2 : 1);
+    return fyll({ ...r, n: Math.round(Math.min(g.n * 2.5, g.n + flere)) }, i, j);
+};
+
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
@@ -119,14 +152,15 @@ export class Reirvakt {
         this.levende.add(bo);
         this.tomt.delete(bo);
     }
-    /** Reirene her som ingen bor i akkurat nå, er tømt av noen, og fylles ikke med det samme. */
+    /** Reirene her som ingen bor i akkurat nå, er tømt av noen, og fylles ikke med det samme. Gårdene gjelder
+     * det ikke for: der er det `gjort` hos hver elev som sier om de er jaget. */
     ro(naa: number, x: number, z: number) {
         const i0 = Math.floor(x / REIR),
             j0 = Math.floor(z / REIR);
         for (let j = j0 - 1; j <= j0 + 1; j++)
             for (let i = i0 - 1; i <= i0 + 1; i++) {
                 const id = `${i},${j}`;
-                if (!this.er(id, naa)) this.tomt.set(id, naa + 200);
+                if (!this.er(id, naa) && !gardI(i, j, REIR)) this.tomt.set(id, naa + 200);
             }
     }
     steg(
@@ -146,26 +180,7 @@ export class Reirvakt {
                     if (this.er(id, naa)) continue;
                     const r = reirI(i, j, trykk(i * REIR, j * REIR));
                     if (!r || Math.hypot(r.x - p.x, r.z - p.z) > 95) continue;
-                    for (let n = 0; n < r.n; n++) {
-                        // Ulvene ligger i en bue foran hiet, ikke inne i steinene. De andre sitter rundt.
-                        // På en gård går de fritt mellom husene.
-                        const hi = r.dyr === 'ulv' && !r.gard,
-                            sjef = r.gard && !n && r.dyr !== 'troll',
-                            a = hi
-                                ? reirvend(i, j) + (n - (r.n - 1) / 2) * 1.05
-                                : (n / r.n) * 6.283,
-                            ut = hi ? 3 : !r.gard ? 2.4 : sjef ? 1.5 : 7.5,
-                            k = nyttKryp(
-                                r.dyr,
-                                r.x + (hi ? Math.sin(a) : Math.cos(a)) * ut,
-                                r.z + (hi ? Math.cos(a) : Math.sin(a)) * ut,
-                                r.styrke * (sjef ? 2.2 : 1)
-                            );
-                        if (sjef) k.stor = 1.5;
-                        k.land = r.land;
-                        k.bo = id;
-                        nye(k);
-                    }
+                    for (const k of fyll(r, i, j)) nye(k);
                     this.levende.add(id);
                 }
         }

@@ -146,6 +146,7 @@ export type Forbigang = {
     q: Kjempekropp;
     /** Ruta den går, og hvor langt den skal. */
     vei: Kjempe;
+    punkter: [number, number][];
     fra: number;
     til: number;
     start: number;
@@ -687,6 +688,7 @@ export class Kjemper {
                     fart: fart || q.k.fart * Math.sqrt(stor),
                     rute,
                 },
+                punkter,
                 fra,
                 til,
                 start: this.s.naa,

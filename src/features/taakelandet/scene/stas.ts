@@ -108,6 +108,8 @@ export const deleneTil = (q: { id: string; spor: string }) => {
     blyant.utstilt(q, 0, 0, 0, 0, 1, 0);
     return [...ut];
 };
+/** Den minste utgaven brukes bare på Enkel. */
+const UTGAVER = (): Utgave[] => (kvalitet.hoy ? [0, 1, 2] : [0, 1, 2, 3]);
 /** Ber om at en ting bygges ferdig nå, så den er klar når den skal vises. Svarer med om den er det. */
 export const gjorKlar = (q: { id: string; spor: string }, utgaver: Utgave[] = [0, 1, 2]) => {
     let klar = true;
@@ -181,10 +183,11 @@ export class Stas {
     private brukt = 0;
     /** Til stillbilder: bygg alt med en gang, og ikke tenk på skyggen. */
     readonly straks: boolean;
-    private slipp = brukHjelp();
+    private slipp: () => void;
     constructor(til: T.Object3D, straks = false) {
         this.til = til;
         this.straks = straks;
+        this.slipp = brukHjelp(!straks);
         if (straks) this.plass = 9000;
         const m = (this.m = new T.BatchedMesh(MAKS, this.plass, 0, stasstoff())),
             i = m as unknown as Innmat;
@@ -233,7 +236,7 @@ export class Stas {
     forbered(q: { id: string; spor: string }) {
         let klar = true;
         for (const k of deleneTil(q))
-            for (const u of [0, 1, 2] as const) klar = this.hent(k, u) >= 0 && klar;
+            for (const u of UTGAVER()) klar = this.hent(k, u) >= 0 && klar;
         return klar;
     }
     private leggInn(g: T.BufferGeometry) {
@@ -269,7 +272,7 @@ export class Stas {
         if (this.n >= MAKS) return;
         // Er den rette ikke klar, viser vi den nærmeste vi har. Da mangler hatten aldri lenge.
         let g = this.hent(k, u);
-        for (const r of [1, 2, 0] as const)
+        for (const r of [1, 2, 0, 3] as const)
             if (g < 0 && r !== u) g = this.nr.get(formnavn(k, r)) ?? -1;
         if (g < 0) return;
         const s = this.m.castShadow && !this.straks ? this.hent(k, 2) : g,

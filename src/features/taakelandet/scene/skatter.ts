@@ -128,6 +128,8 @@ export class Skattene {
             s.kropp.modus === 'gaa' &&
             !s.tavle.s.vindu &&
             !s.tavle.s.flyr &&
+            // Står det noe stort på skjermen, leses det først.
+            ((!s.tavle.s.niva && !s.tavle.s.sted) || vent < -6) &&
             !s.bygging.valgt &&
             !s.funn.rir
         );
@@ -147,6 +149,18 @@ export class Skattene {
             s.kamera.c.aspect < 1.1 ? 4.7 : 3.5
         );
         s.kropp.stopp();
+        // Vennen din står ofte rett foran deg ved kista. Da er hen ute av bildet så lenge det varer.
+        s.folk.skjul = (f) => {
+            if (f === j) return false;
+            const dx = f.x - j.x,
+                dz = f.z - j.z,
+                fram = dx * Math.sin(this.mot) + dz * Math.cos(this.mot);
+            return (
+                fram > -0.5 &&
+                fram < this.langt + 1.2 &&
+                Math.abs(dx * Math.cos(this.mot) - dz * Math.sin(this.mot)) < 1.3
+            );
+        };
         lyd('kiste');
     }
     /** Eleven vil videre: tingen kommer på med en gang, eller så er stunden over. */
@@ -221,6 +235,7 @@ export class Skattene {
         }
         if (t >= SLUTT) {
             this.naa = null;
+            s.folk.skjul = null;
             j.loft = 0;
             j.svever = 0;
             s.tavle.sett({ skatt: null });

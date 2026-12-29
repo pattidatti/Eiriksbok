@@ -148,8 +148,8 @@ export class Kamera {
         mot: T.Vector3[];
     } | null = null;
     /** Så langt fra midten av skjermen midten av bildet skal ligge, i deler av bredden og høyden. Mens
-     * boka er åpen, er verden et bilde på den ene sida. */
-    utsnitt: { x: number; y: number } | null = null;
+     * boka er åpen, er verden et bilde på den ene sida, og `hoyde` er hvor stor del av skjermen det tar. */
+    utsnitt: { x: number; y: number; hoyde: number } | null = null;
     get flyr() {
         return !!this.flukt || !!this.fram;
     }
@@ -444,11 +444,24 @@ export class Kamera {
         settSynsfelt(c);
     }
     /** Bildet ligger der boka har hullet sitt, og glir ut på hele skjermen når turen begynner. */
-    private skyvBildet({ x, y }: { x: number; y: number }) {
+    private skyvBildet({ x, y, hoyde }: { x: number; y: number; hoyde: number }) {
         const f = this.flukt,
             c = this.c,
             a = f?.venter ? 1 : f ? 1 - jevn(f.u, 0, 0.12) : 0;
-        if (a) return c.setViewOffset(c.aspect, 1, -x * a * c.aspect, -y * a, c.aspect, 1);
+        if (a) {
+            // I et lavt bilde går kameraet litt lenger ut, ellers mister kjempen hodet.
+            const ser = Math.tan((c.fov * Math.PI) / 360) * hoyde,
+                z = 1 + Math.max(0, 0.36 / ser - 1) * a,
+                A = c.aspect;
+            return c.setViewOffset(
+                A,
+                1,
+                A * (0.5 - (0.5 + x * a) * z),
+                0.5 - (0.5 + y * a) * z,
+                A * z,
+                z
+            );
+        }
         c.clearViewOffset();
         this.utsnitt = null;
     }

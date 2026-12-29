@@ -292,8 +292,20 @@ export const lagHule = (fro: number): Hule => {
                 sett('totem', q.r * 0.52, s * 4.7, 0.62, 1.3);
                 sett('bein', q.r * 0.74, s * 3.7, 1.1, 0.7);
             }
-            const p = plass(q, 0.55, 0.75, 1),
-                k = plass(q, 0.5, 0.72, 1.1);
+            // Stigen står bakerst og litt til siden, så du ser rett på porten når du kommer ned.
+            const fram = (a: number[]) => {
+                const [x, z] = [a[0] - q.x, a[1] - q.z];
+                return x * ux + z * uz + Math.max(0, 4.2 - Math.abs(x * uz - z * ux)) * 2;
+            };
+            let p: number[] | null = null;
+            for (let i = 0; i < 16; i++) {
+                const a = plass(q, 0.55, 0.75, 1);
+                // Bare den vi velger, skal ta plass.
+                if (a) opptatt.pop();
+                if (a && (!p || fram(a) < fram(p))) p = a;
+            }
+            if (p) opptatt.push([p[0], p[1], 1.3]);
+            const k = plass(q, 0.5, 0.72, 1.1);
             if (p) h.pynt.push({ slag: 'stige', x: p[0], z: p[1], r: 0, s: 1, rom: q.i });
             if (k)
                 h.skatter.push({
