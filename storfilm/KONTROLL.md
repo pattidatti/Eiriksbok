@@ -52,5 +52,7 @@ Trenger feilen et nytt stemmeopptak, følger du reglene for opptak i oppskriften
 
 Én linje per tilbakemelding: dato, film, hva eieren sa, og regelen som følger av det. Nyeste øverst. Får du en tilbakemelding, skriver du den her samme dag, ikke bare i rapporten til filmen. Eldre tilbakemeldinger står i `LESMEG.md` og `FILMRUTINE.md`.
 
+- **2026-12-29, Er det alltid galt å lyve? (Kråka spør):** «KRÅKEN er dårligste video jeg har sett siste. Det var litt kjedelige, litt lame. Tanken var at disse kanalene skulle være naturlige youtubere, men kråken er jo bare... Klein?» **Regel:** verten i en youtuber-kanal skal virke som en naturlig youtuber, ikke som en oppleser i en figur. Les manuset høyt før opptaket: høres det kleint eller kjedelig ut, skriver du det om. Eieren har bestemt at Kråka skal gjøres om («Gjør om»).
+- **2026-12-29, Borgerkrigstiden:** «Borgerkrig stilen var veldig kul, ser faktisk ut som 3d.» **Regel:** stilen med sjakkbrikker kan brukes igjen.
 - **2026-12-27, Datamaskinen og internettet:** «Super denne, ingen store nok avvik i stemmen til at det gjør noe.» Opptaket fikk 1,11 for bytte av klang. **Regel:** grensen er hevet fra 1,0 til 1,2 i `motor/stemmesjekk.py`.
 - **2026-12-27, Swahilikysten:** «Suveren video. God stil.» Men eieren savnet å få vite hvilket land byen lå i. **Regel:** si og vis hvor det er, hvilket land det er i dag, og når det skjedde.
