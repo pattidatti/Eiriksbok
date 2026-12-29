@@ -1,5 +1,7 @@
 import { pakk } from '../regler/klosser';
+import { OYA } from '../regler/oya';
 import { PROVER } from '../regler/prover';
+import { paaOya } from '../regler/spiller';
 import { lesPaa, pakkPaa, skatt } from '../regler/skatter';
 import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it, vi } from 'vitest';
@@ -768,5 +770,33 @@ describe('hendelser sammen', () => {
         expect(n).toBeGreaterThan(6);
         kjor(t, 300);
         expect(a.alle('ur').length - n).toBeLessThan(5);
+    });
+});
+
+describe('øya der alle begynner', () => {
+    it('tar vare på en elev som er midt i, og blander ikke inn de andres trær', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            x = OYA.x,
+            z = OYA.z + 80;
+        const s = a.siste('hei')![2]!,
+            sekk = [{ t: 'tre' as const, n: 3 }, ...s.sekk.slice(1)],
+            gjort = { ...s.gjort, 'oy:planke': 2, 'lagd:oks1': 1, hogd: 4 };
+        a.gaa(x, z);
+        b.gaa(x + 2, z);
+        a.si(['lagre', { ...s, x, z, liv: 27, sekk, gjort }]);
+        kjor(t, 3);
+        // Tussene på øya er dine egne, så ingen av dem får styre for den andre.
+        expect(a.alle('styrer').some((u) => u[1])).toBe(false);
+        expect(b.alle('styrer').some((u) => u[1])).toBe(false);
+        t.gikk(1);
+        kjor(t, 40);
+        const igjen = elev(t, 1).siste('hei')![2]!;
+        expect(igjen.gjort).toMatchObject({ 'oy:planke': 2, 'lagd:oks1': 1, hogd: 4 });
+        expect(igjen.sekk[0]).toMatchObject({ t: 'tre', n: 3 });
+        expect(igjen.liv).toBe(27);
+        expect(paaOya(igjen)).toBe(true);
+        expect(Math.hypot(igjen.x - x, igjen.z - z)).toBeLessThan(1);
     });
 });

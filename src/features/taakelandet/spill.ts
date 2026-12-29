@@ -2905,6 +2905,8 @@ export class Spill {
             if (s) b = this.sonebruk(s);
             b ??= this.villmark.bruk();
         }
+        // Står en hel klasse på brygga til Nils, er det fisken knappen gjelder.
+        if (this.oya.egen) b ??= this.fiske.bruk();
         b ??= this.nett?.tilbud() ?? this.fiske.bruk() ?? this.dagen.bruk();
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;

@@ -76,7 +76,8 @@ export const truffet = (s: Spill, x: number, y: number, finger: boolean): Vist |
 };
 /** Står du ved noen, og det ikke er noe annet å gjøre her, kan du se nærmere på dem. */
 export const seBruk = (s: Spill): Bruk => {
-    if (!rolig(s)) return null;
+    // På øya er det for tett med folk til at knappen kan by på dette. Du kan fortsatt trykke på dem.
+    if (!rolig(s) || s.oya.egen) return null;
     let best: Vist | null = null,
         naer = 2.6;
     for (const v of alle(s)) {

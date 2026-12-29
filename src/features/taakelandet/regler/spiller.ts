@@ -282,6 +282,8 @@ export const harFaatt = (s: Spiller, d: Skjermting) => {
     if (d === 'mat') return !!g.fisket;
     if (d === 'slag') return !!g['lagd:oks1'];
     if (d === 'rull') return !!g['lagd:klubbe'];
-    // Andre elever kan du alltid slå følge med. Alt annet venter på fastlandet.
-    return d === 'folge';
+    // De andre elevene ser du hele tida, men knappen for å slå følge kommer når du kan det første.
+    if (d === 'folge') return !!g['lagd:sekk1'];
+    // Alt annet venter på fastlandet.
+    return false;
 };

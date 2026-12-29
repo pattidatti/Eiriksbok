@@ -448,7 +448,8 @@ export class Nett {
                 return s.tavle.endret();
             case 'antall':
                 this.antall = u[1];
-                if (u[2]) s.tavle.si(`${u[2]} kom inn.`, 'nyhet');
+                // På øya begynner gjerne en hel klasse på likt. Da blir det for mange navn på rad.
+                if (u[2] && !paaOya(s.sp)) s.tavle.si(`${u[2]} kom inn.`, 'nyhet');
                 return s.tavle.endret();
             case 'inne':
                 this.inne = u[1];
@@ -542,7 +543,9 @@ export class Nett {
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
         // Midt i en kamp er det ikke tid for det.
         const { s } = this,
+            // På øya står dere tett, og da er det læreren og tingene E gjelder. Spør noen deg, får du svare.
             travelt =
+                paaOya(s.sp) ||
                 !!s.tavle.s.sjef ||
                 s.fiender.fare > 0.2 ||
                 s.lysene.viser ||
