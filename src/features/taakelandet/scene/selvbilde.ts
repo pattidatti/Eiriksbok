@@ -1,10 +1,12 @@
-// Tegner eleven stort, med det hen har på seg. Bruker den samme tegneren som spillet, men i et eget
-// lite rom, så det går fort og ingenting i verden forstyrrer bildet.
+// Tegner eleven stort, med alt hen har på seg, og tingene i samlingen hver for seg. Bruker den samme
+// tegneren som spillet, men i et eget lite rom, så det går fort og ingenting i verden forstyrrer.
 
 import * as T from 'three';
+import { lesPaa, skattNr, type PaaSpor } from '../regler/skatter';
 import type { Utstyr } from '../regler/ting';
+import { vask } from '../drakt/penn';
 import { felles } from './bygg';
-import { Folk, elevUtseende, nyFigur } from './figur';
+import { Folk, elevUtseende, nyFigur, pynt } from './figur';
 
 /** Figuren tegnes stor og langt unna, for ting tett på kameraet løses opp. */
 const G = 9;
@@ -29,20 +31,10 @@ const nyttRom = (): Rom => {
 };
 const tilSkjerm = (v: number) =>
     255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.min(1, v) ** (1 / 2.4) - 0.055);
-const ferdige = new Map<string, HTMLCanvasElement>();
-/** Bildet i piksler. Samme klær og utstyr gir det samme bildet uten å tegne på nytt. */
-export const selvbilde = (
-    tegner: T.WebGLRenderer,
-    utseende: number,
-    utstyr: Utstyr,
-    b: number,
-    h: number
-) => {
-    const nokkel = `${utseende} ${Object.values(utstyr).join()} ${b} ${h}`,
-        spart = ferdige.get(nokkel);
-    if (spart) return spart;
-    const { s, k, folk, maal } = (rom ??= nyttRom()),
-        f = nyFigur(elevUtseende(utseende)),
+/** Det `legg` setter inn i rommet, som et bilde uten bakgrunn. */
+const bildet = (tegner: T.WebGLRenderer, b: number, h: number, legg: (r: Rom) => void) => {
+    const r = (rom ??= nyttRom()),
+        { s, k, folk, maal } = r,
         tid = felles.tid.value,
         natt = felles.natt.value,
         dis = felles.lavtaake.value.x,
@@ -52,23 +44,14 @@ export const selvbilde = (
         klar = tegner.getClearColor(new T.Color()),
         alfa = tegner.getClearAlpha(),
         skygge = tegner.shadowMap.enabled;
-    f.utstyr = utstyr;
-    f.stor = G;
-    f.r = f.vilR = 0.42;
-    f.id = 1;
-    f.holder = utstyr.vaapen ? 'sverd' : 'klubbe';
     // Blikket følger klokka. Her ser eleven rett fram, med åpne øyne, og været når ikke inn i boka.
     felles.tid.value = 0;
     felles.natt.value = felles.lavtaake.value.x = felles.skyer.value.z = felles.vaat.value = 0;
-    folk.tom();
-    folk.tegn(f);
-    folk.ferdig();
     maal.setSize(b, h);
     k.aspect = b / h;
-    // Hele figuren skal med, også når bildet er smalt.
-    const d = Math.max(6.4, (3.1 * h) / b) * G;
-    k.position.set(0, 1.35 * G, d);
-    k.lookAt(0, 0.98 * G, 0);
+    folk.tom();
+    legg(r);
+    folk.ferdig();
     k.updateProjectionMatrix();
     tegner.shadowMap.enabled = false;
     tegner.setRenderTarget(maal);
@@ -92,12 +75,21 @@ export const selvbilde = (
     const c = document.createElement('canvas'),
         ut = new ImageData(b, h),
         EN = 15360;
+    // Hvor i bildet det faktisk er noe.
+    let x0 = b,
+        x1 = 0,
+        y0 = h,
+        y1 = 0;
     for (let y = 0; y < h; y++)
         for (let x = 0; x < b; x++) {
             const fra = ((h - 1 - y) * b + x) * 4,
                 til = (y * b + x) * 4,
                 a = pix[fra + 3];
             if (!a) continue;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
             if (a === EN) {
                 for (let n = 0; n < 3; n++) ut.data[til + n] = farger[pix[fra + n]];
                 ut.data[til + 3] = 255;
@@ -112,7 +104,107 @@ export const selvbilde = (
     c.width = b;
     c.height = h;
     c.getContext('2d')!.putImageData(ut, 0, 0);
-    if (ferdige.size > 6) ferdige.clear();
+    return { c, rute: [x0, y0, Math.max(1, x1 - x0 + 1), Math.max(1, y1 - y0 + 1)] as const };
+};
+const ferdige = new Map<string, HTMLCanvasElement>(),
+    /** Disse sitter på ryggen. Da må figuren snu seg. */
+    BAK: (PaaSpor | undefined)[] = ['kappe', 'sekk'];
+export type Selv = { utseende: number; utstyr: Utstyr; paa?: number };
+/**
+ * Eleven i piksler. Samme klær og utstyr gir det samme bildet uten å tegne på nytt. `vis` er det eleven
+ * ser på akkurat nå, så figuren snur seg og viser det fram.
+ */
+export const selvbilde = (
+    tegner: T.WebGLRenderer,
+    { utseende, utstyr, paa }: Selv,
+    b: number,
+    h: number,
+    vis?: PaaSpor
+) => {
+    const p = lesPaa(paa),
+        svever = vis === 'vinge',
+        bak = BAK.includes(vis),
+        nokkel = [utseende, ...Object.values(utstyr), paa ?? 0, svever, bak, b, h].join(),
+        spart = ferdige.get(nokkel);
+    if (spart) return spart;
+    let bakken = 0,
+        meter = 0;
+    const { c } = bildet(tegner, b, h, ({ k, folk }) => {
+        const f = nyFigur(elevUtseende(utseende));
+        pynt(f, paa);
+        f.utstyr = utstyr;
+        f.stor = G;
+        f.r = f.vilR = bak ? 0.42 + Math.PI * 0.86 : svever ? Math.PI * 0.82 : 0.42;
+        f.id = 1;
+        // Vingen er alt slått ut.
+        f.svever = f.m.ut = svever ? 1 : 0;
+        f.holder = utstyr.vaapen ? 'sverd' : 'klubbe';
+        // Følget holder avstand etter hvor stor verden er. Her er det bare med på bildet.
+        const folge = svever ? null : skattNr('folge', p.folge);
+        f.stas = { ...f.stas, folge: undefined };
+        folk.tegn(f);
+        if (folge)
+            folk.stas.utstilt(
+                folge,
+                -0.6 * G,
+                folge.id === 'frosk' ? 0.34 * G : 1.75 * G,
+                -0.5 * G,
+                0.6,
+                (folge.id === 'frosk' ? 0.95 : 0.66) * G,
+                0
+            );
+        // Hele figuren skal med, også når bildet er smalt, hatten er høy eller vingen er ute.
+        const topp = svever ? 2.6 : p.hatt ? 2.62 : folge ? 2.3 : 2.1,
+            hoyde = topp + 0.16,
+            vidde = svever ? 3.6 : folge ? 1.62 : 1.1,
+            d = Math.max(hoyde, (vidde * h) / b) / (2 * Math.tan(Math.PI / 18)),
+            // Er bildet høyt og smalt, står figuren likevel nederst.
+            midt = svever ? 1.35 : d * Math.tan(Math.PI / 18) - 0.16;
+        k.position.set(0, (midt + 0.36) * G, d * G);
+        k.lookAt(0, midt * G, 0);
+        k.updateProjectionMatrix();
+        k.updateMatrixWorld();
+        const v = new T.Vector3(0, 0, 0).project(k);
+        bakken = ((1 - v.y) / 2) * h;
+        meter = h / (2 * d * Math.tan(Math.PI / 18));
+    });
+    if (!svever) {
+        // Skyggen på bakken, som en klatt med tynnet tusj.
+        const g = c.getContext('2d')!,
+            B = meter * 1.15,
+            H = meter * 0.17;
+        g.globalCompositeOperation = 'destination-over';
+        g.translate(b / 2 - B / 2, bakken - H * 0.52);
+        vask(g, B, H, 0.42, H * 0.03, 2.2);
+    }
+    if (ferdige.size > 8) ferdige.clear();
     ferdige.set(nokkel, c);
     return c;
+};
+/** En ting i samlingen, midt i et kvadrat på `S` piksler. Har du den ikke, ser du bare skyggen av den. */
+export const skattbilde = (
+    tegner: T.WebGLRenderer,
+    q: { id: string; spor: string },
+    S: number,
+    skygge: string | null
+) => {
+    const R = Math.round(S * 1.7),
+        { c, rute } = bildet(tegner, R, R, ({ k, folk }) => {
+            folk.stas.utstilt(q, 0, 0, 0, 0.55, G, 1.3);
+            k.position.set(0, 0.7 * G, 4.4 * G);
+            k.lookAt(0, 0, 0);
+        }),
+        [x, y, b, h] = rute,
+        m = (S * 0.94) / Math.max(b, h),
+        ut = document.createElement('canvas');
+    ut.width = ut.height = S;
+    const g = ut.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(c, x, y, b, h, (S - b * m) / 2, (S - h * m) / 2, b * m, h * m);
+    if (skygge) {
+        g.globalCompositeOperation = 'source-in';
+        g.fillStyle = skygge;
+        g.fillRect(0, 0, S, S);
+    }
+    return ut;
 };

@@ -19,6 +19,7 @@ export type Vindu =
     | 'kart'
     | 'tomt'
     | 'vertshus'
+    | 'samling'
     | 'krukkebok'
     | 'meny'
     | 'teig'
@@ -44,7 +45,11 @@ export type Fall = {
     lenge: string;
     igjen: string;
 };
-export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg'; tekst: string };
+/** Et vink om hva du kan gjøre. `styr`, `se` og `lop` er musa: høyre knapp, venstre knapp og begge to. */
+export type Vink = {
+    knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'bruk' | 'gaa' | 'styr' | 'se' | 'lop';
+    tekst: string;
+};
 export type Skattenytt = {
     id: string;
     navn: string;

@@ -329,23 +329,6 @@ const TEGN = {
             />
         </>
     ),
-    mus: (
-        <>
-            <path
-                d="M16 3.8C21.4 3.8 24.4 7 24.4 12V20C24.4 25.2 21.2 28.4 16 28.4C10.8 28.4 7.6 25.2 7.6 20V12C7.6 7 10.6 3.8 16 3.8Z"
-                fill="currentColor"
-                fillOpacity="0.16"
-                strokeWidth="2"
-            />
-            <path d="M16 4V13.2M7.8 13.4C13 13 19 13 24.2 13.4" fill="none" strokeWidth="1.7" />
-            <path
-                d="M8.6 11.8C8.6 7.4 11 5 14.6 4.8V12Z"
-                fill="none"
-                strokeWidth="0.1"
-                className="fyll"
-            />
-        </>
-    ),
     torg: (
         <>
             <path

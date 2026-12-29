@@ -3,7 +3,7 @@
 import { FERDIKON, useVelg } from '../brukspill';
 import { kjempen, type Motiv } from '../drakt/motiv';
 import { baal, sekkIgjen, straaler } from '../drakt/smaatt';
-import { Tegn } from '../drakt/tegn';
+import { Mus, type Museknapp } from '../drakt/mus';
 import { Kjempeas, Stedsmotiv, Tegning } from '../drakt/blekk';
 import { Ferdbilde } from '../drakt/ferdbilde';
 import { LITT, belonninger } from '../regler/evner';
@@ -11,6 +11,7 @@ import { LAND, LANDENE, STED, landsdel } from '../regler/kart';
 import { niva } from '../regler/spiller';
 import { FERDIGHET, xpFor } from '../regler/ting';
 import type { Spill } from '../spill';
+import type { Vink as Vinket } from '../stand';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
@@ -144,6 +145,19 @@ export const Sjef = ({ s }: { s: Spill }) => {
     );
 };
 /** Knappen eleven trenger nå, med tasten som hører til. Bare på maskin. */
+/** Det som gjøres med musa, vises som ei mus der den riktige knappen lyser. */
+const MUSVINK: Partial<Record<Vinket['knapp'], Museknapp>> = {
+        slag: 'venstre',
+        se: 'venstre',
+        styr: 'hoyre',
+        lop: 'begge',
+    },
+    TASTVINK: Partial<Record<Vinket['knapp'], string>> = {
+        hopp: 'Mellomrom',
+        rull: 'Shift',
+        bruk: 'E',
+        gaa: 'W',
+    };
 export const Vink = ({ s }: { s: Spill }) => {
     const v = useVelg(s, (q) => q.tavle.s.vink),
         opptatt = useVelg(s, (q) => !!q.tavle.s.bruk);
@@ -152,10 +166,10 @@ export const Vink = ({ s }: { s: Spill }) => {
         v.knapp !== 'bygg' &&
         !opptatt && (
             <div className="taake-vink" key={v.tekst}>
-                {v.knapp === 'slag' ? (
-                    <Tegn n="mus" />
+                {MUSVINK[v.knapp] ? (
+                    <Mus lyser={MUSVINK[v.knapp]} drar={v.knapp === 'styr' || v.knapp === 'se'} />
                 ) : (
-                    <kbd>{v.knapp === 'hopp' ? 'Mellomrom' : 'Shift'}</kbd>
+                    <kbd>{TASTVINK[v.knapp]}</kbd>
                 )}
                 {v.tekst}
             </div>

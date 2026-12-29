@@ -40,17 +40,6 @@
     transform-origin: 50% 94%;
     animation: taake-kvetsj 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.taake-helt figure::before {
-    content: '';
-    position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: 3.4%;
-    height: 6%;
-    background: #1c110d;
-    mask: var(--rundvask) center / 100% 100% no-repeat;
-    opacity: 0.5;
-}
 @keyframes taake-kvetsj {
     from {
         transform: scale(1.06, 0.93);

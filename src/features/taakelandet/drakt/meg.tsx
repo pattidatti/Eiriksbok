@@ -1,14 +1,16 @@
 // Eleven selv, stor på sida i boka, med klærne og våpenet hen har nå.
 
 import { useLayoutEffect, useRef } from 'react';
+import type { PaaSpor } from '../regler/skatter';
 import { selvbilde } from '../scene/selvbilde';
 import type { Spill } from '../spill';
 import { etterTur, skarphet } from './lerret';
 
-export const Meg = ({ s }: { s: Spill }) => {
+/** `vis` er det du ser på akkurat nå. Sitter det på ryggen, snur figuren seg. */
+export const Meg = ({ s, vis }: { s: Spill; vis?: PaaSpor }) => {
     const el = useRef<HTMLCanvasElement>(null),
-        { utseende, utstyr, navn } = s.sp,
-        merke = `${utseende} ${Object.values(utstyr).join()}`;
+        { utseende, utstyr, paa, navn } = s.sp,
+        merke = `${utseende} ${Object.values(utstyr).join()} ${paa} ${vis}`;
     useLayoutEffect(() => {
         const c = el.current!,
             q = Math.min(2, skarphet()),
@@ -18,12 +20,12 @@ export const Meg = ({ s }: { s: Spill }) => {
         let borte = false;
         etterTur(() => {
             if (borte) return;
-            const t = selvbilde(s.tegner, utseende, utstyr, b, h);
+            const t = selvbilde(s.tegner, { utseende, utstyr, paa }, b, h, vis);
             c.width = b;
             c.height = h;
             c.getContext('2d')!.drawImage(t, 0, 0);
             c.classList.add('klar');
-        });
+        }, true);
         return () => {
             borte = true;
         };
