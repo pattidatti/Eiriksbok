@@ -125,8 +125,7 @@ class Flokk {
     constructor(
         til: T.Object3D,
         niva: Niva,
-        { g, synlig, skygge: antall }: NonNullable<ReturnType<typeof kroppen>>,
-        skygge: boolean
+        { g, synlig, skygge: antall }: NonNullable<ReturnType<typeof kroppen>>
     ) {
         this.maks = MAKS[niva];
         this.l = new Float32Array(BREDDE * this.maks * 4);
@@ -136,7 +135,7 @@ class Flokk {
         this.m.frustumCulled = false;
         this.m.renderOrder = ETTER_OYET;
         this.m.receiveShadow = true;
-        this.m.castShadow = skygge;
+        this.m.castShadow = true;
         this.m.customDepthMaterial = skyggestoffet(u);
         this.m.onBeforeShadow = () => g.setDrawRange(synlig, antall);
         this.m.onAfterShadow = () => g.setDrawRange(0, synlig);
@@ -194,10 +193,8 @@ export class Mengde {
     private flokker = new Map<Niva, Flokk>();
     private naa: Flokk | null = null;
     private til: T.Object3D;
-    private hoy: boolean;
-    constructor(til: T.Object3D, hoy: boolean) {
+    constructor(til: T.Object3D) {
         this.til = til;
-        this.hoy = hoy;
     }
     /** Gjør klar en figur til på dette nivået. Er det fullt, eller er formen ikke bygd ennå, svarer den nei. */
     ny(niva: Niva) {
@@ -205,8 +202,7 @@ export class Mengde {
         if (!f) {
             const form = kroppen(niva);
             if (!form) return false;
-            // Under 60 piksler er skyggen noen få prikker. På Enkel får bare de nærmeste en.
-            f = new Flokk(this.til, niva, form, this.hoy || niva < 3);
+            f = new Flokk(this.til, niva, form);
             this.flokker.set(niva, f);
         }
         this.naa = f;

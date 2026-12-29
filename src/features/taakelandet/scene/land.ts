@@ -737,6 +737,8 @@ export class Terreng {
     private vei: T.Mesh;
     private fosser: Fosser;
     private nr = 0;
+    /** Der vi sist valgte hvilke biter som vises. */
+    private sist = { x: 1e9, z: 1e9, faktor: 0 };
     private gruppe = new T.Group();
 
     /** Hvor fine bitene er, og hvor store de er før skogen males rett på bakken. */
@@ -1058,8 +1060,15 @@ export class Terreng {
     }
     /** Velger hvilke biter som vises, og bygger nye så lenge tida rekker. Svarer med hvor mange som manglet. */
     oppdater(cx: number, cz: number, ms: number, faktor: number) {
-        this.nr++;
         this.fosser.oppdater(cx, cz);
+        // Bitene er de samme til du har gått en meter. Å lete gjennom dem lager mange hundre små tekster.
+        const { sist } = this;
+        if (!this.ko.length && faktor === sist.faktor && Math.hypot(cx - sist.x, cz - sist.z) < 1)
+            return 0;
+        sist.x = cx;
+        sist.z = cz;
+        sist.faktor = faktor;
+        this.nr++;
         this.ko.length = 0;
         for (const b of this.synlige) {
             b.mesh.visible = false;
@@ -1085,7 +1094,7 @@ export class Terreng {
         }
         if (this.biter.size > 520)
             for (const [k, b] of this.biter)
-                if (this.nr - b.brukt > 240) {
+                if (this.nr - b.brukt > 90) {
                     this.gruppe.remove(b.mesh);
                     b.mesh.geometry.dispose();
                     if (b.vann) {

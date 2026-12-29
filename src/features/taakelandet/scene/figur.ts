@@ -1369,7 +1369,7 @@ export class Folk {
         // Er det fullt, får den en enklere form.
         this.iMengden = n > 0 && !selv;
         if (this.iMengden) {
-            this.mengde ??= new Mengde(this.til, kvalitet.hoy);
+            this.mengde ??= new Mengde(this.til);
             while (n < 3 && !this.mengde.ny(n as Niva)) n++;
             if (n === 3) this.iMengden = this.mengde.ny(3);
         }
