@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { Land } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp } from '../regler/kryp';
 import { bland, jevn, klem } from '../regler/tall';
-import { felles, stoff } from './bygg';
+import { felles, klarstoff, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
 import { Myk } from './myk';
 import { syn, synes } from './syn';
@@ -84,6 +84,10 @@ const TONE: Partial<Record<Land, [number, number, number]>> = {
 };
 export class Flokk {
     private del: Record<string, T.InstancedMesh> = {};
+    /** De samme delene til dem som står mellom deg og kameraet. Der ser du tvers gjennom. */
+    private klar: Record<string, T.InstancedMesh> = {};
+    private naa = this.del;
+    private tetthet = 1;
     private til: T.Object3D;
     private minner = new WeakMap<Kryp, Minne>();
     /** Fargene til kjempa i den hula du er i. */
@@ -94,7 +98,8 @@ export class Flokk {
         this.til = til;
         this.blikk = new Myk(til, 360, { lys: true, kant: 0 });
         this.blikk.m.renderOrder = 7;
-        const mat = stoff({}, 'fast', 0.6);
+        const mat = stoff({}, 'fast', 0.6),
+            klarmat = klarstoff();
         for (const [k, g] of Object.entries(monsterdeler(grov))) {
             const m = new T.InstancedMesh(
                 g,
@@ -114,8 +119,30 @@ export class Flokk {
             m.count = 0;
             til.add(m);
             this.del[k] = m;
+            // Samme form, men hver av dem har sin egen tetthet.
+            const h = new T.BufferGeometry(),
+                plass = m.instanceMatrix.count / 2;
+            for (const a in g.attributes) h.setAttribute(a, g.attributes[a]);
+            h.setIndex(g.index);
+            h.setAttribute(
+                'klar',
+                new T.InstancedBufferAttribute(new Float32Array(plass), 1).setUsage(
+                    T.DynamicDrawUsage
+                )
+            );
+            const q = new T.InstancedMesh(h, klarmat, plass);
+            q.castShadow = q.receiveShadow = true;
+            q.frustumCulled = q.visible = false;
+            q.renderOrder = 6;
+            q.instanceMatrix.setUsage(T.DynamicDrawUsage);
+            q.setColorAt(0, HVIT);
+            q.count = 0;
+            til.add(q);
+            this.klar[k] = q;
         }
     }
+    /** Alt som er gjennomsiktig nå. */
+    klare = () => Object.values(this.klar);
     /** Kjempa får fargene til hula si. Ildkjempa har glør i krona der de andre har is. */
     settKjempe(sjef: { farge: [number, number, number]; oye: string; slag: string } | null) {
         this.kjempe = sjef && { farge: sjef.farge, oye: new T.Color(sjef.oye) };
@@ -146,26 +173,29 @@ export class Flokk {
         s = 1,
         sx = 1
     ) {
-        const n = this.del[k];
+        const n = this.naa[k];
         if (n.count >= n.instanceMatrix.count) return;
+        if (this.naa === this.klar) n.geometry.attributes.klar.setX(n.count, this.tetthet);
         lok.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(s * sx, s, s));
         n.setMatrixAt(n.count, ut.multiplyMatrices(b, lok));
         n.setColorAt(n.count, C);
         n.count++;
     }
     tom() {
-        for (const k in this.del) this.del[k].count = 0;
+        for (const k in this.del) this.del[k].count = this.klar[k].count = 0;
         this.blikk.tom();
     }
     ferdig() {
         this.blikk.ferdig();
-        for (const k in this.del) {
-            const n = this.del[k];
-            n.visible = n.count > 0;
-            if (!n.count) continue;
-            n.instanceMatrix.needsUpdate = true;
-            n.instanceColor!.needsUpdate = true;
-        }
+        for (const l of [this.del, this.klar])
+            for (const k in l) {
+                const n = l[k];
+                n.visible = n.count > 0;
+                if (!n.count) continue;
+                n.instanceMatrix.needsUpdate = true;
+                n.instanceColor!.needsUpdate = true;
+                if (l === this.klar) n.geometry.attributes.klar.needsUpdate = true;
+            }
     }
     /** Lys i øynene når det er mørkt, og sterkere når den skal til å slå. */
     private oyelys(k: Kryp, m: T.Matrix4, s: number, varsel: number) {
@@ -273,7 +303,10 @@ export class Flokk {
             }
         }
     }
-    tegn(k: Kryp, v: Syn) {
+    /** `klar` er hvor gjennomsiktig den er: 0 er helt tett, 1 er så vidt synlig. */
+    tegn(k: Kryp, v: Syn, klar = 0) {
+        this.naa = klar > 0.02 ? this.klar : this.del;
+        this.tetthet = bland(1, 0.2, klar);
         const a = ARTER[k.dyr],
             t = felles.tid.value + k.id * 1.7,
             tung = a.tung > 2,
@@ -767,12 +800,14 @@ export class Flokk {
     }
     dispose() {
         this.blikk.dispose();
-        for (const k in this.del) {
-            this.til.remove(this.del[k]);
-            this.del[k].geometry.dispose();
-            this.del[k].dispose();
+        for (const l of [this.del, this.klar]) {
+            for (const k in l) {
+                this.til.remove(l[k]);
+                l[k].geometry.dispose();
+                l[k].dispose();
+            }
+            (Object.values(l)[0].material as T.Material).dispose();
         }
-        (Object.values(this.del)[0].material as T.Material).dispose();
     }
 }
 const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle'],

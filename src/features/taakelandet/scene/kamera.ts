@@ -30,6 +30,8 @@ const settSynsfelt = (c: T.PerspectiveCamera) => {
 export type Kameraverden = {
     hoyder: Hoyder;
     skyvUt: (p: { x: number; z: number }, r: number, y: number) => void;
+    /** Er punktet inne i steinene rundt åpningen til en hule? */
+    iSteinen?: (x: number, y: number, z: number) => boolean;
 };
 /** Noen blir uvel av bilder som rister og drar seg. De har sagt fra om det i maskinen sin. */
 export const ROLIG =
@@ -249,6 +251,8 @@ export class Kamera {
             kamp = o?.kamp ?? 0,
             stor = o?.stor ?? 0,
             inne = !!o?.iHus,
+            /** Flere på en gang: da må du se hele flokken. */
+            mange = o?.sikt.mange ?? 0,
             stig = (o?.stigning ?? 0) * (1 - (o?.utsikt ?? 0));
         if (Math.abs(s.blikk.y) > 0.5) this.valgt = na;
         if (Math.abs(s.blikk.y) > 1) this.vippet = true;
@@ -312,8 +316,9 @@ export class Kamera {
             this.ekstra +
                 (svever ? 2.8 : 0) +
                 (this.bygger ? 2.4 : 0) +
-                (hule ? kamp * 0.6 : kamp * 1.1) +
-                stor * (hule ? 1.4 : 2.6) +
+                (hule ? kamp * 0.8 : kamp * 1.1) +
+                stor * (hule ? 2 : 2.6) +
+                mange * 1.8 +
                 (o?.utsikt ?? 0) * 3 -
                 (inne ? this.avstand * 0.42 : 0),
             this.start ? 1 : Math.min(1, dt * 1.8)
@@ -341,7 +346,15 @@ export class Kamera {
             this.start || maa < this.vipp
                 ? Math.max(maa, this.vipp)
                 : bland(Math.max(this.maa, this.vipp), maa, Math.min(1, dt * 7));
-        const vipp = Math.max(this.vipp, this.maa),
+        // I kamp løfter det seg også til det ser over dem som står bak deg, og over en vegg. Retningen
+        // rører det ikke. Den er din.
+        const loftes = Math.max(this.vipp, this.maa, svever || klatrer ? -9 : (o?.sikt.over ?? 0));
+        this.overVegg = bland(
+            this.overVegg,
+            hule || inne || kamp < 0.25 ? 0 : this.finnOver(verden, loftes, fri),
+            this.start ? 1 : Math.min(1, dt * 3)
+        );
+        const vipp = loftes + this.overVegg,
             cv = Math.cos(vipp),
             uy = Math.sin(vipp),
             ux = sx * cv,
@@ -354,7 +367,7 @@ export class Kamera {
                 verden,
                 vipp,
                 fri,
-                urort > 0.7 && Math.hypot(s.gaa.x, s.gaa.y) < 0.2
+                urort > 0.7 && !s.venstre && !s.hoyre && Math.hypot(s.gaa.x, s.gaa.y) < 0.2
             );
         }
         this.naa =
@@ -466,7 +479,7 @@ export class Kamera {
         this.utsnitt = null;
     }
     /** Hvor langt bak deg kameraet kan stå når det ser denne veien, før noe stenger. */
-    private friVei({ hoyder }: Kameraverden, vend: number, vipp: number, vil: number) {
+    private friVei({ hoyder, iSteinen }: Kameraverden, vend: number, vipp: number, vil: number) {
         const m = this.mal,
             ux = -Math.sin(vend) * Math.cos(vipp),
             uy = Math.sin(vipp),
@@ -474,10 +487,22 @@ export class Kamera {
         let y0 = m.y;
         for (let d = 0.4; d < vil; d += 0.35) {
             const y = m.y + uy * d;
-            if (hoyder.sperrer(m.x + ux * d, y, m.z + uz * d, y0)) return Math.max(0.25, d - 0.5);
+            const x = m.x + ux * d,
+                z = m.z + uz * d;
+            if (hoyder.sperrer(x, y, z, y0, m.y + 0.5) || iSteinen?.(x, y, z))
+                return Math.max(0.25, d - 0.5);
             y0 = y;
         }
         return vil;
+    }
+    private overVegg = 0;
+    /** Står du med ryggen mot et gjerde eller et hus i kamp, ser kameraet over det. Svarer med hvor mye brattere. */
+    private finnOver(v: Kameraverden, vipp: number, vil: number) {
+        const nok = Math.min(vil, 5);
+        if (this.friVei(v, this.vend, vipp, vil) >= nok) return 0;
+        for (let a = 0.2; vipp + a < 1.15; a += 0.2)
+            if (this.friVei(v, this.vend, vipp + a, nok) >= nok) return a;
+        return 0;
     }
     private plass: number | null = null;
     /** Står du stille med ryggen mot en vegg, går kameraet rolig til siden, dit det er plass. */

@@ -361,7 +361,7 @@ export class Hulescene {
             GROV.paa = false;
             const o = new T.InstancedMesh(
                 g,
-                /blokk|soyle|stige|bjelker|rot|istapp|spiss|trone|vev|port|totem|k\d/.test(k)
+                /blokk|soyle|bjelker|rot|istapp|spiss|trone|vev|port|totem|k\d/.test(k)
                     ? this.skjermer
                     : this.mat,
                 Math.min(antall[k], 260)

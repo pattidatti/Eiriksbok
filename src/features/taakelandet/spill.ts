@@ -36,6 +36,7 @@ import {
     type Skatt,
 } from './regler/hule';
 import { HULER, huletall, smaahule, type Smaahule } from './regler/huler';
+import { iSteinen, paaVeiInn, vedMunning } from './regler/munning';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -451,6 +452,7 @@ export class Spill {
             this.hoyder.skyvUt(p, r, y, 0.6);
             this.natur.kolliderer(p.x, p.z, r, p, y);
         },
+        iSteinen: (x, y, z) => iSteinen(x, z, y - bakke(x, z)),
     };
     /** Støv fra føttene, i fargen til det du går på. */
     stov(x: number, y: number, z: number, n: number) {
@@ -639,6 +641,7 @@ export class Spill {
         await f.resten([
             ...huleprover(),
             prove(dyrestoff()),
+            ...this.folk.prover().map((m) => prove(m)),
             ...this.villmark.kjemper.prover(),
             prove(stoff({}, 'mobel')),
             prove(stoff({ transparent: true, depthWrite: false })),
@@ -2217,6 +2220,25 @@ export class Spill {
     /** Hula du fant sist. Går du rett inn, har du alt lest navnet. */
     private fant = { id: '', naar: -99 };
     /** Du går forbi åpningen til en hule ingen har fortalt deg om. */
+    private uteTid = -9;
+    /** Går du mot en åpning, er du på vei inn. Da trenger du ikke lete etter en knapp. */
+    private gaaMotAapning() {
+        const j = this.jeg,
+            m = vedMunning(j.x, j.z, 8);
+        if (
+            !m ||
+            this.hule ||
+            this.kropp.modus !== 'gaa' ||
+            this.kropp.over() > 1.2 ||
+            this.naa - this.uteTid < 1.5 ||
+            this.blikk.kamp > 0.35 ||
+            this.nede > 0 ||
+            this.styring.sperret ||
+            !paaVeiInn(m, j.x, j.z, this.kropp.v.x, this.kropp.v.z)
+        )
+            return;
+        this.gaaInn(m.sted ? 1 : nedgang(this.sp.gjort), m.sted);
+    }
     private huleVed() {
         const j = this.jeg,
             h = HULER.find((q) => Math.hypot(q.x - j.x, q.z - j.z) < 13);
@@ -2265,7 +2287,8 @@ export class Spill {
         this.tavle.sett({ rom: 0, sjef: null });
         this.sjefsliv = 1e9;
         if (flytt) {
-            this.flyttTil(ut.x + Math.sin(ut.r) * 5, ut.z + Math.cos(ut.r) * 5, ut.r);
+            this.flyttTil(ut.x + Math.sin(ut.r) * 7, ut.z + Math.cos(ut.r) * 7, ut.r);
+            this.uteTid = this.naa;
             this.varm();
         }
     }
@@ -2290,7 +2313,10 @@ export class Spill {
             j.blink = Math.max(0, j.blink - dt);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
-        } else if (!this.skatter.fanger) this.kropp.steg(dt);
+        } else if (!this.skatter.fanger) {
+            this.kropp.steg(dt);
+            this.gaaMotAapning();
+        }
         this.stoffer.steg(dt);
         for (const h of this.stoffer.hendelser) {
             const v = klem(1.2 - Math.hypot(h.x - j.x, h.z - j.z) / 24, 0, 1);
@@ -2872,6 +2898,7 @@ export class Spill {
         } else this.hule.scene.steg(dt, j.x, j.z);
         this.folk.tom();
         this.folk.tegn(j);
+        this.folk.ramme(this.blikk.sikt.dekket);
         this.skatter.tegn();
         if (!this.hule)
             for (const b of this.beboere)
@@ -2887,7 +2914,8 @@ export class Spill {
         this.nett?.andre.tegn(this.folk, this.kamera.c, this.bredde, this.hoyden);
         this.folk.ferdig();
         this.flokk.tom();
-        for (const k of this.fiender.liste) this.flokk.tegn(k, this.fiender.syn.get(k.id)!);
+        for (const k of this.fiender.liste)
+            this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
         this.flokk.ferdig();
         this.haugM.tom();
         for (const h of this.hauger)

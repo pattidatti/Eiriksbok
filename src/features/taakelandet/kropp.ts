@@ -3,6 +3,7 @@
 
 import { lyd } from './lyd';
 import { UTKIKKEN, bakke, bruVed, vannflate, veiVed } from './regler/kart';
+import { motAapningen, vedMunning } from './regler/munning';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
@@ -510,6 +511,17 @@ export class Kropp {
         }
         let mot = 0,
             bare = false;
+        // Rundt åpningen til en hule klatrer ingen. Trykker du mot berget der, glir du mot døra.
+        const munning = vedMunning(j.x, j.z);
+        if (munning) {
+            this.dytter = 0;
+            const v = !luft && (stengt.bakke || stengt.vegg) && motAapningen(munning, j.x, j.z);
+            if (v && v.x * q.x + v.z * q.z > -0.4) {
+                j.x += v.x * dt * 3.2;
+                j.z += v.z * dt * 3.2;
+            }
+            return;
+        }
         const her = this.helling(j.x, j.z),
             skrent = !luft && her.m > 1.3 && j.y - bakke(j.x, j.z) < 0.3;
         if (stengt.bakke || skrent) {

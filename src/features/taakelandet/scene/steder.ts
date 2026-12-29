@@ -263,6 +263,11 @@ const lagPlan = (s: Tegnested): Plan => {
             ut.ting.push({ m: navn, x, z, r: vri, c: SOT, y: y - RUIN });
             const y1 = y + info.topp - 0.15 - RUIN;
             ut.vegger.push({ x, z, hl: info.l / 2, hb: info.b / 2, r: vri, y1 });
+            // Taket er der fortsatt. Uten det gikk kameraet inn på loftet midt i kampen.
+            for (const f of info.flater) {
+                const [fx, fz] = ved(x, z, vri, f.x, f.z);
+                ut.flater.push({ ...f, x: fx, z: fz, r: f.r + vri, y: f.y + y - RUIN });
+            }
             continue;
         }
         settPaa(navn, x, z, vri, FARGER[(k + i) % 6]);

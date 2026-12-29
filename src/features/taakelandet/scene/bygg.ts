@@ -366,9 +366,11 @@ const SYNK = `
 const VIK = `
  float viker(vec3 p) {
   vec3 fra = p - cameraPosition; float langs = clamp(dot(fra, jegSyn) / dot(jegSyn, jegSyn), 0., .92);
-  return smoothstep(.5, mix(2.8, 1.4, langs), length(fra - jegSyn * langs));
+  return smoothstep(.6, mix(3.2, 2., langs), length(fra - jegSyn * langs));
  }
 `;
+/** Hullet er stort nær linsa og smalt nær deg. Ellers åpnet også det du sto ved siden av, seg. */
+const SMALNER = 'mix(1., .32, smoothstep(.45, .96, langs))';
 /** Et rent snitt der `avst` er mindre enn `r`. Kanten bukter seg litt, så den ser skåret ut for hånd. */
 const snitt = (avst: string, r: string, bukt: number) => `
  float snittD = ${avst} - ${r};
@@ -511,7 +513,11 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .88) * 30.;
  ${snitt('ved', '.95', 0.5)}`
                     )
-                    .replace('#include <color_fragment>', SNITTKANT);
+                    // Løv har ingen snittflate. Med mørk kant ble det en svart ring rundt deg i trekrona.
+                    .replace(
+                        '#include <color_fragment>',
+                        slag === 'lov' ? '#include <color_fragment>' : SNITTKANT
+                    );
         if (slag === 'vegg' || slag === 'mobel') {
             s.uniforms.jegSyn = felles.jegSyn;
             s.uniforms.inneU = felles.inne;
@@ -527,7 +533,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  // Golvet du står på, blir liggende.
  if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${slag === 'mobel' ? snitt('ved', '.7', 0.3) : snitt('ved', 'skjaerU', 1.1)}`
+ ${slag === 'mobel' ? snitt('ved', '.7', 0.3) : snitt('ved', `skjaerU * ${SMALNER}`, 0.4)}`
                     )
                     .replace('#include <color_fragment>', SNITTKANT);
         }
@@ -558,6 +564,53 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
     m.customProgramCacheKey = () => 'taake-' + slag + (kvalitet.niva > 1 ? struktur : '');
     return m;
 }
+/** Til dem som står mellom deg og kameraet. Du ser tvers gjennom midten, men kanten står igjen som et omriss. */
+export const klarstoff = () => {
+    const m = stoff({ transparent: true }, 'fast', 0.6),
+        vanlig = m.onBeforeCompile,
+        nokkel = m.customProgramCacheKey;
+    m.onBeforeCompile = (s, g) => {
+        vanlig.call(m, s, g);
+        s.vertexShader =
+            'attribute float klar; varying float vKlar;\n' +
+            s.vertexShader.replace(
+                '#include <begin_vertex>',
+                '#include <begin_vertex>\n vKlar = klar;'
+            );
+        s.fragmentShader =
+            'varying float vKlar;\n' +
+            s.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                `float kantK = 1. - abs(dot(normal, normalize(vViewPosition)));
+ diffuseColor.a = mix(vKlar, 1., kantK * kantK * kantK * .5);
+#include <opaque_fragment>`
+            );
+    };
+    m.customProgramCacheKey = () => 'klar-' + nokkel.call(m);
+    return m;
+};
+/** Et lyst omriss rundt en figur: den samme formen, litt tykkere, sett bakfra og litt lenger inn i bildet. */
+export const omrisstoff = (tykk: { value: number }) => {
+    const m = new T.MeshBasicMaterial({ color: '#ffe7ad', side: T.BackSide, fog: false });
+    m.onBeforeCompile = (s) => {
+        s.uniforms.tykkU = tykk;
+        s.vertexShader =
+            'uniform float tykkU;\n' +
+            s.vertexShader
+                .replace(
+                    '#include <begin_vertex>',
+                    '#include <begin_vertex>\n transformed += normalize(normal) * tykkU;'
+                )
+                .replace(
+                    '#include <project_vertex>',
+                    `#include <project_vertex>
+ vec4 innU = projectionMatrix * (mvPosition - vec4(0., 0., .45, 0.));
+ gl_Position.z = innU.z / innU.w * gl_Position.w;`
+                );
+    };
+    m.customProgramCacheKey = () => 'taake-omriss';
+    return m;
+};
 /** Hvor langt unna gress og småvekster er krympet helt bort. Med `fra` vokser de først fram der. */
 export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
     (m as unknown as { defines: Record<string, string> }).defines = {

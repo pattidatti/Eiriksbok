@@ -6,7 +6,7 @@ import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tal
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
 import { lesPaa } from '../regler/skatter';
 import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utseende';
-import { felles, folkestoff, kvalitet } from './bygg';
+import { felles, folkestoff, omrisstoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
@@ -1193,6 +1193,35 @@ export class Folk {
         this.til.add(n);
         return (this.sett_[this.naa][k] = n);
     }
+    private tykk = { value: 0 };
+    private omriss = omrisstoff(this.tykk);
+    private rammer = new Map<T.InstancedMesh, T.InstancedMesh>();
+    /** Det skjermkortet må kunne før noen trenger omrisset. */
+    prover = () => [this.omriss];
+    /** Et lyst omriss rundt den som nettopp ble tegnet, hvis hen var den første. `styrke` er 0-1. */
+    ramme(styrke: number) {
+        for (const r of this.rammer.values()) r.visible = false;
+        if (styrke < 0.05) return;
+        this.tykk.value = 0.034 * styrke;
+        for (const s of this.sett_)
+            for (const k in s) {
+                const n = s[k as Figurdel]!;
+                if (!n.count || k === 'oyne') continue;
+                let r = this.rammer.get(n);
+                if (!r) {
+                    r = new T.InstancedMesh(n.geometry, this.omriss, 2);
+                    r.frustumCulled = false;
+                    r.instanceMatrix.setUsage(T.DynamicDrawUsage);
+                    this.rammer.set(n, r);
+                    this.til.add(r);
+                }
+                const l = Math.min(2, n.count) * 16;
+                r.instanceMatrix.array.set(n.instanceMatrix.array.subarray(0, l));
+                r.instanceMatrix.needsUpdate = true;
+                r.count = l / 16;
+                r.visible = true;
+            }
+    }
     private *alle() {
         for (const s of this.sett_) for (const k in s) yield s[k as Figurdel | Hatthaar]!;
         for (const k in this.roller) yield this.roller[k]!;
@@ -1636,6 +1665,11 @@ export class Folk {
             if (this.glatt) m.geometry.dispose();
         }
         for (const g of this.egne) g.dispose();
+        for (const r of this.rammer.values()) {
+            r.removeFromParent();
+            r.dispose();
+        }
+        this.omriss.dispose();
         this.stas.dispose();
         this.vanlig.dispose();
         this.tosidig.dispose();

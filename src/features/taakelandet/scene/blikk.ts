@@ -6,6 +6,7 @@ import { BYRADIUS, bakke } from '../regler/kart';
 import { bland, jevn, klem } from '../regler/tall';
 import type { Spill } from '../spill';
 import { felles } from './bygg';
+import { Sikt } from './sikt';
 
 const SINT = ['jag', 'varsel', 'slag', 'pust'];
 /** Hvor ruvende den er: 0 for ulv og tusse, 1 for et troll, mer for høvdinger og kjemper. */
@@ -23,6 +24,8 @@ export class Blikk {
     slaar = false;
     /** Hvor stor den største av dem er. */
     stor = 0;
+    /** Hvem som står mellom deg og kameraet. */
+    readonly sikt = new Sikt();
     /** Retningen til dem du slåss mot, sett fra deg. */
     mot = 0;
     /** 0-1: du står høyt, og landet åpner seg foran deg. */
@@ -65,6 +68,16 @@ export class Blikk {
         this.stor += (stor - this.stor) * f(stor > this.stor ? 2.4 : 0.8);
         if (Math.hypot(x, z) > 0.02) this.mot = Math.atan2(x, z);
         this.slaar = s.siden < 1.2;
+        this.sikt.steg(
+            dt,
+            s.fiender.liste,
+            j,
+            s.kamera.c.position,
+            s.kamera.vend,
+            s.gulv,
+            !!s.hule,
+            s.nede > 0
+        );
         this.iHus = !s.hule && (s.himmel.iHus || this.rom);
         // Hullet i veggen mellom deg og kameraet åpner seg når du går inn.
         const hull = s.hule ? 3.1 : this.iHus ? 2.9 : 1;
