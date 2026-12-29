@@ -447,6 +447,24 @@ const iMidten = (t: string) =>
             (_, navn: string) => (T.ShaderChunk as Record<string, string>)[navn]
         )
         .replace(/(^|[\s;])varying /g, '$1centroid varying ');
+/**
+ * Hogd stein: berget nær deg er delt i skråstilte flater som møtes i skarpe kanter, i alle tre retninger.
+ * Svarer med høyden, hvor nær en kant du er, og et tall for hver flate.
+ */
+const HOGD = `
+ vec3 h3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+ vec3 hogd(vec3 p) {
+  vec3 b = floor(p - .5), f = p - b; float h = 9., nest = 9., nr = 0.;
+  for (int i = 0; i < 8; i++) {
+   vec3 g = vec3(float(i & 1), float((i >> 1) & 1), float(i >> 2)), r = h3(b + g), d = f - g - .24 - r * .52;
+   float v = dot(d, d) * .5 + dot(d, r.zxy - .5) * 1. + r.y * .12;
+   if (v < h) { nest = h; h = v; nr = r.x; } else nest = min(nest, v);
+  }
+  return vec3(h, nest - h, nr);
+ }`;
+/** Små flater inni de store, helt nær deg. De koster en del regning, så de er bare med på Høy og Ultra. */
+const SMAAFLATER = `float fint = smoothstep(34., 12., langt);
+  if (fint > .01) { vec3 h2 = hogd(hp * vec3(.95, 1.3, .95) + 7.3); hogH -= h2.x * .3 * fint; flek *= mix(1., mix(.92, 1.08, h2.z), fint); fure *= mix(1., mix(.86, 1., smoothstep(.0, .05, h2.y)), fint); }`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
 const bakkestoff = (hoy: boolean) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
@@ -469,6 +487,7 @@ const bakkestoff = (hoy: boolean) => {
         s.fragmentShader =
             `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+ ${HOGD}
  float gloM = 0., ujevn = 0., ujBerg = 0., ujSno = 0., ujDriv = 0., som = 1., bergM = 0., snoM = 0., vaatt = 0.;
  ` +
             s.fragmentShader
@@ -526,10 +545,19 @@ const bakkestoff = (hoy: boolean) => {
   sprekk = smoothstep(.2, .0, bn.b) * smoothstep(.5, .72, bs.r + (bn.g - .5) * .3) * smoothstep(.46, .62, bn.r); knudr = bn.r;
   bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .24);
  }
+ // Nær deg er berget hogd i flater. Lenger unna tar lagene og stripene over.
+ float hogM = br > .36 ? smoothstep(75., 28., langt) : 0., hogH = 0.;
+ if (hogM > .01) {
+  vec3 hp = vVerden + .4 * sin(vVerden.yzx * vec3(.83, .61, .74) + vec3(0., 2., 4.)) + .12 * sin(vVerden.zxy * 2.3), h1 = hogd(hp * vec3(.3, .46, .3));
+  hogH = -h1.x * 1.5;
+  float flek = mix(.84, 1.14, h1.z), fure = smoothstep(.0, .07, h1.y);
+  ${kvalitet.niva > 1 ? SMAAFLATER : ''}
+  bergF = mix(bergF, mix(bergF, vBerg.rgb * (.72 + .4 * lag), .45) * flek * mix(.62, 1., fure), hogM);
+ }
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
  vec3 jord = mark * vec3(.78, .62, .5);
  vec3 f = mix(mix(mark, jord, kant * .55 * midt), bergF, bergM);
- ujBerg = (smoothstep(.36, .62, skift) * .55 + bs.r * .8 + smoothstep(0., .4, bs.b) * .05) * .62 * midt + (bf.r * .2 + knudr * .1) * naert;
+ ujBerg = (smoothstep(.36, .62, skift) * .55 + bs.r * .8 + smoothstep(0., .4, bs.b) * .05) * .62 * midt * (1. - .75 * hogM) + (bf.r * .2 + knudr * .1) * naert * (1. - .5 * hogM);
  // Snø: legger seg på det flate først.
  snoM = smoothstep(.42, .62, vSlag.y + (stort - .5) * mix(.6, .35, midt) + (grov.r - .5) * .3 * bergM * midt);
  if (snoM > .01) {
@@ -591,7 +619,8 @@ const bakkestoff = (hoy: boolean) => {
   float tett = smoothstep(.55, .12, max(length(dFdx(vVerden)), length(dFdy(vVerden))));
   // Taket hindrer streker der teksturen skifter retning.
   // Hvert lag for seg. Ellers blir det en svart strek der det ene går over i det andre.
-  vec2 dH = tett * samme * mix(mix(vec2(dFdx(ujevn), dFdy(ujevn)), vec2(dFdx(ujBerg), dFdy(ujBerg)) * som, bergM), vec2(dFdx(ujSno), dFdy(ujSno)), snoM), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
+  vec2 dV = vec2(dFdx(hogH), dFdy(hogH)); dV *= hogM * step(abs(dV.x), .8 * length(px)) * step(abs(dV.y), .8 * length(py));
+  vec2 dH = tett * samme * mix(mix(vec2(dFdx(ujevn), dFdy(ujevn)), vec2(dFdx(ujBerg), dFdy(ujBerg)) * som + dV, bergM), vec2(dFdx(ujSno), dFdy(ujSno)), snoM), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
   vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
   vec3 g_ = sign(det) * (dH.x * r1 + dH.y * r2);
   normal = normalize(abs(det) * normal - g_ * 1.25);
