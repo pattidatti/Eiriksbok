@@ -241,3 +241,46 @@ export const blomstertue = (
         );
     }
 };
+/** En rund krone av blader over en mørk kjerne. Bladene peker utover og ned, og er lysest øverst. */
+export const lovkule = (b: Bygg, x: number, y: number, z: number, r: number, n: number) => {
+    const GRONT = ['#56923f', '#6aa748', '#80bc53', '#9bd062'],
+        N = new T.Vector3(),
+        U = new T.Vector3(),
+        S = new T.Vector3(),
+        C = new T.Vector3(),
+        V = new T.Vector3();
+    ball(b, r * 0.86, '#467f38', x, y, z, 0, 0, 0, 1, 1);
+    for (let i = 0; i < n; i++) {
+        const h = 1 - ((i + 0.5) / n) * 1.75,
+            a = i * 2.4 + tilf() * 0.4,
+            q = Math.sqrt(Math.max(0.02, 1 - h * h)),
+            s = r * (0.5 + tilf() * 0.16),
+            p: number[] = [];
+        N.set(Math.sin(a) * q, h, Math.cos(a) * q);
+        U.set(0, 1, 0).addScaledVector(N, -h).normalize();
+        S.crossVectors(U, N);
+        C.copy(N).multiplyScalar(r * 0.88);
+        const pkt = (u: number, t: number, ut: number) =>
+                V.copy(C)
+                    .addScaledVector(U, u * s)
+                    .addScaledVector(S, t * s)
+                    .addScaledVector(N, ut * s)
+                    .toArray(),
+            o = pkt(0.55, 0, 0),
+            v = pkt(0.05, -0.42, 0.02),
+            w = pkt(0.05, 0.42, 0.02),
+            m = pkt(0, 0, 0.17),
+            d = pkt(-0.7, 0, 0.3);
+        p.push(...o, ...v, ...m, ...o, ...m, ...w, ...v, ...d, ...m, ...m, ...d, ...w);
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+        g.computeVertexNormals();
+        b.legg(
+            g,
+            GRONT[Math.max(0, Math.min(3, Math.floor(1.7 + h * 1.8 + tilf() * 0.8)))],
+            x,
+            y,
+            z
+        );
+    }
+};
