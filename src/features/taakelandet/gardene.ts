@@ -79,6 +79,7 @@ export class Gardene {
             (g) =>
                 erFri(sp.gjort, g) ||
                 sp.gjort[`sett:${g.id}`] ||
+                (sp.gjort.tavlelest && this.neste === g) ||
                 samfunn.mine.some((q) => q.o.gard === g.id)
         );
     }

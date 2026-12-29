@@ -143,8 +143,17 @@ const oppdraget = (s: Spill): Punkt => {
     const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
     return naermest(kilder, s.jeg.x, s.jeg.z);
 };
-/** I en hule er det bare hula som teller. Alt annet venter til du er ute igjen. */
-const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
+/** I en hule er det bare den hula som teller. Alt annet venter til du er ute igjen. */
+const gjelderHula = (s: Spill, sted?: Sted) =>
+    s.hule!.h.sted ? sted === 'trollhule' && s.hule!.h.sted.id === TROLLHULA.id : sted === 'grotte';
+/** Målet som et sted på kartet. Det som flytter seg eller finnes overalt, står ikke der. */
+export const maalPaaKartet = (s: Spill) => {
+    const m = s.hule ? null : naaMaal(s.sp);
+    if (!m || ['tre', 'hind', 'monster', 'rart', 'lysene', 'teig'].includes(m.sted ?? 'tre'))
+        return null;
+    const p = punktet(s, m.sted);
+    return p && { x: p.x, z: p.z, navn: m.tekst };
+};
 /** Målet eleven skal se nå, eller null. */
 export const maaletNaa = (s: Spill): Maal | null => {
     const m = naaMaal(s.sp);
@@ -160,7 +169,7 @@ export const maaletNaa = (s: Spill): Maal | null => {
             n: ['ute', 1],
             ferdig: () => false,
         };
-    return m && s.hule && !IHULE.includes(m.sted) ? null : m;
+    return m && s.hule && !gjelderHula(s, m.sted) ? null : m;
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
 const naer = { nokkel: '', x: 0, z: 0, d: 1e9, feil: 0 };
