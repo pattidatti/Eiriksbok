@@ -30,6 +30,7 @@ type Rute = {
 };
 const V1 = { d: 0, h: 0, bred: 0 },
     TJ = { d: 0, y: 0 },
+    VEKT = new Float32Array(6),
     M = new T.Matrix4(),
     Q2 = new T.Quaternion(),
     Q = new T.Quaternion(),
@@ -114,6 +115,7 @@ const SMAA = [
     'bregne',
     'taakebregne',
     'ranke',
+    'vannlilje',
     'siv',
     'lyng',
     'kveke',
@@ -584,6 +586,10 @@ export class Natur {
             }
         }
     }
+    private lilje(x: number, z: number) {
+        const f = landIPunkt(x, z, VEKT);
+        return f[0] + f[1] + f[5] > 0.6;
+    }
     private lagGress(i: number, j: number): Gressrute {
         const m: number[] = [],
             c: number[] = [],
@@ -613,7 +619,18 @@ export class Natur {
             const e = elvVed(x, z, V1);
             const hoyKvalitet = this.gressRadius > 2;
             const elveD = Math.min(e.d - e.bred, tjernVed(x, z, TJ).d);
-            if (elveD < 1.2) continue;
+            if (elveD < 1.2) {
+                // Vannliljer på det grunne i tjernene, i klynger.
+                if (
+                    TJ.d < -1.2 &&
+                    TJ.d > -7 &&
+                    k < 200 &&
+                    stoy(x / 7, z / 7) > 0.12 &&
+                    this.lilje(x, z)
+                )
+                    lite('vannlilje', x, TJ.y + 0.02, z, 0.7 + rutetall(k, i, j) * 0.7, k);
+                continue;
+            }
             const fx = (x - X0) / D + 0.5,
                 fz = (z - Z0) / D + 0.5,
                 a0 = Math.min(4, Math.floor(fx)),
