@@ -535,8 +535,8 @@ export class Natur {
         this.stoffer.push(fs);
         this.blomstUte = new Mange(
             til,
-            mod.blomsterflekk(hoy ? 7 : 4),
-            hoy ? 1500 : 520,
+            mod.blomsterflekk(hoy ? 6 : 4),
+            hoy ? 1200 : 520,
             fs,
             false
         );
@@ -558,7 +558,7 @@ export class Natur {
                         : k === 'bregne' || k === 'taakebregne' || k === 'ranke'
                           ? mod[k](hoy)
                           : mod[k](),
-                    k === 'stokk' ? 60 : k === 'bregne' ? 340 : 500,
+                    k === 'stokk' ? 60 : k === 'bregne' ? 340 : k === 'ranke' ? 380 : 500,
                     k === 'busk' || k === 'ranke' ? sb : ss,
                     false
                 );
