@@ -3,15 +3,22 @@
 
 import * as T from 'three';
 import { lagTilfeldig, vinkel } from '../regler/tall';
-import { Mange, felles, ny, stoff } from './bygg';
+import { Mange, felles, kvalitet, ny, stoff } from './bygg';
 import type { By } from './by';
 import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
-import { ball, dreid, slange, stang } from './former';
+import { GROV, ball, dreid, slange, stang } from './former';
 
 type Jeg = { x: number; y: number; z: number; fart: number };
 type Arbeider = { f: Figur; slag: string; r: number; x: number; z: number; t: number };
 
 /* ---------- dyrene ---------- */
+/** Lager et dyr. Svake maskiner får en enklere utgave. */
+export const enkel = (lag: () => T.BufferGeometry) => {
+    GROV.paa = !kvalitet.hoy;
+    const g = lag();
+    GROV.paa = false;
+    return g;
+};
 export const hone = () => {
     const b = ny();
     ball(b, 0.17, '!#ffffff', 0, 0.27, 0, 0, 0, 0, [0.85, 0.9, 1.15], 1);
@@ -223,10 +230,10 @@ export class Byliv {
             });
         this.H = H;
         this.m = {
-            hone: new Mange(til, hone(), 12, this.mat),
-            katt: new Mange(til, katt(), 8, this.mat),
-            hund: new Mange(til, hund(), 1, this.mat),
-            due: new Mange(til, due(), 18, this.mat),
+            hone: new Mange(til, enkel(hone), 12, this.mat),
+            katt: new Mange(til, enkel(katt), 8, this.mat),
+            hund: new Mange(til, enkel(hund), 1, this.mat),
+            due: new Mange(til, enkel(due), 18, this.mat),
             vinge: new Mange(til, vinge(), 36, this.mat, false),
         };
         for (const a of by.arbeid) {
@@ -395,10 +402,15 @@ export class Byliv {
             k.tom();
         }
         if (!this.naer) return;
+        // Dyr du ikke kan se, trenger ikke tegnes.
+        const o = folk.oye,
+            syn = kvalitet.hoy ? 60 : 32,
+            borte = (p: { x: number; z: number }) => !!o && Math.hypot(p.x - o.x, p.z - o.z) > syn;
         for (const a of this.folk)
             if (!sent || a.slag === 'sitte' || a.slag === 'smed') folk.tegn(a.f);
         if (!sent) for (const f of this.unger) folk.tegn(f);
         this.honer.forEach((h, i) => {
+            if (borte(h)) return;
             const pikk =
                 h.opp > 0
                     ? 0
@@ -416,6 +428,7 @@ export class Byliv {
             );
         });
         this.katter.forEach((k, i) => {
+            if (borte(k)) return;
             const pust = 1 + Math.sin(t * 1.7 + i) * 0.015;
             m.katt.legg(
                 k.x,

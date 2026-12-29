@@ -3,6 +3,29 @@
 import * as T from 'three';
 import { felles, kobleDis } from './bygg';
 
+const b1 = (v: number) => v - Math.floor(v),
+    ht = (x: number, y: number) => b1(Math.sin(x * 127.1 + y * 311.7) * 43758.5453),
+    vs = (x: number, y: number) => {
+        const i = Math.floor(x),
+            j = Math.floor(y),
+            f = (x - i) ** 2 * (3 - 2 * (x - i)),
+            g = (y - j) ** 2 * (3 - 2 * (y - j));
+        return (
+            (ht(i, j) * (1 - f) + ht(i + 1, j) * f) * (1 - g) +
+            (ht(i, j + 1) * (1 - f) + ht(i + 1, j + 1) * f) * g
+        );
+    };
+/** Er det hage her, og ikke gate eller sand? Samme regnestykke som i skyggeleggeren under. */
+export const erHage = (portene: number[], x: number, z: number) => {
+    const rad = Math.hypot(x, z);
+    if (rad < 30.5 || rad > 59.4 || Math.abs(rad - 43.4) < 2.7) return false;
+    if (vs(x * 0.16, z * 0.16) * 0.65 + vs(x * 0.55 + 9, z * 0.55 + 9) * 0.35 < 0.46) return false;
+    return portene.every((p) => {
+        const s = Math.sin(p),
+            c = Math.cos(p);
+        return x * s + z * c < 0 || Math.abs(x * c - z * s) > 3.9;
+    });
+};
 export const lagGater = (portene: number[], y: number, r0: number, r1: number) => {
     const g = new T.RingGeometry(r0, r1, 72, 2);
     g.rotateX(-Math.PI / 2);

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { gulv } from '../regler/kart';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles } from './bygg';
-import { flytt, hone, type Dyr } from './byliv';
+import { enkel, flytt, hone, type Dyr } from './byliv';
 import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import type { Landsbyjobb } from './steder';
 
@@ -18,7 +18,7 @@ export class Landsbyliv {
     private m: Mange;
     private r = lagTilfeldig(911);
     constructor(til: T.Object3D, mat: T.Material) {
-        this.m = new Mange(til, hone(), 10, mat);
+        this.m = new Mange(til, enkel(hone), 10, mat);
     }
     /** Nye folk når du kommer til et nytt sted, eller når det er bygd noe der. */
     flytt(jobber: Landsbyjobb[], honer: [number, number][]) {

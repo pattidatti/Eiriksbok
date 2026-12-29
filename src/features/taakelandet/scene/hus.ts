@@ -24,7 +24,11 @@ export type V3 = [number, number, number];
  * Hver modell bygges i to utgaver med samme kode: fin på nært hold, og grov til alt lenger unna.
  * Den grove har bare de store formene, og den kaster skyggen for begge.
  */
-export const K = { fin: true };
+export const K = {
+    fin: true,
+    /** Klatreplantene på modellen som bygges nå: x, z, retning, høyde og bredde. */
+    efoy: [] as [number, number, number, number, number][],
+};
 /** Antall kanter: mange på den fine, få på den grove. */
 export const kanter = (n: number) => (K.fin ? n : Math.max(5, Math.round(n * 0.5)));
 type Farger = [string, string, string];
@@ -186,37 +190,9 @@ export const lanterne = (b: Bygg, x: number, y: number, z: number, ry = 0) => {
     );
 };
 /** Eføy som klatrer oppover fra et punkt på en vegg. */
-export const efoy = (
-    b: Bygg,
-    x: number,
-    z: number,
-    ry: number,
-    hoyde: number,
-    bred: number,
-    n = 16
-) => {
-    const co = Math.cos(ry),
-        si = Math.sin(ry);
-    if (!K.fin) n = Math.round(n / 3);
-    for (let i = 0; i < n; i++) {
-        const t = i / n,
-            dx = (tilf() - 0.5) * bred * (1 - t * 0.6),
-            y = 0.25 + t * hoyde + tilf() * 0.2,
-            r = (0.3 - t * 0.1) * (K.fin ? 1 : 1.5);
-        ball(
-            b,
-            r,
-            ['#5c9447', '#6faa50', '#4c8242'][i % 3],
-            x + dx * co + 0.02 * si,
-            y,
-            z - dx * si + 0.02 * co,
-            0,
-            ry,
-            tilf() * 3,
-            [1.05, 0.85, 0.4],
-            0
-        );
-    }
+export const efoy = (x: number, z: number, ry: number, hoyde: number, bred: number) => {
+    // Klatreplanten er ekte lauv, og tegnes for seg (kroner.ts). Her huskes bare hvor den står.
+    K.efoy.push([x, z, ry, hoyde, bred]);
 };
 
 /* ---------- taket ---------- */
@@ -606,7 +582,7 @@ const lite =
         vindu(h.b, l * 0.2, 1.65, -z, Math.PI);
         vindu(h.b, l / 2 + 0.05, h.topp + 0.75, 0, Math.PI / 2, 0.5, 0.6, { skodder: false });
         lanterne(h.b, l * 0.18 + 0.85, 2.1, z, 0);
-        efoy(h.b, -l / 2 + 0.35, z, 0, 2.6, 0.9, 11);
+        efoy(-l / 2 + 0.35, z, 0, 2.6, 0.9);
         if (fr % 2) kvist(h, -0.5, farge);
         return ferdig(navn, h, l, br, [[l * 0.18 + 0.85, 2.1, z + 0.42]]);
     };
@@ -641,7 +617,7 @@ const hoyt =
         }
         kvist(h, 0, farge);
         lanterne(h.b, -0.05, 2.15, br / 2 + 0.05, 0);
-        efoy(h.b, l / 2 - 0.3, br / 2 + 0.05, 0, 4.2, 1, 15);
+        efoy(l / 2 - 0.3, br / 2 + 0.05, 0, 4.2, 1);
         return ferdig(navn, h, l, br, [[-0.05, 2.15, br / 2 + 0.5]]);
     };
 /** Skiltet som henger over døra: en plate med noe på. */
@@ -790,7 +766,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
             }
         }
         for (const x of [-1.15, 1.15]) lanterne(b, x, 2.2, 3.2, 0);
-        efoy(b, -4.4, 3.15, 0, 5, 1.2, 20);
+        efoy(-4.4, 3.15, 0, 5, 1.2);
         return ferdig('vertshus', h, 9.4, 6.2, [
             [-1.15, 2.2, 3.6],
             [1.15, 2.2, 3.6],
@@ -1085,7 +1061,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 kasse: true,
             });
         lanterne(b, 0.95, 2.4, 2.85, 0.3);
-        efoy(b, -1.7, 2.35, -0.63, 4.4, 1.2, 16);
+        efoy(-1.7, 2.35, -0.63, 4.4, 1.2);
         INFO.kartrom = {
             l: 5.6,
             b: 5.6,

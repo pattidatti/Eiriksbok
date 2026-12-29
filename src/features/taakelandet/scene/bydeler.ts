@@ -160,7 +160,7 @@ export const mur = (nr: number) => () => {
         b.boks(0.86, 0.62, 0.54, STEIN, x, MURHOYDE + 0.98, ut - 0.2);
         fin(() => void b.boks(0.96, 0.13, 0.64, STEIN2, x, MURHOYDE + 1.33, ut - 0.2));
     }
-    if (nr === 1) efoy(b, 0.5, inn - 0.02, Math.PI, 3.9, 2.6, 26);
+    if (nr === 1) efoy(0.5, inn - 0.02, Math.PI, 3.9, 2.6);
     if (nr === 2) {
         // Støttepilar og en fakkel.
         b.boks(0.9, 3.4, 0.9, STEIN2, 0, 1.7, inn - 0.35).boks(
@@ -648,7 +648,7 @@ export const klokketaarn = () => {
         for (const e of [-1, 1])
             lanterne(b, s * (H - 0.8), G + 2.2, e * (H - 1.1), e > 0 ? Math.PI : 0);
     dor(b, 0.3, 0.1, -H - 0.02, Math.PI, 1.2, 2, '#4f7a6a');
-    efoy(b, H + 0.02, 1.2, Math.PI / 2, 6, 1.6, 22);
+    efoy(H + 0.02, 1.2, Math.PI / 2, 6, 1.6);
     return b.geo(0.16);
 };
 /** Selve klokka. Henger i bjelken og svinger når den slår. */
@@ -814,7 +814,7 @@ export const bytre = () => {
             6
         );
     }
-    const klase: [number, number, number, number][] = [[0, 9.9, 0, 2.7]];
+    // Greinene. Lauvet ligger i kroner.ts.
     for (let i = 0; i < 6; i++) {
         const a = i * 1.047 + 0.3,
             r = 3.1 + (i % 2) * 0.5,
@@ -832,44 +832,7 @@ export const bytre = () => {
             4,
             6
         );
-        klase.push([Math.sin(a) * r, y + 0.7, Math.cos(a) * r, 1.95 + (i % 2) * 0.3]);
     }
-    // Lauvet er lagvis: mørkt under, lyst og gyllent på toppen, med småklaser utenpå.
-    const farge = (y0: number) => (_: number, y: number) =>
-        y > y0 + 1 ? '#ffd66e' : y > y0 ? '#f8bd55' : y > y0 - 0.9 ? '#ec9f42' : '#cf7a38';
-    klase.forEach(([x, y, z, r], i) => {
-        b.legg(
-            new T.IcosahedronGeometry(r, K.fin ? 2 : 1),
-            farge(y + r * 0.2),
-            x,
-            y,
-            z,
-            i,
-            i * 2,
-            0,
-            [1, 0.78, 1]
-        );
-        fin(() => {
-            for (let k = 0; k < 11; k++) {
-                const a = k * 2.4 + i,
-                    h = 0.85 - (k / 11) * 1.25,
-                    q = Math.sqrt(Math.max(0, 1 - h * h));
-                ball(
-                    b,
-                    r * 0.36,
-                    farge(y + r * 0.2),
-                    x + Math.sin(a) * q * r * 0.9,
-                    y + h * r * 0.72,
-                    z + Math.cos(a) * q * r * 0.9,
-                    a,
-                    0,
-                    0,
-                    [1, 0.75, 1],
-                    0
-                );
-            }
-        });
-    });
     // Lykter i greinene.
     for (let i = 0; i < 6; i++) {
         const a = i * 1.047 + 0.75,
@@ -1662,13 +1625,13 @@ export const hagetre = () => () => {
         4,
         kanter(8)
     );
-    const kl: [number, number, number, number][] = [
-        [0, 3.1, 0, 1.15],
-        [0.85, 2.5, 0.3, 0.85],
-        [-0.8, 2.6, 0.35, 0.85],
-        [0.1, 2.5, -0.85, 0.85],
+    const kl: [number, number, number][] = [
+        [0, 3.1, 0],
+        [0.85, 2.5, 0.3],
+        [-0.8, 2.6, 0.35],
+        [0.1, 2.5, -0.85],
     ];
-    kl.forEach(([x, y, z, r], i) => {
+    kl.forEach(([x, y, z]) => {
         slange(
             b,
             [
@@ -1682,38 +1645,6 @@ export const hagetre = () => () => {
             3,
             5
         );
-        b.legg(
-            new T.IcosahedronGeometry(r, K.fin ? 2 : 1),
-            (_, py) =>
-                py > y + r * 0.35 ? '!#ffffff' : py > y - r * 0.2 ? '!#e9dbe0' : '!#c7b3c4',
-            x,
-            y,
-            z,
-            i,
-            i,
-            0,
-            [1, 0.82, 1]
-        );
-        fin(() => {
-            for (let k = 0; k < 6; k++) {
-                const a = k * 2.4 + i,
-                    h = 0.7 - k * 0.2,
-                    q = Math.sqrt(1 - h * h);
-                ball(
-                    b,
-                    r * 0.36,
-                    h > 0 ? '!#ffffff' : '!#d9c6d2',
-                    x + Math.sin(a) * q * r * 0.92,
-                    y + h * r * 0.76,
-                    z + Math.cos(a) * q * r * 0.92,
-                    a,
-                    0,
-                    0,
-                    [1, 0.8, 1],
-                    0
-                );
-            }
-        });
     });
     return b.geo(0.12);
 };
@@ -1903,4 +1834,100 @@ export const bronn = () => {
         }
     b.del(del).boks(3.5, 0.15, 0.15, TRE2, 0, 3.66, 0);
     return b.geo(0.2);
+};
+/** Veiskiltet: én pil for hver vei ut, på en stolpe med et lite tak og en lykt. */
+export const veiskilt = (retninger: number[]) => {
+    fro(131);
+    const b = ny(),
+        topp = 2.35 + retninger.length * 0.44;
+    stang(b, [0, -0.3, 0], [0.04, topp, 0], 0.14, 0.1, '#7d5334', 9);
+    for (let i = 0; i < 6; i++)
+        ball(
+            b,
+            0.26 + (i % 3) * 0.05,
+            i % 2 ? '#aaa3b8' : '#8a839b',
+            Math.sin(i * 1.05) * 0.3,
+            0.06,
+            Math.cos(i * 1.05) * 0.3,
+            0,
+            i,
+            0,
+            [1.15, 0.8, 1],
+            1
+        );
+    retninger.forEach((a, k) => {
+        const q = ny(),
+            y = topp - 0.42 - k * 0.46,
+            f = ['#c08a58', '#a87443', '#d0a06c'][k % 3];
+        // Pila er en planke som er spisset med øks.
+        const form = new T.Shape();
+        form.moveTo(-0.32, -0.17);
+        form.lineTo(1.12, -0.19);
+        form.lineTo(1.5, 0.01);
+        form.lineTo(1.12, 0.2);
+        form.lineTo(-0.3, 0.17);
+        form.lineTo(-0.22, 0);
+        q.legg(
+            new T.ExtrudeGeometry(form, {
+                depth: 0.07,
+                bevelEnabled: true,
+                bevelSize: 0.022,
+                bevelThickness: 0.022,
+                bevelSegments: 1,
+            }),
+            f,
+            0,
+            0,
+            0.1,
+            0,
+            0,
+            (k % 2 ? 1 : -1) * 0.035
+        );
+        for (let i = 0; i < 3; i++)
+            q.boks(
+                0.32 - i * 0.05,
+                0.035,
+                0.012,
+                '#7d5334',
+                0.28 + i * 0.32,
+                0.03 - (i % 2) * 0.05,
+                0.2
+            );
+        for (const e of [-0.09, 0.09]) ball(q, 0.028, '#4a4258', e, 0, 0.2, 0, 0, 0, 1, 0);
+        b.del(q, 0.02, y, 0, a - Math.PI / 2);
+    });
+    for (const s of [-1, 1])
+        b.fas(0.02).boks(0.62, 0.06, 0.42, '#c8503a', 0.04, topp + 0.12, s * 0.15, s * 0.62);
+    b.fas(0);
+    slange(
+        b,
+        [
+            [0.05, topp - 0.12, 0],
+            [-0.3, topp + 0.02, 0.02],
+            [-0.46, topp - 0.16, 0.03],
+        ],
+        0.028,
+        0.022,
+        '#4a4258',
+        6,
+        5
+    );
+    dreid(
+        b,
+        [
+            [0.03, -0.42],
+            [0.1, -0.4],
+            [0.115, -0.36],
+            [0.1, -0.12],
+            [0.13, -0.09],
+            [0.05, 0],
+            [0, 0.01],
+        ],
+        8,
+        (_, y) => (y > -0.37 && y < -0.13 ? GLO : '#4a4258'),
+        -0.46,
+        topp - 0.16,
+        0.03
+    );
+    return b.geo(0.12);
 };

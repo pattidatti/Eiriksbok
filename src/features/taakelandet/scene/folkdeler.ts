@@ -155,6 +155,7 @@ const kropp = () => {
     );
     // Bånd langs kanten, belte med spenne, pung og snøring i halsen.
     ring(b, 0.2, 0.026, LAER2, Math.PI * 2, 13, 0, 0.225, 0, Math.PI / 2, 0, 0, [1, 0.8, 1.5]);
+    if (GROV.paa) return b;
     ring(b, 0.034, 0.011, GULL, Math.PI * 2, 9, 0, 0.225, 0.176, 0, 0, 0, [1.1, 1, 1]);
     ball(b, 0.062, LAER, -0.17, 0.165, 0.09, 0, 0.5, 0.1, [0.95, 1.15, 0.6], 2);
     ball(b, 0.04, LAER2, -0.172, 0.205, 0.105, 0, 0.5, 0.1, [1.35, 0.6, 0.75], 1);
@@ -333,9 +334,10 @@ const hode = () => {
 };
 /** Øynene står for seg selv, så de kan blunke. Nullpunktet er midt i øyet. */
 const oyne = () => {
-    const b = ny();
+    const b = ny(),
+        d = GROV.paa ? 1 : 2;
     for (const s of [-1, 1]) {
-        ball(b, 0.05, '#fffaf2', s * 0.098, 0, 0.214, 0, s * 0.36, 0, [0.98, 1.16, 0.42], 2);
+        ball(b, 0.05, '#fffaf2', s * 0.098, 0, 0.214, 0, s * 0.36, 0, [0.98, 1.16, 0.42], d);
         ball(
             b,
             0.038,
@@ -347,9 +349,10 @@ const oyne = () => {
             s * 0.3,
             0,
             [0.92, 1.24, 0.45],
-            2
+            d
         );
         ball(b, 0.0125, '#ffffff', s * 0.093 - 0.014, 0.019, 0.246, 0, 0, 0, [1, 1.1, 0.6], 1);
+        if (GROV.paa) continue;
         ball(b, 0.0065, '#ffffff', s * 0.093 + 0.012, -0.018, 0.245, 0, 0, 0, 1, 0);
         // Mørk strek over øyet: vippene.
         slange(
