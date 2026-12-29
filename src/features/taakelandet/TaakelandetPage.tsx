@@ -126,7 +126,7 @@ export function TaakelandetPage() {
             }
             s.beroring = beroring();
             if (f.nett) {
-                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
+                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start);
                 s.nett.begynn(f.nett.ko);
             }
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
