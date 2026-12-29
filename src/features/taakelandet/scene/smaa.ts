@@ -209,7 +209,8 @@ export class Smaatt {
                     continue;
                 }
                 q = this.lag(f);
-                s.natur.rydd(f.x, f.z, SMAARAD[f.slag] + 0.6);
+                s.natur.rydd(f.x, f.z, SMAARAD[f.slag] + (f.slag === 'vindhull' ? 5 : 2));
+                if (f.slag === 'myntbue') for (const p of q.plasser) s.natur.rydd(p[0], p[2], 1.6);
             }
             q.d = Math.hypot(f.x - x, f.z - z);
             this.liste.push(q);
@@ -248,7 +249,7 @@ export class Smaatt {
         const i = s.loft.findIndex((l) => l.x === f.x && l.z === f.z);
         if (i >= 0) s.loft.splice(i, 1);
         if (!q.fast) return s.hoyder.sett(navn, null);
-        if (f.slag === 'vindhull') s.loft.push({ x: f.x, z: f.z, r: 3.1, topp: f.y + 21, v: 8 });
+        if (f.slag === 'vindhull') s.loft.push({ x: f.x, z: f.z, r: 6.5, topp: f.y + 21, v: 8 });
         const flytt = <X extends { x: number; z: number; r: number }>(p: X): X => {
                 const [x, , z] = this.punkt(q, [p.x, 0, p.z]);
                 return { ...p, x, z, r: p.r + f.r };

@@ -21,6 +21,7 @@ import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import { Dyrene } from './dyr';
 import { Smaatt } from './smaa';
 import {
     enkelMal,
@@ -263,6 +264,7 @@ export class Funnene {
     private hoy: boolean;
     private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
     private smaa: Smaatt;
+    private dyr: Dyrene;
     private forSlag = -1;
     private brukt = -99;
     private portTid = -99;
@@ -271,6 +273,7 @@ export class Funnene {
         this.s = s;
         this.hoy = s.natur.fjernt > 10;
         this.smaa = new Smaatt(s, this.hoy);
+        this.dyr = new Dyrene(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
@@ -378,7 +381,7 @@ export class Funnene {
                     continue;
                 }
                 a = this.lagAktiv(f);
-                this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
+                this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 2);
             }
             a.d = d;
             this.aktive.push(a);
@@ -749,6 +752,7 @@ export class Funnene {
             j = s.jeg;
         if (s.hule) return;
         this.smaa.steg(dt);
+        this.dyr.steg(dt, this.aktive);
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.4;
             this.finn();
@@ -1064,7 +1068,6 @@ export class Funnene {
                 this.royk,
                 ...this.roter.values(),
             ];
-        void dt;
         if (s.hule) return;
         for (const m of alle) m.tom();
         for (const a of this.aktive) {
@@ -1197,6 +1200,7 @@ export class Funnene {
                 this.gloen(x, y, z, 8.5 + Math.sin(t * 1.7) * 0.6, TAAKE, 0.34 + 0.16 * natt);
             }
         }
+        this.dyr.tegn(dt, this.gloen);
         this.smaa.tegn({ gloen: this.gloen, fro: this.tegnFro });
         // Steinen du bærer, over hodet.
         const b = this.aktive.find((a) => a.gate?.baerer);
@@ -1364,6 +1368,7 @@ export class Funnene {
     }
     dispose() {
         this.smaa.dispose();
+        this.dyr.dispose();
         for (const m of [
             ...this.naer.values(),
             ...this.langt.values(),
