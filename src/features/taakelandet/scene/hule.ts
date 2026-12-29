@@ -2,13 +2,14 @@
 // Veggene løses opp der de ville skjult eleven.
 
 import * as T from 'three';
-import { gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '../regler/hule';
+import { PORTEN, gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '../regler/hule';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import * as ben from './benker';
 import { felles, kvalitet, stoff } from './bygg';
 import { GROV } from './former';
 import * as del from './huledeler';
 import { Flekker, Ildsted, stoytekstur } from './ild';
+import { totem } from './modeller2';
 import { Myk } from './myk';
 import { kobberstein } from './vekster';
 
@@ -270,6 +271,8 @@ const PYNT: Record<Pynt['slag'], () => T.BufferGeometry> = {
     stein: del.stein,
     bein: del.bein,
     baal: ben.baal,
+    gryte: del.gryte,
+    totem,
     stige: del.stige,
     soyle: del.soyle,
     krystall: () => del.krystall(SONE[3].krystall),
@@ -321,6 +324,7 @@ export class Hulescene {
             bjelker: del.bjelker,
             trone: del.trone,
             pil: del.pil,
+            port: del.port,
             k0: () => del.krystall(SONE[0].krystall, 6, 80),
             k1: () => del.krystall(SONE[1].krystall, 7, 81),
             k2: () => del.krystall(SONE[2].krystall, 6, 82),
@@ -332,7 +336,7 @@ export class Hulescene {
         for (const k in antall) {
             const o = new T.InstancedMesh(
                 former[k](),
-                /blokk|soyle|stige|bjelker|rot|istapp|spiss|trone|vev|k\d/.test(k)
+                /blokk|soyle|stige|bjelker|rot|istapp|spiss|trone|vev|port|totem|k\d/.test(k)
                     ? this.skjermer
                     : this.mat,
                 Math.min(antall[k], 260)
@@ -394,7 +398,13 @@ export class Hulescene {
                 f
             );
             if (p.slag === 'fakkel') this.fakler.push(new Ildsted(p.x, y + 2.3, p.z, 0.46, 0.44));
-            if (p.slag === 'baal') this.fakler.push(new Ildsted(p.x, y + 1.2, p.z, 1.2, 1.02));
+            if (p.slag === 'baal')
+                // Under gryta er flammene lave.
+                this.fakler.push(
+                    p.rom === PORTEN
+                        ? new Ildsted(p.x, y + 0.9, p.z, 0.72, 0.72)
+                        : new Ildsted(p.x, y + 1.2, p.z, 1.2, 1.02)
+                );
         }
         // Bjelker der gangene går ut av rommene, så du ser hvor veien fortsetter.
         for (const g of h.ganger)
@@ -419,10 +429,17 @@ export class Hulescene {
                 };
                 const v = til(1),
                     w = til(-1),
-                    bred = (v + w) / 2;
-                if (bred > 4.2) continue;
-                const mx = x + (uz * (v - w)) / 2,
+                    bred = (v + w) / 2,
+                    mx = x + (uz * (v - w)) / 2,
                     mz = z - (ux * (v - w)) / 2;
+                if (a.slag === 'port' && b.slag === 'sjef') {
+                    // Her begynner det Haugkallen eier.
+                    const r = Math.atan2(-ux, -uz);
+                    this.porten = { x: mx, y: gulvI(h, mx, mz), z: mz, r, puls: 0 };
+                    this.sett('port', mx, this.porten.y, mz, r, [klem(bred / 3, 0.85, 1.25), 1, 1]);
+                    continue;
+                }
+                if (bred > 4.2) continue;
                 this.sett('bjelker', mx, gulvI(h, mx, mz) - 0.05, mz, Math.atan2(-ux, -uz), [
                     bred,
                     1.04,
@@ -516,7 +533,7 @@ export class Hulescene {
                 a < 0.31 &&
                 (this.h.sted
                     ? !!this.h.sted.hvem[p.rom - 1]?.some(([q]) => q === 'edderkopp')
-                    : [3, 4, 8, 10, 11].includes(p.rom))
+                    : [3, 4, 8, 10].includes(p.rom))
             ) {
                 const [x, z] = ved(0.05);
                 this.sett(
@@ -630,6 +647,50 @@ export class Hulescene {
         o.visible = false;
         this.rot.add(o);
         this.snarvei = o;
+    }
+    /** Porten inn til Haugkallen. `puls` settes til 1 når han slår i gulvet, og dør ut. */
+    porten: { x: number; y: number; z: number; r: number; puls: number } | null = null;
+    /** Kulda som siger ut av porten, og lyset som blaffer opp for hvert slag. */
+    private kulde(dt: number, x: number, z: number) {
+        const p = this.porten,
+            t = felles.tid.value,
+            l = this.lys2;
+        if (!p || (p.x - x) ** 2 + (p.z - z) ** 2 > 40 * 40) return;
+        p.puls = Math.max(0, p.puls - dt * 0.85);
+        const s = Math.sin(p.r),
+            c = Math.cos(p.r),
+            lys = 0.3 + 0.7 * p.puls ** 2;
+        // Bak porten er det blått.
+        l.legg(p.x - s * 2.2, p.y + 2.2, p.z - c * 2.2, 3.4, KALDT, 0.34 * lys);
+        // Øynene i skallen, og runene på hver side.
+        for (const [a, y, r, styrke] of [
+            [0.36, 5.7, 0.42, 0.9],
+            [3.42, 2.4, 0.95, 0.6],
+            [3.26, 4.1, 0.55, 0.6],
+        ])
+            for (const k of [-a, a])
+                l.legg(
+                    p.x + s * (a < 1 ? 1.85 : 0.85) + c * k,
+                    p.y + y,
+                    p.z + c * (a < 1 ? 1.85 : 0.85) - s * k,
+                    r,
+                    KALDT,
+                    styrke * lys
+                );
+        for (let i = 0; i < 14; i++) {
+            // Dis langs gulvet, ut i rommet og bort.
+            const f = (t * 0.085 + rutetall(i, 3, 17)) % 1,
+                side = (rutetall(i, 5, 17) - 0.5) * (4 + f * 5) + Math.sin(t * 0.4 + i) * 0.5,
+                fram = -1.5 + f * 8;
+            l.legg(
+                p.x + s * fram + c * side,
+                p.y + 0.3 + f * 0.25,
+                p.z + c * fram - s * side,
+                1 + f * 1.5,
+                KALDT,
+                0.13 * Math.sin(f * Math.PI) * (0.7 + 0.6 * p.puls)
+            );
+        }
     }
     /** Hula er ferdig: stigen kommer ned. Svarer med om den var borte til nå. */
     aapneUt() {
@@ -980,6 +1041,7 @@ export class Hulescene {
             this.snarvei.children[0].position.y =
                 (1 - u * u) * 9 + (u > 0.8 ? Math.sin((u - 0.8) * 15.7) * 0.12 : 0);
         }
+        this.kulde(dt, x, z);
         for (const k of this.lokk) {
             k.t += dt;
             // Lokket spretter opp og gynger på plass.
@@ -1044,7 +1106,8 @@ export class Hulescene {
         this.rot.removeFromParent();
     }
 }
-const MOTE = new T.Color(),
+const KALDT = new T.Color('#7fd4ff'),
+    MOTE = new T.Color(),
     GULL = new T.Color(),
     DRAAPE = new T.Color('#a8dcff');
 /** Høyden opp veggen (0 til 1), og hvor langt inn i fjellet den ligger der. */

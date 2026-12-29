@@ -150,6 +150,31 @@ export const forenkle = (g: T.BufferGeometry, flest = FLEST): T.BufferGeometry =
     ut.setAttribute('tint', new T.Float32BufferAttribute(L, 1));
     return ut;
 };
+/**
+ * Bakkanten på en vinge henger ned som på et seil uten vind. Kameraet er bak deg når du flyr, og uten
+ * dette så du bare en strek.
+ */
+const heng = (g: T.BufferGeometry) => {
+    const p = g.attributes.position,
+        n = g.attributes.normal,
+        FRA = 0.12,
+        NED = 0.52,
+        E = 1.5;
+    for (let i = 0; i < p.count; i++) {
+        const u = FRA - p.getZ(i);
+        if (u <= 0) continue;
+        p.setY(i, p.getY(i) - NED * u ** E);
+        // Normalen vipper like mye som duken.
+        const v = Math.atan(NED * E * u ** (E - 1)),
+            c = Math.cos(v),
+            s = Math.sin(v),
+            y = n.getY(i),
+            z = n.getZ(i);
+        n.setY(i, y * c + z * s);
+        n.setZ(i, z * c - y * s);
+    }
+    return g;
+};
 /** Hvor sterkt det som lyser, skinner midt på dagen også. */
 const GLOD = 0.62;
 /**
@@ -184,7 +209,8 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
         froTil(k);
         GROV.paa = u === 1;
         try {
-            g = duken(k, DELER[k as keyof typeof DELER]().geo(0.12));
+            g = DELER[k as keyof typeof DELER]().geo(0.12);
+            g = duken(k, VINGER.has(k) ? heng(g) : g);
         } finally {
             GROV.paa = false;
         }

@@ -1074,6 +1074,8 @@ export class Folk {
     private groveste = Infinity;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
+    /** Eleven selv: alltid med alle detaljer, også når kameraet trekker seg unna mens du flyr. */
+    selv: Figur | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
     langt = 27;
     /** Så nær må de være for å få de fineste delene. 0 gir grove til alle. */
@@ -1248,6 +1250,10 @@ export class Folk {
                     : d < Math.min(STASGROVT, this.groveste) * (f.m.utgave < 2 ? 1.06 : 1)
                       ? 1
                       : 2;
+            if (f === this.selv) {
+                this.naa = this.fint ? 0 : 1;
+                this.stasgrov = this.naa ? 1 : 0;
+            }
             f.m.utgave = this.stasgrov;
             if (dx * dx + dz * dz > this.langt * this.langt) {
                 const bob = Math.abs(Math.sin(f.fase)) * 0.08 * f.fart;
