@@ -1,0 +1,234 @@
+// De små, hemmelige hulene. De står ikke på noe kart før noen har funnet dem.
+
+import type { Dyr } from './kryp';
+import type { Tingen } from './ting';
+
+export type Smaahule = {
+    nr: number;
+    id: string;
+    navn: string;
+    /** Det du får høre når du finner den. */
+    om: string;
+    /** Det verten på vertshuset har hørt. */
+    rykte: string;
+    x: number;
+    z: number;
+    /** Retningen åpningen vender. */
+    r: number;
+    /** Hvilke farger og vekster det er der inne. */
+    sone: number;
+    /** Hvor sterke monstrene er, målt i rom i Dalgrotta. */
+    dyp: number;
+    /** Monstrene i hvert rom. Det siste rommet har den store kista. */
+    hvem: [Dyr, number][][];
+    kobber: number;
+    skatt: [Tingen, number][];
+};
+type Raa = Omit<Smaahule, 'nr'>;
+export const HULER: Smaahule[] = (
+    [
+        {
+            id: 'draape',
+            navn: 'Dråpehula',
+            om: 'Rett under stupet der du begynte',
+            rykte: 'Står du stille under Utkikken, hører du noe som drypper inne i fjellet.',
+            x: 4,
+            z: 298,
+            r: 3.92,
+            sone: 1,
+            dyp: 2,
+            hvem: [[], [['tusse', 2]], [['tusse', 3]], [['tusse', 4]]],
+            kobber: 22,
+            skatt: [
+                ['ild', 3],
+                ['kobbermalm', 5],
+                ['stek', 2],
+            ],
+        },
+        {
+            id: 'ravn',
+            navn: 'Ravnehula',
+            om: 'Tussene har gravd seg inn under borgen',
+            rykte: 'Ragna i Ravneborg klager over bråk i kjelleren. Hun har ingen kjeller.',
+            x: 185,
+            z: 137,
+            r: 1.57,
+            sone: 0,
+            dyp: 3,
+            hvem: [
+                [],
+                [['tusse', 3]],
+                [['edderkopp', 2]],
+                [
+                    ['tusse', 3],
+                    ['edderkopp', 1],
+                ],
+            ],
+            kobber: 30,
+            skatt: [
+                ['barre', 2],
+                ['olje', 2],
+                ['tau', 2],
+            ],
+        },
+        {
+            id: 'sopp',
+            navn: 'Soppgrotta',
+            om: 'Alt som vokser her, lyser i mørket',
+            rykte: 'Vest for enga er det et berg som lyser svakt om natta.',
+            x: -332,
+            z: 96,
+            r: 1.96,
+            sone: 4,
+            dyp: 4,
+            hvem: [[], [['edderkopp', 2]], [['edderkopp', 3]], [['tusse', 4]], [['edderkopp', 4]]],
+            kobber: 40,
+            skatt: [
+                ['urt', 6],
+                ['silke', 4],
+                ['suppe', 2],
+            ],
+        },
+        {
+            id: 'ekko',
+            navn: 'Ekkohula',
+            om: 'Rop, og noe roper tilbake',
+            rykte: 'Øst for borgen svarer fjellet når du roper. Det pleier ikke fjell å gjøre.',
+            x: 576,
+            z: 82,
+            r: 3.92,
+            sone: 1,
+            dyp: 5,
+            hvem: [
+                [],
+                [['ulv', 2]],
+                [['ulv', 3]],
+                [['troll', 1]],
+                [
+                    ['ulv', 3],
+                    ['troll', 1],
+                ],
+            ],
+            kobber: 48,
+            skatt: [
+                ['iskrystall', 4],
+                ['barre', 3],
+                ['is', 2],
+            ],
+        },
+        {
+            id: 'rubin',
+            navn: 'Rubingangen',
+            om: 'Veggene er fulle av røde steiner',
+            rykte: 'En steinhugger kom tilbake fra nordvest med røde fingre og et stort smil.',
+            x: -308,
+            z: -345,
+            r: 1.18,
+            sone: 2,
+            dyp: 6,
+            hvem: [[], [['tusse', 5]], [['troll', 1]], [['edderkopp', 4]], [['troll', 2]]],
+            kobber: 60,
+            skatt: [
+                ['jern', 4],
+                ['gullskaal', 1],
+                ['olje', 3],
+            ],
+        },
+        {
+            id: 'smugler',
+            navn: 'Smuglerhula',
+            om: 'Noen har gjemt noe her, og glemt å hente det',
+            rykte: 'Ved havet, bak den bratte klippen øst for Havna, forsvant det båter før i tida.',
+            x: -381,
+            z: 2171,
+            r: 5.1,
+            sone: 0,
+            dyp: 7,
+            hvem: [[], [['tusse', 5]], [['edderkopp', 4]], [['tusse', 6]], [['troll', 2]]],
+            kobber: 90,
+            skatt: [
+                ['gullskaal', 2],
+                ['silke', 4],
+                ['fiskesuppe', 3],
+            ],
+        },
+        {
+            id: 'rot',
+            navn: 'Rothulen',
+            om: 'Røttene til hele skogen møtes her nede',
+            rykte: 'Trærne i Skogkanten har samme røtter, sier de. Finn stedet der røttene kommer ut.',
+            x: -2645,
+            z: 101,
+            r: 2.35,
+            sone: 4,
+            dyp: 8,
+            hvem: [
+                [],
+                [['edderkopp', 4]],
+                [['edderkopp', 5]],
+                [
+                    ['troll', 1],
+                    ['edderkopp', 2],
+                ],
+                [['edderkopp', 6]],
+            ],
+            kobber: 100,
+            skatt: [
+                ['silke', 8],
+                ['jernbarre', 2],
+                ['gullskaal', 1],
+            ],
+        },
+        {
+            id: 'ishall',
+            navn: 'Ishallen',
+            om: 'Her har ingen gått på hundre år',
+            rykte: 'Under Isen ligger det en sal av bare is. Ulvene passer på den.',
+            x: 1742,
+            z: -2602,
+            r: 1.18,
+            sone: 3,
+            dyp: 9,
+            hvem: [
+                [],
+                [['ulv', 4]],
+                [['ulv', 5]],
+                [['troll', 2]],
+                [
+                    ['troll', 2],
+                    ['ulv', 3],
+                ],
+            ],
+            kobber: 130,
+            skatt: [
+                ['iskrystall', 8],
+                ['stjernemalm', 1],
+                ['jernbarre', 2],
+            ],
+        },
+        {
+            id: 'glo',
+            navn: 'Glohulen',
+            om: 'Steinen er varm å ta på',
+            rykte: 'Ved Krateret puster fjellet varmt. Den som følger varmen inn, blir rik eller stekt.',
+            x: 4226,
+            z: -1020,
+            r: 5.49,
+            sone: 5,
+            dyp: 11,
+            hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['troll', 3]]],
+            kobber: 180,
+            skatt: [
+                ['varmestein', 4],
+                ['stjernemalm', 2],
+                ['gullskaal', 2],
+            ],
+        },
+    ] satisfies Raa[] as Raa[]
+).map((h, nr) => ({ ...h, nr }));
+
+/** Tallet hula bygges av. Den ser lik ut for alle, og er ny i morgen. */
+export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag % 1000);
+/** Hvilken liten hule tallet hører til, eller null for Dalgrotta. */
+export const smaahule = (fro: number): Smaahule | null =>
+    fro >= 20000 ? (HULER[Math.floor((fro - 20000) / 1000)] ?? null) : null;

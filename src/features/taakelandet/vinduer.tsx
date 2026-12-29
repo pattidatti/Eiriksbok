@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Lock } from 'lucide-react';
 import { FERDIKON, useSpill } from './brukspill';
 import { lagreBilde, lagreLydvalg } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
+import { HULER } from './regler/huler';
 import { LITT, belonninger } from './regler/evner';
 import { niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
@@ -544,8 +545,30 @@ const Vertshus = ({ s }: Felles) => (
                 Spør om skyss
             </button>
         </div>
+        <Rykter s={s} />
     </Ramme>
 );
+/** Det folk snakker om ved peisen: hvor de hemmelige hulene er. */
+const Rykter = ({ s }: { s: Spill }) => {
+    const g = s.sp.gjort,
+        igjen = HULER.filter((h) => !g[`hule:${h.id}`]),
+        tomme = HULER.filter((h) => g[`hjerte:${h.id}`]).length;
+    return (
+        <>
+            <h3>Det folk hvisker om</h3>
+            <ul className="taake-rykter">
+                {igjen.slice(0, 3).map((h) => (
+                    <li key={h.id}>«{h.rykte}»</li>
+                ))}
+                {!igjen.length && <li>Du har funnet alle de hemmelige hulene i landet.</li>}
+            </ul>
+            <p className="liten">
+                Innerst i hver hemmelig hule ligger det en hjertestein. Den gjør at du tåler mer. Du
+                har {tomme} av {HULER.length}.
+            </p>
+        </>
+    );
+};
 const Meny = ({ s }: Felles) => {
     const [sikker, settSikker] = useState(false),
         t = useSpill(s);

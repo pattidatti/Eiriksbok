@@ -1,5 +1,6 @@
 // Hulene: tolv rom på rekke, trangere og farligere jo dypere du går. Bygges likt av samme frø.
 
+import { smaahule, type Smaahule } from './huler';
 import { nyttKryp, type Dyr, type Kryp } from './kryp';
 import { bland, jevn, klem, lagTilfeldig, stoy } from './tall';
 import type { Tingen } from './ting';
@@ -10,7 +11,8 @@ export type Rom = {
     z: number;
     y: number;
     r: number;
-    slag: 'rom' | 'hvile' | 'sjef' | 'skatt';
+    /** «sal» er det innerste rommet i en liten hule. */
+    slag: 'rom' | 'hvile' | 'sjef' | 'skatt' | 'sal';
 };
 export type Gang = { a: number; b: number; bred: number };
 export type Skatt = {
@@ -33,6 +35,10 @@ export type Pynt = {
 };
 export type Hule = {
     fro: number;
+    /** Den lille hula dette er, eller null i Dalgrotta. */
+    sted: Smaahule | null;
+    /** Hvor mange rom det er på rekke innover. */
+    antall: number;
     rom: Rom[];
     ganger: Gang[];
     skatter: Skatt[];
@@ -55,15 +61,28 @@ const HVEM: [Dyr, number][][] = [
 ];
 
 export const lagHule = (fro: number): Hule => {
-    const r = lagTilfeldig(fro * 97 + 5),
+    const sted = smaahule(fro),
+        antall = sted ? sted.hvem.length : ANTALLROM,
+        r = lagTilfeldig(fro * 97 + 5),
         rom: Rom[] = [],
         ganger: Gang[] = [];
     const ledig = (x: number, z: number, rad: number, fra: number) =>
         rom.every((q) => q.i === fra || Math.hypot(q.x - x, q.z - z) > q.r + rad + 5);
     let vei = -Math.PI / 2;
-    for (let i = 1; i <= ANTALLROM; i++) {
-        const sjef = i === ANTALLROM,
-            rad = sjef ? 17 : i === 1 ? 8 : i === 6 ? 7.5 : 8.2 + r() * 3;
+    for (let i = 1; i <= antall; i++) {
+        const sjef = !sted && i === antall,
+            sal = !!sted && i === antall,
+            rad = sjef
+                ? 17
+                : sal
+                  ? 11.5
+                  : i === 1
+                    ? sted
+                        ? 6.5
+                        : 8
+                    : i === 6
+                      ? 7.5
+                      : 8.2 + r() * 3;
         if (i === 1) {
             rom.push({ i: 1, x: 0, z: 0, y: 0, r: rad, slag: 'rom' });
             continue;
@@ -87,12 +106,12 @@ export const lagHule = (fro: number): Hule => {
             z,
             y: f.y - 1.3,
             r: rad,
-            slag: sjef ? 'sjef' : i === 6 ? 'hvile' : 'rom',
+            slag: sjef ? 'sjef' : sal ? 'sal' : i === 6 ? 'hvile' : 'rom',
         });
         ganger.push({ a: i - 2, b: i - 1, bred: 2.3 + r() * 0.5 });
     }
     // Tre skattkammer på siden, som du må lete etter.
-    for (const fra of [3, 7, 10]) {
+    for (const fra of sted ? [2] : [3, 7, 10]) {
         const f = rom[fra - 1];
         for (let k = 0; k < 90; k++) {
             const v = r() * 6.283,
@@ -107,6 +126,8 @@ export const lagHule = (fro: number): Hule => {
     }
     const h: Hule = {
         fro,
+        sted,
+        antall,
         rom,
         ganger,
         skatter: [],
@@ -145,7 +166,7 @@ export const lagHule = (fro: number): Hule => {
     const pynt = (slag: Pynt['slag'], q: Rom, p: [number, number] | null, s = 1) =>
         p && h.pynt.push({ slag, x: p[0], z: p[1], r: r() * 6.283, s, rom: q.i });
     for (const q of rom) {
-        const n = q.i % 100,
+        const n = sted ? klem(sted.dyp + (q.i % 100) - 2, 2, 11) : q.i % 100,
             dypt = n / ANTALLROM;
         if (q.slag === 'skatt') {
             opptatt.push([q.x, q.z, 1]);
@@ -175,7 +196,27 @@ export const lagHule = (fro: number): Hule => {
             const p = plass(q, 0.55, 0.75, 1);
             if (p) h.pynt.push({ slag: 'stige', x: p[0], z: p[1], r: 0, s: 1, rom: 6 });
         }
-        for (let k = 0; k < (q.slag === 'sjef' ? 6 : 3); k++)
+        if (q.slag === 'sal') {
+            // Den store kista står innerst, og vender mot den som kommer inn.
+            const f = rom[antall - 2],
+                d = Math.hypot(q.x - f.x, q.z - f.z),
+                ux = (q.x - f.x) / d,
+                uz = (q.z - f.z) / d,
+                x = q.x + ux * q.r * 0.5,
+                z = q.z + uz * q.r * 0.5;
+            opptatt.push([x, z, 2.2]);
+            h.skatter.push({
+                id: 'kH',
+                slag: 'kiste',
+                x,
+                z,
+                r: Math.atan2(-ux, -uz),
+                rom: q.i,
+                kobber: sted!.kobber,
+                innhold: sted!.skatt,
+            });
+        }
+        for (let k = 0; k < (q.slag === 'sjef' || q.slag === 'sal' ? 6 : 3); k++)
             pynt('fakkel', q, plass(q, 0.78, 0.92, 0.35));
         for (let k = 0; k < 4 + r() * 3; k++)
             pynt(
@@ -184,7 +225,7 @@ export const lagHule = (fro: number): Hule => {
                 plass(q, 0.55, 0.92, 0.5),
                 0.7 + r() * 0.7
             );
-        if (q.slag !== 'sjef' && q.r > 9)
+        if (q.slag === 'rom' && q.r > 9)
             pynt('soyle', q, plass(q, 0.25, 0.5, 1.1), 0.9 + r() * 0.4);
         for (
             let k = 0;
@@ -387,7 +428,8 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
         r = lagTilfeldig(h.fro + 3);
     for (const q of h.rom) {
         if (q.i > ANTALLROM || tommeRom.has(q.i)) continue;
-        for (const [dyr, n] of HVEM[q.i])
+        const styrke = h.sted ? h.sted.dyp + q.i - 2 : q.i;
+        for (const [dyr, n] of h.sted ? h.sted.hvem[q.i - 1] : HVEM[q.i])
             for (let k = 0; k < n; k++) {
                 const v = r() * 6.283,
                     d = dyr === 'kjempe' ? 0 : q.r * (0.15 + r() * 0.35);
@@ -396,7 +438,7 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                         dyr,
                         q.x + Math.cos(v) * d,
                         q.z + Math.sin(v) * d,
-                        dyr === 'kjempe' ? 1 : 1 + (q.i - 1) * 0.21
+                        dyr === 'kjempe' ? 1 : 1 + (styrke - 1) * 0.21
                     )
                 );
             }

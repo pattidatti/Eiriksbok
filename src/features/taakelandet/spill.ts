@@ -21,6 +21,7 @@ import {
     type Hule,
     type Skatt,
 } from './regler/hule';
+import { HULER, huletall, type Smaahule } from './regler/huler';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -38,7 +39,7 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, type Ting } from './regler/natur';
-import { fornyMaal, gjor, maksLiv, niva, tren, type Spiller } from './regler/spiller';
+import { fornyMaal, gjor, maksLiv, niva, teller, tren, type Spiller } from './regler/spiller';
 import { Stoffer } from './regler/stoffer';
 import { klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
@@ -80,6 +81,7 @@ import { Samfunn } from './samfunn';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene } from './scene/funn';
+import { Hulemunner } from './scene/hulemunner';
 import { Hulescene } from './scene/hule';
 import { Klynge } from './scene/klynge';
 import { Kamera } from './scene/kamera';
@@ -131,6 +133,7 @@ export class Spill {
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
+    private munner: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
     /** Alt du kan stå på eller støte borti utenom bakken: gulv, trapper, tak, heller og tårn. */
@@ -228,6 +231,7 @@ export class Spill {
         this.blomsterspor = new Blomsterspor(this);
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
+        this.munner = new Hulemunner(this, this.ute);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
@@ -994,6 +998,7 @@ export class Spill {
                 glo: true,
             });
             this.gaXp('klatre', 12 + h.dypest * 3);
+            if (s.id === 'kH' && h.h.sted) this.storkista(h.h.sted);
         } else this.gaXp('grave', 18);
     }
     /** Kjempas slag knuser iskrystaller, og da blir det glatt. */
@@ -1442,9 +1447,9 @@ export class Spill {
         gjor(this.sp, `solgt:${t}`, n);
     }
     /* ---------- hula ---------- */
-    gaaInn(rom = 1) {
+    gaaInn(rom = 1, sted: Smaahule | null = null) {
         this.fiender.tom();
-        const h = lagHule(this.huleFro());
+        const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
         const scene = new Hulescene(h, this.hoy);
         this.hule = {
             h,
@@ -1473,16 +1478,55 @@ export class Spill {
         );
         this.kamera.vipp = 0.72;
         this.kamera.avstand = 9.5;
-        gjor(this.sp, 'hule');
+        gjor(this.sp, sted ? 'smaahule' : 'hule');
         this.tavle.sett({ rom });
-        this.tavle.nyttSted('Dalgrotta', rom >= 6 ? 'Sjette rom' : 'Tolv rom ned til Haugkallen');
+        if (sted) {
+            this.tavle.nyttSted(sted.navn, sted.om);
+            // Den store kista fylles igjen i morgen.
+            if (this.sp.gjort[`kiste:${sted.id}`] === this.idag())
+                this.taSkatt(
+                    h.skatter.find((s) => s.id === 'kH')!,
+                    true
+                );
+        } else
+            this.tavle.nyttSted(
+                'Dalgrotta',
+                rom >= 6 ? 'Sjette rom' : 'Tolv rom ned til Haugkallen'
+            );
         lyd('dunk', 0.6);
     }
     /** Hula ser lik ut hele dagen, og er ny i morgen. */
-    huleFro = () => Math.floor(Date.now() / 86400000) % 9973;
+    huleFro = () => this.idag() % 9973;
+    private idag = () => Math.floor(Date.now() / 86400000);
+    /** Åpningen til hula du er i. */
+    get inngang(): { x: number; z: number; r: number } | null {
+        return this.hule && (this.hule.h.sted ?? { ...DALGROTTA, r: 0 });
+    }
+    /** Du går forbi åpningen til en hule ingen har fortalt deg om. */
+    private huleVed() {
+        const j = this.jeg,
+            h = HULER.find((q) => Math.hypot(q.x - j.x, q.z - j.z) < 13);
+        if (!h || this.sp.gjort[`hule:${h.id}`]) return;
+        this.sp.gjort[`hule:${h.id}`] = 1;
+        this.tavle.nyttSted(h.navn, 'Du fant en hemmelig hule');
+        this.gaXp('klatre', 25 + h.dyp * 6);
+        lyd('skatt');
+    }
+    /** Den store kista innerst. Den første gangen ligger det en hjertestein i den. */
+    private storkista(h: Smaahule) {
+        const g = this.sp.gjort;
+        g[`kiste:${h.id}`] = this.idag();
+        if (g[`hjerte:${h.id}`]) return;
+        g[`hjerte:${h.id}`] = 1;
+        this.sp.liv = maksLiv(this.sp);
+        const n = teller(this.sp, 'hjerte:*');
+        this.tavle.nyttSted('Hjertestein', `Nå tåler du mer. ${n} av ${HULER.length} funnet`);
+        lyd('skatt');
+    }
     gaaUt(flytt = true) {
-        const h = this.hule;
-        if (!h) return;
+        const h = this.hule,
+            ut = this.inngang;
+        if (!h || !ut) return;
         h.scene.dispose();
         this.hule = null;
         this.nett?.gikkUt();
@@ -1495,7 +1539,7 @@ export class Spill {
         this.kamera.avstand = 7.4;
         this.tavle.sett({ rom: 0, sjef: null });
         if (flytt) {
-            this.flyttTil(DALGROTTA.x, DALGROTTA.z + 5, 0);
+            this.flyttTil(ut.x + Math.sin(ut.r) * 5, ut.z + Math.cos(ut.r) * 5, ut.r);
             this.varm();
         }
     }
@@ -1532,6 +1576,7 @@ export class Spill {
         this.smellring.steg(dt);
         this.blomsterspor.tegn(dt);
         this.funn.steg(dt);
+        this.munner.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
@@ -1555,8 +1600,9 @@ export class Spill {
         this.sikte();
         this.finnBruk();
         this.stedene(dt);
-        this.sp.x = this.hule ? DALGROTTA.x : j.x;
-        this.sp.z = this.hule ? DALGROTTA.z + 5 : j.z;
+        const inn = this.inngang;
+        this.sp.x = inn ? inn.x + Math.sin(inn.r) * 5 : j.x;
+        this.sp.z = inn ? inn.z + Math.cos(inn.r) * 5 : j.z;
         if ((this.lagres += dt0) > 12) {
             this.lagres = 0;
             this.lagre?.();
@@ -1801,6 +1847,10 @@ export class Spill {
                 },
             };
         }
+        if (s.slag === 'smaahule') {
+            const h = HULER.find((q) => Math.hypot(q.x - s.x, q.z - s.z) < 3)!;
+            return { tekst: `Gå inn i ${h.navn}`, gjor: () => this.gaaInn(1, h) };
+        }
         if (s.slag === 'grotte')
             return {
                 tekst: 'Gå ned i Dalgrotta',
@@ -1846,17 +1896,18 @@ export class Spill {
         j.maske = !!this.nett?.iTaaka();
         if (this.hule) {
             const q = romVed(this.hule.h, j.x, j.z),
-                n = q.i > ANTALLROM ? q.i - 100 : q.i;
+                n = q.i > ANTALLROM ? q.i - 100 : q.i,
+                liten = !!this.hule.h.sted;
             this.tavle.sett({ rom: n });
             if (n > this.hule.dypest) {
                 this.hule.dypest = n;
                 this.gaXp('klatre', 6 + n * 2);
-                if (n === 12) {
+                if (n === 12 && !liten) {
                     this.tavle.nyttSted('Haugkallen', 'Kjempa under Dalen');
                     lyd('brol');
                 }
             }
-            if (n > (this.sp.gjort.rom ?? 0)) this.sp.gjort.rom = n;
+            if (!liten && n > (this.sp.gjort.rom ?? 0)) this.sp.gjort.rom = n;
             const k = this.fiender.liste.find((q2) => q2.dyr === 'kjempe' && q2.t !== 'dod');
             this.kamera.ekstra = k && n === 12 ? 4.5 : 0;
             if (k && n === 12)
@@ -1864,6 +1915,7 @@ export class Spill {
             else this.tavle.sett({ sjef: null });
             return;
         }
+        this.huleVed();
         let i = -1;
         for (const s of STED) if (Math.hypot(s.x - j.x, s.z - j.z) < (s.i ? 55 : BYRADIUS)) i = s.i;
         const land = landsdel(j.x, j.z) as Land | null;
@@ -2008,6 +2060,7 @@ export class Spill {
         this.byliv.dispose();
         this.samfunn.dispose();
         this.funn.dispose();
+        this.munner.dispose();
         this.folk.dispose();
         this.flokk.dispose();
         this.effekter.dispose();

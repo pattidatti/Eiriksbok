@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Minus, Navigation, Plus } from 'lucide-react';
 import { KARTRUTE, KNX, KNZ } from './kartet';
 import { lyd } from './lyd';
+import { HULER } from './regler/huler';
 import { DALGROTTA, KANT, STED, linjene } from './regler/kart';
 import type { Spill } from './spill';
 
@@ -120,6 +121,11 @@ export const Kart = ({ s }: { s: Spill }) => {
                 merke(X(DALGROTTA.x), Y(DALGROTTA.z), '#b8a4ff', 6);
                 if (v.m < 8) tekst('Dalgrotta', X(DALGROTTA.x), Y(DALGROTTA.z) - 16, '#d9ccff', 12);
             }
+            for (const q of HULER) {
+                if (!s.sp.gjort[`hule:${q.id}`]) continue;
+                merke(X(q.x), Y(q.z), '#ff9fc0', 6);
+                if (v.m < 8) tekst(q.navn, X(q.x), Y(q.z) - 16, '#ffd0e0', 12);
+            }
             const t = s.sp.teig;
             if (t) {
                 const x = X(t.x),
@@ -168,8 +174,7 @@ export const Kart = ({ s }: { s: Spill }) => {
                 g.fill();
             }
             /* deg */
-            const hx = s.hule ? DALGROTTA.x : s.jeg.x,
-                hz = s.hule ? DALGROTTA.z : s.jeg.z;
+            const { x: hx, z: hz } = s.inngang ?? s.jeg;
             g.save();
             g.translate(X(hx), Y(hz));
             g.rotate(Math.PI - s.jeg.r);

@@ -220,7 +220,7 @@ export const Hud = ({
             )}
             {t.rom ? (
                 <div className="taake-rom">
-                    {Array.from({ length: 12 }, (_, i) => (
+                    {Array.from({ length: s.hule?.h.antall ?? 12 }, (_, i) => (
                         <i
                             key={i}
                             className={
@@ -232,7 +232,9 @@ export const Hud = ({
                             }
                         />
                     ))}
-                    <span>Rom {t.rom} av 12</span>
+                    <span>
+                        Rom {t.rom} av {s.hule?.h.antall ?? 12}
+                    </span>
                 </div>
             ) : (
                 <Kompass s={s} />

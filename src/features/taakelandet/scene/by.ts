@@ -1,6 +1,7 @@
 // Byen i midten, og landsbyene ute ved stedene.
 
 import * as T from 'three';
+import { HULER } from '../regler/huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
@@ -28,6 +29,7 @@ export type Sone =
               | 'kartrom'
               | 'vertshus'
               | 'grotte'
+              | 'smaahule'
               | 'skyss'
               | 'teig'
               | 'kiste';
@@ -815,6 +817,26 @@ export class By {
                     DALGROTTA.z + 2.2
                 )
             );
+        for (const h of HULER) {
+            const ux = Math.sin(h.r),
+                uz = Math.cos(h.r);
+            this.soner.push({ slag: 'smaahule', x: h.x + ux, z: h.z + uz, r: 2.8 });
+            // Berget rundt åpningen. Du kan ikke gå tvers gjennom det.
+            for (const [a, b, l] of [
+                [0, -2.3, 2.2],
+                [2.7, -1.2, 1.5],
+                [-2.7, -1.2, 1.5],
+            ])
+                this.vegger.push({
+                    x: h.x + a * uz + b * ux,
+                    z: h.z - a * ux + b * uz,
+                    hl: l,
+                    hb: l,
+                    r: 0,
+                    rund: true,
+                    y1: bakke(h.x, h.z) + 4.5,
+                });
+        }
         this.soner.push({ slag: 'grotte', x: DALGROTTA.x, z: DALGROTTA.z + 0.6, r: 2.4 });
         for (const s of STED) if (s.i) this.lagSted(s.x, s.z, s.i);
     }
