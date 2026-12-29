@@ -93,6 +93,8 @@ type Gate = {
     x: number;
     y: number;
     z: number;
+    /** Hvor mange ganger eleven har bommet. */
+    feil?: number;
     vent: number;
     punkter: P3[];
     baerer: boolean;
@@ -400,7 +402,8 @@ export class Funnene {
             flammestoff(),
             false
         );
-        this.los = new Mange(til, losStein(), 12, this.mat);
+        // Eget stoff: det vanlige tones bort rundt eleven, og da ville steinen du bærer, vært usynlig.
+        this.los = new Mange(til, losStein(), 12, stoff());
         this.klokke = new Mange(til, klokka(), 24, this.mat);
         this.ring = new Mange(
             til,
@@ -508,13 +511,21 @@ export class Funnene {
         for (const p of a.spor) p[1] = bakke(p[0], p[2]) + 0.05;
     }
     /** Rundene der gresset skal bort, samlet for hvert funn. */
-    private bart: { x: number; z: number; d: number; l: [number, number, number][] }[] = [];
+    private bart: {
+        x: number;
+        z: number;
+        d: number;
+        rad: number;
+        l: [number, number, number][];
+    }[] = [];
     private klippet = false;
     /** Gresset spør her før det vokser. Gulvene elevene bygger, svarer fortsatt først. */
     private klipp() {
         const n = this.s.natur,
             for_ = n.utenGress;
         this.klippet = true;
+        // Busker er så store at de kan gjemme det eleven skal se. De holder seg helt utenfor.
+        n.utenBusk = (x, z) => this.bart.some((b) => Math.hypot(b.x - x, b.z - z) < b.rad);
         n.utenGress = (x, z) =>
             !!for_?.(x, z) ||
             this.bart.some(
@@ -532,7 +543,8 @@ export class Funnene {
             return [u, v, r];
         });
         for (const p of a.spor) l.push([p[0], p[2], 0.34]);
-        return { x: a.f.x, z: a.f.z, d: FUNNSLAG[a.f.slag].rad + 26, l };
+        const rad = FUNNSLAG[a.f.slag].rad;
+        return { x: a.f.x, z: a.f.z, d: rad + 26, rad: rad + 1, l };
     }
     /** Ser etter hva som er rundt eleven. Formene settes inn når de er nære nok til å tas på. */
     private finn() {
@@ -562,11 +574,9 @@ export class Funnene {
                 a = this.lagAktiv(f);
                 this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 2);
                 const b = this.barflekker(a);
-                if (b.l.length) {
-                    this.bart = this.bart.filter((q) => Math.hypot(q.x - x, q.z - z) < 1100);
-                    this.bart.push(b);
-                    if (d < 90) this.s.natur.glemGress(f.x, f.z, a.spor.length ? 26 : 9);
-                }
+                this.bart = this.bart.filter((q) => Math.hypot(q.x - x, q.z - z) < 1100);
+                this.bart.push(b);
+                if (d < 90) this.s.natur.glemGress(f.x, f.z, a.spor.length ? 26 : 9);
             }
             a.d = d;
             this.aktive.push(a);
@@ -846,7 +856,8 @@ export class Funnene {
                     });
                     if (g.trinn === 5) this.los_(a);
                 } else if (k > g.trinn || k < g.trinn - 1) {
-                    if (g.trinn) lyd('nei');
+                    lyd('nei');
+                    g.feil = (g.feil ?? 0) + 1;
                     g.trinn = k === 0 ? 1 : 0;
                 }
                 break;
@@ -1713,22 +1724,30 @@ export class Funnene {
                 }
                 break;
             }
-            case 'klokker':
+            case 'klokker': {
+                // Synger ei klokke, skjelver og blinker de andre: de vil være med.
+                const synger = !lost && [0, 1, 2].some((i) => s.naa - (g.tid[i] ?? -99) < 11);
                 a.merker.forEach(([x, y, z], i) => {
                     const d = s.naa - (g.tid[i] ?? -99),
                         v =
                             d < 11
                                 ? Math.sin(d * 5.2) * 0.75 * Math.exp(-d * 0.22)
-                                : Math.sin(t * 1.1 + i * 2) * 0.04;
+                                : synger
+                                  ? Math.sin(t * 24 + i) * 0.05
+                                  : Math.sin(t * 1.1 + i * 2) * 0.04;
                     this.klokke.legg(x, y + 0.87, z, a.f.r + i * 2.094, 1, v);
                     if (d < 11 && !lost) this.gloen(x, y, z, 2.6, GULL, 0.75 * (1 - d / 11));
+                    else if (synger) this.gloen(x, y, z, 2, TAAKE, 0.3 + 0.3 * Math.sin(t * 6 + i));
                 });
                 break;
+            }
             case 'heller':
                 a.merker.forEach(([x, y, z], i) => {
                     if (i < g.trinn || lost) {
                         this.gloen(x, y + 0.35, z, 3, F.set('#9fe8ff').clone(), lost ? 0.35 : 0.8);
-                    }
+                    } else if (i === g.trinn && (!i || (g.feil ?? 0) > 1))
+                        // Steinen med ett hull lokker deg i gang. Går det galt et par ganger, lyser den neste også.
+                        this.gloen(x, y + 0.3, z, 2.4, GULL, 0.3 + 0.25 * Math.sin(t * 3));
                 });
                 break;
             case 'ildskaaler':

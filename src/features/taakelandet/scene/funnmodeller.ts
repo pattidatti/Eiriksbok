@@ -1238,7 +1238,7 @@ const bue = (b: Bygg, ut: Ut) => {
     // Ryggen du kan gå på.
     for (let i = 0; i < 9; i++) {
         const x0 = -5 + i * 1.25,
-            f = (x: number) => Math.sqrt(Math.max(0, 1 - (x / 7.6) ** 2)) * 7.7 + 0.1,
+            f = (x: number) => Math.sqrt(Math.max(0, 1 - (x / 7.6) ** 2)) * 7.7 - 0.42,
             a = f(x0 - 0.63),
             c = f(x0 + 0.63);
         gulv(ut, x0, 0, 1.15, 0.66, a, Math.PI / 2, c - a);
@@ -1264,10 +1264,8 @@ const bue = (b: Bygg, ut: Ut) => {
         const [x, z] = paa(r() * 6, 7 + r() * 2);
         steinen(b, i + 80, x, 0.1, z, [0.6, 0.5, 0.7], '#a99a9a', 0.4, r() * 3);
     }
-    ut.kiste = [5.6, 6, 0, -1.57];
-    ut.kiste = [0.2, 7.82, 0, 0];
-    ut.fro = [2.6, 0.6, 2.4];
-    ut.fro = [3.6, 7.7, 0];
+    ut.kiste = [0.2, 7.28, 0, 0];
+    ut.fro = [3.6, 7.2, 0];
 };
 const svevestein = (b: Bygg, ut: Ut) => {
     const r = lagTilfeldig(63);
@@ -1427,9 +1425,9 @@ const vrak = (b: Bygg, ut: Ut) => {
     const dy = tipp([0, 1.58, 0], K)[1];
     for (const [z, l] of [
         [-2.76, 2.2],
-        [3.2, 1.7],
+        [2.95, 1.5],
     ])
-        gulv(ut, 0.3, z, l, 1.7, dy + 0.34, Math.PI / 2, -0.68);
+        gulv(ut, 0.15, z, l, 1.45, dy + 0.29, Math.PI / 2, -0.58);
     // Masta har knekt og ligger som en bru opp til utkikkstønna.
     stang(b, [0.4, 0.2, -1.2], [-6.4, 6.2, -2.2], 0.24, 0.13, 8, TRE2);
     for (let i = 0; i < 6; i++) {
@@ -2484,20 +2482,23 @@ const krystall = (b: Bygg, ut: Ut) => {
     // Den største har veltet og er en vei opp.
     const g = new T.CylinderGeometry(0.75, 0.75, 6.4, 6).toNonIndexed();
     g.computeVertexNormals();
-    glodende(b, g, -0.4, 3.4, -1.6, 1.75, 5.2, 1.5708 - 0.5, 1.9, 0);
+    glodende(b, g, -0.4, 3.4, -1.6, 1.75, 5.2, 1.5708 - 0.5, 1.9 + Math.PI, 0);
     const lx = Math.sin(1.9),
         lz = Math.cos(1.9);
     gulv(ut, -1.6, 5.2, 0.55, 2.75, 0.95, 1.9 + Math.PI, 3.05);
-    b.ror(1.7, 1.6, 0.4, 7, '#8f86a2', -1.6 - lx * 4.4, 3.6, 5.2 - lz * 4.4).ror(
-        1.2,
-        0.3,
-        3.9,
-        7,
-        '#7d7492',
-        -1.6 - lx * 4.4,
-        1.6,
-        5.2 - lz * 4.4
-    );
+    // Stabelen den lener seg mot: store steiner oppå hverandre, med ei flat helle på toppen.
+    const tx = -1.6 - lx * 4.4,
+        tz = 5.2 - lz * 4.4;
+    steinen(b, 71, tx, 0.35, tz, [2, 1.25, 1.85], '#857b9a', 2, 0.4);
+    steinen(b, 72, tx + 0.15, 1.65, tz - 0.1, [1.55, 1.05, 1.5], '#8f86a2', 2, 1.9);
+    steinen(b, 73, tx - 0.1, 2.85, tz + 0.1, [1.45, 0.95, 1.4], '#857b9a', 2, 3.1);
+    b.ror(1.72, 1.35, 0.5, 9, '#a89fb8', tx, 3.56, tz);
+    for (const [q, h] of [
+        [0.5, 1.3],
+        [2.4, 0.9],
+        [4.4, 1.6],
+    ])
+        krystaller(b, tx + Math.sin(q) * 1.7, tz + Math.cos(q) * 1.7, h, 0.2, 0.35, q, -0.1);
     plate(ut, -1.6 - lx * 4.4, 5.2 - lz * 4.4, 1.65, 3.82);
     stolpe(ut, -1.6 - lx * 4.4, 5.2 - lz * 4.4, 1, -1, 3.78);
     b.ror(1.9, 2.2, 0.5, 14, '#a89fb8', 0, 0.05, 0);
@@ -2606,7 +2607,7 @@ const iskjempe = (b: Bygg, ut: Ut) => {
     b.fas(0.2).boks(3, 0.7, 1.9, '#eef6fb', 0, 2.55, 0.4, 0.06).fas(0);
     stolpe(ut, 0, -1.7, 1.9, -1, 5);
     stolpe(ut, 0, -1.1, 1, 5, 7.2);
-    plate(ut, 0, -1.7, 2, 5.6);
+    plate(ut, 0, -1.6, 1.55, 5.6);
     plate(ut, 0, -1.1, 0.95, 7.5);
     ut.kiste = [0, 2.92, 0.7, 0];
     ut.fro = [0, 8.2, -1.1];
@@ -3123,7 +3124,9 @@ const dam = (b: Bygg, ut: Ut) => {
         for (const s of [-1, 1])
             b.ror(0.12, 0.13, z < 4 ? 2.1 : 1.6, 7, TRE2, s * 0.78, z < 4 ? 0.75 : 0.5, z);
     gulv(ut, 0, 5.05, 0.78, 2.3, 0.93);
-    gulv(ut, 0, 7.7, 0.78, 0.45, 0.93, Math.PI, 0);
+    // Den ytterste planken ligger på skrå, så du kan gå rett opp fra land.
+    b.fas(0.03).boks(1.5, 0.1, 1.15, TRE2, 0, 0.58, 7.78, 0.53).fas(0);
+    gulv(ut, 0, 7.8, 0.78, 0.5, 0.93, 0, -0.6);
     lykta(b, ut, 0.78, 2, 3.1, 0.8);
     // Robåten.
     const bx = 2.3,
@@ -4607,7 +4610,15 @@ export const enkelMal = (slag: Funnslag, celle: number) => {
     if (!g) {
         const { geo, skallgeo } = malen(slag),
             alt = skallgeo ? samlet(geo, skallgeo) : geo;
-        enkle.set(slag, (g = forenkle(alt, celle * (GROV[slag] ?? 1))));
+        // De største gjøres grovere til de er billige nok. Svake maskiner får enda færre trekanter.
+        const maks = celle > 0.5 ? 6600 : 8400;
+        let k = celle * (GROV[slag] ?? 1);
+        g = forenkle(alt, k);
+        for (let i = 0; i < 4 && g.attributes.position.count > maks; i++) {
+            g.dispose();
+            g = forenkle(alt, (k *= 1.25));
+        }
+        enkle.set(slag, g);
         if (skallgeo) alt.dispose();
     }
     return g;

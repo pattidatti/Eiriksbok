@@ -511,6 +511,10 @@
     text-align: center;
     animation: taake-sted 4.2s both;
 }
+/* Navnet på stedet flytter seg ned når det står en lapp om et nytt nivå øverst. */
+:has(> .taake-niva:not(.nytt)) > .taake-sted {
+    top: max(17%, 10.6em);
+}
 .taake-sted strong {
     display: block;
     font-size: 3.4em;
