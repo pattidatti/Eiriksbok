@@ -148,6 +148,7 @@ const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
 /** Målet eleven skal se nå, eller null. */
 export const maaletNaa = (s: Spill) => {
     const m = naaMaal(s.sp);
+    if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
     return m && s.hule && !IHULE.includes(m.sted) ? null : m;
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */

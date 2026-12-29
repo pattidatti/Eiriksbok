@@ -565,7 +565,9 @@ export class Samfunn {
             this.kanSettes = !this.tips;
             this.teiger.kant(p, this.kanSettes);
         }
-        s.tavle.sett({ tips: this.tips && `Teigen: ${this.tips}` });
+        // Bare når det er dette du skal nå. Ellers er det mas.
+        const naa = naaMaal(s.sp)?.sted === 'ledig';
+        s.tavle.sett({ tips: this.tips && naa ? this.tips : '' });
     }
     private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
     /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
@@ -720,7 +722,8 @@ export class Samfunn {
         this.vent = 0;
         s.lagre?.();
         // Rett over i byggingen, så eleven ser hva teigen er til.
-        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn('gulv'), 1300);
+        const forst = s.sp.gjort['bygd:telt'] || !s.bygging.raad('telt') ? 'gulv' : 'telt';
+        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn(forst), 1300);
     }
     settHvem(hvem: Hvem, pris?: number) {
         const t = this.s.sp.teig;
@@ -789,7 +792,7 @@ export class Samfunn {
                         Math.hypot(b.x - j.x, b.z - j.z) < (b.t === 'seng' ? 2.2 : 3.2) &&
                         Math.abs((b.y ?? j.y) - j.y) < 1.5
                 );
-        if (seng)
+        if (seng && !s.dagen.lytter)
             return {
                 tekst: sent ? 'Sov' : 'Hvil deg',
                 gjor: () => {
@@ -799,8 +802,8 @@ export class Samfunn {
                     else s.sov(kl, 'Uthvilt', under, tid);
                 },
             };
-        // Hinden får hilse først. Hammeren virker likevel for den som har hastverk.
-        if (this.kanSettes && !s.funn.dyr.ri.frieren)
+        // Hinden og det første treet først. Hammeren virker likevel for den som har hastverk.
+        if (this.kanSettes && naaMaal(s.sp)?.sted === 'ledig')
             return { tekst: 'Bo her', gjor: () => this.slaNed() };
         return null;
     }

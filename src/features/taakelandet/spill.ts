@@ -1812,7 +1812,8 @@ export class Spill {
         const j = this.jeg,
             h = HULER.find((q) => Math.hypot(q.x - j.x, q.z - j.z) < 13);
         // Flyr du høyt over den, har du ikke funnet noe.
-        if (!h || this.kropp.over() > 6 || this.sp.gjort[`hule:${h.id}`]) return;
+        if (!h || !this.sp.gjort.landet || this.kropp.over() > 6 || this.sp.gjort[`hule:${h.id}`])
+            return;
         this.sp.gjort[`hule:${h.id}`] = 1;
         this.tavle.nyttSted(h.navn, 'Du fant en hemmelig hule');
         this.gaXp('klatre', 25 + h.dyp * 6);

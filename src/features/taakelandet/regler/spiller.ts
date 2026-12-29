@@ -146,13 +146,13 @@ export const MAAL: Maal[] = [
     til('svevd', 'Løp utfor stupet', 'vinge', 'landet', 1, 'eng', ['svevd', 'skjote', 'teig']),
     til('tyver', 'Jag tyvene bort fra kista', 'vaapen0', 'tyver', 1, 'eng', ['skjote', 'teig']),
     til('skjote', 'Åpne kista de ville ha', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
-    til('venn', 'Bli venn med hinden', 'urt', 'ri', 1, 'hind', ['teig', 'hogd']),
-    til('hogg', 'Fell et stort tre', 'oks0', 'hogd', 1, 'tre', ['teig']),
+    til('venn', 'Bli venn med hinden', 'urt', 'ri', 1, 'hind', ['sovet']),
+    til('hogg', 'Fell et stort tre', 'oks0', 'hogd', 1, 'tre', ['sovet']),
     til('teig', 'Velg stedet der du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
     // Den første natta. Teltet og bålet får du til med det som lå i kista.
     til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet']),
     til('baal', 'Tenn et bål', 'ild', 'baal', 1, 'teig', ['sovet', 'storforbi']),
-    til('natt', 'Sitt stille ved bålet', 'ild', 'storforbi', 1, 'teig', ['sovet']),
+    til('natt', 'Sitt ved bålet til det blir mørkt', 'ild', 'storforbi', 1, 'teig', ['sovet']),
     til('sov', 'Sov til sola står opp', 'bygg:seng', 'sovet', 1, 'teig'),
     // Dagen etter: ild i hendene, og noe som bor under bakken.
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
@@ -183,7 +183,8 @@ export const fornyMaal = (s: Spiller) => {
         s.oppdrag = null;
     }
     // Alle har fått større sekker, også de som alt hadde kjøpt eller sydd en.
-    const plasser = s.sekk.length < 15 ? PLASSER : s.sekk.length < 18 ? 20 : MAKSSEKK;
+    const n = s.sekk.length,
+        plasser = n < 15 ? PLASSER : n === 15 ? 20 : n === 18 ? MAKSSEKK : n;
     while (s.sekk.length < plasser) s.sekk.push(null);
     if (s.teig) g.teig ??= 1;
     if (!g.buen) {

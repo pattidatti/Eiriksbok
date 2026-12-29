@@ -416,6 +416,9 @@ export class Bygging {
         });
         this.endret();
         this.lofteUt();
+        // Det første teltet står. Da er det bålet som er neste, ikke mer bygging.
+        if (v === 'telt' && s.sp.gjort['bygd:telt'] === 1 && !s.sp.gjort.sovet)
+            setTimeout(() => this.valgt === 'telt' && this.slutt(), 700);
     }
     /** Står eleven inni det nye gulvet, løftes eleven opp på det. */
     private lofteUt() {
