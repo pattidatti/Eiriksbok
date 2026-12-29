@@ -211,10 +211,10 @@ export class Flekker extends Flater {
    c = mix(c, vec3(1., .42, .08) * (1. + .3 * sin(tidU * 5. + n.g * 40.)), glo * hett); a = max(a, a * glo * hett * 1.4);
   } else if (slag < 1.5) {
    // Olje: mørk og blank, med regnbuehinne som glir, og en lys kant der den buer ned mot gulvet.
-   float h = n.r * 4.5 + m.r * .9 + glans * 1.6 + tidU * .05;
+   float h = n.r * 2.4 + m.r * .22 + glans * 1.6 + tidU * .04;
    vec3 bue = .5 + .5 * cos(6.283 * (h + vec3(0., .33, .67)));
    float hinne = smoothstep(.36, .6, n.b * .6 + n.r * .5), ut = r / max(styrke, .001);
-   c = mix(vec3(.13, .09, .16), vec3(.2, .13, .17), m.g) + bue * vec3(.3, .25, .4) * (.16 + hinne * .75 + glans * .7);
+   c = vec3(.105, .08, .15) + bue * vec3(.2, .19, .34) * (.14 + hinne * .6 + glans * .8);
    // Lange, myke lysstriper, så du ser at det er noe vått.
    float stripe = texture2D(stoy, vec2(vV.x * .05 + vV.z * .03, vV.z * .16 - vV.x * .02) + tidU * .004).r;
    c += vec3(.5, .55, .72) * smoothstep(.6, .72, stripe) * .55;

@@ -43,22 +43,61 @@ const steiner = (b: Bygg, fri: (x: number, y: number) => boolean, n = 9) => {
         }
     return b;
 };
+/** To rader stein i ulik lengde, lagt i forband. Bredde, høyde, farge, x og y. */
+const grunnsteiner = () => {
+    const l: [number, number, string, number, number][] = [];
+    for (let rad = 0; rad < (kvalitet.hoy ? 2 : 1); rad++)
+        for (let x = -1.49; x < 1.3;) {
+            let w = 0.42 + tilf() * 0.42;
+            if (x + w > 1.15) w = 1.49 - x;
+            l.push([
+                w - 0.06,
+                0.37 + tilf() * 0.05,
+                sten(),
+                x + w / 2,
+                -0.24 - rad * 0.46 + (tilf() - 0.5) * 0.03,
+            ]);
+            x += w;
+        }
+    return l;
+};
 const ramme = (b: Bygg) => b.boks(3, 0.2, 0.3, TRE, 0, 0.1, 0).boks(3, 0.22, 0.3, TRE, 0, 2.89, 0);
+/** En kasse med blader som henger utover kanten, og blomster som står opp av dem. */
 const blomsterkasse = (b: Bygg, y: number, z: number) => {
-    b.boks(1.15, 0.2, 0.24, '#8a5a34', 0, y, z);
-    for (let i = 0; i < 6; i++)
-        b.kule(
-            0.12 + tilf() * 0.05,
-            ['#ff8fa3', '#ffd36b', '#ffffff', '#6da545', '#7fb84f'][i % 5],
-            -0.46 + i * 0.185,
-            y + 0.16 + tilf() * 0.05,
-            z + 0.02,
+    b.boks(1.15, 0.2, 0.24, '#8a5a34', 0, y, z).boks(1.19, 0.05, 0.28, '#9f6b40', 0, y + 0.1, z);
+    const GRONT = ['#5f9a44', '#77b050', '#8fc060', '#69a34a'],
+        BLOM = ['#ff7f96', '#ffd35e', '#fff6f0', '#c78bff', '#ff9d6b'];
+    for (let i = 0; i < 14; i++) {
+        // Annethvert blad henger framover, resten står opp.
+        const heng = i % 2,
+            l = 0.24 + tilf() * 0.1;
+        b.legg(
+            new T.ConeGeometry(0.075, l, 3, 1, true).translate(0, l / 2, 0),
+            GRONT[i % 4],
+            -0.52 + i * 0.08,
+            y + 0.08,
+            z + (heng ? 0.08 : -0.02),
+            heng ? 1.5 + tilf() * 0.7 : tilf() * 0.6 - 0.2,
             0,
-            0,
-            0,
-            1,
-            0
+            (tilf() - 0.5) * 0.9
         );
+    }
+    for (let i = 0; i < 7; i++) {
+        const x = -0.47 + i * 0.157,
+            h = y + 0.24 + (i % 2) * 0.07 + tilf() * 0.04,
+            ut = z + 0.06 + (i % 3) * 0.035;
+        // Fem kronblad i en skål, og en gul prikk i midten.
+        b.legg(
+            new T.ConeGeometry(0.088, 0.05, 5, 1).rotateX(-Math.PI / 2).rotateY(Math.PI),
+            BLOM[(i * 3) % 5],
+            x,
+            h,
+            ut,
+            -0.5,
+            (tilf() - 0.5) * 0.8,
+            i
+        ).legg(new T.OctahedronGeometry(0.03), '#ffcf4a', x, h + 0.012, ut + 0.03);
+    }
     return b;
 };
 const trinn = (b: Bygg, stein: boolean) => {
@@ -238,16 +277,7 @@ const MODELL: Record<Del, () => Bygg> = {
     },
     grunnmur: () => {
         const b = ny().boks(3.04, 1, 0.4, STEIN2, 0, -0.5, 0);
-        for (let i = 0; i < 6; i += kvalitet.hoy ? 1 : 2)
-            b.boks(
-                0.4 + tilf() * 0.2,
-                0.3 + tilf() * 0.15,
-                0.1,
-                sten(),
-                -1.25 + i * 0.5,
-                -0.2 - (i % 2) * 0.42,
-                0.2
-            );
+        for (const [w, h, f, x, y] of grunnsteiner()) b.boks(w, h, 0.1, f, x, y, 0.2);
         return b;
     },
 };
@@ -391,18 +421,7 @@ const MELLOM: Partial<Record<Del, () => Bygg>> = {
     grunnmur: () => {
         const b = ny().boks(3.04, 1, 0.44, STEIN2, 0, -0.5, 0),
             l: Malt[] = [];
-        for (let i = 0; i < 6; i += kvalitet.hoy ? 1 : 2)
-            l.push(
-                maltStein(
-                    b,
-                    0.4 + tilf() * 0.2,
-                    0.3 + tilf() * 0.15,
-                    sten(),
-                    -1.25 + i * 0.5,
-                    -0.2 - (i % 2) * 0.42,
-                    0.235
-                )
-            );
+        for (const [w, h, f, x, y] of grunnsteiner()) l.push(maltStein(b, w, h, f, x, y, 0.235));
         return maltSkygge(b, l);
     },
 };
@@ -552,6 +571,22 @@ export const takgeo = (t: Tomt, l: Kloss[], bare?: Kloss) => {
                     k2 = g(p1, Y - 0.12 + a1, e),
                     k3 = g(p0, Y - 0.12 + a0, e);
                 fire(k3, k2, k1, k0, TRE);
+                // Stolper der to ruter møtes, og en skråbjelke der det er plass til den.
+                const paa = (u: number, h: number): P3 =>
+                        g([p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u], Y + h, 0.105),
+                    hoyde = (u: number) => a0 + (a1 - a0) * u,
+                    halv = 0.06;
+                for (const [v0, v1] of [
+                    [0, halv],
+                    [1 - halv, 1],
+                ])
+                    if (Math.min(hoyde(v0), hoyde(v1)) > 0.3)
+                        fire(paa(v0, 0), paa(v1, 0), paa(v1, hoyde(v1)), paa(v0, hoyde(v0)), TRE);
+                const lavest = Math.min(a0, a1);
+                if (lavest > 0.9) {
+                    const [h0, h1] = a0 > a1 ? [0, lavest - 0.1] : [lavest - 0.1, 0];
+                    fire(paa(0, h0), paa(1, h1), paa(1, h1 + 0.22), paa(0, h0 + 0.22), TRE);
+                }
             };
             if (ux0) gavl([0, 0], [0, 1], h[0], h[2], -1, 0);
             if (ux1) gavl([1, 1], [1, 0], h[3], h[1], 1, 0);
