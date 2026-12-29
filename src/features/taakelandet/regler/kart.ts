@@ -1,6 +1,7 @@
 // Kartet: hvor landsdelene, stedene, veiene og elva ligger, og hvor høyt det er overalt.
 // Ingenting av dette lagres. Det regnes ut likt på alle maskiner, og på tjeneren.
 
+import { formet, tjernVed } from './former';
 import { bland, jevn, klem, stoy } from './tall';
 
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
@@ -340,7 +341,7 @@ const lagSti = (): Linje => {
     return { x, z, h: jevnUt(h, 4, 3), bred: x.map(() => 1.8) };
 };
 /** Landet rundt byen og Utkikken, før veiene er gravd inn. */
-const utenVei = (x: number, z: number) => {
+export const utenVei = (x: number, z: number) => {
     let h = raaHoyde(x, z);
     const fraBy = x * x + z * z;
     if (fraBy < 300 * 300) h = bland(BYHOYDE, h, jevn(Math.sqrt(fraBy), BYRADIUS + 14, 290));
@@ -424,7 +425,7 @@ export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 })
 
 /** Høyden på bakken i meter. Havet er 0. */
 export const hoyde = (x: number, z: number) => {
-    let h = utenVei(x, z);
+    let h = formet(x, z, utenVei(x, z), R);
     for (const s of STED) {
         if (!s.i) continue;
         const dx = x - s.x,
@@ -547,8 +548,11 @@ export const gulv = (x: number, z: number) => {
         b = bruVed(x, z);
     return b !== null && b > h - 0.6 ? b : h;
 };
-/** Vannflata i et punkt: elva der den renner, ellers havet. */
+const eB: Naer = { d: 0, h: 0, bred: 0 },
+    tB = { d: 0, y: 0 };
+/** Vannflata i et punkt: elva der den renner, tjernet hvis du er ved et, ellers havet. */
 export const vannflate = (x: number, z: number) => {
-    const e = elvVed(x, z, { d: 0, h: 0, bred: 0 });
-    return e.d < e.bred + 2 ? Math.max(0, e.h - 0.35) : 0;
+    const e = elvVed(x, z, eB);
+    if (e.d < e.bred + 2) return Math.max(0, e.h - 0.35);
+    return tjernVed(x, z, tB).d < 2.5 ? tB.y : 0;
 };
