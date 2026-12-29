@@ -82,6 +82,7 @@ export const YRKE: Record<string, string> = {
     tomt: 'Måler opp land',
     kart: 'Tegner kart',
     kusk: 'Kusk',
+    stall: 'Passer dyr',
     smed: 'Smed',
     krukkemaker: 'Krukkemaker',
     snekker: 'Snekker',
