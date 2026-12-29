@@ -42,7 +42,8 @@ export const erMester = (r: string): r is Mester => r in MESTER;
 export type Provested =
     | Sted
     | `benk:${'smie' | 'ovn' | 'arbeidsbenk' | 'gryte'}`
-    | `natur:${'kobber' | 'jern' | 'leire' | 'urt' | 'siv' | 'varmestein' | 'silke' | 'stjernemalm'}`
+    | `natur:${'kobber' | 'jern' | 'leire' | 'urt' | 'siv' | 'stein' | 'is' | 'varmestein' | 'silke' | 'stjernemalm'}`
+    | `dyr:${'ulv' | 'tusse' | 'troll'}`
     | `sted:${number}`
     | 'vann'
     | 'hav'
@@ -59,6 +60,10 @@ export type Krav = {
     /** Noe du gir fra deg når du er ferdig. */
     lever?: Tingen;
     sted?: Provested;
+    /** Utstyret du skal ha, oppskriften du skal bruke, eller krukka du trenger for å klare det. */
+    paa?: [keyof Utstyr, number];
+    lag?: string;
+    bruk?: Tingen[];
     /** Gjelder det en gammel lagring, holder dette. */
     gammel?: (s: Spiller) => boolean;
 };
@@ -118,6 +123,7 @@ const paa = (navn: string, del: keyof Utstyr, trinn: number, sted?: Provested): 
     ikon: `${del}${trinn}`,
     n: 1,
     naa: (s) => (s.utstyr[del] >= trinn ? 1 : 0),
+    paa: [del, trinn],
     sted,
 });
 const eldre = (k: Krav, gammel: (s: Spiller) => boolean): Krav => ({ ...k, gammel });
@@ -315,29 +321,29 @@ const RADER: Record<Mester, Rad[]> = {
         ['Grav leire og brenn krukker', 'krukke',
             ['Leira er best ved elva i vest.', 'Bland den med ved, og inn i ovnen!'],
             'Behold dem. Tomme krukker er en god start.',
-            [naa('Brent', 'krukke', 'lagd:krukke', 1, 'natur:leire')],
+            [{ ...naa('Brent', 'krukke', 'lagd:krukke', 1, 'benk:ovn'), lag: 'krukke' }],
             { mynter: 20, xp: [['brygge', 40], ['grave', 20]], ting: [['urt', 2]] }],
         ['Tenn på to monstre', 'ild',
             ['Fyll krukka med ved. Så blir det ild.', 'Kast den, men ikke på gresset ditt.'],
             'Så du? De løp rett i vannet!',
-            [eldre(naa('Brant opp', 'ild', 'brent', 2, 'monster'), (s) => (s.gjort['kast:ild'] ?? 0) > 4)],
+            [eldre({ ...naa('Brant opp', 'ild', 'brent', 2, 'monster'), bruk: ['ild'] }, (s) => (s.gjort['kast:ild'] ?? 0) > 4)],
             { mynter: 40, xp: [['brygge', 90]], ting: [['krukke', 3]] },
             { forst: ['prove:krukkemaker1'] }],
         ['Lok to monstre med åte', 'aate',
             ['Kjøtt i krukka, og de glemmer deg.', 'Mens de spiser, slår du.'],
             'Lur er bedre enn sterk.',
-            [eldre(naa('Lurt', 'aate', 'lurt', 2, 'monster'), (s) => (s.gjort['kast:aate'] ?? 0) > 2)],
+            [eldre({ ...naa('Lurt', 'aate', 'lurt', 2, 'monster'), bruk: ['aate'] }, (s) => (s.gjort['kast:aate'] ?? 0) > 2)],
             { mynter: 45, xp: [['brygge', 120]], laer: ['is'], ting: [['iskrystall', 3]] }],
         ['Frys et monster, og slå det', 'is',
             ['Den blå steinen fryser alt den treffer.', 'Et frosset monster slår ikke tilbake.'],
             'Knus! Den lyden blir jeg aldri lei av.',
-            [eldre(naa('Frosset og slått', 'is', 'knust', 2, 'monster'), (s) => (s.gjort['kast:is'] ?? 0) > 2)],
+            [eldre({ ...naa('Frosset og slått', 'is', 'knust', 2, 'monster'), bruk: ['is'] }, (s) => (s.gjort['kast:is'] ?? 0) > 2)],
             { mynter: 65, xp: [['brygge', 200]], laer: ['olje'], ting: [['fett', 3]] },
             { niva: ['brygge', 3] }],
         ['Olje først, så ild', 'olje',
             ['Olje alene er bare glatt.', 'Men olje og ild? Stå langt unna!'],
             'Jeg så røyken helt herfra!',
-            [eldre(naa('Brant i olje', 'olje', 'oljet', 3, 'monster'), (s) => (s.gjort['kast:olje'] ?? 0) > 3)],
+            [eldre({ ...naa('Brant i olje', 'olje', 'oljet', 3, 'monster'), bruk: ['olje', 'ild'] }, (s) => (s.gjort['kast:olje'] ?? 0) > 3)],
             { mynter: 95, xp: [['brygge', 320]], ting: [['krukke', 6]] },
             { niva: ['brygge', 5] }],
         ['Fyll lageret til Sigruns vakter', 'royk',
@@ -349,7 +355,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Spreng ti steiner med ild', 'ild',
             ['Hvorfor hakke, når du kan kaste?', 'Ild knuser stein og malm. Prøv i fjellet!'],
             'Bang! Jeg elsker jobben min.',
-            [eldre(naa('Sprengt', 'stein', 'sprengt', 10, 'natur:jern'), (s) => niva(s, 'grave') > 14)],
+            [eldre({ ...naa('Sprengt', 'stein', 'sprengt', 10, 'natur:jern'), bruk: ['ild'] }, (s) => niva(s, 'grave') > 14)],
             { mynter: 220, xp: [['brygge', 1200], ['grave', 700]], ting: [['krukke', 9]] },
             { niva: ['grave', 6] }],
         ['Lag glasuren som aldri slokner', 'varmestein',
@@ -386,7 +392,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Selg silke og fett', 'silke',
             ['Silke i vest, og fett ved kysten.', 'Den som reiser langt, tjener mest.'],
             'Slik blir man rik. En tur om gangen.',
-            [har('Silke', 'silke', 'solgt:silke', 6, 'natur:silke'), har('Fett', 'fett', 'solgt:fett', 6, 'sted:6')],
+            [{ ...har('Selg silke', 'silke', 'solgt:silke', 6, 'marked'), bruk: ['silke'] }, { ...har('Selg fett', 'fett', 'solgt:fett', 6, 'marked'), bruk: ['fett'] }],
             { mynter: 130, xp: [['sy', 500]], ting: [['silke', 4]], steder: [3, 6] }],
         ['Sy den store vandresekken', 'sekk3',
             ['Silke gjør sekken lett og sterk.', 'Da kan du gå i dagevis.'],

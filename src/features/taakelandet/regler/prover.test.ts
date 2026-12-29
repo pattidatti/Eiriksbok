@@ -35,10 +35,12 @@ import { RANGER, rangen } from './rang';
 import { gjor, niva, nySpiller, tren, type Spiller } from './spiller';
 import { BYGG, nyTeig, type Byggting } from './teig';
 import { SKATTER } from './skatter';
+import { skrittet } from './veien';
 import {
     OPPSKRIFTER,
     TING,
     antall,
+    harTil,
     lag,
     legg,
     ta,
@@ -271,8 +273,8 @@ class Robot {
                 );
                 this.solgt(t!);
             },
-            Silke: () => this.solgt('silke'),
-            Fett: () => this.solgt('fett'),
+            'Selg silke': () => this.solgt('silke'),
+            'Selg fett': () => this.solgt('fett'),
             Land: () =>
                 (['silke', 'fett', 'jern', 'varmestein', 'stjernemalm'] as Tingen[]).forEach((t) =>
                     this.solgt(t)
@@ -307,6 +309,54 @@ class Robot {
         taLonn(s, p);
         this.rydd();
         // Etter tre prøver får du tomta, og så går det ei natt.
+        if (s.gjort.prove >= 3 && !s.teig) {
+            s.teig = nyTeig(300, 300, 'Her');
+            s.gjort.teig = s.gjort.sovet = 1;
+        }
+    }
+    /** Gjør bare det pila viser, ett skritt om gangen. Slik ser vi at en elev som følger den, kommer fram. */
+    folger(p: Prove) {
+        const s = this.s;
+        if (!s.gjort[`mott:${p.mester}`]) gjor(s, `mott:${p.mester}`);
+        begynn(s, p.mester);
+        for (let i = 0; !kanLeveres(s, p); i++) {
+            if (i > 4000)
+                throw new Error(`${p.id}: pila fører aldri fram (${skrittet(s, p).tekst})`);
+            const q = skrittet(s, p),
+                [slag, hva] = (q.sted ?? '').split(':');
+            expect(q.sted, `${p.id}: ${q.tekst}`).toBeTruthy();
+            expect(ord(q.tekst), q.tekst).toBeLessThanOrEqual(10);
+            // Alt du trenger, er klart. Da er det selve oppgaven som står igjen.
+            if (q.tekst === mangler(s, p)!.navn && slag !== 'benk') this.skritt(p);
+            else if (slag === 'benk') {
+                const op = OPPSKRIFTER.filter((o) =>
+                    'ting' in o.ut
+                        ? o.ut.ting === q.ikon
+                        : 'sekk' in o.ut
+                          ? `sekk${o.ut.sekk}` === q.ikon
+                          : `${o.ut.utstyr}${o.ut.trinn}` === q.ikon
+                ).find((o) => !laeresAv(s, o) && harTil(s.sekk, o, s.bank));
+                expect(op, `${p.id}: ${q.tekst} ${q.ikon}`).toBeTruthy();
+                expect(op!.benk).toBe(hva);
+                expect(niva(s, op!.ferdighet)).toBeGreaterThanOrEqual(op!.niva);
+                this.lagt(op!.id);
+            } else if (slag === 'natur') {
+                const h = Object.entries(HENT).find(([k]) => k === hva)![1];
+                expect(s.utstyr.hakke).toBeGreaterThanOrEqual(h.trinn ?? 0);
+                expect(niva(s, h.ferdighet)).toBeGreaterThanOrEqual(h.niva ?? 0);
+                this.n++;
+                tren(s, h.ferdighet, h.xp);
+                for (const [u, m] of h.ut) this.faa(u, m);
+            } else if (slag === 'tre') this.hogg();
+            else if (slag === 'vann' && q.ikon === 'fisk' && !/Gullfisk/.test(q.tekst)) this.fisk();
+            else if (slag === 'dyr') this.slaa(hva as 'ulv');
+            else if (q.ikon === 'ferdighet:snekre') this.bygg('gulv');
+            else if (q.ikon === 'ferdighet:fiske') this.fisk();
+            else this.skritt(p);
+        }
+        fullfor(s, p);
+        taLonn(s, p);
+        this.rydd();
         if (s.gjort.prove >= 3 && !s.teig) {
             s.teig = nyTeig(300, 300, 'Her');
             s.gjort.teig = s.gjort.sovet = 1;
@@ -402,6 +452,11 @@ describe('prøvene hos mestrene', () => {
         for (const m of MESTRENE) expect(r.s.gjort[`mester:${m}`]).toBe(1);
         // Ingen telling ligger igjen i lagringen når alt er ferdig.
         expect(Object.keys(r.s.gjort).filter((k) => /^(pf|sett):/.test(k))).toEqual([]);
+    });
+    it('kan klares av den som bare følger pila', () => {
+        const r = new Robot();
+        for (let p = r.neste(); p; p = r.neste()) r.folger(p);
+        expect(rangen(r.s)).toBe(RANGER.length - 1);
     });
     it('gir deg den første rangen med sverdet, og Mester lenge før alt er gjort', () => {
         expect(RANGER[1].prover).toBe(1);
