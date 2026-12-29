@@ -2539,6 +2539,8 @@ export class Spill {
         // Et monster foran deg blir gjennomsiktig. Da skal ikke kameraet flytte seg også.
         const ser = this.oye.svar();
         this.kamera.saaDeg(dt0, ser === false && this.blikk.sikt.dekket > 0.3 ? true : ser, j);
+        // I speilet ser du alltid på deg selv, også når kameraet må flytte seg fra en vegg.
+        if (this.kamera.speil && this.kamera.midt === null) j.vilR = this.kamera.vend + Math.PI;
         this.kamera.oppdater(
             dt0,
             this.styring,
