@@ -257,6 +257,10 @@
     transform: scale(1.4);
     border-color: #fff;
 }
+.taake-rom i.sekk {
+    border-color: #ff9f5a;
+    box-shadow: 0 0 0 0.15em #ff9f5a;
+}
 .taake-rom span {
     margin-left: 0.6em;
     font-weight: 700;
@@ -2155,6 +2159,16 @@
 .taake-varer .ned {
     color: #8fe0ff;
 }
+.taake-varer .sekken {
+    margin-bottom: 0.4em;
+}
+.taake-varer .raad {
+    background: #4a3a63;
+    box-shadow: inset 0 0 0 0.16em var(--messing);
+}
+.taake-varer .raad span {
+    color: var(--messing);
+}
 .taake-varer .tomt {
     grid-column: 1 / -1;
     padding: 1.2em;
@@ -2198,6 +2212,13 @@
     }
 }
 /* Fold-en i åpen tilstand: nesten kvadratisk, så det er plass til flere i bredden. */
+@media (min-width: 661px) and (max-width: 760px) {
+    /* Mellom livet og knappene. Ellers havner «Sekken» bak dem. */
+    .beroring .taake-kompass {
+        left: 46%;
+        width: 220px;
+    }
+}
 @media (min-width: 560px) and (max-width: 720px) {
     .taake-plasser {
         grid-template-columns: repeat(6, 1fr);

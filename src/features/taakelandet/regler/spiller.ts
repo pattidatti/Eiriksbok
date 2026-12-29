@@ -13,7 +13,8 @@ import {
     type Xp,
 } from './ting';
 
-export type Haug = { x: number; z: number; hule: number; innhold: Sekk };
+/** `mistet` er sekken fra et fall. Resten er ting det ikke var plass til. */
+export type Haug = { x: number; z: number; hule: number; innhold: Sekk; mistet?: boolean };
 export type Spiller = {
     v: 1;
     navn: string;
@@ -91,6 +92,7 @@ export type Sted =
     | 'vann'
     | 'ovn'
     | 'benk'
+    | 'smie'
     | 'monster'
     | 'grotte'
     | 'ishall'
@@ -144,10 +146,12 @@ export const MAAL: Maal[] = [
     til('se', 'Finn tre rare steder', 'gullskaal', 'slag:*', 3, 'rart'),
     til('hule', 'Gå ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Kom deg til det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),
+    // Fra sjuende rom tåler trollene mye mer. Da trenger eleven mer enn klubba.
+    til('sverd', 'Smi et kobbersverd i byen', 'vaapen1', 'lagd:sverd1', 1, 'smie', ['kjempe:dal']),
     til('benk', 'Bygg en benk hjemme', 'bygg:arbeidsbenk', 'benkbygd', 1, 'teig'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
-    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'tatt'),
     til('borg', 'Bygg videre: en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
+    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'tatt'),
     til('rim', 'Slå Rimkallen under Isen', 'iskrystall', 'kjempe:ishall', 1, 'ishall'),
     til('glo', 'Slå Glokallen ved Krateret', 'varmestein', 'kjempe:glo', 1, 'glo'),
     til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),

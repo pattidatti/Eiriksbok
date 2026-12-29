@@ -14,6 +14,7 @@ import {
     FERDIGHET,
     KLAER,
     OPPSKRIFTER,
+    SEKKSALG,
     TING,
     UTSTYRNAVN,
     antall,
@@ -348,7 +349,7 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
         </ul>
         <p className="fot">
             {benk === 'smie' &&
-                niva(s.sp, 'smi') < 3 &&
+                niva(s.sp, 'smi') < 2 &&
                 'Du lærer å smi når du smelter kobbermalm i ovnen. '}
             Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
         </p>
@@ -480,6 +481,29 @@ const Marked = ({ s, ikon }: Felles) => {
                 </button>
             </div>
             <ul className="taake-varer">
+                {SEKKSALG.filter((q) => q.plasser > sp.sekk.length).map((q) => {
+                    const raad = sp.penger >= q.pris;
+                    return (
+                        <li key={q.plasser} className={raad ? 'sekken raad' : 'sekken'}>
+                            <img src={ikon.sekk} alt="" />
+                            <div>
+                                <strong>Sekk med {q.plasser} plasser</strong>
+                                <span>
+                                    {q.pris} kobber
+                                    {!raad && `, du mangler ${q.pris - sp.penger}`}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                className="hoved"
+                                disabled={!raad}
+                                onClick={() => s.kjopSekk(q)}
+                            >
+                                Kjøp
+                            </button>
+                        </li>
+                    );
+                })}
                 {(fane === 'selg' ? har : SALG).map((t) => {
                     const p = fane === 'selg' ? s.pris(t) : s.kjopspris(t),
                         e = s.prisendring(t);

@@ -262,7 +262,11 @@ describe('tjeneren', () => {
         a.si(['leir', i, 0]);
         kjor(t, 1.2);
         expect(t.w.stengt[i]).toBe(0);
-        expect(b.siste('verden')![1].nyheter.at(-1)!.tekst).toContain(t.inne.get(1)!.l.s.navn);
+        // Først hvem som tok stedet, så hvor monstrene flyktet.
+        const [tok, flukt] = b.siste('verden')![1].nyheter.slice(-2);
+        expect(tok.tekst).toContain(t.inne.get(1)!.l.s.navn);
+        expect(flukt.sted).toBe(1);
+        expect(b.siste('verden')![1].stengt[1]).toBeGreaterThan(0);
     });
     it('står stille i ferien, og skriver lite', () => {
         const { L, t, fram, klokke } = ny();

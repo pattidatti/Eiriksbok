@@ -228,17 +228,19 @@ export const Hud = ({
                     {Array.from({ length: s.hule?.h.antall ?? 12 }, (_, i) => (
                         <i
                             key={i}
-                            className={
+                            className={`${
                                 i + 1 === t.rom
                                     ? 'her'
                                     : i + 1 <= (s.hule?.dypest ?? 0)
                                       ? 'vaert'
                                       : ''
-                            }
+                            } ${i + 1 === s.sekkrom ? 'sekk' : ''}`}
                         />
                     ))}
                     <span>
-                        Rom {t.rom} av {s.hule?.h.antall ?? 12}
+                        {s.sekkrom && s.sekkrom !== t.rom
+                            ? `Sekken: rom ${s.sekkrom}`
+                            : `Rom ${t.rom} av ${s.hule?.h.antall ?? 12}`}
                     </span>
                 </div>
             ) : (

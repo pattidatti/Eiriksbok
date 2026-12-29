@@ -285,7 +285,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
         'sverd1',
         'smie',
         'smi',
-        3,
+        2,
         60,
         [
             ['barre', 3],
@@ -386,6 +386,15 @@ export const BENKNAVN: Record<Benk, string> = {
 /* ---------- sekken ---------- */
 /** Den største sekken du kan lage. */
 export const MAKSSEKK = 18;
+/** Sekkene handelsmannen selger, og hva de koster i kobber. Du kan også sy dem selv. */
+export const SEKKSALG = [
+    { plasser: 15, pris: 150 },
+    { plasser: MAKSSEKK, pris: 400 },
+];
+export type Sekkvare = (typeof SEKKSALG)[number];
+/** Den største sekken du har råd til, hvis den er større enn den du har. */
+export const raadTilSekk = (s: Sekk, penger: number): Sekkvare | null =>
+    SEKKSALG.filter((q) => q.plasser > s.length && q.pris <= penger).at(-1) ?? null;
 /** Det du kan spise, det beste først. */
 export const MAT: [Tingen, number][] = [
     ['suppe', 45],
@@ -470,6 +479,8 @@ export const LAASER: Partial<Record<Ferdighet, [number, string][]>> = {
         [50, 'Hylla bak fossen'],
     ],
 };
+/** Hvor langt du er kommet, 0-1. De første nivåene teller mest, så du merker dem i neste kamp. */
+const styrken = (niva: number) => Math.sqrt((niva - 1) / (MAKSNIVA - 1));
 export const skadeAv = (vaapen: number, niva: number) =>
-    VAAPEN[vaapen].kraft * (1 + (niva / MAKSNIVA) * 0.6);
-export const livAv = (niva: number) => 60 + Math.round((niva / MAKSNIVA) * 60);
+    VAAPEN[vaapen].kraft * (1 + styrken(niva) * 0.65);
+export const livAv = (niva: number) => 60 + Math.round(styrken(niva) * 60);
