@@ -37,6 +37,8 @@ export const mykKant = (niva: number) =>
 
 /** Hvor mange lag skyggen har. */
 export const KASKADER = (niva: number) => (niva > 2 ? 4 : 3);
+/** Hvor mange steder i arket hver piksel ser etter skygge. */
+const OPPSLAG = (niva: number) => (niva > 3 ? 20 : niva > 2 ? 14 : 9);
 /**
  * Slår opp i skyggearket. `kaskT` sammenligner dybder i maskinvaren, så hvert oppslag er mykt.
  * På Ultra måles det først hvor langt over det som skygger, er. Da blir skyggen skarp ved foten av
@@ -86,8 +88,8 @@ export const skyggeoppslag = (niva: number, arket: string) => `
           : 'rad += .05;'
   }
   float s = 0.;
-  for (int i = 0; i < ${niva > 2 ? 14 : 9}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${niva > 2 ? '14.' : '9.'}, v) * rad * inf.w), q.z - kant * (1. + rad * 1.5)));
-  return s / ${niva > 2 ? '14.' : '9.'};
+  for (int i = 0; i < ${OPPSLAG(niva)}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${OPPSLAG(niva)}., v) * rad * inf.w), q.z - kant * (1. + rad * 1.5)));
+  return s / ${OPPSLAG(niva)}.;
  }
  #endif
  float solSkygge = 1.;

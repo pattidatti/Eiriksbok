@@ -24,7 +24,8 @@ import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { nykommer } from '../regler/rolig';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
-import { Mange, felles, kobleDis, kvalitet, rent, stoff } from './bygg';
+import { Mange, felles, kobleDis, kvalitet, lovskygge, rent, stoff } from './bygg';
+import { SKIFTTID, medSkift, skiftklokke, skiftskygge } from './skift';
 import { Dyrene } from './dyr';
 import { funnkrone, kronestoff } from './funnkroner';
 import { KRONER, harKrone, type Lauvtre } from './kronedotter';
@@ -88,6 +89,9 @@ type Aktiv = {
     gate: Gate | null;
     /** Tegnes den fulle modellen, eller den enkle for avstand? */
     naer: boolean;
+    /** Da stedet kom til syne eller sist byttet mellom fin og enkel modell. -1 er ikke vist ennå. */
+    siden: number;
+    bytter: boolean;
     /** 0-1: hvor langt inne eleven er. Da er skallet rundt rommet borte. */
     inne: number;
     /** Spor i graset fram til et rom som er lett å gå forbi. */
@@ -354,7 +358,10 @@ export class Funnene {
     private naer = new Map<Funnslag, Mange>();
     private langt = new Map<Funnslag, Mange>();
     private roter = new Map<Funnslag, Mange>();
-    private mat = stoff({}, 'vegg');
+    private mat = medSkift(stoff({}, 'vegg'));
+    private matskygge = skiftskygge();
+    /** Da må modellene legges ut igjen, fordi noe er ferdig med å bytte. */
+    private nyFyll = Infinity;
     private kasse: Mange;
     private lokk: Mange;
     private fro: Mange;
@@ -383,7 +390,8 @@ export class Funnene {
     private skall = new Map<string, Mange>();
     /** Lauvet på de store trærne, nært og på avstand. */
     private kroner = new Map<string, Mange>();
-    private lauv = kronestoff();
+    private lauv = medSkift(kronestoff());
+    private lauvskygge = medSkift(lovskygge());
     private helle: Mange;
     private spor: Mange;
     private readonly fallmat = fallstoff();
@@ -498,6 +506,8 @@ export class Funnene {
                 poff: 9,
                 gate: null,
                 naer: false,
+                siden: -1,
+                bytter: false,
                 inne: 0,
                 spor: [],
             } as Aktiv;
@@ -683,6 +693,7 @@ export class Funnene {
             m = new Mange(this.s.ute, funnkrone(slag, naer), naer ? 6 : 24, this.lauv, naer);
             // De nære legges ut i hvert bilde, for lauvet over et rom forsvinner når du går inn.
             this.kroner.set(k, naer ? m.hvert() : m.faste());
+            if (naer) m.m.customDepthMaterial = this.lauvskygge;
         }
         return m;
     }
@@ -690,10 +701,10 @@ export class Funnene {
     private fyll() {
         for (const m of [this.naer, this.langt]) for (const q of m.values()) q.tom();
         for (const k of Object.keys(KRONER)) this.kroner.get(`${k}-`)?.tom();
-        for (const a of this.aktive) {
-            const naer = a.d < this.naert,
-                l = naer ? this.naer : this.langt;
-            a.naer = naer;
+        const tid = skiftklokke.value;
+        this.nyFyll = Infinity;
+        const legg = (a: Aktiv, naer: boolean, skift: number) => {
+            const l = naer ? this.naer : this.langt;
             let m = l.get(a.f.slag);
             if (!m)
                 l.set(
@@ -706,9 +717,25 @@ export class Funnene {
                         naer
                     ).faste())
                 );
-            m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
-            if (!naer && harKrone(a.f.slag))
-                this.krona(a.f.slag, false).legg(a.f.x, a.f.y, a.f.z, a.f.r);
+            if (naer) m.m.customDepthMaterial = this.matskygge;
+            if (m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge)) m.skift(skift);
+            if (naer || !harKrone(a.f.slag)) return;
+            const k = this.krona(a.f.slag, false);
+            if (k.legg(a.f.x, a.f.y, a.f.z, a.f.r)) k.skift(skift);
+        };
+        for (const a of this.aktive) {
+            const naer = a.d < this.naert;
+            // Første gang du ser stedet, gror det fram. Siden glir det mellom den fine og den enkle modellen.
+            if (a.siden < 0 || naer !== a.naer) {
+                a.bytter = a.siden >= 0;
+                a.siden = skiftklokke.straks ? 0 : tid;
+                a.naer = naer;
+            }
+            if (a.siden && tid - a.siden < SKIFTTID) {
+                if (a.bytter) legg(a, !naer, -a.siden);
+                legg(a, naer, a.siden);
+                this.nyFyll = Math.min(this.nyFyll, a.siden + SKIFTTID + 0.03);
+            } else legg(a, naer, 0);
         }
         for (const k of Object.keys(KRONER)) this.kroner.get(`${k}-`)?.ferdig();
         for (const m of [this.naer, this.langt])
@@ -1510,6 +1537,7 @@ export class Funnene {
                 ...[...this.kroner].filter(([k]) => k.endsWith('+')).map(([, m]) => m),
             ];
         if (s.hule) return;
+        if (skiftklokke.value >= this.nyFyll) this.fyll();
         for (const m of alle) m.tom();
         const tynn = this.fallmat.uniforms.tynn;
         tynn.value += ((this.bakfoss ? 0.32 : 1) - tynn.value) * 0.12;
@@ -1517,20 +1545,29 @@ export class Funnene {
         for (const a of this.aktive) {
             const f = a.f,
                 d = a.d;
-            if (a.mal.skallgeo && a.naer && a.inne < 1) {
+            // Taket og krona følger den fine modellen inn og ut.
+            const ung = a.siden > 0 && skiftklokke.value - a.siden < SKIFTTID,
+                fin = a.naer || (ung && a.bytter),
+                skift = ung ? (a.naer ? a.siden : -a.siden) : 0;
+            if (a.mal.skallgeo && fin && a.inne < 1) {
                 let m = this.skall.get(f.slag);
                 if (!m) {
                     m = new Mange(s.ute, a.mal.skallgeo, 4, this.mat);
+                    m.m.customDepthMaterial = this.matskygge;
                     this.skall.set(f.slag, m);
                     alle.push(m);
                 }
-                m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1], 0, 0, a.farge);
+                if (
+                    m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1], 0, 0, a.farge)
+                )
+                    m.skift(skift);
             }
-            if (a.naer && harKrone(f.slag) && a.inne < 1) {
+            if (fin && harKrone(f.slag) && a.inne < 1) {
                 const ny = !this.kroner.has(`${f.slag}+`),
                     m = this.krona(f.slag, true);
                 if (ny) alle.push(m);
-                m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1]);
+                if (m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1]))
+                    m.skift(skift);
             }
             if (f.slag === 'hvelv' && a.naer) this.tegnHella(a, t);
             if (a.inne > 0)

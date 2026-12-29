@@ -53,7 +53,7 @@ export const Hud = ({
             <div className={`taake-hud ${klasser.filter(Boolean).join(' ')}`}>
                 {flyr === 'ny' && (
                     <div className="taake-tittel">
-                        <strong>Tåkelandet</strong>
+                        <strong>Eventyrmarka</strong>
                     </div>
                 )}
                 {(flyr === 'tur' || flyr === 'land') && (
