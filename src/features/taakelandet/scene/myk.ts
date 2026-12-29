@@ -69,6 +69,7 @@ export class Myk {
  void main(){
   ${o.lys ? 'float r = length(vUv2);' : 'float r = length(vUv2) * 1.02 + texture2D(stoy, vUv2 * .16 + vSkift).r * .62 - .24;'}
   float a = smoothstep(1., kant, r) * vFarge.a;
+  ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25;' : ''}
   if (a < .004) discard;
   gl_FragColor = vec4(vFarge.rgb * (.93 + .12 * vUv2.y), a);
   ${o.lys ? '' : '#include <tonemapping_fragment>\n #include <colorspace_fragment>\n #include <fog_fragment>'}
