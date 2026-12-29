@@ -73,6 +73,7 @@ import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Folk, drei, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
 import { Himmel } from './scene/himmel';
+import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
@@ -110,6 +111,7 @@ export class Spill {
     readonly kamera = new Kamera();
     readonly styring: Styring;
     readonly himmel: Himmel;
+    readonly vaer: Vaer;
     readonly terreng: Terreng;
     readonly natur: Natur;
     readonly by: By;
@@ -202,6 +204,7 @@ export class Spill {
         settKvalitet(hoy);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
+        this.vaer = new Vaer(this);
         this.terreng = new Terreng(this.ute, hoy);
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
@@ -1501,6 +1504,7 @@ export class Spill {
             this.byliv.steg(dt, this.jeg, this.himmel.klokke);
         }
         this.miljo(dt);
+        this.vaer.steg(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         this.kamera.oppdater(
             dt0,
@@ -1968,6 +1972,7 @@ export class Spill {
         this.effekter.dispose();
         this.tall.dispose();
         this.himmel.dispose();
+        this.vaer.dispose();
         this.tegner.dispose();
     }
 }

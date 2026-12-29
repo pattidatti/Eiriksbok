@@ -310,7 +310,7 @@ const vannstoff = (elv: boolean) => {
 
 /* ---------- bakken ---------- */
 /** Den samme bakken for svake maskiner: to oppslag i støyen, og to til bare der det er berg. */
-const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
+const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float gloM = 0.;
 `,
     LAVFARGE = `float langt = length(vSyn), midt = smoothstep(500., 60., langt);
@@ -356,13 +356,15 @@ const LAVBAKKE = `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; 
   vec3 st = mix(vec3(.27, .22, .25), vec3(.56, .46, .42), hh) * mix(.45, 1., smoothstep(.02, .11, min(fuge.x, fuge.y)));
   f = mix(f, st, smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh));
  }
- diffuseColor.rgb = f;`;
+ f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * vec3(.3, .22, .2));
+ diffuseColor.rgb = max(f, 0.);`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
 const bakkestoff = (hoy: boolean) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
         s.uniforms.tidU = felles.tid;
+        s.uniforms.vaatU = felles.vaat;
         s.vertexShader =
             'attribute vec4 berg; attribute vec4 slag; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vVerden; varying vec3 vOpp;\n' +
             s.vertexShader.replace(
@@ -376,7 +378,7 @@ const bakkestoff = (hoy: boolean) => {
             return;
         }
         s.fragmentShader =
-            `varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
+            `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
  float gloM = 0., ujevn = 0., ujBerg = 0., ujSno = 0., som = 1., bergM = 0., snoM = 0., vaatt = 0.;
  ` +
@@ -459,7 +461,13 @@ const bakkestoff = (hoy: boolean) => {
   float m = smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh);
   f = mix(f, st, m * mix(.6, 1., naert)); ujevn = mix(ujevn, kantS * .05 * naert, m);
  }
- diffuseColor.rgb = f;`
+ // Etter regn er bakken mørkere og sterkere i fargen, og det står vann i søkkene.
+ if (vaatU > .01) {
+ float flatt = smoothstep(.975, .996, vOpp.y) * (1. - snoM), pytt = smoothstep(.56, .63, mid.r + (fin.r - .5) * .08) * flatt * (.35 + .65 * max(veiM, sandM)) * midt;
+ f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * (1. - snoM) * vec3(.3, .22, .2));
+ pytt *= smoothstep(.25, .8, vaatU); f *= 1. - .3 * pytt; ujevn *= 1. - pytt; vaatt = max(vaatt, max(pytt * 1.5, vaatU * flatt * .22));
+ }
+ diffuseColor.rgb = max(f, 0.);`
                 )
                 .replace(
                     '#include <normal_fragment_begin>',

@@ -68,6 +68,11 @@ export class Himmel {
     private inne = 0;
     /** 1 når du er i ei hule. Da styrer hula lyset. */
     under = 0;
+    /** Settes av Vaer, 0-1: regn, skydekke, regnbue og dis om morgenen. Lyden leser også `regn`. */
+    regn = 0;
+    sky = 0;
+    bue = 0;
+    morgendis = 0;
     private kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
     private skyer: T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>;
     private bilde = 1;
@@ -101,6 +106,7 @@ export class Himmel {
             sol: felles.solRetning,
             natt: felles.natt,
             tid: felles.tid,
+            gra: { value: 0 },
         };
         this.kuppel = new T.Mesh(
             new T.SphereGeometry(1, 24, 16),
@@ -111,10 +117,10 @@ export class Himmel {
                 // Himmelen tegnes sist, så den bare koster noe der den synes.
                 depthFunc: T.LessEqualDepth,
                 defines: kvalitet.hoy ? { HOY: 1 } : {},
-                uniforms: { ...farger, hule: { value: 0 }, stoyT: felles.stoy },
+                uniforms: { ...farger, hule: { value: 0 }, bue: { value: 0 }, stoyT: felles.stoy },
                 vertexShader:
                     'varying vec3 r; void main(){ r = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10., 1.); gl_Position = p.xyww; }',
-                fragmentShader: `varying vec3 r; uniform vec3 topp, dis, varm, sol; uniform float natt, tid, hule; uniform sampler2D stoyT;
+                fragmentShader: `varying vec3 r; uniform vec3 topp, dis, varm, sol; uniform float natt, tid, hule, gra, bue; uniform sampler2D stoyT;
  float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); }
  void main(){ vec3 d = normalize(r); float y = max(0., d.y);
  float mot = max(dot(d, sol), 0.);
@@ -130,13 +136,23 @@ export class Himmel {
  #ifdef HOY
  slor = slor * .62 + texture2D(stoyT, p * vec2(.16, .05) + vec2(tid * .0006, .3)).r * .38;
  #endif
- float sl = smoothstep(.5, .86, slor) * smoothstep(.03, .3, y) * (1. - natt * .75);
- f = mix(f, mix(vec3(1.), varm, .55), sl * .5);
+ float sl = smoothstep(.5 - gra * .32, .86 - gra * .2, slor) * smoothstep(.03, .3, y) * (1. - natt * .75);
+ f = mix(f, mix(mix(vec3(1.), varm, .55), mix(topp * .82, dis, slor), gra), sl * mix(.5, .85, gra));
+ // Regnbuen står alltid rett mot sola, lavt nok til at toppen synes over landet.
+ if (bue > .01) {
+ vec2 mot_ = -normalize(sol.xz); float q = (degrees(acos(dot(d, vec3(mot_.x * .995, -.1, mot_.y * .995)))) - 25.5) / 4.6;
+ float inne = smoothstep(0., .22, q) * smoothstep(1., .8, q);
+ vec3 regnb = vec3(smoothstep(.36, .66, q) + .55 * smoothstep(.3, .05, q), smoothstep(.18, .46, q) * smoothstep(.98, .6, q), smoothstep(.62, .3, q) * .95);
+ f = mix(f, f * .55 + regnb * .6, inne * bue * .62 * smoothstep(0., .1, d.y + .04));
+ f += vec3(.06) * bue * smoothstep(0., -6., q);
+ }
  // Sola og månen.
- f += varm * (pow(mot, 260.) * .5 + pow(mot, 40.) * .16) * (1. - natt * .55);
- f = mix(f, vec3(1., .97, .86), smoothstep(.99855, .9991, mot) * (1. - natt));
+ f += varm * (pow(mot, 260.) * .5 + pow(mot, 40.) * .16) * (1. - natt * .55) * (1. - gra * .9);
+ f = mix(f, vec3(1., .97, .86), smoothstep(.99855, .9991, mot) * (1. - natt) * (1. - gra));
  if (natt > .02) {
-  float m = smoothstep(.99915, .9994, mot);
+ // Skyene dekker stjernene, månen og nordlyset.
+ float klart = 1. - gra * .9; vec3 foer = f;
+ float m = smoothstep(.99915, .9994, mot);
   vec3 q = d * 60.; float krater = texture2D(stoyT, q.xy * .012).r;
   // Stjernene, og et belte der de står tettere.
   vec3 g = floor(d * 170.); float tilf = h(g), belte = exp(-pow(dot(d, normalize(vec3(.55, .42, -.62))), 2.) * 9.);
@@ -159,6 +175,7 @@ export class Himmel {
   }
   f = mix(f, vec3(.96, .97, 1.) * (.78 + .3 * krater), m * natt);
   f += vec3(.55, .65, 1.) * pow(mot, 60.) * natt * .22;
+ f = mix(foer, f, klart);
  }
  gl_FragColor = vec4(mix(f, dis, hule), 1.); }`,
             })
@@ -214,13 +231,14 @@ export class Himmel {
   gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * p, 1.);
  }`,
                 fragmentShader: `varying vec2 vU; varying vec3 vLys; varying float vH; varying float vMot; varying float vNaer;
- uniform sampler2D skyT; uniform vec3 topp, dis, varm; uniform float natt;
+ uniform sampler2D skyT; uniform vec3 topp, dis, varm; uniform float natt, gra;
  void main(){
   vec4 t = texture2D(skyT, vU); float l = dot(t.rgb, vLys);
   vec3 lys = mix(mix(vec3(1.), varm, .42), mix(dis, vec3(.6, .7, 1.), .4) * .85, natt), skygge = mix(dis, topp, .34) * mix(1., .8, natt);
   vec3 f = mix(skygge, lys, smoothstep(.3, .92, l));
-  // Med sola bak seg får skyen en lysende kant.
-  f += varm * (1. - smoothstep(.25, .95, t.a)) * pow(vMot, 5.) * .55 * (1. - natt);
+  f = mix(f, mix(topp * .62, dis * .98, smoothstep(.2, .9, l)), gra * .85);
+ // Med sola bak seg får skyen en lysende kant.
+  f += varm * (1. - smoothstep(.25, .95, t.a)) * pow(vMot, 5.) * .55 * (1. - natt) * (1. - gra);
   f = mix(dis, f, smoothstep(0., .5, vH + vNaer) * .88 + .06);
   float a = smoothstep(.12, .72, t.a) * mix(.95, .82, vNaer);
   if (a < .01) discard;
@@ -299,10 +317,23 @@ export class Himmel {
         A.setRGB(luft.r * styrke, luft.g * styrke, luft.b * (1 - n * 0.55));
         this.horisont.lerp(A, luft.mye * 0.8);
         this.topp.lerp(A, luft.mye * 0.45);
+        // Overskyet: grå og blå farger, og sola slipper lite gjennom.
+        const g = this.sky * (1 - u);
+        if (g > 0.001) {
+            const mork = 1 - n * 0.75;
+            this.horisont.lerp(A.setRGB(0.4 * mork, 0.5 * mork, 0.62 * mork), g * 0.62);
+            this.topp.lerp(A.setRGB(0.13 * mork, 0.21 * mork, 0.34 * mork), g * 0.72);
+            this.varm.lerp(this.horisont, g * 0.75);
+            this.sol.intensity *= 1 - g * 0.74;
+            this.sol.color.lerp(A.set('#dfe8f6'), g * 0.6);
+            this.fyll.intensity *= 1 - g * 0.1;
+            this.fyll.groundColor.lerp(A.setRGB(0.26, 0.3, 0.36), g * 0.5);
+        }
         // Den lave tåka er lysest om morgenen.
         const lav = felles.lavtaake.value;
         lav.set(
-            (bland(a.lav, b.lav, t) + luft.lav) * (1 - u),
+            (bland(a.lav, b.lav, t) * (1 + this.morgendis * 0.5) + luft.lav + this.regn * 0.0012) *
+                (1 - u),
             Math.max(12, Math.min(mal.y, 12 + luft.lav * 4000)),
             0.05
         );
@@ -334,14 +365,20 @@ export class Himmel {
             this.sol.shadow.needsUpdate = (this.bilde = 1 - this.bilde) === 0;
         }
         this.dis.color.copy(this.horisont);
-        this.dis.density = bland(0.00019 * luft.tett, 0.021, u);
+        this.dis.density = bland(0.00019 * luft.tett * (1 + this.regn * 1.5 + g * 0.3), 0.021, u);
         const tid = felles.tid.value;
-        felles.skyer.value.set(tid * 0.0016, tid * 0.0007, (0.5 - n * 0.25) * (1 - u));
+        felles.skyer.value.set(
+            tid * 0.0016,
+            tid * 0.0007,
+            (0.5 - n * 0.25) * (1 - u) * (1 - g * 0.8)
+        );
         const un = this.kuppel.material.uniforms;
         skjerm(this.topp, un.topp.value);
         skjerm(this.horisont, un.dis.value);
         skjerm(this.varm, un.varm.value);
         un.hule.value = u;
+        un.gra.value = this.skyer.material.uniforms.gra.value = g;
+        un.bue.value = this.bue * (1 - n) * (1 - u);
         skjerm(u > 0.5 ? this.horisont : this.varm, felles.disSol.value);
         this.skyer.visible = u < 0.5;
     }
