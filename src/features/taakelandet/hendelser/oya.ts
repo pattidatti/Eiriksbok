@@ -604,7 +604,11 @@ export class Oya {
                     liv: 1.4,
                     glo: true,
                 });
-                this.ko.push(['ask', 'Takk! Ta skinnet og steinene mine.', 'prate']);
+                // Først det som står over brua, og så det Ask sier.
+                setTimeout(() => {
+                    if (s.sp.gjort === g)
+                        this.ko.unshift(['ask', 'Takk! Ta skinnet og steinene mine.', 'prate']);
+                }, 1300);
                 this.gave(this.laerer('ask').f, [
                     ['skinn', 1],
                     ['stein', 2],
@@ -735,7 +739,9 @@ export class Oya {
             if (for_ > 0.75 && this.skyller <= 0.75) this.iLand();
             return;
         }
-        if (s.kropp.modus !== 'svom' || s.nede > 0) return void (this.uti = 0);
+        // Et hopp opp av vannet slipper deg ikke løs.
+        const uti = s.kropp.modus === 'svom' || (this.uti > 0 && s.kropp.modus === 'luft');
+        if (!uti || s.nede > 0) return void (this.uti = 0);
         const aapent = aapne(this.g),
             her = delen(j.x, j.z),
             inn = innPaaLand(j.x, j.z),
@@ -1138,13 +1144,22 @@ export class Oya {
         }
         return best;
     }
+    private get paaBrua() {
+        const u = this.s.jeg.x - OYA.x,
+            v = this.s.jeg.z - OYA.z;
+        return Math.abs(u - BRUA.u) < 1.9 && v < BRUA.sor && v > BRUA.nord;
+    }
     /** Der pila peker nå. Er det sund eller berg imellom, går den først til brua eller skaret. */
     pila(navn: string): P | null {
         const { s } = this,
             p = this.punkt(navn),
-            her = delen(s.jeg.x, s.jeg.z),
             der = p && delen(p.x, p.z);
+        let her = delen(s.jeg.x, s.jeg.z);
+        // Midt på brua peker pila rett fram til du er over, og ikke skrått ut over tauet.
+        if (this.g['oy:bru'] && p && this.paaBrua) her = p.z < s.jeg.z ? 'sor' : 'tun';
         if (!p || !this.scene || !her || !der || her === der) return p;
+        // Mens du bygger brua eller hakker i raset, er det nettopp der du skal være.
+        if (!aapne(this.g).includes(der)) return p;
         const nord = DELER.indexOf(der) > DELER.indexOf(her),
             // Fra tunet er det brua sørover og skaret nordover.
             bru = her === 'sor' || (her === 'tun' && !nord),
@@ -1329,14 +1344,14 @@ export class Oya {
     }
     private haandting(): Ting | null {
         const j = this.s.jeg;
-        let best = 2.1,
+        let best = 9,
             ut: Ting | null = null;
         for (const t of this.s.natur.naert(j.x, j.z, 2.1)) {
             if (!PLUKK[t.slag] || Math.abs(t.y - j.y) > 1.6) continue;
             // Det du ser mot, går foran det som ligger bak deg.
             const d = L(t, j.x, j.z),
                 q = d + Math.abs(vinkel(j.r, Math.atan2(t.x - j.x, t.z - j.z))) * 0.3;
-            if (q >= best) continue;
+            if (d > 2.1 || q >= best) continue;
             best = q;
             ut = t;
         }

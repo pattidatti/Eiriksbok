@@ -408,7 +408,13 @@ export class Kropp {
         if (fall > taaler && fart > 17) {
             const u = s.usaarbar;
             s.usaarbar = 0;
-            s.skadet(Math.min(70, 6 + (fall - taaler) * 3.4), j.x, j.z, 0);
+            // På øya svir det bare litt. Der er det lov å hoppe ned fra alt for å se hva som skjer.
+            s.skadet(
+                Math.min(paaOya(s.sp) ? s.sp.liv * 0.2 : 70, 6 + (fall - taaler) * 3.4),
+                j.x,
+                j.z,
+                0
+            );
             s.usaarbar = Math.max(u, s.usaarbar);
         }
         this.fallFra = y;
@@ -435,7 +441,8 @@ export class Kropp {
                 h0 = bakke(j.x, j.z),
                 foran = bakke(j.x + (dx / l) * 0.9, j.z + (dz / l) * 0.9),
                 // På øya hopper du deg ikke oppover berget. Det er for bratt til veien rundt er åpen.
-                oya = paaOya(s.sp),
+                // Oppå ei bru eller ei brygge er det golvet som teller, og ikke bakken langt under.
+                oya = paaOya(s.sp) && (s.hoyder.stotte(j.x, j.z, j.y + 0.3) ?? h0) < h0 + 0.4,
                 stigning = (foran - (oya ? h0 : Math.max(j.y, h0))) / 0.9;
             // Og ingen sniker seg skrått opp der det er for bratt å gå rett.
             const forBratt =

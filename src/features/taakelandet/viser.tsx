@@ -127,10 +127,9 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                     x = ux;
                     y = uy;
                     // Den du skal til, har navnet sitt i ro over hodet. Da står merket rett over navnet.
-                    if (!ute)
-                        for (const [nx, ny, nb, nh] of s.lapper.staar)
-                            if (Math.abs(nx - x) < nb + 18 && y - 22 < ny && y + 26 > ny - nh)
-                                y = Math.min(y, ny - nh - (igjen > 28 ? 44 : 26));
+                    for (const [nx, ny, nb, nh] of s.lapper.staar)
+                        if (Math.abs(nx - x) < nb + 18 && y - 22 < ny && y + 26 > ny - nh)
+                            y = Math.max(m, Math.min(y, ny - nh - (igjen > 28 ? 44 : 26)));
                     // De andre navnene viker for pila og for hvor langt det er.
                     s.lapper.pila = [x, y + (igjen > 28 ? 34 : 20), 24, igjen > 28 ? 54 : 40];
                     const hopp = d < 30 && !ute ? Math.abs(Math.sin(s.naa * 4)) * -9 : 0;

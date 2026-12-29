@@ -259,7 +259,19 @@ export const fornyMaal = (s: Spiller) => {
  * har alt.
  */
 export type Skjermting =
-    'sekk' | 'liv' | 'evner' | 'mat' | 'kart' | 'penger' | 'klokke' | 'belte' | 'samling' | 'folge';
+    | 'sekk'
+    | 'liv'
+    | 'evner'
+    | 'mat'
+    | 'kart'
+    | 'penger'
+    | 'klokke'
+    | 'belte'
+    | 'samling'
+    | 'folge'
+    /** De to knappene for den som spiller med tommelen. */
+    | 'slag'
+    | 'rull';
 export const harFaatt = (s: Spiller, d: Skjermting) => {
     if (!paaOya(s)) return true;
     const g = s.gjort;
@@ -268,6 +280,8 @@ export const harFaatt = (s: Spiller, d: Skjermting) => {
     if (d === 'liv') return !!g['lagd:sekk1'];
     if (d === 'evner') return !!g['oy:bru'];
     if (d === 'mat') return !!g.fisket;
+    if (d === 'slag') return !!g['lagd:oks1'];
+    if (d === 'rull') return !!g['lagd:klubbe'];
     // Andre elever kan du alltid slå følge med. Alt annet venter på fastlandet.
     return d === 'folge';
 };
