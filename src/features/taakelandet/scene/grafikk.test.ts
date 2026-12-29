@@ -16,6 +16,11 @@ describe('det første bildevalget', () => {
         expect(gjett({ ...M, kort, flyt: false })).toBe('vanlig');
         expect(gjett({ ...M, kort: 'ANGLE (Intel, Intel(R) UHD Graphics 620)' })).toBe('vanlig');
     });
+    it('stoler ikke på navnet når nettleseren skjuler det', () => {
+        const kort = 'ANGLE (Intel, Intel(R) Arc(TM) A750 Graphics Direct3D11 vs_5_0 ps_5_0)';
+        expect(gjett({ ...M, kort })).toBe('hoy');
+        expect(gjett({ ...M, kort: `${kort}, or similar` })).toBe('vanlig');
+    });
     it('er enkelt når maskinen er tregere enn den ser ut til', () => {
         expect(gjett({ ...M, kort: 'ANGLE (Intel, Intel(R) UHD Graphics 620)' }, () => 4)).toBe(
             'enkel'

@@ -74,6 +74,11 @@ export const maskin = (): Maskin => {
 /** Skjermkort laget for spill. Integrerte kort og telefoner er ikke med. */
 const STERKT =
     /RTX|GTX (?:1[06]\d0|9[78]0)|Radeon (?:RX|Pro) ?(?:[5-9]\d{2,3}|Vega)|Radeon RX|Arc(?:\(TM\))? [AB]\d{3}|Apple M\d(?: Pro| Max| Ultra)|Quadro RTX/i;
+/**
+ * Firefox skriver «or similar» og nevner et kort som ligner. Et svakt kort inni en bærbar kan da få navnet til et
+ * ekte spillkort, så det navnet stoler vi ikke på.
+ */
+const erSterkt = (kort: string) => STERKT.test(kort) && !/or similar/i.test(kort);
 /** Millisekunder på fartsprøven. En vanlig bærbar bruker under 1. */
 const FOR_TREGT = 2.2;
 const PROGRAMVARE = /SwiftShader|llvmpipe|Software|Basic Render/i;
@@ -84,7 +89,7 @@ export const taalerRikt = () => maskin().flyt;
  */
 export const gjettBilde = (m = maskin(), prove = fartsprove): Bildevalg => {
     if (PROGRAMVARE.test(m.kort) || m.kjerner <= 4 || m.minne < 4) return 'enkel';
-    if (m.flyt && !m.finger && STERKT.test(m.kort) && m.kjerner >= 6) return 'hoy';
+    if (m.flyt && !m.finger && erSterkt(m.kort) && m.kjerner >= 6) return 'hoy';
     // Kortet og kjernene sier ikke alt. Mange skolemaskiner er tregere enn de ser ut til.
     return prove() > FOR_TREGT ? 'enkel' : 'vanlig';
 };
@@ -107,7 +112,7 @@ const TONE = [
 
 /** Så skarpt bildet er før vi vet hva maskinen klarer. */
 export const forsteSkala = (v: Bildevalg, flate: number, maks: number, m = maskin()) =>
-    startskala(nivaAv(v), STERKT.test(m.kort), flate, maks);
+    startskala(nivaAv(v), erSterkt(m.kort), flate, maks);
 
 /**
  * Tegner bildet. På Enkel går det rett til skjermen. På de andre tegnes verden i et bilde for seg, som kan være
