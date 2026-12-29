@@ -7,7 +7,7 @@ import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Leirer } from './leirer';
 import { lagreBilde, slettSpiller } from './lagring';
-import { lyd, startLyd } from './lyd';
+import { demp, dempMusikk, lyd, startLyd } from './lyd';
 import { Lydbilde } from './lydbilde';
 import {
     ANTALLROM,
@@ -252,6 +252,8 @@ export class Spill {
         );
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
+        demp(this.tavle.s.demp);
+        dempMusikk(this.tavle.s.utenMusikk);
         const lydstart = () => startLyd();
         window.addEventListener('pointerdown', lydstart);
         window.addEventListener('keydown', lydstart);

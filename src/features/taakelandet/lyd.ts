@@ -21,9 +21,11 @@ let ac: AudioContext | null = null,
     /** Effektene. */
     ut: GainNode,
     musikk: GainNode,
+    bryter: GainNode,
     ekko: GainNode,
     buf: AudioBuffer,
     av = false,
+    utenMusikk = false,
     aktive = 0,
     underlag: Underlag = 'gress',
     ihule = false,
@@ -222,7 +224,9 @@ export const startLyd = () => {
     ut.gain.value = STYRKE;
     ut.connect(alt);
     musikk = a.createGain();
-    musikk.connect(alt);
+    bryter = a.createGain();
+    bryter.gain.value = utenMusikk ? 0 : 1;
+    musikk.connect(bryter).connect(alt);
     buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -231,6 +235,11 @@ export const startLyd = () => {
     document.addEventListener('visibilitychange', synlig);
     // Første trykk skal ikke hakke, så hentingen venter et øyeblikk.
     setTimeout(() => ac === a && hent('naer'), 250);
+};
+/** Bare musikken av eller på. Fugler, vann og skritt høres fortsatt. */
+export const dempMusikk = (v: boolean) => {
+    utenMusikk = v;
+    if (ac) bryter.gain.setTargetAtTime(v ? 0 : 1, ac.currentTime, 0.2);
 };
 export const demp = (v: boolean) => {
     av = v;
