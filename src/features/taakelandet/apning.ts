@@ -125,7 +125,8 @@ export class Apning {
     /** Kista eleven kan åpne nå. */
     get kista() {
         const g = this.s.sp.gjort;
-        if (!g.vinge) return { ...VINGEKISTE, r: 0.25, hva: 'vinge' as const };
+        // Vingen får du hos Falk, langt ute i spillet.
+        if (!g.vinge) return null;
         if (!g.skjote && !g.teig && !this.s.sp.teig)
             return { ...ENGA, r: 1.2, hva: 'skjote' as const };
         return null;

@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
-import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
+import { METALL, REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
 import { lesPaa } from '../regler/skatter';
 import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utseende';
 import { felles, folkestoff, omrisstoff, kvalitet } from './bygg';
@@ -1050,6 +1050,10 @@ const syssel = (f: Figur, t: number, u: number) => {
         );
 };
 
+/** Siv, skinn, og så de store sekkene. */
+const SEKKFARGE = ['#c79a63', '#b9cf78', '#c08a55', '#a9713f', '#7d4a2c'].map(
+    (f) => new T.Color(f)
+);
 const HVIT = new T.Color(3.2, 3.2, 3.2),
     EN = new T.Color(1, 1, 1),
     MET = new T.Color(),
@@ -1472,7 +1476,12 @@ export class Folk {
             1,
             tray
         );
-        if (utst?.klaer) this.sett(utst.klaer === 2 ? 'vest2' : 'vest1', bryst, c(EN));
+        if (utst?.klaer)
+            this.sett(
+                utst.klaer > 1 ? 'vest2' : 'vest1',
+                bryst,
+                c(utst.klaer > 1 ? MET.set(METALL[utst.klaer]) : EN)
+            );
         this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         const hatt = f.maske ? undefined : f.stas.hatt;
         this.sett(
@@ -1516,7 +1525,12 @@ export class Folk {
             );
         if (kappedel) this.stas.legg(kappedel, A, grov);
         // Kappa skjuler sekken, så folk ser kappa. En sekk fra samlingen vil du vise fram.
-        const sekk = kappedel && !f.stas.sekk ? null : f.f.sekk;
+        const sekk =
+            (kappedel && !f.stas.sekk) || (utst && !utst.sekk)
+                ? null
+                : utst
+                  ? SEKKFARGE[utst.sekk]
+                  : f.f.sekk;
         if (f.stas.sekk && sekk) {
             lok.makeRotationZ(Math.sin(f.fase) * 0.03 * f.fart);
             this.stas.sekk(f.stas.sekk, A.multiplyMatrices(bryst, lok), grov, liv);
@@ -1604,17 +1618,17 @@ export class Folk {
                 1.12,
                 c(farge)
             );
-        } else if (f.stas.vaapen && utst) {
+        } else if (f.stas.vaapen && utst?.vaapen) {
             // Den store enden stikker opp over skulderen, så alle ser hva du har.
             this.stas.legg(
                 VAAPENDEL[f.stas.vaapen]!,
                 C.multiplyMatrices(bryst, sekk ? PAA_SEKKEN : PAA_RYGGEN),
                 grov
             );
-        } else if (utst) {
+        } else if (utst?.vaapen) {
             // Våpenet henger på skrå over ryggen når hendene er opptatt med noe annet.
             const v = utst.vaapen,
-                d: Figurdel = v === 3 ? 'sverd3' : v ? 'sverd' : 'klubbe';
+                d: Figurdel = v === 5 ? 'sverd3' : v > 1 ? 'sverd' : 'klubbe';
             this.legg(
                 d,
                 bryst,
@@ -1628,7 +1642,7 @@ export class Folk {
                 1,
                 1,
                 1,
-                c(MET.set(v ? VAAPEN[v].metall : '#ffffff'))
+                c(MET.set(v > 1 ? VAAPEN[v].metall : '#ffffff'))
             );
         }
         if (f.stas.folge && !f.alene) this.stas.folge(f, grov, t);
@@ -1650,13 +1664,16 @@ export class Folk {
         switch (f.holder) {
             case 'oks':
             case 'hakke': {
-                const n = u ? u[f.holder] : 1;
-                return [n ? f.holder : `${f.holder}0`, u ? MET.set(REDSKAP[n].metall) : f.metall];
+                const n = u ? u[f.holder] : 2;
+                return [
+                    n > 1 ? f.holder : `${f.holder}0`,
+                    u ? MET.set(REDSKAP[n].metall) : f.metall,
+                ];
             }
             case 'sverd':
                 return [
-                    u?.vaapen === 3 ? 'sverd3' : 'sverd',
-                    u ? MET.set(VAAPEN[u.vaapen || 1].metall) : f.metall,
+                    u?.vaapen === 5 ? 'sverd3' : 'sverd',
+                    u ? MET.set(VAAPEN[Math.max(2, u.vaapen)].metall) : f.metall,
                 ];
             case 'hammer':
             case 'kost':

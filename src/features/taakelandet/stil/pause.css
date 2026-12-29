@@ -56,12 +56,8 @@
     color: var(--blekklys);
     font-size: 1em;
 }
-.taake-forfra p {
-    max-width: 24em;
-}
-/* Mens du leser, er «ja» like stor som før, men svak. Da flytter ingenting på seg. */
-.taake-forfra .fare:disabled {
-    opacity: 0.6;
+.taake-pause .fare {
+    margin-top: 1.4em;
 }
 .taake-brytere {
     display: grid;

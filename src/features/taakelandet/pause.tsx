@@ -7,7 +7,6 @@ import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
 import { Mus } from './drakt/mus';
 import { Tegn } from './drakt/tegn';
-import { Forfra } from './forfra';
 import { lagreLydvalg } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
 import { Ramme } from './ramme';
@@ -125,7 +124,8 @@ const Styringen = ({ s }: { s: Spill }) => (
     </section>
 );
 export const Pause = ({ s }: { s: Spill }) => {
-    const [full, settFull] = useState(erFull),
+    const [sikker, settSikker] = useState(false),
+        [full, settFull] = useState(erFull),
         [mus] = useState(() => matchMedia('(pointer: fine)').matches),
         t = useSpill(s),
         lydvalg = { demp: t.demp, utenMusikk: t.utenMusikk, utenRist: t.utenRist },
@@ -220,7 +220,26 @@ export const Pause = ({ s }: { s: Spill }) => {
                         </div>
                     </section>
                     <Bildene s={s} />
-                    <Forfra s={s} />
+                    <section className="taake-forfra">
+                        <button
+                            type="button"
+                            className="fare"
+                            onClick={() => (sikker ? s.glem() : settSikker(true))}
+                        >
+                            {sikker ? 'Ja, slett alt og begynn på nytt' : 'Begynn på nytt'}
+                        </button>
+                        {sikker && (
+                            <>
+                                <button type="button" onClick={() => settSikker(false)}>
+                                    Nei, behold alt
+                                </button>
+                                <small>
+                                    Da mister du alt du har laget, funnet og bygd. Det kan ikke
+                                    gjøres om.
+                                </small>
+                            </>
+                        )}
+                    </section>
                 </div>
                 {mus && <Styringen s={s} />}
             </div>

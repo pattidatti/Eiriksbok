@@ -9,7 +9,6 @@ import type { Manus } from '../regler/manus';
 import { KORT } from '../regler/scener';
 import { FLAGG } from './pakker';
 import { legg, tomSekk } from '../regler/ting';
-import { nySpiller } from '../regler/spiller';
 import { hvorforIkke } from '../regler/teig';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
@@ -59,7 +58,10 @@ describe('tjeneren', () => {
             z = 0;
         ut: for (x = 200; x < 900; x += 25)
             for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
-        a.si(['lagre', { ...s, penger: 90, gjort: { vinge: 1 } }], ['teig', x, z, 'Solhaugen']);
+        a.si(
+            ['lagre', { ...s, penger: 90, gjort: { trinn: 1, iland: 1 } }],
+            ['teig', x, z, 'Solhaugen']
+        );
         b.gaa(x + 30, z);
         kjor(t, 1.2);
         expect(b.siste('teig')![1].navn).toBe('Solhaugen');
@@ -68,17 +70,9 @@ describe('tjeneren', () => {
         expect(a.siste('forfra')).toBeDefined();
         expect(b.siste('teigborte')![1]).toBe(1);
         // Alt er borte hos tjeneren også, men navnet er det samme.
-        const helt = nySpiller(s.navn, s.utseende),
-            frisk = (hei: unknown) =>
-                expect(hei).toMatchObject({
-                    navn: s.navn,
-                    penger: helt.penger,
-                    sekk: helt.sekk,
-                    xp: helt.xp,
-                    teig: null,
-                });
+        const frisk = (hei: unknown) =>
+            expect(hei).toMatchObject({ navn: s.navn, penger: 0, gjort: { trinn: 1 }, teig: null });
         frisk(elev(t, 1).siste('hei')![2]);
-        expect(elev(t, 1).siste('hei')![2]!.gjort).toEqual(helt.gjort);
         b.si(['teig', x, z, 'Reveborga']);
         kjor(t, 1.2);
         expect(t.teiger.get(2)!.navn).toBe('Reveborga');

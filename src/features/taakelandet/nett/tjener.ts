@@ -41,7 +41,7 @@ import {
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
-import { MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import { rensPaa } from '../regler/skatter';
 import { lovligUtseende } from '../regler/utseende';
 import {
@@ -629,6 +629,8 @@ export class Tjener {
                     typeof navn === 'string' &&
                     navn !== s.navn &&
                     erFolkenavn(navn) &&
+                    !s.gjort['mott:tora'] &&
+                    !s.gjort.iland &&
                     !s.gjort.vinge &&
                     ![...this.inne.values()].some((o) => o.l.s.navn === navn)
                 ) {
@@ -804,7 +806,7 @@ export class Tjener {
         j.l.sist = naa;
         this.skitten('spiller', j.id, j.l);
     }
-    /** Eleven begynner helt på nytt: samme navn, men en helt ny figur. Tomta blir ledig for andre. */
+    /** Eleven begynner helt på nytt: samme navn, men en ny figur på stranda. Tomta blir ledig for andre. */
     private forfra(j: Inne) {
         const t = this.teiger.get(j.id);
         if (t) {
@@ -1491,7 +1493,7 @@ const gyldigSekk = (s: Sekk) =>
 const gyldig = (s: Spiller) =>
     nummer(s.penger) &&
     Array.isArray(s.sekk) &&
-    s.sekk.length >= 12 &&
+    s.sekk.length >= LOMMER &&
     s.sekk.length <= MAKSSEKK &&
     gyldigSekk(s.sekk) &&
     Array.isArray(s.bank) &&

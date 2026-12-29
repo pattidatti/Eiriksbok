@@ -42,6 +42,8 @@ import {
 import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
 import {
+    SEKKENE,
+    plassTil,
     KRUKKER,
     MAKSSEKK,
     OPPSKRIFTER,
@@ -114,8 +116,15 @@ describe('kartet', () => {
 });
 
 describe('sekken', () => {
-    it('har seksten plasser, og sier fra om det som ikke fikk plass', () => {
+    it('begynner som fire lommer med plass til ti av hver ting', () => {
         const s = tomSekk();
+        expect(s.length).toBe(4);
+        expect(plassTil(s, 'tre')).toBe(40);
+        expect(legg(s, 'tre', 45)).toBe(5);
+        expect(s.every((p) => p?.n === 10)).toBe(true);
+    });
+    it('sier fra om det som ikke fikk plass', () => {
+        const s = tomSekk(16);
         expect(legg(s, 'leire', 320)).toBe(0);
         expect(s.every((p) => p?.n === 20)).toBe(true);
         expect(legg(s, 'tre', 2)).toBe(2);
@@ -124,7 +133,7 @@ describe('sekken', () => {
         expect(ta(s, 'jern', 1)).toBe(false);
     });
     it('mister ingenting hvis det du lager ikke får plass', () => {
-        const s = tomSekk();
+        const s = tomSekk(16);
         legg(s, 'leire', 300);
         legg(s, 'tre', 5);
         const op = OPPSKRIFTER.find((o) => o.id === 'krukke')!;
@@ -156,14 +165,17 @@ describe('sekken', () => {
         expect(antall(bank, 'tre')).toBe(1);
     });
     it('selger den største sekken du har råd til, og aldri en du alt har', () => {
-        expect(raadTilSekk(tomSekk(), 149)).toBeNull();
-        expect(raadTilSekk(tomSekk(), 150)?.plasser).toBe(20);
-        expect(raadTilSekk(tomSekk(), 400)?.plasser).toBe(MAKSSEKK);
-        expect(raadTilSekk(tomSekk(20), 399)).toBeNull();
+        expect(raadTilSekk(tomSekk(10), 89)).toBeNull();
+        expect(raadTilSekk(tomSekk(10), 90)?.plasser).toBe(16);
+        expect(raadTilSekk(tomSekk(10), 550)?.plasser).toBe(MAKSSEKK);
+        expect(raadTilSekk(tomSekk(20), 549)).toBeNull();
         expect(raadTilSekk(tomSekk(MAKSSEKK), 9999)).toBeNull();
         // Den som syr selv, får de samme sekkene.
-        const sydd = OPPSKRIFTER.flatMap((o) => ('sekk' in o.ut ? [o.ut.sekk] : []));
-        expect(SEKKSALG.map((q) => q.plasser)).toEqual(sydd);
+        const sydd = OPPSKRIFTER.flatMap((o) =>
+            'sekk' in o.ut ? [SEKKENE[o.ut.sekk].plasser] : []
+        );
+        // Den aller første må du flette selv.
+        expect(SEKKSALG.map((q) => q.plasser)).toEqual(sydd.slice(1));
     });
     it('gir alltid mer verdi å lage noe enn å selge råvarene', () => {
         for (const o of OPPSKRIFTER)
@@ -180,12 +192,12 @@ describe('nivåene', () => {
         expect(nivaFor(1e12)).toBe(99);
     });
     it('gjør den aller sterkeste omtrent tre ganger så sterk som en ny elev', () => {
-        const k = skadeAv(3, 99) / skadeAv(0, 1);
+        const k = skadeAv(5, 99) / skadeAv(1, 1);
         expect(k).toBeGreaterThan(2.6);
-        expect(k).toBeLessThan(3.3);
+        expect(k).toBeLessThan(3.4);
     });
     it('merkes godt i starten, og mindre og mindre jo høyere du kommer', () => {
-        const s = (n: number) => skadeAv(0, n) / skadeAv(0, 1);
+        const s = (n: number) => skadeAv(1, n) / skadeAv(1, 1);
         expect(s(10)).toBeGreaterThan(1.17);
         expect(s(10)).toBeLessThan(1.3);
         expect(livAv(10) - livAv(1)).toBeGreaterThan(14);
@@ -359,7 +371,7 @@ describe('monstrene', () => {
                     m.x += ((k.x - m.x) / d) * 0.19;
                     m.z += ((k.z - m.z) / d) * 0.19;
                 } else if ((ro -= 1 / 30) <= 0) {
-                    skad(k, skadeAv(0, 1), m.x, m.z, 3, h);
+                    skad(k, skadeAv(1, 1), m.x, m.z, 3, h);
                     ro = 0.42;
                 }
             }

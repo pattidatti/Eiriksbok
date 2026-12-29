@@ -2,7 +2,7 @@
 
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
-import { REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
+import { METALL, REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
 import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { prove, pust } from './forhaand';
@@ -91,12 +91,13 @@ const tegnAlle = async () => {
         fra = performance.now();
     };
     for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
-    const d = figurdeler();
-    for (let i = 0; i < 3; i++) {
-        await ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
+    const d = figurdeler(),
+        sekker: [string, string][] = [];
+    for (let i = 1; i < 6; i++) {
+        await ta(`oks${i}`, i > 1 ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
         await ta(
             `hakke${i}`,
-            i ? d.hakke : d.hakke0,
+            i > 1 ? d.hakke : d.hakke0,
             REDSKAP[i].metall,
             0.35,
             Math.PI / 2,
@@ -104,11 +105,11 @@ const tegnAlle = async () => {
             0.72
         );
     }
-    await ta('vaapen0', d.klubbe, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
-    for (let i = 1; i < 4; i++)
+    await ta('vaapen1', d.klubbe, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
+    for (let i = 2; i < 6; i++)
         await ta(
             `vaapen${i}`,
-            i === 3 ? d.sverd3 : d.sverd,
+            i === 5 ? d.sverd3 : d.sverd,
             VAAPEN[i].metall,
             0.9,
             Math.PI / 2,
@@ -120,11 +121,21 @@ const tegnAlle = async () => {
         [d.kropp, '#a98a6c'],
         [d.vest1, '#ffffff'],
     ]);
-    await ta('klaer2', [
-        [d.kropp, '#6d7f9c'],
-        [d.vest2, '#ffffff'],
-    ]);
+    for (let i = 2; i < 6; i++) {
+        await ta(`klaer${i}`, [
+            [d.kropp, '#6d7f9c'],
+            [d.vest2, METALL[i]],
+        ]);
+        await ta(`hjelm${i}`, d.lue, METALL[i]);
+        await ta(`skjold${i}`, tingmodell('gullskaal'), METALL[i]);
+    }
+    await ta('hjelm1', d.lue, '#a9713f');
+    await ta('skjold1', tingmodell('gullskaal'), '#a87443');
     await ta('sekk', d.ryggsekk, '#d3a468', 0, Math.PI + 0.5);
+    ['#b9cf78', '#c08a55', '#a9713f', '#7d4a2c'].forEach(
+        (f, i) => void sekker.push([`sekk${i + 1}`, f])
+    );
+    for (const [navn, f] of sekker) await ta(navn, d.ryggsekk, f, 0, Math.PI + 0.5);
     await ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
     for (const b of BYGGTING) await ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {
@@ -140,6 +151,14 @@ const tegnAlle = async () => {
         );
     }
     await Promise.all(paaVei);
+    // Til de har fått sine egne tegninger.
+    for (const [n, som] of [
+        ['tegn:folk', 'bygg:banner'],
+        ['tegn:baat', 'kloss:gulv'],
+        ['tegn:rang', 'bygg:banner'],
+        ['tegn:ri', 'skinn'],
+    ])
+        ut[n] ??= ut[som];
     mat.dispose();
     g.dispose();
     g.forceContextLoss();

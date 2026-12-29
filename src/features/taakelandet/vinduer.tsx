@@ -17,6 +17,7 @@ import {
     UTSTYRNAVN,
     antall,
     harTil,
+    SEKKENE,
     lag,
     plassTil,
     legg,
@@ -50,7 +51,7 @@ const navnPaa = ({ ut }: Oppskrift) =>
         'ting' in ut
             ? TING[ut.ting].navn
             : 'sekk' in ut
-              ? `Sekk med ${ut.sekk} plasser`
+              ? SEKKENE[ut.sekk].navn
               : UTSTYRNAVN(ut.utstyr, ut.trinn),
     VED: Record<Benk, string> = {
         arbeidsbenk: 'ved arbeidsbenken',
@@ -66,7 +67,7 @@ const navnPaa = ({ ut }: Oppskrift) =>
     };
 const eies = ({ sp }: Spill, { ut }: Oppskrift) =>
     ('utstyr' in ut && sp.utstyr[ut.utstyr] >= ut.trinn) ||
-    ('sekk' in ut && sp.sekk.length >= ut.sekk);
+    ('sekk' in ut && sp.sekk.length >= SEKKENE[ut.sekk].plasser);
 /** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
 const veien = (s: Spill, op: Oppskrift) => {
     const { sp } = s,
@@ -99,7 +100,7 @@ export const Oppskriftrad = ({
             'ting' in op.ut
                 ? op.ut.ting
                 : 'sekk' in op.ut
-                  ? 'sekk'
+                  ? `sekk${op.ut.sekk}`
                   : `${op.ut.utstyr}${op.ut.trinn}`,
         lag = (ganger: number) => {
             for (let i = 0; i < ganger; i++) if (!s.lagTing(op)) break;

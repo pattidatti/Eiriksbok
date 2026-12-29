@@ -183,19 +183,11 @@ export class Nett {
     }
     /** Ber tjeneren slette figuren. Siden lastes på nytt når svaret kommer. */
     forfra() {
-        if (this.sletter) return;
         this.ko = [];
-        this.sletter = this.s.naa + 10;
+        this.sletter = true;
         this.si(['forfra'], true);
     }
-    /** Når vi gir opp å vente på at figuren er slettet. 0 er til vanlig. */
-    private sletter = 0;
-    private slettet() {
-        // Ellers skriver siden den gamle figuren tilbake idet den lukkes.
-        this.s.lagre = null;
-        slettFelles();
-        location.reload();
-    }
+    private sletter = false;
     lagre() {
         // En gammel lagring på vei ut skal ikke vekke figuren til live igjen.
         if (this.sletter) return;
@@ -219,11 +211,6 @@ export class Nett {
         if (this.spor && this.spor.til < na) {
             this.spor = null;
             s.tavle.endret();
-        }
-        // En gammel tjener kan ikke slette. Da skal eleven få spille videre med det hen har.
-        if (this.sletter && this.sletter < na && this.oppe) {
-            this.sletter = 0;
-            s.tavle.si('Det gikk ikke akkurat nå. Prøv igjen senere.', 'varsel');
         }
         if (!this.oppe) return;
         const fart = s.farten,
@@ -350,11 +337,11 @@ export class Nett {
         const s = this.s;
         switch (u[0]) {
             case 'hei':
-                // Tilbake etter et brudd. Røk nettet mens figuren ble slettet, henter vi den nye.
-                if (this.sletter) return this.slettet();
+                // Tilbake etter et brudd.
                 return s.samfunn.nyVerden(u[3]);
             case 'forfra':
-                return this.slettet();
+                slettFelles();
+                return location.reload();
             case 'takt':
                 this.takt = u[1];
                 return;
