@@ -78,10 +78,13 @@ export class Leder {
         // Den som har spilt lenge før hendelsene kom, skal ikke begynne som helt ny.
         if (g.utetid === undefined && (g.drept ?? 0) > 12) g.utetid = 900;
     }
-    /** Monstrene i en scene er like sterke som de andre på stedet. Første natta er de svakere. */
+    /** Monstrene i en scene er like sterke som de andre på stedet. De er svakere
+     * til eleven har fått litt mer liv og sett seg om. */
     get styrke() {
         const land = landsdel(this.s.jeg.x, this.s.jeg.z);
-        return VERD[land] * bland(0.72, 1, klem((this.utetid - 400) / 1400, 0, 1));
+        const erfaren = klem((maksLiv(this.s.sp) - 60) / 50, 0, 1),
+            tid = klem((this.utetid - 600) / 2600, 0, 1);
+        return VERD[land] * bland(0.6, 1, Math.max(erfaren, tid * 0.6));
     }
     get rik() {
         return VERD[landsdel(this.s.jeg.x, this.s.jeg.z)];
@@ -250,7 +253,8 @@ export class Leder {
                     rom.tid > 300;
             if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
         } else {
-            const k = this.regissor.steg(dt, this.situasjon(), ute);
+            // Lengre mellom hendelsene så lenge eleven leter etter et sted å bo.
+            const k = this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.5, this.situasjon(), ute);
             if (k && !this.spill(k.id)) this.regissor.ikkePlass(k);
         }
         // Bålene varmer, og de små monstrene holder seg unna lyset.
