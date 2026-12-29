@@ -261,8 +261,16 @@ T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replac
 );
 
 type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
+/** Støybildet alle materialer slår opp i. På svake maskiner leses det på den billigste måten. */
+export const hentStoy = () => {
+    if (felles.stoy.value) return;
+    const t = stoyark();
+    t.anisotropy = kvalitet.hoy ? 2 : 1;
+    t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
+    felles.stoy.value = t;
+};
 export const kobleDis = (s: Skyggelegger) => {
-    felles.stoy.value ??= stoyark();
+    hentStoy();
     s.uniforms.solRetning = felles.solRetning;
     s.uniforms.disSol = felles.disSol;
     s.uniforms.stoyT = felles.stoy;

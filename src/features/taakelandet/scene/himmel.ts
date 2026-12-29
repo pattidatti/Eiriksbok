@@ -3,8 +3,8 @@
 import * as T from 'three';
 import { landIPunkt } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
-import { felles, kvalitet } from './bygg';
-import { skyark, stoyark } from './tegninger';
+import { felles, hentStoy, kvalitet } from './bygg';
+import { skyark } from './tegninger';
 
 export const DOGN = 16 * 60;
 
@@ -76,7 +76,7 @@ export class Himmel {
 
     constructor(scene: T.Scene, skygge: number) {
         scene.fog = this.dis;
-        felles.stoy.value ??= stoyark();
+        hentStoy();
         const s = this.sol;
         if (skygge) {
             s.castShadow = true;
