@@ -621,8 +621,9 @@ export class Verden extends Sild {
         }
     }
     skriv(tekst: string) {
-        this.v.logg.push({ aar: this.aar, tekst });
-        if (this.v.logg.length > 80) this.v.logg.shift();
+        this.v.logg.push({ aar: this.aar, tekst, leder: this.v.slekt?.tidligere.length ?? 0 });
+        // Nok til at hele spillet fra 1340 til 1500 får plass i krøniken
+        if (this.v.logg.length > 400) this.v.logg.shift();
     }
     protected blirVenn(id: string) {
         const ny = !this.s.folk.venner.includes(id);

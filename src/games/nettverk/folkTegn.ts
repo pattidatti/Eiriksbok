@@ -300,7 +300,7 @@ function slektning(id: string): Ansikt {
             : 'lue'
         : kvinne
           ? velg<Ansikt['plagg']>(['slor', 'skaut', 'hatt', 'slor'], n)
-          : velg<Ansikt['plagg']>(['hatt', 'lue', 'hatt', 'hette'], n);
+          : velg<Ansikt['plagg']>(['hatt', 'lue', 'hatt'], n);
     return {
         hud: velg(['#f2caa6', '#eab98a', '#e2b48c', '#f4d2b0', '#d99a6c', '#c98d62'], n >> 1),
         haar:
@@ -309,7 +309,6 @@ function slektning(id: string): Ansikt {
                 : velg(['#4a3324', '#8a5a2c', '#c9622a', '#e0b45a', '#2c1a10', '#6b4a2a'], n >> 3),
         klaer: velg(['#8c2f39', '#2f5a68', '#4f7048', '#6a2a4a', '#a8720a', '#34506b'], n >> 2),
         plagg,
-        // En mann i hvit hette ser ut som en nonne
         plaggfarge: velg(
             kvinne
                 ? ['#b3301e', '#fffaf0', '#2f6f92', '#e9c25a', '#4f7048', '#7a4c6a']
@@ -490,11 +489,23 @@ function mal(c: C, a: Ansikt) {
             a.haar,
             1.8
         );
-    strek(() => {
-        const y = a.skjegg === 'bart' ? 15 : 12;
-        c.moveTo(-6, y);
-        c.quadraticCurveTo(0, a.streng ? y - 2 : y + 4.5, 6, y);
-    }, 2);
+    if (a.skjegg === 'fullt')
+        // Leppene syns også i mørkt skjegg
+        form(
+            () => {
+                c.moveTo(-7, 11);
+                c.quadraticCurveTo(0, a.streng ? 9 : 13, 7, 11);
+                c.quadraticCurveTo(0, a.streng ? 13 : 18.5, -7, 11);
+            },
+            '#c46a50',
+            1.4
+        );
+    else
+        strek(() => {
+            const y = a.skjegg === 'bart' ? 15 : 12;
+            c.moveTo(-6, y);
+            c.quadraticCurveTo(0, a.streng ? y - 2 : y + 4.5, 6, y);
+        }, 2);
 
     // Det personen har på hodet
     if (a.plagg === 'slor') {

@@ -945,6 +945,7 @@ export class VerdenScene extends StorbyScene {
         return {
             navn: s.etternavn,
             leder: this.slektning(s.leder),
+            fra: VERDENSAAR + s.fra,
             aar: g.aar - s.fra,
             make: s.make && this.slektning(s.make),
             barn: this.visHus ? s.barn.map(this.slektning) : [],
@@ -953,6 +954,8 @@ export class VerdenScene extends StorbyScene {
                 ansikt: `s-${p.fro}-${p.k ? 'k' : 'm'}-g`,
                 fra: VERDENSAAR + p.fra,
                 til: VERDENSAAR + p.til,
+                byer: p.byer,
+                bygg: p.bygg,
             })),
             kanGi: kanGiSeg(g),
         };

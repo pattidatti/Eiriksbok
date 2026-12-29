@@ -148,12 +148,14 @@ export const etTrekk = (g: Verden, ikke: (string | undefined)[] = []) => {
     return l[Math.floor(g.tall() * l.length)].id;
 };
 export function nySlekt(g: Verden): Slekt {
-    const leder = nyPerson(g, UNG);
+    // I en gammel lagring har lederen allerede styrt en stund
+    const styrt = Math.min(g.aar, 10);
+    const leder = nyPerson(g, UNG + styrt);
     leder.lynne = etTrekk(g);
     return {
         etternavn: ETTERNAVN[Math.floor(kast(g.v.fro, 61000) * ETTERNAVN.length)],
         leder,
-        fra: g.aar,
+        fra: g.aar - styrt,
         make: null,
         barn: [],
         tidligere: [],
@@ -219,11 +221,25 @@ export function forhold(s: Slekt, p: Person) {
     if (s.make?.navn === p.navn) return p.k ? 'kone' : 'mann';
     return p.k ? 'niese' : 'nevø';
 }
+/** Byene huset kjenner, og byggene det eier. */
+export const huset = (g: Verden) => ({
+    byer: g.byer.length,
+    bygg: g.byer.reduce((n, b) => n + b.tomter.filter((t) => t && t.slag !== 'rivalhus').length, 0),
+});
 export function taOver(g: Verden, p: Person) {
     const s = g.v.slekt!;
     const make = s.make?.navn === p.navn;
     const { navn, k, fro, lynne } = s.leder;
-    s.tidligere.push({ navn, k, fro, lynne, fra: s.fra, til: g.aar, fodt: s.leder.fodt });
+    s.tidligere.push({
+        navn,
+        k,
+        fro,
+        lynne,
+        fodt: s.leder.fodt,
+        fra: s.fra,
+        til: g.aar,
+        ...huset(g),
+    });
     s.leder = { ...p };
     s.fra = g.aar;
     // Tar enken eller enkemannen over, er barna fortsatt arvinger

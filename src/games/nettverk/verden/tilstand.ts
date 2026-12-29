@@ -12,6 +12,8 @@ export interface Ambisjon {
 export interface Logg {
     aar: number;
     tekst: string;
+    /** Hvilken leder i slekta det skjedde under. Null er den første. */
+    leder?: number;
 }
 /** En hendelse som er i gang. */
 export interface Paagaar {
@@ -52,7 +54,7 @@ export interface Slekt {
     fra: number;
     make: Person | null;
     barn: Person[];
-    tidligere: (Person & { fra: number; til: number })[];
+    tidligere: (Person & { fra: number; til: number; byer: number; bygg: number })[];
     /** Året det tidligst kan bli bryllup. */
     fri: number;
     /** Lederen er død eller vil gi seg, og noen må ta over. */

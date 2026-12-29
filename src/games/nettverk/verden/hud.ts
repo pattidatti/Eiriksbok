@@ -133,11 +133,19 @@ export interface VerdenHud {
     slekt: {
         navn: string;
         leder: Slektning;
-        /** Så mange år lederen har styrt. */
+        /** Året lederen tok over, og så mange år det er siden. */
+        fra: number;
         aar: number;
         make: Slektning | null;
         barn: Slektning[];
-        tidligere: { navn: string; ansikt: string; fra: number; til: number }[];
+        tidligere: {
+            navn: string;
+            ansikt: string;
+            fra: number;
+            til: number;
+            byer: number;
+            bygg: number;
+        }[];
         /** Kan lederen gi nøklene videre? */
         kanGi: boolean;
     };

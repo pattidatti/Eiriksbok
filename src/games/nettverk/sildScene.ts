@@ -2183,7 +2183,10 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         for (const r of this.spill.s.ruter)
             for (const f of r.farkoster)
                 if (f.id === id)
-                    return this.skipPunkt(this.spill.vei(r.slag, f.fra, f.til), f.d, 0);
+                    // Ved kai er `til` den samme byen til farkosten har fått last
+                    return f.fra === f.til
+                        ? this.spill.kart.by(f.fra)
+                        : this.skipPunkt(this.spill.vei(r.slag, f.fra, f.til), f.d, 0);
         return null;
     }
     /** Kongens skip går fram og tilbake i Øresund, utenfor borgen i Skanør. */

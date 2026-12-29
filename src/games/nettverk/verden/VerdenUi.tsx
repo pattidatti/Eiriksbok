@@ -634,25 +634,58 @@ function Husfane({ v, scene }: { v: VerdenHud; scene: Hent }) {
                 )}
             </div>
             <div>
-                <h3 className="text-lg font-extrabold">Historien din</h3>
-                {v.logg.length ? (
-                    <ol className="mt-1 max-h-[340px] overflow-y-auto pr-2 text-base font-semibold leading-snug">
-                        {[...v.logg].reverse().map((l, i) => (
-                            <li key={v.logg.length - i} className="mb-1.5 flex gap-3">
-                                <span className="font-extrabold tabular-nums">
-                                    {VERDENSAAR + l.aar}
-                                </span>
-                                {l.tekst}
-                            </li>
-                        ))}
-                    </ol>
-                ) : (
-                    <p className="text-base font-bold leading-snug">
-                        Her skrives det viktigste som skjer.
-                    </p>
-                )}
+                <Kronike v={v} />
             </div>
         </div>
+    );
+}
+
+/** Krøniken: ett kapittel for hver leder, med det nyeste øverst. */
+function Kronike({ v }: { v: VerdenHud }) {
+    const { slekt: s, logg } = v;
+    const ledere = [
+        ...s.tidligere,
+        { navn: s.leder.navn, ansikt: s.leder.ansikt, fra: s.fra, til: null },
+    ];
+    const kapitler = ledere
+        .map((l, n) => ({ ...l, n, linjer: logg.filter((x) => (x.leder ?? 0) === n).reverse() }))
+        .reverse();
+    return (
+        <>
+            <h3 className="text-lg font-extrabold">Krøniken om familien {s.navn}</h3>
+            {!logg.length && (
+                <p className="text-base font-bold leading-snug">
+                    Her skrives det viktigste som skjer.
+                </p>
+            )}
+            <div className="mt-1 max-h-[380px] overflow-y-auto pr-2">
+                {kapitler.map((k) => (
+                    <section key={k.n} className="mb-3">
+                        <div className="sticky top-0 flex items-center gap-2.5 border-b-2 border-[#8a6535] bg-[#f6e6c2] py-1.5">
+                            <Bilde id={k.ansikt} str={38} />
+                            <div className="leading-tight">
+                                <div className="nv-tittel text-xl leading-none">{k.navn}</div>
+                                <div className="text-sm font-bold tabular-nums">
+                                    {k.til === null
+                                        ? `Leder siden ${k.fra}`
+                                        : `${k.fra} til ${k.til}. Etterlot seg ${k.bygg} bygg i ${k.byer} byer`}
+                                </div>
+                            </div>
+                        </div>
+                        <ol className="mt-1.5 text-base font-semibold leading-snug">
+                            {k.linjer.map((l, i) => (
+                                <li key={k.linjer.length - i} className="mb-1.5 flex gap-3">
+                                    <span className="font-extrabold tabular-nums">
+                                        {VERDENSAAR + l.aar}
+                                    </span>
+                                    {l.tekst}
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                ))}
+            </div>
+        </>
     );
 }
 
@@ -715,7 +748,13 @@ function Slektsfane({ s, scene }: { s: VerdenHud['slekt']; scene: Hent }) {
                         <div key={b.navn} className={kort}>
                             <Slektning
                                 p={b}
-                                rolle={b.lynne ? 'Har vært i lære' : 'Leker på kaia'}
+                                rolle={
+                                    b.lynne
+                                        ? 'Har vært i lære'
+                                        : b.alder < 3
+                                          ? 'Ligger i vogga'
+                                          : 'Leker på kaia'
+                                }
                             />
                         </div>
                     ))
