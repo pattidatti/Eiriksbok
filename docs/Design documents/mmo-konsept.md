@@ -156,13 +156,18 @@ fram.
 
 | Laget | Ikke laget ennå |
 |---|---|
-| Landet med seks landsdeler, byen og svart kart | De fire andre kjempene og hulene deres |
-| Hente, lage, slåss, og krukkene som virker på hverandre | Båt og fiske |
-| Dalgrotta med tolv rom og den første kjempen | Klaner. «Vennene mine» er de du har fulgt |
-| Steder som tas og åpnes, priser, oppdrag, marked | Nytt Tåkeland hver måned |
-| Teig med benker andre kan bruke, gratis eller mot betaling | Skilt med ferdige beskjeder |
-| Flere elever i samme verden, prøvd med to nettlesere | Flytte figuren til en annen maskin |
-| Maske og kamp mellom elever i Tåkelandet | Prøve med ekte elever og ekte Chromebook |
+| Landet med seks landsdeler, byen, vær, dyr og svart kart | De fire andre kjempene og hulene deres |
+| Åpningen: flytur over byen, hopp fra stupet med glidevinge, og ei teig på enga | Båt |
+| Hente, lage, slåss, fiske, og krukkene som virker på hverandre | Klaner. «Vennene mine» er de du har fulgt |
+| Bygge selv: gulv, vegger, tak, trapper, stein, møbler og benker i flere etasjer | Nytt Tåkeland hver måned |
+| Elleve ferdigheter fra 1 til 99 med evner som låses opp | Skilt med ferdige beskjeder |
+| Dalgrotta med tolv rom og den første kjempen | Flytte figuren til en annen maskin |
+| Ni hemmelige huler med hver sin hjertestein (`regler/huler.ts`) | Prøve med ekte elever og ekte Chromebook |
+| 35 slags rare steder, leirer med vakter, og dyr du kan ri på | |
+| Steder som tas og åpnes, priser, oppdrag, marked | |
+| Teig med benker andre kan bruke, gratis eller mot betaling | |
+| Flere elever i samme verden, også nede i hulene, prøvd med to nettlesere | |
+| Maske og kamp mellom elever i Tåkelandet | |
 
 Spillet ligger på Spill-siden. Om tjeneren: `cloudflare/taakelandet/LESMEG.md`.
 
