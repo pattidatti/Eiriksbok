@@ -1,8 +1,8 @@
 // Pila mot målet og pusten rundt eleven. Tegnes rett på siden, for de flytter seg hele tida.
 
 import { useEffect, useRef } from 'react';
-import { MapPin } from 'lucide-react';
 import * as T from 'three';
+import { Tegn } from './drakt/tegn';
 import { peilingen } from './maalene';
 import type { Spill } from './spill';
 
@@ -108,7 +108,7 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 <i ref={pil} />
                 <div>
                     <img ref={bilde} alt="" />
-                    <MapPin />
+                    <Tegn n="naal" />
                 </div>
                 <span ref={langt} />
             </div>

@@ -1,0 +1,372 @@
+// Tegnene på knappene. Pennestreker i samme farge som teksten rundt, så de passer både i lufta og på papir.
+
+import type { ReactNode } from 'react';
+
+const TEGN = {
+    sekk: (
+        <>
+            <path
+                d="M9.4 11.4C7.4 15 6.7 21.2 7.5 26.8C12 28.6 20.3 28.3 24.7 26.6C25.3 21 24.6 15 22.5 11"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.1"
+            />
+            <path
+                d="M9.2 11.6C12 9.5 19.6 9.1 22.8 11.2C23.6 14.8 21 18.3 16.2 18.5C11 18.5 8.4 15.2 9.2 11.6Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.8"
+            />
+            <path d="M12.3 9.7C11.4 3.6 19.8 3.3 19.7 9.3" fill="none" strokeWidth="2" />
+            <path d="M14.5 16.6H17.9L17.7 21.6H14.4Z" fill="none" strokeWidth="1.6" />
+            <path d="M10.8 24.2C14 25 18.4 25 21.5 24" fill="none" strokeWidth="1.4" />
+        </>
+    ),
+    kart: (
+        <>
+            <path
+                d="M4 8.6L12 5.4L20.2 8.9L28.2 5.8L27.8 23.7L20 26.9L12.2 23.4L4.2 26.3Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path d="M12.1 5.8L12.3 23.2M20.2 9.2L20 26.5" fill="none" strokeWidth="1.3" />
+            <path
+                d="M7.2 20.6C8.8 15 12.6 19.8 15 15.6S19 14 21.2 12.4"
+                fill="none"
+                strokeWidth="1.8"
+                strokeDasharray="2.4 2.6"
+            />
+            <path d="M22.2 9.8L25.6 13.4M25.8 9.6L22 13.6" fill="none" strokeWidth="2" />
+        </>
+    ),
+    rop: (
+        <>
+            <path
+                d="M4.3 17.8C7.6 23.4 17.6 22.4 19.6 7.6L27.8 10.6C26.4 24.6 12 31.2 4.6 22.8C2.8 20.6 3 18.6 4.3 17.8Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path
+                d="M19.4 7.8C19.8 5.6 28.4 8.4 27.9 10.7C27.2 12.6 19 10.2 19.4 7.8Z"
+                fill="none"
+                strokeWidth="1.8"
+            />
+            <path d="M12.6 18.6L16 25.4M9.6 19.6L11.6 25.8" fill="none" strokeWidth="1.4" />
+            <path
+                d="M22.4 4.2L23.6 1.6M27.2 5L29.6 2.8M29.6 8.6L31.6 8"
+                fill="none"
+                strokeWidth="1.6"
+            />
+        </>
+    ),
+    meny: (
+        <>
+            <path
+                d="M16 11.2C19 11 21 13.2 20.9 16C20.8 19 18.8 20.9 16 20.8C13 20.8 11.1 18.8 11.2 16C11.2 13.2 13.2 11.2 16 11.2Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path
+                d="M16 4.4L16.1 8M16 24L15.9 27.6M4.4 16.1L8 16M24 16L27.6 15.9M7.9 7.7L10.4 10.4M21.7 21.8L24.2 24.2M24.2 7.8L21.6 10.4M10.4 21.6L7.8 24.1"
+                fill="none"
+                strokeWidth="2.4"
+            />
+        </>
+    ),
+    hammer: (
+        <>
+            <path
+                d="M14.6 13.6L18 13.8L17.1 28.6C16 29.4 14 29.3 13 28.6Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.9"
+            />
+            <path
+                d="M5.2 10C8 5.2 13.2 3.8 21.4 4.8L21.3 13.6C15.4 14.6 9.6 13.8 8.2 12.8Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path
+                d="M21.4 4L26.6 4.2L26.4 14.2L21.3 14.2Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+        </>
+    ),
+    folk: (
+        <>
+            <path
+                d="M3.4 27.4C3 18.6 19 18.4 18.8 27.2"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.1"
+            />
+            <path
+                d="M11 7.4C14 7.3 15.9 9.4 15.8 12.2C15.8 15 13.8 17 11.1 17C8.3 17 6.3 14.9 6.4 12.1C6.4 9.4 8.3 7.4 11 7.4Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path
+                d="M21.4 9.4C24 9.4 25.6 11.1 25.5 13.4C25.4 15.8 23.8 17.4 21.5 17.4C20 17.4 18.8 16.8 18 15.7M20.8 20.4C25.6 19.8 28.8 22.4 28.7 26.8"
+                fill="none"
+                strokeWidth="1.9"
+            />
+        </>
+    ),
+    hjerte: (
+        <>
+            <path
+                d="M16 27.4C6 20.6 3.2 15 4.6 10.2C6.2 5 12.8 4.2 16 9.8C18.8 4.2 25.8 4.8 27.4 10C28.8 15 26 20.4 16 27.4Z"
+                fill="none"
+                strokeWidth="2.2"
+                className="fyll"
+            />
+        </>
+    ),
+    mynt: (
+        <>
+            <path
+                d="M16 4.2C23 4.1 27.9 9.2 27.8 16C27.8 23 22.8 27.9 16 27.8C9 27.8 4.1 22.8 4.2 16C4.2 9 9.2 4.2 16 4.2Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path
+                d="M16 9.4L17.8 14.2L22.6 16L17.8 17.8L16 22.6L14.2 17.8L9.4 16L14.2 14.2Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.6"
+            />
+        </>
+    ),
+    sol: (
+        <>
+            <path
+                d="M16 10.4C19.4 10.3 21.7 12.8 21.6 16C21.6 19.4 19.2 21.7 16 21.6C12.6 21.6 10.3 19.2 10.4 16C10.4 12.6 12.8 10.4 16 10.4Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path
+                d="M16 3.4V6.6M16 25.4V28.6M3.4 16H6.6M25.4 16H28.6M7.2 7.1L9.4 9.4M22.6 22.6L24.9 24.8M24.8 7.2L22.6 9.4M9.4 22.6L7.1 24.9"
+                fill="none"
+                strokeWidth="2"
+            />
+        </>
+    ),
+    maane: (
+        <>
+            <path
+                d="M20.6 5A11.8 11.8 0 1 0 27.4 20.4A9.8 9.8 0 0 1 20.6 5Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+        </>
+    ),
+    seng: (
+        <>
+            <path
+                d="M3.6 7.4L3.8 25.8M28.6 17L28.4 25.8M3.8 21.8H28.4"
+                fill="none"
+                strokeWidth="2.4"
+            />
+            <path
+                d="M12.6 21V14.6C19 13.6 27.4 14.4 28.4 18V21.4"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.9"
+            />
+            <path
+                d="M5 17.4C6 14.8 10.6 14.8 11.6 17.4C10.6 20 6 20 5 17.4Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.7"
+            />
+        </>
+    ),
+    lukk: (
+        <>
+            <path
+                d="M8.4 8.2C13 12.8 19 19 23.8 23.9M23.7 8.1C18.8 13 13 19 8.2 23.8"
+                fill="none"
+                strokeWidth="3.6"
+            />
+        </>
+    ),
+    hake: (
+        <>
+            <path
+                d="M6 17.4C8.6 19.4 10.8 21.8 12.8 24.4C16 17.6 20.4 12 26.4 7.4"
+                fill="none"
+                strokeWidth="3.6"
+            />
+        </>
+    ),
+    tilbake: (
+        <>
+            <path
+                d="M27 16.4C20 15.6 13 15.8 6 16M13.6 7.4C11.4 10.6 8.8 13.4 5.4 16C8.6 18.6 11.4 21.4 13.6 24.8"
+                fill="none"
+                strokeWidth="3"
+            />
+        </>
+    ),
+    pluss: (
+        <>
+            <path d="M16 5.4L16.2 26.6M5.4 16.2L26.6 16" fill="none" strokeWidth="3.4" />
+        </>
+    ),
+    minus: (
+        <>
+            <path d="M5.4 16.2L26.6 16" fill="none" strokeWidth="3.4" />
+        </>
+    ),
+    vri: (
+        <>
+            <path
+                d="M26 17.6C25.4 23.2 20.8 27 15.6 26.6C9.8 26.2 5.6 21.6 6 16C6.4 10 11.4 6 17 6.4C19 6.6 20.8 7.4 22.4 8.6M23 2.6L23.2 9.2L16.6 9"
+                fill="none"
+                strokeWidth="3"
+            />
+        </>
+    ),
+    angre: (
+        <>
+            <path
+                d="M12 6.2L5.2 12.8L12.2 19.2M5.6 12.8C10 12.4 14.4 12.4 18.8 12.6C28.6 13.2 28.4 26.4 18.6 26.4L12.4 26.2"
+                fill="none"
+                strokeWidth="3"
+            />
+        </>
+    ),
+    hopp: (
+        <>
+            <path
+                d="M7.2 16.6L16 7.4L24.8 16.4M7.2 26L16 16.8L24.8 25.8"
+                fill="none"
+                strokeWidth="3.4"
+            />
+        </>
+    ),
+    rull: (
+        <>
+            <path
+                d="M3.4 12.2C9 11.6 14 11.8 19 12C25 11.8 24.8 4 19.4 4.4C17.4 4.6 16.4 6 16.6 7.6M3.6 18.4L25 18.6C30.6 19 29.4 27.6 24.2 26.6C22.6 26.2 21.8 25 22 23.6M4 24.8C7.4 24.4 10.8 24.4 14 24.8"
+                fill="none"
+                strokeWidth="2.7"
+            />
+        </>
+    ),
+    laas: (
+        <>
+            <path d="M9.8 14.4C8.4 2.4 23.4 2.2 22.2 14.2" fill="none" strokeWidth="2.4" />
+            <path
+                d="M6.2 14.4C12.6 13.8 19.4 13.8 25.8 14.4C26.4 18.8 26.2 23.2 25.6 27.6C19 28.4 13 28.4 6.4 27.6C5.8 23.2 5.8 18.8 6.2 14.4Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.1"
+            />
+            <path d="M16 19V23.6" fill="none" strokeWidth="3" />
+        </>
+    ),
+    riv: (
+        <>
+            <path
+                d="M9 4.4L12.2 3.4L20.4 27.8L17 29Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.8"
+            />
+            <path
+                d="M13.4 5C19.4 2.6 25.6 5.6 27.6 13C23.6 11.2 19 12.6 16.2 14.4Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+        </>
+    ),
+    finn: (
+        <>
+            <path
+                d="M16 4.2C23 4.1 27.9 9.2 27.8 16C27.8 23 22.8 27.9 16 27.8C9 27.8 4.1 22.8 4.2 16C4.2 9 9.2 4.2 16 4.2Z"
+                fill="none"
+                strokeWidth="2"
+            />
+            <path
+                d="M16 7L19 16L16 25L13 16Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="1.7"
+            />
+            <path d="M13.4 16H18.6" fill="none" strokeWidth="1.4" />
+        </>
+    ),
+    terning: (
+        <>
+            <path
+                d="M5.4 5.6C12.4 4.8 19.6 4.8 26.6 5.4C27.2 12.4 27.2 19.6 26.6 26.6C19.6 27.2 12.4 27.2 5.4 26.6C4.8 19.6 4.8 12.6 5.4 5.6Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.1"
+            />
+            <path
+                d="M10.6 10.6V10.7M21.4 10.6V10.7M16 16V16.1M10.6 21.4V21.5M21.4 21.4V21.5"
+                fill="none"
+                strokeWidth="4"
+            />
+        </>
+    ),
+    mus: (
+        <>
+            <path
+                d="M16 3.8C21.4 3.8 24.4 7 24.4 12V20C24.4 25.2 21.2 28.4 16 28.4C10.8 28.4 7.6 25.2 7.6 20V12C7.6 7 10.6 3.8 16 3.8Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path d="M16 4V13.2M7.8 13.4C13 13 19 13 24.2 13.4" fill="none" strokeWidth="1.7" />
+            <path
+                d="M8.6 11.8C8.6 7.4 11 5 14.6 4.8V12Z"
+                fill="none"
+                strokeWidth="0.1"
+                className="fyll"
+            />
+        </>
+    ),
+    naal: (
+        <>
+            <path
+                d="M16 29C9.4 20.4 6.4 16.6 6.4 12.2C6.4 6.8 10.6 3 16 3C21.4 3 25.6 6.8 25.6 12.2C25.6 16.6 22.6 20.4 16 29Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.1"
+            />
+            <path
+                d="M16 9C18 9 19.2 10.2 19.2 12.2C19.2 14.2 18 15.4 16 15.4C14 15.4 12.8 14.2 12.8 12.2C12.8 10.2 14 9 16 9Z"
+                fill="none"
+                strokeWidth="1.9"
+            />
+        </>
+    ),
+} satisfies Record<string, ReactNode>;
+export type Tegnet = keyof typeof TEGN;
+
+export const Tegn = ({ n, className = '' }: { n: Tegnet; className?: string }) => (
+    <svg
+        viewBox="0 0 32 32"
+        className={`tegn ${n} ${className}`}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+    >
+        {TEGN[n]}
+    </svg>
+);

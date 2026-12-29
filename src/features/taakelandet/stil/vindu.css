@@ -1,0 +1,753 @@
+/* Vinduene er ei malt kiste: rød list, gullstrek, blågrønn flate og messing i hjørnene. */
+
+.taake-bak {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: max(1.1em, env(safe-area-inset-top)) max(1.1em, env(safe-area-inset-right))
+        max(1.1em, env(safe-area-inset-bottom)) max(1.1em, env(safe-area-inset-left));
+    background: radial-gradient(circle, #0f0f1573, #0b0c12b8);
+    animation: taake-inn 0.16s;
+}
+.taake-vindu {
+    --brun: #0d2229a6;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(36em, 100%);
+    max-height: 100%;
+    padding: 1.75em 1.1em 1.2em;
+    border-radius: 1.1em;
+    background:
+        var(--aarer), radial-gradient(90% 70% at 50% 0, #ffffff17, #0000),
+        linear-gradient(#235f6b, #143a44);
+    box-shadow:
+        inset 0 0 0 1px #2a0c07,
+        inset 0 2px 0 1px #ffffff52,
+        inset 0 0 0 0.55em var(--rod),
+        inset 0 0 0 0.62em #2a0c07,
+        inset 0 0 0.9em 0.62em #000000a6,
+        inset 0 0 0 0.86em #1a4c57,
+        inset 0 0 0 0.98em #dba23ad9,
+        0 0.5em 1.6em #000000a6;
+    animation: taake-aapne 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.18);
+}
+.taake-vindu.bred {
+    width: min(57em, 100%);
+}
+@keyframes taake-aapne {
+    from {
+        opacity: 0;
+        transform: translateY(1.4em) scale(0.95);
+    }
+}
+/* Messinghjørnene. */
+.taake-vindu::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 3.6em solid #0000;
+    border-image: var(--beslag) 35% / 3.6em;
+    pointer-events: none;
+}
+.taake-vindu header {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em 1.4em;
+    min-height: 3em;
+    padding: 0 4.4em 0.7em 1.7em;
+}
+.taake-vindu h2,
+.taake-speil h2 {
+    color: #f8dd94;
+    font-family: Grenze, serif;
+    font-size: 2.5em;
+    font-weight: 800;
+    line-height: 0.95;
+    text-shadow:
+        0 1px 0 #7a4312,
+        0 2px 0 #4b250c,
+        0 3px 4px #0009;
+}
+.taake-vindu h3 {
+    margin-bottom: 0.45em;
+    color: #ffe3a0;
+    font-size: 1.12em;
+    font-weight: 900;
+}
+.taake-vindu header p {
+    color: var(--ull);
+    font-size: 1.06em;
+    font-weight: 500;
+}
+.taake-vindu .lukk,
+.taake-speil .lukk {
+    --farge: var(--rod);
+    display: grid;
+    place-items: center;
+    width: 2.95em;
+    height: 2.95em;
+    border: 3px solid #0000;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 30%, #ffffff30, #0000 62%) padding-box,
+        var(--aarer) padding-box,
+        linear-gradient(var(--farge), var(--farge)) padding-box,
+        var(--messing) border-box;
+    box-shadow:
+        inset 0 0 0 1.5px #0007,
+        0 0 0 1px #3a200eb3,
+        0 3px 5px #00000080;
+}
+.taake-vindu .lukk {
+    position: absolute;
+    right: 1.3em;
+    top: -0.1em;
+    z-index: 2;
+}
+.taake .lukk .tegn {
+    width: 1.35em;
+    height: 1.35em;
+}
+.taake .lukk:active {
+    transform: translateY(2px) scale(0.95);
+}
+.taake-innhold {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    min-height: 0;
+    padding: 0.35em 1.7em 1em;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #dba23ab3 #0000;
+    /* Det ruller inn under kanten, i stedet for å bli kuttet rett av. */
+    mask-image: linear-gradient(#0000, #000 0.5em calc(100% - 1.1em), #0000);
+}
+
+/* ---------- knapper ---------- */
+.taake-vindu button:not(.lukk, .taake-rute),
+.taake-knapperad a,
+.taake-speil button:not(.lukk) {
+    --farge: #1b525e;
+    --list: #ffffff33;
+    min-height: 2.7em;
+    padding: 0.4em 1.1em;
+    border-radius: 0.5em;
+    background: var(--aarer), linear-gradient(#ffffff21, #0000 45%, #0000002e), var(--farge);
+    box-shadow:
+        inset 0 0 0 1px #0000008c,
+        inset 0 2px 0 #ffffff38,
+        inset 0 0 0 2.5px var(--list),
+        inset 0 -3px 0 #0000003d,
+        0 2px 3px #0007;
+    font-weight: 800;
+    line-height: 1.1;
+    text-decoration: none;
+    transition:
+        filter 0.12s,
+        transform 0.08s;
+}
+.taake-knapperad a {
+    display: inline-flex;
+    align-items: center;
+}
+@media (hover: hover) {
+    .taake-vindu button:hover:not(:disabled),
+    .taake-speil button:hover:not(:disabled),
+    .taake-knapperad a:hover {
+        filter: brightness(1.14);
+    }
+}
+.taake-vindu button:not(.lukk):active:not(:disabled),
+.taake-speil button:active:not(:disabled) {
+    transform: translateY(2px);
+    filter: brightness(0.94);
+}
+.taake-vindu button.hoved.hoved,
+.taake-speil button.hoved.hoved {
+    --farge: #a5392a;
+    --list: #dba23a;
+}
+.taake-vindu button.fare.fare {
+    --farge: #35100b;
+    --list: #b9432f;
+}
+.taake-vindu button:disabled:not(.taake-rute) {
+    --farge: #33494d;
+    --list: #0000;
+    color: #ffffff80;
+    cursor: default;
+}
+.taake-vindu .bredt.bredt {
+    width: 100%;
+    margin-top: 0.8em;
+}
+.taake-knapperad,
+.taake-valgt .rad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+}
+.taake-vindu .fot {
+    color: var(--ull);
+    font-weight: 500;
+}
+.taake-vindu .ingress {
+    font-size: 1.1em;
+    font-weight: 500;
+}
+
+/* ---------- faner ---------- */
+.taake-faner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em;
+}
+.taake-vindu .taake-faner button.paa.paa {
+    --farge: #c98a2e;
+    --list: #ffe39a;
+    color: #2f1a0c;
+    text-shadow: 0 1px 0 #ffffff40;
+}
+.taake-vindu .taake-faner button.hoved {
+    margin-left: auto;
+}
+
+/* ---------- sekken ---------- */
+.taake-to {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6em 2.2em;
+    align-items: start;
+}
+.taake-plasser {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr));
+    gap: 0.55em;
+}
+.taake-plasser button {
+    aspect-ratio: 1;
+    animation: taake-legg 0.22s calc(var(--nr) * 12ms) backwards;
+    transition: transform 0.12s;
+}
+.taake-plasser button.tom {
+    cursor: default;
+    animation: none;
+}
+.taake-plasser button.valgt {
+    outline: 3px solid #fff1c4;
+    outline-offset: 0;
+    transform: scale(1.05);
+}
+@keyframes taake-legg {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+}
+.taake-valgt {
+    min-height: 7.6em;
+    margin-top: 0.9em;
+}
+.taake-valgt strong {
+    color: #ffe3a0;
+    font-size: 1.5em;
+    font-weight: 900;
+    line-height: 1.1;
+}
+.taake-valgt p {
+    margin: 0.1em 0 0.75em;
+    font-size: 1.06em;
+    font-weight: 500;
+}
+.taake-utstyr {
+    display: grid;
+    gap: 0.7em;
+}
+.taake-utstyr li {
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    line-height: 1.2;
+}
+.taake-utstyr .taake-rute {
+    --farge: #17333b;
+    flex: none;
+    width: 4.1em;
+    height: 4.1em;
+}
+.taake-utstyr strong {
+    display: block;
+    font-size: 1.2em;
+    font-weight: 800;
+}
+.taake-utstyr span,
+.taake-utstyr .liten {
+    color: var(--ull);
+    font-weight: 500;
+}
+.taake-rosemaling {
+    height: 5.6em;
+    background: var(--rosemaling) center / contain no-repeat;
+}
+
+/* ---------- ferdighetene: et åkle som blir lengre jo mer du øver ---------- */
+.taake-ferdigheter {
+    padding: 4px;
+    border-radius: 0.3em;
+    background: #160d0a;
+    box-shadow: 0 2px 6px #0008;
+}
+.taake-ferdigheter li + li {
+    margin-top: 2px;
+}
+.taake-vindu .taake-ferdigheter button.taake-ferdigheter-rad {
+    display: grid;
+    grid-template-columns: 17.5em minmax(0, 1fr);
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+}
+.taake-ferdigheter .navn {
+    display: grid;
+    grid-template-columns: 2.6em minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.55em;
+    height: 3.05em;
+    padding: 0 0.75em 0 0.4em;
+    background: var(--aarer), linear-gradient(#6f4023, #55301a);
+    box-shadow:
+        inset 0 1px 0 #ffffff2e,
+        inset -2px 0 0 #0006;
+}
+.taake-ferdigheter .navn img {
+    grid-row: 1 / 3;
+    width: 2.6em;
+    height: 2.6em;
+    filter: drop-shadow(0 2px 1px #0007);
+}
+.taake-ferdigheter strong {
+    align-self: end;
+    font-size: 1.12em;
+    font-weight: 900;
+    line-height: 1.1;
+}
+.taake-ferdigheter .navn > span {
+    grid-column: 2;
+    align-self: start;
+    overflow: hidden;
+    color: #ead7af;
+    font-size: 0.94em;
+    font-weight: 500;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.taake-ferdigheter em {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    min-width: 1.5em;
+    color: #ffe3a0;
+    font-size: 1.7em;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 1;
+    text-align: right;
+    text-shadow: 0 1px 2px #0009;
+}
+.taake-ferdigheter .akle {
+    display: block;
+    width: 100%;
+    height: 3.05em;
+}
+.taake-frynser {
+    display: block;
+    width: 100%;
+    height: 14px;
+    margin-top: -1px;
+}
+.taake-stige {
+    display: grid;
+    gap: 0.8em;
+}
+.taake-stige > .topp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em 1em;
+}
+.taake-stige > .topp .tegn {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.35em;
+    vertical-align: -0.12em;
+}
+.taake-stige h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+    font-size: 1.6em;
+    line-height: 1;
+}
+.taake-stige h3 img {
+    width: 1.7em;
+    height: 1.7em;
+}
+.taake-stige .akle {
+    display: block;
+    width: 100%;
+    height: 3.4em;
+    box-shadow:
+        0 0 0 3px #160d0a,
+        0 2px 6px #0008;
+}
+.taake-stige p {
+    font-weight: 500;
+}
+.taake-stige ul,
+.taake-oppskrifter,
+.taake-varer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55em;
+}
+/* En rad i ei liste er et søkk i treet. */
+.taake-stige li,
+.taake-oppskrifter li,
+.taake-varer li,
+.taake-oppdrag li,
+.taake-priser li {
+    border-radius: 0.55em;
+    background: var(--brun);
+    box-shadow:
+        inset 0 2px 4px #0007,
+        inset 0 0 0 1px #0006,
+        0 1px 0 #ffffff1f;
+}
+.taake-stige li {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    padding: 0.4em 0.8em 0.4em 0.45em;
+}
+.taake-stige li:not(.har) {
+    color: var(--ull);
+}
+.taake-stige li:not(.har) > img {
+    opacity: 0.55;
+}
+.taake-stige li.har {
+    box-shadow:
+        inset 0 0 0 1px #0006,
+        inset 0 0 0 2.5px #c4943acc,
+        0 2px 3px #0005;
+    background: #24606cb3;
+}
+.taake-stige li em {
+    flex: none;
+    min-width: 1.7em;
+    color: #ffe3a0;
+    font-size: 1.3em;
+    font-style: normal;
+    font-weight: 900;
+    text-align: center;
+}
+.taake-stige li img {
+    flex: none;
+    width: 2.7em;
+    height: 2.7em;
+}
+.taake-stige li div {
+    flex: 1;
+    line-height: 1.18;
+}
+.taake-stige li strong,
+.taake-stige li span {
+    display: block;
+}
+.taake-stige li span {
+    font-weight: 500;
+}
+.taake-stige li > .tegn {
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--god);
+}
+
+/* ---------- den som står bak disken ---------- */
+.taake-bak.fjes {
+    --fjes: 15em;
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: calc(var(--fjes) * 0.47);
+}
+.fjes .taake-vindu {
+    padding-top: 1.1em;
+}
+.fjes .taake-vindu header {
+    flex: none;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 0.35em;
+    min-height: calc(var(--fjes) * 0.5);
+    margin: 0 -0.1em;
+    padding: 0 1.4em 1.05em calc(var(--fjes) * 0.875 + 1.6em);
+}
+.fjes .taake-vindu h2 {
+    padding-right: 1.4em;
+}
+/* Disken. */
+.fjes .taake-vindu header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.8em;
+    border-radius: 0.25em;
+    background: var(--aarer), linear-gradient(#c08a50 0 30%, #8a5a30 32% 80%, #5c3719 82%);
+    box-shadow: 0 0.35em 0.5em -0.1em #0008;
+}
+.taake-person {
+    position: absolute;
+    left: 1.2em;
+    bottom: 0.75em;
+    width: calc(var(--fjes) * 0.875);
+    height: var(--fjes);
+    max-width: none;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    animation: taake-hopp-opp 0.5s 0.05s cubic-bezier(0.25, 1.5, 0.4, 1) backwards;
+}
+/* Det de sier, står på papir. */
+.fjes .taake-vindu .taake-sier {
+    position: relative;
+    max-width: 32em;
+    padding: 0.55em 0.95em 0.6em;
+    border-radius: 0.6em;
+    background: var(--papirark), var(--papirlys);
+    box-shadow: 0 2px 4px #0006;
+    color: var(--blekk);
+    font-size: 1.1em;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+    transform-origin: 0 60%;
+    animation: taake-legg 0.3s 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+.taake-sier::before {
+    content: '';
+    position: absolute;
+    left: -0.6em;
+    bottom: 0.7em;
+    width: 0.65em;
+    height: 0.85em;
+    background: var(--papir);
+    clip-path: polygon(100% 0, 100% 100%, 0 60%);
+}
+.taake-vindu header .taake-pung {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+}
+.taake-pung b {
+    color: #ffe3a0;
+    font-weight: 900;
+}
+@keyframes taake-hopp-opp {
+    from {
+        translate: 0 1.5em;
+        scale: 1.08 0.7;
+        opacity: 0;
+    }
+}
+
+/* ---------- mindre skjermer ---------- */
+@media (max-width: 900px) {
+    .taake-ferdigheter .navn > span {
+        display: none;
+    }
+    .taake-ferdigheter .navn {
+        grid-template-rows: 1fr;
+    }
+    .taake-ferdigheter strong {
+        align-self: center;
+    }
+    .taake-ferdigheter .navn img,
+    .taake-ferdigheter em {
+        grid-row: 1;
+    }
+    .taake-vindu .taake-ferdigheter button.taake-ferdigheter-rad {
+        grid-template-columns: 11.4em minmax(0, 1fr);
+    }
+}
+@media (max-width: 720px) {
+    .taake-bak {
+        padding: max(0.7em, env(safe-area-inset-top)) max(0.55em, env(safe-area-inset-right))
+            max(0.7em, env(safe-area-inset-bottom)) max(0.55em, env(safe-area-inset-left));
+    }
+    .taake-vindu {
+        padding: 1.35em 0.6em 0.9em;
+    }
+    .taake-vindu::after {
+        border-width: 2.7em;
+        border-image-width: 2.7em;
+    }
+    .taake-vindu header {
+        padding: 0 1em 0.6em;
+        min-height: 2.8em;
+    }
+    .taake-vindu header h2 {
+        padding: 0 1.6em 0 0.35em;
+        font-size: 2.15em;
+    }
+    .taake-vindu .lukk {
+        right: 0.85em;
+    }
+    .taake-vindu header .taake-faner {
+        width: 100%;
+    }
+    .taake-vindu header .taake-faner button {
+        flex: 1 1 auto;
+        min-height: 2.9em;
+        padding: 0.3em 0.35em;
+    }
+    .taake-innhold {
+        padding: 0.35em 1em 1em;
+    }
+    .taake-stige ul,
+    .taake-oppskrifter,
+    .taake-varer,
+    .taake-to {
+        grid-template-columns: 1fr;
+    }
+    .taake-to {
+        gap: 0.4em;
+    }
+    .taake-plasser {
+        grid-template-columns: repeat(auto-fill, minmax(3.7em, 1fr));
+    }
+    .taake-valgt {
+        min-height: 6.4em;
+    }
+    .taake-utstyr {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6em;
+    }
+    .taake-utstyr li {
+        gap: 0.55em;
+    }
+    .taake-utstyr .taake-rute {
+        width: 3.1em;
+        height: 3.1em;
+    }
+    .taake-utstyr strong {
+        font-size: 1.05em;
+    }
+    .taake-utstyr .liten {
+        grid-column: 1 / -1;
+    }
+    .taake-rosemaling {
+        display: none;
+    }
+}
+@media (min-width: 560px) and (max-width: 720px) {
+    .taake-stige ul,
+    .taake-oppskrifter {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 480px) {
+    .taake-bak.fjes {
+        --fjes: 10.5em;
+        padding-top: calc(var(--fjes) * 0.47);
+    }
+    .fjes .taake-vindu header {
+        padding-right: 1em;
+        padding-left: calc(var(--fjes) * 0.875 + 0.6em);
+    }
+    .taake-person {
+        left: 0.2em;
+    }
+    .fjes .taake-vindu header h2 {
+        padding-left: 0;
+        font-size: 1.8em;
+    }
+}
+@media (max-height: 620px) {
+    .taake-bak.fjes {
+        --fjes: 11.5em;
+        padding-top: calc(var(--fjes) * 0.3);
+    }
+}
+/* Ligger telefonen, er det bare plass til selve vinduet. */
+@media (max-height: 480px) {
+    .taake-bak {
+        padding-top: max(0.4em, env(safe-area-inset-top));
+        padding-bottom: max(0.4em, env(safe-area-inset-bottom));
+    }
+    .taake-vindu {
+        padding: 1.15em 0.7em 0.7em;
+    }
+    .taake-vindu::after {
+        border-width: 2.4em;
+        border-image-width: 2.4em;
+    }
+    .taake-vindu header {
+        min-height: 2.7em;
+        padding: 0 4em 0.3em 1.5em;
+    }
+    .taake-vindu h2 {
+        font-size: 1.9em;
+    }
+    .taake-vindu .lukk {
+        top: -0.25em;
+    }
+    .taake-plasser {
+        grid-template-columns: repeat(auto-fill, minmax(3.6em, 1fr));
+    }
+    .taake-bak.fjes {
+        --fjes: 5.4em;
+        padding-top: 1.4em;
+    }
+    .fjes .taake-vindu:not(.bred) {
+        width: min(48em, 100%);
+    }
+    .fjes .taake-vindu header {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+        min-height: 4.4em;
+        padding-top: 0.4em;
+        padding-right: 4em;
+    }
+    .fjes .taake-vindu h2 {
+        flex: none;
+        padding: 0;
+        font-size: 1.5em;
+    }
+    .taake-sier::before {
+        display: none;
+    }
+    .taake-pung {
+        flex: none;
+        margin-left: auto;
+    }
+    .taake-innhold {
+        padding-top: 0.6em;
+    }
+    .taake-rosemaling {
+        display: none;
+    }
+}

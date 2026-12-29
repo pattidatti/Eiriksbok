@@ -1,7 +1,7 @@
 // Rammen rundt alle vinduer. Har vinduet en `hvem`, står den personen bak disken og sier noe.
 
 import { useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { Tegn } from './drakt/tegn';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
 import type { Rolle } from './scene/roller';
@@ -18,6 +18,7 @@ export const Ramme = ({
     under,
     hvem,
     bred,
+    faner,
     children,
 }: {
     s: Spill;
@@ -25,6 +26,8 @@ export const Ramme = ({
     under?: string;
     hvem?: Rolle;
     bred?: boolean;
+    /** Står ved siden av tittelen, og ruller ikke bort. */
+    faner?: ReactNode;
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
@@ -58,19 +61,20 @@ export const Ramme = ({
                     )}
                     {person && HANDEL.includes(person.hvem) && (
                         <p className="taake-pung">
-                            <i /> Du har <b>{s.sp.penger}</b> kobber
+                            <Tegn n="mynt" /> Du har <b>{s.sp.penger}</b> kobber
                         </p>
                     )}
+                    {faner && <nav className="taake-faner">{faner}</nav>}
                     <button
                         type="button"
                         className="lukk"
                         aria-label="Lukk"
                         onClick={() => s.vindu(null)}
                     >
-                        <X />
+                        <Tegn n="lukk" />
                     </button>
                 </header>
-                {fjes ? <div className="taake-innhold">{children}</div> : children}
+                <div className="taake-innhold">{children}</div>
             </div>
         </div>
     );
