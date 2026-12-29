@@ -221,23 +221,34 @@ export const Pause = ({ s }: { s: Spill }) => {
                     </section>
                     <Bildene s={s} />
                     <section className="taake-forfra">
-                        <button
-                            type="button"
-                            className="fare"
-                            onClick={() => (sikker ? s.glem() : settSikker(true))}
-                        >
-                            {sikker ? 'Ja, slett alt og begynn på nytt' : 'Begynn på nytt'}
-                        </button>
-                        {sikker && (
+                        {sikker ? (
                             <>
-                                <button type="button" onClick={() => settSikker(false)}>
+                                {/* «Nei» står der fingeren alt er, så et dobbelttrykk ikke sletter noe. */}
+                                <button key="nei" type="button" onClick={() => settSikker(false)}>
                                     Nei, behold alt
+                                </button>
+                                <button
+                                    key="ja"
+                                    type="button"
+                                    className="fare"
+                                    onClick={() => s.glem()}
+                                >
+                                    Ja, slett alt
                                 </button>
                                 <small>
                                     Da mister du alt du har laget, funnet og bygd. Det kan ikke
                                     gjøres om.
                                 </small>
                             </>
+                        ) : (
+                            <button
+                                key="spor"
+                                type="button"
+                                className="fare"
+                                onClick={() => settSikker(true)}
+                            >
+                                Begynn på nytt
+                            </button>
                         )}
                     </section>
                 </div>
