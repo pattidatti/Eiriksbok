@@ -16,6 +16,7 @@ import {
     rekkevidde,
     stoff,
 } from './bygg';
+import { synsfelt } from './kamera';
 import { BLOMST, bakkefarge, blomstefarge, blomsterfelt } from './land';
 import { bartPaaUtkikken } from './utkikk';
 import * as mod from './vekster';
@@ -177,6 +178,7 @@ const SMAA = [
 ] as const;
 type Smaa = (typeof SMAA)[number];
 type Gressrute = {
+    kule: T.Sphere;
     m: Float32Array;
     c: Float32Array;
     b: Float32Array;
@@ -464,6 +466,43 @@ class Flekker {
 const HAGE = [0.25, 0.46, 0.09];
 /** Ruter med blomster som bare synes på avstand. */
 const FRUTE = 24;
+/** Kula rundt ei rute av marka og det som vokser der. Brukes til å se om ruta er i bildet. */
+const rutekule = (i: number, j: number, side: number) => {
+    let lav = 1e9,
+        topp = -1e9;
+    for (const [a, b] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [0.5, 0.5],
+    ]) {
+        const y = bakke((i + a) * side, (j + b) * side);
+        lav = Math.min(lav, y);
+        topp = Math.max(topp, y);
+    }
+    return new T.Sphere(
+        new T.Vector3((i + 0.5) * side, (lav + topp) / 2, (j + 0.5) * side),
+        Math.hypot(side * 0.71, (topp - lav) / 2) + 1.8
+    );
+};
+type Blomstrute = { kule: T.Sphere; m: Float32Array; c: Float32Array };
+type Synlig = { kule: T.Sphere; med: boolean };
+/**
+ * Sant når noe i bildet ikke er tegnet. Ruter rett ved siden av linsa kan treffe det smale synsfeltet
+ * uten å treffe det vide. De er ikke i bildet, og må ikke få lista til å bli fylt på nytt hver gang.
+ */
+const manglerNoe = (l: Synlig[]) =>
+    l.some(
+        (q) =>
+            !q.med &&
+            synsfelt.naa.intersectsSphere(q.kule) &&
+            synsfelt.vidt.intersectsSphere(q.kule)
+    );
+/** Tar med det som er i bildet, og litt til på sidene, så lista varer mens du ser deg rundt. */
+const velgSynlige = (l: Synlig[]) => {
+    for (const q of l) q.med = !synsfelt.klar || synsfelt.vidt.intersectsSphere(q.kule);
+};
 export class Natur {
     private ruter = new Map<string, Rute>();
     private naer: Mange[];
@@ -480,7 +519,10 @@ export class Natur {
     private blomstMidt: Mange | null = null;
     private blomstUte: Mange;
     private flekker: Flekker;
-    private blomstruter = new Map<string, { m: Float32Array; c: Float32Array }>();
+    private blomstruter = new Map<string, Blomstrute>();
+    /** Rutene rundt deg, og om de er i bildet. */
+    private gressliste: (Synlig & { g: Gressrute; del: number; d: number })[] = [];
+    private blomstliste: (Synlig & { r: Blomstrute })[] = [];
     private blomstHer = '';
     private stoffer: T.Material[] = [];
     private gressruter = new Map<string, Gressrute>();
@@ -896,6 +938,7 @@ export class Natur {
             c: new Float32Array(c),
             b: new Float32Array(b),
             bc: new Float32Array(bc),
+            kule: rutekule(i, j, GRUTE),
             smaa: Object.fromEntries(
                 Object.entries(smaa).map(([k, l]) => [k, new Float32Array(l)])
             ),
@@ -906,37 +949,39 @@ export class Natur {
             i0 = Math.floor(cx / GRUTE),
             j0 = Math.floor(cz / GRUTE),
             k = `${i0},${j0}`;
-        if (k === this.gressHer) return;
-        const start = performance.now();
-        let mangler = false;
-        const liste: [Gressrute, number, number][] = [];
-        for (let d = 0; d <= R; d++)
-            for (let j = -d; j <= d; j++)
-                for (let i = -d; i <= d; i++) {
-                    if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
-                    const n = `${i0 + i},${j0 + j}`;
-                    let g = this.gressruter.get(n);
-                    if (!g) {
-                        if (d > 1 && performance.now() - start > ms) {
-                            mangler = true;
-                            continue;
+        if (k !== this.gressHer) {
+            const start = performance.now(),
+                liste = this.gressliste;
+            let mangler = false;
+            liste.length = 0;
+            for (let d = 0; d <= R; d++)
+                for (let j = -d; j <= d; j++)
+                    for (let i = -d; i <= d; i++) {
+                        if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
+                        const n = `${i0 + i},${j0 + j}`;
+                        let g = this.gressruter.get(n);
+                        if (!g) {
+                            if (d > 1 && performance.now() - start > ms) {
+                                mangler = true;
+                                continue;
+                            }
+                            this.gressruter.set(n, (g = this.lagGress(i0 + i, j0 + j)));
                         }
-                        this.gressruter.set(n, (g = this.lagGress(i0 + i, j0 + j)));
+                        // Glissere og grovere lenger ute, der du ikke ser forskjellen.
+                        const del =
+                            d < 2 ? (R < 3 ? 0.52 : 0.92) : R < 3 ? 0.38 : d < 3 ? 0.7 : 0.4;
+                        liste.push({ kule: g.kule, med: false, g, del, d });
                     }
-                    // Glissere og grovere lenger ute, der du ikke ser forskjellen.
-                    liste.push([
-                        g,
-                        d < 2 ? (R < 3 ? 0.52 : 0.92) : R < 3 ? 0.38 : d < 3 ? 0.7 : 0.4,
-                        d,
-                    ]);
-                }
-        if (!mangler) this.gressHer = k;
+            if (!mangler) this.gressHer = k;
+        } else if (!manglerNoe(this.gressliste)) return;
+        const liste = this.gressliste;
+        velgSynlige(liste);
         const fyll = (m: Mange, a: 'm' | 'b', f: 'c' | 'bc', med: (naer: boolean) => boolean) => {
             m.tom();
             if (!m.m.instanceColor) m.m.setColorAt(0, new T.Color());
             const c = m.m.instanceColor!.array as Float32Array;
-            for (const [g, del, d] of liste) {
-                if (!med(d < 2)) continue;
+            for (const { g, del, d, med: synlig } of liste) {
+                if (!synlig || !med(d < 2)) continue;
                 const fra = m.m.count;
                 m.leggMange(g[a].subarray(0, Math.ceil((g[a].length / 16) * del) * 16));
                 c.set(g[f].subarray(0, (m.m.count - fra) * 3), fra * 3);
@@ -951,9 +996,9 @@ export class Natur {
         for (const s of SMAA) {
             const m = this.smaa[s];
             m.tom();
-            for (const [g, , d] of liste) {
+            for (const { g, d, med } of liste) {
                 const a = g.smaa[s];
-                if (!a) continue;
+                if (!a || !med) continue;
                 const n = a.length / 16;
                 m.leggMange(a.subarray(0, Math.round(n * smaaDel(s, d, R < 3)) * 16));
             }
@@ -1039,40 +1084,47 @@ export class Natur {
             m.push(...M.elements);
             c.push(...BLOMST[blomstefarge(x, z, stoy(x / 21, z / 21), k % 6 === 0 ? 1 : 0)]);
         }
-        return { m: new Float32Array(m), c: new Float32Array(c) };
+        return { kule: rutekule(i, j, FRUTE), m: new Float32Array(m), c: new Float32Array(c) };
     }
     /** Blomsterengene synes også der gresset er krympet bort. */
     private leggBlomster(cx: number, cz: number, ms: number) {
         const i0 = Math.floor(cx / FRUTE),
             j0 = Math.floor(cz / FRUTE),
             k = `${i0},${j0}`;
-        if (k === this.blomstHer) return;
-        const R = this.gressRadius > 2 ? 7 : 5,
-            t = performance.now(),
-            b = this.blomstUte;
-        let mangler = false;
+        if (k !== this.blomstHer) {
+            const R = this.gressRadius > 2 ? 7 : 5,
+                t = performance.now();
+            let mangler = false;
+            this.blomstliste.length = 0;
+            for (let d = 1; d <= R; d++)
+                for (let j = -d; j <= d; j++)
+                    for (let i = -d; i <= d; i++) {
+                        if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
+                        const n = `${i0 + i},${j0 + j}`;
+                        let r = this.blomstruter.get(n);
+                        if (!r) {
+                            if (performance.now() - t > ms) {
+                                mangler = true;
+                                continue;
+                            }
+                            this.blomstruter.set(n, (r = this.lagBlomstrute(i0 + i, j0 + j)));
+                        }
+                        if (r.m.length) this.blomstliste.push({ kule: r.kule, med: false, r });
+                    }
+            if (!mangler) this.blomstHer = k;
+        } else if (!manglerNoe(this.blomstliste)) return;
+        velgSynlige(this.blomstliste);
+        const b = this.blomstUte;
         b.tom();
         if (!b.m.instanceColor) b.m.setColorAt(0, new T.Color());
         const c = b.m.instanceColor!.array as Float32Array;
-        for (let d = 1; d <= R; d++)
-            for (let j = -d; j <= d; j++)
-                for (let i = -d; i <= d; i++) {
-                    if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
-                    const n = `${i0 + i},${j0 + j}`;
-                    let r = this.blomstruter.get(n);
-                    if (!r) {
-                        if (performance.now() - t > ms) {
-                            mangler = true;
-                            continue;
-                        }
-                        this.blomstruter.set(n, (r = this.lagBlomstrute(i0 + i, j0 + j)));
-                    }
-                    const fra = b.m.count;
-                    b.leggMange(r.m);
-                    c.set(r.c.subarray(0, (b.m.count - fra) * 3), fra * 3);
-                }
+        for (const { r, med } of this.blomstliste) {
+            if (!med) continue;
+            const fra = b.m.count;
+            b.leggMange(r.m);
+            c.set(r.c.subarray(0, (b.m.count - fra) * 3), fra * 3);
+        }
         b.ferdig();
-        if (!mangler) this.blomstHer = k;
         if (this.blomstruter.size > 900) this.blomstruter.clear();
     }
     oppdater(cx: number, cz: number, ms: number) {
