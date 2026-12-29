@@ -124,6 +124,7 @@ import { vinket } from './maalene';
 import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
+import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
@@ -194,6 +195,7 @@ export class Spill {
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
+    private readonly morgen: Morgen;
     private munner: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
@@ -319,6 +321,7 @@ export class Spill {
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
         this.villmark = new Villmark(this);
+        this.morgen = new Morgen(this, this.by.piper);
         this.dagen = new Dagen(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
@@ -341,6 +344,7 @@ export class Spill {
         }
         Klynge.skarphet = hoy ? 1 : 0.5;
         this.flyttTil(sp.x, sp.z, Math.PI);
+        if (this.erNy) this.nyMorgen();
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
                 s = this.by.soner[2 + (i % 9)];
@@ -579,7 +583,12 @@ export class Spill {
     /** Eleven har ikke vært ute i landet ennå, og kan velge navn og klær før turen begynner. */
     get erNy() {
         const { sp, jeg } = this;
-        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 14;
+        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 20;
+    }
+    /** Det første en elev ser: tidlig morgen, med kameraet litt høyere, så dalen ligger åpen foran. */
+    private nyMorgen() {
+        this.himmel.klokke = 7.5;
+        this.kamera.vipp = 0.2;
     }
     /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
     flyInn() {
@@ -589,20 +598,20 @@ export class Spill {
         if (this.hule || (ROLIG.matches && !ny)) return;
         const topp = UTKIKKEN.topp;
         if (ny)
-            // Først bak den største av de store, så over hele skogen, og til slutt den lille prikken på
-            // stupet. Det er deg.
+            // Først ansikt til ansikt med den største av de store. Så trekker kameraet seg opp og tilbake over
+            // jordene, mens han kommer gående etter, til det står bak den lille prikken på stupet. Det er deg.
             K.fly(
                 [
-                    [158, 40, -62],
-                    [170, 104, 50],
-                    [96, 92, 236],
-                    [74, topp + 9, 306],
-                    [44, topp + 7, 344],
+                    [52, 33, 174],
+                    [34, 74, 196],
+                    [66, 104, 262],
+                    [62, topp + 13, 330],
+                    [40, topp + 7, 340],
                 ],
                 [
-                    [96, 46, 74],
-                    [60, 60, 190],
-                    [j.x, topp + 1, j.z],
+                    [101, 45, 64],
+                    [70, 34, 40],
+                    [6, 20, 0],
                     [j.x, topp + 1, j.z],
                     [j.x, topp + 1, j.z - 6],
                 ],
@@ -626,11 +635,11 @@ export class Spill {
         this.styring.sperret = ny;
         if (ny)
             for (let i = 0; i < 40; i++)
-                if (!this.terreng.oppdater((34 + j.x) / 2, (128 + j.z) / 2, 60, 1.6)) break;
+                if (!this.terreng.oppdater((52 + j.x) / 2, (174 + j.z) / 2, 60, 1.6)) break;
     }
     /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
-    bildeSted(x: number, y: number) {
-        this.kamera.utsnitt = { x, y };
+    bildeSted(x: number, y: number, hoyde = 1) {
+        this.kamera.utsnitt = { x, y, hoyde };
     }
     /** Eleven går inn i bildet i boka, og turen begynner. */
     begynn() {
@@ -2203,6 +2212,8 @@ export class Spill {
         }
         this.miljo(dt);
         this.vaer.steg(dt);
+        // Sola venter på eleven som fortsatt velger klær.
+        if (this.tavle.s.flyr === 'bok') this.nyMorgen();
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
         if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
         this.blikk.steg(this, dt0);
@@ -2756,6 +2767,7 @@ export class Spill {
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
+        if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);
         const el = this.tegner.domElement;
@@ -2815,6 +2827,7 @@ export class Spill {
         this.funn.dispose();
         this.munner.dispose();
         this.villmark.dispose();
+        this.morgen.dispose();
         this.lysene.dispose();
         this.folk.dispose();
         this.flokk.dispose();

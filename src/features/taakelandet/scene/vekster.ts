@@ -109,7 +109,9 @@ class Vekstbygg {
                 this.c.push(F.r, F.g, F.b);
                 this.t.push(slag);
                 this.uv.push(
-                    ...(celle === null ? HVITT : iArket(celle, s % 2 ? 0.95 : 0.05, i % 2))
+                    ...(celle === null
+                        ? HVITT
+                        : iArket(celle, s % 2 ? 0.95 : 0.05, i % 2 ? 0.96 : 0.04))
                 );
                 this.k.push(0, 0);
             }

@@ -34,7 +34,7 @@ import { Fjernskog } from './fjernskog';
 import { J, Jordene, jordfarge } from './jorder';
 import { synsfelt } from './kamera';
 import { BLOMST, bakkefarge, blomstefarge, vassefelt, blomsterfelt } from './land';
-import { bartPaaUtkikken } from './utkikk';
+import { bartPaaUtkikken, blomsterkant } from './utkikk';
 import { KJEMPER, TREFORMER, rotbein, type Treform } from './traer';
 import * as mod from './vekster';
 
@@ -350,9 +350,9 @@ type Gressrute = {
 
 /* ---------- trærne som bilder ---------- */
 const BILDER = Math.ceil(Math.sqrt(ANTALLFOTO));
-/** Tar et bilde av hver tremodell første gang den trengs, så skogen i det fjerne er de samme trærne. */
 /** Litt tom plass øverst i hvert bilde. Ellers lekker roten av nabobildet inn som en strek over treet. */
 const LUFT = 1.05;
+/** Tar et bilde av hver tremodell første gang den trengs, så skogen i det fjerne er de samme trærne. */
 class Fotograf {
     readonly maal: T.WebGLRenderTarget;
     /** Høyden på hvert bilde i meter, og bredden, høstfargen og snøen til skyggeleggeren. */
@@ -1527,6 +1527,11 @@ export class Natur {
                 continue;
             }
             if (br > 0.85 || p.iBy) continue;
+            const kant = blomsterkant(x, z);
+            if (kant > 0.3) {
+                if (v < 0.2) lite(v2 < 0.55 ? 'geitrams' : 'hundekjeks', x, y, z, st * 0.8, ar);
+                continue;
+            }
             if (medJord && jordfarge(x, z, JF) > 0.4) {
                 // På åkrene står plantene på rad. Radene er der bakken har åkerens egen farge.
                 const paaRad = J.rad < 0.3 && v < 0.8;
@@ -1627,11 +1632,14 @@ export class Natur {
                     (1 - (0.42 + 0.46 * w[1] + 0.3 * w[2]) * jevn(dekke, 0.3, 0.62));
             if (h < 1.6 || br > 0.7 || (w[3] > 0.3 && h > 200)) continue;
             // Høyt gress du vasser i: store felt ute på jordene, og alltid i kanten av skogen.
-            const vass =
+            const kant = blomsterkant(x, z),
+                vass = Math.max(
+                    kant * 0.5,
                     (w[0] + w[1] + w[2] * 0.6 > 0.5 && !iBy && h > 2.2
                         ? vassefelt(x, z) + 0.34 * jevn(dekke, 0.02, 0.14)
                         : -1) -
-                    0.8 * (1 - jevn(Math.hypot(x + 128, z - 152), 9, 20)),
+                        0.8 * (1 - jevn(Math.hypot(x + 128, z - 152), 9, 20))
+                ),
                 // Svake maskiner får høyt gress ute på jordene, men ikke inne i skogen.
                 hoyt = vass > 0.1 && br < 0.55 && (this.niva > 0 || w[1] < 0.5);
             if (rutetall(i + k, j, 3) > tett * (hoyt ? 1 : 0.78 + 0.5 * eng)) continue;
@@ -1670,14 +1678,23 @@ export class Natur {
             }
             const felt = blomsterfelt(x, z),
                 blom =
-                    w[0] + w[2] + w[1] * 0.5 + w[3] * 0.6 > 0.5 &&
-                    dekke < 0.4 &&
-                    (felt > 0.3 ? k % 3 === 0 : felt > 0.05 ? k % 23 === 0 : false);
+                    (kant > 0.2 && k % 2 === 0) ||
+                    (w[0] + w[2] + w[1] * 0.5 + w[3] * 0.6 > 0.5 &&
+                        dekke < 0.4 &&
+                        (felt > 0.3 ? k % 3 === 0 : felt > 0.05 ? k % 23 === 0 : false));
             if (blom) {
                 // I høyt gress strekker blomstene seg etter lyset.
+                // Helt foran i det første bildet er de små og mange, ikke store og få.
+                if (kant > 0.2) s *= 0.58;
                 M.compose(P.set(x, y, z), Q, S.set(s, hoyt ? s * 1.7 : s, s));
                 b.push(...M.elements);
-                bc.push(...BLOMST[blomstefarge(x, z, eng, k % 5 === 0 ? 1 : 0)]);
+                bc.push(
+                    ...BLOMST[
+                        kant > 0.2
+                            ? [0, 1, 0, 2, 0, 3][(k >> 1) % 6]
+                            : blomstefarge(x, z, eng, k % 5 === 0 ? 1 : 0)
+                    ]
+                );
             } else if (hoyt && k % 10 < 7) {
                 const q = (0.62 + tilf * 0.5) * jevn(vass, -0.05, 0.42) + 0.12,
                     torr = 0.5 + 0.5 * jevn(stoy(x / 60, z / 60 + 20), -0.4, 0.4);
