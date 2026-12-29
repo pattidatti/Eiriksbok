@@ -156,18 +156,21 @@ fram.
 
 | Laget | Ikke laget ennå |
 |---|---|
-| Landet med seks landsdeler, byen, vær, dyr og svart kart | De fire andre kjempene og hulene deres |
+| Landet med seks landsdeler, byen, vær, dyr og svart kart | De to siste kjempene og hulene deres |
 | Åpningen: flytur over byen, hopp fra stupet med glidevinge, og ei teig på enga | Båt |
 | Hente, lage, slåss, fiske, og krukkene som virker på hverandre | Klaner. «Vennene mine» er de du har fulgt |
 | Bygge selv: gulv, vegger, tak, trapper, stein, møbler og benker i flere etasjer | Nytt Tåkeland hver måned |
 | Elleve ferdigheter fra 1 til 99 med evner som låses opp | Skilt med ferdige beskjeder |
-| Dalgrotta med tolv rom og den første kjempen | Flytte figuren til en annen maskin |
+| Dalgrotta med tolv rom og Haugkallen, Rimkallen under Isen og Glokallen ved Krateret. Rom du har tømt, er tomme ei stund, og kister fylles igjen neste dag | Flytte figuren til en annen maskin |
 | Ni hemmelige huler med hver sin hjertestein (`regler/huler.ts`) | Prøve med ekte elever og ekte Chromebook |
 | 35 slags rare steder, leirer med vakter, og dyr du kan ri på | |
 | Steder som tas og åpnes, priser, oppdrag, marked | |
 | Teig med benker andre kan bruke, gratis eller mot betaling | |
 | Flere elever i samme verden, også nede i hulene, prøvd med to nettlesere | |
 | Maske og kamp mellom elever i Tåkelandet | |
+| Skyss fra torget til landsbyer du har vært i, og til kjempen du leter etter | |
+| Speil der eleven velger hår, klær og farger. Hver kjempe gir en kappe | |
+| Telefon: full skjerm, skjermen slukker ikke, og et lite rist når noe treffer (`telefon.ts`) | |
 
 Spillet ligger på Spill-siden. Om tjeneren: `cloudflare/taakelandet/LESMEG.md`.
 
