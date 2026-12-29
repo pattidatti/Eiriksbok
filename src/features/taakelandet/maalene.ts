@@ -1,6 +1,15 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
+import {
+    BYRADIUS,
+    DALGROTTA,
+    LAND,
+    LEIRTAKET,
+    STED,
+    bakke,
+    vannflate,
+    type Land,
+} from './regler/kart';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { antall } from './regler/ting';
@@ -105,12 +114,22 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
     }
     return null;
 };
+/** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
+const oppdraget = (s: Spill): Punkt => {
+    const o = s.sp.oppdrag?.o;
+    if (!o || o.slag === 'sted') return null;
+    if (o.slag === 'jakt') return punktet(s, 'monster');
+    if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
+    if (o.ting === 'leire') return punktet(s, 'leire');
+    const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
+    return naermest(kilder, s.jeg.x, s.jeg.z);
+};
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
     if (s.hule) return null;
     const m = naaMaal(s.sp),
-        opp = s.samfunn.merke || s.sp.oppdrag ? s.samfunn.peiling() : null,
+        opp = s.samfunn.peiling() ?? oppdraget(s),
         nokkel = opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
