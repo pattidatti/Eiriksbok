@@ -22,6 +22,7 @@ import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
 import { Dyrene } from './dyr';
+import { Stunder } from './stunder';
 import { Toppene } from './topper';
 
 import { Smaatt } from './smaa';
@@ -338,6 +339,7 @@ export class Funnene {
     private smaa: Smaatt;
     private dyr: Dyrene;
     private topper: Toppene;
+    private stunder: Stunder;
     private forSlag = -1;
     private brukt = -99;
     private portTid = -99;
@@ -348,6 +350,7 @@ export class Funnene {
         this.smaa = new Smaatt(s, this.hoy);
         this.dyr = new Dyrene(s, this.hoy);
         this.topper = new Toppene(s, this.hoy);
+        this.stunder = new Stunder(s);
         const til = s.ute,
             glans = rent({ vertexColors: true });
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
@@ -952,6 +955,7 @@ export class Funnene {
         this.stupte = s.kropp.stuper;
         this.smaa.steg(dt);
         this.topper.steg(dt);
+        this.stunder.steg(dt);
         this.dyr.steg(dt, this.aktive, this.topper.ukjente);
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.4;
@@ -1534,6 +1538,18 @@ export class Funnene {
         this.dyr.tegn(dt, this.gloen);
         const deler = { gloen: this.gloen, fro: this.tegnFro };
         this.topper.tegn(deler, soyler);
+        this.stunder.tegn(deler, (x, y, z, b, h, f, v) =>
+            this.soyle.legg(
+                x,
+                y,
+                z,
+                this.motKamera(x, z),
+                [b, h, 1],
+                0,
+                0,
+                F.copy(f).multiplyScalar(v)
+            )
+        );
         this.smaa.tegn(deler, soyler);
         // Steinen du bærer, over hodet.
         const b = this.aktive.find((a) => a.gate?.baerer);
@@ -1723,6 +1739,7 @@ export class Funnene {
         this.smaa.dispose();
         this.dyr.dispose();
         this.topper.dispose();
+        this.stunder.dispose();
         for (const m of [
             ...this.naer.values(),
             ...this.langt.values(),

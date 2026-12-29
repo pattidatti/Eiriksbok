@@ -60,6 +60,9 @@ const ART: Record<Dyreslag, Art> = {
     orn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     sommerfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     fisk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    // De to store tegnes av stunder.ts og bruker ikke tallene.
+    stormfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    hval: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
 };
 /** Hvem som bor hvor, og hvor mange de er. Rekkefølgen er sjansen. */
 const HJEMME: Record<Land, [sjanse: number, slag: Dyreslag, fra: number, til: number][]> = {
@@ -694,6 +697,10 @@ export class Dyrene {
             const q = this.svermer[i];
             if (!this.sverm(q)) continue;
             q.f += dt;
+            if (vannflate(q.x, q.z) > bakke(q.x, q.z)) {
+                q.x = 1e9;
+                continue;
+            }
             // De viker unna når du kommer, og flagrer opp.
             const dx = q.x - x,
                 dz = q.z - z,
