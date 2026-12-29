@@ -231,6 +231,7 @@ export class Nett {
             this.si(p, true);
         }
         this.delTida(dt);
+        glidUr(dt);
         this.sidenLagring += dt;
         if (this.sidenLagring > LAGREHVERT) return this.lagre();
         const vent = this.haster ? (this.naer ? this.takt * 0.85 : 0.12) : this.naer ? 0.8 : 4;
@@ -523,9 +524,19 @@ export class Nett {
 }
 /** Timer fra `b` til `a` den korteste veien rundt klokka. */
 const skjevt = (a: number, b: number) => ((a - b + 36) % 24) - 12;
-/** Klokka på maskinen kan gå feil. De store skal være på samme sted hos alle, så de følger tjeneren. */
+/** Klokka på maskinen kan gå feil. De store skal være på samme sted hos alle, så de følger tjeneren.
+ * En beskjed kan bli liggende og vente mens landet bygges, og da ser tjeneren ut til å ligge etter. Derfor
+ * gjelder den av de siste beskjedene som kom fortest fram. */
+const ur = { prover: [] as number[], mal: 0 };
 const stillUr = (ms: number) => {
-    verdenstid.skyv = (ms - Date.now()) / 1000;
+    ur.prover.push((ms - Date.now()) / 1000);
+    if (ur.prover.length > 8) ur.prover.shift();
+    ur.mal = Math.max(...ur.prover);
+    if (ur.prover.length === 1 || Math.abs(ur.mal - verdenstid.skyv) > 40) verdenstid.skyv = ur.mal;
+};
+/** Små feil rettes litt etter litt, så ingen av de store hopper. */
+const glidUr = (dt: number) => {
+    if (ur.prover.length) verdenstid.skyv += klem(ur.mal - verdenstid.skyv, -0.8 * dt, 1.5 * dt);
 };
 const tilTolv = (l: Sekk) => {
     const s = tomSekk();

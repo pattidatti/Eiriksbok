@@ -99,6 +99,9 @@ type Inne = {
     folge: number;
     spurt: Map<number, number>;
     kom: number;
+    /** Når den får klokka neste gang, og hvor mange ganger den har fått den. */
+    ur: number;
+    urNr: number;
     slag: number;
     vedSted: number;
     /** Hvor mange koder eleven har prøvd siden hen kom inn. */
@@ -228,6 +231,8 @@ export class Tjener {
             folge: 0,
             spurt: new Map(),
             kom: this.naa,
+            ur: this.naa + 2,
+            urNr: 0,
             slag: 0,
             vedSted: 0,
             scene: -99,
@@ -1100,6 +1105,12 @@ export class Tjener {
                 };
                 j.x = p.x;
                 j.z = p.z;
+            }
+        // Oftest i starten, for da er maskinen opptatt med å bygge landet og leser beskjedene sent.
+        for (const j of alle)
+            if (this.naa > j.ur) {
+                j.ur = this.naa + (j.urNr++ < 8 ? 2.5 : 90);
+                j.ko.push(['ur', this.klokke()]);
             }
         if (this.runde % 4 === 0) this.hvemErNaer(alle);
         for (const [rom, f] of this.felt) this.stegFelt(rom, f, dt);

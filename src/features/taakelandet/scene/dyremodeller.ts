@@ -976,11 +976,13 @@ const rev = () =>
             oyne(b, 0.088, 0.775, 0.525, 0.028);
         });
     });
+/** Undersiden får bare lys fra bakken, og det er grønt. Derfor er fargene der lysere og varmere. */
+const varmUnder = (c: T.Color) => ((c.r *= 2), (c.g *= 1.45), (c.b *= 1.75), c);
 const stormfugl = () =>
     form((b, del) => {
         const kropp = (_: number, __: number, z: number, n: number) =>
                 n < -0.1
-                    ? toner('#fffaf0', '#ffe9b8', -n)
+                    ? varmUnder(toner('#fffaf0', '#ffe9b8', -n))
                     : toner('#1f6f8c', '#48b7b4', n * 0.6 + 0.2 + z * 0.3),
             FJ = ['#1f6f8c', '#2f93a3', '#48b7b4', '#8fd9c4'];
         b.mal(ball(3), kropp, 0, 0, 0, 0, 0, 0, [0.2, 0.19, 0.56]);
@@ -1059,11 +1061,13 @@ const stormfugl = () =>
                         b.mal(
                             ball(1),
                             (_, __, z, n) =>
-                                toner(
-                                    n < 0 || (l === 0 && u > 0.35) ? '#ffe9b0' : FJ[l + 1],
-                                    n < 0 ? '#a8ecdf' : FJ[l],
-                                    (z + 0.55) * 2
-                                ),
+                                n < 0
+                                    ? varmUnder(toner('#ffe9b0', '#a8ecdf', (z + 0.55) * 2))
+                                    : toner(
+                                          l === 0 && u > 0.35 ? '#ffe9b0' : FJ[l + 1],
+                                          FJ[l],
+                                          (z + 0.55) * 2
+                                      ),
                             x + Math.sin(a) * L * 0.5,
                             0.07 + 0.04 * u + l * 0.012,
                             0.06 - u * 0.02 - Math.cos(a) * L * 0.5,
