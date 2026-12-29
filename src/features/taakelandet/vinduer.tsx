@@ -17,6 +17,7 @@ import {
     TING,
     UTSTYRNAVN,
     antall,
+    plassTil,
     legg,
     skadeAv,
     xpFor,
@@ -173,7 +174,7 @@ const Sekkvindu = ({ s, ikon }: Felles) => {
                                             <button
                                                 type="button"
                                                 className="hoved"
-                                                onClick={() => s.spis()}
+                                                onClick={() => s.spis(p.t)}
                                             >
                                                 Spis
                                             </button>
@@ -267,7 +268,7 @@ export const Oppskriftrad = ({
                 </strong>
                 {laast ? (
                     <span>
-                        Krever {FERDIGHET[op.ferdighet]} {op.niva}
+                        Krever {FERDIGHET[op.ferdighet]} {op.niva}. Du har {n}.
                     </span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
@@ -346,6 +347,9 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
             ))}
         </ul>
         <p className="fot">
+            {benk === 'smie' &&
+                niva(s.sp, 'smi') < 3 &&
+                'Du lærer å smi når du smelter kobbermalm i ovnen. '}
             Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
         </p>
     </Ramme>
@@ -512,10 +516,10 @@ const Marked = ({ s, ikon }: Felles) => {
                                 <button
                                     type="button"
                                     className="hoved"
-                                    disabled={sp.penger < p}
+                                    disabled={sp.penger < p || !plassTil(sp.sekk, t)}
                                     onClick={() => s.kjop(t)}
                                 >
-                                    Kjøp
+                                    {plassTil(sp.sekk, t) ? 'Kjøp' : 'Full sekk'}
                                 </button>
                             )}
                         </li>

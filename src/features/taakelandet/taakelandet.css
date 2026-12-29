@@ -754,6 +754,7 @@
 }
 .taake-maal small,
 .taake-maal p {
+    display: block;
     margin: 0.2em 0 0;
     color: var(--svak);
     font-size: 0.93em;

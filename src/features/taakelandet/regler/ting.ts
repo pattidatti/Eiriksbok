@@ -219,7 +219,8 @@ export const OPPSKRIFTER: Oppskrift[] = [
         ],
         { sekk: 18 }
     ),
-    o('klaer1', 'arbeidsbenk', 'sy', 1, 45, [['skinn', 4]], { utstyr: 'klaer', trinn: 1 }),
+    // Gir akkurat nok til Sy 3, så den neste sekken ikke er låst i Dalen.
+    o('klaer1', 'arbeidsbenk', 'sy', 1, 60, [['skinn', 4]], { utstyr: 'klaer', trinn: 1 }),
     o(
         'krukke',
         'ovn',
