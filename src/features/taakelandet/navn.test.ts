@@ -30,7 +30,7 @@ import { GARDER } from './regler/gardene';
 import { LAND, STED } from './regler/kart';
 import { By } from './scene/by';
 import { ledigLinje, type Boks as Lappboks } from './scene/navnelapper';
-import { ROLLER, type Rolle } from './scene/roller';
+import { ROLLER } from './scene/roller';
 import { formene } from './scene/skilt';
 import type { Spill } from './spill';
 
@@ -43,12 +43,19 @@ vi.mock('./scene/tegninger', async (hent) => ({
 }));
 
 describe('navnene på folk', () => {
-    it('gir alle med en rolle et navn og noe de gjør', () => {
-        for (const r of Object.keys(ROLLER) as Rolle[]) {
-            expect(hvemEr(r)?.navn, r).toBeTruthy();
-            expect(hvemEr(r)?.rolle, r).toBeTruthy();
-            expect(YRKE[r], r).toBeTruthy();
+    it('gir alle som har et sted i byen, et navn og noe de gjør', () => {
+        for (const q of BYSTEDER) {
+            expect(hvemEr(q.rolle)?.navn, q.rolle).toBeTruthy();
+            expect(hvemEr(q.rolle)?.rolle, q.rolle).toBeTruthy();
+            // De samme rollene finnes i landsbyene. Der heter de noe annet.
+            if (q.rolle in ROLLER) expect(YRKE[q.rolle], q.rolle).toBeTruthy();
         }
+    });
+    it('gir de fjorten som går rundt i byen, hvert sitt navn', () => {
+        for (const hode of ['kort', 'fletter', 'skjegg'])
+            expect(
+                new Set(Array.from({ length: 14 }, (_, i) => enSom(hode, i * 7 + 2).navn)).size
+            ).toBe(14);
     });
     it('lar ingen hete det samme som en av dem i byen', () => {
         const faste = [
