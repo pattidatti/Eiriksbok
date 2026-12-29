@@ -64,9 +64,10 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         teig: null,
         oppdrag: null,
         skjote: false,
-        // På Utkikken med byen foran seg, men ikke oppå hverandre når en hel klasse begynner samtidig.
-        x: 26 + ((utseende * 0.618) % 1) * 8 - 4,
-        z: 322 + ((utseende * 0.755) % 1) * 7,
+        // Nær kanten av Utkikken med hele dalen foran seg, men ikke oppå hverandre når en klasse
+        // begynner samtidig.
+        x: 25.2 + ((utseende * 0.618) % 1) * 4,
+        z: 309 + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
     return s;

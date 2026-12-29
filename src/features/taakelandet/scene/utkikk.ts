@@ -11,7 +11,9 @@ import { mykt } from './funnmodeller';
 import { K } from './hus';
 import { Ildsted } from './ild';
 import { Klynge, type Plass } from './klynge';
+import { fjernKroner, settKroner } from './kroner';
 import { Toystoff } from './toystoff';
+import { vakttre } from './traer';
 
 const TOMMER = ['#a8744a', '#8f5f3c', '#bb8656', '#7d5236'],
     STEIN = ['#a9a2b8', '#8f8a9e', '#bdb6c8'];
@@ -117,10 +119,12 @@ const sittestokk = () => {
     return b.geo(0.25);
 };
 
-const BAAL = { x: 32.2, z: 318.4 },
-    TELT = { x: 36.6, z: 321.2 },
+// Bålet og treet står på hver sin side av det første bildet, med hele dalen imellom.
+const BAAL = { x: 33, z: 310.4 },
+    TELT = { x: 37.8, z: 313.6 },
     VETE = { x: 15.4, z: 314.6 },
-    FLAGG = { x: 34.4, z: 311.2 };
+    FLAGG = { x: 35.6, z: 307.4 },
+    TRE = { x: 19.2, z: 308.6 };
 /** Her vokser det ikke gress. */
 const BART: [number, number, number][] = [
     [BAAL.x, BAAL.z, 1.25],
@@ -138,6 +142,7 @@ export class Utkikk {
     readonly ild = new Ildsted(BAAL.x, bakke(BAAL.x, BAAL.z) + 0.5, BAAL.z, 1, 0.36);
     private g: Klynge;
     private toy: T.Mesh;
+    private tre: T.InstancedMesh[];
     private paa = true;
 
     constructor(
@@ -152,13 +157,13 @@ export class Utkikk {
                 { m: 'telt', ...TELT, r: mot(TELT.x, TELT.z) },
                 { m: 'vete', ...VETE },
                 { m: 'stang', ...FLAGG },
-                { m: 'ved', x: 31.6, z: 314.6, r: 0.25, s: 0.8 },
-                { m: 'sekker', x: 38.4, z: 318.2, r: -0.7, s: 0.9 },
-                { m: 'kasse', x: 34.6, z: 323.6, r: 0.5, s: 0.9 },
+                { m: 'ved', x: 36.4, z: 318, r: 0.45, s: 0.8 },
+                { m: 'sekker', x: 38.6, z: 310.6, r: -0.7, s: 0.9 },
+                { m: 'kasse', x: 35.6, z: 315.9, r: 0.5, s: 0.9 },
             ];
         for (const [x, z] of [
-            [32.8, 321.2],
-            [29.2, 318.9],
+            [33.7, 313.2],
+            [35.9, 309.7],
         ])
             ting.push({ m: 'sittestokk', x, z, r: mot(x, z) });
         // Flate steiner fra leiren og ut mot kanten.
@@ -183,8 +188,7 @@ export class Utkikk {
         toy.flagg(FLAGG.x, fy + 6.75, FLAGG.z, 2.5, 1.5, '#2f8a94', '#fff4dc');
         for (const [x, z, h] of [
             [TELT.x, TELT.z, 2.5],
-            [40.5, 312.5, 0.1],
-            [30.4, 306.8, 0.1],
+            [41.5, 309.5, 0.1],
         ]) {
             const l = Math.hypot(x - FLAGG.x, z - FLAGG.z);
             toy.vimpler(
@@ -211,10 +215,14 @@ export class Utkikk {
             boks(TELT.x, TELT.z, 1.35, 1.5, 1.9, mot(TELT.x, TELT.z)),
             boks(VETE.x, VETE.z, 1.15, 1.15, 3.6),
             boks(FLAGG.x, FLAGG.z, 0.15, 0.15, 7),
-            boks(31.6, 314.6, 1, 0.36, 1, 0.25),
-            boks(38.4, 318.2, 0.7, 0.45, 0.6, -0.7),
-            boks(34.6, 323.6, 0.4, 0.4, 0.75, 0.5),
+            boks(36.4, 318, 1, 0.36, 1, 0.45),
+            boks(38.6, 310.6, 0.7, 0.45, 0.6, -0.7),
+            boks(35.6, 315.9, 0.4, 0.4, 0.75, 0.5),
+            boks(TRE.x, TRE.z, 0.7, 0.7, 4),
         ];
+        // Treet har en enkel utgave til når du ser det fra landet nedenfor.
+        const tre = { m: 'tre', ...TRE, y: bakke(TRE.x, TRE.z) - 0.1 };
+        this.tre = [true, false].map((fin) => settKroner(til, vakttre(fin), [tre])!);
     }
     tegn(kam: T.Camera) {
         const d = Math.hypot(kam.position.x - UTKIKKEN.x, kam.position.z - UTKIKKEN.z),
@@ -224,10 +232,12 @@ export class Utkikk {
             for (const m of this.g.grov) m.visible = paa;
         }
         this.toy.visible = d < 260;
+        this.tre.forEach((m, i) => (m.visible = i ? d >= 60 && d < 900 : d < 60));
         if (paa) this.g.velg(kam);
     }
     dispose() {
         this.g.dispose();
+        this.tre.forEach(fjernKroner);
         this.toy.removeFromParent();
         this.toy.geometry.dispose();
     }

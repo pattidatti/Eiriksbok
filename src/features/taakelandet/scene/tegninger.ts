@@ -1,7 +1,7 @@
 // Teksturene, malt på lerret når spillet starter: bladklynger, granbar og støy til bakken og skyene.
 
 import * as T from 'three';
-import { jevn, klem, lagTilfeldig, type Tilfeldig } from '../regler/tall';
+import { bland, jevn, klem, lagTilfeldig, type Tilfeldig } from '../regler/tall';
 
 /**
  * Bladarket er delt i seksten: løv, bjørkeløv, granbar, tåkeløv, grangrein, furubar, bark, never,
@@ -192,30 +192,42 @@ const grangrein = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
 const furubar = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
     const m = CELLE / 2,
         dusker: [number, number, number][] = [];
-    g.fillStyle = graa(0.42);
-    for (let i = 0; i < 7; i++) {
-        const a = i * 0.9;
+    // Bare litt mørke bak. Mellom duskene skal du se himmelen.
+    g.fillStyle = graa(0.34);
+    for (let i = 0; i < 5; i++) {
+        const a = i * 1.26 + 0.4;
         g.beginPath();
-        g.arc(m + Math.cos(a) * m * 0.34, m + Math.sin(a) * m * 0.3, m * 0.32, 0, 7);
+        g.arc(m + Math.cos(a) * m * 0.36, m + 8 + Math.sin(a) * m * 0.3, m * 0.17, 0, 7);
         g.fill();
     }
-    for (let i = 0; i < 46; i++) {
-        const a = r() * 6.283,
-            d = Math.pow(r(), 0.6) * (m - 40);
-        dusker.push([m + Math.cos(a) * d, m + Math.sin(a) * d, r()]);
+    for (let i = 0; i < 25; i++) {
+        const a = i * 2.39996 + r() * 0.5,
+            d = Math.sqrt((i + 0.4) / 25) * (m - 38);
+        dusker.push([m + Math.cos(a) * d, m + 6 + Math.sin(a) * d * 0.86, r()]);
     }
-    dusker.sort((p, q) => q[1] - p[1] + (p[2] - q[2]) * 60);
+    dusker.sort((p, q) => q[1] - p[1] + (p[2] - q[2]) * 40);
     g.lineCap = 'round';
     dusker.forEach(([x, y, v], i) => {
-        const lys = 0.48 + (i / dusker.length) * 0.38;
-        for (let k = 0; k < 17; k++) {
-            const a = -Math.PI / 2 + (k / 16 - 0.5) * 4.6 + (v - 0.5) * 1.4,
-                l = 24 + v * 14 + r() * 6;
-            g.strokeStyle = graa(lys + (k % 3) * 0.05);
-            g.lineWidth = 2.7;
+        const lys = 0.4 + (i / dusker.length) * 0.3,
+            // Duskene ytterst peker litt utover, resten rett opp.
+            mot = -Math.PI / 2 + ((x - m) / m) * 0.7;
+        for (let k = 0; k < 19; k++) {
+            const u = k / 18 - 0.5,
+                a = mot + u * 3.5 + (r() - 0.5) * 0.12,
+                l = (31 + v * 9) * (1 - 0.42 * Math.abs(u) * Math.abs(u) * 4) + r() * 4,
+                q = [x + Math.cos(a) * l, y + Math.sin(a) * l];
+            g.strokeStyle = graa(lys + 0.05 * (k % 3));
+            g.lineWidth = 3.4;
             g.beginPath();
             g.moveTo(x, y);
-            g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+            g.lineTo(q[0], q[1]);
+            g.stroke();
+            // Lyse tupper, så hver dusk synes for seg.
+            g.strokeStyle = graa(Math.min(1, lys + 0.28));
+            g.lineWidth = 2.2;
+            g.beginPath();
+            g.moveTo(bland(x, q[0], 0.62), bland(y, q[1], 0.62));
+            g.lineTo(q[0], q[1]);
             g.stroke();
         }
     });

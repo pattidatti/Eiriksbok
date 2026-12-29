@@ -564,7 +564,7 @@ export class Spill {
     /** Eleven har ikke vært ute i landet ennå, og kan velge navn og klær før turen begynner. */
     get erNy() {
         const { sp, jeg } = this;
-        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 14;
+        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 20;
     }
     /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
     flyInn() {

@@ -14,7 +14,7 @@ import { kistekasse, kistelokk } from './scene/funnmodeller';
 import type { Spill } from './spill';
 
 /** Kista med vingen, på kanten med byen foran seg. */
-export const VINGEKISTE = { x: 25, z: 310 };
+export const VINGEKISTE = { x: 22.4, z: 306.9 };
 /** Enga der eleven lander. Flatt, nær elva og leira, og langt nok fra byen til å bo. */
 export const ENGA = { x: -128, z: 152 };
 const SPAREFART = 0.178,
