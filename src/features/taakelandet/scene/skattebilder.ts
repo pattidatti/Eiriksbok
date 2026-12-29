@@ -30,7 +30,7 @@ const lag = async () => {
         s = new T.Scene(),
         k = new T.PerspectiveCamera(24, 1, 1, 200),
         sol = new T.DirectionalLight('#fff2dc', 3.1),
-        stas = new Stas(s),
+        stas = new Stas(s, true),
         maal = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
     maal.canvas.width = maal.canvas.height = M;
     g.setSize(S, S, false);

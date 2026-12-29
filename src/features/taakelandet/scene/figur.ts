@@ -1071,7 +1071,7 @@ export class Folk {
     constructor(til: T.Object3D, glatt = false) {
         this.til = til;
         this.glatt = glatt;
-        this.stas = new Stas(til);
+        this.stas = new Stas(til, glatt);
     }
     private form<X>(vanlig: () => X, fin: () => X) {
         if (!this.glatt) return vanlig();
