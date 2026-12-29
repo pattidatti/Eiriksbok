@@ -794,7 +794,7 @@ export const busk = (n = 0) => {
     return v.fast(b, 0.1).geo();
 };
 /** Bregne: buede blader ut fra midten. */
-export const bregne = () => {
+export const bregne = (mork = '#2a6136', lys = '#7fb552') => {
     const p: number[] = [],
         n: number[] = [],
         c: number[] = [],
@@ -817,13 +817,13 @@ export const bregne = () => {
         for (let k = 0; k < ledd; k++)
             for (const s of [-1, 1]) {
                 const q = [pt(k, 0), pt(k + 1, 0), pt(k + 1, s), pt(k, s)],
-                    lys = k / ledd;
+                    ytre = k / ledd;
                 for (const j of [0, 1, 2, 0, 2, 3]) {
                     p.push(...q[j]);
                     n.push(ca * 0.35, 0.93, sa * 0.35);
-                    F.set('#2a6136').lerp(
-                        F2.set('#7fb552'),
-                        klem(lys + (j === 2 || j === 1 ? 0.25 : 0) + (s > 0 ? 0.1 : 0), 0, 1)
+                    F.set(mork).lerp(
+                        F2.set(lys),
+                        klem(ytre + (j === 2 || j === 1 ? 0.25 : 0) + (s > 0 ? 0.1 : 0), 0, 1)
                     );
                     c.push(F.r, F.g, F.b);
                     t.push(0);
@@ -904,25 +904,28 @@ const straa = (o: {
 /** Gresset er nesten hvitt og får fargen til bakken det står på. Lysere i toppen. */
 export const gress = () =>
     straa({
-        n: 7,
-        h: [0.24, 0.5],
-        b: 0.042,
-        ut: 0.3,
-        heng: 0.45,
-        rot: '#dadada',
+        n: 9,
+        h: [0.2, 0.46],
+        b: 0.026,
+        ut: 0.34,
+        heng: 0.62,
+        rot: '#d2d6d2',
         topp: '#ffffff',
         tint: 1,
+        ledd: 2,
         fro: 61,
     });
+/** Bregnene i Tåkelandet er fiolette. */
+export const taakebregne = () => bregne('#3d3a86', '#b48ae0');
 /** Lenger unna: færre og bredere strå. */
 export const gressUte = () =>
     straa({
         n: 4,
         h: [0.3, 0.5],
-        b: 0.075,
-        ut: 0.34,
-        heng: 0.4,
-        rot: '#dadada',
+        b: 0.058,
+        ut: 0.36,
+        heng: 0.5,
+        rot: '#d2d6d2',
         topp: '#ffffff',
         tint: 1,
         fro: 66,

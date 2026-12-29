@@ -33,8 +33,8 @@ const STEMNING: Stemning[] = [
     { t: 9.4,  sol: '#ffeccb', styrke: 3.0,  opp: '#c2dcff', ned: '#8f9c78', fyll: 1.5,  topp: '#3a8ce4', dis: '#cfe3f7', varm: '#fff3d8', natt: 0, lav: 0.0012 },
     { t: 13,   sol: '#fff6e2', styrke: 3.15, opp: '#bfe0ff', ned: '#93a274', fyll: 1.5,  topp: '#2c82df', dis: '#bfdbf5', varm: '#f6f6ee', natt: 0, lav: 0.0003 },
     { t: 16.6, sol: '#ffe6ba', styrke: 3.1,  opp: '#cfdcff', ned: '#958a72', fyll: 1.45, topp: '#3f82dc', dis: '#dcdcec', varm: '#ffe9ba', natt: 0, lav: 0.0006 },
-    { t: 18.6, sol: '#ffae70', styrke: 2.7,  opp: '#c6b6f2', ned: '#84707e', fyll: 1.55, topp: '#4c5cc0', dis: '#f3b096', varm: '#ffc26a', natt: 0.12, lav: 0.0016 },
-    { t: 19.7, sol: '#f08a80', styrke: 1.6,  opp: '#a99ae6', ned: '#5f4f78', fyll: 1.55, topp: '#2f2f86', dis: '#b8739c', varm: '#ff8f70', natt: 0.65, lav: 0.002 },
+    { t: 18.6, sol: '#ffbd8c', styrke: 2.7,  opp: '#c3bdfa', ned: '#7f7690', fyll: 1.75, topp: '#4c5cc0', dis: '#f3b096', varm: '#ffc26a', natt: 0.12, lav: 0.0016 },
+    { t: 19.7, sol: '#f59a96', styrke: 1.6,  opp: '#a9a0ee', ned: '#5a5280', fyll: 1.7, topp: '#2f2f86', dis: '#b8739c', varm: '#ff8f70', natt: 0.65, lav: 0.002 },
     { t: 21,   sol: '#a9bcff', styrke: 1.15, opp: '#8898e8', ned: '#434072', fyll: 1.45, topp: '#151a4e', dis: '#3d4488', varm: '#7a70b8', natt: 1, lav: 0.0018 },
     { t: 24,   sol: '#a9c4ff', styrke: 1.25, opp: '#829ce8', ned: '#3f3f70', fyll: 1.45, topp: '#0e1440', dis: '#334684', varm: '#6a78c4', natt: 1, lav: 0.0016 },
 ];

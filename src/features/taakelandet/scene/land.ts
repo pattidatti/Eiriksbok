@@ -27,9 +27,9 @@ const c = (h: string) => {
 type RGB = readonly [number, number, number];
 /** Marka i hver landsdel: vanlig, lys og mørk. Så fargen på berget der. */
 const MARK: Record<(typeof REKKE)[number], [RGB, RGB, RGB, RGB]> = {
-    dal: [c('#7db548'), c('#a6cc56'), c('#569641'), c('#a39bab')],
-    skog: [c('#4a8648'), c('#6f9c48'), c('#336a45'), c('#8b8a9c')],
-    kyst: [c('#93bb5c'), c('#bfcb74'), c('#74a75c'), c('#c0a99a')],
+    dal: [c('#6ba348'), c('#97bd56'), c('#4b8744'), c('#a39bab')],
+    skog: [c('#447c46'), c('#658f47'), c('#2f6245'), c('#8b8a9c')],
+    kyst: [c('#84ac5a'), c('#b3c072'), c('#67985c'), c('#c0a99a')],
     fjell: [c('#7f9c62'), c('#a0a874'), c('#5f8860'), c('#8b86a4')],
     ild: [c('#6d3f46'), c('#925044'), c('#432f3d'), c('#584048')],
     taake: [c('#7f70b4'), c('#9f8ccb'), c('#584c93'), c('#6d5fa0')],
@@ -201,16 +201,17 @@ const bakkestoff = (hoy: boolean) => {
  vec3 mark = vColor;
  // Gress: lyse og mørke felt, litt jord der det er tynt.
  mark *= .8 + .36 * mid.r * midt + .18 * (1. - midt) + (grov.a - .5) * .3;
- mark = mix(mark, mark * vec3(1.16, 1.02, .72), smoothstep(.52, .8, grov.r) * .75);
+ mark = mix(mark, mark * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
  mark *= 1. + (fin.g - .5) * .2 * naert;
  ujevn = fin.g * .012 * naert;
  // Berg: lag på lag i høyden, sprekker, og litt mose på det flate.
  vec2 side = abs(vOpp.x) > abs(vOpp.z) ? vVerden.zy : vVerden.xy; side += (mid.rg - .5) * 5.;
- vec4 bs = texture2D(stoyT, side * vec2(.021, .034)), bf = texture2D(stoyT, side * .13);
- float lag = texture2D(stoyT, vec2(side.x * .0035 + bs.r * .03, vVerden.y * .021)).r;
+ vec4 bs = texture2D(stoyT, side * vec2(.024, .011)), bf = texture2D(stoyT, side * .13);
+ vec4 bg = texture2D(stoyT, side * vec2(.0041, .0019) + vVerden.xz * .0007);
+ float lag = texture2D(stoyT, vec2(side.x * .0021 + bg.r * .08, vVerden.y * .0135 + bs.r * .02)).r;
  float br = vSlag.x + (mid.r - .5) * .5 + (fin.r - .5) * .22 * naert;
  bergM = smoothstep(.42, .58, br);
- vec3 bergF = vBerg * (.55 + .5 * lag + .32 * bs.r) * mix(1., .86 + .2 * smoothstep(0., .5, bs.b), midt) * (1. + (bf.g - .5) * .3 * naert);
+ vec3 bergF = vBerg * (.42 + .42 * lag + .26 * bs.r + .5 * bg.r) * mix(1., .86 + .2 * smoothstep(0., .5, bs.b), midt) * (1. + (bf.g - .5) * .3 * naert);
  bergF = mix(bergF, bergF * vec3(1.13, 1.02, .87), smoothstep(.45, .8, lag));
  bergF = mix(bergF, mark * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
@@ -420,7 +421,8 @@ export class Terreng {
                 sl[k * 4] = G.berg * 255;
                 sl[k * 4 + 1] = G.sno * 255;
                 sl[k * 4 + 2] = G.sand * 255;
-                sl[k * 4 + 3] = G.vei * 255;
+                // Med store ruter ville veien blitt spredte flekker.
+                sl[k * 4 + 3] = d > 11 ? 0 : G.vei * 255;
             }
         delt.kant.forEach((k, i) => {
             const q = n * n + i;
