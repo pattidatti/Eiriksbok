@@ -67,6 +67,8 @@ export class Teiger {
             else this.synlige.push({ t, g, nokkel: k });
             nytt = true;
         }
+        // Møbler og benker er for små til å synes langt unna.
+        for (const { t, g } of this.synlige) g.visible = Math.hypot(t.x - x, t.z - z) < 130;
         if (nytt) this.regnUt();
         return nytt;
     }

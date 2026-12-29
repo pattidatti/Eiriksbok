@@ -106,12 +106,21 @@ export const nyTeig = (x: number, z: number, navn: string): Teig => ({
     besok: 0,
 });
 /** Hvorfor teigen ikke kan ligge her, eller tom tekst hvis den kan. */
+/** Tomtene til dem som bodde her før elevene kom. Husene ligger i naboer.ts. */
+export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
+    stua: [-72, 196],
+    borgen: [138, 130],
+};
 export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
     if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 62))
         return 'Stedet her er for alle.';
-    if (andre.some((t) => Math.abs(t.x - x) < TEIGSIDE + 6 && Math.abs(t.z - z) < TEIGSIDE + 6))
+    if (
+        [...andre, ...Object.values(NABOTOMT).map(([a, b]) => ({ x: a, z: b }))].some(
+            (t) => Math.abs(t.x - x) < TEIGSIDE + 6 && Math.abs(t.z - z) < TEIGSIDE + 6
+        )
+    )
         return 'Noen andre har en teig her.';
     let lav = 1e9,
         hoy = -1e9;

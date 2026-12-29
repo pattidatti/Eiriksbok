@@ -278,7 +278,8 @@ export const skyark = () => {
                         0.18
                     ) *
                     (1 - Math.abs(u) ** 5),
-                v = Math.pow(r(), 0.8) * h,
+                // Jevnt fordelt oppover, så ingen dott blir stående alene på toppen.
+                v = Math.pow(((i % 10) + r()) / 10, 0.8) * h,
                 rad = (8 + 17 * r()) * (1 - v * 0.3) * (1 - Math.abs(u) * 0.45);
             dotter.push([CB / 2 + u * (bred - 16), 5 + rad * 0.5 + v * (hoy - 18), rad, r() * 9]);
         }

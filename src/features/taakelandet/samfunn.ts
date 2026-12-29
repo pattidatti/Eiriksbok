@@ -1,5 +1,6 @@
 // Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen, oppdragene og kartet.
 
+import { naboene } from './regler/naboer';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { BYRADIUS, LAND, STED, gulv, type Land } from './regler/kart';
@@ -79,7 +80,9 @@ export class Samfunn {
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {
-        const andre = this.s.nett ? [...this.s.nett.teiger.values()] : [];
+        const andre: Teig[] = this.s.nett
+            ? [...naboene(), ...this.s.nett.teiger.values()]
+            : naboene();
         return this.s.sp.teig ? [this.s.sp.teig, ...andre] : andre;
     }
     get soner(): Sone[] {
@@ -432,7 +435,17 @@ export class Samfunn {
             for (let a = 0; a < 6.28; a += 9 / d) {
                 const X = Math.round(x + Math.sin(a) * d),
                     Z = Math.round(z + Math.cos(a) * d);
-                if (Math.hypot(X, Z) < BYRADIUS + 16 || hvorforIkke(X, Z, this.alleTeiger))
+                if (Math.hypot(X, Z) < BYRADIUS + 16) continue;
+                // Litt plass til alle kanter, så du treffer selv om du ikke går helt fram til pila.
+                if (
+                    [
+                        [0, 0],
+                        [3, 0],
+                        [-3, 0],
+                        [0, 3],
+                        [0, -3],
+                    ].some(([u, v]) => hvorforIkke(X + u, Z + v, this.alleTeiger))
+                )
                     continue;
                 this.letesist.p = { x: X, z: Z };
                 break;
@@ -466,7 +479,9 @@ export class Samfunn {
             { hoyder, natur } = this.s,
             ting = this.teiger.vis(this.alleTeiger, x, z),
             hus = this.klosser.vis(
-                this.teiger.naere.filter((t) => Math.hypot(t.x - x, t.z - z) < 340)
+                this.teiger.naere.filter((t) => Math.hypot(t.x - x, t.z - z) < 460),
+                x,
+                z
             );
         if (!ting && !hus) return false;
         const her = new Set<string>();
@@ -493,6 +508,8 @@ export class Samfunn {
                 natur.rydd(p.x, p.z, 2);
             }
             this.gulvene.set(navn, { t, r: gulvene });
+            // Fri vei fram til porten.
+            if ('fast' in t) natur.rydd(t.x, t.z + TEIGSIDE / 2 + 6, 7);
             natur.glemGress(t.x, t.z, TEIGSIDE);
         }
         for (const n of this.gulvene.keys())
