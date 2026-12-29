@@ -533,6 +533,7 @@ export class By {
         for (const { rolle, x, z } of this.arbeid) {
             const benk = rolle && HOS[rolle];
             if (benk) this.soner.push({ slag: 'benk', benk, x, z, r: 1.7 });
+            else if (rolle === 'tomt') this.soner.push({ slag: 'tomt', x, z, r: 1.7 });
         }
 
         /* ---------- øvingsplassen til vaktene ---------- */
