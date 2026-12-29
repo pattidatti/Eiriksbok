@@ -10,7 +10,7 @@ import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
-import { LYSENE, gjor } from './regler/spiller';
+import { LYSENE, gjor, naaMaal } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
@@ -82,7 +82,9 @@ export class Dagen {
             g = s.sp.gjort,
             j = s.jeg,
             d = Math.hypot(j.x, j.z);
-        if (g.mottatt || !g.landet || s.hule || this.vert || d > BYRADIUS + 85) return;
+        if (g.mottatt || !g.landet || s.hule || this.vert) return;
+        // Hula først: haugen som snorker, ligger på veien. Går eleven forbi den, er Embla ved porten likevel.
+        if (d > BYRADIUS + (naaMaal(s.sp)?.id === 'trollhule' ? 16 : 85)) return;
         if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
         const p = porten(s);
         s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
