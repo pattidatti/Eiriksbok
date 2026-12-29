@@ -373,6 +373,13 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float kast = sin(tidU * 1.4 + rot.x * .11 + rot.y * .07) + .5 * sin(tidU * 3.1 + rot.x * .5 + rot.y * .37);
  transformed.x += svai * kast; transformed.z += svai * kast * .6;
  ${
+     slag === 'lov'
+         ? `#ifdef GRESSUT
+ transformed *= smoothstep(GRESSUT, GRESSUT * .75, length(rot - cameraPosition.xz));
+ #endif`
+         : ''
+ }
+ ${
      slag === 'smaa'
          ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz));
  transformed.xz += max(0., transformed.y) * .09 * vindU * vec2(kast, kast * .7);
@@ -467,6 +474,9 @@ const KORT = `vec4 mvPosition = vec4(transformed, 1.);
  float kortS = 1.;
  #ifdef USE_INSTANCING
  mvPosition = instanceMatrix * mvPosition; kortS = length(instanceMatrix[1].xyz);
+ #ifdef GRESSUT
+ kortS *= smoothstep(GRESSUT, GRESSUT * .75, length(instanceMatrix[3].xz - cameraPosition.xz));
+ #endif
  #endif
  mvPosition = modelViewMatrix * mvPosition;
  mvPosition.xy += kort * kortS * (1. + .045 * sin(tidU * 2.6 + position.x * 5. + position.y * 3. + position.z * 4.) * vindU);

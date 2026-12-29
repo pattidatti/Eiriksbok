@@ -37,6 +37,7 @@ const V1 = { d: 0, h: 0, bred: 0 },
     P = new T.Vector3(),
     S = new T.Vector3(),
     OPP = new T.Vector3(0, 1, 0),
+    HOYRE = new T.Vector3(1, 0, 0),
     N = new T.Vector3();
 
 type Modell = {
@@ -431,7 +432,7 @@ export class Natur {
             this.blomst.m.receiveShadow =
                 true;
         const ss = rekkevidde(stoff({ side: T.DoubleSide }, 'smaa'), ut),
-            sb = bladstoff(hoy);
+            sb = rekkevidde(bladstoff(hoy), ut);
         this.stoffer.push(gs, ss, sb);
         this.smaa = Object.fromEntries(
             SMAA.map((k) => {
@@ -439,11 +440,11 @@ export class Natur {
                     til,
                     k === 'busk'
                         ? mod.busk(1)
-                        : k === 'bregne' || k === 'taakebregne'
+                        : k === 'bregne' || k === 'taakebregne' || k === 'ranke'
                           ? mod[k](hoy)
                           : mod[k](),
                     k === 'stokk' ? 60 : k === 'bregne' ? 340 : 500,
-                    k === 'busk' ? sb : ss,
+                    k === 'busk' || k === 'ranke' ? sb : ss,
                     false
                 );
                 m.m.receiveShadow = true;
@@ -646,8 +647,10 @@ export class Natur {
             w = new Float32Array(6);
         const X0 = i * GRUTE,
             Z0 = j * GRUTE,
-            lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number) => {
-                M.compose(P.set(x, y, z), Q.setFromAxisAngle(OPP, a), S.setScalar(s));
+            lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number, lut = 0) => {
+                Q.setFromAxisAngle(OPP, a);
+                if (lut) Q.multiply(Q2.setFromAxisAngle(HOYRE, lut));
+                M.compose(P.set(x, y, z), Q, S.setScalar(s));
                 (smaa[k] ??= []).push(...M.elements);
             };
         // Høyden i et lite rutenett først. Da slipper hvert strå å regne den ut selv.
@@ -697,16 +700,16 @@ export class Natur {
                 ar = rutetall(k, j, i + 5) * 6.283,
                 eng = stoy(x / 21, z / 21),
                 y = bakke(x, z);
-            // Ranker henger utfor stupene.
+            // Ranker henger utfor stupene, i tepper med bart berg imellom. De følger hellingen på veggen.
             if (
                 k > 45 &&
-                k < (hoyKvalitet ? 190 : 110) &&
-                br > 2.2 &&
+                k < (hoyKvalitet ? 300 : 190) &&
+                br > 1.6 &&
                 h > 2 &&
                 w[3] + w[4] < 0.35 &&
-                eng > -0.4
+                stoy(x / 11 + 60, z / 11) + stoy(h / 7, x / 40) * 0.35 > 0.12
             )
-                lite('ranke', x, y + 0.1, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
+                lite('ranke', x, y, z, 0.8 + tilf * 0.8, Math.atan2(-gx, -gz), -Math.atan(1 / br));
             // Småvekster: hver landsdel har sine egne.
             if (k < 46 && br < 0.85 && !iBy) {
                 const st = 0.75 + tilf * 0.6;
@@ -731,7 +734,12 @@ export class Natur {
                     else if (k < 14 && eng > 0) lite('kveke', x, y, z, st, ar);
                 } else if (w[3] > 0.4) {
                     if (k < 30 && h < 170 && eng > -0.2) lite('lyng', x, y, z, st * 1.2, ar);
-                    else if (k < 36) lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
+                    else if (h > 205) {
+                        // Oppe i snøen stikker steinen bare fram noen få steder.
+                        if (k > 29 && k < 36 && stoy(x / 14, z / 14 + 9) > 0.24)
+                            lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
+                    } else if (k > 29 && k < 34 && stoy(x / 19, z / 19 + 9) > -0.1)
+                        lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
                 } else {
                     if (k < 2) lite('smaastein', x, y - br * 0.45, z, st, ar);
                     else if (k < 12 && eng < -0.25) lite('bregne', x, y, z, st * 0.9, ar);
