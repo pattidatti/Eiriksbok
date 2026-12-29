@@ -1,8 +1,9 @@
-// Formene til alt i samlingen, i tre utgaver: fin, grov og enkel. Ingenting her trenger skjermen,
+// Formene til alt i samlingen, i fire utgaver: fin, grov, enkel og minst. Ingenting her trenger skjermen,
 // så de bygges i en egen tråd mens spillet går.
 
 import * as T from 'three';
 import { BLANK, GLOR, STJERNE, TYNT, type Bygg } from './bygg';
+import { figurdeler, trykt, type Figurdel, type Hatthaar } from './folkdeler';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
 import { RUSTDELER, RUSTFLEST, RUSTSLAKK } from './rustning';
@@ -25,10 +26,12 @@ const DELER = {
 const FAA: Partial<Record<string, number>> = { ...RUSTFLEST, ...VAAPENFLEST, ...SEKKFLEST };
 /** Deler som finnes i venstre utgave: samme form, sett i speil. */
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
-export type Stasdel = keyof typeof DELER | keyof typeof SPEILET;
+/** Kroppen og håret til dem du ikke står helt inntil. Fin utgave av dem finnes i figur.ts. */
+export type Folkedel = `folk:${Figurdel | Hatthaar}`;
+export type Stasdel = keyof typeof DELER | keyof typeof SPEILET | Folkedel;
 export const STASDELER = [...Object.keys(DELER), ...Object.keys(SPEILET)] as Stasdel[];
 /** 0 er den fine, 1 den grove. 2 er den enkle: bare form og farge, til dem langt unna og til skyggen.
- * 3 er den minste, og brukes bare på Enkel. */
+ * 3 er den minste. */
 export type Utgave = 0 | 1 | 2 | 3;
 
 const speile = (g: T.BufferGeometry) => {
@@ -57,6 +60,19 @@ const FLEST = 190,
     /** Det samme på Enkel, når mange står sammen. */
     MINST = 58,
     MINSTVINGE = 104;
+/** Trekanter i kroppen og i håret: først til figurer rundt 100 piksler høye, så til dem under 60. */
+const FOLK: Partial<Record<string, [enkel: number, minst: number]>> = {
+    laar: [18, 10],
+    legg: [34, 14],
+    overarm: [18, 10],
+    underarm: [24, 10],
+    haand: [14, 6],
+    kropp: [96, 42],
+    hode: [130, 48],
+    oyne: [44, 8],
+    fjern: [78, 60],
+    haar: [120, 46],
+};
 /**
  * Den enkle utgaven: hjørner som ligger tett, slås sammen til ett, og fargene blandes slik øyet
  * uansett gjør på den avstanden. Rutene vokser til det er få nok trekanter igjen.
@@ -223,7 +239,16 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
         spart = ferdige.get(id);
     if (spart) return spart;
     let g: T.BufferGeometry;
-    if (k in SPEILET) g = speile(stasform(SPEILET[k as keyof typeof SPEILET], u));
+    if (k.startsWith('folk:')) {
+        const under = k.endsWith('H'),
+            navn = k.slice(5, under ? -1 : undefined) as Figurdel;
+        if (u > 1) g = forenkle(stasform(k, 1), (FOLK[navn] ?? FOLK.haar!)[u - 2]);
+        else {
+            const h = figurdeler(u === 1)[navn];
+            g = under ? trykt(h) : h.clone();
+        }
+        g = duken(k, g);
+    } else if (k in SPEILET) g = speile(stasform(SPEILET[k as keyof typeof SPEILET], u));
     else if (u > 1) {
         const [ting, vinge] = u === 2 ? [FLEST, VINGE] : [MINST, MINSTVINGE],
             faa = FAA[k];

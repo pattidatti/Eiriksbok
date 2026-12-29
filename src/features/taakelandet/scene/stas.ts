@@ -142,8 +142,7 @@ export const deleneTil = (q: { id: string; spor: string }) => {
     blyant.utstilt(q, 0, 0, 0, 0, 1, 0);
     return [...ut];
 };
-/** Den minste utgaven brukes bare på Enkel. */
-const UTGAVER = (): Utgave[] => (kvalitet.hoy ? [0, 1, 2] : [0, 1, 2, 3]);
+const UTGAVER: Utgave[] = [0, 1, 2, 3];
 /** Ber om at en ting bygges ferdig nå, så den er klar når den skal vises. Svarer med om den er det. */
 export const gjorKlar = (q: { id: string; spor: string }, utgaver: Utgave[] = [0, 1, 2]) => {
     let klar = true;
@@ -202,6 +201,8 @@ type Innmat = {
     _initColorsTexture(): void;
 };
 type Utsnitt = { start: number; count: number };
+/** Det som ikke kaster skygge, har likevel en plass i rekka. */
+const INGEN: Utsnitt = { start: 0, count: 0 };
 
 export class Stas {
     private m: T.BatchedMesh;
@@ -270,11 +271,14 @@ export class Stas {
         if (start) this.brukt += performance.now() - start;
         return i;
     }
+    /** Er denne formen klar til å tegnes? Er den ikke det, blir den bestilt. */
+    har(k: Stasdel, u: Utgave) {
+        return this.hent(k, u) >= 0;
+    }
     /** Bygger alt en ting er laget av, litt i hvert bilde. Svarer med om den er klar til å vises. */
     forbered(q: { id: string; spor: string }) {
         let klar = true;
-        for (const k of deleneTil(q))
-            for (const u of UTGAVER()) klar = this.hent(k, u) >= 0 && klar;
+        for (const k of deleneTil(q)) for (const u of UTGAVER) klar = this.hent(k, u) >= 0 && klar;
         return klar;
     }
     private leggInn(g: T.BufferGeometry) {
@@ -306,17 +310,18 @@ export class Stas {
             this.leggInn(g);
         }
     }
-    legg(k: Stasdel, m: T.Matrix4, u: Utgave = 0, farge = HVIT) {
+    legg(k: Stasdel, m: T.Matrix4, u: Utgave = 0, farge = HVIT, skygge = true) {
         if (this.n >= MAKS) return;
         // Er den rette ikke klar, viser vi den nærmeste vi har. Da mangler hatten aldri lenge.
         let g = this.hent(k, u);
         for (const r of [1, 2, 0, 3] as const)
             if (g < 0 && r !== u) g = this.nr.get(formnavn(k, r)) ?? -1;
         if (g < 0) return;
-        const s = this.m.castShadow && !this.straks ? this.hent(k, 2) : g,
-            i = this.n++;
+        const i = this.n++;
         this.vis[i] = this.utsnitt.get(g)!;
-        this.skygge[i] = this.utsnitt.get(s < 0 ? g : s)!;
+        // En rute i skyggen er flere centimeter, så den får alltid den minste formen.
+        const s = skygge && this.m.castShadow && !this.straks ? this.hent(k, 3) : g;
+        this.skygge[i] = skygge ? this.utsnitt.get(s < 0 ? g : s)! : INGEN;
         this.m.setMatrixAt(i, m);
         this.m.setColorAt(i, farge);
     }

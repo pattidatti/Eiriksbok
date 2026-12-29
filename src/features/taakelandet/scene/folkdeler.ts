@@ -949,6 +949,53 @@ const SKYGGE: Partial<Record<Figurdel, number>> = {
     fjern: 0.25,
 };
 const ferdige: (Record<Figurdel, T.BufferGeometry> | undefined)[] = [];
+/** Håret slik det blir under en hatt: alt som stikker opp, er trykket flatt. */
+export const trykt = (g: T.BufferGeometry) => {
+    const ut = g.clone(),
+        p = ut.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i),
+            y = p.getY(i) - 0.29,
+            z = p.getZ(i) + 0.01,
+            l = Math.hypot(x, y, z),
+            // Bak sitter hatten lenger ned enn foran.
+            m = l > 0.288 && y > 0.05 + z * 0.22 ? 0.288 / l : 1;
+        // En hestehale er bundet lavt i nakken når noe sitter på hodet.
+        if (l > 0.31 && z < -0.2 && Math.abs(x) < 0.13)
+            p.setXYZ(i, x * 0.85, 0.02 + (y - 0.2) * 0.62, z * 0.8 + 0.04);
+        else p.setXYZ(i, x * m, 0.29 + y * m, z * m - 0.01);
+    }
+    return ut;
+};
+export const HAAR = ['kort', 'skjegg', 'fletter', 'hale', 'krolle', 'lue'] as const;
+export type Haar = (typeof HAAR)[number];
+/** Håret, og det samme håret under en hatt. */
+export type Hatthaar = `${Haar}H`;
+/** Halve øyet ligger inne i hodet. Trekantene som vender innover der, trengs ikke. */
+const utenBakside = (g: T.BufferGeometry) => {
+    const p = g.attributes.position,
+        n = g.attributes.normal,
+        med: number[] = [];
+    for (let i = 0; i < p.count; i += 3) {
+        const x = p.getX(i) + p.getX(i + 1) + p.getX(i + 2),
+            inn = [0, 1, 2].reduce(
+                (a, q) => a + n.getZ(i + q) * 0.95 + n.getX(i + q) * Math.sign(x) * 0.32,
+                0
+            );
+        if (inn > -0.45) med.push(i, i + 1, i + 2);
+    }
+    const ut = new T.BufferGeometry();
+    for (const k in g.attributes) {
+        const a = g.attributes[k],
+            l = new Float32Array(med.length * a.itemSize);
+        med.forEach((i, nr) => {
+            for (let q = 0; q < a.itemSize; q++)
+                l[nr * a.itemSize + q] = a.array[i * a.itemSize + q];
+        });
+        ut.setAttribute(k, new T.BufferAttribute(l, a.itemSize));
+    }
+    return ut;
+};
 /** En ekstra glatt utgave av én del, til bildene i vinduene. */
 export const glattdel = (k: Figurdel) => {
     fro(41);
@@ -964,5 +1011,6 @@ export const figurdeler = (grov = false) => {
         Object.entries(DELER).map(([k, f]) => [k, f().geo(SKYGGE[k as Figurdel] ?? 0.12)])
     ) as Record<Figurdel, T.BufferGeometry>;
     GROV.paa = false;
+    d.oyne = utenBakside(d.oyne);
     return (ferdige[nr] = d);
 };

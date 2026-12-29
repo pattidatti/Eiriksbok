@@ -395,7 +395,7 @@ export class Spill {
         this.folk.selv = this.jeg;
         if (!hoy) {
             this.folk.langt = 19;
-            this.folk.fint = 0;
+            this.folk.enkel = true;
             syn.minst = 0.005;
         }
         Klynge.skarphet = hoy ? 1 : 0.5;
@@ -695,7 +695,7 @@ export class Spill {
         await f.resten([
             ...huleprover(),
             prove(dyrestoff()),
-            ...this.folk.prover().map((m) => prove(m)),
+            ...this.folk.prover(),
             ...this.villmark.kjemper.prover(),
             prove(stoff({}, 'mobel')),
             prove(stoff({ transparent: true, depthWrite: false })),
@@ -3148,6 +3148,8 @@ export class Spill {
         } else this.hule.scene.steg(dt, j.x, j.z);
         this.oye.settPaa(this.kamera.bakDeg && !this.kongesal.opptatt && this.nede <= 0);
         this.oye.legg(j.x, j.y + j.hopp + 1.5, j.z, c);
+        this.folk.skjerm =
+            this.tegner.domElement.height / 2 / Math.tan((this.kamera.c.fov * Math.PI) / 360);
         this.folk.tom();
         this.folk.tegn(j);
         this.folk.ramme(this.blikk.sikt.dekket);

@@ -7,9 +7,19 @@ import type { Utstyr } from '../regler/ting';
 import { lesPaa } from '../regler/skatter';
 import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utseende';
 import { felles, folkestoff, omrisstoff, kvalitet } from './bygg';
-import { figurdeler, glattdel, type Figurdel } from './folkdeler';
+import {
+    HAAR as FRISYRENE,
+    figurdeler,
+    glattdel,
+    trykt,
+    type Figurdel,
+    type Haar,
+    type Hatthaar,
+} from './folkdeler';
 import { GLATT } from './former';
+import { prove } from './forhaand';
 import { ETTER_OYET } from './frisikt';
+import { Mengde, bestillMengden, mengdestoffer, type Niva } from './mengde';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
 import {
     KAPPEDEL,
@@ -23,6 +33,7 @@ import {
     type Staspaa,
     type Utgave,
 } from './stas';
+import { stasform } from './stasdeler';
 import { synes } from './syn';
 import {
     Utrustning,
@@ -39,20 +50,17 @@ const MAKS = 120,
     OYNE = 17,
     /** Så langt unna ser du hva folk har på seg fra samlingen. */
     STASEN = 90,
-    /** Så nær tegnes det fra samlingen med alle detaljer. Du er selv 7,4 meter fra kameraet. */
-    STASFINT = 8.5,
-    /** Lenger unna enn dette holder det med form og farge. */
-    STASGROVT = 12,
-    /** Så mange tegnes med alle detaljer samtidig, og så mange til litt enklere. */
-    FINE = 7,
-    /** Rustningene har mange deler. Bare du og de aller nærmeste får dem helt fine. */
-    RUSTFINE = 3,
-    RUSTGROVE = 9,
-    GROVE = 14,
-    /** På Enkel: så mange er litt enklere, og så mange er enkle. Resten får den minste utgaven. */
-    LITEGROVE = 2,
-    LITEENKLE = 5;
-export type Haar = 'skjegg' | 'fletter' | 'kort' | 'lue' | 'hale' | 'krolle';
+    /** Så høy må en figur være i bildet, i piksler, for å få alle detaljene, den grove formen og den enkle.
+     * Blir den lavere, får den den minste. Du er selv rundt 170 høy på en Chromebook. */
+    PIKSLER = [165, 104, 62],
+    /** Og så mange får dem på en gang, med deg selv. Da koster en hel klasse nesten like mye som noen få. */
+    MANGE = [3, 6, 16],
+    /** Det samme på Enkel. Der får ingen alle detaljene. */
+    LITEMANGE = [0, 3, 10],
+    /** Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa. */
+    SLARK = 1.07,
+    /** Rustningene har mange deler. Så stor må du være for å få dem helt fine. */
+    RUSTFIN = 260;
 export type Utseende = {
     kjole: string;
     bukse: string;
@@ -140,7 +148,7 @@ export type Figur = {
         /** 0-1: skjoldet på vei fra ryggen til armen. */
         skjold: number;
         /** Hvor fint det figuren har på seg, ble tegnet sist. */
-        utgave: Utgave;
+        niva: 0 | Niva;
         /** Der følget er, veien det ser, og hvor langt det har kommet. */
         fx: number;
         fy: number;
@@ -266,7 +274,7 @@ export const nyFigur = (u: Utseende): Figur => ({
         lande: 0,
         ut: 0,
         skjold: 0,
-        utgave: 0,
+        niva: 0,
         fx: 1e6,
         fy: 0,
         fz: 0,
@@ -1067,7 +1075,8 @@ const syssel = (f: Figur, t: number, u: number) => {
         );
 };
 
-const HVIT = new T.Color(3.2, 3.2, 3.2),
+const HAARET = new Set<string>(FRISYRENE.flatMap((k) => [k, `${k}H`])),
+    HVIT = new T.Color(3.2, 3.2, 3.2),
     EN = new T.Color(1, 1, 1),
     rot = new T.Matrix4(),
     bryst = new T.Matrix4(),
@@ -1101,26 +1110,6 @@ const SKYGGE: Figurdel[] = [
 ];
 const LITE_SKYGGE: Figurdel[] = ['kropp', 'hode', 'laar', 'vinge', 'fjern'];
 
-/** Håret slik det blir under en hatt: alt som stikker opp, er trykket flatt. */
-type Hatthaar = `${Haar}H`;
-const trykt = (g: T.BufferGeometry) => {
-    const ut = g.clone(),
-        p = ut.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i),
-            y = p.getY(i) - 0.29,
-            z = p.getZ(i) + 0.01,
-            l = Math.hypot(x, y, z),
-            // Bak sitter hatten lenger ned enn foran.
-            m = l > 0.288 && y > 0.05 + z * 0.22 ? 0.288 / l : 1;
-        // En hestehale er bundet lavt i nakken når noe sitter på hodet.
-        if (l > 0.31 && z < -0.2 && Math.abs(x) < 0.13)
-            p.setXYZ(i, x * 0.85, 0.02 + (y - 0.2) * 0.62, z * 0.8 + 0.04);
-        else p.setXYZ(i, x * m, 0.29 + y * m, z * m - 0.01);
-    }
-    return ut;
-};
-
 /** Legger den grove formen etter den fine i samme buffer, så skyggen kan tegne den i stedet. */
 const medSkygge = (fin: T.BufferGeometry, grov: T.BufferGeometry) => {
     const g = new T.BufferGeometry(),
@@ -1149,23 +1138,25 @@ export class Folk {
     skjul: ((f: Figur) => boolean) | null = null;
     /** Får vite om hver figur som er i bildet. Navnene over hodet bruker det. */
     vist: ((f: Figur) => void) | null = null;
-    private stasgrov: Utgave = 0;
-    private rustgrov: Utgave = 0;
+    /** Hvor enkel figuren som tegnes nå, er: 0 har alle detaljene, og 3 er den minste. */
+    private niva: 0 | Niva = 0;
+    private rust: Utgave = 0;
+    /** Kroppen ligger i mengden, sammen med alle de andre på samme nivå. */
+    private iMengden = false;
+    private mengde: Mengde | null = null;
     /** Hvor langt unna alle i forrige bilde var, og hvor langt ut de nærmeste av dem står. */
     private avstand: number[] = [];
-    private fineste = Infinity;
-    private rustfineste = Infinity;
-    private rustgroveste = Infinity;
-    private groveste = Infinity;
-    private enkleste = Infinity;
+    private lengst = [Infinity, Infinity, Infinity];
+    /** Hvor mange piksler en meter er, en meter unna kameraet. */
+    skjerm = 740;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Eleven selv: alltid med alle detaljer, også når kameraet trekker seg unna mens du flyr. */
     selv: Figur | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
     langt = 27;
-    /** Så nær må de være for å få de fineste delene. 0 gir grove til alle. */
-    fint = 11;
+    /** På Enkel får ingen de fineste delene. */
+    enkel = false;
     /** Klærne og tingene til dem som har en jobb. */
     private roller: Partial<Record<string, T.InstancedMesh>> = {};
     /** Former med både det som synes og skyggen. De hører bare til denne flokken. */
@@ -1181,6 +1172,7 @@ export class Folk {
         this.til = til;
         this.glatt = glatt;
         this.stas = new Stas(til, straks);
+        if (!straks) bestillMengden();
         this.utrustning = new Utrustning(til, this.stas);
     }
     private form<X>(vanlig: () => X, fin: () => X) {
@@ -1196,14 +1188,18 @@ export class Folk {
             under = k.endsWith('H'),
             del = (under ? k.slice(0, -1) : k) as Figurdel,
             g = this.form(
-                () => figurdeler(this.naa === 1)[del],
+                // På lang avstand er alle en liten, enkel form.
+                () => (k === 'fjern' ? stasform('folk:fjern', 2) : figurdeler(this.naa === 1)[del]),
                 () => glattdel(del)
             ),
             skygge = (kvalitet.hoy ? SKYGGE : LITE_SKYGGE).includes(del),
-            // De som står nær, kaster den samme skyggen som de grove. Ingen ser forskjell på den.
+            // Skyggen er mye grovere enn bildet, så den tegnes av en form med få trekanter.
             par =
-                skygge && !under && !this.naa && !this.glatt
-                    ? medSkygge(g, figurdeler(true)[del])
+                skygge && !under && !this.glatt && k !== 'fjern'
+                    ? medSkygge(
+                          g,
+                          kvalitet.niva > 1 ? figurdeler(true)[del] : stasform(`folk:${del}`, 2)
+                      )
                     : null,
             n = new T.InstancedMesh(
                 par?.g ?? (under ? trykt(g) : g),
@@ -1229,7 +1225,10 @@ export class Folk {
     private omriss = omrisstoff(this.tykk);
     private rammer = new Map<T.InstancedMesh, T.InstancedMesh>();
     /** Det skjermkortet må kunne før noen trenger omrisset. */
-    prover = () => [this.omriss];
+    prover = () => {
+        const [m, skygge] = mengdestoffer();
+        return [prove(this.omriss), prove(m, false, skygge)];
+    };
     /** Et lyst omriss rundt den som nettopp ble tegnet, hvis hen var den første. `styrke` er 0-1. */
     ramme(styrke: number) {
         for (const r of this.rammer.values()) r.visible = false;
@@ -1309,6 +1308,12 @@ export class Folk {
         return ut;
     }
     private sett(k: Figurdel | Hatthaar, m: T.Matrix4, c: T.Color) {
+        if (this.iMengden && this.mengde!.har(k)) return this.mengde!.legg(k, m, c);
+        // Under en hatt ser du bare kanten av håret, så der holder det alltid med den grove formen.
+        if (HAARET.has(k) && (this.iMengden || (this.rust === 1 && k.endsWith('H')))) {
+            const id = `folk:${k}` as const;
+            if (this.stas.har(id, this.rust)) return this.stas.legg(id, m, this.rust, c, false);
+        }
         const n = this.sett_[this.naa][k] ?? this.lag(k);
         if (n.count >= n.instanceMatrix.count) return;
         m.toArray(n.instanceMatrix.array, n.count * 16);
@@ -1319,18 +1324,17 @@ export class Folk {
         for (const n of this.alle()) n.count = 0;
         this.stas.tom();
         this.utrustning.tom();
+        this.mengde?.tom();
     }
     ferdig() {
         this.stas.ferdig();
+        this.mengde?.ferdig();
         this.utrustning.ferdig(felles.tid.value);
         // Står en hel klasse tett, er det bare de nærmeste som får alle detaljene.
-        const l = this.avstand.sort((a, b) => a - b),
-            grense = (n: number) => (l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity);
-        this.fineste = grense(FINE);
-        this.rustfineste = grense(RUSTFINE);
-        this.rustgroveste = grense(RUSTGROVE);
-        this.groveste = grense(this.fint ? GROVE : LITEGROVE);
-        this.enkleste = this.fint ? Infinity : grense(LITEENKLE);
+        const l = this.avstand.sort((a, b) => a - b);
+        this.lengst = (this.enkel ? LITEMANGE : MANGE).map((n) =>
+            !n ? 0 : l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity
+        );
         l.length = 0;
         for (const n of this.alle()) {
             n.visible = n.count > 0;
@@ -1342,6 +1346,30 @@ export class Folk {
             n.instanceColor!.addUpdateRange(0, n.count * 3);
             n.instanceColor!.needsUpdate = true;
         }
+    }
+    /** Hvor enkel kan figuren være uten at det synes? Det kommer an på hvor stor den er i bildet. */
+    private velg(f: Figur, d: number) {
+        const hoy = (1.75 * f.stor * this.skjerm) / Math.max(d, 0.5),
+            for_ = f.m.niva;
+        let n = 0;
+        while (
+            n < 3 &&
+            (hoy * (for_ <= n ? SLARK : 1) < PIKSLER[n] ||
+                d > this.lengst[n] * (for_ <= n ? SLARK : 1))
+        )
+            n++;
+        const selv = f === this.selv;
+        if (selv) n = this.enkel ? 1 : 0;
+        // Er det fullt, får den en enklere form.
+        this.iMengden = n > 0 && !selv;
+        if (this.iMengden) {
+            this.mengde ??= new Mengde(this.til, kvalitet.hoy);
+            while (n < 3 && !this.mengde.ny(n as Niva)) n++;
+            if (n === 3) this.iMengden = this.mengde.ny(3);
+        }
+        f.m.niva = this.niva = n as 0 | Niva;
+        this.naa = n ? 1 : 0;
+        this.rust = (n || selv || hoy > RUSTFIN ? n : 1) as Utgave;
     }
     /** Kroppen henger litt etter: den lener seg i svingen, bremser og bøyer knærne når den lander. */
     private husk(f: Figur, t: number) {
@@ -1378,43 +1406,26 @@ export class Folk {
             if (!synes(f.x, f.y + g, f.z, 1.5 * g, 3)) return;
             this.vist?.(f);
             naer = dx * dx + dz * dz < OYNE * OYNE;
-            const d = Math.hypot(dx, dz),
-                // Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa.
-                slark = f.m.utgave ? 1 : 1.06;
-            this.avstand.push(d);
-            this.naa = d < Math.min(this.fint, this.fineste) * slark ? 0 : 1;
-            this.stasgrov =
-                !this.naa && d < STASFINT * slark
-                    ? 0
-                    : d < Math.min(STASGROVT, this.groveste) * (f.m.utgave < 2 ? 1.06 : 1)
-                      ? 1
-                      : d < this.enkleste * (f.m.utgave < 3 ? 1.06 : 1)
-                        ? 2
-                        : 3;
-            this.rustgrov = Math.max(
-                this.stasgrov,
-                d > this.rustgroveste ? 2 : d > this.rustfineste ? 1 : 0
-            ) as Utgave;
-            if (f === this.selv) {
-                this.naa = this.fint ? 0 : 1;
-                this.stasgrov = this.rustgrov = this.naa ? 1 : 0;
-            }
-            f.m.utgave = this.stasgrov;
-            if (dx * dx + dz * dz > this.langt * this.langt) {
+            const d = Math.hypot(dx, dz);
+            if (d > this.langt) {
                 const bob = Math.abs(Math.sin(f.fase)) * 0.08 * f.fart;
                 lok.compose(
                     P.set(f.x, f.y + bob + f.hopp, f.z),
                     Q.setFromEuler(E.set(f.fart * 0.14 - f.ned * 1.4, f.r, 0, 'YXZ')),
                     S.setScalar(g)
                 );
+                this.iMengden = false;
+                this.naa = 1;
                 this.sett('fjern', lok, f.blink > 0 ? HVIT : f.f.kjole);
                 // Hatten, kappa og vingen er det du kjenner folk på når de er langt unna.
-                if (dx * dx + dz * dz < STASEN * STASEN) {
+                if (d < STASEN) {
                     this.fjernstas(f, t);
                     this.utrustning.fjernt(f, rot, f.f.kjole);
                 }
                 return;
             }
+            this.avstand.push(d);
+            this.velg(f, d);
         }
         stilling(f, t);
         const m = f.m,
@@ -1450,8 +1461,8 @@ export class Folk {
         );
         const y0 = -midt - Z.senk,
             // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
-            grov = this.stasgrov,
-            rust = this.rustgrov,
+            grov = this.niva,
+            rust = this.rust,
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: m.hell, fro: f.id * 1.7 };
         // Vingen først, i samme retning som kroppen, men ikke med i svaiet.
         if (m.ut > 0.02) {
@@ -1504,9 +1515,9 @@ export class Folk {
             if (utst) U.skinne(f, 'legg', B, s as 1 | -1, rust, blink);
         }
         this.legg(
-            // Brynja dekker hele kjolen. På Enkel er det bare kjolen som kaster skygge.
-            // Du selv har den på innerst, for den trengs til omrisset når noe står foran deg.
-            utst?.klaer && kvalitet.hoy && f !== this.selv ? null : 'kropp',
+            // Brynja dekker hele kjolen. Du selv har den på innerst, for den trengs til omrisset
+            // når noe står foran deg.
+            utst?.klaer && f !== this.selv ? null : 'kropp',
             rot,
             bryst,
             0,
@@ -1520,7 +1531,11 @@ export class Folk {
             1,
             egen
         );
-        if (utst?.klaer) U.bryst(f, bryst, rust, egen);
+        if (utst?.klaer) {
+            U.bryst(f, bryst, rust, egen);
+            // På Enkel er det bare kjolen som kaster skygge.
+            if (this.iMengden && !kvalitet.hoy) this.mengde!.skygge(bryst);
+        }
         this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         const hatt = f.maske ? undefined : f.stas.hatt;
         this.sett(
@@ -1701,6 +1716,7 @@ export class Folk {
         this.omriss.dispose();
         this.stas.dispose();
         this.utrustning.dispose();
+        this.mengde?.dispose();
         this.vanlig.dispose();
         this.tosidig.dispose();
     }
