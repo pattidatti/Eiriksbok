@@ -58,6 +58,8 @@ import type { Bruk, Spill } from '../spill';
 import { styrkeVed, villyd } from '../villyd';
 
 type P = { x: number; z: number; y?: number };
+/** Øya fra sør til nord. */
+const DELER: Del[] = ['sor', 'tun', 'nord'];
 const FLIS = ['#ecca98', '#d9ad73', '#ffffff'],
     GULL = ['#ffe27a', '#ffffff', '#ffb35c'],
     VANN = ['#ffffff', '#9fdcf0', '#d8f3fa'],
@@ -1136,7 +1138,27 @@ export class Oya {
         }
         return best;
     }
-    /** Der pila skal peke: det nærmeste du faktisk kan plukke, læreren slik hen står nå, eller benken. */
+    /** Der pila peker nå. Er det sund eller berg imellom, går den først til brua eller skaret. */
+    pila(navn: string): P | null {
+        const { s } = this,
+            p = this.punkt(navn),
+            her = delen(s.jeg.x, s.jeg.z),
+            der = p && delen(p.x, p.z);
+        if (!p || !this.scene || !her || !der || her === der) return p;
+        const nord = DELER.indexOf(der) > DELER.indexOf(her),
+            // Fra tunet er det brua sørover og skaret nordover.
+            bru = her === 'sor' || (her === 'tun' && !nord),
+            [naer, borte] = (
+                bru
+                    ? [paa(BRUA.u, BRUA.sor + 1), paa(BRUA.u, BRUA.nord - 1.5)]
+                    : [paa(SKAR, ryggen(SKAR) + 9), paa(SKAR, ryggen(SKAR) - 10)]
+            ).sort((a, b) => (nord ? b.z - a.z : a.z - b.z)),
+            // Er du framme ved den ene enden, eller på vei over, er det den andre som gjelder.
+            forbi = nord ? s.jeg.z < naer.z + 2.5 : s.jeg.z > naer.z - 2.5,
+            q = forbi && Math.abs(s.jeg.x - naer.x) < 4 ? borte : naer;
+        return { ...q, y: s.gulv(q.x, q.z) + 2.4 };
+    }
+    /** Det målet gjelder: det nærmeste du faktisk kan plukke, læreren slik hen står nå, eller benken. */
     punkt(navn: string): P | null {
         const { s } = this,
             fast = OYSTED[navn] ?? null,
@@ -1203,8 +1225,13 @@ export class Oya {
             }
             case 'seilet':
                 return opp(paa(SEILET.u, SEILET.v), 3);
-            case 'baat':
-                return opp(OYSTED.mast, 2.4);
+            case 'baat': {
+                // Først til foten av brygga, så ingen vasser rett ut i sjøen.
+                const u = s.jeg.x - OYA.x,
+                    v = s.jeg.z - OYA.z,
+                    ute = Math.abs(u - KAIA.u) < 2.4 && v < KAIA.fra + 1.6;
+                return opp(ute ? OYSTED.mast : paa(KAIA.u, KAIA.fra + 0.4), 2.4);
+            }
             case 'land':
                 return paa(KAIA.u, -900);
         }

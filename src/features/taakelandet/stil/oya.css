@@ -32,7 +32,9 @@
 
 /* Bølgen som tar deg når du svømmer for langt ut. Den ruller opp over skjermen og trekker seg tilbake. */
 .taake-bolge {
-    position: absolute;
+    /* Fast til skjermen. Ellers gjør den flaten bak så stor at den kan rulle. */
+    position: fixed;
+    display: none;
     inset: -14% -8% -8%;
     z-index: 3;
     visibility: hidden;
@@ -45,6 +47,7 @@
     pointer-events: none;
 }
 .taake-bolge.paa {
+    display: block;
     animation: taake-bolge 1.6s both;
 }
 @keyframes taake-bolge {

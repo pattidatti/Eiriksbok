@@ -72,7 +72,7 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     const { x, z } = s.jeg,
         [slag, navn] = sted?.split(':') ?? [],
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
-    if (slag === 'oy') return s.oya.punkt(navn);
+    if (slag === 'oy') return s.oya.pila(navn);
     if (slag === 'mester') return s.by.arbeid.find((q) => q.rolle === navn) ?? null;
     switch (sted) {
         case 'stall':
