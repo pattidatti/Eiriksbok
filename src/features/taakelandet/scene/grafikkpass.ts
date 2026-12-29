@@ -199,6 +199,9 @@ export const PAALEGG = `${DYBDE}
    float w = w2.x * w2.y / (.02 + abs(dybdeVed(u) - z) / z * 12.) + 1e-5; ao += texture2D(aoT, u).rg * w; if (aoU.w > 0.) va += texture2D(vaatT, u) * w; sum += w;
   }
   ao /= sum; va /= sum;
+  // Et strå som bare er en piksel bredt, har ingen kroker. Ellers får det svarte prikker.
+  vec2 q = skjermU.xy * 2.; float tynn = max(min(dybdeVed(vU - vec2(q.x, 0.)), dybdeVed(vU + vec2(q.x, 0.))), min(dybdeVed(vU - vec2(0., q.y)), dybdeVed(vU + vec2(0., q.y))));
+  ao = mix(ao, vec2(1.), smoothstep(1.008, 1.03, tynn / z));
   float borte = 1. - exp(-pow(z * aoU.z, 1.25)); borte = max(borte, smoothstep(160., 420., z));
   // Planter skriver i bildet hvor mye krokene får ta. Ellers blir gresset svart.
   float plante = texture2D(bildeT, vU).a;

@@ -242,10 +242,7 @@ export const felles = {
     himmelDis: { value: new T.Vector3(0.8, 0.9, 1) },
 };
 
-/**
- * Hvor mye maskinen tåler. `niva`: 0 enkel, 1 vanlig, 2 høy, 3 ultra. `hoy` er alt fra 1 og opp.
- * På nivå 0 regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes.
- */
+/** På lav kvalitet regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes. */
 export const kvalitet = { hoy: true, niva: 1 };
 // Disen: blir tettere med avstand, og varmere mot sola. Lav tåke legger seg i dalene.
 // Erstatter tåka som følger med three. Skyskyggene ligger her fordi alle materialer har denne biten.
@@ -274,7 +271,9 @@ for (const k of [
     'colorspace_fragment',
 ] as const)
     FOER[k] = T.ShaderChunk[k];
+/** Setter tilbake bitene til three. */
 export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
+/** `niva`: 0 enkel, 1 vanlig, 2 høy, 3 ultra. `kvalitet.hoy` er alt fra 1 og opp. */
 export const settKvalitet = (niva: number) => {
     slippKvalitet();
     kvalitet.niva = niva;
@@ -407,6 +406,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  ${
      slag === 'smaa'
          ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz));
+ ${kvalitet.niva > 1 ? '// Bregner rett foran linsa synker ned, i stedet for å bli prikkete.\n transformed *= smoothstep(1.2, 5.2, distance(instanceMatrix[3].xyz + vec3(0., .5, 0.), cameraPosition));' : ''}
  transformed.xz += max(0., transformed.y) * .09 * vindU * vec2(kast, kast * .7);
  vec3 dytt = instanceMatrix[3].xyz - jegU; float vik = smoothstep(1.2, .2, length(dytt.xz)) * step(abs(dytt.y), 1.6);
  transformed.y *= 1. - vik * .6;`
@@ -472,7 +472,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  ${levende ? '' : '// Golvet du står på, blir liggende.\n if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;'}
  if (ved < 4.2 && prikk > smoothstep(${levende ? '1.3, 1.9' : slag === 'mobel' ? '.3, 1.2' : '2.2, 4.2'}, ved)) discard;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${levende ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}`
+ ${levende && !(slag === 'smaa' && kvalitet.niva > 1) ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}`
                 );
         }
         if (slag === 'fast')

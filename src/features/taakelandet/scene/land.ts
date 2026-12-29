@@ -16,6 +16,7 @@ import { tjernVed } from '../regler/former';
 import { tetthet } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis, kvalitet } from './bygg';
+import { BAKKEKORN } from './grafikkbiter';
 import { storvann } from './grafikkvann';
 import { Fosser } from './foss';
 
@@ -460,6 +461,7 @@ const bakkestoff = (hoy: boolean) => {
  // Tuer og tråkk i gresset, for den som ser det ovenfra. Nær deg står stråene der selv.
  mark *= 1. + ((fin.r - .5) * .22 + (fin.g - .5) * .42 + (mid.g - .5) * .3) * tue * (1. - naert * .8);
  ujevn = fin.g * .012 * naert;
+ ${BAKKEKORN(kvalitet.niva)}
  // Berg: lag på lag i høyden, sprekker, og litt mose på det flate.
  // Overgangen mellom to retninger prikkes ut, så den ikke blir en strek.
  float hakk = (mid.r - .5) * .5 + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) * .1;

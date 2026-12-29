@@ -203,6 +203,21 @@ export const kobleStruktur = (s: Skyggelegger, styrke = 1) => {
 };
 
 /** Skriver i bildet hvor mye krokene får gjøre dette mørkere. Tynne strå og løse blader tåler lite. */
+/**
+ * Bakken helt nær deg: strå på kryss og tvers i gresset og korn i jord og sand. Setter inn i skyggeleggeren
+ * til bakken, der `mark` er fargen og `ujevn` er høyden.
+ */
+export const BAKKEKORN = (niva: number) =>
+    niva > 1
+        ? `float naerK = smoothstep(17., 4., langt);
+ if (naerK > 0.) {
+  vec2 w = vVerden.xz + (mid.gb - .5) * .5;
+  float s1 = texture2D(stoyT, vec2(w.x * .88 + w.y * .47, w.y * .3 - w.x * .16) * 1.5).b, s2 = texture2D(stoyT, vec2(w.x * .56 - w.y * .83, w.x * .28 + w.y * .19) * 1.7 + .4).b;
+  float straa = max(s1, s2 * .96), korn = texture2D(stoyT, vVerden.xz * 1.9).g;
+  mark *= mix(1., .62 + .72 * smoothstep(.3, .85, straa) + .12 * (korn - .5), naerK);
+  ujevn += (straa * .022 + korn * .004) * naerK;
+ }`
+        : '';
 export const kobleKroker = (s: Skyggelegger, mye: number) => {
     s.fragmentShader = s.fragmentShader.replace(
         '#include <dithering_fragment>',
