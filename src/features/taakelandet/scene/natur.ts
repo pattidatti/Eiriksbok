@@ -793,7 +793,7 @@ export class Natur {
                     // Glissere og grovere lenger ute, der du ikke ser forskjellen.
                     liste.push([
                         g,
-                        d < 2 ? (R < 3 ? 0.68 : 0.92) : R < 3 ? 0.45 : d < 3 ? 0.7 : 0.4,
+                        d < 2 ? (R < 3 ? 0.58 : 0.92) : R < 3 ? 0.38 : d < 3 ? 0.7 : 0.4,
                         d,
                     ]);
                 }
