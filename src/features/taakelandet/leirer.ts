@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { lyd } from './lyd';
 import { bakke, type Land } from './regler/kart';
-import { REIR, reirI, type Reir } from './regler/reir';
+import { REIR, reirI, reirvend, type Reir } from './regler/reir';
 import { gjor } from './regler/spiller';
 import { klem, lagTilfeldig } from './regler/tall';
 import type { Tingen } from './regler/ting';
@@ -130,7 +130,7 @@ export class Leirer {
                 )
                     continue;
                 const dyr = leirdyr(r.dyr),
-                    vend = ((i * 7 + k * 13) % 8) * 0.785,
+                    vend = reirvend(i, k),
                     [kx, kz] = this.ut(r, vend, ...KISTE[dyr]);
                 naere.set(id, {
                     r,
@@ -184,13 +184,20 @@ export class Leirer {
             (k) => k.t !== 'dod' && Math.hypot(k.hx - l.r.x, k.hz - l.r.z) < 14
         );
     }
-    /** Nærmeste leir med en kiste du ikke har tatt. Pila viser hit. */
+    /** Er det ingen å slåss med her? Enten er de slått, eller så er du så nær at du ville sett dem. */
+    private folketomt(l: Leir, x: number, z: number) {
+        return (
+            this.s.fiender.vakt.tom(l.r.id, this.s.naa) ||
+            (Math.hypot(l.r.x - x, l.r.z - z) < 60 && !this.vaktene(l).length)
+        );
+    }
+    /** Nærmeste leir der det bor noen. Pila viser hit når du skal jage monstre. */
     naermest(x: number, z: number) {
         let best: Leir | null = null,
             d = 1e9;
         for (const l of this.naere.values()) {
             const a = Math.hypot(l.r.x - x, l.r.z - z);
-            if (a < d && !this.ferdig(l)) {
+            if (a < d && !this.ferdig(l) && !this.folketomt(l, x, z)) {
                 d = a;
                 best = l;
             }
@@ -208,7 +215,12 @@ export class Leirer {
                     [i0 + n, j0 + a],
                 ]) {
                     const r = reirI(i, k, this.s.trykkVed(i * REIR, k * REIR));
-                    if (r && !r.gard && this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200)
+                    if (
+                        r &&
+                        !r.gard &&
+                        this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200 &&
+                        !this.s.fiender.vakt.tom(r.id, this.s.naa)
+                    )
                         return { x: r.x, z: r.z, y: bakke(r.x, r.z) + 2 };
                 }
         return null;

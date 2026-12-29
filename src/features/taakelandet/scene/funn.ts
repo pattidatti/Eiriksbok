@@ -31,6 +31,7 @@ import { Stunder } from './stunder';
 import { Toppene } from './topper';
 
 import { Smaatt } from './smaa';
+import { erTre } from './natur';
 import {
     enkelMal,
     helleform,
@@ -337,6 +338,9 @@ const BYGD = new Set<Funn['slag']>([
     'fyr',
     'trehytte',
 ]);
+/** Så høyt over bakken svever øyene. */
+const HIMMELOYHOYDE = 34,
+    SE = new T.Vector3();
 export class Funnene {
     /** Lys og bål i nærheten. Spillet henger lampene sine på dem. */
     readonly lykter: T.Vector3[] = [];
@@ -1057,7 +1061,7 @@ export class Funnene {
             a.poff += dt;
             if (harGjort(s.sp, a.f, KISTE)) a.lokk = Math.min(1, a.lokk + dt * 2.6);
             if (d > 130) continue;
-            if (d < FUNNSLAG[a.f.slag].rad + 9 && !harGjort(s.sp, a.f, SETT)) this.oppdaget(a);
+            if (!harGjort(s.sp, a.f, SETT) && this.serStedet(a, d)) this.oppdaget(a);
             this.gate(a, dt);
             if (a.mal.rom) this.rommet(a, dt, d);
             if (a.fro && this.harFro(a)) {
@@ -1070,6 +1074,44 @@ export class Funnene {
             else if (a.f.slag === 'foss' && d < 26) this.gjennomFossen(a, dt);
         }
         this.forSlag = j.slag;
+    }
+    /** Navnet på et sted kommer når du faktisk ser det: nær nok, midt i bildet, og ikke bak en ås eller en
+     * stamme. Står du oppå det, kommer navnet uansett. */
+    private serStedet(a: Aktiv, d: number) {
+        const { s } = this,
+            { rad } = FUNNSLAG[a.f.slag],
+            j = s.jeg,
+            // Øyene i lufta ligger høyt over deg. Du må nesten være der, eller se opp på dem.
+            opp = a.f.slag === 'himmeloy' ? Math.abs(a.f.y + HIMMELOYHOYDE - j.y) : 0;
+        if (d < rad + 1 && opp < 14) return true;
+        if (Math.hypot(d, opp) > klem(rad + 22, 25, 40)) return false;
+        const c = s.kamera.c,
+            hoy = opp ? a.f.y + HIMMELOYHOYDE : a.f.y + 2.4,
+            dx = a.f.x - c.position.x,
+            dz = a.f.z - c.position.z,
+            l = Math.hypot(dx, dz) || 1;
+        c.getWorldDirection(SE);
+        if ((SE.x * dx + SE.z * dz) / (l * (Math.hypot(SE.x, SE.z) || 1)) < 0.86) return false;
+        // Er det noe i veien?
+        let stammer = 0;
+        for (let u = 3; u < l - rad; u += 3) {
+            const x = c.position.x + (dx / l) * u,
+                z = c.position.z + (dz / l) * u;
+            if (bakke(x, z) > bland(c.position.y, hoy, u / l) + 0.4) return false;
+        }
+        for (const t of s.natur.naert(
+            (c.position.x + a.f.x) / 2,
+            (c.position.z + a.f.z) / 2,
+            l / 2
+        )) {
+            if (!erTre(t.slag)) continue;
+            const tx = t.x - c.position.x,
+                tz = t.z - c.position.z,
+                langs = (tx * dx + tz * dz) / l;
+            if (langs < 1 || langs > l - rad) continue;
+            if (Math.abs(tx * dz - tz * dx) / l < 1.1 && ++stammer > 1) return false;
+        }
+        return true;
     }
     private oppdaget(a: Aktiv) {
         const s = this.s,

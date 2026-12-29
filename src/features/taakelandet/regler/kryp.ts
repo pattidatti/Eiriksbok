@@ -84,6 +84,10 @@ export type Kryp = {
     vaken?: number;
     /** Dit den går når den er rolig, og hvor fort. Hendelsene styrer den med dette. */
     vei?: { x: number; z: number; fart: number } | null;
+    /** Hvor lenge den har presset mot noe uten å komme videre, sekunder igjen den går til siden, og hvilken. */
+    treg?: number;
+    unna?: number;
+    side?: number;
     /** Den er slått av noen andre enn eleven. Da får eleven ingen poeng for den. */
     avAndre?: boolean;
 };
@@ -455,6 +459,13 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         vil = a.fart * 1.15;
     }
     if (r && r.kald > 0 && k.taaler !== 'is') vil *= 0.45;
+    if (vil > 0 && (k.unna ?? 0) > 0) {
+        // Den sto fast i et hjørne. Nå går den på skrå rundt det.
+        k.unna! -= dt;
+        const v = Math.atan2(vilX, vilZ) + (k.side ?? 1) * 1.25;
+        vilX = Math.sin(v);
+        vilZ = Math.cos(v);
+    }
     const glatt =
         r && r.is > 0 && k.taaler !== 'is' ? (r.olje > 0 ? 0.6 : 1.1) : r && r.olje > 0 ? 3 : 14;
     // Små dyr som løper på is, faller lett.
@@ -470,6 +481,17 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
     }
     const p = { x: k.x + k.vx * dt, z: k.z + k.vz * dt };
     o.kolliderer(p, a.r);
+    if (vil > 0.3 && k.t !== 'slag') {
+        const kom = Math.hypot(p.x - k.x, p.z - k.z) > Math.hypot(k.vx, k.vz) * dt * 0.35;
+        k.treg = kom ? Math.max(0, (k.treg ?? 0) - dt * 2) : (k.treg ?? 0) + dt;
+        if (k.treg > 0.6) {
+            k.treg = 0;
+            k.unna = 0.9;
+            k.side = -(k.side ?? (k.id % 2 ? 1 : -1));
+            // Den som bare rusler, finner et annet sted å gå.
+            if (k.t === 'ro') k.tid = 0;
+        }
+    }
     k.x = p.x;
     k.z = p.z;
     k.fart = Math.hypot(k.vx, k.vz) / a.fart;

@@ -1,10 +1,12 @@
-// Mørket ser på deg. Langt fra veien om natta lyser det øyne mellom trærne. De slukner når du ser rett på
-// dem eller går mot dem. Et sted uler noe, og noe annet svarer. Ingen av dem gjør deg noe: det er lyden av
-// at landet er større enn deg. Det som virkelig er farlig, kommer fra hendelsene (hendelser/natta.ts).
+// Mørket ser på deg. Går du om natta uten lys i nærheten, tar natta deg oppover en trapp (TRAPP i
+// regler/regissor.ts): først lyser det øyne mellom trærne. De slukner når du ser rett på dem eller går mot
+// dem. Så hører du noe: kvister som knekker bak deg, noe som puster, ulver som svarer hverandre stadig
+// nærmere. Alt dette er bare lyder og lys. Så kommer det noe på ordentlig, fra hendelser/natta.ts.
 
 import * as T from 'three';
 import { bakke, vannflate, veiVed } from '../regler/kart';
-import { klem, vinkel } from '../regler/tall';
+import { TRAPP } from '../regler/regissor';
+import { bland, klem, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
 import { villyd } from '../villyd';
 import { felles } from './bygg';
@@ -29,21 +31,23 @@ export class Morket {
     private oyne: Par[] = [];
     private vent = 4;
     private uling = 18;
+    private bak = 3;
     private svar: { x: number; z: number; t: number; v: number } | null = null;
     constructor(s: Spill) {
         this.s = s;
     }
-    /** `fare` er hvor farlig det er her (regler/regissor.ts). `stille` når en hendelse eier øyeblikket. */
-    steg(dt: number, fare: number, stille: boolean) {
+    /** `morke` er hvor høyt opp i trappa du er, i sekunder. `stille` når en hendelse eier øyeblikket. */
+    steg(dt: number, morke: number, stille: boolean) {
         const { s } = this,
             j = s.jeg,
             natt = felles.natt.value,
             lyst = s.fiender.lys.some((b) => Math.hypot(b.x - j.x, b.z - j.z) < b.r + 4),
             ute = natt > 0.55 && !stille && Math.hypot(j.x, j.z) > 110;
         // Ved bålet ser du flere øyne enn ellers. De tør bare ikke komme nærmere.
-        const mange = ute ? (lyst ? 4 : Math.round(klem(fare - 0.45, 0, 0.5) * 9)) : 0;
+        const opp = klem((morke - TRAPP.oyne) / (TRAPP.folger - TRAPP.oyne), 0, 1),
+            mange = !ute ? 0 : lyst ? 4 : morke < TRAPP.oyne ? 0 : Math.round(1 + opp * 5);
         if ((this.vent -= dt) < 0) {
-            this.vent = 1.2 + R() * 2.4;
+            this.vent = bland(2.2, 0.8, opp) + R() * 1.6;
             if (this.oyne.length < mange) this.nytt(lyst);
         }
         for (const o of this.oyne) {
@@ -63,11 +67,19 @@ export class Morket {
             villyd(s, 'ul', this.svar.x, this.svar.z, this.svar.v, 260);
             this.svar = null;
         }
-        if (!ute || (this.uling -= dt) > 0) return;
+        // Noe går bak deg. Det stopper når du snur deg.
+        if (ute && !lyst && morke > TRAPP.lyder && (this.bak -= dt) < 0) {
+            this.bak = bland(4.5, 2, opp) + R() * 2;
+            const v = s.kamera.vend + Math.PI + (R() - 0.5) * 1.4,
+                d = bland(26, 12, opp),
+                lyd = R() < 0.62 ? 'knekk' : R() < 0.6 ? 'snufs' : 'knurr';
+            villyd(s, lyd, j.x + Math.sin(v) * d, j.z + Math.cos(v) * d, 0.55 + opp * 0.4, 45);
+        }
+        if (!ute || (this.uling -= dt * (1 + opp * 1.6)) > 0) return;
         this.uling = 26 + R() * 44;
         const v = R() * 6.28,
             w = v + 1.6 + R() * 2,
-            d = 110 - fare * 40;
+            d = bland(115, 60, opp);
         villyd(s, 'ul', j.x + Math.sin(v) * d, j.z + Math.cos(v) * d, 0.8, 260);
         this.svar = {
             x: j.x + Math.sin(w) * (d + 40),

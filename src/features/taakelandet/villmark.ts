@@ -18,7 +18,6 @@
 
 import * as T from 'three';
 import { SETT, funnRundt, harGjort } from './regler/funn';
-import { farlighet } from './regler/regissor';
 import { UTKIKKEN, bakke } from './regler/kart';
 import { lyd } from './lyd';
 import { Biter } from './scene/biter';
@@ -116,7 +115,7 @@ export class Villmark {
             this.veifolk.steg(dt);
             this.morket.steg(
                 dt,
-                farlighet(this.leder.situasjon()),
+                this.leder.morke,
                 this.leder.naa?.k.id === 'folgeren' || !this.s.sp.gjort.skjote
             );
         }

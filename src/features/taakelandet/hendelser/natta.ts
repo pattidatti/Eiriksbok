@@ -402,6 +402,6 @@ const BLEKK = '#bfe4ee',
 
 export const NATTSCENER: Record<string, Scene> = {
     folgeren: { plass: 2, langt: [24, 34], lag: folgeren },
-    lyktetog: { plass: 3, langt: [34, 46], lag: lyktetog },
-    gjenganger: { plass: 3, langt: [30, 42], lag: gjenganger },
+    lyktetog: { plass: 3, langt: [34, 46], nok: 50, lag: lyktetog },
+    gjenganger: { plass: 3, langt: [30, 42], nok: 40, lag: gjenganger },
 };

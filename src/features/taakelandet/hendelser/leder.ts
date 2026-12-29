@@ -8,7 +8,7 @@ import * as T from 'three';
 import { BYRADIUS, bakke, landsdel, veiVed, type Land } from '../regler/kart';
 import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
-import { Regissor, farlighet, type Kort, type Situasjon } from '../regler/regissor';
+import { Regissor, TRAPP, farlighet, morkere, type Kort, type Situasjon } from '../regler/regissor';
 import { KORT } from '../regler/scener';
 import { maksLiv } from '../regler/spiller';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
@@ -30,6 +30,8 @@ export type Scene = {
     plass: number;
     /** Hvor langt foran eleven den settes, fra og til. */
     langt: [number, number];
+    /** Er eleven nærmere enn dette, er den med på det. 27 meter om ingenting er sagt. */
+    nok?: number;
     lag: (r: Rom) => Spilling | null;
 };
 const SCENER: Record<string, Scene> = {
@@ -65,6 +67,10 @@ export class Leder {
     private sist = { x: 0, z: 0, r: 0 };
     private slaatt = 0;
     private apning = 0;
+    /** Sekunder ute i mørket uten lys i nærheten (TRAPP i regissor.ts). */
+    morke = 0;
+    /** Hvem natta sender. Den bytter, så du aldri er helt sikker. */
+    private nattens = 0;
 
     constructor(s: Spill, ting: Rekvisitter, kjemper: Kjemper) {
         this.s = s;
@@ -129,6 +135,8 @@ export class Leder {
             !s.fiske.fase &&
             s.nede <= 0 &&
             !s.kamera.flyr &&
+            // Reven eier øyeblikket så lenge den viser vei.
+            s.funn.dyr.rev.vis <= 0 &&
             Math.hypot(j.x, j.z) > BYRADIUS + 24 &&
             (s.kropp.modus === 'gaa' || s.kropp.over() < 14)
         );
@@ -241,6 +249,13 @@ export class Leder {
             if (this.naa) this.avslutt(true);
         }
         this.apning += dt;
+        // Mens noe skjer, står trappa stille.
+        if (!this.naa)
+            this.morke = morkere(this.morke, dt, {
+                mork: felles.natt.value > 0.6 && !!s.sp.gjort.skjote,
+                lys: this.iLys,
+                vei: veiVed(s.jeg.x, s.jeg.z).d,
+            });
         // Til den første tomta er valgt, går klokka saktere. Da er det fredelig lenger.
         if (ute) s.sp.gjort.utetid = this.utetid + (s.sp.gjort.teig ? dt : dt * 0.4);
         this.rester = this.rester.filter((r) => !r.rydd(dt));
@@ -251,6 +266,7 @@ export class Leder {
                 d = rom.naer(p.x, p.z);
             rom.tid += dt;
             rom.naermest = Math.min(rom.naermest, d);
+            if (d < (SCENER[k.id]?.nok ?? 27)) rom.sistNaer = rom.tid;
             this.sist = { x: p.x, z: p.z, r: d };
             // Overtar tjeneren monstrene midt i en scene, er den over.
             const brutt = !!k.monstre && !!s.nett?.styrt,
@@ -258,12 +274,16 @@ export class Leder {
                     d > 105 ||
                     (!k.historie &&
                         ((rom.tid > 12 && d > 68 && rom.naermest < 34) ||
-                            (rom.tid > 75 && rom.naermest > 26) ||
+                            // Eleven bryr seg ikke om det, eller er ferdig med det. Da er det plass til noe nytt.
+                            (rom.tid > 42 && rom.tid - rom.sistNaer > 28) ||
                             rom.tid > 300));
             if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
         } else {
             // Lengre mellom hendelsene så lenge eleven leter etter et sted å bo.
-            const k = this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.5, this.situasjon(), ute);
+            const q = this.situasjon(),
+                k =
+                    this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.75, q, ute) ??
+                    (ute && this.morke > TRAPP.folger ? this.natta(q) : null);
             if (k && !this.spill(k.id)) this.regissor.ikkePlass(k);
         }
         // Bålene varmer, og de små monstrene holder seg unna lyset.
@@ -274,6 +294,27 @@ export class Leder {
             s.fiender.lys.some((b) => Math.hypot(b.x - s.jeg.x, b.z - s.jeg.z) < b.r)
         )
             s.sp.liv = Math.max(s.sp.liv, Math.min(maksLiv(s.sp), s.sp.liv + dt * 5));
+    }
+    /** Du har gått lenge nok i mørket. Nå kommer det noe. */
+    private natta(q: Situasjon) {
+        const l = ['folgeren', 'jakten', 'folgeren', 'krigen'],
+            k =
+                this.regissor.krev(l[this.nattens % l.length], q, 150) ??
+                this.regissor.krev('folgeren', q, 100);
+        this.morke = k ? 0 : TRAPP.folger - 6;
+        if (k) this.nattens++;
+        return k;
+    }
+    /** Er det lys her: et bål, byen, tomta di eller et hus? */
+    get iLys() {
+        const { s } = this,
+            j = s.jeg;
+        return (
+            Math.hypot(j.x, j.z) < BYRADIUS + 34 ||
+            s.bygging.hjemme ||
+            s.himmel.iHus ||
+            s.fiender.lys.some((b) => Math.hypot(b.x - j.x, b.z - j.z) < b.r + 3)
+        );
     }
     /** Bål som ikke hører til en scene: de langs veien, og de du har tent selv. */
     faste: () => Baal[] = () => [];
