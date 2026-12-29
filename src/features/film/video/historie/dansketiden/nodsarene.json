@@ -1,0 +1,34 @@
+{
+  "film": "nodsarene",
+  "tittel": "Nødsårene: da Norge spiste bark",
+  "kilde": "/historie/dansketiden/nodsarene",
+  "varighet": 247.72,
+  "laget": "2026-12-29T19:24:18Z",
+  "utgave": "ed628c4b5812",
+  "kapitler": [
+    {
+      "navn": "Bark til mel",
+      "start": 0
+    },
+    {
+      "navn": "Veien over havet",
+      "start": 33.3
+    },
+    {
+      "navn": "Flåten som ble tatt",
+      "start": 64.6
+    },
+    {
+      "navn": "Barkebrød",
+      "start": 102.4
+    },
+    {
+      "navn": "Over havet om natta",
+      "start": 143.4
+    },
+    {
+      "navn": "Nordmennene sier nei",
+      "start": 196.2
+    }
+  ]
+}
