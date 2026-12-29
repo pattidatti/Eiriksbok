@@ -350,9 +350,9 @@ type Gressrute = {
 
 /* ---------- trærne som bilder ---------- */
 const BILDER = Math.ceil(Math.sqrt(ANTALLFOTO));
-/** Tar et bilde av hver tremodell første gang den trengs, så skogen i det fjerne er de samme trærne. */
 /** Litt tom plass øverst i hvert bilde. Ellers lekker roten av nabobildet inn som en strek over treet. */
 const LUFT = 1.05;
+/** Tar et bilde av hver tremodell første gang den trengs, så skogen i det fjerne er de samme trærne. */
 class Fotograf {
     readonly maal: T.WebGLRenderTarget;
     /** Høyden på hvert bilde i meter, og bredden, høstfargen og snøen til skyggeleggeren. */
