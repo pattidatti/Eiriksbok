@@ -214,7 +214,7 @@ const veistoff = () => {
             'varying float vSide;\n' +
             s.fragmentShader.replace(
                 '#include <color_fragment>',
-                'diffuseColor.a = smoothstep(110., 260., length(vSyn)) * smoothstep(1., .35, abs(vSide)) * .85;'
+                'float hoyt = smoothstep(14., 40., abs(vSyn.y)); diffuseColor.a = smoothstep(mix(110., 30., hoyt), mix(260., 75., hoyt), length(vSyn)) * smoothstep(1., .35, abs(vSide)) * .85;'
             );
     };
     m.customProgramCacheKey = () => 'taake-vei';
@@ -226,8 +226,9 @@ const fjerneVeier = () => {
         sd: number[] = [],
         ix: number[] = [];
     for (const v of linjene().veier) {
-        if (v.bred[0] < 2) continue;
-        const siste = v.x.length - 1;
+        // Stiene er smalere enn veiene.
+        const halv = v.bred[0] < 2 ? 4.4 : 7,
+            siste = v.x.length - 1;
         for (let i = 0; ; i = Math.min(siste, i + 3)) {
             const a = Math.max(0, i - 1),
                 b = Math.min(siste, i + 1),
@@ -236,7 +237,7 @@ const fjerneVeier = () => {
                 l = Math.hypot(dx, dz) || 1,
                 q = p.length / 3;
             for (const t of [-1, 1]) {
-                p.push(v.x[i] - (dz / l) * t * 7, v.h[i] + 0.5, v.z[i] + (dx / l) * t * 7);
+                p.push(v.x[i] - (dz / l) * t * halv, v.h[i] + 0.5, v.z[i] + (dx / l) * t * halv);
                 n.push(0, 1, 0);
                 sd.push(t);
             }
