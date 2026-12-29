@@ -350,7 +350,7 @@ export class Effekter {
             if (b.glo) {
                 // En lysende prikk som blir en strek når den er rask.
                 const v = Math.hypot(b.vx, b.vy, b.vz);
-                this.glo.legg(b.x, b.y, b.z, s * 1.25, b.c, 0.95, {
+                this.glo.legg(b.x, b.y, b.z, s * 0.8, b.c, 0.95, {
                     lang: 1 + Math.min(1.2, v * 0.1),
                     glo: 1,
                 });

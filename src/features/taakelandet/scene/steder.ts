@@ -3,12 +3,16 @@
 
 import * as T from 'three';
 import { STED, VEI, bakke, linjene } from '../regler/kart';
-import { vinkel } from '../regler/tall';
+import type { Flate } from '../regler/flater';
+import { lagTilfeldig, vinkel } from '../regler/tall';
 import type { Verden } from '../regler/verden';
-import { felles, stoff } from './bygg';
+import { felles, fro, ny, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
-import { HUSENE } from './hus';
+import { ball, stang } from './former';
+import { HUSENE, INFO, K } from './hus';
+import { Landsbyliv } from './landsbyliv';
+import { Toystoff, blafrestoff } from './toystoff';
 import type { Sone, Vegg } from './by';
 import { benkild, Ildsted } from './ild';
 import * as mod2 from './modeller2';
@@ -30,6 +34,13 @@ const LAGE: Record<string, () => T.BufferGeometry> = {
     vogn: del.vogn,
     baal: ben.baal,
     kiste: ben.kiste,
+    krakk: del.krakk,
+    kar: del.blomsterkar,
+    ved: del.vedstabel,
+    sekker: del.saltsekker,
+    hoy: del.hoy,
+    hagetre: del.hagetre(),
+    tavle: del.tavle,
     palisade: mod2.palisade,
     totem: mod2.totem,
     trolltelt: mod2.trolltelt,
@@ -95,6 +106,7 @@ export const settUt = (l: Plassering[], mat: T.Material) => {
     }
     return g;
 };
+const PIPEROYK = new T.Color('#f0ecf8');
 export const fjern = (g: T.Group | null) => {
     if (!g) return;
     g.removeFromParent();
@@ -117,62 +129,190 @@ export const veiUt = (i: number) =>
         }
         return [];
     }));
-const HUSMAL: Record<string, [number, number]> = {
-    lite: [5.4, 4.8],
-    hoyt: [5.2, 5],
-    bod: [3.2, 1.4],
-    trolltelt: [3.6, 3.6],
-    totem: [1.2, 1.2],
-    gryte: [1.6, 1.4],
-    ovn: [2.2, 2],
-    smie: [1.8, 1.4],
-    arbeidsbenk: [2.2, 1],
-    vogn: [2, 3],
-    bronn: [2.3, 2.3],
-    palisade: [4, 0.7],
-    sperring: [6, 1.1],
-    tonne: [0.9, 0.9],
-    kasse: [0.9, 0.9],
+const HUSMAL: Record<string, [number, number, number]> = {
+    bod: [3.2, 1.4, 2.6],
+    trolltelt: [3.6, 3.6, 3.4],
+    totem: [1.2, 1.2, 6],
+    gryte: [1.6, 1.4, 1.2],
+    ovn: [2.2, 2, 1.6],
+    smie: [1.8, 1.4, 2],
+    arbeidsbenk: [2.2, 1, 1.05],
+    vogn: [2, 3, 1.4],
+    bronn: [2.3, 2.3, 1],
+    palisade: [4, 0.7, 3],
+    sperring: [6, 1.1, 1.6],
+    tonne: [0.9, 0.9, 0.95],
+    kasse: [0.9, 0.9, 0.85],
+    sekker: [1.6, 1, 0.7],
+    hoy: [1.5, 1.05, 0.8],
+    ved: [2.5, 0.9, 1.35],
+    krakk: [1.9, 0.5, 0.45],
+    kar: [1.15, 1.15, 0.55],
+    hagetre: [0.6, 0.6, 1.8],
+};
+/** Hvor folk står og sitter, og hva de gjør der. */
+export type Landsbyjobb = {
+    slag: 'smed' | 'selge' | 'kokk' | 'sitte' | 'feie' | 'prate';
+    x: number;
+    z: number;
+    r: number;
 };
 type Plan = {
     ting: Plassering[];
     vegger: Vegg[];
+    /** Tak du kan gå på, og vegger du kan klatre i. */
+    flater: Flate[];
     soner: Sone[];
     lykter: T.Vector3[];
     baal: T.Vector3[];
+    piper: [number, number, number][];
+    folk: Landsbyjobb[];
+    honer: [number, number][];
+    toy: Toystoff | null;
 };
+const tomPlan = (): Plan => ({
+    ting: [],
+    vegger: [],
+    flater: [],
+    soner: [],
+    lykter: [],
+    baal: [],
+    piper: [],
+    folk: [],
+    honer: [],
+    toy: null,
+});
+/** Fargene på flagget i hver del av landet. */
+const FLAGG: Record<string, [string, string]> = {
+    dal: ['#5f9a63', '#fff4dc'],
+    skog: ['#3f7a48', '#ffcf5a'],
+    kyst: ['#3f7fa8', '#fff4dc'],
+    fjell: ['#7f8fc0', '#ffffff'],
+    ild: ['#c8503a', '#ffcf5a'],
+    taake: ['#7a5fa8', '#d9c4ea'],
+};
+const VIMPLER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63', '#fff4dc'],
+    VASK = ['#fff8ea', '#f0b8a8', '#bcd8ea', '#ffe3a0', '#cfe3bf', '#d9c4ea'];
 const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
     const s = STED[i],
-        ut: Plan = { ting: [], vegger: [], soner: [], lykter: [], baal: [] },
+        ut = tomPlan(),
         veier = veiUt(i),
-        fri = (a: number, d: number) => veier.every((v) => Math.abs(vinkel(a, v)) > d);
-    const sett = (m: string, a: number, d: number, r: number, c?: string, st = 1) => {
+        fri = (a: number, d: number) => veier.every((v) => Math.abs(vinkel(a, v)) > d),
+        r = lagTilfeldig(i * 131 + 17);
+    const settPaa = (m: string, x: number, z: number, vri: number, c?: string, st = 1) => {
+        ut.ting.push({ m, x, z, r: vri, c, s: st });
+        const h = HUSMAL[m];
+        if (h)
+            ut.vegger.push({
+                x,
+                z,
+                hl: (h[0] * st) / 2,
+                hb: (h[1] * st) / 2,
+                r: vri,
+                y1: bakke(x, z) + h[2] * st,
+            });
+    };
+    const sett = (m: string, a: number, d: number, vri: number, c?: string, st = 1) => {
         const x = s.x + Math.sin(a) * d,
             z = s.z + Math.cos(a) * d;
-        ut.ting.push({ m, x, z, r, c, s: st });
-        const h = HUSMAL[m];
-        if (h) ut.vegger.push({ x, z, hl: (h[0] * st) / 2, hb: (h[1] * st) / 2, r });
+        settPaa(m, x, z, vri, c, st);
         return [x, z];
     };
+    /** Et punkt i forhold til noe som står i x, z og er snudd `v`. */
+    const ved = (x: number, z: number, v: number, dx: number, dz: number): [number, number] => [
+        x + Math.cos(v) * dx + Math.sin(v) * dz,
+        z - Math.sin(v) * dx + Math.cos(v) * dz,
+    ];
     /* plassene det er rom for et hus, mellom veiene */
     const plasser: number[] = [];
     for (let k = 0; k < 24 && plasser.length < 6; k++) {
         const a = (k * 7 * Math.PI) / 12 + i;
         if (fri(a, 0.42) && plasser.every((p) => Math.abs(vinkel(p, a)) > 0.44)) plasser.push(a);
     }
-    const FARGER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63'],
-        antall = [0, 1, 4, 6][hus];
-    for (let k = 0; k < Math.min(antall, plasser.length); k++)
-        sett(
-            k % 3 === 2 ? 'hoyt' : 'lite',
-            plasser[k],
-            21,
-            plasser[k] + Math.PI,
-            FARGER[(k + i) % 4]
+    const FARGER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63', '#4f8a7a', '#8a5a94'],
+        LITE = ['lite', 'lite2', 'lite3'],
+        HOYT = ['hoyt', 'hoyt2', 'hoyt3'],
+        antall = Math.min([0, 1, 4, 6][hus], plasser.length),
+        gavl: [number, number, number][] = [];
+    if (!stengt || hus) ut.toy = new Toystoff();
+    for (let k = 0; k < antall; k++) {
+        const a = plasser[k],
+            navn = k % 3 === 2 ? HOYT[(k + i) % 3] : LITE[(k + i) % 3],
+            vri = a + Math.PI + (r() - 0.5) * 0.24,
+            x = s.x + Math.sin(a) * 21,
+            z = s.z + Math.cos(a) * 21,
+            y = bakke(x, z),
+            info = husmaal(navn);
+        settPaa(navn, x, z, vri, FARGER[(k + i) % 6]);
+        ut.vegger.push({ x, z, hl: info.l / 2, hb: info.b / 2, r: vri, y1: y + info.topp - 0.15 });
+        for (const f of info.flater) {
+            const [fx, fz] = ved(x, z, vri, f.x, f.z);
+            ut.flater.push({ ...f, x: fx, z: fz, r: f.r + vri, y: f.y + y });
+        }
+        for (const [lx, ly, lz] of info.lykter) {
+            const [e, f] = ved(x, z, vri, lx, lz);
+            ut.lykter.push(new T.Vector3(e, y + ly, f));
+        }
+        if (info.pipe) {
+            const [e, f] = ved(x, z, vri, info.pipe[0], info.pipe[2]);
+            ut.piper.push([e, y + info.pipe[1], f]);
+        }
+        const [gx, gz] = ved(x, z, vri, 0, info.b / 2 + 0.2);
+        gavl.push([gx, y + info.topp - 0.1, gz]);
+        const side = r() < 0.5 ? -1 : 1,
+            rot = r(),
+            hage = r(),
+            snu = r();
+        if (stengt) continue;
+        // Rot langs veggen, blomster ved døra, og en liten hage bak.
+        const vegg = ved(x, z, vri, side * (info.l / 2 + 0.85), hage - 0.5);
+        settPaa(
+            rot < 0.35 ? 'ved' : rot < 0.6 ? 'tonne' : rot < 0.8 ? 'sekker' : 'hoy',
+            ...vegg,
+            rot < 0.35 ? vri + Math.PI / 2 : vri
         );
+        settPaa('kar', ...ved(x, z, vri, -info.l * 0.36, info.b / 2 + 0.95), 0, undefined, 0.75);
+        if (k % 2 === 0)
+            settPaa(
+                'hagetre',
+                ...ved(x, z, vri, -side * 3.9, -1.5 - hage),
+                snu * 6,
+                ['#8fc060', '#f7c3d3', '#a5cf6b', '#ffe1ea'][Math.floor(snu * 4)],
+                0.95 + hage * 0.3
+            );
+        if (k % 3 === 0) {
+            // Kasser bak huset, som en trapp opp til taket.
+            const zb = -info.b / 2 - 1.05;
+            settPaa('kasse', ...ved(x, z, vri, -1.4, zb), vri + 0.1);
+            settPaa('kasse', ...ved(x, z, vri, -0.3, zb), vri - 0.1, undefined, 1.75);
+            ut.honer.push(ved(x, z, vri, side * 1.2, info.b / 2 + 2.6));
+        }
+        if (k % 3 === 1) {
+            const f = ved(x, z, vri, 0.8, info.b / 2 + 2);
+            ut.folk.push({ slag: k === 1 ? 'feie' : 'prate', x: f[0], z: f[1], r: vri });
+        }
+        // Klesvask fra hushjørnet til en stolpe.
+        if (k % 3 === 2 || (k === 0 && hus > 1)) {
+            const p0 = ved(x, z, vri, -side * (info.l / 2 + 0.1), 0.6),
+                p1 = ved(x, z, vri, -side * (info.l / 2 + 5.4), 1.4);
+            if (
+                veier.every((v) => Math.abs(vinkel(Math.atan2(p1[0] - s.x, p1[1] - s.z), v)) > 0.2)
+            ) {
+                settPaa('stang', ...p1, 0, undefined, 0.42);
+                ut.toy!.vask(
+                    [p0[0], y + 2.35, p0[1]],
+                    [p1[0], bakke(...p1) + 2.35, p1[1]],
+                    5,
+                    VASK,
+                    k + i
+                );
+            }
+        }
+    }
     if (stengt) {
         sett('totem', 0.4, 1.2, veier[0] ?? 0);
         const [bx, bz] = sett('baal', 2.6, 6, 0, undefined, 2);
+        ut.toy ??= new Toystoff();
         ut.baal.push(new Ildsted(bx, bakke(bx, bz) + 1, bz, 2, 0.75));
         for (let k = 0; k < 12; k++) {
             const a = (k / 12) * 6.283 + i;
@@ -199,6 +339,14 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
             r: 2.1,
         });
         if (m !== 'arbeidsbenk') ut.baal.push(benkild(m, x, bakke(x, z), z, a + Math.PI));
+        const v = a + Math.PI;
+        if (m === 'smie') {
+            const [e, f] = ved(x, z, v, 1.75, 1.5);
+            ut.folk.push({ slag: 'smed', x: e, z: f, r: v + Math.PI });
+        } else if (m === 'gryte') {
+            const [e, f] = ved(x, z, v, -1.3, -0.5);
+            ut.folk.push({ slag: 'kokk', x: e, z: f, r: Math.atan2(x - e, z - f) });
+        }
     };
     const [bx, bz] = sett('baal', 0, 0, 0, undefined, 1.25);
     ut.baal.push(new Ildsted(bx, bakke(bx, bz) + 0.6, bz, 1.25, 0.42));
@@ -207,6 +355,36 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
         const [x, z] = sett('lykt', v + 0.26, 15, v);
         ut.lykter.push(new T.Vector3(x, bakke(x, z) + 2.9, z));
     });
+    // Krakker rundt bålet, og et flagg som viser hvilken del av landet du er i.
+    const kr = plasser.length ? plasser : [i];
+    for (let k = 0; k < Math.min(3, 1 + hus); k++) {
+        const a = kr[k % kr.length] + (k >= kr.length ? 0.7 : 0),
+            [x, z] = sett('krakk', a, 3, a + Math.PI);
+        if (hus && k !== 1)
+            ut.folk.push({
+                slag: 'sitte',
+                x: x - Math.sin(a) * 0.05,
+                z: z - Math.cos(a) * 0.05,
+                r: a + Math.PI,
+            });
+    }
+    const fa = kr[0] + 0.3,
+        [fx, fz] = sett('stang', fa, 6.5, 0),
+        fy = bakke(fx, fz),
+        fl = FLAGG[s.land] ?? FLAGG.dal;
+    ut.vegger.push({ x: fx, z: fz, hl: 0.15, hb: 0.15, r: 0, y1: fy + 7 });
+    ut.toy!.flagg(fx, fy + 6.75, fz, 2.3, 1.35, fl[0], fl[1]);
+    if (hus)
+        gavl.slice(0, 5).forEach((g) => {
+            const l = Math.hypot(g[0] - fx, g[2] - fz);
+            ut.toy!.vimpler(
+                [fx, fy + 6.2, fz],
+                [g[0], g[1], g[2]],
+                l * 0.09,
+                Math.round(l / 0.62),
+                VIMPLER
+            );
+        });
     const mellom = (k: number) =>
         (plasser[k % Math.max(1, plasser.length)] ?? k) + (k >= plasser.length ? 0.5 : 0);
     if (hus >= 1) {
@@ -216,29 +394,72 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
     }
     if (hus >= 2) {
         benk('gryte', mellom(1), 9.5);
-        sett('bod', mellom(2), 11, mellom(2) + Math.PI, '#ffcf5a');
+        const ba = mellom(2),
+            [ox, oz] = sett('bod', ba, 11, ba + Math.PI, '#ffcf5a');
+        ut.folk.push({
+            slag: 'selge',
+            x: ox + Math.sin(ba) * 0.95,
+            z: oz + Math.cos(ba) * 0.95,
+            r: ba + Math.PI,
+        });
+        sett('tavle', fa + 0.55, 6.2, fa + 0.55 + Math.PI);
         const a = mellom(3),
             [x, z] = sett('vogn', a, 12, a + 1.2);
         ut.soner.push({ slag: 'skyss', x, z, r: 3.2 });
     }
     if (hus >= 3) {
+        sett('bronn', fa - 0.75, 7.4, fa);
         benk('ovn', mellom(4), 10.5);
         benk('smie', mellom(5), 10.5);
     }
     return ut;
 };
 
+/** Målene på et hus. Det må være bygd én gang først, og det blir det her. */
+const husmaal = (navn: string) => {
+    if (!INFO[navn]) {
+        K.fin = false;
+        HUSENE[navn]().dispose();
+        K.fin = true;
+    }
+    return INFO[navn];
+};
+/** Flaggstanga: høy, med gullkule på toppen og stein rundt foten. */
+const stang7 = () => {
+    fro(120);
+    const b = ny();
+    stang(b, [0, -0.3, 0], [0, 7, 0], 0.11, 0.06, '#8a5f3e', K.fin ? 8 : 4);
+    ball(b, 0.15, '#f3c350', 0, 7.1, 0, 0, 0, 0, 1, K.fin ? 1 : 0);
+    if (K.fin)
+        for (let k = 0; k < 6; k++)
+            b.legg(
+                new T.DodecahedronGeometry(0.24, 0),
+                k % 2 ? '#a9a2b8' : '#8f8a9e',
+                Math.sin(k * 1.05) * 0.28,
+                0.06,
+                Math.cos(k * 1.05) * 0.28,
+                k,
+                k
+            );
+    return b.geo(0.1);
+};
+LAGE.stang = stang7;
+
 export class Steder {
     i = -1;
-    plan: Plan = { ting: [], vegger: [], soner: [], lykter: [], baal: [] };
+    plan: Plan = tomPlan();
     private nokkel = '';
     private g: Klynge | null = null;
     private til: T.Object3D;
     private mat = stoff();
     private royk: Myk;
+    private toy: T.Mesh | null = null;
+    private toymat = blafrestoff();
+    readonly liv: Landsbyliv;
     constructor(til: T.Object3D) {
         this.til = til;
-        this.royk = new Myk(til, 64, { kant: 0 });
+        this.royk = new Myk(til, 90, { kant: 0 });
+        this.liv = new Landsbyliv(til, this.mat);
     }
     /** Svart røyk over en leir. Den ses langt unna, så du vet hva du går mot. */
     tegn(w: Verden, kam: T.Camera) {
@@ -267,8 +488,30 @@ export class Steder {
                     { r: k + f * 2 }
                 );
             }
+        } else {
+            // Røyk fra pipene, hvit og lett.
+            const t = felles.tid.value * 0.11;
+            this.plan.piper.forEach(([x, y, z], i) => {
+                if (Math.hypot(x - kam.position.x, z - kam.position.z) > 140) return;
+                for (let k = 0; k < 9; k++) {
+                    const f = (t * (0.9 + (i % 3) * 0.1) + k / 9 + i * 0.37) % 1;
+                    this.royk.legg(
+                        x + f * f * 3 + Math.sin(f * 5 + i + k) * 0.2,
+                        y + 0.1 + f * 5,
+                        z + f * 0.8 + Math.cos(f * 4 + k) * 0.15,
+                        0.24 + f * 0.95,
+                        PIPEROYK,
+                        0.5 * Math.min(1, f * 7) * (1 - f),
+                        { r: k + f * 2 }
+                    );
+                }
+            });
         }
         this.royk.ferdig();
+    }
+    /** Tak og vegger du kan stå på og klatre i. */
+    get former() {
+        return { flater: this.plan.flater, vegger: this.plan.vegger };
     }
     /** Bygger det nærmeste stedet på nytt når noe har skjedd der. Sier fra om det ble noe nytt. */
     oppdater(x: number, z: number, w: Verden) {
@@ -287,10 +530,10 @@ export class Steder {
         this.i = i;
         this.g?.dispose();
         this.g = null;
-        this.plan =
-            i < 0
-                ? { ting: [], vegger: [], soner: [], lykter: [], baal: [] }
-                : lagPlan(i, w.hus[i], !!w.stengt[i]);
+        this.toy?.removeFromParent();
+        this.toy?.geometry.dispose();
+        this.toy = null;
+        this.plan = i < 0 ? tomPlan() : lagPlan(i, w.hus[i], !!w.stengt[i]);
         if (i >= 0)
             this.g = new Klynge(
                 this.til,
@@ -298,10 +541,19 @@ export class Steder {
                 LAGE,
                 this.plan.ting.map((p) => ({ ...p, y: p.y ?? bakke(p.x, p.z) }))
             );
+        if (this.plan.toy) {
+            this.toy = new T.Mesh(this.plan.toy.lag(), this.toymat);
+            this.toy.castShadow = true;
+            this.til.add(this.toy);
+        }
+        this.liv.flytt(this.plan.folk, this.plan.honer);
         return true;
     }
     dispose() {
         this.g?.dispose();
+        this.toy?.geometry.dispose();
+        this.toymat.dispose();
+        this.liv.dispose();
         this.royk.dispose();
         this.mat.dispose();
         for (const g of ferdige.values()) g.dispose();

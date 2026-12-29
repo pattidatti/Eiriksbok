@@ -268,7 +268,8 @@ export class Spill {
         for (let i = 0; i < 40; i++) if (!this.terreng.oppdater(x, z, 60, 1.6)) break;
         this.natur.oppdater(x, z, 120);
         if (this.samfunn) {
-            this.samfunn.steder.oppdater(x, z, this.samfunn.w);
+            if (this.samfunn.steder.oppdater(x, z, this.samfunn.w))
+                this.hoyder.sett('sted', this.samfunn.steder.former);
             this.samfunn.visTeiger();
             this.nyeVegger();
         }
