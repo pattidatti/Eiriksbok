@@ -337,6 +337,7 @@ class Bilder {
     }
 }
 
+const HAGE = [0.25, 0.46, 0.09];
 export class Natur {
     private ruter = new Map<string, Rute>();
     private naer: Mange[];
@@ -426,6 +427,8 @@ export class Natur {
         ) as Record<Smaa, Mange>;
     }
     /** Steder uten gress, for eksempel under gulvene elevene bygger. */
+    /** Hagene i byen: der er det gress mellom husene. */
+    byGress: ((x: number, z: number) => boolean) | null = null;
     utenGress: ((x: number, z: number) => boolean) | null = null;
     /** Regner ut gresset på nytt rundt et punkt. */
     glemGress(x: number, z: number, d: number) {
@@ -631,7 +634,8 @@ export class Natur {
         for (let k = 0; k < 330; k++) {
             const x = X0 + rutetall(i, j, k * 2 + 7) * GRUTE,
                 z = Z0 + rutetall(j, i, k * 2 + 8) * GRUTE;
-            if (Math.hypot(x, z) < BYRADIUS + 1 || this.utenGress?.(x, z)) continue;
+            const iBy = Math.hypot(x, z) < BYRADIUS + 1;
+            if ((iBy && !this.byGress?.(x, z)) || this.utenGress?.(x, z)) continue;
             const v = veiVed(x, z, V1);
             if (v.d < (v.bred < 2 ? 2 : 3.3)) continue;
             const e = elvVed(x, z, V1);
@@ -679,7 +683,7 @@ export class Natur {
             )
                 lite('ranke', x, y + 0.1, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
             // Småvekster: hver landsdel har sine egne.
-            if (k < 46 && br < 0.85) {
+            if (k < 46 && br < 0.85 && !iBy) {
                 const st = 0.75 + tilf * 0.6;
                 if (elveD < 5 && w[0] + w[1] + w[2] > 0.5) {
                     if (k < 20) lite('siv', x, y, z, st, ar);
@@ -717,6 +721,7 @@ export class Natur {
             if (rutetall(i + k, j, 3) > tett * (0.78 + 0.5 * eng)) continue;
             if (h < 1.6 || br > 0.7 || (w[3] > 0.3 && h > 200)) continue;
             bakkefarge(x, z, h, br, f);
+            if (iBy) [f[0], f[1], f[2]] = HAGE;
             const s = (0.75 + tilf * 0.7) * (1 + 0.35 * eng);
             N.set(-gx, 1, -gz).normalize();
             Q.setFromUnitVectors(OPP, N).multiply(Q2.setFromAxisAngle(OPP, ar));

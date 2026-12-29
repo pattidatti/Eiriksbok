@@ -205,6 +205,7 @@ export class Spill {
         this.terreng = new Terreng(this.ute, hoy);
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
+        this.natur.byGress = (x, z) => this.by.gress(x, z);
         this.folk = new Folk(this.scene);
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));

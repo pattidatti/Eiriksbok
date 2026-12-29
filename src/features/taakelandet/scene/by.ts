@@ -7,7 +7,7 @@ import { lagTilfeldig } from '../regler/tall';
 import { felles, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
-import { lagGater } from './gater';
+import { erHage, lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
 import { Ildsted } from './ild';
 import { blomsterbusk, bykrone, fjernKroner, settEfoy, settKroner } from './kroner';
@@ -777,7 +777,7 @@ export class By {
         this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 6);
         this.kroner = [
             settEfoy(til, this.klynge.efoy),
-            settKroner(til, blomsterbusk(), busker),
+            settKroner(til, blomsterbusk(), busker, true),
             settKroner(
                 til,
                 bykrone(),
@@ -899,6 +899,22 @@ export class By {
             return Math.atan2(n.x - x, n.z - z);
         });
         this.settMesh(del.veiskilt(retninger), x + 6, bakke(x + 6, z), z);
+    }
+    /** Vokser det gress her? Ikke i gatene, og ikke inne i husene. */
+    gress(x: number, z: number) {
+        return (
+            erHage(this.portene, x, z) &&
+            this.vegger.every((v) => {
+                const dx = x - v.x,
+                    dz = z - v.z,
+                    c = Math.cos(v.r),
+                    s = Math.sin(v.r);
+                return (
+                    Math.abs(dx * c - dz * s) > v.hl + 0.15 ||
+                    Math.abs(dx * s + dz * c) > v.hb + 0.15
+                );
+            })
+        );
     }
     kolliderer(p: { x: number; z: number }, r: number) {
         skyvUt(this.vegger, p, r);
