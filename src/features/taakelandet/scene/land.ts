@@ -14,7 +14,7 @@ import {
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
 import { tetthet, traakk } from '../regler/natur';
-import { oysand, stiVed, vedOya } from '../regler/oya';
+import { OYA, oysand, stiVed, vedOya } from '../regler/oya';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis, kvalitet } from './bygg';
 import { BAKKEKORN, SANDKORN } from './grafikkbiter';
@@ -243,7 +243,11 @@ const grunn = (
     }
     // Stien på øya der alle begynner.
     const sti = vedOya(x, z) && !fjernt ? stiVed(x, z) : 9;
-    if (sti < 4) G.vei = klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1);
+    if (sti < 4)
+        // Tråkket jord hører til i gresset. Ute på sanden visker vinden den bort.
+        G.vei =
+            klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1) *
+            (1 - jevn(G.sand, 0.25, 0.8));
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)
         mot(FARGE.by, jevn(-by, -BYRADIUS + 10 + n * 14, -BYRADIUS + 26 + n * 14) * 0.9);
@@ -251,6 +255,8 @@ const grunn = (
     G.g = g;
     G.b = b;
 };
+/** Sanden. På øya der alle begynner, er den gyllen, også i det kjølige morgenlyset. */
+const SANDFARGE = `mix(vec3(.95, .79, .5), vec3(1.3, 1.02, .52), smoothstep(230., 170., distance(vVerden.xz, vec2(${OYA.x}., ${OYA.z}.))))`;
 const JF = [0, 0, 0];
 /** Den ferdige fargen på bakken. Brukes av gresset og kartet. */
 export function bakkefarge(
@@ -482,7 +488,7 @@ ${fjellform(false)}
  }
  f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))) * (1. + .16 * relieff), smoothstep(.42, .62, vSlag.y + (mix(grov.r, mid.r, midt) - .5) * .35 + (.5 - rygg) * .7 * step(.99, fjernM)));
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
- f = mix(f, vec3(.95, .79, .5) * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
+ f = mix(f, ${SANDFARGE} * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
  f = mix(f, vec3(.47, .33, .18) * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
  if (vBerg.a > .01) gloM = smoothstep(.16, .03, mid.b) * smoothstep(.52, .7, grov.r) * vBerg.a * midt;
  float rad = length(vVerden.xz);
@@ -642,7 +648,7 @@ ${fjellform(kvalitet.niva > 1)}
  // Sand: rillete, og våt og mørk helt nede ved vannet.
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
  float rille = sin(vVerden.x * 2.1 + vVerden.z * 1.3 + mid.r * 9.) * .5 + .5;
- vec3 sandF = vec3(.95, .79, .5) * (.88 + .16 * mid.r + .07 * rille * naert + (fin.g - .5) * .14 * naert);
+ vec3 sandF = ${SANDFARGE} * (.88 + .16 * mid.r + .07 * rille * naert + (fin.g - .5) * .14 * naert);
  vaatt = sandM * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5 + .1 * sin(tidU * .7 + mid.r * 6.));
  sandF *= 1. - vaatt * vec3(.2, .24, .24);
  f = mix(f, sandF, sandM); ujevn = mix(ujevn, rille * .02 * naert, sandM); bergM *= 1. - sandM;

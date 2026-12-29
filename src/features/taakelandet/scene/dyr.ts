@@ -5,7 +5,7 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import type { Funn } from '../regler/funn';
 import { bakke, landsdel, markdel, vannflate, type Land } from '../regler/kart';
-import { vedOya } from '../regler/oya';
+import { OYDYR, paa, vedOya } from '../regler/oya';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
 import { felles } from './bygg';
@@ -309,6 +309,29 @@ export class Dyrene {
                     w.y = f.y + 0.02;
                 }
         }
+        if (vedOya(x, z))
+            OYDYR.forEach(([slag, u, v, n, hr], i) => {
+                const id = `oy${i}`,
+                    p = paa(u, v),
+                    a = Math.hypot(p.x - x, p.z - z);
+                if (a > langt || a < 9 || her.has(id) || (this.stille.get(id) ?? -1) > s.naa)
+                    return;
+                if (slag === 'fugl' && felles.natt.value > 0.6) return;
+                for (let k = 0; k < n; k++) {
+                    const w = i * 2.3 + k * 2.4,
+                        d = 0.8 + (k % 3) * hr * 0.3,
+                        dx = p.x + Math.sin(w) * d,
+                        dz = p.z + Math.cos(w) * d;
+                    if (!this.kanStaa(dx, dz)) continue;
+                    const q = this.nytt(slag, dx, dz, id, hr);
+                    if (slag === 'fugl') {
+                        q.farge = FUGLER.kyst[k % 2];
+                        q.s = 1.7;
+                    }
+                    this.dyr.push(q);
+                }
+                her.add(id);
+            });
         for (let i = Math.floor((x - langt) / RUTE); i <= Math.floor((x + langt) / RUTE); i++)
             for (let j = Math.floor((z - langt) / RUTE); j <= Math.floor((z + langt) / RUTE); j++) {
                 const id = `${i},${j}`;

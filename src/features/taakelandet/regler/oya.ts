@@ -248,6 +248,15 @@ const STIER: [number, number][][] = [
         [-108, 4],
     ],
 ];
+/** Dyr som alltid er der, så stranda aldri er tom. Slag, hvor, hvor mange, og hvor vidt de går. */
+export const OYDYR: ['krabbe' | 'fugl', number, number, number, number][] = [
+    ['krabbe', -15, 118, 4, 5],
+    ['krabbe', 18, 112, 3, 4],
+    ['fugl', -24, 121, 4, 4],
+    ['fugl', 12, 119, 3, 3],
+    ['krabbe', -23, -121, 3, 4],
+    ['fugl', 0, -121, 4, 4],
+];
 /** Hvor langt det er til midten av stien. */
 export const stiVed = (x: number, z: number) => {
     const u = x - OYA.x,
