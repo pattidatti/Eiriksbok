@@ -119,6 +119,8 @@ const lagEl = () => {
 export class Navnelapper {
     /** Der det står noe på skjermen nå. Det folk sier, legger seg over dette. */
     readonly brukt: Boks[] = [];
+    /** Navnene som aldri flytter seg, som den du skal til. Pila legger seg over dem. */
+    readonly staar: Boks[] = [];
     /** Der pila mot målet står. Settes av viser.tsx, og navnene holder seg unna. */
     pila: Boks | null = null;
     private til: HTMLElement;
@@ -240,7 +242,7 @@ export class Navnelapper {
         ute = true
     ) {
         this.ramme++;
-        this.brukt.length = 0;
+        this.brukt.length = this.staar.length = 0;
         if (this.pila) this.brukt.push(this.pila);
         if (b !== this.bredde) {
             // Skrifta følger bredden på skjermen. Da må alt måles på nytt.
@@ -318,6 +320,7 @@ export class Navnelapper {
                     const opp = linje * (v.h + 3);
                     v.opp = v.syn <= 0 ? opp : v.opp + (opp - v.opp) * Math.min(1, dt * 9);
                     this.brukt.push([q[0], q[1] - opp, q[2], q[3]]);
+                    if (fast) this.staar.push(q);
                     v.el.style.transform = `translate3d(${q[0].toFixed(1)}px, ${(q[1] - v.opp).toFixed(1)}px, 0) translate(-50%, -100%)`;
                     // De lengst unna er svakere, så du ser hvem som er nær.
                     const ut = klem((fra - d) / (fra * 0.22), 0, 1),

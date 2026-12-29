@@ -13,6 +13,7 @@ import {
     utenVei,
     veiVed,
 } from './kart';
+import { TJERNET } from './oya';
 import { bland, jevn, klem, lagTilfeldig, rutetall, stoy } from './tall';
 
 export type Form = {
@@ -62,6 +63,19 @@ const FASTE: Form[] = [
         trinn: false,
         rand: 74,
         vann: { x: -1330, z: -2452, r: 19, y: 196 },
+    },
+    // Tjernet på øya der alle begynner. Bunnen står i oya.ts.
+    {
+        slag: 'tjern',
+        x: TJERNET.x,
+        z: TJERNET.z,
+        r: TJERNET.r,
+        topp: 0,
+        h: 0,
+        vei: 0,
+        trinn: false,
+        rand: 60,
+        vann: TJERNET,
     },
 ];
 

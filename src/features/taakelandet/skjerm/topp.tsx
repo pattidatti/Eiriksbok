@@ -1,13 +1,13 @@
 // Oppe til venstre: livet, pengene, klokka og det du holder på med.
 
 import { useEffect, useRef, useState } from 'react';
-import { urolig, useFramme, useVelg } from '../brukspill';
+import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Oppdragsbilde } from '../drakt/oppdragsbilde';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal } from '../maalene';
-import { EVENTYRET, type Mester } from '../regler/prover';
+import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
 import { harFaatt, maksLiv } from '../regler/spiller';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
@@ -36,12 +36,15 @@ export const Liv = ({ s }: { s: Spill }) => {
     const liv = useVelg(s, livet),
         maks = useVelg(s, (q) => maksLiv(q.sp)),
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
-        lavt = liv > 0 && liv / maks < 0.3;
+        lavt = liv > 0 && liv / maks < 0.3,
+        faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv')),
+        ny = useNy(s, (q) => harFaatt(q.sp, 'liv'));
+    if (!faatt) return null;
     return (
         <>
             <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />
             <section
-                className={`taake-fold taake-liv ${framme ? 'framme' : ''} ${lavt ? 'lavt' : ''}`}
+                className={`taake-fold taake-liv ${framme ? 'framme' : ''} ${lavt ? 'lavt' : ''} ${ny}`}
             >
                 <div role="meter" aria-label="Liv" aria-valuenow={liv} aria-valuemax={maks}>
                     <Tegn n="hjerte" />
@@ -230,7 +233,7 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                             onClick={() => {
                                 if (x.o) return s.samfunn.taOppdrag(x.o);
                                 if (x.hos) return s.mestrene.folg(x.hos);
-                                s.sp.gjort.folger = EVENTYRET;
+                                s.sp.gjort.folger = x.id === 'vinge' ? VINGEN : EVENTYRET;
                                 s.samfunn.folgEventyret();
                             }}
                         >

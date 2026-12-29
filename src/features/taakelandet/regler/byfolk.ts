@@ -82,6 +82,7 @@ export const YRKE: Record<string, string> = {
     tomt: 'Måler opp land',
     kart: 'Tegner kart',
     kusk: 'Kusk',
+    stall: 'Passer dyr',
     smed: 'Smed',
     krukkemaker: 'Krukkemaker',
     snekker: 'Snekker',
@@ -89,14 +90,6 @@ export const YRKE: Record<string, string> = {
     utroper: 'Utroper',
     vaktsjef: 'Vaktsjef',
 };
-
-/** Det Ragna sier når du snakker med henne. */
-export const RAGNA = [
-    'Hei! Jeg passer på dyrene i byen.',
-    'Dyr liker folk som er rolige.',
-    'En gulrot gjør alle hester glade.',
-    'Kom igjen! Det er alltid noe nytt her.',
-];
 
 /* ---------- alle de andre ---------- */
 // prettier-ignore

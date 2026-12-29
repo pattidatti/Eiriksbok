@@ -171,6 +171,7 @@ const MUSVINK: Partial<Record<Vinket['knapp'], Museknapp>> = {
         rull: 'Shift',
         bruk: 'E',
         gaa: 'W',
+        spis: 'Q',
     };
 export const Vink = ({ s }: { s: Spill }) => {
     const v = useVelg(s, (q) => q.tavle.s.vink),

@@ -43,6 +43,30 @@ export const useFramme = (
     }, [s, ms]);
     return framme;
 };
+/** «ny» en liten stund etter at eleven fikk en ny del av skjermen, så hen ser at den kom. */
+export const useNy = (s: Spill, faatt: (s: Spill) => boolean, ms = 9000) => {
+    const [ny, sett] = useState(false);
+    useEffect(() => {
+        let for_ = faatt(s),
+            t = 0;
+        const av = s.tavle.lytt(() => {
+            const naa = faatt(s);
+            if (naa && !for_) {
+                sett(true);
+                clearTimeout(t);
+                t = window.setTimeout(() => sett(false), ms);
+            }
+            for_ = naa;
+        });
+        return () => {
+            av();
+            clearTimeout(t);
+        };
+        // Spørsmålet er det samme hele tida, selv om funksjonen lages på nytt.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [s, ms]);
+    return ny ? 'ny' : '';
+};
 /** Om natta og nede i huler er øynene vant til mørket. Da er papiret mørkere. */
 export const dempet = ({ himmel: h }: Spill) => {
     const k = h.klokke,

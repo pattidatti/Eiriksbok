@@ -30,6 +30,8 @@ export type Vindu =
     | 'speil'
     | 'flytt'
     | 'folk'
+    | 'stall'
+    | 'falk'
     | 'annen';
 export type Melding = {
     id: number;
@@ -53,7 +55,7 @@ export type Fall = {
 };
 /** Et vink om hva du kan gjøre. `styr`, `se` og `lop` er musa: høyre knapp, venstre knapp og begge to. */
 export type Vink = {
-    knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'bruk' | 'gaa' | 'styr' | 'se' | 'lop';
+    knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'bruk' | 'gaa' | 'styr' | 'se' | 'lop' | 'spis';
     tekst: string;
 };
 export type Skattenytt = {
@@ -104,7 +106,8 @@ export type Stand = {
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
     /** Kameraet flyr inn over landet. Da er knappene borte. `bok` er før turen, mens du velger klær. */
-    flyr: '' | 'bok' | 'ny' | 'hjem';
+    /** `tur` og `land` er båtturen, før og etter at landet kommer til syne. */
+    flyr: '' | 'bok' | 'ny' | 'hjem' | 'tur' | 'land';
 };
 /** Så lenge etter et trykk i et vindu regnes en beskjed som svaret på det, i millisekunder. */
 const SVARTID = 900;

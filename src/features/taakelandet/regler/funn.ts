@@ -17,6 +17,7 @@ import {
     type Land,
 } from './kart';
 import { lagTilfeldig, rutetall } from './tall';
+import { FYRET, TAARNET, paa } from './oya';
 import type { Tingen } from './ting';
 
 export type Funnslag =
@@ -167,17 +168,49 @@ export const opptatt = (x: number, z: number, rad: number) =>
     STED.some((s) => s.i && Math.abs(s.x - x) < 64 + rad && Math.abs(s.z - z) < 64 + rad);
 
 /** Noen få funn er lagt ut for hånd, der alle nye elever ser dem fra Utkikken. */
-const FASTE: { slag: Funnslag; x: number; z: number; r: number; navn: string; lysfro: boolean }[] =
-    [
-        { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
-        { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
-        { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
-        { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
-        { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
-        { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
-        { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
-        { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
-    ];
+type Fast = {
+    slag: Funnslag;
+    x: number;
+    z: number;
+    r: number;
+    navn: string;
+    lysfro: boolean;
+    /** Det som ligger i kista, når det ikke er tilfeldig. */
+    ting?: [Tingen, number][];
+};
+const FASTE: Fast[] = [
+    { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
+    { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
+    { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
+    { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
+    { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
+    { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
+    { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
+    { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
+    // Øya der alle begynner har to gamle bygg. Ingen peker på kistene i dem.
+    {
+        slag: 'fyr',
+        ...paa(FYRET.u, FYRET.v),
+        r: 1.6,
+        navn: 'Gamlefyret',
+        lysfro: false,
+        ting: [
+            ['skinn', 2],
+            ['barre', 1],
+        ],
+    },
+    {
+        slag: 'taarn',
+        ...paa(TAARNET.u, TAARNET.v),
+        r: -1.2,
+        navn: 'Tussetårnet',
+        lysfro: false,
+        ting: [
+            ['skinn', 1],
+            ['stein', 4],
+        ],
+    },
+];
 const lagFast = (n: number): Funn => {
     const q = FASTE[n],
         rad = FUNNSLAG[q.slag].rad;
@@ -361,6 +394,8 @@ const PASSER: Partial<Record<Funnslag, [Tingen, number][]>> = {
 };
 /** Innholdet er likt for alle, men alle får sitt eget. */
 export const innhold = (f: Funn): { kobber: number; ting: [Tingen, number][] } => {
+    const fast = f.id[0] === 's' && FASTE[+f.id.slice(1)]?.ting;
+    if (fast) return { kobber: 25, ting: fast.map((q): [Tingen, number] => [...q]) };
     const r = lagTilfeldig(f.fro + 5),
         b = BYTTE[f.land],
         a = Math.floor(r() * b.bruk.length),

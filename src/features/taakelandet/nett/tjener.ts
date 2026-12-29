@@ -26,6 +26,7 @@ import {
 import { ENGTYVER, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
+import { vedOya } from '../regler/oya';
 import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
@@ -1391,7 +1392,9 @@ export class Tjener {
                 // Inne i byen er det ingen monstre, så der er det ingen vits i å bytte.
                 styrt = j.rom
                     ? naer
-                    : d < STYRT[j.styrt ? 1 : 0] && Math.hypot(j.x, j.z) > BYRADIUS + 12;
+                    : d < STYRT[j.styrt ? 1 : 0] &&
+                      Math.hypot(j.x, j.z) > BYRADIUS + 12 &&
+                      !vedOya(j.x, j.z);
             if (naer !== j.naer) {
                 j.naer = naer;
                 j.ko.push(['naer', naer ? 1 : 0]);

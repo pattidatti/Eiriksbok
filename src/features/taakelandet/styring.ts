@@ -14,6 +14,7 @@ export type Trykk =
     | 'angre'
     | 'rop'
     | 'folge'
+    | 'dyr'
     | 'lukk'
     | 'hoyreklikk'
     | `kast${number}`;
@@ -44,6 +45,7 @@ const TAST: Record<string, Trykk> = {
     KeyR: 'vri',
     KeyT: 'rop',
     KeyG: 'folge',
+    KeyH: 'dyr',
     Escape: 'lukk',
 };
 

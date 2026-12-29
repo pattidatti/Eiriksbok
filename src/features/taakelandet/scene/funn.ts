@@ -18,6 +18,8 @@ import {
 } from '../regler/funn';
 import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
+import { vedOya } from '../regler/oya';
+import { paaOya } from '../regler/spiller';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { nykommer } from '../regler/rolig';
 import { antall, ta } from '../regler/ting';
@@ -27,6 +29,7 @@ import { Dyrene } from './dyr';
 import { funnkrone, kronestoff } from './funnkroner';
 import { KRONER, harKrone, type Lauvtre } from './kronedotter';
 import type { Dyreslag } from './dyremodeller';
+import { FUGL, medDyr } from '../regler/ridedyr';
 import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
 import { Toppene } from './topper';
@@ -371,7 +374,7 @@ export class Funnene {
     /** Så nær må du være for å se den fulle modellen. */
     private naert: number;
     /** Lager modellene i en egen tråd. */
-    private hjelp: Modellhjelp;
+    readonly hjelp: Modellhjelp;
     private bestilt = false;
     /** Hvor grove modellene på avstand er. */
     private get celle() {
@@ -405,7 +408,7 @@ export class Funnene {
         this.smaa = new Smaatt(s, this.hoy);
         this.naert = this.hoy ? 62 : 38;
         this.hjelp = new Modellhjelp(this.celle);
-        this.dyr = new Dyrene(s, this.hoy);
+        this.dyr = new Dyrene(s, this.hoy, this.hjelp);
         this.topper = new Toppene(s, this.hoy);
         this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
@@ -1066,7 +1069,8 @@ export class Funnene {
             // Etterpå kommer de ett om gangen, og aldri oppå noe annet som står på skjermen.
             if (
                 !harGjort(s.sp, a.f, SETT) &&
-                !nykommer(s.sp) &&
+                // Fyret og tårnet på øya er en belønning for den som går dit selv. De får navnet sitt med en gang.
+                (!nykommer(s.sp) || vedOya(a.f.x, a.f.z)) &&
                 !s.tavle.s.sted &&
                 s.naa - this.sistNavn > 12 &&
                 this.serStedet(a, d)
@@ -1133,10 +1137,14 @@ export class Funnene {
         this.kjenteListe = null;
         s.tavle.nyttSted(
             a.f.navn,
-            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
+            paaOya(s.sp)
+                ? 'Nesten ingen går hit lenger'
+                : nytt
+                  ? 'Du fant noe helt nytt'
+                  : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
         );
         // Å finne steder gjør deg rik, ikke flinkere til å klatre.
-        s.funnpenger(nytt ? 8 : 3);
+        if (!paaOya(s.sp)) s.funnpenger(nytt ? 8 : 3);
         lyd('lur', nytt ? 0.45 : 0.25);
     }
     private taFro(a: Aktiv) {
@@ -1273,9 +1281,14 @@ export class Funnene {
         const a = this.aktive.find((q) => q.f.slag === 'himmeloy' && q.d < 14);
         return a && j.y > a.f.y + 24 ? a.f : null;
     }
-    /** Hva du sitter på, til de andre elevene. 4 er fuglen. */
+    /** Rir du på noe? Stormfuglen er 99, for den bor ikke i noen stall. */
     get rir() {
-        return this.stunder.ri.oppe ? 4 : this.dyr.ri.nummer;
+        return this.stunder.ri.oppe ? 99 : this.dyr.ri.nummer;
+    }
+    /** Det samme, pakket inn i flaggene de andre elevene får. */
+    medRitt(flagg: number) {
+        const d = this.dyr.ri.rir;
+        return this.stunder.ri.oppe ? flagg | FUGL : medDyr(flagg, d?.id ?? null, d?.sal ?? 0);
     }
 
     /* ---------- det du kan gjøre der du står ---------- */
@@ -1670,7 +1683,7 @@ export class Funnene {
                         );
                     }
             }
-            if (d < 300)
+            if (d < 300 && s.kropp.harVinge)
                 for (const [x0, z0, , topp] of a.mal.vind) {
                     const [x, , z] = this.punkt(a, [x0, 0, z0]);
                     soyler.push([x, f.y, z, topp]);
@@ -1894,7 +1907,7 @@ export class Funnene {
                 }
                 break;
             case 'varde':
-                if (this.harFro(a))
+                if (this.harFro(a) && this.s.kropp.harVinge)
                     g.punkter.forEach(([x, y, z], i) => {
                         if (i < g.trinn || (a.d > 120 && !g.trinn)) return;
                         const n = g.punkter[Math.min(5, i + 1)],

@@ -119,8 +119,9 @@ export function TaakelandetPage() {
             const { sp, w, hvor } = f;
             try {
                 s = new Spill(lerret.current!, overlegg.current!, sp, w, velgBilde());
-            } catch {
+            } catch (e) {
                 // Nettleseren har ikke 3D, eller den er slått av.
+                if (import.meta.env.DEV) console.error(e);
                 f.nett?.ws.close();
                 return settFeil(true);
             }

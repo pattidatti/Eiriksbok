@@ -100,7 +100,7 @@ const Styringen = ({ s }: { s: Spill }) => (
         </div>
         <ul>
             {[
-                ['Mellomrom', 'Hopp og svev'],
+                ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
                 ['Shift', 'Rull unna'],
                 ['E', 'Bruk det du står ved'],
                 ['C', 'Gå av deg selv'],

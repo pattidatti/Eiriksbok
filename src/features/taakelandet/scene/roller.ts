@@ -6,6 +6,7 @@ import { bland } from '../regler/tall';
 import { fro, ny, type Bygg } from './bygg';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
 import type { Stilling, Utseende } from './figur';
+import { oyroller, type Oyrolle } from './oyroller';
 
 export type Rolle =
     | 'marked'
@@ -19,10 +20,13 @@ export type Rolle =
     | 'snekker'
     | 'kokk'
     | 'utroper'
-    | 'vaktsjef';
+    | 'vaktsjef'
+    | 'kaptein'
+    | 'stall'
+    | 'falk';
 /** «bak» er bare med på bildet i vinduet: det som står bak personen. */
 export type Rolledel = 'hode' | 'bryst' | 'hoyre' | 'venstre' | 'bak';
-type Beskrivelse = Utseende & {
+export type Beskrivelse = Utseende & {
     stor?: number;
     /** Hvordan armene og hodet holdes når personen står og har noe i hendene. */
     pose: Partial<Stilling>;
@@ -285,7 +289,8 @@ const linjer = (b: Bygg, x: number, y: number, n: number, l: number, bukt: numbe
 };
 
 /* ---------- rollene ---------- */
-export const ROLLER: Record<Rolle, Beskrivelse> = {
+export const ROLLER: Record<Rolle | Oyrolle, Beskrivelse> = {
+    ...oyroller({ paa, forkle, skaut, glis, bart, fjaer }),
     marked: {
         kjole: '#4f9a63',
         bukse: '#6a5644',
@@ -1729,6 +1734,463 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             },
         },
     },
+    /** Kaptein Vilja. Hendene er tomme, for hun styrer båten med dem. */
+    kaptein: {
+        kjole: '#2f5478',
+        bukse: '#4b4038',
+        hud: '#d99c70',
+        haar: '#5a4238',
+        hode: 'fletter',
+        stor: 1.04,
+        pose: {
+            hs: 0.25,
+            hu: -0.55,
+            hr: 0.5,
+            ha: -1.35,
+            vs: -0.1,
+            vu: 0.18,
+            va: -0.3,
+            nikk: -0.05,
+        },
+        deler: {
+            hode: (b) => {
+                // Bred hatt der bremmen er brettet opp foran, med gullkant og ei hvit fjær.
+                dreid(
+                    b,
+                    [
+                        [0.255, 0],
+                        [0.46, -0.01],
+                        [0.475, 0.012],
+                        [0.3, 0.035],
+                        [0.285, 0.12],
+                        [0.22, 0.215],
+                        [0.1, 0.235],
+                        [0, 0.235],
+                    ],
+                    22,
+                    (x, y, z) =>
+                        Math.hypot(x, z) > 0.44 ? GULL : y > 0.53 && y < 0.565 ? GULL : '#27415f',
+                    0,
+                    0.47,
+                    -0.03,
+                    -0.16,
+                    0,
+                    0,
+                    [0.98, 1, 1.05]
+                );
+                toy(
+                    b,
+                    12,
+                    4,
+                    (u, v) => {
+                        const a = (u - 0.5) * 2.2,
+                            r = bland(0.4, 0.34, v);
+                        return [
+                            Math.sin(a) * r,
+                            0.51 + v * (0.05 + 0.17 * Math.cos((u - 0.5) * Math.PI)),
+                            Math.cos(a) * r - 0.03,
+                        ];
+                    },
+                    (_, y) => (y > 0.69 ? GULL : '#345579')
+                );
+                ball(b, 0.042, GULL, 0, 0.62, 0.345, 0, 0, 0, [1, 1, 0.4], 1);
+                fjaer(
+                    b,
+                    [
+                        [-0.24, 0.56, 0.1],
+                        [-0.36, 0.72, 0.02],
+                        [-0.4, 0.86, -0.14],
+                        [-0.34, 0.9, -0.32],
+                    ],
+                    0.055,
+                    '#fffaf0',
+                    '#dbe9f2'
+                );
+                glis(b);
+            },
+            bryst: (b) => {
+                // Rødt skjerf, to rader med gullknapper og et bredt belte.
+                ring(
+                    b,
+                    0.12,
+                    0.05,
+                    ROD,
+                    Math.PI * 2,
+                    13,
+                    0,
+                    0.635,
+                    0.012,
+                    Math.PI / 2,
+                    0,
+                    0,
+                    [1.08, 1, 1]
+                );
+                lokk(
+                    b,
+                    0.055,
+                    0.2,
+                    '#c23c32',
+                    0.07,
+                    0.6,
+                    0.17,
+                    Math.PI - 0.15,
+                    0,
+                    0.3,
+                    [1, 1, 0.5]
+                );
+                toy(
+                    b,
+                    8,
+                    6,
+                    (u, v) => paa((u - 0.5) * 0.95, bland(0.57, 0.24, v), 0.014),
+                    '#3d6a92'
+                );
+                for (const s of [-1, 1])
+                    for (let i = 0; i < 3; i++) {
+                        const [x, y, z] = paa(s * 0.32, 0.5 - i * 0.095, 0.026);
+                        ball(b, 0.02, GULL, x, y, z, 0, 0, 0, 1, 1);
+                    }
+                ring(
+                    b,
+                    0.21,
+                    0.03,
+                    LAER2,
+                    Math.PI * 2,
+                    16,
+                    0,
+                    0.2,
+                    0,
+                    Math.PI / 2,
+                    0,
+                    0,
+                    [1, 0.8, 1.3]
+                );
+                const [x, y, z] = paa(0, 0.2, 0.05);
+                b.fas(0.008).boks(0.085, 0.075, 0.02, GULL, x, y, z);
+                b.fas(0);
+                // Kikkerten henger i beltet.
+                stang(b, [0.235, 0.24, 0.04], [0.27, 0.0, 0.07], 0.034, 0.045, '#c98f3c', 9);
+                ring(b, 0.045, 0.01, LAER2, Math.PI * 2, 9, 0.27, 0.0, 0.07, Math.PI / 2 - 0.1);
+            },
+        },
+    },
+    /** Ragna i stallen: stråhatt, forkle og ei gulrot klar. */
+    stall: {
+        kjole: '#5f8a4c',
+        bukse: '#6a5644',
+        hud: '#f2c49e',
+        haar: '#c4622f',
+        hode: 'fletter',
+        pose: {
+            hs: -0.8,
+            hr: -0.3,
+            hu: -0.15,
+            ha: -1.35,
+            vs: -0.25,
+            vr: -0.1,
+            vu: 0.22,
+            va: -0.75,
+            nikk: -0.03,
+        },
+        vink: 'venstre',
+        deler: {
+            hode: (b) => {
+                dreid(
+                    b,
+                    [
+                        [0.25, 0],
+                        [0.4, -0.03],
+                        [0.5, -0.02],
+                        [0.49, 0.0],
+                        [0.4, 0.004],
+                        [0.285, 0.03],
+                        [0.26, 0.17],
+                        [0.16, 0.225],
+                        [0, 0.23],
+                    ],
+                    22,
+                    (x, y, z) =>
+                        y > 0.505 && y < 0.56
+                            ? '#4f7a8f'
+                            : Math.sin(Math.hypot(x, z) * 95 + y * 60) > 0
+                              ? '#ecca74'
+                              : '#dcb45c',
+                    0,
+                    0.46,
+                    -0.03,
+                    -0.2
+                );
+                // To strå og ei prestekrage i hattebåndet.
+                for (const [x, r] of [
+                    [-0.22, 0.4],
+                    [-0.26, 0.9],
+                ])
+                    stang(
+                        b,
+                        [x, 0.52, 0.1],
+                        [x - r * 0.14, 0.74, 0.02],
+                        0.006,
+                        0.004,
+                        '#f3dc94',
+                        4
+                    );
+                for (let i = 0; i < 7; i++)
+                    ball(
+                        b,
+                        0.021,
+                        '#fffaf0',
+                        0.2 + Math.cos(i * 0.9) * 0.034,
+                        0.565 + Math.sin(i * 0.9) * 0.034,
+                        0.2,
+                        0,
+                        0,
+                        0,
+                        [1, 1, 0.5],
+                        0
+                    );
+                ball(b, 0.021, GULL, 0.2, 0.565, 0.212, 0, 0, 0, 1, 1);
+                glis(b);
+            },
+            bryst: (b) => {
+                forkle(b, '#a9764a', LAER2);
+                // Børsta stikker opp av lomma.
+                b.fas(0.01).boks(0.1, 0.05, 0.035, TRE, -0.03, 0.15, 0.24, 0, 0, 0.2);
+                b.fas(0);
+            },
+            hoyre: (b) => {
+                // Gulrot med gress.
+                stang(b, [0, -0.06, 0.05], [0.02, 0.16, 0.06], 0.012, 0.042, '#f08a35', 8);
+                for (const v of [-0.35, 0, 0.35])
+                    lokk(b, 0.026, 0.16, '#5fa548', 0.022, 0.17, 0.06, v * 0.6, 0, v, [1, 1, 0.5]);
+            },
+            venstre: (b) => {
+                // Bøtte med havre.
+                dreid(
+                    b,
+                    [
+                        [0, -0.36],
+                        [0.115, -0.36],
+                        [0.155, -0.12],
+                        [0.165, -0.12],
+                        [0.15, -0.14],
+                        [0, -0.145],
+                    ],
+                    14,
+                    (x, y, z) =>
+                        y > -0.17 && Math.hypot(x, z - 0.03) < 0.145
+                            ? '#ecd08a'
+                            : (y > -0.29 && y < -0.26) || (y > -0.19 && y < -0.16)
+                              ? '#77808c'
+                              : TRE,
+                    0,
+                    0,
+                    0.03
+                );
+                ring(b, 0.15, 0.011, '#77808c', Math.PI, 12, 0, -0.13, 0.03, 0, 0, 0, [1, 0.95, 1]);
+            },
+        },
+    },
+    /** Falk på Utkikken: flyhette av skinn, briller i panna og en liten vinge han har bygd. */
+    falk: {
+        kjole: '#b9824a',
+        bukse: '#5a4a3c',
+        hud: '#eebd97',
+        haar: '#d9d2c4',
+        hode: 'skjegg',
+        kappe: '#7d5638',
+        pose: {
+            hs: -0.95,
+            hr: -0.25,
+            hu: -0.1,
+            ha: -1.25,
+            vs: 0.15,
+            vr: -0.3,
+            vu: 0.4,
+            va: -1.1,
+            nikk: -0.08,
+        },
+        vink: 'venstre',
+        deler: {
+            hode: (b) => {
+                // Hetta sitter tett, med klaffer over ørene.
+                b.legg(
+                    new T.SphereGeometry(0.334, 24, 11, 0, Math.PI * 2, 0, 1.5),
+                    LAER,
+                    0,
+                    0.3,
+                    -0.005,
+                    -0.42,
+                    0,
+                    0,
+                    [1.01, 1.05, 1.17]
+                );
+                for (const s of [-1, 1]) {
+                    ball(b, 0.1, LAER, s * 0.3, 0.27, -0.05, 0, 0, 0, [0.35, 1.25, 0.9], 2);
+                    slange(
+                        b,
+                        [
+                            [s * 0.31, 0.17, -0.03],
+                            [s * 0.29, 0.06, 0.05],
+                            [s * 0.24, 0.0, 0.1],
+                        ],
+                        0.02,
+                        0.012,
+                        LAER2,
+                        6,
+                        5
+                    );
+                    // Brillene er skjøvet opp i panna.
+                    ring(
+                        b,
+                        0.078,
+                        0.022,
+                        GULL,
+                        Math.PI * 2,
+                        14,
+                        s * 0.098,
+                        0.47,
+                        0.3,
+                        -0.62,
+                        s * 0.2
+                    );
+                    ball(
+                        b,
+                        0.072,
+                        '#8fd0e6',
+                        s * 0.098,
+                        0.468,
+                        0.295,
+                        -0.62,
+                        s * 0.2,
+                        0,
+                        [1, 1, 0.35],
+                        2
+                    );
+                }
+                ring(
+                    b,
+                    0.334,
+                    0.018,
+                    LAER2,
+                    Math.PI * 2,
+                    20,
+                    0,
+                    0.45,
+                    -0.02,
+                    Math.PI / 2 - 0.3,
+                    0,
+                    0,
+                    [1, 1.17, 1.6]
+                );
+                bart(b, '#efe8da', '#d9d2c4', 1.2);
+                fjaer(
+                    b,
+                    [
+                        [0.28, 0.44, -0.08],
+                        [0.38, 0.6, -0.16],
+                        [0.4, 0.76, -0.26],
+                    ],
+                    0.045,
+                    '#a8763f',
+                    '#f3e4c4'
+                );
+            },
+            bryst: (b) => {
+                // Langt skjerf som blåser bak, og seler med verktøy.
+                ring(
+                    b,
+                    0.12,
+                    0.052,
+                    '#f0e6cf',
+                    Math.PI * 2,
+                    13,
+                    0,
+                    0.635,
+                    0.012,
+                    Math.PI / 2,
+                    0,
+                    0,
+                    [1.08, 1, 1]
+                );
+                for (const s of [-1, 1])
+                    slange(
+                        b,
+                        [
+                            [s * 0.1, 0.62, -0.13],
+                            [s * 0.18, 0.5, -0.3],
+                            [s * 0.24, 0.52, -0.5],
+                            [s * 0.22, 0.46, -0.66],
+                        ],
+                        0.045,
+                        0.03,
+                        s > 0 ? '#f0e6cf' : '#d9cba8',
+                        10,
+                        5
+                    );
+                for (const s of [-1, 1])
+                    slange(
+                        b,
+                        [
+                            [s * 0.13, 0.65, 0.02],
+                            paa(s * 0.45, 0.52, 0.022),
+                            paa(s * 0.4, 0.24, 0.02),
+                        ],
+                        0.022,
+                        0.022,
+                        LAER2,
+                        8,
+                        5
+                    );
+                ring(
+                    b,
+                    0.21,
+                    0.026,
+                    LAER2,
+                    Math.PI * 2,
+                    16,
+                    0,
+                    0.215,
+                    0,
+                    Math.PI / 2,
+                    0,
+                    0,
+                    [1, 0.8, 1.4]
+                );
+                stang(b, [-0.2, 0.24, 0.12], [-0.23, 0.06, 0.15], 0.014, 0.014, TRE2, 6);
+                b.boks(0.09, 0.05, 0.05, STAAL, -0.2, 0.26, 0.12);
+            },
+            hoyre: (b) => {
+                // En liten modell av glidevingen.
+                stang(b, [0, 0.0, 0.05], [0, 0.17, 0.05], 0.009, 0.009, TRE2, 5);
+                for (const s of [-1, 1]) {
+                    toy(
+                        b,
+                        8,
+                        3,
+                        (u, v) => [
+                            s * u * 0.32,
+                            0.2 + 0.07 * Math.sin(u * 2.3) - 0.02 * v - 0.05 * u * u,
+                            0.13 - v * (0.18 - 0.1 * u) - u * 0.09,
+                        ],
+                        (x) => (Math.abs(x) % 0.16 > 0.08 ? '#d9483b' : '#fff3dc')
+                    );
+                    slange(
+                        b,
+                        [
+                            [0, 0.2, 0.13],
+                            [s * 0.16, 0.265, 0.09],
+                            [s * 0.32, 0.215, 0.04],
+                        ],
+                        0.009,
+                        0.005,
+                        LAER2,
+                        8,
+                        4
+                    );
+                }
+            },
+        },
+    },
     /** Sigrun, sjefen for vaktene ved vestporten. */
     vaktsjef: {
         kjole: '#2f4f8f',
@@ -1935,9 +2397,9 @@ const lagdel = (f: (b: Bygg) => unknown, k: Rolledel) => {
     return b.geo(k === 'bryst' ? 0.18 : 0.1);
 };
 const DEL: Rolledel[] = ['hode', 'bryst', 'hoyre', 'venstre'];
-const ferdige: Partial<Record<Rolle, Partial<Record<Rolledel, T.BufferGeometry>>>> = {};
+const ferdige: Partial<Record<Rolle | Oyrolle, Partial<Record<Rolledel, T.BufferGeometry>>>> = {};
 /** Det rollen har på hodet, på kroppen og i hendene. Bygges første gang noen trenger det. */
-export const rolledeler = (r: Rolle) => {
+export const rolledeler = (r: Rolle | Oyrolle) => {
     let d = ferdige[r];
     if (d) return d;
     d = ferdige[r] = {};
@@ -1950,7 +2412,7 @@ export const rolledeler = (r: Rolle) => {
     return d;
 };
 /** Den samme delen, bygd ekstra glatt. Den som ber om den, må kaste den selv. */
-export const glattrolle = (r: Rolle, k: Rolledel) => {
+export const glattrolle = (r: Rolle | Oyrolle, k: Rolledel) => {
     fro(77);
     return lagdel(ROLLER[r].deler[k]!, k);
 };

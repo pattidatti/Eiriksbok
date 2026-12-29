@@ -19,8 +19,8 @@ const etter = (min: number, gjort: Record<string, number> = {}) => {
     return kl;
 };
 describe('den første dagen', () => {
-    it('gjelder fra du går i land til du har sovet', () => {
-        expect(nykommer(nySpiller('Test', 0))).toBe(false);
+    it('gjelder på øya, og fra du går i land til du har sovet', () => {
+        expect(nykommer(nySpiller('Test', 0))).toBe(true);
         expect(nykommer(paaLand())).toBe(true);
         expect(nykommer(paaLand({ sovet: 1 }))).toBe(false);
         expect(nykommer(paaLand({ dager: 2 }))).toBe(false);

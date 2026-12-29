@@ -4,11 +4,13 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import type { Funn } from '../regler/funn';
-import { bakke, landsdel, vannflate, type Land } from '../regler/kart';
+import { bakke, landsdel, markdel, vannflate, type Land } from '../regler/kart';
+import { OYDYR, paa, vedOya } from '../regler/oya';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
 import { felles } from './bygg';
 import { Flokk, dyrestoff, type Dyreslag } from './dyremodeller';
+import type { Modellhjelp } from './modellhjelp';
 import { Rev } from './rev';
 import { Ridet, fritt } from './ri';
 
@@ -40,6 +42,8 @@ export type Dyr = {
     flokk: string;
     farge?: T.Color;
     /** Hendelsene styrer dyret: hvor fort det går mot (mx, mz), og hva hodet gjør. */
+    /** Du har klappet det. Da går det sin vei etterpå. */
+    klappet?: boolean;
     manus?: { fart: number; nikk: number; vri: number } | null;
     /** Et dyr en hendelse har satt ut. Det blir der til hendelsen slipper det. */
     gjest?: boolean;
@@ -154,10 +158,10 @@ export class Dyrene {
     /** Reven som viser vei til noe du ikke har funnet. */
     readonly rev: Rev;
 
-    constructor(s: Spill, hoy: boolean) {
+    constructor(s: Spill, hoy: boolean, hjelp: Modellhjelp | null = null) {
         this.s = s;
         this.hoy = hoy;
-        this.ri = new Ridet(s, (...q) => this.nytt(...q));
+        this.ri = new Ridet(s, hjelp, hoy);
         this.rev = new Rev(s);
         for (let i = 0; i < (hoy ? 26 : 13); i++)
             this.svermer.push({ x: 1e9, y: 0, z: 0, f: this.rnd() * 99, vx: 0, vz: 0 });
@@ -254,7 +258,6 @@ export class Dyrene {
         for (const q of this.dyr)
             if (
                 !q.gjest &&
-                q !== this.ri.venn &&
                 (q.t === 'ro' || q.t === 'gaar' || q.t === 'ser') &&
                 Math.hypot(q.x - x, q.z - z) < d
             )
@@ -278,11 +281,7 @@ export class Dyrene {
             her = new Set(this.dyr.map((d) => d.flokk));
         this.dyr = this.dyr.filter((d) => {
             const a = Math.hypot(d.x - x, d.z - z);
-            return (
-                d.gjest ||
-                d === this.ri.venn ||
-                (a < langt + 30 && !(d.t === 'borte' && d.vis <= 0))
-            );
+            return d.gjest || (a < langt + 30 && !(d.t === 'borte' && d.vis <= 0));
         });
         for (const { f, d } of naere) {
             const id = `f${f.id}`;
@@ -308,6 +307,29 @@ export class Dyrene {
                     w.y = f.y + 0.02;
                 }
         }
+        if (vedOya(x, z))
+            OYDYR.forEach(([slag, u, v, n, hr], i) => {
+                const id = `oy${i}`,
+                    p = paa(u, v),
+                    a = Math.hypot(p.x - x, p.z - z);
+                if (a > langt || a < 9 || her.has(id) || (this.stille.get(id) ?? -1) > s.naa)
+                    return;
+                if (slag === 'fugl' && felles.natt.value > 0.6) return;
+                for (let k = 0; k < n; k++) {
+                    const w = i * 2.3 + k * 2.4,
+                        d = 0.8 + (k % 3) * hr * 0.3,
+                        dx = p.x + Math.sin(w) * d,
+                        dz = p.z + Math.cos(w) * d;
+                    if (!this.kanStaa(dx, dz)) continue;
+                    const q = this.nytt(slag, dx, dz, id, hr);
+                    if (slag === 'fugl') {
+                        q.farge = FUGLER.kyst[k % 2];
+                        q.s = 1.7;
+                    }
+                    this.dyr.push(q);
+                }
+                her.add(id);
+            });
         for (let i = Math.floor((x - langt) / RUTE); i <= Math.floor((x + langt) / RUTE); i++)
             for (let j = Math.floor((z - langt) / RUTE); j <= Math.floor((z + langt) / RUTE); j++) {
                 const id = `${i},${j}`;
@@ -318,12 +340,14 @@ export class Dyrene {
                     a = Math.hypot(px - x, pz - z);
                 if (a > langt || a < 24) continue;
                 if (Math.hypot(px, pz) < 75) continue;
-                const land = landsdel(px, pz);
+                const land = markdel(px, pz);
                 if (land === 'hav') continue;
                 let q = u();
                 const art = HJEMME[land].find(([p]) => (q -= p) < 0);
                 if (!art) continue;
-                const [, slag, fra, til] = art,
+                const [, dyret, fra, til] = art,
+                    // Hjorten kan ikke svømme ut til øya der alle begynner.
+                    slag = dyret === 'hind' && vedOya(px, pz) ? 'kanin' : dyret,
                     natt = felles.natt.value > 0.6;
                 if (natt && slag === 'fugl') continue;
                 if (slag === 'krabbe' && bakke(px, pz) > 5) continue;
@@ -382,8 +406,7 @@ export class Dyrene {
         const braak = 0.62 + klem(s.farten / 7, 0, 1) * 0.45 + (j.slag >= 0 ? 0.5 : 0);
         this.ri.steg(dt, this.dyr);
         this.rev.steg(dt, this.ri.oppe);
-        for (const d of this.dyr)
-            if (!(this.ri.oppe && d === this.ri.venn)) this.lev(d, dt, j, braak);
+        for (const d of this.dyr) this.lev(d, dt, j, braak);
     }
     private nyttMaal(d: Dyr, tid = 3) {
         const r = this.rnd;
@@ -429,7 +452,7 @@ export class Dyrene {
             nikk = 0,
             vri = 0;
         const rolig = d.t === 'ro' || d.t === 'gaar' || d.t === 'ser',
-            styrt = d.manus ?? this.ri.vil(d, dt);
+            styrt = d.manus ?? this.ri.vil(d);
         if (styrt) ({ fart: vil, nikk, vri } = styrt);
         else if (rolig && a < A.stikker * braak && Math.abs(d.y - j.y) < 9) {
             this.skrem(d, j.x, j.z);
@@ -555,7 +578,6 @@ export class Dyrene {
                     d.z = nz;
                 } else this.nyttMaal(d);
             } else if (
-                d === this.ri.venn ||
                 d.gjest ||
                 (vannflate(nx, nz) < bakke(nx, nz) - 0.05 && fritt(this.s, nx, nz))
             ) {
@@ -578,9 +600,7 @@ export class Dyrene {
                         : 3.3);
         }
         if (!vann) {
-            // Dyret ditt svømmer etter deg.
-            const g = Math.max(bakke(d.x, d.z), vannflate(d.x, d.z) - 1.1);
-            d.y = bland(d.y, g, Math.min(1, dt * 14));
+            d.y = bland(d.y, bakke(d.x, d.z), Math.min(1, dt * 14));
         }
     }
 
@@ -615,15 +635,7 @@ export class Dyrene {
                 p = { x: d.x, y: d.y, z: d.z, r: d.r, s: d.s * v };
             let bein = Math.sin(d.fase) * Math.min(1, d.fart * 0.8) * 0.5,
                 vipp = 0;
-            if (this.ri.oppe && d === this.ri.venn) {
-                // Når du sitter på, er spranget roligere, og ryggen blir under deg.
-                const { loft, fram } = this.ri;
-                vipp = this.ri.vipp;
-                bein *= 1 + Math.min(1, d.fart / 9);
-                p.y += loft;
-                p.x -= Math.sin(d.r) * fram;
-                p.z -= Math.cos(d.r) * fram;
-            } else if (d.slag === 'hjort' || d.slag === 'hind' || d.slag === 'geit') {
+            if (d.slag === 'hjort' || d.slag === 'hind' || d.slag === 'geit') {
                 // I fullt sprang seiler de over bakken.
                 const h = lop > 0.4 ? lop : 0;
                 p.y += Math.max(0, Math.sin(d.fase)) * 0.75 * h * d.s;
@@ -638,15 +650,13 @@ export class Dyrene {
             else if (d.slag === 'krabbe' && d.t === 'borte') p.y -= (1 - d.vis) * 0.4;
             this.flokk(d.slag, Math.hypot(d.x - this.s.jeg.x, d.z - this.s.jeg.z) > 15).legg(
                 p,
-                [bein, d.nikk, d.vri, d === this.ri.venn ? 1 : d.vinge],
+                [bein, d.nikk, d.vri, d.vinge],
                 vipp + (d.vipp ?? 0),
                 d.ligger ? d.ligger * 1.5 : d.t === 'lufta' ? Math.sin(d.tid * 1.3) * 0.3 : 0,
-                d.farge ?? this.ri.farge(d)
+                d.farge
             );
         }
-        this.ri.tegnAndre(dt, (slag, p, bein, vipp, farge, vinge = 1) =>
-            this.flokk(slag).legg(p, [bein, 0, 0, vinge], vipp, 0, farge ?? undefined)
-        );
+        this.ri.tegn(dt, gloen, (p, slaar) => this.flokk('stormfugl').legg(p, [0, 0, 0, slaar]));
         for (const [x, y, z, r, s, vinge, farge] of this.ekstra)
             this.flokk('fugl', true).legg({ x, y, z, r, s }, [0, 0, 0, vinge], 0, -0.3, farge);
         this.ekstra.length = 0;

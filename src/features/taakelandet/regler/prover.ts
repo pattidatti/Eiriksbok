@@ -622,6 +622,8 @@ export const trengs = (s: Spiller, t: Tingen) =>
     mine(s).some((p) => p.krav.some((k) => k.lever === t));
 /** Tallet i `folger` når du heller vil følge eventyret enn en prøve. */
 export const EVENTYRET = 99;
+/** Og tallet når det er vingen du vil følge. */
+export const VINGEN = 98;
 /** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den hos den siste du snakket med. */
 export const folger = (s: Spiller): Prove | null => {
     const l = mine(s),

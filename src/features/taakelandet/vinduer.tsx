@@ -46,6 +46,8 @@ import {
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
 import { Speil } from './speil';
+import { Falkvindu } from './falkvindu';
+import { Stallvindu } from './stallvindu';
 import { Vern } from './vern';
 import type { Spill } from './spill';
 import type { Vindu } from './stand';
@@ -99,7 +101,7 @@ export const Oppskriftrad = ({
                     Lag
                 </button>
             )}
-            {'ting' in op.ut && kan && (
+            {'ting' in op.ut && kan && !s.oya.egen && (
                 <button type="button" onClick={() => lag(20)} title="Lag så mange du kan">
                     Alle
                 </button>
@@ -118,7 +120,15 @@ const oppskriftene = (s: Spill, benk: Benk) => {
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
         senere = alle
             .filter((o) => !eies(s.sp, o) && laast(s.sp, o))
-            .sort((a, b) => igjen(a) - igjen(b));
+            .sort((a, b) => igjen(a) - igjen(b)),
+        // På øya ligger bare det framme som du skal lage der og da.
+        bare = s.oya.oppskrifter();
+    if (bare)
+        return {
+            naa: alle.filter((o) => bare.includes(o.id) && !eies(s.sp, o)),
+            snart: [],
+            resten: [],
+        };
     return {
         naa: alle
             .filter((o) => !eies(s.sp, o) && !laast(s.sp, o))
@@ -166,7 +176,22 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
         [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
         { naa, snart, resten } = oppskriftene(s, benk),
-        rad = (o: Oppskrift) => <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />;
+        rad = (o: Oppskrift) => (
+            <Oppskriftrad
+                key={o.id}
+                s={s}
+                ikon={ikon}
+                op={o}
+                // På øya er det én ting å lage, og så er du ute igjen.
+                etter={s.oya.egen ? () => s.vindu(null) : undefined}
+            />
+        );
+    if (s.oya.egen)
+        return (
+            <Ramme s={s} tittel={s.oya.benknavn ?? (benk === 'gryte' ? 'Bålet' : BENKNAVN[benk])}>
+                <ul className="taake-oppskrifter">{naa.map(rad)}</ul>
+            </Ramme>
+        );
     if (fane === 'prover')
         return <Mestervindu s={s} ikon={ikon} m={VED_BENKEN[benk]} faner={faner} />;
     return (
@@ -475,6 +500,10 @@ const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
             return <Speil s={s} />;
         case 'folk':
             return <Folkevindu s={s} />;
+        case 'stall':
+            return <Stallvindu {...f} />;
+        case 'falk':
+            return <Falkvindu {...f} />;
         case 'annen':
             return <Annenvindu {...f} key={s.viser?.navn} />;
     }

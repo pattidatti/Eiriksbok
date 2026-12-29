@@ -7,6 +7,7 @@ import { kartmerker, type Kartmerke } from '../kartmerker';
 import { maalPaaKartet } from '../maalene';
 import { hortOm } from '../regler/prover';
 import { LAND, STED, type Land } from '../regler/kart';
+import { OYA, OYNAVN } from '../regler/oya';
 import type { Spill } from '../spill';
 import { tegnSkilt } from '../drakt/skilttegn';
 import { bystedene, type Bystedet } from '../finnfram';
@@ -347,17 +348,22 @@ export class Merkelag {
                         b = q.navn && q.pri < 6 ? Math.max(20 * k, q.navn.length * 4.2) : 20 * k;
                     return [x - b, y - 38 * k, x + b, y + (q.navn && q.pri < 6 ? 24 : 4)];
                 });
-        for (const [l, lx, lz, vri, bue] of NAVN) {
-            const kjent = l === 'dal' || this.s.sp.steder.some((i) => STED[i].land === l),
-                x = X(lx),
-                y = Y(lz),
-                tekst = [...LAND[l].navn];
+        const skriv = (
+            navn: string,
+            x: number,
+            y: number,
+            st: number,
+            vri: number,
+            bue: number,
+            kjent: boolean
+        ) => {
+            const tekst = [...navn];
             // Helt inne i byen er det ikke noe igjen av landet å sette navn på.
             g.globalAlpha =
                 (kjent ? 0.72 : 0.5) *
                 Math.min(1, Math.max(0.35, m / 4)) *
                 Math.max(0, Math.min(1, (m - STEDENE) / 0.5));
-            if (!g.globalAlpha) continue;
+            if (!g.globalAlpha) return;
             g.font = `${st}px ${SKRIFT}`;
             g.fillStyle = kjent ? BLEKK : BLYANT;
             const br = bokstavene(
@@ -381,7 +387,19 @@ export class Merkelag {
                 g.restore();
             });
             store.push(...bokser.map(([a, b, c, d]): Boks => [a + dx, b + dy, c + dx, d + dy]));
-        }
+        };
+        for (const [l, x, z, vri, bue] of NAVN)
+            skriv(
+                LAND[l].navn,
+                X(x),
+                Y(z),
+                st,
+                vri,
+                bue,
+                l === 'dal' || this.s.sp.steder.some((i) => STED[i].land === l)
+            );
+        // Øya der alle begynner, har et lite navn i havet under seg.
+        skriv(OYNAVN, X(OYA.x), Y(OYA.z + OYA.r) + st * 0.5, st * 0.6, 0, -0.2, true);
         g.globalAlpha = 1;
     }
     /** Alle stedene i byen, med bildet fra skiltet og navnet under. De skyves fra hverandre når det er trangt. */

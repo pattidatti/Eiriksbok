@@ -20,7 +20,8 @@ import { GLATT } from './former';
 import { prove } from './forhaand';
 import { ETTER_OYET } from './frisikt';
 import { Mengde, bestillMengden, mengdestoffer, type Niva } from './mengde';
-import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
+import type { Oyrolle } from './oyroller';
+import { ROLLER, glattrolle, rolledeler, type Rolle as Byrolle, type Rolledel } from './roller';
 import {
     KAPPEDEL,
     Stas,
@@ -62,6 +63,7 @@ const MAKS = 120,
     /** Rustningene har mange deler. Så stor må du være for å få dem helt fine, og for å få dem grove. */
     RUSTFIN = 260,
     RUSTGROV = 165;
+type Rolle = Byrolle | Oyrolle;
 export type Utseende = {
     kjole: string;
     bukse: string;
@@ -94,6 +96,8 @@ export type Figur = {
     /** 0-1: hvor mye du stuper med vingen, og hvor mye du vakler på en kant. */
     stuper?: number;
     vakler?: number;
+    /** Hvor mye den henger ut til siden på ryggen av et dyr. */
+    lener?: number;
     /** Farten opp og ned, i meter i sekundet. */
     vy: number;
     /** 0-1 gjennom et drag med fiskestanga, ellers -1. */
@@ -111,7 +115,17 @@ export type Figur = {
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
     gjor:
-        'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'ri' | 'baere' | 'hjelpe' | 'juble' | null;
+        | 'hamre'
+        | 'feie'
+        | 'vinke'
+        | 'prate'
+        | 'peke'
+        | 'sitte'
+        | 'ri'
+        | 'baere'
+        | 'hjelpe'
+        | 'juble'
+        | null;
     maske: boolean;
     /** Det figuren har på seg fra samlingen. Settes med `pynt`. */
     stas: Staspaa;
@@ -970,6 +984,21 @@ const syssel = (f: Figur, t: number, u: number) => {
             }),
             1
         );
+    else if (f.gjor === 'peke')
+        // Armen rett fram, med et lite rykk i hånda: der borte!
+        mot(
+            p({
+                hs: -1.5 + 0.06 * Math.sin(t * 7 + u),
+                hr: 0,
+                hu: -0.08,
+                ha: -0.06,
+                nikk: -0.04,
+                se: 0,
+                boy: 0.05,
+                vri: 0.12,
+            }),
+            1
+        );
     else if (f.gjor === 'feie')
         mot(
             p({
@@ -1433,6 +1462,13 @@ export class Folk {
                 this.iMengden = false;
                 this.naa = 1;
                 this.sett('fjern', lok, f.blink > 0 ? HVIT : f.f.kjole);
+                // Den som svever, ser du på vingen, uansett hvor langt unna.
+                if (f.svever > 0.3 && !VINGEDEL[f.stas.vinge ?? '']) {
+                    rot.copy(lok);
+                    const farge = f.f.kappe ?? f.f.kjole;
+                    this.legg('vinge', rot, A, 0, 1.6, 0.02, -0.22, 0, 0, 1, 1, 1, farge);
+                    lok.copy(rot);
+                }
                 // Hatten, kappa og vingen er det du kjenner folk på når de er langt unna.
                 if (d < STASEN) {
                     this.fjernstas(f, t);
@@ -1454,7 +1490,7 @@ export class Folk {
             fall = f.ned > 0 ? f.ned + Math.sin(Math.min(1, f.ned) * Math.PI) * 0.12 : 0,
             c = (q: T.Color) => (f.blink > 0 ? HVIT : q),
             vakl = f.vakler ?? 0,
-            hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13;
+            hell = f.svever * -m.hell * 0.6 + vakl * Math.sin(t * 17) * 0.13 + (f.lener ?? 0);
         rot.compose(
             P.set(
                 f.x,

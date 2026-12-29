@@ -2,11 +2,13 @@
 
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
-import { TING, type Tingen } from '../regler/ting';
+import { TING, type Tingen, type Trinn } from '../regler/ting';
 import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { prove, pust } from './forhaand';
 import { figurdeler } from './folkdeler';
+import { rideform } from './ridedyrmodeller';
+import { salform } from './salmodeller';
 import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './tingdeler';
 import { Stas, type Stasdel } from './stas';
@@ -121,6 +123,9 @@ const tegnAlle = async () => {
     for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
     const d = figurdeler();
     await ta('klaer0', d.kropp, '#d2553d');
+    for (let i = 1; i <= 5; i++)
+        await ta(`sal${i}`, salform('hest', i as Trinn, 1), '#c8503a', 0, 0.9, 0.12);
+    await ta('tegn:rev', rideform('rev', 0.6), '#ffffff', 0, 0.8);
     await ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
     for (const b of BYGGTING) await ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {

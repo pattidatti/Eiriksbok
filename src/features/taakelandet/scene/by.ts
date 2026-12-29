@@ -16,6 +16,7 @@ import { blomsterbusk, bykrone, fjernKroner, settEfoy, settKroner } from './kron
 import { Klynge, type Plass } from './klynge';
 import type { Rolle } from './roller';
 import * as mod from './modeller';
+import { STALL, stallhus } from './stall';
 import { Myk } from './myk';
 import { lagSkilt, type Skiltplass, type Veiviser } from './skilt';
 import { syn, synes } from './syn';
@@ -64,6 +65,7 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     port: del.port,
     trapp: del.murtrapp,
     klokketaarn: del.klokketaarn,
+    stall: stallhus,
     fontene: del.fontene,
     bytre: del.bytre,
     frukt: del.bod('frukt'),
@@ -130,6 +132,8 @@ export class By {
     }[] = [];
     /** Skiltene på husene og bodene, ett for hvert sted i `BYSTEDER`. */
     readonly skilt: Skiltplass[] = [];
+    /** Der stallen står, og hvilken vei båsene vender. */
+    readonly stallen: { x: number; z: number; r: number };
     readonly veiviser: Veiviser;
     /** Der hønene går, og der kattene sitter. */
     readonly honsegard: [number, number][] = [];
@@ -582,11 +586,25 @@ export class By {
             this.soner.push({ slag: 'veiviser', x, z, r: 2.1 });
         }
 
-        /* ---------- stallen: Ragna og skiltet hennes. Huset bak er satt av plass til. ---------- */
+        /* ---------- stallen: huset, og Ragna og skiltet foran ---------- */
         {
             const { a, d } = STALLPLASS,
                 [x, z] = paa(a, d),
-                [px, pz] = ut(x, z, a + Math.PI, -1.4, 4.4);
+                r = a + Math.PI,
+                { boks: q } = STALL,
+                [qx, qz] = ut(x, z, r, 0, q.z),
+                [px, pz] = ut(x, z, r, -1.4, 4.4);
+            sett('stall', x, z, r);
+            vegg(qx, qz, q.l, q.b, r, q.topp - 0.15, true);
+            for (const f of STALL.tak) {
+                const [fx, fz] = ut(x, z, r, f.x, f.z);
+                flater.push({ ...f, x: fx, z: fz, r: f.r + r, y: f.y + H });
+            }
+            for (const [lx, ly, lz] of STALL.lykter) {
+                const [fx, fz] = ut(x, z, r, lx, lz);
+                this.lykter.push(new T.Vector3(fx, H + ly, fz));
+            }
+            this.stallen = { x, z, r };
             this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, hvem: 'stall' });
             const [bx, bz] = ut(px, pz, a + Math.PI, 0, 1.2);
             this.soner.push({ slag: 'stall', x: bx, z: bz, r: 2.2 });
@@ -1048,11 +1066,19 @@ export class By {
         vegg(x, z, 0.3, 0.3, 0, 3.4);
         this.lykter.push(new T.Vector3(x, bakke(x, z) + 2.9, z));
     }
+    private borte = false;
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
         const { x, z } = kam.position,
             d0 = Math.hypot(x, z),
             naer = d0 < 150;
+        // Så langt unna ligger byen bak åsene. Fra øya er den femten tegninger av ingenting.
+        const borte = d0 > 3000;
+        if (borte !== this.borte) {
+            this.borte = borte;
+            for (const m of [...this.klynge.grov, ...this.ting]) m.visible = !borte;
+        }
+        if (borte) return;
         // Fra Utkikken er vimplene mindre enn en piksel.
         this.vimpler.visible = d0 < 270;
         // Et veiskilt flere kilometer unna er mindre enn en piksel.
