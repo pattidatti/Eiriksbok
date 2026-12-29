@@ -221,27 +221,22 @@ const kjempeform = (x: number, z: number) => {
 const utgave = (t: Ting, tall: number) => {
     const en = (navn: string, bare?: number[]) => {
         const [fra, antall] = GRUPPE[navn];
-        // Svake maskiner får færre ulike former. Hver form koster to tegnekall.
-        return (
-            fra +
-            (bare
-                ? bare[Math.floor(tall * bare.length)]
-                : Math.floor(tall * (LETT.paa ? Math.min(antall, 2) : antall)))
-        );
+        // Svake maskiner får én form av hvert slag. Hver form koster to tegnekall.
+        if (LETT.paa) return fra + (bare?.[0] ?? 0);
+        return fra + (bare ? bare[Math.floor(tall * bare.length)] : Math.floor(tall * antall));
     };
     landIPunkt(t.x, t.z, w);
     switch (t.slag) {
         case 'lauv':
-            return en(
-                'lauv',
-                LETT.paa ? (t.s > 1.05 ? [2] : [0]) : t.s > 1.12 ? [2, 0, 2] : [0, 1, 3, 1, 0]
-            );
+            return en('lauv', t.s > (LETT.paa ? 1.05 : 1.12) ? [2, 0, 2] : [0, 1, 3, 1, 0]);
         case 'bjork':
             return w[3] > 0.35 && t.y > 80 ? en('fjellbjork') : en('bjork');
         case 'gran':
             if (w[3] > 0.35 && t.y + tall * 60 > 130) return en('gran', [3]);
-            if (w[1] > 0.4 && tall < 0.075) return GRUPPE.gadd[0] + (tall < 0.04 ? 0 : 1);
-            return en('gran', LETT.paa ? [0, 1] : [0, 1, 2]);
+            if (w[1] > 0.4 && tall < 0.075)
+                return GRUPPE.gadd[0] + (LETT.paa || tall < 0.04 ? 0 : 1);
+            // I Storskogen er det så mye gran at også svake maskiner trenger to.
+            return en('gran', LETT.paa && tall > 0.5 ? [1] : [0, 1, 2]);
         case 'furu':
             // På kanten av stupet har vinden bøyd dem, som ute ved havet.
             return w[2] > 0.45 || Math.hypot(t.x - UTKIKKEN.x, t.z - UTKIKKEN.z) < 40
@@ -936,7 +931,7 @@ export class Natur {
         for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) this.innerst.push([i, j]);
         this.innerst.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
         this.d0 = velg([13, 34, 48, 65]);
-        this.d1 = velg([50, 118, 165, 224]);
+        this.d1 = velg([44, 118, 165, 224]);
         this.gressRadius = velg([2, 4, 6, 8]);
         this.blad = bladstoff(hoy);
         this.fast = stoff();
@@ -1010,7 +1005,7 @@ export class Natur {
             false
         ).faste();
         this.blomstUte.m.name = 'blomstUte';
-        this.flekker = new Flekker(til, hoy ? 1400 : 600, hoy ? 190 : 125);
+        this.flekker = new Flekker(til, hoy ? 1400 : 500, hoy ? 190 : 90);
         if (this.blomstMidt) this.blomstMidt.m.receiveShadow = true;
         this.gress.m.receiveShadow =
             this.gressUte.m.receiveShadow =
@@ -1550,7 +1545,7 @@ export class Natur {
                 const felt = stoy(x / 24 + 5, z / 24);
                 // Visne blader og nåler ligger overalt, og mosen i puter der det er fuktig.
                 if (v2 > 0.42) lite('lovdekke', x, y, z, 0.8 + v * 0.7, ar);
-                if (v2 > 0.3 && v2 < 0.42 && stoy(x / 15 - 9, z / 15) > -0.05)
+                if (this.niva && v2 > 0.3 && v2 < 0.42 && stoy(x / 15 - 9, z / 15) > -0.05)
                     lite('mosepute', x, y, z, 0.7 + v * 1.1, ar);
                 if (v2 < 0.007 && br < 0.26) lite('stokk', x, y, z, 0.8 + v, ar);
                 else if (v2 < 0.05) lite('sopp', x, y, z, st * (v < 0.15 ? 2 : 1.1), ar);
@@ -1605,7 +1600,8 @@ export class Natur {
                         ? vassefelt(x, z) + 0.34 * jevn(dekke, 0.02, 0.14)
                         : -1) -
                     0.8 * (1 - jevn(Math.hypot(x + 128, z - 152), 9, 20)),
-                hoyt = vass > 0.1 && br < 0.55;
+                // Svake maskiner får høyt gress ute på jordene, men ikke inne i skogen.
+                hoyt = vass > 0.1 && br < 0.55 && (this.niva > 0 || w[1] < 0.5);
             if (rutetall(i + k, j, 3) > tett * (hoyt ? 1 : 0.78 + 0.5 * eng)) continue;
             // I tråkket er gresset slitt helt ned.
             const slitt = iBy || w[3] + w[4] > 0.5 ? 0 : traakk(x, z);
