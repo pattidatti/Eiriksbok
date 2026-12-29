@@ -226,7 +226,11 @@ const Innholdet = ({ s, ikon }: Felles) => {
                             </div>
                         </>
                     ) : (
-                        <p>Trykk på en ting.</p>
+                        <p>
+                            {s.sp.sekk.some(Boolean)
+                                ? 'Trykk på en ting.'
+                                : 'Tom. Den blir fort for liten.'}
+                        </p>
                     )}
                 </div>
             </div>
