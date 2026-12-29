@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, stoy } from '../regler/tall';
 import { fro, kvalitet, ny, tilf } from './bygg';
+import { STIL } from './stil';
 import { CE, type Celle } from './tegninger';
 import {
     krone,
@@ -195,9 +196,7 @@ const kledKrone = (
         glatt: o.glatt ?? 0.4,
     });
 };
-const EIK: Farger = ['#1f4d2b', '#5c9438', '#c3d65c'],
-    ASK: Farger = ['#1d4f38', '#4c9146', '#a8cf62'],
-    LIND: Farger = ['#2a5a2a', '#76a53a', '#dbe26e'],
+const { eik: EIK, ask: ASK, lind: LIND, bjork: BJ, furu: FURU } = STIL.lauv,
     EIKBARK = ['#a88265', '#5e4536'] as const,
     ASKBARK = ['#a89684', '#645648'] as const;
 /** Fire lauvtrær: høy eik, slank ask, bred gammel eik, og to stammer fra samme rot. */
@@ -271,7 +270,6 @@ const lauv = (n: number, fin: boolean) => {
 };
 
 /* ---------- bjørk ---------- */
-const BJ: Farger = ['#48803a', '#97c04c', '#ecf094'];
 const neverfarge: Barkfarge = (y, a, t) => {
     mix('#4a4048', '#fbf6ee', jevn(y + 0.25 * Math.sin(a * 3), 0.15, 1.5));
     return A.multiplyScalar(1 - 0.3 * jevn(t, 0.55, 0.95));
@@ -359,8 +357,7 @@ type Granmal = {
     /** Greiner som mangler, 0-1. */
     glissen?: number;
 };
-const GRANFARGE = ['#12362f', '#2f7449', '#8fbf68'],
-    SNOFARGE = ['#294a4c', '#a9c4cc', '#fbfdff'],
+const { gran: GRANFARGE, snogran: SNOFARGE } = STIL.lauv,
     GRANBARK = ['#8a6650', '#4b382e'] as const;
 /** Greinene ligger i kranser og henger mer jo lenger nede de er. Under dem henger det kvister. */
 const granbar = (v: Vekstmodell, sti: P3[], m: Granmal, fin: boolean) => {
@@ -430,7 +427,8 @@ const granbar = (v: Vekstmodell, sti: P3[], m: Granmal, fin: boolean) => {
                 [ca * 0.72, 0.69, sa * 0.72],
                 CE.grangrein,
                 rot,
-                spiss
+                spiss,
+                { ferdig: true }
             );
             // Gardinen av kvister som henger ned fra greina. Den gir fylde når du ser treet fra siden.
             if (l > 0.9 && (fin || k % 2 === 0)) {
@@ -451,7 +449,8 @@ const granbar = (v: Vekstmodell, sti: P3[], m: Granmal, fin: boolean) => {
                     [ca * 0.8 - sa * 0.3, 0.35, sa * 0.8 + ca * 0.3],
                     CE.bar,
                     rot,
-                    mix(f[0], f[1], lys + 0.35).clone()
+                    mix(f[0], f[1], lys + 0.35).clone(),
+                    { ferdig: true }
                 );
             }
         }
@@ -512,7 +511,6 @@ const gran = (n: number, fin: boolean) => {
 };
 
 /* ---------- furu ---------- */
-const FURU: Farger = ['#153f38', '#3f8052', '#b4cf6e'];
 const furubark =
     (H: number): Barkfarge =>
     (y, a, t) => {

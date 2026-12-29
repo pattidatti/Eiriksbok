@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
+import { stilfarge } from './stil';
 import { synes, type MedAvstand } from './syn';
 
 export type Plass = {
@@ -65,7 +66,9 @@ const rens = (g: T.BufferGeometry, fin: boolean) => {
         ['normal', 3],
         ['color', 3],
         ['tint', 1],
+        ['emne', 3],
     ] as [string, number][]) {
+        if (!g.attributes[navn]) continue;
         const fra = g.attributes[navn].array,
             til = new Float32Array(ta.length * 3 * n);
         ta.forEach((v, i) => til.set(fra.subarray(v * n, (v + 3) * n) as Float32Array, i * 3 * n));
@@ -106,7 +109,7 @@ const SMAATT: [side: number, fra: number][] = [
     [0.5, 150],
     [0.95, 235],
 ];
-type Rader = { pos: Float32Array; nor: Float32Array; far: Float32Array; tin: Float32Array };
+type Rader = Record<'pos' | 'nor' | 'far' | 'tin' | 'emn', Float32Array>;
 /** Legger de store trekantene først, så de små kan hoppes over langveisfra. */
 const storstForst = (u: Rader) => {
     const n = u.tin.length / 3,
@@ -136,13 +139,14 @@ const storstForst = (u: Rader) => {
             nor: new Float32Array(n * 9),
             far: new Float32Array(n * 9),
             tin: new Float32Array(n * 3),
+            emn: new Float32Array(n * 9),
         },
         trinn: number[] = [];
     let o = 0;
     for (let k = SMAATT.length; k >= 0; k--) {
         for (let i = 0; i < n; i++) {
             if (slag[i] !== k) continue;
-            for (const l of ['pos', 'nor', 'far'] as const)
+            for (const l of ['pos', 'nor', 'far', 'emn'] as const)
                 ut[l].set(u[l].subarray(i * 9, i * 9 + 9), o * 9);
             ut.tin.set(u.tin.subarray(i * 3, i * 3 + 3), o * 3);
             o++;
@@ -200,6 +204,7 @@ export class Klynge {
             nor: new Float32Array(n * 3),
             far: new Float32Array(n * 3),
             tin: new Float32Array(n),
+            emn: new Float32Array(n * 3),
             o: 0,
         }));
         for (const [navn, l] of etter) {
@@ -208,7 +213,8 @@ export class Klynge {
                 gp = g.attributes.position.array,
                 gn = g.attributes.normal.array,
                 gc = g.attributes.color.array,
-                gt = g.attributes.tint.array;
+                gt = g.attributes.tint.array,
+                ge = g.attributes.emne?.array;
             g.computeBoundingBox();
             g.computeBoundingSphere();
             const bs = g.boundingSphere!,
@@ -225,7 +231,7 @@ export class Klynge {
                     radius: kule,
                 };
             l.forEach((p, i) => {
-                const { pos, nor, far, tin } = ut[kake(p)];
+                const { pos, nor, far, tin, emn } = ut[kake(p)];
                 let { o } = ut[kake(p)];
                 const s = p.s ?? 1,
                     r = p.r ?? 0;
@@ -235,6 +241,7 @@ export class Klynge {
                 P.copy(bs.center)
                     .applyMatrix4(M)
                     .toArray(sl.midt, i * 3);
+                F.set(stilfarge(p.c ?? HVIT));
                 const co = Math.cos(r) * s * krymp,
                     si = Math.sin(r) * s * krymp,
                     sy = s * (krymp * 0.4 + 0.6);
@@ -258,6 +265,7 @@ export class Klynge {
                     far[b + 1] = gc[a + 1] * (t ? F.g : 1);
                     far[b + 2] = gc[a + 2] * (t ? F.b : 1);
                     tin[o] = Math.min(0, gt[v]);
+                    if (ge) for (let k = 0; k < 3; k++) emn[b + k] = ge[a + k];
                 }
                 ut[kake(p)].o = o;
             });
@@ -279,12 +287,13 @@ export class Klynge {
         }
         for (const u of ut) {
             if (!u.tin.length) continue;
-            const { pos, nor, far, tin, trinn } = storstForst(u),
+            const { pos, nor, far, tin, emn, trinn } = storstForst(u),
                 g = new T.BufferGeometry();
             g.setAttribute('position', new T.BufferAttribute(pos, 3));
             g.setAttribute('normal', new T.BufferAttribute(nor, 3));
             g.setAttribute('color', new T.BufferAttribute(far, 3));
             g.setAttribute('tint', new T.BufferAttribute(tin, 1));
+            g.setAttribute('emne', new T.BufferAttribute(emn, 3));
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
             // Skyggen trenger bare de store formene. Lister og vinduer gir ingen skygge du legger merke til.

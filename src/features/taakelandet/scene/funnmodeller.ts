@@ -6,7 +6,9 @@ import { KRONER, type Lauvtre } from './kronedotter';
 import { Hoyder, type Flate, type Vegg } from '../regler/flater';
 import type { Funnslag } from '../regler/funn';
 import { jevn, bland, klem, lagTilfeldig } from '../regler/tall';
-import { Bygg as Grunnbygg, GLO, fro } from './bygg';
+import { Bygg as Grunnbygg, GLO, emneAv, fro } from './bygg';
+import { EMNE } from './emner';
+import { stilfarge } from './stil';
 
 type P3 = [number, number, number];
 export type Mal = {
@@ -146,7 +148,7 @@ const kantboks = (w: number, h: number, d: number, k: number) => {
     g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
     return g;
 };
-type Lister = { p: number[]; n: number[]; c: number[]; t: number[] };
+type Lister = { p: number[]; n: number[]; c: number[]; t: number[]; e: number[] };
 type Plassert = [
     x?: number,
     y?: number,
@@ -187,6 +189,11 @@ class Bygg extends Grunnbygg {
             l.c[i * 3] = c.r;
             l.c[i * 3 + 1] = c.g;
             l.c[i * 3 + 2] = c.b;
+            if (i % 3 === 0) {
+                // Det som er malt slik, er grodd eller slitt av været: brunt er bark og ikke planker.
+                const e = emneAv('#' + c.getHexString(), geo.type);
+                for (let k = 0; k < 3; k++) l.e[(i + k) * 3 + 2] = e === EMNE.tre ? EMNE.bark : e;
+            }
         }
         return this;
     }
@@ -207,7 +214,7 @@ const glodende = (b: Bygg, geo: T.BufferGeometry, y0: number, y1: number, ...r: 
 const FG = new Map<string, T.Color>(),
     fg = (h: string) => {
         let c = FG.get(h);
-        if (!c) FG.set(h, (c = new T.Color(h)));
+        if (!c) FG.set(h, (c = new T.Color(stilfarge(h))));
         return c;
     },
     BL = new T.Color();
@@ -4757,7 +4764,8 @@ const enkle = new Map<Funnslag, T.BufferGeometry>();
 /** To former i én. */
 const samlet = (a: T.BufferGeometry, b: T.BufferGeometry) => {
     const g = new T.BufferGeometry();
-    for (const n of ['position', 'normal', 'color', 'tint']) {
+    for (const n of ['position', 'normal', 'color', 'tint', 'emne']) {
+        if (!a.attributes[n] || !b.attributes[n]) continue;
         const [p, q] = [a.attributes[n], b.attributes[n]],
             l = new Float32Array(p.array.length + q.array.length);
         l.set(p.array);

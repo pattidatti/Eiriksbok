@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { felles, stoff } from './bygg';
+import { stilfarge } from './stil';
 
 type P3 = [number, number, number];
 const F = new T.Color(),
@@ -20,7 +21,7 @@ export class Toystoff {
         B.set(...b).sub(A);
         C.set(...c).sub(A);
         B.cross(C).normalize();
-        F.set(farge);
+        F.set(stilfarge(farge));
         for (const [q, s] of [
             [a, sa],
             [b, sb],

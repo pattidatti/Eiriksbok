@@ -100,6 +100,8 @@ import {
 import { Blomsterspor } from './scene/blomsterspor';
 import { Smellring } from './scene/smell';
 import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
+import { lagEmner } from './scene/emner';
+import { STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
@@ -177,6 +179,8 @@ export class Spill {
     /** Alt som skal til for å gjøre verden om til et bilde. */
     readonly grafikk: Grafikk;
     readonly bildevalg: Bildevalg;
+    /** Teksturene i alt som er bygd, og i bakken. */
+    private emner!: T.WebGLArrayRenderTarget;
     readonly kamera = new Kamera();
     readonly blikk = new Blikk();
     readonly styring: Styring;
@@ -313,6 +317,9 @@ export class Spill {
         this.kort = new Kortmaaler(g);
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
         settKvalitet(niva_);
+        g.toneMapping = T.AgXToneMapping;
+        g.toneMappingExposure = STIL.eksponering;
+        this.emner = lagEmner(g);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.grafikk = new Grafikk(g, this.scene, this.kamera.c, this.himmel);
         this.scene.add(this.ute, this.lykt);
@@ -615,6 +622,7 @@ export class Spill {
         this.hoyden = h;
         this.tegner.setPixelRatio(this.skala);
         this.tegner.setSize(b, h, false);
+        this.tegner.getDrawingBufferSize(felles.flate.value);
         this.grafikk.storrelse(el.width, el.height);
         this.kamera.c.aspect = b / h;
         this.kamera.vid = klem(56 * Math.pow(1.15 / (b / h), 0.32), 54, 78);
@@ -3083,6 +3091,8 @@ export class Spill {
         this.tall.oppdater(dt, this.kamera.c, this.bredde, this.hoyden);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
+        // Fakler og krystaller er sterke nok i mørket. Der tåler øyet mindre lys.
+        this.tegner.toneMappingExposure = STIL.eksponering * (this.hule ? 0.74 : 1);
         Sil.alleVelg();
         this.forhaand?.steg();
         this.kort.start();
@@ -3123,6 +3133,7 @@ export class Spill {
         this.himmel.dispose();
         this.vaer.dispose();
         this.grafikk.dispose();
+        this.emner.dispose();
         this.tegner.dispose();
         slippKvalitet();
     }

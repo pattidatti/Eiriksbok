@@ -21,6 +21,7 @@ const tegnAlle = async () => {
         g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     g.setSize(S, S, false);
     g.toneMapping = T.NeutralToneMapping;
+    g.toneMappingExposure = 1.35;
     const s = new T.Scene(),
         k = new T.PerspectiveCamera(26, 1, 1, 200),
         l = new T.DirectionalLight('#fff2dc', 3.2),

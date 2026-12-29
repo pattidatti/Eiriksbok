@@ -1649,7 +1649,7 @@ export const tust = (nr: number) => () => {
             r = 0.05 + i * 0.035;
         b.legg(
             new T.ConeGeometry(0.05, 0.35 + tilf() * 0.3, 3, 1, true),
-            ['#6da43c', '#82b949', '#9acb5a'][i % 3],
+            ['#4c6b30', '#5a7838', '#6b8543'][i % 3],
             Math.sin(a) * r,
             0.18,
             Math.cos(a) * r,

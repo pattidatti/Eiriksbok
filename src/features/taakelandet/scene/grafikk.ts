@@ -90,14 +90,17 @@ export const gjettBilde = (m = maskin(), prove = fartsprove): Bildevalg => {
 const W = new Float32Array(6),
     MOT = new T.Vector3(),
     A = new T.Vector3();
-/** Fargetonen i hver landsdel: kontrast, metning, farge i skyggene (3), farge i lyset (3), hinne av glød. */
+/**
+ * Et lite drag av farge i hver landsdel: kontrast, metning, farge i skyggene (3), farge i lyset (3), hinne av
+ * glød. Resten av utseendet ligger i stil.ts, så her skal det være lite.
+ */
 const TONE = [
-    [0.1, 1.05, -0.012, 0.0, 0.016, 0.02, 0.012, -0.012, 0.03],
-    [0.2, 1.06, -0.018, 0.004, 0.012, 0.034, 0.022, -0.024, 0.055],
-    [0.08, 1.08, -0.01, 0.004, 0.018, 0.016, 0.012, 0.0, 0.04],
-    [0.16, 1.02, -0.014, -0.004, 0.024, 0.01, 0.01, 0.008, 0.03],
-    [0.26, 1.1, 0.012, -0.012, -0.004, 0.05, 0.012, -0.03, 0.05],
-    [0.1, 1.08, 0.004, -0.012, 0.03, 0.006, 0.01, 0.026, 0.09],
+    [0, 1, -0.004, 0, 0.005, 0.006, 0.004, -0.004, 0.03],
+    [0.04, 1, -0.006, 0.002, 0.004, 0.01, 0.007, -0.008, 0.055],
+    [0, 1.02, -0.003, 0.002, 0.006, 0.005, 0.004, 0, 0.04],
+    [0.04, 0.98, -0.004, -0.001, 0.008, 0.003, 0.003, 0.003, 0.03],
+    [0.1, 1.04, 0.004, -0.004, -0.002, 0.016, 0.004, -0.01, 0.05],
+    [0.03, 1, 0.001, -0.004, 0.01, 0.002, 0.003, 0.008, 0.09],
 ];
 
 /** Tegner bildet. På Enkel og Vanlig går det rett til skjermen, som før. */
@@ -322,10 +325,10 @@ export class Grafikk {
             ild = this.land[4];
         s.tone.value.set(
             // Under trærne om natta må monstrene synes. Der er bildet mykere og lysere.
-            T_[0] * (1 - 0.6 * natt * skog) + 0.06 * lavt + 0.06 * natt * (1 - skog),
-            T_[1] + 0.05 * lavt - 0.04 * H.sky,
+            T_[0] * (1 - 0.6 * natt * skog),
+            T_[1],
             1 + 0.02 * lavt + 0.14 * natt * skog,
-            bland(0.09, 0.2, Math.max(natt * 0.5, under))
+            0.16 * under
         );
         s.skyggeF.value.set(T_[2] - 0.008 * natt, T_[3] - 0.004 * natt, T_[4] + 0.014 * natt);
         s.hoylysF.value.set(

@@ -159,53 +159,6 @@ export const kobleBaklys = (s: Skyggelegger, styrke: number) => {
     );
 };
 
-/**
- * Fin struktur i det som er bygd av enkle former. Fargen forteller hva det er: brunt er tre med årer,
- * grått er stein med korn og sprekker, resten får bare litt ujevn maling. Lyset følger strukturen.
- */
-export const kobleStruktur = (s: Skyggelegger, styrke = 1) => {
-    s.vertexShader =
-        'varying vec3 vLok; varying vec3 vLokN;\n' +
-        s.vertexShader.replace(
-            '#include <begin_vertex>',
-            `#include <begin_vertex>
- vLokN = normal; vLok = position;
- #ifdef USE_INSTANCING
- vLok *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
- #endif`
-        );
-    s.fragmentShader =
-        'varying vec3 vLok; varying vec3 vLokN; float ujFin = 0.;\n' +
-        s.fragmentShader
-            .replace(
-                '#include <color_fragment>',
-                `#include <color_fragment>
- float finN = smoothstep(46., 7., length(vSyn)) * ${styrke.toFixed(2)};
- if (finN > .01) {
-  vec3 lx = dFdx(vLok), ly = dFdy(vLok), ln = abs(vLokN); vec2 lu, ux, uy;
-  if (ln.y > max(ln.x, ln.z)) { lu = vLok.xz; ux = lx.xz; uy = ly.xz; } else if (ln.x > ln.z) { lu = vLok.zy; ux = lx.zy; uy = ly.zy; } else { lu = vLok.xy; ux = lx.xy; uy = ly.xy; }
-  float hoyF = max(vColor.r, max(vColor.g, vColor.b)), lavF = min(vColor.r, min(vColor.g, vColor.b)), mett = (hoyF - lavF) / (hoyF + .001);
-  float tre = smoothstep(.3, .5, mett) * step(vColor.b, vColor.g) * step(vColor.g, vColor.r) * smoothstep(.42, .26, vColor.g), stein = smoothstep(.34, .16, mett);
-  vec4 f1 = textureGrad(stoyT, lu * .55, ux * .55, uy * .55), f2 = textureGrad(stoyT, lu * 1.7 + .31, ux * 1.7, uy * 1.7);
-  vec2 aa = vec2(2.6, .17); vec4 aar = textureGrad(stoyT, lu * aa + (f1.rg - .5) * vec2(.12, 0.), ux * aa, uy * aa);
-  // Årer i treverk, mørke der de ligger dypt.
-  float ar = aar.r * .62 + aar.g * .38, spr = smoothstep(.13, .02, f1.b) * smoothstep(.45, .65, f1.r);
-  diffuseColor.rgb *= 1. + finN * ((f1.r - .5) * .16 + tre * (ar - .5) * .62 + stein * ((f2.g - .5) * .3 + (f1.g - .5) * .22 - spr * .3));
-  ujFin = finN * (tre * ar * .022 + stein * (f2.r * .014 + f1.r * .02 - spr * .02) + (1. - max(tre, stein)) * f1.g * .005);
- }`
-            )
-            .replace(
-                '#include <normal_fragment_begin>',
-                `#include <normal_fragment_begin>
- if (finN > .01) {
-  vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
-  vec2 dM = .55 * vec2(length(px), length(py)), dH = clamp(vec2(dFdx(ujFin), dFdy(ujFin)), -dM, dM);
-  vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
-  normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2));
- }`
-            );
-};
-
 /** Skriver i bildet hvor mye krokene får gjøre dette mørkere. Tynne strå og løse blader tåler lite. */
 /**
  * Bakken helt nær deg: strå på kryss og tvers i gresset og korn i jord og sand. Setter inn i skyggeleggeren

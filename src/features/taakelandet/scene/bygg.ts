@@ -2,10 +2,12 @@
 
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
-import { kobleBaklys, kobleKroker, kobleRikt, kobleStruktur, rikereBiter } from './grafikkbiter';
+import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
 import { lettereBiter, solskygge } from './lettelys';
 import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
+import { EMNE, eier, emneT } from './emner';
+import { GRAD, STIL, stilfarge, tall, v3 } from './stil';
 
 type Farge = string | ((x: number, y: number, z: number) => string);
 type Skala = number | [number, number, number];
@@ -49,6 +51,66 @@ const rundboks = (w: number, h: number, d: number, k: number) => {
     return g;
 };
 
+/* ---------- hva hver del er laget av ---------- */
+/** Settes av den som bygger noe som ikke kan gjettes av fargen, for eksempel klær. */
+export const stoffhint: { v: ((hex: string) => number) | null } = { v: null };
+/** Gjetter stoffet av fargen: brunt er tre, grått er stein, lyst er puss, og sterke farger er tak eller tøy. */
+export const emneAv = (h: string, form: string) => {
+    const flat = form === 'BoxGeometry' || form === 'BufferGeometry';
+    if (stoffhint.v) return stoffhint.v(h);
+    F.set(h);
+    const { h: tone, s, l } = F.getHSL(HSL, T.SRGBColorSpace);
+    if (l > 0.8 && s < 0.75) return EMNE.puss;
+    if (form === 'BufferGeometry' && l > 0.36 && s > 0.17) return EMNE.spon;
+    if (s < 0.17) return l < 0.32 ? EMNE.slitt : EMNE.stein;
+    if (tone > 0.03 && tone < 0.125 && l < 0.62) return EMNE.tre;
+    if (tone > 0.62 && tone < 0.8 && s < 0.24) return EMNE.stein;
+    if (tone > 0.2 && tone < 0.45) return flat ? EMNE.spon : EMNE.slitt;
+    return flat ? EMNE.spon : EMNE.toy;
+};
+const HSL = { h: 0, s: 0, l: 0 };
+/** Hvor teksturen ligger på hver trekant, i meter langs og på tvers av årene. */
+const leggEmne = (
+    q: T.BufferGeometry,
+    slag: string,
+    sk: T.Vector3,
+    forskyv: number,
+    ut: number[]
+) => {
+    const p = q.attributes.position,
+        n = q.attributes.normal,
+        kvad = slag === 'BufferGeometry',
+        rund = /Cylinder|Cone|Lathe|Capsule/.test(slag);
+    q.computeBoundingBox();
+    const b = q.boundingBox!,
+        l = [(b.max.x - b.min.x) * sk.x, (b.max.y - b.min.y) * sk.y, (b.max.z - b.min.z) * sk.z],
+        lengst = l.indexOf(Math.max(...l)),
+        radius = Math.max(l[0], l[2]) / 2,
+        v = [0, 0, 0];
+    for (let i = 0; i < p.count; i += 3) {
+        // Den aksen trekanten vender mot, tas bort.
+        const nx = Math.abs(n.getX(i) + n.getX(i + 1) + n.getX(i + 2)) / sk.x,
+            ny_ = Math.abs(n.getY(i) + n.getY(i + 1) + n.getY(i + 2)) / sk.y,
+            nz = Math.abs(n.getZ(i) + n.getZ(i + 1) + n.getZ(i + 2)) / sk.z,
+            bort = nx > ny_ && nx > nz ? 0 : ny_ > nz ? 1 : 2,
+            a = kvad && bort !== 0 ? 0 : bort === lengst ? (bort + 1) % 3 : lengst,
+            c = 3 - bort - a;
+        let a0 = 0;
+        for (let k = 0; k < 3; k++) {
+            v[0] = p.getX(i + k) * sk.x;
+            v[1] = p.getY(i + k) * sk.y;
+            v[2] = p.getZ(i + k) * sk.z;
+            if (rund && bort !== 1) {
+                let w = Math.atan2(v[0], v[2]);
+                if (!k) a0 = w;
+                else if (w - a0 > Math.PI) w -= Math.PI * 2;
+                else if (a0 - w > Math.PI) w += Math.PI * 2;
+                ut.push(v[1] + forskyv, w * radius + forskyv * 0.61, 0);
+            } else ut.push(v[a] + forskyv, v[c] + (l[c] < 0.24 ? 0 : forskyv * 0.61), 0);
+        }
+    }
+};
+
 let rnd = lagTilfeldig(11);
 /** Samme modell hver gang, uansett hvor mange som er bygd før. */
 export const fro = (n: number) => (rnd = lagTilfeldig(n));
@@ -60,6 +122,8 @@ export class Bygg {
     private n: number[] = [];
     private c: number[] = [];
     private t: number[] = [];
+    /** Langs årene, på tvers av dem, og hva delen er laget av. */
+    private e: number[] = [];
 
     legg(
         geo: T.BufferGeometry,
@@ -75,6 +139,8 @@ export class Bygg {
         const q = geo.index ? geo.toNonIndexed() : geo.clone();
         if (Array.isArray(s)) S.set(...s);
         else S.set(s, s, s);
+        const e0 = this.e.length;
+        leggEmne(q, geo.type, S, (((e0 / 9) * 0.377) % 7) + 0.03, this.e);
         // Runde former beholder normalene sine, så de blir myke. Bokser og kantete stein får harde flater.
         q.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S));
         const a = q.attributes.position,
@@ -98,6 +164,9 @@ export class Bygg {
                 tint =
                     f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : f[0] === '~' ? TYNT : 0;
                 if (tint > 0 || tint === -2) f = f.slice(1);
+                const slag = tint < 0 ? 0 : emneAv(f, geo.type);
+                for (let k = 0; k < 3; k++) this.e[e0 + (i + k) * 3 + 2] = slag;
+                if (tint >= 0) f = stilfarge(f, tint > 0);
                 F.set(f);
                 if (tint >= 0) F.multiplyScalar(ulik);
             }
@@ -119,6 +188,7 @@ export class Bygg {
         }
         for (const c of b.c) this.c.push(c);
         for (const t of b.t) this.t.push(t);
+        for (const e of b.e) this.e.push(e);
         return this;
     }
     /** Avrundede kanter på boksene som kommer etter denne, i meter. 0 gir skarpe kanter. */
@@ -172,6 +242,7 @@ export class Bygg {
         }
         for (const c of b.c) this.c.push(c);
         for (const t of b.t) this.t.push(t);
+        for (const e of b.e) this.e.push(e);
         return this;
     }
     /** Ferdig modell. `skygge` er hvor mørkt det blir nederst og under kanter, som om lyset ikke når helt ned. */
@@ -198,6 +269,7 @@ export class Bygg {
         b.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
         b.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
         b.setAttribute('tint', new T.Float32BufferAttribute(this.t, 1));
+        b.setAttribute('emne', new T.Float32BufferAttribute(this.e, 3));
         return b;
     }
 }
@@ -246,6 +318,10 @@ export const felles = {
     /** Himmelen rett opp og ved horisonten, slik den vises. Vannet speiler dem. */
     himmelTopp: { value: new T.Vector3(0.3, 0.5, 0.9) },
     himmelDis: { value: new T.Vector3(0.8, 0.9, 1) },
+    /** Så stort bildet er, i piksler. */
+    flate: { value: new T.Vector2(1, 1) },
+    /** Hvor gyllent lyset er (x), og hvor mye uvær det er (y). */
+    grad: { value: new T.Vector2() },
 };
 
 /** På lav kvalitet regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes. */
@@ -262,6 +338,8 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
   return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
+/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, i grafikkpass.ts. */
+export const gradIStoff = () => kvalitet.niva < 2;
 /** Bitene til three slik de var. De settes tilbake når spillet lukkes, ellers ødelegger vi andre 3D-sider. */
 const FOER: Partial<typeof T.ShaderChunk> = {};
 for (const k of [
@@ -289,6 +367,7 @@ export const settKvalitet = (niva: number) => {
     C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n #ifdef LETTDIS\n varying vec4 vDis;\n ${DIS}\n #endif\n#endif`;
     C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n #ifdef LETTDIS\n vDis = vec4(disen(vSyn), skyen(vSyn));\n #endif\n#endif`;
     C.fog_pars_fragment = `#ifdef USE_FOG
+ ${gradIStoff() ? `uniform vec2 flateU; ${GRAD()}` : ''}
  uniform vec3 fogColor; varying vec3 vSyn; uniform vec3 disSol; uniform vec3 lavfargeU;
  #ifdef LETTDIS
  uniform vec3 solRetning; uniform sampler2D stoyT; varying vec4 vDis;
@@ -306,6 +385,7 @@ export const settKvalitet = (niva: number) => {
  #endif
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disV.z * .6), disV.x);
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disV.z * .75), disV.y);
+ ${gradIStoff() ? 'gl_FragColor.rgb = grad(gl_FragColor.rgb, gl_FragCoord.xy / flateU);' : ''}
 #endif`;
     C.lights_fragment_begin = C.lights_fragment_begin.replace(
         'getDirectionalLightInfo( directionalLight, directLight );',
@@ -342,6 +422,8 @@ export const kobleDis = (s: Skyggelegger) => {
     s.uniforms.skyerU = felles.skyer;
     s.uniforms.lavtaakeU = felles.lavtaake;
     s.uniforms.lavfargeU = felles.lavfarge;
+    s.uniforms.flateU = felles.flate;
+    s.uniforms.gradU = felles.grad;
     if (kvalitet.niva > 1) kobleRikt(s);
     else s.uniforms.solskyggeT = solskygge;
 };
@@ -376,7 +458,7 @@ vec4 host(vec2 p) {
  float lund = sin(p.x * .0061 + 1.3) * sin(p.y * .0073 + .4) + .35 * sin(p.x * .017 + p.y * .021);
  float m = step(1. - smoothstep(.62, .95, lund) * .85 - .035, b);
  vec3 f = a < .45 ? vec3(1.75, .98, .1) : a < .78 ? vec3(1.85, .62, .07) : vec3(1.6, .3, .1);
- return vec4(f, m);
+ return vec4(mix(vec3(1.15, .85, .45), f, .42) * .85, m);
 }
 `;
 // Ting som kommer i veien for blikket, blir aldri prikkete. Bregner og småbusker synker ned i bakken,
@@ -406,6 +488,104 @@ const snitt = (avst: string, r: string, bukt: number) => `
 const SNITTKANT =
     '#include <color_fragment>\n diffuseColor.rgb *= mix(vec3(.4, .33, .4), vec3(1.), smoothstep(.02, .13, snittD));';
 
+/** Fargene som settes per ting, gjort om på samme måte som `stilfarge`. */
+const STILFARGE = () => {
+    const f = STIL.farge,
+        L = (h: string) => v3(F.set(h).toArray() as [number, number, number]);
+    return `vec3 stilI(vec3 c) {
+ if (c.r > 1.5) return c;
+ vec3 q = sqrt(c); float l = dot(q, vec3(.3, .59, .11)), d = max(q.r, max(q.g, q.b)) - min(q.r, min(q.g, q.b));
+ float li = clamp((min(q.r, q.b) - q.g) * 5., 0., .75);
+ q = l + (q - l) * (1. - li) * min(${tall(f.mett)}, ${tall(f.tak)} / max(d, .01));
+ q = pow(max(q, 0.), vec3(${tall(f.gamma)})) * ${tall(f.styrke)};
+ return mix(q * q, mix(${L(f.mork)}, ${L(f.lys)}, l * l), ${tall(f.mye)});
+}
+`;
+};
+/**
+ * Slitasje: årer i treet, sprekker i steinen, skitt som har rent nedover og mose på det som vender opp.
+ * Gode maskiner får også ujevnheter som lyset legger seg i, og et glimt av sola der det er vått eller blankt.
+ */
+const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => {
+    const o = STIL.slitt,
+        hoy = kvalitet.hoy,
+        plante = slag === 'plante' || slag === 'lov' || slag === 'smaa';
+    if (!emneT.value) return;
+    s.uniforms.emneT = emneT;
+    s.uniforms.vaatU = felles.vaat;
+    // 1 på det som går omkring, og 2 på kjempene.
+    s.uniforms.lokalU = { value: egen ? 2 : mye < 1 ? 1 : 0 };
+    s.vertexShader =
+        `${plante ? '' : 'attribute vec3 emne; varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN;'} varying float vStilT;\n` +
+        s.vertexShader.replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+ vStilT = tint; ${
+     plante
+         ? ''
+         : `vEm = emne.xy; vEmN = emne.z; vLok = position; vLokN = normal;
+ #ifdef USE_INSTANCING
+ vLok *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+ #endif`
+ }`
+        );
+    s.fragmentShader =
+        `precision highp sampler2DArray; uniform sampler2DArray emneT; uniform float vaatU; varying float vStilT;
+ ${plante ? '' : 'varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN; uniform float lokalU, folkU;'} vec4 emS = vec4(.6, .5, .5, .5); float emGl = 0.;\n` +
+        s.fragmentShader.replace(
+            '#include <color_fragment>',
+            plante
+                ? `#include <color_fragment>
+ { vec3 vv = vSyn + cameraPosition; diffuseColor.rgb *= .8 + .4 * texture2D(stoyT, vec2(vv.x + vv.z, vv.y) * .13).r; }`
+                : `#include <color_fragment>
+ if (vStilT > -.5) {
+  float emSk = vEmN < 1.5 ? .5 : vEmN < 2.5 ? .55 : vEmN < 3.5 ? .4 : vEmN < 4.5 ? 1.5 : vEmN < 5.5 ? 1.8 : .5;
+  if (lokalU > 1.5) {
+   // Kjempene er myke former uten egne teksturplasser. Der legges berget på fra den sida flata vender mot.
+   vec3 ln = abs(vLokN); vec2 lu = ln.y > max(ln.x, ln.z) ? vLok.xz : ln.x > ln.z ? vLok.zy : vLok.xy;
+   emS = mix(vec4(.6, .5, .5, .5), texture(emneT, vec3(lu * .16, 10.)), .8);
+  } else emS = texture(emneT, vec3(vEm * emSk, vEmN));
+  float langtE = smoothstep(90., 25., length(vSyn));
+  // Det som rører på seg, har skitten med seg. Ellers ville den glidd over kroppen.
+  vec3 vv = lokalU > .5 ? vLok : vSyn + cameraPosition;
+  float opp = dot(normalize(vNormal), viewMatrix[1].xyz);
+  vec4 fl = texture2D(stoyT, abs(opp) > .7 ? vv.xz * .11 : vec2((vv.x + vv.z) * .16, vv.y * (lokalU > 1.5 ? .12 : .034)));
+  diffuseColor.rgb *= mix(1., .28 + emS.r * 1.32, ${tall(o.korn * (0.5 + 0.5 * mye))});
+  // Skitt og vann som har rent.
+  float skitt = smoothstep(.42, .85, fl.r * .75 + fl.g * .25 + (1. - emS.g) * .22) * ${tall(o.skitt)} * (1. - .6 * folkU);
+  diffuseColor.rgb *= mix(vec3(1.), vec3(.5, .46, .4), skitt);
+  if (vEmN < 3.5 || vEmN > 5.5) {
+   float mo = smoothstep(.35, .95, opp) * .8 + smoothstep(.2, .7, -emS.g + .55) * .3;
+   mo = smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - folkU);
+   diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(o.mosefarge)} * (.45 + emS.r * 1.1), mo);
+   emGl = (1. - mo) * (vEmN > 1.5 && vEmN < 2.5 ? 1. : vEmN < .5 ? .8 : .35);
+  } else emGl = vEmN > 4.5 ? .7 : .08;
+  emGl *= (.3 + emS.g) * (1. + vaatU * 1.5) * langtE; diffuseColor.rgb *= 1. - .22 * vaatU;
+ }`
+        );
+    if (plante || !hoy) return;
+    s.fragmentShader = s.fragmentShader
+        .replace(
+            '#include <normal_fragment_begin>',
+            `#include <normal_fragment_begin>
+ if (vStilT > -.5) {
+  vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(vEm), s1 = dFdy(vEm);
+  vec3 p1 = cross(q1, normal), p0 = cross(normal, q0), tT = p1 * s0.x + p0 * s1.x, bT = p1 * s0.y + p0 * s1.y;
+  float dT = max(dot(tT, tT), dot(bT, bT)), kT = dT == 0. ? 0. : inversesqrt(dT); vec2 nT = (emS.ba * 2. - 1.) * smoothstep(60., 12., length(vSyn));
+  normal = normalize(normal + (tT * nT.x + bT * nT.y) * kT * ${tall(1.05 * o.korn * (0.5 + 0.5 * mye))});
+ }`
+        )
+        .replace(
+            '#include <envmap_fragment>',
+            `{
+  vec3 hv = normalize(normalize((viewMatrix * vec4(solRetning, 0.)).xyz) + normalize(vViewPosition));
+  float gl = pow(max(dot(normal, hv), 0.), 26.) * emGl * ${tall(o.glans)};
+  outgoingLight += disSol * disSol * gl * min(1.4, reflectedLight.directDiffuse.g / max(diffuseColor.g, .02) * .55);
+ }
+ #include <envmap_fragment>`
+        );
+};
+
 /** Så nær linsa må noe være før det skjæres bort, i meter. */
 const VANLIG_NAERT = { value: 1.1 },
     FOLK_NAERT = { value: 0.8 };
@@ -415,11 +595,20 @@ type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
  * «lov» er bladklynger: små flater som alltid vender mot kameraet, med lys som om krona var en kule.
  * `struktur` er hvor mye av årene i tre og kornene i stein som skal med på Høy og Ultra.
  */
-export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast', struktur = 1) {
+export function stoff(
+    o: T.MeshLambertMaterialParameters = {},
+    slag: Slag = 'fast',
+    struktur = 1,
+    /** Kjempene: store, myke former som får bergtekstur. */
+    egen = false
+) {
     const m = new T.MeshLambertMaterial({ vertexColors: true, ...o });
-    m.onBeforeCompile = (s) => {
+    m.onBeforeCompile = (s, tegner) => {
+        const fremmed = !!eier.tegner && !!tegner && tegner !== eier.tegner;
         kobleDis(s);
+        if (fremmed) s.uniforms.gradU = { value: new T.Vector2(-1, 0) };
         s.uniforms.nattU = felles.natt;
+        s.uniforms.folkU = { value: m.userData.folk ? 1 : 0 };
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;
@@ -430,15 +619,16 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
         if (levende) s.uniforms.jegSyn = felles.jegSyn;
         s.vertexShader =
             (levende ? `uniform vec3 jegSyn;${SYNK}${VIK}` : '') +
-            'attribute float tint; uniform float nattU; uniform float tidU; uniform float vindU; uniform vec3 jegU;\n' +
+            'attribute float tint; uniform float folkU; uniform float nattU; uniform float tidU; uniform float vindU; uniform vec3 jegU;\n' +
             (levende ? HOST : '') +
+            STILFARGE() +
             s.vertexShader.replace(
                 '#include <color_vertex>',
                 `vColor = vec3(1.0); vColor *= color;
  if (tint < -1.5) vColor *= 1. + nattU * ${lyser ? '5.' : '2.6'};
  else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(${lyser ? '9.5, 6.6, 2.7' : '3.6, 2.7, 1.2'});
  #ifdef USE_INSTANCING_COLOR
- vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, clamp(tint, 0., 1.));
+ vColor.xyz *= mix(vec3(1.0), ${slag !== 'gress' ? `mix(stilI(instanceColor.xyz), instanceColor.xyz, .38 * folkU)` : 'instanceColor.xyz'}, clamp(tint, 0., 1.));
  ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * ' + (lyser ? '6.' : '3.4') + ';'}
  #endif
  ${
@@ -573,20 +763,23 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 )
                 .replace('#include <color_fragment>', SNITTKANT);
         }
-        if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
+        if (slag !== 'gress') {
+            if (!fremmed) kobleSlitt(s, slag, struktur, egen);
+            kobleKant(s, 0.45);
+        }
         if (kvalitet.niva > 1) {
             if (levende || slag === 'gress') {
                 kobleBaklys(s, slag === 'gress' ? 0.8 : 1);
                 // Med glatte bladkanter styrer den fjerde kanalen kanten, så den må være i fred.
                 if (!m.alphaToCoverage) kobleKroker(s, slag === 'gress' ? 0.3 : 0.55);
-            } else if (struktur) kobleStruktur(s, struktur);
+            }
         }
     };
     if (slag === 'gress' || slag === 'smaa') rekkevidde(m, 46);
     m.userData.lov = slag === 'lov';
-    // Årene og kornene finnes bare på Høy og Ultra. Ellers deler alle ett program, for hvert nytt
+    // Ujevnhetene finnes bare på gode maskiner. Ellers deler alle ett program, for hvert nytt
     // program er et hakk på en svak maskin.
-    m.customProgramCacheKey = () => 'taake-' + slag + (kvalitet.niva > 1 ? struktur : '');
+    m.customProgramCacheKey = () => 'taake-' + slag + (kvalitet.hoy ? struktur : '');
     return m;
 }
 /** Til dem som står mellom deg og kameraet. Du ser tvers gjennom midten, men kanten står igjen som et omriss. */
@@ -647,12 +840,22 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
 /** Folk skjæres først bort helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
 export const folkestoff = (o: T.MeshLambertMaterialParameters = {}, struktur = 0.35) => {
     const m = stoff(o, 'fast', struktur);
+    // Eleven skal kjenne igjen fargene sine, så folk er reinere enn resten av verden.
+    m.userData.folk = true;
     m.userData.naert = FOLK_NAERT;
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */
 export const bladstoff = (myk = false) =>
-    stoff({ map: bladark(), alphaTest: 0.42, alphaToCoverage: myk, side: T.DoubleSide }, 'lov');
+    stoff(
+        {
+            map: bladark(),
+            alphaTest: 0.42,
+            alphaToCoverage: myk,
+            side: T.DoubleSide,
+        },
+        'lov'
+    );
 /** Vender bladkortene mot kameraet, eller mot sola når skyggen tegnes. */
 const KORT = `vec4 mvPosition = vec4(transformed, 1.);
  float kortS = 1.;

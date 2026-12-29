@@ -12,6 +12,14 @@ export const FERDIG = {
     oversikt: 0.4,
 };
 
+/** Feltet snøen dekker: hele kartet og litt til. */
+export const vinterfelt = (kart: { bredde: number; hoyde: number }) => ({
+    x: -450,
+    y: -350,
+    b: kart.bredde + 900,
+    h: kart.hoyde + 700,
+});
+
 const adresser = import.meta.glob<string>('./kart/verden/*.webp', {
     query: '?url',
     import: 'default',

@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, stoy } from '../regler/tall';
 import { fro, GLO, ny, tilf, type Bygg } from './bygg';
+import { STIL, stilblanding, stilfarge } from './stil';
 import { CE, HVITT, iArket, type Celle } from './tegninger';
 
 const F = new T.Color(),
@@ -39,7 +40,20 @@ class Vekstbygg {
         return this;
     }
     /** Ett bladkort. `s` er halve bredden, `vri` dreier det, `t` er hva slags farge (2 kan få høstfarge). */
-    kort(p: P3, n: P3, s: number, f: T.Color, celle: Celle, vri = 0, t = 0, smal = 1) {
+    kort(
+        p: P3,
+        n: P3,
+        s: number,
+        f: T.Color,
+        celle: Celle,
+        vri = 0,
+        t = 0,
+        smal = 1,
+        ferdig = false
+    ) {
+        // Hvite kort får fargen sin av hver enkelt vekst.
+        F.copy(f);
+        if (!ferdig && t !== 1) stilblanding(F);
         const i = this.p.length / 3,
             c = Math.cos(vri),
             q = Math.sin(vri);
@@ -53,7 +67,7 @@ class Vekstbygg {
                 y = b * s;
             this.p.push(...p);
             this.n.push(...n);
-            this.c.push(f.r, f.g, f.b);
+            this.c.push(F.r, F.g, F.b);
             this.t.push(t);
             this.uv.push(...iArket(celle, (a + 1) / 2, (b + 1) / 2));
             this.k.push(x * c - y * q, x * q + y * c);
@@ -105,7 +119,7 @@ class Vekstbygg {
                 V.copy(N).multiplyScalar(Math.cos(a)).addScaledVector(B, Math.sin(a));
                 this.p.push(c.x + V.x * m, c.y + V.y * m, c.z + V.z * m);
                 this.n.push(V.x, V.y, V.z);
-                F.set(typeof f === 'function' ? f(c.y, a, t) : f);
+                stilblanding(F.set(typeof f === 'function' ? f(c.y, a, t) : f));
                 this.c.push(F.r, F.g, F.b);
                 this.t.push(slag);
                 this.uv.push(
@@ -136,7 +150,7 @@ class Vekstbygg {
         celle: Celle,
         f0: string | T.Color,
         f1: string | T.Color,
-        o: { t?: number; staaende?: boolean } = {}
+        o: { t?: number; staaende?: boolean; ferdig?: boolean } = {}
     ) {
         const fra = this.p.length / 3,
             m = p.length - 1;
@@ -150,6 +164,7 @@ class Vekstbygg {
                 );
                 this.n.push(...nor);
                 F.set(f0).lerp(F2.set(f1), u);
+                if (!o.ferdig && o.t !== 1) stilblanding(F);
                 this.c.push(F.r, F.g, F.b);
                 this.t.push(o.t ?? 0);
                 // Bregner står i arket med rota ned, greiner med rota til venstre.
@@ -193,7 +208,7 @@ class Vekstbygg {
                 this.p.push(mx + c * rr, yy, mz + s * rr);
                 const l = Math.hypot(1, ny_);
                 this.n.push(c / l, ny_ / l, s / l);
-                F.set(f);
+                F.set(stilfarge(f));
                 this.c.push(F.r, F.g, F.b);
                 this.t.push(t);
                 this.uv.push(...iArket(2, i % 2 ? 1 : 0, yy === y + h ? 1 : 0));
@@ -298,7 +313,10 @@ export const krone = (
                 nl = Math.hypot(nx, ny_, nz) || 1,
                 h = klem((y - bunn) / (topp - bunn), 0, 1),
                 k = klem(0.08 + h * 0.55 + u * 0.24 + (tilf() - 0.5) * 0.22, 0, 1);
-            F.set(f[k < 0.5 ? 0 : 1]).lerp(F2.set(f[k < 0.5 ? 1 : 2]), k < 0.5 ? k * 2 : k * 2 - 1);
+            F.set(stilfarge(f[k < 0.5 ? 0 : 1], t === 1)).lerp(
+                F2.set(stilfarge(f[k < 0.5 ? 1 : 2], t === 1)),
+                k < 0.5 ? k * 2 : k * 2 - 1
+            );
             v.kort(
                 [x, y, z],
                 [nx / nl, ny_ / nl, nz / nl],
@@ -306,7 +324,9 @@ export const krone = (
                 F,
                 celle,
                 tilf() * 6.283,
-                t
+                t,
+                1,
+                true
             );
         }
     }
@@ -316,9 +336,7 @@ export const krone = (
 /* ---------- trær ---------- */
 const BARK = '#7a5a45',
     BARK2 = '#5d4336',
-    EIK: Farger = ['#2f6a35', '#6fae40', '#cfe06a'],
-    ASK: Farger = ['#2c6b45', '#5da64c', '#b4d868'],
-    BJ: Farger = ['#5b8f3a', '#a5cb55', '#eaf08f'];
+    { eik: EIK, ask: ASK, bjork: BJ, furu: FURU } = STIL.lauv;
 /** Røttene bøyer av fra stammen, blir smalere utover og går ned i jorda, også der det skråner. */
 const rotter = (b: Bygg, r: number, n: number, f: string) => {
     for (let i = 0; i < n; i++) {
@@ -439,7 +457,6 @@ export const bjork = (n: number) => {
     return v.fast(b, 0.2).geo();
 };
 /** Kystfuru: skjev rød stamme som vinden har bøyd, og krona som flate skyer øverst. */
-const FURU: Farger = ['#1f5548', '#4d9155', '#c2d873'];
 const FURUKRONE: Dott[][] = [
     [
         [1.15, 5.05, 0, 1.75],
@@ -745,7 +762,7 @@ export const berg = (
         fra = l.c.length;
     b.legg(g, '#ffffff');
     for (let i = fra; i < l.c.length; i += 3) {
-        const c = f(l.p[i], l.p[i + 1], l.p[i + 2], l.n[i + 1]);
+        const c = stilblanding(F.copy(f(l.p[i], l.p[i + 1], l.p[i + 2], l.n[i + 1])));
         l.c[i] *= c.r;
         l.c[i + 1] *= c.g;
         l.c[i + 2] *= c.b;
@@ -1040,8 +1057,8 @@ export const bregne = (hoy = true, mork = '#2a6136', lys = '#7fb552') => {
                 for (const j of [0, 1, 2, 0, 2, 3]) {
                     p.push(...q[j]);
                     n.push(ca * 0.35, 0.93, sa * 0.35);
-                    F.set(mork).lerp(
-                        F2.set(lys),
+                    F.set(stilfarge(mork)).lerp(
+                        F2.set(stilfarge(lys)),
                         klem(ytre + (j === 2 || j === 1 ? 0.25 : 0) + (s > 0 ? 0.1 : 0), 0, 1)
                     );
                     c.push(F.r, F.g, F.b);
@@ -1077,8 +1094,8 @@ export const straa = (o: {
         n: number[] = [],
         c: number[] = [],
         t: number[] = [],
-        A = new T.Color(o.rot),
-        B = new T.Color(o.topp),
+        A = new T.Color(o.tint ? o.rot : stilfarge(o.rot)),
+        B = new T.Color(o.tint ? o.topp : stilfarge(o.topp)),
         ledd = o.ledd ?? 1;
     for (let i = 0; i < o.n; i++) {
         const a = i * 2.39996 + tilf() * 0.8,
@@ -1128,7 +1145,7 @@ export const gress = (hoy = true) =>
         b: hoy ? 0.026 : 0.034,
         ut: 0.34,
         heng: 0.62,
-        rot: '#d2d6d2',
+        rot: '#8f938c',
         topp: '#ffffff',
         tint: 1,
         ledd: 2,
@@ -1144,7 +1161,7 @@ export const gressUte = () =>
         b: 0.058,
         ut: 0.36,
         heng: 0.5,
-        rot: '#d2d6d2',
+        rot: '#8f938c',
         topp: '#ffffff',
         tint: 1,
         fro: 66,
@@ -1230,7 +1247,7 @@ export const vannlilje = () => {
         c: number[] = [],
         t: number[] = [],
         tri = (a: P3, b: P3, d: P3, f: string, tint = 0) => {
-            F.set(f);
+            F.set(stilfarge(f));
             for (const u of [a, b, d]) {
                 p.push(...u);
                 n.push(0, 1, 0);

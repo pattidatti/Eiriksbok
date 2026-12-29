@@ -1,6 +1,7 @@
 // Leddene i lyskjeden på Høy og Ultra. Hvert ledd er én trekant over hele bildet og en skyggelegger.
 
 import * as T from 'three';
+import { GRAD } from './stil';
 import { felles } from './bygg';
 import { DYBDE, PRIKKSTOY, rikt, skyggeoppslag } from './grafikkbiter';
 
@@ -350,8 +351,9 @@ export const sammen = (niva: number) =>
             fokusU: { value: new T.Vector2(5, 0) },
             /** Hvor mye Ildland det er her, og hvor lyst det er. Der er himmelen mørk og rød. */
             ildU: { value: new T.Vector2() },
+            gradU: felles.grad,
         },
-        `${DYBDE}\n${STED}\n${PRIKKSTOY}
+        `${DYBDE}\n${STED}\n${PRIKKSTOY}\n${GRAD()}
  uniform sampler2D fraT, lysT, glodT, linseT, stoyT; uniform vec2 lysPx; uniform vec4 mengder, tone; uniform vec3 skyggeF, hoylysF; uniform float tidU; uniform mat4 kameraM; uniform vec2 ildU;
  void main() {
   vec2 u = vU; float z = dybdeVed(vU);
@@ -393,6 +395,7 @@ export const sammen = (niva: number) =>
   vec3 k = clamp(f, 0., 1.); f += (k * k * (3. - 2. * k) - k) * tone.x;
   // Det som er sterkere enn hvitt, bleker mot hvitt og ikke mot en grell farge.
   float topp = max(f.r, max(f.g, f.b)); if (topp > .9) f *= (1. - exp(-(topp - .9) / .1) * .1) / topp; f += (1. - f) * (1. - exp(-max(0., topp - 1.) * .28));
+  f = grad(f, vU);
   vec2 m = (vU - .5) * vec2(1.05, 1.); f *= 1. - tone.w * smoothstep(.12, .62, dot(m, m) * 1.6);
   float korn = prikkstoy(gl_FragCoord.xy + fract(tidU * 7.) * 91.) - .5; f += korn * (mengder.w * (1. - s * .6) + .004);
   gl_FragColor = vec4(f, 1.);

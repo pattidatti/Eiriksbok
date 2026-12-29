@@ -12,6 +12,7 @@ import * as del from './huledeler';
 import { Flekker, Ildsted, stoytekstur } from './ild';
 import { totem } from './modeller2';
 import { Myk } from './myk';
+import { stilfarge } from './stil';
 import { kobberstein } from './vekster';
 
 const G = 0.75,
@@ -97,6 +98,18 @@ const SONE: Sone[] = [
         krystall: ['*#e0481c', '*#ff8a3c', '*#ffe0a0'],
     },
 ];
+{
+    // Huler har grå og brun stein. Fargen i hver sone blir bare et drag over den.
+    const GRAA = ['#7a7268', '#626b74', '#6b5852', '#8fa3ae', '#5f6a60', '#54443f'];
+    SONE.forEach((s, i) => {
+        const mot = (h: string) =>
+            stilfarge(
+                '#' + new T.Color(h).lerp(new T.Color(GRAA[i] ?? GRAA[0]), 0.7).getHexString()
+            );
+        for (const k of ['gulv', 'gulv2', 'vegg', 'stein'] as const) s[k] = mot(s[k]);
+        s.topp = stilfarge(s.topp);
+    });
+}
 const soneFor = (h: Hule, n: number) =>
     h.sted ? h.sted.sone : n % 100 < 5 ? 0 : n % 100 < 9 ? 1 : n < 12 || n > 99 ? 2 : 3;
 const TAKET = new T.Color('#130e1d');
@@ -241,7 +254,7 @@ const straalestoff = () =>
  void main(){ float kant = abs(dot(normalize(vN), normalize(vS))); 
   float vi = atan(vU.x, vU.y); float stripe = .62 + .24 * sin(vi * 7. + tidU * .21) + .14 * sin(vi * 17. - tidU * .33);
   float a = pow(kant, 1.7) * stripe * smoothstep(0., .22, vHo) * smoothstep(1., .35, vHo) * .3 * smoothstep(1.5, 5., length(vS));
-  gl_FragColor = vec4(vF * a, 1.); }`,
+  gl_FragColor = vec4(vF * a * .42, 1.); }`,
     });
 const straaler = (l: { x: number; y: number; z: number; r: number; f: T.Color }[]) => {
     const g = new T.CylinderGeometry(0.62, 1, 1, 18, 1, true).translate(0, 0.5, 0),

@@ -1,6 +1,5 @@
-// Tegner den åpne verdenen. Alt som er felles med reisen, står i sildScene.ts. Her er bare det nye:
+// Tegner det som er særegent for verdenen. Kartet, veiene og skipene står i sildScene.ts. Her er
 // tåka over det eleven ikke har funnet, skip som leter etter nye byer, og handelsårene når hele Europa vises.
-import { Ferdigkart, hentKartbilde } from '../ferdigkart';
 import type { Kartmaler } from '../kartmaler';
 import { funnPaa } from '../funn';
 import { tegnLapp, tegnSkip } from '../hansaTegn';
@@ -10,7 +9,8 @@ import type { Stykke } from '../lydbok';
 import { BYGG, type Farkost, type Rute, type SildVare, type Tilstand, VARENAVN } from '../sild';
 import type { SildHud } from '../sildScene';
 import { AMBISJONER, ambisjon } from './ambisjoner';
-import { VERDENSAAR, VERDENSBYER } from './data';
+import { VERDENSBYER } from './data';
+import { VERDENSAAR } from './kalender';
 import type { Ambisjonskort, VerdenHud } from './hud';
 import {
     aarslonn,
@@ -104,23 +104,9 @@ export class VerdenScene extends StorbyScene {
             if (!t && nytt.hopp) g.hopp();
             return g;
         });
-        this.ferdig = new Ferdigkart(() => {
-            // Har karttråden svart, trengs ikke det grove kartet
-            if (!this.maler?.svar) this.tegnOm();
-        });
-        this.maler?.send({ slag: 'snoe', bilde: null, felt: this.vinterflate });
         this.alleSteder = this.steder;
         this.nyeSteder();
     }
-    /** Snøen er også malt ferdig. */
-    protected override nyVinter() {
-        void hentKartbilde('vinter').then((b) => {
-            this.vinterlag = b;
-            if (!this.maler?.svar) this.tegnOm();
-        });
-        return null;
-    }
-
     // --- Kartet og kameraet ---------------------------------------------------------------
 
     protected override naerbilde() {
@@ -130,12 +116,9 @@ export class VerdenScene extends StorbyScene {
             ? erStaaende()
                 ? 0.65
                 : 0.55
-            : // Like stort som på reisen, så byene og navnene er lette å lese
+            : // Så stort at byene og navnene er lette å lese
               Math.min(w / 1600, (h - 56) / 900);
         return { s, ved, felt: this.sorpaa ? FELT : NORD };
-    }
-    protected override get tett() {
-        return true;
     }
     protected override get faaMerker() {
         return this.spill.byer.length > 5 && this.zoomNaa < 1.35;
@@ -610,9 +593,8 @@ export class VerdenScene extends StorbyScene {
         if (this.svarkort || this.visHus) return;
         super.steg(dt);
     }
-    protected override voksTekst(by: string, nivaa: number, tomt: boolean) {
+    protected voksTekst(by: string, nivaa: number) {
         const plan = STORBYER[by];
-        if (!plan) return super.voksTekst(by, nivaa, tomt);
         const n = plan.aapner[nivaa] - plan.aapner[nivaa - 1];
         return `${this.spill.kart.by(by).navn} vokser! Nå kan du bygge ${plan.nytt[nivaa - 1]}. Du fikk ${n} nye tomter.`;
     }
@@ -815,7 +797,7 @@ export class VerdenScene extends StorbyScene {
                     if (p && !this.innMaal) this.flyt(p.x, p.y - 34, `Toll ${h.tall}`, '#a01414');
                     break;
                 }
-                // Reisen sier dette på en annen måte, for der er det bare sjørøvere ett sted
+                // Beskjeden sier hvor det er
                 case 'sjorovere':
                     this.lagre(g.s);
                     tatt.add(h);

@@ -134,7 +134,8 @@ export type Figur = {
         ft: number;
     };
 };
-const HUD = FARGER.hud,
+/** Huden er mørkere og mer værbitt her enn i speilet, for sola og disen lysner den. */
+const HUD = ['#ecb78e', '#db9d70', '#bb7b4f', '#8b5738', '#f2c9a6', '#673d27'],
     HAAR = FARGER.haar.slice(0, 6),
     KJOLE = FARGER.kjole.slice(0, 8);
 export const tilfeldigUtseende = (r: () => number): Utseende => {
@@ -154,7 +155,7 @@ export const elevUtseende = (n: number): Utseende => {
     return {
         kjole: FARGER.kjole[v.kjole],
         bukse: FARGER.bukse[v.bukse],
-        hud: FARGER.hud[v.hud],
+        hud: HUD[v.hud],
         haar: FARGER.haar[v.haar],
         hode: FRISYRER[v.hode],
         kappe: KAPPER[v.kappe - 1]?.farge,
@@ -170,7 +171,7 @@ export const valgNaa = (n: number): Valg => {
     return {
         hode: nr(FRISYRER, u.hode),
         haar: nr(FARGER.haar, u.haar),
-        hud: nr(FARGER.hud, u.hud),
+        hud: nr(HUD, u.hud),
         kjole: nr(FARGER.kjole, u.kjole),
         bukse: nr(FARGER.bukse, u.bukse),
         kappe: 0,
@@ -1064,11 +1065,54 @@ const HVIT = new T.Color(3.2, 3.2, 3.2),
     E = new T.Euler(),
     S = new T.Vector3();
 /** Leddene i meter fra bakken. */
-const HOFTE = 0.625,
-    LAAR = 0.285,
-    OVERARM = 0.232,
-    UNDERARM = 0.205,
-    KJOLEN = 0.52;
+const HOFTE = 0.93,
+    LAAR = 0.44,
+    OVERARM = 0.295,
+    UNDERARM = 0.262,
+    KJOLEN = 0.81,
+    /** Hvor høyt over kjolekanten hodet sitter. */
+    HALS = 0.655,
+    SKULDER = 0.222;
+type Maal = [x: number, y: number, z: number];
+const HODE: Maal = [0.56, 0.6, 0.6],
+    /**
+     * Kroppene er voksne: mindre hode, lengre bein og smalere armer. Delene er de samme,
+     * bare strukket, så alle klær, hatter og våpen passer.
+     */
+    FORM: Partial<Record<Figurdel, Maal>> = {
+        laar: [0.98, 1.55, 0.98],
+        legg: [0.95, 1.42, 0.92],
+        overarm: [0.86, 1.27, 0.86],
+        underarm: [0.84, 1.28, 0.84],
+        haand: [0.8, 0.88, 0.8],
+        kropp: [0.94, 1, 0.88],
+        vest1: [0.95, 1, 0.9],
+        vest2: [0.95, 1, 0.9],
+        hode: HODE,
+        oyne: [0.54, 0.42, 0.6],
+        maske: HODE,
+        kappe: [1, 1.28, 1],
+        ryggsekk: [0.94, 1, 0.9],
+        fjern: [0.9, 1.02, 0.86],
+    },
+    ETT: Maal = [1, 1, 1],
+    HAARET: string[] = ['skjegg', 'fletter', 'kort', 'lue', 'hale', 'krolle'].flatMap((h) => [
+        h,
+        h + 'H',
+    ]),
+    PLAGG = new T.Matrix4(),
+    /** Plassen til hatter, kapper og sekker fra samlingen, strukket som kroppsdelen de sitter på. */
+    strukket = (m: T.Matrix4, [x, y, z]: Maal) => PLAGG.copy(m).scale(S.set(x, y, z)),
+    /** Skriver en plass rett i lista, strukket langs kroppsdelens egne akser. */
+    skriv = (m: T.Matrix4, til: T.TypedArray, o: number, [x, y, z]: Maal) => {
+        const e = m.elements;
+        for (let i = 0; i < 4; i++) {
+            til[o + i] = e[i] * x;
+            til[o + 4 + i] = e[4 + i] * y;
+            til[o + 8 + i] = e[8 + i] * z;
+            til[o + 12 + i] = e[12 + i];
+        }
+    };
 
 /** Bare de store delene kaster skygge. Resten synes ikke i skyggen likevel. */
 const SKYGGE: Figurdel[] = [
@@ -1251,7 +1295,7 @@ export class Folk {
             n.count = 0;
         }
         if (n.count >= 4) return;
-        m.toArray(n.instanceMatrix.array, n.count * 16);
+        skriv(m, n.instanceMatrix.array, n.count * 16, d === 'hode' ? HODE : ETT);
         EN.toArray(n.instanceColor!.array, n.count * 3);
         n.count++;
     }
@@ -1284,7 +1328,12 @@ export class Folk {
     private sett(k: Figurdel | Hatthaar, m: T.Matrix4, c: T.Color) {
         const n = this.sett_[this.naa][k] ?? this.lag(k);
         if (n.count >= n.instanceMatrix.count) return;
-        m.toArray(n.instanceMatrix.array, n.count * 16);
+        skriv(
+            m,
+            n.instanceMatrix.array,
+            n.count * 16,
+            FORM[k as Figurdel] ?? (HAARET.includes(k) ? HODE : ETT)
+        );
         c.toArray(n.instanceColor!.array, n.count * 3);
         n.count++;
     }
@@ -1383,7 +1432,7 @@ export class Folk {
             frem = Math.min(1, f.fart * 1.6),
             legges = sv * bland(0.35, 1.22, frem),
             // Punktet kroppen vrir seg rundt: midt på når den ruller eller svømmer, ellers føttene.
-            midt = rull ? 0.56 : sv * 0.95,
+            midt = rull ? 0.72 : sv * 0.95,
             fall = f.ned > 0 ? f.ned + Math.sin(Math.min(1, f.ned) * Math.PI) * 0.12 : 0,
             c = (q: T.Color) => (f.blink > 0 ? HVIT : q),
             vakl = f.vakler ?? 0,
@@ -1408,6 +1457,8 @@ export class Folk {
             ),
             S.set(g * (1 + f.kvetsj), g * (1 - f.kvetsj * 0.9), g * (1 + f.kvetsj))
         );
+        // Lengre bein må bøyes mer for at en voksen skal komme like langt ned.
+        Z.senk *= f.gjor === 'sitte' ? 1.95 : 1.4;
         const y0 = -midt - Z.senk,
             // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
             grov = this.stasgrov,
@@ -1421,7 +1472,7 @@ export class Folk {
                 rot,
                 A,
                 0,
-                1.6,
+                1.7,
                 0.02,
                 -0.22 + Math.sin(t * 2.3) * 0.03,
                 0,
@@ -1473,14 +1524,14 @@ export class Folk {
             tray
         );
         if (utst?.klaer) this.sett(utst.klaer === 2 ? 'vest2' : 'vest1', bryst, c(EN));
-        this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
+        this.legg('hode', bryst, C, 0, HALS, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         const hatt = f.maske ? undefined : f.stas.hatt;
         this.sett(
             dekkerHaaret(hatt) ? `${f.hode}H` : f.hode,
             C,
             c(f.hode === 'lue' ? f.f.kjole : f.f.haar)
         );
-        if (hatt) this.stas.hatt(hatt, C, grov, liv);
+        if (hatt) this.stas.hatt(hatt, strukket(C, HODE), grov, liv);
         if (f.rolle && naer) {
             this.paakledd(f.rolle, 'hode', C);
             this.paakledd(f.rolle, 'bryst', bryst);
@@ -1495,7 +1546,7 @@ export class Folk {
                         : b < 0.13
                           ? 0.12 + Math.abs(b - 0.065) * 13
                           : 1;
-            this.legg('oyne', C, A, 0, 0.278, 0, 0, 0, 0, 1, Math.min(1, lukket), 1, EN);
+            this.legg('oyne', C, A, 0, 0.278 * HODE[1], 0, 0, 0, 0, 1, Math.min(1, lukket), 1, EN);
         }
         const kappedel = KAPPEDEL[f.stas.kappe ?? ''] ?? f.f.kappedel;
         if (f.f.kappe || kappedel)
@@ -1514,12 +1565,13 @@ export class Folk {
                 1,
                 c(f.f.kappe ?? EN)
             );
-        if (kappedel) this.stas.legg(kappedel, A, grov);
+        if (kappedel) this.stas.legg(kappedel, strukket(A, FORM.kappe!), grov);
         // Kappa skjuler sekken, så folk ser kappa. En sekk fra samlingen vil du vise fram.
         const sekk = kappedel && !f.stas.sekk ? null : f.f.sekk;
         if (f.stas.sekk && sekk) {
             lok.makeRotationZ(Math.sin(f.fase) * 0.03 * f.fart);
-            this.stas.sekk(f.stas.sekk, A.multiplyMatrices(bryst, lok), grov, liv);
+            A.multiplyMatrices(bryst, lok);
+            this.stas.sekk(f.stas.sekk, strukket(A, FORM.ryggsekk!), grov, liv);
         } else if (sekk) {
             const b = 0.86 + 0.34 * f.bunt;
             this.legg(
@@ -1557,11 +1609,11 @@ export class Folk {
             }
         }
         /* armene, og det høyre hånd holder */
-        this.legg('overarm', bryst, A, 0.235, 0.565, 0, Z.vs, Z.vr, Z.vu, 1, 1, 1, tray);
+        this.legg('overarm', bryst, A, SKULDER, 0.565, 0, Z.vs, Z.vr, Z.vu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.va, 0, 0, 1, 1, 1, tray);
         this.legg('haand', B, C, 0, -UNDERARM, 0, 0, 0.4, 0, 1, 1, 1, hud);
         if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
-        this.legg('overarm', bryst, A, -0.235, 0.565, 0, Z.hs, Z.hr, Z.hu, 1, 1, 1, tray);
+        this.legg('overarm', bryst, A, -SKULDER, 0.565, 0, Z.hs, Z.hr, Z.hu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.ha, 0, 0, 1, 1, 1, tray);
         this.legg('haand', B, C, 0, -UNDERARM, 0, 0, -0.4, 0, 1, 1, 1, hud);
         if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
@@ -1639,11 +1691,17 @@ export class Folk {
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: 0, fro: f.id * 1.7 };
         rot.copy(lok);
         if (hatt && !f.maske)
-            this.stas.hatt(hatt, C.makeTranslation(0, 1.195, 0.01).premultiply(rot), 2, liv);
+            this.stas.hatt(
+                hatt,
+                strukket(C.makeTranslation(0, KJOLEN + HALS, 0.01).premultiply(rot), HODE),
+                2,
+                liv
+            );
         const k = KAPPEDEL[kappe ?? ''] ?? f.f.kappedel;
-        if (k) this.stas.paa(k, rot, 2, 0, 1.165, -0.03, 0.1 + f.fart * 0.5);
+        if (k)
+            this.stas.paa(k, rot, 2, 0, KJOLEN + 0.645, -0.03, 0.1 + f.fart * 0.5, 0, 0, 1, 1.28);
         const v = VINGEDEL[vinge ?? ''];
-        if (f.svever > 0.3 && v) this.stas.paa(v, rot, 2, 0, 1.6, 0.02, -0.22);
+        if (f.svever > 0.3 && v) this.stas.paa(v, rot, 2, 0, 1.7, 0.02, -0.22);
     }
     private redskap(f: Figur): [Figurdel, T.Color] {
         const u = f.utstyr;
