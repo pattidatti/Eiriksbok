@@ -26,10 +26,12 @@ const VANLIG: Trinn = { naer: 1e3, vipp: -9, loft: true },
     INNTIL: Trinn = { naer: 1.6, vipp: -9, fritt: true },
     SKRAA: Trinn = { naer: 2.4, vipp: 1.1, fritt: true },
     // Mange steiner får et hull når du står bak dem. Da ser kameraet deg best fra vanlig avstand.
-    HULL: Trinn = { naer: 6.5, vipp: -9, fritt: true };
+    HULL: Trinn = { naer: 6.5, vipp: -9, fritt: true },
+    // Siste utvei. Her blir det en stund, så kameraet ikke hopper rundt og rundt.
+    NAKKE: Trinn = { naer: 0.85, vipp: 0.3, fritt: true };
 /** Det kameraet prøver, etter tur. Er det ikke plass bak deg i det hele tatt, hjelper det ikke å gå nærmere. */
-const REKKE = [TETT, OPP, OVER, INNTIL, SKRAA],
-    TRANG = [HULL, INNTIL, OPP, OVER, SKRAA];
+const REKKE = [TETT, OPP, OVER, INNTIL, SKRAA, NAKKE],
+    TRANG = [HULL, INNTIL, OPP, OVER, SKRAA, NAKKE];
 const UTFART = 3.4;
 /** Kortere enn dette er det ikke plass til kameraet bak deg. */
 const TRANGT = 2.2;
@@ -116,7 +118,8 @@ export class Frisikt {
     ) {
         if (this.borte) {
             this.sett = 0;
-            if (ser !== false || this.ventet < 0.09 || this.svar < 1) return;
+            if (ser !== false || this.ventet < (this.trinn === NAKKE ? 2 : 0.09) || this.svar < 1)
+                return;
             if (this.trinn === TETT && this.grense > TETT.naer) return this.prov(TETT, p, vend);
             const nr = this.rekke.indexOf(this.trinn);
             return this.prov(this.rekke[(nr + 1) % this.rekke.length], p, vend);
@@ -212,6 +215,6 @@ export class Oye {
         if (this.q) this.g.deleteQuery(this.q);
     }
 }
-/** Rekkefølgen: verden på 0, så øyet, så figurene. */
-export const OYE = 0.9,
-    ETTER_OYET = 1;
+/** Rekkefølgen: alt som står på bakken, så bakken og fjellet på 2, så øyet, så figurene. */
+export const OYE = 2.2,
+    ETTER_OYET = 2.3;
