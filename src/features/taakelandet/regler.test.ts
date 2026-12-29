@@ -99,21 +99,21 @@ describe('kartet', () => {
 describe('sekken', () => {
     it('har tolv plasser, og sier fra om det som ikke fikk plass', () => {
         const s = tomSekk();
-        expect(legg(s, 'leire', 60)).toBe(0);
-        expect(s.every((p) => p?.n === 5)).toBe(true);
+        expect(legg(s, 'leire', 120)).toBe(0);
+        expect(s.every((p) => p?.n === 10)).toBe(true);
         expect(legg(s, 'tre', 2)).toBe(2);
         expect(ta(s, 'leire', 7)).toBe(true);
-        expect(antall(s, 'leire')).toBe(53);
+        expect(antall(s, 'leire')).toBe(113);
         expect(ta(s, 'jern', 1)).toBe(false);
     });
     it('mister ingenting hvis det du lager ikke får plass', () => {
         const s = tomSekk();
-        legg(s, 'leire', 55);
+        legg(s, 'leire', 110);
         legg(s, 'tre', 5);
         const op = OPPSKRIFTER.find((o) => o.id === 'krukke')!;
         expect(lag(s, op)).toBe(false);
-        expect(antall(s, 'leire')).toBe(55);
-        ta(s, 'leire', 5);
+        expect(antall(s, 'leire')).toBe(110);
+        ta(s, 'leire', 10);
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
     });

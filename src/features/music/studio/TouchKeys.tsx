@@ -7,6 +7,7 @@ import { inScale, pitchName, TRACK_COLORS, type Track } from './model';
 import { IconButton, SmallButton } from './parts';
 import type { Layout } from './screen';
 import { padName } from './kits';
+import { CatchThis } from './Transport';
 import { DRUMS } from './sounds';
 import { set, useStudio } from './store';
 
@@ -31,6 +32,7 @@ export function TouchKeys({ track, keyId, layout }: TouchKeysProps) {
         <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
             <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto">
                 <RecordHere trackId={track.id} />
+                <CatchThis />
                 {!drums && (
                     <>
                         <SmallButton on={onlyKey} onClick={() => set({ onlyKey: !onlyKey })}>

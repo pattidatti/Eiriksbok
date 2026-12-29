@@ -34,7 +34,15 @@ export class Nett {
     private ws: WebSocket;
     private ko: Inn[] = [];
     private sist = 0;
-    private sistP = { x: 0, z: 0, r: 0, fart: 0, flagg: 0, tid: -99 };
+    private sistP: {
+        x: number;
+        z: number;
+        r: number;
+        fart: number;
+        flagg: number;
+        y?: number;
+        tid: number;
+    } = { x: 0, z: 0, r: 0, fart: 0, flagg: 0, tid: -99 };
     private sidenLagring = 0;
     private haster = false;
     private url: string;
@@ -164,13 +172,21 @@ export class Nett {
         const flagg =
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
-                (s.usaarbar > 0.6 ? FLAGG.skjult : 0),
+                (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
+                { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
+                    s.kropp.modus
+                ],
+            // Et vanlig hopp er kort. Det holder å si fra når du er et annet sted enn på bakken.
+            y = s.hule || Math.abs(j.y - s.gulv(j.x, j.z)) < 0.4 ? undefined : +j.y.toFixed(1),
             fart = s.farten,
             p = this.sistP,
             siden = na - p.tid,
+            gjettY = (p.y ?? j.y) + (p.flagg & FLAGG.sveve ? -1.75 * Math.min(siden, 3) : 0),
             gjettX = p.x + Math.sin(p.r) * p.fart * Math.min(siden, 3),
             gjettZ = p.z + Math.cos(p.r) * p.fart * Math.min(siden, 3),
-            feil = Math.hypot(gjettX - j.x, gjettZ - j.z);
+            feil =
+                Math.hypot(gjettX - j.x, gjettZ - j.z) +
+                (p.y === undefined ? (y === undefined ? 0 : 0.8) : Math.abs(gjettY - j.y) * 0.8);
         // Alene holder det å si fra av og til. Sammen med andre sier vi fra når de ellers ville gjettet feil.
         const maa = this.naer
             ? siden > this.takt * 0.95 &&
@@ -181,11 +197,17 @@ export class Nett {
             : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6;
         if (maa) {
             const r = fart > 0.3 ? s.fartsretning : j.r;
-            this.sistP = { x: j.x, z: j.z, r, fart, flagg, tid: na };
-            this.si(
-                ['p', +j.x.toFixed(1), +j.z.toFixed(1), +r.toFixed(2), +fart.toFixed(1), flagg],
-                true
-            );
+            this.sistP = { x: j.x, z: j.z, r, fart, flagg, y, tid: na };
+            const p: Inn = [
+                'p',
+                +j.x.toFixed(1),
+                +j.z.toFixed(1),
+                +r.toFixed(2),
+                +fart.toFixed(1),
+                flagg,
+            ];
+            if (y !== undefined) p.push(y);
+            this.si(p, true);
         }
         this.sidenLagring += dt;
         if (this.sidenLagring > LAGREHVERT) return this.lagre();

@@ -1,5 +1,6 @@
 import { findKey, type Key } from '../latverksted/theory';
 import { RATES, type Device } from './devices';
+import { withRepeats } from './groove';
 import { clamp, HIGH_PITCH, LOW_PITCH, scaleOf, type Clip, type Note, type Track } from './model';
 
 /* Enhetene som endrer tonene før de spilles: Akkord og Arpeggio. */
@@ -60,12 +61,16 @@ export function arpPitch(device: Device, held: number[], index: number): number 
     }
 }
 
-const cache = new WeakMap<Clip, { mark: string; notes: Note[] }>();
+/** `of` er stedet tonen sto før den ble delt opp i gjentakelser. */
+export type Ready = Note & { of?: number };
+const cache = new WeakMap<Clip, { mark: string; notes: Ready[] }>();
 
 /** Tonene i ett mønster av klippet, slik de skal spilles på dette sporet. */
-export function readyNotes(clip: Clip, track: Track, keyId: string): Note[] {
+export function readyNotes(clip: Clip, track: Track, keyId: string): Ready[] {
     const inside = () => {
-        const notes = clip.notes.filter((note) => note.at < clip.src - 1e-6);
+        const notes = clip.notes
+            .filter((note) => note.at < clip.src - 1e-6)
+            .flatMap((note) => withRepeats(note, track.kind === 'drums' ? 0.25 : note.len));
         // En lyd som glir fra tone til tone, og en hi-hat som lukkes, trenger riktig rekkefølge.
         return notes.sort((a, b) => a.at - b.at);
     };
@@ -82,12 +87,12 @@ export function readyNotes(clip: Clip, track: Track, keyId: string): Note[] {
     const old = cache.get(clip);
     if (old?.mark === mark) return old.notes;
 
-    let notes = inside().flatMap((note) =>
+    let notes: Ready[] = inside().flatMap((note) =>
         chordFor(track, keyId, note.pitch).map((pitch) => ({ ...note, pitch }))
     );
     if (arp) {
         const size = RATES[Math.round(arp.values.fart)];
-        const out: Note[] = [];
+        const out: Ready[] = [];
         let began = -1;
         let before = '';
         for (let i = 0; i * size < clip.src - 1e-6; i++) {

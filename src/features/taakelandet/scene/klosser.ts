@@ -10,6 +10,7 @@ import {
     erGulv,
     pakkOpp,
     plass,
+    rutene,
     takene,
     x0,
     yFor,
@@ -26,8 +27,8 @@ const TRE = '#7a4f2f',
     TRE2 = '#93653d',
     PUSS = '#efe3c8',
     STEIN = '#b3aba6',
-    STEIN2 = '#98919a',
-    STEIN3 = '#c6bdb2';
+    STEIN2 = '#a39a9c',
+    STEIN3 = '#c3b9ad';
 const sten = () => [STEIN, STEIN2, STEIN3][Math.floor(tilf() * 3)];
 const planke = () => ['#a87848', '#b38352', '#9b6d40', '#ad7d4d'][Math.floor(tilf() * 4)];
 
@@ -42,7 +43,6 @@ const steiner = (b: Bygg, fri: (x: number, y: number) => boolean, n = 9) => {
         }
     return b;
 };
-const sokkel = (b: Bygg, d = 0.34) => b.boks(3, 1.2, d, STEIN2, 0, -0.55, 0);
 const ramme = (b: Bygg) =>
     b.fas(0.02).boks(3, 0.2, 0.3, TRE, 0, 0.1, 0).boks(3, 0.22, 0.3, TRE, 0, 2.89, 0).fas(0);
 const blomsterkasse = (b: Bygg, y: number, z: number) => {
@@ -82,13 +82,13 @@ const MODELL: Record<Del, () => Bygg> = {
         return b.boks(3, 0.16, 0.2, TRE, 0, -0.2, -1.4).boks(3, 0.16, 0.2, TRE, 0, -0.2, 1.4);
     },
     vegg: () =>
-        ramme(sokkel(ny()))
+        ramme(ny())
             .boks(3, 2.7, 0.16, PUSS, 0, 1.5, 0)
             .boks(0.18, 2.6, 0.26, TRE, 0, 1.5, 0)
             .boks(0.16, 1.55, 0.24, TRE2, -0.75, 0.85, 0, 0, 0, 0.62)
             .boks(0.16, 1.55, 0.24, TRE2, 0.75, 0.85, 0, 0, 0, -0.62),
     dor: () => {
-        const b = ramme(sokkel(ny()))
+        const b = ramme(ny())
             .boks(0.72, 2.7, 0.16, PUSS, -1.14, 1.5, 0)
             .boks(0.72, 2.7, 0.16, PUSS, 1.14, 1.5, 0)
             .boks(1.6, 0.46, 0.16, PUSS, 0, 2.6, 0)
@@ -118,7 +118,7 @@ const MODELL: Record<Del, () => Bygg> = {
             .kjegle(0.2, 0.14, 4, '#3a3340', 1.2, 2.04, 0.4);
     },
     vindu: () => {
-        const b = ramme(sokkel(ny()))
+        const b = ramme(ny())
             .boks(3, 1, 0.16, PUSS, 0, 0.6, 0)
             .boks(3, 0.6, 0.16, PUSS, 0, 2.55, 0)
             .boks(0.92, 1.2, 0.16, PUSS, -1.04, 1.68, 0)
@@ -153,7 +153,7 @@ const MODELL: Record<Del, () => Bygg> = {
         return b;
     },
     steinvegg: () =>
-        steiner(sokkel(ny(), 0.56).boks(3, 3, 0.46, STEIN, 0, 1.5, 0), () => true, 10).boks(
+        steiner(ny().boks(3, 3, 0.46, STEIN, 0, 1.5, 0), () => true, 10).boks(
             3,
             0.16,
             0.56,
@@ -163,7 +163,7 @@ const MODELL: Record<Del, () => Bygg> = {
             0
         ),
     steindor: () => {
-        const b = sokkel(ny(), 0.56)
+        const b = ny()
             .boks(0.72, 3, 0.46, STEIN, -1.14, 1.5, 0)
             .boks(0.72, 3, 0.46, STEIN, 1.14, 1.5, 0)
             .boks(1.6, 0.5, 0.46, STEIN, 0, 2.75, 0)
@@ -187,7 +187,7 @@ const MODELL: Record<Del, () => Bygg> = {
     },
     steinvindu: () =>
         steiner(
-            sokkel(ny(), 0.56)
+            ny()
                 .boks(1.32, 3, 0.46, STEIN, -0.84, 1.5, 0)
                 .boks(1.32, 3, 0.46, STEIN, 0.84, 1.5, 0)
                 .boks(0.4, 0.9, 0.46, STEIN, 0, 0.45, 0)
@@ -531,6 +531,31 @@ export class Klossbygg {
                     0,
                     farge
                 );
+            // En vegg rett på bakken får grunnmur, så den ikke svever i en bakke.
+            if (v.sort === 'kant') {
+                const langs = k.r % 2 ? [0, 1.5] : [1.5, 0],
+                    lav = Math.min(
+                        bakke(p.x + langs[0], p.z + langs[1]),
+                        bakke(p.x - langs[0], p.z - langs[1])
+                    ),
+                    [a1, b1] = rutene(k.i, k.j, k.r);
+                if (
+                    p.y - lav > 0.04 &&
+                    p.y - lav < 2.6 &&
+                    !gulv.has(`${a1},${k.h}`) &&
+                    !gulv.has(`${b1},${k.h}`) &&
+                    !l.some(
+                        (q) =>
+                            q !== k &&
+                            KLOSS[q.t].sort === 'kant' &&
+                            q.i === k.i &&
+                            q.j === k.j &&
+                            q.r % 2 === k.r % 2 &&
+                            q.h < k.h
+                    )
+                )
+                    this.hent('grunnmur').legg(p.x, p.y, p.z, p.r, [1, p.y - lav + 0.4, 1]);
+            }
             if (v.sort === 'kant' && v.hoy >= ETASJE) {
                 const ender =
                     k.r % 2

@@ -294,8 +294,13 @@ export const finnPlass = (t: Tomt, l: Kloss[], slag: Klosslag, p: Pek, r: number
         i = Math.floor(gx);
         j = Math.floor(gz);
         const a = gx - i - 0.5,
-            b = gz - j - 0.5;
-        if (Math.abs(a) > Math.abs(b)) {
+            b = gz - j - 0.5,
+            paaGulv = l.some(
+                (q) => q.i === i && q.j === j && erGulv(q.t) && Math.abs(q.h - py) < 5
+            ),
+            // Rett på bakken vender veggen mot deg, om du ikke har vridd den.
+            mot = paaGulv ? 0 : r & 2 ? -0.5 : 0.5;
+        if (Math.abs(a) + mot * Math.abs(p.dx) > Math.abs(b) + mot * Math.abs(p.dz)) {
             k = 1;
             if (a > 0) i++;
         } else {

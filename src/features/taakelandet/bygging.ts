@@ -201,7 +201,7 @@ export class Bygging {
                 ? (Math.round((s.kamera.vend / Math.PI) * 2) + 8 + this.vridd) % 4
                 : v === 'tak'
                   ? this.vridd % 3
-                  : this.vridd % 2;
+                  : this.vridd % 4;
             this.kloss = p && finnPlass(t, l, v, p, r);
             const k = this.kloss,
                 langt = !!k && this.langtUnna(plass(t, k));

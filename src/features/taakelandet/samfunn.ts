@@ -75,6 +75,7 @@ export class Samfunn {
         this.teiger = new Teiger(s.ute);
         this.klosser = new Klossbygg(s.ute);
         this.reisende = new Reisende(s.ute);
+        s.natur.utenGress = this.paaGulv;
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {
@@ -147,6 +148,8 @@ export class Samfunn {
         }
     }
     private fortell(n: Nyhet) {
+        // Nyheter sier ingenting til den som nettopp har kommet.
+        if (!this.s.sp.gjort.teig && !this.s.sp.gjort.hule) return;
         this.s.tavle.si(n.tekst, 'nyhet');
         if (n.slag === 'stengt') lyd('lur', 0.35);
     }
@@ -455,7 +458,7 @@ export class Samfunn {
                 natur.rydd(p.x, p.z, 2);
             }
             this.gulvene.set(navn, { t, r: gulvene });
-            natur.glemGress?.(t.x, t.z, TEIGSIDE);
+            natur.glemGress(t.x, t.z, TEIGSIDE);
         }
         for (const n of this.gulvene.keys())
             if (!her.has(n)) {

@@ -84,7 +84,14 @@ export class Bygg {
             this.n.push(n.getX(i), n.getY(i), n.getZ(i));
             if (i % 3 === 0) {
                 let f =
-                    typeof farge === 'function' ? farge(a.getX(i), a.getY(i), a.getZ(i)) : farge;
+                    typeof farge === 'function'
+                        ? // Midt i trekanten, så striper og kanter blir rette.
+                          farge(
+                              (a.getX(i) + a.getX(i + 1) + a.getX(i + 2)) / 3,
+                              (a.getY(i) + a.getY(i + 1) + a.getY(i + 2)) / 3,
+                              (a.getZ(i) + a.getZ(i + 1) + a.getZ(i + 2)) / 3
+                          )
+                        : farge;
                 tint = f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : 0;
                 if (tint > 0 || tint === -2) f = f.slice(1);
                 F.set(f);
@@ -310,6 +317,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
  #ifdef USE_INSTANCING_COLOR
  vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, clamp(tint, 0., 1.));
+ ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * 3.4;'}
  #endif
  ${
      levende
