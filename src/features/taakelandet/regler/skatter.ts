@@ -84,6 +84,12 @@ const RADER: Record<Spor, Rad[]> = {
         ['fillerye', 'Fillerya', 1, 'funn:hengebru', 'Hver stripe er en kjole noen har danset i.', 'Ved ei bru som henger'],
         ['nattkappe', 'Nattkappa', 3, 'funn:obelisk', 'Noen klipte et stykke av natta. Stjernene fulgte med.', 'Ved ei svart nål i tåka'],
         ['lauvkappe', 'Lauvkappa', 2, 'hule:rot', 'Rød og gul hele året. Skogen vil ha den tilbake.', 'Der alle røttene møtes'],
+        ['smedkappe', 'Mesterkappa til smeden', 3, 'mester:smed', 'Embla sydde den selv. Brennmerkene er med vilje.', 'Klar alle prøvene hos Embla'],
+        ['snekkerkappe', 'Mesterkappa til snekkeren', 3, 'mester:snekker', 'Det sitter fortsatt litt spon i kanten.', 'Klar alle prøvene hos Tyra'],
+        ['kokkekappe', 'Mesterkappa til kokken', 3, 'mester:kokk', 'Den lukter suppe når det regner.', 'Klar alle prøvene hos Oda'],
+        ['krukkekappe', 'Mesterkappa til krukkemakeren', 3, 'mester:krukkemaker', 'Leif sier at flekkene er et mønster.', 'Klar alle prøvene hos Leif'],
+        ['handelskappe', 'Mesterkappa til handelsfolket', 3, 'mester:marked', 'Den har tretti lommer. Solveig har telt dem.', 'Klar alle prøvene hos Solveig'],
+        ['vaktkappe', 'Mesterkappa til vaktene', 3, 'mester:vaktsjef', 'Vaktene hilser når du går forbi.', 'Klar alle prøvene hos Sigrun'],
     ],
     vinge: [
         ['skyvinge', 'Skyvingen', 1, 'funn:svevestein', 'Nedenfra ser du ut som en sky som flyr feil vei.', 'Der steiner svever'],
