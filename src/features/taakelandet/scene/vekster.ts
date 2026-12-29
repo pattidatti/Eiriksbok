@@ -1187,6 +1187,26 @@ export const blomst = () => {
     }
     return b.geo(0);
 };
+/** En flekk med blomster sett langveisfra: bare kronblader som ligger flatt og fanger øyet. */
+export const blomsterflekk = (n: number) => {
+    fro(161);
+    const b = ny();
+    for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + tilf(),
+            d = 0.5 + Math.sqrt(i / n) * 1.9,
+            s = 0.24 + tilf() * 0.14;
+        b.legg(
+            new T.PlaneGeometry(s, s).rotateX(-1.3),
+            '!#ffffff',
+            Math.cos(a) * d,
+            0.4 + tilf() * 0.12,
+            Math.sin(a) * d,
+            0,
+            a
+        );
+    }
+    return b.geo(0);
+};
 export const sopp = () => {
     fro(17);
     const b = ny();
