@@ -15,7 +15,7 @@ import {
 import { tjernVed } from '../regler/former';
 import { tetthet } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
-import { felles, kobleDis } from './bygg';
+import { felles, kobleDis, kvalitet } from './bygg';
 import { Fosser } from './foss';
 
 /** Så mange ruter er det langs siden av en bit. Færre på svake maskiner. */
@@ -803,7 +803,7 @@ export class Terreng {
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);
-        mesh.receiveShadow = s <= MINST * 2;
+        mesh.receiveShadow = s <= MINST * (kvalitet.niva > 1 ? 16 : 2);
         mesh.visible = false;
         // Bakken tegnes etter alt som står på den, så det skjulte ikke koster noe.
         mesh.renderOrder = 2;

@@ -4,6 +4,7 @@ import * as T from 'three';
 import { landIPunkt } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { felles, hentStoy, kvalitet } from './bygg';
+import { syn } from './syn';
 import { skyark } from './tegninger';
 
 export const DOGN = 16 * 60;
@@ -87,7 +88,8 @@ export class Himmel {
         scene.fog = this.dis;
         hentStoy();
         const s = this.sol;
-        if (skygge) {
+        // På Høy og Ultra lager Kaskader skyggene.
+        if (skygge && kvalitet.niva < 2) {
             s.castShadow = true;
             s.shadow.mapSize.setScalar(skygge);
             const c = s.shadow.camera;
@@ -359,6 +361,8 @@ export class Himmel {
                 .normalize();
         this.sol.position.copy(mal).addScaledVector(r, 130);
         this.sol.target.position.copy(mal);
+        // Med lange skygger må ting som er utenfor bildet, også få kaste skygge inn i det.
+        if (kvalitet.niva > 1) syn.skygge.copy(r).multiplyScalar(-2 / Math.max(r.y, 0.22));
         // På svake maskiner tegnes skyggene annethvert bilde. Det er halve jobben, og synes ikke.
         if (!kvalitet.hoy) {
             this.sol.shadow.autoUpdate = false;

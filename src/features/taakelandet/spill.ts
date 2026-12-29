@@ -6,7 +6,7 @@ import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Leirer } from './leirer';
-import { lagreBilde, merkFlyttet, minNokkel, slettSpiller } from './lagring';
+import { lagreBilde, nyttForslag, merkFlyttet, minNokkel, slettSpiller } from './lagring';
 import { demp, dempMusikk, lyd, startLyd } from './lyd';
 import { Lydbilde } from './lydbilde';
 import {
@@ -83,7 +83,7 @@ import {
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
 import { Smellring } from './scene/smell';
-import { Mange, felles, stoff, settKvalitet } from './scene/bygg';
+import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
 import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
@@ -98,6 +98,8 @@ import {
     type Figur,
     valgNaa,
 } from './scene/figur';
+import { BILDEVALG, Grafikk, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
+import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
@@ -138,6 +140,9 @@ const PLASS = new T.Vector3();
 export class Spill {
     readonly scene = new T.Scene();
     readonly tegner: T.WebGLRenderer;
+    /** Alt som skal til for å gjøre verden om til et bilde. */
+    readonly grafikk: Grafikk;
+    readonly bildevalg: Bildevalg;
     readonly kamera = new Kamera();
     readonly styring: Styring;
     readonly himmel: Himmel;
@@ -185,7 +190,8 @@ export class Spill {
     private sist = 0;
     private skala = 1;
     private maksSkala: number;
-    private maalt = { n: 0, t: 0, tregt: 0 };
+    private fart: Fartsvakt;
+    private kort: Kortmaaler;
     /** Skyggene tegnes bare i hvert tredje bilde når maskinen strever. */
     private spar = 0;
     readonly hoy: boolean;
@@ -226,23 +232,29 @@ export class Spill {
         overlegg: HTMLElement,
         sp: Spiller,
         w: Verden,
-        hoy: boolean
+        bildevalg: Bildevalg
     ) {
         this.sp = sp;
-        this.hoy = hoy;
+        this.bildevalg = bildevalg;
+        const niva_ = nivaAv(bildevalg),
+            hoy = (this.hoy = niva_ > 0);
         const g = (this.tegner = new T.WebGLRenderer({
             canvas: el,
-            antialias: hoy,
+            // På Høy og Ultra glattes kantene i lyskjeden, ikke på selve lerretet.
+            antialias: niva_ === 1,
             powerPreference: 'high-performance',
         }));
         g.shadowMap.enabled = true;
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;
         g.toneMappingExposure = 1.02;
-        this.maksSkala = hoy ? 1.6 : 1;
+        this.maksSkala = [1, 1.6, 1.6, 2][niva_];
+        this.fart = new Fartsvakt({ maks: this.maksSkala, rik: niva_ > 1 });
+        this.kort = new Kortmaaler(g);
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
-        settKvalitet(hoy);
+        settKvalitet(niva_);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
+        this.grafikk = new Grafikk(g, this.scene, this.kamera.c, this.himmel);
         this.scene.add(this.ute, this.lykt);
         this.vaer = new Vaer(this);
         this.terreng = new Terreng(this.ute, hoy);
@@ -302,6 +314,12 @@ export class Spill {
         );
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
+        // Mister vi skjermkortet på Høy eller Ultra, var det for mye. Da begynner vi igjen med Vanlig.
+        const mistet = (e: Event) => {
+            e.preventDefault();
+            if (this.grafikk.rik) this.byttBilde('vanlig');
+        };
+        el.addEventListener('webglcontextlost', mistet);
         demp(this.tavle.s.demp);
         dempMusikk(this.tavle.s.utenMusikk);
         const lydstart = () => {
@@ -313,6 +331,7 @@ export class Spill {
         window.addEventListener('keydown', lydstart);
         this.rydd.push(() => {
             window.removeEventListener('resize', passe);
+            el.removeEventListener('webglcontextlost', mistet);
             window.removeEventListener('pointerdown', lydstart);
             window.removeEventListener('keydown', lydstart);
         });
@@ -452,6 +471,7 @@ export class Spill {
             h = el.clientHeight || innerHeight;
         this.tegner.setPixelRatio(this.skala);
         this.tegner.setSize(b, h, false);
+        this.grafikk.storrelse(el.width, el.height);
         this.kamera.c.aspect = b / h;
         this.kamera.vid = klem(56 * Math.pow(1.15 / (b / h), 0.32), 54, 78);
         this.kamera.c.updateProjectionMatrix();
@@ -511,32 +531,39 @@ export class Spill {
         this.kropp.stopp();
         this.kamera.vend = r;
         this.kamera.hopp();
+        this.grafikk.hopp();
     }
     /** Færre piksler hvis maskinen strever, flere igjen hvis den har godt med krefter. */
     private tilpass(ms: number) {
-        const m = this.maalt;
-        if (ms > 400) return;
-        m.n++;
-        m.t += ms;
-        if (m.n < 90) return;
-        const s = m.t / m.n;
-        m.n = m.t = 0;
-        const ny =
-            s > 27
-                ? Math.max(0.55, this.skala * 0.85)
-                : s < 17.5
-                  ? Math.min(devicePixelRatio, this.maksSkala, this.skala * 1.08)
-                  : this.skala;
-        if (Math.abs(ny - this.skala) > 0.02) {
-            this.skala = ny;
+        const d = this.fart.maal(ms, this.kort.ms, this.skala, devicePixelRatio, this.naa);
+        if (!d) return;
+        if (Math.abs(d.skala - this.skala) > 0.02) {
+            this.skala = d.skala;
             this.passe();
         }
+        if (d.spar) this.grafikk.spar();
+        const i = nivaAv(this.bildevalg);
+        if (d.ned === 2) return this.byttBilde(BILDEVALG[Math.max(1, i - 1)]);
         // Er det fortsatt tregt med få piksler, må noe annet vekk. Neste gang starter spillet enklere.
-        m.tregt = s > 34 && ny < 0.75 && this.naa > 8 ? m.tregt + 1 : 0;
-        if (m.tregt === 2 && this.tegner.shadowMap.autoUpdate) {
+        if (d.ned && this.tegner.shadowMap.autoUpdate) {
             this.tegner.shadowMap.autoUpdate = false;
-            if (this.hoy) lagreBilde('raskt');
+            if (i) lagreBilde(BILDEVALG[i - 1]);
         }
+        const finere = BILDEVALG[i + 1];
+        if (d.opp && finere && (i < 1 || taalerRikt()) && !this.beroring && nyttForslag(finere)) {
+            this.foreslaaBilde = finere;
+            this.tavle.si('Maskinen din er sterk. Prøv et finere bilde i innstillingene.', 'nyhet');
+        }
+    }
+    /** Et finere bilde som maskinen ser ut til å tåle. Skjermen kan spørre om eleven vil prøve. */
+    foreslaaBilde: Bildevalg | null = null;
+    /** Bytter bildevalg. Alt som er bygd, må lages på nytt, så siden lastes en gang til. */
+    byttBilde(v: Bildevalg) {
+        lagreBilde(v);
+        if (v === this.bildevalg) return;
+        this.lagre?.();
+        this.nett?.lagre();
+        location.reload();
     }
     vindu(v: Vindu) {
         this.styring.sperret = !!v;
@@ -2295,7 +2322,9 @@ export class Spill {
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
         Sil.alleVelg();
-        this.tegner.render(this.scene, this.kamera.c);
+        this.kort.start();
+        this.grafikk.tegn(dt);
+        this.kort.stopp();
     }
     dispose() {
         cancelAnimationFrame(this.ramme);
@@ -2317,7 +2346,9 @@ export class Spill {
         this.tall.dispose();
         this.himmel.dispose();
         this.vaer.dispose();
+        this.grafikk.dispose();
         this.tegner.dispose();
+        slippKvalitet();
     }
 }
 const rundt = (p: { x: number; z: number }, x: number, z: number, m: number) => {

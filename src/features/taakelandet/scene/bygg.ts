@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
+import { kobleBaklys, kobleKroker, kobleRikt, kobleStruktur, rikereBiter } from './grafikkbiter';
 import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 
@@ -241,8 +242,11 @@ export const felles = {
     himmelDis: { value: new T.Vector3(0.8, 0.9, 1) },
 };
 
-/** På lav kvalitet regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes. */
-export const kvalitet = { hoy: true };
+/**
+ * Hvor mye maskinen tåler. `niva`: 0 enkel, 1 vanlig, 2 høy, 3 ultra. `hoy` er alt fra 1 og opp.
+ * På nivå 0 regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes.
+ */
+export const kvalitet = { hoy: true, niva: 1 };
 // Disen: blir tettere med avstand, og varmere mot sola. Lav tåke legger seg i dalene.
 // Erstatter tåka som følger med three. Skyskyggene ligger her fordi alle materialer har denne biten.
 const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2D stoyT; uniform vec3 skyerU; uniform vec3 lavtaakeU;
@@ -255,9 +259,27 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
   return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
-export const settKvalitet = (hoy: boolean) => {
-    kvalitet.hoy = hoy;
-    const C = T.ShaderChunk;
+/** Bitene til three slik de var. De settes tilbake når spillet lukkes, ellers ødelegger vi andre 3D-sider. */
+const FOER: Partial<typeof T.ShaderChunk> = {};
+for (const k of [
+    'fog_pars_vertex',
+    'fog_vertex',
+    'fog_pars_fragment',
+    'fog_fragment',
+    'lights_fragment_begin',
+    'shadowmap_vertex',
+    'shadowmap_pars_fragment',
+    'tonemapping_pars_fragment',
+    'tonemapping_fragment',
+    'colorspace_fragment',
+] as const)
+    FOER[k] = T.ShaderChunk[k];
+export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
+export const settKvalitet = (niva: number) => {
+    slippKvalitet();
+    kvalitet.niva = niva;
+    const hoy = (kvalitet.hoy = niva > 0),
+        C = T.ShaderChunk;
     C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n${hoy ? '' : ` varying vec4 vDis;\n ${DIS}`}\n#endif`;
     C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n${hoy ? '' : ' vDis = vec4(disen(vSyn), skyen(vSyn));'}\n#endif`;
     C.fog_pars_fragment = `#ifdef USE_FOG
@@ -269,15 +291,15 @@ export const settKvalitet = (hoy: boolean) => {
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disV.z * .6), disV.x);
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disV.z * .75), disV.y);
 #endif`;
-};
-settKvalitet(true);
-T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace(
-    'getDirectionalLightInfo( directionalLight, directLight );',
-    `getDirectionalLightInfo( directionalLight, directLight );
+    C.lights_fragment_begin = C.lights_fragment_begin.replace(
+        'getDirectionalLightInfo( directionalLight, directLight );',
+        `getDirectionalLightInfo( directionalLight, directLight );
  #ifdef USE_FOG
  directLight.color *= skyskygge();
  #endif`
-);
+    );
+    if (niva > 1) rikereBiter(niva);
+};
 
 type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
 /** Støybildet alle materialer slår opp i. På svake maskiner leses det på den billigste måten. */
@@ -296,6 +318,7 @@ export const kobleDis = (s: Skyggelegger) => {
     s.uniforms.skyerU = felles.skyer;
     s.uniforms.lavtaakeU = felles.lavtaake;
     s.uniforms.lavfargeU = felles.lavfarge;
+    if (kvalitet.niva > 1) kobleRikt(s);
 };
 /** Mykt himmellys langs kantene, mest på det som vender opp. Gjør at ting skiller seg fra bakgrunnen. */
 export const kobleKant = (s: Skyggelegger, styrke = 1) => {
@@ -462,6 +485,13 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  if (naert < NAERT && ${PRIKK} > smoothstep(NAERT * .42, NAERT, naert)) discard;`
             );
         if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
+        if (kvalitet.niva > 1) {
+            if (levende || slag === 'gress') {
+                kobleBaklys(s, slag === 'gress' ? 0.8 : 1);
+                // Med glatte bladkanter styrer den fjerde kanalen kanten, så den må være i fred.
+                if (!m.alphaToCoverage) kobleKroker(s, slag === 'gress' ? 0.3 : 0.55);
+            } else kobleStruktur(s);
+        }
     };
     if (slag === 'gress' || slag === 'smaa') rekkevidde(m, 46);
     m.userData.lov = slag === 'lov';

@@ -13,6 +13,7 @@ import {
     felles,
     kobleDis,
     kobleGjennomlys,
+    kvalitet,
     rekkevidde,
     stoff,
 } from './bygg';
@@ -563,7 +564,13 @@ export class Natur {
         );
         this.mellom = MODELL.map((q) =>
             q.mellom
-                ? new Mange(til, q.mellom(), q.maks[1], q.blad ? blad : fast, false).faste()
+                ? new Mange(
+                      til,
+                      q.mellom(),
+                      q.maks[1],
+                      q.blad ? blad : fast,
+                      kvalitet.niva > 1
+                  ).faste()
                 : null
         );
         this.los = MODELL.map((q, i) => new Mange(til, geo[i], 10, q.blad ? blad : fast));
