@@ -1,3 +1,4 @@
+import type { Curves } from './curves';
 import {
     clipEnd,
     cutClip,
@@ -94,10 +95,23 @@ export const joinRange = (project: Project, range: Range): Project =>
     onTracks(project, range, (track) => {
         const inside = track.clips.filter((clip) => inRange(clip, range));
         if (track.kind === 'audio' || inside.length === 0) return track;
-        const notes = inside
-            .map((clip) => flatten(cutClip(clip, range.from, range.to, project.bpm)))
-            .flatMap((clip) => clip.notes.map((n) => ({ ...n, at: n.at + clip.at - range.from })));
-        const clip = newClip(range.from, range.to - range.from, notes, inside[0].name);
+        const parts = inside.map((clip) =>
+            flatten(cutClip(clip, range.from, range.to, project.bpm))
+        );
+        const curves: Curves = {};
+        parts.forEach((clip) =>
+            Object.entries(clip.curves ?? {}).forEach(([id, points]) => {
+                const moved = points.map((c) => ({ ...c, at: c.at + clip.at - range.from }));
+                curves[id] = [...(curves[id] ?? []), ...moved].sort((a, b) => a.at - b.at);
+            })
+        );
+        const notes = parts.flatMap((clip) =>
+            clip.notes.map((n) => ({ ...n, at: n.at + clip.at - range.from }))
+        );
+        const clip = {
+            ...newClip(range.from, range.to - range.from, notes, inside[0].name),
+            ...(Object.keys(curves).length > 0 && { curves }),
+        };
         return { ...track, clips: placeClip(track.clips, clip, project.bpm) };
     });
 

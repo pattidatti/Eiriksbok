@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react';
-import { ArrowLeft, ArrowRight, Plus, Power, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Ear, Plus, Power, X } from 'lucide-react';
 import { findDevice, type Device, type Param } from './devices';
 import { dropItem } from './dnd';
 import { write } from './hooks';
-import { patchOf, prismeOf, reductionOf } from './engine';
+import { hearWithout, patchOf, prismeOf, reductionOf, stopAudition } from './engine';
+import { LISTEN } from './listen';
 import { EqView } from './EqView';
 import { KitView } from './KitView';
 import { paramMenu } from './menus';
 import { PrismeBox } from './prisme/PrismeBox';
 import { MASTERS } from './loops';
 import {
+    allClips,
     mapDevices,
     mapTrack,
     MASTER,
@@ -23,7 +25,7 @@ import { onPulse } from './pulse';
 import { hotSwap } from './shortcuts';
 import { findInstrument } from './sounds';
 import { useLayoutKind } from './screen';
-import { edit, say, set, useStudio } from './store';
+import { edit, get, say, set, useStudio } from './store';
 import { SynthView } from './SynthView';
 
 /** Det effektene ligger på: et spor, eller hele låta. */
@@ -158,11 +160,14 @@ export function DeviceView({ project }: { project: Project }) {
             ))}
             <button
                 type="button"
-                onClick={() => set({ browser: true, shelf: 'effekter' })}
+                onClick={(e) => {
+                    const { left, top } = e.currentTarget.getBoundingClientRect();
+                    set({ picker: { x: left, y: top - 260, owner: owner.id } });
+                }}
                 className={`pressable focus-ring flex shrink-0 flex-col items-center justify-center gap-1 rounded-rad border-2 border-dashed border-linje px-2 text-under font-bold text-dempet hover:bg-band ${layout === 'mobil' ? 'h-16 w-full' : 'h-32 w-36'}`}
             >
                 <Plus className="size-6" />
-                Finn en effekt
+                Legg til effekt
             </button>
         </div>
     );
@@ -174,6 +179,34 @@ interface DeviceBoxProps {
     index: number;
     className: string;
     full: boolean;
+}
+
+/** Hør låta uten effekten, like høyt. Trykk igjen for å høre den med. */
+function Without({ owner, device, name }: { owner: Owner; device: Device; name: string }) {
+    const [on, setOn] = useState(false);
+    // Endres noe på sporet, gjelder ikke sammenligningen lenger.
+    useEffect(() => (on ? stopAudition : undefined), [on, owner.devices]);
+    const listen = () => {
+        if (on) return stopAudition();
+        if (get().mode === 'stopp') return say('Start låta først, så hører du forskjellen.');
+        setOn(true);
+        void hearWithout(owner.id, owner.devices, device.id, () => setOn(false));
+        say(
+            `Nå hører du uten ${name}. Trykk på øret igjen, og legg merke til ${LISTEN[device.type]}.`
+        );
+    };
+    return (
+        <button
+            type="button"
+            aria-pressed={on}
+            aria-label={on ? `Hør med ${name}` : `Hør uten ${name}`}
+            title={on ? 'Hør med effekten igjen' : 'Hør uten effekten, like høyt'}
+            onClick={listen}
+            className={`focus-ring grid size-6 shrink-0 place-items-center rounded-full pointer-coarse:size-10 ${on ? 'animate-pulse bg-aksent text-white' : 'text-dempet hover:bg-valgt'}`}
+        >
+            <Ear className="size-4" />
+        </button>
+    );
 }
 
 function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
@@ -208,7 +241,12 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
     };
 
     return (
-        <section aria-label={spec.name} title={spec.text} className={className}>
+        <section
+            aria-label={spec.name}
+            title={spec.text}
+            data-enhet={device.id}
+            className={className}
+        >
             <h3 className="flex h-8 items-center gap-1 bg-pille pointer-coarse:h-11 pr-1 pl-1.5">
                 <button
                     type="button"
@@ -220,9 +258,22 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
                 >
                     <Power className="size-3.5" />
                 </button>
-                <span className="min-w-0 flex-1 truncate px-1 text-under font-bold text-blekk">
+                <button
+                    type="button"
+                    title={`${spec.text}. Trykk for å bytte.`}
+                    aria-label={`Bytt ${spec.name}`}
+                    onClick={(e) => {
+                        const { left, top } = e.currentTarget.getBoundingClientRect();
+                        const spot = { x: left, y: top - 200 };
+                        set({ picker: { ...spot, owner: owner.id, replace: device.id } });
+                    }}
+                    className="focus-ring min-w-0 flex-1 truncate rounded px-1 text-left text-under font-bold text-blekk hover:bg-valgt pointer-coarse:h-9"
+                >
                     {spec.name}
-                </span>
+                </button>
+                {device.on && LISTEN[device.type] && (
+                    <Without owner={owner} device={device} name={spec.name} />
+                )}
                 <button
                     type="button"
                     aria-label="Flytt til venstre"
@@ -305,7 +356,12 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
                                 show={param.show}
                                 onChange={put}
                                 onContextMenu={(e) => curveMenu(e, param)}
-                                curved={Boolean(track?.curves[`${device.id}.${param.id}`])}
+                                curved={Boolean(
+                                    track &&
+                                    [track, ...allClips(track)].some(
+                                        (c) => c.curves?.[`${device.id}.${param.id}`]
+                                    )
+                                )}
                             />
                         );
                     })}
