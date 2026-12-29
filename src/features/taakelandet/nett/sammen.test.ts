@@ -1,6 +1,6 @@
 // Den første timen med flere elever på en gang: tyvene, gårdene, hulene, og det å hjelpe hverandre.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GARDER } from '../regler/gardene';
 import { beboere, lagHule } from '../regler/hule';
 import type { Kryp } from '../regler/kryp';
@@ -12,6 +12,9 @@ import { FLAGG, lesVend, medVend, pakkUt, type Ut } from './pakker';
 import { nyttKryp } from '../regler/kryp';
 import { elev, kjor, ny } from './testhjelp';
 import type { Tjener } from './tjener';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 type Elev = ReturnType<typeof elev>;
 const SOL = GARDER[0],

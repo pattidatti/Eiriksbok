@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     ARTER,
     nyttKryp,
@@ -58,6 +58,9 @@ import {
     tomSekk,
     xpFor,
 } from './regler/ting';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 const stein = () => new Stoffer(() => false);
 const gaa = (s: Stoffer, tid: number) => {

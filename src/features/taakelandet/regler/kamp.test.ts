@@ -1,7 +1,7 @@
 // Ingen fiende får stå og ta imot slag. Eleven slåss i hvert rom i alle hulene, fra mange plasser, med røyk,
 // damp og åte på gulvet. Før sto to troll og stirret på ei åte de ikke nådde, mens eleven slo dem i 40 sekunder.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     ANTALLROM,
     beboere,
@@ -17,6 +17,9 @@ import { HULER, huletall } from './huler';
 import { ARTER, nyttKryp, skad, spre, stegKryp, type Kryp, type Treff } from './kryp';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig } from './tall';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 type P = { x: number; z: number };
 const DT = 1 / 30,
@@ -42,7 +45,7 @@ const kollider = (h: Hule, p: P, r: number) => {
 const slaass = (h: Hule, rom: number, start: P, hva: string, fro: number, sek: number) => {
     const alle = beboere(h).filter((k) => romVed(h, k.hx, k.hz).i === rom),
         r = lagTilfeldig(fro),
-        st = new Stoffer(() => 0),
+        st = new Stoffer(() => false),
         J = { ...start, id: 0, r: 0.35, ute: false, skjult: false },
         hendt: Treff[] = [],
         o = {
@@ -149,7 +152,7 @@ describe('monstre som får slag', () => {
             hendt: Treff[] = [],
             alt: Treff[] = [],
             o = {
-                stoffer: new Stoffer(() => 0),
+                stoffer: new Stoffer(() => false),
                 mal: [{ id: 0, x: 0, z: d, r: 0.35, ute: false, skjult: false }],
                 r: lagTilfeldig(3),
                 kolliderer: () => {},

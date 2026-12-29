@@ -1,6 +1,6 @@
 // De små hulene: alle skal kunne gås gjennom, og ligge der en elev kan komme til dem.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     ANTALLROM,
     PORTEN,
@@ -19,6 +19,9 @@ import { LISTEFART, URO, ARTER, saarbar, skad, stegKryp, type Kryp, type Treff }
 import { Stoffer } from './stoffer';
 import { lagTilfeldig } from './tall';
 import { hvorforIkke } from './teig';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe('de hemmelige hulene', () => {
     it('har ett tall hver, og Dalgrotta blir aldri en av dem', () => {

@@ -1,7 +1,7 @@
 import { pakk } from '../regler/klosser';
 import { lesPaa, pakkPaa, skatt } from '../regler/skatter';
 import { pakkUtseende } from '../regler/utseende';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
 import { nyttKryp, type Kryp } from '../regler/kryp';
@@ -14,6 +14,9 @@ import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
 import { Tjener } from './tjener';
 import { elev, kjor, ny } from './testhjelp';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 const TAAKE = STED.find((s) => s.land === 'taake')!;
 
