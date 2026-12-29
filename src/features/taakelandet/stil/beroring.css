@@ -413,3 +413,9 @@
         margin-top: 0;
     }
 }
+/* Er pengene framme, trenger de plassen under sekkeknappen. */
+@media (max-width: 560px) {
+    .taake-topp:has(.taake-skilt.framme) ~ .taake-knapper em {
+        display: none;
+    }
+}

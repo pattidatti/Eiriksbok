@@ -886,6 +886,7 @@
 
 /* Midt i slaget holder det med livet og det du kaster. Må spillet si noe, er det ei stille linje. */
 .kamp .taake-skilt,
+.kamp .taake-folge > button,
 .kamp .taake-varsler > div:not(:last-child),
 .kamp .taake-varsler > div::before {
     display: none;
