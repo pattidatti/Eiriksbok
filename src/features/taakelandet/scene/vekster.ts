@@ -794,19 +794,20 @@ export const busk = (n = 0) => {
     return v.fast(b, 0.1).geo();
 };
 /** Bregne: buede blader ut fra midten. */
-export const bregne = (mork = '#2a6136', lys = '#7fb552') => {
+export const bregne = (hoy = true, mork = '#2a6136', lys = '#7fb552') => {
     const p: number[] = [],
         n: number[] = [],
         c: number[] = [],
         t: number[] = [];
     fro(71);
-    for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * 6.283 + tilf() * 0.4,
+    const blader = hoy ? 7 : 6;
+    for (let i = 0; i < blader; i++) {
+        const a = (i / blader) * 6.283 + tilf() * 0.4,
             l = 0.5 + tilf() * 0.26,
             h = 0.34 + tilf() * 0.18,
             ca = Math.cos(a),
             sa = Math.sin(a),
-            ledd = 3,
+            ledd = hoy ? 3 : 2,
             pt = (k: number, s: number): P3 => {
                 const q = k / ledd,
                     b = 0.13 * Math.sin(Math.min(1, q * 1.25 + 0.12) * Math.PI) * s,
@@ -902,11 +903,11 @@ const straa = (o: {
     return flateGeo(p, n, c, t);
 };
 /** Gresset er nesten hvitt og får fargen til bakken det står på. Lysere i toppen. */
-export const gress = () =>
+export const gress = (hoy = true) =>
     straa({
-        n: 9,
+        n: hoy ? 9 : 6,
         h: [0.2, 0.46],
-        b: 0.026,
+        b: hoy ? 0.026 : 0.034,
         ut: 0.34,
         heng: 0.62,
         rot: '#d2d6d2',
@@ -916,7 +917,7 @@ export const gress = () =>
         fro: 61,
     });
 /** Bregnene i Tåkelandet er fiolette. */
-export const taakebregne = () => bregne('#3d3a86', '#b48ae0');
+export const taakebregne = (hoy = true) => bregne(hoy, '#3d3a86', '#b48ae0');
 /** Lenger unna: færre og bredere strå. */
 export const gressUte = () =>
     straa({
@@ -1012,7 +1013,16 @@ export const blomst = () => {
         [0.17, 0.1, 0.34, 0.8],
         [-0.13, 0.15, 0.38, 0.85],
     ]) {
-        b.boks(0.018, h, 0.018, '#5f9a44', x * 0.75, h / 2, z * 0.75, z * 0.5, 0, -x * 0.5);
+        b.legg(
+            new T.PlaneGeometry(0.03, h),
+            '#5f9a44',
+            x * 0.75,
+            h / 2,
+            z * 0.75,
+            z * 0.5,
+            x * 9,
+            -x * 0.5
+        );
         for (let i = 0; i < 5; i++) {
             const a = (i / 5) * 6.283,
                 g = new T.PlaneGeometry(1, 1),
@@ -1027,17 +1037,7 @@ export const blomst = () => {
             g.rotateY(a);
             b.legg(g, '!#ffffff', x, h, z);
         }
-        b.legg(
-            new T.OctahedronGeometry(0.036 * s, 0),
-            '#ffd75e',
-            x,
-            h + 0.012,
-            z,
-            0,
-            0,
-            0,
-            [1, 0.6, 1]
-        );
+        b.legg(new T.ConeGeometry(0.036 * s, 0.03, 4, 1, true), '#ffd75e', x, h + 0.02, z);
     }
     return b.geo(0);
 };
@@ -1049,9 +1049,9 @@ export const sopp = () => {
         [0.2, 0.09, 0.16, 0.11, '#e2604c'],
         [-0.13, 0.16, 0.12, 0.08, '#d8483c'],
     ] as [number, number, number, number, string][]) {
-        b.ror(0.03, 0.045, h, 5, '#f4ead8', x, h / 2, z);
+        b.ror(0.03, 0.045, h, 4, '#f4ead8', x, h / 2, z);
         b.legg(
-            new T.SphereGeometry(r, 8, 4, 0, 6.3, 0, 1.65),
+            new T.SphereGeometry(r, 8, 3, 0, 6.3, 0, 1.65),
             f,
             x,
             h - r * 0.25,
@@ -1061,7 +1061,7 @@ export const sopp = () => {
             0,
             [1, 0.82, 1]
         );
-        for (let i = 0; i < 4; i++)
+        for (let i = 0; i < (x ? 0 : 4); i++)
             b.legg(
                 new T.OctahedronGeometry(r * 0.17, 0),
                 '#fff6e6',
@@ -1086,9 +1086,9 @@ export const lyssopp = () => {
         [-0.2, 0.2, 0.22, 0.12],
         [0.05, -0.28, 0.17, 0.09],
     ]) {
-        b.ror(0.03, 0.05, h, 5, '#cfc2ee', x, h / 2, z);
+        b.legg(new T.CylinderGeometry(0.03, 0.05, h, 4, 1, true), '#cfc2ee', x, h / 2, z);
         b.legg(
-            new T.SphereGeometry(r, 9, 5, 0, 6.3, 0, 1.6),
+            new T.SphereGeometry(r, r > 0.2 ? 8 : 6, r > 0.2 ? 3 : 2, 0, 6.3, 0, 1.6),
             '*#7fe6e0',
             x,
             h - r * 0.2,

@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { landIPunkt } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
-import { felles } from './bygg';
+import { felles, kvalitet } from './bygg';
 import { skyark, stoyark } from './tegninger';
 
 export const DOGN = 16 * 60;
@@ -91,8 +91,8 @@ export class Himmel {
         }
         scene.add(s, s.target, this.fyll);
         const farger = {
-            topp: { value: new T.Vector3() },
-            dis: { value: new T.Vector3() },
+            topp: felles.himmelTopp,
+            dis: felles.himmelDis,
             varm: { value: new T.Vector3() },
             sol: felles.solRetning,
             natt: felles.natt,
@@ -103,8 +103,10 @@ export class Himmel {
             new T.ShaderMaterial({
                 side: T.BackSide,
                 depthWrite: false,
-                depthTest: false,
                 fog: false,
+                // Himmelen tegnes sist, så den bare koster noe der den synes.
+                depthFunc: T.LessEqualDepth,
+                defines: kvalitet.hoy ? { HOY: 1 } : {},
                 uniforms: { ...farger, hule: { value: 0 }, stoyT: felles.stoy },
                 vertexShader:
                     'varying vec3 r; void main(){ r = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10., 1.); gl_Position = p.xyww; }',
@@ -120,7 +122,10 @@ export class Himmel {
  f = mix(f, varm, pow(mot, 9.) * .6 * exp(-y * 1.2) * (1. - natt * .8));
  // Tynne slør høyt oppe, dratt ut av vinden.
  vec2 p = d.xz / (y + .16);
- float slor = texture2D(stoyT, p * vec2(.055, .021) + vec2(tid * .00035, 0.)).r * .62 + texture2D(stoyT, p * vec2(.16, .05) + vec2(tid * .0006, .3)).r * .38;
+ float slor = texture2D(stoyT, p * vec2(.055, .021) + vec2(tid * .00035, 0.)).r;
+ #ifdef HOY
+ slor = slor * .62 + texture2D(stoyT, p * vec2(.16, .05) + vec2(tid * .0006, .3)).r * .38;
+ #endif
  float sl = smoothstep(.5, .86, slor) * smoothstep(.03, .3, y) * (1. - natt * .75);
  f = mix(f, mix(vec3(1.), varm, .55), sl * .5);
  // Sola og månen.
@@ -155,7 +160,7 @@ export class Himmel {
             })
         );
         this.kuppel.frustumCulled = false;
-        this.kuppel.renderOrder = -10;
+        this.kuppel.renderOrder = 5;
         scene.add(this.kuppel);
         this.skyer = this.lagSkyer(farger);
         scene.add(this.skyer);

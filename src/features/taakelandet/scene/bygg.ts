@@ -217,31 +217,41 @@ export const felles = {
     /** Tåke som ligger lavt: tetthet, høyden den er tettest i, og hvor fort den blir tynn oppover. */
     lavtaake: { value: new T.Vector3(0, 0, 0.05) },
     lavfarge: { value: new T.Vector3(0.9, 0.9, 1) },
+    /** Himmelen rett opp og ved horisonten, slik den vises. Vannet speiler dem. */
+    himmelTopp: { value: new T.Vector3(0.3, 0.5, 0.9) },
+    himmelDis: { value: new T.Vector3(0.8, 0.9, 1) },
 };
 
+/** På lav kvalitet regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes. */
+export const kvalitet = { hoy: true };
 // Disen: blir tettere med avstand, og varmere mot sola. Lav tåke legger seg i dalene.
 // Erstatter tåka som følger med three. Skyskyggene ligger her fordi alle materialer har denne biten.
-T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vSyn;\n#endif';
-T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n#endif';
-T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
- uniform vec3 fogColor; uniform float fogDensity; varying vec3 vSyn;
- uniform vec3 solRetning; uniform vec3 disSol; uniform sampler2D stoyT; uniform vec3 skyerU;
- uniform vec3 lavtaakeU; uniform vec3 lavfargeU;
- float skyskygge() {
-  vec2 p = (vSyn.xz + cameraPosition.xz) * .00115 + skyerU.xy;
-  return 1. - skyerU.z * smoothstep(.5, .66, texture2D(stoyT, p).a);
+const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2D stoyT; uniform vec3 skyerU; uniform vec3 lavtaakeU;
+ float skyen(vec3 syn) {
+  return 1. - skyerU.z * smoothstep(.5, .66, texture2D(stoyT, (syn.xz + cameraPosition.xz) * .00115 + skyerU.xy).a);
  }
+ vec3 disen(vec3 syn) {
+  float disL = length(syn); vec3 disR = syn / max(disL, .001);
+  float lavK = disR.y * lavtaakeU.z; lavK = abs(lavK) < .00002 ? .00002 : lavK;
+  float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
+  return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
+ }`;
+export const settKvalitet = (hoy: boolean) => {
+    kvalitet.hoy = hoy;
+    const C = T.ShaderChunk;
+    C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n${hoy ? '' : ` varying vec4 vDis;\n ${DIS}`}\n#endif`;
+    C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n${hoy ? '' : ' vDis = vec4(disen(vSyn), skyen(vSyn));'}\n#endif`;
+    C.fog_pars_fragment = `#ifdef USE_FOG
+ uniform vec3 fogColor; varying vec3 vSyn; uniform vec3 disSol; uniform vec3 lavfargeU;
+ ${hoy ? `${DIS}\n float skyskygge() { return skyen(vSyn); }` : 'uniform vec3 solRetning; uniform sampler2D stoyT; varying vec4 vDis;\n float skyskygge() { return vDis.w; }'}
 #endif`;
-T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
- float disL = length(vSyn); vec3 disR = vSyn / max(disL, .001);
- float disM = 1. - exp(-pow(disL * fogDensity, 1.25));
- float disS = pow(max(dot(disR, solRetning), 0.), 5.);
- float lavK = disR.y * lavtaakeU.z; lavK = abs(lavK) < .00002 ? .00002 : lavK;
- float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
- lavM = (1. - exp(-lavM)) * smoothstep(4., 60., disL);
- gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disS * .6), clamp(lavM, 0., .92));
- gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disS * .75), disM);
+    C.fog_fragment = `#ifdef USE_FOG
+ vec3 disV = ${hoy ? 'disen(vSyn)' : 'vDis.xyz'};
+ gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disV.z * .6), disV.x);
+ gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disV.z * .75), disV.y);
 #endif`;
+};
+settKvalitet(true);
 T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace(
     'getDirectionalLightInfo( directionalLight, directLight );',
     `getDirectionalLightInfo( directionalLight, directLight );

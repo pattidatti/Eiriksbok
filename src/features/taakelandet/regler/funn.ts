@@ -131,7 +131,7 @@ const LISTE: Record<Land, Funnslag[]> = {
 
 export const FUNNRUTE = 200;
 const w = new Float32Array(6);
-const landet = (x: number, z: number): Land | null => {
+export const landet = (x: number, z: number): Land | null => {
     landIPunkt(x, z, w);
     let b = 0;
     for (let l = 1; l < 6; l++) if (w[l] > w[b]) b = l;
@@ -151,7 +151,7 @@ const ring = (x: number, z: number, rad: number) => {
     }
     return { lav, hoy, snitt: sum / 8 };
 };
-const opptatt = (x: number, z: number, rad: number) =>
+export const opptatt = (x: number, z: number, rad: number) =>
     x * x + z * z < (BYRADIUS + 38 + rad) ** 2 ||
     Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 72 + rad ||
     Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 34 + rad ||
@@ -161,7 +161,7 @@ const opptatt = (x: number, z: number, rad: number) =>
 /** Noen få funn er lagt ut for hånd, der alle nye elever ser dem fra Utkikken. */
 const FASTE: { slag: Funnslag; x: number; z: number; r: number; navn: string; lysfro: boolean }[] =
     [
-        { slag: 'molle', x: -86, z: 176, r: 2.6, navn: 'Gammelmølla', lysfro: true },
+        { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
         { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
         { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
         { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },

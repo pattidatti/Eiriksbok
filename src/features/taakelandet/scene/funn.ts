@@ -21,7 +21,10 @@ import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import { Smaatt } from './smaa';
 import {
+    enkelMal,
+    harMal,
     kistekasse,
     kistelokk,
     klokka,
@@ -259,6 +262,7 @@ export class Funnene {
     private gater = new Map<string, Gate>();
     private hoy: boolean;
     private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
+    private smaa: Smaatt;
     private forSlag = -1;
     private brukt = -99;
     private portTid = -99;
@@ -266,6 +270,7 @@ export class Funnene {
     constructor(s: Spill) {
         this.s = s;
         this.hoy = s.natur.fjernt > 10;
+        this.smaa = new Smaatt(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
@@ -278,7 +283,7 @@ export class Funnene {
             lysstoff(soylen()),
             false
         );
-        this.glo = new Mange(til, new T.PlaneGeometry(1, 1), 260, lysstoff(glorund()), false);
+        this.glo = new Mange(til, new T.PlaneGeometry(1, 1), 460, lysstoff(glorund()), false);
         this.flamme = new Mange(
             til,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
@@ -356,22 +361,31 @@ export class Funnene {
     private finn() {
         const { x, z } = this.s.jeg,
             maks = this.hoy ? 1 : 0.72,
-            rundt = funnRundt(x, z, 900 * maks).filter(
-                (f) => Math.hypot(f.x - x, f.z - z) < FUNNSLAG[f.slag].synlig * maks
-            );
-        const for_ = new Map(this.aktive.map((a) => [a.f.id, a]));
-        this.aktive = rundt.map((f) => {
-            const a = for_.get(f.id);
+            rundt = funnRundt(x, z, 900 * maks)
+                .map((f) => ({ f, d: Math.hypot(f.x - x, f.z - z) }))
+                .filter(({ f, d }) => d < FUNNSLAG[f.slag].synlig * maks)
+                .sort((a, b) => a.d - b.d),
+            for_ = new Map(this.aktive.map((a) => [a.f.id, a]));
+        let bygd = 0;
+        this.aktive = [];
+        for (const { f, d } of rundt) {
+            let a = for_.get(f.id);
             for_.delete(f.id);
-            if (a) return a;
-            const ny = this.lagAktiv(f);
-            this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
-            return ny;
-        });
+            if (!a) {
+                // En ny modell tar noen millisekunder å lage. De som står langt unna, får vente på tur.
+                if (!harMal(f.slag) && d > 120 && bygd++) {
+                    this.sjekk = 0.1;
+                    continue;
+                }
+                a = this.lagAktiv(f);
+                this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 0.5);
+            }
+            a.d = d;
+            this.aktive.push(a);
+        }
         for (const a of for_.values()) if (a.fast) this.s.hoyder.sett(`funn:${a.f.id}`, null);
         this.lykter.length = this.baal.length = 0;
         for (const a of this.aktive) {
-            a.d = Math.hypot(a.f.x - x, a.f.z - z);
             const vil = a.d < (a.fast ? 120 : 95);
             if (vil !== a.fast) {
                 a.fast = vil;
@@ -423,7 +437,13 @@ export class Funnene {
             if (!m)
                 l.set(
                     a.f.slag,
-                    (m = new Mange(this.s.ute, a.mal.geo, naer ? 6 : 24, this.mat, naer))
+                    (m = new Mange(
+                        this.s.ute,
+                        naer ? a.mal.geo : enkelMal(a.f.slag, this.hoy ? 0.34 : 0.55),
+                        naer ? 6 : 24,
+                        this.mat,
+                        naer
+                    ))
                 );
             m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
         }
@@ -728,6 +748,7 @@ export class Funnene {
         const s = this.s,
             j = s.jeg;
         if (s.hule) return;
+        this.smaa.steg(dt);
         if ((this.sjekk -= dt) <= 0) {
             this.sjekk = 0.4;
             this.finn();
@@ -903,7 +924,7 @@ export class Funnene {
             )
                 return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
         }
-        return null;
+        return this.smaa.bruk();
     }
     private leggStein(a: Aktiv) {
         const g = a.gate!,
@@ -1011,7 +1032,7 @@ export class Funnene {
         const k = this.s.kamera.c.position;
         return Math.atan2(k.x - x, k.z - z);
     }
-    private gloen(x: number, y: number, z: number, s: number, c: T.Color, styrke = 1) {
+    private gloen = (x: number, y: number, z: number, s: number, c: T.Color, styrke = 1) => {
         const k = this.s.kamera.c.position;
         this.glo.legg(
             x,
@@ -1023,7 +1044,7 @@ export class Funnene {
             0,
             F.copy(c).multiplyScalar(styrke)
         );
-    }
+    };
     tegn(dt: number) {
         const s = this.s,
             j = s.jeg,
@@ -1119,23 +1140,7 @@ export class Funnene {
                         }
                 } else if (v < 1) this.gloen(x, y + 0.9, z, 5 * (1 - v), GULL, 1);
             }
-            if (d < 150 && this.harFro(a)) {
-                const [x, y, z] = a.fro!,
-                    h = Math.sin(t * 2.1 + f.fro) * 0.12;
-                this.fro.legg(x, y + h, z, t * 1.1, 1);
-                this.gloen(x, y + h, z, 1.7 + 0.25 * Math.sin(t * 3), GRONN, 0.62);
-                for (let q = 0; q < 2; q++) {
-                    const u = (t * 0.4 + q * 0.5) % 1;
-                    this.gloen(
-                        x + Math.sin(t + q * 3) * 0.4,
-                        y + h + u * 0.9,
-                        z + Math.cos(t + q * 3) * 0.4,
-                        0.22 * (1 - u),
-                        GRONN,
-                        1.4
-                    );
-                }
-            }
+            if (d < 150 && this.harFro(a)) this.tegnFro(...a.fro!, t, f.fro);
             if (d < 330)
                 for (const [x0, y0, z0, r] of a.mal.vann) {
                     const [x, y, z] = this.punkt(a, [x0, y0, z0]);
@@ -1192,6 +1197,7 @@ export class Funnene {
                 this.gloen(x, y, z, 8.5 + Math.sin(t * 1.7) * 0.6, TAAKE, 0.34 + 0.16 * natt);
             }
         }
+        this.smaa.tegn({ gloen: this.gloen, fro: this.tegnFro });
         // Steinen du bærer, over hodet.
         const b = this.aktive.find((a) => a.gate?.baerer);
         if (b)
@@ -1207,6 +1213,22 @@ export class Funnene {
             m.m.visible = m.m.count > 0;
         }
     }
+    private tegnFro = (x: number, y0: number, z: number, t: number, nr: number) => {
+        const y = y0 + Math.sin(t * 2.1 + nr) * 0.12;
+        this.fro.legg(x, y, z, t * 1.1, 1);
+        this.gloen(x, y, z, 1.7 + 0.25 * Math.sin(t * 3), GRONN, 0.62);
+        for (let q = 0; q < 2; q++) {
+            const u = (t * 0.4 + q * 0.5) % 1;
+            this.gloen(
+                x + Math.sin(t + q * 3) * 0.4,
+                y + u * 0.9,
+                z + Math.cos(t + q * 3) * 0.4,
+                0.22 * (1 - u),
+                GRONN,
+                1.4
+            );
+        }
+    };
     private ild(x: number, y: number, z: number, s: number, t: number) {
         void t;
         this.flamme.legg(x, y, z, this.motKamera(x, z), [1.15 * s, 1.5 * s, 1]);
@@ -1341,6 +1363,7 @@ export class Funnene {
         }
     }
     dispose() {
+        this.smaa.dispose();
         for (const m of [
             ...this.naer.values(),
             ...this.langt.values(),

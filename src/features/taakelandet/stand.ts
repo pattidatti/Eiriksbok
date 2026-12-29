@@ -128,7 +128,7 @@ export class Tavle {
     nyttNiva(f: Ferdighet, n: number) {
         const id = ++this.nr;
         this.sett({ niva: { f, n, id } });
-        setTimeout(() => this.s.niva?.id === id && this.sett({ niva: null }), 3600);
+        setTimeout(() => this.s.niva?.id === id && this.sett({ niva: null }), 4600);
     }
     nyttSted(navn: string, under: string) {
         const id = ++this.nr;
