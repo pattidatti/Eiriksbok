@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as T from 'three';
+import { skiltadresse } from './drakt/skilttegn';
 import { Tegn } from './drakt/tegn';
 import { peilingen } from './maalene';
 import type { Spill } from './spill';
@@ -84,14 +85,17 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 p = s.tavle.s.vindu || s.bygging.valgt || s.tavle.s.sjef ? null : peilingen(s),
                 B = boble.current,
                 j = s.jeg;
+            s.lapper.pila = null;
             if (B) {
                 B.style.display = p ? '' : 'none';
                 B.classList.toggle('feil', !!p?.feil);
                 if (p) {
                     if (p.ikon !== sist && bilde.current) {
                         sist = p.ikon;
-                        B.classList.toggle('merke', !ikon[p.ikon]);
-                        bilde.current.src = ikon[p.ikon] ?? '';
+                        const adresse = ikon[p.ikon] ?? skiltadresse(p.ikon);
+                        B.classList.toggle('merke', !adresse);
+                        B.classList.toggle('skilt', !ikon[p.ikon] && !!adresse);
+                        bilde.current.src = adresse ?? '';
                     }
                     const d = Math.hypot(p.x - j.x, p.z - j.z),
                         igjen = d + (p.videre ?? 0);
@@ -122,6 +126,8 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         ute = Math.abs(ux - x) + Math.abs(uy - y) > 4 || bak;
                     x = ux;
                     y = uy;
+                    // Navnene på folk viker for pila og for hvor langt det er.
+                    s.lapper.pila = [x, y + (igjen > 28 ? 34 : 20), 24, igjen > 28 ? 54 : 40];
                     const hopp = d < 30 && !ute ? Math.abs(Math.sin(s.naa * 4)) * -9 : 0;
                     B.style.transform = `translate(${x.toFixed(1)}px,${(y + hopp).toFixed(1)}px)`;
                     if (pil.current)

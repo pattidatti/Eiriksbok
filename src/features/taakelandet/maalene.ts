@@ -58,7 +58,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
     if (slag === 'mester') return mesteren(s, navn);
     switch (sted) {
         case 'stall':
-            return s.by.soner.find((q) => q.slag === 'skyss') ?? null;
+            return s.by.brukssted('stall') ?? null;
         case 'vinge':
             return UTKIKKEN;
         case 'tre': {
@@ -232,7 +232,8 @@ export const peilingen = (s: Spill): Peiling | null => {
     if (s.hule || s.kamera.flyr) return null;
     const m = naaMaal(s.sp),
         opp = s.samfunn.peiling() ?? oppdraget(s),
-        nokkel = opp ? 'oppdrag' : (m?.id ?? '');
+        flagg = s.samfunn.merke,
+        nokkel = flagg ? `flagg${flagg.x},${flagg.z}` : opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
     const q = opp ?? (m && punktet(s, m.sted)),
@@ -245,7 +246,7 @@ export const peilingen = (s: Spill): Peiling | null => {
             x: p.x,
             z: p.z,
             y: y ?? s.gulv(p.x, p.z) + 2.6,
-            ikon: opp ? 'merke' : m!.ikon,
+            ikon: flagg?.ikon ?? (opp ? 'merke' : m!.ikon),
             feil: feilVei(s, nokkel, p),
             videre: Math.hypot(q!.x - p.x, q!.z - p.z),
         },

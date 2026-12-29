@@ -4,7 +4,7 @@ import { HULER, huletall } from '../regler/huler';
 import { klem, vinkel } from '../regler/tall';
 import { fritt } from './skatter';
 
-// Mange huler på en gang. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+// Går gjennom alle hulene i landet. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
 vi.setConfig({ testTimeout: 60_000 });
 
 describe('kameraet når du løfter noe opp av ei kiste', () => {

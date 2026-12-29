@@ -141,12 +141,12 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
             under={
                 rom
                     ? 'Kartmakeren kjøper det du har sett av landet.'
-                    : 'Det du ser, blir malt. Trykk for å sette et flagg.'
+                    : 'Det du ser, blir malt. Trykk der du vil, så går pila dit.'
             }
             bred
             utbrett={!rom}
         >
-            <Kart s={s} />
+            <Kart s={s} rom={rom} />
             {rom && (
                 <div className="taake-knapperad">
                     <button

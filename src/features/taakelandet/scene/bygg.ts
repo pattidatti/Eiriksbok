@@ -153,6 +153,10 @@ export class Bygg {
         e.rotateY(Math.PI / 2);
         return this.legg(e, f, x, y, z, 0, ry);
     }
+    /** Så mange punkter er lagt inn til nå. */
+    get punkter() {
+        return this.t.length;
+    }
     /** Legger inn en ferdig modell, flyttet og dreid. */
     del(b: Bygg, x = 0, y = 0, z = 0, ry = 0, s = 1) {
         const co = Math.cos(ry) * s,
