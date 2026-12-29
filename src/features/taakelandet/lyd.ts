@@ -404,6 +404,13 @@ const LYD = {
         sus(500, 0.6, 0.4 * v, 0.8, 'lowpass', 120, 0.5);
         tone(90, 0.35, 0.6 * v, 'sine', 42, 0.5);
     },
+    /** Reven roper på deg: to korte, lyse bjeff. */
+    bjeff: (v: number) => {
+        for (const t of [0, 0.17]) {
+            tone(980, 0.1, 0.16 * v, 'triangle', 520, t);
+            sus(1900, 0.09, 0.22 * v, 2.5, 'bandpass', 900, t);
+        }
+    },
     knak: (v: number) => {
         for (let i = 0; i < 4; i++)
             sus(1600 - i * 250, 0.05, 0.35 * v, 4, 'bandpass', 0, i * 0.07 + Math.random() * 0.03);
