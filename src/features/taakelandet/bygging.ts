@@ -48,6 +48,7 @@ export class Bygging {
     constructor(s: Spill) {
         this.s = s;
     }
+    private forLangt = false;
     get teig() {
         return this.s.sp.teig;
     }
@@ -223,7 +224,7 @@ export class Bygging {
                   : this.vridd % 4;
             this.kloss = p && finnPlass(t, l, v, p, r);
             const k = this.kloss,
-                langt = !!k && this.langtUnna(plass(t, k));
+                langt = (this.forLangt = !!k && this.langtUnna(plass(t, k)));
             if (laast) this.grunn = `Krever Snekre ${laast}`;
             else if (!this.raad(v)) this.grunn = this.mangler(v);
             else if (!k)
@@ -334,6 +335,11 @@ export class Bygging {
         if (!this.valgt || !this.hjemme) return;
         this.punkt = { x, y };
         this.finn();
+        // Trykker du for langt unna, bygges den grønne skyggen du ser foran deg.
+        if (this.valgt !== 'riv' && this.grunn && (!this.kloss || this.forLangt)) {
+            this.punkt = null;
+            this.finn();
+        }
         this.sett();
         this.punkt = null;
     }

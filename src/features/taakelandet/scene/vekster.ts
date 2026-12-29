@@ -139,20 +139,30 @@ type Farger = [mork: string, mellom: string, lys: string];
 export const krone = (
     v: Vekstbygg,
     dotter: Dott[],
-    per: number,
+    /** Hvor mange kort hver dott får, eventuelt etter hvor stor den er. */
+    per: number | ((r: number) => number),
     f: Farger,
-    o: { celle?: Celle; stor?: number; t?: number; flat?: number; glatt?: number } = {}
+    /** `stor` er størrelsen på kortet målt i dotten, `kort` er den samme i meter. */
+    o: {
+        celle?: Celle;
+        stor?: number;
+        kort?: number;
+        t?: number;
+        flat?: number;
+        glatt?: number;
+    } = {}
 ) => {
-    const { celle = 0, stor = 0.72, t = 2, flat = 0.85, glatt = 0.35 } = o,
+    const { celle = 0, stor = 0.72, kort, t = 2, flat = 0.85, glatt = 0.35 } = o,
         mid = dotter.reduce((a, d) => [a[0] + d[0], a[1] + d[1], a[2] + d[2]] as P3, [
             0, 0, 0,
         ] as P3),
         m = mid.map((q) => q / dotter.length) as P3,
         topp = Math.max(...dotter.map((d) => d[1] + d[3] * flat)),
         bunn = Math.min(...dotter.map((d) => d[1] - d[3] * flat));
-    for (const [dx, dy, dz, r] of dotter)
-        for (let i = 0; i < per; i++) {
-            const u = 1 - (2 * (i + 0.5)) / per,
+    for (const [dx, dy, dz, r] of dotter) {
+        const n = typeof per === 'number' ? per : per(r);
+        for (let i = 0; i < n; i++) {
+            const u = 1 - (2 * (i + 0.5)) / n,
                 a = i * 2.39996 + tilf() * 0.7,
                 q = Math.sqrt(1 - u * u),
                 inn = 0.62 + tilf() * 0.24,
@@ -184,13 +194,14 @@ export const krone = (
             v.kort(
                 [x, y, z],
                 [nx / nl, ny_ / nl, nz / nl],
-                r * stor * (0.82 + tilf() * 0.36),
+                (kort ?? r * stor) * (0.82 + tilf() * 0.36),
                 F,
                 celle,
                 tilf() * 6.283,
                 t
             );
         }
+    }
     return v;
 };
 

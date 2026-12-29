@@ -512,7 +512,9 @@ const bakkestoff = (hoy: boolean) => {
   vec2 fuge = min(celle, 1. - celle) * vec2(.82, 6.28318 * rad / ant);
   float kantS = smoothstep(.02, .11, min(fuge.x, fuge.y));
   vec3 st = mix(vec3(.27, .22, .25), vec3(.56, .46, .42), hh) * mix(.45, 1., kantS) * (.88 + .24 * mid.r);
-  float m = smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh);
+  // Mose i fugene og på noen få steiner.
+  st = mix(st, vec3(.25, .33, .13), .55 * smoothstep(.52, .7, mid.g) * (1. - kantS) + .3 * step(hh, .06));
+  float m = smoothstep(26., 22., rad + mid.r * 5.);
   f = mix(f, st, m * mix(.6, 1., naert)); ujevn = mix(ujevn, kantS * .05 * naert, m);
  }
  // Etter regn er bakken mørkere og sterkere i fargen, og det står vann i søkkene.

@@ -4,7 +4,8 @@ import * as T from 'three';
 import { HULER, type Smaahule } from '../regler/huler';
 import { bakke } from '../regler/kart';
 import type { Spill } from '../spill';
-import { fro, ny, stoff, tilf } from './bygg';
+import { fro, kvalitet, stoff, tilf } from './bygg';
+import { berg, medMose, myk } from './funnmodeller';
 import * as del from './huledeler';
 
 /** Stein, mose og skinnet innerst, for hvert slag hule. */
@@ -54,19 +55,23 @@ const FARGE: {
 const munn = (h: Smaahule) => {
     fro(200 + h.nr);
     const f = FARGE[h.sone],
-        b = ny(),
-        klump = (x: number, y: number, z: number, r: number, s: [number, number, number]) =>
-            b.legg(
-                new T.DodecahedronGeometry(r * (0.92 + tilf() * 0.16), 0),
-                (_, q) => (q > y + r * 0.45 ? f.topp : f.stein[Math.floor(tilf() * 3)]),
-                x,
-                y,
-                z,
-                tilf() * 3,
-                tilf() * 3,
-                tilf(),
-                s
-            );
+        b = myk();
+    let nr = 0;
+    // Slitte steiner med myke kanter, og mose der det vender opp.
+    const klump = (x: number, y: number, z: number, r: number, s: [number, number, number]) => {
+        const k = r * (0.96 + tilf() * 0.16);
+        b.mal(
+            berg(h.nr * 40 + nr++, r > 0.6 && kvalitet.hoy ? 2 : 1, 0.3),
+            medMose(f.stein[Math.floor(tilf() * 3)], 0.42, f.topp),
+            x,
+            y,
+            z,
+            0,
+            tilf() * 6,
+            0,
+            [s[0] * k, s[1] * k, s[2] * k]
+        );
+    };
     // Mørket, og et svakt skinn langt der inne.
     b.legg(new T.CircleGeometry(1.95, 14, -0.35, Math.PI + 0.7), '#0d0818', 0, 0.55, 0.05);
     const natt = new T.Color('#0d0818'),
