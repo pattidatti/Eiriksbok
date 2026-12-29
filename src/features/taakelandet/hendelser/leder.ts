@@ -100,7 +100,7 @@ export class Leder {
     /** Hendelser som er over for min del. */
     private ferdige = new Set<number>();
     /** Tjeneren svarte ikke på en scene. Da er den eldre enn dette spillet. */
-    private gammelTjener = false;
+    gammelTjener = false;
     /** Bål de andre har tent. */
     private tente: (Baal & { til: number })[] = [];
     private rydding = 0;

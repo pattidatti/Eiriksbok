@@ -46,6 +46,7 @@ export class Andre {
     private nyLapp(navn: string) {
         const d = document.createElement('div');
         d.className = 'taake-lapp';
+        d.style.display = 'none';
         d.append(document.createElement('q'), document.createElement('b'));
         d.lastElementChild!.textContent = navn;
         this.el.append(d);

@@ -36,6 +36,8 @@ export class Samspill {
     private hugg = new Map<string, { navn: string; naar: number }>();
     private mine = new Map<string, number>();
     private andres = new Set<string>();
+    /** Treet du felte sist. Hogg dere likt, faller det hos dere begge før beskjeden fra den andre er framme. */
+    private nylig: { t: Ting; naar: number; navn: string } | null = null;
     private jubel = 0;
     private juble: Annen[] = [];
     constructor(s: Spill) {
@@ -171,7 +173,10 @@ export class Samspill {
         if (s.hule || this.avstand(a) > 60) return;
         const v = a.f.r;
         setTimeout(() => {
-            const t = this.treVed(a.f.x + Math.sin(v) * 1.2, a.f.z + Math.cos(v) * 1.2, 1.9);
+            const x = a.f.x + Math.sin(v) * 1.2,
+                z = a.f.z + Math.cos(v) * 1.2;
+            if (this.varLikt(x, z, 1.9, a.navn)) return;
+            const t = this.treVed(x, z, 1.9);
             if (!t) return;
             this.hugg.set(t.id, { navn: a.navn, naar: s.naa });
             const mitt = s.naa - (this.mine.get(t.id) ?? -99) < ILAG;
@@ -191,11 +196,20 @@ export class Samspill {
         if (s.nett?.naer) s.nett.si(['tre', +t.x.toFixed(1), +t.z.toFixed(1), +vei.toFixed(2)]);
         const h = this.hugg.get(t.id);
         this.hugg.delete(t.id);
+        this.nylig = { t, naar: s.naa, navn: '' };
         if (h && s.naa - h.naar < ILAG) this.felteSammen(t, h.navn);
+    }
+    /** Hogg en annen i treet du nettopp felte? */
+    private varLikt(x: number, z: number, d: number, navn: string) {
+        const n = this.nylig;
+        if (!n || this.s.naa - n.naar > 2.5 || Math.hypot(n.t.x - x, n.t.z - z) > d) return false;
+        if (!n.navn) this.felteSammen(n.t, navn);
+        return true;
     }
     private felteSammen(t: Ting, navn: string) {
         const { s } = this,
             l = Math.min(8, s.natur.hoydeAv(t) * 0.5);
+        if (this.nylig?.t.id === t.id) this.nylig.navn = navn;
         gjor(s.sp, 'felt:sammen');
         // Litt mer ved til begge to.
         s.slippTing('tre', 2, t.x, t.y + 1.2, t.z);
@@ -211,9 +225,10 @@ export class Samspill {
         this.feir(this.folk.filter((a) => a.navn === navn));
     }
     /** En annen felte et tre. Du ser det falle, og hogde du i det, er halve æren og veden din. */
-    treFalt(x: number, z: number, vei: number) {
-        const { s } = this,
-            t = s.hule ? null : this.treVed(x, z, 1);
+    treFalt(fra: number, x: number, z: number, vei: number) {
+        const { s } = this;
+        if (s.hule || this.varLikt(x, z, 1, s.nett?.andre.liste.get(fra)?.navn ?? '')) return;
+        const t = this.treVed(x, z, 1);
         if (!t) return;
         const mitt = s.naa - (this.mine.get(t.id) ?? -99) < ILAG,
             h = this.hugg.get(t.id);

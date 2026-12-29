@@ -384,7 +384,7 @@ export class Nett {
             case 'opp':
                 return s.samspill.reist(u[1]);
             case 'tre':
-                return s.samspill.treFalt(u[2], u[3], u[4]);
+                return s.samspill.treFalt(u[1], u[2], u[3], u[4]);
             case 'au': {
                 const [, fra, skade, x, z, kast] = u;
                 if (fra > 0) {

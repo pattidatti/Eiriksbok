@@ -72,7 +72,9 @@ export class Dagen {
         if (s.naa < this.tyveprove) return;
         this.tyveprove = s.naa + 3.5;
         // Fikk du ingen tyver etter noen forsøk, har de stukket av. Kista skal aldri vente på noe som ikke kommer.
-        if (d < 16 && ++this.tyveforsok > 4) return void (gjor(s.sp, 'tyver') && s.tavle.endret());
+        const nok = s.villmark.leder.gammelTjener ? 1 : 4;
+        if (d < 16 && ++this.tyveforsok > nok)
+            return void (gjor(s.sp, 'tyver') && s.tavle.endret());
         s.villmark.leder.spillEgen(ENGTYVER, engtyvene, [ENGA.x, ENGA.z]);
     }
     private tyveprove = 0;
