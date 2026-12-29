@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { bakke, landsdel, vannflate } from './kart';
-import { KJEMPER, foten, gaatt, kjempeVed, kommerOm, paaRunden } from './kjemper';
+import {
+    KJEMPER,
+    UTSIKTEN,
+    foten,
+    forbiVei,
+    gaatt,
+    kjempeVed,
+    kommerOm,
+    paaRunden,
+    strekning,
+} from './kjemper';
 
 const ENGA = { x: -128, z: 152 };
 
@@ -53,5 +63,37 @@ describe('de store', () => {
                     expect(dybde).toBeLessThan(5);
                 }
             }
+    });
+});
+
+describe('en kjempe på bestilling', () => {
+    it('går ruta fra første til siste punkt', () => {
+        const { rute, fra, til } = strekning(UTSIKTEN),
+            k = { ...KJEMPER[0], rute },
+            a = paaRunden(k, fra),
+            b = paaRunden(k, til);
+        expect(Math.hypot(a.x - UTSIKTEN[0][0], a.z - UTSIKTEN[0][1])).toBeLessThan(5);
+        const siste = UTSIKTEN[UTSIKTEN.length - 1];
+        expect(Math.hypot(b.x - siste[0], b.z - siste[1])).toBeLessThan(5);
+        for (let s = fra; s < til; s += 4) {
+            const p = paaRunden(k, s),
+                q = paaRunden(k, s + 4);
+            expect(vannflate(p.x, p.z) - bakke(p.x, p.z)).toBeLessThan(1.6);
+            expect(Math.abs(bakke(p.x, p.z) - bakke(q.x, q.z))).toBeLessThan(4);
+        }
+    });
+    it('finner en vei forbi de aller fleste steder å bo i Dalen', () => {
+        let ok = 0,
+            n = 0;
+        for (let x = -300; x <= 300; x += 60)
+            for (let z = -200; z <= 300; z += 60) {
+                if (Math.hypot(x, z) < 130 || bakke(x, z) < 2) continue;
+                n++;
+                const v = forbiVei(x, z, 33, 0, [{ x, z }]) ?? forbiVei(x, z, 59, 0, [{ x, z }]);
+                if (!v) continue;
+                ok++;
+                expect(Math.hypot(v[3][0] - x, v[3][1] - z)).toBeLessThan(62);
+            }
+        expect(ok / n).toBeGreaterThan(0.8);
     });
 });

@@ -1,6 +1,13 @@
 // De store: tegner dem, flytter føttene deres og lar landet merke at de går der.
 // Hvor de er, regnes ut av klokka i verden (regler/kjemper.ts). Alt annet skjer bare hos deg:
 // ristingen, trærne som svaier, fuglene som letter, og hva de gjør med akkurat deg.
+//
+// Trenger noen en kjempe på et bestemt sted (spill.villmark.kjemper):
+//   gaaRute(slag, punkter, { snill })   går denne ruta nå, bare for denne spilleren
+//   gaaForbi(slag, x, z, d, { snill })  går forbi dette stedet, d meter unna, og kommer utenfra
+// Begge svarer med en Forbigang: `d` er hvor langt unna den er, `forbi` blir sann når den har passert og er
+// på vei bort, og `ferdig` når den er borte. De svarer null hvis det ikke går an å komme fram.
+// Rett over dem i villmark.ts: `forsteNatt()` er den store som går forbi leiren den første natta.
 
 import * as T from 'three';
 import {
@@ -8,8 +15,10 @@ import {
     STAAR,
     foten,
     gaatt,
+    forbiVei,
     lyssveip,
     paaRunden,
+    strekning,
     type Kjempe,
     type Kjempeslag,
     type Kjempested,
@@ -132,6 +141,22 @@ const taakestoff = (forst: boolean) => {
     return m;
 };
 
+export type Forbigang = {
+    q: Kjempekropp;
+    /** Ruta den går, og hvor langt den skal. */
+    vei: Kjempe;
+    fra: number;
+    til: number;
+    start: number;
+    /** Den lar deg være i fred. Risen stopper lyset på deg, og går videre. */
+    snill: boolean;
+    /** Hvor mye større enn vanlig den er. */
+    stor: number;
+    d: number;
+    naermest: number;
+    forbi: boolean;
+    ferdig: boolean;
+};
 type Fot = { x: number; y: number; z: number; vei: number; loft: number; nr: number; tipp: number };
 const nyFot = (): Fot => ({ x: 0, y: 0, z: 0, vei: 0, loft: 0, nr: -1, tipp: 0 });
 
@@ -145,6 +170,8 @@ export class Kjempekropp {
     /** Der lykta, øynene eller geviret lyser. */
     readonly lys = new T.Vector3();
     vis = 0;
+    /** Går den en egen vei akkurat nå, bare for denne spilleren? */
+    egen: Forbigang | null = null;
     /** Hvor mye den ser på deg, og hvor mye hodet er dreid. */
     vri = 0;
     sint = 0;
@@ -216,10 +243,25 @@ export class Kjempekropp {
         }
         return !!na;
     }
+    /** Runden den går nå. En ekstra stor har også lengre steg og et annet navn. */
+    get vei() {
+        return this.egen?.vei ?? this.k;
+    }
+    get stor() {
+        return this.egen?.stor ?? 1;
+    }
+    /** Bytter mellom sin egen runde og en vei bare denne spilleren ser. */
+    bytt(e: Forbigang | null) {
+        this.egen = e;
+        this.grunn = null;
+        this.gamle.clear();
+        for (const f of this.fot) f.nr = -1;
+    }
     /** Hvor den er nå. Billig, og gjøres for alle hele tida. */
-    flytt(tid: number) {
-        const s = gaatt(this.k, tid),
-            p = paaRunden(this.k, s);
+    flytt(tid: number, naa: number) {
+        const e = this.egen,
+            s = e ? e.vei.rute.lengde + e.fra + (naa - e.start) * e.vei.fart : gaatt(this.k, tid),
+            p = paaRunden(this.vei, s);
         this.sted.x = p.x;
         this.sted.z = p.z;
         this.sted.r = p.r;
@@ -234,7 +276,7 @@ export class Kjempekropp {
         let q = this.gamle.get(id);
         if (!q) {
             if (this.gamle.size > 120) this.gamle.clear();
-            const p = paaRunden(this.k, (nr - side * 0.5 + STAAR / 2) * this.k.steg * 2),
+            const p = paaRunden(this.vei, (nr - side * 0.5 + STAAR / 2) * this.vei.steg * 2),
                 ut = side ? -this.bred : this.bred,
                 x = p.x + Math.cos(p.r) * ut,
                 z = p.z - Math.sin(p.r) * ut;
@@ -245,16 +287,17 @@ export class Kjempekropp {
     }
     /** Føttene, og høyden på kroppen. Gir nummeret på føtter som nettopp traff bakken. */
     trinn(dt: number, bred: number, langs: number): Fot[] {
-        this.bred = bred;
-        const { k, sted } = this,
-            ned: Fot[] = [];
+        const { k, sted, stor } = this;
+        this.bred = bred *= stor;
+        langs *= stor;
+        const ned: Fot[] = [];
         let sum = 0;
         this.fot.forEach((f, i) => {
             const side = this.fot.length === 4 ? [0, 1, 1.5, 0.5][i] : i,
-                q = foten(sted.s, k.steg, side),
+                q = foten(sted.s, this.vei.steg, side),
                 framme = this.fot.length === 4 ? (i < 2 ? langs : -langs) : 0,
                 // Hvert spor ligger på runden, litt ut til siden.
-                p = paaRunden(k, q.s + framme),
+                p = paaRunden(this.vei, q.s + framme),
                 ut = i % 2 ? -bred : bred,
                 x = p.x + Math.cos(p.r) * ut,
                 z = p.z - Math.sin(p.r) * ut,
@@ -264,7 +307,7 @@ export class Kjempekropp {
             f.vei = p.r;
             f.loft = q.loft;
             f.tipp = q.t > 0 ? Math.sin(q.t * Math.PI * 2 - 0.4) * -0.5 * (1 - q.t * 0.4) : 0;
-            f.y = b + q.loft * (k.slag === 'hjort' ? 1.5 : 2.1);
+            f.y = b + q.loft * (k.slag === 'hjort' ? 1.5 : 2.1) * stor;
             sum += b;
             if (f.nr >= 0 && q.nr !== f.nr) ned.push(f);
             f.nr = q.nr;
@@ -291,14 +334,14 @@ export class Kjempekropp {
     /** Lår og legg som bøyer seg så foten kommer dit den skal. `kne` er veien kneet peker. */
     private laarOgLegg(i: number, far: number, f: Fot, kne: number, vipp: number) {
         const h = this.hvile,
-            { sted } = this,
+            { sted, stor } = this,
             c = Math.cos(sted.r),
             s = Math.sin(sted.r),
-            dx = f.x - sted.x,
-            dz = f.z - sted.z,
+            dx = (f.x - sted.x) / stor,
+            dz = (f.z - sted.z) / stor,
             hofte = A.copy(h[i]).sub(h[far]).applyMatrix4(this.bein[far].matrix),
             // Ankelen der foten skal være, sett fra kroppen.
-            ankel = B.set(dx * c - dz * s, f.y - sted.y + h[i + 2].y, dx * s + dz * c),
+            ankel = B.set(dx * c - dz * s, (f.y - sted.y) / stor + h[i + 2].y, dx * s + dz * c),
             l1 = h[i].distanceTo(h[i + 1]),
             l2 = h[i + 1].distanceTo(h[i + 2]),
             mot = W.copy(ankel).sub(hofte),
@@ -334,7 +377,7 @@ export class Kjempekropp {
     }
     /** Hvor i steget den er, 0-1. */
     private get fase() {
-        return ((this.sted.s / (this.k.steg * 2)) % 1) * Math.PI * 2;
+        return ((this.sted.s / (this.vei.steg * 2)) % 1) * Math.PI * 2;
     }
     private gaaende(S: Skjelett, t: number, lykt: boolean) {
         const f = this.fase,
@@ -418,13 +461,13 @@ export class Kjempekropp {
     }
     /** Ormen er en buet rekke ledd som følger etter hverandre på runden. */
     private bukt(t: number) {
-        const { sted, k } = this,
+        const { sted } = this,
             c = Math.cos(sted.r),
             s = Math.sin(sted.r),
             // Av og til reiser den hodet og ser seg rundt.
             reis = jevn(Math.sin(t * 0.13), -0.35, 0.35),
             punkt = (i: number, ut: T.Vector3) => {
-                const p = paaRunden(k, sted.s - i * ORMSTEG * 0.86),
+                const p = paaRunden(this.vei, sted.s - i * ORMSTEG * 0.86),
                     dx = p.x - sted.x,
                     dz = p.z - sted.z,
                     hals = klem(1 - i / 4.5, 0, 1) * reis,
@@ -467,15 +510,16 @@ export class Kjempekropp {
         }
     }
     tegn(lager: Kjempelager, tid: number, grov: boolean) {
-        const { k, sted, rot } = this;
+        const { k, sted, rot, stor } = this;
         rot.visible = false;
         if (this.vis <= 0.01) return false;
         if (k.slag === 'orm') sted.y = vannflate(sted.x, sted.z);
-        if (!synes(sted.x, sted.y + k.hoy * 0.5, sted.z, this.boks, 12)) return false;
+        if (!synes(sted.x, sted.y + k.hoy * 0.5 * stor, sted.z, this.boks * stor, 12)) return false;
         if (!this.kle(lager, grov)) return false;
         rot.visible = true;
         rot.position.set(sted.x, sted.y - (k.slag === 'hjort' ? 0 : (1 - this.vis) * 6), sted.z);
         rot.rotation.y = sted.r;
+        rot.scale.setScalar(stor);
         if (k.slag === 'orm') this.bukt(tid);
         else if (k.slag === 'hjort') this.firbeint(tid);
         else this.gaaende(k.slag === 'rise' ? RISE : TROLL, tid, k.slag === 'rise');
@@ -494,6 +538,52 @@ export class Kjempekropp {
 }
 const M1 = new T.Vector3(),
     M2 = new T.Vector3();
+
+/** Lyset på bakken under lykta. Den følger bakken, så den får ingen rett kant der den går ned i den. */
+class Lysflekk {
+    readonly n: T.Mesh;
+    private g: T.BufferGeometry;
+    private flat: Float32Array;
+    constructor() {
+        this.g = new T.RingGeometry(0.001, 1, 28, 6);
+        this.flat = Float32Array.from(this.g.attributes.position.array);
+        this.n = new T.Mesh(
+            this.g,
+            new T.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                side: T.DoubleSide,
+                blending: T.AdditiveBlending,
+                polygonOffset: true,
+                polygonOffsetFactor: -4,
+                polygonOffsetUnits: -4,
+                uniforms: { farge: { value: new T.Color() }, styrke: { value: 0 } },
+                vertexShader: `varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+                fragmentShader: `uniform vec3 farge; uniform float styrke; varying vec2 vU; void main(){ float r = length(vU); float a = smoothstep(1., .55, r) * (.55 + .45 * (1. - r)) * styrke; gl_FragColor = vec4(farge * a, a); }`,
+            })
+        );
+        this.n.frustumCulled = false;
+        this.n.renderOrder = 2;
+    }
+    legg(x: number, z: number, s: number, f: T.Color, styrke: number) {
+        const p = this.g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+            const a = x + this.flat[i * 3] * s,
+                b = z + this.flat[i * 3 + 1] * s;
+            p.setXYZ(i, a, bakke(a, b) + 0.12, b);
+        }
+        p.needsUpdate = true;
+        const u = (this.n.material as T.ShaderMaterial).uniforms;
+        u.farge.value.copy(f);
+        u.styrke.value = styrke;
+        this.n.visible = styrke > 0.02;
+    }
+    dispose() {
+        this.g.dispose();
+        (this.n.material as T.Material).dispose();
+        this.n.removeFromParent();
+    }
+}
 
 /** Lyskjegla fra lykta til risen. */
 const kjegle = () => {
@@ -531,9 +621,13 @@ export class Kjemper {
     private taake: Myk;
     private glo: Myk;
     private lys = kjegle();
+    private flekk = new Lysflekk();
     private rop: { x: number; z: number; t: number } | null = null;
     /** Hvor lenge lyset har hvilt på deg, 0-1. */
     sett = 0;
+    /** Hvor mye lyset til den snille risen hviler på deg, og hvor lenge det har gjort det. */
+    private hviler = 0;
+    private holdt = 0;
     private ventRop = 0;
     private blomst: { x: number; y: number; z: number; t: number }[] = [];
     private hjortEl = 0;
@@ -543,7 +637,7 @@ export class Kjemper {
         this.liste = KJEMPER.map((k) => new Kjempekropp(k, s.ute));
         this.taake = new Myk(s.ute, 60, { kant: 0 });
         this.glo = new Myk(s.ute, 40, { lys: true, kant: 0.1 });
-        s.ute.add(this.lys.n);
+        s.ute.add(this.lys.n, this.flekk.n);
     }
     /** Kan du se den akkurat nå, og hvor langt unna er den? */
     avstand(q: Kjempekropp) {
@@ -561,6 +655,81 @@ export class Kjemper {
         }
         return best && { q: best, d };
     }
+    /** Går denne ruta nå, bare for denne spilleren. Den som er lengst unna, tar turen. */
+    gaaRute(
+        slag: Kjempeslag,
+        punkter: [number, number][],
+        { snill = false, straks = false, stor = 1, fart = 0, navn = '' } = {}
+    ): Forbigang | null {
+        const q = this.liste
+            .filter((k) => k.k.slag === slag && !k.egen)
+            .sort((a, b) => this.avstand(b) - this.avstand(a))[0];
+        if (!q) return null;
+        const { rute, fra, til } = strekning(punkter),
+            e: Forbigang = {
+                q,
+                vei: {
+                    ...q.k,
+                    id: navn || q.k.id,
+                    navn: navn || q.k.navn,
+                    hoy: q.k.hoy * stor,
+                    steg: q.k.steg * stor,
+                    fart: fart || q.k.fart * Math.sqrt(stor),
+                    rute,
+                },
+                fra,
+                til,
+                start: this.s.naa,
+                snill,
+                stor,
+                d: 1e9,
+                naermest: 1e9,
+                forbi: false,
+                ferdig: false,
+            };
+        q.bytt(e);
+        // Står den allerede i synsfeltet når den begynner, er den der fra første bilde.
+        q.vis = straks ? 1 : 0.4;
+        q.stonn = 6;
+        return e;
+    }
+    /** Går forbi dette stedet, `d` meter unna. */
+    gaaForbi(slag: Kjempeslag, x: number, z: number, d = 30, valg: { snill?: boolean } = {}) {
+        const tomter = this.s.samfunn.alleTeiger.filter((t) => Math.hypot(t.x - x, t.z - z) < 260),
+            vei =
+                forbiVei(x, z, d, this.s.kamera.vend, tomter) ??
+                forbiVei(x, z, d + 26, this.s.kamera.vend, tomter);
+        return vei && this.gaaRute(slag, vei, valg);
+    }
+    private folg(q: Kjempekropp, d: number) {
+        const e = q.egen!,
+            gaatt = q.sted.s - e.vei.rute.lengde;
+        // Han stønner idet han oppdager deg.
+        if (e.naermest > 60 * e.stor && d <= 60 * e.stor) q.stonn = Math.min(q.stonn, 0.5);
+        this.vindenRundt(q, d);
+        e.d = d;
+        e.naermest = Math.min(e.naermest, d);
+        e.forbi ||= d > e.naermest + 22 && gaatt > (e.fra + e.til) / 2;
+        // Den slutter der du ikke ser den. Ser du etter den helt til veis ende, synker den ned i tåka.
+        const borte = !q.rot.visible || d > 300;
+        if (gaatt < e.til || (!borte && gaatt < e.til + 50 && q.vis > 0)) return gaatt < e.til + 40;
+        e.forbi = e.ferdig = true;
+        q.bytt(null);
+        q.flytt(verdenstid.naa(), this.s.naa);
+        q.vis = 0;
+        return true;
+    }
+    /** Svever du mot kroppen på en så stor en, skyver lufta foran ham deg opp og til siden. */
+    private vindenRundt(q: Kjempekropp, d: number) {
+        const { jeg: j, kropp } = this.s,
+            { hoy } = q.vei,
+            rad = hoy * 0.42;
+        if (kropp.modus !== 'sveve' || d > rad || j.y > q.sted.y + hoy * 1.05) return;
+        const k = (1 - d / rad) * 0.9;
+        kropp.v.x += ((j.x - q.sted.x) / (d || 1)) * k * 2.4;
+        kropp.v.z += ((j.z - q.sted.z) / (d || 1)) * k * 2.4;
+        kropp.vy = Math.max(kropp.vy, bland(kropp.vy, 5, k));
+    }
     /** Er noen av dem så nær dette stedet at ingenting annet bør skje der? */
     opptar(x: number, z: number, d: number) {
         return this.liste.some(
@@ -574,15 +743,17 @@ export class Kjemper {
             natt = felles.natt.value;
         for (const q of this.liste) {
             const { k } = q;
-            q.flytt(tid);
+            q.flytt(tid, s.naa);
             const d = this.avstand(q),
                 framme =
                     !s.hule &&
-                    (k.slag === 'rise'
-                        ? natt > 0.55
-                        : k.slag === 'hjort'
-                          ? natt > 0.3 || s.himmel.regn > 0.4
-                          : true);
+                    (q.egen
+                        ? this.folg(q, d)
+                        : k.slag === 'rise'
+                          ? natt > 0.55
+                          : k.slag === 'hjort'
+                            ? natt > 0.3 || s.himmel.regn > 0.4
+                            : true);
             q.vis = klem(q.vis + (framme ? dt * 0.35 : -dt * 0.35), 0, 1);
             if (s.hule) q.vis = 0;
             if (q.vis <= 0 || d > 560) {
@@ -599,7 +770,7 @@ export class Kjemper {
             else if (k.slag === 'hjort') this.hjorten(q, dt, d);
             else if (k.slag === 'orm') this.ormen(q, dt, d);
             else this.risen(q, dt, d, tid);
-            if (d < k.hoy * 4 + 20 && j.y - q.sted.y < 40) this.mott(q);
+            if (d < k.hoy * 4 + 20 && j.y - q.sted.y < 40 * q.stor) this.mott(q);
         }
         if (this.rop) this.nedslag(dt);
         const tatt = this.blomst.filter((b) => {
@@ -626,17 +797,18 @@ export class Kjemper {
     /** Første gang du er i nærheten, får du vite hva den heter. */
     private mott(q: Kjempekropp) {
         const { s } = this,
-            navn = `kjempe_sett:${q.k.id}`;
-        if (this.motte.has(q.k.id) || s.tavle.s.vindu) return;
-        this.motte.add(q.k.id);
-        if (gjor(s.sp, navn) > 1) return;
+            { id, navn } = q.vei,
+            husk = `kjempe_sett:${id}`;
+        if (this.motte.has(id) || s.tavle.s.vindu) return;
+        this.motte.add(id);
+        if (gjor(s.sp, husk) > 1) return;
         s.tavle.nyttSted(
-            q.k.navn,
+            navn,
             {
                 troll: 'Gammel som fjellet. Hold deg unna føttene',
                 hjort: 'Følg sporene dens. De lyser',
                 orm: 'Den har bodd her lenger enn noen kan huske',
-                rise: 'Gjem deg for lyset',
+                rise: q.egen?.snill ? 'Sitt stille, så går han forbi' : 'Gjem deg for lyset',
             }[q.k.slag]
         );
         s.gaXp('klatre', 30);
@@ -644,7 +816,7 @@ export class Kjemper {
     private serPaaDeg(q: Kjempekropp, dt: number, d: number) {
         const j = this.s.jeg,
             v = vinkel(q.sted.r, Math.atan2(j.x - q.sted.x, j.z - q.sted.z)),
-            ser = d < 75 && Math.abs(v) < 1.7 ? klem(v, -0.75, 0.75) : 0,
+            ser = d < 75 * q.stor && Math.abs(v) < 1.9 ? klem(v, -0.85, 0.85) : 0,
             vil =
                 q.k.slag === 'rise' && this.sett < 0.15
                     ? lyssveip(verdenstid.naa()) * 0.5
@@ -666,7 +838,7 @@ export class Kjemper {
         }
         if (d > 330) return;
         villyd(s, 'trinn', f.x, f.z, tung * 0.95, 260);
-        const naer = klem(1 - a / 120, 0, 1) ** 2;
+        const naer = klem(1 - a / (120 * q.stor ** 0.6), 0, 1) ** 2;
         if (naer > 0.004) s.kamera.stot(0.17 * naer * tung * (s.kropp.modus === 'gaa' ? 1 : 0.3));
         if (a > 190) return;
         s.effekter.sprut(
@@ -679,7 +851,7 @@ export class Kjemper {
                 fart: 6.5 * tung,
                 opp: 4.5,
                 s: 0.36,
-                spred: 3.4,
+                spred: 3.4 * q.stor,
                 liv: 0.9,
                 g: 13,
             }
@@ -703,9 +875,9 @@ export class Kjemper {
                 spred: 7,
                 liv: 0.5,
             });
-        if (a < 5.6 && !s.hule && j.y < y + 4) {
+        if (a < 5.6 * q.stor && !s.hule && j.y < y + 4) {
             // Den så deg ikke. Du blir slengt unna, og kommer fra det med noen skrammer.
-            s.skadet(q.k.slag === 'troll' ? 16 : 11, f.x, f.z, 11);
+            s.skadet((q.k.slag === 'troll' ? 16 : 11) * (q.egen ? 0.4 : 1), f.x, f.z, 11);
             s.kropp.vy = Math.max(s.kropp.vy, 9);
         } else if (a < 13 && j.y < y + 2) {
             const k = (1 - a / 13) * 5;
@@ -721,7 +893,13 @@ export class Kjemper {
                 for (const side of [0, 1]) {
                     const p = q.sporet(side, n);
                     if (Math.hypot(p.x - this.s.jeg.x, p.z - this.s.jeg.z) < 90)
-                        legg(p.x, p.y, p.z, p.r, (q.k.slag === 'troll' ? 3.1 : 2.1) * (1 - n / 30));
+                        legg(
+                            p.x,
+                            p.y,
+                            p.z,
+                            p.r,
+                            (q.k.slag === 'troll' ? 3.1 : 2.1) * q.stor * (1 - n / 30)
+                        );
                 }
         }
     }
@@ -729,9 +907,9 @@ export class Kjemper {
     letter: (x: number, y: number, z: number, n: number) => void = () => {};
     private trollet(q: Kjempekropp, dt: number, d: number) {
         q.sint = Math.max(0, q.sint - dt * 0.5);
-        if ((q.stonn -= dt) > 0 || d > 240) return;
+        if ((q.stonn -= dt) > 0 || d > (q.egen ? 330 : 240)) return;
         q.stonn = 17 + Math.random() * 22;
-        if (villyd(this.s, 'stonn', q.sted.x, q.sted.z, 0.9, 230)) q.sint = 0.8;
+        if (villyd(this.s, 'stonn', q.sted.x, q.sted.z, 0.9, q.egen ? 340 : 230)) q.sint = 0.8;
     }
     private hjorten(q: Kjempekropp, dt: number, d: number) {
         const { s } = this;
@@ -797,9 +975,15 @@ export class Kjemper {
     }
     /** Retningen lyset peker, og punktet på bakken det treffer. */
     private straale(q: Kjempekropp, tid: number) {
-        const v = q.sted.r + lyssveip(tid) * 0.95,
-            x = q.lys.x + Math.sin(v) * LYSLENGDE * 0.78,
-            z = q.lys.z + Math.cos(v) * LYSLENGDE * 0.78;
+        const j = this.s.jeg,
+            sveip = q.sted.r + lyssveip(tid) * 0.95,
+            // Den snille lar lyset hvile på deg en stund før han går videre.
+            v =
+                sveip +
+                vinkel(sveip, Math.atan2(j.x - q.lys.x, j.z - q.lys.z)) * jevn(this.hviler, 0, 1),
+            langt = bland(LYSLENGDE * 0.78, Math.hypot(j.x - q.lys.x, j.z - q.lys.z), this.hviler),
+            x = q.lys.x + Math.sin(v) * langt,
+            z = q.lys.z + Math.cos(v) * langt;
         return { v, x, z, y: bakke(x, z) };
     }
     private risen(q: Kjempekropp, dt: number, d: number, tid: number) {
@@ -811,6 +995,15 @@ export class Kjemper {
             villyd(s, 'snufs', q.sted.x, q.sted.z, 0.7, 110);
         }
         this.ventRop -= dt;
+        if (q.egen?.snill) {
+            this.sett = Math.max(0, this.sett - dt);
+            const ser = d < 48 && q.egen.start + 200 > s.naa && this.holdt < 6;
+            this.hviler = klem(this.hviler + (ser ? dt : -dt) * 0.55, 0, 1);
+            if (!this.holdt && ser) villyd(s, 'snufs', q.sted.x, q.sted.z, 1, 110);
+            if (this.hviler > 0.6) this.holdt += dt;
+            return;
+        }
+        this.hviler = this.holdt = 0;
         const { v } = this.straale(q, tid),
             a = Math.hypot(j.x - q.lys.x, j.z - q.lys.z),
             i =
@@ -867,10 +1060,11 @@ export class Kjemper {
             natt = felles.natt.value;
         this.taake.tom();
         this.glo.tom();
-        this.lys.n.visible = false;
+        this.lys.n.visible = this.flekk.n.visible = false;
         for (const q of this.liste) {
             const d = this.avstand(q);
-            if (d > (s.hoy ? 620 : 380) || !q.tegn(this.lager, tid, !s.hoy || d > 105)) continue;
+            if (d > (s.hoy ? 620 : 380) || !q.tegn(this.lager, tid, !s.hoy || d > 105 * q.stor))
+                continue;
             if (q.k.slag === 'hjort') this.hjorteskjaer(q, t, natt);
             else if (q.k.slag === 'rise') this.lyskjegle(q, tid, natt);
             else if (q.k.slag === 'troll' && natt > 0.1) {
@@ -938,13 +1132,14 @@ export class Kjemper {
         const f = new T.Color(c.x, c.y, c.z);
         this.glo.legg(q.lys.x, q.lys.y, q.lys.z, 5.5, f, 0.5 * v, { glo: 1 });
         this.glo.legg(q.lys.x, q.lys.y, q.lys.z, 1.6, f, 0.9 * v, { glo: 1 });
-        this.glo.legg(x, y + 0.6, z, l * LYSBREDDE * 1.05, f, 0.3 * v, { glo: 1 });
+        this.flekk.legg(x, z, l * LYSBREDDE * 1.15, f, 0.5 * v);
     }
     dispose() {
         for (const q of this.liste) q.dispose();
         this.lager.dispose();
         this.taake.dispose();
         this.glo.dispose();
+        this.flekk.dispose();
         this.lys.m.dispose();
         this.lys.n.geometry.dispose();
     }
