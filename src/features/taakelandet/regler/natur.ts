@@ -151,11 +151,15 @@ export const lysning = (x: number, z: number) => {
 const tetthetI = (v: Float32Array, x: number, z: number, h: number) => {
     const f = teigfelt(x, z);
     let t = 0;
-    if (v[0] > 0.01) t += v[0] * (0.01 + 0.82 * jevn(f, 0.08, 0.32));
+    if (v[0] > 0.01) {
+        // Små lunder ute på jordene, så ingen steder er en tom slette.
+        const lund = jevn(stoy(x / 57 + 90, z / 57 - 20), 0.3, 0.5);
+        t += v[0] * (0.016 + 0.82 * Math.max(jevn(f, 0.06, 0.3), 0.8 * lund));
+    }
     if (v[1] > 0.01) t += v[1] * (0.3 + 0.64 * jevn(f, -0.85, -0.2)) * (1 - 0.98 * lysning(x, z));
     if (v[2] > 0.01) t += v[2] * (0.008 + 0.5 * jevn(f, 0.26, 0.6));
-    if (v[3] > 0.01) t += v[3] * (0.02 + 0.66 * jevn(f, -0.2, 0.3)) * jevn(-h, -178, -118);
-    if (v[4] > 0.01) t += v[4] * (0.03 + 0.24 * jevn(f, 0, 0.45));
+    if (v[3] > 0.01) t += v[3] * (0.02 + 0.72 * jevn(f, -0.34, 0.16)) * jevn(-h, -186, -122);
+    if (v[4] > 0.01) t += v[4] * (0.045 + 0.34 * jevn(f, -0.1, 0.35));
     if (v[5] > 0.01) t += v[5] * (0.05 + 0.5 * jevn(f, -0.2, 0.35)) * (1 - 0.95 * lysning(x, z));
     return t;
 };

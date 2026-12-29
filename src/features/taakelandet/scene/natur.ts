@@ -125,7 +125,8 @@ gruppe(
 gruppe(
     'blokk',
     'blokk',
-    [0, 1].map((n) => ({ naer: () => bunn.blokk(n, 2), mellom: () => bunn.blokk(n, 1) })),
+    // De to siste er basalt fra Ildlandet og stein fra Tåkelandet.
+    [0, 1, 2, 3].map((n) => ({ naer: () => bunn.blokk(n, 2), mellom: () => bunn.blokk(n, 1) })),
     [40, 160]
 );
 const ANTALLBILDE = MODELL.length;
@@ -181,6 +182,31 @@ const HOLT: { traer: [string, number, number][]; host: boolean }[] = [
         ],
         host: false,
     },
+    // I bratte fjellsider er holtene smale, så de ikke blir hengende i lufta.
+    {
+        traer: [
+            ['gran', 0, -5],
+            ['gran', 2, 1],
+            ['gran', 1, 6],
+        ],
+        host: false,
+    },
+    {
+        traer: [
+            ['kystfuru', 0, -14],
+            ['kystfuru', 1, 0],
+            ['kystfuru', 0, 13],
+        ],
+        host: false,
+    },
+    {
+        traer: [
+            ['dod', 0, -13],
+            ['dod', 1, 0],
+            ['dod', 0, 15],
+        ],
+        host: false,
+    },
 ];
 const ANTALLFOTO = ANTALLBILDE + HOLT.length;
 const w = new Float32Array(6),
@@ -192,8 +218,8 @@ const utgave = (t: Ting, tall: number) => {
         // Svake maskiner får færre ulike former. Hver form koster to tegnekall.
         return (
             fra +
-            ((bare ?? null)
-                ? bare![Math.floor(tall * bare!.length)]
+            (bare
+                ? bare[Math.floor(tall * bare.length)]
                 : Math.floor(tall * (LETT.paa ? Math.min(antall, 2) : antall)))
         );
     };
@@ -221,12 +247,23 @@ const utgave = (t: Ting, tall: number) => {
                   : en('ung', [0, 1, 0, 1, 2]);
         case 'gammel':
             return GRUPPE.kjempe[0] + (w[4] > 0.4 ? 2 : w[5] > 0.4 ? 3 : w[1] > 0.45 ? 1 : 0);
+        case 'blokk':
+            return en('blokk', w[4] > 0.4 ? [2] : w[5] > 0.4 ? [3] : [0, 1]);
         case 'busk':
             return en('busk', t.s > 0.98 ? [2] : w[1] > 0.4 ? [1] : [0, 1]);
     }
     return en(t.slag);
 };
 const TRAER: Vekst[] = ['lauv', 'bjork', 'gran', 'furu', 'ung', 'dod', 'taake'];
+/** Fargene på løvet som drysser når du hogger. */
+export const LOVFARGE: Partial<Record<Vekst, string[]>> = {
+    lauv: ['#9fce5a', '#6fa845', '#c6dd6a'],
+    bjork: ['#b9d94e', '#8dbb45'],
+    gran: ['#2f7a56', '#3f9a68'],
+    furu: ['#2f6f4c', '#5a9a5c'],
+    dod: ['#8a6a52', '#b8977c'],
+    taake: ['#b98cf0', '#7ef0dc'],
+};
 export const erTre = (v: Vekst) => TRAER.includes(v);
 /** Ved havet lener alle furuene seg bort fra vinden. Ellers står trærne hver sin vei. */
 const dreining = (t: Ting, art: number) =>
@@ -238,6 +275,8 @@ const SMAA = [
     'storbregne',
     'taakebregne',
     'blaabaer',
+    'lovdekke',
+    'mosepute',
     'geitrams',
     'hundekjeks',
     'myrull',
@@ -261,6 +300,8 @@ const BLADET: Smaa[] = [
     'storbregne',
     'taakebregne',
     'blaabaer',
+    'lovdekke',
+    'stokk',
     'geitrams',
     'hundekjeks',
     'myrull',
@@ -271,14 +312,17 @@ const SMAAMAKS: Partial<Record<Smaa, number>> = {
     stokk: 60,
     storbregne: 620,
     blaabaer: 520,
+    lovdekke: 900,
+    mosepute: 300,
     strandgress: 620,
     ranke: 380,
 };
 /** Hvor mange av småvekstene som tegnes, etter hvor langt ut i ringen de er (0-1). De store synes lengst. */
 const smaaDel = (s: Smaa, u: number, lav: boolean) => {
     if (s === 'stokk' || s === 'siv' || s === 'vannlilje' || s === 'busk') return u < 0.7 ? 1 : 0.7;
+    if (s === 'lovdekke') return u < 0.35 ? 1 : u < 0.5 ? 0.5 : 0;
     if (lav) return s === 'ranke' ? (u < 0.9 ? 0.5 : 0.15) : u < 0.9 ? 0.75 : 0.42;
-    if (s === 'smaastein' || s === 'blaabaer' || s === 'sopp')
+    if (s === 'smaastein' || s === 'blaabaer' || s === 'sopp' || s === 'mosepute')
         return u < 0.5 ? 1 : u < 0.75 ? 0.5 : 0.15;
     return u < 0.5 ? 1 : u < 0.75 ? 0.75 : 0.5;
 };
@@ -741,6 +785,7 @@ export class Natur {
     private mellom: (Mange | null)[] = MODELL.map(() => null);
     private los: (Mange | null)[] = MODELL.map(() => null);
     private stubber: Mange;
+    private hakkene: Mange;
     private bilderNaer: Bilder;
     private bilderFjern: Bilder;
     private bilderHolt: Bilder;
@@ -777,7 +822,17 @@ export class Natur {
     /** Det som ristes i eller faller akkurat nå, tegnet for seg. */
     private levende = new Map<
         string,
-        { t: Ting; art: number; ryst: number; fall: number; vei: number; ro: number }
+        {
+            t: Ting;
+            art: number;
+            ryst: number;
+            fall: number;
+            vei: number;
+            ro: number;
+            /** Hvor langt du er kommet i stammen, og hvilken side du hogger på. */
+            hakk: number;
+            side: number;
+        }
     >();
     /** Så mange ruter unna du ser trær, og så langt de fine og de enklere modellene rekker. */
     readonly fjernt: number;
@@ -811,13 +866,15 @@ export class Natur {
         this.foto = new Fotograf(tegner, velg([160, 224, 288, 320]));
         const bs = bildestoff(this.foto.maal.texture, hoy, this.foto.former);
         this.stoffer.push(bs);
-        this.stubber = new Mange(til, mod.stubbe(), 24, this.fast).faste(70);
+        this.stubber = new Mange(til, bunn.stubbe(), 40, this.blad).faste(70);
+        this.hakkene = new Mange(til, mod.hogghakk(), 6, this.fast, false);
         this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000]));
         this.bilderFjern = new Bilder(til, bs, velg([8500, 24000, 34000, 44000]));
         this.bilderHolt = new Bilder(til, bs, velg([2600, 9000, 14000, 18000]));
         this.maksNaer = flere;
         const ut = this.gressRadius * GRUTE - 2,
-            gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut);
+            gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
+            hs = bunn.hoygresstoff(ut);
         this.gress = new Mange(
             til,
             mod.gress(hoy),
@@ -836,7 +893,7 @@ export class Natur {
             til,
             bunn.hoygress(hoy),
             velg([1700, 5600, 13000, 24000]),
-            gs,
+            hs,
             false
         ).faste();
         this.hoygress.m.name = 'hoygress';
@@ -869,11 +926,13 @@ export class Natur {
                 true;
         const ss = rekkevidde(stoff({ side: T.DoubleSide }, 'smaa'), ut),
             sb = rekkevidde(bladstoff(hoy), ut);
-        this.stoffer.push(gs, ss, sb);
+        this.stoffer.push(gs, hs, ss, sb);
         const lag: Record<Smaa, () => T.BufferGeometry> = {
             storbregne: () => bunn.storbregne(hoy),
             taakebregne: () => bunn.storTaakebregne(hoy),
             blaabaer: bunn.blaabaer,
+            lovdekke: bunn.lovdekke,
+            mosepute: bunn.mosepute,
             geitrams: bunn.geitrams,
             hundekjeks: bunn.hundekjeks,
             myrull: bunn.myrull,
@@ -885,7 +944,7 @@ export class Natur {
             kveke: mod.kveke,
             sopp: mod.sopp,
             lyssopp: mod.lyssopp,
-            stokk: mod.stokk,
+            stokk: bunn.stokk,
             smaastein: mod.smaastein,
             glor: mod.glor,
             skjell: mod.skjell,
@@ -1043,17 +1102,22 @@ export class Natur {
         const a = this.artAv(t);
         return a < ANTALLBILDE ? this.foto.hoyder[a] * t.s : 1;
     }
-    /** Tingen rister når du treffer den. */
-    ryst(t: Ting) {
-        const l = this.levende.get(t.id);
-        if (l) {
-            l.ryst = 1;
-            l.ro = 4;
-        } else {
-            this.levende.set(t.id, { t, art: this.artAv(t), ryst: 1, fall: -1, vei: 0, ro: 4 });
+    /** Tingen rister når du treffer den. `hakk` (0-1) er hvor dypt i stammen øksa er kommet. */
+    ryst(t: Ting, hakk = 0, side = 0) {
+        let l = this.levende.get(t.id);
+        if (!l) {
+            l = { t, art: this.artAv(t), ryst: 1, fall: -1, vei: 0, ro: 4, hakk, side };
+            this.levende.set(t.id, l);
             this.nyRute(t.id);
         }
+        l.ryst = 1;
+        l.ro = hakk ? 25 : 4;
+        // Sida bestemmes av det første hugget, så hakket ikke hopper rundt stammen.
+        if (!l.hakk) l.side = side;
+        l.hakk = Math.max(l.hakk, hakk);
     }
+    /** Lyden når et tre er i ferd med å gå. */
+    knak: ((t: Ting) => void) | null = null;
     /** Treet faller bort fra deg. Stein og leire synker sammen. */
     fell(t: Ting, vei: number, tilbake: number) {
         this.borte.set(t.id, tilbake);
@@ -1070,6 +1134,7 @@ export class Natur {
     }
     tegnLevende(dt: number, falt: (t: Ting, vei: number) => void) {
         for (const m of this.los) m?.tom();
+        this.hakkene.tom();
         for (const [id, l] of this.levende) {
             const m = this.losModell(l.art),
                 tre = erTre(l.t.slag);
@@ -1096,6 +1161,7 @@ export class Natur {
                         bort = jevn(e, 0.95, 1.5);
                     Q.setFromAxisAngle(AKSE.set(Math.cos(l.vei), 0, -Math.sin(l.vei)), v);
                     Q2.setFromAxisAngle(OPP, dreining(l.t, l.art));
+                    if (f0 < ned * 0.5 && l.fall >= ned * 0.5) this.knak?.(l.t);
                     m.m.setMatrixAt(
                         m.m.count++,
                         M.compose(
@@ -1120,6 +1186,23 @@ export class Natur {
                 Math.sin(l.ryst * 22) *
                 l.ryst *
                 (tre ? 0.055 * Math.min(1, 6 / this.hoydeAv(l.t)) : 0.05);
+            if (l.hakk) {
+                const b = BREDDE[l.t.slag] * l.t.s,
+                    d = 0.35 + l.hakk * 0.75;
+                Q.setFromAxisAngle(OPP, l.side + Math.PI);
+                this.hakkene.m.setMatrixAt(
+                    this.hakkene.m.count++,
+                    M.compose(
+                        P.set(
+                            l.t.x - Math.sin(l.side) * b * 0.82,
+                            l.t.y + 0.95,
+                            l.t.z - Math.cos(l.side) * b * 0.82
+                        ),
+                        Q,
+                        S.set(b * 0.85 * d, 0.34 * d, b * 0.55 * d)
+                    )
+                );
+            }
             m.legg(
                 l.t.x,
                 l.t.y - 0.05,
@@ -1130,7 +1213,8 @@ export class Natur {
                 v * 0.7
             );
         }
-        for (const m of this.los) if (m && (m.m.count || m.m.visible)) m.ferdig();
+        for (const m of [...this.los, this.hakkene])
+            if (m && (m.m.count || m.m.visible)) m.ferdig();
     }
     private artAv(t: Ting) {
         const [i, j, n] = t.id.split(',').map(Number);
@@ -1365,7 +1449,11 @@ export class Natur {
             } else if (dekke > 0.5) {
                 // Skogbunnen: hav av bregner noen steder, blåbærlyng andre, og bare barnåler imellom.
                 const felt = stoy(x / 24 + 5, z / 24);
-                if (v2 < 0.012) lite('stokk', x, y, z, 0.8 + v, ar);
+                // Visne blader og nåler ligger overalt, og mosen i puter der det er fuktig.
+                if (v2 > 0.42) lite('lovdekke', x, y, z, 0.8 + v * 0.7, ar);
+                if (v2 > 0.3 && v2 < 0.42 && stoy(x / 15 - 9, z / 15) > -0.05)
+                    lite('mosepute', x, y, z, 0.7 + v * 1.1, ar);
+                if (v2 < 0.007) lite('stokk', x, y, z, 0.8 + v, ar);
                 else if (v2 < 0.05) lite('sopp', x, y, z, st * (v < 0.15 ? 2 : 1.1), ar);
                 else if (v2 < 0.075) lite('smaastein', x, y - br * 0.45, z, st * 1.4, ar);
                 else if (felt > 0.02 && v < 0.35 + felt)
@@ -1410,7 +1498,7 @@ export class Natur {
                 tett =
                     (w[0] + w[1] * 0.9 + w[2] * 0.6 + w[3] * 0.4 + w[5] * 0.5) *
                     // Under et tett kronetak vokser det nesten ikke gress.
-                    (1 - 0.86 * jevn(dekke, 0.3, 0.62));
+                    (1 - (0.42 + 0.46 * w[1] + 0.3 * w[2]) * jevn(dekke, 0.3, 0.62));
             if (h < 1.6 || br > 0.7 || (w[3] > 0.3 && h > 200)) continue;
             // Høyt gress du vasser i: store felt ute på jordene, og alltid i kanten av skogen.
             const vass =
@@ -1592,8 +1680,10 @@ export class Natur {
         this.flekker.ferdig();
         this.stubber.tom();
         for (const t of this.hogd.values())
-            if (t.slag !== 'ung' && !this.levende.has(t.id))
-                this.stubber.legg(t.x, t.y - 0.04, t.z, t.r, BREDDE[t.slag] * t.s * 2.4);
+            if (t.slag !== 'ung' && !this.levende.has(t.id)) {
+                const b = BREDDE[t.slag] * t.s;
+                this.stubber.legg(t.x, t.y - 0.05, t.z, t.r, [b, 0.42 + b * 0.3, b]);
+            }
         this.stubber.ferdig();
     }
     /** Hellingen under hvert tre. 99 betyr at det står inne i en tett skog. */
@@ -1766,6 +1856,7 @@ export class Natur {
             this.gressUte,
             this.hoygress,
             this.stubber,
+            this.hakkene,
             this.blomst,
             this.blomstMidt,
             this.blomstUte,

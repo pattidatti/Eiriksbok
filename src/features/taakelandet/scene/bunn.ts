@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { bland, jevn, klem, stoy } from '../regler/tall';
-import { fro, kvalitet, ny, tilf } from './bygg';
+import { fro, kvalitet, ny, rekkevidde, stoff, tilf } from './bygg';
 import { CE } from './tegninger';
 import { berg, grein, krone, mosete, nyv, straa, type Farger, type P3 } from './vekster';
 
@@ -15,9 +15,9 @@ const A = new T.Color(),
 /** Gress du vasser i. Tar fargen fra bakken, som det korte, men er lyst og tørt i toppen. */
 export const hoygress = (hoy = true) =>
     straa({
-        n: hoy ? 9 : 6,
-        h: [0.62, 1.12],
-        b: hoy ? 0.03 : 0.042,
+        n: hoy ? 10 : 6,
+        h: [0.6, 1.14],
+        b: hoy ? 0.024 : 0.04,
         ut: 0.46,
         heng: 0.36,
         rot: '#a9b4a4',
@@ -26,6 +26,25 @@ export const hoygress = (hoy = true) =>
         ledd: hoy ? 3 : 2,
         fro: 261,
     });
+/** Det høye gresset bøyer seg unna linsa og for sikten til figuren, ellers så du bare strå. */
+export const hoygresstoff = (ut: number) => {
+    const m = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
+        gammel = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => {
+        gammel.call(m, s, r);
+        s.vertexShader = s.vertexShader.replace(
+            'float hoyG = max(0., transformed.y);',
+            `vec2 fraK = rot.xz - cameraPosition.xz, tilJ = jegU.xz - cameraPosition.xz;
+ float langs = clamp(dot(fraK, tilJ) / max(dot(tilJ, tilJ), .01), 0., 1.);
+ float side = length(fraK - tilJ * langs) + max(0., langs - .82) * 9.;
+ float fri = smoothstep(.4, 2.3, side) * smoothstep(1.7, 5.6, length(rot - cameraPosition));
+ transformed.y *= mix(.16, 1., fri); transformed.xz *= mix(.45, 1., fri);
+ float hoyG = max(0., transformed.y);`
+        );
+    };
+    m.customProgramCacheKey = () => 'taake-hoygress';
+    return m;
+};
 /** Strandrug: blågrønne, stive strå i sanden. */
 export const strandgress = () =>
     straa({
@@ -257,8 +276,23 @@ export const blokk = (n: number, d = 2) => {
     fro(270 + n);
     const b = ny(),
         v = nyv(),
-        f = mosete('#a7a2b0', '#7d788c', 1.55);
-    if (n === 0) {
+        f =
+            n === 2
+                ? (_: number, y: number) =>
+                      A.set('#2c2129')
+                          .lerp(B.set('#6b5560'), jevn(y, 0.2, 1.7))
+                          .clone()
+                : n === 3
+                  ? (x: number, y: number, z: number) =>
+                        A.set('#4d4686')
+                            .lerp(B.set('#8a80c4'), jevn(y, 0, 1.4))
+                            .lerp(
+                                B.set('#58d6c4'),
+                                jevn(y + 0.4 * stoy(x * 2, z * 2), 1, 1.6) * 0.8
+                            )
+                            .clone()
+                  : mosete('#a7a2b0', '#7d788c', 1.55);
+    if (n % 2 === 0) {
         berg(b, 1.3, [0, 0.55, 0], [1.1, 0.92, 0.95], f, d, 11);
         berg(b, 0.6, [1.15, 0.2, 0.6], [1.1, 0.85, 1], f, d - 1, 7);
         if (d > 1) berg(b, 0.34, [-1.2, 0.1, 0.7], [1, 0.8, 1.1], '#9d98a8', 0, 6);
@@ -273,7 +307,9 @@ export const blokk = (n: number, d = 2) => {
         for (let i = 0; i < m; i++) {
             const a = i * 2.4 + n,
                 q = 0.25 + (i / m) * 0.62;
-            A.set('#4f7a34').lerp(B.set('#a5c45a'), tilf());
+            if (n === 2) break;
+            if (n === 3) A.set('#2f9c98').lerp(B.set('#8ff0e6'), tilf());
+            else A.set('#4f7a34').lerp(B.set('#a5c45a'), tilf());
             v.kort(
                 [Math.cos(a) * q, 1.5 - q * q * 0.75, Math.sin(a) * q],
                 [Math.cos(a) * 0.3, 0.9, Math.sin(a) * 0.3],
@@ -286,6 +322,151 @@ export const blokk = (n: number, d = 2) => {
         }
     }
     return v.geo();
+};
+/** Stubben etter et tre: radius 1 og en meter høy. Kuttet er lyst, med fliser der treet knakk. */
+export const stubbe = () => {
+    fro(271);
+    const v = nyv(),
+        b = ny();
+    v.ror(
+        [
+            [0, -0.5, 0],
+            [0, 0.12, 0],
+            [0, 0.45, 0],
+            [0, 0.92, 0],
+        ],
+        [1.7, 1.28, 1.04, 0.98],
+        10,
+        (y, a) =>
+            A.set('#4d3a30')
+                .lerp(B.set('#8d6d57'), klem(0.35 + y * 0.4 + 0.3 * Math.sin(a * 5), 0, 1))
+                .clone(),
+        { ledd: 4, celle: CE.bark }
+    );
+    for (let i = 0; i < 5; i++) {
+        const a = i * 1.257 + 0.3,
+            [c, s] = [Math.cos(a), Math.sin(a)];
+        v.ror(
+            [
+                [c * 0.7, 0.42, s * 0.7],
+                [c * 1.6, 0.12, s * 1.6],
+                [c * 2.5, -0.25, s * 2.5],
+            ],
+            [0.42, 0.28, 0.08],
+            5,
+            '#6b5243',
+            { ledd: 3, celle: null }
+        );
+    }
+    b.ror(0.97, 0.97, 0.06, 10, '#f0cf9a', 0, 0.92, 0);
+    b.ror(0.66, 0.66, 0.064, 10, '#dcb27c', 0, 0.922, 0);
+    b.ror(0.3, 0.3, 0.068, 8, '#c99b66', 0, 0.924, 0);
+    for (let i = 0; i < 4; i++)
+        b.kjegle(
+            0.14,
+            0.5 + tilf() * 0.4,
+            4,
+            '#e8c48c',
+            -0.55 + i * 0.32,
+            1.1,
+            -0.72 + tilf() * 0.2
+        );
+    return v.fast(b, 0.1).geo();
+};
+/** Visne blader og nåler som ligger strødd på bakken under trærne. */
+export const lovdekke = () => {
+    fro(272);
+    const v = nyv(),
+        n = kvalitet.hoy ? 15 : 9;
+    for (let i = 0; i < n; i++) {
+        const a = i * 2.4,
+            d = Math.sqrt((i + 0.5) / n) * 1.05,
+            r = tilf() * TAU,
+            l = 0.085 + tilf() * 0.07,
+            [x, z] = [Math.cos(a) * d, Math.sin(a) * d],
+            y = 0.035 + tilf() * 0.03;
+        A.set(['#c98a3c', '#a8632f', '#d9b04c', '#8a5a34'][i % 4]);
+        v.blad(
+            [
+                [x - Math.cos(r) * l, y, z - Math.sin(r) * l],
+                [x + Math.cos(r) * l, y + 0.03, z + Math.sin(r) * l],
+            ],
+            [l * 0.95, l * 0.95],
+            [-Math.sin(r), 0.25, Math.cos(r)],
+            [0, 1, 0],
+            CE.bjork,
+            A.clone(),
+            A.clone()
+        );
+    }
+    return v.geo();
+};
+/** En råtten stokk i skogbunnen, med mose på ryggen og sopp i sida. */
+export const stokk = () => {
+    fro(274);
+    const v = nyv(),
+        b = ny(),
+        L = 2.1;
+    v.ror(
+        [
+            [0.06, 0.24, -L],
+            [-0.05, 0.2, -L * 0.3],
+            [0.03, 0.22, L * 0.4],
+            [0, 0.16, L],
+        ],
+        [0.31, 0.29, 0.26, 0.21],
+        8,
+        (y, a) => {
+            A.set('#4c382d').lerp(B.set('#86654f'), 0.5 + 0.5 * Math.sin(a * 3));
+            return A.lerp(B.set('#7da045'), jevn(y, 0.26, 0.46) * 0.9).clone();
+        },
+        { ledd: 6, celle: CE.bark }
+    );
+    for (const [z, r, y] of [
+        [-L, 0.31, 0.24],
+        [L, 0.21, 0.16],
+    ])
+        b.ror(r * 0.96, r * 0.96, 0.03, 9, '#c9a274', 0.02, y, z, Math.PI / 2);
+    v.ror(
+        [
+            [0.1, 0.3, 0.5],
+            [0.55, 0.62, 0.9],
+        ],
+        [0.09, 0.03],
+        4,
+        '#75594a',
+        { ledd: 1, celle: null }
+    );
+    for (let i = 0; i < 4; i++)
+        b.legg(
+            new T.ConeGeometry(0.13 - i * 0.015, 0.07, 7),
+            i % 2 ? '#e8b878' : '#d99a5c',
+            -0.27,
+            0.24 + (i % 2) * 0.1,
+            -1.2 + i * 0.27
+        );
+    return v.fast(b, 0.1).geo();
+};
+/** Puter av mose, bløte og lysegrønne, som gror over røtter og stein. */
+export const mosepute = () => {
+    fro(273);
+    const b = ny();
+    for (const [x, z, r] of [
+        [0, 0, 0.46],
+        [0.5, 0.2, 0.32],
+        [-0.36, 0.38, 0.3],
+        [0.1, -0.48, 0.26],
+    ])
+        berg(
+            b,
+            r,
+            [x, -r * 0.14, z],
+            [1, 0.46, 1],
+            (_, y) => A.set('#41702f').lerp(B.set('#a9c95a'), jevn(y, 0, r * 0.4)),
+            kvalitet.hoy && r > 0.4 ? 2 : 1,
+            0
+        );
+    return b.geo();
 };
 /** Lengden på en veltet stamme, og hvor høyt den ligger. Du kan gå oppå den. */
 export const VELT = { lengde: 15, r: 0.78, topp: 1.62, plate: 2.6 };

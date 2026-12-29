@@ -8,12 +8,14 @@ import { rutetall, stoy } from '../regler/tall';
 const w = new Float32Array(6),
     nokkel = (i: number, j: number) => (i + 2048) * 4096 + j + 2048,
     TOM = new Float32Array(0);
-/** Hvilket bilde et holt bruker: eik, gran, bjørk eller tåketrær. */
-const slaget = (x: number, z: number) => {
+/** Hvilket bilde et holt bruker: eik, gran, bjørk, tåketrær, smalt granholt, kystfuru eller døde trær. */
+const slaget = (x: number, z: number, bratt: number) => {
     landIPunkt(x, z, w);
     if (w[5] > 0.4) return 3;
-    if (w[1] > 0.4 || w[2] > 0.5) return 1;
-    if (w[3] > 0.4) return 1;
+    if (w[4] > 0.4) return 6;
+    if (bratt > 0.3 || w[3] > 0.4) return 4;
+    if (w[2] > 0.5) return 5;
+    if (w[1] > 0.4) return 1;
     const felt = stoy(x / 170 + 70, z / 170 - 30);
     return felt > 0.2 ? 2 : felt < -0.24 ? 1 : 0;
 };
@@ -50,7 +52,9 @@ export class Fjernskog {
             const h = hoyde(x, z),
                 t = tetthet(x, z, h);
             if (h < 1.5 || t < 0.26) continue;
-            const n = slaget(x, z);
+            const bratt = Math.hypot(hoyde(x + 9, z) - h, hoyde(x, z + 9) - h) / 9;
+            if (bratt > 0.8) continue;
+            const n = slaget(x, z, bratt);
             ut.push(
                 x,
                 h - 1.5,

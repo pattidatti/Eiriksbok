@@ -966,17 +966,12 @@ export const urt = () => {
     }
     return v.fast(b, 0.1).geo();
 };
-export const stubbe = () => {
-    fro(15);
-    const b = ny();
-    rotter(b, 0.24, 5, BARK2);
-    return b
-        .ror(0.26, 0.32, 0.36, 9, BARK2, 0, 0.16, 0)
-        .ror(0.24, 0.25, 0.03, 9, '#ecc791', 0, 0.35, 0)
-        .ror(0.12, 0.12, 0.034, 9, '#d8ab72', 0, 0.352, 0)
+/** Hakket øksa lager: lyst trevirke med en mørk sprekk i midten. Åpner mot +z. */
+export const hogghakk = () =>
+    ny()
+        .legg(new T.OctahedronGeometry(1), '#f4d7a2', 0, 0, 0)
+        .boks(1.5, 0.16, 0.3, '#b98650', 0, 0, 0.8)
         .geo();
-};
-
 /* ---------- busker og undervegetasjon ---------- */
 export const busk = (n = 0) => {
     fro(10 + n * 40);
