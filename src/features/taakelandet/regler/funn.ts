@@ -175,6 +175,8 @@ const FASTE: { slag: Funnslag; x: number; z: number; r: number; navn: string; ly
         { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
         { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
         { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
+        { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
+        { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
     ];
 const lagFast = (n: number): Funn => {
     const q = FASTE[n],

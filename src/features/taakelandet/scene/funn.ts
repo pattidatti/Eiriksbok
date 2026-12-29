@@ -325,6 +325,8 @@ export class Funnene {
     private forModus = 'gaa';
     private stupte = false;
     private klangtid = 0;
+    /** Så nær må du være for å se den fulle modellen. */
+    private naert: number;
     private skall = new Map<string, Mange>();
     private helle: Mange;
     private spor: Mange;
@@ -348,6 +350,7 @@ export class Funnene {
         this.s = s;
         this.hoy = s.natur.fjernt > 10;
         this.smaa = new Smaatt(s, this.hoy);
+        this.naert = this.hoy ? 62 : 38;
         this.dyr = new Dyrene(s, this.hoy);
         this.topper = new Toppene(s, this.hoy);
         this.stunder = new Stunder(s);
@@ -555,7 +558,7 @@ export class Funnene {
                         a.gate!.trinn & (1 << i) && this.baal.push(new T.Vector3(u, y + 0.5, v))
                 );
         }
-        const k = this.aktive.map((a) => `${a.f.id}${a.d < 72 ? 'n' : ''}`).join();
+        const k = this.aktive.map((a) => `${a.f.id}${a.d < this.naert ? 'n' : ''}`).join();
         if (k !== this.nokkel) {
             this.nokkel = k;
             this.fyll();
@@ -596,7 +599,7 @@ export class Funnene {
     private fyll() {
         for (const m of [this.naer, this.langt]) for (const q of m.values()) q.tom();
         for (const a of this.aktive) {
-            const naer = a.d < 72,
+            const naer = a.d < this.naert,
                 l = naer ? this.naer : this.langt;
             a.naer = naer;
             let m = l.get(a.f.slag);
@@ -605,7 +608,7 @@ export class Funnene {
                     a.f.slag,
                     (m = new Mange(
                         this.s.ute,
-                        naer ? a.mal.geo : enkelMal(a.f.slag, this.hoy ? 0.34 : 0.55),
+                        naer ? a.mal.geo : enkelMal(a.f.slag, this.hoy ? 0.34 : 0.62),
                         naer ? 6 : 24,
                         this.mat,
                         naer
@@ -1437,7 +1440,8 @@ export class Funnene {
                             );
                         }
                 } else if (tatt && v < 1) this.gloen(x, y + 0.9, z, 5 * (1 - v), GULL, 1);
-                else if (!tatt && d < 40) this.gloen(x, y + 0.6, z, 3.2, GULL, 0.4);
+                else if (!tatt && d < 40 && (a.inne > 0 || (f.slag === 'foss' && this.bakfoss)))
+                    this.gloen(x, y + 0.6, z, 3.2, GULL, 0.4);
             }
             if (d < 150 && this.harFro(a)) this.tegnFro(...a.fro!, t, f.fro);
             if (d < 330)

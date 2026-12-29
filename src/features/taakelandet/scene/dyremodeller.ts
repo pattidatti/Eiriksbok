@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { fro, stoff } from './bygg';
-import { fg, myk, slange, toner, type MykBygg, type P3 } from './funnmodeller';
+import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 
 /** Hva en del svinger med: bein i takt, bein i motsatt takt, hode, venstre og høyre vinge, hale. */
 const BEIN = 1,
@@ -28,11 +28,29 @@ export type Dyreslag =
     | 'stormfugl'
     | 'hval';
 
+/** Lages den enkle utgaven nå? Den brukes på avstand, og alltid på svake maskiner. */
+let grov = false;
+const slange: typeof fullSlange = (b, p, r0, r1, f, n = 0, kant = 8) =>
+    grov
+        ? fullSlange(
+              b,
+              p,
+              r0,
+              r1,
+              f,
+              Math.max(2, Math.ceil(n * 0.5)),
+              Math.max(4, Math.ceil(kant * 0.6))
+          )
+        : fullSlange(b, p, r0, r1, f, n, kant);
 type Del = (ledd: number, om: P3, f: () => void) => void;
 const form = (f: (b: MykBygg, del: Del) => void, skygge = 0.16) => {
     fro(5);
-    const b = myk(),
-        t = (b as unknown as { t: number[] }).t,
+    const b = myk();
+    if (grov) {
+        const kule = b.kule.bind(b);
+        b.kule = (r, c, x, y, z, rx, ry, rz, s) => kule(r, c, x, y, z, rx, ry, rz, s, 0);
+    }
+    const t = (b as unknown as { t: number[] }).t,
         l: number[] = [];
     const fyll = (ledd: number, om: P3) => {
         while (l.length < t.length * 4) l.push(om[0], om[1], om[2], ledd);
@@ -48,11 +66,15 @@ const form = (f: (b: MykBygg, del: Del) => void, skygge = 0.16) => {
     return g;
 };
 const ball = (d = 2) =>
-    d > 2
-        ? new T.SphereGeometry(1, 16, 10)
-        : d > 1
-          ? new T.SphereGeometry(1, 11, 8)
-          : new T.IcosahedronGeometry(1, 1);
+    grov
+        ? d > 1
+            ? new T.SphereGeometry(1, d > 2 ? 9 : 7, d > 2 ? 6 : 5)
+            : new T.OctahedronGeometry(1, 1)
+        : d > 2
+          ? new T.SphereGeometry(1, 16, 10)
+          : d > 1
+            ? new T.SphereGeometry(1, 11, 8)
+            : new T.IcosahedronGeometry(1, 1);
 /** To farger: rygg og buk. */
 const pels =
     (rygg: string, buk: string, der = -0.15) =>
@@ -980,8 +1002,17 @@ export class Flokk {
     private E = new T.Euler();
     private P = new T.Vector3();
     private S = new T.Vector3();
-    constructor(til: T.Object3D, slag: Dyreslag, maks: number, mat: T.Material, skygge: boolean) {
+    constructor(
+        til: T.Object3D,
+        slag: Dyreslag,
+        maks: number,
+        mat: T.Material,
+        skygge: boolean,
+        enkel = false
+    ) {
+        grov = enkel;
         const g = LAGE[slag]();
+        grov = false;
         this.maks = maks;
         this.liv = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
         this.liv.setUsage(T.DynamicDrawUsage);

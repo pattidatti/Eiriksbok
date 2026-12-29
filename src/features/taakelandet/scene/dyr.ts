@@ -120,7 +120,7 @@ export class Dyrene {
     private s: Spill;
     private hoy: boolean;
     private dyr: Dyr[] = [];
-    private flokker = new Map<Dyreslag, Flokk>();
+    private flokker = new Map<string, Flokk>();
     private mat = dyrestoff();
     private rnd = lagTilfeldig(Math.floor(Math.random() * 1e6));
     private sjekk = 0.4;
@@ -478,8 +478,11 @@ export class Dyrene {
     }
 
     /* ---------- tegning ---------- */
-    private flokk(slag: Dyreslag) {
-        let f = this.flokker.get(slag);
+    /** Dyr som står et stykke unna, tegnes med en enklere modell. */
+    private flokk(slag: Dyreslag, langt = false) {
+        const enkel = langt || !this.hoy,
+            navn = enkel ? `${slag}-` : slag;
+        let f = this.flokker.get(navn);
         if (!f) {
             const stor = ['hjort', 'hind', 'geit', 'sau'].includes(slag);
             f = new Flokk(
@@ -487,9 +490,10 @@ export class Dyrene {
                 slag,
                 slag === 'fugl' || slag === 'sommerfugl' ? 48 : 20,
                 this.mat,
-                stor && this.hoy
+                stor && !enkel,
+                enkel
             );
-            this.flokker.set(slag, f);
+            this.flokker.set(navn, f);
         }
         return f;
     }
@@ -517,7 +521,7 @@ export class Dyrene {
                 bein = Math.cos(d.fase * 2) * 0.7 * h;
             } else if (d.slag === 'and') p.y += Math.sin(t * 1.7 + d.fase) * 0.025;
             else if (d.slag === 'krabbe' && d.t === 'borte') p.y -= (1 - d.vis) * 0.4;
-            this.flokk(d.slag).legg(
+            this.flokk(d.slag, Math.hypot(d.x - this.s.jeg.x, d.z - this.s.jeg.z) > 15).legg(
                 p,
                 [bein, d.nikk, d.vri, d.vinge],
                 vipp,
@@ -569,7 +573,7 @@ export class Dyrene {
         for (const q of this.taarn) {
             const v = t * (0.42 + (q.f % 3) * 0.05) + q.f,
                 r = 6 + 2.4 * Math.sin(q.f * 7) + 1.6 * Math.sin(t * 0.5 + q.f);
-            this.flokk('fugl').legg(
+            this.flokk('fugl', true).legg(
                 {
                     x: q.x + Math.sin(v) * r,
                     y: q.y + Math.sin(t * 0.8 + q.f * 3) * 1.8,
@@ -617,7 +621,7 @@ export class Dyrene {
             f.x += (x - f.x) * k + (med ? 0 : (q + side * c) * 8 * dt);
             f.z += (z - f.z) * k + (med ? 0 : (c - side * q) * 8 * dt);
             f.y += (y - f.y) * k + (med ? 0 : 4 * dt);
-            this.flokk('fugl').legg(
+            this.flokk('fugl', true).legg(
                 { x: f.x, y: f.y, z: f.z, r, s: 1.6 * f.vis },
                 [
                     0,
@@ -716,7 +720,7 @@ export class Dyrene {
             q.z += (Math.cos(v) * 1.1 + q.vz) * dt;
             // Av og til setter de seg på en blomst.
             const sitter = jevn(Math.sin(q.f * 0.31 + i * 2), 0.72, 0.9) * (1 - loft);
-            this.flokk('sommerfugl').legg(
+            this.flokk('sommerfugl', Math.hypot(q.x - x, q.z - z) > 9).legg(
                 {
                     x: q.x,
                     y:

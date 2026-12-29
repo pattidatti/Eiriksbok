@@ -464,6 +464,8 @@ const vegg = (
 const stolpe = (ut: Ut, x: number, z: number, rad: number, y0: number, y1: number) =>
     ut.vegger.push({ x, z, hl: rad, hb: rad, r: 0, y0, y1, rund: true });
 /** Et mykt løvtak av runde klumper, lyst på toppen og mørkt inni. */
+/** Merket på blader. Det er så lite at fargen ikke endrer seg, men på avstand kan bladene tas bort. */
+const LOV = 0.002;
 /** Blader utenpå en ball. De får lys som ballen, så krona ser myk ut. */
 const lovet = (
     b: Bygg,
@@ -517,7 +519,10 @@ const lovet = (
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3));
     let i = 0;
+    const t = (b as unknown as Lister).t,
+        fra = t.length;
     b.mal(g, () => BL.setRGB(c[i++], c[i++], c[i++]), x, y, z);
+    t.fill(LOV, fra);
 };
 const krone = (
     b: Bygg,
@@ -3327,6 +3332,25 @@ const lyktemann = (b: Bygg, ut: Ut) => {
 };
 
 /* ---------- høyt oppe og godt gjemt ---------- */
+/** Små blader i utakt nedover en ranke. `r0` er veien de vender. */
+const rankeblader = (b: Bygg, r: () => number, n: number, p: (u: number) => P3, r0: number) => {
+    for (let k = 0; k < n; k++) {
+        const [x, y, z] = p((k + 0.5) / n),
+            e = (r() - 0.5) * 0.3,
+            c = ['#5d8f3c', '#7fae48', '#6a9a3e'][k % 3];
+        b.mal(
+            new T.OctahedronGeometry(0.2 - (k / n) * 0.06 + r() * 0.05),
+            (_, __, ___, ny_) => toner(c, '#b5d65f', ny_ * 0.7),
+            x + e * Math.cos(r0),
+            y,
+            z - e * Math.sin(r0),
+            r() * 0.6,
+            r0 + (r() - 0.5),
+            0.6 + r() * 0.5,
+            [1.25, 0.9, 0.35]
+        );
+    }
+};
 /** Øya som svever. Vinden ved siden av løfter deg opp. */
 const himmeloy = (b: Bygg, ut: Ut) => {
     const H = 34,
@@ -3443,21 +3467,13 @@ const himmeloy = (b: Bygg, ut: Ut) => {
                     ] as P3
             );
         slange(b, k, 0.05, 0.02, '#5f8f3e', 6, 4);
-        for (let q = 1; q < 6; q++) {
-            const u = q / 6;
-            b.kule(
-                0.17 - u * 0.05,
-                q % 2 ? '#7fae48' : '#93c257',
-                x * (1.02 - 0.04 * u) + (q % 2 ? 0.1 : -0.1),
-                H - 0.4 - u * l,
-                z * (1.02 - 0.04 * u),
-                0,
-                a,
-                0,
-                [1, 0.8, 0.45],
-                0
-            );
-        }
+        rankeblader(
+            b,
+            r,
+            Math.round(l * 4),
+            (u) => [x * (1.03 - 0.05 * u), H - 0.3 - u * l, z * (1.03 - 0.05 * u)],
+            a
+        );
     }
     // Krystaller i bunnen, så den synes om natta.
     for (let i = 0; i < 7; i++) {
@@ -3529,6 +3545,7 @@ const himmeloy = (b: Bygg, ut: Ut) => {
     ut.fall.push({ p: [5.9, H - 19, 6.2], b: 1.5, h: 19.3, r: 0.76, ut: 0.6 });
     b.boks(1.3, 0.1, 1.9, '#7fd8e0', 4.9, H + 0.12, 5.2, 0, 0.76);
     plate(ut, 0, 0, 8.35, H);
+    plate(ut, -3.6, -2.15, 1.5, H + 5.2);
     ut.vegger.push(
         { x: 0, z: 0, hl: 7.4, hb: 7.4, r: 0, y0: H - 3.4, y1: H - 0.12, rund: true },
         { x: 0, z: 0, hl: 4.4, hb: 4.4, r: 0, y0: H - 7, y1: H - 3.4, rund: true },
@@ -3702,19 +3719,7 @@ const foss = (b: Bygg, ut: Ut) => {
             6,
             4
         );
-        for (let k = 0; k < 6; k++)
-            b.kule(
-                0.19 - k * 0.015,
-                k % 2 ? '#7fae48' : '#9ac85a',
-                x + (k % 2 ? 0.1 : -0.1),
-                7.1 - (k / 6) * l,
-                z + 0.05,
-                0,
-                0,
-                0,
-                [1, 0.85, 0.5],
-                0
-            );
+        rankeblader(b, r, Math.round(l * 5), (u) => [x + 0.1 * q * u, 7.2 - u * l, z + 0.08], 0);
     }
     // Dammen foran, med steiner å hoppe på.
     b.mal(new T.CylinderGeometry(4.6, 4.9, 0.5, 26), () => fg('#b8a88f'), 0, -0.05, 4.4);
@@ -4535,7 +4540,8 @@ export const forenkle = (g: T.BufferGeometry, celle: number) => {
                 p[i * 9 + a * 3 + 1] - p[i * 9 + b * 3 + 1],
                 p[i * 9 + a * 3 + 2] - p[i * 9 + b * 3 + 2]
             );
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
+        if (t[i * 3] > 0 && t[i * 3] < 0.01) continue;
         for (const [k, { id, sum }] of nett.entries()) {
             const h = [id[i * 3], id[i * 3 + 1], id[i * 3 + 2]];
             if (h[0] === h[1] || h[1] === h[2] || h[0] === h[2]) {
@@ -4561,6 +4567,7 @@ export const forenkle = (g: T.BufferGeometry, celle: number) => {
             });
             break;
         }
+    }
     const ut = new T.BufferGeometry();
     ut.setAttribute('position', new T.Float32BufferAttribute(P, 3));
     ut.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
@@ -4573,10 +4580,10 @@ const GROV: Partial<Record<Funnslag, number>> = {
     hultre: 1.8,
     trehytte: 1.8,
     svevestein: 1.7,
-    himmeloy: 1.9,
-    foss: 1.6,
-    rothule: 1.5,
-    hvelv: 1.5,
+    himmeloy: 2.4,
+    foss: 2.6,
+    rothule: 2.3,
+    hvelv: 1.7,
     hengebru: 1.4,
     iskjempe: 1.4,
     bue: 1.4,
