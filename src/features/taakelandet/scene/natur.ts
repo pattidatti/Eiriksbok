@@ -26,6 +26,8 @@ type Rute = {
     m: Float32Array;
     /** Trærne som bilder: x, y, z, størrelse og bilde. */
     fjern: Float32Array;
+    /** Hellingen under hvert tre. Regnes ut først når flekken under det skal tegnes. */
+    fall: Float32Array | null;
     brukt: number;
 };
 const V1 = { d: 0, h: 0, bred: 0 },
@@ -37,6 +39,7 @@ const V1 = { d: 0, h: 0, bred: 0 },
     P = new T.Vector3(),
     S = new T.Vector3(),
     OPP = new T.Vector3(0, 1, 0),
+    HOYRE = new T.Vector3(1, 0, 0),
     N = new T.Vector3();
 
 type Modell = {
@@ -363,7 +366,103 @@ class Bilder {
     }
 }
 
+/* ---------- skyggene langt unna ---------- */
+/** Skyggekartet rekker bare et stykke. Lenger ute får hvert tre en myk flekk, så det ikke svever. */
+const flekkstoff = () => {
+    const m = new T.MeshBasicMaterial({ color: '#0d2417', transparent: true, depthWrite: false });
+    m.onBeforeCompile = (s) => {
+        kobleDis(s);
+        s.uniforms.jegU = felles.jeg;
+        s.uniforms.solU = felles.solRetning;
+        s.uniforms.nattU = felles.natt;
+        s.vertexShader =
+            'attribute vec4 plass; attribute vec2 fall; varying vec3 vFlekk; uniform vec3 jegU, solU; uniform float nattU;\n' +
+            s.vertexShader
+                .replace(
+                    '#include <begin_vertex>',
+                    `vec2 sv = -solU.xz / max(solU.y, .5), vei = normalize(sv + 1e-4);
+ vec2 fl = sv * plass.w * .85 + (vei * position.x * (1. + .45 * length(sv)) + vec2(-vei.y, vei.x) * position.z) * plass.w;
+ vec3 transformed = plass.xyz + vec3(fl.x, dot(fl, fall) + .2, fl.y);
+ float ut = length(plass.xz - jegU.xz);
+ vFlekk = vec3(position.xz, smoothstep(30., 48., ut) * smoothstep(FLEKKUT, FLEKKUT * .6, ut) * (1. - .55 * nattU));`
+                )
+                .replace(
+                    '#include <project_vertex>',
+                    `#include <project_vertex>
+ gl_Position = projectionMatrix * vec4(mvPosition.xyz * .988, 1.);`
+                );
+        s.fragmentShader =
+            'varying vec3 vFlekk;\n' +
+            s.fragmentShader.replace(
+                '#include <color_fragment>',
+                'diffuseColor.a = smoothstep(1., .3, length(vFlekk.xy)) * vFlekk.z * .5;'
+            );
+    };
+    m.customProgramCacheKey = () => 'taake-flekk';
+    return m;
+};
+const FLEKK: Partial<Record<Vekst, number>> = {
+    lauv: 2.1,
+    bjork: 1.25,
+    gran: 1.55,
+    dod: 0.9,
+    taake: 1.9,
+    gammel: 2.3,
+};
+class Flekker {
+    private m: T.Mesh<T.InstancedBufferGeometry, T.Material>;
+    private plass: T.InstancedBufferAttribute;
+    private fall: T.InstancedBufferAttribute;
+    private n = 0;
+    private readonly maks: number;
+    constructor(til: T.Object3D, maks: number, ut: number) {
+        this.maks = maks;
+        const g = new T.InstancedBufferGeometry();
+        g.setAttribute(
+            'position',
+            new T.Float32BufferAttribute([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1], 3)
+        );
+        g.setIndex([0, 1, 2, 0, 2, 3]);
+        this.plass = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
+        this.fall = new T.InstancedBufferAttribute(new Float32Array(maks * 2), 2);
+        this.plass.setUsage(T.DynamicDrawUsage);
+        this.fall.setUsage(T.DynamicDrawUsage);
+        g.setAttribute('plass', this.plass);
+        g.setAttribute('fall', this.fall);
+        const s = flekkstoff();
+        (s as unknown as { defines: Record<string, string> }).defines = { FLEKKUT: `${ut}.` };
+        this.m = new T.Mesh(g, s);
+        this.m.name = 'flekker';
+        this.m.frustumCulled = false;
+        til.add(this.m);
+    }
+    tom() {
+        this.n = 0;
+    }
+    legg(t: Ting, gx: number, gz: number) {
+        if (this.n >= this.maks) return;
+        (this.plass.array as Float32Array).set([t.x, t.y, t.z, FLEKK[t.slag]! * t.s], this.n * 4);
+        (this.fall.array as Float32Array).set([gx, gz], this.n++ * 2);
+    }
+    ferdig() {
+        this.m.geometry.instanceCount = this.n;
+        this.m.visible = this.n > 0;
+        this.plass.clearUpdateRanges();
+        this.plass.addUpdateRange(0, this.n * 4);
+        this.plass.needsUpdate = true;
+        this.fall.clearUpdateRanges();
+        this.fall.addUpdateRange(0, this.n * 2);
+        this.fall.needsUpdate = true;
+    }
+    dispose() {
+        this.m.geometry.dispose();
+        this.m.material.dispose();
+    }
+}
+
 const HAGE = [0.25, 0.46, 0.09];
+/** Ruter med blomster som bare synes på avstand. */
+const FRUTE = 24;
 export class Natur {
     private ruter = new Map<string, Rute>();
     private naer: Mange[];
@@ -376,6 +475,10 @@ export class Natur {
     private gressUte: Mange;
     private blomst: Mange;
     private smaa: Record<Smaa, Mange>;
+    private blomstUte: Mange;
+    private flekker: Flekker;
+    private blomstruter = new Map<string, { m: Float32Array; c: Float32Array }>();
+    private blomstHer = '';
     private stoffer: T.Material[] = [];
     private gressruter = new Map<string, Gressrute>();
     private her = '';
@@ -426,12 +529,24 @@ export class Natur {
         this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false);
         this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false);
         this.blomst = new Mange(til, mod.blomst(), 900, gs, false);
+        const blomstUt = hoy ? 185 : 125,
+            fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt);
+        this.stoffer.push(fs);
+        this.blomstUte = new Mange(
+            til,
+            mod.blomsterflekk(hoy ? 7 : 5),
+            hoy ? 1500 : 700,
+            fs,
+            false
+        );
+        this.blomstUte.m.name = 'blomstUte';
+        this.flekker = new Flekker(til, hoy ? 1400 : 700, hoy ? 190 : 125);
         this.gress.m.receiveShadow =
             this.gressUte.m.receiveShadow =
             this.blomst.m.receiveShadow =
                 true;
         const ss = rekkevidde(stoff({ side: T.DoubleSide }, 'smaa'), ut),
-            sb = bladstoff(hoy);
+            sb = rekkevidde(bladstoff(hoy), ut);
         this.stoffer.push(gs, ss, sb);
         this.smaa = Object.fromEntries(
             SMAA.map((k) => {
@@ -439,11 +554,11 @@ export class Natur {
                     til,
                     k === 'busk'
                         ? mod.busk(1)
-                        : k === 'bregne' || k === 'taakebregne'
+                        : k === 'bregne' || k === 'taakebregne' || k === 'ranke'
                           ? mod[k](hoy)
                           : mod[k](),
                     k === 'stokk' ? 60 : k === 'bregne' ? 340 : 500,
-                    k === 'busk' ? sb : ss,
+                    k === 'busk' || k === 'ranke' ? sb : ss,
                     false
                 );
                 m.m.receiveShadow = true;
@@ -478,7 +593,7 @@ export class Natur {
                     S.setScalar(t.s)
                 ).toArray(m, n * 16);
             });
-            r = { ting: l, art, m, fjern: new Float32Array(0), brukt: 0 };
+            r = { ting: l, art, m, fjern: new Float32Array(0), fall: null, brukt: 0 };
             this.ruter.set(k, r);
             this.fyll(r);
         }
@@ -646,8 +761,10 @@ export class Natur {
             w = new Float32Array(6);
         const X0 = i * GRUTE,
             Z0 = j * GRUTE,
-            lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number) => {
-                M.compose(P.set(x, y, z), Q.setFromAxisAngle(OPP, a), S.setScalar(s));
+            lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number, lut = 0) => {
+                Q.setFromAxisAngle(OPP, a);
+                if (lut) Q.multiply(Q2.setFromAxisAngle(HOYRE, lut));
+                M.compose(P.set(x, y, z), Q, S.setScalar(s));
                 (smaa[k] ??= []).push(...M.elements);
             };
         // Høyden i et lite rutenett først. Da slipper hvert strå å regne den ut selv.
@@ -697,16 +814,16 @@ export class Natur {
                 ar = rutetall(k, j, i + 5) * 6.283,
                 eng = stoy(x / 21, z / 21),
                 y = bakke(x, z);
-            // Ranker henger utfor stupene.
+            // Ranker henger utfor stupene, i tepper med bart berg imellom. De følger hellingen på veggen.
             if (
                 k > 45 &&
-                k < (hoyKvalitet ? 190 : 110) &&
-                br > 2.2 &&
+                k < (hoyKvalitet ? 300 : 190) &&
+                br > 1.6 &&
                 h > 2 &&
                 w[3] + w[4] < 0.35 &&
-                eng > -0.4
+                stoy(x / 11 + 60, z / 11) + stoy(h / 7, x / 40) * 0.35 > 0.12
             )
-                lite('ranke', x, y + 0.1, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
+                lite('ranke', x, y, z, 0.8 + tilf * 0.8, Math.atan2(-gx, -gz), -Math.atan(1 / br));
             // Småvekster: hver landsdel har sine egne.
             if (k < 46 && br < 0.85 && !iBy) {
                 const st = 0.75 + tilf * 0.6;
@@ -731,7 +848,12 @@ export class Natur {
                     else if (k < 14 && eng > 0) lite('kveke', x, y, z, st, ar);
                 } else if (w[3] > 0.4) {
                     if (k < 30 && h < 170 && eng > -0.2) lite('lyng', x, y, z, st * 1.2, ar);
-                    else if (k < 36) lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
+                    else if (h > 205) {
+                        // Oppe i snøen stikker steinen bare fram noen få steder.
+                        if (k > 29 && k < 36 && stoy(x / 14, z / 14 + 9) > 0.24)
+                            lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
+                    } else if (k > 29 && k < 34 && stoy(x / 19, z / 19 + 9) > -0.1)
+                        lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
                 } else {
                     if (k < 2) lite('smaastein', x, y - br * 0.45, z, st, ar);
                     else if (k < 12 && eng < -0.25) lite('bregne', x, y, z, st * 0.9, ar);
@@ -843,6 +965,7 @@ export class Natur {
         for (const m of this.naer) m.tom();
         for (const m of this.mellom) m?.tom();
         this.bilderNaer.tom();
+        this.flekker.tom();
         for (let j = -R; j <= R; j++)
             for (let i = -R; i <= R; i++) {
                 const r = this.ruter.get(`${i0 + i},${j0 + j}`);
@@ -856,7 +979,12 @@ export class Natur {
                         fn = f;
                     if (tre) f += 5;
                     // Store trær og steiner beholder den fine modellen lenger.
-                    const d = ((t.x - cx) ** 2 + (t.z - cz) ** 2) / (t.s * t.s);
+                    const d2 = (t.x - cx) ** 2 + (t.z - cz) ** 2,
+                        d = d2 / (t.s * t.s);
+                    if (tre && d2 > 700) {
+                        const g = (r.fall ??= this.fallUnder(r));
+                        this.flekker.legg(t, g[n * 2], g[n * 2 + 1]);
+                    }
                     let m: Mange | null = null;
                     if (d < a2 || (!this.mellom[a] && !tre && d < a2 * 3)) m = this.naer[a];
                     else if (d < b2) m = this.mellom[a];
@@ -867,9 +995,81 @@ export class Natur {
         for (const m of this.naer) m.ferdig();
         for (const m of this.mellom) m?.ferdig();
         this.bilderNaer.ferdig();
+        this.flekker.ferdig();
+    }
+    private fallUnder(r: Rute) {
+        const f = new Float32Array(r.ting.length * 2);
+        r.ting.forEach((t, n) => {
+            if (r.art[n] >= ANTALLTRE) return;
+            const h = bakke(t.x, t.z);
+            f[n * 2] = (bakke(t.x + 3, t.z) - h) / 3;
+            f[n * 2 + 1] = (bakke(t.x, t.z + 3) - h) / 3;
+        });
+        return f;
+    }
+    private lagBlomstrute(i: number, j: number) {
+        const m: number[] = [],
+            c: number[] = [],
+            D = FRUTE / 6;
+        for (let k = 0; k < 36; k++) {
+            const x = (i + ((k % 6) + rutetall(i + k, j, 61)) / 6) * FRUTE,
+                z = (j + (Math.floor(k / 6) + rutetall(j - k, i, 62)) / 6) * FRUTE;
+            if (blomsterfelt(x, z) < 0.27 || Math.hypot(x, z) < BYRADIUS + 4) continue;
+            landIPunkt(x, z, VEKT);
+            if (VEKT[0] + VEKT[2] + VEKT[1] * 0.5 < 0.5) continue;
+            const v = veiVed(x, z, V1);
+            if (v.d < v.bred + 2) continue;
+            const e = elvVed(x, z, V1);
+            if (e.d < e.bred + 3 || tjernVed(x, z, TJ).d < 2) continue;
+            const h = bakke(x, z),
+                gx = (bakke(x + D / 2, z) - h) / (D / 2),
+                gz = (bakke(x, z + D / 2) - h) / (D / 2);
+            if (h < 1.8 || Math.hypot(gx, gz) > 0.6 || this.utenGress?.(x, z)) continue;
+            Q.setFromUnitVectors(OPP, N.set(-gx, 1, -gz).normalize());
+            Q.multiply(Q2.setFromAxisAngle(OPP, k * 1.7));
+            M.compose(P.set(x, h, z), Q, S.setScalar(0.9 + rutetall(k, i, j) * 0.5));
+            m.push(...M.elements);
+            c.push(...BLOMST[blomstefarge(x, z, stoy(x / 21, z / 21), k % 6 === 0 ? 1 : 0)]);
+        }
+        return { m: new Float32Array(m), c: new Float32Array(c) };
+    }
+    /** Blomsterengene synes også der gresset er krympet bort. */
+    private leggBlomster(cx: number, cz: number, ms: number) {
+        const i0 = Math.floor(cx / FRUTE),
+            j0 = Math.floor(cz / FRUTE),
+            k = `${i0},${j0}`;
+        if (k === this.blomstHer) return;
+        const R = this.gressRadius > 2 ? 7 : 5,
+            t = performance.now(),
+            b = this.blomstUte;
+        let mangler = false;
+        b.tom();
+        if (!b.m.instanceColor) b.m.setColorAt(0, new T.Color());
+        const c = b.m.instanceColor!.array as Float32Array;
+        for (let d = 1; d <= R; d++)
+            for (let j = -d; j <= d; j++)
+                for (let i = -d; i <= d; i++) {
+                    if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
+                    const n = `${i0 + i},${j0 + j}`;
+                    let r = this.blomstruter.get(n);
+                    if (!r) {
+                        if (performance.now() - t > ms) {
+                            mangler = true;
+                            continue;
+                        }
+                        this.blomstruter.set(n, (r = this.lagBlomstrute(i0 + i, j0 + j)));
+                    }
+                    const fra = b.m.count;
+                    b.leggMange(r.m);
+                    c.set(r.c.subarray(0, (b.m.count - fra) * 3), fra * 3);
+                }
+        b.ferdig();
+        if (!mangler) this.blomstHer = k;
+        if (this.blomstruter.size > 900) this.blomstruter.clear();
     }
     oppdater(cx: number, cz: number, ms: number) {
         this.leggGress(cx, cz, ms);
+        this.leggBlomster(cx, cz, ms * 0.4);
         const i0 = Math.floor(cx / RUTE),
             j0 = Math.floor(cz / RUTE),
             k = `${i0},${j0}`;
@@ -913,6 +1113,7 @@ export class Natur {
             this.gress,
             this.gressUte,
             this.blomst,
+            this.blomstUte,
             ...Object.values(this.smaa),
         ])
             if (m) {
@@ -920,6 +1121,7 @@ export class Natur {
                 m.m.dispose();
             }
         this.bilderNaer.dispose();
+        this.flekker.dispose();
         this.bilderFjern.dispose();
         this.fangst.bilde.dispose();
         for (const m of this.stoffer) m.dispose();
