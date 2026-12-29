@@ -1621,7 +1621,7 @@ export class Spill {
                         f.liv === f.maks &&
                         romVed(this.hule!.h, f.hx, f.hz).i === q.rom
                 );
-                if (k) k.liv = k.dyr === 'kjempe' ? (q.liv + k.maks) / 2 : q.liv;
+                if (k) k.liv = k.dyr === 'kjempe' ? q.liv + (k.maks - q.liv) / 4 : q.liv;
             }
             this.usaarbar = 2;
             this.tavle.sett({ fall: null });
