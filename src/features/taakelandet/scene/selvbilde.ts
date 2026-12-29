@@ -7,7 +7,7 @@ import type { Utstyr } from '../regler/ting';
 import { vask } from '../drakt/penn';
 import { felles, folkestoff } from './bygg';
 import { naarKlare, prove } from './forhaand';
-import { Folk, elevUtseende, nyFigur, pynt } from './figur';
+import { Folk, elevUtseende, nyFigur, pynt, type Utseende } from './figur';
 
 /** Figuren tegnes stor og langt unna, for ting tett på kameraet løses opp. */
 export const G = 9;
@@ -130,8 +130,11 @@ export const bildet = (tegner: T.WebGLRenderer, b: number, h: number, legg: (r: 
 };
 const ferdige = new Map<string, HTMLCanvasElement>(),
     /** Disse sitter på ryggen. Da må figuren snu seg. */
-    BAK: (PaaSpor | undefined)[] = ['kappe', 'sekk'];
-export type Selv = { utseende: number; utstyr: Utstyr; paa?: number };
+    BAK: (Vis | undefined)[] = ['kappe', 'sekk', 'rygg'];
+/** Det eleven ser på akkurat nå. `rygg` er bare for å se seg selv bakfra. */
+export type Vis = PaaSpor | 'rygg';
+/** `utseende` er tallet til en elev, eller fargene til en som bor i byen. */
+export type Selv = { utseende: number | Utseende; utstyr: Utstyr; paa?: number };
 /**
  * Eleven i piksler. Samme klær og utstyr gir det samme bildet uten å tegne på nytt. `vis` er det eleven
  * ser på akkurat nå, så figuren snur seg og viser det fram.
@@ -141,19 +144,27 @@ export const selvbilde = (
     { utseende, utstyr, paa }: Selv,
     b: number,
     h: number,
-    vis?: PaaSpor
+    vis?: Vis
 ) => {
     const p = lesPaa(paa),
         svever = vis === 'vinge',
         bak = BAK.includes(vis),
-        nokkel = [utseende, ...Object.values(utstyr), paa ?? 0, svever, bak, b, h].join(),
+        nokkel = [
+            JSON.stringify(utseende),
+            ...Object.values(utstyr),
+            paa ?? 0,
+            svever,
+            bak,
+            b,
+            h,
+        ].join(),
         spart = ferdige.get(nokkel);
     if (spart) return spart;
     if (!erKlar(tegner)) return null;
     let bakken = 0,
         meter = 0;
     const { c, rute } = bildet(tegner, b, h, ({ k, folk }) => {
-        const f = nyFigur(elevUtseende(utseende));
+        const f = nyFigur(typeof utseende === 'number' ? elevUtseende(utseende) : utseende);
         pynt(f, paa);
         f.utstyr = utstyr;
         f.stor = G;
@@ -161,7 +172,9 @@ export const selvbilde = (
         f.id = 1;
         // Vingen er alt slått ut.
         f.svever = f.m.ut = svever ? 1 : 0;
-        f.holder = utstyr.vaapen > 1 ? 'sverd' : utstyr.vaapen ? 'klubbe' : null;
+        // Bakfra bæres våpenet og skjoldet på ryggen. Forfra holder du dem.
+        f.holder = bak || !utstyr.vaapen ? null : utstyr.vaapen > 1 ? 'sverd' : 'klubbe';
+        f.m.skjold = f.holder ? 1 : 0;
         // Følget holder avstand etter hvor stor verden er. Her er det bare med på bildet.
         const folge = svever ? null : skattNr('folge', p.folge);
         f.stas = { ...f.stas, folge: undefined };
@@ -177,9 +190,9 @@ export const selvbilde = (
                 0
             );
         // Hele figuren skal med, også når bildet er smalt, hatten er høy eller vingen er ute.
-        const topp = svever ? 2.6 : p.hatt ? 2.62 : folge ? 2.3 : 2.1,
+        const topp = svever ? 2.6 : p.hatt ? 2.62 : folge || utstyr.hjelm > 3 ? 2.3 : 2.1,
             hoyde = topp + 0.16,
-            vidde = svever ? 3.6 : folge ? 1.62 : 1.1,
+            vidde = svever ? 3.6 : folge ? 1.62 : utstyr.skjold || utstyr.klaer > 3 ? 1.36 : 1.1,
             d = Math.max(hoyde, (vidde * h) / b) / (2 * Math.tan(Math.PI / 18)),
             // Er bildet høyt og smalt, står figuren likevel nederst.
             midt = svever ? 1.35 : d * Math.tan(Math.PI / 18) - 0.16;

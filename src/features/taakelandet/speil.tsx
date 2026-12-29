@@ -11,7 +11,8 @@ import type { Spill } from './spill';
 
 export const Speil = ({ s }: { s: Spill }) => {
     const { v, bytt, tilfeldig } = useKlaer(s),
-        [demp] = useState(() => dempet(s));
+        [demp] = useState(() => dempet(s)),
+        [gjemt, settGjemt] = useState(s.skatter.hjelmGjemt);
     useEffect(() => {
         s.speil(true);
         return () => s.speil(false);
@@ -35,6 +36,27 @@ export const Speil = ({ s }: { s: Spill }) => {
                 </button>
             </header>
             <div className="taake-speilvalg taake-klaer">
+                {/* Øverst, for hjelmen skjuler håret du velger under. */}
+                {s.sp.utstyr.hjelm > 0 && (
+                    <>
+                        <h3>Hjelm</h3>
+                        <div className="ord">
+                            {[false, true].map((g) => (
+                                <button
+                                    key={String(g)}
+                                    type="button"
+                                    className={gjemt === g ? 'paa' : ''}
+                                    onClick={() => {
+                                        if (g !== s.skatter.hjelmGjemt) s.skatter.gjemHjelm();
+                                        settGjemt(g);
+                                    }}
+                                >
+                                    {g ? 'Gjem den' : 'Vis den'}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
                 <Klesvalg v={v} bytt={bytt} />
                 <h3>Kappe</h3>
                 <div className="ord">

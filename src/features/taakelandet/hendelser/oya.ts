@@ -1314,7 +1314,16 @@ export class Oya {
         const { s } = this;
         gjor(s.sp, 'stang');
         s.vendMot(this.laerer('nils').f);
-        s.feiring.start('Fiskestang', 'Du låner den av Nils', 'fisk');
+        // Den er ikke din, og du tar den ikke på deg. Da holder det med navnet og litt gnister.
+        s.tavle.nyttSted('Fiskestang', 'Du låner den av Nils', 'fisk');
+        lyd('seier', 0.7);
+        s.effekter.sprut(s.jeg.x, s.jeg.y + 1.3, s.jeg.z, 14, ['#ffcf4a', '#fff2b0'], {
+            fart: 3.4,
+            opp: 5,
+            s: 0.12,
+            liv: 1.1,
+            glo: true,
+        });
         this.sagt.add('fisk');
         this.ko.push(
             ['nils', 'Prøv fra brygga mi.', 'peke', 'dupp'],

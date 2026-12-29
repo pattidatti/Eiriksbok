@@ -2,7 +2,7 @@
 
 import { lyd } from '../lyd';
 import { klem, vinkel } from '../regler/tall';
-import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
+import { KRUKKER, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
 import type { Lapp } from '../scene/navnelapper';
 import type { Spill } from '../spill';
@@ -19,7 +19,12 @@ export type Annen = {
     flagg: number;
     /** Høyden, når eleven ikke står på bakken. */
     y?: number;
+    utseende: number;
     utstyr: Utstyr;
+    /** Det eleven har på seg fra samlingen, pakket. */
+    paa: number;
+    /** Navnet på dyret eleven rir på, så vinduet «se på en annen» kan si det. */
+    dyr?: string;
     /** Navnet over hodet, og det eleven roper. Tegnes av scene/navnelapper.ts. */
     lapp: Lapp;
     boble: number;
@@ -42,7 +47,7 @@ export class Andre {
         const g = this.liste.get(id);
         if (g) {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
-            Object.assign(g, { navn, utstyr });
+            Object.assign(g, { navn, utseende, utstyr, paa });
             kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
@@ -63,7 +68,9 @@ export class Andre {
             r: 0,
             fart: 0,
             flagg: 0,
+            utseende,
             utstyr,
+            paa,
             lapp: nyLapp(`e${id}`, navn),
             boble: 0,
             stille: 0,
@@ -109,8 +116,10 @@ export class Andre {
                     : a.utstyr.vaapen
                       ? 'klubbe'
                       : null;
-        a.f.metall.set(VAAPEN[a.utstyr.vaapen].metall);
-        if (!holder) this.s.effekter.slagbue(a.f.x, a.f.y + 0.95, a.f.z, a.f.r, 2.1, kombo);
+        if (!holder) {
+            const { x, y, z, r } = a.f;
+            this.s.effekter.slagbue(x, y + 0.95, z, r, 2.1, kombo, a.utstyr.vaapen);
+        }
         if (holder === 1) this.s.samspill.andreHugg(a);
         lyd('sving', 0.4 * this.naerhet(a));
     }

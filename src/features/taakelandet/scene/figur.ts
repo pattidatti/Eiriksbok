@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
-import { METALL, REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
+import type { Utstyr } from '../regler/ting';
 import { lesPaa } from '../regler/skatter';
 import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utseende';
 import { felles, folkestoff, omrisstoff, kvalitet } from './bygg';
@@ -20,10 +20,20 @@ import {
     dekkerHaaret,
     staspaa,
     type Liv,
+    type Stasdel,
     type Staspaa,
     type Utgave,
 } from './stas';
 import { synes } from './syn';
+import {
+    Utrustning,
+    beinfarge,
+    ermefarge,
+    handfarge,
+    hjelmen,
+    iKamp,
+    skjoldFramme,
+} from './utrustning';
 
 const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
@@ -35,7 +45,10 @@ const MAKS = 120,
     /** Lenger unna enn dette holder det med form og farge. */
     STASGROVT = 12,
     /** Så mange tegnes med alle detaljer samtidig, og så mange til litt enklere. */
-    FINE = 8,
+    FINE = 7,
+    /** Rustningene har mange deler. Bare du og de aller nærmeste får dem helt fine. */
+    RUSTFINE = 3,
+    RUSTGROVE = 9,
     GROVE = 14,
     /** På Enkel: så mange er litt enklere, og så mange er enkle. Resten får den minste utgaven. */
     LITEGROVE = 2,
@@ -85,7 +98,8 @@ export type Figur = {
     spiser: number;
     stor: number;
     holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'hammer' | 'kost' | null;
-    metall: T.Color;
+    /** Holder vakt: skjoldet er på armen hele tida, og sverdet på ryggen. */
+    vakt?: boolean;
     /** Det figuren eier. Klær, våpen på ryggen og verktøy tegnes etter dette. */
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
@@ -135,6 +149,8 @@ export type Figur = {
         luft: number;
         lande: number;
         ut: number;
+        /** 0-1: skjoldet på vei fra ryggen til armen. */
+        skjold: number;
         /** Hvor fint det figuren har på seg, ble tegnet sist. */
         utgave: Utgave;
         /** Der følget er, veien det ser, og hvor langt det har kommet. */
@@ -199,13 +215,11 @@ export const pynt = (f: Figur, paa: number | undefined) => {
     f.stas = staspaa(lesPaa(paa));
 };
 /** Våpen fra samlingen på ryggen: skaftet nede ved venstre hofte, den store enden over høyre skulder. */
-const paaRyggen = (z: number) =>
-    new T.Matrix4()
-        .makeTranslation(-0.05, 0.27, z)
+const PAA_RYGGEN = new T.Matrix4()
+        .makeTranslation(-0.05, 0.27, 0)
         .multiply(new T.Matrix4().makeRotationZ(0.62))
-        .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2 - 0.06));
-const PAA_SEKKEN = paaRyggen(-0.47),
-    PAA_RYGGEN = paaRyggen(-0.34);
+        .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2 - 0.06)),
+    LENGER_BAK = new T.Matrix4();
 const SEIERSKAPPE = ['gullkappe', 'rimkappe', 'glokappe'] as const;
 let nr = 0;
 export const nyFigur = (u: Utseende): Figur => ({
@@ -233,7 +247,6 @@ export const nyFigur = (u: Utseende): Figur => ({
     spiser: 0,
     stor: 1,
     holder: null,
-    metall: new T.Color('#b8bcc6'),
     utstyr: null,
     gjor: null,
     maske: false,
@@ -264,6 +277,7 @@ export const nyFigur = (u: Utseende): Figur => ({
         luft: 0,
         lande: 0,
         ut: 0,
+        skjold: 0,
         utgave: 0,
         fx: 1e6,
         fy: 0,
@@ -676,6 +690,9 @@ const stilling = (f: Figur, t: number) => {
         Z.nikk -= Z.boy * 0.5 * (steg + 0.2);
         Z.se = -Z.vri * 0.8;
     }
+    // Skjoldet holdes foran kroppen, også midt i et slag.
+    if (m.skjold > 0 && f.utstyr?.skjold)
+        mot(p({ vs: -0.62, vr: -0.2, vu: 0.34, va: -1.3 }), m.skjold * (f.slag < 0 ? 0.9 : 0.75));
     if (f.fisker >= 0) {
         const s = f.fisker,
             ut = jevn(s, 0.12, 0.2),
@@ -1077,13 +1094,8 @@ const syssel = (f: Figur, t: number, u: number) => {
         );
 };
 
-/** Siv, skinn, og så de store sekkene. */
-const SEKKFARGE = ['#c79a63', '#b9cf78', '#c08a55', '#a9713f', '#7d4a2c'].map(
-    (f) => new T.Color(f)
-);
 const HVIT = new T.Color(3.2, 3.2, 3.2),
     EN = new T.Color(1, 1, 1),
-    MET = new T.Color(),
     rot = new T.Matrix4(),
     bryst = new T.Matrix4(),
     A = new T.Matrix4(),
@@ -1128,7 +1140,10 @@ const trykt = (g: T.BufferGeometry) => {
             l = Math.hypot(x, y, z),
             // Bak sitter hatten lenger ned enn foran.
             m = l > 0.288 && y > 0.05 + z * 0.22 ? 0.288 / l : 1;
-        p.setXYZ(i, x * m, 0.29 + y * m, z * m - 0.01);
+        // En hestehale er bundet lavt i nakken når noe sitter på hodet.
+        if (l > 0.31 && z < -0.2 && Math.abs(x) < 0.13)
+            p.setXYZ(i, x * 0.85, 0.02 + (y - 0.2) * 0.62, z * 0.8 + 0.04);
+        else p.setXYZ(i, x * m, 0.29 + y * m, z * m - 0.01);
     }
     return ut;
 };
@@ -1154,15 +1169,20 @@ export class Folk {
     private sett_: Partial<Record<Figurdel | Hatthaar, T.InstancedMesh>>[] = [{}, {}];
     /** Alt fra samlingen, i ett tegnekall. */
     readonly stas: Stas;
+    /** Rustning, våpen og sekk. */
+    private utrustning: Utrustning;
     private naa = 0;
     /** De som står foran kameraet mens du feirer noe, tegnes ikke. */
     skjul: ((f: Figur) => boolean) | null = null;
     /** Får vite om hver figur som er i bildet. Navnene over hodet bruker det. */
     vist: ((f: Figur) => void) | null = null;
     private stasgrov: Utgave = 0;
+    private rustgrov: Utgave = 0;
     /** Hvor langt unna alle i forrige bilde var, og hvor langt ut de nærmeste av dem står. */
     private avstand: number[] = [];
     private fineste = Infinity;
+    private rustfineste = Infinity;
+    private rustgroveste = Infinity;
     private groveste = Infinity;
     private enkleste = Infinity;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
@@ -1188,6 +1208,7 @@ export class Folk {
         this.til = til;
         this.glatt = glatt;
         this.stas = new Stas(til, straks);
+        this.utrustning = new Utrustning(til, this.stas);
     }
     private form<X>(vanlig: () => X, fin: () => X) {
         if (!this.glatt) return vanlig();
@@ -1324,13 +1345,17 @@ export class Folk {
     tom() {
         for (const n of this.alle()) n.count = 0;
         this.stas.tom();
+        this.utrustning.tom();
     }
     ferdig() {
         this.stas.ferdig();
+        this.utrustning.ferdig(felles.tid.value);
         // Står en hel klasse tett, er det bare de nærmeste som får alle detaljene.
         const l = this.avstand.sort((a, b) => a - b),
             grense = (n: number) => (l.length > n ? (l[n - 1] + l[n]) / 2 : Infinity);
         this.fineste = grense(FINE);
+        this.rustfineste = grense(RUSTFINE);
+        this.rustgroveste = grense(RUSTGROVE);
         this.groveste = grense(this.fint ? GROVE : LITEGROVE);
         this.enkleste = this.fint ? Infinity : grense(LITEENKLE);
         l.length = 0;
@@ -1365,6 +1390,7 @@ export class Folk {
         m.luft = f.luft;
         m.lande = Math.max(0, m.lande - dt * 4.2);
         m.ut += ((f.svever > 0.3 ? 1 : 0) - m.ut) * Math.min(1, dt * 11);
+        m.skjold = klem(m.skjold + (skjoldFramme(f) ? dt : -dt) * 6, 0, 1);
         f.spiser = Math.max(0, f.spiser - dt);
     }
     tegn(f: Figur) {
@@ -1392,9 +1418,13 @@ export class Folk {
                       : d < this.enkleste * (f.m.utgave < 3 ? 1.06 : 1)
                         ? 2
                         : 3;
+            this.rustgrov = Math.max(
+                this.stasgrov,
+                d > this.rustgroveste ? 2 : d > this.rustfineste ? 1 : 0
+            ) as Utgave;
             if (f === this.selv) {
                 this.naa = this.fint ? 0 : 1;
-                this.stasgrov = this.naa ? 1 : 0;
+                this.stasgrov = this.rustgrov = this.naa ? 1 : 0;
             }
             f.m.utgave = this.stasgrov;
             if (dx * dx + dz * dz > this.langt * this.langt) {
@@ -1406,7 +1436,10 @@ export class Folk {
                 );
                 this.sett('fjern', lok, f.blink > 0 ? HVIT : f.f.kjole);
                 // Hatten, kappa og vingen er det du kjenner folk på når de er langt unna.
-                if (dx * dx + dz * dz < STASEN * STASEN) this.fjernstas(f, t);
+                if (dx * dx + dz * dz < STASEN * STASEN) {
+                    this.fjernstas(f, t);
+                    this.utrustning.fjernt(f, rot, f.f.kjole);
+                }
                 return;
             }
         }
@@ -1445,6 +1478,7 @@ export class Folk {
         const y0 = -midt - Z.senk,
             // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
             grov = this.stasgrov,
+            rust = this.rustgrov,
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: m.hell, fro: f.id * 1.7 };
         // Vingen først, i samme retning som kroppen, men ikke med i svaiet.
         if (m.ut > 0.02) {
@@ -1467,9 +1501,14 @@ export class Folk {
             );
             if (egen) this.stas.legg(egen, A, grov);
         }
-        const bukse = c(f.f.bukse),
+        const utst = f.utstyr,
+            U = this.utrustning,
+            blink = c(EN),
+            bukse = c(beinfarge(utst, f.f.bukse)),
             hud = c(f.f.hud),
-            tray = c(f.f.kjole);
+            hand = c(handfarge(utst, f.f.hud)),
+            egen = c(f.f.kjole),
+            tray = c(ermefarge(utst, f.f.kjole));
         for (const s of [-1, 1]) {
             const l = s < 0 ? Z.hl : Z.vl,
                 k = s < 0 ? Z.hk : Z.vk;
@@ -1489,10 +1528,12 @@ export class Folk {
                 bukse
             );
             this.legg('legg', A, B, 0, -LAAR, 0, k, 0, 0, 1, 1, 1, bukse);
+            if (utst) U.skinne(f, 'legg', B, s as 1 | -1, rust, blink);
         }
-        const utst = f.utstyr;
         this.legg(
-            'kropp',
+            // Brynja dekker hele kjolen. På Enkel er det bare kjolen som kaster skygge.
+            // Du selv har den på innerst, for den trengs til omrisset når noe står foran deg.
+            utst?.klaer && kvalitet.hoy && f !== this.selv ? null : 'kropp',
             rot,
             bryst,
             0,
@@ -1504,22 +1545,18 @@ export class Folk {
             1,
             1 + Math.sin(t * 2.1 + f.id * 1.7) * 0.006,
             1,
-            tray
+            egen
         );
-        if (utst?.klaer)
-            this.sett(
-                utst.klaer > 1 ? 'vest2' : 'vest1',
-                bryst,
-                c(utst.klaer > 1 ? MET.set(METALL[utst.klaer]) : EN)
-            );
+        if (utst?.klaer) U.bryst(f, bryst, rust, egen);
         this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         const hatt = f.maske ? undefined : f.stas.hatt;
         this.sett(
-            dekkerHaaret(hatt) ? `${f.hode}H` : f.hode,
+            dekkerHaaret(hatt) || hjelmen(f) ? `${f.hode}H` : f.hode,
             C,
             c(f.hode === 'lue' ? f.f.kjole : f.f.haar)
         );
         if (hatt) this.stas.hatt(hatt, C, grov, liv);
+        U.hjelm(f, C, rust, egen);
         if (f.rolle && naer) {
             this.paakledd(f.rolle, 'hode', C);
             this.paakledd(f.rolle, 'bryst', bryst);
@@ -1555,126 +1592,92 @@ export class Folk {
             );
         if (kappedel) this.stas.legg(kappedel, A, grov);
         // Kappa skjuler sekken, så folk ser kappa. En sekk fra samlingen vil du vise fram.
-        const sekk =
-            (kappedel && !f.stas.sekk) || (utst && !utst.sekk)
-                ? null
-                : utst
-                  ? SEKKFARGE[utst.sekk]
-                  : f.f.sekk;
-        if (f.stas.sekk && sekk) {
+        const medKappe = !!(kappedel || f.f.kappe),
+            skjult = !!kappedel && !f.stas.sekk,
+            sekk = utst && !skjult ? utst.sekk : 0,
+            egenSekk = !!f.stas.sekk && (!!sekk || (!utst && !!f.f.sekk));
+        if (egenSekk) {
             lok.makeRotationZ(Math.sin(f.fase) * 0.03 * f.fart);
-            this.stas.sekk(f.stas.sekk, A.multiplyMatrices(bryst, lok), grov, liv);
-        } else if (sekk) {
-            const b = 0.86 + 0.34 * f.bunt;
-            this.legg(
-                'ryggsekk',
-                bryst,
-                A,
-                0,
-                0,
-                0,
-                0,
-                0,
-                Math.sin(f.fase) * 0.03 * f.fart,
-                1,
-                1,
-                1,
-                c(sekk)
-            );
-            if (b > 1.02) {
-                // Full sekk: en bylt til på toppen.
-                this.legg(
-                    'ryggsekk',
-                    bryst,
-                    A,
-                    0,
-                    0.36,
-                    -0.12,
-                    0,
-                    0,
-                    0,
-                    0.62,
-                    0.62 * (b - 0.6),
-                    0.7,
-                    c(sekk)
-                );
-            }
-        }
+            this.stas.sekk(f.stas.sekk!, A.multiplyMatrices(bryst, lok), grov, liv);
+        } else if (sekk) U.sekk(f, bryst, sekk, rust, blink);
+        else if (!utst && f.f.sekk && !skjult) this.veisekk(f, bryst, c(f.f.sekk));
         /* armene, og det høyre hånd holder */
         this.legg('overarm', bryst, A, 0.235, 0.565, 0, Z.vs, Z.vr, Z.vu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.va, 0, 0, 1, 1, 1, tray);
-        this.legg('haand', B, C, 0, -UNDERARM, 0, 0, 0.4, 0, 1, 1, 1, hud);
+        this.legg('haand', B, C, 0, -UNDERARM, 0, 0, 0.4, 0, 1, 1, 1, hand);
         if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
+        const bak = utst ? U.rygg(f, egenSekk ? 0 : sekk, egenSekk, medKappe) : 0;
+        if (utst) {
+            U.skulder(f, bryst, 1, Z.vs, Z.vu, rust, blink);
+            U.skinne(f, 'arm', B, 1, rust, blink);
+            if (utst.skjold)
+                U.skjold(f, bryst, B, bak + (utst.vaapen && !f.holder ? 0.1 : 0.05), rust, egen);
+        }
         this.legg('overarm', bryst, A, -0.235, 0.565, 0, Z.hs, Z.hr, Z.hu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.ha, 0, 0, 1, 1, 1, tray);
-        this.legg('haand', B, C, 0, -UNDERARM, 0, 0, -0.4, 0, 1, 1, 1, hud);
+        this.legg('haand', B, C, 0, -UNDERARM, 0, 0, -0.4, 0, 1, 1, 1, hand);
+        if (utst) {
+            U.skulder(f, bryst, -1, Z.hs, Z.hu, rust, blink);
+            U.skinne(f, 'arm', B, -1, rust, blink);
+        }
         if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
         const fri =
-            f.kast <= 0 && !rull && f.klatrer < 0.4 && f.svever < 0.4 && sv < 0.4 && f.spiser <= 0;
+                f.kast <= 0 &&
+                !rull &&
+                f.klatrer < 0.4 &&
+                f.svever < 0.4 &&
+                sv < 0.4 &&
+                f.spiser <= 0,
+            slaass = iKamp(f),
+            // Et våpen fra samlingen går foran det du har smidd. Du velger selv hvordan du ser ut.
+            eget = VAAPENDEL[f.stas.vaapen ?? ''];
         if (f.fisker >= 0)
             this.legg('stang', B, C, 0, -UNDERARM - 0.06, 0.02, Z.hh, 0, 0, 1, 1, 1, EN);
-        else if (
-            f.holder &&
-            fri &&
-            f.stas.vaapen &&
-            (f.holder === 'sverd' || f.holder === 'klubbe')
-        )
-            this.stas.paa(
-                VAAPENDEL[f.stas.vaapen]!,
-                B,
-                grov,
-                0,
-                -UNDERARM - 0.055,
-                0.025,
-                Z.hh + 0.15,
-                0,
-                0,
-                1.05
-            );
         else if (f.holder && fri) {
-            const [d, farge] = this.redskap(f);
-            this.legg(
-                d,
-                B,
-                C,
-                0,
-                -UNDERARM - 0.055,
-                0.025,
-                Z.hh + 0.15,
-                0,
-                0,
-                1.12,
-                1.12,
-                1.12,
-                c(farge)
-            );
-        } else if (f.stas.vaapen && utst?.vaapen) {
+            if (f.holder === 'hammer' || f.holder === 'kost')
+                this.legg(
+                    f.holder,
+                    B,
+                    C,
+                    0,
+                    -UNDERARM - 0.055,
+                    0.025,
+                    Z.hh + 0.15,
+                    0,
+                    0,
+                    1.12,
+                    1.12,
+                    1.12,
+                    blink
+                );
+            else
+                this.stas.paa(
+                    (slaass && eget) || iHaanda(f),
+                    B,
+                    rust,
+                    0,
+                    -UNDERARM - 0.055,
+                    0.025,
+                    Z.hh + 0.15,
+                    0,
+                    0,
+                    slaass && eget ? 1.05 : 1.12,
+                    1,
+                    slaass ? egen : blink
+                );
+        } else if (eget && utst?.vaapen) {
             // Den store enden stikker opp over skulderen, så alle ser hva du har.
             this.stas.legg(
-                VAAPENDEL[f.stas.vaapen]!,
-                C.multiplyMatrices(bryst, sekk ? PAA_SEKKEN : PAA_RYGGEN),
+                eget,
+                C.multiplyMatrices(
+                    bryst,
+                    LENGER_BAK.makeTranslation(0, 0, -bak - 0.07).multiply(PAA_RYGGEN)
+                ),
                 grov
             );
-        } else if (utst?.vaapen) {
-            // Våpenet henger på skrå over ryggen når hendene er opptatt med noe annet.
-            const v = utst.vaapen,
-                d: Figurdel = v === 5 ? 'sverd3' : v > 1 ? 'sverd' : 'klubbe';
-            this.legg(
-                d,
-                bryst,
-                C,
-                -0.2,
-                0.7,
-                sekk ? -0.43 : kappedel ? -0.33 : -0.22,
-                1.5708 - 0.06,
-                0,
-                -0.5,
-                1,
-                1,
-                1,
-                c(MET.set(v > 1 ? VAAPEN[v].metall : '#ffffff'))
-            );
-        }
+        } else if (utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
+        if (utst && rust < 2) U.redskap(f, bryst, rust, egen);
+        if (utst) U.sett(f, rot, grov, t);
         if (f.stas.folge && !f.alene) this.stas.folge(f, grov, t);
     }
     /** Det du ser av stasen på lang avstand, i den grove utgaven. `lok` er der figuren står. */
@@ -1689,28 +1692,27 @@ export class Folk {
         const v = VINGEDEL[vinge ?? ''];
         if (f.svever > 0.3 && v) this.stas.paa(v, rot, 2, 0, 1.6, 0.02, -0.22);
     }
-    private redskap(f: Figur): [Figurdel, T.Color] {
-        const u = f.utstyr;
-        switch (f.holder) {
-            case 'oks':
-            case 'hakke': {
-                const n = u ? u[f.holder] : 2;
-                return [
-                    n > 1 ? f.holder : `${f.holder}0`,
-                    u ? MET.set(REDSKAP[n].metall) : f.metall,
-                ];
-            }
-            case 'sverd':
-                return [
-                    u?.vaapen === 5 ? 'sverd3' : 'sverd',
-                    u ? MET.set(VAAPEN[Math.max(2, u.vaapen)].metall) : f.metall,
-                ];
-            case 'hammer':
-            case 'kost':
-                return [f.holder, EN];
-            default:
-                return ['klubbe', EN];
-        }
+    /** Sekken til folk på veien, med en bylt til på toppen når den er full. */
+    private veisekk(f: Figur, bryst: T.Matrix4, farge: T.Color) {
+        const b = 0.86 + 0.34 * f.bunt,
+            sleng = Math.sin(f.fase) * 0.03 * f.fart;
+        this.legg('ryggsekk', bryst, A, 0, 0, 0, 0, 0, sleng, 1, 1, 1, farge);
+        if (b > 1.02)
+            this.legg(
+                'ryggsekk',
+                bryst,
+                A,
+                0,
+                0.36,
+                -0.12,
+                0,
+                0,
+                0,
+                0.62,
+                0.62 * (b - 0.6),
+                0.7,
+                farge
+            );
     }
     dispose() {
         for (const m of this.alle()) {
@@ -1725,10 +1727,17 @@ export class Folk {
         }
         this.omriss.dispose();
         this.stas.dispose();
+        this.utrustning.dispose();
         this.vanlig.dispose();
         this.tosidig.dispose();
     }
 }
+/** Det figuren har i hånda. Folk uten eget utstyr får det som er vanligst i landet: jern. */
+const iHaanda = (f: Figur): Stasdel => {
+    const u = f.utstyr,
+        slag = f.holder === 'oks' || f.holder === 'hakke' ? f.holder : 'vaapen';
+    return `${slag}${(u && u[slag]) || (f.holder === 'klubbe' ? 1 : 3)}` as Stasdel;
+};
 /** En figur med jobb, ferdig kledd. */
 export const nyRolle = (r: Rolle): Figur => {
     const f = nyFigur(ROLLER[r]);
