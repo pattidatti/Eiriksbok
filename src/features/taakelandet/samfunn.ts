@@ -79,6 +79,12 @@ export class Samfunn {
         this.klosser = new Klossbygg(s.ute);
         this.reisende = new Reisende(s.ute);
         s.natur.utenGress = this.paaGulv;
+        // Og ingen busker midt på teigen, der huset skal stå.
+        s.natur.utenBusk = (x, z) => {
+            for (const { t } of this.gulvene.values())
+                if (Math.hypot(x - t.x, z - t.z) < 8.5) return true;
+            return this.paaGulv(x, z);
+        };
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {
@@ -516,6 +522,8 @@ export class Samfunn {
             this.ryddet.set(navn, n);
             const q = skiltet(t);
             natur.rydd(q.x, q.z, 1.6);
+            // Midt på teigen er det åpent, så det er plass til et hus med en gang.
+            natur.rydd(t.x, t.z, 6.5);
             for (const b of t.bygg) natur.rydd(b.x, b.z, Math.max(BYGG[b.t].l, BYGG[b.t].b) / 2);
             const gulvene = new Set<string>();
             for (const k of l) {

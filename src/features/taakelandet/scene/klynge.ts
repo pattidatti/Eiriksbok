@@ -97,10 +97,63 @@ export const glemFormer = () => {
 export const trekanter = () =>
     Object.fromEntries([...ferdige].map(([k, g]) => [k, g.attributes.position.count / 3]));
 
+/** Trekanter med alle sider kortere enn dette (meter) er under to piksler så langt unna. */
+const SMAATT: [side: number, fra: number][] = [
+    [0.26, 85],
+    [0.5, 150],
+    [0.95, 235],
+];
+type Rader = { pos: Float32Array; nor: Float32Array; far: Float32Array; tin: Float32Array };
+/** Legger de store trekantene først, så de små kan hoppes over langveisfra. */
+const storstForst = (u: Rader) => {
+    const n = u.tin.length / 3,
+        slag = new Uint8Array(n),
+        antall = new Array<number>(SMAATT.length + 1).fill(0),
+        p = u.pos;
+    for (let i = 0; i < n; i++) {
+        const o = i * 9;
+        let m = 0;
+        for (const [a, b] of [
+            [0, 3],
+            [3, 6],
+            [6, 0],
+        ])
+            m = Math.max(
+                m,
+                (p[o + a] - p[o + b]) ** 2 +
+                    (p[o + a + 1] - p[o + b + 1]) ** 2 +
+                    (p[o + a + 2] - p[o + b + 2]) ** 2
+            );
+        let k = 0;
+        while (k < SMAATT.length && m > SMAATT[k][0] ** 2) k++;
+        antall[(slag[i] = k)]++;
+    }
+    const ut: Rader = {
+            pos: new Float32Array(n * 9),
+            nor: new Float32Array(n * 9),
+            far: new Float32Array(n * 9),
+            tin: new Float32Array(n * 3),
+        },
+        trinn: number[] = [];
+    let o = 0;
+    for (let k = SMAATT.length; k >= 0; k--) {
+        for (let i = 0; i < n; i++) {
+            if (slag[i] !== k) continue;
+            for (const l of ['pos', 'nor', 'far'] as const)
+                ut[l].set(u[l].subarray(i * 9, i * 9 + 9), o * 9);
+            ut.tin.set(u.tin.subarray(i * 3, i * 3 + 3), o * 3);
+            o++;
+        }
+        trinn[k] = o * 3;
+    }
+    return { ...ut, trinn };
+};
 export class Klynge {
     /** Hvor langt unna de fine formene vises, i forhold til vanlig. Lavere på svake maskiner. */
     static skarphet = 1;
     readonly grov: T.Mesh[] = [];
+    /** Hvor mange hjørner av hver grov form som trengs, etter hvor langt unna den er. */
+    private trinn: number[][] = [];
     /** Der klatreplantene vokser. `s` er høyden på dem. */
     readonly efoy: Plass[] = [];
     private slag: Slag[] = [];
@@ -214,15 +267,18 @@ export class Klynge {
             this.slag.push(sl);
             this.navn.push(navn);
         }
-        for (const { pos, nor, far, tin } of ut) {
-            if (!tin.length) continue;
-            const g = new T.BufferGeometry();
+        for (const u of ut) {
+            if (!u.tin.length) continue;
+            const { pos, nor, far, tin, trinn } = storstForst(u),
+                g = new T.BufferGeometry();
             g.setAttribute('position', new T.BufferAttribute(pos, 3));
             g.setAttribute('normal', new T.BufferAttribute(nor, 3));
             g.setAttribute('color', new T.BufferAttribute(far, 3));
             g.setAttribute('tint', new T.BufferAttribute(tin, 1));
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
+            g.computeBoundingSphere();
+            this.trinn.push(trinn);
             this.grov.push(m);
             til.add(m);
         }
@@ -237,6 +293,14 @@ export class Klynge {
             fy = -e[9],
             fz = -e[10];
         let bygd = false;
+        this.grov.forEach((m, i) => {
+            const { center, radius } = m.geometry.boundingSphere!,
+                d = Math.hypot(center.x - kx, center.y - ky, center.z - kz) - radius;
+            let k = 0;
+            while (k < SMAATT.length && d > SMAATT[k][1]) k++;
+            const n = this.trinn[i][k];
+            if (m.geometry.drawRange.count !== n) m.geometry.setDrawRange(0, n);
+        });
         for (let k = 0; k < this.slag.length; k++) {
             const s = this.slag[k],
                 g2 = (s.grense * Klynge.skarphet) ** 2;

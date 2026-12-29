@@ -5,9 +5,9 @@ import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { klem } from '../regler/tall';
 import { BYGG, TEIGSIDE, type Bygd, type Byggting, type Teig } from '../regler/teig';
-import { Mange, bladstoff, rent, stoff } from './bygg';
+import { Mange, bladstoff, kvalitet, rent, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
-import { urt } from './vekster';
+import { kaal } from './vekster';
 import { fjern, modellen, settUt, type Plassering } from './steder';
 
 const FARGE = ['#3f7fa8', '#c8503a', '#5f9a63', '#8a63b8', '#ffcf5a'];
@@ -30,7 +30,7 @@ export class Teiger {
     private ring: T.LineLoop;
     constructor(til: T.Object3D) {
         this.til = til;
-        this.planter = new Mange(til, urt(), 400, bladstoff());
+        this.planter = new Mange(til, kaal(kvalitet.hoy), 400, bladstoff(kvalitet.hoy));
         this.spokelse = new T.Mesh(
             new T.BufferGeometry(),
             rent({ color: '#8effa0', transparent: true, opacity: 0.5, depthWrite: false })
@@ -160,9 +160,9 @@ export class Teiger {
     /** `dag` er verdens dag, så åkeren vokser også når du er borte. */
     tegn(dag: number) {
         this.planter.tom();
-        for (const { t } of this.synlige)
+        for (const { t, g } of this.synlige)
             for (const b of t.bygg) {
-                if (b.t !== 'aaker') continue;
+                if (b.t !== 'aaker' || !g.visible) continue;
                 const v = klem((dag - (b.tid ?? 0)) / MODEN, 0.12, 1),
                     c = Math.cos(b.r),
                     s = Math.sin(b.r);

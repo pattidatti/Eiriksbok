@@ -231,13 +231,13 @@ const fjerneVeier = () => {
                 dz = v.z[b] - v.z[a],
                 l = Math.hypot(dx, dz) || 1,
                 q = p.length / 3;
-            for (const t of [-1, 0, 1]) {
+            for (const t of [-1, 1]) {
                 p.push(v.x[i] - (dz / l) * t * 7, v.h[i] + 0.5, v.z[i] + (dx / l) * t * 7);
                 n.push(0, 1, 0);
                 sd.push(t);
             }
             if (i === siste) break;
-            ix.push(q, q + 1, q + 3, q + 1, q + 4, q + 3, q + 1, q + 2, q + 4, q + 2, q + 5, q + 4);
+            ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2);
         }
     }
     const g = new T.BufferGeometry();
@@ -448,8 +448,8 @@ const bakkestoff = (hoy: boolean) => {
  float sprekk = 0., knudr = .5;
  if (br > .3 && naert > .01) {
   vec2 nk = vec2(.19, .12); vec4 bn = textureGrad(stoyT, side * nk, sx * nk, sy * nk);
-  sprekk = smoothstep(.24, .0, bn.b) * smoothstep(.45, .62, bs.r + (bn.g - .5) * .3); knudr = bn.r;
-  bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .22);
+  sprekk = smoothstep(.24, .0, bn.b) * smoothstep(.5, .72, bs.r + (bn.g - .5) * .3); knudr = bn.r;
+  bergF *= 1. + naert * ((bn.r - .5) * .5 - sprekk * .17);
  }
  float kant = smoothstep(.3, .42, br) * (1. - smoothstep(.42, .5, br));
  vec3 jord = mark * vec3(.78, .62, .5);
@@ -611,7 +611,9 @@ export class Terreng {
             d: number[] = [],
             lop: number[] = [],
             ix: number[] = [],
-            n = elva.x.length;
+            n = elva.x.length,
+            // Punkter på tvers av elva.
+            L = this.hoy ? 5 : 3;
         let lengde = 0;
         for (let i = 0; i < n; i++) {
             const a = Math.max(0, i - 1),
@@ -622,14 +624,14 @@ export class Terreng {
                 bred = elva.bred[i] + 1.6,
                 fall = klem((elva.h[a] - elva.h[b]) / l / 0.12, 0, 1);
             if (i) lengde += Math.hypot(elva.x[i] - elva.x[i - 1], elva.z[i] - elva.z[i - 1]);
-            for (let k = 0; k < 5; k++) {
-                const t = (k / 2 - 1) * bred;
+            for (let k = 0; k < L; k++) {
+                const t = (k / ((L - 1) / 2) - 1) * bred;
                 p.push(elva.x[i] - (dz / l) * t, elva.h[i] - 0.35, elva.z[i] + (dx / l) * t);
-                d.push([0.15, 1.2, 1.7, 1.2, 0.15][k]);
+                d.push(L > 3 ? [0.15, 1.2, 1.7, 1.2, 0.15][k] : [0.15, 1.9, 0.15][k]);
                 lop.push(t, lengde, fall);
-                if (i < n - 1 && k < 4) {
-                    const q = i * 5 + k;
-                    ix.push(q, q + 1, q + 5, q + 1, q + 6, q + 5);
+                if (i < n - 1 && k < L - 1) {
+                    const q = i * L + k;
+                    ix.push(q, q + 1, q + L, q + 1, q + L + 1, q + L);
                 }
             }
         }
@@ -751,7 +753,7 @@ export class Terreng {
         g.setAttribute('color', new T.BufferAttribute(f, 4, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
-        g.setIndex(!vei && feil < s * (this.hoy ? 0.002 : 0.007) ? delt.grov : delt.index);
+        g.setIndex(!vei && feil < s * (this.hoy ? 0.002 : 0.01) ? delt.grov : delt.index);
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);

@@ -76,13 +76,13 @@ export class Smaatt {
     private mynttid = -9;
     private langt: number;
     /** På svake maskiner tegnes alt med færre trekanter. */
-    private lett: (g: T.BufferGeometry) => T.BufferGeometry;
+    private lett: (g: T.BufferGeometry, celle?: number) => T.BufferGeometry;
     private rnd = lagTilfeldig(77);
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
         this.langt = hoy ? 130 : 90;
-        this.lett = hoy ? (g) => g : (g) => forenkle(g, 0.11);
+        this.lett = hoy ? (g) => g : (g, celle = 0.11) => forenkle(g, celle);
         const lett = this.lett;
         this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat);
         this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false);
@@ -302,7 +302,12 @@ export class Smaatt {
             if (!m)
                 this.modeller.set(
                     f.slag,
-                    (m = new Mange(this.s.ute, this.lett(geo), 12, this.mat))
+                    (m = new Mange(
+                        this.s.ute,
+                        this.lett(geo, f.slag === 'reirstolpe' ? 0.2 : 0.11),
+                        12,
+                        this.mat
+                    ))
                 );
             m.legg(f.x, f.y, f.z, f.r);
         }

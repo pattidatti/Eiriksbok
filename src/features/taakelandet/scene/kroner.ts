@@ -81,7 +81,7 @@ export const blomsterbusk = () => {
         ['#3a7a3c', '#6fae4a', '#b5d968'],
         { stor: kvalitet.hoy ? 0.62 : 0.8, t: 0 }
     );
-    for (let i = 0; i < (kvalitet.hoy ? 13 : 6); i++) {
+    for (let i = 0; i < (kvalitet.hoy ? 13 : 4); i++) {
         const a = i * 2.4,
             d = 0.35 + tilf() * 0.42;
         b.legg(
@@ -98,6 +98,7 @@ export const blomsterbusk = () => {
     }
     return v.fast(b, 0).geo();
 };
+const P = new T.Vector3();
 let hagen: T.BufferGeometry | null = null,
     ranken: T.BufferGeometry | null = null;
 export const settEfoy = (til: T.Object3D, l: Plass[]) =>
@@ -135,6 +136,18 @@ export const settKroner = (
     m.customDepthMaterial = lovskygge();
     m.computeBoundingSphere();
     m.boundingSphere!.radius += 1.5;
+    if (lite) {
+        // Fra en topp langt unna er buskene og rankene mindre enn en piksel.
+        const n = m.count,
+            { center, radius } = m.boundingSphere!;
+        m.onBeforeRender = (_r, _s, kam) => {
+            m.count =
+                center.distanceTo(P.setFromMatrixPosition(kam.matrixWorld)) - radius > 110 ? 0 : n;
+        };
+        m.onAfterRender = () => {
+            m.count = n;
+        };
+    }
     til.add(m);
     return m;
 };

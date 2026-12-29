@@ -525,7 +525,9 @@ export class Funnene {
             for_ = n.utenGress;
         this.klippet = true;
         // Busker er så store at de kan gjemme det eleven skal se. De holder seg helt utenfor.
-        n.utenBusk = (x, z) => this.bart.some((b) => Math.hypot(b.x - x, b.z - z) < b.rad);
+        const foer = n.utenBusk;
+        n.utenBusk = (x, z) =>
+            !!foer?.(x, z) || this.bart.some((b) => Math.hypot(b.x - x, b.z - z) < b.rad);
         n.utenGress = (x, z) =>
             !!for_?.(x, z) ||
             this.bart.some(

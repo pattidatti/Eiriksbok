@@ -1151,7 +1151,7 @@ export const ranke = (hoy = true) => {
     return v.fast(b, 0.1).geo();
 };
 /** Blomst med kronblader. Fargen kommer fra enga den står i. */
-export const blomst = () => {
+export const blomst = (hoy = true) => {
     fro(16);
     const b = ny();
     for (const [x, z, h, s] of [
@@ -1170,8 +1170,28 @@ export const blomst = () => {
             -x * 0.5
         );
         for (let i = 0; i < 5; i++) {
-            const a = (i / 5) * 6.283,
-                g = new T.PlaneGeometry(1, 1),
+            const a = (i / 5) * 6.283;
+            if (!hoy) {
+                // Ett kronblad er én trekant på svake maskiner.
+                const g = new T.BufferGeometry(),
+                    l = 0.15 * s,
+                    v = 0.48;
+                g.setAttribute(
+                    'position',
+                    new T.Float32BufferAttribute(
+                        [
+                            [0, 0, 0],
+                            [Math.cos(a + v) * l, 0.045, Math.sin(a + v) * l],
+                            [Math.cos(a - v) * l, 0.045, Math.sin(a - v) * l],
+                        ].flat(),
+                        3
+                    )
+                );
+                g.computeVertexNormals();
+                b.legg(g, '!#ffffff', x, h, z);
+                continue;
+            }
+            const g = new T.PlaneGeometry(1, 1),
                 q = g.attributes.position;
             // Et kronblad er en firkant på skrå: smalt innerst og bredt ytterst.
             q.setXYZ(0, 0.01, 0, 0);
@@ -1187,6 +1207,15 @@ export const blomst = () => {
     }
     return b.geo(0);
 };
+/** Et kålhode i åkeren: brede blader rundt et lyst hode. */
+export const kaal = (hoy = true) => {
+    fro(31);
+    return krone(nyv(), [[0, 0.2, 0, 0.27]], hoy ? 13 : 8, ['#3f7f4a', '#86c06a', '#e6f2b0'], {
+        stor: hoy ? 0.78 : 0.95,
+        t: 0,
+        flat: 0.75,
+    }).geo();
+};
 /** En flekk med blomster sett langveisfra: bare kronblader som ligger flatt og fanger øyet. */
 export const blomsterflekk = (n: number) => {
     fro(161);
@@ -1194,9 +1223,10 @@ export const blomsterflekk = (n: number) => {
     for (let i = 0; i < n; i++) {
         const a = i * 2.4 + tilf(),
             d = 0.5 + Math.sqrt(i / n) * 1.9,
-            s = 0.24 + tilf() * 0.14;
+            s = 0.17 + tilf() * 0.12;
         b.legg(
-            new T.PlaneGeometry(s, s).rotateX(-1.3),
+            // På spissen og på skrå, ellers ser de ut som papirlapper.
+            new T.PlaneGeometry(s, s).rotateZ(0.785).rotateX(-0.75 - tilf() * 0.5),
             '!#ffffff',
             Math.cos(a) * d,
             0.4 + tilf() * 0.12,
