@@ -1,0 +1,133 @@
+{
+ "tittel": "Eneveldet: dagene som ga kongen all makt",
+ "kilde": "/historie/dansketiden/eneveldet",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "byen",
+   "kapittel": "Byen er stengt",
+   "replikker": [
+    {
+     "si": "København i Danmark, oktober 1660. Byportene smeller igjen, og ingen slipper ut.",
+     "uttale": "København i Danmark, oktober seksten seksti. Byportene smeller igjen, og ingen slipper ut."
+    },
+    {
+     "si": "Noen dager senere har kongen fått mer makt enn noen konge før ham. Uten et eneste slag. Hvordan gikk det til?"
+    }
+   ]
+  },
+  {
+   "id": "kontrakten",
+   "kapittel": "Kongen med kontrakten",
+   "replikker": [
+    {
+     "si": "Kongen heter Frederik den tredje. Han styrer både Danmark og Norge. Men han har ikke arvet kronen."
+    },
+    {
+     "si": "Han er valgt av riksrådet, en gruppe danske adelsmenn. Og de ga ikke bort kronen gratis."
+    },
+    {
+     "si": "Først måtte han skrive under på en kontrakt, en håndfestning. Der står det hva kongen ikke får lov til."
+    },
+    {
+     "si": "Han kan ikke kaste folk i fengsel uten dom. Vil han ha en ny skatt, må riksrådet si ja."
+    },
+    {
+     "si": "Og hvem slipper å betale skatt? Adelen, så klart."
+    }
+   ]
+  },
+  {
+   "id": "kassa",
+   "kapittel": "Den tomme kassa",
+   "replikker": [
+    {
+     "si": "Så går det galt. I 35 år taper kongene krig etter krig. Til slutt er Danmark og Norge i dyp krise, og kassa er tom.",
+     "uttale": "Så går det galt. I trettifem år taper kongene krig etter krig. Til slutt er Danmark og Norge i dyp krise, og kassa er tom."
+    },
+    {
+     "si": "Derfor kaller Frederik inn til et stort møte i København. Her sitter adelen, prestene og borgerne fra byene."
+    },
+    {
+     "si": "De skal snakke om skatt. Kongen trenger nye skatter. Men adelen vil fortsatt slippe."
+    },
+    {
+     "si": "Da kommer prestene og borgerne med et forslag ingen hadde ventet: La kongen arve kronen!"
+    },
+    {
+     "si": "Hvorfor vil de det? Fordi adelen har makt så lenge det er de som velger kongen. Arves kronen, mister de den makten."
+    },
+    {
+     "si": "Kongen nøler i fire dager. Så stenger han byen og setter soldatene klare. Nå er presset så hardt at adelen gir seg."
+    },
+    {
+     "si": "18. oktober blir Frederik hyllet som arvekonge. Nå går kronen videre til barna hans. Kontrakten er borte, og riksrådet slutter å virke.",
+     "uttale": "Attende oktober blir Frederik hyllet som arvekonge. Nå går kronen videre til barna hans. Kontrakten er borte, og riksrådet slutter å virke."
+    },
+    {
+     "si": "Ingen er drept. Men alle som kunne si nei til kongen, har mistet makten."
+    }
+   ]
+  },
+  {
+   "id": "loven",
+   "kapittel": "Den hemmelige loven",
+   "replikker": [
+    {
+     "si": "Dette kalles enevelde. Én mann bestemmer alt, og han svarer bare til Gud."
+    },
+    {
+     "si": "I 1665 får kongen det skriftlig. Kongeloven sier at han står over alle lover som mennesker har laget.",
+     "uttale": "I seksten sekstifem får kongen det skriftlig. Kongeloven sier at han står over alle lover som mennesker har laget."
+    },
+    {
+     "si": "Men så gjør han noe rart. Han holder den hemmelig! Det går fem år før loven blir lest opp, og over førti før den blir trykt."
+    }
+   ]
+  },
+  {
+   "id": "bygda",
+   "kapittel": "Kongens folk i bygda",
+   "replikker": [
+    {
+     "si": "Hva merker en bonde i Norge? Kongen flytter jo ikke inn i stua. Men staten kommer nærmere."
+    },
+    {
+     "si": "Før styrte lensherrer store deler av landet. Mange var adelsmenn som satt langt unna, og styrte nesten som om alt var deres eget."
+    },
+    {
+     "si": "Nå blir de byttet ut med amtmenn. De får fast lønn av kongen. Under dem jobber fogdene, som krever inn skatten."
+    },
+    {
+     "si": "Og så skjer det noe du kanskje ikke venter. Kongen trenger ikke lenger velge en adelsmann. Han kan velge den flinkeste."
+    },
+    {
+     "si": "Dermed kan vanlige borgere med utdanning få viktige jobber."
+    }
+   ]
+  },
+  {
+   "id": "snudd",
+   "kapittel": "Makten snus",
+   "replikker": [
+    {
+     "si": "Eneveldet varer i Norge i over 150 år. Men så begynner folk å tenke nytt: Hva om makten ikke kommer fra Gud, men fra folket?",
+     "uttale": "Eneveldet varer i Norge i over hundre og femti år. Men så begynner folk å tenke nytt: Hva om makten ikke kommer fra Gud, men fra folket?"
+    },
+    {
+     "si": "I 1814 møtes en gruppe menn på Eidsvoll. De skriver Grunnloven. Nå skal makten deles, og kongen må også følge loven.",
+     "uttale": "I atten fjorten møtes en gruppe menn på Eidsvoll. De skriver Grunnloven. Nå skal makten deles, og kongen må også følge loven."
+    },
+    {
+     "si": "Og hvem er mange av disse mennene? Prester, dommere og amtmenn. Kongens egne folk!"
+    },
+    {
+     "si": "Kongen bygde en stat for å styre alene. Menn fra den staten var med på å dele makten hans."
+    },
+    {
+     "si": "En gang var det ingen igjen som kunne si nei til kongen. Hvem kan si nei til de mektige i dag?"
+    }
+   ]
+  }
+ ]
+}
