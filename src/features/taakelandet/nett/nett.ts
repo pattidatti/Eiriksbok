@@ -173,7 +173,7 @@ export class Nett {
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
-                (s.funn.dyr.ri.nummer << RIDBIT) |
+                (s.funn.rir << RIDBIT) |
                 { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
                     s.kropp.modus
                 ],

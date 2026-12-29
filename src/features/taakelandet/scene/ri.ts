@@ -10,6 +10,7 @@ import { RIDBIT } from '../nett/pakker';
 import type { Spill } from '../spill';
 import type { Dyr } from './dyr';
 import type { Dyreslag } from './dyremodeller';
+import { RYGG } from './stormfugl';
 
 type Plass = { x: number; y: number; z: number; r: number; s: number };
 type Ridbar = {
@@ -96,12 +97,33 @@ export class Ridet {
     /** Dyrene de andre elevene rir på. */
     tegnAndre(
         dt: number,
-        legg: (slag: Dyreslag, p: Plass, bein: number, vipp: number, farge: T.Color) => void
+        legg: (
+            slag: Dyreslag,
+            p: Plass,
+            bein: number,
+            vipp: number,
+            farge: T.Color | null,
+            vinge?: number
+        ) => void
     ) {
         for (const a of this.s.nett?.andre.liste.values() ?? []) {
             const { f } = a,
-                slag = SLAG[((a.flagg >> RIDBIT) & 3) - 1],
+                slag = SLAG[((a.flagg >> RIDBIT) & 7) - 1],
                 q = RIDBARE[slag];
+            if ((a.flagg >> RIDBIT) & 4) {
+                f.gjor = 'ri';
+                f.fart = f.luft = f.hopp = 0;
+                const slaar = 0.08 + Math.sin(this.s.naa * 2.9 + a.id) * 0.35;
+                legg(
+                    'stormfugl',
+                    { x: f.x, y: f.y - RYGG, z: f.z, r: f.r, s: 6 },
+                    0,
+                    0,
+                    null,
+                    slaar
+                );
+                continue;
+            }
             if (!q) {
                 if (f.gjor === 'ri') {
                     f.gjor = null;
@@ -279,7 +301,7 @@ export class Ridet {
     /** Setter dyret et tørt sted bak deg, der du ikke ser. */
     private bak(d: Dyr, a: number) {
         const { x, z } = this.s.jeg,
-            r = this.s.kamera.vend;
+            r = this.s.kamera.vend + Math.PI;
         for (let k = 0; k < 9; k++) {
             const v = r + (k % 2 ? 1 : -1) * k * 0.35,
                 nx = x + Math.sin(v) * a,
@@ -311,7 +333,7 @@ export class Ridet {
         if (this.ventet < 45 || Math.hypot(x, z) < BYRADIUS + 25) return;
         if (land !== 'dal' && land !== 'skog') return;
         this.ventet = 25;
-        const v = s.kamera.vend + Math.PI + (this.ventet % 2 ? 0.5 : -0.5),
+        const v = s.kamera.vend + (this.ventet % 2 ? 0.5 : -0.5),
             nx = x + Math.sin(v) * 46,
             nz = z + Math.cos(v) * 46;
         if (vannflate(nx, nz) > bakke(nx, nz) - 0.1 || Math.abs(bakke(nx, nz) - s.jeg.y) > 9)
