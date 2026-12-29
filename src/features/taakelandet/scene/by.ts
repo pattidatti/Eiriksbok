@@ -352,7 +352,7 @@ export class By {
             const [sx, sz] = paa(a, d - foran);
             this.soner.push({ slag, x: sx, z: sz, r: 2.6 });
             // Den som jobber her, står ved døra.
-            const [px, pz] = ut(sx, sz, a + Math.PI, 1.75, -0.55);
+            const [px, pz] = ut(sx, sz, a + Math.PI, slag === 'bank' ? 1.75 : -1.75, -0.55);
             this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, rolle });
         };
         stort('vertshus', 2.45, 25.5, 'vertshus', 5.4, 'vert');
