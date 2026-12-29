@@ -9,18 +9,24 @@
 //   scene/morket.ts                       øynene og ulinga om natta
 //   villyd.ts                             lydene, laget i nettleseren
 //
+// Den store som går forbi leiren den første natta: `forsteNatt()` setter den i gang og svarer med turen
+// (Forbigang i scene/kjemper.ts). Den kommer også av seg selv når eleven sitter hjemme eller ved et bål.
+// Så lenge `natta` finnes og `natta.forbi` er falsk, er den ikke gått ennå.
+//
 // Sammen med andre: de store går etter klokka i verden, så alle ser dem på samme sted uten at noe sendes.
 // Hendelser og små funn er bare dine. Scener med monstre settes ikke opp når tjeneren styrer monstrene.
 
 import * as T from 'three';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { farlighet } from './regler/regissor';
-import { bakke } from './regler/kart';
+import { UTKIKKEN, bakke } from './regler/kart';
 import { lyd } from './lyd';
 import { Biter } from './scene/biter';
 import { felles } from './scene/bygg';
 import type { Ildsted } from './scene/ild';
-import { Kjemper } from './scene/kjemper';
+import { Kjemper, type Forbigang } from './scene/kjemper';
+import { URKALLEN, UTSIKTEN } from './regler/kjemper';
+import { gjor } from './regler/spiller';
 import { Morket } from './scene/morket';
 import { Rekvisitter } from './scene/rekvisitter';
 import { Smaadyr } from './scene/smaadyr';
@@ -41,6 +47,11 @@ export class Villmark {
     private morket: Morket;
     private ting: Rekvisitter;
     private s: Spill;
+    /** Urkallen, som du ser fra Utkikken når du våkner der første gang. */
+    private utsikt: Forbigang | null = null;
+    /** Den store som går forbi den første natta, mens den er på vei. */
+    natta: Forbigang | null = null;
+    private sitter = 0;
     /** Lyset som flyr foran deg mot noe du ikke har funnet. */
     private veilys: { x: number; y: number; z: number; mx: number; mz: number; t: number } | null =
         null;
@@ -67,7 +78,36 @@ export class Villmark {
         lyd('fro', 0.5);
         return f.navn;
     }
+    /** Noe stort går forbi leiren. Gir turen, eller null hvis det ikke går an å komme fram her. */
+    forsteNatt(): Forbigang | null {
+        const { s } = this;
+        if (this.natta || s.hule) return this.natta;
+        this.natta = this.kjemper.gaaForbi('rise', s.jeg.x, s.jeg.z, 33, { snill: true });
+        if (this.natta) gjor(s.sp, 'storforbi');
+        return this.natta;
+    }
+    private deStore(dt: number) {
+        const { s } = this,
+            g = s.sp.gjort,
+            j = s.jeg;
+        if (this.utsikt && this.utsikt.q.egen !== this.utsikt) this.utsikt = null;
+        if (this.natta && this.natta.q.egen !== this.natta) this.natta = null;
+        if (s.hule) return;
+        if (!g.vinge && !this.utsikt && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 60)
+            this.utsikt = this.kjemper.gaaRute('troll', UTSIKTEN, { straks: true, ...URKALLEN });
+        if (g.storforbi || !g.skjote || felles.natt.value < 0.6) return;
+        // Du må ha satt deg til ro, hjemme eller ved et bål.
+        const ro =
+            s.farten < 1 &&
+            s.fiender.fare < 0.1 &&
+            (s.bygging.hjemme || s.fiender.lys.some((b) => Math.hypot(b.x - j.x, b.z - j.z) < 9));
+        this.sitter = ro ? this.sitter + dt : 0;
+        if (this.sitter < 5) return;
+        this.sitter = 0;
+        this.forsteNatt();
+    }
     steg(dt: number) {
+        this.deStore(dt);
         this.kjemper.steg(dt);
         this.leder.steg(dt);
         if (!this.s.hule) {

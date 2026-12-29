@@ -1,7 +1,9 @@
 // De store som går rundt i landet: bergtrollene, tåkehjorten, sjøormen og risen med lykta.
 // Hvor de er, følger bare av klokka i verden. Derfor ser alle dem på samme sted, uten at noen sender noe.
 
-import { bland, jevn, klem } from './tall';
+import { FUNNSLAG, funnRundt } from './funn';
+import { BYRADIUS, STED, bakke, vannflate } from './kart';
+import { bland, jevn, klem, vinkel } from './tall';
 
 export type Kjempeslag = 'troll' | 'hjort' | 'orm' | 'rise';
 export type Kjempe = {
@@ -17,7 +19,13 @@ export type Kjempe = {
     skift: number;
     rute: Rute;
 };
-type Rute = { x: Float64Array; z: Float64Array; lengde: number };
+type Rute = {
+    x: Float64Array;
+    z: Float64Array;
+    lengde: number;
+    /** Hvor langt ute hvert av punktene ligger. */
+    knute: number[];
+};
 export type Kjempested = { x: number; z: number; r: number };
 
 /** En myk, lukket runde gjennom punktene, delt i like lange biter. */
@@ -54,7 +62,71 @@ const runde = (p: [number, number][]): Rute => {
         x[i] = bland(tett[k][0], b[0], u);
         z[i] = bland(tett[k][1], b[1], u);
     }
-    return { x, z, lengde };
+    return { x, z, lengde, knute: p.map((_, i) => langs[i * 24]) };
+};
+/** En strekning som ikke går i ring. `fra` og `til` er meter ut på den, og bak endene fortsetter den litt. */
+export const strekning = (p: [number, number][]) => {
+    const n = p.length,
+        videre = (a: [number, number], b: [number, number], d: number): [number, number] => {
+            const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+            return [b[0] + ((b[0] - a[0]) / l) * d, b[1] + ((b[1] - a[1]) / l) * d];
+        },
+        rute = runde([videre(p[1], p[0], 30), ...p, videre(p[n - 2], p[n - 1], 60)]);
+    return { rute, fra: rute.knute[1], til: rute.knute[n] };
+};
+
+/** Urkallen, den aller største. En ny elev som våkner på Utkikken, ser ham alltid: han kommer ned fra byen,
+ * går tett forbi under stupet så hodet rager over kanten, og videre ned mot enga der du skal sveve. */
+export const URKALLEN = { navn: 'Urkallen', stor: 3.2, fart: 5.4 };
+// prettier-ignore
+export const UTSIKTEN: [number, number][] = [[112, 50], [97, 72], [92, 104], [84, 140], [60, 180], [20, 203], [-20, 213], [-60, 215], [-104, 236], [-135, 275], [-180, 335]];
+
+/** Er det greit å gå her? Ikke gjennom byen, tomter, hus, dypt vann eller stup. */
+const farbart = (x: number, z: number, tomter: { x: number; z: number }[]) =>
+    Math.hypot(x, z) > BYRADIUS + 24 &&
+    vannflate(x, z) - bakke(x, z) < 1.4 &&
+    !STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 74) &&
+    !tomter.some((t) => Math.hypot(t.x - x, t.z - z) < 24) &&
+    !funnRundt(x, z, 30).some(
+        (f) => f.slag !== 'himmeloy' && Math.hypot(f.x - x, f.z - z) < FUNNSLAG[f.slag].rad + 5
+    );
+/**
+ * En vei rett forbi et punkt, `d` meter unna på det nærmeste. `mot` er retningen eleven ser, og veien går helst
+ * tvers over den. Null hvis det ikke går an å komme fram noe sted.
+ */
+export const forbiVei = (
+    x: number,
+    z: number,
+    d: number,
+    mot: number,
+    tomter: { x: number; z: number }[] = []
+): [number, number][] | null => {
+    let best: [number, number][] | null = null,
+        minst = 1e9;
+    for (let n = 0; n < 48; n++) {
+        const til = (n / 24) * Math.PI,
+            ut = n < 24 ? 1 : -1,
+            sx = Math.cos(til) * ut,
+            sz = -Math.sin(til) * ut,
+            punkt = (l: number): [number, number] => {
+                const a = d + (l / 130) ** 2 * 30;
+                return [x + Math.sin(til) * l + sx * a, z + Math.cos(til) * l + sz * a];
+            };
+        let pris = Math.abs(vinkel(mot, Math.atan2(sx, sz))) * 6,
+            forrige = NaN;
+        for (let l = -150; l <= 150 && pris < minst; l += 7.5) {
+            const [a, b] = punkt(l),
+                h = bakke(a, b),
+                hopp = Number.isNaN(forrige) ? 0 : Math.abs(h - forrige);
+            forrige = h;
+            if (hopp > 5.5 || !farbart(a, b, tomter)) pris += 1e9;
+            pris += Math.max(0, hopp - 1.5) * 1.5;
+        }
+        if (pris >= minst) continue;
+        minst = pris;
+        best = [-150, -100, -50, 0, 50, 100, 150].map(punkt);
+    }
+    return best;
 };
 
 // Runden går rundt byen, enga og stupet. Den som bor på enga, ser ett av de to trollene hvert sjuende minutt.
