@@ -53,7 +53,7 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Layer | Technology |
 |---|---|
 | Framework | React 19 |
-| Build tool | Vite 5 |
+| Build tool | Vite 8 (Rolldown) |
 | Language | TypeScript 5.9 |
 | Styling | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css` |
 | Animations | Framer Motion 12 |
@@ -70,7 +70,6 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Drag-and-drop | @dnd-kit |
 | Audio | Tone.js |
 | Search | Fuse.js |
-| PWA | vite-plugin-pwa (autoUpdate, selfDestroying SW) |
 
 ---
 
@@ -675,8 +674,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
   - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
   - `ui` chunk: lucide-react, @heroicons/react
   - `three` chunk: three.js + fiber/drei
-- PWA: auto-update service worker, `selfDestroying: true` to prevent caching issues
-- Bundle analysis: `npm run build` generates `stats.html` (rollup-plugin-visualizer)
+- Bundle analysis: `ANALYZE=1 npx vite build` generates `stats.html` (rollup-plugin-visualizer)
 - Content index regenerated automatically on `npm run dev` and `npm run build`
 
 ---
