@@ -21,6 +21,7 @@ import { padName } from './kits';
 import { useLayoutKind } from './screen';
 import { set, useStudio } from './store';
 import { RecordHere, TouchKeys } from './TouchKeys';
+import { CatchThis } from './Transport';
 
 const BLACK = [1, 3, 6, 8, 10];
 
@@ -117,6 +118,7 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                         </SmallButton>
                     </>
                 )}
+                <CatchThis />
                 {'requestMIDIAccess' in navigator && (
                     <SmallButton on={midi} onClick={() => void connectMidi()}>
                         MIDI-keyboard

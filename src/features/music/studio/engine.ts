@@ -1,14 +1,16 @@
 import { warmDrums } from './drumSounds';
 import { getSound } from './audioBank';
-import { findDevice, RATES, type Device } from './devices';
+import { curveAt } from './curves';
+import { newDevice, findDevice, RATES, type Device } from './devices';
+import { feel } from './groove';
 import { buildUnit, glide, type RoomInput, type Unit, type Window } from './effects';
 import { kitFile, loadPiano, playDrum, playTone, type Release } from './instruments';
 import {
     allClips,
     barCeil,
     clipEnd,
-    curveAt,
     mapTrack,
+    clamp,
     MASTER,
     projectEnd,
     type Clip,
@@ -369,6 +371,35 @@ function startNote(
     return playTone(strip.input, track, note.pitch, note.vel, when);
 }
 
+/** Knottene eleven har tatt i mens låta går. De følger hånda, ikke kurven, til låta stopper. */
+const touched = new Set<string>();
+export const letGo = (trackId: string, id: string) => void touched.add(`${trackId}/${id}`);
+export const followCurves = () => touched.clear();
+
+const isFile = (graph: Graph) => graph.ctx instanceof OfflineAudioContext;
+
+/** Verdiene kurvene gir akkurat nå. Kurver i klippet går foran dem på tidslinja. */
+function curvesNow(track: Track, beat: number, grid: Launch | null, graph: Graph): Track['curves'] {
+    const byHand = !isFile(graph);
+    const clip = grid
+        ? track.slots.find((slot) => slot?.id === grid.clipId)
+        : track.clips.find((c) => c.curves && beat >= c.at - 1e-6 && beat < clipEnd(c) - 1e-6);
+    const all = grid ? { ...clip?.curves } : { ...track.curves, ...clip?.curves };
+    const inside = clip ? Math.max(0, beat - (grid?.start ?? clip.at)) % clip.src : 0;
+    return Object.fromEntries(
+        Object.entries(all)
+            .filter(([id]) => !byHand || !touched.has(`${track.id}/${id}`))
+            .map(([id, points]) => {
+                const v = curveAt(points, clip?.curves?.[id] ? inside : beat);
+                return [id, [{ at: 0, v }]];
+            })
+    );
+}
+
+/** Om noe på sporet beveger seg av seg selv, i låta eller i et klipp. */
+const isMoving = (track: Track) =>
+    Object.keys(track.curves).length > 0 || allClips(track).some((clip) => clip.curves);
+
 interface ApplyOptions {
     audible: boolean;
     bpm: number;
@@ -378,7 +409,10 @@ interface ApplyOptions {
 }
 
 function applyTrack(graph: Graph, strip: Strip, track: Track, options: ApplyOptions) {
-    const { audible, bpm, time, beat, slowest } = options;
+    const { audible, bpm, time, slowest } = options;
+    const grid = isFile(graph) ? null : (live.get(track.id)?.now ?? null);
+    const beat = options.beat !== null && isMoving(track) ? options.beat : null;
+    if (beat !== null) track = { ...track, curves: curvesNow(track, beat, grid, graph) };
     const sounds = track.devices.filter(isSound);
     const shape = sounds.map(({ id }) => id).join();
     const fresh = shape !== strip.shape || strip.units.length === 0;
@@ -469,13 +503,6 @@ function syncGraph(graph: Graph, project: Project, beat: number | null = null) {
         const audible = !track.mute && (!solo || track.solo);
         applyTrack(graph, strip, track, { audible, bpm: project.bpm, time, beat, slowest });
     });
-}
-
-/** Swing: hver andre sekstendedel kommer litt sent. */
-function swung(beat: number, swing: number): number {
-    if (swing === 0) return beat;
-    const step = Math.round(beat * 4);
-    return Math.abs(beat * 4 - step) < 0.05 && step % 2 !== 0 ? beat + swing * 0.12 : beat;
 }
 
 const audioMark = (clip: Clip, bpm: number) => {
@@ -577,13 +604,20 @@ function scheduleClip(graph: Graph, strip: Strip, project: Project, placed: Plac
         notes.forEach((note) => {
             const beat = began + note.at;
             if (beat < from - 1e-6 || beat >= last - 1e-6) return;
-            const when = timeAt(swung(beat, project.swing));
+            const felt = feel(note, clip, began, project.swing);
+            if (!felt) return;
+            const when = timeAt(felt.beat);
             if (track.kind === 'drums') {
-                playDrum(strip.input, track, note.pitch, note.vel, when);
+                playDrum(strip.input, track, note.pitch, felt.vel, when);
                 return;
             }
             const len = Math.min(note.len, limit - beat, end - beat);
-            startNote(strip, track, note, when)(when + Math.max(0.03, len * spb * 0.98));
+            startNote(
+                strip,
+                track,
+                { ...note, vel: felt.vel },
+                when
+            )(when + Math.max(0.03, len * spb * 0.98));
         });
     }
 }
@@ -613,10 +647,12 @@ function drumHits(
                 notes.forEach((note) => {
                     const beat = at + note.at;
                     if (beat < from - 1e-6 || beat >= last - 1e-6) return;
+                    const felt = feel(note, clip, at, swing);
+                    if (!felt) return;
                     out.push({
                         drum: note.pitch,
-                        vel: note.vel,
-                        when: range.timeAt(swung(beat, swing)),
+                        vel: felt.vel,
+                        when: range.timeAt(felt.beat),
                     });
                 });
             }
@@ -646,9 +682,23 @@ function schedule(graph: Graph, project: Project, range: Range, launches: Launch
         if (!strip) return;
 
         const live = parts.get(track.id) ?? null;
-        // Kurvene hører til tidslinja. Klipp fra rutenettet spilles med de faste verdiene.
-        const curves: Track['curves'] = live ? {} : track.curves;
-        const volume = curves.volum ?? [];
+        // Kurvene på tidslinja gjelder ikke klipp fra rutenettet. De har sine egne.
+        const moves = isMoving(track);
+        const grid = live?.[0] ?? null;
+        const curves = moves ? curvesNow(track, from, grid, graph) : {};
+        const now = moves ? { ...track, curves } : track;
+        const inClip = track.clips.some(
+            (c) => c.curves?.volum && c.at < to - 1e-6 && clipEnd(c) > from + 1e-6
+        );
+        const volume =
+            curves.volum && (live || inClip)
+                ? [
+                      { at: from, v: curves.volum[0].v },
+                      { at: to, v: curvesNow(track, to - 1e-4, grid, graph).volum?.[0].v ?? 1 },
+                  ]
+                : live
+                  ? []
+                  : (track.curves.volum ?? []);
         if (volume.length > 0 || strip.curveUsed) {
             const { gain } = strip.curve;
             if (first || !strip.curveUsed) {
@@ -665,17 +715,12 @@ function schedule(graph: Graph, project: Project, range: Range, launches: Launch
         if (curves.side?.length) {
             glide(strip.pan.pan, along(curves, 'side', from, 0, -1, 1), time);
         }
-        if (Object.keys(track.curves).some((id) => id.startsWith('synth.'))) {
-            setRack(strip, track, project.bpm, live ? null : from, time);
-        }
-        if (Object.keys(track.curves).some((id) => id.startsWith('prisme.'))) {
-            setPrisme(strip, track, project.bpm, live ? null : from, time);
-        }
+        if (moves && patchOf(track)) setRack(strip, now, project.bpm, from, time);
+        if (moves && prismeOf(track)) setPrisme(strip, now, project.bpm, from, time);
         strip.units.forEach(({ device, unit }) => {
             const curved = Object.keys(curves).some((id) => id.startsWith(device.id));
-            const values = curved ? valuesAt(track, device, from) : device.values;
-            if (curved || (live && Object.keys(track.curves).length > 0))
-                unit.set(values, project.bpm, time);
+            const values = curved ? valuesAt(now, device, from) : device.values;
+            if (moves) unit.set(values, project.bpm, time);
             unit.move?.(values, window);
         });
 
@@ -721,6 +766,8 @@ interface PlayOptions {
     /** Opptak fortsetter forbi slutten av låta. */
     endless: () => boolean;
     onEnd: () => void;
+    /** Rett før lyden fram til dette slaget bestilles. Her kan nye klipp settes i kø. */
+    onTick?: (until: number) => void;
 }
 
 let ctx: AudioContext | null = null;
@@ -751,18 +798,28 @@ export async function wake(): Promise<void> {
 }
 
 /** Det eleven prøver akkurat nå: en annen lyd på et spor, eller spor som er stille imens. */
-let trial: { trackId: string; part: Partial<Track>; onEnd: () => void } | null = null;
+interface Trial {
+    trackId?: string;
+    part?: Partial<Track>;
+    /** Andre effekter på hele låta. */
+    master?: Device[];
+    /** En annen utgave av hele låta. */
+    song?: Project;
+    onEnd: () => void;
+}
+let trial: Trial | null = null;
 let hushed: string[] = [];
 let latest: Project | null = null;
 
-function withTrial(project: Project): Project {
-    if (!trial && hushed.length === 0) return project;
+function withTrial(real: Project): Project {
+    if (!trial && hushed.length === 0) return real;
+    const project = trial?.song ?? real;
     const quiet = {
         ...project,
         tracks: project.tracks.map((t) => (hushed.includes(t.id) ? { ...t, mute: true } : t)),
     };
-    const { trackId = '', part = {} } = trial ?? {};
-    return mapTrack(quiet, trackId, (t) => ({ ...t, ...part }));
+    const { trackId = '', part = {}, master = project.master } = trial ?? {};
+    return mapTrack({ ...quiet, master }, trackId, (t) => ({ ...t, ...part }));
 }
 
 export function sync(project: Project): void {
@@ -790,6 +847,79 @@ export async function tryOn(
     if (trial === mine && latest) sync(latest);
 }
 
+/** Hele låta slik den var før, til `stopAudition` kalles. */
+export function hearSong(song: Project, onEnd: () => void): void {
+    stopAudition();
+    trial = { song, onEnd };
+    if (latest) sync(latest);
+}
+
+const MEASURE_MS = 600;
+const loudness = (tap: AnalyserNode, data: Float32Array<ArrayBuffer>) => {
+    tap.getFloatTimeDomainData(data);
+    return data.reduce((sum, v) => sum + v * v, 0);
+};
+
+/** Hvor mange desibel en enhet gjør lyden sterkere. null når det er stille. */
+async function liftOf(ownerId: string, deviceId: string): Promise<number | null> {
+    const g = getGraph();
+    const strip = g.strips.get(ownerId);
+    const units = ownerId === MASTER ? g.master.units : (strip?.units ?? []);
+    const i = units.findIndex(({ device }) => device.id === deviceId);
+    if (i === -1) return null;
+    const late = (k: number) => LAST.includes(units[k].device.type);
+    const start = ownerId === MASTER ? g.bus : late(i) ? strip!.pan : strip!.input;
+    const from = i > 0 && late(i) === late(i - 1) ? units[i - 1].unit.output : start;
+    const to = units[i].unit.output;
+    const taps = [from, to].map((node) => {
+        const tap = getContext().createAnalyser();
+        tap.fftSize = 2048;
+        node.connect(tap);
+        return { node, tap, sum: 0 };
+    });
+    const data = new Float32Array(2048);
+    const end = performance.now() + MEASURE_MS;
+    while (performance.now() < end) {
+        await new Promise((done) => window.setTimeout(done, 25));
+        taps.forEach((t) => (t.sum += loudness(t.tap, data)));
+    }
+    taps.forEach(({ node, tap }) => {
+        try {
+            node.disconnect(tap);
+        } catch {
+            // Kjeden kan være bygget om mens vi målte. Da er koblingen alt borte.
+        }
+    });
+    const [a, b] = taps.map((t) => t.sum);
+    return a > 1e-4 && b > 1e-4 ? 10 * Math.log10(b / a) : null;
+}
+
+/**
+ * Låta uten én effekt, men like høyt. Det som er sterkest, høres nesten alltid best ut, så uten
+ * dette ville eleven bare hørt forskjell på høyt og lavt.
+ */
+export async function hearWithout(
+    ownerId: string,
+    devices: Device[],
+    deviceId: string,
+    onEnd: () => void
+): Promise<void> {
+    stopAudition();
+    const mine: Trial = { onEnd };
+    trial = mine;
+    const gone = devices.find(({ id }) => id === deviceId);
+    const lift = gone?.type === 'styrke' ? 0 : ((await liftOf(ownerId, deviceId)) ?? 0);
+    if (trial !== mine) return;
+    const level = {
+        ...newDevice('styrke', { volum: clamp(lift, -24, 24) }),
+        id: `uten-${deviceId}`,
+    };
+    const rest = devices.map((d) => (d.id === deviceId ? level : d));
+    if (ownerId === MASTER) mine.master = rest;
+    else Object.assign(mine, { trackId: ownerId, part: { devices: rest } });
+    if (latest) sync(latest);
+}
+
 const segmentAt = (time: number) => {
     let found = segments[0];
     for (const segment of segments) if (segment.time <= time) found = segment;
@@ -811,6 +941,8 @@ let quantum = 4;
 let log: { trackId: string; launch: Launch }[] = [];
 
 export const launchLog = () => log;
+/** Alt før dette slaget er allerede sendt til høyttaleren. */
+export const bookedTo = () => scheduledTo;
 export const liveTracks = (): ReadonlyMap<string, Live> => live;
 
 /** Neste sted et klipp kan starte, i slag. */
@@ -890,7 +1022,7 @@ function click(beatTime: number, strong: boolean) {
 export function startPlayback(options: PlayOptions): void {
     const context = getContext();
     const g = getGraph();
-    const { from, countIn, metronome, endless, onEnd } = options;
+    const { from, countIn, metronome, endless, onEnd, onTick } = options;
     const getProject = () => withTrial(options.getProject());
     let spb = 60 / getProject().bpm;
     let next = from;
@@ -933,6 +1065,7 @@ export function startPlayback(options: PlayOptions): void {
             g.playing.delete(key);
         });
 
+        onTick?.(anchor.beat + (horizon - anchor.time) / anchor.spb);
         for (let guard = 0; guard < 50; guard++) {
             const { loop: ring } = project;
             const loop = !endless() && live.size === 0 && ring.on && next < ring.to ? ring : null;
@@ -981,6 +1114,7 @@ export function stopPlayback(project: Project | null, ring = false): void {
     window.clearInterval(timer);
     timer = 0;
     segments = [];
+    touched.clear();
     if (!graph || ring) return;
     const old = graph;
     const now = getContext().currentTime;
@@ -1134,11 +1268,18 @@ function playSample(track: Track, clip: Clip, project: Project, onEnd: () => voi
     if (timer) begin = Math.max(begin, timeOf(Math.ceil(heardBeat() + 0.1)));
     readyNotes(clip, track, project.key).forEach((note) => {
         for (let at = note.at; at < clip.len - 1e-6; at += clip.src) {
-            const when = begin + at * spb;
+            const felt = feel(note, clip, at - note.at, project.swing);
+            if (!felt) continue;
+            const when = begin + felt.beat * spb;
             if (track.kind === 'drums') {
-                playDrum(strip.input, track, note.pitch, note.vel, when);
+                playDrum(strip.input, track, note.pitch, felt.vel, when);
             } else {
-                startNote(strip, track, note, when)(when + note.len * spb * 0.98);
+                startNote(
+                    strip,
+                    track,
+                    { ...note, vel: felt.vel },
+                    when
+                )(when + note.len * spb * 0.98);
             }
         }
     });
@@ -1223,7 +1364,9 @@ export async function renderProject(project: Project, onlyLoop: boolean): Promis
     g.fader.gain.value = toGain(project.volume);
     syncGraph(g, project, from);
     // Kurver på effektene følges i små steg. Uten kurver holder det med større biter.
-    const moving = project.tracks.some((t) => Object.keys(t.curves).some((id) => id !== 'volum'));
+    const moving = project.tracks.some(
+        (t) => Object.keys(t.curves).some((id) => id !== 'volum') || t.clips.some((c) => c.curves)
+    );
     const size = moving ? 0.125 : FILE_PART;
     const timeAt = (beat: number) => (beat - from) * spb;
     const part = (start: number, end: number) =>

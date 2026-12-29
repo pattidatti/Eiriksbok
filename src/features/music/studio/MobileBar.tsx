@@ -9,7 +9,7 @@ import { Dial, IconButton, Picker, SmallButton } from './parts';
 import type { Layout } from './screen';
 import { SizeSteps } from './SizeButton';
 import { edit, redo, set, undo, useStudio } from './store';
-import { LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
+import { CatchButton, LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
 interface MobileBarProps {
     project: Project;
@@ -63,6 +63,7 @@ export function MobileBar({ project, layout, onClose, onExport, onHelp }: Mobile
                 )}
                 <PlayButton />
                 <RecordButton />
+                {wide && <CatchButton />}
                 <Place className="w-12" />
                 {wide && <LiveButton small />}
                 <IconButton label="Tempo, toneart og mer" onClick={() => setOpen(true)}>

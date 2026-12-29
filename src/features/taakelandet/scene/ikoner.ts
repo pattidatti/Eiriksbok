@@ -3,8 +3,10 @@
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
 import { REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
+import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { figurdeler } from './folkdeler';
+import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './modeller';
 import { modellen } from './steder';
 import { modellnavn } from './teiger';
@@ -86,6 +88,18 @@ export const ikoner = (): Record<string, string> => {
     ta('sekk', d.ryggsekk, '#d3a468', 0, Math.PI + 0.5);
     ta('vinge', d.vinge, '#d2553d', 0, Math.PI + 0.6);
     for (const b of BYGGTING) ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
+    for (const k of KLOSSER) {
+        const rute = (i: number, j: number) => ({ t: 'tak' as const, i, j, h: 0, r: 0 });
+        ta(
+            `kloss:${k}`,
+            k === 'tak'
+                ? takgeo({ x: 0, z: 0 }, [rute(0, 0), rute(1, 0), rute(0, 1), rute(1, 1)])
+                : klossmodell(k),
+            '#c8503a',
+            0,
+            0.6
+        );
+    }
     mat.dispose();
     g.dispose();
     g.forceContextLoss();

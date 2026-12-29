@@ -170,6 +170,12 @@ const LYD = {
             tone(f, 0.9, 0.12 * v, 'sine', 0, i * 0.07);
             tone(f * 2, 0.5, 0.04 * v, 'triangle', 0, i * 0.07);
         }),
+    ring: (v: number, n = 1) => {
+        const f = 523 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 24][Math.min(9, n - 1)] / 12);
+        tone(f, 0.7, 0.16 * v, 'triangle');
+        tone(f * 1.5, 0.6, 0.08 * v, 'sine', 0, 0.06);
+        sus(900, 0.3, 0.2 * v, 0.8, 'bandpass', 2600);
+    },
     kiste: (v: number) => {
         sus(300, 0.3, 0.4 * v, 2, 'bandpass', 700);
         [392, 523, 659, 784, 1047].forEach((f, i) =>

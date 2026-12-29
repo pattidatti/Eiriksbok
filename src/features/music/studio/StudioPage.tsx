@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { Button } from '../../../components/ui/Button';
 import { ToolPage } from '../../../components/ui/ToolPage';
 import { useLayout } from '../../../context/LayoutContext';
 import {
@@ -14,6 +15,7 @@ import {
 import { loadPiano } from './instruments';
 import type { Project } from './model';
 import { layoutNow } from './screen';
+import { songFrom, START } from './shareLink';
 import { StartScreen } from './StartScreen';
 import { openProject, saveNow, set, useStudio } from './store';
 
@@ -31,6 +33,7 @@ export default function StudioPage() {
     const project = useStudio((s) => s.project);
     const [projects, setProjects] = useState<Project[]>([]);
     const [problem, setProblem] = useState('');
+    const [gift, setGift] = useState<Project | null>(null);
     const { setHideHeader } = useLayout();
     const open = wanted !== null && project?.id === wanted;
 
@@ -45,6 +48,21 @@ export default function StudioPage() {
     useEffect(() => {
         void loadPiano();
     }, []);
+
+    // En startlåt fra en lærer ligger i selve lenka.
+    const { hash } = useLocation();
+    useEffect(() => {
+        if (!hash.startsWith(START)) return;
+        let current = true;
+        void songFrom(hash).then((song) => {
+            if (!current) return;
+            if (song) setGift(song);
+            else setProblem('Lenka til låta er ødelagt. Be om å få den tilsendt på nytt.');
+        });
+        return () => {
+            current = false;
+        };
+    }, [hash]);
 
     useEffect(() => {
         if (!wanted) {
@@ -94,6 +112,7 @@ export default function StudioPage() {
         await loadSounds(fresh).catch(() => undefined);
         openProject(fresh);
         // På mobil skal eleven se låta først. Klossene åpnes fra rutene.
+        setGift(null);
         if (building) set({ scene: 3, browser: false, panel: roomy() ? 'klosser' : null });
         setParams({ prosjekt: fresh.id });
     };
@@ -116,7 +135,31 @@ export default function StudioPage() {
                     {problem}
                 </p>
             )}
+            {gift && (
+                <section
+                    aria-label="Startlåt"
+                    className="flex flex-col items-start gap-3 rounded-flate bg-himmel p-5 sm:p-6"
+                >
+                    <h2 className="text-seksjon">
+                        Du har fått en låt: {gift.title || 'Uten navn'}
+                    </h2>
+                    {gift.task && (
+                        <p className="max-w-2xl text-lg whitespace-pre-line">{gift.task}</p>
+                    )}
+                    <Button onClick={() => void start(gift)}>Start med denne låta</Button>
+                    <p className="text-under">
+                        Du får din egen kopi. Den lagres på denne maskinen.
+                    </p>
+                </section>
+            )}
             <StartScreen
+                onMission={(mission) =>
+                    void start(mission.start()).then(() =>
+                        set((s) => ({
+                            mission: s.project && { id: mission.id, before: s.project },
+                        }))
+                    )
+                }
                 projects={projects}
                 onStart={(fresh, building) => void start(fresh, building)}
                 onOpen={({ id }) => setParams({ prosjekt: id })}

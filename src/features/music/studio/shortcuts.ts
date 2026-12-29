@@ -1,6 +1,7 @@
 import {
     addScene,
     addTrack,
+    capture,
     copy,
     cut,
     deactivate,
@@ -41,6 +42,7 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Shift + mellomrom', 'Fortsett der du stoppet'],
             ['Home', 'Til starten'],
             ['F9 eller R', 'Ta opp'],
+            ['N', 'Fang det du nettopp spilte eller skrudde på'],
             ['O', 'Metronom'],
             ['Ctrl + L', 'Spill det du har merket, i ring'],
             ['F10 eller Shift + F', 'Tilbake til tidslinja'],
@@ -278,6 +280,7 @@ function plain(e: KeyboardEvent): (() => void) | undefined {
         KeyR: () => void record(),
         F9: () => void record(),
         F10: followTimeline,
+        KeyN: capture,
         KeyO: () => set({ metronome: !get().metronome }),
         KeyS: () => flipTrack(trackId, 'solo'),
         KeyA: () => set({ showCurves: !get().showCurves, view: 'tid' }),
@@ -345,7 +348,7 @@ export function onShortcut(e: KeyboardEvent): void {
         if (change) return run(change);
         if (keyDown(e.code)) return e.preventDefault();
         // Bokstaver som ikke er tangenter, virker som vanlig.
-        if (!['KeyB', 'KeyQ', 'KeyR'].includes(e.code)) return;
+        if (!['KeyB', 'KeyN', 'KeyQ', 'KeyR'].includes(e.code)) return;
     }
     const arrow = arrows(e);
     if (arrow) return run(arrow);

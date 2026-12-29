@@ -131,7 +131,12 @@ export function clipMenu(event: MouseEvent, track: Track, clip: Clip, scene: num
                       : [{ label: 'Slå sammen', keys: 'Ctrl J', run: join }]),
                   { label: 'Spill dette i ring', keys: 'Ctrl L', run: loopSelection },
               ]
-            : []),
+            : [
+                  {
+                      label: 'Hva skjer etterpå?',
+                      run: () => set({ sheet: { id: 'etter', scene, clipId: clip.id } }),
+                  },
+              ]),
         ...(clip.audio
             ? [null, { label: 'Lag instrument av lyden', run: () => clipToInstrument(clip) }]
             : [
@@ -188,11 +193,63 @@ export function emptyMenu(event: MouseEvent, track: Track, at?: number, scene?: 
     ]);
 }
 
+/** Høyreklikk på en del over tidslinja. */
+export function markMenu(event: MouseEvent, index: number, from: number, to: number): void {
+    const { marks = [] } = get().project!;
+    const change = (next: typeof marks) => edit((p) => ({ ...p, marks: next }));
+    show(event, [
+        {
+            label: 'Spill delen i ring',
+            run: () => edit((p) => ({ ...p, loop: { on: true, from, to } })),
+        },
+        {
+            label: 'Gi navn',
+            run: () =>
+                set({
+                    renaming: {
+                        title: 'Navn på delen',
+                        name: marks[index].name,
+                        save: (name) =>
+                            change(marks.map((m, i) => (i === index ? { ...m, name } : m))),
+                    },
+                }),
+        },
+        null,
+        { label: 'Slett navnet', run: () => change(marks.filter((_, i) => i !== index)) },
+    ]);
+}
+
+/** Høyreklikk på taktene: gi en del av låta et navn. */
+export function rulerMenu(event: MouseEvent, at: number): void {
+    show(event, [
+        {
+            label: 'Ny del herfra',
+            run: () =>
+                set({
+                    renaming: {
+                        title: 'Navn på delen',
+                        name: '',
+                        save: (name) =>
+                            name.trim() &&
+                            edit((p) => ({
+                                ...p,
+                                marks: [
+                                    ...(p.marks ?? []).filter((m) => m.at !== at),
+                                    { at, name },
+                                ].sort((a, b) => a.at - b.at),
+                            })),
+                    },
+                }),
+        },
+    ]);
+}
+
 export function sceneMenu(event: MouseEvent, scene: number): void {
     set({ scene });
     show(event, [
         { label: 'Start scenen', keys: 'Shift Enter', run: () => launchScene(scene) },
         { label: 'Gi navn', run: () => renameScene(scene) },
+        { label: 'Hva skjer etterpå?', run: () => set({ sheet: { id: 'etter', scene } }) },
         {
             label: 'Lag kopi av scenen',
             run: () =>
@@ -203,6 +260,13 @@ export function sceneMenu(event: MouseEvent, scene: number): void {
                         p.scenes[scene],
                         ...p.scenes.slice(scene + 1),
                     ],
+                    ...(p.follows && {
+                        follows: [
+                            ...p.follows.slice(0, scene + 1),
+                            p.follows[scene],
+                            ...p.follows.slice(scene + 1),
+                        ],
+                    }),
                     tracks: p.tracks.map((t) => {
                         const slots = [...t.slots];
                         while (slots.length <= scene) slots.push(null);
@@ -220,6 +284,7 @@ export function sceneMenu(event: MouseEvent, scene: number): void {
                 edit((p) => ({
                     ...p,
                     scenes: p.scenes.filter((_, i) => i !== scene),
+                    ...(p.follows && { follows: p.follows.filter((_, i) => i !== scene) }),
                     tracks: p.tracks.map((t) => ({
                         ...t,
                         slots: t.slots.filter((_, i) => i !== scene),

@@ -3,24 +3,24 @@
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { BYRADIUS, LAND, STED, gulv, type Land } from './regler/kart';
+import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import type { Kryp } from './regler/kryp';
 import { lagLeir, leirlonn, leirstorrelse } from './regler/reir';
+import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { gjor, niva } from './regler/spiller';
 import {
     BYGG,
     SKJOTEPRIS,
+    TEIGSIDE,
     besokTeig,
     harHjem,
     hvorforIkke,
-    hvorforIkkeBygge,
     nyTeig,
-    type Bygd,
-    type Byggting,
     type Hvem,
     type Teig,
 } from './regler/teig';
 import { klem } from './regler/tall';
-import { antall, legg, ta, type Tingen } from './regler/ting';
+import { antall, ta, type Tingen } from './regler/ting';
 import {
     jaktVed,
     naermesteSted,
@@ -38,6 +38,7 @@ import {
 } from './regler/verden';
 import type { Sone, Vegg } from './scene/by';
 import { DOGN } from './scene/himmel';
+import { Klossbygg } from './scene/klosser';
 import { Reisende } from './scene/reisende';
 import { Steder } from './scene/steder';
 import { MODEN, Teiger, skiltet } from './scene/teiger';
@@ -48,20 +49,17 @@ import type { Bruk, Spill } from './spill';
 const TEMPO = 2,
     FOLK = 34;
 type Leir = { i: number; av: number };
-export type Bygger = { t: Byggting | 'riv'; r: number };
 
 export class Samfunn {
     readonly w: Verden;
     readonly steder: Steder;
     readonly teiger: Teiger;
+    readonly klosser: Klossbygg;
     readonly reisende: Reisende;
     readonly kart: Kartet;
     leir: Leir | null = null;
     /** Et punkt eleven har satt på kartet, som kompasset peker på. */
     merke: { x: number; z: number } | null = null;
-    bygger: Bygger | null = null;
-    private sted: Bygd | null = null;
-    private grunn = '';
     private s: Spill;
     private vent = 0;
     private samlet = 0;
@@ -75,7 +73,9 @@ export class Samfunn {
         this.w = w;
         this.steder = new Steder(s.ute);
         this.teiger = new Teiger(s.ute);
+        this.klosser = new Klossbygg(s.ute);
         this.reisende = new Reisende(s.ute);
+        s.natur.utenGress = this.paaGulv;
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {
@@ -112,7 +112,8 @@ export class Samfunn {
         const j = s.jeg;
         this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
         this.leirvakt();
-        if (this.bygger) this.visBygging();
+        this.klosser.steg(dt);
+        s.bygging.steg(dt);
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
         this.gaaFram();
@@ -147,6 +148,8 @@ export class Samfunn {
         }
     }
     private fortell(n: Nyhet) {
+        // Nyheter sier ingenting til den som nettopp har kommet.
+        if (!this.s.sp.gjort.teig && !this.s.sp.gjort.hule) return;
         this.s.tavle.si(n.tekst, 'nyhet');
         if (n.slag === 'stengt') lyd('lur', 0.35);
     }
@@ -409,20 +412,78 @@ export class Samfunn {
         Object.assign(g, { kasse, kjent, besok, hvem, pris });
         this.s.tavle.endret();
     }
+    private ryddet = new Map<string, string>();
+    private gulvene = new Map<string, { t: Teig; r: Set<string> }>();
+    /** Ligger det et gulv her? Da skal det ikke vokse gress. */
+    paaGulv = (x: number, z: number) => {
+        for (const { t, r } of this.gulvene.values()) {
+            if (Math.abs(x - t.x) > TEIGSIDE / 2 || Math.abs(z - t.z) > TEIGSIDE / 2) continue;
+            if (r.has(`${Math.floor((x - x0(t)) / RUTE)},${Math.floor((z - z0(t)) / RUTE)}`))
+                return true;
+        }
+        return false;
+    };
     nyteiger() {
         this.vent = 0;
     }
     visTeiger() {
-        const { x, z } = this.s.jeg;
-        if (!this.teiger.vis(this.alleTeiger, x, z)) return false;
-        // Trærne skal ikke vokse inn i husene.
+        const { x, z } = this.s.jeg,
+            { hoyder, natur } = this.s,
+            ting = this.teiger.vis(this.alleTeiger, x, z),
+            hus = this.klosser.vis(
+                this.teiger.naere.filter((t) => Math.hypot(t.x - x, t.z - z) < 340)
+            );
+        if (!ting && !hus) return false;
+        const her = new Set<string>();
         for (const t of this.teiger.naere) {
+            const navn = `teig:${t.x},${t.z}`,
+                l = this.klosser.klosser(t),
+                f = formene(t, l);
+            her.add(navn);
+            hoyder.sett(navn, {
+                flater: f.flater,
+                vegger: [...f.vegger!, ...this.teiger.former(t)],
+            });
+            // Trær og gress skal ikke vokse inn i husene.
+            const n = `${t.klosser ?? ''}|${t.bygg.length}`;
+            if (this.ryddet.get(navn) === n) continue;
+            this.ryddet.set(navn, n);
             const q = skiltet(t);
-            this.s.natur.rydd(q.x, q.z, 1.6);
-            for (const b of t.bygg)
-                this.s.natur.rydd(b.x, b.z, Math.max(BYGG[b.t].l, BYGG[b.t].b) / 2);
+            natur.rydd(q.x, q.z, 1.6);
+            for (const b of t.bygg) natur.rydd(b.x, b.z, Math.max(BYGG[b.t].l, BYGG[b.t].b) / 2);
+            const gulvene = new Set<string>();
+            for (const k of l) {
+                const p = plass(t, k);
+                if (KLOSS[k.t].sort === 'rute') gulvene.add(`${k.i},${k.j}`);
+                natur.rydd(p.x, p.z, 2);
+            }
+            this.gulvene.set(navn, { t, r: gulvene });
+            natur.glemGress(t.x, t.z, TEIGSIDE);
         }
+        for (const n of this.gulvene.keys())
+            if (!her.has(n)) {
+                this.gulvene.delete(n);
+                this.ryddet.delete(n);
+                hoyder.sett(n, null);
+            }
         return true;
+    }
+    /** Hammeren mens du er et annet sted enn hjemme. */
+    vilBygge() {
+        const { s } = this,
+            t = s.sp.teig;
+        if (t) {
+            this.merke = { x: t.x, z: t.z };
+            lyd('klikk');
+            return s.tavle.si('Du bygger hjemme. Følg pila dit.');
+        }
+        if (this.kanSettes) return this.slaNed();
+        lyd('nei');
+        s.tavle.si(this.tips || 'Gå litt lenger ut fra byen først.', 'varsel');
+    }
+    private slaNed() {
+        const en = (l: string[]) => l[Math.floor(Math.random() * l.length)];
+        this.settTeig(en(TEIGNAVN_A) + en(TEIGNAVN_B));
     }
     settTeig(navn: string) {
         const s = this.s,
@@ -459,127 +520,8 @@ export class Samfunn {
         s.tavle.nyttSted(t.navn, 'Her bor du nå');
         this.vent = 0;
         s.lagre?.();
-    }
-    paaTeigen() {
-        const t = this.s.sp.teig,
-            j = this.s.jeg;
-        return !!t && Math.abs(t.x - j.x) < 24 && Math.abs(t.z - j.z) < 24;
-    }
-    /** Har du kiste hjemme, brukes det som ligger der også. */
-    har(t: Tingen) {
-        const sp = this.s.sp;
-        return (
-            antall(sp.sekk, t) +
-            (sp.teig?.bygg.some((b) => b.t === 'kiste') ? antall(sp.bank, t) : 0)
-        );
-    }
-    kanLage(t: Byggting) {
-        const v = BYGG[t],
-            sp = this.s.sp;
-        return (
-            niva(sp, 'snekre') >= v.niva &&
-            (!v.krever || !!sp.gjort[v.krever]) &&
-            v.koster.every(([q, n]) => this.har(q) >= n)
-        );
-    }
-    begynnBygg(t: Bygger['t'] | null) {
-        this.bygger = t && { t, r: this.bygger?.r ?? 0 };
-        this.sted = null;
-        if (!t) {
-            this.teiger.skygge(null);
-            this.teiger.kant(null);
-        } else this.teiger.kant(this.s.sp.teig);
-        this.s.tavle.sett({ bygger: t, vindu: null });
-        this.s.styring.sperret = false;
-        lyd('klikk');
-    }
-    vri() {
-        if (!this.bygger) return;
-        this.bygger.r = (this.bygger.r + Math.PI / 4) % (Math.PI * 2);
-        lyd('klikk');
-    }
-    private visBygging() {
-        const s = this.s,
-            j = s.jeg,
-            t = s.sp.teig,
-            b = this.bygger!;
-        if (!t || Math.max(Math.abs(t.x - j.x), Math.abs(t.z - j.z)) > 30)
-            return this.begynnBygg(null);
-        if (b.t === 'riv') {
-            let d = 3.4;
-            this.sted = null;
-            for (const q of t.bygg) {
-                const a =
-                    Math.hypot(q.x - j.x - Math.sin(j.r) * 1.6, q.z - j.z - Math.cos(j.r) * 1.6) -
-                    Math.max(BYGG[q.t].l, BYGG[q.t].b) / 2;
-                if (a < d) {
-                    d = a;
-                    this.sted = q;
-                }
-            }
-            this.teiger.skygge(this.sted, false);
-            this.grunn = this.sted ? '' : 'Gå bort til det du vil rive.';
-        } else {
-            const v = BYGG[b.t],
-                d = Math.max(v.l, v.b) / 2 + 1.6;
-            // Rutenettet følger teigen, så murer og gjerder møtes.
-            const r = (q: number, o: number) => Math.round((q - o) * 2) / 2 + o;
-            this.sted = {
-                t: b.t,
-                x: r(j.x + Math.sin(j.r) * d, t.x),
-                z: r(j.z + Math.cos(j.r) * d, t.z),
-                r: b.r,
-            };
-            this.grunn = this.kanLage(b.t) ? hvorforIkkeBygge(t, this.sted) : 'Du mangler noe.';
-            this.teiger.skygge(this.sted, !this.grunn);
-        }
-        s.tavle.sett({ tips: this.grunn });
-    }
-    settNed() {
-        const s = this.s,
-            t = s.sp.teig,
-            q = this.sted,
-            b = this.bygger;
-        if (!b || !t || !q || this.grunn)
-            return void (this.grunn && s.tavle.si(this.grunn, 'varsel'), lyd('nei'));
-        const v = BYGG[q.t],
-            y = gulv(q.x, q.z);
-        if (b.t === 'riv') {
-            t.bygg.splice(t.bygg.indexOf(q), 1);
-            for (const [k, n] of v.koster)
-                if (legg(s.sp.sekk, k, n))
-                    s.tavle.si('Sekken er full, så noe gikk tapt.', 'varsel');
-            this.sted = null;
-            lyd('knak');
-        } else {
-            for (const [k, n] of v.koster) {
-                const iSekk = Math.min(n, antall(s.sp.sekk, k));
-                ta(s.sp.sekk, k, iSekk);
-                if (n > iSekk) ta(s.sp.bank, k, n - iSekk);
-            }
-            t.bygg.push({ ...q, tid: this.w.dag });
-            s.natur.rydd(q.x, q.z, Math.max(v.l, v.b) / 2);
-            gjor(s.sp, `bygd:${q.t}`);
-            if (v.benk) gjor(s.sp, 'benkbygd');
-            s.gaXp('snekre', v.xp);
-            lyd('fall');
-            lyd('hugg');
-            // Står det noe der eleven er, skyves eleven ut av seg selv.
-            if (!this.kanLage(q.t)) this.begynnBygg(null);
-        }
-        s.kamera.stot(0.12);
-        s.effekter.sprut(q.x, y + 0.4, q.z, 26, ['#d8c8a8', '#f0d2a0', '#ffffff'], {
-            fart: 5,
-            opp: 4,
-            s: 0.26,
-            spred: Math.max(v.l, v.b) / 2,
-        });
-        this.vent = 0;
-        this.visTeiger();
-        s.nett?.si(['bygg', t.bygg], true);
-        s.nyeVegger();
-        s.tavle.endret();
-        s.lagre?.();
+        // Rett over i byggingen, så eleven ser hva teigen er til.
+        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn('gulv'), 1300);
     }
     settHvem(hvem: Hvem, pris?: number) {
         const t = this.s.sp.teig;
@@ -603,19 +545,15 @@ export class Samfunn {
     vaknested(x: number, z: number) {
         const t = this.s.sp.teig;
         if (!t || !harHjem(t) || Math.hypot(t.x - x, t.z - z) > Math.hypot(x, z)) return null;
-        const h = t.bygg.find((b) => b.t === 'telt' || b.t === 'hytte' || b.t === 'hus')!,
-            d = BYGG[h.t].b / 2 + 1.4;
-        return { x: h.x + Math.sin(h.r) * d, z: h.z + Math.cos(h.r) * d, r: h.r };
+        const h = t.bygg.find((b) => ['seng', 'telt', 'hytte', 'hus'].includes(b.t))!,
+            d = h.t === 'seng' ? 0 : BYGG[h.t].b / 2 + 1.4;
+        return { x: h.x + Math.sin(h.r) * d, z: h.z + Math.cos(h.r) * d, r: h.r, y: h.y };
     }
     /* ---------- det du kan gjøre der du står ---------- */
     bruk(): Bruk {
         const s = this.s,
             j = s.jeg;
-        if (this.bygger)
-            return {
-                tekst: this.bygger.t === 'riv' ? 'Riv' : 'Sett ned',
-                gjor: () => this.settNed(),
-            };
+        if (s.bygging.valgt) return null;
         for (const q of this.teiger.soner) {
             if (q.slag !== 'teig' || Math.hypot(q.x - j.x, q.z - j.z) > q.r) continue;
             const min = q.teig === s.sp.teig;
@@ -641,7 +579,7 @@ export class Samfunn {
                 },
             };
         }
-        if (this.kanSettes) return { tekst: 'Sett teigen din her', gjor: () => s.vindu('sett') };
+        if (this.kanSettes) return { tekst: 'Bo her', gjor: () => this.slaNed() };
         return null;
     }
     tegn() {
@@ -652,6 +590,7 @@ export class Samfunn {
     dispose() {
         this.steder.dispose();
         this.teiger.dispose();
+        this.klosser.dispose();
         this.reisende.dispose();
     }
 }
