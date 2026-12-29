@@ -1,178 +1,313 @@
 // Kroppen til dem du ser på litt avstand, bygd for hånd med så få trekanter som mulig. En maskin som bare slår
-// sammen hjørner, gjør øyne til hvite prikker og sko til spisser. Her er det som gjør en figur til et menneske, med.
+// sammen hjørner, gjør øyne til hvite prikker og sko til spisser. Målene, fargene og de malte ansiktene er de
+// samme som på figurene du står inntil, så ingen skifter utseende når de kommer nærmere.
 
 import * as T from 'three';
-import { ny, type Bygg, type Farge } from './bygg';
-import { hodeform } from './folkdeler';
+import type { Bygg, Farge } from './bygg';
+import type { Figurdel } from './folkdeler';
+import type { Bygning } from './stiler';
+import { samling, type Snitt, type V3 } from './stiler/felles';
+import { GULL, LAER, LAER2, LIN } from './stiler/felles2';
+import * as hogd from './stiler/hogd';
+import * as rank from './stiler/rank';
 
-const LAER = '#7a5136',
-    LAER2 = '#5c3b28',
-    MANSJETT = '#c79a6a',
-    GULL = '#f2c04e',
-    LIN = '#f6e9c8',
-    HUD = '!#ffffff',
-    MORK = '#2c1e22';
-
-/** Et rør med `n` sider. `profil` er [radius, høyde] nedenfra og opp. */
-const ror = (b: Bygg, n: number, f: Farge, ...profil: [number, number][]) =>
-    b.legg(
-        new T.LatheGeometry(
-            profil.map(([r, y]) => new T.Vector2(r, y)),
-            n
-        ),
-        f
-    );
-/** En flat, rund flekk utenpå hodet, som ser litt til siden. */
-const flekk = (b: Bygg, n: number, r: number, f: Farge, x: number, y: number, z: number, h = 1) =>
-    b.legg(new T.CircleGeometry(r, n), f, x, y, z, 0, x * 3.6, 0, [1, h, 1]);
-
-/** `liten` er til dem som er under 60 piksler høye. */
-const DELER = {
-    laar: (liten: boolean) =>
-        liten
-            ? ror(ny(), 4, HUD, [0.07, -0.3], [0.088, 0.04])
-            : ror(ny(), 5, HUD, [0.068, -0.29], [0.092, -0.04], [0.04, 0.07]),
-    legg: (liten: boolean) => {
-        const b = ny();
-        if (liten) {
-            ror(b, 4, LAER, [0.07, -0.26], [0.088, -0.03]);
-            return b.boks(0.135, 0.09, 0.235, LAER2, 0, -0.295, 0.042);
+const EGEN = '!#ffffff',
+    MANSJETT = '#a87a50',
+    HUD = '#d9a47c',
+    HAAR = '#6b4630';
+/** Et rør med `n` sider og lokk på toppen. `flytt` er hvor det står. Snittene går nedenfra og opp. */
+const ror = (b: Bygg, n: number, f: Farge, s: Snitt[], flytt: V3 = [0, 0, 0], lokk = false) => {
+    const p: number[] = [],
+        ix: number[] = [],
+        // Få sider gjør røret tynnere enn det det ligner på.
+        vid = n < 5 ? 1.12 : n < 6 ? 1.05 : 1;
+    for (const [y, rx, rz, z = 0] of s)
+        for (let i = 0; i < n; i++) {
+            const a = ((i + 0.5) / n) * Math.PI * 2;
+            p.push(Math.sin(a) * rx * vid, y, z + Math.cos(a) * rz * vid);
         }
+    for (let j = 0; j < s.length - 1; j++)
+        for (let i = 0; i < n; i++) {
+            const a = j * n + i,
+                c = j * n + ((i + 1) % n);
+            ix.push(a, c, a + n, c, c + n, a + n);
+        }
+    if (lokk) for (let i = 1, q = (s.length - 1) * n; i < n - 1; i++) ix.push(q, q + i, q + i + 1);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    return b.legg(g, f, ...flytt);
+};
+type Deler = Partial<Record<Figurdel, (b: Bygg) => unknown>>;
+/** Øynene er flate flekker utenpå hodet, som ser litt til siden. */
+const oyne =
+    (liten: boolean, x: number, z: number, r: number, h: number, iris: number, farge: string) =>
+    (b: Bygg) => {
+        const flekk = (n: number, bred: number, hoy: number, f: string, x: number, z: number) =>
+            b.legg(new T.CircleGeometry(bred, n), f, x, 0, z, 0, x * 6, 0, [1, hoy / bred, 1]);
+        for (const s of [-1, 1]) {
+            flekk(liten ? 4 : 7, r, h, '#fffaf2', s * x, z);
+            flekk(liten ? 4 : 6, iris, h * 0.95, farge, s * x * 0.94, z + 0.008);
+        }
+    };
+/** Hodet har kanter på de samme stedene i bredden som det ekte, så det malte ansiktet sitter likt. */
+const hode = (b: Bygg, s: Snitt[], n: number, f: string, hals: number, nese: number) => {
+    ror(b, 4, '!#e2d2d2', [
+        [-0.07, hals, hals, -0.012],
+        [0.06, hals, hals, -0.012],
+    ]);
+    ror(b, n, f, n > 6 ? s : [s[0], s[2], s[3], s[5]], [0, 0, 0], true);
+    if (n > 6)
         ror(
             b,
-            5,
-            (_, y) => (y > -0.09 ? MANSJETT : LAER),
-            [0.068, -0.25],
-            [0.086, -0.09],
-            [0.102, -0.07],
-            [0.075, -0.03]
+            4,
+            '!#f6dcd2',
+            [
+                [0.1, 0.014, 0.018, nese],
+                [0.155, 0.006, 0.008, nese - 0.003],
+            ],
+            [0, 0, 0],
+            true
         );
-        return b.legg(
-            new T.SphereGeometry(0.082, 5, 3),
-            (_, y) => (y < -0.31 ? LAER2 : LAER),
-            0,
-            -0.28,
-            0.044,
-            0,
-            0,
-            0,
-            [0.95, 0.8, 1.6]
-        );
-    },
-    overarm: (liten: boolean) =>
-        liten
-            ? ror(ny(), 4, HUD, [0.064, -0.25], [0.08, 0.04])
-            : ror(ny(), 5, HUD, [0.062, -0.25], [0.084, -0.01], [0.03, 0.08]),
-    underarm: (liten: boolean) =>
-        ror(
-            ny(),
-            liten ? 4 : 5,
-            (_, y) => (y < -0.1 ? LAER : HUD),
-            [0.05, -0.212],
-            [0.066, -0.1],
-            [0.055, 0.05]
-        ),
-    haand: (liten: boolean) =>
-        ny().legg(
-            new T.SphereGeometry(0.062, liten ? 4 : 5, liten ? 2 : 3),
-            HUD,
-            0,
-            -0.055,
-            0.012,
-            0,
-            0,
-            0,
-            [0.85, 1.2, 1.1]
-        ),
-    kropp: (liten: boolean) => {
-        const b = ny(),
-            f: Farge = (_, y) => (y < -0.1 ? GULL : y > 0.19 && y < 0.25 ? LAER2 : HUD),
-            oval: [number, number, number] = [1, 1, 0.78];
-        b.legg(
-            new T.LatheGeometry(
-                (liten
-                    ? [
-                          [0.29, -0.14],
-                          [0.205, 0.195],
-                          [0.205, 0.25],
-                          [0.228, 0.47],
-                          [0.07, 0.67],
-                      ]
-                    : [
-                          [0.292, -0.14],
-                          [0.296, -0.095],
-                          [0.262, 0.03],
-                          [0.205, 0.195],
-                          [0.205, 0.25],
-                          [0.23, 0.47],
-                          [0.195, 0.61],
-                          [0.07, 0.67],
-                      ]
-                ).map(([r, y]) => new T.Vector2(r, y)),
-                liten ? 6 : 9
-            ),
-            f,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            oval
-        );
-        // Snøringa i halsen.
-        return liten ? b : b.legg(new T.PlaneGeometry(0.05, 0.14), LIN, 0, 0.53, 0.194, -0.05);
-    },
-    hode: (liten: boolean) => {
-        const b = ny();
-        b.legg(hodeform(liten ? 6 : 9, liten ? 5 : 6), HUD, 0, 0.27, 0);
-        if (liten) return b;
-        ror(b, 5, '!#e9dede', [0.065, -0.06], [0.075, 0.08]);
-        b.legg(new T.OctahedronGeometry(0.036), '!#ffd2c2', 0, 0.226, 0.246);
-        for (const s of [-1, 1]) flekk(b, 5, 0.05, '!#ffcfbf', s * 0.142, 0.19, 0.202, 0.75);
-        // Smilet.
-        return b.legg(new T.PlaneGeometry(0.075, 0.014), '#7d3330', 0, 0.146, 0.246, 0.35);
-    },
-    oyne: (liten: boolean) => {
-        const b = ny();
-        for (const s of [-1, 1]) {
-            if (!liten) flekk(b, 7, 0.05, '#fffaf2', s * 0.099, 0, 0.24, 1.16);
-            flekk(b, liten ? 6 : 7, 0.038, MORK, s * 0.095, 0, 0.249, 1.24);
-            if (!liten) flekk(b, 3, 0.014, '#ffffff', s * 0.093 - 0.013, 0.019, 0.256);
-        }
-        return b;
-    },
-} satisfies Record<string, (liten: boolean) => Bygg>;
-
-/** Hvor lyst det som farges for hver enkelt er, i snitt over hele flaten. */
-const lyshet = (g: T.BufferGeometry) => {
-    const { position: p, color: c, tint: t } = g.attributes;
-    let sum = 0,
-        flate = 0;
-    for (let i = 0; i < p.count; i += 3) {
-        if (t.getX(i) < 0.5) continue;
-        A.fromBufferAttribute(p, i);
-        const f = B.fromBufferAttribute(p, i + 1)
-            .sub(A)
-            .cross(C.fromBufferAttribute(p, i + 2).sub(A))
-            .length();
-        flate += f;
-        for (let q = 0; q < 3; q++)
-            sum += ((c.getX(i + q) + c.getY(i + q) + c.getZ(i + q)) / 9) * f;
-    }
-    return flate ? sum / flate : 0;
 };
-const A = new T.Vector3(),
-    B = new T.Vector3(),
-    C = new T.Vector3();
-/** Delen bygd for hånd, like lys som `ekte`. Null når den ikke finnes her. */
-export const smaadel = (k: string, liten: boolean, ekte: T.BufferGeometry) => {
-    if (!(k in DELER)) return null;
-    const g = DELER[k as keyof typeof DELER](liten).geo(k === 'oyne' ? 0 : 0.12),
-        m = lyshet(ekte) / (lyshet(g) || 1),
-        { color: c, tint: t } = g.attributes;
-    if (m)
-        for (let i = 0; i < c.count; i++)
-            if (t.getX(i) > 0.5) c.setXYZ(i, c.getX(i) * m, c.getY(i) * m, c.getZ(i) * m);
-    return g;
+/** Beltet er et felt i kroppen, ikke en egen ring. */
+const belte = (f: string) => (_: number, y: number) =>
+    y > 0.1 && y < 0.17 ? LAER2 : y < -0.17 ? f : EGEN;
+
+/** `liten` er til dem som er under 60 piksler høye. */
+const HOGD = (liten: boolean): Deler => {
+    const n = liten ? 4 : 5,
+        K = hogd.KROPP;
+    return {
+        laar: (b) =>
+            ror(b, n, EGEN, [
+                [-0.42, 0.068, 0.072],
+                [0.05, 0.09, 0.095],
+            ]),
+        legg: (b) => {
+            if (liten)
+                ror(b, n, LAER, [
+                    [-0.4, 0.064, 0.068],
+                    [-0.05, 0.09, 0.096],
+                ]);
+            else
+                ror(b, n, (_, y) => (y < -0.16 ? LAER : y < -0.07 ? MANSJETT : EGEN), [
+                    [-0.4, 0.064, 0.068],
+                    [-0.16, 0.094, 0.1, -0.008],
+                    [-0.07, 0.092, 0.098, -0.008],
+                    [0.03, 0.066, 0.07],
+                ]);
+            ror(
+                b,
+                n,
+                LAER2,
+                [
+                    [-0.45, 0.07, 0.14, 0.055],
+                    [-0.35, 0.062, 0.08, 0.005],
+                ],
+                [0, 0, 0],
+                true
+            );
+        },
+        overarm: (b) =>
+            ror(
+                b,
+                n,
+                EGEN,
+                [
+                    [-0.29, 0.054, 0.056],
+                    [0.03, 0.082, 0.086],
+                    ...(liten ? [] : [[0.075, 0.045, 0.05] as Snitt]),
+                ],
+                [0, 0, 0],
+                true
+            ),
+        underarm: (b) =>
+            ror(b, n, (_, y) => (y < -0.1 ? LAER : EGEN), [
+                [-0.255, 0.05, 0.054],
+                [-0.1, 0.066, 0.07],
+                [0.04, 0.056, 0.058],
+            ]),
+        haand: (b) =>
+            ror(b, 4, EGEN, [
+                [-0.125, 0.018, 0.034, 0.018],
+                [-0.05, 0.036, 0.054, 0.012],
+                [0, 0.03, 0.036],
+            ]),
+        kropp: (b) =>
+            liten
+                ? ror(b, 6, belte(EGEN), [
+                      K[0],
+                      [0.1, 0.192, 0.148],
+                      [0.17, 0.19, 0.144],
+                      K[3],
+                      K[5],
+                  ])
+                : ror(b, 8, belte(GULL), [
+                      K[0],
+                      [-0.17, 0.264, 0.204],
+                      K[1],
+                      [0.1, 0.194, 0.15],
+                      [0.17, 0.192, 0.148],
+                      K[3],
+                      K[4],
+                      K[5],
+                  ]),
+        hode: (b) => hode(b, hogd.HODE, liten ? 6 : 10, EGEN, 0.06, 0.137),
+        oyne: oyne(liten, 0.056, 0.138, 0.028, 0.02, 0.0155, '#33506b'),
+        fjern: (b) => {
+            for (const s of [-1, 1]) {
+                const ned: Snitt[] = [
+                        [0, 0.08, 0.12, 0.02],
+                        [0.66, 0.09, 0.09],
+                    ],
+                    arm: Snitt[] = [
+                        [0.72, 0.05, 0.06],
+                        [1.36, 0.08, 0.08],
+                    ];
+                ror(b, 3, '#4d3a30', ned, [s * 0.1, 0, 0]);
+                ror(b, 3, '!#ececec', arm, [s * 0.26, 0, 0]);
+            }
+            ror(b, 5, EGEN, [K[0], K[2], K[3], K[5]], [0, 0.8, 0]);
+            fjernhode(b, hogd.HODE, 1.41, 0.03);
+        },
+    };
+};
+const fjernhode = (b: Bygg, H: Snitt[], y: number, ut: number) => {
+    ror(b, 5, HUD, [H[0], H[2], H[4]], [0, y, 0]);
+    const [h, rx, rz, z = 0] = H[3];
+    ror(
+        b,
+        5,
+        HAAR,
+        [
+            [h - 0.03, rx + ut, rz, z - 0.03],
+            [h + 0.08, rx + ut, rz + ut, z - 0.01],
+            [H[5][0] + 0.04, H[5][1], H[5][2], z],
+        ],
+        [0, y, 0],
+        true
+    );
+};
+const RANK = (liten: boolean): Deler => {
+    const n = liten ? 4 : 5,
+        K = rank.KROPP;
+    return {
+        laar: (b) =>
+            ror(b, 4, EGEN, [
+                [-0.5, 0.042, 0.046],
+                [0.04, 0.066, 0.07],
+            ]),
+        legg: (b) => {
+            ror(b, 4, (_, y) => (y > -0.265 ? EGEN : LAER2), [
+                [-0.47, 0.034, 0.038],
+                [-0.265, 0.047, 0.053, -0.006],
+                ...(liten ? [] : [[0.03, 0.042, 0.046] as Snitt]),
+            ]);
+            ror(
+                b,
+                4,
+                LAER2,
+                [
+                    [-0.51, 0.044, 0.115, 0.055],
+                    [-0.42, 0.038, 0.045, 0.005],
+                ],
+                [0, 0, 0],
+                true
+            );
+        },
+        overarm: (b) =>
+            ror(
+                b,
+                n,
+                EGEN,
+                [
+                    [-0.35, 0.034, 0.036],
+                    [0.03, 0.055, 0.058],
+                ],
+                [0, 0, 0],
+                true
+            ),
+        underarm: (b) =>
+            ror(b, n, (_, y) => (y < -0.28 ? GULL : EGEN), [
+                [-0.312, 0.072, 0.088, -0.02],
+                [-0.275, 0.068, 0.082, -0.018],
+                [0.03, 0.034, 0.036],
+            ]),
+        haand: (b) =>
+            ror(b, 4, EGEN, [
+                [-0.13, 0.012, 0.02, 0.014],
+                [-0.03, 0.026, 0.04, 0.005],
+            ]),
+        skjort: (b) => {
+            const s: Snitt[] = [
+                [-0.67, 0.282, 0.257],
+                [-0.62, 0.268, 0.243],
+                [-0.2, 0.175, 0.15],
+                [0.04, 0.13, 0.108],
+            ];
+            ror(b, liten ? 6 : 10, (_, y) => (y < -0.62 ? GULL : EGEN), s);
+        },
+        kropp: (b) => {
+            ror(b, liten ? 6 : 10, belte(EGEN), [
+                K[0],
+                [0.1, 0.13, 0.108],
+                [0.15, 0.13, 0.107],
+                K[2],
+                K[3],
+            ]);
+            // Skjerfet som skjuler haka.
+            ror(b, liten ? 6 : 8, LIN, [
+                [0.48, 0.13, 0.11],
+                [0.56, 0.135, 0.122],
+                [0.65, 0.095, 0.09],
+            ]);
+        },
+        hode: (b) => hode(b, rank.HODE, liten ? 6 : 10, '!#fffefe', 0.038, 0.111),
+        oyne: oyne(liten, 0.043, 0.1125, 0.02, 0.013, 0.011, '#4a3a34'),
+        fjern: (b) => {
+            ror(b, 4, '#4d3a30', [
+                [0, 0.1, 0.12],
+                [0.4, 0.08, 0.08],
+            ]);
+            ror(b, 6, EGEN, [
+                [0.32, 0.275, 0.25],
+                [0.78, 0.175, 0.15],
+                [1.1, 0.12, 0.1],
+                [1.34, 0.16, 0.112],
+                [1.53, 0.07, 0.065],
+            ]);
+            const arm: Snitt[] = [
+                [0.7, 0.06, 0.08],
+                [1.45, 0.045, 0.05],
+            ];
+            for (const s of [-1, 1]) ror(b, 3, '!#ececec', arm, [s * 0.2, 0, 0]);
+            fjernhode(b, rank.HODE, 1.6, 0.022);
+        },
+    };
+};
+const FLATT = 0,
+    MYKT = 0.9,
+    LAGET = [false, true].map((liten) => ({
+        hogd: samling(HOGD(liten), FLATT),
+        rank: samling(RANK(liten), MYKT),
+    }));
+/** Delen bygd for hånd. Null når den ikke finnes her. */
+export const smaadel = (bygning: Bygning, k: Figurdel, liten: boolean) => LAGET[+liten][bygning](k);
+
+/** Håret slik det blir under en hatt: alt som stikker opp, er trykket flatt. */
+export const trykt = (g: T.BufferGeometry, [sx, sy, sz]: V3) => {
+    const ut = g.clone(),
+        p = ut.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i) / sx,
+            y = p.getY(i) / sy - 0.29,
+            z = p.getZ(i) / sz + 0.01,
+            l = Math.hypot(x, y, z),
+            // Bak sitter hatten lenger ned enn foran.
+            m = l > 0.288 && y > 0.05 + z * 0.22 ? 0.288 / l : 1;
+        p.setXYZ(i, x * m * sx, (0.29 + y * m) * sy, (z * m - 0.01) * sz);
+    }
+    return ut;
 };

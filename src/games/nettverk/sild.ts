@@ -1,16 +1,14 @@
-// Reglene i reisen gjennom Hansaen. Eleven setter opp produksjonen selv. Byene og de fem
-// kapitlene er beskrevet i sildDeler.ts.
-// Fagregelen i del 1: silda kommer til Øresund bare om høsten, og fersk sild råtner fort. Skal den kunne
+// Reglene for handelen i Kjøpmannen. Eleven setter opp produksjonen selv, og bygger veier mellom byene.
+// Fagregelen i starten: silda kommer til Øresund bare om høsten, og fersk sild råtner fort. Skal den kunne
 // selges, må salt og tønner ligge klare i Skanør FØR silda kommer. Da kan folk spise fisk hele året.
-// Ingenting kan tapes. Eleven løser oppdrag i sitt eget tempo.
+// Ingenting kan tapes for godt. Byene, hendelsene og de andre handelshusene står i verden/.
+import { AARSLENGDE } from './verden/kalender';
 import type { Verkslag, VerkSt } from './verden/storby';
-import { type Hendelse, type Vei } from './felles';
+import type { Hendelse, Sjokart, Vei } from './felles';
 import type { Verdensstat } from './verden/tilstand';
 import {
     type Bestilling,
     type Folket,
-    kanLeveres,
-    kanSkrive,
     MAKS_BEST,
     nesteBrev,
     nyttFolk,
@@ -18,22 +16,7 @@ import {
     type Person,
     VENNER,
 } from './folk';
-import {
-    BYER,
-    type Bragd,
-    type Bydata,
-    type Del,
-    DELER,
-    FARVANN,
-    type Farvann,
-    FREMMEDE,
-    INNLAND,
-    ISBYER,
-    KONGEN,
-    LANDEVEIER,
-    varer,
-    VESTPAA,
-} from './sildDeler';
+import { type Bydata, type Farvann, type Rammer, varer } from './oppstart';
 
 export type SildVare =
     | 'ved'
@@ -145,7 +128,6 @@ export type Byggslag =
     | 'glassverk'
     | 'papirmolle'
     | 'kontor'
-    | 'verft'
     | 'katedral'
     | 'raadhus'
     | 'boder'
@@ -164,8 +146,6 @@ interface Bygg {
     sesong?: [number, number];
     /** Kan ikke utvides. */
     fast?: true;
-    /** Hvor mange av hver vare som går med hver gang. Vanligvis én. */
-    mengde?: number;
 }
 export const BYGG: Record<Byggslag, Bygg> = {
     hogst: {
@@ -424,17 +404,6 @@ export const BYGG: Record<Byggslag, Bygg> = {
         tekst: 'Her bor og arbeider hansakjøpmennene. De har fått egne rettigheter av kongen eller byen.',
         fast: true,
     },
-    verft: {
-        navn: 'Skipsverft',
-        pris: 800,
-        inn: ['ved', 'klede'],
-        ut: null,
-        antall: 0,
-        tid: 12,
-        mengde: 3,
-        tekst: 'Bygger kogger til den felles flåten. De trenger planker til skroget og klede til seilet.',
-        fast: true,
-    },
     katedral: {
         navn: 'Katedral',
         pris: 2500,
@@ -478,7 +447,7 @@ export const BYGG: Record<Byggslag, Bygg> = {
 
 export const TALL = {
     /** Ett år, i sekunder. */
-    aar: 84,
+    aar: AARSLENGDE,
     plass: 12,
     lagerhus: 16,
     /** Så lenge en tønne fersk sild holder seg på land, i snitt. */
@@ -490,41 +459,26 @@ export const TALL = {
     /** Så mye fortere et bygg arbeider for hvert trinn, og så mye mer folk betaler i en by med rådhus. */
     trinn: 0.8,
     raadhus: 1.25,
-    /** Dagen på året da Stockholm begynner å spare korn til vinteren. */
-    sparer: 0.6,
     /** Så mye mer folk betaler i en by der eleven har en venn. */
     venn: 1.1,
-    /** Så stor del av salget fremmede byer tar i toll, vanligvis og i dyre år. */
-    toll: [0.5, 0.75],
     /** Det eleven får for hvert sted han eller hun finner på kartet. */
     funn: 15,
     /** Så mye må være solgt i en by før hansaen får ha kontor der. */
     kontor: 25,
     /** Farten skipene holder i høststormene. */
     storm: 0.6,
-    /** Kongen i del 4. Makta går fra 100 til 0. */
-    konge: {
-        kogger: 10,
-        /** Sekunder en kogge klarer seg på ett korn. */
-        mat: 13,
-        /** Så mye makt hver kogge tar fra kongen hvert sekund, og så mye han får igjen. */
-        press: 0.15,
-        vekst: [0.15, 0.28],
-        /** Over dette tar kongens skip varer i Øresund. */
-        sundet: 50,
-    },
-    /** Sjørøverne i del 5. */
+    /** Sjørøverne på havet. */
     rovere: {
-        /** Så mange skip ligger det i hvert farvann. */
+        /** Høyst så mange skip ligger det i et farvann. */
         skip: 6,
-        /** Sekunder til de får et nytt skip, vanligvis og i et uvanlig år. */
-        nytt: [36, 24],
+        /** Sekunder til de får et nytt skip. */
+        nytt: 36,
         /** Sekunder de holder seg unna etter et ran, og etter en kamp. */
         ro: 7,
         gjem: 14,
         /** Lønna for hvert skip vaktene jager bort. */
         lonn: 150,
-        /** Prisen for et vaktskip i del 1. Den stiger som alt annet. */
+        /** Prisen for et vaktskip i starten. Den stiger som alt annet. */
         vakt: 60,
         fart: 45,
     },
@@ -538,21 +492,10 @@ export interface Farkost {
     d: number;
     kai: number;
     last: Partial<Record<SildVare, number>>;
-    /** Har kongen vært om bord på denne turen? */
+    /** Har sjørøvere eller tollere vært om bord på denne turen? */
     tatt?: boolean;
 }
-export interface Kongen {
-    makt: number;
-    kogger: number;
-    /** Hvor mye av neste korn som er spist. */
-    spist: number;
-    sulten: boolean;
-    /** I år: sekunder flåten sultet, og varer kongen tok. */
-    sultet: number;
-    tok: number;
-    fred: boolean;
-}
-/** Sjørøverne i del 5, og hvordan det går i hvert farvann. */
+/** Sjørøverne, og hvordan det går i hvert farvann. */
 export interface Rovere {
     /** Skip igjen, sekunder til neste skip kommer, og sekunder de holder seg i ro etter et ran og en kamp. */
     skip: Record<string, number>;
@@ -610,20 +553,9 @@ export interface BySt {
     /** De store byggverkene, i byene som har slike (verden/storby.ts). */
     verk?: Partial<Record<Verkslag, VerkSt>>;
 }
-export interface Sesong {
-    laget: number;
-    raatnet: number;
-    /** Sekunder et bygg sto stille fordi varen manglet, eller en by var tom for den. */
-    mangel: Partial<Record<string, number>>;
-}
 /** Alt som må lagres. Ren JSON, så spillet kan fortsette en annen dag. */
 export interface Tilstand {
     v: 3;
-    /** Kapittelet, fra 0, og tida da det begynte. */
-    kap: number;
-    kapTid: number;
-    /** Stjernene for kapitlene som er ferdige. */
-    stjerner: number[];
     startet: boolean;
     tid: number;
     mark: number;
@@ -636,35 +568,23 @@ export interface Tilstand {
     solgt: Record<SildVare, number>;
     iAar: Partial<Record<SildVare, number>>;
     bestAar: Partial<Record<SildVare, number>>;
-    /** Korn solgt i Stockholm mens havet er stengt. */
-    vinter: number;
-    bestVinter: number;
-    /** Notater fra sesongen, til rapporten etterpå. */
-    sesong: Sesong;
-    raatnet: number;
     /** Toll betalt i hver by i år. */
     toll: Record<string, number>;
-    /** Ekstramålene eleven har nådd. */
-    bragder: string[];
-    kongen: Kongen;
     /** Sekunder siden noe ble solgt, og hvor mange lån eleven har fått. */
     tomt: number;
     laan: number;
-    /** Handelen i hver by da kapittelet begynte. */
-    handelFor: Record<string, number>;
     folk: Folket;
     rovere: Rovere;
     /** Stedene eleven har funnet på kartet (funn.ts). */
     funn: string[];
-    /** Bare i den åpne verdenen (verden/verden.ts). */
+    /** Alt det andre om verdenen (verden/verden.ts). */
     verden?: Verdensstat;
 }
 
 const landveier = new Map<string, Vei>();
 /** Veien over land: nesten rett, med en liten sving. */
-function landvei(del: Del, a: string, b: string, bue: number): Vei {
-    const kart = del.kart;
-    const k = `${del.id}|${a}|${b}`;
+function landvei(kart: Sjokart, a: string, b: string, bue: number): Vei {
+    const k = `${a}|${b}`;
     const v = landveier.get(k);
     if (v) return v;
     const [p, q] = a < b ? [kart.by(a), kart.by(b)] : [kart.by(b), kart.by(a)];
@@ -689,15 +609,6 @@ function landvei(del: Del, a: string, b: string, bue: number): Vei {
 }
 
 const tomt = () => Object.fromEntries(SILDVARER.map((v) => [v, 0])) as Record<SildVare, number>;
-const nyKonge = (): Kongen => ({
-    makt: 100,
-    kogger: 0,
-    spist: 0,
-    sulten: false,
-    sultet: 0,
-    tok: 0,
-    fred: false,
-});
 const nyeRovere = (): Rovere => ({
     skip: {},
     ny: {},
@@ -708,7 +619,6 @@ const nyeRovere = (): Rovere => ({
     fredTil: 0,
     gratis: 0,
 });
-export const nySesong = (): Sesong => ({ laget: 0, raatnet: 0, mangel: {} });
 const mellom = (d: number, [a, b]: [number, number]) => (a < b ? d >= a && d < b : d >= a || d < b);
 
 export const nyBy = (id: string, data: Bydata): BySt => ({
@@ -724,9 +634,6 @@ export const nyBy = (id: string, data: Bydata): BySt => ({
 
 export const nyTilstand = (): Tilstand => ({
     v: 3,
-    kap: 0,
-    kapTid: 0,
-    stjerner: [],
     startet: false,
     tid: 0,
     mark: 200,
@@ -738,28 +645,19 @@ export const nyTilstand = (): Tilstand => ({
     solgt: tomt(),
     iAar: {},
     bestAar: {},
-    vinter: 0,
-    bestVinter: 0,
-    sesong: nySesong(),
-    raatnet: 0,
     toll: {},
-    bragder: [],
-    kongen: nyKonge(),
     tomt: 0,
     laan: 0,
-    handelFor: {},
     folk: nyttFolk(),
     rovere: nyeRovere(),
     funn: [],
 });
 
-/** Lønna for en bestilling, i forhold til det varene koster, kapittel for kapittel. */
-const BESTLONN = [1.2, 1.6, 2.2, 3, 3.6];
-
 /** Varer folk gjerne kjøper, men som også trengs i et verksted. Folk nøyer seg med litt mindre, så noe kommer fram. */
 const SPARES: SildVare[] = ['klede', 'pels', 'solv', 'kobber', 'lin', 'redskap'];
 
-export class Sild {
+/** Handelen. Det som er særegent for verdenen, spørres det om her og svares det på i verden/verden.ts. */
+export abstract class Sild {
     s: Tilstand;
     hendelser: Hendelse[] = [];
 
@@ -770,7 +668,7 @@ export class Sild {
         this.hendelser = [];
     }
 
-    /** Reiser som ble lagret før folkene, sjørøverne og de nye varene kom med. */
+    /** Verdener som ble lagret før alle varene kom med. */
     private fyllUt() {
         const s = this.s;
         s.folk ??= nyttFolk();
@@ -784,56 +682,43 @@ export class Sild {
         s.solgt = { ...tomt(), ...s.solgt };
     }
 
-    // Reisen og den åpne verdenen (verden/verden.ts) deler reglene. Det som skiller dem, spørres det om her.
+    /** Kartet, isen, farten og oppdragene. */
+    abstract get rammer(): Rammer;
     /** Alle byene som finnes, også de eleven ikke har sett ennå. */
-    get alleByer(): Record<string, Bydata> {
-        return BYER;
-    }
+    abstract get alleByer(): Record<string, Bydata>;
     bydata(by: string): Bydata {
         return this.alleByer[by];
     }
-    /** Hvor mye landeveien buer, og kapittelet den åpner i. */
-    protected landevei(a: string, b: string): [number, number] | undefined {
-        return LANDEVEIER[a < b ? `${a}|${b}` : `${b}|${a}`];
-    }
+    /** Hvor mye landeveien mellom to byer buer. Uten svar går det ingen vei der. */
+    protected abstract landevei(a: string, b: string): number | undefined;
     /** Byer uten havn. */
-    innland(by: string): boolean {
-        return by === INNLAND;
-    }
+    abstract innland(by: string): boolean;
     /** Byer der havet fryser om vinteren. */
-    protected isby(by: string) {
-        return ISBYER.includes(by);
-    }
-    /** Farvannene der det kan ligge sjørøvere, og om de er med i spillet nå. */
-    get farvannene(): Farvann[] {
-        return FARVANN;
-    }
-    protected get harRovere() {
-        return this.del.id === 'pels';
-    }
+    protected abstract isby(by: string): boolean;
+    /** Farvannene der det kan ligge sjørøvere, og om de er der nå. */
+    abstract get farvannene(): Farvann[];
+    protected abstract get harRovere(): boolean;
     /** Kan personen skrive til eleven nå? */
-    kjenner(p: Person) {
-        return !p.verden && this.naadd(...p.fra);
-    }
+    abstract kjenner(p: Person): boolean;
     /** Hvor godt en bestilling betales, og hvor mye mer folk ber om enn i starten. */
-    get bestilling() {
-        return { lonn: BESTLONN[this.s.kap], mer: this.s.kap };
-    }
+    abstract get bestilling(): { lonn: number; mer: number };
+    /** Stormer det på havet? Da går skipene saktere. */
+    abstract get storm(): boolean;
+    /** Det neste som skjer i året, til linja øverst. */
+    abstract get neste(): { tekst: string; sek: number };
+    /** Beskjedene når årstidene skifter. */
+    protected abstract sesongen(host: boolean, stengt: boolean): void;
+    /** Noen kan stanse skipet underveis. */
+    protected abstract stopp(r: Rute, f: Farkost): void;
     /** Det folk betaler for varen, før venner, rådhus og toll. */
-    markedspris(_by: string, m: { vare: SildVare; pris: number }) {
-        return m.pris;
-    }
+    abstract markedspris(by: string, m: { vare: SildVare; pris: number }): number;
 
-    /** Kapittelet eleven er i. */
-    get del(): Del {
-        return DELER[this.s.kap];
-    }
     get kart() {
-        return this.del.kart;
+        return this.rammer.kart;
     }
-    /** Er vi kommet til dette kapittelet og oppdraget? */
-    protected naadd(kap: number, oppdrag: number) {
-        return this.s.kap > kap || (this.s.kap === kap && this.s.oppdrag >= oppdrag);
+    /** Er vi kommet til dette oppdraget? */
+    protected naadd(oppdrag: number) {
+        return this.s.oppdrag >= oppdrag;
     }
     private lagesNaa = { k: '', v: new Set<SildVare>() };
     /**
@@ -841,13 +726,12 @@ export class Sild {
      * gjelder alt bygget trenger. Ingen i spillet skal be om noe som ikke kan lages ennå.
      */
     kanLages(v: SildVare) {
-        const k = `${this.s.kap}|${this.s.oppdrag}|${this.krigen}|${this.byer.length}`;
+        const k = `${this.s.oppdrag}|${this.byer.length}`;
         if (this.lagesNaa.k === k) return this.lagesNaa.v.has(v);
         const kan = new Set<SildVare>();
         const bygg = this.byer
-            .filter((b) => !this.lukket(b.id))
             .flatMap((b) => this.bydata(b.id).bygg)
-            .filter(([, kap, oppdrag]) => this.naadd(kap, oppdrag))
+            .filter(([, oppdrag]) => this.naadd(oppdrag))
             .map(([slag]) => BYGG[slag]);
         for (let n = -1; n < kan.size;) {
             n = kan.size;
@@ -858,59 +742,20 @@ export class Sild {
     }
     /** Er bygget åpnet i denne byen? */
     protected aapnet(by: string, slag: Byggslag) {
-        return this.bydata(by).bygg.some(
-            ([x, kap, oppdrag]) => x === slag && this.naadd(kap, oppdrag)
-        );
+        return this.bydata(by).bygg.some(([x, oppdrag]) => x === slag && this.naadd(oppdrag));
     }
     /** Sekunder på klokka til eleven. Tida går roligere når det er mye å holde styr på. */
     sek(t: number) {
-        return Math.round(t / this.del.tempo);
+        return Math.round(t / this.rammer.tempo);
     }
     /** Byene dukker opp på kartet når eleven er kommet langt nok. */
     protected nyeByer() {
         for (const [id, b] of Object.entries(this.alleByer))
-            if (!this.s.byer[id] && this.naadd(...b.fra)) {
+            if (!this.s.byer[id] && this.naadd(b.fra)) {
                 this.s.byer[id] = nyBy(id, b);
                 this.si('ny-by', { by: id });
             }
     }
-    /** Handelen i byen siden dette kapittelet begynte. */
-    nyHandel(by: string) {
-        return by in this.s.byer ? this.handel(by) - (this.s.handelFor[by] ?? 0) : 0;
-    }
-    /** Årene kapittelet har vart, regnet fra 1. */
-    get kapAar() {
-        return Math.floor((this.s.tid - this.s.kapTid) / TALL.aar) + 1;
-    }
-    get sisteDel() {
-        return this.s.kap === DELER.length - 1;
-    }
-    /** Videre til neste kapittel. Alt eleven har bygd, blir med. */
-    nesteKapittel() {
-        const s = this.s;
-        if (!this.ferdig || this.sisteDel) return false;
-        const lengder = s.ruter.map((r) => this.vei(r.slag, r.a, r.b).lengde);
-        s.kap++;
-        s.oppdrag = 0;
-        s.kapTid = s.tid;
-        s.iAar = {};
-        s.bestAar = {};
-        s.vinter = s.bestVinter = 0;
-        s.sesong = nySesong();
-        s.handelFor = Object.fromEntries(this.byer.map((b) => [b.id, this.handel(b.id)]));
-        // Kartet er tegnet på nytt, så skipene flyttes like langt ut på den nye veien
-        s.ruter.forEach((r, i) => {
-            const k = this.vei(r.slag, r.a, r.b).lengde / lengder[i];
-            for (const f of r.farkoster) f.d *= k;
-        });
-        this.nyeByer();
-        // Tar kongen byen, faller bestillingen derfra bort
-        s.folk.best = s.folk.best.filter((b) => kanLeveres(this, b) && this.kanLages(b.vare));
-        if (s.folk.brev && !kanSkrive(this, s.folk.brev)) s.folk.brev = null;
-        if (this.del.id === 'konge') this.si('kongen');
-        return true;
-    }
-
     get byer() {
         return Object.values(this.s.byer);
     }
@@ -929,29 +774,12 @@ export class Sild {
     get host() {
         return this.iSesong('fiske');
     }
-    /** Hvert tredje år er uvanlig: mye sild i del 1, lang vinter i del 2. */
-    uvanlig(aar: number) {
-        return aar >= 2 && aar % 3 === 2;
-    }
-    /** Når isen går. En lang vinter varer lenger utpå våren. */
-    get vinteren(): [number, number] | null {
-        const is = this.del.is;
-        return is && [is[0], is[1] + (this.uvanlig(this.aar) ? 0.09 : 0)];
+    /** Når havet i øst er stengt. */
+    get vinteren() {
+        return this.rammer.is;
     }
     get stengt() {
         return !!this.vinteren && mellom(this.dag, this.vinteren);
-    }
-    /** Høststormene på Nordsjøen. Da går skipene saktere. */
-    get storm() {
-        return !!this.del.storm && mellom(this.dag, this.del.storm);
-    }
-    /** Byen kongen holder stengt til det blir fred. */
-    lukket(by: string) {
-        return this.krigen && by === KONGEN.by;
-    }
-    /** Er striden med kongen i gang? */
-    get krigen() {
-        return this.del.id === 'konge' && !this.s.kongen.fred;
     }
     /** Er sjørøverne kommet, og er det noen igjen av dem? */
     get roverne() {
@@ -960,10 +788,6 @@ export class Sild {
     /** Lar sjørøverne skipene være fordi eleven har betalt? */
     get betalt() {
         return this.s.tid < this.s.rovere.fredTil;
-    }
-    /** Farvannene sjørøverne er jaget bort fra. */
-    get frie() {
-        return Object.values(this.s.rovere.skip).filter((n) => !n).length;
     }
     /** Farvannene denne sjøveien går gjennom, og hvor langt ute på veien de ligger. */
     farvann(slag: Veislag, a: string, b: string): { id: string; d: number }[] {
@@ -983,10 +807,7 @@ export class Sild {
     vaktpris() {
         const r = this.s.rovere;
         if (r.gratis) return 0;
-        // Et verft i en av byene bygger dem billigere
-        const verft = this.byer.some((b) => this.antall(b.id, 'verft'));
-        const k = verft ? 0.6 : 1;
-        return Math.round((TALL.rovere.vakt * this.del.dyrere * k) / 10) * 10;
+        return Math.round((TALL.rovere.vakt * this.rammer.dyrere) / 10) * 10;
     }
     kjopVakt(id: number): boolean {
         const r = this.s.ruter.find((x) => x.id === id);
@@ -1009,66 +830,15 @@ export class Sild {
     frosset(r: Rute) {
         return r.slag === 'sjo' && this.stengt && (this.isby(r.a) || this.isby(r.b));
     }
-    /** Stopper kongen skipene i Øresund? */
-    get sundetStengt() {
-        return this.krigen && this.s.kongen.makt >= TALL.konge.sundet;
-    }
-    /** Ekstramålene fra alle kapitlene til nå. */
-    get bragder(): Bragd[] {
-        return DELER.slice(0, this.s.kap + 1).flatMap((d) => d.bragder);
-    }
-    /** Ekstramålene som er nådd eller går an å nå nå. */
-    get bragderNaa() {
-        return this.bragder.filter((b) => this.s.bragder.includes(b.id) || (b.kan?.(this) ?? true));
-    }
     /** Hvor stor del av salget byen tar i toll. */
-    toll(by: string) {
-        if (!FREMMEDE.includes(by) || this.antall(by, 'kontor')) return 0;
-        return TALL.toll[this.uvanlig(this.aar) ? 1 : 0];
-    }
+    abstract toll(by: string): number;
     /** Alt som er solgt i byen til nå. */
     handel(by: string) {
         return Object.values(this.s.byer[by]?.solgt ?? {}).reduce((n, x) => n + x, 0);
     }
-    /** Det neste som skjer i året, til linja øverst. */
-    get neste(): { tekst: string; sek: number } {
-        const til = (d: number) => ((d - this.dag + 1) % 1) * TALL.aar;
-        const v = this.vinteren;
-        if (this.del.id === 'konge') {
-            const [a, b] = BYGG.korngard.sesong!;
-            return this.iSesong('korngard')
-                ? { tekst: 'Kornet er høstet om', sek: til(b) }
-                : { tekst: 'Kornet er modent om', sek: til(a) };
-        }
-        if (this.del.storm) {
-            const [a, b] = BYGG.korngard.sesong!;
-            const [c, d] = this.del.storm;
-            if (this.storm) return { tekst: 'Stormen gir seg om', sek: til(d) };
-            if (this.dag >= d || this.dag < a) return { tekst: 'Kornet er modent om', sek: til(a) };
-            if (this.dag < b) return { tekst: 'Kornet er høstet om', sek: til(b) };
-            return { tekst: 'Stormene kommer om', sek: til(c) };
-        }
-        // Silda er ikke noe å vente på før Skanør er på kartet
-        if (!v && !('skanor' in this.s.byer)) return { tekst: 'Nytt år om', sek: til(0) };
-        if (!v) {
-            const [a, b] = BYGG.fiske.sesong!;
-            return this.host
-                ? { tekst: 'Silda drar om', sek: til(b) }
-                : { tekst: 'Silda kommer om', sek: til(a) };
-        }
-        const [a, b] = BYGG.korngard.sesong!;
-        if (this.stengt) return { tekst: 'Havet åpner om', sek: til(v[1]) };
-        if (this.dag < a) return { tekst: 'Kornet er modent om', sek: til(a) };
-        if (this.dag < b) return { tekst: 'Kornet er høstet om', sek: til(b) };
-        return { tekst: 'Havet stenger om', sek: til(v[0]) };
-    }
     solgtI(by: string, v: SildVare) {
         return this.s.byer[by]?.solgt[v] ?? 0;
     }
-    get ferdig() {
-        return this.s.oppdrag >= this.del.oppdrag.length;
-    }
-
     si(type: string, h: Partial<Hendelse> = {}) {
         this.hendelser.push({ type, ...h });
     }
@@ -1096,22 +866,20 @@ export class Sild {
 
     /** Det som kan bygges i byen. Med `plass`: på akkurat den tomta. */
     kanBygge(by: string, _plass?: number): Byggslag[] {
-        if (this.lukket(by)) return [];
         return this.bydata(by)
-            .bygg.filter(([b, kap, oppdrag]) => {
-                if (!this.naadd(kap, oppdrag)) return false;
+            .bygg.filter(([b, oppdrag]) => {
+                if (!this.naadd(oppdrag)) return false;
                 if (!BYGG[b].inn.every((v) => this.kanLages(v))) return false;
                 if (!BYGG[b].fast && b !== 'katedral') return true;
                 // Av disse holder det med én
                 if (this.antall(by, b)) return false;
-                if (b === 'verft') return this.krigen || this.del.id === 'pels';
                 return b !== 'kontor' || this.handel(by) >= TALL.kontor;
             })
             .map(([b]) => b);
     }
     /** Det et bygg koster nå. Prisene stiger etter hvert som byene blir rikere. */
     byggpris(slag: Byggslag) {
-        const k = BYGG[slag].fast || slag === 'katedral' ? 1 : this.del.dyrere;
+        const k = BYGG[slag].fast || slag === 'katedral' ? 1 : this.rammer.dyrere;
         return Math.round((BYGG[slag].pris * k) / 5) * 5;
     }
     /** Hvor mye som gjenstår å selge før byen kan få kontor. Null når det ikke gjelder. */
@@ -1169,18 +937,16 @@ export class Sild {
 
     vei(slag: Veislag, a: string, b: string): Vei {
         return slag === 'land'
-            ? landvei(this.del, a, b, this.landevei(a, b)?.[0] ?? 0)
+            ? landvei(this.kart, a, b, this.landevei(a, b) ?? 0)
             : this.kart.vei(a, b);
     }
 
     /** Hvilke veier som går an mellom to byer, og hva de koster. Første farkost er med. */
     veivalg(a: string, b: string): { slag: Veislag; pris: number; lengde: number }[] {
-        if (a === b || !this.s.byer[a] || !this.s.byer[b] || this.lukket(a) || this.lukket(b))
-            return [];
+        if (a === b || !this.s.byer[a] || !this.s.byer[b]) return [];
         const ut: { slag: Veislag; pris: number; lengde: number }[] = [];
-        const k = this.del.dyrere;
-        const land = this.landevei(a, b);
-        if (land && this.s.kap >= land[1]) {
+        const k = this.rammer.dyrere;
+        if (this.landevei(a, b) !== undefined) {
             const l = this.vei('land', a, b).lengde;
             ut.push({ slag: 'land', pris: Math.round(((30 + l * 0.15) * k) / 5) * 5, lengde: l });
         }
@@ -1217,14 +983,14 @@ export class Sild {
         if (r) r.stopp = r.stopp.includes(v) ? r.stopp.filter((x) => x !== v) : [...r.stopp, v];
     }
 
-    /** Hvor mye én farkost tar. Senere i reisen er de større og roligere. */
+    /** Hvor mye én farkost tar. */
     lasterom(slag: Veislag) {
-        return Math.round(TALL[slag === 'land' ? 'vogn' : 'skip'].last * this.del.last);
+        return Math.round(TALL[slag === 'land' ? 'vogn' : 'skip'].last * this.rammer.last);
     }
     protected fart(slag: Veislag) {
         return slag === 'land'
-            ? TALL.vogn.fart * this.del.vognfart
-            : TALL.skip.fart * this.del.skipfart;
+            ? TALL.vogn.fart * this.rammer.vognfart
+            : TALL.skip.fart * this.rammer.skipfart;
     }
     /** Sekunder en tur tar for eleven. */
     turtid(slag: Veislag, lengde: number) {
@@ -1233,7 +999,8 @@ export class Sild {
 
     farkostpris(r: Rute) {
         return (
-            Math.round((TALL[r.slag === 'land' ? 'vogn' : 'skip'].pris * this.del.dyrere) / 5) * 5
+            Math.round((TALL[r.slag === 'land' ? 'vogn' : 'skip'].pris * this.rammer.dyrere) / 5) *
+            5
         );
     }
 
@@ -1256,19 +1023,6 @@ export class Sild {
         return true;
     }
 
-    /** Om høsten legger folk i Stockholm korn på lager til vinteren. Det skjer av seg selv. */
-    sparer(by: string) {
-        const is = this.del.is;
-        return (
-            by === 'stockholm' && !!is && this.naadd(1, 2) && mellom(this.dag, [TALL.sparer, is[0]])
-        );
-    }
-    /** Holdes varen av til vinteren akkurat nå? Når lageret er fullt, går resten til folk. */
-    holdes(by: string, v: SildVare) {
-        const korn = this.s.byer[by].lager.korn;
-        return v === 'korn' && this.sparer(by) && korn < this.plass(by) - 1;
-    }
-
     // --- Byene vokser -----------------------------------------------------------
 
     /** Det folk trenger for at byen skal kunne vokse, og hvor mye de har fått. */
@@ -1281,7 +1035,7 @@ export class Sild {
             maal: behov[v]!,
         }));
     }
-    /** Det av behovene eleven kan gjøre noe med nå. Resten kommer senere i reisen. */
+    /** Det av behovene eleven kan gjøre noe med nå. Resten kommer senere. */
     behovNaa(by: string) {
         return this.behov(by).filter((x) => x.antall >= x.maal || this.kanLages(x.vare));
     }
@@ -1297,7 +1051,7 @@ export class Sild {
     voks(by: string): boolean {
         const b = this.s.byer[by];
         const pris = this.vokspris(by);
-        if (this.lukket(by) || !this.klar(by) || this.s.mark < pris) return false;
+        if (!this.klar(by) || this.s.mark < pris) return false;
         this.s.mark -= pris;
         b.nivaa++;
         b.spist = {};
@@ -1312,11 +1066,8 @@ export class Sild {
     protected savner(by: string, v: SildVare) {
         const b = this.s.byer[by];
         const best = this.s.folk.best.find((x) => x.vare === v && person(x.hvem).by === by);
-        const venter = this.del.oppdrag[this.s.oppdrag]?.venter;
-        const kjoper = venter?.vare === v && this.bydata(by).marked.some((m) => m.vare === v);
         return Math.max(
             best ? best.maal - best.naa : 0,
-            kjoper ? venter.antall - this.solgtI(by, v) : 0,
             (this.bydata(by).vokser[b.nivaa]?.[v] ?? 0) - (b.spist[v] ?? 0)
         );
     }
@@ -1385,10 +1136,8 @@ export class Sild {
     }
     /** En bestilling er levert. */
     protected holdtLofte() {}
-    /** Fristen er ute. Sant når bestillingen faller bort. I reisen er det nok at tillegget blir borte. */
-    protected forSent(_b: Bestilling) {
-        return false;
-    }
+    /** Fristen er ute. Sant når bestillingen faller bort. */
+    protected abstract forSent(b: Bestilling): boolean;
     protected folkene(dt: number) {
         const f = this.s.folk;
         for (const b of [...f.best]) {
@@ -1418,11 +1167,10 @@ export class Sild {
     /** Kommer det et nytt brev? Spørres en gang i sekundet. */
     protected posten() {
         const f = this.s.folk;
-        // Isen er borte, eller krigen er over: da er spørsmålet ikke noe å svare på
+        // Isen eller sjørøverne er borte: da er spørsmålet ikke noe å svare på
         if (f.brev?.valg && !this.leser && person(f.brev.hvem).valg!.naar?.(this) === false)
             f.brev = null;
-        if (!this.naadd(0, 3) || f.brev || f.best.length >= MAKS_BEST || this.s.tid < f.neste)
-            return;
+        if (!this.naadd(3) || f.brev || f.best.length >= MAKS_BEST || this.s.tid < f.neste) return;
         if (!f.neste) return void (f.neste = this.s.tid + 6);
         f.brev = nesteBrev(this);
         if (f.brev) this.si('brev', { by: person(f.brev.hvem).by, tekst: f.brev.hvem });
@@ -1442,17 +1190,16 @@ export class Sild {
             if (!this.s.ruter.length && !this.byer.some((b) => b.tomter.some(Boolean))) return;
             this.s.startet = true;
         }
-        const [aar, dag, host, stengt] = [this.aar, this.dag, this.host, this.stengt];
-        const korn = this.iSesong('korngard');
+        const [aar, host, stengt] = [this.aar, this.host, this.stengt];
         this.s.tid += dt;
-        this.sesongen(dag, host, stengt, korn);
+        this.sesongen(host, stengt);
         if (this.aar !== aar) {
             for (const v of SILDVARER)
                 this.s.bestAar[v] = Math.max(this.s.bestAar[v] ?? 0, this.s.iAar[v] ?? 0);
             this.s.iAar = {};
             this.si('aar');
-            if (this.del.id === 'konge') this.krigsrapport();
-            else if (!this.roverrapport()) this.tollrapport();
+            this.s.rovere.tok = 0;
+            this.tollrapport();
             this.nyttAar();
             this.s.toll = {};
         }
@@ -1461,15 +1208,12 @@ export class Sild {
             this.posten();
         }
         for (const b of this.byer) {
-            // I en by kongen har tatt, står alt stille
-            if (this.lukket(b.id)) continue;
             for (const [i, t] of b.tomter.entries()) if (t) this.arbeid(b, t, i, dt);
             this.selg(b, dt);
             this.raatne(b, dt);
         }
         this.folkene(dt);
         for (const r of this.s.ruter) for (const f of r.farkoster) this.kjor(r, f, dt);
-        if (this.krigen) this.krig(dt);
         if (this.harRovere) this.sjorovere(dt);
         // Ingen skal sitte fast uten penger: går alt i stå, låner byrådet ut litt
         this.s.tomt += dt;
@@ -1479,63 +1223,22 @@ export class Sild {
             this.s.mark += 60;
             this.si('laan', { tall: 60 });
         }
-        const o = this.del.oppdrag[this.s.oppdrag];
+        const o = this.rammer.oppdrag[this.s.oppdrag];
         if (o && o.naa(this) >= o.maal) {
             this.s.oppdrag++;
             this.s.mark += o.lonn;
-            if (this.ferdig) this.s.stjerner[this.s.kap] = this.stjerner;
             this.si('oppdrag', { tekst: o.tittel, tall: o.lonn });
             this.nyeByer();
         }
-        for (const x of this.bragder)
-            if (!this.s.bragder.includes(x.id) && x.naa(this)) {
-                this.s.bragder.push(x.id);
-                this.si('bragd', { tekst: x.tittel });
-            }
     }
 
     /** Kalles når året er omme. */
     protected nyttAar() {}
 
-    /** Flåten spiser korn, og kongen mister makt så lenge den er mett. */
-    private krig(dt: number) {
-        const k = this.s.kongen;
-        const t = TALL.konge;
-        if (k.fred || !k.kogger) return;
-        const lager = this.s.byer[KONGEN.havn].lager;
-        k.spist += (k.kogger * dt) / t.mat;
-        const sulten = k.sulten;
-        if (k.spist >= 1) {
-            if (lager.korn >= 1) {
-                lager.korn--;
-                k.spist--;
-                k.sulten = false;
-            } else {
-                k.spist = 1;
-                k.sulten = true;
-            }
-        }
-        if (k.sulten) k.sultet += dt;
-        if (k.sulten !== sulten) this.si(k.sulten ? 'sulten' : 'mett');
-        const stengt = this.sundetStengt;
-        const vekst = t.vekst[this.uvanlig(this.aar) ? 1 : 0];
-        k.makt = Math.min(100, k.makt + (vekst - (k.sulten ? 0 : k.kogger * t.press)) * dt);
-        if (stengt && !this.sundetStengt) this.si('sundet');
-        if (k.makt > 0) return;
-        k.makt = 0;
-        k.fred = true;
-        this.si('fred');
-    }
-
-    /** Sjørøverne kommer når eleven har fått tak i pels, og vaktskipene jager dem bort igjen. */
+    /** Sjørøverne får nye skip, og vaktskipene jager dem bort igjen. */
     private sjorovere(dt: number) {
         const v = this.s.rovere;
         const t = TALL.rovere;
-        if (!Object.keys(v.skip).length) {
-            if (this.s.oppdrag < 1) return;
-            this.roverneKommer();
-            return;
-        }
         for (const { id } of this.farvannene) {
             v.ro[id] = Math.max(0, v.ro[id] - dt);
             v.gjem[id] = Math.max(0, v.gjem[id] - dt);
@@ -1543,7 +1246,7 @@ export class Sild {
             if (!v.skip[id] || v.skip[id] >= t.skip) continue;
             v.ny[id] -= dt;
             if (v.ny[id] > 0) continue;
-            v.ny[id] = t.nytt[this.uvanlig(this.aar) ? 1 : 0];
+            v.ny[id] = t.nytt;
             v.skip[id]++;
         }
         for (const r of this.s.ruter) {
@@ -1560,11 +1263,11 @@ export class Sild {
         }
     }
     /** Sjørøverne legger seg i farvannene. */
-    protected roverneKommer(antall: (id: string) => number = () => TALL.rovere.skip) {
+    protected roverneKommer(antall: (id: string) => number) {
         const v = this.s.rovere;
         for (const w of this.farvannene) {
             v.skip[w.id] = antall(w.id);
-            v.ny[w.id] = TALL.rovere.nytt[0];
+            v.ny[w.id] = TALL.rovere.nytt;
             v.ro[w.id] = TALL.rovere.ro;
             v.gjem[w.id] = 0;
         }
@@ -1577,7 +1280,7 @@ export class Sild {
         v.skip[id]--;
         v.jaget++;
         v.ro[id] = v.gjem[id] = TALL.rovere.gjem;
-        v.ny[id] = TALL.rovere.nytt[this.uvanlig(this.aar) ? 1 : 0];
+        v.ny[id] = TALL.rovere.nytt;
         this.s.mark += TALL.rovere.lonn;
         this.si('jaget', { tekst: id, skip: r.id, tall: TALL.rovere.lonn });
         if (v.skip[id]) return;
@@ -1609,37 +1312,6 @@ export class Sild {
         }
         return n;
     }
-    protected roverrapport() {
-        const v = this.s.rovere;
-        const { tok } = v;
-        v.tok = 0;
-        if (this.del.id !== 'pels' || !this.roverne || this.kapAar < 2) return false;
-        if (!tok) {
-            this.si('rapport', { tekst: 'Sjørøverne tok ingenting fra deg i fjor. Godt seilt!' });
-            return true;
-        }
-        const uten = this.s.ruter.filter((r) => !r.vakt && this.farlig(r).length).length;
-        this.si('rapport', {
-            tekst: `Sjørøverne tok ${tok} varer fra skipene dine i fjor. ${uten === 1 ? 'Én vei' : `${uten} veier`} i øst mangler vaktskip.`,
-        });
-        return true;
-    }
-
-    private krigsrapport() {
-        const k = this.s.kongen;
-        if (!k.fred && (k.tok || k.sultet > 3)) {
-            const tok = k.tok ? `Kongen tok ${k.tok} varer fra skipene dine i fjor.` : '';
-            const sult =
-                k.sultet > 3
-                    ? `Flåten manglet korn i ${this.sek(k.sultet)} sekunder. Send mer korn til Stralsund.`
-                    : k.kogger
-                      ? 'Flåten hadde mat hele året.'
-                      : 'En felles flåte kan stoppe ham.';
-            this.si('rapport', { tekst: `${tok} ${sult}`.trim() });
-        }
-        k.tok = k.sultet = 0;
-    }
-
     protected tollrapport() {
         const [verst] = Object.entries(this.s.toll).sort((a, b) => b[1] - a[1]);
         if (!verst) return;
@@ -1658,126 +1330,33 @@ export class Sild {
         });
     }
 
-    /** Skiftene i året: beskjeder, spådommer og rapporten når sesongen er over. */
-    protected sesongen(dag: number, host: boolean, stengt: boolean, korn: boolean) {
-        const s = this.s;
-        const forbi = (d: number) => dag < d && this.dag >= d;
-        if (this.del.id === 'oster' && s.oppdrag >= 2 && forbi(TALL.sparer)) this.si('sparer');
-        if (this.del.id === 'konge') {
-            if (forbi(0.08) && this.uvanlig(this.aar) && s.kongen.kogger && !s.kongen.fred)
-                this.si('spaadom');
-            if (this.iSesong('korngard') && !korn) this.si('kornet');
-            return;
-        }
-        if (this.del.storm) {
-            if (forbi(0.08) && this.uvanlig(this.aar)) this.si('spaadom');
-            if (this.iSesong('korngard') && !korn) this.si('kornet');
-            if (forbi(this.del.storm[0])) this.si('storm');
-            if (this.stengt && !stengt) this.si('stenger');
-            return;
-        }
-        if (!this.del.is) {
-            if (!('skanor' in s.byer)) return;
-            if (forbi(0.08) && this.uvanlig(this.aar)) this.si('spaadom');
-            if (this.host === host) return;
-            if (this.host) {
-                s.sesong = nySesong();
-                this.si('silda-kommer');
-            } else {
-                this.si('silda-drar');
-                if (this.antall('skanor', 'fiske'))
-                    this.si('rapport', { tekst: this.sildrapport() });
-            }
-            return;
-        }
-        if (forbi(0.5) && this.uvanlig(this.aar + 1)) this.si('spaadom');
-        if (this.iSesong('korngard') && !korn) this.si('kornet');
-        if (this.stengt === stengt) return;
-        if (this.stengt) {
-            s.sesong = nySesong();
-            s.vinter = 0;
-            this.si('stenger');
-        } else {
-            s.bestVinter = Math.max(s.bestVinter, s.vinter);
-            this.si('aapner');
-            if (s.byer.stockholm.solgt.korn) this.si('rapport', { tekst: this.vinterrapport() });
-        }
-    }
-
-    private sildrapport() {
-        const { laget, raatnet, mangel } = this.s.sesong;
-        const verst = (['salt', 'tonner', 'sild'] as const)
-            .map((v) => ({ v, t: mangel[v] ?? 0 }))
-            .sort((a, b) => b.t - a.t)[0];
-        const start = `Du saltet ${laget} tønner sild, og ${raatnet} sild råtnet.`;
-        if (!this.antall('skanor', 'salteri'))
-            return `${start} Et salteri i Skanør kan redde mer av silda.`;
-        if (verst.t < 4) return `${start} Alt gikk rundt. Godt planlagt!`;
-        if (verst.v === 'sild')
-            return `${start} Salteriet kunne tatt mer. Bygg eller utvid fiskebuene.`;
-        return `${start} Salteriet sto stille i ${this.sek(verst.t)} sekunder fordi det manglet ${VARENAVN[verst.v]}.`;
-    }
-
-    private vinterrapport() {
-        const tom = this.s.sesong.mangel.stockholm ?? 0;
-        const start = `Du solgte ${this.s.vinter} korn i Stockholm mens havet var stengt.`;
-        if (tom < 4) return `${start} Byen hadde mat hele vinteren!`;
-        const raad =
-            this.antall('stockholm', 'lager') || !this.kanBygge('stockholm').includes('lager')
-                ? 'Send mer korn dit før havet stenger.'
-                : 'Et lagerhus i Stockholm hjelper.';
-        return `${start} Så var det tomt i ${this.sek(tom)} sekunder. ${raad}`;
-    }
-
     private arbeid(b: BySt, t: ByggSt, plass: number, dt: number) {
         const v = BYGG[t.slag];
-        const verft = t.slag === 'verft';
-        const kongen = this.s.kongen;
-        if (!v.ut && !verft) return;
-        const mengde = v.mengde ?? 1;
+        if (!v.ut) return;
         if (this.iSesong(t.slag))
             t.flid =
                 (t.flid ?? 0) + ((t.del === null ? 0 : 1) - (t.flid ?? 0)) * Math.min(1, dt / 15);
         if (t.del === null) {
-            t.mangler = v.inn.filter((x) => b.lager[x] < mengde);
-            const fullt = v.ut
-                ? b.lager[v.ut] >= this.plass(b.id)
-                : kongen.fred || kongen.kogger >= TALL.konge.kogger;
-            if (verft && fullt) t.mangler = [];
-            const holdes = v.inn.some((x) => this.holdes(b.id, x));
-            if (holdes) t.mangler = t.mangler.filter((x) => x !== 'korn');
-            if (holdes || t.mangler.length || fullt || !this.iSesong(t.slag)) {
+            t.mangler = v.inn.filter((x) => b.lager[x] < 1);
+            const fullt = b.lager[v.ut] >= this.plass(b.id);
+            if (t.mangler.length || fullt || !this.iSesong(t.slag)) {
                 t.stille += dt;
-                const m = this.s.sesong.mangel;
-                if (t.slag === 'salteri' && this.host && t.mangler.length) {
-                    // Bare den varen det virkelig står på: mangler silda også, er det den
-                    const v = t.mangler.find((x) => x === 'sild') ?? t.mangler[0];
-                    m[v] = (m[v] ?? 0) + dt;
-                }
                 return;
             }
-            for (const x of v.inn) b.lager[x] -= mengde;
+            for (const x of v.inn) b.lager[x]--;
             t.del = 0;
             t.stille = 0;
         }
         t.del += (dt / v.tid) * (1 + (t.trinn - 1) * TALL.trinn) * this.fangst(t.slag, b.id, plass);
         if (t.del < 1) return;
         t.del = null;
-        if (!v.ut) {
-            kongen.kogger++;
-            this.si('kogge', { by: b.id, tall: plass });
-            return;
-        }
         this.legg(b.id, v.ut, v.antall);
         this.s.laget[v.ut] += v.antall;
-        if (v.ut === 'saltsild') this.s.sesong.laget++;
         this.si('laget', { by: b.id, vare: v.ut, tall: plass });
     }
 
-    /** I et godt sildeår biter silda mye bedre. */
-    protected fangst(slag: Byggslag, _by: string, _plass: number): number {
-        return slag === 'fiske' && this.uvanlig(this.aar) ? 1.6 : 1;
-    }
+    /** Hvor godt arbeidet går her og nå, i forhold til vanlig. */
+    protected abstract fangst(slag: Byggslag, by: string, plass: number): number;
 
     /** Det du sitter igjen med: mer når byen har rådhus eller en venn, mindre når den tar toll. */
     pris(by: string, pris: number) {
@@ -1786,10 +1365,8 @@ export class Sild {
         return full - Math.round(full * this.toll(by));
     }
 
-    /** Får folk kjøpe varen? I den åpne verdenen kan eleven holde den tilbake. */
-    protected selges(_by: string, _v: SildVare) {
-        return true;
-    }
+    /** Får folk kjøpe varen? Eleven kan holde den tilbake. */
+    protected abstract selges(by: string, v: SildVare): boolean;
     /** Hvor ofte folk kjøper. En by som har vokst, kjøper oftere. */
     protected kjopelyst(b: BySt) {
         return 1 + b.nivaa * 0.35;
@@ -1798,16 +1375,10 @@ export class Sild {
     protected selg(b: BySt, dt: number) {
         const lyst = this.kjopelyst(b);
         this.bydata(b.id).marked.forEach((m, i) => {
-            if (m.kap > this.s.kap) return;
             b.marked[i] -= dt * lyst;
             if (b.marked[i] > 0) return;
-            if (m.vare === 'korn' && b.id === 'stockholm' && this.stengt && b.lager.korn < 1) {
-                const t = this.s.sesong.mangel;
-                t[b.id] = (t[b.id] ?? 0) + dt;
-            }
-            if (this.holdes(b.id, m.vare) || !this.selges(b.id, m.vare))
-                return void (b.marked[i] = 0);
-            // Litt salt holdes av til videre handel, og klede til verftet og jegerne
+            if (!this.selges(b.id, m.vare)) return void (b.marked[i] = 0);
+            // Litt salt holdes av til videre handel, og klede til verkstedene
             const klede = m.vare === 'klede' && this.verksted(b.id, 'klede');
             const spares = klede || this.gjerne.has(`${b.id}|${m.vare}`);
             if (b.lager[m.vare] < (spares ? 5 : m.vare === 'salt' ? 3 : 1))
@@ -1827,7 +1398,6 @@ export class Sild {
         this.s.solgt[vare]++;
         this.si('solgt', { by: b.id, vare: vare, tall: pris });
         b.solgt[vare] = (b.solgt[vare] ?? 0) + 1;
-        if (vare === 'korn' && b.id === 'stockholm' && this.stengt) this.s.vinter++;
         this.s.iAar[vare] = (this.s.iAar[vare] ?? 0) + 1;
         const behov = this.bydata(b.id).vokser[b.nivaa];
         if (!behov?.[vare] || this.klar(b.id)) return;
@@ -1841,27 +1411,17 @@ export class Sild {
         if (b.raatt < 1) return;
         b.raatt -= 1;
         b.lager.sild--;
-        this.s.raatnet++;
-        this.s.sesong.raatnet++;
         this.si('raatnet', { by: b.id });
     }
 
     // --- Farkostene finner selv ut hva de skal ta med -----------------------------
 
     protected verksted(by: string, v: SildVare) {
-        // Verftet bruker bare klede og ved mens krigen varer
-        return this.s.byer[by].tomter.some(
-            (t) => t && BYGG[t.slag].inn.includes(v) && (t.slag !== 'verft' || this.krigen)
-        );
+        return this.s.byer[by].tomter.some((t) => t && BYGG[t.slag].inn.includes(v));
     }
     /** Har byen bruk for varen selv? */
     bruker(by: string, v: SildVare) {
-        const flaate = this.krigen && by === KONGEN.havn && this.s.oppdrag > 0;
-        if (v === 'korn' && flaate) return true;
-        return (
-            this.bydata(by).marked.some((m) => m.vare === v && m.kap <= this.s.kap) ||
-            this.verksted(by, v)
-        );
+        return this.bydata(by).marked.some((m) => m.vare === v) || this.verksted(by, v);
     }
 
     /** Antall strekk fra `by` til nærmeste by som bruker varen, uten å reise innom `uten`. */
@@ -1950,7 +1510,7 @@ export class Sild {
         const til = this.strekk(b, v, a);
         if (til === Infinity || ledig < 1) return 0;
         if (this.bruker(a, v)) {
-            if (v === 'sild' || (v === 'korn' && this.sparer(a))) return 0;
+            if (v === 'sild') return 0;
             // Verkstedene går foran torget: salt til silda er mer verdt enn salt til suppa
             if (this.verksted(b, v) && !this.verksted(a, v))
                 return Math.max(0, Math.min(her - 2, ledig));
@@ -1964,28 +1524,10 @@ export class Sild {
         return Math.min(her, ledig);
     }
 
-    /** Kongens skip tar halve lasten når skipene skal gjennom Øresund. */
-    protected stopp(r: Rute, f: Farkost) {
-        if (f.tatt || r.slag !== 'sjo' || !this.sundetStengt) return;
-        if (
-            VESTPAA.includes(f.fra) === VESTPAA.includes(f.til) ||
-            f.d < this.sundpunkt(f.fra, f.til)
-        )
-            return;
-        f.tatt = true;
-        const n = this.halver(f);
-        if (!n) return;
-        this.s.kongen.tok += n;
-        this.si('tatt', { tall: n, skip: f.id });
-    }
-    /** Hvor langt ute på ruta skipet er når det passerer kongens borg. */
-    private sundpunkt(a: string, b: string) {
-        return this.naermest(a, b, this.kart.by(KONGEN.by)).d;
-    }
     private punkter = new Map<string, { d: number; naer: number }>();
     /** Stedet på sjøveien som ligger nærmest punktet: hvor langt ute det er, og hvor nær. */
     protected naermest(a: string, b: string, s: { id: string; x: number; y: number }) {
-        const k = `${this.del.id}|${a}|${b}|${s.id}`;
+        const k = `${a}|${b}|${s.id}`;
         const funnet = this.punkter.get(k);
         if (funnet) return funnet;
         const v = this.kart.vei(a, b);
@@ -2001,8 +1543,8 @@ export class Sild {
     protected kjor(r: Rute, f: Farkost, dt: number) {
         const t = TALL[r.slag === 'land' ? 'vogn' : 'skip'];
         if (f.kai > 0) {
-            // Om vinteren blir skipene i øst liggende i havn, og ingen får seile til en by kongen har tatt
-            if (this.frosset(r) || this.lukket(r.a) || this.lukket(r.b)) return;
+            // Om vinteren blir skipene i øst liggende i havn
+            if (this.frosset(r)) return;
             f.kai -= dt;
             if (f.kai > 0) return;
             const til = f.fra === r.a ? r.b : r.a;
@@ -2045,8 +1587,6 @@ export class Sild {
                 // Halvparten av den ferske silda er råtten når skipet kommer fram
                 const tapt = Math.ceil(x / 2);
                 x -= tapt;
-                this.s.raatnet += tapt;
-                this.s.sesong.raatnet += tapt;
                 this.si('raatnet', { by: f.fra, tall: tapt });
             }
             this.legg(f.fra, v, x);
@@ -2062,10 +1602,4 @@ export class Sild {
     }
     /** En farkost er kommet fram til en by. */
     protected framme(_r: Rute, _by: string) {}
-
-    /** Stjernene for kapittelet slik det går nå. */
-    get stjerner() {
-        const [tre, to] = this.del.stjerner;
-        return this.kapAar <= tre ? 3 : this.kapAar <= to ? 2 : 1;
-    }
 }

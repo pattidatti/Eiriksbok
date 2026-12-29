@@ -61,7 +61,16 @@ export const skyggeoppslag = (niva: number, arket: string) => `
  }
  ${
      arket
-         ? `float kaskMykt(int l, vec3 q, float v) {
+         ? `#ifdef LETTSKYGGE
+ // Blader og strå er små og ligger lag på lag. Fire oppslag uten prikker holder, som på Vanlig (lettelys.ts).
+ float kaskMykt(int l, vec3 q, float v) {
+  float side = float(textureSize(kaskT, 0).x), z = q.z - kaskI[l].x * 2.4 / kaskI[l].z;
+  vec2 p = kaskArk(l, q.xy), f = fract(p * side + .5), v1 = 2. - f, v2 = 1. + f; p -= f / side;
+  vec2 a = p + (1. / v1 - 1.) / side, b = p + (1. + f / v2) / side;
+  return (v1.x * v1.y * texture(kaskT, vec3(a, z)) + v2.x * v1.y * texture(kaskT, vec3(b.x, a.y, z)) + v1.x * v2.y * texture(kaskT, vec3(a.x, b.y, z)) + v2.x * v2.y * texture(kaskT, vec3(b, z))) / 9.;
+ }
+ #else
+ float kaskMykt(int l, vec3 q, float v) {
   vec4 inf = kaskI[l]; float minst = .035 + inf.x * 1.15, rad = minst, kant = inf.x * 1.6 / inf.z;
   ${
       niva > 2
@@ -80,6 +89,7 @@ export const skyggeoppslag = (niva: number, arket: string) => `
   for (int i = 0; i < ${niva > 2 ? 14 : 9}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${niva > 2 ? '14.' : '9.'}, v) * rad * inf.w), q.z - kant * (1. + rad * 1.5)));
   return s / ${niva > 2 ? '14.' : '9.'};
  }
+ #endif
  float solSkygge = 1.;
  float skyggeFra(vec3 verden, vec3 n) {
   float v = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831853;
@@ -157,53 +167,6 @@ export const kobleBaklys = (s: Skyggelegger, styrke: number) => {
  }
  #endif`
     );
-};
-
-/**
- * Fin struktur i det som er bygd av enkle former. Fargen forteller hva det er: brunt er tre med årer,
- * grått er stein med korn og sprekker, resten får bare litt ujevn maling. Lyset følger strukturen.
- */
-export const kobleStruktur = (s: Skyggelegger, styrke = 1) => {
-    s.vertexShader =
-        'varying vec3 vLok; varying vec3 vLokN;\n' +
-        s.vertexShader.replace(
-            '#include <begin_vertex>',
-            `#include <begin_vertex>
- vLokN = normal; vLok = position;
- #ifdef USE_INSTANCING
- vLok *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
- #endif`
-        );
-    s.fragmentShader =
-        'varying vec3 vLok; varying vec3 vLokN; float ujFin = 0.;\n' +
-        s.fragmentShader
-            .replace(
-                '#include <color_fragment>',
-                `#include <color_fragment>
- float finN = smoothstep(46., 7., length(vSyn)) * ${styrke.toFixed(2)};
- if (finN > .01) {
-  vec3 lx = dFdx(vLok), ly = dFdy(vLok), ln = abs(vLokN); vec2 lu, ux, uy;
-  if (ln.y > max(ln.x, ln.z)) { lu = vLok.xz; ux = lx.xz; uy = ly.xz; } else if (ln.x > ln.z) { lu = vLok.zy; ux = lx.zy; uy = ly.zy; } else { lu = vLok.xy; ux = lx.xy; uy = ly.xy; }
-  float hoyF = max(vColor.r, max(vColor.g, vColor.b)), lavF = min(vColor.r, min(vColor.g, vColor.b)), mett = (hoyF - lavF) / (hoyF + .001);
-  float tre = smoothstep(.3, .5, mett) * step(vColor.b, vColor.g) * step(vColor.g, vColor.r) * smoothstep(.42, .26, vColor.g), stein = smoothstep(.34, .16, mett);
-  vec4 f1 = textureGrad(stoyT, lu * .55, ux * .55, uy * .55), f2 = textureGrad(stoyT, lu * 1.7 + .31, ux * 1.7, uy * 1.7);
-  vec2 aa = vec2(2.6, .17); vec4 aar = textureGrad(stoyT, lu * aa + (f1.rg - .5) * vec2(.12, 0.), ux * aa, uy * aa);
-  // Årer i treverk, mørke der de ligger dypt.
-  float ar = aar.r * .62 + aar.g * .38, spr = smoothstep(.13, .02, f1.b) * smoothstep(.45, .65, f1.r);
-  diffuseColor.rgb *= 1. + finN * ((f1.r - .5) * .16 + tre * (ar - .5) * .62 + stein * ((f2.g - .5) * .3 + (f1.g - .5) * .22 - spr * .3));
-  ujFin = finN * (tre * ar * .022 + stein * (f2.r * .014 + f1.r * .02 - spr * .02) + (1. - max(tre, stein)) * f1.g * .005);
- }`
-            )
-            .replace(
-                '#include <normal_fragment_begin>',
-                `#include <normal_fragment_begin>
- if (finN > .01) {
-  vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
-  vec2 dM = .55 * vec2(length(px), length(py)), dH = clamp(vec2(dFdx(ujFin), dFdy(ujFin)), -dM, dM);
-  vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
-  normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2));
- }`
-            );
 };
 
 /** Skriver i bildet hvor mye krokene får gjøre dette mørkere. Tynne strå og løse blader tåler lite. */

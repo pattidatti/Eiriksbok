@@ -17,6 +17,7 @@ import { bland, jevn, rutetall, stoy } from '../regler/tall';
 import type { Teig } from '../regler/teig';
 import { Mange, fro, ny, stoff, tilf } from './bygg';
 import type { Former } from '../regler/flater';
+import { stilfarge } from './stil';
 import { berg, mosete, nyv } from './vekster';
 
 /** Fargene på hvert slag: selve åkeren og stripene i den, og hvor brede stripene er i meter. */
@@ -33,7 +34,7 @@ const FARGE: Record<Vokster, [akrer: string, stripe: string, bred: number]> = {
 };
 const TO = Object.fromEntries(
     Object.entries(FARGE).map(([k, [a, b, bred]]) => {
-        const f = [new T.Color(a), new T.Color(b)];
+        const f = [a, b].map((h) => new T.Color(stilfarge(h)));
         return [k, { f: f.map((q) => [q.r, q.g, q.b]), bred }];
     })
 ) as Record<Vokster, { f: number[][]; bred: number }>;

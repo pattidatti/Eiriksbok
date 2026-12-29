@@ -1,6 +1,7 @@
 # Kjøpmannen: den åpne verdenen
 
 Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Etappe 1, 2, 3 og det meste av 4 er bygd.
+Reisen, «Hansaen på tid» og Svartedauden-kapittelet ble fjernet 29. desember. Skipsverftet, koggene og krigen mot kongen ligger i git fra før det, til etappe 5.
 
 **Kort sagt:** Du leder et handelshus i Europa fra 1340 til 1500. Du begynner med én vogn og en skog ved Lübeck. Ingen
 kapitler. Verden lever sitt eget liv, og du velger selv hva huset ditt skal bli.
@@ -91,7 +92,7 @@ ikke som en by.
 - **Liv:** kraner som løfter, markedsdag, barn og dyr, røyk fra piper, lys i vinduene om vinteren, og folk som bærer akkurat de varene byen har.
 - **Rivalene bor her også.** De har hus med eget skilt og tar tomter du kunne hatt.
 - **Rekkefølgen:** Lübeck først, som prøve. Når eieren er fornøyd med den, lages de 18 andre etter samme oppskrift. Bybilder og tegninger av bygg
-  må lages på nytt for den nye skalaen. Reisen beholder de gamle byene til den er borte.
+  må lages på nytt for den nye skalaen.
 
 ## 4. Roligere
 

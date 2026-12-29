@@ -214,7 +214,7 @@ export class Kjempekropp {
             this.stoffet = taakestoff(false);
             this.forstoff = taakestoff(true);
             this.stoffet.userData.vis = this.forstoff.userData.vis = vis;
-        } else this.stoffet = stoff(k.id === 'troll2' ? { color: '#ffe3cf' } : {});
+        } else this.stoffet = stoff(k.id === 'troll2' ? { color: '#ffe3cf' } : {}, 'fast', 1, true);
         this.boks = k.slag === 'orm' ? 60 : k.hoy * 0.75;
         this.rot.visible = false;
         til.add(this.rot);

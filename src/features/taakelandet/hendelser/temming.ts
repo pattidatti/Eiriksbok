@@ -371,7 +371,7 @@ export class Temming {
         j.r = j.vilR = k.r;
         j.gjor = 'ri';
         j.fart = j.luft = j.vy = j.svommer = 0;
-        j.hopp = w.y - 0.5;
+        j.hopp = w.y - 0.74;
         // Du henger ut til siden, og armene flagrer når det er like før.
         j.lener = b.b * 0.75;
     }

@@ -38,7 +38,7 @@ const VILLE: Partial<Record<Dyreslag, string>> = {
         geit: 'geita',
     },
     /** Hofta til figuren når den sitter, over føttene, og hvor mye salen løfter deg. */
-    HOFTE = 0.5,
+    HOFTE = 0.74,
     SAL = 0.075,
     STJERNE = new T.Color('#9fe0ff'),
     GLO = new T.Color('#ff8a3c'),

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { bladstoff, fro, kvalitet, lovskygge, ny, tilf } from './bygg';
 import type { Plass } from './klynge';
+import { stilfarge } from './stil';
 import { Sil } from './syn';
 import { krone, nyv } from './vekster';
 
@@ -129,7 +130,7 @@ export const settKroner = (
                 new T.Vector3().setScalar(p.s ?? 1)
             )
         );
-        m.setColorAt(i, new T.Color(p.c ?? '#ffffff'));
+        m.setColorAt(i, new T.Color(stilfarge(p.c ?? '#ffffff', true)));
     });
     m.receiveShadow = true;
     m.castShadow = kvalitet.hoy || !lite;

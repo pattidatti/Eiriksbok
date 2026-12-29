@@ -17,7 +17,9 @@ import { Fiske } from './fiske';
 import { Leirer } from './leirer';
 import {
     forTungtBilde,
+    hentSkala,
     lagreBilde,
+    lagreSkala,
     merkFlyttet,
     minNokkel,
     nyttForslag,
@@ -120,6 +122,8 @@ import { Blomsterspor } from './scene/blomsterspor';
 import { Isflak } from './scene/isflak';
 import { Smellring } from './scene/smell';
 import { Mange, felles, settKvalitet, slippKvalitet, stoff } from './scene/bygg';
+import { lagEmner } from './scene/emner';
+import { STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
 import { Staldyr } from './scene/stall';
 import { Vakter } from './scene/vakter';
@@ -128,7 +132,15 @@ import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Forhaand, prove, pust } from './scene/forhaand';
 import { Folk, drei, elevUtseende, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
-import { BILDEVALG, Grafikk, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
+import {
+    BILDEVALG,
+    Grafikk,
+    forsteSkala,
+    nivaAv,
+    taalerRikt,
+    type Bildevalg,
+} from './scene/grafikk';
+import { Fartspanel } from './fartspanel';
 import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
@@ -153,7 +165,7 @@ import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
 import { Flokk } from './scene/monstre';
-import { Sil, settSyn, syn } from './scene/syn';
+import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { urolig } from './brukspill';
@@ -205,6 +217,8 @@ export class Spill {
     /** Alt som skal til for å gjøre verden om til et bilde. */
     readonly grafikk: Grafikk;
     readonly bildevalg: Bildevalg;
+    /** Teksturene i alt som er bygd, og i bakken. */
+    private emner!: T.WebGLArrayRenderTarget;
     readonly kamera = new Kamera();
     readonly blikk = new Blikk();
     readonly styring: Styring;
@@ -284,10 +298,11 @@ export class Spill {
     private lykt = new T.PointLight('#ffd9a0', 0, 19, 1.3);
     private ramme = 0;
     private sist = 0;
-    private skala = 1;
+    /** Så mange piksler verden tegnes i, per piksel på siden. */
+    skala = 1;
     private maksSkala: number;
     private fart: Fartsvakt;
-    private kort: Kortmaaler;
+    readonly kort: Kortmaaler;
     /** Skyggene tegnes bare i hvert tredje bilde når maskinen strever. */
     private spar = 0;
     readonly hoy: boolean;
@@ -338,12 +353,13 @@ export class Spill {
             hoy = (this.hoy = niva_ > 0);
         const g = (this.tegner = new T.WebGLRenderer({
             canvas: el,
-            // På Høy og Ultra glattes kantene i lyskjeden, ikke på selve lerretet.
-            antialias: niva_ === 1,
+            // Kantene glattes i bildet av verden, ikke på selve lerretet.
+            antialias: false,
             powerPreference: 'high-performance',
         }));
         // Å spørre skjermkortet om hvert program ble riktig, stopper alt til svaret er her.
         g.debug.checkShaderErrors = import.meta.env.DEV;
+        g.setOpaqueSort(rekkefolge);
         g.shadowMap.enabled = true;
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;
@@ -351,8 +367,16 @@ export class Spill {
         this.maksSkala = [1, 1.6, 1.6, 2][niva_];
         this.fart = new Fartsvakt({ maks: this.maksSkala, rik: niva_ > 1, enkel: !niva_ });
         this.kort = new Kortmaaler(g);
-        this.skala = Math.min(devicePixelRatio, this.maksSkala);
+        const skarp = Math.min(devicePixelRatio, this.maksSkala);
+        this.skala = klem(
+            hentSkala(bildevalg) ?? forsteSkala(bildevalg, innerWidth * innerHeight, skarp),
+            0.55,
+            skarp
+        );
         settKvalitet(niva_);
+        g.toneMapping = T.AgXToneMapping;
+        g.toneMappingExposure = STIL.eksponering;
+        this.emner = lagEmner(g);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.grafikk = new Grafikk(g, this.scene, this.kamera.c, this.himmel);
         this.scene.add(this.ute, this.lykt);
@@ -684,9 +708,18 @@ export class Spill {
             h = el.clientHeight || innerHeight;
         this.bredde = b;
         this.hoyden = h;
-        this.tegner.setPixelRatio(this.skala);
-        this.tegner.setSize(b, h, false);
-        this.grafikk.storrelse(el.width, el.height);
+        const { tegner, grafikk } = this,
+            skarp = Math.min(devicePixelRatio, this.maksSkala),
+            tett = grafikk.egetBilde ? skarp : this.skala,
+            { value: flate } = felles.flate;
+        this.skala = Math.min(this.skala, skarp);
+        // Lerretet lages på nytt når det får et mål, også når det er det samme som før.
+        if (el.width !== Math.floor(b * tett) || el.height !== Math.floor(h * tett)) {
+            tegner.setPixelRatio(tett);
+            tegner.setSize(b, h, false);
+        }
+        tegner.getDrawingBufferSize(flate);
+        grafikk.storrelse(b * this.skala, h * this.skala, flate.x);
         this.kamera.c.aspect = b / h;
         this.kamera.vid = klem(56 * Math.pow(1.15 / (b / h), 0.32), 54, 78);
         this.kamera.c.updateProjectionMatrix();
@@ -756,13 +789,20 @@ export class Spill {
     private startet = 0;
     private start() {
         this.sist = this.startet = performance.now();
+        const panel = new URLSearchParams(location.search).has('fart')
+            ? new Fartspanel(document.body)
+            : null;
+        if (panel) this.rydd.push(() => panel.dispose());
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
-            const dt = klem((na - this.sist) / 1000, 0, 0.05);
-            this.tilpass(na - this.sist);
+            const ms = na - this.sist,
+                dt = klem(ms / 1000, 0, 0.05),
+                fra = performance.now();
+            this.tilpass(ms);
             this.sist = na;
             this.steg(dt);
             this.tegn(dt);
+            panel?.bilde(this, ms, performance.now() - fra);
         };
         this.ramme = requestAnimationFrame(l);
     }
@@ -869,6 +909,8 @@ export class Spill {
         if (Math.abs(d.skala - this.skala) > 0.02) {
             this.skala = d.skala;
             this.passe();
+            this.kort.nullstill();
+            lagreSkala(this.bildevalg, this.skala);
         }
         if (d.spar) this.grafikk.spar();
         if (d.nod) this.grafikk.utenSkygger();
@@ -3382,6 +3424,8 @@ export class Spill {
         this.tall.oppdater(dt, this.kamera.c, this.bredde, this.hoyden, this.lapper.brukt);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
+        // Fakler og krystaller er sterke nok i mørket. Der tåler øyet mindre lys.
+        this.tegner.toneMappingExposure = STIL.eksponering * (this.hule ? 0.74 : 1);
         Sil.alleVelg();
         this.forhaand?.steg();
         this.kort.start();
@@ -3424,6 +3468,7 @@ export class Spill {
         this.himmel.dispose();
         this.vaer.dispose();
         this.grafikk.dispose();
+        this.emner.dispose();
         this.tegner.dispose();
         slippKvalitet();
     }

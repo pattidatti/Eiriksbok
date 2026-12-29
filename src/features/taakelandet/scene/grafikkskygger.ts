@@ -1,5 +1,5 @@
 // Skygger i flere lag på Høy og Ultra: et lite, skarpt lag rundt deg og større lag utover, så hele
-// skogen kaster skygge. Alle lagene ligger i ett ark, og de fjerne tegnes bare annethvert bilde.
+// skogen kaster skygge. Alle lagene ligger i ett ark, og i hvert bilde tegnes bare det som trenger det mest.
 
 import * as T from 'three';
 import { rikt } from './grafikkbiter';
@@ -9,6 +9,8 @@ const HOYRE = new T.Vector3(),
     MIDT = new T.Vector3(),
     FRAM = new T.Vector3(),
     TIL01 = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+/** Hvor mange bilder det går mellom hver gang et lag tegnes. Det du står i, må følge med på føttene dine. */
+const HVERT = [2, 3, 6, 9];
 /** Så langt mot sola vi leter etter ting som kaster skygge inn i laget. */
 const BAK = 230;
 
@@ -24,10 +26,19 @@ export class Kaskader {
     private readonly tegner: T.WebGLRenderer;
     private sol: T.DirectionalLight;
     private c: T.PerspectiveCamera;
-    private nr = 0;
     /** Lagene som tegnes i dette bildet. */
     private naa: number[] = [];
     private klar = false;
+    /** Hvor kameraet var og så da hvert lag ble tegnet, og hvor mange bilder siden det er. */
+    private sist = Array.from({ length: 4 }, () => ({
+        alder: 0,
+        x: 0,
+        y: 0,
+        z: 0,
+        fx: 0,
+        fy: 0,
+        fz: 0,
+    }));
     private rute = new T.Vector4();
 
     /** `ut` er hvor mange meter fra kameraet hvert lag rekker, `side` er piksler per lag. */
@@ -72,16 +83,30 @@ export class Kaskader {
         s.camera.matrixAutoUpdate = false;
         s.camera.matrixWorldAutoUpdate = false;
     }
-    /** Kalles før hvert bilde. Det nærmeste laget tegnes alltid. */
+    /**
+     * Kalles før hvert bilde, og velger laget som trenger det mest. Som regel holder det med ett: det nærmeste
+     * annethvert bilde, og de andre etter tur. Snur du deg fort, kommer de du ser mot, foran i køen.
+     */
     neste() {
-        const n = this.ut.length;
-        this.nr++;
         if (!this.klar) {
             this.naa = this.ut.map((_, i) => i);
             this.klar = true;
             return;
         }
-        this.naa = n > 3 ? [0, 1, 2 + (this.nr & 1)] : [0, 1 + (this.nr & 1)];
+        const e = this.c.matrixWorld.elements;
+        let best = 0,
+            nest = 0,
+            topp = -1,
+            nesttopp = -1;
+        for (let l = 0; l < this.ut.length; l++) {
+            const s = this.sist[l],
+                snudd = Math.hypot(e[8] - s.fx, e[9] - s.fy, e[10] - s.fz),
+                flyttet = Math.hypot(e[12] - s.x, e[13] - s.y, e[14] - s.z),
+                haster = ++s.alder / HVERT[l] + snudd * 4 + flyttet / (this.ut[l] * 0.12);
+            if (haster > topp) [nest, nesttopp, best, topp] = [best, topp, l, haster];
+            else if (haster > nesttopp) [nest, nesttopp] = [l, haster];
+        }
+        this.naa = nesttopp > 1.7 ? [best, nest] : [best];
     }
     /** Alt må tegnes på nytt, for eksempel når eleven har flyttet seg langt. */
     altPaaNytt() {
@@ -98,7 +123,19 @@ export class Kaskader {
         // Den minste kula som rommer denne delen av det kameraet ser.
         const m = Math.min(til, ((til + fra) / 2) * (1 + q)),
             r = Math.ceil(Math.hypot(til - m, til * Math.sqrt(q)) * 4) / 4;
-        FRAM.setFromMatrixColumn(c.matrixWorld, 2).negate();
+        FRAM.setFromMatrixColumn(c.matrixWorld, 2);
+        const h = this.sist[l],
+            e = c.matrixWorld.elements;
+        Object.assign(h, {
+            alder: 0,
+            x: e[12],
+            y: e[13],
+            z: e[14],
+            fx: FRAM.x,
+            fy: FRAM.y,
+            fz: FRAM.z,
+        });
+        FRAM.negate();
         MIDT.setFromMatrixPosition(c.matrixWorld).addScaledVector(FRAM, m);
         const mot = this.sol.position.clone().sub(this.sol.target.position).normalize();
         HOYRE.set(mot.z, 0, -mot.x).normalize();

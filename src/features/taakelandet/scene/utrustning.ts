@@ -7,8 +7,11 @@ import { settet, type Trinn, type Utstyr } from '../regler/ting';
 import type { Figur } from './figur';
 import { Lyskappe } from './lyskappe';
 import type { Stas, Stasdel, Utgave } from './stas';
+import { STILER } from './stiler';
 
 const PI = Math.PI,
+    /** Alle som har rustning, er Hogd. Formene er sydd om til den kroppen i rusttilpass.ts. */
+    M = STILER.hogd.maal,
     HVIT = new T.Color(1, 1, 1),
     A = new T.Matrix4(),
     B = new T.Matrix4(),
@@ -94,8 +97,8 @@ export class Utrustning {
         sted(
             A,
             bryst,
-            s * 0.232,
-            0.572,
+            s * M.skX,
+            M.skY + 0.006,
             0,
             klem(fram, -3, 1) * 0.3,
             0,
@@ -160,7 +163,7 @@ export class Utrustning {
             k = f.m.skjold;
         if (k > 0.5) {
             // Skjoldet ser alltid framover, uansett hvor armen er i svingen.
-            P.set(0.02, -0.1, 0.02).applyMatrix4(arm);
+            P.set(0.02, -0.13, 0.02).applyMatrix4(arm);
             A.copy(bryst).setPosition(P);
             sted(A, B.copy(A), 0.05, 0.02, 0.09, 0, 0.42, 0, bland(0.7, 1, (k - 0.5) * 2));
         } else
@@ -172,11 +175,11 @@ export class Utrustning {
         const { oks, hakke } = f.utstyr!;
         u = Math.min(2, u + 1) as Utgave;
         if (oks && f.holder !== 'oks') {
-            sted(A, bryst, -0.3, 0.06, -0.03, -PI / 2 - 0.22, 0, 0, 0.62);
+            sted(A, bryst, -0.25, 0.1, -0.03, -PI / 2 - 0.22, 0, 0, 0.62);
             this.stas.legg(`oks${oks}` as Stasdel, A, u, blink, false);
         }
         if (hakke && f.holder !== 'hakke') {
-            sted(A, bryst, 0.3, 0.06, -0.05, -PI / 2 - 0.22, 0, 0, 0.6);
+            sted(A, bryst, 0.25, 0.1, -0.05, -PI / 2 - 0.22, 0, 0, 0.6);
             this.stas.legg(`hakke${hakke}` as Stasdel, A, u, blink, false);
         }
     }

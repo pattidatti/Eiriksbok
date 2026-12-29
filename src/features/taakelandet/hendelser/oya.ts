@@ -1399,7 +1399,7 @@ export class Oya {
         const { s } = this,
             g = this.g,
             id = this.maalid;
-        if (!this.egen || s.kamera.flyr || s.tavle.s.vindu) return null;
+        if (!this.egen || !this.scene || s.kamera.flyr || s.tavle.s.vindu) return null;
         if (id === 'tora' && s.farten < 1 && this.gikk < 8) return { knapp: 'gaa', tekst: 'Gå' };
         if (!g['oy:hopp'] && L(paa(STOKKEN.u, STOKKEN.v + 1), s.jeg.x, s.jeg.z) < 2.6)
             return { knapp: 'hopp', tekst: 'Hopp over' };

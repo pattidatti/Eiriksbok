@@ -1,7 +1,7 @@
 // Teksturene, malt på lerret når spillet starter: bladklynger, granbar og støy til bakken og skyene.
 
 import * as T from 'three';
-import { bland, jevn, klem, lagTilfeldig, type Tilfeldig } from '../regler/tall';
+import { bland, klem, lagTilfeldig, type Tilfeldig } from '../regler/tall';
 
 /**
  * Bladarket er delt i seksten: løv, bjørkeløv, granbar, tåkeløv, grangrein, furubar, bark, never,
@@ -508,89 +508,4 @@ export const stoyark = () => {
     stoyen.anisotropy = 4;
     stoyen.needsUpdate = true;
     return stoyen;
-};
-
-/**
- * Fire store godværsskyer, malt av runde dotter. Rødt, grønt og blått er lyset fra venstre, ovenfra og fra høyre,
- * så skyen kan lyses av sola der den står akkurat nå. Resten er hvor tett skyen er.
- */
-let skyen: T.DataTexture | null = null;
-export const skyark = () => {
-    if (skyen) return skyen;
-    const B = 512,
-        H = 256,
-        ut = new Uint8Array(B * H * 4),
-        CB = 256,
-        CH = 128,
-        r = lagTilfeldig(909);
-    for (let n = 0; n < 4; n++) {
-        const bred = [112, 100, 114, 84][n],
-            hoy = [80, 100, 56, 66][n],
-            topper = [
-                [-0.35, 0.7],
-                [0.12, 1],
-                [0.52, 0.55],
-            ],
-            dotter: [x: number, y: number, r: number, z: number][] = [];
-        for (let i = 0; i < 90; i++) {
-            const u = r() * 2 - 1,
-                h =
-                    Math.max(
-                        ...topper.map(([c, t]) => t * Math.exp(-(((u - c) / 0.34) ** 2))),
-                        0.18
-                    ) *
-                    (1 - Math.abs(u) ** 5),
-                // Jevnt fordelt oppover, så ingen dott blir stående alene på toppen.
-                v = Math.pow(((i % 10) + r()) / 10, 0.8) * h,
-                rad = (8 + 17 * r()) * (1 - v * 0.3) * (1 - Math.abs(u) * 0.45);
-            dotter.push([CB / 2 + u * (bred - 16), 5 + rad * 0.5 + v * (hoy - 18), rad, r() * 9]);
-        }
-        // Skyen som et landskap: hvor langt den buler ut mot deg i hvert punkt. Lyset regnes ut fra det.
-        let z = new Float32Array(CB * CH);
-        for (const [x, y, rad, dz] of dotter)
-            for (let q = Math.max(0, Math.floor(y - rad)); q < Math.min(CH, y + rad); q++)
-                for (let p = Math.max(0, Math.floor(x - rad)); p < Math.min(CB, x + rad); p++) {
-                    const d = rad * rad - (p - x) ** 2 - (q - y) ** 2;
-                    if (d <= 0) continue;
-                    const k = q * CB + p,
-                        ny = Math.sqrt(d) + dz,
-                        m = Math.max(0, 1 - Math.abs(ny - z[k]) / 9);
-                    // Myk overgang der to dotter møtes.
-                    z[k] = Math.max(ny, z[k]) + m * m * 2.2;
-                }
-        // Snitt av de fire naboene, tre ganger. Kanten er tom og kan stå urørt.
-        for (let n = 0; n < 3; n++) {
-            const ny = new Float32Array(CB * CH);
-            for (let q = 1; q < CH - 1; q++)
-                for (let p = 1, k = q * CB + 1; p < CB - 1; p++, k++)
-                    ny[k] = z[k] * 0.3 + (z[k - 1] + z[k + 1] + z[k - CB] + z[k + CB]) * 0.175;
-            z = ny;
-        }
-        const v = (p: number, q: number) => z[klem(q, 0, CH - 1) * CB + klem(p, 0, CB - 1)];
-        for (let q = 0; q < CH; q++)
-            for (let p = 0; p < CB; p++) {
-                const dx = (v(p + 1, q) - v(p - 1, q)) / 2,
-                    dy = (v(p, q + 1) - v(p, q - 1)) / 2,
-                    l = Math.hypot(dx, dy, 1.1),
-                    nx = -dx / l,
-                    ny = -dy / l,
-                    nz = 1.1 / l,
-                    // Mørkere nede i skyen og i søkkene mellom dottene.
-                    dyp = 0.62 + 0.38 * jevn(q / hoy, 0, 0.75),
-                    o = ((Math.floor(n / 2) ? 0 : 1) * CH + q) * B * 4 + ((n % 2) * CB + p) * 4,
-                    lys = (x: number, y: number) =>
-                        klem((0.5 + 0.5 * (nx * x + ny * y + nz * 0.35)) * dyp, 0, 1) * 255;
-                ut[o] = lys(-0.85, 0.42);
-                ut[o + 1] = lys(0, 0.95);
-                ut[o + 2] = lys(0.85, 0.42);
-                ut[o + 3] = klem(v(p, q) / 13, 0, 1) * jevn(q, 0, 15) * 255;
-            }
-    }
-    skyen = new T.DataTexture(ut, B, H, T.RGBAFormat);
-    skyen.colorSpace = T.NoColorSpace;
-    skyen.minFilter = T.LinearMipmapLinearFilter;
-    skyen.magFilter = T.LinearFilter;
-    skyen.generateMipmaps = true;
-    skyen.needsUpdate = true;
-    return skyen;
 };

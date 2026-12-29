@@ -21,7 +21,6 @@ export type Drakthjelp = {
         vipp: number,
         f2?: string
     ) => void;
-    glis: (b: Bygg) => void;
     bart: (b: Bygg, f: string, f2: string, vid?: number) => void;
     fjaer: (b: Bygg, p: V3[], bred: number, f: string, f2: string) => void;
 };
@@ -78,11 +77,12 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         hud: '#f2c39c',
         haar: '#7a3f26',
         hode: 'fletter',
+        ansikt: 3,
+        hatt: true,
         pose: { vs: -0.12, vu: 0.34, va: -0.9, nikk: 0 },
         deler: {
             hode: (b) => {
                 h.skaut(b, '#e9c46a', null, 1.5, -0.62, '#cf6a3d');
-                h.glis(b);
                 for (const s of [-1, 1])
                     ball(
                         b,
@@ -125,6 +125,8 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         hud: '#ecb98f',
         haar: '#6b4128',
         hode: 'skjegg',
+        ansikt: 4,
+        hatt: true,
         stor: 1.1,
         pose: { nikk: 0 },
         deler: {
@@ -169,6 +171,7 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         hud: '#fbdcc2',
         haar: '#d9d4e0',
         hode: 'hale',
+        ansikt: 2,
         stor: 0.97,
         pose: {
             hs: -0.72,
@@ -211,7 +214,6 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
                         TRE,
                         5
                     );
-                h.glis(b);
             },
             bryst: (b) => {
                 h.forkle(b, '#e9d9a8', '#8fae5a', 0.54);
@@ -254,6 +256,8 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         hud: '#e8b187',
         haar: '#efebe4',
         hode: 'skjegg',
+        ansikt: 1,
+        hatt: true,
         pose: { nikk: 0.04 },
         deler: {
             hode: (b) => {
@@ -312,6 +316,9 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         hud: '#d99f72',
         haar: '#d98a3a',
         hode: 'skjegg',
+        bygning: 'hogd',
+        ansikt: 1,
+        hatt: true,
         stor: 1.08,
         pose: { vs: -0.6, vr: -0.1, vu: 0.42, va: -0.95, nikk: 0 },
         deler: {
@@ -416,6 +423,8 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         hud: '#8a5a3c',
         haar: '#3b2622',
         hode: 'fletter',
+        ansikt: 2,
+        hatt: true,
         stor: 1.04,
         pose: { vs: -0.35, vr: -0.1, vu: 0.32, va: -1.2, nikk: -0.03 },
         deler: {
@@ -478,7 +487,6 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
                     '#fffaf0',
                     '#f3a08a'
                 );
-                h.glis(b);
             },
             bryst: (b) => {
                 skjerf(b, '#d9483b', '#b93a31', 0.3);

@@ -3,7 +3,8 @@
 
 import { synes } from './syn';
 import * as T from 'three';
-import { egneFarger, fro, hvitfarge, stoff } from './bygg';
+import { egneFarger, fro, hvitfarge, stoff, stoffhint } from './bygg';
+import { EMNE } from './emner';
 import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 
 /** Hva en del svinger med: bein i takt, bein i motsatt takt, hode, venstre og høyre vinge, hale. */
@@ -1245,7 +1246,9 @@ const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
 /** Formen til ett dyr. `enkel` er den som brukes på avstand og på svake maskiner. */
 export const dyreform = (slag: Dyreslag, enkel: boolean) => {
     grov = enkel;
+    stoffhint.v = () => EMNE.bark;
     const g = LAGE[slag]();
+    stoffhint.v = null;
     grov = false;
     return g;
 };

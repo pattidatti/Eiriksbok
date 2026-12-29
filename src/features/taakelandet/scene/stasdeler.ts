@@ -3,12 +3,14 @@
 
 import * as T from 'three';
 import { BLANK, GLOR, STJERNE, TYNT, type Bygg } from './bygg';
-import { HAAR, figurdeler, trykt, type Figurdel, type Hatthaar } from './folkdeler';
+import type { Haar, Hatthaar } from './folkdeler';
 import { forenkle } from './forenkle';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
 import { RUSTDELER, RUSTFLEST, RUSTSLAKK } from './rustning';
-import { smaadel } from './smaafolk';
+import { trykt } from './smaafolk';
+import { STILER, type Bygning } from './stiler';
+import { TILPASSET, paaHogd } from './rusttilpass';
 import { SEKKDELER, SEKKFLEST } from './sekkene';
 import { HATTDELER, froTil } from './stashatter';
 import { KAPPEDELER, KAPPETALL, SLAKK } from './staskapper';
@@ -28,8 +30,8 @@ const DELER = {
 const FAA: Partial<Record<string, number>> = { ...RUSTFLEST, ...VAAPENFLEST, ...SEKKFLEST };
 /** Deler som finnes i venstre utgave: samme form, sett i speil. */
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
-/** Kroppen og håret til dem du ikke står helt inntil. Fin utgave av dem finnes i figur.ts. */
-export type Folkedel = `folk:${Figurdel | Hatthaar}`;
+/** Håret til dem du ikke står helt inntil. Den fine utgaven tegnes i figur.ts. */
+export type Folkedel = `folk:${Bygning}-${Haar | Hatthaar}`;
 export type Stasdel = keyof typeof DELER | keyof typeof SPEILET | Folkedel;
 export const STASDELER = [...Object.keys(DELER), ...Object.keys(SPEILET)] as Stasdel[];
 /** 0 er den fine, 1 den grove. 2 er den enkle: bare form og farge, til dem langt unna og til skyggen.
@@ -67,8 +69,7 @@ const FLEST = 190,
     };
 /** Trekanter i håret til figurer rundt 150, 100 og 60 piksler høye. Under en hatt er det bare kanten som synes. */
 const HAARET = { 1: 560, 1.5: 400, 2: 120, 3: 46 },
-    UNDER_HATT = { 1: 400, 1.5: 260, 2: 90, 3: 40 },
-    FJERN = 78;
+    UNDER_HATT = { 1: 400, 1.5: 260, 2: 90, 3: 40 };
 /**
  * Bakkanten på en vinge henger ned som på et seil uten vind. Kameraet er bak deg når du flyr, og uten
  * dette så du bare en strek.
@@ -130,13 +131,12 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
     let g: T.BufferGeometry;
     if (k.startsWith('folk:')) {
         const under = k.endsWith('H'),
-            navn = k.slice(5, under ? -1 : undefined) as Figurdel,
-            hel = figurdeler(u > 0)[navn],
-            haar = (HAAR as readonly string[]).includes(navn);
-        g = (u >= 2 && smaadel(navn, u === 3, hel)) || (under ? trykt(hel) : hel.clone());
-        if (haar && u) g = forenkle(g, (under ? UNDER_HATT : HAARET)[u]);
-        if (navn === 'fjern' && u >= 2) g = forenkle(g, FJERN);
-        g = duken(k, g);
+            [bygning, haar] = k.slice(5, under ? -1 : undefined).split('-') as [Bygning, Haar],
+            stil = STILER[bygning],
+            helt = stil.del(haar, true);
+        g = under ? trykt(helt, stil.hodemaal) : helt.clone();
+        g.deleteAttribute('malt');
+        g = duken(k, forenkle(g, (under ? UNDER_HATT : HAARET)[u || 1]));
     } else if (k in SPEILET) g = speile(stasform(SPEILET[k as keyof typeof SPEILET], u));
     else if (u > 1) {
         const mye = MYE[u as keyof typeof MYE],
@@ -153,6 +153,7 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
         GROV.paa = u === 1;
         try {
             g = DELER[k as keyof typeof DELER]().geo(0.12);
+            if (TILPASSET.test(k)) paaHogd(k, g);
             g = duken(k, VINGER.has(k) ? heng(g) : g);
         } finally {
             GROV.paa = false;

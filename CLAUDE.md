@@ -53,7 +53,7 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Layer | Technology |
 |---|---|
 | Framework | React 19 |
-| Build tool | Vite 5 |
+| Build tool | Vite 8 (Rolldown) |
 | Language | TypeScript 5.9 |
 | Styling | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css` |
 | Animations | Framer Motion 12 |
@@ -70,7 +70,6 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Drag-and-drop | @dnd-kit |
 | Audio | Tone.js |
 | Search | Fuse.js |
-| PWA | vite-plugin-pwa (autoUpdate, selfDestroying SW) |
 
 ---
 
@@ -158,7 +157,8 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 npm install            # Install dependencies
 npm run dev            # Start dev server at localhost:5173 (auto-runs scan:content first)
 npm run build          # Production build (gen-version + scan:content + optimize-images + tsc -b + vite build + copy-404.js)
-npm run lint           # ESLint check
+npm run typesjekk      # Bare typesjekken (tsc -b). Husker forrige kjøring i node_modules/.tmp
+npm run lint           # ESLint check. Husker forrige kjøring i node_modules/.cache/eslint
 npm run preview        # Preview production build
 npm run scan:content   # Regenerate content-index.json + sync manifest dates
 npm run scan:concepts  # Scan articles for potential new flashcard concepts
@@ -234,7 +234,7 @@ The app uses a manifest-driven routing system:
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
 /oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
 /oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
-/oving/taakelandet              Tåkelandet - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`
+/oving/taakelandet              Tåkelandet - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`. `?fart` i adressen viser bilder i sekundet og hva som holder igjen
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
@@ -667,12 +667,16 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 
 ## Build & Performance
 
+- Deploy (`.github/workflows/deploy.yml`) kjører lint, typesjekk og bygg som tre jobber samtidig, og
+  alle må være grønne. Hver av dem husker forrige kjøring med `actions/cache`. Nye trege steg skal inn
+  som egen jobb eller få sin egen cache, ikke legges etter hverandre i `build`.
+- Før siden legges ut, åpner `scripts/sjekk-side.mjs` det ferdige bygget i Chrome og stopper en blank
+  eller ødelagt side. Sletter eller flytter du en side som står i `SIDER` der, må lista rettes.
 - Bundle splitting configured in `vite.config.ts`:
   - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
   - `ui` chunk: lucide-react, @heroicons/react
   - `three` chunk: three.js + fiber/drei
-- PWA: auto-update service worker, `selfDestroying: true` to prevent caching issues
-- Bundle analysis: `npm run build` generates `stats.html` (rollup-plugin-visualizer)
+- Bundle analysis: `ANALYZE=1 npx vite build` generates `stats.html` (rollup-plugin-visualizer)
 - Content index regenerated automatically on `npm run dev` and `npm run build`
 
 ---
@@ -705,7 +709,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/shots-film.mjs` | Skjermbilder av en artikkelfilm (ett per replikk) + kontaktark + ekte avspilling. Krever Vite-dev-server |
 | `scripts/kloss-nivaer.mjs` | Måler hver byggekloss i Studio og skriver volumet til `blocks/levels.ts`. Krever Vite-dev-server (gi adressen som argument) |
 | `scripts/prisme-nivaer.mjs` | Det samme for de ferdige lydene i Prisme-synthen (`prisme/levels.ts`) |
-| `scripts/nettverk-kartbilder.mjs` | Maler det store kartet i Kjøpmannen ferdig til bildefliser (`src/games/nettverk/kart/verden/`), så elevens maskin slipper. Kjøres når kartet, pynten eller tegningene i `hansaKart.ts` er endret. Krever Vite-dev-server |
+| `scripts/nettverk-kartbilder.mjs` | Maler det store kartet i Kjøpmannen ferdig til bildefliser (`src/games/nettverk/kart/verden/`), så elevens maskin slipper. Kjøres når kartet, `kartbilde.ts` eller tegningene i `hansaKart.ts` er endret. Krever Vite-dev-server |
 | `scripts/nettverk-storbyer.mts` | Legger ut tomter og byggverk i de 35 byene i Kjøpmannen etter oppskriftene i `src/games/nettverk/verden/storbyer.ts` og `sorbyer.ts` (`npx tsx`). Porten til reglene er `scripts/nettverk-verden-sim.mts` |
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
 | `scripts/spill-lyd/` | Innspilt musikk og effekter til Kjøpmannen (`kjopmannen_musikk.py`, `lag.py`) og Feltherren (`feltherren.py`), og musikk, effekter og lyden av landet i Tåkelandet (`taakelandet.py`, `taakelandet_lyder.py`). Hvert spill har ett tema i mange drakter, delt i biter og lag som `src/lib/spillyd/` setter sammen mens eleven spiller. Nye spill med musikk bruker den samme motoren: se `src/features/feltherren/lyd.ts` (oppsett) og `stemning.ts` (hva som spilles når) |

@@ -2,9 +2,10 @@
 
 import * as T from 'three';
 import { ny, type Bygg } from './bygg';
-import { figurdeler } from './folkdeler';
 import { ball, dreid, ring, slange, stang, toy } from './former';
+import type { Figurdel } from './folkdeler';
 import { slepet, stjernen } from './rustning';
+import { STILER } from './stiler';
 
 const sin = Math.sin,
     cos = Math.cos,
@@ -13,22 +14,22 @@ export type Lag = [T.BufferGeometry, string];
 
 /** To folk side om side. */
 const folk = (): Lag[] => {
-    const d = figurdeler(),
+    const { del, maal } = STILER.hogd,
         ut: Lag[] = [],
         en = (x: number, z: number, hode: 'kort' | 'fletter', l: string[], vri: number) => {
             const m = new T.Matrix4().makeRotationY(vri).setPosition(x, 0, z),
-                paa = (k: keyof typeof d, y: number, f: string) =>
+                paa = (k: Figurdel, y: number, f: string) =>
                     ut.push([
-                        d[k]
+                        del(k)
                             .clone()
                             .applyMatrix4(new T.Matrix4().makeTranslation(0, y, 0))
                             .applyMatrix4(m),
                         f,
                     ]);
             paa('kropp', 0, l[0]);
-            paa('hode', 0.675, l[1]);
-            paa('oyne', 0.675, '#ffffff');
-            paa(hode, 0.675, l[2]);
+            paa('hode', maal.hodeY, l[1]);
+            paa('oyne', maal.hodeY + maal.oyeY, '#ffffff');
+            paa(hode, maal.hodeY, l[2]);
         };
     en(0.27, 0.12, 'fletter', ['#2f86a8', '#f0c39b', '#e0913a'], -0.1);
     en(-0.3, -0.14, 'kort', ['#d2553d', '#a86c48', '#3c2a2c'], 0.35);

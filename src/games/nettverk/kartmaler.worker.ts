@@ -6,7 +6,6 @@ const ut = self as unknown as {
     postMessage: (s: Kartsvar, gi: Transferable[]) => void;
     onmessage: ((e: MessageEvent<Kartord>) => void) | null;
 };
-let kilde: { bilde: ImageBitmap; s: number; ox: number; oy: number } | null = null;
 let ferdig: Ferdigkart | null = null;
 const over: Record<'snoe' | 'taake', { bilde: ImageBitmap | null; felt: Felt } | null> = {
     snoe: null,
@@ -32,24 +31,14 @@ function mal(nok = false) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     c.imageSmoothingQuality = 'low';
-    if (kilde) {
-        c.fillStyle = '#2f1c0d';
-        c.fillRect(0, 0, b, h);
-        const f = skala / kilde.s;
-        c.imageSmoothingQuality = f < 0.75 ? 'high' : 'low';
-        const { width, height } = kilde.bilde;
-        c.drawImage(kilde.bilde, ox - kilde.ox * f, oy - kilde.oy * f, width * f, height * f);
-        c.imageSmoothingQuality = 'low';
-    } else {
-        ferdig ??= new Ferdigkart(() => mal());
-        ferdig.tegn(c, skala, ox, oy);
-        if (ferdig.mangler && !nok) {
-            vent ??= setTimeout(() => mal(true), TAALMOD);
-            return;
-        }
-        clearTimeout(vent);
-        vent = undefined;
+    ferdig ??= new Ferdigkart(() => mal());
+    ferdig.tegn(c, skala, ox, oy);
+    if (ferdig.mangler && !nok) {
+        vent ??= setTimeout(() => mal(true), TAALMOD);
+        return;
     }
+    clearTimeout(vent);
+    vent = undefined;
     for (const slag of ['snoe', 'taake'] as const) {
         const o = over[slag];
         if (!o?.bilde || !sist[slag]) continue;
@@ -66,18 +55,15 @@ ut.onmessage = ({ data }) => {
         sist = data;
         return mal();
     }
-    if (data.slag === 'kilde') {
-        kilde?.bilde.close();
-        kilde = data;
-        // Det gamle kartet er borte. Det nye tegnes når spillet ber om det
-        sist = null;
+    if (data.slag === 'taake') {
+        over.taake?.bilde?.close();
+        over.taake = data;
         return;
     }
-    over[data.slag]?.bilde?.close();
-    const o = (over[data.slag] = { bilde: data.bilde, felt: data.felt });
-    if (!o.bilde)
-        void hentKartbilde('vinter').then((b) => {
-            o.bilde = b;
-            if (sist?.snoe) mal();
-        });
+    const snoe: { bilde: ImageBitmap | null; felt: Felt } = { bilde: null, felt: data.felt };
+    over.snoe = snoe;
+    void hentKartbilde('vinter').then((b) => {
+        snoe.bilde = b;
+        if (sist?.snoe) mal();
+    });
 };

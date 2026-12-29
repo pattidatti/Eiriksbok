@@ -110,6 +110,7 @@ const BILDE = 'taakelandet:bilde',
     FORSLAG = 'taakelandet:bildeforslag',
     SELV = 'taakelandet:bildeselv',
     TAK = 'taakelandet:bildetak',
+    SKALA = 'taakelandet:skarphet',
     /** Det valgene het før det ble fire av dem. */
     GAMLE: Record<string, Bildevalg> = { pent: 'vanlig', raskt: 'enkel' };
 /** Valget eleven har tatt, eller det spillet fant ut forrige gang. */
@@ -132,6 +133,13 @@ const les = (n: string) => {
     } catch {
         return '';
     }
+};
+/** Hvor skarpt maskinen klarte bildet sist. Da er det riktig fra første stund neste gang. */
+export const lagreSkala = (b: Bildevalg, skala: number) => skriv(SKALA, `${b} ${skala.toFixed(2)}`);
+export const hentSkala = (b: Bildevalg) => {
+    const [valg, tall] = les(SKALA).split(' '),
+        n = Number(tall);
+    return valg === b && n > 0 ? n : null;
 };
 export const valgteSelv = () => les(SELV) === 'ja';
 /** Dette bildet var for tungt for maskinen. Det, og de finere, foreslås ikke igjen. */

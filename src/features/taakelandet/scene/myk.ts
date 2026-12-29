@@ -91,8 +91,10 @@ export class Myk {
   float a = smoothstep(1., kant, r) * vFarge.a;
   ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25 * smoothstep(0., vBunn.y, vBunn.x);' : ''}
   ${rik && !o.lys ? 'a *= mykKant(vDyp.x, max(vDyp.y * .8, .05));' : ''}
+  ${o.lys ? 'a *= .6;' : ''}
   if (a < .004) discard;
   gl_FragColor = vec4(vFarge.rgb * (.93 + .12 * vUv2.y), a);
+  ${o.lys ? '' : 'gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))), gl_FragColor.rgb, .35) * .7;'}
   ${rik && o.lys ? 'gl_FragColor.rgb *= 1. + 2.4 * smoothstep(.55, 0., r) * smoothstep(1.2, .2, vDyp.y);' : ''}
   ${o.lys ? '' : '#include <tonemapping_fragment>\n #include <colorspace_fragment>\n #include <fog_fragment>'}
  ${o.lys ? '#include <colorspace_fragment>' : ''}
@@ -100,6 +102,7 @@ export class Myk {
         });
         if (rik) Object.assign(mat.uniforms, dybdeverdier());
         mat.uniforms.nattU = felles.natt;
+        mat.uniforms.flateU = felles.flate;
         mat.uniforms.solRetning = felles.solRetning;
         mat.uniforms.disSol = felles.disSol;
         this.m = new T.Mesh(g, mat);

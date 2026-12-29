@@ -1,5 +1,5 @@
 // Vareikonene. Ulik form OG ulik farge, så de kan skilles uten fargesyn.
-import { type Vare } from './hansa';
+type Vare = 'fisk' | 'korn' | 'salt' | 'klede' | 'ull' | 'pels';
 
 export const VAREFARGE: Record<Vare, string> = {
     fisk: '#3b82b8',

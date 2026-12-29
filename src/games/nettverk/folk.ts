@@ -1,9 +1,8 @@
-// Folkene eleven møter i byene: én i hver by, kongens mann og en sjørøver. De sender brev med en bestilling eller
+// Folkene eleven møter i byene: én i hver by, og en sjørøver. De sender brev med en bestilling eller
 // et vanskelig valg. Den som får hjelp, blir en venn, og folk i byen betaler litt mer etterpå.
 // Ingenting haster og ingenting kan tapes: et nei betyr bare at de spør igjen senere.
 // Personene er diktet. Det som står i `fakta`, er sant.
 import { type Sild, type SildVare, TALL, VARENAVN } from './sild';
-import { KONGEN } from './sildDeler';
 
 export interface Valgsvar {
     knapp: string;
@@ -20,15 +19,13 @@ export interface Person {
     navn: string;
     yrke: string;
     by: string;
-    /** Kapittelet og oppdraget personen dukker opp i, fra 0. */
-    fra: [number, number];
+    /** Oppdraget personen kan begynne å skrive i, fra 0. De andre skriver når oppdragene er løst. */
+    fra?: number;
     valg?: { tekst: string; naar?: (g: Sild) => boolean; svar: [Valgsvar, Valgsvar] };
-    /** Det personen ber om første gang. Kongens mann og sjørøveren bestiller ingenting. */
+    /** Det personen ber om første gang. Sjørøveren bestiller ingenting. */
     best?: { vare: SildVare; antall: number; tekst: string };
     takk: string;
     fakta: string;
-    /** Finnes bare i den åpne verdenen. */
-    verden?: true;
 }
 
 export const FOLK: Person[] = [
@@ -37,7 +34,7 @@ export const FOLK: Person[] = [
         navn: 'Geseke',
         yrke: 'enke og kjøpmann',
         by: 'hamburg',
-        fra: [0, 3],
+        fra: 3,
         best: {
             vare: 'saltsild',
             antall: 8,
@@ -51,7 +48,7 @@ export const FOLK: Person[] = [
         navn: 'Broder Klaus',
         yrke: 'munk',
         by: 'lubeck',
-        fra: [0, 3],
+        fra: 3,
         valg: {
             tekst: 'Det står sultne folk ved porten vår hver morgen. Vil du gi 40 mark, så de får mat?',
             svar: [
@@ -80,7 +77,7 @@ export const FOLK: Person[] = [
         navn: 'Hinrich',
         yrke: 'saltmester',
         by: 'luneburg',
-        fra: [0, 4],
+        fra: 4,
         best: {
             vare: 'saltsild',
             antall: 6,
@@ -94,7 +91,6 @@ export const FOLK: Person[] = [
         navn: 'Karin',
         yrke: 'fiskekone',
         by: 'skanor',
-        fra: [1, 1],
         best: {
             vare: 'ol',
             antall: 6,
@@ -108,7 +104,6 @@ export const FOLK: Person[] = [
         navn: 'Ingrid',
         yrke: 'baker',
         by: 'stockholm',
-        fra: [1, 2],
         valg: {
             tekst: 'Havet er stengt, og folk er redde for å sulte. De betaler det du ber om. Hva skal kornet koste?',
             naar: (g) => g.stengt && g.solgtI('stockholm', 'korn') > 5,
@@ -140,7 +135,6 @@ export const FOLK: Person[] = [
         navn: 'Jost',
         yrke: 'bonde',
         by: 'danzig',
-        fra: [1, 3],
         best: {
             vare: 'redskap',
             antall: 6,
@@ -154,7 +148,6 @@ export const FOLK: Person[] = [
         navn: 'Olof',
         yrke: 'steinhogger',
         by: 'visby',
-        fra: [1, 3],
         best: {
             vare: 'saltsild',
             antall: 6,
@@ -168,7 +161,6 @@ export const FOLK: Person[] = [
         navn: 'Tore',
         yrke: 'fisker fra Lofoten',
         by: 'bergen',
-        fra: [2, 1],
         valg: {
             tekst: 'Jeg fikk korn av deg i fjor og skulle betale med fisk. Men fisket slo feil. Kan du vente?',
             svar: [
@@ -199,7 +191,6 @@ export const FOLK: Person[] = [
         navn: 'Lysbet',
         yrke: 'vever',
         by: 'brugge',
-        fra: [2, 1],
         best: {
             vare: 'torrfisk',
             antall: 8,
@@ -213,7 +204,6 @@ export const FOLK: Person[] = [
         navn: 'William',
         yrke: 'portvakt',
         by: 'london',
-        fra: [2, 2],
         valg: {
             tekst: 'Byporten er i ferd med å rase sammen. Betaler dere 250 mark for å reparere den, får dere godt rykte her.',
             svar: [
@@ -242,7 +232,6 @@ export const FOLK: Person[] = [
         navn: 'Henning',
         yrke: 'båtbygger',
         by: 'stralsund',
-        fra: [3, 1],
         best: {
             vare: 'torrfisk',
             antall: 8,
@@ -252,41 +241,10 @@ export const FOLK: Person[] = [
         fakta: 'En kogge hadde høye sider og ett stort seil. Den gikk ikke fort, men den hadde plass til mye.',
     },
     {
-        id: 'mogens',
-        navn: 'Herr Mogens',
-        yrke: 'kongens mann',
-        by: 'lubeck',
-        fra: [3, 1],
-        valg: {
-            tekst: 'Kongen gir deg 1000 mark hvis du slutter å hjelpe de andre byene. Ingen trenger å få vite det.',
-            naar: (g) => g.krigen && g.s.kongen.makt > 30,
-            svar: [
-                {
-                    knapp: 'Nei. Vi står sammen',
-                    svar: 'Det kommer du til å angre på! (Byene hører om svaret ditt, og kongen mister makt.)',
-                    gjor: (g) => {
-                        g.s.kongen.makt = Math.max(20, g.s.kongen.makt - 12);
-                    },
-                },
-                {
-                    knapp: 'Ta 1000 mark',
-                    svar: 'Klokt valg. (Byene mister motet, og kongen får mer makt.)',
-                    gjor: (g) => {
-                        g.s.mark += 1000;
-                        g.s.kongen.makt = Math.min(100, g.s.kongen.makt + 20);
-                    },
-                },
-            ],
-        },
-        takk: '',
-        fakta: 'Ikke alle byene ble med mot kongen. Krig var dyrt, og byer langt fra havet syntes ikke at striden angikk dem.',
-    },
-    {
         id: 'oksinja',
         navn: 'Oksinja',
         yrke: 'pelshandler',
         by: 'novgorod',
-        fra: [4, 1],
         best: {
             vare: 'saltsild',
             antall: 10,
@@ -300,7 +258,6 @@ export const FOLK: Person[] = [
         navn: 'Wulf',
         yrke: 'sjørøver',
         by: 'visby',
-        fra: [4, 2],
         valg: {
             tekst: 'Betal 800 mark, så lar vi skipene dine være i et år. De andre kjøpmennene kan vi jo alltids ta.',
             naar: (g) => g.roverne,
@@ -332,8 +289,6 @@ export const FOLK: Person[] = [
         navn: 'Dorothea',
         yrke: 'linhandler',
         by: 'riga',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'saltsild',
             antall: 8,
@@ -347,8 +302,6 @@ export const FOLK: Person[] = [
         navn: 'Mats',
         yrke: 'havnevakt',
         by: 'reval',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'salt',
             antall: 10,
@@ -362,8 +315,6 @@ export const FOLK: Person[] = [
         navn: 'Gudrun',
         yrke: 'vertshuskone',
         by: 'oslo',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'ol',
             antall: 8,
@@ -377,8 +328,6 @@ export const FOLK: Person[] = [
         navn: 'Sigrid',
         yrke: 'lysstøper',
         by: 'trondheim',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'voks',
             antall: 6,
@@ -392,8 +341,6 @@ export const FOLK: Person[] = [
         navn: 'Esben',
         yrke: 'kjøpmann',
         by: 'kobenhavn',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'ol',
             antall: 8,
@@ -407,8 +354,6 @@ export const FOLK: Person[] = [
         navn: 'Margery',
         yrke: 'ullhandler',
         by: 'boston',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'torrfisk',
             antall: 8,
@@ -422,8 +367,6 @@ export const FOLK: Person[] = [
         navn: 'Elsbeth',
         yrke: 'silkevever',
         by: 'koln',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'saltsild',
             antall: 10,
@@ -437,8 +380,6 @@ export const FOLK: Person[] = [
         navn: 'Kunigund',
         yrke: 'vertinne',
         by: 'frankfurt',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'saltsild',
             antall: 8,
@@ -452,8 +393,6 @@ export const FOLK: Person[] = [
         navn: 'Kunz',
         yrke: 'rustningsmaker',
         by: 'nurnberg',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'klede',
             antall: 8,
@@ -467,8 +406,6 @@ export const FOLK: Person[] = [
         navn: 'Eliška',
         yrke: 'pensjonatvert',
         by: 'praha',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'saltsild',
             antall: 8,
@@ -482,8 +419,6 @@ export const FOLK: Person[] = [
         navn: 'Zofia',
         yrke: 'baker',
         by: 'krakow',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'saltsild',
             antall: 8,
@@ -497,8 +432,6 @@ export const FOLK: Person[] = [
         navn: 'Perrette',
         yrke: 'fargere',
         by: 'rouen',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'torrfisk',
             antall: 8,
@@ -512,8 +445,6 @@ export const FOLK: Person[] = [
         navn: 'Guilhem',
         yrke: 'vinbonde',
         by: 'bordeaux',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'korn',
             antall: 10,
@@ -527,8 +458,6 @@ export const FOLK: Person[] = [
         navn: 'Inês',
         yrke: 'fiskerkone',
         by: 'lisboa',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'torrfisk',
             antall: 10,
@@ -542,8 +471,6 @@ export const FOLK: Person[] = [
         navn: 'Leonor',
         yrke: 'såpekoker',
         by: 'sevilla',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'tommer',
             antall: 8,
@@ -557,8 +484,6 @@ export const FOLK: Person[] = [
         navn: 'Jaume',
         yrke: 'havnearbeider',
         by: 'barcelona',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'korn',
             antall: 10,
@@ -572,8 +497,6 @@ export const FOLK: Person[] = [
         navn: 'Honorat',
         yrke: 'fisker',
         by: 'marseille',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'korn',
             antall: 10,
@@ -587,8 +510,6 @@ export const FOLK: Person[] = [
         navn: 'Battista',
         yrke: 'karttegner',
         by: 'genova',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'klede',
             antall: 8,
@@ -602,8 +523,6 @@ export const FOLK: Person[] = [
         navn: 'Bice',
         yrke: 'bankdatter',
         by: 'firenze',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'korn',
             antall: 10,
@@ -617,8 +536,6 @@ export const FOLK: Person[] = [
         navn: 'Zanetta',
         yrke: 'glassblåser',
         by: 'venezia',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'tommer',
             antall: 8,
@@ -632,8 +549,6 @@ export const FOLK: Person[] = [
         navn: 'Nikola',
         yrke: 'lege',
         by: 'ragusa',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'klede',
             antall: 8,
@@ -647,8 +562,6 @@ export const FOLK: Person[] = [
         navn: 'Theodora',
         yrke: 'silkevever',
         by: 'konstantinopel',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'klede',
             antall: 8,
@@ -662,8 +575,6 @@ export const FOLK: Person[] = [
         navn: 'Karim',
         yrke: 'krydderhandler',
         by: 'aleksandria',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'tommer',
             antall: 8,
@@ -677,8 +588,6 @@ export const FOLK: Person[] = [
         navn: 'Salma',
         yrke: 'teppevever',
         by: 'tunis',
-        verden: true,
-        fra: [0, 5],
         best: {
             vare: 'klede',
             antall: 8,
@@ -689,11 +598,8 @@ export const FOLK: Person[] = [
     },
 ];
 export const person = (id: string) => FOLK.find((p) => p.id === id)!;
-/** Alle som kan bli venner. Kongens mann og sjørøveren er ingens venn. */
+/** Alle som kan bli venner. Sjørøveren er ingens venn. */
 export const VENNER = FOLK.filter((p) => p.best);
-/** De eleven kan bli venn med. Noen av dem bor i byer som bare finnes i den åpne verdenen. */
-export const vennerI = (verden: boolean) => VENNER.filter((p) => verden || !p.verden);
-
 /** En bestilling eleven har sagt ja til. */
 export interface Bestilling {
     hvem: string;
@@ -746,7 +652,7 @@ export function nesteBrev(g: Sild): Folket['brev'] {
     const klare = FOLK.filter((p) => {
         const nylig = g.s.tid - (f.spurt[p.id] ?? -1e9) < TALL.aar * 1.3;
         const opptatt = f.best.some((b) => person(b.hvem).by === p.by);
-        return g.kjenner(p) && !nylig && !opptatt && p.by in g.s.byer && !g.lukket(p.by);
+        return g.kjenner(p) && !nylig && !opptatt && p.by in g.s.byer;
     }).sort(
         (a, b) =>
             +f.venner.includes(a.id) - +f.venner.includes(b.id) ||
@@ -762,7 +668,7 @@ export function nesteBrev(g: Sild): Folket['brev'] {
         if (!f.venner.includes(p.id)) {
             const { vare, antall } = p.best;
             if (!g.s.laget[vare] || !g.kanLages(vare)) continue;
-            // I den åpne verdenen er det ikke sikkert at byen kjøper varen denne gangen
+            // Det er ikke sikkert at byen kjøper varen denne gangen
             if (!g.bydata(p.by).marked.some((m) => m.vare === vare)) continue;
             return { hvem: p.id, valg: false, vare, antall, lonn: lonn(g, p.by, vare, antall) };
         }
@@ -773,7 +679,6 @@ export function nesteBrev(g: Sild): Folket['brev'] {
             .bydata(p.by)
             .marked.filter(
                 (m) =>
-                    m.kap <= g.s.kap &&
                     m.pris > 5 &&
                     m.vare !== 'salt' &&
                     g.kanLages(m.vare) &&
@@ -799,9 +704,3 @@ export function brevtekst(g: Sild, b: NonNullable<Folket['brev']>) {
     if (!g.s.folk.venner.includes(p.id)) return p.best!.tekst;
     return IGJEN[g.s.folk.levert % IGJEN.length](`${b.antall} ${VARENAVN[b.vare!]}`);
 }
-/** Kan brevet fortsatt ligge der? Ikke når byen er stengt eller varen ikke går an å lage lenger. */
-export const kanSkrive = (g: Sild, b: NonNullable<Folket['brev']>) =>
-    !g.lukket(person(b.hvem).by) && (!b.vare || g.kanLages(b.vare));
-/** Når kongen tar byen, kan ingen levere der. */
-export const kanLeveres = (g: Sild, b: Bestilling) =>
-    !(g.krigen && person(b.hvem).by === KONGEN.by);

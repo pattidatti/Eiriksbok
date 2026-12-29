@@ -58,7 +58,7 @@ export const storvann = (elv: boolean, fram: string) => {
  // Hvor mye vann du ser gjennom, og hvor dypt det er rett ned.
  float gjennom = max(0., zB - zV) * ls / zV, ned = min(gjennom * max(-synR.y, .04), max(vDyp, 0.) + .8);
  float strand = min(vDyp, ned * 1.3) + kr.x * .4;
- vec3 vannF = mix(mix(vec3(.13, .74, .64), vec3(.02, .43, .56), smoothstep(.2, 2.6, vDyp)), vec3(.008, .13, .33), smoothstep(2., 9., vDyp));
+ vec3 vannF = mix(mix(vec3(.13, .2, .185), vec3(.05, .115, .13), smoothstep(.2, 2.6, vDyp)), vec3(.012, .035, .055), smoothstep(2., 9., vDyp));
  float blonde = 1. - smoothstep(.02, ${elv ? '.17' : '.22'}, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.2, .075) + kr * .06' : 'vXZ * .085 + kr * .13'}).b);
  blonde = max(blonde, (1. - smoothstep(.02, .2, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.5, .2)' : 'vXZ * .23 - kr * .1 + tidU * .004'}).b)) * .6 * tett4);
  ${elv ? '' : 'blonde *= .15 + .85 * smoothstep(.4, .62, v2.g + (v1.g - .5) * .5);'}
@@ -71,7 +71,7 @@ export const storvann = (elv: boolean, fram: string) => {
  // Skum rundt alt som stikker opp: steiner, brygger og den som bader.
  skum = max(skum, smoothstep(.34 + v3.g * .3, .04, ned) * ${elv ? '(.16 + .5 * smoothstep(.45, .75, v3.r) + .2 * blonde)' : '(.3 + .7 * blonde)'} * smoothstep(120., 40., ls));
  skum = clamp(skum, 0., 1.)${elv ? '' : ' * (.25 + .75 * fjernt)'};
- diffuseColor = vec4(mix(vannF, vec3(.93, .98, 1.), skum), 1.);`
+ diffuseColor = vec4(mix(vannF, vec3(.72, .77, .79), skum), 1.);`
                 )
                 .replace(
                     '#include <normal_fragment_begin>',
@@ -84,13 +84,13 @@ export const storvann = (elv: boolean, fram: string) => {
   // Bunnen, brutt av krusningene. Det som er foran vannet, skal ikke smitte inn.
   vec2 brudd = her + hel * vec2(.8, 1.1) * min(gjennom, 2.5) / max(zV, 2.) * .55; if (dybdeVed(brudd) < zV) brudd = her;
   float gj2 = max(0., dybdeVed(brudd) - zV) * ls / zV; vec3 bunn = texture2D(bildeT, brudd).rgb;
-  vec3 slipp = exp(-gj2 * vec3(.62, .2, .17) * ${elv ? '1.2' : '1.'});
+  vec3 slipp = exp(-gj2 * vec3(.5, .3, .28) * ${elv ? '1.2' : '1.'});
   // Lysnettet på bunnen, der sola når ned.
   vec2 bp = (cameraPosition + synR * (ls + gj2)).xz + solRetning.xz * gj2 * .3;
   float c1 = texture2D(stoyT, bp * .061 + vec2(tidU * .008, tidU * .005)).b, c2 = texture2D(stoyT, bp * .083 - vec2(tidU * .007, -tidU * .009)).b;
   float nett = pow(1. - clamp(min(c1, c2) * 2.1 + abs(c1 - c2) * 1.2, 0., 1.), 3.) * smoothstep(.1, .7, ned) * smoothstep(60., 20., ls);
-  bunn *= 1. + nett * 1.5 * solS * dag;
-  vec3 v = mix(gl_FragColor.rgb, bunn * mix(vec3(1.), vec3(.78, 1.04, 1.02), clamp(gj2, 0., 1.)), slipp * (1. - skum));
+  bunn *= 1. + nett * .8 * solS * dag;
+  vec3 v = mix(gl_FragColor.rgb, bunn * mix(vec3(1.), vec3(.82, .97, .95), clamp(gj2, 0., 1.)), slipp * (1. - skum));
   // Speilingen: først det som er i bildet, så himmelen.
   // Sett langs flata blir selv små bølger store i speilbildet. Derfor roes de med avstanden.
   float rolig = mix(.035, .17, smoothstep(.02, .5, -synR.y)) * (.7 + .4 * vindU);

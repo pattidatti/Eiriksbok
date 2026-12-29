@@ -9,6 +9,7 @@ import { prove, pust } from './forhaand';
 import { figurdeler } from './folkdeler';
 import { rideform } from './ridedyrmodeller';
 import { salform } from './salmodeller';
+import { STILER } from './stiler';
 import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './tingdeler';
 import { Stas, type Stasdel } from './stas';
@@ -47,6 +48,7 @@ const tegnAlle = async () => {
         g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     g.setSize(S, S, false);
     g.toneMapping = T.NeutralToneMapping;
+    g.toneMappingExposure = 1.35;
     const s = new T.Scene(),
         k = new T.PerspectiveCamera(26, 1, 1, 200),
         l = new T.DirectionalLight('#fff2dc', 3.2),
@@ -122,7 +124,7 @@ const tegnAlle = async () => {
     for (const [navn, deler, ry, rx] of tegnmodeller()) await ta(navn, deler, '#ffffff', 0, ry, rx);
     for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
     const d = figurdeler();
-    await ta('klaer0', d.kropp, '#d2553d');
+    await ta('klaer0', STILER.hogd.del('kropp'), '#d2553d');
     for (let i = 1; i <= 5; i++)
         await ta(`sal${i}`, salform('hest', i as Trinn, 1), '#c8503a', 0, 0.9, 0.12);
     await ta('tegn:rev', rideform('rev', 0.6), '#ffffff', 0, 0.8);

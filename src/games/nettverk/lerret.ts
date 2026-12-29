@@ -1,6 +1,6 @@
-// Felles scene for kapitlene: lerret i full størrelse, kamera, fast tidssteg og kartet i bunnen.
-// Kartet tegnes én gang til et eget lerret, så Chromebooken bare tegner ruter, skip og byer hvert bilde.
-import type { Ferdigkart } from './ferdigkart';
+// Bunnen i scenen: lerret i full størrelse, kamera, fast tidssteg og kartet.
+// Kartet ligger ferdig skalert på et eget lerret, så Chromebooken bare tegner skip og byer hvert bilde.
+import { Ferdigkart } from './ferdigkart';
 import type { Kartmaler, Kartsvar } from './kartmaler';
 import { bilde, erUskarpt, nyttSkjermbilde } from './hansaTegn';
 import { punktPaa, STEG, type Sjokart, type Vei } from './felles';
@@ -21,21 +21,6 @@ const kamera = (b: { skala: number; ox: number; oy: number }): Kamera => ({
 });
 export const SKRIFT = "'Schibsted Grotesk Variable', system-ui, sans-serif";
 
-export interface Kartfarger {
-    sjo: string;
-    sjoKyst: string;
-    land: string;
-    kyst: string;
-}
-
-/** Egen maler for bunnen. Får hele flata som synes, i kartenheter. */
-export type Bunnmaler = (
-    c: CanvasRenderingContext2D,
-    land: Path2D,
-    u: { x0: number; y0: number; x1: number; y1: number },
-    dpr: number
-) => void;
-
 interface Flyter {
     x: number;
     y: number;
@@ -51,11 +36,9 @@ export interface Punkt {
 
 export abstract class Lerret {
     protected readonly lerret: HTMLCanvasElement;
-    private sjokart: Sjokart;
-    private readonly farger: Kartfarger | Bunnmaler;
+    private readonly sjokart: Sjokart;
     protected c: CanvasRenderingContext2D;
-    private readonly bunn = document.createElement('canvas');
-    protected landSti: Path2D;
+    protected readonly landSti: Path2D;
     private raf = 0;
     private sist = 0;
     private rest = 0;
@@ -63,17 +46,18 @@ export abstract class Lerret {
     protected skala = 1;
     protected ox = 0;
     protected oy = 0;
-    /** Malt kart i høyere oppløsning, til bruk når eleven zoomer inn. */
-    private stor: { l: HTMLCanvasElement; s: number; ox: number; oy: number } | null = null;
-    /** Hele kartet, slik det passer på skjermen. Zoomen regnes ut fra dette. */
+    /** Kartet slik det ligger når zoomen er 1. Zoomen regnes ut fra dette. */
     private grunn = { s: 1, ox: 0, oy: 0 };
-    /** Hvor langt ut det går an å zoome. Under 1 bare på små skjermer, der kartet er større enn skjermen. */
+    /** Hvor langt ut det går an å zoome. Kartet er større enn skjermen, så det er under 1. */
     protected zMin = 1;
     /** Det malte feltet og det feltet eleven kan flytte seg i (venstre, topp, høyre, bunn i kartenheter). */
     private malt = [0, 0, 0, 0];
     private felt = [0, 0, 0, 0];
-    /** Et kart som er malt på forhånd. Da males ingenting her. */
-    protected ferdig: Ferdigkart | null = null;
+    /** Kartet er malt på forhånd, så ingenting males her. */
+    private readonly ferdig = new Ferdigkart(() => {
+        // Har karttråden svart, trengs ikke det grove kartet
+        if (!this.maler?.svar) this.tegnOm();
+    });
     /** Punktet på kartet som skal bli i midten når skjermen brettes eller snus. */
     private bliVed: Punkt | null = null;
     private z = 1;
@@ -100,8 +84,6 @@ export abstract class Lerret {
     protected perPiksel = 1;
     /** Størrelsen på skjermbildet i vanlige piksler. Å spørre nettleseren hver gang er dyrt. */
     protected skjerm = { w: 1, h: 1 };
-    /** Plass til butikken på høyre side. */
-    protected luftHoyre = 0;
     pause = false;
     fart = 1;
     private flytere: Flyter[] = [];
@@ -109,10 +91,9 @@ export abstract class Lerret {
     protected sprett = new Map<string, number>();
     protected readonly rolig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    constructor(lerret: HTMLCanvasElement, sjokart: Sjokart, farger: Kartfarger | Bunnmaler) {
+    constructor(lerret: HTMLCanvasElement, sjokart: Sjokart) {
         this.lerret = lerret;
         this.sjokart = sjokart;
-        this.farger = farger;
         this.c = lerret.getContext('2d', { alpha: false })!;
         this.landSti = new Path2D(sjokart.kart.land);
         this.ro = new ResizeObserver(() => this.tilpass(true));
@@ -160,15 +141,8 @@ export abstract class Lerret {
     }
     /** To fingre på skjermen: slipp det som var i gang. */
     protected avbrytTrykk() {}
-    /** På en liten skjerm: hvor mye kartet skal forstørres, og hvor det skal begynne. Ellers null. */
-    protected naerbilde(): {
-        s: number;
-        ved: Punkt;
-        /** Hele feltet eleven kan flytte seg i. */
-        felt?: number[];
-    } | null {
-        return null;
-    }
+    /** Hvor stort kartet er når zoomen er 1, hvor det skal begynne, og hele feltet eleven kan flytte seg i. */
+    protected abstract naerbilde(): { s: number; ved: Punkt; felt: number[] };
     /** Utsnittet er zoomet eller flyttet. */
     protected nyttUtsnitt() {}
     /** Musa forlot kartet, for eksempel inn på en knapp. */
@@ -181,13 +155,6 @@ export abstract class Lerret {
         this.felt = this.malt = f;
         if (w && h) this.zMin = Math.min(1, Math.max(w / (f[2] - f[0]), h / (f[3] - f[1])) / g);
     }
-    /** Bytter til et annet kart og maler det med en gang. Utsnittet begynner på nytt. */
-    protected byttKart(kart: Sjokart) {
-        this.sjokart = kart;
-        this.landSti = new Path2D(kart.kart.land);
-        this.tilpass();
-    }
-
     /**
      * Det som ligger stille på kartet, tegnes én gang til et eget lerret og brukes til noe endrer seg.
      * Gir null når det må tegnes på nytt hvert bilde.
@@ -239,7 +206,7 @@ export abstract class Lerret {
     /** Et drag med musa som venter på neste bilde. Musa kan melde fra mange ganger mellom to bilder. */
     private flyttet = false;
 
-    /** Kameraet begynner på nytt etter at kartet er byttet eller skjermen har fått ny størrelse. */
+    /** Kameraet begynner på nytt etter at skjermen har fått ny størrelse. */
     private nyttKart() {
         this.grunn = { s: this.skala, ox: this.ox, oy: this.oy };
         this.flukt = this.folger = null;
@@ -247,10 +214,6 @@ export abstract class Lerret {
         this.z = this.zMaal = 1;
         if (this.zMin < 1) this.settUtsnitt(1, this.ox, this.oy, 0, 0);
         this.nyttUtsnitt();
-    }
-    /** Er kartet et bilde det går an å zoome i? */
-    private get kanZoome() {
-        return !!this.ferdig || !!this.stor;
     }
     /** Laget med det som ligger stille, må tegnes om. */
     protected tegnOm() {
@@ -262,10 +225,9 @@ export abstract class Lerret {
         const { clientWidth: w, clientHeight: h } = this.lerret;
         if (!w || !h) return;
         if (!this.klar) this.skjerm = { w, h };
-        // Et malt kart tar litt tid. Dras vinduet i, strekkes det gamle til det blir ro.
+        // Dras vinduet i, strekkes det gamle bildet til det blir ro.
         clearTimeout(this.maleVent);
-        const malt = typeof this.farger === 'function';
-        if (rolig && malt && this.klar) {
+        if (rolig && this.klar) {
             if (
                 Math.round(w * this.dpr) === this.lerret.width &&
                 Math.round(h * this.dpr) === this.lerret.height
@@ -281,116 +243,26 @@ export abstract class Lerret {
         this.klar = true;
         this.skjerm = { w, h };
         if (this.lag) this.lag.k = '';
-        const { bredde, hoyde } = this.sjokart.kart;
         this.lerret.width = Math.round(w * dpr);
         this.lerret.height = Math.round(h * dpr);
-        // Toppen og bunnen har knapper, så selve spillkartet får litt luft der
-        const s = Math.min(w / bredde, (h - 56) / hoyde);
-        this.skala = s * dpr;
-        this.perPiksel = 1 / s;
-        const ledig = w - bredde * s;
-        this.ox = Math.max(Math.min(0, ledig / 2), (ledig - this.luftHoyre) / 2) * dpr;
-        this.oy = ((h - 56 - hoyde * s) / 2) * dpr;
-        const [mx, my] = [-this.ox / this.skala, -this.oy / this.skala];
-        this.malt = [
-            mx,
-            my,
-            mx + this.lerret.width / this.skala,
-            my + this.lerret.height / this.skala,
-        ];
-        this.zMin = 1;
-        const naer = malt ? this.naerbilde() : null;
-        if (naer?.felt) {
-            // Et kart som er større enn skjermen. Lengst ute fyller det malte feltet akkurat skjermen
-            const [x0, y0, x1, y1] = (this.felt = this.malt = naer.felt);
-            const minst = Math.max(s, w / (x1 - x0), h / (y1 - y0));
-            const vanlig = Math.max(naer.s, minst * 1.05);
-            this.zMin = minst / vanlig;
-            this.skala = vanlig * dpr;
-            this.perPiksel = 1 / vanlig;
-            const ved = this.bliVed ?? naer.ved;
-            this.ox = this.lerret.width / 2 - ved.x * this.skala;
-            this.oy = this.lerret.height / 2 - ved.y * this.skala;
-        } else if (naer && naer.s > s * 1.04) {
-            // Hele kartet ville blitt for lite, så eleven ser en del av det og kan flytte seg
-            this.zMin = s / naer.s;
-            this.skala = naer.s * dpr;
-            this.perPiksel = 1 / naer.s;
-            this.felt = [-60, -250, bredde + 60, hoyde + 390];
-            const ved = this.bliVed ?? naer.ved;
-            this.ox = this.lerret.width / 2 - ved.x * this.skala;
-            this.oy = this.lerret.height / 2 - ved.y * this.skala;
-        }
+        // Kartet er større enn skjermen. Lengst ute fyller det malte feltet akkurat skjermen
+        const { bredde, hoyde } = this.sjokart.kart;
+        const naer = this.naerbilde();
+        const [x0, y0, x1, y1] = (this.felt = this.malt = naer.felt);
+        const minst = Math.max(
+            Math.min(w / bredde, (h - 56) / hoyde),
+            w / (x1 - x0),
+            h / (y1 - y0)
+        );
+        const vanlig = Math.max(naer.s, minst * 1.05);
+        this.zMin = minst / vanlig;
+        this.skala = vanlig * dpr;
+        this.perPiksel = 1 / vanlig;
+        const ved = this.bliVed ?? naer.ved;
+        this.ox = this.lerret.width / 2 - ved.x * this.skala;
+        this.oy = this.lerret.height / 2 - ved.y * this.skala;
         this.bliVed = null;
-
-        if (this.ferdig) return this.nyttKart();
-        this.bunn.width = this.lerret.width;
-        this.bunn.height = this.lerret.height;
-        const b = this.bunn.getContext('2d', { alpha: false })!;
-        const farger = this.farger;
-        if (typeof farger === 'function') {
-            // Males én gang i høy oppløsning. Utgaven for hele kartet er den samme, krympet.
-            const [x0, y0, x1, y1] = this.malt;
-            const [b0, h0] = [(x1 - x0) * this.skala, (y1 - y0) * this.skala];
-            const k = Math.max(
-                this.zMin < 1 ? 0.6 : 1,
-                Math.min(2, Math.sqrt(6_500_000 / (b0 * h0)))
-            );
-            const l = document.createElement('canvas');
-            l.width = Math.round(b0 * k);
-            l.height = Math.round(h0 * k);
-            const g = l.getContext('2d', { alpha: false })!;
-            g.setTransform(
-                this.skala * k,
-                0,
-                0,
-                this.skala * k,
-                -x0 * this.skala * k,
-                -y0 * this.skala * k
-            );
-            farger(
-                g,
-                this.landSti,
-                {
-                    x0,
-                    y0,
-                    x1,
-                    y1,
-                },
-                dpr * k
-            );
-            this.stor = {
-                l,
-                s: this.skala * k,
-                ox: -x0 * this.skala * k,
-                oy: -y0 * this.skala * k,
-            };
-            this.maler?.nyKilde(this.stor);
-            if (this.zMin === 1) {
-                b.setTransform(1, 0, 0, 1, 0, 0);
-                b.imageSmoothingQuality = 'high';
-                b.drawImage(l, 0, 0, this.bunn.width, this.bunn.height);
-            }
-            return this.nyttKart();
-        }
-        b.fillStyle = farger.sjo;
-        b.fillRect(0, 0, this.bunn.width, this.bunn.height);
-        b.setTransform(this.skala, 0, 0, this.skala, this.ox, this.oy);
-        const sti = this.landSti;
-        b.lineJoin = 'round';
-        b.strokeStyle = farger.sjoKyst;
-        for (const br of [26, 13]) {
-            b.globalAlpha = 0.5;
-            b.lineWidth = br;
-            b.stroke(sti);
-        }
-        b.globalAlpha = 1;
-        b.fillStyle = farger.land;
-        b.fill(sti);
-        b.strokeStyle = farger.kyst;
-        b.lineWidth = 1.6;
-        b.stroke(sti);
-        b.setTransform(1, 0, 0, 1, 0, 0);
+        this.nyttKart();
     }
 
     // --- Zoom og flytting ----------------------------------------------------------------
@@ -494,7 +366,6 @@ export abstract class Lerret {
 
     /** Zoomer rundt et punkt i lerretet. Uten punkt: midten av skjermen. */
     zoomMed(faktor: number, p?: Punkt) {
-        if (!this.kanZoome) return;
         const q = p ?? { x: this.lerret.width / 2, y: this.lerret.height / 2 };
         this.flukt = null;
         this.zFart = 0;
@@ -593,7 +464,6 @@ export abstract class Lerret {
     }
 
     private hjul = (e: WheelEvent) => {
-        if (!this.kanZoome) return;
         e.preventDefault();
         const d = Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1)));
         // Klyping på en styreflate kommer som hjul med ctrl, i mye mindre steg
@@ -736,7 +606,7 @@ export abstract class Lerret {
         c.restore();
     }
     private get kant() {
-        return this.ferdig || this.zMin < 1 || this.z > 1 ? Math.round(LAGKANT * this.dpr) : 0;
+        return Math.round(LAGKANT * this.dpr);
     }
     private bestillFoerste() {
         const { width: w, height: h } = this.lerret;
@@ -911,24 +781,8 @@ export abstract class Lerret {
 
     /** Selve kartet, i den oppløsningen som passer til zoomen. Etterpå tegnes det i kartenheter. */
     private tegnKartet(grovt = false) {
-        const c = this.c;
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        const st = this.stor;
-        if (this.ferdig) {
-            this.ferdig.tegn(c, this.skala, this.ox, this.oy, grovt);
-            this.bordet();
-        } else {
-            if (st && (this.z > 1 || this.zMin < 1)) {
-                const f = this.skala / st.s;
-                if (this.oy > st.oy * f) {
-                    c.fillStyle = '#2f1c0d';
-                    c.fillRect(0, 0, c.canvas.width, this.oy - st.oy * f + 1);
-                }
-                c.setTransform(f, 0, 0, f, this.ox - st.ox * f, this.oy - st.oy * f);
-                c.drawImage(st.l, 0, 0);
-                this.bordet();
-            } else c.drawImage(this.bunn, 0, 0);
-        }
+        this.ferdig.tegn(this.c, this.skala, this.ox, this.oy, grovt);
+        this.bordet();
         this.tilKartenheter();
     }
     private tilKartenheter() {
@@ -957,7 +811,7 @@ export abstract class Lerret {
         this.flyttNaa();
         this.lerret.setPointerCapture(e.pointerId);
         this.fingre.set(e.pointerId, this.tilPx(e));
-        if (this.kanZoome && this.fingre.size === 2) {
+        if (this.fingre.size === 2) {
             this.avbrytTrykk();
             this.ledPeker = false;
             this.holder = null;

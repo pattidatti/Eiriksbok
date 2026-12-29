@@ -3,13 +3,14 @@
 //
 // Hva det koster, per bilde i skjermens størrelse (full = 1, målt i piksler som regnes ut):
 //   verden         full, 4 prøver per piksel, 16 bit per farge       (44 byte per piksel, 91 MB i 1920x1080)
-//   skyggelag      Høy 3 lag à 1536 (to om gangen), Ultra 4 lag à 2048 (tre om gangen). 72 / 134 MB
+//   skyggelag      Høy 3 lag à 1536, Ultra 4 lag à 2048, som regel ett om gangen. 72 / 134 MB
 //   kroker         1/4, og to runder jevning i 1/4                    (12 byte per 4 piksler)
 //   våt bakke      1/4, bare når det er vått
-//   stråler        Høy 1/9 med 14 steg, Ultra 1/4 med 26 steg, dobbelt så mange i skogen, og to runder jevning
+//   stråler        Høy 1/9 med 12 steg, Ultra 1/4 med 16 steg, dobbelt så mange i skogen, og to runder jevning
 //   glød           1/4 + 1/16 + ... , ned og opp, til sammen ca. 2/3
 //   linse          1/4, bare når et vindu er åpent
 //   sammensetting  full, én runde
+//   oppskalering   skjermen, fem oppslag. Bare denne og nettsiden er i full størrelse når maskinen strever
 
 import * as T from 'three';
 import { BILDEVALG, type Bildevalg } from '../bildevalg';
@@ -32,6 +33,7 @@ import {
     type Ledd,
 } from './grafikkpass';
 import { fartsprove } from './fartsprove';
+import { oppskalerer, skarphet, startskala } from './oppskalering';
 import { Kaskader } from './grafikkskygger';
 import type { Himmel } from './himmel';
 import { syn } from './syn';
@@ -90,20 +92,36 @@ export const gjettBilde = (m = maskin(), prove = fartsprove): Bildevalg => {
 const W = new Float32Array(6),
     MOT = new T.Vector3(),
     A = new T.Vector3();
-/** Fargetonen i hver landsdel: kontrast, metning, farge i skyggene (3), farge i lyset (3), hinne av glød. */
+/**
+ * Et lite drag av farge i hver landsdel: kontrast, metning, farge i skyggene (3), farge i lyset (3), hinne av
+ * glød. Resten av utseendet ligger i stil.ts, så her skal det være lite.
+ */
 const TONE = [
-    [0.1, 1.05, -0.012, 0.0, 0.016, 0.02, 0.012, -0.012, 0.03],
-    [0.2, 1.06, -0.018, 0.004, 0.012, 0.034, 0.022, -0.024, 0.055],
-    [0.08, 1.08, -0.01, 0.004, 0.018, 0.016, 0.012, 0.0, 0.04],
-    [0.16, 1.02, -0.014, -0.004, 0.024, 0.01, 0.01, 0.008, 0.03],
-    [0.26, 1.1, 0.012, -0.012, -0.004, 0.05, 0.012, -0.03, 0.05],
-    [0.1, 1.08, 0.004, -0.012, 0.03, 0.006, 0.01, 0.026, 0.09],
+    [0, 1, -0.004, 0, 0.005, 0.006, 0.004, -0.004, 0.03],
+    [0.04, 1, -0.006, 0.002, 0.004, 0.01, 0.007, -0.008, 0.055],
+    [0, 1.02, -0.003, 0.002, 0.006, 0.005, 0.004, 0, 0.04],
+    [0.04, 0.98, -0.004, -0.001, 0.008, 0.003, 0.003, 0.003, 0.03],
+    [0.1, 1.04, 0.004, -0.004, -0.002, 0.016, 0.004, -0.01, 0.05],
+    [0.03, 1, 0.001, -0.004, 0.01, 0.002, 0.003, 0.008, 0.09],
 ];
 
-/** Tegner bildet. På Enkel og Vanlig går det rett til skjermen, som før. */
+/** Så skarpt bildet er før vi vet hva maskinen klarer. */
+export const forsteSkala = (v: Bildevalg, flate: number, maks: number, m = maskin()) =>
+    startskala(nivaAv(v), STERKT.test(m.kort), flate, maks);
+
+/**
+ * Tegner bildet. På Enkel går det rett til skjermen. På de andre tegnes verden i et bilde for seg, som kan være
+ * mindre enn skjermen og gjøres skarpt til slutt.
+ */
 export class Grafikk {
     /** Er lyskjeden i gang? */
     readonly rik: boolean;
+    /** Tegnes verden i et bilde for seg? Da er lerretet alltid like stort som skjermen. */
+    readonly egetBilde: boolean;
+    private stor: Ledd | null = null;
+    /** Det ferdige bildet på Høy og Ultra, når det er mindre enn skjermen. */
+    private ferdig: T.WebGLRenderTarget | null = null;
+    private del = 1;
     private readonly tegner: T.WebGLRenderer;
     private readonly scene: T.Scene;
     private readonly c: T.PerspectiveCamera;
@@ -136,8 +154,22 @@ export class Grafikk {
         this.c = c;
         this.himmel = himmel;
         this.rik = kvalitet.niva > 1;
+        this.egetBilde = kvalitet.niva > 0;
         this.lysdel = kvalitet.niva > 2 ? 2 : 3;
-        if (!this.rik) return;
+        if (!this.egetBilde) return;
+        this.stor = oppskalerer(!this.rik);
+        if (!this.rik) {
+            this.hoved = new T.WebGLRenderTarget(4, 4, {
+                samples: 4,
+                colorSpace: T.SRGBColorSpace,
+                resolveDepthBuffer: false,
+            });
+            // Fargene er gjort klare for skjermen i skyggeleggerne. Skjermkortet skal ikke gjøre det en gang til.
+            this.hoved.texture.internalFormat = 'RGBA8';
+            (this.hoved as { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
+            return;
+        }
+        this.ferdig = new T.WebGLRenderTarget(4, 4, { depthBuffer: false });
         const n = kvalitet.niva,
             ultra = n > 2;
         this.kask = new Kaskader(
@@ -224,14 +256,19 @@ export class Grafikk {
         m.onBeforeRender = () => this.midtveis();
         this.scene.add(m);
     }
-    /** `b` og `h` er piksler i lerretet. */
-    storrelse(b: number, h: number) {
-        if (!this.rik) return;
+    /** `b` og `h` er piksler i bildet av verden, og `skjermB` er piksler bortover i lerretet. */
+    storrelse(b: number, h: number, skjermB = b) {
+        if (!this.egetBilde) return;
         b = Math.max(8, Math.floor(b));
         h = Math.max(8, Math.floor(h));
+        this.del = b / skjermB;
+        this.stor!.u.fraU.value.set(b, h, 1 / b, 1 / h);
+        this.stor!.u.skarpU.value = skarphet(this.del);
+        if (!this.rik) return this.hoved.setSize(b, h);
         const s = (r: T.WebGLRenderTarget, d: number) =>
             r.setSize(Math.max(2, Math.ceil(b / d)), Math.max(2, Math.ceil(h / d)));
         s(this.hoved, 1);
+        s(this.ferdig!, this.del < 0.99 ? 1 : 1e4);
         for (const r of [...this.halv, this.vaat, this.uklar]) s(r, 2);
         for (const r of this.lys) s(r, this.lysdel);
         this.glod.forEach((r, i) => s(r, 2 ** (i + 1)));
@@ -322,10 +359,10 @@ export class Grafikk {
             ild = this.land[4];
         s.tone.value.set(
             // Under trærne om natta må monstrene synes. Der er bildet mykere og lysere.
-            T_[0] * (1 - 0.6 * natt * skog) + 0.06 * lavt + 0.06 * natt * (1 - skog),
-            T_[1] + 0.05 * lavt - 0.04 * H.sky,
+            T_[0] * (1 - 0.6 * natt * skog),
+            T_[1],
             1 + 0.02 * lavt + 0.14 * natt * skog,
-            bland(0.09, 0.2, Math.max(natt * 0.5, under))
+            0.16 * under
         );
         s.skyggeF.value.set(T_[2] - 0.008 * natt, T_[3] - 0.004 * natt, T_[4] + 0.014 * natt);
         s.hoylysF.value.set(
@@ -434,14 +471,19 @@ export class Grafikk {
     }
     /** Bildet verden tegnes til. Null er rett på skjermen. */
     get maal() {
-        return this.rik ? this.hoved : null;
+        return this.egetBilde ? this.hoved : null;
     }
     /** Sant til skjermkortet er klart. Da legges alt på plass, men ingenting tegnes. */
     venter = false;
     tegn(dt: number) {
         const g = this.tegner;
         if (this.venter) return;
-        if (!this.rik) return g.render(this.scene, this.c);
+        if (!this.egetBilde) return g.render(this.scene, this.c);
+        if (!this.rik) {
+            g.setRenderTarget(this.hoved);
+            g.render(this.scene, this.c);
+            return this.paaSkjermen(this.hoved);
+        }
         this.oppdater(dt);
         this.kask!.neste();
         const { hoved, glod, lys, ledd: L } = this;
@@ -478,10 +520,23 @@ export class Grafikk {
         s.lysT.value = lys[0].texture;
         s.glodT.value = glod[0].texture;
         s.linseT.value = this.uklar.texture;
-        L.sammen.tegn(g, null);
+        const mindre = this.del < 0.99;
+        L.sammen.tegn(g, mindre ? this.ferdig : null);
+        g.autoClear = auto;
+        if (mindre) this.paaSkjermen(this.ferdig!);
+    }
+    private paaSkjermen(fra: T.WebGLRenderTarget) {
+        const g = this.tegner,
+            auto = g.autoClear;
+        g.autoClear = false;
+        this.stor!.u.fraT.value = fra.texture;
+        this.stor!.tegn(g, null);
         g.autoClear = auto;
     }
     dispose() {
+        this.stor?.dispose();
+        this.ferdig?.dispose();
+        if (this.egetBilde && !this.rik) this.hoved.dispose();
         if (!this.rik) return;
         this.kask!.dispose();
         this.hoved.depthTexture?.dispose();

@@ -5,7 +5,8 @@ import * as T from 'three';
 import { lesPaa, skattNr, type PaaSpor } from '../regler/skatter';
 import type { Utstyr } from '../regler/ting';
 import { vask } from '../drakt/penn';
-import { felles, folkestoff } from './bygg';
+import { felles } from './bygg';
+import { figurstoff } from './stiler/maling';
 import { naarKlare, prove } from './forhaand';
 import { Folk, elevUtseende, nyFigur, pynt, type Utseende } from './figur';
 
@@ -42,7 +43,7 @@ const erKlar = (tegner: T.WebGLRenderer) => {
     const { s, k, maal } = (rom ??= nyttRom()),
         for_ = tegner.getRenderTarget(),
         skygge = tegner.shadowMap.enabled,
-        prover = [prove(folkestoff()), prove(folkestoff({ side: T.DoubleSide }))];
+        prover = [prove(figurstoff()), prove(figurstoff({ side: T.DoubleSide }))];
     s.add(...prover);
     tegner.shadowMap.enabled = false;
     tegner.setRenderTarget(maal);
@@ -64,12 +65,14 @@ export const bildet = (tegner: T.WebGLRenderer, b: number, h: number, legg: (r: 
         dis = felles.lavtaake.value.x,
         skyer = felles.skyer.value.z,
         vaat = felles.vaat.value,
+        gull = felles.grad.value.x,
         for_ = tegner.getRenderTarget(),
         klar = tegner.getClearColor(new T.Color()),
         alfa = tegner.getClearAlpha(),
         skygge = tegner.shadowMap.enabled;
     // Blikket følger klokka. Her ser eleven rett fram, med åpne øyne, og været når ikke inn i boka.
     felles.tid.value = 0;
+    felles.grad.value.x = -1;
     felles.natt.value = felles.lavtaake.value.x = felles.skyer.value.z = felles.vaat.value = 0;
     maal.setSize(b, h);
     k.aspect = b / h;
@@ -92,6 +95,7 @@ export const bildet = (tegner: T.WebGLRenderer, b: number, h: number, legg: (r: 
     felles.lavtaake.value.x = dis;
     felles.skyer.value.z = skyer;
     felles.vaat.value = vaat;
+    felles.grad.value.x = gull;
     if (!farger) {
         farger = new Uint8ClampedArray(65536);
         for (let i = 0; i < 31744; i++) farger[i] = tilSkjerm(T.DataUtils.fromHalfFloat(i));

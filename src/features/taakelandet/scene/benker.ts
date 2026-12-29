@@ -678,7 +678,9 @@ export const slaaSammen = (l: T.BufferGeometry[]) => {
         ['normal', 3],
         ['color', 3],
         ['tint', 1],
+        ['emne', 3],
     ] as [string, number][]) {
+        if (!l.every((g) => g.attributes[navn])) continue;
         const a = new Float32Array(l.reduce((s, g) => s + g.attributes[navn].array.length, 0));
         let o = 0;
         for (const g of l) {

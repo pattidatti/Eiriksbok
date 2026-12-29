@@ -2,12 +2,23 @@
 // av dem med tallene i en tekstur. Slik koster hele torget like mange kall som én elev.
 
 import * as T from 'three';
-import { folkestoff } from './bygg';
-import { formen } from './stashjelp';
 import { ETTER_OYET } from './frisikt';
+import { smaadel } from './smaafolk';
+import type { Bygning } from './stiler';
+import { figurstoff } from './stiler/maling';
 
 /** Leddene, i rekkefølgen de ligger i teksturen. De som finnes på begge sider, har to plasser. */
-const LEDD = ['laar', 'legg', 'overarm', 'underarm', 'haand', 'kropp', 'hode', 'oyne'] as const;
+const LEDD = [
+    'laar',
+    'legg',
+    'overarm',
+    'underarm',
+    'haand',
+    'kropp',
+    'skjort',
+    'hode',
+    'oyne',
+] as const;
 type Ledd = (typeof LEDD)[number];
 const TO: readonly string[] = ['laar', 'legg', 'overarm', 'underarm', 'haand'],
     PLASS = {} as Record<Ledd, number>;
@@ -20,24 +31,25 @@ for (const k of LEDD) {
 const SKYGGEKROPP = ANTALL++,
     /** Fire punkter i teksturen for hvert ledd: tre rader av plassen, og fargen. */
     BREDDE = ANTALL * 4;
-/** Hvor detaljert en kropp er: 1 er den grove, 2 er enkel, og 3 er den minste. */
+/** Hvor detaljert en kropp er: 1 er den vanlige, litt enklere, 2 er bygd for avstand, og 3 er den minste. */
 export type Niva = 1 | 2 | 3;
+type Liten = Exclude<Niva, 1>;
 /** Så mange er det plass til. Figur.ts passer på at bare de nærmeste får de to første. */
-const MAKS: Record<Niva, number> = { 1: 12, 2: 32, 3: 96 };
+const MAKS: Record<Liten, number> = { 2: 32, 3: 96 };
 /** Bare disse kaster skygge. Resten synes ikke i skyggen likevel. */
-const SKYGGE: Ledd[] = ['laar', 'legg', 'kropp', 'hode', 'overarm', 'underarm'],
+const SKYGGE: Ledd[] = ['laar', 'legg', 'kropp', 'skjort', 'hode', 'overarm', 'underarm'],
     /** Er figuren liten i bildet, går armene i ett med kroppen i skyggen. */
-    LITE_SKYGGE = SKYGGE.slice(0, 4);
-/** Alle leddene på ett nivå, eller null så lenge tråden ikke er ferdig med dem. */
-const formene = (n: Niva, hvilke: readonly Ledd[] = LEDD) => {
-    const l = hvilke.map((k) => [k, formen(`folk:${k}`, n)] as const);
-    return l.every(([, g]) => g) ? (l as (readonly [Ledd, T.BufferGeometry])[]) : null;
-};
+    LITE_SKYGGE = SKYGGE.slice(0, 5);
+/** Alle leddene på ett nivå. Bare Rank har lang kjortel. */
+const formene = (b: Bygning, n: Liten, hvilke: readonly Ledd[] = LEDD) =>
+    hvilke.flatMap((k) => {
+        const g = smaadel(b, k, n === 3);
+        return g ? [[k, g] as const] : [];
+    });
 /** Hele kroppen på ett nivå, og bak den det som kaster skyggen. */
-const kroppen = (n: Niva) => {
-    const alle = formene(n),
-        skygger = formene(3, n === 3 ? LITE_SKYGGE : SKYGGE);
-    if (!alle || !skygger) return null;
+const kroppen = (b: Bygning, n: Liten) => {
+    const alle = formene(b, n),
+        skygger = formene(b, 3, n === 3 ? LITE_SKYGGE : SKYGGE);
     const g = new T.InstancedBufferGeometry(),
         biter: [T.BufferGeometry, number][] = [],
         ta = (k: Ledd, form: T.BufferGeometry, plass = PLASS[k]) => {
@@ -55,6 +67,7 @@ const kroppen = (n: Niva) => {
         ['normal', 3],
         ['color', 3],
         ['tint', 1],
+        ['malt', 3],
     ] as const) {
         const l = new Float32Array(antall * w);
         let i = 0;
@@ -82,7 +95,7 @@ vec4 beinet(int k) { return texelFetch(beinT, ivec2(int(bein + .5) * 4 + k, gl_I
  vec4 iKroppen = vec4(transformed, 1.);
  transformed = vec3(dot(beinet(0), iKroppen), dot(beinet(1), iKroppen), dot(beinet(2), iKroppen));`;
 const stoffet = (t: { value: T.Texture }) => {
-    const m = folkestoff({}, 0),
+    const m = figurstoff(),
         vanlig = m.onBeforeCompile,
         nokkel = m.customProgramCacheKey;
     m.onBeforeCompile = (s, r) => {
@@ -91,6 +104,8 @@ const stoffet = (t: { value: T.Texture }) => {
         s.vertexShader =
             HODE +
             s.vertexShader
+                .replace('attribute float ansikt;', '')
+                .replace('? ansikt :', '? beinet(3).a :')
                 .replace(
                     'vColor *= color;',
                     'vColor *= color; vColor.xyz *= mix(vec3(1.), beinet(3).rgb, clamp(tint, 0., 1.));'
@@ -126,8 +141,8 @@ class Flokk {
     private lagt = 0;
     constructor(
         til: T.Object3D,
-        niva: Niva,
-        { g, synlig, skygge: antall }: NonNullable<ReturnType<typeof kroppen>>
+        niva: Liten,
+        { g, synlig, skygge: antall }: ReturnType<typeof kroppen>
     ) {
         this.maks = MAKS[niva];
         this.l = new Float32Array(BREDDE * this.maks * 4);
@@ -154,16 +169,16 @@ class Flokk {
         this.lagt = 0;
         return true;
     }
-    legg(k: Ledd, m: T.Matrix4, c: T.Color) {
+    legg(k: Ledd, m: T.Matrix4, c: T.Color, ansikt: number) {
         let p = PLASS[k];
         if (this.lagt & (1 << p)) p++;
         this.lagt |= 1 << p;
-        this.skriv(p, m, c);
+        this.skriv(p, m, c, ansikt);
     }
     skygge(m: T.Matrix4) {
-        this.skriv(SKYGGEKROPP, m, HVIT);
+        this.skriv(SKYGGEKROPP, m, HVIT, 0);
     }
-    private skriv(p: number, { elements: e }: T.Matrix4, c: T.Color) {
+    private skriv(p: number, { elements: e }: T.Matrix4, c: T.Color, ansikt: number) {
         const { l } = this;
         let i = ((this.n - 1) * BREDDE + p * 4) * 4;
         for (let r = 0; r < 3; r++) {
@@ -174,7 +189,8 @@ class Flokk {
         }
         l[i++] = c.r;
         l[i++] = c.g;
-        l[i] = c.b;
+        l[i++] = c.b;
+        l[i] = ansikt;
     }
     ferdig() {
         this.m.geometry.instanceCount = this.n;
@@ -192,19 +208,19 @@ class Flokk {
 const HVIT = new T.Color(1, 1, 1);
 
 export class Mengde {
-    private flokker = new Map<Niva, Flokk>();
+    private flokker = new Map<Liten, Flokk>();
     private naa: Flokk | null = null;
     private til: T.Object3D;
-    constructor(til: T.Object3D) {
+    private bygning: Bygning;
+    constructor(til: T.Object3D, bygning: Bygning) {
         this.til = til;
+        this.bygning = bygning;
     }
-    /** Gjør klar en figur til på dette nivået. Er det fullt, eller er formen ikke bygd ennå, svarer den nei. */
-    ny(niva: Niva) {
+    /** Gjør klar en figur til på dette nivået. Er det fullt, svarer den nei. */
+    ny(niva: Liten) {
         let f = this.flokker.get(niva);
         if (!f) {
-            const form = kroppen(niva);
-            if (!form) return false;
-            f = new Flokk(this.til, niva, form);
+            f = new Flokk(this.til, niva, kroppen(this.bygning, niva));
             this.flokker.set(niva, f);
         }
         this.naa = f;
@@ -214,8 +230,8 @@ export class Mengde {
     har(k: string): k is Ledd {
         return k in PLASS;
     }
-    legg(k: Ledd, m: T.Matrix4, c: T.Color) {
-        this.naa!.legg(k, m, c);
+    legg(k: Ledd, m: T.Matrix4, c: T.Color, ansikt = 0) {
+        this.naa!.legg(k, m, c, ansikt);
         if (k === 'kropp') this.naa!.skygge(m);
     }
     /** Bare skyggen av kroppen, til dem som har brynje over. */
@@ -232,10 +248,6 @@ export class Mengde {
         for (const f of this.flokker.values()) f.dispose();
     }
 }
-/** Ber tråden bygge alt, så det er klart før den første eleven kommer gående. */
-export const bestillMengden = () => {
-    for (const n of [1, 2, 3] as const) formene(n);
-};
 /** Stoffene, så skjermkortet kan lage programmene før de trengs. */
 export const mengdestoffer = (): [T.Material, T.Material] => {
     const u = { value: new T.DataTexture(new Float32Array(4), 1, 1, T.RGBAFormat, T.FloatType) };

@@ -34,13 +34,13 @@ const kjor = (
     v: Fartsvakt,
     ms: number | ((skala: number, sek: number) => number),
     sek: number,
-    kort = 0
+    kort: number | ((skala: number) => number) = 0
 ) => {
     const ut: (Dom & { sek: number })[] = [];
     let skala = 1;
     for (let t = 0; t < sek * 1000;) {
         const tid = typeof ms === 'number' ? ms : ms(skala, t / 1000),
-            d = v.maal(tid, kort, skala, 1);
+            d = v.maal(tid, typeof kort === 'number' ? kort : kort(skala), skala, 1);
         t += tid;
         if (d) {
             ut.push({ ...d, sek: t / 1000 });
@@ -100,6 +100,23 @@ describe('farten', () => {
         expect(opp(2.5)).toHaveLength(1);
         expect(opp(0)).toHaveLength(0);
         expect(opp(9)).toHaveLength(0);
+    });
+    it('sikter på seksti, ikke bare på at det ikke hakker', () => {
+        // Skjermkortet bruker 22 ms på et helt skarpt bilde. Skjermen viser et nytt hvert 16,7. ms.
+        const kort = (skala: number) => 22 * skala * skala,
+            ut = kjor(new Fartsvakt(VANLIG), (skala) => Math.max(16.7, kort(skala)), 30, kort);
+        expect(ut.at(-1)!.skala).toBeGreaterThanOrEqual(0.75);
+        expect(kort(ut.at(-1)!.skala)).toBeLessThan(16.7);
+        expect(ut.some((d) => d.ned || d.spar)).toBe(false);
+    });
+    it('gir pikslene tilbake når det ikke var dem det sto på', () => {
+        const ut = kjor(new Fartsvakt(VANLIG), 24, 50);
+        expect(Math.min(...ut.map((d) => d.skala))).toBeLessThan(1);
+        expect(ut.at(-1)!.skala).toBe(1);
+    });
+    it('gjør ikke bildet grovt når nettleseren sparer strøm', () => {
+        const ut = kjor(new Fartsvakt(RIK), 33.3, 60, 8);
+        expect(ut.every((d) => d.skala === 1 && !d.spar && !d.ned)).toBe(true);
     });
     it('bryr seg ikke om at fanen har ligget i bakgrunnen', () => {
         const v = new Fartsvakt(RIK);

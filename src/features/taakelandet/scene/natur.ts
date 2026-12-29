@@ -29,6 +29,7 @@ import {
     kobleDis,
     kobleGjennomlys,
     kvalitet,
+    lettDis,
     rekkevidde,
     stoff,
 } from './bygg';
@@ -281,7 +282,9 @@ export const erTre = (v: Vekst) => TRAER.includes(v);
 const dreining = (t: Ting, art: number) =>
     art >= GRUPPE.kystfuru[0] && art < GRUPPE.kystfuru[0] + 2 ? 0.7 + Math.sin(t.r) * 0.35 : t.r;
 
-const GRUTE = 12;
+const GRUTE = 12,
+    /** Blomstene er små og ville. */
+    VILL = 0.62;
 /** Småvekster ingen kan plukke: de er der for at skogbunnen skal leve. */
 const SMAA = [
     'storbregne',
@@ -416,6 +419,9 @@ class Fotograf {
         felles.kantlys.value.setRGB(0, 0, 0);
         felles.lavtaake.value.x = 0;
         felles.natt.value = 0;
+        // Fargene får sin siste behandling når bildet tegnes i verden, ikke nå.
+        const gull = felles.grad.value.x;
+        felles.grad.value.x = -1;
         tegner.shadowMap.enabled = false;
         tegner.setRenderTarget(maal);
         tegner.setClearColor(0x33502f, 0);
@@ -442,6 +448,7 @@ class Fotograf {
         felles.kantlys.value.copy(kant);
         felles.lavtaake.value.x = dis;
         felles.natt.value = natt;
+        felles.grad.value.x = gull;
         tegner.setRenderTarget(for_);
         tegner.setClearColor(klar, alfa);
         tegner.autoClear = auto;
@@ -456,6 +463,7 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
     const m = new T.MeshLambertMaterial({ map: bilde, alphaTest: 0.42, alphaToCoverage: hoy });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
+        lettDis(s);
         kobleGjennomlys(s);
         s.uniforms.nattU = felles.natt;
         s.uniforms.formU = former;
@@ -725,9 +733,9 @@ class Flekker {
     }
 }
 
-const HAGE = [0.25, 0.46, 0.09];
+const HAGE = [0.09, 0.115, 0.035];
 const JF = [0, 0, 0],
-    KLOVERGRONN = [0.2, 0.42, 0.1];
+    KLOVERGRONN = [0.085, 0.115, 0.035];
 /** Ruter med blomster som bare synes på avstand. */
 const FRUTE = 24;
 /** Kula rundt ei rute av marka og det som vokser der. Brukes til å se om ruta er i bildet. */
@@ -1004,11 +1012,17 @@ export class Natur {
             false
         ).faste();
         this.hoygress.m.name = 'hoygress';
-        this.blomst = new Mange(til, mod.blomst(hoy), Math.round(900 * flere), gs, false).faste();
+        this.blomst = new Mange(
+            til,
+            mod.blomst(hoy).scale(VILL, VILL, VILL),
+            Math.round(900 * flere),
+            gs,
+            false
+        ).faste();
         if (hoy)
             this.blomstMidt = new Mange(
                 til,
-                mod.blomst(false),
+                mod.blomst(false).scale(VILL, VILL, VILL),
                 Math.round(900 * flere),
                 gs,
                 false
@@ -1018,7 +1032,7 @@ export class Natur {
         this.stoffer.push(fs);
         this.blomstUte = new Mange(
             til,
-            mod.blomsterflekk(hoy ? 6 : 4),
+            mod.blomsterflekk(hoy ? 6 : 4).scale(0.5, VILL, 0.5),
             hoy ? 1200 : 520,
             fs,
             false
