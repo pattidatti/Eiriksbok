@@ -759,6 +759,8 @@ export class Spill {
             if (!this.kropp.stuper) this.kropp.stup();
             return;
         }
+        if (this.kropp.modus === 'sveve' && kan(this.sp, 'stupslag') && this.kropp.over() > 1.2)
+            return this.kropp.stup();
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68)) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
@@ -1232,7 +1234,7 @@ export class Spill {
         const j = this.jeg,
             { kropp } = this;
         if (j.rull > 0 || kropp.modus === 'svom') return;
-        if (kropp.modus !== 'gaa') return kropp.modus === 'luft' ? undefined : kropp.dytt(0, 0);
+        if (kropp.modus !== 'gaa') return kropp.slippTaket();
         const l = Math.hypot(this.styring.gaa.x, this.styring.gaa.y);
         if (l > 0.1) j.r = j.vilR = this.retning().r;
         j.rull = 0.38;

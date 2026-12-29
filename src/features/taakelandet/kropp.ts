@@ -2,7 +2,7 @@
 // Bakken er et høydekart. Alt annet du kan stå på eller klatre i, ligger i `Hoyder`.
 
 import { lyd } from './lyd';
-import { bakke, bruVed, vannflate, veiVed } from './regler/kart';
+import { UTKIKKEN, bakke, bruVed, vannflate, veiVed } from './regler/kart';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
@@ -16,7 +16,11 @@ const TYNGDE = 24,
     HOPP = 8.6,
     SLAGTID = 0.42,
     /** Brattere enn dette går du ikke. Da klatrer du. */
-    BRATT = 1.12;
+    BRATT = 1.12,
+    /** De første turene slår vingen seg ut selv når du faller. Etterpå vet du hvordan. */
+    LAERT = 3,
+    /** Så høyt over bakken kan du lukke vingen uten å slå deg. */
+    LAVT = 3.4;
 
 export class Kropp {
     readonly v = { x: 0, z: 0 };
@@ -78,10 +82,21 @@ export class Kropp {
         this.v.z += z;
         if (this.modus === 'klatre' || this.modus === 'sveve') this.slipp();
     }
+    /** Rulleknappen når du ikke står på bakken: slipp taket, eller lukk vingen like over bakken. */
+    slippTaket() {
+        if (this.modus === 'klatre') this.slipp();
+        else if (this.modus === 'sveve' && this.over() < LAVT) this.lukk();
+    }
     private slipp() {
         this.modus = 'luft';
         this.vy = Math.min(this.vy, 0);
         this.fallFra = this.s.jeg.y;
+        this.sidenBakke = 0.2;
+    }
+    private lukk() {
+        this.slipp();
+        this.lukket = true;
+        lyd('puff', 0.4);
     }
     get harVinge() {
         return !!this.s.sp.gjort.vinge;
@@ -102,8 +117,9 @@ export class Kropp {
                 s.kamera.drag(7);
                 return lyd('puff', 1);
             }
-            this.slipp();
-            return lyd('puff', 0.4);
+            // Høyt oppe lukker den seg aldri. Der holder du inne for å stupe.
+            if (this.over() < LAVT) this.lukk();
+            return;
         }
         if (modus === 'klatre') {
             // Et langt tak oppover, eller et sprang bort fra veggen.
@@ -119,11 +135,31 @@ export class Kropp {
             this.fallFra = j.y;
             return lyd('rull', 0.7);
         }
-        if (modus === 'luft' && this.sidenBakke > 0.12) {
-            const hoyt = this.over() > 2.2 || (this.vy > 0 && this.hoppet);
-            if (this.harVinge && hoyt && !this.slapp && !s.hule) return this.svev();
+        // Rett før du lander, er det et nytt hopp du vil ha. Ellers er det vingen.
+        if (modus === 'luft' && this.harVinge && !s.hule && this.over() > 0.5 - this.vy * 0.14) {
+            this.vilSveve = 0.3;
+            return;
         }
         this.vilHoppe = 0.14;
+    }
+    private vilSveve = 0;
+    /** Du lukket vingen selv, og da får den være lukket til du har landet. */
+    private lukket = false;
+    /** Skal vingen slå seg ut nå? */
+    private vingen(dt: number) {
+        const s = this.s,
+            j = s.jeg;
+        this.vilSveve -= dt;
+        if (!this.harVinge || s.hule || this.stuper || s.nede > 0) return false;
+        if (this.vilSveve > 0) return this.sidenBakke > 0.12;
+        // Hopper du der lufta stiger, er det fordi du vil opp.
+        if (this.hoppet && this.vy < 2 && s.oppdrift(j.x, j.y, j.z) > 0) return true;
+        return (
+            !this.lukket &&
+            this.vy < -3 &&
+            (s.sp.gjort.svevd ?? 0) < LAERT &&
+            this.over() > (this.ekstra > 1 ? 9 : 4)
+        );
     }
     private takk = 0;
     /** Har du brukt vindkastet siden du sist sto på bakken? */
@@ -132,6 +168,7 @@ export class Kropp {
     /** Du er på vei rett ned med et stupslag. */
     stuper = false;
     stup() {
+        if (this.modus === 'sveve') this.slipp();
         this.stuper = true;
         this.vy = Math.min(this.vy, 0) - 13;
         this.s.jeg.kombo = 3;
@@ -149,7 +186,9 @@ export class Kropp {
     }
     svev() {
         this.modus = 'sveve';
-        this.vindtid = 0;
+        this.vindtid = this.vilSveve = 0;
+        this.holdt = -1;
+        this.sving = 0;
         lyd('puff', 0.8);
         this.s.kamera.drag(6);
     }
@@ -253,6 +292,7 @@ export class Kropp {
             }
         } else {
             this.sidenBakke += dt;
+            if (this.vingen(dt)) return this.svev();
             // Hold inne for å hoppe høyere.
             const lett = this.vy > 0 && this.hoppet && s.styring.holdHopp ? 0.62 : 1;
             this.vy = Math.max(-34, this.vy - TYNGDE * lett * dt);
@@ -304,6 +344,7 @@ export class Kropp {
         this.modus = 'gaa';
         this.vy = 0;
         this.blaast = 0;
+        this.lukket = false;
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
         if (this.stuper) {
             this.stuper = false;
@@ -342,6 +383,7 @@ export class Kropp {
             j = s.jeg,
             p = { x: j.x + dx, z: j.z + dz },
             ut = { bakke: false, vegg: false };
+        if (this.paaKanten(dx, dz)) return ut;
         if (!s.hule) {
             const l = Math.hypot(dx, dz) || 1,
                 h0 = bakke(j.x, j.z),
@@ -370,6 +412,32 @@ export class Kropp {
         j.x = p.x;
         j.z = p.z;
         return ut;
+    }
+    /** Før vingen er hentet, går ingen utfor Utkikken: du vakler på kanten og trekker deg inn. */
+    private paaKanten(dx: number, dz: number) {
+        const j = this.s.jeg,
+            l = Math.hypot(dx, dz);
+        if (this.harVinge || l < 1e-4 || this.s.hule) return false;
+        if (Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) > 45) return false;
+        const g = bakke(j.x, j.z),
+            foran = (a: number) => g - bakke(j.x + (dx / l) * a, j.z + (dz / l) * a);
+        if (g < UTKIKKEN.topp - 9 || foran(0.7) < 0.8 || foran(2) < 2.6) return false;
+        this.v.x = (-dx / l) * 2.6;
+        this.v.z = (-dz / l) * 2.6;
+        j.rull = 0;
+        if (!j.vakler) {
+            j.vakler = 1;
+            lyd('snubl', 0.7);
+            this.s.effekter.sprut(
+                j.x + (dx / l) * 0.6,
+                j.y + 0.05,
+                j.z + (dz / l) * 0.6,
+                7,
+                ['#cbb68f', '#9a8f86'],
+                { fart: 1.6, opp: 1, s: 0.13, liv: 0.9, g: 12 }
+            );
+        }
+        return true;
     }
     private G = { x: 0, z: 0, m: 0 };
     /** Hvor bratt bakken er, og hvilken vei som er opp. */
@@ -527,19 +595,42 @@ export class Kropp {
             j = s.jeg,
             niv = niva(s.sp, 'klatre');
         this.bruk((1.9 - niv * 0.01) * dt);
-        if (this.slapp) return this.slipp();
         // Først når du har kommet et stykke, har du skjønt det.
         if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;
         if (q.l > 0.15) j.vilR = q.r;
+        // Slipp knappen og hold den inne igjen, så stuper du. Vingen retter seg ut før bakken kommer.
+        this.holdt = !s.styring.holdHopp ? 0 : this.holdt < 0 ? -1 : this.holdt + dt;
+        const oppe = this.over(),
+            ned =
+                this.holdt > (kan(s.sp, 'vindkast') ? 0.4 : 0.2) && oppe + this.vy * 0.75 > 3
+                    ? 1
+                    : 0;
+        if (!ned && this.stupt > 0.5) this.sving = 0.55;
+        this.stupt = klem(this.stupt + (ned ? dt * 2.6 : -dt * 4), 0, 1);
+        this.sving -= dt;
         const fram = 9.6 + niv * 0.02,
-            fart = q.l > 0.15 ? fram * (0.75 + 0.25 * q.l) : fram * 0.72,
+            fart = bland(
+                (q.l > 0.15 ? fram * (0.75 + 0.25 * q.l) : fram * 0.72) * (this.slapp ? 0.7 : 1),
+                17.5,
+                this.stupt
+            ),
             f = Math.min(1, dt * 1.9);
         this.v.x += (Math.sin(j.r) * fart - this.v.x) * f;
         this.v.z += (Math.cos(j.r) * fart - this.v.z) * f;
         const loft = s.oppdrift(j.x, j.y, j.z);
         const synk = kan(s.sp, 'silkeseil') ? -0.95 : kan(s.sp, 'seil') ? -1.35 : -1.75;
-        this.vy = bland(this.vy, loft > 0 ? loft : synk, Math.min(1, dt * (loft > 0 ? 2 : 3.2)));
+        // Er du helt sliten, daler du fortere. Men vingen slipper deg aldri.
+        const vil = ned
+            ? -14
+            : this.sving > 0 && !this.slapp
+              ? 3.4
+              : loft > 0
+                ? loft
+                : this.slapp
+                  ? -5.5
+                  : synk;
+        this.vy = bland(this.vy, vil, Math.min(1, dt * (loft > 0 && !ned ? 2 : ned ? 2.6 : 4)));
         const y1 = j.y + this.vy * dt,
             p = { x: j.x + this.v.x * dt, z: j.z + this.v.z * dt };
         s.kolliderer(p, 0.35, y1);
@@ -568,16 +659,26 @@ export class Kropp {
         this.fallFra = j.y;
         s.gaMeter('svev', Math.hypot(this.v.x, this.v.z) * dt);
     }
+    /** Hvor lenge hoppknappen er holdt inne i lufta. -1 til den er sluppet etter at vingen slo ut. */
+    private holdt = -1;
+    /** 0-1: hvor mye du stuper. */
+    private stupt = 0;
+    /** Farten fra stupet løfter deg litt når du retter deg ut. */
+    private sving = 0;
     /** Det figuren trenger for å se riktig ut. */
     private figuren(dt: number, q: { l: number }) {
         const s = this.s,
             j = s.jeg,
             fart = Math.hypot(this.v.x, this.v.z),
             mot = (n: number, m: number, f = 10) => n + (m - n) * Math.min(1, dt * f);
-        j.vy = this.vy;
-        j.luft = mot(j.luft, this.modus === 'luft' ? 1 : 0, 14);
+        // Vakler du på en kant, slår du ut med armene som når du faller.
+        const vakler = (j.vakler = Math.max(0, (j.vakler ?? 0) - dt * 1.4));
+        j.vy = vakler ? -3 : this.vy;
+        j.luft = mot(j.luft, this.modus === 'luft' ? 1 : Math.min(1, vakler * 1.6), 14);
         j.klatrer = mot(j.klatrer, this.modus === 'klatre' ? 1 : 0, 14);
         j.svever = mot(j.svever, this.modus === 'sveve' ? 1 : 0, 9);
+        if (this.modus !== 'sveve') this.stupt = 0;
+        j.stuper = this.stupt;
         j.svommer = mot(j.svommer, this.modus === 'svom' ? 1 : 0, 9);
         const gaar = this.modus === 'gaa' || this.modus === 'svom',
             m = klem(q.l > 0.05 && gaar ? fart / 6 : 0, 0, 1.3);
