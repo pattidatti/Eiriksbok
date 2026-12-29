@@ -75,6 +75,23 @@ export const fyllVedForsteTrykk = (el: HTMLElement) => {
     };
 };
 
+/* ---------- farger rundt spillet ---------- */
+const NATT = '#21183a';
+/** Rundt hakket på telefonen og bak adresselinja synes selve siden. Den skal være mørk mens du spiller. */
+export const morkRamme = () => {
+    const h = document.documentElement,
+        for_ = [h.style.background, document.body.style.background],
+        m = document.createElement('meta');
+    m.name = 'theme-color';
+    m.content = NATT;
+    document.head.append(m);
+    h.style.background = document.body.style.background = NATT;
+    return () => {
+        m.remove();
+        [h.style.background, document.body.style.background] = for_;
+    };
+};
+
 /* ---------- våken skjerm ---------- */
 /** Skjermen slukker ikke mens du spiller, men får sove når ingen har rørt den på fire minutter. */
 export const holdVaaken = () => {

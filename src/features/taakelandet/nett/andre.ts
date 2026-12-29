@@ -21,9 +21,13 @@ export type Annen = {
     y?: number;
     utstyr: Utstyr;
     lapp: HTMLDivElement;
+    /** Meter til en venn langt unna, skrevet ved siden av navnet. */
+    langt: number;
     boble: number;
 };
-const P = new T.Vector3();
+const P = new T.Vector3(),
+    /** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
+    VINKET = 2.6;
 export class Andre {
     readonly liste = new Map<number, Annen>();
     private s: Spill;
@@ -51,7 +55,7 @@ export class Andre {
             kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
-            g.lapp.lastElementChild!.textContent = navn || 'Ukjent';
+            this.skrivNavn(g);
             return;
         }
         const f = nyFigur(elevUtseende(utseende));
@@ -69,8 +73,13 @@ export class Andre {
             flagg: 0,
             utstyr,
             lapp: this.nyLapp(navn || 'Ukjent'),
+            langt: 0,
             boble: 0,
         });
+    }
+    private skrivNavn(a: Annen) {
+        a.lapp.lastElementChild!.textContent =
+            (a.navn || 'Ukjent') + (a.langt ? ` · ${a.langt} m` : '');
     }
     folk(l: Folkdata[]) {
         for (const [id, x, z, r, fart, flagg, y] of l) {
@@ -126,14 +135,17 @@ export class Andre {
         if (!a || !t) return;
         a.lapp.firstElementChild!.textContent = t;
         a.boble = 4.5;
+        a.f.gjor ??= 'vinke';
         lyd('klikk', this.naerhet(a));
     }
     minBoble(t: string) {
         this.min.firstElementChild!.textContent = t;
-        this.minTid = 4;
+        this.minTid = 4.5;
+        this.s.jeg.gjor ??= 'vinke';
     }
     steg(dt: number) {
         this.minTid -= dt;
+        if (this.minTid < VINKET && this.s.jeg.gjor === 'vinke') this.s.jeg.gjor = null;
         for (const a of this.liste.values()) {
             const { f } = a;
             // Gjett litt fram mellom pakkene, og jevn ut forskjellen.
@@ -162,6 +174,7 @@ export class Andre {
             f.ned += ((a.flagg & FLAGG.nede ? 1 : 0) - f.ned) * Math.min(1, dt * 6);
             if (f.slag >= 0 && (f.slag += dt / 0.42) >= 1) f.slag = -1;
             a.boble -= dt;
+            if (a.boble < VINKET && f.gjor === 'vinke') f.gjor = null;
             drei(f, dt, 12);
         }
     }
@@ -169,18 +182,25 @@ export class Andre {
         for (const a of this.liste.values()) {
             const d = Math.hypot(a.f.x - this.s.jeg.x, a.f.z - this.s.jeg.z);
             if (d < 170) folk.tegn(a.f);
+            // De du går sammen med, ser du navnet på uansett hvor langt unna de er.
+            const venn = !!this.s.nett?.iFolge(a.id),
+                langt = venn && d > 42 ? Math.round(d / 5) * 5 : 0;
+            if (langt !== a.langt) {
+                a.langt = langt;
+                this.skrivNavn(a);
+            }
             this.plasser(
                 a.lapp,
                 a.f.x,
                 a.f.y + a.f.hopp + 2.25,
                 a.f.z,
-                d < 42,
+                d < 42 || venn,
                 a.boble > 0,
                 kamera,
                 b,
                 h
             );
-            a.lapp.classList.toggle('venn', !!this.s.nett?.iFolge(a.id));
+            a.lapp.classList.toggle('venn', venn);
         }
         const j = this.s.jeg;
         this.plasser(

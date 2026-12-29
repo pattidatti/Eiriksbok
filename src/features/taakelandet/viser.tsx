@@ -53,8 +53,16 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                     if (bak) x = x < b / 2 ? m : b - m;
                     const ux = Math.max(m, Math.min(b - m, x)),
                         // Oppe til venstre står livet og målet. Der skal bobla ikke ligge.
+                        // Oppe til høyre står navnene på dem du går sammen med.
+                        venner = Math.max(0, (s.nett?.folge.length ?? 0) - 1),
                         uy = Math.max(
-                            ux < Math.min(300, b * 0.55) ? (h < 420 ? 150 : 188) : topp,
+                            ux < Math.min(300, b * 0.55)
+                                ? h < 420
+                                    ? 150
+                                    : 188
+                                : ux > b - 190 && venner
+                                  ? Math.min(h * 0.5, 138 + venner * 30)
+                                  : topp,
                             // Nede til høyre ligger knappene.
                             Math.min(
                                 h -

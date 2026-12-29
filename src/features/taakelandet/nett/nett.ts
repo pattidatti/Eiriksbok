@@ -12,7 +12,7 @@ import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { kan } from '../regler/evner';
-import { FLAGG, RIDBIT, type Inn, type Ut } from './pakker';
+import { FLAGG, FOLGE_MAKS, RIDBIT, type Inn, type Innedata, type Ut } from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
@@ -26,6 +26,10 @@ export class Nett {
     readonly teiger = new Map<number, AndresTeig>();
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
+    /** Hvor mange som er inne, deg selv medregnet. */
+    antall = 1;
+    /** De andre som er inne. Hentes bare når eleven vil se dem. */
+    inne: Innedata[] = [];
     /** Noen har spurt om å slå følge. */
     spor: { id: number; navn: string; til: number } | null = null;
     naer = false;
@@ -80,6 +84,8 @@ export class Nett {
         if (this.slutt || !this.oppe) return;
         this.oppe = false;
         this.naer = this.styrt = false;
+        this.antall = 1;
+        this.inne = [];
         this.andre.tom();
         this.s.fiender.sluttSpeil();
         if (kode === ANNETVINDU) {
@@ -91,7 +97,8 @@ export class Nett {
                 'varsel'
             );
         }
-        if (performance.now() - this.paaSiden > 60_000) this.forsok = 0;
+        // Du bytter gjerne app flere ganger på rad. Da skal du ikke vente lenger for hver gang.
+        if (performance.now() - this.paaSiden > 8_000) this.forsok = 0;
         this.s.tavle.si('Du mistet de andre. Prøver igjen.', 'varsel');
         this.igjen();
     }
@@ -102,20 +109,25 @@ export class Nett {
             return document.addEventListener('visibilitychange', () => this.igjen(), {
                 once: true,
             });
-        setTimeout(
-            () => {
-                if (this.slutt) return;
-                const ws = new WebSocket(this.url);
-                ws.onmessage = (e) => {
-                    const l = JSON.parse(e.data as string) as Ut[];
-                    if (l[0][0] === 'hei') this.tilbake(ws);
-                    // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
-                    if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
-                };
-                ws.onclose = () => this.igjen();
-            },
-            Math.min(300, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
+        const prov = () => {
+            clearTimeout(klokke);
+            removeEventListener('online', prov);
+            if (this.slutt || this.oppe) return;
+            const ws = new WebSocket(this.url);
+            ws.onmessage = (e) => {
+                const l = JSON.parse(e.data as string) as Ut[];
+                if (l[0][0] === 'hei') this.tilbake(ws);
+                // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
+                if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
+            };
+            ws.onclose = () => this.igjen();
+        };
+        const klokke = setTimeout(
+            prov,
+            Math.min(60, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
         );
+        // Kommer nettet tilbake, er det ingen grunn til å vente.
+        addEventListener('online', prov);
     }
     private tilbake(ws: WebSocket) {
         this.ws = ws;
@@ -312,6 +324,13 @@ export class Nett {
                 }
                 this.folge = u[1];
                 return s.tavle.endret();
+            case 'antall':
+                this.antall = u[1];
+                if (u[2]) s.tavle.si(`${u[2]} kom inn.`, 'nyhet');
+                return s.tavle.endret();
+            case 'inne':
+                this.inne = u[1];
+                return s.tavle.endret();
             case 'haug':
                 this.hauger.set(u[1], { id: u[1], x: u[2], z: u[3] });
                 return;
@@ -343,6 +362,12 @@ export class Nett {
         }
     }
     /* ---------- sammen ---------- */
+    hentFolk() {
+        this.si(['inne'], true);
+    }
+    harSpurt(id: number) {
+        return this.s.naa - (this.spurt.get(id) ?? -99) < 12;
+    }
     iFolge(id: number) {
         return this.folge.some(([i]) => i === id);
     }
@@ -362,20 +387,36 @@ export class Nett {
         this.sporOm(a.id, a.navn);
     }
     private spurt = new Map<number, number>();
-    private sporOm(id: number, navn: string) {
-        if (this.s.naa - (this.spurt.get(id) ?? -99) < 12) return;
+    sporOm(id: number, navn: string) {
+        if (this.harSpurt(id)) return;
         this.spurt.set(id, this.s.naa);
         this.si(['spor', id], true);
         lyd('klikk');
         this.s.tavle.si(`Du spurte ${navn} om å slå følge.`);
+    }
+    /** De du kan spørre på én gang. Er dere flere enn det er plass til i et følge, må du velge selv. */
+    kanSporre() {
+        const l = this.inne.filter(([id]) => !this.iFolge(id));
+        return l.length + Math.max(1, this.folge.length) > FOLGE_MAKS
+            ? []
+            : l.filter(([id]) => !this.harSpurt(id));
+    }
+    sporAlle() {
+        const l = this.kanSporre();
+        if (!l.length) return;
+        for (const [id] of l) {
+            this.spurt.set(id, this.s.naa);
+            this.si(['spor', id], true);
+        }
+        lyd('klikk');
+        this.s.tavle.si('Du spurte alle om å slå følge.');
     }
     /** Står du ved en annen elev og ikke noe annet, kan du slå følge. */
     tilbud() {
         if (this.spor)
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
         const a = this.oppe && this.andre.naermest(2.6);
-        if (!a || !a.navn || this.iFolge(a.id) || this.s.naa - (this.spurt.get(a.id) ?? -99) < 12)
-            return null;
+        if (!a || !a.navn || this.iFolge(a.id) || this.harSpurt(a.id)) return null;
         return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };
     }
     forlat() {

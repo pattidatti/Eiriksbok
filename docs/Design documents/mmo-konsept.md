@@ -166,7 +166,8 @@ fram.
 | 35 slags rare steder, leirer med vakter, og dyr du kan ri på | |
 | Steder som tas og åpnes, priser, oppdrag, marked | |
 | Teig med benker andre kan bruke, gratis eller mot betaling | |
-| Flere elever i samme verden, også nede i hulene, prøvd med to nettlesere | |
+| Flere elever i samme verden, også nede i hulene, prøvd med to nettlesere og ti koblinger samtidig | |
+| «Hvem er her?»: liste over alle som er inne. Slå følge på avstand (opptil åtte), dra rett til en i følget når begge er i Dalen, og del lenka. Følget holder i ti minutter om en telefon låser seg | |
 | Maske og kamp mellom elever i Tåkelandet | |
 | Skyss fra torget til landsbyer du har vært i, og til kjempen du leter etter | |
 | Samme figur på to maskiner: den ene lager en kode, den andre skriver den inn | |

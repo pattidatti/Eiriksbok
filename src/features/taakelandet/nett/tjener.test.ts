@@ -112,6 +112,123 @@ describe('tjeneren', () => {
         kjor(t, 0.5);
         expect(b.siste('nokkel')).toBeUndefined();
     });
+    it('forteller hvem som er inne og hvor, men ikke hvem som er i Tåkelandet', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            c = elev(t, 3);
+        kjor(t, 0.5);
+        expect(a.siste('antall')).toEqual(['antall', 3, c.siste('hei')![2]!.navn]);
+        a.gaa(0, 40);
+        b.gaa(0, 0);
+        c.gaa(TAAKE.x, TAAKE.z);
+        a.si(['inne']);
+        kjor(t, 0.5);
+        expect(a.siste('inne')![1].map(([id, , , sted]) => [id, sted])).toEqual([
+            [2, 'by'],
+            [3, ''],
+        ]);
+        t.gikk(3);
+        kjor(t, 0.5);
+        expect(a.siste('antall')).toEqual(['antall', 2]);
+    });
+    it('lar to slå følge på avstand, og da ser de hverandre overalt', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        a.gaa(0, 40);
+        b.gaa(900, 700);
+        kjor(t, 1);
+        expect(a.siste('hvem')).toBeUndefined();
+        a.si(['spor', 2]);
+        a.si(['spor', 2]);
+        kjor(t, 0.5);
+        expect(b.alle('spor')).toHaveLength(1);
+        b.si(['ja', 1]);
+        kjor(t, 0.5);
+        expect(a.siste('hvem')![1]).toBe(2);
+        // Den du går sammen med, kjenner du igjen i tåka også.
+        b.gaa(TAAKE.x, TAAKE.z);
+        a.gaa(TAAKE.x + 10, TAAKE.z);
+        kjor(t, 0.5);
+        expect(a.siste('hvem')![2]).toBe(b.siste('hei')![2]!.navn);
+    });
+    it('samler følger, og svarer ja når to spør hverandre', () => {
+        const { t } = ny(),
+            [a, b, c, d] = [1, 2, 3, 4].map((id) => elev(t, id)),
+            slaa = (x: typeof a, y: typeof a) => {
+                x.si(['spor', y.id]);
+                y.si(['spor', x.id]);
+                kjor(t, 0.5);
+            };
+        slaa(a, b);
+        expect(a.siste('folge')![1].map(([id]) => id)).toEqual([1, 2]);
+        slaa(c, d);
+        slaa(d, a);
+        for (const e of [a, b, c, d]) expect(e.siste('folge')![1]).toHaveLength(4);
+    });
+    it('holder på følget når en telefon låser seg, og løser det opp når ingen kommer tilbake', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        a.si(['spor', 2]);
+        b.si(['spor', 1]);
+        kjor(t, 0.5);
+        t.gikk(2);
+        kjor(t, 60);
+        expect(a.siste('folge')![1]).toHaveLength(0);
+        const hilst = a.alle('antall').filter((u) => u[2]).length,
+            b2 = elev(t, 2);
+        kjor(t, 0.5);
+        expect(a.siste('folge')![1]).toHaveLength(2);
+        expect(b2.siste('folge')![1]).toHaveLength(2);
+        expect(a.alle('antall').filter((u) => u[2])).toHaveLength(hilst);
+        t.gikk(2);
+        kjor(t, 640);
+        const b3 = elev(t, 2);
+        kjor(t, 0.5);
+        expect(b3.siste('folge')![1]).toHaveLength(0);
+        // Den som går av seg selv, blir ikke dratt inn igjen.
+        a.si(['spor', 2]);
+        b3.si(['spor', 1]);
+        b3.si(['forlat']);
+        t.gikk(2);
+        elev(t, 2);
+        kjor(t, 0.5);
+        expect(a.siste('folge')![1]).toHaveLength(0);
+    });
+    it('blir aldri mer enn åtte, selv om en som mistet kontakten, kommer tilbake', () => {
+        const { t } = ny(),
+            l = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => elev(t, i)),
+            spor = (til: number) => {
+                l[0].si(['spor', til]);
+                l[til - 1].si(['ja', 1]);
+            };
+        for (const i of [2, 3, 4, 5, 6, 7, 8]) spor(i);
+        t.gikk(8);
+        spor(9);
+        const b = elev(t, 8);
+        kjor(t, 0.5);
+        expect(l[0].siste('folge')![1]).toHaveLength(8);
+        expect(b.siste('folge')![1]).toHaveLength(0);
+    });
+    it('lar én spørre alle på én gang, og alle som sier ja, havner i samme følge', () => {
+        const { t } = ny(),
+            l = [1, 2, 3, 4, 5, 6].map((i) => elev(t, i));
+        for (const i of [2, 3, 4, 5, 6]) l[0].si(['spor', i]);
+        kjor(t, 0.5);
+        for (const e of l.slice(1)) {
+            expect(e.siste('spor')![1]).toBe(1);
+            e.si(['ja', 1]);
+        }
+        kjor(t, 0.5);
+        for (const e of l) expect(e.siste('folge')![1]).toHaveLength(6);
+    });
+    it('gir ikke to som er inne, samme navn', () => {
+        const { t } = ny(),
+            navn = Array.from({ length: 60 }, (_, i) => elev(t, i + 1).siste('hei')![2]!.navn);
+        expect(new Set(navn).size).toBe(60);
+    });
     it('viser nye klær til de andre, men ikke en kappe ingen har tjent', () => {
         const { t } = ny(),
             a = elev(t, 1),

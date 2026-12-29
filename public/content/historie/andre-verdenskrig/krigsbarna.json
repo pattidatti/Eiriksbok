@@ -5,7 +5,7 @@
   "year": "1945",
   "category": "Norge",
   "readTime": "8 min lesning",
-  "heroImage": "/images/placeholder.webp",
+  "heroImage": "/images/andre-verdenskrig/krigsbarna-hero.webp",
   "details": [
     "Mellom 10 000 og 12 000 barn i Norge fikk norsk mor og tysk far under og like etter krigen",
     "Et utvalg foreslo hjelp til barna i 1945, men staten sa nei",
@@ -26,7 +26,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/andre-verdenskrig/krigsbarna-01.webp",
       "alt": "Bestemor og liten jente venter med koffert, 1947",
       "caption": "Mange familier fikk høre at de ikke var velkomne. Noen flyttet langt av sted."
     },
@@ -91,7 +91,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/andre-verdenskrig/krigsbarna-02.webp",
       "alt": "Gutt står alene i skolegård, 1950-årene",
       "caption": "Mange krigsbarn har fortalt at de ble holdt utenfor på skolen."
     },
@@ -137,7 +137,7 @@
     },
     {
       "type": "image",
-      "src": "/images/placeholder.webp",
+      "src": "/images/andre-verdenskrig/krigsbarna-03.webp",
       "alt": "Eldre kvinne ser på gammelt fotografi av soldat",
       "caption": "Mange krigsbarn har brukt år av livet på å finne ut hvem faren var."
     },
