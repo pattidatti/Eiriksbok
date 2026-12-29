@@ -139,7 +139,7 @@ export const PESTEN: Hendelsesdef = {
         );
         g.si('pest-over', { tall: n });
     },
-    fakta: 'Pesten kom til Norge i 1349, trolig med et skip fra England til Bergen. Den fulgte handelsveiene fra by til by. Forskerne er uenige om hvor mange som døde, men i Norge var det kanskje halvparten av alle.',
+    fakta: 'Pesten kom til Norge i 1349, trolig med et skip fra England til Bergen. Den fulgte handelsveiene fra by til by. Ingen vet sikkert hvor mange som døde i Norge. Forskerne tror det var et sted mellom en tredel og litt over halvparten av alle.',
 };
 function start(g: Verden, by: string) {
     const p = g.v.pest!;

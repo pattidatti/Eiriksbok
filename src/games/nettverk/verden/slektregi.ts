@@ -29,7 +29,10 @@ const arv = (n: number): Valg => ({
             (b) => b.toUpperCase()
         );
     },
-    gjor: (g, h) => taOver(g, p(h, n)),
+    gjor: (g, h) => {
+        taOver(g, p(h, n));
+        h.ansikt = ansiktet(g, p(h, n));
+    },
     svar: (h) => {
         const x = p(h, n);
         return `${x.navn} henger nøklene i beltet og ser ut over kaia. Nå er det ${x.k ? 'hennes' : 'hans'} tur.`;
@@ -75,7 +78,7 @@ export const SLEKTSHENDELSER: Hendelsesdef[] = [
             const { leder, etternavn } = g.v.slekt!;
             return `${leder.navn} ${etternavn} tok over handelshuset.`;
         },
-        fakta: 'Mange handelshus gikk i arv i flere generasjoner. Når en kjøpmann døde, var det ofte enken som drev handelen videre.',
+        fakta: 'Mange handelshus gikk i arv i flere generasjoner. Når en kjøpmann døde, kunne enken drive handelen videre.',
     },
     {
         id: 'bryllup',
@@ -132,7 +135,7 @@ export const SLEKTSHENDELSER: Hendelsesdef[] = [
                 ? `${s.leder.navn} giftet seg med ${s.make.navn}.`
                 : `${s.leder.navn} ville ikke gifte seg ennå.`;
         },
-        fakta: 'I rike kjøpmannsfamilier var det foreldrene som bestemte hvem barna skulle gifte seg med. Et bryllup kunne gi penger, venner og nye steder å handle.',
+        fakta: 'I rike kjøpmannsfamilier var det ofte foreldrene som bestemte hvem barna skulle gifte seg med. Et bryllup kunne gi penger, venner og nye steder å handle.',
     },
     {
         id: 'laeretid',
@@ -153,7 +156,7 @@ export const SLEKTSHENDELSER: Hendelsesdef[] = [
         valg: [laer(0), laer(1), laer(2)],
         merke: 'I lære',
         logg: (_, h) => `${p(h, 0).navn} dro for å gå i lære.`,
-        fakta: 'Gutter som skulle bli hansakjøpmenn, ble sendt ut i lære når de var tolv til femten år. Mange bodde i årevis på Bryggen i Bergen.',
+        fakta: 'Gutter som skulle bli hansakjøpmenn, ble sendt ut i lære når de var rundt tolv til femten år. Mange bodde i årevis på Bryggen i Bergen.',
     },
 ];
 export const slektssteg = ['arv', 'laeretid', 'bryllup'] as const;
