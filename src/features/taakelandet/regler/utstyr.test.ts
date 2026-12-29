@@ -2,16 +2,26 @@
 
 import { describe, expect, it } from 'vitest';
 import { eies, hvor, navnPaa, veien } from '../oppskrift';
-import { gevinsten, neste, oppskriften, utstyrFra, verdien, type Utstyrsplass } from './neste';
+import {
+    PLASSER,
+    gevinsten,
+    neste,
+    oppskriften,
+    utstyrFra,
+    verdien,
+    type Utstyrsplass,
+} from './neste';
 import { har, gi, lesPaa, pakkPaa, rensPaa } from './skatter';
 import { nySpiller, paaOya } from './spiller';
 import { OPPSKRIFTER, SEKKENE, settet, TOMT, tomSekk, xpFor, type Trinn } from './ting';
 
-const PLASSER = Object.keys(TOMT) as Utstyrsplass[],
-    toppen = (k: Utstyrsplass) => (k === 'sekk' ? SEKKENE.length - 1 : 5),
+const toppen = (k: Utstyrsplass) => (k === 'sekk' ? SEKKENE.length - 1 : 5),
     ny = () => nySpiller('Rask rev', 0);
 
 describe('det neste du kan få', () => {
+    it('har med hver plass, akkurat én gang', () => {
+        expect([...PLASSER].sort()).toEqual(Object.keys(TOMT).sort());
+    });
     it('finnes på hver plass, hele veien til toppen', () => {
         for (const k of PLASSER) {
             for (let n = 1; n <= toppen(k); n++) {

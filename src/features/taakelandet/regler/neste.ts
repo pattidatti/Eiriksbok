@@ -7,12 +7,29 @@ import {
     REDSKAP,
     SEKKENE,
     SKJOLD,
+    settet,
     skadeAv,
     type Oppskrift,
     type Utstyr,
 } from './ting';
 
 export type Utstyrsplass = keyof Utstyr;
+/** Plassene i den rekkefølgen de vises: først det du har på deg, så det du holder i hånda. */
+export const PLASSER: Utstyrsplass[] = [
+    'hjelm',
+    'klaer',
+    'skjold',
+    'sekk',
+    'vaapen',
+    'oks',
+    'hakke',
+];
+const SETTNAVN = ['', 'skinn og tre', 'kobber', 'jern', 'glo', 'stjerne'];
+/** Er alt i samme metall? Da sier vi det. */
+export const settnavn = (u: Utstyr) => {
+    const n = settet(u);
+    return n ? `Et helt sett i ${SETTNAVN[n]}` : '';
+};
 /** Hvilken plass på kroppen en oppskrift gir noe til, og hvilket trinn. Null når den lager en vanlig ting. */
 export const utstyrFra = ({ ut }: Oppskrift): [Utstyrsplass, number] | null =>
     'utstyr' in ut ? [ut.utstyr, ut.trinn] : 'sekk' in ut ? ['sekk', ut.sekk] : null;

@@ -6,7 +6,7 @@ import { Meg } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { hvor, navnPaa, veien } from './oppskrift';
-import { gevinsten, neste, verdien, type Utstyrsplass } from './regler/neste';
+import { PLASSER, gevinsten, neste, settnavn, verdien, type Utstyrsplass } from './regler/neste';
 import { niva } from './regler/spiller';
 import {
     SEKKSALG,
@@ -15,10 +15,8 @@ import {
     UTSTYRNAVN,
     antall,
     harTil,
-    settet,
     type Oppskrift,
     type Sekk,
-    type Utstyr,
 } from './regler/ting';
 import type { Spill } from './spill';
 
@@ -48,23 +46,17 @@ export const Trengs = ({
         })}
     </span>
 );
-const VENSTRE: Utstyrsplass[] = ['hjelm', 'klaer', 'skjold', 'sekk'],
-    HOYRE: Utstyrsplass[] = ['vaapen', 'oks', 'hakke'];
-export const PLASSER = [...VENSTRE, ...HOYRE];
+// Til venstre det du har på deg, til høyre det du holder i hånda.
+const VENSTRE = PLASSER.slice(0, 4),
+    HOYRE = PLASSER.slice(4);
 const PLASSNAVN: Record<Utstyrsplass, string> = {
-        hjelm: 'Hjelm',
-        klaer: 'Klær',
-        skjold: 'Skjold',
-        sekk: 'Sekk',
-        vaapen: 'Våpen',
-        oks: 'Øks',
-        hakke: 'Hakke',
-    },
-    SETTNAVN = ['', 'skinn og tre', 'kobber', 'jern', 'glo', 'stjerne'];
-/** Er alt i samme metall? Da sier vi det. */
-export const settnavn = (u: Utstyr) => {
-    const n = settet(u);
-    return n ? `Et helt sett i ${SETTNAVN[n]}` : '';
+    hjelm: 'Hjelm',
+    klaer: 'Klær',
+    skjold: 'Skjold',
+    sekk: 'Sekk',
+    vaapen: 'Våpen',
+    oks: 'Øks',
+    hakke: 'Hakke',
 };
 /** Figuren med plassene rundt. `kan` er plassene der du har alt som trengs til det neste. */
 const Dukken = ({

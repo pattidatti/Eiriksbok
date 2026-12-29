@@ -4,11 +4,17 @@
 import { useState } from 'react';
 import { Meg } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
-import { PLASSER, settnavn } from './dukke';
 import { lyd } from './lyd';
 import { hvor } from './oppskrift';
 import { Ramme } from './ramme';
-import { gevinsten, oppskriften, verdien, type Utstyrsplass } from './regler/neste';
+import {
+    PLASSER,
+    gevinsten,
+    oppskriften,
+    settnavn,
+    verdien,
+    type Utstyrsplass,
+} from './regler/neste';
 import { RANGER } from './regler/rang';
 import { lesPaa, PAA, skattNr } from './regler/skatter';
 import { niva } from './regler/spiller';

@@ -74,7 +74,7 @@ const slaass = (
             h: Treff[] = [];
         if (!lever.length) return liv / maks;
         for (const k of lever) stegKryp(k, DT, o, h);
-        spre(lever, DT);
+        spre(lever);
         usaarbar -= DT;
         for (const q of h)
             if (q.slag === 'treff' && usaarbar <= 0) {
