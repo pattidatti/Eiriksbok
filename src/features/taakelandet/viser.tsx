@@ -122,6 +122,11 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         ute = Math.abs(ux - x) + Math.abs(uy - y) > 4 || bak;
                     x = ux;
                     y = uy;
+                    // Står det et navn akkurat der, legger merket seg rett over navnet.
+                    if (!ute)
+                        for (const [nx, ny, nb, nh] of s.lapper.brukt)
+                            if (Math.abs(nx - x) < nb + 18 && y - 22 < ny && y + 26 > ny - nh)
+                                y = Math.min(y, ny - nh - 26);
                     const hopp = d < 30 && !ute ? Math.abs(Math.sin(s.naa * 4)) * -9 : 0;
                     B.style.transform = `translate(${x.toFixed(1)}px,${(y + hopp).toFixed(1)}px)`;
                     if (pil.current)

@@ -57,7 +57,7 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, hentingAv, type Ting } from './regler/natur';
-import { OYA, START } from './regler/oya';
+import { OYA, OYSTED, START } from './regler/oya';
 import {
     fornyMaal,
     harFaatt,
@@ -397,7 +397,9 @@ export class Spill {
             syn.minst = 0.005;
         }
         Klynge.skarphet = hoy ? 1 : 0.5;
-        this.flyttTil(sp.x, sp.z, Math.PI);
+        // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
+        const { tora } = OYSTED;
+        this.flyttTil(sp.x, sp.z, this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : Math.PI);
         if (this.erNy) this.nyMorgen();
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
@@ -975,8 +977,9 @@ export class Spill {
             nytt = tren(this.sp, f, n);
         this.tavle.fikkXp(f, n);
         if (nytt) {
-            this.tavle.nyttNiva(f, nytt, fra);
-            lyd('niva');
+            // På øya lærer du én ting om gangen. Der holder det med gnistene.
+            if (!this.oya.egen) this.tavle.nyttNiva(f, nytt, fra);
+            lyd('niva', this.oya.egen ? 0.5 : 1);
             const j = this.jeg;
             this.effekter.sprut(
                 j.x,

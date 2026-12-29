@@ -25,6 +25,11 @@
     }
 }
 
+/* Er det bare én ting å lage, får den hele bredden. */
+.taake-oppskrifter:has(> li:only-child) {
+    grid-template-columns: 1fr;
+}
+
 /* Bølgen som tar deg når du svømmer for langt ut. Den ruller opp over skjermen og trekker seg tilbake. */
 .taake-bolge {
     position: absolute;

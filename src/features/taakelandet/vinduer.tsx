@@ -147,7 +147,7 @@ export const Oppskriftrad = ({
                     Lag
                 </button>
             )}
-            {'ting' in op.ut && kan && (
+            {'ting' in op.ut && kan && !s.oya.egen && (
                 <button type="button" onClick={() => lag(20)} title="Lag så mange du kan">
                     Alle
                 </button>

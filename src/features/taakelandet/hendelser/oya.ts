@@ -107,6 +107,7 @@ const ETTER: Record<string, Linje> = {
     sekk: ['runa', 'Så fin den ble!', 'juble'],
     fisk: ['nils', 'Der har vi den!', 'juble'],
     mat: ['nils', 'Nå har du krefter igjen!', 'juble'],
+    dukke: ['sverre', 'Slik ja! Du er sterk.', 'juble'],
     skjold: ['sverre', 'Nå er du klar.', 'juble'],
 };
 /** Det de sier når det ikke er deres tur. */
@@ -152,7 +153,9 @@ const FLIS = ['#ecca98', '#d9ad73', '#ffffff'],
     HALM = ['#e7c56a', '#f0d487', '#d9b255'],
     /** Så lenge kan du stå i strømmen før bølgen tar deg, i sekunder. */
     STROM = 2.1,
-    ANTALL_TUSSER = 4;
+    /** De tre små er 1 til 3. */
+    SJEFEN = 4,
+    TUSSETELT = { u: 60.6, v: -83 };
 
 class Laerer {
     readonly id: Oyrolle;
@@ -288,7 +291,11 @@ export class Oya {
         this.snakk(dt);
         // Navnet på den du skal til nå, synes langt unna.
         const naa =
-            id === 'tora' ? 'tora' : id && !this.sagt.has(id) ? (SIER[id]?.[0][0] ?? null) : null;
+            id === 'tora'
+                ? 'tora'
+                : id && !this.sagt.has(id)
+                  ? (this.linjer(id)?.[0][0] ?? null)
+                  : null;
         for (const l of this.folk) {
             navnPaa(l.f)!.viktig = l.id === naa;
             this.lev(l, dt, id);
@@ -319,6 +326,10 @@ export class Oya {
     }
 
     /* ---------- det de sier ---------- */
+    /** Har du alt lånt stanga, tilbyr ikke Nils den en gang til. */
+    private linjer(id: string): Linje[] | undefined {
+        return id === 'fisk' && this.g.stang ? SIER.fisk.slice(1) : SIER[id];
+    }
     private laerer(id: Oyrolle) {
         return this.folk.find((l) => l.id === id)!;
     }
@@ -332,6 +343,7 @@ export class Oya {
             const d = L(tora.f, j.x, j.z);
             if (d < 5.2) {
                 gjor(s.sp, 'mott:tora');
+                if (this.boble) this.boble.igjen = 0;
                 lyd('fro', 0.5);
                 s.tavle.endret();
                 return;
@@ -343,7 +355,7 @@ export class Oya {
             }
             return;
         }
-        const l = SIER[id];
+        const l = this.linjer(id);
         if (!l || this.sagt.has(id)) return;
         const hvem = this.laerer(l[0][0]),
             d = L(hvem.f, j.x, j.z),
@@ -383,7 +395,7 @@ export class Oya {
     private pek: P | null = null;
     private snakkMed(l: Laerer) {
         const id = this.maalid,
-            mine = this.egen ? (SIER[id] ?? []).filter((q) => q[0] === l.id) : [];
+            mine = this.egen ? (this.linjer(id) ?? []).filter((q) => q[0] === l.id) : [];
         this.s.vendMot(l.f);
         if (this.boble || this.ko.length) return;
         if (mine.length) return void this.ko.push(...mine);
@@ -396,7 +408,7 @@ export class Oya {
         this.stille = s.farten < 0.3 && s.jeg.slag < 0 && !s.tavle.s.vindu ? this.stille + dt : 0;
         if (this.stille < 14 || !this.sagt.has(id) || this.boble) return;
         this.stille = 0;
-        const l = SIER[id]?.at(-1);
+        const l = this.linjer(id)?.at(-1);
         if (l && L(this.laerer(l[0]).f, s.jeg.x, s.jeg.z) < 14) this.ko.push(l);
     }
 
@@ -440,7 +452,8 @@ export class Oya {
             case 'runa':
                 return id === 'siv' ? [paa(12.6, 19.4), 0.2] : [o('runa'), -2.4];
             case 'nils':
-                return [o('nils'), 2.3];
+                // Han blir med bort til bålet for å se at det går bra.
+                return id === 'mat' ? [paa(3.8, 8), -2.2] : [o('nils'), 2.3];
             case 'sverre':
                 return id === 'dukke'
                     ? [paa(14.6, -62), -2.6]
@@ -462,7 +475,8 @@ export class Oya {
         f.slag = -1;
         f.fisker = -1;
         f.gjor = null;
-        const gaar = d > 0.35;
+        // Står du der hen skal stå, blir hen stående ved siden av deg.
+        const gaar = d > (deg < 1.6 ? 1.1 : 0.35);
         if (gaar && d > 24 && deg > 26 && !this.synlig(f) && !this.synlig(til)) {
             // Langt unna deg er hen bare framme. Ingen skal vente på at noen går over øya.
             f.x = til.x;
@@ -494,6 +508,20 @@ export class Oya {
                 this.ko.push(['sverre', 'Der er de. Rull unna når de slår!', 'peke', 'leir']);
             }
             this.syssel(l, id, r, deg);
+        }
+        // Folk går til side for deg, så du aldri står inni noen.
+        const dx = f.x - j.x,
+            dz = f.z - j.z,
+            naer = Math.hypot(dx, dz);
+        if (naer < 0.85 && Math.abs(f.y - j.y) < 1.5) {
+            const v = naer > 0.05 ? Math.atan2(dx, dz) : j.r + 1.6,
+                p = {
+                    x: f.x + Math.sin(v) * Math.min(0.85 - naer, dt * 5),
+                    z: f.z + Math.cos(v) * Math.min(0.85 - naer, dt * 5),
+                };
+            s.kolliderer(p, 0.3, f.y);
+            f.x = p.x;
+            f.z = p.z;
         }
         f.y = this.golv(f, f.y + 0.7);
         drei(f, dt, 7);
@@ -532,7 +560,7 @@ export class Oya {
             if (deg < 22 && (t + f.id * 1.7) % 6 < 3.4) f.gjor = 'vinke';
             return;
         }
-        const min = (SIER[id] ?? []).some((q) => q[0] === l.id);
+        const min = (this.linjer(id) ?? []).some((q) => q[0] === l.id);
         // Er det hens tur til å lære deg noe, ser hen på deg når du er nær.
         if (deg < 6 && min) {
             f.vilR = mot;
@@ -700,7 +728,7 @@ export class Oya {
                 hl: 1.75,
                 hb: 1.75,
                 rund: true,
-                y1: 60,
+                y1: 13,
                 glatt: true,
             });
         });
@@ -711,7 +739,7 @@ export class Oya {
                     r: 0,
                     hl: 2.2,
                     hb: 4.5,
-                    y1: 60,
+                    y1: 13,
                     glatt: true,
                 });
         s.hoyder.sett('oya:ras', { vegger });
@@ -891,7 +919,7 @@ export class Oya {
         s.tavle.endret();
         if (this.g['oy:dukke'] === 3) {
             lyd('fro', 0.7);
-            this.ko.push(['sverre', 'Slik ja! Du har kraft i armene.', 'juble']);
+
             this.lagre();
         }
     }
@@ -907,18 +935,22 @@ export class Oya {
     private nr = new Map<number, number>();
     private get tusserIgjen() {
         let n = 0;
-        for (let i = 1; i <= ANTALL_TUSSER; i++) if (!this.g[`oy:tusse:${i}`]) n++;
+        for (let i = 1; i <= SJEFEN; i++) if (!this.g[`oy:tusse:${i}`]) n++;
         return n;
     }
     private leir = paa(SEILET.u - 3.4, SEILET.v + 3.8);
     private prat = 3;
+    private stilt = 1.1;
     private tussene(dt: number) {
         const { s } = this,
             j = s.jeg,
             skal = !!this.g['oy:ras'] && !this.g['oy:seil'] && s.nede <= 0,
             lever = this.flokk.filter((k) => s.fiender.liste.includes(k));
         if (!skal) return void (lever.length && s.nede <= 0 && this.jagTussene());
-        if (!this.flokk.length || (!lever.length && this.tusserIgjen)) this.lagTussene();
+        // Et øyeblikks stillhet før sjefen kommer.
+        if (!this.flokk.length) this.lagTussene();
+        else if (lever.length || !this.tusserIgjen) this.stilt = 1.1;
+        else if ((this.stilt -= dt) < 0) this.lagTussene();
         const roen = this.flokk.every((k) => k.t === 'ro' || k.t === 'dod');
         this.flokk.forEach((k, i) => {
             const nr = this.nr.get(k.id)!;
@@ -933,7 +965,7 @@ export class Oya {
             }
             // De danser rundt bålet sitt og er stolte av seilet, helt til de ser deg.
             if (k.t === 'ro') {
-                const v = s.naa * 0.55 + (i / ANTALL_TUSSER) * 6.283;
+                const v = s.naa * 0.55 + (i / 3) * 6.283;
                 k.vei = {
                     x: this.leir.x + Math.sin(v) * 2.5,
                     z: this.leir.z + Math.cos(v) * 2.5,
@@ -960,27 +992,38 @@ export class Oya {
         }
     }
     private nrPrat = 0;
+    /** Først de tre små. Sjefen sover i teltet sitt til de er borte, og kommer ut når det blir stille. */
     private lagTussene() {
-        const { s } = this;
+        const { s } = this,
+            smaa = [1, 2, 3].filter((i) => !this.g[`oy:tusse:${i}`]);
         this.flokk = [];
-        for (let i = 1; i <= ANTALL_TUSSER; i++) {
-            if (this.g[`oy:tusse:${i}`]) continue;
-            const v = (i / ANTALL_TUSSER) * 6.283,
-                sjef = i === ANTALL_TUSSER,
-                k = nyttKryp(
-                    'tusse',
-                    this.leir.x + Math.sin(v) * 2.4,
-                    this.leir.z + Math.cos(v) * 2.4,
-                    sjef ? 1.35 : 0.55
-                );
-            this.nr.set(k.id, i);
-            k.bo = 'oya';
-            k.vaken = 0.55;
-            k.hx = this.leir.x;
-            k.hz = this.leir.z;
-            if (sjef) k.stor = 1.4;
-            this.flokk.push(s.fiender.legg(k));
+        for (const i of smaa) {
+            const v = (i / 3) * 6.283;
+            this.tusse(i, this.leir.x + Math.sin(v) * 2.4, this.leir.z + Math.cos(v) * 2.4);
         }
+        if (smaa.length) return;
+        const p = paa(TUSSETELT.u, TUSSETELT.v),
+            k = this.tusse(SJEFEN, p.x, p.z);
+        k.t = 'jag';
+        k.sint = 1;
+        s.kamera.stot(0.25);
+        villyd(s, 'brol', p.x, p.z, 0.8, 90);
+        s.tall.vis('Hvem vekket meg?!', p.x, s.gulv(p.x, p.z) + 3.1, p.z, 'tale rop', 1.2, 2.6);
+        for (let n = 0; n < 3; n++) s.stov(p.x + n - 1, s.gulv(p.x, p.z), p.z, 6);
+    }
+    private tusse(i: number, x: number, z: number) {
+        const sjef = i === SJEFEN,
+            k = nyttKryp('tusse', x, z, sjef ? 1.2 : 0.5);
+        // De slår svakt, men tåler litt, så du rekker å lære deg å rulle unna.
+        k.liv = k.maks = sjef ? 74 : 26;
+        if (sjef) k.stor = 1.45;
+        this.nr.set(k.id, i);
+        k.bo = 'oya';
+        k.vaken = 0.55;
+        k.hx = this.leir.x;
+        k.hz = this.leir.z;
+        this.flokk.push(this.s.fiender.legg(k));
+        return k;
     }
     private jagTussene() {
         this.s.fiender.fjern(this.flokk);
@@ -1124,13 +1167,7 @@ export class Oya {
             if (har >= n) continue;
             const q = nytt(
                 t,
-                t === 'tre'
-                    ? this.g['lagd:oks1']
-                        ? 'Hogg mer ved'
-                        : 'Finn flere pinner'
-                    : t === 'stein'
-                      ? 'Finn en stein'
-                      : 'Plukk mer siv',
+                `${t === 'tre' ? (this.g['lagd:oks1'] ? 'Hogg ved' : 'Finn pinner') : t === 'stein' ? 'Finn stein' : 'Plukk siv'} til ${TIL[m.id]}`,
                 t === 'tre'
                     ? this.g['lagd:oks1']
                         ? 'skog'
@@ -1148,6 +1185,7 @@ export class Oya {
                 return nytt('spis', 'Spis fisken', '');
             if (!this.antall('fisk')) return nytt('fisk', 'Få en fisk til', 'dupp', 'fisk');
         }
+        if (m.id === 'baat') return { ...m, tekst: 'Heng seilet på masta' };
         if (m.id === 'seil' && !this.tusserIgjen) return nytt('ta', 'Ta seilet', 'seilet');
         return m;
     }
@@ -1207,8 +1245,8 @@ export class Oya {
             case 'baal':
                 return opp(fast, 2.6);
             case 'dupp': {
-                const { u, v, r, l } = TJERNBRYGGE,
-                    p = paa(u + Math.sin(r) * (l - 0.8), v + Math.cos(r) * (l - 0.8));
+                const { u, v, r } = TJERNBRYGGE,
+                    p = paa(u + Math.sin(r) * 1.4, v + Math.cos(r) * 1.4);
                 return opp(p, 1.9);
             }
             case 'ras': {
@@ -1266,7 +1304,8 @@ export class Oya {
         if (ved('benk')) {
             if (!g['lagd:sekk1'])
                 return { navn: 'Benken til Runa', tekst: 'Bruk benken', op: 'sekk1' };
-            if (!g['lagd:hakke1'])
+            // Først mat, så hakka. Ellers står benken der med noe du ikke skjønner hva du skal med.
+            if (!g['lagd:hakke1'] && g.spist)
                 return { navn: 'Benken til Runa', tekst: 'Bruk benken', op: 'hakke1' };
         }
         if (ved('sverrebenk')) {
@@ -1316,11 +1355,8 @@ export class Oya {
                 gjor: () => s.vindu('arbeidsbenk'),
             };
         }
-        if (ved(OYSTED.baal, 2.6) && (this.antall('fisk') || g.fisket))
-            return {
-                tekst: this.antall('fisk') ? 'Stek fisken' : 'Se i gryta',
-                gjor: () => s.vindu('gryte'),
-            };
+        if (ved(OYSTED.baal, 2.6) && this.antall('fisk'))
+            return { tekst: 'Stek fisken', gjor: () => s.vindu('gryte') };
         // Det som ligger på bakken, tar du med hånda.
         const t = this.haandting();
         if (t) return { tekst: PLUKK[t.slag]!, gjor: () => s.plukk(t) };
@@ -1376,6 +1412,11 @@ export class Oya {
         if (!this.egen || s.kamera.flyr || s.tavle.s.vindu) return null;
         if (id === 'tora' && s.farten < 1 && this.gikk < 8) return { knapp: 'gaa', tekst: 'Gå' };
         if (s.fiender.truer(s.jeg.x, s.jeg.z)) return { knapp: 'rull', tekst: 'Rull unna' };
+        if (id === 'hogg' || (id === 'bru' && this.lagt + this.antall('tre') < BRUA.planker))
+            if (this.naermest(3, (t) => HENT[t.slag]?.redskap === 'oks'))
+                return { knapp: 'slag', tekst: 'Hogg' };
+        if (id === 'ras' && (g['oy:stein'] ?? 0) < 2 && this.naermest(3, (t) => t.slag === 'stein'))
+            return { knapp: 'slag', tekst: 'Hakk' };
         if (id === 'dukke' && this.dukkeVed(3.2) >= 0) return { knapp: 'slag', tekst: 'Slå' };
         if (id === 'mat' && !g.spist && MAT.some(([t]) => antall(s.sp.sekk, t)))
             return { knapp: 'spis', tekst: 'Spis fisken' };
@@ -1395,6 +1436,15 @@ const V = new T.Vector3(),
         pinne: 'Plukk opp pinnen',
         smaastein: 'Plukk opp steinen',
         siv: 'Plukk sivet',
+    },
+    /** Det du er i ferd med å lage. */
+    TIL: Record<string, string> = {
+        oks: 'øksa',
+        bru: 'brua',
+        sekk: 'sekken',
+        hakke: 'hakka',
+        klubbe: 'klubba',
+        skjold: 'skjoldet',
     },
     OPPTEKST: Record<string, string> = {
         oks1: 'Lag ei øks',

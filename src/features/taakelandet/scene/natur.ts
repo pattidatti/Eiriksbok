@@ -35,6 +35,7 @@ import {
 import { Fjernskog } from './fjernskog';
 import { J, Jordene, jordfarge } from './jorder';
 import { synsfelt } from './kamera';
+import { vedOya } from '../regler/oya';
 import { BLOMST, bakkefarge, blomstefarge, vassefelt, blomsterfelt } from './land';
 import { bartPaaUtkikken, blomsterkant } from './utkikk';
 import { KJEMPER, TREFORMER, rotbein, type Treform } from './traer';
@@ -1681,7 +1682,8 @@ export class Natur {
                 }
                 continue;
             }
-            const felt = blomsterfelt(x, z),
+            // På øya står de litt lenger fra hverandre, så stien og folkene synes.
+            const felt = blomsterfelt(x, z) - (vedOya(x, z) ? 0.13 : 0),
                 blom =
                     (kant > 0.2 && k % 2 === 0) ||
                     (w[0] + w[2] + w[1] * 0.5 + w[3] * 0.6 > 0.5 &&

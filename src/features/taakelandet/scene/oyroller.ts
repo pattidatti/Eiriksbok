@@ -27,7 +27,6 @@ export type Drakthjelp = {
 const LAER = '#7a5136',
     LAER2 = '#5c3b28',
     GULL = '#f2c04e',
-    LIN = '#fbf1d8',
     TRE = '#b07a49',
     STAAL = '#c3cbdc';
 
@@ -81,7 +80,7 @@ export const oyroller = (h: Drakthjelp): Record<Oyrolle, Beskrivelse> => ({
         pose: { vs: -0.12, vu: 0.34, va: -0.9, nikk: 0 },
         deler: {
             hode: (b) => {
-                h.skaut(b, LIN, '#cf6a3d', 1.92, -0.76, '#efd9ae');
+                h.skaut(b, '#e9c46a', null, 1.5, -0.62, '#cf6a3d');
                 h.glis(b);
                 for (const s of [-1, 1])
                     ball(

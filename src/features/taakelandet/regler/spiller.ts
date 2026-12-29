@@ -168,7 +168,7 @@ export const MAAL: Maal[] = [
     // Tunet.
     til('siv', 'Plukk siv ved tjernet', 'siv', 'plukk:siv', 8, 'oy:siv', ['lagd:sekk1', 'iland']),
     til('sekk', 'Flett en sekk hos Runa', 'sekk1', 'lagd:sekk1', 1, 'oy:runa', ['iland']),
-    til('fisk', 'Få en fisk på kroken', 'fisk', 'fisket', 1, 'oy:nils', ['iland']),
+    til('fisk', 'Få en fisk på kroken', 'fisk', 'fisket', 1, 'oy:dupp', ['iland']),
     til('mat', 'Stek fisken og spis den', 'stekfisk', 'spist', 1, 'oy:baal', ['iland']),
     til('hakke', 'Lag ei hakke', 'hakke1', 'lagd:hakke1', 1, 'oy:runa', ['iland']),
     til('ras', 'Hakk deg gjennom raset', 'hakke1', 'oy:stein', 5, 'oy:ras', ['oy:ras', 'iland']),
