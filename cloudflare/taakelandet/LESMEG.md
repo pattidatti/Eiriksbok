@@ -15,6 +15,8 @@ Hele verden er ett «Durable Object»: et lite program hos Cloudflare som husker
 
 - **Er du alene, styrer maskinen din monstrene.** Da sender den nesten ingenting.
 - **Er en annen elev nærmere enn 75 meter, tar tjeneren over** de samme monstrene. Den gir dem tilbake når dere går fra hverandre.
+- **Det som skjer på veien, skjer for alle som går sammen.** Den med lavest nummer er vert, og maskinen hans velger. Den sender én beskjed (`scene`) med plassen og et frø, og alle bygger det samme av frøet. Hva monstrene gjør, står i `regler/manus.ts`, og det kjører tjeneren. Møtes dere eller skiller lag midt i noe, følger det med over. Tjeneren sier nei til hendelser den ikke kjenner, som er for langt unna, som kommer for tett, eller når det alt er mange monstre der.
+- **Klokka på himmelen er lik når dere går sammen.** Den ene stiller seg etter den andre på noen sekunder. De store dyra går etter klokka til tjeneren.
 - **Et døgn i verden er et døgn på ordentlig**, men verden går aldri mer enn ett døgn framover om gangen når ingen har vært der. Derfor står den stille i feriene.
 
 ## Prøv den på din egen maskin

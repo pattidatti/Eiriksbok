@@ -7,6 +7,7 @@
 //   scene/smaadyr.ts                      frosker, ekorn, pinnsvin og ryper
 //   regler/veifolk.ts, scene/veifolk.ts   de som jobber langs veien, og bålene deres om natta
 //   scene/morket.ts                       øynene og ulinga om natta
+//   scene/ildfluer.ts                     svermene som lyser opp veien i mørket
 //   villyd.ts                             lydene, laget i nettleseren
 //
 // Den store som går forbi leiren den første natta: `forsteNatt()` setter den i gang og svarer med turen
@@ -27,6 +28,7 @@ import type { Ildsted } from './scene/ild';
 import { Kjemper, type Forbigang } from './scene/kjemper';
 import { URKALLEN, UTSIKTEN } from './regler/kjemper';
 import { gjor } from './regler/spiller';
+import { Ildfluer } from './scene/ildfluer';
 import { Morket } from './scene/morket';
 import { Rekvisitter } from './scene/rekvisitter';
 import { Smaadyr } from './scene/smaadyr';
@@ -44,6 +46,7 @@ export class Villmark {
     readonly biter: Biter;
     readonly smaadyr: Smaadyr;
     readonly veifolk: Veifolk;
+    readonly ildfluer: Ildfluer;
     private morket: Morket;
     private ting: Rekvisitter;
     private s: Spill;
@@ -63,7 +66,9 @@ export class Villmark {
         this.biter = new Biter(s, this.ting);
         this.smaadyr = new Smaadyr(s);
         this.veifolk = new Veifolk(s);
+        this.ildfluer = new Ildfluer(s);
         this.morket = new Morket(s);
+        this.leder.ildfluer = () => this.ildfluer.folger;
         this.leder.faste = () => [...this.veifolk.baal, ...this.biter.baal];
         this.biter.visVei = this.leder.visVei = (x, y, z) => this.visVei(x, y, z);
         this.kjemper.letter = (x, y, z, n) => s.funn.dyr.letterFra(x, y, z, n);
@@ -118,6 +123,7 @@ export class Villmark {
             this.biter.steg(dt);
             this.smaadyr.steg(dt);
             this.veifolk.steg(dt);
+            this.ildfluer.steg(dt);
             this.morket.steg(
                 dt,
                 this.leder.morke,
@@ -166,6 +172,7 @@ export class Villmark {
         this.biter.tegn(this.leder.glo);
         this.veifolk.tegn(this.ting, this.leder.glo);
         this.morket.tegn(this.leder.glo);
+        if (!this.s.hule) this.ildfluer.tegn(this.leder.glo);
         const v = this.veilys,
             t = felles.tid.value;
         if (!v) return;
