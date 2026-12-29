@@ -727,9 +727,9 @@ export class Natur {
                     else if (k < 14 && eng > 0) lite('kveke', x, y, z, st, ar);
                 } else if (w[3] > 0.4) {
                     if (k < 30 && h < 170 && eng > -0.2) lite('lyng', x, y, z, st * 1.2, ar);
-                    else if (k < 36) lite('smaastein', x, y, z, st * 1.3, ar);
+                    else if (k < 36) lite('smaastein', x, y - br * 0.45, z, st * 1.3, ar);
                 } else {
-                    if (k < 2) lite('smaastein', x, y, z, st, ar);
+                    if (k < 2) lite('smaastein', x, y - br * 0.45, z, st, ar);
                     else if (k < 12 && eng < -0.25) lite('bregne', x, y, z, st * 0.9, ar);
                     else if (k === 18 && tilf < 0.07) lite('stokk', x, y, z, 0.8 + tilf * 4, ar);
                     else if (k < 34 && k > 18 && stoy(x / 30 + 7, z / 30 + 50) > 0.3)
