@@ -6,8 +6,11 @@ import type { Stoffer } from '../regler/stoffer';
 import { rutetall } from '../regler/tall';
 import type { Krukke, Tingen } from '../regler/ting';
 import { Mange, felles, fro, ny, rent, stoff } from './bygg';
+import { ball, dreid, lokk, slange, stang } from './former';
+import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
 import { HOYDE } from './monstre';
+import { Myk } from './myk';
 
 type Bit = {
     x: number;
@@ -60,10 +63,6 @@ export const KRUKKEFARGE: Record<Krukke, string> = {
 };
 const F: Record<string, T.Color> = {};
 export const farge = (c: string) => (F[c] ??= new T.Color(c));
-const plate = (r: number, n: number, f: string) =>
-    ny()
-        .legg(new T.CylinderGeometry(r, r * 1.08, 0.07, n), f, 0, 0, 0)
-        .geo();
 const HVIT = new T.Color(1, 1, 1);
 
 export class Effekter {
@@ -72,19 +71,20 @@ export class Effekter {
     private kast: Kast[] = [];
     private losse: Loff[] = [];
     private bitM: Mange;
-    private gloM: Mange;
-    private flamme: Mange;
-    private is: Mange;
-    private olje: Mange;
-    private vann: Mange;
-    private royk: Mange;
+    /** Gnister og andre små lys, og myke dotter av støv, damp og røyk. */
+    private glo: Myk;
+    private dotter: Myk;
+    /** All ild i verden. */
+    private ild: Ild;
+    private flekker: Flekker;
+    private isbiter: Mange;
+    private bestilt: number[] = [];
     private aate: Mange;
     private pinne: Mange;
     private tau: Mange;
     private krukke: Mange;
     private bak: Mange;
     private liv: Mange;
-    private svidd: Mange;
     private ting: Partial<Record<Tingen, Mange>> = {};
     private vifter: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
     private bue: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>;
@@ -97,9 +97,7 @@ export class Effekter {
     constructor(til: T.Object3D, gulv: (x: number, z: number) => number) {
         this.gulv = gulv;
         til.add(this.rot);
-        const r = this.rot,
-            klar = (o: number, c = '#ffffff') =>
-                rent({ transparent: true, opacity: o, color: c, depthWrite: false });
+        const r = this.rot;
         fro(5);
         this.bitM = new Mange(
             r,
@@ -108,64 +106,19 @@ export class Effekter {
             stoff(),
             false
         );
-        this.gloM = new Mange(r, new T.OctahedronGeometry(0.5, 0), 500, rent(), false);
-        const fl = ny()
-            .legg(
-                new T.ConeGeometry(0.36, 1.25, 6, 4),
-                (_, y) =>
-                    y < 0.2 ? '#fff0a0' : y < 0.5 ? '#ffc23c' : y < 0.85 ? '#ff8a2a' : '#f2502a',
-                0,
-                0.58,
-                0
-            )
-            .legg(
-                new T.ConeGeometry(0.2, 0.7, 5, 3),
-                (_, y) => (y < 0.25 ? '#ffe07a' : '#ffa030'),
-                0.24,
-                0.32,
-                0.12,
-                0.1,
-                0,
-                -0.18
-            )
-            .geo();
-        this.flamme = new Mange(r, fl, 420, rent({ vertexColors: true }), false);
-        this.is = new Mange(
+        this.flekker = new Flekker(r);
+        this.dotter = new Myk(r, 700, { kant: 0.05 });
+        this.ild = new Ild(r);
+        this.glo = new Myk(r, 520, { lys: true, kant: 0.15 });
+        this.glo.m.renderOrder = 5;
+        this.isbiter = new Mange(
             r,
-            ny()
-                .legg(
-                    new T.CylinderGeometry(0.7, 0.78, 0.1, 6),
-                    (_, y) => (y > 0.03 ? '#d6f6ff' : '#8fd6f5'),
-                    0,
-                    0,
-                    0
-                )
-                .kjegle(0.09, 0.26, 4, '#ffffff', 0.3, 0.12, 0.2)
-                .geo(),
-            420,
-            stoff({ emissive: '#2f6a8a', emissiveIntensity: 0.55 }),
+            isbit(),
+            160,
+            stoff({ emissive: '#2f6a8a', emissiveIntensity: 0.5 }),
             false
         );
-        this.olje = new Mange(
-            r,
-            plate(0.78, 8, '#2b2036'),
-            420,
-            stoff({ emissive: '#1a1024' }),
-            false
-        );
-        this.vann = new Mange(r, plate(0.76, 8, '#5fb0e0'), 420, klar(0.6, '#7fc6ee'), false);
-        this.svidd = new Mange(r, plate(0.74, 7, '#3a2f2c'), 500, klar(0.42, '#2b2220'), false);
-        this.royk = new Mange(r, ny().kule(0.95, '!#ffffff').geo(), 420, stoffRoyk(), false);
-        this.aate = new Mange(
-            r,
-            ny()
-                .kule(0.24, '#c8404e', 0, 0.2, 0, 0, 0, 0, [1.2, 0.85, 0.9], 1)
-                .kule(0.08, '#ffd8cf', 0.12, 0.33, 0.1, 0, 0, 0, 1, 0)
-                .ror(0.05, 0.05, 0.6, 5, '#fff2dc', 0.2, 0.24, 0, 0, 0, 1.3)
-                .geo(),
-            20,
-            stoff()
-        );
+        this.aate = new Mange(r, kjottet(), 20, stoff());
         this.pinne = new Mange(
             r,
             ny().ror(0.05, 0.06, 0.6, 5, '#74492c', 0, 0.25, 0).geo(),
@@ -298,6 +251,12 @@ export class Effekter {
             framme,
         });
     }
+    /** Alle ildsteder i nærheten. Spillet bytter ut lista når noe er bygd. */
+    faste: T.Vector3[] = [];
+    /** Tenner en flamme i neste bilde. Må bestilles på nytt hver gang. */
+    ildsted(x: number, y: number, z: number, s = 1) {
+        if (this.bestilt.length < 160) this.bestilt.push(x, y, z, s);
+    }
     /** En ting som spretter ut og flyr til den som plukker den opp. */
     slipp(t: Tingen, n: number, x: number, y: number, z: number, ta: () => void) {
         const a = Math.random() * 6.283;
@@ -366,7 +325,8 @@ export class Effekter {
         const t = felles.tid.value;
         /* biter */
         this.bitM.tom();
-        this.gloM.tom();
+        this.glo.tom();
+        this.dotter.tom();
         this.biter = this.biter.filter((b) => {
             b.liv += dt;
             if (b.liv > b.maks) return false;
@@ -383,21 +343,24 @@ export class Effekter {
                     b.vz *= 0.6;
                 }
             }
-            const s = b.s * (1 - (b.liv / b.maks) ** 2);
-            (b.glo ? this.gloM : this.bitM).legg(
-                b.x,
-                b.y,
-                b.z,
-                b.r + b.liv * 6,
-                s,
-                b.liv * 5,
-                0,
-                b.c
-            );
+            const u = b.liv / b.maks,
+                s = b.s * (1 - u ** 2);
+            if (b.glo) {
+                // En lysende prikk som blir en strek når den er rask.
+                const v = Math.hypot(b.vx, b.vy, b.vz);
+                this.glo.legg(b.x, b.y, b.z, s * 1.5, b.c, 0.95, {
+                    lang: 1 + Math.min(1.2, v * 0.1),
+                    glo: 1,
+                });
+            } else if (b.g <= 5) {
+                // Støv og damp: vokser og blir borte.
+                this.dotter.legg(b.x, b.y, b.z, b.s * (1.3 + u * 3.2), b.c, 0.62 * (1 - u) ** 1.4, {
+                    r: b.r,
+                });
+            } else this.bitM.legg(b.x, b.y, b.z, b.r + b.liv * 6, s, b.liv * 5, 0, b.c);
             return true;
         });
         this.bitM.ferdig();
-        this.gloM.ferdig();
         /* krukker i lufta */
         this.krukke.tom();
         this.kast = this.kast.filter((k) => {
@@ -459,72 +422,144 @@ export class Effekter {
         });
         for (const k in this.ting) this.ting[k as Tingen]!.ferdig();
         /* bakken */
-        for (const m of [this.flamme, this.is, this.olje, this.vann, this.royk, this.svidd])
-            m.tom();
+        const { ild, flekker, isbiter, dotter } = this;
+        ild.tom();
+        flekker.tom();
+        isbiter.tom();
         let b1x = 0,
             b1z = 0,
             bn = 0;
         for (const r of st.ruter.values()) {
             const u = rutetall(r.x, r.z, 1),
                 v = rutetall(r.x, r.z, 2),
-                x = r.x + 0.5 + (u - 0.5) * 0.3,
-                z = r.z + 0.5 + (v - 0.5) * 0.3,
-                y = this.gulv(x, z);
-            const hx = (this.gulv(x + 0.6, z) - this.gulv(x - 0.6, z)) / 1.2,
-                hz = (this.gulv(x, z + 0.6) - this.gulv(x, z - 0.6)) / 1.2;
-            const flat = (m: Mange, liv: number, opp: number) => {
-                const s = Math.min(1, liv * 1.5) * (0.92 + u * 0.25);
-                m.legg(x, y + opp, z, 0, [s, 1, s], Math.atan(hz), -Math.atan(hx));
-            };
+                x = r.x + 0.5 + (u - 0.5) * 0.4,
+                z = r.z + 0.5 + (v - 0.5) * 0.4,
+                y = this.gulv(x, z),
+                hx = (this.gulv(x + 0.6, z) - this.gulv(x - 0.6, z)) / 1.2,
+                hz = (this.gulv(x, z + 0.6) - this.gulv(x, z - 0.6)) / 1.2,
+                stor = 0.98 + u * 0.3;
             if (r.ild > 0) {
-                const s =
-                    Math.min(1, r.ild * 0.9) *
-                    (r.olje > 0 ? 1.5 : 1) *
-                    (0.75 + 0.25 * Math.sin(t * 13 + u * 20) + 0.15 * Math.sin(t * 29 + v * 9));
-                this.flamme.legg(
-                    x,
-                    y - 0.05,
-                    z,
-                    u * 6 + t * 2,
-                    [s * 1.05, s * (0.9 + 0.35 * Math.sin(t * 17 + v * 30)), s * 1.05],
-                    Math.sin(t * 7 + u * 9) * 0.12,
-                    Math.cos(t * 6 + v * 9) * 0.12
-                );
-                if (u < 0.35) this.flamme.legg(x + 0.3, y - 0.05, z - 0.25, u * 9, s * 0.6);
-                if (Math.random() < dt * 0.7)
+                const kraft = Math.min(1, r.ild * 0.9),
+                    s = kraft * (r.olje > 0 ? 1.45 : 1) * (0.74 + 0.5 * v);
+                ild.legg(x, y - 0.04, z, s, u, Math.min(1, kraft * 2), 0.9 + 0.3 * v, 0.55);
+                // Én tung røyksky for hver fjerde rute er nok til at det ser ut som det ryker.
+                if (u < 0.26) {
+                    const f = (t * 0.34 + v) % 1;
+                    dotter.legg(
+                        x + Math.sin(f * 4 + u * 9) * 0.3 + f * 0.7,
+                        y + 1.1 + f * 2.7,
+                        z,
+                        0.4 + f * 1.1,
+                        ROYK[r.olje > 0 ? 1 : 0],
+                        0.42 * kraft * Math.min(1, f * 5) * (1 - f),
+                        { r: u * 6 + f }
+                    );
+                }
+                if (Math.random() < dt * 0.8)
                     this.sprut(x, y + 0.7, z, 1, ['#ffb63c', '#ff7a2e'], {
-                        fart: 0.6,
-                        opp: 2.6,
-                        s: 0.09,
+                        fart: 0.7,
+                        opp: 2.8,
+                        s: 0.075,
                         g: -1.5,
-                        liv: 1.1,
+                        liv: 1.2,
                         glo: true,
                         sprett: false,
                     });
                 b1x += x;
                 b1z += z;
                 bn++;
-                flat(this.svidd, r.ild, 0.012);
-            } else if (r.gress > 0) flat(this.svidd, 1, 0.012);
-            if (r.olje > 0) flat(this.olje, r.olje, 0.02);
-            if (r.vann > 0) flat(this.vann, r.vann, 0.03);
-            if (r.is > 0) flat(this.is, r.is, 0.035);
-            if (r.royk > 0) {
-                const s = Math.min(1, r.royk * 0.6) * (0.8 + u * 0.55);
-                this.royk.legg(
-                    x + Math.sin(t * 0.7 + u * 9) * 0.25,
-                    y + 0.75 + v * 0.9 + Math.sin(t * 0.9 + v * 9) * 0.15,
-                    z + Math.cos(t * 0.6 + v * 9) * 0.25,
-                    u * 6 + t * 0.2,
-                    s,
-                    0,
-                    0,
-                    r.kald > 0 ? farge('#a9dcf5') : r.olje > 0 ? farge('#5a5068') : farge('#dcd6ea')
+                flekker.legg('svidd', x, y + 0.03, z, stor * 1.3, kraft, hx, hz, 1);
+                if (v < 0.25) flekker.legg('skinn', x, y + 0.08, z, 4.2 * kraft, 1, hx, hz);
+            } else if (r.gress > 0)
+                flekker.legg('svidd', x, y + 0.03, z, stor * 1.25, 1, hx, hz, 0);
+            if (r.olje > 0)
+                flekker.legg(
+                    'olje',
+                    x,
+                    y + 0.035,
+                    z,
+                    stor * 1.42,
+                    Math.min(1, r.olje * 1.5),
+                    hx,
+                    hz
                 );
+            if (r.vann > 0)
+                flekker.legg(
+                    'vann',
+                    x,
+                    y + 0.04,
+                    z,
+                    stor * 1.42,
+                    Math.min(1, r.vann * 1.5),
+                    hx,
+                    hz
+                );
+            if (r.is > 0) {
+                const k = Math.min(1, r.is * 1.5);
+                flekker.legg('is', x, y + 0.045, z, stor * 1.45, k, hx, hz);
+                if (u < 0.34) isbiter.legg(x, y - 0.03, z, v * 6.28, k * (0.55 + v * 0.7));
+            }
+            if (r.royk > 0) {
+                const s = Math.min(1, r.royk * 0.6),
+                    c = r.kald > 0 ? FROST : r.olje > 0 ? ROYK[1] : DIS;
+                for (let k = 0; k < 2; k++)
+                    dotter.legg(
+                        x + Math.sin(t * 0.5 + u * 9 + k * 3) * 0.45,
+                        y + 0.55 + (k ? 1.05 : 0) + v * 0.6 + Math.sin(t * 0.8 + v * 9 + k) * 0.15,
+                        z + Math.cos(t * 0.45 + v * 9 + k * 2) * 0.45,
+                        s * (1.35 + u * 0.7 - k * 0.2),
+                        c,
+                        0.5 * s,
+                        { r: u * 6 + t * (k ? 0.12 : -0.1) }
+                    );
             }
         }
-        for (const m of [this.flamme, this.is, this.olje, this.vann, this.royk, this.svidd])
-            m.ferdig();
+        // Bål, smier og fakler som er nær nok til å ses.
+        const kx = kam.position.x,
+            kz = kam.position.z;
+        for (const p of this.faste)
+            if (p instanceof Ildsted && (p.x - kx) ** 2 + (p.z - kz) ** 2 < 130 * 130)
+                this.ildsted(p.x, p.y - p.ned, p.z, p.s);
+        for (let i = 0; i < this.bestilt.length; i += 4) {
+            const [x, y, z, s] = this.bestilt.slice(i, i + 4),
+                u = Math.abs((x * 0.37 + z * 0.71) % 1);
+            ild.legg(x, y, z, s, u);
+            if (s > 0.35) flekker.legg('skinn', x, this.gulv(x, z) + 0.1, z, 2.2 + s * 2.6, 1);
+            // To mindre tunger foran og bak gjør bålet rundt.
+            if (s > 0.55) {
+                ild.legg(x + 0.26 * s, y, z + 0.18 * s, s * 0.62, u + 0.31, 1, 1, 0);
+                ild.legg(x - 0.24 * s, y, z - 0.2 * s, s * 0.68, u + 0.67, 1, 1, 0);
+            }
+            if (s < 0.3 || (x - kx) ** 2 + (z - kz) ** 2 > 55 * 55) continue;
+            for (let k = 0; k < 4; k++) {
+                const f = (t * 0.26 + k / 4 + u) % 1;
+                dotter.legg(
+                    x + Math.sin(f * 5 + k + u * 9) * 0.16 * s + f * f * 0.9,
+                    y + (1.2 + f * 3) * s,
+                    z + f * f * 0.3,
+                    (0.22 + f * 0.85) * s,
+                    ROYK[0],
+                    0.36 * Math.min(1, f * 5) * (1 - f),
+                    { r: k + f * 2 }
+                );
+            }
+            if (Math.random() < dt * 2.2 * s)
+                this.sprut(x, y + 0.6 * s, z, 1, ['#ffc24a', '#ff8a3c'], {
+                    fart: 0.5,
+                    opp: 2.3,
+                    s: 0.06,
+                    g: -1.2,
+                    liv: 1.4,
+                    glo: true,
+                    sprett: false,
+                });
+        }
+        this.bestilt.length = 0;
+        ild.ferdig();
+        flekker.ferdig();
+        isbiter.ferdig();
+        this.glo.ferdig();
+        dotter.ferdig();
         const l = this.brann[0];
         if (bn) l.position.set(b1x / bn, this.gulv(b1x / bn, b1z / bn) + 1.6, b1z / bn);
         l.intensity +=
@@ -647,14 +682,101 @@ const strek = (
     m.m.setColorAt(m.m.count, c);
     m.m.count++;
 };
-const stoffRoyk = () =>
-    stoff({
-        transparent: true,
-        opacity: 0.62,
-        depthWrite: false,
-        emissive: '#6a6480',
-        emissiveIntensity: 0.35,
-    });
+const ROYK = [new T.Color('#8d8794'), new T.Color('#3d3645')],
+    DIS = new T.Color('#e4def0'),
+    FROST = new T.Color('#c4e8fa');
+/** Skarpe iskrystaller som skyter opp av isen. */
+const isbit = () => {
+    const b = ny();
+    for (const [x, z, h, rx, rz] of [
+        [0, 0, 0.62, 0.1, -0.12],
+        [0.2, 0.1, 0.4, 0.15, -0.5],
+        [-0.18, 0.12, 0.34, 0.35, 0.45],
+        [0.04, -0.2, 0.28, -0.5, 0.1],
+    ]) {
+        b.legg(
+            new T.CylinderGeometry(0.055, 0.09, h * 0.7, 5),
+            (_, y) => (y > h * 0.45 ? '#e8fbff' : '#9fdcf5'),
+            x - rz * 0.1,
+            h * 0.35,
+            z + rx * 0.1,
+            rx,
+            x * 9,
+            rz
+        );
+        b.legg(
+            new T.ConeGeometry(0.055, h * 0.3, 5),
+            '#ffffff',
+            x - Math.sin(rz) * h * 0.83,
+            h * 0.35 + Math.cos(rz) * h * 0.5,
+            z + Math.sin(rx) * h * 0.5 + rx * 0.1,
+            rx,
+            x * 9,
+            rz
+        );
+    }
+    return b.geo(0.1);
+};
+/** Åte: et stort stekt lår på et blad. */
+const kjottet = () => {
+    const b = ny();
+    for (const a of [0.4, 2.5, 4.4])
+        ball(
+            b,
+            0.3,
+            a > 3 ? '#6fa84a' : '#82ba55',
+            Math.sin(a) * 0.24,
+            0.03,
+            Math.cos(a) * 0.24,
+            0,
+            a,
+            0,
+            [0.62, 0.1, 1.15],
+            1
+        );
+    slange(
+        b,
+        [
+            [-0.26, 0.2, 0],
+            [-0.04, 0.25, 0],
+            [0.2, 0.24, 0.02],
+        ],
+        0.23,
+        0.11,
+        '#c4553f',
+        5,
+        9
+    );
+    ball(b, 0.23, '#b84837', -0.26, 0.21, 0, 0, 0, 0, [0.7, 1, 1], 1);
+    ball(b, 0.09, '#f3b9a4', -0.4, 0.22, 0.02, 0, 0, 0, [0.4, 1, 1], 1);
+    for (let i = 0; i < 3; i++)
+        stang(
+            b,
+            [-0.24 + i * 0.13, 0.42 - i * 0.035, -0.09],
+            [-0.18 + i * 0.13, 0.41 - i * 0.035, 0.12],
+            0.018,
+            0.018,
+            '#7d2f2a',
+            4
+        );
+    stang(b, [0.16, 0.24, 0.02], [0.46, 0.28, 0.04], 0.05, 0.045, '#fff2dc', 7);
+    for (const e of [-1, 1]) ball(b, 0.062, '#fff2dc', 0.48, 0.28 + e * 0.045, 0.04, 0, 0, 0, 1, 1);
+    dreid(
+        b,
+        [
+            [0.03, 0],
+            [0.05, 0.03],
+            [0, 0.06],
+        ],
+        6,
+        '#ffd35e',
+        0.1,
+        0.03,
+        0.3
+    );
+    lokk(b, 0.05, 0.16, '#82ba55', -0.05, 0.42, 0.02);
+    return b.geo(0.15);
+};
 const VN = 18,
     VR = 5;
 const vifteGeo = () => {

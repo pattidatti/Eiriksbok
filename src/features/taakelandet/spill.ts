@@ -79,7 +79,7 @@ import { Klynge } from './scene/klynge';
 import { Kamera } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
-import { sekk as sekkmodell } from './scene/modeller';
+import { sekk as sekkmodell } from './scene/benker';
 import { Flokk } from './scene/monstre';
 import { Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
@@ -1576,6 +1576,9 @@ export class Spill {
                     (b.p.x - c.x) ** 2 -
                     (b.p.z - c.z) ** 2
             );
+        this.effekter.faste = this.hule
+            ? this.hule.scene.fakler
+            : [...this.by.baal, ...this.samfunn.baal];
         this.lys.forEach((l, i) => {
             const o = naer[i];
             if (!o) return void (l.intensity = 0);

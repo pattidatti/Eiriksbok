@@ -5,26 +5,31 @@ import * as T from 'three';
 import { STED, VEI, bakke, linjene } from '../regler/kart';
 import { vinkel } from '../regler/tall';
 import type { Verden } from '../regler/verden';
-import { Mange, felles, stoff } from './bygg';
+import { felles, stoff } from './bygg';
+import * as ben from './benker';
+import * as del from './bydeler';
+import { HUSENE } from './hus';
 import type { Sone, Vegg } from './by';
-import * as mod from './modeller';
+import { benkild, Ildsted } from './ild';
 import * as mod2 from './modeller2';
+import { Klynge } from './klynge';
+import { Myk } from './myk';
 import { MOBLER } from './mobler';
 
 const LAGE: Record<string, () => T.BufferGeometry> = {
-    ...mod.HUSENE,
-    ovn: mod.ovn,
-    smie: mod.smie,
-    gryte: mod.gryte,
-    arbeidsbenk: mod.benk,
-    bod: mod.bod,
-    bronn: mod.bronn,
-    lykt: mod.lykt,
-    tonne: mod.tonne,
-    kasse: mod.kasse,
-    vogn: mod.vogn,
-    baal: mod.baal,
-    kiste: mod.kiste,
+    ...HUSENE,
+    ovn: ben.ovn,
+    smie: ben.smie,
+    gryte: ben.gryte,
+    arbeidsbenk: ben.benk,
+    bod: del.bod('frukt'),
+    bronn: del.bronn,
+    lykt: del.lykt,
+    tonne: del.tonne,
+    kasse: del.kasse,
+    vogn: del.vogn,
+    baal: ben.baal,
+    kiste: ben.kiste,
     palisade: mod2.palisade,
     totem: mod2.totem,
     trolltelt: mod2.trolltelt,
@@ -168,7 +173,7 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
     if (stengt) {
         sett('totem', 0.4, 1.2, veier[0] ?? 0);
         const [bx, bz] = sett('baal', 2.6, 6, 0, undefined, 2);
-        ut.baal.push(new T.Vector3(bx, bakke(bx, bz) + 1, bz));
+        ut.baal.push(new Ildsted(bx, bakke(bx, bz) + 1, bz, 2, 0.75));
         for (let k = 0; k < 12; k++) {
             const a = (k / 12) * 6.283 + i;
             if (k % 3 === 0 && fri(a, 0.5)) sett('trolltelt', a, 11.5, a + Math.PI);
@@ -180,7 +185,7 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
         for (const v of veier) {
             sett('sperring', v + 0.07, 28, v);
             const [x, z] = sett('baal', v - 0.32, 25, 0, undefined, 1.2);
-            ut.baal.push(new T.Vector3(x, bakke(x, z) + 0.7, z));
+            ut.baal.push(new Ildsted(x, bakke(x, z) + 0.7, z, 1.2, 0.5));
         }
         return ut;
     }
@@ -193,11 +198,10 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
             z: z - Math.cos(a) * 1.9,
             r: 2.1,
         });
-        if (m !== 'arbeidsbenk')
-            ut.baal.push(new T.Vector3(x, bakke(x, z) + (m === 'gryte' ? 0.4 : 1), z));
+        if (m !== 'arbeidsbenk') ut.baal.push(benkild(m, x, bakke(x, z), z, a + Math.PI));
     };
     const [bx, bz] = sett('baal', 0, 0, 0, undefined, 1.25);
-    ut.baal.push(new T.Vector3(bx, bakke(bx, bz) + 0.6, bz));
+    ut.baal.push(new Ildsted(bx, bakke(bx, bz) + 0.6, bz, 1.25, 0.42));
     veier.forEach((v, k) => {
         if (k > 2 && hus < 2) return;
         const [x, z] = sett('lykt', v + 0.26, 15, v);
@@ -228,27 +232,17 @@ export class Steder {
     i = -1;
     plan: Plan = { ting: [], vegger: [], soner: [], lykter: [], baal: [] };
     private nokkel = '';
-    private g: T.Group | null = null;
+    private g: Klynge | null = null;
     private til: T.Object3D;
     private mat = stoff();
-    private royk: Mange;
+    private royk: Myk;
     constructor(til: T.Object3D) {
         this.til = til;
-        this.royk = new Mange(
-            til,
-            new T.IcosahedronGeometry(1, 1),
-            44,
-            new T.MeshLambertMaterial({
-                color: '#ffffff',
-                flatShading: true,
-                transparent: true,
-                opacity: 0.86,
-            }),
-            false
-        );
+        this.royk = new Myk(til, 64, { kant: 0 });
     }
     /** Svart røyk over en leir. Den ses langt unna, så du vet hva du går mot. */
-    tegnRoyk(w: Verden) {
+    tegn(w: Verden, kam: T.Camera) {
+        this.g?.velg(kam);
         this.royk.tom();
         if (this.i > 0 && w.stengt[this.i]) {
             const s = STED[this.i],
@@ -256,22 +250,21 @@ export class Steder {
                 z = s.z + Math.cos(2.6) * 6,
                 y = bakke(x, z) + 2.5,
                 t = felles.tid.value * 0.055;
-            for (let k = 0; k < 44; k++) {
-                const f = (t + k / 44) % 1,
+            for (let k = 0; k < 60; k++) {
+                const f = (t + k / 60) % 1,
                     b = 0.5 + 0.5 * Math.sin(k * 5.3);
                 this.royk.legg(
                     x + f * f * 15 + Math.sin(k * 2.1 + f * 5) * (0.5 + f * 2),
                     y + f * 44,
                     z + Math.cos(k * 1.7 + f * 4) * (0.5 + f * 2),
-                    k,
-                    (1.1 + f * 5.4) * (1 - Math.max(0, f - 0.72) * 3.4),
-                    f * 2,
-                    0,
+                    1.5 + f * 7,
                     F.setRGB(
-                        0.1 + b * 0.05 + f * 0.13,
-                        0.07 + b * 0.04 + f * 0.11,
-                        0.15 + b * 0.05 + f * 0.16
-                    )
+                        0.09 + b * 0.05 + f * 0.13,
+                        0.06 + b * 0.04 + f * 0.11,
+                        0.14 + b * 0.05 + f * 0.16
+                    ),
+                    0.8 * Math.min(1, f * 14) * (1 - f) ** 0.8,
+                    { r: k + f * 2 }
                 );
             }
         }
@@ -292,19 +285,24 @@ export class Steder {
         if (k === this.nokkel) return false;
         this.nokkel = k;
         this.i = i;
-        fjern(this.g);
+        this.g?.dispose();
         this.g = null;
         this.plan =
             i < 0
                 ? { ting: [], vegger: [], soner: [], lykter: [], baal: [] }
                 : lagPlan(i, w.hus[i], !!w.stengt[i]);
-        if (i >= 0) this.til.add((this.g = settUt(this.plan.ting, this.mat)));
+        if (i >= 0)
+            this.g = new Klynge(
+                this.til,
+                this.mat,
+                LAGE,
+                this.plan.ting.map((p) => ({ ...p, y: p.y ?? bakke(p.x, p.z) }))
+            );
         return true;
     }
     dispose() {
-        fjern(this.g);
-        this.royk.m.geometry.dispose();
-        (this.royk.m.material as T.Material).dispose();
+        this.g?.dispose();
+        this.royk.dispose();
         this.mat.dispose();
         for (const g of ferdige.values()) g.dispose();
         ferdige.clear();

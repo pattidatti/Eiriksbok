@@ -1,5 +1,6 @@
 // Teigene i scenen: skiltet, stolpene, det som er bygd, plantene som vokser, og det du holder på å sette ned.
 
+import { benkild } from './ild';
 import * as T from 'three';
 import { bakke } from '../regler/kart';
 import { klem } from '../regler/tall';
@@ -137,7 +138,7 @@ export class Teiger {
                 if (v.benk) {
                     this.soner.push({ slag: 'benk', benk: v.benk, ...foran(1.9), r: 2, teig: t });
                     if (v.benk !== 'arbeidsbenk')
-                        this.baal.push(new T.Vector3(b.x, y + (v.benk === 'gryte' ? 0.4 : 1), b.z));
+                        this.baal.push(benkild(v.benk!, b.x, y, b.z, b.r));
                 }
                 if (b.t === 'kiste')
                     this.soner.push({ slag: 'kiste', ...foran(1), r: 1.9, teig: t });

@@ -6,7 +6,7 @@ import { klem, lagTilfeldig } from '../regler/tall';
 import type { Verden } from '../regler/verden';
 import { Mange, stoff } from './bygg';
 import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
-import { vogn } from './modeller';
+import { vogn } from './bydeler';
 
 type Gaaende = { f: Figur; vei: number; t: number; ret: 1 | -1; vogn: boolean; fart: number };
 export class Reisende {
