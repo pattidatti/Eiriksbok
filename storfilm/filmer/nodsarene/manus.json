@@ -1,0 +1,134 @@
+{
+ "tittel": "Nødsårene: da Norge spiste bark",
+ "kilde": "/historie/dansketiden/nodsarene",
+ "tone": "rolig",
+ "scener": [
+  {
+   "id": "skogen",
+   "kapittel": "Bark til mel",
+   "replikker": [
+    {
+     "si": "Norge, vinteren 1809. I en bygd inne i landet går en familie ut i skogen. De skal ikke hente ved. De skal hente mat.",
+     "uttale": "Norge, vinteren atten ni. I en bygd inne i landet går en familie ut i skogen. De skal ikke hente ved. De skal hente mat."
+    },
+    {
+     "si": "De skreller barken av et tre, for den skal bli til mel. Hvorfor må noen spise trær?"
+    },
+    {
+     "si": "Årene fra 1807 til 1814 kalles nødsårene. Folk sulter. Men bare noen dagsreiser unna, i Danmark, er lagrene fulle av korn.",
+     "uttale": "Årene fra atten sju til atten fjorten kalles nødsårene. Folk sulter. Men bare noen dagsreiser unna, i Danmark, er lagrene fulle av korn."
+    }
+   ]
+  },
+  {
+   "id": "kornveien",
+   "kapittel": "Veien over havet",
+   "replikker": [
+    {
+     "si": "Noen år før er alt som det pleier. Norge og Danmark er ett rike, og kongen bor i København."
+    },
+    {
+     "si": "Mye av Norge ligger for høyt eller for langt nord til at korn vokser godt. Derfor selger nordmenn tømmer, fisk og jern, og kjøper korn."
+    },
+    {
+     "si": "Tenk deg fire brød på et norsk bord. Kornet i tre av dem kommer med skip fra Danmark."
+    },
+    {
+     "si": "Det virker fint, så lenge skipene kommer fram. Men alt henger i den ene tråden."
+    }
+   ]
+  },
+  {
+   "id": "ranet",
+   "kapittel": "Flåten som ble tatt",
+   "replikker": [
+    {
+     "si": "Så kommer 1807. Napoleon, keiseren i Frankrike, er i ferd med å vinne krigen i Europa. Britene er redde for at han skal få tak i krigsskipene til Danmark og Norge.",
+     "uttale": "Så kommer atten sju. Napoleon, keiseren i Frankrike, er i ferd med å vinne krigen i Europa. Britene er redde for at han skal få tak i krigsskipene til Danmark og Norge."
+    },
+    {
+     "si": "Derfor tar de dem selv. De bomber København, og seiler hjem med det meste av flåten. Det kalles flåteranet."
+    },
+    {
+     "si": "Nå er Danmark og Norge med i krigen, på samme side som Napoleon. Og britiske krigsskip legger seg i havet mellom de to landene."
+    },
+    {
+     "si": "De trenger ikke gå i land. Det holder å ligge i veien. Det kalles en blokade."
+    }
+   ]
+  },
+  {
+   "id": "barkebrod",
+   "kapittel": "Barkebrød",
+   "replikker": [
+    {
+     "si": "I Norge blir melet først dyrt. Så blir det borte. Og noen år slår avlingene feil i tillegg."
+    },
+    {
+     "si": "Ved kysten kan folk fortsatt fiske. Men i innlandet, inne mot Sverige, er kornet nesten alt de har."
+    },
+    {
+     "si": "Så de lager barkebrød. Den myke barken innerst blir lagt i vann, tørket og malt. Så blander de den med litt ekte mel."
+    },
+    {
+     "si": "Brødet smaker bittert. Men det metter litt."
+    },
+    {
+     "si": "Sult og sykdom sammen dreper fort. I 1808 og 1809 dør det to til tre ganger så mange som i et vanlig år.",
+     "uttale": "Sult og sykdom sammen dreper fort. I atten åtte og atten ni dør det to til tre ganger så mange som i et vanlig år."
+    }
+   ]
+  },
+  {
+   "id": "natta",
+   "kapittel": "Over havet om natta",
+   "replikker": [
+    {
+     "si": "Noen prøver å komme seg forbi krigsskipene. De laster korn i Danmark, seiler nordover om natta, og håper å være framme før det blir lyst."
+    },
+    {
+     "si": "Blir de oppdaget, mister de både skipet og kornet. Kommer de fram, er de helter hjemme."
+    },
+    {
+     "si": "Henrik Ibsen skrev et berømt dikt om en slik mann. Terje Vigen ror etter korn til familien sin, og britene tar ham."
+    },
+    {
+     "si": "Men selv når en båt kommer fram, har den bare med noen få tonn. Et helt land trenger tusenvis."
+    },
+    {
+     "si": "Fra høsten 1809 får noen skip lov til å seile, hvis de har papirer fra britene. Da kommer det litt korn fram.",
+     "uttale": "Fra høsten atten ni får noen skip lov til å seile, hvis de har papirer fra britene. Da kommer det litt korn fram."
+    },
+    {
+     "si": "Men nå er det fienden som bestemmer. Og i 1812 er sulten tilbake.",
+     "uttale": "Men nå er det fienden som bestemmer. Og i atten tolv er sulten tilbake."
+    }
+   ]
+  },
+  {
+   "id": "nei",
+   "kapittel": "Nordmennene sier nei",
+   "replikker": [
+    {
+     "si": "I sju år ser folk i Norge det samme. Kongen i København klarer verken å beskytte dem eller skaffe dem mat. Derfor må de bestemme mer og mer selv."
+    },
+    {
+     "si": "I 1814 er kongen på den tapende siden i krigen. Han må gi fra seg Norge, til Sverige.",
+     "uttale": "I atten fjorten er kongen på den tapende siden i krigen. Han må gi fra seg Norge, til Sverige."
+    },
+    {
+     "si": "Men nordmennene sier nei. På Eidsvoll lager de sin egen grunnlov. Flere historikere mener at misnøyen fra nødsårene er en viktig grunn."
+    },
+    {
+     "si": "Norge må gå sammen med Sverige likevel. Men grunnloven får de beholde."
+    },
+    {
+     "si": "Ved Fjære kirke i Grimstad står en stein for dem som døde i nødsårene."
+    },
+    {
+     "si": "Det fantes korn på den andre siden av havet. Men veien dit var stengt. Hva kommer over havet til deg?"
+    }
+   ]
+  }
+ ]
+}
