@@ -1,0 +1,41 @@
+// Tall om farten, oppå spillet. Vises bare med ?fart i adressen, så vi kan se hva som holder igjen på en ekte
+// maskin: skjermkortet, prosessoren eller noe annet.
+
+import { maskin } from './scene/grafikk';
+import type { Spill } from './spill';
+
+export class Fartspanel {
+    private readonly el = document.createElement('pre');
+    private tider: number[] = [];
+    private js = 0;
+    private fra = 0;
+    constructor(til: HTMLElement) {
+        this.el.style.cssText =
+            'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;border-radius:6px;' +
+            'background:#000b;color:#fff;font:12px/1.5 monospace;pointer-events:none';
+        til.append(this.el);
+    }
+    /** `ms` siden forrige bilde, og `js` er tida prosessoren brukte på dette. */
+    bilde(s: Spill, ms: number, js: number) {
+        this.tider.push(ms);
+        this.js += js;
+        const naa = performance.now(),
+            n = this.tider.length;
+        if (naa - this.fra < 1000 || !n) return;
+        const l = this.tider.sort((a, b) => a - b),
+            snitt = l.reduce((a, b) => a + b) / n,
+            { width, height } = s.tegner.domElement;
+        this.el.textContent = [
+            `${Math.round(1000 / snitt)} bilder i sekundet, de tregeste ${l[Math.floor(n * 0.97)].toFixed(0)} ms`,
+            `skjermkortet ${s.kort.ms ? s.kort.ms.toFixed(1) + ' ms' : 'vet ikke'}, prosessoren ${(this.js / n).toFixed(1)} ms`,
+            `${s.bildevalg}, tegnet i ${Math.round(innerWidth * s.skala)} x ${Math.round(innerHeight * s.skala)}, vist i ${width} x ${height}`,
+            maskin().kort,
+        ].join('\n');
+        this.tider = [];
+        this.js = 0;
+        this.fra = naa;
+    }
+    dispose() {
+        this.el.remove();
+    }
+}

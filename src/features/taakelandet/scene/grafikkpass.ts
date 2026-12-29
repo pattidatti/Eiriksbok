@@ -246,7 +246,7 @@ export const straaler = (niva: number) =>
   // Mot fjell og himmel langt borte er lufta alt disig. Der skal den ikke bli hvit.
   fase *= mix(1., .24, smoothstep(180., 1400., z));
   vec3 taakeN = mix(taakeF, solF, pow(mot, 2.5) * .8);
-  const int N = ${niva > 2 ? 26 : 14}; float skjelv = prikkstoy(gl_FragCoord.xy), T_ = 1., foer = 0.; vec3 L = vec3(0.);
+  const int N = ${niva > 2 ? 16 : 12}; float skjelv = prikkstoy(gl_FragCoord.xy), T_ = 1., foer = 0.; vec3 L = vec3(0.);
   for (int i = 0; i < N; i++) {
    float u = (float(i) + skjelv) / float(N), t = langt * u * u * .7 + langt * u * .3, ds = t - foer; foer = t;
    vec3 p = oye + d * t;
@@ -266,8 +266,8 @@ export const straaler = (niva: number) =>
   if (skogU > .02) {
    // Hullene mellom kronene er et mønster som ligger på tvers av sola. Da blir alle strengene parallelle.
    vec3 a = normalize(vec3(solRetning.z, 0., -solRetning.x)), b = cross(solRetning, a); float strenger = 0., ut = min(langt, 78.); foer = 1.5;
-   for (int i = 0; i < ${niva > 2 ? 30 : 16}; i++) {
-    float u = (float(i) + skjelv) / ${niva > 2 ? '30.' : '16.'}, t = 1.5 + max(ut - 1.5, 0.) * u * (.35 + .65 * u), ds = t - foer; foer = t;
+   for (int i = 0; i < ${niva > 2 ? 18 : 14}; i++) {
+    float u = (float(i) + skjelv) / ${niva > 2 ? '18.' : '14.'}, t = 1.5 + max(ut - 1.5, 0.) * u * (.35 + .65 * u), ds = t - foer; foer = t;
     vec3 p = oye + d * t; vec2 q = vec2(dot(p, a), dot(p, b));
     float hull = smoothstep(.58, .74, texture2D(stoyT, q * .031 + tidU * .0004).b * .55 + texture2D(stoyT, q * .0113 + 3.1).r * .5);
     if (hull > .01) strenger += hull * max(kaskHard(p), .3) * ds * smoothstep(34., 9., p.y - tettU.z) * smoothstep(1.5, 7., t) * exp(-t * .012);

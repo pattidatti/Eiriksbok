@@ -133,11 +133,16 @@ const naermestFoerst = (m: T.InstancedMesh, n: number) => {
     }
     p.set(n * 16 === sortert.length ? sortert : sortert.subarray(0, n * 16));
 };
+type Tegneting = {
+    groupOrder: number;
+    renderOrder: number;
+    z: number;
+    id: number;
+    object: T.Object3D;
+    material: { id: number };
+};
 /** Som i three, men av bladklynger på samme trinn kommer de nærmeste først. */
-export const rekkefolge = (
-    a: { groupOrder: number; renderOrder: number; z: number; id: number; object: T.Object3D; material: T.Material },
-    b: typeof a
-) =>
+export const rekkefolge = (a: Tegneting, b: Tegneting) =>
     a.groupOrder - b.groupOrder ||
     a.renderOrder - b.renderOrder ||
     ((a.object as MedAvstand).naerest ?? 0) - ((b.object as MedAvstand).naerest ?? 0) ||

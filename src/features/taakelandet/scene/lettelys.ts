@@ -8,9 +8,9 @@ import * as T from 'three';
 /** Skyggekartet til sola på Enkel og Vanlig, som et bilde skjermkortet kan sammenligne dybder i. */
 export const solskygge = { value: null as T.Texture | null };
 
-/** Lager skyggekartet før three gjør det. Høy og Ultra har sitt eget ark i Kaskader. */
+/** Lager skyggekartet før three gjør det. Kalles når målene på kameraet er satt. Høy og Ultra har Kaskader. */
 export const lagSkyggekart = (s: T.DirectionalLightShadow, side: number) => {
-    const dybde = new T.DepthTexture(side, side, T.UnsignedIntType);
+    const dybde = new T.DepthTexture(side, side, T.UnsignedShortType);
     dybde.compareFunction = T.LessEqualCompare;
     dybde.minFilter = dybde.magFilter = T.LinearFilter;
     s.mapSize.setScalar(side);
@@ -19,6 +19,7 @@ export const lagSkyggekart = (s: T.DirectionalLightShadow, side: number) => {
         magFilter: T.NearestFilter,
         depthTexture: dybde,
     });
+    s.camera.updateProjectionMatrix();
     solskygge.value = dybde;
 };
 export const slippSkyggekart = (s: T.DirectionalLightShadow) => {

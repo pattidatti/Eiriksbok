@@ -61,7 +61,16 @@ export const skyggeoppslag = (niva: number, arket: string) => `
  }
  ${
      arket
-         ? `float kaskMykt(int l, vec3 q, float v) {
+         ? `#ifdef LETTSKYGGE
+ // Blader og strå er små og ligger lag på lag. Fire oppslag uten prikker holder, som på Vanlig (lettelys.ts).
+ float kaskMykt(int l, vec3 q, float v) {
+  float side = float(textureSize(kaskT, 0).x), z = q.z - kaskI[l].x * 2.4 / kaskI[l].z;
+  vec2 p = kaskArk(l, q.xy), f = fract(p * side + .5), v1 = 2. - f, v2 = 1. + f; p -= f / side;
+  vec2 a = p + (1. / v1 - 1.) / side, b = p + (1. + f / v2) / side;
+  return (v1.x * v1.y * texture(kaskT, vec3(a, z)) + v2.x * v1.y * texture(kaskT, vec3(b.x, a.y, z)) + v1.x * v2.y * texture(kaskT, vec3(a.x, b.y, z)) + v2.x * v2.y * texture(kaskT, vec3(b, z))) / 9.;
+ }
+ #else
+ float kaskMykt(int l, vec3 q, float v) {
   vec4 inf = kaskI[l]; float minst = .035 + inf.x * 1.15, rad = minst, kant = inf.x * 1.6 / inf.z;
   ${
       niva > 2
@@ -80,6 +89,7 @@ export const skyggeoppslag = (niva: number, arket: string) => `
   for (int i = 0; i < ${niva > 2 ? 14 : 9}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${niva > 2 ? '14.' : '9.'}, v) * rad * inf.w), q.z - kant * (1. + rad * 1.5)));
   return s / ${niva > 2 ? '14.' : '9.'};
  }
+ #endif
  float solSkygge = 1.;
  float skyggeFra(vec3 verden, vec3 n) {
   float v = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831853;

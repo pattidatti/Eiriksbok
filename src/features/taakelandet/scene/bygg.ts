@@ -338,8 +338,8 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
   return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
-/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, i grafikkpass.ts. */
-export const gradIStoff = () => kvalitet.niva < 2;
+/** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, én gang per piksel. */
+export const gradIStoff = () => kvalitet.niva < 1;
 /** Bitene til three slik de var. De settes tilbake når spillet lukkes, ellers ødelegger vi andre 3D-sider. */
 const FOER: Partial<typeof T.ShaderChunk> = {};
 for (const k of [
@@ -361,8 +361,8 @@ export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
 export const settKvalitet = (niva: number) => {
     slippKvalitet();
     kvalitet.niva = niva;
-    const hoy = (kvalitet.hoy = niva > 0),
-        C = T.ShaderChunk;
+    kvalitet.hoy = niva > 0;
+    const C = T.ShaderChunk;
     // Et blad er så lite at disen er lik over hele. Der regnes den ut i hjørnene, også på de fineste bildene.
     C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n #ifdef LETTDIS\n varying vec4 vDis;\n ${DIS}\n #endif\n#endif`;
     C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n #ifdef LETTDIS\n vDis = vec4(disen(vSyn), skyen(vSyn));\n #endif\n#endif`;
@@ -407,11 +407,11 @@ export const hentStoy = () => {
     t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
     felles.stoy.value = t;
 };
-/** Regn ut disen i hjørnene, ikke i hver piksel. Til små ting, og til alt på svake maskiner. */
+/** Disen regnes ut i hjørnene, og skyggen leses med færre oppslag. Til små ting, og til alt på svake maskiner. */
 export const lettDis = (s: Skyggelegger) => {
     if (s.vertexShader.includes('LETTDIS')) return;
     s.vertexShader = '#define LETTDIS\n' + s.vertexShader;
-    s.fragmentShader = '#define LETTDIS\n' + s.fragmentShader;
+    s.fragmentShader = '#define LETTDIS\n#define LETTSKYGGE\n' + s.fragmentShader;
 };
 export const kobleDis = (s: Skyggelegger) => {
     hentStoy();

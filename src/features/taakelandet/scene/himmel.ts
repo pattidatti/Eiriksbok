@@ -73,12 +73,12 @@ export class Himmel {
         // På Høy og Ultra lager Kaskader skyggene.
         if (skygge && kvalitet.niva < 2) {
             s.castShadow = true;
-            lagSkyggekart(s.shadow, skygge);
             const c = s.shadow.camera;
             c.left = c.bottom = -46;
             c.right = c.top = 46;
             c.near = 10;
             c.far = 260;
+            lagSkyggekart(s.shadow, skygge);
             s.shadow.bias = -0.0006;
             s.shadow.normalBias = 0.05;
         }
@@ -344,7 +344,8 @@ export class Himmel {
         // Skyggene tegnes annethvert bilde. Det er halve jobben, og synes ikke. Høy og Ultra bytter på lagene.
         if (kvalitet.niva < 2) {
             this.sol.shadow.autoUpdate = false;
-            this.sol.shadow.needsUpdate = (this.bilde = 1 - this.bilde) === 0;
+            // Står det på vent fra før, skal det bli stående. Det aller første bildet må ha et skyggekart.
+            if ((this.bilde = 1 - this.bilde) === 0) this.sol.shadow.needsUpdate = true;
         }
         this.dis.color.copy(this.horisont);
         this.dis.density = bland(
