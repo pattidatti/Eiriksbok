@@ -1,4 +1,5 @@
 // Tegningene til «Sild og salt»: varene, byggene og bykartene. Lyset kommer fra øverst til venstre.
+import { nyttLerret } from './flate';
 import natur from './kart/sild-natur.json';
 import kart from './kart/sild.json';
 import osterNatur from './kart/oster-natur.json';
@@ -156,6 +157,15 @@ export const PYNT: Record<DelId, Kartpynt> = {
 };
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
+/** Havet øst for denne streken fryser om vinteren. */
+export const IS_FRA: Record<DelId, number | null> = {
+    sild: null,
+    oster: 730,
+    nord: 1045,
+    konge: 1045,
+    pels: 860,
+    verden: 1650,
+};
 export const VINTERFELT = { x: -300, y: -150, b: 2200, h: 1200 };
 /** Feltet vinteren dekker på et kart av denne størrelsen. */
 export const vinterfelt = (bredde: number, hoyde: number) =>
@@ -164,7 +174,7 @@ export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): H
     const k = Math.min(0.7, 1900 / F.b);
     // Store kart har flere flak og fnugg
     const mer = (F.b * F.h) / (VINTERFELT.b * VINTERFELT.h);
-    const l = document.createElement('canvas');
+    const l = nyttLerret();
     l.width = F.b * k;
     l.height = F.h * k;
     const c = l.getContext('2d')!;
@@ -1663,7 +1673,7 @@ export const MERKE_ST = 2.15;
 
 /** En myk, ujevn flekk. Gir bykartet kanter som går over i det store kartet. */
 export function malFlekk(farge = '#fff') {
-    const l = document.createElement('canvas');
+    const l = nyttLerret();
     [l.width, l.height] = [192, 108];
     const c = l.getContext('2d')!;
     const d = c.createImageData(192, 108);
