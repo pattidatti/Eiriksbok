@@ -12,8 +12,10 @@ import { Fiske } from './fiske';
 import { Leirer } from './leirer';
 import {
     forTungtBilde,
+    hentFinvalg,
     hentSkala,
     lagreBilde,
+    lagreFinvalg,
     lagreSkala,
     merkFlyttet,
     minNokkel,
@@ -119,7 +121,8 @@ import {
     type Bildevalg,
 } from './scene/grafikk';
 import { Fartspanel } from './fartspanel';
-import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
+import type { Finvalg } from './bildevalg';
+import { Fartsvakt, Kortmaaler, SPARETID, Skjermfart } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
@@ -323,16 +326,19 @@ export class Spill {
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;
         g.toneMappingExposure = 1.02;
-        this.maksSkala = [1, 1.6, 1.6, 2][niva_];
-        this.fart = new Fartsvakt({ maks: this.maksSkala, rik: niva_ > 1, enkel: !niva_ });
+        this.maksSkala = [1, 1.6, 1.6, 2, 2][niva_];
+        const { skarphet: fast } = this.finvalg;
+        this.fart = this.nyFartsvakt();
         this.kort = new Kortmaaler(g);
         const skarp = Math.min(devicePixelRatio, this.maksSkala);
-        this.skala = klem(
-            hentSkala(bildevalg) ?? forsteSkala(bildevalg, innerWidth * innerHeight, skarp),
-            0.55,
-            skarp
-        );
-        settKvalitet(niva_);
+        this.skala = fast
+            ? fast * skarp
+            : klem(
+                  hentSkala(bildevalg) ?? forsteSkala(bildevalg, innerWidth * innerHeight, skarp),
+                  0.55,
+                  skarp
+              );
+        settKvalitet(niva_, this.finvalg);
         g.toneMapping = T.AgXToneMapping;
         g.toneMappingExposure = STIL.eksponering;
         this.emner = lagEmner(g);
@@ -384,6 +390,7 @@ export class Spill {
             this.lys.push(l);
             this.scene.add(l);
         }
+        this.grafikk.lamper = [...this.lys, ...this.effekter.brann];
         this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
         this.skatter = new Skattene(this);
@@ -722,6 +729,8 @@ export class Spill {
         if (panel) this.rydd.push(() => panel.dispose());
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
+            // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
+            if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
             const ms = na - this.sist,
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
@@ -821,10 +830,42 @@ export class Spill {
         this.kamera.hopp();
         this.grafikk.hopp();
     }
+    /** Det eleven har stilt på oppå bildevalget. */
+    finvalg = hentFinvalg();
+    readonly skjermfart = new Skjermfart();
+    private nyFartsvakt() {
+        const n = nivaAv(this.bildevalg);
+        return new Fartsvakt({
+            maks: this.maksSkala,
+            rik: n > 1,
+            enkel: !n,
+            fast: !!this.finvalg.skarphet,
+        });
+    }
+    /** Farten og skarpheten kan byttes mens vi spiller. */
+    still(v: Partial<Pick<Finvalg, 'fart' | 'skarphet'>>) {
+        this.finvalg = { ...this.finvalg, ...v };
+        lagreFinvalg(this.finvalg);
+        this.fart = this.nyFartsvakt();
+        const { skarphet } = this.finvalg;
+        if (!skarphet) return;
+        this.skala = skarphet * Math.min(devicePixelRatio, this.maksSkala);
+        this.passe();
+        this.kort.nullstill();
+    }
+    /** Skogen, skyggene og lyset i lufta lages når spillet åpner seg, så da må det åpnes på nytt. */
+    byttFint(v: Finvalg) {
+        this.finvalg = v;
+        lagreFinvalg(v);
+        this.byttBilde(this.bildevalg, true, true);
+    }
     /** Færre piksler hvis maskinen strever, flere igjen hvis den har godt med krefter. */
     private tilpass(ms: number) {
         if (this.byttTil && this.roligNaa()) return this.byttBilde(this.byttTil);
         // Mens vi gjør klart resten av landet, går det tregere enn det kommer til å gjøre.
+        this.skjermfart.maal(ms);
+        const { fart } = this.finvalg;
+        this.fart.maalet = fart || this.skjermfart.hz;
         if (!this.forhaand?.klart && this.sist - this.startet < 8000) return;
         const d = this.fart.maal(
             Math.max(1, ms - this.forbered.brukt),
@@ -872,10 +913,13 @@ export class Spill {
     /** Et bilde maskinen ser ut til å tåle bedre. Skjermen kan spørre om eleven vil prøve. */
     foreslaaBilde: Bildevalg | null = null;
     /** Bytter bildevalg. Alt som er bygd, må lages på nytt, så siden lastes en gang til. */
-    byttBilde(v: Bildevalg, selv = false) {
+    byttBilde(v: Bildevalg, selv = false, ogsaaLikt = false) {
         this.byttTil = null;
         lagreBilde(v, selv);
-        if (v === this.bildevalg) return;
+        if (v === this.bildevalg && !ogsaaLikt) return;
+        // Det som var stilt på, hørte til det gamle bildet.
+        if (v !== this.bildevalg)
+            lagreFinvalg({ ...this.finvalg, natur: -1, skygge: -1, luft: -1 });
         this.lagre?.();
         this.nett?.lagre();
         location.reload();

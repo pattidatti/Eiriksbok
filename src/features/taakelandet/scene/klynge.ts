@@ -5,6 +5,7 @@ import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
 import { stilfarge } from './stil';
+import { SKIFTTID, medSkift, skiftklokke } from './skift';
 import { synes, type MedAvstand } from './syn';
 
 export type Plass = {
@@ -28,6 +29,9 @@ type Slag = {
     midt: Float32Array;
     grense: number;
     radius: number;
+    /** Er den fine formen framme på hver plass, og når kom eller gikk den? */
+    framme: Uint8Array;
+    siden: Float32Array;
 };
 const M = new T.Matrix4(),
     Q = new T.Quaternion(),
@@ -167,6 +171,7 @@ export class Klynge {
     private til: T.Object3D;
     private stoffet: T.Material;
     private navn: string[] = [];
+    private sist = -9;
 
     /**
      * `krymp` gjør den grove litt mindre, så den ligger gjemt inni den fine. `kaker` deler det grove
@@ -183,7 +188,7 @@ export class Klynge {
         ring = 0
     ) {
         this.til = til;
-        this.stoffet = mat;
+        this.stoffet = mat = medSkift(mat);
         const etter = new Map<string, Plass[]>();
         const inne = ring ? Math.ceil(kaker / 2) : 0,
             antall = new Array<number>(kaker + inne).fill(0),
@@ -229,6 +234,8 @@ export class Klynge {
                     // Svake maskiner får aldri de store byggene fine: de koster mest og er like fine grove.
                     grense: kvalitet.hoy || kule < 9 ? 15 + kule * 3.6 : 0,
                     radius: kule,
+                    framme: new Uint8Array(l.length),
+                    siden: new Float32Array(l.length),
                 };
             l.forEach((p, i) => {
                 const { pos, nor, far, tin, emn } = ut[kake(p)];
@@ -317,6 +324,10 @@ export class Klynge {
             ky = e[13],
             kz = e[14];
         let bygd = false;
+        const tid = skiftklokke.value,
+            // Første gang, og når du er flyttet langt, skal alt være på plass med en gang.
+            straks = skiftklokke.straks || tid - this.sist > 1;
+        this.sist = tid;
         this.grov.forEach((m, i) => {
             const { center, radius } = m.geometry.boundingSphere!,
                 d = Math.hypot(center.x - kx, center.y - ky, center.z - kz) - radius;
@@ -333,12 +344,15 @@ export class Klynge {
             for (let i = 0; i < s.n; i++) {
                 const x = s.midt[i * 3] - kx,
                     y = s.midt[i * 3 + 1] - ky,
-                    z = s.midt[i * 3 + 2] - kz;
-                if (
-                    x * x + y * y + z * z > g2 ||
-                    !synes(s.midt[i * 3], s.midt[i * 3 + 1], s.midt[i * 3 + 2], s.radius)
-                )
+                    z = s.midt[i * 3 + 2] - kz,
+                    naer = x * x + y * y + z * z < g2 * (s.framme[i] ? 1.1 : 1);
+                if (!naer && !s.framme[i] && tid - s.siden[i] > SKIFTTID) continue;
+                if (!synes(s.midt[i * 3], s.midt[i * 3 + 1], s.midt[i * 3 + 2], s.radius)) {
+                    // Ute av bildet er det ingen som ser byttet.
+                    s.framme[i] = +naer;
+                    s.siden[i] = 0;
                     continue;
+                }
                 if (!s.fin) {
                     if (bygd) break;
                     bygd = true;
@@ -353,6 +367,15 @@ export class Klynge {
                     s.mat.subarray(i * 16, i * 16 + 16),
                     n * 16
                 );
+                // Den grove ligger alltid der, så den fine kan gli inn og ut oppå den.
+                if (+naer !== s.framme[i]) {
+                    s.framme[i] = +naer;
+                    s.siden[i] = straks ? 0 : tid;
+                }
+                const siden = s.siden[i];
+                if (!naer && (!siden || tid - siden > SKIFTTID)) continue;
+                (s.fin.instanceMatrix.array as Float32Array)[n * 16 + 3] =
+                    tid - siden > SKIFTTID ? 0 : naer ? siden : -siden;
                 (s.fin.instanceColor!.array as Float32Array).set(
                     s.farge.subarray(i * 3, i * 3 + 3),
                     n * 3

@@ -39,11 +39,13 @@ const velgBilde = (): Bildevalg => {
     const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
     if (valg?.has('hoy')) return 'vanlig';
     if (valg?.has('lav')) return 'enkel';
-    const v = valg?.has('ultra')
-        ? 'ultra'
-        : valg?.has('topp')
-          ? 'hoy'
-          : (hentBilde() ?? gjettBilde());
+    const v = valg?.has('pluss')
+        ? 'pluss'
+        : valg?.has('ultra')
+          ? 'ultra'
+          : valg?.has('topp')
+            ? 'hoy'
+            : (hentBilde() ?? gjettBilde());
     // Høy og Ultra krever et skjermkort som kan huske lys sterkere enn hvitt.
     return nivaAv(v) > 1 && !taalerRikt() ? 'vanlig' : v;
 };

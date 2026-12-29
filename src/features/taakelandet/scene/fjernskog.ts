@@ -22,7 +22,8 @@ const slaget = (x: number, z: number, bratt: number) => {
 export class Fjernskog {
     /** Rutene i ringen, de nærmeste først. */
     private ring: [number, number][] = [];
-    private minne = new Map<number, Float32Array>();
+    /** Holtene i hver rute, og når de først ble vist. 0 er alltid vært der, og -1 er ikke vist ennå. */
+    private minne = new Map<number, { a: Float32Array; kom: number }>();
     private neste = 0;
     private i0 = 1e9;
     private j0 = 1e9;
@@ -79,13 +80,30 @@ export class Fjernskog {
         }
         return ut.length ? new Float32Array(ut) : TOM;
     }
-    /** Regner litt hver gang. Svarer med alle holtene når noe er nytt, ellers ingenting. */
-    oppdater(i0: number, j0: number, ms: number): [number, number, Float32Array][] | null {
+    /** Er alle holtene på plass? */
+    get ferdig() {
+        return this.neste >= this.ring.length;
+    }
+    /** Regner litt hver gang. Svarer med alle holtene når noe er nytt, ellers ingenting. De nye kom nå, klokka `tid`. */
+    oppdater(
+        i0: number,
+        j0: number,
+        ms: number,
+        tid: number
+    ): [number, number, Float32Array, number][] | null {
         if (i0 !== this.i0 || j0 !== this.j0) {
             this.i0 = i0;
             this.j0 = j0;
             this.neste = 0;
-            if (this.minne.size > 40000) this.minne.clear();
+            if (this.minne.size > 40000) {
+                const ut = this.ring[this.ring.length - 1],
+                    langt = Math.hypot(ut[0], ut[1]) + 4;
+                for (const n of this.minne.keys())
+                    if (
+                        Math.hypot(Math.floor(n / 4096) - 2048 - i0, (n % 4096) - 2048 - j0) > langt
+                    )
+                        this.minne.delete(n);
+            }
         }
         if (this.neste >= this.ring.length) return null;
         const t = performance.now(),
@@ -94,15 +112,17 @@ export class Fjernskog {
             const [i, j] = ring[this.neste],
                 k = nokkel(i0 + i, j0 + j);
             if (minne.has(k)) continue;
-            minne.set(k, this.lag(i0 + i, j0 + j));
+            minne.set(k, { a: this.lag(i0 + i, j0 + j), kom: -1 });
             if ((this.neste & 7) === 0 && performance.now() - t > ms) break;
         }
         // Mens den første ringen fylles, vises det som er klart noen ganger i sekundet.
         if (this.neste < ring.length && ++this.vent % 12) return null;
-        const ut: [number, number, Float32Array][] = [];
+        const ut: [number, number, Float32Array, number][] = [];
         for (const [i, j] of ring) {
-            const a = minne.get(nokkel(i0 + i, j0 + j));
-            if (a?.length) ut.push([i, j, a]);
+            const q = minne.get(nokkel(i0 + i, j0 + j));
+            if (!q) continue;
+            if (q.kom < 0) q.kom = tid;
+            if (q.a.length) ut.push([i, j, q.a, q.kom]);
         }
         return ut;
     }
