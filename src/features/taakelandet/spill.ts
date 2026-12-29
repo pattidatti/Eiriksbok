@@ -130,7 +130,7 @@ import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
 import { Flokk } from './scene/monstre';
-import { Sil, settSyn, syn } from './scene/syn';
+import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { urolig, verdien } from './brukspill';
@@ -303,6 +303,7 @@ export class Spill {
         }));
         // Å spørre skjermkortet om hvert program ble riktig, stopper alt til svaret er her.
         g.debug.checkShaderErrors = import.meta.env.DEV;
+        g.setOpaqueSort(rekkefolge);
         g.shadowMap.enabled = true;
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;

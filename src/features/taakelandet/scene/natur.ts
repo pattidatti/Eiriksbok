@@ -29,6 +29,7 @@ import {
     kobleDis,
     kobleGjennomlys,
     kvalitet,
+    lettDis,
     rekkevidde,
     stoff,
 } from './bygg';
@@ -452,6 +453,7 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
     const m = new T.MeshLambertMaterial({ map: bilde, alphaTest: 0.42, alphaToCoverage: hoy });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
+        lettDis(s);
         kobleGjennomlys(s);
         s.uniforms.nattU = felles.natt;
         s.uniforms.formU = former;

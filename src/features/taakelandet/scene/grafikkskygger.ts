@@ -81,7 +81,8 @@ export class Kaskader {
             this.klar = true;
             return;
         }
-        this.naa = n > 3 ? [0, 1, 2 + (this.nr & 1)] : [0, 1 + (this.nr & 1)];
+        // Lag 1 kommer annethvert bilde, og de to ytterste deler på resten. Så langt unna synes det ikke.
+        this.naa = n > 3 ? [0, this.nr & 1 ? 1 : 2 + ((this.nr >> 1) & 1)] : [0, 1 + (this.nr & 1)];
     }
     /** Alt må tegnes på nytt, for eksempel når eleven har flyttet seg langt. */
     altPaaNytt() {

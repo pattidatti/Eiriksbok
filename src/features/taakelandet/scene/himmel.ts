@@ -4,6 +4,7 @@ import * as T from 'three';
 import { landIPunkt } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { felles, hentStoy, kvalitet } from './bygg';
+import { lagSkyggekart, slippSkyggekart } from './lettelys';
 import { syn } from './syn';
 import { skyark } from './tegninger';
 
@@ -91,7 +92,7 @@ export class Himmel {
         // På Høy og Ultra lager Kaskader skyggene.
         if (skygge && kvalitet.niva < 2) {
             s.castShadow = true;
-            s.shadow.mapSize.setScalar(skygge);
+            lagSkyggekart(s.shadow, skygge);
             const c = s.shadow.camera;
             c.left = c.bottom = -46;
             c.right = c.top = 46;
@@ -413,8 +414,8 @@ export class Himmel {
         this.sol.target.position.copy(mal);
         // Med lange skygger må ting som er utenfor bildet, også få kaste skygge inn i det.
         if (kvalitet.niva > 1) syn.skygge.copy(r).multiplyScalar(-2 / Math.max(r.y, 0.22));
-        // På svake maskiner tegnes skyggene annethvert bilde. Det er halve jobben, og synes ikke.
-        if (!kvalitet.hoy) {
+        // Skyggene tegnes annethvert bilde. Det er halve jobben, og synes ikke. Høy og Ultra bytter på lagene.
+        if (kvalitet.niva < 2) {
             this.sol.shadow.autoUpdate = false;
             this.sol.shadow.needsUpdate = (this.bilde = 1 - this.bilde) === 0;
         }
@@ -441,6 +442,6 @@ export class Himmel {
             m.geometry.dispose();
             m.material.dispose();
         }
-        this.sol.shadow.map?.dispose();
+        if (kvalitet.niva < 2) slippSkyggekart(this.sol.shadow);
     }
 }
