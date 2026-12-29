@@ -46,6 +46,8 @@ export type Lager = {
 };
 type Lagret = { s: Spiller; sist: number; venner: number[]; rant: string };
 export type Eiet = Teig & { eier: number; eiernavn: string; sist: number; apen?: boolean };
+/** Så mange sekunder venter følget på en som mistet kontakten. */
+const VENTER = 600;
 type Inne = {
     id: number;
     l: Lagret;
@@ -111,6 +113,8 @@ export class Tjener {
     private hauger = new Map<number, Haug>();
     private skitne = new Map<string, Rad>();
     private nr = 1;
+    /** De som nettopp gikk ut, og følget de var i. */
+    private nyss = new Map<number, { folge: number; naar: number }>();
     private runde = 0;
     private verdenEndret = false;
     private sidenVerden = 0;
@@ -178,7 +182,14 @@ export class Tjener {
         j.ko.push(['hei', id, l.s, this.w, t ?? null, []]);
         if (!rad) this.skitten('spiller', id, l);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
-        this.tell(j);
+        // En telefon som låser seg, mister kontakten. Da skal du ikke miste følget også.
+        const p = this.nyss.get(id);
+        this.nyss.delete(id);
+        if (p?.folge && this.naa - p.naar < VENTER && this.folget(p.folge).length)
+            j.folge = p.folge;
+        this.tell(j, !p || this.naa - p.naar > 120);
+        if (j.folge) this.sendFolge(j.folge);
+        else j.ko.push(['folge', []]);
         this.tom(j);
     }
     gikk(id: number) {
@@ -186,6 +197,7 @@ export class Tjener {
         if (!j) return;
         if (j.styrt) this.slipp(j);
         this.inne.delete(id);
+        this.nyss.set(id, { folge: j.folge, naar: this.naa });
         j.l.sist = this.klokke();
         this.skitten('spiller', id, j.l);
         for (const o of this.inne.values()) if (o.ser.delete(id)) o.ko.push(['borte', id]);
@@ -205,10 +217,10 @@ export class Tjener {
         return n;
     }
     /** Sier til alle hvor mange som er inne. Er det få, får de vite hvem som kom også. */
-    private tell(ny?: Inne) {
+    private tell(ny?: Inne, si = false) {
         const n = this.inne.size;
         for (const o of this.inne.values())
-            o.ko.push(ny && o !== ny && n <= 12 ? ['antall', n, ny.l.s.navn] : ['antall', n]);
+            o.ko.push(si && ny && o !== ny && n <= 12 ? ['antall', n, ny.l.s.navn] : ['antall', n]);
     }
     /** Hvor en elev er, så vennene finner fram. Den som er i Tåkelandet, røper vi ikke. */
     private stedet(o: Inne) {
@@ -547,7 +559,11 @@ export class Tjener {
     }
     private sendFolge(f: number) {
         const l = this.folget(f);
-        if (l.length === 1) l[0].folge = 0;
+        // Er du igjen alene, venter vi litt på de andre før følget løses opp.
+        const venter = [...this.nyss.values()].some(
+            (p) => p.folge === f && this.naa - p.naar < VENTER
+        );
+        if (l.length === 1 && !venter) l[0].folge = 0;
         const liste = l.length > 1 ? l.map((o) => [o.id, o.l.s.navn] as [number, string]) : [];
         for (const o of l) o.ko.push(['folge', liste]);
     }
@@ -850,6 +866,12 @@ export class Tjener {
             for (const j of alle) j.ko.push(['verden', this.w]);
         }
         for (const h of this.hauger.values()) if (h.til < this.naa) this.fjernHaug(h.id);
+        for (const [id, p] of this.nyss)
+            if (this.naa - p.naar > VENTER) {
+                this.nyss.delete(id);
+                // Ingen kom tilbake. Er det bare én igjen, er følget over.
+                if (p.folge && this.folget(p.folge).length === 1) this.sendFolge(p.folge);
+            }
         for (const j of alle) this.sendVerdenRundt(j, alle);
         if (this.sidenLagring > 30 && this.skitne.size) this.lagre();
     }

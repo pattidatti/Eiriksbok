@@ -167,6 +167,36 @@ describe('tjeneren', () => {
         slaa(d, a);
         for (const e of [a, b, c, d]) expect(e.siste('folge')![1]).toHaveLength(4);
     });
+    it('holder på følget når en telefon låser seg, og løser det opp når ingen kommer tilbake', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        a.si(['spor', 2]);
+        b.si(['spor', 1]);
+        kjor(t, 0.5);
+        t.gikk(2);
+        kjor(t, 60);
+        expect(a.siste('folge')![1]).toHaveLength(0);
+        const hilst = a.alle('antall').filter((u) => u[2]).length,
+            b2 = elev(t, 2);
+        kjor(t, 0.5);
+        expect(a.siste('folge')![1]).toHaveLength(2);
+        expect(b2.siste('folge')![1]).toHaveLength(2);
+        expect(a.alle('antall').filter((u) => u[2])).toHaveLength(hilst);
+        t.gikk(2);
+        kjor(t, 640);
+        const b3 = elev(t, 2);
+        kjor(t, 0.5);
+        expect(b3.siste('folge')![1]).toHaveLength(0);
+        // Den som går av seg selv, blir ikke dratt inn igjen.
+        a.si(['spor', 2]);
+        b3.si(['spor', 1]);
+        b3.si(['forlat']);
+        t.gikk(2);
+        elev(t, 2);
+        kjor(t, 0.5);
+        expect(a.siste('folge')![1]).toHaveLength(0);
+    });
     it('gir ikke to som er inne, samme navn', () => {
         const { t } = ny(),
             navn = Array.from({ length: 60 }, (_, i) => elev(t, i + 1).siste('hei')![2]!.navn);
