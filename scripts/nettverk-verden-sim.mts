@@ -1,6 +1,6 @@
 // Porten til den åpne verdenen i Kjøpmannen: fem roboter med hvert sitt lynne spiller 20 verdener hver.
 // Kjør: npx tsx scripts/nettverk-verden-sim.mts          (40 år hver, omtrent ett minutt på fire kjerner)
-//       npx tsx scripts/nettverk-verden-sim.mts --lang   (fra 1340 til 1500, omtrent seks minutter)
+//       npx tsx scripts/nettverk-verden-sim.mts --lang   (fra 1340 til 1500, omtrent tjue minutter på fire kjerner)
 //       --del=1/3 kjører bare en tredel av verdenene, så det lange løpet kan deles
 import { fork } from 'node:child_process';
 import { cpus } from 'node:os';

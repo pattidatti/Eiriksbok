@@ -16,7 +16,7 @@
     "content": [
         {
             "type": "text",
-            "content": "Tenk deg at faren din faller av et stillas og brekker ryggen. Det er 1935. Han kan ikke jobbe mer. Ingen sender penger hjem. Det finnes ingen sykepenger å søke om, ingen uføretrygd, ingen bank som venter. Familien har to muligheter: å få hjelp av slekt og naboer, eller å gå til fattigkassa i kommunen. Fattigkassa ga litt hjelp, men det var skammelig å måtte be om den. Noen steder mistet du stemmeretten hvis du tok imot fattighjelp. Du var ikke en borger med rettigheter. Du var en som ikke klarte seg."
+            "content": "Tenk deg at faren din har en liten gård. Det er 1935. Han skal tette låvetaket, men faller ned og brekker ryggen. Han kan ikke jobbe mer. Ingen sender penger hjem. De som er ansatt hos andre, har sykeforsikring, men en bonde med egen gård er ikke med i den. Det finnes ingen uføretrygd å søke om heller. Familien har to muligheter: å få hjelp av slekt og naboer, eller å gå til fattigkassa i kommunen. Fattigkassa ga litt hjelp, men det var kommunen som bestemte om du fikk noe, og det var skammelig å måtte be. Fram til 1919 mistet du til og med stemmeretten hvis du tok imot fattighjelp (Store norske leksikon, u.å.). Du var ikke en borger med rettigheter. Du var en som ikke klarte seg."
         },
         {
             "type": "image",
@@ -26,7 +26,7 @@
         },
         {
             "type": "text",
-            "content": "Tretti år senere var alt snudd. Da hadde faren din krav på sykepenger og uføretrygd. Han fikk det ikke fordi noen syntes synd på ham, men fordi han hadde rett til det. Det skiftet kaller vi velferdsstaten."
+            "content": "Tretti år senere var alt snudd. Da hadde faren din krav på uføretrygd. Han fikk det ikke fordi noen syntes synd på ham, men fordi han hadde rett til det. Einar Gerhardsen sa at folk ikke lenger trengte å «stå med lua i handa» (Lange, 2015). Det skiftet kaller vi velferdsstaten."
         },
         {
             "type": "header",
@@ -58,7 +58,7 @@
         },
         {
             "type": "text",
-            "content": "Vi tenker gjerne at Norge fikk råd til velferd fordi vi ble rike. Historien går motsatt vei. Da krigen sluttet i 1945, var Norge fattig. Nord-Troms og Finnmark lå i aske, og folk bodde i kjellere og brakker. Maten var rasjonert, altså delt ut i faste porsjoner mot kuponger, og kjøtt, kaffe og sukker var det helt fram til 1952 (Lange, 2015)."
+            "content": "Vi tenker gjerne at Norge fikk råd til velferd fordi vi ble rike. Historien går motsatt vei. Da krigen sluttet i 1945, var Norge fattig. Nord-Troms og Finnmark lå i aske, og folk bodde i kjellere og brakker. Maten var rasjonert, altså delt ut i faste porsjoner mot kuponger, og kjøtt, kaffe og sukker var det helt fram til 1952 (Lange, 2015). Likevel var partiene enige om et felles mål: Alle skulle være trygge fra de ble født til de døde (Lange, 2015)."
         },
         {
             "type": "text",
@@ -89,14 +89,14 @@
         },
         {
             "type": "text",
-            "content": "Velferdsstaten kom ikke som én stor reform. Den ble vevd tråd for tråd, og hver tråd var et eget vedtak i Stortinget. Barnetrygden i 1946 var den første som gjaldt alle familier, uansett hvor mye foreldrene tjente (Lange, 2015). Alderstrygd uten behovsprøving, altså pensjon uten at noen først målte hvor fattig du var, kom i 1957 (Lange, 2015)."
+            "content": "Velferdsstaten kom ikke som én stor reform. Den ble vevd tråd for tråd, og hver tråd var et eget vedtak i Stortinget. Barnetrygden i 1946 var den første som gjaldt alle familier, uansett hvor mye foreldrene tjente (Lange, 2015). I 1956 fikk alle som bor i landet, syketrygd. Før det var det mest de som var ansatt hos andre, som var med (Rikstrygdeverket, 1969). Alderstrygd uten behovsprøving, altså pensjon uten at noen først målte hvor fattig du var, kom i 1957 (Lange, 2015)."
         },
         {
             "type": "list",
             "items": [
                 "1946: Barnetrygd - den første trygden som gjaldt alle familier",
-                "1946: Syketrygd - penger å leve av mens du er syk",
                 "1949: Arbeidsløshetstrygd - inntekt mens du leter etter ny jobb",
+                "1956: Syketrygd for alle som bor i landet - før gjaldt den mest for ansatte",
                 "1957: Alderstrygd til alle - pensjon uten behovsprøving",
                 "1960: Uføretrygd - inntekt for den som ikke kan jobbe mer"
             ]
@@ -110,7 +110,7 @@
         },
         {
             "type": "text",
-            "content": "Legg merke til rekkefølgen. Barn og syke kom først, gamle og uføre sist. Det sier noe om hva politikerne mente hastet mest."
+            "content": "Legg merke til rekkefølgen. Barn kom først, gamle og uføre sist. Det sier noe om hva politikerne mente hastet mest."
         },
         {
             "type": "image",
@@ -124,7 +124,7 @@
         },
         {
             "type": "text",
-            "content": "Problemet med å bygge nettet tråd for tråd var at systemet ble uoversiktlig. Hver ordning hadde sine egne regler og sine egne kontorer. Løsningen ble folketrygden. Stortinget vedtok loven 17. juni 1966, og den trådte i kraft 1. januar 1967 (Mæland, Hatland & Pedersen, 2025). Nå hadde Norge én lov som dekket sykdom, fødsel, arbeidsløshet, alderdom, uførhet og dødsfall."
+            "content": "Problemet med å bygge nettet tråd for tråd var at systemet ble uoversiktlig. Hver ordning hadde sine egne regler og sine egne kontorer. Løsningen ble folketrygden. Stortinget vedtok loven 17. juni 1966, og den trådte i kraft 1. januar 1967 (Mæland, Hatland & Pedersen, 2025). Trygdene ble samlet i to omganger. Først kom pensjonene for gamle, uføre og etterlatte, og i 1971 kom også syketrygden og arbeidsløshetstrygden inn i den samme loven."
         },
         {
             "type": "text",
@@ -193,7 +193,7 @@
                 ],
                 "reflekter": [
                     "Forklar med egne ord forskjellen mellom å få hjelp og å ha rett på hjelp.",
-                    "Hvorfor tror du politikerne innførte barnetrygd og syketrygd før alderstrygd og uføretrygd?",
+                    "Hvorfor tror du politikerne innførte barnetrygd før alderstrygd og uføretrygd?",
                     "Teksten sier at det var en borgerlig regjering som innførte folketrygden. Hvorfor er det et viktig poeng når vi skal forstå hvordan velferdsstaten ble til?",
                     "Norge var fattig i 1945. Hvordan kunne landet likevel begynne å bygge ut trygder samtidig som det manglet både boliger og mat?",
                     "Velferdsordningene gjelder alle. Hvorfor blir de likevel vanskeligere å betale jo flere som trenger dem samtidig?"
@@ -304,7 +304,9 @@
                     "Mæland, J. G., Hatland, A. & Pedersen, A. W. (2025). *Folketrygden*. Store norske leksikon. Hentet 19.08.2026 fra [snl.no/folketrygden](https://snl.no/folketrygden)",
                     "Nav. (2026). *Lav vekst i antall uføretrygdede i 2025*. Arbeids- og velferdsetaten. Hentet 19.08.2026 fra [nav.no](https://www.nav.no/no/nav-og-samfunn/statistikk/aap-nedsatt-arbeidsevne-og-uforetrygd-statistikk/nyheter/lav-vekst-i-antall-uforetrygdede-i-2025)",
                     "Norsk Oljemuseum. (2026). *Ekofisk*. Store norske leksikon. Hentet 19.08.2026 fra [snl.no/Ekofisk](https://snl.no/Ekofisk)",
+                    "Rikstrygdeverket. (1969). *Syketrygden 1966* (NOS XII 246). Statistisk sentralbyrå. Hentet 29.12.2026 fra [ssb.no](https://www.ssb.no/a/histstat/nos/nos_xii_246.pdf)",
                     "Sejersted, F. (2026). *Norge i etterkrigstiden - 1945-1970*. Store norske leksikon. Hentet 19.08.2026 fra [snl.no](https://snl.no/Norge_i_etterkrigstiden_-_1945%E2%80%931970)",
+                    "Store norske leksikon. (u.å.). *Stemmerettens historie i Norge*. Hentet 29.12.2026 fra [snl.no/stemmerettens_historie_i_Norge](https://snl.no/stemmerettens_historie_i_Norge)",
                     "Store norske leksikon. (2026). *Lund-kommisjonen*. Hentet 19.08.2026 fra [snl.no/Lund-kommisjonen](https://snl.no/Lund-kommisjonen)"
                 ]
             }

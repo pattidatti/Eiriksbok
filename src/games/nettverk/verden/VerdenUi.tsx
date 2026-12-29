@@ -916,7 +916,7 @@ function Hjelpefane({ v, mark, scene }: { v: VerdenHud; mark: number; scene: Hen
                                         </button>
                                     ))}
                                 </div>
-                                <p className="text-sm font-bold tabular-nums">
+                                <p className="text-sm font-bold">
                                     Har ordnet {r.gjort} ting for {r.brukt} mark. Lønn: {r.lonn}{' '}
                                     mark i året.
                                 </p>

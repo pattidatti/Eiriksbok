@@ -158,12 +158,52 @@ export const AMBISJONER: Ambisjonsdef[] = [
         'Smier og gruver arbeider 20 % fortere',
         'Jernet kommer fra fjellene i nord. En smie trenger også ved.'
     ),
+    selg(
+        'krydderhandleren',
+        'Krydderhandleren',
+        'krydder',
+        'sekker krydder',
+        [15, 50, 120],
+        (n) => ({ pris: { krydder: pros(n, 0.12), silke: pros(n, 0.12) } }),
+        'Folk betaler 12 % mer for krydder og silke',
+        'I Aleksandria bytter de krydder mot sølv. Alle byene i nord vil ha det.'
+    ),
+    selg(
+        'silkeveien',
+        'Silkeveien',
+        'silke',
+        'ruller silke',
+        [15, 45, 110],
+        (n) => ({ bestilling: pros(n, 0.15) }),
+        'Du får 15 % mer for bestillinger',
+        'I Konstantinopel bytter de silke mot klede.'
+    ),
+    selg(
+        'olivenlunden',
+        'Olivenlunden',
+        'olje',
+        'krukker olivenolje',
+        [30, 100, 220],
+        (n) => ({ arbeid: { oljepresse: pros(n, 0.2), vinhus: pros(n, 0.2) } }),
+        'Oljepresser og vinhus arbeider 20 % fortere',
+        'En oljepresse trenger tønner. Bygg en bøkker i nærheten.'
+    ),
+    selg(
+        'solvherren',
+        'Sølvherren',
+        'solv',
+        'barrer sølv',
+        [20, 70, 160],
+        (n) => ({ farkost: 1 - n * 0.08, vei: 1 - n * 0.08 }),
+        'Skip, vogner og veier blir 8 % billigere',
+        'Gruvene ved Praha trenger korn. Kjøpmenn i øst vil ha sølvet.'
+    ),
     {
         id: 'oppdageren',
         tittel: 'Oppdageren',
         bilde: 'kompass',
         tekst: (n) => `Finn ${n} byer`,
-        maal: [7, 12, 19],
+        maal: [7, 14, 24],
         naa: (g) => g.byer.length,
         kan: (g, n) => g.byer.length + g.rykter.length >= Math.min(n, g.byer.length + 1),
         evne: (n) => ({ skipfart: pros(n, 0.1) }),

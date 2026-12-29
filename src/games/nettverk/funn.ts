@@ -11,6 +11,8 @@ export interface Funn {
     /** Hvor det er, til boka. */
     sted: string;
     tekst: string;
+    /** Finnes bare på kartet i den åpne verdenen. */
+    verden?: true;
 }
 
 export const FUNN: Funn[] = [
@@ -152,7 +154,65 @@ export const FUNN: Funn[] = [
         sted: 'Ei lita øy ved England',
         tekst: 'I 793 kom vikinger over havet og plyndret munkene her. Mange sier at vikingtida begynte den dagen.',
     },
+    {
+        id: 'santiago',
+        navn: 'Slutten på den lange veien',
+        sted: 'Santiago de Compostela i Spania',
+        tekst: 'Pilegrimer gikk hit fra hele Europa, noen i flere måneder. De tok med seg et kamskjell hjem som bevis. Folk går veien ennå.',
+        verden: true,
+    },
+    {
+        id: 'alhambra',
+        navn: 'Det røde slottet',
+        sted: 'Alhambra i Granada',
+        tekst: 'Her bodde de siste muslimske kongene i Spania. Midt i en gård står tolv løver av stein og holder et kar med vann.',
+        verden: true,
+    },
+    {
+        id: 'avignon',
+        navn: 'Pavens borg',
+        sted: 'Avignon i Frankrike',
+        tekst: 'Fra 1309 bodde pavene her i stedet for i Roma. Palasset deres er et av de største husene fra middelalderen.',
+        verden: true,
+    },
+    {
+        id: 'pisa',
+        navn: 'Tårnet som heller',
+        sted: 'Pisa i Italia',
+        tekst: 'Tårnet begynte å synke før det var halvferdig, for bakken er myk. De bygde videre likevel. Det tok nesten 200 år.',
+        verden: true,
+    },
+    {
+        id: 'colosseum',
+        navn: 'Colosseum',
+        sted: 'Roma',
+        tekst: 'Her så 50 000 mennesker på at gladiatorer sloss. I middelalderen hentet folk stein herfra til å bygge nye hus.',
+        verden: true,
+    },
+    {
+        id: 'etna',
+        navn: 'Fjellet som spruter ild',
+        sted: 'Etna på Sicilia',
+        tekst: 'Etna er en av de mest aktive vulkanene i verden. Bønder dyrker likevel druer der, for asken gjør jorda god.',
+        verden: true,
+    },
+    {
+        id: 'olympos',
+        navn: 'Gudenes fjell',
+        sted: 'Olympos i Hellas',
+        tekst: 'De gamle grekerne trodde at Zevs og de andre gudene bodde på toppen. Den er 2918 meter høy.',
+        verden: true,
+    },
+    {
+        id: 'pyramidene',
+        navn: 'Pyramidene',
+        sted: 'Giza i Egypt',
+        tekst: 'Den største er over 4500 år gammel. I nesten 4000 år var den det høyeste byggverket i verden.',
+        verden: true,
+    },
 ];
+/** Stedene eleven kan finne. Noen av dem ligger på det store kartet og er bare med der. */
+export const funnI = (verden: boolean) => FUNN.filter((f) => verden || !f.verden);
 
 export const funnet = (id: string) => FUNN.find((f) => f.id === id)!;
 
@@ -202,6 +262,8 @@ const FLYTT: Partial<Record<keyof typeof steder, Record<string, Sted>>> = {
         malbork: [1850, 1105],
         stonehenge: [150, 1300],
         sherwood: [225, 990],
+        avignon: [520, 1838],
+        pyramidene: [2972, 2752],
     },
     ost: {
         stonehenge: [10, 690],
