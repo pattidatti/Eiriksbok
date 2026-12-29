@@ -74,7 +74,7 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                             ? `rotate(${Math.atan2(((1 - ky) / 2) * h - y, ((kx + 1) / 2) * b - x) - Math.PI / 2}rad)`
                             : '';
                     if (langt.current)
-                        langt.current.textContent = d > 14 ? `${Math.round(d)} m` : '';
+                        langt.current.textContent = d > 28 ? `${Math.round(d)} m` : '';
                 }
             }
             const P = pust.current;

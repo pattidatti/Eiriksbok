@@ -1420,6 +1420,46 @@
 }
 
 /* startskjermen */
+/* Mens kameraet flyr inn, er skjermen fri for knapper. */
+.taake-hud > * {
+    transition: opacity 0.7s;
+}
+.taake-hud.flyr > :not(.taake-tittel) {
+    opacity: 0;
+    pointer-events: none;
+}
+.taake-tittel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 24%;
+    text-align: center;
+    animation: taake-tittel 5.6s 0.5s both;
+}
+.taake-tittel strong {
+    font-size: min(17vw, 9.5em);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-shadow:
+        0 0.045em 0 #2a1840,
+        0 0.02em 0.4em #1a103099;
+}
+@keyframes taake-tittel {
+    0% {
+        opacity: 0;
+        transform: translateY(0.4em) scale(0.92);
+    }
+    18%,
+    74% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-0.6em) scale(1.04);
+    }
+}
 .taake-start {
     position: absolute;
     inset: 0;

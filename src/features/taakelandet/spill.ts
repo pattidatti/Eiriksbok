@@ -25,6 +25,7 @@ import { HULER, huletall, type Smaahule } from './regler/huler';
 import {
     BYRADIUS,
     DALGROTTA,
+    UTKIKKEN,
     LAND,
     LEIRTAKET,
     STED,
@@ -268,7 +269,11 @@ export class Spill {
         window.addEventListener('resize', passe);
         demp(this.tavle.s.demp);
         dempMusikk(this.tavle.s.utenMusikk);
-        const lydstart = () => startLyd();
+        const lydstart = () => {
+            startLyd();
+            // Den som vil i gang, slipper å vente på kameraet.
+            this.kamera.landNaa();
+        };
         window.addEventListener('pointerdown', lydstart);
         window.addEventListener('keydown', lydstart);
         this.rydd.push(() => {
@@ -412,6 +417,40 @@ export class Spill {
             this.tegn(dt);
         };
         this.ramme = requestAnimationFrame(l);
+    }
+    /** Første gang flyr kameraet fra byen og ut til stupet. Siden er turen bare et lite dykk. */
+    flyInn() {
+        const j = this.jeg,
+            K = this.kamera;
+        if (this.hule || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ny = !this.sp.gjort.vinge && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 14;
+        if (ny)
+            K.fly(
+                [
+                    [34, 62, 128],
+                    [44, 84, 190],
+                    [36, UTKIKKEN.topp + 26, 268],
+                    [28, UTKIKKEN.topp + 17, 318],
+                ],
+                [-14, 22, -30],
+                7
+            );
+        else {
+            const s = Math.sin(K.vend),
+                c = Math.cos(K.vend);
+            K.fly(
+                [
+                    [j.x - s * 46, j.y + 40, j.z - c * 46],
+                    [j.x - s * 24, j.y + 22, j.z - c * 24],
+                ],
+                [j.x + s * 14, j.y, j.z + c * 14],
+                2.6
+            );
+        }
+        this.tavle.sett({ flyr: ny ? 'ny' : 'hjem' });
+        if (ny)
+            for (let i = 0; i < 40; i++)
+                if (!this.terreng.oppdater((34 + j.x) / 2, (128 + j.z) / 2, 60, 1.6)) break;
     }
     flyttTil(x: number, z: number, r = this.jeg.r) {
         const j = this.jeg;
@@ -1995,8 +2034,11 @@ export class Spill {
         return this.samfunn.peiling();
     }
     tegn(dt = 1 / 60) {
-        const { x, z } = this.kamera.c.position,
-            j = this.jeg;
+        const j = this.jeg,
+            c = this.kamera.c.position,
+            // På vei inn over landet må bakken være fin både under kameraet og der det lander.
+            [x, z] = this.kamera.flyr ? [(c.x + j.x) / 2, (c.z + j.z) / 2] : [c.x, c.z];
+        if (this.tavle.s.flyr && !this.kamera.flyr) this.tavle.sett({ flyr: '' });
         if (!this.hule) {
             this.terreng.oppdater(x, z, 5, 1.6);
             this.natur.voks(this.naa);

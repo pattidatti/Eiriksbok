@@ -122,6 +122,7 @@ export function TaakelandetPage() {
             };
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settSpill({ s, ikon: ikoner() });
+            if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
             s.start();
         };
         void begynn();

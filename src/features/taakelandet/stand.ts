@@ -55,6 +55,8 @@ export type Stand = {
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
+    /** Kameraet flyr inn over landet. Da er knappene borte. */
+    flyr: '' | 'ny' | 'hjem';
 };
 export class Tavle {
     s: Stand = {
@@ -74,6 +76,7 @@ export class Tavle {
         vink: null,
         slaar: 'vaapen',
         rop: false,
+        flyr: '',
     };
     versjon = 0;
     private lyttere = new Set<() => void>();

@@ -164,7 +164,12 @@ export const Hud = ({
         opp = sp.oppdrag,
         framdrift = s.samfunn.framdrift();
     return (
-        <div className={`taake-hud ${beroring ? 'beroring' : ''}`}>
+        <div className={`taake-hud ${beroring ? 'beroring' : ''} ${t.flyr ? 'flyr' : ''}`}>
+            {t.flyr === 'ny' && (
+                <div className="taake-tittel">
+                    <strong>Tåkelandet</strong>
+                </div>
+            )}
             <div className={`taake-rand ${liv / maks < 0.3 && liv > 0 ? 'lavt' : ''}`} />
             <section className="taake-liv">
                 <div className="rad">
