@@ -446,7 +446,7 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
  float borte = step(330., langt), mykt = clamp(abs(langt - 330.) / 90., 0., 1.);
  vec2 b1 = side * mix(vec2(.024, .011), vec2(.0037, .0016), borte), lk = mix(vec2(.0042, .047), vec2(.0011, .0117), borte), b2 = vec2(side.x, vVerden.y) * lk;
  vec2 bk = mix(vec2(.024, .011), vec2(.0037, .0016), borte), b1x = sx * bk, b1y = sy * bk, b2x = vec2(sx.x, px3.y) * lk, b2y = vec2(sy.x, py3.y) * lk;
- vec2 dFdxK = px3.xz * .0072, dFdyK = py3.xz * .0072;
+ vec2 dFdxK = (px3.xz - vec2(0., px3.y * 1.2)) * .0072, dFdyK = (py3.xz - vec2(0., py3.y * 1.2)) * .0072;
  vec3 f = vColor.rgb * (.86 + .3 * mid.r * midt + .15 * (1. - midt) + (grov.a - .5) * .3 + (mid.g - .5) * .16 * midt);
  // Bare rett foran føttene: tuer og tråkk, så marka ikke er helt glatt.
  if (langt < 60.) {
@@ -457,13 +457,15 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
  ${jordmaling('f', 'mid.r')}
  // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
  if (vColor.a > .03 && langt > 160.) {
-  vec2 tp = vVerden.xz * .0072 + (grov.rg - .5) * .1;
+  // Høyden er med, så kronene ikke blir dratt ut til streker i en bratt li.
+  vec2 tp = vec2(vVerden.x, vVerden.z - vVerden.y * 1.2) * .0072 + (grov.rg - .5) * .1;
   float kr1 = textureGrad(stoyT, tp, dFdxK, dFdyK).b, kr2 = textureGrad(stoyT, tp + normalize(solRetning.xz + 1e-4) * .022, dFdxK, dFdyK).b;
   float krone = smoothstep(.04, .22, kr1 - (.8 - vColor.a) * .75), skogM = smoothstep(160., 420., langt);
   vec3 treF = f * vec3(.62, .7, .72) * (.72 + 1.15 * clamp(.42 + (kr1 - kr2) * 1.25, 0., 1.));
   f = mix(f, mix(f * 1.1, treF, krone), skogM);
  }
- float br = vSlag.x + (mid.r - .5) * .55, snoM = 0., rygg = .5, relieff = 0., fjernM = smoothstep(380., 760., langt);
+ // Det lille mønsteret går igjen hver sekstende meter. Langt unna ville det blitt rader av prikker.
+ float br = vSlag.x + (mix(grov.r, mid.r, midt) - .5) * .55, snoM = 0., rygg = .5, relieff = 0., fjernM = smoothstep(380., 760., langt);
  if (br > .3 && fjernM > .99) {
 ${fjellform(false)}
   vec3 bergF = ${FJELLFARGE};
@@ -474,7 +476,7 @@ ${fjellform(false)}
   bergF = mix(bergF, f * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
   f = mix(mix(f, f * vec3(.78, .62, .5), .55 * midt * step(br, .5)), bergF, smoothstep(.42, .58, br));
  }
- f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))) * (1. + .16 * relieff), smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35 + (.5 - rygg) * .7 * step(.99, fjernM)));
+ f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))) * (1. + .16 * relieff), smoothstep(.42, .62, vSlag.y + (mix(grov.r, mid.r, midt) - .5) * .35 + (.5 - rygg) * .7 * step(.99, fjernM)));
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
  f = mix(f, vec3(.86, .69, .4) * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
  f = mix(f, vec3(.47, .33, .18) * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
@@ -554,14 +556,15 @@ const bakkestoff = (hoy: boolean) => {
  vec4 grov = texture2D(stoyT, vVerden.xz * .0093), mid = texture2D(stoyT, vVerden.xz * .043), fin = vec4(.5);
  vec2 jx = dFdx(vSyn.xz) * .21, jy = dFdy(vSyn.xz) * .21;
  if (tue > 0.) fin = textureGrad(stoyT, vVerden.xz * .21 + (mid.gr - .5) * .55 * smoothstep(12., 60., langt), jx, jy);
- vec3 mark = vColor.rgb; vec2 dFdxK = jx * .0343, dFdyK = jy * .0343;
+ vec3 mark = vColor.rgb; vec2 dFdxK = jx * .0343 - vec2(0., dFdx(vSyn.y) * .0086), dFdyK = jy * .0343 - vec2(0., dFdy(vSyn.y) * .0086);
  // Gress: lyse og mørke felt, litt jord der det er tynt.
  mark *= .8 + .36 * mid.r * midt + .18 * (1. - midt) + (grov.a - .5) * .3;
  mark = mix(mark, mark * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
  ${jordmaling('mark', 'mid.r')}
  // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
  if (vColor.a > .03 && langt > 160.) {
-  vec2 tp = vVerden.xz * .0072 + (grov.rg - .5) * .1;
+  // Høyden er med, så kronene ikke blir dratt ut til streker i en bratt li.
+  vec2 tp = vec2(vVerden.x, vVerden.z - vVerden.y * 1.2) * .0072 + (grov.rg - .5) * .1;
   float kr1 = textureGrad(stoyT, tp, dFdxK, dFdyK).b, kr2 = textureGrad(stoyT, tp + normalize(solRetning.xz + 1e-4) * .022, dFdxK, dFdyK).b;
   float krone = smoothstep(.04, .22, kr1 - (.8 - vColor.a) * .75), skogM = smoothstep(160., 420., langt);
   vec3 treF = mark * vec3(.62, .7, .72) * (.72 + 1.15 * clamp(.42 + (kr1 - kr2) * 1.25, 0., 1.));
@@ -579,7 +582,7 @@ const bakkestoff = (hoy: boolean) => {
  if (vOpp.y > .8 + hakk * .5) { side = vVerden.xz; sx = px3.xz; sy = py3.xz; } else if (abs(vOpp.x) + hakk > abs(vOpp.z)) { side = vVerden.zy; sx = px3.zy; sy = py3.zy; tversZ = true; }
  // Der teksturen skifter retning, hopper mønsteret. Der skal det ikke bli noen kant.
  som = step(length(dFdx(side) - sx) + length(dFdy(side) - sy), .06);
- float br = vSlag.x + (mid.r - .5) * .5 * smoothstep(.5, .85, vOpp.y) + (fin.r - .5) * .3 * naert, lag = 0., skift = 0., stort = mid.r;
+ float br = vSlag.x + (mix(grov.r, mid.r, midt) - .5) * .5 * smoothstep(.5, .85, vOpp.y) + (fin.r - .5) * .3 * naert, lag = 0., skift = 0., stort = mid.r;
  vec4 bs = vec4(.5), bf = vec4(.5); vec3 bergF = vBerg.rgb; float rygg = .5, relieff = 0., fjernM = smoothstep(380., 900., langt);
  if (br > .14 && fjernM > 0.) {
 ${fjellform(kvalitet.niva > 1)}

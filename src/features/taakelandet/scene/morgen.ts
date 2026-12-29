@@ -13,7 +13,7 @@ const ROYK = 0,
 /** Hvor disbankene ligger: x, z, halve bredden, høyden, og hvor høyt over bakken. De bakerste er størst. */
 // prettier-ignore
 const BANKER: [number, number, number, number, number][] = [
-    [-60, -640, 560, 74, 6], [330, -880, 620, 88, 10], [-520, -900, 560, 92, 8], [60, -1040, 700, 110, 26],
+    [-60, -640, 560, 74, 6], [330, -880, 620, 88, 10], [-520, -900, 560, 92, 8], [60, -1010, 700, 135, 2],
     [-190, -330, 330, 44, 9], [250, -360, 330, 46, 10], [-330, -60, 230, 30, 6], [300, -60, 230, 32, 8],
     [-210, 120, 130, 20, 3], [190, 130, 130, 20, 5], [700, -560, 480, 70, 8], [-820, -520, 480, 72, 8],
 ];
@@ -39,10 +39,12 @@ export class Morgen {
                 sted.push(x, y, z, b);
                 mer.push(h, slag, r());
             };
-        // Hver tredje pipe er nok. Fra stupet er byen liten.
+        // Noen få piper er nok. Fra stupet er byen liten.
         piper.forEach(([x, y, z], i) => {
-            if (i % (kvalitet.hoy ? 3 : 5) === 0)
-                legg(x, y - 0.4, z, 9 + r() * 4, 24 + r() * 14, ROYK);
+            if (i % (kvalitet.hoy ? 5 : 7)) return;
+            // Noen fyrer mye, andre har bare glør igjen.
+            const mye = r();
+            legg(x, y - 0.4, z, 6 + mye * 8, 16 + mye * 24, ROYK);
         });
         this.royk = mer.length / 3;
         for (const [x, z, b, h, opp] of BANKER.slice(0, kvalitet.hoy ? 12 : 8))
@@ -93,7 +95,7 @@ export class Morgen {
   vec3 f = mix(lavF, solF, .28 + .6 * mot);
   if (vMer.y < .5) {
    // Smal ved pipa. Høyere oppe blir den bredere, og vinden tar den med seg.
-   float y = vU.y, bukt = .1 * sin(y * 7. - tid * .55 + vMer.z * 40.) * y, x = (vU.x + .62 - 1.05 * y * y - bukt) / mix(.07, .42, y);
+   float y = vU.y, bukt = .1 * sin(y * 7. - tid * .55 + vMer.z * 40.) * y, x = (vU.x + .62 - 1.05 * y * y - bukt) / mix(.08, .55, y);
    vec2 p = vec2(x * .06 + vMer.z, y * .3 - tid * .017);
    float n = texture2D(stoyT, p).r;
    a = smoothstep(0., .9, 1. - abs(x) + (n - .5) * .9) * smoothstep(.0, .04, y) * pow(1. - y, 1.1) * (.45 + .8 * n) * smoothstep(1., .8, abs(vU.x)) * styrke.y;
@@ -102,7 +104,7 @@ export class Morgen {
    // Bankene ligger tettest nederst, og toppen er revet opp av vinden.
    vec2 p = vec2(vU.x * vB * .0011 + vMer.z * 7. + tid * .0009, vU.y * .16 + vMer.z);
    float n = texture2D(stoyT, p).r * .7 + texture2D(stoyT, p * vec2(3.1, 2.2)).r * .3;
-   a = smoothstep(0., .5, side) * smoothstep(0., .2, vU.y) * smoothstep(1., .12, vU.y + (n - .5) * 1.1) * smoothstep(.24, .62, n + .1) * smoothstep(70., 260., l) * styrke.x * .68;
+   a = smoothstep(0., .5, side) * smoothstep(0., .1, vU.y) * smoothstep(1., .05, vU.y + (n - .5) * 1.2) * smoothstep(.24, .62, n + .1) * smoothstep(70., 260., l) * styrke.x * .68;
   } else {
    float n = texture2D(stoyT, vec2(vU.x * .05 + vMer.z + tid * .0016, .3)).r;
    a = smoothstep(0., .9, side) * smoothstep(0., .1, vU.y) * pow(1. - vU.y, 1.1) * (.35 + n) * smoothstep(80., 260., l) * styrke.x * .24;
@@ -127,7 +129,7 @@ export class Morgen {
             klart = 1 - s.himmel.regn;
         v.x = jevn(kl, 5, 6.3) * (1 - jevn(kl, 8.8, 10.8)) * klart * (1 - jevn(fraBy, 900, 1500));
         // Inne i byen har pipene sin egen røyk.
-        v.y = 1.15 * jevn(fraBy, 140, 190) * (1 - jevn(fraBy, 900, 1300)) * klart;
+        v.y = 0.95 * jevn(fraBy, 140, 190) * (1 - jevn(fraBy, 900, 1300)) * klart;
         this.m.geometry.instanceCount = v.x > 0.01 ? this.alt : this.royk;
         this.m.visible = v.x > 0.01 || v.y > 0.01;
         if (felles.natt.value < 0.4 && Math.hypot(c.x - UTKIKKEN.x, c.z - UTKIKKEN.z) < 70)

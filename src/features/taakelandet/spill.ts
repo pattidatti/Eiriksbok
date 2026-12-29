@@ -623,8 +623,8 @@ export class Spill {
                 if (!this.terreng.oppdater((52 + j.x) / 2, (174 + j.z) / 2, 60, 1.6)) break;
     }
     /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
-    bildeSted(x: number, y: number) {
-        this.kamera.utsnitt = { x, y };
+    bildeSted(x: number, y: number, hoyde = 1) {
+        this.kamera.utsnitt = { x, y, hoyde };
     }
     /** Eleven går inn i bildet i boka, og turen begynner. */
     begynn() {
