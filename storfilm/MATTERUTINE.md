@@ -25,6 +25,9 @@ Valgt av eieren 2026-12-26. Byen er en hvit modell sett skrått ovenfra. Koden e
 - Hele hodet til Selma og Gjert skal være i bildet når kameraet hviler. Sjekk også toppen av skiltet.
 - `matte-brok` fikk 3,2 i bevegelse (kravet er 4), og eieren godkjente den. Hvor mye som er lov, står i `KONTROLL.md`.
 - Hvite skilt og smale streker gir lite bevegelse i målingen. Bruk store flater og løft hele biter når noe skal merkes.
+- `matte-like-broker` fikk 5,3 uten mer kamera. Det som virket: én malt stripe på gulvet for hvert brød, der rutene blinker på ordet (`lys`), og løft som varer rundt ett sekund. Løft til venstre må være lave, ellers dekker bitene skiltet.
+- **La skiltet snu seg** når innholdet byttes, og vis «?» til tallet er regnet ut. Da er det aldri noe galt på skiltet midt i et bytte. `SK` i `matte-like-broker/film.js` er mønsteret.
+- Kniv, smuler, tallknapper og malte ruter ligger i `modell.js` (`hakk`, `smuler`, `tallknapp`, `felt`).
 - **Stemmer:** fortelleren er Algieba, Selma er Aoede. Regien til Selma begynner med «Norwegian, natural teenage girl».
 
 ## Manus

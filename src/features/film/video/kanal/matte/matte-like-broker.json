@@ -1,0 +1,38 @@
+{
+  "film": "matte-like-broker",
+  "tittel": "2: Like store brøker",
+  "kilde": "",
+  "varighet": 189.82,
+  "laget": "2026-12-29T10:48:03Z",
+  "utgave": "ae3f83da9ad7",
+  "kapitler": [
+    {
+      "navn": "Er det rettferdig?",
+      "start": 0
+    },
+    {
+      "navn": "Derfor er de like",
+      "start": 39.6
+    },
+    {
+      "navn": "To tredeler til kunden",
+      "start": 71.2
+    },
+    {
+      "navn": "Utvide og forkorte",
+      "start": 107.3
+    },
+    {
+      "navn": "Halvveis i serien",
+      "start": 135.4
+    },
+    {
+      "navn": "Din tur",
+      "start": 145.1
+    }
+  ],
+  "kanal": "matte",
+  "nr": "T17",
+  "episode": 2,
+  "beskrivelse": "Et halvt brød eller to firedeler, hva er mest? Se hvorfor to ulike brøker kan være like store, og lær å utvide og forkorte."
+}

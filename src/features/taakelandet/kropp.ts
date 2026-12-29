@@ -102,6 +102,8 @@ export class Kropp {
                 s.kamera.drag(7);
                 return lyd('puff', 1);
             }
+            // Den som er ny, trykker gjerne en gang til. Da skal ikke vingen lukke seg høyt over bakken.
+            if ((s.sp.gjort.svevd ?? 0) < 3 && this.over() > 5) return;
             this.slipp();
             return lyd('puff', 0.4);
         }
@@ -198,7 +200,8 @@ export class Kropp {
             vx = Math.sin(j.r) * 10.5;
             vz = Math.cos(j.r) * 10.5;
         } else if (q.l > 0.05) {
-            if (j.slag < 0) j.vilR = q.r;
+            // Tastene snur kroppen selv, i front.ts.
+            if (j.slag < 0 && !s.front.paa) j.vilR = q.r;
             const f =
                 (svom ? 3.9 : 6.3 * this.ekstra) *
                 q.l *
@@ -522,7 +525,7 @@ export class Kropp {
             s.stov(j.x, j.y, j.z, 2);
         }
     }
-    private sveve(dt: number, q: { l: number; x: number; z: number; r: number }) {
+    private sveve(dt: number, q: { l: number; x: number; z: number; kropp: number }) {
         const s = this.s,
             j = s.jeg,
             niv = niva(s.sp, 'klatre');
@@ -531,7 +534,7 @@ export class Kropp {
         // Først når du har kommet et stykke, har du skjønt det.
         if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;
-        if (q.l > 0.15) j.vilR = q.r;
+        if (q.l > 0.15 || s.front.paa) j.vilR = q.kropp;
         const fram = 9.6 + niv * 0.02,
             fart = q.l > 0.15 ? fram * (0.75 + 0.25 * q.l) : fram * 0.72,
             f = Math.min(1, dt * 1.9);
@@ -583,7 +586,7 @@ export class Kropp {
             m = klem(q.l > 0.05 && gaar ? fart / 6 : 0, 0, 1.3);
         j.fart += (m - j.fart) * Math.min(1, dt * 12);
         const for_ = j.fase;
-        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? 1 : 0);
+        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
         if (
             this.modus === 'gaa' &&
             j.fart > 0.5 &&
