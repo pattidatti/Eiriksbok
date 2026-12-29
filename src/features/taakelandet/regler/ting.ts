@@ -470,6 +470,8 @@ export const LAASER: Partial<Record<Ferdighet, [number, string][]>> = {
         [50, 'Hylla bak fossen'],
     ],
 };
+/** Hvor langt du er kommet, 0-1. De første nivåene teller mest, så du merker dem i neste kamp. */
+const styrken = (niva: number) => Math.sqrt((niva - 1) / (MAKSNIVA - 1));
 export const skadeAv = (vaapen: number, niva: number) =>
-    VAAPEN[vaapen].kraft * (1 + (niva / MAKSNIVA) * 0.6);
-export const livAv = (niva: number) => 60 + Math.round((niva / MAKSNIVA) * 60);
+    VAAPEN[vaapen].kraft * (1 + styrken(niva) * 0.65);
+export const livAv = (niva: number) => 60 + Math.round(styrken(niva) * 60);

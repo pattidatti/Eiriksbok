@@ -47,6 +47,7 @@ import {
     antall,
     lag,
     legg,
+    livAv,
     nivaFor,
     skadeAv,
     ta,
@@ -138,6 +139,18 @@ describe('nivåene', () => {
         const k = skadeAv(3, 99) / skadeAv(0, 1);
         expect(k).toBeGreaterThan(2.6);
         expect(k).toBeLessThan(3.3);
+    });
+    it('merkes godt i starten, og mindre og mindre jo høyere du kommer', () => {
+        const s = (n: number) => skadeAv(0, n) / skadeAv(0, 1);
+        expect(s(10)).toBeGreaterThan(1.17);
+        expect(s(10)).toBeLessThan(1.3);
+        expect(livAv(10) - livAv(1)).toBeGreaterThan(14);
+        expect(s(99)).toBeLessThan(1.7);
+        for (let n = 2; n <= 99; n++) {
+            expect(s(n)).toBeGreaterThan(s(n - 1));
+            expect(livAv(n)).toBeGreaterThanOrEqual(livAv(n - 1));
+        }
+        expect(s(10) - s(1)).toBeGreaterThan(s(40) - s(30));
     });
 });
 
