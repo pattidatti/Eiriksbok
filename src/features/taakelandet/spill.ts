@@ -68,7 +68,16 @@ import {
     type Haug,
     type Spiller,
 } from './regler/spiller';
-import { fornyRidedyr } from './regler/ridedyr';
+import {
+    RIDEDYR,
+    SALER,
+    betal,
+    fornyRidedyr,
+    hentDyr,
+    nesteSal,
+    salen,
+    type Ridedyrid,
+} from './regler/ridedyr';
 import { Stoffer } from './regler/stoffer';
 import { bland, jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
@@ -148,7 +157,7 @@ import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 import { Navnelapper, navngi } from './scene/navnelapper';
 import { overSkiltet } from './scene/skilt';
-import { RAGNA, bysted, enSom } from './regler/byfolk';
+import { bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 
@@ -2215,6 +2224,48 @@ export class Spill {
         lyd('mynt');
         this.tavle.endret();
     }
+    /* ---------- stallen ---------- */
+    /** Et nytt dyr kommer løpende ut av stallen, og du ser det med en gang. */
+    hentRidedyr(id: Ridedyrid) {
+        const pris = RIDEDYR[id].pris;
+        if (!hentDyr(this.sp, id)) return lyd('nei');
+        if (pris) lyd('mynt');
+        this.nyttDyr(id);
+    }
+    /** Fest når du får et dyr, samme hvordan du fikk det. */
+    nyttDyr(id: Ridedyrid) {
+        const d = RIDEDYR[id];
+        this.nett?.lagre();
+        this.tavle.sett({ vindu: null });
+        this.tavle.nyttSted(d.navn, d.kan ?? d.om, `sal${Math.max(1, salen(this.sp))}`);
+        lyd('seier', 0.9);
+        if (!this.funn.dyr.ri.oppe) this.funn.dyr.ri.kall(id);
+    }
+    /** Dyret du vil ha med. Det kommer med en gang. */
+    velgRidedyr(id: Ridedyrid) {
+        this.vindu(null);
+        this.funn.dyr.ri.kall(id);
+        lyd('plystre');
+    }
+    /** Setter et merke der det ville dyret holder til. */
+    visDyret(id: Ridedyrid) {
+        const q = RIDEDYR[id].tem!;
+        this.samfunn.merke = { x: q.x, z: q.z, navn: RIDEDYR[id].navn, ikon: `sal${RIDEDYR[id].sal}` };
+        this.vindu(null);
+        this.tavle.si(`Følg pila til ${RIDEDYR[id].den}`, 'god');
+    }
+    lagSal() {
+        const s = this.sp,
+            n = nesteSal(s);
+        if (!n || niva(s, 'sy') < SALER[n].niva) return;
+        if (!betal(s.sekk, this.bankVed ?? [], SALER[n].trengs)) return lyd('nei');
+        s.gjort.sal = n;
+        lyd('hugg');
+        this.gaXp('sy', SALER[n].xp);
+        this.tavle.si(`Du har laget en ${SALER[n].navn.toLowerCase()}`, 'god');
+        this.nett?.lagre();
+        this.tavle.endret();
+    }
     private fulltid = -99;
     /** Sekken er full. Du får vite det én gang, og ikke igjen før det har gått en stund. */
     private fullSekk(hva: string) {
@@ -2868,7 +2919,6 @@ export class Spill {
     }
     private vinktid = -9;
     /** Så mange ganger du har snakket med Ragna. */
-    private sagt = 0;
     /** Det slagknappen vil treffe akkurat nå, til bildet på knappen. */
     private slaarPaa() {
         const j = this.jeg,
@@ -2925,22 +2975,7 @@ export class Spill {
                 tekst: 'Gå ned i Dalgrotta',
                 gjor: () => this.gaaInn(nedgang(this.sp.gjort)),
             };
-        if (s.slag === 'stall') {
-            const f = this.by.arbeid.find((q) => q.hvem === 'stall')!;
-            return {
-                tekst: 'Snakk med Ragna',
-                gjor: () =>
-                    this.tall.vis(
-                        RAGNA[this.sagt++ % RAGNA.length],
-                        f.x,
-                        this.gulv(f.x, f.z) + 2.3,
-                        f.z,
-                        'tale',
-                        1,
-                        3.4
-                    ),
-            };
-        }
+        if (s.slag === 'stall') return { tekst: 'Se på dyrene', gjor: () => this.vindu('stall') };
         const T_: Record<string, [string, Vindu]> = {
             marked: ['Kjøp og selg', 'marked'],
             tavle: ['Les oppslagstavla', 'tavle'],

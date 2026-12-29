@@ -117,8 +117,17 @@ export class Rideflokk {
     private alle = new Map<string, En>();
     private mat = ridestoff();
     private skygge: T.Material | null;
-    constructor(til: T.Object3D, hjelp: Modellhjelp | null, fin: number, skygge: boolean) {
+    /** I boka tegnes dyret samme hvor kameraet i spillet ser. */
+    private alltid: boolean;
+    constructor(
+        til: T.Object3D,
+        hjelp: Modellhjelp | null,
+        fin: number,
+        skygge: boolean,
+        alltid = false
+    ) {
         this.til = til;
+        this.alltid = alltid;
         this.hjelp = hjelp;
         this.fin = fin;
         this.skygge = skygge ? rideskygge() : null;
@@ -155,7 +164,7 @@ export class Rideflokk {
         farge: T.Color | null,
         krenk = 0
     ) {
-        if (!synes(p.x, p.y + p.s, p.z, 2.6 * p.s, this.skygge ? 3 : 0)) return;
+        if (!this.alltid && !synes(p.x, p.y + p.s, p.z, 2.6 * p.s, this.skygge ? 3 : 0)) return;
         const dyr = this.hent(id, null),
             t = sal === null ? null : this.hent(id, sal);
         if (!dyr) return;

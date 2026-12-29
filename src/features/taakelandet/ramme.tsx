@@ -13,7 +13,7 @@ import { gevinst } from './stand';
 /** De som jobber ved benkene, er bare i byen. Ute i skogen lager du ting alene. */
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
 /** Her betaler du eller får betalt, så her ser du hvor mye du har. */
-const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk'];
+const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk', 'stall'];
 
 export const Ramme = ({
     s,

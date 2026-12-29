@@ -371,7 +371,7 @@ export class Funnene {
     /** Så nær må du være for å se den fulle modellen. */
     private naert: number;
     /** Lager modellene i en egen tråd. */
-    private hjelp: Modellhjelp;
+    readonly hjelp: Modellhjelp;
     private bestilt = false;
     /** Hvor grove modellene på avstand er. */
     private get celle() {

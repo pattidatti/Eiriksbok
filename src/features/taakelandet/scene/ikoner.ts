@@ -2,11 +2,12 @@
 
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
-import { METALL, REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
+import { METALL, REDSKAP, TING, VAAPEN, type Tingen, type Trinn } from '../regler/ting';
 import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { prove, pust } from './forhaand';
 import { figurdeler } from './folkdeler';
+import { salform } from './salmodeller';
 import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './tingdeler';
 import { modellen } from './steder';
@@ -136,6 +137,8 @@ const tegnAlle = async () => {
         (f, i) => void sekker.push([`sekk${i + 1}`, f])
     );
     for (const [navn, f] of sekker) await ta(navn, d.ryggsekk, f, 0, Math.PI + 0.5);
+    for (let i = 1; i <= 5; i++)
+        await ta(`sal${i}`, salform('hest', i as Trinn, 1), '#c8503a', 0, 0.9, 0.12);
     await ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
     for (const b of BYGGTING) await ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {
@@ -156,7 +159,8 @@ const tegnAlle = async () => {
         ['tegn:folk', 'bygg:banner'],
         ['tegn:baat', 'kloss:gulv'],
         ['tegn:rang', 'bygg:banner'],
-        ['tegn:ri', 'skinn'],
+        ['tegn:ri', 'sal1'],
+        ['tegn:rev', 'skinn'],
     ])
         ut[n] ??= ut[som];
     mat.dispose();

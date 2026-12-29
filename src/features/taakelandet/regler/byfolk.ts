@@ -87,14 +87,6 @@ export const YRKE: Record<string, string> = {
     utroper: 'Utroper',
 };
 
-/** Det Ragna sier når du snakker med henne. */
-export const RAGNA = [
-    'Hei! Jeg passer på dyrene i byen.',
-    'Dyr liker folk som er rolige.',
-    'En gulrot gjør alle hester glade.',
-    'Kom igjen! Det er alltid noe nytt her.',
-];
-
 /* ---------- alle de andre ---------- */
 // prettier-ignore
 const MENN = ['Aksel', 'Asgeir', 'Bendik', 'Einar', 'Erling', 'Frode', 'Gunnar', 'Halvor', 'Ivar', 'Kåre', 'Lars', 'Magnus', 'Njål', 'Olav', 'Peder', 'Samir', 'Sigurd', 'Trygve', 'Vegard', 'Yusuf'],

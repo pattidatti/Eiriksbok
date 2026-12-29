@@ -41,6 +41,7 @@ import {
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
 import { Speil } from './speil';
+import { Stallvindu } from './stallvindu';
 import { Vern } from './vern';
 import type { Spill } from './spill';
 import type { Vindu } from './stand';
@@ -522,6 +523,8 @@ const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
             return <Speil s={s} />;
         case 'folk':
             return <Folkevindu s={s} />;
+        case 'stall':
+            return <Stallvindu {...f} />;
     }
     return null;
 };

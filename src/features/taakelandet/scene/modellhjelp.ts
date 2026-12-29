@@ -36,7 +36,11 @@ export class Modellhjelp {
     }
     private kom(q: Levering) {
         if ('dyr' in q) return leggInnDyr(q.dyr, q.enkel, form(q.geo));
-        if ('ride' in q) return leggInnRide(ridenavn(q.ride, q.sal, q.fin), form(q.geo));
+        if ('ride' in q) {
+            // Verden og boka vil ha hver sin. Den som ikke rakk å ta denne, får bestille en til.
+            this.bedt.delete(ridenavn(q.ride, q.sal, q.fin));
+            return leggInnRide(ridenavn(q.ride, q.sal, q.fin), form(q.geo));
+        }
         if (harMal(q.funn)) return;
         const r = q.roter;
         leggInnMal(
