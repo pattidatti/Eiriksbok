@@ -1,5 +1,6 @@
 // Skip og byer i Hansaen. Hver tegning lages én gang og gjenbrukes som et lite bilde.
 import { hus, KARTSKRIFT, SEPIA, taarn } from './hansaKart';
+import { SORIKONER } from './verden/sorIkoner';
 
 type C = CanvasRenderingContext2D;
 
@@ -567,7 +568,7 @@ export function tegnBybilde(c: C, id: string, px: number) {
     bilde(c, `by-${id}`, 66, px, (g) => {
         g.translate(0, -4);
         g.scale(1.18, 1.18);
-        BYER[id]?.(g);
+        (BYER[id] ?? SORIKONER[id])?.(g);
         medKant(g, px);
     });
 }

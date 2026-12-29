@@ -91,6 +91,8 @@ const VEGG: Record<Husstil, string[]> = {
     telt: ['#fbf1d6'],
     rodt: ['#a63f2b', '#b84d33', '#c79a4a'],
     tommer: ['#b98148', '#a8733e', '#c99557', '#9c6a3a'],
+    sor: ['#f6ecd2', '#efd9a6', '#f3c9a0', '#fbf6e8', '#e8c48c'],
+    flat: ['#fbf6e8', '#f3e6c4', '#ecd6a6'],
     korn: ['#e0b36c', '#cf6b4a', '#e8d2a0', '#c98a5a'],
 };
 
@@ -129,9 +131,81 @@ function telt(c: C, f: string) {
     fyll(c, f, 0.6);
 }
 
+/** Husene rundt Middelhavet: lave tak av takstein, eller helt flate tak, og buer over dørene. */
+function sorhus(c: C, stil: 'sor' | 'flat', tak: string, r: R) {
+    const b = 16 + r() * 5;
+    const h = 11 + r() * 7;
+    const x = -b / 2;
+    const vegg = VEGG[stil][(r() * VEGG[stil].length) | 0];
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.ellipse(1, 0.4, b * 0.62, 3, 0, 0, 7);
+    c.fillStyle = 'rgba(56,30,10,.25)';
+    c.fill();
+    const topp = stil === 'flat' ? 4.6 : 6;
+    c.beginPath();
+    c.rect(x, -h, b, h);
+    fyll(c, vegg, 0.9);
+    c.fillStyle = 'rgba(56,30,10,.17)';
+    c.fillRect(x + b * 0.66, -h, b * 0.34, h);
+    if (stil === 'flat') {
+        // Taket ses ovenfra, med en lav kant rundt
+        c.beginPath();
+        c.rect(x, -h - topp, b, topp);
+        fyll(c, '#e2cfa0', 0.9);
+        c.beginPath();
+        c.rect(x + 1.6, -h - topp + 1.3, b - 3.2, topp - 2);
+        c.fillStyle = 'rgba(120,84,40,.3)';
+        c.fill();
+        if (r() < 0.25) {
+            c.beginPath();
+            c.arc(x + b * 0.36, -h - 2, 3.8, Math.PI, 0);
+            c.closePath();
+            fyll(c, '#fbf6e8', 0.8);
+        } else if (r() < 0.4) {
+            c.beginPath();
+            c.rect(x + b * 0.5, -h - topp - 0.6, b * 0.34, 3.2);
+            fyll(c, tak, 0.6);
+        }
+    } else {
+        c.beginPath();
+        c.moveTo(x - 1.2, -h + 0.4);
+        c.lineTo(x + 2.6, -h - topp);
+        c.lineTo(x + b - 2.6, -h - topp);
+        c.lineTo(x + b + 1.2, -h + 0.4);
+        c.closePath();
+        fyll(c, tak, 0.9);
+        c.beginPath();
+        for (let a = x + 3; a < x + b - 1; a += 2.6) {
+            c.moveTo(a + 0.4, -h - topp + 0.6);
+            c.lineTo(a, -h);
+        }
+        strek(c, 0.45, 'rgba(70,20,6,.5)');
+    }
+    // Døra med bue over, og vinduer med skodder
+    const d = x + b * (0.3 + r() * 0.3);
+    c.beginPath();
+    c.moveTo(d - 1.7, 0);
+    c.lineTo(d - 1.7, -3.6);
+    c.arc(d, -3.6, 1.7, Math.PI, 0);
+    c.lineTo(d + 1.7, 0);
+    c.closePath();
+    c.fillStyle = '#4a2c14';
+    c.fill();
+    const skodde = ['#4f7a8a', '#6f8a55', '#8a5a34'][(r() * 3) | 0];
+    for (const u of [0.2, 0.52, 0.82]) {
+        c.fillStyle = '#5b4a33';
+        c.fillRect(x + b * u - 0.8, -h + 2, 1.6, 2.6);
+        c.fillStyle = skodde;
+        c.fillRect(x + b * u - 1.7, -h + 2, 0.8, 2.6);
+        c.fillRect(x + b * u + 0.9, -h + 2, 0.8, 2.6);
+    }
+}
+
 /** Et hus sett forfra, med taket bakover. Forma på gavlen og mønsteret på veggen gir byen særpreg. */
 export function byhus(c: C, stil: Husstil, tak: string, r: R) {
     if (stil === 'telt') return telt(c, tak);
+    if (stil === 'sor' || stil === 'flat') return sorhus(c, stil, tak, r);
     const hoy = stil === 'korn' || stil === 'bryggen' || stil === 'trappegavl';
     const b = hoy ? 10 + r() * 2 : 11 + r() * 3;
     const h = (stil === 'korn' ? 15 : hoy ? 12 : 9) + r() * 4;

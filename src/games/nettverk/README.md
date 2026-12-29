@@ -340,7 +340,7 @@ Tilbakemelding fra eieren: spillet ba om ting som ikke gikk an å lage ennå, de
 ## Den åpne verdenen (etappe 1 i `docs/kjopmannen/PLAN.md`)
 
 Ingen kapitler. Eleven begynner i Lübeck, får fem oppdrag som viser hvordan alt henger sammen, og velger så sine egne mål.
-19 byer ligger i tåka. Frøet bestemmer hva byene kan lage, hvilke ambisjoner som tilbys, og hva som hender, så to verdener blir ulike.
+36 byer ligger i tåka, fra Trondheim til Aleksandria. Frøet bestemmer hva byene kan lage, hvilke ambisjoner som tilbys, og hva som hender, så to verdener blir ulike.
 
 **Reglene er bygd oppå `sild.ts`, ikke skrevet på nytt.** `Verden` arver `Sild`, og `VerdenScene` arver `SildScene`. Det sparte
 mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger `eier` på veier og skip, og da må kjernen deles opp.
@@ -365,14 +365,14 @@ mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger 
 
 ### Storbyene (etappe 2a)
 
-Alle 19 byene er hele byer i liten skala: opptil 18 tomter i fem bydeler, 150 til 280 hus som kommer ett for ett, og store
-byggverk. Lübeck er tegnet for hånd. De andre 18 lages av en oppskrift i `storbyer.ts`. Reisen bruker fortsatt de gamle
+Alle 36 byene er hele byer i liten skala: opptil 18 tomter i fem bydeler, 150 til 280 hus som kommer ett for ett, og store
+byggverk. Lübeck er tegnet for hånd. De andre 35 lages av oppskrifter i `storbyer.ts` og `sorbyer.ts`. Reisen bruker fortsatt de gamle
 bykartene (`byPlaner.ts`).
 
 | Fil i `verden/` | Hva |
 |---|---|
 | `storby.ts` | Reglene: bydeler, hvilke tomter som åpner når, hva som passer hvor, og byggverkene (`VERK`) |
-| `storbyer.ts` | Oppskriftene for de 18 byene: form, bydeler, byggverk med navn og tekst, farger og hustyper |
+| `storbyer.ts` | Oppskriftene for de 18 byene i nord: form, bydeler, byggverk med navn og tekst, farger og hustyper |
 | `kart/storbyer.json` | Tomtene og plassene til byggverkene. Laget av `npx tsx scripts/nettverk-storbyer.mts [by]`, ikke rediger |
 | `storbyPlan.ts` | Kartet: elver, gater, bru, kai, mur og port |
 | `storbyTegn.ts` | `Bybilde` maler byen, og husene, byggverkene, folkene og dyrene tegnes her |
@@ -381,6 +381,14 @@ bykartene (`byPlaner.ts`).
 - **Stedet betyr noe.** Skog og åker ligger utenfor muren, bryggeri og salteri gir mer ved vannet, og naboer som lager
   noe for hverandre gir mer. En smie tett på andre bygg kan ta fyr. `grunner()` gir teksten eleven ser.
 - **Byggverk** tar flere år og går dobbelt så fort når det er ved på lageret.
+- **Byene i sør** (innlandet, Atlanterhavet og Middelhavet) ligger i egne filer: `sordata.ts` (hva de lager og kjøper, og `etter`:
+  hvor mange byer eleven må kjenne før noen forteller om dem), `sorPlaner.ts` (vann og hovedgater), `sorbyer.ts` (oppskriftene),
+  `sorIkoner.ts` (bymerkene) og `sorTegn.ts` (varer og bygg). Der blir det aldri snø (`mildt` i `byPlan.ts`).
+- **Det store kartet** males i biter: først nord, og så to biter i sør når eleven hører om en by der (`storreKart` i
+  `verdenScene.ts`, `utvidFelt` i `lerret.ts`). Kartet regnes ut av `npx tsx scripts/nettverk-kart.mts verden`. De gamle byene må
+  aldri flytte på seg, og de gamle rutene må ha samme lengde, ellers havner skip i lagrede spill feil.
+- **Lange sjøveier finnes ikke:** `Sjokart.har(a, b)` sier om et skip går rett mellom to byer. `vei()` kaster en feil ellers.
+- **En ny vare som mange kjøper i nord,** legges i `sor` på byen i `data.ts`. Da endres ikke eldre verdener, for den trekkes ikke.
 - **Ny storby eller endret oppskrift:** rediger `storbyer.ts`, kjør `scripts/nettverk-storbyer.mts` (omtrent 10 sekunder), og så
   `npx vitest run src/games/nettverk/verden/storbyer.test.ts`. Gamle lagrede verdener flyttes over av `tilStorby`.
 - **Fart:** bakken er det dyre. `Bybilde` har byen ferdig om sommeren og om vinteren, `bredBakke` har den i skjermstørrelse

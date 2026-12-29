@@ -8,7 +8,7 @@ interface Ansikt {
     haar: string;
     klaer: string;
     /** Det personen har på hodet. */
-    plagg: 'slor' | 'tonsur' | 'lue' | 'skaut' | 'straa' | 'hette' | 'hjelm' | 'hatt';
+    plagg: 'slor' | 'tonsur' | 'lue' | 'skaut' | 'straa' | 'hette' | 'hjelm' | 'hatt' | 'turban';
     plaggfarge: string;
     skjegg?: 'fullt' | 'bart';
     /** Streker i ansiktet. */
@@ -283,6 +283,185 @@ const ANSIKT: Record<string, Ansikt> = {
         plaggfarge: '#2f3a44',
         skjegg: 'bart',
         bak: '#dcc39a',
+    },
+    kunigund: {
+        hud: '#f2c9a0',
+        haar: '#a8612c',
+        klaer: '#7a3b2a',
+        plagg: 'slor',
+        plaggfarge: '#fffaf0',
+        bak: '#d8c08a',
+    },
+    kunz: {
+        hud: '#d99a6c',
+        haar: '#3a2a1e',
+        klaer: '#4b5560',
+        plagg: 'lue',
+        plaggfarge: '#8c2f39',
+        skjegg: 'fullt',
+        bak: '#c9b896',
+    },
+    eliska: {
+        hud: '#f0c79c',
+        haar: '#8a5a2c',
+        klaer: '#4f7048',
+        plagg: 'skaut',
+        plaggfarge: '#c9622a',
+        bak: '#cbd3ae',
+    },
+    zofia: {
+        hud: '#f4d0ac',
+        haar: '#e0b45a',
+        klaer: '#b3301e',
+        plagg: 'skaut',
+        plaggfarge: '#fffaf0',
+        bak: '#e2cf9b',
+    },
+    perrette: {
+        hud: '#eab98a',
+        haar: '#6b4a2a',
+        klaer: '#2f6f92',
+        plagg: 'skaut',
+        plaggfarge: '#34506b',
+        bak: '#b9cfd8',
+    },
+    guilhem: {
+        hud: '#cf9468',
+        haar: '#4a3020',
+        klaer: '#6a2a4a',
+        plagg: 'straa',
+        plaggfarge: '#e2c06a',
+        skjegg: 'bart',
+        bak: '#d3cb94',
+    },
+    ines: {
+        hud: '#c98d62',
+        haar: '#2a1a12',
+        klaer: '#2f5a68',
+        plagg: 'skaut',
+        plaggfarge: '#ffc928',
+        bak: '#9fc6cc',
+    },
+    leonor: {
+        hud: '#d99a6c',
+        haar: '#2c1a10',
+        klaer: '#b5702c',
+        plagg: 'slor',
+        plaggfarge: '#f3e6c4',
+        bak: '#e6c890',
+    },
+    jaume: {
+        hud: '#b97c50',
+        haar: '#2a1a12',
+        klaer: '#8a6a3e',
+        plagg: 'lue',
+        plaggfarge: '#b3301e',
+        skjegg: 'bart',
+        bak: '#d8c092',
+    },
+    honorat: {
+        hud: '#c98d62',
+        haar: '#a8a298',
+        klaer: '#34506b',
+        plagg: 'lue',
+        plaggfarge: '#4f7048',
+        skjegg: 'fullt',
+        gammel: true,
+        bak: '#a9d0d0',
+    },
+    battista: {
+        hud: '#d99a6c',
+        haar: '#3a2418',
+        klaer: '#7a1a24',
+        plagg: 'hatt',
+        plaggfarge: '#2f3a44',
+        skjegg: 'fullt',
+        bak: '#c4d0c4',
+    },
+    bice: {
+        hud: '#f0c79c',
+        haar: '#5a3418',
+        klaer: '#a8412a',
+        plagg: 'slor',
+        plaggfarge: '#e9c25a',
+        bak: '#e8cfa0',
+    },
+    zanetta: {
+        hud: '#eab98a',
+        haar: '#c9622a',
+        klaer: '#1d6a5a',
+        plagg: 'skaut',
+        plaggfarge: '#2f6f92',
+        bak: '#a8d0c8',
+    },
+    nikola: {
+        hud: '#d99a6c',
+        haar: '#c4beb2',
+        klaer: '#3a3f46',
+        plagg: 'hatt',
+        plaggfarge: '#7a1a24',
+        skjegg: 'fullt',
+        gammel: true,
+        bak: '#cfd6c0',
+    },
+    theodora: {
+        hud: '#d8a070',
+        haar: '#2a1a12',
+        klaer: '#7a2a6a',
+        plagg: 'slor',
+        plaggfarge: '#c98a2c',
+        bak: '#d8c0dc',
+    },
+    karim: {
+        hud: '#a86c40',
+        haar: '#241610',
+        klaer: '#2f6f92',
+        plagg: 'turban',
+        plaggfarge: '#fbf6e8',
+        skjegg: 'fullt',
+        bak: '#ecd59c',
+    },
+    salma: {
+        hud: '#b97c50',
+        haar: '#241610',
+        klaer: '#b3422c',
+        plagg: 'slor',
+        plaggfarge: '#4f9080',
+        bak: '#ecd09a',
+    },
+    'f-ludmila': {
+        hud: '#f2c9a0',
+        haar: '#c98a3a',
+        klaer: '#34506b',
+        plagg: 'skaut',
+        plaggfarge: '#8c2f39',
+        bak: '#cbd3ae',
+    },
+    'f-duarte': {
+        hud: '#c98d62',
+        haar: '#2a1a12',
+        klaer: '#1d6a5a',
+        plagg: 'hatt',
+        plaggfarge: '#7a3b2a',
+        skjegg: 'bart',
+        bak: '#a9c6cc',
+    },
+    'f-caterina': {
+        hud: '#eab98a',
+        haar: '#3a2418',
+        klaer: '#a8720a',
+        plagg: 'slor',
+        plaggfarge: '#7a1a24',
+        bak: '#e6cfae',
+    },
+    'f-selim': {
+        hud: '#a86c40',
+        haar: '#241610',
+        klaer: '#8c2f39',
+        plagg: 'turban',
+        plaggfarge: '#e9c25a',
+        skjegg: 'bart',
+        bak: '#c9d8c4',
     },
 };
 
@@ -616,6 +795,24 @@ function mal(c: C, a: Ansikt) {
             3,
             'rgba(255,255,255,.8)'
         );
+    } else if (a.plagg === 'turban') {
+        form(() => {
+            c.moveTo(-23, -14);
+            c.bezierCurveTo(-34, -30, -18, -47, 0, -46);
+            c.bezierCurveTo(18, -47, 34, -30, 23, -14);
+            c.quadraticCurveTo(0, -25, -23, -14);
+        }, a.plaggfarge);
+        strek(() => {
+            for (const [x, y] of [
+                [-27, -24],
+                [-22, -34],
+            ]) {
+                c.moveTo(x, y);
+                c.quadraticCurveTo(0, y - 9, 18, y + 12);
+            }
+            c.moveTo(27, -26);
+            c.quadraticCurveTo(8, -36, -10, -20);
+        }, 1.6);
     } else {
         // En fin hatt med fjær
         form(() => {

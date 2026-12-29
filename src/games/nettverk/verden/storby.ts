@@ -187,7 +187,7 @@ function bydelnavn(mur: boolean, del: Bydel) {
 export const bydel = (by: string, del: Bydel) => bydelnavn(STORBYER[by].mur, del);
 /** Navnet midt i en setning. Kirker og andre egennavn beholder den store bokstaven. */
 export const iSetning = (navn: string) =>
-    /^(Rådhuset|Rådstua|Fogdehuset|Gildehallen|Helligåndshuset|Hospitalet|Domkirken|Den |By|Ringmuren|Borgmuren|Havnekrana|Vippekrana|Ullkrana|Krana|Kaia)/.test(
+    /^(Rådhuset|Rådstua|Fogdehuset|Gildehallen|Helligåndshuset|Hospitalet|Domkirken|Den |By|Ringmuren|Borgmuren|Havnekrana|Vinkrana|Klokketårnet|Kornhallen|Klosterkirken|Moskeen|Rektorens|Skolen|Apoteket|Vippekrana|Ullkrana|Krana|Kaia)/.test(
         navn
     )
         ? navn[0].toLowerCase() + navn.slice(1)
@@ -206,9 +206,18 @@ export function verkdef(by: string, slag: Verkslag): Verkdef {
 }
 
 /** Bare åker, eng, skog og gruver får plass utenfor byen, og de får ikke plass noe annet sted. */
-const UTE: Byggslag[] = ['hogst', 'korngard', 'sauegard', 'linaker', 'gruve'];
+const UTE: Byggslag[] = [
+    'hogst',
+    'korngard',
+    'sauegard',
+    'linaker',
+    'gruve',
+    'kobbergruve',
+    'solvgruve',
+    'saltdam',
+];
 /** Bygg som bruker mye vann. */
-const VANN: Byggslag[] = ['bryggeri', 'salteri', 'sagbruk'];
+const VANN: Byggslag[] = ['bryggeri', 'salteri', 'sagbruk', 'papirmolle'];
 /** Bygg som må ligge ved vannet. */
 const HAVN: Byggslag[] = ['fiske'];
 /** Så nær må to tomter ligge for å være naboer, i byens enheter. */
@@ -272,6 +281,12 @@ const ETTER: Partial<Record<Byggslag, string>> = {
     veveri: 'veveriet',
     salteri: 'salteriet',
     smie: 'smia',
+    kobbergruve: 'kobbergruva',
+    linaker: 'linåkeren',
+    sauegard: 'sauegården',
+    solvgruve: 'sølvgruva',
+    gruve: 'gruva',
+    hogst: 'skogen',
 };
 /** Så mye fortere bygget arbeider på grunn av stedet. */
 export function stedfaktor(b: BySt, plass: number, slag: Byggslag) {

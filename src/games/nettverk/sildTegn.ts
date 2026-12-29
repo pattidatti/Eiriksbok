@@ -14,6 +14,7 @@ import { bilde, medKant } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
 import { type DelId } from './sildDeler';
 import { tegnVare } from './varer';
+import { erSorvare, SORBYGG, tegnSorvare } from './verden/sorTegn';
 
 type C = CanvasRenderingContext2D;
 const strek = (c: C, b: number, f = SEPIA) => {
@@ -120,8 +121,17 @@ export const PYNT: Record<DelId, Kartpynt> = {
             ['NORGE', 1020, 300, 40, -0.5, 14],
             ['SVERIGE', 1390, 560, 38, -1.1, 14],
             ['DANMARK', 1060, 930, 24, -1.45, 6],
-            ['DET TYSK-ROMERSKE RIKET', 1180, 1400, 36, -0.03, 10],
-            ['FRANKRIKE', 400, 1470, 26, -0.05, 6],
+            ['DET TYSK-ROMERSKE RIKET', 1262, 1392, 34, -0.03, 9],
+            ['FRANKRIKE', 470, 1690, 36, -0.08, 14],
+            ['KASTILIA', -80, 2090, 28, -0.3, 7],
+            ['ARAGÓN', 130, 1985, 22, -0.1, 4],
+            ['UNGARN', 1800, 1700, 34, 0.02, 12],
+            ['BYSANTS', 2280, 2110, 30, 0.1, 9],
+            ['EGYPT', 2880, 2790, 26, 0, 9],
+            ['AFRIKA', 300, 2560, 44, -0.04, 22],
+            ['Atlanterhavet', -170, 1700, 44, -0.9, 5, true],
+            ['Middelhavet', 1560, 2520, 54, 0.05, 12, true],
+            ['Svartehavet', 2790, 1860, 32, -0.1, 4, true],
             ['POLEN', 1690, 1250, 38, 0.02, 14],
             ['LITAUEN', 2060, 980, 38, -0.1, 14],
             ['FINLAND', 2030, 260, 36, -0.12, 14],
@@ -137,6 +147,7 @@ export const PYNT: Record<DelId, Kartpynt> = {
         sor: -500,
         luft: 1.45,
         sno: 560,
+        varmt: [1760, 2400],
         linjer: [
             [1900, 100],
             [1620, 900],
@@ -164,7 +175,8 @@ export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): H
         // Bare havet i øst fryser
         c.save();
         c.beginPath();
-        c.rect(isFra, F.y, F.b, F.h);
+        // Svartehavet og Middelhavet fryser ikke
+        c.rect(isFra, F.y, F.b, Math.min(F.h, 1500 - F.y));
         c.clip();
         for (const [b, a] of [
             [96, 0.16],
@@ -213,6 +225,15 @@ export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): H
         c.fill();
     }
     c.restore();
+    if (F !== VINTERFELT) {
+        // Snøen tar slutt et stykke nord for Middelhavet
+        const mildt = c.createLinearGradient(0, F.y + F.h - 420, 0, F.y + F.h - 160);
+        mildt.addColorStop(0, 'rgba(0,0,0,0)');
+        mildt.addColorStop(1, '#000');
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = mildt;
+        c.fillRect(F.x, F.y + F.h - 420, F.b, 420);
+    }
     // På en telefon synes landet lenger ned enn snøen rekker, så den tynnes ut mot kanten
     const slutt = F.y + F.h;
     const ned = c.createLinearGradient(0, slutt - 120, 0, slutt);
@@ -506,6 +527,7 @@ export function tegnSildvare(c: C, v: SildVare, r: number) {
     if (v === 'ol' || v === 'jern' || v === 'redskap') return nyeVarer(c, v, r);
     if (v === 'tonner') return toenne(c, 0, 0, r);
     if (v === 'tommer' || v === 'lin' || v === 'vin') return verdensvarer(c, v, r);
+    if (erSorvare(v)) return tegnSorvare(c, v, r);
     if (v === 'saltsild') {
         // Silda stikker opp av tønna
         c.save();
@@ -554,6 +576,7 @@ const stabel = (c: C, x: number, y: number, n: number) => {
 };
 
 const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
+    ...SORBYGG,
     hogst: (c) => {
         const r = tilfeldig(4);
         for (const [x, y, s] of [

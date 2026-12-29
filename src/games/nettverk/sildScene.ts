@@ -372,7 +372,8 @@ export class SildScene<G extends Sild = Sild> extends Lerret {
         const spill = nytt(lagret);
         super(lerret, spill.kart, (c, land, u, dpr) => {
             malHansakart(c, land, u, PYNT[spill.del.id]);
-            malSlitasje(c, c.canvas.width, c.canvas.height, dpr);
+            // Kartet over verdenen males i biter, så rammen må tegnes for seg
+            malSlitasje(c, c.canvas.width, c.canvas.height, dpr, spill.del.id === 'verden');
         });
         this.spill = spill;
         this.steder = funnPaa(spill.del.id);
@@ -3451,4 +3452,7 @@ export const ROEYK: Partial<Record<Byggslag, [number, number][]>> = {
         [52, 0.4],
     ],
     smie: [[7, 0]],
+    vaapensmie: [[7, 0]],
+    glassverk: [[4, 0]],
+    kobbergruve: [[20, 0.3]],
 };

@@ -46,6 +46,38 @@ export const REGIONER: Region[] = [
         ansikt: 'f-pieter',
         om: 'Har øye for godt klede og lar seg aldri lure.',
     },
+    {
+        id: 'innland',
+        navn: 'Byene i innlandet',
+        byer: ['frankfurt', 'nurnberg', 'praha', 'krakow'],
+        hvem: 'Ludmila',
+        ansikt: 'f-ludmila',
+        om: 'Kjenner alle fjellpass og alle vertshus langs veien.',
+    },
+    {
+        id: 'atlant',
+        navn: 'Byene ved Atlanterhavet',
+        byer: ['rouen', 'bordeaux', 'lisboa', 'sevilla'],
+        hvem: 'Duarte',
+        ansikt: 'f-duarte',
+        om: 'Leser vinden på Biscaya som andre leser en bok.',
+    },
+    {
+        id: 'middelvest',
+        navn: 'Byene vest i Middelhavet',
+        byer: ['barcelona', 'marseille', 'genova', 'firenze', 'tunis'],
+        hvem: 'Caterina',
+        ansikt: 'f-caterina',
+        om: 'Datter av en bankmann. Hun finner alltid feilen i regnskapet.',
+    },
+    {
+        id: 'middelost',
+        navn: 'Byene øst i Middelhavet',
+        byer: ['venezia', 'ragusa', 'konstantinopel', 'aleksandria'],
+        hvem: 'Selim',
+        ansikt: 'f-selim',
+        om: 'Snakker syv språk og pruter på alle sammen.',
+    },
 ];
 export const region = (id: string) => REGIONER.find((r) => r.id === id)!;
 
@@ -70,7 +102,7 @@ export function ansett(g: Verden, id: string): boolean {
     if (!kanAnsette(g, id) || g.s.mark < ansettpris(g)) return false;
     g.s.mark -= ansettpris(g);
     g.v.faktorer!.push({ id, ordre: 'skip', neste: g.s.tid + SEK, gjort: 0, brukt: 0 });
-    g.skriv(`${region(id).hvem} begynte å passe på ${region(id).navn.toLowerCase()} for deg.`);
+    g.skriv(`${region(id).hvem} begynte å passe på ${region(id).navn.replace('B', 'b')} for deg.`);
     g.si('ansatt', { tekst: id });
     return true;
 }

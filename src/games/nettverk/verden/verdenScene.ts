@@ -49,8 +49,16 @@ import { iSetning, STORBYER, verkdef, type Verkslag } from './storby';
 import { StorbyScene } from './storbyScene';
 import { Verden, VTALL } from './verden';
 
-/** Det malte feltet av kartet: venstre, topp, høyre og bunn. */
-const FELT = [-400, -300, 3100, 1900];
+/** Hele kartet: venstre, topp, høyre og bunn. */
+const FELT = [-400, -300, 3100, 2820];
+/** Nord males med en gang. Resten kommer når noen har fortalt eleven om en by der. */
+const NORD = [-400, -300, 3100, 1900];
+const SOR = [
+    [-400, 1810, 1400, 2820],
+    [1310, 1810, 3100, 2820],
+];
+/** Byer sør for denne streken ligger så langt sør at kartet må bli større. */
+const SORGRENSE = 1640;
 /** Tåka regnes ut i en tidel av størrelsen og strekkes. Den er myk uansett. */
 const TAAKE = 10;
 /** Under denne zoomen vises handelen som årer og ikke som skip. */
@@ -62,6 +70,8 @@ export class VerdenScene extends StorbyScene {
     /** Eleven har nådd en ambisjon, og det teller i «Min læring». */
     paaNaadd: (id: string, tittel: string, trinn: number) => void = () => {};
 
+    /** Er det større kartet i bruk? */
+    private sorpaa = false;
     private alleSteder: ReturnType<typeof funnPaa> = [];
     private taake: HTMLCanvasElement | null = null;
     private taakeK = '';
@@ -109,7 +119,7 @@ export class VerdenScene extends StorbyScene {
                 : 0.55
             : // Like stort som på reisen, så byene og navnene er lette å lese
               Math.min(w / 1600, (h - 56) / 900);
-        return { s, ved, felt: FELT };
+        return { s, ved, felt: this.sorpaa ? FELT : NORD, forst: NORD };
     }
     protected override get tett() {
         return true;
@@ -188,6 +198,31 @@ export class VerdenScene extends StorbyScene {
         // Et rykte gir et lite glimt, så eleven ser om det er land eller hav
         for (const id of this.spill.rykter) hull(kart.by(id), 210, 0.42);
         k.globalCompositeOperation = 'source-over';
+    }
+    /** Hører eleven om en by langt i sør, blir kartet større. Bitene males når det er stille. */
+    private storreKart() {
+        if (!this.sorpaa) {
+            const { byer, rykter, kart } = this.spill;
+            if (![...byer.map((b) => b.id), ...rykter].some((id) => kart.by(id).y > SORGRENSE))
+                return;
+            this.sorpaa = true;
+            this.utvidFelt(SOR);
+        } else if (this.ur > this.nesteBit && this.malBit()) this.nesteBit = this.ur + 0.6;
+    }
+    private nesteBit = 0;
+    protected override etterBilde() {
+        super.etterBilde();
+        this.storreKart();
+    }
+    protected override ingenVei(a: string, b: string) {
+        const g = this.spill;
+        const inne = [a, b].find((x) => g.innland(x));
+        this.si(
+            inne
+                ? `${g.kart.by(inne).navn} ligger inne i landet. Dra veien fra en by i nærheten.`
+                : 'Det er for langt for ett skip. Legg ruta innom en by på veien.',
+            5
+        );
     }
     private get taakenokkel() {
         const letter = [...this.funnetTid.values()].some((t) => this.ur - t < LETTER + 0.1);
@@ -276,8 +311,9 @@ export class VerdenScene extends StorbyScene {
         const { c, spill: g } = this;
         const alfa = c.globalAlpha;
         for (const x of g.v.speidere) {
-            const land = g.innland(x.by);
-            const v = g.vei(land ? 'land' : 'sjo', x.fra, x.by);
+            const slag = g.speidvei(x.fra, x.by)!;
+            const land = slag === 'land';
+            const v = g.vei(slag, x.fra, x.by);
             const u = Math.max(0, Math.min(1, 1 - (x.ferdig - g.s.tid) / x.tar));
             const d = v.lengde * u;
             const p = this.skipPunkt(v, d, 0);
@@ -1003,28 +1039,30 @@ export class VerdenScene extends StorbyScene {
                   })),
             regioner: !this.visHus
                 ? []
-                : REGIONER.map(({ byer: _, ...r }) => {
-                      const f = faktor(g, r.id);
-                      return {
-                          ...r,
-                          med: [Math.min(FRA, med(g, r.id)), FRA],
-                          kan: kanAnsette(g, r.id),
-                          pris: ansettpris(g),
-                          lonn: aarslonn(g),
-                          ordre: f?.ordre ?? null,
-                          gjort: f?.gjort ?? 0,
-                          brukt: Math.round(f?.brukt ?? 0),
-                      };
-                  }),
+                : REGIONER.filter((r) => r.byer.some((b) => b in g.s.byer)).map(
+                      ({ byer: _, ...r }) => {
+                          const f = faktor(g, r.id);
+                          return {
+                              ...r,
+                              med: [Math.min(FRA, med(g, r.id)), FRA],
+                              kan: kanAnsette(g, r.id),
+                              pris: ansettpris(g),
+                              lonn: aarslonn(g),
+                              ordre: f?.ordre ?? null,
+                              gjort: f?.gjort ?? 0,
+                              brukt: Math.round(f?.brukt ?? 0),
+                          };
+                      }
+                  ),
             ledig: REGIONER.find((r) => kanAnsette(g, r.id))?.hvem ?? null,
         };
     }
     private speidhud(id: string): VerdenHud['speid'] {
         const g = this.spill;
         const ute = g.speider(id);
-        const land = g.innland(id);
         const fra = ute?.fra ?? g.speidFra(id);
         if (!fra) return null;
+        const land = g.speidvei(fra, id) === 'land';
         return {
             by: id,
             ...this.tilSkjerm(g.kart.by(id)),
