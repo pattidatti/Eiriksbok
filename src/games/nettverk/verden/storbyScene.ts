@@ -1,7 +1,7 @@
 // Storbyene på skjermen: en by eleven kan flytte seg rundt i, der husene kommer ett for ett når folk har det godt.
 // Kameraet er det samme som på kartet, så det går i ett fra hele Europa og ned til boden på torget.
 // Maleriet av byen lages i storbyTegn.ts, kartet over den står i storbyPlan.ts, og reglene i storby.ts.
-import type { Byplan, P } from '../byPlan';
+import { type Byplan, mildt, type P } from '../byPlan';
 import { langs } from '../byTegn';
 import { tegnMaaker } from '../hansaEffekter';
 import { tegnLapp, tegnSkip } from '../hansaTegn';
@@ -14,7 +14,7 @@ import type { VerdenHud } from './hud';
 import { erSyk } from './pest';
 import { huset, husPaa } from './rival';
 import { bydel, grunner, STORBYER, VERK, verkdef, type Verkslag, VERKSLAG } from './storby';
-import { inneI, STORPLAN, type Storplan } from './storbyPlan';
+import { inneI, paaVann, STORPLAN, type Storplan } from './storbyPlan';
 import {
     Bybilde,
     type Byutseende,
@@ -22,6 +22,7 @@ import {
     tegnBod,
     tegnBom,
     tegnDyr,
+    tegnFlaate,
     tegnFolk,
     tegnHammer,
     tegnRing,
@@ -149,7 +150,11 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const s = this.bySkala().s / (this.lerret.width / this.lerret.clientWidth);
         const passer = Math.min((hoyre - v) / ((x1 - x0) * s), (b - t) / ((y1 - y0) * s));
         const z = BYZOOM * Math.max(smal ? 0.86 : 0.78, Math.min(1, passer));
-        this.sikt((x0 + x1) / 2, (y0 + y1) / 2, z);
+        // Havna skal også synes når det er plass
+        const kai = byen.nivaa ? plan.kaier[0] : undefined;
+        const mx = kai ? (Math.min(x0, kai.x) + Math.max(x1, kai.x + kai.b)) / 2 : (x0 + x1) / 2;
+        const my = kai ? (Math.min(y0, kai.y - 40) + Math.max(y1, kai.y + 60)) / 2 : (y0 + y1) / 2;
+        this.sikt(mx, my, z);
     }
     /** Det kortene ikke dekker: venstre, topp, høyre, bunn i piksler på skjermen. */
     private ledigFlate() {
@@ -435,7 +440,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
         this.byggUt(bilde, b);
         this.visTomta(b);
         // Trinnvis, så bildet kan gjenbrukes mens snøen legger seg
-        const vinter = Math.round(this.vinter * 20) / 20;
+        const vinter = mildt(this.storplan!) ? 0 : Math.round(this.vinter * 20) / 20;
         // Mens zoomen går, er hvert bilde i ny størrelse, og da er det ingenting å ta vare på
         const zoomer = this.skala !== this.sistSkala;
         this.sistSkala = this.skala;
@@ -807,6 +812,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
                     tegnSkip(c, SKUDD[f.id % SKUDD.length], 'kogge', px * 1.2);
                 } else {
                     c.scale(0.95, 0.95);
+                    if (plan.ferge && paaVann(plan, p.x, p.y)) tegnFlaate(c);
                     this.vogn(ligger ? 1 : snu, ligger ? 0 : v.u * 700, px * 0.95);
                 }
                 c.restore();

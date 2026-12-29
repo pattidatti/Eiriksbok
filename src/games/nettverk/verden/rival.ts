@@ -92,6 +92,19 @@ export const HUSENE: Husdef[] = [
         forhold: 0,
         hilsen: 'La oss se hvem som seiler fortest! Taperen spanderer øl.',
     },
+    {
+        id: 'bellacqua',
+        navn: 'Huset Bellacqua',
+        leder: 'Orsola Bellacqua',
+        lynne: 'Smiler alltid og teller pengene to ganger',
+        hjem: 'venezia',
+        farge: '#c2185b',
+        varer: ['krydder', 'silke', 'glass', 'papir', 'olje'],
+        vekst: 1.1,
+        grisk: 0.7,
+        forhold: 0,
+        hilsen: 'Så dette er kjøpmannen fra kulda! Velkommen til vårt hav.',
+    },
 ];
 const etterId = new Map(HUSENE.map((h) => [h.id, h]));
 export const huset = (id: string) => etterId.get(id)!;
@@ -173,7 +186,13 @@ function vareTil(g: Verden, def: Husdef, by: string): SildVare | null {
 /** Byene huset kan åpne i, den beste først. */
 function muligeByer(g: Verden, def: Husdef, r?: RivalSt) {
     return g.byer
-        .filter((b) => !r?.hus.some((h) => h.by === b.id) && plassTil(g, b.id) >= 0)
+        .filter(
+            (b) =>
+                !r?.hus.some((h) => h.by === b.id) &&
+                plassTil(g, b.id) >= 0 &&
+                (b.id === def.hjem ||
+                    [def.hjem, ...(r?.hus.map((h) => h.by) ?? [])].some((x) => g.kart.har(x, b.id)))
+        )
         .map((b) => {
             const p = g.kart.by(b.id);
             const fra = (r?.hus.length ? r.hus.map((h) => h.by) : [def.hjem]).map((x) => {
@@ -210,9 +229,12 @@ function seilas(g: Verden, r: RivalSt) {
     r.skip = [];
     for (const h of r.hus) {
         if (kjent.includes(h.by)) continue;
+        // Et hus kan ha stengt på veien dit. Da må det klare seg uten skip en stund
         const [fra] = kjent
+            .filter((a) => g.kart.har(a, h.by))
             .map((a) => ({ a, l: g.vei('sjo', a, h.by).lengde }))
             .sort((x, y) => x.l - y.l);
+        if (!fra) continue;
         kjent.push(h.by);
         r.skip.push(
             gamle.find((s) => s.a === fra.a && s.b === h.by) ?? { a: fra.a, b: h.by, d: 0 }
@@ -230,7 +252,7 @@ export function steng(g: Verden, r: RivalSt, h: Rivalhus) {
     ute.push(r.id);
     g.v.rivaler!.neste = Math.max(g.v.rivaler!.neste, g.aar + RTALL.kommer[2]);
     g.si('rival-ute', { tekst: r.id });
-    g.skriv(`${huset(r.id).navn} ga opp handelen her i nord.`);
+    g.skriv(`${huset(r.id).navn} ga opp handelen.`);
 }
 
 /** Er det tid for at et nytt hus kommer, og hvor? */

@@ -1,6 +1,6 @@
 # Kjøpmannen: den åpne verdenen
 
-Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Etappe 1, 2 og det meste av 4 er bygd.
+Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Etappe 1, 2, 3 og det meste av 4 er bygd.
 
 **Kort sagt:** Du leder et handelshus i Europa fra 1340 til 1500. Du begynner med én vogn og en skog ved Lübeck. Ingen
 kapitler. Verden lever sitt eget liv, og du velger selv hva huset ditt skal bli.
@@ -231,7 +231,7 @@ Hver etappe kan spilles alene. Dagens reise blir liggende ute til etappe 2 er go
 | **1. Den åpne verdenen**          | Ny kjerne. Østersjøen, Norden og Nordsjøen med 19 byer. Tåke, ambisjoner, priser som svarer, kontrakter, regissør med uår, storm, is og sjørøvere. Tre nivåer på kartet. | En ny spiller finner ut hva han eller hun skal uten hjelp, og to spill blir ulike |
 | **2a. Byene på nytt**             | Mindre skala, bydeler, 15-20 tomter, naboer som teller, store byggverk. **Bygd for alle 19 byene.**                                                                      | En by er verdt å være i, og ingen to spillere bygger den likt                     |
 | **2b. Rivaler og faktorer**       | Tre handelshus, faktorer, skip med navn. **Bygd**, men egne valg på Europa-nivået gjenstår. Dagens reise ligger fortsatt ute ved siden av.                               | Du husker navnet på en rival etterpå                                              |
-| **3. Hele Europa**                | Innlandet, Atlanterhavet og Middelhavet. Nye varer, landeveier og bystiler.                                                                                              | 36 byer uten at det føles fullere                                                 |
+| **3. Hele Europa**                | Innlandet, Atlanterhavet og Middelhavet. Åtte nye varer, landeveier over Alpene og bystiler. **Bygd.** Fjerne byer får eleven først høre om når han eller hun kjenner nok andre. | 36 byer uten at det føles fullere                                                 |
 | **4. Slekt og pest**              | Arvinger, ekteskap og svartedauden. **Bygd før etappe 3**, fordi det ikke trenger et større kart. Krøniken har ett kapittel for hver leder og ligger i handelshuset.                                                     | Et lederskifte endrer hvordan du spiller                                          |
 | **5. Kampskip**                   | Flåter, ordre, blokader, sjøslag, kaperbrev.                                                                                                                             | Du kan vinne eller tape Øresund, og begge deler er gøy                            |
 | **6. Riker, hærer og hansadagen** | Riker med vilje, beleiringer, leiesoldater, forsyninger, avstemninger.                                                                                                   | En krig du ikke er med i, merkes i prisene                                        |

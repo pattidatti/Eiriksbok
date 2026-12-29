@@ -1,12 +1,13 @@
-// Alt som finnes i den åpne verdenen: 19 byer, hva de kan lage og hva folk der vil ha. Hver ny verden velger
+// Alt som finnes i den åpne verdenen: 36 byer, hva de kan lage og hva folk der vil ha. Hver ny verden velger
 // blant det som står her, så to spill ikke blir like. Reglene står i verden.ts.
 import verdenJson from '../kart/verden.json';
 import { type Kart, Sjokart } from '../felles';
 import type { Byggslag, SildVare } from '../sild';
 import type { Farvann } from '../sildDeler';
+import { SORBYER } from './sordata';
 
 /** Varen, prisen og sekundene mellom hvert kjøp. */
-type Marked = [SildVare, number, number];
+export type Marked = [SildVare, number, number];
 export interface Verdensby {
     tomter: number;
     /** Det byen alltid kan bygge, og det den har i noen verdener. */
@@ -15,9 +16,13 @@ export interface Verdensby {
     /** Det folk alltid kjøper, og det de kjøper i noen verdener. */
     marked: Marked[];
     ekstra: Marked[];
+    /** Varene fra sør som folk her kjøper, så snart noen kan skaffe dem. De er like i alle verdener. */
+    sor?: Marked[];
     vokser: Partial<Record<SildVare, number>>[];
     /** Byene der noen kan fortelle om denne. Herfra går det an å sende et skip for å se. */
     nabo: string[];
+    /** Så mange byer må eleven kjenne før noen forteller om denne. */
+    etter?: number;
     /** Det folk har hørt om stedet før noen har vært der. */
     rykte: string;
     /** Fryser havnen om vinteren? */
@@ -54,6 +59,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['lin', 9, 8],
             ['tommer', 7, 8],
         ],
+        sor: [['krydder', 44, 8]],
         vokser: [{ saltsild: 8 }, { korn: 20, ol: 10 }, { torrfisk: 15, klede: 15 }],
         nabo: [],
         rykte: '',
@@ -117,6 +123,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['tommer', 10, 7],
             ['lin', 10, 7],
         ],
+        sor: [['papir', 19, 6]],
         vokser: [{ saltsild: 20 }, { korn: 15, salt: 10 }, { torrfisk: 15, klede: 15 }],
         nabo: [],
         rykte: '',
@@ -158,6 +165,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['voks', 23, 9],
             ['pels', 30, 9],
         ],
+        sor: [['krydder', 47, 8]],
         vokser: [{ ol: 12 }, { klede: 12, salt: 12 }, { tommer: 20, klede: 15 }],
         nabo: ['skanor', 'lubeck'],
         rykte: 'De sier at en ny by vokser fram ved sundet, og at folk der liker øl og fine klær.',
@@ -179,6 +187,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['ol', 10, 8],
             ['pels', 27, 9],
         ],
+        sor: [['vaapen', 31, 7]],
         vokser: [{ saltsild: 12 }, { redskap: 12, salt: 10 }, { klede: 18 }],
         nabo: ['stralsund', 'visby', 'skanor'],
         rykte: 'De sier at kornet kommer flytende nedover elva, så langt øyet kan se.',
@@ -200,6 +209,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['vin', 23, 9],
             ['lin', 12, 9],
         ],
+        sor: [['solv', 25, 6]],
         vokser: [{ korn: 12 }, { saltsild: 10, redskap: 8 }, { klede: 12 }],
         nabo: ['danzig', 'skanor', 'lubeck'],
         rykte: 'De sier at øya har en mur så lang at det tar en time å gå rundt den.',
@@ -220,6 +230,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['vin', 25, 9],
             ['lin', 12, 9],
         ],
+        sor: [['vaapen', 33, 7]],
         vokser: [{ korn: 25 }, { saltsild: 12, ol: 12 }, { klede: 15 }],
         nabo: ['visby', 'danzig'],
         rykte: 'De sier at fjellene bak byen er fulle av jern.',
@@ -260,6 +271,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['redskap', 19, 9],
             ['vin', 27, 9],
         ],
+        sor: [['solv', 28, 6]],
         vokser: [{ salt: 15 }, { saltsild: 12, klede: 8 }, { klede: 15, jern: 12 }],
         nabo: ['stockholm', 'riga', 'visby'],
         rykte: 'De sier at bøndene kommer med gule klumper av voks fra skogene.',
@@ -281,6 +293,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['redskap', 20, 9],
             ['torrfisk', 14, 8],
         ],
+        sor: [['solv', 30, 5]],
         vokser: [{ saltsild: 12 }, { klede: 12, salt: 10 }, { saltsild: 15, klede: 20 }],
         nabo: ['reval', 'riga'],
         rykte: 'De sier at gatene er av tre, og at folk betaler med pels.',
@@ -302,6 +315,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['lin', 13, 8],
             ['salt', 12, 8],
         ],
+        sor: [['krydder', 49, 8]],
         vokser: [{ korn: 15 }, { ol: 12 }, { klede: 12, redskap: 8 }],
         nabo: ['hamburg', 'oslo', 'boston'],
         rykte: 'De sier at det lukter fisk i hele byen, og at det aldri slutter å regne.',
@@ -340,6 +354,7 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['salt', 14, 8],
             ['lin', 14, 8],
         ],
+        sor: [['glass', 34, 7]],
         vokser: [{ korn: 18 }, { voks: 10, ol: 10 }, { klede: 15 }],
         nabo: ['bergen', 'oslo'],
         rykte: 'De sier at det står en stor kirke langt mot nord, og at folk går i ukevis for å se den.',
@@ -362,6 +377,10 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['ol', 13, 6],
             ['korn', 8, 6],
         ],
+        sor: [
+            ['silke', 52, 7],
+            ['krydder', 43, 5],
+        ],
         vokser: [{ torrfisk: 15 }, { saltsild: 12, lin: 10 }, { voks: 12, torrfisk: 15 }],
         nabo: ['hamburg', 'koln', 'london'],
         rykte: 'De sier at alt i hele verden er til salgs der, og at alle vil ha klede derfra.',
@@ -383,6 +402,10 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['saltsild', 15, 8],
             ['lin', 15, 7],
             ['korn', 7, 7],
+        ],
+        sor: [
+            ['silke', 55, 7],
+            ['olje', 17, 5],
         ],
         vokser: [{ torrfisk: 15 }, { klede: 12, tommer: 12 }, { voks: 12, klede: 12 }],
         nabo: ['brugge', 'boston'],
@@ -425,10 +448,15 @@ export const VERDENSBYER: Record<string, Verdensby> = {
             ['lin', 14, 7],
             ['klede', 19, 8],
         ],
+        sor: [
+            ['krydder', 42, 7],
+            ['glass', 30, 7],
+        ],
         vokser: [{ saltsild: 15 }, { torrfisk: 12, jern: 12 }, { pels: 8, saltsild: 15 }],
         nabo: ['hamburg', 'luneburg', 'brugge'],
         rykte: 'De sier at vinen kommer nedover den store elva, tønne etter tønne.',
     },
+    ...SORBYER,
 };
 
 /** Landeveiene, og hvor mye de buer. */
@@ -449,6 +477,15 @@ export const VERDENSVEIER: Record<string, number> = {
     'bergen|oslo': 0,
     'oslo|trondheim': 0,
     'boston|london': 0,
+    'frankfurt|koln': 0,
+    'frankfurt|nurnberg': 0,
+    'nurnberg|praha': 0,
+    'krakow|praha': 0,
+    'danzig|krakow': 0,
+    'brugge|rouen': 0,
+    'nurnberg|venezia': 40,
+    'firenze|venezia': -30,
+    'firenze|genova': 24,
 };
 
 /** Havområdene der sjørøvere kan slå seg ned. `r` er hvor langt unna de ser skip. */
@@ -459,6 +496,10 @@ export const VERDENSFARVANN: Farvann[] = [
     { id: 'kattegat', navn: 'Kattegat', x: 1240, y: 720, r: 100 },
     { id: 'nordsjoen', navn: 'Nordsjøen', x: 760, y: 760, r: 130 },
     { id: 'kanalen', navn: 'Den engelske kanal', x: 430, y: 1200, r: 110 },
+    { id: 'biscaya', navn: 'Biscaya', x: -120, y: 1700, r: 130 },
+    { id: 'vestmiddelhavet', navn: 'Vestlige Middelhav', x: 640, y: 2120, r: 140 },
+    { id: 'adriaterhavet', navn: 'Adriaterhavet', x: 1560, y: 1930, r: 110 },
+    { id: 'egeerhavet', navn: 'Egeerhavet', x: 2450, y: 2250, r: 130 },
 ];
 
 /** Byer der havet bare fryser i de aller verste vintrene. */
@@ -472,6 +513,7 @@ export const VEST_FOR_SUNDET = [
     'brugge',
     'london',
     'boston',
+    ...Object.keys(SORBYER),
 ];
 /** Året den åpne verdenen begynner. */
 export const VERDENSAAR = 1340;
