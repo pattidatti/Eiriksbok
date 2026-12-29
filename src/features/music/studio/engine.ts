@@ -1217,6 +1217,8 @@ export function noteOn(
 }
 
 let stopSample: (() => void) | null = null;
+/** Om en smakebit spilles eller er på vei. */
+export const sampleSounds = () => stopSample !== null;
 export function stopAudition(): void {
     stopSample?.();
     if (!trial) return;
