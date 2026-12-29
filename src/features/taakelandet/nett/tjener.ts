@@ -8,6 +8,7 @@ import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import { nyttKryp, skad, spre, stegKryp, type Kryp, type Mal, type Treff } from '../regler/kryp';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
+import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { ANTALL_NAVN, ROP, erTeignavn, folkenavn } from '../regler/navn';
 import { Reirvakt, lagLeir, leirstorrelse } from '../regler/reir';
 import { nySpiller, type Spiller } from '../regler/spiller';
@@ -54,6 +55,8 @@ type Inne = {
     r: number;
     fart: number;
     flagg: number;
+    /** Høyden, når eleven ikke står på bakken. */
+    y?: number;
     /** '' ute, ellers navnet på hula de er i, og når de gikk inn. */
     rom: string;
     inngang: number;
@@ -265,6 +268,7 @@ export class Tjener {
                 j.r = p[3];
                 j.fart = klem(p[4], 0, 14);
                 j.flagg = p[5] | 0;
+                j.y = nummer(p[6]) ? klem(p[6], -60, 900) : undefined;
                 if (!j.rom) {
                     s.x = j.x;
                     s.z = j.z;
@@ -345,7 +349,7 @@ export class Tjener {
             }
             case 'bygg': {
                 const t = this.teiger.get(j.id);
-                if (!t || !Array.isArray(p[1]) || p[1].length > 80) return;
+                if (!t || !Array.isArray(p[1]) || p[1].length > 120) return;
                 const h = TEIGSIDE / 2;
                 if (
                     !p[1].every(
@@ -359,7 +363,15 @@ export class Tjener {
                     )
                 )
                     return;
-                t.bygg = p[1].map(({ t: q, x, z, r, tid }) => ({ t: q, x, z, r, tid }));
+                t.bygg = p[1].map(({ t: q, x, z, r, tid, y }) => ({
+                    t: q,
+                    x,
+                    z,
+                    r,
+                    tid,
+                    ...(nummer(y) ? { y } : {}),
+                }));
+                if (gyldigeKlosser(p[2])) t.klosser = p[2];
                 return this.nyTeigversjon(t);
             }
             case 'hvem': {
@@ -804,15 +816,18 @@ export class Tjener {
                         o.l.s.utstyr,
                     ]);
                 } else if (!ser && j.ser.delete(o.id)) j.ko.push(['borte', o.id]);
-                if (ser)
-                    l.push([
+                if (ser) {
+                    const d: Folkdata = [
                         o.id,
                         Math.round(o.x * 10),
                         Math.round(o.z * 10),
                         Math.round(o.r * 50),
                         Math.round(o.fart * 10),
                         o.flagg,
-                    ]);
+                    ];
+                    if (o.y !== undefined) d.push(Math.round(o.y * 10));
+                    l.push(d);
+                }
             }
             if (l.length) j.ko.push(['folk', l]);
         }

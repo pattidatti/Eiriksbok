@@ -1,6 +1,8 @@
 // Selve spillet: binder sammen reglene, scenen og styringen.
 
 import * as T from 'three';
+import { Apning, ENGA, VINGEKISTE } from './apning';
+import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { slettSpiller } from './lagring';
 import { lyd, omgivelse, startLyd } from './lyd';
@@ -33,7 +35,7 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, type Ting } from './regler/natur';
-import { gjor, maksLiv, niva, tren, type Spiller } from './regler/spiller';
+import { fornyMaal, gjor, maksLiv, niva, tren, type Spiller } from './regler/spiller';
 import { Stoffer } from './regler/stoffer';
 import { klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
@@ -76,6 +78,7 @@ import { Flokk } from './scene/monstre';
 import { Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { Tavle, type Vindu } from './stand';
+import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 
@@ -106,6 +109,10 @@ export class Spill {
     readonly effekter: Effekter;
     readonly fiender: Fiender;
     readonly samfunn: Samfunn;
+    readonly bygging = new Bygging(this);
+    readonly apning: Apning;
+    /** Spilles det med fingrene? */
+    beroring = false;
     readonly funn: Funnene;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
@@ -176,8 +183,8 @@ export class Spill {
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
-        this.terreng = new Terreng(this.ute);
-        this.natur = new Natur(this.ute, hoy);
+        this.terreng = new Terreng(this.ute, hoy);
+        this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.folk = new Folk(this.scene);
         this.flokk = new Flokk(this.scene);
@@ -187,6 +194,9 @@ export class Spill {
         this.stoffer = this.uteStoffer = new Stoffer((x, z) => this.gress(x, z));
         this.fiender = new Fiender(this);
         this.samfunn = new Samfunn(this, w);
+        fornyMaal(sp);
+        this.apning = new Apning(this);
+        for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
         this.vegger = this.by.vegger;
         for (let i = 0; i < 5; i++) {
@@ -195,6 +205,9 @@ export class Spill {
             this.scene.add(l);
         }
         this.jeg = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(sp.utseende)), sekk: '#c79a63' });
+        this.jeg.utstyr = sp.utstyr;
+        this.folk.oye = this.kamera.c.position;
+        if (!hoy) this.folk.langt = 22;
         this.flyttTil(sp.x, sp.z, Math.PI);
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
@@ -204,7 +217,12 @@ export class Spill {
             if (Math.hypot(f.x - sp.x, f.z - sp.z) < 9) f.z -= 14;
             this.beboere.push({ f, mx: f.x, mz: f.z, vent: this.rnd() * 5 });
         }
-        this.styring = new Styring(el, (t) => this.trykk(t));
+        this.styring = new Styring(
+            el,
+            (t) => this.trykk(t),
+            (x, y) => this.bygging.trykkI(x, y),
+            () => !!this.bygging.valgt
+        );
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
         const lydstart = () => startLyd();
@@ -407,19 +425,22 @@ export class Spill {
     }
     trykk(t: Trykk) {
         const aapent = this.tavle.s.vindu;
-        if (t === 'lukk' && this.samfunn.bygger) return this.samfunn.begynnBygg(null);
+        if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
+        if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
         if (t === 'sekk' || t === 'kart') return this.vindu(aapent === t ? null : t);
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
         if (this.nede > 0 || aapent) return;
-        if (t === 'slag') this.sla();
+        if (t === 'slag' && this.bygging.valgt) this.bygging.sett();
+        else if (t === 'slag') this.sla();
         else if (t === 'rull') this.rull();
         else if (t === 'hopp') this.kropp.hopp();
         else if (t === 'bruk') this.bruk?.gjor();
         else if (t === 'spis') this.spis();
-        else if (t === 'vri') this.samfunn.vri();
+        else if (t === 'vri') this.bygging.vri();
+        else if (t === 'angre') this.bygging.angre();
         else if (t.startsWith('kast')) this.kast(KRUKKER[+t.slice(4) - 1]);
     }
     ropUt(n: number) {
@@ -512,8 +533,15 @@ export class Spill {
         for (const p of innhold) if (p) legg(s, p.t, p.n);
         this.hauger.push({ x, z, hule: this.hule?.h.fro ?? 0, innhold: s });
     }
+    /** Hammeren: bygg hvis du er hjemme, ellers vis veien hjem eller hva som mangler. */
+    byggeknapp() {
+        if (this.bygging.valgt) return this.bygging.slutt();
+        if (this.bygging.hjemme) return this.bygging.begynn();
+        this.samfunn.vilBygge();
+    }
     sla() {
         const j = this.jeg;
+        if (this.bygging.valgt) return;
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68)) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
@@ -774,6 +802,7 @@ export class Spill {
             lyd('fall', 0.5);
         }
         this.gaXp(h.ferdighet, h.xp);
+        gjor(this.sp, 'hentet');
     }
     /** Høyt nivå gir av og til en ekstra. */
     private bonus(niv: number) {
@@ -892,6 +921,7 @@ export class Spill {
         const l = Math.hypot(this.styring.gaa.x, this.styring.gaa.y);
         if (l > 0.1) j.r = j.vilR = this.retning().r;
         j.rull = 0.38;
+        gjor(this.sp, 'rullet');
         j.slag = -1;
         this.usaarbar = Math.max(this.usaarbar, 0.3);
         this.kamera.drag(5);
@@ -915,6 +945,7 @@ export class Spill {
         ta(this.sp.sekk, m);
         this.metthet += m === 'suppe' ? 45 : 25;
         lyd('spis');
+        this.jeg.spiser = 1;
         this.effekter.sprut(this.jeg.x, this.jeg.y + 1.5, this.jeg.z, 10, ['#ff9fb0', '#ff5d73'], {
             fart: 1.4,
             opp: 3,
@@ -1007,6 +1038,7 @@ export class Spill {
         this.fiender.tom();
         this.flyttTil(hjem?.x ?? v.x, hjem?.z ?? v.z, hjem?.r ?? Math.atan2(-v.x, -v.z));
         this.varm();
+        if (hjem?.y) this.jeg.y = hjem.y + 0.7;
         this.usaarbar = 2;
         this.tavle.sett({ slaatt: false });
         this.tavle.si(
@@ -1302,6 +1334,7 @@ export class Spill {
         this.stoffer.hendelser.length = 0;
         this.fiender.steg(dt);
         this.samfunn.steg(dt);
+        this.apning.steg(dt);
         this.funn.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) for (const b of this.beboere) this.styrBeboer(b, dt);
@@ -1318,6 +1351,7 @@ export class Spill {
         this.lyktene();
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
+        felles.jeg.value.set(j.x, j.y, j.z);
         this.sikte();
         this.finnBruk();
         this.stedene(dt);
@@ -1500,7 +1534,7 @@ export class Spill {
             else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
                 b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
         } else {
-            b = this.funn.bruk() ?? this.samfunn.bruk();
+            b = this.apning.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
             const s =
                 !b &&
                 [...this.by.soner, ...this.samfunn.soner].find(
@@ -1511,6 +1545,35 @@ export class Spill {
         b ??= this.nett?.tilbud() ?? null;
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
+        if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;
+        this.vinktid = this.naa;
+        this.tavle.sett({ slaar: this.slaarPaa() });
+        const v = vinket(this),
+            w = this.tavle.s.vink;
+        if (v?.tekst !== w?.tekst || v?.knapp !== w?.knapp) this.tavle.sett({ vink: v });
+    }
+    private vinktid = -9;
+    /** Det slagknappen vil treffe akkurat nå, til bildet på knappen. */
+    private slaarPaa() {
+        const j = this.jeg,
+            naer = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - j.x, p.z - j.z) < d;
+        if (this.fiender.liste.some((k) => k.t !== 'dod' && naer(k, 6))) return 'vaapen';
+        if (this.hule)
+            return this.hule.h.skatter.some(
+                (q) => q.slag !== 'kiste' && !this.hule!.tatt.has(q.id) && naer(q, 2.5)
+            )
+                ? 'hakke'
+                : 'vaapen';
+        let d = 2.7,
+            ut: 'vaapen' | 'oks' | 'hakke' | 'hand' = 'vaapen';
+        for (const t of this.natur.naert(j.x, j.z, 3)) {
+            const h = HENT[t.slag],
+                a = Math.hypot(t.x - j.x, t.z - j.z);
+            if (!h || a > d) continue;
+            d = a;
+            ut = h.redskap;
+        }
+        return ut;
     }
     private sonebruk(s: Sone): Bruk {
         if (s.slag === 'benk') {

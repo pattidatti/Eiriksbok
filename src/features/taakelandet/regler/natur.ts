@@ -21,6 +21,8 @@ export type Vekst =
     | 'gran'
     | 'dod'
     | 'taake'
+    /** Eldgamle, svære trær. De kan ikke hogges. */
+    | 'gammel'
     | 'busk'
     | 'stein'
     | 'kobber'
@@ -50,6 +52,7 @@ export const BREDDE: Record<Vekst, number> = {
     gran: 0.42,
     dod: 0.4,
     taake: 0.5,
+    gammel: 0.52,
     busk: 0,
     stein: 1.25,
     kobber: 1.15,
@@ -181,11 +184,11 @@ const tre = (navn: string, liv: number, n: number, xp: number): Henting => ({
     tilbake: 240,
 });
 export const HENT: Partial<Record<Vekst, Henting>> = {
-    lauv: tre('Eik', 4, 3, 14),
-    bjork: tre('Bjørk', 3, 2, 10),
-    gran: tre('Gran', 5, 4, 18),
-    dod: tre('Dødt tre', 3, 2, 12),
-    taake: tre('Tåketre', 7, 4, 30),
+    lauv: tre('Eik', 4, 4, 14),
+    bjork: tre('Bjørk', 3, 3, 10),
+    gran: tre('Gran', 5, 5, 18),
+    dod: tre('Dødt tre', 3, 3, 12),
+    taake: tre('Tåketre', 7, 6, 30),
     stein: {
         navn: 'Stein',
         redskap: 'hakke',

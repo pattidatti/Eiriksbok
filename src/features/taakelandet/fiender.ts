@@ -220,6 +220,12 @@ export class Fiender {
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         spre(this.liste);
     }
+    /** Holder noen på å slå mot deg akkurat nå? */
+    truer(x: number, z: number) {
+        return this.liste.some(
+            (k) => k.t === 'varsel' && Math.hypot(k.x - x, k.z - z) < ARTER[k.dyr].rekke + 1.6
+        );
+    }
     steg(dt: number) {
         const s = this.s,
             j = s.jeg,
