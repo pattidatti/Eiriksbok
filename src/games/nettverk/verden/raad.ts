@@ -67,6 +67,14 @@ function arbeidsfart(slag: Byggslag, trinn: number) {
 
 /** Alt som lønner seg nå, det beste først. */
 export function tiltak(g: Verden): Tiltak[] {
+    const biter = tiltakIBiter(g);
+    for (;;) {
+        const b = biter.next();
+        if (b.done) return b.value;
+    }
+}
+/** Det samme, men med en pause etter hver by, så spillet kan regne litt i hvert skjermbilde. */
+export function* tiltakIBiter(g: Verden): Generator<void, Tiltak[]> {
     const ut: Tiltak[] = [];
     const { med, lages, brukes, onskes, verd } = nettet(g);
     const vil = new Set(g.v.ambisjon ? ambisjon(g.v.ambisjon.id).varer : []);
@@ -105,6 +113,7 @@ export function tiltak(g: Verden): Tiltak[] {
     // Ett stort byggverk om gangen holder for de fleste. Ellers går alle pengene til murer og tårn
     const byggerAlt = g.byer.some((b) => g.iArbeid(b.id));
     for (const by of med) {
+        yield;
         const b = g.s.byer[by];
         if (g.klar(by)) ut.push({ slag: 'voks', by, pris: g.vokspris(by), verdi: 4 + b.nivaa });
         for (const verk of VERKSLAG) {
@@ -177,6 +186,7 @@ export function tiltak(g: Verden): Tiltak[] {
     // En ny by ut av nettet: den billigste veien inn
     for (const b of g.byer) {
         if (med.has(b.id)) continue;
+        yield;
         const veier = [...med]
             .flatMap((a) => g.veivalg(a, b.id).map((v) => ({ a, ...v })))
             .sort((x, y) => x.pris - y.pris);
@@ -204,12 +214,14 @@ export function tiltak(g: Verden): Tiltak[] {
         }
         const beste: { a: string; b: string; n: number }[] = [];
         for (const a of med) {
+            yield;
             const hopp = new Map([[a, 0]]);
             for (const [x, n] of hopp)
                 for (const y of naboer.get(x)!) if (!hopp.has(y)) hopp.set(y, n + 1);
             for (const [b, n] of hopp) if (a < b && n >= 5) beste.push({ a, b, n });
         }
         for (const { a, b, n } of beste) {
+            yield;
             const [v] = g.veivalg(a, b);
             if (!v || v.lengde > 1300) continue;
             const verdi = (n * 60 * (1 - v.lengde / 2200)) / v.pris;
@@ -220,6 +232,7 @@ export function tiltak(g: Verden): Tiltak[] {
     if (g.v.ambisjon?.id === 'veibyggeren')
         for (const a of med)
             for (const b of med) {
+                if (a < b) yield;
                 const [v] = a < b ? g.veivalg(a, b) : [];
                 if (v && v.lengde < 700)
                     ut.push({
@@ -269,13 +282,13 @@ export function utfor(g: Verden, t: Tiltak): boolean {
 
 export type Raadet = { tekst: string; ved?: string[] };
 /** Et råd i klartekst. Det beste eleven har råd til nå, eller det som er verdt å spare til. */
-export function raad(g: Verden): Raadet {
+export function raad(g: Verden, alle?: Tiltak[]): Raadet {
     if (!g.fri) {
         const r = DELER[0].hint(g);
         return typeof r === 'string' ? { tekst: r } : { tekst: r[0], ved: r.slice(1) as string[] };
     }
     const navn = (by: string) => g.kart.by(by).navn;
-    const alle = tiltak(g);
+    alle ??= tiltak(g);
     const n = g.ambisjonNaa;
     const beste = alle.find((t) => t.pris <= g.s.mark && t.verdi > 0.35) ?? alle[0];
     if (!beste) return { tekst: n ? n.a.raad : 'Se deg om i byene. Kanskje noen trenger noe?' };

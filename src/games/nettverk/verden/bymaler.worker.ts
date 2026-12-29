@@ -1,7 +1,7 @@
 // Maletråden: her males storbyene, så spillet aldri stopper opp mens det skjer.
 // Den husker byen den sist malte. Når et hus kommer eller går, sender den bare flekken der det står.
 import { malFlekk } from '../sildTegn';
-import type { Byord, Bysvar, Flekk } from './bymaler';
+import type { Byord, Bysvar, Flekk, Nytt } from './bymaler';
 import { Bybilde } from './storbyTegn';
 
 const ut = self as unknown as {
@@ -16,7 +16,7 @@ let gaar = false;
 
 const nyBy = ({ id, px, utseende }: Byord) => new Bybilde(id, px, utseende, (kant ??= malFlekk()));
 
-async function ferdig(nr: number, b: Bybilde) {
+async function ferdig(nr: number, b: Bybilde, nye: Nytt[] = []) {
     const [l, vinter, utenom] = await Promise.all(
         [b.l, b.vinter, b.utenom].map((x) => createImageBitmap(x))
     );
@@ -26,7 +26,7 @@ async function ferdig(nr: number, b: Bybilde) {
             nr,
             hele: { l, vinter, utenom, hus, dyr },
             flekker: [],
-            nye: [],
+            nye,
             antall,
             stein,
             tomter,
@@ -52,6 +52,7 @@ function mal() {
 async function voks(ord: Byord, b: Bybilde) {
     const steder: [number, number, number, number][] = [];
     const nye = b.voks(ord.utseende, ord.voks!, steder) ?? [];
+    if (ord.hele) return ferdig(ord.nr, b, nye);
     const flekker: Flekk[] = await Promise.all(
         steder.map(async (r) => {
             const { x0, y0 } = b.u;

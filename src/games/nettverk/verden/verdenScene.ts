@@ -1,6 +1,7 @@
 // Tegner den åpne verdenen. Alt som er felles med reisen, står i sildScene.ts. Her er bare det nye:
 // tåka over det eleven ikke har funnet, skip som leter etter nye byer, og handelsårene når hele Europa vises.
 import { Ferdigkart, hentKartbilde } from '../ferdigkart';
+import type { Kartmaler } from '../kartmaler';
 import { funnPaa } from '../funn';
 import { tegnLapp, tegnSkip } from '../hansaTegn';
 import { erSmal, erStaaende } from '../klasser';
@@ -24,7 +25,7 @@ import {
     region,
     REGIONER,
 } from './faktor';
-import { type Raadet, raad } from './raad';
+import { type Raadet, raad, tiltakIBiter } from './raad';
 import {
     avtale,
     avtalepris,
@@ -85,7 +86,9 @@ export class VerdenScene extends StorbyScene {
     /** Når kortet med de tre ambisjonene kommer. Først får eleven se festen på kartet. */
     private velgFra = 0;
     private raadet: Raadet = { tekst: '' };
-    private raadetTid = 0;
+    /** Det første rådet venter litt, så spillet åpner uten å hakke. */
+    private raadetTid = 0.8;
+    private raadbiter: ReturnType<typeof tiltakIBiter> | null = null;
     /** Rådene eleven alt har fått hånda med på. */
     private pekt = new Map<string, number>();
 
@@ -101,7 +104,11 @@ export class VerdenScene extends StorbyScene {
             if (!t && nytt.hopp) g.hopp();
             return g;
         });
-        this.ferdig = new Ferdigkart(() => this.tegnOm());
+        this.ferdig = new Ferdigkart(() => {
+            // Har karttråden svart, trengs ikke det grove kartet
+            if (!this.maler?.svar) this.tegnOm();
+        });
+        this.maler?.send({ slag: 'snoe', bilde: null, felt: this.vinterflate });
         this.alleSteder = this.steder;
         this.nyeSteder();
     }
@@ -109,7 +116,7 @@ export class VerdenScene extends StorbyScene {
     protected override nyVinter() {
         void hentKartbilde('vinter').then((b) => {
             this.vinterlag = b;
-            this.tegnOm();
+            if (!this.maler?.svar) this.tegnOm();
         });
         return null;
     }
@@ -257,17 +264,34 @@ export class VerdenScene extends StorbyScene {
         const { byer, rykter, s } = this.spill;
         return `${byer.length}|${rykter.length}|${s.ruter.length}|${letter ? this.ur : 0}|${tett > 0}`;
     }
-    protected override lagNokkel() {
-        return `${super.lagNokkel()}|${this.taakenokkel}`;
+    protected override bunntekst() {
+        const { snoe, nokkel } = super.bunntekst();
+        return { snoe, taake: this.taaketetthet, nokkel: `${nokkel}|${this.taakenokkel}` };
     }
-    protected override tegnTaake() {
+    /** Maler tåka på nytt hvis noe er endret. */
+    private friskTaake() {
+        const k = this.taakenokkel;
+        if (this.taakeK === k) return;
+        this.taakeK = k;
+        this.malTaake();
+    }
+    protected override foerBestilling(m: Kartmaler) {
+        if (!this.taaketetthet || this.sendtTaake === this.taakenokkel) return;
+        this.friskTaake();
+        this.sendtTaake = this.taakeK;
+        const [x, y, x1, y1] = FELT;
+        const { width, height } = this.taake!;
+        const l = new OffscreenCanvas(width, height);
+        l.getContext('2d')!.drawImage(this.taake!, 0, 0);
+        const felt = { x, y, b: x1 - x, h: y1 - y };
+        m.send({ slag: 'taake', bilde: l.transferToImageBitmap(), felt });
+    }
+    private sendtTaake = '';
+    protected override tegnBunn() {
+        super.tegnBunn();
         const tett = this.taaketetthet;
         if (this.flekk >= 1 || !tett) return;
-        const k = this.taakenokkel;
-        if (this.taakeK !== k) {
-            this.taakeK = k;
-            this.malTaake();
-        }
+        this.friskTaake();
         const c = this.c;
         c.save();
         c.globalAlpha *= tett;
@@ -541,8 +565,18 @@ export class VerdenScene extends StorbyScene {
     protected override get raad() {
         if (!this.spill.fri) return super.raad;
         if (this.ur >= this.raadetTid) {
-            this.raadetTid = this.ur + 2.5;
-            this.raadet = raad(this.spill);
+            // Å finne det beste rådet tar tid i en stor verden, så det regnes ut litt i hvert bilde
+            const g = this.spill;
+            this.raadbiter ??= tiltakIBiter(g);
+            const fra = performance.now();
+            while (performance.now() - fra < 2) {
+                const b = this.raadbiter.next();
+                if (!b.done) continue;
+                this.raadet = raad(g, b.value);
+                this.raadetTid = this.ur + 2.5;
+                this.raadbiter = null;
+                break;
+            }
         }
         const { tekst, ved } = this.raadet;
         return { tekst, by: ved?.[0], til: ved?.[1] };
