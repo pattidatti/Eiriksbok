@@ -176,7 +176,14 @@ export const gele = (o: Geleform, ut: Deler) => {
                     lav[1] + (j + y / n) * h,
                     lav[2] + (l + z / n) * h
                 );
-                R.push(c);
+                // Huden kan gå gjennom en rute der det ene hjørnet er for langt unna alle klumpene. Da hører
+                // den ikke til noe bein, og trekanten strekkes helt ned til føttene. Bruk det nærmeste hjørnet.
+                let naer = c;
+                for (let q = 1; !sEn[c] && q < 8; q++) {
+                    const v = c + (q & 1) + ((q >> 1) & 1) * sy + (q >> 2) * nx;
+                    if (sEn[v] > sEn[naer]) naer = v;
+                }
+                R.push(naer);
                 // Normalen er retningen ut av formen.
                 let [gx, gy, gz] = [0, 0, 0];
                 for (let a = 0; a < 2; a++)
