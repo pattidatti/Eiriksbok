@@ -217,6 +217,8 @@ export const felles = {
     natt: { value: 0 },
     /** Fra kameraet til eleven. Det som står imellom, løses opp. */
     jegSyn: { value: new T.Vector3(0, -1, 0) },
+    /** 1 når eleven er inne i et hus. Da skjules møblene i etasjen over. */
+    inne: { value: 0 },
     /** Der eleven står. Gresset bøyer seg unna. */
     jeg: { value: new T.Vector3(0, -99, 0) },
     /** Retningen mot sola, og fargen på disen rundt den. */
@@ -325,7 +327,7 @@ vec4 host(vec2 p) {
 `;
 const PRIKK = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))';
 
-type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'lov';
+type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
  * «lov» er bladklynger: små flater som alltid vender mot kameraet, med lys som om krona var en kule.
@@ -419,17 +421,20 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
             );
         }
         // Det som kommer mellom kameraet og eleven, løses opp.
-        if (slag === 'vegg' || levende) {
+        if (slag === 'vegg' || slag === 'mobel' || levende) {
             s.uniforms.jegSyn = felles.jegSyn;
+            s.uniforms.inneU = felles.inne;
             s.fragmentShader =
-                'uniform vec3 jegSyn;\n' +
+                'uniform vec3 jegSyn; uniform float inneU;\n' +
                 s.fragmentShader.replace(
                     '#include <clipping_planes_fragment>',
                     `#include <clipping_planes_fragment>
  float langs = dot(vSyn, jegSyn) / dot(jegSyn, jegSyn);
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
  float prikk = ${PRIKK};
+ ${levende ? '' : '// Golvet du står på, blir liggende.\n if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;'}
  if (ved < 4.2 && prikk > smoothstep(${levende ? '.9, 2.1' : '2.2, 4.2'}, ved)) discard;
+ ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
  ${levende ? 'float naert = length(vSyn); if (naert < 3.4 && prikk > smoothstep(1.4, 3.4, naert)) discard;' : ''}`
                 );
         }

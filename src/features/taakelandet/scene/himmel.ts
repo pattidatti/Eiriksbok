@@ -63,6 +63,9 @@ export class Himmel {
     readonly dis = new T.FogExp2('#c3d5f2', 0.00023);
     /** Klokka i timer. */
     klokke = 9;
+    /** Er du under et tak i et hus som noen har bygd? */
+    iHus = false;
+    private inne = 0;
     /** 1 når du er i ei hule. Da styrer hula lyset. */
     under = 0;
     private kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
@@ -279,6 +282,14 @@ export class Himmel {
         farge(a.opp, b.opp, t, this.fyll.color);
         farge(a.ned, b.ned, t, this.fyll.groundColor);
         this.fyll.intensity = bland(a.fyll, b.fyll, t) * luft.lys;
+        // Inne i et hus kommer lyset varmt fra veggene, ikke grønt fra gresset.
+        this.inne += (Number(this.iHus) - this.inne) * Math.min(1, dt * 3);
+        felles.inne.value = this.iHus ? 1 : 0;
+        if (this.inne > 0.01) {
+            this.fyll.color.lerp(A.set('#ffe9cc'), this.inne * 0.6);
+            this.fyll.groundColor.lerp(A.set('#d8965c'), this.inne * 0.8);
+            this.fyll.intensity += this.inne * (0.7 - 0.45 * felles.natt.value);
+        }
         farge(a.topp, b.topp, t, this.topp);
         farge(a.dis, b.dis, t, this.horisont);
         farge(a.varm, b.varm, t, this.varm);

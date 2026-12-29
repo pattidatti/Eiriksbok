@@ -114,6 +114,10 @@ export class Samfunn {
         if (!s.nett) this.samlet += (dt / DOGN) * TEMPO;
         if (s.hule) return this.gaaFram();
         const j = s.jeg;
+        s.himmel.iHus =
+            this.teiger.naere.some(
+                (t) => Math.max(Math.abs(t.x - j.x), Math.abs(t.z - j.z)) < 18
+            ) && (s.hoyder.stotte(j.x, j.z, j.y + 24) ?? -99) > j.y + 2.3;
         this.steder.liv.steg(dt, j, s.himmel.klokke);
         this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
         this.leirvakt();

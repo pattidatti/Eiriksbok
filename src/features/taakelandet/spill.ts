@@ -1564,7 +1564,7 @@ export class Spill {
         return l.some((p) => Math.hypot(p.x - this.jeg.x, p.z - this.jeg.z) < 6);
     }
     private lyktene() {
-        const n = this.himmel.under ? 1 : felles.natt.value,
+        const n = this.himmel.under ? 1 : Math.max(felles.natt.value, this.himmel.iHus ? 0.7 : 0),
             c = this.jeg,
             alle = this.hule
                 ? this.hule.scene.fakler.map((p) => ({ p, k: 1 }))
@@ -1691,7 +1691,11 @@ export class Spill {
             const s =
                 !b &&
                 [...this.by.soner, ...this.samfunn.soner].find(
-                    (q) => q.slag !== 'teig' && ved(q.x, q.z, q.r)
+                    (q) =>
+                        q.slag !== 'teig' &&
+                        ved(q.x, q.z, q.r) &&
+                        // Gryta i første etasje nås ikke fra loftet.
+                        !('y' in q && Math.abs((q.y as number) - j.y) > 2.6)
                 );
             if (s) b = this.sonebruk(s);
         }
