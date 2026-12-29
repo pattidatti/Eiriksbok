@@ -225,7 +225,7 @@ export class Bygging {
             this.kloss = p && finnPlass(t, l, v, p, r);
             const k = this.kloss,
                 langt = (this.forLangt = !!k && this.langtUnna(plass(t, k)));
-            if (laast) this.grunn = `Du må være nivå ${laast} i Snekre`;
+            if (laast) this.grunn = `Du lærer det på nivå ${laast} i Snekre`;
             else if (!this.raad(v)) this.grunn = this.mangler(v);
             else if (!k)
                 this.grunn =
@@ -259,7 +259,7 @@ export class Bygging {
                 this.ting = b;
             }
             const b = this.ting;
-            if (laast) this.grunn = `Du må være nivå ${laast} i Snekre`;
+            if (laast) this.grunn = `Du lærer det på nivå ${laast} i Snekre`;
             else if (!this.raad(v)) this.grunn = this.mangler(v);
             else if (!b) this.grunn = 'Pek nærmere.';
             else if (this.langtUnna(b)) this.grunn = 'Gå litt nærmere.';

@@ -104,7 +104,8 @@ export const mottaket: Scene = {
             sier = 0,
             sist = 1e9,
             staar = 0,
-            ropt = 0;
+            ropt = 0,
+            hentet = 0;
         const bytt = (n: Fase) => {
                 fase = n;
                 t = sier = 0;
@@ -196,7 +197,14 @@ export const mottaket: Scene = {
                         r.staa(f, dt, s.jeg);
                         f.gjor = 'vinke';
                         if ((rop -= dt) > 0) return false;
+                        // Vil du noe annet først, maser hun ikke. Hun blir der hun er til du kommer.
+                        if (hentet >= 2) {
+                            r.si(f, 'Kom når du vil. Jeg venter her!', 2.6);
+                            rop = 14;
+                            return false;
+                        }
                         if (ropt >= 2 && d < 60) {
+                            hentet++;
                             finn([s.jeg.x, s.jeg.z]);
                             bytt('hent');
                             return false;
@@ -257,16 +265,10 @@ export const mottaket: Scene = {
                 if (sier === 1 && t > 1.8) {
                     sier = 2;
                     gjor(s.sp, 'mottatt');
-                    const mangler = Math.max(0, 3 - antall(s.sp.sekk, 'barre'));
-                    if (mangler) {
-                        s.slippTing('barre', mangler, f.x, f.y + 1.2, f.z);
-                        // En gave skal synes. Den lille linja i kanten er lett å gå glipp av.
-                        s.tavle.nyttSted(
-                            mangler > 1 ? `${mangler} kobberbarrer` : 'En kobberbarre',
-                            'En gave fra Embla',
-                            'barre'
-                        );
-                    }
+                    // Har du barrer fra før, får du likevel disse. Sier hun at du får noe, så får du det,
+                    // og det skal synes. Den lille linja i kanten er lett å gå glipp av.
+                    s.slippTing('barre', 3, f.x, f.y + 1.2, f.z);
+                    s.tavle.nyttSted('Tre kobberbarrer', 'En gave fra Embla', 'barre');
                     if (!antall(s.sp.sekk, 'tre')) s.slippTing('tre', 2, f.x, f.y + 1.2, f.z);
                     lyd('skatt', 0.6);
                 }

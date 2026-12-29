@@ -119,6 +119,12 @@
     font-weight: 900;
     white-space: nowrap;
 }
+/* Over slagknappen ligger hoppknappen. Teksten får plass nederst i ringen i stedet. */
+.taake-trykk.stor span {
+    right: 50%;
+    bottom: 1px;
+    translate: 50% 0;
+}
 @keyframes taake-ring {
     from {
         opacity: 1;
@@ -254,7 +260,8 @@
         width: calc(100% - 1.4em);
     }
     .taake-niva:not(.nytt) {
-        width: auto;
+        width: max-content;
+        max-width: calc(100% - 1.4em);
     }
     .taake-niva .taake-ferdbilde,
     .taake-niva:not(.nytt) .taake-ferdbilde {

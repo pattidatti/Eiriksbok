@@ -1149,7 +1149,7 @@ export class Spill {
             this.tavle.si(
                 u.hakke < (h.trinn ?? 0)
                     ? `${h.navn} er for hard. Du trenger ${UTSTYRNAVN('hakke', h.trinn!).toLowerCase()}.`
-                    : `${h.navn}: Du må være nivå ${h.niva} i ${FERDIGHET[h.ferdighet]}. Nå er du nivå ${niv}.`,
+                    : `${h.navn} klarer du på nivå ${h.niva} i ${FERDIGHET[h.ferdighet]}. Nå er du på nivå ${niv}.`,
                 'varsel'
             );
             this.natur.ryst(t);

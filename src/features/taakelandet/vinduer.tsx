@@ -84,7 +84,7 @@ export const Oppskriftrad = ({
                 </strong>
                 {laast ? (
                     <span>
-                        Du må være nivå {op.niva} i {FERDIGHET[op.ferdighet]}. Nå er du nivå {n}.
+                        Du lærer det på nivå {op.niva} i {FERDIGHET[op.ferdighet]}.
                     </span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
