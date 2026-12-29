@@ -3,7 +3,7 @@
     python scripts/spill-lyd/taakelandet_lyder.py mg.sf2 [effekter, miljo eller navnet på en løkke ...]
 
 Lyder som kommer ofte, finnes i flere utgaver (hugg1, hugg2 ...), og spillet bytter mellom dem.
-Effektene ligger etter hverandre i to filer: «naer» trengs med en gang, «resten» hentes når det blir ro.
+Effektene ligger etter hverandre i tre filer: «naer» trengs med en gang, «resten» hentes når det blir ro, og «vaer» når det tordner.
 Alt med toner går i G og følger temaet (g, g-a-d), så det passer oppå musikken.
 """
 import json
@@ -102,7 +102,8 @@ FEM = 'G4 A4 B4 D5 E5 G5 A5 B5 D6 E6 G6'.split()
 
 
 def hugg(f):
-    return rom(lag(.42, (0, dump(170, 80, 22), .9), (0, ved(f), .8), (0, stoyslag(.05, 900, 5200, 130, .0004), .55), (.004, stoyslag(.12, 300, 1500, 45), .35), (.03, biter(.3, 9, 1500, 7000), .1)))
+    # Tyngden ligger i treverket (300-1500 Hz), ikke i bassen, så hugget når fram også på en telefon
+    return rom(lag(.42, (0, dump(210, 120, 30), .5), (0, ved(f), 1), (0, stoyslag(.05, 700, 3600, 130, .0004), .5), (.004, stoyslag(.12, 300, 1500, 45), .45), (.03, biter(.3, 9, 1500, 7000), .1)))
 
 
 def stein(f):
@@ -155,19 +156,19 @@ def fugl(slag):
         y = y[:max(0, len(ut) - i)]
         ut[i:i + len(y)] += y * g
     if slag == 0:  # to lyse og en lang nedover
-        b = u(3300, 3700)
+        b = u(2600, 2950)
         for i in range(3):
             pip(i * .16, b, b * 1.12, .1, .8)
         pip(.52, b * 1.25, b * .82, .34, 1)
     elif slag == 1:  # meisen: ti-ta ti-ta
-        b = u(3900, 4300)
+        b = u(3050, 3350)
         for i in range(4):
             pip(i * .27, b, b, .11, 1)
             pip(i * .27 + .125, b * .78, b * .78, .12, .85)
     elif slag == 2:  # trille
-        b = u(2900, 3300)
+        b = u(2300, 2600)
         pip(0, b, b * 1.05, .16, .7)
-        pip(.2, b * 1.18, b * 1.18, .6, .9, 0, 380)
+        pip(.2, b * 1.18, b * 1.18, .6, .9, 0, 260)
         pip(.86, b * 1.3, b * .95, .16, .8)
     else:  # svarttrosten: rolig og fløytende
         for a, f, d in ((0, 1900, .2), (.24, 2300, .16), (.44, 2050, .3), (.82, 2700, .1), (.95, 2450, .22)):
@@ -193,9 +194,17 @@ def drypp(f):
     return rom(lag(1.5, (0, stoyslag(.01, 2500, 8000, 400, .0003), .2), (.006, y, 1)), 1.4, .9, 5000)
 
 
+def torden(d, naer):
+    """Langt borte: et mykt brak, og så rulling mellom fjellene. Litt mellomtone, så den ikke forsvinner på små høyttalere."""
+    q = tid(d)
+    rull = np.interp(q, np.linspace(0, d, 24), np.concatenate([[0], u(.25, 1, 22) * np.linspace(1, .15, 22), [0]]))
+    rull *= np.minimum(1, q / .9) ** 1.5
+    return stoyslag(d, 60, 260, 0, .2) * rull + stoyslag(d, 260, 950, 0, .3) * rull ** 1.6 * naer
+
+
 def bygg(tone):
     f = 440 * 2 ** ((V.T(tone)[0] - 69) / 12)
-    return rom(lag(.5, (0, dump(190, 90, 30), .6), (0, klang([(f, 1, 20), (f * 2.76, .4, 42), (f * 5.4, .16, 80)], .4), .75), (0, stoyslag(.04, 500, 2600, 110), .35), (.085, klang([(f * 1.5, 1, 30), (f * 4.1, .3, 60)], .25), .22), (.05, biter(.3, 8, 900, 4000), .07)), .25, .14)
+    return rom(lag(.5, (0, dump(200, 110, 34), .35), (0, klang([(f, 1, 20), (f * 2, .35, 30), (f * 2.76, .5, 42), (f * 5.4, .14, 80)], .4), .8), (0, stoyslag(.04, 500, 2600, 110), .35), (.085, klang([(f * 1.5, 1, 30), (f * 4.1, .3, 60)], .25), .22), (.05, biter(.3, 8, 900, 4000), .07)), .25, .14)
 
 
 def treff(f):
@@ -209,15 +218,15 @@ def naer():
     def flere(navn, *x):
         for i, y in enumerate(x):
             e[f'{navn}{i + 1}'] = y
-    flere('hugg', *[hugg(f) for f in (196, 226, 178, 248)])
+    flere('hugg', *[hugg(f) for f in (294, 330, 268, 356)])
     flere('knak', *[rom(lag(.6, (0, knirk(.42, a, b, (20, 60)), .5), *[(u(.05, .4), stoyslag(.05, 900, 5000, 120, .0004), u(.3, 1)) for _ in range(5)], (.4, ved(a * .6), .4))) for a, b in ((420, 620), (360, 540), (480, 700))])
     # Treet treffer bakken: kvister knekker, stammen slår, og lauvet raser ferdig
-    flere('tre', *[rom(lag(1.7, (0, stoyslag(.12, 700, 4500, 34, .004), .5), (0, biter(.3, 16, 800, 4500, form=.8), .4), (.05, dump(125, 40, 6.5, 1.1), 1.25), (.05, stoyslag(.6, 80, 900, 10, .002), .9), (.07, ved(f, .4, .7), .6), (.2, ved(f * 1.3, .3), .25), (.08, biter(1.5, 80, 1300, 6500, (.004, .022), form=1.7), .32), (.06, sus(1.5, 900, 5000, .06), .22)), .7, .22) for f in (95, 112, 84)])
+    flere('tre', *[rom(lag(1.7, (0, stoyslag(.12, 700, 4500, 34, .004), .5), (0, biter(.3, 16, 800, 4500, form=.8), .4), (.05, dump(130, 52, 7.5, 1.1), .8), (.05, stoyslag(.6, 160, 1300, 10, .002), 1), (.07, ved(f, .4, .7), .6), (.2, ved(f * 1.3, .3), .25), (.08, biter(1.5, 80, 1300, 6500, (.004, .022), form=1.7), .32), (.06, sus(1.5, 900, 5000, .06), .22)), .7, .22) for f in (95, 112, 84)])
     flere('fall', *[lag(.8, (0, dump(110, 48, 12, .6), 1), (0, stoyslag(.4, 90, 800, 13, .002), .8), (.03, biter(.6, 20, 700, 4200, (.004, .018)), .22)) for _ in range(3)])
     flere('stein', *[stein(f) for f in (1650, 1480, 1840, 1570)])
     flere('steg_gress', *[steg_gress() for _ in range(5)])
     flere('steg_stein', *[steg_stein(f) for f in (150, 172, 138, 160)])
-    flere('steg_tre', *[steg_tre(f) for f in (165, 188, 150, 176)])
+    flere('steg_tre', *[steg_tre(f) for f in (285, 320, 262, 300)])
     flere('bygg', *[bygg(t) for t in ('G4', 'A4', 'B4', 'D5')])
     flere('hopp', *[lag(.36, (0, stoyslag(.1, 150, 900, 40, .004), .5), (.0, sus(.3, 500, 2600, .3), .32), (0, biter(.12, 8, 900, 4200), .16)) for _ in range(3)])
     flere('lande', *[lag(.4, (0, dump(125, 62, 26), .9), (0, stoyslag(.16, 150, 1100, 32, .002), .6), (.02, biter(.3, 14, 800, 4500, (.004, .016)), .22)) for _ in range(3)])
@@ -228,14 +237,16 @@ def naer():
     flere('sving', *[lag(.34, (0, sus(d, lo, hi, .55), 1)) for d, lo, hi in ((.26, 500, 2600), (.24, 600, 3100), (.28, 430, 2300), (.25, 700, 3500))])
     flere('skvulp', plask(.9, .8), plask(.75, .5), plask(1.0, 1.0), plask(.6, .4))
     flere('klikk', lag(.12, (0, klang([(1180, 1, 70), (2380, .4, 110)], .1), .5)), lag(.12, (0, klang([(1320, 1, 70), (2700, .4, 110)], .1), .5)))
-    e['nei'] = lag(.45, (0, ved(196, .25, 1), .8), (.12, ved(165, .3, 1), .9))
+    e['nei'] = lag(.45, (0, ved(392, .25, .8), .8), (.12, ved(330, .3, .8), .9))
     # Kista: rister, låsen ryker, lokket går opp. Spillet slår til med fanfaren når lokket er oppe (0,75 s)
     gnist = spill(.05, 1.9, lambda s: [s.n(6 + i, 6, 'klang', x, 40 + 4 * i) for i, x in enumerate('D5 E5 G5 A5 B5 D6 E6 G6'.split())])
-    flere('kiste', *[rom(lag(1.9, *[(i * .085 + u(0, .02), ved(u(150, 210), .15, 1.6), .25 + i * .07) for i in range(8)], (.68, stoyslag(.03, 1800, 8000, 160), .8), (.68, klang([(2300, 1, 40), (3650, .6, 55)], .2), .3), (.7, knirk(.42, a, a * 1.7, (24, 70)), .55), (1.14, ved(130, .3), .6), (0, norm(gnist), .22))) for a in (300, 340)])
+    flere('kiste', *[rom(lag(1.9, *[(i * .085 + u(0, .02), ved(u(290, 400), .15, 1.6), .25 + i * .07) for i in range(8)], (.68, stoyslag(.03, 1200, 6000, 160), .55), (.68, klang([(1650, 1, 45), (2700, .4, 60)], .2), .2), (.7, knirk(.42, a, a * 1.7, (24, 70)), .55), (1.14, ved(250, .3), .55), (0, norm(gnist), .22))) for a in (300, 340)])
     f = {}
     # Ringene klatrer oppover femtoneskalaen. Spillet låner den nærmeste tonen
     for i in (0, 2, 4, 6, 8):
-        f[f'ring{i}'] = norm(spill(.1, 1.5, lambda s, i=i: (s.n(0, 9, 'harpe', FEM[i], 80), s.n(0, 9, 'klang', FEM[i], 60), s.n(.6, 8, 'harpe', FEM[min(10, i + 2)], 56)))) + .16 * np.pad(sus(.5, 700, 3800, .25), (0, int(1.0 * SR)))[:int(1.5 * SR)]
+        f[f'ring{i}'] = norm(spill(.1, 1.5, lambda s, i=i: (s.n(0, 9, 'harpe', FEM[i], 80), s.n(0, 9, 'klang', FEM[i], 60 - 3 * i), s.n(.6, 8, 'harpe', FEM[min(10, i + 2)], 56)))) + .16 * np.pad(sus(.5, 700, 3800, .25), (0, int(1.0 * SR)))[:int(1.5 * SR)]
+        if i > 2:  # de høyeste skal klinge rundt, ikke stikke i ørene på en liten høyttaler
+            f[f'ring{i}'] = V.filt(f[f'ring{i}'][:, None], 100, 2200, 1)[:, 0]
         f[f'plukk{i}'] = norm(spill(.1, .8, lambda s, i=i: (s.n(0, 5, 'kalimba', FEM[i], 96), s.n(0, 3, 'pizz', FEM[i], 60)), 1.0)) + .3 * np.pad(biter(.1, 6, 900, 4500), (0, int(.7 * SR)))[:int(.8 * SR)]
     f['fro'] = spill(.1, 2.3, lambda s: ([s.n(i, 9, 'celesta', x, 66 + 4 * i) for i, x in enumerate('D5 E5 A5 D6'.split())], [s.n(i + .5, 9, 'klang', x, 44) for i, x in enumerate('A5 D6 E6 A6'.split())], s.n(3, 10, 'oh', 'D4 A4', 40)))
     f['niva'] = spill(.125, 2.7, lambda s: ([s.n(i, 8, 'harpe', x, 84) for i, x in enumerate('G4 A4 D5 G5'.split())], [s.n(i, 8, 'klang', x, 56) for i, x in enumerate('G5 A5 D6 G6'.split())], s.n(3, 8, 'horn', 'G3 D4 B4', 66), s.n(3, 8, 'stryk', 'G3 D4 B4', 58), s.n(3, 6, 'pizz', 'G2', 84)))
@@ -273,11 +284,15 @@ def resten():
     flere('ugle', ugle(392), ugle(349))
     f = {}
     f['tap'] = spill(.26, 3.2, lambda s: (s.mel(0, 'cello', 'D4:1.5 C4:.5 Bb3:1 A3:1 G3:5', 84, bind=1.08), s.n(4, 6, 'stryk', 'G3 Bb3 D4', 50), s.n(4, 4, 'pauke', 'G2', 60)))
+    # Den åpnede kista: først det vanlige spranget, og så det store rett etterpå
+    f['skatt'] = norm(spill(.14, 3.0, lambda s: (s.mel(0, 'horn', 'G3:1.5 G3:.5 A3:1 D4:3 A3:1 G4:8', 78), s.mel(0, 'floyte', 'G4:1.5 G4:.5 A4:1 D5:3 A4:1 G5:8', 84), s.mel(0, 'hakkebrett', 'G4:1.5 G4:.5 A4:1 D5:3 A4:1 G5:8', 92, 0, 1.6),
+                                                s.n(3, 3.5, 'stryk', 'G3 D4 B4', 60), s.n(7, 8, 'stryk', 'G3 D4 B4', 72), s.n(3, 3, 'pizz', 'G2', 96), s.n(7, 3, 'pizz', 'G2 D3', 104), s.n(3, 5, 'tamburin', [54], 70), s.n(7, 5, 'tamburin', [54], 88),
+                                                [s.n(7 + i * .45, 8, 'harpe', x, 82) for i, x in enumerate('G3 D4 G4 B4 D5 G5 B5'.split())], [s.n(7.5 + i * .6, 6, 'klang', x, 44) for i, x in enumerate('D5 G5 B5 D6'.split())]))) + np.pad(lag(1.4, *[(.98 + i * .05 + u(0, .02), V.mynt(u(1700, 2300)), u(.05, .12)) for i in range(7)]), (0, int(1.6 * SR)))
     f['lur'] = spill(.3, 3.6, lambda s: (s.mel(0, 'horn', 'G3:2 D4:6', 92), s.mel(0, 'trombone', 'G2:2 G3:6', 60)), 2.8)
     return e, f
 
 
-def skriv_effekter(e, f, fil, kbit=48):
+def skriv_effekter(e, f, fil, kbit=48, rate=32000):
     """Alle effektene etter hverandre i én fil, og en plan som sier hvor hver av dem ligger."""
     plan, b, t = {}, [np.zeros(int(.1 * SR))], .1
     for navn, x in [*e.items(), *f.items()]:
@@ -294,7 +309,7 @@ def skriv_effekter(e, f, fil, kbit=48):
         b += [x, pause]
         t += (len(x) + len(pause)) / SR
     x = np.concatenate(b)
-    skriv(UT / f'{fil}.mp3', x[:, None], kbit, 32000)
+    skriv(UT / f'{fil}.mp3', x[:, None], kbit, rate)
     print(f'{fil:8} {len(plan)} lyder, {t:.1f} s, {(UT / (fil + ".mp3")).stat().st_size // 1024} kB, topp {20 * np.log10(np.abs(x).max()):.1f} dB')
     return plan
 
@@ -304,7 +319,7 @@ def skriv_effekter(e, f, fil, kbit=48):
 def lokke(navn):
     n = int(RUNDE * SR)
     t = np.arange(n) / SR
-    r = np.random.default_rng(dict(vind=1, fart=2, bekk=3, foss=4, hav=5, natt=6, by=7, ild=8, hule=9)[navn])
+    r = np.random.default_rng(dict(vind=1, fart=2, bekk=3, foss=4, hav=5, natt=6, by=7, ild=8, hule=9, regn=10, tak=11)[navn])
     x = np.zeros(n)
 
     def legg(a, y, g):
@@ -355,6 +370,15 @@ def lokke(navn):
         for _ in range(210):
             q = tid(.03)
             legg(r.uniform(0, RUNDE), r.standard_normal(len(q)) * np.exp(-q * r.uniform(150, 600)), r.uniform(.03, .32) ** 1.3)
+    elif navn == 'regn':  # et mykt teppe, og dråper som treffer lauv og jord
+        x += stoy(r, n, 350, 1800) * bolge(r, t, (2, 3, 5), .35) * .2 + stoy(r, n, 1500, 6500) * bolge(r, t, (3, 5, 8), .3) * .1
+        for _ in range(1500):
+            q = tid(.02)
+            legg(r.uniform(0, RUNDE), np.sin(2 * np.pi * np.exp(r.uniform(np.log(500), np.log(2600))) * q) * np.exp(-q * r.uniform(180, 420)) + r.standard_normal(len(q)) * np.exp(-q * 600) * .4, r.uniform(.05, .5) ** 1.8)
+    elif navn == 'tak':  # det samme regnet hørt innenfra: dumpt, og med tromming på treverket
+        x += stoy(r, n, 160, 750) * bolge(r, t, (2, 3, 5), .35) * .2
+        for _ in range(900):
+            legg(r.uniform(0, RUNDE), ved(r.uniform(330, 900), .1, 2.2), r.uniform(.05, .42) ** 1.6)
     elif navn == 'hule':  # luft som synger i dype ganger
         for f, g in ((98, .5), (147, .32), (196, .2), (294, .1)):
             x += stoy(r, n, f * .97, f * 1.03) * bolge(r, t, (1, 2, 3), .8) * g
@@ -372,7 +396,8 @@ if __name__ == '__main__':
     UT.mkdir(parents=True, exist_ok=True)
     if not V.BARE or 'effekter' in V.BARE:
         plan = {'naer': skriv_effekter(*naer(), 'naer'), 'resten': skriv_effekter(*resten(), 'resten')}
+        plan['vaer'] = skriv_effekter({f'torden{i + 1}': torden(d, g) for i, (d, g) in enumerate(((5.5, .5), (6.5, .3), (4.5, .7)))}, {}, 'vaer', 32, 24000)
         (SPILL / 'lydplan.json').write_text(json.dumps(plan) + '\n')
-    for navn in ('vind', 'fart', 'bekk', 'foss', 'hav', 'natt', 'by', 'ild', 'hule'):
+    for navn in ('vind', 'fart', 'bekk', 'foss', 'hav', 'natt', 'by', 'ild', 'hule', 'regn', 'tak'):
         if not V.BARE or 'miljo' in V.BARE or navn in V.BARE:
             lokke(navn)
