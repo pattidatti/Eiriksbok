@@ -1083,8 +1083,8 @@ export class Spill {
             g: 3,
         });
     }
-    spis() {
-        const m = MAT.find(([t]) => antall(this.sp.sekk, t)),
+    spis(valgt?: Tingen) {
+        const m = MAT.find(([t]) => (!valgt || t === valgt) && antall(this.sp.sekk, t)),
             slapp = this.kropp.pust < this.kropp.maks * 0.8;
         if (!m) return void (this.tavle.si('Du har ingen mat i sekken.', 'varsel'), lyd('nei'));
         if (this.sp.liv >= maksLiv(this.sp) && !(slapp && m[0] === 'fiskesuppe'))
@@ -1406,7 +1406,7 @@ export class Spill {
             this.tavle.nyttSted('Større sekk', `Nå har du ${op.ut.sekk} plasser`);
             lyd('niva');
         } else if (!lag(s.sekk, op)) {
-            this.tavle.si('Det er ikke plass i sekken.', 'varsel');
+            this.tavle.si('Sekken er full. Selg noe, eller legg det i banken.', 'varsel');
             lyd('nei');
             return false;
         }
