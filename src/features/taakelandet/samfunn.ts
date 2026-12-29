@@ -600,7 +600,8 @@ export class Samfunn {
         }
         // Bare når det er dette du skal nå. Ellers er det mas.
         const naa = naaMaal(s.sp)?.sted === 'ledig';
-        s.tavle.sett({ tips: this.tips && naa ? this.tips : '' });
+        // Viser knappen seg fram på samme plass, er det den som gjelder akkurat da.
+        s.tavle.sett({ tips: this.tips && naa && !s.tavle.s.vink ? this.tips : '' });
     }
     private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
     /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
