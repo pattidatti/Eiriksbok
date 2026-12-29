@@ -341,7 +341,7 @@ export class Dyrene {
                         q.t !== 'lufta' &&
                         q.t !== 'borte'
                     )
-                        ((q.tid = Math.min(q.tid, r() * 0.35)), (q.t = 'ser'), (q.hr = -1));
+                        Object.assign(q, { tid: Math.min(q.tid, r() * 0.35), t: 'ser', hr: -1 });
         } else if (d.hr < 0 && d.tid <= 0) {
             d.hr = 9;
             this.skrem(d, j.x, j.z);
@@ -448,8 +448,10 @@ export class Dyrene {
                 nz = d.z + Math.cos(q) * d.fart * dt;
             if (vann) {
                 const m = Math.hypot(nx - d.hx, nz - d.hz);
-                if (m < 3.6) ((d.x = nx), (d.z = nz));
-                else this.nyttMaal(d);
+                if (m < 3.6) {
+                    d.x = nx;
+                    d.z = nz;
+                } else this.nyttMaal(d);
             } else if (vannflate(nx, nz) < bakke(nx, nz) - 0.05) {
                 d.x = nx;
                 d.z = nz;

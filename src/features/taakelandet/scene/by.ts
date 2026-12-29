@@ -5,9 +5,11 @@ import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../re
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
 import { felles, ny, stoff, type Bygg } from './bygg';
+import * as ben from './benker';
 import * as del from './bydeler';
 import { lagGater } from './gater';
 import { HUSENE, INFO, K } from './hus';
+import { Ildsted } from './ild';
 import { Klynge, type Plass } from './klynge';
 import * as mod from './modeller';
 import { Myk } from './myk';
@@ -69,10 +71,10 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     planke: del.planke,
     tust: del.tust(0),
     tust2: del.tust(1),
-    ovn: mod.ovn,
-    smie: mod.smie,
-    gryte: mod.gryte,
-    benk: mod.benk,
+    ovn: ben.ovn,
+    smie: ben.smie,
+    gryte: ben.gryte,
+    benk: ben.benk,
 };
 /** Lengde, bredde og høyde på det du støter borti og kan hoppe opp på. */
 const KLOSSER: Record<string, [number, number, number]> = {
@@ -378,8 +380,12 @@ export class By {
             const [sx, sz] = ut(vx, vz, vr, dx, dz + 2);
             this.soner.push({ slag: 'benk', benk, x: sx, z: sz, r: 2.1 });
             if (benk !== 'arbeidsbenk') {
-                const [lx, lz] = ut(vx, vz, vr, dx, dz + 0.4);
-                this.baal.push(new T.Vector3(lx, H + 1.1, lz));
+                const [lx, lz] = ut(vx, vz, vr, dx, dz + (benk === 'ovn' ? 1.04 : 0));
+                this.baal.push(
+                    benk === 'ovn'
+                        ? new Ildsted(lx, H + 1.1, lz, 0.4, 0.44)
+                        : new Ildsted(lx, H + 1.4, lz, 0.6, 0.12)
+                );
             }
         };
         iVerk('ovn', -3.6, -0.9, 2.2, 2, 2, 'ovn');
@@ -393,7 +399,7 @@ export class By {
         sett('gryte', gx, gz, 3);
         vegg(gx, gz, 1.6, 1.4, 0, 1.2);
         this.soner.push({ slag: 'benk', benk: 'gryte', x: gx * 0.86, z: gz * 0.86, r: 2.3 });
-        this.baal.push(new T.Vector3(gx, H + 0.4, gz));
+        this.baal.push(new Ildsted(gx, H + 0.5, gz, 0.72, 0.38));
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI });
 

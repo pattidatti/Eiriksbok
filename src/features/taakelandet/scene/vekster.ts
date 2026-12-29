@@ -1021,12 +1021,11 @@ export const ranke = () => {
                 s = 0.15 * (1 - q * 0.5),
                 v = (k % 2 ? 1 : -1) * (0.6 + tilf() * 0.5),
                 z = 0.1 + tilf() * 0.12,
-                a: P3 = [x, y + 0.05, z - 0.08],
-                b: P3 = [x + v * s, y + s * 0.35, z + 0.06],
-                d: P3 = [x + v * s * 1.5, y - s * 0.9, z + 0.1],
-                e: P3 = [x + v * s * 0.2, y - s * 0.95, z];
+                a: P3 = [x - v * s * 0.3, y + 0.04, z - 0.06],
+                b: P3 = [x + v * s * 1.2, y + s * 0.4, z + 0.06],
+                d: P3 = [x + v * s * 0.7, y - s * 1.5, z + 0.1];
             F.set('#2f6b34').lerp(F2.set('#8cc152'), tilf() * 0.8 + 0.2 * (1 - q));
-            for (const u of [a, b, d, a, d, e]) {
+            for (const u of [a, b, d]) {
                 p.push(...u);
                 n.push(v * 0.25, 0.6, 0.75);
                 c.push(F.r, F.g, F.b);

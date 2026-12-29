@@ -1,10 +1,11 @@
 // Tegner hula. Veggene løses opp der de ville skjult eleven.
 
+import * as ben from './benker';
+import { Ildsted } from './ild';
 import * as T from 'three';
 import { gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '../regler/hule';
 import { stoy } from '../regler/tall';
 import { GLO, felles, fro, ny, stoff } from './bygg';
-import * as mod from './modeller';
 import { kobberstein } from './vekster';
 
 const G = 0.75,
@@ -75,7 +76,7 @@ const PYNT: Record<Pynt['slag'], () => T.BufferGeometry> = {
             .ror(0.035, 0.035, 0.7, 5, '#efe6d4', 0.35, 0.05, 0.1, 1.57, 0.6)
             .ror(0.035, 0.035, 0.6, 5, '#e0d4be', 0.15, 0.09, -0.28, 1.57, -0.7)
             .geo(),
-    baal: mod.baal,
+    baal: ben.baal,
     stige: () => {
         const b = ny();
         for (const s of [-1, 1]) b.ror(0.05, 0.05, 9, 5, '#a87443', s * 0.32, 4.5, 0);
@@ -137,13 +138,13 @@ export class Hulescene {
                     )
                 );
                 if (slag === 'fakkel') this.fakler.push(new T.Vector3(p.x, y + 2.3, p.z));
-                if (slag === 'baal') this.fakler.push(new T.Vector3(p.x, y + 1.2, p.z));
+                if (slag === 'baal') this.fakler.push(new Ildsted(p.x, y + 1.2, p.z, 1, 1.05));
             });
             m.castShadow = m.receiveShadow = true;
             m.computeBoundingSphere();
             this.rot.add(m);
         }
-        const geo = { kiste: mod.kiste(), krystall: krystall(), malm: kobberstein() };
+        const geo = { kiste: ben.kiste(), krystall: krystall(), malm: kobberstein() };
         for (const s of h.skatter) {
             const m = new T.Mesh(geo[s.slag], s.slag === 'krystall' ? this.lyst : this.mat);
             m.position.set(s.x, gulvI(h, s.x, s.z), s.z);

@@ -89,6 +89,8 @@ export type Sted =
     | 'monster'
     | 'grotte'
     | 'teig'
+    | 'tatt'
+    | 'rart'
     | 'ledig';
 export type Maal = {
     id: string;
@@ -127,17 +129,17 @@ export const MAAL: Maal[] = [
     til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),
     til('seng', 'Lag deg ei seng', 'bygg:seng', 'bygd:seng', 1, 'teig'),
     til('fisk', 'Fisk i elva', 'fisk', 'fisket', 1, 'vann'),
-    til('jakt', 'Slå tre monstre', 'vaapen0', 'drept', 3, 'monster'),
+    til('jakt', 'Slå vaktene og ta kista', 'bygg:kiste', 'leir', 1, 'monster'),
     til('leire', 'Grav leire ved elva', 'leire', 'leire', 4, 'leire'),
     til('krukke', 'Brenn krukker i ovnen i byen', 'krukke', 'lagd:krukke', 1, 'ovn'),
     til('ild', 'Lag en ildkrukke', 'ild', 'lagd:ild', 1, 'benk'),
     til('kast', 'Kast den på et monster', 'ild', 'kast', 1, 'monster'),
-    til('se', 'Finn tre rare steder', 'gullskaal', 'slag:*', 3),
+    til('se', 'Finn tre rare steder', 'gullskaal', 'slag:*', 3, 'rart'),
     til('hule', 'Gå ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Kom deg til det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),
     til('benk', 'Bygg en benk hjemme', 'bygg:arbeidsbenk', 'benkbygd', 1, 'teig'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
-    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'monster'),
+    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'tatt'),
     til('borg', 'Bygg videre: en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
     til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
     til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15),

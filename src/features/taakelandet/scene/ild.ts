@@ -1,0 +1,289 @@
+// Ild og flekker på bakken. Ilden er myke tunger malt av skyggeleggeren, lik for bål, fakler, peis og
+// brennende gress. Flekkene er olje, is, vann og svidd jord som flyter sammen der de møtes.
+
+import * as T from 'three';
+import { lagTilfeldig } from '../regler/tall';
+import { felles } from './bygg';
+
+/** Et lite bilde av mykt støy som kan legges side om side. Billigere enn å regne det ut per piksel. */
+let stoybilde: T.DataTexture | null = null;
+export const stoytekstur = () => {
+    if (stoybilde) return stoybilde;
+    const N = 64,
+        r = lagTilfeldig(3),
+        lag = [8, 16, 32].map((n) => ({ n, v: Array.from({ length: n * n }, () => r()) })),
+        d = new Uint8Array(N * N * 4),
+        myk = (t: number) => t * t * (3 - 2 * t);
+    for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+            const ut = lag.map(({ n, v }) => {
+                const fx = (x / N) * n,
+                    fy = (y / N) * n,
+                    i = Math.floor(fx),
+                    j = Math.floor(fy),
+                    u = myk(fx - i),
+                    w = myk(fy - j),
+                    q = (a: number, b: number) => v[(b % n) * n + (a % n)];
+                return (
+                    (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - w) +
+                    (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * w
+                );
+            });
+            const k = (y * N + x) * 4;
+            d[k] = 255 * (ut[0] * 0.6 + ut[1] * 0.28 + ut[2] * 0.12);
+            d[k + 1] = 255 * ut[1];
+            d[k + 2] = 255 * ut[2];
+            d[k + 3] = 255;
+        }
+    stoybilde = new T.DataTexture(d, N, N);
+    stoybilde.wrapS = stoybilde.wrapT = T.RepeatWrapping;
+    stoybilde.magFilter = T.LinearFilter;
+    stoybilde.minFilter = T.LinearMipmapLinearFilter;
+    stoybilde.generateMipmaps = true;
+    stoybilde.needsUpdate = true;
+    return stoybilde;
+};
+
+/** Mange like flater i ett kall, med fire og fire tall om hver. */
+class Flater {
+    readonly m: T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>;
+    private a: T.InstancedBufferAttribute[];
+    private n = 0;
+    private readonly maks: number;
+    constructor(til: T.Object3D, maks: number, form: T.BufferGeometry, mat: T.ShaderMaterial) {
+        const g = new T.InstancedBufferGeometry();
+        g.index = form.index;
+        g.setAttribute('position', form.attributes.position);
+        this.maks = maks;
+        this.a = ['plass', 'data'].map((navn) => {
+            const a = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
+            a.setUsage(T.DynamicDrawUsage);
+            g.setAttribute(navn, a);
+            return a;
+        });
+        g.instanceCount = 0;
+        this.m = new T.Mesh(g, mat);
+        this.m.frustumCulled = false;
+        this.m.visible = false;
+        til.add(this.m);
+    }
+    tom() {
+        this.n = 0;
+    }
+    protected inn(
+        x: number,
+        y: number,
+        z: number,
+        s: number,
+        a: number,
+        b: number,
+        c: number,
+        d: number
+    ) {
+        if (this.n >= this.maks) return;
+        this.a[0].setXYZW(this.n, x, y, z, s);
+        this.a[1].setXYZW(this.n++, a, b, c, d);
+    }
+    ferdig() {
+        this.m.geometry.instanceCount = this.n;
+        this.m.visible = this.n > 0;
+        for (const a of this.a) {
+            a.clearUpdateRanges();
+            a.addUpdateRange(0, this.n * 4);
+            a.needsUpdate = true;
+        }
+    }
+    dispose() {
+        this.m.removeFromParent();
+        this.m.geometry.dispose();
+        this.m.material.dispose();
+    }
+}
+
+const FARGET = `uniform sampler2D stoy; uniform float tidU; uniform float nattU;`;
+export class Ild extends Flater {
+    constructor(til: T.Object3D, maks = 460) {
+        super(
+            til,
+            maks,
+            new T.PlaneGeometry(2, 2),
+            new T.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                // Fargen er ferdig ganget med dekningen, så glansen rundt kan legges oppå uten å dekke.
+                blending: T.CustomBlending,
+                blendSrc: T.OneFactor,
+                blendDst: T.OneMinusSrcAlphaFactor,
+                uniforms: {
+                    stoy: { value: stoytekstur() },
+                    tidU: felles.tid,
+                    nattU: felles.natt,
+                },
+                vertexShader: `attribute vec4 plass; attribute vec4 data; varying vec2 vP; varying vec4 vD;
+ void main(){
+  // Snur seg mot kameraet, men står alltid rett opp.
+  vec2 mot = cameraPosition.xz - plass.xz; float l = max(length(mot), .001); mot /= l;
+  vec3 side = vec3(mot.y, 0., -mot.x);
+  vP = vec2(position.x * 1.05, position.y * 1.15 + .8);
+  vec3 p = plass.xyz + side * vP.x * plass.w + vec3(0., (vP.y * data.y + .15) * plass.w, 0.);
+  p.xz += mot * .16 * plass.w; vD = data;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+ }`,
+                fragmentShader: `varying vec2 vP; varying vec4 vD; ${FARGET}
+ void main(){
+  float t = tidU * 1.15 + vD.x * 7.; vec2 p = vP; float y = p.y;
+  float n = texture2D(stoy, vec2(p.x * .24 + vD.x, y * .2 - t * .42)).r;
+  float m = texture2D(stoy, vec2(p.x * .42 - vD.x * 1.7, y * .36 - t * .78)).g;
+  // Tungene blir mer urolige jo høyere de når.
+  p.x += (n - .5) * 1.15 * smoothstep(.05, 1.2, y) + (m - .5) * .34 * smoothstep(0., .8, y);
+  // En stor tunge i midten og to mindre ved siden av, hver med sin egen takt.
+  float hoy = 1.32 + .12 * sin(t * 2.3 + vD.x * 40.), k = -1.;
+  for (int i = 0; i < 3; i++) {
+   float f = float(i), side = f < .5 ? 0. : f < 1.5 ? -.4 : .42;
+   float h = f < .5 ? hoy : (.62 + .2 * sin(t * (2.7 + f) + vD.x * 60. + f * 2.));
+   float bunn = clamp((.36 - y) / .5, 0., 1.);
+   float w = (f < .5 ? .47 : .31) * sqrt(1. - bunn * bunn) * pow(max(0., 1. - y / h), .7);
+   float s1 = y / h;
+   float d = 1. - abs(p.x - side * (1. - s1 * .35)) / max(w, .001);
+   k = max(k, (d - max(0., s1 - .25) * (1.4 - m * 2.2)) * step(.004, w));
+  }
+  float slikk = y / hoy;
+  float a = smoothstep(.02, .16, k);
+  vec3 c = mix(vec3(.93, .22, .06), vec3(1., .47, .08), smoothstep(.08, .3, k));
+  c = mix(c, vec3(1., .74, .2), smoothstep(.3, .52, k - slikk * .28));
+  c = mix(c, vec3(1., .96, .72), smoothstep(.58, .8, k - slikk * .5));
+  // Nederst slipper den taket i bakken: mykere og rødere.
+  float rot = smoothstep(-.14, .2, y); a *= rot; c = mix(vec3(1., .5, .1), c, rot);
+  // Varmen som skinner rundt.
+  vec2 g = vec2(vP.x * .95, (y - .34) * .82); float r = dot(g, g);
+  float skinn = max(0., exp(-r * 3.4) - .045) * (.3 + .34 * nattU) * (.9 + .1 * sin(t * 9.));
+  float s = vD.z; a *= s;
+  gl_FragColor = vec4(c * a + vec3(1., .44, .12) * skinn * s * (1. - a) * vD.w, a * .94);
+ }`,
+            })
+        );
+        this.m.renderOrder = 4;
+    }
+    /** `s` er størrelsen i meter, omtrent bredden. `skinn` er hvor mye lys det legger rundt seg. */
+    legg(x: number, y: number, z: number, s: number, fro: number, styrke = 1, hoy = 1, skinn = 1) {
+        this.inn(x, y, z, s, fro, hoy, styrke, skinn);
+    }
+}
+
+export const FLEKK = { svidd: 0, olje: 1, is: 2, vann: 3, skinn: 4 } as const;
+export class Flekker extends Flater {
+    constructor(til: T.Object3D, maks = 900) {
+        super(
+            til,
+            maks,
+            new T.CircleGeometry(1, 10).rotateX(-Math.PI / 2),
+            new T.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -3,
+                polygonOffsetUnits: -12,
+                uniforms: {
+                    stoy: { value: stoytekstur() },
+                    tidU: felles.tid,
+                    nattU: felles.natt,
+                    sol: felles.solRetning,
+                },
+                vertexShader: `attribute vec4 plass; attribute vec4 data; varying vec2 vP; varying vec3 vV; varying vec4 vD;
+ void main(){ vP = position.xz; vec3 p = position * plass.w; p.y = p.x * data.x + p.z * data.y;
+  vV = plass.xyz + p; vD = data; gl_Position = projectionMatrix * viewMatrix * vec4(vV, 1.); }`,
+                fragmentShader: `varying vec2 vP; varying vec3 vV; varying vec4 vD; uniform vec3 sol; ${FARGET}
+ void main(){
+  vec3 syn = normalize(cameraPosition - vV); float slag = vD.z, styrke = vD.w;
+  vec4 n = texture2D(stoy, vV.xz * .075), m = texture2D(stoy, vV.xz * .31 + .37);
+  // Kanten er bulkete, men når aldri ut til kanten av flata, så ingenting blir klippet rett av.
+  float r = length(vP) + n.g * .3 + m.g * .16 - .02;
+  float a = smoothstep(1., .82, r / max(styrke, .001)) * min(1., styrke * 3.);
+  float dag = mix(1., .42, nattU), glans = pow(1. - max(syn.y, 0.), 3.);
+  vec3 bort = reflect(-syn, normalize(vec3((m.r - .5) * .35, 1., (n.b - .5) * .35)));
+  float blink = pow(max(dot(bort, sol), 0.), 40.);
+  vec3 c;
+  if (slag < .5) {
+   // Svidd jord med glør som puster.
+   float glo = smoothstep(.58, .8, m.r + .16 * sin(tidU * 1.7 + n.r * 30.)) * smoothstep(.95, .3, length(vP));
+   c = mix(vec3(.12, .085, .08), vec3(.24, .17, .14), m.g) * dag; a *= .72;
+   float hett = max(0., fract(slag * 4.) * 1.35);
+   c = mix(c, vec3(1., .42, .08) * (1. + .3 * sin(tidU * 5. + n.g * 40.)), glo * hett); a = max(a, a * glo * hett * 1.4);
+  } else if (slag < 1.5) {
+   // Olje: nesten svart, med regnbuehinne og blanke refleksjoner.
+   float h = n.r * 4.5 + m.r * .9 + glans * 1.6 + tidU * .05;
+   vec3 bue = .5 + .5 * cos(6.283 * (h + vec3(0., .33, .67)));
+   float hinne = smoothstep(.42, .62, n.b * .6 + n.r * .5);
+   c = vec3(.075, .055, .11) + mix(vec3(dot(bue, vec3(.33))), bue, .55) * vec3(.24, .21, .34) * (.12 + hinne * .5 + glans * .7);
+   c = (mix(c, vec3(.62, .72, .92), glans * .6) + blink * 1.2) * mix(1., .5, nattU); a *= .94;
+  } else if (slag < 2.5) {
+   // Is: lyseblå, med hvite sprekker og rim langs kanten.
+   float s1 = abs(texture2D(stoy, vV.xz * .11 + .2).r - .5), s2 = abs(texture2D(stoy, vV.xz * .19 + .7).g - .5);
+   float sprekk = smoothstep(.018, .004, s1) + smoothstep(.02, .006, s2) * .6;
+   float rim = smoothstep(.55, .95, r / max(styrke, .001));
+   c = mix(vec3(.45, .76, .93), vec3(.74, .92, 1.), m.g); c = mix(c, vec3(1.), clamp(sprekk * .75 + rim * .6 + glans * .45, 0., 1.));
+   c = (c + blink * .8) * mix(vec3(1.), vec3(.42, .57, .76), nattU); a *= .86 + .1 * rim;
+   vec2 rute = floor(vV.xz * 7.); float tilf = fract(sin(dot(rute, vec2(12.9898, 78.233))) * 43758.5);
+   vec2 inni = fract(vV.xz * 7.) - .5;
+   c += step(.9, tilf) * smoothstep(.2, .0, length(inni)) * pow(max(0., sin(tidU * 1.8 + tilf * 90.)), 8.);
+  } else if (slag < 3.5) {
+   // Vann: gjennomsiktig med krusninger.
+   float k1 = texture2D(stoy, vV.xz * .16 + vec2(tidU * .025, tidU * .013)).r,
+    k2 = texture2D(stoy, vV.xz * .16 + vec2(-tidU * .019, tidU * .021) + .5).r;
+   float k = 1. - smoothstep(.0, .055, abs(k1 + k2 - 1.));
+   float dyp = smoothstep(.95, .35, r / max(styrke, .001));
+   c = mix(vec3(.36, .7, .82), vec3(.16, .44, .68), dyp);
+   c = mix(c, vec3(.8, .95, 1.), k * .55 + glans * .6);
+   c = (c + blink * 1.3) * mix(vec3(1.), vec3(.34, .46, .64), nattU); a *= .5 + .22 * dyp + .25 * glans;
+  } else {
+   // Varmt lysskjær rundt ild.
+   float q = max(0., 1. - dot(vP, vP));
+   c = vec3(1., .5, .16); a = q * q * styrke * mix(.12, .42, nattU) * (.92 + .08 * sin(tidU * 8. + vD.x * 40.));
+  }
+  if (a < .01) discard;
+  gl_FragColor = vec4(c, a);
+ }`,
+            })
+        );
+        this.m.renderOrder = 2;
+    }
+    /** `hx` og `hz` er hvor bratt bakken er. For svidd jord er `hett` hvor mye det gløder, 0 til 1. */
+    legg(
+        slag: keyof typeof FLEKK,
+        x: number,
+        y: number,
+        z: number,
+        s: number,
+        styrke: number,
+        hx = 0,
+        hz = 0,
+        hett = 0
+    ) {
+        this.inn(x, y, z, s, hx, hz, FLEKK[slag] + hett * 0.24, styrke);
+    }
+}
+
+/**
+ * Et sted det brenner hele tiden: bål, smie og fakler. Er også plassen lyset skinner fra.
+ * `s` er hvor stor flammen er, og `ned` er hvor langt under lyset den begynner.
+ */
+export class Ildsted extends T.Vector3 {
+    readonly s: number;
+    readonly ned: number;
+    constructor(x: number, y: number, z: number, s = 1, ned = 0.4) {
+        super(x, y, z);
+        this.s = s;
+        this.ned = ned;
+    }
+}
+/** Ilden i en benk som står på bakken `y` og vender mot `r`. */
+export const benkild = (slag: string, x: number, y: number, z: number, r: number) => {
+    const fram = slag === 'ovn' ? 1.04 : 0,
+        px = x + Math.sin(r) * fram,
+        pz = z + Math.cos(r) * fram;
+    return slag === 'gryte'
+        ? new Ildsted(x, y + 0.5, z, 0.72, 0.38)
+        : slag === 'ovn'
+          ? new Ildsted(px, y + 1.1, pz, 0.4, 0.56)
+          : new Ildsted(px, y + 1.4, pz, 0.6, 0.35);
+};

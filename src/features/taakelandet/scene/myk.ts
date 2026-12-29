@@ -2,6 +2,7 @@
 // Ett tegnekall for hver samling.
 
 import * as T from 'three';
+import { stoytekstur } from './ild';
 import { felles } from './bygg';
 
 const F = new T.Color();
@@ -48,24 +49,27 @@ export class Myk {
             uniforms: {
                 ...T.UniformsUtils.clone(T.UniformsLib.fog),
                 kant: { value: o.kant ?? 0.25 },
+                stoy: { value: stoytekstur() },
             },
             vertexShader: `attribute vec4 plass; attribute vec4 farge; attribute vec4 mer;
- uniform float nattU; varying vec4 vFarge; varying vec2 vUv2;
+ uniform float nattU; varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift;
  #include <fog_pars_vertex>
  void main(){
   vec4 mvPosition = viewMatrix * vec4(plass.xyz, 1.);
   float c = cos(mer.x), s = sin(mer.x); vec2 p = position.xy * vec2(1., mer.z);
   mvPosition.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c) * plass.w;
   gl_Position = projectionMatrix * mvPosition;
-  vUv2 = position.xy; vFarge = farge;
+  vUv2 = position.xy; vFarge = farge; vSkift = vec2(mer.w, mer.w * 1.7 + .3);
   vFarge.rgb *= mix(mix(vec3(1.), vec3(.32, .36, .52), nattU), vec3(1.), mer.y);
   #include <fog_vertex>
  }`,
-            fragmentShader: `varying vec4 vFarge; varying vec2 vUv2; uniform float kant;
+            fragmentShader: `varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; uniform float kant; uniform sampler2D stoy;
  #include <common>
  #include <fog_pars_fragment>
  void main(){
-  float r = length(vUv2); float a = smoothstep(1., kant, r) * vFarge.a;
+  ${o.lys ? 'float r = length(vUv2);' : 'float r = length(vUv2) * 1.02 + texture2D(stoy, vUv2 * .16 + vSkift).r * .62 - .24;'}
+  float a = smoothstep(1., kant, r) * vFarge.a;
+  ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25;' : ''}
   if (a < .004) discard;
   gl_FragColor = vec4(vFarge.rgb * (.93 + .12 * vUv2.y), a);
   ${o.lys ? '' : '#include <tonemapping_fragment>\n #include <colorspace_fragment>\n #include <fog_fragment>'}
@@ -90,7 +94,13 @@ export class Myk {
         this.plass.setXYZW(i, x, y, z, s);
         const c = typeof farge === 'string' ? F.set(farge) : farge;
         this.farge.setXYZW(i, c.r, c.g, c.b, a);
-        this.mer.setXYZW(i, o?.r ?? 0, o?.glo ?? 0, o?.lang ?? 1, 0);
+        this.mer.setXYZW(
+            i,
+            o?.r ?? 0,
+            o?.glo ?? 0,
+            o?.lang ?? 1,
+            ((o?.r ?? 0) * 0.02 + (i % 7) * 0.143) % 1
+        );
     }
     ferdig() {
         this.g.instanceCount = this.n;

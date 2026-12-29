@@ -622,7 +622,7 @@ export class Samfunn {
         return null;
     }
     tegn() {
-        this.steder.tegnRoyk(this.w);
+        this.steder.tegn(this.w, this.s.kamera.c);
         this.teiger.tegn(this.w.dag);
         this.reisende.tegn(this.s.folk);
     }
