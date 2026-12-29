@@ -24,7 +24,7 @@ import { BYGG, type Byggslag, type SildVare, SILDVARER, VARENAVN } from '../sild
 import type { SildHud } from '../sildScene';
 import { malVogn } from '../sildTegn';
 import { Vareikon } from '../Vareikon';
-import { VERDENSAAR } from './data';
+import { VERDENSAAR } from './kalender';
 import type { Ambisjonskort, Slektning as Slektsperson, VerdenHud } from './hud';
 import type { VerdenScene } from './verdenScene';
 

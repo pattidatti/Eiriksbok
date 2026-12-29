@@ -4,10 +4,10 @@
 /** Det karttråden får beskjed om. */
 export type Kartord =
     | ({ slag: 'tegn' } & Bestilling)
-    /** Et kart som er malt i spillet. Uten det brukes det ferdige kartet over verdenen. */
-    | { slag: 'kilde'; bilde: ImageBitmap; s: number; ox: number; oy: number }
-    /** Snøen eller tåka, og feltet på kartet den dekker. Uten bilde hentes den ferdige snøen. */
-    | { slag: 'snoe' | 'taake'; bilde: ImageBitmap | null; felt: Felt };
+    /** Tåka, og feltet på kartet den dekker. */
+    | { slag: 'taake'; bilde: ImageBitmap; felt: Felt }
+    /** Feltet snøen dekker. Bildet av den er malt ferdig. */
+    | { slag: 'snoe'; felt: Felt };
 
 export interface Felt {
     x: number;
@@ -42,14 +42,11 @@ export class Kartmaler {
     /** Tråden falt ut, så spillet må tegne kartet selv. */
     borte = false;
     private nr = 0;
-    /** Svar til og med dette nummeret gjelder et kart som er byttet ut. */
-    private gammelt = 0;
     private readonly traad: Worker;
 
     constructor(traad: Worker) {
         this.traad = traad;
         traad.onmessage = ({ data }: MessageEvent<Kartsvar>) => {
-            if (data.nr <= this.gammelt) return data.bilde.close();
             if (data.nr === this.nr) this.opptatt = false;
             this.svar?.bilde.close();
             this.svar = data;
@@ -60,32 +57,13 @@ export class Kartmaler {
         };
     }
     send(ord: Kartord) {
-        const gi = 'bilde' in ord && ord.bilde ? [ord.bilde] : [];
+        const gi = 'bilde' in ord ? [ord.bilde] : [];
         this.traad.postMessage(ord, gi);
     }
     bestill(o: Omit<Bestilling, 'nr'>) {
         this.bestilt = { ...o, nr: ++this.nr };
         this.opptatt = true;
         this.send({ slag: 'tegn', ...this.bestilt });
-    }
-    /** Et kart som er malt i spillet, skal skaleres heretter. */
-    nyKilde({ l, s, ox, oy }: { l: HTMLCanvasElement; s: number; ox: number; oy: number }) {
-        this.glem();
-        const nr = ++this.kildenr;
-        this.opptatt = true;
-        void createImageBitmap(l).then((bilde) => {
-            if (nr !== this.kildenr) return bilde.close();
-            this.send({ slag: 'kilde', bilde, s, ox, oy });
-            this.opptatt = false;
-        });
-    }
-    private kildenr = 0;
-    /** Kartet er byttet, så det som er bestilt og mottatt, gjelder ikke lenger. */
-    private glem() {
-        this.svar?.bilde.close();
-        this.svar = this.bestilt = null;
-        this.opptatt = false;
-        this.gammelt = this.nr;
     }
     dispose() {
         this.traad.terminate();
