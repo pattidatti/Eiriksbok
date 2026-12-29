@@ -2,7 +2,12 @@
 // sted foran eleven, setter opp scenen, lar den spille og rydder etterpå.
 //
 // En ny scene: legg et kort i regler/scener.ts, og skriv en funksjon med samme navn i en av filene her.
-// Funksjonen får et Rom og gir tilbake noe med `steg(dt)`, som svarer ja når scenen er over.
+// Funksjonen får et Rom og gir tilbake noe med `steg(dt)`, som svarer ja når scenen er over. Har scenen
+// monstre, skriver du hva de gjør i regler/manus.ts, med samme navn. Se også toppen av rom.ts.
+//
+// Sammen med andre: når tjeneren styrer monstrene, er den med lavest nummer vert. Regissøren hans velger,
+// og alle får den samme scenen med én beskjed (`scene` i nett/pakker.ts). Tjeneren kjører manuset. Skiller
+// dere lag, eller møtes dere midt i en scene, flytter manuset seg mellom maskinen din og tjeneren.
 
 import * as T from 'three';
 import { BYRADIUS, bakke, landsdel, veiVed, type Land } from '../regler/kart';
@@ -10,6 +15,20 @@ import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
 import { Regissor, TRAPP, farlighet, morkere, type Kort, type Situasjon } from '../regler/regissor';
 import { KORT } from '../regler/scener';
+import {
+    FORSTE,
+    FRED,
+    LYSRING,
+    VENN,
+    glidManus,
+    kortManus,
+    stegManus,
+    valgManus,
+    type Bane,
+    type Manus,
+    type Med,
+} from '../regler/manus';
+import { TEIGSIDE } from '../regler/teig';
 import { maksLiv } from '../regler/spiller';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { felles } from '../scene/bygg';
@@ -17,6 +36,7 @@ import { Ildsted } from '../scene/ild';
 import { Myk } from '../scene/myk';
 import type { Rekvisitter } from '../scene/rekvisitter';
 import { fritt } from '../scene/ri';
+import { FLAGG } from '../nett/pakker';
 import type { Bruk, Spill } from '../spill';
 import type { Kjemper } from '../scene/kjemper';
 import { Rom, type Baal, type Spilling } from './rom';
@@ -71,6 +91,17 @@ export class Leder {
     morke = 0;
     /** Hvem natta sender. Den bytter, så du aldri er helt sikker. */
     private nattens = 0;
+    /** Sist noe begynte eller sluttet mens vi var flere sammen. */
+    private siste = -1e9;
+    /** Hendelser som er over for min del. */
+    private ferdige = new Set<number>();
+    /** Tjeneren svarte ikke på en scene. Da er den eldre enn dette spillet. */
+    private gammelTjener = false;
+    /** Bål de andre har tent. */
+    private tente: (Baal & { til: number })[] = [];
+    private rydding = 0;
+    /** Alle som er med her: du først, og så de andre når dere er sammen. */
+    folk: Med[] = [];
 
     constructor(s: Spill, ting: Rekvisitter, kjemper: Kjemper) {
         this.s = s;
@@ -114,7 +145,7 @@ export class Leder {
             land: land === 'hav' ? 'kyst' : land,
             fare: s.fiender.fare,
             liv: s.sp.liv / maksLiv(s.sp),
-            styrt: !!s.nett?.styrt,
+            styrt: !!s.nett?.styrt && this.gammelTjener,
             ny: this.ny,
         };
     }
@@ -175,6 +206,8 @@ export class Leder {
             h = bakke(x, z);
         if (
             opptatt(x, z, plass) ||
+            // Ikke oppi de andre.
+            this.folk.some((f) => Math.hypot(f.x - x, f.z - z) < 22) ||
             !fritt(s, x, z) ||
             Math.hypot(x, z) < BYRADIUS + 30 ||
             this.kjemper.opptar(x, z, 34) ||
@@ -213,15 +246,58 @@ export class Leder {
         c: Scene,
         p: readonly [number, number, number] | readonly [number, number]
     ): boolean {
-        const j = this.s.jeg;
+        const { s } = this,
+            j = s.jeg,
+            g = s.sp.gjort,
+            { nett } = s,
+            u = this.utetid,
+            forste = !g.folgeren,
+            // Litt flere monstre når dere er flere.
+            flere = nett?.styrt ? this.naere(110).length : 0,
+            m = kortManus({
+                id: k.id,
+                nr: (Math.floor(Date.now() / 1000) % 1e6) * 1000 + ((nett?.id ?? 0) % 1000) + 1,
+                x: p[0],
+                z: p[1],
+                r: p[2] ?? Math.atan2(p[0] - j.x, p[1] - j.z),
+                fro: Math.floor(Math.random() * 1e6),
+                t: 0,
+                fase: 0,
+                ft: 0,
+                styrke: this.styrke,
+                mer:
+                    flere +
+                    (k.id !== 'folgeren'
+                        ? +(u > 1500)
+                        : forste
+                          ? 0
+                          : Math.min(2, Math.floor(u / 1200))),
+                flagg:
+                    ((g.ulvevenn ?? 0) > 0 && Math.random() < 0.6 ? VENN : 0) |
+                    (forste ? FORSTE : 0) |
+                    (this.ny || this.regissor.fredet ? FRED : 0),
+                n: -1,
+                d: [],
+            }),
+            felles = !!nett?.styrt && !k.historie;
+        if (!this.start(k, c, m, felles)) return false;
+        if (felles) {
+            this.naa!.rom.venter = 4;
+            nett!.si(['scene', m], true);
+        }
+        return true;
+    }
+    private start(k: Kort, c: Scene, m: Manus, felles: boolean) {
         if (this.naa) this.avslutt(true);
-        const rom = new Rom(this, p[0], p[1], p[2] ?? Math.atan2(p[0] - j.x, p[1] - j.z)),
-            spill = c.lag(rom);
+        const rom = new Rom(this, m);
+        rom.felles = felles;
+        const spill = c.lag(rom);
         if (!spill) {
             rom.rydd(0, true);
             return false;
         }
         this.naa = { k, rom, spill };
+        this.siste = this.s.naa;
         this.regissor.startet(k, this.s.naa);
         return true;
     }
@@ -230,12 +306,133 @@ export class Leder {
         n.spill.slutt?.();
         n.rom.slipp();
         this.rester.push(n.rom);
+        this.ferdige.add(n.rom.m.nr);
         this.naa = null;
+        this.siste = this.s.naa;
+        this.s.fiender.manus = null;
         this.regissor.slutt(n.k, this.situasjon(), opplevd);
+    }
+    /* ---------- sammen med andre ---------- */
+    private naere(d: number) {
+        const { nett, jeg: j } = this.s;
+        return nett
+            ? [...nett.andre.liste.values()].filter((a) => Math.hypot(a.x - j.x, a.z - j.z) < d)
+            : [];
+    }
+    private get bane(): Bane {
+        const f = this.s.fiender;
+        return {
+            liste: f.liste,
+            folk: this.folk,
+            kolliderer: this.s.kolliderer,
+            ny: (k) => f.legg(k),
+            fjern: (k) => {
+                f.fjern([k]);
+            },
+        };
+    }
+    private finnFolk() {
+        const { s } = this,
+            j = s.jeg;
+        this.folk = [
+            {
+                id: s.nett?.styrt ? s.nett.id : 0,
+                x: j.x,
+                z: j.z,
+                r: s.kamera.vend,
+                fart: s.farten,
+                borte: s.nede > 0 || Math.hypot(j.x, j.z) < BYRADIUS + 6,
+                lys: s.fiender.trygt(j.x, j.z),
+            },
+        ];
+        if (s.nett?.styrt)
+            for (const a of this.naere(130))
+                this.folk.push({
+                    id: a.id,
+                    x: a.f.x,
+                    z: a.f.z,
+                    r: a.r,
+                    fart: a.fart,
+                    borte: !!(a.flagg & FLAGG.nede),
+                    lys: !!(a.flagg & FLAGG.lys),
+                });
+    }
+    /** En i nærheten med lavere nummer er vert. Jo flere av dem, jo lenger venter min regissør på dem. */
+    private get rang() {
+        const { nett } = this.s;
+        return nett?.styrt ? this.naere(110).filter((a) => a.id < nett.id).length : 0;
+    }
+    /** Eleven gjør noe som teller for alle som er med. */
+    velg(rom: Rom, v: string) {
+        const n = this.naa;
+        if (!n || n.rom !== rom) return;
+        n.spill.valg?.(v, true);
+        if (rom.felles) this.s.nett?.si(['valg', rom.m.nr, v], true);
+        else valgManus(rom.m, v, this.folk[0], this.bane);
+    }
+    /** En av de andre gjorde det. */
+    valgt(nr: number, v: string) {
+        const n = this.naa;
+        if (n?.rom.m.nr === nr) n.spill.valg?.(v, false);
+    }
+    /** Tjeneren tar over monstrene. Er noe i gang, følger det med dit. */
+    deles(): Manus | undefined {
+        const n = this.naa;
+        this.siste = this.s.naa;
+        if (!n || !SCENER[n.k.id] || n.rom.m.over) return undefined;
+        n.rom.felles = true;
+        n.rom.venter = 4;
+        return kortManus(n.rom.m);
+    }
+    /** Du er alene igjen, og får monstrene tilbake. Det som var i gang, fortsetter her. */
+    slippes(l: Manus[]) {
+        const n = this.naa;
+        if (!n?.rom.felles) return;
+        const m = l.find((q) => q.nr === n.rom.m.nr);
+        n.rom.felles = false;
+        n.rom.venter = 0;
+        if (m) Object.assign(n.rom.m, m);
+        // Gikk monstrene med en annen, er det over for deg.
+        else if (n.k.monstre) this.avslutt(false);
+    }
+    /** Tjeneren forteller om en hendelse her: en ny, eller hvor langt den er kommet. */
+    fikk(m: Manus) {
+        const { s } = this,
+            n = this.naa,
+            k = KORT.find((q) => q.id === m.id);
+        if (n?.rom.m.nr === m.nr) {
+            const q = n.rom.m,
+                // Vi teller selv mellom beskjedene, og retter bare når det er langt unna.
+                lik = m.fase === q.fase && Math.abs(m.ft - q.ft) < 1;
+            n.rom.venter = 0;
+            n.rom.felles = true;
+            return void Object.assign(q, m, lik ? { t: q.t, ft: q.ft } : {});
+        }
+        if (!k || n || s.hule || m.over || this.ferdige.has(m.nr)) return;
+        if (Math.hypot(m.x - s.jeg.x, m.z - s.jeg.z) > 130) return;
+        if (!this.start(k, SCENER[k.id], m, true)) this.ferdige.add(m.nr);
+        else if (k.monstre) this.morke = 0;
+    }
+    /** Det ble ikke noe av den scenen. */
+    avvist(nr: number) {
+        if (this.naa?.rom.m.nr === nr) this.avslutt(false);
+    }
+    /** En annen har tent et bål. */
+    tent(x: number, z: number, s: number, sek: number) {
+        this.tente = this.tente.filter((b) => Math.hypot(b.x - x, b.z - z) > 1);
+        this.tente.push({ x, y: bakke(x, z), z, s, brenner: true, til: this.s.naa + sek });
+    }
+    /** Vi mistet tjeneren mens den styrte. Da tar vi over det vi så sist. */
+    mistet() {
+        const n = this.naa;
+        if (!n) return;
+        n.rom.felles = false;
+        n.rom.venter = 0;
     }
     steg(dt: number) {
         const { s } = this,
             ute = this.vandrer();
+        this.finnFolk();
         if (s.hule) {
             if (this.naa) this.avslutt(true);
             for (const r of this.rester) r.rydd(dt, true);
@@ -259,41 +456,74 @@ export class Leder {
         // Til den første tomta er valgt, går klokka saktere. Da er det fredelig lenger.
         if (ute) s.sp.gjort.utetid = this.utetid + (s.sp.gjort.teig ? dt : dt * 0.4);
         this.rester = this.rester.filter((r) => !r.rydd(dt));
+        this.ryddMonstre(dt);
         const a = this.naa;
         if (a) {
             const { rom, spill, k } = a,
                 p = spill.sted?.() ?? rom,
                 d = rom.naer(p.x, p.z);
             rom.tid += dt;
-            rom.naermest = Math.min(rom.naermest, d);
+            if (!rom.felles) stegManus(rom.m, dt, this.bane);
+            else {
+                glidManus(rom.m, dt, this.bane);
+                if (rom.venter > 0 && (rom.venter -= dt) <= 0) {
+                    this.gammelTjener = true;
+                    return this.avslutt(false);
+                }
+            }
+            s.fiender.manus = rom.felles ? null : rom.m;
+            rom.kortest = Math.min(rom.kortest, d);
             if (d < (SCENER[k.id]?.nok ?? 27)) rom.sistNaer = rom.tid;
             this.sist = { x: p.x, z: p.z, r: d };
-            // Overtar tjeneren monstrene midt i en scene, er den over.
-            const brutt = !!k.monstre && !!s.nett?.styrt,
-                gikk =
-                    d > 105 ||
-                    (!k.historie &&
-                        ((rom.tid > 12 && d > 68 && rom.naermest < 34) ||
-                            // Eleven bryr seg ikke om det, eller er ferdig med det. Da er det plass til noe nytt.
-                            (rom.tid > 42 && rom.tid - rom.sistNaer > 28) ||
-                            rom.tid > 300));
-            if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
+            const gikk =
+                d > (rom.felles ? 135 : 105) ||
+                (!k.historie &&
+                    ((rom.tid > 12 && d > 68 && rom.kortest < 34) ||
+                        // Eleven bryr seg ikke om det, eller er ferdig med det. Da er det plass til noe nytt.
+                        (rom.tid > 42 && rom.tid - rom.sistNaer > 28) ||
+                        rom.tid > 300));
+            if (gikk || spill.steg(dt)) this.avslutt(rom.kortest < 24);
         } else {
             // Lengre mellom hendelsene så lenge eleven leter etter et sted å bo.
             const q = this.situasjon(),
+                { rang } = this,
+                // Er dere flere, velger verten. De andre venter, og tar over hvis han ikke gjør noe.
+                venter = rang > 0 && s.naa - this.siste < 45 + 20 * rang,
                 k =
-                    this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.75, q, ute) ??
-                    (ute && this.morke > TRAPP.folger ? this.natta(q) : null);
+                    (venter
+                        ? null
+                        : this.regissor.steg(s.sp.gjort.teig ? dt : dt * 0.75, q, ute)) ??
+                    // Natta tar den som går i mørket, uansett hvem som er vert.
+                    (ute && this.morke > TRAPP.folger + rang * 9 ? this.natta(q) : null);
             if (k && !this.spill(k.id)) this.regissor.ikkePlass(k);
         }
         // Bålene varmer, og de små monstrene holder seg unna lyset.
         s.fiender.lys = [...this.alleBaal().map((b) => ({ x: b.x, z: b.z, r: LYSRING * b.s }))];
+        this.tente = this.tente.filter((b) => b.til > s.naa);
         // Ved et bål får du kreftene tilbake.
         if (
             s.fiender.fare < 0.2 &&
             s.fiender.lys.some((b) => Math.hypot(b.x - s.jeg.x, b.z - s.jeg.z) < b.r)
         )
             s.sp.liv = Math.max(s.sp.liv, Math.min(maksLiv(s.sp), s.sp.liv + dt * 5));
+    }
+    /** Monstrene fra hendelser som er over, får gå når de er langt unna. Og hjemme skal det være trygt. */
+    private ryddMonstre(dt: number) {
+        const { s } = this,
+            j = s.jeg;
+        if ((this.rydding -= dt) > 0) return;
+        this.rydding = 1;
+        s.fiender.hjem = s.samfunn.alleTeiger
+            .filter((t) => Math.hypot(t.x - j.x, t.z - j.z) < 160)
+            .map((t) => ({ x: t.x, z: t.z, r: TEIGSIDE * 0.7 }));
+        if (s.nett?.styrt) return;
+        const bort = s.fiender.liste.filter(
+            (k) =>
+                k.rolle &&
+                k.rolle[0] !== this.naa?.rom.m.nr &&
+                Math.hypot(k.x - j.x, k.z - j.z) > 85
+        );
+        if (bort.length) s.fiender.fjern(bort);
     }
     /** Du har gått lenge nok i mørket. Nå kommer det noe. */
     private natta(q: Situasjon) {
@@ -323,6 +553,7 @@ export class Leder {
             ...(this.naa ? [this.naa.rom] : []).flatMap((r) => r.baal),
             ...this.rester.flatMap((r) => r.baal),
             ...this.faste(),
+            ...this.tente,
         ].filter((b) => b.brenner);
     }
     private tegnBaal(b: Baal, t: number) {
@@ -354,7 +585,7 @@ export class Leder {
                     this.ting.legg(q.navn, q.x, q.y, q.z, q.r, q.s * q.vis, q.rx, q.rz, q.farge);
             for (const b of r.baal) this.tegnBaal(b, t);
         }
-        for (const b of this.faste()) this.tegnBaal(b, t);
+        for (const b of [...this.faste(), ...this.tente]) this.tegnBaal(b, t);
         this.naa?.spill.tegn?.();
         s.villmark.ekstra();
         this.glo.ferdig();
@@ -407,7 +638,5 @@ export class Leder {
         this.royk.dispose();
     }
 }
-/** Så langt fra et bål de små monstrene holder seg, i meter. */
-const LYSRING = 6.4;
 const GLO = new T.Color('#ff7a2e'),
     GULL = new T.Color('#ffd98a');

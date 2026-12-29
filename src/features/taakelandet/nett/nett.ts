@@ -88,6 +88,7 @@ export class Nett {
         this.inne = [];
         this.andre.tom();
         this.s.fiender.sluttSpeil();
+        this.s.villmark.leder.mistet();
         if (kode === ANNETVINDU) {
             // Prøvde vi igjen, ville de to vinduene kastet hverandre ut i det uendelige.
             this.slutt = true;
@@ -189,6 +190,7 @@ export class Nett {
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
                 (s.funn.rir << RIDBIT) |
                 (kan(s.sp, 'blomsterspor') ? FLAGG.blomster : 0) |
+                (!s.hule && s.fiender.trygt(j.x, j.z) ? FLAGG.lys : 0) |
                 { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
                     s.kropp.modus
                 ],
@@ -272,13 +274,24 @@ export class Nett {
                 if (u[2] !== this.bytter) return;
                 if (u[1]) {
                     this.styrt = true;
-                    this.si(['kryp', s.fiender.liste.filter((k) => k.t !== 'dod').map(kort)], true);
+                    const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),
+                        m = s.hule ? undefined : s.villmark.leder.deles();
+                    this.si(m ? ['kryp', l, m] : ['kryp', l], true);
                     s.fiender.begynnSpeil();
                 } else {
                     this.styrt = false;
                     s.fiender.sluttSpeil(u[3] ?? []);
+                    s.villmark.leder.slippes(u[4] ?? []);
                 }
                 return;
+            case 'scene':
+                return this.styrt ? s.villmark.leder.fikk(u[1]) : undefined;
+            case 'ikkescene':
+                return s.villmark.leder.avvist(u[1]);
+            case 'valg':
+                return s.villmark.leder.valgt(u[1], u[2]);
+            case 'tent':
+                return s.villmark.tent(u[1], u[2], u[3], u[4]);
             case 'k':
                 return this.styrt ? s.fiender.speile(u[1]) : undefined;
             case 'h':

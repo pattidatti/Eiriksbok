@@ -2,6 +2,7 @@
 
 import { LANDENE } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp, type Tilstand } from '../regler/kryp';
+import type { Manus } from '../regler/manus';
 import type { Spiller } from '../regler/spiller';
 import type { Bygd, Hvem, Teig } from '../regler/teig';
 import type { Krukke, Sekk } from '../regler/ting';
@@ -19,6 +20,8 @@ export const FLAGG = {
     svom: 128,
     /** Det vokser blomster i fotsporene. Bitene 8 til 10 er dyret eleven rir på. */
     blomster: 2048,
+    /** Eleven er ved et bål eller hjemme. Der tør ikke de små monstrene seg inn. */
+    lys: 4096,
 };
 /** Det eleven rir på ligger øverst i det samme tallet. */
 export const RIDBIT = 8;
@@ -40,7 +43,14 @@ export type Inn =
     | ['hvem', h: Hvem, pris: number]
     | ['bruk', eier: number]
     | ['kasse']
-    | ['kryp', l: Kryp[]]
+    /** Her er monstrene mine, og hendelsen jeg er midt i. */
+    | ['kryp', l: Kryp[], hendelse?: Manus]
+    /** Noe begynner her. Tjeneren sjekker det og sier det videre til dem som er nær. */
+    | ['scene', m: Manus]
+    /** Eleven gjorde noe i en hendelse. */
+    | ['valg', hendelse: number, valg: string]
+    /** Eleven tente et bål. */
+    | ['tent', x: number, z: number, s: number]
     | ['hule', fro: number]
     | ['ut']
     | ['spor', id: number]
@@ -71,6 +81,9 @@ export type Krypdata = [
     slag: number,
     fart: number,
     leir: number,
+    /** Hendelsen den er med i, og hvilken av dem den er. */
+    hendelse?: number,
+    rolle?: number,
 ];
 export type Folkdata = [
     id: number,
@@ -100,7 +113,14 @@ export type Ut =
     | ['borte', id: number]
     | ['naer', ja: 0 | 1]
     /** Tjeneren tar over monstrene, eller gir dem tilbake. `sted` teller hvor mange ganger du har gått inn og ut av huler. */
-    | ['styrer', ja: 0 | 1, sted: number, l?: Kryp[]]
+    | ['styrer', ja: 0 | 1, sted: number, l?: Kryp[], hendelser?: Manus[]]
+    /** En hendelse i nærheten: ny, eller hvor langt den er kommet. */
+    | ['scene', m: Manus]
+    /** Den hendelsen ble det ikke noe av. */
+    | ['ikkescene', hendelse: number]
+    | ['valg', hendelse: number, valg: string]
+    /** Et bål noen har tent, og hvor mange sekunder det brenner til. */
+    | ['tent', x: number, z: number, s: number, sek: number]
     | ['k', l: Krypdata[]]
     | ['h', slag: string, kryp: number, delaktig: 0 | 1]
     | ['au', fra: number, skade: number, x: number, z: number, kast: number]
@@ -157,6 +177,7 @@ export const pakkKryp = (k: Kryp): Krypdata => [
     k.slag,
     R(k.fart * 50),
     k.bo?.[0] === 'L' ? +k.bo.slice(1) : 0,
+    ...(k.rolle ?? []),
 ];
 /** Retter et monster etter det tjeneren sier. Plassen jevnes ut av den som tegner. */
 export const pakkUt = (d: Krypdata, k: Kryp) => {
@@ -177,5 +198,6 @@ export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.slag = d[13];
     k.fart = d[14] / 50;
     k.bo = d[15] ? `L${d[15]}` : undefined;
+    k.rolle = d[16] ? [d[16], d[17] ?? 0] : undefined;
     return { x: d[2] / 20, z: d[3] / 20 };
 };
