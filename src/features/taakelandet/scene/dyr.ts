@@ -690,22 +690,31 @@ export class Dyrene {
             const q = this.svermer[i];
             if (!this.sverm(q)) continue;
             q.f += dt;
-            const v = Math.sin(q.f * 0.7 + i) * 2.2 + i;
-            q.x += Math.sin(v) * dt * 1.25;
-            q.z += Math.cos(v) * dt * 1.25;
+            // De viker unna når du kommer, og flagrer opp.
+            const dx = q.x - x,
+                dz = q.z - z,
+                d = Math.hypot(dx, dz) || 1,
+                redd = 1 - jevn(d, 1.4, 3.6);
+            q.vx += ((dx / d) * redd * 5.5 - q.vx) * Math.min(1, dt * 5);
+            q.vz += ((dz / d) * redd * 5.5 - q.vz) * Math.min(1, dt * 5);
+            const loft = klem(Math.hypot(q.vx, q.vz) / 4, 0, 1),
+                v = loft > 0.25 ? Math.atan2(q.vx, q.vz) : Math.sin(q.f * 0.7 + i) * 2.2 + i;
+            q.x += (Math.sin(v) * 1.1 + q.vx) * dt;
+            q.z += (Math.cos(v) * 1.1 + q.vz) * dt;
             // Av og til setter de seg på en blomst.
-            const sitter = jevn(Math.sin(q.f * 0.31 + i * 2), 0.72, 0.9);
+            const sitter = jevn(Math.sin(q.f * 0.31 + i * 2), 0.72, 0.9) * (1 - loft);
             this.flokk('sommerfugl').legg(
                 {
                     x: q.x,
                     y:
                         bakke(q.x, q.z) +
-                        0.55 +
+                        0.5 +
+                        loft * 0.7 +
                         (1 - sitter) *
                             (0.55 + 0.5 * Math.sin(q.f * 1.3 + i) + 0.12 * Math.sin(q.f * 9)),
                     z: q.z,
                     r: v,
-                    s: land === 'taake' ? 1.7 : 1.05 + (i % 3) * 0.15,
+                    s: land === 'taake' ? 0.95 : 0.5 + (i % 3) * 0.08,
                 },
                 [0, 0, 0, 0.55 + Math.sin(t * bland(17, 2.5, sitter) + i * 2) * 0.85],
                 -0.15,
