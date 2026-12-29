@@ -264,16 +264,13 @@ export const blaabaer = () => {
         for (let i = 0; i < 7; i++) {
             const a = i * 2.4,
                 d = 0.16 + i * 0.05;
-            b.kule(
-                0.026,
-                i % 3 ? '#3b4fa8' : '#6f86dc',
-                Math.cos(a) * d,
-                0.26 - i * 0.012,
-                Math.sin(a) * d,
-                0,
-                0,
-                0,
-                1,
+            v.kort(
+                [Math.cos(a) * d, 0.27 - i * 0.012, Math.sin(a) * d],
+                [Math.cos(a) * 0.4, 0.9, Math.sin(a) * 0.4],
+                0.038,
+                A.set(i % 3 ? '#3b4fa8' : '#6f86dc'),
+                CE.mose,
+                a,
                 0
             );
         }
