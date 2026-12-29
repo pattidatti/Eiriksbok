@@ -526,6 +526,19 @@ describe('prøvene hos mestrene', () => {
         s.utstyr.vaapen = 2;
         expect(merketHos(s, 'smed')).toBe('klar');
     });
+    it('lar bare én mester rope om gangen den første dagen', () => {
+        const s = fraOya(),
+            roper = () => MESTRENE.filter((m) => merketHos(s, m) === 'ny');
+        expect(roper()).toEqual(['smed']);
+        for (const m of ['smed', 'snekker', 'kokk'] as const) {
+            s.gjort[`sett:${m}1`] = s.gjort[`mott:${m}`] = 1;
+            expect(roper().length, m).toBeLessThan(2);
+            s.gjort[`prove:${m}1`] = 1;
+            gjor(s, 'prove');
+        }
+        // Etter tre prøver kjenner du byen, og da kan alle si fra.
+        expect(roper().length).toBeGreaterThan(2);
+    });
     it('gir kappa til den som er ferdig med en hel rekke', () => {
         for (const m of MESTRENE) {
             const q = SKATTER.find((t) => t.fra === `mester:${m}`);
