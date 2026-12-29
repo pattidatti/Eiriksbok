@@ -135,6 +135,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                 {t.bygger ? (
                     <>
                         <Trykknapp
+                            key="sett"
                             navn="Sett"
                             className="stor bygg"
                             ned={() => s.holdSlag(true)}
@@ -153,6 +154,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                     <>
                         {kanSlaa && (
                             <Trykknapp
+                                key="slå"
                                 navn="Slå"
                                 className={`stor ${nySlag}`}
                                 ned={() => s.holdSlag(true)}
