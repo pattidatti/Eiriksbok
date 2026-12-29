@@ -611,6 +611,28 @@
     white-space: nowrap;
     animation: taake-dunk 1.2s infinite;
 }
+/* Musa går fra side til side, slik hånda skal gjøre. */
+.taake-vink.mus {
+    animation: none;
+}
+.taake-vink.mus .tegn {
+    width: 2em;
+    height: 2em;
+    animation: taake-drag 1.6s ease-in-out infinite;
+}
+@keyframes taake-drag {
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-vink.mus .tegn {
+        animation: none;
+    }
+}
 .taake-tips {
     position: absolute;
     left: 50%;

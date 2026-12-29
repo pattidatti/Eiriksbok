@@ -151,8 +151,10 @@ export const Vink = ({ s }: { s: Spill }) => {
         v &&
         v.knapp !== 'bygg' &&
         !opptatt && (
-            <div className="taake-vink" key={v.tekst}>
-                {v.knapp === 'slag' ? (
+            <div className={`taake-vink ${v.knapp}`} key={v.tekst}>
+                {v.knapp === 'mus' ? (
+                    <Tegn n="musdrag" />
+                ) : v.knapp === 'slag' ? (
                     <Tegn n="mus" />
                 ) : (
                     <kbd>{v.knapp === 'hopp' ? 'Mellomrom' : 'Shift'}</kbd>

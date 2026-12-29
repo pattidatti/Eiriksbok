@@ -44,7 +44,7 @@ export type Fall = {
     lenge: string;
     igjen: string;
 };
-export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg'; tekst: string };
+export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'mus'; tekst: string };
 export type Skattenytt = {
     id: string;
     navn: string;
