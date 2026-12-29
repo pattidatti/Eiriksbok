@@ -147,7 +147,9 @@ export class Himmel {
  f += varm * (pow(mot, 260.) * .5 + pow(mot, 40.) * .16) * (1. - natt * .55) * (1. - gra * .9);
  f = mix(f, vec3(1., .97, .86), smoothstep(.99855, .9991, mot) * (1. - natt) * (1. - gra));
  if (natt > .02) {
-  float m = smoothstep(.99915, .9994, mot);
+ // Skyene dekker stjernene, månen og nordlyset.
+ float klart = 1. - gra * .9; vec3 foer = f;
+ float m = smoothstep(.99915, .9994, mot);
   vec3 q = d * 60.; float krater = texture2D(stoyT, q.xy * .012).r;
   // Stjernene, og et belte der de står tettere.
   vec3 g = floor(d * 170.); float tilf = h(g), belte = exp(-pow(dot(d, normalize(vec3(.55, .42, -.62))), 2.) * 9.);
@@ -170,6 +172,7 @@ export class Himmel {
   }
   f = mix(f, vec3(.96, .97, 1.) * (.78 + .3 * krater), m * natt);
   f += vec3(.55, .65, 1.) * pow(mot, 60.) * natt * .22;
+ f = mix(foer, f, klart);
  }
  gl_FragColor = vec4(mix(f, dis, hule), 1.); }`,
             })

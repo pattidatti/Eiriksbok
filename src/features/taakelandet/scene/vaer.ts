@@ -240,6 +240,8 @@ export class Vaer {
         h.bue = naa.bue * ute;
         h.morgendis = naa.dotter * ute;
         felles.vaat.value = naa.vaat * ute;
+        // Det blåser mer når det regner og snør.
+        felles.vind.value = 1 + 0.9 * Math.max(naa.regn, naa.sno * 0.5) * ute;
         const mest = Math.max(naa.regn, naa.sno, naa.aske);
         this.m.visible = !!ute && Math.max(mest, naa.dotter) > 0.02;
         if (!this.m.visible) return;
