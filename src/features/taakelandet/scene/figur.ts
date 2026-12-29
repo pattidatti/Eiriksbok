@@ -30,6 +30,15 @@ export type Figur = {
     rull: number;
     blink: number;
     kvetsj: number;
+    /** 0-1: hvor mye figuren er i lufta, henger i en bergvegg, svever eller svømmer. */
+    luft: number;
+    klatrer: number;
+    svever: number;
+    svommer: number;
+    /** Farten opp og ned, i meter i sekundet. */
+    vy: number;
+    /** 0-1 gjennom et drag med fiskestanga, ellers -1. */
+    fisker: number;
     hopp: number;
     ned: number;
     kast: number;
@@ -85,6 +94,12 @@ export const nyFigur = (u: Utseende): Figur => ({
     rull: 0,
     blink: 0,
     kvetsj: 0,
+    luft: 0,
+    klatrer: 0,
+    svever: 0,
+    svommer: 0,
+    vy: 0,
+    fisker: -1,
     hopp: 0,
     ned: 0,
     kast: 0,

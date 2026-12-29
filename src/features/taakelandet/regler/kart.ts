@@ -68,6 +68,11 @@ export const VEI: [number, number][] = [[0, 1], [0, 2], [1, 3], [3, 4], [3, 5], 
 export const BYRADIUS = 62;
 /** Inngangen til den første hula, et minutt å gå fra byen. */
 export const DALGROTTA = { x: 372, z: -246 };
+/** Berghylla sør for byen, der eleven begynner. Rett ned mot byen, slak på baksiden. */
+export const UTKIKKEN = { x: 26, z: 322, topp: 66 };
+/** Stien fra den søndre porten og opp på Utkikken. */
+// prettier-ignore
+const STI: [number, number][] = [[2, 40], [6, 66], [16, 100], [44, 140], [92, 186], [132, 244], [134, 306], [104, 356], [66, 366], [40, 346]];
 /** Leirtaket ligger der elva svinger forbi byen. */
 export const LEIRTAKET = { x: -186, z: 34 };
 
@@ -311,6 +316,52 @@ const lagElv = (): Linje => {
     return { x, z, h: jevnUt(h, 3, 3), bred };
 };
 
+/** Stien opp til Utkikken: smal, og følger lia. */
+const lagSti = (): Linje => {
+    const x: number[] = [],
+        z: number[] = [],
+        h: number[] = [];
+    for (let i = 0; i < STI.length - 1; i++) {
+        const p = (k: number) => STI[klem(k, 0, STI.length - 1)],
+            [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+        for (let t = 0; t < 1; t += 0.12) {
+            const f = (q: number) =>
+                0.5 *
+                (2 * b[q] +
+                    (c[q] - a[q]) * t +
+                    (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t +
+                    (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t);
+            x.push(f(0));
+            z.push(f(1));
+        }
+    }
+    for (let i = 0; i < x.length; i++) h.push(utenVei(x[i], z[i]));
+    h[h.length - 1] = UTKIKKEN.topp;
+    return { x, z, h: jevnUt(h, 4, 3), bred: x.map(() => 1.8) };
+};
+/** Landet rundt byen og Utkikken, før veiene er gravd inn. */
+const utenVei = (x: number, z: number) => {
+    let h = raaHoyde(x, z);
+    const fraBy = x * x + z * z;
+    if (fraBy < 300 * 300) h = bland(BYHOYDE, h, jevn(Math.sqrt(fraBy), BYRADIUS + 14, 290));
+    const dx = x - UTKIKKEN.x,
+        dz = z - UTKIKKEN.z,
+        d = Math.hypot(dx, dz);
+    if (d < 190) {
+        // Stupet vender mot byen i nord. Mot sør og øst går det slakt ned.
+        const bak = (dz * 0.86 + dx * 0.5) / (d || 1),
+            kant = 17 + 3.5 * stoy(dx / 13 + 7, dz / 13),
+            bred = bland(15, 150, jevn(bak, -0.25, 0.75)),
+            hylle = 6 * jevn(d, kant + bred * 0.35, kant + bred * 0.42);
+        h = Math.max(
+            h,
+            bland(UTKIKKEN.topp + 0.6 * stoy(dx / 9, dz / 9), h, jevn(d - kant, 0, bred)) -
+                hylle * jevn(-bak, 0, 0.5) * 0.5
+        );
+    }
+    return h;
+};
+
 type Bit = { l: Linje; i: number };
 const NETT = 96;
 const lagNett = (linjer: Linje[], rundt: number) => {
@@ -337,7 +388,8 @@ let nett: { vei: Map<number, Bit[]>; elv: Map<number, Bit[]>; veier: Linje[]; el
     null;
 export const linjene = () => {
     if (!nett) {
-        const veier = VEI.map(lagVei),
+        // Stien ligger sist, så de andre veiene har samme nummer som i VEI.
+        const veier = [...VEI.map(lagVei), lagSti()],
             elva = lagElv();
         nett = { veier, elva, vei: lagNett(veier, VEIRAND), elv: lagNett([elva], ELVERAND) };
     }
@@ -372,9 +424,7 @@ export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 })
 
 /** Høyden på bakken i meter. Havet er 0. */
 export const hoyde = (x: number, z: number) => {
-    let h = raaHoyde(x, z);
-    const fraBy = x * x + z * z;
-    if (fraBy < 300 * 300) h = bland(BYHOYDE, h, jevn(Math.sqrt(fraBy), BYRADIUS + 14, 290));
+    let h = utenVei(x, z);
     for (const s of STED) {
         if (!s.i) continue;
         const dx = x - s.x,
@@ -385,7 +435,10 @@ export const hoyde = (x: number, z: number) => {
     const v = veiVed(x, z, vA);
     // Der fjellet er høyt over veien, blir skråningen bredere, så det blir en dal og ikke en sprekk.
     if (v.d < VEIRAND)
-        h = bland(v.h, h, jevn(v.d, 3.6, klem(34 + Math.abs(h - v.h) * 0.9, 34, VEIRAND)));
+        h =
+            v.bred < 2
+                ? bland(v.h, h, jevn(v.d, 2.2, 9 + Math.abs(h - v.h) * 1.1))
+                : bland(v.h, h, jevn(v.d, 3.6, klem(34 + Math.abs(h - v.h) * 0.9, 34, VEIRAND)));
     const e = elvVed(x, z, eA);
     if (e.d < ELVERAND) {
         const dal = bland(e.h + 0.9, h, jevn(e.d, e.bred + 1.5, ELVERAND));

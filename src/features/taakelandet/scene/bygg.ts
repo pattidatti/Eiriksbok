@@ -1,7 +1,7 @@
 // Byggesettet: modeller av enkle former, og materialet som alt i verden deler.
 
 import * as T from 'three';
-import { lagTilfeldig } from '../regler/tall';
+import { bland, klem, lagTilfeldig } from '../regler/tall';
 
 type Farge = string | ((x: number, y: number, z: number) => string);
 type Skala = number | [number, number, number];
@@ -12,6 +12,38 @@ const F = new T.Color(),
     E = new T.Euler(),
     P = new T.Vector3(),
     S = new T.Vector3();
+
+/** En boks med skrå kanter som fanger lyset. */
+const rundboks = (w: number, h: number, d: number, k: number) => {
+    const g = new T.BoxGeometry(w, h, d, 3, 3, 3),
+        p = g.attributes.position,
+        n = g.attributes.normal;
+    const v = (a: number, l: number) => {
+        // Tre ruter per side: de to midterste linjene flyttes ut til kanten.
+        const u = a / l;
+        return Math.abs(u) > 0.4 ? Math.sign(u) * l * 0.5 : Math.sign(u) * (l * 0.5 - k);
+    };
+    for (let i = 0; i < p.count; i++) {
+        const x = v(p.getX(i), w),
+            y = v(p.getY(i), h),
+            z = v(p.getZ(i), d),
+            ix = Math.sign(x) * (w / 2 - k),
+            iy = Math.sign(y) * (h / 2 - k),
+            iz = Math.sign(z) * (d / 2 - k),
+            ux = Math.abs(x) > w / 2 - k * 0.5 ? Math.sign(x) : 0,
+            uy = Math.abs(y) > h / 2 - k * 0.5 ? Math.sign(y) : 0,
+            uz = Math.abs(z) > d / 2 - k * 0.5 ? Math.sign(z) : 0,
+            l = Math.hypot(ux, uy, uz) || 1;
+        p.setXYZ(
+            i,
+            ux ? ix + (ux / l) * k : x,
+            uy ? iy + (uy / l) * k : y,
+            uz ? iz + (uz / l) * k : z
+        );
+        n.setXYZ(i, ux / l, uy / l, uz / l);
+    }
+    return g;
+};
 
 let rnd = lagTilfeldig(11);
 /** Samme modell hver gang, uansett hvor mange som er bygd før. */
@@ -39,10 +71,12 @@ export class Bygg {
         const q = geo.index ? geo.toNonIndexed() : geo.clone();
         if (Array.isArray(s)) S.set(...s);
         else S.set(s, s, s);
+        // Runde former beholder normalene sine, så de blir myke. Bokser og kantete stein får harde flater.
         q.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S));
-        q.computeVertexNormals();
         const a = q.attributes.position,
-            n = q.attributes.normal;
+            n = q.attributes.normal,
+            // Én liten fargeforskjell per del, ikke per trekant. Da ser flatene malte ut.
+            ulik = 0.95 + rnd() * 0.1;
         let tint = 0;
         for (let i = 0; i < a.count; i++) {
             this.p.push(a.getX(i), a.getY(i), a.getZ(i));
@@ -50,9 +84,10 @@ export class Bygg {
             if (i % 3 === 0) {
                 let f =
                     typeof farge === 'function' ? farge(a.getX(i), a.getY(i), a.getZ(i)) : farge;
-                tint = f[0] === '!' ? 1 : 0;
-                if (tint) f = f.slice(1);
-                F.set(f).multiplyScalar(0.93 + rnd() * 0.14);
+                tint = f[0] === '!' ? 1 : f === GLO ? -1 : 0;
+                if (tint > 0) f = f.slice(1);
+                F.set(f);
+                if (tint >= 0) F.multiplyScalar(ulik);
             }
             this.c.push(F.r, F.g, F.b);
             this.t.push(tint);
@@ -60,11 +95,18 @@ export class Bygg {
         geo.dispose();
         return this;
     }
+    /** Avrundede kanter på boksene som kommer etter denne, i meter. 0 gir skarpe kanter. */
+    fas(n: number) {
+        this.kant = n;
+        return this;
+    }
+    private kant = 0;
     boks(w: number, h: number, d: number, f: Farge, ...r: Plass) {
-        return this.legg(new T.BoxGeometry(w, h, d), f, ...r);
+        const k = Math.min(this.kant, Math.min(w, h, d) * 0.45);
+        return this.legg(k > 0.004 ? rundboks(w, h, d, k) : new T.BoxGeometry(w, h, d), f, ...r);
     }
     ror(a: number, b: number, h: number, n: number, f: Farge, ...r: Plass) {
-        return this.legg(new T.CylinderGeometry(a, b, h, n), f, ...r);
+        return this.legg(new T.CylinderGeometry(a, b, h, n > 5 ? n + 2 : n), f, ...r);
     }
     kjegle(r: number, h: number, n: number, f: Farge, ...q: Plass) {
         return this.legg(new T.ConeGeometry(r, h, n), f, ...q);
@@ -106,8 +148,26 @@ export class Bygg {
         for (const t of b.t) this.t.push(t);
         return this;
     }
-    geo() {
+    /** Ferdig modell. `skygge` er hvor mørkt det blir nederst og under kanter, som om lyset ikke når helt ned. */
+    geo(skygge = 0.3) {
         const b = new T.BufferGeometry();
+        let lav = 1e9,
+            hoy = -1e9;
+        for (let i = 1; i < this.p.length; i += 3) {
+            lav = Math.min(lav, this.p[i]);
+            hoy = Math.max(hoy, this.p[i]);
+        }
+        const opp = Math.min(2.2, (hoy - lav) * 0.7) || 1;
+        for (let i = 0; i < this.t.length; i++) {
+            if (this.t[i] < 0) continue;
+            const k = klem((this.p[i * 3 + 1] - lav) / opp, 0, 1),
+                m =
+                    (1 - skygge * (1 - k) * (1 - k)) *
+                    (1 - skygge * 0.55 * Math.max(0, -this.n[i * 3 + 1]));
+            this.c[i * 3] *= m;
+            this.c[i * 3 + 1] *= m * (0.985 + 0.015 * m);
+            this.c[i * 3 + 2] *= bland(1, m, 0.88);
+        }
         b.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
         b.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
         b.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
@@ -175,9 +235,9 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
             s.vertexShader.replace(
                 '#include <color_vertex>',
                 `vColor = vec3(1.0); vColor *= color;
- if (tint < .5 && color.r > .85 && color.g > .6 && color.g < .75 && color.b > .1 && color.b < .25) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
+ if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
  #ifdef USE_INSTANCING_COLOR
- vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, tint);
+ vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, max(tint, 0.));
  #endif
  ${
      slag === 'plante'

@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
+import type { Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
 import { ny, stoff, type Bygg } from './bygg';
 import * as mod from './modeller';
@@ -25,8 +26,7 @@ export type Sone =
           z: number;
           r: number;
       };
-/** Rette vegger du ikke kan gå gjennom: midtpunkt, halv lengde og bredde, dreining. */
-export type Vegg = { x: number; z: number; hl: number; hb: number; r: number };
+export type { Vegg };
 
 const paa = (a: number, d: number): [number, number] => [Math.sin(a) * d, Math.cos(a) * d];
 
@@ -80,6 +80,10 @@ export class By {
                 k = v.x.findIndex((x, n) => Math.hypot(x, v.z[n]) > BYRADIUS);
             this.portene.push(Math.atan2(v.x[k], v.z[k]));
         });
+        // Den søndre porten, der stien fra Utkikken kommer inn.
+        const sti = veier[veier.length - 1],
+            k0 = sti.x.findIndex((x, n) => Math.hypot(x, sti.z[n]) > BYRADIUS);
+        this.portene.push(Math.atan2(sti.x[k0], sti.z[k0]));
         const vedPort = (a: number, d: number) =>
             this.portene.some((p) => Math.abs(Math.atan2(Math.sin(a - p), Math.cos(a - p))) < d);
         for (const p of this.portene) {

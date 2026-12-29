@@ -30,6 +30,7 @@ import {
     veiVed,
     type Land,
 } from './regler/kart';
+import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, type Ting } from './regler/natur';
 import { gjor, maksLiv, niva, tren, type Spiller } from './regler/spiller';
@@ -106,6 +107,8 @@ export class Spill {
     readonly samfunn: Samfunn;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
+    /** Alt du kan stå på eller støte borti utenom bakken: gulv, trapper, tak, heller og tårn. */
+    readonly hoyder = new Hoyder();
     readonly tall: Tallene;
     readonly tavle = new Tavle();
     readonly ute = new T.Group();

@@ -1,0 +1,179 @@
+// Høyde: alt du kan stå oppå som ikke er bakken, og alt du støter borti.
+// Gulv, trapper, tak, steinheller, tårn og bygninger legger inn formene sine her.
+
+/**
+ * Noe du kan stå på: et dreid rektangel (eller en sirkel) i høyden `y`.
+ * `hl` er halv lengde langs egen x, `hb` halv bredde langs egen z. Dreiningen er som i three.js.
+ * Med `stig` er det en skråning: høyden går fra `y` ved egen -z til `y + stig` ved egen +z.
+ */
+export type Flate = {
+    x: number;
+    z: number;
+    r: number;
+    hl: number;
+    hb: number;
+    y: number;
+    stig?: number;
+    rund?: boolean;
+};
+/** Noe du støter borti. Uten `y0` og `y1` er det i veien uansett hvor høyt du er. */
+export type Vegg = {
+    x: number;
+    z: number;
+    hl: number;
+    hb: number;
+    r: number;
+    /** Nederste og øverste punkt. Er føttene dine over `y1`, går du klar. */
+    y0?: number;
+    y1?: number;
+    /** Rund i stedet for firkantet. Da er `hl` radien. */
+    rund?: boolean;
+};
+export type Former = { flater?: Flate[]; vegger?: Vegg[] };
+
+const RUTE = 8,
+    nr = (i: number, j: number) => i * 65536 + j;
+/** Hvor høyt eleven stiger opp uten å hoppe. */
+export const TRINN = 0.62;
+
+export class Hoyder {
+    private flater = new Map<number, Flate[]>();
+    private vegger = new Map<number, Vegg[]>();
+    private grupper = new Map<string, Former>();
+
+    /** Setter inn alt som hører til én ting, eller bytter det ut. Tomt fjerner det. */
+    sett(navn: string, f: Former | null) {
+        const for_ = this.grupper.get(navn);
+        if (for_) {
+            this.ut(this.flater, for_.flater);
+            this.ut(this.vegger, for_.vegger);
+            this.grupper.delete(navn);
+        }
+        if (!f || !(f.flater?.length || f.vegger?.length)) return;
+        this.grupper.set(navn, f);
+        this.inn(this.flater, f.flater);
+        this.inn(this.vegger, f.vegger);
+    }
+    har(navn: string) {
+        return this.grupper.has(navn);
+    }
+    private ruter(q: { x: number; z: number; hl: number; hb: number; rund?: boolean }) {
+        const d = q.rund ? q.hl : Math.hypot(q.hl, q.hb),
+            l: number[] = [];
+        for (let i = Math.floor((q.x - d) / RUTE); i <= Math.floor((q.x + d) / RUTE); i++)
+            for (let j = Math.floor((q.z - d) / RUTE); j <= Math.floor((q.z + d) / RUTE); j++)
+                l.push(nr(i, j));
+        return l;
+    }
+    private inn<X extends Flate | Vegg>(m: Map<number, X[]>, l?: X[]) {
+        for (const q of l ?? [])
+            for (const k of this.ruter(q)) {
+                const a = m.get(k);
+                if (a) a.push(q);
+                else m.set(k, [q]);
+            }
+    }
+    private ut<X extends Flate | Vegg>(m: Map<number, X[]>, l?: X[]) {
+        for (const q of l ?? [])
+            for (const k of this.ruter(q)) {
+                const a = m.get(k);
+                if (!a) continue;
+                const i = a.indexOf(q);
+                if (i >= 0) a.splice(i, 1);
+                if (!a.length) m.delete(k);
+            }
+    }
+    /** Den høyeste flata som er under `y`, eller null. `r` gjør kantene litt snillere. */
+    stotte(x: number, z: number, y: number, r = 0.18): number | null {
+        const l = this.flater.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE)));
+        if (!l) return null;
+        let best: number | null = null;
+        for (const f of l) {
+            const h = hoydeI(f, x, z, r);
+            if (h !== null && h <= y && (best === null || h > best)) best = h;
+        }
+        return best;
+    }
+    /** Alle flatene over et punkt, til kameraet og byggingen. */
+    *over(x: number, z: number): Generator<Flate> {
+        const l = this.flater.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE)));
+        if (l) for (const f of l) if (hoydeI(f, x, z, 0) !== null) yield f;
+    }
+    /** Skyver en rund figur ut av det den har havnet inni. `y` er føttene, `h` er høyden på figuren. */
+    skyvUt(p: { x: number; z: number }, r: number, y: number, h = 1.7) {
+        let traff = false;
+        const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
+        if (l) for (const v of l) if (skyvFra(v, p, r, y, h)) traff = true;
+        return traff;
+    }
+    /** Er punktet inni noe? Til kameraet og krukkene. */
+    inni(x: number, y: number, z: number, r = 0) {
+        const l = this.vegger.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE)));
+        if (!l) return false;
+        for (const v of l) {
+            if (y < (v.y0 ?? -1e9) || y > (v.y1 ?? 1e9)) continue;
+            const dx = x - v.x,
+                dz = z - v.z;
+            if (v.rund) {
+                if (Math.hypot(dx, dz) < v.hl + r) return true;
+                continue;
+            }
+            const c = Math.cos(v.r),
+                s = Math.sin(v.r);
+            if (Math.abs(dx * c - dz * s) < v.hl + r && Math.abs(dx * s + dz * c) < v.hb + r)
+                return true;
+        }
+        return false;
+    }
+}
+export const hoydeI = (f: Flate, x: number, z: number, r: number): number | null => {
+    const dx = x - f.x,
+        dz = z - f.z;
+    if (f.rund) return dx * dx + dz * dz < (f.hl + r) * (f.hl + r) ? f.y : null;
+    const c = Math.cos(f.r),
+        s = Math.sin(f.r),
+        a = dx * c - dz * s,
+        b = dx * s + dz * c;
+    if (Math.abs(a) > f.hl + r || Math.abs(b) > f.hb + r) return null;
+    if (!f.stig) return f.y;
+    return f.y + f.stig * Math.min(1, Math.max(0, (b + f.hb) / (2 * f.hb)));
+};
+export const skyvFra = (v: Vegg, p: { x: number; z: number }, r: number, y: number, h: number) => {
+    if (v.y1 !== undefined && y > v.y1 - 0.12) return false;
+    if (v.y0 !== undefined && y + h < v.y0) return false;
+    const dx = p.x - v.x,
+        dz = p.z - v.z;
+    if (v.rund) {
+        const d = Math.hypot(dx, dz),
+            m = v.hl + r;
+        if (d >= m || d < 1e-4) return false;
+        p.x = v.x + (dx / d) * m;
+        p.z = v.z + (dz / d) * m;
+        return true;
+    }
+    const c = Math.cos(v.r),
+        s = Math.sin(v.r),
+        a = dx * c - dz * s,
+        b = dx * s + dz * c,
+        na = Math.max(-v.hl, Math.min(v.hl, a)),
+        nb = Math.max(-v.hb, Math.min(v.hb, b));
+    let ua = a - na,
+        ub = b - nb;
+    const d = Math.hypot(ua, ub);
+    if (d >= r) return false;
+    if (d > 1e-5) {
+        ua *= r / d;
+        ub *= r / d;
+        ua += na;
+        ub += nb;
+    } else {
+        // Midt inni: ut den korteste veien.
+        const ga = v.hl - Math.abs(a),
+            gb = v.hb - Math.abs(b);
+        ua = ga < gb ? Math.sign(a || 1) * (v.hl + r) : a;
+        ub = ga < gb ? b : Math.sign(b || 1) * (v.hb + r);
+    }
+    p.x = v.x + ua * c + ub * s;
+    p.z = v.z - ua * s + ub * c;
+    return true;
+};
