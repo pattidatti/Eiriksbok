@@ -6,7 +6,7 @@
 // og tilbake igjen midt i, uten at noe forsvinner.
 
 import { bakke, vannflate, veiVed } from './kart';
-import { ARTER, nyttKryp, skad, type Dyr, type Kryp, type Mal, type Treff } from './kryp';
+import { ARTER, URO, nyttKryp, skad, uro, type Dyr, type Kryp, type Mal, type Treff } from './kryp';
 import { klem, lagTilfeldig, vinkel, type Tilfeldig } from './tall';
 
 export type Manus = {
@@ -256,25 +256,32 @@ const sporene: Skrift = {
     lag(q) {
         q.ny('troll', [q.m.x, q.m.z], { stor: 1.15 });
         if (q.m.mer > 1) q.ny('troll', ved(q.m, 4.6, 1), { stor: 0.95 });
-        for (const k of q.levende) k.t = 'nede';
+        for (const k of q.levende) {
+            k.t = 'nede';
+            k.sover = true;
+        }
         q.m.d = [0];
     },
     steg(q, dt) {
         const { m, levende: l } = q;
         if (!l.length) return true;
-        // Løper noen, våkner det. Går dere sakte, sover det videre.
-        let braak = 0;
-        for (const f of q.folk) {
-            const d = AVSTAND(f, l[0]);
-            if (d < 11 && f.fart >= 2.6) braak = Math.max(braak, (11 - d) / 5);
-        }
-        m.d[0] = Math.max(0, m.d[0] + (braak ? braak * dt : -dt * 0.5));
-        const vaakner = m.d[0] > 1.1 || l.some((k) => k.liv < k.maks);
+        // Løper noen, våkner det. Står dere stille innimellom, sover det videre.
+        m.d[0] = Math.max(0, m.d[0] + uro(q.folk, l[0]) * dt);
+        const vaakner = m.d[0] > URO.vaakner || l.some((k) => !k.sover || k.liv < k.maks);
         for (const k of l) {
-            k.t = vaakner ? 'pust' : 'nede';
-            k.tid = vaakner ? k.rolle![1] * 0.8 : 1;
+            // Uroen telles her, for den gjelder dem begge.
+            k.teller = 0;
             k.vx = k.vz = 0;
-            if (vaakner) k.sint = 12;
+            // Den første kan være våken alt, fordi den fikk et slag.
+            if (vaakner && k.sover) {
+                k.t = 'pust';
+                k.tid = 0.6 + k.rolle![1] * 0.8;
+                k.sint = 12;
+            } else if (!vaakner) {
+                k.t = 'nede';
+                k.tid = 1;
+            }
+            k.sover = !vaakner;
         }
         if (vaakner) q.bytt(1);
         return vaakner;

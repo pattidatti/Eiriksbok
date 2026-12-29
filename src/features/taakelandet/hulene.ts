@@ -3,10 +3,9 @@
 import { lyd } from './lyd';
 import { PORTEN, inne, romVed, type Hule } from './regler/hule';
 import { antall, legg, plassTil } from './regler/ting';
+import { Sovende } from './sovende';
 import type { Spill } from './spill';
 
-/** Så nær må du være for at bålet blåser opp. Fra da av våkner du der. */
-const VED_BAALET = 3.6;
 /** Så mange boller suppe får du med deg fra gryta foran Haugkallen. Hver gang du kommer tilbake. */
 export const SUPPE = 2;
 
@@ -14,8 +13,10 @@ export class Hulene {
     private s: Spill;
     /** Rommet med det siste bålet du var ved, og hula det er i. */
     private baal: { fro: number; rom: number } | null = null;
+    /** Sekunder siden eleven kom inn i hula. */
+    inne = 0;
     private snork = 1;
-    private hvisket = false;
+    private sovende: Sovende | null = null;
     /** Til neste gang Haugkallen slår i gulvet der inne. */
     private slag = 1.6;
     private vis = 0;
@@ -31,8 +32,9 @@ export class Hulene {
         const { h } = this;
         if (!h) return;
         this.baal = { fro: h.fro, rom };
-        this.vis = 0;
-        this.hvisket = this.senket = false;
+        this.vis = this.inne = 0;
+        this.sovende = null;
+        this.senket = false;
         if (this.ferdig()) this.s.hule!.scene.aapneUt();
     }
     /** Er hula ferdig for i dag? Da er veien ut åpen. */
@@ -66,11 +68,15 @@ export class Hulene {
         const { s, h } = this,
             j = s.jeg;
         if (!h) return;
+        this.inne += dt;
+        // Det er nok å komme inn i rommet. Bålet blåser opp, og fra da av våkner du der.
+        const her = romVed(h, j.x, j.z);
         for (const p of h.pynt) {
-            if (p.slag !== 'baal' || Math.hypot(p.x - j.x, p.z - j.z) > VED_BAALET) continue;
+            if (p.slag !== 'baal' || p.rom !== her.i) continue;
+            if (Math.hypot(her.x - j.x, her.z - j.z) > her.r) continue;
             if (this.baal?.fro === h.fro && this.baal.rom === p.rom) continue;
             this.baal = { fro: h.fro, rom: p.rom };
-            s.tavle.si('Faller du nå, våkner du ved dette bålet.', 'god');
+            s.tavle.si('Et bål! Faller du nå, våkner du her.', 'god');
             lyd('brann', 0.8);
             s.effekter.sprut(p.x, s.gulv(p.x, p.z) + 0.9, p.z, 22, ['#ffcf5a', '#ff8a3c'], {
                 fart: 2,
@@ -209,17 +215,17 @@ export class Hulene {
         const k = s.fiender.liste.find(
             (q) => q.dyr === 'troll' && (s.fiender.speiler ? q.t === 'nede' : q.sover)
         );
-        if (!k || (this.snork -= dt) > 0) return;
-        this.snork = 3.3;
+        if (!k) return;
         const d = Math.hypot(k.x - j.x, k.z - j.z),
-            her = romVed(h, j.x, j.z).i === romVed(h, k.x, k.z).i;
+            her = romVed(h, j.x, j.z).i === romVed(h, k.x, k.z).i,
+            rolig =
+                !her ||
+                (this.sovende ??= new Sovende(s)).steg(dt, k, [{ x: j.x, z: j.z, fart: s.braak }]);
+        if (!rolig || (this.snork -= dt) > 0) return;
+        this.snork = 3.3;
         lyd('snork', Math.max(0.12, 1.05 - d / 62));
         if (d < 45) s.kamera.stot(her ? 0.07 : 0.025);
         if (!her) return;
-        if (!this.hvisket) {
-            this.hvisket = true;
-            s.tavle.si('Det sover! Snik deg helt inntil, så slår du hardest.', 'vanlig');
-        }
         s.tall.vis('Zzz', k.x, s.gulv(k.x, k.z) + 2.4, k.z, 'ord', 1.3, 2);
         s.effekter.sprut(k.x, s.gulv(k.x, k.z) + 1.4, k.z, 5, ['#d8c8e8', '#f0e8ff'], {
             fart: 0.8,

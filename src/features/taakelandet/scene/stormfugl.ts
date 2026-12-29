@@ -162,7 +162,6 @@ export class Stormfugl {
                 if (!s.sp.gjort.fugl)
                     s.tavle.nyttSted('Stormfuglen', 'Styr dit du vil. Hopp av når du vil sveve');
                 gjor(s.sp, 'fugl');
-                s.gaXp('klatre', 30);
                 lyd('lur', 0.7);
                 lyd('niva', 0.7);
                 return;

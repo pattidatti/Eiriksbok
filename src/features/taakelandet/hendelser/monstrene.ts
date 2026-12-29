@@ -7,6 +7,7 @@ import { bakke } from '../regler/kart';
 import { jaktet } from '../regler/manus';
 import { gjor, maksLiv } from '../regler/spiller';
 import type { Tingen } from '../regler/ting';
+import { Sovende } from '../sovende';
 import type { Scene } from './leder';
 import type { Rom } from './rom';
 
@@ -28,7 +29,7 @@ const tyvene: Scene['lag'] = (r) => {
                 if (r.tomt) return true;
                 if (!lever.some(jaktet) && r.naer() > 32) {
                     s.tavle.si('De så aldri hvem det var.', 'god');
-                    s.gaXp('klatre', 30);
+                    s.gaXp('klatre', 5);
                     return true;
                 }
                 return tatt > 45;
@@ -69,13 +70,12 @@ const tyvene: Scene['lag'] = (r) => {
             kiste.vis = 0;
             lyd('kiste');
             r.gi(r.x, r.z, {
-                kobber: 20,
+                kobber: 24,
                 ting: [[velg<Tingen>(['ild', 'olje', 'barre', 'silke']), 2]],
-                xp: ['klatre', 12],
             });
         },
         bruk: () =>
-            !tatt && r.naer() < 2.4
+            !tatt && r.naer() < 3.2
                 ? {
                       tekst: r.levende.length ? 'Snapp kista' : 'Åpne kista',
                       gjor: () => r.velg('kiste'),
@@ -103,6 +103,7 @@ const sporene: Scene['lag'] = (r) => {
         kiste = r.legg('kiste', kx, kz, { r: r.r + 2.6 });
     r.legg('knokler', ...r.ved(-1.6, -2.6), { r: 1 });
     r.legg('knokler', ...r.ved(3, -1.6), { r: 3.4, s: 0.8 });
+    const sovende = new Sovende(s);
     let vaaken = false,
         zz = 0.5,
         tatt = false;
@@ -121,14 +122,14 @@ const sporene: Scene['lag'] = (r) => {
                 return tatt && !l.some(jaktet) && r.naer() > 34;
             }
             const d = r.naer();
-            if (l.length && (zz -= dt) < 0) {
+            if (l.length && sovende.steg(dt, l[0], r.l.folk, r.m.d[0]) && (zz -= dt) < 0) {
                 zz = 2.6;
                 r.lyd('stonn', r.x, r.z, 0.45, 60);
                 for (const k of l) s.tall.vis('Zzz', k.x, r.y + 2.6, k.z, 'ord', 1.1, 2);
             }
             if (tatt && d > 24) {
                 s.tavle.si('Det sover fortsatt.', 'god');
-                s.gaXp('klatre', 40);
+                s.gaXp('klatre', 6);
                 return true;
             }
             return false;
@@ -137,17 +138,20 @@ const sporene: Scene['lag'] = (r) => {
             if (tatt) return;
             tatt = true;
             kiste.vis = 0;
+            s.vendMot({ x: kx, z: kz });
+            // Et troll samler på det som skinner. Den som tør å ta det, skal merke det.
             r.gi(kx, kz, {
-                kobber: 24,
+                kobber: 60,
                 ting: [
-                    [velg<Tingen>(['barre', 'olje', 'suppe']), 1],
-                    ['ild', 1],
+                    ['gullskaal', 1],
+                    ['suppe', 2],
+                    [velg<Tingen>(['ild', 'olje', 'is']), 3],
                 ],
-                xp: ['klatre', 16],
             });
+            s.hjertestein('skogtroll');
         },
         bruk: () =>
-            !tatt && r.naer(kx, kz) < 2.2
+            !tatt && r.naer(kx, kz) < 3.4
                 ? {
                       tekst: vaaken ? 'Åpne kista' : 'Åpne kista stille',
                       gjor: () => r.velg('kiste'),
@@ -238,7 +242,6 @@ const sauetroll: Scene['lag'] = (r) => {
         r.lyd('braek', sau.x, sau.z, 1, 70);
         const a = Math.atan2(sau.x - sist.x, sau.z - sist.z);
         gjeter = r.person('noen', sau.x + Math.sin(a) * 34, sau.z + Math.cos(a) * 34, a + Math.PI);
-        s.gaXp('klatre', 14);
     };
     return {
         sted: () => dyr ?? sist,
@@ -336,11 +339,10 @@ const krigen: Scene['lag'] = (r) => {
                     ['kobbermalm', 2],
                     ['kjott', 2],
                 ],
-                xp: ['klatre', 18],
             });
         },
         bruk: () =>
-            !tatt && r.naer() < 2.2
+            !tatt && r.naer() < 3.2
                 ? { tekst: 'Ta det de slåss om', gjor: () => r.velg('sekk') }
                 : null,
     };
@@ -403,7 +405,6 @@ const skattetusse: Scene['lag'] = (r) => {
                     r.gi(sist.x, sist.z, {
                         kobber: 30,
                         ting: R() < 0.12 ? [['gullskaal', 1]] : [['barre', 1]],
-                        xp: ['klatre', 24],
                     });
                     gjor(s.sp, 'skattetusse');
                 }
@@ -417,7 +418,14 @@ const skattetusse: Scene['lag'] = (r) => {
                     lyd('mynt', Math.max(0, 0.5 - r.naer(k.x, k.z) / 60));
                     r.si(
                         { x: k.x, y: r.y, z: k.z },
-                        velg(['Én til meg …', 'To til meg …', 'Tre til meg …'], r.R),
+                        velg(
+                            [
+                                'Fire, fem, sju … Nei, vent.',
+                                'Alt dette er mitt! Mitt!',
+                                'En mynt til meg. Og en til meg.',
+                            ],
+                            r.R
+                        ),
                         1.4,
                         2.4
                     );

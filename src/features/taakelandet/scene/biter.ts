@@ -207,12 +207,16 @@ export class Biter {
             liv: 0.9,
             glo: true,
         });
-        if (n) s.faPenger(n, b.x, y, b.z);
+        const trener = b.slag === 'oksestubbe' || b.slag === 'hjul',
+            // Er det tomt, har noen likevel mistet et par mynter der.
+            mynter = n || (trener || q.ting?.length ? 0 : 2);
+        if (mynter) s.faPenger(mynter, b.x, y, b.z);
         for (const [t, m] of q.ting ?? []) s.slippTing(t, m, b.x, y, b.z);
-        s.gaXp(b.slag === 'oksestubbe' || b.slag === 'hjul' ? 'hogge' : 'klatre', q.xp);
+        if (trener) s.gaXp('hogge', q.xp);
         const nytt = gjor(s.sp, `bit:${b.slag}`) === 1;
         gjor(s.sp, 'biter');
-        if (nytt) s.tavle.si(`${BITSLAG[b.slag].navn}!`, 'god');
+        const { svar } = BITSLAG[b.slag];
+        if (nytt && svar) s.tavle.si(svar, 'god');
         if (b.slag === 'stovel' || b.slag === 'lossekk') lyd('mynt', 0.5);
         else if (b.slag === 'varde' || b.slag === 'gravhaug') lyd('stein', 0.6);
         else if (b.slag === 'oksestubbe') lyd('hugg', 0.7);

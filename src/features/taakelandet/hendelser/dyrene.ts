@@ -163,7 +163,7 @@ const hjortekamp: Scene['lag'] = (r) => {
             if (tatt) return;
             tatt = true;
             r.ting = [];
-            r.gi(r.x, r.z, { kobber: 12, xp: ['klatre', sett > 5 ? 30 : 12] });
+            r.gi(r.x, r.z, { kobber: sett > 5 ? 20 : 12 });
             if (sett > 5) r.s.tavle.si('Du satt stille, og fikk se alt sammen.', 'god');
         },
         bruk: () =>
@@ -454,7 +454,7 @@ const raset: Scene['lag'] = (r) => {
                 kom = true;
             }
             if (!r.m.over) return false;
-            if (!r.tomt && r.kortest < 22) r.s.gaXp('klatre', 20);
+            if (!r.tomt && r.kortest < 22) r.s.gaXp('klatre', 4);
             return true;
         },
     };

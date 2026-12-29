@@ -8,7 +8,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { gjor, niva } from './regler/spiller';
-import { bland, klem } from './regler/tall';
+import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
 import type { Spill } from './spill';
 
@@ -21,7 +21,10 @@ const TYNGDE = 24,
     /** De første turene slår vingen seg ut selv når du faller. Etterpå vet du hvordan. */
     LAERT = 3,
     /** Så høyt over bakken kan du lukke vingen uten å slå deg. */
-    LAVT = 3.4;
+    LAVT = 3.4,
+    /** Så nær treet eller steinen står du når du slår, og så lenge prøver figuren å komme dit. */
+    NAER = 1.9,
+    GAATID = 1.2;
 
 export class Kropp {
     readonly v = { x: 0, z: 0 };
@@ -211,10 +214,44 @@ export class Kropp {
             this.pust = Math.min(m, this.pust + dt * (this.slapp ? 26 : 42));
         if (this.slapp && this.pust > m * 0.45) this.slapp = false;
     }
+    /* ---------- de siste skrittene ---------- */
+    /** Treet eller steinen du slår på, når du står et par skritt unna. `slo` er at slaget er gitt. */
+    private mot: { x: number; z: number; t: number; slo: boolean } | null = null;
+    /** Går bort til noe. Svarer nei når du er framme, eller når du ikke kommer nærmere. */
+    gaaBort(p: { x: number; z: number }) {
+        const { jeg: j } = this.s,
+            m = this.mot;
+        if (Math.hypot(p.x - j.x, p.z - j.z) < NAER || this.modus !== 'gaa') return false;
+        if (m && m.x === p.x && m.z === p.z) return m.t < GAATID;
+        this.mot = { x: p.x, z: p.z, t: 0, slo: false };
+        return true;
+    }
+    private bortTil(dt: number, q: ReturnType<Spill['retning']>) {
+        const { s, mot: m } = this;
+        if (!m) return q;
+        const dx = m.x - s.jeg.x,
+            dz = m.z - s.jeg.z,
+            d = Math.hypot(dx, dz) || 1;
+        // Går du selv, bestemmer du selv.
+        if (q.l > 0.1 || this.modus !== 'gaa' || s.jeg.rull > 0 || d > 7) {
+            this.mot = null;
+            return q;
+        }
+        m.t += dt;
+        if (d < NAER || m.t >= GAATID) {
+            // Trykket du bare én gang, kommer slaget nå.
+            if (!m.slo && !s.styring.holdSlag) s.sla();
+            m.slo = true;
+            return q;
+        }
+        const r = Math.atan2(dx, dz);
+        s.jeg.vilR = r;
+        return { l: 0.8, x: dx / d, z: dz / d, r, kropp: r };
+    }
     /* ---------- ett steg ---------- */
     steg(dt: number) {
         const s = this.s,
-            q = s.retning();
+            q = this.bortTil(dt, s.retning());
         this.hvil(dt);
         this.vilHoppe -= dt;
         if (q.l < 0.1 || this.modus !== 'gaa') this.oppe = false;
@@ -720,8 +757,10 @@ export class Kropp {
                 this.stupt
             ),
             f = Math.min(1, dt * 1.9);
-        this.v.x += (Math.sin(j.r) * fart - this.v.x) * f;
-        this.v.z += (Math.cos(j.r) * fart - this.v.z) * f;
+        const vind = ned ? null : s.apning.medvind(fart);
+        if (vind) this.styrMot(vind.r, dt, q.l);
+        this.v.x += (Math.sin(j.r) * fart + (vind ? Math.sin(vind.r) * 3 : 0) - this.v.x) * f;
+        this.v.z += (Math.cos(j.r) * fart + (vind ? Math.cos(vind.r) * 3 : 0) - this.v.z) * f;
         const loft = s.oppdrift(j.x, j.y, j.z);
         const synk = kan(s.sp, 'silkeseil') ? -0.95 : kan(s.sp, 'seil') ? -1.35 : -1.75;
         // Er du helt sliten, daler du fortere. Men vingen slipper deg aldri.
@@ -733,7 +772,9 @@ export class Kropp {
                 ? loft
                 : this.slapp
                   ? -5.5
-                  : synk;
+                  : vind
+                    ? vind.vy
+                    : synk;
         this.vy = bland(this.vy, vil, Math.min(1, dt * (loft > 0 && !ned ? 2 : ned ? 2.6 : 4)));
         const y1 = j.y + this.vy * dt,
             p = { x: j.x + this.v.x * dt, z: j.z + this.v.z * dt };
@@ -768,6 +809,16 @@ export class Kropp {
         }
         this.fallFra = j.y;
         s.gaMeter('svev', Math.hypot(this.v.x, this.v.z) * dt);
+    }
+    /** Vinden snur deg mykt den veien du skal, så lenge du ikke svinger selv. */
+    private styrMot(r: number, dt: number, l: number) {
+        const { front, kamera, styring, jeg } = this.s;
+        if (styring.hoyre || styring.snu || Math.abs(styring.gaa.x) > 0.35) return;
+        const mot = (v: number) => klem(vinkel(v, r) * 1.4, -0.8, 0.8) * dt;
+        if (front.paa) front.v += mot(front.v);
+        // Med spaken flyr du dit kameraet ser.
+        else if (l > 0.15) kamera.vend += mot(kamera.vend);
+        else jeg.vilR += mot(jeg.vilR);
     }
     /** Hvor lenge hoppknappen er holdt inne i lufta. -1 til den er sluppet etter at vingen slo ut. */
     private holdt = -1;

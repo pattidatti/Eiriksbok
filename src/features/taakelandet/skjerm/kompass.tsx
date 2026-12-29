@@ -10,7 +10,7 @@ import { skiltet } from '../scene/teiger';
 import type { Spill } from '../spill';
 
 const GRAD = RUNDE / 360;
-type Punkt = { x: number; z: number } | null | undefined;
+type Punkt = { x: number; z: number; videre?: number } | null | undefined;
 type Merke = { n: Tegnet; navn: string; hvor: (s: Spill) => Punkt; fast?: boolean };
 const langtFraByen = (s: Spill) => Math.hypot(s.jeg.x, s.jeg.z) > BYRADIUS + 60;
 /** Før du har vært i byen, vet du ikke hva torget er. Da viser kompasset bare det du leter etter. */
@@ -78,7 +78,7 @@ export const Kompass = ({ s }: { s: Spill }) => {
                     naer = Math.abs(a * GRAD);
                     naermest = i;
                 }
-                return { x: a * GRAD, d };
+                return { x: a * GRAD, d: d + (p.videre ?? 0) };
             });
             merker.forEach((el, i) => {
                 const q = steder[i],

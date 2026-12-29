@@ -231,7 +231,7 @@ export class Leirer {
     bruk() {
         const j = this.s.jeg;
         for (const l of this.naere.values()) {
-            if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 2.9)
+            if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 3.6)
                 continue;
             // Du når den også fra taket på hiet.
             if (Math.abs(bakke(l.kx, l.kz) - j.y) > 4.5) continue;

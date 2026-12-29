@@ -54,6 +54,9 @@ const avtrykk = (deler: [x: number, z: number, rx: number, rz: number][]) => {
     return b;
 };
 
+/** Hvor tykk stråkongen er i høyden `u`, fra 0 nederst til 1 øverst. */
+const bredden = (u: number) => 1.02 - 0.3 * u;
+
 const FORMER = {
     /* ---------- til hendelsene ---------- */
     baal: () => baal(),
@@ -274,6 +277,200 @@ const FORMER = {
             [0.18, 0.35],
         ])
             b.ror(0.05, 0.04, 0.5, 5, '#3a3038', x, -0.35, z);
+    },
+    /* ---------- veien til Haugkallen ---------- */
+    straakonge: (b: MykBygg) => {
+        // Haugkallen, laget av høy og det mor ikke savner ennå. Han står på et vognhjul, så han kan snurre.
+        b.ror(1.15, 1.15, 0.16, 18, TREM, 0, 0.1, 0);
+        b.ror(0.92, 0.92, 0.18, 16, TRE, 0, 0.12, 0);
+        b.mal(
+            new T.CylinderGeometry(0.72, 1.02, 1.9, 30, 5),
+            (x, y, z) =>
+                toner(
+                    '#a8742f',
+                    '#f6da88',
+                    0.5 + 0.6 * Math.sin(x * 91 + z * 57 + Math.round(y * 2))
+                ),
+            0,
+            1.12,
+            0
+        );
+        // Strå som stikker ut overalt, mest der tauene klemmer og ut av halsen.
+        for (let i = 0; i < 64; i++) {
+            const a = i * 2.4,
+                u = i < 22 ? 1 : i < 43 ? 0.71 : 0.25,
+                r0 = bredden(u) - 0.05,
+                ut = i < 22 ? 0.2 : 0.26,
+                y = 0.17 + u * 1.9;
+            stang(
+                b,
+                [Math.sin(a) * r0, y, Math.cos(a) * r0],
+                [
+                    Math.sin(a + 0.12) * (r0 + ut),
+                    y + (i < 22 ? 0.3 : i % 2 ? 0.16 : -0.18),
+                    Math.cos(a + 0.12) * (r0 + ut),
+                ],
+                0.035,
+                0.01,
+                3,
+                i % 3 ? '#f2d27a' : '#c99a46'
+            );
+        }
+        for (const [y, r] of [
+            [0.62, 1.0],
+            [1.52, 0.86],
+        ])
+            b.mal(
+                new T.TorusGeometry(r, 0.05, 6, 20),
+                () => toner('#6b4630', '#6b4630', 0),
+                0,
+                y,
+                0,
+                1.571
+            );
+        // Kappa er en duk, og på magen henger et grytelokk.
+        b.mal(
+            new T.CylinderGeometry(0.8, 1.16, 1.75, 14, 4, true, 1.9, 2.5),
+            (x, y) => toner('#9c2f3c', '#d95a52', 0.5 + 0.5 * Math.sin(x * 5 + y * 3)),
+            0,
+            1.22,
+            -0.03
+        );
+        b.ror(0.4, 0.4, 0.05, 16, '#8f98ac', 0, 1.02, 0.95, 1.4);
+        b.kule(0.07, '#5a6478', 0, 1.02, 1.0);
+        for (let i = 0; i < 12; i++)
+            stang(
+                b,
+                [Math.sin(i * 0.52) * 0.95, 0.24, Math.cos(i * 0.52) * 0.95],
+                [Math.sin(i * 0.52) * 1.32, 0.16 + (i % 3) * 0.06, Math.cos(i * 0.52) * 1.32],
+                0.035,
+                0.01,
+                4,
+                '#e8c96a'
+            );
+        // Venstre arm: en kost.
+        stang(b, [-0.6, 1.72, 0], [-1.5, 1.3, 0.25], 0.09, 0.07, 7, '#c79a4a');
+        for (let i = 0; i < 6; i++)
+            stang(
+                b,
+                [-1.48, 1.32, 0.25],
+                [-1.86, 1.05 + (i % 3) * 0.12, 0.1 + i * 0.07],
+                0.04,
+                0.012,
+                4,
+                '#e8c96a'
+            );
+    },
+    straahode: (b: MykBygg) => {
+        // En sekk med høy i. Fjeset er malt av en på sju.
+        kule(b, 0.64, ['#b8925c', '#efd9a4'], 0, 0.5, 0, 0, 0, 0, [1.06, 0.98, 0.98]);
+        for (const s of [-1, 1]) {
+            b.kule(0.13, '#2b2230', s * 0.24, 0.62, 0.55, 0, 0, 0, [1, 1.1, 0.4], 1);
+            b.kule(0.045, '#fff6da', s * 0.21, 0.67, 0.61);
+            stang(b, [s * 0.42, 0.9, 0.5], [s * 0.1, 0.78, 0.62], 0.05, 0.05, 5, '#4f3626');
+            b.kule(0.13, '#d9685a', s * 0.42, 0.42, 0.47, 0, 0, 0, [1, 0.8, 0.4], 1);
+        }
+        b.kule(0.16, '#d9685a', 0, 0.48, 0.66, 0, 0, 0, [1, 0.9, 0.9], 1);
+        b.boks(0.52, 0.09, 0.05, '#2b2230', 0, 0.24, 0.57, -0.3);
+        for (const s of [-1, 0, 1])
+            b.boks(0.09, 0.11, 0.06, '#fff6da', s * 0.15, 0.25, 0.6, -0.3, 0, s * 0.1);
+        // Skjegget er høy, og krona er kvister rundt ei bøtte.
+        for (let i = 0; i < 13; i++)
+            stang(
+                b,
+                [(i - 6) * 0.085, 0.16, 0.48 - Math.abs(i - 6) * 0.035],
+                [(i - 6) * 0.1, -0.5 - (i % 3) * 0.13, 0.62 - Math.abs(i - 6) * 0.05],
+                0.06,
+                0.015,
+                4,
+                i % 2 ? '#f2d27a' : '#c99a46'
+            );
+        b.ror(0.46, 0.4, 0.4, 14, '#8f98ac', 0, 1.08, 0, -0.08);
+        for (let i = 0; i < 8; i++)
+            stang(
+                b,
+                [Math.sin(i * 0.785) * 0.45, 1.05, Math.cos(i * 0.785) * 0.45],
+                [Math.sin(i * 0.785) * 0.56, 1.52 + (i % 2) * 0.14, Math.cos(i * 0.785) * 0.56],
+                0.05,
+                0.02,
+                5,
+                i % 2 ? '#ffcf4a' : '#e8a33a'
+            );
+    },
+    straaarm: (b: MykBygg) => {
+        // Armen peker mot høyre, med kølla ytterst. Den er en stokk noen ikke klarte å kløyve.
+        stang(b, [0, 0, 0], [1.15, 0.05, 0], 0.13, 0.09, 8, '#c79a4a');
+        for (let i = 0; i < 7; i++)
+            stang(
+                b,
+                [1.05, 0.05, 0],
+                [1.3, 0.05 + Math.sin(i) * 0.16, Math.cos(i) * 0.16],
+                0.03,
+                0.01,
+                4,
+                '#e8c96a'
+            );
+        stang(b, [1.1, 0.02, 0], [2.0, 0.18, 0], 0.09, 0.13, 8, TRE);
+        b.mal(
+            new T.CylinderGeometry(0.3, 0.2, 0.95, 11, 3),
+            (x, y, z) => toner(TREM, '#9a6a42', 0.5 + 0.5 * Math.sin(x * 9 + y * 5 + z * 8)),
+            2.35,
+            0.24,
+            0,
+            0,
+            0,
+            -1.42
+        );
+        b.ror(0.27, 0.27, 0.05, 11, '#e8c690', 2.83, 0.31, 0, 0, 0, -1.42);
+    },
+    kaaltusse: (b: MykBygg) => {
+        // Et mål å kaste på: et kålhode med tusselue på en stake.
+        stang(b, [0, 0, 0], [0, 1.15, 0], 0.07, 0.055, 6, TRE);
+        stang(b, [-0.5, 0.82, 0], [0.5, 0.9, 0], 0.045, 0.04, 5, TRE);
+        kule(b, 0.36, ['#5f9a44', '#c4e08a'], 0, 1.32, 0);
+        for (let i = 0; i < 6; i++)
+            b.kule(
+                0.2,
+                i % 2 ? '#8fc060' : '#74aa4e',
+                Math.sin(i * 1.047) * 0.27,
+                1.16,
+                Math.cos(i * 1.047) * 0.27,
+                0,
+                0,
+                0,
+                [1, 0.7, 1],
+                1
+            );
+        for (const s of [-1, 1]) b.kule(0.06, '#2b2230', s * 0.13, 1.4, 0.31);
+        b.kule(0.09, '#d9685a', 0, 1.28, 0.36);
+        b.kjegle(0.34, 0.72, 11, '#d9485a', 0, 1.88, -0.05, -0.2);
+        b.kule(0.09, '#fff2d0', 0, 2.22, -0.13);
+    },
+    krukkestabel: (b: MykBygg) => {
+        // Krukker i halm. Den øverste står litt for langt ut.
+        const F = ['#c0714a', '#5f86b8', '#c0714a', '#8a5a9a', '#5c9a72', '#c0714a'];
+        b.boks(1.5, 0.35, 0.8, TRE, 0, 0.18, 0);
+        b.boks(1.36, 0.1, 0.66, '#e8c96a', 0, 0.36, 0);
+        for (let i = 0; i < 6; i++) {
+            const o = i < 3 ? 0 : i < 5 ? 1 : 2,
+                x = (i < 3 ? i - 1 : i < 5 ? i - 3.5 : 0.32) * 0.46,
+                y = 0.6 + o * 0.42;
+            b.kule(0.21, F[i], x, y, 0, 0, 0, 0, [1, 0.98, 1], 1);
+            b.ror(0.1, 0.12, 0.12, 8, F[i], x, y + 0.21, 0);
+            b.ror(0.13, 0.13, 0.04, 8, '#e8dcc0', x, y + 0.28, 0);
+        }
+    },
+    botte: (b: MykBygg) => {
+        b.ror(0.27, 0.34, 0.42, 14, '#8f98ac', 0, 0, 0);
+        b.ror(0.27, 0.27, 0.03, 14, '#5a6478', 0, 0.21, 0);
+        for (const y of [-0.12, 0.12])
+            b.ror(0.325 - y * 0.16, 0.33 - y * 0.16, 0.04, 14, '#5a6478', 0, y, 0);
+    },
+    stav: (b: MykBygg) => {
+        // En vandrestav med krok. Lykta henger i kroken.
+        stang(b, [0, -0.2, 0], [0, 2.25, 0], 0.05, 0.04, 6, '#7a5236');
+        stang(b, [0, 2.22, 0], [0, 2.38, 0.22], 0.04, 0.036, 6, '#7a5236');
+        stang(b, [0, 2.38, 0.22], [0, 2.2, 0.42], 0.036, 0.03, 6, '#7a5236');
     },
     lanterne: (b: MykBygg) => {
         b.ror(0.05, 0.16, 0.1, 6, '#3a3646', 0, 0.3, 0);

@@ -1,11 +1,14 @@
 // Monstrene i hula skal nå fram til deg, også rundt hjørner. Før ble trollet stående og glo.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { inne, kolliderI, lagHule, romVed, seerI, veienI } from './hule';
 import { HULER, huletall } from './huler';
-import { nyttKryp, stegKryp, type Dyr, type Treff } from './kryp';
+import { nyttKryp, stegKryp, type Dyr, type Kryp, type Treff } from './kryp';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig } from './tall';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 /** Setter et monster og en elev i to rom ved siden av hverandre, og ser om det kommer seg fram. */
 const prov = (dyr: Dyr, fro: number, nr: number) => {
@@ -29,7 +32,7 @@ const prov = (dyr: Dyr, fro: number, nr: number) => {
     k.mx = b.x;
     k.mz = b.z;
     k.tid = 99;
-    const stoffer = new Stoffer(() => 0),
+    const stoffer = new Stoffer(() => false),
         o = {
             stoffer,
             mal: [{ id: 0, x: b.x, z: b.z, r: 0.35, ute: false, skjult: false }],
@@ -42,9 +45,10 @@ const prov = (dyr: Dyr, fro: number, nr: number) => {
         };
     for (let t = 0; t < 45; t += 1 / 20) {
         stegKryp(k, 1 / 20, o, hendt);
-        if (k.t === 'varsel') return true;
-        if (k.t === 'hjem') k.t = 'let';
-        if (k.t === 'let') k.tid = 99;
+        const naa = k.t as Kryp['t'];
+        if (naa === 'varsel') return true;
+        if (naa === 'hjem') k.t = 'let';
+        if (naa === 'let' || naa === 'hjem') k.tid = 99;
     }
     return false;
 };

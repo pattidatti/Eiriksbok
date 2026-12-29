@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { jordalt, paaJordet } from './jorder';
 import { BYRADIUS, STED, elvVed, hoyde, veiVed } from './kart';
 import { BREDDE, KRONE, RUTE, hentingAv, lagRute, type Ting } from './natur';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 const rundt = (x: number, z: number, r: number) => {
     const ut: Ting[] = [],

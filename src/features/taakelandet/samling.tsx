@@ -82,10 +82,7 @@ export const Samling = ({ s }: { s: Spill }) => {
                             <h3>
                                 {antall} av {bok.length}
                             </h3>
-                            <p>
-                                Alt dette ligger gjemt ute i landet. Du mister det aldri, heller
-                                ikke når du faller. Trykk på en skygge, så får du et hint.
-                            </p>
+                            <p>Alt er gjemt ute i landet. Trykk på en skygge, så får du et hint.</p>
                         </>
                     )}
                     <button type="button" onClick={() => s.vindu('speil')}>

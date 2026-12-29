@@ -158,7 +158,7 @@ export class Toppene {
                 liv: 1.5,
                 g: 6,
             });
-        s.gaXp('klatre', Math.round(12 + h));
+        s.gaXp('klatre', Math.round(6 + h * 0.6));
         s.faPenger(3 + Math.round(h / 4), x, y + 1.4, z);
         if (slag === 'spir') s.faLysfro(x, y + 1.2, z);
         s.tavle.endret();

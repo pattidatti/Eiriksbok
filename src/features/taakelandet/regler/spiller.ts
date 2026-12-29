@@ -165,7 +165,7 @@ export const MAAL: Maal[] = [
     til('tavla', 'Les tavla på torget', 'bygg:banner', 'tavlelest', 1, 'tavle', ['oppdrag']),
     til('gard', 'Jag tussene bort fra Solbakken', 'vaapen1', 'gard:*', 1, 'gard'),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
-    til('rom', 'Finn det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),
+    til('rom', 'Finn bålet nede i rom 6', 'iskrystall', 'rom', 6, 'grotte'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
     til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),

@@ -27,6 +27,8 @@ type Info = {
     navn: string;
     /** Det som står på knappen. Uten tekst skjer det av seg selv når du kommer nær. */
     tekst?: string;
+    /** Det du får høre den første gangen. Noen av dem har noe eget å si, og da står det ingenting her. */
+    svar?: string;
     /** Hvor nær du må være, og hvor mye plass den tar. */
     rad: number;
     vekt: number;
@@ -36,23 +38,23 @@ type Info = {
 };
 // prettier-ignore
 export const BITSLAG: Record<Bitslag, Info> = {
-    gjerde:     { navn: 'Et gammelt gjerde',      tekst: 'Ta skjerfet',         rad: 2.8, vekt: 1,   land: ['dal', 'skog', 'kyst'] },
-    varde:      { navn: 'En varde',               tekst: 'Legg på en stein',    rad: 1,   vekt: 1.1 },
-    gravhaug:   { navn: 'En gravhaug',            tekst: 'Kikk inn i haugen',   rad: 3.4, vekt: 0.8 },
-    stovel:     { navn: 'En støvel',              tekst: 'Tøm støvelen',        rad: 0.5, vekt: 1.1 },
-    reir:       { navn: 'Et fuglereir',           tekst: 'Se i reiret',         rad: 0.7, vekt: 1,   land: ['dal', 'skog', 'kyst', 'taake'] },
+    gjerde:     { navn: 'Et gammelt gjerde', svar: 'Skjerfet er varmt ennå. Hvem hadde det på seg?',      tekst: 'Ta skjerfet',         rad: 2.8, vekt: 1,   land: ['dal', 'skog', 'kyst'] },
+    varde:      { navn: 'En varde', svar: 'Steinen din ligger øverst nå. Ikke nys.',               tekst: 'Legg på en stein',    rad: 1,   vekt: 1.1 },
+    gravhaug:   { navn: 'En gravhaug', svar: 'Han der inne trenger ikke pengene lenger.',            tekst: 'Kikk inn i haugen',   rad: 3.4, vekt: 0.8 },
+    stovel:     { navn: 'En støvel', svar: 'Mynter i støvelen. Det må ha gnagd.',              tekst: 'Tøm støvelen',        rad: 0.5, vekt: 1.1 },
+    reir:       { navn: 'Et fuglereir', svar: 'Skjæra stjal mynter. Nå stjal du dem fra skjæra.',           tekst: 'Se i reiret',         rad: 0.7, vekt: 1,   land: ['dal', 'skog', 'kyst', 'taake'] },
     bikube:     { navn: 'En bikube',              tekst: 'Ta honning',          rad: 1,   vekt: 0.8, land: ['dal', 'skog'] },
     rune:       { navn: 'En runestein',           tekst: 'Legg øret inntil',    rad: 0.9, vekt: 0.9 },
-    garn:       { navn: 'Et fiskegarn',           tekst: 'Plukk ut fisken',     rad: 2,   vekt: 5,   vann: true },
-    hjul:       { navn: 'Et ødelagt hjul',        tekst: 'Let i vraket',        rad: 1.4, vekt: 0.9 },
-    soppring:   { navn: 'En soppring',                                          rad: 1.9, vekt: 0.9, land: ['dal', 'skog', 'taake'] },
+    garn:       { navn: 'Et fiskegarn', svar: 'Tre fisker. Den som eier garnet, får bare lukta.',           tekst: 'Plukk ut fisken',     rad: 2,   vekt: 5,   vann: true },
+    hjul:       { navn: 'Et ødelagt hjul', svar: 'Vogna skulle rundt trollet. Nesten.',        tekst: 'Let i vraket',        rad: 1.4, vekt: 0.9 },
+    soppring:   { navn: 'En soppring', svar: 'Sopper spretter. Nå vet du det.',                                          rad: 1.9, vekt: 0.9, land: ['dal', 'skog', 'taake'] },
     flaske:     { navn: 'En flaske med brev',     tekst: 'Les brevet',          rad: 0.4, vekt: 4,   vann: true },
-    skremsel:   { navn: 'Et fugleskremsel',       tekst: 'Løft på hatten',      rad: 0.9, vekt: 0.8, land: ['dal', 'kyst', 'skog'] },
-    oksestubbe: { navn: 'En øks i en stubbe',     tekst: 'Dra løs øksa',        rad: 1.2, vekt: 0.9, land: ['dal', 'skog', 'kyst'] },
-    snare:      { navn: 'En snare',               tekst: 'Slipp kaninen fri',   rad: 0.8, vekt: 0.8, land: ['dal', 'skog'] },
-    alter:      { navn: 'Et lite alter',          tekst: 'Tenn lysene',         rad: 1,   vekt: 0.8 },
+    skremsel:   { navn: 'Et fugleskremsel', svar: 'Mynter under hatten. Kråkene visste det hele tida.',       tekst: 'Løft på hatten',      rad: 0.9, vekt: 0.8, land: ['dal', 'kyst', 'skog'] },
+    oksestubbe: { navn: 'En øks i en stubbe', svar: 'Øksa satt fast i ti år. Så kom du.',     tekst: 'Dra løs øksa',        rad: 1.2, vekt: 0.9, land: ['dal', 'skog', 'kyst'] },
+    snare:      { navn: 'En snare', svar: 'Kaninen så seg ikke tilbake. Ikke et takk engang.',               tekst: 'Slipp kaninen fri',   rad: 0.8, vekt: 0.8, land: ['dal', 'skog'] },
+    alter:      { navn: 'Et lite alter', svar: 'Lysene brenner. Ingen husker hvem de er for.',          tekst: 'Tenn lysene',         rad: 1,   vekt: 0.8 },
     baalplass:  { navn: 'En gammel bålplass',     tekst: 'Tenn bålet',          rad: 1.1, vekt: 1.1 },
-    lossekk:    { navn: 'En glemt sekk',          tekst: 'Åpne sekken',         rad: 0.5, vekt: 0.9 },
+    lossekk:    { navn: 'En glemt sekk', svar: 'Noen løp så fort at sekken ble igjen.',          tekst: 'Åpne sekken',         rad: 0.5, vekt: 0.9 },
 };
 export type Bit = { id: string; slag: Bitslag; x: number; z: number; r: number; fro: number };
 export const BITRUTE = 34;

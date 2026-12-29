@@ -52,6 +52,8 @@ export type Scene = {
     plass: number;
     /** Hvor langt foran eleven den settes, fra og til. */
     langt: [number, number];
+    /** Noen roper på deg. Da venter de så lenge du er i nærheten og leter. */
+    roper?: boolean;
     /** Er eleven nærmere enn dette, er den med på det. 27 meter om ingenting er sagt. */
     nok?: number;
     lag: (r: Rom) => Spilling | null;
@@ -88,6 +90,8 @@ export class Leder {
     readonly royk: Myk;
     /** Bål som scenene har tent, til lampene i spillet. */
     baal: Ildsted[] = [];
+    /** Lykter som lyser i dette bildet. */
+    readonly lykter: Ildsted[] = [];
     private sist = { x: 0, z: 0, r: 0 };
     private slaatt = 0;
     private apning = 0;
@@ -482,7 +486,7 @@ export class Leder {
             }
             s.fiender.manus = rom.felles ? null : rom.m;
             rom.kortest = Math.min(rom.kortest, d);
-            if (d < (SCENER[k.id]?.nok ?? 27)) rom.sistNaer = rom.tid;
+            if (d < (SCENER[k.id]?.roper ? 80 : (SCENER[k.id]?.nok ?? 27))) rom.sistNaer = rom.tid;
             this.sist = { x: p.x, z: p.z, r: d };
             const gikk =
                 d > (rom.felles ? 135 : 105) ||
@@ -588,7 +592,7 @@ export class Leder {
             t = felles.tid.value;
         this.glo.tom();
         this.royk.tom();
-        this.baal.length = 0;
+        this.baal.length = this.lykter.length = 0;
         for (const r of [...(this.naa ? [this.naa.rom] : []), ...this.rester]) {
             for (const f of r.folk) s.folk.tegn(f);
             for (const q of r.ting)
@@ -598,6 +602,7 @@ export class Leder {
         }
         for (const b of [...this.faste(), ...this.tente]) this.tegnBaal(b, t);
         this.naa?.spill.tegn?.();
+        this.baal.push(...this.lykter);
         s.villmark.ekstra();
         this.glo.ferdig();
         this.royk.ferdig();
@@ -606,9 +611,9 @@ export class Leder {
     rekvisitt(...q: Parameters<Rekvisitter['legg']>) {
         this.ting.legg(...q);
     }
-    mynt(x: number, y: number, z: number) {
-        this.ting.legg('mynt', x, y, z, felles.tid.value * 3 + x, 1, 1.571);
-        this.glo.legg(x, y, z, 0.7, GULL, 0.4, { glo: 1 });
+    mynt(x: number, y: number, z: number, stor = 1) {
+        this.ting.legg('mynt', x, y, z, felles.tid.value * 3 + x, stor, 1.571);
+        this.glo.legg(x, y, z, 0.7 * stor, GULL, 0.4, { glo: 1 });
     }
     /** Et lys flyr mot det nærmeste stedet du ikke har funnet. Svarer med navnet på det, eller null. */
     visVei: (x: number, y: number, z: number) => string | null = () => null;

@@ -200,6 +200,8 @@ export class Samfunn {
         // Nyheter sier ingenting til den som ikke har handlet ennå.
         const g = this.s.sp.gjort;
         if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
+        // Og de handler bare om steder du har vært. Et navn du aldri har hørt, er bare støy.
+        if (n.sted && !this.s.sp.steder.includes(n.sted)) return;
         this.uleste = [...this.uleste, n].slice(-2);
     }
     /** Priser og sekker får vente mens det skjer noe stort. */
@@ -485,7 +487,6 @@ export class Samfunn {
         if (!n) return lyd('nei');
         sp.gjort.rutersolgt = (sp.gjort.rutersolgt ?? 0) + n * 10;
         sp.penger += n;
-        this.s.gaXp('klatre', n * 2);
         lyd('mynt');
         this.s.tavle.endret();
     }
@@ -599,7 +600,8 @@ export class Samfunn {
         }
         // Bare når det er dette du skal nå. Ellers er det mas.
         const naa = naaMaal(s.sp)?.sted === 'ledig';
-        s.tavle.sett({ tips: this.tips && naa ? this.tips : '' });
+        // Viser knappen seg fram på samme plass, er det den som gjelder akkurat da.
+        s.tavle.sett({ tips: this.tips && naa && !s.tavle.s.vink ? this.tips : '' });
     }
     private letesist = { x: 1e9, z: 0, n: -1, p: null as { x: number; z: number } | null };
     /** Nærmeste sted der teigen din kan ligge. Er du alt på et slikt sted, trengs ingen pil. */
@@ -701,6 +703,8 @@ export class Samfunn {
             }
         return true;
     }
+    /** Du har trykket på hammeren én gang her, og blitt spurt om det er her du vil bo. */
+    private spurt: { x: number; z: number; tid: number } | null = null;
     /** Hammeren mens du er et annet sted enn hjemme. */
     vilBygge() {
         const { s } = this,
@@ -710,7 +714,18 @@ export class Samfunn {
             lyd('klikk');
             return s.tavle.si('Du bygger hjemme. Følg pila dit.');
         }
-        if (this.kanSettes) return this.slaNed();
+        if (this.kanSettes) {
+            // Du bestemmer selv hvor. Ett trykk viser tomta, og det neste tar den.
+            const f = this.spurt,
+                j = s.jeg;
+            if (f && s.naa - f.tid < 8 && Math.hypot(f.x - j.x, f.z - j.z) < 5) {
+                this.spurt = null;
+                return this.slaNed();
+            }
+            this.spurt = { x: j.x, z: j.z, tid: s.naa };
+            lyd('klikk');
+            return s.tavle.si('Vil du bo akkurat her? Trykk en gang til.');
+        }
         lyd('nei');
         s.tavle.si(this.tips || 'Gå litt lenger ut fra byen først.', 'varsel');
     }

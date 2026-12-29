@@ -39,6 +39,8 @@ export type Syn = {
     /** Retningen den ble slått i da den falt. */
     fx?: number;
     fz?: number;
+    /** Hvor urolig den sover, fra 0 til 1. */
+    uro?: number;
 };
 
 /** Når kroppen lander etter at den er slått ut, når den løser seg opp, og når den er helt borte. */
@@ -377,7 +379,13 @@ export class Flokk {
                 // Kroppen flates ut idet den lander på ryggen.
                 (dod > land ? Math.sin(klem((dod - land) / 0.16, 0, 1) * Math.PI) * 0.22 : 0),
             dirr = raa > 0.45 ? Math.sin(t * 74) * 0.022 * raa : 0,
-            sprell = nede > 0.5 ? Math.sin(t * 15) * 0.09 : 0,
+            // Den som sover, ligger rolig. Hører den noe, vrir den på seg.
+            sprell =
+                nede <= 0.5
+                    ? 0
+                    : k.sover
+                      ? Math.sin(t * 5.5) * 0.2 * (v.uro ?? 0)
+                      : Math.sin(t * 15) * 0.09,
             // Hvor mye armer og bein slenger når den får seg en smell.
             sleng = Math.min(1, Math.abs(m.p) * 2 + Math.abs(m.q) * 1.4) + (dod ? 1 : 0);
         /** `lad` er hvor mye den kryper sammen (pluss) eller reiser seg (minus) før slaget. */

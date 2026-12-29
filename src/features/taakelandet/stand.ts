@@ -4,7 +4,7 @@ import type { Valg } from './bygging';
 import { hentLydvalg } from './lagring';
 import type { Sjelden, Spor } from './regler/skatter';
 import { belonninger } from './regler/evner';
-import { FERDIGHET, type Ferdighet, type Krukke, type Tingen } from './regler/ting';
+import { type Ferdighet, type Krukke, type Tingen } from './regler/ting';
 
 export type Vindu =
     | null
@@ -38,7 +38,7 @@ export type Melding = {
 };
 /** Seire og gaver. De vises alltid, også foran et åpent vindu. Et stedsnavn kan vente eller droppes. */
 const FEST =
-    /slått$|fri$|ditt$|Et stykke land|Glidevinge|^Ulvene|venn$|følge$|Mer pust|Lysfrø|Stormfuglen|Hjertestein|Større sekk/;
+    /slått$|fri$|ditt$|Et stykke land|Glidevinge|^Ulvene|venn$|følge$|orker mer$|ysfrø$|Stormfuglen|Hjertestein|Større sekk/;
 export type Fall = {
     /** Hvor sekken ligger. Tom når du har den med deg. */
     hvor: string;
@@ -69,8 +69,10 @@ export type Stand = {
     meldinger: Melding[];
     /** Det som skjer hvis du trykker E. */
     bruk: string;
-    xp: { id: number; f: Ferdighet; n: number }[];
-    niva: { f: Ferdighet; n: number; id: number } | null;
+    /** `opp` er nivået du nettopp nådde. */
+    xp: { id: number; f: Ferdighet; n: number; opp?: number }[];
+    /** Et nivå som ga deg noe nytt. `fra` er nivået du kom fra. */
+    niva: { f: Ferdighet; n: number; fra: number; id: number } | null;
     sted: { navn: string; under: string; id: number; fest: boolean; ikon?: string } | null;
     /** Du får en ting til samlingen, akkurat nå. Figuren holder den over hodet. */
     skatt: Skattenytt | null;
@@ -129,10 +131,12 @@ export class Tavle {
     private nr = 0;
     /** Er det farlig akkurat nå? Da holdes alt stort unna. Spillet setter denne. */
     travelt = () => !!this.s.sjef;
+    /** Går kista opp nå, eller viser figuren fram det som lå i den? Da ligger det ingenting oppå. */
+    faarSkatt = () => false;
     /** Det du fikk mens du sloss mot en kjempe. Det vises etterpå, så ingenting ligger over kjempa. */
     private spart = {
         ting: new Map<Tingen, { tekst: string; slag: Melding['slag']; n: number }>(),
-        xp: new Map<Ferdighet, number>(),
+        xp: new Map<Ferdighet, { n: number; opp?: number }>(),
     };
     /** Meldinger som venter på tur. Det vises én om gangen. */
     private ko: Melding[] = [];
@@ -160,6 +164,14 @@ export class Tavle {
         if (!nytt) return;
         // Først står navnet på kjempa du slo. Så kommer resten.
         if (this.s.sjef && d.sjef === null) setTimeout(this.visSpart, 4400);
+        // Sto det noe stort der da kista gikk opp, får det en ny sjanse etterpå.
+        if (d.skatt && !this.s.skatt) {
+            const { sted, niva } = this.s;
+            if (niva) this.stort.unshift({ niva });
+            if (sted?.fest) this.stort.unshift({ sted });
+            Object.assign(this.s, { sted: null, niva: null });
+            setTimeout(this.visStort, 900);
+        }
         Object.assign(this.s, d);
         if (d.vindu === null) setTimeout(this.nesteMelding, 400);
         this.endret();
@@ -168,7 +180,7 @@ export class Tavle {
         if (this.s.sjef) return;
         const { ting, xp } = this.spart;
         for (const [t, q] of ting) this.si(q.tekst, q.slag, t, q.n, 4200);
-        for (const [f, n] of xp) this.fikkXp(f, n, 3600);
+        for (const [f, q] of xp) this.fikkXp(f, q.n, 3600, q.opp);
         ting.clear();
         xp.clear();
     };
@@ -241,21 +253,26 @@ export class Tavle {
             Math.min(6500, m.slag === 'nyhet' ? ms * 1.4 : ms) * (this.ko.length > 1 ? 0.75 : 1)
         );
     };
-    fikkXp(f: Ferdighet, n: number, ms = 1500) {
-        if (this.s.sjef) return void this.spart.xp.set(f, (this.spart.xp.get(f) ?? 0) + n);
+    fikkXp(f: Ferdighet, n: number, ms = 1500, opp?: number) {
+        if (this.s.sjef) {
+            const q = this.spart.xp.get(f);
+            return void this.spart.xp.set(f, { n: (q?.n ?? 0) + n, opp: opp ?? q?.opp });
+        }
         const id = ++this.nr;
-        this.s.xp = [...this.s.xp, { id, f, n: Math.round(n) }].slice(-4);
+        this.s.xp = [...this.s.xp, { id, f, n: Math.round(n), opp }].slice(-4);
         this.endret();
         setTimeout(() => this.sett({ xp: this.s.xp.filter((x) => x.id !== id) }), ms);
     }
-    nyttNiva(f: Ferdighet, n: number) {
-        if (this.travelt() || this.s.vindu) {
-            // Midt i noe annet er det bare ei linje. Fikk du noe nytt, vises det når det passer.
-            this.si(`${FERDIGHET[f]} er nå nivå ${n}`, 'god');
-            if (!belonninger(f).some((b) => b.niva === n)) return;
-        }
-        this.stort = this.stort.filter((q) => !('niva' in q) || q.niva.f !== f);
-        this.stort.push({ niva: { f, n, id: ++this.nr } });
+    /** `fra` er nivået du kom fra. Går du flere nivåer på en gang, skal ingen evne bli borte. */
+    nyttNiva(f: Ferdighet, n: number, fra = n - 1) {
+        // Bare et nivå som gir deg noe nytt, er verdt å stoppe opp for. Resten er ei lita linje.
+        const nytt = belonninger(f).some((b) => b.niva > fra && b.niva <= n);
+        if (!nytt || this.travelt()) this.fikkXp(f, 0, 3000, n);
+        if (!nytt) return;
+        const venter = this.stort.find((q) => 'niva' in q && q.niva.f === f);
+        if (venter && 'niva' in venter) fra = Math.min(fra, venter.niva.fra);
+        this.stort = this.stort.filter((q) => q !== venter);
+        this.stort.push({ niva: { f, n, fra, id: ++this.nr } });
         this.visStort();
     }
     nyttSted(navn: string, under: string, ikon?: string) {
@@ -274,7 +291,7 @@ export class Tavle {
         const q = this.stort[0];
         if (!q || this.s.sted || this.s.niva) return;
         // En skatt du nettopp har fått, skal ingen beskjed ligge oppå.
-        if (this.s.skatt || ('niva' in q && this.travelt())) {
+        if (this.s.skatt || this.faarSkatt() || ('niva' in q && this.travelt())) {
             if (this.venterStort) return;
             this.venterStort = true;
             setTimeout(() => {

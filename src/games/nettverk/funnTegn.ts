@@ -1,5 +1,6 @@
 // Tegningene av stedene eleven kan finne på kartet. Hver tegnes én gang og gjenbrukes som et lite bilde:
 // i blyant til eleven har funnet stedet, og i farger etterpå. (0, 0) er midt på bakken, og alt er innenfor 40 enheter.
+import { nyttLerret } from './flate';
 import { hus, hval, SEPIA, sjoorm, taarn, tre } from './hansaKart';
 import { bilde, medKant } from './hansaTegn';
 
@@ -580,7 +581,7 @@ export function tegnFunn(c: C, id: string, kjent: boolean, px: number) {
             ['multiply', '#f0dcae'],
         ] as const) {
             // Bare der det allerede er tegnet noe
-            const kopi = document.createElement('canvas');
+            const kopi = nyttLerret();
             kopi.width = w;
             kopi.height = h;
             const k = kopi.getContext('2d')!;

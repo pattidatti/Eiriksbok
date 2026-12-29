@@ -95,14 +95,17 @@ export const mottaket: Scene = {
                 smia.z - Math.cos(v) * 1.6 + Math.sin(v) * 3,
             ];
         let vei: [number, number][] = [];
-        type Fase = 'vink' | 'snakk' | 'gaa' | 'smi' | 'ferdig';
+        // Plassen hennes ved ambolten. Der tar byens egen smed over når hun er framme.
+        const plass = s.by.arbeid.find((q) => q.slag === 'smed')!;
+        type Fase = 'vink' | 'snakk' | 'gaa' | 'hent' | 'smi' | 'ferdig' | 'hjem';
         let fase: Fase = 'vink',
             t = 0,
             rop = 0,
             sier = 0,
             sist = 1e9,
             staar = 0,
-            ropt = 0;
+            ropt = 0,
+            hentet = 0;
         const bytt = (n: Fase) => {
                 fase = n;
                 t = sier = 0;
@@ -113,6 +116,35 @@ export const mottaket: Scene = {
                 sier++;
                 r.si(f, tekst, sek);
                 r.s.tavle.endret();
+            },
+            finn = (til: [number, number]) => {
+                // Er du ute på jordet, går hun ut porten først.
+                const l = Math.hypot(...til),
+                    k = Math.min(1, (BYRADIUS + 11) / l),
+                    q: [number, number] = [til[0] * k, til[1] * k];
+                vei = finnSti(s, [f.x, f.z], q, BYRADIUS + 14) ?? [q];
+                if (k < 1) vei.push(til);
+                sist = 1e9;
+                staar = 0;
+            },
+            /** Går langs veien sin. Svarer ja når hun er framme. */
+            gaar = (dt: number, fart: number) => {
+                const m = vei[0];
+                if (!m) return true;
+                const l = Math.hypot(m[0] - f.x, m[1] - f.z) || 1;
+                r.gaa(f, m[0], m[1], fart, dt);
+                // Står hun fast i et hjørne, går hun rundt det uten at du merker noe.
+                staar = l > sist - 1.2 * dt ? staar + dt : 0;
+                sist = l;
+                if (staar > 0.7) {
+                    f.x += ((m[0] - f.x) / l) * dt * fart;
+                    f.z += ((m[1] - f.z) / l) * dt * fart;
+                }
+                if (l < 1.1) {
+                    vei.shift();
+                    sist = 1e9;
+                }
+                return !vei.length;
             };
         return {
             sted: () => f,
@@ -154,47 +186,60 @@ export const mottaket: Scene = {
                         3.2
                     );
                     if (t > 6) {
-                        vei = finnSti(s, [f.x, f.z], maal, BYRADIUS + 14) ?? [maal];
+                        finn(maal);
                         bytt('gaa');
                     }
                     return false;
                 }
                 if (fase === 'gaa') {
-                    f.gjor = null;
-                    const m = vei[0];
-                    if (!m) {
-                        bytt('smi');
-                        return false;
-                    }
-                    // Hun venter litt hvis du blir igjen. Så går hun i forveien, og tar imot deg i smia.
-                    if (d > 13 && ropt < 3) {
+                    // Hun går aldri fra deg. Blir du igjen, står hun og vinker. Kommer du ikke, henter hun deg.
+                    if (d > 11) {
                         r.staa(f, dt, s.jeg);
                         f.gjor = 'vinke';
-                        if ((rop -= dt) < 0) {
-                            r.si(
-                                f,
-                                ropt < 2 ? 'Denne veien!' : 'Kom når du vil. Jeg er i smia!',
-                                2.4
-                            );
-                            ropt++;
-                            rop = 4;
+                        if ((rop -= dt) > 0) return false;
+                        // Vil du noe annet først, maser hun ikke. Hun blir der hun er til du kommer.
+                        if (hentet >= 2) {
+                            r.si(f, 'Kom når du vil. Jeg venter her!', 2.6);
+                            rop = 14;
+                            return false;
                         }
+                        if (ropt >= 2 && d < 60) {
+                            hentet++;
+                            finn([s.jeg.x, s.jeg.z]);
+                            bytt('hent');
+                            return false;
+                        }
+                        r.si(f, ropt % 2 ? 'Smia er like borti her.' : 'Denne veien!', 2.4);
+                        ropt++;
+                        rop = 4;
                         return false;
                     }
-                    const l = Math.hypot(m[0] - f.x, m[1] - f.z);
-                    r.gaa(f, m[0], m[1], 4.3, dt);
-                    // Står hun fast i et hjørne, går hun rundt det uten at du merker noe.
-                    staar = l > sist - 1.2 * dt ? staar + dt : 0;
-                    sist = l;
-                    if (staar > 0.7) {
-                        f.x += ((m[0] - f.x) / l) * dt * 4.3;
-                        f.z += ((m[1] - f.z) / l) * dt * 4.3;
-                    }
-                    if (l < 1.1) {
-                        vei.shift();
-                        sist = 1e9;
+                    f.gjor = null;
+                    if (d < 7) ropt = rop = 0;
+                    if (gaar(dt, 4.3)) bytt('smi');
+                    return false;
+                }
+                if (fase === 'hent') {
+                    f.gjor = null;
+                    if (d < 4.5) {
+                        r.si(f, 'Der er du! Bli med.', 2.2);
+                        finn(maal);
+                        ropt = rop = 0;
+                        bytt('gaa');
+                    } else if (gaar(dt, 5.4) || t > 5) {
+                        finn([s.jeg.x, s.jeg.z]);
+                        t = 0;
+                        // Er du langt av sted, blir hun stående til du kommer tilbake.
+                        if (d > 60) bytt('gaa');
                     }
                     return false;
+                }
+                // Tilbake til ambolten.
+                if (fase === 'hjem') {
+                    f.gjor = null;
+                    if (!gaar(dt, 2.6) && t < 14) return false;
+                    r.folk = r.folk.filter((q) => q !== f);
+                    return true;
                 }
                 if (!s.feiring.naa && vikUnna(r, f, dt)) f.gjor = null;
                 else {
@@ -208,23 +253,29 @@ export const mottaket: Scene = {
                     etter(0.6, 0, 'Se på deg! Nå får trollene bare komme.', 3);
                     etter(3.8, 1, 'Les tavla på torget. Noen trenger deg.', 3.4);
                     f.vilR = t > 3.8 ? Math.atan2(tavla.x - f.x, tavla.z - f.z) : f.vilR;
-                    return t > 7.5;
+                    if (t > 7.5) {
+                        finn([plass.x, plass.z]);
+                        bytt('hjem');
+                    }
+                    return false;
                 }
                 // Hun venter ved smia til du kommer.
                 if (!sier && d > 9) t = 0;
-                etter(0.2, 0, 'Tre kobberbarrer. De er dine.', 2.6);
-                if (sier === 1 && t > 1) {
+                etter(0.2, 0, 'Vent, jeg har noe til deg.', 2.4);
+                if (sier === 1 && t > 1.8) {
                     sier = 2;
                     gjor(s.sp, 'mottatt');
-                    const mangler = Math.max(0, 3 - antall(s.sp.sekk, 'barre'));
-                    if (mangler) s.slippTing('barre', mangler, f.x, f.y + 1.2, f.z);
+                    // Har du barrer fra før, får du likevel disse. Sier hun at du får noe, så får du det,
+                    // og det skal synes. Den lille linja i kanten er lett å gå glipp av.
+                    s.slippTing('barre', 3, f.x, f.y + 1.2, f.z);
+                    s.tavle.nyttSted('Tre kobberbarrer', 'En gave fra Embla', 'barre');
                     if (!antall(s.sp.sekk, 'tre')) s.slippTing('tre', 2, f.x, f.y + 1.2, f.z);
                     lyd('skatt', 0.6);
                 }
-                etter(3, 2, 'Smi deg et sverd! Smia er varm.', 4);
-                if (sier === 3 && t > 16) {
+                etter(5, 2, 'Smi deg et sverd! Smia er varm.', 4);
+                if (sier === 3 && t > 18) {
                     sier = 2;
-                    t = 3;
+                    t = 5;
                 }
                 return false;
             },

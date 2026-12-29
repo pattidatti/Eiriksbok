@@ -20,6 +20,8 @@ export type Peiling = {
     ikon: string;
     /** Du går feil vei, og pila rører på seg så du ser den. */
     feil?: boolean;
+    /** Punktet er bare porten på veien. Så langt er det fra den og helt fram. */
+    videre?: number;
 };
 type Punkt = { x: number; z: number; y?: number } | null;
 
@@ -163,6 +165,8 @@ export const maaletNaa = (s: Spill): Maal | null => {
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
     if (m?.id === 'by' && s.dagen.vert && s.sp.gjort.hilst)
         return { ...m, id: 'embla', tekst: 'Bli med Embla til smia' };
+    // Hvor langt ned du er, står øverst på skjermen. To tall om det samme er ett for mye.
+    if (m?.id === 'rom') return { ...m, n: ['rom', 1] };
     // Den store kista er åpnet. Da er det bare å komme seg ut igjen.
     if (s.hule?.h.sted && s.hule.tatt.has('kH'))
         return {
@@ -233,6 +237,7 @@ export const peilingen = (s: Spill): Peiling | null => {
             y: y ?? s.gulv(p.x, p.z) + 2.6,
             ikon: opp ? 'merke' : m!.ikon,
             feil: feilVei(s, nokkel, p),
+            videre: Math.hypot(q!.x - p.x, q!.z - p.z),
         },
     };
     return sist.p;

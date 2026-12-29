@@ -210,9 +210,10 @@ export class Andre {
         const { f } = a;
         a.stille = a.fart < 0.2 && f.slag < 0 && !(a.flagg & FLAGG.nede) ? a.stille + dt : 0;
         const vil =
-            a.stille > 1.6 &&
-            !!(a.flagg & FLAGG.lys) &&
-            this.s.fiender.lys.some((b) => Math.hypot(b.x - f.x, b.z - f.z) < 5.4);
+            (a.stille > 1.6 &&
+                !!(a.flagg & FLAGG.lys) &&
+                this.s.fiender.lys.some((b) => Math.hypot(b.x - f.x, b.z - f.z) < 5.4)) ||
+            this.s.kongesal.iSetet(f);
         if (vil) f.gjor ??= 'sitte';
         else if (f.gjor === 'sitte') f.gjor = null;
     }

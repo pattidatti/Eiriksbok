@@ -52,6 +52,11 @@ export class Lysene {
         const { s } = this,
             g = s.sp.gjort,
             j = s.jeg;
+        // Går eleven inn igjen midt i visningen, må kameraet bli med. Da kommer den på nytt neste gang.
+        if (this.viser && s.hule) {
+            this.t = -1;
+            s.kamera.fram = null;
+        }
         if (!g['kjempe:dal'] || s.hule) return void (this.g.visible = false);
         this.g.visible = true;
         if (!g.lysvist && this.t < 0 && s.nede <= 0) {
@@ -131,7 +136,6 @@ export class Lysene {
         s.himmel.klokke = Math.max(s.himmel.klokke, 5.9);
         gjor(s.sp, 'lysvist');
         for (const q of this.l) q.tent = Math.max(q.tent, 0.02);
-        s.gaXp('klatre', 60);
         s.tavle.si('Følg det lyset du vil. Kusken i byen kjører deg et stykke.', 'nyhet');
         s.tavle.endret();
         s.lagre?.();

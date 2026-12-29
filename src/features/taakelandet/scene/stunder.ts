@@ -132,9 +132,8 @@ export class Stunder {
             glo: true,
         });
         if (n < MED_FRO) s.faLysfro(q.x, q.y + 0.8, q.z);
-        else s.faPenger(14, q.x, q.y + 0.8, q.z);
+        else s.faPenger(20, q.x, q.y + 0.8, q.z);
         if (q.hva === 'stjerne') s.slippTing('stjernemalm', 2, q.x, q.y + 0.5, q.z);
-        s.gaXp('klatre', 25);
         s.tavle.endret();
     }
 

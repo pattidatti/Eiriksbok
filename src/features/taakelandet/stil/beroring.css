@@ -119,6 +119,12 @@
     font-weight: 900;
     white-space: nowrap;
 }
+/* Over slagknappen ligger hoppknappen. Teksten får plass nederst i ringen i stedet. */
+.taake-trykk.stor span {
+    right: 50%;
+    bottom: 1px;
+    translate: 50% 0;
+}
 @keyframes taake-ring {
     from {
         opacity: 1;
@@ -253,11 +259,7 @@
         top: calc(var(--t) + 5.6em);
         width: calc(100% - 1.4em);
     }
-    .taake-niva:not(.nytt) {
-        width: auto;
-    }
-    .taake-niva .taake-ferdbilde,
-    .taake-niva:not(.nytt) .taake-ferdbilde {
+    .taake-niva .taake-ferdbilde {
         width: 9em;
     }
     .taake-niva {
@@ -315,6 +317,12 @@
         bottom: calc(var(--b) + 246px);
     }
 }
+/* De smaleste telefonene: hammeren skal ikke ligge oppå tallet på livet ditt. */
+@media (max-width: 420px) {
+    .taake-liv canvas {
+        width: 7.2em;
+    }
+}
 /* Telefonen på siden: lite høyde, så alt ligger langs kantene. */
 @media (max-height: 480px) {
     .taake-sted,
@@ -337,8 +345,7 @@
         top: calc(var(--t) + 0.1em);
         padding: 0.4em 1.2em 0.4em 0.7em;
     }
-    .taake-niva .taake-ferdbilde,
-    .taake-niva:not(.nytt) .taake-ferdbilde {
+    .taake-niva .taake-ferdbilde {
         width: 7em;
     }
     .taake-sted .gave {
@@ -419,9 +426,19 @@
         font-size: 1.5em;
         text-overflow: ellipsis;
     }
-    .beroring .taake-sjef canvas {
+    .beroring .taake-sjef > canvas {
         height: 2.5em;
         margin-top: 0;
+    }
+    .beroring .taake-sjef {
+        --hode: 5.5em;
+    }
+    .beroring .taake-sjef.leir {
+        --hode: 2.3em;
+    }
+    .beroring .taake-sjef .liv {
+        grid-column: 2;
+        margin-top: -0.9em;
     }
 }
 /* Er pengene framme, trenger de plassen under sekkeknappen. */

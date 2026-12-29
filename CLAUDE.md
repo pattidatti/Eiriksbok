@@ -207,6 +207,7 @@ The app uses a manifest-driven routing system:
 /musikk/oving/rytme             Rytmetrening (Rhythm Tapper)
 /musikk/oving/gehortrening      Gehørtrening
 /musikk/gitarstudio             Gitarstudio
+/musikk/trommeskolen            Trommeskolen: øvelser fra første slag til proff, jam med band og metronom (`src/features/music/trommeskole/`). Rytmene skrives som tabulatur i `lessons.ts` (språket står øverst i `groove.ts`), bandet i `band.ts`, og rettingen av slag i `judge.ts`. Eleven spiller på tastatur, skjerm, el-trommer (MIDI) eller ekte trommer foran mikrofonen (`inputs.ts`). `practice.ts` styrer en øvelse på lydklokka, utenfor React. Scenen (`KitStage.tsx`) er trommesettet med skiver som faller rett ned på tromma eleven skal slå på, og `kitLayout.ts` bestemmer hvor alt står
 
 /oving                          Practice hub
 /oving/dagens-okt               Dagens økt (daglig repetisjon)
@@ -704,6 +705,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/shots-film.mjs` | Skjermbilder av en artikkelfilm (ett per replikk) + kontaktark + ekte avspilling. Krever Vite-dev-server |
 | `scripts/kloss-nivaer.mjs` | Måler hver byggekloss i Studio og skriver volumet til `blocks/levels.ts`. Krever Vite-dev-server (gi adressen som argument) |
 | `scripts/prisme-nivaer.mjs` | Det samme for de ferdige lydene i Prisme-synthen (`prisme/levels.ts`) |
+| `scripts/nettverk-kartbilder.mjs` | Maler det store kartet i Kjøpmannen ferdig til bildefliser (`src/games/nettverk/kart/verden/`), så elevens maskin slipper. Kjøres når kartet, pynten eller tegningene i `hansaKart.ts` er endret. Krever Vite-dev-server |
 | `scripts/nettverk-storbyer.mts` | Legger ut tomter og byggverk i de 35 byene i Kjøpmannen etter oppskriftene i `src/games/nettverk/verden/storbyer.ts` og `sorbyer.ts` (`npx tsx`). Porten til reglene er `scripts/nettverk-verden-sim.mts` |
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
 | `scripts/spill-lyd/` | Innspilt musikk og effekter til Kjøpmannen (`kjopmannen_musikk.py`, `lag.py`) og Feltherren (`feltherren.py`), og musikk, effekter og lyden av landet i Tåkelandet (`taakelandet.py`, `taakelandet_lyder.py`). Hvert spill har ett tema i mange drakter, delt i biter og lag som `src/lib/spillyd/` setter sammen mens eleven spiller. Nye spill med musikk bruker den samme motoren: se `src/features/feltherren/lyd.ts` (oppsett) og `stemning.ts` (hva som spilles når) |
