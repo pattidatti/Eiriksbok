@@ -437,11 +437,16 @@ Alt dette er gjort for at spillet skal gå jevnt på en Chromebook. Ta vare på 
   eleven ser. Endrer du `hansaKart.ts`, pynten eller kartet, må `node scripts/nettverk-kartbilder.mjs` kjøres. Kapitlene
   maler fortsatt kartene sine selv.
 - **Storbyene males i en egen tråd** (`verden/bymaler.worker.ts`). `verden/bymaler.ts` bestiller, og får bilder tilbake.
-  Når et hus kommer, sendes bare flekken der det står. Finnes ikke tråden, males byen litt i hvert bilde.
+  Når et hus kommer, sendes bare flekken der det står, og den tegnes oppå bildet av byen. Etter mange flekker
+  kommer hele byen på nytt. Finnes ikke tråden, males byen litt i hvert bilde.
   Koden som maler, kan ikke bruke `document`. Nye lerreter lages med `nyttLerret` i `flate.ts`.
-- **Det som ligger stille, tegnes én gang** (`hentLag` i `lerret.ts`), med god kant rundt skjermen. Når eleven drar eller
-  zoomer, flyttes og strekkes det samme bildet. Legg derfor ikke noe som rører seg i `tegnLag`, og ikke noe som endrer
-  seg ofte i `lagNokkel`.
+- **Kartet skaleres i en egen tråd** (`kartmaler.worker.ts`), sammen med snøen og tåka. `bestillKart` i `lerret.ts` ber om
+  kartet dit kameraet er på vei, så det er klart når det kommer fram. Uten tråden tegner spillet kartet selv.
+- **Det som ligger stille, tegnes én gang** (`visLag` i `lerret.ts`), med god kant rundt skjermen. Når eleven drar eller
+  zoomer, flyttes og strekkes det samme bildet. Er det en kant som mangler, tegnes bare den, litt grovere. Legg derfor
+  ikke noe som rører seg i `tegnLag`, og ikke noe som endrer seg ofte i `lagNokkel`. Snø og tåke hører til i `tegnBunn`.
+- **I starten ligger det pergament over skjermen** til kartet er klart. Lyden og det første rådet venter litt.
+- **Tunge utregninger deles opp.** Rådet nederst regnes ut litt i hvert bilde (`tiltakIBiter` i `verden/raad.ts`).
 - **Tegninger og tekst er ferdige bilder** (`bilde` i `hansaTegn.ts`, `tekstbilde` i `lerret.ts`). Hvert skjermbilde har
   bare noen få millisekunder til å lage nye.
 - **Spør aldri nettleseren om størrelsen på skjermen** mens det tegnes. Bruk `this.skjerm`.

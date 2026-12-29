@@ -13,7 +13,10 @@ export interface Byord {
     utseende: Byutseende;
     /** Så mange hus som kan komme eller gå. Uten tall males hele byen. */
     voks?: number;
+    /** Send hele byen på nytt og ikke bare flekkene. */
+    hele?: boolean;
 }
+/** Et nytt eller endret hus, lagt oppå bildet av byen. Målt i pikslene til bildet. */
 export interface Flekk {
     x: number;
     y: number;
@@ -49,6 +52,8 @@ export interface Bymaleri {
     readonly vinter: CanvasImageSource;
     /** Landet og vannet et stykke utenfor kartet, grovt malt. */
     readonly utenom: CanvasImageSource;
+    /** Det som er bygd etter at bildet ble malt. */
+    readonly flekker?: Flekk[];
     readonly u: Flate;
     readonly vidde: Flate;
     readonly hus: Hus[];
@@ -91,6 +96,8 @@ function hentTraad() {
     return traad;
 }
 
+const MANGE = 24;
+
 class Fjernby implements Bymaleri {
     l: CanvasImageSource;
     vinter: CanvasImageSource;
@@ -111,6 +118,7 @@ class Fjernby implements Bymaleri {
     private mur = 0;
     private readonly nr = ++sisteNr;
     private readonly px: number;
+    readonly flekker: Flekk[] = [];
     private vokser = false;
     private nye: Nytt[] = [];
 
@@ -135,6 +143,13 @@ class Fjernby implements Bymaleri {
     glem() {
         venter.delete(this.nr);
         for (const b of [this.l, this.vinter, this.utenom]) if (b instanceof ImageBitmap) b.close();
+        this.kastFlekker();
+    }
+    private kastFlekker() {
+        for (const f of this.flekker.splice(0)) {
+            f.l?.close();
+            f.vinter?.close();
+        }
     }
     motta({ hele, flekker, nye, antall, stein, tomter, mur }: Bysvar) {
         if (hele) {
@@ -143,30 +158,12 @@ class Fjernby implements Bymaleri {
             Object.assign(this, hele);
             this.ferdig = true;
         }
-        for (const f of flekker) {
-            this.l = this.lapp(this.l, f.l, f);
-            this.vinter = this.lapp(this.vinter, f.vinter, f);
-        }
+        if (hele) this.kastFlekker();
+        this.flekker.push(...flekker);
         Object.assign(this, { antall, stein, tomter, mur });
         this.nye.push(...nye);
         this.vokser = false;
         this.utgave++;
-    }
-    /** Legger en ny flekk inn i bildet. Første gang gjøres bildet om til et lerret. */
-    private lapp(paa: CanvasImageSource, ny: ImageBitmap | null, { x, y }: Flekk) {
-        if (!ny) return paa;
-        let l = paa as HTMLCanvasElement | ImageBitmap;
-        if (l instanceof ImageBitmap) {
-            const k = nyttLerret(l.width, l.height);
-            k.getContext('2d')!.drawImage(l, 0, 0);
-            l.close();
-            l = k;
-        }
-        const c = l.getContext('2d')!;
-        c.clearRect(x, y, ny.width, ny.height);
-        c.drawImage(ny, x, y);
-        ny.close();
-        return l;
     }
     voks(ut: Byutseende, antall: number) {
         if (!this.ferdig) return null;
@@ -183,7 +180,9 @@ class Fjernby implements Bymaleri {
         )
             return null;
         this.vokser = true;
-        this.send({ nr: this.nr, id: this.id, px: this.px, utseende: ut, voks: antall });
+        // Blir det mange flekker, er det bedre å få hele byen på nytt
+        const hele = this.flekker.length > MANGE;
+        this.send({ nr: this.nr, id: this.id, px: this.px, utseende: ut, voks: antall, hele });
         return [];
     }
 }
