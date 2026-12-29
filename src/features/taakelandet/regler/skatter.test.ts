@@ -53,7 +53,11 @@ describe('samlingen', () => {
         for (const q of SKATTER) {
             const [hva, id] = q.fra.split(':');
             if (hva === 'funn') expect(slag.has(id as never), q.fra).toBe(true);
-            if (hva === 'hule') expect(id === 'snork' || HULER.some((h) => h.id === id)).toBe(true);
+            if (hva === 'hule')
+                expect(
+                    HULER.some((h) => h.id === id),
+                    q.fra
+                ).toBe(true);
         }
     }, 60000);
     it('pakker det du har på i ett tall, og tar det fram igjen', () => {

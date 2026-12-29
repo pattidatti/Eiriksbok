@@ -35,6 +35,12 @@ export type Smaahule = {
     skatt: [Tingen, number][];
     /** Kjempa som venter innerst, i de to farligste hulene. */
     sjef?: Hulekjempe;
+    /** Hula går ned i en haug på flat mark, og ikke inn i et berg. */
+    haug?: true;
+    /** Det siste rommet har et ungt troll som sover. Så sterkt er det, der 1 er et vanlig troll. */
+    sover?: number;
+    /** Kister som alltid står i et bestemt rom, så eleven er klar for det neste. */
+    fast?: Record<number, [Tingen, number][]>;
 };
 type Raa = Omit<Smaahule, 'nr'>;
 export const HULER: Smaahule[] = (
@@ -250,6 +256,33 @@ export const HULER: Smaahule[] = (
                 ['varmestein', 4],
                 ['stjernemalm', 2],
                 ['gullskaal', 2],
+            ],
+        },
+        {
+            // Den første hula: på veien fra enga til byen, og ferdig på fem minutter.
+            id: 'snork',
+            navn: 'Snorkehaugen',
+            om: 'Noen snorker der nede. Høyt.',
+            rykte: 'Mellom enga og byen ligger det en haug som snorker. Hauger pleier ikke å gjøre det.',
+            x: -64,
+            z: 78,
+            r: 5.56,
+            sone: 0,
+            dyp: 1,
+            hvem: [[], [['tusse', 2]], [['tusse', 3]], [['troll', 1]]],
+            haug: true,
+            sover: 0.75,
+            fast: {
+                3: [
+                    ['ild', 3],
+                    ['suppe', 2],
+                ],
+            },
+            kobber: 45,
+            skatt: [
+                ['ild', 3],
+                ['barre', 3],
+                ['suppe', 2],
             ],
         },
     ] satisfies Raa[] as Raa[]

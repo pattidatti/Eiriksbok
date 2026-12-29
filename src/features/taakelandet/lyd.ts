@@ -537,6 +537,13 @@ const LYD = {
         sus(500, 0.35, 0.5 * v, 1, 'lowpass', 180);
         tone(260, 0.2, 0.2 * v, 'sine', 120);
     },
+    // Et troll som snorker: først drar det inn lufta så det raller, så blåser det ut.
+    snork: (v: number) => {
+        for (let i = 0; i < 9; i++)
+            tone(64 + i * 2.4, 0.13, (0.1 + i * 0.035) * v, 'sawtooth', 52 + i * 2, i * 0.115);
+        sus(230, 1.05, 0.5 * v, 1.4, 'bandpass', 620);
+        setTimeout(() => sus(520, 1.25, 0.42 * v, 0.8, 'lowpass', 160), 1450);
+    },
     snubl: (v: number) => {
         tone(320, 0.2, 0.25 * v, 'triangle', 110);
         sus(250, 0.3, 0.6 * v, 0.6, 'lowpass', 90);

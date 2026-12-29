@@ -15,7 +15,10 @@ import { kobberstein } from './vekster';
 const G = 0.75,
     TYKK = 4.2,
     /** Fjellet deles i biter på så mange meter, så bare det du ser, tegnes. */
-    BIT = 26;
+    BIT = 26,
+    /** Så langt ut fra veggene ligger det grovt fjell, i ruter på så mange små ruter. */
+    UT = 24,
+    GROVT = 4;
 type Sone = {
     gulv: string;
     gulv2: string;
@@ -95,6 +98,33 @@ const SONE: Sone[] = [
 const soneFor = (h: Hule, n: number) =>
     h.sted ? h.sted.sone : n % 100 < 5 ? 0 : n % 100 < 9 ? 1 : n < 12 || n > 99 ? 2 : 3;
 const TAKET = new T.Color('#130e1d');
+/** Avstanden til nærmeste vegg, også utenfor rutenettet. */
+const veggen = (h: Hule, x: number, z: number) => {
+    let d = 1e9;
+    for (const q of h.rom) d = Math.min(d, Math.hypot(x - q.x, z - q.z) - q.r);
+    const i = inne(h, x, z);
+    return i < 8.5 ? Math.min(d, i) : d;
+};
+/** Fjellet bukter seg mer jo lenger ut det er. */
+const buler = (x: number, z: number, d: number) =>
+    jevn(d, 3, 9) * (stoy(x * 0.21, z * 0.21) * 1.5 + stoy(x * 0.09 + 7, z * 0.09) * 1.3);
+/** Oppå fjellet er det stein nærmest rommene, og så går det over i mørket. */
+const fjellfarge = (x: number, z: number, d: number, stein: T.Color) =>
+    new T.Color()
+        .copy(stein)
+        .multiplyScalar(0.34 + stoy(x * 0.31, z * 0.31) * 0.12)
+        .lerp(TAKET, jevn(d, 5, UT - 3) * 0.86);
+
+/**
+ * Når veggen foran kameraet blir gjennomsiktig, ser du mørk stein under den. Før var det bare mørkt der.
+ * `UNDER` er hvor langt ut fra veggen den går.
+ */
+const UNDER = 13;
+const bunnfarge = (x: number, z: number, d: number, stein: T.Color) =>
+    new T.Color()
+        .copy(stein)
+        .multiplyScalar(0.3 + stoy(x * 0.31, z * 0.31) * 0.08)
+        .lerp(TAKET, 0.25 + jevn(d, 2, UNDER) * 0.75);
 
 /* ---------- steinmønsteret ---------- */
 /** Flate heller med sprekker (rødt) og lagdelt bergvegg (grønt). Kan legges side om side. */
@@ -290,6 +320,7 @@ export class Hulescene {
             vev: del.vev,
             bjelker: del.bjelker,
             trone: del.trone,
+            pil: del.pil,
             k0: () => del.krystall(SONE[0].krystall, 6, 80),
             k1: () => del.krystall(SONE[1].krystall, 7, 81),
             k2: () => del.krystall(SONE[2].krystall, 6, 82),
@@ -309,7 +340,7 @@ export class Hulescene {
             o.setColorAt(0, HVIT);
             o.count = 0;
             o.frustumCulled = false;
-            o.castShadow = hoy ? !/vev|hyllesopp|istapp|blokk/.test(k) : /soyle|stige/.test(k);
+            o.castShadow = hoy ? !/vev|hyllesopp|istapp|blokk|pil/.test(k) : /soyle|stige/.test(k);
             o.receiveShadow = true;
             this.rot.add(o);
             this.del[k] = o;
@@ -317,6 +348,7 @@ export class Hulescene {
         GROV.paa = false;
         this.skattene();
         this.lyset();
+        this.snarveien();
         this.lys2 = new Myk(this.rot, 130, { lys: true, kant: 0 });
         this.pytter = new Flekker(this.rot, 60);
         for (const p of this.pyttene) this.pytter.legg('vann', p.x, p.y + 0.03, p.z, p.s, 0.9);
@@ -396,6 +428,16 @@ export class Hulescene {
                     1.04,
                     1.15,
                 ]);
+            }
+        // Noen har vært her før deg og risset piler i gulvet. De peker videre innover.
+        for (const d of h.dorer)
+            for (const [k, s] of [
+                [1.5, 0.8],
+                [2.9, 1],
+            ]) {
+                const x = d.x - Math.sin(d.r) * k,
+                    z = d.z - Math.cos(d.r) * k;
+                this.sett('pil', x, gulvI(h, x, z) + 0.035, z, d.r, s);
             }
         // Tronen står innerst hos Haugkallen, midt imot der du kommer inn.
         const q = h.rom.find((r) => r.slag === 'sjef');
@@ -568,6 +610,40 @@ export class Hulescene {
         }
         this.rot.add(straaler(l));
     }
+    private snarvei: T.Group | null = null;
+    /** Stigen og lyset i det siste rommet. De er borte til hula er ferdig. */
+    private snarveien() {
+        const v = this.h.snarvei;
+        if (!v) return;
+        const o = new T.Group(),
+            m = new T.Mesh(del.stige(), this.skjermer);
+        m.castShadow = m.receiveShadow = true;
+        // Ryggen mot veggen, så du klatrer opp med ansiktet inn i berget.
+        const q = this.h.rom.find((r) => r.i === v.rom)!;
+        m.rotation.y = Math.atan2(q.x - v.x, q.z - v.z);
+        o.add(m);
+        o.position.set(v.x, gulvI(this.h, v.x, v.z), v.z);
+        const lys = straaler([
+            { x: 0, y: 0, z: 0, r: 2.4, f: new T.Color('#fff0c4').multiplyScalar(1.7) },
+        ]);
+        o.add(lys);
+        o.visible = false;
+        this.rot.add(o);
+        this.snarvei = o;
+    }
+    /** Hula er ferdig: stigen kommer ned. Svarer med om den var borte til nå. */
+    aapneUt() {
+        const o = this.snarvei;
+        if (!o || o.visible) return false;
+        o.visible = true;
+        this.nedt = 0;
+        return true;
+    }
+    /** Er veien ut åpen? */
+    get ute() {
+        return !!this.snarvei?.visible;
+    }
+    private nedt = 9;
     private topp(x: number, z: number): V3 {
         const h = this.h,
             e = 0.4,
@@ -580,6 +656,11 @@ export class Hulescene {
     private kanthoyde(x: number, z: number) {
         return gulvI(this.h, x, z) + 3.7 + stoy(x * 0.33, z * 0.33) * 1.3;
     }
+    /** Toppen av fjellet utenfor veggene, så kameraet kan holde seg over det. */
+    fjelltopp = (x: number, z: number) => {
+        const d = inne(this.h, x, z);
+        return d < 0.4 ? -1e9 : this.kanthoyde(x, z) + 0.25 + buler(x, z, veggen(this.h, x, z));
+    };
     /** Punktene i veggen fra gulvet og opp. De samme for to vegger som møtes. */
     private stripe(x: number, z: number): V3[] {
         const y = gulvI(this.h, x, z),
@@ -600,6 +681,60 @@ export class Hulescene {
         }
         ut.push(t);
         return ut;
+    }
+    /** Tegner fjellet langt fra veggene i store ruter. Svarer med hvilke små ruter som er dekket. */
+    private fjelletUtenfor(
+        bit: (x: number, z: number) => { gulv: Bygg3; vegg: Bygg3 },
+        C: { v: T.Color }[]
+    ) {
+        const h = this.h,
+            f = h.felt!,
+            nz = f.length / h.nx,
+            grov = new Set<number>(),
+            m = Math.ceil(UT / (G * GROVT)),
+            ni = Math.ceil((h.nx - 1) / GROVT),
+            nj = Math.ceil((nz - 1) / GROVT),
+            hel = (i: number, j: number) => {
+                if (i < 0 || j < 0 || i >= ni || j >= nj) return true;
+                for (let b = 0; b <= GROVT; b++)
+                    for (let a = 0; a <= GROVT; a++) {
+                        const x = i * GROVT + a,
+                            z = j * GROVT + b;
+                        if (x < h.nx && z < nz && f[z * h.nx + x] < TYKK * 0.7) return false;
+                    }
+                return true;
+            };
+        for (let j = -m; j < nj + m; j++)
+            for (let i = -m; i < ni + m; i++) {
+                if (!hel(i, j)) continue;
+                const x = h.x0 + (i + 0.5) * G * GROVT,
+                    z = h.z0 + (j + 0.5) * G * GROVT,
+                    d = veggen(h, x, z);
+                grov.add((j + 500) * 5000 + i + 500);
+                if (d > UT) continue;
+                const s = C[soneFor(h, romVed(h, x, z).i)].v,
+                    p = [
+                        [i, j],
+                        [i, j + 1],
+                        [i + 1, j + 1],
+                        [i + 1, j],
+                    ].map(([a, b]): V3 => {
+                        const X = h.x0 + a * G * GROVT,
+                            Z = h.z0 + b * G * GROVT;
+                        return [X, this.kanthoyde(X, Z) + 0.25 + buler(X, Z, veggen(h, X, Z)), Z];
+                    }),
+                    c = p.map((q) => fjellfarge(q[0], q[2], veggen(h, q[0], q[2]), s)),
+                    { gulv, vegg } = bit(x, z);
+                vegg.tri(p[0], p[1], p[2], c[0], c[1], c[2]);
+                vegg.tri(p[0], p[2], p[3], c[0], c[2], c[3]);
+                if (d > UNDER) continue;
+                const u = p.map(([X, , Z]): V3 => [X, gulvI(h, X, Z) - 0.02, Z]),
+                    m = u.map(([X, , Z]) => bunnfarge(X, Z, veggen(h, X, Z), s));
+                gulv.tri(u[0], u[1], u[2], m[0], m[1], m[2]);
+                gulv.tri(u[0], u[2], u[3], m[0], m[2], m[3]);
+            }
+        return (i: number, j: number) =>
+            grov.has((Math.floor(j / GROVT) + 500) * 5000 + Math.floor(i / GROVT) + 500);
     }
     private byggFjell() {
         const h = this.h,
@@ -637,12 +772,14 @@ export class Hulescene {
                 .multiplyScalar(0.55 + 0.6 * jevn(u, 0, 0.55) + n * 0.18)
                 .lerp(s.t, jevn(u + n * 0.25, 0.72, 1) * 0.75);
         };
+        // Grovt fjell der ingen går. Uten det så du rett ut i svart tomhet når kameraet snudde.
+        const grovt = this.fjelletUtenfor(bit, C);
         for (let j = 0; j < nz - 1; j++)
             for (let i = 0; i < h.nx - 1; i++) {
                 const f = h.felt!,
                     k = j * h.nx + i,
                     v = [f[k], f[k + h.nx], f[k + h.nx + 1], f[k + 1]];
-                if (Math.min(...v) > TYKK) continue;
+                if (grovt(i, j)) continue;
                 const x = h.x0 + i * G,
                     z = h.z0 + j * G,
                     p: [number, number][] = [
@@ -683,9 +820,17 @@ export class Hulescene {
                     const l = ut.map(([a, b, kant]): V3 =>
                             kant ? this.topp(a, b) : [a, this.kanthoyde(a, b) + 0.25, b]
                         ),
-                        c = ut.map((q) => (q[2] ? TAKET.clone().lerp(s.t, 0.35) : TAKET));
+                        c = ut.map((q) =>
+                            q[2]
+                                ? TAKET.clone().lerp(s.t, 0.35)
+                                : fjellfarge(q[0], q[1], inne(h, q[0], q[1]), s.v)
+                        );
                     for (let a = 1; a < l.length - 1; a++)
                         vegg.tri(l[0], l[a], l[a + 1], c[0], c[a], c[a + 1]);
+                    const u = ut.map(([a, b]): V3 => [a, gulvI(h, a, b) - 0.02, b]),
+                        m = ut.map(([a, b]) => bunnfarge(a, b, inne(h, a, b), s.v));
+                    for (let a = 1; a < u.length - 1; a++)
+                        gulv.tri(u[0], u[a], u[a + 1], m[0], m[a], m[a + 1]);
                 }
                 if (snitt.length === 2) {
                     let [a, b] = snitt;
@@ -826,6 +971,13 @@ export class Hulescene {
             }
             return true;
         });
+        if (this.snarvei?.visible && this.nedt < 1) {
+            // Stigen faller ned og setter seg med et lite sprett.
+            this.nedt = Math.min(1, this.nedt + dt * 1.7);
+            const u = this.nedt;
+            this.snarvei.children[0].position.y =
+                (1 - u * u) * 9 + (u > 0.8 ? Math.sin((u - 0.8) * 15.7) * 0.12 : 0);
+        }
         for (const k of this.lokk) {
             k.t += dt;
             // Lokket spretter opp og gynger på plass.

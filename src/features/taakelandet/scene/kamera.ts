@@ -29,6 +29,10 @@ export class Kamera {
     readonly c = new T.PerspectiveCamera(56, 16 / 9, 0.25, 16000);
     vend = Math.PI;
     vipp = 0.3;
+    /** Hvor høyt fjellet rundt rommene er. Bare i ei hule. */
+    private fjell: ((x: number, z: number) => number) | null = null;
+    private over = 0;
+    private nyhule = false;
     avstand = 7.4;
     /** Litt lenger unna når noe stort er i nærheten. */
     ekstra = 0;
@@ -230,6 +234,15 @@ export class Kamera {
             this.mal.y + uy * n + (this.loft * n) / vil + tett * 2.1,
             this.mal.z + uz * n
         );
+        // Utenfor veggen i ei hule holder kameraet seg over fjellet. Inni det er det bare mørkt.
+        const oppe = hule && this.fjell ? this.fjell(c.position.x, c.position.z) + 0.9 : -1e9;
+        this.over = bland(
+            this.over,
+            Math.max(0, oppe - c.position.y),
+            this.nyhule ? 1 : Math.min(1, dt * 6)
+        );
+        this.nyhule = false;
+        c.position.y += this.over;
         if (!hule) {
             // I bratte stup må også bakken rundt linsa være under, ellers ser du inn i fjellet.
             const { x, z } = c.position,
@@ -268,6 +281,11 @@ export class Kamera {
         }
         c.updateMatrixWorld();
         settSynsfelt(c);
+    }
+    /** Inn i ei hule, eller ut igjen. */
+    iHule(fjell: ((x: number, z: number) => number) | null) {
+        this.fjell = fjell;
+        this.nyhule = true;
     }
     /** Noen har flyttet kameraet etterpå: det vi ser, må regnes ut på nytt. */
     bilde() {

@@ -2,7 +2,7 @@
 
 import { smaahule, type Smaahule } from './huler';
 import { nyttKryp, type Dyr, type Kryp } from './kryp';
-import { bland, jevn, klem, lagTilfeldig, stoy } from './tall';
+import { bland, jevn, klem, lagTilfeldig, stoy, vinkel } from './tall';
 import type { Tingen } from './ting';
 
 export type Rom = {
@@ -43,6 +43,10 @@ export type Hule = {
     ganger: Gang[];
     skatter: Skatt[];
     pynt: Pynt[];
+    /** Der lyset slipper ned når hula er ferdig, så du slipper å gå hele veien tilbake. */
+    snarvei: { x: number; z: number; rom: number } | null;
+    /** Døra videre fra hvert rom, og retningen den går. */
+    dorer: { x: number; z: number; r: number; rom: number }[];
     olje: [number, number, number][];
     vann: [number, number, number][];
     x0: number;
@@ -154,6 +158,8 @@ export const lagHule = (fro: number): Hule => {
         ganger,
         skatter: [],
         pynt: [],
+        snarvei: null,
+        dorer: [],
         olje: [],
         vann: [],
         x0: 0,
@@ -211,6 +217,22 @@ export const lagHule = (fro: number): Hule => {
         if (q.i === 1) {
             opptatt.push([q.x, q.z + q.r * 0.55, 2]);
             h.pynt.push({ slag: 'stige', x: q.x, z: q.z + q.r * 0.62, r: 0, s: 1, rom: 1 });
+            // Bålet der du våkner hvis du faller. Det står lengst unna både stigen og veien inn.
+            const ut = Math.atan2(rom[1].x - q.x, rom[1].z - q.z);
+            let v = 0,
+                best = -1;
+            for (let k = 0; k < 24; k++) {
+                const a = (k / 24) * Math.PI * 2 - Math.PI,
+                    d = Math.min(Math.abs(vinkel(a, ut)), Math.abs(vinkel(a, 0)));
+                if (d > best) {
+                    best = d;
+                    v = a;
+                }
+            }
+            const x = q.x + Math.sin(v) * q.r * 0.48,
+                z = q.z + Math.cos(v) * q.r * 0.48;
+            opptatt.push([x, z, 1.6]);
+            h.pynt.push({ slag: 'baal', x, z, r: 0, s: 1, rom: 1 });
         }
         if (q.slag === 'hvile') {
             opptatt.push([q.x, q.z, 2]);
@@ -238,7 +260,7 @@ export const lagHule = (fro: number): Hule => {
                 innhold: sted!.skatt,
             });
         }
-        for (let k = 0; k < (q.slag === 'sjef' || q.slag === 'sal' ? 6 : 3); k++)
+        for (let k = 0; k < (q.slag === 'sjef' || q.slag === 'sal' ? 6 : 2); k++)
             pynt('fakkel', q, plass(q, 0.78, 0.92, 0.35));
         for (let k = 0; k < 4 + r() * 3; k++)
             pynt(
@@ -281,7 +303,8 @@ export const lagHule = (fro: number): Hule => {
                     innhold: [['kobbermalm', 2]],
                 });
         }
-        if (q.slag === 'rom' && n > 2 && r() < 0.35 + dypt * 0.3) {
+        const fast = sted?.fast?.[q.i];
+        if (q.slag === 'rom' && (fast || (n > 2 && r() < 0.35 + dypt * 0.3))) {
             const p = plass(q, 0.5, 0.8, 0.9);
             if (p)
                 h.skatter.push({
@@ -292,7 +315,7 @@ export const lagHule = (fro: number): Hule => {
                     r: Math.atan2(q.x - p[0], q.z - p[1]),
                     rom: q.i,
                     kobber: Math.round(25 + n + r() * 4),
-                    innhold: ROMKISTE[Math.floor(r() * ROMKISTE.length)],
+                    innhold: fast ?? ROMKISTE[Math.floor(r() * ROMKISTE.length)],
                 });
         }
         if (n === 4 || n === 8 || n === 9)
@@ -300,6 +323,34 @@ export const lagHule = (fro: number): Hule => {
         if (n === 5 || n === 10)
             h.vann.push([q.x + (r() - 0.5) * 4, q.z + (r() - 0.5) * 4, 2.4 + r()]);
     }
+    // Døra videre har en fakkel på hver side. Alle andre dører er mørke.
+    for (const g of ganger) {
+        const a = rom[g.a],
+            b = rom[g.b];
+        if (b.i > ANTALLROM) continue;
+        const l = Math.hypot(b.x - a.x, b.z - a.z),
+            ux = (b.x - a.x) / l,
+            uz = (b.z - a.z) / l,
+            x = a.x + ux * (a.r - 0.9),
+            z = a.z + uz * (a.r - 0.9);
+        h.dorer.push({ x, z, r: Math.atan2(ux, uz), rom: a.i });
+        for (const s of [-1, 1]) {
+            let d = 1.2;
+            while (d < 5 && inne(h, x + uz * s * (d + 0.15), z - ux * s * (d + 0.15)) < -0.55)
+                d += 0.15;
+            h.pynt.push({
+                slag: 'fakkel',
+                x: x + uz * s * d,
+                z: z - ux * s * d,
+                r: r() * 6.283,
+                s: 1.2,
+                rom: a.i,
+            });
+        }
+    }
+    const siste = rom[antall - 1],
+        p = plass(siste, 0.5, 0.72, 1.4);
+    if (p) h.snarvei = { x: p[0], z: p[1], rom: siste.i };
     return h;
 };
 const L = { d: 0, t: 0 };
@@ -504,6 +555,17 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                         dyr === 'kjempe' ? (sjef?.styrke ?? 1) : 1 + (styrke - 1) * 0.21
                     );
                 if (sjef) ny.taaler = sjef.slag;
+                if (dyr === 'troll' && h.sted?.sover) {
+                    // Et ungt troll er mindre, tåler mindre og slår svakere.
+                    ny.styrke = h.sted.sover;
+                    ny.liv = ny.maks = Math.round(
+                        ny.maks * (h.sted.sover / (1 + (styrke - 1) * 0.21))
+                    );
+                    ny.stor = 0.86;
+                    ny.x = ny.hx = q.x;
+                    ny.z = ny.hz = q.z;
+                    ny.sover = true;
+                }
                 ut.push(ny);
             }
     }
