@@ -17,11 +17,13 @@ import {
     type Funnslag,
 } from '../regler/funn';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
-import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
+import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
 import { Dyrene } from './dyr';
+import type { Dyreslag } from './dyremodeller';
+import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
 import { Toppene } from './topper';
 
@@ -40,6 +42,23 @@ import {
     type Mal,
 } from './funnmodeller';
 
+/** Dyrene som lages på forhånd, de vanligste først. */
+const DYR: Dyreslag[] = [
+    'hind',
+    'hjort',
+    'rev',
+    'kanin',
+    'fugl',
+    'sommerfugl',
+    'geit',
+    'sau',
+    'hone',
+    'and',
+    'orn',
+    'krabbe',
+    'stormfugl',
+    'hval',
+];
 type P3 = [number, number, number];
 type Aktiv = {
     f: Funn;
@@ -74,6 +93,8 @@ type Gate = {
     x: number;
     y: number;
     z: number;
+    /** Hvor mange ganger eleven har bommet. */
+    feil?: number;
     vent: number;
     punkter: P3[];
     baerer: boolean;
@@ -108,7 +129,6 @@ const fargen = (f: Funn) => {
     return v(['#d1503f', '#3f86a8', '#e0a63c', '#6fa35a', '#8f63b8']);
 };
 const F = new T.Color(),
-    V = new T.Vector3(),
     GULL = new T.Color('#ffd98a'),
     GRONN = new T.Color('#c9ff9a'),
     TAAKE = new T.Color('#c9b0ff');
@@ -327,6 +347,13 @@ export class Funnene {
     private klangtid = 0;
     /** Så nær må du være for å se den fulle modellen. */
     private naert: number;
+    /** Lager modellene i en egen tråd. */
+    private hjelp: Modellhjelp;
+    private bestilt = false;
+    /** Hvor grove modellene på avstand er. */
+    private get celle() {
+        return this.hoy ? 0.34 : 0.62;
+    }
     private skall = new Map<string, Mange>();
     private helle: Mange;
     private spor: Mange;
@@ -351,9 +378,10 @@ export class Funnene {
         this.hoy = s.natur.fjernt > 10;
         this.smaa = new Smaatt(s, this.hoy);
         this.naert = this.hoy ? 62 : 38;
+        this.hjelp = new Modellhjelp(this.celle);
         this.dyr = new Dyrene(s, this.hoy);
         this.topper = new Toppene(s, this.hoy);
-        this.stunder = new Stunder(s);
+        this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
         this.kasse = new Mange(til, kistekasse(), 40, this.mat);
@@ -374,7 +402,8 @@ export class Funnene {
             flammestoff(),
             false
         );
-        this.los = new Mange(til, losStein(), 12, this.mat);
+        // Eget stoff: det vanlige tones bort rundt eleven, og da ville steinen du bærer, vært usynlig.
+        this.los = new Mange(til, losStein(), 12, stoff());
         this.klokke = new Mange(til, klokka(), 24, this.mat);
         this.ring = new Mange(
             til,
@@ -482,13 +511,21 @@ export class Funnene {
         for (const p of a.spor) p[1] = bakke(p[0], p[2]) + 0.05;
     }
     /** Rundene der gresset skal bort, samlet for hvert funn. */
-    private bart: { x: number; z: number; d: number; l: [number, number, number][] }[] = [];
+    private bart: {
+        x: number;
+        z: number;
+        d: number;
+        rad: number;
+        l: [number, number, number][];
+    }[] = [];
     private klippet = false;
     /** Gresset spør her før det vokser. Gulvene elevene bygger, svarer fortsatt først. */
     private klipp() {
         const n = this.s.natur,
             for_ = n.utenGress;
         this.klippet = true;
+        // Busker er så store at de kan gjemme det eleven skal se. De holder seg helt utenfor.
+        n.utenBusk = (x, z) => this.bart.some((b) => Math.hypot(b.x - x, b.z - z) < b.rad);
         n.utenGress = (x, z) =>
             !!for_?.(x, z) ||
             this.bart.some(
@@ -506,7 +543,8 @@ export class Funnene {
             return [u, v, r];
         });
         for (const p of a.spor) l.push([p[0], p[2], 0.34]);
-        return { x: a.f.x, z: a.f.z, d: FUNNSLAG[a.f.slag].rad + 26, l };
+        const rad = FUNNSLAG[a.f.slag].rad;
+        return { x: a.f.x, z: a.f.z, d: rad + 26, rad: rad + 1, l };
     }
     /** Ser etter hva som er rundt eleven. Formene settes inn når de er nære nok til å tas på. */
     private finn() {
@@ -525,6 +563,10 @@ export class Funnene {
             for_.delete(f.id);
             if (!a) {
                 // En ny modell tar noen millisekunder å lage. De som står langt unna, får vente på tur.
+                if (!harMal(f.slag) && d > 70 && this.hjelp.funn(f.slag)) {
+                    this.sjekk = 0.1;
+                    continue;
+                }
                 if (!harMal(f.slag) && d > 120 && bygd++) {
                     this.sjekk = 0.1;
                     continue;
@@ -532,11 +574,9 @@ export class Funnene {
                 a = this.lagAktiv(f);
                 this.s.natur.rydd(f.x, f.z, FUNNSLAG[f.slag].rad + 2);
                 const b = this.barflekker(a);
-                if (b.l.length) {
-                    this.bart = this.bart.filter((q) => Math.hypot(q.x - x, q.z - z) < 1100);
-                    this.bart.push(b);
-                    if (d < 90) this.s.natur.glemGress(f.x, f.z, a.spor.length ? 26 : 9);
-                }
+                this.bart = this.bart.filter((q) => Math.hypot(q.x - x, q.z - z) < 1100);
+                this.bart.push(b);
+                if (d < 90) this.s.natur.glemGress(f.x, f.z, a.spor.length ? 26 : 9);
             }
             a.d = d;
             this.aktive.push(a);
@@ -557,6 +597,14 @@ export class Funnene {
                     ([u, y, v], i) =>
                         a.gate!.trinn & (1 << i) && this.baal.push(new T.Vector3(u, y + 0.5, v))
                 );
+        }
+        if (!this.bestilt) {
+            // Det som står nærmest er bestilt først. Så kommer resten, så alt er klart når du møter det.
+            this.bestilt = true;
+            for (const slag of DYR)
+                for (const e of this.hoy ? [false, true] : [true]) this.hjelp.dyr(slag, e);
+            for (const slag of Object.keys(FUNNSLAG) as Funnslag[])
+                if (!harMal(slag)) this.hjelp.funn(slag);
         }
         const k = this.aktive.map((a) => `${a.f.id}${a.d < this.naert ? 'n' : ''}`).join();
         if (k !== this.nokkel) {
@@ -608,7 +656,7 @@ export class Funnene {
                     a.f.slag,
                     (m = new Mange(
                         this.s.ute,
-                        naer ? a.mal.geo : enkelMal(a.f.slag, this.hoy ? 0.34 : 0.62),
+                        naer ? a.mal.geo : enkelMal(a.f.slag, this.celle),
                         naer ? 6 : 24,
                         this.mat,
                         naer
@@ -808,7 +856,8 @@ export class Funnene {
                     });
                     if (g.trinn === 5) this.los_(a);
                 } else if (k > g.trinn || k < g.trinn - 1) {
-                    if (g.trinn) lyd('nei');
+                    lyd('nei');
+                    g.feil = (g.feil ?? 0) + 1;
                     g.trinn = k === 0 ? 1 : 0;
                 }
                 break;
@@ -991,7 +1040,7 @@ export class Funnene {
         this.kjenteListe = null;
         s.tavle.nyttSted(
             a.f.navn,
-            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${i(a.f.land)}`
+            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
         );
         s.gaXp('klatre', nytt ? 30 : 10);
         lyd('lur', nytt ? 0.45 : 0.25);
@@ -1675,22 +1724,30 @@ export class Funnene {
                 }
                 break;
             }
-            case 'klokker':
+            case 'klokker': {
+                // Synger ei klokke, skjelver og blinker de andre: de vil være med.
+                const synger = !lost && [0, 1, 2].some((i) => s.naa - (g.tid[i] ?? -99) < 11);
                 a.merker.forEach(([x, y, z], i) => {
                     const d = s.naa - (g.tid[i] ?? -99),
                         v =
                             d < 11
                                 ? Math.sin(d * 5.2) * 0.75 * Math.exp(-d * 0.22)
-                                : Math.sin(t * 1.1 + i * 2) * 0.04;
+                                : synger
+                                  ? Math.sin(t * 24 + i) * 0.05
+                                  : Math.sin(t * 1.1 + i * 2) * 0.04;
                     this.klokke.legg(x, y + 0.87, z, a.f.r + i * 2.094, 1, v);
                     if (d < 11 && !lost) this.gloen(x, y, z, 2.6, GULL, 0.75 * (1 - d / 11));
+                    else if (synger) this.gloen(x, y, z, 2, TAAKE, 0.3 + 0.3 * Math.sin(t * 6 + i));
                 });
                 break;
+            }
             case 'heller':
                 a.merker.forEach(([x, y, z], i) => {
                     if (i < g.trinn || lost) {
                         this.gloen(x, y + 0.35, z, 3, F.set('#9fe8ff').clone(), lost ? 0.35 : 0.8);
-                    }
+                    } else if (i === g.trinn && (!i || (g.feil ?? 0) > 1))
+                        // Steinen med ett hull lokker deg i gang. Går det galt et par ganger, lyser den neste også.
+                        this.gloen(x, y + 0.3, z, 2.4, GULL, 0.3 + 0.25 * Math.sin(t * 3));
                 });
                 break;
             case 'ildskaaler':
@@ -1782,9 +1839,7 @@ export class Funnene {
             m.m.geometry.dispose();
             m.m.dispose();
         }
+        this.hjelp.dispose();
         slettMaler();
     }
 }
-const i = (l: Land) => LAND[l].navn.replace(/^./, (c) => c);
-void V;
-void vinkel;

@@ -190,6 +190,7 @@ export class Ridet {
         j.z = d.z;
         j.r = j.vilR = d.r;
         j.kvetsj = 0.2;
+        s.kamera.ekstra = 1.9;
         s.kropp.ekstra = q.fart;
         s.kropp.spenst = q.spenst;
         lyd('hopp', 0.8);
@@ -210,6 +211,7 @@ export class Ridet {
         if (!this.oppe) return;
         this.oppe = false;
         s.kropp.ekstra = s.kropp.spenst = 1;
+        s.kamera.ekstra = 0;
         j.gjor = null;
         j.hopp = 0;
         if (!venn) return;
@@ -333,9 +335,15 @@ export class Ridet {
         if (her) {
             // Det holder følge et stykke unna til du stopper.
             const a = Math.hypot(her.x - x, her.z - z);
-            if (!this.nys && a < 45) this.nys = her;
+            if (!this.nys && a < 80) this.nys = her;
+            // Kom du bort fra hverandre, dukker det opp nærmere deg i stedet.
+            if (a < 110) return;
+            dyr.splice(dyr.indexOf(her), 1);
+            this.forste = null;
+            this.ventet = Math.min(this.ventet, 38);
             return;
         }
+        if (s.apning.kista || (s.farten < 1.5 && this.ventet < 45)) return;
         this.ventet += dt;
         if (this.ventet < 45 || Math.hypot(x, z) < BYRADIUS + 25) return;
         if (land !== 'dal' && land !== 'skog') return;
@@ -363,7 +371,8 @@ export class Ridet {
         if (n) {
             const a = Math.hypot(n.x - j.x, n.z - j.z),
                 brydd = n !== this.forste && s.farten > 4.4 && a > 3.5;
-            if (a > 46 || !dyr.includes(n) || brydd || j.slag >= 0) this.nys = null;
+            if (a > (n === this.forste ? 90 : 46) || !dyr.includes(n) || brydd || j.slag >= 0)
+                this.nys = null;
             // Små hjerter når det er framme, så du ser at det liker deg.
             if (a < 3.4 && (this.hjerte -= dt) < 0) {
                 this.hjerte = 1.1;
@@ -395,13 +404,17 @@ export class Ridet {
         if (d === this.nys) {
             d.t = 'ser';
             d.tid = 2;
-            d.mx = j.x;
-            d.mz = j.z;
+            // Den går rundt deg og stiller seg der du ser den.
+            const her = Math.atan2(d.x - j.x, d.z - j.z),
+                til = her + klem(vinkel(her, this.s.kamera.vend), -0.8, 0.8);
+            d.mx = j.x + Math.sin(til) * (a < 12 ? 2.3 : 0);
+            d.mz = j.z + Math.cos(til) * (a < 12 ? 2.3 : 0);
+            const b = Math.hypot(d.mx - d.x, d.mz - d.z);
             // Den nøler litt, går noen skritt, og snuser når den er framme.
             const nol = Math.sin(this.s.naa * 1.3 + d.s * 40) > 0.75 && a > 6;
             return {
-                fart: a > 2.3 && !nol ? (a > 13 ? 6.5 : a > 7 ? 3 : 1.7) : 0,
-                nikk: a < 2.6 ? 0.55 + 0.2 * Math.sin(this.s.naa * 3) : 0.15,
+                fart: b > 0.5 && !nol ? (a > 13 ? 6.5 : a > 7 ? 3 : 1.7) : 0,
+                nikk: b < 0.6 ? 0.55 + 0.2 * Math.sin(this.s.naa * 3) : 0.15,
                 vri: ser,
             };
         }

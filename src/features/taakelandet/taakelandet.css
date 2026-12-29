@@ -215,6 +215,21 @@
 .taake-kompass .merke.sekk i {
     border-bottom-color: #8fe0ff;
 }
+.taake-rykter {
+    display: grid;
+    gap: 0.55em;
+    margin: 0.4em 0 0.8em;
+    padding: 0;
+    list-style: none;
+}
+.taake-rykter li {
+    padding: 0.6em 0.9em;
+    border-radius: 0.7em;
+    border-left: 0.28em solid var(--messing);
+    background: #ffffff12;
+    font-style: italic;
+    line-height: 1.4;
+}
 .taake-rom {
     position: absolute;
     left: 50%;
@@ -496,6 +511,10 @@
     text-align: center;
     animation: taake-sted 4.2s both;
 }
+/* Navnet på stedet flytter seg ned når det står en lapp om et nytt nivå øverst. */
+:has(> .taake-niva:not(.nytt)) > .taake-sted {
+    top: max(17%, 10.6em);
+}
 .taake-sted strong {
     display: block;
     font-size: 3.4em;
@@ -758,6 +777,35 @@
     font-size: 12px;
     font-weight: 800;
     white-space: nowrap;
+}
+.taake-liv .hvile {
+    margin-left: 0.7em;
+    padding: 0.1em 0.6em;
+    border-radius: 1em;
+    background: #ffcf5a;
+    color: #2a1c40;
+    font-size: 0.85em;
+    font-weight: 800;
+    text-shadow: none;
+    white-space: nowrap;
+}
+.taake-kos {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+}
+.taake-kos i {
+    flex: 1;
+    height: 0.8em;
+    border-radius: 0.5em;
+    background: #120b24;
+    overflow: hidden;
+}
+.taake-kos b {
+    display: block;
+    height: 100%;
+    border-radius: 0.5em;
+    background: #ffcf5a;
 }
 .taake-liv .klokke {
     margin-left: 0.7em;

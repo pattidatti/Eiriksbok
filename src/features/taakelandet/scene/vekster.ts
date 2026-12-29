@@ -1118,59 +1118,37 @@ export const vannlilje = () => {
         }
     return flateGeo(p, n, c, t);
 };
-/** Klatreplante som henger utfor et stup: tre skudd med blader ut til sidene. */
-export const ranke = () => {
+/** Klatreplante som henger ned langs en bergvegg: tett øverst, tynne skudd nederst. */
+export const ranke = (hoy = true) => {
     fro(73);
-    const p: number[] = [],
-        n: number[] = [],
-        c: number[] = [],
-        t: number[] = [];
+    const v = nyv(),
+        b = ny(),
+        n = hoy ? 8 : 5;
     for (let i = 0; i < 3; i++) {
-        const x0 = (i - 1) * 0.42 + tilf() * 0.2,
-            lang = 1.8 + tilf() * 2,
-            ledd = (q: number): [number, number, number] => [
-                x0 + Math.sin(q * 4 + i * 2) * 0.13,
-                0.3 - q * lang,
-                0.06 + q * lang * 0.16,
+        const x0 = (i - 1) * 0.5 + (tilf() - 0.5) * 0.3,
+            lang = 1.7 + tilf() * 2.1,
+            ledd = (q: number): P3 => [
+                x0 * (1 - q * 0.25) + Math.sin(q * 4 + i * 2) * 0.12,
+                0.35 - q * lang,
+                0.08,
             ];
-        // Stilken, så bladene ikke svever.
-        for (let k = 0; k < 3; k++) {
-            const a = ledd(k / 3),
-                b = ledd((k + 1) / 3);
-            F.set('#3f5a2c');
-            for (const u of [
-                a,
-                b,
-                [a[0] + 0.05, a[1], a[2]],
-                [a[0] + 0.05, a[1], a[2]],
-                b,
-                [b[0] + 0.04, b[1], b[2]],
-            ]) {
-                p.push(...u);
-                n.push(0, 0.6, 0.75);
-                c.push(F.r, F.g, F.b);
-                t.push(0);
-            }
-        }
-        for (let k = 0; k < 11; k++) {
-            const q = k / 11,
-                [x, y, ut] = ledd(q),
-                s = 0.17 * (1 - q * 0.45),
-                v = (k % 2 ? 1 : -1) * (0.6 + tilf() * 0.5),
-                z = ut + tilf() * 0.08,
-                a: P3 = [x - v * s * 0.3, y + 0.04, z - 0.06],
-                b: P3 = [x + v * s * 1.2, y + s * 0.4, z + 0.06],
-                d: P3 = [x + v * s * 0.7, y - s * 1.5, z + 0.1];
-            F.set('#2f6b34').lerp(F2.set('#8cc152'), tilf() * 0.8 + 0.2 * (1 - q));
-            for (const u of [a, b, d]) {
-                p.push(...u);
-                n.push(v * 0.25, 0.6, 0.75);
-                c.push(F.r, F.g, F.b);
-                t.push(0);
-            }
+        grein(b, ledd(0), ledd(0.95), 0.018, 0.008, 3, '#56683a');
+        for (let k = 0; k < n; k++) {
+            const q = (k + tilf() * 0.5) / n,
+                [x, y] = ledd(q);
+            F.set('#2f6636').lerp(F2.set('#93bd58'), klem(q * 0.55 + tilf() * 0.4, 0, 1));
+            v.kort(
+                [x + (tilf() - 0.5) * 0.3 * (1 - q), y, 0.14 + tilf() * 0.1],
+                [(tilf() - 0.5) * 0.5, 0.45, 0.8],
+                (0.36 - q * 0.2) * (hoy ? 1 : 1.35),
+                F,
+                1,
+                tilf() * 6.283,
+                0
+            );
         }
     }
-    return flateGeo(p, n, c, t);
+    return v.fast(b, 0.1).geo();
 };
 /** Blomst med kronblader. Fargen kommer fra enga den står i. */
 export const blomst = () => {
@@ -1206,6 +1184,26 @@ export const blomst = () => {
             b.legg(g, '!#ffffff', x, h, z);
         }
         b.legg(new T.ConeGeometry(0.036 * s, 0.03, 4, 1, true), '#ffd75e', x, h + 0.02, z);
+    }
+    return b.geo(0);
+};
+/** En flekk med blomster sett langveisfra: bare kronblader som ligger flatt og fanger øyet. */
+export const blomsterflekk = (n: number) => {
+    fro(161);
+    const b = ny();
+    for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + tilf(),
+            d = 0.5 + Math.sqrt(i / n) * 1.9,
+            s = 0.24 + tilf() * 0.14;
+        b.legg(
+            new T.PlaneGeometry(s, s).rotateX(-1.3),
+            '!#ffffff',
+            Math.cos(a) * d,
+            0.4 + tilf() * 0.12,
+            Math.sin(a) * d,
+            0,
+            a
+        );
     }
     return b.geo(0);
 };

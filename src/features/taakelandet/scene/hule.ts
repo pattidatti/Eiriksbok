@@ -70,8 +70,30 @@ const SONE: Sone[] = [
         mote: '#e4f8ff',
         krystall: ['*#5fc8f0', '*#a2ecff', '*#f2fdff'],
     },
+    // De to siste finnes bare i de hemmelige hulene: lysende sopp, og varm stein.
+    {
+        gulv: '#6f8a63',
+        gulv2: '#4f6f62',
+        vegg: '#5a7f7c',
+        topp: '#8fc46a',
+        stein: '#86a596',
+        lys: '#c4ffd8',
+        mote: '#a8ffb8',
+        krystall: ['*#38b86a', '*#7dffb0', '*#e2ffe8'],
+    },
+    {
+        gulv: '#7a5a58',
+        gulv2: '#5a3f4c',
+        vegg: '#64424e',
+        topp: '#96584a',
+        stein: '#7d5f68',
+        lys: '#ffb46a',
+        mote: '#ff9a4a',
+        krystall: ['*#e0481c', '*#ff8a3c', '*#ffe0a0'],
+    },
 ];
-const soneFor = (n: number) => (n % 100 < 5 ? 0 : n % 100 < 9 ? 1 : n < 12 || n > 99 ? 2 : 3);
+const soneFor = (h: Hule, n: number) =>
+    h.sted ? h.sted.sone : n % 100 < 5 ? 0 : n % 100 < 9 ? 1 : n < 12 || n > 99 ? 2 : 3;
 const TAKET = new T.Color('#130e1d');
 
 /* ---------- steinmønsteret ---------- */
@@ -269,6 +291,8 @@ export class Hulescene {
             k1: () => del.krystall(SONE[1].krystall, 7, 81),
             k2: () => del.krystall(SONE[2].krystall, 6, 82),
             k3: () => del.krystall(SONE[3].krystall, 8, 83),
+            k4: () => del.krystall(SONE[4].krystall, 6, 86),
+            k5: () => del.krystall(SONE[5].krystall, 6, 87),
         };
         GROV.paa = !hoy;
         for (const k in antall) {
@@ -324,7 +348,7 @@ export class Hulescene {
             F = SONE.map((s) => new T.Color(s.stein));
         for (const p of h.pynt) {
             const y = gulvI(h, p.x, p.z),
-                f = F[soneFor(p.rom)];
+                f = F[soneFor(h, p.rom)];
             this.sett(
                 p.slag,
                 p.x,
@@ -351,7 +375,7 @@ export class Hulescene {
                     d = a.r + 1.1,
                     x = a.x + ux * d,
                     z = a.z + uz * d;
-                if (soneFor(a.i) === 3) continue;
+                if (soneFor(h, a.i) === 3) continue;
                 // Finner veggen på hver side, så stolpene står der steinen begynner.
                 const til = (s: number) => {
                     let q = 0.8;
@@ -371,8 +395,9 @@ export class Hulescene {
                 ]);
             }
         // Tronen står innerst hos Haugkallen, midt imot der du kommer inn.
-        const q = h.rom.find((r) => r.slag === 'sjef')!,
-            inn = h.rom[h.ganger.find((g) => h.rom[g.b] === q)?.a ?? 0],
+        const q = h.rom.find((r) => r.slag === 'sjef');
+        if (!q) return;
+        const inn = h.rom[h.ganger.find((g) => h.rom[g.b] === q)?.a ?? 0],
             l = Math.hypot(q.x - inn.x, q.z - inn.z),
             ux = (q.x - inn.x) / l,
             uz = (q.z - inn.z) / l;
@@ -422,19 +447,32 @@ export class Hulescene {
             } else if (a < 0.16) {
                 const [x, z] = ved(-0.05);
                 this.sett(`k${p.sone}`, x, p.y - 0.05, z, p.r, 0.65 + v * 0.95, f, 0.18);
-            } else if (a < 0.24 && p.sone < 2) {
+            } else if (a < (p.sone === 4 ? 0.42 : 0.24) && (p.sone < 2 || p.sone === 4)) {
                 const [x, z] = ved(0.12);
-                this.sett('sopp', x, p.y, z, c * 6.28, 0.45 + v * 0.75);
-            } else if (a < 0.3 && p.sone === 1) {
+                // I Soppgrotta er noen av dem like høye som deg.
+                this.sett(
+                    'sopp',
+                    x,
+                    p.y,
+                    z,
+                    c * 6.28,
+                    (0.45 + v * 0.75) * (p.sone === 4 && c > 0.55 ? 2.3 : 1)
+                );
+            } else if (a < 0.5 && (p.sone === 1 ? a < 0.3 : p.sone === 4)) {
                 const [x, z] = ved(-0.32);
                 this.sett('hyllesopp', x, p.y + 1 + v * 0.8, z, p.r, 0.7 + v * 0.5);
-            } else if (a < 0.45 && p.sone === 0) {
+            } else if (a < 0.64 && (p.sone === 0 ? a < 0.45 : p.sone === 4)) {
                 const [x, z] = ved(-0.35);
                 this.sett('rot', x, p.topp - 0.1, z, p.r, 0.85 + v * 0.6);
             } else if (a < 0.62 && p.sone === 3) {
                 const [x, z] = ved(-0.3);
                 this.sett('istapp', x, p.topp - 0.05, z, p.r, 0.9 + v * 0.8);
-            } else if (a < 0.31 && [3, 4, 8, 10, 11].includes(p.rom)) {
+            } else if (
+                a < 0.31 &&
+                (this.h.sted
+                    ? !!this.h.sted.hvem[p.rom - 1]?.some(([q]) => q === 'edderkopp')
+                    : [3, 4, 8, 10, 11].includes(p.rom))
+            ) {
                 const [x, z] = ved(0.05);
                 this.sett(
                     'vev',
@@ -477,6 +515,7 @@ export class Hulescene {
             for (const q of o.children) q.castShadow = q.receiveShadow = true;
             o.position.set(s.x, gulvI(h, s.x, s.z), s.z);
             o.rotation.y = s.r;
+            if (s.id === 'kH') o.scale.setScalar(1.45);
             this.rot.add(o);
             this.skatt.set(s.id, o);
         }
@@ -496,7 +535,17 @@ export class Hulescene {
         for (const q of h.rom) {
             if (q.slag === 'skatt')
                 l.push({ x: q.x, y: q.y, z: q.z, r: 1.9, f: new T.Color('#ffd98a') });
-            else if (q.slag === 'sjef')
+            else if (q.slag === 'sal') {
+                // Lyset faller rett ned på den store kista.
+                const k = h.skatter.find((s) => s.id === 'kH')!;
+                l.push({
+                    x: k.x,
+                    y: q.y,
+                    z: k.z,
+                    r: 2.6,
+                    f: new T.Color('#ffd98a').multiplyScalar(1.7),
+                });
+            } else if (q.slag === 'sjef')
                 for (let i = 0; i < 5; i++)
                     l.push({
                         x: q.x + Math.sin(i * 1.257) * 9,
@@ -511,7 +560,7 @@ export class Hulescene {
                     y: q.y,
                     z: q.z + (rutetall(q.i, 2, 5) - 0.5) * q.r * 0.9,
                     r: 1.7,
-                    f: new T.Color(SONE[soneFor(q.i)].lys).multiplyScalar(0.7),
+                    f: new T.Color(SONE[soneFor(h, q.i)].lys).multiplyScalar(0.7),
                 });
         }
         this.rot.add(straaler(l));
@@ -619,7 +668,7 @@ export class Hulescene {
                     }
                 }
                 const rom = romVed(h, x, z),
-                    sone = soneFor(rom.i),
+                    sone = soneFor(h, rom.i),
                     s = C[sone];
                 if (inn.length > 2) {
                     const l = inn.map(([a, b]): V3 => [a, gulvI(h, a, b), b]),
@@ -723,7 +772,7 @@ export class Hulescene {
         if ((x - this.sx) ** 2 + (z - this.sz) ** 2 > 25) this.velg(x, z);
         const t = felles.tid.value,
             rom = romVed(this.h, x, z),
-            sone = SONE[soneFor(rom.i)],
+            sone = SONE[soneFor(this.h, rom.i)],
             y0 = gulvI(this.h, x, z),
             l = this.lys2;
         l.tom();
@@ -805,7 +854,7 @@ export class Hulescene {
         l.ferdig();
     }
     lys(rom: number) {
-        return SONE[soneFor(rom)].lys;
+        return SONE[soneFor(this.h, rom)].lys;
     }
     fjern(s: Skatt) {
         const o = this.skatt.get(s.id);

@@ -93,8 +93,8 @@ export class Kropp {
             j = s.jeg;
         if (j.rull > 0) return;
         if (modus === 'sveve') {
-            if (kan(s.sp, 'vindkast') && !this.blaast) {
-                this.blaast = true;
+            if (kan(s.sp, 'vindkast') && this.blaast < (kan(s.sp, 'medvind') ? 3 : 1)) {
+                this.blaast++;
                 this.vy = 9;
                 this.v.x *= 1.25;
                 this.v.z *= 1.25;
@@ -127,7 +127,8 @@ export class Kropp {
     }
     private takk = 0;
     /** Har du brukt vindkastet siden du sist sto på bakken? */
-    private blaast = false;
+    /** Så mange vindkast du har brukt i dette svevet. */
+    private blaast = 0;
     /** Du er på vei rett ned med et stupslag. */
     stuper = false;
     stup() {
@@ -232,7 +233,8 @@ export class Kropp {
         const flate = s.hule ? -1e9 : vannflate(j.x, j.z),
             g = this.stotte(j.x, j.z, j.y);
         if (!luft) {
-            if (this.vilHoppe > 0) this.sprett(HOPP * this.spenst);
+            if (this.vilHoppe > 0)
+                this.sprett(HOPP * this.spenst * (kan(this.s.sp, 'hoyhopp') ? 1.22 : 1));
             else if (!svom && g < j.y - 0.55 - Math.hypot(this.v.x, this.v.z) * dt * 1.2) {
                 // Bakken ble borte under føttene.
                 this.modus = 'luft';
@@ -255,7 +257,7 @@ export class Kropp {
             const lett = this.vy > 0 && this.hoppet && s.styring.holdHopp ? 0.62 : 1;
             this.vy = Math.max(-34, this.vy - TYNGDE * lett * dt);
             if (this.vilHoppe > 0 && this.sidenBakke < 0.11 && !this.hoppet)
-                this.sprett(HOPP * this.spenst);
+                this.sprett(HOPP * this.spenst * (kan(this.s.sp, 'hoyhopp') ? 1.22 : 1));
             j.y += this.vy * dt;
             this.fallFra = Math.max(this.fallFra, j.y);
             const under = this.stotte(j.x, j.z, Math.max(j.y, j.y - this.vy * dt) - TRINN + 0.05);
@@ -301,7 +303,7 @@ export class Kropp {
         }
         this.modus = 'gaa';
         this.vy = 0;
-        this.blaast = false;
+        this.blaast = 0;
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
         if (this.stuper) {
             this.stuper = false;
@@ -536,7 +538,8 @@ export class Kropp {
         this.v.x += (Math.sin(j.r) * fart - this.v.x) * f;
         this.v.z += (Math.cos(j.r) * fart - this.v.z) * f;
         const loft = s.oppdrift(j.x, j.y, j.z);
-        this.vy = bland(this.vy, loft > 0 ? loft : -1.75, Math.min(1, dt * (loft > 0 ? 2 : 3.2)));
+        const synk = kan(s.sp, 'silkeseil') ? -0.95 : kan(s.sp, 'seil') ? -1.35 : -1.75;
+        this.vy = bland(this.vy, loft > 0 ? loft : synk, Math.min(1, dt * (loft > 0 ? 2 : 3.2)));
         const y1 = j.y + this.vy * dt,
             p = { x: j.x + this.v.x * dt, z: j.z + this.v.z * dt };
         s.kolliderer(p, 0.35, y1);

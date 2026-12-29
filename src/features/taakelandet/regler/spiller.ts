@@ -62,7 +62,9 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
     return s;
 };
 export const niva = (s: Spiller, f: Ferdighet) => nivaFor(s.xp[f]);
-export const maksLiv = (s: Spiller) => livAv(niva(s, 'slaas'));
+/** Hver hjertestein fra de hemmelige hulene gir deg litt mer å gå på. */
+export const HJERTELIV = 4;
+export const maksLiv = (s: Spiller) => livAv(niva(s, 'slaas')) + teller(s, 'hjerte:*') * HJERTELIV;
 /** Gir trening. Svarer med det nye nivået hvis du gikk opp. */
 export const tren = (s: Spiller, f: Ferdighet, xp: number) => {
     const for_ = niva(s, f);

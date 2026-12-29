@@ -36,8 +36,9 @@ export class Lydbilde {
         land: 'dal' as Land | 'hav',
         underlag: 'gress' as Underlag,
         over: 0,
+        tak: false,
     };
-    private vent = { fugl: 2, ugle: 8, drypp: 1, hammer: 4 };
+    private vent = { fugl: 2, ugle: 8, drypp: 1, hammer: 4, torden: 6 };
     private slag = 0;
     private side = 0;
 
@@ -60,6 +61,9 @@ export class Lydbilde {
             by = hule ? 1e9 : Math.hypot(j.x, j.z),
             dag = mellom(t, 5.2, 20.3),
             fare = s.fiender.fare,
+            // Været kommer fra himmelen. Fugler og gresshopper tier når det regner.
+            regn = hule ? 0 : s.himmel.regn,
+            torrt = klem(1 - regn * 2.2, 0, 1),
             // Høyt til værs hører du nesten bare vind.
             nede = hule ? 0 : klem(1.15 - h.over / 32, 0, 1),
             gront = h.land === 'dal' || h.land === 'skog' || h.land === 'kyst';
@@ -77,15 +81,25 @@ export class Lydbilde {
             bekk: 0.28 * h.bekk * nede,
             foss: 0.6 * h.foss,
             hav: 0.34 * h.hav * nede,
-            natt: gront || h.land === 'taake' ? 0.14 * (1 - dag) * nede : 0,
+            natt: gront || h.land === 'taake' ? 0.14 * (1 - dag) * nede * torrt : 0,
             by: 0.11 * klem(1.2 - by / 75, 0, 1) * (0.2 + 0.8 * mellom(t, 6, 21.5)) * nede,
             ild: 0.3 * klem(s.effekter.brann[0].intensity / 40 + (baal ? 0.5 : 0), 0, 1),
             hule: hule ? 0.25 : 0,
+            // Under tak trommer regnet på treverket, og resten høres gjennom veggen.
+            regn: regn ** 0.7 * (h.tak ? 0.04 : 0.24),
+            tak: h.tak ? regn ** 0.7 * 0.15 : 0,
         };
         lokkene(styrker);
         // I det første minuttet hentes bare det som trengs på stupet og i lufta.
-        if (lydtid() > 60 || fare > 0.3 || hule || dag < 0.6) hentResten();
-        this.smaalyder(dt, hule, by, dag, nede * (1 - fare), gront);
+        if (lydtid() > 60 || (fare > 0.3 && h.over < 6) || hule || dag < 0.6) hentResten();
+        this.smaalyder(dt, hule, by, dag, nede * (1 - fare) * torrt, gront);
+        if (regn > 0.7 && (this.vent.torden -= dt) < 0) {
+            // Fjernt og sjelden. Er ikke fila framme ennå, prøver vi igjen snart.
+            const v = 0.25 + 0.45 * Math.random() * regn;
+            this.vent.torden = stedlyd('torden', v, Math.random() * 1.2 - 0.6)
+                ? 45 + Math.random() * 60
+                : 5;
+        }
         this.musikk.steg(lydanlegg(), {
             naa: s.naa,
             modus,
@@ -104,13 +118,15 @@ export class Lydbilde {
     private rundt(x: number, y: number, z: number, hule: boolean) {
         const h = this.hvor;
         if (hule) {
-            Object.assign(h, { bekk: 0, foss: 0, hav: 0, over: 0, underlag: 'stein' });
+            Object.assign(h, { bekk: 0, foss: 0, hav: 0, over: 0, tak: false, underlag: 'stein' });
             return;
         }
         const e = elvVed(x, z),
             b = bakke(x, z);
         h.land = landsdel(x, z);
         h.over = Math.max(0, this.s.kropp.over());
+        const o = this.s.hoyder.stotte(x, z, y + 12, 0);
+        h.tak = o !== null && o > y + 1.7;
         h.bekk = klem(1 - (e.d - e.bred * 0.5) / 34, 0, 1) ** 1.5;
         h.foss = formerNaer(x, z, 130).reduce((v, f) => {
             const q = fossAv(f);
@@ -154,7 +170,7 @@ export class Lydbilde {
             const skog = this.hvor.land === 'skog',
                 morgen = t < 8.5;
             v.fugl = (skog || morgen ? 1.2 : 2.2) + r() * r() * (skog ? 5 : 9);
-            if (gront) stedlyd('fugl', dag * nede * (0.1 + 0.42 * r() * r()), side());
+            if (gront) stedlyd('fugl', dag * nede * (0.08 + 0.34 * r() * r()), side());
         }
         if ((v.ugle -= dt) < 0) {
             v.ugle = 16 + r() * 26;

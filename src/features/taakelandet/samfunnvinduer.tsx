@@ -1,5 +1,6 @@
 // Vinduene som handler om verden: tavla, kartrommet, tomtekontoret, teigen og skyssen.
 
+import { hviletid, kosen, mangler } from './regler/kos';
 import { useSpill } from './brukspill';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
@@ -266,6 +267,19 @@ export const Teigvindu = ({ s }: Felles) => {
                     </button>
                 )}
             </div>
+            <h3>Hvor koselig er det hjemme?</h3>
+            <div className="taake-kos">
+                <i>
+                    <b style={{ width: `${kosen(t) * 10}%` }} />
+                </i>
+                <strong>{kosen(t)} av 10</strong>
+            </div>
+            <p className="fot">
+                Når du sover her, er du uthvilt i {hviletid(kosen(t)) / 60} minutter. Da lærer du
+                alt fortere.
+                {mangler(t).length > 0 &&
+                    ` Prøv å sette inn: ${mangler(t).slice(0, 4).join(', ')}.`}
+            </p>
             <h3>Hvem får bruke benkene dine?</h3>
             <ul className="taake-hvem">
                 {HVEM.map(([k, navn, om]) => (

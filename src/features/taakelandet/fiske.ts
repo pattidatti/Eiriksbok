@@ -98,6 +98,17 @@ export class Fiske {
             t = r < 0.02 ? 'gullskaal' : r < 0.07 ? 'iskrystall' : 'kobbermalm';
             n = t === 'gullskaal' ? 1 : 2;
         }
+        if (kan(sp, 'gullfisk') && r > 0.9) {
+            sp.penger += 30;
+            lyd('skatt');
+            s.tavle.si('En gullfisk! 30 kobber', 'god');
+            s.effekter.sprut(p.x, p.y + 0.8, p.z, 26, ['#ffd45e', '#fff2a8', '#ffffff'], {
+                fart: 3,
+                opp: 7,
+                s: 0.16,
+                glo: true,
+            });
+        }
         this.plask(1);
         lyd('plukk');
         s.slippTing(t, n, p.x, p.y + 0.3, p.z);

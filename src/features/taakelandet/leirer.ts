@@ -251,7 +251,7 @@ export class Leirer {
                 glo: true,
             });
         s.kamera.stot(0.14);
-        lyd('seier', 0.6);
+        lyd('skatt', 0.9);
         s.faPenger(n, l.kx, y + 0.6, l.kz);
         const a = Math.floor(r() * ting.length),
             to = r() < 0.55 ? (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length : -1;

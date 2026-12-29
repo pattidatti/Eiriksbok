@@ -1,5 +1,7 @@
 // Teigen: din egen bit av landet. Hvor den kan ligge, hva du kan bygge, og hvem som får bruke det.
 
+import { funnIVeien } from './funn';
+import { HULER } from './huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, elvVed, hoyde, linjene } from './kart';
 import { klem } from './tall';
 import type { Benk, Tingen } from './ting';
@@ -122,6 +124,9 @@ export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number 
         )
     )
         return 'Noen andre har en teig her.';
+    if (HULER.some((q) => Math.hypot(q.x - x, q.z - z) < TEIGSIDE / 2 + 9))
+        return 'Det er en hule her. Den er for alle.';
+    if (funnIVeien(x, z, TEIGSIDE * 0.62)) return 'Det står noe gammelt her som er for alle.';
     let lav = 1e9,
         hoy = -1e9;
     const h = TEIGSIDE / 2,

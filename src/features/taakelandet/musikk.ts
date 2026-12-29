@@ -177,7 +177,12 @@ export class Musikk {
     steg(anlegg: { ac: AudioContext; ut: AudioNode } | null, s: Situasjon) {
         const gaar = this.dirigent?.spiller;
         const v = this.velger.les(s, gaar?.stykke === 'sveve' && gaar.del === 'topp');
-        if (!anlegg) return;
+        if (!anlegg) {
+            // Lyden eller musikken er slått av. Slås den på igjen, begynner stykket på nytt.
+            if (this.spilte) this.dirigent?.stopp();
+            this.spilte = false;
+            return musikkForan(false);
+        }
         if (this.ac !== anlegg.ac) this.koble(anlegg);
         const d = this.dirigent!;
         musikkForan(v.foran);

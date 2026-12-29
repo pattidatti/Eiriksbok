@@ -57,7 +57,7 @@ export class Kartet {
     }
     /** Høyt oppe ser du lenger. Gir antall nye ruter. */
     avslor(x: number, z: number, y: number) {
-        const r = klem(230 + y * 1.1, 230, 700),
+        const r = klem(230 + y * 3, 230, 1100),
             i0 = Math.floor((x - r - KANT.x0) / KARTRUTE),
             i1 = Math.floor((x + r - KANT.x0) / KARTRUTE),
             j0 = Math.floor((z - r - KANT.z0) / KARTRUTE),

@@ -84,8 +84,10 @@ export class Stunder {
     private hval = { om: 14, t: -1, x: 0, z: 0, v: 0, hopp: true, plask: 0 };
     private skudd = { om: 40 + Math.random() * 50, t: -1, x: 0, y: 0, z: 0, v: 0 };
 
-    constructor(s: Spill) {
+    private enkel: boolean;
+    constructor(s: Spill, hoy: boolean) {
         this.s = s;
+        this.enkel = !hoy;
         this.ri = new Stormfugl(s);
         this.stjerne = new Mange(s.ute, stjerneform(), 3, this.ting, false);
         this.fjaer = new Mange(s.ute, fjaerform(), 3, this.ting);
@@ -353,10 +355,24 @@ export class Stunder {
         this.fuglen?.tom();
         this.hvalen?.tom();
         if (this.ri.til !== 'borte') {
-            this.fuglen ??= new Flokk(this.s.ute, 'stormfugl', 1, this.mat, true);
+            this.fuglen ??= new Flokk(
+                this.s.ute,
+                'stormfugl',
+                1,
+                this.mat,
+                !this.enkel,
+                this.enkel
+            );
             this.ri.tegn(this.fuglen, d.gloen);
         } else if (f.t >= 0) {
-            this.fuglen ??= new Flokk(this.s.ute, 'stormfugl', 1, this.mat, true);
+            this.fuglen ??= new Flokk(
+                this.s.ute,
+                'stormfugl',
+                1,
+                this.mat,
+                !this.enkel,
+                this.enkel
+            );
             const u = this.langs(),
                 // Noen tunge slag, og så glir den.
                 slag = jevn(Math.sin(f.t * 0.8), -0.2, 0.3);
@@ -381,7 +397,7 @@ export class Stunder {
             }
         }
         if (h.t >= 0) {
-            this.hvalen ??= new Flokk(this.s.ute, 'hval', 1, this.mat, false);
+            this.hvalen ??= new Flokk(this.s.ute, 'hval', 1, this.mat, false, this.enkel);
             const p = this.hvalhoyde();
             this.hvalen.legg(
                 { x: p.x, y: p.y, z: p.z, r: h.v, s: 3.3 },

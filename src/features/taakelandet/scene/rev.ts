@@ -37,6 +37,9 @@ export class Rev {
     private framme = false;
     private sint = 0;
     private fast = 0;
+    /** Hvor nær målet den har vært, og hvor lenge det er siden den kom nærmere. */
+    private best = 1e9;
+    private treg = 0;
     constructor(s: Spill) {
         this.s = s;
     }
@@ -66,7 +69,8 @@ export class Rev {
                 b = z + Math.cos(v) * 17;
             if (!this.gaar(a, b) || Math.abs(bakke(a, b) - s.jeg.y) > 5) continue;
             Object.assign(this, { til: best, x: a, y: bakke(a, b), z: b, r: v + Math.PI });
-            this.fart = this.bort = this.sint = 0;
+            this.fart = this.bort = this.sint = this.treg = 0;
+            this.best = 1e9;
             this.framme = false;
             this.bjeff = 0.2;
             this.funnet = this.antall();
@@ -95,6 +99,8 @@ export class Rev {
                 this.om = Math.max(this.om, VENT);
             }
             if (by || s.fiender.fare > 0.2 || kropp.modus !== 'gaa' || s.tavle.s.vindu) return;
+            // Tida går bare når du er på vandring, ikke når du bygger eller følger lysringene.
+            if (s.apning.kista || (s.farten < 1.5 && this.om > 0)) return;
             if ((this.om -= dt) > 0) return;
             this.om = 4;
             return this.kom();
@@ -146,6 +152,11 @@ export class Rev {
             }
             return;
         }
+        this.treg += dt;
+        if (igjen < this.best - 2) {
+            this.best = igjen;
+            this.treg = 0;
+        }
         const fort = klem(Math.max(s.farten * 1.12, 5.2) + (a < 7 ? 1.6 : 0), 5, 14);
         this.lop(dt, fort, Math.atan2(f.x - this.x, f.z - this.z));
     }
@@ -166,7 +177,8 @@ export class Rev {
     private lop(dt: number, fart: number, mot: number) {
         // Finner en vei rundt vann, stup og hus.
         let vil = mot;
-        for (const k of [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2, -2]) {
+        // Finner den ingen vei på åtte sekunder, svømmer og klatrer den rett fram.
+        for (const k of this.treg > 8 ? [] : [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2, -2]) {
             const v = mot + k,
                 a = this.x + Math.sin(v) * 5,
                 b = this.z + Math.cos(v) * 5;
