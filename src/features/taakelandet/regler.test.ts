@@ -13,7 +13,7 @@ import {
 import { nyeste } from './lagring';
 import { nySpiller } from './regler/spiller';
 import { STED, bakke, hoyde, linjene, vannflate } from './regler/kart';
-import { lagRute } from './regler/natur';
+import { RUTE, lagRute } from './regler/natur';
 import {
     ANTALLROM,
     beboere,
@@ -100,6 +100,12 @@ describe('kartet', () => {
         expect(lagRute(4, 7)).toEqual(lagRute(4, 7));
         for (const t of [...lagRute(0, 0), ...lagRute(-1, -1)])
             expect(Math.hypot(t.x, t.z)).toBeGreaterThan(65);
+    });
+    it('legger alt inni ruta si, så du når det fra alle sider', () => {
+        for (let i = -8; i <= 8; i++)
+            for (let j = -8; j <= 8; j++)
+                for (const t of lagRute(i, j))
+                    expect([Math.floor(t.x / RUTE), Math.floor(t.z / RUTE)], t.id).toEqual([i, j]);
     });
 });
 
@@ -364,6 +370,36 @@ describe('hula', () => {
             for (const s of [...h.skatter, ...h.pynt]) expect(inne(h, s.x, s.z)).toBeLessThan(0);
         }
     }, 30000);
+    it('kjempa når deg også når du står inntil veggen', () => {
+        const fast: string[] = [];
+        for (let fro = 1; fro <= 6; fro++) {
+            const h = lagHule(fro),
+                sal = h.rom[ANTALLROM - 1];
+            for (let v = 0; v < 6.28; v += 0.12)
+                for (const id of [1, 4, 6]) {
+                    const p = { x: sal.x + Math.sin(v) * 30, z: sal.z + Math.cos(v) * 30 };
+                    while (inne(h, p.x, p.z) > -0.4) {
+                        p.x -= Math.sin(v) * 0.1;
+                        p.z -= Math.cos(v) * 0.1;
+                    }
+                    if (Math.hypot(p.x - sal.x, p.z - sal.z) > sal.r + 1) continue;
+                    const k = nyttKryp('kjempe', sal.x, sal.z, 1, id),
+                        o: Omgivelse = {
+                            ...verden(stein(), [elev(p.x, p.z)]),
+                            seer: (a, b, c, d) => seerI(h, a, b, c, d),
+                            veien: (a, b, c, d) => veienI(h, a, b, c, d),
+                            kolliderer: (q, r) => void kolliderI(h, q, r),
+                        };
+                    if (
+                        !kjor(k, o, 14, (q) => q.some((s) => s.slag === 'varsel')).some(
+                            (s) => s.slag === 'varsel'
+                        )
+                    )
+                        fast.push(`frø ${fro} vinkel ${v.toFixed(2)} id ${id}`);
+                }
+        }
+        expect(fast).toEqual([]);
+    });
     it('blir farligere for hvert rom, og kjempa bor nederst', () => {
         const h = lagHule(7),
             b = beboere(h);
