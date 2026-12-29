@@ -40,6 +40,8 @@ export const ROLIG =
         ? { matches: false }
         : matchMedia('(prefers-reduced-motion: reduce)');
 const P = { x: 0, z: 0 };
+/** Tett på ser kameraet så langt foran deg, i meter. Mer enn dette, og hodet havner under bildet. */
+const FORAN = 0.7;
 /** Hvor stramt kameraet fjærer tilbake etter et dytt. */
 const FJAER = 15;
 /** Standardvinkelen og avstanden når du er ute. */
@@ -431,9 +433,9 @@ export class Kamera {
         this.nyhule = false;
         c.position.y += this.over;
         c.lookAt(
-            m.x - sx * tett * 1.7,
+            m.x - sx * tett * FORAN,
             m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
-            m.z - sz * tett * 1.7
+            m.z - sz * tett * FORAN
         );
         if (this.flukt) this.flyvei(dt);
         this.visFram(dt);
