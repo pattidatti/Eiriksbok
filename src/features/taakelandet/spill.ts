@@ -225,7 +225,10 @@ export class Spill {
         this.jeg = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(sp.utseende)), sekk: '#c79a63' });
         this.jeg.utstyr = sp.utstyr;
         this.folk.oye = this.kamera.c.position;
-        if (!hoy) this.folk.langt = 17;
+        if (!hoy) {
+            this.folk.langt = 19;
+            this.folk.fint = 0;
+        }
         Klynge.skarphet = hoy ? 1 : 0.5;
         this.flyttTil(sp.x, sp.z, Math.PI);
         for (let i = 0; i < 14; i++) {

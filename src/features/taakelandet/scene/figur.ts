@@ -869,30 +869,40 @@ const SKYGGE: Figurdel[] = [
 ];
 
 export class Folk {
-    private del = {} as Record<Figurdel, T.InstancedMesh>;
+    /** Delene som tegnes, i to utgaver: fine til dem som er nær, og grove til resten. */
+    private sett_: Partial<Record<Figurdel, T.InstancedMesh>>[] = [{}, {}];
+    private naa = 0;
     /** Der kameraet er. Uten det tegnes alle fint, også langt borte. */
     oye: { x: number; y: number; z: number } | null = null;
     /** Lenger unna enn dette tegnes folk som én enkel form. */
     langt = 27;
+    /** Så nær må de være for å få de fineste delene. 0 gir grove til alle. */
+    fint = 11;
+    private til: T.Object3D;
+    private vanlig = stoff();
+    private tosidig = stoff({ side: T.DoubleSide });
     constructor(til: T.Object3D) {
-        const vanlig = stoff(),
-            tosidig = stoff({ side: T.DoubleSide });
-        for (const [k, geo] of Object.entries(figurdeler())) {
-            const to = ['laar', 'legg', 'overarm', 'underarm', 'haand'].includes(k),
-                n = new T.InstancedMesh(
-                    geo,
-                    k === 'kappe' || k === 'vinge' || k === 'maske' ? tosidig : vanlig,
-                    to ? MAKS * 2 : MAKS
-                );
-            n.castShadow = SKYGGE.includes(k as Figurdel);
-            n.receiveShadow = k !== 'oyne';
-            n.frustumCulled = false;
-            n.instanceMatrix.setUsage(T.DynamicDrawUsage);
-            n.setColorAt(0, HVIT);
-            n.count = 0;
-            til.add(n);
-            this.del[k as Figurdel] = n;
-        }
+        this.til = til;
+    }
+    /** Lager én del første gang noen trenger den. */
+    private lag(k: Figurdel) {
+        const to = ['laar', 'legg', 'overarm', 'underarm', 'haand'].includes(k),
+            n = new T.InstancedMesh(
+                figurdeler(this.naa === 1)[k],
+                k === 'kappe' || k === 'vinge' || k === 'maske' ? this.tosidig : this.vanlig,
+                to ? MAKS * 2 : MAKS
+            );
+        n.castShadow = SKYGGE.includes(k);
+        n.receiveShadow = k !== 'oyne';
+        n.frustumCulled = false;
+        n.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        n.setColorAt(0, HVIT);
+        n.count = 0;
+        this.til.add(n);
+        return (this.sett_[this.naa][k] = n);
+    }
+    private *alle() {
+        for (const s of this.sett_) for (const k in s) yield s[k as Figurdel]!;
     }
     /** Legger en del på plass i forhold til `b`, og gir plassen videre i `ut` til den neste delen. */
     private legg(
@@ -916,18 +926,17 @@ export class Folk {
         return ut;
     }
     private sett(k: Figurdel, m: T.Matrix4, c: T.Color) {
-        const n = this.del[k];
+        const n = this.sett_[this.naa][k] ?? this.lag(k);
         if (n.count >= n.instanceMatrix.count) return;
         m.toArray(n.instanceMatrix.array, n.count * 16);
         c.toArray(n.instanceColor!.array, n.count * 3);
         n.count++;
     }
     tom() {
-        for (const k in this.del) this.del[k as Figurdel].count = 0;
+        for (const n of this.alle()) n.count = 0;
     }
     ferdig() {
-        for (const k in this.del) {
-            const n = this.del[k as Figurdel];
+        for (const n of this.alle()) {
             n.visible = n.count > 0;
             if (!n.count) continue;
             n.instanceMatrix.clearUpdateRanges();
@@ -969,6 +978,7 @@ export class Folk {
             const dx = f.x - this.oye.x,
                 dz = f.z - this.oye.z;
             naer = dx * dx + dz * dz < OYNE * OYNE;
+            this.naa = dx * dx + dz * dz < this.fint * this.fint ? 0 : 1;
             if (dx * dx + dz * dz > this.langt * this.langt) {
                 const bob = Math.abs(Math.sin(f.fase)) * 0.08 * f.fart;
                 lok.compose(
@@ -1196,11 +1206,11 @@ export class Folk {
         }
     }
     dispose() {
-        for (const k in this.del) {
-            const m = this.del[k as Figurdel];
-            m.geometry.dispose();
-            (m.material as T.Material).dispose();
+        for (const m of this.alle()) {
+            m.removeFromParent();
             m.dispose();
         }
+        this.vanlig.dispose();
+        this.tosidig.dispose();
     }
 }
