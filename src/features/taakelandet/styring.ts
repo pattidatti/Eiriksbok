@@ -127,7 +127,8 @@ export class Styring {
                 x: e.clientX,
                 y: e.clientY,
                 langt: 0,
-                tid: performance.now(),
+                // Da fingeren traff, ikke da spillet rakk å svare. På en treg maskin er det stor forskjell.
+                tid: e.timeStamp,
                 knapp: e.button,
             };
             el.setPointerCapture(e.pointerId);
@@ -166,7 +167,8 @@ export class Styring {
             if (!d || d.id !== e.pointerId) return;
             this.drag = null;
             this.holdSlag = false;
-            if (d.langt < 9 && performance.now() - d.tid < 420 && d.knapp === 0 && bygger()) {
+            const slark = e.pointerType === 'touch' ? 14 : 9;
+            if (d.langt < slark && e.timeStamp - d.tid < 420 && d.knapp === 0 && bygger()) {
                 const r = el.getBoundingClientRect();
                 paaVerden(
                     ((e.clientX - r.left) / r.width) * 2 - 1,

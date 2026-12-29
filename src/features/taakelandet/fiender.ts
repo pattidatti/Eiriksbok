@@ -17,7 +17,7 @@ import { gjor } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
 import { lyd } from './lyd';
-import type { Syn } from './scene/monstre';
+import { FALL, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
 const R = lagTilfeldig(17);
@@ -220,6 +220,54 @@ export class Fiender {
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
         spre(this.liste);
     }
+    /** En som er slått ut, flyr bakover, lander med et dunk og blir liggende litt. */
+    fall(k: Kryp, v: Syn, dt: number) {
+        const s = this.s,
+            { land } = FALL[k.dyr],
+            sjef = k.dyr === 'kjempe',
+            tung = ARTER[k.dyr].tung > 2;
+        if (v.fx === undefined) {
+            // Kom støtet fra et sted vi vet om, faller den den veien. Ellers bort fra eleven.
+            const vet = Math.hypot(k.vx, k.vz) > 0.8,
+                x = vet ? k.vx : k.x - s.jeg.x,
+                z = vet ? k.vz : k.z - s.jeg.z,
+                l = Math.hypot(x, z) || 1;
+            v.fx = x / l;
+            v.fz = z / l;
+        }
+        if (k.tid < land + 0.2 && !sjef) {
+            const fart = k.tid < land ? (tung ? 1.3 : 5.2) : tung ? 0 : 1.6;
+            k.x += v.fx * fart * dt;
+            k.z += v.fz! * fart * dt;
+            s.kolliderer(k, 0.4);
+        }
+        if (k.tid < land || k.tid - dt >= land) return;
+        const y = s.gulv(k.x, k.z),
+            f = sjef ? 2.2 : 0,
+            x = k.x + Math.sin(k.r) * f,
+            z = k.z + Math.cos(k.r) * f,
+            v0 = klem(1.3 - Math.hypot(x - s.jeg.x, z - s.jeg.z) / 26, 0, 1);
+        lyd('dunk', v0 * (sjef ? 1 : tung ? 0.8 : 0.25));
+        s.effekter.sprut(
+            x,
+            y + 0.15,
+            z,
+            sjef ? 40 : tung ? 18 : 7,
+            ['#d8c8a8', '#b8a68a', '#efe6d4'],
+            {
+                fart: sjef ? 7 : tung ? 4.5 : 2.6,
+                opp: sjef ? 3 : 1.6,
+                s: sjef ? 0.5 : tung ? 0.36 : 0.22,
+                g: 2,
+                liv: 0.7,
+                sprett: false,
+                spred: tung ? 1.2 : 0.4,
+            }
+        );
+        if (!tung) return;
+        s.kamera.stot((sjef ? 0.6 : 0.24) * v0);
+        s.smellring.vis(x, y + 0.12, z, sjef ? 6 : 2.6);
+    }
     /** Holder noen på å slå mot deg akkurat nå? */
     truer(x: number, z: number) {
         return this.liste.some(
@@ -236,6 +284,7 @@ export class Fiender {
         for (const k of this.liste) {
             const v = this.syn.get(k.id)!,
                 y = s.gulv(k.x, k.z);
+            if (k.t === 'dod') this.fall(k, v, dt);
             v.y += (y - v.y) * Math.min(1, dt * 14);
             v.vis = Math.min(1, v.vis + dt * 3);
             v.fase += dt * k.fart * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 5.2 : 13);
@@ -259,7 +308,7 @@ export class Fiender {
         this.fare += (fare - this.fare) * Math.min(1, dt * 2);
         this.hendt(hendt);
         this.liste = this.liste.filter((k) => {
-            if (k.t !== 'dod' || k.tid < 0.9) return true;
+            if (k.t !== 'dod' || k.tid < FALL[k.dyr].ut) return true;
             this.syn.delete(k.id);
             const y = s.gulv(k.x, k.z);
             s.effekter.sprut(k.x, y + 0.5, k.z, 12, ['#efe6ff', '#c9b8ee'], {
@@ -309,7 +358,8 @@ export class Fiender {
                 break;
             case 'slam':
                 if (tung) {
-                    const f = ARTER[k.dyr].rekke * 0.6;
+                    // Et tramp rister rundt hele kjempa. Ellers er det foran, der våpenet lander.
+                    const f = k.dyr === 'kjempe' && k.slag === 1 ? 0 : ARTER[k.dyr].rekke * 0.6;
                     lyd('dunk', v);
                     s.kamera.stot((k.dyr === 'kjempe' ? 0.5 : 0.28) * v);
                     s.knusIs(
@@ -324,6 +374,13 @@ export class Fiender {
                         k.dyr === 'kjempe' ? 34 : 20,
                         ['#b8a68a', '#8f8296', '#d8c8a8'],
                         { fart: 7, opp: 5, s: 0.26 }
+                    );
+                    if (k.dyr === 'kjempe') this.merkeGulvet(k, f);
+                    s.smellring.vis(
+                        k.x + Math.sin(k.r) * f,
+                        y + 0.12,
+                        k.z + Math.cos(k.r) * f,
+                        ARTER[k.dyr].rekke * 0.8
                     );
                 } else lyd('sving', v);
                 break;
@@ -374,5 +431,19 @@ export class Fiender {
                 break;
             }
         }
+    }
+    /** Rimkallen lager is der han slår, og Glokallen setter fyr på gulvet. */
+    private merkeGulvet(k: Kryp, f: number) {
+        const s = this.s,
+            slag = s.hule?.h.sted?.sjef?.slag,
+            x = k.x + Math.sin(k.r) * f,
+            z = k.z + Math.cos(k.r) * f;
+        if (slag === 'is') s.stoffer.is(x, z, f ? 3 : 5.2);
+        if (slag !== 'ild') return;
+        s.sjefsild = s.naa;
+        // Ilden ligger i en ring utenfor beina hans.
+        if (f) return s.stoffer.ild(x + Math.sin(k.r) * 1.6, z + Math.cos(k.r) * 1.6, 1.7);
+        for (let i = 0; i < 7; i++)
+            s.stoffer.ild(x + Math.sin(i * 0.898) * 5, z + Math.cos(i * 0.898) * 5, 1.3);
     }
 }

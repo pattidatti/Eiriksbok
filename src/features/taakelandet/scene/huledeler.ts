@@ -446,20 +446,24 @@ export const rot = () => {
                     0
                 );
     }
-    for (let i = 0; i < 5; i++)
+    // Mose som bikker ut over kanten, i ujevne tuer.
+    for (let i = 0; i < 8; i++) {
+        const u = (i - 3.5) / 3.5,
+            ned = tilf() * 0.3 * (1 - u * u);
         ball(
             b,
-            0.26 + tilf() * 0.12,
-            i % 2 ? '#5f8a44' : '#769f52',
-            (i - 2) * 0.42,
-            0.14,
-            -0.38,
+            0.17 + tilf() * 0.1,
+            ['#5f8a44', '#6f9a4a', '#56803f'][i % 3],
+            u * 0.95 + (tilf() - 0.5) * 0.12,
+            0.12 - ned,
+            -0.3 + ned * 1.3,
+            0.5 * ned,
+            i,
             0,
-            0,
-            0,
-            [1.3, 0.55, 1.9],
+            [1.35, 0.72, 1.15],
             1
         );
+    }
     return b.geo(0.1);
 };
 /** Istapper langs kanten av veggen. */

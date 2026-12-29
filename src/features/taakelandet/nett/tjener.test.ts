@@ -127,12 +127,13 @@ describe('tjeneren', () => {
         kjor(t, 1);
         expect(a.siste('styrer')![1]).toBe(0);
     });
-    it('gir følget den samme hula, og andre hver sin', () => {
+    it('gir følget den samme hula, og andre som kommer samtidig, men ikke de som kommer sent', () => {
         const { t } = ny(),
             a = elev(t, 1),
             b = elev(t, 2),
-            c = elev(t, 3);
-        for (const e of [a, b, c]) e.gaa(DALGROTTA.x, DALGROTTA.z + 5);
+            c = elev(t, 3),
+            d = elev(t, 4);
+        for (const e of [a, b, c, d]) e.gaa(DALGROTTA.x, DALGROTTA.z + 5);
         kjor(t, 1);
         a.si(['spor', 2]);
         kjor(t, 0.3);
@@ -149,10 +150,14 @@ describe('tjeneren', () => {
         a.si(['kryp', beboere(h).slice(0, 9)]);
         kjor(t, 0.5);
         expect(b.siste('styrer')!.slice(0, 3)).toEqual(['styrer', 1, 1]);
-        // Den siste beskjeden c fikk, gjaldt ute og ikke i hula.
-        expect(c.siste('styrer')![2]).toBe(0);
         expect(t.inne.get(1)!.rom).toBe(t.inne.get(2)!.rom);
-        expect(t.inne.get(3)!.rom).not.toBe(t.inne.get(1)!.rom);
+        // c kjenner dem ikke, men gikk inn i den samme hula samtidig.
+        expect(t.inne.get(3)!.rom).toBe(t.inne.get(1)!.rom);
+        kjor(t, 125);
+        d.gaa(h.rom[0].x, h.rom[0].z);
+        d.si(['hule', 5]);
+        kjor(t, 0.5);
+        expect(t.inne.get(4)!.rom).not.toBe(t.inne.get(1)!.rom);
     });
     it('lar ingen miste noe annet enn sekken, og bare én gang om dagen', () => {
         const { t } = ny(),
@@ -257,7 +262,11 @@ describe('tjeneren', () => {
         a.si(['leir', i, 0]);
         kjor(t, 1.2);
         expect(t.w.stengt[i]).toBe(0);
-        expect(b.siste('verden')![1].nyheter.at(-1)!.tekst).toContain(t.inne.get(1)!.l.s.navn);
+        // Først hvem som tok stedet, så hvor monstrene flyktet.
+        const [tok, flukt] = b.siste('verden')![1].nyheter.slice(-2);
+        expect(tok.tekst).toContain(t.inne.get(1)!.l.s.navn);
+        expect(flukt.sted).toBe(1);
+        expect(b.siste('verden')![1].stengt[1]).toBeGreaterThan(0);
     });
     it('står stille i ferien, og skriver lite', () => {
         const { L, t, fram, klokke } = ny();

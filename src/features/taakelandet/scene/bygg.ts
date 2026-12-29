@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
+import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 
 type Farge = string | ((x: number, y: number, z: number) => string);
@@ -399,6 +400,9 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float kast = .35 + .5 * smoothstep(-.2, 1.5, bolge) + .16 * sin(tidU * 5. + rot.x * 1.7 + rot.z * 2.3);
  float ut = length(rot.xz - cameraPosition.xz);
  transformed *= smoothstep(GRESSUT, GRESSUT * .62, ut);
+ #ifdef GRESSINN
+ transformed *= smoothstep(GRESSINN * .62, GRESSINN * 1.25, ut);
+ #endif
  float hoyG = max(0., transformed.y);
  vec3 dytt = rot - jegU; float dd = length(dytt.xz);
  float vik = smoothstep(1.35, .25, dd) * step(abs(dytt.y), 1.6);
@@ -442,9 +446,9 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
  float prikk = ${PRIKK};
  ${levende ? '' : '// Golvet du står på, blir liggende.\n if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;'}
- if (ved < 4.2 && prikk > smoothstep(${levende ? '.9, 2.1' : slag === 'mobel' ? '.3, 1.2' : '2.2, 4.2'}, ved)) discard;
+ if (ved < 4.2 && prikk > smoothstep(${levende ? '1.3, 1.9' : slag === 'mobel' ? '.3, 1.2' : '2.2, 4.2'}, ved)) discard;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${levende ? 'float naert = length(vSyn); if (naert < 3.4 && prikk > smoothstep(1.4, 3.4, naert)) discard;' : ''}`
+ ${levende ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}`
                 );
         }
         if (slag === 'fast')
@@ -452,7 +456,10 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 '#include <clipping_planes_fragment>',
                 `#include <clipping_planes_fragment>
  float naert = length(vSyn);
- if (naert < 2.6 && ${PRIKK} > smoothstep(1.1, 2.6, naert)) discard;`
+ #ifndef NAERT
+ #define NAERT 2.6
+ #endif
+ if (naert < NAERT && ${PRIKK} > smoothstep(NAERT * .42, NAERT, naert)) discard;`
             );
         if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
     };
@@ -461,9 +468,18 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
     m.customProgramCacheKey = () => 'taake-' + slag;
     return m;
 }
-/** Hvor langt unna gress og småvekster er krympet helt bort. */
-export const rekkevidde = (m: T.Material, meter: number) => {
-    (m as unknown as { defines: Record<string, string> }).defines = { GRESSUT: `${meter}.` };
+/** Hvor langt unna gress og småvekster er krympet helt bort. Med `fra` vokser de først fram der. */
+export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
+    (m as unknown as { defines: Record<string, string> }).defines = {
+        GRESSUT: `${meter}.`,
+        ...(fra ? { GRESSINN: `${fra}.` } : {}),
+    };
+    return m;
+};
+/** Folk løses først opp helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
+export const folkestoff = (o: T.MeshLambertMaterialParameters = {}) => {
+    const m = stoff(o);
+    (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '1.3' };
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */
@@ -506,6 +522,10 @@ export function rent(o: T.MeshBasicMaterialParameters = {}) {
 export class Mange {
     readonly m: T.InstancedMesh;
     readonly maks: number;
+    private sil: Sil | null = null;
+    /** Radien rundt tingen, når den legges ut på nytt i hvert bilde og bare skal med hvis den synes. */
+    private radius = 0;
+    private luft = 0;
     constructor(
         til: T.Object3D,
         geo: T.BufferGeometry,
@@ -523,6 +543,20 @@ export class Mange {
         this.m.count = 0;
         til.add(this.m);
     }
+    /** Til ting som legges ut på nytt i hvert eneste bilde: de som ikke kan synes, hoppes over. */
+    hvert() {
+        const g = this.m.geometry;
+        g.computeBoundingSphere();
+        const { center, radius } = g.boundingSphere!;
+        this.radius = center.length() + radius;
+        this.luft = this.m.castShadow ? 4 : 0;
+        return this;
+    }
+    /** Til ting som blir liggende der de er lagt: de som ikke kan synes, tas ut før bildet tegnes. */
+    faste(langt?: number) {
+        this.sil = new Sil(this.m, langt);
+        return this;
+    }
     /** Begynn et nytt bilde. */
     tom() {
         this.m.count = 0;
@@ -531,6 +565,8 @@ export class Mange {
         if (this.m.count >= this.maks) return;
         if (Array.isArray(s)) S.set(...s);
         else S.setScalar(s);
+        if (this.radius && !synes(x, y, z, this.radius * Math.max(S.x, S.y, S.z), this.luft))
+            return;
         this.m.setMatrixAt(
             this.m.count,
             M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
@@ -558,10 +594,11 @@ export class Mange {
     }
     ferdig() {
         this.m.visible = this.m.count > 0;
-        if (!this.m.count) return;
+        if (!this.m.count) return this.sil?.husk();
         this.m.instanceMatrix.clearUpdateRanges();
         this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);
         this.m.instanceMatrix.needsUpdate = true;
         if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+        this.sil?.husk();
     }
 }

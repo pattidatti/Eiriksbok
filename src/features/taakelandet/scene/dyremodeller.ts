@@ -1,6 +1,7 @@
 // Dyrene i naturen. Hvert dyr er én form der beina, hodet og vingene kan svinge om hvert sitt ledd.
 // Svingingen regnes ut på skjermkortet, så en hel flokk er ett tegnekall.
 
+import { synes } from './syn';
 import * as T from 'three';
 import { fro, stoff } from './bygg';
 import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
@@ -1245,7 +1246,8 @@ export class Flokk {
         farge?: T.Color
     ) {
         const i = this.m.count;
-        if (i >= this.maks) return;
+        if (i >= this.maks || !synes(p.x, p.y + p.s, p.z, 1.6 * p.s, this.m.castShadow ? 3 : 0))
+            return;
         this.M.compose(
             this.P.set(p.x, p.y, p.z),
             this.Q.setFromEuler(this.E.set(vipp, p.r, krenk, 'YXZ')),

@@ -155,7 +155,12 @@ export const Kart = ({ s }: { s: Spill }) => {
                 merke(X(q.x), Y(q.z), '#8effa0', 7);
                 tekst(q.navn, X(q.x), Y(q.z) - 16, '#c9f0ae', 12);
             }
-            for (const q of s.haugene) if (!q.hule) merke(X(q.x), Y(q.z), '#ff9f5a', 7, 'S');
+            // Ligger sekken i ei hule, står merket ved åpningen.
+            for (const h of s.haugene) {
+                if (!h.mistet) continue;
+                const q = h.hule ? s.hulested(h.hule) : h;
+                merke(X(q.x), Y(q.z), '#ff9f5a', 7, 'S');
+            }
             const m = s.samfunn.merke;
             if (m) {
                 const x = X(m.x),

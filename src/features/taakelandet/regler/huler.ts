@@ -3,6 +3,16 @@
 import type { Dyr } from './kryp';
 import type { Tingen } from './ting';
 
+export type Hulekjempe = {
+    navn: string;
+    under: string;
+    /** Det som ligger igjen på gulvet der den slår. */
+    slag: 'is' | 'ild';
+    styrke: number;
+    /** Farger som ganges med modellen, og fargen på øynene. */
+    farge: [number, number, number];
+    oye: string;
+};
 export type Smaahule = {
     nr: number;
     id: string;
@@ -23,6 +33,8 @@ export type Smaahule = {
     hvem: [Dyr, number][][];
     kobber: number;
     skatt: [Tingen, number][];
+    /** Kjempa som venter innerst, i de to farligste hulene. */
+    sjef?: Hulekjempe;
 };
 type Raa = Omit<Smaahule, 'nr'>;
 export const HULER: Smaahule[] = (
@@ -193,13 +205,21 @@ export const HULER: Smaahule[] = (
                 [],
                 [['ulv', 4]],
                 [['ulv', 5]],
-                [['troll', 2]],
                 [
-                    ['troll', 2],
+                    ['troll', 1],
                     ['ulv', 3],
                 ],
+                [['kjempe', 1]],
             ],
-            kobber: 130,
+            sjef: {
+                navn: 'Rimkallen',
+                under: 'Alt han slår på, blir til is',
+                slag: 'is',
+                styrke: 1.35,
+                farge: [0.74, 1.04, 1.42],
+                oye: '#e8fbff',
+            },
+            kobber: 220,
             skatt: [
                 ['iskrystall', 8],
                 ['stjernemalm', 1],
@@ -216,8 +236,16 @@ export const HULER: Smaahule[] = (
             r: 5.49,
             sone: 5,
             dyp: 11,
-            hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['troll', 3]]],
-            kobber: 180,
+            hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['kjempe', 1]]],
+            sjef: {
+                navn: 'Glokallen',
+                under: 'Når han tramper, brenner gulvet',
+                slag: 'ild',
+                styrke: 1.75,
+                farge: [1.5, 0.66, 0.46],
+                oye: '#ffb02e',
+            },
+            kobber: 300,
             skatt: [
                 ['varmestein', 4],
                 ['stjernemalm', 2],

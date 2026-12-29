@@ -39,7 +39,7 @@ export type Stand = {
     xp: { id: number; f: Ferdighet; n: number }[];
     niva: { f: Ferdighet; n: number; id: number } | null;
     sted: { navn: string; under: string; id: number } | null;
-    sjef: { navn: string; liv: number; maks: number } | null;
+    sjef: { navn: string; liv: number; maks: number; glo?: boolean } | null;
     rom: number;
     slaatt: boolean;
     klar: boolean;
@@ -55,6 +55,8 @@ export type Stand = {
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
+    /** Kameraet flyr inn over landet. Da er knappene borte. */
+    flyr: '' | 'ny' | 'hjem';
 };
 export class Tavle {
     s: Stand = {
@@ -74,6 +76,7 @@ export class Tavle {
         vink: null,
         slaar: 'vaapen',
         rop: false,
+        flyr: '',
     };
     versjon = 0;
     private lyttere = new Set<() => void>();

@@ -32,19 +32,26 @@ import {
     prisPaa,
     solgtTil,
     stegVerden,
+    startVerden,
     taTilbake,
+    veiene,
     type Nyhet,
+    type Verden,
 } from './regler/verden';
 import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
 import {
     KRUKKER,
+    MAKSSEKK,
     OPPSKRIFTER,
+    SEKKSALG,
     TING,
     antall,
     lag,
     legg,
+    livAv,
     nivaFor,
+    raadTilSekk,
     skadeAv,
     ta,
     tomSekk,
@@ -117,6 +124,16 @@ describe('sekken', () => {
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
     });
+    it('selger den største sekken du har råd til, og aldri en du alt har', () => {
+        expect(raadTilSekk(tomSekk(), 149)).toBeNull();
+        expect(raadTilSekk(tomSekk(), 150)?.plasser).toBe(15);
+        expect(raadTilSekk(tomSekk(), 400)?.plasser).toBe(MAKSSEKK);
+        expect(raadTilSekk(tomSekk(15), 399)).toBeNull();
+        expect(raadTilSekk(tomSekk(MAKSSEKK), 9999)).toBeNull();
+        // Den som syr selv, får de samme sekkene.
+        const sydd = OPPSKRIFTER.flatMap((o) => ('sekk' in o.ut ? [o.ut.sekk] : []));
+        expect(SEKKSALG.map((q) => q.plasser)).toEqual(sydd);
+    });
     it('gir alltid mer verdi å lage noe enn å selge råvarene', () => {
         for (const o of OPPSKRIFTER)
             if ('ting' in o.ut)
@@ -135,6 +152,18 @@ describe('nivåene', () => {
         const k = skadeAv(3, 99) / skadeAv(0, 1);
         expect(k).toBeGreaterThan(2.6);
         expect(k).toBeLessThan(3.3);
+    });
+    it('merkes godt i starten, og mindre og mindre jo høyere du kommer', () => {
+        const s = (n: number) => skadeAv(0, n) / skadeAv(0, 1);
+        expect(s(10)).toBeGreaterThan(1.17);
+        expect(s(10)).toBeLessThan(1.3);
+        expect(livAv(10) - livAv(1)).toBeGreaterThan(14);
+        expect(s(99)).toBeLessThan(1.7);
+        for (let n = 2; n <= 99; n++) {
+            expect(s(n)).toBeGreaterThan(s(n - 1));
+            expect(livAv(n)).toBeGreaterThanOrEqual(livAv(n - 1));
+        }
+        expect(s(10) - s(1)).toBeGreaterThan(s(40) - s(30));
     });
 });
 
@@ -425,6 +454,38 @@ describe('verden som lever', () => {
         taTilbake(a, i, 'Du');
         expect(a.stengt[i]).toBe(0);
         expect(a.m[i]).toBeLessThan(3);
+    });
+    it('har alltid et tatt sted i Dalen å jage monstrene fra', () => {
+        const dalen = STED.filter((s) => s.land === 'dal').map((s) => s.i),
+            tatt = (w: Verden) => dalen.filter((i) => w.stengt[i]);
+        for (let fro = 1; fro <= 20; fro++) {
+            const w = startVerden(fro, 34);
+            for (let d = 0; d < 20; d += 1 / 12) {
+                stegVerden(w, 1 / 12, 34);
+                expect(tatt(w).length, `frø ${fro}`).toBeGreaterThan(0);
+            }
+            // Tar en elev det ene, flytter monstrene til det andre. Slik er det nok til en hel klasse.
+            const i = tatt(w)[0];
+            w.stengt[dalen.find((q) => q !== i)!] = 0;
+            taTilbake(w, i, 'Du');
+            expect(w.stengt[i]).toBe(0);
+            expect(tatt(w)).toEqual([dalen.find((q) => q !== i)]);
+        }
+        // En gammel lagring uten tatt sted får ett ved neste steg.
+        const w = nyVerden(3);
+        expect(tatt(w)).toEqual([]);
+        stegVerden(w, 0.004, 34);
+        expect(tatt(w).length).toBe(1);
+    });
+    it('lar folk gå rundt leirene i Dalen', () => {
+        const w = nyVerden(4);
+        w.stengt[1] = w.stengt[2] = 1;
+        w.stengt[3] = w.stengt[11] = 0;
+        const v = veiene(w);
+        expect(v[3]).toEqual([1, 3]);
+        expect(v[11]).toEqual([2, 11]);
+        w.stengt[3] = 1;
+        expect(veiene(w)[5]).toBeNull();
     });
     it('betaler mindre når du selger mye, og har alltid arbeid til en ny elev', () => {
         const w = nyVerden(2),

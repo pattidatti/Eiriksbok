@@ -1,9 +1,19 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
+import {
+    BYRADIUS,
+    DALGROTTA,
+    LAND,
+    LEIRTAKET,
+    STED,
+    bakke,
+    vannflate,
+    type Land,
+} from './regler/kart';
 import { SETT, funnRundt, harGjort } from './regler/funn';
+import { HULER } from './regler/huler';
 import { HENT } from './regler/natur';
-import { antall } from './regler/ting';
+import { antall, type Tingen } from './regler/ting';
 import { naaMaal, type Sted } from './regler/spiller';
 import { ENGA, VINGEKISTE } from './apning';
 import { skiltet } from './scene/teiger';
@@ -60,8 +70,24 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return benk('ovn');
         case 'benk':
             return benk('arbeidsbenk');
+        case 'smie': {
+            // Først malm, så barrer i ovnen, og til slutt smia.
+            const har = (t: Tingen) => antall(s.sp.sekk, t),
+                mangler = 3 - har('barre');
+            if (mangler < 1) return benk('smie');
+            if (har('kobbermalm') >= mangler * 2) return benk('ovn');
+            const k = naermest(
+                [...s.natur.naert(x, z, 90)].filter((q) => q.slag === 'kobber'),
+                x,
+                z
+            );
+            return k ? { x: k.x, z: k.z, y: bakke(k.x, k.z) + 2.4 } : DALGROTTA;
+        }
         case 'grotte':
             return DALGROTTA;
+        case 'ishall':
+        case 'glo':
+            return HULER.find((q) => q.id === sted)!;
         case 'ledig':
             return s.samfunn.ledig();
         case 'teig':
@@ -95,7 +121,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
                 best: Punkt = null;
             STED.forEach((q, i) => {
                 const a = Math.hypot(q.x - x, q.z - z);
-                if (i && s.samfunn.w.m[i] > 0.6 && a < d) {
+                if (i && s.samfunn.w.stengt[i] && a < d) {
                     d = a;
                     best = q;
                 }
@@ -105,12 +131,22 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
     }
     return null;
 };
+/** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
+const oppdraget = (s: Spill): Punkt => {
+    const o = s.sp.oppdrag?.o;
+    if (!o || o.slag === 'sted') return null;
+    if (o.slag === 'jakt') return punktet(s, 'monster');
+    if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
+    if (o.ting === 'leire') return punktet(s, 'leire');
+    const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
+    return naermest(kilder, s.jeg.x, s.jeg.z);
+};
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
     if (s.hule) return null;
     const m = naaMaal(s.sp),
-        opp = s.samfunn.merke || s.sp.oppdrag ? s.samfunn.peiling() : null,
+        opp = s.samfunn.peiling() ?? oppdraget(s),
         nokkel = opp ? 'oppdrag' : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;

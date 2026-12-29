@@ -76,6 +76,8 @@ export type Kryp = {
     land?: Land;
     /** Reiret, leiren eller rommet de bor i. */
     bo?: string;
+    /** Rimkallen sklir ikke på isen sin, og Glokallen tar ikke fyr. */
+    taaler?: 'is' | 'ild';
 };
 export type Mal = {
     id: number;
@@ -198,12 +200,12 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         return;
     }
     k.tid -= dt;
-    k.kald = r && r.is > 0 ? 1 : Math.max(0, k.kald - dt);
+    k.kald = r && r.is > 0 && k.taaler !== 'is' ? 1 : Math.max(0, k.kald - dt);
     k.olje = r && r.olje > 0 ? 8 : Math.max(0, k.olje - dt);
     // Inne i røyk mister den deg av syne.
     k.blind = r && r.royk > 0.4 ? 1.2 : Math.max(0, k.blind - dt);
     const forst = k.brenner <= 0;
-    if (r && r.ild > 0) k.brenner = Math.max(k.brenner, k.olje > 0 ? 6 : 2.5);
+    if (r && r.ild > 0 && k.taaler !== 'ild') k.brenner = Math.max(k.brenner, k.olje > 0 ? 6 : 2.5);
     if (k.brenner > 0) {
         if (forst) hendt.push({ slag: 'tent', fra: k });
         k.brenner -= dt;
@@ -348,7 +350,8 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                 k.t = 'pust';
                 k.tid = a.pust * (0.8 + o.r() * 0.4);
                 // På is mister de store fotfestet når de slår.
-                if (r && r.is > 0 && a.tung > 2) velt(k, r.olje > 0 ? 4.5 : 3.2, hendt, 'sklir');
+                if (r && r.is > 0 && a.tung > 2 && k.taaler !== 'is')
+                    velt(k, r.olje > 0 ? 4.5 : 3.2, hendt, 'sklir');
             }
             break;
         case 'pust':
@@ -416,8 +419,9 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         vilZ = Math.cos(v);
         vil = a.fart * 1.15;
     }
-    if (r && r.kald > 0) vil *= 0.45;
-    const glatt = r && r.is > 0 ? (r.olje > 0 ? 0.6 : 1.1) : r && r.olje > 0 ? 3 : 14;
+    if (r && r.kald > 0 && k.taaler !== 'is') vil *= 0.45;
+    const glatt =
+        r && r.is > 0 && k.taaler !== 'is' ? (r.olje > 0 ? 0.6 : 1.1) : r && r.olje > 0 ? 3 : 14;
     // Små dyr som løper på is, faller lett.
     if (r && r.is > 0 && a.tung <= 2 && vil > a.fart * 0.9 && o.r() < dt * 0.9)
         velt(k, 1.7, hendt, 'sklir');

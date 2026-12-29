@@ -4,10 +4,11 @@
 import * as T from 'three';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
-import { felles, stoff, kvalitet } from './bygg';
+import { felles, folkestoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
 import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
+import { synes } from './syn';
 
 const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
@@ -494,7 +495,8 @@ const stilling = (f: Figur, t: number) => {
             Z.se *= 0.4;
         }
     }
-    if (f.gjor && !(f.rolle && f.gjor === 'prate')) syssel(f, t, u);
+    if (f.rolle && f.gjor === 'vinke' && ROLLER[f.rolle].vink) hilse(f, t, u);
+    else if (f.gjor && !(f.rolle && f.gjor === 'prate')) syssel(f, t, u);
     if (f.spiser > 0) {
         const s = Math.min(1, f.spiser * 6, (1 - Math.min(1, f.spiser)) * 8 + 0.2),
             tygg = Math.sin(t * 17);
@@ -766,6 +768,19 @@ const stilling = (f: Figur, t: number) => {
             f.ned
         );
 };
+/** De som har noe i høyre hånd, vinker med den venstre, eller nikker og bukker litt. */
+const hilse = (f: Figur, t: number, u: number) => {
+    const s = Math.sin(t * 8 + u);
+    if (ROLLER[f.rolle!].vink === 'venstre')
+        mot(p({ vs: -2.9, vr: 0, vu: 0.25 + s * 0.32, va: -0.35 + s * 0.2, nikk: -0.05 }), 1);
+    else {
+        const b = 0.5 + 0.5 * Math.sin(t * 4.2 + u);
+        Z.boy += 0.13 * b;
+        Z.nikk += 0.16 * b;
+        Z.senk += 0.02 * b;
+        Z.se = 0;
+    }
+};
 /** Folk i byen har noe å gjøre på. */
 const syssel = (f: Figur, t: number, u: number) => {
     const s = Math.sin(t * 2.6 + u);
@@ -916,8 +931,8 @@ export class Folk {
     /** Klærne og tingene til dem som har en jobb. */
     private roller: Partial<Record<string, T.InstancedMesh>> = {};
     private til: T.Object3D;
-    private vanlig = stoff();
-    private tosidig = stoff({ side: T.DoubleSide });
+    private vanlig = folkestoff();
+    private tosidig = folkestoff({ side: T.DoubleSide });
     /** Bare til bildene i vinduene: ekstra glatte former, som kastes etterpå. */
     private glatt: boolean;
     constructor(til: T.Object3D, glatt = false) {
@@ -1055,6 +1070,7 @@ export class Folk {
         if (this.oye) {
             const dx = f.x - this.oye.x,
                 dz = f.z - this.oye.z;
+            if (!synes(f.x, f.y + g, f.z, 1.5 * g, 3)) return;
             naer = dx * dx + dz * dz < OYNE * OYNE;
             this.naa = dx * dx + dz * dz < this.fint * this.fint ? 0 : 1;
             if (dx * dx + dz * dz > this.langt * this.langt) {

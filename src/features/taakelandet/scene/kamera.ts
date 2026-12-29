@@ -7,6 +7,24 @@ import type { Modus } from '../kropp';
 import type { Styring } from '../styring';
 import type { Vegg } from './by';
 
+/**
+ * Det kameraet ser akkurat nå (`naa`), og det samme med god margin til sidene (`vidt`).
+ * Gress, blomster og småting som ikke er i bildet, blir ikke tegnet.
+ */
+export const synsfelt = { klar: false, naa: new T.Frustum(), vidt: new T.Frustum() };
+const SM = new T.Matrix4(),
+    SP = new T.Matrix4();
+const settSynsfelt = (c: T.PerspectiveCamera) => {
+    synsfelt.naa.setFromProjectionMatrix(
+        SM.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)
+    );
+    SP.copy(c.projectionMatrix);
+    SP.elements[0] *= 0.55;
+    SP.elements[5] *= 0.55;
+    synsfelt.vidt.setFromProjectionMatrix(SM.multiplyMatrices(SP, c.matrixWorldInverse));
+    synsfelt.klar = true;
+};
+
 export class Kamera {
     readonly c = new T.PerspectiveCamera(56, 16 / 9, 0.25, 16000);
     vend = Math.PI;
@@ -16,6 +34,7 @@ export class Kamera {
     ekstra = 0;
     private lagt = 0;
     private naa = 7.4;
+    private loft = 0;
     private mal = new T.Vector3();
     private rist = 0;
     private spark = 0;
@@ -27,7 +46,7 @@ export class Kamera {
     /** Lenger unna og litt høyere når du bygger, så du ser det du lager. */
     byggesyn(paa: boolean) {
         this.bygger = paa;
-        if (paa) this.vipp = Math.max(this.vipp, 0.42);
+        if (paa) this.vipp = Math.max(this.vipp, 0.56);
     }
     /** Små støt i bildet når noe treffer. */
     stot(n: number) {
@@ -38,6 +57,44 @@ export class Kamera {
     }
     hopp() {
         this.start = true;
+    }
+    /* ---------- innflygingen ---------- */
+    private flukt: { u: number; fart: number; p: T.Vector3[]; q: T.Quaternion } | null = null;
+    get flyr() {
+        return !!this.flukt;
+    }
+    /** Kameraet kommer flygende over landet, og lander bak eleven. */
+    fly(p: [number, number, number][], mot: [number, number, number], tid: number) {
+        this.flukt = {
+            u: 0,
+            fart: 1 / tid,
+            p: p.map((k) => new T.Vector3(...k)),
+            q: new T.Quaternion().setFromRotationMatrix(
+                new T.Matrix4().lookAt(
+                    new T.Vector3(...p[0]),
+                    new T.Vector3(...mot),
+                    new T.Vector3(0, 1, 0)
+                )
+            ),
+        };
+    }
+    /** Eleven rørte skjermen: gjør resten av turen kort, men ikke brå. */
+    landNaa() {
+        const f = this.flukt;
+        if (f) f.fart = Math.max(f.fart, (1 - f.u) / 0.8);
+    }
+    private flyvei(dt: number) {
+        const f = this.flukt!,
+            c = this.c;
+        f.u = Math.min(1, f.u + dt * f.fart);
+        const u = f.u,
+            e = u * u * u * (u * (u * 6 - 15) + 10),
+            l = [...f.p, c.position].map((v) => v.clone());
+        // En myk bue gjennom punktene, og helt fram til der kameraet skal stå.
+        for (let n = l.length - 1; n > 0; n--) for (let k = 0; k < n; k++) l[k].lerp(l[k + 1], e);
+        c.position.copy(l[0]);
+        c.quaternion.slerpQuaternions(f.q, c.quaternion.clone(), e);
+        if (u >= 1) this.flukt = null;
     }
     oppdater(
         dt: number,
@@ -84,21 +141,38 @@ export class Kamera {
             Math.min(1, dt * 2)
         );
         const vil = this.avstand + this.lagt;
-        let fri = vil;
-        if (!hule)
+        let fri = vil,
+            loft = 0,
+            iBakken = false;
+        /** Hvor langt kameraet kan stå unna når det løftes `l` meter. */
+        const sikt = (l: number) => {
+            iBakken = false;
             for (let k = 1; k <= 9; k++) {
                 const d = (vil * k) / 9,
                     x = this.mal.x + ux * d,
-                    y = this.mal.y + uy * d,
+                    y = this.mal.y + uy * d + (l * k) / 9,
                     z = this.mal.z + uz * d;
                 if (
-                    y < bakke(x, z) + 0.35 ||
+                    (iBakken = y < bakke(x, z) + (l && k > 1 ? 0.8 : 0.35)) ||
                     vegger.some((v) => iVegg(v, x, z) && y < (v.y1 ?? bakke(v.x, v.z) + 6) + 0.5)
-                ) {
-                    fri = Math.max(1.7, d - vil / 9);
-                    break;
-                }
+                )
+                    return Math.max(1.7, d - vil / 9);
             }
+            return vil;
+        };
+        if (!hule) {
+            fri = sikt(0);
+            // Er det bare en bakke bak deg, løfter kameraet seg over den. Ellers ser du bare en nakke.
+            if (iBakken && fri < vil * 0.75)
+                for (const l of [1.6, 3.2, 4.8, 7]) {
+                    const f = sikt(l);
+                    if (f <= fri + 0.5) continue;
+                    fri = f;
+                    loft = l;
+                    if (f === vil) break;
+                }
+        }
+        this.loft = this.start ? loft : bland(this.loft, loft, Math.min(1, dt * 4));
         this.naa =
             fri < this.naa
                 ? bland(this.naa, fri, Math.min(1, dt * 16))
@@ -106,10 +180,35 @@ export class Kamera {
         if (this.start) this.naa = fri;
         this.start = false;
         const c = this.c,
-            n = this.naa;
-        c.position.set(this.mal.x + ux * n, this.mal.y + uy * n, this.mal.z + uz * n);
-        if (!hule) c.position.y = Math.max(c.position.y, bakke(c.position.x, c.position.z) + 0.45);
-        c.lookAt(this.mal.x, this.mal.y + 0.35, this.mal.z);
+            n = this.naa,
+            // Tett inntil en vegg ser kameraet over hodet ditt, ikke rett inn i nakken.
+            tett = hule ? 0 : (1 - klem((n - 1.7) / 2.4, 0, 1)) ** 2;
+        c.position.set(
+            this.mal.x + ux * n,
+            this.mal.y + uy * n + (this.loft * n) / vil + tett * 2.1,
+            this.mal.z + uz * n
+        );
+        if (!hule) {
+            // I bratte stup må også bakken rundt linsa være under, ellers ser du inn i fjellet.
+            const { x, z } = c.position,
+                y = bakke(x, z);
+            c.position.y = Math.max(
+                c.position.y,
+                y + 0.45,
+                Math.max(
+                    bakke(x + 0.7, z),
+                    bakke(x - 0.7, z),
+                    bakke(x, z + 0.7),
+                    bakke(x, z - 0.7)
+                ) + 0.12
+            );
+        }
+        c.lookAt(
+            this.mal.x + Math.sin(this.vend) * tett * 0.9,
+            this.mal.y + 0.35,
+            this.mal.z + Math.cos(this.vend) * tett * 0.9
+        );
+        if (this.flukt) this.flyvei(dt);
         if (this.rist > 0.002) {
             const t = na * 43;
             c.position.x += Math.sin(t) * this.rist * 0.35;
@@ -124,6 +223,7 @@ export class Kamera {
             c.updateProjectionMatrix();
         }
         c.updateMatrixWorld();
+        settSynsfelt(c);
     }
 }
 const iVegg = (v: Vegg, x: number, z: number) => {

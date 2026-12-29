@@ -77,14 +77,14 @@ export const tetthet = (x: number, z: number, h: number) => {
     landIPunkt(x, z, w);
     const lund = stoy(x / 95, z / 95) + 0.45 * stoy(x / 34, z / 34),
         t =
-            w[0] * (0.05 + 0.75 * jevn(lund, 0.12, 0.55)) +
+            w[0] * (0.075 + 0.7 * jevn(lund, -0.02, 0.5)) +
             w[1] * (0.36 + 0.55 * jevn(lund, -0.5, 0.3)) +
             w[2] * (0.03 + 0.3 * jevn(lund, 0.15, 0.6)) +
             w[3] * (0.34 * jevn(-h, -190, -90)) +
             w[4] * 0.1 +
             w[5] * (0.1 + 0.42 * jevn(lund, -0.1, 0.5));
     // Rundt byen er det hogd ut, så du ser fjellet og veien.
-    return t * (0.25 + 0.75 * jevn(Math.hypot(x, z), 95, 260));
+    return t * (0.25 + 0.75 * jevn(Math.hypot(x, z), 90, 210));
 };
 
 export const lagRute = (i: number, j: number): Ting[] => {

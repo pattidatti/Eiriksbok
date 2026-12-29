@@ -83,7 +83,7 @@ const Kompass = ({ s }: { s: Spill }) => {
             const v = Math.PI - s.kamera.vend;
             if (baand.current)
                 baand.current.style.transform = `translateX(${(-((((v * 180) / Math.PI) % 360) + 360) % 360) * G}px)`;
-            const h = s.haugene.find((q) => q.hule === (s.hule?.h.fro ?? 0)),
+            const h = s.sekkpunkt,
                 el = sekk.current;
             if (!el) return;
             el.style.display = h ? '' : 'none';
@@ -164,7 +164,12 @@ export const Hud = ({
         opp = sp.oppdrag,
         framdrift = s.samfunn.framdrift();
     return (
-        <div className={`taake-hud ${beroring ? 'beroring' : ''}`}>
+        <div className={`taake-hud ${beroring ? 'beroring' : ''} ${t.flyr ? 'flyr' : ''}`}>
+            {t.flyr === 'ny' && (
+                <div className="taake-tittel">
+                    <strong>Tåkelandet</strong>
+                </div>
+            )}
             <div className={`taake-rand ${liv / maks < 0.3 && liv > 0 ? 'lavt' : ''}`} />
             <section className="taake-liv">
                 <div className="rad">
@@ -223,17 +228,19 @@ export const Hud = ({
                     {Array.from({ length: s.hule?.h.antall ?? 12 }, (_, i) => (
                         <i
                             key={i}
-                            className={
+                            className={`${
                                 i + 1 === t.rom
                                     ? 'her'
                                     : i + 1 <= (s.hule?.dypest ?? 0)
                                       ? 'vaert'
                                       : ''
-                            }
+                            } ${i + 1 === s.sekkrom ? 'sekk' : ''}`}
                         />
                     ))}
                     <span>
-                        Rom {t.rom} av {s.hule?.h.antall ?? 12}
+                        {s.sekkrom && s.sekkrom !== t.rom
+                            ? `Sekken: rom ${s.sekkrom}`
+                            : `Rom ${t.rom} av ${s.hule?.h.antall ?? 12}`}
                     </span>
                 </div>
             ) : (
@@ -280,7 +287,7 @@ export const Hud = ({
             </nav>
             {s.nett && <Folge s={s} beroring={beroring} />}
             {t.sjef && (
-                <div className="taake-sjef">
+                <div className={`taake-sjef ${t.sjef.glo ? 'glo' : ''}`}>
                     <strong>{t.sjef.navn}</strong>
                     <div>
                         <i style={{ width: `${(t.sjef.liv / t.sjef.maks) * 100}%` }} />

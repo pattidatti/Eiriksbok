@@ -75,7 +75,9 @@ export const lagHule = (fro: number): Hule => {
             rad = sjef
                 ? 17
                 : sal
-                  ? 11.5
+                  ? sted.sjef
+                      ? 15
+                      : 11.5
                   : i === 1
                     ? sted
                         ? 6.5
@@ -433,14 +435,15 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
             for (let k = 0; k < n; k++) {
                 const v = r() * 6.283,
                     d = dyr === 'kjempe' ? 0 : q.r * (0.15 + r() * 0.35);
-                ut.push(
-                    nyttKryp(
+                const sjef = dyr === 'kjempe' ? h.sted?.sjef : undefined,
+                    ny = nyttKryp(
                         dyr,
                         q.x + Math.cos(v) * d,
                         q.z + Math.sin(v) * d,
-                        dyr === 'kjempe' ? 1 : 1 + (styrke - 1) * 0.21
-                    )
-                );
+                        dyr === 'kjempe' ? (sjef?.styrke ?? 1) : 1 + (styrke - 1) * 0.21
+                    );
+                if (sjef) ny.taaler = sjef.slag;
+                ut.push(ny);
             }
     }
     return ut;

@@ -139,20 +139,30 @@ type Farger = [mork: string, mellom: string, lys: string];
 export const krone = (
     v: Vekstbygg,
     dotter: Dott[],
-    per: number,
+    /** Hvor mange kort hver dott får, eventuelt etter hvor stor den er. */
+    per: number | ((r: number) => number),
     f: Farger,
-    o: { celle?: Celle; stor?: number; t?: number; flat?: number; glatt?: number } = {}
+    /** `stor` er størrelsen på kortet målt i dotten, `kort` er den samme i meter. */
+    o: {
+        celle?: Celle;
+        stor?: number;
+        kort?: number;
+        t?: number;
+        flat?: number;
+        glatt?: number;
+    } = {}
 ) => {
-    const { celle = 0, stor = 0.72, t = 2, flat = 0.85, glatt = 0.35 } = o,
+    const { celle = 0, stor = 0.72, kort, t = 2, flat = 0.85, glatt = 0.35 } = o,
         mid = dotter.reduce((a, d) => [a[0] + d[0], a[1] + d[1], a[2] + d[2]] as P3, [
             0, 0, 0,
         ] as P3),
         m = mid.map((q) => q / dotter.length) as P3,
         topp = Math.max(...dotter.map((d) => d[1] + d[3] * flat)),
         bunn = Math.min(...dotter.map((d) => d[1] - d[3] * flat));
-    for (const [dx, dy, dz, r] of dotter)
-        for (let i = 0; i < per; i++) {
-            const u = 1 - (2 * (i + 0.5)) / per,
+    for (const [dx, dy, dz, r] of dotter) {
+        const n = typeof per === 'number' ? per : per(r);
+        for (let i = 0; i < n; i++) {
+            const u = 1 - (2 * (i + 0.5)) / n,
                 a = i * 2.39996 + tilf() * 0.7,
                 q = Math.sqrt(1 - u * u),
                 inn = 0.62 + tilf() * 0.24,
@@ -184,13 +194,14 @@ export const krone = (
             v.kort(
                 [x, y, z],
                 [nx / nl, ny_ / nl, nz / nl],
-                r * stor * (0.82 + tilf() * 0.36),
+                (kort ?? r * stor) * (0.82 + tilf() * 0.36),
                 F,
                 celle,
                 tilf() * 6.283,
                 t
             );
         }
+    }
     return v;
 };
 
@@ -200,18 +211,13 @@ const BARK = '#7a5a45',
     EIK: Farger = ['#2f6a35', '#6fae40', '#cfe06a'],
     ASK: Farger = ['#2c6b45', '#5da64c', '#b4d868'],
     BJ: Farger = ['#5b8f3a', '#a5cb55', '#eaf08f'];
+/** Røttene bøyer av fra stammen, blir smalere utover og går ned i jorda, også der det skråner. */
 const rotter = (b: Bygg, r: number, n: number, f: string) => {
     for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283 + tilf();
-        grein(
-            b,
-            [Math.cos(a) * r * 2.1, -0.12, Math.sin(a) * r * 2.1],
-            [Math.cos(a) * r * 0.5, r * 2.6, Math.sin(a) * r * 0.5],
-            r * 0.34,
-            r * 0.42,
-            4,
-            f
-        );
+        const a = (i / n) * 6.283 + tilf(),
+            ut = (d: number, y: number): P3 => [Math.cos(a) * r * d, y, Math.sin(a) * r * d];
+        grein(b, ut(1.32, r * 0.42), ut(0.42, r * 2.5), r * 0.36, r * 0.36, 4, f);
+        grein(b, ut(3, -0.3), ut(1.22, r * 0.56), r * 0.12, r * 0.36, 3, f);
     }
 };
 /** Tre utgaver av løvtreet: rund eik, høy ask og bred gammel eik. */
@@ -1151,7 +1157,7 @@ export const ranke = (hoy = true) => {
     return v.fast(b, 0.1).geo();
 };
 /** Blomst med kronblader. Fargen kommer fra enga den står i. */
-export const blomst = () => {
+export const blomst = (hoy = true) => {
     fro(16);
     const b = ny();
     for (const [x, z, h, s] of [
@@ -1170,8 +1176,28 @@ export const blomst = () => {
             -x * 0.5
         );
         for (let i = 0; i < 5; i++) {
-            const a = (i / 5) * 6.283,
-                g = new T.PlaneGeometry(1, 1),
+            const a = (i / 5) * 6.283;
+            if (!hoy) {
+                // Ett kronblad er én trekant på svake maskiner.
+                const g = new T.BufferGeometry(),
+                    l = 0.15 * s,
+                    v = 0.48;
+                g.setAttribute(
+                    'position',
+                    new T.Float32BufferAttribute(
+                        [
+                            [0, 0, 0],
+                            [Math.cos(a + v) * l, 0.045, Math.sin(a + v) * l],
+                            [Math.cos(a - v) * l, 0.045, Math.sin(a - v) * l],
+                        ].flat(),
+                        3
+                    )
+                );
+                g.computeVertexNormals();
+                b.legg(g, '!#ffffff', x, h, z);
+                continue;
+            }
+            const g = new T.PlaneGeometry(1, 1),
                 q = g.attributes.position;
             // Et kronblad er en firkant på skrå: smalt innerst og bredt ytterst.
             q.setXYZ(0, 0.01, 0, 0);
@@ -1187,6 +1213,15 @@ export const blomst = () => {
     }
     return b.geo(0);
 };
+/** Et kålhode i åkeren: brede blader rundt et lyst hode. */
+export const kaal = (hoy = true) => {
+    fro(31);
+    return krone(nyv(), [[0, 0.2, 0, 0.27]], hoy ? 13 : 8, ['#2f6e3e', '#6cab50', '#c4dc8c'], {
+        stor: hoy ? 0.78 : 0.95,
+        t: 0,
+        flat: 0.75,
+    }).geo();
+};
 /** En flekk med blomster sett langveisfra: bare kronblader som ligger flatt og fanger øyet. */
 export const blomsterflekk = (n: number) => {
     fro(161);
@@ -1194,9 +1229,10 @@ export const blomsterflekk = (n: number) => {
     for (let i = 0; i < n; i++) {
         const a = i * 2.4 + tilf(),
             d = 0.5 + Math.sqrt(i / n) * 1.9,
-            s = 0.24 + tilf() * 0.14;
+            s = 0.17 + tilf() * 0.12;
         b.legg(
-            new T.PlaneGeometry(s, s).rotateX(-1.3),
+            // På spissen og på skrå, ellers ser de ut som papirlapper.
+            new T.PlaneGeometry(s, s).rotateZ(0.785).rotateX(-0.75 - tilf() * 0.5),
             '!#ffffff',
             Math.cos(a) * d,
             0.4 + tilf() * 0.12,

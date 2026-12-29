@@ -50,6 +50,11 @@ const NABO = STED.map((s) =>
     VEI.filter((v) => v.includes(s.i)).map((v) => (v[0] === s.i ? v[1] : v[0]))
 );
 const landAv = (i: number) => STED[i].land as Land;
+/** De to stedene i Dalen. Monstrene har alltid minst ett av dem, så ingen må gå til Fjellet for å jage dem. */
+export const NAERE = STED.filter((s) => s.land === 'dal').map((s) => s.i);
+const naer = (i: number) => NAERE.includes(i);
+/** Leirene i Dalen er små, så folk går rundt dem. Andre tatte steder kommer ingen forbi. */
+export const sperret = (w: Verden, i: number) => !!w.stengt[i] && !naer(i);
 const lik = <T>(f: (k: Handelsvare) => T) =>
     Object.fromEntries(HANDEL.map((k) => [k, f(k)])) as Record<Handelsvare, T>;
 /** Grunnprisen i kobber. Det samme som byen betaler på en vanlig dag. */
@@ -110,7 +115,7 @@ export const veiene = (w: Verden) => {
             if (!ferdig.has(i) && d[i] < 1e9 && (u < 0 || d[i] < d[u])) u = i;
         if (u < 0) break;
         ferdig.add(u);
-        if (w.stengt[u]) continue;
+        if (sperret(w, u)) continue;
         for (const v of NABO[u]) {
             const k = d[u] + 1 + w.m[v] * 0.16 + (STED[v].land === 'taake' ? 1.5 : 0);
             if (k < d[v]) {
@@ -130,6 +135,21 @@ const si = (w: Verden, slag: Nyhet['slag'], tekst: string, sted: number) => {
     w.nyheter.push({ t: w.dag, slag, tekst, sted });
     if (w.nyheter.length > 40) w.nyheter.shift();
 };
+/** Monstrene slår leir i Dalen, der det er flest av dem fra før. */
+const tarNaer = (w: Verden, ikke = 0) => {
+    if (NAERE.some((i) => w.stengt[i])) return;
+    const i = NAERE.filter((k) => k !== ikke).reduce((a, b) => (w.m[b] > w.m[a] ? b : a));
+    w.stengt[i] = w.dag;
+    w.leir[i] = 1;
+    si(
+        w,
+        'stengt',
+        ikke
+            ? `${LAND.dal.dyr} flyktet til ${STED[i].navn} og slo leir der.`
+            : `${LAND.dal.dyr} har slått leir ved ${STED[i].navn}.`,
+        i
+    );
+};
 export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
     const dager = Math.round(w.dag - w.stengt[i]),
         forste = !w.kjent[i];
@@ -145,6 +165,7 @@ export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
             : `${hvem} tok tilbake ${STED[i].navn} etter ${dager === 1 ? 'én dag' : `${Math.max(1, dager)} dager`}.`,
         i
     );
+    if (naer(i)) tarNaer(w, i);
 };
 /** Regner verden fram. `dt` er i dager, `folk` er hvor mange andre som er ute og henter og jakter. */
 export const stegVerden = (w: Verden, dt: number, folk = 34) => {
@@ -169,7 +190,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
                 0.6,
                 p.reduce((a, i) => a + w.m[i] * 0.012, 0)
             );
-            if (!w.stengt[s.i])
+            if (!sperret(w, s.i))
                 valg.push([
                     s.i,
                     0,
@@ -179,7 +200,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
             valg.push([
                 s.i,
                 1,
-                (3 + w.m[s.i] * 2.1 * (w.stengt[s.i] ? 2.3 : 1)) * (1 + L.niva / 90) - 3,
+                (3 + w.m[s.i] * 2.1 * (sperret(w, s.i) ? 2.3 : 1)) * (1 + L.niva / 90) - 3,
             ]);
         }
         const vekt = valg.map(([i, , p]) =>
@@ -239,7 +260,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
             w.stengt[i] = w.dag;
             w.leir[i] = 1;
             si(w, 'stengt', `${LAND[landAv(i)].dyr} tok ${s.navn}. Ingen kommer forbi.`, i);
-        } else if (w.stengt[i] && w.m[i] < 3) taTilbake(w, i, 'Jegere fra byen');
+        } else if (sperret(w, i) && w.m[i] < 3) taTilbake(w, i, 'Jegere fra byen');
         const h = w.trafikk[i] > 120 ? 3 : w.trafikk[i] > 60 ? 2 : w.trafikk[i] > 26 ? 1 : 0;
         if (h > w.hus[i] && s.land !== 'taake' && !w.stengt[i]) {
             w.hus[i] = h;
@@ -255,6 +276,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
             );
         }
     }
+    tarNaer(w);
     if (Math.floor(w.dag) === for_) return;
     /* én gang om dagen */
     for (let i = 0; i < w.lyst.length; i++)

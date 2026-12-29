@@ -5,7 +5,7 @@ import { HULER } from './huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, elvVed, hoyde, linjene } from './kart';
 import { klem } from './tall';
 import type { Benk, Tingen } from './ting';
-import type { Verden } from './verden';
+import { sperret, type Verden } from './verden';
 
 export const TEIGSIDE = 36;
 export const SKJOTEPRIS = 60;
@@ -190,7 +190,7 @@ export const gaarForbi = (w: Verden, x: number, z: number) => {
         const v = veier[k];
         let d = 1e9;
         for (let i = 0; i < v.x.length; i += 2) d = Math.min(d, Math.hypot(v.x[i] - x, v.z[i] - z));
-        if (d > 130 || w.stengt[b] || w.stengt[a]) return;
+        if (d > 130 || sperret(w, b) || sperret(w, a)) return;
         n +=
             Math.max(a ? Math.min(w.flyt[a], w.flyt[b]) : w.flyt[b], 0) *
             klem(1.35 - d / 100, 0, 1);
