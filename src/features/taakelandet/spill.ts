@@ -105,7 +105,7 @@ import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
-import { Funnene } from './scene/funn';
+import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulescene } from './scene/hule';
 import { Klynge } from './scene/klynge';
@@ -2035,11 +2035,14 @@ export class Spill {
                 (q) => q.hule === (this.hule?.h.fro ?? 0) && ved(q.x, q.z, 2.2)
             ),
             h = nede.find((q) => q.mistet) ?? nede[0];
+        const kiste = this.hule ? null : (this.apning.bruk() ?? this.funn.kista());
         const andres =
             !this.hule &&
             this.nett &&
             [...this.nett.hauger.values()].find((q) => ved(q.x, q.z, 2.4));
-        if (h)
+        // Kista går alltid foran. Bare din egen mistede sekk er viktigere.
+        if (kiste && !h?.mistet) b = kiste;
+        else if (h)
             b = {
                 tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
                 gjor: () => this.taHaug(h),
@@ -2051,7 +2054,8 @@ export class Spill {
             };
         else if (this.hule) {
             const s = this.hule.h.skatter.find(
-                    (q) => q.slag === 'kiste' && !this.hule!.tatt.has(q.id) && ved(q.x, q.z, 2.2)
+                    (q) =>
+                        q.slag === 'kiste' && !this.hule!.tatt.has(q.id) && ved(q.x, q.z, KISTENAER)
                 ),
                 st = this.hule.h.pynt.find((p) => p.slag === 'stige' && ved(p.x, p.z, 1.9));
             const vaktet =
@@ -2072,20 +2076,14 @@ export class Spill {
             else if (this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)))
                 b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
         } else {
-            b = this.apning.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
-            const s =
-                !b &&
-                [...this.by.soner, ...this.samfunn.soner].find(
-                    (q) =>
-                        q.slag !== 'teig' &&
-                        ved(q.x, q.z, q.r) &&
-                        // Gryta i første etasje nås ikke fra loftet.
-                        !('y' in q && Math.abs((q.y as number) - j.y) > 2.6)
-                );
+            b = this.leirer.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
+            const s = b ? null : this.sonen();
             if (s) b = this.sonebruk(s);
         }
-        b ??=
-            this.villmark.bruk() ?? this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+        b ??= this.villmark.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+        // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
+        this.opptatt = !!b;
+        if (!this.hule) b ??= this.funn.dyr.ri.bruk();
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         this.bruk = b;
@@ -2096,6 +2094,23 @@ export class Spill {
         const v = vinket(this),
             w = this.tavle.s.vink;
         if (v?.tekst !== w?.tekst || v?.knapp !== w?.knapp) this.tavle.sett({ vink: v });
+    }
+    /** Står du ved noe du kan bruke? Da holder dyret ditt seg unna. */
+    opptatt = false;
+    /** Stedet du står ved. Er det flere, er det det du er nærmest. */
+    private sonen() {
+        const j = this.jeg;
+        let best = 1,
+            ut: Sone | null = null;
+        for (const q of [...this.by.soner, ...this.samfunn.soner]) {
+            // Gryta i første etasje nås ikke fra loftet.
+            if (q.slag === 'teig' || ('y' in q && Math.abs((q.y as number) - j.y) > 2.6)) continue;
+            const d = Math.hypot(q.x - j.x, q.z - j.z) / (q.r + 0.4);
+            if (d >= best) continue;
+            best = d;
+            ut = q;
+        }
+        return ut;
     }
     private vinktid = -9;
     /** Det slagknappen vil treffe akkurat nå, til bildet på knappen. */

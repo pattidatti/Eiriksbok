@@ -323,6 +323,8 @@ const fallflaten = () => {
     return g;
 };
 
+/** Så langt fra midten av kista når du den: to meter fra kanten. */
+export const KISTENAER = 2.9;
 /** Steder folk har bygd. Der må du hoppe mot veggen for å klatre, så ingen gjør det ved et uhell. */
 const BYGD = new Set<Funn['slag']>([
     'gaard',
@@ -1214,11 +1216,26 @@ export class Funnene {
     }
 
     /* ---------- det du kan gjøre der du står ---------- */
+    private ved(p: P3, d: number, h = 1.7) {
+        const j = this.s.jeg;
+        return Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+    }
+    /** Kista du når herfra, fra alle sider. Den går foran alt annet. */
+    kista(): Bruk {
+        for (const a of this.aktive)
+            if (
+                a.d < 60 &&
+                !a.gate?.baerer &&
+                this.harKiste(a) &&
+                !harGjort(this.s.sp, a.f, KISTE) &&
+                this.ved(a.kiste!, KISTENAER, 2.4)
+            )
+                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
+        return null;
+    }
     bruk(): Bruk {
         const s = this.s,
-            j = s.jeg,
-            ved = (p: P3, d: number, h = 1.7) =>
-                Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+            ved = (p: P3, d: number, h?: number) => this.ved(p, d, h);
         for (const a of this.aktive) {
             if (a.d > 60) continue;
             const g = a.gate;
@@ -1228,8 +1245,6 @@ export class Funnene {
                     ? { tekst: 'Sett steinen på plass', gjor: () => this.settStein(a) }
                     : { tekst: 'Legg fra deg steinen', gjor: () => this.leggStein(a) };
             }
-            if (this.harKiste(a) && !harGjort(s.sp, a.f, KISTE) && ved(a.kiste!, 2.1))
-                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
             if (g && a.f.slag === 'steinring' && !this.lost(a) && ved([g.x, g.y, g.z], 2.1, 2.5))
                 return {
                     tekst: 'Løft steinen',
@@ -1273,7 +1288,7 @@ export class Funnene {
             )
                 return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
         }
-        return this.stunder.ri.bruk() ?? this.smaa.bruk() ?? this.dyr.ri.bruk();
+        return this.stunder.ri.bruk() ?? this.smaa.bruk();
     }
     private leggStein(a: Aktiv) {
         const g = a.gate!,

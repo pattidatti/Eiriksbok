@@ -239,7 +239,7 @@ export class Kropp {
         } else if (q.l > 0.05) {
             if (j.slag < 0) j.vilR = q.r;
             const f =
-                (svom ? 3.9 : 6.3 * this.ekstra) *
+                (svom ? (this.ekstra > 1 ? 5.4 : 3.9) : 6.3 * this.ekstra) *
                 q.l *
                 (paaVei && s.fiender.fare < 0.2 ? 1.34 : 1) *
                 (j.slag >= 0 ? (s.slagpaa === 'luft' ? 0.75 : 0.28) : 1);

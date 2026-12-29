@@ -74,6 +74,7 @@ export class Ridet {
     private staar = 0;
     private satte = 0;
     private gaar = false;
+    private unna = false;
     private faser = new Map<number, number>();
     /** Spranget akkurat nå: hvor høyt dyret er over bakken, og hvor mye det vipper. */
     loft = 0;
@@ -223,12 +224,9 @@ export class Ridet {
     bruk() {
         const s = this.s,
             j = s.jeg;
-        // Det folk har å si, og det du kan bruke, går foran.
-        const annet = () =>
-            !!s.samfunn.bruk() ||
-            [...s.by.soner, ...s.samfunn.soner].some((q) => Math.hypot(q.x - j.x, q.z - j.z) < q.r);
+        // Det folk har å si, og det du kan bruke, går foran. Det er spill.ts som velger.
         if (this.oppe)
-            return this.staar > 0.5 && !annet()
+            return this.staar > 0.5 && s.kropp.modus === 'gaa'
                 ? { tekst: 'Stig av', gjor: () => this.av() }
                 : null;
         if (s.kropp.modus !== 'gaa') return null;
@@ -237,7 +235,6 @@ export class Ridet {
             const a = Math.hypot(d.x - j.x, d.z - j.z);
             if (a > (d === this.venn ? 2.4 : 3.2)) continue;
             if (a > 1.2 && Math.cos(vinkel(j.r, Math.atan2(d.x - j.x, d.z - j.z))) < 0.4) continue;
-            if (annet()) return null;
             return { tekst: `Ri på ${RIDBARE[d.slag]!.navn}`, gjor: () => this.opp(d) };
         }
         return null;
@@ -268,7 +265,10 @@ export class Ridet {
             luft = kropp.modus === 'luft';
         this.satte += dt;
         this.staar = fart < 0.4 && !luft ? this.staar + dt : 0;
-        if ((kropp.modus !== 'gaa' && !luft) || j.rull > 0 || j.slag >= 0) return this.av();
+        // Er det dypt, svømmer den med deg på ryggen.
+        const svom = kropp.modus === 'svom';
+        if ((kropp.modus !== 'gaa' && !luft && !svom) || j.rull > 0 || j.slag >= 0)
+            return this.av();
         d.x = j.x - Math.sin(j.r) * q.fram;
         d.z = j.z - Math.cos(j.r) * q.fram;
         d.y = j.y;
@@ -288,7 +288,7 @@ export class Ridet {
         // Et lite hopp opp i sadelen, og så vugger du med i spranget.
         const inn = Math.min(1, this.satte / 0.28);
         j.gjor = 'ri';
-        j.fart = j.luft = j.vy = 0;
+        j.fart = j.luft = j.vy = j.svommer = 0;
         const sprang = klem((fart - 4) / 6, 0, 1),
             vipp = luft ? klem(-kropp.vy * 0.028, -0.28, 0.3) : -Math.cos(d.fase) * 0.15 * sprang;
         this.loft = luft ? 0 : Math.max(0, Math.sin(d.fase)) * 0.55 * sprang * d.s;
@@ -425,6 +425,21 @@ export class Ridet {
         d.fase += dt * 0.6;
         const iByen = Math.hypot(j.x, j.z) < BYRADIUS + 6;
         if (iByen) return { fart: 0, nikk: Math.sin(d.fase * 0.35) > 0 ? 1.7 : 0, vri: 0 };
+        // Står du ved en kiste eller noe annet du skal bruke, går den til side. Den stiller seg heller
+        // aldri mellom deg og kameraet.
+        const v = this.s.kamera.vend,
+            her = Math.atan2(d.x - j.x, d.z - j.z),
+            ivei = this.s.opptatt || Math.cos(vinkel(her, v + Math.PI)) > 0.75;
+        if (a < (this.unna ? 5 : 3.6) && ivei && this.s.farten < 3) {
+            this.unna = true;
+            const side = Math.sign(Math.sin(vinkel(v, her))) || 1,
+                til = v + side * 1.15;
+            d.mx = j.x + Math.sin(til) * 5.6;
+            d.mz = j.z + Math.cos(til) * 5.6;
+            this.gaar = false;
+            return { fart: 2.6, nikk: 0, vri: 0 };
+        }
+        this.unna = false;
         if (a > 62) this.bak(d, 26);
         d.mx = j.x;
         d.mz = j.z;
