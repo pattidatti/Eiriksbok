@@ -9,7 +9,8 @@ import { klem } from './regler/tall';
 type Fil = keyof typeof PLAN;
 type Sus = 'bandpass' | 'lowpass' | 'highpass';
 /** Løkkene som går i ring rundt deg. */
-export type Lokke = 'vind' | 'fart' | 'bekk' | 'foss' | 'hav' | 'natt' | 'by' | 'ild' | 'hule';
+export type Lokke =
+    'vind' | 'fart' | 'bekk' | 'foss' | 'hav' | 'natt' | 'by' | 'ild' | 'hule' | 'regn' | 'tak';
 export type Underlag = 'gress' | 'jord' | 'stein' | 'tre';
 
 const MAPPE = '/audio/taakelandet/';
@@ -51,9 +52,20 @@ for (const fil of Object.keys(PLAN) as Fil[])
     for (const [navn, [fra, lengde]] of Object.entries(PLAN[fil]))
         (OPPTAK[navn.replace(/\d+$/, '')] ??= []).push({ fil, fra, lengde });
 /** Lyder med toner skal ikke skifte tonehøyde. De må passe til musikken. */
-const REINE = new Set(['ring', 'plukk', 'fro', 'niva', 'seier', 'tap', 'lur', 'kiste', 'klikk']);
+const REINE = new Set([
+    'ring',
+    'plukk',
+    'fro',
+    'niva',
+    'seier',
+    'skatt',
+    'tap',
+    'lur',
+    'kiste',
+    'klikk',
+]);
 /** Disse er så viktige at musikken gir plass. */
-const STORE = new Set(['fro', 'niva', 'seier', 'tap', 'lur']);
+const STORE = new Set(['fro', 'niva', 'seier', 'skatt', 'tap', 'lur']);
 /** Hvor sterkt opptaket spilles når koden ber om full styrke. */
 const VOLUM: Record<string, number> = {
     steg_gress: 1.05,
@@ -92,13 +104,15 @@ const VOLUM: Record<string, number> = {
     kiste: 0.65,
     fro: 0.5,
     niva: 0.6,
-    seier: 1,
+    seier: 0.85,
+    skatt: 0.65,
     tap: 0.5,
     lur: 0.9,
     fugl: 0.35,
     ugle: 0.45,
     drypp: 0.5,
     hammer: 0.3,
+    torden: 0.5,
 };
 const forrige: Record<string, number> = {};
 /** Ett av opptakene, aldri det samme to ganger på rad. */
@@ -122,7 +136,8 @@ const spill = (o: Opptak | null, v: number, fart = 1, side = 0, langt = 0) => {
     if (!o) return false;
     const b = filer[o.fil];
     if (!(b instanceof AudioBuffer)) {
-        hent(o.fil);
+        // «resten» hentes av lydbildet når det er ro. Ellers kunne et dyr langt borte sette det i gang midt i det første hoppet.
+        if (o.fil !== 'resten') hent(o.fil);
         return false;
     }
     if (aktive > 26) return true;
@@ -155,10 +170,15 @@ const spill = (o: Opptak | null, v: number, fart = 1, side = 0, langt = 0) => {
     };
     return true;
 };
-/** Fugler, dråper og hammerslag: lyder som hører til stedet. De har ingen erstatning. */
-export const stedlyd = (navn: 'fugl' | 'ugle' | 'drypp' | 'hammer', v: number, side = 0) => {
-    if (!ac || av || v < 0.02) return;
-    spill(velg(navn), v * VOLUM[navn], 0.94 + Math.random() * 0.12, side, klem(1 - v * 1.6, 0, 1));
+/** Fugler, dråper, torden og hammerslag: lyder som hører til stedet. De har ingen erstatning. Svarer nei til fila er hentet. */
+export const stedlyd = (
+    navn: 'fugl' | 'ugle' | 'drypp' | 'hammer' | 'torden',
+    v: number,
+    side = 0
+) => {
+    if (!ac || av || v < 0.02) return false;
+    const langt = klem(1 - v * 1.6, 0, 1);
+    return spill(velg(navn), v * VOLUM[navn], 0.94 + Math.random() * 0.12, side, langt);
 };
 
 /* ---------- henting ---------- */
@@ -219,7 +239,14 @@ export const startLyd = () => {
     const tak = a.createDynamicsCompressor();
     tak.threshold.value = -10;
     tak.ratio.value = 5;
-    alt.connect(tak).connect(a.destination);
+    // En telefon klarer ikke de dypeste tonene. Der ville de bare fått høyttaleren til å skurre.
+    if (matchMedia('(pointer: coarse)').matches) {
+        const f = a.createBiquadFilter();
+        f.type = 'highpass';
+        f.frequency.value = 110;
+        alt.connect(f).connect(tak);
+    } else alt.connect(tak);
+    tak.connect(a.destination);
     ut = a.createGain();
     ut.gain.value = STYRKE;
     ut.connect(alt);
@@ -262,8 +289,9 @@ export const stoppLyd = () => {
     ihule = foran = false;
     klang = null;
 };
-/** Det musikken trenger. Null når lyden ikke er i gang. */
-export const lydanlegg = () => (ac && !av && ac.state === 'running' ? { ac, ut: musikk } : null);
+/** Det musikken trenger. Null når lyden ikke er i gang, eller når eleven har slått av musikken. */
+export const lydanlegg = () =>
+    ac && !av && !utenMusikk && ac.state === 'running' ? { ac, ut: musikk } : null;
 /** Når musikken er selve øyeblikket, legger fanfarene seg bak den i stedet for omvendt. */
 export const musikkForan = (v: boolean) => {
     foran = v;
@@ -533,6 +561,10 @@ const LYD = {
             tone(f, 1.6, 0.2 * v, 'triangle', 0, i * 0.1);
             tone(f / 2, 1.6, 0.1 * v, 'sine', 0, i * 0.1);
         }),
+    skatt: (v: number) =>
+        [392, 440, 587, 440, 784].forEach((f, i) =>
+            streng(f, 0.18 * v, [0, 0.14, 0.28, 0.6, 0.75][i])
+        ),
     tap: (v: number) =>
         [330, 277, 220, 165].forEach((f, i) => tone(f, 0.9, 0.2 * v, 'triangle', 0, i * 0.16)),
     lur: (v: number) => {

@@ -38,9 +38,19 @@ describe('lydfilene i Tåkelandet', () => {
     it('har alle filene i planen, og ingen til overs', () => {
         const plan = [
             ...Object.keys(LYDER).map((f) => `${f}.mp3`),
-            ...['vind', 'fart', 'bekk', 'foss', 'hav', 'natt', 'by', 'ild', 'hule'].map(
-                (l) => `miljo-${l}.mp3`
-            ),
+            ...[
+                'vind',
+                'fart',
+                'bekk',
+                'foss',
+                'hav',
+                'natt',
+                'by',
+                'ild',
+                'hule',
+                'regn',
+                'tak',
+            ].map((l) => `miljo-${l}.mp3`),
             ...Object.entries(PLAN).flatMap(([n, { deler, lag }]) =>
                 deler.flatMap((d) => lag.map((l) => `musikk/${n}-${d}-${l}.mp3`))
             ),
