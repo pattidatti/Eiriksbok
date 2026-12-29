@@ -1,0 +1,132 @@
+{
+ "tittel": "Velferdsstaten: nettet et fattig land knyttet",
+ "kilde": "/historie/norge-i-moderne-tid/velferdsstaten",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "fallet",
+   "kapittel": "Foten som glipper",
+   "replikker": [
+    {
+     "si": "Norge, 1935. En bonde med en liten gård klatrer opp for å tette låvetaket. Så glipper foten.",
+     "uttale": "Norge, nitten trettifem. En bonde med en liten gård klatrer opp for å tette låvetaket. Så glipper foten."
+    },
+    {
+     "si": "Han brekker ryggen og kan aldri jobbe mer. Hvem skal skaffe mat til familien nå?"
+    },
+    {
+     "si": "Hadde det skjedd i dag, ville staten hjulpet ham. Det står i loven. Et land som lover dette til alle, kaller vi en velferdsstat."
+    },
+    {
+     "si": "Kanskje du tenker at oljepengene betalte for den. Men sikkerhetsnettet var på plass før noen fant oljen. Det var et fattig land som laget det."
+    }
+   ]
+  },
+  {
+   "id": "lua",
+   "kapittel": "Med lua i hånda",
+   "replikker": [
+    {
+     "si": "Tilbake til 1935. Familien kan be slekt og naboer om hjelp. Eller de kan gå til fattigkassa i kommunen.",
+     "uttale": "Tilbake til nitten trettifem. Familien kan be slekt og naboer om hjelp. Eller de kan gå til fattigkassa i kommunen."
+    },
+    {
+     "si": "Der sitter det noen og bestemmer om de får penger. Bonden må stå med lua i hånda og be. Det kjennes skammelig."
+    },
+    {
+     "si": "Noen trygder finnes allerede. En trygd er penger du har rett på. Skader fabrikkarbeideren seg på jobben, er han forsikret."
+    },
+    {
+     "si": "Men trygdene er små, og de gjelder bare noen. De er som et nett med store hull. Bonden faller rett gjennom."
+    }
+   ]
+  },
+  {
+   "id": "fattig",
+   "kapittel": "Et fattig land",
+   "replikker": [
+    {
+     "si": "Så kommer krigen. I 1945 er Norge fritt, men fattig. Helt i nord er hus og byer brent ned, og folk bor i kjellere og brakker.",
+     "uttale": "Så kommer krigen. I nitten førtifem er Norge fritt, men fattig. Helt i nord er hus og byer brent ned, og folk bor i kjellere og brakker."
+    },
+    {
+     "si": "Maten er rasjonert. Du får bare kjøpe det du har kuponger til."
+    },
+    {
+     "si": "Likevel er partiene enige om et stort mål: Alle skal være trygge, fra de blir født til de dør. Men hvem skal betale?"
+    },
+    {
+     "si": "USA hjelper til med penger. Resten må Norge skaffe selv. Derfor bygger landet kraftverk, fabrikker og boliger først. Kaffe og sukker må folk vente på."
+    },
+    {
+     "si": "For når mange har en jobb, er det mange som betaler skatt. Og det er skatten som skal holde nettet oppe."
+    }
+   ]
+  },
+  {
+   "id": "traadene",
+   "kapittel": "Tråd for tråd",
+   "replikker": [
+    {
+     "si": "Så begynner de å knytte. I 1946 kommer barnetrygden. Den får både rike og fattige familier.",
+     "uttale": "Så begynner de å knytte. I nitten førtiseks kommer barnetrygden. Den får både rike og fattige familier."
+    },
+    {
+     "si": "Ti år senere får alle syketrygd. Nå er bonden også med."
+    },
+    {
+     "si": "I 1957 kommer alderstrygd til alle. Før målte noen hvor fattig du var. Nå holder det at du er gammel.",
+     "uttale": "I nitten femtisju kommer alderstrygd til alle. Før målte noen hvor fattig du var. Nå holder det at du er gammel."
+    },
+    {
+     "si": "Og i 1960 kommer uføretrygden, for dem som ikke kan jobbe mer. Det var den bonden trengte.",
+     "uttale": "Og i nitten seksti kommer uføretrygden, for dem som ikke kan jobbe mer. Det var den bonden trengte."
+    },
+    {
+     "si": "Hver tråd er en lov som noen måtte stemme for. Ingen av dem kom av seg selv."
+    },
+    {
+     "si": "I 1966 vedtar Stortinget å knytte trådene sammen i én stor lov. Den heter folketrygden.",
+     "uttale": "I nitten sekstiseks vedtar Stortinget å knytte trådene sammen i én stor lov. Den heter folketrygden."
+    },
+    {
+     "si": "Arbeiderpartiet styrte landet da de fleste trådene ble laget. Men det er motstanderne deres som legger fram den store loven. Begge sider holder i tauet."
+    }
+   ]
+  },
+  {
+   "id": "samme",
+   "kapittel": "Det samme fallet",
+   "replikker": [
+    {
+     "si": "Så tenk deg det samme fallet en gang til. Foten glipper. Men nå er det noe under ham."
+    },
+    {
+     "si": "Han får penger å leve av. Ikke fordi noen synes synd på ham, men fordi han har rett til det. Lua kan han ha på."
+    },
+    {
+     "si": "Og oljen? Den store oljen finner de først i 1969. Den gjør nettet større. Men det henger der allerede.",
+     "uttale": "Og oljen? Den store oljen finner de først i nitten sekstini. Den gjør nettet større. Men det henger der allerede."
+    }
+   ]
+  },
+  {
+   "id": "holder",
+   "kapittel": "Hvem holder nettet?",
+   "replikker": [
+    {
+     "si": "Så hvem holder nettet oppe i dag? Det gjør alle som jobber og betaler skatt."
+    },
+    {
+     "si": "Det går bra så lenge mange holder, og få ligger i nettet samtidig. Men nå blir det flere gamle, og færre til å holde."
+    },
+    {
+     "si": "Skal flere jobbe? Skal vi jobbe lenger? Betale mer skatt? Eller skal færre få hjelp? Det er partiene uenige om."
+    },
+    {
+     "si": "Et fattig land knyttet dette nettet, én tråd om gangen. Snart er det du som holder i tauet. Hva vil du gjøre med det?"
+    }
+   ]
+  }
+ ]
+}
