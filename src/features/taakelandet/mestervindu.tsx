@@ -142,10 +142,12 @@ const Prova = ({
                     faar && (
                         <button
                             type="button"
-                            disabled={folges}
-                            onClick={() => s.mestrene.folg(p.mester)}
+                            onClick={() => {
+                                s.mestrene.folg(p.mester);
+                                s.vindu(null);
+                            }}
                         >
-                            {folges ? 'Pila viser vei' : 'Vis meg veien'}
+                            {folges ? 'Følg pila' : 'Vis meg veien'}
                         </button>
                     )
                 )}

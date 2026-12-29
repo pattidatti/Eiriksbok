@@ -224,8 +224,12 @@ const FASTE = ['by', 'skjote', 'teig', 'ly', 'baal', 'natt', 'stille', 'sov'],
         rom: 'vaktsjef4',
         kjempe: 'vaktsjef5',
     };
-/** Det du må ha i sekken før du kan slå leir. */
-const LEIR: Record<string, [Tingen, number][]> = { ly: BYGG.telt.koster, baal: [['tre', VED]] };
+/** Det du må ha i sekken før du kan gjøre det målet sier. */
+const TRENGS: Record<string, [Tingen, number][]> = {
+    ly: BYGG.telt.koster,
+    baal: [['tre', VED]],
+    kast: [['ild', 1]],
+};
 const eventyret = (s: Spill, m: Maal): Naa => {
     // Bålet brant ut før natta kom. Da må du tenne det på nytt.
     if (m.id === 'natt' && !s.dagen.vedBaal(30)) {
@@ -235,7 +239,7 @@ const eventyret = (s: Spill, m: Maal): Naa => {
         );
         return b.om ? b : { ...b, har: 0 };
     }
-    const q = LEIR[m.id] && varene(s.sp, LEIR[m.id]);
+    const q = TRENGS[m.id] && varene(s.sp, TRENGS[m.id]);
     return {
         id: m.id,
         tekst: m.tekst,

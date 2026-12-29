@@ -11,6 +11,7 @@ import {
     type Prove,
     type Provested,
 } from './prover';
+import { STED } from './kart';
 import { niva, type Spiller } from './spiller';
 import {
     FERDIGHET,
@@ -141,6 +142,26 @@ const utstyret = (s: Spiller, del: string, trinn: number, dybde = 0): Skritt | n
         }
     );
 };
+/** Når det bare er å dra dit og gjøre det. Tallet og navnet står alt i prøven, så her står det hvor. */
+const DIT: Partial<Record<Provested, string>> = {
+    enga: 'Følg myntene ut av porten',
+    monster: 'Finn en leir med monstre',
+    gard: 'Gå til gården',
+    grotte: 'Gå ned i Dalgrotta',
+    hule: 'Spør Marit på vertshuset',
+    tavle: 'Se på tavla på torget',
+    marked: 'Gå til Solveig på torget',
+    teig: 'Bygg det hjemme',
+    tre: 'Finn et stort tre',
+    vann: 'Fisk ved vannet',
+    hav: 'Fisk ved havet',
+};
+const hvor = (k: Krav) =>
+    k.sted?.startsWith('sted:')
+        ? `Dra til ${STED[+k.sted.slice(5)].navn}`
+        : k.navn === 'Høstet'
+          ? 'Høst åkeren når den er moden'
+          : ((k.sted && DIT[k.sted]) ?? k.navn);
 const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
     const q =
         (k.lever && mot(s, k.lever, k.n)) ||
@@ -153,7 +174,7 @@ const forKravet = (s: Spiller, k: Krav, har: number): Skritt => {
                 0
             )) ||
         k.bruk?.reduce<Skritt | null>((a, t) => a ?? mot(s, t, 1), null);
-    return q || { ikon: k.ikon, tekst: k.navn, sted: k.sted, har, av: k.n };
+    return q || { ikon: k.ikon, tekst: hvor(k), sted: k.sted, har, av: k.n };
 };
 /** Det neste du skal gjøre i en prøve. Er alt gjort, er det å gå tilbake til mesteren. */
 export const skrittet = (s: Spiller, p: Prove): Skritt => {
