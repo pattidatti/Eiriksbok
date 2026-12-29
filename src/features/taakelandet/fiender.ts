@@ -444,6 +444,7 @@ export class Fiender {
                 break;
             case 'spiser':
                 lyd('gurgl', v);
+                if (!k.avAndre) gjor(s.sp, 'lurt');
                 s.tall.vis('Nam!', k.x, y + 1.8, k.z, 'ord', 1);
                 break;
             case 'tent':
@@ -467,6 +468,9 @@ export class Fiender {
                 s.gaXp('slaas', a.xp * k.styrke);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
+                // Det du lærte av krukkemakeren: ild, is, og olje som brenner.
+                if (k.brenner > 0) gjor(s.sp, k.olje > 0 ? 'oljet' : 'brent');
+                if (k.kald > 0) gjor(s.sp, 'knust');
                 s.drepte(k);
                 for (const [t, sjanse] of a.slipp)
                     if (R() < sjanse) s.slippTing(t, 1, k.x, y + 0.8, k.z);

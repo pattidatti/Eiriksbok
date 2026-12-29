@@ -18,14 +18,16 @@ export class Feiring {
     /** Det nye, og veien du står når kameraet ser på deg. */
     private nytt: keyof Utstyr | null = null;
     private vei = 0;
+    /** Kameraet ser på deg nå. */
+    private viser = false;
     constructor(s: Spill) {
         this.s = s;
     }
     get naa() {
         return this.igjen > 0;
     }
-    /** `nytt` er plassen på kroppen, og `fra` er trinnet du hadde der. */
-    start(navn: string, under: string, ikon: string, nytt: keyof Utstyr, fra: number) {
+    /** `nytt` er plassen på kroppen, og `fra` er trinnet du hadde der. Uten dem er det noe du har klart, og da vinker du. */
+    start(navn: string, under: string, ikon: string, nytt: keyof Utstyr | null = null, fra = 0) {
         const { s } = this,
             { jeg: j, kamera: K } = s;
         s.vindu(null);
@@ -33,9 +35,10 @@ export class Feiring {
         lyd('seier', 0.9);
         this.slutt();
         this.igjen = TID;
+        this.viser = true;
         this.nytt = nytt;
         // Et øyeblikk til ser du ut som før.
-        j.utstyr = { ...s.sp.utstyr, [nytt]: fra };
+        if (nytt) j.utstyr = { ...s.sp.utstyr, [nytt]: fra };
         const v = (this.vei = this.fritt());
         K.speil = true;
         K.midt = v;
@@ -50,14 +53,18 @@ export class Feiring {
     /** Nå sitter det der. */
     private taPaa() {
         const { s, nytt } = this,
-            j = s.jeg,
-            u = (j.utstyr = s.sp.utstyr),
-            f = METALL[u[nytt!]];
+            j = s.jeg;
+        if (!nytt) {
+            j.gjor = 'vinke';
+            return this.gnister(24);
+        }
+        const u = (j.utstyr = s.sp.utstyr),
+            f = METALL[u[nytt]];
         j.kvetsj = -0.3;
         j.blink = 0.13;
         this.gnister(30, [f, '#fff6d8', f, '#ffd873']);
         lyd('plukk', 0.9);
-        if (HANDA.includes(nytt!)) this.tilHaanda();
+        if (HANDA.includes(nytt)) this.tilHaanda();
     }
     private tilHaanda() {
         const { s, nytt } = this,
@@ -121,7 +128,7 @@ export class Feiring {
                     j.slag = 0;
                     lyd('sving', 0.7);
                 }
-        } else {
+        } else if (this.nytt) {
             // En runde rundt deg selv, så du ser hvordan det er bakfra.
             const q = klem((t - PAA - 0.25) / 1.35, 0, 1);
             j.vilR = this.vei + q * q * (3 - 2 * q) * Math.PI * 2;
@@ -131,7 +138,8 @@ export class Feiring {
     }
     private slutt() {
         const { s } = this;
-        if (!this.nytt) return;
+        if (!this.viser) return;
+        this.viser = false;
         this.igjen = 0;
         this.nytt = null;
         s.jeg.utstyr = s.sp.utstyr;

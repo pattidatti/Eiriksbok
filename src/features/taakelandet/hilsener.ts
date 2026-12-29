@@ -23,7 +23,7 @@ const HILSENER: Record<Rolle, string[]> = {
         'Mørkt ute? Bli her til det blir morgen.',
     ],
     tomt: [
-        'Her kjøper du din egen bit av landet. Den kan ingen ta fra deg.',
+        'Når tre mestre går god for deg, får du et stykke land.',
         'Finn et sted du liker. Der kan du bygge akkurat som du vil.',
         'Bygg nær en vei, så går det flere forbi.',
         'Et øyeblikk, jeg må bare ha mer blekk.',
@@ -86,6 +86,12 @@ const HILSENER: Record<Rolle, string[]> = {
         'En vinge bygger du ikke på en dag. Men vi har god tid.',
         'Jeg falt seksten ganger. Så fløy jeg.',
         'Se på ørnene. Det er de som har lært meg alt.',
+    ],
+    vaktsjef: [
+        'Jeg heter Sigrun, og jeg passer på byen.',
+        'Stå støtt, og se på det du slår.',
+        'Rull unna når de løfter armen!',
+        'Så du noe rart der ute? Fortell!',
     ],
 };
 const nr: Partial<Record<Rolle, number>> = {};

@@ -96,6 +96,9 @@ describe('det neste du kan få', () => {
         expect(veien(s, oks)).toBe('Lag mer utstyr i smia først');
         const barre = OPPSKRIFTER.find((o) => o.id === 'jernbarre')!;
         s.xp.smi = xpFor(barre.niva) - 400;
+        // Noen oppskrifter må en mester lære bort. Da er det det du får vite først.
+        expect(veien(s, barre)).toBe('Embla kan lære deg det');
+        s.gjort['laert:alt'] = 1;
         expect(veien(s, barre)).toBe('Lag mer utstyr i smia først');
         s.xp.smi = xpFor(oks.niva) - 300;
         expect(veien(s, oks)).toBe('Lag kobberbrynje og kobberskjold først');

@@ -1,4 +1,5 @@
 import { pakk } from '../regler/klosser';
+import { PROVER } from '../regler/prover';
 import { lesPaa, pakkPaa, skatt } from '../regler/skatter';
 import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it, vi } from 'vitest';
@@ -290,6 +291,39 @@ describe('tjeneren', () => {
         a.si(['lagre', { ...s, paa: krone, gjort: { ...s.gjort, 'skatt:krone': 1 } }]);
         kjor(t, 1);
         expect(b.siste('hvem')![5]).toBe(krone);
+    });
+    it('viser rangen din for de andre, men ikke bak masken i Tåkelandet', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!;
+        a.gaa(0, 0);
+        b.gaa(8, 0);
+        kjor(t, 1);
+        expect(b.siste('hvem')).toHaveLength(5);
+        a.si(['lagre', { ...s, gjort: { ...s.gjort, prove: 6 } }]);
+        kjor(t, 1);
+        // Har du ingenting på fra samlingen, er plassen foran null.
+        expect(b.siste('hvem')!.slice(5)).toEqual([0, 2]);
+        a.gaa(TAAKE.x, TAAKE.z);
+        b.gaa(TAAKE.x + 8, TAAKE.z);
+        kjor(t, 1);
+        expect(b.siste('hvem')![2]).toBe('');
+        expect(b.siste('hvem')).toHaveLength(5);
+    });
+    it('godtar lønna for en stor prøve, men bare én gang', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            s = a.siste('hei')![2]!,
+            stor = [...PROVER].sort((p, q) => q.lonn.mynter - p.lonn.mynter)[0],
+            ferdig = { ...s.gjort, prove: 1, [`prove:${stor.id}`]: 1 },
+            penger = () => elev(t, 1).siste('hei')![2]!.penger;
+        expect(stor.lonn.mynter).toBeGreaterThan(400);
+        a.si(['lagre', { ...s, penger: s.penger + stor.lonn.mynter, gjort: ferdig }]);
+        const fikk = penger();
+        expect(fikk).toBe(s.penger + stor.lonn.mynter);
+        a.si(['lagre', { ...s, penger: fikk + stor.lonn.mynter, gjort: ferdig }]);
+        expect(penger()).toBeLessThan(fikk + 200);
     });
     it('viser elevene for hverandre når de er nær, og ikke ellers', () => {
         const { t } = ny(),

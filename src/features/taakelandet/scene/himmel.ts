@@ -64,6 +64,8 @@ export class Himmel {
     readonly dis = new T.FogExp2('#c3d5f2', 0.00023);
     /** Klokka i timer. */
     klokke = 9;
+    /** Hvor fort sola går. Settes av dagen.ts den første dagen. */
+    fart = 1;
     /** Er du under et tak i et hus som noen har bygd? */
     iHus = false;
     private inne = 0;
@@ -338,7 +340,7 @@ export class Himmel {
         return l;
     }
     oppdater(dt: number, mal: T.Vector3) {
-        this.klokke = (this.klokke + (dt * 24) / DOGN) % 24;
+        this.klokke = (this.klokke + (dt * 24 * this.fart) / DOGN) % 24;
         const k = this.klokke;
         let i = 0;
         while (STEMNING[i + 1].t < k) i++;

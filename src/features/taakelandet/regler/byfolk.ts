@@ -16,7 +16,8 @@ export type Skilt =
     | 'gryte'
     | 'rull'
     | 'kjole'
-    | 'hest';
+    | 'hest'
+    | 'skjold';
 export type Bysted = {
     id: string;
     /** Rollen i scene/roller.ts. Den er også id-en på navnelappen. */
@@ -45,6 +46,7 @@ export const BYSTEDER = [
     { id: 'tomt', rolle: 'tomt', navn: 'Tomtekontoret', skilt: 'hus', farge: '#3d6e4a', hvem: 'Torkel', gjor: 'Selger tomter' },
     { id: 'skyss', rolle: 'kusk', navn: 'Skyssen', skilt: 'hjul', farge: '#6f4a2c', hvem: 'Jens', gjor: 'Kjører deg langt' },
     { id: 'stall', rolle: 'stall', navn: 'Stallen', skilt: 'hest', farge: '#7a5a2a', hvem: 'Ragna', gjor: 'Kan alt om dyr' },
+    { id: 'vakt', rolle: 'vaktsjef', navn: 'Øvingsplassen', skilt: 'skjold', farge: '#33518f', hvem: 'Sigrun', gjor: 'Vaktsjef' },
 ] as const satisfies readonly Bysted[];
 export type Bystedid = (typeof BYSTEDER)[number]['id'];
 export const bysted = (id: string): Bysted | undefined => BYSTEDER.find((q) => q.id === id);
@@ -85,6 +87,7 @@ export const YRKE: Record<string, string> = {
     snekker: 'Snekker',
     kokk: 'Kokk',
     utroper: 'Utroper',
+    vaktsjef: 'Vaktsjef',
 };
 
 /* ---------- alle de andre ---------- */

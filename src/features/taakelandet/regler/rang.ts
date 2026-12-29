@@ -7,10 +7,10 @@ export type Rang = { navn: string; prover: number };
 export const RANGER: Rang[] = [
     { navn: 'Nykommer', prover: 0 },
     { navn: 'Lærling', prover: 1 },
-    { navn: 'Svenn', prover: 3 },
-    { navn: 'Fagsvenn', prover: 8 },
-    { navn: 'Mester', prover: 16 },
-    { navn: 'Stormester', prover: 30 },
+    { navn: 'Svenn', prover: 6 },
+    { navn: 'Fagsvenn', prover: 15 },
+    { navn: 'Mester', prover: 28 },
+    { navn: 'Stormester', prover: 45 },
 ];
 /** Tallet på rangen, 0-5. Det er det tallet de andre får vite. */
 export const rangen = (s: Pick<Spiller, 'gjort'>) =>

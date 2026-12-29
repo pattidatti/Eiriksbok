@@ -19,6 +19,7 @@ export type Rolle =
     | 'snekker'
     | 'kokk'
     | 'utroper'
+    | 'vaktsjef'
     | 'kaptein'
     | 'stall'
     | 'falk';
@@ -34,6 +35,7 @@ type Beskrivelse = Utseende & {
 };
 type V3 = [number, number, number];
 
+const TAU = Math.PI * 2;
 const LAER = '#7a5136',
     LAER2 = '#5c3b28',
     GULL = '#f2c04e',
@@ -1186,7 +1188,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         bukse: '#6a5644',
         hud: '#ecb98f',
         haar: '#d6752f',
-        hode: 'skjegg',
+        hode: 'fletter',
         stor: 1.12,
         pose: {
             hs: -0.95,
@@ -2184,6 +2186,204 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
                         4
                     );
                 }
+            },
+        },
+    },
+    /** Sigrun, sjefen for vaktene ved vestporten. */
+    vaktsjef: {
+        kjole: '#2f4f8f',
+        bukse: '#4a4a5c',
+        hud: '#d8a078',
+        haar: '#e8dcc0',
+        hode: 'fletter',
+        stor: 0.98,
+        pose: {
+            hs: -0.3,
+            hr: -0.85,
+            hu: 0.05,
+            ha: -1.35,
+            vs: -0.25,
+            vr: 0.42,
+            vu: 0.2,
+            va: -1.35,
+            nikk: 0,
+        },
+        vink: 'nikk',
+        deler: {
+            hode: (b) => {
+                // Stålhjelm med gullkant, bøyle over toppen og en rød fjær.
+                dreid(
+                    b,
+                    [
+                        [0.345, 0.0],
+                        [0.352, 0.03],
+                        [0.335, 0.05],
+                        [0.325, 0.14],
+                        [0.25, 0.25],
+                        [0.12, 0.315],
+                        [0, 0.335],
+                    ],
+                    18,
+                    STAAL,
+                    0,
+                    0.36,
+                    -0.02,
+                    -0.16,
+                    0,
+                    0,
+                    [0.99, 1, 1.12]
+                );
+                ring(
+                    b,
+                    0.338,
+                    0.03,
+                    GULL,
+                    TAU,
+                    20,
+                    0,
+                    0.375,
+                    -0.02,
+                    Math.PI / 2 - 0.16,
+                    0,
+                    0,
+                    [0.99, 1.12, 1]
+                );
+                slange(
+                    b,
+                    [
+                        [0, 0.41, 0.36],
+                        [0, 0.58, 0.27],
+                        [0, 0.7, 0.02],
+                        [0, 0.6, -0.27],
+                        [0, 0.38, -0.38],
+                    ],
+                    0.024,
+                    0.024,
+                    GULL,
+                    12,
+                    6
+                );
+                fjaer(
+                    b,
+                    [
+                        [0.02, 0.68, -0.02],
+                        [0.04, 0.88, -0.1],
+                        [0.02, 0.95, -0.28],
+                        [0, 0.84, -0.46],
+                    ],
+                    0.075,
+                    ROD,
+                    '#f0885a'
+                );
+            },
+            bryst: (b) => {
+                // Vaktenes drakt: blått felt med byens tre på, over ringbrynje.
+                toy(
+                    b,
+                    12,
+                    7,
+                    (u, v) => paa((u - 0.5) * 1.5, bland(0.6, -0.08, v), 0.02),
+                    '#3a63ad'
+                );
+                for (const s of [-1, 1])
+                    slange(
+                        b,
+                        [0.6, 0.45, 0.3, 0.15, 0, -0.08].map((y) => paa(s * 0.75, y, 0.022)),
+                        0.012,
+                        0.012,
+                        GULL,
+                        9,
+                        5
+                    );
+                // Treet på torget, brodert i gull.
+                stang(b, paa(0, 0.28, 0.026), paa(0, 0.42, 0.026), 0.014, 0.012, GULL, 6);
+                for (const [x, y, r] of [
+                    [0, 0.49, 0.05],
+                    [-0.22, 0.455, 0.042],
+                    [0.22, 0.455, 0.042],
+                    [0, 0.435, 0.04],
+                ])
+                    ball(b, r, '#ffe7a0', ...paa(x, y, 0.02), 0, 0, 0, [1, 1, 0.4], 1);
+                // Skulderplater.
+                for (const s of [-1, 1]) {
+                    ball(b, 0.1, STAAL, s * 0.2, 0.605, 0, 0, 0, s * -0.4, [1.1, 0.62, 1.15], 2);
+                    ring(
+                        b,
+                        0.088,
+                        0.013,
+                        GULL,
+                        Math.PI * 2,
+                        14,
+                        s * 0.222,
+                        0.578,
+                        0,
+                        Math.PI / 2,
+                        s * 0.4,
+                        0
+                    );
+                }
+                ring(
+                    b,
+                    0.212,
+                    0.024,
+                    LAER2,
+                    Math.PI * 2,
+                    16,
+                    0,
+                    0.215,
+                    0,
+                    Math.PI / 2,
+                    0,
+                    0,
+                    [1, 0.82, 1.5]
+                );
+                b.fas(0.008).boks(0.075, 0.07, 0.02, GULL, 0, 0.215, 0.192);
+            },
+            hoyre: (b) => {
+                // Spydet, med støtten i bakken.
+                stang(b, [0.02, -0.95, 0.06], [0.0, 1.02, 0.03], 0.021, 0.018, TRE, 7);
+                lokk(b, 0.05, 0.26, STAAL, 0.0, 1.06, 0.03, 0, 0, 0, [1, 1, 0.35]);
+                ring(b, 0.026, 0.012, GULL, Math.PI * 2, 9, 0.0, 1.01, 0.03, Math.PI / 2);
+                // En liten vimpel.
+                toy(
+                    b,
+                    6,
+                    4,
+                    (u, v) => [
+                        0.02 + u * 0.24,
+                        0.96 - v * 0.15 * (1 - u * 0.75) - u * 0.03,
+                        0.03 + 0.02 * Math.sin(u * 7),
+                    ],
+                    (x) => (x > 0.17 ? GULL : ROD)
+                );
+            },
+            venstre: (b) => {
+                // Rundt skjold med bule.
+                dreid(
+                    b,
+                    [
+                        [0, 0.075],
+                        [0.05, 0.068],
+                        [0.07, 0.03],
+                        [0.2, 0.012],
+                        [0.225, 0.0],
+                        [0.225, -0.018],
+                        [0, -0.012],
+                    ],
+                    20,
+                    (x, y) =>
+                        Math.hypot(x, y) > 0.19 || Math.hypot(x, y) < 0.072
+                            ? GULL
+                            : Math.floor((Math.atan2(x, y) / 6.283) * 8 + 8) % 2
+                              ? '#3a63ad'
+                              : LIN,
+                    -0.02,
+                    0.02,
+                    0.1,
+                    Math.PI / 2,
+                    0,
+                    0
+                );
             },
         },
     },

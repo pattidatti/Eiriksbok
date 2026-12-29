@@ -150,7 +150,8 @@ export class Villmark {
         this.sitter = ro ? this.sitter + dt : 0;
         if (this.sitter < 2.5) return;
         this.sitter = 0;
-        this.forsteNatt();
+        // Er det ikke vei fram for noe så stort her, får du sove i fred.
+        if (!this.forsteNatt()) gjor(s.sp, 'storforbi');
     }
     steg(dt: number) {
         this.deStore(dt);

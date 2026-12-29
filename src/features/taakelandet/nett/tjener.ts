@@ -42,6 +42,8 @@ import {
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { nyeProver } from '../regler/prover';
+import { rangen } from '../regler/rang';
 import { rensPaa } from '../regler/skatter';
 import { lovligUtseende } from '../regler/utseende';
 import {
@@ -781,11 +783,22 @@ export class Tjener {
             naa = this.klokke(),
             sek = klem((naa - j.l.sist) / 1000, 1, 4 * 3600);
         if (!ny || ny.v !== 1 || !gyldig(ny)) return;
-        const tak = for_.penger + 120 + sek * 8;
+        // En prøve gir mye på en gang, men bare én gang.
+        const nye = nyeProver(for_, ny),
+            faar = (f: string) =>
+                nye.reduce(
+                    (a, p) => a + p.lonn.xp.reduce((m, [q, n]) => m + (q === f ? n : 0), 0),
+                    0
+                ),
+            tak = for_.penger + 120 + sek * 8 + nye.reduce((a, p) => a + p.lonn.mynter, 0);
         ny.penger = klem(Math.round(ny.penger), 0, tak);
         for (const k in for_.xp) {
             const f = k as keyof Spiller['xp'];
-            ny.xp[f] = klem(Math.round(ny.xp[f] ?? 0), for_.xp[f], for_.xp[f] + 700 + sek * 20);
+            ny.xp[f] = klem(
+                Math.round(ny.xp[f] ?? 0),
+                for_.xp[f],
+                for_.xp[f] + 700 + sek * 20 + faar(f)
+            );
         }
         ny.navn = for_.navn;
         // Eleven kan ha kledd seg om i speilet. Alt annet enn lovlige valg blir som før.
@@ -799,6 +812,7 @@ export class Tjener {
         if (
             ny.utseende !== for_.utseende ||
             ny.paa !== for_.paa ||
+            rangen(ny) !== rangen(for_) ||
             JSON.stringify(ny.utstyr) !== JSON.stringify(for_.utstyr)
         )
             for (const o of this.inne.values()) o.ser.delete(j.id);
@@ -1420,14 +1434,15 @@ export class Tjener {
                 if (ser && j.ser.get(o.id) !== maske) {
                     j.ser.set(o.id, maske);
                     // I Tåkelandet har alle maske, og bare de du går sammen med, ser hvem du er.
-                    const paa = maske ? 0 : (o.l.s.paa ?? 0);
+                    const paa = maske ? 0 : (o.l.s.paa ?? 0),
+                        rang = maske ? 0 : rangen(o.l.s);
                     j.ko.push([
                         'hvem',
                         o.id,
                         maske ? '' : o.l.s.navn,
                         o.l.s.utseende,
                         o.l.s.utstyr,
-                        ...(paa ? ([paa] as const) : ([] as const)),
+                        ...(rang ? ([paa, rang] as const) : paa ? ([paa] as const) : ([] as const)),
                     ]);
                 } else if (!ser && j.ser.delete(o.id)) j.ko.push(['borte', o.id]);
                 if (ser) {
