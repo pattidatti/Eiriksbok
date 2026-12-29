@@ -20,7 +20,6 @@ import {
     gulvI,
     hvilerom,
     kolliderI,
-    lagHule,
     nedgang,
     romVed,
     seerI,
@@ -94,6 +93,7 @@ import { Byliv } from './scene/byliv';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
+import { Forhaand, prove, pust } from './scene/forhaand';
 import { Folk, drei, elevUtseende, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
 import { BILDEVALG, Grafikk, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
 import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
@@ -105,7 +105,9 @@ import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulene, SUPPE } from './hulene';
-import { Hulescene } from './scene/hule';
+import { huleprover, type Hulescene } from './scene/hule';
+import { Forberedelser } from './forbered';
+import { dyrestoff } from './scene/dyremodeller';
 import { Skattene } from './scene/skatter';
 import { Klynge } from './scene/klynge';
 import { Blikk, ruver } from './scene/blikk';
@@ -191,7 +193,7 @@ export class Spill {
     readonly hulene = new Hulene(this);
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
-    private munner: Hulemunner;
+    readonly munner: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
     /** Alt du kan stå på eller støte borti utenom bakken: gulv, trapper, tak, heller og tårn. */
@@ -273,6 +275,8 @@ export class Spill {
             antialias: niva_ === 1,
             powerPreference: 'high-performance',
         }));
+        // Å spørre skjermkortet om hvert program ble riktig, stopper alt til svaret er her.
+        g.debug.checkShaderErrors = import.meta.env.DEV;
         g.shadowMap.enabled = true;
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;
@@ -377,20 +381,32 @@ export class Spill {
             window.removeEventListener('keydown', lydstart);
         });
         this.passe();
-        this.varm();
         this.tavle.sett({ klar: true });
     }
-    /** Bygger landet rundt eleven før første bilde. */
+    /** Bygger landet rundt eleven med en gang. Til når du flyttes langt, og må ha det under føttene. */
     varm() {
-        const { x, z } = this.jeg;
-        for (let i = 0; i < 40; i++) if (!this.terreng.oppdater(x, z, 60, 1.6)) break;
-        this.natur.oppdater(x, z, 120);
-        if (this.samfunn) {
-            if (this.samfunn.steder.oppdater(x, z, this.samfunn.w))
-                this.hoyder.sett('sted', this.samfunn.steder.former);
-            this.samfunn.visTeiger();
-            this.nyeVegger();
+        for (const _ of this.landet({ ms: 60 }));
+    }
+    /** Landet rundt eleven i biter på rundt `del.ms`, så siden kan svare imellom. */
+    private *landet(del: { ms: number }) {
+        const { x, z } = this.jeg,
+            [mx, mz] = this.midten();
+        for (let i = 0; i < 400; i++) {
+            if (!this.terreng.oppdater(mx, mz, del.ms, 1.6)) break;
+            yield;
         }
+        this.natur.oppdater(x, z, del.ms * 2);
+        yield;
+        if (this.samfunn.steder.oppdater(x, z, this.samfunn.w))
+            this.hoyder.sett('sted', this.samfunn.steder.former);
+        this.samfunn.visTeiger();
+        this.nyeVegger();
+    }
+    /** Der bakken må være finest. På vei inn over landet er det mellom kameraet og der det lander. */
+    private midten(): [number, number] {
+        const c = this.kamera.c.position,
+            j = this.jeg;
+        return this.kamera.flyr ? [(c.x + j.x) / 2, (c.z + j.z) / 2] : [c.x, c.z];
     }
     /* ---------- verden akkurat nå, ute eller i hula ---------- */
     gulv = (x: number, z: number) => (this.hule ? gulvI(this.hule.h, x, z) : gulv(x, z));
@@ -538,10 +554,15 @@ export class Spill {
         }
     }
     /* ---------- skjerm og løkke ---------- */
+    /** Størrelsen på bildet. Å spørre sida om den i hvert bilde får den til å regne ut alt på nytt. */
+    private bredde = 1;
+    private hoyden = 1;
     passe() {
         const el = this.tegner.domElement,
             b = el.clientWidth || innerWidth,
             h = el.clientHeight || innerHeight;
+        this.bredde = b;
+        this.hoyden = h;
         this.tegner.setPixelRatio(this.skala);
         this.tegner.setSize(b, h, false);
         this.grafikk.storrelse(el.width, el.height);
@@ -549,7 +570,66 @@ export class Spill {
         this.kamera.vid = klem(56 * Math.pow(1.15 / (b / h), 0.32), 54, 78);
         this.kamera.c.updateProjectionMatrix();
     }
-    start() {
+    private erKlar!: () => void;
+    /** Løses når verden kan tegnes, og eleven kan gå inn i boka. */
+    readonly klar = new Promise<void>((ja) => (this.erKlar = ja));
+    /**
+     * Bygger landet og gjør skjermkortet klart mens boka alt er åpen. Resten av programmene lages mens eleven
+     * velger hår og klær.
+     */
+    async klargjor() {
+        const f = (this.forhaand = new Forhaand(
+            this.tegner,
+            this.scene,
+            this.kamera.c,
+            () => this.grafikk.maal
+        ));
+        this.rydd.push(() => f.dispose());
+        const del = { ms: 22 },
+            programmer = f.begynn();
+        for (const _ of this.landet(del)) {
+            const fra = performance.now();
+            programmer.next();
+            await pust();
+            if (this.slutt) return;
+            // Bruker nettleseren lang tid på å tegne siden, tar vi like lang tid til landet.
+            del.ms = klem(performance.now() - fra, 22, 90);
+        }
+        for (const _ of programmer) await pust();
+        if (this.slutt) return;
+        // Alt legges ut som til et vanlig bilde, så vi vet hva som synes.
+        this.grafikk.venter = true;
+        this.steg(0);
+        this.tegn(0);
+        await f.synlig();
+        if (this.slutt) return;
+        this.grafikk.venter = false;
+        this.start();
+        this.erKlar();
+        this.forbered.begynn();
+        await pust();
+        // Det som ikke finnes ennå, men snart kommer: hulene, dyrene, lyktene om natta og møblene.
+        await f.resten([
+            ...huleprover(),
+            prove(dyrestoff()),
+            prove(stoff({}, 'mobel')),
+            prove(stoff({ transparent: true, depthWrite: false })),
+        ]);
+    }
+    private forhaand: Forhaand | null = null;
+    readonly forbered = new Forberedelser(this);
+    /** Legger formene i skjermkortet før de skal synes, noen få i hvert bilde. */
+    lastOpp(rot: T.Object3D) {
+        this.forhaand?.lastOpp(rot);
+    }
+    /** Er noe som vil deg vondt, nærmere enn dette? */
+    fiendeNaer(d: number) {
+        const j = this.jeg;
+        return this.fiender.liste.some(
+            (k) => k.t !== 'dod' && Math.hypot(k.x - j.x, k.z - j.z) < d
+        );
+    }
+    private start() {
         this.sist = performance.now();
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
@@ -609,9 +689,6 @@ export class Spill {
         this.tavle.sett({ flyr: ny ? 'bok' : 'hjem' });
         // Boka ligger over verden til eleven går inn i bildet.
         this.styring.sperret = ny;
-        if (ny)
-            for (let i = 0; i < 40; i++)
-                if (!this.terreng.oppdater((34 + j.x) / 2, (128 + j.z) / 2, 60, 1.6)) break;
     }
     /** Hvor på skjermen landet skal ligge mens boka er åpen. Se `utsnitt` i kameraet. */
     bildeSted(x: number, y: number) {
@@ -1952,8 +2029,9 @@ export class Spill {
     gaaInn(rom = 1, sted: Smaahule | null = null, vaakner = false) {
         this.fiender.tom();
         this.gamleSekker();
-        const h = lagHule(sted ? huletall(sted, this.idag()) : this.huleFro());
-        const scene = new Hulescene(h, this.hoy),
+        const { h, scene } = this.forbered.hent(
+                sted ? huletall(sted, this.idag()) : this.huleFro()
+            ),
             tatt = this.tattFoer(h),
             tomt = this.tomme.get(h.fro) ?? new Map<number, number>();
         // Den som våkner ved bålet, er fortsatt på samme tur. Da kommer ingen tilbake imens.
@@ -2031,7 +2109,7 @@ export class Spill {
     }
     /** Hula ser lik ut hele dagen, og er ny i morgen. */
     huleFro = () => this.idag() % 9973;
-    private idag = () => Math.floor(Date.now() / 86400000);
+    readonly idag = () => Math.floor(Date.now() / 86400000);
     /** Åpningen til hula du er i. */
     get inngang(): { x: number; z: number; r: number } | null {
         return this.hule && (this.hule.h.sted ?? { ...DALGROTTA, r: 0 });
@@ -2671,16 +2749,19 @@ export class Spill {
     tegn(dt = 1 / 60) {
         const j = this.jeg,
             c = this.kamera.c.position,
-            // På vei inn over landet må bakken være fin både under kameraet og der det lander.
-            [x, z] = this.kamera.flyr ? [(c.x + j.x) / 2, (c.z + j.z) / 2] : [c.x, c.z];
+            [x, z] = this.midten();
+        let naturtid = 4;
         settSyn(this.kamera.c, !this.hule);
         if (this.tavle.s.flyr && !this.kamera.flyr) this.tavle.sett({ flyr: '' });
         if (!this.hule) {
+            const fra = performance.now();
             this.terreng.oppdater(x, z, 5, 1.6);
+            // Bakken og skogen deler på tida. Er det mye ny bakke, får skogen vente noen bilder.
+            naturtid = klem(6.5 - (performance.now() - fra), 0.8, 4);
             this.natur.voks(this.naa);
             this.by.steg(dt, this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
-            this.natur.oppdater(j.x, j.z, 4);
+            this.natur.oppdater(j.x, j.z, naturtid);
         } else this.hule.scene.steg(dt, j.x, j.z);
         this.folk.tom();
         this.folk.tegn(j);
@@ -2695,8 +2776,7 @@ export class Spill {
         if (!this.hule) this.villmark.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);
-        const el = this.tegner.domElement;
-        this.nett?.andre.tegn(this.folk, this.kamera.c, el.clientWidth, el.clientHeight);
+        this.nett?.andre.tegn(this.folk, this.kamera.c, this.bredde, this.hoyden);
         this.folk.ferdig();
         this.flokk.tom();
         for (const k of this.fiender.liste) this.flokk.tegn(k, this.fiender.syn.get(k.id)!);
@@ -2723,10 +2803,11 @@ export class Spill {
             this.kamera.c,
             j
         );
-        this.tall.oppdater(dt, this.kamera.c, el.clientWidth, el.clientHeight);
+        this.tall.oppdater(dt, this.kamera.c, this.bredde, this.hoyden);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
         Sil.alleVelg();
+        this.forhaand?.steg();
         this.kort.start();
         // Snakker eleven med noen, eller ser seg i speilet, blir resten av verden myk.
         const { vindu } = this.tavle.s;
@@ -2736,12 +2817,16 @@ export class Spill {
         );
         this.grafikk.tegn(dt);
         this.kort.stopp();
+        this.forbered.steg(dt);
     }
+    private slutt = false;
     dispose() {
+        this.slutt = true;
         cancelAnimationFrame(this.ramme);
         this.lagre?.();
         this.nett?.dispose();
         this.hule?.scene.dispose();
+        this.forbered.dispose();
         for (const f of this.rydd) f();
         this.styring.dispose();
         this.terreng.dispose();

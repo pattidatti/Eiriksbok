@@ -12,6 +12,7 @@ const fosstoff = () => {
         transparent: true,
         depthWrite: false,
         side: T.DoubleSide,
+        forceSinglePass: true,
     });
     m.onBeforeCompile = (s) => {
         kobleDis(s);

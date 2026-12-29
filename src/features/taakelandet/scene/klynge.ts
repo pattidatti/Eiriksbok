@@ -91,6 +91,8 @@ const form = (navn: string, lag: Lag, fin: boolean) => {
     }
     return g;
 };
+/** Lager en form på forhånd, så den ligger klar når landsbyen kommer til syne. */
+export const forberedForm = (navn: string, lag: Lag, fin: boolean) => void form(navn, lag, fin);
 export const glemFormer = () => {
     for (const g of ferdige.values()) g.dispose();
     ferdige.clear();

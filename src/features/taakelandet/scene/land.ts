@@ -764,7 +764,8 @@ export class Terreng {
         g.setAttribute('lop', new T.Float32BufferAttribute(lop, 3));
         g.setIndex(ix);
         const m = new T.Mesh(g, vannstoff(true));
-        (m.material as T.Material).side = T.DoubleSide;
+        // Vannet er flatt. Én omgang ser lik ut som to, og er ett program mindre.
+        Object.assign(m.material, { side: T.DoubleSide, forceSinglePass: true });
         m.frustumCulled = false;
         m.renderOrder = 1;
         return m;

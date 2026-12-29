@@ -18,7 +18,7 @@ import { Toystoff, blafrestoff } from './toystoff';
 import type { Sone, Vegg } from './by';
 import { benkild, Ildsted } from './ild';
 import * as mod2 from './modeller2';
-import { Klynge } from './klynge';
+import { Klynge, forberedForm } from './klynge';
 import { Myk } from './myk';
 import { MOBLER } from './mobler';
 import { Utkikk } from './utkikk';
@@ -587,6 +587,11 @@ export class Steder {
             h.g.removeFromParent();
         }
         this.reiser = null;
+    }
+    /** Lager husene på forhånd, først de grove som ses langveisfra, så de fine. */
+    *forbered() {
+        for (const fin of [false, true])
+            for (const navn in HUSENE) yield forberedForm(navn, HUSENE[navn], fin);
     }
     tegn(kam: T.Camera) {
         const naa = felles.tid.value,

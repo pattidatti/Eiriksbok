@@ -23,7 +23,9 @@ import {
     HOST,
     Mange,
     bladstoff,
+    egneFarger,
     felles,
+    hvitfarge,
     kobleDis,
     kobleGjennomlys,
     kvalitet,
@@ -398,7 +400,7 @@ class Fotograf {
                 hoy = Math.max(hoy, (p.getY(q) + e) * s);
                 ut = Math.max(ut, (Math.hypot(p.getX(q), p.getZ(q)) + e) * s + Math.abs(x));
             }
-            const m = new T.InstancedMesh(g, this.mat, 1);
+            const m = hvitfarge(new T.InstancedMesh(g, this.mat, 1));
             m.setMatrixAt(0, M.makeScale(s, s, s).setPosition(x, 0, 0));
             m.frustumCulled = false;
             scene.add(m);
@@ -1754,8 +1756,7 @@ export class Natur {
             mer = 1
         ) => {
             m.tom();
-            if (!m.m.instanceColor) m.m.setColorAt(0, new T.Color());
-            const c = m.m.instanceColor!.array as Float32Array;
+            const c = egneFarger(m.m);
             for (const { g, del, d, med: synlig } of liste) {
                 if (!synlig || !med(d < fint)) continue;
                 const fra = m.m.count;
@@ -1909,8 +1910,7 @@ export class Natur {
         velgSynlige(this.blomstliste);
         const b = this.blomstUte;
         b.tom();
-        if (!b.m.instanceColor) b.m.setColorAt(0, new T.Color());
-        const c = b.m.instanceColor!.array as Float32Array;
+        const c = egneFarger(b.m);
         for (const { r, med } of this.blomstliste) {
             if (!med) continue;
             const fra = b.m.count;

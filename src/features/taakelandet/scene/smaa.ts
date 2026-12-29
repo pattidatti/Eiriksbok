@@ -121,6 +121,7 @@ export class Smaatt {
                 depthWrite: false,
                 blending: T.AdditiveBlending,
                 side: T.DoubleSide,
+                forceSinglePass: true,
             });
         this.vind = new Mange(s.ute, g, 170, m, false);
     }
@@ -316,23 +317,27 @@ export class Smaatt {
             vegger,
         });
     }
+    private modell(slag: Smaaslag, geo: T.BufferGeometry) {
+        const celle = slag === 'reirstolpe' ? 0.2 : 0.11,
+            m = new Mange(this.s.ute, this.lett(geo, celle), 12, this.mat).faste();
+        this.modeller.set(slag, m);
+        return m;
+    }
+    /** Lager modellene på forhånd, én om gangen. */
+    *forbered() {
+        for (const slag of Object.keys(SMAARAD) as Smaaslag[]) {
+            const { geo } = smaamal(slag);
+            yield;
+            if (geo && !this.modeller.has(slag)) this.modell(slag, geo).m.visible = false;
+            yield;
+        }
+    }
     private fyll() {
         for (const m of this.modeller.values()) m.tom();
         for (const { f } of this.liste) {
             const geo = smaamal(f.slag).geo;
             if (!geo) continue;
-            let m = this.modeller.get(f.slag);
-            if (!m)
-                this.modeller.set(
-                    f.slag,
-                    (m = new Mange(
-                        this.s.ute,
-                        this.lett(geo, f.slag === 'reirstolpe' ? 0.2 : 0.11),
-                        12,
-                        this.mat
-                    ).faste())
-                );
-            m.legg(f.x, f.y, f.z, f.r);
+            (this.modeller.get(f.slag) ?? this.modell(f.slag, geo)).legg(f.x, f.y, f.z, f.r);
         }
         for (const m of this.modeller.values()) {
             m.ferdig();

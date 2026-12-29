@@ -182,6 +182,23 @@ export class Hulemunner {
             else if (m && d > 230) this.vekk(m);
         }
     }
+    /** Fjellet rundt hver åpning. Bygges én gang og deles ut hver gang du kommer tilbake. */
+    private berg = new Map<number, T.BufferGeometry>();
+    private nesa!: T.BufferGeometry;
+    private form(h: Smaahule) {
+        let g = this.berg.get(h.nr);
+        if (!g) {
+            GROV.paa = !!h.haug && !kvalitet.hoy;
+            g = h.haug ? haugkropp() : munn(h);
+            if (h.haug) this.nesa = haugnese();
+            GROV.paa = false;
+            this.berg.set(h.nr, g);
+        }
+        return g;
+    }
+    *forbered() {
+        for (const h of [...HULER].sort((a, b) => +!!b.haug - +!!a.haug)) yield this.form(h);
+    }
     private lag(h: Smaahule) {
         const o = new T.Group(),
             geo: T.BufferGeometry[] = [],
@@ -198,10 +215,8 @@ export class Hulemunner {
             },
             k = del.krystall(FARGE[h.sone].krystall, 5, 90 + h.nr);
         if (h.haug) {
-            GROV.paa = !kvalitet.hoy;
-            ny.kropp = legg(haugkropp(), 0, 0, 0, 0, 1);
-            ny.nese = legg(haugnese(), ...NESE, 0, 1.22);
-            GROV.paa = false;
+            ny.kropp = legg(this.form(h), 0, 0, 0, 0, 1);
+            ny.nese = legg(this.nesa, ...NESE, 0, 1.22);
             // Lys på hver side av munnen, så ingen leter etter veien inn.
             const p = del.fakkel();
             for (const q of [-1, 1]) {
@@ -219,7 +234,7 @@ export class Hulemunner {
                 );
             }
             this.s.hoyder.sett('haugen', haugformer(h.x, bakke(h.x, h.z), h.z, h.r));
-        } else legg(munn(h), 0, 0, 0, 0, 1);
+        } else legg(this.form(h), 0, 0, 0, 0, 1);
         // Det som vokser inne i hula, har funnet veien ut. Den som ser etter, ser det.
         if (!h.haug) {
             legg(k, 2.9, 0, 1.5, 0.6, 0.85);

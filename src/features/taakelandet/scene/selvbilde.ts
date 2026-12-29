@@ -5,7 +5,8 @@ import * as T from 'three';
 import { lesPaa, skattNr, type PaaSpor } from '../regler/skatter';
 import type { Utstyr } from '../regler/ting';
 import { vask } from '../drakt/penn';
-import { felles } from './bygg';
+import { felles, folkestoff } from './bygg';
+import { naarKlare, prove } from './forhaand';
 import { Folk, elevUtseende, nyFigur, pynt } from './figur';
 
 /** Figuren tegnes stor og langt unna, for ting tett på kameraet løses opp. */
@@ -28,6 +29,27 @@ const nyttRom = (): Rom => {
         folk: new Folk(s, false, true),
         maal: new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 4 }),
     };
+};
+let klarFor: T.WebGLRenderer | null = null,
+    lagesFor: T.WebGLRenderer | null = null;
+/** Lager programmene til bildet uten å stoppe siden. Svarer nei til de er klare. */
+const erKlar = (tegner: T.WebGLRenderer) => {
+    if (klarFor === tegner) return true;
+    if (lagesFor === tegner) return false;
+    lagesFor = tegner;
+    const { s, k, maal } = (rom ??= nyttRom()),
+        for_ = tegner.getRenderTarget(),
+        skygge = tegner.shadowMap.enabled,
+        prover = [prove(folkestoff()), prove(folkestoff({ side: T.DoubleSide }))];
+    s.add(...prover);
+    tegner.shadowMap.enabled = false;
+    tegner.setRenderTarget(maal);
+    tegner.compile(s, k);
+    s.remove(...prover);
+    void naarKlare(tegner).then(() => (klarFor = tegner));
+    tegner.setRenderTarget(for_);
+    tegner.shadowMap.enabled = skygge;
+    return false;
 };
 const tilSkjerm = (v: number) =>
     255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.min(1, v) ** (1 / 2.4) - 0.055);
@@ -127,6 +149,7 @@ export const selvbilde = (
         nokkel = [utseende, ...Object.values(utstyr), paa ?? 0, svever, bak, b, h].join(),
         spart = ferdige.get(nokkel);
     if (spart) return spart;
+    if (!erKlar(tegner)) return null;
     let bakken = 0,
         meter = 0;
     const { c, rute } = bildet(tegner, b, h, ({ k, folk }) => {

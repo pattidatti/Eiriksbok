@@ -38,12 +38,17 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                 window.setTimeout(() => settSpurt(n), 900);
             }, 350);
         },
+        [trykket, settTrykket] = useState(false),
         gaaInn = () => {
-            if (inn) return;
+            if (trykket) return;
+            settTrykket(true);
             if (navn !== sp.navn && !opptatt) s.byttNavn(navn);
             clearTimeout(venter.current);
-            s.begynn();
-            settInn(true);
+            // Er du raskere enn maskinen, åpner boka seg så snart landet er på plass.
+            void s.klar.then(() => {
+                s.begynn();
+                settInn(true);
+            });
         };
     useEffect(() => {
         const passe = () => settMaal([innerWidth, innerHeight]);
@@ -140,7 +145,7 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                     >
                         <Tegn n="terning" /> Overrask meg
                     </button>
-                    <button type="submit" className="hoved" ref={knapp}>
+                    <button type="submit" className="hoved" ref={knapp} aria-busy={trykket}>
                         Gå inn i boka
                     </button>
                 </footer>

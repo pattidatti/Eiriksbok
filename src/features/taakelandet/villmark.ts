@@ -48,7 +48,7 @@ export class Villmark {
     readonly veifolk: Veifolk;
     readonly ildfluer: Ildfluer;
     private morket: Morket;
-    private ting: Rekvisitter;
+    readonly ting: Rekvisitter;
     private s: Spill;
     /** Urkallen, som du ser fra Utkikken når du våkner der første gang. */
     private utsikt: Forbigang | null = null;

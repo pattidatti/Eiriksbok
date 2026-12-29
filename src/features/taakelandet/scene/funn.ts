@@ -390,7 +390,7 @@ export class Funnene {
     private gater = new Map<string, Gate>();
     private hoy: boolean;
     private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
-    private smaa: Smaatt;
+    readonly smaa: Smaatt;
     readonly dyr: Dyrene;
     private topper: Toppene;
     private stunder: Stunder;

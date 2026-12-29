@@ -398,8 +398,15 @@ export class Grafikk {
         g.autoClear = auto;
         g.setRenderTarget(hoved);
     }
+    /** Bildet verden tegnes til. Null er rett på skjermen. */
+    get maal() {
+        return this.rik ? this.hoved : null;
+    }
+    /** Sant til skjermkortet er klart. Da legges alt på plass, men ingenting tegnes. */
+    venter = false;
     tegn(dt: number) {
         const g = this.tegner;
+        if (this.venter) return;
         if (!this.rik) return g.render(this.scene, this.c);
         this.oppdater(dt);
         this.kask!.neste();

@@ -129,7 +129,7 @@ export class Sil {
             n = (this.n = m.count);
         if (this.plass.length < n * 16) this.plass = new Float32Array(n * 16);
         this.plass.set((m.instanceMatrix.array as Float32Array).subarray(0, n * 16));
-        if (m.instanceColor) {
+        if (m.instanceColor?.itemSize === 3) {
             if (!this.farge || this.farge.length < n * 3) this.farge = new Float32Array(n * 3);
             this.farge.set((m.instanceColor.array as Float32Array).subarray(0, n * 3));
         }
@@ -140,7 +140,9 @@ export class Sil {
         this.sett = nr;
         const { m, plass: p, farge: f, fra2, til2, luft } = this,
             ut = m.instanceMatrix.array as Float32Array,
-            utf = m.instanceColor?.array as Float32Array | undefined,
+            // Fire tall per ting er bare hvitt. Da er det ingenting å flytte på.
+            c3 = m.instanceColor?.itemSize === 3 ? m.instanceColor : null,
+            utf = c3?.array as Float32Array | undefined,
             { center: c, radius } = m.geometry.boundingSphere!;
         let o = 0;
         for (let i = 0; i < this.n; i++) {
@@ -178,10 +180,10 @@ export class Sil {
         m.instanceMatrix.clearUpdateRanges();
         m.instanceMatrix.addUpdateRange(0, o * 16);
         m.instanceMatrix.needsUpdate = true;
-        if (m.instanceColor) {
-            m.instanceColor.clearUpdateRanges();
-            m.instanceColor.addUpdateRange(0, o * 3);
-            m.instanceColor.needsUpdate = true;
+        if (c3) {
+            c3.clearUpdateRanges();
+            c3.addUpdateRange(0, o * 3);
+            c3.needsUpdate = true;
         }
     }
     /** Kalles rett før bildet tegnes. */

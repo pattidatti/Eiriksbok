@@ -6,6 +6,7 @@ import { PORTEN, gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '.
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import * as ben from './benker';
 import { felles, kvalitet, stoff } from './bygg';
+import { prove } from './forhaand';
 import { GROV } from './former';
 import * as del from './huledeler';
 import { Flekker, Ildsted, stoytekstur } from './ild';
@@ -223,27 +224,28 @@ const bergstoff = (vegg: boolean) => {
 };
 
 /* ---------- lyset som faller ned ---------- */
-const straaler = (l: { x: number; y: number; z: number; r: number; f: T.Color }[]) => {
-    const g = new T.CylinderGeometry(0.62, 1, 1, 18, 1, true).translate(0, 0.5, 0),
-        m = new T.ShaderMaterial({
-            transparent: true,
-            depthWrite: false,
-            side: T.DoubleSide,
-            // Strålen lyser opp det mørke, men brenner ikke ut det som er lyst fra før.
-            blending: T.CustomBlending,
-            blendSrc: T.OneMinusDstColorFactor,
-            blendDst: T.OneFactor,
-            uniforms: { tidU: felles.tid },
-            vertexShader: `varying vec3 vN; varying vec3 vS; varying vec2 vU; varying float vHo; varying vec3 vF;
+const straalestoff = () =>
+    new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        // Strålen lyser opp det mørke, men brenner ikke ut det som er lyst fra før.
+        blending: T.CustomBlending,
+        blendSrc: T.OneMinusDstColorFactor,
+        blendDst: T.OneFactor,
+        uniforms: { tidU: felles.tid },
+        vertexShader: `varying vec3 vN; varying vec3 vS; varying vec2 vU; varying float vHo; varying vec3 vF;
  void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vU = position.xz; vHo = position.y; vF = instanceColor;
   vN = normalize(normalMatrix * mat3(instanceMatrix) * vec3(normal.x, 0., normal.z)); vec4 q = viewMatrix * p; vS = -q.xyz; gl_Position = projectionMatrix * q; }`,
-            fragmentShader: `varying vec3 vN; varying vec3 vS; varying vec2 vU; varying float vHo; varying vec3 vF; uniform float tidU;
+        fragmentShader: `varying vec3 vN; varying vec3 vS; varying vec2 vU; varying float vHo; varying vec3 vF; uniform float tidU;
  void main(){ float kant = abs(dot(normalize(vN), normalize(vS))); 
   float vi = atan(vU.x, vU.y); float stripe = .62 + .24 * sin(vi * 7. + tidU * .21) + .14 * sin(vi * 17. - tidU * .33);
   float a = pow(kant, 1.7) * stripe * smoothstep(0., .22, vHo) * smoothstep(1., .35, vHo) * .3 * smoothstep(1.5, 5., length(vS));
   gl_FragColor = vec4(vF * a, 1.); }`,
-        }),
-        o = new T.InstancedMesh(g, m, l.length),
+    });
+const straaler = (l: { x: number; y: number; z: number; r: number; f: T.Color }[]) => {
+    const g = new T.CylinderGeometry(0.62, 1, 1, 18, 1, true).translate(0, 0.5, 0),
+        o = new T.InstancedMesh(g, straalestoff(), l.length),
         M = new T.Matrix4();
     l.forEach((q, i) => {
         o.setMatrixAt(i, M.makeScale(q.r, 10, q.r).setPosition(q.x, q.y - 0.05, q.z));
@@ -253,6 +255,14 @@ const straaler = (l: { x: number; y: number; z: number; r: number; f: T.Color }[
     o.renderOrder = 6;
     return o;
 };
+
+/** Det bare hulene har. Lages mens boka er åpen, så den første hula ikke starter med et hakk. */
+export const huleprover = () => [
+    prove(bergstoff(false), false),
+    prove(bergstoff(true), false),
+    prove(stoff({}, 'vegg'), false),
+    prove(straalestoff()),
+];
 
 type Kantpunkt = {
     x: number;
@@ -296,8 +306,8 @@ export class Hulescene {
     private ting: Ting[] = [];
     private del: Record<string, T.InstancedMesh> = {};
     private lokk: { o: T.Mesh; t: number }[] = [];
-    private lys2: Myk;
-    private pytter: Flekker;
+    private lys2!: Myk;
+    private pytter!: Flekker;
     private drypp: { x: number; y: number; z: number; t: number; fall: number }[] = [];
     private pyttene: { x: number; y: number; z: number; s: number; r: number }[] = [];
     private h: Hule;
@@ -305,12 +315,25 @@ export class Hulescene {
     private sz = 1e9;
     /** Hvor langt unna pynten tegnes. Lenger borte er alt borte i mørket. */
     private langt: number;
+    /** Hula bygges bit for bit. Kall `ferdig` før den vises. */
+    readonly jobb: Generator<void>;
     constructor(h: Hule, hoy = true) {
         this.h = h;
         this.langt = hoy ? 46 : 30;
-        this.byggFjell();
+        this.jobb = this.bygg(hoy);
+    }
+    /** Gjør resten med en gang. Står eleven ved inngangen litt, er det meste gjort alt. */
+    ferdig() {
+        while (!this.jobb.next().done);
+        return this;
+    }
+    private *bygg(hoy: boolean): Generator<void> {
+        const h = this.h;
+        yield* this.byggFjell();
         this.pynt();
+        yield;
         this.langsVeggene();
+        yield;
         const antall: Record<string, number> = {};
         for (const t of this.ting) antall[t.slag] = (antall[t.slag] ?? 0) + 1;
         const former: Record<string, () => T.BufferGeometry> = {
@@ -332,10 +355,12 @@ export class Hulescene {
             k4: () => del.krystall(SONE[4].krystall, 6, 86),
             k5: () => del.krystall(SONE[5].krystall, 6, 87),
         };
-        GROV.paa = !hoy;
         for (const k in antall) {
+            GROV.paa = !hoy;
+            const g = former[k]();
+            GROV.paa = false;
             const o = new T.InstancedMesh(
-                former[k](),
+                g,
                 /blokk|soyle|stige|bjelker|rot|istapp|spiss|trone|vev|port|totem|k\d/.test(k)
                     ? this.skjermer
                     : this.mat,
@@ -348,9 +373,10 @@ export class Hulescene {
             o.receiveShadow = true;
             this.rot.add(o);
             this.del[k] = o;
+            yield;
         }
-        GROV.paa = false;
         this.skattene();
+        yield;
         this.lyset();
         this.snarveien();
         this.lys2 = new Myk(this.rot, 130, { lys: true, kant: 0 });
@@ -799,7 +825,7 @@ export class Hulescene {
         return (i: number, j: number) =>
             grov.has((Math.floor(j / GROVT) + 500) * 5000 + Math.floor(i / GROVT) + 500);
     }
-    private byggFjell() {
+    private *byggFjell(): Generator<void> {
         const h = this.h,
             biter = new Map<string, { gulv: Bygg3; vegg: Bygg3 }>(),
             bit = (x: number, z: number) => {
@@ -837,7 +863,8 @@ export class Hulescene {
         };
         // Grovt fjell der ingen går. Uten det så du rett ut i svart tomhet når kameraet snudde.
         const grovt = this.fjelletUtenfor(bit, C);
-        for (let j = 0; j < nz - 1; j++)
+        for (let j = 0; j < nz - 1; j++) {
+            yield;
             for (let i = 0; i < h.nx - 1; i++) {
                 const f = h.felt!,
                     k = j * h.nx + i,
@@ -945,6 +972,7 @@ export class Hulescene {
                     }
                 }
             }
+        }
         for (const b of biter.values())
             for (const [q, m] of [
                 [b.gulv, this.gulvmat],
@@ -954,6 +982,7 @@ export class Hulescene {
                 const o = new T.Mesh(q.geo(m === this.vegg), m);
                 o.receiveShadow = true;
                 this.rot.add(o);
+                yield;
             }
     }
     /** Fyller inn pynten som er nær nok til å ses. */
@@ -1087,8 +1116,8 @@ export class Hulescene {
         if (m) m.rotation.z = Math.sin(felles.tid.value * 60) * 0.12 * n;
     }
     dispose() {
-        this.lys2.dispose();
-        this.pytter.dispose();
+        this.lys2?.dispose();
+        this.pytter?.dispose();
         const sett = new Set<T.BufferGeometry | T.Material>([
             this.mat,
             this.vegg,

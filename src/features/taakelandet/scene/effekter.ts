@@ -4,8 +4,8 @@ import * as T from 'three';
 import { ARTER, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { rutetall } from '../regler/tall';
-import type { Krukke, Tingen } from '../regler/ting';
-import { Mange, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
+import { TING, type Krukke, type Tingen } from '../regler/ting';
+import { Mange, egneFarger, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
@@ -88,6 +88,15 @@ export class Effekter {
     private bak: Mange;
     private liv: Mange;
     private ting: Partial<Record<Tingen, Mange>> = {};
+    private tingmat = stoff();
+    private lagTing(t: Tingen) {
+        return (this.ting[t] = new Mange(this.rot, tingmodell(t), 30, this.tingmat));
+    }
+    /** Lager det som kan falle på bakken, på forhånd, én ting om gangen. */
+    *forbered() {
+        for (const t of Object.keys(TING) as Tingen[])
+            if (!this.ting[t]) yield void this.lagTing(t).ferdig();
+    }
     /** Døde monstre som alt har løst seg opp. */
     private borte = new Set<number>();
     private vifter: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
@@ -446,7 +455,7 @@ export class Effekter {
                 l.z += l.vz * dt;
                 l.y = Math.max(this.gulv(l.x, l.z) + 0.1, l.y + l.vy * dt);
             }
-            const m = (this.ting[l.t] ??= new Mange(this.rot, tingmodell(l.t), 30, stoff()));
+            const m = this.ting[l.t] ?? this.lagTing(l.t);
             for (let i = 0; i < Math.min(l.n, 3); i++)
                 m.legg(l.x + i * 0.12, l.y + i * 0.2, l.z, l.liv * 5 + i, 0.9);
             return true;
@@ -763,7 +772,7 @@ const strek = (
     if (m.m.count >= m.m.instanceMatrix.count) return;
     V.set(dx, 0, 0).applyQuaternion(BLIKK);
     m.m.setMatrixAt(m.m.count, M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b, 1, 1)));
-    m.m.setColorAt(m.m.count, c);
+    c.toArray(egneFarger(m.m), m.m.count * 3);
     m.m.count++;
 };
 const ROYK = [new T.Color('#8d8794'), new T.Color('#3d3645')],

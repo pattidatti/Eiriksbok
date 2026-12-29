@@ -333,6 +333,13 @@ export class Leirer {
             glo: true,
         });
     }
+    private lagModell(d: Leirdyr) {
+        return (this.modell[d] = new Mange(this.s.ute, leirmodell(d), 10, this.vegg).hvert());
+    }
+    /** Lager leirene på forhånd, én om gangen. */
+    *forbered() {
+        for (const d of LEIRDYR) if (!this.modell[d]) yield void this.lagModell(d).ferdig();
+    }
     tegn(dt: number) {
         const s = this.s,
             c = s.kamera.c.position,
@@ -344,12 +351,7 @@ export class Leirer {
         for (const l of this.naere.values()) {
             const d = Math.hypot(l.r.x - c.x, l.r.z - c.z);
             if (d > 250) continue;
-            const m = (this.modell[l.dyr] ??= new Mange(
-                    s.ute,
-                    leirmodell(l.dyr),
-                    10,
-                    this.vegg
-                ).hvert()),
+            const m = this.modell[l.dyr] ?? this.lagModell(l.dyr),
                 brenner = l.dyr === 'tusse' || l.dyr === 'troll';
             m.legg(l.r.x, l.y - 0.04, l.r.z, l.vend);
             if (brenner) {

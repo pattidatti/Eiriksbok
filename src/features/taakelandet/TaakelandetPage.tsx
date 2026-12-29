@@ -22,6 +22,7 @@ import { ANTALL_NAVN, folkenavn } from './regler/navn';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
 import { gjettBilde, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
+import { pust } from './scene/forhaand';
 import { ikoner } from './scene/ikoner';
 import { Forord } from './skjerm/forord';
 import { Start } from './skjerm/start';
@@ -91,6 +92,9 @@ export function TaakelandetPage() {
         overlegg = useRef<HTMLDivElement>(null),
         side = useRef<HTMLDivElement>(null);
     const [spill, settSpill] = useState<{ s: Spill; ikon: Record<string, string> } | null>(null),
+        /** Sida med trollet er bladd om, og verden er klar til å synes. */
+        [bla, settBla] = useState(false),
+        [klar, settKlar] = useState(false),
         [feil, settFeil] = useState(false);
     useEffect(() => {
         setHideHeader(true);
@@ -124,7 +128,6 @@ export function TaakelandetPage() {
             if (f.nett) {
                 s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
                 s.nett.begynn(f.nett.ko);
-                s.varm();
             }
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
             if (f.timer) s.samfunn.varBorte(f.timer / 8);
@@ -134,10 +137,18 @@ export function TaakelandetPage() {
                 lagreVerden(w, hvor);
             };
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
-            settSpill({ s, ikon: ikoner() });
-            skyndStoff();
             if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
-            s.start();
+            // Boka først. Landet bygges ferdig bak den, mens eleven velger navn og hår.
+            settSpill({ s, ikon: {} });
+            if (s.tavle.s.flyr === 'bok') settBla(true);
+            skyndStoff();
+            await pust();
+            await s.klargjor();
+            if (borte) return;
+            settKlar(true);
+            settBla(true);
+            const ikon = await ikoner();
+            if (!borte) settSpill({ s, ikon });
         };
         void begynn();
         window.addEventListener('pagehide', lagre);
@@ -152,6 +163,7 @@ export function TaakelandetPage() {
         <div className="taake" ref={side}>
             <i className="taake-stoffer" aria-hidden />
             <canvas ref={lerret} className="verden" />
+            <i className={`taake-slor ${klar ? 'borte' : ''}`} aria-hidden />
             <div ref={overlegg} className="taake-overlegg" />
             {spill && (
                 <>
@@ -160,7 +172,7 @@ export function TaakelandetPage() {
                     <Forord s={spill.s} />
                 </>
             )}
-            <Start ferdig={!!spill}>
+            <Start ferdig={bla}>
                 {feil && (
                     <p>
                         Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,

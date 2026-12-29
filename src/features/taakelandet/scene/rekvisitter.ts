@@ -844,9 +844,10 @@ export class Rekvisitter {
         rz = 0,
         farge?: T.Color
     ) {
-        let m = this.m.get(navn);
-        if (!m) {
-            const spor = SPOR.has(navn);
+        (this.m.get(navn) ?? this.lag(navn)).legg(x, y, z, r, s, rx, rz, farge);
+    }
+    private lag(navn: Rekvisitt) {
+        const spor = SPOR.has(navn),
             m = new Mange(
                 this.til,
                 rekvisittform(navn),
@@ -854,10 +855,13 @@ export class Rekvisitter {
                 spor ? this.spormat : this.mat,
                 !spor
             ).hvert();
-            if (spor) m.m.renderOrder = 2;
-            this.m.set(navn, m);
-        }
-        m.legg(x, y, z, r, s, rx, rz, farge);
+        if (spor) m.m.renderOrder = 2;
+        this.m.set(navn, m);
+        return m;
+    }
+    /** Lager alle på forhånd, én om gangen. */
+    *forbered() {
+        for (const n of REKVISITTER) if (!this.m.has(n)) yield void this.lag(n).ferdig();
     }
     ferdig() {
         for (const m of this.m.values()) m.ferdig();

@@ -83,6 +83,20 @@
     touch-action: none;
     outline: none;
 }
+/* Tåka i bildet i boka til landet bak den er bygd. Da letter den. */
+.taake-slor {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#a9bcd0, #dcd9d2 55%, #b9bfae);
+    transition:
+        opacity 0.9s,
+        visibility 0s 0.9s;
+    pointer-events: none;
+}
+.taake-slor.borte {
+    opacity: 0;
+    visibility: hidden;
+}
 .taake-overlegg,
 .taake-hud {
     position: absolute;

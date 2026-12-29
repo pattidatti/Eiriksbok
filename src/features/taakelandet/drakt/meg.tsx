@@ -21,7 +21,7 @@ export const Meg = ({ s, vis }: { s: Spill; vis?: PaaSpor }) => {
         const tegn = () => {
             if (borte) return;
             const t = selvbilde(s.tegner, { utseende, utstyr, paa }, b, h, vis);
-            if (!t) return void setTimeout(tegn, 200);
+            if (!t) return void setTimeout(tegn, 60);
             c.width = b;
             c.height = h;
             c.getContext('2d')!.drawImage(t, 0, 0);

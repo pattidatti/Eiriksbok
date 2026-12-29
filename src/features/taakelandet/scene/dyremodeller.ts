@@ -3,7 +3,7 @@
 
 import { synes } from './syn';
 import * as T from 'three';
-import { fro, stoff } from './bygg';
+import { egneFarger, fro, hvitfarge, stoff } from './bygg';
 import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 
 /** Hva en del svinger med: bein i takt, bein i motsatt takt, hode, venstre og høyre vinge, hale. */
@@ -1384,7 +1384,7 @@ export class Flokk {
         this.liv = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
         this.liv.setUsage(T.DynamicDrawUsage);
         g.setAttribute('liv', this.liv);
-        this.m = new T.InstancedMesh(g, mat, maks);
+        this.m = hvitfarge(new T.InstancedMesh(g, mat, maks));
         this.m.instanceMatrix.setUsage(T.DynamicDrawUsage);
         this.m.frustumCulled = false;
         this.m.castShadow = this.m.receiveShadow = skygge;
@@ -1411,12 +1411,12 @@ export class Flokk {
         );
         this.m.setMatrixAt(i, this.M);
         this.liv.setXYZW(i, ...liv);
-        if (farge) this.m.setColorAt(i, farge);
+        if (farge) farge.toArray(egneFarger(this.m), i * 3);
         this.m.count++;
     }
     ferdig() {
         this.m.instanceMatrix.needsUpdate = this.liv.needsUpdate = true;
-        if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+        if (this.m.instanceColor!.itemSize === 3) this.m.instanceColor!.needsUpdate = true;
         this.m.visible = this.m.count > 0;
     }
     dispose() {

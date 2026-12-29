@@ -380,6 +380,9 @@ const snitt = (avst: string, r: string, bukt: number) => `
 const SNITTKANT =
     '#include <color_fragment>\n diffuseColor.rgb *= mix(vec3(.4, .33, .4), vec3(1.), smoothstep(.02, .13, snittD));';
 
+/** Så nær linsa må noe være før det skjæres bort, i meter. */
+const VANLIG_NAERT = { value: 1.1 },
+    FOLK_NAERT = { value: 0.8 };
 type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
@@ -529,17 +532,16 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                     .replace('#include <color_fragment>', SNITTKANT);
         }
         // Helt inntil linsa: et rent snitt der også, så du aldri ser verden gjennom et såld.
-        if (slag === 'fast')
-            s.fragmentShader = s.fragmentShader
+        if (slag === 'fast') {
+            s.uniforms.naertU = m.userData.naert ?? VANLIG_NAERT;
+            s.fragmentShader = ('uniform float naertU;\n' + s.fragmentShader)
                 .replace(
                     '#include <clipping_planes_fragment>',
                     `#include <clipping_planes_fragment>
- #ifndef NAERT
- #define NAERT 1.1
- #endif
- ${snitt('length(vSyn)', 'NAERT', 0.25)}`
+ ${snitt('length(vSyn)', 'naertU', 0.25)}`
                 )
                 .replace('#include <color_fragment>', SNITTKANT);
+        }
         if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
         if (kvalitet.niva > 1) {
             if (levende || slag === 'gress') {
@@ -551,7 +553,9 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
     };
     if (slag === 'gress' || slag === 'smaa') rekkevidde(m, 46);
     m.userData.lov = slag === 'lov';
-    m.customProgramCacheKey = () => 'taake-' + slag + struktur;
+    // Årene og kornene finnes bare på Høy og Ultra. Ellers deler alle ett program, for hvert nytt
+    // program er et hakk på en svak maskin.
+    m.customProgramCacheKey = () => 'taake-' + slag + (kvalitet.niva > 1 ? struktur : '');
     return m;
 }
 /** Hvor langt unna gress og småvekster er krympet helt bort. Med `fra` vokser de først fram der. */
@@ -565,7 +569,7 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
 /** Folk skjæres først bort helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
 export const folkestoff = (o: T.MeshLambertMaterialParameters = {}, struktur = 0.35) => {
     const m = stoff(o, 'fast', struktur);
-    (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '.8' };
+    m.userData.naert = FOLK_NAERT;
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */
@@ -599,11 +603,31 @@ export const lovskygge = () => {
 /** Selvlysende eller gjennomsiktig ting uten lys på seg, men med samme dis. */
 export function rent(o: T.MeshBasicMaterialParameters = {}) {
     const m = new T.MeshBasicMaterial(o);
+    // Flate ting ser like ut om de tegnes i én omgang eller to. Én omgang er ett program og ett kall.
+    m.forceSinglePass = true;
     m.onBeforeCompile = kobleDis;
     m.customProgramCacheKey = () => 'taake-rent';
     return m;
 }
 
+/**
+ * Hvit farge til ting som ikke har sin egen. Uten den trenger de et eget program, ett til i skyggen, og
+ * hvert av dem er et hakk første gang det brukes.
+ */
+export const hvitfarge = (m: T.InstancedMesh) => {
+    const hvit = new Uint8Array(m.instanceMatrix.count * 4).fill(255);
+    m.instanceColor = new T.InstancedBufferAttribute(hvit, 4, true);
+    return m;
+};
+/** Fargene til hver ting, klare til å skrives i. Er alt hvitt, får tingene hver sin farge nå. */
+export const egneFarger = (m: T.InstancedMesh) => {
+    if (m.instanceColor?.itemSize !== 3) {
+        m.instanceColor = null;
+        m.setColorAt(0, HVITT);
+    }
+    return m.instanceColor!.array as Float32Array;
+};
+const HVITT = new T.Color(1, 1, 1);
 /** Mange like ting i ett tegnekall. Plassene settes på nytt hver gang noe endrer seg. */
 export class Mange {
     readonly m: T.InstancedMesh;
@@ -620,7 +644,7 @@ export class Mange {
         skygge = true
     ) {
         this.maks = maks;
-        this.m = new T.InstancedMesh(geo, mat, maks);
+        this.m = hvitfarge(new T.InstancedMesh(geo, mat, maks));
         this.m.instanceMatrix.setUsage(T.DynamicDrawUsage);
         this.m.castShadow = skygge;
         if (skygge && mat.userData.lov) this.m.customDepthMaterial = lovskygge();
@@ -657,7 +681,7 @@ export class Mange {
             this.m.count,
             M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
         );
-        if (farge) this.m.setColorAt(this.m.count, farge);
+        if (farge) farge.toArray(egneFarger(this.m), this.m.count * 3);
         this.m.count++;
     }
     /** Én ferdig utregnet plass fra ei liste: ting nummer `i`. */
@@ -684,7 +708,7 @@ export class Mange {
         this.m.instanceMatrix.clearUpdateRanges();
         this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);
         this.m.instanceMatrix.needsUpdate = true;
-        if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+        if (this.m.instanceColor!.itemSize === 3) this.m.instanceColor!.needsUpdate = true;
         this.sil?.husk();
     }
 }
