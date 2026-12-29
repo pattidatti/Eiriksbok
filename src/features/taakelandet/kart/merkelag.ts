@@ -183,11 +183,14 @@ export class Merkelag {
                 pri: 0.6,
                 fast: true,
             });
+        // Har stedet et navn fra før, er seglet nok. To tekster oppå hverandre kan ingen lese.
+        const der = maal && ut.find((q) => q.navn && Math.hypot(q.x - maal.x, q.z - maal.z) < 60);
+        if (der) der.pri = Math.min(der.pri, 0.9);
         if (maal)
             ut.push({
                 x: maal.x,
                 z: maal.z,
-                navn: opp!.tekst,
+                navn: der ? '' : opp!.tekst,
                 tegn: 'maal',
                 s: 0.74,
                 pri: 0.4,
@@ -245,10 +248,13 @@ export class Merkelag {
         g.save();
         g.globalAlpha = 0.85 * Math.max(0, Math.min(1, (13 - v.m) / 3));
         g.fillStyle = BLYANT;
-        g.translate(X(this.blankt.x), Y(this.blankt.z));
-        g.rotate(-0.05);
         g.font = `${smal ? 19 : 23}px ${SKRIFT}`;
-        g.fillText('Ingen har tegnet dette ennå', 0, 0);
+        const [bx, tomt] = [X(this.blankt.x), 'Ingen har tegnet dette ennå'],
+            // Til høyre står knappene. Setningen viker litt, så lenge den er på arket.
+            hoyst = b - 62 - g.measureText(tomt).width / 2;
+        g.translate(bx > hoyst && bx < b ? hoyst : bx, Y(this.blankt.z));
+        g.rotate(-0.05);
+        g.fillText(tomt, 0, 0);
         g.restore();
         /* stedene, de viktigste oppå */
         const alle = this.ting().sort((p, q) => q.pri - p.pri || p.z - q.z),

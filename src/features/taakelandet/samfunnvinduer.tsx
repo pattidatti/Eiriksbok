@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { hviletid, kosen, mangler } from './regler/kos';
 import { useSpill } from './brukspill';
+import { Oppdragsbilde } from './drakt/oppdragsbilde';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
 import { BYGG, SKJOTEPRIS, benkene, gaarForbi, type Hvem } from './regler/teig';
@@ -55,7 +56,7 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                                 har = o.ting ? S.harTilOppdrag(o.ting) : 0;
                             return (
                                 <li key={o.id} className={mitt ? 'mitt' : ''}>
-                                    {o.ting && <img src={ikon[o.ting]} alt="" />}
+                                    <Oppdragsbilde o={o} ikon={ikon} />
                                     <div>
                                         <strong>{o.tekst}</strong>
                                         <span>{o.om}</span>

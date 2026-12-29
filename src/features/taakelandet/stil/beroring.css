@@ -203,8 +203,16 @@
     .taake-liv canvas {
         width: 9em;
     }
+    /* Teksten står under bildet, for til høyre ligger knappene. */
+    .taake-maal {
+        flex-wrap: wrap;
+        width: calc(100vw - 2 * var(--v) - 1em);
+    }
     .taake-maal .tekst {
-        max-width: calc(100vw - 7em);
+        flex: 0 1 auto;
+        max-width: 100%;
+        margin: 0.8em 0 0;
+        padding-left: 0.4em;
     }
     .taake-kompass,
     .beroring .taake-kompass {

@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { useSpill, useVelg } from './brukspill';
+import { Ferdbilde } from './drakt/ferdbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
+import { LITT, belonninger } from './regler/evner';
 import { HULER } from './regler/huler';
 import { niva } from './regler/spiller';
 import {
@@ -24,7 +26,7 @@ import {
 } from './regler/ting';
 import { Pause } from './pause';
 import { Ramme } from './ramme';
-import { Plasser, Sekkvindu } from './sekkvindu';
+import { Oving, Plasser, Sekkvindu } from './sekkvindu';
 import {
     Kartvindu,
     Nabovindu,
@@ -136,6 +138,29 @@ const oppskriftene = ({ sp, bankVed }: Spill, benk: Benk) => {
                 : 1;
     return OPPSKRIFTER.filter((o) => o.benk === benk).sort((a, b) => plass(a) - plass(b));
 };
+/** Ferdighetene du øver på ved denne benken, og det neste du lærer. */
+const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
+    <ul className="taake-laerer">
+        {[...new Set(OPPSKRIFTER.filter((o) => o.benk === benk).map((o) => o.ferdighet))].map(
+            (f) => {
+                const n = niva(s.sp, f),
+                    neste = belonninger(f).find((q) => q.niva > n);
+                return (
+                    <li key={f}>
+                        <Ferdbilde f={f} n={n} />
+                        <div>
+                            <strong>
+                                {FERDIGHET[f]} <em>{n}</em>
+                            </strong>
+                            <Oving s={s} f={f} n={n} />
+                            <small>{neste ? `Nivå ${neste.niva}: ${neste.navn}` : LITT[f]}</small>
+                        </div>
+                    </li>
+                );
+            }
+        )}
+    </ul>
+);
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
     <Ramme
         s={s}
@@ -167,6 +192,7 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
             Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
             {s.bankVed?.some((p) => p) && ' Du kan også bruke det som ligger i banken.'}
         </p>
+        <Laerer s={s} benk={benk} />
     </Ramme>
 );
 const Bank = ({ s, ikon }: Felles) => {

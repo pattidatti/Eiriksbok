@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { urolig, useFramme, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
+import { Oppdragsbilde } from '../drakt/oppdragsbilde';
 import { maaletNaa } from '../maalene';
 import { maksLiv, teller } from '../regler/spiller';
+import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
 
 const klokka = (s: Spill) => {
@@ -93,66 +95,96 @@ export const Skilt = ({ s }: { s: Spill }) => {
     );
 };
 
-/** Oppdraget eller målet du har nå, og hvor langt du har kommet. */
-const saken = (s: Spill) => {
-    const o = s.samfunn.fulgt;
-    if (o)
-        return {
-            id: `o${o.o.id}`,
-            ikon: '',
-            tekst: o.o.tekst,
-            om:
-                o.o.slag === 'lever' && s.samfunn.framdrift() >= o.o.n
-                    ? 'Du har nok. Lever på oppslagstavla i byen.'
-                    : o.o.om,
-            lonn: o.o.lonn,
-            har: Math.min(o.o.n, s.samfunn.framdrift()),
-            av: o.o.n,
-        };
-    const m = maaletNaa(s);
-    return m
-        ? {
-              id: m.id,
-              ikon: m.ikon,
-              tekst: m.tekst,
-              om: '',
-              lonn: 0,
-              har: Math.min(m.n[1], teller(s.sp, m.n[0])),
-              av: m.n[1],
-          }
-        : null;
+type Sak = {
+    id: string;
+    o?: Oppdrag;
+    ikon: string;
+    tekst: string;
+    om: string;
+    lonn: number;
+    har: number;
+    av: number;
+};
+/** Alt du holder på med. Det pila viser vei til, står først. */
+const sakene = (s: Spill): Sak[] => {
+    const S = s.samfunn,
+        m = maaletNaa(s),
+        eventyret: Sak[] = m
+            ? [
+                  {
+                      id: m.id,
+                      ikon: m.ikon,
+                      tekst: m.tekst,
+                      om: '',
+                      lonn: 0,
+                      har: Math.min(m.n[1], teller(s.sp, m.n[0])),
+                      av: m.n[1],
+                  },
+              ]
+            : [],
+        oppdrag = S.mine.map((q): Sak => {
+            const har = Math.min(q.o.n, S.framdrift(q));
+            return {
+                id: `o${q.o.id}`,
+                o: q.o,
+                ikon: '',
+                tekst: q.o.tekst,
+                om:
+                    q.o.slag === 'lever' && har >= q.o.n
+                        ? 'Du har nok. Lever på oppslagstavla i byen.'
+                        : q.o.om,
+                lonn: q.o.lonn,
+                har,
+                av: q.o.n,
+            };
+        });
+    return S.fulgt ? [...oppdrag, ...eventyret] : [...eventyret, ...oppdrag];
 };
 const nokkel = (s: Spill) => {
-    const q = saken(s);
+    const [q] = sakene(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';
 };
+const resten = (s: Spill) =>
+    sakene(s)
+        .slice(1)
+        .map((q) => `${q.id} ${q.har}`)
+        .join();
 /** Så lenge står teksten før målet folder seg sammen til bare bildet. */
 const LESETID = 4000;
-/** Målet folder seg ut når det endrer seg, når du trykker, og når du holder musa over det. */
+/**
+ * Målet folder seg ut når det endrer seg, når du trykker, og når du holder musa over det. Har du flere
+ * oppdrag, er de prikker under bildet. Trykker du, ser du hva de er og kan velge et av dem.
+ */
 export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const naa = useVelg(s, nokkel),
-        [apen, settApen] = useState({ naa, ute: true }),
+        [apen, settApen] = useState({ naa, ute: true, alle: false }),
+        vindu = useVelg(s, (q) => !!q.tavle.s.vindu),
         over = useRef(false),
-        q = saken(s),
+        [q, ...flere] = sakene(s),
         ute = apen.ute || apen.naa !== naa,
-        settUte = (u: boolean) => settApen({ naa, ute: u });
+        alle = ute && !vindu && apen.alle && flere.length > 0,
+        settUte = (u: boolean) => settApen({ naa, ute: u, alle: u });
+    useVelg(s, resten);
     // Noe er nytt, så teksten kommer fram igjen.
-    if (apen.naa !== naa) settApen({ naa, ute: true });
+    if (apen.naa !== naa) settApen({ naa, ute: true, alle: false });
     useEffect(() => {
-        if (!ute) return;
+        // Bak et vindu ser du det ikke. Da venter teksten til du er ute igjen.
+        if (!ute || vindu) return;
         const lukk = () => {
             if (over.current) n = setTimeout(lukk, 800);
-            else settApen({ naa, ute: false });
+            else settApen({ naa, ute: false, alle: false });
         };
-        let n = setTimeout(lukk, LESETID);
+        let n = setTimeout(lukk, alle ? LESETID * 2 : LESETID);
         return () => clearTimeout(n);
-    }, [ute, naa]);
+    }, [ute, alle, naa, vindu]);
     if (!q) return null;
     const holder = (paa: boolean) => (e: React.PointerEvent) => {
-        if (e.pointerType !== 'mouse') return;
-        over.current = paa;
-        if (paa) settUte(true);
-    };
+            if (e.pointerType !== 'mouse') return;
+            over.current = paa;
+            if (paa) settUte(true);
+        },
+        bildet = (x: Sak) =>
+            x.o ? <Oppdragsbilde o={x.o} ikon={ikon} /> : <img src={ikon[x.ikon]} alt="" />;
     return (
         <section
             className={`taake-maal ${ute ? 'ute' : ''} ${q.lonn ? 'oppdrag' : ''}`}
@@ -166,15 +198,22 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                 aria-expanded={ute}
                 aria-label={q.tekst}
                 onClick={(e) => {
-                    settUte(!ute || over.current);
+                    settUte(!ute || over.current || (!alle && flere.length > 0));
                     e.currentTarget.blur();
                 }}
             >
-                {q.ikon ? <img src={ikon[q.ikon]} alt="" /> : <Tegn n="kart" />}
+                {bildet(q)}
                 {q.av > 1 && (
                     <b>
                         {q.har}/{q.av}
                     </b>
+                )}
+                {flere.length > 0 && !alle && (
+                    <span className="prikker">
+                        {flere.map((x) => (
+                            <i key={x.id} className={x.har >= x.av ? 'klar' : ''} />
+                        ))}
+                    </span>
                 )}
             </button>
             <div className="tekst" aria-hidden={!ute}>
@@ -186,6 +225,27 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                     </small>
                 )}
             </div>
+            {alle && (
+                <div className="flere">
+                    {flere.map((x) => (
+                        <button
+                            key={x.id}
+                            type="button"
+                            onClick={() =>
+                                x.o ? s.samfunn.taOppdrag(x.o) : s.samfunn.folgEventyret()
+                            }
+                        >
+                            {bildet(x)}
+                            <span>{x.tekst}</span>
+                            {x.av > 1 && (
+                                <b>
+                                    {x.har}/{x.av}
+                                </b>
+                            )}
+                        </button>
+                    ))}
+                </div>
+            )}
         </section>
     );
 };

@@ -71,7 +71,7 @@ const FERDIGHETER = Object.keys(FERDIGHET) as Ferdighet[];
 const framgangen = (xp: number, n: number) =>
     Math.max(0, Math.min(1, (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n))));
 
-const Oving = ({ s, f, n }: { s: Spill; f: Ferdighet; n: number }) => (
+export const Oving = ({ s, f, n }: { s: Spill; f: Ferdighet; n: number }) => (
     <i className="oving">
         <b style={{ transform: `scaleX(${framgangen(s.sp.xp[f], n)})` }} />
     </i>

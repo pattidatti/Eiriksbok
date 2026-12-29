@@ -14,6 +14,7 @@ const TEKSTENE = [
     '.taake-skilt.framme',
     '.taake-maal .rundel',
     '.taake-maal.ute .tekst',
+    '.taake-maal .flere',
     '.taake-kompass',
     '.taake-knapper',
     '.taake-folge > *',

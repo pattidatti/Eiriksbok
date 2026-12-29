@@ -74,6 +74,10 @@
 }
 /* Er det plass, ligger boka oppslått, med ryggen i midten. */
 @media (min-width: 901px) and (min-height: 481px) {
+    /* Tittelen skal ikke skrives over ryggen i boka. */
+    .fjes .taake-vindu.bred header h2 {
+        font-size: min(2.9em, 27em / var(--n));
+    }
     .taake-vindu.bred {
         background:
             linear-gradient(
@@ -123,8 +127,11 @@
     font-size: 1.06em;
     line-height: 1;
 }
-.taake-vindu h2.langt {
-    font-size: 2.2em;
+.taake-vindu h2 {
+    font-size: min(2.9em, 40em / var(--n));
+}
+.fjes .taake-vindu:not(.bred) h2 {
+    font-size: min(2.9em, 28em / var(--n));
 }
 .taake-vindu h3 {
     margin-bottom: 0.3em;
@@ -552,6 +559,57 @@ header .taake-faner {
     padding: 0.7em;
     color: var(--blekklys);
 }
+/* Nederst ved benken: det du øver på her. */
+.taake-laerer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6em 5em;
+    margin-top: auto;
+}
+.taake-laerer li {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    align-items: end;
+    gap: 1em;
+}
+.taake-laerer li:only-child {
+    grid-template-columns: 13em 1fr;
+}
+.taake-laerer:has(li:nth-child(3)) li {
+    grid-template-columns: 7.6em 1fr;
+}
+.taake-laerer li > div {
+    min-width: 0;
+    padding-bottom: 0.5em;
+}
+.taake-laerer strong {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.5em;
+    font-weight: 400;
+    line-height: 1.1;
+}
+.taake-laerer em {
+    color: var(--rod);
+    font-style: normal;
+}
+.taake-laerer small {
+    display: block;
+    margin-top: 0.35em;
+    color: var(--blekklys);
+    font-size: 1em;
+    line-height: 1.15;
+}
+/* Et oppdrag uten vare har et lite tegn i stedet. */
+.taake .taake-oppdrag li > .tegn {
+    flex: none;
+    width: 2.1em;
+    height: 2.1em;
+    margin: 0 0.45em;
+    color: var(--rod);
+}
 /* En pennestrek som fylles med rødt. */
 .taake-vindu .oving {
     position: relative;
@@ -802,6 +860,27 @@ header .taake-faner {
     }
 }
 @media (max-width: 520px) {
+    .taake-laerer {
+        grid-template-columns: 1fr;
+    }
+    .taake-laerer li,
+    .taake-laerer li:only-child {
+        grid-template-columns: 7.5em 1fr;
+    }
+    /* Navnet skal ha plass ved siden av to knapper. */
+    .taake-varer li {
+        gap: 0.5em;
+    }
+    .taake-varer li > button:not(.hoved),
+    .taake-oppskrifter li > button:not(.hoved) {
+        padding-inline: 0.45em;
+    }
+    .taake-oppskrifter li {
+        gap: 0.5em;
+    }
+    .taake-oppskrifter li > button.hoved {
+        padding-inline: 0.7em;
+    }
     .taake-to.sekken {
         grid-template-columns: 1fr;
     }
@@ -825,7 +904,7 @@ header .taake-faner {
         gap: 0.5em;
     }
     .taake-vindu h2 {
-        font-size: 2.5em;
+        font-size: min(2.5em, 26em / var(--n));
     }
     .taake-bak.fjes {
         --fjes: 10.5em;
@@ -836,11 +915,7 @@ header .taake-faner {
     }
     .fjes .taake-vindu header h2 {
         padding-right: 1.2em;
-        font-size: 2em;
-    }
-    .fjes .taake-vindu header h2.middels {
-        padding-right: 1.6em;
-        font-size: 1.6em;
+        font-size: min(2em, 19em / var(--n));
     }
 }
 /* Trollet får bare være med når det er plass til alt annet først. */
@@ -886,7 +961,7 @@ header .taake-faner {
         padding-bottom: 0;
     }
     .taake-vindu h2 {
-        font-size: 2em;
+        font-size: min(2em, 30em / var(--n));
     }
     .taake-innhold {
         padding: 0.4em 1.4em 0.8em;
@@ -927,7 +1002,8 @@ header .taake-faner {
     .fjes .taake-vindu header::after {
         display: none;
     }
-    .fjes .taake-vindu h2 {
+    .fjes .taake-vindu h2,
+    .fjes .taake-vindu:not(.bred) h2 {
         flex: none;
         padding: 0;
         font-size: 1.6em;

@@ -388,6 +388,13 @@ export class Samfunn {
         lyd('klikk');
         this.s.tavle.endret();
     }
+    /** Følg eventyret ditt igjen. Oppdragene har du fortsatt. */
+    folgEventyret() {
+        this.s.sp.gjort.ifred = 1;
+        this.merke = null;
+        lyd('klikk');
+        this.s.tavle.endret();
+    }
     /** Hvor langt du er kommet i oppdraget. Det du alt har i sekken, teller. */
     framdrift(a: Tatt | undefined = this.fulgt) {
         const { sp } = this.s;

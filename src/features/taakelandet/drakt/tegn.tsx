@@ -364,6 +364,35 @@ const TEGN = {
             <path d="M13.4 27V19.6H18.6V27" fill="none" strokeWidth="1.8" />
         </>
     ),
+    sverd: (
+        <>
+            <path d="M6.2 5.6L21.4 21.2M25.8 5.6L10.6 21.2" fill="none" strokeWidth="2.4" />
+            <path d="M17.8 24.4L24.6 17.8M14.2 24.4L7.4 17.8" fill="none" strokeWidth="2.1" />
+            <path d="M22 22L26 26.4M10 22L6 26.4" fill="none" strokeWidth="2.6" />
+        </>
+    ),
+    flagg: (
+        <>
+            <path d="M8.4 28.4V4" fill="none" strokeWidth="2.4" />
+            <path
+                d="M8.6 5C14 2.6 18 8.4 26 5.4L22.8 11L26.4 16.6C18.4 19.4 14 13.8 8.6 16.4Z"
+                fill="currentColor"
+                fillOpacity="0.22"
+                strokeWidth="2.1"
+            />
+        </>
+    ),
+    bok: (
+        <>
+            <path
+                d="M16 8.4C12.4 5.6 8 5.2 3.8 6.4V25C8 23.8 12.4 24.2 16 27C19.6 24.2 24 23.8 28.2 25V6.4C24 5.2 19.6 5.6 16 8.4Z"
+                fill="currentColor"
+                fillOpacity="0.18"
+                strokeWidth="2.1"
+            />
+            <path d="M16 8.6V26.6" fill="none" strokeWidth="1.8" />
+        </>
+    ),
     naal: (
         <>
             <path
