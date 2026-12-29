@@ -3,6 +3,7 @@
 
 import * as T from 'three';
 import { STED, VEI, bakke, linjene } from '../regler/kart';
+import type { Rolle } from './roller';
 import type { Flate } from '../regler/flater';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import type { Verden } from '../regler/verden';
@@ -157,6 +158,7 @@ export type Landsbyjobb = {
     x: number;
     z: number;
     r: number;
+    rolle?: Rolle;
 };
 type Plan = {
     ting: Plassering[];
@@ -343,10 +345,10 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
         const v = a + Math.PI;
         if (m === 'smie') {
             const [e, f] = ved(x, z, v, 1.75, 1.5);
-            ut.folk.push({ slag: 'smed', x: e, z: f, r: v + Math.PI });
+            ut.folk.push({ slag: 'smed', rolle: 'smed', x: e, z: f, r: v + Math.PI });
         } else if (m === 'gryte') {
             const [e, f] = ved(x, z, v, -1.3, -0.5);
-            ut.folk.push({ slag: 'kokk', x: e, z: f, r: Math.atan2(x - e, z - f) });
+            ut.folk.push({ slag: 'kokk', rolle: 'kokk', x: e, z: f, r: Math.atan2(x - e, z - f) });
         }
     };
     const [bx, bz] = sett('baal', 0, 0, 0, undefined, 1.25);
@@ -407,6 +409,14 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
         const a = mellom(3),
             [x, z] = sett('vogn', a, 12, a + 1.2);
         ut.soner.push({ slag: 'skyss', x, z, r: 3.2 });
+        // Kusken står ved vogna og ser inn mot plassen.
+        ut.folk.push({
+            slag: 'prate',
+            x: x - Math.sin(a) * 1.9 + Math.cos(a) * 0.9,
+            z: z - Math.cos(a) * 1.9 - Math.sin(a) * 0.9,
+            r: a + Math.PI,
+            rolle: 'kusk',
+        });
     }
     if (hus >= 3) {
         sett('bronn', fa - 0.75, 7.4, fa);

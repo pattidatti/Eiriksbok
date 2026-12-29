@@ -13,6 +13,7 @@ import { HUSENE, INFO, K } from './hus';
 import { Ildsted } from './ild';
 import { blomsterbusk, bykrone, fjernKroner, settEfoy, settKroner } from './kroner';
 import { Klynge, type Plass } from './klynge';
+import type { Rolle } from './roller';
 import * as mod from './modeller';
 import { Myk } from './myk';
 import { Toystoff, blafrestoff } from './toystoff';
@@ -104,7 +105,15 @@ export class By {
     /** Steder som er litt vanskelige å komme til. Fine til å gjemme noe. */
     readonly gjemmer: { x: number; y: number; z: number; r: number }[] = [];
     /** Der folk jobber: hvem som står hvor, og hva de gjør. */
-    readonly arbeid: { slag: string; x: number; z: number; r: number }[] = [];
+    readonly arbeid: {
+        slag: string;
+        x: number;
+        z: number;
+        r: number;
+        /** Hvor høyt gulvet er, over bakken i byen. */
+        y?: number;
+        rolle?: Rolle;
+    }[] = [];
     /** Der hønene går, og der kattene sitter. */
     readonly honsegard: [number, number][] = [];
     readonly katteplasser: P3[] = [];
@@ -312,7 +321,13 @@ export class By {
             flate(dx, dz, 3.5, 1, a + Math.PI, 0.96);
             flate(x, z, 3.7, 2.9, a + Math.PI, 2.62);
             const [sx, sz] = paa(a, d + 0.75);
-            this.arbeid.push({ slag: 'selge', x: sx, z: sz, r: a + Math.PI });
+            this.arbeid.push({
+                slag: 'selge',
+                x: sx,
+                z: sz,
+                r: a + Math.PI,
+                rolle: m === 'brod' ? 'marked' : undefined,
+            });
         }
         const [mx, mz] = paa(0.95, 12.6);
         this.soner.push({ slag: 'marked', x: mx, z: mz, r: 5 });
@@ -320,6 +335,10 @@ export class By {
         sett('tavle', tx, tz, -0.62 + Math.PI);
         vegg(tx, tz, 3.2, 0.4, -0.62 + Math.PI, 3.1);
         this.soner.push({ slag: 'tavle', x: tx * 0.84, z: tz * 0.84, r: 2.6 });
+        {
+            const [x, z] = ut(tx, tz, -0.62 + Math.PI, 2.25, 0.5);
+            this.arbeid.push({ slag: 'staa', x, z, r: -0.62 + Math.PI, rolle: 'utroper' });
+        }
 
         /* ---------- de store husene rundt torget ---------- */
         const stort = (
@@ -327,17 +346,21 @@ export class By {
             a: number,
             d: number,
             slag: 'bank' | 'tomt' | 'kartrom' | 'vertshus',
-            foran: number
+            foran: number,
+            rolle: Rolle
         ) => {
             const [x, z] = paa(a, d);
             bygning(navn, x, z, a + Math.PI);
             const [sx, sz] = paa(a, d - foran);
             this.soner.push({ slag, x: sx, z: sz, r: 2.6 });
+            // Den som jobber her, står ved døra.
+            const [px, pz] = ut(sx, sz, a + Math.PI, 1.75, -0.55);
+            this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, rolle });
         };
-        stort('vertshus', 2.45, 25.5, 'vertshus', 5.4);
-        stort('bank', -2.35, 25, 'bank', 5.2);
-        stort('kartrom', -1.2, 24.5, 'kartrom', 4.6);
-        stort('tomtekontor', 0.4, 24, 'tomt', 4.4);
+        stort('vertshus', 2.45, 25.5, 'vertshus', 5.4, 'vert');
+        stort('bank', -2.35, 25, 'bank', 5.2, 'bank');
+        stort('kartrom', -1.2, 24.5, 'kartrom', 4.6, 'kart');
+        stort('tomtekontor', 0.4, 24, 'tomt', 4.4, 'tomt');
         for (const [dx, dz] of [
             [-3.3, 5.1],
             [3.9, 5.5],
@@ -396,7 +419,14 @@ export class By {
         iVerk('smie', -0.2, -1.2, 1.8, 1.4, 2, 'smie');
         iVerk('benk', 3.4, -1.4, 2.2, 1, 1.1, 'arbeidsbenk');
         const [sx, sz] = ut(vx, vz, vr, 1.55, 0.6);
-        this.arbeid.push({ slag: 'smed', x: sx, z: sz, r: vr + Math.PI });
+        this.arbeid.push({ slag: 'smed', x: sx, z: sz, r: vr + Math.PI, y: 0.17, rolle: 'smed' });
+        for (const [rolle, dx, dz] of [
+            ['krukkemaker', -1.85, 0.1],
+            ['snekker', 4.95, -0.3],
+        ] as [Rolle, number, number][]) {
+            const [x, z] = ut(vx, vz, vr, dx, dz);
+            this.arbeid.push({ slag: 'staa', x, z, r: vr, y: 0.17, rolle });
+        }
         const [bx0, bz0] = ut(vx, vz, vr, 0, -2.85);
         vegg(bx0, bz0, 11, 0.3, vr, 2.4);
         const [gx, gz] = paa(3.0, 14);
@@ -405,7 +435,7 @@ export class By {
         this.soner.push({ slag: 'benk', benk: 'gryte', x: gx * 0.86, z: gz * 0.86, r: 2.3 });
         this.baal.push(new Ildsted(gx, H + 0.5, gz, 0.72, 0.38));
         const [kx, kz] = paa(3.0, 15.7);
-        this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI });
+        this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
 
         /* ---------- klokketårnet ---------- */
         {

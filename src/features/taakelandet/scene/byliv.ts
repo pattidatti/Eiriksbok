@@ -5,7 +5,8 @@ import * as T from 'three';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles, kvalitet, ny, stoff } from './bygg';
 import type { By } from './by';
-import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
+import { hentFolk } from '../hilsener';
+import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import { GROV, ball, dreid, slange, stang } from './former';
 
 type Jeg = { x: number; y: number; z: number; fart: number };
@@ -214,6 +215,8 @@ export class Byliv {
     private H: number;
     private duehjem: [number, number] = [5.5, 8.5];
     private naer = false;
+    /** Bildene til vinduene hentes når eleven nærmer seg byen. */
+    private hentet = false;
 
     constructor(til: T.Object3D, by: By, H: number) {
         const r = this.r,
@@ -237,23 +240,19 @@ export class Byliv {
             vinge: new Mange(til, vinge(), 36, this.mat, false),
         };
         for (const a of by.arbeid) {
-            const f = nyFigur(tilfeldigUtseende(r));
+            const f = a.rolle ? nyRolle(a.rolle) : nyFigur(tilfeldigUtseende(r));
             f.x = a.x;
             f.z = a.z;
-            f.y = H + (a.slag === 'smed' ? 0.17 : 0);
+            f.y = H + (a.y ?? 0);
             f.r = f.vilR = a.r;
             if (a.slag === 'smed') {
                 f.holder = 'hammer';
                 f.gjor = 'hamre';
-                f.hode = 'skjegg';
-                f.f.haar.set('#d6752f');
-                f.f.kjole.set('#7a4a33');
-                f.stor = 1.12;
             } else if (a.slag === 'sitte') f.gjor = 'sitte';
             else if (a.slag === 'feie') {
                 f.gjor = 'feie';
                 f.holder = 'kost';
-            } else f.f.kappe = null;
+            }
             this.folk.push({ f, slag: a.slag, r: a.r, x: a.x, z: a.z, t: r() * 5 });
         }
         for (let i = 0; i < 3; i++) {
@@ -293,6 +292,10 @@ export class Byliv {
     steg(dt: number, jeg: Jeg, klokke: number) {
         this.naer = Math.hypot(jeg.x, jeg.z) < 130;
         if (!this.naer) return;
+        if (!this.hentet) {
+            this.hentet = true;
+            hentFolk();
+        }
         const { H } = this,
             t = felles.tid.value,
             sent = klokke > 21.5 || klokke < 6;

@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { klem } from '../regler/tall';
 import { fro, ny, type Bygg } from './bygg';
-import { GROV, ball, dreid, kapsel, lokk, ring, slange, stang, toy } from './former';
+import { GLATT, GROV, ball, dreid, kapsel, lokk, ring, slange, stang, toy } from './former';
 
 const LAER = '#7a5136',
     LAER2 = '#5c3b28',
@@ -282,7 +282,11 @@ const vest2 = () => {
 /* ---------- hodet ---------- */
 const hode = () => {
     const b = ny(),
-        g = new T.SphereGeometry(0.262, GROV.paa ? 9 : 14, GROV.paa ? 7 : 10),
+        g = new T.SphereGeometry(
+            0.262,
+            GROV.paa ? 9 : GLATT.paa ? 40 : 14,
+            GROV.paa ? 7 : GLATT.paa ? 28 : 10
+        ),
         p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
         const u = p.getY(i) / 0.262,
@@ -312,7 +316,7 @@ const hode = () => {
     b.legg(g, '!#ffffff', 0, 0.27, 0);
     for (const s of [-1, 1]) {
         ball(b, 0.056, '!#f7e6e2', s * 0.252, 0.255, -0.015, 0, s * 0.35, 0, [0.5, 1, 0.75], 1);
-        ball(b, 0.062, '!#ffc4b2', s * 0.142, 0.19, 0.176, 0, s * 0.62, 0, [1.05, 0.66, 0.36], 2);
+        ball(b, 0.064, '!#ffcfbf', s * 0.142, 0.188, 0.172, 0, s * 0.62, 0, [1, 0.72, 0.34], 2);
     }
     ball(b, 0.034, '!#ffd2c2', 0, 0.226, 0.248, 0, 0, 0, [0.95, 0.85, 0.9], 2);
     // Smilet.
@@ -371,7 +375,7 @@ const oyne = () => {
     }
     return b;
 };
-const bryn = (b: Bygg, vipp = 0.12) => {
+const bryn = (b: Bygg, vipp = 0.165) => {
     for (const s of [-1, 1])
         ball(
             b,
@@ -391,7 +395,15 @@ const bryn = (b: Bygg, vipp = 0.12) => {
 /** Hetta av hår som all frisyrene bygger på. */
 const hette = (b: Bygg, ned = 1.6, vipp = -0.52) =>
     b.legg(
-        new T.SphereGeometry(0.284, GROV.paa ? 9 : 14, GROV.paa ? 5 : 7, 0, Math.PI * 2, 0, ned),
+        new T.SphereGeometry(
+            0.284,
+            GROV.paa ? 9 : GLATT.paa ? 28 : 14,
+            GROV.paa ? 5 : GLATT.paa ? 14 : 7,
+            0,
+            Math.PI * 2,
+            0,
+            ned
+        ),
         '!#ffffff',
         0,
         0.29,
@@ -471,7 +483,7 @@ const kort = () => {
     return b;
 };
 const skjegg = () => {
-    const b = bryn(ny(), 0.02);
+    const b = bryn(ny(), 0.15);
     hette(b);
     nakke(b);
     lugg(b, 6, 0.475, 0.07);
@@ -1283,6 +1295,11 @@ const SKYGGE: Partial<Record<Figurdel, number>> = {
     fjern: 0.25,
 };
 const ferdige: (Record<Figurdel, T.BufferGeometry> | undefined)[] = [];
+/** En ekstra glatt utgave av én del, til bildene i vinduene. */
+export const glattdel = (k: Figurdel) => {
+    fro(41);
+    return DELER[k]().geo(SKYGGE[k] ?? 0.12);
+};
 /** Alle delene, bygd én gang. Den grove utgaven har en tredel av trekantene. */
 export const figurdeler = (grov = false) => {
     const nr = grov ? 1 : 0;

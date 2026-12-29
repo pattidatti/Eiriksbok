@@ -325,6 +325,11 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
     <Ramme
         s={s}
         tittel={BENKNAVN[benk]}
+        hvem={
+            ({ arbeidsbenk: 'snekker', ovn: 'krukkemaker', smie: 'smed', gryte: 'kokk' } as const)[
+                benk
+            ]
+        }
         under={
             {
                 arbeidsbenk: 'Her fyller du krukker og syr klær.',
@@ -391,6 +396,7 @@ const Bank = ({ s, ikon }: Felles) => {
         <Ramme
             s={s}
             tittel="Banken"
+            hvem="bank"
             under="Det som ligger her, kan ingen ta. Trykk på en ting for å flytte den."
             bred
         >
@@ -449,6 +455,7 @@ const Marked = ({ s, ikon }: Felles) => {
         <Ramme
             s={s}
             tittel="Markedet"
+            hvem="marked"
             under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til byen.`}
             bred
         >
@@ -522,7 +529,7 @@ const Marked = ({ s, ikon }: Felles) => {
     );
 };
 const Vertshus = ({ s }: Felles) => (
-    <Ramme s={s} tittel="Vertshuset" under="Peisen brenner, og det lukter suppe.">
+    <Ramme s={s} tittel="Vertshuset" hvem="vert" under="Peisen brenner, og det lukter suppe.">
         <div className="taake-knapperad">
             <button
                 type="button"
