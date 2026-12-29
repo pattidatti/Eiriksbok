@@ -19,6 +19,13 @@ export const COMMANDER: PracticeItem = {
 
 export const BIG_GAMES: PracticeItem[] = [
     {
+        title: 'Tåkelandet',
+        text: 'Slåss mot troll, bygg ditt eget sted og møt andre elever i samme verden',
+        to: '/oving/taakelandet',
+        image: '/images/spill/taakelandet.webp',
+        badge: 'Under arbeid',
+    },
+    {
         title: 'Kureren',
         text: 'Lever hemmelige aviser under krigen uten å bli tatt',
         to: '/oving/kureren',
