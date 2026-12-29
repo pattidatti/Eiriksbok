@@ -19,7 +19,7 @@ import { IconButton, Picker } from './parts';
 import { switchView, toggleKeys } from './shortcuts';
 import { edit, redo, set, undo, useStudio } from './store';
 import { useScale } from './size';
-import { SizeButton } from './SizeButton';
+import { LookButton } from './LookPanel';
 import { CatchButton, LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
 function onResize(changed: () => void) {
@@ -159,7 +159,7 @@ export function TopBar({ project, onClose, onExport, onHelp }: TopBarProps) {
                     <Spline className={icon} />
                 </IconButton>
             )}
-            <SizeButton />
+            <LookButton />
             <IconButton label="Hjelp og snarveier (?)" onClick={onHelp}>
                 <CircleHelp className={icon} />
             </IconButton>

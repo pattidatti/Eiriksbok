@@ -1,6 +1,7 @@
 // Maler sjøkartet i bunnen av Hansaen: pergament, relieff, elver, skog, fjell, byer i det fjerne og pynt.
 // Alt her tegnes én gang når spillet starter eller vinduet endrer størrelse, så det kan være rikt uten
 // at spillet går tregere. Lyset kommer alltid fra øverst til venstre.
+import { nyttLerret } from './flate';
 import hansaNatur from './kart/hansa-natur.json';
 import hansaKart from './kart/hansa.json';
 
@@ -47,6 +48,8 @@ export interface Kartpynt {
     luft: number;
     /** Fjellene nord for denne streken har snø på toppen. */
     sno?: number;
+    /** Sør for den første streken vokser det oliventrær, og sør for den andre er det ørken. */
+    varmt?: [number, number];
     /** Stedene kompasslinjene går ut fra, i tillegg til kompasset. */
     linjer?: [number, number][];
 }
@@ -102,8 +105,8 @@ function regnFjell(x: number, y: number) {
 const FR = 12;
 const FX = -520;
 const FY = -520;
-const FB = 230;
-const FH = 170;
+let FB = 230;
+let FH = 170;
 let fjellnett: Float32Array | null = null;
 /** 0 på flat mark, 1 midt i den høyeste fjellkjeden. */
 function fjellhoyde(x: number, y: number) {
@@ -126,7 +129,7 @@ function fjellhoyde(x: number, y: number) {
 /** Tegner en form i lite format og svarer på om et punkt ligger inni den. */
 function maske(u: Utsnitt, mal: (g: C) => void) {
     const k = 0.5;
-    const l = document.createElement('canvas');
+    const l = nyttLerret();
     l.width = Math.ceil((u.x1 - u.x0) * k);
     l.height = Math.ceil((u.y1 - u.y0) * k);
     const g = l.getContext('2d', { willReadFrequently: true })!;
@@ -165,7 +168,7 @@ function flater(u: Utsnitt) {
             H[j * w + i] = fbm(x / 95, y / 95, 4) * 20 + m * rygg * 52;
         }
     const lag = () => {
-        const l = document.createElement('canvas');
+        const l = nyttLerret();
         l.width = w;
         l.height = h;
         const c = l.getContext('2d')!;
@@ -186,6 +189,11 @@ function flater(u: Utsnitt) {
             f = bland(f, [214, 178, 118], (0.4 - fukt) * 3);
             f = bland(f, [196, 160, 112], M[k] * 1.25);
             f = bland(f, [150, 152, 120], Math.max(0, (330 - y - K.sor) / 900));
+            if (K.varmt && y > K.varmt[0] - 200) {
+                const [v, o] = K.varmt;
+                f = bland(f, [232, 204, 138], Math.min(0.55, (y - v + 200) / 700));
+                f = bland(f, [240, 212, 150], Math.min(0.9, (y - o + (fukt - 0.5) * 260) / 120));
+            }
             const s = lys > 0 ? 1 + lys * 0.2 : 1 + lys * 0.42;
             land.d.data.set([f[0] * s, f[1] * s, f[2] * s, 255], k * 4);
             const n = fbm(x / 210 + 90, y / 130 + 3, 4);
@@ -291,6 +299,75 @@ function fjell(c: C, x: number, y: number, s: number, r: () => number, sno: bool
     c.moveTo(-8, 6);
     c.lineTo(-4, -5);
     strek(c, 0.8, 'rgba(56,34,15,.6)');
+    c.restore();
+}
+
+/** Trærne rundt Middelhavet: oliventre, sypress og palme. */
+export function sortre(
+    c: C,
+    x: number,
+    y: number,
+    s: number,
+    slag: 'oliven' | 'sypress' | 'palme',
+    r: () => number
+) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    c.beginPath();
+    c.ellipse(4, 1, 7, 2.4, 0.15, 0, 7);
+    c.fillStyle = 'rgba(50,34,10,.3)';
+    c.fill();
+    if (slag === 'sypress') {
+        c.beginPath();
+        c.moveTo(0, -24);
+        c.bezierCurveTo(5, -16, 5, -5, 2, 0);
+        c.lineTo(-2, 0);
+        c.bezierCurveTo(-5, -5, -5, -16, 0, -24);
+        c.closePath();
+        c.fillStyle = ['#5c7348', '#4f6a44', '#667a4a'][(r() * 3) | 0];
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(0, -24);
+        c.bezierCurveTo(5, -16, 5, -5, 2, 0);
+        c.lineTo(0.5, 0);
+        c.closePath();
+        c.fillStyle = 'rgba(24,34,16,.4)';
+        c.fill();
+    } else if (slag === 'palme') {
+        const b = (r() - 0.5) * 5;
+        c.beginPath();
+        c.moveTo(0, 1);
+        c.quadraticCurveTo(b * 0.2, -10, b, -19);
+        strek(c, 2.6);
+        strek(c, 1.3, '#a9824a');
+        for (let i = 0; i < 7; i++) {
+            const a = Math.PI * (1.05 + (i / 6) * 0.9);
+            const [ex, ey] = [b + Math.cos(a) * 11, -19 + Math.sin(a) * 5 + 6];
+            c.beginPath();
+            c.moveTo(b, -19);
+            c.quadraticCurveTo(b + Math.cos(a) * 7, -25 + Math.sin(a) * 4, ex, ey);
+            strek(c, 2.6, '#3e4a22');
+            strek(c, 1.5, i % 2 ? '#8aa04f' : '#758d45');
+        }
+    } else {
+        c.beginPath();
+        c.moveTo(-1, 1);
+        c.quadraticCurveTo(-2.5, -3, 0.5, -6);
+        strek(c, 2);
+        c.beginPath();
+        c.ellipse(-3.4, -8, 4.4, 3.4, 0, 0, 7);
+        c.ellipse(3.6, -8.5, 4.2, 3.2, 0, 0, 7);
+        c.ellipse(0, -11, 4.6, 3.4, 0, 0, 7);
+        strek(c, 1.7);
+        c.fillStyle = ['#a3a872', '#959f68', '#aeae7a'][(r() * 3) | 0];
+        c.fill();
+        c.beginPath();
+        c.ellipse(3.8, -7.4, 3.4, 2.4, 0, 0, 7);
+        c.fillStyle = 'rgba(48,50,24,.32)';
+        c.fill();
+    }
     c.restore();
 }
 
@@ -909,6 +986,12 @@ const opptatt = (x: number, y: number) =>
 export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
     if (K !== pynt) fjellnett = null;
     K = pynt;
+    // Store kart trenger et større nett over fjellene
+    const [fb, fh] = [Math.ceil((u.x1 - FX) / FR) + 2, Math.ceil((u.y1 - FY) / FR) + 2];
+    if (fb > FB || fh > FH) {
+        [FB, FH] = [Math.max(fb, FB), Math.max(fh, FH)];
+        fjellnett = null;
+    }
     const natur = K.natur;
     const [KX, KY] = [K.kompass.x, K.kompass.y];
     const r = tilfeldig(1361);
@@ -947,7 +1030,7 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
 
     // Kystlinjer i gravyr: tynne streker som følger landet utover
     const px = Math.abs(m.a);
-    const grav = document.createElement('canvas');
+    const grav = nyttLerret();
     grav.width = c.canvas.width;
     grav.height = c.canvas.height;
     const gc = grav.getContext('2d')!;
@@ -1101,6 +1184,9 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
         }
     });
 
+    /** Hvor mye glissere skogen er: litt ved Middelhavet, og nesten ingen i ørkenen. */
+    const torrhet = (y: number) =>
+        !K.varmt ? 0 : y > K.varmt[1] ? 0.2 : Math.max(0, Math.min(0.04, (y - K.varmt[0]) / 4000));
     // Landskapet. Alt sorteres nedover, så det som står nærmest dekker det bak.
     const ting: Ting[] = [];
     // Det som er satt, ligger i ruter, så bare de nærmeste må sjekkes. Ingenting trenger mer luft enn én rute
@@ -1177,10 +1263,16 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
         15000,
         9.5,
         (x, y) =>
-            fbm(x / 74 + 11, y / 74 + 31, 3) > 0.5 - (y + K.sor < 420 ? 0.05 : 0) + r() * 0.06 &&
+            fbm(x / 74 + 11, y / 74 + 31, 3) >
+                0.5 - (y + K.sor < 420 ? 0.05 : 0) + r() * 0.06 + torrhet(y) &&
             fjellhoyde(x, y) < 0.5,
         (x, y) => {
             const s = 0.68 + r() * 0.3;
+            if (K.varmt && y > K.varmt[0] + (r() - 0.5) * 160) {
+                const palme = y > K.varmt[1];
+                const slag = palme ? 'palme' : r() < 0.3 ? 'sypress' : 'oliven';
+                return () => sortre(c, x, y, s, slag, r);
+            }
             const gran = r() < (y + K.sor < 330 ? 0.95 : y + K.sor < 520 ? 0.6 : 0.22);
             return () => tre(c, x, y, s, gran, r);
         }
@@ -1198,6 +1290,20 @@ export function malHansakart(c: C, landSti: Path2D, u: Utsnitt, pynt = HANSA) {
             strek(c, 0.8, 'rgba(70,64,20,.6)');
         }
     );
+    // Sanddyner der det nesten ikke regner
+    if (K.varmt && u.y1 > K.varmt[1])
+        proev(
+            2200,
+            30,
+            (x, y) => y > K.varmt![1] + 60 && fjellhoyde(x, y) < 0.2,
+            (x, y) => () => {
+                const l = 9 + r() * 9;
+                c.beginPath();
+                c.moveTo(x - l, y);
+                c.quadraticCurveTo(x - l * 0.2, y - 7, x + l, y);
+                strek(c, 1, 'rgba(140,94,40,.55)');
+            }
+        );
     ting.sort((a, d) => a.y - d.y);
     for (const t of ting) t.mal();
     // Et tynt slør over landskapet, så byer, ruter og skip alltid er det tydeligste på kartet
@@ -1231,7 +1337,7 @@ export function malSlitasje(c: C, w: number, h: number, dpr: number, bareKorn = 
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     // Korn og fibre i pergamentet
-    const flis = document.createElement('canvas');
+    const flis = nyttLerret();
     flis.width = flis.height = 256;
     const f = flis.getContext('2d')!;
     const d = f.createImageData(256, 256);

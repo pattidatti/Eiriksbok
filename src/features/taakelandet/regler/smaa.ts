@@ -53,7 +53,16 @@ const tetthet = (x: number, z: number) =>
         0
     ) * 0.92;
 
+/** Noen få er lagt ut for hånd, der de aller fleste nye elever går den første stunden. */
+const FASTE: { slag: Smaaslag; x: number; z: number; r: number }[] = [
+    { slag: 'hoppesopp', x: -100, z: 199, r: 0.4 },
+    { slag: 'myntbue', x: -56, z: 154, r: 1.9 },
+];
 const lag = (i: number, j: number): Smaa | null => {
+    const fast = FASTE.find(
+        (f) => Math.floor(f.x / SMAARUTE) === i && Math.floor(f.z / SMAARUTE) === j
+    );
+    if (fast) return { ...fast, id: `${i},${j}`, y: bakke(fast.x, fast.z), land: 'dal', fro: 7 };
     const r = lagTilfeldig(rutetall(i, j, 417) * 2e9),
         x0 = i * SMAARUTE,
         z0 = j * SMAARUTE;

@@ -3,6 +3,16 @@
 import type { Dyr } from './kryp';
 import type { Tingen } from './ting';
 
+export type Hulekjempe = {
+    navn: string;
+    under: string;
+    /** Det som ligger igjen på gulvet der den slår. */
+    slag: 'is' | 'ild';
+    styrke: number;
+    /** Farger som ganges med modellen, og fargen på øynene. */
+    farge: [number, number, number];
+    oye: string;
+};
 export type Smaahule = {
     nr: number;
     id: string;
@@ -23,6 +33,14 @@ export type Smaahule = {
     hvem: [Dyr, number][][];
     kobber: number;
     skatt: [Tingen, number][];
+    /** Kjempa som venter innerst, i de to farligste hulene. */
+    sjef?: Hulekjempe;
+    /** Hula går ned i en haug på flat mark, og ikke inn i et berg. */
+    haug?: true;
+    /** Det siste rommet har et ungt troll som sover. Et voksent har 130 liv og styrke 1. */
+    sover?: { liv: number; styrke: number };
+    /** Kister som alltid står i et bestemt rom, så eleven er klar for det neste. */
+    fast?: Record<number, [Tingen, number][]>;
 };
 type Raa = Omit<Smaahule, 'nr'>;
 export const HULER: Smaahule[] = (
@@ -38,11 +56,11 @@ export const HULER: Smaahule[] = (
             sone: 1,
             dyp: 2,
             hvem: [[], [['tusse', 2]], [['tusse', 3]], [['tusse', 4]]],
-            kobber: 22,
+            kobber: 34,
             skatt: [
                 ['ild', 3],
+                ['suppe', 2],
                 ['kobbermalm', 5],
-                ['stek', 2],
             ],
         },
         {
@@ -64,9 +82,9 @@ export const HULER: Smaahule[] = (
                     ['edderkopp', 1],
                 ],
             ],
-            kobber: 30,
+            kobber: 40,
             skatt: [
-                ['barre', 2],
+                ['barre', 3],
                 ['olje', 2],
                 ['tau', 2],
             ],
@@ -82,7 +100,7 @@ export const HULER: Smaahule[] = (
             sone: 4,
             dyp: 4,
             hvem: [[], [['edderkopp', 2]], [['edderkopp', 3]], [['tusse', 4]], [['edderkopp', 4]]],
-            kobber: 40,
+            kobber: 48,
             skatt: [
                 ['urt', 6],
                 ['silke', 4],
@@ -109,7 +127,7 @@ export const HULER: Smaahule[] = (
                     ['troll', 1],
                 ],
             ],
-            kobber: 48,
+            kobber: 56,
             skatt: [
                 ['iskrystall', 4],
                 ['barre', 3],
@@ -193,13 +211,21 @@ export const HULER: Smaahule[] = (
                 [],
                 [['ulv', 4]],
                 [['ulv', 5]],
-                [['troll', 2]],
                 [
-                    ['troll', 2],
+                    ['troll', 1],
                     ['ulv', 3],
                 ],
+                [['kjempe', 1]],
             ],
-            kobber: 130,
+            sjef: {
+                navn: 'Rimkallen',
+                under: 'Alt han slår på, blir til is',
+                slag: 'is',
+                styrke: 1.35,
+                farge: [0.74, 1.04, 1.42],
+                oye: '#e8fbff',
+            },
+            kobber: 220,
             skatt: [
                 ['iskrystall', 8],
                 ['stjernemalm', 1],
@@ -216,12 +242,47 @@ export const HULER: Smaahule[] = (
             r: 5.49,
             sone: 5,
             dyp: 11,
-            hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['troll', 3]]],
-            kobber: 180,
+            hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['kjempe', 1]]],
+            sjef: {
+                navn: 'Glokallen',
+                under: 'Når han tramper, brenner gulvet',
+                slag: 'ild',
+                styrke: 1.75,
+                farge: [1.5, 0.66, 0.46],
+                oye: '#ffb02e',
+            },
+            kobber: 300,
             skatt: [
                 ['varmestein', 4],
                 ['stjernemalm', 2],
                 ['gullskaal', 2],
+            ],
+        },
+        {
+            // Den første hula: på veien fra enga til byen, og ferdig på fem minutter.
+            id: 'snork',
+            navn: 'Snorkehaugen',
+            om: 'Noen snorker der nede. Høyt.',
+            rykte: 'Mellom enga og byen ligger det en haug som snorker. Hauger pleier ikke å gjøre det.',
+            x: -64,
+            z: 78,
+            r: 5.56,
+            sone: 0,
+            dyp: 1,
+            hvem: [[], [['tusse', 2]], [['tusse', 3]], [['troll', 1]]],
+            haug: true,
+            sover: { liv: 96, styrke: 0.55 },
+            fast: {
+                3: [
+                    ['ild', 3],
+                    ['suppe', 2],
+                ],
+            },
+            kobber: 45,
+            skatt: [
+                ['ild', 3],
+                ['barre', 3],
+                ['suppe', 2],
             ],
         },
     ] satisfies Raa[] as Raa[]
@@ -232,3 +293,9 @@ export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag
 /** Hvilken liten hule tallet hører til, eller null for Dalgrotta. */
 export const smaahule = (fro: number): Smaahule | null =>
     fro >= 20000 ? (HULER[Math.floor((fro - 20000) / 1000)] ?? null) : null;
+
+/** Alle hjertesteinene: én i hver hemmelig hule, én hos trollet ute og én hos de to i Dalgrotta. */
+export const HJERTESTEINER = HULER.length + 2;
+
+/** Den første hula: kort, og med et ordentlig troll til slutt. Målet dagen etter den første natta går hit. */
+export const TROLLHULA = HULER.find((h) => h.id === 'snork') ?? HULER[0];

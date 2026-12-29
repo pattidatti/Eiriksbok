@@ -4,7 +4,6 @@
 import * as T from 'three';
 import { fro, ny, stoffhint, tilf, type Bygg } from './bygg';
 import { EMNE } from './emner';
-import { S as STIL } from './stil';
 import { GROV, ball, dreid, ring, slange, stang } from './former';
 
 type V3 = [number, number, number];
@@ -544,7 +543,7 @@ const edderkopp = (d: Record<string, Bygg>) => {
         ball(
             k,
             r,
-            STIL.v ? '*#b3282a' : '*#ff5d9e',
+            '*#b3282a',
             x,
             y - 0.02,
             z,

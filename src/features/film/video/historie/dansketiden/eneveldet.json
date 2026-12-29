@@ -1,0 +1,34 @@
+{
+  "film": "eneveldet",
+  "tittel": "Eneveldet: dagene som ga kongen all makt",
+  "kilde": "/historie/dansketiden/eneveldet",
+  "varighet": 223.3,
+  "laget": "2026-12-29T07:37:03Z",
+  "utgave": "af8b52995cb2",
+  "kapitler": [
+    {
+      "navn": "Byen er stengt",
+      "start": 0
+    },
+    {
+      "navn": "Kongen med kontrakten",
+      "start": 17.9
+    },
+    {
+      "navn": "Den tomme kassa",
+      "start": 48.1
+    },
+    {
+      "navn": "Den hemmelige loven",
+      "start": 109
+    },
+    {
+      "navn": "Kongens folk i bygda",
+      "start": 133.7
+    },
+    {
+      "navn": "Makten snus",
+      "start": 175.6
+    }
+  ]
+}

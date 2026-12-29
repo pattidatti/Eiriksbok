@@ -3,6 +3,8 @@
 import * as T from 'three';
 import { bladstoff, fro, kvalitet, lovskygge, ny, tilf } from './bygg';
 import type { Plass } from './klynge';
+import { stilfarge } from './stil';
+import { Sil } from './syn';
 import { krone, nyv } from './vekster';
 
 /** Det gylne treet midt på torget. */
@@ -81,7 +83,7 @@ export const blomsterbusk = () => {
         ['#3a7a3c', '#6fae4a', '#b5d968'],
         { stor: kvalitet.hoy ? 0.62 : 0.8, t: 0 }
     );
-    for (let i = 0; i < (kvalitet.hoy ? 13 : 6); i++) {
+    for (let i = 0; i < (kvalitet.hoy ? 13 : 4); i++) {
         const a = i * 2.4,
             d = 0.35 + tilf() * 0.42;
         b.legg(
@@ -128,13 +130,14 @@ export const settKroner = (
                 new T.Vector3().setScalar(p.s ?? 1)
             )
         );
-        m.setColorAt(i, new T.Color(p.c ?? '#ffffff'));
+        m.setColorAt(i, new T.Color(stilfarge(p.c ?? '#ffffff', true)));
     });
     m.receiveShadow = true;
     m.castShadow = kvalitet.hoy || !lite;
     m.customDepthMaterial = lovskygge();
-    m.computeBoundingSphere();
-    m.boundingSphere!.radius += 1.5;
+    m.frustumCulled = false;
+    // Fra en topp langt unna er buskene og rankene mindre enn en piksel.
+    new Sil(m, lite ? 175 : undefined).husk();
     til.add(m);
     return m;
 };

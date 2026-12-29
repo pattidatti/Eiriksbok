@@ -4,7 +4,8 @@
 import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
-import { S as STIL, stilfarge } from './stil';
+import { stilfarge } from './stil';
+import { synes } from './syn';
 
 export type Plass = {
     m: string;
@@ -93,6 +94,8 @@ const form = (navn: string, lag: Lag, fin: boolean) => {
     }
     return g;
 };
+/** Lager en form på forhånd, så den ligger klar når landsbyen kommer til syne. */
+export const forberedForm = (navn: string, lag: Lag, fin: boolean) => void form(navn, lag, fin);
 export const glemFormer = () => {
     for (const g of ferdige.values()) g.dispose();
     ferdige.clear();
@@ -100,10 +103,64 @@ export const glemFormer = () => {
 export const trekanter = () =>
     Object.fromEntries([...ferdige].map(([k, g]) => [k, g.attributes.position.count / 3]));
 
+/** Trekanter med alle sider kortere enn dette (meter) er under to piksler så langt unna. */
+const SMAATT: [side: number, fra: number][] = [
+    [0.26, 85],
+    [0.5, 150],
+    [0.95, 235],
+];
+type Rader = Record<'pos' | 'nor' | 'far' | 'tin' | 'emn', Float32Array>;
+/** Legger de store trekantene først, så de små kan hoppes over langveisfra. */
+const storstForst = (u: Rader) => {
+    const n = u.tin.length / 3,
+        slag = new Uint8Array(n),
+        antall = new Array<number>(SMAATT.length + 1).fill(0),
+        p = u.pos;
+    for (let i = 0; i < n; i++) {
+        const o = i * 9;
+        let m = 0;
+        for (const [a, b] of [
+            [0, 3],
+            [3, 6],
+            [6, 0],
+        ])
+            m = Math.max(
+                m,
+                (p[o + a] - p[o + b]) ** 2 +
+                    (p[o + a + 1] - p[o + b + 1]) ** 2 +
+                    (p[o + a + 2] - p[o + b + 2]) ** 2
+            );
+        let k = 0;
+        while (k < SMAATT.length && m > SMAATT[k][0] ** 2) k++;
+        antall[(slag[i] = k)]++;
+    }
+    const ut: Rader = {
+            pos: new Float32Array(n * 9),
+            nor: new Float32Array(n * 9),
+            far: new Float32Array(n * 9),
+            tin: new Float32Array(n * 3),
+            emn: new Float32Array(n * 9),
+        },
+        trinn: number[] = [];
+    let o = 0;
+    for (let k = SMAATT.length; k >= 0; k--) {
+        for (let i = 0; i < n; i++) {
+            if (slag[i] !== k) continue;
+            for (const l of ['pos', 'nor', 'far', 'emn'] as const)
+                ut[l].set(u[l].subarray(i * 9, i * 9 + 9), o * 9);
+            ut.tin.set(u.tin.subarray(i * 3, i * 3 + 3), o * 3);
+            o++;
+        }
+        trinn[k] = o * 3;
+    }
+    return { ...ut, trinn };
+};
 export class Klynge {
     /** Hvor langt unna de fine formene vises, i forhold til vanlig. Lavere på svake maskiner. */
     static skarphet = 1;
     readonly grov: T.Mesh[] = [];
+    /** Hvor mange hjørner av hver grov form som trengs, etter hvor langt unna den er. */
+    private trinn: number[][] = [];
     /** Der klatreplantene vokser. `s` er høyden på dem. */
     readonly efoy: Plass[] = [];
     private slag: Slag[] = [];
@@ -113,7 +170,8 @@ export class Klynge {
 
     /**
      * `krymp` gjør den grove litt mindre, så den ligger gjemt inni den fine. `kaker` deler det grove
-     * i kakestykker rundt midten, så det du har bak deg ikke tegnes.
+     * i kakestykker rundt midten, så det du har bak deg ikke tegnes. Med `ring` deles det som er
+     * innenfor den radien for seg, i halvparten så mange stykker.
      */
     constructor(
         til: T.Object3D,
@@ -121,14 +179,20 @@ export class Klynge {
         modeller: Record<string, Lag>,
         plasser: Plass[],
         krymp = 0.975,
-        kaker = 1
+        kaker = 1,
+        ring = 0
     ) {
         this.til = til;
         this.stoffet = mat;
         const etter = new Map<string, Plass[]>();
-        const antall = new Array<number>(kaker).fill(0),
-            kake = (p: Plass) =>
-                Math.floor(((Math.atan2(p.x, p.z) / (Math.PI * 2) + 1) % 1) * kaker) % kaker;
+        const inne = ring ? Math.ceil(kaker / 2) : 0,
+            antall = new Array<number>(kaker + inne).fill(0),
+            kake = (p: Plass) => {
+                const midt = Math.hypot(p.x, p.z) < ring,
+                    n = midt ? inne : kaker,
+                    v = (Math.atan2(p.x, p.z) / (Math.PI * 2) + 1) % 1;
+                return (Math.floor(v * n) % n) + (midt ? kaker : 0);
+            };
         for (const p of plasser) {
             const l = etter.get(p.m);
             if (l) l.push(p);
@@ -140,7 +204,7 @@ export class Klynge {
             nor: new Float32Array(n * 3),
             far: new Float32Array(n * 3),
             tin: new Float32Array(n),
-            emn: new Float32Array(STIL.v ? n * 3 : 0),
+            emn: new Float32Array(n * 3),
             o: 0,
         }));
         for (const [navn, l] of etter) {
@@ -177,7 +241,7 @@ export class Klynge {
                 P.copy(bs.center)
                     .applyMatrix4(M)
                     .toArray(sl.midt, i * 3);
-                if (STIL.v) F.set(stilfarge(p.c ?? HVIT));
+                F.set(stilfarge(p.c ?? HVIT));
                 const co = Math.cos(r) * s * krymp,
                     si = Math.sin(r) * s * krymp,
                     sy = s * (krymp * 0.4 + 0.6);
@@ -221,16 +285,27 @@ export class Klynge {
             this.slag.push(sl);
             this.navn.push(navn);
         }
-        for (const { pos, nor, far, tin, emn } of ut) {
-            if (!tin.length) continue;
-            const g = new T.BufferGeometry();
+        for (const u of ut) {
+            if (!u.tin.length) continue;
+            const { pos, nor, far, tin, emn, trinn } = storstForst(u),
+                g = new T.BufferGeometry();
             g.setAttribute('position', new T.BufferAttribute(pos, 3));
             g.setAttribute('normal', new T.BufferAttribute(nor, 3));
             g.setAttribute('color', new T.BufferAttribute(far, 3));
             g.setAttribute('tint', new T.BufferAttribute(tin, 1));
-            if (STIL.v) g.setAttribute('emne', new T.BufferAttribute(emn, 3));
+            g.setAttribute('emne', new T.BufferAttribute(emn, 3));
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
+            // Skyggen trenger bare de store formene. Lister og vinduer gir ingen skygge du legger merke til.
+            const stort = trinn[kvalitet.hoy ? 1 : 2];
+            let vist = 0;
+            m.onBeforeShadow = () => {
+                vist = g.drawRange.count;
+                g.setDrawRange(0, stort);
+            };
+            m.onAfterShadow = () => g.setDrawRange(0, vist);
+            g.computeBoundingSphere();
+            this.trinn.push(trinn);
             this.grov.push(m);
             til.add(m);
         }
@@ -240,11 +315,16 @@ export class Klynge {
         const e = kam.matrixWorld.elements,
             kx = e[12],
             ky = e[13],
-            kz = e[14],
-            fx = -e[8],
-            fy = -e[9],
-            fz = -e[10];
+            kz = e[14];
         let bygd = false;
+        this.grov.forEach((m, i) => {
+            const { center, radius } = m.geometry.boundingSphere!,
+                d = Math.hypot(center.x - kx, center.y - ky, center.z - kz) - radius;
+            let k = 0;
+            while (k < SMAATT.length && d > SMAATT[k][1] * Klynge.skarphet) k++;
+            const n = this.trinn[i][k];
+            if (m.geometry.drawRange.count !== n) m.geometry.setDrawRange(0, n);
+        });
         for (let k = 0; k < this.slag.length; k++) {
             const s = this.slag[k],
                 g2 = (s.grense * Klynge.skarphet) ** 2;
@@ -253,7 +333,10 @@ export class Klynge {
                 const x = s.midt[i * 3] - kx,
                     y = s.midt[i * 3 + 1] - ky,
                     z = s.midt[i * 3 + 2] - kz;
-                if (x * x + y * y + z * z > g2 || x * fx + y * fy + z * fz < -s.radius * 1.2)
+                if (
+                    x * x + y * y + z * z > g2 ||
+                    !synes(s.midt[i * 3], s.midt[i * 3 + 1], s.midt[i * 3 + 2], s.radius)
+                )
                     continue;
                 if (!s.fin) {
                     if (bygd) break;

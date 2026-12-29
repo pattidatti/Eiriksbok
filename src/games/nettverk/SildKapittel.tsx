@@ -29,6 +29,7 @@ import { KARTSKRIFT } from './hansaKart';
 import { SildScene, type SildHud } from './sildScene';
 import { lagreReise, lesReise } from './sildLagring';
 import { Bestillinger, Byvenn, Post, Vennerad } from './Folk';
+import { funnI } from './funn';
 import { Bokknapp, Funnkort, Reisebok, Turkort } from './Reise';
 import { Vareikon } from './Vareikon';
 import { Veiknapp, Veiliste } from './Veier';
@@ -44,6 +45,7 @@ import {
     Husknapp,
     Pil,
     Prisliste,
+    Rivalkort,
     Speid,
     Svar,
     Velg,
@@ -99,7 +101,7 @@ function Lukk({ scene }: { scene: () => SildScene | null }) {
 function Topp({ hud }: { hud: SildHud }) {
     const smal = erSmal();
     const d = hud.dag;
-    const tid = d < 0.2 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
+    const tid = d < 0.16 || d > 0.92 ? 0 : d < 0.42 ? 1 : d < 0.58 ? 2 : 3;
     return (
         <div
             className={`nv-papir pointer-events-none rounded-2xl ${smal ? 'w-[172px] px-2.5 py-1' : 'absolute left-3 top-3 flex items-center gap-4 px-4 py-2'}`}
@@ -512,7 +514,7 @@ function Lager(p: {
                 )}
                 {tett && (
                     <ul
-                        className={`mt-1 grid gap-y-1 ${staaende ? 'grid-cols-4 gap-x-4 sm:grid-cols-6' : 'grid-cols-2 gap-x-3'}`}
+                        className={`mt-1 grid gap-y-1 ${staaende ? 'grid-cols-4 gap-x-3 sm:grid-cols-6' : 'grid-cols-2 gap-x-3'}`}
                     >
                         {by.lager.map((x) => (
                             <li key={x.vare}>
@@ -528,7 +530,7 @@ function Lager(p: {
                                     {x.antall}
                                     {x.kjoper !== null && (
                                         <span
-                                            className={`ml-auto text-sm font-bold ${x.sperret ? 'text-[#a01414] line-through' : 'text-[#17653a]'}`}
+                                            className={`ml-auto whitespace-nowrap text-sm font-bold ${x.sperret ? 'text-[#a01414] line-through' : 'text-[#17653a]'}`}
                                         >
                                             <Pil pil={x.pil} />
                                             {x.kjoper}
@@ -1104,7 +1106,7 @@ function Kapitteltittel({ nr, tittel }: { nr: number; tittel: string }) {
                 key={nr}
                 className="nv-kapittel nv-papir mx-3 rounded-2xl px-12 py-5 text-center max-sm:px-6"
             >
-                <div className="text-lg font-bold">Kapittel {nr}</div>
+                <div className="text-lg font-bold">{nr ? `Kapittel ${nr}` : 'Året er 1340'}</div>
                 <div className="nv-tittel text-6xl leading-none max-sm:text-4xl">{tittel}</div>
             </div>
         </div>
@@ -1343,7 +1345,12 @@ export function SildKapittel({
                     </p>
                 </div>
             )}
-            {hud?.tittel && !hud.ferdig && <Kapitteltittel nr={hud.kapittel} tittel={hud.tittel} />}
+            {hud?.tittel && !hud.ferdig && (
+                <Kapitteltittel
+                    nr={hud.kapittel}
+                    tittel={v ? `Familien ${v.slekt.navn}` : hud.tittel}
+                />
+            )}
             {hud && !hud.bytter && (
                 <>
                     {smal ? (
@@ -1460,7 +1467,16 @@ export function SildKapittel({
                             />
                         )}
                     {(!smal || arkBrev) && post}
-                    {hud.tomt && (
+                    {hud.tomt && v?.rival && (
+                        <Rivalkort
+                            r={v.rival}
+                            mark={hud.mark}
+                            scene={hentVerden}
+                            klasse={funnklasse(ark(v.rival.x))}
+                            stil={smal ? undefined : plasser(v.rival, 320, 340, 90, true)}
+                        />
+                    )}
+                    {hud.tomt && !v?.rival && (
                         <Tomt
                             key={hud.tomt.nr}
                             tomt={hud.tomt}
@@ -1507,6 +1523,7 @@ export function SildKapittel({
                         <Funnkort
                             f={hud.funn}
                             antall={hud.funnet.length}
+                            alle={funnI(!!hud.verden).length}
                             lukk={() => scene.current?.lukkFunn()}
                             klasse={funnklasse(ark(hud.funn.x))}
                             stil={smal ? undefined : funnplass(hud.funn)}
@@ -1549,7 +1566,7 @@ export function SildKapittel({
                     ) : v?.velg ? (
                         <Velg v={v.velg} scene={hentVerden} />
                     ) : (
-                        v?.hus && <Handelshus v={v} scene={hentVerden} />
+                        v?.hus && <Handelshus v={v} mark={hud.mark} scene={hentVerden} />
                     )}
                     <p className="sr-only" aria-live="polite">
                         {hud.sagt}

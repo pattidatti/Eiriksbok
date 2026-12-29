@@ -181,7 +181,7 @@ export class Toystoff {
 }
 /** Stoffet til alt tøy. Det blafrer på langs av sin egen flate, mest der det henger løst. */
 export const blafrestoff = () => {
-    const m = stoff({ side: T.DoubleSide }),
+    const m = stoff({ side: T.DoubleSide }, 'fast', 0),
         vanlig = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         vanlig.call(m, s, r);

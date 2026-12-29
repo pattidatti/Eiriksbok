@@ -1285,7 +1285,7 @@ const DELER = {
     fjern,
 };
 export type Figurdel = keyof typeof DELER;
-/** Hva delene er laget av i de røffe stilene: hud uten mønster, skinn i brunt, og ellers vevd tøy. */
+/** Hva delene er laget av: hud uten mønster, skinn i brunt, og ellers vevd tøy. */
 const medHint = <X>(k: string, f: () => X): X => {
     const hud = ['hode', 'haand', 'oyne'].includes(k),
         haar = ['skjegg', 'fletter', 'kort', 'hale', 'krolle'].includes(k),

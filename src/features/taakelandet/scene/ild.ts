@@ -3,7 +3,8 @@
 
 import * as T from 'three';
 import { lagTilfeldig } from '../regler/tall';
-import { felles } from './bygg';
+import { felles, kvalitet } from './bygg';
+import { dybdeverdier, mykKant } from './grafikkbiter';
 
 /** Et lite bilde av mykt støy som kan legges side om side. Billigere enn å regne det ut per piksel. */
 let stoybilde: T.DataTexture | null = null;
@@ -103,6 +104,7 @@ class Flater {
 const FARGET = `uniform sampler2D stoy; uniform float tidU; uniform float nattU;`;
 export class Ild extends Flater {
     constructor(til: T.Object3D, maks = 460) {
+        const rik = kvalitet.niva > 1;
         super(
             til,
             maks,
@@ -118,8 +120,9 @@ export class Ild extends Flater {
                     stoy: { value: stoytekstur() },
                     tidU: felles.tid,
                     nattU: felles.natt,
+                    ...(rik && dybdeverdier()),
                 },
-                vertexShader: `attribute vec4 plass; attribute vec4 data; varying vec2 vP; varying vec4 vD;
+                vertexShader: `attribute vec4 plass; attribute vec4 data; varying vec2 vP; varying vec4 vD; varying vec2 vDyp;
  void main(){
   // Snur seg mot kameraet, men står alltid rett opp.
   vec2 mot = cameraPosition.xz - plass.xz; float l = max(length(mot), .001); mot /= l;
@@ -127,9 +130,10 @@ export class Ild extends Flater {
   vP = vec2(position.x * 1.05, position.y * 1.15 + .8);
   vec3 p = plass.xyz + side * vP.x * plass.w + vec3(0., (vP.y * data.y + .15) * plass.w, 0.);
   p.xz += mot * .16 * plass.w; vD = data;
-  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+  vec4 q = viewMatrix * vec4(p, 1.); vDyp = vec2(-q.z, plass.w); gl_Position = projectionMatrix * q;
  }`,
-                fragmentShader: `varying vec2 vP; varying vec4 vD; ${FARGET}
+                fragmentShader: `varying vec2 vP; varying vec4 vD; varying vec2 vDyp; ${FARGET}
+ ${mykKant(kvalitet.niva)}
  void main(){
   float t = tidU * 1.15 + vD.x * 7.; vec2 p = vP; float y = p.y;
   float n = texture2D(stoy, vec2(p.x * .24 + vD.x, y * .2 - t * .42)).r;
@@ -158,7 +162,19 @@ export class Ild extends Flater {
   vec2 g = vec2(vP.x * .95, (y - .34) * .82); float r = dot(g, g);
   float skinn = max(0., exp(-r * 3.4) - .045) * (.3 + .34 * nattU) * (.9 + .1 * sin(t * 9.));
   float s = vD.z; a *= s;
-  gl_FragColor = vec4(c * a + vec3(1., .44, .12) * skinn * s * (1. - a) * vD.w, a * .94);
+  ${
+      rik
+          ? `// Kjernen er mye sterkere enn hvitt, så den gløder. Gnister løsner og stiger.
+  a *= mykKant(vDyp.x, vDyp.y * .22); c *= 1. + .5 * smoothstep(.3, .8, k - slikk * .4);
+  vec3 gn = vec3(0.);
+  for (int i = 0; i < 6; i++) {
+   float f = float(i), h = fract(sin(f * 12.9 + vD.x * 78.2) * 437.5), u = fract(tidU * (.3 + .28 * h) + h * 7.);
+   vec2 q = vP - vec2((h - .5) * .8 + sin(u * 6. + h * 30.) * .24 * u, .1 + u * 1.8);
+   gn += vec3(1., .5, .13) * smoothstep(.034, 0., length(q * vec2(1., .55))) * (1. - u);
+  }
+  gl_FragColor = vec4(c * a + vec3(1., .44, .12) * skinn * .55 * s * (1. - a) * vD.w + gn * 3.4 * s, a * .94);`
+          : 'gl_FragColor = vec4(c * a + vec3(1., .44, .12) * skinn * s * (1. - a) * vD.w, a * .94);'
+  }
  }`,
             })
         );
@@ -208,14 +224,18 @@ export class Flekker extends Flater {
    float glo = smoothstep(.58, .8, m.r + .16 * sin(tidU * 1.7 + n.r * 30.)) * smoothstep(.95, .3, length(vP));
    c = mix(vec3(.12, .085, .08), vec3(.24, .17, .14), m.g) * dag; a *= .72;
    float hett = max(0., fract(slag * 4.) * 1.35);
-   c = mix(c, vec3(1., .42, .08) * (1. + .3 * sin(tidU * 5. + n.g * 40.)), glo * hett); a = max(a, a * glo * hett * 1.4);
+   c = mix(c, vec3(1., .42, .08) * ${kvalitet.niva > 1 ? '2.2 *' : ''} (1. + .3 * sin(tidU * 5. + n.g * 40.)), glo * hett); a = max(a, a * glo * hett * 1.4);
   } else if (slag < 1.5) {
-   // Olje: nesten svart, med regnbuehinne og blanke refleksjoner.
-   float h = n.r * 4.5 + m.r * .9 + glans * 1.6 + tidU * .05;
+   // Olje: mørk og blank, med regnbuehinne som glir, og en lys kant der den buer ned mot gulvet.
+   float h = n.r * 2.4 + m.r * .22 + glans * 1.6 + tidU * .04;
    vec3 bue = .5 + .5 * cos(6.283 * (h + vec3(0., .33, .67)));
-   float hinne = smoothstep(.42, .62, n.b * .6 + n.r * .5);
-   c = vec3(.075, .055, .11) + mix(vec3(dot(bue, vec3(.33))), bue, .55) * vec3(.24, .21, .34) * (.12 + hinne * .5 + glans * .7);
-   c = (mix(c, vec3(.62, .72, .92), glans * .6) + blink * 1.2) * mix(1., .5, nattU); a *= .94;
+   float hinne = smoothstep(.36, .6, n.b * .6 + n.r * .5), ut = r / max(styrke, .001);
+   c = vec3(.105, .08, .15) + bue * vec3(.2, .19, .34) * (.14 + hinne * .6 + glans * .8);
+   // Lange, myke lysstriper, så du ser at det er noe vått.
+   float stripe = texture2D(stoy, vec2(vV.x * .05 + vV.z * .03, vV.z * .16 - vV.x * .02) + tidU * .004).r;
+   c += vec3(.5, .55, .72) * smoothstep(.6, .72, stripe) * .55;
+   c += vec3(.62, .55, .74) * smoothstep(.7, .84, ut) * smoothstep(.98, .86, ut) * .5;
+   c = (mix(c, vec3(.62, .72, .92), glans * .6) + blink * 1.2) * mix(1., .55, nattU); a *= .9;
   } else if (slag < 2.5) {
    // Is: lyseblå, med hvite sprekker og rim langs kanten.
    float s1 = abs(texture2D(stoy, vV.xz * .11 + .2).r - .5), s2 = abs(texture2D(stoy, vV.xz * .19 + .7).g - .5);

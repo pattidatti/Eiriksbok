@@ -11,13 +11,13 @@ import {
 } from '../sild';
 import { DELER } from '../sildDeler';
 import { ambisjon } from './ambisjoner';
-import { stedfaktor, VERK, type Verkslag, VERKSLAG } from './storby';
+import { iSetning, stedfaktor, verkdef, type Verkslag, VERKSLAG } from './storby';
 import type { Verden } from './verden';
 
 export type Tiltak = { verdi: number; pris: number } & (
     | { slag: 'bygg'; by: string; plass: number; bygg: Byggslag; vare: SildVare }
     | { slag: 'utvid'; by: string; plass: number; bygg: Byggslag }
-    | { slag: 'vei'; a: string; b: string; vei: Veislag; ny: string }
+    | { slag: 'vei'; a: string; b: string; vei: Veislag; ny: string; snar?: true }
     | { slag: 'skip'; rute: number; a: string; b: string }
     | { slag: 'speid'; by: string }
     | { slag: 'voks'; by: string }
@@ -67,6 +67,14 @@ function arbeidsfart(slag: Byggslag, trinn: number) {
 
 /** Alt som lønner seg nå, det beste først. */
 export function tiltak(g: Verden): Tiltak[] {
+    const biter = tiltakIBiter(g);
+    for (;;) {
+        const b = biter.next();
+        if (b.done) return b.value;
+    }
+}
+/** Det samme, men med en pause etter hver by, så spillet kan regne litt i hvert skjermbilde. */
+export function* tiltakIBiter(g: Verden): Generator<void, Tiltak[]> {
     const ut: Tiltak[] = [];
     const { med, lages, brukes, onskes, verd } = nettet(g);
     const vil = new Set(g.v.ambisjon ? ambisjon(g.v.ambisjon.id).varer : []);
@@ -86,14 +94,33 @@ export function tiltak(g: Verden): Tiltak[] {
                 for (const x of d.inn)
                     if (lages[x] - brukes[x] < 0.1) verdi[x] = Math.max(verdi[x], 12);
 
+    // Det dyreste er laget av noe annet. Vil folk ha silke, er pelsen til silken også verdt noe, og så jernet til våpnene
+    const ekstra = null_();
+    const finnes = new Set([...med].flatMap((by) => g.bydata(by).bygg.map(([slag]) => slag)));
+    for (let runde = 0; runde < 3; runde++)
+        for (const slag of finnes) {
+            const d = BYGG[slag];
+            if (!d.ut || !d.inn.length || !verdi[d.ut]) continue;
+            const fart = arbeidsfart(slag, 1);
+            for (const v of d.inn) {
+                if (lages[v] - brukes[v] >= fart) continue;
+                verdi[v] = Math.max(verdi[v], (verdi[d.ut] * d.antall * 0.6) / d.inn.length);
+                ekstra[v] = Math.max(ekstra[v], fart);
+            }
+        }
+    const plassTil = (v: SildVare) => Math.max(0, onskes[v] + brukes[v] - lages[v]) + ekstra[v];
+
+    // Ett stort byggverk om gangen holder for de fleste. Ellers går alle pengene til murer og tårn
+    const byggerAlt = g.byer.some((b) => g.iArbeid(b.id));
     for (const by of med) {
+        yield;
         const b = g.s.byer[by];
         if (g.klar(by)) ut.push({ slag: 'voks', by, pris: g.vokspris(by), verdi: 4 + b.nivaa });
-        for (const verk of b.verk ? VERKSLAG : []) {
+        for (const verk of VERKSLAG) {
             if (!g.kanVerk(by, verk)) continue;
             const pris = g.verkpris(by, verk)!;
             // Et stort byggverk er for den som har råd uten at handelen stanser
-            const verdi = pris < g.s.mark * 0.35 ? 1.4 : 0.42;
+            const verdi = pris > g.s.mark * 0.35 ? 0.1 : byggerAlt ? 0.5 : 1.1;
             ut.push({ slag: 'verk', by, verk, pris, verdi });
         }
         const kan = b.tomter.includes(null) ? g.kanBygge(by) : [];
@@ -114,8 +141,11 @@ export function tiltak(g: Verden): Tiltak[] {
                 continue;
             }
             if (!d.ut || !verdi[d.ut]) continue;
+            // Står det et slikt verksted her uten nok å gjøre, hjelper det ikke med ett til
+            if (d.inn.length && b.tomter.some((t) => t?.slag === slag && (t.flid ?? 0) < 0.3))
+                continue;
             const fart = arbeidsfart(slag, 1);
-            const rom = onskes[d.ut] + brukes[d.ut] - lages[d.ut];
+            const rom = plassTil(d.ut);
             // Får bygget det det trenger?
             const mat = d.inn.reduce(
                 (n, v) => Math.min(n, Math.max(0.12, Math.min(1, (lages[v] - brukes[v]) / fart))),
@@ -125,7 +155,7 @@ export function tiltak(g: Verden): Tiltak[] {
                 Math.min(rom, fart * d.antall * mat) *
                 verdi[d.ut] *
                 (g.gaver[by] === slag ? 1.4 : 1) *
-                (b.verk ? stedfaktor(b, ledig, slag) : 1);
+                stedfaktor(b, ledig, slag);
             ut.push({
                 slag: 'bygg',
                 by,
@@ -156,6 +186,7 @@ export function tiltak(g: Verden): Tiltak[] {
     // En ny by ut av nettet: den billigste veien inn
     for (const b of g.byer) {
         if (med.has(b.id)) continue;
+        yield;
         const veier = [...med]
             .flatMap((a) => g.veivalg(a, b.id).map((v) => ({ a, ...v })))
             .sort((x, y) => x.pris - y.pris);
@@ -174,10 +205,34 @@ export function tiltak(g: Verden): Tiltak[] {
             verdi: ((2.5 + salg) * 60) / v.pris,
         });
     }
+    // En snarvei der varene må innom mange byer på veien, når det går bra ellers
+    if (med.size > 9) {
+        const naboer = new Map<string, string[]>([...med].map((id) => [id, []]));
+        for (const x of g.s.ruter) {
+            naboer.get(x.a)?.push(x.b);
+            naboer.get(x.b)?.push(x.a);
+        }
+        const beste: { a: string; b: string; n: number }[] = [];
+        for (const a of med) {
+            yield;
+            const hopp = new Map([[a, 0]]);
+            for (const [x, n] of hopp)
+                for (const y of naboer.get(x)!) if (!hopp.has(y)) hopp.set(y, n + 1);
+            for (const [b, n] of hopp) if (a < b && n >= 5) beste.push({ a, b, n });
+        }
+        for (const { a, b, n } of beste) {
+            yield;
+            const [v] = g.veivalg(a, b);
+            if (!v || v.lengde > 1300) continue;
+            const verdi = (n * 60 * (1 - v.lengde / 2200)) / v.pris;
+            ut.push({ slag: 'vei', a, b, vei: v.slag, ny: b, snar: true, pris: v.pris, verdi });
+        }
+    }
     // Snarveier mellom byer som alt er med, for den som vil bygge veier
     if (g.v.ambisjon?.id === 'veibyggeren')
         for (const a of med)
             for (const b of med) {
+                if (a < b) yield;
                 const [v] = a < b ? g.veivalg(a, b) : [];
                 if (v && v.lengde < 700)
                     ut.push({
@@ -207,7 +262,7 @@ export function tiltak(g: Verden): Tiltak[] {
             const pris = g.speidpris();
             // Først når de byene han kjenner, er i gang
             const klar = g.byer.every((b) => med.has(b.id)) ? 1 : 0.2;
-            ut.push({ slag: 'speid', by, pris, verdi: (170 * klar) / pris });
+            ut.push({ slag: 'speid', by, pris, verdi: ((170 + g.byer.length * 10) * klar) / pris });
         }
     const liker = g.v.ambisjon && ambisjon(g.v.ambisjon.id).liker;
     if (liker) for (const t of ut) t.verdi *= liker[t.slag] ?? 1;
@@ -227,13 +282,13 @@ export function utfor(g: Verden, t: Tiltak): boolean {
 
 export type Raadet = { tekst: string; ved?: string[] };
 /** Et råd i klartekst. Det beste eleven har råd til nå, eller det som er verdt å spare til. */
-export function raad(g: Verden): Raadet {
+export function raad(g: Verden, alle?: Tiltak[]): Raadet {
     if (!g.fri) {
         const r = DELER[0].hint(g);
         return typeof r === 'string' ? { tekst: r } : { tekst: r[0], ved: r.slice(1) as string[] };
     }
     const navn = (by: string) => g.kart.by(by).navn;
-    const alle = tiltak(g);
+    alle ??= tiltak(g);
     const n = g.ambisjonNaa;
     const beste = alle.find((t) => t.pris <= g.s.mark && t.verdi > 0.35) ?? alle[0];
     if (!beste) return { tekst: n ? n.a.raad : 'Se deg om i byene. Kanskje noen trenger noe?' };
@@ -270,7 +325,7 @@ export function raad(g: Verden): Raadet {
             };
         case 'verk':
             return {
-                tekst: `${navn(beste.by)} er klar for noe stort: ${VERK[beste.verk].trinn[g.verktrinn(beste.by, beste.verk)].navn.toLowerCase()} til ${VERK[beste.verk].navn.toLowerCase()}. Se etter det på bykartet.`,
+                tekst: `${navn(beste.by)} er klar for noe stort: ${iSetning(verkdef(beste.by, beste.verk).trinn[g.verktrinn(beste.by, beste.verk)].navn)} til ${iSetning(verkdef(beste.by, beste.verk).navn)}. Se etter det på bykartet.`,
                 ved: [beste.by],
             };
         case 'utvid':
@@ -280,7 +335,9 @@ export function raad(g: Verden): Raadet {
             };
         case 'vei':
             return {
-                tekst: `Dra en vei fra ${navn(beste.a)} til ${navn(beste.ny)}, så får dere handle med hverandre.`,
+                tekst: beste.snar
+                    ? `Varene må reise en lang omvei. Dra en vei rett fra ${navn(beste.a)} til ${navn(beste.ny)}!`
+                    : `Dra en vei fra ${navn(beste.a)} til ${navn(beste.ny)}, så får dere handle med hverandre.`,
                 ved: [beste.a, beste.ny],
             };
         case 'skip':

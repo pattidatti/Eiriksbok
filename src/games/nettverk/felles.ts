@@ -93,6 +93,10 @@ export class Sjokart {
         return b;
     }
 
+    /** Går det et skip rett mellom byene? De lengste turene må gå innom en by på veien. */
+    har(a: string, b: string) {
+        return this.veier.has(`${a}|${b}`);
+    }
     vei(a: string, b: string): Vei {
         const v = this.veier.get(`${a}|${b}`);
         if (!v) throw new Error(`Ingen vei: ${a}-${b}`);

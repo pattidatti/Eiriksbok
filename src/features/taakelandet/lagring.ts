@@ -3,6 +3,7 @@
 
 import { nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
+import { BILDEVALG, type Bildevalg } from './bildevalg';
 
 export type Lagringssted = 'alene' | 'felles';
 const ELEV = { alene: 'taakelandet:elev', felles: 'taakelandet:felleselev' },
@@ -58,15 +59,33 @@ export const minNokkel = () => {
     if (!n) skriv(NOKKEL, (n = crypto.randomUUID()));
     return n;
 };
+const FLYTTET = 'taakelandet:flyttet';
+/** Eleven bruker figuren på flere maskiner. Da er det tjeneren som vet best når alt er likt. */
+export const merkFlyttet = () => skriv(FLYTTET, '1');
+export const erFlyttet = () => {
+    try {
+        return !!localStorage.getItem(FLYTTET);
+    } catch {
+        return false;
+    }
+};
+/** Henter figuren fra en annen maskin. Den gamle nøkkelen blir liggende, så ingenting er tapt. */
+export const byttNokkel = (ny: string) => {
+    skriv(`${NOKKEL}:gammel`, minNokkel());
+    skriv(NOKKEL, ny);
+    merkFlyttet();
+    localStorage.removeItem(ELEV.felles);
+};
 const erfaring = (s: Spiller) => Object.values(s.xp).reduce((a, b) => a + b, 0);
 /** Har du spilt uten kontakt siden sist, er kopien på maskinen den nyeste. */
 export const nyeste = (
     tjener: Spiller,
     her: Spiller | null,
-    alene: Spiller | null = null
+    alene: Spiller | null = null,
+    flyttet = false
 ): Spiller => {
     if (her)
-        return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener)
+        return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener) + (flyttet ? 1 : 0)
             ? { ...her, teig: tjener.teig }
             : tjener;
     // Ny hos tjeneren, men har spilt alene først: ta med figuren. Teigen setter du ned på nytt.
@@ -82,28 +101,54 @@ export const nyeste = (
 };
 
 /* ---------- hvor pent bildet er ---------- */
-export type Bilde = 'pent' | 'raskt';
-const BILDE = 'taakelandet:bilde';
+const BILDE = 'taakelandet:bilde',
+    FORSLAG = 'taakelandet:bildeforslag',
+    SELV = 'taakelandet:bildeselv',
+    TAK = 'taakelandet:bildetak',
+    /** Det valgene het før det ble fire av dem. */
+    GAMLE: Record<string, Bildevalg> = { pent: 'vanlig', raskt: 'enkel' };
 /** Valget eleven har tatt, eller det spillet fant ut forrige gang. */
-export const hentBilde = (): Bilde | null => {
+export const hentBilde = (): Bildevalg | null => {
     try {
-        const v = localStorage.getItem(BILDE);
-        return v === 'pent' || v === 'raskt' ? v : null;
+        const v = localStorage.getItem(BILDE) ?? '';
+        return GAMLE[v] ?? (BILDEVALG.includes(v as Bildevalg) ? (v as Bildevalg) : null);
     } catch {
         return null;
     }
 };
-export const lagreBilde = (b: Bilde) => skriv(BILDE, b);
+/** `selv` er når eleven har valgt det i pausevinduet. Det valget rører spillet ikke. */
+export const lagreBilde = (b: Bildevalg, selv = false) => {
+    skriv(BILDE, b);
+    skriv(SELV, selv ? 'ja' : '');
+};
+const les = (n: string) => {
+    try {
+        return localStorage.getItem(n) ?? '';
+    } catch {
+        return '';
+    }
+};
+export const valgteSelv = () => les(SELV) === 'ja';
+/** Dette bildet var for tungt for maskinen. Det, og de finere, foreslås ikke igjen. */
+export const forTungtBilde = (b: Bildevalg) => skriv(TAK, b);
+/** Hvert forslag om et finere bilde kommer bare én gang, og aldri om vi vet at det er for tungt. */
+export const nyttForslag = (b: Bildevalg) => {
+    const sagt = les(FORSLAG).split(' '),
+        tak = BILDEVALG.indexOf(les(TAK) as Bildevalg);
+    if (sagt.includes(b) || (tak >= 0 && BILDEVALG.indexOf(b) >= tak)) return false;
+    skriv(FORSLAG, [...sagt, b].join(' ').trim());
+    return true;
+};
 
 /* ---------- lyd ---------- */
 const LYD = 'taakelandet:lyd';
-export type Lydvalg = { demp: boolean; utenMusikk: boolean };
+export type Lydvalg = { demp: boolean; utenMusikk: boolean; utenRist: boolean };
 export const hentLydvalg = (): Lydvalg => {
     try {
         const v = JSON.parse(localStorage.getItem(LYD) ?? '{}') as Partial<Lydvalg>;
-        return { demp: !!v.demp, utenMusikk: !!v.utenMusikk };
+        return { demp: !!v.demp, utenMusikk: !!v.utenMusikk, utenRist: !!v.utenRist };
     } catch {
-        return { demp: false, utenMusikk: false };
+        return { demp: false, utenMusikk: false, utenRist: false };
     }
 };
 export const lagreLydvalg = (v: Lydvalg) => skriv(LYD, v);

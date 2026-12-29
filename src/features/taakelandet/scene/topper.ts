@@ -43,8 +43,8 @@ export class Toppene {
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
-        this.stang = new Mange(s.ute, stangform(), 14, this.mat);
-        this.vimpel = new Mange(s.ute, vimpelform(), 14, this.mat, false);
+        this.stang = new Mange(s.ute, stangform(), 14, this.mat).hvert();
+        this.vimpel = new Mange(s.ute, vimpelform(), 14, this.mat, false).hvert();
         this.ring = new Mange(
             s.ute,
             new T.TorusGeometry(2.9, 0.17, hoy ? 7 : 5, hoy ? 40 : 26),
@@ -158,7 +158,7 @@ export class Toppene {
                 liv: 1.5,
                 g: 6,
             });
-        s.gaXp('klatre', Math.round(12 + h));
+        s.gaXp('klatre', Math.round(6 + h * 0.6));
         s.faPenger(3 + Math.round(h / 4), x, y + 1.4, z);
         if (slag === 'spir') s.faLysfro(x, y + 1.2, z);
         s.tavle.endret();

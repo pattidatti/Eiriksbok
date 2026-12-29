@@ -10,7 +10,7 @@ import {
 } from 'three';
 import type { Flate } from '../regler/flater';
 import { GLO, fro, ny, tilf, type Bygg } from './bygg';
-import { ball, dreid, lokk, ring, slange, stang } from './former';
+import { ball, blomstertue, dreid, lokk, ring, slange, stang } from './former';
 
 export const TRE = '#a87443',
     TRE2 = '#6f4a31',
@@ -927,8 +927,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 0.1,
                 4.1
             );
-            ball(b, 0.46, '#6faa50', s * 3.4, 0.9, 4.1, 0, 0, 0, 1, 1);
-            ball(b, 0.3, '#86be5e', s * 3.4, 1.35, 4.1, 0, 0, 0, 1, 1);
+            blomstertue(b, s * 3.4, 0.62, 4.1, 0.85, K.fin ? 36 : 0, K.fin ? 11 : 0);
         }
         INFO.bank = {
             l: 7,

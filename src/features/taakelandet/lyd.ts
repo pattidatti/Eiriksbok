@@ -5,6 +5,7 @@
 
 import PLAN from './lydplan.json';
 import { klem } from './regler/tall';
+import { rist } from './telefon';
 
 type Fil = keyof typeof PLAN;
 type Sus = 'bandpass' | 'lowpass' | 'highpass';
@@ -292,6 +293,9 @@ export const stoppLyd = () => {
 /** Det musikken trenger. Null når lyden ikke er i gang, eller når eleven har slått av musikken. */
 export const lydanlegg = () =>
     ac && !av && !utenMusikk && ac.state === 'running' ? { ac, ut: musikk } : null;
+/** Det lydene i villmarka trenger. De lages i nettleseren, i villyd.ts. */
+export const effektanlegg = () =>
+    ac && !av && ac.state === 'running' ? { ac, ut, sus: buf, ekko: ihule ? ekko : null } : null;
 /** Når musikken er selve øyeblikket, legger fanfarene seg bak den i stedet for omvendt. */
 export const musikkForan = (v: boolean) => {
     foran = v;
@@ -533,6 +537,13 @@ const LYD = {
         sus(500, 0.35, 0.5 * v, 1, 'lowpass', 180);
         tone(260, 0.2, 0.2 * v, 'sine', 120);
     },
+    // Et troll som snorker: først drar det inn lufta så det raller, så blåser det ut.
+    snork: (v: number) => {
+        for (let i = 0; i < 9; i++)
+            tone(64 + i * 2.4, 0.13, (0.1 + i * 0.035) * v, 'sawtooth', 52 + i * 2, i * 0.115);
+        sus(230, 1.05, 0.5 * v, 1.4, 'bandpass', 620);
+        setTimeout(() => sus(520, 1.25, 0.42 * v, 0.8, 'lowpass', 160), 1450);
+    },
     snubl: (v: number) => {
         tone(320, 0.2, 0.25 * v, 'triangle', 110);
         sus(250, 0.3, 0.6 * v, 0.6, 'lowpass', 90);
@@ -601,6 +612,7 @@ const opptak = (navn: Lyden, v: number, n?: number): boolean => {
     );
 };
 export const lyd = (navn: Lyden, v = 1, n?: number) => {
+    rist(navn, v);
     if (!ac || av || v < 0.03 || ac.state !== 'running') return;
     const t = ac.currentTime;
     if (t - (sist[navn] ?? -1) < 0.045) return;

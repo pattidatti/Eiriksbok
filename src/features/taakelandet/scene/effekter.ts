@@ -4,13 +4,13 @@ import * as T from 'three';
 import { ARTER, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { rutetall } from '../regler/tall';
-import type { Krukke, Tingen } from '../regler/ting';
-import { Mange, felles, fro, ny, rent, stoff } from './bygg';
+import { TING, type Krukke, type Tingen } from '../regler/ting';
+import { Mange, egneFarger, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
 import { tingmodell } from './tingdeler';
-import { HOYDE } from './monstre';
+import { FALL, HOYDE } from './monstre';
 import { Myk } from './myk';
 
 type Bit = {
@@ -66,6 +66,7 @@ const F: Record<string, T.Color> = {};
 export const farge = (c: string) => (F[c] ??= new T.Color(c));
 const HVIT = new T.Color(1, 1, 1);
 
+const STILLE = { x: 0, z: 0 };
 export class Effekter {
     readonly rot = new T.Group();
     private biter: Bit[] = [];
@@ -87,6 +88,15 @@ export class Effekter {
     private bak: Mange;
     private liv: Mange;
     private ting: Partial<Record<Tingen, Mange>> = {};
+    private tingmat = stoff();
+    private lagTing(t: Tingen) {
+        return (this.ting[t] = new Mange(this.rot, tingmodell(t), 30, this.tingmat));
+    }
+    /** Lager det som kan falle på bakken, på forhånd, én ting om gangen. */
+    *forbered() {
+        for (const t of Object.keys(TING) as Tingen[])
+            if (!this.ting[t]) yield void this.lagTing(t).ferdig();
+    }
     /** Døde monstre som alt har løst seg opp. */
     private borte = new Set<number>();
     private vifter: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
@@ -214,6 +224,8 @@ export class Effekter {
             glo?: boolean;
             sprett?: boolean;
             spred?: number;
+            /** Alt flyr mest denne veien, i meter i sekundet. */
+            mot?: { x: number; z: number };
         } = {}
     ) {
         const {
@@ -225,6 +237,7 @@ export class Effekter {
             glo = false,
             sprett = true,
             spred = 0.2,
+            mot = STILLE,
         } = o;
         for (let i = 0; i < n && this.biter.length < 480; i++) {
             const a = Math.random() * 6.283,
@@ -233,9 +246,9 @@ export class Effekter {
                 x: x + (Math.random() - 0.5) * spred,
                 y: y + (Math.random() - 0.5) * spred,
                 z: z + (Math.random() - 0.5) * spred,
-                vx: Math.cos(a) * v,
+                vx: Math.cos(a) * v + mot.x * (0.5 + Math.random() * 0.5),
                 vy: opp * (0.4 + Math.random() * 0.8),
-                vz: Math.sin(a) * v,
+                vz: Math.sin(a) * v + mot.z * (0.5 + Math.random() * 0.5),
                 liv: 0,
                 maks: liv * (0.6 + Math.random() * 0.7),
                 s: s * (0.6 + Math.random() * 0.8),
@@ -442,7 +455,7 @@ export class Effekter {
                 l.z += l.vz * dt;
                 l.y = Math.max(this.gulv(l.x, l.z) + 0.1, l.y + l.vy * dt);
             }
-            const m = (this.ting[l.t] ??= new Mange(this.rot, tingmodell(l.t), 30, stoff()));
+            const m = this.ting[l.t] ?? this.lagTing(l.t);
             for (let i = 0; i < Math.min(l.n, 3); i++)
                 m.legg(l.x + i * 0.12, l.y + i * 0.2, l.z, l.liv * 5 + i, 0.9);
             return true;
@@ -685,7 +698,7 @@ export class Effekter {
             }
             this.sist.set(k.id, k.truffet);
             if (k.t !== 'dod') this.borte.delete(k.id);
-            else if (k.tid >= 0.42 && !this.borte.has(k.id)) {
+            else if (k.tid >= FALL[k.dyr].los && !this.borte.has(k.id)) {
                 this.borte.add(k.id);
                 const st = HOYDE[k.dyr] * 0.42 * (k.stor ?? 1),
                     y = hoydeAv(k) + st * 0.5,
@@ -759,7 +772,7 @@ const strek = (
     if (m.m.count >= m.m.instanceMatrix.count) return;
     V.set(dx, 0, 0).applyQuaternion(BLIKK);
     m.m.setMatrixAt(m.m.count, M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b, 1, 1)));
-    m.m.setColorAt(m.m.count, c);
+    c.toArray(egneFarger(m.m), m.m.count * 3);
     m.m.count++;
 };
 const ROYK = [new T.Color('#8d8794'), new T.Color('#3d3645')],
@@ -886,6 +899,7 @@ const buestoff = () =>
   vec3 c = mix(farge, vec3(1.), .1 + .9 * kjerne);
   gl_FragColor = vec4(c, a * (.5 + .5 * kjerne));
   #include <colorspace_fragment>
+  ${kvalitet.niva > 1 ? 'gl_FragColor.rgb *= 1. + 1.3 * kjerne;' : ''}
  }`,
     });
 const VN = 18,

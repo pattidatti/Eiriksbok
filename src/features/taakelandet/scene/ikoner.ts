@@ -5,29 +5,36 @@ import { BYGGTING } from '../regler/teig';
 import { REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
 import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
+import { prove, pust } from './forhaand';
 import { figurdeler } from './folkdeler';
 import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './tingdeler';
 import { modellen } from './steder';
 import { modellnavn } from './teiger';
 
-let ferdige: Record<string, string> | null = null;
-export const ikoner = (): Record<string, string> => {
-    if (ferdige) return ferdige;
+let ferdige: Promise<Record<string, string>> | null = null;
+/** Tegner noen få om gangen, for de er mange, og spillet er alt i gang. */
+export const ikoner = () => (ferdige ??= tegnAlle());
+const tegnAlle = async () => {
     const ut: Record<string, string> = {},
         S = 128,
         g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     g.setSize(S, S, false);
     g.toneMapping = T.NeutralToneMapping;
+    g.toneMappingExposure = 1.35;
     const s = new T.Scene(),
         k = new T.PerspectiveCamera(26, 1, 1, 200),
         l = new T.DirectionalLight('#fff2dc', 3.2),
         mat = stoff({ side: T.DoubleSide });
     s.fog = new T.FogExp2('#ffffff', 0);
     l.position.set(2.5, 4, 3);
-    s.add(l, new T.HemisphereLight('#dfe8ff', '#8a6a7a', 1.7));
+    s.add(l, new T.HemisphereLight('#dfe8ff', '#8a6a7a', 1.7), prove(mat));
+    await g.compileAsync(s, k);
+    // Bilder som er tegnet, men ikke gjort om til filer ennå.
+    const paaVei: Promise<void>[] = [];
+    let fra = performance.now();
     /** Tegner én modell, eller flere oppå hverandre. */
-    const ta = (
+    const ta = async (
         navn: string,
         deler: T.BufferGeometry | [T.BufferGeometry, string][],
         farge = '#ffffff',
@@ -65,36 +72,65 @@ export const ikoner = (): Record<string, string> => {
         k.position.set(0, d * 0.42, d * 0.92);
         k.lookAt(0, 0, 0);
         g.render(s, k);
-        ut[navn] = g.domElement.toDataURL('image/png');
+        const c = document.createElement('canvas');
+        c.width = c.height = S;
+        c.getContext('2d')!.drawImage(g.domElement, 0, 0);
+        paaVei.push(
+            new Promise((klar) =>
+                c.toBlob((b) => {
+                    if (b) ut[navn] = URL.createObjectURL(b);
+                    klar();
+                })
+            )
+        );
         for (const m of gruppe) {
             s.remove(m);
             m.dispose();
         }
+        if (performance.now() - fra < 6) return;
+        await pust();
+        fra = performance.now();
     };
-    for (const t of Object.keys(TING) as Tingen[]) ta(t, tingmodell(t));
+    for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
     const d = figurdeler();
     for (let i = 0; i < 3; i++) {
-        ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
-        ta(`hakke${i}`, i ? d.hakke : d.hakke0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
+        await ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
+        await ta(
+            `hakke${i}`,
+            i ? d.hakke : d.hakke0,
+            REDSKAP[i].metall,
+            0.35,
+            Math.PI / 2,
+            0,
+            0.72
+        );
     }
-    ta('vaapen0', d.klubbe, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
+    await ta('vaapen0', d.klubbe, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
     for (let i = 1; i < 4; i++)
-        ta(`vaapen${i}`, i === 3 ? d.sverd3 : d.sverd, VAAPEN[i].metall, 0.9, Math.PI / 2, 0, 0.78);
-    ta('klaer0', d.kropp, '#d2553d');
-    ta('klaer1', [
+        await ta(
+            `vaapen${i}`,
+            i === 3 ? d.sverd3 : d.sverd,
+            VAAPEN[i].metall,
+            0.9,
+            Math.PI / 2,
+            0,
+            0.78
+        );
+    await ta('klaer0', d.kropp, '#d2553d');
+    await ta('klaer1', [
         [d.kropp, '#a98a6c'],
         [d.vest1, '#ffffff'],
     ]);
-    ta('klaer2', [
+    await ta('klaer2', [
         [d.kropp, '#6d7f9c'],
         [d.vest2, '#ffffff'],
     ]);
-    ta('sekk', d.ryggsekk, '#d3a468', 0, Math.PI + 0.5);
-    ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
-    for (const b of BYGGTING) ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
+    await ta('sekk', d.ryggsekk, '#d3a468', 0, Math.PI + 0.5);
+    await ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
+    for (const b of BYGGTING) await ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {
         const rute = (i: number, j: number) => ({ t: 'tak' as const, i, j, h: 0, r: 0 });
-        ta(
+        await ta(
             `kloss:${k}`,
             k === 'tak'
                 ? takgeo({ x: 0, z: 0 }, [rute(0, 0), rute(1, 0), rute(0, 1), rute(1, 1)])
@@ -104,8 +140,9 @@ export const ikoner = (): Record<string, string> => {
             0.6
         );
     }
+    await Promise.all(paaVei);
     mat.dispose();
     g.dispose();
     g.forceContextLoss();
-    return (ferdige = ut);
+    return ut;
 };

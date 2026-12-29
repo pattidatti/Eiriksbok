@@ -7,7 +7,7 @@ import {
     type ReactNode,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { LocateFixed, ScanSearch, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowRightToLine, LocateFixed, ScanSearch, ZoomIn, ZoomOut } from 'lucide-react';
 import { emptyClip, moveSelection, putClip, seek, selectClip } from './actions';
 import { ClipView } from './ClipView';
 import { CurveLane } from './CurveLane';
@@ -66,6 +66,7 @@ export function Timeline({ project }: { project: Project }) {
     // På mobil trenger knappene i spornavnet plassen, så der blir sporene aldri lavere.
     const LANE = Math.round((compact ? Math.max(68, lane) : lane) * scale);
     const { marks = [] } = project;
+    const inGrid = project.tracks.some((t) => t.slots.some(Boolean));
     const MARK = marks.length > 0 ? Math.round((compact ? 30 : 24) * scale) : 0;
     const RULER = Math.round((compact ? 52 : 40) * scale) + MARK;
     const LOOP = Math.round((compact ? 24 : 16) * scale);
@@ -331,7 +332,7 @@ export function Timeline({ project }: { project: Project }) {
     };
 
     const lines = {
-        backgroundImage: `linear-gradient(to right, var(--color-linje) 1px, transparent 1px)${zoom >= 16 ? ', linear-gradient(to right, var(--color-pille) 1px, transparent 1px)' : ''}`,
+        backgroundImage: `linear-gradient(to right, var(--color-takt) 1px, transparent 1px)${zoom >= 16 ? ', linear-gradient(to right, var(--color-rute) 1px, transparent 1px)' : ''}`,
         backgroundSize: `${barWidth * everyBar}px 100%, ${zoom}px 100%`,
     };
     const { loop } = project;
@@ -347,6 +348,29 @@ export function Timeline({ project }: { project: Project }) {
                 zoomAround={zoomAround}
                 setZoom={(next, left) => setZoom(next, () => left)}
             />
+            {projectEnd(project) === 0 && (
+                <div
+                    className="pointer-events-none absolute right-0 bottom-0 z-20 flex flex-col items-center justify-center gap-3 p-4 text-center"
+                    style={{ left: HEAD, top: RULER }}
+                >
+                    <p className="max-w-sm rounded-flate bg-side/90 px-3 py-1 text-kort text-blekk">
+                        {inGrid
+                            ? 'Her blir låta til. Radene i rutenettet blir vers og refreng.'
+                            : compact
+                              ? 'Tomt her ennå. Hent en beat i biblioteket.'
+                              : 'Tomt her ennå. Dra en beat hit fra biblioteket.'}
+                    </p>
+                    {inGrid && (
+                        <button
+                            type="button"
+                            onClick={() => set({ sheet: { id: 'form' } })}
+                            className="pressable focus-ring pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full bg-blekk px-5 text-under font-bold text-white"
+                        >
+                            <ArrowRightToLine className="size-5" /> Lag låt av scenene
+                        </button>
+                    )}
+                </div>
+            )}
             {playing && !follow && (
                 <button
                     type="button"
@@ -430,7 +454,7 @@ export function Timeline({ project }: { project: Project }) {
                                         title="Trykk for å gå hit. Høyreklikk for flere valg."
                                         onClick={() => seek(at)}
                                         onContextMenu={(e) => markMenu(e, i, at, to)}
-                                        className="focus-ring absolute top-0 overflow-hidden rounded-md bg-side text-left text-[max(13px,0.8125rem)] font-bold text-blekk hover:brightness-95"
+                                        className="focus-ring absolute top-0 overflow-hidden rounded-md bg-side text-left text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk hover:brightness-95"
                                         style={{
                                             left: at * zoom,
                                             width: (to - at) * zoom - 2,
@@ -438,9 +462,9 @@ export function Timeline({ project }: { project: Project }) {
                                         }}
                                     >
                                         <span
-                                            className="absolute inset-x-0 bottom-0 bg-himmel"
+                                            className="absolute inset-0 bg-himmel"
                                             style={{
-                                                height: `${energyAt(project, at, to) * 100}%`,
+                                                opacity: 0.25 + 0.75 * energyAt(project, at, to),
                                             }}
                                         />
                                         <span className="relative truncate px-1.5">{name}</span>
@@ -599,23 +623,6 @@ export function Timeline({ project }: { project: Project }) {
                     >
                         <div className="sticky left-0 flex max-w-[100vw] flex-wrap items-center gap-2 px-3 py-3">
                             <NewTrack />
-                            {projectEnd(project) === 0 &&
-                                project.tracks.some((t) => t.slots.some(Boolean)) && (
-                                    <button
-                                        type="button"
-                                        onClick={() => set({ sheet: { id: 'form' } })}
-                                        className="pressable focus-ring inline-flex h-11 items-center rounded-full bg-blekk px-5 text-under font-bold text-white"
-                                    >
-                                        Lag låt av scenene
-                                    </button>
-                                )}
-                            {project.tracks.length === 0 && (
-                                <span className="ml-3 text-under text-dempet">
-                                    {compact
-                                        ? 'Eller hent noe fra biblioteket.'
-                                        : 'Eller dra noe fra biblioteket hit.'}
-                                </span>
-                            )}
                         </div>
                     </div>
 

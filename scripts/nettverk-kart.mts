@@ -1,7 +1,7 @@
 // Lager kartene til nettverksspillet: kystlinje, byer og ferdige sjøveier mellom alle byene.
-// Kjøres for hånd når et kapittel får nye byer: npx tsx scripts/nettverk-kart.mts
+// Kjøres for hånd når et kapittel får nye byer: npx tsx scripts/nettverk-kart.mts (eller med `verden` for bare ett)
 // Resultatet (src/games/nettverk/kart/*.json) sjekkes inn, så spillet slipper å regne på det.
-import { readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { geoConicConformal, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 
@@ -22,6 +22,12 @@ interface Kapittel {
     unna?: string;
     /** Størrelsen på kartet, når det skal være større enn skjermen. */
     maal?: [number, number];
+    /** Landet sør for `y` (i kartenheter) presses sammen, og det lengst i vest og øst trekkes inn. */
+    sorpress?: { y: number; k: number; vest: [number, number]; ost: [number, number] };
+    /** Hele feltet kartet dekker, når det går lenger enn rammen: venstre, topp, høyre, bunn. */
+    felt?: [number, number, number, number];
+    /** Byene i sør. Et skip kan bare seile dit når veien ikke er lenger enn `lengst`. */
+    sor?: { byer: string[]; lengst: number };
 }
 
 const KANT = 500; // kartet går utenfor spillflata, så brede og høye skjermer også fylles
@@ -58,8 +64,18 @@ const FUNN: Record<string, P> = {
     peipus: [27.4, 58.6],
     lindisfarne: [-1.8, 55.65],
     eketorp: [16.55, 56.4],
+    santiago: [-8.54, 42.88],
+    alhambra: [-3.59, 37.18],
+    avignon: [4.81, 43.95],
+    pisa: [10.4, 43.72],
+    colosseum: [12.49, 41.89],
+    etna: [15.0, 37.75],
+    olympos: [22.35, 40.08],
+    pyramidene: [31.13, 29.98],
 };
-const funn: Record<string, Record<string, P>> = {};
+const funn: Record<string, Record<string, P>> = existsSync('src/games/nettverk/kart/funn.json')
+    ? JSON.parse(readFileSync('src/games/nettverk/kart/funn.json', 'utf8'))
+    : {};
 
 const KAPITLER: Kapittel[] = [
     {
@@ -186,7 +202,7 @@ const KAPITLER: Kapittel[] = [
         ],
     },
     {
-        // Den åpne verdenen: 19 byer på et kart som er større enn skjermen, så hver region får god plass
+        // Den åpne verdenen: 36 byer på et kart som er større enn skjermen, så hver region får god plass
         id: 'verden',
         maal: [2700, 1500],
         unna: 'visby',
@@ -217,6 +233,43 @@ const KAPITLER: Kapittel[] = [
             london: { navn: 'London', pos: [-0.5, 51.65] },
             boston: { navn: 'Boston', pos: [-0.1, 53.1] },
             koln: { navn: 'Köln', pos: [7.0, 50.95], innland: true },
+            frankfurt: { navn: 'Frankfurt', pos: [8.9, 50.2], innland: true },
+            nurnberg: { navn: 'Nürnberg', pos: [11.3, 49.35], innland: true },
+            praha: { navn: 'Praha', pos: [14.6, 50.0], innland: true },
+            krakow: { navn: 'Kraków', pos: [19.9, 50.05], innland: true },
+            rouen: { navn: 'Rouen', pos: [1.3, 49.3] },
+            bordeaux: { navn: 'Bordeaux', pos: [-0.3, 44.7] },
+            lisboa: { navn: 'Lisboa', pos: [-8.9, 38.8] },
+            sevilla: { navn: 'Sevilla', pos: [-5.7, 37.6] },
+            barcelona: { navn: 'Barcelona', pos: [2.0, 41.5] },
+            marseille: { navn: 'Marseille', pos: [5.4, 43.5] },
+            genova: { navn: 'Genova', pos: [8.8, 44.6] },
+            firenze: { navn: 'Firenze', pos: [11.2, 43.4] },
+            venezia: { navn: 'Venezia', pos: [12.4, 45.7] },
+            ragusa: { navn: 'Ragusa', pos: [18.2, 42.9] },
+            konstantinopel: { navn: 'Konstantinopel', pos: [28.8, 41.1] },
+            aleksandria: { navn: 'Aleksandria', pos: [30.0, 31.0] },
+            tunis: { navn: 'Tunis', pos: [10.0, 36.6] },
+        },
+        sorpress: { y: 1540, k: 0.6, vest: [200, 0.48], ost: [2500, 0.5] },
+        felt: [-400, -300, 3100, 2820],
+        sor: {
+            byer: [
+                'rouen',
+                'bordeaux',
+                'lisboa',
+                'sevilla',
+                'barcelona',
+                'marseille',
+                'genova',
+                'firenze',
+                'venezia',
+                'ragusa',
+                'konstantinopel',
+                'aleksandria',
+                'tunis',
+            ],
+            lengst: 1900,
         },
         sund: [
             ORESUND,
@@ -227,6 +280,43 @@ const KAPITLER: Kapittel[] = [
             [
                 [1.6, 51.5],
                 [0.6, 51.5],
+            ],
+            // Seinen, Gironde, Guadalquivir og Arno
+            [
+                [-0.2, 49.5],
+                [0.6, 49.45],
+                [1.1, 49.4],
+            ],
+            [
+                [-1.4, 45.65],
+                [-0.9, 45.3],
+                [-0.5, 44.9],
+            ],
+            [
+                [-6.6, 36.7],
+                [-6.1, 37.3],
+            ],
+            [
+                [9.9, 43.6],
+                [10.8, 43.5],
+            ],
+            // Gibraltar, Messina, Dardanellene
+            [
+                [-6.3, 35.9],
+                [-5.5, 35.97],
+                [-4.8, 36.05],
+            ],
+            [
+                [15.5, 37.6],
+                [15.62, 38.2],
+                [15.5, 38.6],
+            ],
+            [
+                [25.8, 39.9],
+                [26.3, 40.1],
+                [26.7, 40.4],
+                [27.4, 40.7],
+                [28.6, 40.9],
             ],
             [
                 [28.5, 59.9],
@@ -760,14 +850,228 @@ NATUR.ost = {
     fjell: NATUR.vest.fjell,
 };
 
-// Den åpne verdenen har naturen fra hansakartet, som dekker det samme området
-NATUR.verden = NATUR.hansa;
+// Den åpne verdenen har naturen fra hansakartet i nord, og sin egen i sør
+NATUR.verden = {
+    elver: [
+        ...NATUR.hansa.elver,
+        // Loire, Garonne, Rhône
+        [
+            [3.9, 45.2],
+            [3.2, 47.0],
+            [1.9, 47.9],
+            [0.1, 47.3],
+            [-1.6, 47.2],
+            [-2.2, 47.25],
+        ],
+        [
+            [1.0, 42.9],
+            [1.4, 43.6],
+            [0.3, 44.3],
+            [-0.5, 44.9],
+            [-1.0, 45.5],
+        ],
+        [
+            [6.6, 46.4],
+            [5.0, 45.8],
+            [4.8, 44.6],
+            [4.7, 43.4],
+        ],
+        // Ebro, Tajo, Duero, Guadalquivir
+        [
+            [-4.0, 43.0],
+            [-1.8, 42.2],
+            [-0.2, 41.3],
+            [0.8, 40.7],
+        ],
+        [
+            [-2.0, 40.5],
+            [-4.0, 39.8],
+            [-6.8, 39.7],
+            [-8.6, 39.2],
+            [-9.2, 38.65],
+        ],
+        [
+            [-3.0, 41.8],
+            [-5.6, 41.5],
+            [-7.4, 41.1],
+            [-8.7, 41.15],
+        ],
+        [
+            [-3.0, 38.0],
+            [-4.8, 37.9],
+            [-6.0, 37.4],
+            [-6.4, 36.8],
+        ],
+        // Po, Tiber, Donau, Nilen
+        [
+            [7.3, 44.9],
+            [9.2, 45.1],
+            [11.0, 45.0],
+            [12.4, 44.95],
+        ],
+        [
+            [12.1, 43.7],
+            [12.6, 42.6],
+            [12.3, 41.75],
+        ],
+        [
+            [9.0, 48.2],
+            [11.4, 48.75],
+            [13.5, 48.6],
+            [16.4, 48.2],
+            [18.8, 47.8],
+            [19.0, 46.0],
+            [20.5, 45.0],
+            [22.6, 44.5],
+            [25.5, 43.7],
+            [28.0, 44.6],
+            [29.6, 45.2],
+        ],
+        [
+            [31.3, 27.0],
+            [31.2, 30.1],
+            [30.6, 30.9],
+            [30.4, 31.4],
+        ],
+        [
+            [31.2, 30.1],
+            [31.6, 30.9],
+            [31.85, 31.5],
+        ],
+    ],
+    sjoer: NATUR.hansa.sjoer,
+    fjell: [
+        ...NATUR.hansa.fjell,
+        // Alpene, Pyreneene, Sentralmassivet
+        {
+            hoyde: 1,
+            bredde: 44,
+            p: [
+                [6.9, 44.4],
+                [6.9, 45.8],
+                [8.4, 46.5],
+                [10.6, 46.8],
+                [13.2, 47.2],
+            ],
+        },
+        {
+            hoyde: 0.85,
+            bredde: 26,
+            p: [
+                [-1.4, 43.0],
+                [0.6, 42.6],
+                [2.2, 42.4],
+            ],
+        },
+        {
+            hoyde: 0.45,
+            bredde: 34,
+            p: [
+                [2.8, 45.6],
+                [3.4, 44.5],
+            ],
+        },
+        // Spania
+        {
+            hoyde: 0.55,
+            bredde: 28,
+            p: [
+                [-6.6, 43.0],
+                [-4.6, 43.1],
+            ],
+        },
+        {
+            hoyde: 0.5,
+            bredde: 26,
+            p: [
+                [-6.0, 40.4],
+                [-3.6, 41.0],
+            ],
+        },
+        {
+            hoyde: 0.8,
+            bredde: 26,
+            p: [
+                [-4.2, 37.0],
+                [-2.6, 37.2],
+            ],
+        },
+        // Italia og Balkan
+        {
+            hoyde: 0.6,
+            bredde: 24,
+            p: [
+                [9.8, 44.4],
+                [12.6, 43.2],
+                [13.8, 42.1],
+                [15.4, 40.7],
+                [16.3, 39.2],
+            ],
+        },
+        {
+            hoyde: 0.75,
+            bredde: 32,
+            p: [
+                [15.2, 45.2],
+                [17.4, 43.9],
+                [19.6, 42.7],
+                [21.2, 40.6],
+                [21.8, 39.0],
+            ],
+        },
+        {
+            hoyde: 0.6,
+            bredde: 28,
+            p: [
+                [22.9, 43.0],
+                [25.4, 42.7],
+            ],
+        },
+        // Anatolia, Atlas
+        {
+            hoyde: 0.8,
+            bredde: 40,
+            p: [
+                [30.0, 37.0],
+                [33.5, 37.2],
+                [36.0, 38.4],
+            ],
+        },
+        {
+            hoyde: 0.85,
+            bredde: 40,
+            p: [
+                [-7.5, 31.6],
+                [-4.0, 33.4],
+                [1.0, 35.2],
+                [6.4, 35.4],
+            ],
+        },
+    ],
+};
 
 const verden = JSON.parse(readFileSync('public/data/world/countries-50m.json', 'utf8'));
 // Slått sammen til bare land: dagens grenser hører ikke hjemme i middelalderen
 const land = topojson.merge(verden, verden.objects.countries.geometries) as never;
 
+/** Tar bort punktene som ligger på en rett strek, så de lange veiene ikke fyller fila. */
+function tynn(p: P[]): P[] {
+    if (p.length < 3) return p;
+    const [[ax, ay], [bx, by]] = [p[0], p.at(-1)!];
+    const l = Math.hypot(bx - ax, by - ay) || 1;
+    let [verst, ved] = [0, 0];
+    p.forEach(([x, y], i) => {
+        const d = Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / l;
+        if (d > verst) [verst, ved] = [d, i];
+    });
+    if (verst < 1.6 && l < 90) return [p[0], p.at(-1)!];
+    if (verst < 1.6) ved = p.length >> 1;
+    return [...tynn(p.slice(0, ved + 1)), ...tynn(p.slice(ved)).slice(1)];
+}
+
+const bare = process.argv.slice(2);
 for (const k of KAPITLER) {
+    if (bare.length && !bare.includes(k.id)) continue;
     const [W, H] = k.maal ?? [1600, 900];
     const [[x0, y0], [x1, y1]] = k.ramme;
     const punkter: P[] = [];
@@ -785,28 +1089,48 @@ for (const k of KAPITLER) {
             ],
             { type: 'MultiPoint', coordinates: punkter }
         )
-        .clipExtent([
-            [-KANT, -KANT / (k.press?.k ?? 1)],
-            [W + KANT, H + KANT],
-        ]);
+        .clipExtent(
+            k.felt
+                ? [
+                      [-1500, -KANT / (k.press?.k ?? 1)],
+                      [4400, 4000],
+                  ]
+                : [
+                      [-KANT, -KANT / (k.press?.k ?? 1)],
+                      [W + KANT, H + KANT],
+                  ]
+        );
 
     const kart = (p: P): P => {
         const [x, y] = proj(p) as P;
         return press([x, y]);
     };
-    const press = ([x, y]: P): P =>
-        k.press
-            ? [
-                  W / 2 + (x - W / 2) * k.press.bredere,
-                  y < k.press.y ? k.press.y - (k.press.y - y) * k.press.k : y,
-              ]
-            : [x, y];
+    const press = ([x, y]: P): P => {
+        if (!k.press) return [x, y];
+        const bred = W / 2 + (x - W / 2) * k.press.bredere;
+        const q = k.sorpress;
+        if (!q || y < q.y - 40)
+            return [bred, y < k.press.y ? k.press.y - (k.press.y - y) * k.press.k : y];
+        // Overgangen er myk, så kysten ikke får en knekk
+        const u = Math.min(1, (y - q.y + 40) / 200);
+        const inn =
+            bred < q.vest[0]
+                ? q.vest[0] + (bred - q.vest[0]) * q.vest[1]
+                : bred > q.ost[0]
+                  ? q.ost[0] + (bred - q.ost[0]) * q.ost[1]
+                  : bred;
+        return [bred + (inn - bred) * u, y > q.y ? q.y + (y - q.y) * q.k : y];
+    };
 
     if (k.id !== 'pest')
         funn[k.id] = Object.fromEntries(
             Object.entries(FUNN)
                 .map(([id, p]) => [id, kart(p).map(Math.round) as P] as const)
-                .filter(([, [x, y]]) => x > 30 && x < W - 30 && y > 40 && y < H - 40)
+                .filter(([, [x, y]]) =>
+                    k.felt
+                        ? x > k.felt[0] + 60 && x < k.felt[2] - 60 && y > 40 && y < k.felt[3] - 60
+                        : x > 30 && x < W - 30 && y > 40 && y < H - 40
+                )
         );
 
     // Kystlinja som ringer
@@ -845,9 +1169,9 @@ for (const k of KAPITLER) {
         .join('');
 
     // Rutenett over sjøen
-    const M = 200;
+    const M = k.felt ? 400 : 200;
     const nx = (W + 2 * M) / C;
-    const ny = (H + 2 * M) / C;
+    const ny = ((k.felt?.[3] ?? H + M) + M) / C;
     const erLand = new Uint8Array(nx * ny);
     for (let j = 0; j < ny; j++) {
         const y = j * C - M + C / 2;
@@ -947,6 +1271,14 @@ for (const k of KAPITLER) {
         const [x, y] = [i * C - M - unna.x, j * C - M - unna.y];
         return Math.hypot(x, y) < 92 ? 5 : 0;
     };
+    const lengden = (til: number, forrige: Int32Array) => {
+        let n = 0;
+        for (let c = til; forrige[c] >= 0; c = forrige[c]) {
+            const d = Math.abs(c - forrige[c]);
+            n += d === 1 || d === nx ? C : C * Math.SQRT2;
+        }
+        return n;
+    };
     const veier: Record<string, number[]> = {};
     for (let a = 0; a < byer.length; a++) {
         if (innland(byer[a].id)) continue;
@@ -983,6 +1315,10 @@ for (const k of KAPITLER) {
             }
         for (let b = a + 1; b < byer.length; b++) {
             if (innland(byer[b].id)) continue;
+            const sorpaa = [a, b].some((i) => k.sor?.byer.includes(byer[i].id));
+            // Kostnaden regnes i ruter, og er aldri mindre enn lengden
+            if (sorpaa && forrige[fra[b]] >= 0 && lengden(fra[b], forrige) > k.sor!.lengst)
+                continue;
             const raa: P[] = [];
             for (let c = fra[b]; c >= 0; c = forrige[c])
                 raa.push([(c % nx) * C - M + 2, ((c / nx) | 0) * C - M + 2]);
@@ -1006,7 +1342,9 @@ for (const k of KAPITLER) {
             while (ut.length > 1 && Math.hypot(e[0] - ut.at(-1)![0], e[1] - ut.at(-1)![1]) < 9)
                 ut.pop();
             ut.push(e);
-            veier[`${byer[a].id}|${byer[b].id}`] = ut.flat().map((v) => Math.round(v));
+            veier[`${byer[a].id}|${byer[b].id}`] = (sorpaa ? tynn(ut) : ut)
+                .flat()
+                .map((v) => Math.round(v));
         }
     }
     const natur = NATUR[k.id];

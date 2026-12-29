@@ -340,7 +340,7 @@ Tilbakemelding fra eieren: spillet ba om ting som ikke gikk an å lage ennå, de
 ## Den åpne verdenen (etappe 1 i `docs/kjopmannen/PLAN.md`)
 
 Ingen kapitler. Eleven begynner i Lübeck, får fem oppdrag som viser hvordan alt henger sammen, og velger så sine egne mål.
-19 byer ligger i tåka. Frøet bestemmer hva byene kan lage, hvilke ambisjoner som tilbys, og hva som hender, så to verdener blir ulike.
+36 byer ligger i tåka, fra Trondheim til Aleksandria. Frøet bestemmer hva byene kan lage, hvilke ambisjoner som tilbys, og hva som hender, så to verdener blir ulike.
 
 **Reglene er bygd oppå `sild.ts`, ikke skrevet på nytt.** `Verden` arver `Sild`, og `VerdenScene` arver `SildScene`. Det sparte
 mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger `eier` på veier og skip, og da må kjernen deles opp.
@@ -363,14 +363,17 @@ mye arbeid og gir den åpne verdenen alt reisen har. Rivaler (etappe 2) trenger 
 - **Kameraet er elevens** etter starten. Rådene peker, men flytter aldri kartet. Bare en ny by henter kameraet.
 - **Langt ute** blir veiene til handelsårer, tykkere jo mer som går der, og farkostene skjules.
 
-### Storbyene (etappe 2a, Lübeck først)
+### Storbyene (etappe 2a)
 
-Lübeck er en hel by i liten skala: 18 tomter i fem bydeler, rundt 280 hus som kommer ett for ett, og fem store byggverk.
-De andre 18 byene bruker fortsatt de gamle bykartene (`byPlaner.ts`), og det gjør hele reisen også.
+Alle 36 byene er hele byer i liten skala: opptil 18 tomter i fem bydeler, 150 til 280 hus som kommer ett for ett, og store
+byggverk. Lübeck er tegnet for hånd. De andre 35 lages av oppskrifter i `storbyer.ts` og `sorbyer.ts`. Reisen bruker fortsatt de gamle
+bykartene (`byPlaner.ts`).
 
 | Fil i `verden/` | Hva |
 |---|---|
 | `storby.ts` | Reglene: bydeler, hvilke tomter som åpner når, hva som passer hvor, og byggverkene (`VERK`) |
+| `storbyer.ts` | Oppskriftene for de 18 byene i nord: form, bydeler, byggverk med navn og tekst, farger og hustyper |
+| `kart/storbyer.json` | Tomtene og plassene til byggverkene. Laget av `npx tsx scripts/nettverk-storbyer.mts [by]`, ikke rediger |
 | `storbyPlan.ts` | Kartet: elver, gater, bru, kai, mur og port |
 | `storbyTegn.ts` | `Bybilde` maler byen, og husene, byggverkene, folkene og dyrene tegnes her |
 | `storbyScene.ts` | Kameraet i byen, trykk på tomter og byggverk, og alt som rører seg |
@@ -378,8 +381,72 @@ De andre 18 byene bruker fortsatt de gamle bykartene (`byPlaner.ts`), og det gj�
 - **Stedet betyr noe.** Skog og åker ligger utenfor muren, bryggeri og salteri gir mer ved vannet, og naboer som lager
   noe for hverandre gir mer. En smie tett på andre bygg kan ta fyr. `grunner()` gir teksten eleven ser.
 - **Byggverk** tar flere år og går dobbelt så fort når det er ved på lageret.
-- **Ny storby:** legg den i `STORBYER`, `STORPLAN` og `VERKSTED`. Gamle lagrede verdener flyttes over av `tilStorby`.
+- **Byene i sør** (innlandet, Atlanterhavet og Middelhavet) ligger i egne filer: `sordata.ts` (hva de lager og kjøper, og `etter`:
+  hvor mange byer eleven må kjenne før noen forteller om dem), `sorPlaner.ts` (vann og hovedgater), `sorbyer.ts` (oppskriftene),
+  `sorIkoner.ts` (bymerkene) og `sorTegn.ts` (varer og bygg). Der blir det aldri snø (`mildt` i `byPlan.ts`).
+- **Det store kartet** er ferdige bildefliser (se «Fart»). Først kan eleven bare flytte seg i nord, og feltet blir større når
+  noen forteller om en by i sør (`storreKart` i `verdenScene.ts`, `settFelt` i `lerret.ts`). Kartet regnes ut av `npx tsx scripts/nettverk-kart.mts verden`. De gamle byene må
+  aldri flytte på seg, og de gamle rutene må ha samme lengde, ellers havner skip i lagrede spill feil.
+- **Lange sjøveier finnes ikke:** `Sjokart.har(a, b)` sier om et skip går rett mellom to byer. `vei()` kaster en feil ellers.
+- **En ny vare som mange kjøper i nord,** legges i `sor` på byen i `data.ts`. Da endres ikke eldre verdener, for den trekkes ikke.
+- **Ny storby eller endret oppskrift:** rediger `storbyer.ts`, kjør `scripts/nettverk-storbyer.mts` (omtrent 10 sekunder), og så
+  `npx vitest run src/games/nettverk/verden/storbyer.test.ts`. Gamle lagrede verdener flyttes over av `tilStorby`.
 - **Fart:** bakken er det dyre. `Bybilde` har byen ferdig om sommeren og om vinteren, `bredBakke` har den i skjermstørrelse
   med kant rundt, og `bakkeISkjermen` har den helt ferdig når kameraet står stille. Ett nytt hus maler bare sin egen bit.
   Tegn aldri noe over hele skjermen i `tegnBykart` uten å måle. Målt med fire ganger tregere maskin: rundt 50
   bilder i sekundet inne i byen, 23 til 28 mens den dras, og rundt 23 mens kameraet flyr inn.
+
+### De andre handelshusene og hjelperne (etappe 2b)
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `rival.ts` | Fem handelshus med hvert sitt lynne: når de kommer, hva de kjøper, og det eleven kan gjøre med dem |
+| `rivalregi.ts` | Hendelsene med dem: ankomst, veddemål, rykter, lån. De ligger i den samme lista som resten (`HENDELSER`) |
+| `faktor.ts` | Hjelperne: fire regioner, og hva de har lov til å gjøre |
+
+- **Et hus er en tomt** med bygget `rivalhus`. `rivalfeil()` sjekker at tomtene og lista over hus stemmer, og robotene kjører den.
+- **Skipene deres** er bare en plass på en vei (`skip.d`). Når de er framme, faller prisen på varen de selger. De tar aldri den
+  siste ledige tomta i en by.
+- **Eleven kan** kjøpe huset, lage en avtale på tre år eller starte en krig om prisene. Et hus som gir opp, kan komme igjen senere.
+- **Hjelperne** bruker rådgiveren (`tiltak()` i `raad.ts`) for sin region, og høyst en femdel av pengene på én ting.
+- **Nytt handelshus:** ett innslag i `HUSENE` og ett ansikt `r-<id>` i `folkTegn.ts`. Alle hendelsene virker da med en gang.
+
+### Slekta og pesten (etappe 4)
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `slekt.ts` | Lederen, ektefellen, barna og arven. `TREKK` er det hver av dem kan være god til |
+| `slektregi.ts` | Kortene for bryllup, læretid og arv |
+| `pest.ts` | Pesten: når den kommer, hvordan den går fra by til by, og kortet |
+
+- **Tida:** lederen er 28 år når spillet begynner. Etter 45 kan eleven gi nøklene videre selv. Etter 54 kan lederen dø ved nyttår.
+- **Arven** gir alltid tre å velge mellom: voksne barn, så ektefellen, så en niese eller nevø. Ingen kan stå uten arving.
+- **Pesten** kommer første gang i 1349 og følger veiene eleven har laget. Holdes skipene igjen, når den færre byer. En syk by
+  arbeider sakte. Etterpå mangler den folk i noen år, så arbeidet går litt saktere, men folk betaler mer.
+- **Kort som må komme** (arv, pest, nytt handelshus, læretid, bryllup) står i rekkefølge øverst i `nesteHendelse`. Alt annet er
+  tilfeldig. Det er alltid minst et år mellom to kort, bortsett fra når eleven selv ber om en ny leder.
+- **Jubileet** kommer etter 50, 100 og 150 år, og i år 1500. Spillet stopper ikke der. Krøniken (`Kronike` i `VerdenUi.tsx`) har
+  ett kapittel for hver leder.
+- **Portrettene** i slekta lages av et tall: `s-<tall>-<k|m>-<b|v|g>` i `folkTegn.ts`.
+
+## Fart
+
+Alt dette er gjort for at spillet skal gå jevnt på en Chromebook. Ta vare på det:
+
+- **Kartet over verdenen er ferdige bilder.** `ferdigkart.ts` henter en liten oversikt først, og så flisene rundt det
+  eleven ser. Endrer du `hansaKart.ts`, pynten eller kartet, må `node scripts/nettverk-kartbilder.mjs` kjøres. Kapitlene
+  maler fortsatt kartene sine selv.
+- **Storbyene males i en egen tråd** (`verden/bymaler.worker.ts`). `verden/bymaler.ts` bestiller, og får bilder tilbake.
+  Når et hus kommer, sendes bare flekken der det står, og den tegnes oppå bildet av byen. Etter mange flekker
+  kommer hele byen på nytt. Finnes ikke tråden, males byen litt i hvert bilde.
+  Koden som maler, kan ikke bruke `document`. Nye lerreter lages med `nyttLerret` i `flate.ts`.
+- **Kartet skaleres i en egen tråd** (`kartmaler.worker.ts`), sammen med snøen og tåka. `bestillKart` i `lerret.ts` ber om
+  kartet dit kameraet er på vei, så det er klart når det kommer fram. Uten tråden tegner spillet kartet selv.
+- **Det som ligger stille, tegnes én gang** (`visLag` i `lerret.ts`), med god kant rundt skjermen. Når eleven drar eller
+  zoomer, flyttes og strekkes det samme bildet. Er det en kant som mangler, tegnes bare den, litt grovere. Legg derfor
+  ikke noe som rører seg i `tegnLag`, og ikke noe som endrer seg ofte i `lagNokkel`. Snø og tåke hører til i `tegnBunn`.
+- **I starten ligger det pergament over skjermen** til kartet er klart. Lyden og det første rådet venter litt.
+- **Tunge utregninger deles opp.** Rådet nederst regnes ut litt i hvert bilde (`tiltakIBiter` i `verden/raad.ts`).
+- **Tegninger og tekst er ferdige bilder** (`bilde` i `hansaTegn.ts`, `tekstbilde` i `lerret.ts`). Hvert skjermbilde har
+  bare noen få millisekunder til å lage nye.
+- **Spør aldri nettleseren om størrelsen på skjermen** mens det tegnes. Bruk `this.skjerm`.

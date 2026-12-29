@@ -1,0 +1,467 @@
+/* Telefon og nettbrett: spaken til venstre, knappene under høyre tommel. Penneringer på svak vask. */
+
+.taake-spaksone {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 52%;
+    height: 72%;
+    /* Under alt annet. Ellers tok spaken trykkene til knappene som ligger inne i sona. */
+    z-index: -1;
+    pointer-events: auto;
+    touch-action: none;
+}
+.taake-spak {
+    position: absolute;
+    left: calc(var(--v) + 10px);
+    bottom: calc(var(--b) + 6px);
+    width: 124px;
+    height: 124px;
+    background: var(--ring) center / contain no-repeat;
+    opacity: 0.3;
+    transition: opacity 0.4s;
+}
+.taake-spak.paa {
+    opacity: 0.85;
+    transition: none;
+}
+.taake-spak i {
+    position: absolute;
+    left: 36px;
+    top: 36px;
+    width: 52px;
+    height: 52px;
+    background: var(--ring) center / 100% no-repeat;
+}
+.taake-spak.paa i {
+    background:
+        var(--ring) center / 100% no-repeat,
+        var(--rundvask) center / 100% no-repeat;
+}
+.taake-klynge {
+    position: absolute;
+    right: calc(var(--h) - 4px);
+    bottom: calc(var(--b) - 2px);
+    width: 184px;
+    height: 184px;
+}
+.taake-trykk {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    background: var(--ring) center / 100% no-repeat;
+    opacity: 0.55;
+    touch-action: none;
+    transition:
+        transform 0.08s,
+        opacity 0.4s;
+}
+.taake-klynge.framme .taake-trykk,
+.taake-trykk.puls {
+    background:
+        var(--ring) center / 100% no-repeat,
+        var(--rundvask) center / 100% no-repeat;
+    opacity: 0.95;
+}
+.taake .taake-trykk:active {
+    opacity: 1;
+    transform: scale(0.9);
+}
+.taake .taake-trykk .tegn {
+    width: 28px;
+    height: 28px;
+}
+.taake-trykk.stor {
+    right: 0;
+    bottom: 0;
+    width: 92px;
+    height: 92px;
+}
+.taake-trykk.stor img {
+    width: 56px;
+    height: 56px;
+    filter: drop-shadow(0 0 2px #100b11b3);
+}
+.taake .taake-trykk.stor .tegn {
+    width: 48px;
+    height: 48px;
+}
+.taake-trykk.b {
+    right: 12px;
+    bottom: 104px;
+    width: 64px;
+    height: 64px;
+}
+.taake-trykk.c {
+    right: 104px;
+    bottom: 10px;
+}
+.taake-trykk.d {
+    right: 90px;
+    bottom: 86px;
+}
+.taake-trykk.puls {
+    animation: none;
+}
+.taake-trykk.puls::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 3px solid var(--gull);
+    border-radius: 50%;
+    animation: taake-ring 1.1s infinite;
+}
+.taake-trykk span {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.4em);
+    font-size: 1.1em;
+    font-weight: 900;
+    white-space: nowrap;
+}
+/* Over slagknappen ligger hoppknappen. Teksten får plass nederst i ringen i stedet. */
+.taake-trykk.stor span {
+    right: 50%;
+    bottom: 1px;
+    translate: 50% 0;
+}
+@keyframes taake-ring {
+    from {
+        opacity: 1;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.22);
+    }
+}
+
+/* ---------- plassen er trangere når knappene er der ---------- */
+.beroring .taake-belte {
+    gap: 4px;
+}
+.beroring .taake-belte button {
+    width: 44px;
+    height: 46px;
+}
+.beroring .taake-belte .krukke + .mat {
+    margin-left: 0;
+}
+.beroring .taake-rund {
+    width: 46px;
+    height: 46px;
+}
+.beroring .taake-knapper {
+    gap: 0;
+}
+.beroring .taake-maal strong {
+    font-size: 1.22em;
+}
+.beroring .taake-bruk {
+    bottom: calc(var(--b) + 56px);
+    min-height: 46px;
+    padding-inline: 1.2em;
+}
+.beroring .taake-tips {
+    bottom: calc(var(--b) + 112px);
+}
+.beroring .taake-kompass {
+    width: min(18em, 28vw);
+}
+/* Nede til høyre ligger knappene, så varslene står til venstre, rett over spaken. */
+.beroring .taake-varsler {
+    left: var(--v);
+    right: auto;
+    bottom: calc(var(--b) + 142px);
+    justify-items: start;
+    max-width: min(15em, 40vw);
+}
+.beroring .taake-varsler > div:nth-last-child(n + 4) {
+    display: none;
+}
+.beroring .taake-varsler > div {
+    padding-inline: 0.6em;
+    animation-name: taake-inn;
+}
+.beroring .taake-folge,
+.beroring .taake-rop {
+    top: calc(var(--t) + 50px);
+}
+/* Mellom spaken og knappene, rett over beltet. */
+.beroring .taake-sjef {
+    bottom: calc(var(--b) + 48px);
+    width: min(30em, 100% - 330px);
+}
+.beroring.kamp .taake-bruk {
+    bottom: calc(var(--b) + 144px);
+}
+/* Fold, åpen: mellom livet og knappene er det bare så vidt plass. */
+@media (min-width: 561px) and (max-width: 780px) {
+    .beroring .taake-sjef {
+        left: calc(50% - 14px);
+        width: calc(100% - 370px);
+    }
+    .beroring .taake-liv canvas {
+        width: 9.5em;
+    }
+    .beroring .taake-kompass {
+        width: 11em;
+    }
+}
+/* Kompasset viker mens det står noe til venstre for det. */
+@media (max-width: 780px) {
+    .taake-topp:has(.ute, .framme) ~ .taake-kompass {
+        opacity: 0;
+    }
+}
+/* Smal telefon: beltet står langs kanten over knappene, der tommelen er. */
+@media (max-width: 560px) {
+    .taake-liv canvas {
+        width: 9em;
+    }
+    /* Teksten står under bildet, for til høyre ligger knappene. */
+    .taake-maal {
+        flex-wrap: wrap;
+        width: calc(100vw - 2 * var(--v) - 1em);
+    }
+    .taake-maal .tekst {
+        flex: 0 1 auto;
+        max-width: 100%;
+        margin: 0.8em 0 0;
+        padding-left: 0.4em;
+    }
+    .taake-kompass,
+    .beroring .taake-kompass {
+        left: 50%;
+        top: calc(var(--t) + 46px);
+        width: 11em;
+    }
+    .taake-maal.ute .tekst {
+        margin-right: -3em;
+    }
+    .taake-rom {
+        top: calc(var(--t) + 48px);
+    }
+    .taake-rom > div {
+        gap: 0.4em;
+    }
+    .taake-sted {
+        top: calc(var(--t) + 5.4em);
+    }
+    .taake-sted canvas {
+        height: 5em;
+    }
+    .taake-sted strong {
+        font-size: 2.7em;
+        height: 1.56em;
+    }
+    .taake-sted strong.langt {
+        font-size: 2em;
+        height: 2.1em;
+    }
+    .taake-niva {
+        top: calc(var(--t) + 5.6em);
+        width: calc(100% - 1.4em);
+    }
+    .taake-niva .taake-ferdbilde {
+        width: 9em;
+    }
+    .taake-niva {
+        gap: 0.7em;
+        padding-inline: 0.7em 1em;
+    }
+    .taake-niva strong {
+        font-size: 1.7em;
+    }
+    /* Rett under livet, med navnet på samme linje, så kjempa får plass under. */
+    .beroring .taake-sjef {
+        top: calc(var(--t) + 2.5em);
+        bottom: auto;
+        width: calc(100% - 1.6em);
+    }
+    .taake-hud.kamp .taake-sted {
+        top: calc(var(--t) + 6.6em);
+    }
+    .beroring .taake-folge,
+    .beroring .taake-rop {
+        top: calc(var(--t) + 80px);
+        max-width: 48vw;
+    }
+    .beroring.kamp .taake-folge {
+        top: calc(var(--t) + 6em);
+    }
+    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
+        display: none;
+    }
+    .taake-folge .flere {
+        display: block;
+    }
+    .beroring .taake-belte {
+        left: auto;
+        right: calc(var(--h) + 2px);
+        bottom: calc(var(--b) + 186px);
+        flex-flow: column-reverse wrap-reverse;
+        height: 200px;
+        translate: none;
+    }
+    .beroring .taake-belte .mat {
+        order: -1;
+    }
+    .beroring .taake-bruk.taake-bruk {
+        left: calc(50% - 52px);
+        bottom: calc(var(--b) + 190px);
+        width: max-content;
+        max-width: calc(100% - 130px);
+    }
+    .beroring .taake-tips {
+        bottom: calc(var(--b) + 246px);
+    }
+    /* Knappen har plassen rett over spaken. Da går beskjeden opp over den. */
+    .taake-hud:has(> .taake-bruk) .taake-varsler {
+        bottom: calc(var(--b) + 246px);
+    }
+}
+/* De smaleste telefonene: hammeren skal ikke ligge oppå tallet på livet ditt. */
+@media (max-width: 420px) {
+    .taake-liv canvas {
+        width: 7.2em;
+    }
+}
+/* Telefonen på siden: lite høyde, så alt ligger langs kantene. */
+@media (max-height: 480px) {
+    .taake-sted,
+    .taake-hud.kamp .taake-sted {
+        top: calc(var(--t) + 1.8em);
+        width: min(30em, 50vw);
+    }
+    .taake-sted canvas {
+        height: 4.6em;
+    }
+    .taake-sted strong {
+        font-size: 2.5em;
+        height: 1.56em;
+    }
+    .taake-sted strong.langt {
+        font-size: 1.8em;
+        height: 2.15em;
+    }
+    .taake-niva {
+        top: calc(var(--t) + 0.1em);
+        padding: 0.4em 1.2em 0.4em 0.7em;
+    }
+    .taake-niva .taake-ferdbilde {
+        width: 7em;
+    }
+    .taake-sted .gave {
+        height: 6em;
+    }
+    .taake-sted .gave img {
+        width: 4.8em;
+        height: 4.8em;
+    }
+    .taake-falt .bilde {
+        height: 5.5em;
+    }
+    .taake-falt strong {
+        font-size: 2.6em;
+    }
+    .taake-falt p {
+        max-width: 40em;
+        font-size: 1.1em;
+    }
+    .taake-niva .ogsaa {
+        display: none;
+    }
+    .taake-niva strong {
+        font-size: 1.45em;
+    }
+    .beroring .taake-sjef {
+        top: calc(var(--t) - 0.1em);
+        bottom: auto;
+        width: min(26em, 100% - 34em);
+    }
+    .taake-hud.kamp .taake-sted {
+        top: calc(var(--t) + 5em);
+    }
+    .beroring .taake-spak {
+        bottom: calc(var(--b) - 2px);
+    }
+    .beroring .taake-belte {
+        left: calc(var(--v) + 146px);
+        translate: none;
+    }
+    .beroring .taake-bruk.taake-bruk {
+        left: auto;
+        right: calc(var(--h) + 190px);
+        bottom: var(--b);
+        max-width: 13em;
+        translate: none;
+    }
+    .beroring .taake-tips {
+        bottom: calc(var(--b) + 56px);
+    }
+    .beroring .taake-varsler {
+        bottom: calc(var(--b) + 128px);
+        max-width: 14em;
+    }
+    .taake-folge,
+    .beroring .taake-folge {
+        right: calc(var(--h) + 240px);
+        top: var(--t);
+    }
+    .taake-folge:has(.flere) .navn:not(:nth-child(-n + 2 of .navn)) {
+        display: none;
+    }
+    .taake-folge .flere {
+        display: block;
+    }
+}
+/* Når åsen ligger øverst, er den lav, og navnet står foran den. */
+@media (max-width: 560px), (max-height: 480px) {
+    .beroring .taake-sjef {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: end;
+        gap: 0.4em;
+    }
+    .beroring .taake-sjef strong {
+        max-width: 9em;
+        overflow: hidden;
+        padding-bottom: 0.18em;
+        font-size: 1.5em;
+        text-overflow: ellipsis;
+    }
+    .beroring .taake-sjef > canvas {
+        height: 2.5em;
+        margin-top: 0;
+    }
+    .beroring .taake-sjef {
+        --hode: 5.5em;
+    }
+    .beroring .taake-sjef.leir {
+        --hode: 2.3em;
+    }
+    .beroring .taake-sjef .liv {
+        grid-column: 2;
+        margin-top: -0.9em;
+    }
+}
+/* Er pengene framme, trenger de plassen under sekkeknappen. */
+@media (max-width: 560px) {
+    .taake-topp:has(.taake-skilt.framme) ~ .taake-knapper em {
+        display: none;
+    }
+}
+/* Er skjermen lav, står de andre oppdragene ved siden av, ikke nedover i spaken. */
+@media (max-height: 480px) {
+    .taake-maal .flere {
+        left: 100%;
+        top: 0;
+        max-width: none;
+        padding: 0 0 0 1.4em;
+    }
+}
+.taake-topp:has(.flere) ~ .taake-kompass {
+    opacity: 0;
+}

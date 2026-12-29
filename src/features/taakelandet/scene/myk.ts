@@ -2,9 +2,9 @@
 // Ett tegnekall for hver samling.
 
 import * as T from 'three';
-import { S as STIL } from './stil';
 import { stoytekstur } from './ild';
-import { felles } from './bygg';
+import { felles, kvalitet } from './bygg';
+import { dybdeverdier, mykKant } from './grafikkbiter';
 
 const F = new T.Color();
 export type Dottvalg = {
@@ -42,6 +42,7 @@ export class Myk {
         this.plass = lag('plass');
         this.farge = lag('farge');
         this.mer = lag('mer');
+        const rik = kvalitet.niva > 1;
         const mat = new T.ShaderMaterial({
             transparent: true,
             depthWrite: false,
@@ -53,7 +54,7 @@ export class Myk {
                 stoy: { value: stoytekstur() },
             },
             vertexShader: `attribute vec4 plass; attribute vec4 farge; attribute vec4 mer;
- uniform float nattU; varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift;
+ uniform float nattU; varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; varying vec2 vDyp;
  #include <fog_pars_vertex>
  void main(){
   vec4 mvPosition = viewMatrix * vec4(plass.xyz, 1.);
@@ -62,25 +63,29 @@ export class Myk {
   float c = cos(mer.x), s = sin(mer.x); vec2 p = position.xy * vec2(1., mer.z);
   mvPosition.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c) * plass.w * tett;
   gl_Position = projectionMatrix * mvPosition;
-  vUv2 = position.xy; vFarge = farge; vSkift = vec2(mer.w, mer.w * 1.7 + .3);
+  vDyp = vec2(-mvPosition.z, plass.w); vUv2 = position.xy; vFarge = farge; vSkift = vec2(mer.w, mer.w * 1.7 + .3);
   vFarge.rgb *= mix(mix(vec3(1.), vec3(.32, .36, .52), nattU), vec3(1.), mer.y);
   #include <fog_vertex>
  }`,
-            fragmentShader: `varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; uniform float kant; uniform sampler2D stoy;
+            fragmentShader: `varying vec4 vFarge; varying vec2 vUv2; varying vec2 vSkift; varying vec2 vDyp; uniform float kant; uniform sampler2D stoy;
  #include <common>
  #include <fog_pars_fragment>
+ ${mykKant(kvalitet.niva)}
  void main(){
   ${o.lys ? 'float r = length(vUv2);' : 'float r = length(vUv2) * 1.02 + texture2D(stoy, vUv2 * .16 + vSkift).r * .62 - .24;'}
   float a = smoothstep(1., kant, r) * vFarge.a;
   ${o.lys ? 'a *= smoothstep(1., 0., r) * 1.25;' : ''}
-  ${STIL.v && o.lys ? 'a *= .5;' : ''}
+  ${rik && !o.lys ? 'a *= mykKant(vDyp.x, max(vDyp.y * .8, .05));' : ''}
+  ${o.lys ? 'a *= .6;' : ''}
   if (a < .004) discard;
   gl_FragColor = vec4(vFarge.rgb * (.93 + .12 * vUv2.y), a);
-  ${STIL.v && !o.lys ? 'gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))), gl_FragColor.rgb, .35) * .7;' : ''}
+  ${o.lys ? '' : 'gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))), gl_FragColor.rgb, .35) * .7;'}
+  ${rik && o.lys ? 'gl_FragColor.rgb *= 1. + 2.4 * smoothstep(.55, 0., r) * smoothstep(1.2, .2, vDyp.y);' : ''}
   ${o.lys ? '' : '#include <tonemapping_fragment>\n #include <colorspace_fragment>\n #include <fog_fragment>'}
  ${o.lys ? '#include <colorspace_fragment>' : ''}
  }`,
         });
+        if (rik) Object.assign(mat.uniforms, dybdeverdier());
         mat.uniforms.nattU = felles.natt;
         mat.uniforms.flateU = felles.flate;
         mat.uniforms.solRetning = felles.solRetning;

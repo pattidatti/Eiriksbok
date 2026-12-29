@@ -1,5 +1,6 @@
 // Maler bykartene ut fra planene i byPlan.ts. Alt males én gang og legges på lager.
 // Jo mer byen har vokst, jo tettere står husene.
+import { nyttLerret as lerret } from './flate';
 import { aaker, SEPIA, stoy, tilfeldig, tre } from './hansaKart';
 import { type Byplan, BYPLAN, type Husstil, type P } from './byPlan';
 
@@ -21,12 +22,7 @@ export const fyll = (c: C, f: string, b = 0.9) => {
     c.fill();
     if (b) strek(c, b);
 };
-export const lerret = (b: number, h: number) => {
-    const l = document.createElement('canvas');
-    l.width = Math.max(1, Math.round(b));
-    l.height = Math.max(1, Math.round(h));
-    return l;
-};
+export { lerret };
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 /** En myk strek gjennom punktene. */
@@ -91,6 +87,8 @@ const VEGG: Record<Husstil, string[]> = {
     telt: ['#fbf1d6'],
     rodt: ['#a63f2b', '#b84d33', '#c79a4a'],
     tommer: ['#b98148', '#a8733e', '#c99557', '#9c6a3a'],
+    sor: ['#f6ecd2', '#efd9a6', '#f3c9a0', '#fbf6e8', '#e8c48c'],
+    flat: ['#fbf6e8', '#f3e6c4', '#ecd6a6'],
     korn: ['#e0b36c', '#cf6b4a', '#e8d2a0', '#c98a5a'],
 };
 
@@ -129,9 +127,81 @@ function telt(c: C, f: string) {
     fyll(c, f, 0.6);
 }
 
+/** Husene rundt Middelhavet: lave tak av takstein, eller helt flate tak, og buer over dørene. */
+function sorhus(c: C, stil: 'sor' | 'flat', tak: string, r: R) {
+    const b = 16 + r() * 5;
+    const h = 11 + r() * 7;
+    const x = -b / 2;
+    const vegg = VEGG[stil][(r() * VEGG[stil].length) | 0];
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.ellipse(1, 0.4, b * 0.62, 3, 0, 0, 7);
+    c.fillStyle = 'rgba(56,30,10,.25)';
+    c.fill();
+    const topp = stil === 'flat' ? 4.6 : 6;
+    c.beginPath();
+    c.rect(x, -h, b, h);
+    fyll(c, vegg, 0.9);
+    c.fillStyle = 'rgba(56,30,10,.17)';
+    c.fillRect(x + b * 0.66, -h, b * 0.34, h);
+    if (stil === 'flat') {
+        // Taket ses ovenfra, med en lav kant rundt
+        c.beginPath();
+        c.rect(x, -h - topp, b, topp);
+        fyll(c, '#e2cfa0', 0.9);
+        c.beginPath();
+        c.rect(x + 1.6, -h - topp + 1.3, b - 3.2, topp - 2);
+        c.fillStyle = 'rgba(120,84,40,.3)';
+        c.fill();
+        if (r() < 0.25) {
+            c.beginPath();
+            c.arc(x + b * 0.36, -h - 2, 3.8, Math.PI, 0);
+            c.closePath();
+            fyll(c, '#fbf6e8', 0.8);
+        } else if (r() < 0.4) {
+            c.beginPath();
+            c.rect(x + b * 0.5, -h - topp - 0.6, b * 0.34, 3.2);
+            fyll(c, tak, 0.6);
+        }
+    } else {
+        c.beginPath();
+        c.moveTo(x - 1.2, -h + 0.4);
+        c.lineTo(x + 2.6, -h - topp);
+        c.lineTo(x + b - 2.6, -h - topp);
+        c.lineTo(x + b + 1.2, -h + 0.4);
+        c.closePath();
+        fyll(c, tak, 0.9);
+        c.beginPath();
+        for (let a = x + 3; a < x + b - 1; a += 2.6) {
+            c.moveTo(a + 0.4, -h - topp + 0.6);
+            c.lineTo(a, -h);
+        }
+        strek(c, 0.45, 'rgba(70,20,6,.5)');
+    }
+    // Døra med bue over, og vinduer med skodder
+    const d = x + b * (0.3 + r() * 0.3);
+    c.beginPath();
+    c.moveTo(d - 1.7, 0);
+    c.lineTo(d - 1.7, -3.6);
+    c.arc(d, -3.6, 1.7, Math.PI, 0);
+    c.lineTo(d + 1.7, 0);
+    c.closePath();
+    c.fillStyle = '#4a2c14';
+    c.fill();
+    const skodde = ['#4f7a8a', '#6f8a55', '#8a5a34'][(r() * 3) | 0];
+    for (const u of [0.2, 0.52, 0.82]) {
+        c.fillStyle = '#5b4a33';
+        c.fillRect(x + b * u - 0.8, -h + 2, 1.6, 2.6);
+        c.fillStyle = skodde;
+        c.fillRect(x + b * u - 1.7, -h + 2, 0.8, 2.6);
+        c.fillRect(x + b * u + 0.9, -h + 2, 0.8, 2.6);
+    }
+}
+
 /** Et hus sett forfra, med taket bakover. Forma på gavlen og mønsteret på veggen gir byen særpreg. */
 export function byhus(c: C, stil: Husstil, tak: string, r: R) {
     if (stil === 'telt') return telt(c, tak);
+    if (stil === 'sor' || stil === 'flat') return sorhus(c, stil, tak, r);
     const hoy = stil === 'korn' || stil === 'bryggen' || stil === 'trappegavl';
     const b = hoy ? 10 + r() * 2 : 11 + r() * 3;
     const h = (stil === 'korn' ? 15 : hoy ? 12 : 9) + r() * 4;
@@ -327,15 +397,15 @@ export function vann(c: C, plan: Byplan, u: Flate, r: R) {
     jevn.addColorStop(1, plan.vann[1]);
     f.fillStyle = jevn;
     f.fillRect(0, 0, w, h);
-    // Det motsatte av vannet kaster et lyst skjær inn over kanten
-    const motsatt = lerret(w, h);
+    // Det motsatte av vannet kaster et lyst skjær inn over kanten. Skjæret er uklart uansett, så det
+    // males i en firedel av størrelsen. Det går ti ganger fortere
+    const [lw, lh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
+    const motsatt = lerret(lw, lh);
     const o = motsatt.getContext('2d')!;
     o.fillStyle = '#000';
-    o.fillRect(0, 0, w, h);
+    o.fillRect(0, 0, lw, lh);
     o.globalCompositeOperation = 'destination-out';
-    o.drawImage(flate, 0, 0);
-    // Skjæret er uklart uansett, så det males i en firedel av størrelsen. Det går ti ganger fortere
-    const [lw, lh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
+    o.drawImage(flate, 0, 0, lw, lh);
     const skjaer = lerret(lw, lh);
     const s = skjaer.getContext('2d')!;
     for (const [blur, a] of [
@@ -345,7 +415,7 @@ export function vann(c: C, plan: Byplan, u: Flate, r: R) {
         s.shadowColor = `rgba(238,248,228,${a})`;
         s.shadowBlur = (blur * m.a) / 4;
         s.shadowOffsetX = lw * 2;
-        s.drawImage(motsatt, -lw * 2, 0, lw, lh);
+        s.drawImage(motsatt, -lw * 2, 0);
     }
     f.globalCompositeOperation = 'source-atop';
     f.drawImage(skjaer, 0, 0, w, h);
@@ -415,7 +485,9 @@ export function bro(
     c: C,
     b: NonNullable<Byplan['broer']>[number],
     bilder: HTMLCanvasElement[],
-    r: R
+    r: R,
+    /** Størrelsen på husene som står på broa. */
+    st = 1
 ) {
     const l = Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]);
     const h = b.bred / 2;
@@ -441,10 +513,10 @@ export function bro(
     c.restore();
     if (!b.hus) return;
     // Hus i to rekker på broa, slik det var på London Bridge
-    for (let y = b.a[1] + 34; y < b.b[1]; y += 44)
+    for (let y = b.a[1] + 34; y < b.b[1]; y += 44 * st)
         for (const s of [-1, 1]) {
             const x = b.a[0] + s * (h + 2);
-            hus(c, bilder[(r() * bilder.length) | 0], x, y);
+            hus(c, bilder[(r() * bilder.length) | 0], x, y, st);
         }
 }
 const hus = (c: C, l: HTMLCanvasElement, x: number, y: number, s = 1) =>
@@ -502,7 +574,7 @@ function mur(c: C, p: P[]): { y: number; mal: () => void }[] {
 }
 
 /** Et bratt fjell med snø på toppen. */
-function fjell(c: C, x: number, y: number, s: number, r: R) {
+export function fjell(c: C, x: number, y: number, s: number, r: R, myk = false) {
     const h = 150 * s;
     const b = 130 * s;
     const topp: P[] = [];
@@ -531,7 +603,11 @@ function fjell(c: C, x: number, y: number, s: number, r: R) {
     c.lineTo(x + b * 1.1, y + 10);
     c.lineTo(x + b, y - h);
     c.closePath();
-    c.fillStyle = 'rgba(40,44,40,.3)';
+    // Der foten er synlig, tynnes skyggen ut ned mot bakken
+    const mork = c.createLinearGradient(0, y - h, 0, y);
+    mork.addColorStop(0.45, 'rgba(40,44,40,.3)');
+    mork.addColorStop(1, 'rgba(40,44,40,0)');
+    c.fillStyle = myk ? mork : 'rgba(40,44,40,.3)';
     c.fill();
     c.beginPath();
     c.moveTo(x - b, y - h * 1.2);
@@ -556,15 +632,22 @@ function fjell(c: C, x: number, y: number, s: number, r: R) {
 }
 
 /** Det som bare finnes i én by. */
-function saerpreg(c: C, id: string, r: R): { y: number; mal: () => void }[] {
-    const ut: { y: number; mal: () => void }[] = [];
+export function saerpreg(
+    c: C,
+    id: string,
+    r: R,
+    /** Storbyene er tegnet i en annen målestokk: hvor langt fra hverandre, og hvor store. */
+    [avstand, st] = [1, 1]
+): { x: number; y: number; mal: () => void }[] {
+    const ut: { x: number; y: number; mal: () => void }[] = [];
     const til = (x: number, y: number, mal: () => void, s = 1) =>
         ut.push({
-            y,
+            x: x * avstand,
+            y: y * avstand,
             mal: () => {
                 c.save();
-                c.translate(x, y);
-                c.scale(s, s);
+                c.translate(x * avstand, y * avstand);
+                c.scale(s * st, s * st);
                 mal();
                 c.restore();
             },
@@ -943,7 +1026,7 @@ export function malBykart(c: C, id: string, antall: number, nivaa: number, u: Fl
         x < 370 || x > 1290 || y < 150 || y > 740 || vaatt(x, y);
 
     // Husene står langs gatene, tettere for hvert trinn byen har vokst. Alt sorteres nedover.
-    const ting = saerpreg(c, id, r);
+    const ting: { y: number; mal: () => void }[] = saerpreg(c, id, r);
     const satt: P[] = [];
     const naer = (x: number, y: number, dx: number, dy: number) =>
         satt.some(([a, e]) => Math.abs(a - x) < dx && Math.abs(e - y) < dy);
@@ -1053,7 +1136,7 @@ export function malBykart(c: C, id: string, antall: number, nivaa: number, u: Fl
 }
 
 /** Strå i enga eller i sanda. */
-function tust(c: C, x: number, y: number, sand: boolean, r: R) {
+export function tust(c: C, x: number, y: number, sand: boolean, r: R) {
     c.beginPath();
     for (let i = 0; i < 9; i++) {
         const a = x - 14 + i * 3.5;

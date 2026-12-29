@@ -2,8 +2,8 @@
 
 import * as T from 'three';
 import { EMNE, emneT } from './emner';
-import { S as STIL, stilfarge, v3 } from './stil';
-import { felles, kobleDis } from './bygg';
+import { STIL, stilfarge, v3 } from './stil';
+import { felles, kobleDis, kvalitet } from './bygg';
 
 const b1 = (v: number) => v - Math.floor(v),
     ht = (x: number, y: number) => b1(Math.sin(x * 127.1 + y * 311.7) * 43758.5453),
@@ -28,15 +28,15 @@ export const erHage = (portene: number[], x: number, z: number) => {
         return x * s + z * c < 0 || Math.abs(x * c - z * s) > 3.9;
     });
 };
-/** I de røffe stilene: slitt stein med gjørme i fugene, og tynt gress i stedet for plen. */
+/** Slitt stein med gjørme i fugene, og tynt gress i stedet for plen. */
 const ROFF = () => {
-    const [a, , d] = STIL.v!.mark.dal,
+    const [a, , d] = STIL.mark.dal,
         lin = (h: string) =>
             v3(new T.Color(h).toArray().map((x) => x ** (1 / 1.7)) as [number, number, number]);
     return `{
   vec4 e1 = texture(emneT, vec3(p * .27, ${EMNE.mark}.)), e2 = texture(emneT, vec3(p * .3, ${EMNE.jord}.)), e3 = texture(emneT, vec3(p * .55, ${EMNE.stein}.));
   float gn = vs(p * .9), slitt = smoothstep(.42, .7, vs(p * .45 + 3.) * .7 + e2.g * .3);
-  vec3 gr = mix(${lin(d)}, ${lin(a)}, gn) * (.5 + e1.r * .85), jo = ${lin(STIL.v!.grunn.by ?? '#7a6a50')} * (.5 + e2.r * .8);
+  vec3 gr = mix(${lin(d)}, ${lin(a)}, gn) * (.5 + e1.r * .85), jo = ${lin(STIL.grunn.by)} * (.5 + e2.r * .8);
   float sg = dot(st.rgb, vec3(.33)); vec3 ste = mix(vec3(sg), st.rgb, .3) * ${lin(stilfarge('#b9b3c4'))} * (.62 + e3.r * .85);
   ste = mix(ste, jo * .8, smoothstep(.5, .78, vs(p * .7 + 20.) * .6 + (1. - e3.g) * .5) * .75);
   ut = mix(vec4(mix(gr, jo, slitt), gront * .92), vec4(ste, 1.), st.a);
@@ -54,6 +54,13 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -4,
     });
+    // På Høy og Ultra tegnes gatene sammen med bakken, så de også får kroker og blir blanke i regn.
+    if (kvalitet.niva > 1) {
+        m.transparent = false;
+        m.blending = T.CustomBlending;
+        m.blendSrcAlpha = T.ZeroFactor;
+        m.blendDstAlpha = T.OneFactor;
+    }
     const retning = { value: portene.map((p) => new T.Vector2(Math.sin(p), Math.cos(p))) };
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -67,17 +74,17 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
                 '#include <begin_vertex>\n vVerden = position;'
             );
         s.fragmentShader =
-            `${STIL.v ? 'precision highp sampler2DArray; uniform sampler2DArray emneT;' : ''} varying vec3 vVerden; uniform vec2 gate[${portene.length}];
+            `precision highp sampler2DArray; uniform sampler2DArray emneT; varying vec3 vVerden; uniform vec2 gate[${portene.length}];
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
  float vs(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(ht(i), ht(i+vec2(1,0)), f.x), mix(ht(i+vec2(0,1)), ht(i+vec2(1,1)), f.x), f.y); }
  // Brostein i forband. q er langs og på tvers av gata.
  vec4 stein(vec2 q, float bred, float naer){
-  float rad = floor(q.x / .62); ${STIL.v ? 'q *= 1.55;' : ''} rad = floor(q.x / .62); vec2 c = vec2(q.x / .62, q.y / .92 + mod(rad, 2.) * .5 + ht(vec2(rad, 7.)) * .2);
+  float rad = floor(q.x / .62); q *= 1.55; rad = floor(q.x / .62); vec2 c = vec2(q.x / .62, q.y / .92 + mod(rad, 2.) * .5 + ht(vec2(rad, 7.)) * .2);
   vec2 id = floor(c), f = fract(c); vec2 fuge = min(f, 1. - f) * vec2(.62, .92);
   float k = smoothstep(.015, .085, min(fuge.x, fuge.y) - .02 * ht(id + 3.)), h = ht(id);
   vec3 st = mix(vec3(.50, .47, .55), vec3(.74, .69, .69), h) * mix(.62, 1., k);
   st = mix(vec3(.64, .59, .62), st, naer);
-  float kant = bred - abs(q.y)${STIL.v ? ' / 1.55' : ''} + (vs(q * 1.3) - .5) * .9;
+  float kant = bred - abs(q.y) / 1.55 + (vs(q * 1.3) - .5) * .9;
   return vec4(st, smoothstep(0., .22, kant) * step(.045, h + step(kant, .6) * -.12 + .08));
  }
  ` +
@@ -96,12 +103,13 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
   if (l > 0. && abs(t) < 4.) { vec4 s2 = stein(vec2(l, t), 3.1, naer); st = mix(st, s2, s2.a); }
  }
  ut = mix(ut, vec4(st.rgb, 1.), st.a);
- ${STIL.v ? ROFF() : ''}
+ ${ROFF()}
  diffuseColor = vec4(pow(ut.rgb, vec3(1.7)), ut.a * smoothstep(${r0.toFixed(1)}, ${(r0 + 3).toFixed(1)}, rad));`
             );
     };
     m.customProgramCacheKey = () => 'taake-gater';
     const n = new T.Mesh(g, m);
     n.receiveShadow = true;
+    if (kvalitet.niva > 1) n.renderOrder = 2.5;
     return n;
 };

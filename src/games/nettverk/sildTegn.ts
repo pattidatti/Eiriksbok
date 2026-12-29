@@ -1,4 +1,5 @@
 // Tegningene til «Sild og salt»: varene, byggene og bykartene. Lyset kommer fra øverst til venstre.
+import { nyttLerret } from './flate';
 import natur from './kart/sild-natur.json';
 import kart from './kart/sild.json';
 import osterNatur from './kart/oster-natur.json';
@@ -14,6 +15,7 @@ import { bilde, medKant } from './hansaTegn';
 import { type Byggslag, type SildVare } from './sild';
 import { type DelId } from './sildDeler';
 import { tegnVare } from './varer';
+import { erSorvare, SORBYGG, tegnSorvare } from './verden/sorTegn';
 
 type C = CanvasRenderingContext2D;
 const strek = (c: C, b: number, f = SEPIA) => {
@@ -120,8 +122,17 @@ export const PYNT: Record<DelId, Kartpynt> = {
             ['NORGE', 1020, 300, 40, -0.5, 14],
             ['SVERIGE', 1390, 560, 38, -1.1, 14],
             ['DANMARK', 1060, 930, 24, -1.45, 6],
-            ['DET TYSK-ROMERSKE RIKET', 1180, 1400, 36, -0.03, 10],
-            ['FRANKRIKE', 400, 1470, 26, -0.05, 6],
+            ['DET TYSK-ROMERSKE RIKET', 1262, 1392, 34, -0.03, 9],
+            ['FRANKRIKE', 470, 1690, 36, -0.08, 14],
+            ['KASTILIA', -80, 2090, 28, -0.3, 7],
+            ['ARAGÓN', 130, 1985, 22, -0.1, 4],
+            ['UNGARN', 1800, 1700, 34, 0.02, 12],
+            ['BYSANTS', 2280, 2110, 30, 0.1, 9],
+            ['EGYPT', 2880, 2790, 26, 0, 9],
+            ['AFRIKA', 300, 2560, 44, -0.04, 22],
+            ['Atlanterhavet', -170, 1700, 44, -0.9, 5, true],
+            ['Middelhavet', 1560, 2520, 54, 0.05, 12, true],
+            ['Svartehavet', 2790, 1860, 32, -0.1, 4, true],
             ['POLEN', 1690, 1250, 38, 0.02, 14],
             ['LITAUEN', 2060, 980, 38, -0.1, 14],
             ['FINLAND', 2030, 260, 36, -0.12, 14],
@@ -137,6 +148,7 @@ export const PYNT: Record<DelId, Kartpynt> = {
         sor: -500,
         luft: 1.45,
         sno: 560,
+        varmt: [1760, 2400],
         linjer: [
             [1900, 100],
             [1620, 900],
@@ -145,6 +157,15 @@ export const PYNT: Record<DelId, Kartpynt> = {
 };
 
 /** Snø på land og, i nord, is på havet. Males én gang og legges over kartet når det er vinter. */
+/** Havet øst for denne streken fryser om vinteren. */
+export const IS_FRA: Record<DelId, number | null> = {
+    sild: null,
+    oster: 730,
+    nord: 1045,
+    konge: 1045,
+    pels: 860,
+    verden: 1650,
+};
 export const VINTERFELT = { x: -300, y: -150, b: 2200, h: 1200 };
 /** Feltet vinteren dekker på et kart av denne størrelsen. */
 export const vinterfelt = (bredde: number, hoyde: number) =>
@@ -153,7 +174,7 @@ export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): H
     const k = Math.min(0.7, 1900 / F.b);
     // Store kart har flere flak og fnugg
     const mer = (F.b * F.h) / (VINTERFELT.b * VINTERFELT.h);
-    const l = document.createElement('canvas');
+    const l = nyttLerret();
     l.width = F.b * k;
     l.height = F.h * k;
     const c = l.getContext('2d')!;
@@ -164,7 +185,8 @@ export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): H
         // Bare havet i øst fryser
         c.save();
         c.beginPath();
-        c.rect(isFra, F.y, F.b, F.h);
+        // Svartehavet og Middelhavet fryser ikke
+        c.rect(isFra, F.y, F.b, Math.min(F.h, 1500 - F.y));
         c.clip();
         for (const [b, a] of [
             [96, 0.16],
@@ -213,6 +235,15 @@ export function malVinter(land: Path2D, isFra: number | null, F = VINTERFELT): H
         c.fill();
     }
     c.restore();
+    if (F !== VINTERFELT) {
+        // Snøen tar slutt et stykke nord for Middelhavet
+        const mildt = c.createLinearGradient(0, F.y + F.h - 420, 0, F.y + F.h - 160);
+        mildt.addColorStop(0, 'rgba(0,0,0,0)');
+        mildt.addColorStop(1, '#000');
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = mildt;
+        c.fillRect(F.x, F.y + F.h - 420, F.b, 420);
+    }
     // På en telefon synes landet lenger ned enn snøen rekker, så den tynnes ut mot kanten
     const slutt = F.y + F.h;
     const ned = c.createLinearGradient(0, slutt - 120, 0, slutt);
@@ -506,6 +537,7 @@ export function tegnSildvare(c: C, v: SildVare, r: number) {
     if (v === 'ol' || v === 'jern' || v === 'redskap') return nyeVarer(c, v, r);
     if (v === 'tonner') return toenne(c, 0, 0, r);
     if (v === 'tommer' || v === 'lin' || v === 'vin') return verdensvarer(c, v, r);
+    if (erSorvare(v)) return tegnSorvare(c, v, r);
     if (v === 'saltsild') {
         // Silda stikker opp av tønna
         c.save();
@@ -554,6 +586,7 @@ const stabel = (c: C, x: number, y: number, n: number) => {
 };
 
 const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
+    ...SORBYGG,
     hogst: (c) => {
         const r = tilfeldig(4);
         for (const [x, y, s] of [
@@ -1251,6 +1284,61 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
         }
     },
     // Vokser for hvert trinn: først skipet med stillas, så ett tårn, til slutt begge spirene
+    // Et høyt kjøpmannshus med trappegavl og varekrok
+    rivalhus: (c) => {
+        c.beginPath();
+        c.moveTo(-16, 14);
+        c.lineTo(-16, -14);
+        for (const [x, y] of [
+            [-11, -14],
+            [-11, -21],
+            [-6, -21],
+            [-6, -28],
+            [6, -28],
+            [6, -21],
+            [11, -21],
+            [11, -14],
+            [16, -14],
+            [16, 14],
+        ])
+            c.lineTo(x, y);
+        c.closePath();
+        c.fillStyle = '#b0563a';
+        c.fill();
+        strek(c, 1.4);
+        c.fillStyle = '#e9d9b0';
+        c.fillRect(-15.4, -4, 30.8, 1.6);
+        c.fillRect(-15.4, -13.6, 30.8, 1.6);
+        c.fillStyle = '#ffe2a0';
+        for (const [x, y] of [
+            [-10, -11],
+            [0, -11],
+            [10, -11],
+            [-10, -1],
+            [10, -1],
+            [0, -20],
+        ]) {
+            c.beginPath();
+            c.rect(x - 2.4, y, 4.8, 5.6);
+            c.fill();
+            strek(c, 0.8);
+        }
+        c.beginPath();
+        c.moveTo(-5, 14);
+        c.lineTo(-5, 4);
+        c.arc(0, 4, 5, Math.PI, 0);
+        c.lineTo(5, 14);
+        c.closePath();
+        c.fillStyle = '#5a3516';
+        c.fill();
+        strek(c, 1);
+        c.beginPath();
+        c.moveTo(0, -26);
+        c.lineTo(0, -31);
+        c.lineTo(7, -31);
+        c.lineTo(7, -28);
+        strek(c, 1.3, '#5a3516');
+    },
     boder: (c) => {
         // Tre boder med stripete tak, og kurver foran
         for (const [x, y, f] of [
@@ -1561,11 +1649,14 @@ const BYGGTEGN: Record<Byggslag, (c: C, trinn?: number) => void> = {
 };
 
 /** Bygget med en mørk strek rundt. `px` er skjermpiksler per enhet i bykartet. */
+/** Byggene fra sør har trær og boder som stikker lenger ut. */
+const erSorvarebygg = (slag: Byggslag) => slag in SORBYGG;
+
 export function tegnBygg(c: C, slag: Byggslag, px: number, k = 2.9, trinn = 3) {
     bilde(
         c,
         `bygg-${slag}-${k}${slag === 'katedral' ? trinn : ''}`,
-        (slag === 'katedral' ? 52 : 36) * k,
+        (slag === 'katedral' ? 52 : erSorvarebygg(slag) ? 46 : 36) * k,
         px,
         (g) => {
             g.scale(k, k);
@@ -1582,7 +1673,7 @@ export const MERKE_ST = 2.15;
 
 /** En myk, ujevn flekk. Gir bykartet kanter som går over i det store kartet. */
 export function malFlekk(farge = '#fff') {
-    const l = document.createElement('canvas');
+    const l = nyttLerret();
     [l.width, l.height] = [192, 108];
     const c = l.getContext('2d')!;
     const d = c.createImageData(192, 108);

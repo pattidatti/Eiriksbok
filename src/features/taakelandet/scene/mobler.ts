@@ -1,7 +1,9 @@
 // Møblene og hagetingene eleven kan sette ut hjemme.
 
 import type * as T from 'three';
-import { GLO, fro, ny, tilf } from './bygg';
+import { GLO, fro, kvalitet, ny, tilf } from './bygg';
+import { blomstertue, lovkule } from './former';
+import { BYGGDELER } from './stasbygg';
 
 const TRE = '#8a5a34',
     LYST = '#b58250',
@@ -166,29 +168,23 @@ const plante = () => {
         .ror(0.46, 0.46, 0.1, 10, '#d98a62', 0, 0.5, 0)
         .ror(0.38, 0.38, 0.04, 10, '#5a4030', 0, 0.53, 0)
         .ror(0.07, 0.1, 1.3, 7, '#7a5638', 0, 1.1, 0);
-    for (let i = 0; i < 7; i++) {
-        const a = i * 0.9,
-            d = i ? 0.42 : 0;
-        b.kule(
-            0.46 - (i % 3) * 0.06,
-            ['#6fae4c', '#84bf57', '#5f9c48'][i % 3],
-            Math.sin(a) * d,
-            2.1 + (i ? (i % 2 ? 0.2 : -0.1) : 0.35),
-            Math.cos(a) * d,
-            0,
-            a,
-            0,
-            1,
-            1
+    lovkule(b, 0, 2.2, 0, 0.62, kvalitet.hoy ? 40 : 22);
+    for (let i = 0; i < 3; i++)
+        lovkule(
+            b,
+            Math.sin(i * 2.1) * 0.44,
+            1.95 + i * 0.07,
+            Math.cos(i * 2.1) * 0.44,
+            0.4,
+            kvalitet.hoy ? 20 : 10
         );
-    }
     for (let i = 0; i < 6; i++)
         b.kule(
             0.08,
             '#ff8a4a',
-            Math.sin(i * 1.05) * 0.72,
-            2 + (i % 3) * 0.24,
-            Math.cos(i * 1.05) * 0.72,
+            Math.sin(i * 1.05) * 0.78,
+            1.95 + (i % 3) * 0.24,
+            Math.cos(i * 1.05) * 0.78,
             0,
             0,
             0,
@@ -212,28 +208,18 @@ const blomster = () => {
             a,
             0,
             [1, 0.8, 1],
-            1
+            0
         );
     }
-    for (let i = 0; i < 26; i++) {
-        const x = -0.82 + tilf() * 1.64,
-            z = -0.44 + tilf() * 0.88,
-            h = 0.22 + tilf() * 0.24;
-        b.kjegle(0.09, h, 4, '#6da545', x, 0.1 + h / 2, z);
-        if (i % 3)
-            b.kule(
-                0.085,
-                ['#ff8fa3', '#ffd36b', '#ffffff', '#b79bff', '#ff7a5a'][i % 5],
-                x,
-                0.14 + h,
-                z,
-                0,
-                0,
-                0,
-                [1, 0.7, 1],
-                1
-            );
-    }
+    for (const [x, z, k] of [
+        [-0.62, 0.12, 0.62],
+        [-0.12, -0.18, 0.7],
+        [0.42, 0.14, 0.64],
+        [0.74, -0.2, 0.48],
+        [0.1, 0.32, 0.46],
+        [-0.5, -0.3, 0.44],
+    ])
+        blomstertue(b, x, 0.16, z, k, kvalitet.hoy ? 14 : 8, 6);
     return b.geo(0.1);
 };
 export const MOBLER: Record<string, () => T.BufferGeometry> = {
@@ -246,4 +232,8 @@ export const MOBLER: Record<string, () => T.BufferGeometry> = {
     banner,
     plante,
     blomster,
+    // Gavene fra samlingen.
+    snorkestein: () => BYGGDELER.snorkestein().geo(0.2),
+    lyktetre: () => BYGGDELER.lyktetre().geo(0.2),
+    trollkonge: () => BYGGDELER.trollkonge().geo(0.2),
 };

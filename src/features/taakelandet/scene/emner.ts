@@ -1,4 +1,4 @@
-// Teksturene i de røffe stilene: tre, stein, puss, tøy, skinn, takspon, bark og bakke.
+// Teksturene som legges på alt: tre, stein, puss, tøy, skinn, takspon, bark og bakke.
 // De tegnes av skjermkortet når spillet starter, så det er ingen bilder å laste ned.
 
 import * as T from 'three';
@@ -91,6 +91,11 @@ void main() { vec2 e = emne(vU); float d = steg * 1.4;
  gl_FragColor = vec4(clamp(e, 0., 1.), n * .5 + .5); }`;
 
 export const emneT: { value: T.Texture | null } = { value: null };
+/**
+ * Tegneren som eier teksturene. De små bildene i sekken lages av en annen, og den kan ikke lese dem.
+ * Der er tingene reine, og fargene får ingen sluttbehandling.
+ */
+export const eier: { tegner: T.WebGLRenderer | null } = { tegner: null };
 /** Tegner alle teksturene. Hver tegner har sine egne. */
 export const lagEmner = (g: T.WebGLRenderer) => {
     const N = kvalitet.hoy ? 512 : 256,
@@ -127,5 +132,6 @@ export const lagEmner = (g: T.WebGLRenderer) => {
     mat.dispose();
     geo.dispose();
     emneT.value = maal.texture;
+    eier.tegner = g;
     return maal;
 };

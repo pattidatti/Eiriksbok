@@ -34,7 +34,8 @@ Ikke bare bildene fra før rendringen. Se minst ett bilde per replikk, og flere 
 - **Ingenting er kuttet eller skjult:** ansikter, skilt og viktige ting er hele når kameraet hviler.
 - **Rolig kamera.** `hast(KP)` og «Kamera nøler» gir ingen varsler, og det er få, faste utsnitt.
 - **Tegningen er ferdig.** Hav, himmel, regn og bakke ser ut som i de godkjente filmene, ikke som en skisse.
-- **Lyd.** Stemme, musikk og teksting er på plass. Stemmen er norsk og bytter ikke klang.
+- **Samme folk hele scenen.** Figurer som lagres ferdig tegnet (`fast()`), må ha alt som skiller dem i nøkkelen. I `rwanda` delte flere folk nøkkel, og flyktningene byttet klær der én bit slutter og den neste begynner. Portene så det ikke. `sammenlign.py` ga 17,0, rett under grensen: se alltid på `avvik.png` når noe er langt over de andre.
+- **Lyd.** Stemme, musikk og teksting er på plass. Stemmen er norsk og bytter ikke klang. Les det `ordtid.py` skriver: mangler de siste ordene i en replikk, ligger de ofte først i den neste, og da må `fra`, `til`, `start` og `slutt` rettes i tidslinja.
 - **I matte:** hver utregning er regnet ut med kode, og skiltet viser aldri noe usant.
 
 En prøve 2026-12-26 viste hvorfor lista trengs: en gutt fra sluttscenen sto på øya om natta, havet var en blå firkant, og skiltet viste 3/8 midt i veien fra 6/8 til 3/4. Portene så ingen av delene, og det sto ikke i rapporten.
@@ -52,5 +53,6 @@ Trenger feilen et nytt stemmeopptak, følger du reglene for opptak i oppskriften
 
 Én linje per tilbakemelding: dato, film, hva eieren sa, og regelen som følger av det. Nyeste øverst. Får du en tilbakemelding, skriver du den her samme dag, ikke bare i rapporten til filmen. Eldre tilbakemeldinger står i `LESMEG.md` og `FILMRUTINE.md`.
 
+- **2026-12-29, Krigsbarna:** «Litt lei av at alle alvorlige tema får skygge teater. Må da være mulig å i det minste tweake på stilen så de ikke blir så like.» **Regel:** en alvorlig film har en annen stil enn de to siste alvorlige filmene. Forslagene står i `FILMRUTINE.md`, punkt 0.
 - **2026-12-27, Datamaskinen og internettet:** «Super denne, ingen store nok avvik i stemmen til at det gjør noe.» Opptaket fikk 1,11 for bytte av klang. **Regel:** grensen er hevet fra 1,0 til 1,2 i `motor/stemmesjekk.py`.
 - **2026-12-27, Swahilikysten:** «Suveren video. God stil.» Men eieren savnet å få vite hvilket land byen lå i. **Regel:** si og vis hvor det er, hvilket land det er i dag, og når det skjedde.

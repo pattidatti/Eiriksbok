@@ -4,9 +4,10 @@ import * as T from 'three';
 import type { Land } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp } from '../regler/kryp';
 import { bland, jevn, klem } from '../regler/tall';
-import { felles, stoff } from './bygg';
+import { felles, klarstoff, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
 import { Myk } from './myk';
+import { syn, synes } from './syn';
 
 const base = new T.Matrix4(),
     lok = new T.Matrix4(),
@@ -15,6 +16,7 @@ const base = new T.Matrix4(),
     hodet = new T.Matrix4(),
     P = new T.Vector3(),
     Q = new T.Quaternion(),
+    Q2 = new T.Quaternion(),
     E = new T.Euler(),
     S = new T.Vector3(),
     C = new T.Color(),
@@ -29,7 +31,51 @@ const OYNE: Record<Dyr, [number, number, number, number, T.Color]> = {
     troll: [0.215, 0.27, 0.54, 0.3, new T.Color('#ff9a24')],
     kjempe: [0.21, 0.27, 0.54, 0.42, new T.Color('#46d6ff')],
 };
-export type Syn = { y: number; fase: number; vis: number; helling: number };
+export type Syn = {
+    y: number;
+    fase: number;
+    vis: number;
+    helling: number;
+    /** Retningen den ble slått i da den falt. */
+    fx?: number;
+    fz?: number;
+    /** Hvor urolig den sover, fra 0 til 1. */
+    uro?: number;
+};
+
+/** Når kroppen lander etter at den er slått ut, når den løser seg opp, og når den er helt borte. */
+export const FALL: Record<Dyr, { land: number; los: number; ut: number }> = {
+    ulv: { land: 0.36, los: 0.66, ut: 1 },
+    tusse: { land: 0.4, los: 0.68, ut: 1 },
+    edderkopp: { land: 0.38, los: 0.78, ut: 1.1 },
+    troll: { land: 0.72, los: 1.25, ut: 1.6 },
+    kjempe: { land: 1.5, los: 2.35, ut: 2.8 },
+};
+/** Hvor mye større de tegnes enn de er bygd. En ulv skal nå deg til brystet, og et troll skal rage over deg. */
+export const STORRELSE: Record<Dyr, number> = {
+    ulv: 1.42,
+    tusse: 1.12,
+    edderkopp: 1.38,
+    troll: 1.52,
+    kjempe: 1,
+};
+/** Så langt ut i slaget (0-1) treffer det. Det samme øyeblikket som reglene bruker. */
+const TREFFER = 0.364;
+/** Det kroppen husker fra forrige bilde, så den gynger etter et slag og reiser seg mykt. */
+type Minne = {
+    t: number;
+    truffet: number;
+    /** Hvor mye den svaier fram og til siden, og farten i svaiet. */
+    p: number;
+    vp: number;
+    q: number;
+    vq: number;
+    nede: number;
+    spis: number;
+    sliten: number;
+    /** Der våpenspissen har vært de siste bildene. */
+    spor: number[];
+};
 
 /** Hvert land har sin egen farge på monstrene. */
 const TONE: Partial<Record<Land, [number, number, number]>> = {
@@ -40,14 +86,22 @@ const TONE: Partial<Record<Land, [number, number, number]>> = {
 };
 export class Flokk {
     private del: Record<string, T.InstancedMesh> = {};
+    /** De samme delene til dem som står mellom deg og kameraet. Der ser du tvers gjennom. */
+    private klar: Record<string, T.InstancedMesh> = {};
+    private naa = this.del;
+    private tetthet = 1;
     private til: T.Object3D;
+    private minner = new WeakMap<Kryp, Minne>();
+    /** Fargene til kjempa i den hula du er i. */
+    kjempe: { farge: [number, number, number]; oye: T.Color } | null = null;
     /** Lyset fra øynene, og glimtet som sier at slaget kommer. */
     private blikk: Myk;
     constructor(til: T.Object3D, grov = false) {
         this.til = til;
-        this.blikk = new Myk(til, 200, { lys: true, kant: 0 });
+        this.blikk = new Myk(til, 360, { lys: true, kant: 0 });
         this.blikk.m.renderOrder = 7;
-        const mat = stoff();
+        const mat = stoff({}, 'fast', 0.6),
+            klarmat = klarstoff();
         for (const [k, g] of Object.entries(monsterdeler(grov))) {
             const m = new T.InstancedMesh(
                 g,
@@ -67,6 +121,46 @@ export class Flokk {
             m.count = 0;
             til.add(m);
             this.del[k] = m;
+            // Samme form, men hver av dem har sin egen tetthet.
+            const h = new T.BufferGeometry(),
+                plass = m.instanceMatrix.count / 2;
+            for (const a in g.attributes) h.setAttribute(a, g.attributes[a]);
+            h.setIndex(g.index);
+            h.setAttribute(
+                'klar',
+                new T.InstancedBufferAttribute(new Float32Array(plass), 1).setUsage(
+                    T.DynamicDrawUsage
+                )
+            );
+            const q = new T.InstancedMesh(h, klarmat, plass);
+            q.castShadow = q.receiveShadow = true;
+            q.frustumCulled = q.visible = false;
+            q.renderOrder = 6;
+            q.instanceMatrix.setUsage(T.DynamicDrawUsage);
+            q.setColorAt(0, HVIT);
+            q.count = 0;
+            til.add(q);
+            this.klar[k] = q;
+        }
+    }
+    /** Alt som er gjennomsiktig nå. */
+    klare = () => Object.values(this.klar);
+    /** Kjempa får fargene til hula si. Ildkjempa har glør i krona der de andre har is. */
+    settKjempe(sjef: { farge: [number, number, number]; oye: string; slag: string } | null) {
+        this.kjempe = sjef && { farge: sjef.farge, oye: new T.Color(sjef.oye) };
+        const glo = sjef?.slag === 'ild';
+        for (const [k, { geometry: g }] of Object.entries(this.del)) {
+            if (!k.startsWith('kj') || !!g.userData.glo === glo) continue;
+            g.userData.glo = glo;
+            const c = g.getAttribute('color'),
+                is = (g.userData.is ??= c.array.slice()) as Float32Array;
+            for (let i = 0; i < is.length; i += 3) {
+                const [r, gr, b] = [is[i], is[i + 1], is[i + 2]];
+                // Bare de klare krystallene bytter. Gullet og steinen er som før.
+                if (glo && b > 0.6 && b > r * 1.6) c.setXYZ(i / 3, b, gr * 0.5, r * 0.3);
+                else c.setXYZ(i / 3, r, gr, b);
+            }
+            c.needsUpdate = true;
         }
     }
     private legg(
@@ -81,39 +175,46 @@ export class Flokk {
         s = 1,
         sx = 1
     ) {
-        const n = this.del[k];
+        const n = this.naa[k];
         if (n.count >= n.instanceMatrix.count) return;
+        if (this.naa === this.klar) n.geometry.attributes.klar.setX(n.count, this.tetthet);
         lok.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(s * sx, s, s));
         n.setMatrixAt(n.count, ut.multiplyMatrices(b, lok));
         n.setColorAt(n.count, C);
         n.count++;
     }
     tom() {
-        for (const k in this.del) this.del[k].count = 0;
+        for (const k in this.del) this.del[k].count = this.klar[k].count = 0;
         this.blikk.tom();
     }
     ferdig() {
         this.blikk.ferdig();
-        for (const k in this.del) {
-            const n = this.del[k];
-            n.visible = n.count > 0;
-            if (!n.count) continue;
-            n.instanceMatrix.needsUpdate = true;
-            n.instanceColor!.needsUpdate = true;
-        }
+        for (const l of [this.del, this.klar])
+            for (const k in l) {
+                const n = l[k];
+                n.visible = n.count > 0;
+                if (!n.count) continue;
+                n.instanceMatrix.needsUpdate = true;
+                n.instanceColor!.needsUpdate = true;
+                if (l === this.klar) n.geometry.attributes.klar.needsUpdate = true;
+            }
     }
     /** Lys i øynene når det er mørkt, og sterkere når den skal til å slå. */
     private oyelys(k: Kryp, m: T.Matrix4, s: number, varsel: number) {
-        const [x, y, z, r, farge] = OYNE[k.dyr],
+        const [x, y, z, r, vanlig] = OYNE[k.dyr],
+            farge = (k.dyr === 'kjempe' && this.kjempe?.oye) || vanlig,
             styrke = Math.max(0, felles.natt.value - 0.25) * 0.85 + varsel * 0.75;
         if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
         for (const e of [-x, x]) {
             P.set(e, y, z).applyMatrix4(m);
+            // Langt unna i mørket er øynene det eneste du ser. Derfor krymper de ikke som resten.
+            const fjern =
+                1 + klem((Math.hypot(P.x - syn.x, P.z - syn.z) - 9) / 16, 0, 3) * felles.natt.value;
             this.blikk.legg(
                 P.x,
                 P.y,
                 P.z,
-                r * s * (1 + varsel * 0.7),
+                r * s * (1 + varsel * 0.7) * fjern,
                 F2.copy(farge).lerp(VARSEL, varsel),
                 styrke
             );
@@ -127,97 +228,255 @@ export class Flokk {
         for (const r of [0.35, 0.35 + Math.PI / 2])
             this.blikk.legg(p.x, p.y, p.z, 0.1 * s * g, GLIMT, 1, { r: r + raa * 0.6, lang: 9 });
     }
-    tegn(k: Kryp, v: Syn) {
+    /** Svaiet etter et treff er en fjær: støtet setter fart, og kroppen gynger tilbake. */
+    private husk(k: Kryp, tung: boolean) {
+        let m = this.minner.get(k);
+        const naa = felles.tid.value;
+        if (!m)
+            this.minner.set(
+                k,
+                (m = {
+                    t: naa,
+                    truffet: 0,
+                    p: 0,
+                    vp: 0,
+                    q: 0,
+                    vq: 0,
+                    nede: 0,
+                    spis: 0,
+                    sliten: 0,
+                    spor: [],
+                })
+            );
+        const dt = klem(naa - m.t, 0, 0.05);
+        m.t = naa;
+        if (k.truffet > m.truffet + 0.02) {
+            // Skyves den, svaier den samme vei. Ellers rykker den bakover.
+            const l = Math.hypot(k.vx, k.vz),
+                x = l > 0.8 ? k.vx / l : -Math.sin(k.r),
+                z = l > 0.8 ? k.vz / l : -Math.cos(k.r),
+                stot = tung ? 4.6 : 11;
+            m.vp += (x * Math.sin(k.r) + z * Math.cos(k.r)) * stot;
+            m.vq -= (x * Math.cos(k.r) - z * Math.sin(k.r)) * stot;
+        }
+        m.truffet = k.truffet;
+        const stiv = tung ? 130 : 210,
+            demp = tung ? 9 : 12;
+        for (let i = 0; i < 2; i++) {
+            m.vp += (-m.p * stiv - m.vp * demp) * dt * 0.5;
+            m.vq += (-m.q * stiv - m.vq * demp) * dt * 0.5;
+            m.p += m.vp * dt * 0.5;
+            m.q += m.vq * dt * 0.5;
+        }
+        const mot = (a: number, til: number, opp: number, ned: number) =>
+            a + (til - a) * Math.min(1, dt * (til > a ? opp : ned));
+        m.nede = mot(m.nede, k.t === 'nede' ? 1 : 0, 13, 6);
+        m.spis = mot(m.spis, k.t === 'spis' ? 1 : 0, 9, 9);
+        return m;
+    }
+    /** En lysende stripe etter våpenet i det det kommer ned. Den følger buen rundt skulderen `om`. */
+    private svisj(m: Minne, p: T.Vector3 | null, om: T.Matrix4, r: number, farge: T.Color) {
+        const l = m.spor;
+        if (p) l.push(p.x, p.y, p.z);
+        if (!p || l.length > 18) l.splice(0, 3);
+        const n = l.length / 3;
+        if (n < 2) return;
+        const [ox, oy, oz] = om.elements.slice(12, 15);
+        for (let i = 1; i < n; i++) {
+            const a = (i - 1) * 3,
+                d = (q: number) => Math.hypot(l[q] - ox, l[q + 1] - oy, l[q + 2] - oz),
+                d0 = d(a),
+                d1 = d(a + 3);
+            for (let j = 0; j < 12; j++) {
+                const u = j / 12,
+                    c = (i - 1 + u) / (n - 1),
+                    x = bland(l[a], l[a + 3], u) - ox,
+                    y = bland(l[a + 1], l[a + 4], u) - oy,
+                    z = bland(l[a + 2], l[a + 5], u) - oz,
+                    q = bland(d0, d1, u) / (Math.hypot(x, y, z) || 1);
+                this.blikk.legg(
+                    ox + x * q,
+                    oy + y * q,
+                    oz + z * q,
+                    r * (0.35 + 0.65 * c),
+                    farge,
+                    0.34 * c
+                );
+            }
+        }
+    }
+    /** `klar` er hvor gjennomsiktig den er: 0 er helt tett, 1 er så vidt synlig. */
+    tegn(k: Kryp, v: Syn, klar = 0) {
+        this.naa = klar > 0.02 ? this.klar : this.del;
+        this.tetthet = bland(1, 0.2, klar);
         const a = ARTER[k.dyr],
             t = felles.tid.value + k.id * 1.7,
+            tung = a.tung > 2,
+            m = this.husk(k, tung),
             raa = k.t === 'varsel' ? klem(1 - k.tid / a.varsel, 0, 1) : 0,
             /** Går fort opp og holder. Da rekker øyet å se det før slaget kommer. */
             varsel = jevn(raa, 0, 0.55),
+            /** Hvor langt ut i slaget den er. `hugg` går fra 0 til 1 akkurat idet det treffer. */
+            u = k.t === 'slag' ? klem(1 - k.tid / 0.22, 0, 1) : 0,
+            hugg = k.t === 'slag' ? klem(u / TREFFER, 0, 1) ** 1.8 : 0,
+            /** Et lite rykk gjennom hele kroppen idet slaget lander. */
+            smell = u > TREFFER ? Math.sin(((u - TREFFER) / (1 - TREFFER)) * Math.PI) : 0,
+            /** Oppladningen henger igjen til slaget er på vei ned. */
+            lad = k.t === 'slag' ? 1 - hugg : varsel,
             slag =
-                k.t === 'slag' ? 1 : k.t === 'pust' ? klem((k.tid / a.pust - 0.55) * 2.3, 0, 1) : 0,
-            /** Etter slaget er den sliten, og det er da du skal slå. */
-            sliten = k.t === 'pust' ? 1 - slag : 0,
-            nede = k.t === 'nede' ? 1 : 0,
+                k.t === 'slag'
+                    ? hugg
+                    : k.t === 'pust'
+                      ? klem((k.tid / a.pust - 0.55) * 2.3, 0, 1)
+                      : 0,
             dod = k.t === 'dod' ? k.tid : 0,
-            spis = k.t === 'spis' ? 1 : 0,
+            { land, los } = FALL[k.dyr],
+            nede = m.nede,
+            spis = m.spis,
             f = klem(k.fart, 0, 1.3),
             gaa = Math.sin(v.fase),
-            tramp = k.dyr === 'kjempe' && k.slag === 1,
-            tung = a.tung > 2;
-        const s =
-            v.vis *
-            (k.stor ?? 1 + (k.styrke - 1) * 0.12) *
-            (dod ? 1 + jevn(dod, 0.28, 0.42) * 0.12 - jevn(dod, 0.4, 0.6) * 1.12 : 1);
+            tramp = k.dyr === 'kjempe' && k.slag === 1;
+        /** Etter slaget er den sliten, og det er da du skal slå. */
+        m.sliten +=
+            ((k.t === 'pust' ? 1 - slag : 0) - m.sliten) *
+            (k.t === 'dod' || k.t === 'slag' ? 1 : 0.2);
+        const sliten = m.sliten,
+            s =
+                v.vis *
+                STORRELSE[k.dyr] *
+                (k.stor ?? 1 + (k.styrke - 1) * 0.12) *
+                (dod
+                    ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
+                    : 1);
         if (s <= 0.01) return;
+        const stor = HOYDE[k.dyr] * (k.stor ?? 1);
+        if (!synes(k.x, v.y + stor * 0.5, k.z, stor * 1.4, 4)) return;
         // Blinker raskere og raskere mot slutten av oppladningen.
-        const blink = raa > 0.5 ? 0.5 + 0.5 * Math.sin(raa * raa * 42) : 0;
-        if (k.truffet > 0 || (dod && dod < 0.09)) C.setRGB(3.4, 3.4, 3.4);
-        else if (k.brenner > 0) C.setRGB(1.7 + 0.4 * Math.sin(t * 23), 0.8, 0.45);
+        const blink = raa > 0.5 ? 0.5 + 0.5 * Math.sin(raa * raa * 42) : 0,
+            hvit = k.t === 'dod' ? jevn(0.16 - dod, 0, 0.12) : klem(k.truffet / 0.12, 0, 1);
+        if (k.brenner > 0) C.setRGB(1.7 + 0.4 * Math.sin(t * 23), 0.8, 0.45);
         else if (k.olje > 0) C.setRGB(0.42, 0.36, 0.4);
         else if (k.kald > 0) C.setRGB(0.75, 1.1, 1.5);
         else {
             C.setRGB(1, 1, 1);
-            const f = k.land && TONE[k.land];
+            const f = k.dyr === 'kjempe' ? this.kjempe?.farge : k.land && TONE[k.land];
             if (f) C.setRGB(f[0], f[1], f[2]);
             C.r = bland(C.r, 1.75 + blink * 0.9, varsel * 0.75);
             C.g = bland(C.g, 0.72 + blink * 0.6, varsel * 0.7);
             C.b = bland(C.b, 0.55 + blink * 0.3, varsel * 0.7);
-            if (dod) C.multiplyScalar(1 - jevn(dod, 0.1, 0.5) * 0.7);
+            if (dod) C.multiplyScalar(1 - jevn(dod, los - 0.3, los + 0.1) * 0.7);
         }
-        const pust = Math.sin(t * (sliten ? 7 : 2.1)) * (sliten ? 0.045 : 0.014),
+        // Hvitt glimt når den blir truffet. Det slipper taket mykt, så det ikke ser ut som en feil.
+        if (hvit > 0) C.setRGB(bland(C.r, 3.4, hvit), bland(C.g, 3.4, hvit), bland(C.b, 3.4, hvit));
+        const pust = dod ? 0 : Math.sin(t * (sliten > 0.3 ? 7 : 2.1)) * (0.014 + sliten * 0.031),
             // Klem sammen, og så strekk ut: positivt tall er bred og lav.
             kv =
-                (k.truffet > 0 ? Math.sin((k.truffet / 0.16) * Math.PI) * 0.24 : 0) +
+                (k.truffet > 0
+                    ? Math.sin((k.truffet / 0.16) * Math.PI) * (tung ? 0.12 : 0.24)
+                    : 0) +
                 pust +
-                (k.t === 'slag' ? -0.08 : slag * 0.2),
+                (k.t === 'slag' ? smell * 0.2 - 0.12 * hugg * (1 - smell) : slag * 0.12) +
+                // Kroppen flates ut idet den lander på ryggen.
+                (dod > land ? Math.sin(klem((dod - land) / 0.16, 0, 1) * Math.PI) * 0.22 : 0),
             dirr = raa > 0.45 ? Math.sin(t * 74) * 0.022 * raa : 0,
-            sprell = nede ? Math.sin(t * 15) * 0.09 : 0;
+            // Den som sover, ligger rolig. Hører den noe, vrir den på seg.
+            sprell =
+                nede <= 0.5
+                    ? 0
+                    : k.sover
+                      ? Math.sin(t * 5.5) * 0.2 * (v.uro ?? 0)
+                      : Math.sin(t * 15) * 0.09,
+            // Hvor mye armer og bein slenger når den får seg en smell.
+            sleng = Math.min(1, Math.abs(m.p) * 2 + Math.abs(m.q) * 1.4) + (dod ? 1 : 0);
         /** `lad` er hvor mye den kryper sammen (pluss) eller reiser seg (minus) før slaget. */
-        const settBase = (hoyde: number, stor: number, lean: number, lad = 0, strekk = 0) => {
-            const veltet = nede * 1.35 + jevn(dod, 0, 0.26) * 1.5,
-                q = kv + lad;
+        const settBase = (
+            hoyde: number,
+            stor: number,
+            lean: number,
+            lad = 0,
+            strekk = 0,
+            /** Hvor høyt kroppen er når den ligger, og hvor langt rundt den faller. */
+            ligg = 0.42,
+            rundt = 1.5
+        ) => {
+            const veltet = nede * 1.35,
+                q = kv + lad,
+                g = stor * s;
+            let opp = bland(hoyde * (1 - q), ligg, Math.min(1, veltet)),
+                fall = 0;
+            if (dod) {
+                if (k.dyr === 'kjempe') {
+                    // Haugkallen vakler, går ned på kne og dundrer i bakken på nesa.
+                    const kne = jevn(dod, 0.45, 0.85),
+                        ned = klem((dod - 1.08) / (land - 1.08), 0, 1) ** 2;
+                    fall =
+                        ned * 1.42 -
+                        0.2 * jevn(dod, 0, 0.3) * (1 - kne) +
+                        Math.sin(dod * 9) * 0.05 * (1 - ned);
+                    opp = bland(hoyde - kne * 0.55, ligg, ned);
+                } else {
+                    const l = klem(dod / land, 0, 1),
+                        sprett = klem((dod - land) / 0.2, 0, 1);
+                    // Tunge dyr velter som et tre. Lette flyr av gårde og spretter én gang.
+                    fall = tung
+                        ? l * l * rundt - 0.12 * Math.sin(l * Math.PI)
+                        : jevn(l, 0, 1) * rundt;
+                    opp =
+                        bland(hoyde, ligg, tung ? l * l : l) +
+                        (tung ? 0 : Math.sin(l * Math.PI) * 0.85) +
+                        Math.sin(sprett * Math.PI) * (tung ? 0.05 : 0.2);
+                }
+            }
+            Q.setFromEuler(E.set(lean + m.p - v.helling, k.r, veltet + sprell + m.q, 'YXZ'));
+            // Dyr på to bein faller bakover, den veien slaget kom. Ulven velter over på siden.
+            const fx = k.dyr === 'kjempe' ? Math.sin(k.r) : (v.fx ?? -Math.sin(k.r)),
+                fz = k.dyr === 'kjempe' ? Math.cos(k.r) : (v.fz ?? -Math.cos(k.r));
+            if (fall && k.dyr === 'ulv')
+                Q.multiply(
+                    Q2.setFromAxisAngle(P.set(0, 0, 1), k.id % 2 ? fall : -fall)
+                ).premultiply(Q2.setFromAxisAngle(P.set(0, 1, 0), fall * 0.5));
+            else if (fall) Q.premultiply(Q2.setFromAxisAngle(P.set(fz, 0, -fx), fall));
             base.compose(
-                P.set(
-                    k.x + dirr * Math.cos(k.r),
-                    v.y +
-                        (hoyde * (1 - q) * (1 - Math.min(1, veltet)) +
-                            0.45 * Math.min(1, veltet) +
-                            Math.sin(jevn(dod, 0, 0.3) * Math.PI) * 0.6) *
-                            stor *
-                            s,
-                    k.z - dirr * Math.sin(k.r)
-                ),
-                Q.setFromEuler(E.set(lean - v.helling, k.r, veltet + sprell, 'YXZ')),
-                S.set(
-                    stor * s * (1 + q * 0.8),
-                    stor * s * (1 - q),
-                    stor * s * (1 + q * 0.8 + strekk)
-                )
+                P.set(k.x + dirr * Math.cos(k.r), v.y + opp * g, k.z - dirr * Math.sin(k.r)),
+                Q,
+                S.set(g * (1 + q * 0.8), g * (1 - q), g * (1 + q * 0.8 + strekk))
             );
         };
         if (k.dyr === 'ulv') {
-            const byks = k.t === 'slag' ? 1 : 0;
+            // Et byks: av gårde med snuten opp, og ned med tennene først.
+            const byks = k.t === 'slag' ? Math.sin(klem(u * 1.12, 0, 1) * Math.PI) : 0,
+                strekk = k.t === 'slag' ? 1 - Math.abs(u * 2 - 0.75) : 0;
             settBase(
-                0.6 + byks * 0.42 + Math.abs(gaa) * 0.1 * f,
+                0.6 + byks * 0.5 + Math.abs(gaa) * 0.1 * f - lad * 0.06,
                 1.32,
-                varsel * 0.3 - byks * 0.32 + gaa * 0.09 * f + sliten * 0.08,
-                varsel * 0.2,
-                byks * 0.24
+                lad * 0.3 -
+                    (k.t === 'slag' ? bland(0.62, -0.42, u) * hugg : 0) +
+                    gaa * 0.09 * f +
+                    sliten * 0.08,
+                lad * 0.2,
+                Math.max(0, strekk) * 0.26,
+                0.34
             );
-            this.legg('ulvkropp', base, 0, 0, 0);
+            this.legg('ulvkropp', base, 0, 0, 0, 0, 0, 0);
             const nikk = spis * 0.75 + Math.sin(t * 9) * 0.14 * spis;
             this.legg(
                 'ulvhode',
                 base,
                 0,
-                0.27 - spis * 0.42 - varsel * 0.1 - f * 0.06 - sliten * 0.12,
-                0.6 + varsel * -0.06 + byks * 0.1,
-                nikk - varsel * 0.42 + byks * 0.25 - gaa * 0.08 * f + sliten * 0.25,
-                Math.sin(t * 0.8) * 0.3 * (1 - f) * (1 - varsel) * (1 - spis),
-                Math.sin(t * 0.5) * 0.08 * (1 - f)
+                0.27 - spis * 0.42 - lad * 0.1 - f * 0.06 - sliten * 0.12,
+                0.6 + lad * -0.06 + byks * 0.12 + smell * 0.06,
+                nikk -
+                    lad * 0.42 +
+                    smell * 0.45 -
+                    gaa * 0.08 * f +
+                    sliten * 0.25 -
+                    m.p * 1.1 -
+                    (dod ? 0.5 : 0),
+                Math.sin(t * 0.8) * 0.3 * (1 - f) * (1 - lad) * (1 - spis) * (1 - slag) + m.q * 0.8,
+                Math.sin(t * 0.5) * 0.08 * (1 - f) + smell * 0.3
             );
             hodet.copy(ut);
-            // Kjeften åpner seg når den lader opp, og henger når den er sliten.
+            // Kjeften er på vidt gap i spranget, og smeller igjen idet den biter.
             this.legg(
                 'ulvkjeve',
                 hodet,
@@ -226,9 +485,10 @@ export class Flokk {
                 0.13,
                 0.08 +
                     varsel * 0.6 +
-                    byks * 0.75 +
+                    (k.t === 'slag' ? (u < TREFFER ? 0.6 + hugg * 0.45 : 0) : 0) +
                     sliten * (0.35 + Math.sin(t * 12) * 0.08) +
-                    spis * (0.3 + 0.3 * Math.sin(t * 14))
+                    spis * (0.3 + 0.3 * Math.sin(t * 14)) +
+                    sleng * 0.35
             );
             this.oyelys(k, hodet, s, varsel);
             if (raa) this.glimt(P.set(0.13, 0.1, 0.34).applyMatrix4(hodet), s * 0.8, raa);
@@ -243,12 +503,14 @@ export class Flokk {
                     base,
                     x,
                     -0.06,
-                    z + (z > 0 ? varsel * 0.14 : varsel * -0.08),
+                    z + (z > 0 ? lad * 0.14 : lad * -0.08),
                     Math.sin(v.fase + p) * 0.95 * f +
                         byks * (z > 0 ? -1.35 : 1.15) -
-                        varsel * (z > 0 ? 0.5 : -0.2),
+                        lad * (z > 0 ? 0.5 : -0.2) +
+                        sleng * (z > 0 ? -0.55 : 0.5) +
+                        (dod ? Math.sin(dod * 19 + p) * 0.3 * (1 - jevn(dod, land, los)) : 0),
                     0,
-                    Math.sign(x) * (0.06 + varsel * 0.16)
+                    Math.sign(x) * (0.06 + lad * 0.16 + sleng * 0.25)
                 );
             this.legg(
                 'ulvhale',
@@ -256,63 +518,112 @@ export class Flokk {
                 0,
                 0.13,
                 -0.7,
-                0.5 + varsel * 0.75 - f * 0.45 - byks * 0.5 - sliten * 0.7,
-                Math.sin(t * (varsel ? 14 : 3)) * (0.22 + varsel * 0.12) + gaa * 0.2 * f
+                0.5 + lad * 0.75 - f * 0.45 - byks * 0.5 - sliten * 0.7 - sleng * 0.5,
+                Math.sin(t * (varsel ? 14 : 3)) * (0.22 + varsel * 0.12) + gaa * 0.2 * f + m.q * 2
             );
         } else if (k.dyr === 'tusse') {
             const hopp =
                 Math.abs(gaa) * 0.13 * f +
-                (raa ? Math.sin(klem(raa * 2, 0, 1) * Math.PI) * 0.22 : 0);
+                (raa ? Math.sin(klem(raa * 2, 0, 1) * Math.PI) * 0.22 : 0) +
+                (k.t === 'slag' ? Math.sin(klem(u / TREFFER, 0, 1) * Math.PI) * 0.26 : 0);
             settBase(
-                0.42 + hopp + (k.t === 'slag' ? 0.12 : 0),
+                0.42 + hopp,
                 1.1,
-                f * 0.2 - varsel * 0.32 + slag * 0.5 + sliten * 0.12,
-                varsel * -0.1,
-                k.t === 'slag' ? 0.15 : 0
+                f * 0.2 - lad * 0.32 + slag * 0.38 + smell * 0.12 + sliten * 0.12,
+                lad * -0.1,
+                hugg * (1 - smell) * 0.12,
+                0.3,
+                1.62
             );
-            const vrikk = gaa * 0.22 * f;
+            const vrikk = gaa * 0.22 * f + lad * -0.55 + slag * 0.5;
             this.legg('tussekropp', base, 0, 0, 0, 0, vrikk, gaa * 0.07 * f);
             this.legg(
                 'tussehode',
                 base,
                 0,
                 0.62 + Math.sin(t * 3) * 0.015,
-                0.05 + slag * 0.1,
-                spis * 0.7 - varsel * 0.12 + slag * 0.2 + sliten * 0.3,
-                Math.sin(t * 1.3) * 0.35 * (1 - f) * (1 - varsel) - vrikk * 0.6,
-                Math.sin(t * 1.9) * 0.1 * (1 - f) - gaa * 0.12 * f
+                0.05 + slag * 0.06,
+                spis * 0.7 - lad * 0.12 - slag * 0.12 + smell * 0.25 + sliten * 0.3 - m.p * 1.3,
+                Math.sin(t * 1.3) * 0.35 * (1 - f) * (1 - lad) * (1 - slag) - vrikk * 0.5,
+                Math.sin(t * 1.9) * 0.1 * (1 - f) - gaa * 0.12 * f + m.q * 0.9
             );
             hodet.copy(ut);
             this.oyelys(k, hodet, s, varsel);
-            this.legg('tussebein', base, -0.15, -0.06, 0, gaa * 1.1 * f - varsel * 0.3);
-            this.legg('tussebein', base, 0.15, -0.06, 0, -gaa * 1.1 * f + varsel * 0.35);
-            const ax = varsel
-                ? bland(-0.4, -2.95, varsel)
-                : slag
-                  ? bland(-0.3, 0.55, slag)
-                  : gaa * 0.8 * f - 0.45;
+            const spark = dod ? Math.sin(dod * 21) * 0.5 * (1 - jevn(dod, land, los)) - 0.7 : 0;
+            this.legg(
+                'tussebein',
+                base,
+                -0.15,
+                -0.06,
+                0,
+                gaa * 1.1 * f - lad * 0.3 - slag * 0.55 + spark
+            );
+            this.legg(
+                'tussebein',
+                base,
+                0.15,
+                -0.06,
+                0,
+                -gaa * 1.1 * f +
+                    lad * 0.35 +
+                    slag * 0.35 -
+                    (spark + 0.7) * (dod ? 1 : 0) -
+                    (dod ? 0.7 : 0)
+            );
+            const ro = 1 - lad - slag;
             this.legg(
                 'tussearm',
                 base,
                 -0.31,
                 0.47,
                 0.02,
-                varsel ? -1.5 * varsel : -gaa * 0.9 * f - slag * 0.8,
+                ro * -gaa * 0.9 * f - 1.5 * lad + slag * 0.7 - sleng * 1.2,
                 0,
-                -0.45 - varsel * 0.5
+                -0.45 - lad * 0.5 - slag * 0.35 - sleng * 0.7
             );
-            this.legg('tussearm', base, 0.31, 0.47, 0.02, ax, 0, 0.38 - varsel * 0.2);
+            this.legg(
+                'tussearm',
+                base,
+                0.31,
+                0.47,
+                0.02,
+                ro * (gaa * 0.8 * f - 0.45) -
+                    2.95 * lad -
+                    0.72 * slag -
+                    smell * -0.18 -
+                    sleng * 1.1,
+                slag * -0.35,
+                0.38 - lad * 0.2 - slag * 0.3 + sleng * 0.7
+            );
             haand.copy(ut);
-            this.legg('tusseklubbe', haand, 0, -0.42, 0.05, 0.45 - varsel * 0.35);
+            this.legg(
+                'tusseklubbe',
+                haand,
+                0,
+                -0.42,
+                0.05,
+                0.45 - lad * 0.35 + slag * 0.2 + sliten * 0.12 + jevn(dod, land * 0.5, land)
+            );
             if (raa) this.glimt(P.set(0, 0, 0.75).applyMatrix4(ut), s, raa);
+            this.svisj(
+                m,
+                k.t === 'slag' && u < 0.5 ? P.set(0, 0, 0.72).applyMatrix4(ut) : null,
+                haand,
+                0.26 * s,
+                GLIMT
+            );
         } else if (k.dyr === 'edderkopp') {
-            const byks = k.t === 'slag' ? 1 : 0;
+            const byks = k.t === 'slag' ? Math.sin(klem(u * 1.15, 0, 1) * Math.PI) : 0,
+                /** På ryggen med alle beina krøket inn mot magen. */
+                kroll = dod ? jevn(dod, land * 0.6, land + 0.28) : 0;
             settBase(
-                0.56 + Math.sin(t * 6) * 0.018 + byks * 0.42,
+                0.56 + Math.sin(t * 6) * 0.018 * (dod ? 0 : 1) + byks * 0.42 + lad * 0.12,
                 1.15,
-                varsel * -0.52 + byks * 0.3 + sliten * 0.12,
-                varsel * 0.02 + sliten * 0.12,
-                byks * 0.15
+                lad * -0.52 + (k.t === 'slag' ? hugg * 0.38 : 0) + sliten * 0.12,
+                lad * 0.02 + sliten * 0.12,
+                byks * 0.15,
+                0.44,
+                Math.PI * 0.94
             );
             this.legg(
                 'eddkropp',
@@ -320,7 +631,7 @@ export class Flokk {
                 0,
                 0,
                 0,
-                spis * 0.3,
+                spis * 0.3 + smell * 0.22 - m.p * 0.5,
                 0,
                 gaa * 0.05 * f,
                 1 + varsel * 0.04 * Math.sin(t * 20)
@@ -333,13 +644,18 @@ export class Flokk {
                     n = Math.floor(i / 2),
                     fase = v.fase * 1.3 + n * 1.57 + (side > 0 ? 3.14 : 0),
                     sving = Math.sin(fase) * 0.36 * f,
-                    // De fremste beina reises høyt mens den lader opp.
+                    // De fremste beina reises høyt mens den lader opp, og hugger ned i slaget.
                     opp = n === 0 ? 1.15 : n === 1 ? 0.5 : -0.18,
+                    ned = n === 0 ? -0.42 : n === 1 ? -0.2 : 0.3,
                     loft =
                         Math.max(0, Math.cos(fase)) * 0.32 * f +
-                        varsel * opp +
-                        (byks ? 0.35 : 0) +
-                        Math.sin(t * 2 + n) * 0.02;
+                        lad * opp +
+                        (k.t === 'slag' ? hugg * ned * (1 - 0.5 * jevn(u, 0.7, 1)) : 0) +
+                        byks * (n > 1 ? 0.3 : 0) +
+                        Math.sin(t * 2 + n) * 0.02 * (dod ? 0 : 1) +
+                        (dod
+                            ? Math.sin(dod * 34 + i * 2.1) * 0.22 * (1 - kroll) - kroll * 0.75
+                            : sleng * (0.35 + 0.2 * Math.sin(i * 2.7)));
                 this.legg(
                     'eddbein',
                     base,
@@ -347,9 +663,11 @@ export class Flokk {
                     -0.04,
                     0.34 - n * 0.17,
                     0,
-                    (side > 0 ? 0 : Math.PI) + side * (0.85 - n * 0.56) * -1 + sving,
+                    (side > 0 ? 0 : Math.PI) +
+                        side * (0.85 - n * 0.56) * -(1 + (n === 0 ? lad * 0.25 + hugg * 0.5 : 0)) +
+                        sving,
                     loft,
-                    1.04
+                    1.04 * (1 - kroll * 0.22)
                 );
             }
         } else {
@@ -357,26 +675,40 @@ export class Flokk {
                 stor = sjef ? 1.75 : 1.05,
                 [kropp, hode, arm, bein, vaapen] = sjef ? KJEMPE : TROLL,
                 // Kjempa hopper med begge beina når hele bakken skal riste.
-                hopp = tramp ? Math.sin(klem((raa - 0.35) * 1.5, 0, 1) * Math.PI) * 0.75 : 0,
-                truer = sjef && !varsel && !slag ? Math.max(0, Math.sin(t * 0.7) - 0.9) * 6 : 0;
+                hopp = tramp
+                    ? Math.sin(klem((raa - 0.35) * 1.5, 0, 1) * Math.PI * 0.62) * 0.95 +
+                      (k.t === 'slag' ? 0.86 * (1 - hugg) : 0)
+                    : 0,
+                truer =
+                    sjef && !lad && !slag && !dod ? Math.max(0, Math.sin(t * 0.7) - 0.9) * 6 : 0,
+                kne = sjef && dod ? jevn(dod, 0.45, 0.85) : 0,
+                ligger = dod ? jevn(dod, land - 0.12, land + 0.1) : 0;
             settBase(
-                1.42 + Math.abs(gaa) * 0.09 * f + hopp,
+                1.42 + Math.abs(gaa) * 0.09 * f + hopp - smell * 0.1,
                 stor,
-                f * 0.1 - varsel * 0.24 + slag * 0.46 + sliten * 0.14,
-                varsel * (raa < 0.3 && tung ? 0.1 : -0.09),
-                k.t === 'slag' ? 0.12 : 0
+                f * 0.1 - lad * 0.24 + slag * 0.42 + smell * 0.05 + sliten * 0.14,
+                varsel * (raa < 0.3 && k.t === 'varsel' ? 0.1 : -0.09) * (lad > 0 ? 1 : 0),
+                hugg * (1 - smell) * 0.1,
+                sjef ? 0.86 : 0.8
             );
-            const vri = varsel && !tramp ? varsel * -0.7 : slag * 0.45;
+            const vri = tramp ? 0 : lad * -0.7 + slag * 0.5;
             this.legg(kropp, base, 0, 0, 0, 0, gaa * 0.13 * f + vri, gaa * 0.06 * f);
-            const hy = 1.0 - spis * 0.5 - slag * 0.15 - sliten * 0.12;
+            const hy = 1.0 - spis * 0.5 - slag * 0.1 - sliten * 0.12;
             this.legg(
                 hode,
                 base,
                 0,
                 hy,
-                0.52 + spis * 0.4 + slag * 0.12,
-                spis * 0.8 + Math.sin(t * 8) * 0.12 * spis - varsel * 0.2 + sliten * 0.25,
-                Math.sin(t * 0.9) * 0.26 * (1 - f) * (1 - varsel) + vri * 0.3,
+                0.52 + spis * 0.4 + slag * 0.1,
+                spis * 0.8 +
+                    Math.sin(t * 8) * 0.12 * spis -
+                    lad * 0.2 -
+                    slag * 0.15 +
+                    smell * 0.22 +
+                    sliten * 0.25 -
+                    m.p * 1.5 -
+                    (dod ? 0.35 * (1 - ligger) : 0),
+                Math.sin(t * 0.9) * 0.26 * (1 - f) * (1 - lad) * (1 - slag) + vri * 0.3 + m.q,
                 Math.sin(t * 1.1) * 0.05 - gaa * 0.05 * f
             );
             hodet.copy(ut);
@@ -387,7 +719,10 @@ export class Flokk {
                 -0.44,
                 -0.72,
                 0,
-                gaa * 0.68 * f - (tramp ? varsel * 0.35 : varsel * -0.15)
+                gaa * 0.68 * f -
+                    (tramp ? lad * 0.35 : lad * -0.15) -
+                    slag * 0.42 +
+                    kne * 1.25 * (1 - ligger * 0.7)
             );
             this.legg(
                 bein,
@@ -395,22 +730,25 @@ export class Flokk {
                 0.44,
                 -0.72,
                 0,
-                -gaa * 0.68 * f - (tramp ? varsel * 0.35 : varsel * 0.25)
+                -gaa * 0.68 * f -
+                    (tramp ? lad * 0.35 : lad * 0.25) -
+                    slag * 0.3 +
+                    kne * 1.25 * (1 - ligger * 0.7) -
+                    (dod && !sjef ? 0.35 * Math.sin(ligger * Math.PI) : 0)
             );
-            const ax = varsel
-                ? bland(-0.3, tramp ? -2.75 : -2.95, varsel)
-                : slag
-                  ? bland(-0.4, 0.7, slag)
-                  : gaa * 0.5 * f - 0.25 - truer * 0.8 + sliten * 0.25;
+            const ro = Math.max(0, 1 - lad - slag),
+                flaks = dod ? 1 - ligger * 0.6 : Math.min(1, sleng * 0.7);
             this.legg(
                 arm,
                 base,
                 -1.02,
                 0.55,
                 0.05,
-                tramp ? ax : -gaa * 0.55 * f - slag * 0.6 - varsel * 0.9 - truer * 0.8,
+                tramp
+                    ? ro * -0.25 - 2.75 * lad - 0.7 * slag
+                    : ro * (-gaa * 0.55 * f) - lad * 0.9 + slag * 0.35 - truer * 0.8 - flaks * 1.1,
                 0,
-                -0.3 - (tramp ? 0 : varsel * 0.6) - truer * 0.5
+                -0.3 - (tramp ? 0 : lad * 0.6 + slag * 0.35) - truer * 0.5 - flaks * 0.7
             );
             this.legg(
                 arm,
@@ -418,36 +756,66 @@ export class Flokk {
                 1.02,
                 0.55,
                 0.05,
-                ax,
-                0,
-                0.28 - (tramp ? varsel * 0.35 : 0) + truer * 0.4
+                ro * (gaa * 0.5 * f - 0.25 - truer * 0.8 + sliten * 0.25) -
+                    (tramp ? 2.75 : 2.95) * lad -
+                    0.8 * slag +
+                    smell * 0.1 -
+                    flaks * 0.9,
+                tramp ? 0 : slag * -0.3,
+                0.28 - (tramp ? lad * 0.35 : slag * 0.12) + truer * 0.4 + flaks * 0.6
             );
             haand.copy(ut);
-            this.legg(vaapen, haand, 0, -1.4, 0.05, varsel ? 0.35 : slag ? 0.55 : 1.05 - f * 0.1);
+            this.legg(
+                vaapen,
+                haand,
+                0,
+                -1.4,
+                0.05,
+                ro * 0.47 + lad * 0.35 + slag * 0.5 - sliten * 0.04 + ligger
+            );
             if (raa) this.glimt(P.set(0, 0, 1.8).applyMatrix4(ut), s * (sjef ? 3.4 : 1.9), raa);
+            this.svisj(
+                m,
+                k.t === 'slag' && u < 0.5 ? P.set(0, 0, 1.7).applyMatrix4(ut) : null,
+                haand,
+                (sjef ? 0.85 : 0.5) * s,
+                sjef ? ISLYS : GLIMT
+            );
             // Rune og krone på Haugkallen lyser alltid litt, også om dagen.
-            if (sjef && k.t !== 'dod') {
-                const g = 0.32 + 0.12 * Math.sin(t * 2) + varsel * 0.5;
-                this.blikk.legg(P.set(0, 0, 1.75).applyMatrix4(ut).x, P.y, P.z, 1.5 * s, ISLYS, g);
-                this.blikk.legg(
-                    P.set(0, 0.95, 0).applyMatrix4(hodet).x,
-                    P.y,
-                    P.z,
-                    1.35 * s,
-                    ISLYS,
-                    g
-                );
+            if (sjef) {
+                const g =
+                    (0.32 + 0.12 * Math.sin(t * 2) + varsel * 0.5) * (1 - jevn(dod, 0.3, 1.4));
+                if (g > 0.02) {
+                    this.blikk.legg(
+                        P.set(0, 0, 1.75).applyMatrix4(ut).x,
+                        P.y,
+                        P.z,
+                        1.5 * s,
+                        ISLYS,
+                        g
+                    );
+                    this.blikk.legg(
+                        P.set(0, 0.95, 0).applyMatrix4(hodet).x,
+                        P.y,
+                        P.z,
+                        1.35 * s,
+                        ISLYS,
+                        g
+                    );
+                }
             }
         }
     }
     dispose() {
         this.blikk.dispose();
-        for (const k in this.del) {
-            this.til.remove(this.del[k]);
-            this.del[k].geometry.dispose();
-            this.del[k].dispose();
+        for (const l of [this.del, this.klar]) {
+            for (const k in l) {
+                this.til.remove(l[k]);
+                l[k].geometry.dispose();
+                l[k].dispose();
+            }
+            (Object.values(l)[0].material as T.Material).dispose();
         }
-        (Object.values(this.del)[0].material as T.Material).dispose();
     }
 }
 const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle'],
@@ -456,9 +824,9 @@ const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle']
     F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
 export const HOYDE: Record<Dyr, number> = {
-    ulv: 2.1,
-    tusse: 2.35,
-    edderkopp: 2.05,
-    troll: 4.2,
+    ulv: 2.8,
+    tusse: 2.6,
+    edderkopp: 2.7,
+    troll: 6.1,
     kjempe: 6.6,
 };

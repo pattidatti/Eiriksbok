@@ -1,12 +1,64 @@
 // Pila mot målet og pusten rundt eleven. Tegnes rett på siden, for de flytter seg hele tida.
 
 import { useEffect, useRef } from 'react';
-import { MapPin } from 'lucide-react';
 import * as T from 'three';
+import { Tegn } from './drakt/tegn';
 import { peilingen } from './maalene';
 import type { Spill } from './spill';
 
 const V = new T.Vector3();
+type Kort = { v: number; h: number; t: number; b: number };
+/** Alt som er tekst eller knapper. Pila legger seg aldri oppå det. */
+const TEKSTENE = [
+    '.taake-liv.framme',
+    '.taake-skilt.framme',
+    '.taake-maal .rundel',
+    '.taake-maal.ute .tekst',
+    '.taake-maal .flere',
+    '.taake-kompass',
+    '.taake-knapper',
+    '.taake-folge > *',
+    '.taake-sted',
+    '.taake-niva',
+    '.taake-varsler > *',
+    '.taake-bruk',
+    '.taake-vink',
+    '.taake-tips',
+    '.taake-belte',
+    '.taake-trykk',
+    '.taake-spak',
+].join();
+const kortene = (hud: Element, flate: Element): Kort[] => {
+    const o = flate.getBoundingClientRect();
+    return [...hud.querySelectorAll(TEKSTENE)]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({
+            v: r.left - o.left - 30,
+            h: r.right - o.left + 30,
+            // Under bobla står det hvor langt det er.
+            t: r.top - o.top - 48,
+            b: r.bottom - o.top + 32,
+        }));
+};
+/** Flytter pila ut av kortene: korteste vei opp, ned eller til siden som er ledig. */
+const vik = (x: number, y: number, kort: Kort[], b: number, h: number): [number, number] => {
+    const treffer = (X: number, Y: number) =>
+        kort.find((k) => X > k.v && X < k.h && Y > k.t && Y < k.b);
+    if (!treffer(x, y)) return [x, y];
+    let best: [number, number] = [x, y],
+        kortest = 1e9;
+    // Kantene på kortene er de eneste stedene det kan bli ledig.
+    for (const X of [x, ...kort.flatMap((k) => [k.v, k.h])])
+        for (const Y of [y, ...kort.flatMap((k) => [k.t, k.b])]) {
+            const d = Math.hypot(X - x, Y - y);
+            if (d >= kortest || X < 34 || X > b - 34 || Y < 34 || Y > h - 50 || treffer(X, Y))
+                continue;
+            kortest = d;
+            best = [X, Y];
+        }
+    return best;
+};
 
 export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const boble = useRef<HTMLDivElement>(null),
@@ -18,6 +70,8 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
         let r = 0,
             sist = '',
             syn = 0,
+            lest = 0,
+            opptatt: Kort[] = [],
             for_ = performance.now();
         const l = () => {
             r = requestAnimationFrame(l);
@@ -32,37 +86,38 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 j = s.jeg;
             if (B) {
                 B.style.display = p ? '' : 'none';
+                B.classList.toggle('feil', !!p?.feil);
                 if (p) {
                     if (p.ikon !== sist && bilde.current) {
                         sist = p.ikon;
                         B.classList.toggle('merke', !ikon[p.ikon]);
                         bilde.current.src = ikon[p.ikon] ?? '';
                     }
-                    const d = Math.hypot(p.x - j.x, p.z - j.z);
+                    const d = Math.hypot(p.x - j.x, p.z - j.z),
+                        igjen = d + (p.videre ?? 0);
                     V.set(p.x, d > 60 ? Math.max(p.y, j.y - d * 0.05) : p.y, p.z).project(
                         s.kamera.c
                     );
                     const bak = V.z > 1,
                         kx = bak ? -V.x : V.x,
                         ky = bak ? -Math.max(0.2, Math.abs(V.y)) : V.y,
-                        m = 46,
-                        topp = 104,
-                        bunn = h < 420 ? 96 : 190;
+                        m = 40;
                     let x = ((kx + 1) / 2) * b,
                         y = ((1 - ky) / 2) * h;
-                    if (bak) x = x < b / 2 ? m : b - m;
-                    const ux = Math.max(m, Math.min(b - m, x)),
-                        // Oppe til venstre står livet og målet. Der skal bobla ikke ligge.
-                        uy = Math.max(
-                            ux < Math.min(300, b * 0.55) ? (h < 420 ? 150 : 188) : topp,
-                            // Nede til høyre ligger knappene.
-                            Math.min(
-                                h -
-                                    (s.beroring && ux > b - 215
-                                        ? Math.max(bunn, h < 420 ? 205 : 270)
-                                        : bunn),
-                                y
-                            )
+                    // Bak deg finnes ikke noe sted på skjermen å peke på. Da peker pila rett ut av kanten.
+                    if (bak) x = x < b / 2 ? -9 * b : 10 * b;
+                    const mx = x,
+                        my = y;
+                    if (naa - lest > 300) {
+                        lest = naa;
+                        opptatt = kortene(B.parentElement!, el);
+                    }
+                    const [ux, uy] = vik(
+                            Math.max(m, Math.min(b - m, x)),
+                            Math.max(m, Math.min(h - 60, y)),
+                            opptatt,
+                            b,
+                            h
                         ),
                         ute = Math.abs(ux - x) + Math.abs(uy - y) > 4 || bak;
                     x = ux;
@@ -71,10 +126,10 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                     B.style.transform = `translate(${x.toFixed(1)}px,${(y + hopp).toFixed(1)}px)`;
                     if (pil.current)
                         pil.current.style.transform = ute
-                            ? `rotate(${Math.atan2(((1 - ky) / 2) * h - y, ((kx + 1) / 2) * b - x) - Math.PI / 2}rad)`
+                            ? `rotate(${Math.atan2(my - y, mx - x) - Math.PI / 2}rad)`
                             : '';
                     if (langt.current)
-                        langt.current.textContent = d > 14 ? `${Math.round(d)} m` : '';
+                        langt.current.textContent = igjen > 28 ? `${Math.round(igjen)} m` : '';
                 }
             }
             const P = pust.current;
@@ -100,7 +155,7 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 <i ref={pil} />
                 <div>
                     <img ref={bilde} alt="" />
-                    <MapPin />
+                    <Tegn n="naal" />
                 </div>
                 <span ref={langt} />
             </div>

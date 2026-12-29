@@ -1,0 +1,190 @@
+// Knappene: de runde oppe til høyre, beltet med krukker, og den store som gjør det du står ved.
+
+import type { ReactNode } from 'react';
+import { urolig, useFramme, useVelg } from '../brukspill';
+import { Tegn } from '../drakt/tegn';
+import { ROP, kanRope } from '../regler/navn';
+import { maksLiv } from '../regler/spiller';
+import { KRUKKER, MAT, TING, antall } from '../regler/ting';
+import type { Spill } from '../spill';
+
+type Felles = { s: Spill; ikon: Record<string, string>; beroring: boolean };
+
+const Knapp = ({
+    children,
+    tast,
+    paa,
+    titel,
+    className = '',
+}: {
+    children: ReactNode;
+    tast?: string;
+    paa: () => void;
+    titel: string;
+    className?: string;
+}) => (
+    <button
+        type="button"
+        aria-label={titel}
+        title={titel}
+        className={`taake-rund ${className}`}
+        onClick={(e) => {
+            paa();
+            e.currentTarget.blur();
+        }}
+    >
+        {children}
+        {tast && <kbd>{tast}</kbd>}
+    </button>
+);
+const brukt = (s: Spill) => s.sp.sekk.filter((p) => p).length;
+export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
+    const fyllt = useVelg(s, brukt),
+        telling = useFramme(s, brukt, (q) => brukt(q) === q.sp.sekk.length),
+        plasser = useVelg(s, (q) => q.sp.sekk.length),
+        kanBygge = useVelg(s, (q) => !!(q.sp.teig || q.sp.skjote) && !q.tavle.s.rom),
+        bygger = useVelg(s, (q) => !!q.tavle.s.bygger),
+        vink = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'bygg'),
+        nett = useVelg(s, (q) => !!q.nett);
+    return (
+        <nav className="taake-knapper">
+            {kanBygge && (
+                <Knapp
+                    titel="Bygg"
+                    tast={beroring ? undefined : 'B'}
+                    paa={() => s.trykk('bygg')}
+                    className={`${bygger ? 'paa' : ''} ${vink ? 'puls' : ''}`}
+                >
+                    <Tegn n="hammer" />
+                </Knapp>
+            )}
+            <Knapp
+                titel="Sekken"
+                tast={beroring ? undefined : 'I'}
+                paa={() => s.trykk('sekk')}
+                className={fyllt === plasser ? 'full' : ''}
+            >
+                <Tegn n="sekk" />
+                {telling && (
+                    <em>
+                        {fyllt}/{plasser}
+                    </em>
+                )}
+            </Knapp>
+            <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
+                <Tegn n="kart" />
+            </Knapp>
+            {nett && (
+                <Knapp titel="Rop noe" tast={beroring ? undefined : 'T'} paa={() => s.trykk('rop')}>
+                    <Tegn n="rop" />
+                </Knapp>
+            )}
+            <Knapp titel="Meny" paa={() => s.vindu('meny')}>
+                <Tegn n="meny" />
+            </Knapp>
+        </nav>
+    );
+};
+const maten = (s: Spill) => MAT.reduce((a, [t]) => a + antall(s.sp.sekk, t), 0);
+const beltet = (s: Spill) => `${KRUKKER.map((k) => antall(s.sp.sekk, k)).join()} ${maten(s)}`;
+const erSulten = (s: Spill) => s.sp.liv < maksLiv(s.sp) * 0.5 && !s.spiser;
+/** Bare det du har. Svakt når du er trygg, tydelig når du trenger det. */
+export const Belte = ({ s, ikon, beroring }: Felles) => {
+    useVelg(s, beltet);
+    const mat = useVelg(s, maten),
+        sulten = useVelg(s, erSulten),
+        tomt = useVelg(s, (q) => q.tavle.s.tomt),
+        framme = useFramme(s, beltet, (q) => urolig(q) || erSulten(q)),
+        sekk = s.sp.sekk,
+        krukker = KRUKKER.map((k, i) => ({ k, i, n: antall(sekk, k) })).filter(
+            // Kaster du en krukke du ikke har, vises plassen dens et øyeblikk, og dirrer.
+            (q) => q.n || q.k === tomt?.k
+        );
+    if (!krukker.length && !mat) return null;
+    return (
+        <div className={`taake-belte ${framme ? 'framme' : ''}`}>
+            {krukker.map(({ k, i, n }) => (
+                <button
+                    key={n ? k : `tom${tomt?.id}`}
+                    type="button"
+                    className={`taake-rute krukke ${n ? '' : 'tom'}`}
+                    title={`${TING[k].navn}. ${TING[k].om}`}
+                    onClick={() => s.trykk(`kast${i + 1}`)}
+                >
+                    <img src={ikon[k]} alt={TING[k].navn} />
+                    {n > 0 && <b>{n}</b>}
+                    {!beroring && <kbd>{i + 1}</kbd>}
+                </button>
+            ))}
+            {mat > 0 && (
+                <button
+                    type="button"
+                    className={`taake-rute mat ${sulten ? 'puls' : ''}`}
+                    title="Spis"
+                    onClick={() => s.trykk('spis')}
+                >
+                    <img src={ikon[MAT.find(([q]) => antall(sekk, q))![0]]} alt="Mat" />
+                    <b>{mat}</b>
+                    {!beroring && <kbd>Q</kbd>}
+                </button>
+            )}
+        </div>
+    );
+};
+const svar = (navn: string) => `Slå følge med ${navn}`;
+export const Bruk = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
+    const bruk = useVelg(s, (q) => q.tavle.s.bruk),
+        spor = useVelg(s, (q) => q.nett?.spor?.navn ?? '');
+    return (
+        bruk && (
+            <button
+                type="button"
+                className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(bruk) || (spor && bruk === svar(spor)) ? 'puls' : ''}`}
+                onClick={() => s.trykk('bruk')}
+            >
+                {!beroring && <kbd>E</kbd>}
+                <span>{bruk}</span>
+            </button>
+        )
+    );
+};
+/** De du går sammen med, og de som vil bli med. Står svaret alt på bruk-knappen, holder det der. */
+export const Folge = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
+    const oppe = useVelg(s, (q) => !!q.nett?.oppe),
+        spor = useVelg(s, (q) => q.nett?.spor?.navn ?? ''),
+        svarer = useVelg(s, (q) => !!spor && q.tavle.s.bruk.startsWith(svar(spor)));
+    useVelg(s, (q) => q.nett?.folge.map(([id, navn]) => id + navn).join() ?? '');
+    const n = s.nett;
+    if (!n) return null;
+    const andre = n.folge.filter(([id]) => id !== n.id);
+    return (
+        <div className="taake-folge">
+            {!oppe && <span className="borte">Du er alene akkurat nå</span>}
+            {spor && !svarer && (
+                <button type="button" onClick={() => s.trykk('folge')}>
+                    {!beroring && <kbd>G</kbd>}
+                    {svar(spor)}
+                </button>
+            )}
+            {andre.map(([id, navn]) => (
+                <span key={id} className="navn">
+                    {navn}
+                </span>
+            ))}
+            {andre.length > 3 && <span className="flere">og {andre.length - 2} til</span>}
+        </div>
+    );
+};
+export const Rop = ({ s, beroring }: Omit<Felles, 'ikon'>) => (
+    <div className="taake-rop">
+        {ROP.map(
+            (q, i) =>
+                kanRope(s.sp.gjort, i) && (
+                    <button key={q} type="button" onClick={() => s.ropUt(i)}>
+                        {!beroring && i < 6 && <kbd>{i + 1}</kbd>}
+                        {q}
+                    </button>
+                )
+        )}
+    </div>
+);
