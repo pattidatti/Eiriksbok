@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react';
 import { Tegn } from './drakt/tegn';
 import { KARTRUTE, KNX, KNZ } from './kartet';
 import { lyd } from './lyd';
-import { HULER } from './regler/huler';
-import { DALGROTTA, KANT, STED, linjene } from './regler/kart';
+import { kartmerker, type Kartmerke } from './kartmerker';
+import { KANT, STED, linjene } from './regler/kart';
 import type { Spill } from './spill';
 
 /** Meter per piksel på skjermen, fra helt nær til hele landet. */
@@ -21,7 +21,9 @@ export const Kart = ({ s }: { s: Spill }) => {
             K = s.samfunn.kart,
             w = s.samfunn.w,
             { veier, elva } = linjene();
-        let r = 0;
+        let r = 0,
+            merker: Kartmerke[] = [],
+            merketid = -9999;
         const tegn = () => {
             r = requestAnimationFrame(tegn);
             K.tegn(6);
@@ -102,7 +104,7 @@ export const Kart = ({ s }: { s: Spill }) => {
                     g.fillText(inni, x, y + 0.5);
                 }
             };
-            const o = s.sp.oppdrag?.o.sted;
+            const o = s.samfunn.mine.find((a) => a.o.sted)?.o.sted;
             for (const q of STED) {
                 const vaert = s.sp.steder.includes(q.i),
                     sett = K.harSett(q.x, q.z);
@@ -117,14 +119,23 @@ export const Kart = ({ s }: { s: Spill }) => {
                 if (st) tekst('Stengt', x, y + 19, '#ff9fae', 11);
                 else if (w.hus[q.i] >= 2) tekst('Landsby', x, y + 19, '#c9f0ae', 11);
             }
-            if (K.harSett(DALGROTTA.x, DALGROTTA.z)) {
-                merke(X(DALGROTTA.x), Y(DALGROTTA.z), '#b8a4ff', 6);
-                if (v.m < 8) tekst('Dalgrotta', X(DALGROTTA.x), Y(DALGROTTA.z) - 16, '#d9ccff', 12);
+            if (performance.now() - merketid > 900) {
+                merketid = performance.now();
+                merker = kartmerker(s);
             }
-            for (const q of HULER) {
-                if (!s.sp.gjort[`hule:${q.id}`]) continue;
-                merke(X(q.x), Y(q.z), '#ff9fc0', 6);
-                if (v.m < 8) tekst(q.navn, X(q.x), Y(q.z) - 16, '#ffd0e0', 12);
+            for (const q of merker) {
+                const x = X(q.x),
+                    y = Y(q.z);
+                if (x < -40 || y < -40 || x > b + 40 || y > h + 40) continue;
+                merke(
+                    x,
+                    y,
+                    q.farge,
+                    q.maal ? 9 : q.slag === 'funn' ? 4.5 : 6,
+                    q.tatt ? '!' : undefined
+                );
+                if (q.maal || q.slag === 'gard' || v.m < (q.slag === 'funn' ? 3.2 : 8))
+                    tekst(q.navn, x, y - 16, q.farge, q.maal ? 14 : 12);
             }
             const t = s.sp.teig;
             if (t) {

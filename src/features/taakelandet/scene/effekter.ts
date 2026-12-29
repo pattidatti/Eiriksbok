@@ -5,7 +5,7 @@ import { ARTER, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { rutetall } from '../regler/tall';
 import type { Krukke, Tingen } from '../regler/ting';
-import { Mange, felles, fro, ny, rent, stoff } from './bygg';
+import { Mange, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
@@ -886,6 +886,7 @@ const buestoff = () =>
   vec3 c = mix(farge, vec3(1.), .1 + .9 * kjerne);
   gl_FragColor = vec4(c, a * (.5 + .5 * kjerne));
   #include <colorspace_fragment>
+  ${kvalitet.niva > 1 ? 'gl_FragColor.rgb *= 1. + 1.3 * kjerne;' : ''}
  }`,
     });
 const VN = 18,

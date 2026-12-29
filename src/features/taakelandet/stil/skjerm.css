@@ -1031,6 +1031,15 @@
 .taake-viser.merke .tegn {
     display: block;
 }
+/* Du går feil vei: pila nikker, så du ser den igjen. */
+.taake-viser.feil > div {
+    animation: taake-feilvei 0.55s ease-in-out infinite alternate;
+}
+@keyframes taake-feilvei {
+    to {
+        transform: scale(1.32) rotate(-7deg);
+    }
+}
 .taake-viser > i {
     position: absolute;
     left: -1.9em;

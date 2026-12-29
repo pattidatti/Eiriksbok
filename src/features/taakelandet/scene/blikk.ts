@@ -1,0 +1,90 @@
+// Det kameraet må vite om stedet du står: hvem du slåss mot, hvor stor den er, om du står på en kant
+// med hele landet foran deg, og om bakken går opp eller ned. Kameraet gjør resten.
+
+import { ARTER, type Kryp } from '../regler/kryp';
+import { BYRADIUS, bakke } from '../regler/kart';
+import { bland, jevn, klem } from '../regler/tall';
+import type { Spill } from '../spill';
+
+const SINT = ['jag', 'varsel', 'slag', 'pust'];
+/** Hvor ruvende den er: 0 for ulv og tusse, 1 for et troll, mer for høvdinger og kjemper. */
+export const ruver = (k: Pick<Kryp, 'dyr' | 'stor'>) =>
+    k.dyr === 'kjempe'
+        ? 1.7 * (k.stor ?? 1)
+        : k.dyr === 'troll'
+          ? 1 * (k.stor ?? 1)
+          : klem((ARTER[k.dyr].r * (k.stor ?? 1) - 0.9) * 1.4, 0, 1);
+
+export class Blikk {
+    /** 0-1: hvor midt i en kamp du er. */
+    kamp = 0;
+    /** Du slo nettopp. */
+    slaar = false;
+    /** Hvor stor den største av dem er. */
+    stor = 0;
+    /** Retningen til dem du slåss mot, sett fra deg. */
+    mot = 0;
+    /** 0-1: du står høyt, og landet åpner seg foran deg. */
+    utsikt = 0;
+    /** Hvor bratt det går oppover der du ser. Minus er nedover. */
+    stigning = 0;
+    /** 0-1: inne i byen, der husene står tett. */
+    by = 0;
+    iHus = false;
+    private vent = 0;
+    private vilSe = 0;
+    private vilStige = 0;
+
+    steg(s: Spill, dt: number) {
+        const j = s.jeg,
+            f = (n: number) => Math.min(1, dt * n);
+        let x = 0,
+            z = 0,
+            tyngde = 0,
+            stor = 0;
+        if (s.nede <= 0)
+            for (const k of s.fiender.liste) {
+                if (!SINT.includes(k.t)) continue;
+                const dx = k.x - j.x,
+                    dz = k.z - j.z,
+                    d = Math.hypot(dx, dz),
+                    q = ruver(k),
+                    rekke = 12 + q * 5;
+                if (d > rekke || d < 0.01) continue;
+                // Den nærmeste teller mest, og de store mer enn de små.
+                const v = (1 - d / rekke) ** 2 * (1 + q);
+                x += (dx / d) * v;
+                z += (dz / d) * v;
+                tyngde += v;
+                stor = Math.max(stor, q * jevn(d, rekke, rekke * 0.7));
+            }
+        this.kamp += (klem(tyngde * 4, 0, 1) - this.kamp) * f(tyngde ? 3.5 : 0.9);
+        this.stor += (stor - this.stor) * f(stor > this.stor ? 2.4 : 0.8);
+        if (Math.hypot(x, z) > 0.02) this.mot = Math.atan2(x, z);
+        this.slaar = s.siden < 1.2;
+        this.iHus = !s.hule && s.himmel.iHus;
+        if (s.hule) {
+            this.utsikt = this.stigning = this.by = 0;
+            return;
+        }
+        this.by = 1 - jevn(Math.hypot(j.x, j.z), BYRADIUS - 6, BYRADIUS + 12);
+        if ((this.vent -= dt) < 0) {
+            this.vent = 0.2;
+            this.seUt(j, s.kamera.vend, s.kropp.modus === 'gaa');
+        }
+        this.utsikt += (this.vilSe - this.utsikt) * f(this.vilSe > this.utsikt ? 0.55 : 1.1);
+        this.stigning = bland(this.stigning, this.vilStige, f(2));
+    }
+    private seUt(j: { x: number; y: number; z: number }, v: number, gaar: boolean) {
+        const fram = (d: number, a = 0) =>
+            bakke(j.x + Math.sin(v + a) * d, j.z + Math.cos(v + a) * d);
+        this.vilStige = gaar ? klem((fram(7) - fram(-7)) / 14, -0.7, 0.7) : 0;
+        // Et ekte utsyn: det faller bratt nær deg, og landet ligger lavt et godt stykke utover.
+        const kant = Math.min(fram(9), fram(14)) < j.y - 6;
+        let lavt = 0;
+        if (kant)
+            for (const a of [-0.45, 0, 0.45])
+                for (const d of [45, 90, 150]) if (fram(d, a) < j.y - 16) lavt++;
+        this.vilSe = gaar && kant ? jevn(lavt, 5, 9) : 0;
+    }
+}

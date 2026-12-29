@@ -54,6 +54,9 @@ export class Reisende {
             f.z += (p.z + sz + az * k - f.z) * Math.min(1, dt * 4);
             f.y = gulv(f.x, f.z);
             f.vilR = Math.atan2(p.dx * g.ret, p.dz * g.ret);
+            // De hilser når dere møtes.
+            if (!g.vogn && f.gjor !== 'baere')
+                f.gjor = d < 7 && d > 2 && (ax * p.dx + az * p.dz) * g.ret < 0 ? 'vinke' : null;
             f.fart = g.fart / 5;
             f.fase += dt * (5 + g.fart * 1.4);
             drei(f, dt, 6);
@@ -75,7 +78,8 @@ export class Reisende {
             }
             if (best > 90) return;
             const flyt = a ? Math.min(w.flyt[a], w.flyt[b]) : w.flyt[b],
-                vil = Math.min(5, Math.round(flyt / 2.2)) * (natt ? 0.4 : 1),
+                // Noen er alltid på vei et sted, også på en vei få bruker.
+                vil = Math.max(1, Math.min(5, Math.round(flyt / 2.2)) * (natt ? 0.4 : 1)),
                 har = this.liste.filter((g) => g.vei === k).length;
             if (har >= vil || this.liste.length > 10) return;
             const ret = this.r() < 0.5 ? 1 : -1,
@@ -91,6 +95,7 @@ export class Reisende {
             f.z = p.z;
             f.r = f.vilR = Math.atan2(p.dx * ret, p.dz * ret);
             f.bunt = this.r();
+            if (!kjorer && this.r() < 0.35) f.gjor = 'baere';
             this.liste.push({
                 f,
                 vei: k,

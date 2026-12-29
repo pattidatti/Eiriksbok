@@ -143,6 +143,9 @@ export class Stunder {
         const f = this.fugl,
             { x, y, z } = this.s.jeg;
         if (f.t < 0) {
+            const g = this.s.sp.gjort;
+            // Den første fjæra faller ikke lenge etter at du har fått skjøtet.
+            if (!g.fjaer && g.skjote && !g.fjaerfall) f.om = Math.min(f.om, 40);
             if ((f.om -= dt) > 0 || felles.natt.value > 0.7 || this.ri.til !== 'borte') return;
             f.v = this.rnd() * 6.283;
             const side = (this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);
@@ -164,10 +167,14 @@ export class Stunder {
             lyd('puff', 1);
             lyd('lur', 0.6);
             this.s.kamera.stot(0.05);
+            // Den første faller rett foran deg, så du ikke går glipp av den.
+            const forst = !teller(this.s.sp, 'fjaerfall') && !teller(this.s.sp, 'fjaer'),
+                mot = this.s.kamera.vend;
+            gjor(this.s.sp, 'fjaerfall');
             this.skatter.push({
-                x: f.x + Math.sin(f.v) * 10,
-                y: f.y - 3,
-                z: f.z + Math.cos(f.v) * 10,
+                x: forst ? x + Math.sin(mot) * 11 : f.x + Math.sin(f.v) * 10,
+                y: forst ? y + 13 : f.y - 3,
+                z: forst ? z + Math.cos(mot) * 11 : f.z + Math.cos(f.v) * 10,
                 t: 0,
                 hva: 'fjaer',
             });

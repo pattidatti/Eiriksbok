@@ -8,7 +8,12 @@ import { enkel, flytt, hone, type Dyr } from './byliv';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import type { Landsbyjobb } from './steder';
 
-type Landsbyboer = Landsbyjobb & { f: Figur; t: number };
+type Landsbyboer = Landsbyjobb & {
+    f: Figur;
+    t: number;
+    /** Så lenge har den vært på vei hjem etter at monstrene ble jaget, i sekunder. */
+    hjem?: number;
+};
 const HONS = ['#fff6ea', '#d99a5a', '#b56a3a', '#8a7a86'];
 
 export class Landsbyliv {
@@ -73,13 +78,67 @@ export class Landsbyliv {
             }))
         );
     }
+    /** Ropet fra dem som er på vei hjem. */
+    rop: (f: Figur, nr: number) => void = () => {};
+    /** Stedet er fritt: folkene kommer løpende ut av skogen, takker deg, og går så hver til sitt. */
+    kommerHjem(x: number, z: number, vent = 2.2) {
+        this.folk.forEach((a, i) => {
+            const v = i * 2.4 + 0.6;
+            a.hjem = -vent - i * 0.35;
+            a.f.x = x + Math.sin(v) * 40;
+            a.f.z = z + Math.cos(v) * 40;
+            a.f.y = gulv(a.f.x, a.f.z);
+            a.f.gjor = null;
+        });
+    }
+    /** Først bort til deg, så en stund med jubel, og til slutt hjem. Svarer ja mens den holder på. */
+    private paaVei(a: Landsbyboer, nr: number, dt: number, jeg: { x: number; z: number }) {
+        const { f } = a,
+            for_ = a.hjem!;
+        a.hjem = for_ + dt;
+        if (a.hjem < 0) return true;
+        const takker = a.hjem < 13,
+            v = nr * 1.9 + 0.4,
+            mx = takker ? jeg.x + Math.sin(v) * 2.9 : a.x,
+            mz = takker ? jeg.z + Math.cos(v) * 2.9 : a.z,
+            l = Math.hypot(mx - f.x, mz - f.z);
+        if (l > (takker ? 0.7 : 0.35)) {
+            const fart = Math.min(takker ? 6 : 2.6, l / Math.max(dt, 1e-3));
+            f.vilR = Math.atan2(mx - f.x, mz - f.z);
+            f.x += Math.sin(f.vilR) * fart * dt;
+            f.z += Math.cos(f.vilR) * fart * dt;
+            f.gjor = null;
+            f.fart = fart / 6;
+            f.fase += dt * (6 + fart * 2);
+        } else if (takker) {
+            f.fart = 0;
+            f.vilR = Math.atan2(jeg.x - f.x, jeg.z - f.z);
+            f.gjor = 'vinke';
+            f.hopp = Math.abs(Math.sin(a.hjem * 7 + nr)) * 0.35;
+        } else {
+            f.x = a.x;
+            f.z = a.z;
+            f.r = f.vilR = a.r;
+            f.fart = 0;
+            f.gjor = a.slag === 'smed' ? 'hamre' : a.slag === 'sitte' ? 'sitte' : null;
+            a.hjem = undefined;
+        }
+        if (!takker || f.gjor !== 'vinke') f.hopp = 0;
+        f.y = gulv(f.x, f.z);
+        // De roper etter tur, så du rekker å lese.
+        const rop = 3.4 + nr * 1.5;
+        if (for_ < rop && a.hjem !== undefined && a.hjem >= rop) this.rop(f, nr);
+        drei(f, dt, 9);
+        return true;
+    }
     steg(dt: number, jeg: { x: number; z: number }, klokke: number) {
         const t = felles.tid.value,
             sent = klokke > 21.5 || klokke < 6;
-        for (const a of this.folk) {
+        for (const [nr, a] of this.folk.entries()) {
             const { f } = a,
                 d = Math.hypot(jeg.x - f.x, jeg.z - f.z);
             if (d > 130) return;
+            if (a.hjem !== undefined && this.paaVei(a, nr, dt, jeg)) continue;
             const mot = Math.atan2(jeg.x - f.x, jeg.z - f.z);
             a.t -= dt;
             if (a.slag === 'smed' || a.slag === 'feie') {
@@ -143,7 +202,10 @@ export class Landsbyliv {
         const t = felles.tid.value,
             sent = klokke > 21.5 || klokke < 6;
         for (const a of this.folk)
-            if (!sent || a.slag === 'sitte' || a.slag === 'smed') folk.tegn(a.f);
+            if (
+                a.hjem !== undefined ? a.hjem > 0 : !sent || a.slag === 'sitte' || a.slag === 'smed'
+            )
+                folk.tegn(a.f);
         if (!sent) for (const u of this.unger) folk.tegn(u.f);
         this.m.tom();
         this.honer.forEach((h, i) => {

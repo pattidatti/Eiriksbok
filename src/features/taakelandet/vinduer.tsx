@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSpill } from './brukspill';
 import { Tegn } from './drakt/tegn';
-import { lagreBilde, lagreLydvalg } from './lagring';
+import { lagreLydvalg } from './lagring';
 import { byttSkjerm, erFull, kanFylle, kanRiste, settRist } from './telefon';
 import { demp, dempMusikk, lyd } from './lyd';
 import { HULER } from './regler/huler';
@@ -237,7 +237,10 @@ const SALG: Tingen[] = [
 const Marked = ({ s, ikon }: Felles) => {
     const [fane, settFane] = useState<'selg' | 'kjop'>('selg'),
         sp = s.sp,
-        har = [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))];
+        // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
+        // fingeren din.
+        [har] = useState(() => [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))]),
+        [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
     return (
         <Ramme
             s={s}
@@ -260,8 +263,9 @@ const Marked = ({ s, ikon }: Felles) => {
             ))}
         >
             <ul className="taake-varer">
-                {SEKKSALG.filter((q) => q.plasser > sp.sekk.length).map((q) => {
-                    const raad = sp.penger >= q.pris;
+                {sekker.map((q) => {
+                    const kjopt = q.plasser <= sp.sekk.length,
+                        raad = kjopt || sp.penger >= q.pris;
                     return (
                         <li key={q.plasser} className={raad ? 'sekken raad' : 'sekken'}>
                             <img src={ikon.sekk} alt="" />
@@ -275,10 +279,10 @@ const Marked = ({ s, ikon }: Felles) => {
                             <button
                                 type="button"
                                 className="hoved"
-                                disabled={!raad}
+                                disabled={!raad || kjopt}
                                 onClick={() => s.kjopSekk(q)}
                             >
-                                Kjøp
+                                {kjopt ? 'Kjøpt' : 'Kjøp'}
                             </button>
                         </li>
                     );
@@ -304,11 +308,21 @@ const Marked = ({ s, ikon }: Felles) => {
                             </div>
                             {fane === 'selg' ? (
                                 <>
-                                    <button type="button" onClick={() => s.selg(t, 1)}>
+                                    <button
+                                        type="button"
+                                        disabled={!antall(sp.sekk, t)}
+                                        onClick={() => s.selg(t, 1)}
+                                    >
                                         Selg 1
                                     </button>
-                                    <button type="button" onClick={() => s.selg(t, 999)}>
-                                        Alle {antall(sp.sekk, t)}
+                                    <button
+                                        type="button"
+                                        disabled={!antall(sp.sekk, t)}
+                                        onClick={() => s.selg(t, 999)}
+                                    >
+                                        {antall(sp.sekk, t)
+                                            ? `Alle ${antall(sp.sekk, t)}`
+                                            : 'Solgt'}
                                     </button>
                                 </>
                             ) : (
@@ -475,12 +489,7 @@ const Meny = ({ s }: Felles) => {
                 <button
                     type="button"
                     title={s.hoy ? 'Går det tregt? Prøv denne.' : 'For raske maskiner'}
-                    onClick={() => {
-                        s.lagre?.();
-                        s.nett?.lagre();
-                        lagreBilde(s.hoy ? 'raskt' : 'pent');
-                        location.reload();
-                    }}
+                    onClick={() => s.byttBilde(s.hoy ? 'enkel' : 'vanlig')}
                 >
                     {s.hoy ? 'Enklere bilde, raskere spill' : 'Finere bilde'}
                 </button>

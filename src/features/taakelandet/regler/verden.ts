@@ -157,6 +157,8 @@ export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
     w.stengt[i] = 0;
     w.leir[i] = 1;
     w.m[i] = Math.min(w.m[i], 2.5);
+    // Folkene flytter hjem og setter opp husene sine igjen. Bak tåka bor det ingen.
+    if (landAv(i) !== 'taake') w.hus[i] = Math.max(w.hus[i], 2);
     si(
         w,
         forste ? 'nytt' : 'apnet',
@@ -370,15 +372,21 @@ export const naermesteSted = (x: number, z: number) => {
 /* ---------- oppdragene på tavla ---------- */
 export type Oppdrag = {
     id: string;
-    slag: 'lever' | 'sted' | 'jakt';
+    slag: 'lever' | 'sted' | 'jakt' | 'gard';
     tekst: string;
     om: string;
     lonn: number;
     ting?: Tingen;
     n: number;
     sted?: number;
+    /** Gården det gjelder, se gardene.ts. */
+    gard?: string;
     fra?: number;
 };
+/** Et oppdrag du har tatt, og hvor langt du var da du tok det. */
+export type Tatt = { o: Oppdrag; fra: number };
+/** Så mange kan du ha på en gang. */
+export const MAKSOPPDRAG = 5;
 /** Oppdragene kommer av det som faktisk skjer. Ingen av dem er skrevet på forhånd. */
 export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
     const ut: Oppdrag[] = [],

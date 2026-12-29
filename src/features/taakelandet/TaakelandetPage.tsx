@@ -20,6 +20,7 @@ import { stoppLyd } from './lyd';
 import { fyllVedForsteTrykk, holdVaaken, morkRamme } from './telefon';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
+import { gjettBilde, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
 import { ikoner } from './scene/ikoner';
 import { Start } from './skjerm/start';
 import { tegnet } from './skjerm/tegnet';
@@ -30,16 +31,18 @@ import './taakelandet.css';
 
 const beroring = () => matchMedia('(pointer: coarse)').matches;
 
-/** Skal vi spare på pynten? Nye telefoner klarer alt, men skolemaskiner med få kjerner gjør ikke det. */
-const svakMaskin = () => {
+/** Hvor pent bildet skal være: det eleven har valgt, eller det maskinen ser ut til å tåle. */
+const velgBilde = (): Bildevalg => {
     const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
-    if (valg?.has('hoy')) return false;
-    if (valg?.has('lav')) return true;
-    const husket = hentBilde();
-    if (husket) return husket === 'raskt';
-    const kjerner = navigator.hardwareConcurrency ?? 4,
-        minne = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
-    return kjerner <= 4 || minne < 4;
+    if (valg?.has('hoy')) return 'vanlig';
+    if (valg?.has('lav')) return 'enkel';
+    const v = valg?.has('ultra')
+        ? 'ultra'
+        : valg?.has('topp')
+          ? 'hoy'
+          : (hentBilde() ?? gjettBilde());
+    // Høy og Ultra krever et skjermkort som kan huske lys sterkere enn hvitt.
+    return nivaAv(v) > 1 && !taalerRikt() ? 'vanlig' : v;
 };
 /** Adressen til tjeneren. Er den ikke satt, spiller du alene. */
 const tjeneren = () => {
@@ -106,10 +109,9 @@ export function TaakelandetPage() {
             // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
             const [f] = await Promise.all([finnFram() as Promise<Funn>, tegnet()]);
             if (borte) return f.nett?.ws.close();
-            const svak = svakMaskin(),
-                { sp, w, hvor } = f;
+            const { sp, w, hvor } = f;
             try {
-                s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
+                s = new Spill(lerret.current!, overlegg.current!, sp, w, velgBilde());
             } catch {
                 // Nettleseren har ikke 3D, eller den er slått av.
                 f.nett?.ws.close();

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { urolig, useFramme, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
-import { ROP } from '../regler/navn';
+import { ROP, kanRope } from '../regler/navn';
 import { maksLiv } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
 import type { Spill } from '../spill';
@@ -177,11 +177,14 @@ export const Folge = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
 };
 export const Rop = ({ s, beroring }: Omit<Felles, 'ikon'>) => (
     <div className="taake-rop">
-        {ROP.map((q, i) => (
-            <button key={q} type="button" onClick={() => s.ropUt(i)}>
-                {!beroring && <kbd>{i + 1}</kbd>}
-                {q}
-            </button>
-        ))}
+        {ROP.map(
+            (q, i) =>
+                kanRope(s.sp.gjort, i) && (
+                    <button key={q} type="button" onClick={() => s.ropUt(i)}>
+                        {!beroring && i < 6 && <kbd>{i + 1}</kbd>}
+                        {q}
+                    </button>
+                )
+        )}
     </div>
 );

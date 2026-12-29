@@ -36,7 +36,7 @@ export type Melding = {
 };
 /** Seire og gaver. De vises alltid, også foran et åpent vindu. Et stedsnavn kan vente eller droppes. */
 const FEST =
-    /slått$|fri$|ditt$|Et eget sted|Glidevinge|venn$|følge$|Mer pust|Lysfrø|Stormfuglen|Hjertestein|Større sekk/;
+    /slått$|fri$|ditt$|Et stykke land|Glidevinge|^Ulvene|venn$|følge$|Mer pust|Lysfrø|Stormfuglen|Hjertestein|Større sekk/;
 export type Fall = {
     /** Hvor sekken ligger. Tom når du har den med deg. */
     hvor: string;

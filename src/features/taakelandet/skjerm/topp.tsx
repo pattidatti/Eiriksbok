@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { urolig, useFramme, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
-import { maksLiv, naaMaal, teller } from '../regler/spiller';
+import { maaletNaa } from '../maalene';
+import { maksLiv, teller } from '../regler/spiller';
 import type { Spill } from '../spill';
 
 const klokka = (s: Spill) => {
@@ -94,7 +95,7 @@ export const Skilt = ({ s }: { s: Spill }) => {
 
 /** Oppdraget eller målet du har nå, og hvor langt du har kommet. */
 const saken = (s: Spill) => {
-    const o = s.sp.oppdrag;
+    const o = s.samfunn.mine[0];
     if (o)
         return {
             id: `o${o.o.id}`,
@@ -108,7 +109,7 @@ const saken = (s: Spill) => {
             har: Math.min(o.o.n, s.samfunn.framdrift()),
             av: o.o.n,
         };
-    const m = naaMaal(s.sp);
+    const m = maaletNaa(s);
     return m
         ? {
               id: m.id,

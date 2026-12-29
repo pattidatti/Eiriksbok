@@ -3,6 +3,7 @@
 
 import { nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
+import { BILDEVALG, type Bildevalg } from './bildevalg';
 
 export type Lagringssted = 'alene' | 'felles';
 const ELEV = { alene: 'taakelandet:elev', felles: 'taakelandet:felleselev' },
@@ -100,18 +101,30 @@ export const nyeste = (
 };
 
 /* ---------- hvor pent bildet er ---------- */
-export type Bilde = 'pent' | 'raskt';
-const BILDE = 'taakelandet:bilde';
+const BILDE = 'taakelandet:bilde',
+    FORSLAG = 'taakelandet:bildeforslag',
+    /** Det valgene het før det ble fire av dem. */
+    GAMLE: Record<string, Bildevalg> = { pent: 'vanlig', raskt: 'enkel' };
 /** Valget eleven har tatt, eller det spillet fant ut forrige gang. */
-export const hentBilde = (): Bilde | null => {
+export const hentBilde = (): Bildevalg | null => {
     try {
-        const v = localStorage.getItem(BILDE);
-        return v === 'pent' || v === 'raskt' ? v : null;
+        const v = localStorage.getItem(BILDE) ?? '';
+        return GAMLE[v] ?? (BILDEVALG.includes(v as Bildevalg) ? (v as Bildevalg) : null);
     } catch {
         return null;
     }
 };
-export const lagreBilde = (b: Bilde) => skriv(BILDE, b);
+export const lagreBilde = (b: Bildevalg) => skriv(BILDE, b);
+/** Hvert forslag om et finere bilde kommer bare én gang. */
+export const nyttForslag = (b: Bildevalg) => {
+    try {
+        if (localStorage.getItem(FORSLAG) === b) return false;
+    } catch {
+        return false;
+    }
+    skriv(FORSLAG, b);
+    return true;
+};
 
 /* ---------- lyd ---------- */
 const LYD = 'taakelandet:lyd';

@@ -32,9 +32,15 @@ export type Vegg = {
     rund?: boolean;
     /** Ikke noe å holde seg fast i: rekkverk og blanke murer kan ikke klatres. */
     glatt?: boolean;
+    /** Noe folk har bygd: hus, porter, boder og lykter. Det klatrer ingen i. */
+    hus?: boolean;
+    /** Låver, møller og lykter ute i landet. Du må hoppe mot veggen for å få tak. */
+    hopp?: boolean;
 };
 export type Former = { flater?: Flate[]; vegger?: Vegg[] };
 
+/** Navnene på det folk og monstre har bygd: byen, stedene, tomtene og leirene. */
+const HUS = /^(by|sted|teig|leir)\b/;
 const RUTE = 8,
     nr = (i: number, j: number) => i * 65536 + j;
 /** Hvor høyt eleven stiger opp uten å hoppe. */
@@ -55,6 +61,7 @@ export class Hoyder {
         }
         if (!f || !(f.flater?.length || f.vegger?.length)) return;
         this.grupper.set(navn, f);
+        if (HUS.test(navn)) for (const v of f.vegger ?? []) v.hus = true;
         this.inn(this.flater, f.flater);
         this.inn(this.vegger, f.vegger);
     }
@@ -143,14 +150,52 @@ export class Hoyder {
         }
         return false;
     }
+    /**
+     * Stenger noe for kameraet på vei fra høyden `for_` til `y`? Stolper, gjerder og annet tynt teller
+     * ikke. Kameraet ser forbi dem.
+     */
+    sperrer(x: number, y: number, z: number, for_: number) {
+        const k = nr(Math.floor(x / RUTE), Math.floor(z / RUTE)),
+            w = this.vegger.get(k),
+            l = this.flater.get(k);
+        if (w)
+            for (const v of w) {
+                if (y < (v.y0 ?? -1e9) - 0.1 || y > (v.y1 ?? 1e9) + 0.2) continue;
+                if (v.rund && v.hl < 0.6) continue;
+                if (
+                    !v.rund &&
+                    Math.min(v.hl, v.hb) < 0.24 &&
+                    (Math.max(v.hl, v.hb) < 0.8 || (v.y1 ?? 1e9) - (v.y0 ?? -1e9) < 1.7)
+                )
+                    continue;
+                if (inniVegg(v, x, z, 0.25)) return true;
+            }
+        if (l)
+            for (const f of l) {
+                if (f.rund ? f.hl < 0.6 : Math.min(f.hl, f.hb) < 0.35) continue;
+                const h = hoydeI(f, x, z, 0.1);
+                if (h !== null && (for_ - h) * (y - h) <= 0) return true;
+            }
+        return false;
+    }
+    /** Står du mot en vegg som ser ut som noe å klatre i, men som er for glatt? */
+    forGlatt(p: { x: number; z: number }, y: number) {
+        const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
+        if (!l) return false;
+        for (const v of l)
+            if (v.glatt && !v.hus && y > (v.y0 ?? -1e9) - 0.6 && (v.y1 ?? 1e9) > y + 1.8)
+                if (inniVegg(v, p.x, p.z, 0.5)) return true;
+        return false;
+    }
     /** Den nærmeste veggen du kan klatre i fra høyden `y`: hvor den er høyest, og hvilken vei den vender. */
     naer(p: { x: number; z: number }, r: number, y: number) {
         const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
         if (!l) return null;
         let best = r,
-            ut: { nx: number; nz: number; topp: number } | null = null;
+            ut: { nx: number; nz: number; topp: number; hopp?: boolean } | null = null;
         for (const v of l) {
-            if (v.glatt || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6) continue;
+            if (v.glatt || v.hus || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6)
+                continue;
             const dx = p.x - v.x,
                 dz = p.z - v.z;
             let nx = dx,
@@ -175,7 +220,7 @@ export class Hoyder {
             }
             if (d > best) continue;
             best = d;
-            ut = { nx, nz, topp: v.y1 };
+            ut = { nx, nz, topp: v.y1, hopp: v.hopp };
         }
         return ut;
     }
