@@ -127,7 +127,7 @@ const utgave = (t: Ting, tall: number) => {
     if (t.slag === 'gran' || t.slag === 'lauv') {
         landIPunkt(t.x, t.z, w);
         if (w[2] > 0.5 && (t.slag === 'gran' || tall < 0.7)) return FURU + ((tall * 20) & 1);
-        if (t.slag === 'gran' && w[3] > 0.4 && t.y + tall * 60 > 120) return SNOGRAN;
+        if (t.slag === 'gran' && w[3] > 0.4 && t.y + tall * 60 > 155) return SNOGRAN;
     }
     const [fra, antall] = FORST[t.slag];
     return fra + Math.floor(tall * antall);
@@ -399,7 +399,7 @@ export class Natur {
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
         this.fjernt = hoy ? 13 : 8;
         this.naerRuter = hoy ? 3 : 2;
-        this.d0 = hoy ? 40 : 24;
+        this.d0 = hoy ? 40 : 18;
         this.d1 = hoy ? 122 : 85;
         this.gressRadius = hoy ? 4 : 2;
         const blad = bladstoff(hoy),
