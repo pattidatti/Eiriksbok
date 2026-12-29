@@ -1,12 +1,14 @@
 // Folk som går langs veiene. Jo flere som bruker en vei, desto flere møter du der.
 
 import * as T from 'three';
+import { enSom } from '../regler/byfolk';
 import { VEI, gulv, linjene } from '../regler/kart';
 import { klem, lagTilfeldig } from '../regler/tall';
 import type { Verden } from '../regler/verden';
 import { Mange, stoff } from './bygg';
 import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import { vogn } from './bydeler';
+import { navngi } from './navnelapper';
 
 type Gaaende = { f: Figur; vei: number; t: number; ret: 1 | -1; vogn: boolean; fart: number };
 export class Reisende {
@@ -91,6 +93,7 @@ export class Reisende {
                     sekk: this.r() < 0.6 ? '#b58652' : undefined,
                 }),
                 p = this.punkt(k, t);
+            navngi(f, enSom(f.hode, this.r() * 1e3, kjorer ? 'Kjører varer' : 'På reise', 9));
             f.x = p.x;
             f.z = p.z;
             f.r = f.vilR = Math.atan2(p.dx * ret, p.dz * ret);

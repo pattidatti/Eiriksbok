@@ -115,6 +115,8 @@ export class By {
         /** Hvor høyt gulvet er, over bakken i byen. */
         y?: number;
         rolle?: Rolle;
+        /** Den som står her, når rollen ikke sier det. Se `hvemStaar` i regler/byfolk.ts. */
+        hvem?: string;
     }[] = [];
     /** Der hønene går, og der kattene sitter. */
     readonly honsegard: [number, number][] = [];
@@ -339,6 +341,7 @@ export class By {
                 z: sz,
                 r: a + Math.PI,
                 rolle: m === 'brod' ? 'marked' : undefined,
+                hvem: m === 'brod' ? undefined : m === 'toy' ? 'klesbod' : m,
             });
         }
         const [mx, mz] = paa(0.95, 12.6);
@@ -385,7 +388,13 @@ export class By {
             vegg(x, z, 1.9, 0.85, 2.45 + Math.PI, 0.87);
             flate(x, z, 1.9, 0.85, 2.45 + Math.PI, 0.87);
             const [s1, s2] = ut(vx, vz, 2.45 + Math.PI, dx - 0.4, dz + 0.85);
-            this.arbeid.push({ slag: 'sitte', x: s1, z: s2, r: 2.45 });
+            this.arbeid.push({
+                slag: 'sitte',
+                x: s1,
+                z: s2,
+                r: 2.45,
+                hvem: dx < 0 ? 'gjest1' : 'gjest2',
+            });
         }
         // Verkstedet: skur med smie, ovn og arbeidsbenk.
         const VA = 1.5,
@@ -601,7 +610,7 @@ export class By {
         }
         const taarnA = -0.5;
         const [kx2, kz2] = paa(-0.3, 22.5);
-        this.arbeid.push({ slag: 'feie', x: kx2, z: kz2, r: 1 });
+        this.arbeid.push({ slag: 'feie', x: kx2, z: kz2, r: 1, hvem: 'feier' });
 
         /* ---------- bolighusene ---------- */
         const LITE = ['lite', 'lite2', 'lite3'],

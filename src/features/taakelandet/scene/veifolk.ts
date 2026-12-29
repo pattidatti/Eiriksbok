@@ -3,6 +3,7 @@
 
 import * as T from 'three';
 import type { Baal } from '../hendelser/rom';
+import { enSom } from '../regler/byfolk';
 import { bakke } from '../regler/kart';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { veiposter, type Veipost } from '../regler/veifolk';
@@ -12,6 +13,7 @@ import { felles } from './bygg';
 import type { Dyr } from './dyr';
 import { drei, nyFigur, tilfeldigUtseende, type Figur } from './figur';
 import type { Myk } from './myk';
+import { navngi } from './navnelapper';
 import type { Rekvisitter } from './rekvisitter';
 import { fritt } from './ri';
 
@@ -38,6 +40,13 @@ const LYKT = new T.Color('#ffc46a'),
             'Det bor noen små folk under haugene. De går ut om natta.',
             'Løper dyrene mot deg? Da kommer det noe bak dem.',
         ],
+    },
+    /** Det som står under navnet deres. */
+    GJOR: Record<Veipost['yrke'], string> = {
+        stein: 'Bygger veien',
+        ved: 'Hogger ved',
+        sauer: 'Passer sauer',
+        hviler: 'På reise',
     },
     NATT = [
         'Sett deg. Det er trygt ved bålet.',
@@ -102,6 +111,7 @@ export class Veifolk {
                       ? ved(1.5, 0)
                       : ved(1.9, 1.2),
             sete = ved(1.5, 0);
+        navngi(f, enSom(f.hode, p.fro, GJOR[p.yrke]));
         f.bunt = u();
         [f.x, f.z] = jobb;
         f.y = s.gulv(f.x, f.z);
