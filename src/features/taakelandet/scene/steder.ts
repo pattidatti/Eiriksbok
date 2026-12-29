@@ -300,10 +300,10 @@ const lagPlan = (i: number, hus: number, stengt: boolean): Plan => {
             if (
                 veier.every((v) => Math.abs(vinkel(Math.atan2(p1[0] - s.x, p1[1] - s.z), v)) > 0.2)
             ) {
-                settPaa('stang', ...p1, 0, undefined, 0.42);
+                settPaa('stang', ...p1, 0, undefined, 0.44);
                 ut.toy!.vask(
-                    [p0[0], y + 2.35, p0[1]],
-                    [p1[0], bakke(...p1) + 2.35, p1[1]],
+                    [p0[0], y + 2.8, p0[1]],
+                    [p1[0], bakke(...p1) + 2.8, p1[1]],
                     5,
                     VASK,
                     k + i
