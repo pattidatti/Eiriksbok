@@ -479,7 +479,7 @@ export class Terreng {
             STORST = MINST * 128;
             delt = lagDelt();
         }
-        this.finhet = hoy ? 0.55 : 0.4;
+        this.finhet = hoy ? 0.55 : 0.35;
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
         this.elv = this.lagElv();
