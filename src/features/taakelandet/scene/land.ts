@@ -47,6 +47,8 @@ const FARGE = {
     glod: c('#ff7a3a'),
     barn: c('#8a6a3c'),
     mose: c('#8aa848'),
+    modent: c('#b9bb4c'),
+    frodig: c('#3f8a35'),
     rust: c('#b8743c'),
     roslyng: c('#a07a9c'),
     gull: c('#c4a94e'),
@@ -62,6 +64,9 @@ const FARGE = {
 /** Fargene på blomstene. Samme sted gir samme farge i gresset og på bakken langt unna. */
 export const BLOMST = ['#fff6f2', '#ffcf55', '#c9a4ff', '#ff8fa8', '#8fc4ff', '#ff7a5a'].map(c);
 export const blomsterfelt = (x: number, z: number) => stoy(x / 17 + 90, z / 17);
+/** Der gresset får stå til det er modent: over 0.1 vasser du i det. Bakken gulner på samme sted. */
+export const vassefelt = (x: number, z: number) =>
+    stoy(x / 46 + 12, z / 46) + 0.3 * stoy(x / 12, z / 12 + 4);
 export const blomstefarge = (x: number, z: number, eng: number, n: number) =>
     Math.floor(rutetall(Math.floor(x / 26 + eng), Math.floor(z / 26), 4 + n) * 6);
 const REKKE = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'] as const;
@@ -143,6 +148,13 @@ const grunn = (
         r *= m * 0.96;
         g *= m;
         b *= m;
+    }
+    if (w[0] + w[1] + w[2] > 0.5 && h > 2 && !fjernt && dekke < 0.5) {
+        // Modne felt gulner, og i søkkene mellom dem er gresset mørkt og saftig. Da blir enga aldri en plen.
+        const q = vassefelt(x, z),
+            ute = 1 - jevn(dekke, 0.2, 0.5);
+        mot(FARGE.modent, jevn(q, 0.04, 0.42) * 0.5 * ute);
+        mot(FARGE.frodig, jevn(-q, 0.1, 0.5) * 0.42 * ute);
     }
     if (w[0] + w[2] > 0.5 && h > 2 && !fjernt && dekke < 0.4) {
         // Blomsterengene synes som farge på lang avstand.

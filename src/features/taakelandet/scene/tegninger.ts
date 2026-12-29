@@ -323,7 +323,8 @@ const skjegg = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
         g.strokeStyle = graa(0.5 + r() * 0.42);
         g.lineWidth = 3 + r() * 4;
         g.beginPath();
-        g.moveTo(x, -4);
+        // Trådene starter i ulik høyde, ellers ser det ut som et forheng.
+        g.moveTo(x, r() * r() * CELLE * (0.05 + 0.5 * Math.abs(x / CELLE - 0.5)));
         g.quadraticCurveTo(x + (r() - 0.5) * 30, l * 0.5, x + (r() - 0.5) * 22, l);
         g.stroke();
     }

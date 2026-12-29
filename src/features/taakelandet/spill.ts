@@ -1800,7 +1800,7 @@ export class Spill {
         this.miljo(dt);
         this.vaer.steg(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
-        if (!this.hule) this.natur.skogslys(this.himmel);
+        if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
         this.kamera.oppdater(
             dt0,
             this.styring,

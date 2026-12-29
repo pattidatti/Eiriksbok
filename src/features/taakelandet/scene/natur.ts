@@ -30,7 +30,7 @@ import {
 } from './bygg';
 import { Fjernskog } from './fjernskog';
 import { synsfelt } from './kamera';
-import { BLOMST, bakkefarge, blomstefarge, blomsterfelt } from './land';
+import { BLOMST, bakkefarge, blomstefarge, vassefelt, blomsterfelt } from './land';
 import { bartPaaUtkikken } from './utkikk';
 import { KJEMPER, TREFORMER, rotbein, type Treform } from './traer';
 import * as mod from './vekster';
@@ -684,6 +684,8 @@ const manglerNoe = (l: Synlig[]) =>
 const velgSynlige = (l: Synlig[]) => {
     for (const q of l) q.med = !synsfelt.klar || synsfelt.vidt.intersectsSphere(q.kule);
 };
+/** Dis under et kronetak: lyset er silt gjennom løv. */
+const TAAKEGRONN = new T.Vector3(0.5, 0.69, 0.58);
 /** Bakken under de to endene av en veltet stamme. */
 const veltet = (t: Ting) => {
     const l = bunn.VELT.lengde * t.s;
@@ -837,6 +839,8 @@ export class Natur {
     /** Så mange ruter unna du ser trær, og så langt de fine og de enklere modellene rekker. */
     readonly fjernt: number;
     private naerRuter: number;
+    /** De nærmeste rutene, innenfra og ut. Det som tegnes først, skjuler det bak, og sparer skjermkortet. */
+    private innerst: [number, number][] = [];
     private d0: number;
     private d1: number;
     private gressRadius: number;
@@ -856,9 +860,11 @@ export class Natur {
         LETT.paa = !hoy;
         this.til = til;
         this.fjernt = velg([6, 11, 13, 15]);
-        this.naerRuter = velg([2, 3, 4, 5]);
-        this.d0 = velg([15, 34, 48, 65]);
-        this.d1 = velg([62, 118, 165, 224]);
+        const R = (this.naerRuter = velg([2, 3, 4, 5]));
+        for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) this.innerst.push([i, j]);
+        this.innerst.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
+        this.d0 = velg([13, 34, 48, 65]);
+        this.d1 = velg([50, 118, 165, 224]);
         this.gressRadius = velg([2, 4, 6, 8]);
         this.blad = bladstoff(hoy);
         this.fast = stoff();
@@ -872,6 +878,10 @@ export class Natur {
         this.bilderFjern = new Bilder(til, bs, velg([8500, 24000, 34000, 44000]));
         this.bilderHolt = new Bilder(til, bs, velg([2600, 9000, 14000, 18000]));
         this.maksNaer = flere;
+        // Trærne tegnes før bakken, de nærmeste først. Da slipper skjermkortet å male det de skjuler.
+        [this.bilderNaer, this.bilderFjern, this.bilderHolt].forEach(
+            (b, n) => (b.m.renderOrder = -3 + n * 0.5)
+        );
         const ut = this.gressRadius * GRUTE - 2,
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
             hs = bunn.hoygresstoff(ut);
@@ -975,6 +985,7 @@ export class Natur {
             f = this.maksNaer,
             m = (this.naer[a] = new Mange(this.til, g, Math.round(q.maks[0] * f), mat).faste());
         m.m.name = `${q.slag}${a}`;
+        m.m.renderOrder = -5;
         if (q.bilde) this.foto.ta(a, [{ g, x: 0, s: 1 }], !!q.host);
     }
     private enklere(a: number) {
@@ -991,6 +1002,7 @@ export class Natur {
                 this.niva > 1
             ).faste();
             m.m.name = `${q.slag}${a} mellom`;
+            m.m.renderOrder = -4;
             this.mellom[a] = m;
         }
         return m;
@@ -1229,14 +1241,17 @@ export class Natur {
         this.valgt.x = 1e9;
         if (this.medFormer.delete(k)) this.settFormer?.(`natur:${k}`, null);
     }
-    /** Rydder plass for noe som skal stå der for godt. Med `krone` ryker også trær med greiner inn over plassen. */
-    rydd(x: number, z: number, d: number, krone = false) {
-        for (const t of [...this.naert(x, z, d + (krone ? 15 : 4))])
-            if (
-                Math.hypot(t.x - x, t.z - z) <
-                d + (krone ? (KRONE[t.slag] ?? BREDDE[t.slag]) * 0.85 : BREDDE[t.slag]) * t.s
-            )
-                this.ta(t, 1e9);
+    /**
+     * Rydder plass for noe som skal stå der for godt. Er det større enn et skilt, ryker også trær
+     * med greiner inn over plassen. Ellers vokser krona gjennom taket ditt.
+     */
+    rydd(x: number, z: number, d: number) {
+        const krone = d >= 2;
+        for (const t of [...this.naert(x, z, d + (krone ? 12 : 4))]) {
+            const b = BREDDE[t.slag],
+                ut = krone ? Math.max(b, (KRONE[t.slag] ?? 0) * 0.7) : b;
+            if (Math.hypot(t.x - x, t.z - z) < d + ut * t.s) this.ta(t, 1e9);
+        }
     }
     /** Trær og stein kommer tilbake etter en stund. */
     voks(na: number) {
@@ -1375,7 +1390,7 @@ export class Natur {
         };
 
         /* småvekstene: hver landsdel og hvert slag mark har sine egne */
-        const antallSmaa = [44, 78, 104, 140][this.niva];
+        const antallSmaa = [36, 78, 104, 140][this.niva];
         for (let k = 0; k < antallSmaa; k++) {
             const p = punkt(
                 X0 + rutetall(i, j, k * 2 + 507) * GRUTE,
@@ -1503,9 +1518,7 @@ export class Natur {
             // Høyt gress du vasser i: store felt ute på jordene, og alltid i kanten av skogen.
             const vass =
                     (w[0] + w[1] + w[2] * 0.6 > 0.5 && !iBy && h > 2.2
-                        ? stoy(x / 46 + 12, z / 46) +
-                          0.3 * stoy(x / 12, z / 12 + 4) +
-                          0.34 * jevn(dekke, 0.02, 0.14)
+                        ? vassefelt(x, z) + 0.34 * jevn(dekke, 0.02, 0.14)
                         : -1) -
                     0.8 * (1 - jevn(Math.hypot(x + 128, z - 152), 9, 20)),
                 hoyt = vass > 0.1 && br < 0.55;
@@ -1636,8 +1649,7 @@ export class Natur {
     private velg(cx: number, cz: number) {
         this.valgt.x = cx;
         this.valgt.z = cz;
-        const R = this.naerRuter,
-            i0 = Math.floor(cx / RUTE),
+        const i0 = Math.floor(cx / RUTE),
             j0 = Math.floor(cz / RUTE),
             a2 = this.d0 * this.d0,
             b2 = this.d1 * this.d1;
@@ -1645,35 +1657,34 @@ export class Natur {
         for (const m of this.mellom) m?.tom();
         this.bilderNaer.tom();
         this.flekker.tom();
-        for (let j = -R; j <= R; j++)
-            for (let i = -R; i <= R; i++) {
-                const r = this.ruter.get(`${i0 + i},${j0 + j}`);
-                if (!r) continue;
-                let f = 0;
-                for (let n = 0; n < r.ting.length; n++) {
-                    const t = r.ting[n],
-                        a = r.art[n];
-                    if (this.skjult(t)) continue;
-                    const bilde = a < ANTALLBILDE,
-                        fn = f;
-                    if (bilde) f += 5;
-                    // Store trær og steiner beholder den fine modellen lenger.
-                    const d2 = (t.x - cx) ** 2 + (t.z - cz) ** 2,
-                        d = d2 / (t.s * MODELL[a].syn) ** 2;
-                    if (bilde && d2 > 700) {
-                        const g = (r.fall ??= this.fallUnder(r));
-                        // Inne i skogen er bakken alt mørk. Der trengs ingen flekk under hvert tre.
-                        if (g[n * 2] < 90) this.flekker.legg(t, g[n * 2], g[n * 2 + 1]);
-                    }
-                    let m: Mange | null = null;
-                    if (d < a2 || (!MODELL[a].mellom && d < a2 * 5)) {
-                        this.klar(a);
-                        m = this.naer[a];
-                    } else if (d < b2) m = this.enklere(a);
-                    if (m && m.m.count < m.maks) m.en(r.m, n);
-                    else if (bilde) this.bilderNaer.ett(r.fjern, fn);
+        for (const [i, j] of this.innerst) {
+            const r = this.ruter.get(`${i0 + i},${j0 + j}`);
+            if (!r) continue;
+            let f = 0;
+            for (let n = 0; n < r.ting.length; n++) {
+                const t = r.ting[n],
+                    a = r.art[n];
+                if (this.skjult(t)) continue;
+                const bilde = a < ANTALLBILDE,
+                    fn = f;
+                if (bilde) f += 5;
+                // Store trær og steiner beholder den fine modellen lenger.
+                const d2 = (t.x - cx) ** 2 + (t.z - cz) ** 2,
+                    d = d2 / (t.s * MODELL[a].syn) ** 2;
+                if (bilde && d2 > 700) {
+                    const g = (r.fall ??= this.fallUnder(r));
+                    // Inne i skogen er bakken alt mørk. Der trengs ingen flekk under hvert tre.
+                    if (g[n * 2] < 90) this.flekker.legg(t, g[n * 2], g[n * 2 + 1]);
                 }
+                let m: Mange | null = null;
+                if (d < a2 || (!MODELL[a].mellom && d < a2 * 5)) {
+                    this.klar(a);
+                    m = this.naer[a];
+                } else if (d < b2) m = this.enklere(a);
+                if (m && m.m.count < m.maks) m.en(r.m, n);
+                else if (bilde) this.bilderNaer.ett(r.fjern, fn);
             }
+        }
         for (const m of this.naer) m?.ferdig();
         for (const m of this.mellom) m?.ferdig();
         this.bilderNaer.ferdig();
@@ -1768,15 +1779,24 @@ export class Natur {
         b.ferdig();
         if (this.blomstruter.size > 900) this.blomstruter.clear();
     }
-    /** Under tett skog slipper det lite lys ned, og tåka blir liggende. Kalles etter at himmelen er regnet ut. */
-    skogslys(himmel: { fyll: T.Light; sol: T.Light }) {
-        const d = this.dekke;
+    /**
+     * Under tett skog slipper det lite lys ned, og tåka blir liggende mellom stammene.
+     * Kalles etter at himmelen er regnet ut. `over` er hvor høyt over bakken eleven er.
+     */
+    skogslys(himmel: { fyll: T.Light; sol: T.Light; klokke: number }, y: number, over: number) {
+        const d = this.dekke * (1 - jevn(over, 13, 26));
         if (d < 0.01) return;
-        himmel.fyll.intensity *= 1 - 0.42 * d;
-        himmel.sol.intensity *= 1 - 0.12 * d;
-        const lav = felles.lavtaake.value;
-        lav.x += 0.0042 * d;
-        felles.kantlys.value.multiplyScalar(1 - 0.35 * d);
+        const kl = himmel.klokke,
+            // Om kvelden og natta er det mørkt fra før. Da skal du fortsatt se hvor du går.
+            dag = jevn(kl, 6.5, 9.5) * (1 - jevn(kl, 16, 18.3)),
+            lav = felles.lavtaake.value,
+            farge = felles.lavfarge.value;
+        himmel.fyll.intensity *= 1 - (0.06 + 0.32 * dag) * d;
+        himmel.sol.intensity *= 1 - 0.1 * d;
+        lav.x = bland(lav.x, Math.max(lav.x, 0.0066 + 0.001 * (1 - dag)), d);
+        lav.y = bland(lav.y, Math.max(lav.y, y - over + 3), d);
+        farge.lerp(TAAKEGRONN, d * (0.12 + 0.4 * dag));
+        felles.kantlys.value.multiplyScalar(1 - 0.3 * d * dag);
     }
     oppdater(cx: number, cz: number, ms: number) {
         // Taket over deg, jevnet ut så lyset ikke hopper når du går forbi ett tre.
