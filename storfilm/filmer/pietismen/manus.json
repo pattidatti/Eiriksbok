@@ -1,0 +1,138 @@
+{
+ "tittel": "Pietismen: da kongen bestemte over søndagen",
+ "kilde": "/historie/dansketiden/pietismen",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "sondag",
+   "kapittel": "Forbudt på en søndag",
+   "replikker": [
+    {
+     "si": "Norge, en søndag i 1740. Bak fjøset hogger en mann ved. I låven spiller noen kort. Ser du hva de gjør galt?",
+     "uttale": "Norge, en søndag i sytten hundre og førti. Bak fjøset hogger en mann ved. I låven spiller noen kort. Ser du hva de gjør galt?"
+    },
+    {
+     "si": "Kirkeklokka ringer, og da skal alle være i kirken. Kortspill, dans og handel er forbudt."
+    },
+    {
+     "si": "Den som blir tatt, må betale en bot. Har du ikke penger, må du stå lenket fast i gapestokken, mens hele bygda går forbi."
+    },
+    {
+     "si": "Hvorfor bryr kongen seg om hva folk gjør på en søndag? Svaret begynner i ei stue i Tyskland."
+    }
+   ]
+  },
+  {
+   "id": "stue",
+   "kapittel": "Stua i Tyskland",
+   "replikker": [
+    {
+     "si": "I 1670 ber presten Philipp Jacob Spener folk hjem til seg. Der ber de sammen og snakker om troen.",
+     "uttale": "I seksten hundre og sytti ber presten Philipp Jacob Spener folk hjem til seg. Der ber de sammen og snakker om troen."
+    },
+    {
+     "si": "Spener mener at det ikke er nok å være døpt og sitte i kirken. Troen må være din egen. Og den må synes på måten du lever på."
+    },
+    {
+     "si": "Denne retningen i kristendommen kalles pietismen. Den vokser i Europa, og snart får den en veldig mektig tilhenger."
+    },
+    {
+     "si": "I 1730 blir Christian 6. konge i Danmark og Norge. Han er pietist. Og han styrer alene, så han kan gjøre sin egen tro til lov.",
+     "uttale": "I sytten hundre og tretti blir Christian den sjette konge i Danmark og Norge. Han er pietist. Og han styrer alene, så han kan gjøre sin egen tro til lov."
+    }
+   ]
+  },
+  {
+   "id": "bok",
+   "kapittel": "Boka med 759 spørsmål",
+   "replikker": [
+    {
+     "si": "Først kommer søndagsloven, i 1735. Året etter må alle unge konfirmeres. De må vise presten hva de har lært om troen.",
+     "uttale": "Først kommer søndagsloven, i sytten hundre og trettifem. Året etter må alle unge konfirmeres. De må vise presten hva de har lært om troen."
+    },
+    {
+     "si": "Klarer du det ikke, får du ikke lov til å gifte deg."
+    },
+    {
+     "si": "Og det er litt å lære. Boka de skal kunne, har 759 spørsmål. Med svar.",
+     "uttale": "Og det er litt å lære. Boka de skal kunne, har sju hundre og femtini spørsmål. Med svar."
+    },
+    {
+     "si": "Men her får kongen et problem. De fleste barna i Norge kan ikke lese, og de fleste bygdene har ingen skole."
+    }
+   ]
+  },
+  {
+   "id": "skole",
+   "kapittel": "Skolen kommer på besøk",
+   "replikker": [
+    {
+     "si": "Derfor kommer det enda en lov, i 1739. Før var skole mest for barn av rike folk. Nå skal alle barn på landet lære å lese.",
+     "uttale": "Derfor kommer det enda en lov, i sytten hundre og trettini. Før var skole mest for barn av rike folk. Nå skal alle barn på landet lære å lese."
+    },
+    {
+     "si": "I Norge kommer skolen på besøk. Læreren går fra gård til gård, og stua blir klasserom."
+    },
+    {
+     "si": "Læreren kan ofte ikke så mye selv, og det meste handler om kristendom. Men dette er starten på skolen du går på i dag."
+    }
+   ]
+  },
+  {
+   "id": "hauge",
+   "kapittel": "Loven som slo tilbake",
+   "replikker": [
+    {
+     "si": "Så gjør kongen noe rart. I 1741 forbyr han folk å samles for å snakke om Gud, hvis ikke presten er med.",
+     "uttale": "Så gjør kongen noe rart. I sytten hundre og førtién forbyr han folk å samles for å snakke om Gud, hvis ikke presten er med."
+    },
+    {
+     "si": "Husker du stua i Tyskland? Pietismen begynte jo med akkurat slike møter!"
+    },
+    {
+     "si": "Loven skal stoppe folk som preker uten å ha utdanning. Men det går helt motsatt."
+    },
+    {
+     "si": "I 1796 går en bondesønn og pløyer. Han heter Hans Nielsen Hauge. Midt på jordet opplever han noe han mener kommer fra Gud.",
+     "uttale": "I sytten hundre og nittiseks går en bondesønn og pløyer. Han heter Hans Nielsen Hauge. Midt på jordet opplever han noe han mener kommer fra Gud."
+    },
+    {
+     "si": "Nå vil han fortelle det til alle. Han reiser land og strand rundt og preker. Det er ulovlig, så han blir arrestert, flere ganger."
+    },
+    {
+     "si": "Til slutt sitter han fengslet i årevis, uten dom. Men utenfor blir de som følger ham, bare flere og flere."
+    },
+    {
+     "si": "De driver papirmøller og handel, og etter 1814 kommer noen av dem inn på Stortinget. I 1842 blir loven fjernet.",
+     "uttale": "De driver papirmøller og handel, og etter atten hundre og fjorten kommer noen av dem inn på Stortinget. I atten hundre og førtito blir loven fjernet."
+    }
+   ]
+  },
+  {
+   "id": "idag",
+   "kapittel": "Søndag i dag",
+   "replikker": [
+    {
+     "si": "Hva er igjen i dag? I 2025 ble nesten halvparten av alle femtenåringer konfirmert i kirken. Men nå velger de det selv.",
+     "uttale": "Hva er igjen i dag? I to tusen og tjuefem ble nesten halvparten av alle femtenåringer konfirmert i kirken. Men nå velger de det selv."
+    },
+    {
+     "si": "Og prøv å kjøpe en bukse på en søndag. De fleste butikkene er stengt."
+    },
+    {
+     "si": "I 2015 ville regjeringen la dem holde åpent. Idrettslag og fagforeninger protesterte. Men de snakket om fritid og arbeidstid, ikke om Gud.",
+     "uttale": "I to tusen og femten ville regjeringen la dem holde åpent. Idrettslag og fagforeninger protesterte. Men de snakket om fritid og arbeidstid, ikke om Gud."
+    },
+    {
+     "si": "Regelen står der fortsatt. Det er grunnen som er ny."
+    },
+    {
+     "si": "Og skolen? Kongen ville at alle barn skulle kunne lese én bestemt bok."
+    },
+    {
+     "si": "Men den som kan lese én bok, kan lese alle."
+    }
+   ]
+  }
+ ]
+}
