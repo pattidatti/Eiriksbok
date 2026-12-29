@@ -10,7 +10,7 @@ import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
-import { LYSENE, gjor, naaMaal } from './regler/spiller';
+import { LYSENE, gjor } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
@@ -83,8 +83,10 @@ export class Dagen {
             j = s.jeg,
             d = Math.hypot(j.x, j.z);
         if (g.mottatt || !g.landet || s.hule || this.vert) return;
-        // Hula først: haugen som snorker, ligger på veien. Går eleven forbi den, er Embla ved porten likevel.
-        if (d > BYRADIUS + (naaMaal(s.sp)?.id === 'trollhule' ? 16 : 85)) return;
+        // Hun roper på lang avstand først når du har vært hos trollet som snorker. Går du forbi alt det andre,
+        // står hun ved porten likevel.
+        const klar = g.trollhule || g.hule || g['lagd:sverd1'];
+        if (d > BYRADIUS + (klar ? 85 : 16)) return;
         if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
         const p = porten(s);
         s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
@@ -186,6 +188,12 @@ export class Dagen {
             // Den første dagen er ferdig når bålet brenner, også for den som var rask.
             sent = kl > (g.baal ? 5.5 : KVELD - 2.5) && kl < MORKT,
             sitter = s.farten < 0.4 && s.fiender.fare < 0.1 && this.vedBaal();
+        // Gikk du rundt hele natta i stedet for å sove, er det morgen likevel, og historien går videre.
+        if (g.storforbi && !this.storre && kl > 5.6 && kl < 12 && s.fiender.fare < 0.1) {
+            gjor(s.sp, 'sovet');
+            lyd('niva');
+            return s.tavle.nyttSted('Sola står opp', 'Du var våken hele natta');
+        }
         // Sitter du ved bålet den første kvelden, går sola ned mens du ser på: fort først, og så roligere.
         if (sent && !g.storforbi && (this.legger || (sitter && this.stille > 2.5)))
             h.klokke = Math.min(MORKT, kl + dt * klem((MORKT - kl) / 6, 0.36, 1.1));
