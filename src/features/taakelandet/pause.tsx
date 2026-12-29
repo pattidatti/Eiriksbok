@@ -220,18 +220,26 @@ export const Pause = ({ s }: { s: Spill }) => {
                         </div>
                     </section>
                     <Bildene s={s} />
-                    {!s.nett && (
+                    <section className="taake-forfra">
                         <button
                             type="button"
                             className="fare"
-                            onClick={() => {
-                                if (!sikker) return settSikker(true);
-                                s.glem();
-                            }}
+                            onClick={() => (sikker ? s.glem() : settSikker(true))}
                         >
-                            {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
+                            {sikker ? 'Ja, slett alt og begynn på nytt' : 'Begynn på nytt'}
                         </button>
-                    )}
+                        {sikker && (
+                            <>
+                                <button type="button" onClick={() => settSikker(false)}>
+                                    Nei, behold alt
+                                </button>
+                                <small>
+                                    Da mister du alt du har laget, funnet og bygd. Det kan ikke
+                                    gjøres om.
+                                </small>
+                            </>
+                        )}
+                    </section>
                 </div>
                 {mus && <Styringen s={s} />}
             </div>

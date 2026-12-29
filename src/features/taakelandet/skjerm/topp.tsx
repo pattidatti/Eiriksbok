@@ -6,7 +6,7 @@ import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Oppdragsbilde } from '../drakt/oppdragsbilde';
 import { maaletNaa } from '../maalene';
-import { maksLiv, teller } from '../regler/spiller';
+import { harFaatt, maksLiv, teller } from '../regler/spiller';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
 
@@ -59,7 +59,9 @@ export const Skilt = ({ s }: { s: Spill }) => {
             s,
             (q) => `${q.sp.penger} ${natta(q)} ${hvilen(q) > 0}`,
             (q) => !!q.tavle.s.vindu
-        );
+        ),
+        ute = useVelg(s, (q) => harFaatt(q.sp, 'penger'));
+    if (!ute) return null;
     return (
         <div className={`taake-fold taake-skilt ${framme ? 'framme' : ''}`}>
             <div>

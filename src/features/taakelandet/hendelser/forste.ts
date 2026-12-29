@@ -246,7 +246,7 @@ export const mottaket: Scene = {
                     r.staa(f, dt, s.jeg);
                     f.gjor = 'prate';
                 }
-                if (g['lagd:sverd1'] || s.sp.utstyr.vaapen) {
+                if (g['lagd:sverd1'] || s.sp.utstyr.vaapen > 1) {
                     if (fase === 'smi') bytt('ferdig');
                     // La feiringen være ferdig før hun snakker.
                     if (s.feiring.naa) t = 0;

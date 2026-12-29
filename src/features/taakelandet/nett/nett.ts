@@ -1,6 +1,6 @@
 // Forbindelsen til tjeneren, sett fra maskinen til eleven. Sender så lite som mulig, for det er det som koster.
 
-import { byttNokkel } from '../lagring';
+import { byttNokkel, slettFelles } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
 import { klem, vinkel } from '../regler/tall';
@@ -181,7 +181,16 @@ export class Nett {
         this.styrt = false;
         this.s.fiender.sluttSpeil();
     }
+    /** Ber tjeneren slette figuren. Siden lastes på nytt når svaret kommer. */
+    forfra() {
+        this.ko = [];
+        this.sletter = true;
+        this.si(['forfra'], true);
+    }
+    private sletter = false;
     lagre() {
+        // En gammel lagring på vei ut skal ikke vekke figuren til live igjen.
+        if (this.sletter) return;
         this.si(['lagre', { ...this.s.sp, teig: null }], true);
         this.sidenLagring = 0;
         this.send();
@@ -330,6 +339,9 @@ export class Nett {
             case 'hei':
                 // Tilbake etter et brudd.
                 return s.samfunn.nyVerden(u[3]);
+            case 'forfra':
+                slettFelles();
+                return location.reload();
             case 'takt':
                 this.takt = u[1];
                 return;
@@ -407,6 +419,9 @@ export class Nett {
                 else this.teiger.set(t.eier!, t);
                 return s.samfunn.nyteiger();
             }
+            case 'teigborte':
+                this.teiger.delete(u[1]);
+                return s.samfunn.nyteiger();
             case 'kasse':
                 return s.faPenger(u[1], s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
             case 'nei':

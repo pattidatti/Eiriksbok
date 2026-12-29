@@ -131,7 +131,15 @@ export class Andre {
         a.f.slag = 0;
         a.f.kombo = kombo;
         a.f.holder =
-            holder === 1 ? 'oks' : holder === 2 ? 'hakke' : a.utstyr.vaapen ? 'sverd' : 'klubbe';
+            holder === 1
+                ? 'oks'
+                : holder === 2
+                  ? 'hakke'
+                  : a.utstyr.vaapen > 1
+                    ? 'sverd'
+                    : a.utstyr.vaapen
+                      ? 'klubbe'
+                      : null;
         a.f.metall.set(VAAPEN[a.utstyr.vaapen].metall);
         if (!holder) this.s.effekter.slagbue(a.f.x, a.f.y + 0.95, a.f.z, a.f.r, 2.1, kombo);
         if (holder === 1) this.s.samspill.andreHugg(a);

@@ -1,13 +1,22 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LAND, LEIRTAKET, STED, bakke, type Land } from './regler/kart';
+import {
+    BYRADIUS,
+    DALGROTTA,
+    LAND,
+    LEIRTAKET,
+    STED,
+    UTKIKKEN,
+    bakke,
+    type Land,
+} from './regler/kart';
+import { OYSTED } from './regler/oya';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
 import { antall, type Tingen } from './regler/ting';
 import { LYSENE, naaMaal, type Maal, type Sted } from './regler/spiller';
-import { ENGA, VINGEKISTE } from './apning';
 import { urolig } from './brukspill';
 import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
@@ -38,18 +47,20 @@ export const porten = (s: Spill) => {
         );
     return { x: Math.sin(p) * (BYRADIUS + 9), z: Math.cos(p) * (BYRADIUS + 9), a: p };
 };
+/** Den mesteren målet gjelder. */
+const mesteren = (s: Spill, rolle: string): Punkt =>
+    s.by.arbeid.find((q) => q.rolle === (rolle === 'neste' ? 'smed' : rolle)) ?? null;
 const punktet = (s: Spill, sted?: Sted): Punkt => {
     const { x, z } = s.jeg,
+        [slag, navn] = sted?.split(':') ?? [],
         benk = (b: string) => s.by.soner.find((q) => q.slag === 'benk' && q.benk === b) ?? null;
+    if (slag === 'oy') return OYSTED[navn] ?? null;
+    if (slag === 'mester') return mesteren(s, navn);
     switch (sted) {
-        case 'vingekiste':
-            return { ...VINGEKISTE, y: bakke(VINGEKISTE.x, VINGEKISTE.z) + 1.6 };
-        case 'eng':
-            return { ...ENGA, y: bakke(ENGA.x, ENGA.z) + 1.6 };
-        case 'hind': {
-            const h = s.funn.dyr.ri.frieren;
-            return h && { x: h.x, z: h.z, y: h.y + 3 };
-        }
+        case 'stall':
+            return s.by.soner.find((q) => q.slag === 'skyss') ?? null;
+        case 'vinge':
+            return UTKIKKEN;
         case 'tre': {
             if (Math.hypot(x, z) < BYRADIUS) return porten(s);
             const t = naermest(
@@ -152,8 +163,7 @@ const gjelderHula = (s: Spill, sted?: Sted) =>
 /** Målet som et sted på kartet. Det som flytter seg eller finnes overalt, står ikke der. */
 export const maalPaaKartet = (s: Spill) => {
     const m = s.hule ? null : naaMaal(s.sp);
-    if (!m || ['tre', 'hind', 'monster', 'rart', 'lysene', 'teig'].includes(m.sted ?? 'tre'))
-        return null;
+    if (!m || ['tre', 'monster', 'rart', 'lysene', 'teig'].includes(m.sted ?? 'tre')) return null;
     const p = punktet(s, m.sted);
     return p && { x: p.x, z: p.z, navn: m.tekst };
 };

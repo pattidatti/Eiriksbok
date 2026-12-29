@@ -2,6 +2,7 @@
 // Ingenting av dette lagres. Det regnes ut likt på alle maskiner, og på tjeneren.
 
 import { formet, tjernVed } from './former';
+import { oyhoyde } from './oya';
 import { bland, jevn, klem, stoy } from './tall';
 
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
@@ -449,6 +450,8 @@ export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 })
 
 /** Høyden på bakken i meter. Havet er 0. */
 export const hoyde = (x: number, z: number) => {
+    const paaOya = oyhoyde(x, z);
+    if (paaOya !== null) return paaOya;
     let h = formet(x, z, utenVei(x, z), R);
     for (const s of STED) {
         if (!s.i) continue;

@@ -1,7 +1,7 @@
 // Det vinduene og skjermbildet trenger fra spillet.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { KLAER, skadeAv, type Ferdighet, type Utstyr } from './regler/ting';
+import { HJELM, KLAER, SEKKENE, SKJOLD, skadeAv, type Ferdighet, type Utstyr } from './regler/ting';
 import type { Spill } from './spill';
 
 export const useSpill = (s: Spill) => {
@@ -49,18 +49,31 @@ export const dempet = ({ himmel: h }: Spill) => {
         natt = k < 12 ? (7 - k) / 2 : (k - 18.5) / 2;
     return Math.max(0, Math.min(1, Math.max(natt, h.under)));
 };
+const vernet = (v: number, klaer: boolean) =>
+    v
+        ? `Stopper ${Math.round(v * 100)} av 100 skade`
+        : klaer
+          ? 'Varm, men stopper ingen slag'
+          : 'Stopper ingenting ennå';
 /** Hva utstyret gjør for deg, i én linje. */
 export const verdien = (u: Utstyr, k: keyof Utstyr, slaas: number) =>
     k === 'vaapen'
         ? `Gjør rundt ${Math.round(skadeAv(u.vaapen, slaas))} skade`
-        : k === 'klaer'
-          ? KLAER[u.klaer].vern
-              ? `Stopper ${Math.round(KLAER[u.klaer].vern * 100)} av 100 skade`
-              : 'Varm, men stopper ingen slag'
-          : ['Treg', 'Halvannen gang så rask', 'Over dobbelt så rask'][u[k]];
+        : k === 'klaer' || k === 'hjelm' || k === 'skjold'
+          ? vernet({ klaer: KLAER, hjelm: HJELM, skjold: SKJOLD }[k][u[k]].vern, k === 'klaer')
+          : k === 'sekk'
+            ? `Plass til ${SEKKENE[u.sekk].plasser} slags ting`
+            : [
+                  'Du trenger en for å komme i gang',
+                  'Treg, men den virker',
+                  'Halvannen gang så rask',
+                  'Over dobbelt så rask',
+                  'Tre ganger så rask',
+                  'Raskere enn noen annen',
+              ][u[k]];
 export const FERDIKON: Record<Ferdighet, string> = {
-    hogge: 'oks0',
-    grave: 'hakke0',
+    hogge: 'oks1',
+    grave: 'hakke1',
     fiske: 'fisk',
     dyrke: 'urt',
     smi: 'barre',
@@ -68,6 +81,6 @@ export const FERDIKON: Record<Ferdighet, string> = {
     koke: 'stek',
     brygge: 'krukke',
     sy: 'skinn',
-    slaas: 'vaapen1',
+    slaas: 'vaapen2',
     klatre: 'vinge',
 };

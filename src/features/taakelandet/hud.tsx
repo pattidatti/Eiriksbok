@@ -8,6 +8,7 @@ import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
 import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
 import { Liv, Maal, Skilt } from './skjerm/topp';
+import { harFaatt } from './regler/spiller';
 import type { Spill } from './spill';
 import { gevinst } from './stand';
 import { Viser } from './viser';
@@ -29,6 +30,7 @@ export const Hud = ({
         roper = useVelg(s, (q) => q.tavle.s.rop),
         tips = useVelg(s, (q) => q.tavle.s.tips),
         nede = useVelg(s, (q) => !!q.tavle.s.fall),
+        kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         slaass = useFramme(s, () => 0, urolig, 0),
         stort = useVelg(s, (q) => gevinst(q.tavle.s)),
         skatt = useVelg(s, (q) => q.tavle.s.skatt),
@@ -57,7 +59,7 @@ export const Hud = ({
                     <Skilt s={s} />
                     {!kjempe && !bygger && <Maal s={s} ikon={ikon} />}
                 </div>
-                {iHula ? <Dybde s={s} /> : !kjempe && <Kompass s={s} />}
+                {iHula ? <Dybde s={s} /> : !kjempe && kart && <Kompass s={s} />}
                 <Viser s={s} ikon={ikon} />
                 <Knapper s={s} beroring={beroring} />
                 <Folge s={s} beroring={beroring} />

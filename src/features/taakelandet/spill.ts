@@ -41,7 +41,6 @@ import { iSteinen, paaVeiInn, vedMunning } from './regler/munning';
 import {
     BYRADIUS,
     DALGROTTA,
-    UTKIKKEN,
     LAND,
     LEIRTAKET,
     STED,
@@ -56,8 +55,10 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, hentingAv, type Ting } from './regler/natur';
+import { OYA, OYSTED, START } from './regler/oya';
 import {
     fornyMaal,
+    harFaatt,
     gjor,
     maksLiv,
     niva,
@@ -72,9 +73,11 @@ import type { Verden } from './regler/verden';
 import { kan } from './regler/evner';
 import { HVILEBONUS } from './regler/kos';
 import {
+    SEKKENE,
+    sekktrinn,
+    vernAv,
     MAT,
     FERDIGHET,
-    KLAER,
     KRUKKER,
     MAKSSEKK,
     OPPSKRIFTER,
@@ -696,7 +699,11 @@ export class Spill {
     /** Eleven har ikke vært ute i landet ennå, og kan velge navn og klær før turen begynner. */
     get erNy() {
         const { sp, jeg } = this;
-        return !sp.gjort.vinge && Math.hypot(jeg.x - UTKIKKEN.x, jeg.z - UTKIKKEN.z) < 20;
+        return (
+            !sp.gjort['mott:tora'] &&
+            !sp.gjort.iland &&
+            Math.hypot(jeg.x - START.x, jeg.z - START.z) < 24
+        );
     }
     /** Det første en elev ser: tidlig morgen, med kameraet litt høyere, så dalen ligger åpen foran. */
     private nyMorgen() {
@@ -709,26 +716,22 @@ export class Spill {
             K = this.kamera;
         const ny = this.erNy;
         if (this.hule || (ROLIG.matches && !ny)) return;
-        const topp = UTKIKKEN.topp;
         if (ny)
-            // Først ansikt til ansikt med den største av de store. Så trekker kameraet seg opp og tilbake over
-            // jordene, mens han kommer gående etter, til det står bak den lille prikken på stupet. Det er deg.
+            // Fra havet, over øya og ned til den lille prikken på stranda. Det er deg.
             K.fly(
                 [
-                    [52, 33, 174],
-                    [34, 74, 196],
-                    [66, 104, 262],
-                    [62, topp + 13, 330],
-                    [40, topp + 7, 340],
+                    [OYA.x + 150, 46, OYA.z - 190],
+                    [OYA.x + 120, 62, OYA.z - 40],
+                    [OYA.x + 46, 40, OYA.z + 120],
+                    [j.x + 6, j.y + 7, j.z + 13],
                 ],
                 [
-                    [101, 45, 64],
-                    [70, 34, 40],
-                    [6, 20, 0],
-                    [j.x, topp + 1, j.z],
-                    [j.x, topp + 1, j.z - 6],
+                    [OYA.x, 6, OYA.z],
+                    [OYA.x, 6, OYA.z + 20],
+                    [j.x, j.y, j.z - 20],
+                    [j.x, j.y + 1, j.z - 8],
                 ],
-                11,
+                9,
                 true
             );
         else {
@@ -887,8 +890,18 @@ export class Spill {
         this.nett?.lagre();
         this.nett?.si(['flyttet', kode.toUpperCase().replace(/[^A-Z0-9]/g, '')], true);
     }
+    /** Begynner helt på nytt, med ny figur på stranda. Hos tjeneren må figuren og tomta slettes der først. */
     glem() {
+        const { nett } = this;
+        if (nett && !nett.oppe) {
+            this.tavle.si(
+                'Du har ikke kontakt med de andre akkurat nå. Prøv igjen om litt.',
+                'varsel'
+            );
+            return;
+        }
         this.lagre = null;
+        if (nett) return nett.forfra();
         slettSpiller();
         location.reload();
     }
@@ -900,7 +913,8 @@ export class Spill {
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
         // Tasten som åpnet boka, lukker den også.
         if (t === 'bruk' && aapent) return this.vindu(null);
-        if (t === 'sekk' || t === 'kart') return this.vindu(aapent === t ? null : t);
+        if (t === 'sekk' || t === 'kart')
+            return void (harFaatt(this.sp, t) && this.vindu(aapent === t ? null : t));
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
@@ -1146,13 +1160,23 @@ export class Spill {
         }
         const u = this.sp.utstyr,
             r = this.ting ? HENT[this.ting.slag]!.redskap : this.skatt ? 'hakke' : null;
-        j.holder = r === 'oks' ? 'oks' : r === 'hakke' ? 'hakke' : u.vaapen ? 'sverd' : 'klubbe';
+        // Har du ikke øks, hakke eller våpen, er det bare nevene.
+        j.holder =
+            r === 'oks' || r === 'hakke'
+                ? u[r]
+                    ? r
+                    : null
+                : u.vaapen > 1
+                  ? 'sverd'
+                  : u.vaapen
+                    ? 'klubbe'
+                    : null;
         j.metall.set(
             r === 'oks'
                 ? REDSKAP[u.oks].metall
                 : r === 'hakke'
                   ? REDSKAP[u.hakke].metall
-                  : u.vaapen
+                  : u.vaapen > 1
                     ? VAAPEN[u.vaapen].metall
                     : '#ffffff'
         );
@@ -1303,6 +1327,7 @@ export class Spill {
         if (h.redskap !== 'hand' && plassTil(this.sp.sekk, h.ut[0][0]) === 0) {
             this.fullSekk('Det du hogger nå, blir liggende.');
         }
+        if (h.redskap !== 'hand' && !u[h.redskap]) return this.manglerRedskap(t, h.redskap);
         const niv = niva(this.sp, h.ferdighet);
         if (niv < (h.niva ?? 0) || (h.redskap === 'hakke' && u.hakke < (h.trinn ?? 0))) {
             this.tavle.si(
@@ -1398,6 +1423,8 @@ export class Spill {
             this.samspill.mittTre(t, j.vilR);
         } else {
             if (h.redskap === 'hakke' && t.slag !== 'stein') gjor(this.sp, 'malm');
+            if (t.slag === 'pinne' || t.slag === 'smaastein') gjor(this.sp, 'plukk');
+            if (t.slag === 'siv') gjor(this.sp, 'plukk:siv', h.ut[0][1]);
             const rik =
                     h.redskap === 'hakke' &&
                     t.slag !== 'stein' &&
@@ -1410,6 +1437,16 @@ export class Spill {
         }
         this.gaXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
+    }
+    private mangler = -99;
+    /** Med bare hendene får du ingenting ut av et tre eller en stein. Den rister litt, og det er alt. */
+    private manglerRedskap(t: Ting, r: 'oks' | 'hakke') {
+        this.natur.ryst(t);
+        lyd(r === 'oks' ? 'plukk' : 'stein', 0.4);
+        if (this.naa - this.mangler < 6 && this.naa >= this.mangler) return;
+        this.mangler = this.naa;
+        lyd('nei', 0.5);
+        this.tavle.si(r === 'oks' ? 'Du trenger ei øks.' : 'Du trenger ei hakke.', 'varsel');
     }
     /** En venn hogger i det samme treet. Det siste hugget er alltid ditt eller vennens, aldri begges. */
     delHugg(t: Ting, kraft: number) {
@@ -1626,6 +1663,7 @@ export class Spill {
         if (this.sp.liv >= maksLiv(this.sp) && !(slapp && m[0] === 'fiskesuppe'))
             return void this.tavle.si('Du er ikke sulten.', 'vanlig');
         ta(this.sp.sekk, m[0]);
+        gjor(this.sp, 'spist');
         this.metthet += m[1];
         if (m[0] === 'fiskesuppe' || kan(this.sp, 'matglede')) this.kropp.pust = 1e9;
         lyd('spis');
@@ -1715,7 +1753,7 @@ export class Spill {
         // De når deg ikke når du står høyt over dem.
         if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
-            s = Math.max(1, Math.round(n * (1 - KLAER[this.sp.utstyr.klaer].vern)));
+            s = Math.max(1, Math.round(n * (1 - vernAv(this.sp.utstyr))));
         this.sp.liv -= s;
         this.usaarbar = 0.55;
         this.skadetid = 0;
@@ -1827,7 +1865,7 @@ export class Spill {
         const { sekk, utstyr } = this.sp;
         if (antall(sekk, 'ild')) return ' Kast ildkrukker på dem før de når deg.';
         if (!MAT.some(([t]) => antall(sekk, t))) return ' Ta med stekt mat neste gang.';
-        return utstyr.vaapen < 2 ? ' Et bedre sverd hjelper.' : ' Rull unna når gulvet lyser rødt.';
+        return utstyr.vaapen < 3 ? ' Et bedre sverd hjelper.' : ' Rull unna når gulvet lyser rødt.';
     }
     /** Du er alt ranet i dag, så sekken blir med deg hjem. */
     mistetIngenting() {
@@ -1894,10 +1932,10 @@ export class Spill {
         }
         const v = this.by.soner.find((s) => s.slag === 'vertshus')!,
             g = this.sp.gjort,
-            // Den som ikke har fløyet ennå, prøver igjen fra stupet. Byen er for langt unna for en ny.
-            stupet = !g.landet && !g.svevd && !g.skjote && !this.sp.teig,
-            hjem = stupet
-                ? { x: UTKIKKEN.x + 1, z: UTKIKKEN.z + 2, r: Math.PI, y: undefined }
+            // Den som fortsatt er på øya, våkner ved bålet der.
+            paaOya_ = !g.iland,
+            hjem = paaOya_
+                ? { ...OYSTED.vaakne, r: Math.PI, y: undefined }
                 : this.samfunn.vaknested(this.jeg.x, this.jeg.z);
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
@@ -1909,7 +1947,7 @@ export class Spill {
         this.usaarbar = 2;
         this.tavle.sett({ fall: null });
         this.tavle.si(
-            `Du våknet ${stupet ? 'ved bålet på Utkikken' : hjem ? 'hjemme' : 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
+            `Du våknet ${paaOya_ ? 'ved bålet på øya' : hjem ? 'hjemme' : 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
         );
     }
     retning() {
@@ -2085,9 +2123,10 @@ export class Spill {
                 `${op.ut.utstyr}${op.ut.trinn}`
             );
         } else if ('sekk' in op.ut) {
-            if (s.sekk.length >= op.ut.sekk) return false;
+            const { plasser } = SEKKENE[op.ut.sekk];
+            if (s.sekk.length >= plasser) return false;
             lag(s.sekk, op, bank);
-            this.nySekk(op.ut.sekk);
+            this.nySekk(plasser);
         } else if (!lag(s.sekk, op, bank)) {
             this.fullSekk('Selg noe, eller legg det i banken.');
             return false;
@@ -2125,10 +2164,15 @@ export class Spill {
         return true;
     }
     private nySekk(plasser: number) {
-        const { sekk } = this.sp;
+        const { sekk, utstyr } = this.sp;
         while (sekk.length < plasser) sekk.push(null);
+        const n = (utstyr.sekk = sekktrinn(plasser));
         this.nett?.lagre();
-        this.tavle.nyttSted('Større sekk', `Nå har du ${plasser} plasser`);
+        this.feiring.start(
+            SEKKENE[n].navn,
+            `Nå har du plass til ${plasser} slags ting`,
+            `sekk${n}`
+        );
         lyd('niva');
     }
     kjopSekk({ plasser, pris }: Sekkvare) {
@@ -2147,7 +2191,9 @@ export class Spill {
         lyd('nei');
         const storre = this.sp.sekk.length < MAKSSEKK && gjor(this.sp, 'fullsekk') % 2 === 0;
         this.tavle.si(
-            `Sekken er full. ${storre ? 'På torget får du kjøpt en større.' : hva}`,
+            this.sp.utstyr.sekk
+                ? `Sekken er full. ${storre ? 'På torget får du kjøpt en større.' : hva}`
+                : 'Lommene er fulle. Du trenger en sekk.',
             'varsel'
         );
     }

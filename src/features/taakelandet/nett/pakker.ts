@@ -84,6 +84,8 @@ export type Inn =
     | ['stor', vei: number[]]
     /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
     | ['flytt', nokkel: string]
+    /** Slett figuren og tomta mi. Jeg vil begynne helt på nytt. */
+    | ['forfra']
     /** Hvem er inne akkurat nå? */
     | ['inne']
     | ['flyttet', kode: string];
@@ -164,6 +166,8 @@ export type Ut =
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', id: number, n: number]
     | ['teig', t: Teig]
+    /** Eieren begynte på nytt, så teigen er borte. */
+    | ['teigborte', eier: number]
     | ['kasse', n: number]
     | ['nei', hvorfor: string]
     | ['spor', id: number, navn: string]
@@ -174,6 +178,8 @@ export type Ut =
     | ['beholdt', innhold: Sekk]
     | ['kode', kode: string]
     | ['navn', navn: string]
+    /** Figuren er slettet, og du kan laste siden på nytt. */
+    | ['forfra']
     | ['inne', l: Innedata[]]
     /** Hvor mange som er inne, og navnet på den som nettopp kom. */
     | ['antall', n: number, kom?: string]

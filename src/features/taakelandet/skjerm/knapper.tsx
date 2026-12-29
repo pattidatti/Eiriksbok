@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { urolig, useFramme, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { ROP, kanRope } from '../regler/navn';
-import { maksLiv } from '../regler/spiller';
+import { harFaatt, maksLiv } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
 import type { Spill } from '../spill';
 
@@ -45,6 +45,8 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
         kanBygge = useVelg(s, (q) => !!(q.sp.teig || q.sp.skjote) && !q.tavle.s.rom),
         bygger = useVelg(s, (q) => !!q.tavle.s.bygger),
         vink = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'bygg'),
+        sekk = useVelg(s, (q) => harFaatt(q.sp, 'sekk')),
+        kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         nett = useVelg(s, (q) => !!q.nett);
     return (
         <nav className="taake-knapper">
@@ -58,22 +60,26 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     <Tegn n="hammer" />
                 </Knapp>
             )}
-            <Knapp
-                titel="Sekken"
-                tast={beroring ? undefined : 'I'}
-                paa={() => s.trykk('sekk')}
-                className={fyllt === plasser ? 'full' : ''}
-            >
-                <Tegn n="sekk" />
-                {telling && (
-                    <em>
-                        {fyllt}/{plasser}
-                    </em>
-                )}
-            </Knapp>
-            <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
-                <Tegn n="kart" />
-            </Knapp>
+            {sekk && (
+                <Knapp
+                    titel="Sekken"
+                    tast={beroring ? undefined : 'I'}
+                    paa={() => s.trykk('sekk')}
+                    className={fyllt === plasser ? 'full' : ''}
+                >
+                    <Tegn n="sekk" />
+                    {telling && (
+                        <em>
+                            {fyllt}/{plasser}
+                        </em>
+                    )}
+                </Knapp>
+            )}
+            {kart && (
+                <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
+                    <Tegn n="kart" />
+                </Knapp>
+            )}
             {nett && (
                 <Knapp titel="Rop noe" tast={beroring ? undefined : 'T'} paa={() => s.trykk('rop')}>
                     <Tegn n="rop" />

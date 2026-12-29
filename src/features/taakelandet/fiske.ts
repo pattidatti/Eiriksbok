@@ -59,6 +59,8 @@ export class Fiske {
         const { s } = this;
         if (this.fase)
             return { tekst: this.fase === 3 ? 'Dra!' : 'Slutt å fiske', gjor: () => this.dra() };
+        // Stanga får du låne av Nils på øya.
+        if (!s.sp.gjort.stang) return null;
         if (s.hule || s.kropp.modus !== 'gaa' || s.fiender.fare > 0.3) return null;
         return this.vannet() ? { tekst: 'Fisk', gjor: () => this.kast() } : null;
     }

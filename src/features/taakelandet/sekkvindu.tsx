@@ -11,7 +11,7 @@ import { lyd } from './lyd';
 import { Ramme } from './ramme';
 import { Samling } from './samling';
 import { LITT, belonninger } from './regler/evner';
-import { niva } from './regler/spiller';
+import { harFaatt, niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import {
     FERDIGHET,
@@ -174,6 +174,7 @@ const Krukkebok = ({ ikon }: Omit<Felles, 's'>) => {
         </>
     );
 };
+const UTSTYR: (keyof Utstyr)[] = ['vaapen', 'skjold', 'hjelm', 'klaer', 'oks', 'hakke', 'sekk'];
 const Innholdet = ({ s, ikon }: Felles) => {
     const [valgt, velg] = useState(-1),
         sp = s.sp,
@@ -183,7 +184,7 @@ const Innholdet = ({ s, ikon }: Felles) => {
             <div className="taake-meg">
                 <Meg s={s} />
                 <ul className="taake-utstyr">
-                    {(['vaapen', 'oks', 'hakke', 'klaer'] as (keyof Utstyr)[]).map((k) => (
+                    {UTSTYR.filter((k) => sp.utstyr[k] || k === 'klaer').map((k) => (
                         <li key={k}>
                             <span className="taake-rute">
                                 <img src={ikon[`${k}${sp.utstyr[k]}`]} alt="" />
@@ -238,10 +239,10 @@ const Innholdet = ({ s, ikon }: Felles) => {
     );
 };
 const FANER = [
-    ['sekk', 'Sekken'],
-    ['samling', 'Samlingen'],
-    ['ferdigheter', 'Ferdigheter'],
-    ['krukkebok', 'Krukkeboka'],
+    ['sekk', 'Sekken', 'sekk'],
+    ['samling', 'Samlingen', 'samling'],
+    ['ferdigheter', 'Ferdigheter', 'evner'],
+    ['krukkebok', 'Krukkeboka', 'belte'],
 ] as const;
 type Fane = (typeof FANER)[number][0];
 export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
@@ -255,7 +256,11 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     return (
         <Ramme
             s={s}
-            tittel={FANER.find(([f]) => f === fane)![1]}
+            tittel={
+                fane === 'sekk' && !s.sp.utstyr.sekk
+                    ? 'Lommene'
+                    : FANER.find(([f]) => f === fane)![1]
+            }
             bred
             fot={
                 fane === 'sekk' && (
@@ -264,7 +269,7 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
             }
             faner={
                 <>
-                    {FANER.map(([f, navn]) => (
+                    {FANER.filter(([, , d]) => harFaatt(s.sp, d)).map(([f, navn]) => (
                         <button
                             key={f}
                             type="button"

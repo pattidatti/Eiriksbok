@@ -161,7 +161,7 @@ export const selvbilde = (
         f.id = 1;
         // Vingen er alt slått ut.
         f.svever = f.m.ut = svever ? 1 : 0;
-        f.holder = utstyr.vaapen ? 'sverd' : 'klubbe';
+        f.holder = utstyr.vaapen > 1 ? 'sverd' : utstyr.vaapen ? 'klubbe' : null;
         // Følget holder avstand etter hvor stor verden er. Her er det bare med på bildet.
         const folge = svever ? null : skattNr('folge', p.folge);
         f.stas = { ...f.stas, folge: undefined };

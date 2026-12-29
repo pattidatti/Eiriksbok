@@ -33,6 +33,11 @@ export const slettSpiller = () => {
     localStorage.removeItem(ELEV.alene);
     localStorage.removeItem(VERDEN.alene);
 };
+/** Kopien av figuren du spiller med sammen med de andre. */
+export const slettFelles = () => {
+    localStorage.removeItem(ELEV.felles);
+    localStorage.removeItem(ELEV.alene);
+};
 /** Verden, og hvor mange timer det er siden sist. */
 export const hentVerden = (hvor: Lagringssted = 'alene'): { w: Verden; timer: number } | null => {
     try {
