@@ -198,7 +198,10 @@ const straaler = (l: { x: number; y: number; z: number; r: number; f: T.Color }[
             transparent: true,
             depthWrite: false,
             side: T.DoubleSide,
-            blending: T.AdditiveBlending,
+            // Strålen lyser opp det mørke, men brenner ikke ut det som er lyst fra før.
+            blending: T.CustomBlending,
+            blendSrc: T.OneMinusDstColorFactor,
+            blendDst: T.OneFactor,
             uniforms: { tidU: felles.tid },
             vertexShader: `varying vec3 vN; varying vec3 vS; varying vec2 vU; varying float vHo; varying vec3 vF;
  void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vU = position.xz; vHo = position.y; vF = instanceColor;
