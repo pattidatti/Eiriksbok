@@ -87,7 +87,8 @@ export abstract class StorbyScene extends SildScene<Verden> {
     }
     protected override bySkala(id = this.by ?? 'lubeck') {
         if (!STORPLAN[id]) return super.bySkala(id);
-        const { clientWidth: w, clientHeight: h, width } = this.lerret;
+        const { w, h } = this.skjerm;
+        const { width } = this.lerret;
         // Byen er like stor på alle skjermer. På en liten skjerm vises bare mindre av den
         const s = Math.max(0.6, Math.min(w / 1180, h / 800)) * (width / w);
         return { s, x: 0, y: 0 };
@@ -118,15 +119,15 @@ export abstract class StorbyScene extends SildScene<Verden> {
             const [min, max] = [etter - til * skala, foer - fra * skala];
             return min > max ? (min + max) / 2 : Math.max(min, Math.min(max, o));
         };
-        const { width: w, height: h, clientWidth, clientHeight } = this.lerret;
-        const k = w / clientWidth;
+        const { width: w, height: h } = this.lerret;
+        const k = w / this.skjerm.w;
         const smal = erSmal();
         const [, topp, , bunn] = this.ledigFlate();
         return {
             // På en stor skjerm ligger lista over varene til venstre
             x: hold(ox, a.x, b.x, smal ? 0 : 250 * k, w),
             y: smal
-                ? hold(oy, a.y, b.y, (topp + 40) * k, Math.min(bunn + 60, clientHeight) * k)
+                ? hold(oy, a.y, b.y, (topp + 40) * k, Math.min(bunn + 60, this.skjerm.h) * k)
                 : hold(oy, a.y, b.y, 0, h),
         };
     }
@@ -146,7 +147,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const [y0, y1] = [Math.min(...yy) - 60, Math.max(...yy) + 60];
         const [v, t, hoyre, b] = this.ledigFlate();
         const smal = erSmal();
-        const s = this.bySkala().s / (this.lerret.width / this.lerret.clientWidth);
+        const s = this.bySkala().s / (this.lerret.width / this.skjerm.w);
         const passer = Math.min((hoyre - v) / ((x1 - x0) * s), (b - t) / ((y1 - y0) * s));
         const z = BYZOOM * Math.max(smal ? 0.86 : 0.78, Math.min(1, passer));
         // Havna skal også synes når det er plass
@@ -157,7 +158,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
     }
     /** Det kortene ikke dekker: venstre, topp, høyre, bunn i piksler på skjermen. */
     private ledigFlate() {
-        const { clientWidth: w, clientHeight: h } = this.lerret;
+        const { w, h } = this.skjerm;
         // Kortene til høyre tar litt av plassen på en stor skjerm
         if (!erSmal()) return [262, 74, w - 130, h - 84];
         return erStaaende() ? [0, w < 640 ? 132 : 78, w, h - 290] : [236, 72, w, h - 50];
@@ -165,7 +166,7 @@ export abstract class StorbyScene extends SildScene<Verden> {
     /** Lar kameraet gli til et sted i byen, midt i det ledige på skjermen. */
     private sikt(x: number, y: number, z = this.zoom) {
         const [v, t, hoyre, b] = this.ledigFlate();
-        const k = this.lerret.width / this.lerret.clientWidth;
+        const k = this.lerret.width / this.skjerm.w;
         const p = this.tilKartet(x, y);
         const sk = this.grunnskala * z;
         const o = { x: ((v + hoyre) / 2) * k - p.x * sk, y: ((t + b) / 2) * k - p.y * sk };
@@ -213,9 +214,9 @@ export abstract class StorbyScene extends SildScene<Verden> {
         const plan = this.storplan;
         if (!plan) return super.tomtVed(p);
         const q = this.tilBy(p);
-        const { width, clientWidth } = this.lerret;
+        const { width } = this.lerret;
         // Minst 44 piksler å treffe på, også når byen er liten på skjermen
-        const halv = (22 * (width / clientWidth)) / (this.lite * this.skala);
+        const halv = (22 * (width / this.skjerm.w)) / (this.lite * this.skala);
         const [bx, by] = [Math.max(60, halv), Math.max(48, halv)];
         let [best, naer]: [number | null, number] = [null, 9];
         for (let i = 0; i < this.spill.s.byer[this.by!].tomter.length; i++) {
@@ -391,16 +392,29 @@ export abstract class StorbyScene extends SildScene<Verden> {
         this.bybildet(id);
         return null;
     }
-    /** Er byen ikke malt ennå når kameraet er framme, kommer den til syne så snart den er klar. */
+    /** Er byen ikke malt ennå når kameraet er framme, ligger det pergament over til den er klar. */
     protected override tegn() {
         const bilde = this.storplan && this.innMaal ? this.bybildet(this.by!) : null;
-        if (bilde && !bilde.ferdig) {
+        const venter = !!bilde && !bilde.ferdig;
+        if (venter) {
             const fra = performance.now();
             while (!bilde.steg() && !erFjern(bilde) && performance.now() - fra < 14);
             if (!bilde.ferdig) this.flekk = 0;
         }
         super.tegn();
+        const framme = venter && this.zoomNaa > BYZOOM * 0.4;
+        this.sloer += framme ? (this.ur < 0.5 ? 1 : this.dt * 6) : -this.dt * 2.5;
+        this.sloer = Math.max(0, Math.min(1, this.sloer));
+        if (!this.sloer) return;
+        const { c } = this;
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = this.sloer;
+        c.fillStyle = '#d3c18e';
+        c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+        c.restore();
     }
+    private sloer = 0;
     private get bymalt() {
         return !!this.by && !!this.bybilder.get(this.by)?.ferdig;
     }

@@ -117,7 +117,7 @@ export class VerdenScene extends StorbyScene {
     // --- Kartet og kameraet ---------------------------------------------------------------
 
     protected override naerbilde() {
-        const { clientWidth: w, clientHeight: h } = this.lerret;
+        const { w, h } = this.skjerm;
         const ved = this.spill.kart.by(this.by ?? 'lubeck');
         const s = erSmal()
             ? erStaaende()

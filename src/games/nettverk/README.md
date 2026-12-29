@@ -385,7 +385,7 @@ bykartene (`byPlaner.ts`).
   hvor mange byer eleven må kjenne før noen forteller om dem), `sorPlaner.ts` (vann og hovedgater), `sorbyer.ts` (oppskriftene),
   `sorIkoner.ts` (bymerkene) og `sorTegn.ts` (varer og bygg). Der blir det aldri snø (`mildt` i `byPlan.ts`).
 - **Det store kartet** males i biter: først nord, og så to biter i sør når eleven hører om en by der (`storreKart` i
-  `verdenScene.ts`, `utvidFelt` i `lerret.ts`). Kartet regnes ut av `npx tsx scripts/nettverk-kart.mts verden`. De gamle byene må
+  `verdenScene.ts`, `settFelt` i `lerret.ts`). Kartet regnes ut av `npx tsx scripts/nettverk-kart.mts verden`. De gamle byene må
   aldri flytte på seg, og de gamle rutene må ha samme lengde, ellers havner skip i lagrede spill feil.
 - **Lange sjøveier finnes ikke:** `Sjokart.har(a, b)` sier om et skip går rett mellom to byer. `vei()` kaster en feil ellers.
 - **En ny vare som mange kjøper i nord,** legges i `sor` på byen i `data.ts`. Da endres ikke eldre verdener, for den trekkes ikke.
@@ -428,3 +428,20 @@ bykartene (`byPlaner.ts`).
 - **Jubileet** kommer etter 50, 100 og 150 år, og i år 1500. Spillet stopper ikke der. Krøniken (`Kronike` i `VerdenUi.tsx`) har
   ett kapittel for hver leder.
 - **Portrettene** i slekta lages av et tall: `s-<tall>-<k|m>-<b|v|g>` i `folkTegn.ts`.
+
+## Fart
+
+Alt dette er gjort for at spillet skal gå jevnt på en Chromebook. Ta vare på det:
+
+- **Kartet over verdenen er ferdige bilder.** `ferdigkart.ts` henter en liten oversikt først, og så flisene rundt det
+  eleven ser. Endrer du `hansaKart.ts`, pynten eller kartet, må `node scripts/nettverk-kartbilder.mjs` kjøres. Kapitlene
+  maler fortsatt kartene sine selv.
+- **Storbyene males i en egen tråd** (`verden/bymaler.worker.ts`). `verden/bymaler.ts` bestiller, og får bilder tilbake.
+  Når et hus kommer, sendes bare flekken der det står. Finnes ikke tråden, males byen litt i hvert bilde.
+  Koden som maler, kan ikke bruke `document`. Nye lerreter lages med `nyttLerret` i `flate.ts`.
+- **Det som ligger stille, tegnes én gang** (`hentLag` i `lerret.ts`), med god kant rundt skjermen. Når eleven drar eller
+  zoomer, flyttes og strekkes det samme bildet. Legg derfor ikke noe som rører seg i `tegnLag`, og ikke noe som endrer
+  seg ofte i `lagNokkel`.
+- **Tegninger og tekst er ferdige bilder** (`bilde` i `hansaTegn.ts`, `tekstbilde` i `lerret.ts`). Hvert skjermbilde har
+  bare noen få millisekunder til å lage nye.
+- **Spør aldri nettleseren om størrelsen på skjermen** mens det tegnes. Bruk `this.skjerm`.

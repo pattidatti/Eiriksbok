@@ -1,10 +1,12 @@
 // Felles scene for kapitlene: lerret i full størrelse, kamera, fast tidssteg og kartet i bunnen.
 // Kartet tegnes én gang til et eget lerret, så Chromebooken bare tegner ruter, skip og byer hvert bilde.
 import type { Ferdigkart } from './ferdigkart';
-import { erUskarpt, nyttSkjermbilde } from './hansaTegn';
+import { bilde, erUskarpt, nyttSkjermbilde } from './hansaTegn';
 import { punktPaa, STEG, type Sjokart, type Vei } from './felles';
 
 export const BLEKK = '#2a2833';
+/** Så langt kartet kan dras før det må tegnes på nytt, i piksler på skjermen. */
+const LAGKANT = 200;
 export const SKRIFT = "'Schibsted Grotesk Variable', system-ui, sans-serif";
 
 export interface Kartfarger {
@@ -84,6 +86,8 @@ export abstract class Lerret {
     protected ledPeker = false;
     /** Kartenheter per piksel på skjermen, så treffområdene er like store på en liten skjerm. */
     protected perPiksel = 1;
+    /** Størrelsen på skjermbildet i vanlige piksler. Å spørre nettleseren hver gang er dyrt. */
+    protected skjerm = { w: 1, h: 1 };
     /** Plass til butikken på høyre side. */
     protected luftHoyre = 0;
     pause = false;
@@ -160,7 +164,7 @@ export abstract class Lerret {
     /** Bestemmer hvor stort felt eleven kan flytte seg i. */
     protected settFelt(f: number[]) {
         const g = this.grunn.s / this.dpr;
-        const { clientWidth: w, clientHeight: h } = this.lerret;
+        const { w, h } = this.skjerm;
         this.felt = this.malt = f;
         if (w && h) this.zMin = Math.min(1, Math.max(w / (f[2] - f[0]), h / (f[3] - f[1])) / g);
     }
@@ -180,8 +184,15 @@ export abstract class Lerret {
     }
     /** Tegner det som ligger stille, rett oppå kartet. */
     protected tegnLag() {}
-    private lag: HTMLCanvasElement | null = null;
-    private lagK = '';
+    private lag: {
+        l: HTMLCanvasElement;
+        k: string;
+        s: number;
+        ox: number;
+        oy: number;
+        /** Når laget skal tegnes en gang til, fordi noe manglet. */
+        igjen: number;
+    } | null = null;
     /** Hvor fort tida går i spillet. */
     protected get tempo() {
         return 1;
@@ -210,13 +221,14 @@ export abstract class Lerret {
     }
     /** Laget med det som ligger stille, må tegnes om. */
     protected tegnOm() {
-        this.lagK = '';
+        if (this.lag) this.lag.k = '';
     }
 
     private maleVent = 0;
     protected tilpass(rolig = false) {
         const { clientWidth: w, clientHeight: h } = this.lerret;
         if (!w || !h) return;
+        if (!this.klar) this.skjerm = { w, h };
         // Et malt kart tar litt tid. Dras vinduet i, strekkes det gamle til det blir ro.
         clearTimeout(this.maleVent);
         const malt = typeof this.farger === 'function';
@@ -234,7 +246,8 @@ export abstract class Lerret {
         }
         const dpr = (this.dpr = Math.min(window.devicePixelRatio || 1, this.lett ? 1 : 1.5));
         this.klar = true;
-        this.lagK = '';
+        this.skjerm = { w, h };
+        if (this.lag) this.lag.k = '';
         const { bredde, hoyde } = this.sjokart.kart;
         this.lerret.width = Math.round(w * dpr);
         this.lerret.height = Math.round(h * dpr);
@@ -592,27 +605,19 @@ export abstract class Lerret {
             if (v <= dt * 3) this.sprett.delete(k);
             else this.sprett.set(k, v - dt * 3);
         }
-        // Står kameraet stille, blir alt skarpt i løpet av noen få bilder, uten at noe hakker
-        nyttSkjermbilde(this.iRo() ? 5 : 2);
-        const nokkel = this.dekket || !this.iRo() ? null : this.lagNokkel();
+        // I fart brukes tegningene som er der. Står kameraet stille, blir alt skarpt i løpet av noen få bilder
+        nyttSkjermbilde(this.iRo() ? 5 : 0, 7);
+        const nokkel = this.dekket ? null : this.lagNokkel();
         const c = this.c;
         if (nokkel !== null) {
-            const { width: w, height: h } = this.lerret;
-            const k = `${nokkel}|${this.skala}|${this.ox}|${this.oy}|${w}x${h}`;
-            this.lag ??= document.createElement('canvas');
-            if (this.lagK !== k) {
-                this.lagK = k;
-                if (this.lag.width !== w) this.lag.width = w;
-                if (this.lag.height !== h) this.lag.height = h;
-                this.c = this.lag.getContext('2d', { alpha: false })!;
-                this.tegnKartet();
-                this.tegnLag();
-                this.c = c;
-                // Fikk ikke alt tid til å bli skarpt, tegnes laget en gang til
-                if (erUskarpt()) this.lagK = '';
-            }
+            const { lag, q, x, y } = this.hentLag(nokkel);
             c.setTransform(1, 0, 0, 1, 0, 0);
-            c.drawImage(this.lag, 0, 0);
+            if (q === 1) c.drawImage(lag, Math.round(x), Math.round(y));
+            else {
+                c.imageSmoothingEnabled = !this.lett;
+                c.drawImage(lag, x, y, lag.width * q, lag.height * q);
+                c.imageSmoothingEnabled = true;
+            }
         } else if (!this.dekket) {
             this.tegnKartet();
             this.tegnLag();
@@ -625,6 +630,51 @@ export abstract class Lerret {
         nyttSkjermbilde(Infinity);
         this.etterBilde();
     };
+
+    /**
+     * Kartet og det som ligger stille på det, ferdig tegnet med god kant rundt skjermen. Når eleven drar
+     * eller zoomer, flyttes og strekkes det samme bildet, og det tegnes først på nytt når det trengs.
+     */
+    private hentLag(nokkel: string) {
+        const { width: w, height: h } = this.lerret;
+        const kant =
+            this.ferdig || this.zMin < 1 || this.z > 1 ? Math.round(LAGKANT * this.dpr) : 0;
+        const l = (this.lag ??= {
+            l: document.createElement('canvas'),
+            k: '',
+            s: 1,
+            ox: 0,
+            oy: 0,
+            igjen: 0,
+        });
+        const [b, t] = [w + kant * 2, h + kant * 2];
+        const ro = this.iRo();
+        const passer = () => {
+            const q = this.skala / l.s;
+            const [x, y] = [this.ox - l.ox * q, this.oy - l.oy * q];
+            const dekker = x < 1 && y < 1 && x + b * q > w - 1 && y + t * q > h - 1;
+            return { ok: dekker && (q === 1 || (!ro && q > 0.5 && q < 2.1)), lag: l.l, q, x, y };
+        };
+        const k = `${nokkel}|${b}x${t}`;
+        const har = passer();
+        const venter = l.igjen > 0 && this.ur > l.igjen;
+        if (l.k === k && har.ok && !venter) return har;
+        if (l.l.width !== b) l.l.width = b;
+        if (l.l.height !== t) l.l.height = t;
+        const { c, ox, oy } = this;
+        [this.ox, this.oy] = [ox + kant, oy + kant];
+        Object.assign(l, { k, s: this.skala, ox: this.ox, oy: this.oy });
+        this.c = l.l.getContext('2d', { alpha: false })!;
+        // Å tegne hele laget flere ganger er dyrere enn å gjøre det ferdig nå
+        if (ro) nyttSkjermbilde(40);
+        this.tegnKartet();
+        this.tegnLag();
+        [this.c, this.ox, this.oy] = [c, ox, oy];
+        // Fikk ikke alt tid til å bli skarpt, tegnes laget en gang til om litt
+        l.igjen = erUskarpt() ? this.ur + 0.2 : 0;
+        nyttSkjermbilde(ro ? 5 : 0, 7);
+        return passer();
+    }
 
     /** Står kameraet stille? */
     protected iRo() {
@@ -681,7 +731,7 @@ export abstract class Lerret {
                 const f = this.skala / st.s;
                 if (this.oy > st.oy * f) {
                     c.fillStyle = '#2f1c0d';
-                    c.fillRect(0, 0, this.lerret.width, this.oy - st.oy * f + 1);
+                    c.fillRect(0, 0, c.canvas.width, this.oy - st.oy * f + 1);
                 }
                 c.setTransform(f, 0, 0, f, this.ox - st.ox * f, this.oy - st.oy * f);
                 c.drawImage(st.l, 0, 0);
@@ -704,7 +754,7 @@ export abstract class Lerret {
 
     /** Fra kartet til piksler i lerretet, for det som tegnes i HTML oppå. */
     protected tilSkjerm(p: Punkt): Punkt {
-        const k = this.lerret.clientWidth / this.lerret.width;
+        const k = this.skjerm.w / this.lerret.width;
         return { x: (p.x * this.skala + this.ox) * k, y: (p.y * this.skala + this.oy) * k };
     }
 
@@ -800,7 +850,11 @@ export abstract class Lerret {
             f.t += dt;
             this.c.globalAlpha = Math.max(0, Math.min(1, (1.3 - f.t) * 2));
             const s = this.flytst;
-            this.tekst(f.tekst, f.x, f.y - f.t * 30 * s, 22 * s, f.farge, 800);
+            this.c.save();
+            this.c.translate(f.x, f.y - f.t * 30 * s);
+            this.c.scale(s, s);
+            this.tekstbilde(f.tekst, 0, 0, 22, this.skala * s, f.farge);
+            this.c.restore();
         }
         this.c.globalAlpha = 1;
         this.flytere = this.flytere.filter((f) => f.t < 1.3);
@@ -826,6 +880,29 @@ export abstract class Lerret {
         c.strokeText(t, x, y);
         c.fillStyle = farge;
         c.fillText(t, x, y);
+    }
+
+    /** Tekst som vises i mange bilder på rad, som et ferdig bilde. `px` er piksler per enhet akkurat nå. */
+    protected tekstbilde(
+        t: string,
+        x: number,
+        y: number,
+        str: number,
+        px: number,
+        farge = BLEKK,
+        kant = '#fffdf6'
+    ) {
+        const { c } = this;
+        c.save();
+        c.translate(x, y);
+        const mal = (k: CanvasRenderingContext2D) => {
+            this.c = k;
+            this.tekst(t, 0, 0, str, farge, 800, kant);
+            this.c = c;
+        };
+        const halv = (t.length * 0.36 + 0.4) * str;
+        bilde(c, `t-${t}-${str}-${farge}-${kant}`, halv, px, mal, str * 0.8);
+        c.restore();
     }
 
     /** En sjøvei, skjøvet litt til siden så ruter som følges ad, ligger ved siden av hverandre. */

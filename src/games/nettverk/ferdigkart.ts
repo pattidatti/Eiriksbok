@@ -53,6 +53,7 @@ type C = CanvasRenderingContext2D;
 /** Tegner det ferdige kartet og henter flisene rundt det eleven ser. */
 export class Ferdigkart {
     private henter = 0;
+    private vent: ReturnType<typeof setTimeout> | undefined;
     private readonly nytt: () => void;
     /** `nytt` kalles når en ny flis er kommet, så kartet kan tegnes om. */
     constructor(nytt: () => void) {
@@ -99,13 +100,16 @@ export class Ferdigkart {
         }
         this.hent(her.filter((f) => !f.bilde && !paaVei.has(f.navn)).map((f) => f.navn));
     }
+    /** Henter de som mangler, noen få om gangen. Resten kommer når kartet tegnes neste gang. */
     private hent(navn: string[]) {
         for (const n of navn) {
             if (this.henter >= SAMTIDIG) return;
             this.henter++;
             void hentKartbilde(n).then(() => {
                 this.henter--;
-                this.nytt();
+                // Kommer det flere tett, tegnes kartet om én gang for alle
+                clearTimeout(this.vent);
+                this.vent = setTimeout(this.nytt, 90);
             });
         }
     }

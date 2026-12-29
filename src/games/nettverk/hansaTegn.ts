@@ -10,15 +10,22 @@ const bilder = new Map<string, HTMLCanvasElement>();
 const nyligste = new Map<string, [HTMLCanvasElement, number]>();
 /** Så mange millisekunder det er igjen til å lage tegninger i ny størrelse i dette skjermbildet. */
 let tidIgjen = Infinity;
+/** Det samme for tegninger som aldri er laget. De får litt tid også når kameraet er i fart. */
+let tidNye = Infinity;
 /** Ble noe tegnet med et gammelt, uskarpt bilde fordi tida var ute? */
 let uskarpt = false;
-export const nyttSkjermbilde = (ms: number) => void ((tidIgjen = ms), (uskarpt = false));
+export function nyttSkjermbilde(ms: number, nye = ms) {
+    [tidIgjen, tidNye] = [ms, nye];
+    uskarpt = false;
+}
 export const erUskarpt = () => uskarpt;
 /** Alt tegnes på nytt neste gang det trengs. */
 export function glemBilder() {
     bilder.clear();
     nyligste.clear();
 }
+/** Så mye større kan et gammelt bilde være og fortsatt brukes. */
+const KRYMP = 1.8;
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve bredden i kartenheter (`hoy` halve høyden), `px` piksler per enhet. */
 export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void, hoy = s) {
     // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
@@ -27,9 +34,16 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
     let b = bilder.get(k);
     // Er det mange nye på én gang, som midt i en zoom, brukes det nærmeste så lenge
     const annet = b ? undefined : nyligste.get(navn);
-    if (annet && tidIgjen <= 0) {
+    // Et litt større bilde er like pent når det krympes, så det trengs ikke noe nytt når eleven zoomer ut
+    const godt = !!annet && annet[1] > px && annet[1] < px * KRYMP;
+    if (annet && (godt || tidIgjen <= 0)) {
         [b, px] = annet;
+        uskarpt ||= !godt;
+    }
+    if (!b && !annet && tidNye <= 0) {
+        // Den kommer i et av de neste bildene
         uskarpt = true;
+        return;
     }
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
@@ -41,11 +55,12 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
         g.setTransform(px, 0, 0, px, b.width / 2, b.height / 2);
         g.lineJoin = g.lineCap = 'round';
         // Det som tegnes inni et bilde som skal gjemmes, må være skarpt
-        const igjen = tidIgjen;
+        const [igjen, nye] = [tidIgjen, tidNye];
         const start = performance.now();
-        tidIgjen = Infinity;
+        tidIgjen = tidNye = Infinity;
         mal(g);
-        tidIgjen = igjen - (performance.now() - start);
+        const brukt = performance.now() - start;
+        [tidIgjen, tidNye] = [igjen - brukt, nye - brukt];
         bilder.set(k, b);
         nyligste.set(navn, [b, px]);
     }
