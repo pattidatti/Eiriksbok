@@ -8,11 +8,13 @@ import { porten } from './maalene';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
+import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
 import { LYSENE, gjor } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
+import { erTre } from './scene/natur';
 import { fritt } from './scene/ri';
 import type { Bruk, Spill } from './spill';
 
@@ -44,6 +46,10 @@ export class Dagen {
         const { leder } = s.villmark,
             langs = leder.faste;
         leder.faste = () => [...langs(), ...this.baal];
+        s.villmark.velgVei = () => {
+            const v = this.vei;
+            return v && Math.hypot(v.x - s.jeg.x, v.z - s.jeg.z) < 12 ? v.p : null;
+        };
     }
     /* ---------- tyvene på enga ---------- */
     private get tyver() {
@@ -108,15 +114,18 @@ export class Dagen {
     private baalplass() {
         const { s } = this,
             j = s.jeg;
-        for (const v of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]) {
-            const x = j.x + Math.sin(j.r + v) * 2.1,
-                z = j.z + Math.cos(j.r + v) * 2.1,
-                y = bakke(x, z);
-            if (Math.abs(y - j.y) > 1.1 || vannflate(x, z) > y - 0.15 || !fritt(s, x, z)) continue;
-            // Ikke inne i teltet.
-            if (s.sp.teig?.bygg.some((b) => Math.hypot(b.x - x, b.z - z) < 3.4)) continue;
-            return { x, y, z };
-        }
+        // Helst rett foran deg. Står du i teltåpningen, havner det litt lenger ut.
+        for (const d of [2.1, 3.3, 4.5])
+            for (const v of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]) {
+                const x = j.x + Math.sin(j.r + v) * d,
+                    z = j.z + Math.cos(j.r + v) * d,
+                    y = bakke(x, z);
+                if (Math.abs(y - j.y) > 1.1 || vannflate(x, z) > y - 0.15 || !fritt(s, x, z))
+                    continue;
+                // Ikke inne i teltet.
+                if (s.sp.teig?.bygg.some((b) => Math.hypot(b.x - x, b.z - z) < 3.4)) continue;
+                return { x, y, z };
+            }
         return null;
     }
     private tenn() {
@@ -202,7 +211,7 @@ export class Dagen {
                 !s.funn.dyr.ri.oppe &&
                 this.stille > 0.9 &&
                 s.fiender.fare < 0.1 &&
-                this.vedBaal(4.6);
+                this.vedBaal(5.4);
         if (vil && !j.gjor) {
             j.gjor = 'sitte';
             this.sitter = true;
@@ -213,15 +222,65 @@ export class Dagen {
             if (j.gjor === 'sitte') j.gjor = null;
         }
         const n = s.villmark.natta;
-        if (!this.sitter || !n || n.ferdig) return;
+        if (!this.sitter) this.ut = null;
+        if (!this.sitter || n?.ferdig || g.sovet) return;
         // Drar du i blikket selv, er det ditt.
         if (performance.now() / 1000 - s.styring.sistDratt < 3) return;
-        const q = n.q.sted,
-            K = s.kamera,
+        const K = s.kamera,
             f = Math.min(1, dt * 0.8);
+        if (!n) {
+            // Mens du venter, snur blikket seg dit skogen er åpnest. Den store går forbi der du ser.
+            if (g.storforbi) return;
+            this.ut ??= this.finnVei();
+            K.vend += vinkel(K.vend, this.ut) * f;
+            K.vipp += (0.06 - K.vipp) * f;
+            return;
+        }
+        const q = n.q.sted;
         if (Math.hypot(q.x - j.x, q.z - j.z) > 130) return;
         K.vend += vinkel(K.vend, Math.atan2(q.x - j.x, q.z - j.z)) * f;
         K.vipp += (0.02 - K.vipp) * f;
+    }
+    /** Dit blikket snur seg mens du venter, og veien den store skal gå. */
+    private ut: number | null = null;
+    private vei: { x: number; z: number; p: [number, number][] } | null = null;
+    /** Veien forbi der det står færrest trær mellom deg og ham. Regnes ut én gang, når du setter deg. */
+    private finnVei() {
+        const { s } = this,
+            j = s.jeg,
+            tett: number[] = Array(16).fill(0),
+            i = (v: number) => ((Math.floor((v / 6.2832) * 16) % 16) + 16) % 16;
+        for (const t of s.natur.naert(j.x, j.z, 34)) {
+            const d = Math.hypot(t.x - j.x, t.z - j.z);
+            if (!erTre(t.slag) || d < 1.5) continue;
+            // Et tre rett ved deg dekker mye av himmelen, et langt unna nesten ingenting.
+            const a = i(Math.atan2(t.x - j.x, t.z - j.z));
+            for (let k = -2; k <= 2; k++) tett[(a + k + 16) % 16] += 1 / d / (1 + Math.abs(k));
+        }
+        for (const b of s.sp.teig?.bygg ?? []) {
+            const d = Math.hypot(b.x - j.x, b.z - j.z);
+            if (d < 9) tett[i(Math.atan2(b.x - j.x, b.z - j.z))] += 0.5 / Math.max(1, d);
+        }
+        const tomter = s.samfunn.alleTeiger.filter((t) => Math.hypot(t.x - j.x, t.z - j.z) < 260);
+        this.vei = null;
+        let pris = 1e9;
+        for (const [, k] of tett
+            .map((p, k) => [p, k] as const)
+            .sort((a, b) => a[0] - b[0])
+            .slice(0, 6)) {
+            const v = ((k + 0.5) / 16) * 6.2832,
+                // Nær nok til at han rager over telt og trær.
+                p = forbiVei(j.x, j.z, 26, v, tomter) ?? forbiVei(j.x, j.z, 33, v, tomter);
+            if (!p) break;
+            // Det teller hvor åpent det er hele veien han går forbi, ikke bare rett foran deg.
+            const m = i(Math.atan2(p[3][0] - j.x, p[3][1] - j.z)),
+                q = [-2, -1, 0, 1, 2].reduce((a, n) => a + tett[(m + n + 16) % 16], 0);
+            if (q >= pris) continue;
+            pris = q;
+            this.vei = { x: j.x, z: j.z, p };
+        }
+        const m = this.vei?.p[3];
+        return m ? Math.atan2(m[0] - j.x, m[1] - j.z) : s.kamera.vend;
     }
     private varslet = 0;
     /** Når den har gått, sier skogen fra: fuglene begynner igjen, og du kan sove. */
@@ -283,7 +342,7 @@ export class Dagen {
         if (
             (kl > KVELD || kl < 5.5) &&
             this.stille > 0.5 &&
-            this.vedBaal(4) &&
+            this.vedBaal(5) &&
             !s.hule &&
             !this.lytter
         )
