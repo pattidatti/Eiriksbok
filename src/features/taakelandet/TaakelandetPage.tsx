@@ -136,7 +136,6 @@ export function TaakelandetPage() {
                 lagreSpiller(sp, hvor);
                 lagreVerden(w, hvor);
             };
-            if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
             // Boka først. Landet bygges ferdig bak den, mens eleven velger navn og hår.
             settSpill({ s, ikon: {} });
@@ -145,6 +144,8 @@ export function TaakelandetPage() {
             await pust();
             await s.klargjor();
             if (borte) return;
+            // Prøvene i nettleseren venter på denne. Da går alt av seg selv.
+            if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settKlar(true);
             settBla(true);
             const ikon = await ikoner();

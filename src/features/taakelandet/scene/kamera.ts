@@ -388,7 +388,14 @@ export class Kamera {
         let loft = tett * 1.5;
         while (
             loft > 0.2 &&
-            verden.hoyder.sperrer(m.x + ux * n, m.y + uy * n + loft, m.z + uz * n, m.y)
+            verden.hoyder.sperrer(
+                m.x + ux * n,
+                m.y + uy * n + loft,
+                m.z + uz * n,
+                m.y,
+                m.y + 0.5,
+                0.35
+            )
         )
             loft -= 0.4;
         c.position.set(m.x + ux * n, m.y + uy * n + Math.max(0, loft), m.z + uz * n);

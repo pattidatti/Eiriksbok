@@ -158,10 +158,10 @@ export class Hoyder {
     }
     /**
      * Stenger noe for kameraet på vei fra høyden `for_` til `y`? Stolper, gjerder og annet tynt teller
-     * ikke. Kameraet ser forbi dem. Flater høyere enn `tak` er tak og duker. De har tykkelse, så linsa ikke
-     * legger seg rett oppå dem.
+     * ikke. Kameraet ser forbi dem. Flater høyere enn `tak` er tak og duker. De er så tykke som `tykk`, så
+     * linsa ikke legger seg rett inntil dem.
      */
-    sperrer(x: number, y: number, z: number, for_: number, tak = 1e9) {
+    sperrer(x: number, y: number, z: number, for_: number, tak = 1e9, tykk = 0.15) {
         const k = nr(Math.floor(x / RUTE), Math.floor(z / RUTE)),
             w = this.vegger.get(k),
             l = this.flater.get(k);
@@ -188,7 +188,7 @@ export class Hoyder {
                 if (f.rund ? f.hl < 0.6 : Math.min(f.hl, f.hb) < 0.35) continue;
                 const h = hoydeI(f, x, z, 0.1);
                 if (h === null) continue;
-                if ((for_ - h) * (y - h) <= 0 || (h > tak && Math.abs(y - h) < 0.45)) return true;
+                if ((for_ - h) * (y - h) <= 0 || (h > tak && Math.abs(y - h) < tykk)) return true;
             }
         return false;
     }
