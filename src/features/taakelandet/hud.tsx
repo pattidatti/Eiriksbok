@@ -1,7 +1,16 @@
 // Det som ligger oppå spillet mens du spiller: liv, mål, kompass, krukker og beskjeder.
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Backpack, Hammer, Heart, Map as Kart, MessageCircle, Mouse, Settings } from 'lucide-react';
+import {
+    Backpack,
+    Hammer,
+    Heart,
+    Map as Kart,
+    MessageCircle,
+    Mouse,
+    Settings,
+    Users,
+} from 'lucide-react';
 import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
 import { Byggerad } from './byggerad';
@@ -187,6 +196,21 @@ export const Hud = ({
                     <i />
                     {sp.penger}
                     <Klokke s={s} />
+                    {s.nett?.oppe && (
+                        <button
+                            type="button"
+                            className="hvor-mange"
+                            aria-label="Hvem er her?"
+                            title="Hvem er her?"
+                            onClick={(e) => {
+                                s.vindu('folk');
+                                e.currentTarget.blur();
+                            }}
+                        >
+                            <Users />
+                            {s.nett.antall}
+                        </button>
+                    )}
                     {(sp.gjort.hvile ?? 0) > 0 && (
                         <span className="hvile">Uthvilt {Math.ceil(sp.gjort.hvile! / 60)} min</span>
                     )}

@@ -5,7 +5,7 @@ import { hviletid, kosen } from './regler/kos';
 import { naboene } from './regler/naboer';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
-import { BYRADIUS, LAND, STED, gulv, type Land } from './regler/kart';
+import { BYRADIUS, LAND, STED, gulv, landsdel, type Land } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import type { Kryp } from './regler/kryp';
 import { lagLeir, leirlonn, leirstorrelse } from './regler/reir';
@@ -440,6 +440,39 @@ export class Samfunn {
         this.vent = 0;
         lyd('rull');
         s.tavle.nyttSted(navn, 'Skyssen er framme');
+    }
+    /** I Dalen kan du dra rett til en du går sammen med. Ellers må du gå. Tom tekst betyr at det går. */
+    hvorforIkkeDra(id: number): string {
+        const s = this.s,
+            j = s.jeg,
+            a = s.nett?.andre.liste.get(id);
+        if (s.hule) return 'Du må ut av hula først.';
+        if (!a) return 'Nede i en hule.';
+        if (!s.sp.gjort.vinge) return 'Åpne kista di først.';
+        if (landsdel(a.x, a.z) !== 'dal') return 'Langt unna. Dit må du gå selv.';
+        if (landsdel(j.x, j.z) !== 'dal') return 'Gå tilbake til Dalen først.';
+        if (Math.hypot(a.x - j.x, a.z - j.z) < 25) return 'Rett ved deg.';
+        if (s.nede > 0 || s.fiender.jaget(22)) return 'Kom deg unna monstrene først.';
+        return '';
+    }
+    draTil(id: number) {
+        const s = this.s,
+            a = s.nett?.andre.liste.get(id);
+        if (!a || this.hvorforIkkeDra(id)) return lyd('nei');
+        s.vindu(null);
+        s.fiender.tom();
+        s.flyttTil(a.x - Math.sin(a.r) * 2.2, a.z - Math.cos(a.r) * 2.2, a.r);
+        s.varm();
+        this.vent = 0;
+        s.effekter.sprut(s.jeg.x, s.jeg.y + 1, s.jeg.z, 22, ['#fff6da', '#ffcf4a', '#8fe0ff'], {
+            fart: 4,
+            opp: 5,
+            s: 0.2,
+            liv: 1,
+            glo: true,
+        });
+        lyd('lande');
+        s.tavle.si(`Du er hos ${a.navn}.`, 'god');
     }
     /* ---------- teigen ---------- */
     kjopSkjote() {

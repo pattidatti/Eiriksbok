@@ -49,6 +49,8 @@ export type Inn =
     | ['ta', haug: number]
     /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
     | ['flytt', nokkel: string]
+    /** Hvem er inne akkurat nå? */
+    | ['inne']
     | ['flyttet', kode: string];
 export type Krypdata = [
     id: number,
@@ -77,6 +79,8 @@ export type Folkdata = [
     flagg: number,
     y?: number,
 ];
+/** En som er inne nå. `sted` er en landsdel, 'by', 'hule', eller tomt når ingen skal vite det. */
+export type Innedata = [id: number, navn: string, utseende: number, sted: string];
 export type Ut =
     | [
           'hei',
@@ -110,6 +114,9 @@ export type Ut =
     | ['gi', innhold: Sekk]
     | ['beholdt', innhold: Sekk]
     | ['kode', kode: string]
+    | ['inne', l: Innedata[]]
+    /** Hvor mange som er inne, og navnet på den som nettopp kom. */
+    | ['antall', n: number, kom?: string]
     | ['nokkel', nokkel: string]
     /** Hvor lenge du bør vente mellom pakkene. Høyere når dagen er travel. */
     | ['takt', sek: number]

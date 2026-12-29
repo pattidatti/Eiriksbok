@@ -166,6 +166,15 @@ export class Fiender {
             k.z += (m.z - k.z) * f;
         }
     }
+    /** Er noe ute etter deg i nærheten? */
+    jaget(m: number) {
+        const j = this.s.jeg;
+        return this.liste.some(
+            (k) =>
+                ['jag', 'varsel', 'slag', 'pust'].includes(k.t) &&
+                Math.hypot(k.x - j.x, k.z - j.z) < m
+        );
+    }
     fraTjener(slag: Exclude<Treff['slag'], 'treff'>, id: number, delaktig: boolean) {
         const k = this.liste.find((q) => q.id === id);
         if (!k) return;

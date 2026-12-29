@@ -35,7 +35,7 @@ import {
     taTilbake,
     type Verden,
 } from '../regler/verden';
-import { FLAGG, pakkKryp, type Folkdata, type Inn, type Ut } from './pakker';
+import { FLAGG, pakkKryp, type Folkdata, type Inn, type Innedata, type Ut } from './pakker';
 
 export type Rad = { tabell: 'spiller' | 'teig' | 'verden'; id: number; d: string };
 export type Lager = {
@@ -143,10 +143,7 @@ export class Tjener {
             l: Lagret = rad
                 ? JSON.parse(rad)
                 : {
-                      s: nySpiller(
-                          folkenavn(Math.floor(this.r() * ANTALL_NAVN)),
-                          Math.floor(this.r() * 1e6)
-                      ),
+                      s: nySpiller(this.ledigNavn(), Math.floor(this.r() * 1e6)),
                       sist: this.klokke(),
                       venner: [],
                       rant: '',
@@ -181,6 +178,7 @@ export class Tjener {
         j.ko.push(['hei', id, l.s, this.w, t ?? null, []]);
         if (!rad) this.skitten('spiller', id, l);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
+        this.tell(j);
         this.tom(j);
     }
     gikk(id: number) {
@@ -192,10 +190,31 @@ export class Tjener {
         this.skitten('spiller', id, j.l);
         for (const o of this.inne.values()) if (o.ser.delete(id)) o.ko.push(['borte', id]);
         if (j.folge) this.sendFolge(j.folge);
+        this.tell();
         if (!this.inne.size) {
             this.felt.clear();
             this.lagre();
         }
+    }
+    /** Et navn ingen av dem som er inne, har. */
+    private ledigNavn() {
+        const brukt = new Set([...this.inne.values()].map((o) => o.l.s.navn));
+        let n = '';
+        for (let i = 0; i < 20 && (!n || brukt.has(n)); i++)
+            n = folkenavn(Math.floor(this.r() * ANTALL_NAVN));
+        return n;
+    }
+    /** Sier til alle hvor mange som er inne. Er det få, får de vite hvem som kom også. */
+    private tell(ny?: Inne) {
+        const n = this.inne.size;
+        for (const o of this.inne.values())
+            o.ko.push(ny && o !== ny && n <= 12 ? ['antall', n, ny.l.s.navn] : ['antall', n]);
+    }
+    /** Hvor en elev er, så vennene finner fram. Den som er i Tåkelandet, røper vi ikke. */
+    private stedet(o: Inne) {
+        if (o.rom) return 'hule';
+        if (this.maske(o)) return '';
+        return Math.hypot(o.x, o.z) < BYRADIUS + 12 ? 'by' : landsdel(o.x, o.z);
     }
     /** Det nyeste vi vet om en elev, også det som ikke er skrevet ned ennå. */
     private les(id: number) {
@@ -280,7 +299,7 @@ export class Tjener {
         if (!j || !Array.isArray(l) || l.length > 40) return;
         for (const p of l) if (Array.isArray(p)) this.en(j, p);
     }
-    private en(j: Inne, p: Inn) {
+    private en(j: Inne, p: Inn): void {
         const s = j.l.s;
         switch (p[0]) {
             case 'p':
@@ -444,9 +463,20 @@ export class Tjener {
                 j.rom = '';
                 j.bytter++;
                 return;
+            case 'inne':
+                return void j.ko.push([
+                    'inne',
+                    [...this.inne.values()]
+                        .filter((o) => o !== j)
+                        .slice(0, 80)
+                        .map((o): Innedata => [o.id, o.l.s.navn, o.l.s.utseende, this.stedet(o)]),
+                ]);
             case 'spor': {
                 const o = this.inne.get(p[1]);
-                if (!o || o.id === j.id || Math.hypot(o.x - j.x, o.z - j.z) > 60) return;
+                // Du kan spørre på avstand også, men ikke mase.
+                if (!o || o === j || this.naa - (o.spurt.get(j.id) ?? -99) < 8) return;
+                // Spør dere hverandre, er svaret ja.
+                if (this.naa - (j.spurt.get(o.id) ?? -99) < 60) return this.en(j, ['ja', o.id]);
                 o.spurt.set(j.id, this.naa);
                 return void o.ko.push(['spor', j.id, s.navn]);
             }
@@ -454,18 +484,20 @@ export class Tjener {
                 const o = this.inne.get(p[1]);
                 if (!o || this.naa - (j.spurt.get(o.id) ?? -99) > 60) return;
                 j.spurt.delete(o.id);
-                const gammel = j.folge;
-                o.folge ||= o.id;
-                if (this.folget(o.folge).length >= 5)
-                    return void j.ko.push(['nei', 'Følget er fullt. Dere kan være fem.']);
-                j.folge = o.folge;
-                if (gammel && gammel !== j.folge) this.sendFolge(gammel);
+                // Er du i et følge fra før, blir de andre med på lasset.
+                const f = o.folge || j.folge || this.nr++,
+                    med = new Set([o, j]);
+                for (const q of this.inne.values())
+                    if (q.folge && (q.folge === o.folge || q.folge === j.folge)) med.add(q);
+                if (med.size > 8)
+                    return void j.ko.push(['nei', 'Følget er fullt. Dere kan være åtte.']);
+                for (const q of med) q.folge = f;
                 for (const [a, b] of [
                     [j, o],
                     [o, j],
                 ])
                     if (!a.l.venner.includes(b.id)) a.l.venner = [...a.l.venner, b.id].slice(-40);
-                return this.sendFolge(j.folge);
+                return this.sendFolge(f);
             }
             case 'forlat': {
                 const f = j.folge;
@@ -858,13 +890,12 @@ export class Tjener {
             const l: Folkdata[] = [];
             for (const o of alle) {
                 if (o === j) continue;
-                const ser =
-                    o.rom === j.rom &&
-                    ((!!j.folge && j.folge === o.folge) || Math.hypot(o.x - j.x, o.z - j.z) < 170);
-                const maske = this.maske(o);
+                const venn = !!j.folge && j.folge === o.folge;
+                const ser = o.rom === j.rom && (venn || Math.hypot(o.x - j.x, o.z - j.z) < 170);
+                const maske = !venn && this.maske(o);
                 if (ser && j.ser.get(o.id) !== maske) {
                     j.ser.set(o.id, maske);
-                    // I Tåkelandet har alle maske, og ingen ser hvem du er.
+                    // I Tåkelandet har alle maske, og bare de du går sammen med, ser hvem du er.
                     j.ko.push([
                         'hvem',
                         o.id,

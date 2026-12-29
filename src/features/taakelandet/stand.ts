@@ -24,7 +24,8 @@ export type Vindu =
     | 'kartrom'
     | 'nabo'
     | 'speil'
-    | 'flytt';
+    | 'flytt'
+    | 'folk';
 export type Melding = {
     id: number;
     tekst: string;

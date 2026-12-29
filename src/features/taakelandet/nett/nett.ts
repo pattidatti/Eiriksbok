@@ -12,7 +12,7 @@ import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { kan } from '../regler/evner';
-import { FLAGG, RIDBIT, type Inn, type Ut } from './pakker';
+import { FLAGG, RIDBIT, type Inn, type Innedata, type Ut } from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
@@ -26,6 +26,10 @@ export class Nett {
     readonly teiger = new Map<number, AndresTeig>();
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
+    /** Hvor mange som er inne, deg selv medregnet. */
+    antall = 1;
+    /** De andre som er inne. Hentes bare når eleven vil se dem. */
+    inne: Innedata[] = [];
     /** Noen har spurt om å slå følge. */
     spor: { id: number; navn: string; til: number } | null = null;
     naer = false;
@@ -80,6 +84,8 @@ export class Nett {
         if (this.slutt || !this.oppe) return;
         this.oppe = false;
         this.naer = this.styrt = false;
+        this.antall = 1;
+        this.inne = [];
         this.andre.tom();
         this.s.fiender.sluttSpeil();
         if (kode === ANNETVINDU) {
@@ -312,6 +318,13 @@ export class Nett {
                 }
                 this.folge = u[1];
                 return s.tavle.endret();
+            case 'antall':
+                this.antall = u[1];
+                if (u[2]) s.tavle.si(`${u[2]} kom inn.`, 'nyhet');
+                return s.tavle.endret();
+            case 'inne':
+                this.inne = u[1];
+                return s.tavle.endret();
             case 'haug':
                 this.hauger.set(u[1], { id: u[1], x: u[2], z: u[3] });
                 return;
@@ -343,6 +356,12 @@ export class Nett {
         }
     }
     /* ---------- sammen ---------- */
+    hentFolk() {
+        this.si(['inne'], true);
+    }
+    harSpurt(id: number) {
+        return this.s.naa - (this.spurt.get(id) ?? -99) < 12;
+    }
     iFolge(id: number) {
         return this.folge.some(([i]) => i === id);
     }
@@ -362,8 +381,8 @@ export class Nett {
         this.sporOm(a.id, a.navn);
     }
     private spurt = new Map<number, number>();
-    private sporOm(id: number, navn: string) {
-        if (this.s.naa - (this.spurt.get(id) ?? -99) < 12) return;
+    sporOm(id: number, navn: string) {
+        if (this.harSpurt(id)) return;
         this.spurt.set(id, this.s.naa);
         this.si(['spor', id], true);
         lyd('klikk');
@@ -374,8 +393,7 @@ export class Nett {
         if (this.spor)
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
         const a = this.oppe && this.andre.naermest(2.6);
-        if (!a || !a.navn || this.iFolge(a.id) || this.s.naa - (this.spurt.get(a.id) ?? -99) < 12)
-            return null;
+        if (!a || !a.navn || this.iFolge(a.id) || this.harSpurt(a.id)) return null;
         return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };
     }
     forlat() {

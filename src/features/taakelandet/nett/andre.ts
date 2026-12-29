@@ -21,6 +21,8 @@ export type Annen = {
     y?: number;
     utstyr: Utstyr;
     lapp: HTMLDivElement;
+    /** Meter til en venn langt unna, skrevet ved siden av navnet. */
+    langt: number;
     boble: number;
 };
 const P = new T.Vector3();
@@ -51,7 +53,7 @@ export class Andre {
             kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
-            g.lapp.lastElementChild!.textContent = navn || 'Ukjent';
+            this.skrivNavn(g);
             return;
         }
         const f = nyFigur(elevUtseende(utseende));
@@ -69,8 +71,13 @@ export class Andre {
             flagg: 0,
             utstyr,
             lapp: this.nyLapp(navn || 'Ukjent'),
+            langt: 0,
             boble: 0,
         });
+    }
+    private skrivNavn(a: Annen) {
+        a.lapp.lastElementChild!.textContent =
+            (a.navn || 'Ukjent') + (a.langt ? ` · ${a.langt} m` : '');
     }
     folk(l: Folkdata[]) {
         for (const [id, x, z, r, fart, flagg, y] of l) {
@@ -169,18 +176,25 @@ export class Andre {
         for (const a of this.liste.values()) {
             const d = Math.hypot(a.f.x - this.s.jeg.x, a.f.z - this.s.jeg.z);
             if (d < 170) folk.tegn(a.f);
+            // De du går sammen med, ser du navnet på uansett hvor langt unna de er.
+            const venn = !!this.s.nett?.iFolge(a.id),
+                langt = venn && d > 42 ? Math.round(d / 5) * 5 : 0;
+            if (langt !== a.langt) {
+                a.langt = langt;
+                this.skrivNavn(a);
+            }
             this.plasser(
                 a.lapp,
                 a.f.x,
                 a.f.y + a.f.hopp + 2.25,
                 a.f.z,
-                d < 42,
+                d < 42 || venn,
                 a.boble > 0,
                 kamera,
                 b,
                 h
             );
-            a.lapp.classList.toggle('venn', !!this.s.nett?.iFolge(a.id));
+            a.lapp.classList.toggle('venn', venn);
         }
         const j = this.s.jeg;
         this.plasser(
