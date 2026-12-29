@@ -176,6 +176,7 @@ export class Sil {
     }
     /** Kalles rett før bildet tegnes. */
     static alleVelg() {
-        for (const s of Sil.alle) s.velg();
+        // Inne i en hule synes ingenting av det som er ute.
+        if (syn.ute) for (const s of Sil.alle) s.velg();
     }
 }

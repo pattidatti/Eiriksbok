@@ -164,7 +164,8 @@ export class Klynge {
 
     /**
      * `krymp` gjør den grove litt mindre, så den ligger gjemt inni den fine. `kaker` deler det grove
-     * i kakestykker rundt midten, så det du har bak deg ikke tegnes.
+     * i kakestykker rundt midten, så det du har bak deg ikke tegnes. Med `ring` deles det som er
+     * innenfor den radien for seg, i halvparten så mange stykker.
      */
     constructor(
         til: T.Object3D,
@@ -172,14 +173,20 @@ export class Klynge {
         modeller: Record<string, Lag>,
         plasser: Plass[],
         krymp = 0.975,
-        kaker = 1
+        kaker = 1,
+        ring = 0
     ) {
         this.til = til;
         this.stoffet = mat;
         const etter = new Map<string, Plass[]>();
-        const antall = new Array<number>(kaker).fill(0),
-            kake = (p: Plass) =>
-                Math.floor(((Math.atan2(p.x, p.z) / (Math.PI * 2) + 1) % 1) * kaker) % kaker;
+        const inne = ring ? Math.ceil(kaker / 2) : 0,
+            antall = new Array<number>(kaker + inne).fill(0),
+            kake = (p: Plass) => {
+                const midt = Math.hypot(p.x, p.z) < ring,
+                    n = midt ? inne : kaker,
+                    v = (Math.atan2(p.x, p.z) / (Math.PI * 2) + 1) % 1;
+                return (Math.floor(v * n) % n) + (midt ? kaker : 0);
+            };
         for (const p of plasser) {
             const l = etter.get(p.m);
             if (l) l.push(p);
@@ -278,6 +285,14 @@ export class Klynge {
             g.setAttribute('tint', new T.BufferAttribute(tin, 1));
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
+            // Skyggen trenger bare de store formene. Lister og vinduer gir ingen skygge du legger merke til.
+            const stort = trinn[kvalitet.hoy ? 1 : 2];
+            let vist = 0;
+            m.onBeforeShadow = () => {
+                vist = g.drawRange.count;
+                g.setDrawRange(0, stort);
+            };
+            m.onAfterShadow = () => g.setDrawRange(0, vist);
             g.computeBoundingSphere();
             this.trinn.push(trinn);
             this.grov.push(m);
@@ -295,7 +310,7 @@ export class Klynge {
             const { center, radius } = m.geometry.boundingSphere!,
                 d = Math.hypot(center.x - kx, center.y - ky, center.z - kz) - radius;
             let k = 0;
-            while (k < SMAATT.length && d > SMAATT[k][1]) k++;
+            while (k < SMAATT.length && d > SMAATT[k][1] * Klynge.skarphet) k++;
             const n = this.trinn[i][k];
             if (m.geometry.drawRange.count !== n) m.geometry.setDrawRange(0, n);
         });
