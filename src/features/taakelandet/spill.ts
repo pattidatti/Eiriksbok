@@ -121,6 +121,7 @@ import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
+import { Villmark } from './villmark';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
@@ -164,6 +165,8 @@ export class Spill {
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
+    /** Det som lever og skjer mellom stedene. */
+    readonly villmark: Villmark;
     private munner: Hulemunner;
     /** Alt med rette vegger i nærheten: byen, stedet du er ved, og teigene. */
     vegger: Vegg[];
@@ -283,6 +286,7 @@ export class Spill {
         for (const k of [VINGEKISTE, ENGA]) this.natur.rydd(k.x, k.z, 7);
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
+        this.villmark = new Villmark(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
@@ -1821,6 +1825,7 @@ export class Spill {
         this.blomsterspor.tegn(dt);
         this.funn.steg(dt);
         this.munner.steg(dt);
+        this.villmark.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
@@ -1916,6 +1921,7 @@ export class Spill {
                       ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.villmark.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                   ],
             naer = alle.sort(
                 (a, b) =>
@@ -1926,7 +1932,7 @@ export class Spill {
             );
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
-            : [...this.by.baal, ...this.samfunn.baal, ...this.leirer.baal];
+            : [...this.by.baal, ...this.samfunn.baal, ...this.leirer.baal, ...this.villmark.baal];
         const lampe = this.lys.length < 5 && !this.hule ? this.lykt : null;
         [...this.lys, ...(lampe ? [lampe] : [])].forEach((l, i) => {
             const o = naer[i];
@@ -2059,7 +2065,8 @@ export class Spill {
                 );
             if (s) b = this.sonebruk(s);
         }
-        b ??= this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+        b ??=
+            this.villmark.bruk() ?? this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         this.bruk = b;
@@ -2327,6 +2334,7 @@ export class Spill {
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
+        if (!this.hule) this.villmark.tegn();
         this.samfunn.kart.tegn(2);
         const el = this.tegner.domElement;
         this.nett?.andre.tegn(this.folk, this.kamera.c, el.clientWidth, el.clientHeight);
@@ -2384,6 +2392,7 @@ export class Spill {
         this.samfunn.dispose();
         this.funn.dispose();
         this.munner.dispose();
+        this.villmark.dispose();
         this.folk.dispose();
         this.flokk.dispose();
         this.effekter.dispose();

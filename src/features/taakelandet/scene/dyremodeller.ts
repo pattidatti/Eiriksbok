@@ -29,6 +29,9 @@ export type Dyreslag =
     | 'krabbe'
     | 'fisk'
     | 'rev'
+    | 'frosk'
+    | 'ekorn'
+    | 'pinnsvin'
     | 'stormfugl'
     | 'hval';
 
@@ -1133,6 +1136,152 @@ const hval = () =>
         });
     }, 0);
 
+const frosk = () =>
+    form((b, del) => {
+        const h = pels('#5fae3c', '#e9f2b0', -0.1);
+        b.mal(ball(3), h, 0, 0.17, -0.02, -0.42, 0, 0, [0.17, 0.13, 0.25]);
+        b.mal(ball(2), h, 0, 0.27, 0.15, -0.1, 0, 0, [0.165, 0.09, 0.14]);
+        // Mørke flekker på ryggen, og en bred munn.
+        for (const [x, y, z] of [
+            [0.07, 0.265, -0.06],
+            [-0.09, 0.23, -0.12],
+            [0.01, 0.2, -0.2],
+        ])
+            b.kule(0.035, '#3c7a2c', x, y, z, 0, 0, 0, [1, 0.4, 1.2], 1);
+        b.kule(1, '#3a6a28', 0, 0.245, 0.2, 0, 0, 0, [0.14, 0.012, 0.095], 1);
+        for (const s of [-1, 1]) {
+            b.kule(0.055, '#7cc94a', s * 0.09, 0.35, 0.14, 0, 0, 0, 1, 1);
+            b.kule(0.036, '#f4d24a', s * 0.105, 0.362, 0.165, 0, 0, 0, 1, 1);
+            b.kule(0.02, '#1d1417', s * 0.118, 0.366, 0.186, 0, 0, 0, 1, 1);
+            del(BEIN, [s * 0.12, 0.13, -0.14], () => {
+                b.mal(ball(2), h, s * 0.17, 0.1, -0.08, 0.3, s * 0.4, 0, [0.06, 0.075, 0.17]);
+                b.mal(ball(1), h, s * 0.2, 0.025, -0.04, 0, s * 0.5, 0, [0.055, 0.02, 0.15]);
+            });
+            del(BEIN2, [s * 0.12, 0.16, 0.12], () => {
+                slange(
+                    b,
+                    [
+                        [s * 0.12, 0.17, 0.11],
+                        [s * 0.17, 0.09, 0.15],
+                        [s * 0.17, 0.02, 0.19],
+                    ],
+                    0.035,
+                    0.022,
+                    '#6cb843',
+                    4,
+                    6
+                );
+            });
+        }
+    });
+const ekorn = () =>
+    form((b, del) => {
+        const h = pels('#c2602c', '#fff1da', -0.25);
+        b.mal(ball(3), h, 0, 0.17, -0.02, -0.55, 0, 0, [0.115, 0.13, 0.19]);
+        for (const s of [-1, 1]) {
+            del(BEIN, [s * 0.08, 0.14, -0.1], () => {
+                b.mal(ball(2), h, s * 0.095, 0.1, -0.09, 0, 0, 0, [0.05, 0.09, 0.09]);
+                b.kule(0.03, '#8a3f1e', s * 0.095, 0.02, -0.03, 0, 0, 0, [1, 0.6, 2.1], 1);
+            });
+            del(BEIN2, [s * 0.06, 0.2, 0.1], () => {
+                b.kule(0.028, '#c2602c', s * 0.06, 0.17, 0.14, 0.7, 0, 0, [1, 2.2, 1], 1);
+                b.kule(0.022, '#8a3f1e', s * 0.035, 0.16, 0.19, 0, 0, 0, 1, 1);
+            });
+        }
+        del(HODE, [0, 0.27, 0.08], () => {
+            b.mal(ball(2), h, 0, 0.34, 0.13, 0, 0, 0, [0.088, 0.085, 0.105]);
+            b.kule(0.05, '#fff1da', 0, 0.315, 0.205, 0, 0, 0, [1, 0.75, 0.9], 1);
+            b.kule(0.016, '#3a1c18', 0, 0.335, 0.25, 0, 0, 0, 1, 1);
+            oyne(b, 0.07, 0.365, 0.18, 0.026);
+            for (const s of [-1, 1]) {
+                b.kjegle(0.032, 0.12, 5, '#b2522a', s * 0.052, 0.45, 0.1, 0, 0, -s * 0.2);
+                b.kjegle(0.014, 0.07, 4, '#5a2a1c', s * 0.062, 0.52, 0.1, 0, 0, -s * 0.2);
+            }
+        });
+        // Halen er like stor som resten av dyret.
+        del(HALE, [0, 0.12, -0.16], () => {
+            // En dusk som bøyer seg bakover, opp og ut igjen.
+            const g = dreid(
+                    [0.02, 0.05, 0.08, 0.1, 0.113, 0.118, 0.114, 0.1, 0.07, 0.03, 0.004],
+                    0.66
+                ),
+                p = g.attributes.position;
+            for (let i = 0; i < p.count; i++) {
+                const u = p.getY(i) / 0.66 + 0.5;
+                p.setXYZ(
+                    i,
+                    p.getX(i) * 0.8,
+                    0.1 + u * 0.6 - 0.09 * Math.max(0, u - 0.8),
+                    p.getZ(i) -
+                        0.17 -
+                        Math.sin(Math.min(1, u * 1.5) * 1.57) * 0.13 -
+                        Math.max(0, u - 0.62) * 0.36
+                );
+            }
+            g.computeVertexNormals();
+            b.mal(
+                g,
+                (_, y, z) => toner('#b8562a', '#f0a060', (y - 0.15) * 1.7 - (z + 0.3) * 2.5),
+                0,
+                0,
+                0
+            );
+        });
+    });
+const pinnsvin = () =>
+    form((b, del) => {
+        const f = '#d8b48c';
+        b.mal(
+            ball(3),
+            (_, y) => toner('#8a6a4c', '#5a4030', (y - 0.1) * 4),
+            0,
+            0.17,
+            -0.03,
+            0,
+            0,
+            0,
+            [0.19, 0.17, 0.25]
+        );
+        const n = grov ? 26 : 74;
+        for (let i = 0; i < n; i++) {
+            // Pigger i et jevnt mønster over ryggen.
+            const y = 0.98 - (i / n) * 0.95,
+                r = Math.sqrt(1 - y * y),
+                a = i * 2.39996,
+                x = Math.cos(a) * r,
+                z = Math.sin(a) * r;
+            if (z > 0.72) continue;
+            b.kjegle(
+                grov ? 0.045 : 0.024,
+                0.13,
+                4,
+                i % 3 ? '#4a3428' : '#e8d2a8',
+                x * 0.2,
+                0.17 + y * 0.18,
+                -0.03 + z * 0.26,
+                z * 1.3 - 0.35 * (1 - Math.abs(z)),
+                0,
+                -x * 1.3
+            );
+        }
+        for (const s of [-1, 1]) {
+            del(BEIN, [s * 0.09, 0.09, 0.09], () =>
+                b.kule(0.035, f, s * 0.1, 0.035, 0.1, 0, 0, 0, [1, 1, 1.4], 1)
+            );
+            del(BEIN2, [s * 0.1, 0.09, -0.12], () =>
+                b.kule(0.038, f, s * 0.11, 0.035, -0.12, 0, 0, 0, [1, 1, 1.4], 1)
+            );
+        }
+        del(HODE, [0, 0.16, 0.13], () => {
+            b.kule(0.095, f, 0, 0.14, 0.2, 0, 0, 0, [1, 0.95, 1.1], 2);
+            b.legg(new T.ConeGeometry(0.055, 0.14, 8), f, 0, 0.125, 0.31, Math.PI / 2, 0, 0);
+            b.kule(0.026, '#2a1a1c', 0, 0.128, 0.385, 0, 0, 0, 1, 1);
+            oyne(b, 0.066, 0.17, 0.265, 0.02);
+            for (const s of [-1, 1])
+                b.kule(0.03, '#b88a68', s * 0.08, 0.215, 0.17, 0, 0, 0, [1, 1, 0.5], 1);
+        });
+    });
+
 const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
     hjort: () => hjortedyr(true),
     hind: () => hjortedyr(false),
@@ -1147,6 +1296,9 @@ const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
     krabbe,
     fisk,
     rev,
+    frosk,
+    ekorn,
+    pinnsvin,
     stormfugl,
     hval,
 };

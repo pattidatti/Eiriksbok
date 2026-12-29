@@ -1,0 +1,31 @@
+// Alle scenene hendelseslederen kan velge mellom. Hva som skjer i dem, står i hendelser/.
+import type { Kort } from './regissor';
+
+// prettier-ignore
+export const KORT: Kort[] = [
+    // Rolige: bare vakkert å se på.
+    { id: 'flokken',    stemning: 'rolig',     tid: 'alltid',   vekt: 1,   hvile: 420 },
+    { id: 'staerene',   stemning: 'rolig',     tid: 'skumring', vekt: 2,   hvile: 700 },
+    { id: 'hjortekamp', stemning: 'rolig',     tid: 'alltid',   vekt: 1,   hvile: 600 },
+    // Lokkende: noe å undersøke.
+    { id: 'treet',      stemning: 'lokkende',  tid: 'alltid',   vekt: 1,   hvile: 600 },
+    { id: 'baalet',     stemning: 'lokkende',  tid: 'alltid',   vekt: 1.1, hvile: 500 },
+    { id: 'kraakene',   stemning: 'lokkende',  tid: 'dag',      vekt: 1.1, hvile: 500 },
+    { id: 'ungen',      stemning: 'lokkende',  tid: 'alltid',   vekt: 0.6, hvile: 1200, utetid: 200, monstre: true },
+    { id: 'tyvene',     stemning: 'lokkende',  tid: 'alltid',   vekt: 1.1, hvile: 600, utetid: 260, monstre: true },
+    { id: 'sporene',    stemning: 'lokkende',  tid: 'alltid',   vekt: 1,   hvile: 700, utetid: 300, monstre: true },
+    { id: 'lyktetog',   stemning: 'lokkende',  tid: 'natt',     vekt: 1.5, hvile: 700 },
+    // Skumle: du blir redd før du vet hvorfor.
+    { id: 'raset',      stemning: 'skummel',   tid: 'alltid',   vekt: 0.9, hvile: 700, utetid: 420, monstre: true },
+    { id: 'folgeren',   stemning: 'skummel',   tid: 'natt',     vekt: 1.7, hvile: 420, utetid: 200, monstre: true },
+    { id: 'gjenganger', stemning: 'skummel',   tid: 'natt',     vekt: 1.2, hvile: 800 },
+    // Kamp: noen trenger deg, eller vil deg vondt.
+    { id: 'jakten',     stemning: 'kamp',      tid: 'alltid',   vekt: 1.1, hvile: 500, utetid: 240, monstre: true },
+    { id: 'overfallet', stemning: 'kamp',      tid: 'alltid',   vekt: 1.2, hvile: 600, utetid: 300, monstre: true, vei: 'ved' },
+    { id: 'sauetroll',  stemning: 'kamp',      tid: 'alltid',   vekt: 1,   hvile: 700, utetid: 500, monstre: true },
+    { id: 'krigen',     stemning: 'kamp',      tid: 'alltid',   vekt: 0.9, hvile: 600, utetid: 420, monstre: true, vei: 'borte' },
+    // Belønning: flaks, og folk som er snille.
+    { id: 'skattetusse', stemning: 'belonning', tid: 'alltid',  vekt: 1.1, hvile: 500, utetid: 150, monstre: true },
+    { id: 'kramkaren',  stemning: 'belonning', tid: 'alltid',   vekt: 1,   hvile: 700 },
+    { id: 'vandreren',  stemning: 'belonning', tid: 'dag',      vekt: 1,   hvile: 700 },
+];

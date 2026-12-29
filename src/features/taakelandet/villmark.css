@@ -1,0 +1,28 @@
+/* Det folk og monstre sier ute i verden: ei lita boble over hodet. */
+.taake-tall.tale {
+    max-width: 17em;
+    padding: 0.42em 0.8em 0.46em;
+    border-radius: 1.05em;
+    background: #fff8ea;
+    color: #2a1840;
+    font-size: 1.08em;
+    font-weight: 700;
+    line-height: 1.22;
+    text-align: center;
+    text-shadow: none;
+    white-space: normal;
+    text-wrap: balance;
+    width: max-content;
+    box-shadow: 0 3px 0 #2a184033;
+}
+.taake-tall.tale::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.42em;
+    width: 0.9em;
+    height: 0.9em;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 0.18em;
+}

@@ -7,7 +7,7 @@ import { bland, jevn, klem } from '../regler/tall';
 import { felles, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
 import { Myk } from './myk';
-import { synes } from './syn';
+import { syn, synes } from './syn';
 
 const base = new T.Matrix4(),
     lok = new T.Matrix4(),
@@ -48,6 +48,14 @@ export const FALL: Record<Dyr, { land: number; los: number; ut: number }> = {
     edderkopp: { land: 0.38, los: 0.78, ut: 1.1 },
     troll: { land: 0.72, los: 1.25, ut: 1.6 },
     kjempe: { land: 1.5, los: 2.35, ut: 2.8 },
+};
+/** Hvor mye større de tegnes enn de er bygd. En ulv skal nå deg til brystet, og et troll skal rage over deg. */
+export const STORRELSE: Record<Dyr, number> = {
+    ulv: 1.42,
+    tusse: 1.12,
+    edderkopp: 1.38,
+    troll: 1.52,
+    kjempe: 1,
 };
 /** Så langt ut i slaget (0-1) treffer det. Det samme øyeblikket som reglene bruker. */
 const TREFFER = 0.364;
@@ -167,11 +175,14 @@ export class Flokk {
         if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
         for (const e of [-x, x]) {
             P.set(e, y, z).applyMatrix4(m);
+            // Langt unna i mørket er øynene det eneste du ser. Derfor krymper de ikke som resten.
+            const fjern =
+                1 + klem((Math.hypot(P.x - syn.x, P.z - syn.z) - 9) / 16, 0, 3) * felles.natt.value;
             this.blikk.legg(
                 P.x,
                 P.y,
                 P.z,
-                r * s * (1 + varsel * 0.7),
+                r * s * (1 + varsel * 0.7) * fjern,
                 F2.copy(farge).lerp(VARSEL, varsel),
                 styrke
             );
@@ -297,6 +308,7 @@ export class Flokk {
         const sliten = m.sliten,
             s =
                 v.vis *
+                STORRELSE[k.dyr] *
                 (k.stor ?? 1 + (k.styrke - 1) * 0.12) *
                 (dod
                     ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
@@ -769,9 +781,9 @@ const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle']
     F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
 export const HOYDE: Record<Dyr, number> = {
-    ulv: 2.1,
-    tusse: 2.35,
-    edderkopp: 2.05,
-    troll: 4.2,
+    ulv: 2.8,
+    tusse: 2.6,
+    edderkopp: 2.7,
+    troll: 6.1,
     kjempe: 6.6,
 };
