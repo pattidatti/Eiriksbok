@@ -200,18 +200,13 @@ const BARK = '#7a5a45',
     EIK: Farger = ['#2f6a35', '#6fae40', '#cfe06a'],
     ASK: Farger = ['#2c6b45', '#5da64c', '#b4d868'],
     BJ: Farger = ['#5b8f3a', '#a5cb55', '#eaf08f'];
+/** Røttene bøyer av fra stammen, blir smalere utover og går ned i jorda, også der det skråner. */
 const rotter = (b: Bygg, r: number, n: number, f: string) => {
     for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283 + tilf();
-        grein(
-            b,
-            [Math.cos(a) * r * 2.1, -0.12, Math.sin(a) * r * 2.1],
-            [Math.cos(a) * r * 0.5, r * 2.6, Math.sin(a) * r * 0.5],
-            r * 0.34,
-            r * 0.42,
-            4,
-            f
-        );
+        const a = (i / n) * 6.283 + tilf(),
+            ut = (d: number, y: number): P3 => [Math.cos(a) * r * d, y, Math.sin(a) * r * d];
+        grein(b, ut(1.32, r * 0.42), ut(0.42, r * 2.5), r * 0.36, r * 0.36, 4, f);
+        grein(b, ut(3, -0.3), ut(1.22, r * 0.56), r * 0.12, r * 0.36, 3, f);
     }
 };
 /** Tre utgaver av løvtreet: rund eik, høy ask og bred gammel eik. */
