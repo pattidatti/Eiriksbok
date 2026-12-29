@@ -15,6 +15,7 @@ import {
 import { tjernVed } from './former';
 import type { Ferdighet, Tingen } from './ting';
 import { bland, jevn, klem, lagTilfeldig, rutetall, stoy } from './tall';
+import { funnRundt } from './funn';
 
 export const RUTE = 64;
 export type Vekst =
@@ -93,8 +94,13 @@ export const KRONE: Partial<Record<Vekst, number>> = {
     blokk: 1.7,
     velt: 9,
 };
-/** Steder med en fast kjempe: den første store eika en ny elev ser når den lander på enga. */
-const FASTE: [number, number, number][] = [[-198, 178, 1.05]];
+/** x, z og størrelse. */
+type Kjempe = [number, number, number];
+/** De to første store trærne: ett du ser fra stupet, og ett like ved enga der du lander. */
+const FASTE: Kjempe[] = [
+    [-95, 75, 1.34],
+    [-198, 178, 1.05],
+];
 /** Gamle, vindbøyde furuer på kanten av stupet. De rammer inn det aller første bildet av landet. */
 const FASTTRE: [Vekst, number, number, number][] = [['furu', 11, 312, 1.2]];
 /** Veien gjennom lufta fra stupet til enga. Der skal ingen fly inn i et tre. */
@@ -165,7 +171,10 @@ const tetthetI = (v: Float32Array, x: number, z: number, h: number) => {
     if (v[0] > 0.01) {
         // Små lunder ute på jordene, så ingen steder er en tom slette.
         const lund = jevn(stoy(x / 57 + 90, z / 57 - 20), 0.3, 0.5);
-        t += v[0] * (0.016 + 0.82 * Math.max(jevn(f, 0.06, 0.3), 0.8 * lund));
+        t +=
+            v[0] *
+            (0.016 + 0.9 * Math.max(jevn(f, -0.04, 0.17), 0.75 * lund)) *
+            (1 - 0.97 * lysning(x, z));
     }
     if (v[1] > 0.01) t += v[1] * (0.3 + 0.64 * jevn(f, -0.85, -0.2)) * (1 - 0.98 * lysning(x, z));
     if (v[2] > 0.01) t += v[2] * (0.008 + 0.5 * jevn(f, 0.26, 0.6));
@@ -175,7 +184,7 @@ const tetthetI = (v: Float32Array, x: number, z: number, h: number) => {
     return t;
 };
 export const tetthet = (x: number, z: number, h: number) =>
-    tetthetI(landIPunkt(x, z, w), x, z, h) * apent(x, z);
+    tetthetI(landIPunkt(x, z, w), x, z, h) * apent(x, z) * rundtLandemerket(x, z);
 
 /** Hva slags trær som står her. Bjørkelunder, granholt og eikeskog hver for seg, ikke alt i én røre. */
 const treslag = (x: number, z: number, h: number, lys: number, v: number): Vekst => {
@@ -205,20 +214,60 @@ const ledig = (x: number, z: number, h: number, kant: number, bratt: number) => 
     if (e.d < e.bred + 1 + kant || tjernVed(x, z, tj).d < 0.5 + kant) return false;
     return bratthet(x, z) < bratt;
 };
+/** Så langt er det mellom landemerkene: et tre dobbelt så høyt som skogen, synlig langt av gårde. */
+const LANDRUTE = 6 * RUTE,
+    merkene = new Map<number, Kjempe[]>(),
+    lw = new Float32Array(6);
+const lagLandemerke = (i: number, j: number): Kjempe[] => {
+    const faste = FASTE.filter(
+        (f) => Math.floor(f[0] / LANDRUTE) === i && Math.floor(f[1] / LANDRUTE) === j
+    );
+    if (faste.length) return faste;
+    for (let k = 0; k < 9; k++) {
+        const x = (i + 0.15 + 0.7 * rutetall(i, j, 61 + k)) * LANDRUTE,
+            z = (j + 0.15 + 0.7 * rutetall(i, j, 81 + k)) * LANDRUTE;
+        landIPunkt(x, z, lw);
+        if (lw[0] + lw[1] + lw[4] + lw[5] < 0.6 || Math.hypot(x, z) < 170 || apent(x, z) < 0.98)
+            continue;
+        if (Math.hypot(x - ENGA.x, z - ENGA.z) < 120) continue;
+        const h = hoyde(x, z);
+        if (h < 3 || !ledig(x, z, h, 12, 0.3)) continue;
+        if (funnRundt(x, z, 34).length) continue;
+        return [[x, z, 1.2 + rutetall(i, j, 60) * 0.22]];
+    }
+    return [];
+};
+const landemerker = (x: number, z: number) => {
+    const i = Math.floor(x / LANDRUTE),
+        j = Math.floor(z / LANDRUTE),
+        k = (i + 512) * 1024 + j + 512;
+    let m = merkene.get(k);
+    if (!m) merkene.set(k, (m = lagLandemerke(i, j)));
+    return m;
+};
+/** Et landemerke står i sin egen lysning, så du ser hele treet når du kommer fram. */
+const rundtLandemerket = (x: number, z: number) => {
+    let t = 1;
+    for (const m of landemerker(x, z))
+        t = Math.min(t, jevn(Math.hypot(x - m[0], z - m[1]), 17, 29));
+    return t;
+};
 /** Kjempen i ei rute, hvis det er noen: x, z og størrelse. Naboene spør også, for krona rekker over kanten. */
-const kjempeI = (i: number, j: number): [number, number, number] | null => {
-    for (const f of FASTE)
+export const kjempeI = (i: number, j: number): Kjempe | null => {
+    const midt = landemerker((i + 0.5) * RUTE, (j + 0.5) * RUTE);
+    for (const f of midt)
         if (Math.floor(f[0] / RUTE) === i && Math.floor(f[1] / RUTE) === j) return f;
     const v = rutetall(i, j, 41);
-    if (v > 0.4) return null;
+    if (v > 0.25) return null;
     const x = (i + 0.2 + 0.6 * rutetall(i, j, 42)) * RUTE,
         z = (j + 0.2 + 0.6 * rutetall(i, j, 43)) * RUTE;
     landIPunkt(x, z, w);
-    if (v > w[0] * 0.085 + w[1] * 0.4 + w[4] * 0.17 + w[5] * 0.28) return null;
+    if (v > w[0] * 0.03 + w[1] * 0.25 + w[4] * 0.12 + w[5] * 0.2) return null;
     if (Math.hypot(x, z) < 135 || apent(x, z) < 0.98 || lysning(x, z) > 0) return null;
     if (Math.hypot(x - ENGA.x, z - ENGA.z) < 78) return null;
+    if (midt.some((m) => Math.hypot(m[0] - x, m[1] - z) < 75)) return null;
     const h = hoyde(x, z);
-    return h > 3 && ledig(x, z, h, 9, 0.36) ? [x, z, 0.86 + rutetall(i, j, 44) * 0.3] : null;
+    return h > 3 && ledig(x, z, h, 9, 0.36) ? [x, z, 0.8 + rutetall(i, j, 44) * 0.24] : null;
 };
 
 export const lagRute = (i: number, j: number): Ting[] => {
@@ -250,7 +299,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
                 u = r();
             landIPunkt(x, z, w);
             if (w[0] + w[1] + w[2] + w[3] + w[4] + w[5] < 0.4) continue;
-            const ap = apent(x, z),
+            const ap = apent(x, z) * rundtLandemerket(x, z),
                 // Uten høyden først. Da slipper vi å regne den ut der det uansett ikke står noe.
                 f = tetthetI(w, x, z, 0) * ap;
             if (valg >= f) continue;
@@ -290,7 +339,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
                 v = r();
             landIPunkt(x, z, w);
             if (w[0] + w[1] + w[2] + w[3] + w[4] + w[5] < 0.4) continue;
-            const ap = apent(x, z),
+            const ap = apent(x, z) * rundtLandemerket(x, z),
                 f = tetthetI(w, x, z, 90) * ap,
                 kant = jevn(f, 0.03, 0.2) * (1 - jevn(f, 0.42, 0.74)),
                 inne = jevn(f, 0.45, 0.8),
@@ -330,7 +379,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
                     z,
                     h,
                     slag === 'velt' ? 7 : slag === 'blokk' ? stor * 1.8 : 1,
-                    slag === 'blokk' ? 1 : 0.6
+                    slag === 'blokk' ? 1 : slag === 'velt' ? 0.32 : 0.6
                 )
             )
                 continue;

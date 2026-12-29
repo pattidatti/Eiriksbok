@@ -472,8 +472,9 @@ const kjerne = (b: Bygg, slag: Lauvtre) => {
     const { d, f } = KRONER[slag];
     for (const [x, y, z, s] of d)
         b.mal(
-            new T.IcosahedronGeometry(s * 0.66, 1),
-            (_, __, ___, n) => toner(f[0], f[1], n * 0.35 - 0.1),
+            // Liten nok til at bladene skjuler den fra alle kanter.
+            new T.IcosahedronGeometry(s * 0.54, 1),
+            (_, __, ___, n) => toner(f[0], f[1], n * 0.45 + 0.12),
             x,
             y,
             z,
