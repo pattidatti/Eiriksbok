@@ -142,6 +142,9 @@ import { vinket } from './maalene';
 import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
+import { Navnelapper, navngi } from './scene/navnelapper';
+import { overSkiltet } from './scene/skilt';
+import { bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 
@@ -226,6 +229,8 @@ export class Spill {
     /** Alt du kan stå på eller støte borti utenom bakken: gulv, trapper, tak, heller og tårn. */
     readonly hoyder = new Hoyder();
     readonly tall: Tallene;
+    /** Navnene over hodet på folk og over stedene i byen. */
+    readonly lapper: Navnelapper;
     readonly tavle = new Tavle();
     readonly ute = new T.Group();
     readonly jeg: Figur;
@@ -334,6 +339,18 @@ export class Spill {
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
         this.haugM = new Mange(this.scene, sekkmodell(), 40, stoff());
+        this.lapper = new Navnelapper(overlegg, this.hoyder);
+        this.folk.vist = (f) => this.lapper.figur(f);
+        // Navnene på stedene i byen. Når du står ved døra, holder det med den som jobber der.
+        for (const q of this.by.skilt)
+            this.lapper.fast({
+                id: `sted:${q.id}`,
+                navn: bysted(q.id)!.navn,
+                slag: 'sted',
+                langt: 58,
+                naer: 5,
+                ...overSkiltet(q),
+            });
         this.tall = new Tallene(overlegg);
         this.stoffer = this.uteStoffer = new Stoffer((x, z) => this.gress(x, z));
         this.fiender = new Fiender(this);
@@ -381,6 +398,7 @@ export class Spill {
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
                 s = this.by.soner[2 + (i % 9)];
+            navngi(f, enSom(f.hode, i * 7 + 2));
             f.x = s.x + this.rnd() * 6 - 3;
             f.z = s.z + this.rnd() * 6 - 3;
             if (Math.hypot(f.x - sp.x, f.z - sp.z) < 9) f.z -= 14;
@@ -3100,7 +3118,17 @@ export class Spill {
         if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);
-        this.nett?.andre.tegn(this.folk, this.kamera.c, this.bredde, this.hoyden);
+        this.nett?.andre.tegn(this.folk);
+        // Mens du velger klær eller flyr inn over landet, er det ingen navn.
+        this.lapper.tegn(
+            dt,
+            this.kamera.c,
+            j,
+            this.bredde,
+            this.hoyden,
+            !!this.tavle.s.flyr,
+            !this.hule
+        );
         this.folk.ferdig();
         this.flokk.tom();
         for (const k of this.fiender.liste)
@@ -3128,7 +3156,7 @@ export class Spill {
             this.kamera.c,
             j
         );
-        this.tall.oppdater(dt, this.kamera.c, this.bredde, this.hoyden);
+        this.tall.oppdater(dt, this.kamera.c, this.bredde, this.hoyden, this.lapper.brukt);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
         Sil.alleVelg();
@@ -3168,6 +3196,7 @@ export class Spill {
         this.flokk.dispose();
         this.effekter.dispose();
         this.tall.dispose();
+        this.lapper.dispose();
         this.himmel.dispose();
         this.vaer.dispose();
         this.grafikk.dispose();

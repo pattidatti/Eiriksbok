@@ -1,11 +1,13 @@
 // Folk og høner i landsbyen du er i. Bare pynt, og de samme for alle som går forbi.
 
 import * as T from 'three';
+import { YRKE, enSom, stedstall } from '../regler/byfolk';
 import { gulv } from '../regler/kart';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles } from './bygg';
 import { enkel, flytt, hone, type Dyr } from './byliv';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
+import { navngi } from './navnelapper';
 import type { Landsbyjobb } from './steder';
 
 type Landsbyboer = Landsbyjobb & {
@@ -31,6 +33,7 @@ export class Landsbyliv {
             r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
         this.folk = jobber.map((j) => {
             const f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
+            navngi(f, enSom(f.hode, stedstall(j.x, j.z), j.rolle && YRKE[j.rolle]));
             f.x = j.x;
             f.z = j.z;
             f.y = gulv(j.x, j.z);
@@ -57,6 +60,7 @@ export class Landsbyliv {
                 const f = nyFigur(tilfeldigUtseende(r));
                 f.stor = 0.68 + i * 0.06;
                 f.hode = i ? 'fletter' : 'krolle';
+                navngi(f, enSom(f.hode, stedstall(midt[0].x, midt[0].z) + i * 3));
                 // Krakkene står tre meter fra bålet og ser mot det.
                 const x = midt[0].x + Math.sin(midt[0].r) * 3,
                     z = midt[0].z + Math.cos(midt[0].r) * 3;

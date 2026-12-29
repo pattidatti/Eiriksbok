@@ -4,9 +4,19 @@
 import * as T from 'three';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles, kvalitet, ny, stoff } from './bygg';
+import { NAVNLANGT, hvemStaar } from '../regler/byfolk';
 import type { By } from './by';
 import { hentFolk } from '../hilsener';
-import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
+import {
+    drei,
+    nyFigur,
+    nyRolle,
+    tilfeldigUtseende,
+    type Figur,
+    type Folk,
+    type Utseende,
+} from './figur';
+import { navngi } from './navnelapper';
 import { GROV, ball, dreid, slange, stang } from './former';
 
 type Jeg = { x: number; y: number; z: number; fart: number };
@@ -202,6 +212,15 @@ export const flytt = (d: Dyr, dt: number, fart: number) => {
     return true;
 };
 
+/** Signe syr klærne hun går i. */
+const SIGNE: Utseende = {
+    kjole: '#8a5bd0',
+    bukse: '#5a3f7c',
+    hud: '#ecb98f',
+    haar: '#d6752f',
+    hode: 'fletter',
+};
+
 export class Byliv {
     private folk: Arbeider[] = [];
     private unger: Figur[] = [];
@@ -240,7 +259,11 @@ export class Byliv {
             vinge: new Mange(til, vinge(), 36, this.mat, false),
         };
         for (const a of by.arbeid) {
-            const f = a.rolle ? nyRolle(a.rolle) : nyFigur(tilfeldigUtseende(r));
+            const f = a.rolle
+                    ? nyRolle(a.rolle)
+                    : nyFigur(a.hvem === 'klesbod' ? SIGNE : tilfeldigUtseende(r)),
+                hvem = hvemStaar(a.hvem ?? a.rolle ?? '');
+            if (hvem) navngi(f, hvem);
             f.x = a.x;
             f.z = a.z;
             f.y = H + (a.y ?? 0);
@@ -259,6 +282,7 @@ export class Byliv {
             const f = nyFigur(tilfeldigUtseende(r));
             f.stor = 0.66 + i * 0.05;
             f.hode = (['fletter', 'krolle', 'kort'] as const)[i];
+            navngi(f, { navn: ['Kaia', 'Yusuf', 'Aksel'][i], langt: NAVNLANGT.vanlig });
             f.x = Math.sin(i * 2) * 5;
             f.z = Math.cos(i * 2) * 5;
             f.y = H;
