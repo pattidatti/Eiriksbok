@@ -95,7 +95,7 @@ export class Smaatt {
                 blending: T.AdditiveBlending,
                 side: T.DoubleSide,
             });
-        this.vind = new Mange(s.ute, g, 90, m, false);
+        this.vind = new Mange(s.ute, g, 170, m, false);
     }
     private gjort(f: Smaa) {
         return !!this.s.sp.gjort[`s:${f.id}`];
