@@ -321,7 +321,7 @@ export class Terreng {
     private readonly skogFra: number;
 
     constructor(til: T.Object3D, hoy = true) {
-        this.finhet = hoy ? 0.72 : 0.5;
+        this.finhet = hoy ? 0.66 : 0.42;
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
         this.elv = this.lagElv();
