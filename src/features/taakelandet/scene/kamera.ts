@@ -108,7 +108,21 @@ export class Kamera {
         const c = this.c,
             n = this.naa;
         c.position.set(this.mal.x + ux * n, this.mal.y + uy * n, this.mal.z + uz * n);
-        if (!hule) c.position.y = Math.max(c.position.y, bakke(c.position.x, c.position.z) + 0.45);
+        if (!hule) {
+            // I bratte stup må også bakken rundt linsa være under, ellers ser du inn i fjellet.
+            const { x, z } = c.position,
+                y = bakke(x, z);
+            c.position.y = Math.max(
+                c.position.y,
+                y + 0.45,
+                Math.max(
+                    bakke(x + 0.7, z),
+                    bakke(x - 0.7, z),
+                    bakke(x, z + 0.7),
+                    bakke(x, z - 0.7)
+                ) + 0.12
+            );
+        }
         c.lookAt(this.mal.x, this.mal.y + 0.35, this.mal.z);
         if (this.rist > 0.002) {
             const t = na * 43;

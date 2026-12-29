@@ -399,6 +399,9 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float kast = .35 + .5 * smoothstep(-.2, 1.5, bolge) + .16 * sin(tidU * 5. + rot.x * 1.7 + rot.z * 2.3);
  float ut = length(rot.xz - cameraPosition.xz);
  transformed *= smoothstep(GRESSUT, GRESSUT * .62, ut);
+ #ifdef GRESSINN
+ transformed *= smoothstep(GRESSINN * .62, GRESSINN * 1.25, ut);
+ #endif
  float hoyG = max(0., transformed.y);
  vec3 dytt = rot - jegU; float dd = length(dytt.xz);
  float vik = smoothstep(1.35, .25, dd) * step(abs(dytt.y), 1.6);
@@ -461,9 +464,12 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
     m.customProgramCacheKey = () => 'taake-' + slag;
     return m;
 }
-/** Hvor langt unna gress og småvekster er krympet helt bort. */
-export const rekkevidde = (m: T.Material, meter: number) => {
-    (m as unknown as { defines: Record<string, string> }).defines = { GRESSUT: `${meter}.` };
+/** Hvor langt unna gress og småvekster er krympet helt bort. Med `fra` vokser de først fram der. */
+export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
+    (m as unknown as { defines: Record<string, string> }).defines = {
+        GRESSUT: `${meter}.`,
+        ...(fra ? { GRESSINN: `${fra}.` } : {}),
+    };
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */
