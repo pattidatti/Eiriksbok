@@ -136,7 +136,8 @@ import { Flokk } from './scene/monstre';
 import { Sil, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
-import { urolig, verdien } from './brukspill';
+import { urolig } from './brukspill';
+import { verdien } from './regler/neste';
 import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
 import { BAKLENGS, Front } from './front';
@@ -1246,8 +1247,7 @@ export class Spill {
             // Rett etter en rull sitter slaget ekstra godt.
             ekstra = this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 2 : 1,
             hendt: Treff[] = [];
-        if (rundt)
-            this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4, this.sp.utstyr.vaapen);
+        if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4, this.sp.utstyr.vaapen);
         let n = 0,
             tyngst = 0;
         for (const k of this.fiender.liste) {

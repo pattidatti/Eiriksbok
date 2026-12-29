@@ -140,6 +140,11 @@ const tegnAlle = async () => {
 
     // Utstyret er laget av det samme som på figuren, med metall som speiler og glør som lyser.
     const stas = new Stas(s, true);
+    // Metallet trenger sitt eget program. Det lages mens spillet går videre.
+    stas.tom();
+    stas.legg('vaapen1', new T.Matrix4());
+    stas.ferdig();
+    await g.compileAsync(s, k);
     for (const n of [1, 2, 3, 4, 5]) {
         for (const slag of [
             'vaapen',

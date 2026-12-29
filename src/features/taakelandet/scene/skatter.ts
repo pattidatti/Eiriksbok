@@ -474,6 +474,16 @@ export class Skattene {
         taAv(this.s.sp, spor);
         this.kledd();
     }
+    /** Hjelmen fra smia kan gjemmes, så håret synes. Den stopper like mye. */
+    get hjelmGjemt() {
+        return !!lesPaa(this.s.sp.paa).bar;
+    }
+    gjemHjelm() {
+        const { sp } = this.s,
+            p = lesPaa(sp.paa);
+        sp.paa = pakkPaa({ ...p, bar: p.bar ? 0 : 1 });
+        this.kledd();
+    }
     /** Eleven har sett på tingen i boka, så den er ikke ny lenger. */
     sett(id: string) {
         merkSett(this.s.sp, id);
