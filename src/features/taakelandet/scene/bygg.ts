@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, kobleStruktur, rikereBiter } from './grafikkbiter';
-import { Sil, synes } from './syn';
+import { Sil, syn, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 
 export type Farge = string | ((x: number, y: number, z: number) => string);
@@ -699,7 +699,9 @@ export const egneFarger = (m: T.InstancedMesh) => {
     }
     return m.instanceColor!.array as Float32Array;
 };
-const HVITT = new T.Color(1, 1, 1);
+const HVITT = new T.Color(1, 1, 1),
+    /** Skyggene uten lag rekker 46 meter til hver side av deg. */
+    SKYGGEVIDDE = 75;
 /** Mange like ting i ett tegnekall. Plassene settes på nytt hver gang noe endrer seg. */
 export class Mange {
     readonly m: T.InstancedMesh;
@@ -708,6 +710,9 @@ export class Mange {
     /** Radien rundt tingen, når den legges ut på nytt i hvert bilde og bare skal med hvis den synes. */
     private radius = 0;
     private luft = 0;
+    /** Skal den kaste skygge, og er noen av tingene så nær at skyggen kommer med i bildet? */
+    private skygge: boolean;
+    private naer = false;
     constructor(
         til: T.Object3D,
         geo: T.BufferGeometry,
@@ -716,6 +721,7 @@ export class Mange {
         skygge = true
     ) {
         this.maks = maks;
+        this.skygge = skygge;
         this.m = hvitfarge(new T.InstancedMesh(geo, mat, maks));
         this.m.instanceMatrix.setUsage(T.DynamicDrawUsage);
         this.m.castShadow = skygge;
@@ -742,6 +748,7 @@ export class Mange {
     /** Begynn et nytt bilde. */
     tom() {
         this.m.count = 0;
+        this.naer = false;
     }
     legg(x: number, y: number, z: number, r = 0, s: Skala = 1, rx = 0, rz = 0, farge?: T.Color) {
         if (this.m.count >= this.maks) return;
@@ -749,6 +756,7 @@ export class Mange {
         else S.setScalar(s);
         if (this.radius && !synes(x, y, z, this.radius * Math.max(S.x, S.y, S.z), this.luft))
             return;
+        this.naer ||= (x - syn.x) ** 2 + (z - syn.z) ** 2 < SKYGGEVIDDE ** 2;
         this.m.setMatrixAt(
             this.m.count,
             M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
@@ -776,6 +784,8 @@ export class Mange {
     }
     ferdig() {
         this.m.visible = this.m.count > 0;
+        // Uten lagene fra Høy er det bare skygge nær deg. En ulv langt borte trenger ikke tegnes to ganger.
+        if (this.radius) this.m.castShadow = this.skygge && (this.naer || kvalitet.niva > 1);
         if (!this.m.count) return this.sil?.husk();
         this.m.instanceMatrix.clearUpdateRanges();
         this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);

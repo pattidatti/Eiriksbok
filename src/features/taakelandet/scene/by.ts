@@ -6,7 +6,7 @@ import { HULER } from '../regler/huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
-import { felles, stoff } from './bygg';
+import { felles, kvalitet, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
 import { erHage, lagGater } from './gater';
@@ -18,7 +18,7 @@ import type { Rolle } from './roller';
 import * as mod from './modeller';
 import { Myk } from './myk';
 import { lagSkilt, type Skiltplass, type Veiviser } from './skilt';
-import { syn } from './syn';
+import { syn, synes } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -134,6 +134,8 @@ export class By {
     private ting: T.Object3D[] = [];
     private til: T.Object3D;
     private klynge: Klynge;
+    /** Det som står på ett fast sted i landet, og kula rundt det. */
+    private faste: [T.Mesh, T.Sphere][] = [];
     private kroner: (T.InstancedMesh | null)[] = [];
     private toy = new Toystoff();
     private toystoff = blafrestoff();
@@ -948,6 +950,8 @@ export class By {
         const { g: skiltform, uten } = lagSkilt(this.skilt, this.veiviser),
             skiltene = this.settMesh(skiltform, 0, 0, 0);
         skiltene.receiveShadow = false;
+        // På Enkel er skyggen av et skilt bare et par ruter stor.
+        skiltene.castShadow = kvalitet.hoy;
         // Bare stolper og plater kaster skygge. Bildene ligger inntil platen, så skyggen blir den samme.
         skiltene.onBeforeShadow = () => skiltform.setDrawRange(0, uten);
         skiltene.onAfterShadow = () => skiltform.setDrawRange(0, Infinity);
@@ -1021,6 +1025,9 @@ export class By {
             naer = d0 < 150;
         // Fra Utkikken er vimplene mindre enn en piksel.
         this.vimpler.visible = d0 < 270;
+        // Et veiskilt flere kilometer unna er mindre enn en piksel.
+        for (const [m, { center: c, radius }] of this.faste)
+            m.visible = synes(c.x, c.y, c.z, radius, 14);
         this.dott.m.visible = this.klokke.visible = this.skiltene.visible = naer;
         this.klynge.velg(kam);
         if (!naer) return;
@@ -1078,6 +1085,9 @@ export class By {
         m.castShadow = m.receiveShadow = true;
         this.til.add(m);
         this.ting.push(m);
+        g.computeBoundingSphere();
+        m.updateMatrixWorld();
+        this.faste.push([m, g.boundingSphere!.clone().applyMatrix4(m.matrixWorld)]);
         return m;
     }
     /** Et veiskilt og en lykt der veiene møtes. Resten bygger folk selv. */

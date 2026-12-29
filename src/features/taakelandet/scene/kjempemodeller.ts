@@ -5,6 +5,7 @@ import * as T from 'three';
 import type { Kjempeslag } from '../regler/kjemper';
 import { lagTilfeldig } from '../regler/tall';
 import { GLO, fro } from './bygg';
+import { forenkle } from './forenkle';
 import { fg, myk, slange, stang, steinen, toner, type MykBygg, type P3 } from './funnmodeller';
 import { gele, nyeDeler, skinngeo, stiv, type Klump } from './gele';
 
@@ -822,4 +823,13 @@ export const KJEMPEMODELL: Record<Kjempeslag, Kjempemodell> = {
     rise: { geo: rise, hvile: hvile(RISE) },
     hjort: { geo: hjort, hvile: HJORT },
     orm: { geo: orm, hvile: ORM },
+};
+
+/** 0 er den fine, 1 den grove, og 2 er den du ser på flere hundre meters hold. */
+export type Kjempeutgave = 0 | 1 | 2;
+/** Så mange trekanter er nok når hele kjempen er like høy som en tommel på skjermen. */
+const FJERN = 1800;
+export const kjempeform = (slag: Kjempeslag, utgave: Kjempeutgave) => {
+    const g = KJEMPEMODELL[slag].geo(utgave > 0);
+    return utgave < 2 ? g : forenkle(g, FJERN);
 };

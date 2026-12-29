@@ -1108,7 +1108,8 @@ const SKYGGE: Figurdel[] = [
     'vinge',
     'fjern',
 ];
-const LITE_SKYGGE: Figurdel[] = ['kropp', 'hode', 'laar', 'vinge', 'fjern'];
+/** På Enkel har de langt unna ingen skygge. Den er bare et par piksler. */
+const LITE_SKYGGE: Figurdel[] = ['kropp', 'hode', 'laar', 'vinge'];
 
 /** Legger den grove formen etter den fine i samme buffer, så skyggen kan tegne den i stedet. */
 const medSkygge = (fin: T.BufferGeometry, grov: T.BufferGeometry) => {
