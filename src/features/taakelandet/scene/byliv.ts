@@ -233,10 +233,10 @@ export class Byliv {
             });
         this.H = H;
         this.m = {
-            hone: new Mange(til, enkel(hone), 12, this.mat),
-            katt: new Mange(til, enkel(katt), 8, this.mat),
-            hund: new Mange(til, enkel(hund), 1, this.mat),
-            due: new Mange(til, enkel(due), 18, this.mat),
+            hone: new Mange(til, enkel(hone), 12, this.mat).hvert(),
+            katt: new Mange(til, enkel(katt), 8, this.mat).hvert(),
+            hund: new Mange(til, enkel(hund), 1, this.mat).hvert(),
+            due: new Mange(til, enkel(due), 18, this.mat).hvert(),
             vinge: new Mange(til, vinge(), 36, this.mat, false),
         };
         for (const a of by.arbeid) {
@@ -289,7 +289,10 @@ export class Byliv {
         }
         this.bikkje = d(4, H, -4, '#ffffff');
     }
-    steg(dt: number, jeg: Jeg, klokke: number) {
+    /** Embla er ute og tar imot deg. Da står det ingen ved ambolten. */
+    private smedUte = false;
+    steg(dt: number, jeg: Jeg, klokke: number, smedUte = false) {
+        this.smedUte = smedUte;
         this.naer = Math.hypot(jeg.x, jeg.z) < 130;
         if (!this.naer) return;
         if (!this.hentet) {
@@ -410,7 +413,7 @@ export class Byliv {
             syn = kvalitet.hoy ? 60 : 32,
             borte = (p: { x: number; z: number }) => !!o && Math.hypot(p.x - o.x, p.z - o.z) > syn;
         for (const a of this.folk)
-            if (!sent || a.slag === 'sitte' || a.slag === 'smed') folk.tegn(a.f);
+            if (a.slag === 'smed' ? !this.smedUte : !sent || a.slag === 'sitte') folk.tegn(a.f);
         if (!sent) for (const f of this.unger) folk.tegn(f);
         this.honer.forEach((h, i) => {
             if (borte(h)) return;

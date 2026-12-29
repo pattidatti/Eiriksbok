@@ -148,7 +148,9 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                             <span className="block text-under leading-tight font-bold">
                                 {padName(track, i)}
                             </span>
-                            <span className="text-[max(13px,0.8125rem)]">{letterOf(code)}</span>
+                            <span className="text-[max(var(--minst,13px),0.8125rem)]">
+                                {letterOf(code)}
+                            </span>
                         </button>
                     ))}
                 </div>
@@ -175,7 +177,7 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                     ))}
                 </div>
             ) : (
-                <div className="relative mx-auto flex min-h-24 w-full max-w-4xl flex-1 touch-none select-none">
+                <div className="studio-tangenter relative mx-auto flex min-h-24 w-full max-w-4xl flex-1 touch-none select-none">
                     {KEYS.map(([code, letter], i) => {
                         if (BLACK.includes(i % 12)) return null;
                         const pitch = base + i;
@@ -206,7 +208,7 @@ function Keys({ track, keyId }: { track: Track; keyId: string }) {
                                         <span className="text-under leading-5 font-bold">
                                             {pitchName(key, pitch + 1)}
                                         </span>
-                                        <span className="text-[max(13px,0.8125rem)] leading-4 text-himmel">
+                                        <span className="text-[max(var(--minst,13px),0.8125rem)] leading-4 text-himmel">
                                             {black[1]}
                                         </span>
                                     </button>

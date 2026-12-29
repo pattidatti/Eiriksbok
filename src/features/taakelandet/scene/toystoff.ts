@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { felles, stoff } from './bygg';
+import { stilfarge } from './stil';
 
 type P3 = [number, number, number];
 const F = new T.Color(),
@@ -20,7 +21,7 @@ export class Toystoff {
         B.set(...b).sub(A);
         C.set(...c).sub(A);
         B.cross(C).normalize();
-        F.set(farge);
+        F.set(stilfarge(farge));
         for (const [q, s] of [
             [a, sa],
             [b, sb],
@@ -180,7 +181,7 @@ export class Toystoff {
 }
 /** Stoffet til alt tøy. Det blafrer på langs av sin egen flate, mest der det henger løst. */
 export const blafrestoff = () => {
-    const m = stoff({ side: T.DoubleSide }),
+    const m = stoff({ side: T.DoubleSide }, 'fast', 0),
         vanlig = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         vanlig.call(m, s, r);

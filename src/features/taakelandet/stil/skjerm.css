@@ -1,0 +1,1448 @@
+/* Det som er tegnet på lufta mens du spiller. Først slik det er på en vanlig maskin, og til slutt telefonene. */
+
+.taake-hud {
+    text-shadow: var(--skygge);
+}
+.taake-hud button {
+    pointer-events: auto;
+}
+.taake-hud .tegn {
+    filter: drop-shadow(0 0 1.5px #100b11e6) drop-shadow(0 1px 3px #100b1199);
+}
+/* Ett drag med en halvtørr pensel. Endene er like lange, og midten strekkes. */
+.taake-maal .tekst::before,
+.taake-maal .flere button::before,
+.taake-varsler > div::before,
+.taake-niva::before,
+.taake-bruk::before,
+.taake-vink::before,
+.taake-tips::before,
+.taake-folge > button::before,
+.taake-lapp q::before,
+.taake-rop button::before {
+    content: '';
+    position: absolute;
+    inset: -0.3em -0.9em;
+    z-index: -1;
+    border: solid #0000;
+    border-width: 0 3em;
+    border-image: var(--vask) 0 28% fill / 0 3em;
+    pointer-events: none;
+}
+/* Noe som er borte til det betyr noe. */
+.taake-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-0.4em);
+    transition:
+        grid-template-rows 0.45s,
+        opacity 0.5s,
+        transform 0.45s,
+        visibility 0.5s;
+    visibility: hidden;
+}
+.taake-fold.framme {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition-duration: 0.22s;
+}
+.taake-fold > div {
+    min-height: 0;
+}
+
+/* ---------- oppe til venstre ---------- */
+.taake-topp {
+    position: absolute;
+    left: var(--v);
+    top: var(--t);
+    display: grid;
+    justify-items: start;
+}
+.taake-liv > div {
+    display: flex;
+    align-items: center;
+    height: 2.15em;
+}
+.taake-liv:not(.framme) > div,
+.taake-skilt:not(.framme) > div {
+    height: 0;
+    overflow: hidden;
+}
+.taake .taake-liv .tegn {
+    width: 2.1em;
+    height: 2.1em;
+}
+.taake .tegn .fyll {
+    fill: #a8392c;
+}
+.taake-liv.lavt .tegn {
+    animation: taake-hjerteslag 0.85s infinite;
+}
+.taake-liv canvas {
+    width: 12.5em;
+    height: 1.45em;
+    margin: 0 0.1em 0 0.2em;
+}
+.taake-liv b {
+    font-size: 1.3em;
+    font-weight: 900;
+    line-height: 1;
+}
+.taake-skilt > div {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    height: 1.9em;
+    padding-left: 0.4em;
+    font-size: 1.06em;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.taake-skilt span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+}
+.taake .taake-skilt .tegn {
+    width: 1.25em;
+    height: 1.25em;
+}
+.taake-skilt .mynter {
+    margin-right: 0.7em;
+    color: #f5d48c;
+    animation: taake-hopp 0.4s;
+}
+.taake-skilt .hvor-mange {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-left: 0.7em;
+}
+/* Merket er lite, men fingeren treffer rundt det også. */
+.taake-skilt .hvor-mange::before {
+    content: '';
+    position: absolute;
+    inset: -0.7em -0.9em;
+}
+/* Rødt langs kanten når det er lite liv igjen. */
+.taake-rand {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(95% 90% at 50% 50%, #0000 62%, #7a170db3);
+}
+.taake-rand.lavt {
+    animation: taake-puls 1.2s infinite alternate;
+}
+
+/* ---------- målet ---------- */
+.taake-maal {
+    position: relative;
+    display: flex;
+    align-items: center;
+    animation: taake-inn 0.5s;
+}
+.taake-maal .rundel {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.1em;
+    height: 3.1em;
+    background: var(--ring) center / 100% no-repeat;
+    opacity: 0.85;
+    transition: opacity 0.4s;
+}
+.taake-maal.ute .rundel {
+    opacity: 1;
+}
+.taake-maal .rundel img {
+    width: 2em;
+    height: 2em;
+    filter: drop-shadow(0 0 2px #100b11b3);
+}
+.taake .taake-maal .rundel .tegn {
+    width: 1.6em;
+    height: 1.6em;
+}
+.taake-maal .rundel:not(:has(b)) .prikker {
+    bottom: -0.62em;
+}
+/* De andre oppdragene dine. De som er klare til å leveres, er fylt. */
+.taake-maal .prikker {
+    position: absolute;
+    left: 50%;
+    bottom: -1.1em;
+    display: flex;
+    gap: 0.34em;
+    translate: -50% 0;
+}
+.taake-maal .prikker i {
+    width: 0.44em;
+    height: 0.44em;
+    border-radius: 50%;
+    background: #f1e4c680;
+    box-shadow: 0 0 2px #100b11cc;
+}
+.taake-maal .prikker i.klar {
+    background: var(--gull);
+}
+.taake-maal .flere {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    display: grid;
+    gap: 0.15em;
+    width: max-content;
+    max-width: 100%;
+    padding-top: 0.75em;
+}
+.taake-maal .flere button {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: max(2.6em, 44px);
+    padding: 0.2em 0.9em 0.2em 0.7em;
+    text-align: left;
+    text-shadow: var(--skygge);
+    animation: taake-inn 0.3s both;
+}
+.taake-maal .flere img {
+    width: 1.7em;
+    height: 1.7em;
+}
+.taake .taake-maal .flere .tegn {
+    width: 1.45em;
+    height: 1.45em;
+    margin: 0 0.12em;
+}
+.taake-maal .flere img,
+.taake .taake-maal .flere .tegn {
+    flex: none;
+}
+.taake-maal .flere span {
+    font-size: 1.08em;
+    font-weight: 700;
+    line-height: 1.12;
+}
+.taake-maal .flere b {
+    font-weight: 900;
+}
+@media (hover: hover) {
+    .taake-maal .flere button:hover {
+        color: var(--gull);
+    }
+}
+.taake-maal .rundel b {
+    position: absolute;
+    left: 50%;
+    bottom: -0.42em;
+    translate: -50% 0;
+    font-size: 0.95em;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+}
+.taake-maal .tekst {
+    position: relative;
+    z-index: 0;
+    max-width: 21em;
+    margin-left: -0.3em;
+    padding: 0.45em 1em 0.5em 0.85em;
+    clip-path: inset(-1em 100% -1em -1em);
+    opacity: 0;
+    transition:
+        clip-path 0.4s ease-in,
+        opacity 0.35s 0.1s;
+}
+/* På en brettet Fold er det trangt mellom målet og kompasset. Da går teksten på to linjer. */
+@media (min-width: 600px) and (max-width: 1000px) {
+    .taake-maal .tekst {
+        max-width: calc(33vw - 4.4em);
+    }
+}
+.taake-maal.ute .tekst {
+    clip-path: inset(-1em -1em -1em -1em);
+    opacity: 1;
+    transition:
+        clip-path 0.55s cubic-bezier(0.2, 0.7, 0.3, 1),
+        opacity 0.15s;
+}
+.taake-hud.bak .taake-maal .tekst {
+    opacity: 0;
+}
+.taake-maal strong {
+    display: block;
+    font-size: 1.36em;
+    font-weight: 800;
+    line-height: 1.12;
+}
+.taake-maal p {
+    margin-top: 0.15em;
+    font-weight: 500;
+    line-height: 1.2;
+}
+.taake-maal small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    margin-top: 0.2em;
+    color: #f5d48c;
+    font-size: 1em;
+    font-weight: 800;
+}
+.taake .taake-maal small .tegn {
+    width: 1.1em;
+    height: 1.1em;
+}
+/* En strek som blir lengre. */
+.fremdrift,
+.taake-varsler .xp > i {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: #f1e4c640;
+}
+.fremdrift i,
+.taake-varsler .xp > i b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gull);
+    transform-origin: 0 50%;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------- kompasset: bare en tynn strek ---------- */
+.taake-kompass {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--t) - 0.3em);
+    width: min(27em, 34vw);
+    height: 36px;
+    translate: -50% 0;
+    opacity: 0.92;
+    transition: opacity 0.4s;
+}
+.taake-kompass.rolig {
+    opacity: 0.4;
+    transition-duration: 1.5s;
+}
+/* Mørk dis bak, så det synes mot snø og lys himmel. */
+.taake-kompass::before {
+    content: '';
+    position: absolute;
+    inset: -10px -8% -8px;
+    background: radial-gradient(50% 50% at 50% 48%, #100b1180, #100b114d 55%, #100b1100);
+    transition: opacity 0.4s;
+}
+.taake-kompass .spor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000);
+}
+/* I ro er det bare streken igjen. Er kompasset ikke tegnet ennå, er heller ikke skyggen der. */
+.taake:not(.tegnet) .taake-kompass::before,
+.taake-kompass.rolig::before {
+    opacity: 0;
+    transition-duration: 1.5s;
+}
+/* To runder, og midten begynner en halv runde inn. Tallene følger RUNDE i drakt/stoff.ts. */
+.taake-kompass .spor > div {
+    position: absolute;
+    left: calc(50% - 540px);
+    top: 0;
+    width: 2160px;
+    height: 36px;
+    background: var(--kompass) 540px 0 / 1080px 36px;
+    will-change: transform;
+}
+.taake-kompass .naa {
+    position: absolute;
+    left: 50%;
+    top: 31px;
+    width: 9px;
+    height: 6px;
+    translate: -50% 0;
+    background: var(--rodlys);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.taake-kompass .merke {
+    position: absolute;
+    left: 50%;
+    top: 33px;
+    display: grid;
+    grid-template-columns: 0;
+    justify-items: center;
+    width: 0;
+    color: #f5d48c;
+}
+.taake .taake-kompass .merke .tegn {
+    width: 19px;
+    height: 19px;
+}
+.taake-kompass .merke.sekk {
+    z-index: 1;
+    color: #ff9c84;
+}
+/* Du ser en annen vei. Pila sier hvilken vei du skal snu deg. */
+.taake-kompass .merke:is(.venstre, .hoyre)::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    width: 8px;
+    height: 12px;
+    background: currentColor;
+    filter: drop-shadow(0 0 2px #100b11);
+}
+.taake-kompass .merke.venstre::before {
+    right: 13px;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.taake-kompass .merke.hoyre::before {
+    left: 13px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.taake-kompass .merke span {
+    display: none;
+    color: var(--krem);
+    font-size: 1em;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+.taake-kompass .merke.navngitt span {
+    display: block;
+}
+/* Nede i hula: en prikk for hvert rom. */
+.taake-rom {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--t) + 0.2em);
+    display: grid;
+    justify-items: center;
+    gap: 0.25em;
+    translate: -50% 0;
+    font-weight: 800;
+}
+.taake-rom > div {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    height: 1.1em;
+}
+.taake-rom i {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: #f1e4c659;
+    box-shadow: 0 0 4px 1px #100b1199;
+}
+.taake-rom i.vaert {
+    background: var(--krem);
+}
+.taake-rom i.her {
+    width: 0.95em;
+    height: 0.95em;
+    background: var(--gull);
+}
+.taake-rom i.sekk {
+    background: var(--rodlys);
+    animation: taake-hopp 0.8s infinite;
+}
+
+/* ---------- knappene oppe til høyre ---------- */
+.taake-knapper {
+    position: absolute;
+    right: calc(var(--h) - 0.3em);
+    top: calc(var(--t) - 0.2em);
+    display: flex;
+    gap: 0.2em;
+}
+.taake-knapper .tegn {
+    opacity: 0.78;
+    transition: opacity 0.4s;
+}
+.taake-knapper :is(.full, .puls, .paa) .tegn,
+.taake-knapper:hover .tegn {
+    opacity: 1;
+}
+.kamp .taake-knapper {
+    opacity: 0.5;
+}
+.taake-rund {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3em;
+    height: 3em;
+    transition: transform 0.12s;
+}
+.taake .taake-rund .tegn {
+    width: 1.95em;
+    height: 1.95em;
+}
+.taake .taake-rund kbd {
+    position: absolute;
+    right: 0.1em;
+    bottom: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.02em;
+    font-weight: 900;
+    /* Tastene må synes mot lys himmel og snø. */
+    text-shadow:
+        0 0 1px #100b11,
+        0 0 2px #100b11,
+        0 0 4px #100b11,
+        0 1px 6px #100b11cc;
+}
+.taake-rund em {
+    position: absolute;
+    left: 50%;
+    top: 92%;
+    translate: -50% 0;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 1;
+}
+.taake-rund.full em {
+    color: #ffab94;
+    animation: taake-hopp 0.5s;
+}
+.taake-rund.paa {
+    color: var(--gull);
+}
+@media (hover: hover) {
+    .taake-rund:hover {
+        color: #fff6df;
+        transform: scale(1.1);
+    }
+}
+.taake-rund:active {
+    transform: scale(0.92);
+}
+.puls {
+    animation: taake-lys 1s infinite alternate;
+}
+
+/* ---------- rutene med ting. Bunnen sier hva slags ting det er. ---------- */
+.taake-rute {
+    --farge: #7a6a4a;
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+.taake-rute.krukke {
+    --farge: #a8482c;
+}
+.taake-rute.mat {
+    --farge: #5f8046;
+}
+.taake-rute.vare {
+    --farge: #56808c;
+}
+.taake-rute.skatt {
+    --farge: #c1922f;
+}
+.taake-rute img {
+    position: relative;
+    width: 84%;
+    height: 84%;
+    object-fit: contain;
+}
+.taake-rute b {
+    position: absolute;
+    right: 0.2em;
+    bottom: 0.05em;
+    font-size: 1.12em;
+    font-weight: 900;
+    line-height: 1;
+}
+
+/* ---------- beltet ---------- */
+.taake-belte {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) - 0.2em);
+    display: flex;
+    gap: 0.4em;
+    translate: -50% 0;
+    opacity: 0.5;
+    transition: opacity 0.6s;
+}
+.taake-belte.framme,
+.taake-belte:hover {
+    opacity: 1;
+    transition-duration: 0.18s;
+}
+.taake-belte button {
+    width: 3em;
+    height: 3.2em;
+    transition: transform 0.12s;
+}
+/* Fargen er en liten dusj av tusj under tingen, og den er bare der når beltet er framme. */
+.taake-belte button::before {
+    content: '';
+    position: absolute;
+    inset: 0.05em 0;
+    background: var(--farge);
+    mask: var(--rundvask) center / 100% 100% no-repeat;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.taake-belte.framme button::before {
+    opacity: 0.9;
+}
+.taake-belte img {
+    filter: drop-shadow(0 0 2px #100b11b3) drop-shadow(0 2px 2px #100b1180);
+}
+.taake .taake-belte kbd {
+    position: absolute;
+    left: 0.1em;
+    top: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.9em;
+    font-weight: 900;
+}
+.taake-belte .krukke + .mat {
+    margin-left: 0.5em;
+}
+@media (hover: hover) {
+    .taake-belte button:hover {
+        transform: translateY(-3px);
+    }
+}
+.taake-belte button:active {
+    transform: scale(0.9);
+}
+.taake-belte .puls::after {
+    content: 'Spis';
+    position: absolute;
+    bottom: calc(100% + 0.1em);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 1.1em;
+    font-weight: 900;
+}
+/* Livet til kjempa står rett over beltet. Da holder det at maten banker. */
+.taake-hud:has(> .taake-sjef) .taake-belte .puls::after {
+    content: none;
+}
+
+/* ---------- det du kan gjøre her ---------- */
+.taake-bruk {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) + 4.6em);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    max-width: calc(100% - 2em);
+    min-height: 2.6em;
+    padding: 0.3em 1.3em 0.3em 0.8em;
+    translate: -50% 0;
+    isolation: isolate;
+    font-size: 1.22em;
+    font-weight: 800;
+    line-height: 1.1;
+    animation: taake-opp 0.22s ease-out;
+}
+/* Tasten står i voksesegl. */
+.taake .taake-bruk kbd,
+.taake .taake-folge kbd {
+    display: grid;
+    place-items: center;
+    width: 2.5em;
+    height: 2.5em;
+    margin: -0.3em 0;
+    padding: 0;
+    border: 0;
+    background: var(--segl) center / contain no-repeat;
+    color: #ffe9d2;
+    font-weight: 900;
+    text-shadow: 0 1px 2px #2c0806;
+}
+.taake-bruk:active {
+    transform: scale(0.96);
+}
+.taake-bruk.puls {
+    animation: taake-dunk 1s infinite;
+}
+.taake-vink {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) + 5em);
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.4em 1em;
+    translate: -50% 0;
+    isolation: isolate;
+    font-size: 1.1em;
+    font-weight: 800;
+    white-space: nowrap;
+    animation: taake-dunk 1.2s infinite;
+}
+.taake-tips {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) + 8.6em);
+    max-width: calc(100% - 1.5em);
+    padding: 0.4em 1em;
+    translate: -50% 0;
+    isolation: isolate;
+    text-align: center;
+}
+
+/* Du har ikke den krukka. Plassen dirrer, og så er den borte. */
+.taake-belte .krukke.tom {
+    opacity: 0.75;
+    animation: taake-dirr 0.35s 2;
+}
+.taake-belte .krukke.tom img {
+    filter: grayscale(1) brightness(0.55);
+}
+@keyframes taake-dirr {
+    25% {
+        transform: translateX(-3px) rotate(-3deg);
+    }
+    75% {
+        transform: translateX(3px) rotate(3deg);
+    }
+}
+
+/* ---------- det du får ---------- */
+.taake-varsler {
+    position: absolute;
+    right: var(--h);
+    bottom: var(--b);
+    display: grid;
+    justify-items: end;
+    gap: 0.35em;
+    max-width: min(23em, 31vw);
+}
+.taake-varsler > div {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.28em 0.8em;
+    isolation: isolate;
+    font-size: 1.06em;
+    font-weight: 800;
+    line-height: 1.15;
+    animation: taake-fra-siden 0.3s ease-out;
+}
+.taake-varsler img {
+    flex: none;
+    width: 2em;
+    height: 2em;
+    margin: -0.15em 0;
+}
+.taake-varsler .god {
+    color: #dcecc0;
+}
+.taake-varsler .varsel {
+    color: #ffc0ab;
+}
+.taake-varsler .xp {
+    padding: 0.1em 0.5em;
+}
+.taake-varsler .xp::before {
+    display: none;
+}
+.taake-varsler .xp img {
+    width: 1.5em;
+    height: 1.5em;
+}
+.taake-varsler .xp > i {
+    width: 5em;
+    box-shadow: 0 0 5px #100b1199;
+}
+.taake-varsler .xp span {
+    min-width: 1.6em;
+    color: #f5d48c;
+    font-weight: 900;
+    text-align: right;
+    animation: taake-hopp 0.3s;
+    white-space: nowrap;
+}
+.taake-varsler .xp.opp span {
+    font-family: 'IM Fell English', serif;
+    font-size: 1.3em;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* Er boka åpen, står beskjedene midt under den, der du ser på. */
+.taake-hud.over {
+    z-index: 3;
+}
+.taake-hud.over .taake-varsler {
+    left: 50%;
+    right: auto;
+    bottom: 1.4em;
+    justify-items: center;
+    width: max-content;
+    max-width: min(34em, 92vw);
+    translate: -50% 0;
+}
+
+/* ---------- navnet på stedet stiger opp av tåka, og blåser bort igjen ---------- */
+.taake-sted {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--t) + 2.7em);
+    display: grid;
+    justify-items: center;
+    width: min(38em, 100% - 1em);
+    translate: -50% 0;
+}
+.taake-sted .dis {
+    position: absolute;
+    inset: -2em -4em;
+    background:
+        radial-gradient(40% 48% at 50% 48%, #100b11a6, #100b1100),
+        radial-gradient(26% 38% at 26% 56%, #100b1180, #100b1100),
+        radial-gradient(26% 38% at 74% 56%, #100b1180, #100b1100);
+    animation: taake-dis 4.2s both;
+}
+.taake-sted canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 6.2em;
+    animation: taake-stig 4.2s both;
+}
+.taake-sted strong {
+    position: relative;
+    display: grid;
+    align-items: end;
+    height: 1.42em;
+    font-family: 'IM Fell English', serif;
+    font-size: 3.7em;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    animation: taake-stig 4.2s 0.05s both;
+}
+.taake-sted strong.langt {
+    height: 2.1em;
+    font-size: 2.5em;
+}
+.taake-sted p {
+    position: relative;
+    margin-top: 0.75em;
+    font-size: 1.12em;
+    text-align: center;
+    animation: taake-stig 4.2s 0.16s both;
+}
+
+/* Kompasset står på det samme stedet, så det venter til teksten er borte. */
+.taake-hud:has(> :is(.taake-sted, .taake-niva)) .taake-kompass {
+    opacity: 0;
+    transition-duration: 0.2s;
+}
+/* Noe du har fått: tingen står midt i strålene, og navnet under. */
+.taake-sted .gave {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 8.6em;
+    animation: taake-stig 4.2s both;
+}
+.taake-sted .gave .straaler {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: none;
+}
+.taake-sted .gave img {
+    position: relative;
+    width: 6.6em;
+    height: 6.6em;
+    filter: drop-shadow(0 3px 5px #100b11b3);
+    animation: taake-opp 0.6s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.taake-sted.ting strong {
+    margin-top: 0.1em;
+}
+@keyframes taake-opp {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-14deg);
+    }
+}
+
+/* ---------- nytt nivå ---------- */
+.taake-niva {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--t) + 3.6em);
+    display: flex;
+    align-items: center;
+    gap: 1.1em;
+    max-width: min(38em, 100% - 1.4em);
+    padding: 0.7em 2em 0.8em 1.2em;
+    translate: -50% 0;
+    isolation: isolate;
+    animation: taake-niva 4.6s both;
+}
+.taake-niva::before {
+    border-width: 0 5em;
+    border-image-width: 0 5em;
+}
+.taake-niva .taake-ferdbilde {
+    flex: none;
+    width: 13em;
+}
+.taake-niva .tekst {
+    display: grid;
+    gap: 0.05em;
+}
+.taake-niva small {
+    color: #f5d48c;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.5em;
+    line-height: 1;
+}
+.taake-niva strong {
+    font-family: 'IM Fell English', serif;
+    font-size: 2.2em;
+    font-weight: 400;
+    line-height: 1.05;
+}
+.taake-niva span {
+    font-size: 1.05em;
+    font-weight: 500;
+}
+/* Det blir farlig mens navnet på stedet står der. Da er det i veien. */
+.slaass .taake-sted:not(.fest) {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* ---------- kjempa er en ås som løses opp i tåke ---------- */
+/* Den ligger nederst, for øverst er ansiktet til kjempa selv. */
+.taake-sjef {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b) + 3.4em);
+    display: grid;
+    justify-items: center;
+    width: min(38em, 60%);
+    translate: -50% 0;
+    animation: taake-inn 0.9s ease-out;
+}
+.kamp .taake-bruk {
+    bottom: calc(var(--b) + 10em);
+}
+/* Rådet ligger over navnet på kjempa, ikke oppå det. */
+.kamp .taake-vink {
+    bottom: calc(var(--b) + 11em);
+}
+.taake-sjef strong {
+    font-family: 'IM Fell English', serif;
+    font-size: 1.9em;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+}
+.taake-sjef > canvas {
+    display: block;
+    width: 100%;
+    height: 4.7em;
+    margin-top: -0.75em;
+}
+/* Hodet er portrettet. Strøket fra nakken og utover er tallet, og det er rødt til livet er slutt. */
+.taake-sjef {
+    --hode: 10.4em;
+}
+.taake-sjef.leir {
+    --hode: 4.2em;
+}
+.taake-sjef .liv {
+    justify-self: end;
+    width: calc(100% - var(--hode));
+    margin-top: -0.95em;
+}
+.taake-sjef .liv canvas {
+    display: block;
+    width: 100%;
+    height: 1.45em;
+}
+.taake-sjef.snart .liv canvas {
+    animation: taake-livslag 0.85s infinite;
+}
+
+/* Midt i slaget holder det med livet og det du kaster. Må spillet si noe, er det ei stille linje. */
+.kamp .taake-skilt,
+.kamp .taake-folge > button,
+.kamp .taake-varsler > div:not(:last-child),
+.kamp .taake-varsler > div::before {
+    display: none;
+}
+.kamp .taake-varsler {
+    opacity: 0.85;
+}
+
+/* ---------- de du går sammen med ---------- */
+.taake-folge {
+    position: absolute;
+    right: var(--h);
+    top: calc(var(--t) + 3.4em);
+    display: grid;
+    justify-items: end;
+    gap: 0.15em;
+    max-width: 17em;
+}
+.taake-folge > * {
+    max-width: 100%;
+    font-weight: 800;
+}
+.taake-folge > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.taake-folge > .navn {
+    color: #dcecc0;
+    opacity: 0.85;
+}
+.taake-folge > .navn::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.45em;
+    border-radius: 50%;
+    background: var(--god);
+    box-shadow: 0 0 4px 1px #100b1199;
+}
+.taake-folge > button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75em;
+    padding: 0.3em 1em 0.3em 0.7em;
+    isolation: isolate;
+    font-size: 1.08em;
+    text-align: left;
+}
+.taake-folge .flere {
+    display: none;
+}
+/* Navnet over hodet på de andre. */
+.taake-lapp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.3em;
+    font-weight: 800;
+    text-shadow: var(--skygge);
+    white-space: nowrap;
+}
+.taake-lapp b {
+    font-weight: 800;
+}
+.taake-lapp.venn b {
+    color: #dcecc0;
+}
+.taake-lapp q {
+    position: relative;
+    display: none;
+    padding: 0.3em 0.9em;
+    isolation: isolate;
+    font-size: 1.1em;
+    quotes: '«' '»';
+}
+.taake-lapp q::before {
+    content: '';
+}
+.taake-lapp.boble q {
+    display: block;
+}
+.taake-rop {
+    position: absolute;
+    right: var(--h);
+    top: calc(var(--t) + 3.6em);
+    z-index: 2;
+    display: grid;
+    justify-items: end;
+    gap: 0.25em;
+}
+.taake-rop button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.8em;
+    padding: 0.3em 1.2em;
+    isolation: isolate;
+    font-size: 1.05em;
+    font-weight: 800;
+    animation: taake-fra-siden 0.22s backwards;
+}
+.taake-rop button:active {
+    transform: scale(0.95);
+}
+
+/* ---------- pila mot målet, og pusten ---------- */
+.taake-viser {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0.88;
+    will-change: transform;
+}
+.taake-viser > div {
+    position: absolute;
+    left: -1.35em;
+    top: -1.35em;
+    display: grid;
+    place-items: center;
+    width: 2.7em;
+    height: 2.7em;
+    background: var(--ring) center / 100% no-repeat;
+}
+.taake-viser img {
+    width: 1.85em;
+    height: 1.85em;
+    filter: drop-shadow(0 0 2px #100b11b3);
+}
+.taake-viser .tegn,
+.taake-viser.merke img {
+    display: none;
+}
+.taake-viser.merke .tegn {
+    display: block;
+}
+/* Du går feil vei: pila nikker, så du ser den igjen. */
+.taake-viser.feil > div {
+    animation: taake-feilvei 0.55s ease-in-out infinite alternate;
+}
+@keyframes taake-feilvei {
+    to {
+        transform: scale(1.32) rotate(-7deg);
+    }
+}
+.taake-viser > i {
+    position: absolute;
+    left: -1.9em;
+    top: -1.9em;
+    width: 3.8em;
+    height: 3.8em;
+}
+.taake-viser > i::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 0.75em;
+    height: 0.5em;
+    translate: -50% 0;
+    background: var(--krem);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.taake-viser span {
+    position: absolute;
+    top: 1.7em;
+    left: 0;
+    translate: -50% 0;
+    font-weight: 800;
+    white-space: nowrap;
+}
+/* Pusten er en ring malt med pensel, og den blir malt bort bakfra når du løper. */
+.taake-pust {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5em;
+    height: 2.5em;
+    margin: -1.25em;
+    background: var(--pust) center / contain no-repeat;
+}
+.taake-pust::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from 8deg, var(--krem) var(--a, 360deg), #0000 0);
+    mask: var(--pustring) center / contain no-repeat;
+}
+.taake-pust.tom::after {
+    background: conic-gradient(from 8deg, #e8745a var(--a, 360deg), #0000 0);
+}
+
+/* ---------- tall som spretter ---------- */
+.taake-tall {
+    position: absolute;
+    left: 0;
+    top: 0;
+    isolation: isolate;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.9em;
+    font-weight: 400;
+    line-height: 1;
+    text-shadow: var(--skygge);
+    white-space: nowrap;
+    will-change: transform;
+}
+/* Et hardt treff setter en blekkflekk. */
+.taake-tall.stort {
+    color: #ffdc9a;
+    font-size: 2.9em;
+}
+.taake-tall.stort::before,
+.taake-tall.vondt::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: 2.7em;
+    height: 2.7em;
+    margin: -1.35em;
+    rotate: var(--vei, 0deg);
+    background: var(--sprut) center / contain no-repeat;
+}
+.taake-tall.vondt {
+    color: #ff9a80;
+}
+.taake-tall.mynt {
+    color: #f5d48c;
+}
+.taake-tall.utrop {
+    font-size: 2.9em;
+}
+.taake-tall.ord {
+    font-size: 1.6em;
+}
+.taake-falt {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.35em;
+    padding: 1em;
+    background: radial-gradient(circle, #100b11cc 20%, #100b11f2 75%);
+    text-align: center;
+    animation: taake-inn 0.8s both;
+}
+/* Er en venn på vei, skal du se hen komme. */
+.taake-falt.venter {
+    place-content: start center;
+    padding-top: calc(var(--t, 1em) + 6vh);
+    background: linear-gradient(#100b11e6, #100b1199 45%, #100b1100 70%);
+}
+.taake-falt.venter .bilde {
+    display: none;
+}
+.taake-falt .hjelp {
+    color: #f5d48c;
+    font-size: 1.5em;
+    font-weight: 800;
+}
+.taake-falt .bilde {
+    width: min(26em, 84vw);
+    height: 9em;
+}
+.taake-falt strong {
+    font-family: 'IM Fell English', serif;
+    font-size: min(14vw, 4.4em);
+    font-weight: 400;
+    line-height: 1.1;
+}
+.taake-falt p {
+    max-width: 27em;
+    font-size: 1.25em;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+.taake-falt .hvor {
+    color: #f5d48c;
+    font-size: 1.5em;
+    font-weight: 800;
+}
+.taake-falt button {
+    position: relative;
+    isolation: isolate;
+    min-height: 48px;
+    margin-top: 0.7em;
+    padding: 0.3em 1.6em;
+    font-size: 1.25em;
+    font-weight: 800;
+    /* Kommer litt senere, så du ikke trykker den bort midt i kampen. */
+    animation: taake-inn 0.5s 1.1s both;
+}
+.taake-falt button::before {
+    content: '';
+    position: absolute;
+    inset: -0.35em -1.2em;
+    z-index: -1;
+    border: solid #0000;
+    border-width: 0 2em;
+    border-image: var(--strok) 0 26% fill / 0 2em;
+}
+.nede > :is(.taake-topp, .taake-kompass, .taake-rom, .taake-viser, .taake-pust, .taake-knapper),
+.nede > :is(.taake-sted, .taake-niva, .taake-varsler, .taake-belte, .taake-vink, .taake-sjef) {
+    visibility: hidden;
+}
+
+/* ---------- når boka er åpen, trekker resten seg unna ---------- */
+.taake-hud.bak
+    > :is(
+        .taake-sted,
+        .taake-niva,
+        .taake-kompass,
+        .taake-viser,
+        .taake-pust,
+        .taake-vink,
+        .taake-belte,
+        .taake-maal,
+        .taake-bruk,
+        .taake-knapper
+    ) {
+    opacity: 0;
+}
+.taake-hud.bak.gevinst > :is(.taake-sted.fest, .taake-niva) {
+    opacity: 1;
+}
+
+/* ---------- bevegelser ---------- */
+@keyframes taake-hopp {
+    40% {
+        transform: scale(1.16);
+    }
+    70% {
+        transform: scale(0.97);
+    }
+}
+@keyframes taake-livslag {
+    15% {
+        transform: scaleY(1.4);
+    }
+    45% {
+        transform: none;
+    }
+}
+@keyframes taake-hjerteslag {
+    0%,
+    55%,
+    100% {
+        transform: scale(1);
+    }
+    15% {
+        transform: scale(1.18);
+    }
+    30% {
+        transform: scale(0.98);
+    }
+    42% {
+        transform: scale(1.1);
+    }
+}
+@keyframes taake-puls {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes taake-lys {
+    from {
+        opacity: 0.75;
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+@keyframes taake-dunk {
+    0%,
+    100% {
+        transform: none;
+    }
+    45% {
+        transform: translateY(-0.25em);
+    }
+}
+@keyframes taake-opp {
+    from {
+        opacity: 0;
+        transform: translateY(0.6em);
+    }
+}
+@keyframes taake-fra-siden {
+    from {
+        opacity: 0;
+        transform: translateX(1.2em);
+    }
+}
+@keyframes taake-stig {
+    0% {
+        opacity: 0;
+        transform: translateY(0.35em);
+    }
+    18%,
+    78% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(0.9em, -0.1em);
+    }
+}
+@keyframes taake-dis {
+    0% {
+        opacity: 0;
+        transform: scale(0.8, 0.6);
+    }
+    20%,
+    74% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(3em) scale(1.25, 1.1);
+    }
+}
+@keyframes taake-niva {
+    0% {
+        opacity: 0;
+        transform: translateY(0.5em);
+    }
+    8%,
+    88% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(0.6em, -0.1em);
+    }
+}

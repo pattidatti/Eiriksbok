@@ -1,6 +1,6 @@
 // «Hogd»: voksne mål og store, harde flater, som om figurene er hogd ut med øks.
 
-import { GULL, LAER, LAER2, LIN, forkle, kurven } from './felles2';
+import { GULL, LAER, LAER2, LIN, forkle } from './felles2';
 import { loft, paaKropp, skall, spiss, type Maal, type Snitt } from './felles';
 import { lagStil, type Deler, type Drakter } from './lagstil';
 import type { Bygg } from '../bygg';
@@ -74,7 +74,7 @@ const haar = (b: Bygg, foran = 0.245, skjev = 0) => {
     return b;
 };
 /** Hodet: bred panne, myk kjeve og en liten nese. Munnen og vippene er malt. */
-const hodet = (b: Bygg, hud: string) => {
+const hodet = (b: Bygg) => {
     loft(
         b,
         [
@@ -84,7 +84,7 @@ const hodet = (b: Bygg, hud: string) => {
         6,
         '!#e2d2d2'
     );
-    loft(b, HODE, 10, hud);
+    loft(b, HODE, 10, '!#ffffff');
     loft(
         b,
         [
@@ -195,6 +195,52 @@ const deler: Deler = {
                 6,
                 GULL
             );
+    },
+    fjern: (b) => {
+        for (const s of [-1, 1]) {
+            loft(
+                b,
+                [
+                    [0, 0.08, 0.12, 0.03],
+                    [0.4, 0.08, 0.09],
+                    [0.9, 0.1, 0.1],
+                ],
+                4,
+                '#4d3a30',
+                {},
+                s * 0.1
+            );
+            loft(
+                b,
+                [
+                    [0.72, 0.05, 0.06],
+                    [1.05, 0.07, 0.07],
+                    [1.36, 0.08, 0.08],
+                ],
+                4,
+                '!#ececec',
+                {},
+                s * 0.26
+            );
+        }
+        loft(
+            b,
+            KROPP.filter((_, i) => i !== 1 && i !== 4),
+            6,
+            '!#ffffff',
+            {},
+            0,
+            maal.kropp
+        );
+        loft(b, [HODE[0], HODE[2], HODE[4], HODE[5]], 6, '#d9a47c', {}, 0, maal.kropp + maal.hodeY);
+        return skall(
+            b,
+            HODE,
+            '#6b4630',
+            { ut: 0.03, foran: 0.25, side: 0.13, bak: 0.02, topp: 0.39, n: 6 },
+            0,
+            maal.kropp + maal.hodeY
+        );
     },
     haand: (b) => {
         loft(
@@ -532,7 +578,7 @@ const deler: Deler = {
                 );
             }
     },
-    hode: (b) => hodet(b, '!#ffffff'),
+    hode: hodet,
     oyne: (b) => {
         for (const s of [-1, 1]) {
             loft(
@@ -835,38 +881,14 @@ const roller: Drakter = {
     smed: {
         bryst: (b) => forkle(b, KROPP, '#b98552', '#5c3523', { n: 5, topp: 0.46, bunn: -0.19 }),
     },
-    marked: {
-        bryst: (b) => forkle(b, KROPP, LIN, '#e07a5a', { n: 5, topp: 0.44, bunn: -0.19 }),
-        hode: (b) => {
-            skall(b, HODE, '#d9483b', {
-                ut: 0.05,
-                foran: 0.262,
-                side: 0.1,
-                bak: 0.02,
-                topp: 0.41,
-                n: 8,
-                rader: 3,
-                z: -0.012,
-            });
-            spiss(b, 0.045, 0.16, '#d9483b', 4, 0.03, 0.06, -0.15, 2.6, 0, 0.5);
-            spiss(b, 0.045, 0.16, '#ef7a5e', 4, -0.03, 0.06, -0.15, 2.6, 0, -0.5);
-        },
-        venstre: (b) => kurven(b, 7),
-    },
 };
-export const hogd = lagStil('hogd', maal, deler, roller, 0);
-/** Den samme figuren med et enklere ansikt: to prikker til øyne, som i Rank. */
-export const hogdprikk = lagStil(
-    'hogdprikk',
+export const hogd = lagStil({
     maal,
-    {
-        ...deler,
-        hode: (b) => hodet(b, '!#fffefe'),
-        oyne: (b) => {
-            for (const s of [-1, 1])
-                b.kule(0.0165, '#2a2030', s * 0.052, -0.005, 0.135, 0, 0, 0, [0.85, 1.55, 0.5]);
-        },
-    },
-    roller,
-    0
-);
+    hodemaal: [0.58, 0.64, 0.62],
+    kropp: KROPP,
+    livet: 0.14,
+    bunn: -0.19,
+    deler,
+    drakter: roller,
+    knekk: 0,
+});

@@ -1,4 +1,4 @@
-// «Rank»: høye, smale skikkelser med lang kjortel, lite hode og nesten ikke noe ansikt. Omrisset forteller alt.
+// «Rank»: høye, smale skikkelser med lang kjortel, og lite hode med malt ansikt.
 
 import { GULL, LAER2, LIN } from './felles2';
 import { loft, paaKropp, skall, type Maal, type Snitt } from './felles';
@@ -41,6 +41,14 @@ const KROPP: Snitt[] = [
     [0.47, 0.15, 0.1],
     [0.55, 0.066, 0.06],
 ];
+/** Skjørtet, og kroppen over det. Klær som går helt ned, følger begge. */
+const SKJORT: Snitt[] = [
+    [-0.66, 0.275, 0.25],
+    [-0.45, 0.232, 0.205],
+    [-0.2, 0.175, 0.15],
+    [0.0, 0.142, 0.117],
+];
+const HELE: Snitt[] = [...SKJORT, ...KROPP.slice(1)];
 const N = 14;
 const haar = (b: Bygg, foran = 0.215, skjev = 0) =>
     skall(b, HODE, '!#ffffff', {
@@ -121,6 +129,50 @@ const deler: Deler = {
             GULL
         );
     },
+    fjern: (b) => {
+        loft(
+            b,
+            [
+                [0, 0.1, 0.12],
+                [0.4, 0.08, 0.08],
+            ],
+            5,
+            '#4d3a30'
+        );
+        loft(
+            b,
+            [
+                [0.32, 0.275, 0.25],
+                [0.78, 0.175, 0.15],
+                [1.1, 0.12, 0.1],
+                [1.34, 0.16, 0.112],
+                [1.53, 0.07, 0.065],
+            ],
+            7,
+            '!#ffffff'
+        );
+        for (const s of [-1, 1])
+            loft(
+                b,
+                [
+                    [0.78, 0.06, 0.08],
+                    [1.45, 0.045, 0.05],
+                ],
+                4,
+                '!#ececec',
+                {},
+                s * 0.2
+            );
+        loft(b, [HODE[0], HODE[2], HODE[4], HODE[5]], 6, '#d9a47c', {}, 0, maal.kropp + maal.hodeY);
+        return skall(
+            b,
+            HODE,
+            '#6b4630',
+            { ut: 0.022, foran: 0.215, side: 0.12, bak: 0.02, topp: 0.345, n: 6 },
+            0,
+            maal.kropp + maal.hodeY
+        );
+    },
     haand: (b) =>
         loft(
             b,
@@ -149,7 +201,7 @@ const deler: Deler = {
                 [-0.62, 0.272, 0.247],
             ],
             N,
-            GULL
+            (_, y) => (y < -0.669 ? '#33262a' : GULL)
         );
         return loft(
             b,
@@ -247,11 +299,68 @@ const deler: Deler = {
             '!#e2d2d2'
         );
         loft(b, HODE, N, '!#fffefe');
-    },
-    // To små, mørke prikker. Mer trengs ikke.
-    oyne: (b) => {
+        // Smal neserygg. Resten av ansiktet er malt.
+        loft(
+            b,
+            [
+                [0.094, 0.009, 0.01, 0.11],
+                [0.106, 0.0135, 0.02, 0.113],
+                [0.15, 0.0045, 0.006, 0.112],
+            ],
+            5,
+            '!#f6e2db'
+        );
         for (const s of [-1, 1])
-            b.kule(0.0135, '#2a2030', s * 0.042, 0, 0.108, 0, 0, 0, [0.85, 1.5, 0.5]);
+            loft(
+                b,
+                [
+                    [0.1, 0.008, 0.02],
+                    [0.135, 0.015, 0.027],
+                    [0.168, 0.008, 0.018],
+                ],
+                6,
+                '!#f3dcd7',
+                {},
+                s * 0.11,
+                0,
+                -0.004
+            );
+    },
+    oyne: (b) => {
+        for (const s of [-1, 1]) {
+            loft(
+                b,
+                [
+                    [-0.013, 0.013, 0.007],
+                    [0, 0.0205, 0.0095],
+                    [0.012, 0.014, 0.007],
+                ],
+                8,
+                '#fffaf2',
+                {},
+                s * 0.043,
+                0,
+                0.1035,
+                0,
+                s * 0.36
+            );
+            loft(
+                b,
+                [
+                    [-0.0125, 0.007, 0.008],
+                    [0, 0.0115, 0.0105],
+                    [0.0125, 0.008, 0.008],
+                ],
+                8,
+                '#4a3a34',
+                {},
+                s * 0.041,
+                0,
+                0.1085,
+                0,
+                s * 0.34
+            );
+        }
     },
     kort: (b) => {
         haar(b, 0.225);
@@ -331,21 +440,35 @@ const deler: Deler = {
     },
     krolle: (b) => {
         haar(b);
+        // En rund sky av krøller, tettest på toppen og bak.
         loft(
             b,
             [
-                [0.1, 0.13, 0.1, -0.05],
-                [0.22, 0.19, 0.17, -0.03],
-                [0.34, 0.17, 0.16, -0.02],
-                [0.42, 0.08, 0.08, -0.02],
+                [0.1, 0.12, 0.09, -0.055],
+                [0.17, 0.165, 0.14, -0.045],
+                [0.26, 0.18, 0.16, -0.035],
+                [0.35, 0.155, 0.14, -0.03],
+                [0.41, 0.1, 0.09, -0.025],
+                [0.435, 0.035, 0.03, -0.025],
             ],
             N,
-            '!#ffffff',
-            {},
-            0,
-            0.02,
-            -0.03
+            '!#ffffff'
         );
+        for (let i = 0; i < 16; i++) {
+            const a = i * 2.4,
+                h = 0.41 - i * 0.017,
+                r = Math.sqrt(Math.max(0, 1 - ((h - 0.25) / 0.19) ** 2));
+            if (Math.cos(a) * r > 0.45 && h < 0.29) continue;
+            b.kule(
+                0.05,
+                i % 2 ? '!#ffffff' : '!#e9dede',
+                Math.sin(a) * r * 0.165,
+                h,
+                Math.cos(a) * r * 0.145 - 0.035,
+                a,
+                a
+            );
+        }
     },
     // Spiss topplue som knekker bakover.
     lue: (b) => {
@@ -460,7 +583,6 @@ const forkle = (b: Bygg, f: string, kant: string) => {
     del(0.145, 0.095, 6.3, 6.3, kant, 0.024);
 };
 const drakter: Drakter = {
-    smed: { bryst: (b) => forkle(b, '#b98552', '#5c3523') },
     marked: {
         bryst: (b) => forkle(b, LIN, '#e07a5a'),
         hode: (b) => {
@@ -511,4 +633,14 @@ const drakter: Drakter = {
         },
     },
 };
-export const rank = lagStil('rank', maal, deler, drakter, 0.9, { skjort: true });
+export const rank = lagStil({
+    maal,
+    hodemaal: [0.45, 0.53, 0.485],
+    kropp: HELE,
+    livet: 0.125,
+    bunn: -0.4,
+    deler,
+    drakter,
+    knekk: 0.9,
+    skjort: true,
+});

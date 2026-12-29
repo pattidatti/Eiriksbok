@@ -158,12 +158,52 @@ export const AMBISJONER: Ambisjonsdef[] = [
         'Smier og gruver arbeider 20 % fortere',
         'Jernet kommer fra fjellene i nord. En smie trenger også ved.'
     ),
+    selg(
+        'krydderhandleren',
+        'Krydderhandleren',
+        'krydder',
+        'sekker krydder',
+        [15, 50, 120],
+        (n) => ({ pris: { krydder: pros(n, 0.12), silke: pros(n, 0.12) } }),
+        'Folk betaler 12 % mer for krydder og silke',
+        'I Aleksandria bytter de krydder mot sølv. Alle byene i nord vil ha det.'
+    ),
+    selg(
+        'silkeveien',
+        'Silkeveien',
+        'silke',
+        'ruller silke',
+        [15, 45, 110],
+        (n) => ({ bestilling: pros(n, 0.15) }),
+        'Du får 15 % mer for bestillinger',
+        'I Konstantinopel bytter de silke mot klede.'
+    ),
+    selg(
+        'olivenlunden',
+        'Olivenlunden',
+        'olje',
+        'krukker olivenolje',
+        [30, 100, 220],
+        (n) => ({ arbeid: { oljepresse: pros(n, 0.2), vinhus: pros(n, 0.2) } }),
+        'Oljepresser og vinhus arbeider 20 % fortere',
+        'En oljepresse trenger tønner. Bygg en bøkker i nærheten.'
+    ),
+    selg(
+        'solvherren',
+        'Sølvherren',
+        'solv',
+        'barrer sølv',
+        [20, 70, 160],
+        (n) => ({ farkost: 1 - n * 0.08, vei: 1 - n * 0.08 }),
+        'Skip, vogner og veier blir 8 % billigere',
+        'Gruvene ved Praha trenger korn. Kjøpmenn i øst vil ha sølvet.'
+    ),
     {
         id: 'oppdageren',
         tittel: 'Oppdageren',
         bilde: 'kompass',
         tekst: (n) => `Finn ${n} byer`,
-        maal: [7, 12, 19],
+        maal: [7, 14, 24],
         naa: (g) => g.byer.length,
         kan: (g, n) => g.byer.length + g.rykter.length >= Math.min(n, g.byer.length + 1),
         evne: (n) => ({ skipfart: pros(n, 0.1) }),
@@ -284,6 +324,21 @@ export const AMBISJONER: Ambisjonsdef[] = [
         raad: 'Trykk på et bygg som har mye å gjøre, og bygg det ut.',
     },
     {
+        id: 'enekongen',
+        tittel: 'Her er det jeg som selger',
+        bilde: 'rivalhus',
+        tekst: (n) =>
+            n === 1 ? 'Få bort et fremmed handelshus' : `Få bort ${n} fremmede handelshus`,
+        maal: [1, 3, 6],
+        naa: (g) => g.v.rivaler!.tatt,
+        start: (g) => g.v.rivaler!.tatt,
+        kan: (g, n) => g.v.rivaler!.hus.reduce((x, r) => x + r.hus.length, 0) >= n,
+        evne: (n) => ({ salg: pros(n, 0.07) }),
+        evnetekst: 'Folk kjøper 7 % oftere',
+        liker: {},
+        raad: 'Trykk på huset til et annet handelshus i en by. Der kan du kjøpe dem ut eller presse prisen.',
+    },
+    {
         id: 'katedralene',
         tittel: 'Byggmesteren',
         bilde: 'katedral',
@@ -293,11 +348,11 @@ export const AMBISJONER: Ambisjonsdef[] = [
         kan: (g, n) =>
             alle(g, 'katedral') < n &&
             g.eier > 14 * n &&
-            g.byer.filter((b) => b.nivaa > (b.verk ? 1 : 0) && !g.innland(b.id)).length >= n,
+            g.byer.filter((b) => b.nivaa > 1 && !g.innland(b.id)).length >= n,
         evne: (n) => ({ salg: pros(n, 0.08) }),
         evnetekst: 'Folk kjøper 8 % oftere',
         liker: { kontor: 6, verk: 6 },
-        raad: 'Kirken i Lübeck kan bygges når byen har vokst to ganger. Andre byer må ha vokst én gang.',
+        raad: 'En by får bygge stor kirke når den har vokst to ganger. Se etter hammeren på bykartet.',
     },
     {
         id: 'fredpahavet',

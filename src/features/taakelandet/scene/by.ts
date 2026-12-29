@@ -16,6 +16,7 @@ import { Klynge, type Plass } from './klynge';
 import type { Rolle } from './roller';
 import * as mod from './modeller';
 import { Myk } from './myk';
+import { syn } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -32,6 +33,7 @@ export type Sone =
               | 'grotte'
               | 'smaahule'
               | 'skyss'
+              | 'speil'
               | 'teig'
               | 'kiste';
           x: number;
@@ -124,7 +126,8 @@ export class By {
     private kroner: (T.InstancedMesh | null)[] = [];
     private toy = new Toystoff();
     private toystoff = blafrestoff();
-    private piper: P3[] = [];
+    private vimpler: T.Mesh;
+    readonly piper: P3[] = [];
     private dott: Myk;
     private klokke: T.Mesh;
     /** Sekunder igjen av klokkeslagene. */
@@ -216,6 +219,7 @@ export class By {
             midt = (MU + MI) / 2,
             tykk = MU - MI,
             trapper: number[] = [];
+        syn.mur = { r: BYRADIUS, topp: H + MH + 0.4, porter: this.portene };
         for (const p of this.portene) {
             const [x, z] = paa(p, BYRADIUS),
                 { halv, taarn, bak, l } = del.PORT;
@@ -243,11 +247,19 @@ export class By {
             vegg(bx, bz, halv * 2, tykk, p, MH - 0.25, false, 4.05);
             trapper.push(p + 0.3);
         }
-        const antall = Math.round((BYRADIUS * Math.PI * 2) / 4.05);
-        for (let i = 0; i < antall; i++) {
-            const a = (i / antall) * Math.PI * 2;
-            if (vedPort(a, 0.108)) continue;
-            const [x, z] = paa(a, BYRADIUS),
+        // Murstykkene fordeles mellom portene, så det aldri blir en åpning ved porttårnene.
+        const rundt = [...this.portene]
+                .map((a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2))
+                .sort((a, b) => a - b),
+            stykker = rundt.flatMap((a, i) => {
+                const fra = a + del.PORT.l / 2 / BYRADIUS,
+                    til = (rundt[i + 1] ?? rundt[0] + Math.PI * 2) - del.PORT.l / 2 / BYRADIUS,
+                    n = Math.ceil(((til - fra) * BYRADIUS) / 4.1);
+                return Array.from({ length: n }, (_, k) => fra + ((k + 0.5) / n) * (til - fra));
+            });
+        for (let i = 0; i < stykker.length; i++) {
+            const a = stykker[i],
+                [x, z] = paa(a, BYRADIUS),
                 [mx, mz] = paa(a, BYRADIUS + midt);
             sett(['mur0', 'mur2', 'mur0', 'mur1', 'mur0'][i % 5], x, z, a);
             vegg(mx, mz, 4.24, tykk, a, MH - 0.25, true);
@@ -331,6 +343,9 @@ export class By {
         }
         const [mx, mz] = paa(0.95, 12.6);
         this.soner.push({ slag: 'marked', x: mx, z: mz, r: 5 });
+        // Boden med tøy: her prøver eleven klær.
+        const [ox, oz] = paa(-1.62, 13.2);
+        this.soner.push({ slag: 'speil', x: ox, z: oz, r: 2.4 });
         const [tx, tz] = paa(-0.62, 14);
         sett('tavle', tx, tz, -0.62 + Math.PI);
         vegg(tx, tz, 3.2, 0.4, -0.62 + Math.PI, 3.1);
@@ -354,7 +369,7 @@ export class By {
             const [sx, sz] = paa(a, d - foran);
             this.soner.push({ slag, x: sx, z: sz, r: 2.6 });
             // Den som jobber her, står ved døra.
-            const [px, pz] = ut(sx, sz, a + Math.PI, 1.75, -0.55);
+            const [px, pz] = ut(sx, sz, a + Math.PI, slag === 'bank' ? 1.75 : -1.75, -0.55);
             this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, rolle });
         };
         stort('vertshus', 2.45, 25.5, 'vertshus', 5.4, 'vert');
@@ -436,6 +451,22 @@ export class By {
         this.baal.push(new Ildsted(gx, H + 0.5, gz, 0.72, 0.38));
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
+
+        /* ---------- skyssen: vogn, last og kusk ved veien ut ---------- */
+        {
+            const a = -2.66,
+                [x, z] = paa(a, 16),
+                r = a - 0.5;
+            kloss('vogn', x, z, r);
+            const [lx, lz] = ut(x, z, r, -1.9, 0.9);
+            kloss('kasse', lx, lz, r + 0.4);
+            const [px, pz] = paa(a, 13.4);
+            const [kx, kz] = ut(x, z, r, 1.9, 0.6);
+            // Både der du kommer til vogna, og ved kusken selv.
+            this.soner.push({ slag: 'skyss', x: px, z: pz, r: 2.8 });
+            this.soner.push({ slag: 'skyss', x: kx, z: kz, r: 2.4 });
+            this.arbeid.push({ slag: 'staa', x: kx, z: kz, r: a + Math.PI, rolle: 'kusk' });
+        }
 
         /* ---------- klokketårnet ---------- */
         {
@@ -664,8 +695,8 @@ export class By {
             if (d < 8 || d > 14) return;
             const ux = (n.x - h.x) / d,
                 uz = (n.z - h.z) / d,
-                a: P3 = [h.x + ux * 2.9, H + 2.55, h.z + uz * 2.9],
-                b: P3 = [n.x - ux * 2.9, H + 2.55, n.z - uz * 2.9];
+                a: P3 = [h.x + ux * 2.9, H + 2.95, h.z + uz * 2.9],
+                b: P3 = [n.x - ux * 2.9, H + 2.95, n.z - uz * 2.9];
             this.toy.vask(a, b, Math.max(4, Math.round((d - 5.8) / 0.95)), VASK, i);
         });
 
@@ -806,7 +837,7 @@ export class By {
                     busk(...ut(p.x, p.z, p.r ?? 0, s * (h.l / 2 + 0.35), (r() - 0.7) * h.b * 0.6));
             if (r() < 0.6) busk(...ut(p.x, p.z, p.r ?? 0, (r() - 0.5) * h.l * 0.7, -h.b / 2 - 0.5));
         }
-        this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 6);
+        this.klynge = new Klynge(til, this.mat, MODELLER, plasser, 0.975, 8, 34);
         this.kroner = [
             settEfoy(til, this.klynge.efoy),
             settKroner(til, blomsterbusk(), busker, true),
@@ -824,7 +855,7 @@ export class By {
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
         til.add(gater);
         this.ting.push(gater);
-        const t = new T.Mesh(this.toy.lag(), this.toystoff);
+        const t = (this.vimpler = new T.Mesh(this.toy.lag(), this.toystoff));
         t.receiveShadow = true;
         til.add(t);
         this.ting.push(t);
@@ -851,6 +882,8 @@ export class By {
             const ux = Math.sin(h.r),
                 uz = Math.cos(h.r);
             this.soner.push({ slag: 'smaahule', x: h.x + ux, z: h.z + uz, r: 2.8 });
+            // Haugen har sine egne former, for den kan du gå opp på.
+            if (h.haug) continue;
             // Berget rundt åpningen. Du kan ikke gå tvers gjennom det.
             for (const [a, b, l] of [
                 [0, -2.3, 2.2],
@@ -884,7 +917,10 @@ export class By {
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
         const { x, z } = kam.position,
-            naer = Math.hypot(x, z) < 150;
+            d0 = Math.hypot(x, z),
+            naer = d0 < 150;
+        // Fra Utkikken er vimplene mindre enn en piksel.
+        this.vimpler.visible = d0 < 270;
         this.dott.m.visible = this.klokke.visible = naer;
         this.klynge.velg(kam);
         if (!naer) return;

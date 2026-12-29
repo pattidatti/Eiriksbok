@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { GLO, fro, ny, tilf, type Bygg } from './bygg';
-import { ball, dreid, lokk, ring, slange, stang } from './former';
+import { ball, blomstertue, dreid, ring, slange, stang } from './former';
 import {
     K,
     STEIN,
@@ -1233,21 +1233,8 @@ export const lykt = () => {
             );
             stang(b, [s * 0.4, 2.1, 0], [s * 0.4, 1.95, 0], 0.012, 0.012, JERN, 3);
             // Blomsterkurver under lykta.
-            ball(b, 0.2, '#7fb556', s * 0.4, 1.82, 0, 0, 0, 0, [1, 0.8, 1], 1);
-            for (let i = 0; i < 6; i++)
-                ball(
-                    b,
-                    0.065,
-                    ['#ff7f96', '#ffd35e', '#f4f0ff'][i % 3],
-                    s * 0.4 + Math.sin(i * 1.05) * 0.17,
-                    1.85 + (i % 2) * 0.1,
-                    Math.cos(i * 1.05) * 0.17,
-                    0,
-                    0,
-                    0,
-                    1,
-                    0
-                );
+            ball(b, 0.15, '#8a5f3e', s * 0.4, 1.78, 0, 0, 0, 0, [1, 0.8, 1], 1);
+            blomstertue(b, s * 0.4, 1.84, 0, 0.42, 16, 7);
         }
     });
     dreid(
@@ -1568,43 +1555,7 @@ export const blomsterkar = () => {
         kanter(12),
         STEIN
     );
-    for (let i = 0; i < (K.fin ? 9 : 3); i++) {
-        const a = i * 2.4,
-            r = 0.14 + i * 0.04;
-        ball(
-            b,
-            K.fin ? 0.24 : 0.42,
-            i % 2 ? '#6fa84a' : '#85bb58',
-            Math.sin(a) * r,
-            0.68 + (i % 3) * 0.07,
-            Math.cos(a) * r,
-            0,
-            a,
-            0,
-            [1, 0.85, 1],
-            0
-        );
-    }
-    fin(() => {
-        for (let i = 0; i < 16; i++) {
-            const a = i * 2.4,
-                r = 0.1 + i * 0.03;
-            ball(
-                b,
-                0.09,
-                ['#ff7f96', '#ffd35e', '#f4f0ff', '#c78bff'][i % 4],
-                Math.sin(a) * r,
-                0.95 - i * 0.014,
-                Math.cos(a) * r,
-                0,
-                0,
-                0,
-                1,
-                0
-            );
-        }
-    });
-    lokk(b, 0.18, 0.75, '#5f9a4a', 0, 0.9, 0);
+    blomstertue(b, 0, 0.6, 0, 1, 42, K.fin ? 13 : 0);
     return b.geo(0.2);
 };
 /** Et eple- eller kirsebærtre til hagene mellom husene. */
@@ -1698,7 +1649,7 @@ export const tust = (nr: number) => () => {
             r = 0.05 + i * 0.035;
         b.legg(
             new T.ConeGeometry(0.05, 0.35 + tilf() * 0.3, 3, 1, true),
-            ['#6da43c', '#82b949', '#9acb5a'][i % 3],
+            ['#4c6b30', '#5a7838', '#6b8543'][i % 3],
             Math.sin(a) * r,
             0.18,
             Math.cos(a) * r,

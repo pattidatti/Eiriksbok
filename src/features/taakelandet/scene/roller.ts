@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { bland } from '../regler/tall';
-import { fro, ny, type Bygg } from './bygg';
+import type { Bygg } from './bygg';
 import { ball, dreid, lokk, ring, slange, stang, toy } from './former';
 import type { Stilling, Utseende } from './figur';
 
@@ -23,8 +23,12 @@ export type Rolle =
 export type Rolledel = 'hode' | 'bryst' | 'hoyre' | 'venstre' | 'bak';
 type Beskrivelse = Utseende & {
     stor?: number;
+    /** Har hatt på, så håret under må trykkes flatt. */
+    hatt?: boolean;
     /** Hvordan armene og hodet holdes når personen står og har noe i hendene. */
     pose: Partial<Stilling>;
+    /** Hånda de vinker med. Har de noe i begge hendene, nikker de i stedet. */
+    vink?: 'venstre' | 'nikk';
     deler: Partial<Record<Rolledel, (b: Bygg) => unknown>>;
 };
 type V3 = [number, number, number];
@@ -40,7 +44,7 @@ const LAER = '#7a5136',
     STAAL = '#c3cbdc';
 
 /* ---------- det flere har på seg ---------- */
-/** Omrisset av kjolen, så forklær og belter følger kroppen. */
+/** Omrisset klærne under er sydd etter. `stiler/lagstil.ts` syr dem om til kroppen de skal sitte på. */
 const OMRISS: [number, number][] = [
     [-0.14, 0.292],
     [-0.09, 0.294],
@@ -52,7 +56,7 @@ const OMRISS: [number, number][] = [
     [0.54, 0.228],
     [0.61, 0.192],
 ];
-const omriss = (y: number) => {
+export const omriss = (y: number) => {
     for (let i = 1; i < OMRISS.length; i++)
         if (y <= OMRISS[i][0]) {
             const [a, ra] = OMRISS[i - 1],
@@ -73,7 +77,7 @@ const forkle = (b: Bygg, f: string, kant: string, smekk = 0.56) => {
         14,
         5,
         (u, v) => paa((u - 0.5) * 2.5, bland(0.24, -0.1, v), 0.018 + v * (0.012 + fold(u))),
-        (_, y) => (y < -0.06 ? kant : f)
+        (_, y) => (y < -0.04 ? kant : f)
     );
     if (smekk > 0.3) {
         toy(
@@ -173,25 +177,6 @@ const skaut = (
     lokk(b, 0.06, 0.2, f, 0.27, 0.19, -0.25, Math.PI + 0.1, 0, 0.75, [1, 1, 0.4]);
     lokk(b, 0.055, 0.2, f2, 0.25, 0.18, -0.25, Math.PI + 0.1, 0, 0.25, [1, 1, 0.4]);
 };
-/** Et stort, åpent smil: munnvikene opp, tenner øverst og tunge nederst. */
-const glis = (b: Bygg) => {
-    const munn = (bred: number, over: number, under: number, ut: number, f: string) =>
-        toy(
-            b,
-            12,
-            3,
-            (u, v) => {
-                const x = (u - 0.5) * bred,
-                    k = Math.max(0, 1 - (2 * u - 1) ** 2) ** 0.55,
-                    y = 0.141 + 3.4 * x * x - bland(over, under, v) * k;
-                return [x, y, 0.2545 + ut - 1.15 * x * x - (0.17 - y) * 0.34];
-            },
-            f
-        );
-    munn(0.165, -0.004, 0.062, 0, '#742a30');
-    munn(0.142, 0.001, 0.02, 0.008, '#fffaf0');
-    munn(0.075, 0.042, 0.058, 0.007, '#e8707a');
-};
 const bart = (b: Bygg, f: string, f2: string, vid = 1) => {
     for (const s of [-1, 1])
         slange(
@@ -288,6 +273,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#f7cfae',
         haar: '#9a5730',
         hode: 'fletter',
+        ansikt: 3,
+        hatt: true,
         pose: {
             hs: -0.75,
             hr: -0.35,
@@ -302,7 +289,6 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         deler: {
             hode: (b) => {
                 skaut(b, ROD, LIN, 1.92, -0.76, '#ef7a5e');
-                glis(b);
             },
             bryst: (b) => {
                 forkle(b, LIN, '#e07a5a');
@@ -352,6 +338,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#ecb98f',
         haar: '#c9c6d2',
         hode: 'kort',
+        ansikt: 1,
+        hatt: true,
         pose: {
             hs: -0.62,
             hr: 0.12,
@@ -363,6 +351,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.05,
             nikk: 0.02,
         },
+        vink: 'nikk',
         deler: {
             hode: (b) => {
                 for (const s of [-1, 1]) {
@@ -496,6 +485,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         haar: '#b3622d',
         hode: 'skjegg',
         stor: 1.08,
+        ansikt: 3,
         pose: {
             hs: -0.8,
             hr: -0.3,
@@ -507,6 +497,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.55,
             nikk: -0.04,
         },
+        vink: 'venstre',
         deler: {
             bryst: (b) => {
                 forkle(b, LIN, LIN2);
@@ -608,6 +599,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#cf9468',
         haar: '#382a36',
         hode: 'hale',
+        ansikt: 2,
+        hatt: true,
         pose: {
             hs: -0.7,
             hr: -0.25,
@@ -714,6 +707,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#fbdcc2',
         haar: '#d6752f',
         hode: 'krolle',
+        ansikt: 2,
         pose: {
             hs: -0.62,
             hr: -0.45,
@@ -917,6 +911,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#a06a47',
         haar: '#54392a',
         hode: 'kort',
+        ansikt: 4,
+        hatt: true,
         pose: {
             hs: -0.75,
             hr: -0.35,
@@ -928,6 +924,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.5,
             nikk: -0.02,
         },
+        vink: 'venstre',
         deler: {
             bak: (b) => {
                 // Hesten titter fram over skulderen.
@@ -1180,6 +1177,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         haar: '#d6752f',
         hode: 'skjegg',
         stor: 1.12,
+        bygning: 'hogd',
+        ansikt: 1,
         pose: {
             hs: -0.95,
             hr: -0.35,
@@ -1191,6 +1190,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.5,
             nikk: 0,
         },
+        vink: 'venstre',
         deler: {
             hode: (b) => {
                 skaut(b, '#8c3a34', null, 1.5, -0.42);
@@ -1251,6 +1251,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#7d4f35',
         haar: '#382a36',
         hode: 'krolle',
+        ansikt: 3,
         pose: {
             hs: -0.68,
             hr: 0.15,
@@ -1262,6 +1263,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             va: -1.15,
             nikk: 0.02,
         },
+        vink: 'nikk',
         deler: {
             hode: (b) => {
                 // Hårbånd med knute, og leire på kinnet.
@@ -1296,7 +1298,6 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
                     );
                 ball(b, 0.045, '#e8a23c', 0.12, 0.555, 0.215, 0, 0, 0, 1, 1);
                 ball(b, 0.024, '#c9794e', -0.165, 0.21, 0.2, 0, -0.6, 0.4, [1.5, 0.6, 0.3], 1);
-                glis(b);
             },
             bryst: (b) => {
                 forkle(b, '#e6cfa6', '#b9764c');
@@ -1359,6 +1360,7 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#fbdcc2',
         haar: '#e9bd62',
         hode: 'hale',
+        ansikt: 0,
         pose: {
             hs: -0.72,
             hr: -0.35,
@@ -1375,7 +1377,6 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
                 // Blyanten bak øret.
                 stang(b, [0.262, 0.31, -0.08], [0.25, 0.38, 0.2], 0.016, 0.016, '#f0b838', 6);
                 stang(b, [0.25, 0.38, 0.2], [0.247, 0.394, 0.25], 0.015, 0.002, LIN2, 6);
-                glis(b);
             },
             bryst: (b) => {
                 // Seler, og belte med lommer til verktøy.
@@ -1475,6 +1476,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         hud: '#cf9468',
         haar: '#54392a',
         hode: 'skjegg',
+        ansikt: 4,
+        hatt: true,
         pose: {
             hs: -0.8,
             hr: -0.4,
@@ -1602,6 +1605,8 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
         haar: '#9a5730',
         hode: 'kort',
         stor: 0.96,
+        ansikt: 3,
+        hatt: true,
         pose: {
             hs: -1.1,
             hr: -0.35,
@@ -1649,7 +1654,6 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
                     '#fffaf0',
                     '#f0c86a'
                 );
-                glis(b);
             },
             bryst: (b) => {
                 // Budbringerens drakt: gult felt med et horn på.
@@ -1720,30 +1724,4 @@ export const ROLLER: Record<Rolle, Beskrivelse> = {
             },
         },
     },
-};
-
-const lagdel = (f: (b: Bygg) => unknown, k: Rolledel) => {
-    const b = ny();
-    f(b);
-    return b.geo(k === 'bryst' ? 0.18 : 0.1);
-};
-const DEL: Rolledel[] = ['hode', 'bryst', 'hoyre', 'venstre'];
-const ferdige: Partial<Record<Rolle, Partial<Record<Rolledel, T.BufferGeometry>>>> = {};
-/** Det rollen har på hodet, på kroppen og i hendene. Bygges første gang noen trenger det. */
-export const rolledeler = (r: Rolle) => {
-    let d = ferdige[r];
-    if (d) return d;
-    d = ferdige[r] = {};
-    fro(77);
-    for (const k of DEL) {
-        const f = ROLLER[r].deler[k];
-        if (!f) continue;
-        d[k] = lagdel(f, k);
-    }
-    return d;
-};
-/** Den samme delen, bygd ekstra glatt. Den som ber om den, må kaste den selv. */
-export const glattrolle = (r: Rolle, k: Rolledel) => {
-    fro(77);
-    return lagdel(ROLLER[r].deler[k]!, k);
 };

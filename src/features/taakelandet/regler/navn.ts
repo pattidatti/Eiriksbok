@@ -17,5 +17,12 @@ export const erFolkenavn = (s: string) => {
 };
 export const erTeignavn = (s: string) =>
     TEIGNAVN_A.some((a) => s.startsWith(a) && TEIGNAVN_B.includes(s.slice(a.length)));
-/** Det du kan si til andre, med én tast. */
-export const ROP = ['Hei!', 'Kom hit!', 'Hjelp!', 'Takk!', 'Pass på!', 'Bra jobba!'];
+/** Det du kan si til andre, med én tast. De siste må du finne først, se `ROPSKATT`. */
+// prettier-ignore
+export const ROP = ['Hei!', 'Kom hit!', 'Hjelp!', 'Takk!', 'Pass på!', 'Bra jobba!', 'Hoi-ho!', 'Hysj!', 'Stedet er vårt!'];
+/** Rop nummer 6 og oppover hører til disse tingene i samlingen. */
+export const ROPSKATT = ['ropLur', 'ropHysj', 'ropSeier'];
+/** Kan eleven rope dette ennå? */
+export const kanRope = (gjort: Record<string, number>, n: number) =>
+    n < ROP.length - ROPSKATT.length ||
+    !!gjort[`skatt:${ROPSKATT[n - (ROP.length - ROPSKATT.length)]}`];

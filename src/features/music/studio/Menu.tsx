@@ -64,7 +64,7 @@ export function Menu({ x, y, items, colors }: MenuState) {
                     >
                         {item.label}
                         {!sheet && (
-                            <span className="text-[max(13px,0.8125rem)] font-normal text-dempet">
+                            <span className="text-[max(var(--minst,13px),0.8125rem)] font-normal text-dempet">
                                 {item.keys}
                             </span>
                         )}

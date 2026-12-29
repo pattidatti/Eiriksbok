@@ -1,7 +1,9 @@
 // Forbindelsen til tjeneren, sett fra maskinen til eleven. Sender så lite som mulig, for det er det som koster.
 
+import { byttNokkel } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
+import { klem, vinkel } from '../regler/tall';
 import type { Kryp, Treff } from '../regler/kryp';
 import { ROP } from '../regler/navn';
 import type { Spiller } from '../regler/spiller';
@@ -11,7 +13,19 @@ import type { Verden } from '../regler/verden';
 import type { Spill } from '../spill';
 import { Andre } from './andre';
 import { kan } from '../regler/evner';
-import { FLAGG, RIDBIT, type Inn, type Ut } from './pakker';
+import { DOGN } from '../scene/himmel';
+import { verdenstid } from '../scene/kjemper';
+import {
+    FLAGG,
+    FOLGE_MAKS,
+    RIDBIT,
+    VENDT,
+    lesVend,
+    medVend,
+    type Inn,
+    type Innedata,
+    type Ut,
+} from './pakker';
 
 export type AndresTeig = Teig & { eier?: number; eiernavn?: string; apen?: boolean };
 export type Start = { id: number; s: Spiller; w: Verden; teig: Teig | null };
@@ -25,6 +39,10 @@ export class Nett {
     readonly teiger = new Map<number, AndresTeig>();
     readonly hauger = new Map<number, { id: number; x: number; z: number }>();
     folge: [number, string][] = [];
+    /** Hvor mange som er inne, deg selv medregnet. */
+    antall = 1;
+    /** De andre som er inne. Hentes bare når eleven vil se dem. */
+    inne: Innedata[] = [];
     /** Noen har spurt om å slå følge. */
     spor: { id: number; navn: string; til: number } | null = null;
     naer = false;
@@ -65,6 +83,9 @@ export class Nett {
         this.andre = new Andre(s, overlegg);
         this.hekt(ws);
     }
+    /** Tjeneren vet ikke hvor vi er: vi er nettopp koblet på, gikk inn i en hule, eller noen kom nær. Da sier
+     * vi fra, også når vi står helt stille. */
+    private nyP = true;
     private hekt(ws: WebSocket) {
         ws.onmessage = (e) => {
             for (const u of JSON.parse(e.data as string) as Ut[]) this.ut(u);
@@ -77,10 +98,16 @@ export class Nett {
     }
     private borte(kode: number) {
         if (this.slutt || !this.oppe) return;
+        const styrt = this.styrt;
         this.oppe = false;
         this.naer = this.styrt = false;
+        this.antall = 1;
+        this.inne = [];
         this.andre.tom();
         this.s.fiender.sluttSpeil();
+        // Tjeneren viste oss bare dem som var nær.
+        if (styrt) this.s.fyllHula(100);
+        this.s.villmark.leder.mistet();
         if (kode === ANNETVINDU) {
             // Prøvde vi igjen, ville de to vinduene kastet hverandre ut i det uendelige.
             this.slutt = true;
@@ -90,7 +117,8 @@ export class Nett {
                 'varsel'
             );
         }
-        if (performance.now() - this.paaSiden > 60_000) this.forsok = 0;
+        // Du bytter gjerne app flere ganger på rad. Da skal du ikke vente lenger for hver gang.
+        if (performance.now() - this.paaSiden > 8_000) this.forsok = 0;
         this.s.tavle.si('Du mistet de andre. Prøver igjen.', 'varsel');
         this.igjen();
     }
@@ -101,27 +129,32 @@ export class Nett {
             return document.addEventListener('visibilitychange', () => this.igjen(), {
                 once: true,
             });
-        setTimeout(
-            () => {
-                if (this.slutt) return;
-                const ws = new WebSocket(this.url);
-                ws.onmessage = (e) => {
-                    const l = JSON.parse(e.data as string) as Ut[];
-                    if (l[0][0] === 'hei') this.tilbake(ws);
-                    // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
-                    if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
-                };
-                ws.onclose = () => this.igjen();
-            },
-            Math.min(300, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
+        const prov = () => {
+            clearTimeout(klokke);
+            removeEventListener('online', prov);
+            if (this.slutt || this.oppe) return;
+            const ws = new WebSocket(this.url);
+            ws.onmessage = (e) => {
+                const l = JSON.parse(e.data as string) as Ut[];
+                if (l[0][0] === 'hei') this.tilbake(ws);
+                // Er det fullt, prøver vi igjen senere. Hviler verden, er det slutt for i dag.
+                if (l[0][0] !== 'nei') for (const u of l) this.ut(u);
+            };
+            ws.onclose = () => this.igjen();
+        };
+        const klokke = setTimeout(
+            prov,
+            Math.min(60, 2 ** this.forsok++) * 1000 * (0.7 + Math.random() * 0.6)
         );
+        // Kommer nettet tilbake, er det ingen grunn til å vente.
+        addEventListener('online', prov);
     }
     private tilbake(ws: WebSocket) {
         this.ws = ws;
         this.oppe = true;
         this.paaSiden = performance.now();
         this.hekt(ws);
-        this.sistP.tid = -99;
+        this.nyP = true;
         this.bytter = 0;
         if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
         this.sidenLagring = LAGREHVERT;
@@ -144,6 +177,7 @@ export class Nett {
     }
     private bytte() {
         this.bytter++;
+        this.nyP = true;
         this.styrt = false;
         this.s.fiender.sluttSpeil();
     }
@@ -170,18 +204,22 @@ export class Nett {
             s.tavle.endret();
         }
         if (!this.oppe) return;
-        const flagg =
+        const fart = s.farten,
+            r = fart > 0.3 ? s.fartsretning : j.vilR,
+            // Hvor kroppen er vendt når du går sidelengs eller rygger.
+            vend = fart > 0.3 && s.kropp.modus !== 'klatre' ? vinkel(r, j.vilR) : 0,
+            flagg =
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
                 (s.funn.rir << RIDBIT) |
                 (kan(s.sp, 'blomsterspor') ? FLAGG.blomster : 0) |
+                (!s.hule && s.fiender.trygt(j.x, j.z) ? FLAGG.lys : 0) |
                 { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
                     s.kropp.modus
                 ],
             // Et vanlig hopp er kort. Det holder å si fra når du er et annet sted enn på bakken.
             y = s.hule || Math.abs(j.y - s.gulv(j.x, j.z)) < 0.4 ? undefined : +j.y.toFixed(1),
-            fart = s.farten,
             p = this.sistP,
             siden = na - p.tid,
             gjettY = (p.y ?? j.y) + (p.flagg & FLAGG.sveve ? -1.75 * Math.min(siden, 3) : 0),
@@ -191,31 +229,84 @@ export class Nett {
                 Math.hypot(gjettX - j.x, gjettZ - j.z) +
                 (p.y === undefined ? (y === undefined ? 0 : 0.8) : Math.abs(gjettY - j.y) * 0.8);
         // Alene holder det å si fra av og til. Sammen med andre sier vi fra når de ellers ville gjettet feil.
-        const maa = this.naer
-            ? siden > this.takt * 0.95 &&
-              (feil > 0.7 ||
-                  flagg !== p.flagg ||
-                  Math.abs(fart - p.fart) > 1.5 ||
-                  (fart > 0.5 && siden > 2.5))
-            : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6;
+        const maa =
+            this.nyP ||
+            (this.naer
+                ? siden > this.takt * 0.95 &&
+                  (feil > 0.7 ||
+                      flagg !== (p.flagg & ~VENDT) ||
+                      Math.abs(fart - p.fart) > 1.5 ||
+                      Math.abs(vinkel(lesVend(p.flagg), vend)) > 0.4 ||
+                      // Snur du deg på stedet, holder det at de ser det litt etter.
+                      (fart < 0.3 &&
+                          Math.abs(vinkel(p.r, r)) > (siden > 2 ? 0.2 : siden > 0.8 ? 0.5 : 9)) ||
+                      (fart > 0.5 && siden > 2.5))
+                : siden > 5 && Math.hypot(p.x - j.x, p.z - j.z) > 6);
         if (maa) {
-            const r = fart > 0.3 ? s.fartsretning : j.r;
-            this.sistP = { x: j.x, z: j.z, r, fart, flagg, y, tid: na };
+            this.nyP = false;
+            const alt = medVend(flagg, Math.abs(vend) > 0.15 ? vend : 0);
+            this.sistP = { x: j.x, z: j.z, r, fart, flagg: alt, y, tid: na };
             const p: Inn = [
                 'p',
                 +j.x.toFixed(1),
                 +j.z.toFixed(1),
                 +r.toFixed(2),
                 +fart.toFixed(1),
-                flagg,
+                alt,
             ];
             if (y !== undefined) p.push(y);
             this.si(p, true);
         }
+        this.delTida(dt);
+        glidUr(dt);
         this.sidenLagring += dt;
         if (this.sidenLagring > LAGREHVERT) return this.lagre();
         const vent = this.haster ? (this.naer ? this.takt * 0.85 : 0.12) : this.naer ? 0.8 : 4;
         if (na - this.sist > vent) this.send();
+    }
+    /* ---------- klokka på himmelen ---------- */
+    /** Klokka de andre har fått vite om, og den vi er på vei mot. */
+    private delt = -1;
+    private motTid: number | null = null;
+    private sidenTid = 0;
+    /** Går dere sammen, skal det være natt hos dere på likt. Da retter den med høyest nummer klokka si, og
+     * himmelen glir dit på noen sekunder. Sover en av dere, blir det morgen for alle. */
+    private delTida(dt: number) {
+        const h = this.s.himmel,
+            gaar = (dt * 24) / DOGN;
+        this.sidenTid += dt;
+        if (this.s.dagen.skumrer) this.motTid = null;
+        if (this.motTid !== null) {
+            this.motTid = (this.motTid + gaar) % 24;
+            const d = skjevt(this.motTid, h.klokke);
+            h.klokke = (h.klokke + klem(d, -1.1 * dt, 1.1 * dt) + 24) % 24;
+            if (Math.abs(d) > 0.05) return;
+            this.motTid = null;
+            this.delt = h.klokke;
+            return this.si(['tid', +h.klokke.toFixed(2), 0]);
+        }
+        if (!this.naer || this.s.hule) return void (this.delt = -1);
+        if (this.delt >= 0) this.delt = (this.delt + gaar) % 24;
+        const hopp = this.delt >= 0 && Math.abs(skjevt(h.klokke, this.delt)) > 0.8;
+        if ((this.delt >= 0 && !hopp) || this.sidenTid < 3) return;
+        this.sidenTid = 0;
+        this.delt = h.klokke;
+        this.si(['tid', +h.klokke.toFixed(2), hopp ? 1 : 0], true);
+    }
+    /** Skal himmelen din følge klokka til denne eleven? I en hel klasse har alle hver sin første dag, og den
+     * skal ingen fremmede få spole. De du går sammen med eller sitter ved bålet med, følger du. */
+    private tarTid(id: number, klokke: number, hopp: boolean) {
+        const { s } = this,
+            g = s.sp.gjort,
+            a = this.andre.liste.get(id),
+            d = a ? Math.hypot(a.x - s.jeg.x, a.z - s.jeg.z) : 1e9,
+            sammen = this.iFolge(id) || d < 16;
+        if (s.hule || s.lysene.viser || s.dagen.skumrer) return false;
+        // Den første natta di får du ha, selv om vennen din alt har sovet. Men er det kveld der dere sitter
+        // sammen, er det kveld for deg også.
+        if (!g.sovet)
+            return sammen && (hopp ? !!g.storforbi || klokke > 16 || klokke < 4 : id < this.id);
+        return hopp ? sammen : id < this.id;
     }
     /** Står to elever inni hverandre, glir de fra hverandre. Den som går, kommer alltid forbi. */
     private gjorPlass(dt: number) {
@@ -245,31 +336,55 @@ export class Nett {
             case 'verden':
                 return s.samfunn.nyVerden(u[1]);
             case 'hvem':
-                return this.andre.hvem(u[1], u[2], u[3], u[4]);
+                return this.andre.hvem(u[1], u[2], u[3], u[4], u[5]);
             case 'folk':
                 return this.andre.folk(u[1]);
             case 'borte':
                 return this.andre.borte(u[1]);
             case 'naer':
                 this.naer = !!u[1];
-                this.sistP.tid = -99;
+                this.nyP = true;
                 return;
             case 'styrer':
                 // Svaret kan gjelde stedet du nettopp gikk fra.
                 if (u[2] !== this.bytter) return;
                 if (u[1]) {
                     this.styrt = true;
-                    this.si(['kryp', s.fiender.liste.filter((k) => k.t !== 'dod').map(kort)], true);
+                    const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),
+                        m = s.hule ? undefined : s.villmark.leder.deles();
+                    this.si(m ? ['kryp', l, m] : ['kryp', l], true);
                     s.fiender.begynnSpeil();
                 } else {
                     this.styrt = false;
                     s.fiender.sluttSpeil(u[3] ?? []);
+                    s.villmark.leder.slippes(u[4] ?? []);
                 }
                 return;
+            case 'tid':
+                if (this.tarTid(u[1], u[2], !!u[3])) this.motTid = u[2];
+                return;
+            case 'stor':
+                return s.villmark.storNatt(u[2]);
+            case 'ur':
+                return stillUr(u[1]);
+            case 'scene':
+                return this.styrt ? s.villmark.leder.fikk(u[1]) : undefined;
+            case 'ikkescene':
+                return s.villmark.leder.avvist(u[1]);
+            case 'valg':
+                return s.villmark.leder.valgt(u[1], u[2]);
+            case 'tent':
+                return s.villmark.tent(u[1], u[2], u[3], u[4]);
             case 'k':
                 return this.styrt ? s.fiender.speile(u[1]) : undefined;
             case 'h':
                 return s.fiender.fraTjener(u[1] as Exclude<Treff['slag'], 'treff'>, u[2], !!u[3]);
+            case 'sammen':
+                return s.samspill.sammen(u[1], u[2], u[3], u[4]);
+            case 'opp':
+                return s.samspill.reist(u[1]);
+            case 'tre':
+                return s.samspill.treFalt(u[1], u[2], u[3], u[4]);
             case 'au': {
                 const [, fra, skade, x, z, kast] = u;
                 if (fra > 0) {
@@ -311,6 +426,13 @@ export class Nett {
                 }
                 this.folge = u[1];
                 return s.tavle.endret();
+            case 'antall':
+                this.antall = u[1];
+                if (u[2]) s.tavle.si(`${u[2]} kom inn.`, 'nyhet');
+                return s.tavle.endret();
+            case 'inne':
+                this.inne = u[1];
+                return s.tavle.endret();
             case 'haug':
                 this.hauger.set(u[1], { id: u[1], x: u[2], z: u[3] });
                 return;
@@ -319,6 +441,16 @@ export class Nett {
                 return;
             case 'gi':
                 return s.faaSekk(u[1]);
+            case 'kode':
+                return s.tavle.sett({ kode: u[1] });
+            case 'navn':
+                s.sp.navn = u[1];
+                return s.tavle.endret();
+            case 'nokkel':
+                this.slutt = true;
+                s.lagre = null;
+                byttNokkel(u[1]);
+                return location.reload();
             case 'beholdt':
                 s.sp.sekk = tilTolv(u[1]);
                 s.mistetIngenting();
@@ -335,6 +467,12 @@ export class Nett {
         }
     }
     /* ---------- sammen ---------- */
+    hentFolk() {
+        this.si(['inne'], true);
+    }
+    harSpurt(id: number) {
+        return this.s.naa - (this.spurt.get(id) ?? -99) < 12;
+    }
     iFolge(id: number) {
         return this.folge.some(([i]) => i === id);
     }
@@ -354,20 +492,44 @@ export class Nett {
         this.sporOm(a.id, a.navn);
     }
     private spurt = new Map<number, number>();
-    private sporOm(id: number, navn: string) {
-        if (this.s.naa - (this.spurt.get(id) ?? -99) < 12) return;
+    sporOm(id: number, navn: string) {
+        if (this.harSpurt(id)) return;
         this.spurt.set(id, this.s.naa);
         this.si(['spor', id], true);
         lyd('klikk');
         this.s.tavle.si(`Du spurte ${navn} om å slå følge.`);
     }
+    /** De du kan spørre på én gang. Er dere flere enn det er plass til i et følge, må du velge selv. */
+    kanSporre() {
+        const l = this.inne.filter(([id]) => !this.iFolge(id));
+        return l.length + Math.max(1, this.folge.length) > FOLGE_MAKS
+            ? []
+            : l.filter(([id]) => !this.harSpurt(id));
+    }
+    sporAlle() {
+        const l = this.kanSporre();
+        if (!l.length) return;
+        for (const [id] of l) {
+            this.spurt.set(id, this.s.naa);
+            this.si(['spor', id], true);
+        }
+        lyd('klikk');
+        this.s.tavle.si('Du spurte alle om å slå følge.');
+    }
     /** Står du ved en annen elev og ikke noe annet, kan du slå følge. */
     tilbud() {
         if (this.spor)
             return { tekst: `Slå følge med ${this.spor.navn}`, gjor: () => this.folgeKnapp() };
-        const a = this.oppe && this.andre.naermest(2.6);
-        if (!a || !a.navn || this.iFolge(a.id) || this.s.naa - (this.spurt.get(a.id) ?? -99) < 12)
-            return null;
+        // Midt i en kamp er det ikke tid for det.
+        const { s } = this,
+            travelt =
+                !!s.tavle.s.sjef ||
+                s.fiender.fare > 0.2 ||
+                s.lysene.viser ||
+                s.kamera.flyr ||
+                s.gardene.feirer,
+            a = this.oppe && !travelt && this.andre.naermest(2.6);
+        if (!a || !a.navn || this.iFolge(a.id) || this.harSpurt(a.id)) return null;
         return { tekst: `Slå følge med ${a.navn}`, gjor: () => this.sporOm(a.id, a.navn) };
     }
     forlat() {
@@ -422,6 +584,22 @@ export class Nett {
         this.ws.close();
     }
 }
+/** Timer fra `b` til `a` den korteste veien rundt klokka. */
+const skjevt = (a: number, b: number) => ((a - b + 36) % 24) - 12;
+/** Klokka på maskinen kan gå feil. De store skal være på samme sted hos alle, så de følger tjeneren.
+ * En beskjed kan bli liggende og vente mens landet bygges, og da ser tjeneren ut til å ligge etter. Derfor
+ * gjelder den av de siste beskjedene som kom fortest fram. */
+const ur = { prover: [] as number[], mal: 0 };
+const stillUr = (ms: number) => {
+    ur.prover.push((ms - Date.now()) / 1000);
+    if (ur.prover.length > 8) ur.prover.shift();
+    ur.mal = Math.max(...ur.prover);
+    if (ur.prover.length === 1 || Math.abs(ur.mal - verdenstid.skyv) > 40) verdenstid.skyv = ur.mal;
+};
+/** Små feil rettes litt etter litt, så ingen av de store hopper. */
+const glidUr = (dt: number) => {
+    if (ur.prover.length) verdenstid.skyv += klem(ur.mal - verdenstid.skyv, -0.8 * dt, 1.5 * dt);
+};
 const tilTolv = (l: Sekk) => {
     const s = tomSekk();
     for (const p of l) if (p) legg(s, p.t, p.n);
@@ -454,7 +632,9 @@ export const kobleTil = (url: string): Promise<Kontakt | string> =>
             clearTimeout(t);
             const l = JSON.parse(e.data as string) as Ut[],
                 [u] = l;
-            ko.push(...l.filter((q) => q[0] !== 'hei'));
+            // Klokka må stilles med en gang. Landet bruker noen sekunder på å bli bygd.
+            for (const q of l) if (q[0] === 'ur') stillUr(q[1]);
+            ko.push(...l.filter((q) => q[0] !== 'hei' && q[0] !== 'ur'));
             if (u[0] === 'hei')
                 ok({
                     ws,

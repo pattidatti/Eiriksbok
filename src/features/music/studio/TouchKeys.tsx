@@ -173,7 +173,7 @@ function Pad({ code, name, color }: { code: string; name: string; color: string 
         <button
             type="button"
             data-tast={code}
-            className={`focus-ring min-h-0 min-w-0 overflow-hidden rounded-rad px-0.5 text-[max(13px,0.8125rem)] leading-tight sm:text-under font-bold transition-transform duration-75 ${down ? 'scale-95 bg-blekk text-white' : `text-blekk ${color}`}`}
+            className={`focus-ring min-h-0 min-w-0 overflow-hidden rounded-rad px-0.5 text-[max(var(--minst,13px),0.8125rem)] leading-tight sm:text-under font-bold transition-transform duration-75 ${down ? 'scale-95 bg-blekk text-white' : `text-blekk ${color}`}`}
         >
             {name}
         </button>
@@ -199,7 +199,7 @@ function PianoRow({ from, whites, keyId }: { from: number; whites: number; keyId
         </>
     );
     return (
-        <div className="flex min-h-0 flex-1">
+        <div className="studio-tangenter flex min-h-0 flex-1">
             {white.map((i, at) => {
                 const code = `tone${i}`;
                 const black = BLACK.includes((i + 1) % 12) && at < white.length - 1;

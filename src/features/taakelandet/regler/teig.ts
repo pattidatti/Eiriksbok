@@ -1,11 +1,12 @@
 // Teigen: din egen bit av landet. Hvor den kan ligge, hva du kan bygge, og hvem som får bruke det.
 
 import { funnIVeien } from './funn';
+import { gardVed } from './gardene';
 import { HULER } from './huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, elvVed, hoyde, linjene } from './kart';
 import { klem } from './tall';
 import type { Benk, Tingen } from './ting';
-import type { Verden } from './verden';
+import { sperret, type Verden } from './verden';
 
 export const TEIGSIDE = 36;
 export const SKJOTEPRIS = 60;
@@ -33,7 +34,10 @@ export type Byggting =
     | 'hylle'
     | 'plante'
     | 'banner'
-    | 'blomster';
+    | 'blomster'
+    | 'snorkestein'
+    | 'lyktetre'
+    | 'trollkonge';
 /** `y` er med når tingen står på et gulv og ikke på bakken. */
 export type Bygd = { t: Byggting; x: number; z: number; r: number; tid?: number; y?: number };
 export type Hvem = 'meg' | 'klan' | 'alle' | 'betaling';
@@ -89,6 +93,9 @@ export const BYGG: Record<Byggting, Byggvare> = {
     blomster:    { navn: 'Blomsterbed', gruppe: 'Ute', om: 'Får sommerfuglene til å komme.', koster: [['urt', 1]], niva: 2, xp: 10, l: 2, b: 1.2, h: 0 },
     aaker:       { navn: 'Urteåker', gruppe: 'Ute', om: 'Gir seks urter hver gang den er moden.', koster: [['tre', 2], ['urt', 3]], niva: 2, xp: 30, l: 4, b: 3, h: 0 },
     plante:      { navn: 'Lite tre', gruppe: 'Ute', om: 'Et tre som aldri blir hogd.', koster: [['urt', 1], ['tre', 1]], niva: 3, xp: 10, l: 1, b: 1, h: 3 },
+    snorkestein: { navn: 'Snorkesteinen', gruppe: 'Ute', om: 'Et lite troll som sover i hagen din.', koster: [], niva: 1, xp: 0, l: 1.9, b: 1.7, h: 1.2, krever: 'skatt:snorkestein' },
+    lyktetre:    { navn: 'Lyktetreet', gruppe: 'Ute', om: 'Lyser opp hagen når det blir mørkt.', koster: [], niva: 1, xp: 0, l: 0.9, b: 0.9, h: 3, krever: 'skatt:lyktetre' },
+    trollkonge:  { navn: 'Trollkongen', gruppe: 'Ute', om: 'Han passer på huset ditt.', koster: [], niva: 1, xp: 0, l: 1.8, b: 1.8, h: 2.2, krever: 'skatt:trollkonge' },
     hytte:       { navn: 'Hytte', gruppe: 'Gammelt', om: '', koster: [['tre', 20], ['stein', 10]], niva: 5, xp: 120, l: 5.6, b: 5, h: 5 },
     hus:         { navn: 'Stort hus', gruppe: 'Gammelt', om: '', koster: [['tre', 35], ['stein', 25], ['leire', 10]], niva: 14, xp: 300, l: 5.6, b: 5.4, h: 7 },
     mur:         { navn: 'Steinmur', gruppe: 'Gammelt', om: '', koster: [['stein', 5]], niva: 7, xp: 24, l: 4, b: 1, h: 3 },
@@ -116,7 +123,7 @@ export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
 export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
-    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 62))
+    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 62) || gardVed(x, z, 56))
         return 'Stedet her er for alle.';
     if (
         [...andre, ...Object.values(NABOTOMT).map(([a, b]) => ({ x: a, z: b }))].some(
@@ -190,7 +197,7 @@ export const gaarForbi = (w: Verden, x: number, z: number) => {
         const v = veier[k];
         let d = 1e9;
         for (let i = 0; i < v.x.length; i += 2) d = Math.min(d, Math.hypot(v.x[i] - x, v.z[i] - z));
-        if (d > 130 || w.stengt[b] || w.stengt[a]) return;
+        if (d > 130 || sperret(w, b) || sperret(w, a)) return;
         n +=
             Math.max(a ? Math.min(w.flyt[a], w.flyt[b]) : w.flyt[b], 0) *
             klem(1.35 - d / 100, 0, 1);

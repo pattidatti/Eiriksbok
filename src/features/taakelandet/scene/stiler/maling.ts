@@ -3,6 +3,7 @@
 
 import * as T from 'three';
 import { klem, lagTilfeldig } from '../../regler/tall';
+import { folkestoff } from '../bygg';
 
 const N = 256;
 /** Lagene i arket. */
@@ -14,11 +15,15 @@ const L = {
     haar: 4,
     toy: 5,
     kappe: 6,
-    fjes: 7,
     lin: 8,
     gull: 9,
     skjort: 10,
+    /** Ansiktene ligger etter hverandre: to til Hogd (elevene og smeden), og så resten til Rank. */
+    hogd: 11,
+    rank: 13,
 };
+/** Så mange ansikter folk i landet har å velge mellom. */
+export const ANSIKTER = 5;
 
 const LAER = ['#7a5136', '#5c3b28', '#a87a50', '#c8924f', '#5c3523'],
     METALL = [
@@ -32,8 +37,22 @@ const LAER = ['#7a5136', '#5c3b28', '#a87a50', '#c8924f', '#5c3523'],
         '#9aa5bd',
         '#7d8498',
         '#a4adc2',
+        '#c3cbdc',
+        '#8d97ad',
+        '#d5dcea',
     ],
-    TOY = ['#f6e9c8', '#b98552', '#e07a5a', '#d9483b', '#ef7a5e'],
+    TOY = [
+        '#f6e9c8',
+        '#fbf1d8',
+        '#fffaf0',
+        '#e6cfa6',
+        '#e8d8b4',
+        '#9a6840',
+        '#d9483b',
+        '#b98552',
+        '#e07a5a',
+        '#ef7a5e',
+    ],
     HAAR = ['kort', 'skjegg', 'fletter', 'hale', 'krolle'],
     VAAPEN = ['sverd', 'sverd3', 'oks', 'hakke'];
 /** Hva slags stoff en farge på en kroppsdel er laget av. */
@@ -42,15 +61,16 @@ export const lagFor = (del: string, f: string) => {
     if (METALL.includes(f)) return L.metall;
     if (f === '#f2c04e') return L.gull;
     if (TOY.includes(f)) return L.lin;
-    // Ansikter uten strek, som i Rank, har denne fargen.
-    if (f[0] !== '!' || f === '!#fffefe') return L.ingen;
+    // Hud uten ansikt på (nese og ører), og hodet til Rank.
+    if (f[0] !== '!' || f === '!#f6e2db' || f === '!#f3dcd7') return L.ingen;
+    if (f === '!#fffefe') return L.rank;
     if (HAAR.includes(del)) return L.haar;
     if (VAAPEN.includes(del)) return L.metall;
     return (
         {
             kropp: L.troye,
             kappe: L.kappe,
-            hode: L.fjes,
+            hode: L.hogd,
             ryggsekk: L.laer,
             skjort: L.skjort,
             laar: L.toy,
@@ -90,7 +110,7 @@ export const brettUt = (g: T.BufferGeometry, lag: number[]) => {
         const [lav, hoy, bred] = kasse.get(l)!,
             midt = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
         // Ansiktet males bare foran. Nakke og bakhode er rene.
-        if (l === L.fjes && midt < 0.04) l = L.ingen;
+        if (l >= L.hogd && midt < 0.04) l = L.ingen;
         const [rundt, meter] = RUTE[l] ?? [1, 0];
         let forste = 0;
         for (let k = i; k < i + 3; k++) {
@@ -99,7 +119,7 @@ export const brettUt = (g: T.BufferGeometry, lag: number[]) => {
                 z = p.getZ(k);
             let u: number;
             if (l === L.kappe) u = x / (bred * 2) + 0.5;
-            else if (l === L.fjes) u = x / (bred * 1.91) + 0.5;
+            else if (l >= L.hogd) u = x / (bred * 1.91) + 0.5;
             else {
                 u = Math.atan2(x, z) / (Math.PI * 2) + 0.5;
                 // Trekanter som krysser sømmen bak, må holde sammen.
@@ -109,7 +129,7 @@ export const brettUt = (g: T.BufferGeometry, lag: number[]) => {
                 u *= rundt;
             }
             const v =
-                l === L.fjes ? y / (hoy * 1.041) : meter ? y / meter : (y - lav) / (hoy - lav || 1);
+                l >= L.hogd ? y / (hoy * 1.041) : meter ? y / meter : (y - lav) / (hoy - lav || 1);
             ut.set([u, v, l], k * 3);
         }
     }
@@ -194,6 +214,402 @@ const fold = (c: Pensel, x: number, y: number, dx: number, dy: number, b: number
     ];
     strek(c, p(b * 1.3), b * 1.8, 190, 0.45);
     strek(c, p(0), b, 48, 0.75);
+};
+const hogdfjes = (c: Pensel) => {
+    const y = (m: number) => N * (1 - m / 0.38),
+        x = (m: number) => N * (0.5 + m / 0.34);
+    for (const s of [-1, 1]) {
+        // Vipper, pose under øyet, linje fra nesa og skygge under kinnbeinet.
+        strek(
+            c,
+            [
+                [x(s * 0.034), y(0.218)],
+                [x(s * 0.066), y(0.232)],
+                [x(s * 0.104), y(0.214)],
+            ],
+            5,
+            22
+        );
+        strek(
+            c,
+            [
+                [x(s * 0.045), y(0.17)],
+                [x(s * 0.068), y(0.163)],
+                [x(s * 0.09), y(0.17)],
+            ],
+            2.4,
+            60,
+            0.75
+        );
+        strek(
+            c,
+            [
+                [x(s * 0.038), y(0.128)],
+                [x(s * 0.05), y(0.112)],
+                [x(s * 0.062), y(0.098)],
+            ],
+            2.6,
+            55,
+            0.8
+        );
+        strek(
+            c,
+            [
+                [x(s * 0.13), y(0.125)],
+                [x(s * 0.108), y(0.1)],
+                [x(s * 0.092), y(0.066)],
+            ],
+            3,
+            62,
+            0.6
+        );
+        strek(
+            c,
+            [
+                [x(s * 0.052), y(0.268)],
+                [x(s * 0.02), y(0.274)],
+                [x(0), y(0.27)],
+            ],
+            2.2,
+            70,
+            0.55
+        );
+        for (const [a, b] of [
+            [0.08, 0.148],
+            [0.098, 0.153],
+            [0.09, 0.138],
+            [0.108, 0.141],
+        ]) {
+            c.fillStyle = 'rgba(70,70,70,.7)';
+            c.beginPath();
+            c.arc(x(s * a), y(b), 1.9, 0, 7);
+            c.fill();
+        }
+    }
+    // Munnen, med skygge under leppa og en strek på haka.
+    strek(
+        c,
+        [
+            [x(-0.052), y(0.084)],
+            [x(-0.02), y(0.073)],
+            [x(0.02), y(0.073)],
+            [x(0.054), y(0.088)],
+        ],
+        8,
+        0
+    );
+    strek(
+        c,
+        [
+            [x(-0.024), y(0.055)],
+            [x(0), y(0.05)],
+            [x(0.024), y(0.055)],
+        ],
+        5,
+        70,
+        0.7
+    );
+};
+/** Det som skiller ansiktene til Rank fra hverandre. */
+type Uttrykk = {
+    /** Hvor tykke brynene er, og hvor mye de peker opp (+) eller ned (-) mot nesa. */
+    bryn: number;
+    skraa: number;
+    munn: 'smil' | 'rett' | 'skjev' | 'glis' | 'lepper';
+    vipper?: boolean;
+    rynker?: boolean;
+    fregner?: boolean;
+    stubb?: boolean;
+};
+const UTTRYKK: Uttrykk[] = [
+    { bryn: 5.5, skraa: 0.002, munn: 'smil', fregner: true },
+    { bryn: 8, skraa: -0.001, munn: 'rett', rynker: true },
+    { bryn: 4.5, skraa: 0, munn: 'lepper', vipper: true },
+    { bryn: 6.5, skraa: 0.004, munn: 'glis' },
+    { bryn: 9, skraa: -0.004, munn: 'skjev', stubb: true },
+];
+const rankfjes = (c: Pensel, r: () => number, o: Uttrykk) => {
+    const X = (m: number) => N * (0.5 + m / 0.2139),
+        Y = (m: number) => N * (1 - m / 0.3227),
+        /** En strek med mål i meter på hodet. `s` speiler den til den andre siden. */
+        linje = (p: [number, number][], b: number, g: number, alfa = 1, s = 1) =>
+            strek(
+                c,
+                p.map(([x, y]) => [X(x * s), Y(y)] as [number, number]),
+                b,
+                g,
+                alfa
+            ),
+        flekk = (x: number, y: number, a: number, b: number, g: number, alfa: number) => {
+            const f = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+            f.addColorStop(0, `rgba(${g},${g},${g},${alfa})`);
+            f.addColorStop(1, `rgba(${g},${g},${g},0)`);
+            c.save();
+            c.translate(X(x), Y(y));
+            c.scale((a / 0.2139) * N, (b / 0.3227) * N);
+            c.fillStyle = f;
+            c.fillRect(-1, -1, 2, 2);
+            c.restore();
+        };
+    for (const s of [-1, 1]) {
+        // Myke skygger: øyehulen, kinnet og siden av nesa. Lys på kinnbeinet.
+        flekk(s * 0.043, 0.158, 0.034, 0.026, 40, 0.42);
+        flekk(s * 0.066, 0.098, 0.034, 0.03, 70, 0.34);
+        flekk(s * 0.064, 0.122, 0.022, 0.012, 235, 0.3);
+        flekk(s * 0.014, 0.125, 0.01, 0.034, 60, 0.4);
+        // Øvre øyelokk med en liten snert ytterst, folden over og linja under øyet.
+        linje(
+            [
+                [0.021, 0.147],
+                [0.03, 0.16],
+                [0.046, 0.164],
+                [0.06, 0.158],
+                [0.07, 0.149],
+            ],
+            o.vipper ? 7 : 5.5,
+            18,
+            1,
+            s
+        );
+        linje(
+            [
+                [0.028, 0.169],
+                [0.046, 0.174],
+                [0.064, 0.167],
+            ],
+            2,
+            50,
+            0.6,
+            s
+        );
+        linje(
+            [
+                [0.028, 0.129],
+                [0.043, 0.125],
+                [0.06, 0.131],
+            ],
+            2.2,
+            55,
+            0.65,
+            s
+        );
+        if (o.vipper)
+            for (const [x, y, dx, dy] of [
+                [0.058, 0.16, 0.012, 0.011],
+                [0.066, 0.155, 0.014, 0.006],
+            ])
+                linje(
+                    [
+                        [x, y],
+                        [x + dx * 0.6, y + dy * 0.4],
+                        [x + dx, y + dy],
+                    ],
+                    3.2,
+                    18,
+                    1,
+                    s
+                );
+        // Brynet er tykkest innerst.
+        linje(
+            [
+                [0.018, 0.181 + o.skraa],
+                [0.04, 0.192],
+                [0.074, 0.181],
+            ],
+            o.bryn * 0.62,
+            30,
+            0.95,
+            s
+        );
+        linje(
+            [
+                [0.018, 0.181 + o.skraa],
+                [0.032, 0.188 + o.skraa * 0.5],
+                [0.05, 0.191],
+            ],
+            o.bryn,
+            30,
+            0.95,
+            s
+        );
+        // Neseboret, og hjørnet av munnen.
+        linje(
+            [
+                [0.006, 0.1],
+                [0.011, 0.0975],
+                [0.015, 0.102],
+            ],
+            3,
+            35,
+            0.85,
+            s
+        );
+        if (o.rynker) {
+            linje(
+                [
+                    [0.02, 0.1],
+                    [0.032, 0.088],
+                    [0.037, 0.068],
+                ],
+                2.6,
+                45,
+                0.75,
+                s
+            );
+            for (const d of [-0.006, 0, 0.006])
+                linje(
+                    [
+                        [0.073, 0.146 + d * 0.6],
+                        [0.079, 0.146 + d],
+                        [0.086, 0.146 + d * 1.7],
+                    ],
+                    2,
+                    50,
+                    0.7,
+                    s
+                );
+            linje(
+                [
+                    [0.03, 0.119],
+                    [0.045, 0.115],
+                    [0.058, 0.121],
+                ],
+                2,
+                60,
+                0.6,
+                s
+            );
+        } else
+            linje(
+                [
+                    [0.021, 0.098],
+                    [0.027, 0.092],
+                    [0.031, 0.084],
+                ],
+                2,
+                60,
+                0.45,
+                s
+            );
+        if (o.fregner)
+            for (let i = 0; i < 8; i++)
+                flekk(s * (0.03 + r() * 0.046), 0.103 + r() * 0.018, 0.0032, 0.0032, 45, 0.85);
+    }
+    if (o.rynker)
+        for (const y of [0.206, 0.216])
+            linje(
+                [
+                    [-0.036, y - 0.002],
+                    [-0.012, y + 0.002],
+                    [0.012, y - 0.001],
+                    [0.036, y + 0.001],
+                ],
+                2,
+                60,
+                0.55
+            );
+    if (o.stubb)
+        for (let i = 0; i < 190; i++) {
+            const a = (r() - 0.5) * 2.4,
+                x = Math.sin(a) * 0.082 * (0.45 + r() * 0.55),
+                y = 0.09 - Math.cos(a) * 0.05 * (0.2 + r() * 0.8);
+            linje(
+                [
+                    [x, y],
+                    [x, y - 0.001],
+                    [x, y - 0.0025],
+                ],
+                1.5,
+                45,
+                0.55
+            );
+        }
+    if (o.munn === 'glis') {
+        // Åpen munn med tenner og tunge.
+        const kant = (u: number, under: number): [number, number] => [
+            X(u * 0.031),
+            Y(0.076 + 0.005 * u * u - under * Math.sqrt(1 - u * u)),
+        ];
+        const form = (under: number, g: number, over = 0) => {
+            c.fillStyle = `rgb(${g},${g},${g})`;
+            c.beginPath();
+            for (let i = 0; i <= 20; i++) c.lineTo(...kant(i / 10 - 1, over));
+            for (let i = 20; i >= 0; i--) c.lineTo(...kant(i / 10 - 1, under));
+            c.fill();
+        };
+        form(0.021, 28);
+        form(0.0085, 250, 0.001);
+        flekk(0, 0.06, 0.013, 0.006, 110, 0.9);
+        linje(
+            [
+                [-0.033, 0.083],
+                [-0.018, 0.077],
+                [0, 0.076],
+                [0.018, 0.077],
+                [0.033, 0.083],
+            ],
+            3.4,
+            25
+        );
+    } else if (o.munn === 'lepper') {
+        c.fillStyle = 'rgba(64,64,64,.62)';
+        c.beginPath();
+        c.moveTo(X(-0.026), Y(0.074));
+        c.quadraticCurveTo(X(-0.012), Y(0.084), X(0), Y(0.0795));
+        c.quadraticCurveTo(X(0.012), Y(0.084), X(0.026), Y(0.074));
+        c.quadraticCurveTo(X(0), Y(0.052), X(-0.026), Y(0.074));
+        c.fill();
+        linje(
+            [
+                [-0.027, 0.075],
+                [-0.01, 0.0715],
+                [0.01, 0.0715],
+                [0.027, 0.075],
+            ],
+            3,
+            18
+        );
+        flekk(0, 0.0655, 0.01, 0.003, 235, 0.55);
+    } else {
+        const h = o.munn === 'smil' ? 0.0075 : 0.001,
+            v = o.munn === 'skjev' ? 0.007 : h;
+        linje(
+            [
+                [-0.03, 0.072 + h],
+                [-0.014, 0.0705],
+                [0.012, 0.0705],
+                [0.031, 0.072 + v],
+            ],
+            5,
+            22
+        );
+        for (const [s, d] of [
+            [-1, h],
+            [1, v],
+        ])
+            linje(
+                [
+                    [0.03, 0.069 + d],
+                    [0.034, 0.073 + d],
+                    [0.034, 0.078 + d],
+                ],
+                2.4,
+                45,
+                0.7,
+                s
+            );
+        linje(
+            [
+                [-0.012, 0.0595],
+                [0, 0.0575],
+                [0.012, 0.0595],
+            ],
+            3.4,
+            60,
+            0.7
+        );
+        flekk(0, 0.065, 0.016, 0.004, 235, 0.35);
+    }
 };
 const TEGN: Record<number, (c: Pensel, r: () => number) => void> = {
     [L.troye]: (c, r) => {
@@ -475,100 +891,26 @@ const TEGN: Record<number, (c: Pensel, r: () => number) => void> = {
             c.stroke();
         }
     },
-    [L.fjes]: (c) => {
-        const y = (m: number) => N * (1 - m / 0.38),
-            x = (m: number) => N * (0.5 + m / 0.34);
-        for (const s of [-1, 1]) {
-            // Vipper, pose under øyet, linje fra nesa og skygge under kinnbeinet.
+    [L.hogd]: hogdfjes,
+    [L.hogd + 1]: (c, r) => {
+        // Smeden: sot på kinnet, skjeggstubber og en dyp rynke mellom øynene.
+        hogdfjes(c);
+        c.fillStyle = 'rgba(50,50,50,.4)';
+        c.beginPath();
+        c.ellipse(70, 150, 17, 9, r() - 0.8, 0, 7);
+        c.fill();
+        for (const d of [-7, 7])
             strek(
                 c,
                 [
-                    [x(s * 0.034), y(0.218)],
-                    [x(s * 0.066), y(0.232)],
-                    [x(s * 0.104), y(0.214)],
-                ],
-                5,
-                22
-            );
-            strek(
-                c,
-                [
-                    [x(s * 0.045), y(0.17)],
-                    [x(s * 0.068), y(0.163)],
-                    [x(s * 0.09), y(0.17)],
-                ],
-                2.4,
-                60,
-                0.75
-            );
-            strek(
-                c,
-                [
-                    [x(s * 0.038), y(0.128)],
-                    [x(s * 0.05), y(0.112)],
-                    [x(s * 0.062), y(0.098)],
-                ],
-                2.6,
-                55,
-                0.8
-            );
-            strek(
-                c,
-                [
-                    [x(s * 0.13), y(0.125)],
-                    [x(s * 0.108), y(0.1)],
-                    [x(s * 0.092), y(0.066)],
+                    [128 + d, 78],
+                    [128 + d * 0.7, 92],
+                    [128 + d, 104],
                 ],
                 3,
-                62,
-                0.6
+                45,
+                0.8
             );
-            strek(
-                c,
-                [
-                    [x(s * 0.052), y(0.268)],
-                    [x(s * 0.02), y(0.274)],
-                    [x(0), y(0.27)],
-                ],
-                2.2,
-                70,
-                0.55
-            );
-            for (const [a, b] of [
-                [0.08, 0.148],
-                [0.098, 0.153],
-                [0.09, 0.138],
-                [0.108, 0.141],
-            ]) {
-                c.fillStyle = 'rgba(70,70,70,.7)';
-                c.beginPath();
-                c.arc(x(s * a), y(b), 1.9, 0, 7);
-                c.fill();
-            }
-        }
-        // Munnen, med skygge under leppa og en strek på haka.
-        strek(
-            c,
-            [
-                [x(-0.052), y(0.084)],
-                [x(-0.02), y(0.073)],
-                [x(0.02), y(0.073)],
-                [x(0.054), y(0.088)],
-            ],
-            8,
-            0
-        );
-        strek(
-            c,
-            [
-                [x(-0.024), y(0.055)],
-                [x(0), y(0.05)],
-                [x(0.024), y(0.055)],
-            ],
-            5,
-            70,
-            0.7
-        );
     },
     [L.lin]: (c, r) => {
         for (let i = 0; i < 32; i++) {
@@ -641,9 +983,10 @@ const TEGN: Record<number, (c: Pensel, r: () => number) => void> = {
 };
 let ark: T.DataArrayTexture | null = null;
 /** Alle lagene i ett ark, én byte per piksel: under en megabyte på skjermkortet. */
+for (const [i, u] of UTTRYKK.entries()) TEGN[L.rank + i] = (c, r) => rankfjes(c, r, u);
 const maleark = () => {
     if (ark) return ark;
-    const antall = Object.keys(L).length,
+    const antall = L.rank + ANSIKTER,
         data = new Uint8Array(N * N * antall).fill(128),
         lerret = document.createElement('canvas');
     lerret.width = lerret.height = N;
@@ -667,18 +1010,21 @@ const maleark = () => {
     ark.needsUpdate = true;
     return ark;
 };
-/** Legger malingen på et materiale, før lyset regnes ut. */
-export const malt = (m: T.MeshLambertMaterial) => {
-    const for_ = m.onBeforeCompile,
+/** Stoffet til folk: som resten av verden, men med de malte detaljene. */
+export const figurstoff = (o: T.MeshLambertMaterialParameters = {}) => {
+    // Uten årer og sprekker: hud og kjole er verken tre eller stein.
+    const m = folkestoff(o, 0),
+        for_ = m.onBeforeCompile,
         nokkel = m.customProgramCacheKey();
     m.onBeforeCompile = (s, g) => {
         for_.call(m, s, g);
         s.uniforms.arkU = { value: maleark() };
         s.vertexShader =
-            'attribute vec3 malt; varying vec2 vMalt; flat varying float vLag;\n' +
+            'attribute vec3 malt; attribute float ansikt; varying vec2 vMalt; flat varying float vLag;\n' +
             s.vertexShader.replace(
                 '#include <begin_vertex>',
-                '#include <begin_vertex>\n vMalt = malt.xy; vLag = malt.z;'
+                `#include <begin_vertex>
+ vMalt = malt.xy; vLag = malt.z + (malt.z > ${L.hogd - 0.5} ? ansikt : 0.);`
             );
         s.fragmentShader =
             'uniform mediump sampler2DArray arkU; varying vec2 vMalt; flat varying float vLag;\n' +
@@ -690,4 +1036,5 @@ export const malt = (m: T.MeshLambertMaterial) => {
             );
     };
     m.customProgramCacheKey = () => nokkel + '-malt';
+    return m;
 };

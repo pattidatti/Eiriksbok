@@ -1,14 +1,31 @@
 // Skip og byer i Hansaen. Hver tegning lages én gang og gjenbrukes som et lite bilde.
-import { hus, KARTSKRIFT, SEPIA, taarn } from './hansaKart';
+import { nyttLerret } from './flate';
+import { hus, SEPIA, taarn } from './hansaKart';
+import { SORIKONER } from './verden/sorIkoner';
 
 type C = CanvasRenderingContext2D;
 
 const bilder = new Map<string, HTMLCanvasElement>();
 /** Det siste bildet av hver tegning, og størrelsen det har. */
 const nyligste = new Map<string, [HTMLCanvasElement, number]>();
-/** Så mange tegninger det er tid til å lage i ny størrelse i dette skjermbildet. */
-let nyeIgjen = Infinity;
-export const nyttSkjermbilde = (antall: number) => void (nyeIgjen = antall);
+/** Så mange millisekunder det er igjen til å lage tegninger i ny størrelse i dette skjermbildet. */
+let tidIgjen = Infinity;
+/** Det samme for tegninger som aldri er laget. De får litt tid også når kameraet er i fart. */
+let tidNye = Infinity;
+/** Ble noe tegnet med et gammelt, uskarpt bilde fordi tida var ute? */
+let uskarpt = false;
+export function nyttSkjermbilde(ms: number, nye = ms) {
+    [tidIgjen, tidNye] = [ms, nye];
+    uskarpt = false;
+}
+export const erUskarpt = () => uskarpt;
+/** Alt tegnes på nytt neste gang det trengs. */
+export function glemBilder() {
+    bilder.clear();
+    nyligste.clear();
+}
+/** Så mye større kan et gammelt bilde være og fortsatt brukes. */
+const KRYMP = 1.8;
 /** Tegner et ferdig bilde med (0, 0) midt i. `s` er halve bredden i kartenheter (`hoy` halve høyden), `px` piksler per enhet. */
 export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => void, hoy = s) {
     // Skalaen rundes opp i trinn, så zooming ikke lager nye bilder hele tiden
@@ -17,28 +34,42 @@ export function bilde(c: C, navn: string, s: number, px: number, mal: (c: C) => 
     let b = bilder.get(k);
     // Er det mange nye på én gang, som midt i en zoom, brukes det nærmeste så lenge
     const annet = b ? undefined : nyligste.get(navn);
-    if (annet && nyeIgjen <= 0) [b, px] = annet;
+    // Et litt større bilde er like pent når det krympes, så det trengs ikke noe nytt når eleven zoomer ut
+    const godt = !!annet && annet[1] > px && annet[1] < px * KRYMP;
+    if (annet && (godt || tidIgjen <= 0)) {
+        [b, px] = annet;
+        uskarpt ||= !godt;
+    }
+    if (!b && !annet && tidNye <= 0) {
+        // Den kommer i et av de neste bildene
+        uskarpt = true;
+        return;
+    }
+    const start = b ? 0 : performance.now();
     if (!b) {
         // Vinduet har endret størrelse: de gamle bildene kan gå
-        if (bilder.size > 420) {
-            bilder.clear();
-            nyligste.clear();
-        }
-        b = document.createElement('canvas');
+        if (bilder.size > 640) glemBilder();
+        b = nyttLerret();
         b.width = Math.ceil(s * 2 * px);
         b.height = Math.ceil(hoy * 2 * px);
         const g = b.getContext('2d')!;
         g.setTransform(px, 0, 0, px, b.width / 2, b.height / 2);
         g.lineJoin = g.lineCap = 'round';
         // Det som tegnes inni et bilde som skal gjemmes, må være skarpt
-        const igjen = nyeIgjen;
-        nyeIgjen = Infinity;
+        const [igjen, nye] = [tidIgjen, tidNye];
+        tidIgjen = tidNye = Infinity;
         mal(g);
-        nyeIgjen = igjen - 1;
+        [tidIgjen, tidNye] = [igjen, nye];
         bilder.set(k, b);
         nyligste.set(navn, [b, px]);
     }
     c.drawImage(b, -b.width / 2 / px, -b.height / 2 / px, b.width / px, b.height / px);
+    if (start) {
+        // Det meste av arbeidet gjøres først når bildet tas i bruk, så det må også telle
+        const brukt = performance.now() - start;
+        tidIgjen -= brukt;
+        tidNye -= brukt;
+    }
 }
 
 const strek = (c: C, b: number, f = SEPIA) => {
@@ -49,7 +80,7 @@ const strek = (c: C, b: number, f = SEPIA) => {
 
 // --- Skip ----------------------------------------------------------------------------
 
-export type Skipsslag = 'kogge' | 'rover' | 'vakt' | 'konge';
+export type Skipsslag = 'kogge' | 'rover' | 'vakt';
 
 /** En kogge fra siden, med baugen mot høyre. Vannlinja ligger på y = 8. */
 function malKogge(c: C, farge: string, slag: Skipsslag) {
@@ -97,13 +128,6 @@ function malKogge(c: C, farge: string, slag: Skipsslag) {
     if (slag === 'vakt') {
         c.fillStyle = '#b3301e';
         c.fillRect(-20, -20, 50, 20);
-    } else if (slag === 'konge') {
-        // Dannebrog
-        c.fillStyle = '#b3301e';
-        c.fillRect(-20, -40, 50, 40);
-        c.fillStyle = '#fbf1d6';
-        c.fillRect(-1, -40, 5, 40);
-        c.fillRect(-20, -22, 50, 5);
     } else {
         c.strokeStyle = farge;
         c.lineWidth = 6.2;
@@ -318,25 +342,6 @@ const BYER: Record<string, (c: C) => void> = {
             c.fillStyle = '#4a2414';
             c.fill();
         }
-    },
-    // Porten med de to spisse tårnene
-    kampen: (c) => {
-        for (const x of [-37, 26]) hus(c, x, 13, 10, 12, TEGL, 2);
-        hus(c, -23, 12, 11, 14, '#b5702c', 4);
-        c.beginPath();
-        c.rect(-4, -11, 20, 24);
-        c.fillStyle = '#e3c79a';
-        c.fill();
-        strek(c, 1);
-        c.beginPath();
-        c.moveTo(1, 13);
-        c.lineTo(1, 3);
-        c.arc(6, 3, 5, Math.PI, 0);
-        c.lineTo(11, 13);
-        c.fillStyle = '#3a1d0c';
-        c.fill();
-        taarn(c, -10, 13, 9, 27, 19, SKIFER);
-        taarn(c, 14, 13, 9, 27, 19, SKIFER);
     },
     // Bymur med runde tårn
     reval: (c) => {
@@ -560,7 +565,7 @@ export function tegnBybilde(c: C, id: string, px: number) {
     bilde(c, `by-${id}`, 66, px, (g) => {
         g.translate(0, -4);
         g.scale(1.18, 1.18);
-        BYER[id]?.(g);
+        (BYER[id] ?? SORIKONER[id])?.(g);
         medKant(g, px);
     });
 }
@@ -568,13 +573,13 @@ export function tegnBybilde(c: C, id: string, px: number) {
 /** Lys kant og en mørk strek rundt hele tegningen, så den løfter seg fra kartet. */
 export function medKant(g: C, px: number) {
     const { width: w, height: h } = g.canvas;
-    const kopi = document.createElement('canvas');
+    const kopi = nyttLerret();
     kopi.width = w;
     kopi.height = h;
     const k = kopi.getContext('2d')!;
     k.drawImage(g.canvas, 0, 0);
     const form = (farge: string) => {
-        const l = document.createElement('canvas');
+        const l = nyttLerret();
         l.width = w;
         l.height = h;
         const f = l.getContext('2d')!;
@@ -597,44 +602,6 @@ export function medKant(g: C, px: number) {
         }
     }
     g.drawImage(kopi, 0, 0);
-}
-
-/** Rundt skilt i voks og gull der varen ligger. Firkantet når byen har kontor. */
-export function tegnSkilt(c: C, kontor: boolean, krise: boolean, px: number) {
-    bilde(c, `skilt-${kontor}-${krise}`, 34, px, (g) => {
-        const form = (r: number) => {
-            g.beginPath();
-            if (kontor) g.roundRect(-r, -r, r * 2, r * 2, r * 0.32);
-            else g.arc(0, 0, r, 0, 7);
-        };
-        g.save();
-        g.shadowColor = 'rgba(30,14,2,.7)';
-        g.shadowBlur = 8 * px;
-        g.shadowOffsetY = 3 * px;
-        form(23.5);
-        g.fillStyle = SEPIA;
-        g.fill();
-        g.restore();
-        const kant = g.createLinearGradient(-18, -18, 18, 18);
-        if (krise) {
-            kant.addColorStop(0, '#ff8a70');
-            kant.addColorStop(1, '#9c1c12');
-        } else {
-            kant.addColorStop(0, '#ffe9a8');
-            kant.addColorStop(0.5, '#cf9a3a');
-            kant.addColorStop(1, '#7d4f14');
-        }
-        form(21.5);
-        g.fillStyle = kant;
-        g.fill();
-        form(17.6);
-        const flate = g.createRadialGradient(-5, -7, 2, 0, 0, 20);
-        flate.addColorStop(0, '#ffffff');
-        flate.addColorStop(1, '#fff6df');
-        g.fillStyle = flate;
-        g.fill();
-        strek(g, 1.8, '#2a1606');
-    });
 }
 
 /** Hvit snakkeboble til varene byen mangler. `hale` peker ned mot byen. */
@@ -694,5 +661,3 @@ export function tegnSkyer(c: C, ur: number) {
         c.restore();
     }
 }
-
-export const byskrift = (str: number) => `${str}px ${KARTSKRIFT}`;

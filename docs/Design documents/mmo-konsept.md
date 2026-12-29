@@ -152,17 +152,64 @@ fram.
 | 2 | **Skal navn være skjult der?** | Ja, bak maske. | Det skal handle om sekken, ikke om hvem du er. |
 | 3 | **Kan monstrene ødelegge det elevene bygger?** | Nei. De stenger bare veien. | Den som var syk en uke, skal ikke miste huset. |
 
-## 10. Hva som er laget
+## 10. Den første timen
+
+En helt ny elev skal møte dette, i denne rekkefølgen. Ingen forklaringsbokser: ting lyser, rører på seg og lokker.
+
+| Omtrent | Det som skjer |
+|---|---|
+| 0–2 min | Kista på stupet gir glidevingen. Du svever over dalen mens Urkallen, et bergtroll med skog på ryggen, går forbi |
+| 2–4 min | Tyver ved kista (første kamp), skjøtet på ei teig, og en hind som slår følge |
+| 4–8 min | Du feller et stort tre, slår leir, og sitter i teltet mens Lyktemannen går forbi i natta |
+| 9–14 min | Snorkehaugen: ei kort hule i munnen på et sovende troll, og den første tingen til samlingen |
+| 14–20 min | Embla følger deg til smia. Du lager et kobbersverd og finner oppslagstavla |
+| 20–28 min | Gården Solbakken er tatt av tusser. Jager du dem, reiser husene seg, og folkene flytter hjem |
+| 28–55 min | Dalgrotta. Bål underveis, et siste bål i Haugkallens port, og så kjempen |
+| Til slutt | Du kommer ut til soloppgang. Tre lys i det fjerne viser hvor de neste kjempene er |
+
+- **Tidene er anslag.** En robot brukte rundt 20 minutter, og en elev bruker nok to til tre ganger så lang tid.
+- **Sekken blir med deg fra alle huler til Haugkallen er slått.** Etterpå ligger den der du falt.
+- **Mellom stedene** skjer det noe på veien: overfall, jakt, hjorter som slåss, spor å følge. Er dere flere, skjer det samme for alle.
+
+## 11. Samlingen
+
+Seksti ting ligger gjemt rundt i landet: hatter, kapper, vinger, sekker, våpen, følge, rop og ting til hjemmet. Hver ting har
+sitt eget sted (`regler/skatter.ts`). De ligger ikke i sekken og kan **aldri mistes**. De gjør deg ikke sterkere. De viser de andre
+hvor du har vært.
+
+## 12. Slik ser det ut
+
+- **Eventyrboka:** vinduene er sider i ei gammel bok, med blekk og trykk (`stil/` og `drakt/`). Det som ligger oppå spillet, er
+  mørkt, gjennomsiktig og lite. Skjermen er nesten tom når ingenting haster.
+- **Du er liten:** lauvtrær er 10–18 meter, graner 18–30 og de største 35–55. Noen veldige skapninger vandrer i landet: Urkallen med skog på
+  ryggen, flere bergtroll, Tåkehjorten, Sjøormen og Lyktemannen.
+- **Fire bildevalg:** Enkel (skolemaskiner), Vanlig, Høy og Ultra (god PC). Spillet velger selv, og eleven kan bytte i pausen.
+- **Mus og taster** er som i World of Warcraft, men E bruker og Q spiser (`front.ts`).
+
+## 13. Hva som er laget
 
 | Laget | Ikke laget ennå |
 |---|---|
-| Landet med seks landsdeler, byen og svart kart | De fire andre kjempene og hulene deres |
-| Hente, lage, slåss, og krukkene som virker på hverandre | Båt og fiske |
-| Dalgrotta med tolv rom og den første kjempen | Klaner. «Vennene mine» er de du har fulgt |
-| Steder som tas og åpnes, priser, oppdrag, marked | Nytt Tåkeland hver måned |
-| Teig med benker andre kan bruke, gratis eller mot betaling | Skilt med ferdige beskjeder |
-| Flere elever i samme verden, prøvd med to nettlesere | Flytte figuren til en annen maskin |
-| Maske og kamp mellom elever i Tåkelandet | Prøve med ekte elever og ekte Chromebook |
+| Landet med seks landsdeler, byen, vær, dyr og svart kart | De to siste kjempene og hulene deres |
+| Den første timen fra stupet til den første kjempen (del 10) | Båt |
+| Hente, lage, slåss, fiske, og krukkene som virker på hverandre | Klaner. «Vennene mine» er de du har fulgt |
+| Bygge selv: gulv, vegger, tak, trapper, stein, møbler og benker i flere etasjer | Nytt Tåkeland hver måned |
+| Elleve ferdigheter fra 1 til 99 med evner som låses opp | Skilt med ferdige beskjeder |
+| Dalgrotta med tolv rom og Haugkallen, Rimkallen under Isen og Glokallen ved Krateret. Rom du har tømt, er tomme ei stund, og kister fylles igjen neste dag | |
+| Snorkehaugen og ni hemmelige huler med hver sin hjertestein (`regler/huler.ts`) | Prøve med ekte elever og ekte Chromebook |
+| 35 slags rare steder, leirer med vakter, og dyr du kan ri på | |
+| Rundt tjue slags hendelser på veien, dag og natt, og de veldige som vandrer (`hendelser/`, `regler/kjemper.ts`) | |
+| Samlingen: seksti ting å finne og ta på seg (del 11) | |
+| Gårder du kan befri, der husene reiser seg igjen | |
+| Steder som tas og åpnes, priser, oppdrag, marked | |
+| Teig med benker andre kan bruke, gratis eller mot betaling | |
+| Flere elever i samme verden, også nede i hulene, prøvd med to nettlesere og ti koblinger samtidig | |
+| «Hvem er her?»: liste over alle som er inne. Slå følge på avstand (opptil åtte), dra rett til en i følget når begge er i Dalen, og del lenka. Følget holder i ti minutter om en telefon låser seg | |
+| Maske og kamp mellom elever i Tåkelandet | |
+| Skyss fra torget til landsbyer du har vært i, og til kjempen du leter etter | |
+| Samme figur på to maskiner: den ene lager en kode, den andre skriver den inn | |
+| Speil der eleven velger hår, klær og farger. Hver kjempe gir en kappe | |
+| Telefon: full skjerm, skjermen slukker ikke, og et lite rist når noe treffer (`telefon.ts`) | |
 
 Spillet ligger på Spill-siden. Om tjeneren: `cloudflare/taakelandet/LESMEG.md`.
 

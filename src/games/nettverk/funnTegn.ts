@@ -1,5 +1,6 @@
 // Tegningene av stedene eleven kan finne på kartet. Hver tegnes én gang og gjenbrukes som et lite bilde:
 // i blyant til eleven har funnet stedet, og i farger etterpå. (0, 0) er midt på bakken, og alt er innenfor 40 enheter.
+import { nyttLerret } from './flate';
 import { hus, hval, SEPIA, sjoorm, taarn, tre } from './hansaKart';
 import { bilde, medKant } from './hansaTegn';
 
@@ -402,6 +403,147 @@ const TEGN: Record<string, (c: C) => void> = {
         linje(c, [-29, 14, -29, -12], 2.8, '#9a9184');
         linje(c, [-35, -5, -23, -5], 2.8, '#9a9184');
     },
+    santiago: (c) => {
+        flekk(c, 0, 15, 34, 7, '#a5ae62');
+        form(c, [-26, 14, -26, -14, 26, -14, 26, 14], '#d8c49a');
+        for (const x of [-20, 20]) {
+            form(c, [x - 7, 14, x - 7, -24, x + 7, -24, x + 7, 14], '#e6d4aa');
+            form(c, [x - 8, -24, x, -38, x + 8, -24], '#b8a070');
+            form(c, [x - 2, -8, x - 2, -17, x + 2, -17, x + 2, -8], '#38220f', 0);
+        }
+        // Skjellet pilegrimene bar
+        c.beginPath();
+        c.moveTo(0, 6);
+        c.quadraticCurveTo(-15, -2, -9, -12);
+        c.quadraticCurveTo(0, -19, 9, -12);
+        c.quadraticCurveTo(15, -2, 0, 6);
+        c.fillStyle = '#fffaf0';
+        c.fill();
+        c.strokeStyle = SEPIA;
+        c.lineWidth = 1.8;
+        c.stroke();
+        for (const x of [-6, 0, 6]) linje(c, [0, 5, x, -13], 1.1);
+        form(c, [-4, 14, -4, 9, 4, 9, 4, 14], '#38220f', 0);
+    },
+    alhambra: (c) => {
+        form(c, [-36, 18, -30, 4, 28, 2, 36, 18], '#9aa060');
+        form(c, [-28, 8, -28, -10, 28, -10, 28, 8], '#c9714a');
+        for (const [x, h] of [
+            [-26, 26],
+            [-4, 34],
+            [18, 24],
+        ]) {
+            form(c, [x, 8, x, 8 - h, x + 12, 8 - h, x + 12, 8], '#d98458');
+            for (let i = 0; i < 3; i++)
+                form(
+                    c,
+                    [
+                        x + i * 4.6,
+                        8 - h,
+                        x + i * 4.6,
+                        4 - h,
+                        x + 2.8 + i * 4.6,
+                        4 - h,
+                        x + 2.8 + i * 4.6,
+                        8 - h,
+                    ],
+                    '#d98458',
+                    1
+                );
+            form(c, [x + 4, 0, x + 4, -7, x + 8, -7, x + 8, 0], '#38220f', 0);
+        }
+    },
+    avignon: (c) => {
+        flekk(c, 0, 14, 36, 8, '#b2b066');
+        form(c, [-30, 13, -30, -12, 30, -12, 30, 13], '#ead9ac');
+        for (const x of [-30, 14]) {
+            form(c, [x, 13, x, -28, x + 16, -28, x + 16, 13], '#f2e4bc');
+            for (const y of [0, 10])
+                form(c, [x + y, -28, x + y, -33, x + y + 6, -33, x + y + 6, -28], '#f2e4bc', 1.3);
+        }
+        form(c, [-12, -12, -10, -24, -8, -12], '#e6d4a4', 1.3);
+        form(c, [8, -12, 10, -24, 12, -12], '#e6d4a4', 1.3);
+        form(c, [-5, 13, -5, 2, 0, -3, 5, 2, 5, 13], '#38220f', 0);
+        for (const x of [-22, 22])
+            form(c, [x - 2, -8, x - 2, -18, x + 2, -18, x + 2, -8], '#38220f', 0);
+    },
+    pisa: (c) => {
+        flekk(c, 0, 15, 30, 7, '#a5ae62');
+        c.save();
+        c.translate(-2, 14);
+        c.rotate(0.13);
+        form(c, [-13, 0, -12, -40, 12, -40, 13, 0], '#f7efd9');
+        for (let y = -8; y > -40; y -= 8) {
+            linje(c, [-13, y, 13, y], 1.4);
+            for (let x = -9; x < 11; x += 4.4)
+                linje(c, [x, y - 1, x, y - 6], 1, 'rgba(70,40,14,.65)');
+        }
+        form(c, [-9, -40, -9, -49, 9, -49, 9, -40], '#f0e2bc');
+        form(c, [-3, 0, -3, -6, 3, -6, 3, 0], '#38220f', 0);
+        c.restore();
+    },
+    colosseum: (c) => {
+        flekk(c, 0, 13, 38, 9, '#b8b06c');
+        form(c, [-34, 12, -34, -22, -10, -26, 4, -25, 10, -14, 34, -9, 34, 12], '#e2c896');
+        for (const [y, til] of [
+            [8, 32],
+            [-3, 32],
+            [-14, 6],
+        ])
+            for (let x = -29; x < til; x += 9)
+                form(
+                    c,
+                    [x - 2.6, y, x - 2.6, y - 5, x, y - 7.5, x + 2.6, y - 5, x + 2.6, y],
+                    '#5a3a1c',
+                    0
+                );
+        linje(c, [-34, 0.5, 34, 0.5], 1.3);
+        linje(c, [-34, -10.5, 14, -11.5], 1.3);
+    },
+    etna: (c) => {
+        form(c, [-40, 18, -14, -20, -4, -16, 6, -21, 14, -16, 40, 18], '#7a6a5c');
+        form(
+            c,
+            [-22, -8, -14, -20, -4, -16, 6, -21, 14, -16, 21, -6, 12, -9, 4, -3, -6, -9, -12, -4],
+            '#f4f0e6',
+            1.2
+        );
+        for (const [x, y, r] of [
+            [-2, -26, 7],
+            [8, -33, 9],
+            [21, -38, 7],
+        ])
+            flekk(c, x, y, r, r * 0.8, '#cfc6b6', 1.4);
+        linje(c, [2, -17, 5, -6, 0, 4, 6, 16], 3.6, '#d9481f');
+        linje(c, [2, -17, 5, -6, 0, 4, 6, 16], 1.4, '#ffd257');
+    },
+    olympos: (c) => {
+        form(c, [-40, 18, -20, -10, -12, -4, 2, -32, 14, -8, 21, -14, 40, 18], '#8d8a80');
+        form(c, [-7, -14, 2, -32, 11, -14, 6, -17, 2, -11, -2, -17], '#ffffff', 1.2);
+        flekk(c, -18, -13, 13, 5, '#fff8ea', 1.4);
+        flekk(c, 23, -20, 12, 4.6, '#fff8ea', 1.4);
+        form(c, [16, -30, 25, -31, 20, -22, 27, -23, 14, -8, 18, -19, 12, -18], '#ffc928', 1.5);
+    },
+    pyramidene: (c) => {
+        flekk(c, 0, 13, 42, 9, '#ecd59a', 0);
+        for (const [x, b, h] of [
+            [22, 17, 23],
+            [-20, 20, 28],
+            [1, 25, 38],
+        ]) {
+            form(c, [x - b, 14, x, 14 - h, x + b, 14], '#e8c67c');
+            form(c, [x, 14 - h, x + b, 14, x + b * 0.25, 14], '#b98f4c', 1.2);
+            for (let i = 1; i < 4; i++) {
+                const y = 14 - (h * i) / 4;
+                linje(
+                    c,
+                    [x - b * (1 - i / 4), y, x + b * 0.25 * (1 - i / 4), y],
+                    0.8,
+                    'rgba(90,56,16,.5)'
+                );
+            }
+        }
+    },
 };
 
 function gruve(c: C, malm: string) {
@@ -439,7 +581,7 @@ export function tegnFunn(c: C, id: string, kjent: boolean, px: number) {
             ['multiply', '#f0dcae'],
         ] as const) {
             // Bare der det allerede er tegnet noe
-            const kopi = document.createElement('canvas');
+            const kopi = nyttLerret();
             kopi.width = w;
             kopi.height = h;
             const k = kopi.getContext('2d')!;

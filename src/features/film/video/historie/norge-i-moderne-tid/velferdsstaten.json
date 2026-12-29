@@ -1,0 +1,34 @@
+{
+  "film": "velferdsstaten",
+  "tittel": "Velferdsstaten: nettet et fattig land knyttet",
+  "kilde": "/historie/norge-i-moderne-tid/velferdsstaten",
+  "varighet": 225.29,
+  "laget": "2026-12-29T10:28:49Z",
+  "utgave": "5c7aa5984a2d",
+  "kapitler": [
+    {
+      "navn": "Foten som glipper",
+      "start": 0
+    },
+    {
+      "navn": "Med lua i hånda",
+      "start": 38.2
+    },
+    {
+      "navn": "Et fattig land",
+      "start": 74.7
+    },
+    {
+      "navn": "Tråd for tråd",
+      "start": 117.6
+    },
+    {
+      "navn": "Det samme fallet",
+      "start": 167.7
+    },
+    {
+      "navn": "Hvem holder nettet?",
+      "start": 193.3
+    }
+  ]
+}

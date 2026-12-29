@@ -21,6 +21,7 @@ import {
     type Pek,
 } from './regler/klosser';
 import { gjor, niva } from './regler/spiller';
+import { klem } from './regler/tall';
 import { BYGG, TEIGSIDE, hvorforIkkeBygge, type Bygd, type Byggting } from './regler/teig';
 import { antall, legg, ta, type Tingen } from './regler/ting';
 import type { Spill } from './spill';
@@ -47,6 +48,7 @@ export class Bygging {
     constructor(s: Spill) {
         this.s = s;
     }
+    private forLangt = false;
     get teig() {
         return this.s.sp.teig;
     }
@@ -114,7 +116,24 @@ export class Bygging {
     pekTil(x: number, y: number) {
         this.punkt = { x, y };
     }
+    /** Skyggen av klossen holder seg på teigen og nær deg, selv om du ser mot himmelen. */
     private pek(): (Pek & { y: number }) | null {
+        const p = this.straale();
+        if (this.punkt || this.valgt === 'riv' || (p && p.paa !== 'bakke')) return p;
+        const t = this.teig!,
+            j = this.s.jeg,
+            v = this.s.kamera.vend,
+            dx = p ? p.x - j.x : Math.sin(v) * 7,
+            dz = p ? p.z - j.z : Math.cos(v) * 7,
+            l = Math.hypot(dx, dz) || 1,
+            n = Math.min(l, 11) / l,
+            kant = TEIGSIDE / 2 - 0.8,
+            x = klem(j.x + dx * n, t.x - kant, t.x + kant),
+            z = klem(j.z + dz * n, t.z - kant, t.z + kant);
+        if (p && x === p.x && z === p.z) return p;
+        return { x, y: bakke(x, z), z, fx: x, fz: z, paa: 'bakke', dx: dx / l, dz: dz / l };
+    }
+    private straale(): (Pek & { y: number }) | null {
         const s = this.s,
             c = s.kamera.c,
             o = c.position,
@@ -205,11 +224,16 @@ export class Bygging {
                   : this.vridd % 4;
             this.kloss = p && finnPlass(t, l, v, p, r);
             const k = this.kloss,
-                langt = !!k && this.langtUnna(plass(t, k));
-            if (laast) this.grunn = `Krever Snekre ${laast}`;
+                langt = (this.forLangt = !!k && this.langtUnna(plass(t, k)));
+            if (laast) this.grunn = `Du lærer det på nivå ${laast} i Snekre`;
             else if (!this.raad(v)) this.grunn = this.mangler(v);
             else if (!k)
-                this.grunn = v === 'tak' ? 'Tak trenger en vegg under seg.' : 'Pek nærmere.';
+                this.grunn =
+                    v === 'tak'
+                        ? 'Tak trenger en vegg under seg.'
+                        : p && Math.max(Math.abs(p.x - t.x), Math.abs(p.z - t.z)) > TEIGSIDE / 2
+                          ? 'Det er utenfor teigen din.'
+                          : 'Pek nærmere.';
             else if (langt) this.grunn = 'Gå litt nærmere.';
             else if (l.length >= MAKS_KLOSSER) this.grunn = 'Teigen er full.';
             K.skygge(t, k, !this.grunn);
@@ -235,7 +259,7 @@ export class Bygging {
                 this.ting = b;
             }
             const b = this.ting;
-            if (laast) this.grunn = `Krever Snekre ${laast}`;
+            if (laast) this.grunn = `Du lærer det på nivå ${laast} i Snekre`;
             else if (!this.raad(v)) this.grunn = this.mangler(v);
             else if (!b) this.grunn = 'Pek nærmere.';
             else if (this.langtUnna(b)) this.grunn = 'Gå litt nærmere.';
@@ -311,6 +335,11 @@ export class Bygging {
         if (!this.valgt || !this.hjemme) return;
         this.punkt = { x, y };
         this.finn();
+        // Trykker du for langt unna, bygges den grønne skyggen du ser foran deg.
+        if (this.valgt !== 'riv' && this.grunn && (!this.kloss || this.forLangt)) {
+            this.punkt = null;
+            this.finn();
+        }
         this.sett();
         this.punkt = null;
     }
@@ -387,6 +416,9 @@ export class Bygging {
         });
         this.endret();
         this.lofteUt();
+        // Det første teltet står. Da er det bålet som er neste, ikke mer bygging.
+        if (v === 'telt' && s.sp.gjort['bygd:telt'] === 1 && !s.sp.gjort.sovet)
+            setTimeout(() => this.valgt === 'telt' && this.slutt(), 700);
     }
     /** Står eleven inni det nye gulvet, løftes eleven opp på det. */
     private lofteUt() {

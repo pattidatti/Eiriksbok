@@ -114,7 +114,7 @@ export function ArrangeDialog({ project }: { project: Project }) {
                             <span className="absolute inset-x-0 top-1 truncate px-1.5 text-under font-bold">
                                 {p.name}
                             </span>
-                            <span className="absolute inset-x-0 top-6.5 truncate px-1.5 text-[max(13px,0.8125rem)] text-dempet">
+                            <span className="absolute inset-x-0 top-6.5 truncate px-1.5 text-[max(var(--minst,13px),0.8125rem)] text-dempet">
                                 {p.bars} takter
                             </span>
                             {/* Ett lag for hvert spor, så høyden viser hvor mye som skjer. */}

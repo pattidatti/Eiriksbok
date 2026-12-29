@@ -56,6 +56,28 @@ const harLysfro = (f: Smaa) =>
     (f.slag === 'hoppesopp' && f.fro % 2 === 0) ||
     (f.slag === 'reirstolpe' && f.fro % 3 !== 0);
 
+/** En buet stripe av vind: et stykke av en spiral, smalere og svakere mot endene. */
+const vindform = () => {
+    const p: number[] = [],
+        c: number[] = [],
+        ix: number[] = [],
+        N = 9;
+    for (let i = 0; i <= N; i++) {
+        const u = i / N,
+            v = (u - 0.5) * 1.5,
+            b = Math.sin(u * Math.PI);
+        for (const s of [-1, 1]) {
+            p.push(Math.sin(v), v * 0.95 + s * 0.085 * b, Math.cos(v));
+            c.push(b ** 1.4, b ** 1.4, b ** 1.4);
+        }
+        if (i < N) ix.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    g.setIndex(ix);
+    return g;
+};
 export class Smaatt {
     private s: Spill;
     private liste: Ting[] = [];
@@ -76,28 +98,30 @@ export class Smaatt {
     private mynttid = -9;
     private langt: number;
     /** På svake maskiner tegnes alt med færre trekanter. */
-    private lett: (g: T.BufferGeometry) => T.BufferGeometry;
+    private lett: (g: T.BufferGeometry, celle?: number) => T.BufferGeometry;
     private rnd = lagTilfeldig(77);
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
         this.langt = hoy ? 130 : 90;
-        this.lett = hoy ? (g) => g : (g) => forenkle(g, 0.11);
+        this.lett = hoy ? (g) => g : (g, celle = 0.11) => forenkle(g, celle);
         const lett = this.lett;
-        this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat);
-        this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false);
+        this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat).hvert();
+        this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false).hvert();
         this.stein = new Mange(s.ute, lett(steinformen()), 12, this.mat);
         this.jord = new Mange(s.ute, lett(jordformen()), 12, this.mat, false);
         this.blomst = new Mange(s.ute, lett(blomstformen()), 24, this.mat);
         this.pil = new Mange(s.ute, pila(), 12, this.mat);
-        const g = new T.PlaneGeometry(0.09, 1.7, 1, 6),
+        const g = vindform(),
             m = new T.MeshBasicMaterial({
                 color: '#ffffff',
+                vertexColors: true,
                 transparent: true,
-                opacity: 0.5,
+                opacity: 0.75,
                 depthWrite: false,
                 blending: T.AdditiveBlending,
                 side: T.DoubleSide,
+                forceSinglePass: true,
             });
         this.vind = new Mange(s.ute, g, 170, m, false);
     }
@@ -293,18 +317,27 @@ export class Smaatt {
             vegger,
         });
     }
+    private modell(slag: Smaaslag, geo: T.BufferGeometry) {
+        const celle = slag === 'reirstolpe' ? 0.2 : 0.11,
+            m = new Mange(this.s.ute, this.lett(geo, celle), 12, this.mat).faste();
+        this.modeller.set(slag, m);
+        return m;
+    }
+    /** Lager modellene på forhånd, én om gangen. */
+    *forbered() {
+        for (const slag of Object.keys(SMAARAD) as Smaaslag[]) {
+            const { geo } = smaamal(slag);
+            yield;
+            if (geo && !this.modeller.has(slag)) this.modell(slag, geo).m.visible = false;
+            yield;
+        }
+    }
     private fyll() {
         for (const m of this.modeller.values()) m.tom();
         for (const { f } of this.liste) {
             const geo = smaamal(f.slag).geo;
             if (!geo) continue;
-            let m = this.modeller.get(f.slag);
-            if (!m)
-                this.modeller.set(
-                    f.slag,
-                    (m = new Mange(this.s.ute, this.lett(geo), 12, this.mat))
-                );
-            m.legg(f.x, f.y, f.z, f.r);
+            (this.modeller.get(f.slag) ?? this.modell(f.slag, geo)).legg(f.x, f.y, f.z, f.r);
         }
         for (const m of this.modeller.values()) {
             m.ferdig();
@@ -619,22 +652,19 @@ export class Smaatt {
         t: number,
         natt: number
     ) {
-        const k = this.s.kamera.c.position,
-            n = Math.round(h * 0.65);
+        const n = Math.round(h * 0.65);
         for (let i = 0; i < n; i++) {
             const u = ((t * 6.8) / h + i / n) % 1,
                 a = i * 2.4 + u * h * 0.25,
-                r = (1.2 + (i % 4) * 0.45) * bred,
-                x = x0 + Math.sin(a) * r,
-                z = z0 + Math.cos(a) * r;
+                r = (0.9 + (i % 4) * 0.5) * bred;
             this.vind.legg(
-                x,
-                y0 + 0.3 + u * h,
-                z,
-                Math.atan2(k.x - x, k.z - z),
-                [bred, 0.6 + 1.4 * Math.sin(u * 3.14), 1],
+                x0,
+                y0 + 0.6 + u * h,
+                z0,
+                a,
+                [r, 0.8 + 0.6 * Math.sin(u * 3.14), r],
                 0,
-                0.25,
+                0,
                 F.copy(BLAA).multiplyScalar(Math.sin(u * 3.14) * (0.8 - 0.45 * natt))
             );
         }

@@ -186,8 +186,10 @@ const STEPS = [
     'Klosser er ferdige klipp som passer sammen. Velg en rute, trykk K, og bytt til du finner noe du liker.',
     'Biblioteket til venstre har beats, løkker, lyder og effekter. Trykk for å høre, dobbeltklikk for å bruke.',
     'I rutenettet starter du klipp med avspillingsknappen. De venter på neste takt, så alt går sammen.',
-    'Hver rad er en scene. Start scenene etter hverandre, og ta opp med den røde knappen. Da får du en hel låt på tidslinja.',
+    'Hver rad er en scene. «Lag låt» setter radene etter hverandre på tidslinja, så blir de en hel låt.',
     'Dobbeltklikk på et klipp for å endre tonene. Dobbeltklikk på navnet til et spor for å endre lyden.',
+    'Spilte du noe fint uten å ta opp? Trykk N, så blir det et klipp.',
+    'Finner du ikke det du leter etter? Trykk Ctrl + K og skriv hva du vil.',
     'Høyreklikk nesten hvor som helst for å se hva du kan gjøre.',
 ];
 

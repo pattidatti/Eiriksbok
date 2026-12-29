@@ -53,7 +53,7 @@ function Reduction({ owner, device }: { owner: string; device: string }) {
     return (
         <div
             title="Så mye demper enheten akkurat nå"
-            className="flex w-full items-center gap-2 px-1 text-[max(13px,0.8125rem)] text-dempet"
+            className="flex w-full items-center gap-2 px-1 text-[max(var(--minst,13px),0.8125rem)] text-dempet"
         >
             Demper
             <span className="relative h-2 min-w-10 flex-1 overflow-hidden rounded-full bg-linje">
@@ -328,7 +328,7 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
                                 <label
                                     key={param.id}
                                     onContextMenu={(e) => curveMenu(e, param)}
-                                    className="flex flex-col gap-1.5 px-1 text-[max(13px,0.8125rem)] leading-4 font-bold text-blekk"
+                                    className="flex flex-col gap-1.5 px-1 text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk"
                                 >
                                     {param.name}
                                     <select
@@ -378,7 +378,7 @@ function DeviceBox({ owner, device, index, className, full }: DeviceBoxProps) {
 function MasterBox({ project, className }: { project: Project; className: string }) {
     return (
         <section aria-label="Hele låta" className={className}>
-            <h3 className="flex h-8 items-center bg-blekk px-3 text-under font-bold text-white pointer-coarse:h-11">
+            <h3 className="flex h-8 items-center studio-topp px-3 text-under font-bold pointer-coarse:h-11">
                 Hele låta
             </h3>
             <div className="grid grid-cols-2 gap-1.5 p-2.5">
@@ -397,7 +397,7 @@ function MasterBox({ project, className }: { project: Project; className: string
                     </button>
                 ))}
             </div>
-            <label className="flex items-center gap-2 px-3 pb-2.5 text-[max(13px,0.8125rem)] font-bold">
+            <label className="flex items-center gap-2 px-3 pb-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold">
                 Volum
                 <input
                     type="range"

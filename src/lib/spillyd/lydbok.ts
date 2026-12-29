@@ -57,6 +57,7 @@ export class Lydbok<N extends string, S extends string, M extends string> {
     /** Fanfaren som spilles nå. To på en gang blir bare bråk. */
     private fanfare: { g: GainNode; lengde: number; t: number } | null = null;
     private borte = false;
+    private readonly start: ReturnType<typeof setTimeout>;
 
     constructor(oppsett: Lydoppsett<N, S, M>) {
         this.o = oppsett;
@@ -67,7 +68,8 @@ export class Lydbok<N extends string, S extends string, M extends string> {
             window.addEventListener(n, this.vekk, true);
         window.addEventListener('click', this.klikk);
         document.addEventListener('visibilitychange', this.synlig);
-        this.vekk();
+        // Å starte lyden tar litt tid, så den venter til spillet er kommet på skjermen
+        this.start = setTimeout(this.vekk, 500);
     }
 
     // --- Av og på -----------------------------------------------------------------------
@@ -87,6 +89,7 @@ export class Lydbok<N extends string, S extends string, M extends string> {
         if (!this.musikkPaa) this.dirigent?.stopp();
     }
     dispose() {
+        clearTimeout(this.start);
         for (const n of ['pointerup', 'keydown', 'click'] as const)
             window.removeEventListener(n, this.vekk, true);
         window.removeEventListener('click', this.klikk);

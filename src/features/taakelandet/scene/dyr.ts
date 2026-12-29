@@ -39,6 +39,14 @@ export type Dyr = {
     hr: number;
     flokk: string;
     farge?: T.Color;
+    /** Hendelsene styrer dyret: hvor fort det går mot (mx, mz), og hva hodet gjør. */
+    manus?: { fart: number; nikk: number; vri: number } | null;
+    /** Et dyr en hendelse har satt ut. Det blir der til hendelsen slipper det. */
+    gjest?: boolean;
+    /** 0-1: hvor mye det ligger på siden. */
+    ligger?: number;
+    /** Vipper kroppen fram (pluss) eller reiser den på bakbeina (minus). */
+    vipp?: number;
 };
 type Art = {
     /** Hvor nær du kan komme før det ser på deg, og før det stikker. */
@@ -62,7 +70,10 @@ const ART: Record<Dyreslag, Art> = {
     orn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     sommerfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     fisk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
-    // Reven styres av rev.ts, og de to store av stunder.ts. De bruker ikke tallene.
+    // Reven styres av rev.ts, de tre små av smaadyr.ts, og de to store av stunder.ts.
+    frosk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    ekorn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
+    pinnsvin: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     rev: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     stormfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     hval: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
@@ -70,26 +81,27 @@ const ART: Record<Dyreslag, Art> = {
 /** Hvem som bor hvor, og hvor mange de er. Rekkefølgen er sjansen. */
 const HJEMME: Record<Land, [sjanse: number, slag: Dyreslag, fra: number, til: number][]> = {
     dal: [
-        [0.3, 'fugl', 5, 9],
-        [0.26, 'kanin', 2, 4],
-        [0.2, 'hind', 3, 5],
+        [0.28, 'fugl', 6, 11],
+        [0.24, 'kanin', 2, 5],
+        [0.36, 'hind', 5, 9],
     ],
     skog: [
-        [0.34, 'hind', 3, 5],
+        [0.4, 'hind', 4, 7],
         [0.26, 'kanin', 2, 4],
-        [0.2, 'fugl', 4, 7],
+        [0.24, 'fugl', 5, 8],
     ],
     kyst: [
         [0.4, 'fugl', 5, 9],
         [0.4, 'krabbe', 3, 6],
     ],
     fjell: [
-        [0.5, 'geit', 2, 5],
-        [0.15, 'fugl', 3, 6],
+        [0.6, 'geit', 3, 7],
+        [0.2, 'fugl', 3, 6],
     ],
     ild: [[0.3, 'fugl', 4, 7]],
     taake: [
-        [0.28, 'kanin', 2, 4],
+        [0.3, 'hind', 3, 6],
+        [0.24, 'kanin', 2, 4],
         [0.25, 'fugl', 4, 8],
     ],
 };
@@ -177,6 +189,77 @@ export class Dyrene {
             flokk,
         };
     }
+    /** Et dyr som en hendelse styrer. Slipp det med `slipp`, så lever det videre som de andre. */
+    gjest(slag: Dyreslag, x: number, z: number, s = 1) {
+        const d = this.nytt(slag, x, z, `gjest${x | 0},${z | 0}`);
+        d.gjest = true;
+        d.s = s;
+        d.manus = { fart: 0, nikk: 0, vri: 0 };
+        this.dyr.push(d);
+        return d;
+    }
+    slipp(d: Dyr, fraX = this.s.jeg.x, fraZ = this.s.jeg.z) {
+        d.gjest = false;
+        d.manus = null;
+        if (d.t !== 'lufta' && !d.ligger) this.skrem(d, fraX, fraZ);
+    }
+    fjern(d: Dyr) {
+        d.gjest = false;
+        d.t = 'borte';
+        d.vis = 0;
+    }
+    /** Fugler som letter fra ei trekrone eller et kadaver. */
+    letterFra(x: number, y: number, z: number, n: number, farge = FUGLER.ild[0], s = 1.35) {
+        const j = this.s.jeg;
+        for (let i = 0; i < n && this.dyr.length < (this.hoy ? 70 : 34); i++) {
+            const d = this.nytt(
+                'fugl',
+                x + (this.rnd() - 0.5) * 3,
+                z + (this.rnd() - 0.5) * 3,
+                `opp${x | 0}`
+            );
+            d.y = y + this.rnd() * 2.5;
+            d.s = s * (0.85 + this.rnd() * 0.3);
+            d.farge = farge;
+            d.vis = 0.6;
+            this.skrem(d, j.x, j.z);
+            d.tid = 6 + this.rnd() * 3;
+            d.fart = 5;
+        }
+    }
+    private ekstra: [number, number, number, number, number, number, T.Color][] = [];
+    /** En fugl som flyr akkurat her i dette bildet. Bestilles på nytt hver gang. */
+    tegnFugl(
+        x: number,
+        y: number,
+        z: number,
+        r: number,
+        s: number,
+        vinge: number,
+        farge = FUGLER.ild[0]
+    ) {
+        if (this.ekstra.length < 60) this.ekstra.push([x, y, z, r, s, vinge, farge]);
+    }
+    private sitter: Parameters<Flokk['legg']>[] = [];
+    /** En kanin som ikke kan gå noe sted, tegnet av den som eier stedet. */
+    tegnKanin(...q: Parameters<Flokk['legg']>) {
+        this.sitter.push(q);
+    }
+    /** De ville dyrene i nærheten, til dem som vil jage eller følge dem. */
+    get alle(): readonly Dyr[] {
+        return this.dyr;
+    }
+    /** Alle dyrene i nærheten løper fra dette punktet. */
+    skremAlle(x: number, z: number, d: number) {
+        for (const q of this.dyr)
+            if (
+                !q.gjest &&
+                q !== this.ri.venn &&
+                (q.t === 'ro' || q.t === 'gaar' || q.t === 'ser') &&
+                Math.hypot(q.x - x, q.z - z) < d
+            )
+                this.skrem(q, x, z);
+    }
     /** Tørt, og ikke for bratt til å stå der. */
     private kanStaa(x: number, z: number, bratt = 1.4) {
         const h = bakke(x, z);
@@ -195,7 +278,11 @@ export class Dyrene {
             her = new Set(this.dyr.map((d) => d.flokk));
         this.dyr = this.dyr.filter((d) => {
             const a = Math.hypot(d.x - x, d.z - z);
-            return d === this.ri.venn || (a < langt + 30 && !(d.t === 'borte' && d.vis <= 0));
+            return (
+                d.gjest ||
+                d === this.ri.venn ||
+                (a < langt + 30 && !(d.t === 'borte' && d.vis <= 0))
+            );
         });
         for (const { f, d } of naere) {
             const id = `f${f.id}`;
@@ -241,10 +328,10 @@ export class Dyrene {
                 if (natt && slag === 'fugl') continue;
                 if (slag === 'krabbe' && bakke(px, pz) > 5) continue;
                 const n = fra + Math.floor(u() * (til - fra + 1));
-                if (this.dyr.length + n > (this.hoy ? 38 : 21)) continue;
+                if (this.dyr.length + n > (this.hoy ? 52 : 21)) continue;
                 for (let k = 0; k < n; k++) {
                     const v = u() * TAU,
-                        d = 1 + u() * (slag === 'hind' ? 7 : 4),
+                        d = 1 + u() * (slag === 'hind' ? 11 : 4),
                         dx = px + Math.sin(v) * d,
                         dz = pz + Math.cos(v) * d;
                     if (!this.kanStaa(dx, dz, slag === 'geit' ? 2.6 : 1)) continue;
@@ -256,7 +343,7 @@ export class Dyrene {
                         slag === 'fugl' ? 4 : 10
                     );
                     if (w.slag === 'hjort') w.s = 1.14;
-                    else if (slag === 'hind' && k > 2) w.s = 0.62;
+                    else if (slag === 'hind' && k % 3 === 2) w.s = 0.62;
                     if (slag === 'fugl') {
                         w.farge = FUGLER[land][Math.floor(rutetall(i, j, 7) * FUGLER[land].length)];
                         w.s = land === 'kyst' ? 1.7 : land === 'ild' ? 1.5 : 1.15;
@@ -342,7 +429,7 @@ export class Dyrene {
             nikk = 0,
             vri = 0;
         const rolig = d.t === 'ro' || d.t === 'gaar' || d.t === 'ser',
-            styrt = this.ri.vil(d, dt);
+            styrt = d.manus ?? this.ri.vil(d, dt);
         if (styrt) ({ fart: vil, nikk, vri } = styrt);
         else if (rolig && a < A.stikker * braak && Math.abs(d.y - j.y) < 9) {
             this.skrem(d, j.x, j.z);
@@ -469,6 +556,7 @@ export class Dyrene {
                 } else this.nyttMaal(d);
             } else if (
                 d === this.ri.venn ||
+                d.gjest ||
                 (vannflate(nx, nz) < bakke(nx, nz) - 0.05 && fritt(this.s, nx, nz))
             ) {
                 d.x = nx;
@@ -507,7 +595,7 @@ export class Dyrene {
             f = new Flokk(
                 this.s.ute,
                 slag,
-                slag === 'fugl' || slag === 'sommerfugl' ? 48 : 20,
+                slag === 'fugl' || slag === 'sommerfugl' ? 70 : 32,
                 this.mat,
                 stor && !enkel,
                 enkel
@@ -551,14 +639,19 @@ export class Dyrene {
             this.flokk(d.slag, Math.hypot(d.x - this.s.jeg.x, d.z - this.s.jeg.z) > 15).legg(
                 p,
                 [bein, d.nikk, d.vri, d === this.ri.venn ? 1 : d.vinge],
-                vipp,
-                d.t === 'lufta' ? Math.sin(d.tid * 1.3) * 0.3 : 0,
+                vipp + (d.vipp ?? 0),
+                d.ligger ? d.ligger * 1.5 : d.t === 'lufta' ? Math.sin(d.tid * 1.3) * 0.3 : 0,
                 d.farge ?? this.ri.farge(d)
             );
         }
         this.ri.tegnAndre(dt, (slag, p, bein, vipp, farge, vinge = 1) =>
             this.flokk(slag).legg(p, [bein, 0, 0, vinge], vipp, 0, farge ?? undefined)
         );
+        for (const [x, y, z, r, s, vinge, farge] of this.ekstra)
+            this.flokk('fugl', true).legg({ x, y, z, r, s }, [0, 0, 0, vinge], 0, -0.3, farge);
+        this.ekstra.length = 0;
+        for (const q of this.sitter) this.flokk('kanin').legg(...q);
+        this.sitter.length = 0;
         if (this.rev.vis > 0) this.rev.tegn(this.flokk('rev'), gloen);
         this.ornen(dt, t);
         this.taarnfuglene(t);

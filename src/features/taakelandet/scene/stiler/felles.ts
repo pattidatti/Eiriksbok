@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { bland, klem } from '../../regler/tall';
-import { ny, type Bygg } from '../bygg';
+import { fro, ny, type Bygg } from '../bygg';
 import type { Figurdel } from '../folkdeler';
 import type { Rolle, Rolledel } from '../roller';
 import { brettUt, lagFor } from './maling';
@@ -34,16 +34,16 @@ export type Maal = {
     steg: number;
 };
 export type Stil = {
-    id: string;
     maal: Maal;
+    /** Så mye hatter og masker må krympes for å passe på hodet. */
+    hodemaal: V3;
+    /** Lang kjortel som følger beina. */
+    skjort: boolean;
+    /** Delene stilen lager selv. */
+    deler: Figurdel[];
     /** `enkel` er utgaven til figurer et stykke unna. */
-    del: (k: Figurdel, enkel?: boolean) => T.BufferGeometry | null;
+    del: (k: Figurdel, enkel?: boolean) => T.BufferGeometry;
     rolle: (r: Rolle, d: Rolledel) => T.BufferGeometry | null;
-    /** Endrer materialet, for eksempel til harde skygger. */
-    stoff?: (m: T.MeshLambertMaterial) => void;
-    /** Materialet til streken rundt figuren. */
-    strek?: T.Material;
-    skjort?: boolean;
 };
 
 export type V3 = [number, number, number];
@@ -138,9 +138,12 @@ export const skall = (
         ix: number[] = [],
         // Der hodet er bredest. Under følger skallet hodet, over er det en rund kuppel.
         [yv, xv, zv, mv = 0] = s.reduce((a, b) => (b[1] > a[1] ? b : a));
-    for (let j = 0; j <= rader; j++)
+    // Den første raden er kanten bretta inn mot hodet, så du ikke ser inn under håret.
+    for (let h = -1; h <= rader; h++)
         for (let i = 0; i < n; i++) {
-            const a = ((i + 0.5) / n) * Math.PI * 2,
+            const j = Math.max(0, h),
+                ut = h < 0 ? -0.006 : o.ut,
+                a = ((i + 0.5) / n) * Math.PI * 2,
                 c = Math.cos(a),
                 kant =
                     (c > 0 ? bland(o.side, o.foran, c ** 0.6) : bland(o.side, o.bak, -c)) +
@@ -148,9 +151,13 @@ export const skall = (
                 y = bland(kant, o.topp, Math.sin((j / rader) * 0.47 * Math.PI)),
                 [, rx, rz, z] = y < yv ? snittVed(s, y) : [0, xv, zv, mv],
                 k = Math.sqrt(1 - Math.min(0.985, Math.max(0, (y - yv) / (o.topp - yv))) ** 2);
-            p.push(Math.sin(a) * (rx + o.ut) * k, y, z + (o.z ?? 0) + c * (rz + o.ut) * k);
+            p.push(
+                Math.sin(a) * (rx + ut) * k,
+                y,
+                z + (h < 0 ? 0 : (o.z ?? 0)) + c * (rz + ut) * k
+            );
         }
-    for (let j = 0; j < rader; j++)
+    for (let j = 0; j <= rader; j++)
         for (let i = 0; i < n; i++) {
             const a = j * n + i,
                 c = j * n + ((i + 1) % n);
@@ -158,7 +165,7 @@ export const skall = (
         }
     const m = p.length / 3;
     p.push(0, o.topp + 0.002, mv + (o.z ?? 0));
-    for (let i = 0; i < n; i++) ix.push(m, rader * n + i, rader * n + ((i + 1) % n));
+    for (let i = 0; i < n; i++) ix.push(m, (rader + 1) * n + i, (rader + 1) * n + ((i + 1) % n));
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     g.setIndex(ix);
@@ -200,31 +207,25 @@ export const kanter = (g: T.BufferGeometry, knekk: number) => {
             ved.set(q, [...(ved.get(q) ?? []), i / 3]);
         }
     }
-    const glatt = new Float32Array(p.count * 3),
-        grense = Math.cos(knekk);
+    const grense = Math.cos(knekk);
     for (let i = 0; i < p.count; i++) {
         const min = fl[Math.floor(i / 3)],
             l = min.length() || 1;
         a.set(0, 0, 0);
-        b.set(0, 0, 0);
         for (const j of ved.get(nokkel(i))!) {
             const e = fl[j];
-            b.add(e);
             if (min.dot(e) >= grense * l * e.length() - 1e-9) a.add(e);
         }
         if (!knekk || !a.lengthSq()) a.copy(min);
         a.normalize();
         n.setXYZ(i, a.x, a.y, a.z);
-        b.normalize().toArray(glatt, i * 3);
     }
-    // Streken rundt figuren skyves ut langs disse, så den ikke sprekker i hjørnene.
-    g.setAttribute('utover', new T.BufferAttribute(glatt, 3));
     return g;
 };
 /** Lager en del ferdig én gang, og husker den. */
 export const samling = <K extends string>(
     deler: Partial<Record<K, (b: Bygg) => unknown>>,
-    knekk: number | null,
+    knekk: number,
     skygge = 0.12,
     navn: (k: K) => string = (k) => k
 ) => {
@@ -237,11 +238,12 @@ export const samling = <K extends string>(
         if (!g) {
             const b = ny();
             b.lagFor = (f) => lagFor(navn(k), f);
+            fro(41);
             ENKEL.paa = enkel;
             lag(b);
             ENKEL.paa = false;
             g = b.geo(k === 'oyne' ? 0 : skygge);
-            if (knekk !== null) kanter(g, knekk);
+            kanter(g, knekk);
             brettUt(g, b.lag);
             ferdig.set(nokkel, g);
         }
