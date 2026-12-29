@@ -12,7 +12,7 @@ Se på bildene i `referanser/` før du velger. De viser kvaliteten en ny film sk
 | Broderi | godkjent | `broderi.js` | `normandie-broderi`, `norgesveldet` (hel film uten klipp, med kart) | vikinger, middelalder, kart. Ta med `norgesveldet/cpu.js`, ellers kan lag falle ut hos GitHub |
 | Skyggeteater | godkjent | `skygge.js`. Lyse papirdukker med ansikt, fra fire år til gammel: `filmer/krigsbarna/barn.js` | `finnmark-skygge`, `krigsbarna` (hel film) | krig, flukt, natt. **Brukt for ofte:** ikke bruk den når en av de to siste alvorlige filmene hadde den. Den må da også se tydelig annerledes ut enn mørke figurer foran en lampe på vevd duk |
 | Akvarell og blekk | godkjent | `akvarell.js` | `lofotfisket-akvarell` | natur, hav, reiser, eventyr. Figurer og delt skjerm uten klipp: se `klipp-eventyrlinja`. Hel film med folk fra 1700-tallet, kart, hærer og farge som renner ut: `peter` (rundt 2 s per bilde hos GitHub) |
-| Plakat | godkjent | `plakat.js` | `rock-plakat` | musikk, reklame, 1900-tallet |
+| Plakat | godkjent | `plakat.js`. Folk fra 1935 til i dag, låve, nett og steder på én lang vegg: `filmer/velferdsstaten/folk.js` og `ting.js` | `rock-plakat`, `velferdsstaten` (hel film uten klipp) | musikk, reklame, 1900-tallet, politikk og samfunn. Rask: rundt 1 s per bilde i skyøkta |
 | Trefigurer | godkjent | `trefigurer.js`, `trelek.js` | `roller-tre` | samfunn, hverdag, begreper. Treg: rundt 9 s per bilde |
 | Leire | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `doggerland-leire` | eieren likte den svært godt, men den tar over 45 s per bilde uten skjermkort |
 | Miniatyrby | **ikke i bruk**: for treg i skyen | `bl.py` (Blender) | `silkeveien-miniatyr` | samme motor som leire, med dobbelt så mange bilder |
