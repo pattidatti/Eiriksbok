@@ -39,6 +39,11 @@ export class Gardene {
     /** Hvor mange som sto igjen da du falt. De du slo, kommer ikke tilbake. */
     private igjen = new Map<string, number>();
     private her: Gard | null = null;
+    private ferdigTid = -1;
+    /** Stedet reiser seg, og folkene er på vei hjem. Da skal ingenting annet komme foran. */
+    get feirer() {
+        return this.s.naa < this.ferdigTid;
+    }
     private vent = 0;
     constructor(s: Spill) {
         this.s = s;
@@ -151,7 +156,6 @@ export class Gardene {
         s.slippTing('suppe', 2, g.x + 0.6, y + 1.5, g.z);
         // Pengene kommer etter at du har sett det skje.
         setTimeout(() => s.samfunn.sjekkOppdrag(), 9000);
-        setTimeout(() => s.skatter.fra('tattsted', g.x, y + 1.5, g.z), 13500);
         s.lagre?.();
     }
     /** Stedet er fritt. Kameraet løfter seg så du ser hele plassen mens den reiser seg. */
@@ -165,6 +169,7 @@ export class Gardene {
             // Ut fra midten gjennom deg, så både du og husene er i bildet.
             ux = l > 3 ? (j.x - g.x) / l : -Math.sin(K.vend),
             uz = l > 3 ? (j.z - g.z) / l : -Math.cos(K.vend);
+        this.ferdigTid = s.naa + 14;
         s.samfunn.steder.feir = true;
         s.samfunn.straks();
         s.samfunn.steder.liv.kommerHjem(g.x, g.z);

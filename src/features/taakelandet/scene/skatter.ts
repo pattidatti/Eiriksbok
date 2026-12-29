@@ -106,6 +106,10 @@ export class Skattene {
     private kanStarte(vent: number) {
         const { s } = this;
         return (
+            // Reiser en gård seg foran øynene dine, får den være ferdig først.
+            !s.kamera.flyr &&
+            !s.gardene.feirer &&
+            !s.feiring.naa &&
             // Midt i en kamp venter stunden, men ikke for alltid.
             (s.fiender.fare < 0.35 || vent < -12) &&
             s.nede <= 0 &&

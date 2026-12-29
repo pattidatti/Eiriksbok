@@ -48,7 +48,7 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return h && { x: h.x, z: h.z, y: h.y + 3 };
         }
         case 'tre': {
-            if (Math.hypot(x, z) < BYRADIUS) return null;
+            if (Math.hypot(x, z) < BYRADIUS) return porten(s);
             const t = naermest(
                 [...s.natur.naert(x, z, 45)].filter(
                     (q) => HENT[q.slag]?.redskap === 'oks' && q.slag !== 'ung'
@@ -63,9 +63,6 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             const har = (t: Tingen) => antall(s.sp.sekk, t),
                 mangler = 3 - har('barre');
             if (mangler < 1) return benk('smie');
-            // Embla har barrene. Følg henne.
-            const v = s.dagen.vert;
-            if (v) return { x: v.x, z: v.z, y: v.y + 2.8 };
             if (har('kobbermalm') >= mangler * 2) return benk('ovn');
             const k = naermest(
                 [...s.natur.naert(x, z, 90)].filter((q) => q.slag === 'kobber'),
@@ -152,7 +149,7 @@ const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
 export const maaletNaa = (s: Spill): Maal | null => {
     const m = naaMaal(s.sp);
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
-    if (m?.id === 'sverd' && s.dagen.vert && antall(s.sp.sekk, 'barre') < 3)
+    if (m?.id === 'by' && s.dagen.vert && s.sp.gjort.hilst)
         return { ...m, id: 'embla', tekst: 'Bli med Embla til smia' };
     // Den store kista er åpnet. Da er det bare å komme seg ut igjen.
     if (s.hule?.h.sted && s.hule.tatt.has('kH'))

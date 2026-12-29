@@ -127,7 +127,7 @@ export class Kamera {
         );
         const m = new T.Matrix4().lookAt(
             c.position,
-            new T.Vector3(mx, p.y + 1 - ned, mz),
+            new T.Vector3(mx, p.y + (this.midt === null ? 1 : 1.5) - ned, mz),
             new T.Vector3(0, 1, 0)
         );
         c.quaternion.copy(fra.slerp(new T.Quaternion().setFromRotationMatrix(m), e));

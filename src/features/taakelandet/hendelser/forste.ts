@@ -8,7 +8,9 @@ import { gjor } from '../regler/spiller';
 import { antall } from '../regler/ting';
 import { finnSti } from '../sti';
 import { lyd } from '../lyd';
+import type { Figur } from '../scene/figur';
 import type { Scene } from './leder';
+import type { Rom } from './rom';
 
 const R = Math.random;
 
@@ -83,6 +85,22 @@ export const engtyvene: Scene = {
     },
 };
 
+/** Står noen mellom kameraet og deg, går hen et par steg til siden. */
+const vikUnna = (r: Rom, f: Figur, dt: number) => {
+    const { s } = r,
+        c = s.kamera.c.position,
+        j = s.jeg,
+        l = Math.hypot(j.x - c.x, j.z - c.z) || 1,
+        ux = (j.x - c.x) / l,
+        uz = (j.z - c.z) / l,
+        fram = (f.x - c.x) * ux + (f.z - c.z) * uz,
+        side = (f.x - c.x) * uz - (f.z - c.z) * ux;
+    if (fram < -0.5 || fram > l + 0.6 || Math.abs(side) > 1.5) return false;
+    const v = side < 0 ? -1 : 1;
+    r.gaa(f, f.x + uz * v * 2, f.z - ux * v * 2, 2.6, dt);
+    return true;
+};
+
 export const MOTTAKET: Kort = {
     id: 'mottaket',
     stemning: 'belonning',
@@ -105,8 +123,8 @@ export const mottaket: Scene = {
             v = Math.atan2(smia.x, smia.z),
             // Foran smia, på den siden som vender mot torget.
             maal: [number, number] = [
-                smia.x - Math.sin(v) * 1.2 - Math.cos(v) * 1.8,
-                smia.z - Math.cos(v) * 1.2 + Math.sin(v) * 1.8,
+                smia.x - Math.sin(v) * 1.6 - Math.cos(v) * 3,
+                smia.z - Math.cos(v) * 1.6 + Math.sin(v) * 3,
             ];
         let vei: [number, number][] = [];
         type Fase = 'vink' | 'snakk' | 'gaa' | 'smi' | 'ferdig';
@@ -115,7 +133,8 @@ export const mottaket: Scene = {
             rop = 0,
             sier = 0,
             sist = 1e9,
-            staar = 0;
+            staar = 0,
+            ropt = 0;
         const bytt = (n: Fase) => {
                 fase = n;
                 t = sier = 0;
@@ -147,7 +166,7 @@ export const mottaket: Scene = {
                     }
                     if (d < 6.5) {
                         f.hopp = 0;
-                        gjor(s.sp, 'mottatt');
+                        gjor(s.sp, 'hilst');
                         lyd('fro', 0.7);
                         s.tavle.endret();
                         bytt('snakk');
@@ -179,12 +198,17 @@ export const mottaket: Scene = {
                         bytt('smi');
                         return false;
                     }
-                    // Hun venter hvis du blir igjen.
-                    if (d > 13) {
+                    // Hun venter litt hvis du blir igjen. Så går hun i forveien, og tar imot deg i smia.
+                    if (d > 13 && ropt < 3) {
                         r.staa(f, dt, s.jeg);
                         f.gjor = 'vinke';
                         if ((rop -= dt) < 0) {
-                            r.si(f, 'Denne veien!', 2);
+                            r.si(
+                                f,
+                                ropt < 2 ? 'Denne veien!' : 'Kom når du vil. Jeg er i smia!',
+                                2.4
+                            );
+                            ropt++;
                             rop = 4;
                         }
                         return false;
@@ -204,8 +228,11 @@ export const mottaket: Scene = {
                     }
                     return false;
                 }
-                r.staa(f, dt, s.jeg);
-                f.gjor = 'prate';
+                if (!s.feiring.naa && vikUnna(r, f, dt)) f.gjor = null;
+                else {
+                    r.staa(f, dt, s.jeg);
+                    f.gjor = 'prate';
+                }
                 if (g['lagd:sverd1'] || s.sp.utstyr.vaapen) {
                     if (fase === 'smi') bytt('ferdig');
                     // La feiringen være ferdig før hun snakker.
@@ -215,9 +242,12 @@ export const mottaket: Scene = {
                     f.vilR = t > 3.8 ? Math.atan2(tavla.x - f.x, tavla.z - f.z) : f.vilR;
                     return t > 7.5;
                 }
+                // Hun venter ved smia til du kommer.
+                if (!sier && d > 9) t = 0;
                 etter(0.2, 0, 'Tre kobberbarrer. De er dine.', 2.6);
                 if (sier === 1 && t > 1) {
                     sier = 2;
+                    gjor(s.sp, 'mottatt');
                     const mangler = Math.max(0, 3 - antall(s.sp.sekk, 'barre'));
                     if (mangler) s.slippTing('barre', mangler, f.x, f.y + 1.2, f.z);
                     if (!antall(s.sp.sekk, 'tre')) s.slippTing('tre', 2, f.x, f.y + 1.2, f.z);
@@ -279,8 +309,12 @@ export const budet = (g: Gard): Scene => ({
                     return t > 40;
                 }
                 if (fase === 'snakk') {
-                    // Hen snakker mens dere går, så du slipper å stå og vente.
-                    if (d > 6) r.gaa(f, j.x, j.z, 6.5, dt);
+                    // Hen løper ved siden av deg og snakker, litt foran, så du ser hvem det er.
+                    const v = Math.atan2(g.x - j.x, g.z - j.z),
+                        mx = j.x + Math.sin(v + 0.45) * 4.2,
+                        mz = j.z + Math.cos(v + 0.45) * 4.2,
+                        l = Math.hypot(mx - f.x, mz - f.z);
+                    if (l > 1.2) r.gaa(f, mx, mz, Math.min(9.5, 3 + l * 2), dt);
                     else r.staa(f, dt, j);
                     si(0.1, 0, `Er det du som skal til ${g.navn}?`, 2.6);
                     si(2.8, 1, g.bud, 3.2);
