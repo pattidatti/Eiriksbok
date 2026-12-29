@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
-import { FARGER, FRISYRER, KAPPER, lesUtseende } from '../regler/utseende';
+import { FARGER, FRISYRER, KAPPER, lesUtseende, type Valg } from '../regler/utseende';
 import { felles, folkestoff, kvalitet } from './bygg';
 import { figurdeler, glattdel, type Figurdel } from './folkdeler';
 import { GLATT } from './former';
@@ -113,6 +113,21 @@ export const elevUtseende = (n: number): Utseende => {
         hode: FRISYRER[v.hode],
         kappe: KAPPER[v.kappe - 1]?.farge,
         sekk: '#c79a63',
+    };
+};
+/** Valgene som gir figuren eleven har nå, også når den var tilfeldig. */
+export const valgNaa = (n: number): Valg => {
+    const v = lesUtseende(n);
+    if (v) return v;
+    const u = elevUtseende(n),
+        nr = (l: readonly string[], x: string) => Math.max(0, l.indexOf(x));
+    return {
+        hode: nr(FRISYRER, u.hode),
+        haar: nr(FARGER.haar, u.haar),
+        hud: nr(FARGER.hud, u.hud),
+        kjole: nr(FARGER.kjole, u.kjole),
+        bukse: nr(FARGER.bukse, u.bukse),
+        kappe: 0,
     };
 };
 /** Bytter klær og hår på en figur som alt er i verden. */

@@ -52,6 +52,7 @@ import {
 } from './regler/spiller';
 import { Stoffer } from './regler/stoffer';
 import { klem, lagTilfeldig, vinkel } from './regler/tall';
+import { KAPPER, pakkUtseende } from './regler/utseende';
 import type { Verden } from './regler/verden';
 import { kan } from './regler/evner';
 import { HVILEBONUS } from './regler/kos';
@@ -95,6 +96,7 @@ import {
     nyFigur,
     tilfeldigUtseende,
     type Figur,
+    valgNaa,
 } from './scene/figur';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
@@ -414,7 +416,18 @@ export class Spill {
         }
         if (k.dyr === 'kjempe') {
             const sted = this.hule.h.sted;
-            gjor(this.sp, `kjempe:${sted?.id ?? 'dal'}`);
+            const slo = `kjempe:${sted?.id ?? 'dal'}`,
+                kappe = KAPPER.findIndex((q) => q.krever === slo),
+                nytt = !this.sp.gjort[slo];
+            gjor(this.sp, slo);
+            if (nytt && kappe >= 0) {
+                // Beviset på at du klarte det: kappa kommer på med en gang.
+                this.kle(pakkUtseende({ ...valgNaa(this.sp.utseende), kappe: kappe + 1 }));
+                this.tavle.si(
+                    `Du vant ${KAPPER[kappe].navn}. Flere klær finner du i sekken.`,
+                    'god'
+                );
+            }
             this.tavle.sett({ sjef: null });
             this.tavle.nyttSted(
                 `${sted?.sjef?.navn ?? ARTER.kjempe.navn} er slått`,

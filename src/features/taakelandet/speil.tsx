@@ -8,12 +8,11 @@ import {
     FRISYRER,
     KAPPER,
     harKappe,
-    lesUtseende,
     pakkUtseende,
     type Del,
     type Valg,
 } from './regler/utseende';
-import { elevUtseende } from './scene/figur';
+import { valgNaa } from './scene/figur';
 import type { Spill } from './spill';
 
 const FRISYRENAVN = ['Kort', 'Hestehale', 'Fletter', 'Krøller', 'Skjegg'],
@@ -23,25 +22,10 @@ const FRISYRENAVN = ['Kort', 'Hestehale', 'Fletter', 'Krøller', 'Skjegg'],
         ['bukse', 'Bukse'],
         ['hud', 'Hud'],
     ];
-/** Valgene som gir figuren eleven har nå, også når den var tilfeldig. */
-const naavaerende = (n: number): Valg => {
-    const v = lesUtseende(n);
-    if (v) return v;
-    const u = elevUtseende(n),
-        nr = (l: readonly string[], x: string) => Math.max(0, l.indexOf(x));
-    return {
-        hode: nr(FRISYRER, u.hode),
-        haar: nr(FARGER.haar, u.haar),
-        hud: nr(FARGER.hud, u.hud),
-        kjole: nr(FARGER.kjole, u.kjole),
-        bukse: nr(FARGER.bukse, u.bukse),
-        kappe: 0,
-    };
-};
 export const Speil = ({ s }: { s: Spill }) => {
-    const [v, settV] = useState(() => naavaerende(s.sp.utseende)),
+    const [v, settV] = useState(() => valgNaa(s.sp.utseende)),
         bytt = (d: Partial<Valg>) => {
-            const ny = { ...naavaerende(s.sp.utseende), ...d };
+            const ny = { ...valgNaa(s.sp.utseende), ...d };
             settV(ny);
             s.kle(pakkUtseende(ny));
         },
