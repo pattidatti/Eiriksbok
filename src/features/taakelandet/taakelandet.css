@@ -143,7 +143,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
-    margin: 0.4em 0 0 0.35em;
+    margin: 0.35em 0 0 0.2em;
+    padding: 0.1em 0.75em 0.1em 0.3em;
+    border-radius: 1em;
+    background: #1a1030b3;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -303,9 +306,15 @@
 }
 .taake-rund em {
     position: absolute;
-    bottom: -1.35em;
+    left: 50%;
+    bottom: -0.85em;
+    translate: -50% 0;
+    padding: 0.1em 0.55em 0.15em;
+    border-radius: 0.8em;
+    background: #120b24;
     font-style: normal;
-    font-size: 0.82em;
+    font-size: 0.78em;
+    line-height: 1.2;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
@@ -1264,10 +1273,25 @@
     }
     .beroring .taake-maal {
         left: 10px;
-        top: 5.4em;
+        top: 5.9em;
     }
 }
 @media (max-height: 480px) {
+    /* På en liggende telefon er midten full. Da ligger lappen nederst, mellom knappene. */
+    .taake-niva,
+    .taake-niva:not(.nytt) {
+        top: auto;
+        bottom: 0.7em;
+        padding: 0.4em 1.2em 0.4em 0.5em;
+        font-size: 0.85em;
+    }
+    :has(> .taake-niva:not(.nytt)) > .taake-sted {
+        top: 20%;
+    }
+    .taake-niva.nytt img {
+        width: 3.6em;
+        height: 3.6em;
+    }
     .taake-sted {
         top: 20%;
     }
@@ -1275,7 +1299,7 @@
         font-size: 2.2em;
     }
     .taake-maal {
-        top: 76px;
+        top: 80px;
         font-size: 0.9em;
     }
     .taake-klynge {

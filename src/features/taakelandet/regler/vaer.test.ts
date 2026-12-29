@@ -21,16 +21,19 @@ describe('været', () => {
         }
     });
     it('endrer seg aldri brått', () => {
+        // Ett tall per felt, for 270 000 kall til expect er tregt på en travel maskin.
+        const mest = { regn: 0, sky: 0, vaat: 0, bue: 0 };
         for (const land of [0, 1, 2, 3, 4]) {
             const f = { ...byge(1.79e9, land) };
             for (let t = 1.79e9 + 1; t < 1.79e9 + 60 * BOLK; t++) {
                 const n = byge(t, land);
                 for (const k of ['regn', 'sky', 'vaat', 'bue'] as const) {
-                    expect(Math.abs(n[k] - f[k])).toBeLessThan(0.12);
+                    mest[k] = Math.max(mest[k], Math.abs(n[k] - f[k]));
                     f[k] = n[k];
                 }
             }
         }
+        for (const v of Object.values(mest)) expect(v).toBeLessThan(0.12);
     });
     it('gir regnbue først når regnet gir seg', () => {
         let sett = 0;

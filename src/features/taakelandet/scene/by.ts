@@ -245,11 +245,19 @@ export class By {
             vegg(bx, bz, halv * 2, tykk, p, MH - 0.25, false, 4.05);
             trapper.push(p + 0.3);
         }
-        const antall = Math.round((BYRADIUS * Math.PI * 2) / 4.05);
-        for (let i = 0; i < antall; i++) {
-            const a = (i / antall) * Math.PI * 2;
-            if (vedPort(a, 0.108)) continue;
-            const [x, z] = paa(a, BYRADIUS),
+        // Murstykkene fordeles mellom portene, så det aldri blir en åpning ved porttårnene.
+        const rundt = [...this.portene]
+                .map((a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2))
+                .sort((a, b) => a - b),
+            stykker = rundt.flatMap((a, i) => {
+                const fra = a + del.PORT.l / 2 / BYRADIUS,
+                    til = (rundt[i + 1] ?? rundt[0] + Math.PI * 2) - del.PORT.l / 2 / BYRADIUS,
+                    n = Math.ceil(((til - fra) * BYRADIUS) / 4.1);
+                return Array.from({ length: n }, (_, k) => fra + ((k + 0.5) / n) * (til - fra));
+            });
+        for (let i = 0; i < stykker.length; i++) {
+            const a = stykker[i],
+                [x, z] = paa(a, BYRADIUS),
                 [mx, mz] = paa(a, BYRADIUS + midt);
             sett(['mur0', 'mur2', 'mur0', 'mur1', 'mur0'][i % 5], x, z, a);
             vegg(mx, mz, 4.24, tykk, a, MH - 0.25, true);
@@ -666,8 +674,8 @@ export class By {
             if (d < 8 || d > 14) return;
             const ux = (n.x - h.x) / d,
                 uz = (n.z - h.z) / d,
-                a: P3 = [h.x + ux * 2.9, H + 2.55, h.z + uz * 2.9],
-                b: P3 = [n.x - ux * 2.9, H + 2.55, n.z - uz * 2.9];
+                a: P3 = [h.x + ux * 2.9, H + 2.95, h.z + uz * 2.9],
+                b: P3 = [n.x - ux * 2.9, H + 2.95, n.z - uz * 2.9];
             this.toy.vask(a, b, Math.max(4, Math.round((d - 5.8) / 0.95)), VASK, i);
         });
 
