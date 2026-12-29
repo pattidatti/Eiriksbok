@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
-import { felles, stoff, kvalitet } from './bygg';
+import { felles, folkestoff, kvalitet } from './bygg';
 import { figurdeler, type Figurdel } from './folkdeler';
 
 const MAKS = 120,
@@ -899,8 +899,8 @@ export class Folk {
     /** Så nær må de være for å få de fineste delene. 0 gir grove til alle. */
     fint = 11;
     private til: T.Object3D;
-    private vanlig = stoff();
-    private tosidig = stoff({ side: T.DoubleSide });
+    private vanlig = folkestoff();
+    private tosidig = folkestoff({ side: T.DoubleSide });
     constructor(til: T.Object3D) {
         this.til = til;
     }

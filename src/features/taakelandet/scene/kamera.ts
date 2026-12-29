@@ -124,10 +124,12 @@ export class Kamera {
         if (this.start) this.naa = fri;
         this.start = false;
         const c = this.c,
-            n = this.naa;
+            n = this.naa,
+            // Tett inntil en vegg ser kameraet over hodet ditt, ikke rett inn i nakken.
+            tett = hule ? 0 : (1 - klem((n - 1.7) / 2.4, 0, 1)) ** 2;
         c.position.set(
             this.mal.x + ux * n,
-            this.mal.y + uy * n + (this.loft * n) / vil,
+            this.mal.y + uy * n + (this.loft * n) / vil + tett * 1.15,
             this.mal.z + uz * n
         );
         if (!hule) {
@@ -145,7 +147,11 @@ export class Kamera {
                 ) + 0.12
             );
         }
-        c.lookAt(this.mal.x, this.mal.y + 0.35, this.mal.z);
+        c.lookAt(
+            this.mal.x + Math.sin(this.vend) * tett * 1.7,
+            this.mal.y + 0.35,
+            this.mal.z + Math.cos(this.vend) * tett * 1.7
+        );
         if (this.rist > 0.002) {
             const t = na * 43;
             c.position.x += Math.sin(t) * this.rist * 0.35;

@@ -455,7 +455,10 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 '#include <clipping_planes_fragment>',
                 `#include <clipping_planes_fragment>
  float naert = length(vSyn);
- if (naert < 2.6 && ${PRIKK} > smoothstep(1.1, 2.6, naert)) discard;`
+ #ifndef NAERT
+ #define NAERT 2.6
+ #endif
+ if (naert < NAERT && ${PRIKK} > smoothstep(NAERT * .42, NAERT, naert)) discard;`
             );
         if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
     };
@@ -470,6 +473,12 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
         GRESSUT: `${meter}.`,
         ...(fra ? { GRESSINN: `${fra}.` } : {}),
     };
+    return m;
+};
+/** Folk løses først opp helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
+export const folkestoff = (o: T.MeshLambertMaterialParameters = {}) => {
+    const m = stoff(o);
+    (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '1.3' };
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */
