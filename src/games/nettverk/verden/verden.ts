@@ -30,7 +30,16 @@ import {
     VERDENSVEIER,
 } from './data';
 import { hendelse, nesteHendelse } from './regi';
-import { passer, stedfaktor, STORBYER, tomtverdi, VERK, type Verkslag, VERKSLAG } from './storby';
+import {
+    passer,
+    stedfaktor,
+    STORBYER,
+    tomtverdi,
+    VERK,
+    verkdef,
+    type Verkslag,
+    VERKSLAG,
+} from './storby';
 import type { Verdensstat, Virkning } from './tilstand';
 import { kast, merke, stokk } from './tilfeldig';
 
@@ -76,11 +85,10 @@ export function innhold(fro: number): Innhold {
         const start = d.start ?? STARTOPPDRAG;
         const slag = [...d.bygg, ...stokk(d.kanskje, tall).slice(0, tall() < 0.4 ? 2 : 1)];
         // I storbyene er rådhuset og kirken store byggverk med sin egen plass
-        if (STORBYER[id]) slag.push('boder');
-        else {
-            slag.push(d.fremmed ? 'kontor' : 'raadhus');
-            if (!d.innland) slag.push('katedral');
-        }
+        const stor = STORBYER[id];
+        if (stor) slag.push('boder');
+        if (!stor?.verk.raadhus) slag.push(d.fremmed ? 'kontor' : 'raadhus');
+        if (!stor && !d.innland) slag.push('katedral');
         // I starten åpner byggene ett for ett, i takt med oppdragene
         const naar = (b: Byggslag) =>
             b === 'hogst' && id === 'lubeck'
@@ -94,7 +102,7 @@ export function innhold(fro: number): Innhold {
                     : STARTOPPDRAG;
         byer[id] = {
             fra: d.start === undefined ? [99, 0] : [0, start],
-            tomter: d.tomter,
+            tomter: stor?.aapner[0] ?? d.tomter,
             bygg: slag.map((b) => [b, 0, naar(b)]),
             marked: [...d.marked, ...stokk(d.ekstra, tall).slice(0, 2)].map(
                 ([vare, pris, tid]) => ({
@@ -156,14 +164,19 @@ export class Verden extends Sild {
     private tilStorby(b: BySt) {
         const plan = STORBYER[b.id];
         if (!plan) return;
-        b.verk ??= {};
         b.tomter.forEach((t, i) => {
-            const slag = t && VERKSLAG.find((x) => VERK[x].som === t.slag);
+            const slag = t && VERKSLAG.find((x) => plan.verk[x] && VERK[x].som === t.slag);
             if (!slag) return;
-            b.verk![slag] = { trinn: Math.min(t.trinn, VERK[slag].trinn.length) };
+            (b.verk ??= {})[slag] = { trinn: Math.min(t.trinn, VERK[slag].trinn.length) };
             b.tomter[i] = null;
         });
         this.nyeTomter(b);
+        // En gammel åker midt i byen flytter ut, og fiskebuene ned til vannet
+        b.tomter.forEach((t, i) => {
+            if (!t || passer(b.id, i, t.slag)) return;
+            const ny = b.tomter.findIndex((x, j) => !x && passer(b.id, j, t.slag));
+            if (ny >= 0) [b.tomter[ny], b.tomter[i]] = [t, null];
+        });
     }
     protected nyeTomter(b: BySt) {
         const plan = STORBYER[b.id];
@@ -353,12 +366,13 @@ export class Verden extends Sild {
                     delete v.tom;
                 } else v.tom = true;
             }
-            const d = VERK[slag].trinn[v.trinn];
+            const verk = verkdef(b.id, slag);
+            const d = verk.trinn[v.trinn];
             v.del! += ((dt / (d.aar * TALL.aar)) * (v.tom ? 1 : 2)) / 2;
             if (v.del! < 1) continue;
             b.verk![slag] = { trinn: v.trinn + 1 };
             this.omdomme(4);
-            this.skriv(`${d.navn} i ${this.kart.by(b.id).navn} sto ferdig (${VERK[slag].navn}).`);
+            this.skriv(`${d.navn} i ${this.kart.by(b.id).navn} sto ferdig (${verk.navn}).`);
             this.si('verk-ferdig', { by: b.id, tekst: slag, tall: v.trinn + 1 });
         }
     }

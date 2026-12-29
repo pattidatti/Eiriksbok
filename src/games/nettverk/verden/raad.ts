@@ -11,7 +11,7 @@ import {
 } from '../sild';
 import { DELER } from '../sildDeler';
 import { ambisjon } from './ambisjoner';
-import { stedfaktor, VERK, type Verkslag, VERKSLAG } from './storby';
+import { iSetning, stedfaktor, verkdef, type Verkslag, VERKSLAG } from './storby';
 import type { Verden } from './verden';
 
 export type Tiltak = { verdi: number; pris: number } & (
@@ -270,7 +270,7 @@ export function raad(g: Verden): Raadet {
             };
         case 'verk':
             return {
-                tekst: `${navn(beste.by)} er klar for noe stort: ${VERK[beste.verk].trinn[g.verktrinn(beste.by, beste.verk)].navn.toLowerCase()} til ${VERK[beste.verk].navn.toLowerCase()}. Se etter det på bykartet.`,
+                tekst: `${navn(beste.by)} er klar for noe stort: ${iSetning(verkdef(beste.by, beste.verk).trinn[g.verktrinn(beste.by, beste.verk)].navn)} til ${iSetning(verkdef(beste.by, beste.verk).navn)}. Se etter det på bykartet.`,
                 ved: [beste.by],
             };
         case 'utvid':

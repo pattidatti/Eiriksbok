@@ -12,7 +12,7 @@ import { VERDENSAAR, VERDENSBYER } from './data';
 import type { Ambisjonskort, VerdenHud } from './hud';
 import { type Raadet, raad } from './raad';
 import { hendelse } from './regi';
-import { STORBYER, VERK, type Verkslag } from './storby';
+import { iSetning, STORBYER, verkdef, type Verkslag } from './storby';
 import { StorbyScene } from './storbyScene';
 import { Verden, VTALL } from './verden';
 
@@ -464,12 +464,12 @@ export class VerdenScene extends StorbyScene {
                     this.verkvalg = null;
                     this.lyd.spill('bygg', 1, side);
                     this.si(
-                        `Arbeiderne er i gang med ${VERK[h.tekst as Verkslag].navn.toLowerCase()}. Med ved på lageret går det dobbelt så fort.`,
+                        `Arbeiderne er i gang med ${iSetning(verkdef(h.by!, h.tekst as Verkslag).navn)}. Med ved på lageret går det dobbelt så fort.`,
                         7
                     );
                     break;
                 case 'verk-ferdig': {
-                    const verk = VERK[h.tekst as Verkslag];
+                    const verk = verkdef(h.by!, h.tekst as Verkslag);
                     const trinn = verk.trinn[h.tall! - 1];
                     const [x, y] = STORBYER[h.by!].verk[h.tekst as Verkslag]!;
                     this.fxBy.festet({ x, y: y - 40 }, '#ffc928');
