@@ -70,6 +70,7 @@ const EarTrainerPage = React.lazy(routeFactories.EarTrainerPage);
 const StudioPage = React.lazy(routeFactories.StudioPage);
 const LatverkstedPage = React.lazy(routeFactories.LatverkstedPage);
 const GitarstudioPage = React.lazy(routeFactories.GitarstudioPage);
+const TrommeskolePage = React.lazy(routeFactories.TrommeskolePage);
 const InfrastrukturAtlas = React.lazy(routeFactories.InfrastrukturAtlas);
 const OkonomiVerden = React.lazy(routeFactories.OkonomiVerden);
 const DemographyPage = React.lazy(routeFactories.DemographyPage);
@@ -151,6 +152,7 @@ const router = createBrowserRouter([
       { path: "musikk/oving/rytme", element: <RhythmTapperPage /> },
       { path: "musikk/oving/gehortrening", element: <EarTrainerPage /> },
       { path: "musikk/gitarstudio", element: <GitarstudioPage /> },
+      { path: "musikk/trommeskolen", element: <TrommeskolePage /> },
       { path: "min-laering", element: <MyLearningPage /> },
       { path: "oving", element: <PracticePage /> },
       { path: "oving/dagens-okt", element: <DailyReviewPage /> },

@@ -51,6 +51,7 @@ const SYNONYMS: Record<string, string[]> = {
     '/musikk/latverksted': ['lage musikk', 'sang', 'komponere', 'band'],
     '/musikk/komposisjon': ['noter', 'komponere', 'notesett'],
     '/musikk/gitarstudio': ['gitar', 'solo'],
+    '/musikk/trommeskolen': ['trommer', 'trommis', 'slagverk', 'beat', 'metronom', 'groove'],
     '/musikk/oppslag/akkordbank': ['akkorder', 'grep', 'piano', 'gitar', 'ukulele'],
     '/musikk/oppslag/rytmebank': ['trommer', 'beat', 'takt'],
     '/oving/flashcards': ['gloser', 'kort', 'pugge', 'begreper'],

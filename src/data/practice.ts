@@ -118,6 +118,12 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
         title: 'Spill og lag musikk',
         items: [
             {
+                title: 'Trommeskolen',
+                text: 'Lær trommer med band, fra første slag',
+                to: '/musikk/trommeskolen',
+                image: '/images/oving/trommeskolen.webp',
+            },
+            {
                 title: 'Rytmetrening',
                 text: 'Trykk i takt og les rytmer',
                 to: '/musikk/oving/rytme',
