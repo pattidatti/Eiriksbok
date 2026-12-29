@@ -365,6 +365,17 @@
     box-shadow: none;
 }
 
+.taake-bruk.puls {
+    background: var(--messing);
+    box-shadow: 0 0.22em 0 #b9801f;
+    animation: taake-dunk 0.55s infinite alternate ease-in-out;
+}
+@keyframes taake-dunk {
+    to {
+        scale: 1.09;
+    }
+}
+
 /* beskjeder */
 .taake-meldinger {
     position: absolute;
@@ -1696,6 +1707,13 @@
     border-radius: 1em;
     background: var(--natt2);
 }
+.taake-oppskrifter .merke {
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+    margin: 0 0.5em;
+    opacity: 0.7;
+}
 .taake-oppskrifter li.kan {
     box-shadow: inset 0 0 0 2px var(--messing);
 }
@@ -1855,6 +1873,24 @@
     }
     .taake-krukkevalg {
         grid-template-columns: repeat(3, 1fr);
+    }
+    .taake-valgt {
+        min-height: 5.4em;
+    }
+}
+/* Fold-en i åpen tilstand: nesten kvadratisk, så det er plass til flere i bredden. */
+@media (min-width: 560px) and (max-width: 720px) {
+    .taake-plasser {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .taake-ferdigheter,
+    .taake-stige ul,
+    .taake-oppskrifter {
+        grid-template-columns: 1fr 1fr;
+    }
+    .taake-utstyr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
     }
 }
 

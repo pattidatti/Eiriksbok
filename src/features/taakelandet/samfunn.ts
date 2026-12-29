@@ -7,7 +7,7 @@ import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import type { Kryp } from './regler/kryp';
 import { lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
-import { gjor, niva } from './regler/spiller';
+import { maksLiv, gjor, niva } from './regler/spiller';
 import {
     BYGG,
     SKJOTEPRIS,
@@ -579,6 +579,26 @@ export class Samfunn {
                 },
             };
         }
+        const kl = s.himmel.klokke,
+            sent = kl > 17.5 || kl < 5.5,
+            seng =
+                (sent || s.sp.liv < maksLiv(s.sp)) &&
+                s.sp.teig?.bygg.some(
+                    (b) =>
+                        b.t === 'seng' &&
+                        Math.hypot(b.x - j.x, b.z - j.z) < 2.2 &&
+                        Math.abs((b.y ?? j.y) - j.y) < 1.5
+                );
+        if (seng)
+            return {
+                tekst: 'Sov',
+                gjor: () =>
+                    s.sov(
+                        sent ? 6.6 : kl,
+                        sent ? 'God morgen' : 'Uthvilt',
+                        sent ? 'Du sov godt i din egen seng' : 'Du har fullt liv igjen'
+                    ),
+            };
         if (this.kanSettes) return { tekst: 'Bo her', gjor: () => this.slaNed() };
         return null;
     }

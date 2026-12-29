@@ -6,9 +6,9 @@ import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
 import { Byggerad } from './byggerad';
 import { LITT, belonninger } from './regler/evner';
-import { maksLiv, naaMaal, niva } from './regler/spiller';
+import { maksLiv, naaMaal, niva, teller } from './regler/spiller';
 import { ROP } from './regler/navn';
-import { FERDIGHET, KRUKKER, TING, antall, xpFor, type Ferdighet } from './regler/ting';
+import { FERDIGHET, KRUKKER, MAT, TING, antall, xpFor, type Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
 import { Viser } from './viser';
 
@@ -158,8 +158,8 @@ export const Hud = ({
         maks = maksLiv(sp),
         liv = Math.max(0, Math.ceil(sp.liv)),
         m = naaMaal(sp),
-        gjort = m ? Math.min(m.n[1], sp.gjort[m.n[0]] ?? 0) : 0,
-        mat = antall(sp.sekk, 'suppe') + antall(sp.sekk, 'stek'),
+        gjort = m ? Math.min(m.n[1], teller(sp, m.n[0])) : 0,
+        mat = MAT.reduce((a, [q]) => a + antall(sp.sekk, q), 0),
         fyllt = sp.sekk.filter((p) => p).length,
         opp = sp.oppdrag,
         framdrift = s.samfunn.framdrift();
@@ -339,7 +339,11 @@ export const Hud = ({
                 </div>
             )}
             {t.bruk && !t.vindu && !t.bygger && (
-                <button type="button" className="taake-bruk" onClick={() => s.trykk('bruk')}>
+                <button
+                    type="button"
+                    className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(t.bruk) ? 'puls' : ''}`}
+                    onClick={() => s.trykk('bruk')}
+                >
                     {!beroring && <kbd>E</kbd>}
                     {t.bruk}
                 </button>
@@ -372,10 +376,7 @@ export const Hud = ({
                             onClick={() => s.trykk('spis')}
                         >
                             {!beroring && <kbd>Q</kbd>}
-                            <img
-                                src={ikon[antall(sp.sekk, 'suppe') ? 'suppe' : 'stek']}
-                                alt="Mat"
-                            />
+                            <img src={ikon[MAT.find(([q]) => antall(sp.sekk, q))![0]]} alt="Mat" />
                             <b>{mat}</b>
                         </button>
                     )}

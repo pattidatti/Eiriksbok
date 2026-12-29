@@ -265,7 +265,7 @@ export const Oppskriftrad = ({
                 </strong>
                 {laast ? (
                     <span>
-                        Krever {FERDIGHET[op.ferdighet]} {op.niva}. Du har {n}.
+                        Krever {FERDIGHET[op.ferdighet]} {op.niva}
                     </span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
@@ -287,21 +287,37 @@ export const Oppskriftrad = ({
                     </span>
                 )}
             </div>
-            <button type="button" className="hoved" disabled={!kan} onClick={() => lag(1)}>
-                Lag
-            </button>
-            {'ting' in op.ut && (
-                <button
-                    type="button"
-                    disabled={!kan}
-                    onClick={() => lag(20)}
-                    title="Lag så mange du kan"
-                >
+            {laast || eier ? (
+                eier ? (
+                    <Check className="merke" />
+                ) : (
+                    <Lock className="merke" />
+                )
+            ) : (
+                <button type="button" className="hoved" disabled={!kan} onClick={() => lag(1)}>
+                    Lag
+                </button>
+            )}
+            {'ting' in op.ut && kan && (
+                <button type="button" onClick={() => lag(20)} title="Lag så mange du kan">
                     Alle
                 </button>
             )}
         </li>
     );
+};
+/** Det du kan lage nå, står først. Så det du mangler noe til, og til slutt det som er låst. */
+const oppskriftene = ({ sp }: Spill, benk: Benk) => {
+    const plass = (o: Oppskrift) =>
+        niva(sp, o.ferdighet) < o.niva
+            ? 10 + o.niva
+            : ('utstyr' in o.ut && sp.utstyr[o.ut.utstyr] >= o.ut.trinn) ||
+                ('sekk' in o.ut && sp.sekk.length >= o.ut.sekk)
+              ? 200
+              : o.inn.every(([t, n]) => antall(sp.sekk, t) >= n)
+                ? 0
+                : 1;
+    return OPPSKRIFTER.filter((o) => o.benk === benk).sort((a, b) => plass(a) - plass(b));
 };
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
     <Ramme
@@ -318,11 +334,13 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
         bred
     >
         <ul className="taake-oppskrifter">
-            {OPPSKRIFTER.filter((o) => o.benk === benk).map((o) => (
+            {oppskriftene(s, benk).map((o) => (
                 <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />
             ))}
         </ul>
-        <p className="fot">Sekken: {s.sp.sekk.filter((p) => p).length} av 12 plasser er brukt.</p>
+        <p className="fot">
+            Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
+        </p>
     </Ramme>
 );
 const Krukkebok = ({ s, ikon }: Felles) => {
