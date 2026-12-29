@@ -441,9 +441,9 @@ export const aasen = (g: G, slag: Kjempe, b: number, h: number) => {
         P = (l: Punkt[]) => l.map(([x, y]): Punkt => [x * u, y * u]);
     // Vasken under streken, som blir borte nedover.
     const vask = g.createLinearGradient(0, h * 0.3, 0, h);
-    vask.addColorStop(0, 'rgba(18,13,20,0.72)');
-    vask.addColorStop(0.55, 'rgba(18,13,20,0.55)');
-    vask.addColorStop(1, 'rgba(18,13,20,0)');
+    vask.addColorStop(0, 'rgba(18,13,20,0.9)');
+    vask.addColorStop(0.6, 'rgba(18,13,20,0.84)');
+    vask.addColorStop(1, 'rgba(18,13,20,0.35)');
     const flate = () => {
         g.beginPath();
         p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));

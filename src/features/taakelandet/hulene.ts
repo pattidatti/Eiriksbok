@@ -3,6 +3,7 @@
 import { lyd } from './lyd';
 import { PORTEN, inne, romVed, type Hule } from './regler/hule';
 import { antall, legg, plassTil } from './regler/ting';
+import { Sovende } from './sovende';
 import type { Spill } from './spill';
 
 /** Så nær må du være for at bålet blåser opp. Fra da av våkner du der. */
@@ -15,7 +16,7 @@ export class Hulene {
     /** Rommet med det siste bålet du var ved, og hula det er i. */
     private baal: { fro: number; rom: number } | null = null;
     private snork = 1;
-    private hvisket = false;
+    private sovende: Sovende | null = null;
     /** Til neste gang Haugkallen slår i gulvet der inne. */
     private slag = 1.6;
     private vis = 0;
@@ -32,7 +33,8 @@ export class Hulene {
         if (!h) return;
         this.baal = { fro: h.fro, rom };
         this.vis = 0;
-        this.hvisket = this.senket = false;
+        this.sovende = null;
+        this.senket = false;
         if (this.ferdig()) this.s.hule!.scene.aapneUt();
     }
     /** Er hula ferdig for i dag? Da er veien ut åpen. */
@@ -209,17 +211,17 @@ export class Hulene {
         const k = s.fiender.liste.find(
             (q) => q.dyr === 'troll' && (s.fiender.speiler ? q.t === 'nede' : q.sover)
         );
-        if (!k || (this.snork -= dt) > 0) return;
-        this.snork = 3.3;
+        if (!k) return;
         const d = Math.hypot(k.x - j.x, k.z - j.z),
-            her = romVed(h, j.x, j.z).i === romVed(h, k.x, k.z).i;
+            her = romVed(h, j.x, j.z).i === romVed(h, k.x, k.z).i,
+            rolig =
+                !her ||
+                (this.sovende ??= new Sovende(s)).steg(dt, k, [{ x: j.x, z: j.z, fart: s.braak }]);
+        if (!rolig || (this.snork -= dt) > 0) return;
+        this.snork = 3.3;
         lyd('snork', Math.max(0.12, 1.05 - d / 62));
         if (d < 45) s.kamera.stot(her ? 0.07 : 0.025);
         if (!her) return;
-        if (!this.hvisket) {
-            this.hvisket = true;
-            s.tavle.si('Det sover! Du får ett gratis slag, hvis du er rask.', 'vanlig');
-        }
         s.tall.vis('Zzz', k.x, s.gulv(k.x, k.z) + 2.4, k.z, 'ord', 1.3, 2);
         s.effekter.sprut(k.x, s.gulv(k.x, k.z) + 1.4, k.z, 5, ['#d8c8e8', '#f0e8ff'], {
             fart: 0.8,

@@ -107,7 +107,8 @@ export class Styring {
                 e.ctrlKey ||
                 e.metaKey ||
                 e.altKey ||
-                (e.target as HTMLElement).closest?.('input, textarea')
+                // Escape lukker boka også mens du skriver i den.
+                (e.code !== 'Escape' && (e.target as HTMLElement).closest?.('input, textarea'))
             )
                 return;
             const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
@@ -117,7 +118,7 @@ export class Styring {
             }
             const t = TAST[e.code];
             if (this.sperret) {
-                if (t && ['sekk', 'kart', 'lukk'].includes(t)) trykk(t);
+                if (t && ['sekk', 'kart', 'lukk', 'bruk'].includes(t)) trykk(t);
                 return;
             }
             this.nede.add(e.code);

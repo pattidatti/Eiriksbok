@@ -100,7 +100,7 @@ const Ferdigheter = ({ s, ikon }: Felles) => {
                         {FERDIGHET[valgt]} <em>{n}</em>
                     </h3>
                     <Oving s={s} f={valgt} n={n} />
-                    <p>{LITT[valgt]}. Tegningen får også noe nytt for hvert nivå.</p>
+                    <p>Når du øver: {LITT[valgt].toLowerCase()}.</p>
                 </div>
                 <ul>
                     {belonninger(valgt).map((b, i) => (
@@ -137,10 +137,7 @@ const Ferdigheter = ({ s, ikon }: Felles) => {
                     </li>
                 );
             })}
-            <li className="hint">
-                Går du opp et nivå, kommer det noe nytt på tegningen. Trykk på en for å se hva du
-                får.
-            </li>
+            <li className="hint">Trykk på en tegning, så ser du hva du kan lære.</li>
         </ul>
     );
 };
@@ -197,7 +194,7 @@ const Innholdet = ({ s, ikon }: Felles) => {
                             </div>
                         </li>
                     ))}
-                    <li className="liten">Dette mister du aldri. Bare sekken.</li>
+                    <li className="liten">Dette mister du aldri.</li>
                 </ul>
             </div>
             <div>
@@ -230,8 +227,9 @@ const Innholdet = ({ s, ikon }: Felles) => {
                         </>
                     ) : (
                         <p>
-                            Trykk på en ting for å se hva den er. Sekken har {sp.sekk.length}{' '}
-                            plasser, så velg det som er verdt å bære.
+                            {s.sp.sekk.some(Boolean)
+                                ? 'Trykk på en ting.'
+                                : 'Tom. Den blir fort for liten.'}
                         </p>
                     )}
                 </div>

@@ -7,6 +7,7 @@ import { bakke } from '../regler/kart';
 import { jaktet } from '../regler/manus';
 import { gjor, maksLiv } from '../regler/spiller';
 import type { Tingen } from '../regler/ting';
+import { Sovende } from '../sovende';
 import type { Scene } from './leder';
 import type { Rom } from './rom';
 
@@ -102,6 +103,7 @@ const sporene: Scene['lag'] = (r) => {
         kiste = r.legg('kiste', kx, kz, { r: r.r + 2.6 });
     r.legg('knokler', ...r.ved(-1.6, -2.6), { r: 1 });
     r.legg('knokler', ...r.ved(3, -1.6), { r: 3.4, s: 0.8 });
+    const sovende = new Sovende(s);
     let vaaken = false,
         zz = 0.5,
         tatt = false;
@@ -120,7 +122,7 @@ const sporene: Scene['lag'] = (r) => {
                 return tatt && !l.some(jaktet) && r.naer() > 34;
             }
             const d = r.naer();
-            if (l.length && (zz -= dt) < 0) {
+            if (l.length && sovende.steg(dt, l[0], r.l.folk, r.m.d[0]) && (zz -= dt) < 0) {
                 zz = 2.6;
                 r.lyd('stonn', r.x, r.z, 0.45, 60);
                 for (const k of l) s.tall.vis('Zzz', k.x, r.y + 2.6, k.z, 'ord', 1.1, 2);

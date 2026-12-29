@@ -259,12 +259,7 @@
         top: calc(var(--t) + 5.6em);
         width: calc(100% - 1.4em);
     }
-    .taake-niva:not(.nytt) {
-        width: max-content;
-        max-width: calc(100% - 1.4em);
-    }
-    .taake-niva .taake-ferdbilde,
-    .taake-niva:not(.nytt) .taake-ferdbilde {
+    .taake-niva .taake-ferdbilde {
         width: 9em;
     }
     .taake-niva {
@@ -350,8 +345,7 @@
         top: calc(var(--t) + 0.1em);
         padding: 0.4em 1.2em 0.4em 0.7em;
     }
-    .taake-niva .taake-ferdbilde,
-    .taake-niva:not(.nytt) .taake-ferdbilde {
+    .taake-niva .taake-ferdbilde {
         width: 7em;
     }
     .taake-sted .gave {
@@ -432,9 +426,19 @@
         font-size: 1.5em;
         text-overflow: ellipsis;
     }
-    .beroring .taake-sjef canvas {
+    .beroring .taake-sjef > canvas {
         height: 2.5em;
         margin-top: 0;
+    }
+    .beroring .taake-sjef {
+        --hode: 5.5em;
+    }
+    .beroring .taake-sjef.leir {
+        --hode: 2.3em;
+    }
+    .beroring .taake-sjef .liv {
+        grid-column: 2;
+        margin-top: -0.9em;
     }
 }
 /* Er pengene framme, trenger de plassen under sekkeknappen. */

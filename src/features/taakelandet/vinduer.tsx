@@ -19,6 +19,7 @@ import {
     harTil,
     plassTil,
     legg,
+    xpFor,
     type Benk,
     type Oppskrift,
     type Sekk,
@@ -44,6 +45,43 @@ import type { Vindu } from './stand';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
+const navnPaa = ({ ut }: Oppskrift) =>
+        'ting' in ut
+            ? TING[ut.ting].navn
+            : 'sekk' in ut
+              ? `Sekk med ${ut.sekk} plasser`
+              : UTSTYRNAVN(ut.utstyr, ut.trinn),
+    VED: Record<Benk, string> = {
+        arbeidsbenk: 'ved arbeidsbenken',
+        ovn: 'i ovnen',
+        smie: 'i smia',
+        gryte: 'i gryta',
+    },
+    FLERE: Partial<Record<Tingen, string>> = {
+        krukke: 'tomme krukker',
+        aate: 'krukker med åte',
+        stek: 'steker',
+        tau: 'snubletau',
+    };
+const eies = ({ sp }: Spill, { ut }: Oppskrift) =>
+    ('utstyr' in ut && sp.utstyr[ut.utstyr] >= ut.trinn) ||
+    ('sekk' in ut && sp.sekk.length >= ut.sekk);
+/** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
+const veien = (s: Spill, op: Oppskrift) => {
+    const { sp } = s,
+        f = op.ferdighet,
+        n = niva(sp, f),
+        igjen = xpFor(op.niva) - sp.xp[f],
+        kan = OPPSKRIFTER.filter((o) => o.ferdighet === f && o.niva <= n && !eies(s, o)),
+        rett = kan.find((o) => !('ting' in o.ut) && o.xp >= igjen);
+    if (rett) return `Lag ${navnPaa(rett).toLowerCase()} først`;
+    const ov = kan.filter((o) => 'ting' in o.ut).sort((a, b) => b.xp - a.xp)[0],
+        ganger = ov ? Math.ceil(igjen / ov.xp) : 99;
+    if (ganger > 25) return `Øv mer på å ${FERDIGHET[f].toLowerCase()}. Kommer på nivå ${op.niva}.`;
+    const t = (ov.ut as { ting: Tingen }).ting,
+        navn = TING[t].navn.toLowerCase();
+    return `Lag ${ganger} ${ganger < 2 ? navn : (FLERE[t] ?? `${navn}r`)} ${ov.benk === op.benk ? '' : `${VED[ov.benk]} `}først`;
+};
 export const Oppskriftrad = ({
     s,
     ikon,
@@ -53,17 +91,9 @@ export const Oppskriftrad = ({
     const sp = s.sp,
         n = niva(sp, op.ferdighet),
         laast = n < op.niva,
-        eier =
-            ('utstyr' in op.ut && sp.utstyr[op.ut.utstyr] >= op.ut.trinn) ||
-            ('sekk' in op.ut && sp.sekk.length >= op.ut.sekk),
+        eier = eies(s, op),
         bank = s.bankVed,
         kan = !laast && !eier && harTil(sp.sekk, op, bank),
-        navn =
-            'ting' in op.ut
-                ? TING[op.ut.ting].navn
-                : 'sekk' in op.ut
-                  ? `Sekk med ${op.ut.sekk} plasser`
-                  : UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
         bilde =
             'ting' in op.ut
                 ? op.ut.ting
@@ -79,13 +109,11 @@ export const Oppskriftrad = ({
             <img src={ikon[bilde]} alt="" className="stor" />
             <div className="om">
                 <strong>
-                    {navn}
+                    {navnPaa(op)}
                     {'ting' in op.ut && op.ut.n > 1 && ` × ${op.ut.n}`}
                 </strong>
                 {laast ? (
-                    <span>
-                        Du lærer det på nivå {op.niva} i {FERDIGHET[op.ferdighet]}.
-                    </span>
+                    <span>{veien(s, op)}</span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
                 ) : (
@@ -125,18 +153,22 @@ export const Oppskriftrad = ({
         </li>
     );
 };
-/** Det du kan lage nå, står først. Så det du mangler noe til, og til slutt det som er låst. */
-const oppskriftene = ({ sp, bankVed }: Spill, benk: Benk) => {
-    const plass = (o: Oppskrift) =>
-        niva(sp, o.ferdighet) < o.niva
-            ? 10 + o.niva
-            : ('utstyr' in o.ut && sp.utstyr[o.ut.utstyr] >= o.ut.trinn) ||
-                ('sekk' in o.ut && sp.sekk.length >= o.ut.sekk)
-              ? 200
-              : harTil(sp.sekk, o, bankVed)
-                ? 0
-                : 1;
-    return OPPSKRIFTER.filter((o) => o.benk === benk).sort((a, b) => plass(a) - plass(b));
+/**
+ * Det du kan lage nå, står først, og så det du mangler noe til. Bare de to neste du kan lære, er med.
+ * En lang liste med låser gir ingen lyst til å begynne.
+ */
+const oppskriftene = (s: Spill, benk: Benk) => {
+    const { sp, bankVed } = s,
+        alle = OPPSKRIFTER.filter((o) => o.benk === benk),
+        laast = (o: Oppskrift) => niva(sp, o.ferdighet) < o.niva,
+        mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
+        igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
+        senere = alle.filter((o) => !eies(s, o) && laast(o)).sort((a, b) => igjen(a) - igjen(b));
+    return {
+        naa: alle.filter((o) => !eies(s, o) && !laast(o)).sort((a, b) => mangler(a) - mangler(b)),
+        snart: senere.slice(0, 2),
+        resten: [...senere.slice(2), ...alle.filter((o) => eies(s, o))],
+    };
 };
 /** Ferdighetene du øver på ved denne benken, og det neste du lærer. */
 const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
@@ -161,44 +193,47 @@ const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
         )}
     </ul>
 );
+const HVEM = {
+        arbeidsbenk: 'snekker',
+        ovn: 'krukkemaker',
+        smie: 'smed',
+        gryte: 'kokk',
+    } as const,
+    OMBENK: Record<Benk, string> = {
+        arbeidsbenk: 'Her fyller du krukker og syr klær.',
+        ovn: 'Her blir leire til krukker og malm til metall.',
+        smie: 'Her blir metall til verktøy og våpen.',
+        gryte: 'Her lager du mat. Mat gir liv når du er ute.',
+    };
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
-    const ledig = s.sp.sekk.filter((p) => !p).length;
+    const [alt, settAlt] = useState(false),
+        { naa, snart, resten } = oppskriftene(s, benk),
+        rad = (o: Oppskrift) => <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />;
     return (
-        <Ramme
-            s={s}
-            tittel={BENKNAVN[benk]}
-            hvem={
-                (
-                    {
-                        arbeidsbenk: 'snekker',
-                        ovn: 'krukkemaker',
-                        smie: 'smed',
-                        gryte: 'kokk',
-                    } as const
-                )[benk]
-            }
-            under={
-                {
-                    arbeidsbenk: 'Her fyller du krukker og syr klær.',
-                    ovn: 'Her blir leire til krukker og malm til metall.',
-                    smie: 'Her blir metall til verktøy og våpen.',
-                    gryte: 'Her lager du mat. Mat gir liv når du er ute.',
-                }[benk]
-            }
-            bred
-        >
-            <ul className="taake-oppskrifter">
-                {oppskriftene(s, benk).map((o) => (
-                    <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />
-                ))}
-            </ul>
-            <p className="fot">
-                {benk === 'smie' &&
-                    niva(s.sp, 'smi') < 2 &&
-                    'Smelt kobbermalm i ovnen, så blir du flinkere til å smi. '}
-                {ledig ? `Du har plass til ${ledig} ting til i sekken.` : 'Sekken er full.'}
-                {s.bankVed?.some((p) => p) && ' Du kan også bruke det som ligger i banken.'}
-            </p>
+        <Ramme s={s} tittel={BENKNAVN[benk]} hvem={HVEM[benk]} under={OMBENK[benk]} bred>
+            {naa.length > 0 && <ul className="taake-oppskrifter">{naa.map(rad)}</ul>}
+            {!s.sp.sekk.some((p) => !p) && (
+                <p className="fot">Sekken er full. Legg noe i banken først.</p>
+            )}
+            {snart.length > 0 && (
+                <>
+                    <h3>Snart</h3>
+                    <ul className="taake-oppskrifter snart">{snart.map(rad)}</ul>
+                </>
+            )}
+            {alt && <ul className="taake-oppskrifter snart">{resten.map(rad)}</ul>}
+            {resten.length > 0 && (
+                <button
+                    type="button"
+                    className="taake-mer"
+                    onClick={() => {
+                        settAlt(!alt);
+                        lyd('klikk');
+                    }}
+                >
+                    {alt ? 'Vis mindre' : `Vis ${resten.length} til`}
+                </button>
+            )}
             <Laerer s={s} benk={benk} />
         </Ramme>
     );

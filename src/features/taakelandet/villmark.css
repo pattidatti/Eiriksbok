@@ -34,3 +34,21 @@
     background: #100b11a6;
     clip-path: polygon(0 0, 100% 0, 35% 100%);
 }
+/* Den som roper, er utenfor bildet. Da blir ropet hengende i kanten, og en strøk med maling peker dit. */
+.taake-tall.tale.rop {
+    font-size: 1.25em;
+    color: #ffe2a0;
+}
+.taake-tall.tale.rop.ute::after {
+    left: 50%;
+    top: 50%;
+    bottom: auto;
+    width: 1.5em;
+    height: 1.7em;
+    translate: -50% -50%;
+    background: #ffc861;
+    clip-path: polygon(0 8%, 100% 50%, 0 92%, 22% 50%);
+    /* Ut fra midten i en flat bue, så pila alltid er utenfor teksten. */
+    transform: translate(calc(cos(var(--pek)) * (var(--b) + 1.5em)), calc(sin(var(--pek)) * 2.3em))
+        rotate(var(--pek));
+}

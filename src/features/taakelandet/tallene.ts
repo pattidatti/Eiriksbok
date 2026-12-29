@@ -11,12 +11,16 @@ type Tall = {
     maks: number;
     dx: number;
     stor: number;
+    /** Et rop skal finnes: det blir hengende i kanten av skjermen og peker mot den som roper. */
+    rop?: boolean;
     /** Noe noen sier. Halve bredden og høyden, så hele setningen holder seg på skjermen. */
     tale?: [b: number, h: number];
 };
 /** Så langt fra kanten holder det folk sier, seg. Øverst ligger målet og knappene. */
 const KANT = 10,
-    TOPP = 58;
+    TOPP = 58,
+    BUNN = 150,
+    PIL = 62;
 const V = new T.Vector3();
 
 export class Tallene {
@@ -36,7 +40,7 @@ export class Tallene {
         el.className = `taake-tall ${klasse}`;
         el.textContent = tekst;
         el.style.display = '';
-        const tale = klasse === 'tale';
+        const tale = klasse.startsWith('tale');
         // Skrevet i en fart: litt på skrå, og blekket spruter hver sin vei. Det folk sier, skal leses.
         el.style.rotate = tale ? '' : `${((Math.random() - 0.5) * 18).toFixed(1)}deg`;
         el.style.setProperty('--vei', `${Math.floor(Math.random() * 360)}deg`);
@@ -52,6 +56,7 @@ export class Tallene {
             dx: tale ? 0 : (Math.random() - 0.5) * 1.2,
             stor,
             tale: tale ? [el.offsetWidth / 2, el.offsetHeight / 2] : undefined,
+            rop: klasse === 'tale rop',
         });
     }
     oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number) {
@@ -67,7 +72,10 @@ export class Tallene {
             V.set(a.x + a.dx * a.t, a.y + (a.tale ? 0 : 1.5 * Math.sin(a.t * 1.8)), a.z).project(
                 kam
             );
-            const inn = V.z < 1,
+            // Bak deg er alt speilvendt. Da legger ropet seg nederst, på den sida du skal snu deg mot.
+            const bak = V.z > 1;
+            if (bak && a.rop) V.set(-V.x * 9, -9, 0);
+            const inn = !bak || !!a.rop,
                 s = a.tale
                     ? 1
                     : a.stor *
@@ -78,8 +86,25 @@ export class Tallene {
                 y = ((1 - V.y) / 2) * h;
             if (a.tale) {
                 const [B, H] = a.tale;
+                const px = x,
+                    py = y;
                 x = Math.max(B + KANT, Math.min(b - B - KANT, x));
                 y = Math.max(H + TOPP, Math.min(h - H - KANT, y - H));
+                if (a.rop) {
+                    // Nederst ligger beltet og knappene.
+                    y = Math.min(y, h - H - BUNN);
+                    const ute = px < 0 || px > b || py < 0 || py > h;
+                    a.el.classList.toggle('ute', ute);
+                    if (ute) {
+                        // Pila trenger plass mellom teksten og kanten.
+                        x = Math.max(B + PIL, Math.min(b - B - PIL, x));
+                        a.el.style.setProperty('--b', `${B}px`);
+                        a.el.style.setProperty(
+                            '--pek',
+                            `${Math.atan2(py - y, px - x).toFixed(2)}rad`
+                        );
+                    }
+                }
                 for (const [X, Y, sb, sh] of sagt)
                     if (Math.abs(x - X) < B + sb && Math.abs(y - Y) < H + sh + 8)
                         y = Y - H - sh - 8 > H + TOPP ? Y - H - sh - 8 : Y + H + sh + 8;

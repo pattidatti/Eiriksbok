@@ -163,7 +163,7 @@ export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
         w,
         forste ? 'nytt' : 'apnet',
         forste
-            ? `${hvem} åpnet ${STED[i].navn} for første gang.`
+            ? `${hvem} åpnet ${STED[i].navn}.`
             : `${hvem} tok tilbake ${STED[i].navn} etter ${dager === 1 ? 'én dag' : `${Math.max(1, dager)} dager`}.`,
         i
     );
@@ -305,7 +305,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
             si(
                 w,
                 'pris',
-                `${TING[g].navn} er blitt dyrt: ${Math.round(w.pris[g])} kobber. Før var det ${Math.round(f[g])}.${skyld ? ` Monstrene har stengt ${skyld.navn}.` : ' Har du noe, så selg det nå!'}`,
+                `${TING[g].navn} er dyrt nå: ${Math.round(w.pris[g])} kobber.${skyld ? ` ${skyld.navn} er stengt, så ingen får hentet mer.` : ' Har du noe, så selg!'}`,
                 skyld?.i ?? 0
             );
         }
@@ -398,7 +398,7 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
         n: 10,
         lonn: Math.max(26, Math.round(w.pris.leire * 13)),
         tekst: 'Krukkemakeren vil ha ti leire',
-        om: 'Alle bruker krukker. Noen må grave leira.',
+        om: 'Grav den opp ved elva.',
     });
     const dyr = HANDEL.filter((g) => w.pris[g] / GRUNN[g] > 1.25 && g !== 'leire').sort(
         (a, b) => w.pris[b] / GRUNN[b] - w.pris[a] / GRUNN[a]
@@ -411,7 +411,7 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
             n: 5,
             lonn: Math.round(w.pris[dyr] * 7),
             tekst: `Byen mangler ${TING[dyr].navn.toLowerCase()}`,
-            om: 'Kom med fem på en gang. Da får du mer for dem her enn på torget.',
+            om: TING[dyr].om,
         });
     const tatt = STED.filter((s) => s.i && w.stengt[s.i] && s.land !== 'taake').sort(
         (a, b) =>
@@ -427,7 +427,7 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
             n: 1,
             lonn: 50 + L.niva * 3,
             tekst: `Ta tilbake ${tatt.navn}`,
-            om: `${L.dyr} har slått leir der. Slå dem alle, så åpner veien.`,
+            om: `${L.dyr} har slått leir der. Slå alle, så åpner veien.`,
         });
     }
     ut.push({
@@ -436,7 +436,7 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
         n: 8,
         lonn: 22,
         tekst: 'Slå åtte monstre',
-        om: 'Noen må gjøre det. I dag er det deg.',
+        om: 'Alle slags monstre teller.',
     });
     return ut;
 };

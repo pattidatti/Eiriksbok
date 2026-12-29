@@ -13,13 +13,14 @@ import { lyd } from '../lyd';
 import { bakke, vannflate } from '../regler/kart';
 import type { Kryp } from '../regler/kryp';
 import { levende, slippManus, ved, type Manus } from '../regler/manus';
-import { klem, lagTilfeldig, vinkel, type Tilfeldig } from '../regler/tall';
+import { jevn, klem, lagTilfeldig, vinkel, type Tilfeldig } from '../regler/tall';
 import type { Ferdighet, Tingen } from '../regler/ting';
 import type { Dyr } from '../scene/dyr';
 import type { Dyreslag } from '../scene/dyremodeller';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur } from '../scene/figur';
 import type { Rekvisitt } from '../scene/rekvisitter';
 import type { Rolle } from '../scene/roller';
+import { Ildsted } from '../scene/ild';
 import { synes } from '../scene/syn';
 import type { Bruk, Spill } from '../spill';
 import { villyd, type Villyd } from '../villyd';
@@ -50,6 +51,8 @@ export type Spilling = {
     /** Der blikket skal dras, til målingene og til dem som vil vite hvor noe skjer. */
     sted?: () => { x: number; z: number };
 };
+
+const LYKT = new T.Color('#ffc861');
 
 export class Rom {
     readonly s: Spill;
@@ -198,6 +201,20 @@ export class Rom {
     /** Ei snakkeboble over hodet. */
     si(f: { x: number; y: number; z: number }, tekst: string, sek = 2.8, opp = 2.35) {
         this.s.tall.vis(tekst, f.x, f.y + opp, f.z, 'tale', 1, sek);
+    }
+    /** Roper på eleven. Er den som roper utenfor bildet, blir ropet hengende i kanten og peker dit. */
+    rop(f: { x: number; y: number; z: number }, tekst: string, sek = 2.8, opp = 2.35) {
+        this.lyd('rop', f.x, f.z, 1, 150);
+        this.s.tall.vis(tekst, f.x, f.y + opp, f.z, 'tale rop', 1, sek);
+    }
+    /** Den som roper, blinker med lykta si, så du ser hvor det kommer fra mellom trærne. */
+    blinklykt(x: number, y: number, z: number, t = this.tid) {
+        const paa = 0.35 + 0.65 * jevn(Math.sin(t * 3.4), -0.2, 0.5);
+        this.l.glo.legg(x, y, z, 1, LYKT, 0.95 * paa, { glo: 1 });
+        this.l.glo.legg(x, y + 0.1, z, 6, LYKT, 0.55 * paa, { glo: 1 });
+        // Skinnet på trærne og tåka rundt.
+        this.l.glo.legg(x, y + 1.6, z, 17, LYKT, 0.2 * paa, { glo: 1 });
+        this.l.lykter.push(new Ildsted(x, y + 0.3, z, 0.5 * paa));
     }
     lyd(navn: Villyd, x = this.x, z = this.z, v = 1, rekke = 80) {
         return villyd(this.s, navn, x, z, v, rekke);
