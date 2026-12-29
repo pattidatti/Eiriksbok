@@ -90,6 +90,7 @@ export class Samfunn {
                 if (Math.hypot(x - t.x, z - t.z) < 8.5) return true;
             return this.paaGulv(x, z);
         };
+        s.natur.jordene.teiger = () => this.alleTeiger;
         this.kart = new Kartet(s.sp.kart);
     }
     get alleTeiger(): Teig[] {

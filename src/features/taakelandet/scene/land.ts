@@ -18,6 +18,7 @@ import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis, kvalitet } from './bygg';
 import { BAKKEKORN, SANDKORN } from './grafikkbiter';
 import { storvann } from './grafikkvann';
+import { JORDHODE, jordbilde, jordfarge, jordmaling } from './jorder';
 import { Fosser } from './foss';
 
 /** Så mange ruter er det langs siden av en bit. Færre på svake maskiner. */
@@ -222,6 +223,7 @@ const grunn = (
     G.g = g;
     G.b = b;
 };
+const JF = [0, 0, 0];
 /** Den ferdige fargen på bakken. Brukes av gresset og kartet. */
 export function bakkefarge(
     x: number,
@@ -241,6 +243,8 @@ export function bakkefarge(
     mot(G.br, G.bg, G.bb, G.berg);
     mot(...FARGE.sno, G.sno);
     mot(...FARGE.sand, G.sand);
+    const jord = jordfarge(x, z, JF);
+    if (jord) mot(JF[0], JF[1], JF[2], jord);
     mot(...FARGE.vei, G.vei * 0.92);
     ut[0] = r;
     ut[1] = g;
@@ -406,6 +410,7 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
   f *= 1. + ((fin.g - .5) * .36 + (fin.r - .5) * .2) * (1. - langt / 60.);
  }
  f = mix(f, f * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
+ ${jordmaling('f', 'mid.r')}
  // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
  if (vColor.a > .03 && langt > 160.) {
   vec2 tp = vVerden.xz * .0072 + (grov.rg - .5) * .1;
@@ -472,6 +477,7 @@ const bakkestoff = (hoy: boolean) => {
         kobleDis(s);
         s.uniforms.tidU = felles.tid;
         s.uniforms.vaatU = felles.vaat;
+        s.uniforms.jordT = { value: jordbilde() };
         s.vertexShader =
             'attribute vec4 berg; attribute vec4 slag; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vVerden; varying vec3 vOpp;\n' +
             s.vertexShader.replace(
@@ -481,10 +487,13 @@ const bakkestoff = (hoy: boolean) => {
             );
         if (!hoy) {
             s.fragmentShader =
-                LAVBAKKE + s.fragmentShader.replace('#include <color_fragment>', LAVFARGE);
+                JORDHODE +
+                LAVBAKKE +
+                s.fragmentShader.replace('#include <color_fragment>', LAVFARGE);
             return;
         }
         s.fragmentShader =
+            JORDHODE +
             `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
  ${HOGD}
@@ -501,6 +510,7 @@ const bakkestoff = (hoy: boolean) => {
  // Gress: lyse og mørke felt, litt jord der det er tynt.
  mark *= .8 + .36 * mid.r * midt + .18 * (1. - midt) + (grov.a - .5) * .3;
  mark = mix(mark, mark * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
+ ${jordmaling('mark', 'mid.r')}
  // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
  if (vColor.a > .03 && langt > 160.) {
   vec2 tp = vVerden.xz * .0072 + (grov.rg - .5) * .1;
