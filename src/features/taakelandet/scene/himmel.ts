@@ -4,6 +4,7 @@ import * as T from 'three';
 import { landIPunkt } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { felles, hentStoy, kvalitet } from './bygg';
+import { syn } from './syn';
 import { skyark } from './tegninger';
 
 export const DOGN = 16 * 60;
@@ -87,7 +88,8 @@ export class Himmel {
         scene.fog = this.dis;
         hentStoy();
         const s = this.sol;
-        if (skygge) {
+        // På Høy og Ultra lager Kaskader skyggene.
+        if (skygge && kvalitet.niva < 2) {
             s.castShadow = true;
             s.shadow.mapSize.setScalar(skygge);
             const c = s.shadow.camera;
@@ -116,7 +118,10 @@ export class Himmel {
                 fog: false,
                 // Himmelen tegnes sist, så den bare koster noe der den synes.
                 depthFunc: T.LessEqualDepth,
-                defines: kvalitet.hoy ? { HOY: 1 } : {},
+                defines: {
+                    ...(kvalitet.hoy ? { HOY: 1 } : {}),
+                    ...(kvalitet.niva > 1 ? { RIK: 1 } : {}),
+                },
                 uniforms: { ...farger, hule: { value: 0 }, bue: { value: 0 }, stoyT: felles.stoy },
                 vertexShader:
                     'varying vec3 r; void main(){ r = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10., 1.); gl_Position = p.xyww; }',
@@ -148,11 +153,55 @@ export class Himmel {
  }
  // Sola og månen.
  f += varm * (pow(mot, 260.) * .5 + pow(mot, 40.) * .16) * (1. - natt * .55) * (1. - gra * .9);
+#ifdef RIK
+ // Sola er mye sterkere enn hvitt. Gløden rundt den kommer av seg selv.
+ f = mix(f, mix(vec3(1., .97, .86), varm, .35) * 3.6, smoothstep(.99885, .99925, mot) * (1. - natt) * (1. - gra));
+#else
  f = mix(f, vec3(1., .97, .86), smoothstep(.99855, .9991, mot) * (1. - natt) * (1. - gra));
+#endif
  if (natt > .02) {
  // Skyene dekker stjernene, månen og nordlyset.
  float klart = 1. - gra * .9; vec3 foer = f;
  float m = smoothstep(.99915, .9994, mot);
+#ifdef RIK
+  // Melkeveien: et lysende bånd med mørke skyer av støv i.
+  vec3 pol = normalize(vec3(.55, .42, -.62)); float bv = dot(d, pol), belte = exp(-bv * bv * 11.);
+  vec2 bq = vec2(atan(dot(d, normalize(cross(pol, vec3(0., 1., 0.)))), dot(d, cross(pol, normalize(cross(pol, vec3(0., 1., 0.)))))) * .32, bv);
+  float s1 = texture2D(stoyT, bq * vec2(1., .9)).r, s2 = texture2D(stoyT, bq * vec2(3.1, 2.7) + .3).r, stov = smoothstep(.36, .66, s1 * .6 + s2 * .4 - abs(bv) * .35);
+  f += belte * natt * natt * smoothstep(0., .25, y) * (mix(vec3(.07, .09, .22), vec3(.27, .22, .33), exp(-bv * bv * 60.)) * (.2 + 1.05 * stov));
+  // Stjerner i to størrelser, med hver sin farge.
+  float stjerner = 0.; vec3 sf = vec3(0.);
+  for (int i = 0; i < 2; i++) {
+   float tett = i == 0 ? 260. : 95.; vec3 sp = d * tett, g = floor(sp); float tl = h(g + float(i) * 17.), stor = h(g + 7.);
+   float st = step(1. - (i == 0 ? .009 + belte * .035 * (.4 + stov) : .0042), tl) * smoothstep(i == 0 ? .5 : .34, .0, length(fract(sp) - .5 - (vec3(h(g + 1.), h(g + 2.), h(g + 3.)) - .5) * .4));
+   float blunk = .72 + .28 * sin(tid * (1.2 + stor * 2.6) + tl * 9000.);
+   sf += st * blunk * (i == 0 ? .5 + .6 * stor : 1.1 + 2.4 * stor * stor) * mix(vec3(.7, .84, 1.), vec3(1., .84, .66), h(g + 3.) * h(g + 5.));
+  }
+  f += sf * natt * natt * smoothstep(.0, .16, y);
+  // Nordlyset: gardiner i tre lag, grønne nederst og lilla øverst, med en rosa kant der de slutter.
+  float nord = smoothstep(.22, -.5, d.z);
+  if (nord > 0.) {
+   float a = d.x / (.45 - d.z * .55); vec3 al = vec3(0.);
+   for (int i = 0; i < 3; i++) {
+    float fi = float(i), n = texture2D(stoyT, vec2(a * (.15 + fi * .06) + tid * .0011 + fi * .37, tid * .0016 + fi * .5)).r, n2 = texture2D(stoyT, vec2(a * .5 - tid * .0019 + fi * .21, .3 + fi * .2)).r;
+    float fot = .17 + fi * .12 + (n - .5) * .46 + (n2 - .5) * .1, over = y - fot;
+    float bred = texture2D(stoyT, vec2(a * .9 + fi * .4 + n * .6, tid * .004)).r, strek = texture2D(stoyT, vec2(a * 1.15 + fi * .7 + n * .9, tid * .009)).g;
+    float hoyde = 3.6 + 4. * bred, lys = smoothstep(0., .028, over) * exp(-max(0., over) * hoyde) * (.22 + 1.5 * bred * bred + .5 * strek * strek) * (1. - fi * .25);
+    vec3 kf = mix(vec3(.1, 1., .52), vec3(.18, .62, 1.), clamp(over * 3.2, 0., 1.)); kf = mix(kf, vec3(.72, .28, 1.), clamp(over * 3.4 - .45, 0., 1.));
+    kf += vec3(1., .22, .5) * smoothstep(.05, .0, over) * .55;
+    al += kf * lys;
+   }
+   f += al * nord * natt * natt * .62 * smoothstep(-.02, .1, y);
+  }
+  // Månen med hav og kratere, en skygge som gir den form, og en stor, myk ring.
+  vec3 mh = normalize(cross(vec3(0., 1., 0.), sol)), mo = cross(sol, mh); vec2 mu = vec2(dot(d, mh), dot(d, mo)) / .0362; float mr = length(mu);
+  if (mot > 0. && mr < 1.) {
+   float hav = texture2D(stoyT, mu * .19 + .23).r, kr = texture2D(stoyT, mu * .42 + .6).b, kule = sqrt(1. - mr * mr);
+   vec3 mf = vec3(.98, .97, .92) * (.62 + .55 * smoothstep(.34, .6, hav)) * (.8 + .25 * smoothstep(0., .3, kr)) * mix(.55, 1.15, smoothstep(-.9, .5, dot(normalize(vec3(mu, kule)), vec3(-.5, .4, .7))));
+   f = mix(f, mf * 1.3, smoothstep(1., .93, mr) * natt);
+  }
+  f += vec3(.5, .62, 1.) * (pow(mot, 220.) * .5 + pow(mot, 24.) * .13 + smoothstep(.012, .0, abs(mot - .984)) * .05) * natt * (.35 + .65 * smoothstep(.94, 1., mr));
+#else
   vec3 q = d * 60.; float krater = texture2D(stoyT, q.xy * .012).r;
   // Stjernene, og et belte der de står tettere.
   vec3 g = floor(d * 170.); float tilf = h(g), belte = exp(-pow(dot(d, normalize(vec3(.55, .42, -.62))), 2.) * 9.);
@@ -175,6 +224,7 @@ export class Himmel {
   }
   f = mix(f, vec3(.96, .97, 1.) * (.78 + .3 * krater), m * natt);
   f += vec3(.55, .65, 1.) * pow(mot, 60.) * natt * .22;
+#endif
  f = mix(foer, f, klart);
  }
  gl_FragColor = vec4(mix(f, dis, hule), 1.); }`,
@@ -359,6 +409,8 @@ export class Himmel {
                 .normalize();
         this.sol.position.copy(mal).addScaledVector(r, 130);
         this.sol.target.position.copy(mal);
+        // Med lange skygger må ting som er utenfor bildet, også få kaste skygge inn i det.
+        if (kvalitet.niva > 1) syn.skygge.copy(r).multiplyScalar(-2 / Math.max(r.y, 0.22));
         // På svake maskiner tegnes skyggene annethvert bilde. Det er halve jobben, og synes ikke.
         if (!kvalitet.hoy) {
             this.sol.shadow.autoUpdate = false;

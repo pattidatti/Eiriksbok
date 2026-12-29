@@ -2,7 +2,7 @@
 // ett bilde. Da ser du fra stupet at skogene er høye og mørke, og ikke bare grønn maling på bakken.
 
 import { hoyde, landIPunkt } from '../regler/kart';
-import { RUTE, tetthet } from '../regler/natur';
+import { RUTE, kjempeI, tetthet } from '../regler/natur';
 import { rutetall, stoy } from '../regler/tall';
 
 const w = new Float32Array(6),
@@ -29,9 +29,17 @@ export class Fjernskog {
     private vent = 0;
     private readonly nr: number;
     private readonly hoyder: number[];
+    private readonly kjempe: (x: number, z: number) => [bilde: number, hoyde: number];
 
     /** Fra `fra` til `til` ruter unna. `nr` er det første holtbildet, og `hoyder` hvor høye bildene er. */
-    constructor(fra: number, til: number, nr: number, hoyder: number[]) {
+    constructor(
+        fra: number,
+        til: number,
+        nr: number,
+        hoyder: number[],
+        kjempe: (x: number, z: number) => [bilde: number, hoyde: number]
+    ) {
+        this.kjempe = kjempe;
         this.nr = nr;
         this.hoyder = hoyder;
         for (let j = -til; j <= til; j++)
@@ -42,7 +50,13 @@ export class Fjernskog {
         this.ring.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
     }
     private lag(i: number, j: number) {
-        const ut: number[] = [];
+        const ut: number[] = [],
+            stor = kjempeI(i, j);
+        // Landemerkene rager over skogen, og synes like langt som den.
+        if (stor && stor[2] > 1.1) {
+            const [n, h] = this.kjempe(stor[0], stor[1]);
+            ut.push(stor[0], hoyde(stor[0], stor[1]) - 0.1, stor[1], h * stor[2], n);
+        }
         for (let k = 0; k < 4; k++) {
             const x = (i + ((k % 2) + 0.15 + 0.7 * rutetall(i, j, 71 + k)) / 2) * RUTE,
                 z = (j + (Math.floor(k / 2) + 0.15 + 0.7 * rutetall(i, j, 75 + k)) / 2) * RUTE,
@@ -66,7 +80,7 @@ export class Fjernskog {
         return ut.length ? new Float32Array(ut) : TOM;
     }
     /** Regner litt hver gang. Svarer med alle holtene når noe er nytt, ellers ingenting. */
-    oppdater(i0: number, j0: number, ms: number): Float32Array[] | null {
+    oppdater(i0: number, j0: number, ms: number): [number, number, Float32Array][] | null {
         if (i0 !== this.i0 || j0 !== this.j0) {
             this.i0 = i0;
             this.j0 = j0;
@@ -85,10 +99,10 @@ export class Fjernskog {
         }
         // Mens den første ringen fylles, vises det som er klart noen ganger i sekundet.
         if (this.neste < ring.length && ++this.vent % 12) return null;
-        const ut: Float32Array[] = [];
+        const ut: [number, number, Float32Array][] = [];
         for (const [i, j] of ring) {
             const a = minne.get(nokkel(i0 + i, j0 + j));
-            if (a?.length) ut.push(a);
+            if (a?.length) ut.push([i, j, a]);
         }
         return ut;
     }

@@ -32,6 +32,7 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 j = s.jeg;
             if (B) {
                 B.style.display = p ? '' : 'none';
+                B.classList.toggle('feil', !!p?.feil);
                 if (p) {
                     if (p.ikon !== sist && bilde.current) {
                         sist = p.ikon;

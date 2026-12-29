@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
+import { kobleBaklys, kobleKroker, kobleRikt, kobleStruktur, rikereBiter } from './grafikkbiter';
 import { Sil, synes } from './syn';
 import { bladark, stoyark } from './tegninger';
 
@@ -255,9 +256,29 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
   return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
-export const settKvalitet = (hoy: boolean) => {
-    kvalitet.hoy = hoy;
-    const C = T.ShaderChunk;
+/** Bitene til three slik de var. De settes tilbake når spillet lukkes, ellers ødelegger vi andre 3D-sider. */
+const FOER: Partial<typeof T.ShaderChunk> = {};
+for (const k of [
+    'fog_pars_vertex',
+    'fog_vertex',
+    'fog_pars_fragment',
+    'fog_fragment',
+    'lights_fragment_begin',
+    'shadowmap_vertex',
+    'shadowmap_pars_fragment',
+    'tonemapping_pars_fragment',
+    'tonemapping_fragment',
+    'colorspace_fragment',
+] as const)
+    FOER[k] = T.ShaderChunk[k];
+/** Setter tilbake bitene til three. */
+export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
+/** `niva`: 0 enkel, 1 vanlig, 2 høy, 3 ultra. `kvalitet.hoy` er alt fra 1 og opp. */
+export const settKvalitet = (niva: number) => {
+    slippKvalitet();
+    kvalitet.niva = niva;
+    const hoy = (kvalitet.hoy = niva > 0),
+        C = T.ShaderChunk;
     C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n${hoy ? '' : ` varying vec4 vDis;\n ${DIS}`}\n#endif`;
     C.fog_vertex = `#ifdef USE_FOG\n vSyn = mvPosition.xyz * mat3(viewMatrix);\n${hoy ? '' : ' vDis = vec4(disen(vSyn), skyen(vSyn));'}\n#endif`;
     C.fog_pars_fragment = `#ifdef USE_FOG
@@ -269,15 +290,15 @@ export const settKvalitet = (hoy: boolean) => {
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(lavfargeU, disSol, disV.z * .6), disV.x);
  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, disSol, disV.z * .75), disV.y);
 #endif`;
-};
-settKvalitet(true);
-T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace(
-    'getDirectionalLightInfo( directionalLight, directLight );',
-    `getDirectionalLightInfo( directionalLight, directLight );
+    C.lights_fragment_begin = C.lights_fragment_begin.replace(
+        'getDirectionalLightInfo( directionalLight, directLight );',
+        `getDirectionalLightInfo( directionalLight, directLight );
  #ifdef USE_FOG
  directLight.color *= skyskygge();
  #endif`
-);
+    );
+    if (niva > 1) rikereBiter(niva);
+};
 
 type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
 /** Støybildet alle materialer slår opp i. På svake maskiner leses det på den billigste måten. */
@@ -296,6 +317,7 @@ export const kobleDis = (s: Skyggelegger) => {
     s.uniforms.skyerU = felles.skyer;
     s.uniforms.lavtaakeU = felles.lavtaake;
     s.uniforms.lavfargeU = felles.lavfarge;
+    if (kvalitet.niva > 1) kobleRikt(s);
 };
 /** Mykt himmellys langs kantene, mest på det som vender opp. Gjør at ting skiller seg fra bakgrunnen. */
 export const kobleKant = (s: Skyggelegger, styrke = 1) => {
@@ -330,12 +352,20 @@ vec4 host(vec2 p) {
 `;
 const PRIKK = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))';
 
+const SYNK = `uniform vec3 jegSyn;
+ float synk(vec3 rot) {
+  vec3 fra = rot + vec3(0., .5, 0.) - cameraPosition; float langs = clamp(dot(fra, jegSyn) / dot(jegSyn, jegSyn), 0., .86);
+  return smoothstep(1.2, 5.2, length(fra)) * smoothstep(.5, 1.5, length(fra - jegSyn * langs));
+ }
+`;
+
 type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
  * «lov» er bladklynger: små flater som alltid vender mot kameraet, med lys som om krona var en kule.
+ * `struktur` er hvor mye av årene i tre og kornene i stein som skal med på Høy og Ultra.
  */
-export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast') {
+export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fast', struktur = 1) {
     const m = new T.MeshLambertMaterial({ vertexColors: true, ...o });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -343,18 +373,23 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;
-        const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa';
+        const levende = slag === 'plante' || slag === 'lov' || slag === 'smaa',
+            // Vinduer og lykter lyser sterkere enn hvitt på Høy og Ultra, så de gløder om natta.
+            lyser = kvalitet.niva > 1,
+            // Bregner foran linsa synker ned på Høy og Ultra, i stedet for å bli prikkete.
+            synker = (slag === 'smaa' || slag === 'lov') && kvalitet.niva > 1;
         s.vertexShader =
+            (synker ? SYNK : '') +
             'attribute float tint; uniform float nattU; uniform float tidU; uniform float vindU; uniform vec3 jegU;\n' +
             (levende ? HOST : '') +
             s.vertexShader.replace(
                 '#include <color_vertex>',
                 `vColor = vec3(1.0); vColor *= color;
- if (tint < -1.5) vColor *= 1. + nattU * 2.6;
- else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(3.6, 2.7, 1.2);
+ if (tint < -1.5) vColor *= 1. + nattU * ${lyser ? '5.' : '2.6'};
+ else if (tint < -.5) vColor *= vec3(1.) + nattU * vec3(${lyser ? '9.5, 6.6, 2.7' : '3.6, 2.7, 1.2'});
  #ifdef USE_INSTANCING_COLOR
  vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, clamp(tint, 0., 1.));
- ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * 3.4;'}
+ ${levende ? '' : 'if (tint > 1.5) vColor.xyz *= 1. + nattU * ' + (lyser ? '6.' : '3.4') + ';'}
  #endif
  ${
      levende
@@ -377,12 +412,14 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
      slag === 'lov'
          ? `#ifdef GRESSUT
  transformed *= smoothstep(GRESSUT, GRESSUT * .75, length(rot - cameraPosition.xz));
+ ${synker ? 'transformed *= synk(instanceMatrix[3].xyz);' : ''}
  #endif`
          : ''
  }
  ${
      slag === 'smaa'
          ? `transformed *= smoothstep(GRESSUT, GRESSUT * .7, length(rot - cameraPosition.xz));
+ ${synker ? 'transformed *= synk(instanceMatrix[3].xyz);' : ''}
  transformed.xz += max(0., transformed.y) * .09 * vindU * vec2(kast, kast * .7);
  vec3 dytt = instanceMatrix[3].xyz - jegU; float vik = smoothstep(1.2, .2, length(dytt.xz)) * step(abs(dytt.y), 1.6);
  transformed.y *= 1. - vik * .6;`
@@ -424,7 +461,12 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                     `#include <defaultnormal_vertex>
  transformedNormal = normalize(normalize(transformedNormal) + vec3(kort, 0.) * .55);`
                 )
-                .replace('#include <project_vertex>', KORT);
+                .replace(
+                    '#include <project_vertex>',
+                    synker
+                        ? KORT.replace('kortS *= ', 'kortS *= synk(instanceMatrix[3].xyz) * ')
+                        : KORT
+                );
         }
         if (levende || slag === 'gress') {
             kobleGjennomlys(s);
@@ -446,9 +488,11 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  float ved = length(vSyn - jegSyn * langs) + max(0., langs - .9) * 30.;
  float prikk = ${PRIKK};
  ${levende ? '' : '// Golvet du står på, blir liggende.\n if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;'}
+ ${synker ? '#ifndef GRESSUT' : ''}
  if (ved < 4.2 && prikk > smoothstep(${levende ? '1.3, 1.9' : slag === 'mobel' ? '.3, 1.2' : '2.2, 4.2'}, ved)) discard;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${levende ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}`
+ ${levende ? 'float naert = length(vSyn); if (naert < 4.6 && prikk > smoothstep(3.7, 4.6, naert)) discard;' : ''}
+ ${synker ? '#endif' : ''}`
                 );
         }
         if (slag === 'fast')
@@ -462,10 +506,17 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
  if (naert < NAERT && ${PRIKK} > smoothstep(NAERT * .42, NAERT, naert)) discard;`
             );
         if (slag !== 'gress') kobleKant(s, levende ? 0.75 : 1);
+        if (kvalitet.niva > 1) {
+            if (levende || slag === 'gress') {
+                kobleBaklys(s, slag === 'gress' ? 0.8 : 1);
+                // Med glatte bladkanter styrer den fjerde kanalen kanten, så den må være i fred.
+                if (!m.alphaToCoverage) kobleKroker(s, slag === 'gress' ? 0.3 : 0.55);
+            } else if (struktur) kobleStruktur(s, struktur);
+        }
     };
     if (slag === 'gress' || slag === 'smaa') rekkevidde(m, 46);
     m.userData.lov = slag === 'lov';
-    m.customProgramCacheKey = () => 'taake-' + slag;
+    m.customProgramCacheKey = () => 'taake-' + slag + struktur;
     return m;
 }
 /** Hvor langt unna gress og småvekster er krympet helt bort. Med `fra` vokser de først fram der. */
@@ -478,7 +529,7 @@ export const rekkevidde = (m: T.Material, meter: number, fra = 0) => {
 };
 /** Folk løses først opp helt inntil linsa. Ellers så du gjennom nakken og inn i ansiktet. */
 export const folkestoff = (o: T.MeshLambertMaterialParameters = {}) => {
-    const m = stoff(o);
+    const m = stoff(o, 'fast', 0.35);
     (m as unknown as { defines: Record<string, string> }).defines = { NAERT: '1.3' };
     return m;
 };

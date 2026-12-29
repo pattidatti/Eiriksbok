@@ -17,6 +17,11 @@ export const syn = {
     mur: null as { r: number; topp: number; porter: number[] } | null,
     /** Ute i det fri. Inne i en hule er det ingen bymur. */
     ute: true,
+    /**
+     * Hvor langt skyggen av en ting rekker, per meter radius. Brukes på Høy og Ultra: et tre som er bak deg,
+     * kan ha skyggen sin i bildet. Null ellers.
+     */
+    skygge: new T.Vector3(),
 };
 let nr = 0;
 const for_ = { x: 1e9, y: 0, z: 0, q: new T.Quaternion(), fov: 0, side: 0 },
@@ -79,11 +84,14 @@ export const synes = (x: number, y: number, z: number, r: number, luft = 0) => {
         dz = z - syn.z,
         d2 = dx * dx + dy * dy + dz * dz;
     if (r * r < syn.minst * syn.minst * d2) return false;
-    const ut = -(r + luft + 0.4 + Math.sqrt(d2) * 0.02);
+    const ut = -(r + luft + 0.4 + Math.sqrt(d2) * 0.02),
+        s = syn.skygge;
     // Den siste flata er helt inntil kameraet, og den nest siste er uendelig langt unna.
     for (let i = 0; i < 4; i++) {
-        const { normal: n, constant: c } = FLATER.planes[i];
-        if (n.x * x + n.y * y + n.z * z + c < ut) return false;
+        const { normal: n, constant: c } = FLATER.planes[i],
+            v = n.x * x + n.y * y + n.z * z + c;
+        if (v < ut && !(luft && s.y && v + (n.x * s.x + n.y * s.y + n.z * s.z) * r > ut))
+            return false;
     }
     return !(syn.ute && syn.mur && bakMuren(x, y, z, r));
 };

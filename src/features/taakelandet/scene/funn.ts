@@ -16,11 +16,12 @@ import {
     type Funn,
     type Funnslag,
 } from '../regler/funn';
+import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
-import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import { Mange, felles, kobleDis, kvalitet, rent, stoff } from './bygg';
 import { Dyrene } from './dyr';
 import { funnkrone, kronestoff } from './funnkroner';
 import { KRONER, harKrone, type Lauvtre } from './kronedotter';
@@ -246,6 +247,7 @@ void main() {
  k = mix(k, vec3(1., .68, .16), b); k = mix(k, vec3(1., .95, .68), c);
  gl_FragColor = vec4(k, a * .95);
  #include <colorspace_fragment>
+ ${kvalitet.niva > 1 ? 'gl_FragColor.rgb *= 1. + .5 * b + .5 * c;' : ''}
 }`,
     });
 const vannflatene = () => {
@@ -322,6 +324,20 @@ const fallflaten = () => {
     return g;
 };
 
+/** Så langt fra midten av kista når du den: to meter fra kanten. */
+export const KISTENAER = 2.9;
+/** Steder folk har bygd. Der må du hoppe mot veggen for å klatre, så ingen gjør det ved et uhell. */
+const BYGD = new Set<Funn['slag']>([
+    'gaard',
+    'molle',
+    'lyktemann',
+    'bronn',
+    'helligsted',
+    'ildskaaler',
+    'runeport',
+    'fyr',
+    'trehytte',
+]);
 /** Så høyt over bakken svever øyene. */
 const HIMMELOYHOYDE = 34,
     SE = new T.Vector3();
@@ -637,10 +653,12 @@ export class Funnene {
             const [x, , z] = this.punkt(a, [q.x, 0, q.z]);
             return { ...q, x, z, r: q.r + a.f.r };
         };
-        const vegger = a.mal.vegger.map((v) => ({
+        const vegger = a.mal.vegger.map((v): Vegg => ({
             ...flytt(v),
             y0: (v.y0 ?? -3) + a.f.y,
             y1: (v.y1 ?? 50) + a.f.y,
+            hus: a.f.slag === 'leir' || a.f.slag === 'vogn',
+            hopp: BYGD.has(a.f.slag),
         }));
         if (a.kiste && this.harKiste(a)) {
             const [x, y, z] = a.kiste;
@@ -1240,11 +1258,26 @@ export class Funnene {
     }
 
     /* ---------- det du kan gjøre der du står ---------- */
+    private ved(p: P3, d: number, h = 1.7) {
+        const j = this.s.jeg;
+        return Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+    }
+    /** Kista du når herfra, fra alle sider. Den går foran alt annet. */
+    kista(): Bruk {
+        for (const a of this.aktive)
+            if (
+                a.d < 60 &&
+                !a.gate?.baerer &&
+                this.harKiste(a) &&
+                !harGjort(this.s.sp, a.f, KISTE) &&
+                this.ved(a.kiste!, KISTENAER, 2.4)
+            )
+                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
+        return null;
+    }
     bruk(): Bruk {
         const s = this.s,
-            j = s.jeg,
-            ved = (p: P3, d: number, h = 1.7) =>
-                Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+            ved = (p: P3, d: number, h?: number) => this.ved(p, d, h);
         for (const a of this.aktive) {
             if (a.d > 60) continue;
             const g = a.gate;
@@ -1254,8 +1287,6 @@ export class Funnene {
                     ? { tekst: 'Sett steinen på plass', gjor: () => this.settStein(a) }
                     : { tekst: 'Legg fra deg steinen', gjor: () => this.leggStein(a) };
             }
-            if (this.harKiste(a) && !harGjort(s.sp, a.f, KISTE) && ved(a.kiste!, 2.1))
-                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
             if (g && a.f.slag === 'steinring' && !this.lost(a) && ved([g.x, g.y, g.z], 2.1, 2.5))
                 return {
                     tekst: 'Løft steinen',
@@ -1299,7 +1330,7 @@ export class Funnene {
             )
                 return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
         }
-        return this.stunder.ri.bruk() ?? this.smaa.bruk() ?? this.dyr.ri.bruk();
+        return this.stunder.ri.bruk() ?? this.smaa.bruk();
     }
     private leggStein(a: Aktiv) {
         const g = a.gate!,

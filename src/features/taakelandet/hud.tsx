@@ -15,7 +15,8 @@ import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
 import { Byggerad } from './byggerad';
 import { LITT, belonninger } from './regler/evner';
-import { maksLiv, naaMaal, niva, teller } from './regler/spiller';
+import { maaletNaa } from './maalene';
+import { maksLiv, niva, teller } from './regler/spiller';
 import { ROP } from './regler/navn';
 import { FERDIGHET, KRUKKER, MAT, TING, antall, xpFor, type Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
@@ -166,11 +167,11 @@ export const Hud = ({
         sp = s.sp,
         maks = maksLiv(sp),
         liv = Math.max(0, Math.ceil(sp.liv)),
-        m = naaMaal(sp),
+        m = maaletNaa(s),
         gjort = m ? Math.min(m.n[1], teller(sp, m.n[0])) : 0,
         mat = MAT.reduce((a, [q]) => a + antall(sp.sekk, q), 0),
         fyllt = sp.sekk.filter((p) => p).length,
-        opp = sp.oppdrag,
+        opp = s.samfunn.mine[0],
         framdrift = s.samfunn.framdrift();
     return (
         <div

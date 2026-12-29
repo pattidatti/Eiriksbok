@@ -51,33 +51,33 @@ export type Info = {
 };
 // prettier-ignore
 export const TING: Record<Tingen, Info> = {
-    tre:         { navn: 'Tre', stabel: 20, pris: 1, slag: 'vare', om: 'Hogg det av trær. Brukes til nesten alt.' },
-    stein:       { navn: 'Stein', stabel: 20, pris: 1, slag: 'vare', om: 'Hakk den løs fra steinblokker.' },
-    leire:       { navn: 'Leire', stabel: 10, pris: 2, slag: 'vare', om: 'Grav den opp ved elva. Alle krukker er laget av leire.' },
-    kobbermalm:  { navn: 'Kobbermalm', stabel: 10, pris: 3, slag: 'vare', om: 'Stein med kobber i. Smelt den i ovnen.' },
-    urt:         { navn: 'Urter', stabel: 10, pris: 2, slag: 'vare', om: 'Gir tykk røyk når de brenner.' },
-    kjott:       { navn: 'Kjøtt', stabel: 10, pris: 2, slag: 'vare', om: 'Stek det i gryta, eller lag åte.' },
-    skinn:       { navn: 'Skinn', stabel: 10, pris: 4, slag: 'vare', om: 'Tykt skinn fra ulv. Sy klær av det.' },
-    iskrystall:  { navn: 'Iskrystall', stabel: 10, pris: 5, slag: 'vare', om: 'Smelter aldri. Vokser i huler og høyt til fjells.' },
-    silke:       { navn: 'Silke', stabel: 10, pris: 5, slag: 'vare', om: 'Sterk tråd fra edderkoppene i Storskogen.' },
-    fett:        { navn: 'Fett', stabel: 10, pris: 6, slag: 'vare', om: 'Fra dyr. Smelter til olje.' },
-    jern:        { navn: 'Jernmalm', stabel: 10, pris: 8, slag: 'vare', om: 'Finnes på Fjellet.' },
-    varmestein:  { navn: 'Varmestein', stabel: 10, pris: 13, slag: 'vare', om: 'Glør av seg selv. Finnes i Ildlandet.' },
-    stjernemalm: { navn: 'Stjernemalm', stabel: 10, pris: 17, slag: 'vare', om: 'Falt ned bak tåka.' },
-    krukke:      { navn: 'Tom krukke', stabel: 10, pris: 3, slag: 'vare', om: 'Fyll den med noe ved arbeidsbenken.' },
-    barre:       { navn: 'Kobberbarre', stabel: 10, pris: 8, slag: 'vare', om: 'Smeltet kobber, klart for smia.' },
-    jernbarre:   { navn: 'Jernbarre', stabel: 10, pris: 21, slag: 'vare', om: 'Hardere enn kobber.' },
-    ild:         { navn: 'Ildkrukke', stabel: 5, pris: 6, slag: 'krukke', om: 'Brenner. Tenner olje, gress og tau.' },
-    olje:        { navn: 'Oljekrukke', stabel: 5, pris: 11, slag: 'krukke', om: 'Glatt. Tar fyr av den minste gnist.' },
-    is:          { navn: 'Iskrukke', stabel: 5, pris: 10, slag: 'krukke', om: 'Fryser bakken. Alle sklir, du også.' },
-    aate:        { navn: 'Åte', stabel: 5, pris: 7, slag: 'krukke', om: 'Lukter kjøtt. Monstre går dit og spiser.' },
-    royk:        { navn: 'Røykkrukke', stabel: 5, pris: 6, slag: 'krukke', om: 'Ingen ser noe inne i røyken.' },
-    tau:         { navn: 'Snubletau', stabel: 5, pris: 7, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
-    stek:        { navn: 'Stek', stabel: 5, pris: 5, slag: 'mat', om: 'Gir 25 liv.' },
-    suppe:       { navn: 'Urtesuppe', stabel: 5, pris: 9, slag: 'mat', om: 'Gir 45 liv, litt etter litt.' },
-    fisk:        { navn: 'Fisk', stabel: 10, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
-    fiskesuppe:  { navn: 'Fiskesuppe', stabel: 5, pris: 8, slag: 'mat', om: 'Gir 35 liv og full pust.' },
-    gullskaal:   { navn: 'Gullskål', stabel: 1, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
+    tre:         { navn: 'Tre', stabel: 40, pris: 1, slag: 'vare', om: 'Hogg det av trær. Brukes til nesten alt.' },
+    stein:       { navn: 'Stein', stabel: 40, pris: 1, slag: 'vare', om: 'Hakk den løs fra steinblokker.' },
+    leire:       { navn: 'Leire', stabel: 20, pris: 2, slag: 'vare', om: 'Grav den opp ved elva. Alle krukker er laget av leire.' },
+    kobbermalm:  { navn: 'Kobbermalm', stabel: 20, pris: 3, slag: 'vare', om: 'Stein med kobber i. Smelt den i ovnen.' },
+    urt:         { navn: 'Urter', stabel: 20, pris: 2, slag: 'vare', om: 'Gir tykk røyk når de brenner.' },
+    kjott:       { navn: 'Kjøtt', stabel: 20, pris: 2, slag: 'vare', om: 'Stek det i gryta, eller lag åte.' },
+    skinn:       { navn: 'Skinn', stabel: 20, pris: 4, slag: 'vare', om: 'Tykt skinn fra ulv. Sy klær av det.' },
+    iskrystall:  { navn: 'Iskrystall', stabel: 20, pris: 5, slag: 'vare', om: 'Smelter aldri. Vokser i huler og høyt til fjells.' },
+    silke:       { navn: 'Silke', stabel: 20, pris: 5, slag: 'vare', om: 'Sterk tråd fra edderkoppene i Storskogen.' },
+    fett:        { navn: 'Fett', stabel: 20, pris: 6, slag: 'vare', om: 'Fra dyr. Smelter til olje.' },
+    jern:        { navn: 'Jernmalm', stabel: 20, pris: 8, slag: 'vare', om: 'Finnes på Fjellet.' },
+    varmestein:  { navn: 'Varmestein', stabel: 20, pris: 13, slag: 'vare', om: 'Glør av seg selv. Finnes i Ildlandet.' },
+    stjernemalm: { navn: 'Stjernemalm', stabel: 20, pris: 17, slag: 'vare', om: 'Falt ned bak tåka.' },
+    krukke:      { navn: 'Tom krukke', stabel: 20, pris: 3, slag: 'vare', om: 'Fyll den med noe ved arbeidsbenken.' },
+    barre:       { navn: 'Kobberbarre', stabel: 20, pris: 8, slag: 'vare', om: 'Smeltet kobber, klart for smia.' },
+    jernbarre:   { navn: 'Jernbarre', stabel: 20, pris: 21, slag: 'vare', om: 'Hardere enn kobber.' },
+    ild:         { navn: 'Ildkrukke', stabel: 10, pris: 6, slag: 'krukke', om: 'Brenner. Tenner olje, gress og tau.' },
+    olje:        { navn: 'Oljekrukke', stabel: 10, pris: 11, slag: 'krukke', om: 'Glatt. Tar fyr av den minste gnist.' },
+    is:          { navn: 'Iskrukke', stabel: 10, pris: 10, slag: 'krukke', om: 'Fryser bakken. Alle sklir, du også.' },
+    aate:        { navn: 'Åte', stabel: 10, pris: 7, slag: 'krukke', om: 'Lukter kjøtt. Monstre går dit og spiser.' },
+    royk:        { navn: 'Røykkrukke', stabel: 10, pris: 6, slag: 'krukke', om: 'Ingen ser noe inne i røyken.' },
+    tau:         { navn: 'Snubletau', stabel: 10, pris: 7, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
+    stek:        { navn: 'Stek', stabel: 10, pris: 5, slag: 'mat', om: 'Gir 25 liv.' },
+    suppe:       { navn: 'Urtesuppe', stabel: 10, pris: 9, slag: 'mat', om: 'Gir 45 liv, litt etter litt.' },
+    fisk:        { navn: 'Fisk', stabel: 20, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
+    fiskesuppe:  { navn: 'Fiskesuppe', stabel: 10, pris: 8, slag: 'mat', om: 'Gir 35 liv og full pust.' },
+    gullskaal:   { navn: 'Gullskål', stabel: 5, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -205,7 +205,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
             ['skinn', 3],
             ['silke', 1],
         ],
-        { sekk: 15 }
+        { sekk: 20 }
     ),
     o(
         'sekk2',
@@ -217,7 +217,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
             ['skinn', 6],
             ['silke', 5],
         ],
-        { sekk: 18 }
+        { sekk: 24 }
     ),
     // Gir akkurat nok til Sy 3, så den neste sekken ikke er låst i Dalen.
     o('klaer1', 'arbeidsbenk', 'sy', 1, 60, [['skinn', 4]], { utstyr: 'klaer', trinn: 1 }),
@@ -285,7 +285,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
         'sverd1',
         'smie',
         'smi',
-        2,
+        1,
         60,
         [
             ['barre', 3],
@@ -385,10 +385,10 @@ export const BENKNAVN: Record<Benk, string> = {
 
 /* ---------- sekken ---------- */
 /** Den største sekken du kan lage. */
-export const MAKSSEKK = 18;
+export const MAKSSEKK = 24;
 /** Sekkene handelsmannen selger, og hva de koster i kobber. Du kan også sy dem selv. */
 export const SEKKSALG = [
-    { plasser: 15, pris: 150 },
+    { plasser: 20, pris: 150 },
     { plasser: MAKSSEKK, pris: 400 },
 ];
 export type Sekkvare = (typeof SEKKSALG)[number];
@@ -401,7 +401,8 @@ export const MAT: [Tingen, number][] = [
     ['fiskesuppe', 35],
     ['stek', 25],
 ];
-export const PLASSER = 12;
+/** Nok til hele den første timen. Før var den på tolv, og hver ting tok mer plass. */
+export const PLASSER = 16;
 export type Plass = { t: Tingen; n: number } | null;
 export type Sekk = Plass[];
 export const tomSekk = (n = PLASSER): Sekk => Array.from({ length: n }, () => null);

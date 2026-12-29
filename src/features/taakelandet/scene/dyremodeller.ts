@@ -1322,7 +1322,7 @@ const hentForm = (slag: Dyreslag, enkel: boolean) => {
 
 /** Materialet som lar delene svinge om leddene sine. Tallene per dyr: bein, nikk, vri på hodet, vinger. */
 export const dyrestoff = () => {
-    const m = stoff(),
+    const m = stoff({}, 'fast', 0.3),
         f = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
         f.call(m, s, r);

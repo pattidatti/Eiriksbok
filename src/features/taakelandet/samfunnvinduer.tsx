@@ -1,11 +1,12 @@
 // Vinduene som handler om verden: tavla, kartrommet, tomtekontoret, teigen og skyssen.
 
+import { useEffect } from 'react';
 import { hviletid, kosen, mangler } from './regler/kos';
 import { useSpill } from './brukspill';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
 import { BYGG, SKJOTEPRIS, benkene, gaarForbi, type Hvem } from './regler/teig';
-import { TING, antall } from './regler/ting';
+import { TING } from './regler/ting';
 import { HANDEL, type Nyhet } from './regler/verden';
 import type { Spill } from './spill';
 import { Ramme } from './ramme';
@@ -27,9 +28,14 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
     useSpill(s);
     const S = s.samfunn,
         w = S.w,
-        a = s.sp.oppdrag,
+        mine = S.mine,
         alle = S.oppdrag(),
-        liste = a && !alle.some((o) => o.id === a.o.id) ? [a.o, ...alle] : alle;
+        // Dine egne først, også de som ikke henger der lenger.
+        liste = [
+            ...mine.map((q) => q.o),
+            ...alle.filter((o) => !mine.some((q) => q.o.id === o.id)),
+        ];
+    useEffect(() => S.lesTavla(), [S]);
     return (
         <Ramme
             s={s}
@@ -43,8 +49,10 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                     <h3>Oppdrag</h3>
                     <ul className="taake-oppdrag">
                         {liste.map((o) => {
-                            const mitt = a?.o.id === o.id,
-                                har = o.ting ? antall(s.sp.sekk, o.ting) : 0;
+                            const a = mine.find((q) => q.o.id === o.id),
+                                mitt = !!a,
+                                fulgt = mitt && a === mine[0],
+                                har = o.ting ? S.harTilOppdrag(o.ting) : 0;
                             return (
                                 <li key={o.id} className={mitt ? 'mitt' : ''}>
                                     {o.ting && <img src={ikon[o.ting]} alt="" />}
@@ -56,7 +64,8 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                                             {o.ting && ` · du har ${Math.min(har, o.n)} av ${o.n}`}
                                             {mitt &&
                                                 o.slag === 'jakt' &&
-                                                ` · ${S.framdrift()} av ${o.n}`}
+                                                ` · ${S.framdrift(a)} av ${o.n}`}
+                                            {fulgt && mine.length > 1 && ' · pila viser hit'}
                                         </em>
                                     </div>
                                     {o.slag === 'lever' && har >= o.n ? (
@@ -71,9 +80,11 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                                         <button
                                             type="button"
                                             className={mitt ? '' : 'hoved'}
-                                            onClick={() => S.taOppdrag(mitt ? null : o)}
+                                            onClick={() =>
+                                                mitt && fulgt ? S.slippOppdrag(o) : S.taOppdrag(o)
+                                            }
                                         >
-                                            {mitt ? 'Si fra deg' : 'Ta det'}
+                                            {fulgt ? 'Si fra deg' : mitt ? 'Vis vei' : 'Ta det'}
                                         </button>
                                     )}
                                 </li>

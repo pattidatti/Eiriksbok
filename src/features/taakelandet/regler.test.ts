@@ -111,23 +111,23 @@ describe('kartet', () => {
 });
 
 describe('sekken', () => {
-    it('har tolv plasser, og sier fra om det som ikke fikk plass', () => {
+    it('har seksten plasser, og sier fra om det som ikke fikk plass', () => {
         const s = tomSekk();
-        expect(legg(s, 'leire', 120)).toBe(0);
-        expect(s.every((p) => p?.n === 10)).toBe(true);
+        expect(legg(s, 'leire', 320)).toBe(0);
+        expect(s.every((p) => p?.n === 20)).toBe(true);
         expect(legg(s, 'tre', 2)).toBe(2);
         expect(ta(s, 'leire', 7)).toBe(true);
-        expect(antall(s, 'leire')).toBe(113);
+        expect(antall(s, 'leire')).toBe(313);
         expect(ta(s, 'jern', 1)).toBe(false);
     });
     it('mister ingenting hvis det du lager ikke får plass', () => {
         const s = tomSekk();
-        legg(s, 'leire', 110);
+        legg(s, 'leire', 300);
         legg(s, 'tre', 5);
         const op = OPPSKRIFTER.find((o) => o.id === 'krukke')!;
         expect(lag(s, op)).toBe(false);
-        expect(antall(s, 'leire')).toBe(110);
-        ta(s, 'leire', 10);
+        expect(antall(s, 'leire')).toBe(300);
+        ta(s, 'leire', 20);
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
     });
@@ -154,9 +154,9 @@ describe('sekken', () => {
     });
     it('selger den største sekken du har råd til, og aldri en du alt har', () => {
         expect(raadTilSekk(tomSekk(), 149)).toBeNull();
-        expect(raadTilSekk(tomSekk(), 150)?.plasser).toBe(15);
+        expect(raadTilSekk(tomSekk(), 150)?.plasser).toBe(20);
         expect(raadTilSekk(tomSekk(), 400)?.plasser).toBe(MAKSSEKK);
-        expect(raadTilSekk(tomSekk(15), 399)).toBeNull();
+        expect(raadTilSekk(tomSekk(20), 399)).toBeNull();
         expect(raadTilSekk(tomSekk(MAKSSEKK), 9999)).toBeNull();
         // Den som syr selv, får de samme sekkene.
         const sydd = OPPSKRIFTER.flatMap((o) => ('sekk' in o.ut ? [o.ut.sekk] : []));
@@ -582,7 +582,8 @@ describe('ulvehiene', () => {
         for (let i = -12; i < 12; i++)
             for (let j = -12; j < 12; j++) {
                 const r = reirI(i, j);
-                if (r?.dyr !== 'ulv') continue;
+                // På gårdene går de fritt mellom husene.
+                if (r?.dyr !== 'ulv' || r.gard) continue;
                 const l: Kryp[] = [],
                     v = reirvend(i, j);
                 vakt.glem();

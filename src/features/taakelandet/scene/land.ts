@@ -15,7 +15,9 @@ import {
 import { tjernVed } from '../regler/former';
 import { tetthet, traakk } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
-import { felles, kobleDis } from './bygg';
+import { felles, kobleDis, kvalitet } from './bygg';
+import { BAKKEKORN, SANDKORN } from './grafikkbiter';
+import { storvann } from './grafikkvann';
 import { Fosser } from './foss';
 
 /** Så mange ruter er det langs siden av en bit. Færre på svake maskiner. */
@@ -310,6 +312,7 @@ const fjerneVeier = () => {
  * Skummet kommer i belter inn mot land. Elva har et eget mønster som renner nedover.
  */
 const vannstoff = (elv: boolean) => {
+    if (kvalitet.niva > 1) return storvann(elv, FRAM);
     const m = new T.MeshLambertMaterial({ transparent: true, depthWrite: false });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -491,6 +494,7 @@ const bakkestoff = (hoy: boolean) => {
  // Tuer og tråkk i gresset, for den som ser det ovenfra. Nær deg står stråene der selv.
  mark *= 1. + ((fin.r - .5) * .22 + (fin.g - .5) * .42 + (mid.g - .5) * .3) * tue * (1. - naert * .8);
  ujevn = fin.g * .012 * naert;
+ ${BAKKEKORN(kvalitet.niva)}
  // Berg: lag på lag i høyden, sprekker, og litt mose på det flate.
  // Overgangen mellom to retninger prikkes ut, så den ikke blir en strek.
  float hakk = (mid.r - .5) * .5 + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) * .1;
@@ -565,6 +569,7 @@ const bakkestoff = (hoy: boolean) => {
   float m = smoothstep(26., 22., rad + mid.r * 5.);
   f = mix(f, st, m * mix(.6, 1., naert)); ujevn = mix(ujevn, kantS * .05 * naert, m);
  }
+ ${SANDKORN(kvalitet.niva)}
  // Etter regn er bakken mørkere og sterkere i fargen, og det står vann i søkkene.
  if (vaatU > .01) {
  float flatt = smoothstep(.975, .996, vOpp.y) * (1. - snoM), pytt = smoothstep(.56, .63, mid.r + (fin.r - .5) * .08) * flatt * (.35 + .65 * max(veiM, sandM)) * midt;
@@ -599,7 +604,7 @@ const bakkestoff = (hoy: boolean) => {
   vec3 synR = normalize(vSyn);
   if (snoM * naert > .02) { float gnist = texture2D(stoyT, vVerden.xz * .9 + synR.xz * .12).g * texture2D(stoyT, vVerden.zx * 1.3 - synR.zx * .1).g;
   outgoingLight += vec3(1.) * smoothstep(.62, .75, gnist) * snoM * naert * 1.3 * smoothstep(.25, .8, reflectedLight.directDiffuse.g); }
-  outgoingLight += vec3(1.9, .42, .05) * gloM * (.75 + .25 * sin(tidU * .9 + vVerden.x * .13 + vVerden.z * .09));
+  outgoingLight += vec3(1.9, .42, .05) * gloM * ${kvalitet.niva > 1 ? '2.7' : '1.'} * (.75 + .25 * sin(tidU * .9 + vVerden.x * .13 + vVerden.z * .09));
   float sp = pow(1. - clamp(-synR.y, 0., 1.), 3.);
   outgoingLight = mix(outgoingLight, kantU * .8, vaatt * sp * .6);
  }`
@@ -835,7 +840,7 @@ export class Terreng {
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);
-        mesh.receiveShadow = s <= MINST * 2;
+        mesh.receiveShadow = s <= MINST * (kvalitet.niva > 1 ? 16 : 2);
         mesh.visible = false;
         // Bakken tegnes etter alt som står på den, så det skjulte ikke koster noe.
         mesh.renderOrder = 2;
