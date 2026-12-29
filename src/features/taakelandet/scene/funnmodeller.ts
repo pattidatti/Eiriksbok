@@ -589,6 +589,67 @@ const gresstak = (b: Bygg, x: number, y: number, z: number, r: number, fr: numbe
         }
     }
 };
+/** Planker over en rund plattform. `y` er golvet du står på, og `ry` er retningen plankene ligger i. */
+const plankegolv = (b: Bygg, x: number, y: number, z: number, r: number, ry = 0) => {
+    const F = ['#a9764a', '#bb8856', '#9a683f', '#b27e4f', '#a3713f'],
+        n = Math.round((r * 2) / 0.46),
+        w = (r * 2) / n;
+    for (let i = 0; i < n; i++) {
+        const d = -r + (i + 0.5) * w,
+            l = Math.sqrt(Math.max(0.1, r * r - d * d)) * 2 + 0.05 + ((i * 7) % 4) * 0.035;
+        b.boks(
+            l,
+            0.07,
+            w - 0.045,
+            F[(i * 3) % 5],
+            x + Math.sin(ry) * d,
+            y - 0.02,
+            z + Math.cos(ry) * d,
+            0,
+            ry
+        );
+    }
+};
+/** Heller i ring rundt en rund plattform. */
+const hellegolv = (b: Bygg, x: number, y: number, z: number, r: number, fr: number) => {
+    const F = ['#cbbfae', '#b9ab9d', '#d6cab8', '#c0b1a4'],
+        q = lagTilfeldig(fr),
+        ringer = Math.max(2, Math.round(r / 0.85)),
+        d = r / ringer;
+    b.ror(r, r, 0.05, 24, '#85797c', x, y - 0.02, z);
+    for (let k = 0; k < ringer; k++) {
+        const n = k ? 4 + k * 5 : 5,
+            v0 = q() * TAU,
+            r0 = k * d + 0.03,
+            r1 = (k + 1) * d - 0.03;
+        for (let i = 0; i < n; i++) {
+            const a0 = v0 + (i / n) * TAU + 0.03 / (r1 * 0.8),
+                a1 = v0 + ((i + 1) / n) * TAU - 0.03 / (r1 * 0.8),
+                p = (a: number, e: number): P3 => [Math.sin(a) * e, 0, Math.cos(a) * e],
+                m = (a0 + a1) / 2,
+                g = new T.BufferGeometry();
+            g.setAttribute(
+                'position',
+                new T.Float32BufferAttribute(
+                    [
+                        ...p(a0, r0),
+                        ...p(a0, r1),
+                        ...p(m, r1),
+                        ...p(a0, r0),
+                        ...p(m, r1),
+                        ...p(a1, r1),
+                        ...p(a0, r0),
+                        ...p(a1, r1),
+                        ...p(a1, r0),
+                    ],
+                    3
+                )
+            );
+            g.computeVertexNormals();
+            b.legg(g, F[Math.floor(q() * 4)], x, y + 0.012, z);
+        }
+    }
+};
 /** Et blad med brett på midten. Det henger ned fra festet og vender ut mot `a`. */
 const blad = (b: Bygg, p: P3, a: number, s: number, f: string, ut = 0.35, begge = false) => {
     const o: P3 = [0, 0, 0],
@@ -641,7 +702,7 @@ const taarn = (b: Bygg, ut: Ut) => {
     b.ror(R * 0.98, R * 1.12, H + 2.5, 18, STEIN, 0, H / 2 - 1.25, 0);
     b.ror(R * 1.22, R * 1.34, 3.2, 18, STEIN2, 0, -1.05, 0);
     b.ror(R * 1.1, R * 1.02, 0.36, 18, STEIN3, 0, H - 0.1, 0);
-    b.ror(R * 1.1, R * 1.1, 0.12, 18, '#b99b78', 0, H + 0.1, 0);
+    hellegolv(b, 0, H + 0.15, 0, R * 1.09, 12);
     // Løse steiner i muren, så den ser lagt ut for hånd.
     for (let i = 0; i < 64; i++) {
         const a = r() * TAU,
@@ -802,6 +863,7 @@ const molle = (b: Bygg, ut: Ut) => {
     // Balkongen rundt, med rekkverk.
     b.ror(3.9, 3.9, 0.2, 20, TRE, 0, 3.36, 0);
     b.ror(3.95, 3.95, 0.1, 20, TRE2, 0, 3.26, 0);
+    plankegolv(b, 0, 3.46, 0, 3.92);
     for (let i = 0; i < 16; i++) {
         const a = (i / 16) * TAU,
             [x, z] = paa(a, 3.72);
@@ -1812,6 +1874,7 @@ const fyr = (b: Bygg, ut: Ut) => {
         b.ror(rad(y + h), rad(y), h, 20, i % 2 ? '#d1503f' : '#fbf3e4', 0, y + h / 2, 0);
     }
     b.ror(2.6, 2.1, 0.4, 20, STEIN2, 0, H + 0.1, 0).ror(2.7, 2.7, 0.14, 20, TRE2, 0, H + 0.34, 0);
+    plankegolv(b, 0, H + 0.42, 0, 2.7);
     b.ror(1.05, 1.05, 1.8, 12, GLO, 0, H + 1.3, 0);
     for (let i = 0; i < 8; i++) {
         const [x, z] = paa((i / 8) * TAU, 1.12);
@@ -3004,6 +3067,7 @@ const trehytte = (b: Bygg, ut: Ut) => {
         const [u, v] = paa(i * 1.047 + 0.3, 2.6);
         stang(b, [-4 + u * 0.3, H - 2, v * 0.3], [-4 + u, H - 0.15, v], 0.11, 0.1, 6, TRE2);
     }
+    plankegolv(b, -4, H + 0.11, 0, 3.02, 0.5);
     plate(ut, -4, 0, 3, H + 0.1);
     b.fas(0.05)
         .boks(2.3, 2.1, 2.2, '#b98a5e', -4.9, H + 1.15, -1.1)
@@ -3063,6 +3127,7 @@ const trehytte = (b: Bygg, ut: Ut) => {
         H + 0.56,
         -1.2
     );
+    plankegolv(b, 5.2, H + 0.81, -1.2, 2.12, 0.5);
     plate(ut, 5.2, -1.2, 2.1, H + 0.8);
     const p0: P3 = [-1.15, H + 0.08, -0.35],
         p1: P3 = [3.2, H + 0.78, -0.95],
