@@ -18,10 +18,11 @@ import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis } from './bygg';
 import { Fosser } from './foss';
 
-const N = 32,
+/** Så mange ruter er det langs siden av en bit. Færre på svake maskiner. */
+let N = 32,
     MINST = N * FINRUTE,
-    STORST = MINST * 128,
-    ROT = 2;
+    STORST = MINST * 128;
+const ROT = 2;
 const c = (h: string) => {
     const f = new T.Color(h);
     return [f.r, f.g, f.b] as const;
@@ -415,7 +416,7 @@ const bakkestoff = (hoy: boolean) => {
 };
 
 /* ---------- bitene ---------- */
-const delt = (() => {
+const lagDelt = () => {
     const i: number[] = [],
         n = N + 1,
         kant: number[] = [];
@@ -432,11 +433,23 @@ const delt = (() => {
     const start = n * n;
     for (let k = 0; k < kant.length - 1; k++)
         i.push(kant[k], kant[k + 1], start + k, kant[k + 1], start + k + 1, start + k);
+    // Annethvert punkt: en fjerdedel av trekantene, til biter som er nesten flate.
+    const g: number[] = [];
+    for (let z = 0; z < N; z += 2)
+        for (let x = 0; x < N; x += 2) {
+            const a = z * n + x,
+                b = a + 2 * n;
+            g.push(a, b, a + 2, a + 2, b, b + 2);
+        }
+    for (let k = 0; k < kant.length - 2; k += 2)
+        g.push(kant[k], kant[k + 2], start + k, kant[k + 2], start + k + 2, start + k);
     return {
         index: new T.Uint16BufferAttribute(i, 1),
+        grov: new T.Uint16BufferAttribute(g, 1),
         kant,
     };
-})();
+};
+let delt = lagDelt();
 
 type Bit = { mesh: T.Mesh; vann: T.Mesh | null; dyp: boolean; brukt: number };
 export class Terreng {
@@ -457,7 +470,13 @@ export class Terreng {
 
     constructor(til: T.Object3D, hoy = true) {
         this.hoy = hoy;
-        this.finhet = hoy ? 0.6 : 0.38;
+        if (N !== (hoy ? 32 : 24)) {
+            N = hoy ? 32 : 24;
+            MINST = N * FINRUTE;
+            STORST = MINST * 128;
+            delt = lagDelt();
+        }
+        this.finhet = hoy ? 0.55 : 0.4;
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
         this.elv = this.lagElv();
@@ -534,6 +553,18 @@ export class Terreng {
                 lav = Math.min(lav, h);
                 topp = Math.max(topp, h);
             }
+        // Hvor mye bakken ville flyttet seg med annethvert punkt. Merkes det ikke, holder det.
+        let feil = s > MINST ? 0 : 1e9;
+        for (let j = 1; j <= n && feil < 1e9; j++)
+            for (let i = 1 + (j & 1); i <= n; i += j & 1 ? 2 : 1) {
+                if (!(i & 1) || !(j & 1)) {
+                    const q = j * nn + i,
+                        a = i & 1 ? q - nn : j & 1 ? q - 1 : q - nn + 1,
+                        b = i & 1 ? q + nn : j & 1 ? q + 1 : q + nn - 1;
+                    feil = Math.max(feil, Math.abs(hs[q] - (hs[a] + hs[b]) / 2));
+                }
+            }
+        let vei = false;
         const skjort = 2 + s * 0.05;
         for (let j = 0; j < n; j++)
             for (let i = 0; i < n; i++) {
@@ -570,6 +601,7 @@ export class Terreng {
                 sl[k * 4 + 2] = G.sand * 255;
                 // Med store ruter ville veien blitt spredte flekker.
                 sl[k * 4 + 3] = d > 11 ? 0 : G.vei * 255;
+                if (d < 11 && (G.vei > 0.3 || G.sand > 0.3)) vei = true;
             }
         delt.kant.forEach((k, i) => {
             const q = n * n + i;
@@ -587,7 +619,7 @@ export class Terreng {
         g.setAttribute('color', new T.BufferAttribute(f, 3, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
-        g.setIndex(delt.index);
+        g.setIndex(!vei && feil < s * (this.hoy ? 0.002 : 0.007) ? delt.grov : delt.index);
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);

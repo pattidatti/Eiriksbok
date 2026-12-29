@@ -67,6 +67,7 @@ export class Himmel {
     under = 0;
     private kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
     private skyer: T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>;
+    private bilde = 1;
     private topp = new T.Color();
     private horisont = new T.Color();
     private varm = new T.Color();
@@ -316,6 +317,11 @@ export class Himmel {
                 .normalize();
         this.sol.position.copy(mal).addScaledVector(r, 130);
         this.sol.target.position.copy(mal);
+        // På svake maskiner tegnes skyggene annethvert bilde. Det er halve jobben, og synes ikke.
+        if (!kvalitet.hoy) {
+            this.sol.shadow.autoUpdate = false;
+            this.sol.shadow.needsUpdate = (this.bilde = 1 - this.bilde) === 0;
+        }
         this.dis.color.copy(this.horisont);
         this.dis.density = bland(0.00019 * luft.tett, 0.021, u);
         const tid = felles.tid.value;
