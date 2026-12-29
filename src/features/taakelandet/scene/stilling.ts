@@ -508,7 +508,8 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
     Z.vu = 0.15 + 0.13 * lop + pust * 0.014 + Math.max(0, q.side.x) * 0.9;
     Z.hu = -(0.17 + 0.13 * lop + pust * 0.014) + Math.min(0, q.side.x) * 0.9;
     Z.hh = 0.1;
-    if (ro > 0.9 && !f.rolle && !f.gjor && !f.holder && f.slag < 0 && !f.alene) {
+    // Klokka står på null i speilet. Der skal eleven stå rolig.
+    if (t > 0 && ro > 0.9 && !f.rolle && !f.gjor && !f.holder && f.slag < 0 && !f.alene) {
         const n = Math.floor(t / PUSLETID + u),
             s = t / PUSLETID + u - n,
             hva = Math.floor(rutetall(n, f.id, 9) * 7);

@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { lagTilfeldig, rutetall } from '../../../src/features/taakelandet/regler/tall';
 import type { Utstyr } from '../../../src/features/taakelandet/regler/ting';
-import { felles, settKvalitet } from '../../../src/features/taakelandet/scene/bygg';
+import { felles, settKvalitet, stoff } from '../../../src/features/taakelandet/scene/bygg';
 import {
     Folk,
     nyFigur,
@@ -11,6 +11,7 @@ import {
     tilfeldigUtseende,
     type Figur,
 } from '../../../src/features/taakelandet/scene/figur';
+import { lagSkyggekart } from '../../../src/features/taakelandet/scene/lettelys';
 import type { Rolle } from '../../../src/features/taakelandet/scene/roller';
 
 export type Handling = 'staa' | 'gaa' | 'lop' | 'slaa' | 'vinke' | 'hopp';
@@ -48,6 +49,12 @@ export const GRUPPER: Record<string, () => Figur[]> = {
     innbyggere,
 };
 
+/** Stoffene i spillet ganger med en farge i hvert hjørne. */
+const hvit = (g: T.BufferGeometry) =>
+    g.setAttribute(
+        'color',
+        new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)
+    );
 /** Antall tuer på bakken. Uten dem ser det ut som figurene går på stedet. */
 const TUER = 90;
 export class Visning {
@@ -80,24 +87,24 @@ export class Visning {
             c = s.shadow.camera;
         s.position.set(4, 7.5, 6);
         s.castShadow = true;
-        s.shadow.mapSize.set(2048, 2048);
         c.left = c.bottom = -4;
         c.right = c.top = 4;
         s.shadow.bias = -0.0004;
         s.shadow.normalBias = 0.02;
+        lagSkyggekart(s.shadow, 2048);
         const k = new T.DirectionalLight('#b9c8ff', 0.9);
         k.position.set(-5, 4, -6);
         this.scene.add(s, k, new T.HemisphereLight('#cfe0ff', '#9a8a6c', 2.6));
         const plate = (this.plate = new T.Mesh(
-            new T.CylinderGeometry(60, 60, 0.22, 48),
-            new T.MeshLambertMaterial({ color: bakke })
+            hvit(new T.CylinderGeometry(60, 60, 0.22, 48)),
+            stoff({ color: bakke })
         ));
         plate.position.y = -0.11;
         plate.receiveShadow = true;
         this.scene.add(plate, s.target);
         this.tuer = new T.InstancedMesh(
-            new T.CylinderGeometry(0.16, 0.2, 0.012, 7),
-            new T.MeshLambertMaterial({ color: '#7fb257' }),
+            hvit(new T.CylinderGeometry(0.16, 0.2, 0.012, 7)),
+            stoff({ color: '#7fb257' }),
             TUER
         );
         this.tuer.frustumCulled = false;

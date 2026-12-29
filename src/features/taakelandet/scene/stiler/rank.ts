@@ -78,11 +78,14 @@ const deler: Deler = {
             b,
             [
                 [-0.47, 0.034, 0.038],
+                [-0.27, 0.047, 0.053, -0.006],
+                [-0.26, 0.047, 0.053, -0.006],
                 [-0.18, 0.05, 0.056, -0.008],
                 [0.03, 0.042, 0.046],
             ],
             8,
-            LAER2
+            // Øverst er leggen dekket av kjortelen, og har fargen til den.
+            (_, y) => (y > -0.265 ? '!#ffffff' : LAER2)
         );
         return loft(
             b,

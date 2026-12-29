@@ -756,7 +756,9 @@ export class Folk {
         }
         const bukse = c(f.f.bukse),
             hud = c(f.f.hud),
-            tray = c(f.f.kjole);
+            tray = c(f.f.kjole),
+            // Under en lang kjortel har beina samme farge, så et kne aldri lyser gjennom.
+            bein = skjort ? tray : bukse;
         // Hoftene. Beina henger i dem, og føttene blir stående når hoftene flytter seg.
         lok.compose(
             P.set(Z.bx, M.hofte + y0, Z.bz * staar),
@@ -782,11 +784,10 @@ export class Folk {
                 1,
                 1,
                 1,
-                // Under en lang kjortel er lårene i samme farge, så et kne aldri lyser gjennom.
-                skjort ? tray : bukse
+                bein
             );
             LEDD.set(klem(fot - l - k, -0.7, 0.85), 0, 0);
-            this.legg('legg', A, B, 0, -M.laar, 0, k, 0, 0, 1, 1, 1, bukse);
+            this.legg('legg', A, B, 0, -M.laar, 0, k, 0, 0, 1, 1, 1, bein);
         }
         const utst = f.utstyr;
         // Den lange kjortelen følger beina, så knærne ikke stikker gjennom.
