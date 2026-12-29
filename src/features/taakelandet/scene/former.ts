@@ -10,8 +10,14 @@ type Sted = Parameters<Bygg['legg']> extends [T.BufferGeometry, Farge, ...infer 
 
 /** Når denne er på, lager alle formene under seg med omtrent en tredel av trekantene. */
 export const GROV = { paa: false };
+/** Når denne er på, blir formene ekstra glatte. Bare til bildene i vinduene. */
+export const GLATT = { paa: false };
 const kant = (n: number, minst = 5) =>
-    GROV.paa ? Math.max(Math.min(n, minst), Math.round(n * 0.55)) : n;
+    GROV.paa
+        ? Math.max(Math.min(n, minst), Math.round(n * 0.55))
+        : GLATT.paa
+          ? Math.round(n * 1.9)
+          : n;
 
 /** Dreid form, som på en dreiebenk. `profil` er [radius, høyde] nedenfra og opp. */
 export const dreid = (b: Bygg, profil: [number, number][], n: number, f: Farge, ...r: Sted) =>
@@ -43,7 +49,7 @@ export const ball = (
     b.legg(
         GROV.paa
             ? new T.SphereGeometry(r, [4, 5, 8][Math.min(2, d)], [2, 4, 5][Math.min(2, d)])
-            : new T.SphereGeometry(r, d > 1 ? 10 : d ? 7 : 5, d > 1 ? 7 : d ? 5 : 3),
+            : new T.SphereGeometry(r, kant(d > 1 ? 10 : d ? 7 : 5), kant(d > 1 ? 7 : d ? 5 : 3)),
         f,
         x,
         y,
@@ -55,7 +61,7 @@ export const ball = (
     );
 /** Avlang form med runde ender, langs y. */
 export const kapsel = (b: Bygg, r: number, l: number, f: Farge, ...q: Sted) =>
-    b.legg(new T.CapsuleGeometry(r, l, GROV.paa ? 1 : 2, GROV.paa ? 5 : 7), f, ...q);
+    b.legg(new T.CapsuleGeometry(r, l, GROV.paa ? 1 : 2, GROV.paa ? 5 : kant(7)), f, ...q);
 /** En rund stang mellom to punkter. */
 export const stang = (b: Bygg, a: V3, c: V3, r0: number, r1: number, f: Farge, n = 6) => {
     const d = new T.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
@@ -84,7 +90,12 @@ export const ring = (
     bue = Math.PI * 2,
     n = 14,
     ...q: Sted
-) => b.legg(new T.TorusGeometry(r, tykk, GROV.paa ? 3 : 4, kant(n, 6), bue), f, ...q);
+) =>
+    b.legg(
+        new T.TorusGeometry(r, tykk, GROV.paa ? 3 : GLATT.paa ? 9 : 4, kant(n, 6), bue),
+        f,
+        ...q
+    );
 /** Et rør gjennom noen punkter: haler, tau, greiner og horn. Tykkelsen går fra `r0` til `r1`. */
 export const slange = (
     b: Bygg,
@@ -99,6 +110,9 @@ export const slange = (
     if (GROV.paa) {
         n = Math.max(2, Math.round(n * 0.6));
         sider = Math.max(3, Math.round(sider * 0.65));
+    } else if (GLATT.paa) {
+        n *= 2;
+        sider += 4;
     }
     const k = new T.CatmullRomCurve3(p.map((v) => new T.Vector3(...v))),
         g = new T.TubeGeometry(k, n, 1, sider, false),
@@ -135,7 +149,7 @@ export const lokk = (b: Bygg, r: number, h: number, f: Farge, ...q: Sted) =>
                   [r * 0.72, h * 0.5],
                   [0, h],
               ],
-        GROV.paa ? 4 : 5,
+        GROV.paa ? 4 : kant(5),
         f,
         ...q
     );

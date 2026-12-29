@@ -5,7 +5,7 @@ import { gulv } from '../regler/kart';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles } from './bygg';
 import { enkel, flytt, hone, type Dyr } from './byliv';
-import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
+import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import type { Landsbyjobb } from './steder';
 
 type Landsbyboer = Landsbyjobb & { f: Figur; t: number };
@@ -25,16 +25,13 @@ export class Landsbyliv {
         const forst = jobber[0],
             r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
         this.folk = jobber.map((j) => {
-            const f = nyFigur(tilfeldigUtseende(r));
+            const f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
             f.x = j.x;
             f.z = j.z;
             f.y = gulv(j.x, j.z);
             f.r = f.vilR = j.r;
             if (j.slag === 'smed') {
                 f.holder = 'hammer';
-                f.hode = 'skjegg';
-                f.stor = 1.1;
-                f.f.kjole.set('#7a4a33');
             } else if (j.slag === 'feie') f.holder = 'kost';
             else if (j.slag !== 'sitte') f.f.kappe = null;
             f.gjor =

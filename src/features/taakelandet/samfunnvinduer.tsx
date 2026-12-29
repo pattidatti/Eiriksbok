@@ -33,6 +33,7 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
         <Ramme
             s={s}
             tittel="Oppslagstavla"
+            hvem="utroper"
             under="Alt som står her, har skjedd eller må gjøres."
             bred
         >
@@ -119,6 +120,7 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
         <Ramme
             s={s}
             tittel={rom ? 'Kartrommet' : 'Det svarte kartet'}
+            hvem={rom ? 'kart' : undefined}
             under={
                 rom
                     ? 'Kartmakeren kjøper det du har sett av landet.'
@@ -152,7 +154,12 @@ export const Tomtekontor = ({ s }: Felles) => {
             .sort((a, b) => w.flyt[b.i] - w.flyt[a.i])
             .slice(0, 4);
     return (
-        <Ramme s={s} tittel="Tomtekontoret" under="Her kjøper du retten til en egen bit av landet.">
+        <Ramme
+            s={s}
+            tittel="Tomtekontoret"
+            hvem="tomt"
+            under="Her kjøper du retten til en egen bit av landet."
+        >
             {sp.teig ? (
                 <p className="ingress">
                     Du har allerede {sp.teig.navn}. Ingen kan ta den eller ødelegge den.
@@ -315,6 +322,7 @@ export const Skyss = ({ s }: Felles) => {
         <Ramme
             s={s}
             tittel="Skyss"
+            hvem="kusk"
             under="Vogna kjører til landsbyer du har vært i, så lenge veien er åpen. Full sekk koster mer."
         >
             <ul className="taake-varer en">

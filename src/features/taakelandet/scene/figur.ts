@@ -5,7 +5,9 @@ import * as T from 'three';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import { REDSKAP, VAAPEN, type Utstyr } from '../regler/ting';
 import { felles, stoff, kvalitet } from './bygg';
-import { figurdeler, type Figurdel } from './folkdeler';
+import { figurdeler, glattdel, type Figurdel } from './folkdeler';
+import { GLATT } from './former';
+import { ROLLER, glattrolle, rolledeler, type Rolle, type Rolledel } from './roller';
 
 const MAKS = 120,
     /** Lenger unna enn dette vises ikke øynene. */
@@ -57,6 +59,8 @@ export type Figur = {
     /** Det folk i byen holder på med. */
     gjor: 'hamre' | 'feie' | 'vinke' | 'prate' | 'sitte' | 'ri' | 'baere' | null;
     maske: boolean;
+    /** Folk med en jobb har egne klær og noe i hendene. */
+    rolle: Rolle | null;
     bunt: number;
     f: {
         kjole: T.Color;
@@ -134,6 +138,7 @@ export const nyFigur = (u: Utseende): Figur => ({
     utstyr: null,
     gjor: null,
     maske: false,
+    rolle: null,
     bunt: 0,
     hode: u.hode,
     id: ++nr,
@@ -153,7 +158,7 @@ export const drei = (f: { r: number; vilR: number }, dt: number, fart = 14) => {
 
 /* ---------- stillingen: hvor mye hvert ledd er bøyd ---------- */
 /** Høyre er hånda med redskapet (egen -x). Vinklene er i radianer, og armene henger rett ned på null. */
-type Stilling = {
+export type Stilling = {
     /** Skulder (fram er minus), rundt, ut til siden, albue, håndledd. */
     hs: number;
     hr: number;
@@ -479,7 +484,17 @@ const stilling = (f: Figur, t: number) => {
         Z.ha = -0.75 * h - 0.5 * lop;
         Z.hh = 0.35;
     }
-    if (f.gjor) syssel(f, t, u);
+    if (f.rolle) {
+        mot(ROLLER[f.rolle].pose, 1);
+        Z.ha += 0.05 * Math.sin(t * 1.9 + u);
+        Z.va += 0.04 * Math.sin(t * 1.5 + u * 2);
+        if (f.gjor === 'prate') {
+            Z.nikk += 0.07 * Math.sin(t * 4.1 + u);
+            Z.hs += 0.16 * Math.sin(t * 2.6 + u);
+            Z.se *= 0.4;
+        }
+    }
+    if (f.gjor && !(f.rolle && f.gjor === 'prate')) syssel(f, t, u);
     if (f.spiser > 0) {
         const s = Math.min(1, f.spiser * 6, (1 - Math.min(1, f.spiser)) * 8 + 0.2),
             tygg = Math.sin(t * 17);
@@ -898,17 +913,32 @@ export class Folk {
     langt = 27;
     /** Så nær må de være for å få de fineste delene. 0 gir grove til alle. */
     fint = 11;
+    /** Klærne og tingene til dem som har en jobb. */
+    private roller: Partial<Record<string, T.InstancedMesh>> = {};
     private til: T.Object3D;
     private vanlig = stoff();
     private tosidig = stoff({ side: T.DoubleSide });
-    constructor(til: T.Object3D) {
+    /** Bare til bildene i vinduene: ekstra glatte former, som kastes etterpå. */
+    private glatt: boolean;
+    constructor(til: T.Object3D, glatt = false) {
         this.til = til;
+        this.glatt = glatt;
+    }
+    private form<X>(vanlig: () => X, fin: () => X) {
+        if (!this.glatt) return vanlig();
+        GLATT.paa = true;
+        const g = fin();
+        GLATT.paa = false;
+        return g;
     }
     /** Lager én del første gang noen trenger den. */
     private lag(k: Figurdel) {
         const to = ['laar', 'legg', 'overarm', 'underarm', 'haand'].includes(k),
             n = new T.InstancedMesh(
-                figurdeler(this.naa === 1)[k],
+                this.form(
+                    () => figurdeler(this.naa === 1)[k],
+                    () => glattdel(k)
+                ),
                 k === 'kappe' || k === 'vinge' || k === 'maske' ? this.tosidig : this.vanlig,
                 to ? MAKS * 2 : MAKS
             );
@@ -923,6 +953,34 @@ export class Folk {
     }
     private *alle() {
         for (const s of this.sett_) for (const k in s) yield s[k as Figurdel]!;
+        for (const k in this.roller) yield this.roller[k]!;
+    }
+    /** Legger en del av rolledrakten på plass. */
+    private paakledd(r: Rolle, d: Rolledel, m: T.Matrix4) {
+        if (!ROLLER[r].deler[d]) return;
+        let n = this.roller[r + d];
+        if (!n) {
+            const g = this.form(
+                () => rolledeler(r)[d]!,
+                () => glattrolle(r, d)
+            );
+            n = this.roller[r + d] = new T.InstancedMesh(g, this.tosidig, 4);
+            n.frustumCulled = false;
+            n.castShadow = kvalitet.hoy && d !== 'bryst';
+            n.receiveShadow = true;
+            n.setColorAt(0, EN);
+            this.til.add(n);
+            n.count = 0;
+        }
+        if (n.count >= 4) return;
+        m.toArray(n.instanceMatrix.array, n.count * 16);
+        EN.toArray(n.instanceColor!.array, n.count * 3);
+        n.count++;
+    }
+    /** Det som er i hånda, står rett opp uansett hvordan armen er bøyd. */
+    private iHaand(r: Rolle, d: 'hoyre' | 'venstre', arm: T.Matrix4) {
+        P.set(0, -UNDERARM - 0.045, 0.01).applyMatrix4(arm);
+        this.paakledd(r, d, lok.copy(bryst).setPosition(P));
     }
     /** Legger en del på plass i forhold til `b`, og gir plassen videre i `ut` til den neste delen. */
     private legg(
@@ -1093,6 +1151,11 @@ export class Folk {
         if (utst?.klaer) this.sett(utst.klaer === 2 ? 'vest2' : 'vest1', bryst, c(EN));
         this.legg('hode', bryst, C, 0, 0.675, 0.01, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         this.sett(f.hode, C, c(f.hode === 'lue' ? f.f.kjole : f.f.haar));
+        if (f.rolle && naer) {
+            this.paakledd(f.rolle, 'hode', C);
+            this.paakledd(f.rolle, 'bryst', bryst);
+            if (this.glatt) this.paakledd(f.rolle, 'bak', bryst);
+        }
         if (f.maske) this.sett('maske', C, c(EN));
         else if (naer) {
             const b = (t + f.id * 1.31) % (2.6 + (f.id % 5) * 0.5),
@@ -1160,9 +1223,11 @@ export class Folk {
         this.legg('overarm', bryst, A, 0.235, 0.565, 0, Z.vs, Z.vr, Z.vu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.va, 0, 0, 1, 1, 1, tray);
         this.legg('haand', B, C, 0, -UNDERARM, 0, 0, 0.4, 0, 1, 1, 1, hud);
+        if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
         this.legg('overarm', bryst, A, -0.235, 0.565, 0, Z.hs, Z.hr, Z.hu, 1, 1, 1, tray);
         this.legg('underarm', A, B, 0, -OVERARM, 0, Z.ha, 0, 0, 1, 1, 1, tray);
         this.legg('haand', B, C, 0, -UNDERARM, 0, 0, -0.4, 0, 1, 1, 1, hud);
+        if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
         const fri =
             f.kast <= 0 && !rull && f.klatrer < 0.4 && f.svever < 0.4 && sv < 0.4 && f.spiser <= 0;
         if (f.fisker >= 0)
@@ -1229,8 +1294,16 @@ export class Folk {
         for (const m of this.alle()) {
             m.removeFromParent();
             m.dispose();
+            if (this.glatt) m.geometry.dispose();
         }
         this.vanlig.dispose();
         this.tosidig.dispose();
     }
 }
+/** En figur med jobb, ferdig kledd. */
+export const nyRolle = (r: Rolle): Figur => {
+    const f = nyFigur(ROLLER[r]);
+    f.rolle = r;
+    f.stor = ROLLER[r].stor ?? 1;
+    return f;
+};
