@@ -87,6 +87,7 @@ export const teller = (s: Spiller, hva: string) =>
 export type Sted =
     | 'vingekiste'
     | 'eng'
+    | 'hind'
     | 'tre'
     | 'leire'
     | 'vann'
@@ -131,8 +132,10 @@ const til = (
 // prettier-ignore
 export const MAAL: Maal[] = [
     til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste'),
-    til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng'),
-    til('skjote', 'Åpne kista på enga', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
+    til('svevd', 'Løp utfor stupet', 'vinge', 'landet', 1, 'eng', ['svevd', 'skjote', 'teig']),
+    til('tyver', 'Jag tyvene bort fra kista', 'vaapen0', 'tyver', 1, 'eng', ['skjote', 'teig']),
+    til('skjote', 'Åpne kista de ville ha', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
+    til('venn', 'Bli venn med hinden', 'urt', 'ri', 1, 'hind', ['teig', 'hogd']),
     til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
     til('hogg', 'Hogg tre trær', 'oks0', 'hogd', 3, 'tre'),
     til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),

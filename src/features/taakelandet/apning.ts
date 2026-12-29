@@ -1,12 +1,13 @@
 // De første minuttene: kista på stupet, lysringene ned mot enga, og kista med skjøtet.
 // Bare den eleven det gjelder, ser dette. Ingen forklaringer: ting lyser, og eleven går dit.
+// Det som skjer på enga når du lander, og resten av den første dagen, ligger i dagen.ts.
 
 import * as T from 'three';
 import { lyd } from './lyd';
 import { UTKIKKEN, bakke } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { legg } from './regler/ting';
-import { klem } from './regler/tall';
+import { jevn, klem } from './regler/tall';
 import { Mange, rent, stoff } from './scene/bygg';
 import { lysstoff, soylen } from './scene/funn';
 import { kistekasse, kistelokk } from './scene/funnmodeller';
@@ -16,7 +17,14 @@ import type { Spill } from './spill';
 export const VINGEKISTE = { x: 25, z: 310 };
 /** Enga der eleven lander. Flatt, nær elva og leira, og langt nok fra byen til å bo. */
 export const ENGA = { x: -128, z: 152 };
-const SPAREFART = 0.178;
+const SPAREFART = 0.178,
+    /** Så nær må du være for å åpne kista. Rommelig, for de første skrittene er aldri nøyaktige. */
+    REKKE = 4.6;
+/** Står du oppe på Utkikken, eller på en hylle i stupet under den? */
+export const paaUtkikken = (j: { x: number; y: number; z: number }) =>
+    j.y > UTKIKKEN.topp - 34 && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 75;
+/** Så lenge viser du fram vingen, i sekunder. */
+const VISETID = 2.2;
 /** Lysringene følger en myk bue fra stupet og ned til enga. */
 export const RINGENE = (() => {
     const p = [
@@ -91,16 +99,44 @@ export class Apning {
     bruk() {
         const k = this.kista,
             j = this.s.jeg;
-        return k && !this.apnes && Math.hypot(k.x - j.x, k.z - j.z) < 3
-            ? { tekst: 'Åpne kista', gjor: () => this.apne(k) }
-            : null;
+        if (!k || this.apnes || Math.hypot(k.x - j.x, k.z - j.z) > REKKE) return null;
+        // Tyvene på enga slipper den ikke før de er jaget.
+        if (k.hva === 'skjote' && this.s.dagen.tyveneHolder) return null;
+        return { tekst: 'Åpne kista', gjor: () => this.apne(k) };
     }
     private apne(k: { x: number; z: number; r: number; hva: 'vinge' | 'skjote' }) {
         this.apnes = { ...k, t: 0 };
         this.s.jeg.vilR = Math.atan2(k.x - this.s.jeg.x, k.z - this.s.jeg.z);
         lyd('kiste');
     }
+    /** Vingen slår seg ut på ryggen din med en gang du får den, så du ser hva du har fått. */
+    private viser = 0;
+    private visVingen(dt: number) {
+        if (this.viser <= 0) return;
+        const { jeg: j, kropp } = this.s,
+            t = VISETID - this.viser;
+        this.viser -= dt;
+        if (kropp.modus !== 'gaa') return void (this.viser = 0);
+        j.svever = Math.max(j.svever, jevn(t, 0.1, 0.4) * jevn(this.viser, 0, 0.45));
+        // To tak, som en fugl som kjenner etter om vingene holder.
+        for (const tak of [0.75, 1.35])
+            if (t < tak && t + dt >= tak) {
+                lyd('puff', 0.9);
+                j.kvetsj = -0.16;
+                this.s.stov(j.x, j.y, j.z, 6);
+            }
+    }
+    /** Er du nede på bakken et annet sted, har du fløyet. Da skal målet aldri stå og vente på det. */
+    private landet() {
+        const { sp, jeg: j, kropp, hule } = this.s;
+        if (!sp.gjort.vinge || sp.gjort.landet || hule || paaUtkikken(j)) return;
+        if (kropp.modus !== 'gaa' && kropp.modus !== 'svom') return;
+        gjor(sp, 'landet');
+        this.s.tavle.endret();
+    }
     steg(dt: number) {
+        this.visVingen(dt);
+        this.landet();
         const s = this.s,
             j = s.jeg,
             k = this.kista,
@@ -122,10 +158,12 @@ export class Apning {
                 r = v.r + rist;
             this.lys.position.set(v.x, y + 0.2, v.z);
             this.lys.rotation.y = Math.atan2(c.x - v.x, c.z - v.z);
-            this.lys.scale.set(2.6 + d * 0.02, 12 + d * 0.06, 1);
+            // Fra stupet skal du se den over hele skogen. Nær deg er den bare et skjær over kista.
+            this.lys.scale.set(2.6 + d * 0.036, 12 + Math.max(0, d - 20) * 0.42, 1);
             this.lys.material.opacity = aa
                 ? klem(2.4 - aa.t, 0, 1)
-                : 0.9 + Math.sin(s.naa * 2) * 0.1;
+                : // Rett ved kista tar den ikke sikten.
+                  (0.9 + Math.sin(s.naa * 2) * 0.1) * klem((d - 1) / 14, 0.25, 1);
             this.kister.legg(v.x, y + Math.abs(rist), v.z, r, st, 0, 0, this.tre);
             this.lokk.legg(
                 v.x - Math.sin(r) * 0.41 * st,
@@ -210,13 +248,17 @@ export class Apning {
         lyd('seier', 0.8);
         if (k.hva === 'vinge') {
             gjor(sp, 'vinge');
-            s.tavle.nyttSted('Glidevinge', 'Hopp ut fra stupet, og hopp en gang til i lufta');
+            this.viser = VISETID;
+            s.kamera.drag(9);
+            s.tavle.nyttSted('Glidevingen er din', 'Løp utfor stupet. Den bærer deg');
         } else {
             sp.skjote = true;
             gjor(sp, 'skjote');
             legg(sp.sekk, 'tre', 16);
+            legg(sp.sekk, 'skinn', 1);
+            legg(sp.sekk, 'ild', 3);
             legg(sp.sekk, 'stek', 2);
-            s.tavle.nyttSted('Et eget sted', 'Skjøtet er ditt. Finn et sted du vil bo');
+            s.tavle.nyttSted('Et stykke land', 'Du velger selv hvor. Der bor du');
         }
         s.tavle.endret();
         s.lagre?.();

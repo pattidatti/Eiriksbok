@@ -197,9 +197,17 @@ export class Leder {
             p = sted
                 ? ([...sted, Math.atan2(sted[0] - j.x, sted[1] - j.z)] as const)
                 : this.finnPlass(c, k);
-        if (!p) return false;
+        return !!p && this.spillEgen(k, c, p);
+    }
+    /** En scene som ikke ligger i bunken, men hører til et bestemt øyeblikk i historien. */
+    spillEgen(
+        k: Kort,
+        c: Scene,
+        p: readonly [number, number, number] | readonly [number, number]
+    ): boolean {
+        const j = this.s.jeg;
         if (this.naa) this.avslutt(true);
-        const rom = new Rom(this, ...p),
+        const rom = new Rom(this, p[0], p[1], p[2] ?? Math.atan2(p[0] - j.x, p[1] - j.z)),
             spill = c.lag(rom);
         if (!spill) {
             rom.rydd(0, true);

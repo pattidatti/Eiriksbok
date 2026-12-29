@@ -714,28 +714,28 @@ export class Samfunn {
         }
         const kl = s.himmel.klokke,
             sent = kl > 17.5 || kl < 5.5,
+            // Senga og teltet. Et telt er nok til den første natta.
             seng =
                 (sent || s.sp.liv < maksLiv(s.sp) || (s.sp.gjort.hvile ?? 0) < 60) &&
                 s.sp.teig?.bygg.some(
                     (b) =>
-                        b.t === 'seng' &&
-                        Math.hypot(b.x - j.x, b.z - j.z) < 2.2 &&
+                        (b.t === 'seng' || (b.t === 'telt' && sent)) &&
+                        Math.hypot(b.x - j.x, b.z - j.z) < (b.t === 'seng' ? 2.2 : 3.2) &&
                         Math.abs((b.y ?? j.y) - j.y) < 1.5
                 );
         if (seng)
             return {
                 tekst: sent ? 'Sov' : 'Hvil deg',
                 gjor: () => {
-                    const tid = hviletid(kosen(s.sp.teig!));
-                    s.sov(
-                        sent ? 6.6 : kl,
-                        sent ? 'God morgen' : 'Uthvilt',
-                        `Du lærer fortere i ${tid / 60} minutter`,
-                        tid
-                    );
+                    const tid = hviletid(kosen(s.sp.teig!)),
+                        under = `Du lærer fortere i ${tid / 60} minutter`;
+                    if (sent) s.dagen.sov('God morgen', under, tid);
+                    else s.sov(kl, 'Uthvilt', under, tid);
                 },
             };
-        if (this.kanSettes) return { tekst: 'Bo her', gjor: () => this.slaNed() };
+        // Hinden får hilse først. Hammeren virker likevel for den som har hastverk.
+        if (this.kanSettes && !s.funn.dyr.ri.frieren)
+            return { tekst: 'Bo her', gjor: () => this.slaNed() };
         return null;
     }
     tegn() {

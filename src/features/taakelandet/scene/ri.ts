@@ -325,7 +325,13 @@ export class Ridet {
     }
     private forste: Dyr | null = null;
     private ventet = 0;
-    /** Har du aldri ridd, kommer det et modig dyr bort til deg etter ei stund. */
+    /** Så lenge etter at kista på enga er åpnet, kommer hinden. */
+    private tidlig = 5;
+    /** Hinden som vil bli kjent med deg, så pila kan vise hvor den er. */
+    get frieren() {
+        return this.venn ? null : (this.nys ?? this.forste);
+    }
+    /** Har du aldri ridd, kommer det et modig dyr bort til deg. */
     private modig(dt: number, dyr: Dyr[]) {
         const s = this.s,
             { x, z } = s.jeg;
@@ -343,7 +349,13 @@ export class Ridet {
             this.ventet = Math.min(this.ventet, 38);
             return;
         }
-        if (s.apning.kista || (s.farten < 1.5 && this.ventet < 45)) return;
+        if (s.apning.kista || s.villmark.leder.naa) return;
+        // Den aller første kommer rett etter kista på enga. Etterpå går tida bare når du vandrer.
+        if (s.sp.gjort.skjote && this.tidlig > 0) {
+            if ((this.tidlig -= dt) > 0) return;
+            this.ventet = 45;
+        }
+        if (s.farten < 1.5 && this.ventet < 45) return;
         this.ventet += dt;
         if (this.ventet < 45 || Math.hypot(x, z) < BYRADIUS + 25) return;
         if (land !== 'dal' && land !== 'skog') return;
@@ -385,7 +397,7 @@ export class Ridet {
                     glo: true,
                 });
             }
-        } else if (this.stille > 1.1 && s.fiender.fare < 0.2) {
+        } else if (this.stille > 1.1 && s.fiender.fare < 0.2 && !s.apning.kista) {
             let best = 27;
             for (const d of dyr) {
                 const a = Math.hypot(d.x - j.x, d.z - j.z);

@@ -95,23 +95,23 @@ export class Kamera {
         c.quaternion.copy(fra.slerp(new T.Quaternion().setFromRotationMatrix(m), e));
     }
     /* ---------- innflygingen ---------- */
-    private flukt: { u: number; fart: number; p: T.Vector3[]; q: T.Quaternion } | null = null;
+    private flukt: { u: number; fart: number; p: T.Vector3[]; mot: T.Vector3[] } | null = null;
     get flyr() {
         return !!this.flukt;
     }
-    /** Kameraet kommer flygende over landet, og lander bak eleven. */
-    fly(p: [number, number, number][], mot: [number, number, number], tid: number) {
+    /** Kameraet kommer flygende over landet, og lander bak eleven. Underveis ser det på `mot`, ett punkt
+     * etter det andre. */
+    fly(
+        p: [number, number, number][],
+        mot: [number, number, number] | [number, number, number][],
+        tid: number
+    ) {
+        const l = (typeof mot[0] === 'number' ? [mot] : mot) as [number, number, number][];
         this.flukt = {
             u: 0,
             fart: 1 / tid,
             p: p.map((k) => new T.Vector3(...k)),
-            q: new T.Quaternion().setFromRotationMatrix(
-                new T.Matrix4().lookAt(
-                    new T.Vector3(...p[0]),
-                    new T.Vector3(...mot),
-                    new T.Vector3(0, 1, 0)
-                )
-            ),
+            mot: l.map((k) => new T.Vector3(...k)),
         };
     }
     /** Eleven rørte skjermen: gjør resten av turen kort, men ikke brå. */
@@ -125,11 +125,19 @@ export class Kamera {
         f.u = Math.min(1, f.u + dt * f.fart);
         const u = f.u,
             e = u * u * u * (u * (u * 6 - 15) + 10),
-            l = [...f.p, c.position].map((v) => v.clone());
-        // En myk bue gjennom punktene, og helt fram til der kameraet skal stå.
-        for (let n = l.length - 1; n > 0; n--) for (let k = 0; k < n; k++) l[k].lerp(l[k + 1], e);
-        c.position.copy(l[0]);
-        c.quaternion.slerpQuaternions(f.q, c.quaternion.clone(), e);
+            // En myk bue gjennom punktene.
+            bue = (v: T.Vector3[], t: number) => {
+                const l = v.map((q) => q.clone());
+                for (let n = l.length - 1; n > 0; n--)
+                    for (let k = 0; k < n; k++) l[k].lerp(l[k + 1], t);
+                return l[0];
+            },
+            // Rett foran der kameraet skal ende.
+            fram = c.getWorldDirection(new T.Vector3()).multiplyScalar(60).add(c.position),
+            slutt = c.quaternion.clone();
+        c.position.copy(bue([...f.p, c.position], e));
+        c.lookAt(bue([...f.mot, fram], e));
+        c.quaternion.slerp(slutt, jevn(u, 0.86, 1));
         if (u >= 1) this.flukt = null;
     }
     oppdater(

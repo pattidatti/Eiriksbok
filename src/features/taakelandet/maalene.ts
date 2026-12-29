@@ -20,7 +20,14 @@ import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
 import type { Vink } from './stand';
 
-export type Peiling = { x: number; y: number; z: number; ikon: string };
+export type Peiling = {
+    x: number;
+    y: number;
+    z: number;
+    ikon: string;
+    /** Du går feil vei, og pila rører på seg så du ser den. */
+    feil?: boolean;
+};
 type Punkt = { x: number; z: number; y?: number } | null;
 
 const naermest = <P extends { x: number; z: number }>(l: P[], x: number, z: number) =>
@@ -47,6 +54,10 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return { ...VINGEKISTE, y: bakke(VINGEKISTE.x, VINGEKISTE.z) + 1.6 };
         case 'eng':
             return { ...ENGA, y: bakke(ENGA.x, ENGA.z) + 1.6 };
+        case 'hind': {
+            const h = s.funn.dyr.ri.frieren;
+            return h && { x: h.x, z: h.z, y: h.y + 3 };
+        }
         case 'tre': {
             if (Math.hypot(x, z) < BYRADIUS) return null;
             const t = naermest(
@@ -146,6 +157,23 @@ const oppdraget = (s: Spill): Punkt => {
     const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
     return naermest(kilder, s.jeg.x, s.jeg.z);
 };
+/** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
+const naer = { nokkel: '', x: 0, z: 0, d: 1e9, feil: 0 };
+const feilVei = (s: Spill, nokkel: string, p: { x: number; z: number }) => {
+    const d = Math.hypot(p.x - s.jeg.x, p.z - s.jeg.z);
+    // Et nytt mål, eller et mål som flytter seg, som en hind.
+    if (naer.nokkel !== nokkel || Math.hypot(p.x - naer.x, p.z - naer.z) > 12)
+        Object.assign(naer, { nokkel, d, feil: 0 });
+    naer.x = p.x;
+    naer.z = p.z;
+    if (d < naer.d) Object.assign(naer, { d, feil: 0 });
+    else if (d > naer.d + 20 && d > 40) {
+        // Pila rører på seg en liten stund, og så får du gå i fred hvis det er dit du vil.
+        naer.feil ||= s.naa;
+        if (s.naa - naer.feil > 7) Object.assign(naer, { d: d - 0.01, feil: 0 });
+    }
+    return naer.feil > 0;
+};
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
@@ -165,6 +193,7 @@ export const peilingen = (s: Spill): Peiling | null => {
             z: p.z,
             y: y ?? s.gulv(p.x, p.z) + 2.6,
             ikon: opp ? 'merke' : m!.ikon,
+            feil: feilVei(s, nokkel, p),
         },
     };
     return sist.p;
@@ -176,10 +205,9 @@ export const vinket = (s: Spill): Vink | null => {
         j = s.jeg,
         paaStup = !s.hule && j.y > 52 && Math.hypot(j.x - 26, j.z - 322) < 60;
     if (s.bygging.valgt || s.tavle.s.vindu) return null;
-    if (g.vinge && (g.svevd ?? 0) < 3 && paaStup) {
-        if (k.modus === 'luft') return { knapp: 'hopp', tekst: 'Svev' };
-        if (k.modus === 'gaa' && j.z < 308) return { knapp: 'hopp', tekst: 'Hopp ut' };
-    }
+    // Vingen slår seg ut av seg selv de første gangene, så her holder det å hoppe.
+    if (g.vinge && !g.landet && paaStup && k.modus === 'gaa' && j.z < 309)
+        return { knapp: 'hopp', tekst: 'Hopp ut' };
     if ((g.rullet ?? 0) < 3 && s.fiender.truer(j.x, j.z))
         return { knapp: 'rull', tekst: 'Rull unna' };
     if (s.tavle.s.slaar !== 'vaapen' && (g.hentet ?? 0) < 4)

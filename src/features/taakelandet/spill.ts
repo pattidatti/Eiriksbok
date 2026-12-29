@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { Apning, ENGA, VINGEKISTE } from './apning';
+import { Dagen } from './dagen';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
@@ -162,6 +163,7 @@ export class Spill {
     readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
     readonly apning: Apning;
+    readonly dagen: Dagen;
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
@@ -287,6 +289,7 @@ export class Spill {
         this.funn = new Funnene(this);
         this.munner = new Hulemunner(this, this.ute);
         this.villmark = new Villmark(this);
+        this.dagen = new Dagen(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
@@ -500,17 +503,27 @@ export class Spill {
         const j = this.jeg,
             K = this.kamera;
         if (this.hule || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const ny = !this.sp.gjort.vinge && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 14;
+        const ny = !this.sp.gjort.vinge && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 14,
+            topp = UTKIKKEN.topp;
         if (ny)
+            // Først bak den største av de store, så over hele skogen, og til slutt den lille prikken på
+            // stupet. Det er deg.
             K.fly(
                 [
-                    [34, 62, 128],
-                    [44, 84, 190],
-                    [36, UTKIKKEN.topp + 26, 268],
-                    [28, UTKIKKEN.topp + 17, 318],
+                    [158, 40, -62],
+                    [170, 104, 50],
+                    [96, 92, 236],
+                    [74, topp + 9, 306],
+                    [44, topp + 7, 344],
                 ],
-                [-14, 22, -30],
-                7
+                [
+                    [96, 46, 74],
+                    [60, 60, 190],
+                    [j.x, topp + 1, j.z],
+                    [j.x, topp + 1, j.z],
+                    [j.x, topp + 1, j.z - 6],
+                ],
+                11
             );
         else {
             const s = Math.sin(K.vend),
@@ -605,6 +618,7 @@ export class Spill {
     /** Vertshuset: hopp til en tid på døgnet. */
     sov(klokke: number, tittel: string, under: string, hvile = 0) {
         this.himmel.klokke = klokke;
+        gjor(this.sp, 'sovet');
         this.sp.liv = maksLiv(this.sp);
         if (hvile) this.sp.gjort.hvile = Math.max(this.sp.gjort.hvile ?? 0, hvile);
         this.vindu(null);
@@ -1418,7 +1432,12 @@ export class Spill {
         this.jeg.ned = 0;
         this.sp.liv = maksLiv(this.sp);
         const v = this.by.soner.find((s) => s.slag === 'vertshus')!,
-            hjem = this.samfunn.vaknested(this.jeg.x, this.jeg.z);
+            g = this.sp.gjort,
+            // Den som ikke har fløyet ennå, prøver igjen fra stupet. Byen er for langt unna for en ny.
+            stupet = !g.landet && !g.svevd && !g.skjote && !this.sp.teig,
+            hjem = stupet
+                ? { x: UTKIKKEN.x + 1, z: UTKIKKEN.z + 2, r: Math.PI, y: undefined }
+                : this.samfunn.vaknested(this.jeg.x, this.jeg.z);
         this.fiender.tom();
         this.flyttTil(hjem?.x ?? v.x, hjem?.z ?? v.z, hjem?.r ?? Math.atan2(-v.x, -v.z));
         this.varm();
@@ -1426,7 +1445,10 @@ export class Spill {
         this.usaarbar = 2;
         this.tavle.sett({ slaatt: false });
         this.tavle.si(
-            this.mistet || `Du våknet ${hjem ? 'hjemme' : 'på vertshuset'}. Sekken har du med deg.`,
+            this.mistet ||
+                (stupet
+                    ? 'Du våknet ved bålet på Utkikken.'
+                    : `Du våknet ${hjem ? 'hjemme' : 'på vertshuset'}. Sekken har du med deg.`),
             this.mistet ? 'varsel' : 'vanlig'
         );
     }
@@ -1755,7 +1777,8 @@ export class Spill {
     private huleVed() {
         const j = this.jeg,
             h = HULER.find((q) => Math.hypot(q.x - j.x, q.z - j.z) < 13);
-        if (!h || this.sp.gjort[`hule:${h.id}`]) return;
+        // Flyr du høyt over den, har du ikke funnet noe.
+        if (!h || this.kropp.over() > 6 || this.sp.gjort[`hule:${h.id}`]) return;
         this.sp.gjort[`hule:${h.id}`] = 1;
         this.tavle.nyttSted(h.navn, 'Du fant en hemmelig hule');
         this.gaXp('klatre', 25 + h.dyp * 6);
@@ -1828,6 +1851,7 @@ export class Spill {
         this.funn.steg(dt);
         this.munner.steg(dt);
         this.villmark.steg(dt);
+        this.dagen.steg(dt);
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
@@ -2068,7 +2092,11 @@ export class Spill {
             if (s) b = this.sonebruk(s);
         }
         b ??=
-            this.villmark.bruk() ?? this.leirer.bruk() ?? this.nett?.tilbud() ?? this.fiske.bruk();
+            this.villmark.bruk() ??
+            this.leirer.bruk() ??
+            this.nett?.tilbud() ??
+            this.fiske.bruk() ??
+            this.dagen.bruk();
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         this.bruk = b;
