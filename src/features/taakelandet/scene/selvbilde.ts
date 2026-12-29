@@ -219,3 +219,31 @@ export const selvbilde = (
     ferdige.set(nokkel, c);
     return c;
 };
+
+const plagg = new Map<string, string>();
+/**
+ * Det eleven har på kroppen, som et lite bilde i den rette fargen: kjolen, og rustningen når `trinn` er over null.
+ * Svarer med null til tegneren er klar.
+ */
+export const plaggbilde = (tegner: T.WebGLRenderer, kjole: string, trinn: number) => {
+    const nokkel = kjole + trinn,
+        spart = plagg.get(nokkel);
+    if (spart) return spart;
+    if (!erKlar(tegner)) return null;
+    const { c, rute } = bildet(tegner, 128, 128, ({ k, folk }) => {
+        // Like langt unna og like mye på skrå som bildene av det andre utstyret.
+        // De store rustningene har pigger og krystaller som stikker opp.
+        const d = G * [2.9, 3.1, 3.6, 3.6, 4.1, 4.1][trinn],
+            midt = (trinn > 3 ? 0.33 : 0.27) * G;
+        folk.plagg(kjole, trinn, new T.Matrix4().makeRotationY(-0.42).scale(P.setScalar(G)));
+        k.position.set(0, midt + d * 0.42, d * 0.92);
+        k.lookAt(0, midt, 0);
+        k.updateMatrixWorld();
+    });
+    if (rute[2] < 2) return null;
+    const ut = c.toDataURL();
+    if (plagg.size > 40) plagg.clear();
+    plagg.set(nokkel, ut);
+    return ut;
+};
+const P = new T.Vector3();

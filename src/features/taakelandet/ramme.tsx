@@ -63,6 +63,7 @@ export const Ramme = ({
                 style={{ '--demp': demp } as React.CSSProperties}
                 role="dialog"
                 aria-label={tittel}
+                onClickCapture={() => s.tavle.trykk()}
             >
                 <header>
                     {fjes && (

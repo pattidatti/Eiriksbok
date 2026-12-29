@@ -25,7 +25,9 @@ export type Niva = 1 | 2 | 3;
 /** Så mange er det plass til. Figur.ts passer på at bare de nærmeste får de to første. */
 const MAKS: Record<Niva, number> = { 1: 12, 2: 32, 3: 96 };
 /** Bare disse kaster skygge. Resten synes ikke i skyggen likevel. */
-const SKYGGE: Ledd[] = ['laar', 'legg', 'overarm', 'underarm', 'kropp', 'hode'];
+const SKYGGE: Ledd[] = ['laar', 'legg', 'kropp', 'hode', 'overarm', 'underarm'],
+    /** Er figuren liten i bildet, går armene i ett med kroppen i skyggen. */
+    LITE_SKYGGE = SKYGGE.slice(0, 4);
 /** Alle leddene på ett nivå, eller null så lenge tråden ikke er ferdig med dem. */
 const formene = (n: Niva, hvilke: readonly Ledd[] = LEDD) => {
     const l = hvilke.map((k) => [k, formen(`folk:${k}`, n)] as const);
@@ -34,7 +36,7 @@ const formene = (n: Niva, hvilke: readonly Ledd[] = LEDD) => {
 /** Hele kroppen på ett nivå, og bak den det som kaster skyggen. */
 const kroppen = (n: Niva) => {
     const alle = formene(n),
-        skygger = formene(3, SKYGGE);
+        skygger = formene(3, n === 3 ? LITE_SKYGGE : SKYGGE);
     if (!alle || !skygger) return null;
     const g = new T.InstancedBufferGeometry(),
         biter: [T.BufferGeometry, number][] = [],

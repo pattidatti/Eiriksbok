@@ -115,7 +115,8 @@ export class Utrustning {
     }
     hjelm(f: Figur, hode: T.Matrix4, u: Utgave, egen: T.Color) {
         const n = hjelmen(f);
-        if (n) this.stas.legg(`hjelm${n}` as Stasdel, hode, u, egen);
+        // Hodet har alt en skygge. Langt unna er det nok.
+        if (n) this.stas.legg(`hjelm${n}` as Stasdel, hode, u, egen, u < 3);
     }
     /** Sekken. Er den full, buler den litt. */
     sekk(f: Figur, bryst: T.Matrix4, n: number, u: Utgave, blink: T.Color) {
@@ -133,7 +134,7 @@ export class Utrustning {
             1 + 0.03 * b,
             1 + 0.1 * b
         );
-        this.stas.legg(`sekk${n}` as Stasdel, A, u, blink);
+        this.stas.legg(`sekk${n}` as Stasdel, A, u, blink, u < 3);
     }
     /** Hvor langt bak sverdet og skjoldet må ligge for å gå klar av klær, sekk og kappe. */
     rygg(f: Figur, sekk: number, stasesekk: boolean, kappe: boolean) {
@@ -164,7 +165,7 @@ export class Utrustning {
             sted(A, B.copy(A), 0.05, 0.02, 0.09, 0, 0.42, 0, bland(0.7, 1, (k - 0.5) * 2));
         } else
             sted(A, bryst, 0.05, 0.25, -bak, 0.05, PI, n === 3 ? 0.16 : 0, bland(0.94, 0.7, k * 2));
-        this.stas.legg(`skjold${n}` as Stasdel, A, u, egen);
+        this.stas.legg(`skjold${n}` as Stasdel, A, u, egen, u < 3);
     }
     /** Øksa og hakka henger i beltet når du ikke bruker dem. */
     redskap(f: Figur, bryst: T.Matrix4, u: Utgave, blink: T.Color) {

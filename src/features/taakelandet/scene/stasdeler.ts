@@ -3,7 +3,7 @@
 
 import * as T from 'three';
 import { BLANK, GLOR, STJERNE, TYNT, type Bygg } from './bygg';
-import { figurdeler, trykt, type Figurdel, type Hatthaar } from './folkdeler';
+import { HAAR, figurdeler, trykt, type Figurdel, type Hatthaar } from './folkdeler';
 import { forenkle } from './forenkle';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
@@ -33,8 +33,8 @@ export type Folkedel = `folk:${Figurdel | Hatthaar}`;
 export type Stasdel = keyof typeof DELER | keyof typeof SPEILET | Folkedel;
 export const STASDELER = [...Object.keys(DELER), ...Object.keys(SPEILET)] as Stasdel[];
 /** 0 er den fine, 1 den grove. 2 er den enkle: bare form og farge, til dem langt unna og til skyggen.
- * 3 er den minste. */
-export type Utgave = 0 | 1 | 2 | 3;
+ * 3 er den minste. 1.5 ligger midt mellom den grove og den enkle, til alle i nærheten når det er mange. */
+export type Utgave = 0 | 1 | 1.5 | 2 | 3;
 
 const speile = (g: T.BufferGeometry) => {
     const ut = g.clone();
@@ -59,11 +59,15 @@ const speile = (g: T.BufferGeometry) => {
 /** Så få trekanter er nok til en ting på størrelse med et hode, 12 meter unna. Vingene er mye større. */
 const FLEST = 190,
     VINGE = 340,
-    /** Det samme på Enkel, når mange står sammen. */
-    MINST = 58,
-    MINSTVINGE = 104;
-/** Trekanter i håret og alt annet på folk: først til figurer rundt 100 piksler høye, så til dem under 60. */
-const HAARET = [120, 46],
+    /** Hvor mye av det de andre utgavene får. Utstyret er små deler, og de tåler minst. */
+    MYE = {
+        1.5: { stas: 2.6, utstyr: 3 },
+        2: { stas: 1, utstyr: 1 },
+        3: { stas: 0.305, utstyr: 0.36 },
+    };
+/** Trekanter i håret til figurer rundt 150, 100 og 60 piksler høye. Under en hatt er det bare kanten som synes. */
+const HAARET = { 1: 560, 1.5: 400, 2: 120, 3: 46 },
+    UNDER_HATT = { 1: 400, 1.5: 260, 2: 90, 3: 40 },
     FJERN = 78;
 /**
  * Bakkanten på en vinge henger ned som på et seil uten vind. Kameraet er bak deg når du flyr, og uten
@@ -126,25 +130,22 @@ export const stasform = (k: Stasdel, u: Utgave): T.BufferGeometry => {
     let g: T.BufferGeometry;
     if (k.startsWith('folk:')) {
         const under = k.endsWith('H'),
-            navn = k.slice(5, under ? -1 : undefined) as Figurdel;
-        if (u > 1)
-            g =
-                smaadel(navn, u === 3, stasform(k, 1)) ??
-                forenkle(stasform(k, 1), navn === 'fjern' ? FJERN : HAARET[u - 2]);
-        else {
-            const h = figurdeler(u === 1)[navn];
-            g = under ? trykt(h) : h.clone();
-        }
+            navn = k.slice(5, under ? -1 : undefined) as Figurdel,
+            hel = figurdeler(u > 0)[navn],
+            haar = (HAAR as readonly string[]).includes(navn);
+        g = (u >= 2 && smaadel(navn, u === 3, hel)) || (under ? trykt(hel) : hel.clone());
+        if (haar && u) g = forenkle(g, (under ? UNDER_HATT : HAARET)[u]);
+        if (navn === 'fjern' && u >= 2) g = forenkle(g, FJERN);
         g = duken(k, g);
     } else if (k in SPEILET) g = speile(stasform(SPEILET[k as keyof typeof SPEILET], u));
     else if (u > 1) {
-        const [ting, vinge] = u === 2 ? [FLEST, VINGE] : [MINST, MINSTVINGE],
+        const mye = MYE[u as keyof typeof MYE],
             faa = FAA[k];
         g = duken(
             k,
             forenkle(
                 stasform(k, 1),
-                VINGER.has(k) ? vinge : faa ? (u === 2 ? faa : Math.ceil(faa * 0.36)) : ting
+                Math.ceil((VINGER.has(k) ? VINGE : (faa ?? FLEST)) * (faa ? mye.utstyr : mye.stas))
             )
         );
     } else {

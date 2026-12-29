@@ -54,13 +54,14 @@ const MAKS = 120,
      * Blir den lavere, får den den minste. Du er selv rundt 170 høy på en Chromebook. */
     PIKSLER = [165, 104, 62],
     /** Og så mange får dem på en gang, uten deg selv. Da koster en hel klasse nesten like mye som noen få. */
-    MANGE = [4, 7, 18],
+    MANGE = [3, 6, 14],
     /** Det samme på Enkel. Der får ingen alle detaljene. */
-    LITEMANGE = [0, 2, 9],
+    LITEMANGE = [0, 4, 8],
     /** Litt slark, så ingen skifter fram og tilbake når de står akkurat på grensa. */
     SLARK = 1.07,
-    /** Rustningene har mange deler. Så stor må du være for å få dem helt fine. */
-    RUSTFIN = 260;
+    /** Rustningene har mange deler. Så stor må du være for å få dem helt fine, og for å få dem grove. */
+    RUSTFIN = 260,
+    RUSTGROV = 165;
 export type Utseende = {
     kjole: string;
     bukse: string;
@@ -149,6 +150,7 @@ export type Figur = {
         skjold: number;
         /** Hvor fint det figuren har på seg, ble tegnet sist. */
         niva: 0 | Niva;
+        rust: Utgave;
         /** Der følget er, veien det ser, og hvor langt det har kommet. */
         fx: number;
         fy: number;
@@ -275,6 +277,7 @@ export const nyFigur = (u: Utseende): Figur => ({
         ut: 0,
         skjold: 0,
         niva: 3,
+        rust: 3,
         fx: 1e6,
         fy: 0,
         fz: 0,
@@ -1313,7 +1316,7 @@ export class Folk {
     private sett(k: Figurdel | Hatthaar, m: T.Matrix4, c: T.Color) {
         if (this.iMengden && this.mengde!.har(k)) return this.mengde!.legg(k, m, c);
         // Under en hatt ser du bare kanten av håret, så der holder det alltid med den grove formen.
-        if (HAARET.has(k) && (this.iMengden || (this.rust === 1 && k.endsWith('H')))) {
+        if (HAARET.has(k) && (this.iMengden || (this.rust && k.endsWith('H')))) {
             const id = `folk:${k}` as const;
             if (this.stas.har(id, this.rust)) return this.stas.legg(id, m, this.rust, c, false);
         }
@@ -1360,7 +1363,7 @@ export class Folk {
         while (
             n < 3 &&
             (for_ <= n
-                ? hoy * SLARK < PIKSLER[n] || d > this.slipp[n]
+                ? hoy * SLARK < PIKSLER[n] || d >= this.slipp[n]
                 : hoy < PIKSLER[n] || d > this.lengst[n])
         )
             n++;
@@ -1375,7 +1378,14 @@ export class Folk {
         }
         f.m.niva = this.niva = n as 0 | Niva;
         this.naa = n ? 1 : 0;
-        this.rust = (n || selv || hoy > RUSTFIN ? n : 1) as Utgave;
+        const over = (grense: number, u: Utgave) =>
+            hoy * (f.m.rust <= u ? SLARK : 1) > grense ? u : null;
+        f.m.rust = this.rust =
+            n > 1 || selv
+                ? (n as Utgave)
+                : n
+                  ? (over(RUSTGROV, 1) ?? 1.5)
+                  : (over(RUSTFIN, 0) ?? 1);
     }
     /** Kroppen henger litt etter: den lener seg i svingen, bremser og bøyer knærne når den lander. */
     private husk(f: Figur, t: number) {
@@ -1467,7 +1477,7 @@ export class Folk {
         );
         const y0 = -midt - Z.senk,
             // Hattene og kappene er rikere enn resten av figuren, så de blir enkle litt før.
-            grov = this.niva,
+            grov = this.niva === 1 ? this.rust : this.niva,
             rust = this.rust,
             liv: Liv = { t, fart: f.fart, vei: f.fase, sving: m.hell, fro: f.id * 1.7 };
         // Vingen først, i samme retning som kroppen, men ikke med i svaiet.
@@ -1673,6 +1683,23 @@ export class Folk {
         if (utst && rust < 2) U.redskap(f, bryst, rust, egen);
         if (utst) U.sett(f, rot, grov, t);
         if (f.stas.folge && !f.alene) this.stas.folge(f, grov, t);
+    }
+    /** Bare klærne, uten noen inni: til bildet av dem i vinduet. */
+    plagg(kjole: string, trinn: number, m: T.Matrix4) {
+        const farge = new T.Color(kjole);
+        this.niva = this.rust = 0;
+        this.naa = 0;
+        this.iMengden = false;
+        if (!trinn) return this.sett('kropp', m, farge);
+        this.stas.legg(`brynje${trinn}` as Stasdel, m, 0, farge);
+        if (trinn < 2) return;
+        for (const s of [1, -1])
+            this.stas.legg(
+                `skulder${trinn}` as Stasdel,
+                A.makeRotationY(s > 0 ? 0 : Math.PI)
+                    .setPosition(s * 0.225, 0.575, 0)
+                    .premultiply(m)
+            );
     }
     /** Det du ser av stasen på lang avstand, i den grove utgaven. `lok` er der figuren står. */
     private fjernstas(f: Figur, t: number) {

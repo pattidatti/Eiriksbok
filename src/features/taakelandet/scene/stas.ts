@@ -314,7 +314,7 @@ export class Stas {
         if (this.n >= MAKS) return;
         // Er den rette ikke klar, viser vi den nærmeste vi har. Da mangler hatten aldri lenge.
         let g = this.hent(k, u);
-        for (const r of [1, 2, 0, 3] as const)
+        for (const r of [1, 1.5, 2, 0, 3] as const)
             if (g < 0 && r !== u) g = this.nr.get(formnavn(k, r)) ?? -1;
         if (g < 0) return;
         const i = this.n++;
