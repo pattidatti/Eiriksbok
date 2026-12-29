@@ -144,7 +144,8 @@ import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
 import { Navnelapper, navngi } from './scene/navnelapper';
-import { enSom } from './regler/byfolk';
+import { overSkiltet } from './scene/skilt';
+import { bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 
@@ -341,6 +342,16 @@ export class Spill {
         this.haugM = new Mange(this.scene, sekkmodell(), 40, stoff());
         this.lapper = new Navnelapper(overlegg, this.hoyder);
         this.folk.vist = (f) => this.lapper.figur(f);
+        // Navnene på stedene i byen. Når du står ved døra, holder det med den som jobber der.
+        for (const q of this.by.skilt)
+            this.lapper.fast({
+                id: `sted:${q.id}`,
+                navn: bysted(q.id)!.navn,
+                slag: 'sted',
+                langt: 58,
+                naer: 5,
+                ...overSkiltet(q),
+            });
         this.tall = new Tallene(overlegg);
         this.stoffer = this.uteStoffer = new Stoffer((x, z) => this.gress(x, z));
         this.fiender = new Fiender(this);
