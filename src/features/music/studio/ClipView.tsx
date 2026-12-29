@@ -35,7 +35,7 @@ export function ClipView({ clip, track, zoom, bpm, height }: ClipViewProps) {
         <div
             className={`relative h-full overflow-hidden rounded-md ${TRACK_COLORS[track.color]} ${clip.off ? 'opacity-40 grayscale' : ''}`}
         >
-            <div className="truncate px-2 pt-0.5 text-[max(13px,0.8125rem)] leading-4 font-bold text-blekk">
+            <div className="truncate px-2 pt-0.5 text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk">
                 {clip.name}
             </div>
             {clip.audio ? (

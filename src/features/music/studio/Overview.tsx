@@ -88,7 +88,7 @@ export function Overview(props: OverviewProps) {
     return (
         <div className="flex shrink-0 border-b border-linje bg-band">
             <span
-                className="flex shrink-0 items-center border-r border-linje px-3 text-[max(13px,0.8125rem)] font-bold text-dempet pointer-coarse:px-1.5"
+                className="flex shrink-0 items-center border-r border-linje px-3 text-[max(var(--minst,13px),0.8125rem)] font-bold text-dempet pointer-coarse:px-1.5"
                 style={{ width: head }}
             >
                 <button

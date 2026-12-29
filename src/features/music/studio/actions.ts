@@ -120,12 +120,12 @@ export const gridPlays = () =>
 
 let told = '';
 /** Avspillingsknappen skal alltid gi lyd. Sier fra i stedet for å spille stillhet. */
-function readyToPlay(project: Project): boolean {
+function readyToPlay(project: Project, launched: boolean): boolean {
     const { view, scene, metronome } = get();
     const filled = (row: number) => project.tracks.some((t) => t.slots[row]);
     const row = filled(scene) ? scene : project.scenes.findIndex((_, i) => filled(i));
-    // Det eleven ser på, er det som spilles.
-    if (liveTracks().size > 0 && (view === 'tid' || !gridPlays())) {
+    // Det eleven ser på, er det som spilles - bortsett fra når en rad nettopp er startet.
+    if (!launched && liveTracks().size > 0 && (view === 'tid' || !gridPlays())) {
         backToArrangement();
         redraw();
     }
@@ -150,9 +150,9 @@ function readyToPlay(project: Project): boolean {
     return false;
 }
 
-export async function play(): Promise<void> {
+export async function play(launched = false): Promise<void> {
     const { mode: before, project: song } = get();
-    if (before !== 'stopp' || !song || !readyToPlay(song)) return;
+    if (before !== 'stopp' || !song || !readyToPlay(song, launched)) return;
     set({ mode: 'spiller', follow: true });
     await wake();
     if (get().mode !== 'spiller') return;
@@ -351,7 +351,7 @@ export function launchClip(trackId: string, scene: number): void {
     set({ trackId, scene, clipId: clip?.id ?? null });
     if (get().mode === 'opptak' && get().view === 'tid') return;
     launch(trackId, clip?.id ?? null);
-    if (clip && get().mode === 'stopp') void play();
+    if (clip && get().mode === 'stopp') void play(true);
     redraw();
 }
 
@@ -362,7 +362,7 @@ export function launchScene(scene: number): void {
     project.tracks.forEach((track) => launch(track.id, track.slots[scene]?.id ?? null, at));
     rowStarted(scene, at);
     set({ scene });
-    if (mode === 'stopp' && project.tracks.some((t) => t.slots[scene])) void play();
+    if (mode === 'stopp' && project.tracks.some((t) => t.slots[scene])) void play(true);
     redraw();
 }
 

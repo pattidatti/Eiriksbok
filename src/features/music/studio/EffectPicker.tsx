@@ -160,7 +160,7 @@ export function EffectPicker({ project, at }: { project: Project; at: PickerStat
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
                     {groups.map((group) => (
                         <section key={group.name}>
-                            <h3 className="px-3 pt-2.5 pb-1 text-[max(13px,0.8125rem)] font-bold text-dempet">
+                            <h3 className="px-3 pt-2.5 pb-1 text-[max(var(--minst,13px),0.8125rem)] font-bold text-dempet">
                                 {group.name}
                             </h3>
                             {group.list.map((choice) => {
@@ -182,7 +182,7 @@ export function EffectPicker({ project, at }: { project: Project; at: PickerStat
                                         <span className="block text-under font-bold text-blekk">
                                             {choice.name}
                                         </span>
-                                        <span className="block text-[max(13px,0.8125rem)] leading-snug text-dempet">
+                                        <span className="block text-[max(var(--minst,13px),0.8125rem)] leading-snug text-dempet">
                                             {choice.text}
                                         </span>
                                     </button>
@@ -197,7 +197,7 @@ export function EffectPicker({ project, at }: { project: Project; at: PickerStat
                     )}
                 </div>
                 {!compact && (
-                    <p className="shrink-0 border-t border-linje px-3 py-1.5 text-[max(13px,0.8125rem)] text-dempet">
+                    <p className="shrink-0 border-t border-linje px-3 py-1.5 text-[max(var(--minst,13px),0.8125rem)] text-dempet">
                         {owner === MASTER || !playing
                             ? 'Piltaster og Enter velger.'
                             : 'Hold pekeren på en effekt for å høre den i låta.'}

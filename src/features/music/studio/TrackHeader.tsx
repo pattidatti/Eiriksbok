@@ -57,7 +57,7 @@ export function TrackHeader({ track, selected, low }: TrackHeaderProps) {
                         onChange={(e) =>
                             set((s) => ({ curveOf: { ...s.curveOf, [track.id]: e.target.value } }))
                         }
-                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[max(13px,0.8125rem)] font-bold text-blekk"
+                        className="focus-ring h-6 min-w-0 flex-1 rounded-md pointer-coarse:h-9 border border-linje bg-side text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk"
                     >
                         {curveChoices(track).map(({ id, name }) => (
                             <option key={id} value={id}>

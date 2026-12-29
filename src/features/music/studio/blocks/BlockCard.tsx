@@ -64,7 +64,7 @@ export const BlockCard = memo(function BlockCard({
             className={`pressable focus-ring flex min-w-0 flex-col gap-1 rounded-lg p-1.5 text-left text-blekk transition-shadow ${TRACK_COLORS[color]} ${on ? 'ring-3 ring-aksent' : 'hover:ring-2 hover:ring-blekk/40'}`}
         >
             <span className="flex w-full items-center gap-1.5">
-                <span className="min-w-0 flex-1 truncate text-[max(13px,0.8125rem)] font-bold">
+                <span className="min-w-0 flex-1 truncate text-[max(var(--minst,13px),0.8125rem)] font-bold">
                     {block.name}
                 </span>
                 {live ? (
@@ -84,7 +84,7 @@ export const BlockCard = memo(function BlockCard({
             <svg
                 viewBox={`0 0 ${WIDE} ${HIGH}`}
                 preserveAspectRatio="none"
-                className="h-9 w-full rounded bg-side/55"
+                className="h-9 w-full rounded bg-white/55"
                 aria-hidden
             >
                 <path d={path} className="fill-blekk" />
