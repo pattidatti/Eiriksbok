@@ -604,6 +604,9 @@ export const mine = (s: Spiller) =>
         const p = provaHos(s, m);
         return p && !venterPaa(s, p) ? [p] : [];
     });
+/** Skal du levere dette til en mester, blir det aldri liggende igjen på bakken. */
+export const trengs = (s: Spiller, t: Tingen) =>
+    mine(s).some((p) => p.krav.some((k) => k.lever === t));
 /** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den hos den siste du snakket med. */
 export const folger = (s: Spiller): Prove | null => {
     const l = mine(s),

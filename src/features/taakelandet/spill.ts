@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Baatturen } from './hendelser/baatturen';
 import { Dagen } from './dagen';
+import { Mestrene } from './mestrene';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
 import { Lysene } from './lysene';
@@ -56,6 +57,7 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, hentingAv, type Ting } from './regler/natur';
+import { godkjennGamle, laeresAv, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import {
     fornyMaal,
@@ -206,6 +208,7 @@ export class Spill {
     readonly apning: Apning;
     readonly baatturen: Baatturen;
     readonly dagen: Dagen;
+    readonly mestrene: Mestrene;
     readonly gardene: Gardene;
     readonly lysene: Lysene;
     readonly feiring = new Feiring(this);
@@ -340,6 +343,7 @@ export class Spill {
         this.fiender = new Fiender(this);
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
+        godkjennGamle(sp);
         this.gardene = new Gardene(this);
         this.lysene = new Lysene(this);
         this.gamleSekker();
@@ -357,6 +361,7 @@ export class Spill {
         this.villmark = new Villmark(this);
         this.morgen = new Morgen(this, this.by.piper);
         this.dagen = new Dagen(this);
+        this.mestrene = new Mestrene(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
@@ -1041,7 +1046,10 @@ export class Spill {
         }
         if (rest) {
             // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
-            const viktig = TING[t].slag !== 'vare' || this.samfunn.mine.some((q) => q.o.ting === t),
+            const viktig =
+                    TING[t].slag !== 'vare' ||
+                    this.samfunn.mine.some((q) => q.o.ting === t) ||
+                    trengs(this.sp, t),
                 igjen = viktig ? legg(this.sp.bank, t, rest) : rest;
             if (igjen) this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: igjen }]);
             this.fullSekk(igjen ? 'Resten ligger på bakken.' : 'Resten ligger i banken din.');
@@ -1547,6 +1555,7 @@ export class Spill {
             if (k.t === 'dod' || a < 0 || a > l * 0.92 || b > 1.4) continue;
             const s = this.fiender.slaa(k, t.slag === 'ung' ? 14 : 34, t.x, t.z, 2, hendt);
             this.tall.vis(String(s), k.x, this.gulv(k.x, k.z) + 1.8, k.z, 'stort', 1.4);
+            gjor(this.sp, 'felt:dyr');
         }
         this.fiender.hendt(hendt);
     };
@@ -1727,6 +1736,7 @@ export class Spill {
                 continue;
             this.tingliv.set(t.id, 0.01);
             this.hakk(t);
+            gjor(this.sp, 'sprengt');
         }
     }
     /** Malm i nærheten blinker til for den som har øye for det. */
@@ -2113,7 +2123,7 @@ export class Spill {
     lagTing(op: Oppskrift) {
         const s = this.sp,
             bank = this.bankVed;
-        if (niva(s, op.ferdighet) < op.niva) return false;
+        if (niva(s, op.ferdighet) < op.niva || laeresAv(s, op)) return false;
         if (!harTil(s.sekk, op, bank)) return false;
         if ('utstyr' in op.ut) {
             if (s.utstyr[op.ut.utstyr] >= op.ut.trinn) return false;
@@ -2477,6 +2487,7 @@ export class Spill {
         this.munner.steg(dt);
         this.villmark.steg(dt);
         this.dagen.steg(dt);
+        this.mestrene.steg(dt);
         this.gardene.steg(dt);
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
@@ -2864,7 +2875,9 @@ export class Spill {
                     ovn: 'Bruk ovnen',
                     smie: 'Bruk smia',
                     gryte: 'Bruk gryta',
-                }[s.benk];
+                }[s.benk],
+                merke = !t && this.mestrene.iByen && this.mestrene.vedBenken(s.benk);
+            if (merke) return { tekst: merke, gjor: () => this.vindu(s.benk) };
             if (faar === 'nei')
                 return {
                     tekst: `${tekst} (stengt for deg)`,
@@ -2896,9 +2909,13 @@ export class Spill {
             speil: ['Prøv klær', 'speil'],
             kiste: ['Åpne kista di', 'bank'],
             vertshus: ['Gå inn på vertshuset', 'vertshus'],
+            vakt: ['Snakk med Sigrun', 'mester'],
         };
         const [tekst, v] = T_[s.slag];
-        return { tekst, gjor: () => this.vindu(v) };
+        return {
+            tekst: (s.slag === 'marked' && this.mestrene.vedBenken('marked')) || tekst,
+            gjor: () => this.vindu(v),
+        };
     }
     private taHaug(h: Haug) {
         let tok = 0;

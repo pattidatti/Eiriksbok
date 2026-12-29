@@ -14,6 +14,7 @@ export type Vindu =
     | 'smie'
     | 'gryte'
     | 'marked'
+    | 'mester'
     | 'bank'
     | 'tavle'
     | 'kart'

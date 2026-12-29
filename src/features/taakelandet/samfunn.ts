@@ -335,6 +335,7 @@ export class Samfunn {
         this.leir = null;
         if (!this.felles) taTilbake(this.w, i, 'Du');
         gjor(s.sp, 'tattsted');
+        gjor(s.sp, 'befridd');
         s.tavle.sett({ sjef: null });
         s.gardene.feir(
             { x: p.x, z: p.z, navn: p.navn },
@@ -853,6 +854,7 @@ export class Samfunn {
                     for (let k = 0; k < (kan(s.sp, 'rikavling') ? 12 : 6); k++)
                         s.slippTing('urt', 1, b.x, gulv(b.x, b.z) + 0.5, b.z);
                     s.gaXp('dyrke', 30);
+                    gjor(s.sp, 'host');
                     lyd('plukk');
                 },
             };
