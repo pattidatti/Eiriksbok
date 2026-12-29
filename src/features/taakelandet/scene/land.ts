@@ -327,7 +327,7 @@ const vannstoff = (elv: boolean) => {
 };
 
 /* ---------- bakken ---------- */
-/** Den samme bakken for svake maskiner: to oppslag i støyen, og to til bare der det er berg. */
+/** Den samme bakken for svake maskiner: to oppslag i støyen, ett til helt nær, og to der det er berg. */
 const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float gloM = 0.;
 `,
@@ -343,6 +343,11 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
  vec2 bk = mix(vec2(.024, .011), vec2(.0037, .0016), borte), b1x = sx * bk, b1y = sy * bk, b2x = vec2(sx.x, px3.y) * lk, b2y = vec2(sy.x, py3.y) * lk;
  vec2 dFdxK = px3.xz * .0072, dFdyK = py3.xz * .0072;
  vec3 f = vColor.rgb * (.86 + .3 * mid.r * midt + .15 * (1. - midt) + (grov.a - .5) * .3 + (mid.g - .5) * .16 * midt);
+ // Bare rett foran føttene: tuer og tråkk, så marka ikke er helt glatt.
+ if (langt < 60.) {
+  vec4 fin = textureGrad(stoyT, vVerden.xz * .23, px3.xz * .23, py3.xz * .23);
+  f *= 1. + ((fin.g - .5) * .36 + (fin.r - .5) * .2) * (1. - langt / 60.);
+ }
  f = mix(f, f * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
  // Skogen langt borte: kroner som er lyse mot sola og mørke imellom.
  if (vColor.a > .03 && langt > 160.) {
