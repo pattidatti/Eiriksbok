@@ -113,6 +113,7 @@ const GRUTE = 12;
 const SMAA = [
     'bregne',
     'taakebregne',
+    'ranke',
     'siv',
     'lyng',
     'kveke',
@@ -634,6 +635,9 @@ export class Natur {
                 ar = rutetall(k, j, i + 5) * 6.283,
                 eng = stoy(x / 21, z / 21),
                 y = bakke(x, z);
+            // Ranker henger utfor stupene.
+            if (k > 45 && k < 150 && br > 1.15 && h > 2 && w[3] + w[4] < 0.5 && eng > -0.4)
+                lite('ranke', x, y + 0.2, z, 0.8 + tilf * 0.7, Math.atan2(-gx, -gz));
             // Småvekster: hver landsdel har sine egne.
             if (k < 46 && br < 0.85) {
                 const st = 0.75 + tilf * 0.6;

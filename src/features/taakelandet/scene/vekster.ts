@@ -1004,6 +1004,38 @@ export const kveke = () =>
         tint: 0,
         fro: 65,
     });
+/** Klatreplante som henger utfor et stup: tre skudd med blader ut til sidene. */
+export const ranke = () => {
+    fro(73);
+    const p: number[] = [],
+        n: number[] = [],
+        c: number[] = [],
+        t: number[] = [];
+    for (let i = 0; i < 3; i++) {
+        const x0 = (i - 1) * 0.5 + tilf() * 0.2,
+            lang = 1.7 + tilf() * 1.7;
+        for (let k = 0; k < 6; k++) {
+            const q = k / 6,
+                y = 0.4 - q * lang,
+                x = x0 + Math.sin(q * 4 + i * 2) * 0.13,
+                s = 0.24 * (1 - q * 0.55),
+                v = (k % 2 ? 1 : -1) * (0.6 + tilf() * 0.5),
+                z = 0.24 + tilf() * 0.12,
+                a: P3 = [x, y + 0.05, z - 0.08],
+                b: P3 = [x + v * s, y + s * 0.35, z + 0.06],
+                d: P3 = [x + v * s * 1.5, y - s * 0.9, z + 0.1],
+                e: P3 = [x + v * s * 0.2, y - s * 0.95, z];
+            F.set('#2f6b34').lerp(F2.set('#8cc152'), tilf() * 0.8 + 0.2 * (1 - q));
+            for (const u of [a, b, d, a, d, e]) {
+                p.push(...u);
+                n.push(v * 0.25, 0.6, 0.75);
+                c.push(F.r, F.g, F.b);
+                t.push(0);
+            }
+        }
+    }
+    return flateGeo(p, n, c, t);
+};
 /** Blomst med kronblader. Fargen kommer fra enga den står i. */
 export const blomst = () => {
     fro(16);
