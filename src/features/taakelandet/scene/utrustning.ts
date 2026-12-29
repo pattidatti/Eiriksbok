@@ -141,9 +141,13 @@ export class Utrustning {
     vaapen(f: Figur, bryst: T.Matrix4, bak: number, u: Utgave, blink: T.Color) {
         const n = f.utstyr!.vaapen;
         // Den tunge enden av klubba skal opp, og klinga på sverdet skal ned.
-        if (n === 1) sted(A, bryst, 0.22, 0.12, -bak - 0.06, -PI / 2 + 0.05, 0, 0.62);
-        else sted(A, bryst, -0.25, 0.75, -bak - 0.035, PI / 2 - 0.05, 0, 0.62);
-        A.multiply(B.makeRotationZ(PI / 2));
+        if (n === 1) A.makeTranslation(0.16, 0.1, -bak - 0.07);
+        else A.makeTranslation(-0.27, 0.78, -bak - 0.03);
+        A.premultiply(bryst)
+            .multiply(B.makeRotationZ(n === 1 ? 0.5 : 0.52))
+            .multiply(B.makeRotationX(n === 1 ? -PI / 2 : PI / 2))
+            // Flatsida mot ryggen.
+            .multiply(B.makeRotationZ(PI / 2));
         this.stas.legg(`vaapen${n}` as Stasdel, A, u, blink);
     }
     /** Skjoldet: på ryggen når du går, og på armen når du slåss. `arm` er underarmen. */

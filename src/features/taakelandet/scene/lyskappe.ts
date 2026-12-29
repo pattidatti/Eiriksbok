@@ -47,7 +47,10 @@ export class Lyskappe {
             transparent: true,
             depthWrite: false,
             side: T.DoubleSide,
-            blending: T.AdditiveBlending,
+            // Lyset legges til, men demper det bak så vidt. Ellers ble det grønt over gress.
+            blending: T.CustomBlending,
+            blendSrc: T.OneFactor,
+            blendDst: T.OneMinusSrcAlphaFactor,
             fog: false,
         });
         mat.forceSinglePass = true;
@@ -61,8 +64,8 @@ export class Lyskappe {
  // Smalt og festet på skulderen, bredere nedover, og løftet bakover av farten.
  float bolgeK = sin(tidK * 2.6 - vK * 6.5 + liv.x + sideK) * .055 + sin(tidK * 4.7 - vK * 11. + liv.x * 2.) * .02;
  float lK = 1.02 + .1 * sin(tidK * 1.1 + liv.x + sideK), vinkK = (.2 + liv.y * .85) * (.35 + .65 * vK);
- float bredK = mix(.045, .17, pow(vK, .7)) * (1. - .55 * smoothstep(.72, 1., vK));
- vec3 transformed = vec3(sideK * (.25 + .1 * vK + (uK - .5) * bredK * 2. + bolgeK * .55),
+ float bredK = mix(.06, .21, pow(vK, .7)) * (1. - .55 * smoothstep(.72, 1., vK));
+ vec3 transformed = vec3(sideK * (.225 + .1 * vK + (uK - .5) * bredK * 2. + bolgeK * .55),
   .63 - lK * vK * cos(vinkK) + .035 * sin(uK * 3.14),
   -.13 - lK * vK * sin(vinkK) - .05 * vK - abs(uK - .5) * .1 * vK + bolgeK * (.4 + vK));`
                 );
@@ -80,7 +83,7 @@ export class Lyskappe {
  float stjK = step(.8, tilK) * smoothstep(.34, .0, length(fract(ruteK) - .5)) * (.5 + .5 * sin(tidK * 3. + tilK * 60.));
  vec3 farK = mix(vec3(.5, .86, 1.), vec3(.5, .52, 1.), nedK);
  outgoingLight = (farK * aK * .85 + vec3(1., .96, .8) * stjK * (1. - nedK)) * ${kvalitet.niva > 1 ? '1.25' : '1.'};
- diffuseColor.a = 1.;
+ diffuseColor.a = clamp(aK * .8, 0., .7);
 #include <opaque_fragment>`
                 );
         };

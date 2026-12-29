@@ -1100,7 +1100,10 @@ const trykt = (g: T.BufferGeometry) => {
             l = Math.hypot(x, y, z),
             // Bak sitter hatten lenger ned enn foran.
             m = l > 0.288 && y > 0.05 + z * 0.22 ? 0.288 / l : 1;
-        p.setXYZ(i, x * m, 0.29 + y * m, z * m - 0.01);
+        // En hestehale er bundet lavt i nakken når noe sitter på hodet.
+        if (l > 0.31 && z < -0.2 && Math.abs(x) < 0.13)
+            p.setXYZ(i, x * 0.85, 0.02 + (y - 0.2) * 0.62, z * 0.8 + 0.04);
+        else p.setXYZ(i, x * m, 0.29 + y * m, z * m - 0.01);
     }
     return ut;
 };

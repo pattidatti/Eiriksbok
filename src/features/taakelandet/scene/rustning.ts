@@ -684,8 +684,8 @@ const ringer = (b: Bygg, profil: P2[], n: number, s: V3 = OVAL) => {
         () => {
             const q = Math.floor(i++ / 2);
             return (Math.floor(q / (profil.length - 1)) + (q % (profil.length - 1))) % 2
-                ? '%#8c96ab'
-                : '%#677188';
+                ? '%#8791a6'
+                : '%#737d93';
         },
         0,
         0,
@@ -1501,7 +1501,7 @@ const hjelm5 = () => {
         for (const s of [-1, 1])
             fjaer(
                 b,
-                [sin(a) * 0.318, 0.425, cos(a) * 0.318 - 0.014],
+                [sin(a) * (0.32 + s * 0.005), 0.425, cos(a) * (0.32 + s * 0.005) - 0.014],
                 [sin(a) * 0.28, 1, cos(a) * 0.12],
                 [sin(a) * s, 0, cos(a) * s],
                 l,

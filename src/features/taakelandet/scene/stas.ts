@@ -56,7 +56,9 @@ export const stasstoff = () => {
  if (vDuk > 1.5) {
   vec3 innM = normalize(vViewPosition), speilM = reflect(-innM, normal);
   float oppM = dot(speilM, viewMatrix[1].xyz), solM = dot(reflectedLight.directDiffuse, vec3(.35)) / (dot(diffuseColor.rgb, vec3(.35)) + .02);
-  outgoingLight *= .66 + .72 * smoothstep(-.05, .62, oppM) - .3 * smoothstep(.26, 0., abs(oppM + .1));
+  float skyM = .66 + .72 * smoothstep(-.05, .62, oppM) - .3 * smoothstep(.26, 0., abs(oppM + .1));
+  // Skyggene i stjernemetallet er blå som en nattehimmel, aldri grå.
+  outgoingLight *= vDuk > 2.5 ? mix(vec3(.62, .8, 1.12), vec3(1.1), smoothstep(.3, 1.2, skyM)) : vec3(skyM);
   outgoingLight += mix(vec3(1.), diffuseColor.rgb * 1.4, .6) * directionalLights[0].color * smoothstep(0., .12, solM)
    * pow(max(0., dot(speilM, directionalLights[0].direction)), 20.) * .34;
   if (vDuk > 2.5) {
