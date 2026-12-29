@@ -70,6 +70,8 @@ export type Hule = {
 export const ANTALLROM = 12;
 /** Rommet foran Haugkallen. Ingen bor her: bare et bål, en gryte og porten inn til ham. */
 export const PORTEN = 11;
+/** Rommet med to troll på én gang. Kista de vokter, er den beste før porten. */
+export const TROLLROM = 9;
 /** Rommene i Dalgrotta med bål og stige. Du våkner ved det siste av dem du har kommet til. */
 export const HVILEROM = [1, 6, PORTEN];
 export const hvilerom = (rom: number) => HVILEROM.filter((n) => n <= rom).at(-1) ?? 1;
@@ -100,6 +102,20 @@ const ROMKISTE: [Tingen, number][][] = [
         ['tau', 2],
     ],
 ];
+
+/** Kista et troll har passet på. Den skal alltid være verdt slagene. */
+const trollkiste = (n: number): [Tingen, number][] =>
+    n > 1
+        ? [
+              ['gullskaal', 2],
+              ['suppe', 2],
+              ['is', 2],
+          ]
+        : [
+              ['gullskaal', 1],
+              ['suppe', 1],
+              ['ild', 2],
+          ];
 
 export const lagHule = (fro: number): Hule => {
     const sted = smaahule(fro),
@@ -390,9 +406,11 @@ export const lagHule = (fro: number): Hule => {
                     innhold: [['kobbermalm', 2]],
                 });
         }
-        const fast = sted?.fast?.[q.i];
-        if (q.slag === 'rom' && (fast || (n > 2 && r() < 0.35 + dypt * 0.3))) {
-            const p = plass(q, 0.5, 0.8, 0.9);
+        const fast = sted?.fast?.[q.i],
+            hvem = (sted ? sted.hvem[q.i - 1] : HVEM[q.i]) ?? [],
+            troll = hvem.find(([d]) => d === 'troll')?.[1] ?? 0;
+        if (q.slag === 'rom' && (fast || troll || (n > 2 && r() < 0.35 + dypt * 0.3))) {
+            const p = plass(q, 0.5, 0.8, 0.9) ?? (troll ? plass(q, 0.2, 0.9, 0.7) : null);
             if (p)
                 h.skatter.push({
                     id: `k${q.i}`,
@@ -401,8 +419,11 @@ export const lagHule = (fro: number): Hule => {
                     z: p[1],
                     r: Math.atan2(q.x - p[0], q.z - p[1]),
                     rom: q.i,
-                    kobber: Math.round(25 + n + r() * 4),
-                    innhold: fast ?? ROMKISTE[Math.floor(r() * ROMKISTE.length)],
+                    kobber: Math.round((troll ? 30 + troll * 16 : 25) + n + r() * 4),
+                    innhold:
+                        fast ??
+                        (troll ? trollkiste(troll) : null) ??
+                        ROMKISTE[Math.floor(r() * ROMKISTE.length)],
                 });
         }
         if (n === 4 || n === 8 || n === 9)

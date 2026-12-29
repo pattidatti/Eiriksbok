@@ -294,5 +294,8 @@ export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag
 export const smaahule = (fro: number): Smaahule | null =>
     fro >= 20000 ? (HULER[Math.floor((fro - 20000) / 1000)] ?? null) : null;
 
+/** Alle hjertesteinene: én i hver hemmelig hule, én hos trollet ute og én hos de to i Dalgrotta. */
+export const HJERTESTEINER = HULER.length + 2;
+
 /** Den første hula: kort, og med et ordentlig troll til slutt. Målet dagen etter den første natta går hit. */
 export const TROLLHULA = HULER.find((h) => h.id === 'snork') ?? HULER[0];

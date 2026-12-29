@@ -308,7 +308,9 @@ const kramkaren: Scene['lag'] = (r) => {
     r.legg('lanterne', r.x + Math.cos(a) * 1.2, r.z - Math.sin(a) * 1.2, { s: 1.5 });
     r.legg('sekk', r.x - Math.cos(a) * 1.3, r.z + Math.sin(a) * 1.3, { r: 1.2, s: 1.2 });
     r.tenn(...r.ved(1.6, 2.6), 0.75);
-    let trukket = 0,
+    // Én lapp om dagen, og den koster ingenting. Ingen skal kunne spille bort pengene sine.
+    const iDag = () => s.sp.gjort.lapp === (s.sp.gjort.dager ?? 0) + 1;
+    let trukket = false,
         hilst = false,
         sang = 1;
     return {
@@ -320,30 +322,30 @@ const kramkaren: Scene['lag'] = (r) => {
             }
             if (!hilst && r.naer() < 8) {
                 hilst = true;
-                r.si(f, 'Trekk en lapp! Den første er gratis.', 3.6, 1.9);
+                r.si(
+                    f,
+                    iDag()
+                        ? 'Du har trukket i dag. Kom igjen i morgen!'
+                        : 'Trekk en lapp! Én til hver, hver dag. Helt gratis!',
+                    3.6,
+                    1.9
+                );
             }
-            return trukket >= 4 && r.naer() > 30;
+            return trukket && r.naer() > 30;
         },
         bruk: () => {
-            if (r.naer() > 3.6 || trukket >= 4) return null;
-            const pris = trukket ? 2 + trukket * 2 : 0;
+            if (r.naer() > 3.6 || iDag()) return null;
             return {
-                tekst: pris ? `Trekk en lapp til (${pris} kobber)` : 'Trekk en lapp',
+                tekst: 'Trekk en lapp',
                 gjor: () => {
-                    if (s.sp.penger < pris) {
-                        lyd('nei');
-                        r.si(f, 'Kom igjen når du har mynter.', 2.4, 1.9);
-                        return;
-                    }
-                    s.sp.penger -= pris;
-                    trukket++;
+                    s.sp.gjort.lapp = (s.sp.gjort.dager ?? 0) + 1;
+                    trukket = true;
                     let q = R();
                     const [, tekst, ting, kobber] =
                         PREMIER.find(([v]) => (q -= v) < 0) ?? PREMIER[1];
                     r.si(f, tekst, 3.4, 1.9);
                     r.gi(f.x + Math.sin(a), f.z + Math.cos(a), { ting, kobber });
-                    if (trukket === 4)
-                        setTimeout(() => r.si(f, 'Nå må jeg ha noe igjen å selge!', 3, 1.9), 2600);
+                    setTimeout(() => r.si(f, 'Kom igjen i morgen, så får du en ny!', 3, 1.9), 3800);
                 },
             };
         },

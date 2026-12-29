@@ -129,6 +129,8 @@ export class Tavle {
     private nr = 0;
     /** Er det farlig akkurat nå? Da holdes alt stort unna. Spillet setter denne. */
     travelt = () => !!this.s.sjef;
+    /** Løfter eleven noe opp av ei kiste akkurat nå? */
+    stund = () => false;
     /** Det du fikk mens du sloss mot en kjempe. Det vises etterpå, så ingenting ligger over kjempa. */
     private spart = {
         ting: new Map<Tingen, { tekst: string; slag: Melding['slag']; n: number }>(),
@@ -274,7 +276,7 @@ export class Tavle {
         const q = this.stort[0];
         if (!q || this.s.sted || this.s.niva) return;
         // En skatt du nettopp har fått, skal ingen beskjed ligge oppå.
-        if (this.s.skatt || ('niva' in q && this.travelt())) {
+        if (this.s.skatt || this.stund() || ('niva' in q && this.travelt())) {
             if (this.venterStort) return;
             this.venterStort = true;
             setTimeout(() => {

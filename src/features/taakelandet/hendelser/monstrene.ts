@@ -75,7 +75,7 @@ const tyvene: Scene['lag'] = (r) => {
             });
         },
         bruk: () =>
-            !tatt && r.naer() < 2.4
+            !tatt && r.naer() < 3.2
                 ? {
                       tekst: r.levende.length ? 'Snapp kista' : 'Åpne kista',
                       gjor: () => r.velg('kiste'),
@@ -137,17 +137,21 @@ const sporene: Scene['lag'] = (r) => {
             if (tatt) return;
             tatt = true;
             kiste.vis = 0;
+            s.vendMot({ x: kx, z: kz });
+            // Et troll samler på det som skinner. Den som tør å ta det, skal merke det.
             r.gi(kx, kz, {
-                kobber: 24,
+                kobber: 60,
                 ting: [
-                    [velg<Tingen>(['barre', 'olje', 'suppe']), 1],
-                    ['ild', 1],
+                    ['gullskaal', 1],
+                    ['suppe', 2],
+                    [velg<Tingen>(['ild', 'olje', 'is']), 3],
                 ],
-                xp: ['klatre', 16],
+                xp: ['klatre', 24],
             });
+            s.hjertestein('skogtroll');
         },
         bruk: () =>
-            !tatt && r.naer(kx, kz) < 2.2
+            !tatt && r.naer(kx, kz) < 3.4
                 ? {
                       tekst: vaaken ? 'Åpne kista' : 'Åpne kista stille',
                       gjor: () => r.velg('kiste'),
@@ -340,7 +344,7 @@ const krigen: Scene['lag'] = (r) => {
             });
         },
         bruk: () =>
-            !tatt && r.naer() < 2.2
+            !tatt && r.naer() < 3.2
                 ? { tekst: 'Ta det de slåss om', gjor: () => r.velg('sekk') }
                 : null,
     };

@@ -1,7 +1,18 @@
 // De små hulene: alle skal kunne gås gjennom, og ligge der en elev kan komme til dem.
 
 import { describe, expect, it } from 'vitest';
-import { ANTALLROM, PORTEN, beboere, hvilerom, inne, lagHule, nedgang, seerI } from './hule';
+import {
+    ANTALLROM,
+    PORTEN,
+    TROLLROM,
+    beboere,
+    hvilerom,
+    inne,
+    lagHule,
+    nedgang,
+    seerI,
+} from './hule';
+import { TING } from './ting';
 import { HULER, huletall, smaahule } from './huler';
 import { bakke, vannflate } from './kart';
 import { ARTER, saarbar, skad, stegKryp, type Kryp, type Treff } from './kryp';
@@ -140,6 +151,22 @@ describe('porten til Haugkallen', () => {
         expect(nedgang({ rom: 12 })).toBe(PORTEN);
         expect(nedgang({ rom: 12, 'kjempe:dal': 1 })).toBe(6);
         expect(hvilerom(12)).toBe(PORTEN);
+    });
+});
+
+describe('kistene til trollene', () => {
+    it('står i hvert rom med troll, og er verdt slagene', () => {
+        for (let i = 0; i < 60; i++) {
+            const h = lagHule((20816 + i) % 9973),
+                verdi = (id: string) => {
+                    const k = h.skatter.find((q) => q.id === id);
+                    expect(k, `${id} dag ${i}`).toBeTruthy();
+                    return k!.kobber + k!.innhold.reduce((a, [t, n]) => a + TING[t].pris * n, 0);
+                };
+            // En vanlig kiste er verdt 40 til 60 kobber.
+            expect(verdi('k5')).toBeGreaterThan(85);
+            expect(verdi(`k${TROLLROM}`)).toBeGreaterThan(140);
+        }
     });
 });
 

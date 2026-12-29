@@ -6,7 +6,7 @@ import { Ferdbilde } from './drakt/ferdbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { LITT, belonninger } from './regler/evner';
-import { HULER } from './regler/huler';
+import { HJERTESTEINER, HULER } from './regler/huler';
 import { niva } from './regler/spiller';
 import {
     BENKNAVN,
@@ -402,7 +402,7 @@ const Vertshus = ({ s }: Felles) => (
 const Rykter = ({ s }: { s: Spill }) => {
     const g = s.sp.gjort,
         igjen = HULER.filter((h) => !g[`hule:${h.id}`]),
-        tomme = HULER.filter((h) => g[`hjerte:${h.id}`]).length;
+        steiner = Object.keys(g).filter((k) => k.startsWith('hjerte:')).length;
     return (
         <>
             <h3>Det folk hvisker om</h3>
@@ -413,8 +413,8 @@ const Rykter = ({ s }: { s: Spill }) => {
                 {!igjen.length && <li>Du har funnet alle de hemmelige hulene i landet.</li>}
             </ul>
             <p className="liten">
-                Innerst i hver hemmelig hule ligger det en hjertestein. Den gjør at du tåler mer. Du
-                har {tomme} av {HULER.length}.
+                Innerst i hver hemmelig hule ligger det en hjertestein. Den gjør at du tåler mer.
+                Store troll gjemmer dem også. Du har {steiner} av {HJERTESTEINER}.
             </p>
         </>
     );

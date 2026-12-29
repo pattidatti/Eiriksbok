@@ -5,8 +5,6 @@ import { PORTEN, inne, romVed, type Hule } from './regler/hule';
 import { antall, legg, plassTil } from './regler/ting';
 import type { Spill } from './spill';
 
-/** Så nær må du være for at bålet blåser opp. Fra da av våkner du der. */
-const VED_BAALET = 3.6;
 /** Så mange boller suppe får du med deg fra gryta foran Haugkallen. Hver gang du kommer tilbake. */
 export const SUPPE = 2;
 
@@ -66,11 +64,14 @@ export class Hulene {
         const { s, h } = this,
             j = s.jeg;
         if (!h) return;
+        // Det er nok å komme inn i rommet. Bålet blåser opp, og fra da av våkner du der.
+        const her = romVed(h, j.x, j.z);
         for (const p of h.pynt) {
-            if (p.slag !== 'baal' || Math.hypot(p.x - j.x, p.z - j.z) > VED_BAALET) continue;
+            if (p.slag !== 'baal' || p.rom !== her.i) continue;
+            if (Math.hypot(her.x - j.x, her.z - j.z) > her.r) continue;
             if (this.baal?.fro === h.fro && this.baal.rom === p.rom) continue;
             this.baal = { fro: h.fro, rom: p.rom };
-            s.tavle.si('Faller du nå, våkner du ved dette bålet.', 'god');
+            s.tavle.si('Et bål! Faller du nå, våkner du her.', 'god');
             lyd('brann', 0.8);
             s.effekter.sprut(p.x, s.gulv(p.x, p.z) + 0.9, p.z, 22, ['#ffcf5a', '#ff8a3c'], {
                 fart: 2,
