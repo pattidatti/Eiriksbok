@@ -103,6 +103,13 @@ jobs:
           # Tjeneren til Tåkelandet. Ta bort linja, så spiller alle alene igjen.
           VITE_TAAKELANDET: wss://eiriksbok-taakelandet.eiriksbok.workers.dev/
 
+      # Åpner det ferdige bygget i Chrome og stopper en blank eller ødelagt side. Et bygg
+      # kan være helt grønt og likevel gi en blank side (se scripts/sjekk-side.mjs).
+      # Slå av: slett dette steget.
+      - name: Sjekk at siden virker
+        run: node scripts/sjekk-side.mjs
+        timeout-minutes: 5
+
       - name: Upload artifact
         # v5 er den som drar med seg upload-artifact v7; eldre versjoner bruker
         # upload-artifact v4, som var det annotasjonen klaget på.
@@ -131,7 +138,7 @@ jobs:
         run: |
           TITLE="Deploy feiler på main"
           NUM=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number // empty')
-          BODY="Deploy av \`${SHA:0:8}\` feilet. Nettsiden viser fortsatt forrige vellykkede versjon.\n\nLogg: $RUN_URL\n\nVanligste årsak er lint (\`npm run lint\`), typefeil (\`npm run typesjekk\`) eller byggefeil (\`npm run build\`)."
+          BODY="Deploy av \`${SHA:0:8}\` feilet. Nettsiden viser fortsatt forrige vellykkede versjon.\n\nLogg: $RUN_URL\n\nVanligste årsak er lint (\`npm run lint\`), typefeil (\`npm run typesjekk\`), byggefeil (\`npm run build\`) eller at siden ikke virker i nettleseren (steget «Sjekk at siden virker»)."
           if [ -z "$NUM" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$(printf "$BODY")"
           else

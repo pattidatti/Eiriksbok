@@ -10,6 +10,7 @@ import { kan } from './regler/evner';
 import { gjor, niva } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
+import { gangtakt } from './scene/gang';
 import type { Spill } from './spill';
 
 export type Modus = 'gaa' | 'luft' | 'klatre' | 'sveve' | 'svom';
@@ -845,7 +846,10 @@ export class Kropp {
             m = klem(q.l > 0.05 && gaar ? fart / 6 : 0, 0, 1.3);
         j.fart += (m - j.fart) * Math.min(1, dt * 12);
         const for_ = j.fase;
-        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
+        // Svømmetakene holder sin egen takt.
+        const takt = this.modus === 'svom' ? 6 + 8.2 * j.fart : gangtakt(j.fart);
+        if (gaar) j.fase += dt * takt * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
+        // Føttene settes ned hver halve runde (se scene/gang.ts). Da kommer lyden og støvet.
         if (
             this.modus === 'gaa' &&
             j.fart > 0.5 &&

@@ -69,9 +69,10 @@ const REINE = new Set([
 const STORE = new Set(['fro', 'niva', 'seier', 'skatt', 'tap', 'lur']);
 /** Hvor sterkt opptaket spilles når koden ber om full styrke. */
 const VOLUM: Record<string, number> = {
-    steg_gress: 1.05,
-    steg_stein: 1.25,
-    steg_tre: 1.25,
+    steg_gress: 0.8,
+    steg_jord: 0.8,
+    steg_stein: 0.8,
+    steg_tre: 0.8,
     lande: 1.3,
     hopp: 0.45,
     vinge: 0.7,
@@ -116,6 +117,8 @@ const VOLUM: Record<string, number> = {
     torden: 0.5,
 };
 const forrige: Record<string, number> = {};
+/** Hvilken fot som står for tur. */
+let venstre = false;
 /** Ett av opptakene, aldri det samme to ganger på rad. */
 const velg = (navn: string) => {
     const l = OPPTAK[navn];
@@ -262,7 +265,7 @@ export const startLyd = () => {
     ekko.gain.value = 0.5;
     document.addEventListener('visibilitychange', synlig);
     // Første trykk skal ikke hakke, så hentingen venter et øyeblikk.
-    setTimeout(() => ac === a && hent('naer'), 250);
+    setTimeout(() => ac === a && (hent('naer'), hent('steg')), 250);
 };
 /** Bare musikken av eller på. Fugler, vann og skritt høres fortsatt. */
 export const dempMusikk = (v: boolean) => {
@@ -597,19 +600,20 @@ const opptak = (navn: Lyden, v: number, n?: number): boolean => {
     }
     const ekte =
             navn === 'steg'
-                ? `steg_${underlag === 'jord' ? 'gress' : underlag}`
+                ? `steg_${underlag}`
                 : navn === 'puff'
                   ? v > 0.55
                       ? 'vinge'
                       : 'inn'
                   : navn,
-        spenn = REINE.has(ekte) ? 0 : ekte === 'bygg' ? 0.012 : 0.13,
-        fart = 1 + (Math.random() - 0.5) * spenn;
-    return spill(
-        velg(ekte),
-        v * (VOLUM[ekte] ?? 0.8),
-        navn === 'steg' && underlag === 'jord' ? fart * 0.8 : fart
-    );
+        spenn = REINE.has(ekte) ? 0 : ekte === 'bygg' ? 0.012 : 0.13;
+    let fart = 1 + (Math.random() - 0.5) * spenn;
+    // Den ene foten tråkker litt lettere og mørkere, så gangen ikke høres ut som en maskin.
+    if (navn === 'steg' && (venstre = !venstre)) {
+        v *= 0.75;
+        fart *= 0.95;
+    }
+    return spill(velg(ekte), v * (VOLUM[ekte] ?? 0.8), fart);
 };
 export const lyd = (navn: Lyden, v = 1, n?: number) => {
     rist(navn, v);

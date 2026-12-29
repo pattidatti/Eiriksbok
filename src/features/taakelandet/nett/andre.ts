@@ -5,6 +5,7 @@ import { lyd } from '../lyd';
 import { klem, vinkel } from '../regler/tall';
 import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
+import { gangtakt } from '../scene/gang';
 import type { Spill } from '../spill';
 import { FLAGG, lesVend, type Folkdata } from './pakker';
 
@@ -194,7 +195,8 @@ export class Andre {
                 (klem(sveve || f.klatrer > 0.5 ? 0 : a.fart / 6, 0, 1.3) - f.fart) *
                 Math.min(1, dt * 10);
             if (f.klatrer > 0.5) f.fase += dt * 5;
-            f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.05 ? (bak ? -1 : 1) : 0);
+            const takt = f.svommer > 0.5 ? 6 + 8.2 * f.fart : gangtakt(f.fart);
+            f.fase += dt * takt * (f.fart > 0.05 ? (bak ? -1 : 1) : 0);
             f.rull = Math.max(0, f.rull - dt);
             f.kast = Math.max(0, f.kast - dt);
             f.ned += ((a.flagg & FLAGG.nede ? 1 : 0) - f.ned) * Math.min(1, dt * 6);
