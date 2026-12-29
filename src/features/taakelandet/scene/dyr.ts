@@ -240,6 +240,11 @@ export class Dyrene {
     ) {
         if (this.ekstra.length < 60) this.ekstra.push([x, y, z, r, s, vinge, farge]);
     }
+    private sitter: Parameters<Flokk['legg']>[] = [];
+    /** En kanin som ikke kan gå noe sted, tegnet av den som eier stedet. */
+    tegnKanin(...q: Parameters<Flokk['legg']>) {
+        this.sitter.push(q);
+    }
     /** De ville dyrene i nærheten, til dem som vil jage eller følge dem. */
     get alle(): readonly Dyr[] {
         return this.dyr;
@@ -645,6 +650,8 @@ export class Dyrene {
         for (const [x, y, z, r, s, vinge, farge] of this.ekstra)
             this.flokk('fugl', true).legg({ x, y, z, r, s }, [0, 0, 0, vinge], 0, -0.3, farge);
         this.ekstra.length = 0;
+        for (const q of this.sitter) this.flokk('kanin').legg(...q);
+        this.sitter.length = 0;
         if (this.rev.vis > 0) this.rev.tegn(this.flokk('rev'), gloen);
         this.ornen(dt, t);
         this.taarnfuglene(t);

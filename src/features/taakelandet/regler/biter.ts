@@ -82,6 +82,8 @@ const lagBit = (i: number, j: number, id: string): Bit | null => {
             h = hoyde(x, z);
         if (h < 1.2 || vannflate(x, z) > h - 0.25 || opptatt(x, z, 0)) continue;
         if (Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z) < 60) continue;
+        // Enga der alle lander, er for kista med skjøtet.
+        if (Math.hypot(x + 128, z - 152) < 24) continue;
         if (veiVed(x, z).d < 5.5) continue;
         let bratt = 0;
         for (const [a, c] of [

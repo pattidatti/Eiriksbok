@@ -368,6 +368,42 @@ const FORMER = {
     },
     gravhaug: (b: MykBygg) => {
         haug(b, 2.7, 1.15, 2.4);
+        // Tuster av gress og noen små blomster på toppen.
+        for (let i = 0; i < 46; i++) {
+            const v = i * 2.39996,
+                r = 0.92 * Math.sqrt((i + 0.5) / 46),
+                y = 1.12 * Math.sqrt(1 - r * r) - 0.05,
+                x = Math.sin(v) * r * 2.7,
+                z = Math.cos(v) * r * 2.4;
+            if (z > 1.5 && Math.abs(x) < 0.9) continue;
+            if (i % 5 === 2)
+                b.kule(
+                    0.06,
+                    i % 2 ? '#ffe9a8' : '#ff9fc4',
+                    x,
+                    y + 0.12,
+                    z,
+                    0,
+                    0,
+                    0,
+                    [1, 0.5, 1],
+                    0
+                );
+            else
+                for (const q of [-0.5, 0.1, 0.6])
+                    b.kjegle(
+                        0.035,
+                        0.3,
+                        3,
+                        i % 2 ? '#a9cf5e' : '#7fae48',
+                        x + q * 0.1,
+                        y + 0.12,
+                        z,
+                        q * 0.4,
+                        v,
+                        q
+                    );
+        }
         for (let i = 0; i < 7; i++) {
             const a = i * 0.9 + 0.4;
             steinen(
@@ -462,18 +498,80 @@ const FORMER = {
         kule(b, 0.34, ['#3f7d3c', '#a4cc54'], 0.15, 2.45, 0, 0, 0, 0, [1.6, 0.8, 1.2]);
     },
     rune: (b: MykBygg) => {
-        steinen(b, 120, 0, 0.85, 0, [0.52, 1.15, 0.24], '#7d7690', 0.5);
-        // Risset lyser svakt når du er nær.
-        for (const [x, y, w, h, r] of [
-            [-0.16, 1.35, 0.05, 0.42, 0],
-            [-0.04, 1.42, 0.05, 0.24, 0.7],
-            [0.18, 1.3, 0.05, 0.42, 0],
-            [0.18, 1.38, 0.05, 0.26, -0.8],
-            [-0.12, 0.82, 0.05, 0.36, 0.2],
-            [0.1, 0.8, 0.05, 0.4, 0],
-            [0.2, 0.86, 0.05, 0.22, 0.9],
-        ] as const)
-            b.boks(w, h, 0.05, '*#8fe0d8', x, y, 0.235, -0.03, 0, r);
+        // Ei helle med flat framside, rund i kantene og litt skeiv.
+        const f = new T.Shape(
+                [
+                    [-0.46, -0.1],
+                    [-0.54, 0.7],
+                    [-0.44, 1.42],
+                    [-0.12, 1.78],
+                    [0.28, 1.66],
+                    [0.5, 1.12],
+                    [0.47, -0.1],
+                ].map(([x, y]) => new T.Vector2(x, y))
+            ),
+            g = new T.ExtrudeGeometry(f, {
+                depth: 0.26,
+                bevelSize: 0.08,
+                bevelThickness: 0.08,
+                bevelSegments: 2,
+            }).translate(0, 0, -0.13);
+        b.mal(
+            g,
+            (x, y, z, n) =>
+                toner(
+                    n > 0.45 || y < 0.12 + 0.1 * Math.sin(x * 9) ? '#6f9a48' : '#6a6480',
+                    n > 0.45 ? '#a2c857' : '#a59cb4',
+                    0.45 + 0.35 * Math.sin(x * 5 + y * 3 + z * 6) + n * 0.2
+                ),
+            0,
+            0,
+            0,
+            -0.05,
+            0,
+            0.03
+        );
+        // Risset: tre tegn over og tre under. De lyser svakt.
+        const rad = (y: number, x: number, strek: [number, number, number, number][]) => {
+            for (const [ax, ay, cx, cy] of strek) {
+                const dx = cx - ax,
+                    dy = cy - ay;
+                b.boks(
+                    0.045,
+                    Math.hypot(dx, dy) + 0.03,
+                    0.03,
+                    '*#8fe0d8',
+                    x + (ax + cx) / 2,
+                    y + (ay + cy) / 2,
+                    0.222 - (y + (ay + cy) / 2) * 0.05,
+                    -0.05,
+                    0,
+                    -Math.atan2(dx, dy)
+                );
+            }
+        };
+        const TEGN: [number, number, number, number][][] = [
+            [
+                [0, 0, 0, 0.4],
+                [0, 0.4, 0.14, 0.29],
+                [0.14, 0.29, 0, 0.2],
+                [0, 0.2, 0.15, 0],
+            ],
+            [
+                [0, 0, 0, 0.4],
+                [0, 0.4, 0.13, 0.27],
+                [0, 0.4, -0.13, 0.27],
+            ],
+            [
+                [0, 0, 0, 0.4],
+                [0, 0.4, 0.13, 0.3],
+                [0, 0.27, 0.13, 0.17],
+            ],
+        ];
+        [-0.29, 0.04, 0.24].forEach((x, i) => {
+            rad(0.98, x, TEGN[i]);
+            rad(0.44, x, TEGN[(i + 1) % 3]);
+        });
         for (let i = 0; i < 5; i++)
             steinen(
                 b,

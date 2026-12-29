@@ -64,6 +64,7 @@ export class Leder {
     baal: Ildsted[] = [];
     private sist = { x: 0, z: 0, r: 0 };
     private slaatt = 0;
+    private apning = 0;
 
     constructor(s: Spill, ting: Rekvisitter, kjemper: Kjemper) {
         this.s = s;
@@ -111,7 +112,11 @@ export class Leder {
     /** Er eleven på vandring ute i verden? */
     private vandrer() {
         const { s } = this,
-            j = s.jeg;
+            j = s.jeg,
+            g = s.sp.gjort;
+        // Åpningen får stå i fred: ingenting skjer før skjøtet er funnet, eller eleven har valgt å gå
+        // sin egen vei en stund.
+        if (!g.skjote && !g.teig && this.apning < 240) return false;
         return (
             !s.hule &&
             !s.apning.kista &&
@@ -224,7 +229,9 @@ export class Leder {
             this.regissor.slaatt();
             if (this.naa) this.avslutt(true);
         }
-        if (ute) s.sp.gjort.utetid = this.utetid + dt;
+        this.apning += dt;
+        // Til den første tomta er valgt, går klokka saktere. Da er det fredelig lenger.
+        if (ute) s.sp.gjort.utetid = this.utetid + (s.sp.gjort.teig ? dt : dt * 0.4);
         this.rester = this.rester.filter((r) => !r.rydd(dt));
         const a = this.naa;
         if (a) {

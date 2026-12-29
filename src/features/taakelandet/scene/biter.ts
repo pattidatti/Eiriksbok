@@ -318,6 +318,23 @@ export class Biter {
                     }
                 continue;
             }
+            if (b.slag === 'snare' && d < 40) {
+                // Kaninen rykker i tauet når du kommer nær, og sitter ellers og skjelver.
+                const f = Math.max(0, Math.sin(t * (d < 9 ? 7 : 2.4) + b.fro)) ** 4,
+                    c = Math.cos(b.r),
+                    n = Math.sin(b.r);
+                s.funn.dyr.tegnKanin(
+                    {
+                        x: b.x + 0.78 * c + 0.1 * n,
+                        y: y + f * 0.22,
+                        z: b.z - 0.78 * n + 0.1 * c,
+                        r: b.r + 2.2 + f * 0.5,
+                        s: 1.15,
+                    },
+                    [f * 0.8, 0.15 + Math.sin(t * 23) * 0.04, d < 9 ? 0.5 : 0, 0],
+                    -f * 0.35
+                );
+            }
             if (d > 46) continue;
             // Et lite glimt i ny og ne, så noe fanger blikket i gresset.
             const u = (t * 0.42 + b.fro * 0.013) % 1,
