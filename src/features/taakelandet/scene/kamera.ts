@@ -93,7 +93,7 @@ export class Kamera {
                     z = this.mal.z + uz * d;
                 if (
                     y < bakke(x, z) + 0.35 ||
-                    vegger.some((v) => iVegg(v, x, z) && y < bakke(v.x, v.z) + 6.5)
+                    vegger.some((v) => iVegg(v, x, z) && y < (v.y1 ?? bakke(v.x, v.z) + 6) + 0.5)
                 ) {
                     fri = Math.max(1.7, d - vil / 9);
                     break;
