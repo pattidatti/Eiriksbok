@@ -5,7 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLayout } from '../../context/LayoutContext';
 import { Hud } from './hud';
-import { hentSpiller, hentVerden, lagreSpiller, lagreVerden, minNokkel, nyeste } from './lagring';
+import {
+    hentBilde,
+    hentSpiller,
+    hentVerden,
+    lagreSpiller,
+    lagreVerden,
+    minNokkel,
+    nyeste,
+} from './lagring';
 import { Nett, kobleTil, type Kontakt } from './nett/nett';
 import { stoppLyd } from './lyd';
 import { nySpiller } from './regler/spiller';
@@ -22,6 +30,8 @@ const svakMaskin = () => {
     const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
     if (valg?.has('hoy')) return false;
     if (valg?.has('lav')) return true;
+    const husket = hentBilde();
+    if (husket) return husket === 'raskt';
     const kjerner = navigator.hardwareConcurrency ?? 4,
         minne = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
     return kjerner <= 4 || minne < 4;

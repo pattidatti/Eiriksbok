@@ -12,6 +12,7 @@ import {
     landIPunkt,
     veiVed,
 } from './kart';
+import { tjernVed } from './former';
 import type { Ferdighet, Tingen } from './ting';
 import { jevn, lagTilfeldig, rutetall, stoy } from './tall';
 
@@ -45,7 +46,8 @@ export type Ting = {
     r: number;
     s: number;
 };
-const w = new Float32Array(6);
+const w = new Float32Array(6),
+    tj = { d: 0, y: 0 };
 /** Hvor bred tingen er når du går på den. 0 betyr at du går rett gjennom. */
 export const BREDDE: Record<Vekst, number> = {
     lauv: 0.42,
@@ -105,6 +107,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             Math.hypot(x, z) > 105 &&
             veiVed(x, z).d > 9 &&
             e.d > e.bred + 6 &&
+            tjernVed(x, z, tj).d > 9 &&
             hoyde(x, z) > 3 &&
             bratthet(x, z) < 0.4 &&
             Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) > 45 &&
@@ -132,7 +135,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             if (veiVed(x, z).d < 5.5) continue;
             if (Math.hypot(x - gx, z - gz) < 9) continue;
             const e = elvVed(x, z);
-            if (e.d < e.bred + 3) continue;
+            if (e.d < e.bred + 3 || tjernVed(x, z, tj).d < 2.5) continue;
             if (STED.some((s) => s.i && Math.abs(s.x - x) < 30 && Math.abs(s.z - z) < 30)) continue;
             const h = hoyde(x, z);
             if (h < 1.6) continue;

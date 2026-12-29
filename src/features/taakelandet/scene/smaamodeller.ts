@@ -162,8 +162,8 @@ const hoppesopp = (b: MykBygg, ut: Ut) => {
         b,
         [
             [0, -0.4, 0],
-            [0.05, 0.4, 0],
-            [0, 1, 0],
+            [0.05, 0.15, 0],
+            [0, 0.6, 0],
         ],
         0.42,
         0.3,
@@ -176,9 +176,9 @@ const hoppesopp = (b: MykBygg, ut: Ut) => {
         (_, y, __, n) =>
             n < -0.1
                 ? toner('#f1dfc4', '#e9c9a8', 0.5)
-                : toner('#c93f5a', '#ff7a6a', (y - 1) * 1.1),
+                : toner('#c93f5a', '#ff7a6a', (y - 0.58) * 1.1),
         0,
-        0.92,
+        0.5,
         0,
         0,
         0,
@@ -189,7 +189,7 @@ const hoppesopp = (b: MykBygg, ut: Ut) => {
         new T.CircleGeometry(1.42, 22).rotateX(Math.PI / 2),
         () => toner('#e4c7a6', '#e4c7a6', 0),
         0,
-        0.88,
+        0.46,
         0
     );
     for (let i = 0; i < 9; i++) {
@@ -199,7 +199,7 @@ const hoppesopp = (b: MykBygg, ut: Ut) => {
             0.17 - d * 0.05,
             '#fff6e4',
             Math.sin(a) * d * 1.05,
-            0.92 + 0.8 * Math.sqrt(Math.max(0, 1 - (d * d) / 1.9)),
+            0.5 + 0.8 * Math.sqrt(Math.max(0, 1 - (d * d) / 1.9)),
             Math.cos(a) * d * 1.05,
             Math.cos(a) * d * 0.7,
             0,
@@ -216,9 +216,9 @@ const hoppesopp = (b: MykBygg, ut: Ut) => {
         b.ror(s * 0.35, s * 0.45, s * 2, 7, '#f7ecd8', x, s, z);
         b.kule(s, '#e2515f', x, s * 2, z, 0, 0, 0, [1, 0.62, 1], 1);
     }
-    plate(ut, 0, 0, 1.42, 1.55, 15.5);
-    stolpe(ut, 0, 0, 0.45, 0.95);
-    ut.topp = [0, 5.7, 0];
+    plate(ut, 0, 0, 1.42, 1.12, 15.5);
+    stolpe(ut, 0, 0, 0.45, 0.5);
+    ut.topp = [0, 5.4, 0];
 };
 const reirstolpe = (b: MykBygg, ut: Ut) => {
     const H = 7.4,

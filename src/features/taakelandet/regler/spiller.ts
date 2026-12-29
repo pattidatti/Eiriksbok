@@ -72,8 +72,24 @@ export const tren = (s: Spiller, f: Ferdighet, xp: number) => {
 };
 export const gjor = (s: Spiller, hva: string, n = 1) => (s.gjort[hva] = (s.gjort[hva] ?? 0) + n);
 
+/** Hvor mange ganger eleven har gjort noe. «slag:*» teller alt som begynner med «slag:». */
+export const teller = (s: Spiller, hva: string) =>
+    hva.endsWith('*')
+        ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
+        : (s.gjort[hva] ?? 0);
+
 export type Sted =
-    'vingekiste' | 'eng' | 'tre' | 'leire' | 'ovn' | 'benk' | 'monster' | 'grotte' | 'teig';
+    | 'vingekiste'
+    | 'eng'
+    | 'tre'
+    | 'leire'
+    | 'vann'
+    | 'ovn'
+    | 'benk'
+    | 'monster'
+    | 'grotte'
+    | 'teig'
+    | 'ledig';
 export type Maal = {
     id: string;
     tekst: string;
@@ -98,7 +114,7 @@ const til = (
     ikon,
     n: [hva, n],
     sted,
-    ferdig: (s) => (s.gjort[hva] ?? 0) >= n || eller.some((q) => s.gjort[q]),
+    ferdig: (s) => teller(s, hva) >= n || eller.some((q) => s.gjort[q]),
 });
 /** De første målene. Verden viser fram hvert av dem: ei kiste, et tre, en hammer som lyser. */
 // prettier-ignore
@@ -106,19 +122,25 @@ export const MAAL: Maal[] = [
     til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste', ['skjote', 'teig']),
     til('svevd', 'Hopp ut og svev', 'vinge', 'svevd', 1, 'eng', ['skjote', 'teig']),
     til('skjote', 'Åpne kista på enga', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
-    til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1),
+    til('teig', 'Finn et sted du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
     til('hogg', 'Hogg tre trær', 'oks0', 'hogd', 3, 'tre'),
     til('bygg', 'Bygg et hus', 'kloss:tak', 'bygd', 12, 'teig'),
     til('seng', 'Lag deg ei seng', 'bygg:seng', 'bygd:seng', 1, 'teig'),
+    til('fisk', 'Fisk i elva', 'fisk', 'fisket', 1, 'vann'),
     til('jakt', 'Slå tre monstre', 'vaapen0', 'drept', 3, 'monster'),
     til('leire', 'Grav leire ved elva', 'leire', 'leire', 4, 'leire'),
     til('krukke', 'Brenn krukker i ovnen i byen', 'krukke', 'lagd:krukke', 1, 'ovn'),
     til('ild', 'Lag en ildkrukke', 'ild', 'lagd:ild', 1, 'benk'),
     til('kast', 'Kast den på et monster', 'ild', 'kast', 1, 'monster'),
+    til('se', 'Finn tre rare steder', 'gullskaal', 'slag:*', 3),
     til('hule', 'Gå ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Kom deg til det sjette rommet', 'iskrystall', 'rom', 6, 'grotte'),
     til('benk', 'Bygg en benk hjemme', 'bygg:arbeidsbenk', 'benkbygd', 1, 'teig'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
+    til('ta', 'Jag monstrene ut av et sted', 'vaapen1', 'tattsted', 1, 'monster'),
+    til('borg', 'Bygg videre: en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
+    til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
+    til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15),
 ];
 export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
 /** De som spilte før vingen fantes, skal ikke tilbake til start. */

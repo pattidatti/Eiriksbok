@@ -80,3 +80,17 @@ export const nyeste = (
         };
     return tjener;
 };
+
+/* ---------- hvor pent bildet er ---------- */
+export type Bilde = 'pent' | 'raskt';
+const BILDE = 'taakelandet:bilde';
+/** Valget eleven har tatt, eller det spillet fant ut forrige gang. */
+export const hentBilde = (): Bilde | null => {
+    try {
+        const v = localStorage.getItem(BILDE);
+        return v === 'pent' || v === 'raskt' ? v : null;
+    } catch {
+        return null;
+    }
+};
+export const lagreBilde = (b: Bilde) => skriv(BILDE, b);
