@@ -54,6 +54,12 @@ export const Hud = ({
                         <strong>Tåkelandet</strong>
                     </div>
                 )}
+                {(flyr === 'tur' || flyr === 'land') && (
+                    <div className="taake-tur">
+                        {flyr === 'land' && <strong>Tåkelandet</strong>}
+                        <span>{beroring ? 'Trykk for å hoppe over' : 'Hopp over med en tast'}</span>
+                    </div>
+                )}
                 <div className="taake-topp">
                     <Liv s={s} />
                     <Skilt s={s} />

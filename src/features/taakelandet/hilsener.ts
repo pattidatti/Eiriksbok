@@ -70,6 +70,23 @@ const HILSENER: Record<Rolle, string[]> = {
         'Noen der ute trenger hjelp. Kanskje av deg?',
         'Ta et oppdrag, så får du betalt.',
     ],
+    kaptein: [
+        'Vil du seile? Vinden er god i dag.',
+        'Båten din er den fineste i hele elva.',
+        'Jeg har seilt her siden jeg var mindre enn deg.',
+    ],
+    stall: [
+        'Hei! Her får du vite alt om dyr du kan ri på.',
+        'Hvert dyr har sin egen måte å bli venn på.',
+        'Gå rolig fram. Dyr liker ikke dem som maser.',
+        'En god sal gjør at dyret orker mer.',
+    ],
+    falk: [
+        'Hører du vinden? Med en god vinge kan du ri på den.',
+        'En vinge bygger du ikke på en dag. Men vi har god tid.',
+        'Jeg falt seksten ganger. Så fløy jeg.',
+        'Se på ørnene. Det er de som har lært meg alt.',
+    ],
 };
 const nr: Partial<Record<Rolle, number>> = {};
 /** Neste setning fra en av dem. Etter den første bytter de tre andre på. */

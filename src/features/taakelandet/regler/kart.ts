@@ -75,6 +75,9 @@ export const UTKIKKEN = { x: 26, z: 322, topp: 66 };
 /** Stien fra den søndre porten og opp på Utkikken. */
 // prettier-ignore
 const STI: [number, number][] = [[2, 40], [6, 66], [16, 100], [44, 140], [92, 186], [132, 244], [134, 306], [104, 356], [66, 366], [40, 346]];
+/** Stien fra brygga ved elva og opp til veien mot byen. Det første en ny elev går på i landet. */
+// prettier-ignore
+const BRYGGESTI: [number, number][] = [[-203, 5], [-194, 8], [-176, 10], [-154, 16], [-130, 30], [-110, 46], [-93, 53]];
 /** Leirtaket ligger der elva svinger forbi byen. */
 export const LEIRTAKET = { x: -186, z: 34 };
 
@@ -342,8 +345,8 @@ const lagElv = (): Linje => {
     return { x, z, h: jevnUt(h, 3, 3), bred };
 };
 
-/** Stien opp til Utkikken: smal, og følger lia. */
-const lagSti = (): Linje => {
+/** En smal sti som følger lia. `topp` er høyden der den slutter. */
+const lagSti = (STI: [number, number][], topp: number): Linje => {
     const x: number[] = [],
         z: number[] = [],
         h: number[] = [];
@@ -362,7 +365,7 @@ const lagSti = (): Linje => {
         }
     }
     for (let i = 0; i < x.length; i++) h.push(utenVei(x[i], z[i]));
-    h[h.length - 1] = UTKIKKEN.topp;
+    h[h.length - 1] = topp;
     return { x, z, h: ikkeBratt(x, z, jevnUt(h, 4, 3), 0.42, 8), bred: x.map(() => 1.8) };
 };
 /** Landet rundt byen og Utkikken, før veiene er gravd inn. */
@@ -414,9 +417,19 @@ let nett: { vei: Map<number, Bit[]>; elv: Map<number, Bit[]>; veier: Linje[]; el
     null;
 export const linjene = () => {
     if (!nett) {
-        // Stien ligger sist, så de andre veiene har samme nummer som i VEI.
-        const veier = [...VEI.map(lagVei), lagSti()],
-            elva = lagElv();
+        // Stiene ligger sist, så veiene har samme nummer som i VEI. Den til Utkikken er aller sist.
+        const veier = VEI.map(lagVei),
+            elva = lagElv(),
+            // Stien fra brygga møter veien til Elva, i samme høyde.
+            [mx, mz] = BRYGGESTI.at(-1)!,
+            hit = veier[0].h.reduce(
+                (a, h, i) => {
+                    const d = Math.hypot(veier[0].x[i] - mx, veier[0].z[i] - mz);
+                    return d < a.d ? { d, h } : a;
+                },
+                { d: 1e9, h: 0 }
+            );
+        veier.push(lagSti(BRYGGESTI, hit.h), lagSti(STI, UTKIKKEN.topp));
         nett = { veier, elva, vei: lagNett(veier, VEIRAND), elv: lagNett([elva], ELVERAND) };
     }
     return nett;

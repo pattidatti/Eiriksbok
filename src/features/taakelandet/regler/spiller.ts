@@ -245,6 +245,10 @@ export const fornyMaal = (s: Spiller) => {
     }
     for (const l of LYSENE) if (g[l.gjort]) g[`lys:${l.id}`] ??= 1;
     // Lukket eleven spillet midt i turen over, står hen på brygga.
+    if (g.seilte && !g.iland) {
+        g.iland = g.landet = 1;
+        Object.assign(s, { x: BRYGGA.x, z: BRYGGA.z });
+    }
     if (g.iland && s.x === 0 && s.z === 0) Object.assign(s, { x: BRYGGA.x, z: BRYGGA.z });
 };
 /**

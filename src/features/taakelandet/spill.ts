@@ -255,7 +255,7 @@ export class Spill {
     /** Skyggene tegnes bare i hvert tredje bilde når maskinen strever. */
     private spar = 0;
     readonly hoy: boolean;
-    private rydd: (() => void)[] = [];
+    readonly rydd: (() => void)[] = [];
     private rnd = lagTilfeldig(81273);
     readonly kropp = new Kropp(this);
     private frys = 0;
@@ -910,7 +910,7 @@ export class Spill {
     }
     trykk(t: Trykk) {
         const aapent = this.tavle.s.vindu;
-        if (this.tavle.s.flyr === 'bok') return;
+        if (this.tavle.s.flyr === 'bok' || this.baatturen.paaSjoen) return;
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
@@ -2453,7 +2453,7 @@ export class Spill {
             j.blink = Math.max(0, j.blink - dt);
             j.fart = 0;
             if (this.nede <= 0) this.vaakne();
-        } else if (!this.skatter.fanger && !this.kongesal.opptatt) {
+        } else if (!this.skatter.fanger && !this.kongesal.opptatt && !this.baatturen.paaSjoen) {
             this.kropp.steg(dt);
             this.gaaMotAapning();
         }
@@ -2790,7 +2790,8 @@ export class Spill {
                 this.leirer.bruk() ??
                 this.villmark.folkebruk() ??
                 this.funn.bruk() ??
-                this.samfunn.bruk();
+                this.samfunn.bruk() ??
+                this.baatturen.bruk();
             const s = b ? null : this.sonen();
             if (s) b = this.sonebruk(s);
             b ??= this.villmark.bruk();
@@ -2802,7 +2803,13 @@ export class Spill {
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         // Den som ligger nede, kan ikke gjøre noe før eleven våkner.
-        if (this.nede > 0 || this.skatter.fanger || this.kongesal.opptatt) b = null;
+        if (
+            this.nede > 0 ||
+            this.skatter.fanger ||
+            this.kongesal.opptatt ||
+            this.baatturen.paaSjoen
+        )
+            b = null;
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
         if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;
@@ -3098,6 +3105,7 @@ export class Spill {
         if (!this.hule) this.leirer.tegn(dt);
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
+        this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
         if (this.naa > 4) this.samfunn.kart.tegn(1.4);

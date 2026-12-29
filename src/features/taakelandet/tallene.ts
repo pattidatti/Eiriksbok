@@ -33,7 +33,7 @@ export class Tallene {
     vis(tekst: string, x: number, y: number, z: number, klasse: string, stor = 1, maks = 0.9) {
         let el = this.ledige.pop();
         if (!el) {
-            if (this.aktive.length > 34) return;
+            if (this.aktive.length > 34) return undefined;
             el = document.createElement('div');
             this.til.appendChild(el);
         }
@@ -46,7 +46,7 @@ export class Tallene {
         el.style.setProperty('--vei', `${Math.floor(Math.random() * 360)}deg`);
         // Vises først når den har fått plassen sin.
         el.style.opacity = '0';
-        this.aktive.push({
+        const ny: Tall = {
             el,
             x,
             y,
@@ -57,7 +57,10 @@ export class Tallene {
             stor,
             tale: tale ? [el.offsetWidth / 2, el.offsetHeight / 2] : undefined,
             rop: klasse === 'tale rop',
-        });
+        };
+        this.aktive.push(ny);
+        // Den som flytter seg mens hen snakker, kan flytte teksten med seg.
+        return ny;
     }
     oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number) {
         // To som snakker samtidig, får hver sin linje.
