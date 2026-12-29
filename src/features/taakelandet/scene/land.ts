@@ -359,7 +359,7 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
   bergF = mix(bergF, f * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
   f = mix(mix(f, f * vec3(.78, .62, .5), .55 * midt * step(br, .5)), bergF, smoothstep(.42, .58, br));
  }
- f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.3, .62, mix(.55, mid.r, midt))), smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35));
+ f = mix(f, mix(vec3(.64, .74, .96), vec3(.87, .91, 1.), smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))), smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35));
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
  f = mix(f, vec3(.86, .69, .4) * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
  f = mix(f, vec3(.47, .33, .18) * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
@@ -374,6 +374,17 @@ const LAVBAKKE = `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg;
  }
  f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * vec3(.3, .22, .2));
  diffuseColor.rgb = max(f, 0.);`;
+/**
+ * Med glatte kanter regnes fargen midt i pikselen, også når bare et hjørne av trekanten er der. I
+ * skjøten mellom to biter ble det prikkete streker. `centroid` holder punktet inne i trekanten.
+ */
+const iMidten = (t: string) =>
+    t
+        .replace(
+            /#include <((?:color|normal|fog)_pars_(?:vertex|fragment))>/g,
+            (_, navn: string) => (T.ShaderChunk as Record<string, string>)[navn]
+        )
+        .replace(/(^|[\s;])varying /g, '$1centroid varying ');
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
 const bakkestoff = (hoy: boolean) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
@@ -460,9 +471,11 @@ const bakkestoff = (hoy: boolean) => {
  if (snoM > .01) {
   // Vinden har laget lange bølger i snøen, med blått lys i søkkene.
   vec2 sp = vec2(vVerden.x * .8 + vVerden.z * .6, vVerden.z * .8 - vVerden.x * .6), sj = vec2(.013, .075);
-  float driv = textureGrad(stoyT, sp * sj + grov.rg * .12, jx * sj * 4.76, jy * sj * 4.76).r * midt + .55 * (1. - midt);
+  // I bratte lier ville bølgene blitt til harde striper, så der er de svake.
+  float flatt = midt * mix(.3, 1., smoothstep(.72, .95, vOpp.y)) * (1. - .55 * smoothstep(50., 260., langt));
+  float driv = mix(.55, textureGrad(stoyT, sp * sj + grov.rg * .12, jx * sj * 4.76, jy * sj * 4.76).r, flatt);
   ujDriv = driv * .5 * midt;
-  f = mix(f, mix(vec3(.6, .71, .95), vec3(.87, .91, 1.), smoothstep(.3, .62, driv + (mid.r - .5) * .3 * midt)), snoM);
+  f = mix(f, mix(vec3(.6, .71, .95), vec3(.87, .91, 1.), smoothstep(.28, .64, driv + (mid.r - .5) * .3 * flatt)), snoM);
  }
  ujSno = mid.r * .25 * midt + ujDriv;
  // Sand: rillete, og våt og mørk helt nede ved vannet.
@@ -505,11 +518,13 @@ const bakkestoff = (hoy: boolean) => {
   vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
   // Bratt berg får litt av de harde flatene tilbake, så fjellene ser hogd ut.
   vec3 flat_ = normalize(cross(px, py));
-  normal = normalize(mix(normal, flat_, bergM * .34));
+  // Kanten som henger ned rundt hver bit, skal ikke synes i skjøten.
+  float samme = smoothstep(.25, .6, dot(flat_, normal));
+  normal = normalize(mix(normal, flat_, bergM * .34 * samme));
   float tett = smoothstep(.55, .12, max(length(dFdx(vVerden)), length(dFdy(vVerden))));
   // Taket hindrer streker der teksturen skifter retning.
   // Hvert lag for seg. Ellers blir det en svart strek der det ene går over i det andre.
-  vec2 dH = tett * mix(mix(vec2(dFdx(ujevn), dFdy(ujevn)), vec2(dFdx(ujBerg), dFdy(ujBerg)) * som, bergM), vec2(dFdx(ujSno), dFdy(ujSno)), snoM), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
+  vec2 dH = tett * samme * mix(mix(vec2(dFdx(ujevn), dFdy(ujevn)), vec2(dFdx(ujBerg), dFdy(ujBerg)) * som, bergM), vec2(dFdx(ujSno), dFdy(ujSno)), snoM), dM = .5 * vec2(length(px), length(py)); dH = clamp(dH, -dM, dM);
   vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
   vec3 g_ = sign(det) * (dH.x * r1 + dH.y * r2);
   normal = normalize(abs(det) * normal - g_ * 1.25);
@@ -529,6 +544,8 @@ const bakkestoff = (hoy: boolean) => {
                 );
         s.uniforms.kantU = felles.kantlys;
         s.fragmentShader = 'uniform vec3 kantU; uniform float tidU;\n' + s.fragmentShader;
+        s.vertexShader = iMidten(s.vertexShader);
+        s.fragmentShader = iMidten(s.fragmentShader);
     };
     m.customProgramCacheKey = () => 'taake-bakke' + hoy;
     return m;
