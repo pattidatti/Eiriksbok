@@ -17,6 +17,7 @@ import {
     stoff,
 } from './bygg';
 import { BLOMST, bakkefarge, blomstefarge, blomsterfelt } from './land';
+import { bartPaaUtkikken } from './utkikk';
 import * as mod from './vekster';
 
 type Rute = {
@@ -528,14 +529,14 @@ export class Natur {
             gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut);
         this.gress = new Mange(til, mod.gress(hoy), hoy ? 9000 : 4200, gs, false);
         this.gressUte = new Mange(til, mod.gressUte(), hoy ? 11000 : 3800, gs, false);
-        this.blomst = new Mange(til, mod.blomst(), 900, gs, false);
+        this.blomst = new Mange(til, mod.blomst(hoy), 900, gs, false);
         const blomstUt = hoy ? 185 : 125,
-            fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt);
+            fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt, ut);
         this.stoffer.push(fs);
         this.blomstUte = new Mange(
             til,
-            mod.blomsterflekk(hoy ? 7 : 5),
-            hoy ? 1500 : 700,
+            mod.blomsterflekk(hoy ? 7 : 4),
+            hoy ? 1500 : 520,
             fs,
             false
         );
@@ -781,6 +782,7 @@ export class Natur {
                 z = Z0 + rutetall(j, i, k * 2 + 8) * GRUTE;
             const iBy = Math.hypot(x, z) < BYRADIUS + 1;
             if ((iBy && !this.byGress?.(x, z)) || this.utenGress?.(x, z)) continue;
+            if (bartPaaUtkikken(x, z)) continue;
             const v = veiVed(x, z, V1);
             if (v.d < (v.bred < 2 ? 2 : 3.3)) continue;
             const e = elvVed(x, z, V1);
@@ -820,13 +822,13 @@ export class Natur {
             // Ranker henger utfor stupene, i tepper med bart berg imellom. De følger hellingen på veggen.
             if (
                 k > 45 &&
-                k < (hoyKvalitet ? 300 : 190) &&
+                k < (hoyKvalitet ? 240 : 150) &&
                 br > 1.6 &&
                 h > 2 &&
                 w[3] + w[4] < 0.35 &&
                 stoy(x / 11 + 60, z / 11) + stoy(h / 7, x / 40) * 0.35 > 0.12
             )
-                lite('ranke', x, y, z, 0.8 + tilf * 0.8, Math.atan2(-gx, -gz), -Math.atan(1 / br));
+                lite('ranke', x, y, z, 0.9 + tilf * 0.85, Math.atan2(-gx, -gz), -Math.atan(1 / br));
             // Småvekster: hver landsdel har sine egne.
             if (k < 46 && br < 0.85 && !iBy) {
                 const st = 0.75 + tilf * 0.6;
@@ -923,7 +925,7 @@ export class Natur {
                     // Glissere og grovere lenger ute, der du ikke ser forskjellen.
                     liste.push([
                         g,
-                        d < 2 ? (R < 3 ? 0.58 : 0.92) : R < 3 ? 0.38 : d < 3 ? 0.7 : 0.4,
+                        d < 2 ? (R < 3 ? 0.52 : 0.92) : R < 3 ? 0.38 : d < 3 ? 0.7 : 0.4,
                         d,
                     ]);
                 }

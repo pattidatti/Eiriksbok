@@ -148,7 +148,7 @@ const MODELL: Record<Del, () => Bygg> = {
         return b;
     },
     steinvegg: () =>
-        steiner(ny().boks(3, 3, 0.46, STEIN, 0, 1.5, 0), () => true, 10).boks(
+        steiner(ny().boks(3, 3, 0.46, STEIN, 0, 1.5, 0), () => true, kvalitet.hoy ? 9 : 4).boks(
             3,
             0.16,
             0.56,
@@ -238,7 +238,7 @@ const MODELL: Record<Del, () => Bygg> = {
     },
     grunnmur: () => {
         const b = ny().boks(3.04, 1, 0.4, STEIN2, 0, -0.5, 0);
-        for (let i = 0; i < 6; i++)
+        for (let i = 0; i < 6; i += kvalitet.hoy ? 1 : 2)
             b.boks(
                 0.4 + tilf() * 0.2,
                 0.3 + tilf() * 0.15,

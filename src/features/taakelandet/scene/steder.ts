@@ -21,6 +21,7 @@ import * as mod2 from './modeller2';
 import { Klynge } from './klynge';
 import { Myk } from './myk';
 import { MOBLER } from './mobler';
+import { Utkikk } from './utkikk';
 
 const LAGE: Record<string, () => T.BufferGeometry> = {
     ...HUSENE,
@@ -191,7 +192,7 @@ const FLAGG: Record<string, [string, string]> = {
     skog: ['#3f7a48', '#ffcf5a'],
     kyst: ['#3f7fa8', '#fff4dc'],
     fjell: ['#7f8fc0', '#ffffff'],
-    ild: ['#c8503a', '#ffcf5a'],
+    ild: ['#d8703a', '#4a2f42'],
     taake: ['#7a5fa8', '#d9c4ea'],
 };
 const VIMPLER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63', '#fff4dc'],
@@ -459,7 +460,7 @@ LAGE.stang = stang7;
 export class Steder {
     i = -1;
     plan: Plan = tomPlan();
-    private nokkel = '';
+    private nokkel = '?';
     private g: Klynge | null = null;
     private til: T.Object3D;
     private mat = stoff();
@@ -469,14 +470,18 @@ export class Steder {
     private efoy: T.InstancedMesh | null = null;
     private toymat = blafrestoff();
     readonly liv: Landsbyliv;
+    /** Leiren der alle begynner. Den står der alltid. */
+    private utkikk: Utkikk;
     constructor(til: T.Object3D) {
         this.til = til;
         this.royk = new Myk(til, 90, { kant: 0 });
         this.liv = new Landsbyliv(til, this.mat);
+        this.utkikk = new Utkikk(til, this.mat, LAGE, this.toymat);
     }
     /** Svart røyk over en leir. Den ses langt unna, så du vet hva du går mot. */
     tegn(w: Verden, kam: T.Camera) {
         this.g?.velg(kam);
+        this.utkikk.tegn(kam);
         this.royk.tom();
         if (this.i > 0 && w.stengt[this.i]) {
             const s = STED[this.i],
@@ -547,6 +552,8 @@ export class Steder {
         this.toy?.geometry.dispose();
         this.toy = null;
         this.plan = i < 0 ? tomPlan() : lagPlan(i, w.hus[i], !!w.stengt[i]);
+        this.plan.vegger.push(...this.utkikk.vegger);
+        this.plan.baal.push(this.utkikk.ild);
         if (i >= 0)
             this.g = new Klynge(
                 this.til,
@@ -574,6 +581,7 @@ export class Steder {
     }
     dispose() {
         this.g?.dispose();
+        this.utkikk.dispose();
         this.toy?.geometry.dispose();
         this.toymat.dispose();
         fjernKroner(this.kroner);
