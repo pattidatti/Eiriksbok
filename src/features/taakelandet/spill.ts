@@ -202,6 +202,8 @@ export class Spill {
     nett: Nett | null = null;
     /** Da du sist kastet noe selv. Ilden til andre skader deg bare i Tåkelandet. */
     private egetKast = -99;
+    /** Da Glokallen sist satte fyr på gulvet. Den ilden skader alle. */
+    sjefsild = -99;
 
     constructor(
         el: HTMLCanvasElement,
@@ -1675,7 +1677,11 @@ export class Spill {
         const j = this.jeg,
             r = this.stoffer.rute(j.x, j.z),
             maks = maksLiv(this.sp);
-        const min = !this.nett?.naer || this.nett.iTaaka() || this.naa - this.egetKast < 9;
+        const min =
+            !this.nett?.naer ||
+            this.nett.iTaaka() ||
+            this.naa - this.egetKast < 9 ||
+            this.naa - this.sjefsild < 5;
         if (r && r.ild > 0 && min && j.rull <= 0 && this.nede <= 0) {
             this.ildtid += dt;
             if (this.ildtid > 0.35) {

@@ -440,6 +440,7 @@ export class Fiender {
             z = k.z + Math.cos(k.r) * f;
         if (slag === 'is') s.stoffer.is(x, z, f ? 3 : 5.2);
         if (slag !== 'ild') return;
+        s.sjefsild = s.naa;
         // Ilden ligger i en ring utenfor beina hans.
         if (f) return s.stoffer.ild(x + Math.sin(k.r) * 1.6, z + Math.cos(k.r) * 1.6, 1.7);
         for (let i = 0; i < 7; i++)

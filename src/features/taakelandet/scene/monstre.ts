@@ -7,6 +7,7 @@ import { bland, jevn, klem } from '../regler/tall';
 import { felles, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
 import { Myk } from './myk';
+import { synes } from './syn';
 
 const base = new T.Matrix4(),
     lok = new T.Matrix4(),
@@ -283,6 +284,8 @@ export class Flokk {
                     ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
                     : 1);
         if (s <= 0.01) return;
+        const stor = HOYDE[k.dyr] * (k.stor ?? 1);
+        if (!synes(k.x, v.y + stor * 0.5, k.z, stor * 1.4, 4)) return;
         // Blinker raskere og raskere mot slutten av oppladningen.
         const blink = raa > 0.5 ? 0.5 + 0.5 * Math.sin(raa * raa * 42) : 0,
             hvit = k.t === 'dod' ? jevn(0.16 - dod, 0, 0.12) : klem(k.truffet / 0.12, 0, 1);
