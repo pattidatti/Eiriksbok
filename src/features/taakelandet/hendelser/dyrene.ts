@@ -234,15 +234,15 @@ const staerene: Scene['lag'] = (r) => {
                     // Skyen strekkes og klemmes som en levende ting.
                     str = 1 + 0.55 * Math.sin(w * 0.7),
                     a = f.a + w * (0.7 + f.k * 0.35),
-                    x = cx + Math.sin(a) * 11 * f.k * str,
-                    y = cy + Math.sin(f.b + w * 1.1) * 4.4 * f.k * (1.7 - str * 0.6),
-                    z = cz + Math.cos(a + f.b * 0.3) * 11 * f.k * (1.8 - str * 0.7);
+                    x = cx + Math.sin(a) * 17 * f.k * str,
+                    y = cy + Math.sin(f.b + w * 1.1) * 6.6 * f.k * (1.7 - str * 0.6),
+                    z = cz + Math.cos(a + f.b * 0.3) * 17 * f.k * (1.8 - str * 0.7);
                 m.legg(
                     x,
                     y + (1 - inn) * 30,
                     z,
                     a + 1.57,
-                    0.42,
+                    0.5,
                     0,
                     Math.sin(t * 17 + f.a * 9) * 0.7
                 );

@@ -4,7 +4,7 @@
 import { lyd } from '../lyd';
 import { bakke } from '../regler/kart';
 import type { Kryp } from '../regler/kryp';
-import { gjor } from '../regler/spiller';
+import { gjor, maksLiv } from '../regler/spiller';
 import type { Tingen } from '../regler/ting';
 import type { Scene } from './leder';
 import type { Rom } from './rom';
@@ -253,7 +253,7 @@ const jakten: Scene['lag'] = (r) => {
                 if (h.manus) h.manus.nikk = fri > 1.4 && fri < 3 ? 1.3 : 0;
                 if (fri > 2 && fri - dt <= 2) {
                     r.gi(h.x, h.z, { kobber: 8, ting: [['urt', 3]], xp: ['slaas', 20] });
-                    s.sp.liv += 20;
+                    s.sp.liv = Math.max(s.sp.liv, Math.min(maksLiv(s.sp), s.sp.liv + 20));
                     s.effekter.sprut(h.x, h.y + 1.6, h.z, 22, ['#b8ffd9', '#fff6b0'], {
                         fart: 2.4,
                         opp: 4,
@@ -291,7 +291,7 @@ const jakten: Scene['lag'] = (r) => {
                 fri = 0.01;
                 mal.skjult = true;
             }
-            return r.tid > 70;
+            return r.tid > 50;
         },
     };
 };

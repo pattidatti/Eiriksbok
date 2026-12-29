@@ -75,7 +75,7 @@ const lagBit = (i: number, j: number, id: string): Bit | null => {
     const r = lagTilfeldig(Math.floor(rutetall(i, j, 211) * 1e9)),
         // Tettest rundt der alle begynner.
         naer = Math.hypot((i + 0.5) * BITRUTE + 60, (j + 0.5) * BITRUTE - 170) < 420;
-    if (r() > (naer ? 0.7 : 0.46)) return null;
+    if (r() > (naer ? 0.74 : 0.54)) return null;
     for (let n = 0; n < 5; n++) {
         const x = (i + 0.1 + r() * 0.8) * BITRUTE,
             z = (j + 0.1 + r() * 0.8) * BITRUTE,
