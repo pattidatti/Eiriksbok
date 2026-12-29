@@ -356,7 +356,14 @@ export class Kropp {
             s.stov(j.x, y, j.z, klem(fart, 4, 16));
             lyd('lande', klem(fart / 40, 0.08, 0.6));
         }
-        if (fart > 15) s.kamera.stot(klem((fart - 14) / 40, 0.05, 0.4));
+        // Bildet synker litt når knærne bøyer seg, mer jo hardere du lander.
+        if (fart > 5) s.kamera.dytt(0, -1, 0, klem((fart - 4) / 70, 0.02, 0.3));
+        if (fart > 16) {
+            s.kamera.stot(klem((fart - 15) / 60, 0.04, 0.22));
+            // Støvet går utover i en ring.
+            s.stov(j.x, y, j.z, 12);
+            lyd('dunk', klem((fart - 14) / 30, 0.1, 0.6));
+        }
         // Et fall på mer enn sju meter gjør vondt. Høyt nivå i Klatre tåler mer.
         const taaler = (7 + niva(s.sp, 'klatre') * 0.12) * (kan(s.sp, 'kattefot') ? 2 : 1);
         if (fall > taaler && fart > 17) {

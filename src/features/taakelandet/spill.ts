@@ -51,7 +51,7 @@ import {
     type Spiller,
 } from './regler/spiller';
 import { Stoffer } from './regler/stoffer';
-import { klem, lagTilfeldig, vinkel } from './regler/tall';
+import { bland, jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
 import { KAPPER, pakkUtseende } from './regler/utseende';
 import type { Verden } from './regler/verden';
 import { kan } from './regler/evner';
@@ -109,8 +109,8 @@ import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulescene } from './scene/hule';
 import { Klynge } from './scene/klynge';
-import { Blikk } from './scene/blikk';
-import { Kamera, UTE, type Kameraverden } from './scene/kamera';
+import { Blikk, ruver } from './scene/blikk';
+import { Kamera, ROLIG, UTE, type Kameraverden } from './scene/kamera';
 import { Kropp } from './kropp';
 import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
@@ -204,6 +204,8 @@ export class Spill {
     private rnd = lagTilfeldig(81273);
     readonly kropp = new Kropp(this);
     private frys = 0;
+    /** Kort sakte film etter det siste slaget mot noe stort, i ekte sekunder. */
+    private sakte = 0;
     siden = 9;
     slagpaa: 'kryp' | 'ting' | 'luft' = 'luft';
     private ting: Ting | null = null;
@@ -436,9 +438,33 @@ export class Spill {
     nyeVegger() {
         this.vegger = [...this.by.vegger, ...this.samfunn.vegger];
     }
+    /** Et troll eller en kjempe faller: verden holder pusten et øyeblikk, så du rekker å se det. */
+    private sisteSlag(k: Kryp) {
+        const j = this.jeg,
+            stor = ruver(k),
+            dx = k.x - j.x,
+            dz = k.z - j.z,
+            d = Math.hypot(dx, dz) || 1;
+        if (stor < 0.9 || d > 16 || this.nede > 0) return;
+        const kjempe = k.dyr === 'kjempe';
+        this.frys = Math.max(this.frys, kjempe ? 0.16 : 0.12);
+        if (!ROLIG.matches) this.sakte = kjempe ? 1.1 : 0.6;
+        this.kamera.dytt(dx / d, 0, dz / d, kjempe ? 0.36 : 0.24);
+        this.kamera.drag(kjempe ? -9 : -6);
+        this.effekter.sprut(
+            k.x,
+            this.gulv(k.x, k.z) + ARTER[k.dyr].r * (k.stor ?? 1) + 0.6,
+            k.z,
+            kjempe ? 60 : 34,
+            ['#ffffff', '#ffe9a8', '#ffb23f'],
+            { fart: kjempe ? 11 : 8, opp: 6, s: 0.2, liv: 0.8, g: 6, spred: 1.2, glo: true }
+        );
+        lyd('hardt', 1);
+    }
     drepte(k: Kryp) {
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
+        this.sisteSlag(k);
         if (!this.hule) return;
         const rom = romVed(this.hule.h, k.hx, k.hz);
         if (
@@ -885,7 +911,8 @@ export class Spill {
             ekstra = this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 2 : 1,
             hendt: Treff[] = [];
         if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4);
-        let n = 0;
+        let n = 0,
+            tyngst = 0;
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
             const a = ARTER[k.dyr],
@@ -908,6 +935,7 @@ export class Spill {
                 gitt = this.fiender.slaa(k, s, j.x, j.z, tung ? 9 : 4, hendt),
                 y = this.gulv(k.x, k.z) + a.r + 0.5;
             n++;
+            tyngst = Math.max(tyngst, ruver(k));
             this.tall.vis(
                 String(gitt),
                 k.x,
@@ -917,17 +945,25 @@ export class Spill {
                 tung ? 1.35 : 1
             );
             this.effekter.sprut(k.x, y, k.z, tung ? 18 : 9, ['#ffffff', '#ffd23f', '#ff5d73'], {
-                fart: tung ? 8 : 5,
+                fart: tung ? 5 : 3,
                 opp: 4,
                 s: 0.16,
                 liv: 0.45,
                 glo: true,
+                // Gnistene flyr den veien du slår.
+                mot: { x: Math.sin(j.vilR) * (tung ? 9 : 5), z: Math.cos(j.vilR) * (tung ? 9 : 5) },
             });
         }
         if (this.nett?.iTaaka()) n += this.slaElever(tung);
+        const vx = Math.sin(j.vilR),
+            vz = Math.cos(j.vilR);
+        // Det tredje slaget går i bakken, om det treffer noen eller ikke.
+        if (tung) this.stov(j.x + vx * 1.3, j.y, j.z + vz * 1.3, n ? 14 : 8);
         if (n) {
-            this.frys = tung ? 0.1 : 0.045;
-            this.kamera.stot(tung ? 0.2 : 0.07);
+            // Jo tyngre den er, jo mer tar den imot.
+            this.frys = (tung ? 0.09 : 0.04) + Math.min(1, tyngst) * (tung ? 0.03 : 0.015);
+            this.kamera.stot(tung ? 0.14 : 0.04);
+            this.kamera.dytt(vx, tung ? -0.35 : 0, vz, tung ? 0.17 : 0.06);
             if (tung) this.kamera.drag(-5);
             lyd(tung ? 'hardt' : 'treff');
             this.fiender.hendt(hendt);
@@ -1313,7 +1349,8 @@ export class Spill {
             s: 0.24,
             liv: 0.6,
         });
-        this.kamera.stot(0.42);
+        this.kamera.stot(0.26);
+        this.kamera.dytt(0, -1, 0, 0.3);
         this.frys = 0.09;
         lyd('hardt', 1);
         lyd('dunk', 0.7);
@@ -1364,7 +1401,8 @@ export class Spill {
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
         j.blink = 0.18;
         this.frys = 0.06;
-        this.kamera.stot(0.32);
+        this.kamera.stot(0.2);
+        this.kamera.dytt((j.x - fx) / d, 0, (j.z - fz) / d, klem(0.06 + dytt * 0.016, 0.06, 0.26));
         lyd('au');
         this.tall.vis(String(s), j.x, j.y + 1.9, j.z, 'vondt', 1.2);
         this.effekter.sprut(j.x, j.y + 1, j.z, 10, ['#ff5d73', '#ffffff'], {
@@ -1809,7 +1847,9 @@ export class Spill {
     /* ---------- ett steg ---------- */
     steg(dt0: number) {
         this.frys = Math.max(0, this.frys - dt0);
-        const dt = this.frys > 0 ? dt0 * 0.06 : dt0,
+        if (this.frys <= 0) this.sakte = Math.max(0, this.sakte - dt0);
+        // Farten kommer mykt tilbake på slutten.
+        const dt = dt0 * (this.frys > 0 ? 0.06 : bland(1, 0.3, jevn(this.sakte, 0, 0.35))),
             j = this.jeg;
         this.naa += dt;
         felles.tid.value += dt;

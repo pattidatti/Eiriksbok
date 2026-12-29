@@ -66,6 +66,7 @@ const F: Record<string, T.Color> = {};
 export const farge = (c: string) => (F[c] ??= new T.Color(c));
 const HVIT = new T.Color(1, 1, 1);
 
+const STILLE = { x: 0, z: 0 };
 export class Effekter {
     readonly rot = new T.Group();
     private biter: Bit[] = [];
@@ -214,6 +215,8 @@ export class Effekter {
             glo?: boolean;
             sprett?: boolean;
             spred?: number;
+            /** Alt flyr mest denne veien, i meter i sekundet. */
+            mot?: { x: number; z: number };
         } = {}
     ) {
         const {
@@ -225,6 +228,7 @@ export class Effekter {
             glo = false,
             sprett = true,
             spred = 0.2,
+            mot = STILLE,
         } = o;
         for (let i = 0; i < n && this.biter.length < 480; i++) {
             const a = Math.random() * 6.283,
@@ -233,9 +237,9 @@ export class Effekter {
                 x: x + (Math.random() - 0.5) * spred,
                 y: y + (Math.random() - 0.5) * spred,
                 z: z + (Math.random() - 0.5) * spred,
-                vx: Math.cos(a) * v,
+                vx: Math.cos(a) * v + mot.x * (0.5 + Math.random() * 0.5),
                 vy: opp * (0.4 + Math.random() * 0.8),
-                vz: Math.sin(a) * v,
+                vz: Math.sin(a) * v + mot.z * (0.5 + Math.random() * 0.5),
                 liv: 0,
                 maks: liv * (0.6 + Math.random() * 0.7),
                 s: s * (0.6 + Math.random() * 0.8),

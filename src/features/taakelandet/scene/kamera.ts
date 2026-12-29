@@ -32,11 +32,13 @@ export type Kameraverden = {
     skyvUt: (p: { x: number; z: number }, r: number, y: number) => void;
 };
 /** Noen blir uvel av bilder som rister og drar seg. De har sagt fra om det i maskinen sin. */
-const ROLIG =
+export const ROLIG =
     typeof matchMedia === 'undefined'
         ? { matches: false }
         : matchMedia('(prefers-reduced-motion: reduce)');
 const P = { x: 0, z: 0 };
+/** Hvor stramt kameraet fjærer tilbake etter et dytt. */
+const FJAER = 15;
 /** Standardvinkelen og avstanden når du er ute. */
 export const UTE = { vipp: 0.12, avstand: 7.4 };
 
@@ -75,6 +77,19 @@ export class Kamera {
     }
     drag(n: number) {
         this.spark = n;
+    }
+    private skjov = new T.Vector3();
+    private skjovfart = new T.Vector3();
+    /**
+     * Et dytt i én retning: `n` meter ut, og så rolig tilbake uten å svinge. Det forteller hvilken vei
+     * slaget gikk, og er snillere mot øynene enn risting.
+     */
+    dytt(x: number, y: number, z: number, n: number) {
+        const v = n * FJAER * Math.E * (ROLIG.matches ? 0.2 : 1);
+        this.skjovfart.x += x * v;
+        this.skjovfart.y += y * v;
+        this.skjovfart.z += z * v;
+        this.skjovfart.clampLength(0, 0.4 * FJAER * Math.E);
     }
     hopp() {
         this.start = true;
@@ -323,6 +338,12 @@ export class Kamera {
         if (this.flukt) this.flyvei(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
         if (this.forfra) this.seForfra(p, !!hule);
+        // En fjær som er akkurat så stiv at den ikke svinger forbi.
+        const { skjov, skjovfart: sf } = this,
+            du = Math.min(dt, 0.04);
+        sf.addScaledVector(skjov, -FJAER * FJAER * du).multiplyScalar(Math.exp(-2 * FJAER * du));
+        skjov.addScaledVector(sf, du);
+        c.position.add(skjov);
         if (this.rist > 0.002) {
             const t = na * 43,
                 k = rolig ? 0.25 : 1;
