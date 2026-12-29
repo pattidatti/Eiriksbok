@@ -1,0 +1,107 @@
+/* Hører til theme.ts. Når bakgrunnen er mørk, er blekket lyst. Men teksten på et gult klipp skal
+   fortsatt være mørk. Derfor bytter blekket verdi inne i de fargede flatene, og tilbake igjen
+   på knappene som ligger oppå dem. */
+
+:root {
+    --studio-ink: #0f1830;
+    --studio-ink-dempet: #33405c;
+}
+
+.studio-topp {
+    background-color: var(--studio-topp, var(--color-blekk));
+    color: #fff;
+}
+/** Kanten mellom låta og feltet under. Hvit strek på mørk bunn blir for hard. */
+.studio-kant {
+    border-color: var(--studio-topp, var(--color-blekk));
+}
+html[data-studio-mork] .studio-topp {
+    color: var(--studio-blekk);
+}
+
+@layer components {
+    html[data-studio-tema] {
+        .bg-blekk,
+        .bg-aksent,
+        .studio-kilde {
+            --color-white: var(--studio-paa);
+        }
+        .bg-rose-600 {
+            --color-rose-600: #d0103c;
+        }
+
+        :is(
+            .bg-gul,
+            .bg-himmel,
+            .bg-korall,
+            .bg-emerald-200,
+            .bg-emerald-300,
+            .bg-violet-300,
+            .bg-rose-300,
+            .bg-orange-300,
+            .bg-teal-200,
+            .bg-indigo-300
+        ) {
+            --color-blekk: var(--studio-ink);
+            --color-dempet: var(--studio-ink-dempet);
+            --color-emerald-700: #046c4e;
+            --color-rose-600: #be123c;
+            --color-rose-700: #be123c;
+            color: var(--studio-ink);
+
+            .bg-blekk {
+                --color-white: #fff;
+            }
+            .bg-side,
+            .bg-band,
+            .bg-pille,
+            .bg-valgt {
+                --color-blekk: var(--studio-blekk);
+                --color-dempet: var(--studio-dempet);
+                color: var(--studio-blekk);
+            }
+        }
+
+        /* Et klaviatur er hvitt og svart uansett. */
+        .studio-tangenter {
+            --color-blekk: #10182c;
+            --color-dempet: #44526e;
+            --color-white: #fff;
+            --color-slate-700: #1f2942;
+            --color-aksent: #2456e6;
+            --color-linje: #aab6cb;
+
+            .bg-side {
+                --color-side: #fff;
+            }
+            .bg-aksent,
+            .bg-blekk {
+                --color-white: #fff;
+            }
+        }
+    }
+    html[data-studio-mork] .studio-tangenter .bg-side {
+        --color-side: #dfe4ee;
+    }
+}
+
+html[data-studio-mork] {
+    --neon-accent: var(--studio-aksent);
+
+    dialog[open] {
+        outline: 1px solid var(--studio-linje);
+    }
+    /* En blå kant synes dårlig på et blått klipp. */
+    [data-klipp].outline-aksent {
+        outline-color: var(--studio-blekk);
+    }
+    dialog::backdrop {
+        background-color: rgb(0 0 0 / 0.62);
+    }
+}
+
+html[data-studio-bytter]::view-transition-old(root),
+html[data-studio-bytter]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}

@@ -15,6 +15,7 @@ import { drag } from './hooks';
 import { clamp } from './model';
 import { Knob } from './parts';
 import { useScale } from './size';
+import { useThemeStamp } from './theme';
 import { useStudio } from './store';
 
 interface EqViewProps {
@@ -60,6 +61,7 @@ function responseOf(values: Record<string, number>): number[] {
 /** EQ med tegning: lyden som går gjennom ligger bak, og hvert bånd er et punkt eleven kan dra i. */
 export function EqView({ trackId, device, onChange, full }: EqViewProps) {
     const scale = useScale();
+    const stamp = useThemeStamp();
     const [width, height] = [(full ? 340 : 440) * scale, 130 * scale];
     const { values } = device;
     const chosen = useStudio((s) => s.eqBand);
@@ -116,7 +118,7 @@ export function EqView({ trackId, device, onChange, full }: EqViewProps) {
         };
         frame = requestAnimationFrame(draw);
         return () => cancelAnimationFrame(frame);
-    }, [trackId, device.id, width, height]);
+    }, [trackId, device.id, width, height, stamp]);
 
     const put = (band: EqBand, part: { f?: number; g?: number; q?: number }) => {
         const next = { ...values };

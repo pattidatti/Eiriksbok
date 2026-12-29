@@ -84,7 +84,7 @@ function Moves({ clip, track }: { clip: Clip; track: Track }) {
                 data-bevegelse={id}
                 className="relative min-w-32 shrink-0 rounded-lg bg-band px-2 pt-1 pb-1.5"
             >
-                <span className="block truncate pr-6 text-[max(13px,0.8125rem)] font-bold text-blekk">
+                <span className="block truncate pr-6 text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk">
                     {name}
                 </span>
                 <svg

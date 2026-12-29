@@ -5,7 +5,7 @@ import { findKey } from '../latverksted/theory';
 import { touch } from './actions';
 import { patchOf } from './engine';
 import { repeatCurves } from './curves';
-import { drag, placeIn, usePlayhead } from './hooks';
+import { drag, placeIn, usePlayhead, useRoom } from './hooks';
 import {
     clamp,
     HIGH_PITCH,
@@ -45,6 +45,8 @@ const GRIDS = [
     { id: '0.125', label: '1/32' },
     { id: String(1 / 3), label: 'Triol' },
 ];
+/** Så mange punkter kan ett slag fylle. */
+const WIDEST = 320;
 const TRIPLET = String(1 / 3);
 
 interface PianoRollProps {
@@ -60,7 +62,8 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const [ROW, KEYS_WIDTH] = (compact ? [28, 56] : [16, 64]).map((v) => Math.round(v * scale));
     const RULER = Math.round((compact ? 30 : 22) * scale);
     const [gridId, setGridId] = useState('0.5');
-    const [zoom, setZoom] = useState(44);
+    // Klippet fyller feltet til eleven zoomer selv.
+    const [zoomed, setZoom] = useState<{ id: string; zoom: number } | null>(null);
     const [chord, setChord] = useState(false);
     const [onlyKey, setOnlyKey] = useState(true);
     const [lane, setLane] = useState('styrke');
@@ -77,6 +80,9 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
     const lastLength = useRef(0);
     const grid = Number(gridId);
     const notes = draft ?? clip.notes;
+    const room = useRoom(scroller);
+    const fits = clamp((room - KEYS_WIDTH - 44) / clip.src, 22 * scale, WIDEST);
+    const zoom = zoomed?.id === clip.id ? zoomed.zoom : fits;
     const width = clip.src * zoom;
 
     usePlayhead((beat) => {
@@ -96,9 +102,9 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         const beat = (box.scrollLeft + x - KEYS_WIDTH) / from;
         return (ratio: number) => {
             const now = zoomNow.current;
-            const next = clamp(from * ratio, 8, 240);
+            const next = clamp(from * ratio, 8, WIDEST);
             if (next === now) return;
-            flushSync(() => setZoom(next));
+            flushSync(() => setZoom({ id: clip.id, zoom: next }));
             box.scrollLeft = beat * next - x + KEYS_WIDTH;
         };
     };
@@ -108,8 +114,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         sideways: (target) => target.closest('[data-linjal]') !== null,
     });
     const showAll = () => {
-        const room = scroller.current!.clientWidth - KEYS_WIDTH - 24;
-        setZoom(clamp(room / clip.src, 8, 240));
+        setZoom({ id: clip.id, zoom: clamp((room - KEYS_WIDTH - 24) / clip.src, 8, WIDEST) });
         scroller.current!.scrollLeft = 0;
     };
 
@@ -125,7 +130,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
         if (box) box.scrollTop = (HIGH_PITCH - middle) * ROW - box.clientHeight / 2;
         // Bare når et nytt klipp åpnes, ikke for hver tone.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [clip.id]);
+    }, [clip.id, ROW]);
 
     /** Verktøyene kan legge tonene et helt annet sted. Da følger ruta etter. */
     const follow = (notes: Note[]) => {
@@ -631,7 +636,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                         ).map((beat) => (
                             <span
                                 key={beat}
-                                className={`absolute inset-y-0 border-l pl-1 text-[max(13px,0.8125rem)] leading-snug tabular-nums ${beat % 4 === 0 ? 'border-slate-400 font-bold text-blekk' : 'border-linje text-dempet'}`}
+                                className={`absolute inset-y-0 border-l pl-1 text-[max(var(--minst,13px),0.8125rem)] leading-snug tabular-nums ${beat % 4 === 0 ? 'border-slate-400 font-bold text-blekk' : 'border-linje text-dempet'}`}
                                 style={{ left: beat * zoom }}
                             >
                                 {beat % 4 === 0
@@ -646,7 +651,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     style={{ width: KEYS_WIDTH + width + 40, height: ROWS * ROW }}
                 >
                     <div
-                        className="sticky left-0 z-20 shrink-0 bg-side"
+                        className="studio-tangenter sticky left-0 z-20 shrink-0 bg-side"
                         style={{ width: KEYS_WIDTH }}
                     >
                         {rows.map(({ pitch, name, inside, tonic }) => (
@@ -655,7 +660,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                                 type="button"
                                 tabIndex={-1}
                                 onPointerDown={() => listen(pitch)}
-                                className={`block w-full border-r border-b border-linje pr-2 text-right text-[max(13px,0.8125rem)] leading-none ${
+                                className={`block w-full border-r border-b border-linje pr-2 text-right text-[max(var(--minst,13px),0.8125rem)] leading-none ${
                                     name.length > 1
                                         ? 'bg-slate-700 text-white'
                                         : 'bg-side text-blekk'
@@ -685,7 +690,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                             className="absolute inset-0"
                             style={{
                                 backgroundImage:
-                                    'linear-gradient(to right, var(--color-slate-400) 1px, transparent 1px), linear-gradient(to right, var(--color-linje) 1px, transparent 1px)',
+                                    'linear-gradient(to right, var(--color-takt) 1px, transparent 1px), linear-gradient(to right, var(--color-rute) 1px, transparent 1px)',
                                 backgroundSize: `${4 * zoom}px 100%, ${Math.max(grid, 8 / zoom) * zoom}px 100%`,
                             }}
                         />
@@ -756,7 +761,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                     style={{ width: KEYS_WIDTH + width + 40, height: STRENGTH }}
                 >
                     <div
-                        className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[max(13px,0.8125rem)] font-bold text-dempet"
+                        className="sticky left-0 z-10 flex shrink-0 flex-col bg-side px-1 pt-1 text-[max(var(--minst,13px),0.8125rem)] font-bold text-dempet"
                         style={{ width: KEYS_WIDTH }}
                     >
                         {LANES.filter(({ id }) => synth || id !== 'puls').map(
@@ -784,7 +789,7 @@ export function PianoRoll({ clip, track, keyId }: PianoRollProps) {
                             notes.map((note) => (
                                 <span
                                     key={note.id}
-                                    className={`pointer-events-none absolute overflow-hidden border-t-4 pl-0.5 text-[max(13px,0.8125rem)] leading-4 font-bold whitespace-nowrap ${note.pulse === undefined ? 'border-linje text-dempet' : 'border-aksent text-blekk'}`}
+                                    className={`pointer-events-none absolute overflow-hidden border-t-4 pl-0.5 text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold whitespace-nowrap ${note.pulse === undefined ? 'border-linje text-dempet' : 'border-aksent text-blekk'}`}
                                     style={{
                                         left: note.at * zoom,
                                         width: Math.max(6, note.len * zoom - 2),

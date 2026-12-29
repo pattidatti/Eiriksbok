@@ -331,7 +331,7 @@ export function Timeline({ project }: { project: Project }) {
     };
 
     const lines = {
-        backgroundImage: `linear-gradient(to right, var(--color-linje) 1px, transparent 1px)${zoom >= 16 ? ', linear-gradient(to right, var(--color-pille) 1px, transparent 1px)' : ''}`,
+        backgroundImage: `linear-gradient(to right, var(--color-takt) 1px, transparent 1px)${zoom >= 16 ? ', linear-gradient(to right, var(--color-rute) 1px, transparent 1px)' : ''}`,
         backgroundSize: `${barWidth * everyBar}px 100%, ${zoom}px 100%`,
     };
     const { loop } = project;
@@ -430,7 +430,7 @@ export function Timeline({ project }: { project: Project }) {
                                         title="Trykk for å gå hit. Høyreklikk for flere valg."
                                         onClick={() => seek(at)}
                                         onContextMenu={(e) => markMenu(e, i, at, to)}
-                                        className="focus-ring absolute top-0 overflow-hidden rounded-md bg-side text-left text-[max(13px,0.8125rem)] font-bold text-blekk hover:brightness-95"
+                                        className="focus-ring absolute top-0 overflow-hidden rounded-md bg-side text-left text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk hover:brightness-95"
                                         style={{
                                             left: at * zoom,
                                             width: (to - at) * zoom - 2,

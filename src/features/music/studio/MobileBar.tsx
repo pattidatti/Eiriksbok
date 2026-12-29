@@ -7,7 +7,7 @@ import { Dialog } from './Dialogs';
 import { changeKey, percent, QUANTUMS, type Project } from './model';
 import { Dial, IconButton, Picker, SmallButton } from './parts';
 import type { Layout } from './screen';
-import { SizeSteps } from './SizeButton';
+import { LookPanel } from './LookPanel';
 import { edit, redo, set, undo, useStudio } from './store';
 import { CatchButton, LiveButton, Place, PlayButton, RecordButton, Tempo } from './Transport';
 
@@ -104,7 +104,6 @@ function SongSheet({ project, layout, onClose, onExport, onHelp }: MobileBarProp
         onClose();
         action();
     };
-    const screen = document.documentElement;
     return (
         <Dialog title="Låta" onClose={onClose}>
             <label className={field}>
@@ -183,22 +182,10 @@ function SongSheet({ project, layout, onClose, onExport, onHelp }: MobileBarProp
                 <SmallButton disabled={!canRedo} onClick={redo}>
                     <Redo2 className="size-4" /> Gjør om igjen
                 </SmallButton>
-                {document.fullscreenEnabled && (
-                    <SmallButton
-                        onClick={go(() => {
-                            const change = document.fullscreenElement
-                                ? document.exitFullscreen()
-                                : screen.requestFullscreen({ navigationUI: 'hide' });
-                            change.catch(() => undefined);
-                        })}
-                    >
-                        {document.fullscreenElement ? 'Vanlig skjerm' : 'Fullskjerm'}
-                    </SmallButton>
-                )}
             </div>
             <div className={field}>
-                Størrelse på knapper og tekst
-                <SizeSteps />
+                Utseende
+                <LookPanel />
             </div>
             <div className="flex flex-wrap gap-2 border-t border-linje pt-4">
                 <Button onClick={go(onExport)}>Last ned</Button>

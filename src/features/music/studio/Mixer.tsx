@@ -40,7 +40,7 @@ export function EffectButton({ track, icon }: { track: EffectOwner; icon?: boole
                 title={names ? `${names}. Trykk for å endre.` : 'Ingen effekter'}
                 aria-label={`${on.length} effekter på ${track.name}`}
                 onClick={() => showDevice(track.id)}
-                className="pressable focus-ring h-6 min-w-0 flex-1 truncate rounded-md bg-pille px-1.5 text-left text-[max(13px,0.8125rem)] font-bold text-blekk hover:bg-valgt pointer-coarse:h-9"
+                className="pressable focus-ring h-6 min-w-0 flex-1 truncate rounded-md bg-pille px-1.5 text-left text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk hover:bg-valgt pointer-coarse:h-9"
             >
                 {icon ? on.length : names || 'Ingen effekter'}
             </button>
@@ -127,7 +127,7 @@ function EffectSlots({ track }: { track: EffectOwner }) {
                         type="button"
                         title={`${nameOf(device)}: ${findDevice(device.type)?.text}`}
                         onClick={() => showDevice(track.id, device.id)}
-                        className="focus-ring h-full min-w-0 flex-1 truncate rounded-md pr-1 text-left text-[max(13px,0.8125rem)] font-bold text-blekk"
+                        className="focus-ring h-full min-w-0 flex-1 truncate rounded-md pr-1 text-left text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk"
                     >
                         {nameOf(device)}
                     </button>
@@ -197,9 +197,28 @@ export function Meter({ trackId, flat }: { trackId?: string; flat?: boolean }) {
     );
 }
 
+/** Klippet som spiller, lyser i takt med lyden. Synes bare på mørk bunn. */
+export function Glow({ trackId, color }: { trackId: string; color: string }) {
+    const light = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        let shown = 0;
+        return onPulse(() => {
+            shown = Math.max(level(trackId), shown * 0.8);
+            if (light.current) light.current.style.opacity = Math.min(1, shown * 1.6).toFixed(2);
+        });
+    }, [trackId]);
+    return (
+        <span
+            ref={light}
+            aria-hidden
+            className={`pointer-events-none absolute -inset-0.5 rounded-lg opacity-0 blur-[7px] will-change-[opacity] motion-reduce:hidden ${color}`}
+        />
+    );
+}
+
 export function MuteSolo({ track }: { track: Track }) {
     const style =
-        'pressable focus-ring h-6 rounded-md px-1.5 pointer-coarse:h-9 text-[max(13px,0.8125rem)] font-bold';
+        'pressable focus-ring h-6 rounded-md px-1.5 pointer-coarse:h-9 text-[max(var(--minst,13px),0.8125rem)] font-bold';
     return (
         <>
             <button
@@ -319,7 +338,7 @@ export function MainChannel({ project, small }: { project: Project; small: boole
     if (small) {
         return (
             <div className="flex flex-col gap-1 px-1.5 py-1.5">
-                <span className="flex h-6 items-center justify-center text-[max(13px,0.8125rem)] font-bold pointer-coarse:h-9">
+                <span className="flex h-6 items-center justify-center text-[max(var(--minst,13px),0.8125rem)] font-bold pointer-coarse:h-9">
                     Hele låta
                 </span>
                 <EffectButton track={whole} />
@@ -345,7 +364,7 @@ export function MainChannel({ project, small }: { project: Project; small: boole
                 <Fader label="Volum på hele låta" value={project.volume} onChange={volume} />
                 <Meter />
             </div>
-            <span className="flex h-6 items-center justify-center text-[max(13px,0.8125rem)] font-bold">
+            <span className="flex h-6 items-center justify-center text-[max(var(--minst,13px),0.8125rem)] font-bold">
                 Hele låta
             </span>
         </div>

@@ -25,6 +25,7 @@ import { SessionView } from './SessionView';
 import { onShortcut } from './shortcuts';
 import { resizePart, useRootScale, useSizes } from './size';
 import { get, saveNow, set, useStudio, type PanelId } from './store';
+import { useStudioTheme } from './theme';
 import { Timeline } from './Timeline';
 import { useTip } from './hints';
 import { Tips } from './Tips';
@@ -61,6 +62,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
     const compact = layout !== 'bred';
     const root = useRef<HTMLDivElement>(null);
     useFingers(root);
+    useStudioTheme();
     useRootScale();
     const { scale, devices } = useSizes();
     // Oppsettet byttes når en Fold åpnes. Da forsvinner tangentene fingrene lå på.
@@ -187,7 +189,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
                             <section
                                 aria-label="Verktøy"
                                 onPointerDownCapture={() => set({ focus: 'panel' })}
-                                className="relative flex shrink-0 flex-col border-t-2 border-blekk bg-side"
+                                className="relative flex shrink-0 flex-col border-t-2 studio-kant bg-side"
                                 style={{ height: panel ? shown + strip : strip }}
                             >
                                 {panel && (
@@ -246,7 +248,7 @@ export function Studio({ project, onClose }: { project: Project; onClose: () => 
             {message && (mission || !tip) && (
                 <p
                     role="alert"
-                    className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 bg-blekk px-6 py-3 text-center text-white shadow-lg ${compact ? 'bottom-32 w-max max-w-[92%] rounded-rad' : panel ? 'top-14 rounded-full' : 'bottom-12 rounded-full'}`}
+                    className={`pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 studio-topp px-6 py-3 text-center shadow-lg ${compact ? 'bottom-32 w-max max-w-[92%] rounded-rad' : panel ? 'top-14 rounded-full' : 'bottom-12 rounded-full'}`}
                 >
                     {message}
                 </p>

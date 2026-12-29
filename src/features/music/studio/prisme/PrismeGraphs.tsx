@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { drag } from '../hooks';
+import { useThemeStamp } from '../theme';
 import { clamp } from '../model';
 import { drawTable, DRAW_POINTS } from './tables';
 import { envTime, filterHertz, INDEX, LFO_POINTS, type PrismePatch } from './spec';
@@ -53,6 +54,8 @@ interface WaveProps {
 
 /** Alle bølgene i familien bak hverandre. Den som høres nå, er tykk og beveger seg. */
 export function WaveView({ patch, x, className = '' }: WaveProps) {
+    // Tegnes på nytt når fargene byttes.
+    useThemeStamp();
     const canvas = useRef<HTMLCanvasElement>(null);
     const seen = useRef('');
     const { values } = patch;
@@ -145,6 +148,8 @@ function passes(type: number, cut: number, res: number, f: number): number {
 
 /** Kurven viser hva filteret slipper gjennom. Dra i den for å skru. */
 export function FilterView({ trackId, patch }: { trackId: string; patch: PrismePatch }) {
+    // Tegnes på nytt når fargene byttes.
+    useThemeStamp();
     const canvas = useRef<HTMLCanvasElement>(null);
     const seen = useRef('');
     const { values } = patch;

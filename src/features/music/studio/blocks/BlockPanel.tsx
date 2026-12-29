@@ -221,7 +221,7 @@ export function BlockPanel({ project }: { project: Project }) {
                 relatives(genre).map((style) => [
                     <h3
                         key={style.id}
-                        className="col-span-full pt-1 text-[max(13px,0.8125rem)] font-extrabold text-dempet"
+                        className="col-span-full pt-1 text-[max(var(--minst,13px),0.8125rem)] font-extrabold text-dempet"
                     >
                         Passer også: {style.name}
                     </h3>,
@@ -245,7 +245,7 @@ export function BlockPanel({ project }: { project: Project }) {
                         {tabs}
                         {tools}
                         {!otherSound && (
-                            <span className="ml-auto truncate text-[max(13px,0.8125rem)] text-dempet">
+                            <span className="ml-auto truncate text-[max(var(--minst,13px),0.8125rem)] text-dempet">
                                 {view === 'rute' ? `${row}. ` : ''}Pil til siden blar
                             </span>
                         )}
@@ -323,7 +323,13 @@ export function BlockPanel({ project }: { project: Project }) {
 function Field({ name, wide, children }: { name: string; wide: boolean; children: ReactNode }) {
     return (
         <label className={`flex min-w-0 ${wide ? 'flex-col' : 'flex-1 items-center'}`}>
-            <span className={wide ? 'text-[max(13px,0.8125rem)] font-bold text-blekk' : 'sr-only'}>
+            <span
+                className={
+                    wide
+                        ? 'text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk'
+                        : 'sr-only'
+                }
+            >
                 {name}
             </span>
             {children}

@@ -79,7 +79,7 @@ export function Dial({ label, value, min, max, step = 0.01, rest, show, onChange
         <label className="block min-w-0">
             <span className="flex items-baseline justify-between gap-2 text-under">
                 <span className="font-bold text-blekk">{label}</span>
-                <span className="text-dempet tabular-nums">{show(value)}</span>
+                <span className="whitespace-nowrap text-dempet tabular-nums">{show(value)}</span>
             </span>
             <input
                 type="range"
@@ -188,7 +188,7 @@ export function Knob(props: KnobProps) {
             onContextMenu={onContextMenu}
         >
             {!hideText && (
-                <span className="max-w-full truncate text-[max(13px,0.8125rem)] leading-4 font-bold text-blekk">
+                <span className="max-w-full truncate text-[max(var(--minst,13px),0.8125rem)] leading-4 font-bold text-blekk">
                     {label}
                 </span>
             )}
@@ -243,7 +243,7 @@ export function Knob(props: KnobProps) {
                 </svg>
             </div>
             {!hideText && (
-                <span className="-mt-1 text-[max(13px,0.8125rem)] whitespace-nowrap text-dempet tabular-nums">
+                <span className="-mt-1 text-[max(var(--minst,13px),0.8125rem)] whitespace-nowrap text-dempet tabular-nums">
                     {show(value)}
                 </span>
             )}

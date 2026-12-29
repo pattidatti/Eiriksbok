@@ -70,7 +70,7 @@ export function PrismeKeys({ project, from, octaves }: PrismeKeysProps) {
                 <span
                     key={p}
                     data-tone={p}
-                    className={`flex min-w-0 flex-1 items-end justify-center rounded-b-md pb-1 text-[max(13px,0.8125rem)] font-bold text-dempet ${lit(p) ? 'bg-himmel' : 'bg-side'}`}
+                    className={`flex min-w-0 flex-1 items-end justify-center rounded-b-md pb-1 text-[max(var(--minst,13px),0.8125rem)] font-bold text-dempet ${lit(p) ? 'bg-himmel' : 'bg-side'}`}
                 >
                     {p % 12 === 0 ? (
                         pitchName(key, p)

@@ -55,7 +55,7 @@ export function MobileNav({ layout, pane }: { layout: Layout; pane: Pane }) {
             type="button"
             aria-pressed={on}
             onClick={run}
-            className={`focus-ring flex flex-auto flex-col items-center justify-center gap-0.5 text-[max(13px,0.8125rem)] font-bold tracking-tight transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk'} ${rail ? 'w-full rounded-lg' : 'rounded-rad'}`}
+            className={`focus-ring flex flex-auto flex-col items-center justify-center gap-0.5 text-[max(var(--minst,13px),0.8125rem)] font-bold tracking-tight transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk'} ${rail ? 'w-full rounded-lg' : 'rounded-rad'}`}
         >
             <Icon className="size-5 shrink-0" aria-hidden />
             {name}
@@ -106,7 +106,7 @@ export function SelectionBar({ project, layout }: { project: Project; layout: La
             key={name}
             type="button"
             onClick={run}
-            className={`pressable focus-ring flex min-w-0 flex-1 items-center justify-center rounded-rad text-[max(13px,0.8125rem)] font-bold text-blekk ${low ? 'gap-1.5' : 'flex-col'}`}
+            className={`pressable focus-ring flex min-w-0 flex-1 items-center justify-center rounded-rad text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk ${low ? 'gap-1.5' : 'flex-col'}`}
         >
             {icon}
             {name}

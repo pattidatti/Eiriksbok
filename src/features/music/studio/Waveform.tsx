@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useThemeStamp } from './theme';
 import { getSound, PEAK_RATE } from './audioBank';
 
 interface WaveformProps {
@@ -23,6 +24,7 @@ export function Waveform({
     gain,
     reverse,
 }: WaveformProps) {
+    const stamp = useThemeStamp();
     const canvas = useRef<HTMLCanvasElement>(null);
     const pixels = Math.max(1, Math.min(MAX_WIDTH, Math.round(width)));
 
@@ -45,7 +47,7 @@ export function Waveform({
             const h = Math.max(1, Math.min(1, Math.sqrt(top) * gain) * height);
             context.fillRect(x, (height - h) / 2, 1, h);
         }
-    }, [soundId, offset, seconds, pixels, height, gain, reverse]);
+    }, [soundId, offset, seconds, pixels, height, gain, reverse, stamp]);
 
     return (
         <canvas

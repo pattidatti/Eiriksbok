@@ -87,7 +87,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                         type="button"
                         onClick={run}
                         title={title}
-                        className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-blekk px-2.5 text-[max(13px,0.8125rem)] font-bold whitespace-nowrap text-white pointer-coarse:h-9"
+                        className="pressable focus-ring flex h-6 items-center gap-1 rounded-full bg-blekk px-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold whitespace-nowrap text-white pointer-coarse:h-9"
                     >
                         <Icon className="size-3.5" />
                         {name}
@@ -111,7 +111,7 @@ export function KitView({ project, track, box }: { project: Project; track: Trac
                                 set({ pad: i });
                                 touch(track, i, 0.9);
                             }}
-                            className={`pressable focus-ring h-8 overflow-hidden rounded-lg px-1 text-[max(13px,0.8125rem)] leading-tight font-bold pointer-coarse:h-12 ${mobile ? '' : 'w-24'} ${
+                            className={`pressable focus-ring h-8 overflow-hidden rounded-lg px-1 text-[max(var(--minst,13px),0.8125rem)] leading-tight font-bold pointer-coarse:h-12 ${mobile ? '' : 'w-24'} ${
                                 i === drum
                                     ? 'bg-blekk text-white'
                                     : track.pads?.[i]
