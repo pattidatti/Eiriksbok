@@ -256,7 +256,7 @@ class Robot {
                     .forEach((t) => this.bygg(t)),
             'Fra havet': () => this.fisk(true),
             Gullfisk: () => (this.ov('fiske', 14), this.fisk()),
-            Brent: () => this.lagt('krukke'),
+            Krukker: () => this.lagt('krukke'),
             'Brant opp': () => this.kastet('ild', 'brent'),
             Lurt: () => this.kastet('aate', 'lurt'),
             'Frosset og slått': () => this.kastet('is', 'knust'),

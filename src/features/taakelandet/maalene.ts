@@ -108,7 +108,7 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
             return TROLLHULA;
         case 'port': {
             const v = s.dagen.vert;
-            if (v) return { x: v.x, z: v.z, y: v.y + 2.8 };
+            if (v) return { x: v.x, z: v.z, y: v.y + 3.7 };
             // Er du alt inne i byen, står hun ved ambolten.
             return Math.hypot(x, z) < BYRADIUS ? punktet(s, 'mester:smed') : porten(s);
         }

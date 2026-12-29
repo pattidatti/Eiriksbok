@@ -143,8 +143,8 @@ export class Stunder {
             { x, y, z } = this.s.jeg;
         if (f.t < 0) {
             const g = this.s.sp.gjort;
-            // Den første fjæra faller ikke lenge etter at du har fått skjøtet.
-            if (!g.fjaer && g.skjote && !g.fjaerfall) f.om = Math.min(f.om, 40);
+            // Den første fjæra faller ikke lenge etter den første natta.
+            if (!g.fjaer && g.sovet && !g.fjaerfall) f.om = Math.min(f.om, 40);
             if ((f.om -= dt) > 0 || felles.natt.value > 0.7 || this.ri.til !== 'borte') return;
             f.v = this.rnd() * 6.283;
             const side = (this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);

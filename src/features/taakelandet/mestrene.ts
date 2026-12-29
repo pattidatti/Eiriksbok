@@ -2,6 +2,7 @@
 // regler/prover.ts, og vinduet er mestervindu.tsx.
 
 import { lyd } from './lyd';
+import { gjoremaal } from './maalene';
 import { BYRADIUS, STED } from './regler/kart';
 import {
     MESTER,
@@ -57,7 +58,10 @@ export class Mestrene {
     /** Det E gjør ved en benk når mesteren har noe til deg. Tomt når det bare er benken som gjelder. */
     vedBenken(b: keyof typeof VED_BENKEN) {
         const m = VED_BENKEN[b],
-            q = this.merket(m);
+            q = this.merket(m),
+            sted = gjoremaal(this.s)[0]?.sted;
+        // Er det nettopp denne benken pila viser vei til, er det den du vil bruke.
+        if (sted === `benk:${b}` || sted === b) return '';
         return q ? `${q === 'klar' ? 'Lever til' : 'Snakk med'} ${MESTER[m].navn}` : '';
     }
     /** Du snakker med mesteren. Fra nå av er dere kjente, og det du gjør, teller. */

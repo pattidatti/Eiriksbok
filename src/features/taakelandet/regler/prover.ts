@@ -148,7 +148,7 @@ const RADER: Record<Mester, Rad[]> = {
     smed: [
         ['Smi ditt første sverd', 'vaapen2',
             ['Klubba di er fin. Men den biter ikke.', 'Hent kobber på knausen utenfor porten.'],
-            'Det er et ordentlig sverd. Nå er du lærling.',
+            'Det er et ordentlig sverd. Det kommer til å vare.',
             [paa('Sverd av kobber', 'vaapen', 2, 'smie')],
             { mynter: 15, xp: [['smi', 20], ['grave', 20]] }],
         ['Smi ei hakke av kobber', 'hakke2',
@@ -323,7 +323,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Grav leire og brenn krukker', 'krukke',
             ['Leira er best ved elva i vest.', 'Bland den med ved, og inn i ovnen!'],
             'Behold dem. Tomme krukker er en god start.',
-            [{ ...naa('Brent', 'krukke', 'lagd:krukke', 1, 'benk:ovn'), lag: 'krukke' }],
+            [{ ...naa('Krukker', 'krukke', 'lagd:krukke', 1, 'benk:ovn'), lag: 'krukke' }],
             { mynter: 20, xp: [['brygge', 40], ['grave', 20]], ting: [['urt', 2]] }],
         ['Tenn på to monstre', 'ild',
             ['Fyll krukka med ved. Så blir det ild.', 'Kast den, men ikke på gresset ditt.'],

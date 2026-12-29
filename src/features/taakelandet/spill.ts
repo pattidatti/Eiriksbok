@@ -59,6 +59,7 @@ import { ARTER, type Kryp, type Treff } from './regler/kryp';
 import { HENT, hentingAv, type Ting } from './regler/natur';
 import { godkjennGamle, laeresAv, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
+import { nykommer } from './regler/rolig';
 import {
     fornyMaal,
     harFaatt,
@@ -365,6 +366,7 @@ export class Spill {
         this.lysene = new Lysene(this);
         this.gamleSekker();
         this.tavle.travelt = () => urolig(this);
+        this.tavle.rolig = () => nykommer(this.sp);
         this.tavle.faarSkatt = () => this.skatter.opptatt;
         this.apning = new Apning(this);
         this.baatturen = new Baatturen(this);
@@ -831,7 +833,14 @@ export class Spill {
         if (d.ned) this.forTungt(d.ned);
         const i = nivaAv(this.bildevalg),
             finere = BILDEVALG[i + 1];
-        if (d.opp && finere && (i < 1 || taalerRikt()) && !this.beroring && nyttForslag(finere)) {
+        if (
+            d.opp &&
+            finere &&
+            !nykommer(this.sp) &&
+            (i < 1 || taalerRikt()) &&
+            !this.beroring &&
+            nyttForslag(finere)
+        ) {
             this.foreslaaBilde = finere;
             this.tavle.si('Maskinen din er sterk. Prøv et finere bilde i innstillingene.', 'nyhet');
         }
@@ -2831,7 +2840,8 @@ export class Spill {
         // Høyt under vingen når du ingenting på bakken.
         if (this.kropp.modus === 'sveve' && j.y - this.gulv(j.x, j.z) > 2.5) b = null;
         // Den som ligger nede, kan ikke gjøre noe før eleven våkner.
-        if (this.nede > 0 || this.skatter.fanger || this.kongesal.opptatt) b = null;
+        if (this.nede > 0 || this.skatter.fanger || this.kongesal.opptatt || this.feiring.naa)
+            b = null;
         this.bruk = b;
         this.tavle.sett({ bruk: b?.tekst ?? '' });
         if (this.naa - this.vinktid < 0.12 && this.naa >= this.vinktid) return;
@@ -3052,7 +3062,9 @@ export class Spill {
                 this.tavle.nyttSted(
                     LAND[land].navn,
                     land === 'dal'
-                        ? 'Trygt for andre elever'
+                        ? nykommer(this.sp)
+                            ? 'Et nytt land, og alt er foran deg'
+                            : 'Trygt for andre elever'
                         : land === 'taake'
                           ? 'Lovløst: her kan andre angripe deg'
                           : 'Farlig: faller du, blir sekken liggende'
@@ -3144,7 +3156,7 @@ export class Spill {
             j,
             this.bredde,
             this.hoyden,
-            !!this.tavle.s.flyr,
+            !!this.tavle.s.flyr || this.feiring.naa,
             !this.hule
         );
         this.folk.ferdig();

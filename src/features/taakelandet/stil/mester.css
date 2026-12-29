@@ -151,21 +151,21 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.7em 0.5em;
+    gap: 0.7em 0.35em;
     padding-top: 1.1em;
     border-top: 2px solid #2a1c1838;
 }
 .taake-rekke li {
     display: grid;
     justify-items: center;
-    width: max(4.9em, 56px);
+    width: max(4.6em, 54px);
 }
 .taake .taake-rekke li > :first-child {
     position: relative;
     display: grid;
     place-items: center;
-    width: max(4.8em, 54px);
-    height: max(4.8em, 54px);
+    width: max(4.5em, 52px);
+    height: max(4.5em, 52px);
     transition: transform 0.12s;
 }
 .taake .taake-rekke button:active {

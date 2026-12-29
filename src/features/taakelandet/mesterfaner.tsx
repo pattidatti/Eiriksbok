@@ -3,17 +3,17 @@
 
 import { useState } from 'react';
 import { lyd } from './lyd';
-import type { Mester } from './regler/prover';
+import type { VED_BENKEN } from './mestrene';
 import type { Spill } from './spill';
 
 export const useMesterfaner = <F extends string>(
     s: Spill,
-    m: Mester,
+    benk: keyof typeof VED_BENKEN,
     andre: [fane: F, navn: string][]
 ) => {
     const [her] = useState(() => s.mestrene.iByen),
         [fane, settFane] = useState<F | 'prover'>(() =>
-            her && s.mestrene.merket(m) ? 'prover' : andre[0][0]
+            her && s.mestrene.vedBenken(benk) ? 'prover' : andre[0][0]
         ),
         alle: [F | 'prover', string][] = her ? [['prover', 'Prøver'], ...andre] : andre,
         knapper =

@@ -132,6 +132,8 @@ export class Tavle {
     private nr = 0;
     /** Er det farlig akkurat nå? Da holdes alt stort unna. Spillet setter denne. */
     travelt = () => !!this.s.sjef;
+    /** Den første dagen er det nok nytt. Da er et nytt nivå bare ei lita linje. */
+    rolig = () => false;
     /** Går kista opp nå, eller viser figuren fram det som lå i den? Da ligger det ingenting oppå. */
     faarSkatt = () => false;
     /** Det du fikk mens du sloss mot en kjempe. Det vises etterpå, så ingenting ligger over kjempa. */
@@ -267,7 +269,7 @@ export class Tavle {
     /** `fra` er nivået du kom fra. Går du flere nivåer på en gang, skal ingen evne bli borte. */
     nyttNiva(f: Ferdighet, n: number, fra = n - 1) {
         // Bare et nivå som gir deg noe nytt, er verdt å stoppe opp for. Resten er ei lita linje.
-        const nytt = belonninger(f).some((b) => b.niva > fra && b.niva <= n);
+        const nytt = !this.rolig() && belonninger(f).some((b) => b.niva > fra && b.niva <= n);
         if (!nytt || this.travelt()) this.fikkXp(f, 0, 3000, n);
         if (!nytt) return;
         const venter = this.stort.find((q) => 'niva' in q && q.niva.f === f);

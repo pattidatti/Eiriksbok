@@ -26,6 +26,7 @@ import {
 } from '../regler/kjemper';
 import { bakke, vannflate } from '../regler/kart';
 import { bland, jevn, klem, vinkel } from '../regler/tall';
+import { nykommer } from '../regler/rolig';
 import { gjor, maksLiv } from '../regler/spiller';
 import type { Spill } from '../spill';
 import { villyd } from '../villyd';
@@ -819,7 +820,7 @@ export class Kjemper {
         const { s } = this,
             { id, navn } = q.vei,
             husk = `kjempe_sett:${id}`;
-        if (this.motte.has(id) || s.tavle.s.vindu) return;
+        if (this.motte.has(id) || s.tavle.s.vindu || (nykommer(s.sp) && !q.egen?.snill)) return;
         this.motte.add(id);
         if (gjor(s.sp, husk) > 1) return;
         s.tavle.nyttSted(

@@ -11,6 +11,7 @@ import type { Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { HULER } from './regler/huler';
+import { nykommer } from './regler/rolig';
 import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
     BYGG,
@@ -233,6 +234,7 @@ export class Samfunn {
             g = s.sp.gjort;
         return (
             s.kamera.flyr ||
+            nykommer(s.sp) ||
             // Haugkallen er slått, og de tre lysene er ikke vist ennå.
             (!!g['kjempe:dal'] && !g.lysvist) ||
             s.gardene.feirer ||

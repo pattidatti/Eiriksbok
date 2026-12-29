@@ -19,6 +19,7 @@ import {
 import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
+import { nykommer } from '../regler/rolig';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, kvalitet, rent, stoff } from './bygg';
@@ -1061,7 +1062,9 @@ export class Funnene {
             a.poff += dt;
             if (harGjort(s.sp, a.f, KISTE)) a.lokk = Math.min(1, a.lokk + dt * 2.6);
             if (d > 130) continue;
-            if (!harGjort(s.sp, a.f, SETT) && this.serStedet(a, d)) this.oppdaget(a);
+            // Den første dagen venter navnet. Stedet er der, og du kan åpne kista, men ingenting roper.
+            if (!harGjort(s.sp, a.f, SETT) && !nykommer(s.sp) && this.serStedet(a, d))
+                this.oppdaget(a);
             this.gate(a, dt);
             if (a.mal.rom) this.rommet(a, dt, d);
             if (a.fro && this.harFro(a)) {

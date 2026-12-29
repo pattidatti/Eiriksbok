@@ -214,7 +214,7 @@ const trangt = (s: Spill, naa: Oppskrift[]) => {
 };
 const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),
-        [fane, faner] = useMesterfaner(s, VED_BENKEN[benk], [['benk', BENKNAVN[benk]]]),
+        [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
         { naa, snart, resten } = oppskriftene(s, benk),
         rad = (o: Oppskrift) => <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />;
     if (fane === 'prover')
