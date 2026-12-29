@@ -1,0 +1,252 @@
+{
+  "id": "krigsbarna",
+  "title": "Krigsbarna: Straffet for hvem faren var",
+  "layout": "rich",
+  "year": "1945",
+  "category": "Norge",
+  "readTime": "8 min lesning",
+  "heroImage": "/images/placeholder.webp",
+  "details": [
+    "Mellom 10 000 og 12 000 barn i Norge fikk norsk mor og tysk far under og like etter krigen",
+    "Et utvalg foreslo hjelp til barna i 1945, men staten sa nei",
+    "Statsministeren sa unnskyld 1. januar 2000"
+  ],
+  "content": [
+    {
+      "type": "text",
+      "content": "15. november 1945 ble en jente født i Ballangen i Nordland. Krigen hadde vært over i et halvt år. Moren het Synni og var norsk. Faren var en tysk soldat, og han hadde reist hjem før jenta ble født (Lund & Moslet, 2001)."
+    },
+    {
+      "type": "text",
+      "content": "Venner og slektninger ville ikke lenger ha noe med familien å gjøre. Moren døde tidlig, og mormoren tok seg av jenta. De flyttet til Sverige. «Hun ville spare meg for tyskerhatet i Norge», fortalte jenta da hun var blitt voksen (Lund & Moslet, 2001)."
+    },
+    {
+      "type": "text",
+      "content": "Da var hun verdensberømt. Jenta var Anni-Frid Lyngstad, og hun sang i ABBA. Men tusenvis av andre barn hadde samme start på livet, og de ble boende i Norge. Hva hadde de gjort galt? Ingenting. Hvordan kunne det da gå så ille for mange av dem?"
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Bestemor og liten jente venter med koffert, 1947",
+      "caption": "Mange familier fikk høre at de ikke var velkomne. Noen flyttet langt av sted."
+    },
+    {
+      "type": "header",
+      "text": "Hvem var krigsbarna?"
+    },
+    {
+      "type": "text",
+      "content": "Krigsbarn er barn som ble født i Norge under eller like etter andre verdenskrig, med norsk mor og tysk far. Det var mellom 10 000 og 12 000 av dem (Sæveraas, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Hvordan kunne det bli så mange? Tyskland [okkuperte Norge](/historie/andre-verdenskrig/norge-under-okkupasjonen) i 1940. Det betyr at de tok over landet med makt. Flere hundre tusen tyske soldater var her under krigen, og noen steder i Nord-Norge var det langt flere soldater enn nordmenn. Folk møttes hver dag, og noen ble kjærester (Sæveraas, 2026)."
+    },
+    {
+      "type": "text",
+      "content": "Nazistene likte at det kom barn. De mente, helt feil, at noen folk var mer verdt enn andre, og de ville ha flere barn av den typen de selv likte best. De hadde en organisasjon for dette, og den het Lebensborn. Den opprettet ni hjem i Norge der kvinnene kunne få hjelp før og etter fødselen. Rundt 8000 av barna ble skrevet inn i papirene til Lebensborn. Men bare 1089 ble født på hjemmene, og de fleste krigsbarna bodde aldri der (Sæveraas, 2024)."
+    },
+    {
+      "type": "component",
+      "name": "FactBox",
+      "props": {
+        "title": "Ord du trenger",
+        "content": "1. **Krigsbarn** er ordet vi bruker i dag.\n2. **Tyskerunge** var et skjellsord som mange av barna ble kalt.\n3. **Tyskerjente** var et stygt navn på en kvinne som var sammen med en tysk soldat.\n4. **Lebensborn** betyr livskilde på tysk. Det var nazistenes organisasjon for barn de mente var «verdifulle»."
+      }
+    },
+    {
+      "type": "header",
+      "text": "Freden kom, men ikke for alle"
+    },
+    {
+      "type": "text",
+      "content": "I mai 1945 jublet nesten hele Norge. Samtidig lette mange etter noen å være sinte på. Sinnet gikk ut over mødrene. Noen fikk håret klippet av foran andre, og mange ble stengt inne. Likevel fantes det ingen lov mot å ha en tysk kjæreste. Kvinner som hadde giftet seg med en tysker, mistet retten til å være norske og ble sendt til Tyskland (Sæveraas, 2026). Mer om straffen etter krigen kan du lese i artikkelen om [landssvikoppgjøret](/historie/andre-verdenskrig/landssvikoppgjoret)."
+    },
+    {
+      "type": "text",
+      "content": "Sinnet rammet barna også. Leger og prester sa offentlig at krigsbarna var født med dårlige egenskaper. Andre var redde for at de skulle vokse opp og hjelpe fienden (Den europeiske menneskerettighetsdomstolen [EMD], 2007). Husk at de eldste barna var rundt fire år."
+    },
+    {
+      "type": "header",
+      "text": "Utvalget som sa ifra"
+    },
+    {
+      "type": "text",
+      "content": "I juli 1945 satte staten ned en gruppe som skulle finne ut hva som burde skje med barna. Den ble kalt Krigsbarnutvalget (EMD, 2007). Nå er det du som sitter der."
+    },
+    {
+      "type": "component",
+      "name": "KrigsbarnUtvalget",
+      "props": {
+        "title": "Året er 1945: Hva skal skje med barna?"
+      }
+    },
+    {
+      "type": "text",
+      "content": "Utvalget sa altså nei til å sende barna til Tyskland. Det ville at staten skulle fortelle folk at barna var uskyldige, og det foreslo en egen lov om krigsbarn. Ingen av tiltakene ble satt i verk. I 1949 skrev regjeringen at det ikke var nødvendig, fordi barna raskt hadde funnet sin plass (EMD, 2007). Etter krigen prøvde myndighetene også å få opptil 9000 av barna adoptert til andre land, blant annet Australia. De mente at barna ville få det bedre der. Det ble ikke noe av (Sæveraas, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Tanken var kanskje snill. Hvis ingen snakket om barna, ville de bli som alle andre. Men mange naboer og klassekamerater visste det jo. Når staten ikke sa noe, fikk ryktene leve videre."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Gutt står alene i skolegård, 1950-årene",
+      "caption": "Mange krigsbarn har fortalt at de ble holdt utenfor på skolen."
+    },
+    {
+      "type": "header",
+      "text": "Å vokse opp som krigsbarn"
+    },
+    {
+      "type": "text",
+      "content": "Krigsbarna levde ganske ulike liv. De fleste vokste opp hos moren sin, noen sammen med en stefar. Andre bodde hos besteforeldre eller ble adoptert, som betyr at en ny familie ble foreldrene deres. Trolig havnet noen hundre på barnehjem eller andre institusjoner. Der ble mange behandlet dårlig (Sæveraas, 2024)."
+    },
+    {
+      "type": "text",
+      "content": "Skolen kunne være et vondt sted. En kvinne har fortalt om en time i geografi. Hun måtte reise seg, slik at hele klassen kunne se hvordan en «tyskerunge» så ut (EMD, 2007). Regjeringen har senere skrevet at mobbing trolig var det som rammet flest krigsbarn, og at det finnes flere historier om at folk som jobbet for det offentlige, var med på den (Justiskomiteen, 2005)."
+    },
+    {
+      "type": "text",
+      "content": "Mange visste heller ikke hvem faren var. I noen hjem var det en hemmelighet ingen ville snakke om. Anni-Frid Lyngstad trodde faren var død. Først i 1977, da hun var nesten 32 år, møtte hun ham (Lund & Moslet, 2001)."
+    },
+    {
+      "type": "text",
+      "content": "Hvordan gikk det med dem senere? Statistisk sentralbyrå har undersøkt det. Fra 1960 til 2002 var det 40 prosent flere som døde blant krigsbarna enn blant andre på samme alder. De hadde i snitt også kortere utdanning og dårligere helse. Men forskeren ber oss huske noe viktig: Mange krigsbarn har hatt helt vanlige liv med jobb, hus og familie (Ellingsen, 2004). Mange av dem liker ikke at historien bare handler om hvor trist alt var (Sæveraas, 2024)."
+    },
+    {
+      "type": "header",
+      "text": "Unnskyldningen som tok 55 år"
+    },
+    {
+      "type": "text",
+      "content": "I 1986 startet krigsbarna sin egen forening, Norges Krigsbarnforbund. Den hjelper blant annet folk med å finne faren sin (Sæveraas, 2024). Flere begynte å fortelle hva de hadde opplevd."
+    },
+    {
+      "type": "text",
+      "content": "1. januar 2000 holdt statsminister Kjell Magne Bondevik nyttårstalen sin på TV. Der ba han om unnskyldning på vegne av staten for uretten mange krigsbarn hadde møtt (EMD, 2007). Et par år senere ba Stortinget regjeringen om å finne en måte å gi erstatning på, altså penger til dem som hadde hatt det verst (Justiskomiteen, 2005)."
+    },
+    {
+      "type": "text",
+      "content": "Noen krevde også erstatning i retten. Til sammen gikk 122 krigsbarn til sak mot staten (Justiskomiteen, 2005). Domstolene i Norge svarte at de kom for sent. Saken gikk videre til Den europeiske menneskerettighetsdomstolen, som passer på at land følger menneskerettighetene. I 2007 sa også den nei til å behandle saken, fordi fristen i Norge var gått ut (EMD, 2007)."
+    },
+    {
+      "type": "text",
+      "content": "Mødrene måtte vente enda lenger. Først i 2018 sa statsminister Erna Solberg unnskyld til dem. Hun sa at staten hadde brutt en grunnleggende regel: Ingen skal straffes uten lov og dom (Tidey, 2018). Det er selve kjernen i en [rettsstat](/samfunnskunnskap/rettsstaten/hva-er-en-rettsstat)."
+    },
+    {
+      "type": "image",
+      "src": "/images/placeholder.webp",
+      "alt": "Eldre kvinne ser på gammelt fotografi av soldat",
+      "caption": "Mange krigsbarn har brukt år av livet på å finne ut hvem faren var."
+    },
+    {
+      "type": "text",
+      "content": "Barn velger ikke foreldrene sine. Det høres enkelt ut. Likevel tok det Norge 55 år å si det høyt. Også i dag blir det født barn i kriger rundt om i verden, og noen av dem har en far som var fienden. Hva vil du at de voksne skal si om dem?"
+    },
+    {
+      "type": "component",
+      "name": "Kildeliste",
+      "props": {
+        "sources": [
+          "Ellingsen, D. (2004). Mange krigsbarn med vanskelige levekår. *Samfunnsspeilet*, 2004(4). Statistisk sentralbyrå. [ssb.no](https://www.ssb.no/sosiale-forhold-og-kriminalitet/artikler-og-publikasjoner/mange-krigsbarn-med-vanskelige-levekaar)",
+          "EMD. (2007). *Thiermann og andre mot Norge* (sak 18712/03). Den europeiske menneskerettighetsdomstolen. Hentet 29.12.2026 fra [ferenda.lagen.nu](https://ferenda.lagen.nu/dom/echr/001-81723)",
+          "Justiskomiteen. (2005). *Erstatningsordning for krigsbarn* (Innst. S. nr. 152 (2004–2005), del II). Stortinget. [stortinget.no](https://www.stortinget.no/no/Saker-og-publikasjoner/Publikasjoner/Innstillinger/Stortinget/2004-2005/inns-200405-152/3)",
+          "Lund, H. & Moslet, H. (2001). Jaget fra hjembygda. *Dagbladet*. [dagbladet.no](https://www.dagbladet.no/kultur/2001/09/03/279034.html)",
+          "Sæveraas, T. E. (2024). *Krigsbarn*. Store norske leksikon. Hentet 29.12.2026 fra [snl.no/krigsbarn](https://snl.no/krigsbarn)",
+          "Sæveraas, T. E. (2026). *Tyskerjenter*. Store norske leksikon. Hentet 29.12.2026 fra [snl.no/tyskerjenter](https://snl.no/tyskerjenter)",
+          "Tidey, A. (2018). Norway apologises for post-WWII mistreatment of 'German Girls'. *Euronews*. [euronews.com](https://www.euronews.com/2018/10/18/norway-apologises-for-post-wwii-mistreatment-of-german-girls)"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Oppgaver",
+      "props": {
+        "forstaa": [
+          "Hva er et krigsbarn, og omtrent hvor mange var det i Norge?",
+          "Hva var Lebensborn?",
+          "Hva foreslo Krigsbarnutvalget i 1945, og hva gjorde staten?",
+          "Hvem sa unnskyld i 2000, og hvem fikk en unnskyldning i 2018?"
+        ],
+        "reflekter": [
+          "Hvorfor tror du folk ble sinte på barna, selv om de ikke hadde gjort noe?",
+          "Staten mente det var best å ikke snakke om krigsbarna. Hva kan være bra med å ikke si noe, og hva kan være galt med det?",
+          "Hvorfor er det viktig å få med at mange krigsbarn har hatt helt vanlige liv?",
+          "Domstolen sa at krigsbarna kom for sent. Hvorfor har vi slike frister, og når kan de virke urettferdige?"
+        ],
+        "gaaVidere": [
+          "Skriv talen du mener statsministeren burde ha holdt allerede i 1945. Bruk minst to ting du har lært i artikkelen.",
+          "Diskuter i gruppe: Hjelper det å få en unnskyldning 55 år etterpå? Hva må til for at en unnskyldning skal bety noe?",
+          "Finn en annen gruppe som har fått en unnskyldning fra den norske staten. Hva likner på historien om krigsbarna, og hva er annerledes?"
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "Quiz",
+      "props": {
+        "title": "Test deg selv: krigsbarna",
+        "questions": [
+          {
+            "question": "Hva mener vi med krigsbarn i Norge?",
+            "options": [
+              "Barn som var soldater",
+              "Barn med norsk mor og tysk far, født under eller like etter krigen",
+              "Alle barn som levde under krigen",
+              "Barn som flyktet fra Tyskland"
+            ],
+            "correctAnswer": 1,
+            "explanation": "Det var mellom 10 000 og 12 000 av dem."
+          },
+          {
+            "question": "Hva mente Krigsbarnutvalget i 1945?",
+            "options": [
+              "Barna burde sendes til Tyskland",
+              "Ingen burde snakke om barna",
+              "Barna skulle straffes",
+              "Folk måtte få vite at barna var uskyldige"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Utvalget ville påvirke hva folk mente om barna. Staten sa at det ikke var nødvendig."
+          },
+          {
+            "question": "Hvor mange av krigsbarna ble født på Lebensborn-hjemmene i Norge?",
+            "options": [
+              "1089",
+              "Alle sammen",
+              "8000",
+              "Ingen"
+            ],
+            "correctAnswer": 0,
+            "explanation": "Rundt 8000 ble skrevet inn i papirene, men bare 1089 ble født på hjemmene."
+          },
+          {
+            "question": "Hvorfor fikk ikke krigsbarna saken sin behandlet av menneskerettighetsdomstolen i 2007?",
+            "options": [
+              "De fikk alt de ba om i Norge",
+              "Domstolen trodde ikke på dem",
+              "Norge var ikke med i domstolen",
+              "Fristen i Norge var gått ut"
+            ],
+            "correctAnswer": 3,
+            "explanation": "Kravene var for gamle etter norske regler, og derfor sa domstolen nei til å behandle saken."
+          },
+          {
+            "question": "Hva viste undersøkelsen fra Statistisk sentralbyrå?",
+            "options": [
+              "At alle krigsbarn fikk dårlige liv",
+              "At krigsbarna hadde det bedre enn andre",
+              "At mange hadde det vanskeligere enn andre, men at mange også levde vanlige liv",
+              "At ingen visste hvem krigsbarna var"
+            ],
+            "correctAnswer": 2,
+            "explanation": "Begge deler er sant samtidig, og derfor er det viktig å ta med begge."
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": []
+}
