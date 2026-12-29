@@ -7,6 +7,24 @@ import type { Modus } from '../kropp';
 import type { Styring } from '../styring';
 import type { Vegg } from './by';
 
+/**
+ * Det kameraet ser akkurat nå (`naa`), og det samme med god margin til sidene (`vidt`).
+ * Gress, blomster og småting som ikke er i bildet, blir ikke tegnet.
+ */
+export const synsfelt = { klar: false, naa: new T.Frustum(), vidt: new T.Frustum() };
+const SM = new T.Matrix4(),
+    SP = new T.Matrix4();
+const settSynsfelt = (c: T.PerspectiveCamera) => {
+    synsfelt.naa.setFromProjectionMatrix(
+        SM.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)
+    );
+    SP.copy(c.projectionMatrix);
+    SP.elements[0] *= 0.55;
+    SP.elements[5] *= 0.55;
+    synsfelt.vidt.setFromProjectionMatrix(SM.multiplyMatrices(SP, c.matrixWorldInverse));
+    synsfelt.klar = true;
+};
+
 export class Kamera {
     readonly c = new T.PerspectiveCamera(56, 16 / 9, 0.25, 16000);
     vend = Math.PI;
@@ -205,6 +223,7 @@ export class Kamera {
             c.updateProjectionMatrix();
         }
         c.updateMatrixWorld();
+        settSynsfelt(c);
     }
 }
 const iVegg = (v: Vegg, x: number, z: number) => {
