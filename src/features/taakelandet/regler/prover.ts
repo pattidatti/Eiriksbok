@@ -484,7 +484,7 @@ export const rekka = (m: Mester) => PROVER.filter((p) => p.mester === m);
 export const proven = (id: string) => PROVER.find((p) => p.id === id);
 
 /* ---------- hvor du er ---------- */
-export const klart = (s: Spiller, p: Prove) => !!s.gjort[`prove:${p.id}`];
+export const klart = (s: Pick<Spiller, 'gjort'>, p: Prove) => !!s.gjort[`prove:${p.id}`];
 /** Den mesteren vil at du skal gjøre nå, eller null når rekka er ferdig. */
 export const provaHos = (s: Spiller, m: Mester) => rekka(m).find((p) => !klart(s, p)) ?? null;
 /** Det som må til før en prøve kan begynne, når det ikke er en annen prøve. */
@@ -662,3 +662,6 @@ export const godkjennGamle = (s: Spiller) => {
 /** «Smi nivå 7», når du ikke er der ennå. */
 export const nivakravet = (s: Spiller, p: Prove) =>
     p.niva && niva(s, p.niva[0]) < p.niva[1] ? `${FERDIGHET[p.niva[0]]} nivå ${p.niva[1]}` : '';
+/** Prøvene som er ferdige i `ny`, og ikke var det i `gammel`. Høyst fire, for flere rekker ingen mellom to lagringer. */
+export const nyeProver = (gammel: Pick<Spiller, 'gjort'>, ny: Pick<Spiller, 'gjort'>) =>
+    PROVER.filter((p) => klart(ny, p) && !klart(gammel, p)).slice(0, 4);

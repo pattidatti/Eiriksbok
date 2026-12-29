@@ -348,7 +348,7 @@ export class Nett {
             case 'verden':
                 return s.samfunn.nyVerden(u[1]);
             case 'hvem':
-                return this.andre.hvem(u[1], u[2], u[3], u[4], u[5]);
+                return this.andre.hvem(u[1], u[2], u[3], u[4], u[5], u[6]);
             case 'folk':
                 return this.andre.folk(u[1]);
             case 'borte':

@@ -1,6 +1,7 @@
 // De andre elevene: figurene deres, navnet over hodet, og det de roper.
 
 import { lyd } from '../lyd';
+import { RANGER } from '../regler/rang';
 import { klem, vinkel } from '../regler/tall';
 import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
@@ -38,11 +39,14 @@ export class Andre {
     constructor(s: Spill) {
         this.s = s;
     }
-    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr, paa = 0) {
+    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr, paa = 0, rang = 0) {
+        // En ny i byen har ingen rang å vise fram.
+        const tittel = (rang && RANGER[rang]?.navn) || undefined;
         const g = this.liste.get(id);
         if (g) {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
             Object.assign(g, { navn, utstyr });
+            g.lapp.rolle = tittel;
             kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
@@ -64,7 +68,7 @@ export class Andre {
             fart: 0,
             flagg: 0,
             utstyr,
-            lapp: nyLapp(`e${id}`, navn),
+            lapp: { ...nyLapp(`e${id}`, navn), rolle: tittel },
             boble: 0,
             stille: 0,
         });
