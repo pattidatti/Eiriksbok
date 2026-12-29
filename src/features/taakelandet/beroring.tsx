@@ -89,7 +89,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
         vaapen: ikon[u.vaapen ? `vaapen${u.vaapen}` : `oks${u.oks}`],
         oks: ikon[`oks${u.oks}`],
         hakke: ikon[`hakke${u.hakke}`],
-        hand: ikon.urt,
+        hand: ikon[t.haand],
     }[t.slaar];
     return (
         <>

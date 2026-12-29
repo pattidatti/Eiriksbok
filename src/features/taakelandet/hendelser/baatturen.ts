@@ -174,6 +174,7 @@ export class Baatturen {
         s.tall.dekket = 0.08;
         this.kamera(0);
         s.kamera.fram = { fra: V.clone(), mot: M.clone() };
+        s.kamera.klipp();
         villyd(s, 'rop', fra.x, fra.z, 0.8);
     }
     private veiUt(til: Tur['til'], { x, z, r }: Sted) {

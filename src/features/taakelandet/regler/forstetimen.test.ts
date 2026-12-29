@@ -15,7 +15,7 @@ import {
     type Spiller,
 } from './spiller';
 import { hvorforIkke } from './teig';
-import { LOMMER, MAKSSEKK, OPPSKRIFTER, TOMT } from './ting';
+import { LOMMER, MAKSSEKK, OPPSKRIFTER, TOMT, legg } from './ting';
 
 const spiller = (o: Partial<Spiller> = {}) => ({ ...nySpiller('Test', 1), ...o });
 /** Slik lå sekken i lagringene før den ble større. */
@@ -118,7 +118,13 @@ describe('eventyret i den første timen', () => {
         s.gjort.plukk = 1;
         expect(alt.filter((d) => harFaatt(s, d))).toEqual(['sekk']);
         s.gjort.iland = 1;
-        expect(alt.filter((d) => harFaatt(s, d))).toEqual(alt);
+        expect(alt.filter((d) => harFaatt(s, d))).toEqual(alt.filter((d) => d !== 'belte'));
+        // Krukkeboka og samlingen kommer når du har noe å legge i dem.
+        expect(harFaatt(s, 'samling')).toBe(false);
+        legg(s.sekk, 'ild', 1);
+        s.gjort['skatt:snorkestein'] = 1;
+        expect(harFaatt(s, 'belte')).toBe(true);
+        expect(harFaatt(s, 'samling')).toBe(true);
     });
     it('har et første sverd du får til med det Embla gir deg', () => {
         const op = OPPSKRIFTER.find((o) => o.id === 'sverd1')!;

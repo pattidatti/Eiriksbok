@@ -14,6 +14,8 @@ import { eies, laast, navnPaa, veien } from './oppskrift';
 import { LITT, belonninger } from './regler/evner';
 import { HJERTESTEINER, HULER } from './regler/huler';
 import { gevinsten, utstyrFra } from './regler/neste';
+import { trengs } from './regler/prover';
+import { nykommer } from './regler/rolig';
 import { niva } from './regler/spiller';
 import {
     BENKNAVN,
@@ -212,7 +214,7 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
                 </>
             )}
             {alt && <ul className="taake-oppskrifter snart">{resten.map(rad)}</ul>}
-            {resten.length > 0 && (
+            {resten.length > 0 && !nykommer(s.sp) && (
                 <button
                     type="button"
                     className="taake-mer"
@@ -302,6 +304,8 @@ const Marked = ({ s, ikon }: Felles) => {
         // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
         // fingeren din.
         [har] = useState(() => [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))]),
+        // Den første dagen selger de det du kan bruke nå. Resten kommer når du har hatt det i hendene.
+        tilSalgs = nykommer(sp) ? SALG.filter((t) => sp.gjort[t] || trengs(sp, t)) : SALG,
         [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
     if (fane === 'prover') return <Mestervindu s={s} ikon={ikon} m="marked" faner={faner} />;
     return (
@@ -314,7 +318,7 @@ const Marked = ({ s, ikon }: Felles) => {
             faner={faner}
         >
             <ul className="taake-varer">
-                {sekker.map((q) => {
+                {(fane === 'kjop' ? sekker : []).map((q) => {
                     const kjopt = q.plasser <= sp.sekk.length,
                         raad = kjopt || sp.penger >= q.pris;
                     return (
@@ -338,7 +342,7 @@ const Marked = ({ s, ikon }: Felles) => {
                         </li>
                     );
                 })}
-                {(fane === 'selg' ? har : SALG).map((t) => {
+                {(fane === 'selg' ? har : tilSalgs).map((t) => {
                     const p = fane === 'selg' ? s.pris(t) : s.kjopspris(t),
                         e = s.prisendring(t);
                     return (

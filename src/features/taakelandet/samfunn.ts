@@ -264,7 +264,7 @@ export class Samfunn {
         if (this.opptatt()) return;
         s.sp.gjort.sekkraad = q.plasser;
         s.tavle.si(
-            `Du har råd til en sekk med ${q.plasser} plasser. Kjøp den der du selger ting på torget.`,
+            `Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget, i markedet.`,
             'nyhet'
         );
         lyd('mynt');

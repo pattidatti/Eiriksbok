@@ -58,6 +58,7 @@ import {
     landsdel,
     veiVed,
     type Land,
+    vannflate,
 } from './regler/kart';
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
@@ -145,6 +146,7 @@ import { Fartsvakt, Kortmaaler } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
+import { plukkbart } from './plukkbart';
 import { Samspill } from './samspill';
 import type { Annen } from './nett/andre';
 import type { AndresTeig, Nett } from './nett/nett';
@@ -462,6 +464,12 @@ export class Spill {
         // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
         const { tora } = OYSTED;
         this.flyttTil(sp.x, sp.z, this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : Math.PI);
+        // Sluttet du på ei brygge eller ei bru, står du oppå den igjen, ikke i vannet under.
+        this.oya.begynn();
+        const vann = vannflate(sp.x, sp.z),
+            golv = this.hoyder.stotte(sp.x, sp.z, vann + 7, 0);
+        if (golv !== null && golv > this.jeg.y && this.gulv(sp.x, sp.z) < vann + 1)
+            this.jeg.y = golv;
         if (this.erNy) this.nyMorgen();
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
@@ -3048,6 +3056,7 @@ export class Spill {
         // Står en hel klasse på brygga til Nils, er det fisken knappen gjelder.
         if (this.oya.egen) b ??= this.fiske.bruk();
         b ??= this.nett?.tilbud() ?? this.fiske.bruk() ?? this.dagen.bruk();
+        if (!this.hule && !this.fiender.truer(j.x, j.z)) b ??= plukkbart(this);
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;
         if (!this.hule && !this.dagen.storre) b ??= this.funn.dyr.ri.bruk();
@@ -3103,7 +3112,10 @@ export class Spill {
                 ? 'hakke'
                 : 'vaapen';
         const t = this.hentbar();
-        return t ? HENT[t.slag]!.redskap : 'vaapen';
+        if (!t) return 'vaapen';
+        const h = HENT[t.slag]!;
+        if (h.redskap === 'hand') this.tavle.sett({ haand: h.ut[0][0] });
+        return h.redskap;
     }
     /** Åpningen du nettopp kom ut av. Verken knappen eller føttene skal sende deg rett inn igjen. */
     private komUt: { x: number; z: number; tid: number } | null = null;

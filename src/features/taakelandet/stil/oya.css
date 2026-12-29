@@ -18,6 +18,12 @@
     pointer-events: none;
     animation: taake-puls 0.8s ease-in-out infinite alternate;
 }
+/* Er maten ny og du sulten på en gang, er det ringen som gjelder, og den står midt på. */
+.taake-hud .taake-belte .ny.puls::after {
+    content: '';
+    inset: -0.45em;
+    translate: none;
+}
 @keyframes taake-kominn {
     from {
         scale: 0.2;
