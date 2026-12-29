@@ -322,6 +322,12 @@
         bottom: calc(var(--b) + 246px);
     }
 }
+/* De smaleste telefonene: hammeren skal ikke ligge oppå tallet på livet ditt. */
+@media (max-width: 420px) {
+    .taake-liv canvas {
+        width: 7.2em;
+    }
+}
 /* Telefonen på siden: lite høyde, så alt ligger langs kantene. */
 @media (max-height: 480px) {
     .taake-sted,
