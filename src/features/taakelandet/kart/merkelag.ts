@@ -194,7 +194,10 @@ export class Merkelag {
             ut.push({
                 x: maal.x,
                 z: maal.z,
-                navn: maal.navn,
+                // Gården har navnet sitt der alt. To skrifter oppå hverandre kan ingen lese.
+                navn: this.merker.some((q) => Math.hypot(q.x - maal.x, q.z - maal.z) < 30)
+                    ? ''
+                    : maal.navn,
                 tegn: 'maal',
                 s: 0.74,
                 pri: 0.4,

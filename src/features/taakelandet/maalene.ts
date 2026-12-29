@@ -156,6 +156,8 @@ export const maalPaaKartet = (s: Spill) => {
 };
 /** Målet eleven skal se nå, eller null. */
 export const maaletNaa = (s: Spill): Maal | null => {
+    // Mens gården reiser seg eller lysene tennes, er det bare det du skal se på.
+    if (s.gardene.feirer || s.lysene.viser) return null;
     const m = naaMaal(s.sp);
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
     if (m?.id === 'by' && s.dagen.vert && s.sp.gjort.hilst)
