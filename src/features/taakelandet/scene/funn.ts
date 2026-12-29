@@ -1175,7 +1175,7 @@ export class Funnene {
             )
                 return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
         }
-        return this.smaa.bruk();
+        return this.smaa.bruk() ?? this.dyr.ri.bruk();
     }
     private leggStein(a: Aktiv) {
         const g = a.gate!,

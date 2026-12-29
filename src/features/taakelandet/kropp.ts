@@ -26,6 +26,9 @@ export class Kropp {
     pust = 1e9;
     /** Helt tom for pust. Da må du hvile litt før du kan klatre igjen. */
     slapp = false;
+    /** Når du rir, løper du fortere og hopper høyere. */
+    ekstra = 1;
+    spenst = 1;
     private hviler = 0;
     private s: Spill;
     private sidenBakke = 0;
@@ -196,7 +199,7 @@ export class Kropp {
         } else if (q.l > 0.05) {
             if (j.slag < 0) j.vilR = q.r;
             const f =
-                (svom ? 3.9 : 6.3) *
+                (svom ? 3.9 : 6.3 * this.ekstra) *
                 q.l *
                 (paaVei && s.fiender.fare < 0.2 ? 1.34 : 1) *
                 (j.slag >= 0 ? (s.slagpaa === 'luft' ? 0.75 : 0.28) : 1);
@@ -229,7 +232,7 @@ export class Kropp {
         const flate = s.hule ? -1e9 : vannflate(j.x, j.z),
             g = this.stotte(j.x, j.z, j.y);
         if (!luft) {
-            if (this.vilHoppe > 0) this.sprett(HOPP);
+            if (this.vilHoppe > 0) this.sprett(HOPP * this.spenst);
             else if (!svom && g < j.y - 0.55 - Math.hypot(this.v.x, this.v.z) * dt * 1.2) {
                 // Bakken ble borte under føttene.
                 this.modus = 'luft';
@@ -251,7 +254,8 @@ export class Kropp {
             // Hold inne for å hoppe høyere.
             const lett = this.vy > 0 && this.hoppet && s.styring.holdHopp ? 0.62 : 1;
             this.vy = Math.max(-34, this.vy - TYNGDE * lett * dt);
-            if (this.vilHoppe > 0 && this.sidenBakke < 0.11 && !this.hoppet) this.sprett(HOPP);
+            if (this.vilHoppe > 0 && this.sidenBakke < 0.11 && !this.hoppet)
+                this.sprett(HOPP * this.spenst);
             j.y += this.vy * dt;
             this.fallFra = Math.max(this.fallFra, j.y);
             const under = this.stotte(j.x, j.z, Math.max(j.y, j.y - this.vy * dt) - TRINN + 0.05);

@@ -11,7 +11,9 @@ const BEIN = 1,
     HODE = 3,
     VINGE = 4,
     VINGE2 = 5,
-    HALE = 6;
+    HALE = 6,
+    KLEDE = 7,
+    SKJERF = 8;
 export type Dyreslag =
     | 'hjort'
     | 'hind'
@@ -87,6 +89,47 @@ const oyne = (b: MykBygg, x: number, y: number, z: number, s: number, c = '#1d14
     }
 };
 
+/** Sadelkledet: ei stripe stoff over ryggen, med en lys kant. Det vises bare på dyret som er ditt. */
+const kledet = (b: MykBygg, del: Del, y: number, z: number, rx: number, ry: number) =>
+    del(KLEDE, [0, y, z], () => {
+        for (const [l, k, f, a] of [
+            [0.5, 1, '!#ffffff', 1.75],
+            [0.58, 0.985, '#ffe9b8', 1.86],
+        ] as const)
+            b.legg(
+                new T.CylinderGeometry(1, 1, l, 14, 3, true, Math.PI - a, a * 2),
+                f,
+                0,
+                y,
+                z,
+                Math.PI / 2,
+                0,
+                0,
+                [rx * k, 1, ry * k]
+            );
+        // En pute å sitte på.
+        b.kule(1, '!#ffffff', 0, y + ry * 0.93, z - 0.02, 0, 0, 0, [0.2, 0.075, 0.23], 2);
+    });
+/** Skjerfet rundt halsen følger med når dyret snur på hodet. */
+const skjerfet = (b: MykBygg, del: Del, om: P3, p: P3, r: number, vipp: number) =>
+    del(SKJERF, om, () => {
+        b.legg(new T.TorusGeometry(r, 0.06, 7, 14), '!#ffffff', ...p, vipp, 0, 0, [1, 1.05, 1.2]);
+        b.kule(0.075, '!#ffffff', r * 0.75, p[1] - 0.05, p[2] + r * 0.75, 0, 0, 0, 1, 1);
+        for (const [q, l] of [
+            [0.1, 0.3],
+            [0.32, 0.24],
+        ])
+            b.legg(
+                new T.BoxGeometry(0.1, l, 0.03, 1, 2, 1),
+                '!#ffffff',
+                r * 0.8 + q * 0.12,
+                p[1] - 0.06 - l / 2,
+                p[2] + r * 0.72 - q * 0.2,
+                0.15,
+                0.5,
+                q
+            );
+    });
 const hjortedyr = (stor: boolean) =>
     form((b, del) => {
         const R = stor ? '#9a5f38' : '#b87c4a',
@@ -97,6 +140,7 @@ const hjortedyr = (stor: boolean) =>
         b.mal(ball(2), K, 0, 1.17, 0.4, 0, 0, 0, [0.33, 0.38, 0.34]);
         b.mal(ball(2), K, 0, 1.17, -0.42, 0, 0, 0, [0.34, 0.38, 0.34]);
         b.mal(ball(2), () => fg('#fbf0dc'), 0, 1.15, -0.64, 0, 0, 0, [0.21, 0.25, 0.14]);
+        kledet(b, del, 1.15, -0.03, 0.36, 0.352);
         for (let i = 0; i < (stor ? 0 : 14); i++)
             for (const s of [-1, 1])
                 b.kule(
@@ -227,6 +271,7 @@ const hjortedyr = (stor: boolean) =>
                     );
             }
         });
+        skjerfet(b, del, [0, 1.25, 0.52], [0, 1.45, 0.63], stor ? 0.178 : 0.158, 1.95);
     });
 const kanin = () =>
     form((b, del) => {
@@ -304,6 +349,7 @@ const geit = () =>
         b.mal(ball(3), K, 0, 0.92, 0, 0, 0, 0, [0.34, 0.36, 0.56]);
         b.mal(ball(2), K, 0, 0.99, 0.3, 0, 0, 0, [0.34, 0.4, 0.32]);
         b.mal(ball(2), K, 0, 0.94, -0.36, 0, 0, 0, [0.33, 0.36, 0.3]);
+        kledet(b, del, 0.94, -0.02, 0.365, 0.375);
         // Lang pels som henger under magen.
         for (let i = 0; i < 9; i++)
             for (const s of [-1, 1])
@@ -390,6 +436,7 @@ const geit = () =>
                 );
             }
         });
+        skjerfet(b, del, [0, 1.12, 0.42], [0, 1.19, 0.47], 0.18, 1.95);
     });
 const sau = () =>
     form((b, del) => {
@@ -976,7 +1023,9 @@ vec3 sving(vec3 v) {
  if (k < 3.5) return omY(omX(v, liv.y), liv.z);
  if (k < 4.5) return omZ(v, -liv.w);
  if (k < 5.5) return omZ(v, liv.w);
- return omY(v, liv.x * .5);
+ if (k < 6.5) return omY(v, liv.x * .5);
+ if (k < 7.5) return v * liv.w;
+ return omY(omX(v * liv.w, liv.y), liv.z);
 }
 ` +
             s.vertexShader
@@ -989,7 +1038,7 @@ vec3 sving(vec3 v) {
                     '#include <begin_vertex>\n transformed = ledd.xyz + sving(transformed - ledd.xyz);'
                 );
     };
-    m.customProgramCacheKey = () => 'taake-dyr';
+    m.customProgramCacheKey = () => 'taake-dyr2';
     return m;
 };
 /** Mange dyr av samme slag i ett tegnekall. */

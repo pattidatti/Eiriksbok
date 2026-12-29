@@ -463,7 +463,6 @@ const vegg = (
 ) => ut.vegger.push({ x, z, hl, hb, r, y0, y1 });
 const stolpe = (ut: Ut, x: number, z: number, rad: number, y0: number, y1: number) =>
     ut.vegger.push({ x, z, hl: rad, hb: rad, r: 0, y0, y1, rund: true });
-/** Et mykt løvtak av runde klumper, lyst på toppen og mørkt inni. */
 /** Merket på blader. Det er så lite at fargen ikke endrer seg, men på avstand kan bladene tas bort. */
 const LOV = 0.002;
 /** Blader utenpå en ball. De får lys som ballen, så krona ser myk ut. */
@@ -524,6 +523,7 @@ const lovet = (
     b.mal(g, () => BL.setRGB(c[i++], c[i++], c[i++]), x, y, z);
     t.fill(LOV, fra);
 };
+/** Et mykt løvtak av runde klumper, lyst på toppen og mørkt inni. */
 const krone = (
     b: Bygg,
     r: () => number,

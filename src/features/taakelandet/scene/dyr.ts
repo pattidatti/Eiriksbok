@@ -9,9 +9,10 @@ import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tal
 import type { Spill } from '../spill';
 import { felles } from './bygg';
 import { Flokk, dyrestoff, type Dyreslag } from './dyremodeller';
+import { Ridet } from './ri';
 
 type Tilstand = 'ro' | 'ser' | 'gaar' | 'flykter' | 'lufta' | 'borte';
-type Dyr = {
+export type Dyr = {
     slag: Dyreslag;
     x: number;
     y: number;
@@ -134,10 +135,13 @@ export class Dyrene {
     private hopptid = 2;
     private taarn: { x: number; y: number; z: number; f: number; d: number }[] = [];
     private letter = 0;
+    /** Dyret du rir på, og det som følger deg. */
+    readonly ri: Ridet;
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
         this.hoy = hoy;
+        this.ri = new Ridet(s, (...q) => this.nytt(...q));
         for (let i = 0; i < (hoy ? 26 : 13); i++)
             this.svermer.push({ x: 1e9, y: 0, z: 0, f: this.rnd() * 99, vx: 0, vz: 0 });
         for (let i = 0; i < 5; i++) this.folge.push({ x: 0, y: 0, z: 0, vis: 0, f: i });
@@ -185,7 +189,7 @@ export class Dyrene {
             her = new Set(this.dyr.map((d) => d.flokk));
         this.dyr = this.dyr.filter((d) => {
             const a = Math.hypot(d.x - x, d.z - z);
-            return a < langt + 30 && !(d.t === 'borte' && d.vis <= 0);
+            return d === this.ri.venn || (a < langt + 30 && !(d.t === 'borte' && d.vis <= 0));
         });
         for (const { f, d } of naere) {
             const id = `f${f.id}`;
@@ -283,7 +287,9 @@ export class Dyrene {
         this.letter -= dt;
         // Løper du, skremmer du dem før. Sniker du deg, kommer du nærmere.
         const braak = 0.62 + klem(s.farten / 7, 0, 1) * 0.45 + (j.slag >= 0 ? 0.5 : 0);
-        for (const d of this.dyr) this.lev(d, dt, j, braak);
+        this.ri.steg(dt, this.dyr);
+        for (const d of this.dyr)
+            if (!(this.ri.oppe && d === this.ri.venn)) this.lev(d, dt, j, braak);
     }
     private nyttMaal(d: Dyr, tid = 3) {
         const r = this.rnd;
@@ -328,8 +334,10 @@ export class Dyrene {
         let vil = 0,
             nikk = 0,
             vri = 0;
-        const rolig = d.t === 'ro' || d.t === 'gaar' || d.t === 'ser';
-        if (rolig && a < A.stikker * braak && Math.abs(d.y - j.y) < 9) {
+        const rolig = d.t === 'ro' || d.t === 'gaar' || d.t === 'ser',
+            styrt = this.ri.vil(d, dt);
+        if (styrt) ({ fart: vil, nikk, vri } = styrt);
+        else if (rolig && a < A.stikker * braak && Math.abs(d.y - j.y) < 9) {
             this.skrem(d, j.x, j.z);
             if (!tam)
                 // Når én stikker, stikker resten også.
@@ -346,7 +354,7 @@ export class Dyrene {
             d.hr = 9;
             this.skrem(d, j.x, j.z);
         }
-        switch (d.t) {
+        switch (styrt ? null : d.t) {
             case 'ro':
                 // Spiser, og ser opp innimellom.
                 nikk =
@@ -452,7 +460,7 @@ export class Dyrene {
                     d.x = nx;
                     d.z = nz;
                 } else this.nyttMaal(d);
-            } else if (vannflate(nx, nz) < bakke(nx, nz) - 0.05) {
+            } else if (d === this.ri.venn || vannflate(nx, nz) < bakke(nx, nz) - 0.05) {
                 d.x = nx;
                 d.z = nz;
             } else {
@@ -472,7 +480,8 @@ export class Dyrene {
                         : 3.3);
         }
         if (!vann) {
-            const g = bakke(d.x, d.z);
+            // Dyret ditt svømmer etter deg.
+            const g = Math.max(bakke(d.x, d.z), vannflate(d.x, d.z) - 1.1);
             d.y = bland(d.y, g, Math.min(1, dt * 14));
         }
     }
@@ -508,7 +517,15 @@ export class Dyrene {
                 p = { x: d.x, y: d.y, z: d.z, r: d.r, s: d.s * v };
             let bein = Math.sin(d.fase) * Math.min(1, d.fart * 0.8) * 0.5,
                 vipp = 0;
-            if (d.slag === 'hjort' || d.slag === 'hind' || d.slag === 'geit') {
+            if (this.ri.oppe && d === this.ri.venn) {
+                // Når du sitter på, er spranget roligere, og ryggen blir under deg.
+                const { loft, fram } = this.ri;
+                vipp = this.ri.vipp;
+                bein *= 1 + Math.min(1, d.fart / 9);
+                p.y += loft;
+                p.x -= Math.sin(d.r) * fram;
+                p.z -= Math.cos(d.r) * fram;
+            } else if (d.slag === 'hjort' || d.slag === 'hind' || d.slag === 'geit') {
                 // I fullt sprang seiler de over bakken.
                 const h = lop > 0.4 ? lop : 0;
                 p.y += Math.max(0, Math.sin(d.fase)) * 0.75 * h * d.s;
@@ -523,10 +540,10 @@ export class Dyrene {
             else if (d.slag === 'krabbe' && d.t === 'borte') p.y -= (1 - d.vis) * 0.4;
             this.flokk(d.slag, Math.hypot(d.x - this.s.jeg.x, d.z - this.s.jeg.z) > 15).legg(
                 p,
-                [bein, d.nikk, d.vri, d.vinge],
+                [bein, d.nikk, d.vri, d === this.ri.venn ? 1 : d.vinge],
                 vipp,
                 d.t === 'lufta' ? Math.sin(d.tid * 1.3) * 0.3 : 0,
-                d.farge
+                d.farge ?? this.ri.farge(d)
             );
         }
         this.ornen(dt, t);
