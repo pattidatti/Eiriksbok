@@ -22,6 +22,8 @@ import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, kobleDis, rent, stoff } from './bygg';
 import { Dyrene } from './dyr';
+import { funnkrone, kronestoff } from './funnkroner';
+import { KRONER, harKrone, type Lauvtre } from './kronedotter';
 import type { Dyreslag } from './dyremodeller';
 import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
@@ -355,6 +357,9 @@ export class Funnene {
         return this.hoy ? 0.34 : 0.62;
     }
     private skall = new Map<string, Mange>();
+    /** Lauvet på de store trærne, nært og på avstand. */
+    private kroner = new Map<string, Mange>();
+    private lauv = kronestoff();
     private helle: Mange;
     private spor: Mange;
     private readonly fallmat = fallstoff();
@@ -645,9 +650,20 @@ export class Funnene {
         }
         this.s.hoyder.sett(navn, { flater, vegger });
     }
+    private krona(slag: Lauvtre, naer: boolean) {
+        const k = slag + (naer ? '+' : '-');
+        let m = this.kroner.get(k);
+        if (!m) {
+            m = new Mange(this.s.ute, funnkrone(slag, naer), naer ? 6 : 24, this.lauv, naer);
+            // De nære legges ut i hvert bilde, for lauvet over et rom forsvinner når du går inn.
+            this.kroner.set(k, naer ? m.hvert() : m.faste());
+        }
+        return m;
+    }
     /** Legger ut modellene. Bare de nærmeste kaster skygge. */
     private fyll() {
         for (const m of [this.naer, this.langt]) for (const q of m.values()) q.tom();
+        for (const k of Object.keys(KRONER)) this.kroner.get(`${k}-`)?.tom();
         for (const a of this.aktive) {
             const naer = a.d < this.naert,
                 l = naer ? this.naer : this.langt;
@@ -665,7 +681,10 @@ export class Funnene {
                     ).faste())
                 );
             m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
+            if (!naer && harKrone(a.f.slag))
+                this.krona(a.f.slag, false).legg(a.f.x, a.f.y, a.f.z, a.f.r);
         }
+        for (const k of Object.keys(KRONER)) this.kroner.get(`${k}-`)?.ferdig();
         for (const m of [this.naer, this.langt])
             for (const q of m.values()) {
                 q.ferdig();
@@ -1381,6 +1400,7 @@ export class Funnene {
                 this.spor,
                 ...this.roter.values(),
                 ...this.skall.values(),
+                ...[...this.kroner].filter(([k]) => k.endsWith('+')).map(([, m]) => m),
             ];
         if (s.hule) return;
         for (const m of alle) m.tom();
@@ -1398,6 +1418,12 @@ export class Funnene {
                     alle.push(m);
                 }
                 m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1], 0, 0, a.farge);
+            }
+            if (a.naer && harKrone(f.slag) && a.inne < 1) {
+                const ny = !this.kroner.has(`${f.slag}+`),
+                    m = this.krona(f.slag, true);
+                if (ny) alle.push(m);
+                m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1]);
             }
             if (f.slag === 'hvelv' && a.naer) this.tegnHella(a, t);
             if (a.inne > 0)
@@ -1834,6 +1860,7 @@ export class Funnene {
             this.helle,
             this.spor,
             ...this.skall.values(),
+            ...this.kroner.values(),
         ]) {
             const mat = m.m.material as T.MeshBasicMaterial;
             mat.map?.dispose();

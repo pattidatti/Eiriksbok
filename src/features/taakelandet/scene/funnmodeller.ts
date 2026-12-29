@@ -2,6 +2,7 @@
 // Alt er bygd rundt origo. Nederste del går under bakken, så modellen tåler at lia er ujevn.
 
 import * as T from 'three';
+import { KRONER, type Lauvtre } from './kronedotter';
 import { Hoyder, type Flate, type Vegg } from '../regler/flater';
 import type { Funnslag } from '../regler/funn';
 import { jevn, bland, klem, lagTilfeldig } from '../regler/tall';
@@ -463,102 +464,24 @@ const vegg = (
 ) => ut.vegger.push({ x, z, hl, hb, r, y0, y1 });
 const stolpe = (ut: Ut, x: number, z: number, rad: number, y0: number, y1: number) =>
     ut.vegger.push({ x, z, hl: rad, hb: rad, r: 0, y0, y1, rund: true });
-/** Merket på blader. Det er så lite at fargen ikke endrer seg, men på avstand kan bladene tas bort. */
-const LOV = 0.002;
-/** Blader utenpå en ball. De får lys som ballen, så krona ser myk ut. */
-const lovet = (
-    b: Bygg,
-    r: () => number,
-    n: number,
-    x: number,
-    y: number,
-    z: number,
-    s: number,
-    farge: (y: number, ny: number) => T.Color
-) => {
-    const p: number[] = [],
-        nn: number[] = [],
-        c: number[] = [],
-        N = new T.Vector3(),
-        U = new T.Vector3(),
-        W = new T.Vector3(),
-        P = new T.Vector3();
-    for (let i = 0; i < n; i++) {
-        const u = 1 - (2 * (i + 0.5)) / n,
-            a = i * 2.39996 + r() * 0.8,
-            q = Math.sqrt(1 - u * u);
-        N.set(Math.cos(a) * q, u, Math.sin(a) * q);
-        // Bladet peker nedover langs ballen, og løfter seg litt i spissen.
-        U.set(0, -1, 0).addScaledVector(N, N.y);
-        if (U.lengthSq() < 0.02) U.set(r() - 0.5, 0, r() - 0.5);
-        U.normalize().applyAxisAngle(N, (r() - 0.5) * 1.5);
-        W.crossVectors(N, U);
-        const l = s * (0.29 + r() * 0.12),
-            bredd = l * 0.5,
-            k = farge(y + N.y * s, N.y).clone(),
-            pkt = (e: number, f: number, ut: number) => {
-                P.set(0, 0, 0)
-                    .addScaledVector(N, s * (0.93 + ut))
-                    .addScaledVector(U, e * l)
-                    .addScaledVector(W, f * bredd);
-                p.push(P.x, P.y * 0.8, P.z);
-                nn.push(N.x, N.y, N.z);
-                c.push(k.r, k.g, k.b);
-            };
-        for (const f of [-1, 1]) {
-            const t = [
-                [-0.5, 0, -0.04],
-                [0, f, 0.05],
-                [0.75, 0, 0.17],
-            ];
-            for (const q of f < 0 ? t : [t[0], t[2], t[1]]) pkt(q[0], q[1], q[2]);
-        }
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
-    g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3));
-    let i = 0;
-    const t = (b as unknown as Lister).t,
-        fra = t.length;
-    b.mal(g, () => BL.setRGB(c[i++], c[i++], c[i++]), x, y, z);
-    t.fill(LOV, fra);
-};
-/** Et mykt løvtak av runde klumper, lyst på toppen og mørkt inni. */
-const krone = (
-    b: Bygg,
-    r: () => number,
-    n: number,
-    x: number,
-    y: number,
-    z: number,
-    bred: number,
-    hoy: number,
-    f: [string, string, string]
-) => {
-    for (let i = 0; i < n; i++) {
-        const a = i * 2.4 + r(),
-            d = Math.sqrt((i + 0.4) / n) * bred,
-            h = (1 - (d / bred) ** 2) * hoy * (0.5 + r() * 0.5),
-            s = bred * (0.34 + r() * 0.16);
-        const X = x + Math.sin(a) * d,
-            Y = y + h,
-            Z = z + Math.cos(a) * d;
+/**
+ * Den mørke kjernen i krona på et stort tre, så himmelen ikke skinner gjennom.
+ * Selve bladene er bladkort som i skogen, og ligger i funnkroner.ts.
+ */
+const kjerne = (b: Bygg, slag: Lauvtre) => {
+    const { d, f } = KRONER[slag];
+    for (const [x, y, z, s] of d)
         b.mal(
-            new T.IcosahedronGeometry(s * 0.9, 1),
-            (_, q, __, n) => toner(f[0], f[1], ((q - y) / hoy + n * 0.35) * 1.1 - 0.15),
-            X,
-            Y,
-            Z,
-            r() * 3,
-            r() * 3,
+            new T.IcosahedronGeometry(s * 0.66, 1),
+            (_, __, ___, n) => toner(f[0], f[1], n * 0.35 - 0.1),
+            x,
+            y,
+            z,
+            x,
+            z,
             0,
             [1, 0.78, 1]
         );
-        lovet(b, r, 84, X, Y, Z, s, (q, n) => {
-            const t = (q - y) / hoy + n * 0.35 + (r() - 0.5) * 0.2;
-            return t < 0.5 ? toner(f[0], f[1], t * 2) : toner(f[1], f[2], t * 1.6 - 0.7);
-        });
-    }
 };
 const toppkrans = (
     b: Bygg,
@@ -1122,20 +1045,14 @@ const hultre = (b: Bygg, ut: Ut) => {
             8
         );
     }
-    krone(b, r, 15, 0, 10.8, 0, 7, 4.6, ['#5f8f3e', '#86b34a', '#b9d765']);
-    for (let i = 0; i < 6; i++) {
-        const [x, z] = paa(i * 1.05 + 0.9, 6.3);
-        b.mal(
-            new T.IcosahedronGeometry(1.7 + r() * 0.5, 2),
-            (_, y, __, n) => toner('#5f8f3e', '#a3c958', (y - 10) * 0.32 + n * 0.4),
-            x,
-            10.6 + r(),
-            z,
-            r(),
-            r(),
-            0,
-            [1.1, 0.75, 1.1]
-        );
+    kjerne(b, 'hultre');
+    // Små lykter som noen har hengt i greinene. De lyser når det blir kveld.
+    for (let i = 0; i < 11; i++) {
+        const [x, z] = paa(i * 2.4 + 0.5, 3.9 + (i % 4) * 0.75),
+            y = 7.1 + ((i * 0.618) % 1) * 2;
+        b.ror(0.02, 0.02, 11.2 - y, 3, TRE3, x, (11.2 + y) / 2, z);
+        b.ror(0.05, 0.2, 0.14, 7, TRE3, x, y + 0.22, z);
+        b.kule(0.19, GLO, x, y, z, 0, 0, 0, [1, 1.15, 1], 1);
     }
     // Kjuker som trinn opp til et rede.
     for (let i = 0; i < 9; i++) {
@@ -2823,8 +2740,7 @@ const runeport = (b: Bygg, ut: Ut) => {
     ut.lys.push([0, 3, 0.8], [0, 3, -0.8]);
 };
 const trehytte = (b: Bygg, ut: Ut) => {
-    const r = lagTilfeldig(19),
-        H = 6,
+    const H = 6,
         BARK = '#8f6b50',
         bark = (x: number, y: number, z: number, n: number) =>
             toner(
@@ -2866,11 +2782,11 @@ const trehytte = (b: Bygg, ut: Ut) => {
                 7
             );
         }
-        krone(b, r, 11, x, h + 0.6, z, bred, 3.2, ['#4f8a4a', '#6ea552', '#a3cb62']);
         stolpe(ut, x, z, 0.85, -1, h);
     };
     tre(-4, 0, 10.6, 4.4);
     tre(5.2, -1.2, 9.4, 3.6);
+    kjerne(b, 'trehytte');
     // Plattingen med hytta.
     b.ror(3, 3, 0.2, 18, TRE, -4, H, 0).ror(3.05, 3.05, 0.12, 18, TRE2, -4, H - 0.14, 0);
     for (let i = 0; i < 6; i++) {
@@ -3498,7 +3414,7 @@ const himmeloy = (b: Bygg, ut: Ut) => {
         6,
         9
     );
-    krone(b, r, 12, -3.7, H + 3.3, -2.1, 2.5, 2.1, ['#c9688a', '#f0a0ba', '#ffdfe6']);
+    kjerne(b, 'himmeloy');
     for (const s of [-1, 1]) {
         for (let k = 0; k < 4; k++)
             b.fas(0.07)
@@ -3621,38 +3537,7 @@ const foss = (b: Bygg, ut: Ut) => {
     // Leppa vannet renner over.
     b.mal(knaus(431), medMose('#b8acb8', 0.3), 0, 7.45, 0.4, 0, 0, 0, [2.5, 0.85, 1.5]);
     // Busker langs kanten, så berget gror sammen med enga.
-    for (const [x, y, z, q] of [
-        [-2.9, 8.3, 0.1, 0.85],
-        [-4.2, 7.3, 0.2, 1.05],
-        [-5.9, 5, 0.9, 0.95],
-        [3.1, 8.1, 0, 0.9],
-        [4.6, 7.4, -0.4, 1.1],
-        [6.6, 4.6, 0.6, 0.9],
-        [-1.6, 9, -3, 1.2],
-        [2.2, 8.9, -3.6, 1.3],
-        [-7.6, 1.4, 1.9, 0.9],
-        [7.9, 1.5, 1.7, 1],
-        [-5.8, 6.6, -3.4, 1.3],
-        [6.4, 5.9, -3.8, 1.3],
-    ]) {
-        b.mal(
-            new T.IcosahedronGeometry(q * 0.9, 1),
-            (_, h) => toner('#3f7a3a', '#6fa544', (h - y) * 0.6 + 0.4),
-            x,
-            y,
-            z,
-            0,
-            x,
-            0,
-            [1, 0.8, 1]
-        );
-        lovet(b, r, 70, x, y, z, q, (h, n) => {
-            const t = 0.42 + ((h - y) / q) * 0.35 + n * 0.12 + (r() - 0.5) * 0.3;
-            return t < 0.5
-                ? toner('#3f7a3a', '#7fb04a', t * 2)
-                : toner('#7fb04a', '#cfe06a', t * 1.7 - 0.8);
-        });
-    }
+    kjerne(b, 'foss');
     for (const q of [-1, 1])
         b.mal(
             knaus(433 + q),
@@ -4016,7 +3901,7 @@ const rothule = (b: Bygg, ut: Ut) => {
             6,
             7
         );
-    krone(s, r, 19, 0, 9.6, 0, 4.9, 3.6, ['#3f7a3a', '#7fb04a', '#cfe06a']);
+    kjerne(s, 'rothule');
     // Røttene renner ned over haugen. To av dem holder døra oppe.
     for (let i = 0; i < 11; i++) {
         const a = i < 2 ? (i ? 0.31 : -0.31) : 0.75 + ((i - 2) / 8) * (TAU - 1.5),
@@ -4544,7 +4429,6 @@ export const forenkle = (g: T.BufferGeometry, celle: number) => {
                 p[i * 9 + a * 3 + 2] - p[i * 9 + b * 3 + 2]
             );
     for (let i = 0; i < n; i++) {
-        if (t[i * 3] > 0 && t[i * 3] < 0.01) continue;
         for (const [k, { id, sum }] of nett.entries()) {
             const h = [id[i * 3], id[i * 3 + 1], id[i * 3 + 2]];
             if (h[0] === h[1] || h[1] === h[2] || h[0] === h[2]) {
