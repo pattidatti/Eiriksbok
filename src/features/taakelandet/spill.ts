@@ -3,6 +3,8 @@
 import * as T from 'three';
 import { Apning, ENGA, VINGEKISTE } from './apning';
 import { Dagen } from './dagen';
+import { Gardene } from './gardene';
+import { Feiring } from './feiring';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
@@ -166,6 +168,8 @@ export class Spill {
     private blomsterspor: Blomsterspor;
     readonly apning: Apning;
     readonly dagen: Dagen;
+    readonly gardene: Gardene;
+    readonly feiring = new Feiring(this);
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
@@ -281,6 +285,7 @@ export class Spill {
         this.fiender = new Fiender(this);
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
+        this.gardene = new Gardene(this);
         this.gamleSekker();
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
@@ -745,8 +750,11 @@ export class Spill {
             gjor(this.sp, t, n - rest);
         }
         if (rest) {
-            this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: rest }]);
-            this.fullSekk('Sekken er full. Resten ligger på bakken.');
+            // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
+            const viktig = TING[t].slag !== 'vare' || this.samfunn.mine.some((q) => q.o.ting === t),
+                igjen = viktig ? legg(this.sp.bank, t, rest) : rest;
+            if (igjen) this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: igjen }]);
+            this.fullSekk(igjen ? 'Resten ligger på bakken.' : 'Resten ligger i banken din.');
         }
         this.tavle.endret();
     }
@@ -981,7 +989,7 @@ export class Spill {
             j = this.jeg,
             u = this.sp.utstyr;
         if (h.redskap !== 'hand' && plassTil(this.sp.sekk, h.ut[0][0]) === 0) {
-            this.fullSekk('Sekken er full. Gå til byen og selg eller legg i banken.');
+            this.fullSekk('Det du hogger nå, blir liggende.');
         }
         const niv = niva(this.sp, h.ferdighet);
         if (niv < (h.niva ?? 0) || (h.redskap === 'hakke' && u.hakke < (h.trinn ?? 0))) {
@@ -1009,7 +1017,9 @@ export class Spill {
             liv =
                 erTre(t.slag) && (t.slag === 'ung' || t.s < 0.9) && kan(this.sp, 'letthogg')
                     ? 0
-                    : (this.tingliv.get(t.id) ?? h.liv) - kraft,
+                    : (this.tingliv.get(t.id) ?? h.liv) -
+                      // Det aller første treet faller fort, så du får se det falle.
+                      kraft * (erTre(t.slag) && !this.sp.gjort.hogd ? 1.8 : 1),
             y = t.y + 1;
         // Hakket i stammen blir større for hvert hugg, så du ser hvor langt du er kommet.
         this.natur.ryst(t, erTre(t.slag) ? klem(1 - liv / h.liv, 0, 1) : 0, j.vilR);
@@ -1107,6 +1117,14 @@ export class Spill {
         lyd('tre', v * klem(0.55 + tyngde * 0.5, 0, 1));
         if (l > 11) lyd('dunk', v * 0.8);
         this.kamera.stot(0.3 * tyngde * v);
+        if (this.sp.gjort.hogd === 1 && t.slag !== 'ung' && !this.sp.gjort.brak) {
+            // Det første store treet hører hele skogen.
+            this.sp.gjort.brak = 1;
+            this.kamera.stot(0.35);
+            lyd('dunk', 1);
+            this.funn.dyr.letterFra(t.x, t.y + l * 0.5, t.z, 9);
+            this.tavle.si('Hele skogen hørte det!', 'god');
+        }
         // Støvet står opp langs hele stammen, og løvet virvler der krona slo ned.
         const biter = Math.round(klem(l / 2, 3, 11));
         for (let i = 1; i <= biter; i++) {
@@ -1610,14 +1628,16 @@ export class Spill {
             lag(s.sekk, op, bank);
             (s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
             this.nett?.lagre();
-            this.tavle.nyttSted(UTSTYRNAVN(op.ut.utstyr, op.ut.trinn), 'Du har laget nytt utstyr');
-            lyd('niva');
+            this.feiring.start(
+                UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
+                op.ut.utstyr === 'vaapen' ? 'Du laget det selv' : 'Laget av dine egne hender'
+            );
         } else if ('sekk' in op.ut) {
             if (s.sekk.length >= op.ut.sekk) return false;
             lag(s.sekk, op, bank);
             this.nySekk(op.ut.sekk);
         } else if (!lag(s.sekk, op, bank)) {
-            this.fullSekk('Sekken er full. Selg noe, eller legg det i banken.');
+            this.fullSekk('Selg noe, eller legg det i banken.');
             return false;
         }
         lyd(
@@ -1668,15 +1688,16 @@ export class Spill {
         this.tavle.endret();
     }
     private fulltid = -99;
-    /** Sekken er full. Tredje gangen får du vite hvor du får en større. */
-    private fullSekk(tekst: string) {
-        lyd('nei');
-        this.tavle.si(tekst, 'varsel');
-        // Mange ting på rad er bare én gang.
-        const ny = this.naa - this.fulltid > 20 && this.sp.sekk.length < MAKSSEKK;
+    /** Sekken er full. Du får vite det én gang, og ikke igjen før det har gått en stund. */
+    private fullSekk(hva: string) {
+        if (this.naa - this.fulltid < 25 && this.naa >= this.fulltid) return;
         this.fulltid = this.naa;
-        if (ny && gjor(this.sp, 'fullsekk') % 3 === 0)
-            this.tavle.si('Større sekk får du kjøpt på torget.', 'nyhet');
+        lyd('nei');
+        const storre = this.sp.sekk.length < MAKSSEKK && gjor(this.sp, 'fullsekk') % 2 === 0;
+        this.tavle.si(
+            `Sekken er full. ${storre ? 'På torget får du kjøpt en større.' : hva}`,
+            'varsel'
+        );
     }
     /* ---------- prisene ---------- */
     pris(t: Tingen) {
@@ -1865,6 +1886,8 @@ export class Spill {
         this.munner.steg(dt);
         this.villmark.steg(dt);
         this.dagen.steg(dt);
+        this.gardene.steg(dt);
+        this.feiring.steg(dt0);
         this.nett?.steg(dt0);
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
@@ -2203,7 +2226,7 @@ export class Spill {
         });
         if (!h.innhold.some((p) => p)) this.hauger = this.hauger.filter((q) => q !== h);
         if (tok) lyd('plukk', 1, 5);
-        else this.fullSekk('Sekken din er full.');
+        else this.fullSekk('Selg noe, eller legg det i banken.');
         this.tavle.endret();
     }
     get haugene() {

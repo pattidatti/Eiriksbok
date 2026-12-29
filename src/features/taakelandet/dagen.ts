@@ -3,11 +3,13 @@
 // Fører ikke regnskap med noe eget: alt som er gjort, står i `gjort`, så det tåler at siden lastes på nytt.
 
 import { lyd } from './lyd';
-import { ENGTYVER, engtyvene } from './hendelser/forste';
+import { ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
+import { porten } from './maalene';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
-import { BYRADIUS, bakke, vannflate } from './regler/kart';
-import { gjor } from './regler/spiller';
+import { TROLLHULA } from './regler/huler';
+import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
+import { LYSENE, gjor } from './regler/spiller';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
 import { fritt } from './scene/ri';
@@ -28,6 +30,7 @@ export class Dagen {
     /** Du har lagt deg den første kvelden, og mørket faller mens du ligger der. */
     private legger = 0;
     private ventet = 0;
+    private sjekk = 0;
     constructor(s: Spill) {
         this.s = s;
         const { leder } = s.villmark,
@@ -53,6 +56,40 @@ export class Dagen {
         // Styrer tjeneren monstrene, er dere mange her. Da har tyvene stukket av.
         if (s.nett?.styrt) return void (d < 16 && gjor(s.sp, 'tyver') && s.tavle.endret());
         s.villmark.leder.spillEgen(ENGTYVER, engtyvene, [ENGA.x, ENGA.z]);
+    }
+    /* ---------- byen tar imot deg ---------- */
+    /** Hun som vinker ved porten, mens hun er der. */
+    get vert() {
+        const n = this.s.villmark.leder.naa;
+        return n?.k === MOTTAKET ? (n.rom.folk[0] ?? null) : null;
+    }
+    private byen() {
+        const { s } = this,
+            g = s.sp.gjort,
+            j = s.jeg,
+            d = Math.hypot(j.x, j.z);
+        if (g.mottatt || !g.landet || s.hule || this.vert || d > BYRADIUS + 85) return;
+        if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
+        const p = porten(s);
+        s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
+    }
+    /* ---------- resten av landet ---------- */
+    /** Husker det som målene spør om, og som ikke har et eget sted i koden. */
+    private husk() {
+        const { s } = this,
+            g = s.sp.gjort,
+            h = s.hule?.h.sted;
+        if (h && h.id === TROLLHULA.id && !g.trollhule && s.hule!.tatt.has('kH')) {
+            g.trollhule = 1;
+            s.tavle.endret();
+        }
+        if (!g['sett:taake'] && !s.hule && landsdel(s.jeg.x, s.jeg.z) === 'taake')
+            g['sett:taake'] = 1;
+        for (const l of LYSENE)
+            if (g[l.gjort] && !g[`lys:${l.id}`]) {
+                g[`lys:${l.id}`] = 1;
+                s.tavle.endret();
+            }
     }
     /* ---------- bålet ---------- */
     /** Et bål du kan sitte ved: ditt eget, eller et du har funnet. */
@@ -151,12 +188,16 @@ export class Dagen {
         const { s } = this;
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
         this.enga();
+        this.byen();
         this.natta(dt);
         this.etterpaa();
         for (const b of this.baal) b.brenner = s.naa - b.tent < BRENNER;
         if (this.baal.some((b) => s.naa - b.tent > BRENNER + 90))
             this.baal = this.baal.filter((b) => s.naa - b.tent < BRENNER + 90);
         this.ventet = Math.max(0, this.ventet - dt);
+        if ((this.sjekk -= dt) > 0) return;
+        this.sjekk = 0.5;
+        this.husk();
     }
     /** Er det tid for et bål her og nå? */
     private kanTenne() {

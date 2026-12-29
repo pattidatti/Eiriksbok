@@ -27,6 +27,8 @@ export type Kort = {
     /** Den bruker monstre. Da kan den ikke skje når tjeneren styrer dem. */
     monstre?: boolean;
     land?: Land[];
+    /** Den hører til historien, og blir ferdig selv om eleven bruker lang tid. */
+    historie?: boolean;
     /** Den må skje nær en vei, eller et stykke unna veien. */
     vei?: 'ved' | 'borte';
 };

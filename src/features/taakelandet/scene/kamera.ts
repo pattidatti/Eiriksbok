@@ -83,6 +83,8 @@ export class Kamera {
     /* ---------- speilet ---------- */
     /** Eleven velger klær: kameraet går nær og ser på figuren forfra. */
     speil = false;
+    /** Uten vindu foran, som når du feirer noe: da står figuren midt i bildet. */
+    midt = false;
     private forfra = 0;
     private seForfra(p: { x: number; y: number; z: number; r: number }, iHule: boolean) {
         const c = this.c,
@@ -93,8 +95,8 @@ export class Kamera {
             // Figuren snur seg mot kameraet. Der er det alltid fri sikt, også ved en bod eller en vegg.
             v = this.vend + Math.PI + 0.12,
             // Vinduet dekker nederste del på en smal skjerm og høyre del på en bred.
-            ned = hoyt ? 1.05 : 0,
-            ut = hoyt ? 0 : 0.62 * Math.min(1.7, c.aspect);
+            ned = hoyt && !this.midt ? 1.05 : 0,
+            ut = hoyt || this.midt ? 0 : 0.62 * Math.min(1.7, c.aspect);
         const mx = p.x - Math.cos(v) * -ut,
             mz = p.z + Math.sin(v) * -ut;
         c.position.lerp(
@@ -326,6 +328,7 @@ export class Kamera {
         );
         if (this.flukt) this.flyvei(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
+        if (!this.forfra) this.midt = false;
         if (this.forfra) this.seForfra(p, !!hule);
         if (this.rist > 0.002) {
             const t = na * 43,

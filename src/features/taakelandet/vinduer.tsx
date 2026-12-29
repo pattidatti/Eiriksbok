@@ -465,7 +465,10 @@ const SALG: Tingen[] = [
 const Marked = ({ s, ikon }: Felles) => {
     const [fane, settFane] = useState<'selg' | 'kjop'>('selg'),
         sp = s.sp,
-        har = [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))];
+        // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
+        // fingeren din.
+        [har] = useState(() => [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))]),
+        [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
     return (
         <Ramme
             s={s}
@@ -491,8 +494,9 @@ const Marked = ({ s, ikon }: Felles) => {
                 </button>
             </div>
             <ul className="taake-varer">
-                {SEKKSALG.filter((q) => q.plasser > sp.sekk.length).map((q) => {
-                    const raad = sp.penger >= q.pris;
+                {sekker.map((q) => {
+                    const kjopt = q.plasser <= sp.sekk.length,
+                        raad = kjopt || sp.penger >= q.pris;
                     return (
                         <li key={q.plasser} className={raad ? 'sekken raad' : 'sekken'}>
                             <img src={ikon.sekk} alt="" />
@@ -506,10 +510,10 @@ const Marked = ({ s, ikon }: Felles) => {
                             <button
                                 type="button"
                                 className="hoved"
-                                disabled={!raad}
+                                disabled={!raad || kjopt}
                                 onClick={() => s.kjopSekk(q)}
                             >
-                                Kjøp
+                                {kjopt ? 'Kjøpt' : 'Kjøp'}
                             </button>
                         </li>
                     );
@@ -535,15 +539,22 @@ const Marked = ({ s, ikon }: Felles) => {
                             </div>
                             {fane === 'selg' ? (
                                 <>
-                                    <button type="button" onClick={() => s.selg(t, 1)}>
+                                    <button
+                                        type="button"
+                                        disabled={!antall(sp.sekk, t)}
+                                        onClick={() => s.selg(t, 1)}
+                                    >
                                         Selg 1
                                     </button>
                                     <button
                                         type="button"
                                         className="hoved"
+                                        disabled={!antall(sp.sekk, t)}
                                         onClick={() => s.selg(t, 999)}
                                     >
-                                        Alle {antall(sp.sekk, t)}
+                                        {antall(sp.sekk, t)
+                                            ? `Alle ${antall(sp.sekk, t)}`
+                                            : 'Solgt'}
                                     </button>
                                 </>
                             ) : (

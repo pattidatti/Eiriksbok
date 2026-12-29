@@ -1,20 +1,12 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import {
-    BYRADIUS,
-    DALGROTTA,
-    LAND,
-    LEIRTAKET,
-    STED,
-    bakke,
-    vannflate,
-    type Land,
-} from './regler/kart';
+import { BYRADIUS, DALGROTTA, LAND, LEIRTAKET, STED, bakke, type Land } from './regler/kart';
 import { SETT, funnRundt, harGjort } from './regler/funn';
-import { HULER } from './regler/huler';
 import { HENT } from './regler/natur';
+import { TROLLHULA } from './regler/huler';
+import { vinkel } from './regler/tall';
 import { antall, type Tingen } from './regler/ting';
-import { naaMaal, type Sted } from './regler/spiller';
+import { LYSENE, naaMaal, type Sted } from './regler/spiller';
 import { ENGA, VINGEKISTE } from './apning';
 import { skiltet } from './scene/teiger';
 import type { Spill } from './spill';
@@ -35,16 +27,13 @@ const naermest = <P extends { x: number; z: number }>(l: P[], x: number, z: numb
         (a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a),
         null
     );
-/** Nærmeste vann som er dypt nok til å fiske i. */
-const vannet = (x: number, z: number): Punkt => {
-    for (let d = 4; d < 260; d += 6)
-        for (let a = 0; a < 6.28; a += Math.max(0.12, 5 / d)) {
-            const X = x + Math.sin(a) * d,
-                Z = z + Math.cos(a) * d,
-                y = vannflate(X, Z);
-            if (y - bakke(X, Z) > 0.6) return { x: X, z: Z, y: y + 1.6 };
-        }
-    return null;
+/** Porten i bymuren som er nærmest deg. Der står det noen og vinker første gang. */
+export const porten = (s: Spill) => {
+    const a = Math.atan2(s.jeg.x, s.jeg.z),
+        p = s.by.portene.reduce((m, v) =>
+            Math.abs(vinkel(v, a)) < Math.abs(vinkel(m, a)) ? v : m
+        );
+    return { x: Math.sin(p) * (BYRADIUS + 9), z: Math.cos(p) * (BYRADIUS + 9), a: p };
 };
 const punktet = (s: Spill, sted?: Sted): Punkt => {
     const { x, z } = s.jeg,
@@ -61,26 +50,14 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
         case 'tre': {
             if (Math.hypot(x, z) < BYRADIUS) return null;
             const t = naermest(
-                [...s.natur.naert(x, z, 45)].filter((q) => HENT[q.slag]?.redskap === 'oks'),
+                [...s.natur.naert(x, z, 45)].filter(
+                    (q) => HENT[q.slag]?.redskap === 'oks' && q.slag !== 'ung'
+                ),
                 x,
                 z
             );
             return t && { x: t.x, z: t.z, y: bakke(t.x, t.z) + 3.4 };
         }
-        case 'leire': {
-            const l = naermest(
-                [...s.natur.naert(x, z, 40)].filter((q) => q.slag === 'leire'),
-                x,
-                z
-            );
-            return l ? { x: l.x, z: l.z, y: bakke(l.x, l.z) + 1.6 } : LEIRTAKET;
-        }
-        case 'vann':
-            return vannet(x, z) ?? LEIRTAKET;
-        case 'ovn':
-            return benk('ovn');
-        case 'benk':
-            return benk('arbeidsbenk');
         case 'smie': {
             // Først malm, så barrer i ovnen, og til slutt smia.
             const har = (t: Tingen) => antall(s.sp.sekk, t),
@@ -96,13 +73,28 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
         }
         case 'grotte':
             return DALGROTTA;
-        case 'ishall':
-        case 'glo': {
-            // Det er langt dit. Fra byen er vogna den raskeste veien.
-            const h = HULER.find((q) => q.id === sted)!;
+        case 'trollhule':
+            return TROLLHULA;
+        case 'port': {
+            const v = s.dagen.vert;
+            return v ? { x: v.x, z: v.z, y: v.y + 2.8 } : porten(s);
+        }
+        case 'tavle':
+            return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
+        case 'gard':
+            return s.gardene.neste;
+        case 'lysene': {
+            // Det nærmeste av dem. Fra byen er vogna den raskeste veien.
+            const l = naermest(
+                LYSENE.filter((q) => !s.sp.gjort[`lys:${q.id}`]).map((q) =>
+                    STED.find((p) => p.navn === q.sted)!
+                ),
+                x,
+                z
+            );
             return Math.hypot(x, z) < 500 && s.sp.penger >= 20
-                ? (s.by.soner.find((q) => q.slag === 'skyss') ?? h)
-                : h;
+                ? (s.by.soner.find((q) => q.slag === 'skyss') ?? l)
+                : l;
         }
         case 'ledig':
             return s.samfunn.ledig();
@@ -131,31 +123,32 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             );
             return f && { x: f.x, z: f.z, y: f.y + 4 };
         }
-        case 'tatt': {
-            // Det nærmeste stedet monstrene har tatt.
-            let d = 1e9,
-                best: Punkt = null;
-            STED.forEach((q, i) => {
-                const a = Math.hypot(q.x - x, q.z - z);
-                if (i && s.samfunn.w.stengt[i] && a < d) {
-                    d = a;
-                    best = q;
-                }
-            });
-            return best;
-        }
     }
     return null;
 };
 /** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
-    const o = s.sp.oppdrag?.o;
-    if (!o || o.slag === 'sted') return null;
+    const o = s.samfunn.mine[0]?.o;
+    if (!o || o.slag === 'sted' || o.slag === 'gard') return null;
     if (o.slag === 'jakt') return punktet(s, 'monster');
     if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
-    if (o.ting === 'leire') return punktet(s, 'leire');
+    if (o.ting === 'leire') {
+        const l = naermest(
+            [...s.natur.naert(s.jeg.x, s.jeg.z, 40)].filter((q) => q.slag === 'leire'),
+            s.jeg.x,
+            s.jeg.z
+        );
+        return l ? { x: l.x, z: l.z, y: bakke(l.x, l.z) + 1.6 } : LEIRTAKET;
+    }
     const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
     return naermest(kilder, s.jeg.x, s.jeg.z);
+};
+/** I en hule er det bare hula som teller. Alt annet venter til du er ute igjen. */
+const IHULE: (Sted | undefined)[] = ['grotte', 'trollhule'];
+/** Målet eleven skal se nå, eller null. */
+export const maaletNaa = (s: Spill) => {
+    const m = naaMaal(s.sp);
+    return m && s.hule && !IHULE.includes(m.sted) ? null : m;
 };
 /** Hvor nær målet du har vært siden du fikk det. Går du tjue meter bort fra det, er det feil vei. */
 const naer = { nokkel: '', x: 0, z: 0, d: 1e9, feil: 0 };

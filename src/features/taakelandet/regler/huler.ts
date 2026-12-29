@@ -260,3 +260,6 @@ export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag
 /** Hvilken liten hule tallet hører til, eller null for Dalgrotta. */
 export const smaahule = (fro: number): Smaahule | null =>
     fro >= 20000 ? (HULER[Math.floor((fro - 20000) / 1000)] ?? null) : null;
+
+/** Den første hula: kort, og med et ordentlig troll til slutt. Målet dagen etter den første natta går hit. */
+export const TROLLHULA = HULER.find((h) => h.id === 'troll') ?? HULER[0];

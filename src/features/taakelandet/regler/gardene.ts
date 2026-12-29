@@ -1,0 +1,37 @@
+// Gårdene i Dalen som tussene, ulvene og trollene har tatt. De ligger et par minutter fra byen, og hver
+// elev jager dem vekk for seg selv: det som er fritt hos deg, kan være tatt hos en annen. Hvem du har
+// hjulpet, står i `gjort` som «gard:navn». Monstrene kommer fra reir.ts, så tjeneren kjenner dem også.
+
+import type { Dyr } from './kryp';
+
+export type Gard = {
+    id: string;
+    navn: string;
+    x: number;
+    z: number;
+    dyr: Dyr;
+    n: number;
+    styrke: number;
+    /** Det som står på tavla, og det folk roper når de er hjemme igjen. */
+    tekst: string;
+    om: string;
+    hvem: string;
+    lonn: number;
+};
+// prettier-ignore
+export const GARDER: Gard[] = [
+    { id: 'solbakken', navn: 'Solbakken', x: -432, z: -104, dyr: 'tusse', n: 5, styrke: 0.8, hvem: 'Tussene på Solbakken',
+      tekst: 'Jag tussene bort fra Solbakken', om: 'De tok gården i går kveld. Folkene gjemmer seg i skogen og venter på deg.', lonn: 60 },
+    { id: 'eikeli', navn: 'Eikeli', x: 416, z: 104, dyr: 'ulv', n: 5, styrke: 1, hvem: 'Ulvene på Eikeli',
+      tekst: 'Få ulvene vekk fra Eikeli', om: 'Flokken sover i fjøset og har spist opp alle ostene.', lonn: 85 },
+    { id: 'furumo', navn: 'Furumo', x: 120, z: -608, dyr: 'troll', n: 2, styrke: 1.1, hvem: 'Trollene på Furumo',
+      tekst: 'Kast trollene ut av Furumo', om: 'To troll har flyttet inn. De sier at de skal bli til jul.', lonn: 130 },
+];
+/** Så stor plass gården tar. Ingen kan bygge her, og andre monstre bor et annet sted. */
+export const GARDSRAD = 30;
+export const gardVed = (x: number, z: number, d: number) =>
+    GARDER.find((g) => Math.hypot(g.x - x, g.z - z) < d) ?? null;
+/** Gården i denne ruta av reirkartet. */
+export const gardI = (i: number, j: number, rute: number) =>
+    GARDER.find((g) => Math.floor(g.x / rute) === i && Math.floor(g.z / rute) === j) ?? null;
+export const erFri = (gjort: Record<string, number>, g: Gard) => !!gjort[`gard:${g.id}`];

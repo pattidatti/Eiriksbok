@@ -256,9 +256,10 @@ export class Leder {
             const brutt = !!k.monstre && !!s.nett?.styrt,
                 gikk =
                     d > 105 ||
-                    (rom.tid > 12 && d > 68 && rom.naermest < 34) ||
-                    (rom.tid > 75 && rom.naermest > 26) ||
-                    rom.tid > 300;
+                    (!k.historie &&
+                        ((rom.tid > 12 && d > 68 && rom.naermest < 34) ||
+                            (rom.tid > 75 && rom.naermest > 26) ||
+                            rom.tid > 300));
             if (brutt || gikk || spill.steg(dt)) this.avslutt(rom.naermest < 24);
         } else {
             // Lengre mellom hendelsene så lenge eleven leter etter et sted å bo.

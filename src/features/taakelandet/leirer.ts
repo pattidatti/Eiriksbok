@@ -123,7 +123,11 @@ export class Leirer {
                 if (naere.has(id)) continue;
                 const r = reirI(i, k, s.trykkVed(i * REIR, k * REIR));
                 // Bygger noen der, har monstrene flyttet.
-                if (!r || s.samfunn.alleTeiger.some((t) => Math.hypot(t.x - r.x, t.z - r.z) < 32))
+                if (
+                    !r ||
+                    r.gard ||
+                    s.samfunn.alleTeiger.some((t) => Math.hypot(t.x - r.x, t.z - r.z) < 32)
+                )
                     continue;
                 const dyr = leirdyr(r.dyr),
                     vend = ((i * 7 + k * 13) % 8) * 0.785,
@@ -204,7 +208,7 @@ export class Leirer {
                     [i0 + n, j0 + a],
                 ]) {
                     const r = reirI(i, k, this.s.trykkVed(i * REIR, k * REIR));
-                    if (r && this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200)
+                    if (r && !r.gard && this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200)
                         return { x: r.x, z: r.z, y: bakke(r.x, r.z) + 2 };
                 }
         return null;
