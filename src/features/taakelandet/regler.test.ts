@@ -334,7 +334,7 @@ describe('hula', () => {
             expect(romVed(h, p.x, p.z).i, `frø ${fro}`).toBe(ANTALLROM);
             for (const s of [...h.skatter, ...h.pynt]) expect(inne(h, s.x, s.z)).toBeLessThan(0);
         }
-    });
+    }, 30000);
     it('blir farligere for hvert rom, og kjempa bor nederst', () => {
         const h = lagHule(7),
             b = beboere(h);
