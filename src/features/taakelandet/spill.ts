@@ -60,7 +60,7 @@ import {
     type Sekk,
     type Tingen,
 } from './regler/ting';
-import { Mange, felles, stoff } from './scene/bygg';
+import { Mange, felles, stoff, settKvalitet } from './scene/bygg';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Folk, drei, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
@@ -181,6 +181,7 @@ export class Spill {
         g.toneMappingExposure = 1.02;
         this.maksSkala = hoy ? 1.6 : 1;
         this.skala = Math.min(devicePixelRatio, this.maksSkala);
+        settKvalitet(hoy);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
         this.scene.add(this.ute, this.lykt);
         this.terreng = new Terreng(this.ute, hoy);

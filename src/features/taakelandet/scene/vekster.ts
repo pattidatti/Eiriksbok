@@ -1013,7 +1013,16 @@ export const blomst = () => {
         [0.17, 0.1, 0.34, 0.8],
         [-0.13, 0.15, 0.38, 0.85],
     ]) {
-        b.boks(0.018, h, 0.018, '#5f9a44', x * 0.75, h / 2, z * 0.75, z * 0.5, 0, -x * 0.5);
+        b.legg(
+            new T.PlaneGeometry(0.03, h),
+            '#5f9a44',
+            x * 0.75,
+            h / 2,
+            z * 0.75,
+            z * 0.5,
+            x * 9,
+            -x * 0.5
+        );
         for (let i = 0; i < 5; i++) {
             const a = (i / 5) * 6.283,
                 g = new T.PlaneGeometry(1, 1),
@@ -1028,17 +1037,7 @@ export const blomst = () => {
             g.rotateY(a);
             b.legg(g, '!#ffffff', x, h, z);
         }
-        b.legg(
-            new T.OctahedronGeometry(0.036 * s, 0),
-            '#ffd75e',
-            x,
-            h + 0.012,
-            z,
-            0,
-            0,
-            0,
-            [1, 0.6, 1]
-        );
+        b.legg(new T.ConeGeometry(0.036 * s, 0.03, 4, 1, true), '#ffd75e', x, h + 0.02, z);
     }
     return b.geo(0);
 };
@@ -1087,9 +1086,9 @@ export const lyssopp = () => {
         [-0.2, 0.2, 0.22, 0.12],
         [0.05, -0.28, 0.17, 0.09],
     ]) {
-        b.ror(0.03, 0.05, h, 5, '#cfc2ee', x, h / 2, z);
+        b.legg(new T.CylinderGeometry(0.03, 0.05, h, 4, 1, true), '#cfc2ee', x, h / 2, z);
         b.legg(
-            new T.SphereGeometry(r, 9, 5, 0, 6.3, 0, 1.6),
+            new T.SphereGeometry(r, r > 0.2 ? 8 : 6, r > 0.2 ? 3 : 2, 0, 6.3, 0, 1.6),
             '*#7fe6e0',
             x,
             h - r * 0.2,

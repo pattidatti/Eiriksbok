@@ -141,40 +141,109 @@ export function bakkefarge(x: number, z: number, h: number, bratt: number, ut: n
 }
 
 /* ---------- vannet ---------- */
+/**
+ * Vannet speiler himmelen når du ser langs det, og er klart når du ser rett ned.
+ * Skummet kommer i belter inn mot land. Elva har et eget mønster som renner nedover.
+ */
 const vannstoff = (elv: boolean) => {
-    const m = new T.MeshLambertMaterial({
-        color: '#ffffff',
-        transparent: true,
-        flatShading: true,
-        depthWrite: false,
-    });
+    const m = new T.MeshLambertMaterial({ transparent: true, depthWrite: false });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
         s.uniforms.tidU = felles.tid;
+        s.uniforms.himT = felles.himmelTopp;
+        s.uniforms.himD = felles.himmelDis;
         s.vertexShader =
-            'attribute float dyp; varying float vDyp; varying vec2 vXZ; uniform float tidU;\n' +
+            `attribute float dyp; ${elv ? 'attribute vec3 lop; varying vec3 vLop;' : ''} varying float vDyp; varying vec2 vXZ; uniform float tidU;\n` +
             s.vertexShader.replace(
                 '#include <begin_vertex>',
                 `#include <begin_vertex>
  vDyp = dyp; vec4 vPos = modelMatrix * vec4(position, 1.); vXZ = vPos.xz;
- ${elv ? '' : 'float bolge = min(1., dyp * .25); transformed.y += bolge * (.16 * sin(vXZ.x * .21 + tidU * 1.1) + .13 * sin(vXZ.y * .27 - tidU * .9 + vXZ.x * .06));'}`
+ ${elv ? 'vLop = lop;' : 'float bolge = clamp(dyp * .25, 0., 1.) * smoothstep(85., 40., length(vPos.xz - cameraPosition.xz)); transformed.y += bolge * (.13 * sin(vXZ.x * .21 + tidU * 1.1) + .1 * sin(vXZ.y * .27 - tidU * .9 + vXZ.x * .06));'}`
             );
         s.fragmentShader =
-            'varying float vDyp; varying vec2 vXZ; uniform float tidU;\n' +
-            s.fragmentShader.replace(
-                '#include <color_fragment>',
-                `float strand = vDyp + .22 * sin(vXZ.x * .9 + tidU * 1.3) * sin(vXZ.y * .8 - tidU);
- vec3 vannF = mix(vec3(.16, .62, .66), vec3(.03, .2, .38), smoothstep(.3, 9., vDyp));
- float skum = smoothstep(.62, .3, strand) + ${elv ? 'smoothstep(.86, 1., sin(vXZ.y * .5 + sin(vXZ.x * .7) * 1.4 + tidU * 2.4)) * .35' : 'smoothstep(.965, 1., sin(strand * 3.4 - tidU * 1.1)) * smoothstep(3.4, .8, vDyp) * .8'};
- diffuseColor.rgb = mix(vannF, vec3(.95, 1., 1.), clamp(skum, 0., 1.));
- diffuseColor.a = mix(.62, .93, smoothstep(.1, 3., vDyp)) + skum * .3;`
-            );
+            `${elv ? 'varying vec3 vLop;' : ''} varying float vDyp; varying vec2 vXZ; uniform float tidU; uniform vec3 himT, himD; float skum = 0.; vec3 vannN;\n` +
+            s.fragmentShader
+                .replace(
+                    '#include <color_fragment>',
+                    `${
+                        elv
+                            ? `vec2 vUv2 = vec2(vLop.x, vLop.y - tidU * 2.6);
+ vec4 v1 = texture2D(stoyT, vUv2 * vec2(.062, .021)), v2 = texture2D(stoyT, vUv2.yx * vec2(.043, .13) + vec2(tidU * .02, 0.));`
+                            : `vec4 v1 = texture2D(stoyT, vXZ * .019 + vec2(tidU * .006, tidU * .004)), v2 = texture2D(stoyT, vXZ.yx * .043 - vec2(tidU * .009, -tidU * .006));`
+                    }
+ vec2 kr = v1.ra + v2.ar - 1.;
+ vannN = normalize(vec3(kr.x * .42, 1., kr.y * .42));
+ float strand = vDyp + kr.x * .5;
+ vec3 vannF = mix(mix(vec3(.2, .72, .62), vec3(.045, .42, .52), smoothstep(.2, 2.6, vDyp)), vec3(.02, .15, .33), smoothstep(2., 9., vDyp));
+ // Blondemønsteret i skummet følger cellene i støyen.
+ float blonde = 1. - smoothstep(.02, .3, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.11, .045)' : 'vXZ * .085 + kr * .05'}).b);
+ ${
+     elv
+         ? `skum = blonde * (.16 + vLop.z * 1.3) + smoothstep(.55, .75, v1.r) * vLop.z * 1.2 + smoothstep(.5, .16, strand) * .55;`
+         : `float fase = fract(strand * .42 + tidU * .085 + kr.y * .2);
+ skum = smoothstep(.5, .12, strand) + smoothstep(.55, .93, fase) * smoothstep(1., .95, fase) * smoothstep(3.4, .5, strand) * (.25 + .75 * blonde);`
+ }
+ skum = clamp(skum, 0., 1.);
+ diffuseColor.rgb = mix(vannF, vec3(.93, .98, 1.), skum);
+ diffuseColor.a = max(mix(.3, .94, smoothstep(.05, 3.6, vDyp)) + .06 * smoothstep(5., 7.5, vDyp), skum * .92);`
+                )
+                .replace(
+                    '#include <normal_fragment_begin>',
+                    'vec3 normal = normalize(mat3(viewMatrix) * vannN); vec3 nonPerturbedNormal = normal;'
+                )
+                .replace(
+                    '#include <fog_fragment>',
+                    `{
+  vec3 synR = normalize(vSyn), bort = reflect(synR, vannN); bort.y = abs(bort.y) + .02;
+  float fr = (.05 + .9 * pow(1. - max(dot(-synR, vannN), 0.), 4.)) * (1. - skum);
+  vec3 him = mix(himD, himT, smoothstep(0., .5, bort.y));
+  float mot = max(dot(normalize(bort), solRetning), 0.);
+  him = mix(him, disSol, pow(mot, 7.) * .5);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, him, min(fr, .86));
+  float glitter = pow(mot, 220.) * skyskygge() * (1. - skum);
+  gl_FragColor.rgb += disSol * glitter * 1.1;
+  gl_FragColor.a = clamp(max(gl_FragColor.a, fr) + glitter, 0., 1.);
+ }
+ #include <fog_fragment>`
+                );
     };
     m.customProgramCacheKey = () => 'taake-vann' + elv;
     return m;
 };
 
 /* ---------- bakken ---------- */
+/** Den samme bakken for svake maskiner: to oppslag i støyen, og to til bare der det er berg. */
+const LAVBAKKE = `varying vec3 vVerden; varying vec3 vBerg; varying vec4 vSlag; varying vec3 vOpp;
+`,
+    LAVFARGE = `float langt = length(vSyn), midt = smoothstep(500., 60., langt);
+ vec4 grov = texture2D(stoyT, vVerden.xz * .0093), mid = texture2D(stoyT, vVerden.xz * .061);
+ vec2 side = abs(vOpp.x) > abs(vOpp.z) ? vVerden.zy : vVerden.xy; side += (mid.rg - .5) * 5.;
+ // Langt borte brukes et mye større mønster, ellers ser fjellet rutete ut.
+ float borte = step(330., langt), mykt = clamp(abs(langt - 330.) / 90., 0., 1.);
+ vec2 b1 = side * mix(vec2(.024, .011), vec2(.0037, .0016), borte), b2 = vec2(side.x * .0011, vVerden.y * .0117);
+ vec2 b1x = dFdx(b1), b1y = dFdy(b1), b2x = dFdx(b2), b2y = dFdy(b2);
+ vec3 f = vColor * (.86 + .3 * mid.r * midt + .15 * (1. - midt) + (grov.a - .5) * .3 + (mid.g - .5) * .16 * midt);
+ f = mix(f, f * vec3(1.2, 1.04, .8), smoothstep(.52, .8, grov.r) * .7);
+ float br = vSlag.x + (mid.r - .5) * .55, snoM = 0.;
+ if (br > .3) {
+  vec4 bs = textureGrad(stoyT, b1, b1x, b1y); float lag = textureGrad(stoyT, b2 + bs.rr * .03, b2x, b2y).r;
+  vec3 bergF = vBerg * (.55 + .4 * lag + (bs.r - .5) * .75 * mykt + .22);
+  bergF = mix(bergF, f * .85, smoothstep(.62, .86, vOpp.y + (bs.a - .5) * .3) * .55 * (1. - smoothstep(.2, .6, vSlag.y)));
+  f = mix(mix(f, f * vec3(.78, .62, .5), .55 * midt * step(br, .5)), bergF, smoothstep(.42, .58, br));
+ }
+ f = mix(f, vec3(.86, .9, 1.) * (.93 + .1 * mid.r), smoothstep(.42, .62, vSlag.y + (mid.r - .5) * .35));
+ float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
+ f = mix(f, vec3(.86, .69, .4) * (.88 + .2 * mid.r) * (1. - .36 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
+ f = mix(f, vec3(.47, .33, .18) * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
+ float rad = length(vVerden.xz);
+ if (rad < 26.) {
+  float ring = floor(rad / .82), ant = max(6., floor(ring * 5.2)), vk = (atan(vVerden.z, vVerden.x) / 6.28318 + .5) * ant + ring * .37;
+  vec2 celle = vec2(fract(rad / .82), fract(vk)), fuge = min(celle, 1. - celle) * vec2(.82, 6.28318 * rad / ant);
+  float hh = fract(sin(ring * 12.9 + mod(floor(vk), ant) * 78.2) * 43758.5);
+  vec3 st = mix(vec3(.27, .22, .25), vec3(.56, .46, .42), hh) * mix(.45, 1., smoothstep(.02, .11, min(fuge.x, fuge.y)));
+  f = mix(f, st, smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh));
+ }
+ diffuseColor.rgb = f;`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
 const bakkestoff = (hoy: boolean) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
@@ -188,6 +257,11 @@ const bakkestoff = (hoy: boolean) => {
                 `#include <begin_vertex>
  vVerden = (modelMatrix * vec4(position, 1.)).xyz; vBerg = berg; vSlag = slag; vOpp = normal;`
             );
+        if (!hoy) {
+            s.fragmentShader =
+                LAVBAKKE + s.fragmentShader.replace('#include <color_fragment>', LAVFARGE);
+            return;
+        }
         s.fragmentShader =
             `varying vec3 vVerden; varying vec3 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -290,7 +364,6 @@ const delt = (() => {
             // Samme diagonal som bakke() i kart.ts, ellers ville føttene sunket ned.
             i.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
         }
-    const vann = i.slice();
     for (let k = 0; k <= N; k++) kant.push(k);
     for (let k = 1; k <= N; k++) kant.push(k * n + N);
     for (let k = N - 1; k >= 0; k--) kant.push(N * n + k);
@@ -300,12 +373,11 @@ const delt = (() => {
         i.push(kant[k], kant[k + 1], start + k, kant[k + 1], start + k + 1, start + k);
     return {
         index: new T.Uint16BufferAttribute(i, 1),
-        vann: new T.Uint16BufferAttribute(vann, 1),
         kant,
     };
 })();
 
-type Bit = { mesh: T.Mesh; vann: T.Mesh | null; brukt: number };
+type Bit = { mesh: T.Mesh; vann: T.Mesh | null; dyp: boolean; brukt: number };
 export class Terreng {
     private biter = new Map<string, Bit>();
     private ko: { x: number; z: number; s: number; d: number }[] = [];
@@ -317,10 +389,12 @@ export class Terreng {
     private gruppe = new T.Group();
 
     /** Hvor fine bitene er, og hvor store de er før skogen males rett på bakken. */
+    private readonly hoy: boolean;
     private readonly finhet: number;
     private readonly skogFra: number;
 
     constructor(til: T.Object3D, hoy = true) {
+        this.hoy = hoy;
         this.finhet = hoy ? 0.66 : 0.42;
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
@@ -332,19 +406,24 @@ export class Terreng {
         const { elva } = linjene(),
             p: number[] = [],
             d: number[] = [],
+            lop: number[] = [],
             ix: number[] = [],
             n = elva.x.length;
+        let lengde = 0;
         for (let i = 0; i < n; i++) {
             const a = Math.max(0, i - 1),
                 b = Math.min(n - 1, i + 1),
                 dx = elva.x[b] - elva.x[a],
                 dz = elva.z[b] - elva.z[a],
                 l = Math.hypot(dx, dz) || 1,
-                bred = elva.bred[i] + 1.6;
+                bred = elva.bred[i] + 1.6,
+                fall = klem((elva.h[a] - elva.h[b]) / l / 0.12, 0, 1);
+            if (i) lengde += Math.hypot(elva.x[i] - elva.x[i - 1], elva.z[i] - elva.z[i - 1]);
             for (let k = 0; k < 5; k++) {
                 const t = (k / 2 - 1) * bred;
                 p.push(elva.x[i] - (dz / l) * t, elva.h[i] - 0.35, elva.z[i] + (dx / l) * t);
                 d.push([0.15, 1.2, 1.7, 1.2, 0.15][k]);
+                lop.push(t, lengde, fall);
                 if (i < n - 1 && k < 4) {
                     const q = i * 5 + k;
                     ix.push(q, q + 1, q + 5, q + 1, q + 6, q + 5);
@@ -354,6 +433,7 @@ export class Terreng {
         const g = new T.BufferGeometry();
         g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
         g.setAttribute('dyp', new T.Float32BufferAttribute(d, 1));
+        g.setAttribute('lop', new T.Float32BufferAttribute(lop, 3));
         g.setIndex(ix);
         const m = new T.Mesh(g, vannstoff(true));
         (m.material as T.Material).side = T.DoubleSide;
@@ -381,12 +461,15 @@ export class Terreng {
                 l[o + 2] = klem(tilS.b, 0, 1) * 255;
             },
             skog = s >= this.skogFra;
-        let lav = 1e9;
+        let lav = 1e9,
+            topp = -1e9;
         for (let j = 0; j < nn; j++)
             for (let i = 0; i < nn; i++) {
                 const h = hoyde(x + (i - 1) * d, z + (j - 1) * d);
                 hs[j * nn + i] = h;
-                if (h < lav && i && j && i <= n && j <= n) lav = h;
+                if (!i || !j || i > n || j > n) continue;
+                lav = Math.min(lav, h);
+                topp = Math.max(topp, h);
             }
         const skjort = 2 + s * 0.05;
         for (let j = 0; j < n; j++)
@@ -446,13 +529,31 @@ export class Terreng {
         mesh.position.set(x, 0, z);
         mesh.receiveShadow = s <= MINST * 2;
         mesh.visible = false;
+        // Bakken tegnes etter alt som står på den, så det skjulte ikke koster noe.
+        mesh.renderOrder = 2;
         mesh.matrixAutoUpdate = false;
         mesh.updateMatrix();
         this.gruppe.add(mesh);
         let vann: T.Mesh | null = null;
         if (lav < 0.8) {
+            // Bare rutene som har vann, og grovere enn bakken.
             const vp = new Float32Array(n * n * 3),
-                dyp = new Float32Array(n * n);
+                dyp = new Float32Array(n * n),
+                ix: number[] = [],
+                steg = s > MINST || !this.hoy ? 2 : 1;
+            for (let j = 0; j < N; j += steg)
+                for (let i = 0; i < N; i += steg) {
+                    let l = 1e9;
+                    for (let b = 0; b <= steg; b++)
+                        for (let a = 0; a <= steg; a++)
+                            l = Math.min(l, p[((j + b) * n + i + a) * 3 + 1]);
+                    if (l > 0.35) continue;
+                    const a = j * n + i,
+                        b = a + steg,
+                        c = a + steg * n,
+                        e = c + steg;
+                    ix.push(a, c, b, b, c, e);
+                }
             for (let k = 0; k < n * n; k++) {
                 vp[k * 3] = p[k * 3];
                 vp[k * 3 + 2] = p[k * 3 + 2];
@@ -461,7 +562,7 @@ export class Terreng {
             const vg = new T.BufferGeometry();
             vg.setAttribute('position', new T.BufferAttribute(vp, 3));
             vg.setAttribute('dyp', new T.BufferAttribute(dyp, 1));
-            vg.setIndex(delt.vann);
+            vg.setIndex(ix);
             vg.computeBoundingSphere();
             vann = new T.Mesh(vg, this.vannStoff);
             vann.position.set(x, 0, z);
@@ -471,7 +572,8 @@ export class Terreng {
             vann.renderOrder = 1;
             this.gruppe.add(vann);
         }
-        return { mesh, vann, brukt: this.nr };
+        // Helt ute på dypet synes ikke bunnen.
+        return { mesh, vann, dyp: topp < -9, brukt: this.nr };
     }
     private besok(
         x: number,
@@ -527,7 +629,7 @@ export class Terreng {
             for (let i = -ROT / 2; i < ROT / 2; i++)
                 this.besok(i * STORST, j * STORST, STORST, cx, cz, faktor * this.finhet);
         for (const b of this.synlige) {
-            b.mesh.visible = true;
+            b.mesh.visible = !b.dyp;
             if (b.vann) b.vann.visible = true;
         }
         const t = performance.now();
