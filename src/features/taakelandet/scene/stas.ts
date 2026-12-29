@@ -94,6 +94,8 @@ export const stasstoff = () => {
 
 /** Så mange deler kan vises samtidig, og så mange hjørner det er plass til før bufferet må vokse. */
 const MAKS = 400,
+    /** Så mange millisekunder brukes på nye former før resten må vente til neste bilde. */
+    BYGGETID = 5,
     PLASS = 36000,
     M = new T.Matrix4(),
     G = new T.Matrix4(),
@@ -180,8 +182,13 @@ export class Stas {
     private til: T.Object3D;
     private glod: Myk | null = null;
     private plass = PLASS;
-    constructor(til: T.Object3D) {
+    /** Tida som er brukt på å bygge nye former i dette bildet. */
+    private brukt = 0;
+    /** Til stillbilder: bygg alt med en gang. */
+    private straks: boolean;
+    constructor(til: T.Object3D, straks = false) {
         this.til = til;
+        this.straks = straks;
         this.m = new T.BatchedMesh(MAKS, PLASS, 0, stasstoff());
         this.m.frustumCulled = false;
         this.m.perObjectFrustumCulled = false;
@@ -211,10 +218,21 @@ export class Stas {
     tom() {
         this.forrige = this.n;
         this.n = 0;
+        this.brukt = 0;
         this.glod?.tom();
     }
     legg(k: Stasdel, m: T.Matrix4, grov = false) {
         if (this.n >= MAKS) return;
+        if (!this.nr.has(k + (grov ? '-' : '+'))) {
+            // Kommer en hel klasse gående med hver sin hatt, bygges hattene over flere bilder.
+            if (this.brukt > BYGGETID) {
+                if (!grov && this.nr.has(k + '-')) this.legg(k, m, true);
+                return;
+            }
+            const start = this.straks ? 0 : performance.now();
+            this.formen(k, grov);
+            if (start) this.brukt += performance.now() - start;
+        }
         const g = this.formen(k, grov),
             i = this.n++;
         this.m.setGeometryIdAt(i, g);

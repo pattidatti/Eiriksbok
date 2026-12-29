@@ -100,9 +100,13 @@ export class Skattene {
         const j = this.s.jeg;
         return this.fra(fra, j.x + Math.sin(j.r) * 1.1, j.y, j.z + Math.cos(j.r) * 1.1, vent);
     }
+    /** En stund er i gang, eller rett rundt hjørnet. */
+    get opptatt() {
+        return !!this.naa || this.ko.length > 0;
+    }
     /** Beskjeder som ellers ville lagt seg oppå tingen, kommer når stunden er over. */
     etterpaa(f: () => void) {
-        if (this.naa || this.ko.length) this.siden.push(f);
+        if (this.opptatt) this.siden.push(f);
         else f();
     }
     /** Eleven står stille og blir sett på. Ingen kan skade deg imens. */
