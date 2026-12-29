@@ -186,6 +186,7 @@ export class Spill {
         this.fiender = new Fiender(this);
         this.samfunn = new Samfunn(this, w);
         this.vegger = this.by.vegger;
+        this.hoyder.sett('by', this.by.former);
         for (let i = 0; i < 5; i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
             this.lys.push(l);
@@ -194,7 +195,7 @@ export class Spill {
         this.jeg = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(sp.utseende)), sekk: '#c79a63' });
         this.jeg.utstyr = sp.utstyr;
         this.folk.oye = this.kamera.c.position;
-        if (!hoy) this.folk.langt = 22;
+        if (!hoy) this.folk.langt = 17;
         this.flyttTil(sp.x, sp.z, Math.PI);
         for (let i = 0; i < 14; i++) {
             const f = nyFigur(tilfeldigUtseende(this.rnd)),
@@ -1679,6 +1680,7 @@ export class Spill {
         if (!this.hule) {
             this.terreng.oppdater(x, z, 5, 1.6);
             this.natur.voks(this.naa);
+            this.by.steg(dt, this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, 4);
         }

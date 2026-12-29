@@ -1,6 +1,13 @@
 // Husene: steinfot, bindingsverk, etasjer som stikker ut over hverandre, og tak av takstein med svai.
 
-import { BufferGeometry, CircleGeometry, ConeGeometry, Float32BufferAttribute } from 'three';
+import {
+    BufferGeometry,
+    CircleGeometry,
+    ConeGeometry,
+    Float32BufferAttribute,
+    IcosahedronGeometry,
+    OctahedronGeometry,
+} from 'three';
 import type { Flate } from '../regler/flater';
 import { GLO, fro, ny, tilf, type Bygg } from './bygg';
 import { ball, dreid, lokk, ring, slange, stang } from './former';
@@ -12,7 +19,14 @@ export const TRE = '#a87443',
     STEIN2 = '#948ea6',
     STEIN3 = '#a49db4',
     PUSS = '#f7ead0';
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
+/**
+ * Hver modell bygges i to utgaver med samme kode: fin på nært hold, og grov til alt lenger unna.
+ * Den grove har bare de store formene, og den kaster skyggen for begge.
+ */
+export const K = { fin: true };
+/** Antall kanter: mange på den fine, få på den grove. */
+export const kanter = (n: number) => (K.fin ? n : Math.max(5, Math.round(n * 0.5)));
 type Farger = [string, string, string];
 /** Takfargene, hver med tre nesten like toner. */
 export const TAKENE: Record<'rod' | 'bla' | 'gronn' | 'gul' | 'plomme' | 'straa', Farger> = {
@@ -46,6 +60,11 @@ export const vindu = (
 ) => {
     const q = vedVegg(b, x, y, z, ry),
         { skodder = true, kasse = false } = o;
+    if (!K.fin) {
+        if (skodder) q(0, 0, 0.02, w + 1, h, 0.06, '!#ffffff');
+        q(0, 0, 0.03, w + 0.2, h + 0.2, 0.08, TRE2);
+        return void q(0, 0, 0.07, w - 0.06, h - 0.06, 0.06, GLO);
+    }
     q(0, 0, 0, w, h, 0.08, GLO);
     // Sprosser, karm og et lite tak over.
     q(0, 0, 0.05, 0.055, h, 0.05, TRE3);
@@ -68,31 +87,25 @@ export const vindu = (
             dz = 0.24 + (i % 2) * 0.05,
             px = x + dx * co + dz * si,
             pz = z - dx * si + dz * co;
-        ball(
-            b,
-            0.13,
-            i % 2 ? '#6fa84a' : '#82ba55',
-            px,
-            y - h / 2 - 0.08,
-            pz,
-            0,
-            i,
-            0,
-            [1, 0.8, 1],
-            0
-        );
-        ball(
-            b,
-            0.075,
+        if (i < 4)
+            b.legg(
+                new IcosahedronGeometry(0.16, 0),
+                i % 2 ? '#6fa84a' : '#82ba55',
+                px + 0.1 * co,
+                y - h / 2 - 0.09,
+                pz - 0.1 * si,
+                0,
+                i,
+                0,
+                [1, 0.8, 1]
+            );
+        b.legg(
+            new OctahedronGeometry(0.09, 0),
             BLOMST[Math.floor(tilf() * 5)],
             px,
-            y - h / 2 + 0.04 + (i % 2) * 0.05,
-            pz + 0.02,
-            0,
-            0,
-            0,
-            1,
-            0
+            y - h / 2 + 0.05 + (i % 2) * 0.05,
+            pz,
+            i
         );
     }
 };
@@ -109,6 +122,11 @@ export const dor = (
     const q = vedVegg(b, x, y, z, ry),
         co = Math.cos(ry),
         si = Math.sin(ry);
+    if (!K.fin) {
+        q(0, h / 2 + 0.15, 0.04, w + 0.44, h + 0.4, 0.2, TRE2);
+        q(0, h / 2, 0.08, w, h, 0.2, f);
+        return void q(0, -0.08, 0.7, w + 0.8, 0.3, 1.3, STEIN2);
+    }
     // Plankedør med jern, rund bue over, og trapp av stein.
     for (let i = 0; i < 4; i++)
         q((i - 1.5) * (w / 4), h / 2, 0.02 + (i % 2) * 0.012, w / 4 - 0.015, h, 0.09, f);
@@ -132,21 +150,23 @@ export const dor = (
 export const lanterne = (b: Bygg, x: number, y: number, z: number, ry = 0) => {
     const s = Math.sin(ry),
         c = Math.cos(ry);
-    slange(
-        b,
-        [
-            [x, y + 0.25, z],
-            [x + s * 0.2, y + 0.42, z + c * 0.2],
-            [x + s * 0.42, y + 0.36, z + c * 0.42],
-        ],
-        0.028,
-        0.02,
-        '#3d374a',
-        5,
-        4
-    );
+    if (K.fin)
+        slange(
+            b,
+            [
+                [x, y + 0.25, z],
+                [x + s * 0.2, y + 0.42, z + c * 0.2],
+                [x + s * 0.42, y + 0.36, z + c * 0.42],
+            ],
+            0.028,
+            0.02,
+            '#3d374a',
+            5,
+            4
+        );
     const px = x + s * 0.42,
         pz = z + c * 0.42;
+    if (!K.fin) return void b.boks(0.22, 0.34, 0.22, GLO, px, y, pz, 0, ry);
     b.boks(0.19, 0.27, 0.19, GLO, px, y, pz, 0, ry);
     for (const t of [-1, 1]) b.boks(0.26, 0.045, 0.26, '#3d374a', px, y + t * 0.155, pz, 0, ry);
     dreid(
@@ -177,11 +197,12 @@ export const efoy = (
 ) => {
     const co = Math.cos(ry),
         si = Math.sin(ry);
+    if (!K.fin) n = Math.round(n / 3);
     for (let i = 0; i < n; i++) {
         const t = i / n,
             dx = (tilf() - 0.5) * bred * (1 - t * 0.6),
             y = 0.25 + t * hoyde + tilf() * 0.2,
-            r = 0.3 - t * 0.1;
+            r = (0.3 - t * 0.1) * (K.fin ? 1 : 1.5);
         ball(
             b,
             r,
@@ -218,8 +239,8 @@ export const tak = (b: Bygg, o: Takvalg) => {
     const { l, b: br, h, y, f, x = 0, z = 0, ry = 0, svai = 0.16 } = o,
         del = ny(),
         skraa = Math.hypot(br / 2, h),
-        rader = Math.max(4, Math.round(skraa / 0.52)),
-        nx = Math.max(4, Math.round(l / 0.95));
+        rader = K.fin ? Math.max(4, Math.round(skraa / 0.62)) : 3,
+        nx = K.fin ? Math.max(4, Math.round(l / 1.05)) : Math.max(2, Math.round(l / 2.4));
     // Høyden på takflata: bratt øverst, slakere ut mot raften.
     const H = (t: number, u: number) => {
         const a = Math.abs(u * 2 - 1);
@@ -231,14 +252,15 @@ export const tak = (b: Bygg, o: Takvalg) => {
         for (let i = 0; i < rader; i++) {
             const t0 = i / rader,
                 t1 = (i + 1) / rader + 0.02,
-                off = i % 2 ? 0.5 : 0;
+                off = i % 2 ? 0.5 : 0,
+                e0 = K.fin ? 0.012 : 0;
             for (let k = 0; k <= nx; k++) {
                 const u0 = Math.max(0, (k - off) / nx),
                     u1 = Math.min(1, (k + 1 - off) / nx);
                 if (u1 - u0 < 0.01) continue;
-                const X0 = -l / 2 + u0 * l,
-                    X1 = -l / 2 + u1 * l,
-                    lift = 0.035 + tilf() * 0.03,
+                const X0 = -l / 2 + u0 * l - e0,
+                    X1 = -l / 2 + u1 * l + e0,
+                    lift = K.fin ? 0.035 + tilf() * 0.03 : 0,
                     c = f[Math.floor(tilf() * 3)],
                     p = (X: number, t: number, u: number, e: number): V3 => [
                         X,
@@ -252,7 +274,8 @@ export const tak = (b: Bygg, o: Takvalg) => {
                     e2 = p(X0, t1, u0, -0.02),
                     g2 = p(X1, t1, u1, -0.02);
                 flate4(del, s > 0 ? [a, e, g, d] : [d, g, e, a], c);
-                flate4(del, s > 0 ? [e, e2, g2, g] : [g, g2, e2, e], f[1]);
+                if (K.fin || i === rader - 1)
+                    flate4(del, s > 0 ? [e, e2, g2, g] : [g, g2, e2, e], f[1]);
             }
         }
     // Undersiden, så du ikke ser gjennom taket nedenfra.
@@ -263,6 +286,7 @@ export const tak = (b: Bygg, o: Takvalg) => {
             g: V3 = [l / 2, -0.12, (s * br) / 2];
         flate4(del, s > 0 ? [d, g, e, a] : [a, e, g, d], TRE2);
     }
+    if (!K.fin) return void b.del(del, x, y, z, ry);
     slange(
         del,
         [0, 0.25, 0.5, 0.75, 1].map(
@@ -329,8 +353,11 @@ export type Husdel = {
     pipe: V3 | null;
 };
 const FOT = 0.35;
+/** Veggene i huset som bygges nå. Det som havner inni dem, tegnes ikke. */
+let solide: [number, number, number, number][] = [];
 const steiner = (b: Bygg, l: number, br: number, h: number, y: number) => {
     b.boks(l, h, br, STEIN2, 0, y + h / 2, 0);
+    if (!K.fin) return;
     // Noen steiner stikker ut, resten er malt flatt.
     for (const s of [-1, 1]) {
         const n = Math.round(l * 1.5 * Math.max(1, h * 0.8));
@@ -382,12 +409,14 @@ export const hus = (o: Husvalg): Husdel => {
             ut = 0.45,
         } = o,
         b = ny();
+    solide = [];
     steiner(b, l + 0.26, br + 0.26, 0.75, -0.4);
     let y = FOT;
     for (let e = 0; e < etasjer; e++) {
         const u = e * ut,
             L = l + u,
             B = br + u;
+        solide.push([L / 2, y - 0.3, y + h + 0.3, B / 2]);
         if (e === 0 && steinfot) {
             steiner(b, L, B, h, y);
             y += h;
@@ -396,6 +425,14 @@ export const hus = (o: Husvalg): Husdel => {
         b.boks(L, h, B, vegg, 0, y + h / 2, 0);
         const n = Math.max(2, Math.round(L / 1.65)),
             m = Math.max(2, Math.round(B / 1.65));
+        for (const t of [0.07, h - 0.09]) b.boks(L + 0.2, 0.2, B + 0.2, TRE2, 0, y + t, 0);
+        if (!K.fin) {
+            for (const s of [-1, 1])
+                for (const e2 of [-1, 1])
+                    b.boks(0.3, h, 0.3, TRE2, s * (L / 2 - 0.07), y + h / 2, e2 * (B / 2 - 0.07));
+            y += h;
+            continue;
+        }
         for (const s of [-1, 1]) {
             for (let i = 0; i <= n; i++)
                 b.boks(
@@ -409,10 +446,6 @@ export const hus = (o: Husvalg): Husdel => {
                 );
             for (let i = 1; i < m; i++)
                 b.boks(0.14, h, 0.16, TRE2, s * (L / 2 + 0.02), y + h / 2, -B / 2 + (B / m) * i);
-            for (const t of [0.07, h - 0.09]) {
-                b.boks(L + 0.16, 0.2, 0.16, TRE2, 0, y + t, s * (B / 2 + 0.03));
-                b.boks(0.16, 0.2, B + 0.16, TRE2, s * (L / 2 + 0.03), y + t, 0);
-            }
             // Skråband i hjørnefeltene.
             for (const e2 of [-1, 1]) {
                 b.boks(
@@ -457,7 +490,7 @@ export const hus = (o: Husvalg): Husdel => {
         L = l + u,
         B = br + u;
     b.gavl(L, B, th * (B / (B + 1.1)), vegg, 0, y - 0.03, 0);
-    for (const s of [-1, 1]) {
+    for (const s of K.fin ? [-1, 1] : []) {
         const g = th * (B / (B + 1.1));
         b.boks(0.12, g * 0.85, 0.16, TRE2, s * (L / 2 + 0.02), y + g * 0.42, 0);
         b.boks(0.12, 0.14, B * 0.5, TRE2, s * (L / 2 + 0.02), y + g * 0.45, 0);
@@ -469,32 +502,34 @@ export const hus = (o: Husvalg): Husdel => {
             pz = -B * 0.2,
             ph = th * 0.5 + 1.45;
         b.boks(0.66, ph, 0.66, STEIN3, px, y + ph / 2 + 0.1, pz);
-        for (let i = 0; i < 9; i++)
-            b.boks(
-                0.3 + tilf() * 0.12,
-                0.17,
-                0.72,
-                tilf() < 0.5 ? STEIN : STEIN2,
-                px + (tilf() - 0.5) * 0.36,
-                y + ph * 0.45 + tilf() * ph * 0.55,
-                pz
-            );
+        if (K.fin)
+            for (let i = 0; i < 9; i++)
+                b.boks(
+                    0.3 + tilf() * 0.12,
+                    0.17,
+                    0.72,
+                    tilf() < 0.5 ? STEIN : STEIN2,
+                    px + (tilf() - 0.5) * 0.36,
+                    y + ph * 0.45 + tilf() * ph * 0.55,
+                    pz
+                );
         b.boks(0.84, 0.17, 0.84, STEIN2, px, y + ph + 0.1, pz);
-        for (const s of [-1, 1])
-            dreid(
-                b,
-                [
-                    [0.15, 0],
-                    [0.12, 0.3],
-                    [0.14, 0.34],
-                    [0.07, 0.35],
-                ],
-                7,
-                '#b5623f',
-                px + s * 0.17,
-                y + ph + 0.18,
-                pz
-            );
+        if (K.fin)
+            for (const s of [-1, 1])
+                dreid(
+                    b,
+                    [
+                        [0.15, 0],
+                        [0.12, 0.3],
+                        [0.14, 0.34],
+                        [0.07, 0.35],
+                    ],
+                    7,
+                    '#b5623f',
+                    px + s * 0.17,
+                    y + ph + 0.18,
+                    pz
+                );
         topp = [px, y + ph + 0.7, pz];
     }
     return { b, topp: y, L, B, tak: th, pipe: topp };
@@ -555,7 +590,9 @@ const ferdig = (
     ekstra: Flate[] = []
 ) => {
     INFO[navn] = { l, b, topp: h.topp, pipe: h.pipe, flater: [...takflater(h), ...ekstra], lykter };
-    return h.b.geo(0.2);
+    const g = h.b.geo(0.2);
+    g.userData.vegger = solide;
+    return g;
 };
 const lite =
     (navn: string, fr: number, farge: keyof typeof TAKENE, vegg: string, l = 5.2, br = 4.4) =>
@@ -616,6 +653,7 @@ const skiltarm = (
     f: string,
     tegn: (b: Bygg, x: number, y: number, z: number) => void
 ) => {
+    if (!K.fin) return void b.boks(0.14, 0.86, 1.05, f, x, y - 0.6, z + 0.7);
     slange(
         b,
         [
@@ -698,56 +736,58 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                     );
             }
         });
-        // Langbord og benker utenfor.
-        for (const [x, z] of [
-            [-3.3, 5.1],
-            [3.9, 5.5],
-        ]) {
-            b.fas(0.03).boks(1.9, 0.11, 0.85, TRE, x, 0.82, z);
-            for (const s of [-1, 1]) {
-                b.boks(0.14, 0.8, 0.7, TRE2, x + s * 0.7, 0.4, z).boks(
-                    1.9,
-                    0.09,
-                    0.32,
-                    TRE,
-                    x,
-                    0.46,
-                    z + s * 0.85
-                );
-                for (const e of [-1, 1])
-                    b.boks(0.1, 0.44, 0.26, TRE2, x + e * 0.7, 0.22, z + s * 0.85);
-            }
-            b.fas(0);
-            for (let i = 0; i < 3; i++)
+        if (K.fin) {
+            // Langbord og benker utenfor.
+            for (const [x, z] of [
+                [-3.3, 5.1],
+                [3.9, 5.5],
+            ]) {
+                b.boks(1.9, 0.11, 0.85, TRE, x, 0.82, z);
+                for (const s of [-1, 1]) {
+                    b.boks(0.14, 0.8, 0.7, TRE2, x + s * 0.7, 0.4, z).boks(
+                        1.9,
+                        0.09,
+                        0.32,
+                        TRE,
+                        x,
+                        0.46,
+                        z + s * 0.85
+                    );
+                    for (const e of [-1, 1])
+                        b.boks(0.1, 0.44, 0.26, TRE2, x + e * 0.7, 0.22, z + s * 0.85);
+                }
+                b.fas(0);
+                for (let i = 0; i < 3; i++)
+                    dreid(
+                        b,
+                        [
+                            [0.07, 0],
+                            [0.08, 0.17],
+                            [0.06, 0.18],
+                            [0, 0.16],
+                        ],
+                        7,
+                        i % 2 ? '#c98a3c' : '#fff1d0',
+                        x - 0.6 + i * 0.55,
+                        0.875,
+                        z + (i % 2) * 0.24 - 0.1
+                    );
                 dreid(
                     b,
                     [
-                        [0.07, 0],
-                        [0.08, 0.17],
-                        [0.06, 0.18],
-                        [0, 0.16],
+                        [0.1, 0],
+                        [0.24, 0.07],
+                        [0.22, 0.08],
+                        [0, 0.05],
                     ],
-                    7,
-                    i % 2 ? '#c98a3c' : '#fff1d0',
-                    x - 0.6 + i * 0.55,
+                    8,
+                    TRE,
+                    x + 0.25,
                     0.875,
-                    z + (i % 2) * 0.24 - 0.1
+                    z - 0.05
                 );
-            dreid(
-                b,
-                [
-                    [0.1, 0],
-                    [0.24, 0.07],
-                    [0.22, 0.08],
-                    [0, 0.05],
-                ],
-                8,
-                TRE,
-                x + 0.25,
-                0.875,
-                z - 0.05
-            );
-            ball(b, 0.09, '#d98a3a', x + 0.25, 0.98, z - 0.05, 0, 0, 0, [1.5, 0.8, 1], 0);
+                ball(b, 0.09, '#d98a3a', x + 0.25, 0.98, z - 0.05, 0, 0, 0, [1.5, 0.8, 1], 0);
+            }
         }
         for (const x of [-1.15, 1.15]) lanterne(b, x, 2.2, 3.2, 0);
         efoy(b, -4.4, 3.15, 0, 5, 1.2, 20);
@@ -810,18 +850,19 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 0.1
             );
         b.fas(0).boks(6.8, 4.1, 5.2, '#ded8e6', 0, 2.75, -0.45);
-        for (let k = 0; k < 9; k++)
-            for (const s of [-1, 1])
-                for (const e of [-1, 1])
-                    b.boks(
-                        k % 2 ? 0.7 : 0.45,
-                        0.4,
-                        k % 2 ? 0.45 : 0.7,
-                        STEIN,
-                        s * 3.3,
-                        0.95 + k * 0.45,
-                        -0.45 + e * 2.5
-                    );
+        if (K.fin)
+            for (let k = 0; k < 9; k++)
+                for (const s of [-1, 1])
+                    for (const e of [-1, 1])
+                        b.boks(
+                            k % 2 ? 0.7 : 0.45,
+                            0.4,
+                            k % 2 ? 0.45 : 0.7,
+                            STEIN,
+                            s * 3.3,
+                            0.95 + k * 0.45,
+                            -0.45 + e * 2.5
+                        );
         for (const x of [-2.75, -1.0, 1.0, 2.75]) {
             dreid(
                 b,
@@ -866,7 +907,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 [0.66, 0.1],
                 [0, 0.12],
             ],
-            18,
+            kanter(18),
             '#f2c04e',
             0,
             5.75,
@@ -879,7 +920,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 [0.5, 0],
                 [0, 0.03],
             ],
-            18,
+            kanter(18),
             '#ffe08a',
             0,
             5.75,
@@ -948,10 +989,10 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 [2.75, 3],
                 [2.68, 5.9],
             ],
-            18,
+            kanter(18),
             (_, y) => (y < 0.45 ? STEIN2 : Math.floor(y * 1.5) % 2 ? '#d9d2e6' : '#cdc5dc')
         );
-        for (let i = 0; i < 34; i++) {
+        for (let i = 0; i < (K.fin ? 34 : 0); i++) {
             const a = i * 2.39996,
                 y = 0.8 + (i / 34) * 4.8,
                 r = 2.96 - y * 0.05;
@@ -978,7 +1019,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
             18,
             TRE2
         );
-        for (let i = 0; i < 12; i++)
+        for (let i = 0; i < (K.fin ? 12 : 0); i++)
             b.boks(
                 0.16,
                 0.34,
@@ -1001,10 +1042,10 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                 [0.7, 9.42],
                 [0.3, 9.5],
             ],
-            18,
+            kanter(18),
             (x, _, z) => (Math.floor((Math.atan2(x, z) + 7) / 0.349) % 2 ? '#4d93a6' : '#5aa3b3')
         );
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < (K.fin ? 6 : 0); i++) {
             const a = i * 1.047;
             slange(
                 b,
@@ -1059,7 +1100,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
         // Åpent skur med smie, leirovn og arbeidsbenk. Benkene her er gratis for alle.
         fro(27);
         const b = ny().boks(11.2, 0.3, 6.6, '#b8a488', 0, 0, 0);
-        for (let i = 0; i < 30; i++)
+        for (let i = 0; i < (K.fin ? 30 : 0); i++)
             b.boks(
                 0.7 + tilf() * 0.6,
                 0.06,
@@ -1084,7 +1125,7 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
         for (const z of [-2.7, 2.7]) b.boks(11.2, 0.28, 0.3, TRE2, 0, 3.4, z);
         for (const x of [-5, 0, 5]) b.boks(0.26, 0.26, 5.6, TRE2, x, 3.4, 0);
         // Bakveggen av planker med redskap på.
-        for (let i = 0; i < 21; i++)
+        for (let i = 0; i < (K.fin ? 21 : 0); i++)
             b.boks(
                 0.5,
                 2.3 + tilf() * 0.12,
