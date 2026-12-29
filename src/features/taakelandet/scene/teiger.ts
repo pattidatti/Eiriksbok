@@ -6,7 +6,7 @@ import { klem } from '../regler/tall';
 import { BYGG, TEIGSIDE, type Byggting, type Teig } from '../regler/teig';
 import { Mange, rent, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
-import { urt } from './modeller';
+import { urt } from './vekster';
 import { fjern, modellen, settUt, type Plassering } from './steder';
 
 const FARGE = ['#3f7fa8', '#c8503a', '#5f9a63', '#8a63b8', '#ffcf5a'];

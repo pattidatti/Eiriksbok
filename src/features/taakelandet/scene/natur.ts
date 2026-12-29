@@ -7,8 +7,7 @@ import { BREDDE, RUTE, lagRute, type Ting, type Vekst } from '../regler/natur';
 import { rutetall, stoy } from '../regler/tall';
 import { Mange, stoff } from './bygg';
 import { bakkefarge } from './land';
-import * as mod from './modeller';
-import * as mod2 from './modeller2';
+import * as mod from './vekster';
 
 type Rute = {
     ting: Ting[];
@@ -77,12 +76,12 @@ export class Natur {
             kobber: new Mange(til, mod.kobberstein(), 200, stoff()),
             leire: new Mange(til, mod.leire(), 120, stoff()),
             urt: new Mange(til, mod.urt(), 300, p),
-            jern: new Mange(til, mod2.jernstein(), 120, stoff()),
-            varmestein: new Mange(til, mod2.varmestein(), 120, stoff()),
-            stjernemalm: new Mange(til, mod2.stjernemalm(), 120, stoff()),
-            is: new Mange(til, mod2.iskrystall(), 120, stoff()),
-            silke: new Mange(til, mod2.silkesekk(), 160, p),
-            tonne: new Mange(til, mod2.drivtonne(), 120, stoff()),
+            jern: new Mange(til, mod.jernstein(), 120, stoff()),
+            varmestein: new Mange(til, mod.varmestein(), 120, stoff()),
+            stjernemalm: new Mange(til, mod.stjernemalm(), 120, stoff()),
+            is: new Mange(til, mod.iskrystall(), 120, stoff()),
+            silke: new Mange(til, mod.silkesekk(), 160, p),
+            tonne: new Mange(til, mod.drivtonne(), 120, stoff()),
         };
         this.los = Object.fromEntries(
             Object.entries(this.lag).map(([k, m]) => [

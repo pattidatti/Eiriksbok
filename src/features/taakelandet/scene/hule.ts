@@ -5,6 +5,7 @@ import { gulvI, inne, romVed, type Hule, type Pynt, type Skatt } from '../regler
 import { stoy } from '../regler/tall';
 import { GLO, felles, fro, ny, stoff } from './bygg';
 import * as mod from './modeller';
+import { kobberstein } from './vekster';
 
 const G = 0.75,
     TYKK = 4.2;
@@ -142,7 +143,7 @@ export class Hulescene {
             m.computeBoundingSphere();
             this.rot.add(m);
         }
-        const geo = { kiste: mod.kiste(), krystall: krystall(), malm: mod.kobberstein() };
+        const geo = { kiste: mod.kiste(), krystall: krystall(), malm: kobberstein() };
         for (const s of h.skatter) {
             const m = new T.Mesh(geo[s.slag], s.slag === 'krystall' ? this.lyst : this.mat);
             m.position.set(s.x, gulvI(h, s.x, s.z), s.z);
