@@ -27,6 +27,7 @@ export type Dyreslag =
     | 'sommerfugl'
     | 'krabbe'
     | 'fisk'
+    | 'rev'
     | 'stormfugl'
     | 'hval';
 
@@ -827,6 +828,93 @@ const fisk = () =>
     });
 
 /** Den store fuglen som en sjelden gang flyr over landet. Vingene er brede, og halen er lange bånd. */
+/** Reven som viser vei. Halen har en lys tupp, så du ser den i høyt gress. */
+const rev = () =>
+    form((b, del) => {
+        const R = '#d9692c',
+            H = '#fff4e2',
+            M = '#33222a',
+            K = pels(R, H, -0.45);
+        b.mal(ball(3), K, 0, 0.46, -0.02, 0, 0, 0, [0.15, 0.16, 0.36]);
+        b.mal(ball(2), K, 0, 0.49, 0.2, 0, 0, 0, [0.155, 0.175, 0.17]);
+        b.mal(ball(2), K, 0, 0.47, -0.25, 0, 0, 0, [0.15, 0.17, 0.17]);
+        b.mal(ball(2), () => fg(H), 0, 0.45, 0.31, -0.4, 0, 0, [0.1, 0.15, 0.08]);
+        for (const [x, z, k] of [
+            [-0.08, 0.22, BEIN],
+            [0.08, 0.22, BEIN2],
+            [-0.085, -0.27, BEIN2],
+            [0.085, -0.27, BEIN],
+        ] as const)
+            del(k, [x, 0.42, z], () => {
+                slange(
+                    b,
+                    [
+                        [x, 0.46, z],
+                        [x * 1.05, 0.26, z + (z < 0 ? -0.05 : 0.02)],
+                        [x, 0.04, z],
+                    ],
+                    0.075,
+                    0.035,
+                    (_, y) => toner(M, R, (y - 0.2) * 6),
+                    6,
+                    6
+                );
+                b.mal(ball(1), () => fg(M), x, 0.03, z + 0.025, 0, 0, 0, [0.042, 0.032, 0.062]);
+            });
+        del(HALE, [0, 0.5, -0.36], () => {
+            for (const [y, z, r, l] of [
+                [0.5, -0.46, 0.075, 0.13],
+                [0.5, -0.62, 0.115, 0.16],
+                [0.54, -0.78, 0.12, 0.16],
+            ])
+                b.mal(ball(2), pels(R, '#f0a25e', -0.6), 0, y, z, 0.12, 0, 0, [r, r, l]);
+            b.mal(ball(2), () => fg(H), 0, 0.59, -0.94, 0.3, 0, 0, [0.09, 0.09, 0.15]);
+        });
+        del(HODE, [0, 0.56, 0.28], () => {
+            slange(
+                b,
+                [
+                    [0, 0.5, 0.22],
+                    [0, 0.62, 0.32],
+                    [0, 0.7, 0.38],
+                ],
+                0.12,
+                0.1,
+                K,
+                4,
+                8
+            );
+            b.mal(ball(2), K, 0, 0.74, 0.42, 0, 0, 0, [0.145, 0.125, 0.14]);
+            for (const s of [-1, 1]) {
+                b.mal(
+                    ball(2),
+                    () => fg(H),
+                    s * 0.085,
+                    0.69,
+                    0.46,
+                    0,
+                    s * 0.5,
+                    0,
+                    [0.075, 0.07, 0.11]
+                );
+                b.mal(
+                    new T.ConeGeometry(0.075, 0.2, 5, 2),
+                    (_, y) => toner(R, M, (y - 0.9) * 12),
+                    s * 0.095,
+                    0.9,
+                    0.38,
+                    -0.1,
+                    0,
+                    -s * 0.2,
+                    [1, 1, 0.55]
+                );
+                b.kjegle(0.045, 0.12, 5, '#f7d9c4', s * 0.093, 0.875, 0.415, -0.1, 0, -s * 0.2);
+            }
+            b.mal(ball(2), pels(R, H, 0.15), 0, 0.7, 0.57, 0.15, 0, 0, [0.06, 0.052, 0.13]);
+            b.kule(0.03, M, 0, 0.72, 0.7, 0, 0, 0, [1.15, 0.85, 0.8], 1);
+            oyne(b, 0.088, 0.775, 0.525, 0.028);
+        });
+    });
 const stormfugl = () =>
     form((b, del) => {
         const kropp = (_: number, __: number, z: number, n: number) =>
@@ -1000,6 +1088,7 @@ const LAGE: Record<Dyreslag, () => T.BufferGeometry> = {
     sommerfugl,
     krabbe,
     fisk,
+    rev,
     stormfugl,
     hval,
 };

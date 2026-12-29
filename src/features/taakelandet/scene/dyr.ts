@@ -9,7 +9,8 @@ import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tal
 import type { Spill } from '../spill';
 import { felles } from './bygg';
 import { Flokk, dyrestoff, type Dyreslag } from './dyremodeller';
-import { Ridet } from './ri';
+import { Rev } from './rev';
+import { Ridet, fritt } from './ri';
 
 type Tilstand = 'ro' | 'ser' | 'gaar' | 'flykter' | 'lufta' | 'borte';
 export type Dyr = {
@@ -61,7 +62,8 @@ const ART: Record<Dyreslag, Art> = {
     orn: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     sommerfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     fisk: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
-    // De to store tegnes av stunder.ts og bruker ikke tallene.
+    // Reven styres av rev.ts, og de to store av stunder.ts. De bruker ikke tallene.
+    rev: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     stormfugl: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
     hval: { ser: 0, stikker: 0, gaa: 0, flukt: 0, nikk: 0 },
 };
@@ -137,11 +139,14 @@ export class Dyrene {
     private letter = 0;
     /** Dyret du rir på, og det som følger deg. */
     readonly ri: Ridet;
+    /** Reven som viser vei til noe du ikke har funnet. */
+    readonly rev: Rev;
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
         this.hoy = hoy;
         this.ri = new Ridet(s, (...q) => this.nytt(...q));
+        this.rev = new Rev(s);
         for (let i = 0; i < (hoy ? 26 : 13); i++)
             this.svermer.push({ x: 1e9, y: 0, z: 0, f: this.rnd() * 99, vx: 0, vz: 0 });
         for (let i = 0; i < 5; i++) this.folge.push({ x: 0, y: 0, z: 0, vis: 0, f: i });
@@ -177,6 +182,7 @@ export class Dyrene {
         const h = bakke(x, z);
         return (
             vannflate(x, z) < h - 0.1 &&
+            fritt(this.s, x, z) &&
             Math.abs(bakke(x + 1, z) - h) < bratt &&
             Math.abs(bakke(x, z + 1) - h) < bratt
         );
@@ -288,6 +294,7 @@ export class Dyrene {
         // Løper du, skremmer du dem før. Sniker du deg, kommer du nærmere.
         const braak = 0.62 + klem(s.farten / 7, 0, 1) * 0.45 + (j.slag >= 0 ? 0.5 : 0);
         this.ri.steg(dt, this.dyr);
+        this.rev.steg(dt, this.ri.oppe);
         for (const d of this.dyr)
             if (!(this.ri.oppe && d === this.ri.venn)) this.lev(d, dt, j, braak);
     }
@@ -460,11 +467,14 @@ export class Dyrene {
                     d.x = nx;
                     d.z = nz;
                 } else this.nyttMaal(d);
-            } else if (d === this.ri.venn || vannflate(nx, nz) < bakke(nx, nz) - 0.05) {
+            } else if (
+                d === this.ri.venn ||
+                (vannflate(nx, nz) < bakke(nx, nz) - 0.05 && fritt(this.s, nx, nz))
+            ) {
                 d.x = nx;
                 d.z = nz;
             } else {
-                // Vann i veien. Snu til siden.
+                // Vann eller et hus i veien. Snu til siden.
                 d.mx = d.x + Math.sin(d.r + 1.9) * 40;
                 d.mz = d.z + Math.cos(d.r + 1.9) * 40;
             }
@@ -549,6 +559,7 @@ export class Dyrene {
         this.ri.tegnAndre(dt, (slag, p, bein, vipp, farge, vinge = 1) =>
             this.flokk(slag).legg(p, [bein, 0, 0, vinge], vipp, 0, farge ?? undefined)
         );
+        if (this.rev.vis > 0) this.rev.tegn(this.flokk('rev'), gloen);
         this.ornen(dt, t);
         this.taarnfuglene(t);
         this.folget(dt, t);

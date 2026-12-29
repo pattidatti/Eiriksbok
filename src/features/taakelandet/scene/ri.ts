@@ -54,6 +54,12 @@ const SLAG: Dyreslag[] = ['hjort', 'hind', 'geit'],
     /** Hofta til figuren når den sitter, over føttene. */
     HOFTE = 0.5;
 
+/** Er det ledig bakke her, uten hus eller tak over? */
+export const fritt = (s: Spill, x: number, z: number) => {
+    const g = bakke(x, z),
+        h = s.hoyder.stotte(x, z, g + 16);
+    return h === null || h < g + 0.7;
+};
 export class Ridet {
     /** Dyret som er ditt. */
     venn: Dyr | null = null;
@@ -306,7 +312,8 @@ export class Ridet {
             const v = r + (k % 2 ? 1 : -1) * k * 0.35,
                 nx = x + Math.sin(v) * a,
                 nz = z + Math.cos(v) * a;
-            if (vannflate(nx, nz) > bakke(nx, nz) - 0.1 && k < 8) continue;
+            if ((vannflate(nx, nz) > bakke(nx, nz) - 0.1 || !fritt(this.s, nx, nz)) && k < 8)
+                continue;
             d.x = nx;
             d.z = nz;
             d.y = bakke(nx, nz);
@@ -336,7 +343,11 @@ export class Ridet {
         const v = s.kamera.vend + (this.ventet % 2 ? 0.5 : -0.5),
             nx = x + Math.sin(v) * 46,
             nz = z + Math.cos(v) * 46;
-        if (vannflate(nx, nz) > bakke(nx, nz) - 0.1 || Math.abs(bakke(nx, nz) - s.jeg.y) > 9)
+        if (
+            !fritt(s, nx, nz) ||
+            vannflate(nx, nz) > bakke(nx, nz) - 0.1 ||
+            Math.abs(bakke(nx, nz) - s.jeg.y) > 9
+        )
             return;
         const d = this.nytt('hind', nx, nz, 'modig');
         d.s = 1;
