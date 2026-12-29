@@ -900,6 +900,136 @@ export const HENDELSER: Hendelsesdef[] = [
         merke: 'Mye korn',
         logg: () => 'Åkrene ga mer korn enn på mange år.',
     },
+    {
+        id: 'karneval',
+        tittel: 'Karneval i Venezia',
+        slag: 'god',
+        bilde: 'glass',
+        vekt: 1.6,
+        dag: [0, 0.2],
+        aar: 0.4,
+        sted: (g) => (koblet(g, 'venezia') ? { by: 'venezia' } : null),
+        tekst: () =>
+            'Alle i Venezia har maske på. Du kan ikke se om du snakker med en greve eller en fisker. Og alle vil kjøpe noe fint!',
+        virkning: (h) => ({ by: h.by, pris: { alt: h.valg === 0 ? 1.5 : 1.3 } }),
+        valg: [
+            {
+                knapp: 'Hold fest på kaia',
+                hjelp: 'Folk betaler 50 % mer og blir glade i deg',
+                koster: 80,
+                gjor: (g) => g.omdomme(4),
+                svar: 'Musikken høres over hele byen. En mann med fuglemaske kjøper alt du har.',
+            },
+            {
+                knapp: 'Selg som vanlig',
+                hjelp: 'Folk betaler 30 % mer',
+                svar: 'Båtene ligger tett i kanalen, og alle vil handle.',
+            },
+        ],
+        merke: 'Karneval',
+        logg: () => 'Det var karneval i Venezia.',
+        fakta: 'Venezia hadde lover om masker alt i 1268. De som hadde på maske, fikk ikke lov til å kaste egg på folk.',
+    },
+    {
+        id: 'banken',
+        tittel: 'Banken er tom',
+        slag: 'valg',
+        bilde: 'mynt',
+        vekt: 1.6,
+        aar: 0.8,
+        sted: (g) => (koblet(g, 'firenze') ? { by: 'firenze' } : null),
+        tekst: () =>
+            'Den største banken i Firenze lånte bort alt til en konge. Nå vil han ikke betale tilbake! Folk står i kø for å hente sparepengene sine.',
+        virkning: (h) => ({ by: h.by, pris: { alt: h.valg === 0 ? 0.95 : 0.7 } }),
+        valg: [
+            {
+                knapp: 'Lån banken penger',
+                hjelp: 'Folk får pengene sine, og de glemmer det aldri',
+                koster: 160,
+                gjor: (g) => g.omdomme(11),
+                svar: 'Dørene åpner igjen. Navnet ditt står øverst i den store boka deres.',
+            },
+            {
+                knapp: 'Hold deg unna',
+                hjelp: 'Folk der har lite å handle for en stund',
+                svar: 'Banken stenger for godt. Det blir stille på torget.',
+            },
+        ],
+        merke: 'Banken er tom',
+        logg: (_, h) =>
+            h.valg === 0
+                ? 'Du reddet en bank i Firenze.'
+                : 'Den største banken i Firenze gikk over ende.',
+        fakta: 'Dette skjedde i 1340-årene. Bankene Bardi og Peruzzi i Firenze gikk over ende etter at kong Edvard 3. av England ikke betalte tilbake.',
+    },
+    {
+        id: 'messen',
+        tittel: 'Messen i Frankfurt',
+        slag: 'god',
+        bilde: 'telt',
+        vekt: 1.6,
+        dag: [0.5, 0.8],
+        aar: 0.4,
+        sted: (g) => (koblet(g, 'frankfurt') ? { by: 'frankfurt' } : null),
+        tekst: () =>
+            'Nå er det messe i Frankfurt. Kjøpmenn fra hele Europa sover tre i hver seng, og alle har med seg penger.',
+        virkning: (h) => ({ by: h.by, pris: { alt: h.valg === 0 ? 1.7 : 1.35 } }),
+        valg: [
+            {
+                knapp: 'Lei et helt hus',
+                hjelp: 'Folk betaler 70 % mer',
+                koster: 70,
+                svar: 'Varene dine fyller tre etasjer. Køen går ut i gata.',
+            },
+            {
+                knapp: 'Selg fra vogna',
+                hjelp: 'Folk betaler 35 % mer',
+                svar: 'Du finner en plass ved brønnen. Det går fint det også.',
+            },
+        ],
+        merke: 'Messe',
+        logg: () => 'Det var messe i Frankfurt.',
+        fakta: 'I 1240 lovet keiseren å beskytte alle som reiste til messen i Frankfurt. Byen har store messer ennå. Den mest kjente er for bøker.',
+    },
+    {
+        id: 'karavanen',
+        tittel: 'Karavanen er kommet',
+        slag: 'god',
+        bilde: 'krydder',
+        vekt: 1.8,
+        aar: 0.8,
+        sted: (g) => {
+            const by = ta(
+                g,
+                ['aleksandria', 'tunis'].filter((id) => koblet(g, id))
+            );
+            return by ? { by } : null;
+        },
+        tekst: (g, h) =>
+            `Tusen kameler har slått leir utenfor ${navn(g, h.by)}. De har gått gjennom ørkenen i to måneder. Kremmerne vil bli kvitt varene før de snur.`,
+        virkning: (h) =>
+            h.valg === 1 ? { by: h.by, pris: { alt: 1.4 } } : { arbeid: { krydderbod: 1.5 } },
+        valg: [
+            {
+                knapp: 'Kjøp krydder',
+                hjelp: (g, h) => `Du får 12 sekker på lageret i ${navn(g, h.by)}`,
+                koster: 110,
+                gjor: (g, h) => {
+                    const { lager } = g.s.byer[h.by!];
+                    lager.krydder = Math.min(g.plass(h.by!), lager.krydder + 12);
+                },
+                svar: 'Det lukter pepper, kanel og ingefær av hele lageret.',
+            },
+            {
+                knapp: 'Selg til kremmerne',
+                hjelp: 'Folk der betaler 40 % mer',
+                svar: 'De trenger alt før de skal tilbake gjennom sanden.',
+            },
+        ],
+        merke: 'Karavanen',
+        logg: (g, h) => `En stor karavane kom til ${navn(g, h.by)}.`,
+        fakta: 'I 1324 reiste Mansa Musa, kongen av Mali, gjennom Egypt. Han ga bort så mye gull at gullet ble mindre verdt i flere år.',
+    },
     ...RIVALHENDELSER,
     ...SLEKTSHENDELSER,
     PESTEN,

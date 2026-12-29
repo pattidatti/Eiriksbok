@@ -24,6 +24,9 @@ export interface Storplan extends Byplan {
     /** Merket er selve kirken som bygges, og vises bare på kartet. */
     merkeErKirke?: true;
     toTaarn: boolean;
+    kuppel?: 'kirke' | 'moske';
+    /** Må vognene fraktes over vannet på en flåte? */
+    ferge?: true;
     /** Rådhuset har den høye veggen med hull i, som i Lübeck. */
     hoyVegg?: true;
     /** Krana er en byport, som i Danzig, eller en lang arm på en stolpe, som i Norge. */
@@ -332,6 +335,11 @@ function fraOppskrift(id: string, o: Oppskrift): Storplan {
         port: verk.mur ?? [0, 0],
         merkeErKirke: o.merkeErKirke,
         toTaarn: !!o.verk.kirke?.toTaarn,
+        kuppel: o.verk.kirke?.kuppel,
+        ...(o.ferge && {
+            ferge: true as const,
+            veier: [1, 2].map(() => o.ferge!.map(stor).reverse()) as [P[], P[]],
+        }),
         hoyVegg: o.hoyVegg,
         kran: o.kran,
         drakt: o.drakt,
@@ -339,6 +347,9 @@ function fraOppskrift(id: string, o: Oppskrift): Storplan {
         rik: o.rik,
     };
 }
+/** Er dette ute på vannet? */
+export const paaVann = (plan: Storplan, x: number, y: number) =>
+    inneI(plan.sjo ?? [], x, y) && !inneI(plan.land ?? [], x, y);
 /** Ligger punktet inne i en av flatene? */
 export const inneI = (flater: P[][], x: number, y: number) =>
     flater.some((p) => {
