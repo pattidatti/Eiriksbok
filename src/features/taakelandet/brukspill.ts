@@ -56,7 +56,7 @@ export const verdien = (u: Utstyr, k: keyof Utstyr, slaas: number) =>
         : k === 'klaer'
           ? KLAER[u.klaer].vern
               ? `Stopper ${Math.round(KLAER[u.klaer].vern * 100)} av 100 skade`
-              : 'Varm, men stopper ingenting'
+              : 'Varm, men stopper ingen slag'
           : ['Treg', 'Halvannen gang så rask', 'Over dobbelt så rask'][u[k]];
 export const FERDIKON: Record<Ferdighet, string> = {
     hogge: 'oks0',

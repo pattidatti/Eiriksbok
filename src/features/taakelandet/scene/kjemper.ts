@@ -13,6 +13,7 @@ import * as T from 'three';
 import {
     KJEMPER,
     STAAR,
+    URKALLEN,
     foten,
     gaatt,
     forbiVei,
@@ -612,6 +613,14 @@ const VARM = new T.Color('#ffc66a'),
     TAAKE = new T.Color('#cfeaf4'),
     GRONN = new T.Color('#b8ffd9');
 /** Så langt når lyset til risen, og så brei er flekken på bakken. */
+/** Det som står under navnet første gang du møter en av dem. */
+const UNDER: Record<string, string> = {
+    troll1: 'Han tror du er en maur. Pass deg for føttene',
+    troll2: 'Når hun nyser, raser det stein i fjellet',
+    hjort: 'Følg sporene dens. De lyser',
+    rise: 'Gjem deg for lyset',
+    orm: 'Hver kveld teller fiskerne båtene sine',
+};
 const LYSLENGDE = 40,
     LYSBREDDE = 0.24;
 
@@ -806,12 +815,11 @@ export class Kjemper {
         if (gjor(s.sp, husk) > 1) return;
         s.tavle.nyttSted(
             navn,
-            {
-                troll: 'Gammel som fjellet. Hold deg unna føttene',
-                hjort: 'Følg sporene dens. De lyser',
-                orm: 'Den har bodd her lenger enn noen kan huske',
-                rise: q.egen?.snill ? 'Sitt stille, så går han forbi' : 'Gjem deg for lyset',
-            }[q.k.slag]
+            navn === URKALLEN.navn
+                ? 'Eldre enn fjellet. Det sier han i hvert fall selv'
+                : q.egen?.snill
+                  ? 'Sitt stille, så går han forbi'
+                  : UNDER[q.k.id]
         );
         s.gaXp('klatre', 30);
     }

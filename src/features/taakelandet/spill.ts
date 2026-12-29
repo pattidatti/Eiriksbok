@@ -69,6 +69,7 @@ import {
     KLAER,
     KRUKKER,
     MAKSSEKK,
+    OPPSKRIFTER,
     REDSKAP,
     TING,
     UTSTYRNAVN,
@@ -218,6 +219,9 @@ export class Spill {
     naa = 0;
     nede = 0;
     usaarbar = 0;
+    /** Sekunder igjen ingen kan se deg eller skade deg etter at du kom til et nytt sted. Tida går bare når
+     * du ser bildet og kan styre. */
+    trygg = 0;
     private byliv: Byliv;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
@@ -317,6 +321,7 @@ export class Spill {
         this.lysene = new Lysene(this);
         this.gamleSekker();
         this.tavle.travelt = () => urolig(this);
+        this.tavle.faarSkatt = () => this.skatter.opptatt;
         this.apning = new Apning(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
@@ -340,7 +345,6 @@ export class Spill {
         this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
         this.skatter = new Skattene(this);
-        this.tavle.stund = () => this.skatter.fanger;
         this.folk.oye = this.kamera.c.position;
         this.folk.selv = this.jeg;
         if (!hoy) {
@@ -479,6 +483,10 @@ export class Spill {
     }
     get farten() {
         return this.nede > 0 ? 0 : Math.hypot(this.kropp.v.x, this.kropp.v.z);
+    }
+    /** Hvor mye du høres. Den som hakker i stein og tre, bråker like mye som den som løper. */
+    get braak() {
+        return this.jeg.slag >= 0 && this.slagpaa === 'ting' ? 6 : this.farten;
     }
     get fartsretning() {
         return Math.atan2(this.kropp.v.x, this.kropp.v.z);
@@ -672,6 +680,7 @@ export class Spill {
         j.r = j.vilR = r;
         this.front.sett(r);
         this.kropp.stopp();
+        this.trygg = 1.5;
         this.kamera.vend = r;
         if (!this.hule) this.kamera.vipp = UTE.vipp;
         this.kamera.hopp();
@@ -771,6 +780,8 @@ export class Spill {
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
         if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
+        // Tasten som åpnet boka, lukker den også.
+        if (t === 'bruk' && aapent) return this.vindu(null);
         if (t === 'sekk' || t === 'kart') return this.vindu(aapent === t ? null : t);
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
@@ -804,10 +815,11 @@ export class Spill {
     /* ---------- eleven ---------- */
     gaXp(f: Ferdighet, n: number) {
         if ((this.sp.gjort.hvile ?? 0) > 0) n = Math.ceil(n * HVILEBONUS);
-        const nytt = tren(this.sp, f, n);
+        const fra = niva(this.sp, f),
+            nytt = tren(this.sp, f, n);
         this.tavle.fikkXp(f, n);
         if (nytt) {
-            this.tavle.nyttNiva(f, nytt);
+            this.tavle.nyttNiva(f, nytt, fra);
             lyd('niva');
             const j = this.jeg;
             this.effekter.sprut(
@@ -821,6 +833,21 @@ export class Spill {
             if (f === 'slaas') this.sp.liv = maksLiv(this.sp);
         }
         this.tavle.endret();
+    }
+    /** Bålet i hula sier hva du kan lage med det du har. Har du ingenting å lage, er det bare et bål. */
+    private matbaal() {
+        const har = (t: Tingen) => antall(this.sp.sekk, t) > 0,
+            tekst = har('kjott')
+                ? 'Stek kjøtt på bålet'
+                : OPPSKRIFTER.some(
+                        (o) =>
+                            o.benk === 'gryte' &&
+                            niva(this.sp, o.ferdighet) >= o.niva &&
+                            harTil(this.sp.sekk, o)
+                    )
+                  ? 'Kok suppe på bålet'
+                  : '';
+        return tekst ? { tekst, gjor: () => this.vindu('gryte') } : null;
     }
     /** Du fant et lysfrø. Hvert femte gir mer pust til å klatre og sveve. */
     faLysfro(x: number, y: number, z: number) {
@@ -926,9 +953,11 @@ export class Spill {
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
             const d = Math.hypot(k.x - j.x, k.z - j.z) - ARTER[k.dyr].r,
-                a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z)));
-            if (d > 3.4 || (a > 1.9 && d > 1.4)) continue;
-            const q = d + a * 0.9;
+                a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z))),
+                // En som er våken og kan nå deg, går alltid foran krystaller og trær, også når den står bak deg.
+                vaaken = !k.sover && k.t !== 'ro';
+            if (d > 3.4 || (!vaaken && a > 1.9 && d > 1.4)) continue;
+            const q = d + a * 0.9 + (vaaken ? 0 : 3);
             if (q < best) {
                 best = q;
                 fiende = k;
@@ -1062,7 +1091,10 @@ export class Spill {
                 tung || vaaken ? 'stort' : 'skade',
                 tung ? 1.35 : 1
             );
-            if (sov) this.tall.vis('Overrumplet!', k.x, y + a.r + 1, k.z, 'ord', 1.6, 1.6);
+            if (sov) {
+                gjor(this.sp, 'overrumplet');
+                this.tall.vis('Overrumplet!', k.x, y + a.r + 1, k.z, 'ord', 1.6, 1.6);
+            }
             this.effekter.sprut(k.x, y, k.z, tung ? 18 : 9, ['#ffffff', '#ffd23f', '#ff5d73'], {
                 fart: tung ? 5 : 3,
                 opp: 4,
@@ -1533,7 +1565,7 @@ export class Spill {
     private malmtid = 0;
     private felletid = -9;
     skadet(n: number, fx: number, fz: number, dytt: number) {
-        if (this.usaarbar > 0 || this.nede > 0) return;
+        if (this.usaarbar > 0 || this.trygg > 0 || this.nede > 0) return;
         // De når deg ikke når du står høyt over dem.
         if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
@@ -2187,6 +2219,10 @@ export class Spill {
         this.styring.les(this.kropp.modus === 'klatre');
         this.front.steg(dt0, this.styring, this.kamera, j, this.kropp.modus);
         this.usaarbar = Math.max(0, this.usaarbar - dt);
+        if (this.trygg > 0) {
+            if (!this.styring.sperret && !this.kamera.flyr && this.nede <= 0) this.trygg -= dt0;
+            this.usaarbar = Math.max(this.usaarbar, 0.7);
+        }
         this.siden += dt;
         this.skadetid += dt;
         if (this.nede > 0) {
@@ -2518,7 +2554,7 @@ export class Spill {
             else if (konge) b = konge;
             else if (this.hulene.vedGryta && antall(this.sp.sekk, 'suppe') < SUPPE)
                 b = { tekst: 'Ta med suppe fra gryta', gjor: () => this.hulene.suppe() };
-            else if (baal) b = { tekst: 'Stek kjøtt på bålet', gjor: () => this.vindu('gryte') };
+            else if (baal) b = this.matbaal();
         } else {
             b = this.leirer.bruk() ?? this.funn.bruk() ?? this.samfunn.bruk();
             const s = b ? null : this.sonen();

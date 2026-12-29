@@ -4,9 +4,9 @@ import { FERDIKON, useVelg } from '../brukspill';
 import { kjempen, type Motiv } from '../drakt/motiv';
 import { baal, sekkIgjen, straaler } from '../drakt/smaatt';
 import { Mus, type Museknapp } from '../drakt/mus';
-import { Kjempeas, Stedsmotiv, Tegning } from '../drakt/blekk';
+import { Kjempeas, Livstrek, Stedsmotiv, Tegning } from '../drakt/blekk';
 import { Ferdbilde } from '../drakt/ferdbilde';
-import { LITT, belonninger } from '../regler/evner';
+import { belonninger } from '../regler/evner';
 import { LAND, LANDENE, STED, landsdel } from '../regler/kart';
 import { niva } from '../regler/spiller';
 import { FERDIGHET, xpFor } from '../regler/ting';
@@ -27,15 +27,18 @@ export const Varsler = ({ s, ikon }: Felles) => {
         <div className="taake-varsler" aria-live="polite">
             {sisteHver.map((x) => {
                 const n = niva(sp, x.f),
+                    opp = xp.filter((y) => y.f === x.f && y.opp).at(-1)?.opp,
                     a = xpFor(n),
                     b = xpFor(n + 1);
                 return (
-                    <div key={`x${x.f}`} className="xp">
+                    <div key={`x${x.f}`} className={opp ? 'xp opp' : 'xp'}>
                         <img src={ikon[FERDIKON[x.f]]} alt="" />
                         <i>
                             <b style={{ transform: `scaleX(${(sp.xp[x.f] - a) / (b - a)})` }} />
                         </i>
-                        <span key={x.id}>+{x.n}</span>
+                        <span key={opp ? `n${opp}` : x.id}>
+                            {opp ? `${FERDIGHET[x.f]} ${opp}` : `+${x.n}`}
+                        </span>
                     </div>
                 );
             })}
@@ -90,18 +93,19 @@ export const Nivaopp = ({ s }: { s: Spill }) => {
     const t = useVelg(s, (q) => q.tavle.s.niva);
     if (!t) return null;
     const nytt = belonninger(t.f)
-            .filter((b) => b.niva === t.n)
+            .filter((b) => b.niva > t.fra && b.niva <= t.n)
             .sort((a, b) => +!!b.evne - +!!a.evne),
         b = nytt[0];
+    if (!b) return null;
     return (
-        <div className={`taake-niva ${b ? 'nytt' : ''}`} key={t.id} role="status">
+        <div className="taake-niva nytt" key={t.id} role="status">
             <Ferdbilde f={t.f} n={t.n} luft tegnes />
             <div className="tekst">
                 <small>
                     {FERDIGHET[t.f]} {t.n}
                 </small>
-                <strong>{b ? b.navn : LITT[t.f]}</strong>
-                {b && <span>{b.om}</span>}
+                <strong>{b.navn}</strong>
+                <span>{b.om}</span>
                 {nytt.length > 1 && (
                     <span className="ogsaa">
                         Også:{' '}
@@ -141,11 +145,15 @@ export const Falt = ({ s }: { s: Spill }) => {
 export const Sjef = ({ s }: { s: Spill }) => {
     const q = useVelg(s, (x) => x.tavle.s.sjef);
     if (!q) return null;
-    const slag = kjempen(q.navn, q.glo);
+    const slag = kjempen(q.navn, q.glo),
+        andel = q.liv / q.maks;
     return (
-        <div className={`taake-sjef ${slag}`} key={q.navn}>
+        <div className={`taake-sjef ${slag} ${andel < 0.12 ? 'snart' : ''}`} key={q.navn}>
             <strong>{q.navn}</strong>
-            <Kjempeas slag={slag} andel={q.liv / q.maks} />
+            <Kjempeas slag={slag} andel={andel} />
+            <div className="liv">
+                <Livstrek andel={andel} />
+            </div>
         </div>
     );
 };

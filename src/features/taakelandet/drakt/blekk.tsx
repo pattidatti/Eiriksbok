@@ -14,6 +14,7 @@ const Utvisket = ({
     hel,
     rest,
     pensel = false,
+    fra,
 }: {
     andel: number;
     /** Nytt slag gir en ny tegning. */
@@ -21,6 +22,8 @@ const Utvisket = ({
     hel: (b: number, h: number) => HTMLCanvasElement;
     rest: (b: number, h: number) => HTMLCanvasElement;
     pensel?: boolean;
+    /** Så mye av bredden står til livet er slutt. */
+    fra?: (b: number, h: number) => number;
 }) => {
     const el = useRef<HTMLCanvasElement>(null),
         bilde = useRef<Viskes | null>(null),
@@ -34,7 +37,7 @@ const Utvisket = ({
             if (!b || !h || sist === `${b} ${h}`) return;
             sist = `${b} ${h}`;
             bilde.current?.slutt();
-            bilde.current = new Viskes(c, hel(b, h), rest(b, h), pensel);
+            bilde.current = new Viskes(c, hel(b, h), rest(b, h), pensel, fra?.(b, h));
             bilde.current.sett(naa.current);
         };
         lag();
@@ -122,10 +125,12 @@ const linja = (b: number, h: number) =>
 export const Livstrek = ({ andel }: { andel: number }) => (
     <Utvisket andel={andel} slag="liv" hel={stroket} rest={linja} pensel />
 );
+/** Hodet ligger mørkt til kjempa er død. Bare ryggen viskes ut. */
 export const Kjempeas = ({ slag, andel }: { slag: Kjempe; andel: number }) => (
     <Utvisket
         andel={andel}
         slag={slag}
+        fra={(b, h) => (slag === 'leir' ? h * 0.9 : h * 2.2) / b}
         hel={(b, h) => medSkygge(b, h, (g) => aasen(g, slag, b, h), 4)}
         rest={(b, h) => medSkygge(b, h, (g) => omriss(g, slag, b, h), 4)}
     />

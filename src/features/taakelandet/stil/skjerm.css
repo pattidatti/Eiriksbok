@@ -774,6 +774,13 @@
     font-weight: 900;
     text-align: right;
     animation: taake-hopp 0.3s;
+    white-space: nowrap;
+}
+.taake-varsler .xp.opp span {
+    font-family: 'IM Fell English', serif;
+    font-size: 1.3em;
+    font-weight: 400;
+    line-height: 1;
 }
 
 /* Er boka åpen, står beskjedene midt under den, der du ser på. */
@@ -921,16 +928,6 @@
     font-size: 1.05em;
     font-weight: 500;
 }
-/* Ingenting nytt å bruke: mindre, så den ikke dekker det du gjør. */
-.taake-niva:not(.nytt) .taake-ferdbilde {
-    width: 9em;
-}
-.taake-niva:not(.nytt) strong {
-    font-family: inherit;
-    font-size: 1.05em;
-    font-weight: 500;
-    line-height: 1.2;
-}
 /* Det blir farlig mens navnet på stedet står der. Da er det i veien. */
 .slaass .taake-sted:not(.fest) {
     opacity: 0;
@@ -963,11 +960,31 @@
     line-height: 1;
     white-space: nowrap;
 }
-.taake-sjef canvas {
+.taake-sjef > canvas {
     display: block;
     width: 100%;
     height: 4.7em;
     margin-top: -0.75em;
+}
+/* Hodet er portrettet. Strøket fra nakken og utover er tallet, og det er rødt til livet er slutt. */
+.taake-sjef {
+    --hode: 10.4em;
+}
+.taake-sjef.leir {
+    --hode: 4.2em;
+}
+.taake-sjef .liv {
+    justify-self: end;
+    width: calc(100% - var(--hode));
+    margin-top: -0.95em;
+}
+.taake-sjef .liv canvas {
+    display: block;
+    width: 100%;
+    height: 1.45em;
+}
+.taake-sjef.snart .liv canvas {
+    animation: taake-livslag 0.85s infinite;
 }
 
 /* Midt i slaget holder det med livet og det du kaster. Må spillet si noe, er det ei stille linje. */
@@ -1316,6 +1333,14 @@
     }
     70% {
         transform: scale(0.97);
+    }
+}
+@keyframes taake-livslag {
+    15% {
+        transform: scaleY(1.4);
+    }
+    45% {
+        transform: none;
     }
 }
 @keyframes taake-hjerteslag {

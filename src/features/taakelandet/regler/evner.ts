@@ -41,7 +41,7 @@ export const EVNER = {
     vindkast:   { f: 'klatre', niva: 5, ikon: 'vinge', navn: 'Vindkast', om: 'Hopp mens du svever, og vinden løfter deg én gang.' },
     fjellgeit:  { f: 'klatre', niva: 9, ikon: 'tau', navn: 'Fjellgeit', om: 'Du klatrer nesten dobbelt så fort.' },
     hoyhopp:    { f: 'klatre', niva: 14, ikon: 'klaer2', navn: 'Høyhopp', om: 'Du hopper mye høyere enn før.' },
-    medvind:    { f: 'klatre', niva: 20, ikon: 'vinge', navn: 'Medvind', om: 'Vinden løfter deg tre ganger i samme svev.' },
+    medvind:    { f: 'klatre', niva: 20, ikon: 'vinge', navn: 'Medvind', om: 'Hopp tre ganger mens du svever. Vinden løfter deg hver gang.' },
 } satisfies Record<string, Evne>;
 export type Evnen = keyof typeof EVNER;
 export const kan = (s: Spiller, e: Evnen) => niva(s, EVNER[e].f) >= EVNER[e].niva;
@@ -120,11 +120,11 @@ export const LITT: Record<Ferdighet, string> = {
     grave: 'Steinen sprekker fortere',
     fiske: 'Fisken biter fortere',
     dyrke: 'Oftere en urt ekstra',
-    smi: 'Nærmere neste oppskrift',
-    snekre: 'Nærmere neste kloss',
-    koke: 'Nærmere neste rett',
-    brygge: 'Nærmere neste krukke',
-    sy: 'Nærmere neste plagg',
+    smi: 'Nye ting å smi',
+    snekre: 'Nye klosser å bygge med',
+    koke: 'Nye retter å lage',
+    brygge: 'Nye krukker å lage',
+    sy: 'Nye klær å sy',
     slaas: 'Hardere slag og mer liv',
     klatre: 'Mer pust og raskere klatring',
 };

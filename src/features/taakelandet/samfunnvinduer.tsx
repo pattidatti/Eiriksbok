@@ -35,7 +35,13 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
         liste = [
             ...mine.map((q) => q.o),
             ...alle.filter((o) => !mine.some((q) => q.o.id === o.id)),
-        ];
+        ],
+        // Først det du kan gjøre noe med. Prisene står rett under, og det gamle trenger ingen.
+        viktig = (n: Nyhet) => +(NYTT[n.slag] === 'fare' || n.slag === 'taake'),
+        nytt = w.nyheter
+            .filter((n) => n.slag !== 'pris' && w.dag - n.t < 12)
+            .sort((a, b) => viktig(b) - viktig(a) || b.t - a.t)
+            .slice(0, 3);
     useEffect(() => S.lesTavla(), [S]);
     return (
         <Ramme
@@ -96,15 +102,13 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                 <div>
                     <h3>Nytt i landet</h3>
                     <ul className="taake-nytt">
-                        {w.nyheter
-                            .slice(-9)
-                            .reverse()
-                            .map((n) => (
-                                <li key={`${n.t}${n.tekst}`} className={NYTT[n.slag]}>
-                                    <span>{n.tekst}</span>
-                                    <small>{siden(w.dag - n.t)}</small>
-                                </li>
-                            ))}
+                        {nytt.map((n) => (
+                            <li key={`${n.t}${n.tekst}`} className={NYTT[n.slag]}>
+                                <span>{n.tekst}</span>
+                                <small>{siden(w.dag - n.t)}</small>
+                            </li>
+                        ))}
+                        {!nytt.length && <li>Alt er rolig i landet.</li>}
                     </ul>
                     <h3>Prisene i byen</h3>
                     <ul className="taake-priser">
@@ -215,7 +219,6 @@ export const Tomtekontor = ({ s }: Felles) => {
                     </li>
                 ))}
             </ul>
-            <p className="fot">Jo flere som går forbi, desto flere bruker benkene dine.</p>
         </Ramme>
     );
 };

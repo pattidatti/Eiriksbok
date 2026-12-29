@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { bakke, vannflate, veiVed } from './kart';
-import { veiposter } from './veifolk';
+import { biterRundt } from './biter';
+import { funnRundt, opptatt } from './funn';
+import { DALGROTTA, bakke, vannflate, veiVed } from './kart';
+import { smaaRundt } from './smaa';
+import { KONGEVEIEN, veiposter } from './veifolk';
 
 describe('folkene langs veien', () => {
     const p = veiposter();
@@ -22,5 +25,25 @@ describe('folkene langs veien', () => {
         const naere = p.filter((q) => Math.hypot(q.x, q.z) < 520);
         expect(naere.length).toBeGreaterThan(6);
         expect(new Set(p.map((q) => q.yrke)).size).toBe(4);
+    });
+    it('har folk på begge turene eleven tar for å gjøre seg klar til Haugkallen', () => {
+        for (const q of Object.values(KONGEVEIEN)) {
+            expect(opptatt(q.x, q.z, 5)).toBe(false);
+            expect(funnRundt(q.x, q.z, 24)).toEqual([]);
+            expect(biterRundt(q.x, q.z, 7)).toEqual([]);
+            expect(smaaRundt(q.x, q.z, 9)).toEqual([]);
+            expect(vannflate(q.x, q.z)).toBeLessThan(bakke(q.x, q.z) - 0.4);
+            for (let k = 0; k < 8; k++)
+                expect(
+                    Math.abs(bakke(q.x + Math.sin(k) * 6, q.z + Math.cos(k) * 6) - bakke(q.x, q.z))
+                ).toBeLessThan(0.7);
+        }
+        // Fra porten til Dalgrotta er det aldri mer enn 200 meter mellom to av dem.
+        const { leir, konge } = KONGEVEIEN,
+            d = (a: { x: number; z: number }, b: { x: number; z: number }) =>
+                Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d(leir, { x: 50, z: -35 })).toBeLessThan(200);
+        expect(d(leir, konge)).toBeLessThan(200);
+        expect(d(konge, DALGROTTA)).toBeLessThan(120);
     });
 });

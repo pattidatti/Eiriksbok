@@ -1218,6 +1218,7 @@ export class Tjener {
                 x: o.x,
                 z: o.z,
                 r: 0.35,
+                fart: o.fart,
                 ute: !!(o.flagg & FLAGG.rull),
                 skjult:
                     !!(o.flagg & (FLAGG.nede | FLAGG.skjult)) ||

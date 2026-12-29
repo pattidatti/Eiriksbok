@@ -227,9 +227,11 @@ export class Fiender {
                     x: j.x,
                     z: j.z,
                     r: 0.35,
+                    fart: s.braak,
                     ute: j.rull > 0.04 || s.usaarbar > 0,
                     skjult:
                         s.nede > 0 ||
+                        s.trygg > 0 ||
                         (!s.hule && Math.hypot(j.x, j.z) < BYRADIUS + 6) ||
                         (s.stoffer.rute(j.x, j.z)?.royk ?? 0) > 0.4,
                 },

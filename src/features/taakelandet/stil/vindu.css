@@ -565,6 +565,15 @@ header .taake-faner {
     padding: 0.7em;
     color: var(--blekklys);
 }
+/* Det du snart kan lage: litt blekere, så det du kan nå, er det du ser først. */
+.taake-oppskrifter.snart {
+    margin-top: -1.1em;
+    color: var(--blekklys);
+}
+.taake-vindu .taake-mer {
+    justify-self: start;
+    align-self: start;
+}
 /* Nederst ved benken: det du øver på her. */
 .taake-laerer {
     display: grid;
