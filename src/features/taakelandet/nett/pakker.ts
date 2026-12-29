@@ -20,7 +20,7 @@ export type Inn =
     | ['solgt', vare: Handelsvare, n: number]
     | ['lagre', s: Spiller]
     | ['teig', x: number, z: number, navn: string]
-    | ['bygg', l: Bygd[]]
+    | ['bygg', l: Bygd[], klosser?: string]
     | ['hvem', h: Hvem, pris: number]
     | ['bruk', eier: number]
     | ['kasse']

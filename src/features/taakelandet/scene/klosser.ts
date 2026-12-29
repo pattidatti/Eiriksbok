@@ -1,0 +1,683 @@
+// Tegner byggeklossene. Stolper i hjørnene, grunnmur og tak kommer av seg selv,
+// så selv et lite skur ser gjennomført ut.
+
+import * as T from 'three';
+import { bakke } from '../regler/kart';
+import {
+    ETASJE,
+    KLOSS,
+    RUTE,
+    erGulv,
+    pakkOpp,
+    plass,
+    takene,
+    x0,
+    yFor,
+    z0,
+    type Kloss,
+    type Klosslag,
+    type Tomt,
+} from '../regler/klosser';
+import { rutetall } from '../regler/tall';
+import type { Teig } from '../regler/teig';
+import { GLO, Mange, fro, ny, rent, stoff, tilf, type Bygg } from './bygg';
+
+const TRE = '#7a4f2f',
+    TRE2 = '#93653d',
+    PUSS = '#efe3c8',
+    STEIN = '#b3aba6',
+    STEIN2 = '#98919a',
+    STEIN3 = '#c6bdb2';
+const sten = () => [STEIN, STEIN2, STEIN3][Math.floor(tilf() * 3)];
+const planke = () => ['#a87848', '#b38352', '#9b6d40', '#ad7d4d'][Math.floor(tilf() * 4)];
+
+/** Kløftede steiner på begge sider av en mur. Hull holdes fri. */
+const steiner = (b: Bygg, fri: (x: number, y: number) => boolean, n = 9) => {
+    for (const s of [-1, 1])
+        for (let i = 0; i < n; i++) {
+            const x = -1.3 + tilf() * 2.6,
+                y = 0.25 + tilf() * 2.5;
+            if (!fri(x, y)) continue;
+            b.boks(0.36 + tilf() * 0.35, 0.22 + tilf() * 0.16, 0.12, sten(), x, y, s * 0.24);
+        }
+    return b;
+};
+const sokkel = (b: Bygg, d = 0.34) => b.boks(3, 1.2, d, STEIN2, 0, -0.55, 0);
+const ramme = (b: Bygg) =>
+    b.fas(0.02).boks(3, 0.2, 0.3, TRE, 0, 0.1, 0).boks(3, 0.22, 0.3, TRE, 0, 2.89, 0).fas(0);
+const blomsterkasse = (b: Bygg, y: number, z: number) => {
+    b.boks(1.15, 0.2, 0.24, '#8a5a34', 0, y, z);
+    for (let i = 0; i < 6; i++)
+        b.kule(
+            0.12 + tilf() * 0.05,
+            ['#ff8fa3', '#ffd36b', '#ffffff', '#6da545', '#7fb84f'][i % 5],
+            -0.46 + i * 0.185,
+            y + 0.16 + tilf() * 0.05,
+            z + 0.02,
+            0,
+            0,
+            0,
+            1,
+            0
+        );
+    return b;
+};
+const trinn = (b: Bygg, stein: boolean) => {
+    for (let i = 0; i < 8; i++) {
+        const y = (i + 1) * 0.375,
+            z = -1.5 + (i + 0.5) * 0.375;
+        if (stein) b.boks(2.9, 0.42 + i * 0.1, 0.4, sten(), 0, y - 0.21 - i * 0.05, z);
+        else b.boks(2.7, 0.1, 0.42, planke(), 0, y - 0.05, z);
+    }
+    if (!stein)
+        for (const s of [-1, 1])
+            b.boks(0.14, 0.34, 4.3, TRE, s * 1.38, 1.36, -0.02, -Math.PI / 4, 0, 0);
+    return b;
+};
+type Del = Klosslag | 'stolpe' | 'hjorne' | 'grunnmur';
+const MODELL: Record<Del, () => Bygg> = {
+    gulv: () => {
+        const b = ny();
+        for (let i = 0; i < 6; i++) b.boks(3, 0.12, 0.485, planke(), 0, -0.06, -1.25 + i * 0.5);
+        return b.boks(3, 0.16, 0.2, TRE, 0, -0.2, -1.4).boks(3, 0.16, 0.2, TRE, 0, -0.2, 1.4);
+    },
+    vegg: () =>
+        ramme(sokkel(ny()))
+            .boks(3, 2.7, 0.16, PUSS, 0, 1.5, 0)
+            .boks(0.18, 2.6, 0.26, TRE, 0, 1.5, 0)
+            .boks(0.16, 1.55, 0.24, TRE2, -0.75, 0.85, 0, 0, 0, 0.62)
+            .boks(0.16, 1.55, 0.24, TRE2, 0.75, 0.85, 0, 0, 0, -0.62),
+    dor: () => {
+        const b = ramme(sokkel(ny()))
+            .boks(0.72, 2.7, 0.16, PUSS, -1.14, 1.5, 0)
+            .boks(0.72, 2.7, 0.16, PUSS, 1.14, 1.5, 0)
+            .boks(1.6, 0.46, 0.16, PUSS, 0, 2.6, 0)
+            .boks(0.18, 2.4, 0.32, TRE, -0.8, 1.2, 0)
+            .boks(0.18, 2.4, 0.32, TRE, 0.8, 1.2, 0)
+            .boks(1.9, 0.2, 0.34, TRE, 0, 2.4, 0)
+            .boks(1.7, 0.16, 0.7, STEIN3, 0, -0.02, 0.5);
+        // Døra står på gløtt, i fargen til teigen.
+        const c = Math.cos(1.25),
+            s = Math.sin(1.25);
+        for (let i = 0; i < 4; i++)
+            b.boks(
+                0.35,
+                2.25,
+                0.08,
+                '!#ffffff',
+                -0.68 + c * (0.18 + i * 0.35),
+                1.18,
+                -s * (0.18 + i * 0.35),
+                0,
+                1.25
+            );
+        return b
+            .kule(0.06, '#ffcf4a', -0.68 + c * 1.24 + 0.08, 1.15, -s * 1.24, 0, 0, 0, 1, 0)
+            .boks(0.08, 0.08, 0.34, '#3a3340', 1.2, 2.05, 0.24)
+            .boks(0.2, 0.28, 0.2, GLO, 1.2, 1.84, 0.4)
+            .kjegle(0.2, 0.14, 4, '#3a3340', 1.2, 2.04, 0.4);
+    },
+    vindu: () => {
+        const b = ramme(sokkel(ny()))
+            .boks(3, 1, 0.16, PUSS, 0, 0.6, 0)
+            .boks(3, 0.6, 0.16, PUSS, 0, 2.55, 0)
+            .boks(0.92, 1.2, 0.16, PUSS, -1.04, 1.68, 0)
+            .boks(0.92, 1.2, 0.16, PUSS, 1.04, 1.68, 0)
+            .boks(1.16, 1.2, 0.05, GLO, 0, 1.68, 0)
+            .boks(1.34, 0.12, 0.26, TRE, 0, 1.06, 0)
+            .boks(1.34, 0.12, 0.26, TRE, 0, 2.3, 0)
+            .boks(0.12, 1.2, 0.24, TRE, -0.61, 1.68, 0)
+            .boks(0.12, 1.2, 0.24, TRE, 0.61, 1.68, 0)
+            .boks(0.07, 1.2, 0.12, TRE, 0, 1.68, 0)
+            .boks(1.2, 0.07, 0.12, TRE, 0, 1.68, 0);
+        for (const s of [-1, 1])
+            b.boks(0.5, 1.2, 0.07, '!#ffffff', s * 0.94, 1.68, 0.15, 0, s * -0.2);
+        return blomsterkasse(b, 0.9, 0.24);
+    },
+    trapp: () => trinn(ny(), false),
+    rekkverk: () => {
+        const b = ny()
+            .fas(0.02)
+            .boks(3, 0.12, 0.16, TRE2, 0, 0.98, 0)
+            .fas(0)
+            .boks(3, 0.08, 0.1, TRE, 0, 0.18, 0);
+        for (let i = 0; i < 7; i++)
+            b.boks(0.09, 0.8, 0.09, i % 3 ? planke() : TRE, -1.35 + i * 0.45, 0.55, 0);
+        return b;
+    },
+    steingulv: () => {
+        const b = ny().boks(3, 0.2, 3, STEIN2, 0, -0.14, 0);
+        for (let i = 0; i < 3; i++)
+            for (let j = 0; j < 3; j++)
+                b.boks(0.94, 0.08, 0.94, sten(), -1 + i, -0.04, -1 + j, 0, (tilf() - 0.5) * 0.03);
+        return b;
+    },
+    steinvegg: () =>
+        steiner(sokkel(ny(), 0.56).boks(3, 3, 0.46, STEIN, 0, 1.5, 0), () => true, 10).boks(
+            3,
+            0.16,
+            0.56,
+            STEIN3,
+            0,
+            2.92,
+            0
+        ),
+    steindor: () => {
+        const b = sokkel(ny(), 0.56)
+            .boks(0.72, 3, 0.46, STEIN, -1.14, 1.5, 0)
+            .boks(0.72, 3, 0.46, STEIN, 1.14, 1.5, 0)
+            .boks(1.6, 0.5, 0.46, STEIN, 0, 2.75, 0)
+            .boks(3, 0.16, 0.56, STEIN3, 0, 2.92, 0);
+        for (let i = 0; i < 7; i++) {
+            const a = (i / 6) * Math.PI;
+            b.boks(
+                0.3,
+                0.34,
+                0.6,
+                sten(),
+                Math.cos(a) * 0.86,
+                1.68 + Math.sin(a) * 0.86,
+                0,
+                0,
+                0,
+                a
+            );
+        }
+        return steiner(b, (x) => Math.abs(x) > 1, 6);
+    },
+    steinvindu: () =>
+        steiner(
+            sokkel(ny(), 0.56)
+                .boks(1.32, 3, 0.46, STEIN, -0.84, 1.5, 0)
+                .boks(1.32, 3, 0.46, STEIN, 0.84, 1.5, 0)
+                .boks(0.4, 0.9, 0.46, STEIN, 0, 0.45, 0)
+                .boks(0.4, 0.7, 0.46, STEIN, 0, 2.65, 0)
+                .boks(0.8, 0.16, 0.6, STEIN3, 0, 0.92, 0)
+                .boks(0.8, 0.16, 0.6, STEIN3, 0, 2.32, 0)
+                .boks(3, 0.16, 0.56, STEIN3, 0, 2.92, 0),
+            (x) => Math.abs(x) > 0.5,
+            7
+        ),
+    steintrapp: () => trinn(ny(), true),
+    murkrone: () => {
+        const b = ny().boks(3, 0.34, 0.5, STEIN, 0, 0.17, 0);
+        for (const x of [-1.05, 0.45])
+            b.fas(0.03)
+                .boks(0.9, 0.7, 0.5, STEIN3, x + 0.1, 0.66, 0)
+                .fas(0)
+                .boks(0.98, 0.1, 0.58, STEIN2, x + 0.1, 1.02, 0);
+        return b;
+    },
+    spir: () => {
+        const b = ny();
+        for (let i = 0; i < 5; i++)
+            b.ror(
+                1.95 - i * 0.39 - 0.36,
+                2.12 - i * 0.39,
+                0.92,
+                8,
+                '!#ffffff',
+                0,
+                0.36 + i * 0.86,
+                0,
+                0,
+                Math.PI / 8
+            );
+        return b
+            .ror(0.05, 0.05, 1.5, 6, TRE, 0, 5, 0)
+            .boks(0.9, 0.5, 0.03, '!#ffffff', 0.48, 5.45, 0)
+            .kule(0.12, '#ffcf4a', 0, 5.78, 0, 0, 0, 0, 1, 1);
+    },
+    tak: () => ny().boks(2.9, 0.2, 2.9, '!#ffffff', 0, 0.1, 0),
+    stolpe: () => ny().fas(0.03).boks(0.34, 3, 0.34, TRE, 0, 1.5, 0),
+    hjorne: () => {
+        const b = ny();
+        for (let i = 0; i < 5; i++)
+            b.fas(0.03).boks(
+                i % 2 ? 0.62 : 0.74,
+                0.58,
+                i % 2 ? 0.74 : 0.62,
+                sten(),
+                0,
+                0.3 + i * 0.6,
+                0
+            );
+        return b;
+    },
+    grunnmur: () => {
+        const b = ny().boks(3.04, 1, 0.4, STEIN2, 0, -0.5, 0);
+        for (let i = 0; i < 6; i++)
+            b.boks(
+                0.4 + tilf() * 0.2,
+                0.3 + tilf() * 0.15,
+                0.1,
+                sten(),
+                -1.25 + i * 0.5,
+                -0.2 - (i % 2) * 0.42,
+                0.2
+            );
+        return b;
+    },
+};
+const DELER = Object.keys(MODELL) as Del[];
+const minne = new Map<Del, T.BufferGeometry>();
+export const klossmodell = (d: Del) => {
+    let g = minne.get(d);
+    if (!g) {
+        fro(DELER.indexOf(d) * 7 + 5);
+        minne.set(d, (g = MODELL[d]().geo(0.16)));
+    }
+    return g;
+};
+export const TEIGFARGE = ['#4a8fc0', '#d2583f', '#5fa468', '#9a70c8', '#e6b13f'];
+export const teigfarge = (t: Tomt) => TEIGFARGE[Math.abs(t.x + t.z) % TEIGFARGE.length];
+
+/* ---------- taket ---------- */
+const NED = new T.Color();
+/** Overlappende takstein i rader, med utstikk og gavl. */
+export const takgeo = (t: Tomt, l: Kloss[], bare?: Kloss) => {
+    const p: number[] = [],
+        n: number[] = [],
+        c: number[] = [],
+        ti: number[] = [];
+    const A = new T.Vector3(),
+        U = new T.Vector3(),
+        V = new T.Vector3();
+    type P3 = [number, number, number];
+    const tri = (a: P3, b: P3, d: P3, f: string, tint: number, lys: number) => {
+        A.set(...a);
+        U.set(...b).sub(A);
+        V.set(...d).sub(A);
+        U.cross(V).normalize();
+        NED.set(f).multiplyScalar(lys);
+        for (const q of [a, b, d]) {
+            p.push(...q);
+            n.push(U.x, U.y, U.z);
+            c.push(NED.r, NED.g, NED.b);
+            ti.push(tint);
+        }
+    };
+    const fire = (a: P3, b: P3, d: P3, e: P3, f: string, tint = 0, lys = 1) => {
+        tri(a, b, d, f, tint, lys);
+        tri(a, d, e, f, tint, lys);
+    };
+    const X = x0(t),
+        Z = z0(t),
+        S = RUTE / 2;
+    for (const q of takene(l)) {
+        if (bare && !(q.h === bare.h && q.halve.has(bare.i * 2 * 64 + bare.j * 2))) continue;
+        const Y = yFor(t, q.h),
+            har = (a: number, b: number) => a >= 0 && b >= 0 && q.halve.has(a * 64 + b);
+        for (const [k, h] of q.hoyder) {
+            const a = Math.floor(k / 64),
+                b = k % 64,
+                gx = (h[1] + h[3] - h[0] - h[2]) / 2,
+                gz = (h[2] + h[3] - h[0] - h[1]) / 2,
+                // Utstikk der taket slutter.
+                ux0 = har(a - 1, b) ? 0 : 0.42,
+                ux1 = har(a + 1, b) ? 0 : 0.42,
+                uz0 = har(a, b - 1) ? 0 : 0.42,
+                uz1 = har(a, b + 1) ? 0 : 0.42;
+            // Høyden inni halvruta, og videre utover utstikket.
+            const y = (u: number, v: number) =>
+                h[0] * (1 - u) * (1 - v) + h[1] * u * (1 - v) + h[2] * (1 - u) * v + h[3] * u * v;
+            const pkt = (u: number, v: number, loft: number): P3 => [
+                X + (a + u) * S,
+                Y + 0.14 + y(u, v) + loft,
+                Z + (b + v) * S,
+            ];
+            const u0 = -ux0 / S,
+                u1 = 1 + ux1 / S,
+                v0 = -uz0 / S,
+                v1 = 1 + uz1 / S,
+                langsZ = Math.abs(gz) >= Math.abs(gx),
+                opp = (langsZ ? gz : gx) >= 0,
+                RADER = 3;
+            for (let r = 0; r < RADER; r++) {
+                // Radene ligger på tvers av fallet, og hver rad ligger litt over den under.
+                const f0 = r / RADER,
+                    f1 = (r + 1) / RADER,
+                    del = (f: number) =>
+                        langsZ
+                            ? v0 + (v1 - v0) * (opp ? f : 1 - f)
+                            : u0 + (u1 - u0) * (opp ? f : 1 - f),
+                    l0 = del(f0),
+                    l1 = del(f1),
+                    lys = 0.86 + rutetall(a * 3 + r, b * 5, 2) * 0.2;
+                const w = (m: number, s: number, loft: number): P3 =>
+                    langsZ ? pkt(m, s, loft) : pkt(s, m, loft);
+                const m0 = langsZ ? u0 : v0,
+                    m1 = langsZ ? u1 : v1;
+                const e0 = w(m0, l0, 0.12),
+                    e1 = w(m1, l0, 0.12),
+                    e2 = w(m1, l1, 0.02),
+                    e3 = w(m0, l1, 0.02);
+                const snudd = langsZ === opp;
+                if (snudd) fire(e0, e3, e2, e1, '#ffffff', 1, lys);
+                else fire(e0, e1, e2, e3, '#ffffff', 1, lys);
+                // Den lille kanten under hver rad.
+                const k0 = w(m0, l0, -0.02),
+                    k1 = w(m1, l0, -0.02);
+                if (snudd) fire(k0, e0, e1, k1, '#ffffff', 1, lys * 0.6);
+                else fire(k1, e1, e0, k0, '#ffffff', 1, lys * 0.6);
+            }
+            // Undersiden, så det ikke er hull når du ser opp.
+            fire(
+                pkt(u0, v0, -0.03),
+                pkt(u1, v0, -0.03),
+                pkt(u1, v1, -0.03),
+                pkt(u0, v1, -0.03),
+                '#8a6238',
+                0,
+                0.9
+            );
+            // Gavlen: veggen mellom muren og taket.
+            const gavl = (
+                p0: [number, number],
+                p1: [number, number],
+                a0: number,
+                a1: number,
+                utX: number,
+                utZ: number
+            ) => {
+                if (a0 < 0.05 && a1 < 0.05) return;
+                const g = (q: [number, number], h: number, d: number): P3 => [
+                    X + (a + q[0]) * S + utX * d,
+                    h,
+                    Z + (b + q[1]) * S + utZ * d,
+                ];
+                for (const d of [0.08, -0.08]) {
+                    const a_ = g(p0, Y - 0.02, d),
+                        b_ = g(p1, Y - 0.02, d),
+                        c_ = g(p1, Y + 0.13 + a1, d),
+                        d_ = g(p0, Y + 0.13 + a0, d);
+                    if (d > 0) fire(a_, b_, c_, d_, PUSS);
+                    else fire(b_, a_, d_, c_, PUSS);
+                }
+                // Bjelken langs taket, og en midt på.
+                const e = 0.14,
+                    k0 = g(p0, Y + 0.12 + a0, e),
+                    k1 = g(p1, Y + 0.12 + a1, e),
+                    k2 = g(p1, Y - 0.12 + a1, e),
+                    k3 = g(p0, Y - 0.12 + a0, e);
+                fire(k3, k2, k1, k0, TRE);
+            };
+            if (ux0) gavl([0, 0], [0, 1], h[0], h[2], -1, 0);
+            if (ux1) gavl([1, 1], [1, 0], h[3], h[1], 1, 0);
+            if (uz0) gavl([1, 0], [0, 0], h[1], h[0], 0, -1);
+            if (uz1) gavl([0, 1], [1, 1], h[2], h[3], 0, 1);
+        }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    g.setAttribute('tint', new T.Float32BufferAttribute(ti, 1));
+    return g;
+};
+
+type Hus = { t: Teig; tekst: string; l: Kloss[]; farge: T.Color; tak: T.InstancedMesh | null };
+const nokkel = (t: Tomt, k: Kloss) => `${t.x},${t.z}:${k.t}${k.i},${k.j},${k.h},${k.r % 2}`;
+const I = new T.Matrix4();
+export class Klossbygg {
+    private hus = new Map<Teig, Hus>();
+    private del = {} as Record<Del, Mange>;
+    private mat = stoff({}, 'vegg');
+    private takmat = stoff({ side: T.DoubleSide }, 'vegg');
+    private til: T.Object3D;
+    private nye = new Map<string, number>();
+    private spokelse: T.Mesh;
+    private spokstoff: T.MeshBasicMaterial;
+    private spoktak = '';
+    constructor(til: T.Object3D) {
+        this.til = til;
+        this.spokstoff = rent({
+            color: '#8effa0',
+            transparent: true,
+            opacity: 0.42,
+            depthWrite: false,
+        });
+        this.spokelse = new T.Mesh(new T.BufferGeometry(), this.spokstoff);
+        this.spokelse.visible = false;
+        this.spokelse.renderOrder = 5;
+        til.add(this.spokelse);
+    }
+    private hent(d: Del) {
+        // Lages først når noen har bygd noe, så en tom verden ikke koster noe.
+        return (this.del[d] ??= new Mange(
+            this.til,
+            klossmodell(d),
+            d === 'stolpe' ? 2400 : 1200,
+            this.mat
+        ));
+    }
+    /** Viser klossene på teigene i nærheten. Svarer ja når noe er endret. */
+    vis(teiger: Teig[]) {
+        let nytt = false;
+        for (const [t, h] of this.hus)
+            if (!teiger.includes(t)) {
+                this.fjernTak(h);
+                this.hus.delete(t);
+                nytt = true;
+            }
+        for (const t of teiger) {
+            const h = this.hus.get(t),
+                tekst = t.klosser ?? '';
+            if (h ? h.tekst === tekst : !tekst) continue;
+            const l = pakkOpp(tekst);
+            if (h) {
+                // Bare det som er nytt siden sist, spretter opp.
+                const for_ = new Set(h.l.map((k) => nokkel(t, k)));
+                if (l.length - h.l.length < 12)
+                    for (const k of l) if (!for_.has(nokkel(t, k))) this.nye.set(nokkel(t, k), 0);
+                this.fjernTak(h);
+            }
+            const ny: Hus = { t, tekst, l, farge: new T.Color(teigfarge(t)), tak: null };
+            this.lagTak(ny);
+            this.hus.set(t, ny);
+            nytt = true;
+        }
+        if (nytt) this.legg();
+        return nytt;
+    }
+    klosser(t: Teig) {
+        return this.hus.get(t)?.l ?? pakkOpp(t.klosser);
+    }
+    private lagTak(h: Hus) {
+        if (!h.l.some((k) => k.t === 'tak')) return;
+        const m = new T.InstancedMesh(takgeo(h.t, h.l), this.takmat, 1);
+        m.setMatrixAt(0, I);
+        m.setColorAt(0, h.farge);
+        m.castShadow = m.receiveShadow = true;
+        this.til.add(m);
+        h.tak = m;
+    }
+    private fjernTak(h: Hus) {
+        if (!h.tak) return;
+        h.tak.removeFromParent();
+        h.tak.geometry.dispose();
+        h.tak.dispose();
+        h.tak = null;
+    }
+    private legg() {
+        for (const d in this.del) this.del[d as Del].tom();
+        for (const h of this.hus.values()) this.leggHus(h);
+        for (const d in this.del) this.del[d as Del].ferdig();
+    }
+    private leggHus({ t, l, farge }: Hus) {
+        const stolper = new Set<string>(),
+            hjorner = new Map<string, number>(),
+            gulv = new Set(l.filter((k) => erGulv(k.t)).map((k) => `${k.i},${k.j},${k.h}`)),
+            lavest = new Map<string, number>(),
+            X = x0(t),
+            Z = z0(t);
+        for (const k of l) {
+            const n = `${k.i},${k.j}`;
+            if (erGulv(k.t)) lavest.set(n, Math.min(lavest.get(n) ?? 999, k.h));
+        }
+        for (const k of l) {
+            const v = KLOSS[k.t],
+                p = plass(t, k),
+                a = this.nye.get(nokkel(t, k)),
+                s = a === undefined ? 1 : sprett(a);
+            if (k.t !== 'tak')
+                this.hent(k.t).legg(
+                    p.x,
+                    p.y,
+                    p.z,
+                    p.r,
+                    [0.6 + 0.4 * s, s, 0.6 + 0.4 * s],
+                    0,
+                    0,
+                    farge
+                );
+            if (v.sort === 'kant' && v.hoy >= ETASJE) {
+                const ender =
+                    k.r % 2
+                        ? [
+                              [k.i, k.j],
+                              [k.i, k.j + 1],
+                          ]
+                        : [
+                              [k.i, k.j],
+                              [k.i + 1, k.j],
+                          ];
+                for (const [i, j] of ender) {
+                    const n = `${i},${j},${k.h}`;
+                    if (v.stein)
+                        hjorner.set(
+                            n,
+                            (hjorner.get(n) ?? 0) | (k.r % 2 ? 1 : 2) | (hjorner.has(n) ? 0 : 4)
+                        );
+                    else stolper.add(n);
+                }
+            }
+            if (erGulv(k.t) && lavest.get(`${k.i},${k.j}`) === k.h) {
+                const mitt = bakke(p.x, p.z);
+                if (p.y - mitt < 2.6)
+                    for (const [di, dj, r] of [
+                        [0, -1, Math.PI],
+                        [0, 1, 0],
+                        [-1, 0, -Math.PI / 2],
+                        [1, 0, Math.PI / 2],
+                    ]) {
+                        if (gulv.has(`${k.i + di},${k.j + dj},${k.h}`)) continue;
+                        const x = p.x + di * 1.5,
+                            z = p.z + dj * 1.5,
+                            dyp =
+                                p.y -
+                                Math.min(
+                                    bakke(x + dj * 1.5, z + di * 1.5),
+                                    bakke(x - dj * 1.5, z - di * 1.5),
+                                    bakke(x, z)
+                                ) +
+                                0.5;
+                        this.hent('grunnmur').legg(x, p.y - 0.02, z, r, [1, Math.max(0.6, dyp), 1]);
+                    }
+                else
+                    // Høyt oppe står gulvet på stolper.
+                    for (const [u, w] of [
+                        [0, 0],
+                        [1, 0],
+                        [0, 1],
+                        [1, 1],
+                    ]) {
+                        const i = k.i + u,
+                            j = k.j + w;
+                        if (
+                            [
+                                [0, 0],
+                                [-1, 0],
+                                [0, -1],
+                                [-1, -1],
+                            ].every(([q, r]) => gulv.has(`${i + q},${j + r},${k.h}`))
+                        )
+                            continue;
+                        const x = X + i * RUTE,
+                            z = Z + j * RUTE,
+                            b = bakke(x, z) - 0.5,
+                            nn = `${i},${j},b`;
+                        if (
+                            stolper.has(nn) ||
+                            l.some(
+                                (q) =>
+                                    KLOSS[q.t].sort === 'kant' &&
+                                    q.i === i &&
+                                    q.j === j &&
+                                    q.h < k.h &&
+                                    q.h >= k.h - 7
+                            )
+                        )
+                            continue;
+                        stolper.add(nn);
+                        this.hent('stolpe').legg(x, b, z, 0, [0.9, (p.y - b) / 3, 0.9]);
+                    }
+            }
+        }
+        for (const n of stolper) {
+            const [i, j, h] = n.split(',');
+            if (h === 'b') continue;
+            this.hent('stolpe').legg(X + +i * RUTE, yFor(t, +h) - 0.02, Z + +j * RUTE);
+        }
+        for (const [n, f] of hjorner) {
+            // Bare i hjørner og ender, ikke midt på en rett mur.
+            if (f === 1 || f === 2) continue;
+            const [i, j, h] = n.split(',');
+            this.hent('hjorne').legg(X + +i * RUTE, yFor(t, +h) - 0.02, Z + +j * RUTE);
+        }
+    }
+    steg(dt: number) {
+        if (!this.nye.size) return;
+        for (const [k, a] of this.nye) {
+            if (a > 0.32) this.nye.delete(k);
+            else this.nye.set(k, a + dt);
+        }
+        this.legg();
+    }
+    /** Klossen du holder på å sette ned. */
+    skygge(t: Teig | null, k: Kloss | null, ok = true, riv = false) {
+        const m = this.spokelse;
+        m.visible = !!t && !!k;
+        if (!t || !k) return;
+        this.spokstoff.color.set(riv ? '#ff6a5a' : ok ? '#8effa0' : '#ffb35a');
+        if (k.t === 'tak') {
+            const l = [
+                    ...this.klosser(t).filter(
+                        (q) => q.t === 'tak' && !(q.i === k.i && q.j === k.j && q.h === k.h)
+                    ),
+                    k,
+                ],
+                n = nokkel(t, k) + k.r + (t.klosser ?? '').length;
+            if (n !== this.spoktak) {
+                this.spoktak = n;
+                if (m.userData.eget) m.geometry.dispose();
+                m.geometry = takgeo(t, l, k);
+                m.userData.eget = true;
+            }
+            m.position.set(0, 0.04, 0);
+            m.rotation.y = 0;
+            m.scale.setScalar(1);
+            return;
+        }
+        if (m.userData.eget) m.geometry.dispose();
+        m.userData.eget = false;
+        this.spoktak = '';
+        const p = plass(t, k);
+        m.geometry = klossmodell(k.t);
+        m.position.set(p.x, p.y, p.z);
+        m.rotation.y = p.r;
+        m.scale.setScalar(1.015);
+    }
+    dispose() {
+        for (const h of this.hus.values()) this.fjernTak(h);
+        for (const d in this.del) this.del[d as Del].m.dispose();
+        this.mat.dispose();
+        this.takmat.dispose();
+        this.spokstoff.dispose();
+    }
+}
+/** Vokser fort, går litt for langt, og faller til ro. */
+const sprett = (a: number) => {
+    const u = Math.min(1, a / 0.3);
+    return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
+};

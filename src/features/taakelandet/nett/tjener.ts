@@ -8,6 +8,7 @@ import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import { nyttKryp, skad, spre, stegKryp, type Kryp, type Mal, type Treff } from '../regler/kryp';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
+import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { ANTALL_NAVN, ROP, erTeignavn, folkenavn } from '../regler/navn';
 import { Reirvakt, lagLeir, leirstorrelse } from '../regler/reir';
 import { nySpiller, type Spiller } from '../regler/spiller';
@@ -345,7 +346,7 @@ export class Tjener {
             }
             case 'bygg': {
                 const t = this.teiger.get(j.id);
-                if (!t || !Array.isArray(p[1]) || p[1].length > 80) return;
+                if (!t || !Array.isArray(p[1]) || p[1].length > 120) return;
                 const h = TEIGSIDE / 2;
                 if (
                     !p[1].every(
@@ -359,7 +360,15 @@ export class Tjener {
                     )
                 )
                     return;
-                t.bygg = p[1].map(({ t: q, x, z, r, tid }) => ({ t: q, x, z, r, tid }));
+                t.bygg = p[1].map(({ t: q, x, z, r, tid, y }) => ({
+                    t: q,
+                    x,
+                    z,
+                    r,
+                    tid,
+                    ...(nummer(y) ? { y } : {}),
+                }));
+                if (gyldigeKlosser(p[2])) t.klosser = p[2];
                 return this.nyTeigversjon(t);
             }
             case 'hvem': {

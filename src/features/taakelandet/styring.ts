@@ -9,6 +9,8 @@ export type Trykk =
     | 'sekk'
     | 'kart'
     | 'vri'
+    | 'bygg'
+    | 'angre'
     | 'rop'
     | 'folge'
     | 'lukk'
@@ -23,7 +25,8 @@ const TAST: Record<string, Trykk> = {
     KeyF: 'bruk',
     KeyQ: 'spis',
     KeyI: 'sekk',
-    KeyB: 'sekk',
+    KeyB: 'bygg',
+    KeyZ: 'angre',
     KeyM: 'kart',
     KeyR: 'vri',
     KeyT: 'rop',
@@ -60,7 +63,13 @@ export class Styring {
     /** Når et vindu er åpent, går tastene dit i stedet. */
     sperret = false;
 
-    constructor(el: HTMLElement, trykk: (t: Trykk) => void) {
+    constructor(
+        el: HTMLElement,
+        trykk: (t: Trykk) => void,
+        /** Et kort trykk rett i verden, mens du bygger. */
+        paaVerden: (x: number, y: number) => void = () => {},
+        bygger: () => boolean = () => false
+    ) {
         this.trykk = trykk;
         const paa = <K extends keyof WindowEventMap>(
             m: HTMLElement | Window,
@@ -124,7 +133,7 @@ export class Styring {
             el.setPointerCapture(e.pointerId);
             if (e.button === 2 && !this.sperret) trykk('rull');
             // Venstre knapp slår. Holder du den inne uten å dra, slår du videre.
-            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret) {
+            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret && !bygger()) {
                 this.holdSlag = true;
                 trykk('slag');
             }
@@ -157,9 +166,19 @@ export class Styring {
             if (!d || d.id !== e.pointerId) return;
             this.drag = null;
             this.holdSlag = false;
+            if (d.langt < 9 && performance.now() - d.tid < 420 && d.knapp === 0 && bygger()) {
+                const r = el.getBoundingClientRect();
+                paaVerden(
+                    ((e.clientX - r.left) / r.width) * 2 - 1,
+                    1 - ((e.clientY - r.top) / r.height) * 2
+                );
+            }
         };
         paa(el, 'pointerup', slutt);
-        paa(el, 'pointercancel', slutt);
+        paa(el, 'pointercancel', () => {
+            this.drag = null;
+            this.holdSlag = false;
+        });
         paa(
             el,
             'wheel',

@@ -3,8 +3,11 @@
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
 import { REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
+import { KLOSSER } from '../regler/klosser';
 import { figurdeler, tingmodell } from './modeller';
+import { vingemodell } from '../apning';
 import { stoff } from './bygg';
+import { klossmodell, takgeo } from './klosser';
 import { modellen } from './steder';
 import { modellnavn } from './teiger';
 
@@ -59,6 +62,19 @@ export const ikoner = (): Record<string, string> => {
     ta('klaer2', d.kropp.clone(), '#aab4c6');
     ta('sekk', d.ryggsekk.clone(), '#c79a63', 0, Math.PI + 0.5);
     for (const b of BYGGTING) ta(`bygg:${b}`, modellen(modellnavn(b)).clone(), '#c8503a', 0, 0.45);
+    for (const k of KLOSSER) {
+        const rute = (i: number, j: number) => ({ t: 'tak' as const, i, j, h: 0, r: 0 });
+        ta(
+            `kloss:${k}`,
+            k === 'tak'
+                ? takgeo({ x: 0, z: 0 }, [rute(0, 0), rute(1, 0), rute(0, 1), rute(1, 1)])
+                : klossmodell(k).clone(),
+            '#c8503a',
+            0,
+            0.6
+        );
+    }
+    ta('vinge', vingemodell(), '#ffffff', 0, -0.4);
     for (const q of Object.values(d)) q.dispose();
     mat.dispose();
     g.dispose();

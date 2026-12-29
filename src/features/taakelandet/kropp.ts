@@ -112,10 +112,18 @@ export class Kropp {
         this.vilHoppe = 0.14;
     }
     private takk = 0;
+    /** Et puff framover og litt opp, fra en lysring eller en vind. */
+    skyv(v: number) {
+        if (this.modus !== 'sveve') return;
+        this.v.x *= v;
+        this.v.z *= v;
+        this.vy = Math.max(this.vy, 0.6);
+        this.pust = Math.min(this.maks, this.pust + 9);
+        this.s.kamera.drag(5);
+    }
     svev() {
         this.modus = 'sveve';
         this.vindtid = 0;
-        gjor(this.s.sp, 'svevd');
         lyd('puff', 0.8);
         this.s.kamera.drag(6);
     }
@@ -485,6 +493,8 @@ export class Kropp {
             niv = niva(s.sp, 'klatre');
         this.bruk((1.9 - niv * 0.01) * dt);
         if (this.slapp) return this.slipp();
+        // Først når du har kommet et stykke, har du skjønt det.
+        if (this.vindtid < 4 && this.vindtid + dt >= 4) gjor(s.sp, 'svevd');
         this.vindtid += dt;
         if (q.l > 0.15) j.vilR = q.r;
         const fram = 9.6 + niv * 0.02,

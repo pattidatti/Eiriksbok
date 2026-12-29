@@ -1,22 +1,15 @@
 // Det som ligger oppå spillet mens du spiller: liv, mål, kompass, krukker og beskjeder.
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import {
-    Backpack,
-    Heart,
-    Map as Kart,
-    MessageCircle,
-    Settings,
-    Volume2,
-    VolumeX,
-} from 'lucide-react';
+import { Backpack, Hammer, Heart, Map as Kart, MessageCircle, Mouse, Settings } from 'lucide-react';
+import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
-import { demp } from './lyd';
-import { MAAL, maksLiv, naaMaal, niva } from './regler/spiller';
+import { Byggerad } from './byggerad';
+import { maksLiv, naaMaal, niva } from './regler/spiller';
 import { ROP } from './regler/navn';
-import { BYGG } from './regler/teig';
 import { FERDIGHET, KRUKKER, TING, antall, xpFor } from './regler/ting';
 import type { Spill } from './spill';
+import { Viser } from './viser';
 
 export const Knapp = ({
     children,
@@ -46,13 +39,11 @@ export const Knapp = ({
     </button>
 );
 
-/** Kompasset tegnes rett på siden, uten React, for det endrer seg hele tida. */
+/** Kompasset og klokka tegnes rett på siden, uten React, for de endrer seg hele tida. */
 const Kompass = ({ s }: { s: Spill }) => {
-    const baand = useRef<HTMLDivElement>(null),
-        merke = useRef<HTMLDivElement>(null),
-        langt = useRef<HTMLSpanElement>(null),
-        sekk = useRef<HTMLDivElement>(null),
-        klokke = useRef<HTMLSpanElement>(null);
+    const boks = useRef<HTMLDivElement>(null),
+        baand = useRef<HTMLDivElement>(null),
+        sekk = useRef<HTMLDivElement>(null);
     useEffect(() => {
         let r = 0;
         const G = 3.1,
@@ -63,29 +54,15 @@ const Kompass = ({ s }: { s: Spill }) => {
             const v = Math.PI - s.kamera.vend;
             if (baand.current)
                 baand.current.style.transform = `translateX(${(-((((v * 180) / Math.PI) % 360) + 360) % 360) * G}px)`;
-            const m =
-                    s.sp.oppdrag || s.samfunn.merke
-                        ? s.hule
-                            ? null
-                            : s.samfunn.peiling()
-                        : s.maalpunkt(naaMaal(s.sp)?.sted),
-                sett = (el: HTMLElement | null, p: { x: number; z: number } | null) => {
-                    if (!el) return;
-                    el.style.display = p ? '' : 'none';
-                    if (!p) return;
-                    const a = grad(Math.PI - Math.atan2(p.x - s.jeg.x, p.z - s.jeg.z) - v),
-                        x = Math.max(-168, Math.min(168, a * G));
-                    el.style.transform = `translateX(${x}px)`;
-                    el.style.opacity = Math.abs(a * G) > 168 ? '0.55' : '1';
-                };
-            sett(merke.current, m);
-            if (m && langt.current)
-                langt.current.textContent = `${Math.round(Math.hypot(m.x - s.jeg.x, m.z - s.jeg.z))} m`;
-            const h = s.haugene.find((q) => q.hule === (s.hule?.h.fro ?? 0));
-            sett(sekk.current, h ?? null);
-            const k = s.himmel.klokke;
-            if (klokke.current)
-                klokke.current.textContent = `${String(Math.floor(k)).padStart(2, '0')}.${String(Math.floor((k % 1) * 6) * 10).padStart(2, '0')}`;
+            const h = s.haugene.find((q) => q.hule === (s.hule?.h.fro ?? 0)),
+                el = sekk.current;
+            if (!el) return;
+            el.style.display = h ? '' : 'none';
+            if (!h) return;
+            const ut = (boks.current?.clientWidth ?? 340) / 2 - 7,
+                a = grad(Math.PI - Math.atan2(h.x - s.jeg.x, h.z - s.jeg.z) - v) * G;
+            el.style.transform = `translateX(${Math.max(-ut, Math.min(ut, a))}px)`;
+            el.style.opacity = Math.abs(a) > ut ? '0.55' : '1';
         };
         l();
         return () => cancelAnimationFrame(r);
@@ -112,21 +89,30 @@ const Kompass = ({ s }: { s: Spill }) => {
                 </span>
             );
     return (
-        <div className="taake-kompass">
+        <div className="taake-kompass" ref={boks}>
             <div className="baand">
                 <div ref={baand}>{strek}</div>
-            </div>
-            <div ref={merke} className="merke">
-                <i />
-                <span ref={langt} />
             </div>
             <div ref={sekk} className="merke sekk">
                 <i />
                 <span>Sekken</span>
             </div>
-            <span ref={klokke} className="klokke" />
         </div>
     );
+};
+const Klokke = ({ s }: { s: Spill }) => {
+    const el = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        const l = () => {
+            const k = s.himmel.klokke;
+            if (el.current)
+                el.current.textContent = `${String(Math.floor(k)).padStart(2, '0')}.${String(Math.floor((k % 1) * 6) * 10).padStart(2, '0')}`;
+        };
+        l();
+        const n = setInterval(l, 500);
+        return () => clearInterval(n);
+    }, [s]);
+    return <span ref={el} className="klokke" />;
 };
 
 export const Hud = ({
@@ -143,7 +129,7 @@ export const Hud = ({
         maks = maksLiv(sp),
         liv = Math.max(0, Math.ceil(sp.liv)),
         m = naaMaal(sp),
-        gjort = m?.n ? Math.min(m.n[1], sp.gjort[m.n[0]] ?? 0) : 0,
+        gjort = m ? Math.min(m.n[1], sp.gjort[m.n[0]] ?? 0) : 0,
         mat = antall(sp.sekk, 'suppe') + antall(sp.sekk, 'stek'),
         fyllt = sp.sekk.filter((p) => p).length,
         opp = sp.oppdrag,
@@ -163,10 +149,11 @@ export const Hud = ({
                 </div>
                 <div className="mynter">
                     <i />
-                    {sp.penger} kobber
+                    {sp.penger}
+                    <Klokke s={s} />
                 </div>
             </section>
-            {opp && !t.sjef && (
+            {opp && !t.sjef && !t.bygger && (
                 <section className="taake-maal oppdrag" key={opp.o.id}>
                     <small>Oppdrag · {opp.o.lonn} kobber</small>
                     <strong>{opp.o.tekst}</strong>
@@ -185,14 +172,11 @@ export const Hud = ({
                     )}
                 </section>
             )}
-            {m && !opp && !t.sjef && (
+            {m && !opp && !t.sjef && !t.bygger && (
                 <section className="taake-maal" key={m.id}>
-                    <small>
-                        Mål {MAAL.indexOf(m) + 1} av {MAAL.length}
-                    </small>
+                    <img src={ikon[m.ikon]} alt="" />
                     <strong>{m.tekst}</strong>
-                    <p>{m.hint}</p>
-                    {m.n && m.n[1] > 1 && (
+                    {m.n[1] > 1 && (
                         <div className="fremdrift">
                             <i style={{ width: `${(gjort / m.n[1]) * 100}%` }} />
                             <span>
@@ -221,7 +205,18 @@ export const Hud = ({
             ) : (
                 <Kompass s={s} />
             )}
+            <Viser s={s} ikon={ikon} />
             <nav className="taake-knapper">
+                {(sp.teig || sp.skjote) && !t.rom && (
+                    <Knapp
+                        titel="Bygg"
+                        tast={beroring ? undefined : 'B'}
+                        paa={() => s.trykk('bygg')}
+                        className={`${t.bygger ? 'paa' : ''} ${t.vink?.knapp === 'bygg' ? 'puls' : ''}`}
+                    >
+                        <Hammer />
+                    </Knapp>
+                )}
                 <Knapp
                     titel="Sekken"
                     tast={beroring ? undefined : 'I'}
@@ -243,15 +238,6 @@ export const Hud = ({
                         <MessageCircle />
                     </Knapp>
                 )}
-                <Knapp
-                    titel={t.demp ? 'Slå på lyden' : 'Slå av lyden'}
-                    paa={() => {
-                        demp(!t.demp);
-                        s.tavle.sett({ demp: !t.demp });
-                    }}
-                >
-                    {t.demp ? <VolumeX /> : <Volume2 />}
-                </Knapp>
                 <Knapp titel="Meny" paa={() => s.vindu('meny')}>
                     <Settings />
                 </Knapp>
@@ -320,53 +306,60 @@ export const Hud = ({
                 </div>
             )}
             {t.tips && !t.vindu && <div className="taake-tips">{t.tips}</div>}
-            {t.bygger && !t.vindu && (
-                <div className="taake-byggerad">
-                    <strong>{t.bygger === 'riv' ? 'Riv noe' : BYGG[t.bygger].navn}</strong>
-                    {t.bygger !== 'riv' && (
-                        <button type="button" onClick={() => s.trykk('vri')}>
-                            {!beroring && <kbd>R</kbd>}Vri
-                        </button>
+            {t.bygger && !t.vindu && <Byggerad s={s} ikon={ikon} beroring={beroring} />}
+            {!beroring && t.vink && t.vink.knapp !== 'bygg' && !t.bruk && (
+                <div className="taake-vink" key={t.vink.tekst}>
+                    {t.vink.knapp === 'slag' ? (
+                        <Mouse />
+                    ) : (
+                        <kbd>{t.vink.knapp === 'hopp' ? 'Mellomrom' : 'Shift'}</kbd>
                     )}
-                    <button type="button" onClick={() => s.samfunn.begynnBygg(null)}>
-                        {!beroring && <kbd>Esc</kbd>}Ferdig
-                    </button>
+                    {t.vink.tekst}
                 </div>
             )}
-            {t.bruk && !t.vindu && (
+            {t.bruk && !t.vindu && !t.bygger && (
                 <button type="button" className="taake-bruk" onClick={() => s.trykk('bruk')}>
                     {!beroring && <kbd>E</kbd>}
                     {t.bruk}
                 </button>
             )}
-            <div className="taake-belte">
-                {KRUKKER.map((k, i) => {
-                    const n = antall(sp.sekk, k);
-                    return (
+            {!t.bygger && (
+                <div className="taake-belte">
+                    {KRUKKER.map((k, i) => {
+                        const n = antall(sp.sekk, k);
+                        // Bare det du har, så skjermen er rolig i starten.
+                        return (
+                            !!n && (
+                                <button
+                                    key={k}
+                                    type="button"
+                                    title={`${TING[k].navn}. ${TING[k].om}`}
+                                    onClick={() => s.trykk(`kast${i + 1}`)}
+                                >
+                                    {!beroring && <kbd>{i + 1}</kbd>}
+                                    <img src={ikon[k]} alt={TING[k].navn} />
+                                    <b>{n}</b>
+                                </button>
+                            )
+                        );
+                    })}
+                    {mat > 0 && (
                         <button
-                            key={k}
                             type="button"
-                            className={n ? '' : 'tom'}
-                            title={`${TING[k].navn}. ${TING[k].om}`}
-                            onClick={() => s.trykk(`kast${i + 1}`)}
+                            className="mat"
+                            title="Spis"
+                            onClick={() => s.trykk('spis')}
                         >
-                            {!beroring && <kbd>{i + 1}</kbd>}
-                            <img src={ikon[k]} alt={TING[k].navn} />
-                            {n > 0 && <b>{n}</b>}
+                            {!beroring && <kbd>Q</kbd>}
+                            <img
+                                src={ikon[antall(sp.sekk, 'suppe') ? 'suppe' : 'stek']}
+                                alt="Mat"
+                            />
+                            <b>{mat}</b>
                         </button>
-                    );
-                })}
-                <button
-                    type="button"
-                    className={`mat ${mat ? '' : 'tom'}`}
-                    title="Spis"
-                    onClick={() => s.trykk('spis')}
-                >
-                    {!beroring && <kbd>Q</kbd>}
-                    <img src={ikon[antall(sp.sekk, 'suppe') ? 'suppe' : 'stek']} alt="Mat" />
-                    {mat > 0 && <b>{mat}</b>}
-                </button>
-            </div>
+                    )}
+                </div>
+            )}
             {t.slaatt && (
                 <div className="taake-slaatt">
                     <strong>Du falt</strong>
@@ -395,58 +388,5 @@ const Folge = ({ s, beroring }: { s: Spill; beroring: boolean }) => {
                 </button>
             )}
         </div>
-    );
-};
-
-/** Styrespak og knapper for mobil og nettbrett. */
-const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
-    const knott = useRef<HTMLElement>(null),
-        id = useRef(-1),
-        midt = useRef({ x: 0, y: 0 });
-    const flytt = (x: number, y: number) => {
-        const dx = x - midt.current.x,
-            dy = y - midt.current.y,
-            l = Math.hypot(dx, dy),
-            m = Math.min(1, 46 / (l || 1));
-        if (knott.current) knott.current.style.transform = `translate(${dx * m}px, ${dy * m}px)`;
-        const k = l < 8 ? 0 : 1 / Math.max(46, l);
-        s.styring.settSpak(dx * k, -dy * k);
-    };
-    const slutt = () => {
-        id.current = -1;
-        s.styring.settSpak(0, 0);
-        if (knott.current) knott.current.style.transform = '';
-    };
-    return (
-        <>
-            <div
-                className="taake-spak"
-                onPointerDown={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    midt.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-                    id.current = e.pointerId;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    flytt(e.clientX, e.clientY);
-                }}
-                onPointerMove={(e) => id.current === e.pointerId && flytt(e.clientX, e.clientY)}
-                onPointerUp={slutt}
-                onPointerCancel={slutt}
-            >
-                <i ref={knott} />
-            </div>
-            <button
-                type="button"
-                className="taake-slag"
-                aria-label="Slå"
-                onPointerDown={() => s.holdSlag(true)}
-                onPointerUp={() => s.holdSlag(false)}
-                onPointerCancel={() => s.holdSlag(false)}
-            >
-                <img src={ikon[`vaapen${s.sp.utstyr.vaapen}`]} alt="" />
-            </button>
-            <button type="button" className="taake-rull" onPointerDown={() => s.trykk('rull')}>
-                Rull
-            </button>
-        </>
     );
 };
