@@ -774,7 +774,7 @@ export const busk = (n = 0) => {
         { stor: 0.86, t: n ? 0 : 2 }
     );
     if (n === 1)
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 9; i++) {
             const a = i * 2.4,
                 d = 0.45 + tilf() * 0.35;
             b.kule(
@@ -787,7 +787,7 @@ export const busk = (n = 0) => {
                 0,
                 0,
                 1,
-                1
+                0
             );
         }
     b.ror(0.05, 0.07, 0.4, 4, BARK2, 0, 0.12, 0);
@@ -800,16 +800,16 @@ export const bregne = () => {
         c: number[] = [],
         t: number[] = [];
     fro(71);
-    for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * 6.283 + tilf() * 0.4,
-            l = 0.62 + tilf() * 0.3,
-            h = 0.42 + tilf() * 0.2,
+    for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * 6.283 + tilf() * 0.4,
+            l = 0.5 + tilf() * 0.26,
+            h = 0.34 + tilf() * 0.18,
             ca = Math.cos(a),
             sa = Math.sin(a),
-            ledd = 4,
+            ledd = 3,
             pt = (k: number, s: number): P3 => {
                 const q = k / ledd,
-                    b = 0.17 * Math.sin(Math.min(1, q * 1.25 + 0.12) * Math.PI) * s,
+                    b = 0.13 * Math.sin(Math.min(1, q * 1.25 + 0.12) * Math.PI) * s,
                     r = l * q,
                     y = h * Math.sin(q * 2.35) - 0.02;
                 return [ca * r - sa * b, y - Math.abs(b) * 0.35, sa * r + ca * b];
@@ -821,8 +821,8 @@ export const bregne = () => {
                 for (const j of [0, 1, 2, 0, 2, 3]) {
                     p.push(...q[j]);
                     n.push(ca * 0.35, 0.93, sa * 0.35);
-                    F.set('#2f6d38').lerp(
-                        F2.set('#9bcf5c'),
+                    F.set('#2a6136').lerp(
+                        F2.set('#7fb552'),
                         klem(lys + (j === 2 || j === 1 ? 0.25 : 0) + (s > 0 ? 0.1 : 0), 0, 1)
                     );
                     c.push(F.r, F.g, F.b);
@@ -1009,18 +1009,32 @@ export const blomst = () => {
         [0.17, 0.1, 0.34, 0.8],
         [-0.13, 0.15, 0.38, 0.85],
     ]) {
-        grein(b, [x * 0.5, 0, z * 0.5], [x, h, z], 0.014, 0.01, 3, '#5f9a44');
+        b.boks(0.018, h, 0.018, '#5f9a44', x * 0.75, h / 2, z * 0.75, z * 0.5, 0, -x * 0.5);
         for (let i = 0; i < 5; i++) {
             const a = (i / 5) * 6.283,
-                g = new T.CircleGeometry(0.062 * s, 5);
-            g.scale(1.25, 0.8, 1);
-            g.translate(0.07 * s, 0, 0);
+                g = new T.PlaneGeometry(1, 1),
+                q = g.attributes.position;
+            // Et kronblad er en firkant på skrå: smalt innerst og bredt ytterst.
+            q.setXYZ(0, 0.01, 0, 0);
+            q.setXYZ(1, 0.09 * s, 0.055 * s, 0);
+            q.setXYZ(2, 0.09 * s, -0.055 * s, 0);
+            q.setXYZ(3, 0.16 * s, 0, 0);
             g.rotateX(-Math.PI / 2);
             g.rotateZ(0.32);
             g.rotateY(a);
             b.legg(g, '!#ffffff', x, h, z);
         }
-        b.kule(0.034 * s, '#ffd75e', x, h + 0.014, z, 0, 0, 0, [1, 0.7, 1], 0);
+        b.legg(
+            new T.OctahedronGeometry(0.036 * s, 0),
+            '#ffd75e',
+            x,
+            h + 0.012,
+            z,
+            0,
+            0,
+            0,
+            [1, 0.6, 1]
+        );
     }
     return b.geo(0);
 };
@@ -1034,7 +1048,7 @@ export const sopp = () => {
     ] as [number, number, number, number, string][]) {
         b.ror(0.03, 0.045, h, 5, '#f4ead8', x, h / 2, z);
         b.legg(
-            new T.SphereGeometry(r, 9, 5, 0, 6.3, 0, 1.65),
+            new T.SphereGeometry(r, 8, 4, 0, 6.3, 0, 1.65),
             f,
             x,
             h - r * 0.25,
@@ -1044,18 +1058,17 @@ export const sopp = () => {
             0,
             [1, 0.82, 1]
         );
-        for (let i = 0; i < 5; i++)
-            b.kule(
-                r * 0.13,
+        for (let i = 0; i < 4; i++)
+            b.legg(
+                new T.OctahedronGeometry(r * 0.17, 0),
                 '#fff6e6',
-                x + Math.cos(i * 1.3) * r * 0.62,
-                h + r * 0.38,
-                z + Math.sin(i * 1.3) * r * 0.62,
+                x + Math.cos(i * 1.6) * r * 0.6,
+                h + r * 0.36,
+                z + Math.sin(i * 1.6) * r * 0.6,
                 0,
                 0,
                 0,
-                [1, 0.5, 1],
-                0
+                [1, 0.5, 1]
             );
     }
     return b.geo(0.2);

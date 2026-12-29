@@ -364,6 +364,10 @@ export class Natur {
             q.mellom ? new Mange(til, q.mellom(), q.maks[1], q.blad ? blad : fast, false) : null
         );
         this.los = MODELL.map((q, i) => new Mange(til, geo[i], 10, q.blad ? blad : fast));
+        MODELL.forEach((q, i) => {
+            this.naer[i].m.name = `${q.slag}${i}`;
+            if (this.mellom[i]) this.mellom[i]!.m.name = `${q.slag}${i} mellom`;
+        });
         this.bilderNaer = new Bilder(til, bs, 3000);
         this.bilderFjern = new Bilder(til, bs, hoy ? 26000 : 11000);
         const ut = this.gressRadius * GRUTE - 2,
@@ -388,6 +392,7 @@ export class Natur {
                     false
                 );
                 m.m.receiveShadow = true;
+                m.m.name = k;
                 return [k, m];
             })
         ) as Record<Smaa, Mange>;

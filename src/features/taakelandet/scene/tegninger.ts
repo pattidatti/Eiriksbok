@@ -247,3 +247,102 @@ export const stoyark = () => {
     stoyen.needsUpdate = true;
     return stoyen;
 };
+
+/**
+ * Fire store godværsskyer, malt av runde dotter. Rødt, grønt og blått er lyset fra venstre, ovenfra og fra høyre,
+ * så skyen kan lyses av sola der den står akkurat nå. Resten er hvor tett skyen er.
+ */
+let skyen: T.DataTexture | null = null;
+export const skyark = () => {
+    if (skyen) return skyen;
+    const B = 512,
+        H = 256,
+        ut = new Uint8Array(B * H * 4),
+        lag = (f: (g: CanvasRenderingContext2D) => void) => {
+            const g = lerret(B, H).getContext('2d', { willReadFrequently: true })!;
+            f(g);
+            return g.getImageData(0, 0, B, H).data;
+        },
+        dotter: [x: number, y: number, r: number][] = [],
+        r = lagTilfeldig(909);
+    for (let n = 0; n < 4; n++) {
+        const x0 = (n % 2) * 256 + 128,
+            y0 = Math.floor(n / 2) * 128 + 118,
+            bred = [104, 92, 108, 78][n],
+            hoy = [74, 92, 50, 62][n],
+            topper = [
+                [-0.35, 0.7],
+                [0.12, 1],
+                [0.52, 0.55],
+            ];
+        for (let i = 0; i < 95; i++) {
+            const u = r() * 2 - 1,
+                h =
+                    Math.max(
+                        ...topper.map(([c, t]) => t * Math.exp(-(((u - c) / 0.34) ** 2))),
+                        0.16
+                    ) *
+                    (1 - Math.abs(u) ** 5),
+                v = Math.pow(r(), 0.75) * h,
+                rad = (7 + 15 * r()) * (1 - v * 0.35) * (1 - Math.abs(u) * 0.45);
+            dotter.push([x0 + u * (bred - 14), y0 - 6 - rad * 0.6 - v * (hoy - 12), rad]);
+        }
+    }
+    // Bakerst først: de øverste dottene ligger bak de nederste.
+    dotter.sort((a, b) => a[1] - b[1]);
+    const mal = (dx: number, dy: number) =>
+            lag((g) => {
+                g.fillStyle = '#404040';
+                g.fillRect(0, 0, B, H);
+                for (const [x, y, rad] of dotter) {
+                    const q = g.createRadialGradient(
+                        x + dx * rad * 0.55,
+                        y + dy * rad * 0.55,
+                        rad * 0.1,
+                        x,
+                        y,
+                        rad * 1.04
+                    );
+                    q.addColorStop(0, 'rgba(255,255,255,1)');
+                    q.addColorStop(0.45, 'rgba(214,214,214,1)');
+                    q.addColorStop(0.85, 'rgba(120,120,120,1)');
+                    q.addColorStop(1, 'rgba(96,96,96,0)');
+                    g.fillStyle = q;
+                    g.beginPath();
+                    g.arc(x, y, rad * 1.04, 0, 7);
+                    g.fill();
+                }
+            }),
+        venstre = mal(-0.9, -0.35),
+        opp = mal(0, -1),
+        hoyre = mal(0.9, -0.35),
+        dekke = lag((g) => {
+            for (const [x, y, rad] of dotter) {
+                const q = g.createRadialGradient(x, y, rad * 0.55, x, y, rad * 1.12);
+                q.addColorStop(0, 'rgba(255,255,255,1)');
+                q.addColorStop(1, 'rgba(255,255,255,0)');
+                g.fillStyle = q;
+                g.beginPath();
+                g.arc(x, y, rad * 1.12, 0, 7);
+                g.fill();
+            }
+        });
+    for (let y = 0; y < H; y++)
+        for (let x = 0; x < B; x++) {
+            const i = (y * B + x) * 4,
+                o = ((H - 1 - y) * B + x) * 4,
+                // Undersiden er flat og løser seg opp.
+                bunn = klem((118 - (y % 128)) / 16, 0, 1);
+            ut[o] = venstre[i];
+            ut[o + 1] = opp[i];
+            ut[o + 2] = hoyre[i];
+            ut[o + 3] = dekke[i + 3] * bunn;
+        }
+    skyen = new T.DataTexture(ut, B, H, T.RGBAFormat);
+    skyen.colorSpace = T.NoColorSpace;
+    skyen.minFilter = T.LinearMipmapLinearFilter;
+    skyen.magFilter = T.LinearFilter;
+    skyen.generateMipmaps = true;
+    skyen.needsUpdate = true;
+    return skyen;
+};
