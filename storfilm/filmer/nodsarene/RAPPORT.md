@@ -57,3 +57,49 @@ Jeg fikk ikke åpnet artiklene på norgeshistorie.no (siden nektet), unntatt den
 Nyskrevet musikk i d-moll, 80 slag i minuttet: fele, cello, harpe og lutt. Kornveien har et lite motiv på harpe som brister med tråden og kommer tilbake i dur til slutt. Musikken ligger 19,3 dB og effektene 22,8 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet 5 dB i filmens egen `lyd.py`. Ett opptak, og stemmejobben målte 0,75 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen fant nesten alle ordene. «Fjære» ble hørt som «fjerde».
 
 Den første stemmejobben ble startet med en replikk på ett ord for mye. Den ble stoppet mens den sto i kø, så den brukte ikke noe opptak.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 549 ord, 248 sekunder, 83 % tale, 4 pauser på minst tre sekunder, 0 harde klipp, bevegelse 3,6 mens stemmen snakker (minst 1,5), noe tydelig skjer i 82 % av replikkene (minst 60 %), ingen svarte eller hvite bilder, og 0,5 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 124 bilder ga største avvik 10,6 (grensen er 18).
+
+Jeg har sett hele den ferdige videoen med ett bilde i sekundet, og de vanskeligste overgangene i prøvefilmen med tre. Filmen ble rendret én gang hos GitHub.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til rendring | 18.31 til 19.01 UTC |
+| Rendring hos GitHub, medregnet lyd og montering | 20 minutter |
+| Et bilde i 1080p i skyøkta | 0,6 til 0,7 sekunder |
+| Et bilde i 1080p hos GitHub | 1,1 til 1,7 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Jenta som skal til å bite i barken: «Mat av trær». Det andre forslaget var et barkebrød med «Uten korn». Ansiktet vekker flere spørsmål og er lettere å se i liten størrelse.
+
+## Fornøyd med
+
+- Teppet som ligger slik landet ligger, så turen fra skogen til kornlagrene også er et kart.
+- Tråden som ryker, og kornaksene i borden som rakner utover.
+- Bestemor som blir til en opptegning på duken, og korsene som sys etterpå.
+
+## Ikke bra nok
+
+- **Mange kameraflyttinger:** rundt 20 på fire minutter, altså fem i minuttet. Målet er tre. Teppet er langt, og historien skifter sted ofte.
+- Første halvdel av «Så de lager barkebrød» (1:57 til 2:01) står nesten stille før barken kommer i vannet.
+- Porten fant fem replikker til med lite bevegelse: 0:50, 2:34, 3:00, 3:08 og 3:45.
+- Mellom teppet og de runde broderiene ser vi bare bordet i rundt ett sekund.
+- Fiskeren tones fram mens krigsskipet ennå er i bildet, og han er halvt skjult ved kanten.
+- Noen steder går figurer over i hverandre som gjennomsiktige bilder (2:42 og 3:15).
+- Ansiktene er tegnet i samme vinkel, og de fleste mennene har samme kroppsform.
+- Portrettet av kongen er enkelt, og ligner lite på et ekte maleri.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Fjære» og «1809».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om broderi i `stiler/STILER.md`.
