@@ -3,16 +3,34 @@
 import * as T from 'three';
 import { jevn, klem, lagTilfeldig, type Tilfeldig } from '../regler/tall';
 
-/** Bladarket er delt i fire: løv, bjørkeløv, granbar og tåkeløv. Hjørnet nederst til høyre er helhvitt, til stammer. */
-const ARK = 512,
-    CELLE = ARK / 2;
-export type Celle = 0 | 1 | 2 | 3;
+/**
+ * Bladarket er delt i seksten: løv, bjørkeløv, granbar, tåkeløv, grangrein, furubar, bark, never,
+ * bregneblad, skjegglav, tåkevifte og mose. Hjørnet nederst til høyre er helhvitt, til det som bare har farge.
+ */
+const ARK = 1024,
+    KOL = 4,
+    CELLE = ARK / KOL;
+export type Celle = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export const CE = {
+    lov: 0,
+    bjork: 1,
+    bar: 2,
+    taake: 3,
+    grangrein: 4,
+    furu: 5,
+    bark: 6,
+    never: 7,
+    bregne: 8,
+    lav: 9,
+    vifte: 10,
+    mose: 11,
+} as const;
 /** Fra punkt i cella (0-1, y opp) til punkt i arket. */
 export const iArket = (c: Celle, u: number, v: number): [number, number] => [
-    ((c % 2) + 0.012 + u * 0.976) / 2,
-    1 - (Math.floor(c / 2) + 0.012 + (1 - v) * 0.976) / 2,
+    ((c % KOL) + 0.012 + u * 0.976) / KOL,
+    1 - (Math.floor(c / KOL) + 0.012 + (1 - v) * 0.976) / KOL,
 ];
-export const HVITT: [number, number] = [0.992, 0.008];
+export const HVITT: [number, number] = [0.996, 0.004];
 
 const graa = (l: number, a = 1) => {
     const v = Math.round(klem(l, 0, 1) * 255);
@@ -126,6 +144,230 @@ const bar = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
         }
     }
 };
+/** Én grein av ei gran, sett ovenfra: rota til venstre, spissen til høyre, med kvister som peker framover. */
+const grangrein = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    g.lineCap = 'round';
+    const m = CELLE / 2,
+        kvist = (x: number, y: number, a: number, l: number, lys: number) => {
+            const n = Math.max(3, Math.round(l / 5));
+            for (let i = 0; i <= n; i++) {
+                const t = i / n,
+                    px = x + Math.cos(a) * l * t,
+                    py = y + Math.sin(a) * l * t,
+                    nl = 15 * (1 - t * 0.45);
+                g.strokeStyle = graa(lys + t * 0.2 + r() * 0.08);
+                g.lineWidth = 3.1;
+                for (const s of [-1, 1]) {
+                    g.beginPath();
+                    g.moveTo(px, py);
+                    g.lineTo(px + Math.cos(a + s * 0.62) * nl, py + Math.sin(a + s * 0.62) * nl);
+                    g.stroke();
+                }
+            }
+        };
+    // Mørkt inn mot stammen, så greina har tykkelse.
+    g.fillStyle = graa(0.42);
+    g.beginPath();
+    g.moveTo(0, m - 16);
+    g.quadraticCurveTo(m, m - 34, CELLE * 0.9, m);
+    g.quadraticCurveTo(m, m + 34, 0, m + 16);
+    g.fill();
+    for (let lag = 0; lag < 2; lag++)
+        for (let i = 0; i < 12; i++) {
+            const t = (i + r() * 0.6) / 12,
+                x = 4 + t * CELLE * 0.86,
+                bred = Math.sin(Math.min(1, t * 1.5 + 0.22) * Math.PI * 0.62) * (1 - t * 0.72);
+            for (const s of [-1, 1])
+                kvist(
+                    x,
+                    m,
+                    s * (0.95 - t * 0.35 + (r() - 0.5) * 0.24),
+                    (m * 1.02 * bred + 12) * (lag ? 0.72 : 1),
+                    0.46 + lag * 0.16 + t * 0.1
+                );
+        }
+    kvist(CELLE * 0.7, m, 0, CELLE * 0.24, 0.8);
+};
+/** Dusker av furunåler som stråler ut fra kvistene. */
+const furubar = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    const m = CELLE / 2,
+        dusker: [number, number, number][] = [];
+    g.fillStyle = graa(0.42);
+    for (let i = 0; i < 7; i++) {
+        const a = i * 0.9;
+        g.beginPath();
+        g.arc(m + Math.cos(a) * m * 0.34, m + Math.sin(a) * m * 0.3, m * 0.32, 0, 7);
+        g.fill();
+    }
+    for (let i = 0; i < 46; i++) {
+        const a = r() * 6.283,
+            d = Math.pow(r(), 0.6) * (m - 40);
+        dusker.push([m + Math.cos(a) * d, m + Math.sin(a) * d, r()]);
+    }
+    dusker.sort((p, q) => q[1] - p[1] + (p[2] - q[2]) * 60);
+    g.lineCap = 'round';
+    dusker.forEach(([x, y, v], i) => {
+        const lys = 0.48 + (i / dusker.length) * 0.38;
+        for (let k = 0; k < 17; k++) {
+            const a = -Math.PI / 2 + (k / 16 - 0.5) * 4.6 + (v - 0.5) * 1.4,
+                l = 24 + v * 14 + r() * 6;
+            g.strokeStyle = graa(lys + (k % 3) * 0.05);
+            g.lineWidth = 2.7;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+            g.stroke();
+        }
+    });
+};
+/** Bark med dype furer på langs. Går i ring nedover, og speiles bortover. */
+const bark = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    g.fillStyle = graa(0.7);
+    g.fillRect(-2, -2, CELLE + 4, CELLE + 4);
+    // Tegnes tre ganger, så det som går ut nede, kommer inn oppe.
+    const strek = (x: number, y: number, l: number, b: number, lys: number, a: number) => {
+        const v = r() * 6;
+        for (const o of [-CELLE, 0, CELLE]) {
+            g.fillStyle = graa(lys, a);
+            g.beginPath();
+            g.moveTo(x, y + o);
+            g.bezierCurveTo(
+                x + b + Math.sin(v) * 7,
+                y + o + l * 0.3,
+                x + b * 0.7,
+                y + o + l * 0.7,
+                x + Math.sin(v + 2) * 9,
+                y + o + l
+            );
+            g.bezierCurveTo(
+                x - b * 0.8,
+                y + o + l * 0.7,
+                x - b + Math.sin(v) * 7,
+                y + o + l * 0.3,
+                x,
+                y + o
+            );
+            g.fill();
+        }
+    };
+    for (let i = 0; i < 46; i++)
+        strek(r() * CELLE, r() * CELLE, 60 + r() * 90, 7 + r() * 9, 0.78 + r() * 0.2, 0.75);
+    for (let i = 0; i < 58; i++)
+        strek(r() * CELLE, r() * CELLE, 50 + r() * 120, 2 + r() * 4.5, 0.26 + r() * 0.16, 0.8);
+    for (let i = 0; i < 40; i++)
+        strek(r() * CELLE, r() * CELLE, 14 + r() * 26, 2 + r() * 3, 0.95, 0.5);
+};
+/** Never på bjørka: lys, med mørke arr på tvers. */
+const never = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    g.fillStyle = graa(0.93);
+    g.fillRect(-2, -2, CELLE + 4, CELLE + 4);
+    for (let i = 0; i < 34; i++) {
+        const x = r() * CELLE,
+            y = r() * CELLE,
+            l = 14 + r() * 50,
+            stor = i < 7;
+        for (const o of [-CELLE, 0, CELLE]) {
+            g.fillStyle = graa(stor ? 0.17 : 0.45 + r() * 0.2, stor ? 0.95 : 0.7);
+            g.beginPath();
+            g.ellipse(x, y + o, stor ? l * 0.9 : l * 0.5, stor ? 6 + (l % 7) : 1.8, 0, 0, 7);
+            g.fill();
+            if (!stor) continue;
+            g.beginPath();
+            g.moveTo(x - l * 0.7, y + o);
+            g.quadraticCurveTo(x, y + o - 26, x + l * 0.7, y + o);
+            g.fill();
+        }
+    }
+    for (let i = 0; i < 26; i++) {
+        g.fillStyle = graa(1, 0.6);
+        g.fillRect(r() * CELLE, r() * CELLE, 12 + r() * 40, 2.4);
+    }
+};
+/** Ett bregneblad: rota nederst, spissen øverst. */
+const bregneblad = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    const m = CELLE / 2,
+        n = 17;
+    g.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+        const t = i / (n - 1),
+            y = CELLE * (0.93 - t * 0.88),
+            l = m * 0.94 * Math.pow(Math.sin(Math.min(1, t * 0.78 + 0.26) * Math.PI), 0.85) + 5;
+        for (const s of [-1, 1]) {
+            const a = s * (0.32 + t * 0.35);
+            // Hvert finneblad er en rad med små avrundede fliker.
+            for (let k = 0; k < 7; k++) {
+                const q = (k + 0.5) / 7,
+                    px = m + s * Math.cos(a) * l * q,
+                    py = y - Math.abs(Math.sin(a)) * l * q * 0.7 + 3;
+                g.fillStyle = graa(0.5 + t * 0.2 + q * 0.22 + r() * 0.06);
+                g.beginPath();
+                g.ellipse(px, py, (l / 7) * 0.86, 10.5 * (1 - q * 0.62) * (1 - t * 0.45), -a, 0, 7);
+                g.fill();
+            }
+        }
+    }
+    g.strokeStyle = graa(0.86);
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(m, CELLE);
+    g.lineTo(m, CELLE * 0.06);
+    g.stroke();
+};
+/** Skjegglav og hengemose: lange tråder som henger fra toppen. */
+const skjegg = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    g.lineCap = 'round';
+    for (let i = 0; i < 74; i++) {
+        const x = CELLE * (0.06 + 0.88 * r()),
+            midt = 1 - Math.abs(x / CELLE - 0.5) * 1.5,
+            l = CELLE * (0.22 + 0.74 * r() * midt);
+        g.strokeStyle = graa(0.5 + r() * 0.42);
+        g.lineWidth = 3 + r() * 4;
+        g.beginPath();
+        // Trådene starter i ulik høyde, ellers ser det ut som et forheng.
+        g.moveTo(x, r() * r() * CELLE * (0.05 + 0.5 * Math.abs(x / CELLE - 0.5)));
+        g.quadraticCurveTo(x + (r() - 0.5) * 30, l * 0.5, x + (r() - 0.5) * 22, l);
+        g.stroke();
+    }
+};
+/** Tåkevifte: brede fliker som åpner seg som en hånd. Ingenting annet i landet ser slik ut. */
+const vifte = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    const m = CELLE / 2;
+    for (let lag = 0; lag < 3; lag++)
+        for (let i = 0; i < 9; i++) {
+            const a = -Math.PI / 2 + (i / 8 - 0.5) * (4.4 - lag * 0.5) + (r() - 0.5) * 0.2,
+                l = (m - 8) * (1 - lag * 0.24) * (0.86 + r() * 0.14),
+                b = 25 - lag * 4;
+            g.save();
+            g.translate(m, m + 12);
+            g.rotate(a);
+            g.fillStyle = graa(0.5 + lag * 0.16 + (i % 2) * 0.07);
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.bezierCurveTo(l * 0.4, -b, l * 0.75, -b, l, 0);
+            g.bezierCurveTo(l * 0.75, b, l * 0.4, b, 0, 0);
+            g.fill();
+            g.strokeStyle = graa(0.96, 0.75);
+            g.lineWidth = 2.6;
+            g.beginPath();
+            g.moveTo(8, 0);
+            g.lineTo(l * 0.9, 0);
+            g.stroke();
+            g.restore();
+        }
+};
+/** Mose og små blader i en flat pute, til tuer, blokker og stokker. */
+const mose = (g: CanvasRenderingContext2D, r: Tilfeldig) => {
+    const m = CELLE / 2;
+    for (let i = 0; i < 520; i++) {
+        const a = r() * 6.283,
+            d = Math.pow(r(), 0.5) * (m - 14),
+            lys = 0.5 + r() * 0.42;
+        g.fillStyle = graa(lys);
+        g.beginPath();
+        g.arc(m + Math.cos(a) * d, m + Math.sin(a) * d, 4 + r() * 7, 0, 7);
+        g.fill();
+    }
+};
 const lerret = (b: number, h: number) => {
     const c = document.createElement('canvas');
     c.width = b;
@@ -140,9 +382,9 @@ export const bladark = () => {
     const celle = (n: Celle, f: (r: Tilfeldig) => void) => {
         g.save();
         g.beginPath();
-        g.rect((n % 2) * CELLE, Math.floor(n / 2) * CELLE, CELLE, CELLE);
+        g.rect((n % KOL) * CELLE, Math.floor(n / KOL) * CELLE, CELLE, CELLE);
         g.clip();
-        g.translate((n % 2) * CELLE, Math.floor(n / 2) * CELLE);
+        g.translate((n % KOL) * CELLE, Math.floor(n / KOL) * CELLE);
         f(lagTilfeldig(700 + n));
         g.restore();
     };
@@ -150,6 +392,14 @@ export const bladark = () => {
     celle(1, (r) => klynge(g, r, 170, 26, 17, 0.45));
     celle(2, (r) => bar(g, r));
     celle(3, (r) => klynge(g, r, 120, 46, 15, 0.4));
+    celle(4, (r) => grangrein(g, r));
+    celle(5, (r) => furubar(g, r));
+    celle(6, (r) => bark(g, r));
+    celle(7, (r) => never(g, r));
+    celle(8, (r) => bregneblad(g, r));
+    celle(9, (r) => skjegg(g, r));
+    celle(10, (r) => vifte(g, r));
+    celle(11, (r) => mose(g, r));
     g.fillStyle = '#fff';
     g.fillRect(ARK - 14, ARK - 14, 14, 14);
     const d = g.getImageData(0, 0, ARK, ARK).data,

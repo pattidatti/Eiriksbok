@@ -39,7 +39,7 @@ import {
 } from './regler/kart';
 import { Hoyder } from './regler/flater';
 import { ARTER, type Kryp, type Treff } from './regler/kryp';
-import { HENT, type Ting } from './regler/natur';
+import { HENT, hentingAv, type Ting } from './regler/natur';
 import {
     fornyMaal,
     gjor,
@@ -115,7 +115,7 @@ import { Terreng } from './scene/land';
 import { sekk as sekkmodell } from './scene/benker';
 import { Flokk } from './scene/monstre';
 import { Sil, settSyn, syn } from './scene/syn';
-import { Natur, erTre } from './scene/natur';
+import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { Tavle, type Vindu } from './stand';
 import { vinket } from './maalene';
@@ -261,6 +261,10 @@ export class Spill {
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.natur.byGress = (x, z) => this.by.gress(x, z);
+        // Blokker, veltede stammer og kjemper kan du klatre i og stå på.
+        this.natur.settFormer = (n, f) => this.hoyder.sett(n, f);
+        this.natur.knak = (t) =>
+            lyd('knak', klem(1.1 - Math.hypot(t.x - this.jeg.x, t.z - this.jeg.z) / 60, 0, 1));
         this.folk = new Folk(this.scene);
         this.flokk = new Flokk(this.scene, !hoy);
         this.effekter = new Effekter(this.scene, (x, z) => this.gulv(x, z));
@@ -366,8 +370,7 @@ export class Spill {
         const bunn = y ?? bakke(p.x, p.z);
         skyvUt(this.vegger, p, r, y);
         this.hoyder.skyvUt(p, r, bunn);
-        // Høyt oppe går du klar av trærne.
-        if (y === undefined || y < bakke(p.x, p.z) + 3.4) this.natur.kolliderer(p.x, p.z, r, p);
+        this.natur.kolliderer(p.x, p.z, r, p, y);
     };
     /** Støv fra føttene, i fargen til det du går på. */
     stov(x: number, y: number, z: number, n: number) {
@@ -944,7 +947,7 @@ export class Spill {
     }
     private tingliv = new Map<string, number>();
     private hakk(t: Ting) {
-        const h = HENT[t.slag]!,
+        const h = hentingAv(t),
             j = this.jeg,
             u = this.sp.utstyr;
         if (h.redskap !== 'hand' && plassTil(this.sp.sekk, h.ut[0][0]) === 0) {
@@ -974,11 +977,12 @@ export class Spill {
                               : 1.5
                           : 1),
             liv =
-                erTre(t.slag) && t.s < 0.95 && kan(this.sp, 'letthogg')
+                erTre(t.slag) && (t.slag === 'ung' || t.s < 0.9) && kan(this.sp, 'letthogg')
                     ? 0
                     : (this.tingliv.get(t.id) ?? h.liv) - kraft,
             y = t.y + 1;
-        this.natur.ryst(t);
+        // Hakket i stammen blir større for hvert hugg, så du ser hvor langt du er kommet.
+        this.natur.ryst(t, erTre(t.slag) ? klem(1 - liv / h.liv, 0, 1) : 0, j.vilR);
         if (h.redskap === 'oks') {
             lyd('hugg');
             this.effekter.sprut(
@@ -989,14 +993,23 @@ export class Spill {
                 ['#f0d2a0', '#8a5d38'],
                 { fart: 4, opp: 4 }
             );
-            this.effekter.sprut(t.x, t.y + 4, t.z, 4, t.slag === 'gran' ? '#2f7a56' : '#9fce5a', {
-                fart: 1.6,
-                opp: 0.5,
-                s: 0.2,
-                g: 3,
-                liv: 1.4,
-                spred: 2.4,
-            });
+            // Løv og kvister drysser ned fra krona, også når den er langt over deg.
+            const topp = this.natur.hoydeAv(t);
+            this.effekter.sprut(
+                t.x,
+                t.y + Math.min(topp * 0.6, 5.5),
+                t.z,
+                topp > 8 ? 9 : 4,
+                LOVFARGE[t.slag] ?? LOVFARGE.lauv!,
+                {
+                    fart: 1.4,
+                    opp: 0.2,
+                    s: 0.19,
+                    g: 1.7,
+                    liv: 2.3,
+                    spred: Math.min(3.4, topp * 0.24),
+                }
+            );
         } else if (h.redskap === 'hakke') {
             lyd(t.slag === 'leire' ? 'fall' : 'stein', t.slag === 'leire' ? 0.35 : 1);
             this.effekter.sprut(
@@ -1054,52 +1067,74 @@ export class Spill {
     }
     /** Treet traff bakken. */
     private falt = (t: Ting, vei: number) => {
-        const h = HENT[t.slag]!,
-            l = 3.4 * t.s,
-            d = Math.hypot(t.x - this.jeg.x, t.z - this.jeg.z),
-            v = klem(1.2 - d / 30, 0, 1);
-        lyd('tre', v);
-        this.kamera.stot(0.22 * v);
-        for (let i = 1; i < 5; i++) {
-            const x = t.x + Math.sin(vei) * l * (i / 4) * 1.6,
-                z = t.z + Math.cos(vei) * l * (i / 4) * 1.6;
-            this.effekter.sprut(
-                x,
-                this.gulv(x, z) + 0.5,
-                z,
-                9,
-                t.slag === 'gran' ? ['#2f7a56', '#3f9a68'] : ['#9fce5a', '#7fae48'],
-                { fart: 3.5, opp: 4, s: 0.24, spred: 1 }
-            );
+        const h = hentingAv(t),
+            l = this.natur.hoydeAv(t),
+            [sx, cz] = [Math.sin(vei), Math.cos(vei)],
+            // Et langt tre lander også der du ikke står.
+            d = Math.max(0, Math.hypot(t.x - this.jeg.x, t.z - this.jeg.z) - l * 0.5),
+            v = klem(1.2 - d / 34, 0, 1),
+            tyngde = klem(l / 20, 0.25, 1.3);
+        lyd('tre', v * klem(0.55 + tyngde * 0.5, 0, 1));
+        if (l > 11) lyd('dunk', v * 0.8);
+        this.kamera.stot(0.3 * tyngde * v);
+        // Støvet står opp langs hele stammen, og løvet virvler der krona slo ned.
+        const biter = Math.round(klem(l / 2, 3, 11));
+        for (let i = 1; i <= biter; i++) {
+            const u = i / biter,
+                x = t.x + sx * l * u,
+                z = t.z + cz * l * u,
+                y = this.gulv(x, z);
+            this.effekter.sprut(x, y + 0.2, z, 4, ['#d9cba6', '#b9b089'], {
+                fart: 3.4,
+                opp: 1.8,
+                s: 0.42,
+                g: 0.7,
+                liv: 1.1,
+                spred: 0.9,
+            });
+            if (u > 0.4)
+                this.effekter.sprut(x, y + 0.7, z, 8, LOVFARGE[t.slag] ?? LOVFARGE.lauv!, {
+                    fart: 4.2,
+                    opp: 5,
+                    s: 0.24,
+                    g: 4,
+                    liv: 1.7,
+                    spred: 1.3,
+                });
         }
-        const x = t.x + Math.sin(vei) * l * 0.8,
-            z = t.z + Math.cos(vei) * l * 0.8,
-            niv = niva(this.sp, h.ferdighet);
+        const niv = niva(this.sp, h.ferdighet);
         const g = kan(this.sp, 'dobbelved') && (this.sp.gjort.hogd ?? 0) % 4 === 0 ? 2 : 1;
         for (const [q, n] of h.ut)
-            for (let i = 0; i < n * g + this.bonus(niv); i++)
+            for (let i = 0, alle = n * g + this.bonus(niv); i < alle; i++) {
+                // Veden ligger spredt langs stammen, men aldri så langt unna at du må lete.
+                const u = Math.min(l * 0.45, 1.6 + ((i + 0.5) / alle) * 5),
+                    x = t.x + sx * u,
+                    z = t.z + cz * u;
                 this.slippTing(q, 1, x, this.gulv(x, z) + 0.5, z);
+            }
         // Treet river med seg dem det treffer. De kan rive med seg enda flere.
-        if (kan(this.sp, 'trefall') && this.naa - this.felletid < 4)
-            for (const o of [...this.natur.naert(t.x, t.z, 9)]) {
-                if (o === t || !erTre(o.slag)) continue;
+        let med = 0;
+        if (kan(this.sp, 'trefall') && this.naa - this.felletid < 5)
+            for (const o of [...this.natur.naert(t.x, t.z, Math.min(l, 18))]) {
+                if (o === t || !erTre(o.slag) || med > 1) continue;
                 const dx = o.x - t.x,
                     dz = o.z - t.z,
                     langs = dx * Math.sin(vei) + dz * Math.cos(vei),
                     bort = Math.abs(dx * Math.cos(vei) - dz * Math.sin(vei));
-                if (langs < 0.6 || langs > l * 2.1 || bort > 1.5) continue;
+                if (langs < 0.6 || langs > l * 0.9 || bort > 1.5) continue;
+                med++;
                 this.natur.fell(o, vei + (this.rgn() - 0.5) * 0.5, this.naa + 240);
                 lyd('knak', v);
                 gjor(this.sp, 'hogd');
-                this.gaXp('hogge', HENT[o.slag]!.xp * 0.6);
+                this.gaXp('hogge', hentingAv(o).xp * 0.6);
             }
         /* et tre som faller, slår også monstre */
         const hendt: Treff[] = [];
         for (const k of this.fiender.liste) {
             const a = (k.x - t.x) * Math.sin(vei) + (k.z - t.z) * Math.cos(vei),
                 b = Math.abs((k.x - t.x) * Math.cos(vei) - (k.z - t.z) * Math.sin(vei));
-            if (k.t === 'dod' || a < 0 || a > 6.5 * t.s || b > 1.3) continue;
-            const s = this.fiender.slaa(k, 32, t.x, t.z, 2, hendt);
+            if (k.t === 'dod' || a < 0 || a > l * 0.92 || b > 1.4) continue;
+            const s = this.fiender.slaa(k, t.slag === 'ung' ? 14 : 34, t.x, t.z, 2, hendt);
             this.tall.vis(String(s), k.x, this.gulv(k.x, k.z) + 1.8, k.z, 'stort', 1.4);
         }
         this.fiender.hendt(hendt);
@@ -1794,6 +1829,7 @@ export class Spill {
         this.miljo(dt);
         this.vaer.steg(dt);
         this.himmel.oppdater(dt, PLASS.set(j.x, j.y, j.z));
+        if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
         this.kamera.oppdater(
             dt0,
             this.styring,
