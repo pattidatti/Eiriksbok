@@ -15,7 +15,8 @@ const FARGE = ['#3f7fa8', '#c8503a', '#5f9a63', '#8a63b8', '#ffcf5a'];
 export const modellnavn = (t: Byggting) => (t === 'hytte' ? 'lite' : t === 'hus' ? 'hoyt' : t);
 /** Åkeren er moden etter så mange dager. */
 export const MODEN = 0.4;
-type Synlig = { t: Teig; g: T.Group; nokkel: string };
+/** `inne` er møblene i husene til dem som bor fast der. De synes ikke utenfra. */
+type Synlig = { t: Teig; g: T.Group; inne: T.Group | null; nokkel: string };
 
 export class Teiger {
     readonly vegger: Vegg[] = [];
@@ -53,6 +54,7 @@ export class Teiger {
         const naer = alle.filter((t) => Math.hypot(t.x - x, t.z - z) < 520);
         for (const s of this.synlige.filter((q) => !naer.includes(q.t))) {
             fjern(s.g);
+            fjern(s.inne);
             nytt = true;
         }
         this.synlige = this.synlige.filter((q) => naer.includes(q.t));
@@ -60,15 +62,23 @@ export class Teiger {
             const k = t.bygg.map((b) => `${b.t}${b.x},${b.z},${b.r},${b.y}`).join(';');
             const s = this.synlige.find((q) => q.t === t);
             if (s?.nokkel === k) continue;
-            if (s) fjern(s.g);
-            const g = this.bygg(t);
-            this.til.add(g);
-            if (s) Object.assign(s, { g, nokkel: k });
-            else this.synlige.push({ t, g, nokkel: k });
+            if (s) {
+                fjern(s.g);
+                fjern(s.inne);
+            }
+            const ny = { ...this.bygg(t), nokkel: k };
+            this.til.add(ny.g);
+            if (ny.inne) this.til.add(ny.inne);
+            if (s) Object.assign(s, ny);
+            else this.synlige.push({ t, ...ny });
             nytt = true;
         }
         // Møbler og benker er for små til å synes langt unna.
-        for (const { t, g } of this.synlige) g.visible = Math.hypot(t.x - x, t.z - z) < 130;
+        for (const { t, g, inne } of this.synlige) {
+            const d = Math.hypot(t.x - x, t.z - z);
+            g.visible = d < 130;
+            if (inne) inne.visible = d < 20;
+        }
         if (nytt) this.regnUt();
         return nytt;
     }
@@ -83,8 +93,9 @@ export class Teiger {
             [-1, 1, 4.71],
         ])
             l.push({ m: 'stolpe', x: t.x + a * h, z: t.z + b * h, r, c });
+        const inne: Plassering[] = [];
         for (const b of t.bygg)
-            l.push({
+            ('fast' in t && b.y !== undefined ? inne : l).push({
                 m: modellnavn(b.t),
                 x: b.x,
                 z: b.z,
@@ -92,7 +103,7 @@ export class Teiger {
                 r: b.r,
                 c,
             });
-        return settUt(l, this.mat);
+        return { g: settUt(l, this.mat), inne: inne.length ? settUt(inne, this.mat) : null };
     }
     /** Det du støter borti på en teig: møbler, benker og gjerder. */
     former(t: Teig): Vegg[] {
@@ -214,7 +225,10 @@ export class Teiger {
         (this.ring.material as T.LineBasicMaterial).color.set(ok ? '#d8ffb0' : '#ff8a7a');
     }
     dispose() {
-        for (const s of this.synlige) fjern(s.g);
+        for (const s of this.synlige) {
+            fjern(s.g);
+            fjern(s.inne);
+        }
         this.mat.dispose();
         this.planter.m.geometry.dispose();
         (this.spokelse.material as T.Material).dispose();

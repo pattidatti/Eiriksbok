@@ -21,7 +21,7 @@ import {
 } from '../regler/klosser';
 import { rutetall } from '../regler/tall';
 import type { Teig } from '../regler/teig';
-import { GLO, Mange, fro, kvalitet, ny, rent, stoff, tilf, type Bygg } from './bygg';
+import { GLO, Mange, fro, kvalitet, ny, rent, stoff, tilf, type Bygg, type Plass } from './bygg';
 
 const TRE = '#7a4f2f',
     TRE2 = '#93653d',
@@ -301,17 +301,125 @@ const ENKEL: Record<Del, () => Bygg> = {
     hjorne: () => ny().boks(0.7, 3, 0.7, STEIN3, 0, 1.5, 0),
     grunnmur: () => ny().boks(3.04, 1, 0.44, STEIN2, 0, -0.5, 0),
 };
+/** En flis eller planke som bare er malt på: én flate, rett utenpå det som er under. */
+const malt = (b: Bygg, w: number, h: number, f: string, ...r: Plass) =>
+    b.legg(new T.PlaneGeometry(w, h), f, ...r);
+/** En stein malt på en mur, med skyggen den ville kastet. Fargene er litt tydeligere enn på ekte steiner. */
+const TYDELIG: Record<string, string> = {
+    [STEIN]: '#a59c94',
+    [STEIN2]: '#968c90',
+    [STEIN3]: '#cdc3b6',
+};
+type Malt = [w: number, h: number, x: number, y: number, z: number];
+const maltStein = (b: Bygg, w: number, h: number, f: string, x: number, y: number, z: number) => {
+    malt(b, w, h, TYDELIG[f], x, y, z * 1.03, 0, z < 0 ? Math.PI : 0);
+    return [w, h, x, y, z] as Malt;
+};
+/** Skyggene kommer til slutt, så steinene får samme plass og farge som de ekte når du kommer nær. */
+const maltSkygge = (b: Bygg, l: Malt[]) => {
+    for (const [w, h, x, y, z] of l)
+        malt(b, w + 0.02, h + 0.02, '#7d7478', x + 0.015, y - 0.035, z, 0, z < 0 ? Math.PI : 0);
+    return b;
+};
+/** De samme steinene som `steiner` legger, men malt på. Tilfeldighetene trekkes i samme rekkefølge. */
+const malteSteiner = (b: Bygg, fri: (x: number) => boolean, n: number) => {
+    const l: Malt[] = [];
+    for (const s of [-1, 1])
+        for (let i = 0; i < n; i++) {
+            const x = -1.3 + tilf() * 2.6,
+                y = 0.25 + tilf() * 2.5;
+            if (fri(x))
+                l.push(
+                    maltStein(b, 0.36 + tilf() * 0.35, 0.22 + tilf() * 0.16, sten(), x, y, s * 0.25)
+                );
+        }
+    return maltSkygge(b, l);
+};
+const STEINER = () => (kvalitet.hoy ? 9 : 4);
+/**
+ * Klossene noen steg unna. Steiner og planker er malt på i stedet for å stikke ut, og det ser du
+ * ikke forskjell på herfra. En borg har mange hundre klosser, så det sparer mye.
+ */
+const MELLOM: Partial<Record<Del, () => Bygg>> = {
+    gulv: () => {
+        const b = ny();
+        for (let i = 0; i < 6; i++)
+            malt(b, 3, 0.47, planke(), 0, -0.004, -1.25 + i * 0.5, -Math.PI / 2);
+        return b.boks(3, 0.16, 3, '#9b6d40', 0, -0.1, 0);
+    },
+    steingulv: () => {
+        const b = ny().boks(3, 0.22, 3, STEIN2, 0, -0.13, 0);
+        for (let i = 0; i < 3; i++)
+            for (let j = 0; j < 3; j++) {
+                const f = sten();
+                tilf();
+                malt(b, 0.94, 0.94, f, -1 + i, -0.004, -1 + j, -Math.PI / 2);
+            }
+        return b;
+    },
+    steinvegg: () =>
+        malteSteiner(ny().boks(3, 3, 0.48, STEIN, 0, 1.5, 0), () => true, STEINER()).boks(
+            3,
+            0.16,
+            0.56,
+            STEIN3,
+            0,
+            2.92,
+            0
+        ),
+    steinvindu: () => {
+        const b = ny()
+            .boks(1.32, 3, 0.48, STEIN, -0.84, 1.5, 0)
+            .boks(1.32, 3, 0.48, STEIN, 0.84, 1.5, 0)
+            .boks(0.4, 1, 0.6, STEIN3, 0, 0.5, 0)
+            .boks(0.4, 0.76, 0.6, STEIN3, 0, 2.62, 0)
+            .boks(3, 0.16, 0.56, STEIN3, 0, 2.92, 0);
+        // Den fine har to deler til før steinene kommer.
+        tilf();
+        tilf();
+        return malteSteiner(b, (x) => Math.abs(x) > 0.5, 7);
+    },
+    hjorne: () => {
+        const b = ny();
+        for (let i = 0; i < 5; i++) {
+            const f = sten();
+            if (i % 2) tilf();
+            else b.boks(0.74, 0.58, 0.72, f, 0, 0.3 + i * 0.6, 0);
+        }
+        return b.boks(0.64, 3, 0.64, STEIN2, 0, 1.5, 0);
+    },
+    grunnmur: () => {
+        const b = ny().boks(3.04, 1, 0.44, STEIN2, 0, -0.5, 0),
+            l: Malt[] = [];
+        for (let i = 0; i < 6; i += kvalitet.hoy ? 1 : 2)
+            l.push(
+                maltStein(
+                    b,
+                    0.4 + tilf() * 0.2,
+                    0.3 + tilf() * 0.15,
+                    sten(),
+                    -1.25 + i * 0.5,
+                    -0.2 - (i % 2) * 0.42,
+                    0.235
+                )
+            );
+        return maltSkygge(b, l);
+    },
+};
 const DELER = Object.keys(MODELL) as Del[];
 const minne = new Map<string, T.BufferGeometry>();
-export const klossmodell = (d: Del, enkel = false) => {
-    const n = d + (enkel ? '-' : '');
+/** `trinn` er 0 for den fine, 1 for den som er malt på, og 2 for den enkleste. */
+export const klossmodell = (d: Del, trinn: 0 | 1 | 2 = 0) => {
+    const n = d + trinn;
     let g = minne.get(n);
     if (!g) {
         fro(DELER.indexOf(d) * 7 + 5);
-        minne.set(n, (g = (enkel ? ENKEL : MODELL)[d]().geo(0.16)));
+        minne.set(n, (g = [MODELL[d], MELLOM[d] ?? MODELL[d], ENKEL[d]][trinn]().geo(0.16)));
     }
     return g;
 };
+/** Noen klosser har ingen mellomform. De bruker den fine litt lenger. */
+const formtrinn = (d: Del, trinn: 0 | 1 | 2) => (trinn === 1 && !MELLOM[d] ? 0 : trinn);
 export const TEIGFARGE = ['#4a8fc0', '#d2583f', '#5fa468', '#9a70c8', '#e6b13f'];
 export const teigfarge = (t: Tomt) => TEIGFARGE[Math.abs(t.x + t.z) % TEIGFARGE.length];
 
@@ -465,14 +573,29 @@ type Hus = {
     l: Kloss[];
     farge: T.Color;
     tak: T.InstancedMesh | null;
-    langt: boolean;
+    /** Alt som skal stå der, regnet ut én gang. Så velges bare formen etter hvor langt unna du er. */
+    plan: Bit[] | null;
 };
+type Bit = {
+    d: Del;
+    x: number;
+    y: number;
+    z: number;
+    r: number;
+    s: [number, number, number];
+    farge?: T.Color;
+};
+/** Så langt unna byttes klossene til den malte og den enkleste formen. */
+const TRINN = () => (kvalitet.hoy ? [17, 62] : [9, 36]);
 const nokkel = (t: Tomt, k: Kloss) => `${t.x},${t.z}:${k.t}${k.i},${k.j},${k.h},${k.r % 2}`;
 const I = new T.Matrix4();
 export class Klossbygg {
     private hus = new Map<Teig, Hus>();
-    private del = {} as Record<Del, Mange>;
-    private fjern = {} as Record<Del, Mange>;
+    private del: Partial<Record<Del, Mange>>[] = [{}, {}, {}];
+    private her = { x: 1e9, z: 1e9 };
+    private get alle() {
+        return this.del.flatMap((q) => Object.values(q));
+    }
     private mat = stoff({}, 'vegg');
     private takmat = stoff({ side: T.DoubleSide }, 'vegg');
     private til: T.Object3D;
@@ -493,25 +616,47 @@ export class Klossbygg {
         this.spokelse.renderOrder = 5;
         til.add(this.spokelse);
     }
-    private hent(d: Del, langt = false) {
+    private hent(d: Del, trinn: 0 | 1 | 2) {
+        const k = formtrinn(d, trinn);
         // Lages først når noen har bygd noe, så en tom verden ikke koster noe.
-        return ((langt ? this.fjern : this.del)[d] ??= new Mange(
+        return (this.del[k][d] ??= new Mange(
             this.til,
-            klossmodell(d, langt),
+            klossmodell(d, k),
             d === 'stolpe' ? 2400 : 1200,
             this.mat
         ).faste());
     }
-    /** Muren legges i skift, så steinene er like store enten muren er lav eller høy. */
-    private grunnmur(x: number, y: number, z: number, r: number, h: number, langt: boolean) {
-        if (langt) return this.hent('grunnmur', true).legg(x, y, z, r, [1, h, 1]);
-        const n = Math.max(1, Math.round(h / 1.3)),
-            skift = h / n,
-            fine = kvalitet.hoy ? n : Math.min(n, 2);
-        for (let i = 0; i < fine; i++)
-            this.hent('grunnmur').legg(x, y - i * skift, z, r, [1, skift, 1]);
-        if (fine < n)
-            this.hent('grunnmur', true).legg(x, y - fine * skift, z, r, [1, h - fine * skift, 1]);
+    private legg() {
+        const alle = this.alle,
+            { x, z } = this.her,
+            [a, b] = TRINN();
+        for (const m of alle) m.tom();
+        for (const h of this.hus.values())
+            for (const q of (h.plan ??= this.planlegg(h))) {
+                const d = Math.hypot(q.x - x, q.z - z),
+                    trinn = d < a ? 0 : d < b ? 1 : 2;
+                if (q.d !== 'grunnmur' || trinn === 2) {
+                    this.hent(q.d, trinn).legg(q.x, q.y, q.z, q.r, q.s, 0, 0, q.farge);
+                    continue;
+                }
+                // Muren legges i skift, så steinene er like store enten muren er lav eller høy.
+                const n = Math.max(1, Math.round(q.s[1] / 1.3)),
+                    skift = q.s[1] / n,
+                    fine = kvalitet.hoy ? n : Math.min(n, 2);
+                for (let i = 0; i < fine; i++)
+                    this.hent('grunnmur', trinn).legg(q.x, q.y - i * skift, q.z, q.r, [
+                        1,
+                        skift,
+                        1,
+                    ]);
+                if (fine < n)
+                    this.hent('grunnmur', 2).legg(q.x, q.y - fine * skift, q.z, q.r, [
+                        1,
+                        q.s[1] - fine * skift,
+                        1,
+                    ]);
+            }
+        for (const m of this.alle) m.ferdig();
     }
     /** Viser klossene på teigene i nærheten. Svarer ja når noe er endret. */
     vis(teiger: Teig[], x: number, z: number) {
@@ -540,22 +685,22 @@ export class Klossbygg {
                 l,
                 farge: new T.Color(teigfarge(t)),
                 tak: null,
-                langt: h?.langt ?? true,
+                plan: null,
             };
             this.lagTak(ny);
             this.hus.set(t, ny);
             nytt = true;
         }
-        // Fint når du står ved huset, enkelt når du ser det på avstand.
-        let bytt = nytt;
-        for (const h of this.hus.values()) {
-            const d = Math.max(Math.abs(h.t.x - x), Math.abs(h.t.z - z)),
-                langt = d > (kvalitet.hoy ? 62 : 40) + (h.langt ? 0 : 8);
-            if (langt === h.langt) continue;
-            h.langt = langt;
-            bytt = true;
+        // Fint der du står, og enklere jo lenger unna klossen er.
+        const { her } = this,
+            naer = [...this.hus.keys()].some(
+                (t) => Math.max(Math.abs(t.x - x), Math.abs(t.z - z)) < TRINN()[1] + 26
+            );
+        if (nytt || (naer && Math.hypot(her.x - x, her.z - z) > 4)) {
+            her.x = x;
+            her.z = z;
+            this.legg();
         }
-        if (bytt) this.legg();
         return nytt;
     }
     klosser(t: Teig) {
@@ -577,13 +722,18 @@ export class Klossbygg {
         h.tak.dispose();
         h.tak = null;
     }
-    private legg() {
-        const alle = [...Object.values(this.del), ...Object.values(this.fjern)];
-        for (const m of alle) m.tom();
-        for (const h of this.hus.values()) this.leggHus(h);
-        for (const m of [...Object.values(this.del), ...Object.values(this.fjern)]) m.ferdig();
-    }
-    private leggHus({ t, l, farge, langt }: Hus) {
+    /** Regner ut alt som skal stå: klossene, stolpene i hjørnene og grunnmuren under. */
+    private planlegg({ t, l, farge }: Hus) {
+        const plan: Bit[] = [],
+            sett = (
+                d: Del,
+                x: number,
+                y: number,
+                z: number,
+                r = 0,
+                s: Bit['s'] = [1, 1, 1],
+                farge?: T.Color
+            ) => plan.push({ d, x, y, z, r, s, farge });
         const stolper = new Set<string>(),
             hjorner = new Map<string, number>(),
             gulv = new Set(l.filter((k) => erGulv(k.t)).map((k) => `${k.i},${k.j},${k.h}`)),
@@ -602,16 +752,7 @@ export class Klossbygg {
                 a = this.nye.get(nokkel(t, k)),
                 s = a === undefined ? 1 : sprett(a);
             if (k.t !== 'tak')
-                this.hent(k.t, langt).legg(
-                    p.x,
-                    p.y,
-                    p.z,
-                    p.r,
-                    [0.6 + 0.4 * s, s, 0.6 + 0.4 * s],
-                    0,
-                    0,
-                    farge
-                );
+                sett(k.t, p.x, p.y, p.z, p.r, [0.6 + 0.4 * s, s, 0.6 + 0.4 * s], farge);
             // En vegg rett på bakken får grunnmur, så den ikke svever i en bakke.
             if (v.sort === 'kant') {
                 const langs = k.r % 2 ? [0, 1.5] : [1.5, 0],
@@ -635,7 +776,7 @@ export class Klossbygg {
                             q.h < k.h
                     )
                 )
-                    this.grunnmur(p.x, p.y, p.z, p.r, p.y - lav + 0.4, langt);
+                    sett('grunnmur', p.x, p.y, p.z, p.r, [1, p.y - lav + 0.4, 1]);
             }
             if (v.sort === 'kant' && v.hoy >= ETASJE) {
                 const ender =
@@ -678,7 +819,7 @@ export class Klossbygg {
                                     bakke(x, z)
                                 ) +
                                 0.5;
-                        this.grunnmur(x, p.y - 0.02, z, r, Math.max(0.6, dyp), langt);
+                        sett('grunnmur', x, p.y - 0.02, z, r, [1, Math.max(0.6, dyp), 1]);
                     }
                 else
                     // Høyt oppe står gulvet på stolper.
@@ -716,21 +857,22 @@ export class Klossbygg {
                         )
                             continue;
                         stolper.add(nn);
-                        this.hent('stolpe', langt).legg(x, b, z, 0, [0.9, (p.y - b) / 3, 0.9]);
+                        sett('stolpe', x, b, z, 0, [0.9, (p.y - b) / 3, 0.9]);
                     }
             }
         }
         for (const n of stolper) {
             const [i, j, h] = n.split(',');
             if (h === 'b') continue;
-            this.hent('stolpe', langt).legg(X + +i * RUTE, yFor(t, +h) - 0.02, Z + +j * RUTE);
+            sett('stolpe', X + +i * RUTE, yFor(t, +h) - 0.02, Z + +j * RUTE);
         }
         for (const [n, f] of hjorner) {
             // Bare i hjørner og ender, ikke midt på en rett mur.
             if (f === 1 || f === 2) continue;
             const [i, j, h] = n.split(',');
-            this.hent('hjorne', langt).legg(X + +i * RUTE, yFor(t, +h) - 0.02, Z + +j * RUTE);
+            sett('hjorne', X + +i * RUTE, yFor(t, +h) - 0.02, Z + +j * RUTE);
         }
+        return plan;
     }
     steg(dt: number) {
         if (!this.nye.size) return;
@@ -738,6 +880,8 @@ export class Klossbygg {
             if (a > 0.32) this.nye.delete(k);
             else this.nye.set(k, a + dt);
         }
+        for (const h of this.hus.values())
+            if (Math.hypot(h.t.x - this.her.x, h.t.z - this.her.z) < 60) h.plan = null;
         this.legg();
     }
     /** Klossen du holder på å sette ned. */
@@ -776,7 +920,7 @@ export class Klossbygg {
     }
     dispose() {
         for (const h of this.hus.values()) this.fjernTak(h);
-        for (const m of [...Object.values(this.del), ...Object.values(this.fjern)]) m.m.dispose();
+        for (const m of this.alle) m.m.dispose();
         this.mat.dispose();
         this.takmat.dispose();
         this.spokstoff.dispose();

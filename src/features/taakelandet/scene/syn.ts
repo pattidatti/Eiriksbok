@@ -64,11 +64,11 @@ const bakMuren = (x: number, y: number, z: number, r: number) => {
         d = b * b - a * (c - m.r * m.r);
     if (d <= 0) return false;
     const u = (-b + (inne ? 1 : -1) * Math.sqrt(d)) / a,
-        // Muren har tykkelse og tinder, og tingen har bredde. Vi regner med litt slingring.
+        // Muren har tykkelse og tinder, og tingen har bredde. Ved portene er det glipper i muren.
         topp = syn.y + (y + r - syn.y) * u;
     if (topp > m.topp) return false;
     const v = Math.atan2(syn.x + dx * u, syn.z + dz * u),
-        aapning = (4 + r) / m.r;
+        aapning = (9.5 + r) / m.r;
     return m.porter.every((p) => Math.abs(Math.atan2(Math.sin(v - p), Math.cos(v - p))) > aapning);
 };
 /** Kan noe med radius `r` rundt punktet synes? `luft` er ekstra plass rundt, til skygger. */
