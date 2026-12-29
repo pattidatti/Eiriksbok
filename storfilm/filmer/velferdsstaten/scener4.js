@@ -1,10 +1,13 @@
 // Replikk 20 til 26: det samme fallet, oljen, og hvem som holder i dag.
 import { a, C, T, S, E, O, I, al, inn, ut, mel, paa, kv, kp, rist, klem, myk, bland, sin, cos, PI, rund, boks, bue, n, SL } from './verktoy.js'; import { P, gang, SITT } from './folk.js'; import * as X from './ting.js'; import { G, stov, tau, gardsplass, regnMynt } from './scener1.js'; import { lagene } from './scener3.js';
 const FULL = [1, 1, 1, 1, 1];
+/** Plattformen og havet. Tegnes bak den nærmeste bakken */
+export function hav(t) { const ol = O(22, 'oljen') - .4;
+    // plattformen til havs
+    const o = inn(t, ol, .7); if (o > 0) { I(1330, 790 + 700 * (1 - o), .86, 0, () => X.plattform(0, 0, 1, t)); const k = 300 * (1 - myk(ol - .1, ol + .6, t)); a.i({ y: k }, () => { a.f('M1090,800 C1500,752 2100,752 2560,910 H1090Z', '#2c8f96', { ly: [1500, 790, 400, .4] }); for (let i = 0; i < 5; i++) a.s(`M${1190 + i * 200 + 10 * sin(t * 2 + i)},${815 + (i % 2) * 30} q30,-14 60,0 t60,0`, '#7cc4b8', 6); }); }
+}
 export function igjen(t) {
     const gl = O(20, 'glipper'), und = O(20, 'under'), pg = O(21, 'penger') - .3, syn = O(21, 'synes') - .3, ret = O(21, 'rett') - .4, lu = O(21, 'lua') - .3, ol = O(22, 'oljen') - .4, fi = O(22, 'finner') - .4, st = O(22, 'større') - .3, he = O(22, 'henger') - .3;
-    // plattformen til havs
-    const o = inn(t, ol, .7); if (o > 0) { I(1330, 790 + 700 * (1 - o), .86, 0, () => X.plattform(0, 0, 1, t)); const k = 300 * (1 - myk(ol - .1, ol + .6, t)); a.i({ y: k }, () => { a.f('M1090,800 C1500,752 2100,752 2560,910 H1090Z', '#2c8f96', { ly: [1500, 790, 400, .4] }); for (let i = 0; i < 5; i++) a.s(`M${1190 + i * 200 + 10 * sin(t * 2 + i)},${815 + (i % 2) * 30} q30,-14 60,0 t60,0`, '#7cc4b8', 6); }); a.f('M1080,880 C1500,868 2100,872 2600,905 V960 H1080Z', '#7cb35e'); }
     gardsplass(1); X.stige(1172, G, 480, -.09);
     // nettet under taket
     const w = myk(st, st + .8, t), x1 = bland(1800, 1900, w), x0 = bland(1240, 1090, w), y = 760, lander = gl + .95, d = t - lander, dyp = d > 0 ? 130 * Math.exp(-d * 1.3) * cos(d * 6.2) * (d < .25 ? d / .25 : 1) + 46 : 0, tg = [[.5, dyp, .26]];

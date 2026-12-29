@@ -14,6 +14,7 @@ export function tegn(t) {
     lag(.35, () => { a.f(FJ.d, f(3), { sk: [0, 760, 0, 400, .35] }); a.f(FJ.sno, '#f4f1e6'); });
     if (t > S(3) - 1 && t < S(4)) lag(1, () => A.oljebak(t));
     lag(.65, () => a.f(AAS, f(4), { sk: [0, 1000, 0, 690, .5] }));
+    if (t > S(22) - 1 && t < S(23) + 1) lag(1, () => ved('igjen', 1, () => D.hav(t)));
     lag(1, () => { a.f(AAS2, f(5), { mork: f(6), d: [0, 12], sk: [0, 1160, 0, 880, .45] }); for (const [i, [s, fn]] of ST.entries()) if (synlig(s, 900) && t > S(FORST[i]) - 3 && (i === 7 || t < S(FORST[i + 1]) + 1)) ved(s, 1, () => fn(t)); });
     return a.ferdig(t);
 }
