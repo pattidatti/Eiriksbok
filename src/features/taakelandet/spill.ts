@@ -2519,7 +2519,7 @@ export class Spill {
         felles.jeg.value.set(j.x, j.y, j.z);
         this.sikte();
         this.finnBruk();
-        this.stedene(dt);
+        if (!this.baatturen.paaSjoen) this.stedene(dt);
         const inn = this.inngang;
         this.sp.x = inn ? inn.x + Math.sin(inn.r) * 5 : j.x;
         this.sp.z = inn ? inn.z + Math.cos(inn.r) * 5 : j.z;
@@ -2997,7 +2997,8 @@ export class Spill {
         this.huleVed();
         let i = -1;
         for (const s of STED) if (Math.hypot(s.x - j.x, s.z - j.z) < (s.i ? 55 : BYRADIUS)) i = s.i;
-        const land = landsdel(j.x, j.z) as Land | null;
+        const her = landsdel(j.x, j.z),
+            land = her === 'hav' ? null : her;
         if (i !== this.sted) {
             this.sted = i;
             if (i === 0) this.sp.gjort.varby = 1;

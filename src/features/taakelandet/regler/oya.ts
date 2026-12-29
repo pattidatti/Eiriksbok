@@ -8,7 +8,7 @@ export const OYA = { x: -1500, z: 3420, r: 170 };
 /** Stranda der en ny elev våkner. */
 export const START = { x: OYA.x, z: OYA.z + 112, bredde: 9 };
 /** Der båten legger til på fastlandet: på brygga i elva, rett utenfor byen. Eleven ser opp mot land. */
-export const BRYGGA = { x: -206.4, z: 4, r: 1.36 };
+export const BRYGGA = { x: -203.8, z: 4.4, r: 1.42 };
 /** Alt som vokser og ligger på øya: slag, plass og størrelse. */
 export const OYTING: [Vekst, number, number, number][] = [
     ['pinne', START.x - 4, START.z - 6, 1],

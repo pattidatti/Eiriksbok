@@ -16,7 +16,7 @@ import { BRYGGA, OYA, OYSTED } from '../regler/oya';
 import { gjor } from '../regler/spiller';
 import { bland, jevn, klem, vinkel } from '../regler/tall';
 import { Baat, SETE } from '../scene/baat';
-import { Brygge, KAPTEIN, LIGGER, PLASS } from '../scene/brygga';
+import { Brygge, KANT, KAPTEIN, LIGGER, PLASS } from '../scene/brygga';
 import { drei, nyRolle, type Figur } from '../scene/figur';
 import type { Bruk, Spill } from '../spill';
 import { villyd } from '../villyd';
@@ -100,7 +100,7 @@ export class Baatturen {
     private kr = 0;
     private lykt = new T.Vector3();
     private hilste = -99;
-    private hoppet = { t: 0, x: 0, y: 0, z: 0 };
+    private hoppet = { t: 0, x: 0, y: 0, z: 0, nede: false };
 
     constructor(s: Spill) {
         this.s = s;
@@ -139,7 +139,7 @@ export class Baatturen {
     }
     start(til: 'land' | 'oya' = 'land') {
         const { s } = this;
-        if (this.tur || s.nede > 0) return;
+        if (this.tur || s.nede > 0 || s.hule) return;
         const fra = til === 'land' ? oybaat() : PLASS;
         this.baat.synlig = true;
         this.baat.settPaa(fra.x, fra.z, fra.r);
@@ -380,15 +380,33 @@ export class Baatturen {
                 til = this.maalet(tur.til);
             s.himmel.skodde = Math.max(0, s.himmel.skodde - dt * 0.7);
             h.t = Math.min(1, h.t + dt / 0.75);
-            j.x = bland(h.x, til.x, h.t);
-            j.z = bland(h.z, til.z, h.t);
-            j.y = bland(h.y, s.gulv(til.x, til.z), h.t) + Math.sin(h.t * Math.PI) * 0.8;
-            j.luft = h.t < 1 ? Math.sin(h.t * Math.PI) : 0;
-            j.vilR = til.r;
+            if (h.t < 1) {
+                // Et hopp opp på kanten av brygga.
+                const k = tur.til === 'land' ? KANT : { ...til, y: s.gulv(til.x, til.z) };
+                j.x = bland(h.x, k.x, h.t);
+                j.z = bland(h.z, k.z, h.t);
+                j.y = bland(h.y, k.y, h.t) + Math.sin(h.t * Math.PI) * 0.8;
+                j.luft = Math.sin(h.t * Math.PI);
+                j.fart = 0;
+            } else {
+                // Og så noen skritt innover.
+                const x = til.x - j.x,
+                    z = til.z - j.z,
+                    d = Math.hypot(x, z) || 1,
+                    l = Math.min(d, dt * 3.1);
+                if (!h.nede) this.nede(tur);
+                j.luft = 0;
+                j.x += (x / d) * l;
+                j.z += (z / d) * l;
+                j.y = Math.max(s.gulv(j.x, j.z), s.hoyder.stotte(j.x, j.z, j.y + 0.5) ?? -99);
+                j.fart = 0.6;
+                j.fase += dt * 10;
+                if (d < 0.1) this.framme(tur);
+            }
+            j.vilR = Math.atan2(til.x - h.x, til.z - h.z);
             drei(j, dt, 7);
             baat.fart = 0;
             baat.steg(dt, vannflaten);
-            if (h.t >= 1) this.framme(tur);
         }
     }
     private prat(tur: Tur, naar: number, nr: number, tekst: string) {
@@ -461,16 +479,33 @@ export class Baatturen {
             j = s.jeg;
         tur.fase = 'land';
         tur.t = 0;
-        this.hoppet = { t: 0, x: j.x, y: j.y, z: j.z };
+        this.hoppet = { t: 0, x: j.x, y: j.y, z: j.z, nede: false };
         j.gjor = null;
         s.kamera.vend = this.maalet(tur.til).r;
         lyd('hopp');
     }
+    /** Føttene er på brygga. Første gang er det nå resten av skjermen kommer: kartet, pengene og klokka. */
+    private nede(tur: Tur) {
+        const { s } = this,
+            forste = tur.til === 'land' && !s.sp.gjort.iland;
+        this.hoppet.nede = true;
+        lyd('steg');
+        s.stov(s.jeg.x, s.jeg.y, s.jeg.z, 5);
+        if (forste) {
+            gjor(s.sp, 'iland');
+            gjor(s.sp, 'landet');
+            this.fortoy();
+            lyd('niva');
+        }
+        s.tavle.endret();
+        // Kameraet glir selv inn bak ryggen fra der det er.
+        s.kamera.fram = null;
+        this.forste = forste;
+    }
+    private forste = false;
     private framme(tur: Tur) {
         const { s } = this,
-            g = s.sp.gjort,
-            til = this.maalet(tur.til),
-            forste = tur.til === 'land' && !g.iland;
+            til = this.maalet(tur.til);
         this.tur = null;
         s.himmel.skodde = 0;
         this.vedOya = tur.til === 'oya';
@@ -482,18 +517,12 @@ export class Baatturen {
         s.jeg.luft = 0;
         s.trygg = 1.5;
         s.front.sett(til.r);
-        // Kameraet glir selv inn bak ryggen fra der det er.
-        s.kamera.fram = null;
         s.sp.x = til.x;
         s.sp.z = til.z;
-        s.stov(til.x, s.jeg.y, til.z, 5);
-        lyd('steg');
-        if (forste) {
-            gjor(s.sp, 'iland');
-            gjor(s.sp, 'landet');
+        if (this.forste) {
+            this.forste = false;
             this.hilste = s.naa;
             this.si('Ta kartet mitt! Byen er rett der.', 4);
-            lyd('niva');
         }
         s.nett?.iLand();
         s.nett?.lagre();

@@ -1,36 +1,36 @@
 // Brygga ved elva, rett utenfor byen: der båten fra øya legger til, og der den ligger etterpå.
 
 import * as T from 'three';
-import { BRYGGA } from '../regler/oya';
 import { bakke, linjene, vannflate } from '../regler/kart';
 import type { Flate, Former, Vegg } from '../regler/flater';
 import { GLO, fro, stoff, tilf } from './bygg';
 import { myk, slange, toner } from './funnmodeller';
 
+/** Midten av brygga, der den går over i elva. */
+const FOT = { x: -206.4, z: 4 };
 /** Elva der brygga står: retningen båten ligger, med baugen mot strømmen. */
 export const LIGGER = (() => {
     const { elva: e } = linjene();
     let i = 1;
     for (let k = 1; k < e.x.length - 1; k++)
-        if (
-            Math.hypot(e.x[k] - BRYGGA.x, e.z[k] - BRYGGA.z) <
-            Math.hypot(e.x[i] - BRYGGA.x, e.z[i] - BRYGGA.z)
-        )
+        if (Math.hypot(e.x[k] - FOT.x, e.z[k] - FOT.z) < Math.hypot(e.x[i] - FOT.x, e.z[i] - FOT.z))
             i = k;
     return { r: Math.atan2(e.x[i - 1] - e.x[i + 1], e.z[i - 1] - e.z[i + 1]), punkt: i };
 })();
 const S = Math.sin(LIGGER.r),
     C = Math.cos(LIGGER.r),
     /** Dekket ligger så høyt at du går rett inn på det fra land. */
-    DEKK = bakke(BRYGGA.x + 2.6, BRYGGA.z) + 0.04;
+    DEKK = bakke(FOT.x + 2.6, FOT.z) + 0.04;
 /** Fra bryggas egne mål til verden: `ut` er mot elva, `opp` er oppover langs den. */
 export const paaBrygga = (ut: number, opp: number) => ({
-    x: BRYGGA.x + C * ut + S * opp,
-    z: BRYGGA.z - S * ut + C * opp,
+    x: FOT.x + C * ut + S * opp,
+    z: FOT.z - S * ut + C * opp,
 });
+/** Kanten du hopper opp på når du går i land. */
+export const KANT = { ...paaBrygga(3.1, 0.6), y: DEKK };
 /** Der båten ligger fortøyd, og der kapteinen står. */
 export const PLASS = { ...paaBrygga(5.75, 0.3), r: LIGGER.r };
-export const KAPTEIN = { ...paaBrygga(2.2, 2.7), r: LIGGER.r + Math.PI * 0.62 };
+export const KAPTEIN = { ...paaBrygga(2.3, 2.5), r: LIGGER.r + Math.PI * 0.62 };
 
 const TRE = '#b08455',
     TRE2 = '#93683f',
@@ -222,7 +222,7 @@ export class Brygge {
     readonly lykt: T.Vector3;
     constructor(til: T.Object3D) {
         this.m = new T.Mesh(modell(), stoff({}, 'fast', 0.8));
-        this.m.position.set(BRYGGA.x, DEKK, BRYGGA.z);
+        this.m.position.set(FOT.x, DEKK, FOT.z);
         // Modellen er bygd med x ut mot elva og z oppover langs den.
         this.m.rotation.y = LIGGER.r;
         this.m.castShadow = this.m.receiveShadow = true;
