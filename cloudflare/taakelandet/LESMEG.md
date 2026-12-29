@@ -67,6 +67,8 @@ Blir det travelt, bremser tjeneren selv, før Cloudflare gjør det:
 
 Alt lagres i EU, og det er låst i `worker.ts`. Tjeneren kjenner ingen navn. Spillet lager en hemmelig nøkkel i nettleseren, og tjeneren lagrer bare et tall regnet ut av den. Navnet («Glad Tiur») velges fra en liste, og elevene kan bare rope seks faste ting til hverandre. Sletter eleven nettleserdataene, er figuren borte.
 
+Vil eleven bruke figuren på to maskiner, lager den ene en kode på seks tegn. Da ligger nøkkelen i minnet hos tjeneren i opptil ti minutter, og den blir aldri skrevet ned. Koden virker én gang, og ingen får prøve mer enn åtte koder på rad.
+
 ## Dette stoler tjeneren på
 
 Tjeneren setter tak på hvor fort penger og erfaring kan vokse, men sjekker ikke hver ting i sekken. En elev som kan programmere, kan derfor lage seg gjenstander. Ingen kan ødelegge for andres teiger.
