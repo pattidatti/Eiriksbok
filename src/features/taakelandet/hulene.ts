@@ -90,7 +90,7 @@ export class Hulene {
             });
         }
         if ((this.vis -= dt) > 0 && this.dor) this.gnister(dt, this.dor);
-        if (this.ferdig() && s.hule!.scene.aapneUt()) {
+        if (!s.skatter.opptatt && this.ferdig() && s.hule!.scene.aapneUt()) {
             const v = h.snarvei!;
             lyd('knak', 0.8);
             setTimeout(() => lyd('dunk', 0.5), 560);
