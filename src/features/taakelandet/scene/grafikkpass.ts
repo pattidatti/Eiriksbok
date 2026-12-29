@@ -378,8 +378,10 @@ export const sammen = (niva: number) =>
   }
   l /= sum; f = f * l.a + l.rgb * (1. - .55 * clamp(f, 0., 1.));
   if (ildU.x > .01) {
+   // Den lengste av naboene, ellers får greinene en lys kant mot himmelen.
+   vec2 e = skjermU.xy * 1.5; float zf = max(max(z, max(dybdeVed(vU + e), dybdeVed(vU - e))), max(dybdeVed(vU + vec2(e.x, -e.y)), dybdeVed(vU + vec2(-e.x, e.y))));
    float opp = (mat3(kameraM) * normalize(sted(vU, 1.))).y;
-   f = mix(f, f * vec3(.74, .47, .45) + vec3(.44, .115, .02) * ildU.y * exp(-max(opp, 0.) * 6.5), ildU.x * smoothstep(250., 4000., z));
+   f = mix(f, f * vec3(.74, .47, .45) + vec3(.44, .115, .02) * ildU.y * exp(-max(opp, 0.) * 6.5), ildU.x * smoothstep(250., 4000., zf));
   }
   f += texture2D(glodT, u).rgb * mengder.x;
   // Fargene: varmt i lyset, kaldt i skyggen, og litt mer kontrast rundt midten.

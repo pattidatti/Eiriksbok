@@ -59,17 +59,17 @@ export const storvann = (elv: boolean, fram: string) => {
  float gjennom = max(0., zB - zV) * ls / zV, ned = min(gjennom * max(-synR.y, .04), max(vDyp, 0.) + .8);
  float strand = min(vDyp, ned * 1.3) + kr.x * .4;
  vec3 vannF = mix(mix(vec3(.13, .74, .64), vec3(.02, .43, .56), smoothstep(.2, 2.6, vDyp)), vec3(.008, .13, .33), smoothstep(2., 9., vDyp));
- float blonde = 1. - smoothstep(.02, ${elv ? '.3' : '.22'}, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.2, .075) + kr * .06' : 'vXZ * .085 + kr * .13'}).b);
+ float blonde = 1. - smoothstep(.02, ${elv ? '.17' : '.22'}, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.2, .075) + kr * .06' : 'vXZ * .085 + kr * .13'}).b);
  blonde = max(blonde, (1. - smoothstep(.02, .2, texture2D(stoyT, ${elv ? 'vUv2 * vec2(.5, .2)' : 'vXZ * .23 - kr * .1 + tidU * .004'}).b)) * .6 * tett4);
  ${elv ? '' : 'blonde *= .15 + .85 * smoothstep(.4, .62, v2.g + (v1.g - .5) * .5);'}
  ${
      elv
-         ? `skum = blonde * (.05 * smoothstep(.45, .6, v2.r) + vLop.z * 1.2) + smoothstep(.55, .75, v1.r) * vLop.z * 1.2 + smoothstep(.4, .08, strand) * (.15 + .5 * blonde);`
+         ? `skum = blonde * (.05 * smoothstep(.45, .6, v2.r) + vLop.z * 1.2) + smoothstep(.55, .75, v1.r) * vLop.z * 1.2 + smoothstep(.4, .08, strand) * (.12 + .5 * smoothstep(.45, .75, v3.r) + .16 * blonde);`
          : `float fase = fract(strand * .42 + tidU * .085 + kr.y * .2);
  skum = smoothstep(.4, .06, strand) * (.35 + .65 * blonde) + smoothstep(.55, .93, fase) * smoothstep(1., .95, fase) * smoothstep(3.4, .5, strand) * (.12 + .8 * blonde);`
  }
  // Skum rundt alt som stikker opp: steiner, brygger og den som bader.
- skum = max(skum, smoothstep(.34 + v3.g * .3, .04, ned) * (.3 + .7 * blonde) * smoothstep(120., 40., ls));
+ skum = max(skum, smoothstep(.34 + v3.g * .3, .04, ned) * ${elv ? '(.16 + .5 * smoothstep(.45, .75, v3.r) + .2 * blonde)' : '(.3 + .7 * blonde)'} * smoothstep(120., 40., ls));
  skum = clamp(skum, 0., 1.)${elv ? '' : ' * (.25 + .75 * fjernt)'};
  diffuseColor = vec4(mix(vannF, vec3(.93, .98, 1.), skum), 1.);`
                 )
