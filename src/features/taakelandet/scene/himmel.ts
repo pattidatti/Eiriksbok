@@ -317,7 +317,7 @@ export class Himmel {
         this.dis.color.copy(this.horisont);
         this.dis.density = bland(0.00019 * luft.tett, 0.021, u);
         const tid = felles.tid.value;
-        felles.skyer.value.set(tid * 0.0016, tid * 0.0007, (0.62 - n * 0.3) * (1 - u));
+        felles.skyer.value.set(tid * 0.0016, tid * 0.0007, (0.5 - n * 0.25) * (1 - u));
         const un = this.kuppel.material.uniforms;
         skjerm(this.topp, un.topp.value);
         skjerm(this.horisont, un.dis.value);

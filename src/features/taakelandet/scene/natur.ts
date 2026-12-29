@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { BYRADIUS, bakke, elvVed, hoyde, veiVed, landIPunkt } from '../regler/kart';
 import { BREDDE, RUTE, lagRute, type Ting, type Vekst } from '../regler/natur';
+import { tjernVed } from '../regler/former';
 import { rutetall, stoy } from '../regler/tall';
 import {
     HOST,
@@ -28,6 +29,7 @@ type Rute = {
     brukt: number;
 };
 const V1 = { d: 0, h: 0, bred: 0 },
+    TJ = { d: 0, y: 0 },
     M = new T.Matrix4(),
     Q2 = new T.Quaternion(),
     Q = new T.Quaternion(),
@@ -611,7 +613,7 @@ export class Natur {
             const v = veiVed(x, z, V1);
             if (v.d < (v.bred < 2 ? 2 : 3.3)) continue;
             const e = elvVed(x, z, V1);
-            const elveD = e.d - e.bred;
+            const elveD = Math.min(e.d - e.bred, tjernVed(x, z, TJ).d);
             if (elveD < 1.2) continue;
             const fx = (x - X0) / D + 0.5,
                 fz = (z - Z0) / D + 0.5,
