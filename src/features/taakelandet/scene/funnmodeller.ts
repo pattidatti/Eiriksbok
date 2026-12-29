@@ -1708,6 +1708,19 @@ const beina = (drage: boolean) => (b: Bygg, ut: Ut) => {
             );
         }
     }
+    // Ryggraden holder virvlene sammen, tykkest på midten.
+    const rygg = (fra: number, til: number, r0: number, r1: number) =>
+        slange(
+            b,
+            Array.from({ length: 7 }, (_, i) => P(fra + ((til - fra) * i) / 6)),
+            r0,
+            r1,
+            (_, h) => toner('#b9a78f', BEIN2, h * 0.4),
+            14,
+            6
+        );
+    rygg(0, 0.5, 0.13, 0.36);
+    rygg(0.5, 1, 0.36, 0.3);
     // Hodet.
     const [hx, , hz] = P(1);
     if (drage) {
@@ -1747,7 +1760,22 @@ const beina = (drage: boolean) => (b: Bygg, ut: Ut) => {
         }
     } else {
         b.kule(1.3, BEIN, hx, 0.7, hz + 0.9, 0, 0, 0, [1.1, 0.7, 1.2], 2);
+        // Snuten er lang og smal, og øynene sitter langt ute på sidene.
+        slange(
+            b,
+            [
+                [hx, 1, hz + 1.2],
+                [hx, 0.95, hz + 2.8],
+                [hx + 0.05, 0.55, hz + 4.6],
+            ],
+            0.72,
+            0.16,
+            (_, h) => toner(BEIN2, BEIN, h * 1.2),
+            8,
+            8
+        );
         for (const s of [-1, 1]) {
+            b.kule(0.32, '#4a3a42', hx + s * 1.24, 0.78, hz + 1.35, 0, 0, 0, [0.5, 0.8, 1], 1);
             slange(
                 b,
                 [
