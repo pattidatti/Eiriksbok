@@ -47,3 +47,55 @@ Pikselkunst, som er godkjent («Super denne»). De tre siste artikkelfilmene er 
 - **Mange kameraflyttinger** (`nodsarene`): sju i hele filmen, rundt to i minuttet.
 - **Samme utsnitt lenge** (`velferdsstaten`): det kommer noe nytt til hver setning, og vinduene bryter opp.
 - **Lite som skjer i starten** (`rwanda`): maskinen åpner øynene og begynner å pumpe det første sekundet.
+
+## Lyd
+
+Nyskrevet musikk i D-dur, 116 slag i minuttet: en dansevise på fele, pizzicato og firkantbølger fra dataspill. Damp og stempelslag er trommene. En figur på seks toner får én ny tone for hver ingrediens. Musikken stopper helt når kullet faller ut. Musikken ligger 19,5 dB og effektene 21,6 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet litt (1,3 ganger) i filmens egen `lyd.py`. Ett opptak, og stemmejobben målte 0,8 for bytte av klang (grensen er 1,2).
+
+Talegjenkjenning på miksen, én replikk om gangen, fant 490 av 517 ord. «Ser du hva som skjer?», «en allmenning» og «Nå blir jernet billig» falt ut der, men ble hørt i det rene opptaket. «Gjerdene» ble hørt som «gjerne».
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 517 ord, 218 sekunder, 80 % tale, 5 pauser på minst tre sekunder, 1 hardt klipp (vinduet «Velg spiller» faller fort ved 0:37), bevegelse 4,2 mens stemmen snakker (minst 4), noe tydelig skjer i 96 % av replikkene, ingen svarte eller hvite bilder, og 2,0 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 109 bilder ga største avvik 6,2 (grensen er 18).
+
+Jeg har sett hele den ferdige videoen med ett bilde i sekundet, og de vanskeligste stedene i prøvefilmen med fire. Filmen ble rendret én gang hos GitHub.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til rendring | 21.31 til 22.00 UTC |
+| Rendring hos GitHub, medregnet lyd og montering | 23 minutter |
+| Et bilde i 1080p i skyøkta | 0,75 sekunder |
+| Et bilde i 1080p hos GitHub | 1,0 til 1,7 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Maskinen med triste øyne og kull foran munnen: «Spiser kull». Det andre forslaget var de seks rutene med «6 ting». Ansiktet er lettere å se i liten størrelse.
+
+## Fornøyd med
+
+- Rutene som fylles, og at alt slukner når én av dem blir tom.
+- Den dumme maskinen som får briller når eleven forstår hvorfor den er smart.
+- Jenta som blir igjen hos kua mens de andre går til fabrikken.
+
+## Ikke bra nok
+
+- Gruva har nesten samme utsnitt i det første minuttet. Vinduene bryter opp, men kameraet står stille til 1:05.
+- Fra 0:09 til 0:11 skjer det lite. Porten fant det samme.
+- Lovscenen begynner tomt: parlamentet står uten folk i rundt fire sekunder (2:35).
+- På enga går landsbyfolkene rett foran familien, så det blir trangt (1:48 til 1:52).
+- Skiltet «Parlamentet» og navnet «Storbritannia» under «Velg spiller» er små på mobil.
+- Skiltet «Havn» (3:15) går helt ut i kanten av bildet, og ikonet for kunder dekker litt av kartet (2:25).
+- Folk ser like ut i ansiktet, og mange går igjen med andre farger.
+- Trærne som faller, ser mer ut som busker enn trær midt i fallet.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «gjerdene» og «Henry Cort».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om pikselkunst i `stiler/STILER.md`.
