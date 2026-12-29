@@ -13,7 +13,7 @@ import {
     type Naer,
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
-import { tetthet } from '../regler/natur';
+import { tetthet, traakk } from '../regler/natur';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
 import { felles, kobleDis } from './bygg';
 import { Fosser } from './foss';
@@ -148,6 +148,10 @@ const grunn = (
         r *= m * 0.96;
         g *= m;
         b *= m;
+    }
+    if (steg < 5 && h > 2 && w[4] + w[3] < 0.5) {
+        const q = traakk(x, z);
+        if (q > 0) mot(FARGE.barn, q * (0.34 + 0.3 * jevn(dekke, 0.1, 0.5)));
     }
     if (w[0] + w[1] + w[2] > 0.5 && h > 2 && !fjernt && dekke < 0.5) {
         // Modne felt gulner, og i søkkene mellom dem er gresset mørkt og saftig. Da blir enga aldri en plen.

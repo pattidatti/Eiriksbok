@@ -10,6 +10,7 @@ import {
     lagRute,
     lysning,
     tetthet,
+    traakk,
     type Ting,
     type Vekst,
 } from '../regler/natur';
@@ -848,7 +849,8 @@ export class Natur {
     private niva: number;
     /** Hvor tett kronetaket er over eleven, 0-1. Under et tett tak er det mørkt og tåkete. */
     dekke = 0;
-    private dekkeMal = 0;
+    /** Hvor mye tåke det ligger mellom stammene, 0-1. */
+    private dis = 0;
     private dekkeTid = 0;
 
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
@@ -1437,6 +1439,7 @@ export class Natur {
             }
             // Myra: våte søkk med hvite dotter og siv.
             const myr = stoy(x / 48 - 30, z / 48 + 12);
+            if (w[3] + w[4] < 0.5 && traakk(x, z) > 0.1) continue;
             if (w[4] > 0.45) {
                 if (v < 0.14) lite('glor', x, y, z, st * 1.2, ar);
                 else if (v < 0.4 && eng > 0) lite('kveke', x, y, z, st, ar);
@@ -1523,6 +1526,9 @@ export class Natur {
                     0.8 * (1 - jevn(Math.hypot(x + 128, z - 152), 9, 20)),
                 hoyt = vass > 0.1 && br < 0.55;
             if (rutetall(i + k, j, 3) > tett * (hoyt ? 1 : 0.78 + 0.5 * eng)) continue;
+            // I tråkket er gresset slitt helt ned.
+            const slitt = iBy || w[3] + w[4] > 0.5 ? 0 : traakk(x, z);
+            if (slitt > 0.3 + tilf * 0.5) continue;
             bakkefarge(x, z, h, br, f, dekke);
             if (iBy) [f[0], f[1], f[2]] = HAGE;
             const s = (0.75 + tilf * 0.7) * (1 + 0.35 * eng);
@@ -1784,7 +1790,9 @@ export class Natur {
      * Kalles etter at himmelen er regnet ut. `over` er hvor høyt over bakken eleven er.
      */
     skogslys(himmel: { fyll: T.Light; sol: T.Light; klokke: number }, y: number, over: number) {
-        const d = this.dekke * (1 - jevn(over, 13, 26));
+        const taket = 1 - jevn(over, 13, 26),
+            d = this.dekke * taket,
+            t = this.dis * taket;
         if (d < 0.01) return;
         const kl = himmel.klokke,
             // Om kvelden og natta er det mørkt fra før. Da skal du fortsatt se hvor du går.
@@ -1793,9 +1801,9 @@ export class Natur {
             farge = felles.lavfarge.value;
         himmel.fyll.intensity *= 1 - (0.06 + 0.32 * dag) * d;
         himmel.sol.intensity *= 1 - 0.1 * d;
-        lav.x = bland(lav.x, Math.max(lav.x, 0.0066 + 0.001 * (1 - dag)), d);
-        lav.y = bland(lav.y, Math.max(lav.y, y - over + 3), d);
-        farge.lerp(TAAKEGRONN, d * (0.12 + 0.4 * dag));
+        lav.x = bland(lav.x, Math.max(lav.x, 0.0066 + 0.001 * (1 - dag)), t);
+        lav.y = bland(lav.y, Math.max(lav.y, y - over + 3), t);
+        farge.lerp(TAAKEGRONN, t * (0.12 + 0.4 * dag));
         felles.kantlys.value.multiplyScalar(1 - 0.3 * d * dag);
     }
     oppdater(cx: number, cz: number, ms: number) {
@@ -1813,8 +1821,15 @@ export class Natur {
                 [0, -16],
             ])
                 sum += tetthet(cx + a, cz + b, 0) / 5;
-            this.dekkeMal = jevn(sum, 0.34, 0.78);
-            this.dekke = bland(this.dekke, this.dekkeMal, dt > 2.5 ? 1 : Math.min(1, dt * 0.9));
+            const mal = jevn(sum, 0.34, 0.78),
+                fort = dt > 2.5 ? 1 : Math.min(1, dt * 0.9);
+            this.dekke = bland(this.dekke, mal, fort);
+            // Står du i en skrent, ser du ut over landet nedenfor. Det skal ikke drukne i tåke.
+            const her = hoyde(cx, cz);
+            let ned = 0;
+            for (let k = 0; k < 6; k++)
+                ned = Math.max(ned, her - hoyde(cx + Math.cos(k) * 75, cz + Math.sin(k) * 75));
+            this.dis = bland(this.dis, mal * (1 - jevn(ned, 9, 26)), fort);
         }
         this.leggGress(cx, cz, ms);
         this.leggBlomster(cx, cz, ms * 0.4);

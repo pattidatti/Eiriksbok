@@ -147,6 +147,15 @@ export const lysning = (x: number, z: number) => {
         );
     return d > r * 1.3 ? 0 : 1 - jevn(d * (1 + 0.2 * stoy(x / 9, z / 9)), r * 0.7, r);
 };
+/** Smale stier der dyr og folk har gått: 1 midt i tråkket og 0 utenfor. De bukter seg gjennom skog og eng. */
+export const traakk = (x: number, z: number) => {
+    const felt = (a: number, b: number) => stoy(a / 118 + 40, b / 118 - 17),
+        n = Math.abs(felt(x, z));
+    if (n > 0.055) return 0;
+    // Avstanden i meter til midten av tråkket, så det er like bredt overalt.
+    const f = Math.hypot(felt(x + 2, z) - felt(x - 2, z), felt(x, z + 2) - felt(x, z - 2)) / 4;
+    return 1 - jevn(n / Math.max(f, 0.004), 0.7, 1.9);
+};
 /** Hvor tett skogen er, 0-1. `v` er hvor mye av hver landsdel det er i punktet. */
 const tetthetI = (v: Float32Array, x: number, z: number, h: number) => {
     const f = teigfelt(x, z);
@@ -247,7 +256,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
                 t = w[3] > 0.01 ? tetthetI(w, x, z, h) * ap : f;
             if (valg >= t || !ledig(x, z, h, 2, 0.75)) continue;
             const dk = tilKjempe(x, z);
-            if (dk < 10.5) continue;
+            if (dk < 10.5 || traakk(x, z) > 0.02) continue;
             landIPunkt(x, z, w);
             // I kanten av skogen er trærne yngre, og noen har ikke rukket å bli store.
             const inne = jevn(t, 0.12, 0.62),
@@ -330,6 +339,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
                 if (d < (slag === 'busk' ? 24 : 30)) continue;
             }
             if (Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z) < 27) continue;
+            if (slag !== 'velt' && traakk(x, z) > (slag === 'ung' ? 0.02 : 0)) continue;
             // Ikke tvers gjennom en stamme.
             const plass = slag === 'blokk' ? 1.5 * stor : slag === 'velt' ? 3 : 0.5;
             if (

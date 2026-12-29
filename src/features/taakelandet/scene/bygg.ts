@@ -370,7 +370,7 @@ export function stoff(o: T.MeshLambertMaterialParameters = {}, slag: Slag = 'fas
                 '#include <begin_vertex>',
                 `#include <begin_vertex>
  vec2 rot = instanceMatrix[3].xz;
- float svai = max(0., transformed.y - .8) * .02 * vindU;
+ float svai = .35 * (1. - exp(-max(0., transformed.y - .8) * .05)) * vindU;${slag === 'lov' ? ' if (dot(kort, kort) < .000001) svai *= .35;' : ''}
  float kast = sin(tidU * 1.4 + rot.x * .11 + rot.y * .07) + .5 * sin(tidU * 3.1 + rot.x * .5 + rot.y * .37);
  transformed.x += svai * kast; transformed.z += svai * kast * .6;
  ${
