@@ -201,7 +201,8 @@ export class Fiender {
     /** Er det trygt for de små monstrene her? */
     trygt(x: number, z: number) {
         const inne = (b: { x: number; z: number; r: number }) => Math.hypot(b.x - x, b.z - z) < b.r;
-        return this.lys.some(inne) || this.hjem.some(inne);
+        // Bjørnen holder de små monstrene unna.
+        return this.lys.some(inne) || this.hjem.some(inne) || this.s.funn.dyr.ri.evne('skremmer');
     }
     rekke(k: Kryp) {
         return ARTER[k.dyr].rekke;

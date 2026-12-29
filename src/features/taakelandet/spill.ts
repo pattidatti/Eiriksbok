@@ -68,6 +68,7 @@ import {
     type Haug,
     type Spiller,
 } from './regler/spiller';
+import { fornyRidedyr } from './regler/ridedyr';
 import { Stoffer } from './regler/stoffer';
 import { bland, jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
@@ -126,6 +127,7 @@ import { Oye } from './scene/frisikt';
 import { Forberedelser } from './forbered';
 import { Kongesal } from './kongesal';
 import { dyrestoff } from './scene/dyremodeller';
+import { rideprover } from './scene/rideflokk';
 import { Skattene } from './scene/skatter';
 import { Klynge } from './scene/klynge';
 import { Blikk, ruver } from './scene/blikk';
@@ -357,6 +359,7 @@ export class Spill {
         this.fiender = new Fiender(this);
         this.samfunn = new Samfunn(this, w);
         fornyMaal(sp);
+        fornyRidedyr(sp);
         this.gardene = new Gardene(this);
         this.lysene = new Lysene(this);
         this.gamleSekker();
@@ -685,6 +688,7 @@ export class Spill {
         await f.resten([
             ...huleprover(),
             prove(dyrestoff()),
+            ...rideprover(),
             ...this.folk.prover().map((m) => prove(m)),
             ...this.villmark.kjemper.prover(),
             prove(stoff({}, 'mobel')),
@@ -953,6 +957,7 @@ export class Spill {
         else if (t === 'rull') this.rull();
         else if (t === 'hopp') this.kropp.hopp();
         else if (t === 'bruk') this.bruk?.gjor();
+        else if (t === 'dyr') this.funn.dyr.ri.knapp();
         else if (t === 'spis') this.spis();
         else if (t === 'vri') this.bygging.vri();
         else if (t === 'hoyreklikk') {
@@ -1779,6 +1784,8 @@ export class Spill {
         this.usaarbar = 0.55;
         this.skadetid = 0;
         const d = Math.hypot(j.x - fx, j.z - fz) || 1;
+        // Et slag kaster deg av dyret, om det ikke er jerven du sitter på.
+        if (dytt > 0 && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
         j.blink = 0.18;
         this.frys = 0.06;
@@ -2555,7 +2562,8 @@ export class Spill {
             this.nett.iTaaka() ||
             this.naa - this.egetKast < 9 ||
             this.naa - this.sjefsild < 5;
-        if (r && r.ild > 0 && min && j.rull <= 0 && this.nede <= 0) {
+        const taaler = this.funn.dyr.ri.evne('ildfast');
+        if (r && r.ild > 0 && min && j.rull <= 0 && this.nede <= 0 && !taaler) {
             this.ildtid += dt;
             if (this.ildtid > 0.35) {
                 this.ildtid = 0;

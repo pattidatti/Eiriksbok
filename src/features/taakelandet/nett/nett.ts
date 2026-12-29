@@ -18,7 +18,6 @@ import { verdenstid } from '../scene/kjemper';
 import {
     FLAGG,
     FOLGE_MAKS,
-    RIDBIT,
     VENDT,
     lesVend,
     medVend,
@@ -217,7 +216,8 @@ export class Nett {
     steg(dt: number) {
         const s = this.s,
             j = s.jeg,
-            na = s.naa;
+            na = s.naa,
+            { ri } = s.funn.dyr;
         this.andre.steg(dt);
         this.gjorPlass(dt);
         if (this.spor && this.spor.til < na) {
@@ -233,8 +233,8 @@ export class Nett {
                 (j.rull > 0 ? FLAGG.rull : 0) |
                 (s.nede > 0 ? FLAGG.nede : 0) |
                 (s.usaarbar > 0.6 ? FLAGG.skjult : 0) |
-                (s.funn.rir << RIDBIT) |
-                (kan(s.sp, 'blomsterspor') ? FLAGG.blomster : 0) |
+                s.funn.medRitt(0) |
+                (kan(s.sp, 'blomsterspor') || ri.evne('lyser') ? FLAGG.blomster : 0) |
                 (!s.hule && s.fiender.trygt(j.x, j.z) ? FLAGG.lys : 0) |
                 { gaa: 0, luft: 0, klatre: FLAGG.klatre, sveve: FLAGG.sveve, svom: FLAGG.svom }[
                     s.kropp.modus

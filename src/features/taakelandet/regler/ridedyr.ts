@@ -284,6 +284,8 @@ export const fartMed = (id: Ridedyrid, sal: Trinn) =>
 const DYRBIT = 19,
     SALBIT = 23,
     GAMMELBIT = 8;
+/** Stormfuglen. Den er ikke noe ridedyr, men de som har fanget den, sitter på den. */
+export const FUGL = 4 << GAMMELBIT;
 /** Pakker dyret og salen inn i flaggene. De gamle bitene fylles med det dyret som likner mest. */
 export const medDyr = (flagg: number, id: Ridedyrid | null, sal: Trinn) =>
     id

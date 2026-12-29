@@ -26,6 +26,7 @@ import { Dyrene } from './dyr';
 import { funnkrone, kronestoff } from './funnkroner';
 import { KRONER, harKrone, type Lauvtre } from './kronedotter';
 import type { Dyreslag } from './dyremodeller';
+import { FUGL, medDyr } from '../regler/ridedyr';
 import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
 import { Toppene } from './topper';
@@ -404,7 +405,7 @@ export class Funnene {
         this.smaa = new Smaatt(s, this.hoy);
         this.naert = this.hoy ? 62 : 38;
         this.hjelp = new Modellhjelp(this.celle);
-        this.dyr = new Dyrene(s, this.hoy);
+        this.dyr = new Dyrene(s, this.hoy, this.hjelp);
         this.topper = new Toppene(s, this.hoy);
         this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
@@ -1261,9 +1262,14 @@ export class Funnene {
         const a = this.aktive.find((q) => q.f.slag === 'himmeloy' && q.d < 14);
         return a && j.y > a.f.y + 24 ? a.f : null;
     }
-    /** Hva du sitter på, til de andre elevene. 4 er fuglen. */
+    /** Rir du på noe? Stormfuglen er 99, for den bor ikke i noen stall. */
     get rir() {
-        return this.stunder.ri.oppe ? 4 : this.dyr.ri.nummer;
+        return this.stunder.ri.oppe ? 99 : this.dyr.ri.nummer;
+    }
+    /** Det samme, pakket inn i flaggene de andre elevene får. */
+    medRitt(flagg: number) {
+        const d = this.dyr.ri.rir;
+        return this.stunder.ri.oppe ? flagg | FUGL : medDyr(flagg, d?.id ?? null, d?.sal ?? 0);
     }
 
     /* ---------- det du kan gjøre der du står ---------- */

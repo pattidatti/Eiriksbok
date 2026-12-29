@@ -47,7 +47,9 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
         vink = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'bygg'),
         sekk = useVelg(s, (q) => harFaatt(q.sp, 'sekk')),
         kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
-        nett = useVelg(s, (q) => !!q.nett);
+        nett = useVelg(s, (q) => !!q.nett),
+        dyr = useVelg(s, (q) => q.funn.dyr.ri.har && !q.tavle.s.rom),
+        rir = useVelg(s, (q) => q.funn.dyr.ri.oppe);
     return (
         <nav className="taake-knapper">
             {kanBygge && (
@@ -58,6 +60,16 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     className={`${bygger ? 'paa' : ''} ${vink ? 'puls' : ''}`}
                 >
                     <Tegn n="hammer" />
+                </Knapp>
+            )}
+            {dyr && (
+                <Knapp
+                    titel={rir ? 'Stig av' : 'Plystre på dyret ditt'}
+                    tast={beroring ? undefined : 'H'}
+                    paa={() => s.trykk('dyr')}
+                    className={rir ? 'paa' : ''}
+                >
+                    <Tegn n="dyr" />
                 </Knapp>
             )}
             {sekk && (

@@ -7,6 +7,7 @@ import type { Ridedyrid } from '../regler/ridedyr';
 import type { Trinn } from '../regler/ting';
 import { egneFarger, hvitfarge, stoff } from './bygg';
 import { LEDDKODE } from './dyrekropp';
+import { prove } from './forhaand';
 import type { Modellhjelp } from './modellhjelp';
 import { rideform } from './ridedyrmodeller';
 import { salform } from './salmodeller';
@@ -52,6 +53,8 @@ const rideskygge = () => {
     m.customProgramCacheKey = () => 'taake-rideskygge';
     return m;
 };
+/** Programmene de trenger, så de kan lages før det første dyret kommer. */
+export const rideprover = () => [prove(ridestoff(), true, rideskygge())];
 /** Formene som er kommet fra den andre tråden. */
 const klare = new Map<string, T.BufferGeometry>();
 export const leggInnRide = (navn: string, g: T.BufferGeometry) => klare.set(navn, g);

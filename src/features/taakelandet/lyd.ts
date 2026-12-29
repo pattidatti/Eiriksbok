@@ -533,6 +533,12 @@ const LYD = {
     },
     damp: (v: number) => sus(4200, 0.9, 0.35 * v, 0.6, 'highpass', 1800),
     puff: (v: number) => sus(260, 0.7, 0.6 * v, 0.5, 'lowpass', 700),
+    // To toner opp, som når du plystrer på en hund.
+    plystre: (v: number) => {
+        tone(1320, 0.16, 0.2 * v, 'sine', 1760);
+        tone(1320, 0.34, 0.24 * v, 'sine', 2350, 0.2);
+        sus(3800, 0.4, 0.05 * v, 5, 'bandpass', 5200, 0.05);
+    },
     skvulp: (v: number) => {
         sus(500, 0.35, 0.5 * v, 1, 'lowpass', 180);
         tone(260, 0.2, 0.2 * v, 'sine', 120);
