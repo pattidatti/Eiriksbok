@@ -90,7 +90,9 @@ const TAKT = 0.125,
     BYFOLK = 22,
     NAER = [130, 170],
     STYRT = [75, 110],
-    SEKKER = 1800;
+    SEKKER = 1800,
+    /** Så mange sekunder etter at noen gikk inn i en hule, kan andre slå følge der inne. */
+    SAMMEN = 120;
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 export class Tjener {
@@ -212,6 +214,20 @@ export class Tjener {
         const d = this.w.dag - t.sist;
         t.sist = this.w.dag;
         if (d > 0) besokTeig(t, this.w, Math.min(14, d));
+    }
+    /** Går elever inn i den samme hula omtrent samtidig, havner de sammen. Et følge holder alltid sammen. */
+    private huleRom(j: Inne, fro: number) {
+        const start = `h:${fro}:`;
+        if (!j.folge)
+            for (const o of this.inne.values())
+                if (
+                    o !== j &&
+                    o.rom.startsWith(start) &&
+                    this.naa - o.inngang < SAMMEN &&
+                    [...this.inne.values()].filter((q) => q.rom === o.rom).length < 5
+                )
+                    return o.rom;
+        return start + (j.folge || `s${j.id}`);
     }
     private maske(j: Inne) {
         return !j.rom && landsdel(j.x, j.z) === 'taake';
@@ -408,7 +424,7 @@ export class Tjener {
             case 'hule': {
                 if (!nummer(p[1])) return;
                 if (j.styrt) this.slipp(j, true);
-                j.rom = `h:${p[1] | 0}:${j.folge || `s${j.id}`}`;
+                j.rom = this.huleRom(j, p[1] | 0);
                 j.inngang = this.naa;
                 j.bytter++;
                 return;
