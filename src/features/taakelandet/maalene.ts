@@ -13,7 +13,7 @@ import {
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HULER } from './regler/huler';
 import { HENT } from './regler/natur';
-import { antall } from './regler/ting';
+import { antall, type Tingen } from './regler/ting';
 import { naaMaal, type Sted } from './regler/spiller';
 import { ENGA, VINGEKISTE } from './apning';
 import { skiltet } from './scene/teiger';
@@ -70,6 +70,19 @@ const punktet = (s: Spill, sted?: Sted): Punkt => {
             return benk('ovn');
         case 'benk':
             return benk('arbeidsbenk');
+        case 'smie': {
+            // Først malm, så barrer i ovnen, og til slutt smia.
+            const har = (t: Tingen) => antall(s.sp.sekk, t),
+                mangler = 3 - har('barre');
+            if (mangler < 1) return benk('smie');
+            if (har('kobbermalm') >= mangler * 2) return benk('ovn');
+            const k = naermest(
+                [...s.natur.naert(x, z, 90)].filter((q) => q.slag === 'kobber'),
+                x,
+                z
+            );
+            return k ? { x: k.x, z: k.z, y: bakke(k.x, k.z) + 2.4 } : DALGROTTA;
+        }
         case 'grotte':
             return DALGROTTA;
         case 'ishall':

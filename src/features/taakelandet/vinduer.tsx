@@ -348,7 +348,7 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
         </ul>
         <p className="fot">
             {benk === 'smie' &&
-                niva(s.sp, 'smi') < 3 &&
+                niva(s.sp, 'smi') < 2 &&
                 'Du lærer å smi når du smelter kobbermalm i ovnen. '}
             Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
         </p>

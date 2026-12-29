@@ -285,7 +285,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
         'sverd1',
         'smie',
         'smi',
-        3,
+        2,
         60,
         [
             ['barre', 3],
