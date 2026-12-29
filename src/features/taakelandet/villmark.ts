@@ -14,7 +14,8 @@
 // Så lenge `natta` finnes og `natta.forbi` er falsk, er den ikke gått ennå.
 //
 // Sammen med andre: de store går etter klokka i verden, så alle ser dem på samme sted uten at noe sendes.
-// Hendelser og små funn er bare dine. Scener med monstre settes ikke opp når tjeneren styrer monstrene.
+// Hendelsene deler dere: én av dere velger, og alle får den samme (se hendelser/leder.ts). Bålene dere tenner,
+// ser alle. Små funn er bare dine.
 
 import * as T from 'three';
 import { SETT, funnRundt, harGjort } from './regler/funn';
@@ -76,6 +77,10 @@ export class Villmark {
         this.veilys = { x, y, z, mx: f.x, mz: f.z, t: 0 };
         lyd('fro', 0.5);
         return f.navn;
+    }
+    /** En annen har tent et bål. Er det på en bålplass, er det den som brenner. */
+    tent(x: number, z: number, s: number, sek: number) {
+        if (!this.biter.tent(x, z, sek)) this.leder.tent(x, z, s, sek);
     }
     /** Noe stort går forbi leiren. Gir turen, eller null hvis det ikke går an å komme fram her. */
     forsteNatt(): Forbigang | null {

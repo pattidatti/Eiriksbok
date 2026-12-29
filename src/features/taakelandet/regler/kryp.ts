@@ -84,6 +84,8 @@ export type Kryp = {
     vaken?: number;
     /** Dit den går når den er rolig, og hvor fort. Hendelsene styrer den med dette. */
     vei?: { x: number; z: number; fart: number } | null;
+    /** Hendelsen den er med i, og hvilken av dem den er (regler/manus.ts). */
+    rolle?: [hendelse: number, nr: number];
     /** Hvor lenge den har presset mot noe uten å komme videre, sekunder igjen den går til siden, og hvilken. */
     treg?: number;
     unna?: number;

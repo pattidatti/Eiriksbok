@@ -114,6 +114,7 @@ export class Dagen {
             p = this.baalplass();
         if (!p || !ta(s.sp.sekk, 'tre', VED)) return lyd('nei');
         this.baal = [...this.baal, { ...p, s: 1.1, brenner: true, tent: s.naa }].slice(-3);
+        s.nett?.si(['tent', +p.x.toFixed(1), +p.z.toFixed(1), 1.1], true);
         gjor(s.sp, 'baal');
         s.natur.rydd(p.x, p.z, 1.4);
         s.natur.glemGress(p.x, p.z, 2.5);

@@ -2,7 +2,8 @@
 // roper om hjelp. Alle trenger deg, og alle har noe å gi.
 
 import { lyd } from '../lyd';
-import { bakke, veiVed } from '../regler/kart';
+import { bakke } from '../regler/kart';
+import { veiretning } from '../regler/manus';
 import { gjor, maksLiv } from '../regler/spiller';
 import { MAT, antall, ta, type Tingen } from '../regler/ting';
 import { erTre } from '../scene/natur';
@@ -15,7 +16,7 @@ const R = Math.random,
 /* ---------- treet som falt ---------- */
 const treet: Scene['lag'] = (r) => {
     const s = r.s,
-        v = R() * 6.28,
+        v = r.R() * 6.28,
         // Ligger det et tre i nærheten, faller det på ordentlig. Du hører det før du ser det.
         t = [...s.natur.naert(r.x, r.z, 16)].find((q) => erTre(q.slag));
     if (t) s.natur.fell(t, v, s.naa + 300);
@@ -32,8 +33,8 @@ const treet: Scene['lag'] = (r) => {
         loft = 0,
         fri = 0,
         hakk = false;
-    const hjelp = (n: number) => {
-        loft += n;
+    const hjelp = () => {
+        loft++;
         lyd('knak', 0.6);
         s.kamera.stot(0.06);
         s.effekter.sprut(r.x, r.y + 0.8, r.z, 8, ['#f0d2a0', '#8a5d38'], { fart: 3, opp: 4 });
@@ -62,7 +63,7 @@ const treet: Scene['lag'] = (r) => {
             stokk.y = r.y + 0.12 * loft + Math.max(0, Math.sin(r.tid * 9)) * 0.03 * (loft ? 1 : 0);
             // Å hogge på stokken virker også.
             const slaar = s.jeg.slag >= 0.3 && r.naer() < 3.2;
-            if (slaar && !hakk) hjelp(1);
+            if (slaar && !hakk) r.velg('loft');
             hakk = slaar;
             if ((rop -= dt) < 0) {
                 rop = 5 + R() * 3;
@@ -71,13 +72,15 @@ const treet: Scene['lag'] = (r) => {
             }
             return false;
         },
-        bruk: () => (!fri && r.naer() < 3 ? { tekst: 'Løft stokken', gjor: () => hjelp(1) } : null),
+        valg: hjelp,
+        bruk: () =>
+            !fri && r.naer() < 3 ? { tekst: 'Løft stokken', gjor: () => r.velg('loft') } : null,
     };
 };
 
 /* ---------- bålet noen nettopp gikk fra ---------- */
 const baalet: Scene['lag'] = (r) => {
-    const s = r.s,
+    const { s, R } = r,
         b = r.tenn(r.x, r.z, 0.95, false),
         v = r.r + (R() - 0.5) * 2.2,
         lang = 24 + R() * 10,
@@ -107,10 +110,8 @@ const baalet: Scene['lag'] = (r) => {
         lenge = 0;
     return {
         steg(dt) {
-            const d = r.naer();
-            if (b.brenner && d < 5) {
-                lenge += dt;
-            }
+            const d = r.noen();
+            if (b.brenner && d < 5) lenge += dt;
             if (b.brenner && kommer && !eier && lenge > 5 && !tatt) {
                 eier = r.person('noen', ex, ez, v + Math.PI);
                 sekk.vis = 0;
@@ -137,36 +138,39 @@ const baalet: Scene['lag'] = (r) => {
             }
             return (tatt && r.naer() > 40) || (tatt && spist && r.tid > 30);
         },
+        valg(v) {
+            if (v === 'sekk' && !tatt && !eier) {
+                tatt = true;
+                sekk.vis = 0;
+                r.gi(ex, ez, {
+                    kobber: 10,
+                    ting: [[velg<Tingen>(['krukke', 'tau', 'olje', 'suppe']), 1]],
+                    xp: ['klatre', 14],
+                });
+            }
+            if (v !== 'blaas' || b.brenner) return;
+            b.brenner = true;
+            lyd('brann', 0.7);
+            s.effekter.sprut(r.x, r.y + 0.4, r.z, 20, ['#ffb63c', '#ff7a2e'], {
+                fart: 2,
+                opp: 5,
+                s: 0.16,
+                g: 1,
+                liv: 1.2,
+                glo: true,
+            });
+        },
         bruk: () => {
             if (!tatt && !eier && r.naer(ex, ez) < 2.2)
                 return {
                     tekst: 'Ta den glemte sekken',
-                    gjor: () => {
-                        tatt = true;
-                        sekk.vis = 0;
-                        r.gi(ex, ez, {
-                            kobber: 10,
-                            ting: [[velg<Tingen>(['krukke', 'tau', 'olje', 'suppe']), 1]],
-                            xp: ['klatre', 14],
-                        });
-                    },
+                    gjor: () => r.velg('sekk'),
                 };
             if (r.naer() > 2.6) return null;
             if (!b.brenner)
                 return {
                     tekst: 'Blås liv i bålet',
-                    gjor: () => {
-                        b.brenner = true;
-                        lyd('brann', 0.7);
-                        s.effekter.sprut(r.x, r.y + 0.4, r.z, 20, ['#ffb63c', '#ff7a2e'], {
-                            fart: 2,
-                            opp: 5,
-                            s: 0.16,
-                            g: 1,
-                            liv: 1.2,
-                            glo: true,
-                        });
-                    },
+                    gjor: () => r.velg('blaas'),
                 };
             if (!spist)
                 return {
@@ -187,144 +191,97 @@ const baalet: Scene['lag'] = (r) => {
 };
 
 /* ---------- kjøpmannen som blir overfalt ---------- */
-const overfallet: Scene['lag'] = (r) => {
-    const s = r.s,
-        langs = (() => {
-            const e = veiVed(r.x, r.z).d,
-                a = veiVed(r.x + 4, r.z).d - e,
-                b = veiVed(r.x, r.z + 4).d - e;
-            return Math.atan2(-b, a) + (R() < 0.5 ? 0 : Math.PI);
-        })(),
-        f = r.person('kusk', r.x + 1.6, r.z, langs),
-        [vx, vz] = [r.x - Math.sin(langs) * 1.4, r.z - Math.cos(langs) * 1.4];
-    r.legg('vogn', vx, vz, { r: langs, rz: 0.13 });
-    r.legg('kasse', r.x + Math.cos(langs) * 2.1, r.z - Math.sin(langs) * 2.1, {
-        r: 1,
-        rx: 1.57,
-        s: 0.85,
-    });
-    r.legg('tonne', r.x - Math.cos(langs) * 2.6, r.z + Math.sin(langs) * 1.6, { r: 2 });
-    let liv = 60,
-        fri = 0,
-        slutt: 'reddet' | 'tapt' | null = null,
-        t = 0,
-        rop = 0.4;
-    const n = r.l.utetid > 1500 ? 4 : 3,
-        mal = r.maal(f, 'tusser', (skade, k) => {
-            liv -= skade * 0.55;
-            f.blink = 0.14;
-            lyd('au', Math.max(0, 0.7 - r.naer() / 60));
-            f.x += Math.sin(k.r) * 0.3;
-            f.z += Math.cos(k.r) * 0.3;
-        }),
-        tusser = Array.from({ length: n }, (_, i) => {
-            const a = (i / n) * 6.28;
-            return r.monster('tusse', r.x + Math.sin(a) * 4.4, r.z + Math.cos(a) * 4.4, {
-                lag: 'tusser',
-                vaken: 0.55,
-            });
-        }),
-        ferdig = (hvordan: 'reddet' | 'tapt') => {
-            slutt = hvordan;
-            t = 0;
-            mal.skjult = true;
-            for (const k of tusser) k.vaken = 1;
-        };
-    return {
-        sted: () => f,
-        steg(dt) {
-            t += dt;
-            mal.x = f.x;
-            mal.z = f.z;
-            const lever = r.levende;
-            if (slutt === 'tapt') {
-                r.gaa(f, f.x + Math.sin(langs) * 20, f.z + Math.cos(langs) * 20, 4.6, dt);
-                return t > 5;
-            }
-            if (slutt) {
-                const d = r.naer(f.x, f.z);
-                if (d > 3.2 && t < 9) r.gaa(f, s.jeg.x, s.jeg.z, 2.4, dt);
-                else r.staa(f, dt, s.jeg);
-                if (d < 5 && !fri) {
-                    fri = -1;
+const PRIS = 12,
+    overfallet: Scene['lag'] = (r) => {
+        const s = r.s,
+            { m } = r,
+            langs = veiretning(m),
+            f = r.person('kusk', r.x + 1.6, r.z, langs),
+            [vx, vz] = [r.x - Math.sin(langs) * 1.4, r.z - Math.cos(langs) * 1.4];
+        r.legg('vogn', vx, vz, { r: langs, rz: 0.13 });
+        r.legg('kasse', r.x + Math.cos(langs) * 2.1, r.z - Math.sin(langs) * 2.1, {
+            r: 1,
+            rx: 1.57,
+            s: 0.85,
+        });
+        r.legg('tonne', r.x - Math.cos(langs) * 2.6, r.z + Math.sin(langs) * 1.6, { r: 2 });
+        let liv = 60,
+            takket = false,
+            slutt = 0,
+            t = 0,
+            rop = 0.4;
+        return {
+            sted: () => f,
+            steg(dt) {
+                t += dt;
+                if (m.fase && !slutt) {
+                    slutt = m.fase;
+                    t = 0;
+                    if (slutt === 2) r.si(f, 'Ta det! Ta alt sammen!', 2.6);
+                    // De er bare opptatt med noe annet. Da stikker han mens han kan.
+                    else if (slutt === 1 && !r.tomt) r.si(f, 'Nå! Løp!', 2);
+                }
+                if (slutt === 2) {
+                    r.gaa(f, f.x + Math.sin(langs) * 20, f.z + Math.cos(langs) * 20, 4.6, dt);
+                    return t > 5;
+                }
+                if (slutt) {
+                    const j = r.naermest(f.x, f.z),
+                        d = Math.hypot(j.x - f.x, j.z - f.z);
+                    if (d > 3.2 && t < 9) r.gaa(f, j.x, j.z, 2.4, dt);
+                    else r.staa(f, dt, j);
+                    if (d < 5 && !takket) {
+                        takket = true;
+                        r.si(
+                            f,
+                            velg(['Du reddet både meg og lasset!', 'Uten deg hadde de tatt alt.']),
+                            3.4
+                        );
+                        r.gi(f.x, f.z, {
+                            kobber: 22,
+                            ting: [[velg<Tingen>(['stek', 'ild', 'royk', 'barre', 'suppe']), 2]],
+                            xp: ['slaas', 28],
+                        });
+                        gjor(s.sp, 'reddet');
+                        f.gjor = 'vinke';
+                    }
+                    return t > 11;
+                }
+                const [x, z, igjen] = m.d;
+                if (igjen !== undefined) {
+                    if (igjen < liv) {
+                        f.blink = 0.14;
+                        lyd('au', Math.max(0, 0.7 - r.naer() / 60));
+                    }
+                    liv = igjen;
+                    f.x += (x - f.x) * Math.min(1, dt * 9);
+                    f.z += (z - f.z) * Math.min(1, dt * 9);
+                }
+                r.staa(f, dt, r.levende[0]);
+                f.kvetsj = Math.max(f.kvetsj, 0.12);
+                if ((rop -= dt) < 0) {
+                    rop = 3.4 + R() * 2;
+                    r.lyd('rop', f.x, f.z, 1, 130);
                     r.si(
                         f,
-                        velg(['Du reddet både meg og lasset!', 'Uten deg hadde de tatt alt.']),
-                        3.4
+                        velg(['Hjelp! Tyver!', 'Slipp lasset mitt!', 'Noen! Vær så snill!']),
+                        2.2
                     );
-                    r.gi(f.x, f.z, {
-                        kobber: 22,
-                        ting: [[velg<Tingen>(['stek', 'ild', 'royk', 'barre', 'suppe']), 2]],
-                        xp: ['slaas', 28],
-                    });
-                    gjor(s.sp, 'reddet');
-                    f.gjor = 'vinke';
                 }
-                return t > 11;
-            }
-            // De danser rundt vogna og plukker ned ting.
-            tusser.forEach((k, i) => {
-                const a = r.tid * 0.5 + (i / n) * 6.28;
-                k.vei = { x: r.x + Math.sin(a) * 2.6, z: r.z + Math.cos(a) * 2.6, fart: 0.6 };
-                k.hx = k.x;
-                k.hz = k.z;
-            });
-            r.staa(f, dt, lever[0]);
-            f.kvetsj = Math.max(f.kvetsj, 0.12);
-            if ((rop -= dt) < 0) {
-                rop = 3.4 + R() * 2;
-                r.lyd('rop', f.x, f.z, 1, 130);
-                r.si(f, velg(['Hjelp! Tyver!', 'Slipp lasset mitt!', 'Noen! Vær så snill!']), 2.2);
-            }
-            if (!lever.length) ferdig('reddet');
-            // Er alle opptatt med noe annet, stikker han av med lasset. Åte og røyk virker like godt som sverd.
-            const opptatt = lever.every(
-                (k) => ['aate', 'spis', 'nede', 'let'].includes(k.t) || k.blind > 0 || k.brenner > 0
-            );
-            fri = opptatt && lever.length ? fri + dt : 0;
-            if (fri > 1.6) {
-                r.si(f, 'Nå! Løp!', 2);
-                fri = 0;
-                ferdig('reddet');
-            } else if (liv <= 0) {
-                r.si(f, 'Ta det! Ta alt sammen!', 2.6);
-                ferdig('tapt');
-            }
-            return false;
-        },
-        bruk: () => {
-            const pris = 12;
-            if (
-                slutt ||
-                r.naer(f.x, f.z) > 7 ||
-                s.sp.penger < pris ||
-                r.levende.some((k) => k.sint > 0)
-            )
-                return null;
-            return {
-                tekst: `Betal tussene ${pris} kobber`,
-                gjor: () => {
-                    s.sp.penger -= pris;
-                    lyd('mynt');
-                    r.lyd('fnis', r.x, r.z, 1, 60);
-                    for (const k of tusser) {
-                        k.vaken = 0;
-                        k.lag = undefined;
-                        const a = Math.atan2(k.x - s.jeg.x, k.z - s.jeg.z);
-                        k.t = 'ro';
-                        k.hx = k.x + Math.sin(a) * 40;
-                        k.hz = k.z + Math.cos(a) * 40;
-                        k.vei = { x: k.hx, z: k.hz, fart: 1.1 };
-                    }
-                    slutt = 'reddet';
-                    t = 0;
-                    mal.skjult = true;
-                    s.tavle.endret();
-                },
-            };
-        },
+                return false;
+            },
+            valg(_, meg) {
+                if (meg) s.sp.penger -= PRIS;
+                lyd('mynt');
+                r.lyd('fnis', r.x, r.z, 1, 60);
+                s.tavle.endret();
+            },
+            bruk: () =>
+                m.fase || slutt || !r.levende.length || r.naer(f.x, f.z) > 7 || s.sp.penger < PRIS
+                    ? null
+                    : { tekst: `Betal tussene ${PRIS} kobber`, gjor: () => r.velg('betal') },
+        };
     };
-};
 
 /* ---------- kramkaren ---------- */
 const PREMIER: [sjanse: number, tekst: string, ting: [Tingen, number][], kobber: number][] = [
@@ -351,7 +308,7 @@ const kramkaren: Scene['lag'] = (r) => {
         sang = 1;
     return {
         steg(dt) {
-            r.staa(f, dt, r.naer() < 14 ? s.jeg : undefined);
+            r.staa(f, dt, r.noen() < 14 ? r.naermest(f.x, f.z) : undefined);
             if ((sang -= dt) < 0) {
                 sang = 6 + R() * 4;
                 r.lyd('bjelle', r.x, r.z, 0.7, 70);
@@ -406,7 +363,7 @@ const vandreren: Scene['lag'] = (r) => {
         };
     return {
         steg(dt) {
-            r.staa(f, dt, r.naer() < 12 ? s.jeg : undefined);
+            r.staa(f, dt, r.noen() < 12 ? r.naermest(f.x, f.z) : undefined);
             if (!hilst && r.naer() < 8) {
                 hilst = true;
                 r.si(f, 'Føttene er slitne, og magen er tom.', 3.4, 1.9);
@@ -416,29 +373,26 @@ const vandreren: Scene['lag'] = (r) => {
             if (t > 2.4 && t - dt <= 2.4) pek();
             return t > 9;
         },
-        bruk: () => {
-            if (t >= 0 || r.naer() > 2.8) return null;
+        valg(v, meg) {
+            if (t >= 0) return;
+            if (v === 'vei') {
+                t = 2.3;
+                return lyd('klikk');
+            }
             const m = mat();
-            return m
-                ? {
-                      tekst: 'Del maten din',
-                      gjor: () => {
-                          ta(s.sp.sekk, m);
-                          t = 0;
-                          f.spiser = 1;
-                          lyd('spis');
-                          r.si(f, 'Du er snill. Ta dette, jeg har for mye å bære.', 2.6, 1.9);
-                          r.gi(f.x, f.z, { kobber: 16, ting: [['tau', 1]], xp: ['koke', 20] });
-                      },
-                  }
-                : {
-                      tekst: 'Spør om veien',
-                      gjor: () => {
-                          t = 2.3;
-                          lyd('klikk');
-                      },
-                  };
+            if (meg && m) ta(s.sp.sekk, m);
+            t = 0;
+            f.spiser = 1;
+            lyd('spis');
+            r.si(f, 'Du er snill. Ta dette, jeg har for mye å bære.', 2.6, 1.9);
+            r.gi(f.x, f.z, { kobber: 16, ting: [['tau', 1]], xp: ['koke', 20] });
         },
+        bruk: () =>
+            t >= 0 || r.naer() > 2.8
+                ? null
+                : mat()
+                  ? { tekst: 'Del maten din', gjor: () => r.velg('mat') }
+                  : { tekst: 'Spør om veien', gjor: () => r.velg('vei') },
     };
 };
 

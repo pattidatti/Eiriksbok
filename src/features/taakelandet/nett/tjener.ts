@@ -7,6 +7,23 @@
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import { nyttKryp, skad, spre, stegKryp, type Kryp, type Mal, type Treff } from '../regler/kryp';
+import {
+    LYSRING,
+    gyldigManus,
+    kortManus,
+    krigsmaal,
+    manusmaal,
+    slippManus,
+    slossKryp,
+    stedet,
+    stegManus,
+    treffManus,
+    valgManus,
+    type Bane,
+    type Manus,
+    type Med,
+} from '../regler/manus';
+import { KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { ANTALL_NAVN, ROP, erTeignavn, folkenavn } from '../regler/navn';
@@ -86,6 +103,22 @@ type Inne = {
     vedSted: number;
     /** Hvor mange koder eleven har prøvd siden hen kom inn. */
     gjettet?: number;
+    /** Når eleven sist begynte en hendelse, og når tjeneren tok over monstrene. */
+    scene: number;
+    overtatt: number;
+    /** Når eleven sist tente et bål, og hvilke bål eleven har fått vite om. */
+    tente: number;
+    serBaal: Set<number>;
+};
+/** Noe som skjer ute, og hvem som er med på det. */
+type Hendelse = {
+    m: Manus;
+    med: Set<number>;
+    /** Det som er gjort. Det meste kan bare gjøres én gang. */
+    gjort: Set<string>;
+    /** Noe nytt må sies med en gang. */
+    nytt: boolean;
+    til: number;
 };
 type Felt = {
     liste: Kryp[];
@@ -96,6 +129,7 @@ type Felt = {
     /** Nye reir og leirer venter til elevene har sagt hvem som er der fra før. */
     klar: number;
     kast: { tid: number; gjor: () => void }[];
+    hendelser: Hendelse[];
 };
 type Haug = { id: number; x: number; z: number; innhold: Sekk; til: number };
 const NOKKELFORM = /^[\w-]{20,60}$/,
@@ -108,7 +142,15 @@ const TAKT = 0.125,
     STYRT = [75, 110],
     SEKKER = 1800,
     /** Så mange sekunder etter at noen gikk inn i en hule, kan andre slå følge der inne. */
-    SAMMEN = 120;
+    SAMMEN = 120,
+    /** Sekunder mellom hver hendelse en elev kan begynne, og hvor nær den må være. */
+    MELLOM = 20,
+    SCENENAER = 110,
+    /** Er det flere monstre enn dette rundt dere, er det nok. */
+    TRANGT = 34,
+    /** Så lenge brenner et bål de andre har tent, i sekunder. */
+    BRENNER = 300;
+const MONSTERKORT = new Map(KORT.map((k) => [k.id, !!k.monstre]));
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 export class Tjener {
@@ -183,6 +225,10 @@ export class Tjener {
             kom: this.naa,
             slag: 0,
             vedSted: 0,
+            scene: -99,
+            overtatt: -99,
+            tente: -99,
+            serBaal: new Set(),
         };
         this.inne.set(id, j);
         const t = this.teiger.get(id);
@@ -297,6 +343,7 @@ export class Tjener {
                     tom: 0,
                     klar: 0,
                     kast: [],
+                    hendelser: [],
                 })
             );
         }
@@ -470,7 +517,26 @@ export class Tjener {
                 return void j.ko.push(['teig', t], ['kasse', n]);
             }
             case 'kryp':
-                return this.overta(j, p[1]);
+                return this.overta(j, p[1], p[2]);
+            case 'scene':
+                return this.nyScene(j, p[1]);
+            case 'valg':
+                return this.valgte(j, p[1], p[2]);
+            case 'tent': {
+                const [, x, z, st] = p;
+                if (
+                    ![x, z, st].every(nummer) ||
+                    j.rom ||
+                    Math.hypot(x - j.x, z - j.z) > 12 ||
+                    this.naa - j.tente < 5
+                )
+                    return;
+                j.tente = this.naa;
+                const b = { id: this.nr++, x, z, s: klem(st, 0.5, 1.5), til: this.naa + BRENNER };
+                j.serBaal.add(b.id);
+                this.baal.set(b.id, b);
+                return;
+            }
             case 'hule': {
                 if (!nummer(p[1])) return;
                 if (j.styrt) this.slipp(j, true);
@@ -667,11 +733,129 @@ export class Tjener {
         );
         this.verdenEndret = true;
     }
+    /* ---------- hendelser ---------- */
+    private baal = new Map<number, { id: number; x: number; z: number; s: number; til: number }>();
+    /** En elev begynner noe. Vi sjekker det, og sier det videre til dem som er nær. */
+    private nyScene(j: Inne, m: Manus) {
+        const f = this.felt.get(j.rom),
+            naer = (a: { x: number; z: number }, d: number) => Math.hypot(a.x - m.x, a.z - m.z) < d;
+        if (
+            !f ||
+            f.hule ||
+            !j.styrt ||
+            !gyldigManus(m) ||
+            !MONSTERKORT.has(m.id) ||
+            f.hendelser.some((h) => h.m.nr === m.nr)
+        )
+            return void (nummer(m?.nr) && j.ko.push(['ikkescene', m.nr]));
+        // Den som var midt i noe da vi tok over, får ta det med seg.
+        const flytter = m.t > 0 && this.naa - j.overtatt < 6;
+        if (
+            !naer(j, flytter ? 150 : SCENENAER) ||
+            (!flytter &&
+                (m.t > 1 ||
+                    this.naa - j.scene < MELLOM ||
+                    f.hendelser.some((h) => !h.m.over && h.m.t < MELLOM && naer(h.m, 150)) ||
+                    (MONSTERKORT.get(m.id) &&
+                        f.liste.filter((k) => k.t !== 'dod' && naer(k, 120)).length > TRANGT)))
+        )
+            return void j.ko.push(['ikkescene', m.nr]);
+        j.scene = this.naa;
+        f.hendelser.push({
+            m: { ...m, d: [...m.d] },
+            med: new Set([j.id]),
+            gjort: new Set(),
+            nytt: true,
+            til: this.naa + 330,
+        });
+    }
+    private valgte(j: Inne, nr: number, v: string) {
+        const f = this.felt.get(j.rom),
+            h = f?.hendelser.find((q) => q.m.nr === nr);
+        // Å løfte en stokk kan flere gjøre, flere ganger. Alt annet skjer bare én gang.
+        if (!f || !h || typeof v !== 'string' || v.length > 12 || !h.med.has(j.id)) return;
+        if (Math.hypot(j.x - h.m.x, j.z - h.m.z) > 130 || h.gjort.size > 12) return;
+        if (h.gjort.has(v) && v !== 'loft') return;
+        h.gjort.add(v);
+        valgManus(h.m, v, this.somMed(j), this.bane(f, j.rom));
+        h.nytt = true;
+        for (const id of h.med) if (id !== j.id) this.inne.get(id)?.ko.push(['valg', nr, v]);
+    }
+    private somMed(o: Inne): Med {
+        return {
+            id: o.id,
+            x: o.x,
+            z: o.z,
+            r: o.r,
+            fart: o.fart,
+            borte: !!(o.flagg & (FLAGG.nede | FLAGG.skjult)) || Math.hypot(o.x, o.z) < BYRADIUS + 6,
+            lys: !!(o.flagg & FLAGG.lys),
+        };
+    }
+    private bane(f: Felt, rom: string): Bane {
+        return {
+            liste: f.liste,
+            folk: [...this.inne.values()]
+                .filter((o) => o.styrt && o.rom === rom)
+                .map((o) => this.somMed(o)),
+            kolliderer: this.kolliderUte,
+            ny: (k) => {
+                k.id = this.nr++;
+                f.liste.push(k);
+            },
+            fjern: (k) => {
+                f.liste.splice(f.liste.indexOf(k), 1);
+            },
+        };
+    }
+    private stegHendelser(f: Felt, rom: string, her: Inne[], dt: number) {
+        const b = this.bane(f, rom);
+        for (const h of f.hendelser) {
+            const { fase, over, n } = h.m;
+            stegManus(h.m, dt, b);
+            if (h.m.fase !== fase || h.m.over !== over || h.m.n !== n) h.nytt = true;
+            // Vi sier fra når noe endrer seg, og ellers to ganger i sekundet. Det koster ingenting å sende ut.
+            if (!h.nytt && (h.m.over || this.runde % 4)) continue;
+            const p = stedet(h.m, f.liste),
+                u: Ut = ['scene', kortManus(h.m)],
+                // Er kista alt åpnet, er det for sent å bli med.
+                apen = !h.m.over && !h.gjort.size;
+            for (const o of her)
+                if (
+                    h.med.has(o.id) ||
+                    (apen &&
+                        Math.min(
+                            Math.hypot(o.x - p.x, o.z - p.z),
+                            Math.hypot(o.x - h.m.x, o.z - h.m.z)
+                        ) < SCENENAER)
+                ) {
+                    h.med.add(o.id);
+                    o.ko.push(u);
+                }
+            h.nytt = false;
+        }
+        if (this.runde % 8) return;
+        f.hendelser = f.hendelser.filter((h) => {
+            const igjen =
+                h.til > this.naa && her.some((o) => Math.hypot(o.x - h.m.x, o.z - h.m.z) < 260);
+            if (!igjen && !h.m.over) slippManus(h.m, f.liste);
+            return igjen;
+        });
+        // Monstrene fra det som er over, får gå når ingen er i nærheten.
+        const nr = new Set(f.hendelser.filter((h) => !h.m.over).map((h) => h.m.nr));
+        f.liste = f.liste.filter(
+            (k) =>
+                !k.rolle ||
+                nr.has(k.rolle[0]) ||
+                her.some((o) => Math.hypot(o.x - k.x, o.z - k.z) < 100)
+        );
+    }
     /* ---------- monstrene ---------- */
     private med = new Map<number, Set<number>>();
     /** Maskinen til eleven gir fra seg monstrene sine. De som alt er her, tas ikke imot. */
-    private overta(j: Inne, l: Kryp[]) {
+    private overta(j: Inne, l: Kryp[], hendelse?: Manus) {
         if (!j.styrt || !Array.isArray(l) || l.length > 60) return;
+        if (hendelse) this.nyScene(j, hendelse);
         const f = this.feltet(j.rom),
             har = new Set(f.liste.map((k) => k.bo));
         // I hula er det den som kom først, som vet hvem som er slått.
@@ -701,6 +885,9 @@ export class Tjener {
             k.stor = q.stor;
             k.land = q.land;
             k.bo = q.bo;
+            k.sint = klem(+q.sint || 0, 0, 30);
+            // De som er med i en hendelse, vet fortsatt hvem de er.
+            if (Array.isArray(q.rolle) && q.rolle.every(nummer)) k.rolle = [q.rolle[0], q.rolle[1]];
             f.liste.push(k);
             if (q.bo && !f.hule) f.vakt.overta(q.bo);
         }
@@ -712,22 +899,52 @@ export class Tjener {
         const f = this.felt.get(j.rom);
         if (!f) return void (stille || j.ko.push(['styrer', 0, j.bytter, []]));
         const andre = [...this.inne.values()].filter((o) => o !== j && o.rom === j.rom && o.styrt),
+            // En hendelse blir hos dem som fortsatt er der. Er det ingen, tar du den med deg, og alle i den.
+            med = f.hendelser.filter((h) => {
+                const p = stedet(h.m, f.liste);
+                return (
+                    h.med.has(j.id) &&
+                    !andre.some(
+                        (o) =>
+                            h.med.has(o.id) &&
+                            Math.hypot(p.x - o.x, p.z - o.z) <
+                                Math.max(95, Math.hypot(p.x - j.x, p.z - j.z))
+                    )
+                );
+            }),
+            iGang = (k: Kryp, l: Hendelse[]) =>
+                !!k.rolle && l.some((h) => !h.m.over && h.m.nr === k.rolle![0]),
             mine = f.liste.filter(
                 (k) =>
                     k.t !== 'dod' &&
-                    (f.hule
-                        ? !andre.length
-                        : Math.hypot(k.x - j.x, k.z - j.z) < 130 &&
-                          !andre.some((o) => Math.hypot(k.x - o.x, k.z - o.z) < 95))
+                    (iGang(k, med) ||
+                        (!iGang(k, f.hendelser) &&
+                            (f.hule
+                                ? !andre.length
+                                : Math.hypot(k.x - j.x, k.z - j.z) < 130 &&
+                                  !andre.some((o) => Math.hypot(k.x - o.x, k.z - o.z) < 95))))
             );
+        f.hendelser = f.hendelser.filter((h) => !med.includes(h));
+        for (const h of f.hendelser) h.med.delete(j.id);
         f.liste = f.liste.filter((k) => !mine.includes(k));
         for (const k of mine) this.med.delete(k.id);
-        if (!stille) j.ko.push(['styrer', 0, j.bytter, mine]);
+        if (!stille) j.ko.push(['styrer', 0, j.bytter, mine, med.map((h) => kortManus(h.m))]);
         if (!andre.length) this.felt.delete(j.rom);
     }
     private hendt(f: Felt, rom: string, l: Treff[]) {
         for (const h of l) {
             if (h.slag === 'treff') {
+                // Under null er det noen i en hendelse. Over en million er det et annet monster.
+                if (h.mal < 0) {
+                    const q = f.hendelser.find((v) => v.m.nr === -h.mal);
+                    if (q) treffManus(q.m, h.skade, h.fra);
+                    continue;
+                }
+                if (!this.inne.has(h.mal)) {
+                    const nye: Treff[] = [];
+                    if (slossKryp(f.liste, h.mal, h.skade, h.fra, nye)) this.hendt(f, rom, nye);
+                    continue;
+                }
                 this.inne.get(h.mal)?.ko.push(['au', h.fra.id, h.skade, h.fra.x, h.fra.z, h.kast]);
                 continue;
             }
@@ -785,6 +1002,7 @@ export class Tjener {
                             f.liste.push(k);
                         }
         }
+        if (!f.hule) this.stegHendelser(f, rom, her, dt);
         const mal: Mal[] = her.map((o) => ({
                 id: o.id,
                 x: o.x,
@@ -812,7 +1030,15 @@ export class Tjener {
                     ? (a: number, b: number, c: number, d: number) => veienI(h, a, b, c, d)
                     : undefined,
                 lengst: h ? 70 : 42,
+                // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.
+                lys: h
+                    ? undefined
+                    : her
+                          .filter((o) => o.flagg & FLAGG.lys)
+                          .map((o) => ({ x: o.x, z: o.z, r: LYSRING })),
             };
+        for (const h of f.hendelser) mal.push(...manusmaal(h.m));
+        mal.push(...krigsmaal(f.liste));
         for (const q of f.kast) if (q.tid <= this.naa) q.gjor();
         f.kast = f.kast.filter((q) => q.tid > this.naa);
         f.stoffer.steg(dt);
@@ -875,6 +1101,7 @@ export class Tjener {
             for (const j of alle) j.ko.push(['verden', this.w]);
         }
         for (const h of this.hauger.values()) if (h.til < this.naa) this.fjernHaug(h.id);
+        for (const b of this.baal.values()) if (b.til < this.naa) this.baal.delete(b.id);
         for (const [id, p] of this.nyss)
             if (this.naa - p.naar > VENTER) {
                 this.nyss.delete(id);
@@ -901,6 +1128,7 @@ export class Tjener {
             if (styrt && !j.styrt) {
                 const f = this.feltet(j.rom);
                 j.styrt = true;
+                j.overtatt = this.naa;
                 j.ko.push(['styrer', 1, j.bytter]);
                 f.klar = this.naa + 1.2;
                 // Den første i hula sender lista. Kommer det ingen, lager tjeneren monstrene selv.
@@ -962,6 +1190,11 @@ export class Tjener {
                 if (!j.serHaug.has(h.id) && Math.hypot(h.x - j.x, h.z - j.z) < 170) {
                     j.serHaug.add(h.id);
                     j.ko.push(['haug', h.id, h.x, h.z]);
+                }
+            for (const b of this.baal.values())
+                if (!j.serBaal.has(b.id) && Math.hypot(b.x - j.x, b.z - j.z) < 150) {
+                    j.serBaal.add(b.id);
+                    j.ko.push(['tent', b.x, b.z, b.s, Math.round(b.til - this.naa)]);
                 }
         }
         const f = j.styrt && this.felt.get(j.rom);

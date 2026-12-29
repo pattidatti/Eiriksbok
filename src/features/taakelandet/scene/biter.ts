@@ -152,6 +152,7 @@ export class Biter {
         ta(s.sp.sekk, 'tre', VED);
         this.brenner.set(b.id, s.naa + 300);
         this.tatt.set(b.id, s.naa);
+        s.nett?.si(['tent', +b.x.toFixed(1), +b.z.toFixed(1), 1.05], true);
         lyd('brann', 0.8);
         s.effekter.sprut(b.x, y + 0.4, b.z, 26, ['#ffb63c', '#ff7a2e'], {
             fart: 2.4,
@@ -164,6 +165,16 @@ export class Biter {
         s.gaXp('koke', 4);
         if (gjor(s.sp, 'tentbaal') === 1) s.tavle.si('Ulvene holder seg unna lyset.', 'god');
         s.tavle.endret();
+    }
+    /** En annen har tent bålplassen her. */
+    tent(x: number, z: number, sek: number) {
+        const b = this.naere.find(
+            (q) => q.slag === 'baalplass' && Math.hypot(q.x - x, q.z - z) < 1
+        );
+        if (!b) return false;
+        this.brenner.set(b.id, this.s.naa + sek);
+        this.tatt.set(b.id, this.s.naa);
+        return true;
     }
     /** Bålplassene i nærheten, også de som er sluknet. */
     get baal(): Baal[] {
