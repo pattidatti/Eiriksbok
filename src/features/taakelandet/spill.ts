@@ -16,6 +16,7 @@ import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Festningene } from './festningene';
+import { Gruvene } from './gruvene';
 import { Leirer } from './leirer';
 import {
     forTungtBilde,
@@ -68,7 +69,8 @@ import { BASERADIUS, baseVed, trygtHer } from './regler/baser';
 import { Hoyder } from './regler/flater';
 import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kryp';
 import { nivaVed, nivaene } from './regler/nivaer';
-import { HENT, hentingAv, type Ting } from './regler/natur';
+import { TRINN } from './scene/malmsteiner';
+import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
 import { godkjennGamle, laeresAv, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import { nykommer } from './regler/rolig';
@@ -244,6 +246,16 @@ const HVOR: Record<Land | 'hav', string> = {
     hav: 'ute ved havet',
 };
 const EGET = new T.Color();
+/** Fargene på flisene som spruter når du hakker. */
+const FLIS: Partial<Record<Ting['slag'], string[]>> = {
+    leire: ['#cf7a55', '#e0906a'],
+    kobber: ['#e88a4c', '#8d8078', '#4f9d89'],
+    jern: ['#a65a38', '#aeb7c6', '#5c5a66'],
+    varmestein: ['#ff7a28', '#ffc24a', '#3b3134'],
+    stjernemalm: ['#9ffff0', '#b8a4ff', '#4b4562'],
+    edelstein: ['#ffa3c0', '#96f0c4', '#7d7380'],
+    is: ['#d9f3fc', '#8fd0ee', '#ffffff'],
+};
 export class Spill {
     readonly scene = new T.Scene();
     readonly tegner: T.WebGLRenderer;
@@ -272,6 +284,7 @@ export class Spill {
     readonly bygging = new Bygging(this);
     readonly fiske: Fiske;
     readonly leirer: Leirer;
+    readonly gruvene: Gruvene;
     readonly festningene: Festningene;
     readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
@@ -489,6 +502,7 @@ export class Spill {
         this.falk = new Falk(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
+        this.gruvene = new Gruvene(this);
         this.festningene = new Festningene(this);
         this.smellring = new Smellring(this.scene);
         this.blomsterspor = new Blomsterspor(this);
@@ -1574,7 +1588,7 @@ export class Spill {
     }
     /** Det du kan hogge eller plukke der du står. Slaget, musa og tegnet på knappen spør alle her, så
      * knappen aldri lover noe som ikke skjer. */
-    private hentbar(v = this.front.paa ? this.front.v : this.jeg.r) {
+    hentbar(v = this.front.paa ? this.front.v : this.jeg.r) {
         const j = this.jeg,
             // Går du selv, eller er det monstre her, skal ingenting dra i deg.
             rolig =
@@ -1606,6 +1620,12 @@ export class Spill {
                 if (j.kombo === 3 && erTre(this.ting.slag) && kan(this.sp, 'virvelhugg'))
                     for (const t of [...this.natur.naert(j.x, j.z, 3.6)])
                         if (t !== this.ting && erTre(t.slag)) this.hakk(t);
+                // Jordskjelvet tar alle steinene rundt deg.
+                if (j.kombo === 3 && erStein(this.ting.slag) && kan(this.sp, 'jordskjelv')) {
+                    this.smellring.vis(j.x, j.y + 0.12, j.z, 4.6);
+                    for (const t of [...this.natur.naert(j.x, j.z, 5)])
+                        if (t !== this.ting && erStein(t.slag) && this.klarer(t)) this.hakk(t);
+                }
             } else if (this.skatt) this.hakkSkatt(this.skatt);
             else if (this.slaatt) {
                 const q = this.slaatt;
@@ -1728,6 +1748,13 @@ export class Spill {
         this.jeg.kvetsj = 0.16;
         this.hakk(t);
     }
+    /** Er du flink nok i Grave, og er hakka god nok? */
+    klarer(t: Ting) {
+        const h = HENT[t.slag]!;
+        return (
+            niva(this.sp, h.ferdighet) >= (h.niva ?? 0) && this.sp.utstyr.hakke >= (h.trinn ?? 0)
+        );
+    }
     private hakk(t: Ting) {
         const h = hentingAv(t),
             j = this.jeg,
@@ -1762,12 +1789,21 @@ export class Spill {
             liv =
                 erTre(t.slag) && (t.slag === 'ung' || t.s < 0.9) && kan(this.sp, 'letthogg')
                     ? 0
-                    : (this.tingliv.get(t.id) ?? h.liv) -
+                    : ((erStein(t.slag) && !this.natur.paabegynt(t)
+                          ? null
+                          : this.tingliv.get(t.id)) ?? h.liv) -
                       // Det aller første treet faller fort, så du får se det falle.
                       kraft * (erTre(t.slag) && !this.sp.gjort.hogd ? 1.8 : 1),
-            y = t.y + 1;
+            y = t.y + 1,
+            // Tre ganger på veien ryker det en stor bit av steinen.
+            del = (l: number) => Math.min(2, Math.floor((1 - l / h.liv) * TRINN)),
+            ryker = erStein(t.slag) && del(Math.max(0, liv)) > del(Math.min(h.liv, liv + kraft));
         // Hakket i stammen blir større for hvert hugg, så du ser hvor langt du er kommet.
-        this.natur.ryst(t, erTre(t.slag) ? klem(1 - liv / h.liv, 0, 1) : 0, j.vilR);
+        this.natur.ryst(
+            t,
+            erTre(t.slag) || erStein(t.slag) ? klem(1 - liv / h.liv, 0.01, 1) : 0,
+            j.vilR
+        );
         if (h.redskap === 'oks') {
             lyd('hugg');
             this.effekter.sprut(
@@ -1801,16 +1837,16 @@ export class Spill {
                 t.x,
                 t.y + 0.6,
                 t.z,
-                9,
-                t.slag === 'leire'
-                    ? ['#cf7a55', '#e0906a']
-                    : t.slag === 'kobber'
-                      ? ['#f09550', '#8d879f']
-                      : ['#a9a4ba', '#d6d1e2'],
-                { fart: 4, opp: 5 }
+                liv <= 0 ? 30 : ryker ? 20 : 9,
+                FLIS[t.slag] ?? ['#a9a4ba', '#d6d1e2'],
+                liv <= 0 || ryker ? { fart: 5.5, opp: 6.5, s: 0.24, liv: 0.9 } : { fart: 4, opp: 5 }
             );
+            if (ryker || liv <= 0) {
+                lyd('fall', 0.45);
+                this.stov(t.x, t.y, t.z, liv <= 0 ? 14 : 6);
+            }
         }
-        this.kamera.stot(0.05);
+        this.kamera.stot(ryker ? 0.11 : 0.05);
         if (erTre(t.slag)) this.samspill.mittHugg(t);
         if (liv > 0) {
             this.tingliv.set(t.id, liv);
@@ -1819,13 +1855,19 @@ export class Spill {
         }
         this.tingliv.delete(t.id);
         this.frys = 0.05;
-        this.natur.fell(
-            t,
-            j.vilR,
-            this.naa +
+        const stein = erStein(t.slag),
+            tilbake =
+                this.naa +
                 this.oya.tilbake(t.slag, h.tilbake) *
-                    (erTre(t.slag) && kan(this.sp, 'skogvokter') ? 0.5 : 1)
-        );
+                    (stein && kan(this.sp, 'raskgrunn')
+                        ? 0.67
+                        : erTre(t.slag) && kan(this.sp, 'skogvokter')
+                          ? 0.5
+                          : 1);
+        // En seig åre har mer å gi.
+        const mer = stein && kan(this.sp, 'seigaare') && this.rgn() < 0.25;
+        if (mer) this.tall.vis('Mer igjen!', t.x, t.y + 2, t.z, 'ord', 1.2, 1.2);
+        else this.natur.fell(t, j.vilR, tilbake);
         if (erTre(t.slag)) {
             lyd('knak');
             felte(this.sp);
@@ -1839,15 +1881,32 @@ export class Spill {
                     h.redskap === 'hakke' &&
                     t.slag !== 'stein' &&
                     kan(this.sp, 'rikaare') &&
-                    this.sp.gjort.malm! % 5 === 0,
+                    this.sp.gjort.malm! % (kan(this.sp, 'kongeaare') ? 3 : 5) === 0,
+                ekstra = h.redskap === 'hakke' && kan(this.sp, 'bergkonge') ? 1 : 0,
                 g = rik || (t.slag === 'urt' && kan(this.sp, 'gronn')) ? 2 : 1;
             for (const [q, n] of h.ut)
-                this.slippTing(q, n * g + this.bonus(niv), t.x, t.y + 0.4, t.z);
+                this.slippTing(q, n * g + this.bonus(niv) + ekstra, t.x, t.y + 0.4, t.z);
+            if (stein && t.slag !== 'edelstein' && !this.oya.egen) this.edelstein(t);
             lyd('fall', 0.5);
             this.oya.hentet(t);
         }
         this.gaXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
+    }
+    /** Av og til ligger det noe helt annet inni steinen. */
+    private edelstein(t: Ting) {
+        if (this.rgn() > EDELSJANSE * (kan(this.sp, 'skarptblikk') ? 2 : 1)) return;
+        this.slippTing('edelstein', 1, t.x, t.y + 0.9, t.z);
+        gjor(this.sp, 'edelstein');
+        this.tavle.si('Det lå en edelstein i steinen!', 'god');
+        lyd('fro');
+        this.effekter.sprut(t.x, t.y + 1, t.z, 22, ['#ff5d8a', '#58e08a', '#5fb8ff', '#ffffff'], {
+            fart: 3.5,
+            opp: 6,
+            s: 0.15,
+            liv: 1.1,
+            glo: true,
+        });
     }
     private mangler = -99;
     /** Med bare hendene får du ingenting ut av et tre eller en stein. Den rister litt, og det er alt. */
@@ -3005,6 +3064,7 @@ export class Spill {
         this.falk.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
+        this.gruvene.steg(dt);
         this.festningene.steg(dt);
         this.malmsyn(dt);
         this.smellring.steg(dt);
@@ -3760,6 +3820,7 @@ export class Spill {
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) {
             this.leirer.tegn(dt);
+            this.gruvene.tegn();
             this.festningene.tegn();
         }
         if (!this.hule) this.staldyr.tegn(dt);
