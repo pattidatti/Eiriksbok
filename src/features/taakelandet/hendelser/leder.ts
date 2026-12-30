@@ -12,6 +12,7 @@
 import * as T from 'three';
 import { trygtHer } from '../regler/baser';
 import { BYRADIUS, bakke, landsdel, veiVed, type Land } from '../regler/kart';
+import { bakholdNaer } from '../regler/bakhold';
 import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
 import { Regissor, TRAPP, farlighet, morkere, type Kort, type Situasjon } from '../regler/regissor';
@@ -220,6 +221,8 @@ export class Leder {
             this.folk.some((f) => Math.hypot(f.x - x, f.z - z) < 22) ||
             !fritt(s, x, z) ||
             Math.hypot(x, z) < BYRADIUS + 30 ||
+            // Et bakhold får være i fred. Det er nok som skjer der.
+            bakholdNaer(x, z, plass + 38) ||
             this.kjemper.opptar(x, z, 34) ||
             funnRundt(x, z, 60).some((f) => Math.hypot(f.x - x, f.z - z) < plass + 13) ||
             s.samfunn.alleTeiger.some((t) => Math.hypot(t.x - x, t.z - z) < plass + 32)
@@ -605,6 +608,7 @@ export class Leder {
         this.naa?.spill.tegn?.();
         this.baal.push(...this.lykter);
         s.villmark.ekstra();
+        s.bakhold.tegn();
         this.glo.ferdig();
         this.royk.ferdig();
     }

@@ -5,6 +5,7 @@ import { trygtHer } from './regler/baser';
 import {
     ARTER,
     alarm,
+    lederFalt,
     blaaser,
     langt,
     storslag,
@@ -57,6 +58,7 @@ export class Fiender {
     }
     legg(k: Kryp) {
         this.liste.push(k);
+        this.s.bakhold.ny(k);
         this.syn.set(k.id, { y: this.s.gulv(k.x, k.z), fase: R() * 6, vis: 0, helling: 0 });
         return k;
     }
@@ -79,7 +81,8 @@ export class Fiender {
             (x, z) => s.trykkVed(x, z),
             (k) => this.legg(k),
             (l) => this.fjern(l),
-            (f) => tattIDag(s.sp.gjort, f)
+            (f) => tattIDag(s.sp.gjort, f),
+            s.bakhold.klar
         );
     }
     /* ---------- når tjeneren styrer monstrene ---------- */
@@ -157,6 +160,7 @@ export class Fiender {
                 vz: m ? (m.vz + klem((z - m.z) / 0.125 + m.vz, -14, 14)) / 2 : 0,
             });
             nye.push(k);
+            if (!v && !forste) this.s.bakhold.ny(k);
             syn.set(k.id, v ?? { y: this.s.gulv(x, z), fase: R() * 6, vis: 0, helling: 0 });
         }
         // De døde får falle ferdig.
@@ -349,7 +353,9 @@ export class Fiender {
             const v = this.syn.get(k.id)!,
                 y = s.gulv(k.x, k.z);
             if (k.t === 'dod') this.fall(k, v, dt);
-            if (!v.utfor) v.y += (y - v.y) * Math.min(1, dt * 14);
+            const oppe = s.bakhold.hoyde(k);
+            if (oppe) v.y = y + oppe;
+            else if (!v.utfor) v.y += (y - v.y) * Math.min(1, dt * 14);
             v.vis = Math.min(1, v.vis + dt * 3);
             v.fase +=
                 (dt * k.fart * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 5.2 : 13)) /
@@ -505,6 +511,9 @@ export class Fiender {
             case 'dod': {
                 const a = ARTER[k.dyr];
                 lyd('fall', v);
+                // Er det tjeneren som styrer dem, har den gjort dette alt.
+                if (!this.speiler && lederFalt(this.liste, k))
+                    s.tall.vis('Flokken nøler!', k.x, y + 2.2, k.z, 'ord', 1.4);
                 // Den ble tatt av noen andre. Det den hadde på seg, ligger igjen.
                 if (k.avAndre) {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);

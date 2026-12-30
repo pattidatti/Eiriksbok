@@ -268,6 +268,29 @@ export const gjorLeder = (k: Kryp) => {
     k.liv = k.maks = livFor(k);
     return k;
 };
+/** Den som går først i en ulveflokk. Den er litt større og tre nivåer over de andre, men ingen høvding. */
+const FLOKKLEDER = 1.19;
+export const erFlokkleder = (k: Pick<Kryp, 'dyr' | 'stor'>) =>
+    k.dyr === 'ulv' && Math.abs((k.stor ?? 1) - FLOKKLEDER) < 0.015;
+export const gjorFlokkleder = (k: Kryp) => {
+    k.styrke = styrkeFor(nivaAv(k) + 3);
+    k.stor = FLOKKLEDER;
+    k.liv = k.maks = livFor(k);
+    return k;
+};
+/** Så lenge nøler resten når lederen faller, i sekunder. */
+const NOLER = 2.2;
+/** Lederen falt. Resten av flokken nøler, og da er det din tur. Svarer ja når det var noen igjen. */
+export const lederFalt = (l: Kryp[], leder: Kryp) => {
+    if (!erFlokkleder(leder) || !leder.bo) return false;
+    const resten = l.filter((k) => k !== leder && k.bo === leder.bo && k.t !== 'dod');
+    for (const k of resten) {
+        k.t = 'pust';
+        k.tid = NOLER;
+        k.slag = 0;
+    }
+    return resten.length > 0;
+};
 /** Gjør den til sjefen i en festning. */
 export const gjorSjef = (k: Kryp, sjef: Sjef) => {
     k.verv = sjef;

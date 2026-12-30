@@ -4,6 +4,7 @@ import * as T from 'three';
 import { bukken } from '../regler/bukk';
 import { bakke, type Land } from '../regler/kart';
 import {
+    erFlokkleder,
     ARTER,
     SPRANGTID,
     STUP,
@@ -436,7 +437,10 @@ export class Flokk {
         const sliten = m.sliten,
             s =
                 v.vis *
-                (konge ? STORRELSE.tusse * KONGE : STORRELSE[k.dyr] * (k.stor ?? vokst(k))) *
+                (konge
+                    ? STORRELSE.tusse * KONGE
+                    : STORRELSE[k.dyr] *
+                      (erFlokkleder(k) ? k.stor! * vokst(k) : (k.stor ?? vokst(k)))) *
                 (dod
                     ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
                     : 1);

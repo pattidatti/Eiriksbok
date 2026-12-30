@@ -17,6 +17,7 @@ import {
     type Kryp,
     type Treff,
 } from './kryp';
+import { fyllBakhold, type Bakhold } from './bakhold';
 import { gruveVed } from './gruver';
 import { HENT, lagRute, type Vekst } from './natur';
 import { Stoffer } from './stoffer';
@@ -239,6 +240,66 @@ describe('nivåene passer sammen hele veien fra 1 til 99', () => {
     });
     it('lar en flink elev komme til toppen, men ikke fort', () => {
         expect(kampxpFor(99)).toBeGreaterThan(2e7);
+    });
+});
+
+describe('bakholdene på veiene', () => {
+    /** Eleven kommer gående og slåss til det er over. Ingen mat, og ingen krukker. */
+    const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa(mitt)) => {
+        let vant = 0,
+            liv = 0;
+        const RUNDER = 40;
+        for (let fro = 1; fro <= RUNDER; fro++) {
+            const b: Bakhold = {
+                    id: 'B',
+                    slag,
+                    x: 0,
+                    z: 0,
+                    r: 0,
+                    side: 1,
+                    bred: true,
+                    land: 'dal',
+                    niva,
+                },
+                igjen = slaass(
+                    fyllBakhold(b, { x: 0, z: -12 }),
+                    n,
+                    { x: 0, z: -12 },
+                    lagTilfeldig(fro),
+                    0,
+                    null,
+                    mitt
+                );
+            if (igjen > 0) vant++;
+            liv += igjen / RUNDER;
+        }
+        return { vant: vant / RUNDER, liv };
+    };
+    it('går bra for en vanlig elev på samme nivå', () => {
+        for (const n of [1, 3, 5, 6, 8, 12, 15, 22, 40, 70])
+            for (const slag of ['stokk', 'ulver', 'spinn'] as const) {
+                const m = bakhold(slag, n, n);
+                expect(m.vant, `${slag} ${n}`).toBeGreaterThanOrEqual(0.9);
+                expect(m.liv, `${slag} ${n}`).toBeGreaterThan(0.4);
+            }
+    });
+    it('slår ikke ned en ny elev uten utstyr på vei til Åsene', () => {
+        // De er aldri mer enn to nivåer over deg (`passerBakhold`).
+        for (const slag of ['stokk', 'ulver'] as const) {
+            expect(bakhold(slag, 3, 1, 0).vant, slag).toBeGreaterThanOrEqual(0.95);
+            expect(bakhold(slag, 5, 3, 0).vant, slag).toBeGreaterThanOrEqual(0.9);
+            for (const [de, du, n] of [
+                [8, 6, 1],
+                [10, 8, 1],
+                [14, 12, 2],
+                [16, 14, 2],
+            ] as const)
+                expect(bakhold(slag, de, du, n).vant, `${slag} ${de}`).toBeGreaterThanOrEqual(0.95);
+        }
+    });
+    it('lar deg klare et troll alene', () => {
+        for (const n of [18, 25, 28, 35, 50, 70])
+            expect(bakhold('troll', n, n).vant, `troll ${n}`).toBeGreaterThanOrEqual(0.75);
     });
 });
 
