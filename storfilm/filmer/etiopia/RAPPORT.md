@@ -96,7 +96,7 @@ En kvinne som ser steinen bli dratt bort: «Stjålet stein?». Det andre forslag
 - Soldatene i Roma (3:51 til 3:59) står på rad med armene ned.
 - Kameraet flytter seg tretten ganger mellom vinduene, rundt tre i minuttet, og alltid på samme måte.
 - Skiltene på kartet blir svært små når kameraet trekker seg ut (0:49).
-- Folk får plass til armene, men albuene bøyer seg stivt.
+- Armene bøyer seg stivt.
 - Vinduene på toppen av steinen lyser også når Ezana er konge, uten at det betyr noe der.
 - Den gamle kongen synker ned i bakken når han dør.
 
