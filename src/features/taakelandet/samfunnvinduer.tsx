@@ -1,6 +1,6 @@
 // Vinduene som handler om verden: tavla, kartrommet, tomtekontoret, teigen og skyssen.
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { hviletid, kosen, mangler } from './regler/kos';
 import { useSpill } from './brukspill';
 import { Oppdragsbilde } from './drakt/oppdragsbilde';
@@ -12,6 +12,8 @@ import { BYGG, benkene, gaarForbi, type Hvem } from './regler/teig';
 import { TING } from './regler/ting';
 import { HANDEL, type Nyhet } from './regler/verden';
 import type { Spill } from './spill';
+import { lyd } from './lyd';
+import { Tegn } from './drakt/tegn';
 import { Ramme } from './ramme';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
@@ -29,6 +31,8 @@ const NYTT: Record<Nyhet['slag'], string> = {
 };
 export const Oppslagstavle = ({ s, ikon }: Felles) => {
     useSpill(s);
+    const [fane, settFane] = useState<'oppdrag' | 'nytt' | 'priser'>('oppdrag'),
+        [valg, velg] = useState<string | number | null>(null);
     const S = s.samfunn,
         w = S.w,
         mine = S.mine,
@@ -45,6 +49,41 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
             .sort((a, b) => viktig(b) - viktig(a) || b.t - a.t)
             .slice(0, 3);
     useEffect(() => S.lesTavla(), [S]);
+    const o = liste.find((q) => q.id === valg) ?? liste[0];
+    /** Det du har valgt: hva saken gjelder, hva du får, og knappen. */
+    const nede = () => {
+        if (!o) return null;
+        const a = mine.find((q) => q.o.id === o.id),
+            mitt = !!a,
+            fulgt = mitt && a === S.fulgt,
+            har = o.ting ? S.harTilOppdrag(o.ting) : 0;
+        return (
+            <div className="taake-valget">
+                <p>{o.om}</p>
+                <div className="bunn">
+                    <em>
+                        {o.lonn} kobber
+                        {o.ting && ` · du har ${Math.min(har, o.n)} av ${o.n}`}
+                        {mitt && o.slag === 'jakt' && ` · ${S.framdrift(a)} av ${o.n}`}
+                        {fulgt && mine.length > 1 && ' · pila viser hit'}
+                    </em>
+                    {o.slag === 'lever' && har >= o.n ? (
+                        <button type="button" className="hoved" onClick={() => S.lever(o)}>
+                            Lever
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className={mitt ? '' : 'hoved'}
+                            onClick={() => (mitt && fulgt ? S.slippOppdrag(o) : S.taOppdrag(o))}
+                        >
+                            {fulgt ? 'Si fra deg' : mitt ? 'Vis vei' : 'Ta det'}
+                        </button>
+                    )}
+                </div>
+            </div>
+        );
+    };
     return (
         <Ramme
             s={s}
@@ -52,83 +91,75 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
             hvem="utroper"
             under="Alt som står her, har skjedd eller må gjøres."
             bred
+            fot={fane === 'oppdrag' && nede()}
+            faner={(
+                [
+                    ['oppdrag', 'Oppdrag'],
+                    ['nytt', 'Nytt'],
+                    ['priser', 'Priser'],
+                ] as const
+            ).map(([id, navn]) => (
+                <button
+                    key={id}
+                    type="button"
+                    className={fane === id ? 'paa' : ''}
+                    onClick={() => {
+                        settFane(id);
+                        lyd('klikk');
+                    }}
+                >
+                    {navn}
+                </button>
+            ))}
         >
-            <div className="taake-to tavle">
-                <div>
-                    <h3>Oppdrag</h3>
-                    <ul className="taake-oppdrag">
-                        {liste.map((o) => {
-                            const a = mine.find((q) => q.o.id === o.id),
-                                mitt = !!a,
-                                fulgt = mitt && a === S.fulgt,
-                                har = o.ting ? S.harTilOppdrag(o.ting) : 0;
-                            return (
-                                <li key={o.id} className={mitt ? 'mitt' : ''}>
-                                    <Oppdragsbilde o={o} ikon={ikon} />
-                                    <div>
-                                        <strong>{o.tekst}</strong>
-                                        <span>{o.om}</span>
-                                        <em>
-                                            {o.lonn} kobber
-                                            {o.ting && ` · du har ${Math.min(har, o.n)} av ${o.n}`}
-                                            {mitt &&
-                                                o.slag === 'jakt' &&
-                                                ` · ${S.framdrift(a)} av ${o.n}`}
-                                            {fulgt && mine.length > 1 && ' · pila viser hit'}
-                                        </em>
-                                    </div>
-                                    {o.slag === 'lever' && har >= o.n ? (
-                                        <button
-                                            type="button"
-                                            className="hoved"
-                                            onClick={() => S.lever(o)}
-                                        >
-                                            Lever
-                                        </button>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className={mitt ? '' : 'hoved'}
-                                            onClick={() =>
-                                                mitt && fulgt ? S.slippOppdrag(o) : S.taOppdrag(o)
-                                            }
-                                        >
-                                            {fulgt ? 'Si fra deg' : mitt ? 'Vis vei' : 'Ta det'}
-                                        </button>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-                <div>
-                    <h3>Nytt i landet</h3>
-                    <ul className="taake-nytt">
-                        {nytt.map((n) => (
-                            <li key={`${n.t}${n.tekst}`} className={NYTT[n.slag]}>
-                                <span>{n.tekst}</span>
-                                <small>{siden(w.dag - n.t)}</small>
+            {fane === 'oppdrag' && (
+                <ul className="taake-liste">
+                    {liste.map((q) => (
+                        <li key={q.id}>
+                            <button
+                                type="button"
+                                className={`naken taake-rad ${q === o ? 'valgt' : ''} ${mine.some((m) => m.o.id === q.id) ? 'mitt' : ''}`}
+                                aria-pressed={q === o}
+                                onClick={() => {
+                                    velg(q.id);
+                                    lyd('klikk');
+                                }}
+                            >
+                                <Oppdragsbilde o={q} ikon={ikon} />
+                                <span>{q.tekst}</span>
+                                {mine.some((m) => m.o.id === q.id) && <Tegn n="naal" />}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {fane === 'nytt' && (
+                <ul className="taake-nytt">
+                    {nytt.map((n) => (
+                        <li key={`${n.t}${n.tekst}`} className={NYTT[n.slag]}>
+                            <span>{n.tekst}</span>
+                            <small>{siden(w.dag - n.t)}</small>
+                        </li>
+                    ))}
+                    {!nytt.length && <li>Alt er rolig i landet.</li>}
+                </ul>
+            )}
+            {fane === 'priser' && (
+                <ul className="taake-priser">
+                    {HANDEL.map((t) => {
+                        const e = s.prisendring(t);
+                        return (
+                            <li key={t} title={TING[t].navn}>
+                                <img src={ikon[t]} alt={TING[t].navn} />
+                                <b>{s.pris(t)}</b>
+                                <i className={e > 0.15 ? 'opp' : e < -0.15 ? 'ned' : ''}>
+                                    {e > 0.15 ? '▲' : e < -0.15 ? '▼' : '–'}
+                                </i>
                             </li>
-                        ))}
-                        {!nytt.length && <li>Alt er rolig i landet.</li>}
-                    </ul>
-                    <h3>Prisene i byen</h3>
-                    <ul className="taake-priser">
-                        {HANDEL.map((t) => {
-                            const e = s.prisendring(t);
-                            return (
-                                <li key={t} title={TING[t].navn}>
-                                    <img src={ikon[t]} alt={TING[t].navn} />
-                                    <b>{s.pris(t)}</b>
-                                    <i className={e > 0.15 ? 'opp' : e < -0.15 ? 'ned' : ''}>
-                                        {e > 0.15 ? '▲' : e < -0.15 ? '▼' : '–'}
-                                    </i>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            </div>
+                        );
+                    })}
+                </ul>
+            )}
         </Ramme>
     );
 };
