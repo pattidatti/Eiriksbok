@@ -1,0 +1,141 @@
+{
+ "tittel": "Australia: landet som ble kalt tomt",
+ "kilde": "/historie/kolonialisering/australia-og-aboriginerne",
+ "tone": "rolig",
+ "scener": [
+  {
+   "id": "lunsjen",
+   "kapittel": "Gartneren",
+   "replikker": [
+    {
+     "si": "Året er 1974. Eddie Mabo er gartner på et universitet i Australia. En dag spiser han lunsj med to forskere og forteller om landet sitt.",
+     "uttale": "Året er nittensyttifire. Eddie Meibo er gartner på et universitet i Australia. En dag spiser han lunsj med to forskere og forteller om landet sitt."
+    },
+    {
+     "si": "Det ligger på ei lita øy helt nord i Australia. Familien har dyrket hager der i generasjoner."
+    },
+    {
+     "si": "Forskerne blir stille. På papiret er ikke jorda hans. Den tilhører staten."
+    },
+    {
+     "si": "Men familien har aldri solgt den. Så hvem tok landet, og hvordan?"
+    }
+   ]
+  },
+  {
+   "id": "skipene",
+   "kapittel": "Elleve skip",
+   "replikker": [
+    {
+     "si": "Svaret begynner i januar 1788. Elleve skip fra Storbritannia seiler inn i en bukt, der byen Sydney ligger i dag.",
+     "uttale": "Svaret begynner i januar syttenåttiåtte. Elleve skip fra Storbritannia seiler inn i en bukt, der byen Sydney ligger i dag."
+    },
+    {
+     "si": "Om bord er rundt 750 fanger. Fengslene hjemme er fulle, så fangene er sendt til den andre siden av jorda.",
+     "uttale": "Om bord er rundt sju hundre og femti fanger. Fengslene hjemme er fulle, så fangene er sendt til den andre siden av jorda."
+    },
+    {
+     "si": "Britene setter opp et flagg og tar landet for kongen sin. I skogkanten står folk og ser på."
+    },
+    {
+     "si": "De er aboriginere, urfolket i Australia. Folket deres har bodd her i minst 50 000 år.",
+     "uttale": "De er aboriginere, urfolket i Australia. Folket deres har bodd her i minst femti tusen år."
+    }
+   ]
+  },
+  {
+   "id": "sporsmal",
+   "kapittel": "Fire spørsmål",
+   "replikker": [
+    {
+     "si": "Mange andre steder lager britene en avtale med dem som bor der. Her gjør de ikke det. De ser etter fire ting."
+    },
+    {
+     "si": "Har de åkrer? Har de hus av stein? Har de gjerder? Har de en konge som kan skrive under?"
+    },
+    {
+     "si": "Nei, svarer britene fire ganger. Derfor regner de landet som terra nullius. Det er latin, og betyr land som ingen eier."
+    }
+   ]
+  },
+  {
+   "id": "ikkesaa",
+   "kapittel": "Det britene ikke så",
+   "replikker": [
+    {
+     "si": "Men se en gang til. Folk tenner små branner med vilje. Etterpå spirer nytt gress, og kenguruene kommer for å beite."
+    },
+    {
+     "si": "I elva står lange murer av stein. De leder fisken inn i feller."
+    },
+    {
+     "si": "Og grensene finnes. Hver gruppe har sitt eget område. Alle kjenner grensene, men ingen har skrevet dem ned."
+    },
+    {
+     "si": "Her snakker folk rundt 250 språk. Landet er ikke tomt. Britene spurte bare etter det de kjente hjemmefra.",
+     "uttale": "Her snakker folk rundt to hundre og femti språk. Landet er ikke tomt. Britene spurte bare etter det de kjente hjemmefra."
+    }
+   ]
+  },
+  {
+   "id": "gjerdene",
+   "kapittel": "Gjerdene kommer",
+   "replikker": [
+    {
+     "si": "Så kommer gjerdene. Nybyggerne tar mer og mer land til sauene sine. Mange aboriginere blir drept."
+    },
+    {
+     "si": "Enda flere dør av sykdommer som kom med skipene. Kroppene deres har ikke noe forsvar mot dem."
+    },
+    {
+     "si": "I 1879 tar britene øya i nord også, der familien til Mabo bor. De er et annet urfolk.",
+     "uttale": "I attensyttini tar britene øya i nord også, der familien til Meibo bor. De er et annet urfolk."
+    },
+    {
+     "si": "På 1900-tallet vil staten at aboriginere skal leve som hvite. Barn blir hentet ut av hjemmene sine. Mange får aldri vite hvem foreldrene er.",
+     "uttale": "På nittenhundretallet vil staten at aboriginere skal leve som hvite. Barn blir hentet ut av hjemmene sine. Mange får aldri vite hvem foreldrene er."
+    },
+    {
+     "si": "De kalles de stjålne generasjonene."
+    }
+   ]
+  },
+  {
+   "id": "retten",
+   "kapittel": "Ti år i retten",
+   "replikker": [
+    {
+     "si": "Gartneren vil ikke godta at øya er statens. I 1982 går Mabo til sak, sammen med flere derfra.",
+     "uttale": "Gartneren vil ikke godta at øya er statens. I nittenåttito går Meibo til sak, sammen med flere derfra."
+    },
+    {
+     "si": "De forteller om hager som går i arv, og om grenser alle kjenner. Denne gangen reiser en dommer ut til øya for å se selv."
+    },
+    {
+     "si": "Saken tar ti år. I januar 1992 dør Eddie Mabo av kreft. Dommen er ikke kommet ennå.",
+     "uttale": "Saken tar ti år. I januar nittennittito dør Eddie Meibo av kreft. Dommen er ikke kommet ennå."
+    },
+    {
+     "si": "Den kommer tredje juni. Seks av sju dommere er enige: Landet skulle aldri ha vært regnet som tomt. Folkene som bodde der, hadde rett til det."
+    }
+   ]
+  },
+  {
+   "id": "etterpaa",
+   "kapittel": "Hvem de spurte",
+   "replikker": [
+    {
+     "si": "Året etter kommer en ny lov. Nå kan urfolk over hele Australia gå til retten og kreve land tilbake."
+    },
+    {
+     "si": "Men mye er tapt. Av rundt 250 språk er det bare omtrent 20 som både barn, voksne og gamle snakker.",
+     "uttale": "Men mye er tapt. Av rundt to hundre og femti språk er det bare omtrent tjue som både barn, voksne og gamle snakker."
+    },
+    {
+     "si": "Hagene, steinmurene og grensene var der i 1788 også. Forskjellen er at noen til slutt spurte dem som bodde der.",
+     "uttale": "Hagene, steinmurene og grensene var der i syttenåttiåtte også. Forskjellen er at noen til slutt spurte dem som bodde der."
+    }
+   ]
+  }
+ ]
+}

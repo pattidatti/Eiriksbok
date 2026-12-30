@@ -1,0 +1,9 @@
+// Halve ansiktet er malt, og halve er blankt: landet ble kalt tomt, men folk bodde der. VALG B er offiseren med kikkerten, som ikke ble brukt.
+import { lagD } from './film.js'; import * as V from './verktoy.js'; import { folk, K } from './folk.js'; import { fonter, lerret, ord } from '/motor/miniatyr.js'; const { J, B } = V, VALG = 'A';
+export async function start() { await fonter(); }
+export function tegn() {
+    const D = lagD(), [c, g] = lerret(), A = VALG === 'A';
+    const bak = (tom) => { D.kam(960, 540, 1); D.v(V.boks(-10, -10, 1940, 1100), tom ? '#eef3fb' : J[2]); if (!tom) V.varm(1, () => { D.v(V.ell(1500, 250, 420), J[1]); V.aas(D, -300, 2300, 760, 120, 3, 5); V.aas(D, -300, 2300, 950, 60, 4, 8); }); };
+    if (A) { bak(false); folk(D, { ...K.a2, stil: 'krolllang' }, 1370, 2930, 4.9, 3, { bein: 0, fase: 0.5, stor: 0.5, snu: -0.12, blikk: [0, 0], bryn: 0.25, munn: -0.1 }); g.drawImage(D.ferdig(), 0, 0); const k = new Path2D('M1385,-10 L1360,160 L1402,300 L1352,470 L1396,640 L1350,820 L1390,960 L1360,1100 L1940,1100 L1940,-10Z'); D.kam(960, 540, 1); D.v(V.boks(-10, -10, 1940, 1100), '#dfe8f6'); D.g.save(); D.blek(0.74, () => folk(D, { ...K.a2 }, 1370, 2930, 4.9, 3, { bein: 0, fase: 0.5, stor: 0.5, snu: -0.12, blikk: [0, 0], bryn: 0.25, munn: -0.1 })); D.g.restore(); g.save(); g.clip(k); g.drawImage(D.ferdig(), 0, 0); g.restore(); g.strokeStyle = '#fffdf6'; g.lineWidth = 16; g.stroke(k); ord(g, [['«TOMT»', '#fff', 280], ['LAND', '#ffd98a', 330]], 500, 390, { kantfarge: J[6] }); }
+    else { bak(false); [['a4', 1050], ['a5', 1290], ['ab', 1480], ['a1', 1700]].forEach(([k, x], i) => folk(D, K[k], x, 1130 + i * 6, k === 'ab' ? 1.1 : 1.5, 3, { bein: 0, snu: -0.6, blikk: [-0.8, 0] })); folk(D, K.off2, 420, 1900, 2.5, 3, { bein: 0, snu: -0.5, arm: [{ h: [-70, -488] }] }); g.drawImage(D.ferdig(), 0, 0); ord(g, [['SER INGEN', '#fff', 260]], 1200, 200, { kantfarge: J[6] }); }
+    return c; }

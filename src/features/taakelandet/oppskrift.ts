@@ -1,5 +1,6 @@
 // Det vinduene sier om en oppskrift: hva den heter, hvor du lager den, og hvordan du lærer den.
 
+import { tilOppdrag } from './regler/oppdragsting';
 import { bysted } from './regler/byfolk';
 import { utstyrFra } from './regler/neste';
 import { MESTER, laeresAv } from './regler/prover';
@@ -58,7 +59,9 @@ export const veien = (sp: Spiller, op: Oppskrift) => {
     if (l) return `${MESTER[l].navn} kan lære deg det`;
     const f = op.ferdighet,
         igjen = xpFor(op.niva) - sp.xp[f],
-        kan = OPPSKRIFTER.filter((o) => o.ferdighet === f && !laast(sp, o) && !eies(sp, o)),
+        kan = OPPSKRIFTER.filter(
+            (o) => o.ferdighet === f && !tilOppdrag(o.id) && !laast(sp, o) && !eies(sp, o)
+        ),
         // Barrene du smelter til en hjelm, er trening de også.
         verdt = (o: Oppskrift) =>
             o.xp +

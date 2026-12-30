@@ -1331,6 +1331,7 @@ export class Natur {
                 m = new Float32Array(l.length * 16);
             l.forEach((t, n) => {
                 const a = (art[n] = utgave(t, rutetall(i * 31 + n, j, 77)));
+                let ned = 0.05;
                 Q.setFromAxisAngle(OPP, dreining(t, a));
                 if (t.slag === 'velt') {
                     // Stammen følger bakken den ligger på.
@@ -1338,9 +1339,18 @@ export class Natur {
                     Q.multiply(
                         Q2.setFromAxisAngle(HOYRE, -Math.atan2(til - fra, bunn.VELT.lengde * t.s))
                     );
-                } else if (t.slag === 'blokk')
+                } else if (t.slag === 'blokk') {
                     Q.multiply(Q2.setFromAxisAngle(HOYRE, (rutetall(n, i, j) - 0.5) * 0.24));
-                M.compose(P.set(t.x, t.y - 0.05, t.z), Q, S.setScalar(t.s)).toArray(m, n * 16);
+                    // I bratte fjellsider lener steinen seg mot berget. Ellers ser den ut til å sveve.
+                    const hx = (bakke(t.x + 1.5, t.z) - bakke(t.x - 1.5, t.z)) / 3,
+                        hz = (bakke(t.x, t.z + 1.5) - bakke(t.x, t.z - 1.5)) / 3,
+                        bratt = Math.hypot(hx, hz);
+                    if (bratt > 0.6) {
+                        Q.premultiply(Q2.setFromUnitVectors(OPP, S.set(-hx, 1, -hz).normalize()));
+                        ned = 0.4 * t.s;
+                    }
+                }
+                M.compose(P.set(t.x, t.y - ned, t.z), Q, S.setScalar(t.s)).toArray(m, n * 16);
             });
             r = {
                 ting: l,

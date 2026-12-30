@@ -11,7 +11,7 @@ import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import { jaktverdi, type Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
-import { HULER } from './regler/huler';
+import { AAPNINGER } from './regler/huler';
 import { nykommer } from './regler/rolig';
 import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
@@ -538,7 +538,7 @@ export class Samfunn {
         ).map((q) => ({ i: q.i, navn: q.navn, x: q.x, z: q.z }));
         // Når Haugkallen er slått, kjører kusken deg også nesten fram til de andre kjempene.
         const g = this.s.sp.gjort;
-        for (const h of HULER)
+        for (const h of AAPNINGER)
             if (h.sjef && (g['kjempe:dal'] || g[`kjempe:${h.id}`]))
                 steder.push({ i: -1, navn: h.navn, x: h.x, z: h.z });
         // Det fiolette lyset også. Der er det ingen landsby, men kusken tør nesten helt fram.
@@ -560,7 +560,7 @@ export class Samfunn {
         s.fiender.tom();
         if (i < 0) {
             // Vogna stopper et stykke unna, med hula rett foran deg.
-            const h = HULER.find((q) => q.navn === navn)!;
+            const h = AAPNINGER.find((q) => q.navn === navn)!;
             s.flyttTil(...stoppested(h, h.r));
         } else if (i && this.w.hus[i] < 2) {
             // Her bor ingen, og monstrene kan holde stedet. Kusken snur før de ser vogna.

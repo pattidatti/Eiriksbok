@@ -9,6 +9,7 @@ import { useMesterfaner } from './mesterfaner';
 import { VED_BENKEN } from './mestrene';
 import { Mestervindu } from './mestervindu';
 import { eies, laast, navnPaa, veien } from './oppskrift';
+import { synligOppskrift } from './regler/oppdragsting';
 import { Ramme } from './ramme';
 import { LITT, belonninger } from './regler/evner';
 import { gevinsten, utstyrFra } from './regler/neste';
@@ -129,11 +130,14 @@ const Valgt = ({ s, ikon, op, etter }: Felles & { op: Oppskrift; etter?: () => v
  * Det du kan lage nå, står først, og så det du mangler noe til. Bare de to neste du kan lære, er med.
  * En lang liste med låser gir ingen lyst til å begynne.
  */
+const trengs = (s: Spill, o: Oppskrift) => s.haug.trenger(o.id) || s.bryllup.trenger(o.id);
 const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
-        alle = OPPSKRIFTER.filter((o) => o.benk === benk),
+        alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
+        // Det oppdraget ditt venter på, ligger øverst.
+        venter = (o: Oppskrift) => +trengs(s, o),
         senere = alle
             .filter((o) => !eies(s.sp, o) && laast(s.sp, o))
             .sort((a, b) => igjen(a) - igjen(b)),
@@ -148,7 +152,7 @@ const oppskriftene = (s: Spill, benk: Benk) => {
     return {
         naa: alle
             .filter((o) => !eies(s.sp, o) && !laast(s.sp, o))
-            .sort((a, b) => mangler(a) - mangler(b)),
+            .sort((a, b) => venter(b) - venter(a) || mangler(a) - mangler(b)),
         snart: senere.slice(0, 2),
         resten: [...senere.slice(2), ...alle.filter((o) => eies(s.sp, o))],
     };
@@ -193,7 +197,11 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
         plass = (o: Oppskrift) => (rekke.includes(o.id) ? rekke.indexOf(o.id) : 1e3),
         naa = [...klare].sort((a, b) => plass(a) - plass(b)),
         alle = [...naa, ...snart, ...resten],
-        valgt = alle.find((o) => o.id === valg) ?? naa.find((o) => staar(s, o).kan) ?? alle[0],
+        valgt =
+            alle.find((o) => o.id === valg) ??
+            naa.find((o) => trengs(s, o)) ??
+            naa.find((o) => staar(s, o).kan) ??
+            alle[0],
         rad = (o: Oppskrift) => (
             <Rad
                 key={o.id}

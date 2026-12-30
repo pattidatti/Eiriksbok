@@ -2,7 +2,7 @@
 // havnet folk oppå hula og lette etter døra i mørket.
 
 import { DALGROTTA } from './kart';
-import { HULER, type Smaahule } from './huler';
+import { AAPNINGER, type Smaahule } from './huler';
 
 export type Munning = {
     x: number;
@@ -16,7 +16,7 @@ export type Munning = {
     sted: Smaahule | null;
 };
 export const MUNNINGER: Munning[] = [
-    ...HULER.map((h) => ({
+    ...AAPNINGER.map((h) => ({
         x: h.x,
         z: h.z,
         r: h.r,

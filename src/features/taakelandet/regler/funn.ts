@@ -1,6 +1,7 @@
 // Severdighetene: alt det rare og fine som ligger spredt i landet og venter på å bli funnet.
 // Verden er delt i store ruter. Hver rute har høyst ett funn, og alle maskiner regner ut det samme.
 
+import { borgVed } from './borgplan';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -244,7 +245,7 @@ const lagFunn = (i: number, j: number): Funn | null => {
         const x = x0 + 26 + r() * (FUNNRUTE - 52),
             z = z0 + 26 + r() * (FUNNRUTE - 52),
             h = hoyde(x, z);
-        if (h < 0.7 || opptatt(x, z, 8)) continue;
+        if (h < 0.7 || opptatt(x, z, 8) || borgVed(x, z, 9)) continue;
         if (FASTE.some((f) => Math.hypot(f.x - x, f.z - z) < 84)) continue;
         const e = elvVed(x, z);
         if (e.d < e.bred + 15) continue;

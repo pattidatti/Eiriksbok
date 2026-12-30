@@ -1,6 +1,7 @@
 // Det neste du må gjøre for å komme videre med en prøve. Mangler du malm, er det malm. Har du malm, er det
 // ovnen. Pila viser alltid ett skritt om gangen, og aldri noe du ikke kan ennå.
 
+import { synligOppskrift } from './oppdragsting';
 import {
     MESTER,
     kanLeveres,
@@ -74,7 +75,9 @@ const OV: Record<Ferdighet, [tekst: string, lag: Tingen | null, sted?: Provested
 };
 const eier = (s: Spiller, t: Tingen) => antall(s.sekk, t) + antall(s.bank, t);
 const oppskriftPaa = (s: Spiller, t: Tingen) => {
-    const l = OPPSKRIFTER.filter((o) => 'ting' in o.ut && o.ut.ting === t && !laeresAv(s, o));
+    const l = OPPSKRIFTER.filter(
+        (o) => 'ting' in o.ut && o.ut.ting === t && synligOppskrift(s, o.id) && !laeresAv(s, o)
+    );
     // Kan det lages på flere måter, velges den du er flink nok til og har mest av.
     return (
         l.find((o) => niva(s, o.ferdighet) >= o.niva && o.inn.every(([q, n]) => eier(s, q) >= n)) ??

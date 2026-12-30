@@ -130,7 +130,7 @@ export const staspaa = (p: Paa): Staspaa => {
 };
 /** Hatter som dekker toppen av hodet. Håret under trykkes flatt, så det ikke stikker gjennom. */
 // prettier-ignore
-const DEKKER = new Set(['mollehatt', 'trollskog', 'ravnelue', 'nokk', 'fluesopp', 'kraake', 'rev', 'bjelle', 'sydvest', 'drake', 'balje', 'fyr', 'ulv', 'tusse', 'hjelm', 'snohetta', 'krims']);
+const DEKKER = new Set(['mollehatt', 'trollskog', 'ravnelue', 'nokk', 'fluesopp', 'kraake', 'rev', 'bjelle', 'sydvest', 'drake', 'balje', 'fyr', 'ulv', 'tusse', 'hjelm', 'snohetta', 'krims', 'hushatt']);
 export const dekkerHaaret = (id: string | undefined) => !!id && DEKKER.has(id);
 /** Alle delene en ting er satt sammen av. */
 export const deleneTil = (q: { id: string; spor: string }) => {
@@ -422,6 +422,28 @@ export class Stas {
                 const v = sin(t * 1.7) * 0.08 + l.sving * 0.6 + sin(l.vei) * 0.25 * l.fart;
                 return del('revehale', 0, 0.33, -0.29, -0.15 - l.fart * 0.75, 0, v);
             }
+            case 'brudekrone':
+                return fast('brudekrone');
+            case 'hushatt':
+                fast('hushatt');
+                // Det ryker av pipa. Røyken henger etter når du løper.
+                for (let i = 0; i < 3; i++) {
+                    const u = (t * 0.45 + i / 3 + l.fro) % 1,
+                        z = -0.07 - l.fart * u * 0.5;
+                    this.paa(
+                        'hattroyk',
+                        h,
+                        grov,
+                        0.1 + sin(t * 1.3 + i * 2) * 0.03 * u,
+                        1.1 + u * 0.42,
+                        z,
+                        0,
+                        i,
+                        0,
+                        (0.5 + u * 1.3) * (1 - u ** 4)
+                    );
+                }
+                return;
             case 'krims': {
                 fast('krimskrone');
                 // Ungen dukker opp, ser seg rundt og gjemmer seg igjen. Når du løper, holder den hodet nede.
@@ -530,6 +552,10 @@ export class Stas {
             case 'trollskog':
             case 'krone':
             case 'barkekrone':
+            case 'draughatt':
+            case 'fimbulhorn':
+            case 'slaggkrone':
+            case 'vevkrone':
             case 'ravnelue':
             case 'fluesopp':
             case 'drake':
