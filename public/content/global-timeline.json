@@ -43,7 +43,7 @@
     },
     {
       "id": "jordbruk-og-sivilisasjoner",
-      "title": "Jordbruk og sivilisasjoner",
+      "title": "Jordbruk og Sivilisasjoner",
       "description": "Mennesket slår seg til ro: Fra nomade til fastboende med husdyr.",
       "startDate": -12000,
       "endDate": -4000,
@@ -5663,7 +5663,7 @@
     },
     {
       "id": "industriell-revolusjon",
-      "title": "Industriell revolusjon",
+      "title": "Industriell Revolusjon",
       "description": "Fra bonde- til industrisamfunn.",
       "startDate": 1760,
       "endDate": 1840,
@@ -7101,30 +7101,6 @@
       "lng": -98,
       "placeLabel": "USA",
       "placeCountryId": 840,
-      "geoConfidence": "tag"
-    },
-    {
-      "id": "kommunen",
-      "title": "Kommunen: Hvem bestemmer der du bor?",
-      "description": "Hva kommunen må gjøre, hva den velger selv, og hvordan du kan påvirke før du fyller 18.",
-      "startDate": 1837,
-      "endDate": null,
-      "displayDate": "1837",
-      "type": "lesson",
-      "subjectId": "samfunnskunnskap",
-      "topicId": "styringsformer",
-      "link": "/samfunnskunnskap/styringsformer/kommunen",
-      "tags": [
-        "norge",
-        "demokrati",
-        "kommune",
-        "lokaldemokrati",
-        "1837"
-      ],
-      "lat": 60.5,
-      "lng": 8.5,
-      "placeLabel": "Norge",
-      "placeCountryId": 578,
       "geoConfidence": "tag"
     },
     {
@@ -10449,31 +10425,6 @@
       "geoConfidence": "tag"
     },
     {
-      "id": "krigsbarna",
-      "title": "Krigsbarna: Straffet for hvem faren var",
-      "description": "Hva som skjedde med de 10 000 til 12 000 barna som hadde norsk mor og tysk far, og hvorfor det tok 55 år før staten sa unnskyld.",
-      "startDate": 1945,
-      "endDate": null,
-      "displayDate": "1945",
-      "type": "lesson",
-      "subjectId": "historie",
-      "topicId": "andre-verdenskrig",
-      "link": "/historie/andre-verdenskrig/krigsbarna",
-      "tags": [
-        "historie",
-        "andre-verdenskrig",
-        "norge",
-        "okkupasjon",
-        "krigsbarn",
-        "menneskerettigheter"
-      ],
-      "lat": 60.5,
-      "lng": 8.5,
-      "placeLabel": "Norge",
-      "placeCountryId": 578,
-      "geoConfidence": "tag"
-    },
-    {
       "id": "oversikt-sub-0",
       "title": "Den kalde krigen starter",
       "description": "Oppløsningen av alliansen mot Nazityskland.",
@@ -12877,32 +12828,6 @@
         "økonomi",
         "fremtid"
       ]
-    },
-    {
-      "id": "den-fjerde-statsmakt",
-      "title": "Den fjerde statsmakt: Hvem passer på dem som bestemmer?",
-      "description": "Hvordan pressen passer på dem som bestemmer, og hvorfor et tips må sjekkes før det blir en nyhet.",
-      "startDate": 1972,
-      "endDate": null,
-      "displayDate": "1972",
-      "type": "lesson",
-      "subjectId": "samfunnskunnskap",
-      "topicId": "styringsformer",
-      "link": "/samfunnskunnskap/styringsformer/den-fjerde-statsmakt",
-      "tags": [
-        "norge",
-        "usa",
-        "demokrati",
-        "presse",
-        "journalistikk",
-        "watergate",
-        "1972"
-      ],
-      "lat": 60.5,
-      "lng": 8.5,
-      "placeLabel": "Norge",
-      "placeCountryId": 578,
-      "geoConfidence": "tag"
     },
     {
       "id": "petrodollaren",
