@@ -7,7 +7,15 @@ import { gruveMed } from './gruver';
 import { HENT, type Vekst } from './natur';
 import { niva, type Spiller } from './spiller';
 import { FLYNIVA, arvet } from './vinge';
-import { SEKKENE, OPPSKRIFTER, TING, UTSTYRNAVN, type Ferdighet } from './ting';
+import {
+    SEKKENE,
+    OPPSKRIFTER,
+    TING,
+    UTSTYRNAVN,
+    type Ferdighet,
+    type Oppskrift,
+    type Tingen,
+} from './ting';
 
 type Evne = {
     f: Ferdighet;
@@ -69,7 +77,19 @@ export const kan = (s: Spiller, e: Evnen) => {
     return niva(s, q.f) >= (arvet(s) ? (q.foer ?? q.niva) : q.niva);
 };
 
-export type Belonning = { niva: number; navn: string; om: string; ikon: string; evne?: boolean };
+export type Belonning = {
+    niva: number;
+    navn: string;
+    om: string;
+    ikon: string;
+    evne?: boolean;
+    /** Det du lager på en benk. */
+    op?: Oppskrift;
+    /** Det du bygger på tomta, og hva det koster. */
+    koster?: [Tingen, number][];
+    /** Det du henter ute, og redskapen du må ha. */
+    hent?: (typeof HENT)[Vekst];
+};
 const STAMME: Partial<Record<Vekst, string>> = {
     stein: 'stein',
     kobber: 'kobbermalm',
@@ -102,6 +122,7 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                           navn: TING[o.ut.ting].navn,
                           om: TING[o.ut.ting].om,
                           ikon: o.ut.ting,
+                          op: o,
                       }
                     : 'sekk' in o.ut
                       ? {
@@ -109,12 +130,14 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                             navn: SEKKENE[o.ut.sekk].navn,
                             om: `Du kan bære mer: ${SEKKENE[o.ut.sekk].plasser} plasser.`,
                             ikon: `sekk${o.ut.sekk}`,
+                            op: o,
                         }
                       : {
                             niva: o.niva,
                             navn: UTSTYRNAVN(o.ut.utstyr, o.ut.trinn),
                             om: 'Nytt utstyr du kan lage.',
                             ikon: `${o.ut.utstyr}${o.ut.trinn}`,
+                            op: o,
                         }
             );
         for (const k of KLOSSER)
@@ -123,6 +146,7 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                 navn: KLOSS[k].navn,
                 om: 'Ny byggekloss.',
                 ikon: `kloss:${k}`,
+                koster: KLOSS[k].koster,
             });
         for (const b of BYGGTING)
             if (BYGG[b].gruppe !== 'Gammelt' && !BYGG[b].krever)
@@ -131,6 +155,7 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                     navn: BYGG[b].navn,
                     om: BYGG[b].om,
                     ikon: `bygg:${b}`,
+                    koster: BYGG[b].koster,
                 });
         for (const [v, h] of Object.entries(HENT))
             if (h.niva)
@@ -141,6 +166,7 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                         ? `Finnes i ${gruveMed(v)!.navn}, ${gruveMed(v)!.hvor}.`
                         : 'Nå kan du hente dette.',
                     ikon: STAMME[v as Vekst] ?? h.ut[0][0],
+                    hent: h,
                 });
         for (const l of Object.values(ut)) l.sort((a, b) => a.niva - b.niva);
         minne = ut;

@@ -324,6 +324,17 @@ const TEGN = {
             <path d="M13.4 16H18.6" fill="none" strokeWidth="1.4" />
         </>
     ),
+    lupe: (
+        <>
+            <path
+                d="M13.4 4.4C18.8 4.3 22.6 8.2 22.5 13.4C22.5 18.7 18.6 22.5 13.3 22.4C8.1 22.4 4.3 18.6 4.4 13.4C4.4 8.2 8.2 4.4 13.4 4.4Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2.2"
+            />
+            <path d="M20 20.2L27.4 27.6" fill="none" strokeWidth="3.4" />
+        </>
+    ),
     terning: (
         <>
             <path
