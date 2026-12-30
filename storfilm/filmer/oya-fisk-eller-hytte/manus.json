@@ -1,0 +1,205 @@
+{
+ "tittel": "Fisk eller hytte? Hvorfor vi må velge",
+ "kilde": "",
+ "serie": "oya",
+ "episode": 2,
+ "beskrivelse": "Liv vil ha både fisk og tak, men det er bare én time igjen til det blir mørkt. Hvorfor kan ingen få alt, ikke engang et av verdens rikeste land?",
+ "omtak": false,
+ "stemmer": {
+  "forteller": {
+   "stemme": "Algieba",
+   "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only"
+  },
+  "liv": {
+   "stemme": "Autonoe",
+   "regi": "Norwegian, natural and playful"
+  }
+ },
+ "scener": [
+  {
+   "id": "firefingre",
+   "kapittel": "Fire fingre",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Liv er strandet på ei øde øy. Hun er skrubbsulten, og regnet kan komme når som helst."
+    },
+    {
+     "hvem": "liv",
+     "si": "Jeg vil ha fisk, og jeg vil ha tak! Men sola er jo nesten nede.",
+     "regi": "Norwegian, natural and playful, hungry and eager, then worried"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun måler med fingrene. Det er plass til fire mellom sola og havet. Da er det omtrent én time til solnedgang."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Å fange en fisk tar tre fingre. Å bygge et tak tar også tre. Rekker hun begge deler?"
+    },
+    {
+     "hvem": "liv",
+     "si": "Selvfølgelig! Jeg gjør bare alt på én gang. Hvor vanskelig kan det være?",
+     "regi": "Norwegian, natural and playful, overconfident, cheerful"
+    }
+   ]
+  },
+  {
+   "id": "altpaengang",
+   "kapittel": "Alt på én gang",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Hun lager krok av en kvist og snøre av garnet i lua. Enden knyter hun fast i støvelen."
+    },
+    {
+     "hvem": "liv",
+     "si": "Når fisken biter, kjenner jeg det i foten. Imens bygger jeg tak. Jeg er et geni!",
+     "regi": "Norwegian, natural and playful, very pleased with herself"
+    },
+    {
+     "hvem": "forteller",
+     "si": "To planker er oppe, og det ser faktisk ut som et tak. Da biter fisken."
+    },
+    {
+     "hvem": "liv",
+     "si": "Nei, nei, nei! Ikke nå! Jeg holder på med taket!",
+     "regi": "Norwegian, natural and playful, panicking, comic"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Fisken drar i snøret, og snøret drar i Liv. Så raser taket, og snøret ryker."
+    },
+    {
+     "hvem": "liv",
+     "si": "Ingen fisk, og ikke noe tak heller. Jeg fikk gjort to halve ting, og null hele.",
+     "regi": "Norwegian, natural and playful, flat, wry, out of breath"
+    }
+   ]
+  },
+  {
+   "id": "enting",
+   "kapittel": "Én ting",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Nå er det bare tre fingre igjen. Det holder til én ting, ikke to."
+    },
+    {
+     "hvem": "liv",
+     "si": "Uten tak blir jeg våt i natt. Uten mat orker jeg ingenting i morgen.",
+     "regi": "Norwegian, natural and playful, thinking hard, weighing two things"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Begge delene er viktige. Men hun må bestemme hva som er viktigst akkurat nå."
+    },
+    {
+     "hvem": "liv",
+     "si": "Fisk. Da får taket vente, selv om jeg har veldig lyst på det også.",
+     "regi": "Norwegian, natural and playful, decided, a little sad"
+    }
+   ]
+  },
+  {
+   "id": "fisken",
+   "kapittel": "Fisken",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Denne gangen gjør hun bare én ting. Hun står helt stille og ser på snøret."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Én finger går. Så én til. Måkon sovner på hodet hennes."
+    },
+    {
+     "hvem": "liv",
+     "si": "Nå napper det! Kom igjen, kom igjen! Jeg har den!",
+     "regi": "Norwegian, natural and playful, excited, rising to triumph"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Med kniven slår hun gnister av en flintstein. Snart lukter hele stranda av stekt fisk."
+    },
+    {
+     "hvem": "liv",
+     "si": "Dette er den beste fisken jeg har spist i hele mitt liv!",
+     "regi": "Norwegian, natural and playful, blissful, mouth almost full"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Så kommer regnet. Bålet freser og slukner, og Liv har ingenting over hodet."
+    }
+   ]
+  },
+  {
+   "id": "knapphet",
+   "kapittel": "Knapphet",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Valgte hun feil? Ikke nødvendigvis. Hadde hun bygd taket, ville hun sittet der tørr og sulten i stedet."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hun ville ha mer enn tida rakk til. Det kaller økonomer knapphet."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Det er ikke knapt med luft på øya. Liv kan puste så mye hun vil uten å velge bort noe."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Men lyset er knapt. Tida hun bruker på fisk, kan hun ikke bruke på tak."
+    },
+    {
+     "hvem": "liv",
+     "si": "Nytt hakk i pinnen: Jeg kan ikke få alt, så jeg må velge.",
+     "regi": "Norwegian, natural and playful, quiet, thoughtful, pleased"
+    }
+   ]
+  },
+  {
+   "id": "hososs",
+   "kapittel": "Hos oss",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Du har også knapt med tid. Døgnet har 24 timer, også for verdens rikeste menneske."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Skole, trening, venner, gaming og søvn. Alt får ikke plass, så noe må ut."
+    },
+    {
+     "hvem": "forteller",
+     "si": "Norge er et av verdens rikeste land. Likevel kan ikke Stortinget si ja til alt."
+    },
+    {
+     "hvem": "forteller",
+     "si": "De samme pengene kan ikke bli både vei og sykehus. Derfor krangler politikerne om hva som er viktigst."
+    }
+   ]
+  },
+  {
+   "id": "natta",
+   "kapittel": "Natta",
+   "replikker": [
+    {
+     "hvem": "forteller",
+     "si": "Om natta sitter Liv under treet, mett og gjennomvåt. Måkon har søkt ly under jakka hennes."
+    },
+    {
+     "hvem": "liv",
+     "si": "Jeg angrer ikke på fisken. Men den var ikke gratis, selv om jeg ikke betalte noe.",
+     "regi": "Norwegian, natural and playful, quiet, puzzled, thinking aloud"
+    },
+    {
+     "hvem": "forteller",
+     "si": "Hva var det egentlig hun betalte med?"
+    }
+   ]
+  }
+ ]
+}
