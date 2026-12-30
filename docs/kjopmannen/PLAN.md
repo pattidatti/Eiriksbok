@@ -1,7 +1,7 @@
 # Kjøpmannen: den åpne verdenen
 
-Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Etappe 1, 2, 3 og det meste av 4 er bygd.
-Reisen, «Hansaen på tid» og Svartedauden-kapittelet ble fjernet 29. desember. Skipsverftet, koggene og krigen mot kongen ligger i git fra før det, til etappe 5.
+Plan for å gjøre Kjøpmannen fra en reise i fem kapitler til en åpen verden. Skrevet 28. desember 2026. Etappe 1, 2, 3, 5 og det meste av 4 er bygd.
+Reisen, «Hansaen på tid» og Svartedauden-kapittelet ble fjernet 29. desember.
 
 **Kort sagt:** Du leder et handelshus i Europa fra 1340 til 1500. Du begynner med én vogn og en skog ved Lübeck. Ingen
 kapitler. Verden lever sitt eget liv, og du velger selv hva huset ditt skal bli.
@@ -142,6 +142,12 @@ faktisk brukte makt.
 - Kaperbrev lar deg ta skip fra fienden. Det gir penger, og fiender.
 - Dagens vaktskip, sjørøvere og kongens skip bygges inn i dette, så det blir ett system i stedet for tre.
 
+> **Slik ble det:** _Stedet er ordren._ Du drar flåten dit du vil ha den, og stedet bestemmer hva den gjør: åpent hav er å vokte,
+> en fiendehavn er å stenge, en fiende er å angripe, og din egen havn er hjem. Slaget fyller skjermen i et halvt minutt.
+> Tre ordrer slår hverandre i ring (skyt, gå om bord, lenk sammen), og admiralen har ett knep. Kongen av Danmark krever toll i Øresund.
+> Vinner du krigen, velger du vilkårene. Taper du, velger du hvordan du vil leve med tollen. Etter femten år kan det snu.
+> Galeier i sør og sjøslag mot andre enn kongen og sjørøverne gjenstår.
+
 **Til lands (etappe 6)**
 
 - Riker og store byer har hærer. De vises som én brikke hver, går langs landeveiene og spiser korn. **Uten forsyninger smelter de bort.**
@@ -225,18 +231,18 @@ Det er tegningen som er tung. Krav for hver etappe, med fire ganger tregere pros
 
 ## 10. Etappene
 
-Hver etappe kan spilles alene. Dagens reise blir liggende ute til etappe 2 er godkjent.
+Hver etappe kan spilles alene.
 
-| Etappe                            | Innhold                                                                                                                                                                  | Ferdig når                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| **1. Den åpne verdenen**          | Ny kjerne. Østersjøen, Norden og Nordsjøen med 19 byer. Tåke, ambisjoner, priser som svarer, kontrakter, regissør med uår, storm, is og sjørøvere. Tre nivåer på kartet. | En ny spiller finner ut hva han eller hun skal uten hjelp, og to spill blir ulike |
-| **2a. Byene på nytt**             | Mindre skala, bydeler, 15-20 tomter, naboer som teller, store byggverk. **Bygd for alle 19 byene.**                                                                      | En by er verdt å være i, og ingen to spillere bygger den likt                     |
-| **2b. Rivaler og faktorer**       | Tre handelshus, faktorer, skip med navn. **Bygd**, men egne valg på Europa-nivået gjenstår. Dagens reise ligger fortsatt ute ved siden av.                               | Du husker navnet på en rival etterpå                                              |
+| Etappe                            | Innhold                                                                                                                                                                          | Ferdig når                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **1. Den åpne verdenen**          | Ny kjerne. Østersjøen, Norden og Nordsjøen med 19 byer. Tåke, ambisjoner, priser som svarer, kontrakter, regissør med uår, storm, is og sjørøvere. Tre nivåer på kartet.         | En ny spiller finner ut hva han eller hun skal uten hjelp, og to spill blir ulike |
+| **2a. Byene på nytt**             | Mindre skala, bydeler, 15-20 tomter, naboer som teller, store byggverk. **Bygd for alle 19 byene.**                                                                              | En by er verdt å være i, og ingen to spillere bygger den likt                     |
+| **2b. Rivaler og faktorer**       | Tre handelshus, faktorer, skip med navn. **Bygd**, men egne valg på Europa-nivået gjenstår.                                                                                      | Du husker navnet på en rival etterpå                                              |
 | **3. Hele Europa**                | Innlandet, Atlanterhavet og Middelhavet. Åtte nye varer, landeveier over Alpene og bystiler. **Bygd.** Fjerne byer får eleven først høre om når han eller hun kjenner nok andre. | 36 byer uten at det føles fullere                                                 |
-| **4. Slekt og pest**              | Arvinger, ekteskap og svartedauden. **Bygd før etappe 3**, fordi det ikke trenger et større kart. Krøniken har ett kapittel for hver leder og ligger i handelshuset.                                                     | Et lederskifte endrer hvordan du spiller                                          |
-| **5. Kampskip**                   | Flåter, ordre, blokader, sjøslag, kaperbrev.                                                                                                                             | Du kan vinne eller tape Øresund, og begge deler er gøy                            |
-| **6. Riker, hærer og hansadagen** | Riker med vilje, beleiringer, leiesoldater, forsyninger, avstemninger.                                                                                                   | En krig du ikke er med i, merkes i prisene                                        |
-| **7. Hele krøniken**              | Din historie ved siden av den ekte, ulike startsteder og startår.                                                                                                        | Du har lyst til å vise den til noen                                               |
+| **4. Slekt og pest**              | Arvinger, ekteskap og svartedauden. **Bygd før etappe 3**, fordi det ikke trenger et større kart. Krøniken har ett kapittel for hver leder og ligger i handelshuset.             | Et lederskifte endrer hvordan du spiller                                          |
+| **5. Kampskip**                   | Flåter, ordre, blokader, sjøslag, kaperbrev. **Bygd.**                                                                                                                           | Du kan vinne eller tape Øresund, og begge deler er gøy                            |
+| **6. Riker, hærer og hansadagen** | Riker med vilje, beleiringer, leiesoldater, forsyninger, avstemninger.                                                                                                           | En krig du ikke er med i, merkes i prisene                                        |
+| **7. Hele krøniken**              | Din historie ved siden av den ekte, ulike startsteder og startår.                                                                                                                | Du har lyst til å vise den til noen                                               |
 
 **Rekkefølgen er valgt med vilje:** byene kommer før rivalene, fordi rivalene skal bo og bygge i dem, og fordi noen må ha noe å bruke pengene på: robotene i
 testen hadde rundt en million mark etter 160 år. Rivaler kommer før Europa, fordi flere byer uten motstand bare blir mer av det samme. Kampskip kommer før hærer, fordi

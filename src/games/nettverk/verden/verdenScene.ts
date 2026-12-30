@@ -48,7 +48,7 @@ import { hendelse, sagt } from './regi';
 import { alder, ansiktet, giSeg, kanGiSeg, trekk } from './slekt';
 import type { Person } from './tilstand';
 import { iSetning, STORBYER, verkdef, type Verkslag } from './storby';
-import { StorbyScene } from './storbyScene';
+import { FlaateScene } from './flaateScene';
 import { Verden, VTALL } from './verden';
 
 /** Hele kartet: venstre, topp, høyre og bunn. */
@@ -64,7 +64,7 @@ const AARER = [0.7, 0.86];
 /** Så lenge byen bruker på å komme ut av tåka. */
 const LETTER = 1.6;
 
-export class VerdenScene extends StorbyScene {
+export class VerdenScene extends FlaateScene {
     /** Eleven har nådd en ambisjon, og det teller i «Min læring». */
     paaNaadd: (id: string, tittel: string, trinn: number) => void = () => {};
 
@@ -408,6 +408,7 @@ export class VerdenScene extends StorbyScene {
             c.restore();
         }
         this.sykebyer();
+        super.tegnMer();
         this.hendelsesmerke();
         c.globalAlpha = alfa;
     }
@@ -804,12 +805,12 @@ export class VerdenScene extends StorbyScene {
                     break;
                 case 'frisjo':
                 case 'fritt':
-                    if (h.type === 'frisjo') {
+                    if (h.type === 'frisjo')
                         this.si('Sjørøverne er jaget bort. Havet er fritt igjen!', 7);
-                        this.lyd.spill('fan_oppdrag');
-                    }
                     tatt.add(h);
                     break;
+                default:
+                    if (this.sjohendelse(h)) tatt.add(h);
             }
         }
         if (tatt.size) g.hendelser = g.hendelser.filter((h) => !tatt.has(h));
@@ -819,6 +820,7 @@ export class VerdenScene extends StorbyScene {
         this.vei = null;
         this.ruteId = this.tomt = null;
         this.funn = this.drag = null;
+        this.flaatevalg = null;
         this.speidkort = null;
         this.prisvare = null;
     }
@@ -1014,6 +1016,7 @@ export class VerdenScene extends StorbyScene {
             evnetall: [g.evnetall, g.evnetallMaks],
             logg: g.v.logg,
             hus: this.visHus,
+            sjo: this.sjohud(),
             pris: this.prishud(),
         };
     }
@@ -1141,11 +1144,6 @@ export class VerdenScene extends StorbyScene {
                 .sort((a, b) => b.pris - a.pris),
         };
     }
-    protected override roverHud(): SildHud['rovere'] {
-        const h = super.roverHud();
-        // Bare farvannene der det faktisk ligger sjørøvere
-        return h && { ...h, farvann: h.farvann.filter((w) => w.skip > 0) };
-    }
     protected override soner(): SildHud['soner'] {
         const g = this.spill;
         if (!g.fri) return super.soner();
@@ -1171,6 +1169,8 @@ export class VerdenScene extends StorbyScene {
         if (this.ur < this.velgFra && this.naadd) return [['fest'], 1];
         if (!g.fri || this.innMaal) return super.stemning();
         const styrke = Math.min(1, 0.2 + g.s.ruter.length / 24 + g.byer.length / 40);
+        const krig = super.stemning();
+        if (krig[0][0] === 'kongen' || krig[0][0] === 'rovere') return krig;
         const skip = Object.values(g.s.rovere.skip).reduce((a, n) => a + n, 0);
         if (skip) return [['rovere'], Math.min(1, 0.3 + skip * 0.12)];
         if (g.storm) return [['storm'], 0.35 + styrke * 0.5];

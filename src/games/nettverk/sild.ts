@@ -5,7 +5,7 @@
 import { AARSLENGDE } from './verden/kalender';
 import type { Verkslag, VerkSt } from './verden/storby';
 import type { Hendelse, Sjokart, Vei } from './felles';
-import type { Verdensstat } from './verden/tilstand';
+import type { Skipstype, Verdensstat } from './verden/tilstand';
 import {
     type Bestilling,
     type Folket,
@@ -131,6 +131,7 @@ export type Byggslag =
     | 'katedral'
     | 'raadhus'
     | 'boder'
+    | 'verft'
     /** Eies av et annet handelshus (verden/rival.ts). */
     | 'rivalhus';
 interface Bygg {
@@ -433,6 +434,15 @@ export const BYGG: Record<Byggslag, Bygg> = {
         tekst: 'Her selger noen andre varene sine.',
         fast: true,
     },
+    verft: {
+        navn: 'Skipsverft',
+        pris: 110,
+        inn: ['ved'],
+        ut: null,
+        antall: 0,
+        tid: 1,
+        tekst: 'Her bygges kampskip. Skrogene står på land til de er tette, og så skyves de ut i vannet.',
+    },
     boder: {
         navn: 'Boder',
         pris: 80,
@@ -478,9 +488,6 @@ export const TALL = {
         gjem: 14,
         /** Lønna for hvert skip vaktene jager bort. */
         lonn: 150,
-        /** Prisen for et vaktskip i starten. Den stiger som alt annet. */
-        vakt: 60,
-        fart: 45,
     },
 };
 
@@ -507,12 +514,8 @@ export interface Rovere {
     tok: number;
     /** De lar skipene være til da, hvis eleven har betalt dem. */
     fredTil: number;
-    /** Vaktskip byene spleiser på. */
+    /** Kampskip byene spleiser på. */
     gratis: number;
-}
-export interface Vakt {
-    fra: string;
-    d: number;
 }
 export interface Rute {
     id: number;
@@ -524,8 +527,6 @@ export interface Rute {
     stopp: SildVare[];
     /** Hvor fulle farkostene pleier å være, fra 0 til 1. */
     fylt?: number;
-    /** Vaktskipet som seiler fram og tilbake og holder sjørøverne unna. */
-    vakt?: Vakt;
 }
 export interface ByggSt {
     slag: Byggslag;
@@ -539,6 +540,8 @@ export interface ByggSt {
     stille: number;
     /** Hvor mye av tida bygget har arbeidet i det siste, fra 0 til 1. */
     flid?: number;
+    /** Skipet som bygges på verftet. */
+    skip?: Skipstype;
 }
 export interface BySt {
     id: string;
@@ -803,27 +806,6 @@ export abstract class Sild {
         return this.farvann(r.slag, r.a, r.b)
             .map((w) => w.id)
             .filter((id) => this.s.rovere.skip[id] > 0);
-    }
-    vaktpris() {
-        const r = this.s.rovere;
-        if (r.gratis) return 0;
-        return Math.round((TALL.rovere.vakt * this.rammer.dyrere) / 10) * 10;
-    }
-    kjopVakt(id: number): boolean {
-        const r = this.s.ruter.find((x) => x.id === id);
-        const pris = this.vaktpris();
-        if (!r || r.vakt || this.s.mark < pris || !this.farlig(r).length) return false;
-        if (this.s.rovere.gratis) this.s.rovere.gratis--;
-        this.s.mark -= pris;
-        r.vakt = { fra: r.a, d: 0 };
-        this.si('vakt', { by: r.a });
-        return true;
-    }
-
-    /** Veien gjennom farvannet som trenger vaktskip mest: den der det seiler flest skip. */
-    vaktvei(farvann: string): Rute | null {
-        const mulig = this.s.ruter.filter((r) => !r.vakt && this.farlig(r).includes(farvann));
-        return mulig.sort((a, b) => b.farkoster.length - a.farkoster.length)[0] ?? null;
     }
 
     /** Ligger skipene på denne veien i havn til isen går? */
@@ -1235,7 +1217,7 @@ export abstract class Sild {
     /** Kalles når året er omme. */
     protected nyttAar() {}
 
-    /** Sjørøverne får nye skip, og vaktskipene jager dem bort igjen. */
+    /** Sjørøverne får nye skip så lenge ingen jager dem. */
     private sjorovere(dt: number) {
         const v = this.s.rovere;
         const t = TALL.rovere;
@@ -1249,18 +1231,6 @@ export abstract class Sild {
             v.ny[id] = t.nytt;
             v.skip[id]++;
         }
-        for (const r of this.s.ruter) {
-            const w = r.vakt;
-            if (!w || this.frosset(r)) continue;
-            const til = w.fra === r.a ? r.b : r.a;
-            const for_ = w.d;
-            w.d += t.fart * dt;
-            for (const x of this.farvann('sjo', w.fra, til))
-                if (for_ < x.d && w.d >= x.d) this.kamp(r, x.id);
-            if (w.d < this.vei('sjo', w.fra, til).lengde) continue;
-            w.fra = til;
-            w.d = 0;
-        }
     }
     /** Sjørøverne legger seg i farvannene. */
     protected roverneKommer(antall: (id: string) => number) {
@@ -1273,26 +1243,15 @@ export abstract class Sild {
         }
         this.si('sjorovere');
     }
-    /** Vaktskipet møter sjørøverne og jager ett av skipene. */
-    private kamp(r: Rute, id: string) {
-        const v = this.s.rovere;
-        if (!v.skip[id] || v.gjem[id]) return;
-        v.skip[id]--;
-        v.jaget++;
-        v.ro[id] = v.gjem[id] = TALL.rovere.gjem;
-        v.ny[id] = TALL.rovere.nytt;
-        this.s.mark += TALL.rovere.lonn;
-        this.si('jaget', { tekst: id, skip: r.id, tall: TALL.rovere.lonn });
-        if (v.skip[id]) return;
-        this.si('fritt', { tekst: id });
-        if (!this.roverne) this.si('frisjo');
-    }
+    /** Passer noen på farvannet? */
+    protected abstract vernet(farvann: string): boolean;
     /** Sjørøverne tar halve lasten på skip som seiler uten vakt. */
     private ran(r: Rute, f: Farkost) {
-        if (f.tatt || r.vakt || !this.roverne || this.betalt) return;
+        if (f.tatt || !this.roverne || this.betalt) return;
         const v = this.s.rovere;
         for (const w of this.farvann(r.slag, f.fra, f.til)) {
             if (f.d < w.d || f.d > w.d + 30 || !v.skip[w.id] || v.ro[w.id]) continue;
+            if (this.vernet(w.id)) continue;
             f.tatt = true;
             const n = this.halver(f);
             if (!n) return;

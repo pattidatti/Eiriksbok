@@ -1,6 +1,8 @@
 import type { SildVare } from '../sild';
 import type { Verkslag } from './storby';
-import type { Logg } from './tilstand';
+import type { Slagsvar } from './sjokrig';
+import type { Ordre } from './sjoslag';
+import type { Knep, Logg, Skipstype } from './tilstand';
 
 export interface Slektning {
     navn: string;
@@ -20,6 +22,100 @@ export interface Ambisjonskort {
     /** Trinnet, fra 0 til 2. */
     trinn: number;
     lonn: number;
+}
+export interface Kampskip {
+    id: number;
+    navn: string;
+    type: Skipstype;
+    /** Hvor mange av folkene som er friske, fra 0 til 1. */
+    hel: number;
+    laant: boolean;
+}
+/** Hvem som er sterkest: 1 er eleven, 0 er jevnt og -1 er fienden. */
+export type Jevnt = number;
+/** Alt om kampskipene, sjørøverne og krigen. */
+export interface SjoHud {
+    /** Er det noe å vise ennå? */
+    finnes: boolean;
+    aapen: boolean;
+    krig: {
+        /** Fra -100 (kongen vinner) til 100 (eleven vinner). */
+        stilling: number;
+        brev: boolean;
+        kaperpris: number;
+        vilHaFred: boolean;
+        kongen: string;
+        jevnt: Jevnt;
+        stengt: boolean;
+    } | null;
+    /** Avtalen om Øresund. */
+    sund: string | null;
+    trusler: { id: string; navn: string; skip: number; jevnt: Jevnt; paaVei: boolean }[];
+    /** Sekundene sjørøverne lar eleven være. */
+    betalt: number;
+    flaater: { id: number; admiral: string; ansikt: string; skip: Kampskip[]; gjor: string }[];
+    kjop: { type: Skipstype; navn: string; pris: number }[];
+    plass: boolean;
+    lonn: number;
+    valgt: {
+        id: number;
+        x: number;
+        y: number;
+        admiral: string;
+        ansikt: string;
+        seire: number;
+        knep: { navn: string; tekst: string };
+        skip: Kampskip[];
+        gjor: string;
+        hjemme: boolean;
+        kanDele: boolean;
+        lonn: number;
+    } | null;
+    /** Skipene som kan bygges på verftet eleven har trykket på. */
+    verft: {
+        bygger: { type: Skipstype; del: number | null } | null;
+        valg: {
+            type: Skipstype;
+            navn: string;
+            tekst: string;
+            pris: number;
+            varer: { vare: SildVare; antall: number; maal: number }[];
+            hindring: string | null;
+        }[];
+    } | null;
+    /** To flåter har møtt hverandre. */
+    moete: {
+        sted: string;
+        mot: string;
+        admiral: string;
+        ansikt: string;
+        rover: boolean;
+        vi: Kampskip[];
+        de: Kampskip[];
+        jevnt: Jevnt;
+        forste: boolean;
+    } | null;
+    slag: {
+        sted: string;
+        mot: string;
+        rover: boolean;
+        admiral: string;
+        ansikt: string;
+        ordre: [Ordre, Ordre];
+        /** Folkene på hver side, målt mot den største flåten ved starten. */
+        folk: [number, number];
+        skip: [number, number];
+        vind: number;
+        styrke: number;
+        knep: { slag: Knep; navn: string } | null;
+        auto: boolean;
+        tid: number;
+        ferdig: 0 | 1 | 2 | null;
+        tekst: string | null;
+        /** Er dette et av de første slagene? */
+        ny: boolean;
+    } | null;
+    resultat: Slagsvar | null;
 }
 /** Det skjermen viser i den åpne verdenen, i tillegg til det som gjelder handelen. */
 export interface VerdenHud {
@@ -161,6 +257,7 @@ export interface VerdenHud {
     logg: Logg[];
     /** Er siden om handelshuset åpen? */
     hus: boolean;
+    sjo: SjoHud;
     /** Prisene for varen eleven har trykket på, by for by. */
     pris: {
         vare: SildVare;
