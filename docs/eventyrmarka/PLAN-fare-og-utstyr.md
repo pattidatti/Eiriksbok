@@ -1,165 +1,133 @@
-# Eventyrmarka: farligere verden og utstyr som betyr noe
+# Eventyrmarka: nivåer, leirer og festninger
 
-Status: forslag, 30. desember 2026. Ingenting her er bygd ennå. Koden ligger i `src/features/taakelandet/`.
+Status: plan, 30. desember 2026. Ikke bygd ennå. Koden ligger i `src/features/taakelandet/`.
 
-**Målet:** Eleven skal se en leir, lese at den er for sterk, og vite hva hen må skaffe for å klare den. Så skal hen komme tilbake og vinne.
+**Hele ideen:** Alle fiender har nivå. Du dreper dem og får kamp-XP. Hvert nivå gjør deg ørlite sterkere, og da kan du gå litt lenger ut. Å fullføre spillet skal ta minst 300 timer.
 
-## 1. Hvorfor det er for trygt i dag
+## 1. Nivå og kamp-XP
 
-Tallene er målt i koden. Kampene er kjørt med prøve-eleven fra `regler/balanse.test.ts`, som rekker å dukke unna omtrent seks av ti slag. Den bruker ikke krukker.
+- Alle fiender har nivå 1 til 99, og det står over hodet: «Ulv 4», med livsstripe under.
+- Kampnivået ditt er ferdigheten Slåss, som finnes fra før. Den går også til 99, og nivået vises fast på skjermen.
+- En fiende gir **10 XP ganger nivået sitt**. En ulv på nivå 4 gir 40. Troll gir tre ganger så mye, og ledere fem ganger.
+- Det er hele regelen. Svake fiender lønner seg dårlig av seg selv, så du går videre når du er klar.
 
-| Funn | Tall i dag |
-|---|---|
-| Du løper fra alt | Du løper 6,3 m/s. Ulven, som er raskest, løper 5,4 |
-| Flokkene er bitte små | Et reir i Dalen har 1 eller 2 monstre. Snittet er 1,5. I Ildlandet er det 3 |
-| Dyra er store, men svake | Du er 1,8 m høy. Ulven er 2,6 m høy og 5,2 m lang. Tussen er 2,5 m |
-| De dør med en gang | Med kobbersverd tar en ulv i Dalen 1 sekund, og en tusse 0,8 |
-| De gjør nesten ingen skade | To ulver tar 7 % av livet når du har skinn, og 3 % når du har kobber |
-| Selv den største leiren i Dalen er grei | Åtte ulver: du vinner alltid, med 43 % liv igjen i skinn og 71 % i kobber |
-| Du ser ikke hvem som er farlig | Bare kjempene har livsstripe. Ingen har nivå |
-| Utstyret forteller lite | Rustning sier «Tåler litt mer», ikke et tall |
-| Ingen grunn til å jage videre | Det er ett sverd per metall. Når du har det, er du ferdig med det |
+**Hvert kampnivå gir alltid det samme:** +1 % skade, +2 liv og +1 vern.
 
-Det siste er viktigst. Blir fiendene bare hardere, blir spillet tyngre, men ikke morsommere. Fare og belønning må komme sammen.
+| | Nivå 1 | Nivå 25 | Nivå 50 | Nivå 99 |
+|---|---|---|---|---|
+| Skade | +0 % | +24 % | +49 % | +98 % |
+| Liv | 60 | 108 | 158 | 256 |
+| Vern | 0 | 24 | 49 | 98 |
 
-## 2. Nivå på alle
+Vern er poeng: et slag blir `skade × 100 / (100 + vern)`. Utstyret i dag regnes om til 25, 49, 89, 127 og 186 vern for et helt sett. Da tåler det nøyaktig like mye som før.
 
-**Fiender** får nivå, livsstripe og navn over hodet: «Ulv 4». Fargen sier hvor farlig den er for akkurat deg:
+## 2. 300 timer
 
-| Farge | Fienden er | Det betyr |
+Å komme fra nivå L til det neste krever omtrent `4 + 0,95 × L^1,5` fiender på ditt eget nivå. Med 120 slåtte i timen blir det:
+
+| Kampnivå | Timer med kamp | Slåtte for neste nivå |
 |---|---|---|
-| Grå | 8 nivåer under deg eller mer | Lett. Gir nesten ingen trening |
-| Hvit | Omtrent som deg | En grei kamp |
-| Oransje | 3 til 6 over | Bruk krukker, eller ta med en venn |
-| Rød med hodeskalle | 7 over eller mer | Løp |
+| 5 | 0,3 | 15 |
+| 10 | 1 | 34 |
+| 20 | 6 | 89 |
+| 30 | 16 | 160 |
+| 50 | 56 | 340 |
+| 70 | 130 | 560 |
+| 90 | 243 | 815 |
+| 99 | 308 | - |
 
-**Spilleren** får ett tall: **kampnivå**. Halvparten er trening i å slåss, og resten er det du har på deg:
-
-> kampnivå = halve nivået i Slåss + 5 for hvert trinn på utstyret (snittet av våpen, klær, hjelm og skjold)
-
-Da går tallet opp hver gang du lager noe nytt, og ikke bare når du har slått hundre ulver. Med vanlig trening blir det omtrent:
-
-| Fullt sett | Kampnivå | Landet du er klar for | Nivå på fiendene |
-|---|---|---|---|
-| Skinn og tre | 7 | Dalen | 1-10 |
-| Kobber | 14 | Storskogen, Kysten | 8-20 |
-| Jern | 23 | Fjellet | 16-26 |
-| Glo | 33 | Tåkelandet, Ildlandet | 24-45 |
-| Stjerne | 43 | Storleirene i Ildlandet | 40-50 |
-
-Dalen er lett ved byen og veien, og farligere jo lenger ut du går. Nivået på stedet står på kartet og når du går inn i et nytt land.
+- De første nivåene kommer på minutter. Det siste tar under åtte timer. Med kurven spillet har i dag, ville de siste ni nivåene tatt nesten halve tida.
+- **Fullført** er å slå de tre kjempene og alle fem festningene. Den siste er på nivå 99, og du bør være rundt 95. Det er omtrent 280 timer med kamp. Malm, smiing, reiser og festninger kommer i tillegg.
+- **120 i timen er et anslag, ikke målt.** Slår elevene 200 i timen, er de på nivå 99 etter 185 timer. Derfor måler vi farten når del 1 er ute, og justerer det ene tallet 0,95.
+- Den som spiller tre timer i uka, bruker rundt to skoleår. Derfor må hver leir og hvert land være gøy for seg selv.
 
 ## 3. Fiendene
 
-### Størrelsen skal si hvor farlig den er
+**Hvert land har sine nivåer.** Tallet står på kartet, og det er lavest nær byen og veien.
 
-| | I dag | Forslag | Leder |
-|---|---|---|---|
-| Ulv | 2,6 m | 1,35 m, til hofta på deg | Alfaulv 2,2 m |
-| Tusse | 2,5 m | 1,45 m, litt lavere enn deg | Tussehøvding 2,3 m |
-| Edderkopp | 2,5 m | 1,3 m. De kommer i sverm | Edderkoppmor 2,8 m |
-| Troll | 6,1 m | Som før. Trollet har fortjent det | Trollhøvding 8 m |
-
-### De skal slåss ulikt
-
-Mer liv alene gjør bare kampene lengre. Derfor får hver av dem noe eget:
-
-- **Ulver** løper fortere enn deg (7,2 m/s) og går rundt deg. Alfaen uler, og da kommer flokken. Slår du alfaen først, flykter noen av de andre.
-- **Tusser** får tre slag: en som slår, en som kaster stein, og en med skjold som må tas bakfra eller med tungt slag. Vakten blåser i horn hvis den ser deg.
-- **Edderkopper** spytter nett som gjør deg treg, og slipper seg ned fra trærne.
-- **Troll** er trege, men slår gjennom skjoldet. Du kan løpe fra dem, men ikke bytte slag med dem.
-
-### Hyppigere, men ikke overalt
-
-- Reirene får 3-5 monstre i Dalen og 4-7 lenger ute.
-- Ulveflokker og tussepatruljer **går mellom** reirene, så stedet mellom to leirer ikke er tomt.
-- Natta gir flere og sterkere fiender (+3 nivåer), men også dobbel sjanse for sjeldne ting.
-- Rundt byen, langs veien og på Morgenøya er det fortsatt rolig. Den som er ny på fastlandet, får bare enkle fiender til første natt er over. Den regelen finnes alt i `rolig.ts`.
-
-## 4. Leirer i tre størrelser
-
-| | Hvem | Hva du får | Tid |
-|---|---|---|---|
-| **Reir** | 3-7 fiender | En liten kiste. Kommer tilbake etter noen minutter | 1-2 min |
-| **Leir** | 10-14 fiender med vakter, horn, gjerde og en høvding | Låst kiste. Nøkkelen har høvdingen. Alltid minst én god del | 5-8 min |
-| **Festning** | 25-35 fiender i tre ringer, med porter, tårn, fanger og en sjef. Én i hvert land utenom Dalen | Navngitt utstyr som bare finnes der. Ny hver dag | 15-20 min, helst 2-4 sammen |
-
-En leir skal kunne løses på flere måter: snike seg inn om natta, brenne gjerdet, lokke vaktene ut med åte, eller gå rett på. Krukkene finnes fra før, og får endelig en jobb.
-
-Leirene som tar over steder på kartet, bruker det som alt finnes (`lagLeir` i `reir.ts`), men blir så store som leirene i tabellen.
-
-## 5. Utstyr som er verdt å jage
-
-### Tydelige tall
-
-Tre tall går igjen overalt: **Skade**, **Vern** og **Liv**. De står på hver ting, og summen står på figuren din. Alle sammenligninger viser forskjellen: «Skade 9 → 12 (+3)».
-
-Vern blir poeng i stedet for prosent. Et slag blir `skade × 100 / (100 + vern)`. Settene i dag tilsvarer da 25, 49, 89, 127 og 186 vern, og tåler nøyaktig like mye som nå. Poeng kan vokse videre. Prosent kan ikke det: stjerne stopper alt 65 %.
-
-### Tre grunner til å jage videre
-
-1. **Forsterking, +1 til +5.** Embla forsterker alt du har, med deler fra fiender: ulvetenner, tussejern, edderkoppgift, trollblod og høvdingmerker. Hvert steg gir omtrent 5 %. Det mislykkes aldri, og ingenting går i stykker. Kobber +5 er nesten like godt som jern, men aldri bedre.
-2. **Navngitte ting.** Hver høvding og sjef har noe eget, med én egenskap du merker. For eksempel *Ulvetann* (hvert tredje slag får fienden til å blø) eller *Trollskinnet* (du blir ikke dyttet). Rundt 15 til å begynne med.
-3. **Egenskap for helt sett.** Skinn: du løper litt fortere. Kobber: krukkene rekker lenger. Jern: skjoldet stopper steiner. Glo: den som slår deg, tar fyr. Stjerne: du får liv av å slå.
-
-### Slik blir det gøy å jage, og ikke en jobb
-
-- Hver fiende har en side i **jaktboka**: hva den slipper, og hvor ofte. 10, 50 og 200 slåtte gir en fast belønning.
-- Sjeldne ting har en **teller du ikke ser**: har du uflaks lenge nok, kommer den. Ingen skal slå 300 ulver for ingenting.
-- **Dusører på tavla:** tre nye hver dag, som «Slå 12 ulver over nivå 5».
-- **Mat gir styrke i ti minutter**, som +10 vern eller +15 % skade. Da blir fiske, dyrking og koking verdt noe for den som slåss, og de som ikke vil slåss, får noe å selge.
-
-### Det vi holder fast ved
-
-- Utstyr mister du aldri. Bare sekken kan tapes.
-- Ingenting kjøpes for ekte penger, og det finnes ingen kister med tilfeldig innhold til salgs.
-- Konseptet sier at den sterkeste slår tre ganger så hardt som en ny elev. I dag er det 2,6 ganger fra klubbe til stjernesverd. Med +5 og navngitte ting blir det rundt 3,5. **Det er en liten endring av den regelen.** I PvP i Tåkelandet teller derfor ikke forsterkingen, så en ny elev fortsatt har en sjanse.
-
-## 6. Rekkefølgen
-
-Hver del kan legges ut for seg selv.
-
-| Del | Innhold | Du merker |
+| Land | Nivå | Festning |
 |---|---|---|
-| **1. Tenner** | Nivå, navn, farge og livsstripe på fiendene. Kampnivå på deg. Nye størrelser. Ulver som løper fortere enn deg. Større flokker | Dalen er farlig med en gang |
-| **2. Tall** | Skade, Vern og Liv på alt utstyr. Vern som poeng. Kampnivå i sekken og i smia | Du ser hvorfor du vil ha bedre utstyr |
-| **3. Jakt** | Deler fra fiender, forsterking +1 til +5, jaktbok og dusører | Det lønner seg å slå flere |
-| **4. Leirer** | Leirer med vakter, horn og høvding. Tusser som kaster og bærer skjold. Navngitte ting | Noe å planlegge |
-| **5. Festninger** | Én i hvert land utenom Dalen, laget for flere sammen. Mat som gir styrke. Egenskaper for sett | Noe å samle venner til |
+| Dalen | 1-15 | Ingen. Her er Haugkallen målet |
+| Storskogen | 10-30 | Nivå 30 |
+| Kysten | 20-40 | Nivå 45 |
+| Fjellet | 35-60 | Nivå 60 |
+| Ildlandet | 55-80 | Nivå 80 |
+| Tåkelandet | 70-99 | Nivå 99 |
 
-**Del 1 og 3 bør komme tett.** Farligere fiender uten bedre belønning blir fort bare irriterende.
+**Størrelsen** følger faren. Du er 1,8 m høy.
 
-**Oppdateringen av skjermen:** Reglene i del 1-3 kan bygges uten å røre vinduene. Merkene over fiendene ligger i verden, ikke i vinduene, og kan også lages nå. Tall i sekken, smia og på figuren venter til den andre chatten er ferdig. Den trenger plass til kampnivå, Skade, Vern og Liv på figuren, og «nå → ny» på hver ting.
+| | I dag | Ny | Leder |
+|---|---|---|---|
+| Ulv | 2,6 m | 1,35 m | 2,2 m |
+| Tusse | 2,5 m | 1,45 m | 2,3 m |
+| Edderkopp | 2,5 m | 1,3 m | 2,8 m |
+| Troll | 6,1 m | 6,1 m | 8 m |
 
-## 7. Slik vet vi at det er passe vanskelig
+**Flere og farligere:**
 
-`balanse.test.ts` får disse målene. Prøve-eleven spiller hver kamp 30 ganger:
+- Et reir i Dalen har 3-5 fiender, ikke 1-2. Lenger ute er det 4-7.
+- Flokker går mellom reirene, så det ikke er tomt der.
+- Ulver løper 7,2 m/s. Du løper 6,3. I dag løper du fra alt.
+- For hvert nivå får fienden 7 % av grunnlivet sitt i tillegg og 12 % av grunnskaden.
 
-| Kamp | Skal gi |
-|---|---|
-| Reir på ditt nivå | Vinner minst 95 %, og har 50-70 % av livet igjen |
-| Leir på ditt nivå, alene og uten krukker | Vinner 30-50 % |
-| Samme leir med ett metall bedre | Vinner minst 85 % |
-| Reir 7 nivåer over deg | Vinner under 10 % |
-| Ny elev uten utstyr mot én ulv ved byen | Vinner alltid |
+**Er det passe vanskelig?** Prøve-eleven fra `balanse.test.ts` har kjempet med disse tallene, uten krukker. Den har utstyret som passer til nivået. Tallene er seire / liv igjen i snitt:
 
-Noen kamper er prøvd med dagens regler og bare sterkere fiender. De viser at trappa finnes, når flokkene er store nok:
-
-| Kamp (seier / liv igjen i snitt) | Skinn | Kobber | Jern | Glo |
+| Ditt nivå | 4 ulver på ditt nivå | 4 ulver, 10 nivåer over | 4 ulver, ett metall dårligere | 8 ulver på ditt nivå |
 |---|---|---|---|---|
-| 5 ulver, 1,6 ganger så sterke | 100 % / 52 % | 100 % / 72 % | 100 % / 86 % | 100 % / 90 % |
-| 5 edderkopper, 1,9 ganger | 17 % / 4 % | 90 % / 25 % | 100 % / 59 % | 100 % / 70 % |
-| 5 ulver, 2,8 ganger | 20 % / 4 % | 97 % / 34 % | 100 % / 65 % | 100 % / 73 % |
-| 2 troll, 2,4 ganger | 0 % | 0 % | 23 % / 6 % | 90 % / 26 % |
+| 1 (uten utstyr) | 95 % / 35 % | 0 % | - | 0 % |
+| 10 | 100 % / 69 % | 75 % / 25 % | 100 % / 53 % | 50 % / 10 % |
+| 30 | 100 % / 61 % | 100 % / 36 % | 90 % / 40 % | 10 % / 1 % |
+| 60 | 100 % / 57 % | 95 % / 34 % | 95 % / 39 % | 0 % |
+| 99 | 100 % / 60 % | 100 % / 50 % | 95 % / 44 % | 15 % / 1 % |
 
-Prøve-eleven sier ikke om det er gøy. Etter del 1 må noen elever prøve den første timen på fastlandet.
+En vanlig flokk koster en tredel av livet hele veien, og både nivå og utstyr merkes. Åtte på en gang er for mye alene. Derfor må en leir tas litt etter litt, med krukker eller med venner. Høyt oppe betyr ti nivåer mindre, for da er ti nivåer en mindre del av styrken din.
+
+## 4. Tall du ser
+
+**Skade, Vern og Liv** står på alt utstyr og på figuren din. Bytter du noe, ser du forskjellen: «Skade 9 → 12 (+3)». Går du opp et nivå, står det hva du fikk: «Nivå 12: +1 % skade, +2 liv, +1 vern».
+
+Utstyret er ellers som i dag. Flere ting, forsterking og navngitte våpen kommer senere.
+
+## 5. Leirer
+
+10-14 fiender med gjerde, bål, vakter og en høvding som er fem nivåer over de andre.
+
+- Vakten blåser i horn hvis den ser deg. Da kommer alle. Tar du vakten først, kan du ta resten i små grupper.
+- Tussene kaster stein eller bærer skjold. Skjoldet må tas bakfra eller med det tunge slaget.
+- Høvdingen har nøkkelen til kista. I den ligger det mynter og metall fra landet du er i.
+- Leiren kommer tilbake etter 20 minutter.
+- Det er to eller tre i Dalen og flere lenger ute. De små reirene finnes fortsatt.
+
+## 6. Festninger
+
+Fem stykker, én i hvert land utenom Dalen. 25-35 fiender i tre ringer: port, gård og hall.
+
+- Du tar én ring om gangen, og ringen du har tatt, forblir tom til du er ferdig eller har gått.
+- Hver festning har en sjef med eget navn og to slag bare han har.
+- Den er laget for to til fire. Alene går det når du er rundt ti nivåer over.
+- Alle som er med, får full XP. Det går altså fortere sammen, og det er meningen.
+- Den fylles igjen neste dag.
+
+## 7. Rekkefølgen
+
+| Del | Innhold |
+|---|---|
+| **1. Nivåer** | Nivå, livsstripe, kamp-XP, ny kurve, ny størrelse, raskere ulver, større flokker, nivå på landene, regning med Skade, Vern og Liv |
+| **2. Leirer** | Vakter, horn, stein, skjold, høvding med nøkkel |
+| **3. Festninger** | Først den i Storskogen. Virker den, kommer de fire andre |
+| **Senere** | Mer utstyr |
+
+Tallene i sekken, i smia og på figuren kommer når UI-oppdateringen fra den andre chatten er inne. Resten av del 1 kan bygges før det.
 
 ## 8. Teknisk
 
-- **Nivået trenger ingen ny beskjed.** Det regnes ut av arten, `styrke` og `stor`, som alt sendes i `pakkKryp`.
-- **Nye arter er farligere å legge til.** Arten sendes som et tall, og en nettside som har vært åpen siden før oppdateringen, kjenner ikke det nye. Steinkasteren og skjoldtussen lages derfor først som `tusse` med et ekstra merke.
-- **Tegningen har et tak.** `scene/monstre.ts` har plass til 24 kropper av hver art og 12 edderkopper på en gang. Festningene krever mer, og fart må måles med `?fart` på en ekte Chromebook.
-- **Tjeneren** bruker de samme reglene. Flere fiender gir større pakker ut, men gratisnivået teller beskjeder inn. Det må likevel måles på nytt, siden mer kamp gir flere slag, og hvert slag er en beskjed. I dag er det 248 forespørsler i timen per elev som slåss sammen med andre.
-- **Lagringen:** forsterkingen er ett tall per plass og settes til null hos dem som spiller fra før. Tjeneren må ha tak på den, slik den har for penger og erfaring.
-- **Rekkevidde og treffsone** må krympe sammen med kroppen, ellers slår små ulver fra for langt unna.
-- **Tjeneren legges ut før nettsiden,** som `cloudflare/taakelandet/LESMEG.md` sier.
+- **Kurven gjelder bare Slåss.** `xpFor` og `nivaFor` i `ting.ts` er felles for alle ferdigheter og må skilles. De som spiller fra før, beholder nivået sitt.
+- **XP fra prøver og gårder** må regnes om til den nye kurven, ellers blir de for mye tidlig og ingenting senere.
+- **Tjeneren stopper XP over 20 i sekundet** (`tjener.ts`). Én fiende på nivå 99 gir 990, så taket må opp for Slåss.
+- **Tjeneren slipper ikke gjennom `styrke` over 8** når den tar over monstre. Nivå 99 trenger mer, og liv og skade må kunne vokse ulikt.
+- **Nivået kan regnes ut av `styrke`,** som alt sendes. Da trengs ingen ny beskjed. Steinkaster og skjoldtusse blir en `tusse` med et merke, siden en gammel nettside ikke kjenner nye arter.
+- **Rekkevidden må krympe med kroppen,** ellers slår små ulver fra for langt unna.
+- **Tegningen har plass til 24 kropper av hver art og 12 edderkopper.** Festningene trenger mer, og må prøves med `?fart` på en Chromebook.
+- **PvP i Tåkelandet:** nivå 99 mot nivå 1 blir svært ujevnt når nivå gir skade, liv og vern. Nivået teller derfor ikke når elever slåss mot hverandre, bare utstyret.
+- **Gratisnivået** må måles på nytt, siden mer kamp gir flere beskjeder til tjeneren.
+- Tabellen i del 3 blir prøver i `balanse.test.ts`, så senere endringer ikke ødelegger balansen.
