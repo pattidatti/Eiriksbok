@@ -2,13 +2,15 @@
 // husene og muren, så du ser hvor stedene ligger.
 
 import { BYRADIUS } from '../regler/kart';
-import type { By } from '../scene/by';
+import { TORGET, type By } from '../scene/by';
 
 /** Meter per piksel: herfra begynner planen å synes, og her er den helt framme. */
 export const PLAN = { fra: 1.15, til: 0.6 };
 /** Så nær må du være før hvert sted i byen får sitt eget bilde, og før de får navn. */
 export const STEDENE = 0.5,
     STEDNAVN = 0.27;
+/** Husene rundt torget ligger innenfor dette. Bolighusene står utenfor ringgata. */
+const STORT = 43;
 type Omriss = [x: number, z: number][];
 const firkant = (x: number, z: number, hl: number, hb: number, r: number): Omriss => {
     const c = Math.cos(r),
@@ -38,8 +40,8 @@ export const byhus = (vegger: By['vegger']) => {
         (v) => Math.min(v.hl, v.hb) > 1.2 && Math.hypot(v.x, v.z) < BYRADIUS - 3.5
     );
     return {
-        store: hus.filter((v) => Math.hypot(v.x, v.z) < 34),
-        vanlige: hus.filter((v) => Math.hypot(v.x, v.z) >= 34),
+        store: hus.filter((v) => Math.hypot(v.x, v.z) < STORT),
+        vanlige: hus.filter((v) => Math.hypot(v.x, v.z) >= STORT),
         taarn: vegger.filter((v) => Math.hypot(v.x, v.z) >= BYRADIUS - 3.5 && v.hl === v.hb),
     };
 };
@@ -66,11 +68,11 @@ export class Byplan {
             // Vinklene i landet går fra sør mot øst. På lerretet går de fra øst mot sør.
             snu = (a: number) => Math.PI / 2 - a;
         sirkel(grunn, 0, 0, BYRADIUS);
-        sirkel(torg, 0, 0, 29);
+        sirkel(torg, 0, 0, TORGET.radius);
         gater.moveTo(43.4, 0);
         gater.arc(0, 0, 43.4, 0, 7);
         for (const a of porter) {
-            gater.moveTo(Math.sin(a) * 19, Math.cos(a) * 19);
+            gater.moveTo(Math.sin(a) * 30, Math.cos(a) * 30);
             gater.lineTo(Math.sin(a) * (BYRADIUS + 4), Math.cos(a) * (BYRADIUS + 4));
         }
         porter.forEach((a, i) => {
@@ -82,10 +84,8 @@ export class Byplan {
         });
         for (const v of taarn) sirkel(runde, v.x, v.z, v.hl);
         sirkel(krone, 0, 0, 5.4);
-        sirkel(vann, -6.8, 5.8, 2.4);
-        const boder = by.former.flater
-            .filter((f) => Math.abs(f.hl - 1.85) < 0.01 && Math.abs(f.hb - 1.45) < 0.01)
-            .map((f) => firkant(f.x, f.z, f.hl, f.hb, f.r));
+        sirkel(vann, by.fontene[0], by.fontene[2], 2.4);
+        const haller = by.haller.map((f) => firkant(f.x, f.z, f.hl, f.hb, f.r));
         return [
             { p: grunn, fyll: '#cbc68b' },
             { p: gater, strek: '#d9c08e', w: 6.4 },
@@ -105,7 +105,7 @@ export class Byplan {
                 strek: '#2f2019',
                 w: 0.45,
             },
-            { p: bane(boder), fyll: '#e4c069', strek: '#2f2019', w: 0.3 },
+            { p: bane(haller), fyll: '#e4c069', strek: '#2f2019', w: 0.3 },
             { p: krone, fyll: '#7f9a56', strek: '#3d4a26', w: 0.4 },
             { p: vann, fyll: '#8fb9c0', strek: '#2f5b69', w: 0.4 },
         ];

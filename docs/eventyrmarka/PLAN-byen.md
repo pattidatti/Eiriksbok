@@ -136,7 +136,7 @@ Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
 Hvert steg kan legges ut alene.
 
 1. **Fred tomta.** Ingen nye tomter der byen skal ligge. Tjeneren teller hvor mange som bor der i dag. Bør gjøres først, for hver uke kan flere flytte inn.
-2. **Bygg om torget i den gamle byen.** Stort og åpent, uten telt, etter reglene i del 4. Vertshuset blir det første huset du kan gå inn i. Her finner vi ut om plass, kamera, dør og fart er bra nok på ekte maskiner, før vi bygger en hel by på samme måte.
+2. **Bygg om torget i den gamle byen.** *(Torget er bygd. Vertshuset kan du ikke gå inn i ennå.)* Stort og åpent, uten telt, etter reglene i del 4. Vertshuset blir det første huset du kan gå inn i. Her finner vi ut om plass, kamera, dør og fart er bra nok på ekte maskiner, før vi bygger en hel by på samme måte.
 3. **Rydd i koden.** I dag regner 46 filer med at det bare finnes én by, og at den er rund og ligger midt på kartet. Spillet skal se helt likt ut etterpå.
 4. **Byen i grått.** Gater, høyder, murer og enkle hus, bare synlig med `?by=ny` når du spiller alene. Du går rundt og sier hva som er for stort, trangt eller kjedelig. Farten måles.
 5. **Åpningen.** Torget, Bryggene og Storlykta er ferdige, med Kjellerne og Skyggen som stakk av. Tåka letter for alle samtidig. De fire andre bydelene ligger fortsatt i tåke.
@@ -152,7 +152,7 @@ Hvert steg kan legges ut alene.
 - **Funnene:** De tre klokkene (`-4,1`) og De fire flammene (`-4,2`) skal beholde id og plass. Røyksignalet (`-5,2`) ligger like ved vestporten. En test må sjekke at alle andre funn, reir, huler og leirer er uendret.
 - **Tomtene:** `klosser` følger tomta, men `bygg` har plass i verden og må flyttes like langt. Høydene regnes ut på nytt. Flyttingen skjer én gang, og en gammel kopi i nettleseren må ikke overstyre den.
 - **Fart:** Byen bygges som én `Klynge` per bydel, laget først når du nærmer deg. Bare den nærmeste får folk og møbler. Kravet er at ingen plass i Lyktestad er tyngre på Enkel enn torget er i dag. Mål dagens torg først, med `?fart` på en ekte Chromebook. `syn.mur` og `Klynge` deler i dag opp rundt (0, 0) og må få et midtpunkt.
-- **Det gamle torget:** Alt ligger i `scene/by.ts` som vinkel og avstand fra midten. De store husene flyttes fra 24-27 til rundt 36 meter, innenfor ringgata på 43,4. `STALLPLASS` og de to stedene med `paa(...)` i `hendelser/tyven.ts` følger med. `lagGater` begynner i dag 20 meter ute, og `erHage` ved 30,5. Mellomrommet testes på `by.soner` mot `by.former.vegger`.
+- **Det gamle torget:** Alle stedene står i `TORGET` øverst i `scene/by.ts`, som vinkel og avstand fra midten. Markedshuset, de tre verkstedene og klesbutikken tegnes i `scene/torgdeler.ts`. `torget.test.ts` blir rød hvis noe står for trangt.
 - **Veivisning:** `finnSti` stopper etter 4000 ruter og går gjennom hele lista for hvert steg. I en by på denne størrelsen trengs faste punkter i gatekryssene. `forbiMuren` må forstå en mur som ikke er rund.
 - **Underbyen:** En `Plan` har én inngang i dag. Den må kunne ha flere, og huske hvor du kom fra.
 - **Tjeneren:** Hus du går rett inn i, koster ingenting ekstra. I egne rom ser du bare dem du er sammen med.

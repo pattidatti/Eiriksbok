@@ -20,7 +20,7 @@ const b1 = (v: number) => v - Math.floor(v),
 /** Er det hage her, og ikke gate eller sand? Samme regnestykke som i skyggeleggeren under. */
 export const erHage = (portene: number[], x: number, z: number) => {
     const rad = Math.hypot(x, z);
-    if (rad < 30.5 || rad > 59.4 || Math.abs(rad - 43.4) < 2.7) return false;
+    if (rad < 35.5 || rad > 59.4 || Math.abs(rad - 43.4) < 2.7) return false;
     if (vs(x * 0.16, z * 0.16) * 0.65 + vs(x * 0.55 + 9, z * 0.55 + 9) * 0.35 < 0.46) return false;
     return portene.every((p) => {
         const s = Math.sin(p),
@@ -94,7 +94,7 @@ export const lagGater = (portene: number[], y: number, r0: number, r1: number) =
  vec2 p = vVerden.xz; float rad = length(p), naer = smoothstep(70., 18., length(vSyn));
  // Hagene: gress i flekker mellom husene.
  float g1 = vs(p * .16) * .65 + vs(p * .55 + 9.) * .35;
- float gront = smoothstep(.36, .5, g1) * smoothstep(27., 31., rad) * smoothstep(60.4, 57., rad);
+ float gront = smoothstep(.36, .5, g1) * smoothstep(32., 36., rad) * smoothstep(60.4, 57., rad);
  vec3 gf = mix(vec3(.36, .56, .19), vec3(.55, .70, .27), vs(p * .9)) * (1. + naer * (vs(p * 6.) - .5) * .3);
  vec4 ut = vec4(gf, gront * .92);
  vec4 st = stein(vec2(atan(p.y, p.x) * 43.3, rad - 43.4), 2.0, naer);

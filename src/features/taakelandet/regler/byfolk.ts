@@ -41,7 +41,7 @@ export const BYSTEDER = [
     { id: 'gryte', rolle: 'kokk', navn: 'Gryta', skilt: 'gryte', farge: '#a35a24', hvem: 'Oda', gjor: 'Kokk' },
     { id: 'arbeidsbenk', rolle: 'snekker', navn: 'Snekkeren', skilt: 'hammer', farge: '#4f6b3a', hvem: 'Tyra', gjor: 'Snekker' },
     { id: 'ovn', rolle: 'krukkemaker', navn: 'Krukkemakeren', skilt: 'krukke', farge: '#356b66', hvem: 'Leif', gjor: 'Krukkemaker' },
-    { id: 'speil', rolle: 'klesbod', navn: 'Klesboden', skilt: 'kjole', farge: '#6b4a8c', hvem: 'Signe', gjor: 'Klær' },
+    { id: 'speil', rolle: 'klesbod', navn: 'Klesbutikken', skilt: 'kjole', farge: '#6b4a8c', hvem: 'Signe', gjor: 'Klær' },
     { id: 'kartrom', rolle: 'kart', navn: 'Kartrommet', skilt: 'kart', farge: '#2f6f86', hvem: 'Inga', gjor: 'Tegner kart' },
     { id: 'tomt', rolle: 'tomt', navn: 'Tomtekontoret', skilt: 'hus', farge: '#3d6e4a', hvem: 'Torkel', gjor: 'Selger tomter' },
     { id: 'skyss', rolle: 'kusk', navn: 'Skyssen', skilt: 'hjul', farge: '#6f4a2c', hvem: 'Jens', gjor: 'Kjører deg langt' },

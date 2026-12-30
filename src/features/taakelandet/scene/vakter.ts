@@ -102,9 +102,10 @@ export class Vakter {
         til(
             LAERLING,
             helt(2, { hakke: 2 }),
-            20.2,
-            5.4,
-            -1.9,
+            // Mellom smia og snekkeren, ute på torget.
+            Math.sin(1.4) * 28,
+            Math.cos(1.4) * 28,
+            1.4 + Math.PI,
             'Storm',
             'Smedlærling',
             'Embla har smidd alt sammen.'
@@ -112,9 +113,9 @@ export class Vakter {
         til(
             HELTEN,
             helt(5, { oks: 5 }),
-            2.2,
-            10.4,
-            0.12,
+            Math.sin(-2.43) * 27,
+            Math.cos(-2.43) * 27,
+            -2.43 + Math.PI,
             'Torstein',
             'Gammel helt',
             'Har vært dypt inne i tåka, og kom tilbake.'

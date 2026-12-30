@@ -70,6 +70,17 @@ export const emneAv = (h: string, form: string) => {
     if (tone > 0.2 && tone < 0.45) return flat ? EMNE.spon : EMNE.slitt;
     return flat ? EMNE.spon : EMNE.toy;
 };
+/**
+ * Alt som ligger under tak og vender opp, holder seg tørt: der gror det ikke mose. Merket er et lite tillegg til
+ * nummeret på det tingen er laget av, og skyggeleggeren runder det bort når den slår opp i teksturen.
+ */
+export const undertak = (g: T.BufferGeometry, topp: number) => {
+    const { position: p, normal: n, emne: e } = g.attributes;
+    for (let i = 0; i < p.count; i += 3)
+        if (n.getY(i) > 0.4 && Math.max(p.getY(i), p.getY(i + 1), p.getY(i + 2)) < topp)
+            for (let k = 0; k < 3; k++) e.setZ(i + k, e.getZ(i + k) + 0.25);
+    return g;
+};
 const HSL = { h: 0, s: 0, l: 0 };
 /** Hvor teksturen ligger på hver trekant, i meter langs og på tvers av årene. */
 const leggEmne = (
@@ -602,7 +613,7 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
   diffuseColor.rgb *= mix(vec3(1.), vec3(.5, .46, .4), skitt);
   if (vEmN < 3.5 || vEmN > 5.5) {
    float mo = smoothstep(.35, .95, opp) * .8 + smoothstep(.2, .7, -emS.g + .55) * .3;
-   mo = smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - max(folkU, min(renU, 1.)));
+   mo = step(fract(vEmN + .05), .2) * smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - max(folkU, min(renU, 1.)));
    diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(o.mosefarge)} * (.45 + emS.r * 1.1), mo);
    emGl = (1. - mo) * (vEmN > 1.5 && vEmN < 2.5 ? 1. : vEmN < .5 ? .8 : .35);
   } else emGl = vEmN > 4.5 ? .7 : .08;
