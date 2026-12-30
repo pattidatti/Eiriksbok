@@ -1,0 +1,7 @@
+// Lager data/kart.json: Afrika, Middelhavet og India som ringer av [x, y] i kartets egne mål (0,0 = 40° øst, 10° nord). node lag_kart.mjs
+import fs from 'fs'; const v = JSON.parse(fs.readFileSync(new URL('../../../public/data/world/countries-50m.json', import.meta.url))), T = v.transform, K = 17;
+const A = v.arcs.map((a) => { let x = 0, y = 0; return a.map((q) => { x += q[0]; y += q[1]; return [x * T.scale[0] + T.translate[0], y * T.scale[1] + T.translate[1]]; }); });
+const ring = (r) => { const ut = []; for (const i of r) { const a = i < 0 ? [...A[~i]].reverse() : A[i]; ut.push(...(ut.length ? a.slice(1) : a)); } const p = []; for (const [l, b] of ut) { const q = [(l - 40) * K, -(b - 10) * K * 1.06], s = p.at(-1); if (!s || Math.hypot(s[0] - q[0], s[1] - q[1]) > 5) p.push(q.map(Math.round)); } return p; };
+const areal = (r) => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2), land = {};
+for (const f of v.objects.countries.geometries) { const R = (f.type === 'Polygon' ? [f.arcs] : f.arcs).map((p) => ring(p[0])).filter((r) => r.length > 3 && areal(r) > 90 && r.some(([x, y]) => x > -1050 && x < 1000 && y > -760 && y < 850) && !r.some(([x]) => x > 2200)); if (R.length) land[f.properties.name] = R; }
+fs.writeFileSync(new URL('data/kart.json', import.meta.url), JSON.stringify(land)); console.log(Object.keys(land).length, JSON.stringify(land).length, ['Ethiopia', 'Eritrea', 'Italy', 'India', 'Egypt', 'Yemen'].map((n) => n in land));
