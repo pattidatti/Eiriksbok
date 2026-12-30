@@ -41,7 +41,7 @@ Fire ting gjør at det flyter der, og de er reglene våre også:
 Målt i koden 30. desember 2026.
 
 - **Alt skjer i Byen.** Banken og alle seks mesterne med de 54 prøvene er bare der. Alle de fire store historiene begynner i Byen eller like utenfor muren.
-- **Landsbyene finnes nesten aldri.** Spillet kan tegne benker, marked, tavle og skyss på ti andre steder. Men stedet må være fritt for monstre, og folk må ha flyttet inn. Vi kjørte tjenerens egne regler i tolv prøveverdener, uten at elevene hjalp til. Tårnskogen og Krateret var tatt hele tida, Passet 72 % og Skogkanten 54 %. Bare Elva var åpen mer enn halve tida.
+- **Landsbyene finnes nesten aldri.** Spillet kan tegne benker, marked og skyss på ti andre steder. Men stedet må være fritt for monstre, og folk må ha flyttet inn. Vi kjørte tjenerens egne regler i tolv prøveverdener, uten at elevene hjalp til. Tårnskogen og Krateret var tatt hele tida, Passet 72 % og Skogkanten 54 %. Bare Elva var åpen mer enn halve tida.
 - **Målene hopper fra nivå 15 til 60.** Etter Haugkallen får du «Følg et av de tre lysene». De tre er Rimkallen på nivå 60, Glokallen på nivå 80 og Tåka.
 - **Prøvene sender deg feil.** Embla ber om jern fra Passet når gravingen din er nivå 12. Ulvene og trollene der er på nivå 35 og oppover. Oda ber om is fra Isen, der de er rundt 50.
 - **Du får ikke bedre våpen eller rustning på rundt 20 timer.** Kobber hører til nivå 5, og jern finnes først i Fjellet på nivå 35. Skogen gir bare en sekk, og Kysten bare olje til krukkene.
@@ -53,29 +53,29 @@ Målt i koden 30. desember 2026.
 
 Timene er kamp med 120 slåtte i timen, som i `PLAN-fare-og-utstyr.md`. Farten er ikke målt i spillet ennå. Nivåene går litt over i hverandre, så du alltid kan dra litt før eller litt etter.
 
-| Nr  | Base           | Nivå  | Timer her | Ferdig etter | Du henter               | Du lager (eksempler)                 | Det store til slutt                |
-| --- | -------------- | ----- | --------- | ------------ | ----------------------- | ------------------------------------ | ---------------------------------- |
-| 0   | **Øya**        | 1     | -         | -            | tre, stein, siv         | steinredskap, sekk, båt              | Seilet tilbake fra tussene         |
-| 1   | **Byen**       | 1-6   | 0,4       | 0,4          | kobber, leire, urter    | kobbersverd og redskap, krukker      | Kong Krimskrams og Haugen          |
-| 2   | **Åsene**      | 5-10  | 0,8       | 1            | kobber, skinn           | hjelm og skjold av kobber, skinnsekk | Den første store leiren            |
-| 3   | **Elva**       | 9-14  | 1,4       | 3            | siv, urter, leire, fisk | kobberbrynje, sterk mat              | Haugkallen (15)                    |
-| 4   | **Skogkanten** | 13-18 | 2         | 5            | silke                   | noe av silke, vandresekk             | Rothulen                           |
-| 5   | **Tårnskogen** | 17-23 | 4         | 8            | silke, _harpiks_        | et våpen fra Skogen                  | Barkeborgen (25)                   |
-| 6   | **Rotdypet**   | 22-30 | 8 \*      | 16           | _mørkved_, silke        | _bue eller stav av mørkved_          | _Det som bor under røttene_        |
-| 7   | **Havna**      | 22-30 | 8 \*      | 16           | fett, havfisk           | olje, tette klær for sjøen           | Smuglerhula, og skipet             |
-| 8   | **Revet**      | 29-36 | 9         | 25           | _rav_, fett             | noe med rav                          | Vrakborgen (37)                    |
-| 9   | **Passet**     | 35-45 | 18        | 43           | jern                    | jernsverd og redskap av jern         | Frostgapet (46)                    |
-| 10  | **Fossen**     | 44-52 | 19        | 62           | mye jern                | hjelm og skjold av jern              | _Det bak fossen_                   |
-| 11  | **Isen**       | 51-59 | 19        | 81           | iskrystall, jern        | ringbrynje, varme klær               | Rimkallen (60)                     |
-| 12  | **Askeveien**  | 57-65 | 27        | 108          | varmestein              | glosverd og gloredskap               | Slaggverket (65)                   |
-| 13  | **Krateret**   | 64-72 | 31        | 139          | varmestein, _gloglass_  | glohjelm og gloskjold                | _Kraterets hjerte_                 |
-| 14  | **Glohavna**   | 71-79 | 36        | 175          | varmestein, _lavaperle_ | glorustning, _skip som tåler lava_   | Glokallen (80), tilbake i Krateret |
-| 15  | **Sørtåka**    | 78-85 | 35        | 211          | stjernemalm             | stjernesverd                         | Spinnerborgen (85)                 |
-| 16  | **Østtåka**    | 84-90 | 32        | 243          | stjernemalm, _nytt_     | hjelm og skjold av stjerne           | _Ny_                               |
-| 17  | **Nordtåka**   | 89-95 | 35        | 278          | stjernemalm, _nytt_     | stjernerustning                      | _Ny_                               |
-| 18  | **Vesttåka**   | 94-99 | 30        | 308          | stjernemalm, _nytt_     | _mesterverket ditt_                  | «Det som bor i Tåka»               |
+| Nr  | Base           | Nivå  | Timer her | Ferdig etter | Du henter                 | Du lager (eksempler)                 | Det store til slutt                |
+| --- | -------------- | ----- | --------- | ------------ | ------------------------- | ------------------------------------ | ---------------------------------- |
+| 0   | **Øya**        | 1     | -         | -            | tre, stein, siv           | steinredskap, sekk, båt              | Seilet tilbake fra tussene         |
+| 1   | **Byen**       | 1-6   | 0,4       | 0,4          | kobber, leire, urter      | kobbersverd og redskap, krukker      | Kong Krimskrams og Haugen          |
+| 2   | **Åsene**      | 5-10  | 0,8       | 1            | kobber, skinn             | hjelm og skjold av kobber, skinnsekk | Den første store leiren            |
+| 3   | **Elva**       | 9-14  | 1,4       | 3            | siv, urter, leire, fisk   | kobberbrynje, sterk mat              | Haugkallen (15)                    |
+| 4   | **Skogkanten** | 13-18 | 2         | 5            | silke                     | noe av silke, vandresekk             | Rothulen                           |
+| 5   | **Tårnskogen** | 17-23 | 4         | 8            | silke, _harpiks_          | et våpen fra Skogen                  | Barkeborgen (25)                   |
+| 6   | **Rotdypet**   | 22-30 | 8 \*      | 16           | _mørkved_, silke          | _bue eller stav av mørkved_          | _Det som bor under røttene_        |
+| 7   | **Havna**      | 22-30 | 8 \*      | 16           | fett, havfisk             | olje, tette klær for sjøen           | Smuglerhula, og skipet             |
+| 8   | **Revet**      | 29-36 | 9         | 25           | _rav_, fett               | noe med rav                          | Vrakborgen (37)                    |
+| 9   | **Passet**     | 35-45 | 18        | 43           | jern                      | jernsverd og redskap av jern         | Frostgapet (46)                    |
+| 10  | **Fossen**     | 44-52 | 19        | 62           | mye jern                  | hjelm og skjold av jern              | _Det bak fossen_                   |
+| 11  | **Isen**       | 51-59 | 19        | 81           | iskrystall, jern          | ringbrynje, varme klær               | Rimkallen (60)                     |
+| 12  | **Askeveien**  | 57-65 | 27        | 108          | varmestein                | glosverd og gloredskap               | Slaggverket (65)                   |
+| 13  | **Krateret**   | 64-72 | 31        | 139          | varmestein, _gloglass_    | glohjelm og gloskjold                | _Kraterets hjerte_                 |
+| 14  | **Glohavna**   | 71-79 | 36        | 175          | varmestein, _lavaperle_   | glorustning, _skip som tåler lava_   | Glokallen (80), tilbake i Krateret |
+| 15  | **Sørtåka**    | 78-85 | 35        | 211          | stjernemalm               | stjernesverd                         | Spinnerborgen (85)                 |
+| 16  | **Østtåka**    | 84-90 | 32        | 243          | stjernemalm, _tåkesølv_   | hjelm og skjold av stjerne           | _Ny_                               |
+| 17  | **Nordtåka**   | 89-95 | 35        | 278          | stjernemalm, _nattmalm_   | stjernerustning                      | _Ny_                               |
+| 18  | **Vesttåka**   | 94-99 | 30        | 308          | stjernemalm, _morgenmalm_ | _mesterverket ditt_                  | «Det som bor i Tåka»               |
 
-_«Du lager» viser hva slags ting som passer der, og er ikke bestemt. Kursiv er nytt og bare et forslag. Resten finnes i spillet, men ikke alltid på det stedet. \* Rotdypet og Havna deler de samme åtte timene. Du velger én, eller gjør litt av begge._
+_«Du lager» er eksempler. Hele lista med nivåer står i [`PLAN-utstyr.md`](PLAN-utstyr.md). Kursiv er nytt og bare et forslag. Resten finnes i spillet, men ikke alltid på det stedet. \* Rotdypet og Havna deler de samme åtte timene. Du velger én, eller gjør litt av begge._
 
 **Hvorfor Rotdypet og Havna er side om side:** Nivå 22 til 30 er første gang du velger vei selv. Klassen sprer seg, og den som begynner på nytt, får noe annet. Begge fører til Revet.
 
@@ -134,7 +134,7 @@ Dette er sjekklista. En base er ikke ferdig før alt er på plass.
 
 ### Slik starter et oppdrag
 
-_Eieren sa 30. desember 2026 at oppslagstavla er et uinspirert konsept, og at folk, hendelser, spor og ting er mye bedre måter å starte et oppdrag på. Tavla skal derfor bort. Han godkjente reglene her samme dag, og de fire oppdragene på Skogkanten følger dem. Der er tavla borte. De andre basene har den til de får egne oppdrag._
+_Eieren vil at folk, hendelser, spor og ting skal starte oppdragene, og godkjente reglene her 30. desember 2026. De fire oppdragene på Skogkanten følger dem. De andre basene har ingen oppdrag før de får sine egne._
 
 Ingen oppdrag velges fra en liste. De starter på en av disse fire måtene:
 
@@ -148,8 +148,8 @@ Regler:
 - **Hver base bruker alle fire**, og hovedhistorien starter aldri med at noen bare står og venter.
 - **Du må ikke lete i blinde.** Den som trenger deg, kan ses eller høres fra plassen. Går du forbi et spor to ganger, sier noen noe om det.
 - **Et spor eller en ting venter på deg.** Bare det som skjer med én gang, kan du gå glipp av, og da kommer det igjen.
-- **Småjobbene får også et ansikt.** Kokken mangler fisk fordi gryta er tom, og etterpå er den full. «Slå åtte monstre» finnes ikke lenger som oppdrag.
-- **Resten av tavla flytter:** nyhetene til folk som prater ved bålet, og prisene til markedet.
+- **Ingen småjobber.** Ingen ber deg hente ti av noe eller slå åtte monstre. Hvert oppdrag har en person, en historie og noe som er annerledes etterpå.
+- **Ingen nyheter.** Det som betyr noe, ser du der det skjer: monsterleiren og gården som er tatt, på kartet, og prisen i butikken.
 
 **Eierens regel for alle oppdrag:** Eleven lager noe som en del av selve oppdraget, og tingen løser problemet i historien.
 
@@ -266,13 +266,11 @@ Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye fo
 
 ### Utstyret: mange flere plasser
 
-Eieren har bestemt at figuren skal få **mange flere plasser til utstyr, slik som i WoW**. I dag er det sju: hjelm, klær, skjold, sekk, våpen, øks og hakke. Hvilke plasser som kommer, og hva som finnes på hvert sted, er ikke bestemt. Det får sin egen plan.
+Figuren får **16 plasser**, slik som i WoW. I dag er det sju: hjelm, klær, skjold, sekk, våpen, øks og hakke. De nye er skuldre, bukser, støvler, hansker, belte, kappe, amulett og to ringer, og «klær» blir til brynje. Hver plass gjør én ting, og alltid den samme. Hva hver base gir, hva det koster og hvordan det forsterkes, står i [`PLAN-utstyr.md`](PLAN-utstyr.md). Den er godkjent av eieren 30. desember 2026, men ikke bygd.
 
-I WoW er det for eksempel skuldre, kappe, hansker, belte, bukser, støvler, armbånd, halskjede, ringer og avstandsvåpen.
+**Det hjelper flyten.** Med fem metaller og få plasser får du sjelden noe nytt. Det er derfor det er tomt mellom kobber og jern. Nå gir hver base noen deler, også i Skogen og på Kysten, der det ikke er noe metall.
 
-**Det hjelper flyten.** Med fem metaller og få plasser får du sjelden noe nytt. Det er derfor det er tomt mellom kobber og jern. Med mange plasser kan hver base gi noen deler, også i Skogen og på Kysten, der det ikke er noe metall.
-
-Utstyrsplanen må holde seg til dette:
+Dette gjelder for alt nytt utstyr:
 
 - **Hver base gir noe bedre til minst to plasser**, og minst én av tingene lager du selv.
 - **Ingen base fyller alt.** Det skal alltid være en plass der neste land har noe bedre.
@@ -318,9 +316,9 @@ Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minu
 
 Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
-1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Nivåene følger basene. Vakt og skilt ved Fjellet. Oppslagstavla forsvinner base for base, se «Slik starter et oppdrag» i del 5. _Uten dette hjelper ingen av de andre stegene._ **Lagt ut 30. desember 2026.**
+1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Nivåene følger basene. Vakt og skilt ved Fjellet. _Uten dette hjelper ingen av de andre stegene._ **Lagt ut 30. desember 2026.**
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
-   _Før steg 3 må utstyrsplanen og handelsplanen være klare. De henger sammen: det folk vil ha på seg, er det de handler med._
+   _Før steg 3 må handelsplanen være klar. Utstyrsplanen er godkjent. De henger sammen: det folk vil ha på seg, er det de handler med._
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
 4. **Storskogen** (de fire oppdragene på Skogkanten er bygd): Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Byen.
 5. **Kysten:** Havna og Revet, og flåten.
@@ -333,12 +331,12 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 ### Her tar du over
 
-**Neste:** Steg 2, den røde tråden. Så utstyrsplanen og handelsplanen, og så steg 3. Eieren godkjenner planene og forslag til oppdrag før de bygges.
+**Neste:** Steg 2, den røde tråden. Så handelsplanen og steg 1 i utstyrsplanen (nye plasser), og så steg 3. Eieren godkjenner planene og forslag til oppdrag før de bygges.
 
 **Dette står igjen etter steg 1:**
 
 - 13 baser bruker fortsatt den felles ringen og ligner på hverandre. Bare Skogkanten, Rotdypet, Havna og Passet har fått sitt eget utseende.
-- Alle baser unntatt Skogkanten har fortsatt oppslagstavle.
+- Alle baser unntatt Skogkanten mangler oppdrag. Ingen der sender deg videre til neste base ennå.
 - Gresset stikker opp gjennom gulvet i naustet i Havna.
 - Passet og Fossen har for få monstre.
 - Vi har ikke sett om noen elever alt har tomt ved en av de nye monsterleirene, 62-170 meter fra en base. Tomtene ligger bare på tjeneren.
@@ -354,9 +352,9 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 - **Steder og veier:** Ikke endre rekkefølgen i `STED` eller `VEI` i `regler/kart.ts`. Verden på tjeneren er lagret etter numrene, og svingene på veiene regnes ut fra dem. Nye reisemåter (flåte, båt, tunnel) legges utenfor de to listene.
 - **Nivåene:** `nivaVed` i `regler/nivaer.ts` bruker basene i det samme landet: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Rundt en festning er nivået nær festningens eget. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` må stemme med basene, og en test passer på det.
-- **Basene:** `regler/baser.ts` har én rad per base: nivå, varer, verksted og neste base. Kartet, skyssen og `nivaVed` leser derfra. Det gjør oppslagstavla også, til den er fjernet. `regler/baseplan.ts` bestemmer hvor ting står, og `scene/basetegning.ts` tegner det. `baser.test.ts` går gjennom det daglige, avstandene, leirplassene og reirene for hver base. Hovedperson, historie og det store til slutt kommer når hver base bygges ferdig.
+- **Basene:** `regler/baser.ts` har én rad per base: nivå, varer, verksted og neste base. Kartet, skyssen og `nivaVed` leser derfra. `regler/baseplan.ts` bestemmer hvor ting står, og `scene/basetegning.ts` tegner det. `baser.test.ts` går gjennom det daglige, avstandene, leirplassene og reirene for hver base. Hovedperson, historie og det store til slutt kommer når hver base bygges ferdig.
 - **Utseendet på basene:** Hver base skal ha sin egen form og sine egne bygg som passer stedet. Ikke bruk den samme ringen eller de samme husene to steder. Tingene kan stå tett, så lenge du kan gå til alle, og folk og benker ikke står oppå hverandre. `baser.test.ts` passer på det. Skogkanten, Rotdypet, Havna og Passet har sin egen fil i `scene/baser/`. Resten bruker fortsatt den felles ringen i `scene/basetegning.ts`, og skal få sin egen fil på samme måte.
-- **Oppdrag uten tavle:** Se på Skogkanten. `regler/skogfolk.ts` har stedene, trinnene, replikkene og lønna. `hendelser/skogen.ts` spiller det av, og `scene/skogfolk.ts` og `scene/skogdeler.ts` tegner det. `skogfolk.test.ts` passer på at stedene kan nås, at ingen linje er over ti ord, og at tingene kan lages. Hvor langt eleven er kommet, ligger i `sp.gjort['skog:…']`. Når en base har fått egne oppdrag, legger du den i `UTEN_TAVLE` i `regler/baseplan.ts`, og tar tavla ut av tegningen. Gi hver base sin egen historie, ikke de samme fire på nytt.
+- **Oppdrag:** Se på Skogkanten. `regler/skogfolk.ts` har stedene, trinnene, replikkene og lønna. `hendelser/skogen.ts` spiller det av, og `scene/skogfolk.ts` og `scene/skogdeler.ts` tegner det. `skogfolk.test.ts` passer på at stedene kan nås, at ingen linje er over ti ord, og at tingene kan lages. Hvor langt eleven er kommet, ligger i `sp.gjort['skog:…']`. Gi hver base sin egen historie, ikke de samme fire på nytt.
 - **Kamper i et oppdrag:** `leder.spillEgen(kort, scene, sted)`. Kortet må stå i `EGNE_KORT` i `regler/scener.ts`, og manuset i `regler/manus.ts`, ellers sier tjeneren nei.
 - **Monsterleirene:** `LEIRPLASS` i `regler/kart.ts` er ett fast punkt ved en vei inn til hver base. `w.stengt[i]` betyr nå at monstrene ligger der, ikke at basen er borte. `w.hus` styrer bare hvor mange hus basen har. Gårdene i Dalen blir fortsatt tatt og reist igjen, i `lagGaarden` i `scene/steder.ts`.
 - **Å våkne:** `vaknested` i `samfunn.ts` gir den nærmeste basen du har vært på, eller tomta di hvis den er nærmere. `gjort['her:3']` sier at du selv har vært på sted 3. I `steder` står også steder en mester bare har fortalt om.
@@ -381,5 +379,6 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 ## Andre planer
 
+- [`PLAN-utstyr.md`](PLAN-utstyr.md): utstyrsplasser, malm, forsterking og edelsteiner. Godkjent, ikke bygd.
 - [`PLAN-fare-og-utstyr.md`](PLAN-fare-og-utstyr.md): nivåer, leirer, festninger og balanse. Bygd.
 - [`PLAN-byen.md`](PLAN-byen.md): Lyktestad og torget i Byen. Torget er bygd.

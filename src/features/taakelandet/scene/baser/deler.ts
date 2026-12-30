@@ -23,7 +23,7 @@ export type Modell = {
     /** Et saltak du kan stå på. Mønet går langs x, eller langs z med `snudd`. */
     tak?: { l: number; b: number; h: number; y: number; snudd?: boolean };
 };
-export type Bruksting = 'skyss' | 'tavle' | 'marked' | 'bank' | Benk;
+export type Bruksting = 'skyss' | 'marked' | 'bank' | Benk;
 type Skiltvalg = [slag: Skiltplass['slag'], dx: number, dz: number, h: number, side?: 1 | -1];
 type Bruksvalg = {
     /** Hvor langt foran du står. */
@@ -41,7 +41,6 @@ const STANDARD: Record<
     { m: string; fram: number; rolle: Rolle; jobb: Landsbyjobb['slag'] }
 > = {
     skyss: { m: 'vogn', fram: 3, rolle: 'kusk', jobb: 'prate' },
-    tavle: { m: 'tavle', fram: 2, rolle: 'utroper', jobb: 'prate' },
     marked: { m: '', fram: 2, rolle: 'marked', jobb: 'selge' },
     bank: { m: 'kiste', fram: 2, rolle: 'bank', jobb: 'prate' },
     gryte: { m: 'gryte', fram: 2, rolle: 'kokk', jobb: 'kokk' },
@@ -137,8 +136,6 @@ export class Tegner {
         if (d.m && !o.innebygd) {
             this.v.settPaa(d.m, wx, wz, slag === 'skyss' ? r + 1.2 : r);
             if (o.golv) this.ut.ting.at(-1)!.y = y;
-            if (slag === 'tavle')
-                this.ut.vegger.push({ x: wx, z: wz, hl: 1.6, hb: 0.2, r, y1: y + 3.1 });
         }
         const [sx, sz] = ved(0, o.fram ?? d.fram);
         if (slag in { gryte: 1, arbeidsbenk: 1, smie: 1, ovn: 1 }) {

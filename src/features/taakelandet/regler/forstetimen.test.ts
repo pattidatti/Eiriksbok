@@ -80,12 +80,14 @@ describe('eventyret i den første timen', () => {
             expect(s.sekk.length).toBe(foer);
         }
         expect(nySpiller('Ny', 2).sekk.length).toBe(LOMMER);
-        // Et oppdrag fra den gamle lagringen følger med over.
-        const o = { id: 'a', slag: 'jakt', n: 8, lonn: 22, tekst: 'Slå åtte', om: '' } as const,
-            s = spiller({ oppdrag: { o, fra: 2 }, gjort: { hogd: 4 } });
+        // Småjobbene fra før er borte, og en lagring som har dem, virker like fullt.
+        const t = { o: { id: 'silke9.3', slag: 'lever', n: 6, lonn: 22 }, fra: 0 },
+            s = spiller({ gjort: { hogd: 4, ifred: 0, oppdrag: 3 } });
+        Object.assign(s, { oppdrag: t, oppdragene: [t] });
         fornyMaal(s);
-        expect(s.oppdragene?.map((q) => q.o.id)).toEqual(['a']);
-        expect(s.oppdrag).toBeNull();
+        expect(s).not.toHaveProperty('oppdrag');
+        expect(s).not.toHaveProperty('oppdragene');
+        expect(s.gjort.oppdrag).toBe(3);
         // Den som alt har slått Haugkallen, blir ikke sendt tilbake til enga.
         const langt = spiller({
             gjort: { vinge: 1, hogd: 90, hule: 5, rom: 6, 'kjempe:dal': 1, 'lagd:sverd1': 1 },
@@ -153,7 +155,7 @@ describe('gårdene', () => {
         // Fra den første gården er det kort til den første store hula.
         expect(Math.hypot(GARDER[0].x - DALGROTTA.x, GARDER[0].z - DALGROTTA.z)).toBeLessThan(450);
     });
-    it('har akkurat de monstrene som står på tavla, og ingen andre rett ved', () => {
+    it('har akkurat de monstrene som teller, og ingen andre rett ved', () => {
         for (const g of GARDER) {
             const i = Math.floor(g.x / REIR),
                 j = Math.floor(g.z / REIR);

@@ -71,7 +71,6 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
             navn: g.navn,
             slag: 'gard',
             tatt: !fri,
-            maal: samfunn.mine.some((q) => q.o.gard === g.id),
             tegn: fri ? 'gard' : 'tattgard',
         });
     }

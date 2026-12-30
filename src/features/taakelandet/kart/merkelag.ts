@@ -127,14 +127,8 @@ export class Merkelag {
             this.tid = performance.now();
             this.merker = kartmerker(s);
         }
-        // Alle oppdragene du har tatt, og det historien vil akkurat nå.
-        const maalene = S.mine.flatMap(({ o }) => {
-                const p = S.oppdragssted(o);
-                return p ? [{ x: p.x, z: p.z, navn: o.tekst }] : [];
-            }),
-            naa = maalPaaKartet(s);
-        if (naa && !maalene.some((q) => Math.hypot(q.x - naa.x, q.z - naa.z) < 30))
-            maalene.push(naa);
+        // Det du holder på med nå.
+        const naa = maalPaaKartet(s);
         for (const q of STED) {
             // Helt nær er byen en plantegning.
             if (!q.i && m < STEDENE) continue;
@@ -169,6 +163,7 @@ export class Merkelag {
                 ut.push({
                     ...leirplass(q.i),
                     navn: 'Monsterleir',
+                    under: 'Veien er farlig',
                     tegn: 'leir',
                     rod: true,
                     s: 0.75,
@@ -201,7 +196,7 @@ export class Merkelag {
                 pri: 0.6,
                 fast: true,
             });
-        for (const maal of maalene) {
+        for (const maal of naa ? [naa] : []) {
             // Har stedet et navn fra før, er seglet nok. To skrifter oppå hverandre kan ingen lese.
             const der = ut.find(
                 (q) => q.navn && q.tegn !== 'maal' && Math.hypot(q.x - maal.x, q.z - maal.z) < 60

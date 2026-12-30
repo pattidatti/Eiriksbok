@@ -792,6 +792,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - `docs/Design documents/` — Per-topic blueprints
 - `docs/kjopmannen/PLAN.md` — Planen for den åpne verdenen i Kjøpmannen: Europa-kart, ambisjoner, rivaler, kampskip og hærer, i sju etapper
 - `docs/eventyrmarka/VERDENSPLAN.md` — Hovedplanen for Eventyrmarka: reisen fra nivå 1 til 99, basene, materialene, hvordan eleven dyttes videre, og rekkefølgen vi bygger i. Gjelder foran de andre planene i mappa
+- `docs/eventyrmarka/PLAN-utstyr.md` — Utstyr i Eventyrmarka: de 16 plassene, hva hver base gir, malm, forsterking og edelsteiner
 - `docs/laereplaner/` — Læreplaner og kompetansemål per fag
 - `.agent/workflows/LEARNING_PATH_GUIDE.md` — Learning path JSON schema and guide
 - `docs/LEARNING_PATH_V3.md` — Læringssti v3 («Stien»): skjema, aktivitetstyper og prinsipper

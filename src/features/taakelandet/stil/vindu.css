@@ -599,14 +599,6 @@
     font-size: 1em;
     line-height: 1.15;
 }
-/* Et oppdrag uten vare har et lite tegn i stedet. */
-.taake .taake-oppdrag li > .tegn {
-    flex: none;
-    width: 2.1em;
-    height: 2.1em;
-    margin: 0 0.45em;
-    color: var(--rod);
-}
 /* En pennestrek som fylles med rødt. */
 .taake-vindu .oving {
     position: relative;
@@ -658,8 +650,7 @@
 /* Radene i ei liste har en tynn strek mellom seg. */
 .taake-stige li,
 .taake-oppskrifter li,
-.taake-varer li,
-.taake-oppdrag li {
+.taake-varer li {
     border-bottom: 1.5px solid #2a1c1838;
 }
 .taake-stige li {

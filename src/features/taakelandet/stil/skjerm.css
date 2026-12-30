@@ -1103,6 +1103,13 @@
 .taake-navn > [hidden] {
     display: none;
 }
+/* En lang setning går over to linjer på en smal skjerm. */
+.taake-navn > q {
+    width: max-content;
+    max-width: min(38em, calc(100vw - 3.4em));
+    white-space: normal;
+    text-wrap: balance;
+}
 .taake-navn b {
     font-size: 1.06em;
     font-weight: 800;

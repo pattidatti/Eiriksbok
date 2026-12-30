@@ -1,10 +1,12 @@
 // Hvor du finner det en prøve trenger: malm, urter, vann, et bestemt monster, eller en benk i byen. Pila spør her.
 
 import { porten } from './maalene';
-import { BYRADIUS, LEIRTAKET, STED, bakke, vannflate } from './regler/kart';
+import { BYRADIUS, LEIRTAKET, STED, bakke, leirplass, vannflate } from './regler/kart';
 import { ENGA } from './regler/skog';
 import { gruveMed } from './regler/gruver';
 import type { Provested } from './regler/prover';
+import { niva } from './regler/spiller';
+import { leirenForDeg } from './regler/verden';
 import type { Spill } from './spill';
 
 type Punkt = { x: number; z: number; y?: number } | null;
@@ -85,6 +87,10 @@ export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
             return sone('vertshus');
         case 'marked':
             return sone('marked');
+        case 'leir': {
+            const b = leirenForDeg(s.samfunn.w, niva(s.sp, 'slaas'));
+            return b ? leirplass(b.i) : null;
+        }
         case 'enga':
             return { ...ENGA, y: bakke(ENGA.x, ENGA.z) + 4 };
     }

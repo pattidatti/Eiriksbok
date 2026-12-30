@@ -56,7 +56,6 @@ const LAGE: Record<string, () => T.BufferGeometry> = {
     sekker: del.saltsekker,
     hoy: del.hoy,
     hagetre: del.hagetre(),
-    tavle: del.tavle,
     palisade: mod2.palisade,
     totem: mod2.totem,
     trolltelt: mod2.trolltelt,
@@ -317,13 +316,6 @@ const lagGaarden = (s: Tegnested): Plan => {
             x: ox + Math.sin(ba) * 0.95,
             z: oz + Math.cos(ba) * 0.95,
             r: ba + Math.PI,
-        });
-        const [tx, tz] = sett('tavle', fa + 0.55, 6.2, fa + 0.55 + Math.PI);
-        ut.soner.push({
-            slag: 'tavle',
-            x: tx - Math.sin(fa + 0.55) * 1.3,
-            z: tz - Math.cos(fa + 0.55) * 1.3,
-            r: 1.9,
         });
         const a = mellom(3),
             [x, z] = sett('vogn', a, 12, a + 1.2);

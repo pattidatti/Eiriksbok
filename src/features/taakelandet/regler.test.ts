@@ -29,14 +29,12 @@ import {
 import {
     HANDEL,
     nyVerden,
-    oppdragene,
     prisPaa,
     solgtTil,
     stegVerden,
     startVerden,
     taTilbake,
     veiene,
-    type Nyhet,
     type Verden,
 } from './regler/verden';
 import { PAR, Stoffer } from './regler/stoffer';
@@ -519,45 +517,48 @@ describe('eleven på maskinen og hos tjeneren', () => {
 describe('verden som lever', () => {
     const gaaDager = (fro: number, dager: number, folk: number, dt = 1 / 12) => {
         const w = nyVerden(fro),
-            alt: Nyhet[] = [];
+            tell = { nytt: 0, stengt: 0, dyrt: 0, bygd: 0 };
         let sist = 0,
-            stille = 0;
+            stille = 0,
+            foer = {
+                kjent: [...w.kjent],
+                stengt: [...w.stengt],
+                hus: [...w.hus],
+                pris: { ...w.pris },
+            };
         for (let t = 0; t < dager; t += dt) {
-            const n = w.nyheter.at(-1);
             stegVerden(w, dt, folk);
-            const k = n ? w.nyheter.indexOf(n) + 1 : 0,
-                nye = w.nyheter.slice(k);
-            if (nye.length) sist = w.dag;
+            const nye = {
+                nytt: w.kjent.filter((k, i) => k && !foer.kjent[i]).length,
+                stengt: w.stengt.filter((k, i) => k && !foer.stengt[i]).length,
+                // Det samme som får «dyrt nå» i butikken.
+                dyrt: HANDEL.filter(
+                    (g) => w.pris[g] > TING[g].pris * 1.15 && foer.pris[g] <= TING[g].pris * 1.15
+                ).length,
+                bygd: w.hus.filter((k, i) => k > foer.hus[i]).length,
+            };
+            foer = {
+                kjent: [...w.kjent],
+                stengt: [...w.stengt],
+                hus: [...w.hus],
+                pris: { ...w.pris },
+            };
+            if (Object.values(nye).some((n) => n)) sist = w.dag;
             stille = Math.max(stille, w.dag - sist);
-            alt.push(...nye);
+            for (const k of Object.keys(tell) as (keyof typeof tell)[]) tell[k] += nye[k];
         }
-        return {
-            w,
-            alt,
-            stille,
-            tell: (s: Nyhet['slag']) => alt.filter((q) => q.slag === s).length,
-        };
+        return { w, stille, tell };
     };
     const midt = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
     it('lager hendelser hele tida, uten at noen har skrevet dem', () => {
         const v = Array.from({ length: 12 }, (_, i) => gaaDager(i + 1, 90, 34));
-        const nytt = midt(v.map((q) => q.tell('nytt'))),
-            stengt = midt(v.map((q) => q.tell('stengt'))),
-            pris = midt(v.map((q) => q.tell('pris'))),
+        const nytt = midt(v.map((q) => q.tell.nytt)),
+            stengt = midt(v.map((q) => q.tell.stengt)),
+            dyrt = midt(v.map((q) => q.tell.dyrt)),
             stille = midt(v.map((q) => q.stille));
-        if (process.env.VIS)
-            console.log({
-                nytt,
-                stengt,
-                apnet: midt(v.map((q) => q.tell('apnet'))),
-                pris,
-                bygd: midt(v.map((q) => q.tell('bygd'))),
-                stille,
-                eks: v[0].alt.map((q) => `${q.t.toFixed(1)} ${q.tekst}`).slice(0, 60),
-            });
         expect(nytt).toBeGreaterThan(8);
         expect(stengt).toBeGreaterThan(4);
-        expect(pris).toBeGreaterThan(2);
+        expect(dyrt).toBeGreaterThan(2);
         expect(stille).toBeLessThan(11);
     });
     it('blir farligere når ingen jakter', () => {
@@ -570,7 +571,7 @@ describe('verden som lever', () => {
             b = gaaDager(5, 12, 30).w;
         expect(a).toEqual(b);
         const i = a.stengt.findIndex((s) => s > 0);
-        taTilbake(a, i, 'Du');
+        taTilbake(a, i);
         expect(a.stengt[i]).toBe(0);
         expect(a.m[i]).toBeLessThan(3);
     });
@@ -586,7 +587,7 @@ describe('verden som lever', () => {
             // Tar en elev det ene, flytter monstrene til det andre. Slik er det nok til en hel klasse.
             const i = tatt(w)[0];
             w.stengt[dalen.find((q) => q !== i)!] = 0;
-            taTilbake(w, i, 'Du');
+            taTilbake(w, i);
             expect(w.stengt[i]).toBe(0);
             expect(tatt(w)).toEqual([dalen.find((q) => q !== i)]);
         }
@@ -606,15 +607,11 @@ describe('verden som lever', () => {
         w.stengt[3] = 1;
         expect(veiene(w)[5]).toBeNull();
     });
-    it('betaler mindre når du selger mye, og har alltid arbeid til en ny elev', () => {
+    it('betaler mindre når du selger mye', () => {
         const w = nyVerden(2),
             p = prisPaa(w, 'silke');
         solgtTil(w, 'silke', 20);
         expect(prisPaa(w, 'silke')).toBeLessThan(p);
-        w.stengt[2] = 1;
-        const o = oppdragene(w, 1);
-        expect(o.some((q) => q.ting === 'leire')).toBe(true);
-        expect(o.some((q) => q.slag === 'sted')).toBe(true);
     });
 });
 

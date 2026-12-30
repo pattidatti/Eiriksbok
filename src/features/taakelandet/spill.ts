@@ -1422,11 +1422,7 @@ export class Spill {
             // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
             // På øya tar de andre vare på det for deg.
             const paaOya_ = this.oya.egen,
-                viktig =
-                    paaOya_ ||
-                    TING[t].slag !== 'vare' ||
-                    this.samfunn.mine.some((q) => q.o.ting === t) ||
-                    trengs(this.sp, t),
+                viktig = paaOya_ || TING[t].slag !== 'vare' || trengs(this.sp, t),
                 igjen = viktig ? legg(this.sp.bank, t, rest) : rest;
             if (igjen) this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: igjen }]);
             this.fullSekk(
@@ -3571,7 +3567,6 @@ export class Spill {
         if (s.slag === 'stall') return { tekst: 'Se på dyrene', gjor: () => this.vindu('stall') };
         const T_: Record<string, [string, Vindu]> = {
             marked: ['Kjøp og selg', 'marked'],
-            tavle: ['Les oppslagstavla', 'tavle'],
             tomt: ['Snakk med Torkel', 'tomt'],
             bank: ['Åpne banken', 'bank'],
             kartrom: ['Gå inn i kartrommet', 'kartrom'],
@@ -3759,7 +3754,7 @@ export class Spill {
             case 'teig':
                 return this.sp.teig && skiltet(this.sp.teig);
         }
-        return this.samfunn.peiling();
+        return this.samfunn.merke;
     }
     tegn(dt = 1 / 60) {
         const j = this.jeg,

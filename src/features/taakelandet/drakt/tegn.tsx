@@ -350,18 +350,6 @@ const TEGN = {
             <path d="M8 16.4V27.2M24 16.4V27M6.4 21.6H25.6" fill="none" strokeWidth="2.1" />
         </>
     ),
-    tavle: (
-        <>
-            <path
-                d="M5.6 6.6L26.4 6V20L6 20.6Z"
-                fill="currentColor"
-                fillOpacity="0.2"
-                strokeWidth="2.1"
-            />
-            <path d="M10 20.6V28.4M22 20.4V28.4" fill="none" strokeWidth="2.1" />
-            <path d="M10 11.2H18M10 15.4H22" fill="none" strokeWidth="1.8" />
-        </>
-    ),
     hus: (
         <>
             <path

@@ -246,7 +246,8 @@ export class Tyven {
                 const a = s.byliv.hvem(id);
                 return a && { x: a.x, z: a.z };
             };
-        if (t === TRINN.lever || (t === TRINN.spor && this.begge)) return hos('utroper');
+        // Før du har begynt, og hver gang du har noe til ham, er det Rolf du skal til.
+        if (!t || t === TRINN.lever || (t === TRINN.spor && this.begge)) return hos('utroper');
         if (t === TRINN.spor) {
             const l = VITNER.filter((v) => !sett(s.sp, v))
                 .map((v) => this.spor?.[v].p ?? hos(v))
@@ -283,12 +284,12 @@ export class Tyven {
         switch (t) {
             case TRINN.spor:
                 return this.begge
-                    ? m('rolf', 'Fortell Rolf hva du fant', '', 'skilt:tavle')
+                    ? m('rolf', 'Fortell Rolf hva du fant', '', 'tegn:folk')
                     : m(
                           'spor',
                           'Finn spor etter tyven',
                           '',
-                          'skilt:tavle',
+                          'tegn:folk',
                           VITNER.filter((v) => sett(sp, v)).length,
                           2
                       );
@@ -304,7 +305,7 @@ export class Tyven {
             case TRINN.hule:
                 return m('hule', 'Følg tyven ned i hula', '', 'tegn:hule');
             default:
-                return m('lever', 'Gå til Rolf med tingene', '', 'skilt:tavle');
+                return m('lever', 'Gå til Rolf med tingene', '', 'tegn:folk');
         }
     }
 
@@ -325,9 +326,7 @@ export class Tyven {
                     gjor();
                 },
             });
-        // Tavla står rett ved siden av Rolf. Har han ikke noe nytt å si, må du helt bort til ham.
-        const nytt = kanBegynne(sp) || t === TRINN.lever || (t === TRINN.spor && this.begge);
-        if (ved('utroper', nytt ? 3.3 : 1.9)) {
+        if (ved('utroper')) {
             if (kanBegynne(sp))
                 return hos('utroper', 'Snakk med Rolf', () => {
                     this.si(...SIER.start);
@@ -762,7 +761,7 @@ export class Tyven {
         if (!this.festet && !this.prater) {
             this.festet = true;
             this.fest = 9;
-            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'skilt:tavle');
+            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'tegn:folk');
         }
         for (const id of ['utroper', ...VITNER]) {
             const f = this.figuren(id);
