@@ -5,6 +5,8 @@ import * as T from 'three';
 import {
     ASTRID,
     BENKEN,
+    BRUDEKISTA,
+    SPEILET,
     BLOMSTER,
     BORD,
     BRUDEBUR,
@@ -521,6 +523,67 @@ const lykt = () => {
     b.ror(0.09, 0.09, 0.05, 8, GULL2, 0, -0.44, 0);
     return b;
 };
+/** Teppet i brudekammeret. */
+const teppe = () => {
+    const b = ny();
+    [
+        [2.7, '#7d2032'],
+        [2.35, '#e8d3a4'],
+        [2.15, '#b23a48'],
+        [1.35, '#e8d3a4'],
+        [1.2, '#33507f'],
+        [0.45, GULL],
+    ].forEach(([r, f], i) =>
+        b.ror(r as number, r as number, 0.03, 26, f as string, 0, 0.012 + i * 0.012, 0)
+    );
+    return b;
+};
+/** Speilet hun ser seg i. Hun kjenner ikke den hun ser. */
+const speil = () => {
+    const b = ny();
+    b.boks(1.5, 0.12, 0.7, TRE2, 0, 0.06, 0);
+    for (const s of [-1, 1]) {
+        stang(b, [s * 0.72, 0.1, 0], [s * 0.72, 2.1, 0], 0.07, 0.05, GULL2, 7);
+        ball(b, 0.11, GULL, s * 0.72, 2.18, 0, 0, 0, 0, 1, 1);
+    }
+    ball(b, 0.6, '*#a9c8e8', 0, 1.5, 0, 0, 0, 0, [0.92, 1.5, 0.05], 2);
+    for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        ball(
+            b,
+            i % 5 ? 0.075 : 0.13,
+            i % 5 ? GULL : ROD,
+            Math.sin(a) * 0.6,
+            1.5 + Math.cos(a) * 0.95,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+    }
+    return b;
+};
+/** Brudekista, med kjoler som henger ut. */
+const brudekiste = () => {
+    const b = ny();
+    b.fas(0.05).boks(1.9, 0.85, 0.95, '#33507f', 0, 0.46, 0);
+    b.boks(2, 0.14, 1.02, '#26406a', 0, 0.94, 0);
+    b.fas(0);
+    for (const x of [-0.72, 0.72]) b.boks(0.12, 0.9, 1.04, GULL2, x, 0.47, 0);
+    b.boks(0.5, 0.42, 0.06, '#f4e9dc', -0.2, 0.74, 0.5, 0.06, 0, 0.05);
+    b.boks(0.3, 0.32, 0.06, ROD, 0.24, 0.79, 0.51, 0.06, 0, -0.08);
+    for (const [x, z, h] of [
+        [-0.6, 0, 0.36],
+        [-0.36, 0.14, 0.24],
+        [0.62, -0.1, 0.3],
+    ]) {
+        stang(b, [x, 1, z], [x, 1 + h, z], 0.055, 0.05, '#f7efe0', 7);
+        ball(b, 0.05, '*#ffd777', x, 1.09 + h, z, 0, 0, 0, [0.8, 1.7, 0.8], 1);
+    }
+    return b;
+};
 const OPPSKRIFT: Record<string, () => T.BufferGeometry> = {
     bord: () => langbord().geo(0.3),
     kake: () => kaka().geo(0.2),
@@ -536,6 +599,9 @@ const OPPSKRIFT: Record<string, () => T.BufferGeometry> = {
     foss: () => fosseberg().geo(0.35),
     bue2: () => brudebue().geo(0.2),
     lykt: () => lykt().geo(0),
+    teppe: () => teppe().geo(0.2),
+    speil: () => speil().geo(0.1),
+    brudekiste: () => brudekiste().geo(0.3),
     gryte,
     benk,
 };
@@ -689,6 +755,9 @@ export class Bryllupsscene {
         this.sett('rot', KVAEN, 0);
         this.sett('foss', FOSS, FOSS.r);
         this.sett('bue2', BRUDEBUR);
+        this.sett('teppe', ASTRID);
+        this.sett('speil', SPEILET, SPEILET.r);
+        this.sett('brudekiste', BRUDEKISTA, BRUDEKISTA.r);
         BLOMSTER.forEach((p, i) => this.blomster.push(this.sett('blom', p, i * 2, 1.2)));
         this.gulvene = [
             new Dansegulv(this.rot, SALEN.x, gulvI(h, SALEN.x, SALEN.z), SALEN.z, 6.4, hoy ? 5 : 4),
@@ -746,6 +815,8 @@ export class Bryllupsscene {
         const lenker: [P, number, number, number][] = [];
         for (let i = 0; i < 7; i++) lenker.push([SALEN, 13.4, i * 0.449, 11]);
         for (let i = 0; i < 5; i++) lenker.push([VIELSEN, 14.4, i * 0.628 + 0.2, 11]);
+        for (let i = 0; i < 4; i++)
+            lenker.push([{ x: ASTRID.x, z: ASTRID.z + 3.6 }, 6.4, i * 0.785, 7]);
         for (const [m, r, v, n] of lenker) {
             const y0 = gulvI(this.h, m.x, m.z) + TAKET;
             for (let i = 0; i < n; i++) {
@@ -991,6 +1062,7 @@ const bergform = () => {
         nh = 11,
         p: number[] = [],
         c: number[] = [],
+        tint: number[] = [],
         punkt = (i: number, j: number): [number, number, number] => {
             const v = (i / nv) * TAU,
                 u = j / nh,
@@ -1010,10 +1082,11 @@ const bergform = () => {
             for (const q of [a, b, d]) {
                 p.push(...q);
                 const s = stoy(q[0] * 0.5, q[2] * 0.5 + q[1]);
-                F.set(opp > 0.62 + s * 0.2 ? '#6f9a45' : '#847d92');
-                if (opp <= 0.62) F.lerp(V2.set('#5f5a70'), klem(0.5 + s, 0, 1));
+                F.set(opp > 0.62 + s * 0.2 ? '#7d9a45' : '#a3917c');
+                if (opp <= 0.62) F.lerp(V2.set('#7d6b5c'), klem(0.5 + s, 0, 1));
                 else F.lerp(V2.set('#8fb552'), klem(s + 0.4, 0, 1));
                 c.push(F.r, F.g, F.b);
+                tint.push(0);
             }
         };
     for (let j = 0; j < nh; j++)
@@ -1031,14 +1104,16 @@ const bergform = () => {
             b = punkt(i + 1, 0);
         for (const q of [b, a, [0, 0.9, 0]]) {
             p.push(q[0], q[1], q[2]);
-            F.set(q[0] || q[2] ? '#7a4a24' : '#f2c04e');
+            // Lyset der inne farger hele undersiden.
+            F.set(q[0] || q[2] ? '#c9742c' : '#ffd98a');
             c.push(F.r, F.g, F.b);
+            tint.push(-2);
         }
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
-    g.setAttribute('tint', new T.Float32BufferAttribute(new Float32Array(p.length / 3), 1));
+    g.setAttribute('tint', new T.Float32BufferAttribute(tint, 1));
     g.setAttribute('emne', new T.Float32BufferAttribute(new Float32Array(p.length), 3));
     g.computeVertexNormals();
     return g;
@@ -1069,7 +1144,7 @@ const soyle = () => {
             const a = k * 0.62 + i * 1.571;
             p.push([Math.sin(a) * 0.54, 0.9 + k * 0.32, Math.cos(a) * 0.54]);
         }
-        slange(b, p, 0.07, 0.07, GULL2, 26, 5);
+        slange(b, p, 0.07, 0.07, '*#ffcf6a', 26, 5);
     }
     return b.geo(0.2);
 };
@@ -1142,7 +1217,9 @@ export class Huldreberg {
                 puls = 0.85 + 0.15 * Math.max(0, Math.sin(t * 10.9));
             for (const [d, y, s, a] of [
                 [0, 1.4, 7, 0.5],
-                [0, 2.4, 4.4, 0.5],
+                [0, 2.4, 4.4, 0.6],
+                [-6, 2, 5, 0.34],
+                [6, 2, 5, 0.34],
             ])
                 l.legg(p.x + d, p.y + y * oppe, p.z, s * puls, VARMT, a * oppe);
             for (let i = 0; i < 26; i++) {

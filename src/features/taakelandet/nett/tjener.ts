@@ -1316,7 +1316,11 @@ export class Tjener {
         }
         for (const k of f.liste)
             if (sjefen(k))
-                tilpassSjef(k, her.filter((o) => Math.hypot(o.x - k.x, o.z - k.z) < 60).length);
+                tilpassSjef(
+                    k,
+                    her.filter((o) => Math.hypot(o.x - k.x, o.z - k.z) < 60).length,
+                    f.hule?.sted?.sjef?.liv
+                );
         if (!f.hule) this.stegHendelser(f, rom, her, dt);
         const mal: Mal[] = her.map((o) => ({
                 id: o.id,

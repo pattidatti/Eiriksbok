@@ -183,14 +183,14 @@ export class Perpost {
                 gjor();
             },
         });
-        if (L(this.per, j) < 3) return med(this.per, 'Snakk med Per Post', () => this.snakkMed());
-        if (t >= TRINN.hjem && L(this.astrid, j) < 3)
+        if (L(this.per, j) < 3.4) return med(this.per, 'Snakk med Per Post', () => this.snakkMed());
+        if (t >= TRINN.hjem && L(this.astrid, j) < 3.4)
             return med(this.astrid, 'Snakk med Astrid', () =>
                 t === TRINN.hjem
                     ? this.snakkMed()
                     : this.ko.push(this.neste(SIER.astridEtter, 'astrid'))
             );
-        if (t < TRINN.hale || t === TRINN.hjem || L(BERGET, j) > BERGET.r + 5) return null;
+        if (t < TRINN.hale || t === TRINN.hjem || L(BERGET, j) > BERGET.r + 8) return null;
         if (this.aapent) return { tekst: 'Gå inn i berget', gjor: () => this.gaaInn() };
         if (!erFest(s.himmel.klokke))
             return { tekst: 'Sett deg, og vent på månen', gjor: () => (this.venter = 0.01) };

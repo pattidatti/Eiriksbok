@@ -10,6 +10,8 @@ import { lyd } from './lyd';
 import {
     ASTRID,
     BENKEN,
+    BRUDEKISTA,
+    SPEILET,
     BLOMSTER,
     BORD,
     BRUDEBUR,
@@ -60,6 +62,7 @@ import { ROLIG } from './scene/kamera';
 import type { Flokk, Syn } from './scene/monstre';
 import { navngi } from './scene/navnelapper';
 import { Kropping } from './scene/ri';
+import { Rideflokk } from './scene/rideflokk';
 import type { Bruk, Spill } from './spill';
 import { villyd } from './villyd';
 
@@ -121,7 +124,7 @@ export class Bryllup {
         if (this.fro !== h.fro) {
             this.sett.clear();
             this.tatt = BLOMSTER.map(() => false);
-            this.vaaken = false;
+            this.vaaken = this.apen(DOR.vielse);
         }
         this.fro = h.fro;
         this.tatt.forEach((v, i) => c.blomst(i, !v));
@@ -129,7 +132,9 @@ export class Bryllup {
         this.poeng = this.rekke = 0;
         this.laerer = null;
         this.leser = false;
-        this.halelos = false;
+        // Halen falt av foran alle. Den er ikke noe å gjemme seg bak lenger.
+        this.halelos = this.sett.has(99);
+        this.mistet = null;
         this.kaketid = 0;
         this.intro = 0;
         this.del = 0;
@@ -140,7 +145,13 @@ export class Bryllup {
         this.fele.begynn(TEMPO.dans);
         videre(s.sp, TRINN.inne);
         if (!this.sett.has(ROM.gang) && !this.etterpaa)
-            this.om(1.6, () => this.rop(ROPER.vakt[0], DORVAKT, 2.5));
+            this.om(1.6, () => {
+                if (!this.apen(DOR.sal)) this.rop(ROPER.vakt[0], DORVAKT, 2.5);
+            });
+        if (this.etterpaa)
+            this.om(1.6, () =>
+                this.rop(ROPER.fest[this.festnr++ % ROPER.fest.length], DORVAKT, 2.5)
+            );
         this.sett.add(ROM.gang);
     }
     gikkUt() {
@@ -150,11 +161,25 @@ export class Bryllup {
         this.scene = this.h = null;
         this.personer = [];
         this.troll = this.hest = null;
+        this.stall?.dispose();
+        this.stall = null;
         this.slippKamera();
         if (this.s.jeg.gjor === 'juble') this.s.jeg.gjor = null;
     }
 
+    /** Lyktene i salene lyser opp gulvet. Etter hvert som slåtten går fortere, blir de rødere og sterkere. */
+    get lys() {
+        const { s } = this;
+        if (!this.scene) return [];
+        const puls = 1.15 + 0.35 * Math.max(0, Math.cos(this.fele.slag * Math.PI * 2));
+        return [SALEN, VIELSEN, ASTRID].map((p, i) => ({
+            p: new T.Vector3(p.x, s.gulv(p.x, p.z) + (i === 2 ? 3.6 : 5), p.z),
+            k: (i === 1 ? 2 : 1.5) * puls,
+        }));
+    }
+
     /* ---------- småting ---------- */
+    private festnr = 0;
     private viser = false;
     private kommer: { om: number; gjor: () => void }[] = [];
     private om(om: number, gjor: () => void) {
@@ -234,6 +259,7 @@ export class Bryllup {
     private astrid!: Person;
     private troll: { k: Kryp; v: Syn } | null = null;
     private hest: Kropping | null = null;
+    private stall: Rideflokk | null = null;
     private folkene() {
         const { s } = this,
             en = (
@@ -307,6 +333,8 @@ export class Bryllup {
             }),
             v: { y: s.gulv(p.x, p.z), fase: 0, vis: 1, helling: 0 },
         };
+        // Dyrene ute tegnes ikke her inne, så hesten har sin egen flokk.
+        this.stall = new Rideflokk(this.scene!.rot, s.funn.hjelp, s.hoy ? 1 : 0.5, s.hoy);
         const k = (this.hest = new Kropping('hest', null));
         Object.assign(k, { x: HESTEN.x, z: HESTEN.z, y: s.gulv(HESTEN.x, HESTEN.z), r: HESTEN.r });
     }
@@ -480,11 +508,16 @@ export class Bryllup {
         if (!this.danser) return this.rom === ROM.sal || this.rom === ROM.brud;
         // Et trykk til på det samme slaget teller ikke.
         const nr = Math.round(this.fele.slag);
-        if (nr === this.sistSlag) return true;
+        if (nr === this.sistSlag || (this.poeng >= DANSEMAAL && !this.apen(DOR.kjokken)))
+            return true;
         this.sistSlag = nr;
         this.trinn(this.bedom());
         s.tavle.endret();
         return true;
+    }
+    /** Vises brudgommen fram? Da er livet hans i veien for bildet. */
+    get film() {
+        return this.intro === 1;
     }
     /** Hvor mye slaget ditt er verdt mot det du treffer. */
     verdt(k: Kryp) {
@@ -651,7 +684,7 @@ export class Bryllup {
             return med(t, this.har('sovegrot') ? 'Gi trollet grøt' : 'Snakk med trollet', () =>
                 this.mat()
             );
-        if (!this.vaaken && !this.leser && !this.etterpaa && ved(ASTRID, 3.2))
+        if (!this.vaaken && !this.leser && !this.etterpaa && ved(ASTRID, 4))
             return med(ASTRID, 'Vis henne brevet', () => this.brevet());
         if (this.seier > 4 && ved(BRUDEBUR, 4.2) && s.hule!.tatt.has('kH'))
             return med(BRUDEBUR, 'Ta Astrid med ut', () => s.perpost.ut());
@@ -940,6 +973,7 @@ export class Bryllup {
             this.kanskjeAapen();
             s.tavle.endret();
         });
+        this.om(8.9, () => this.rop(ROPER.astrid[3], ASTRID, 2.5));
     }
     /** Døra til vielsen går opp når Astrid er våken og Fossegrimen har lovet å spille. */
     private kanskjeAapen() {
@@ -969,7 +1003,7 @@ export class Bryllup {
             this.intro = 1;
             this.introtid = 0;
             this.fele.stopp();
-            s.trygg = Math.max(s.trygg, 8);
+            s.trygg = Math.max(s.trygg, 9.4);
             const y = s.gulv(k.x, k.z);
             this.vis(
                 { x: k.x + 7.5, y: y + 2.7, z: k.z + 11 },
@@ -987,30 +1021,55 @@ export class Bryllup {
                     vinkel(k.r, t > 3 ? Math.atan2(j.x - k.x, j.z - k.z) : 0) * Math.min(1, dt * 5);
             }
             // Den som har sett det før, slipper rett til.
-            if (kjent && t < 4.9) this.introtid = 4.9;
+            if (kjent && t < 6.8) this.introtid = 6.8;
             if (!kjent) {
                 if (ved(0.7)) this.rop(ROPER.vielse[0], k, 5, 1.3);
                 if (ved(2.8)) {
                     s.tall.vis(ROPER.vielse[1], j.x, j.y + 2.6, j.z, 'tale rop', 1.9, 1.6);
                     villyd(s, 'rop', j.x, j.z, 1, 90);
                     s.jeg.gjor = 'peke';
+                    // Da vil du se deg selv, fra siden så halen er med.
+                    const u = Math.atan2(k.x - j.x, k.z - j.z);
+                    j.vilR = u;
+                    this.vis(
+                        {
+                            x: j.x + Math.sin(u + 1.05) * 4.4,
+                            y: j.y + 1.7,
+                            z: j.z + Math.cos(u + 1.05) * 4.4,
+                        },
+                        { x: j.x, y: j.y + 1.15, z: j.z }
+                    );
                 }
-                if (ved(3.7)) {
+                if (ved(4)) {
                     // Akkurat da faller halen av.
                     this.halelos = true;
+                    this.mistet = {
+                        x: j.x - Math.sin(j.r) * 0.35,
+                        y: j.y,
+                        z: j.z - Math.cos(j.r) * 0.35,
+                        r: j.r,
+                        t: 0,
+                    };
                     lyd('snubl', 0.8);
                     s.effekter.sprut(j.x, j.y + 0.7, j.z, 18, ['#c98a4e', '#5b3524'], {
                         fart: 4,
                         opp: 5,
                         s: 0.2,
                     });
+                }
+                if (ved(5.1)) {
+                    const y = s.gulv(k.x, k.z);
+                    this.vis(
+                        { x: k.x + 3, y: y + 2.4, z: k.z + 9 },
+                        { x: k.x, y: y + 2.8, z: k.z }
+                    );
                     this.rop(ROPER.vielse[2], k, 5, 1.5);
                     lyd('brol', 0.8);
                 }
             }
-            if (ved(5.6)) s.tall.vis(ROPER.vielse[3], j.x, j.y + 2.6, j.z, 'tale rop', 1.5, 1.6);
-            if (ved(6.2)) this.fele.begynn(TEMPO.kamp[0]);
-            if (t > 6.9) {
+            if (ved(7)) s.tall.vis(ROPER.vielse[3], j.x, j.y + 2.6, j.z, 'tale rop', 1.5, 1.6);
+            if (ved(7.6)) this.fele.begynn(TEMPO.kamp[0]);
+            if (t > 8.2) {
                 this.intro = -1;
                 this.sett.add(99);
                 this.halelos = true;
@@ -1037,6 +1096,7 @@ export class Bryllup {
         s.smellring.vis(k.x, s.gulv(k.x, k.z) + 0.12, k.z, 9);
     }
     private halelos = false;
+    private mistet: { x: number; y: number; z: number; r: number; t: number } | null = null;
     /** Brudgommen har mistet pusten. Men føttene hans gir seg ikke. */
     falt(p: P) {
         const { s, scene } = this;
@@ -1079,6 +1139,8 @@ export class Bryllup {
         f(KAKA.x, KAKA.z, 0.6);
         f(FOSS.x, FOSS.z, 3);
         f(HESTEN.x, HESTEN.z, 1.2);
+        f(SPEILET.x, SPEILET.z, 0.75);
+        f(BRUDEKISTA.x, BRUDEKISTA.z, 1);
         const t = this.troll?.k;
         if (t) f(t.x, t.z, 1.5);
         for (const p of [DORVAKT, KOKKA, GRIMEN, SPILLEMANN]) f(p.x, p.z, 0.55);
@@ -1206,11 +1268,12 @@ export class Bryllup {
             slag: this.fele.slag,
             dans: this.stirrer > 0 ? 0.15 : 1,
             kamp:
-                this.rom === ROM.vielse ? (this.intro === 1 && this.introtid < 6.2 ? 0.25 : 1) : 0,
+                this.rom === ROM.vielse ? (this.intro === 1 && this.introtid < 7.6 ? 0.25 : 1) : 0,
             del: this.seier >= 0 ? 0 : this.del,
             bur: this.seier > 2.6 || this.etterpaa ? 0 : 1 - this.del * 0.3,
             stoy: this.buer,
         });
+        if (this.mistet) this.mistet.t += dt;
         const strok = this.fele.slag * Math.PI * 2;
         scene.spill(
             0,
@@ -1247,7 +1310,7 @@ export class Bryllup {
                     slag,
                 });
         for (const [i, q] of this.personer.entries())
-            if (q !== this.astrid && L(q.f, j.x, j.z) < 34)
+            if (q !== this.astrid && q !== this.grim && L(q.f, j.x, j.z) < 34)
                 bak(q.f, q.f.stor, takt * 0.55 * (i % 2 ? 1 : -1), q.hale);
         if (this.har('falskhale') && !this.halelos)
             bak(
@@ -1258,6 +1321,18 @@ export class Bryllup {
                     : takt * 0.4 + klem(s.farten * 0.03, 0, 0.3),
                 0
             );
+        // Den falske halen din ligger igjen der den falt.
+        const m = this.mistet;
+        if (m)
+            l.push({
+                x: m.x,
+                y: m.y + Math.max(0.62, 0.95 - m.t * m.t * 3),
+                z: m.z,
+                r: m.r + Math.min(m.t, 0.4) * 5,
+                stor: 1,
+                sving: 0,
+                slag: 0,
+            });
         scene.haleneTil(l);
     }
     /** Folk og fe tegnes sammen med resten av verden. */
@@ -1269,7 +1344,9 @@ export class Bryllup {
             if (q === this.astrid && this.etterpaa && this.seier < 0) continue;
             if (L(q.f, j.x, j.z) < 40) s.folk.tegn(q.f);
         }
-        if (this.hest && L(HESTEN, j.x, j.z) < 36) s.funn.dyr.ri.gjest(this.hest);
+        this.stall?.tom();
+        if (L(HESTEN, j.x, j.z) < 36) this.hest?.tegn(this.stall!, null, null);
+        this.stall?.ferdig();
     }
     tegnTroll(flokk: Flokk) {
         if (this.scene && this.troll && L(this.troll.k, this.s.jeg.x, this.s.jeg.z) < 44)

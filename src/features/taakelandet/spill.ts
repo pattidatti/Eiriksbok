@@ -3084,10 +3084,12 @@ export class Spill {
         const n = this.himmel.under ? 1 : Math.max(felles.natt.value, this.himmel.iHus ? 0.7 : 0),
             c = this.jeg,
             alle = this.hule
-                ? this.hule.scene.fakler.map((p) => ({
-                      p,
-                      k: this.haug.fjern ? 0.12 + 0.88 * n : 1,
-                  }))
+                ? this.hule.scene.fakler
+                      .map((p) => ({
+                          p,
+                          k: this.haug.fjern ? 0.12 + 0.88 * n : 1,
+                      }))
+                      .concat(this.bryllup.lys)
                 : [
                       ...this.by.lykter.map((p) => ({ p, k: n })),
                       ...this.by.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
@@ -3535,7 +3537,7 @@ export class Spill {
                     'varsel'
                 );
             this.sjefsliv = k ? k.liv : 1e9;
-            if (k && n === innerst)
+            if (k && n === innerst && !this.bryllup.film)
                 this.tavle.sett({
                     sjef: {
                         navn: sjefsnavn,

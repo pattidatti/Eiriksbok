@@ -63,6 +63,9 @@ export const HESTEN = { x: FOSSEN.x - 5.4, z: FOSSEN.z - 3.8, r: 0.9 };
 export const KVAEN: P = { x: FOSSEN.x + 1.8, z: FOSSEN.z + 7.4 };
 export const BENKEN = { x: FOSSEN.x - 4.2, z: FOSSEN.z + 5.6, r: 2.5 };
 export const ASTRID = { x: 0, z: BRUDEROM.z - 3.6, r: 0 };
+/** Speilet og kista i brudekammeret. */
+export const SPEILET = { x: ASTRID.x - 1.9, z: ASTRID.z - 2.6, r: 0.5 };
+export const BRUDEKISTA = { x: ASTRID.x + 3.1, z: ASTRID.z - 1.8, r: -0.5 };
 /** Vielsen: brudgommen og bruden på hver sin side av steinen. */
 export const BRUDGOM = { x: 0, z: VIELSEN.z };
 export const BRUDEBUR = { x: 0, z: VIELSEN.z - 12.4 };
@@ -171,7 +174,7 @@ export const riktigVending = (fasit: number[], dine: number[]) => {
 };
 
 /* ---------- brudgommen ---------- */
-export const GYLLEN = { navn: 'Brudgommen Gyllenhale', liv: 760, niva: 8 };
+export const GYLLEN = { navn: 'Brudgommen Gyllenhale', liv: 1100, niva: 8 };
 
 /* ---------- historien ---------- */
 export const TRINN = {
@@ -245,7 +248,7 @@ export const ROPER = {
     vakt: [
         'Stopp! Snu deg. Vis halen!',
         'Ingen hale? Da er du et MENNESKE!',
-        'Så fin og loddent! Velkommen!',
+        'Så fin og lodden! Velkommen!',
     ],
     stirrer: ['Hvem er det?', 'Er det en av oss?', 'Dans, så får vi se!'],
     danset: ['Heia! Den kan danse!', 'Halen svinger så fint!'],

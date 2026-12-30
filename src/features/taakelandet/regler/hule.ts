@@ -413,7 +413,7 @@ export const lagHule = (fro: number): Hule => {
             pynt('fakkel', q, plass(q, 0.78, 0.92, 0.35));
         for (let k = 0; k < 4 + r() * 3; k++)
             pynt(
-                n < 5 ? 'sopp' : r() < 0.5 ? 'stein' : 'bein',
+                n < 5 ? 'sopp' : r() < 0.5 ? 'stein' : plan?.fest ? 'sopp' : 'bein',
                 q,
                 plass(q, 0.55, 0.92, 0.5),
                 0.7 + r() * 0.7

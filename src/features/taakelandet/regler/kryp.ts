@@ -261,9 +261,9 @@ export const gjorSjef = (k: Kryp, sjef: Sjef) => {
 /** De som venter innerst i ei hule. Alle er kjemper, bortsett fra brudgommen. */
 export const erHulesjef = (k: Pick<Kryp, 'dyr' | 'verv'>) =>
     k.dyr === 'kjempe' || k.verv === 'brud';
-/** Er dere flere, tåler sjefen mer. Det settes før kampen, aldri midt i den. */
-export const tilpassSjef = (k: Kryp, elever: number) => {
-    const maks = Math.round(livFor(k) * (1 + 0.35 * (klem(elever, 1, 6) - 1)));
+/** Er dere flere, tåler sjefen mer. Det settes før kampen, aldri midt i den. `liv` er for dem som har sitt eget. */
+export const tilpassSjef = (k: Kryp, elever: number, liv = livFor(k)) => {
+    const maks = Math.round(liv * (1 + 0.35 * (klem(elever, 1, 6) - 1)));
     if (k.t === 'ro' && k.maks !== maks) k.liv = k.maks = maks;
 };
 /** Kamp-XP: ti for hvert nivå. Troll og ledere gir mer. */
