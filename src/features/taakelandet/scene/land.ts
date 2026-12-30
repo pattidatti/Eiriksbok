@@ -968,6 +968,8 @@ export class Terreng {
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
         this.engStoff = hoy ? bakkestoff(true, ENG) : null;
+        // Først all enga, så resten. Se rekkefolge i syn.ts.
+        this.bakkeStoff.userData.lag = 1;
         this.elv = this.lagElv();
         this.vei = fjerneVeier();
         this.gruppe.add(this.elv, this.vei, this.fjernvann.mesh);
@@ -1138,6 +1140,12 @@ export class Terreng {
             ix.set(rest, engTil);
         }
         g.setIndex(new T.BufferAttribute(ix, 1));
+        // Hjørnene får plassen sin i verden med en gang, og biten selv står i origo. Da er alle bitene like for
+        // skjermkortet, og vi slipper å sende hvor hver av dem står før den tegnes.
+        for (let k = 0; k < p.length; k += 3) {
+            p[k] += x;
+            p[k + 2] += z;
+        }
         g.computeBoundingSphere();
         const blandet = engTil > 0 && engTil < ix.length;
         if (blandet) {
@@ -1148,7 +1156,6 @@ export class Terreng {
             g,
             blandet ? [this.engStoff!, this.bakkeStoff] : engTil ? this.engStoff! : this.bakkeStoff
         );
-        mesh.position.set(x, 0, z);
         mesh.receiveShadow = s <= MINST * (kvalitet.niva > 1 ? 16 : 2);
         mesh.visible = false;
         // Bakken tegnes etter alt som står på den, så det skjulte ikke koster noe.
@@ -1186,8 +1193,8 @@ export class Terreng {
                 vp = new Float32Array(l.length * 3),
                 dyp = new Float32Array(l.length);
             l.forEach((k, i) => {
-                vp[i * 3] = p[k * 3] + (egne ? 0 : x);
-                vp[i * 3 + 2] = p[k * 3 + 2] + (egne ? 0 : z);
+                vp[i * 3] = p[k * 3] - (egne ? x : 0);
+                vp[i * 3 + 2] = p[k * 3 + 2] - (egne ? z : 0);
                 dyp[i] = -p[k * 3 + 1];
             });
             if (ix.length && !egne) fjernt = { p: vp, dyp, ix };
