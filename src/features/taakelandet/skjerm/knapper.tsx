@@ -47,6 +47,7 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
         kanBygge = useVelg(s, (q) => !!(q.sp.teig || q.sp.skjote) && !q.tavle.s.rom),
         bygger = useVelg(s, (q) => !!q.tavle.s.bygger),
         vink = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'bygg'),
+        byggHer = useVelg(s, (q) => q.tavle.s.vink?.tekst === 'Bygg her' && !q.tavle.s.vindu),
         sekk = useVelg(s, (q) => harFaatt(q.sp, 'sekk')),
         kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         nySekk = useNy(s, (q) => harFaatt(q.sp, 'sekk')),
@@ -65,6 +66,7 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     className={`${bygger ? 'paa' : ''} ${vink ? 'puls' : ''}`}
                 >
                     <Tegn n="hammer" />
+                    {byggHer && <span className="taake-bygghint">Bygg her</span>}
                 </Knapp>
             )}
             {dyr && (
