@@ -6,9 +6,9 @@
     "category": "Norge i moderne tid",
     "readTime": "10 min lesning",
     "heroImage": "/images/norge-i-moderne-tid/nasjonale-minoriteter-hero.webp",
-    "factChecked": "2026-08-05",
+    "factChecked": "2026-12-30",
     "details": [
-        "Norge har fem nasjonale minoriteter: jøder, romanifolket, rom, kvener og skogfinner. Alle har vært her i hundrevis av år.",
+        "Norge har fem nasjonale minoriteter: jøder, romanifolket, rom, kvener og skogfinner. Alle har vært her i mer enn hundre år.",
         "I over hundre år prøvde staten å gjøre dem like alle andre. Språk ble forbudt, levemåter ble ulovlige, og barn ble tatt fra foreldrene.",
         "Først i 1998 fikk de fem gruppene status som nasjonale minoriteter, og staten begynte å be om unnskyldning."
     ],
@@ -38,11 +38,15 @@
         },
         {
             "type": "text",
-            "content": "En nasjonal minoritet er en folkegruppe som har vært lenge i landet. Det er nettopp den lange tiden i landet som avgjør. Alle fem gruppene har bodd i Norge i hundrevis av år, og alle fem har vært med på å forme landet. Kvensk, romanes og romani er godkjent som nasjonale minoritetsspråk (Banik, 2026)."
+            "content": "En nasjonal minoritet er en folkegruppe som har vært lenge i landet. Det er nettopp den lange tiden i landet som avgjør. Noen av gruppene har bodd her siden 1500-tallet, andre siden 1800-tallet. Alle fem har vært med på å forme landet. Kvensk, romanes og romani er godkjent som nasjonale minoritetsspråk (Banik, 2026)."
         },
         {
             "type": "text",
             "content": "Samene står i en egen kategori. De takket nei til å bli en nasjonal minoritet, fordi de er urfolk, og urfolk har sterkere rettigheter enn minoriteter (Banik, 2026). Men politikken staten førte mot dem, var den samme. Du kan lese om den i artikkelen [Fornorskingen av samene](/historie/norge-i-moderne-tid/fornorskingen-av-samene)."
+        },
+        {
+            "type": "text",
+            "content": "Hvorfor ville staten at alle skulle være like? På 1800-tallet var Norge i union med Sverige, og mange ville vise at Norge var et eget land med sin egen kultur. Tanken var én nasjon, ett folk og ett språk (Minken, 2026c). De som snakket et annet språk eller levde på en annen måte, passet ikke inn. Noen grupper skulle derfor bli som alle andre. Andre skulle ikke få slippe inn i landet."
         },
         {
             "type": "component",
@@ -68,7 +72,7 @@
         },
         {
             "type": "text",
-            "content": "Så snudde staten. Jordsalgsloven av 1902 bestemte at bare de som kunne norsk fikk kjøpe jord i Finnmark. I 1936 ble finsk forbudt som undervisningsspråk i skolen (Minken, 2026c). Med ett måtte du kunne norsk for å eie jorda du bodde på. Og barna fikk ikke lenger bruke morsmålet sitt i klasserommet. Først i 2005 ble kvensk godkjent som et eget språk. I dag er det mellom 2000 og 8000 mennesker som snakker det."
+            "content": "Så snudde staten. Finland tilhørte Russland fram til 1917, og myndighetene var redde for at kvenene nær grensa ikke var til å stole på. Jordsalgsloven av 1902 bestemte at bare de som kunne norsk, fikk kjøpe jord i Finnmark. Regelen ble lite brukt, men den fikk mange til å skjule at de var kvener. I 1936 ble finsk forbudt som undervisningsspråk i skolen (Minken, 2026c). Da fikk ikke læreren lenger undervise på språket barna snakket hjemme. Først i 2005 ble kvensk godkjent som et eget språk. I dag er det mellom 2000 og 8000 mennesker som snakker det."
         },
         {
             "type": "text",
@@ -89,7 +93,7 @@
         },
         {
             "type": "text",
-            "content": "Romanifolket har vært i Skandinavia siden 1500-tallet. Den første norske omtalen er en forordning, altså en kongelig lov, fra 1584. Den påla dem å forlate landet. Fra 1589 kunne lederne deres dømmes til døden, selv om dommene sjelden ble gjennomført (Minken, 2026a). Fra første stund var det altså en gruppe myndighetene ville bli kvitt."
+            "content": "Romanifolket har vært i Skandinavia siden 1500-tallet. Familiene reiste rundt med hest eller båt, og levde av handel og håndverk. Den første norske omtalen er en forordning, altså en kongelig lov, fra 1584. Den påla dem å forlate landet. Fra 1589 kunne lederne deres dømmes til døden, selv om dommene sjelden ble gjennomført (Minken, 2026a). Fra første stund var det altså en gruppe myndighetene ville bli kvitt."
         },
         {
             "type": "text",
@@ -126,7 +130,7 @@
         },
         {
             "type": "text",
-            "content": "Fremmedloven av 1927 nevnte dem direkte: sigøynere og andre utenlandske omstreifere hadde ikke adgang til Norge. Paragrafen fikk raskt konsekvenser. I 1934 ble en gruppe på 68 personer avvist på grensen og holdt tilbake i Hamburg, selv om de fleste av dem var født i Norge (Minken, 2026e)."
+            "content": "Fremmedloven av 1927 nevnte dem direkte: sigøynere og andre utenlandske omstreifere hadde ikke adgang til Norge. Paragrafen fikk raskt konsekvenser. I 1934 ble en gruppe på 68 personer avvist på grensen og holdt tilbake i Hamburg, selv om de fleste av dem var født i Norge (Minken, 2026e). De var på vei hjem fra Belgia og ble stoppet ved grensa til Danmark, fordi Norge ikke ville ta imot dem."
         },
         {
             "type": "text",
@@ -160,7 +164,11 @@
         },
         {
             "type": "text",
-            "content": "1998 ble et vendepunkt. Samme år som de fem gruppene fikk status som nasjonale minoriteter, kom den første unnskyldningen fra regjeringen til romanifolket (Minken, 2026a). I 2004 kom en erstatningsordning for mobbing, sterilisering og opphold på Svanviken."
+            "content": "I 1973 viste NRK en film av Vibeke Løkkeberg om Svanviken og de reisende. Den fikk folk til å reagere, og det ble debatt om hvordan romanifolket ble behandlet. Likevel tok det helt til 1989 før staten sluttet å betale for Svanviken (Minken, 2026a)."
+        },
+        {
+            "type": "text",
+            "content": "1998 ble et vendepunkt. Samme år som de fem gruppene fikk status som nasjonale minoriteter, kom den første unnskyldningen fra regjeringen til romanifolket (Minken, 2026a). I 2004 kom en erstatningsordning for mobbing, sterilisering og opphold på Svanviken. I 2024 ba Stortinget samer, kvener og skogfinner om unnskyldning for at staten hadde prøvd å gjøre dem norske (Minken, 2026d)."
         },
         {
             "type": "text",
