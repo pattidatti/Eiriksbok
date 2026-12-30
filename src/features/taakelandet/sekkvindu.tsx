@@ -1,24 +1,14 @@
 // Sekken, ferdighetene og krukkeboka. De bor i samme vindu, med faner mellom seg.
 
 import { useState, type ReactNode } from 'react';
-import { Ferdbilde } from './drakt/ferdbilde';
-import { Tegn } from './drakt/tegn';
 import { Dukke } from './dukke';
+import { Ferdigheter, Sokefelt } from './ferdigheter';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
 import { Samling } from './samling';
-import { LITT, belonninger } from './regler/evner';
-import { harFaatt, niva } from './regler/spiller';
+import { harFaatt } from './regler/spiller';
 import { PAR } from './regler/stoffer';
-import {
-    FERDIGHET,
-    TING,
-    xpTil,
-    type Ferdighet,
-    type Krukke,
-    type Sekk,
-    type Tingen,
-} from './regler/ting';
+import { TING, type Krukke, type Sekk, type Tingen } from './regler/ting';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
@@ -62,80 +52,6 @@ export const Plasser = ({
         ))}
     </div>
 );
-const FERDIGHETER = Object.keys(FERDIGHET) as Ferdighet[];
-const framgangen = (f: Ferdighet, xp: number, n: number) =>
-    Math.max(0, Math.min(1, (xp - xpTil(f, n)) / (xpTil(f, n + 1) - xpTil(f, n))));
-
-export const Oving = ({ s, f, n }: { s: Spill; f: Ferdighet; n: number }) => (
-    <i className="oving">
-        <b style={{ transform: `scaleX(${framgangen(f, s.sp.xp[f], n)})` }} />
-    </i>
-);
-/** En tegning for hver ferdighet. Hvert nivå har tegnet noe nytt. Trykk, så ser du hva den gir. */
-const Ferdigheter = ({ s, ikon }: Felles) => {
-    const [valgt, settValgt] = useState<Ferdighet | null>(null),
-        velg = (f: Ferdighet | null) => {
-            settValgt(f);
-            lyd('klikk');
-        },
-        sp = s.sp;
-    if (valgt) {
-        const n = niva(sp, valgt);
-        return (
-            <div className="taake-to taake-stige">
-                <div>
-                    <button type="button" onClick={() => velg(null)}>
-                        <Tegn n="tilbake" />
-                        Alle ferdigheter
-                    </button>
-                    <div className="bilde">
-                        <Ferdbilde f={valgt} n={n} />
-                    </div>
-                    <h3>
-                        {FERDIGHET[valgt]} <em>{n}</em>
-                    </h3>
-                    <Oving s={s} f={valgt} n={n} />
-                    <p>Når du øver: {LITT[valgt].toLowerCase()}.</p>
-                </div>
-                <ul>
-                    {belonninger(valgt).map((b, i) => (
-                        <li key={i} className={b.niva <= n ? 'har' : ''}>
-                            <em>{b.niva}</em>
-                            <img src={ikon[b.ikon]} alt="" />
-                            <div>
-                                <strong>{b.navn}</strong>
-                                <span>{b.om}</span>
-                            </div>
-                            <Tegn n={b.niva <= n ? 'hake' : 'laas'} />
-                        </li>
-                    ))}
-                </ul>
-            </div>
-        );
-    }
-    return (
-        <ul className="taake-plater">
-            {FERDIGHETER.map((f) => {
-                const n = niva(sp, f),
-                    neste = belonninger(f).find((q) => q.niva > n);
-                return (
-                    <li key={f}>
-                        <button type="button" className="naken" onClick={() => velg(f)}>
-                            <Ferdbilde f={f} n={n} />
-                            <span className="navn">
-                                <strong>{FERDIGHET[f]}</strong>
-                                <em>{n}</em>
-                            </span>
-                            <Oving s={s} f={f} n={n} />
-                            <small>{neste ? `${neste.niva}: ${neste.navn}` : LITT[f]}</small>
-                        </button>
-                    </li>
-                );
-            })}
-            <li className="hint">Trykk på en tegning, så ser du hva du kan lære.</li>
-        </ul>
-    );
-};
 const KRUKKENE: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 const Krukkebok = ({ ikon }: Omit<Felles, 's'>) => {
     const [a, settA] = useState<Krukke>('ild');
@@ -179,10 +95,11 @@ type Fane = (typeof FANER)[number][0];
 /** Deg selv: det du har på deg, det du kan, og det du har funnet. */
 export const Degvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     const [fane, settFane] = useState(start),
+        [leter, settLeter] = useState(''),
         flate: Record<Fane, ReactNode> = {
             utstyr: <Dukke s={s} ikon={ikon} />,
             samling: <Samling s={s} />,
-            ferdigheter: <Ferdigheter s={s} ikon={ikon} />,
+            ferdigheter: <Ferdigheter s={s} ikon={ikon} leter={leter} settLeter={settLeter} />,
             krukkebok: <Krukkebok ikon={ikon} />,
         };
     return (
@@ -190,6 +107,7 @@ export const Degvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
             s={s}
             tittel={fane === 'utstyr' ? 'Deg selv' : FANER.find(([f]) => f === fane)![1]}
             bred
+            topp={fane === 'ferdigheter' && <Sokefelt leter={leter} settLeter={settLeter} />}
             faner={
                 <>
                     {FANER.filter(([, , d]) => harFaatt(s.sp, d)).map(([f, navn]) => (

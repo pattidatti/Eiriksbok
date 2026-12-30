@@ -1,0 +1,242 @@
+/* Ferdighetene: søket øverst, og alt du kan lære i ei liste. Trykker du på en rad, åpner den seg. */
+
+.taake-sok {
+    position: relative;
+    flex: none;
+    padding: 8px 12px 0;
+}
+.taake-sok input {
+    width: 100%;
+    height: 34px;
+    padding: 0 36px 0 34px;
+    border: 1px solid #8a6a3a;
+    border-radius: 5px;
+    background: #fdf3d6;
+    box-shadow: inset 0 1px 4px #2a1c1840;
+    color: var(--blekk);
+    font: inherit;
+    /* Mindre enn 16 punkter, og iPhone zoomer inn når du trykker. */
+    font-size: 16px;
+    user-select: text;
+    -webkit-user-select: text;
+}
+.taake-sok input::placeholder {
+    color: #583e2cb3;
+}
+.taake-sok input:focus {
+    outline: 2px solid #b98a35;
+    outline-offset: 0;
+}
+.taake-sok > .tegn {
+    position: absolute;
+    left: 20px;
+    bottom: 8px;
+    width: 18px;
+    height: 18px;
+    color: var(--blekklys);
+    pointer-events: none;
+}
+.taake-sok button.naken {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 34px;
+}
+/* Krysset heter det samme som lukkeknappen på vinduet, men her skal det bare være et kryss. */
+.taake .taake-sok button .tegn {
+    position: static;
+    width: 15px;
+    height: 15px;
+    border: 0;
+    background: none;
+    color: var(--blekklys);
+}
+
+.taake-laeres {
+    display: grid;
+    flex: none;
+}
+.taake-laeres > li {
+    border-bottom: 1.5px solid #2a1c1838;
+}
+.taake-laeres > li > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 5px 2px;
+    text-align: left;
+}
+.taake-laeres em {
+    flex: none;
+    min-width: 1.4em;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.5em;
+    font-style: normal;
+    text-align: center;
+}
+.taake-laeres .har > button em {
+    color: var(--rod);
+}
+.taake-laeres > li > button > img {
+    flex: none;
+    width: 36px;
+    height: 36px;
+}
+.taake-laeres > li > button > span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.18;
+}
+.taake-laeres > li > button strong,
+.taake-laeres > li > button small {
+    display: block;
+}
+.taake-laeres > li > button strong {
+    font-size: 1.08em;
+    font-weight: 900;
+}
+.taake-laeres > li > button small {
+    font-size: 13px;
+}
+.taake-laeres > li:not(.har) > button {
+    color: var(--blekklys);
+}
+.taake-laeres > li:not(.har) > button > img {
+    filter: grayscale(0.85) sepia(0.4);
+    opacity: 0.6;
+}
+.taake .taake-laeres > li > button > .tegn {
+    width: 17px;
+    height: 17px;
+}
+/* Pila snur seg når raden er åpen. Den er det som viser at du kan trykke. */
+.taake .taake-laeres .pil {
+    width: 13px;
+    height: 13px;
+    rotate: 90deg;
+    transition: rotate 0.15s;
+}
+.taake .taake-laeres .apen .pil {
+    rotate: 270deg;
+}
+.taake-laeres .apen > button {
+    background: #6d2a1f1c;
+}
+@media (hover: hover) {
+    .taake-laeres > li > button:hover {
+        background: #2a1c1814;
+    }
+}
+
+/* Det som trengs. */
+.taake-oppskrift {
+    display: grid;
+    gap: 6px;
+    padding: 7px 9px 9px;
+    border-top: 1px dashed #5a3a2266;
+    background: #2a1c1814;
+    font-size: 13.5px;
+    line-height: 1.25;
+}
+.taake-oppskrift .gir {
+    color: #3d6128;
+    font-weight: 800;
+}
+.taake-oppskrift li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+}
+.taake-oppskrift li img {
+    flex: none;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    padding: 1px;
+    border: 1px solid #5a3a22;
+    border-radius: 5px;
+    background: #2a1c1822;
+}
+.taake-oppskrift li > span {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.15;
+}
+.taake-oppskrift li strong,
+.taake-oppskrift li small {
+    display: block;
+}
+.taake-oppskrift li strong {
+    font-size: 14.5px;
+    font-weight: 900;
+}
+.taake-oppskrift li small {
+    color: var(--blekklys);
+    font-size: 12.5px;
+}
+.taake-oppskrift li b {
+    flex: none;
+    color: var(--rod);
+    font-weight: 900;
+    white-space: nowrap;
+}
+.taake-oppskrift li.har b {
+    color: #3d6128;
+}
+.taake-oppskrift .hvor {
+    display: flex;
+    gap: 7px;
+}
+.taake .taake-oppskrift .hvor .tegn {
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+}
+
+/* Treffene: ferdighetene først, så tingene. */
+.taake-ingen {
+    padding: 0.6em 0.2em 0.2em;
+    color: var(--blekklys);
+}
+
+/* Når tastaturet på telefonen er oppe, legger vinduet seg i det som er igjen av skjermen. Settes i tastatur.ts. */
+.taake .taake-bak.skriver .taake-vindu.taake-vindu {
+    top: 0 !important;
+    height: calc(100% - 24px);
+    max-height: none;
+    margin-bottom: 0;
+}
+.taake-bak.skriver .taake-faner,
+.taake-bak.skriver .taake-sier {
+    display: none;
+}
+/* Ligger telefonen, er det bare så vidt plass til feltet og et par treff. */
+.taake .taake-bak.skriver.lav .taake-vindu.taake-vindu {
+    height: calc(100% - 10px);
+    margin-top: 5px;
+}
+.taake-bak.skriver.lav header {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .taake-sok input {
+        height: 42px;
+    }
+    .taake-sok > .tegn {
+        bottom: 12px;
+    }
+    .taake-sok button.naken {
+        width: 42px;
+        height: 42px;
+    }
+    .taake-laeres > li > button {
+        min-height: 50px;
+    }
+}
