@@ -1,0 +1,38 @@
+{
+  "film": "australia",
+  "tittel": "Australia: landet som ble kalt tomt",
+  "kilde": "/historie/kolonialisering/australia-og-aboriginerne",
+  "varighet": 248.94,
+  "laget": "2026-12-30T14:22:40Z",
+  "utgave": "4c661eb39a0b",
+  "kapitler": [
+    {
+      "navn": "Gartneren",
+      "start": 0
+    },
+    {
+      "navn": "Elleve skip",
+      "start": 32.6
+    },
+    {
+      "navn": "Fire spørsmål",
+      "start": 68.4
+    },
+    {
+      "navn": "Det britene ikke så",
+      "start": 94.7
+    },
+    {
+      "navn": "Gjerdene kommer",
+      "start": 127.2
+    },
+    {
+      "navn": "Ti år i retten",
+      "start": 169.6
+    },
+    {
+      "navn": "Hvem de spurte",
+      "start": 215
+    }
+  ]
+}
