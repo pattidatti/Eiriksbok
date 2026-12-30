@@ -25,7 +25,8 @@ const stoffnavn = (o: T.Object3D) => {
 /** Det vi prøver å ta bort, ett om gangen. */
 const DELER: [navn: string, treff: RegExp][] = [
     ['uten gress', /gress|smaa/],
-    ['uten trær og planter', /lov|bilde/],
+    ['uten trær', /lov/],
+    ['uten planter og busker', /bilde/],
     ['uten bakken', /bakke/],
     ['uten hus, ting og dyr', /vegg|fast|mobel|dyr/],
     ['uten vann', /vann|foss/],
@@ -59,12 +60,19 @@ export const maalFart = async (
         pust = () => new Promise((r) => setTimeout(r, 30));
     let skjul: RegExp | null = null,
         // Disse tegnes uten å spørre skyggekartet.
-        utenSkygge: RegExp | null = null;
+        utenSkygge: RegExp | null = null,
+        // Disse tegnes som streker mellom hjørnene. Da regner skjermkortet ut alle hjørnene som før,
+        // men fyller nesten ingen piksler. Det som spares, er det flatene koster.
+        streker: RegExp | null = null;
     g.renderBufferDirect = function (c, s, geo, m, o, gruppe) {
         if (skjul?.test(stoffnavn(o))) return;
         const far = o.receiveShadow;
         if (far && utenSkygge?.test(stoffnavn(o))) o.receiveShadow = false;
+        const strek = !!streker?.test(stoffnavn(o)) && 'wireframe' in m,
+            stoff = m as T.MeshLambertMaterial;
+        if (strek) stoff.wireframe = true;
         ekte.call(this, c, s, geo, m, o, gruppe);
+        if (strek) stoff.wireframe = false;
         o.receiveShadow = far;
     };
     /** Tida for ett bilde, og hvor mye av den som er prosessoren. */
@@ -84,27 +92,31 @@ export const maalFart = async (
         return [alt / BILDER, js / BILDER];
     };
     const av = () => {
-        skjul = utenSkygge = null;
+        skjul = utenSkygge = streker = null;
         bakkeprove.value = 0;
         skaler(1);
     };
     /** Hvor mye bildet sparer med `paa`, målt mot vanlige bilder rett før og rett etter. */
     const prov = async (navn: string, paa: () => void) => {
-        const spart: number[] = [];
-        let for_ = maal()[0];
+        const spart: number[] = [],
+            spartJs: number[] = [];
+        let [for_, forJs] = maal();
         for (let r = 0; r < RUNDER; r++) {
             paa();
-            const med = maal()[0];
+            const [med, medJs] = maal();
             av();
-            const etter = maal()[0];
+            const [etter, etterJs] = maal();
             spart.push((for_ + etter) / 2 - med);
+            spartJs.push((forJs + etterJs) / 2 - medJs);
             for_ = etter;
+            forJs = etterJs;
             await pust();
         }
         const m = midten(spart),
             sprik = (Math.max(...spart) - Math.min(...spart)) / 2;
+        // Det siste tallet er den delen av forskjellen som ligger i prosessoren.
         linjer.push(
-            `${navn.padEnd(25)}${(m > 0 ? 'sparer ' : 'koster ') + Math.abs(m).toFixed(1).padStart(4)}  (±${sprik.toFixed(1)})`
+            `${navn.padEnd(25)}${(m > 0 ? 'sparer' : 'koster') + Math.abs(m).toFixed(1).padStart(5)} (±${sprik.toFixed(1)}) pros.${midten(spartJs).toFixed(1).padStart(5)}`
         );
         si(linjer.join('\n') + '\nMåler …');
     };
@@ -122,6 +134,10 @@ export const maalFart = async (
         await prov('halvparten av pikslene', () => void skaler(Math.SQRT1_2));
         for (const [navn, treff] of DELER) await prov(navn, () => (skjul = treff));
         // Så bakken for seg: hva koster skyggene på den, og hva koster stråene og jorda i fargen?
+        // Bare hjørnene, ikke flatene: da ser vi om det er pikslene eller hjørnene som koster.
+        await prov('bakken bare hjørner', () => (streker = /bakke/));
+        await prov('trær bare hjørner', () => (streker = /lov/));
+        await prov('gress bare hjørner', () => (streker = /gress|smaa/));
         await prov('bakken uten skygger', () => (utenSkygge = /bakke/));
         await prov('ingenting får skygger', () => (utenSkygge = /./));
         await prov('bakken uten strå og jord', () => (bakkeprove.value = 1));
