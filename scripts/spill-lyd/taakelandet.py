@@ -1,6 +1,7 @@
 """Musikken i Tåkelandet. Lyden av landet og effektene ligger i taakelandet_lyder.py.
 
     python scripts/spill-lyd/taakelandet.py mg.sf2 [stykke ...]
+    python scripts/spill-lyd/taakelandet_land.py mg.sf2 [stykke ...]   # landene utenfor Dalen, basene og sjefene
 
 Temaet handler om å ta sats: et lite tilløp (g, g-a), og så et sprang. Spranget blir større for hver gang,
 først opp til d, så til e, og til slutt helt opp til den høye g-en. Bassen går oppover sammen med melodien.
@@ -31,6 +32,7 @@ V.INS.update(
     floyte=(0, 73, .5, -.2), klarinett=(0, 71, .46, .2), englesk=(0, 69, .42, .12), celesta=(0, 8, .46, .3), klang=(0, 9, .2, .35),
     kalimba=(0, 108, .7, .25), vibra=(0, 11, .4, -.2), pizz=(0, 45, .62, -.15), rask=(0, 48, .5, -.12), bratsj=(0, 41, .42, .2),
     fiolin=(0, 40, .4, -.25), skjelv=(0, 44, .42, .05), oh=(0, 53, .4, 0), gitar=(0, 24, .85, .15), gitar2=(0, 25, .5, -.3),
+    trekkspill=(0, 23, .4, .12), pikkolo=(0, 72, .3, -.2), okarina=(0, 79, .42, -.15), marimba=(0, 12, .6, -.2), boks=(0, 10, .55, .2),
     tamburin=(128, 0, .4, .3), haand=(128, 0, .55, -.1), storslag=(128, 48, .7, 0), svusj=(0, 119, .5, 0), panfloyte=(0, 75, .4, -.15),
 )
 
@@ -39,7 +41,7 @@ V.INS.update(
 KLANG = {
     'G': 'G B D', 'G9': 'G A D B', 'Gs': 'G D A', 'G/B': 'B G D', 'Am': 'A C E', 'A/G': 'G A C# E', 'Bm': 'B D F#', 'C': 'C E G', 'C9': 'C G D E',
     'D': 'D F# A', 'Ds': 'D G A', 'D7': 'D F# A C', 'Em': 'E G B', 'Em7': 'E G B D', 'Eb': 'Eb G Bb', 'F': 'F A C', 'F9': 'F A C G',
-    'Gm': 'G Bb D', 'Gm/D': 'D G Bb', 'Cm': 'C Eb G', 'Bb': 'Bb D F', 'Dm': 'D F A', 'Ab': 'Ab C Eb', 'Ab/G': 'G Ab C Eb', 'Gq': 'G D',
+    'Gm9': 'G D A Bb', 'Eb9': 'Eb Bb F G', 'Fm': 'F Ab C', 'D7b': 'D A C F#', 'Gm': 'G Bb D', 'Gm/D': 'D G Bb', 'Cm': 'C Eb G', 'Bb': 'Bb D F', 'Dm': 'D F A', 'Ab': 'Ab C Eb', 'Ab/G': 'G Ab C Eb', 'Gq': 'G D',
 }
 
 
@@ -187,18 +189,49 @@ def toner(ins, *liste):
     return lambda s, ak, takt: [s.n(t * takt, d, ins, x, v) for t, d, x, v in liste]
 
 
+# Disse spiller som folkemusikere: små forslag og triller på tonene de vil løfte fram
+FOLK = {'fele', 'floyte', 'panfloyte', 'pikkolo', 'okarina', 'trekkspill', 'hakkebrett'}
+
+
+def pynt(hoyder, x, d, i):
+    """Tonene i pynten, før selve tonen. Bare nabotoner som alt finnes i melodien, så skalaen holder."""
+    over = [y for y in hoyder if 0 < y - x <= 2]
+    if d < 1 or not over or i % 3 == 1:
+        return []
+    return [x, over[0]] if d >= 2 else over[:1]
+
+
+def bordun(ins, v, monster, tone=('G3', 'D4')):
+    """De åpne strengene på fela, som får lyde under alt. X hardt, x lett, . pause. Takter skilles med |."""
+    takter = [m.strip() for m in monster.split('|')]
+
+    def f(s, ak, takt):
+        for k in range(8):
+            m = takter[k % len(takter)]
+            for i, c in enumerate(m):
+                if c != '.':
+                    n = next((j for j in range(i + 1, len(m)) if m[j] != '.'), len(m)) - i
+                    s.n((k + i / len(m)) * takt, n * takt / len(m) * .92, ins, [T(q)[0] for q in tone], v if c == 'X' else int(v * .7))
+    return f
+
+
 def syng(s, ins, linje_, v, opp=0, bind=1.02):
     """Som s.mel, men med form: melodien blir sterkere når den stiger, og slipper seg ned på slutten av hver frase."""
     alle = [w.split(':') for w in linje_.replace('|', ' ').split()]
     hoyde = [T(a)[0] for a, _ in alle if a != '-']
     snitt, t = np.mean(hoyde), 0
+    hoyder = sorted(set(hoyde))
     for i, (a, d) in enumerate(alle):
         d = float(d)
         if a != '-':
             x = T(a)[0]
             slutter = i + 1 == len(alle) or alle[i + 1][0] == '-'
             g = v + .9 * (x - snitt) + (3 if d >= 2 else -3 if d <= .5 else 0) - (6 if slutter else 0)
-            s.n(t, d * bind, ins, [x + opp], int(np.clip(g, 20, 120)))
+            foran = pynt(hoyder, x, d, i) if ins in FOLK else []
+            kort = .075 / s.b
+            for j, y in enumerate(foran):
+                s.n(t + j * kort, kort * 1.1, ins, [y + opp], int(np.clip(g - 10, 20, 120)))
+            s.n(t + len(foran) * kort, d * bind - len(foran) * kort, ins, [x + opp], int(np.clip(g, 20, 120)))
         t += d
     return t
 
@@ -223,6 +256,14 @@ HT = 'Em>Em>Am G/B C>C>Em D C Eb F G'
 RO = 'G4:1.5 G4:.5 A4:1 | D5:3 | -:3 | -:3 | G4:1.5 G4:.5 A4:1 | E5:3 | -:3 | -:3'
 
 
+# Disse lagene er skrevet som akkompagnement. De andre er melodien
+FLATER = ('bunn', 'fyll', 'puls', 'kamp')
+# Disse høres bare når du løper eller slåss, så de er ikke med når styrken måles
+EKSTRA = ('puls', 'kamp')
+# En kamp er like alvorlig i en stille bit
+JEVNT = '7 7 7 7 7 7 7 7'
+
+
 class Stk:
     """takt: slag i takten. slag: sekunder per slag. deler: navn -> dict(mel, ak, bunn, fyll, tema, svar, kurve)."""
 
@@ -233,7 +274,7 @@ class Stk:
     def noter(self, navn, hva, nr):
         d = self.deler[navn]
         s = Stykke(self.slag, 8 * self.takt * self.slag + HALE, 40 + nr)
-        if hva in ('bunn', 'fyll'):
+        if hva in FLATER:
             d[hva](s, d['ak'], self.takt)
         else:
             for ins, opp, v, bind in d[hva]:
@@ -263,6 +304,14 @@ STYKKER['dag'] = Stk(3, .74, drakt(
     side_b=dict(mel='B4:2 D5:1 | C#5:2 A4:1 | B4:1 A4:1 G4:1 | A4:3 | G4:1 B4:1 E5:1 | D5:2 C5:1 | B4:1 A4:2 | G4:3', ak='G A/G G A/G Em C>Am D G',
                 bunn=arp('harpe', '0 2 4 5 4 2 | 0 2 4 6 - -', 44), tema=[('floyte', 0, 60, 1.03)], svar=[('klarinett', 0, 56, 1.03)],
                 fyll=sammen(satt('stryk', 30, 3, 55, 74), linje('celesta', '-:3 | -:1 E6:1 C#6:1 | -:3 | -:1 A5:1 E6:1 | -:3 | -:3 | -:3 | -:1 D6:1 B5:1', 40, 0, 1.6)), kurve='4 5 5 5 5 6 5 4'),
+    # Basen ved Elva: en springleik på fele, og vannet renner i harpa hele tida
+    elva=dict(mel='G4:.5 B4:.5 D5:1 B4:1 | C5:.5 E5:.5 D5:1 B4:1 | C5:.5 B4:.5 A4:1 C5:1 | B4:.5 A4:.5 G4:2 | G4:.5 B4:.5 D5:1 G5:1 | F#5:.5 E5:.5 D5:1 B4:1 | C5:.5 B4:.5 A4:1 F#4:1 | G4:3', ak='G C>G Am G G D>G Am>D G',
+              bunn=arp('harpe', '0 2 3 4 3 2 | 0 3 4 5 4 3', 46), tema=[('fele', 0, 58, .98)], svar=[('floyte', 0, 60, 1.03)],
+              fyll=sammen(satt('stryk', 30, 3, 55, 72), bass('bass', 32, 36), arp('kalimba', '- 4 - 5 - 4 | - - 5 - 4 -', 42, heng=1.5)), kurve='5 5 5 5 5 6 5 4'),
+    # Basen i Åsene: et horn som roper over bakketoppene
+    aasene=dict(mel='D5:1.5 E5:.5 D5:1 | B4:2 G4:1 | A4:1.5 B4:.5 C5:1 | B4:3 | D5:1.5 E5:.5 G5:1 | F#5:2 D5:1 | E5:1 D5:.5 C5:.5 A4:1 | G4:3', ak='G Em D7 G G D C>D G',
+                bunn=sammen(arp('gitar', '0 2 3 4 3 2 | 0 2 3 5 3 2', 50), arp('pizz', '0 - 1', 46, 28, 1.2)), tema=[('horn', -12, 72, 1.02)], svar=[('klarinett', 0, 58, 1.03)],
+                fyll=sammen(satt('stryk', 30, 3, 55, 72), bass('bass', 32, 36)), kurve='5 5 5 5 6 6 5 4'),
     stille=dict(mel=RO, ak='G9 G9 C9 C9 Em7 C9 C9 Ds', bunn=arp('harpe', '0 - 2 - 3 - | - - 4 - - -', 44, heng=3), tema=[('klarinett', 0, 52, 1.05)], svar=[('floyte', 0, 50, 1.05)],
                 fyll=sammen(satt('stryk', 24, 3, 55, 74), linje('celesta', '-:3 | -:3 | G5:1.5 G5:.5 A5:1 | D6:3 | -:3 | -:3 | G5:1.5 G5:.5 A5:1 | D6:3', 40, 0, 1.8)), kurve='4 4 3 3 4 4 3 3'),
 ), 'bunn tema svar fyll', 3.0, .75, dict(bunn=.62, tema=.9, svar=.9, fyll=.55))
@@ -476,21 +525,23 @@ def skriv(fil, x, kbit, rate=RATE):
 
 def lag_stykke(navn, st):
     biter = {}
-    maal = dict(bunn=.6, tema=1.0, svar=1.0, fyll=.7) | st.maal
+    maal = dict(bunn=.6, tema=1.0, svar=1.0, fyll=.7, puls=.4, kamp=1.0) | st.maal
     for i, d in enumerate(st.deler):
-        b = {h: lyd(st.noter(d, h, i), st) for h in st.lag_}
+        b = {h: lyd(st.noter(d, h, i), st) for h in st.lag_ if h in st.deler[d]}
         for h in b:
-            b[h] = b[h] * maal[h] / styrke(b[h]) * kurve(st.deler[d]['kurve'], st.takt * st.slag, len(b[h])) ** (1 if h in ('bunn', 'fyll') else .7)
+            b[h] = b[h] * maal[h] / styrke(b[h]) * kurve(JEVNT if h in EKSTRA else st.deler[d]['kurve'], st.takt * st.slag, len(b[h])) ** (1 if h in FLATER else .7)
         biter[d] = b
     # Hele stykket måles under ett, slik at en stille bit får være stille
-    mix = np.concatenate([sum(b[h] for h in b if h != 'svar')[int(FORSLAG * SR):-int(HALE * SR)] for b in biter.values()])
+    mix = np.concatenate([sum(b[h] for h in b if h != 'svar' and h not in EKSTRA)[int(FORSLAG * SR):-int(HALE * SR)] for b in biter.values()])
     g = 10 ** ((LUFS - lufs(mix)) / 20)
     kb = 0
     for d, b in biter.items():
-        b, ned = tak({h: x * g for h, x in b.items()})
+        ekstra = {h: tak({h: x * g})[0][h] for h, x in b.items() if h in EKSTRA}
+        b, ned = tak({h: x * g for h, x in b.items() if h not in EKSTRA})
         alt = sum(b[h] for h in b if h != 'svar')
+        b |= ekstra
         for h, x in b.items():
-            mono = h in ('tema', 'svar')
+            mono = h in ('tema', 'svar', 'puls')
             fil = UT / 'musikk' / f'{navn}-{d}-{h}.mp3'
             skriv(fil, x.mean(1, keepdims=True) if mono else x, 32 if mono else st.deler[d].get('kbit', st.kbit))
             kb += fil.stat().st_size / 1024
@@ -498,9 +549,21 @@ def lag_stykke(navn, st):
     print(f'{navn:6} {len(biter)} biter à {8 * st.takt * st.slag:.1f} s, {kb:.0f} kB')
 
 
-if __name__ == '__main__':
+def plan(stk):
+    """Det spillet må vite. En bit kan mangle noen av lagene, og da står det i `mangler`."""
+    p = dict(takt=round(stk.takt * stk.slag, 4), slag=stk.takt, deler=list(stk.deler), lag=stk.lag_)
+    m = {d: [h for h in stk.lag_ if h not in b] for d, b in stk.deler.items()}
+    return p | ({'mangler': {d: h for d, h in m.items() if h}} if any(m.values()) else {})
+
+
+def lag_alle(stykker):
     (UT / 'musikk').mkdir(parents=True, exist_ok=True)
-    for navn, st in STYKKER.items():
+    for navn, st in stykker.items():
         if not V.BARE or navn in V.BARE:
             lag_stykke(navn, st)
-    (SPILL / 'musikkplan.json').write_text(json.dumps({n: dict(takt=round(s.takt * s.slag, 4), slag=s.takt, deler=list(s.deler), lag=s.lag_) for n, s in STYKKER.items()}, indent=4) + '\n')
+    fil = SPILL / 'musikkplan.json'
+    fil.write_text(json.dumps(json.loads(fil.read_text()) | {n: plan(s) for n, s in stykker.items()}, indent=4) + '\n')
+
+
+if __name__ == '__main__':
+    lag_alle(STYKKER)

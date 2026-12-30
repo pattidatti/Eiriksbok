@@ -4,19 +4,28 @@
 
 /**
  * Stykkene i et spill: hvor lang en takt er i sekunder, og hvilke biter som finnes.
- * `lag` er lagene stykket har (alle fire hvis det mangler), og `slag` er slagene i takten.
+ * `lag` er lagene stykket har (de fire vanlige hvis det mangler), og `slag` er slagene i takten.
+ * `mangler` er lag som bare noen av bitene har latt være å ta med.
  */
 export type Musikkplan<S extends string> = Record<
     S,
-    { takt: number; deler: string[]; lag?: string[]; slag?: number }
+    {
+        takt: number;
+        deler: string[];
+        lag?: string[];
+        slag?: number;
+        mangler?: Record<string, string[]>;
+    }
 >;
-export type Lag = 'bunn' | 'tema' | 'svar' | 'fyll';
+/** `puls` er når eleven er i fart, og `kamp` når noen er etter eleven. De er bare med i stykker som har dem. */
+export type Lag = 'bunn' | 'tema' | 'svar' | 'fyll' | 'puls' | 'kamp';
 export const LAG: Lag[] = ['bunn', 'tema', 'svar', 'fyll'];
+const ALLE: Lag[] = [...LAG, 'puls', 'kamp'];
 /** Hvem som har melodien i en bit. */
 export type Melodi = 'tema' | 'svar' | 'begge' | 'ingen';
 
 const TAKTER = 8;
-const PLASS: Record<Lag, number> = { bunn: 0, tema: -0.18, svar: 0.2, fyll: 0 };
+const PLASS: Record<Lag, number> = { bunn: 0, tema: -0.18, svar: 0.2, fyll: 0, puls: 0.1, kamp: 0 };
 
 /**
  * Neste bit. Et stykke begynner alltid med den første i planen, og aldri kommer den samme biten to ganger på rad.
@@ -61,6 +70,17 @@ interface Bit<S> {
     kilder: AudioBufferSourceNode[];
 }
 type Lyder = Partial<Record<Lag, AudioBuffer>>;
+/** Det som skjer akkurat nå, for stykker som følger med på det. */
+export interface Driv {
+    /** Hvor mye fart det er, fra 0 til 1. */
+    puls: number;
+    /** Hvor hard kampen er, fra 0 til 1. */
+    kamp: number;
+    /** Bare disse bitene passer her. Den første spilles først når eleven kommer. Ellers alle. */
+    deler?: string[];
+}
+/** Når bitene som passer, byttes ut: skal den nye rekka begynne forfra? */
+export const forfra = (gamle: string[], nye: string[]) => !gamle.includes(nye[0]);
 
 export interface Musikkvalg<S extends string> {
     plan: Musikkplan<S>;
@@ -100,6 +120,8 @@ export class Dirigent<S extends string> {
     private stilleTil = 0;
     private styrke = 0.3;
     private dempet = false;
+    private driv: Driv = { puls: 0, kamp: 0 };
+    private deler = '';
     private laster = new Map<string, Promise<Lyder | null>>();
 
     constructor(ac: AudioContext, ut: AudioNode, valg: Musikkvalg<S>) {
@@ -113,7 +135,7 @@ export class Dirigent<S extends string> {
     }
 
     /** `styrke` er hvor mye som skjer, fra 0 til 1. `dempet` er når eleven leser eller har satt på pause. */
-    onske(liste: S[], styrke: number, dempet: boolean) {
+    onske(liste: S[], styrke: number, dempet: boolean, driv: Driv = { puls: 0, kamp: 0 }) {
         const n = liste.join();
         const t = this.ac.currentTime;
         if (n !== this.onsket) {
@@ -131,10 +153,45 @@ export class Dirigent<S extends string> {
                 this.stilleTil = 0;
             }
         }
-        if (Math.abs(styrke - this.styrke) < 0.03 && dempet === this.dempet) return;
+        this.nyeDeler(driv.deler);
+        const { puls, kamp } = this.driv;
+        if (
+            Math.abs(styrke - this.styrke) < 0.03 &&
+            dempet === this.dempet &&
+            Math.abs(puls - driv.puls) < 0.03 &&
+            Math.abs(kamp - driv.kamp) < 0.03 &&
+            // Helt av skal være helt av
+            !puls === !driv.puls &&
+            !kamp === !driv.kamp
+        )
+            return;
         this.styrke = styrke;
         this.dempet = dempet;
+        this.driv = driv;
         if (this.bit) this.bland(this.bit, 0.8);
+    }
+
+    private nyeDeler(deler?: string[]) {
+        const n = deler?.join() ?? '';
+        if (n === this.deler) return;
+        const gamle = this.deler.split(',');
+        this.deler = n;
+        if (!deler) return;
+        if (this.neste && !deler.includes(this.neste.del)) this.neste = null;
+        if (!forfra(gamle, deler)) return;
+        // Eleven er kommet et nytt sted. Da begynner melodien der, også om det var stille
+        this.neste = null;
+        this.spilt = [];
+        if (!this.bit) this.stilleTil = 0;
+    }
+    /** En kamp kan ikke vente på en bit som mangler trommene, eller på at pausen er over. */
+    private get haster() {
+        return (
+            this.driv.kamp > 0 &&
+            !!this.liste.length &&
+            !!this.valg.plan[this.stykke].lag?.includes('kamp') &&
+            !(this.bit?.stykke === this.stykke && this.bit.lag.kamp)
+        );
     }
 
     /** Henter begynnelsen på et stykke, så det kan starte med en gang når det trengs. */
@@ -160,9 +217,17 @@ export class Dirigent<S extends string> {
         const t = this.ac.currentTime;
         const b = this.bit;
         if (b && t > b.slutt) this.bit = null;
-        if (t < this.stilleTil) return;
+        const { haster } = this;
+        if (t < this.stilleTil && !haster) return;
         const { hentFor } = this.valg;
-        if (!this.neste && b && hentFor && b.stykke === this.stykke && t < b.slutt - hentFor)
+        if (
+            !this.neste &&
+            b &&
+            hentFor &&
+            !haster &&
+            b.stykke === this.stykke &&
+            t < b.slutt - hentFor
+        )
             return;
         if (!this.neste) this.hent();
         const n = this.neste;
@@ -175,10 +240,11 @@ export class Dirigent<S extends string> {
             return;
         }
         if (!b) return this.start(n.stykke, n.del, n.lyder, t + 0.1 + this.forslag);
-        if (b.stykke !== n.stykke) {
+        if (b.stykke !== n.stykke || haster) {
             // Nytt sted: det nye stykket kommer inn på neste taktslag, og det gamle toner ut
             const { takt, slag } = this.valg.plan[b.stykke],
-                hopp = slag && this.valg.straks?.includes(n.stykke) ? takt / slag : takt;
+                hopp =
+                    slag && (haster || this.valg.straks?.includes(n.stykke)) ? takt / slag : takt;
             const naar = Math.min(b.slutt, nesteTakt(b.start, hopp, t + this.forslag));
             this.slipp(b, naar);
             return this.start(n.stykke, n.del, n.lyder, naar);
@@ -196,7 +262,11 @@ export class Dirigent<S extends string> {
 
     private hent() {
         const stykke = this.stykke;
-        const del = velgBit(this.valg.plan[stykke].deler, this.spilt, Math.random(), this.styrke);
+        const { deler } = this.valg.plan[stykke];
+        const passer = this.deler ? deler.filter((d) => this.deler.split(',').includes(d)) : [];
+        // Rekkefølgen er den stedet ba om, for den første biten er den som hører til her
+        const her = passer.length ? this.deler.split(',').filter((d) => passer.includes(d)) : deler;
+        const del = velgBit(her, this.spilt, Math.random(), this.styrke);
         const n = { stykke, del, lyder: null as Lyder | null, feil: false };
         this.neste = n;
         void this.last(`${stykke}-${del}`).then((l) => {
@@ -207,16 +277,19 @@ export class Dirigent<S extends string> {
     private last(navn: string) {
         const har = this.laster.get(navn);
         if (har) return har;
-        const p = this.lastNed(navn, this.lagI(navn.split('-')[0] as S));
+        const p = this.lastNed(
+            navn,
+            this.lagI(navn.split('-')[0] as S, navn.slice(navn.indexOf('-') + 1))
+        );
         this.laster.set(navn, p);
         void p.then((l) => l || this.laster.delete(navn));
         // Bare de siste bitene ligger utpakket, ellers fylles minnet på en Chromebook
         for (const k of this.laster.keys()) if (this.laster.size > 3) this.laster.delete(k);
         return p;
     }
-    private lagI(stykke: S) {
-        const { lag } = this.valg.plan[stykke];
-        return lag ? LAG.filter((l) => lag.includes(l)) : LAG;
+    private lagI(stykke: S, del: string) {
+        const { lag, mangler } = this.valg.plan[stykke];
+        return lag ? ALLE.filter((l) => lag.includes(l) && !mangler?.[del]?.includes(l)) : LAG;
     }
     private async lastNed(navn: string, lag: Lag[]): Promise<Lyder | null> {
         try {
@@ -240,7 +313,7 @@ export class Dirigent<S extends string> {
         const g = ac.createGain();
         g.connect(this.ut);
         const lag: Bit<S>['lag'] = {};
-        const finnes = this.lagI(stykke);
+        const finnes = this.lagI(stykke, del);
         const melodi: Melodi =
             del === 'topp'
                 ? 'begge'
@@ -274,7 +347,7 @@ export class Dirigent<S extends string> {
         this.neste = null;
         this.spilt.push(del);
         // Etter noen biter får øret hvile, og så kommer et annet stykke
-        if (this.nr >= this.lengde && !this.valg.utenHvile.includes(stykke)) {
+        if (this.nr >= this.lengde && !this.driv.kamp && !this.valg.utenHvile.includes(stykke)) {
             this.listeNr++;
             this.nyttStykke();
             const [min, maks] = this.valg.hvile ?? [6, 12];
@@ -300,11 +373,15 @@ export class Dirigent<S extends string> {
             tema: er('tema') * mel,
             svar: er('svar') * mel,
             fyll: dempet ? 0 : Math.min(1.1, 0.12 + kraft),
+            puls: this.driv.puls * mel,
+            kamp: this.driv.kamp * mel,
         };
-        for (const l of LAG) {
+        for (const l of ALLE) {
             const p = b.lag[l]?.gain;
             if (!p) continue;
-            if (tid) p.setTargetAtTime(maal[l], this.ac.currentTime, tid);
+            // Kampen kommer brått, og slipper taket sakte
+            const treg = l !== 'kamp' ? tid : maal.kamp > p.value ? 0.12 : 1.4;
+            if (tid) p.setTargetAtTime(maal[l], this.ac.currentTime, treg);
             else p.value = maal[l];
         }
     }
