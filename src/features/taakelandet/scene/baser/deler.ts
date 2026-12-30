@@ -85,7 +85,9 @@ export class Tegner {
     }
     /** En løs ting. */
     sett(m: string, x: number, z: number, r = 0, st = 1, c?: string) {
-        this.v.settPaa(m, ...this.p(x, z), r, c, st);
+        // Basens egne murer og hekker står i veien på samme måte som husene.
+        if (this.modeller[m]?.vegger) this.bygg(m, x, z, r, st);
+        else this.v.settPaa(m, ...this.p(x, z), r, c, st);
     }
     /** Et av basens egne bygg, med vegger, lys, røyk og tak. */
     bygg(navn: string, x: number, z: number, r = this.mot(x, z), st = 1) {

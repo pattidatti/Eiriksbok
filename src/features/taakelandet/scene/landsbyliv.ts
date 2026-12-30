@@ -1,7 +1,7 @@
 // Folk og høner i landsbyen du er i. Bare pynt, og de samme for alle som går forbi.
 
 import * as T from 'three';
-import { YRKE, enSom, stedstall } from '../regler/byfolk';
+import { NAVNLANGT, YRKE, enSom, stedstall } from '../regler/byfolk';
 import { gulv } from '../regler/kart';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles } from './bygg';
@@ -36,8 +36,13 @@ export class Landsbyliv {
             r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
         this.folk = jobber.map((j) => {
             const vakt = j.slag === 'vakt',
-                f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
-            navngi(f, enSom(f.hode, stedstall(j.x, j.z), vakt ? 'Vakt' : j.rolle && YRKE[j.rolle]));
+                f = j.rolle ? nyRolle(j.rolle) : nyFigur(j.ser ?? tilfeldigUtseende(r));
+            navngi(
+                f,
+                j.hvem
+                    ? { ...j.hvem, langt: NAVNLANGT.vei }
+                    : enSom(f.hode, stedstall(j.x, j.z), vakt ? 'Vakt' : j.rolle && YRKE[j.rolle])
+            );
             if (vakt) {
                 // Vaktene går i det beste folk har her i landet.
                 f.utstyr = vaktutstyr(lag);
@@ -45,7 +50,7 @@ export class Landsbyliv {
             }
             f.x = j.x;
             f.z = j.z;
-            f.y = gulv(j.x, j.z);
+            f.y = j.y ?? gulv(j.x, j.z);
             f.r = f.vilR = j.r;
             if (j.slag === 'smed') {
                 f.holder = 'hammer';
@@ -253,6 +258,10 @@ export class Landsbyliv {
             );
         });
         this.m.ferdig();
+    }
+    /** Ingen er i nærheten, så hønene skal ikke tegnes. */
+    skjul() {
+        this.m.tom();
     }
     dispose() {
         this.m.m.geometry.dispose();
