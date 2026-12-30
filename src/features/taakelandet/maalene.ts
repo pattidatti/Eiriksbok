@@ -500,6 +500,15 @@ export const vinket = (s: Spill): Vink | null => {
         return { knapp: 'hopp', tekst: 'Hopp ut' };
     if ((g.rullet ?? 0) < 3 && s.fiender.truer(j.x, j.z))
         return { knapp: 'rull', tekst: 'Rull unna' };
+    // Til skjoldet har tatt imot to slag, sier spillet fra når noen hever våpenet mot deg.
+    if (
+        s.motvern.har &&
+        (g.vernet ?? 0) < 2 &&
+        s.fiender.liste.some(
+            (q) => (q.t === 'jag' || q.t === 'varsel') && Math.hypot(q.x - j.x, q.z - j.z) < 5
+        )
+    )
+        return { knapp: 'vern', tekst: 'Vern når den slår' };
     if (s.tavle.s.slaar !== 'vaapen' && (g.hentet ?? 0) < 4)
         return { knapp: 'slag', tekst: 'Hold inne' };
     if (

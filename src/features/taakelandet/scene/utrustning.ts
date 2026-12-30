@@ -38,7 +38,7 @@ export const hjelmen = (f: Figur): Trinn =>
     f.utstyr && !f.maske && !f.stas.hatt && !f.stas.bar ? f.utstyr.hjelm : 0;
 /** Slåss figuren nå, med våpenet i hånda? Da er skjoldet på armen. */
 export const iKamp = (f: Figur) => f.holder === 'sverd' || f.holder === 'klubbe';
-export const skjoldFramme = (f: Figur) => !!f.vakt || iKamp(f);
+export const skjoldFramme = (f: Figur) => !!f.vakt || !!f.vern || iKamp(f);
 
 const sted = (
     m: T.Matrix4,
