@@ -486,6 +486,24 @@ describe('eleven på maskinen og hos tjeneren', () => {
         expect(nyeste(tjener, lik).penger).toBe(lik.penger);
         expect(nyeste(tjener, lik, null, true)).toBe(tjener);
     });
+    it('velger riktig kopi når bare den ene har fått den nye stigen i Slåss', () => {
+        const lag = (gammelXp: number) => {
+            const s = elev('Glad Tiur', 100);
+            delete s.gjort.kampxp;
+            s.xp.slaas = gammelXp;
+            return s;
+        };
+        const tjener = lag(3000),
+            her = lag(3400);
+        nyKamp(tjener);
+        const valgt = nyeste(tjener, her);
+        expect(valgt.xp).toBe(her.xp);
+        expect(kampnivaFor(valgt.xp.slaas)).toBe(nivaFor(3400));
+        // Og motsatt: den nye hos tjeneren vinner over en eldre her.
+        const foran = lag(3400);
+        nyKamp(foran);
+        expect(nyeste(foran, lag(3000))).toBe(foran);
+    });
     it('tar med figuren når du har spilt alene først, med skjøte for teigen', () => {
         const alene = { ...elev('Elev', 400), teig: { navn: 'Hjemme' } as never },
             s = nyeste(elev('Glad Tiur', 0), null, alene);
