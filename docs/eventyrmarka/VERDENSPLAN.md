@@ -94,7 +94,7 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 
 1. **Utstyret.** Den neste tingen du vil lage, trenger noe som bare finnes i neste land.
 2. **Monstrene.** Svake monstre gir lite, så nivåene går sakte. Det er slik i dag.
-3. **Oppdragene tar slutt.** Tavla på basen gir bare oppdrag for nivåene sine. Etterpå står det: «Vi klarer oss nå. De trenger deg i Havna.»
+3. **Oppdragene tar slutt.** Folk på basen trenger deg bare så lenge nivået passer. Etterpå sier de: «Vi klarer oss nå. De trenger deg i Havna.»
 4. **Noen sender deg.** Etter det store til slutt får du et brev eller en ting til en person med navn på neste base. Første vogn dit er gratis.
 5. **Du ser det.** Fra basen, eller fra toppen ved siden av, ser du merket på neste sted: tårnet i skogen, seilene i Havna, røyken fra Krateret.
 
@@ -116,7 +116,7 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 
 Dette er sjekklista. En base er ikke ferdig før alt er på plass.
 
-1. **Det daglige:** bål eller gryte, arbeidsbenk, bank, tavle, skyss og en som kjøper det du har. Ovn, smie og de store verkstedene er bare noen steder. Se del 6.
+1. **Det daglige:** bål eller gryte, arbeidsbenk, bank, skyss og en som kjøper det du har. Ovn, smie og de store verkstedene er bare noen steder. Se del 6.
 2. **Et trygt sted å våkne.** Faller du, våkner du på den nærmeste basen du har vært på, eller hjemme hvis det er nærmere.
 3. **Minst tre folk med navn**, og én av dem har hovedhistorien der.
 4. **En hovedhistorie og minst fem andre oppdrag.** Hovedhistorien og minst halvparten av de andre krever at du lager noe som brukes i oppdraget. Etter nivå 35 trengs det flere.
@@ -131,6 +131,25 @@ Dette er sjekklista. En base er ikke ferdig før alt er på plass.
 **Oppdragene bør gi rundt en tredel av nivåene.** Da slipper du å slå den samme ulven i timevis, og oppdragene viser deg hele området.
 
 **Reglene for torget gjelder alle baser:** Alt du bruker, har god plass rundt seg, og ingenting du bruker, står i et telt. Se `PLAN-byen.md`, del 4.
+
+### Slik starter et oppdrag
+
+_Eieren sa 30. desember 2026 at oppslagstavla er et uinspirert konsept, og at folk, hendelser, spor og ting er mye bedre måter å starte et oppdrag på. Tavla skal derfor bort. Resten av dette avsnittet er et forslag til hvordan._
+
+Ingen oppdrag velges fra en liste. De starter på en av disse fire måtene:
+
+1. **Noen trenger deg.** En person med navn har et problem du kan se. Personen roper, vinker eller kommer mot deg.
+2. **Noe skjer.** Du er der når det går galt: noen løper inn porten, klokka ringer, en vogn velter.
+3. **Du ser et spor.** Blod i snøen, et hull i et garn, et fotavtrykk som er for stort. Følger du det, er du i gang.
+4. **Du finner en ting.** Et monster mister noe som ikke er dets, eller det ligger noe rart i en kiste. Noen kjenner den igjen.
+
+Regler:
+
+- **Hver base bruker alle fire**, og hovedhistorien starter aldri med at noen bare står og venter.
+- **Du må ikke lete i blinde.** Den som trenger deg, kan ses eller høres fra plassen. Går du forbi et spor to ganger, sier noen noe om det.
+- **Et spor eller en ting venter på deg.** Bare det som skjer med én gang, kan du gå glipp av, og da kommer det igjen.
+- **Småjobbene får også et ansikt.** Kokken mangler fisk fordi gryta er tom, og etterpå er den full. «Slå åtte monstre» finnes ikke lenger som oppdrag.
+- **Resten av tavla flytter:** nyhetene til folk som prater ved bålet, og prisene til markedet.
 
 ### Basene skal alltid være der
 
@@ -161,7 +180,7 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 ### Handelshallen
 
 - **Én hall for alle.** Du legger ut det du vil selge eller kjøpe, og prisen du vil ha. Handelen skjer også når du er logget av.
-- **Du må til hallen for å legge ut noe.** Pengene og varene kan du hente i banken på alle baser. Prisene står på tavla overalt.
+- **Du må til hallen for å legge ut noe.** Pengene og varene kan du hente i banken på alle baser. Prisene ser du hos den som driver markedet på hver base.
 - **Den ligger i Lyktestad.** Til byen er bygd, ligger den i markedshuset i Byen.
 - **Folkene i hallen kjøper og selger også**, men til dårlige priser. Da går det an å handle når få elever er inne, og ingen blir sittende fast.
 
@@ -286,7 +305,7 @@ Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minu
 
 Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
-1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Tavla gir oppdrag for stedet. Nivåene følger basene. Vakt og skilt ved Fjellet. *Uten dette hjelper ingen av de andre stegene.* **Bygd, ikke lagt ut.**
+1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Nivåene følger basene. Vakt og skilt ved Fjellet. Oppslagstavla er bygd her, men skal bort igjen, se «Slik starter et oppdrag» i del 5. *Uten dette hjelper ingen av de andre stegene.* **Bygd, ikke lagt ut.**
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
    *Før steg 3 må utstyrsplanen og handelsplanen være klare. De henger sammen: det folk vil ha på seg, er det de handler med.*
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
@@ -309,7 +328,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 - **Steder og veier:** Ikke endre rekkefølgen i `STED` eller `VEI` i `regler/kart.ts`. Verden på tjeneren er lagret etter numrene, og svingene på veiene regnes ut fra dem. Nye reisemåter (flåte, båt, tunnel) legges utenfor de to listene.
 - **Nivåene:** `nivaVed` i `regler/nivaer.ts` bruker basene i det samme landet: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Rundt en festning er nivået nær festningens eget. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` må stemme med basene, og en test passer på det.
-- **Basene:** `regler/baser.ts` har én rad per base: nivå, varer, verksted og neste base. Tavla, kartet, skyssen og `nivaVed` leser derfra. `regler/baseplan.ts` bestemmer hvor ting står, og `scene/basetegning.ts` tegner det. `baser.test.ts` går gjennom det daglige, avstandene, leirplassene og reirene for hver base. Hovedperson, historie og det store til slutt kommer når hver base bygges ferdig.
+- **Basene:** `regler/baser.ts` har én rad per base: nivå, varer, verksted og neste base. Kartet, skyssen og `nivaVed` leser derfra. Det gjør oppslagstavla også, til den er fjernet. `regler/baseplan.ts` bestemmer hvor ting står, og `scene/basetegning.ts` tegner det. `baser.test.ts` går gjennom det daglige, avstandene, leirplassene og reirene for hver base. Hovedperson, historie og det store til slutt kommer når hver base bygges ferdig.
 - **Utseendet på basene:** Hver base skal ha sin egen form og sine egne bygg som passer stedet. Ikke bruk den samme ringen eller de samme husene to steder. Tingene kan stå tett, så lenge du kan gå til alle, og folk og benker ikke står oppå hverandre. `baser.test.ts` passer på det. Skogkanten, Rotdypet, Havna og Passet har sin egen fil i `scene/baser/`. Resten bruker fortsatt den felles ringen i `scene/basetegning.ts`, og skal få sin egen fil på samme måte.
 - **Monsterleirene:** `LEIRPLASS` i `regler/kart.ts` er ett fast punkt ved en vei inn til hver base. `w.stengt[i]` betyr nå at monstrene ligger der, ikke at basen er borte. `w.hus` styrer bare hvor mange hus basen har. Gårdene i Dalen blir fortsatt tatt og reist igjen, i `lagGaarden` i `scene/steder.ts`.
 - **Å våkne:** `vaknested` i `samfunn.ts` gir den nærmeste basen du har vært på, eller tomta di hvis den er nærmere. `gjort['her:3']` sier at du selv har vært på sted 3. I `steder` står også steder en mester bare har fortalt om.
