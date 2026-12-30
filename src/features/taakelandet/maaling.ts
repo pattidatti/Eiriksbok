@@ -4,6 +4,7 @@
 // bli helt ferdig før vi tar tida, og vi ser hva bildet egentlig kostet.
 
 import type * as T from 'three';
+import { bakkeprove } from './scene/land';
 
 type Tegner = T.WebGLRenderer & {
     renderBufferDirect: (
@@ -47,10 +48,15 @@ export const maalFart = async (
         ekte = g.renderBufferDirect,
         linjer = ['Måling: millisekunder per bilde når skjermkortet må bli helt ferdig'],
         pust = () => new Promise((r) => setTimeout(r, 30));
-    let skjul: RegExp | null = null;
+    let skjul: RegExp | null = null,
+        // Disse tegnes uten å spørre skyggekartet.
+        utenSkygge: RegExp | null = null;
     g.renderBufferDirect = function (c, s, geo, m, o, gruppe) {
         if (skjul?.test(stoffnavn(o))) return;
+        const far = o.receiveShadow;
+        if (far && utenSkygge?.test(stoffnavn(o))) o.receiveShadow = false;
         ekte.call(this, c, s, geo, m, o, gruppe);
+        o.receiveShadow = far;
     };
     const maal = () => {
         let alt = 0,
@@ -91,8 +97,22 @@ export const maalFart = async (
             skjul = treff;
             rad(navn, maal()[0]);
         }
-    } finally {
         skjul = null;
+        // Så bakken for seg: hva koster skyggene på den, og hva koster stråene og jorda i fargen?
+        const proving: [navn: string, paa: () => void][] = [
+            ['bakken uten skygger', () => (utenSkygge = /bakke/)],
+            ['ingenting får skygger', () => (utenSkygge = /./)],
+            ['bakken uten strå og jord', () => ((utenSkygge = null), (bakkeprove.value = 1))],
+        ];
+        for (const [navn, paa] of proving) {
+            si(linjer.join('\n'));
+            await pust();
+            paa();
+            rad(navn, maal()[0]);
+        }
+    } finally {
+        skjul = utenSkygge = null;
+        bakkeprove.value = 0;
         g.renderBufferDirect = ekte;
         skaler(1);
     }
