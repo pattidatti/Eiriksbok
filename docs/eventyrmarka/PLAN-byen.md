@@ -2,6 +2,8 @@
 
 Status: plan, 30. desember 2026. Ikke bygd ennå. Koden ligger i `src/features/taakelandet/`.
 
+**Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Lyktestad har, og når den bygges: etter Storskogen og Kysten.
+
 **Hele ideen:** Vi bygger en ny by nesten ni ganger så stor som dagens, ved elvesvingen to minutters gange unna. Den heter Lyktestad. Du kan gå inn i husene, og under gatene ligger en egen verden. Den gamle byen blir stående som den lille landsbyen der nye elever begynner. Ingen mister noe.
 
 ![Skisse av Lyktestad på det ekte terrenget](byen-kart.png)
@@ -127,7 +129,7 @@ Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
 | Å falle i kamp             | Du våkner på vertshuset i den nærmeste byen                                                                     |
 | Reise mellom byene         | Gratis vogn                                                                                                     |
 
-**Etterpå flytter vi bare det som hører til senere i spillet.** De vanskeligste prøvene hos mestrene, store oppdrag på tavla og handel med sjeldne varer legges til Lyktestad.
+**Etterpå flytter vi bare det som gjelder hele landet:** prøvene på tvers av landene og handel med sjeldne varer. Vanlige oppdrag og resten av prøvene hører til basene ute i landet. Se `VERDENSPLAN.md`, del 6 og 7.
 
 **Risiko:** To byer kan spre elevene når få er inne. Derfor er tavla, banken og prisene felles, og vogna er gratis.
 
