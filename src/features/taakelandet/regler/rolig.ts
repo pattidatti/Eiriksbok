@@ -1,5 +1,5 @@
 // Den første dagen på fastlandet er det nok nytt fra før. Da holder verden igjen det som ikke haster: steder du
-// går forbi, nyheter fra byene, rever og fremmede på veien. Ingenting blir borte. Det venter til neste morgen.
+// går forbi, rever og fremmede på veien. Ingenting blir borte. Det venter til neste morgen.
 
 import { paaOya, type Spiller } from './spiller';
 

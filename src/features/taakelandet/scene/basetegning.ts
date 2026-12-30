@@ -175,19 +175,6 @@ export const lagBase = (i: number, hus: number, leir: boolean): Plan => {
                 motsatt(a)
             );
         },
-        tavle: (a) => {
-            const [x, z] = v.sett('tavle', a, BRUK + 2.2, a + Math.PI);
-            ut.vegger.push({ x, z, hl: 1.6, hb: 0.2, r: a, y1: bakke(x, z) + 3.1 });
-            ut.soner.push({
-                slag: 'tavle',
-                x: s.x + Math.sin(a) * BRUK,
-                z: s.z + Math.cos(a) * BRUK,
-                r: 2.6,
-            });
-            const [px, pz] = v.ved(x, z, a + Math.PI, side(a) * 2.5, 0.5);
-            ut.folk.push({ slag: 'prate', rolle: 'utroper', x: px, z: pz, r: a + Math.PI });
-            skilt('tavle', 'mast', [x, z], a, 4.7);
-        },
         marked: (a) => {
             const [sx, sz] = v.paa(a, BRUK);
             if (itaaka) {

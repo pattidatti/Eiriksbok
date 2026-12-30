@@ -1715,7 +1715,7 @@ export const ROLLER: Record<Rolle | Oyrolle, Beskrivelse> = {
                 ball(b, 0.032, LAER2, 0.075, 0.265, 0.03, 0, 0, 0, 1, 1);
             },
             venstre: (b) => {
-                // Oppslaget han skal henge opp.
+                // Arket han roper ut fra.
                 toy(
                     b,
                     6,

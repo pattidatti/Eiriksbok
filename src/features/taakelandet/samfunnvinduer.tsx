@@ -1,168 +1,17 @@
-// Vinduene som handler om verden: tavla, kartrommet, tomtekontoret, teigen og skyssen.
+// Vinduene som handler om verden: kartrommet, tomtekontoret, teigen og skyssen.
 
-import { useEffect, useState } from 'react';
 import { hviletid, kosen, mangler } from './regler/kos';
 import { useSpill } from './brukspill';
-import { Oppdragsbilde } from './drakt/oppdragsbilde';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
 import { skjotepris } from './regler/prover';
 import { nykommer } from './regler/rolig';
 import { BYGG, benkene, gaarForbi, type Hvem } from './regler/teig';
-import { TING } from './regler/ting';
-import { HANDEL, type Nyhet } from './regler/verden';
 import type { Spill } from './spill';
-import { lyd } from './lyd';
-import { Tegn } from './drakt/tegn';
 import { Ramme } from './ramme';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-const siden = (dager: number) =>
-    dager < 0.5 ? 'nå nettopp' : dager < 1.5 ? 'i går' : `for ${Math.round(dager)} dager siden`;
-const NYTT: Record<Nyhet['slag'], string> = {
-    stengt: 'fare',
-    nytt: 'god',
-    apnet: 'god',
-    bygd: 'bygd',
-    pris: 'pris',
-    taake: 'taake',
-    ran: 'fare',
-};
-export const Oppslagstavle = ({ s, ikon }: Felles) => {
-    useSpill(s);
-    const [fane, settFane] = useState<'oppdrag' | 'nytt' | 'priser'>('oppdrag'),
-        [valg, velg] = useState<string | number | null>(null);
-    const S = s.samfunn,
-        w = S.w,
-        mine = S.mine,
-        alle = S.oppdrag(),
-        // Dine egne først, også de som ikke henger der lenger.
-        liste = [
-            ...mine.map((q) => q.o),
-            ...alle.filter((o) => !mine.some((q) => q.o.id === o.id)),
-        ],
-        // Først det du kan gjøre noe med. Prisene står rett under, og det gamle trenger ingen.
-        viktig = (n: Nyhet) => +(NYTT[n.slag] === 'fare' || n.slag === 'taake'),
-        nytt = w.nyheter
-            .filter((n) => n.slag !== 'pris' && w.dag - n.t < 12)
-            .sort((a, b) => viktig(b) - viktig(a) || b.t - a.t)
-            .slice(0, 3);
-    useEffect(() => S.lesTavla(), [S]);
-    const o = liste.find((q) => q.id === valg) ?? liste[0];
-    /** Det du har valgt: hva saken gjelder, hva du får, og knappen. */
-    const nede = () => {
-        if (!o) return null;
-        const a = mine.find((q) => q.o.id === o.id),
-            mitt = !!a,
-            fulgt = mitt && a === S.fulgt,
-            har = o.ting ? S.harTilOppdrag(o.ting) : 0;
-        return (
-            <div className="taake-valget">
-                <p>{o.om}</p>
-                <div className="bunn">
-                    <em>
-                        {o.lonn} kobber
-                        {o.ting && ` · du har ${Math.min(har, o.n)} av ${o.n}`}
-                        {mitt && o.slag === 'jakt' && ` · ${S.framdrift(a)} av ${o.n}`}
-                        {fulgt && mine.length > 1 && ' · pila viser hit'}
-                    </em>
-                    {o.slag === 'lever' && har >= o.n ? (
-                        <button type="button" className="hoved" onClick={() => S.lever(o)}>
-                            Lever
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            className={mitt ? '' : 'hoved'}
-                            onClick={() => (mitt && fulgt ? S.slippOppdrag(o) : S.taOppdrag(o))}
-                        >
-                            {fulgt ? 'Si fra deg' : mitt ? 'Vis vei' : 'Ta det'}
-                        </button>
-                    )}
-                </div>
-            </div>
-        );
-    };
-    return (
-        <Ramme
-            s={s}
-            tittel="Oppslagstavla"
-            hvem="utroper"
-            under="Alt som står her, har skjedd eller må gjøres."
-            bred
-            fot={fane === 'oppdrag' && nede()}
-            faner={(
-                [
-                    ['oppdrag', 'Oppdrag'],
-                    ['nytt', 'Nytt'],
-                    ['priser', 'Priser'],
-                ] as const
-            ).map(([id, navn]) => (
-                <button
-                    key={id}
-                    type="button"
-                    className={fane === id ? 'paa' : ''}
-                    onClick={() => {
-                        settFane(id);
-                        lyd('klikk');
-                    }}
-                >
-                    {navn}
-                </button>
-            ))}
-        >
-            {fane === 'oppdrag' && (
-                <ul className="taake-liste">
-                    {liste.map((q) => (
-                        <li key={q.id}>
-                            <button
-                                type="button"
-                                className={`naken taake-rad ${q === o ? 'valgt' : ''} ${mine.some((m) => m.o.id === q.id) ? 'mitt' : ''}`}
-                                aria-pressed={q === o}
-                                onClick={() => {
-                                    velg(q.id);
-                                    lyd('klikk');
-                                }}
-                            >
-                                <Oppdragsbilde o={q} ikon={ikon} />
-                                <span>{q.tekst}</span>
-                                {mine.some((m) => m.o.id === q.id) && <Tegn n="naal" />}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {fane === 'nytt' && (
-                <ul className="taake-nytt">
-                    {nytt.map((n) => (
-                        <li key={`${n.t}${n.tekst}`} className={NYTT[n.slag]}>
-                            <span>{n.tekst}</span>
-                            <small>{siden(w.dag - n.t)}</small>
-                        </li>
-                    ))}
-                    {!nytt.length && <li>Alt er rolig i landet.</li>}
-                </ul>
-            )}
-            {fane === 'priser' && (
-                <ul className="taake-priser">
-                    {HANDEL.map((t) => {
-                        const e = s.prisendring(t);
-                        return (
-                            <li key={t} data-ting={t}>
-                                <img src={ikon[t]} alt={TING[t].navn} />
-                                <b>{s.pris(t)}</b>
-                                <i className={e > 0.15 ? 'opp' : e < -0.15 ? 'ned' : ''}>
-                                    {e > 0.15 ? '▲' : e < -0.15 ? '▼' : '–'}
-                                </i>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
-        </Ramme>
-    );
-};
 export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
     useSpill(s);
     const S = s.samfunn;

@@ -8,8 +8,7 @@ import { synligOppskrift } from './oppdragsting';
 import { REIR, reirI } from './reir';
 import { EGNE_KORT, VEVVAKT } from './scener';
 import * as S from './skogfolk';
-import { OPPSKRIFTER, TING, type Tingen } from './ting';
-import { startVerden, oppdragene } from './verden';
+import { OPPSKRIFTER, TING } from './ting';
 
 const L = (a: S.P, b: S.P) => Math.hypot(a.x - b.x, a.z - b.z),
     M = S.ved(0, 0),
@@ -120,25 +119,6 @@ describe('oppdragene på Skogkanten', () => {
         const l = alt(S.SIER);
         expect(l.length).toBeGreaterThan(70);
         for (const t of l) expect(t.split(' ').length, t).toBeLessThanOrEqual(10);
-    });
-});
-
-describe('småjobbene uten tavle', () => {
-    it('får hver sin person, og ingen skal slå åtte monstre', () => {
-        for (let fro = 1; fro < 30; fro++) {
-            const w = startVerden(fro, 34);
-            for (const niva of [13, 16, 18, 25]) {
-                const alle = oppdragene(w, niva, 3),
-                    l = S.jobbene(alle);
-                expect(l.some((q) => q.o.slag === 'jakt')).toBe(false);
-                expect(new Set(l.map((q) => q.hvem)).size).toBe(l.length);
-                expect(l).toHaveLength(alle.filter((o) => o.slag !== 'jakt').length);
-                for (const { o } of l)
-                    expect(S.jobbtekst(o, o.ting ? TING[o.ting as Tingen].navn : '')).not.toContain(
-                        'undefined'
-                    );
-            }
-        }
     });
 });
 

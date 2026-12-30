@@ -50,8 +50,6 @@ const stortSide = (q: Naa) => {
 const fulgt = (s: Spill, sider: Side[], naa: Naa[]) => {
     const m = s.samfunn.merke;
     if (m) return m.id?.startsWith('logg:') ? m.id.slice(5) : null;
-    const t = s.samfunn.fulgt;
-    if (t) return `jobb:${t.o.id}`;
     const q = naa[0];
     if (!q) return null;
     const stort = stortSide(q);
@@ -117,9 +115,6 @@ const visVei = (s: Spill, p: Side) => {
             s.skogen.folg(v.hvem);
             flagg(skogstedet(s, v.hvem));
             break;
-        case 'jobb':
-            s.samfunn.taOppdrag(v.tatt.o);
-            return;
         case 'gard':
             flagg(GARDER.find((q) => q.id === v.id));
             break;
@@ -230,7 +225,7 @@ const Sida = ({
 export const Loggvindu = ({ s, ikon }: Felles) => {
     const [valg, settValg] = useState(sist),
         naa = gjoremaal(s),
-        sider = loggen(s.sp, (t) => s.samfunn.framdrift(t)),
+        sider = loggen(s.sp),
         hit = fulgt(s, sider, naa),
         liste = sider.filter((p) => p.status === valg.fane),
         valgt = liste.find((p) => p.id === valg.valgt),

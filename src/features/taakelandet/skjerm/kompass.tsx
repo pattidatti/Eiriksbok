@@ -20,19 +20,13 @@ type Merke = {
 };
 const langtFraByen = (s: Spill) => Math.hypot(s.jeg.x, s.jeg.z) > BYRADIUS + 60;
 /** Før du har vært i byen, vet du ikke hva torget er. Da viser kompasset bare det du leter etter. */
-const kjennerByen = ({ sp: { gjort: g } }: Spill) => !!(g.varby || g.mottatt || g.tavlelest);
+const kjennerByen = ({ sp: { gjort: g } }: Spill) => !!(g.varby || g.mottatt);
 /** Det kompasset viser. `fast` betyr at merket blir stående i kanten når du ser en annen vei. */
 const MERKER: Merke[] = [
     {
         n: 'torg',
         navn: 'Torget',
         hvor: (s) => (kjennerByen(s) && langtFraByen(s) ? { x: 0, z: 0 } : null),
-    },
-    {
-        n: 'tavle',
-        navn: 'Tavla',
-        hvor: (s) =>
-            kjennerByen(s) && !langtFraByen(s) ? s.by.soner.find((q) => q.slag === 'tavle') : null,
     },
     { n: 'hus', navn: 'Huset ditt', hvor: (s) => (s.sp.teig ? skiltet(s.sp.teig) : null) },
     {
@@ -74,7 +68,7 @@ export const Kompass = ({ s }: { s: Spill }) => {
             } else if (!nytt) return;
             // Ser du samme vei en stund, trekker kompasset seg tilbake.
             if (Math.abs(x - dreid.x) > 1.5) dreid = { x, naar: s.naa };
-            boks.current!.classList.toggle('rolig', s.naa - dreid.naar > 4 && !punkt[4]);
+            boks.current!.classList.toggle('rolig', s.naa - dreid.naar > 4 && !punkt[3]);
             const ut = bredde / 2 - 14;
             let naermest = -1,
                 naer = 26;
@@ -83,7 +77,7 @@ export const Kompass = ({ s }: { s: Spill }) => {
                     dz = p ? p.z - s.jeg.z : 0,
                     d = Math.hypot(dx, dz);
                 // Et sted du har valgt i byen, vises til du nesten er framme.
-                if (!p || d < (i === 3 && s.samfunn.merke?.navn ? 5 : 14)) return null;
+                if (!p || d < (i === 2 && s.samfunn.merke?.navn ? 5 : 14)) return null;
                 const a =
                     ((((((Math.PI - Math.atan2(dx, dz) - v) * 180) / Math.PI) % 360) + 540) % 360) -
                     180;

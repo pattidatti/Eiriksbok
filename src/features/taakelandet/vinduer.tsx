@@ -14,15 +14,8 @@ import { Ramme } from './ramme';
 import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
+import { Kartvindu, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
 import { Loggvindu } from './logg';
-import {
-    Kartvindu,
-    Nabovindu,
-    Oppslagstavle,
-    Skyss,
-    Teigvindu,
-    Tomtekontor,
-} from './samfunnvinduer';
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
 import { Speil } from './speil';
@@ -297,8 +290,6 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Vertshus {...f} />;
         case 'meny':
             return <Pause s={s} />;
-        case 'tavle':
-            return <Oppslagstavle {...f} />;
         case 'kart':
             return <Kartvindu {...f} />;
         case 'kartrom':
