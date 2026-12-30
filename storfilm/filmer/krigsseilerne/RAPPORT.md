@@ -66,7 +66,7 @@ Talegjenkjenning på miksen, én replikk om gangen, fant 526 av 532 ord.
 
 ## Porter og kontroll
 
-PORTER: venter på siste kjøring.
+Alle er grønne på den ferdige videoen: 532 ord, 265 sekunder, 81 % tale, 5 pauser på minst tre sekunder, 0 harde klipp, bevegelse 3,6 mens stemmen snakker (minst 1,5), noe tydelig skjer i alle replikkene, ingen svarte eller hvite bilder, og ingen stille bilder. Kameraet flytter seg ni ganger, og verken nøler eller haster. `sammenlign.py` på 132 bilder ga største avvik 6,7 (grensen er 18).
 
 Jeg har sett hele den ferdige videoen med ett bilde i sekundet, og seks bilder på nært hold. Da lå navnet «Storbritannia» over Island på kartet i skipsvinduet. Portene så det ikke. Det er rettet, og de tre bitene det gjaldt, er rendret på nytt.
 
@@ -76,7 +76,7 @@ Jeg har sett hele den ferdige videoen med ett bilde i sekundet, og seks bilder p
 |---|---|
 | Fra start til første rendring | 06.31 til 06.55 UTC |
 | Første kjøring hos GitHub | 18 minutter |
-| Andre kjøring (tre biter) | KJORING2 |
+| Andre kjøring (tre biter) | 9 minutter |
 | Et bilde i 1080p i skyøkta | 0,8 sekunder |
 | Et bilde i 1080p hos GitHub | 1,3 til 1,9 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
 
