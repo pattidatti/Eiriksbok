@@ -387,7 +387,8 @@ export class Spill {
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;
         g.toneMappingExposure = 1.02;
-        this.maksSkala = [1, 1.6, 1.6, 2, 2][niva_];
+        // På en telefon er hver piksel på siden to-tre på skjermen. Enkel får også bli skarpere der, når det går lett.
+        this.maksSkala = [1.5, 1.6, 1.6, 2, 2][niva_];
         const { skarphet: fast } = this.finvalg;
         this.fart = this.nyFartsvakt();
         this.kort = new Kortmaaler(g);
@@ -395,7 +396,13 @@ export class Spill {
         this.skala = fast
             ? fast * skarp
             : klem(
-                  hentSkala(bildevalg) ?? forsteSkala(bildevalg, innerWidth * innerHeight, skarp),
+                  hentSkala(bildevalg) ??
+                      // Enkel begynner aldri skarpere enn siden. Fartsvakta slipper til flere piksler etter hvert.
+                      forsteSkala(
+                          bildevalg,
+                          innerWidth * innerHeight,
+                          niva_ ? skarp : Math.min(skarp, 1)
+                      ),
                   0.55,
                   skarp
               );
