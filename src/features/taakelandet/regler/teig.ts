@@ -3,6 +3,7 @@
 import { BASELAND, LYKTESTAD } from './baser';
 import { funnIVeien } from './funn';
 import { gardVed } from './gardene';
+import { gruveVed } from './gruver';
 import { AAPNINGER } from './huler';
 import { BYRADIUS, DALGROTTA, RAVNEBORG, STED, VEI, elvVed, hoyde, linjene } from './kart';
 import { klem } from './tall';
@@ -124,7 +125,11 @@ export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
 export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
-    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASELAND) || gardVed(x, z, 56))
+    if (
+        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASELAND) ||
+        gardVed(x, z, 56) ||
+        gruveVed(x, z, 48)
+    )
         return 'Stedet her er for alle.';
     if (Math.hypot(LYKTESTAD.x - x, LYKTESTAD.z - z) < LYKTESTAD.r)
         return 'Her skal det bygges en ny by.';

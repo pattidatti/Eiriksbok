@@ -1,0 +1,46 @@
+{
+  "tittel": "Tsjernobyl: skyen som nådde norske fjell",
+  "kilde": "/historie/den-kalde-krigen/tsjernobyl",
+  "tone": "rolig",
+  "scener": [
+    { "id": "alarmen", "kapittel": "Alarmen i Sverige", "replikker": [
+      { "si": "Sverige, en mandag i april 1986. Folk kommer på jobb på et kjernekraftverk. Så går strålingsalarmen.", "uttale": "Sverige, en mandag i april nitten åttiseks. Folk kommer på jobb på et kjernekraftverk. Så går strålingsalarmen." },
+      { "si": "Under skoene deres sitter det radioaktivt støv. De har fått det med seg utenfra. Men hvor kommer det fra?" },
+      { "si": "Kraftverket leter hos seg selv, men finner ingen lekkasje. Så følger en forsker vinden bakover på kartet, og havner i Sovjetunionen." },
+      { "si": "Først sier Sovjetunionen nei. Men om kvelden kommer en kort melding: Det har vært en ulykke i Tsjernobyl. Den skjedde for over to døgn siden." }
+    ] },
+    { "id": "natta", "kapittel": "Natta i Tsjernobyl", "replikker": [
+      { "si": "Tsjernobyl ligger i Ukraina, omtrent hundre kilometer nord for hovedstaden Kyiv. I 1986 var både Ukraina og Russland deler av Sovjetunionen.", "uttale": "Tsjernobyl ligger i Ukraina, omtrent hundre kilometer nord for hovedstaden Kyiv. I nitten åttiseks var både Ukraina og Russland deler av Sovjetunionen." },
+      { "si": "I et kjernekraftverk spalter de atomer. Det gir så mye varme at vann blir til damp, og dampen lager strøm. Hele tida må kjernen kjøles." },
+      { "si": "Natt til 26. april kjører de en test. Kan kraftverket kjøle seg selv i ett minutt hvis strømmen går?", "uttale": "Natt til tjuesjette april kjører de en test. Kan kraftverket kjøle seg selv i ett minutt hvis strømmen går?" },
+      { "si": "De slår av sikkerhetssystemer og trekker opp styrestavene, som er bremsene i reaktoren. Så stiger kraften altfor fort." },
+      { "si": "De prøver å stanse alt, og stavene går ned igjen. Men denne typen reaktor har en farlig feil: Først øker kraften enda mer." },
+      { "si": "Klokka 01.23 sprenges reaktoren.", "uttale": "Klokka ett tjuetre om natta sprenges reaktoren." },
+      { "si": "Støvet som stiger opp, sender ut stråling som kan skade cellene i kroppen. Ingen kan se strålingen. Ingen kan lukte den." }
+    ] },
+    { "id": "stillheten", "kapittel": "Byen som ble tom", "replikker": [
+      { "si": "Brannfolk og arbeidere går inn uten å vite hvor farlig det er. Tjueåtte av dem dør i løpet av få måneder." },
+      { "si": "Dagen etter må alle i nabobyen Pripjat ut. Ta med lite, får de høre, dere skal snart hjem igjen." },
+      { "si": "De fikk aldri flytte hjem. Byen står tom ennå." },
+      { "si": "Hvorfor varslet ingen nabolandene? I Sovjetunionen ble dårlige nyheter ofte stoppet på vei opp til sjefene. Men skyen lot seg ikke stoppe." }
+    ] },
+    { "id": "regnet", "kapittel": "Regnet over Norge", "replikker": [
+      { "si": "Vinden tar den med over Sverige og Norge. Og noen steder begynner det å regne." },
+      { "si": "Der det er tørt, driver støvet videre. Der det regner, vaskes det ned på bakken. Derfor får Valdres, Jotunheimen og Trøndelag mye, mens andre slipper unna." },
+      { "si": "Alt den første kvelden sier en norsk ekspert på TV at dette ikke er farlig. Da er det bare målt ved Oslo. Oppe på fjellet står reinen og spiser." }
+    ] },
+    { "id": "reinen", "kapittel": "Reinen og grensen", "replikker": [
+      { "si": "Rein spiser lav, en liten vekst uten røtter. Lav tar næring rett fra lufta, og får støvet med på kjøpet." },
+      { "si": "Stråling i mat måles i becquerel. Staten setter grensen for kjøtt til 600 i kiloen. I reinkalver finner de opptil 40 000.", "uttale": "Stråling i mat måles i bekkerell. Staten setter grensen for kjøtt til seks hundre i kiloen. I reinkalver finner de opptil førti tusen." },
+      { "si": "Hardest rammet blir sørsamene. For dem er reinen både arbeid og kultur. Nå må mye av kjøttet kastes, og hele reindriften kan forsvinne." },
+      { "si": "Så ber reineierne om hjelp, og staten flytter grensen. Plutselig er 6000 greit.", "uttale": "Så ber reineierne om hjelp, og staten flytter grensen. Plutselig er seks tusen greit." },
+      { "si": "Det fantes en grunn: Folk flest spiser lite reinkjøtt, så risikoen er liten. Men mange lurer på hvem de kan stole på." }
+    ] },
+    { "id": "etterpaa", "kapittel": "Nesten førti år", "replikker": [
+      { "si": "I flere tiår må bønder og reineiere gi mange dyr rent fôr før slakting, så kroppen kvitter seg med stoffet." },
+      { "si": "Først i 2025 forsvinner de siste reglene.", "uttale": "Først i tjuetjuefem forsvinner de siste reglene." },
+      { "si": "I dag måler stasjoner over hele Norge lufta døgnet rundt. Og mange land har lovet å varsle hverandre når noe går galt." },
+      { "si": "For skyen stoppet aldri ved grensa. Det var det nyheten som gjorde." }
+    ] }
+  ]
+}

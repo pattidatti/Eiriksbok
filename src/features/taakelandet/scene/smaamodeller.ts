@@ -515,11 +515,6 @@ export const krukkeformen = enkelt((b) => {
         b.kule(0.035, '#fff1d6', x, 0.28, z, 0, 0, 0, 1, 0);
     }
 });
-export const myntformen = enkelt((b) => {
-    b.legg(new T.CylinderGeometry(0.27, 0.27, 0.07, 18).rotateX(Math.PI / 2), '#f2a93a');
-    b.legg(new T.TorusGeometry(0.25, 0.045, 6, 18), '#ffd257');
-    b.boks(0.13, 0.13, 0.1, '#ffe9a0', 0, 0, 0, 0, 0, 0.785);
-}, 0);
 export const slettSmaamaler = () => {
     for (const m of ferdige.values()) m.geo?.dispose();
     ferdige.clear();

@@ -1,56 +1,4 @@
-/* Samlingen: figuren på den ene sida, hylla med alle tingene på den andre. */
-.taake-samling {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(0, 1fr);
-    gap: 0 3.6em;
-    flex: 1 1 auto;
-    min-height: 0;
-}
-/* Bare hylla ruller, så du ser figuren hele tida. */
-.taake-innhold:has(> .taake-samling) {
-    overflow: hidden;
-    padding-bottom: 0;
-}
-.taake-samling .taake-meg {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 0;
-    padding-bottom: 1.4em;
-}
-.taake-samling .taake-meg figure {
-    height: 100%;
-    max-height: 36em;
-}
-.taake-samling .omtale {
-    display: grid;
-    justify-items: start;
-    align-content: center;
-    gap: 0.35em;
-}
-.taake-samling .omtale h3 {
-    margin: 0;
-    font-size: 1.7em;
-}
-.taake-samling .omtale em {
-    padding: 0.05em 0.6em 0.1em;
-    border-radius: 0.5em 0.65em 0.45em 0.7em;
-    background: var(--farge);
-    font-size: 0.95em;
-    font-style: normal;
-    font-weight: 900;
-}
-.taake-samling .omtale p {
-    font-size: 1.12em;
-    text-wrap: pretty;
-}
-.taake-samling .omtale small {
-    color: var(--blekklys);
-    font-size: 1em;
-}
-.taake-samling .omtale button {
-    margin-top: 0.8em;
-}
+/* Hylla med ruter, i stallen. */
 .taake-hylle {
     min-height: 0;
     padding: 0 0.5em 1.6em 0.2em;
@@ -79,15 +27,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(max(4.6em, 58px), 1fr));
     gap: 0.4em;
-}
-.taake-samling .grad1 {
-    --farge: #cf9f48;
-}
-.taake-samling .grad2 {
-    --farge: #6f9db0;
-}
-.taake-samling .grad3 {
-    --farge: #a27ab8;
 }
 .taake .taake-hylle button.taake-rute {
     display: block;
@@ -152,37 +91,51 @@
         transform: scale(1.05);
     }
 }
-/* På smale skjermer står figuren øverst, med hylla under. */
-@container vindu (max-width: 760px) {
-    .taake-samling {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto minmax(0, 1fr);
-    }
-    .taake-samling .taake-meg {
-        grid-template-columns: 0.8fr 1fr;
-        /* Like høyt for alle tingene, så hylla ligger i ro når du trykker. */
-        height: 17em;
-        padding-bottom: 0.4em;
-    }
-    .taake-samling .taake-meg figure {
-        height: 15em;
-        margin: 0 0 0 -0.6em;
-    }
-    .taake-samling .omtale h3 {
-        font-size: 1.5em;
-    }
+/* Pynten på en plass i utstyrsvinduet. */
+.taake-pynt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3em 0.8em;
 }
-@media (max-height: 480px) {
-    .taake-samling .taake-meg {
-        height: auto;
-    }
-    .taake-samling {
-        gap: 0 1.4em;
-    }
-    .taake-samling .taake-meg {
-        padding-bottom: 0.4em;
-    }
-    .taake-samling .omtale button {
-        margin-top: 0.2em;
-    }
+.taake-pynt p {
+    margin: 0;
+}
+.taake-pynt p b {
+    margin-left: 0.5em;
+}
+.taake-pynt > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em;
+}
+.taake .taake-pynt button.taake-rute {
+    display: block;
+    width: max(3.2em, 44px);
+    height: max(3.2em, 44px);
+}
+.taake .taake-pynt.taake-pynt button.taake-rute.bruker {
+    border-image-source: var(--rammerod);
+}
+.taake-pynt canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+.taake-pynt canvas.klar {
+    opacity: 1;
+}
+.taake-pynt .tegn {
+    position: absolute;
+    right: -0.1em;
+    bottom: -0.1em;
+    width: 1.1em;
+    height: 1.1em;
+    padding: 0.2em;
+    border-radius: 50%;
+    background: var(--rod);
+    color: #fdebcb;
 }

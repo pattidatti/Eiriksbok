@@ -195,7 +195,7 @@ const lyktetog: Scene['lag'] = (r) => {
             const x = ex - Math.sin(v) * 3.2,
                 z = ez - Math.cos(v) * 3.2;
             r.gi(x, z, { kobber: 36, ting: [['iskrystall', 1]] });
-            if (gjor(s.sp, 'lyktetog') % 3 === 1) s.faLysfro(x, bakke(x, z) + 1.5, z);
+            gjor(s.sp, 'lyktetog');
         },
         bruk: () =>
             inne && !tatt && r.naer(ex, ez) < 5
@@ -310,7 +310,7 @@ const BLEKK = '#bfe4ee',
                 r.si(f, 'Takk. Nå kan jeg sove.', 2.8);
                 r.lyd('klang', gx, gz, 1, 80);
                 r.gi(gx, gz, { kobber: 25 });
-                if (gjor(s.sp, 'gjenganger') % 3 === 1) s.faLysfro(gx, bakke(gx, gz) + 1.6, gz);
+                gjor(s.sp, 'gjenganger');
             },
             bruk: () =>
                 !fred && r.naer(gx, gz) < 3

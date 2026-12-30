@@ -70,8 +70,6 @@ export type Funn = {
     land: Land;
     /** Frøet til alt som er litt ulikt fra sted til sted. */
     fro: number;
-    /** Har stedet et lysfrø på gjemmestedet sitt? */
-    lysfro: boolean;
 };
 
 type Krav = {
@@ -82,7 +80,7 @@ type Krav = {
     hvor?: 'topp' | 'strand';
     /** Så langt unna er det tegnet, i meter. */
     synlig: number;
-    /** En gåte: kista eller frøet kommer først når den er løst. */
+    /** En gåte: belønningen kommer først når den er løst. */
     gate?: boolean;
 };
 // prettier-ignore
@@ -103,7 +101,7 @@ export const FUNNSLAG: Record<Funnslag, Krav> = {
     vogn:         { rad: 4, ujevn: 1.6, synlig: 300, navn: ['Den forlatte vogna', 'Kjøpmannens uhell', 'Vogna uten hest', 'Det knekte hjulet'] },
     leir:         { rad: 6, ujevn: 1.8, synlig: 420, navn: ['Jegerleiren', 'Leiren under stjernene', 'Fangstleiren', 'Vandrerleiren', 'Røyksignalet'] },
     sopper:       { rad: 8, ujevn: 2.6, synlig: 420, navn: ['Kjempesoppene', 'Hoppesoppene', 'Soppringen', 'Tåkehattene', 'Paddehattene'] },
-    varde:        { rad: 4, ujevn: 5, synlig: 420, hvor: 'topp', gate: true, navn: ['Høyvarden', 'Stormvarden', 'Ørnevarden', 'Himmelvarden', 'Gråvarden', 'Vindvarden', 'Fjellmannens varde'] },
+    varde:        { rad: 4, ujevn: 5, synlig: 420, hvor: 'topp', navn: ['Høyvarden', 'Stormvarden', 'Ørnevarden', 'Himmelvarden', 'Gråvarden', 'Vindvarden', 'Fjellmannens varde'] },
     hengebru:     { rad: 13, ujevn: 5, synlig: 480, navn: ['Dirrebrua', 'Taubrua', 'Vaklebrua', 'Skrekkbrua', 'Vindbrua'] },
     krystall:     { rad: 6, ujevn: 3, synlig: 420, navn: ['Krystallhagen', 'Lyssteinene', 'Isrosen', 'Glitterhola', 'Stjernekrystallene'] },
     iskjempe:     { rad: 7, ujevn: 4, synlig: 560, navn: ['Den frosne kjempen', 'Istrollet', 'Den sovende', 'Kjempen som ventet'] },
@@ -175,26 +173,24 @@ type Fast = {
     z: number;
     r: number;
     navn: string;
-    lysfro: boolean;
     /** Det som ligger i kista, når det ikke er tilfeldig. */
     ting?: [Tingen, number][];
 };
 const FASTE: Fast[] = [
-    { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla', lysfro: true },
-    { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet', lysfro: true },
-    { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen', lysfro: true },
-    { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet', lysfro: true },
-    { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya', lysfro: true },
-    { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen', lysfro: true },
-    { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret', lysfro: true },
-    { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet', lysfro: true },
+    { slag: 'molle', x: -80, z: 110, r: 0.8, navn: 'Gammelmølla' },
+    { slag: 'taarn', x: 168, z: 150, r: -0.9, navn: 'Ravnetårnet' },
+    { slag: 'blomsterring', x: -34, z: 128, r: 0, navn: 'Alveringen' },
+    { slag: 'hultre', x: -168, z: 262, r: 1.7, navn: 'Bestefartreet' },
+    { slag: 'himmeloy', x: -310, z: 115, r: 1.2, navn: 'Himmeløya' },
+    { slag: 'foss', x: -224, z: 266, r: 2.5, navn: 'Slørfossen' },
+    { slag: 'rothule', x: -70, z: 254, r: -1.2, navn: 'Mosekammeret' },
+    { slag: 'hvelv', x: 56, z: 226, r: -0.3, navn: 'Det glemte hvelvet' },
     // Øya der alle begynner har to gamle bygg. Ingen peker på kistene i dem.
     {
         slag: 'fyr',
         ...paa(FYRET.u, FYRET.v),
         r: 1.6,
         navn: 'Gamlefyret',
-        lysfro: false,
         ting: [
             ['skinn', 2],
             ['barre', 1],
@@ -205,7 +201,6 @@ const FASTE: Fast[] = [
         ...paa(TAARNET.u, TAARNET.v),
         r: -1.2,
         navn: 'Tussetårnet',
-        lysfro: false,
         ting: [
             ['skinn', 1],
             ['stein', 4],
@@ -225,7 +220,6 @@ const lagFast = (n: number): Funn => {
         y: grunnen(q.x, q.z, rad),
         land: 'dal',
         fro: 1000 + n * 77,
-        lysfro: q.lysfro,
     };
 };
 /** Modellen står på snittet av bakken rundt, så den verken svever eller drukner. */
@@ -291,7 +285,6 @@ const lagFunn = (i: number, j: number): Funn | null => {
             r: r() * 6.283,
             land: her,
             fro: Math.floor(r() * 1e6),
-            lysfro: slag === 'blomsterring' || r() < (land === 'dal' ? 0.42 : 0.16),
         };
     }
     return null;
@@ -342,7 +335,7 @@ export const alleFunn = () => {
 };
 
 /* ---------- det som ligger i kistene ---------- */
-/** Den store tingen fra hvert sted ligger i samlingen, se skatter.ts. Dette er det som kommer i tillegg. */
+/** Det som ligger i kista. */
 type Bytte = {
     kobber: [number, number];
     /** To ulike av disse. Alt her kan brukes med en gang, så ingen kiste er et nedtur. */

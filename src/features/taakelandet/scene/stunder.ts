@@ -19,8 +19,6 @@ const BLAA = new T.Color('#a9dcff'),
     HVIT = new T.Color('#ffffff'),
     GULL = new T.Color('#ffe09a'),
     F = new T.Color();
-/** Så mange ganger gir skatten et lysfrø. Etterpå gir den mynter. */
-const MED_FRO = 3;
 /** Stjerneskuddet bruker så lang tid på veien ned. */
 const FALL = 1.7;
 
@@ -121,8 +119,7 @@ export class Stunder {
         });
     }
     private ta(q: Skatt) {
-        const s = this.s,
-            n = teller(s.sp, q.hva);
+        const s = this.s;
         gjor(s.sp, q.hva);
         lyd('seier', 0.45);
         s.effekter.sprut(q.x, q.y + 0.3, q.z, 30, ['#a9dcff', '#ffffff', '#ffe09a'], {
@@ -132,8 +129,7 @@ export class Stunder {
             liv: 1.2,
             glo: true,
         });
-        if (n < MED_FRO) s.faLysfro(q.x, q.y + 0.8, q.z);
-        else s.faPenger(20, q.x, q.y + 0.8, q.z);
+        s.faPenger(20, q.x, q.y + 0.8, q.z);
         if (q.hva === 'stjerne') s.slippTing('stjernemalm', 2, q.x, q.y + 0.5, q.z);
         s.tavle.endret();
     }
