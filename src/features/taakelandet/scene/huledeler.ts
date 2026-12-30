@@ -539,18 +539,6 @@ export const bjelker = () => {
     );
     return b.geo(0.1);
 };
-/** En pil risset i steingulvet og fylt med noe som lyser svakt. Peker mot +z. */
-export const pil = () => {
-    fro(79);
-    const b = ny(),
-        F = '*#ffcf7a';
-    for (const s of [-1, 1])
-        b.boks(0.15, 0.03, 0.95, F, s * 0.29, 0, 0.12, 0, s * -0.72)
-            // Risset er ujevnt, for det er gjort med en stein.
-            .boks(0.09, 0.03, 0.3, F, s * 0.66, 0, -0.27, 0, s * -0.55);
-    b.boks(0.13, 0.03, 1.15, F, 0.02, 0, -0.32, 0, 0.05);
-    return b.geo(0);
-};
 /** Tronen til Haugkallen, med ruvende steiner og gullet hans. Ser mot +z. */
 export const trone = () => {
     fro(73);

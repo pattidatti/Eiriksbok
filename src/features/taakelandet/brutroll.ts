@@ -223,9 +223,9 @@ export class Brutroll {
         s.tall.vis(tekst, p.x, opp, p.z, 'tale rop', stor, 1.3 + tekst.length * 0.05);
     }
     private viser = false;
-    private vis(fra: T.Vector3, mot: T.Vector3) {
+    private vis(fra: T.Vector3, mot: T.Vector3, side?: number) {
         if (ROLIG.matches) return;
-        this.s.kamera.fram = { fra, mot };
+        this.s.kamera.fram = { fra, mot, side };
         this.viser = true;
     }
     private slippKamera() {
@@ -379,7 +379,7 @@ export class Brutroll {
         this.om(stor ? 6.4 : 0.6, () => s.tavle.nyttSted(...BOLGETEKST[n - 1]));
         if (stor) {
             s.trygg = Math.max(s.trygg, 6.4);
-            this.vis(new T.Vector3(-3, 3.2, 4.6), new T.Vector3(-HALV + 4, 2.6, 0));
+            this.vis(new T.Vector3(-3, 3.2, 4.6), new T.Vector3(-HALV + 4, 2.6, 0), 0.6);
             this.om(6.2, () => this.slippKamera());
         }
     }
@@ -640,6 +640,8 @@ export class Brutroll {
             new T.Vector3(bland(elvx(side * 21), j.x, 0.25), 3.4, side * 21),
             new T.Vector3(j.x * 0.55, -2.4, side * 5)
         );
+        // Et klipp. Turen er kort, og kameraet rekker ikke fram.
+        if (this.viser) s.kamera.klipp();
     }
     /** Ned i elva, og opp igjen i gapet på gjedda. */
     private falling(dt: number) {
@@ -650,6 +652,8 @@ export class Brutroll {
         s.kropp.stopp();
         j.fart = 0;
         s.trygg = Math.max(s.trygg, 0.8);
+        // Du skal være i bildet hele veien ned og opp igjen.
+        if (this.viser) s.kamera.fram?.mot.set(j.x, j.y + 0.6, j.z);
         const { q, til } = f;
         if (f.opp < 0) {
             const vaat = seil(q, dt);

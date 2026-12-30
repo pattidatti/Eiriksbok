@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { bakke } from '../regler/kart';
 import { Hoyder } from '../regler/flater';
@@ -110,5 +111,18 @@ describe('kameraet ute', () => {
         gaa(4);
         expect(Math.hypot(k.c.position.x - p.x, k.c.position.z - p.z)).toBeGreaterThan(foer + 2);
         expect(k.c.position.y).toBeGreaterThan(hoyt + 1);
+    });
+    it('slipper det som vises fram ute, når du går inn i ei hule', () => {
+        const { k, p, st, o, gaa } = rigg();
+        k.fram = { fra: new Vector3(p.x + 90, p.y + 9, p.z), mot: new Vector3(p.x, p.y, p.z) };
+        gaa(2);
+        expect(Math.hypot(k.c.position.x - p.x, k.c.position.z - p.z)).toBeGreaterThan(40);
+        // Hula ligger et helt annet sted. Ble kameraet igjen ute, var skjermen svart.
+        k.iHule(() => 0);
+        Object.assign(p, { x: 0, y: 0, z: 0 });
+        k.hopp();
+        k.oppdater(DT, st, p, { hoyder: new Hoyder(), skyvUt: () => {} }, () => 0, 'gaa', o);
+        expect(k.fram).toBeNull();
+        expect(k.c.position.length()).toBeLessThan(16);
     });
 });

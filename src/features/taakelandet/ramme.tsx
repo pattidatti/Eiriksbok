@@ -47,6 +47,7 @@ export const Ramme = ({
     sier,
     bred,
     faner,
+    topp,
     fot,
     utbrett,
     children,
@@ -60,6 +61,8 @@ export const Ramme = ({
     bred?: boolean;
     /** Bokmerkene øverst. */
     faner?: ReactNode;
+    /** Det som alltid står øverst på sida, som et søkefelt. Det ruller ikke. */
+    topp?: ReactNode;
     /** Tegningen nederst på sida. Den ruller ikke. */
     fot?: ReactNode;
     /** Innholdet fyller hele sida, og tittelen ligger oppå. */
@@ -128,6 +131,7 @@ export const Ramme = ({
                 ) : (
                     under && <p className="taake-sier">{under}</p>
                 )}
+                {topp}
                 <div className="taake-innhold">{children}</div>
                 {fot}
                 {person && HANDEL.includes(person.hvem) && (

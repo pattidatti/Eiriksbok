@@ -173,7 +173,7 @@ export class Baatturen {
         s.tavle.sett({ flyr: 'tur', bruk: '', vink: null });
         s.tall.dekket = 0.08;
         this.kamera(0);
-        s.kamera.fram = { fra: V.clone(), mot: M.clone() };
+        s.kamera.fram = { fra: V.clone(), mot: M.clone(), side: 0.8 };
         s.kamera.klipp();
         villyd(s, 'rop', fra.x, fra.z, 0.8);
     }
@@ -553,11 +553,9 @@ export class Baatturen {
                 myk(a[k] as number, b[k] as number, c[k] as number, d[k] as number, t),
             S = Math.sin(this.kr),
             C = Math.cos(this.kr),
-            // En smal skjerm ser mindre til sidene, og må stå lenger unna.
-            ut = 1 + klem(1.2 - s.kamera.c.aspect, 0, 0.8) * 0.55,
             sted = (x: number, y: number, z: number, p: T.Vector3) =>
                 p.set(baat.x + C * x + S * z, baat.y + y, baat.z - S * x + C * z);
-        sted(v(1) * ut, v(2) * ut, v(3) * ut, V);
+        sted(v(1), v(2), v(3), V);
         V.y = Math.max(V.y, bakke(V.x, V.z) + 1.1, vannflaten(V.x, V.z) + 0.7);
         sted(v(4), v(5), v(6), M);
         const l = klem(v(7), 0, 1);
