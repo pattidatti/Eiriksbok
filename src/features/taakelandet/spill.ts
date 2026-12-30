@@ -15,6 +15,7 @@ import { Lysene } from './lysene';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
+import { Festningene } from './festningene';
 import { Leirer } from './leirer';
 import {
     forTungtBilde,
@@ -179,7 +180,7 @@ import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { urolig } from './brukspill';
-import { sperretUte } from './regler/storleirer';
+import { sperretUte } from './regler/murer';
 import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
@@ -251,6 +252,7 @@ export class Spill {
     readonly bygging = new Bygging(this);
     readonly fiske: Fiske;
     readonly leirer: Leirer;
+    readonly festningene: Festningene;
     readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
     private isflak: Isflak;
@@ -444,6 +446,7 @@ export class Spill {
         this.falk = new Falk(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
+        this.festningene = new Festningene(this);
         this.smellring = new Smellring(this.scene);
         this.blomsterspor = new Blomsterspor(this);
         this.isflak = new Isflak(this);
@@ -2848,6 +2851,7 @@ export class Spill {
         this.falk.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
+        this.festningene.steg(dt);
         this.malmsyn(dt);
         this.smellring.steg(dt);
         this.blomsterspor.tegn(dt);
@@ -2985,6 +2989,7 @@ export class Spill {
                       ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.festningene.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.villmark.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.munner.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.oya.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
@@ -3003,6 +3008,7 @@ export class Spill {
                   ...this.by.baal,
                   ...this.samfunn.baal,
                   ...this.leirer.baal,
+                  ...this.festningene.baal,
                   ...this.villmark.baal,
                   ...this.munner.baal,
                   ...this.oya.baal,
@@ -3188,6 +3194,7 @@ export class Spill {
                 this.temming.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
+                this.festningene.bruk() ??
                 this.villmark.folkebruk() ??
                 this.funn.bruk() ??
                 this.samfunn.bruk() ??
@@ -3527,7 +3534,10 @@ export class Spill {
             this.vakter.tegn(this.folk);
         }
         if (!this.hule) this.samfunn.tegn();
-        if (!this.hule) this.leirer.tegn(dt);
+        if (!this.hule) {
+            this.leirer.tegn(dt);
+            this.festningene.tegn();
+        }
         if (!this.hule) this.staldyr.tegn(dt);
         if (!this.hule) this.temming.tegn();
         if (!this.hule) this.falk.tegn();

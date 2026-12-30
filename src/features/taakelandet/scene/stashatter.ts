@@ -2424,6 +2424,62 @@ const skykrans = () => {
     return b;
 };
 
+/** Krona til Barkekallen: et band av bark, greiner med høstlauv og rav som gløder. */
+const barkekrone = () => {
+    const b = ny();
+    ring(
+        b,
+        0.285,
+        0.042,
+        '#6b4e34',
+        TAU,
+        20,
+        0,
+        0.42,
+        -0.01,
+        Math.PI / 2 - 0.12,
+        0,
+        0,
+        [1, 1, 1.5]
+    );
+    for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU,
+            s = Math.sin(a),
+            c = Math.cos(a),
+            // Høyest bak, så ansiktet er fritt.
+            h = 0.24 + (1 - c) * 0.1 + (i % 2) * 0.05;
+        slange(
+            b,
+            [
+                [s * 0.28, 0.42, c * 0.28],
+                [s * 0.33, 0.42 + h * 0.5, c * 0.33],
+                [s * 0.36 + 0.03, 0.42 + h, c * 0.36],
+            ],
+            0.03,
+            0.006,
+            i % 2 ? '#84613f' : '#5e4530',
+            6,
+            5
+        );
+        for (let n = 0; n < 2; n++)
+            ball(
+                b,
+                0.042,
+                ['#d9742c', '#e8b03c', '#8fb84a'][(i + n) % 3],
+                s * (0.33 + n * 0.03),
+                0.42 + h * (0.55 + n * 0.35),
+                c * (0.33 + n * 0.03),
+                0,
+                a,
+                0.5,
+                [1.4, 0.45, 1],
+                1
+            );
+    }
+    for (const x of [-0.13, 0, 0.13])
+        ball(b, x ? 0.026 : 0.038, '*#ffb03a', x, 0.43, 0.315 - Math.abs(x) * 0.25, 0, 0, 0, 1, 1);
+    return b;
+};
 export const HATTDELER = {
     mollehatt,
     mollevinger,
@@ -2461,6 +2517,7 @@ export const HATTDELER = {
     gevir,
     snohetta,
     skykrans,
+    barkekrone,
 };
 export const froTil = (k: string) =>
     fro(k.length * 131 + k.charCodeAt(0) * 7 + k.charCodeAt(k.length - 1));

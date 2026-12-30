@@ -14,10 +14,11 @@ import {
     type Land,
 } from './kart';
 import { funnIVeien } from './funn';
+import { festningNaer } from './festninger';
 import { gardVed } from './gardene';
 import { LEDERNIVA, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp, type Verv } from './kryp';
 import { nivaVed } from './nivaer';
-import { rutetall, vinkel } from './tall';
+import { rutetall } from './tall';
 
 /** Rutenettet reirene ligger i, i meter. */
 export const REIR = 92;
@@ -25,7 +26,7 @@ export const REIR = 92;
 const BLOKK = 10;
 /** Hvor langt ut palisaden står, og halve bredden på en åpning, i radianer. */
 export const PALISADE = 13.5;
-const AAPNING = 0.36;
+export const AAPNING = 0.36;
 /** Så lenge er leiren tom etter at den siste er slått, i sekunder. */
 export const LEIRTID = 1200;
 
@@ -59,6 +60,7 @@ const plass = (x: number, z: number) => {
     if (h < 2.5 || veiVed(x, z).d < 38 || elvVed(x, z).d < 30) return false;
     if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 110) || gardVed(x, z, 120))
         return false;
+    if (festningNaer(x, z, 150)) return false;
     let lavest = h,
         hoyest = h;
     for (const d of [8, 14, 19])
@@ -133,68 +135,6 @@ export const palisaden = (l: Pick<Storleir, 'x' | 'z' | 'vend'>) =>
             return { x: l.x + Math.sin(r) * PALISADE, z: l.z + Math.cos(r) * PALISADE, r };
         })
     );
-/** Skyver punktet ut av palisaden, til den siden det kom fra. Tjeneren vet bare om denne veggen her. */
-export const utAvPalisaden = (p: { x: number; z: number }, rad: number) => {
-    const l = storleirNaer(p.x, p.z, PALISADE + 2);
-    if (!l) return;
-    const dx = p.x - l.x,
-        dz = p.z - l.z,
-        d = Math.hypot(dx, dz),
-        fra = d - PALISADE,
-        luft = 0.35 + rad;
-    if (Math.abs(fra) >= luft || d < 1) return;
-    // Vinkelen til den nærmeste åpningen, mellom -45 og 45 grader.
-    const kvart = Math.PI / 2,
-        v = Math.atan2(dx, dz) - l.vend,
-        til = v - Math.round(v / kvart) * kvart;
-    if (Math.abs(til) < AAPNING) return;
-    const ny = PALISADE + (fra < 0 ? -luft : luft);
-    p.x = l.x + (dx / d) * ny;
-    p.z = l.z + (dz / d) * ny;
-};
-/** Går en rett linje mellom punktene gjennom palisaden? */
-export const sperretUte = (ax: number, az: number, bx: number, bz: number) => {
-    const l = storleirNaer(ax, az, 60);
-    if (!l) return false;
-    const x = ax - l.x,
-        z = az - l.z,
-        dx = bx - ax,
-        dz = bz - az,
-        a = dx * dx + dz * dz,
-        b = x * dx + z * dz,
-        rot = b * b - a * (x * x + z * z - PALISADE * PALISADE);
-    if (rot <= 0 || a < 1e-6) return false;
-    return [-1, 1].some((s) => {
-        const t = (-b + s * Math.sqrt(rot)) / a;
-        if (t <= 0 || t >= 1) return false;
-        const v = Math.atan2(x + dx * t, z + dz * t);
-        return aapninger(l).every((p) => Math.abs(vinkel(p, v)) > AAPNING);
-    });
-};
-/** Neste punkt på veien ute i landet. Står palisaden imellom, går den gjennom nærmeste åpning. */
-export const veienUte = (ax: number, az: number, bx: number, bz: number) => {
-    const rett = { x: bx, z: bz },
-        l = storleirNaer(ax, az, 45);
-    if (!l) return rett;
-    const inne = Math.hypot(ax - l.x, az - l.z) < PALISADE;
-    if (inne === Math.hypot(bx - l.x, bz - l.z) < PALISADE) return rett;
-    const punkt = (v: number, d: number) => ({
-        x: l.x + Math.sin(v) * d,
-        z: l.z + Math.cos(v) * d,
-    });
-    let port = 0,
-        kortest = 1e9;
-    for (const v of aapninger(l)) {
-        const p = punkt(v, PALISADE),
-            d = Math.hypot(p.x - ax, p.z - az) + Math.hypot(p.x - bx, p.z - bz);
-        if (d < kortest) {
-            kortest = d;
-            port = v;
-        }
-    }
-    const skjevt = Math.abs(vinkel(port, Math.atan2(ax - l.x, az - l.z))) > AAPNING * 0.65;
-    return punkt(port, PALISADE + (skjevt === inne ? -2 : 2));
-};
 /** Alle som bor der, på plass. Den første er høvdingen. */
 export const fyllStor = (l: Storleir): Kryp[] => {
     const ut: Kryp[] = [],

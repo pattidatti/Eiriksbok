@@ -9,6 +9,8 @@ import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler
 import {
     VERV,
     alarm,
+    sjefen,
+    tilpassSjef,
     jaktverdi,
     livFor,
     nyttKryp,
@@ -53,7 +55,9 @@ import {
     type Teig,
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
-import { PALISADE, sperretUte, storleirNaer, utAvPalisaden, veienUte } from '../regler/storleirer';
+import { RINGER, festningNaer, tattIDag } from '../regler/festninger';
+import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
+import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { KAMPXP, LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import { nyeProver } from '../regler/prover';
@@ -1064,6 +1068,7 @@ export class Tjener {
             k.hx = q.hx;
             k.hz = q.hz;
             // En leder tåler mer enn de andre.
+            if (VERV.includes(q.verv!)) k.verv = q.verv;
             k.stor = q.stor;
             k.maks = klem(+q.maks || 1, 1, Math.max(k.maks, livFor(k)));
             k.liv = klem(q.liv, 1, k.maks);
@@ -1071,7 +1076,6 @@ export class Tjener {
             k.tid = klem(q.tid, 0, 5);
             k.r = q.r;
             k.sover = q.sover === true;
-            if (VERV.includes(q.verv!)) k.verv = q.verv;
             if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
             k.land = q.land;
@@ -1260,7 +1264,12 @@ export class Tjener {
                     k.id = this.nr++;
                     f.liste.push(k);
                 },
-                (l) => (f.liste = f.liste.filter((k) => !l.includes(k)))
+                (l) => (f.liste = f.liste.filter((k) => !l.includes(k))),
+                // Den er full så lenge noen av dere ikke har tatt den i dag.
+                (q) =>
+                    her.every(
+                        (o) => Math.hypot(q.x - o.x, q.z - o.z) > 130 || tattIDag(o.l.s.gjort, q)
+                    )
             );
             for (const o of her)
                 for (const s of STED)
@@ -1275,6 +1284,9 @@ export class Tjener {
                             f.liste.push(k);
                         }
         }
+        for (const k of f.liste)
+            if (sjefen(k))
+                tilpassSjef(k, her.filter((o) => Math.hypot(o.x - k.x, o.z - k.z) < 60).length);
         if (!f.hule) this.stegHendelser(f, rom, her, dt);
         const mal: Mal[] = her.map((o) => ({
                 id: o.id,
@@ -1351,11 +1363,14 @@ export class Tjener {
                 n,
                 (l = lagRute(i, j).filter(
                     // Inne i de store leirene er trærne hogd.
-                    (t) => BREDDE[t.slag] && !storleirNaer(t.x, t.z, PALISADE + 6)
+                    (t) =>
+                        BREDDE[t.slag] &&
+                        !storleirNaer(t.x, t.z, PALISADE + 6) &&
+                        !festningNaer(t.x, t.z, RINGER[0].r + 7)
                 ))
             );
         }
-        utAvPalisaden(p, d);
+        utAvMurene(p, d);
         for (const t of l) {
             const m = BREDDE[t.slag] * t.s + d,
                 dx = p.x - t.x,

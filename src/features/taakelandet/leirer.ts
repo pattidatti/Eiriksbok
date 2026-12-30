@@ -2,6 +2,7 @@
 
 import * as T from 'three';
 import { lyd } from './lyd';
+import { FESTNINGER } from './regler/festninger';
 import { bakke, type Land } from './regler/kart';
 import { REIR, reirI, reirvend, type Reir } from './regler/reir';
 import {
@@ -375,6 +376,7 @@ export class Leirer {
             const [ting, n] = METALL[l.r.land];
             s.slippTing(ting, n, l.kx, y, l.kz);
             gjor(s.sp, 'storleir');
+            this.kartet(l.r.land);
         }
         s.skatter.fra('leir', l.kx, y, l.kz);
         gjor(s.sp, 'leir');
@@ -451,6 +453,14 @@ export class Leirer {
             });
         else if (this.sjef) s.tavle.sett({ sjef: null });
         this.sjef = !!k && nivaAv(k) > 8;
+    }
+    /** I kista til en høvding ligger det et kart til festningen i landet. */
+    private kartet(land: Land) {
+        const { sp, tavle } = this.s,
+            f = FESTNINGER.find((q) => q.land === land);
+        if (!f || sp.gjort[`sett:festning:${f.id}`] || sp.gjort[`kart:festning:${f.id}`]) return;
+        gjor(sp, `kart:festning:${f.id}`);
+        tavle.si(`Et kart! ${f.navn} er tegnet inn på kartet ditt.`, 'god');
     }
     private seier(l: Leir) {
         if (l.stor) this.s.tavle.si('Du fant nøkkelen til kista!', 'god');

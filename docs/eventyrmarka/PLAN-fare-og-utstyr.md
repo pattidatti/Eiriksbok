@@ -122,6 +122,27 @@ Fem stykker, én i hvert land utenom Dalen. 25-35 fiender i tre ringer: port, g�
 - Alle som er med, får full XP. Det går altså fortere sammen, og det er meningen.
 - Den fylles igjen neste dag.
 
+Den første er **Barkeborgen** i Storskogen, nivå 25 (`regler/festninger.ts`, veggene i `regler/murer.ts`). De fire andre
+blir nye linjer i `FESTNINGER`, pluss en sjef med to nye slag i `SJEFER`. Slik virker den:
+
+- Du må gå et stykke rundt mellom hver port, og hornet varsler bare den ringen vakten står i.
+- En tatt ring er tom så lenge noen er der, og i ti minutter etterpå. Så du kan falle og komme tilbake.
+- **Barkekallen** får røtter til å skyte opp i fem ringer, og ruller en stokk rett fram. Under halvt liv kommer slagene tettere.
+- Han får 35 % mer liv for hver elev utover den første.
+- Hver elev får kista én gang om dagen (ny dag ved midnatt i Norge): rundt 420 mynter, jern og kobber. Første gang ligger Barkekrona i den.
+- Kista til en høvding i Storskogen har et kart som viser hvor borgen er.
+
+Regnet ut med 16 kamper av hver, der eleven ser seks av ti slag komme:
+
+| Barkekallen | Vinner | Liv igjen |
+|---|---|---|
+| Én elev, nivå 25 | 31 % | 7 % |
+| To elever, nivå 25 | 94 % | 33 % |
+| Fire elever, nivå 25 | 100 % | 42 % |
+| Én elev, nivå 35 | 100 % | 54 % |
+
+Tar du alle i hallen på en gang, er det mye verre: tre elever på nivå 25 vinner 31 %, fire vinner 69 %.
+
 ## 7. Rekkefølgen
 
 | Del | Innhold |
@@ -131,7 +152,7 @@ Fem stykker, én i hvert land utenom Dalen. 25-35 fiender i tre ringer: port, g�
 | **3. Festninger** | Først den i Storskogen. Virker den, kommer de fire andre |
 | **Senere** | Mer utstyr |
 
-**Del 1 er bygget**, oppå de nye vinduene, men ikke lagt ut. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
+**Del 1 og 2 er lagt ut** (30. desember 2026). Av del 3 er Barkeborgen bygget. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
 
 ## 8. Teknisk
 

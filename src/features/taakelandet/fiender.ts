@@ -5,6 +5,10 @@ import {
     ARTER,
     alarm,
     blaaser,
+    langt,
+    roter,
+    ruller,
+    treffesAv,
     breddeAv,
     sikter,
     steinmaal,
@@ -25,7 +29,8 @@ import { pakkUt, type Krypdata } from './nett/pakker';
 import { gjor, paaOya } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
-import { sperretUte, veienUte } from './regler/storleirer';
+import { tattIDag } from './regler/festninger';
+import { sperretUte, veienUte } from './regler/murer';
 import { lyd } from './lyd';
 import { FALL, HOYDE, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
@@ -71,7 +76,8 @@ export class Fiender {
             this.liste,
             (x, z) => s.trykkVed(x, z),
             (k) => this.legg(k),
-            (l) => this.fjern(l)
+            (l) => this.fjern(l),
+            (f) => tattIDag(s.sp.gjort, f)
         );
     }
     /* ---------- når tjeneren styrer monstrene ---------- */
@@ -322,8 +328,9 @@ export class Fiender {
             (k) =>
                 k.t === 'varsel' &&
                 !blaaser(k) &&
-                !sikter(k) &&
-                Math.hypot(k.x - x, k.z - z) < rekkeAv(k) + 1.6
+                (langt(k)
+                    ? !sikter(k) && treffesAv(k, x, z, 0.4)
+                    : Math.hypot(k.x - x, k.z - z) < rekkeAv(k) + 1.6)
         );
     }
     steg(dt: number) {
@@ -420,7 +427,8 @@ export class Fiender {
                 s.tall.vis('Klang!', k.x, y + 2, k.z, 'ord', 1);
                 break;
             case 'slam':
-                if (sikter(k)) {
+                if (ruller(k) || roter(k)) s.festningene.smell(k);
+                else if (sikter(k)) {
                     const m = steinmaal(k);
                     lyd('dunk', 0.5 * v);
                     s.effekter.sprut(m.x, s.gulv(m.x, m.z) + 0.1, m.z, 12, ['#b8a68a', '#8f8296'], {

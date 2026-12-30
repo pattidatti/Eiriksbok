@@ -13,6 +13,15 @@ import {
     veiVed,
     type Land,
 } from './kart';
+import {
+    FESTNINGER,
+    RINGER,
+    RINGTID,
+    festningNaer,
+    fyllRing,
+    ringbo,
+    type Festning,
+} from './festninger';
 import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
 import { LEDERNIVA, erLeder, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
@@ -92,7 +101,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (!b || rutetall(i, j, 23) > b.tett * trykk) return null;
     if (Math.hypot(x, z) < BYRADIUS + 62 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 50)
         return null;
-    if (storleirNaer(x, z, 60)) return null;
+    if (storleirNaer(x, z, 60) || festningNaer(x, z, 95)) return null;
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
         return null;
@@ -194,7 +203,7 @@ export const flokkI = (i: number, j: number): Vandring | null => {
         if (!land || land === 'hav' || !BOR[land]) return null;
         if (Math.hypot(x, z) < BYRADIUS + 200 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 90)
             return null;
-        if (storleirNaer(x, z, 75)) return null;
+        if (storleirNaer(x, z, 75) || festningNaer(x, z, 110)) return null;
         if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 90) || gardVed(x, z, 90))
             return null;
         for (let a = -1; a <= 1; a++)
@@ -241,7 +250,15 @@ const vandret = (v: Vandring, naa: number, nr: number) => {
 
 /** Hvor lenge det er tomt etter at den siste er slått. */
 const pause = (id: string, i: number, j: number) =>
-    id[0] === 'P' ? 200 : gardI(i, j, REIR) ? 1500 : storleirI(i, j) ? LEIRTID : 200;
+    id[0] === 'F'
+        ? RINGTID
+        : id[0] === 'P'
+          ? 200
+          : gardI(i, j, REIR)
+            ? 1500
+            : storleirI(i, j)
+              ? LEIRTID
+              : 200;
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
@@ -277,6 +294,10 @@ export class Reirvakt {
                     this.tomt.set(id, naa + pause(id, i, j));
                 if (!this.er(`P${id}`, naa)) this.tomt.set(`P${id}`, naa + 200);
             }
+        // Ringene de som kom hit alt har tatt.
+        const f = festningNaer(x, z, 95);
+        for (let n = 0; f && n < RINGER.length; n++)
+            if (!this.er(ringbo(f, n), naa)) this.tomt.set(ringbo(f, n), naa + RINGTID);
     }
     private vandrere(
         naa: number,
@@ -307,8 +328,23 @@ export class Reirvakt {
         liste: Kryp[],
         trykk: (x: number, z: number) => number,
         nye: (k: Kryp) => void,
-        bort: (l: Kryp[]) => void
+        bort: (l: Kryp[]) => void,
+        /** Har alle her tatt festningen i dag? Da står den tom til i morgen. */
+        tatt: (f: Festning) => boolean = () => false
     ) {
+        for (const f of FESTNINGER) {
+            if (!folk.some((p) => Math.hypot(f.x - p.x, f.z - p.z) < 95)) continue;
+            const ferdig = tatt(f);
+            for (let n = 0; n < RINGER.length; n++) {
+                const bo = ringbo(f, n);
+                // En ring du har tatt, er tom så lenge du er her.
+                if (this.tom(bo, naa) && !this.tom(ringbo(f, 2), naa))
+                    this.tomt.set(bo, naa + RINGTID);
+                if (ferdig || this.er(bo, naa)) continue;
+                for (const k of fyllRing(f, n)) nye(k);
+                this.levende.add(bo);
+            }
+        }
         for (const p of folk) {
             const i0 = Math.floor(p.x / REIR),
                 j0 = Math.floor(p.z / REIR);
@@ -348,6 +384,7 @@ export class Reirvakt {
                 this.levende.delete(id);
                 // Er høvdingen slått, kommer ikke en ny med det samme, selv om du går fra resten.
                 const [i, j] = id.split(',').map(Number);
+                if (id[0] === 'F') continue;
                 if (id[0] !== 'P' && storleirI(i, j) && !l.some(erLeder))
                     this.tomt.set(id, naa + LEIRTID);
             }

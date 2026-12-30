@@ -2,7 +2,16 @@
 
 import * as T from 'three';
 import { bakke, type Land } from '../regler/kart';
-import { ARTER, blaaser, sikter, steinmaal, varseltid, type Dyr, type Kryp } from '../regler/kryp';
+import {
+    ARTER,
+    blaaser,
+    roter,
+    sikter,
+    steinmaal,
+    varseltid,
+    type Dyr,
+    type Kryp,
+} from '../regler/kryp';
 import { bland, jevn, klem } from '../regler/tall';
 import { felles, helt, klarstoff, stoff } from './bygg';
 import { monsterdeler } from './monsterdeler';
@@ -63,6 +72,8 @@ export const STORRELSE: Record<Dyr, number> = {
 const vokst = (k: Kryp) =>
     1 + klem((k.styrke - 1) / 7, 0, 1) * (ARTER[k.dyr].tung > 2 ? 0.12 : 0.3);
 /** Så langt ut i slaget (0-1) treffer det. Det samme øyeblikket som reglene bruker. */
+/** Barkekallen er brun som en gammel stamme. */
+const BARK: [number, number, number] = [0.86, 0.74, 0.42];
 const TREFFER = 0.364,
     /** Så langt ut i siktingen slipper kasteren steinen. */
     SLIPP = 0.5,
@@ -345,7 +356,8 @@ export class Flokk {
             spis = m.spis,
             f = klem(k.fart, 0, 1.3),
             gaa = Math.sin(v.fase),
-            tramp = k.dyr === 'kjempe' && k.slag === 1;
+            tramp = (k.dyr === 'kjempe' && k.slag === 1) || roter(k),
+            barke = k.verv === 'barke';
         /** Etter slaget er den sliten, og det er da du skal slå. */
         m.sliten +=
             ((k.t === 'pust' ? 1 - slag : 0) - m.sliten) *
@@ -369,7 +381,12 @@ export class Flokk {
         else if (k.kald > 0) C.setRGB(0.75, 1.1, 1.5);
         else {
             C.setRGB(1, 1, 1);
-            const f = k.dyr === 'kjempe' ? this.kjempe?.farge : k.land && TONE[k.land];
+            const f =
+                k.verv === 'barke'
+                    ? BARK
+                    : k.dyr === 'kjempe'
+                      ? this.kjempe?.farge
+                      : k.land && TONE[k.land];
             if (f) C.setRGB(f[0], f[1], f[2]);
             C.r = bland(C.r, 1.75 + blink * 0.9, varsel * 0.75);
             C.g = bland(C.g, 0.72 + blink * 0.6, varsel * 0.7);
@@ -746,6 +763,7 @@ export class Flokk {
             );
             const vri = tramp ? 0 : lad * -0.7 + slag * 0.5;
             this.legg(kropp, base, 0, 0, 0, 0, gaa * 0.13 * f + vri, gaa * 0.06 * f);
+            if (barke) this.legg('barkerygg', ut, 0, 0, 0);
             const hy = 1.0 - spis * 0.5 - slag * 0.1 - sliten * 0.12;
             this.legg(
                 hode,
@@ -765,6 +783,7 @@ export class Flokk {
                 Math.sin(t * 1.1) * 0.05 - gaa * 0.05 * f
             );
             hodet.copy(ut);
+            if (barke) this.legg('barkekrone', hodet, 0, 0, 0);
             this.oyelys(k, hodet, s * (sjef ? 1.5 : 1), varsel);
             this.legg(
                 bein,

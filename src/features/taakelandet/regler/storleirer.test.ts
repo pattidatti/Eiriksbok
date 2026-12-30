@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
     ARTER,
-    VERV,
     alarm,
     erLeder,
     nivaAv,
@@ -15,6 +14,7 @@ import {
 import { bakke, vannflate, veiVed, type Land } from './kart';
 import { gardVed } from './gardene';
 import { Reirvakt, reirI } from './reir';
+import { sperretUte, utAvMurene, veienUte } from './murer';
 import { Stoffer } from './stoffer';
 import {
     LEIRTID,
@@ -23,10 +23,7 @@ import {
     antallI,
     fyllStor,
     palisaden,
-    sperretUte,
     storleirVed,
-    utAvPalisaden,
-    veienUte,
     type Storleir,
 } from './storleirer';
 import { lagTilfeldig } from './tall';
@@ -52,7 +49,7 @@ const steg = (l: Kryp[], mal: Mal[], s: number, underveis?: (t: number) => void)
                     stoffer,
                     mal,
                     r,
-                    kolliderer: utAvPalisaden,
+                    kolliderer: utAvMurene,
                     veien: veienUte,
                     sperret: sperretUte,
                     lengst: 42,
@@ -111,11 +108,12 @@ describe('de store leirene', () => {
             expect(k.length).toBeLessThanOrEqual(14);
             expect(sjef.length).toBe(1);
             expect(nivaAv(sjef[0])).toBe(l.niva + 5);
-            for (const v of VERV) expect(k.some((q) => q.verv === v)).toBe(true);
+            for (const v of ['vakt', 'kaster', 'skjold'])
+                expect(k.some((q) => q.verv === v)).toBe(true);
             // Ingen står inne i palisaden.
             for (const q of k) {
                 const p = { x: q.x, z: q.z };
-                utAvPalisaden(p, ARTER[q.dyr].r);
+                utAvMurene(p, ARTER[q.dyr].r);
                 expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThan(0.01);
             }
         }
@@ -167,7 +165,7 @@ describe('de store leirene', () => {
                 x: l.x + Math.sin(v) * (PALISADE - 0.2),
                 z: l.z + Math.cos(v) * (PALISADE - 0.2),
             };
-        utAvPalisaden(p, 0.4);
+        utAvMurene(p, 0.4);
         expect(Math.hypot(p.x - l.x, p.z - l.z)).toBeCloseTo(PALISADE - 0.75, 1);
         const k = tusse(undefined, l.x + Math.sin(v) * 6, l.z + Math.cos(v) * 6),
             m = maal(l.x + Math.sin(v) * 20, l.z + Math.cos(v) * 20);
@@ -230,7 +228,7 @@ describe('steinkasteren', () => {
 });
 describe('på nett', () => {
     it('følger oppgaven med i pakka', () => {
-        for (const v of [undefined, ...VERV]) {
+        for (const v of [undefined, 'vakt', 'kaster', 'skjold'] as const) {
             const k = tusse(v);
             k.sover = true;
             const ut = nyttKryp('ulv', 0, 0, 1);

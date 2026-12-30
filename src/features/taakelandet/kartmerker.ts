@@ -2,6 +2,7 @@
 // noen gang forsvinner fra det.
 
 import { SETT, alleFunn, harGjort, type Funn } from './regler/funn';
+import { FESTNINGER } from './regler/festninger';
 import { erFri } from './regler/gardene';
 import { HULER } from './regler/huler';
 import { DALGROTTA, STED } from './regler/kart';
@@ -49,6 +50,15 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
                 tegn: 'leir',
             });
     }
+    for (const f of FESTNINGER)
+        if (sp.gjort[`sett:festning:${f.id}`] || sp.gjort[`kart:festning:${f.id}`])
+            ut.push({
+                x: f.x,
+                z: f.z,
+                navn: `${f.navn}, nivå ${f.niva}`,
+                slag: 'leir',
+                tegn: 'festning',
+            });
     for (const g of gardene.kjente) {
         const fri = erFri(sp.gjort, g);
         ut.push({

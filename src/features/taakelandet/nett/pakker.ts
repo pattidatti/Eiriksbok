@@ -251,7 +251,7 @@ export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.kald = d[9] & 4 ? 1 : 0;
     if (d[9] & 8) k.truffet = Math.max(k.truffet, 0.1);
     k.sover = !!(d[9] & 16);
-    k.verv = VERV[((d[9] >> 5) & 3) - 1];
+    k.verv = VERV[((d[9] >> 5) & 7) - 1];
     k.styrke = d[10] / 100;
     k.stor = d[11] ? d[11] / 100 : undefined;
     k.land = d[12] < 0 ? undefined : LANDENE[d[12]];
