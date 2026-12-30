@@ -32,7 +32,7 @@ import {
 import { AASBOKA, AASENE, VOGNA } from './regler/aasfolk';
 import { trinnet } from './regler/fortelling';
 import { ANNET } from './regler/logg';
-import { LYSENE, MAAL, naaMaal, paaOya, teller, type Maal } from './regler/spiller';
+import { LYSENE, MAAL, MAALNIVA, naaMaal, niva, paaOya, teller, type Maal } from './regler/spiller';
 import { skrittet, varene } from './regler/veien';
 import { BYGG } from './regler/teig';
 import { VED } from './dagen';
@@ -199,6 +199,22 @@ const maaletNaa = (s: Spill): Maal | null => {
         return {
             id: 'opp',
             tekst: 'Klatre ut av hula',
+            ikon: 'kloss:trapp',
+            n: ['ute', 1],
+            ferdig: () => false,
+        };
+    // Bålet er målet for den første turen. Haugkallen er for sterk ennå, og stigen opp står rett ved bålet.
+    if (
+        s.hule &&
+        !s.hule.h.sted &&
+        teller(s.sp, 'rom') >= 6 &&
+        !s.sp.gjort['kjempe:dal'] &&
+        !klart(s.sp, proven('vaktsjef4')!) &&
+        niva(s.sp, 'slaas') < MAALNIVA.kjempe
+    )
+        return {
+            id: 'opp',
+            tekst: 'Klatre opp stigen ved bålet',
             ikon: 'kloss:trapp',
             n: ['ute', 1],
             ferdig: () => false,
@@ -536,8 +552,13 @@ export const vinket = (s: Spill): Vink | null => {
         s.fiender.liste.some((q) => q.t !== 'dod' && Math.hypot(q.x - j.x, q.z - j.z) < 4)
     )
         return { knapp: 'slag', tekst: 'Slå' };
-    if ((g.bygd ?? 0) < 3 && s.bygging.hjemme && antall(s.sp.sekk, 'tre') > 0)
-        return { knapp: 'bygg', tekst: 'Bygg' };
+    if (s.bygging.hjemme && antall(s.sp.sekk, 'tre') > 0) {
+        // Er det her du skal bygge nå, står det ved hammeren. Ellers lyser den bare de første gangene.
+        const m = gjoremaal(s)[0];
+        if (m?.sted === 'teig' && /^(kloss|bygg):/.test(m.ikon) && m.har < m.av)
+            return { knapp: 'bygg', tekst: 'Bygg her' };
+        if ((g.bygd ?? 0) < 3) return { knapp: 'bygg', tekst: 'Bygg' };
+    }
     // Vises bare for den som har mus, og bare til hen har snudd seg med den én gang.
     // Aldri midt i en kamp, i ei hule eller oppå noe annet du skal lese.
     if (

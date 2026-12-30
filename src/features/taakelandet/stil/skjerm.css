@@ -432,6 +432,23 @@
     pointer-events: auto;
     animation: taake-kominn 0.7s cubic-bezier(0.2, 1.7, 0.5, 1) both;
 }
+/* Rett under hammeren når det er på tomta du skal bygge. */
+.taake-bygghint {
+    position: absolute;
+    left: 50%;
+    top: 3.6em;
+    padding: 0.4em 1em;
+    border-radius: 999px;
+    background: #100b11d9;
+    box-shadow:
+        0 0 0 0.12em #ffe3a0,
+        0 0 1.2em 0.1em #ffc65c99;
+    color: #ffe9b8;
+    font-weight: 800;
+    white-space: nowrap;
+    translate: -50% 0;
+    animation: taake-kominn 0.7s cubic-bezier(0.2, 1.7, 0.5, 1) both;
+}
 .taake-rund {
     position: relative;
     display: grid;
