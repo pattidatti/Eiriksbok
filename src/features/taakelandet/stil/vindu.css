@@ -30,7 +30,7 @@
     display: flex;
     flex-direction: column;
     width: min(340px, 100% - 24px);
-    max-height: min(580px, 100% - 130px);
+    max-height: min(580px, 100% - 164px);
     margin-top: 18px;
     border-radius: 9px;
     font-size: 14px;
@@ -57,7 +57,7 @@
         0 8px 22px 2px #00000080;
 }
 .taake-vindu.bred {
-    height: min(500px, 100% - 130px);
+    height: min(500px, 100% - 164px);
 }
 .taake-vindu.utbrett.bred {
     width: min(620px, 100% - 24px);
@@ -116,12 +116,12 @@
     height: 32px;
 }
 .taake-portrett .taake-person {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 0;
-    transform: scale(1.5);
-    transform-origin: 50% 8%;
+    position: absolute;
+    left: calc(25px - var(--x) * 118px);
+    top: calc(26px - var(--y) * 135px);
+    width: 118px;
+    height: 135px;
+    max-width: none;
     -webkit-user-drag: none;
 }
 .taake-vindu .lukk {
@@ -242,18 +242,20 @@
 .taake-speil button:not(.lukk),
 .taake-forord form button {
     position: relative;
-    isolation: isolate;
     min-height: max(2.7em, 44px);
     padding: 0.35em 1.05em;
-    border: 0.55em solid #0000;
-    border-width: 0.3em 0.55em;
-    border-image: var(--ramme) 16% / 0.62em;
-    background: #f3e5c059 padding-box;
+    border: 1px solid #8a6a3a;
+    border-radius: 5px;
+    background: linear-gradient(#fbefcb, #e0c78b);
+    box-shadow:
+        inset 0 1px 0 #fff8e0,
+        0 1px 2px #2a1c1855;
+    color: var(--blekk);
     font-weight: 800;
     line-height: 1.1;
     text-decoration: none;
     transition:
-        background-color 0.15s,
+        filter 0.12s,
         transform 0.08s;
 }
 .taake-knapperad a,
@@ -261,59 +263,45 @@
     display: inline-flex;
     align-items: center;
 }
+.taake-vindu button.hoved.hoved.hoved,
+.taake-speil button.hoved.hoved.hoved,
+.taake-forord button.hoved.hoved.hoved,
+.taake-tips-kort button {
+    border-color: #d9b56a;
+    background: linear-gradient(#a83a2c, #6d1c14);
+    box-shadow:
+        inset 0 1px 0 #ffffff33,
+        0 1px 3px #0007;
+    color: #fdebcb;
+    text-shadow: 0 1px 1px #0008;
+}
 @media (hover: hover) {
     .taake-vindu button:hover:not(:disabled, .lukk, .taake-rute, .naken),
     .taake-speil button:hover:not(:disabled, .lukk),
     .taake-forord form button:hover,
-    .taake-knapperad a:hover {
-        background-color: #fff3cfb3;
+    .taake-knapperad a:hover,
+    .taake-tips-kort button:hover {
+        filter: brightness(1.09);
     }
 }
 .taake-vindu button:active:not(:disabled),
 .taake-speil button:active:not(:disabled),
 .taake-forord form button:active {
-    transform: translateY(1px) scale(0.985);
-}
-.taake-vindu button.hoved.hoved.hoved,
-.taake-speil button.hoved.hoved.hoved,
-.taake-forord button.hoved.hoved.hoved {
-    border-image: none;
-    background: none;
-    color: #fdebcb;
-}
-.taake-vindu button.hoved::before,
-.taake-speil button.hoved::before,
-.taake-forord button.hoved::before {
-    content: '';
-    position: absolute;
-    inset: -0.42em -0.95em;
-    z-index: -1;
-    border: solid #0000;
-    border-width: 0 2em;
-    border-image: var(--strok) 0 26% fill / 0 2em;
-}
-@media (hover: hover) {
-    .taake-vindu button.hoved:hover:not(:disabled)::before,
-    .taake-speil button.hoved:hover:not(:disabled)::before,
-    .taake-forord button.hoved:hover::before {
-        filter: brightness(1.15);
-    }
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 3px #2a1c1866;
 }
 .taake-vindu button.fare.fare {
     color: var(--rod);
 }
-.taake-vindu button:disabled:not(.taake-rute),
+.taake-vindu button:disabled:not(.taake-rute, .naken, .lukk),
+.taake-vindu button.hoved.hoved.hoved:disabled,
 .taake-speil button:disabled {
-    background: none;
-    color: #2a1c1899;
+    border-color: #8a6a3a55;
+    background: #2a1c180d;
+    box-shadow: none;
+    color: #2a1c1880;
+    text-shadow: none;
     cursor: default;
-}
-.taake-vindu button.hoved.hoved.hoved:disabled {
-    border-image: var(--ramme) 16% / 0.62em;
-    color: #2a1c1899;
-}
-.taake-vindu button.hoved:disabled::before {
-    display: none;
 }
 .taake-vindu .bredt.bredt {
     width: 100%;
@@ -380,7 +368,8 @@
     gap: 0.6em;
 }
 .taake-vindu .taake-innhold button.paa.paa:not(.naken) {
-    border-image: var(--rammerod) 16% / 0.62em;
+    border-color: var(--rod);
+    box-shadow: 0 0 0 1px var(--rod);
     color: var(--rod);
 }
 
@@ -769,8 +758,7 @@
 /* ---------- tett og lite, som i et spill: små knapper og ruter ---------- */
 .taake-vindu button:not(.lukk, .taake-rute, .naken) {
     min-height: 28px;
-    padding: 2px 9px;
-    border-width: 4px 7px;
+    padding: 2px 10px;
 }
 .taake-vindu h3 {
     font-size: 1.25em;
@@ -949,22 +937,34 @@
     }
 }
 
-/* Knappene på varene er små og flate. Blekkrammen blir bare rot når den er så liten. */
-.taake-vindu .taake-varer li > button:not(.lukk, .taake-rute, .naken),
-.taake-vindu .taake-varer li > button.hoved.hoved.hoved {
-    border: 1px solid #c9a462;
-    border-image: none;
-    border-radius: 4px;
-    background: #5a2318;
-    color: #ffe9bf;
-    padding-inline: 8px;
+/* ---------- finpuss ---------- */
+.taake-vindu header {
+    box-shadow:
+        inset 0 1px 0 #ffffff2e,
+        inset 0 -3px 6px #0005;
+    text-shadow: 0 1px 2px #000a;
+    user-select: none;
 }
-.taake-vindu .taake-varer li > button.hoved::before {
-    display: none;
+.taake-vindu .taake-innhold {
+    scrollbar-color: #8a6a3a #2a1c1812;
+    /* Det som ruller under kanten, toner ut i stedet for å bli kuttet. */
+    mask-image: linear-gradient(#000 calc(100% - 16px), #0003);
 }
-.taake-vindu .taake-varer li > button:disabled:not(.taake-rute),
-.taake-vindu .taake-varer li > button.hoved.hoved.hoved:disabled {
-    border-color: #5a3a2255;
-    background: none;
-    color: #2a1c1899;
+.taake-vindu .taake-pung {
+    align-self: flex-end;
+    min-width: 84px;
+    border: 1px solid #c9a46299;
+    box-shadow: inset 0 1px 4px #0008;
+}
+.taake-vindu .lukk:hover {
+    filter: brightness(1.2);
+}
+.taake-vindu .lukk:active {
+    transform: scale(0.92);
+}
+@media (pointer: coarse) {
+    .taake-vindu .lukk .tegn {
+        width: 18px;
+        height: 18px;
+    }
 }

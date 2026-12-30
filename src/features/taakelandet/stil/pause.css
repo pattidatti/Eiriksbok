@@ -96,7 +96,7 @@
 .taake .taake-bildevalg.taake-bildevalg button {
     position: relative;
     padding: 0 0 0.25em;
-    border-width: 0.35em;
+    border-width: 1px;
 }
 .taake-bildevalg canvas {
     display: block;
@@ -146,7 +146,7 @@
 .taake .taake-fint.taake-fint > div button {
     min-height: 44px;
     padding: 0.1em 0.6em;
-    border-width: 0.35em;
+    border-width: 1px;
 }
 
 /* ---------- slik styrer du ---------- */

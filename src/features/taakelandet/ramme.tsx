@@ -15,6 +15,20 @@ import { gruppen } from './stand';
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
 /** Her betaler du eller får betalt, så her ser du hvor mye du har. */
 const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk', 'stall'];
+/** Hvor ansiktet er i hvert portrett, fra venstre og ovenfra. */
+const ANSIKT: Partial<Record<Rolle, [number, number]>> = {
+    falk: [0.58, 0.35],
+    kaptein: [0.58, 0.31],
+    kart: [0.52, 0.37],
+    krukkemaker: [0.51, 0.31],
+    smed: [0.49, 0.31],
+    stall: [0.58, 0.39],
+    vaktsjef: [0.58, 0.61],
+    vert: [0.49, 0.24],
+    bank: [0.49, 0.33],
+    kokk: [0.49, 0.33],
+    tomt: [0.48, 0.35],
+};
 /** Tegnet i hjørnet, når det ikke står noen bak disken. */
 const IKON = { sekk: 'sekk', deg: 'deg', sted: 'hammer', kart: 'kart', meny: 'meny' } as const;
 
@@ -78,6 +92,12 @@ export const Ramme = ({
                             <img
                                 className="taake-person"
                                 src={folkebilde(person.hvem)}
+                                style={
+                                    {
+                                        '--x': ANSIKT[person.hvem]?.[0] ?? 0.48,
+                                        '--y': ANSIKT[person.hvem]?.[1] ?? 0.37,
+                                    } as React.CSSProperties
+                                }
                                 alt=""
                                 draggable={false}
                                 onError={() => settBorte(true)}

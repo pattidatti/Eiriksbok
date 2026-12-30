@@ -27,7 +27,7 @@ const start = (el: HTMLElement, gruppe: Gruppe, marg: number) => {
     for (const q of andre)
         if (x < q.offsetLeft + q.offsetWidth && x + el.offsetWidth > q.offsetLeft)
             x = q.offsetLeft + q.offsetWidth + 14;
-    return { x, y: beroring ? 56 : 96 };
+    return { x, y: beroring ? 56 : 108 };
 };
 
 export const useDra = (id: Vinduslag) => {
