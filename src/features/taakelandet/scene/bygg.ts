@@ -424,7 +424,8 @@ type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
 export const hentStoy = () => {
     if (felles.stoy.value) return;
     const t = stoyark();
-    t.anisotropy = kvalitet.hoy ? 2 : 1;
+    // Støyen er myke flekker. Opp til Høy ser den lik ut uten skråfiltrering, og hvert oppslag koster halvparten.
+    t.anisotropy = kvalitet.niva > 2 ? 2 : 1;
     t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
     felles.stoy.value = t;
 };

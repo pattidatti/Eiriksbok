@@ -6,7 +6,7 @@
 //   skyggelag      Høy 3 lag à 1536, Ultra 4 lag à 2048, som regel ett om gangen. 72 / 134 MB
 //   kroker         1/4, og to runder jevning i 1/4                    (12 byte per 4 piksler)
 //   våt bakke      1/4, bare når det er vått
-//   stråler        Høy 1/9 med 12 steg, Ultra 1/4 med 16 steg, dobbelt så mange i skogen, og to runder jevning
+//   stråler        Høy 1/9 med 12 steg, Ultra 1/4 med 16, Ultra+ 1/4 med 28, dobbelt så mange i skogen, og to runder jevning
 //   glød           1/4 + 1/16 + ... , ned og opp, til sammen ca. 2/3
 //   linse          1/4, bare når et vindu er åpent
 //   sammensetting  full, én runde
@@ -96,6 +96,7 @@ export const gjettBilde = (m = maskin(), prove = fartsprove): Bildevalg => {
 };
 
 const W = new Float32Array(6),
+    FARGE = new T.Color(),
     MOT = new T.Vector3(),
     A = new T.Vector3();
 /**
@@ -281,6 +282,8 @@ export class Grafikk {
         const s = (r: T.WebGLRenderTarget, d: number) =>
             r.setSize(Math.max(2, Math.ceil(b / d)), Math.max(2, Math.ceil(h / d)));
         s(this.hoved, 1);
+        // Et bilde som får ny størrelse, er tomt. Er krokene slått av, må det fylles med hvitt igjen.
+        if (this.spart > 3) this.spart = 3;
         s(this.ferdig!, this.del < 0.99 ? 1 : 1e4);
         for (const r of [...this.halv, this.vaat, this.uklar]) s(r, 2);
         for (const r of this.lys) s(r, this.lysdel);
@@ -486,9 +489,12 @@ export class Grafikk {
             L.kroker.tegn(g, halv[0]);
             jevnUt(halv, 1);
         } else if (this.spart === 3) {
+            const farge = g.getClearColor(FARGE),
+                a = g.getClearAlpha();
             g.setRenderTarget(halv[0]);
             g.setClearColor('#fff', 1);
             g.clear(true, false, false);
+            g.setClearColor(farge, a);
             this.spart = 3.5;
         }
         if (this.paalegg.material.uniforms.aoU.value.w > 0) {

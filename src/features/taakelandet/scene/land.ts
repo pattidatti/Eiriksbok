@@ -431,7 +431,9 @@ const ROFF_TOPP =
   float nE = smoothstep(110., 18., langt), mE = smoothstep(420., 60., langt); vec2 wu = vVerden.xz;
   // To størrelser oppå hverandre, dreid, så ingen ser at mønsteret går igjen.
   vec2 wv = vec2(wu.x * .8 - wu.y * .6, wu.x * .6 + wu.y * .8);
-  vec4 g1 = texture(emneT, vec3(wu * .27, ${EMNE.mark}.)), g2 = texture(emneT, vec3(wv * .083, ${EMNE.mark}.)), j1 = texture(emneT, vec3(wv * .3, ${EMNE.jord}.));
+  // Strå og jord synes bare de første fire hundre meterne. Lenger unna er de tre oppslagene bortkastet.
+  vec4 g1 = vec4(.5), g2 = vec4(.5), j1 = vec4(.5);
+  if (mE > 0.) { g1 = texture(emneT, vec3(wu * .27, ${EMNE.mark}.)); g2 = texture(emneT, vec3(wv * .083, ${EMNE.mark}.)); j1 = texture(emneT, vec3(wv * .3, ${EMNE.jord}.)); }
   float bar = smoothstep(.5, .74, grov.g * .5 + mid.r * .5 + (j1.g - g1.g) * .5) * .75, jordM = max(max(veiM, bar * (1. - bergM) * (1. - snoM)), sandM * .5);
   vec4 gE = mix(g1, j1, jordM); float gL = mix(.3 + g1.r * 1.35, .34 + j1.r * 1.3, jordM);
   f = mix(f, f * vec3(.86, .7, .52), bar * (1. - veiM) * (1. - bergM) * (1. - snoM) * (1. - sandM) * mE);

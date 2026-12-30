@@ -39,6 +39,8 @@ export const mykKant = (niva: number) =>
 export const KASKADER = (niva: number) => (niva > 2 ? 4 : 3);
 /** Hvor mange steder i arket hver piksel ser etter skygge. */
 const OPPSLAG = (niva: number) => (niva > 3 ? 20 : niva > 2 ? 14 : 9);
+/** Så mange av dem ligger ytterst i ringen og leses først. */
+const YTRE = (niva: number) => (niva > 3 ? 6 : niva > 2 ? 5 : 4);
 /**
  * Slår opp i skyggearket. `kaskT` sammenligner dybder i maskinvaren, så hvert oppslag er mykt.
  * På Ultra måles det først hvor langt over det som skygger, er. Da blir skyggen skarp ved foten av
@@ -87,8 +89,11 @@ export const skyggeoppslag = (niva: number, arket: string) => `
   }`
           : 'rad += .05;'
   }
-  float s = 0.;
-  for (int i = 0; i < ${OPPSLAG(niva)}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${OPPSLAG(niva)}., v) * rad * inf.w), q.z - kant * (1. + rad * 1.5)));
+  float s = 0., z = q.z - kant * (1. + rad * 1.5), r = rad * inf.w;
+  // De ytterste punktene først. Er alle enige, er vi midt i lyset eller midt i skyggen, og resten er bortkastet.
+  for (int i = ${OPPSLAG(niva) - YTRE(niva)}; i < ${OPPSLAG(niva)}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${OPPSLAG(niva)}., v) * r), z));
+  if (s < .001 || s > ${YTRE(niva)}. - .001) return s / ${YTRE(niva)}.;
+  for (int i = 0; i < ${OPPSLAG(niva) - YTRE(niva)}; i++) s += texture(kaskT, vec3(kaskArk(l, q.xy + kaskHvirvel(i, ${OPPSLAG(niva)}., v) * r), z));
   return s / ${OPPSLAG(niva)}.;
  }
  #endif
@@ -123,6 +128,9 @@ export const rikereBiter = (niva: number) => {
     );
     C.shadowmap_pars_fragment += `
 uniform float skyggeM;
+#ifndef SOLKANT
+ #define SOLKANT 0.
+#endif
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
  #ifdef USE_FOG
  ${skyggeoppslag(niva, 'directionalShadowMap[0]')}
@@ -133,8 +141,9 @@ uniform float skyggeM;
  float solSkygge = 1.;
 #endif`;
     C.lights_fragment_begin = C.lights_fragment_begin.replace(
-        /getShadow\( directionalShadowMap\[ i \][^?]*vDirectionalShadowCoord\[ i \] \)/,
-        'mix( 1., skyggeFra( vDirectionalShadowCoord[ i ].xyz, inverseTransformDirection( geometryNormal, viewMatrix ) ), skyggeM )'
+        /\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^?]*vDirectionalShadowCoord\[ i \] \)/,
+        // En flate som vender bort fra sola, får ikke noe lys derfra uansett. Da trengs ikke skyggen.
+        '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > SOLKANT ) ? mix( 1., skyggeFra( vDirectionalShadowCoord[ i ].xyz, inverseTransformDirection( geometryNormal, viewMatrix ) ), skyggeM )'
     );
     // Det som er sterkere enn hvitt, beholder styrken sin. Bare det gir glød rundt seg.
     C.tonemapping_pars_fragment += '\nfloat lysHdr = 0.;';
