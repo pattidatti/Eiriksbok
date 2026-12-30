@@ -557,7 +557,7 @@ const takflater = (h: Husdel): Flate[] =>
         y: h.topp - 0.12 + h.tak,
         stig: -h.tak,
     }));
-const ferdig = (
+export const ferdig = (
     navn: string,
     h: Husdel,
     l: number,
@@ -621,7 +621,7 @@ const hoyt =
         return ferdig(navn, h, l, br, [[-0.05, 2.15, br / 2 + 0.5]]);
     };
 /** Skiltet som henger over døra: en plate med noe på. */
-const skiltarm = (
+export const skiltarm = (
     b: Bygg,
     x: number,
     y: number,
@@ -712,59 +712,6 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
                     );
             }
         });
-        if (K.fin) {
-            // Langbord og benker utenfor.
-            for (const [x, z] of [
-                [-3.3, 5.1],
-                [3.9, 5.5],
-            ]) {
-                b.boks(1.9, 0.11, 0.85, TRE, x, 0.82, z);
-                for (const s of [-1, 1]) {
-                    b.boks(0.14, 0.8, 0.7, TRE2, x + s * 0.7, 0.4, z).boks(
-                        1.9,
-                        0.09,
-                        0.32,
-                        TRE,
-                        x,
-                        0.46,
-                        z + s * 0.85
-                    );
-                    for (const e of [-1, 1])
-                        b.boks(0.1, 0.44, 0.26, TRE2, x + e * 0.7, 0.22, z + s * 0.85);
-                }
-                b.fas(0);
-                for (let i = 0; i < 3; i++)
-                    dreid(
-                        b,
-                        [
-                            [0.07, 0],
-                            [0.08, 0.17],
-                            [0.06, 0.18],
-                            [0, 0.16],
-                        ],
-                        7,
-                        i % 2 ? '#c98a3c' : '#fff1d0',
-                        x - 0.6 + i * 0.55,
-                        0.875,
-                        z + (i % 2) * 0.24 - 0.1
-                    );
-                dreid(
-                    b,
-                    [
-                        [0.1, 0],
-                        [0.24, 0.07],
-                        [0.22, 0.08],
-                        [0, 0.05],
-                    ],
-                    8,
-                    TRE,
-                    x + 0.25,
-                    0.875,
-                    z - 0.05
-                );
-                ball(b, 0.09, '#d98a3a', x + 0.25, 0.98, z - 0.05, 0, 0, 0, [1.5, 0.8, 1], 0);
-            }
-        }
         for (const x of [-1.15, 1.15]) lanterne(b, x, 2.2, 3.2, 0);
         efoy(-4.4, 3.15, 0, 5, 1.2);
         return ferdig('vertshus', h, 9.4, 6.2, [
@@ -1070,82 +1017,6 @@ export const HUSENE: Record<string, () => ReturnType<Bygg['geo']>> = {
             flater: [{ x: 0, z: 0, r: 0, hl: 3.2, hb: 3.2, y: 6.35, rund: true }],
         };
         return b.geo(0.18);
-    },
-    verksted: () => {
-        // Åpent skur med smie, leirovn og arbeidsbenk. Benkene her er gratis for alle.
-        fro(27);
-        const b = ny().boks(11.2, 0.3, 6.6, '#b8a488', 0, 0, 0);
-        for (let i = 0; i < (K.fin ? 30 : 0); i++)
-            b.boks(
-                0.7 + tilf() * 0.6,
-                0.06,
-                0.5 + tilf() * 0.4,
-                tilf() < 0.5 ? '#c4b297' : '#a8957a',
-                (tilf() - 0.5) * 10,
-                0.14,
-                (tilf() - 0.5) * 5.6,
-                0,
-                tilf()
-            );
-        for (const x of [-5, 0, 5])
-            for (const z of [-2.7, 2.7]) {
-                b.fas(0.04)
-                    .boks(0.5, 0.5, 0.5, STEIN2, x, 0.35, z)
-                    .boks(0.28, 3.1, 0.28, TRE2, x, 1.85, z)
-                    .fas(0);
-                for (const s of [-1, 1])
-                    if (Math.abs(x + s * 0.5) < 5.2)
-                        stang(b, [x, 2.5, z], [x + s * 0.85, 3.3, z], 0.09, 0.09, TRE2, 4);
-            }
-        for (const z of [-2.7, 2.7]) b.boks(11.2, 0.28, 0.3, TRE2, 0, 3.4, z);
-        for (const x of [-5, 0, 5]) b.boks(0.26, 0.26, 5.6, TRE2, x, 3.4, 0);
-        // Bakveggen av planker med redskap på.
-        for (let i = 0; i < (K.fin ? 21 : 0); i++)
-            b.boks(
-                0.5,
-                2.3 + tilf() * 0.12,
-                0.12,
-                i % 3 ? '#a87443' : '#96653a',
-                -5.1 + i * 0.51,
-                1.3,
-                -2.85
-            );
-        for (let i = 0; i < 6; i++)
-            stang(
-                b,
-                [-1.6 + i * 0.35, 1.5, -2.72],
-                [-1.6 + i * 0.35, 2.15, -2.72],
-                0.03,
-                0.03,
-                TRE3,
-                4
-            ).boks(0.16 + (i % 3) * 0.07, 0.14, 0.05, '#8d95a8', -1.6 + i * 0.35, 2.18, -2.7);
-        tak(b, { l: 12.2, b: 8.4, h: 2.7, y: 3.45, f: TAKENE.straa, svai: 0.3 });
-        for (const s of [-1, 1]) b.gavl(0.1, 7.2, 2.2, '#96653a', s * 5.3, 3.5, 0);
-        INFO.verksted = {
-            l: 11.2,
-            b: 6.6,
-            topp: 3.4,
-            pipe: null,
-            lykter: [
-                [-2.5, 2.9, 2.5],
-                [2.5, 2.9, 2.5],
-            ],
-            flater: [0, Math.PI].map((r) => ({
-                x: 0,
-                z: Math.cos(r) * 2.1,
-                r,
-                hl: 6.1,
-                hb: 2.1,
-                y: 6.15,
-                stig: -2.7,
-            })),
-        };
-        for (const x of [-2.5, 2.5]) {
-            b.boks(0.03, 0.4, 0.03, '#3d374a', x, 3.1, 2.7);
-            lanterne(b, x, 2.75, 2.28, 0);
-        }
-        return b.geo(0.2);
     },
 };
 

@@ -858,40 +858,8 @@ export const bytre = () => {
     return b.geo(0.12);
 };
 type Vare = 'frukt' | 'brod' | 'fisk' | 'toy' | 'krukker';
-/** En markedsbod. Den vender mot +z, der kundene står. */
-export const bod = (vare: Vare) => () => {
-    fro(90 + vare.length);
-    const b = ny();
-    for (const x of [-1.62, 1.62])
-        for (const z of [-0.95, 0.95])
-            stang(b, [x, 0, z], [x, z > 0 ? 2.45 : 3, z], 0.08, 0.07, TRE2, 6);
-    // Duken over, i striper, med tunger foran.
-    const n = K.fin ? 8 : 4;
-    for (let i = 0; i < n; i++) {
-        const w = 3.7 / n,
-            x = -1.85 + (i + 0.5) * w,
-            f = i % 2 ? '#fff4dc' : '!#ffffff';
-        for (let k = 0; k < 2; k++)
-            b.boks(
-                w,
-                0.06,
-                1.32,
-                f,
-                x,
-                2.86 - k * 0.34 - (k ? 0.03 : 0),
-                -0.52 + k * 1.24,
-                0.2 + k * 0.14
-            );
-        b.legg(
-            new T.CylinderGeometry(w / 2, w / 2, 0.05, 8, 1, false, -Math.PI / 2, Math.PI),
-            f,
-            x,
-            2.26,
-            1.36,
-            Math.PI / 2
-        );
-        b.boks(w, 0.2, 0.05, f, x, 2.34, 1.36);
-    }
+/** Disken med varene på, uten duken over. */
+export const bodvarer = (b: Bygg, vare: Vare) => {
     // Disken av planker, med skrå hylle foran.
     b.boks(3.3, 0.85, 0.75, TRE, 0, 0.45, 0.45);
     fin(() => {
@@ -899,24 +867,24 @@ export const bod = (vare: Vare) => () => {
             b.boks(0.44, 0.88, 0.05, i % 2 ? '#9a6a3d' : '#b98350', -1.41 + i * 0.47, 0.46, 0.84);
     });
     b.boks(3.5, 0.09, 1.0, TRE2, 0, 0.92, 0.45);
-    if (!K.fin)
-        return b
-            .boks(
-                3,
-                0.24,
-                0.8,
-                {
-                    frukt: '#d8604a',
-                    brod: '#d9a05a',
-                    fisk: '#8fb3c8',
-                    toy: '#8a63b8',
-                    krukker: '#c0714a',
-                }[vare],
-                0,
-                1.05,
-                0.45
-            )
-            .geo();
+    if (!K.fin) {
+        b.boks(
+            3,
+            0.24,
+            0.8,
+            {
+                frukt: '#d8604a',
+                brod: '#d9a05a',
+                fisk: '#8fb3c8',
+                toy: '#8a63b8',
+                krukker: '#c0714a',
+            }[vare],
+            0,
+            1.05,
+            0.45
+        );
+        return;
+    }
     const kurv = (x: number, z: number, r: number, f: string[], rr: number) => {
         dreid(
             b,
@@ -1125,6 +1093,43 @@ export const bod = (vare: Vare) => () => {
             1.35
         );
     }
+};
+/** En markedsbod. Den vender mot +z, der kundene står. */
+export const bod = (vare: Vare) => () => {
+    fro(90 + vare.length);
+    const b = ny();
+    for (const x of [-1.62, 1.62])
+        for (const z of [-0.95, 0.95])
+            stang(b, [x, 0, z], [x, z > 0 ? 2.45 : 3, z], 0.08, 0.07, TRE2, 6);
+    // Duken over, i striper, med tunger foran.
+    const n = K.fin ? 8 : 4;
+    for (let i = 0; i < n; i++) {
+        const w = 3.7 / n,
+            x = -1.85 + (i + 0.5) * w,
+            f = i % 2 ? '#fff4dc' : '!#ffffff';
+        for (let k = 0; k < 2; k++)
+            b.boks(
+                w,
+                0.06,
+                1.32,
+                f,
+                x,
+                2.86 - k * 0.34 - (k ? 0.03 : 0),
+                -0.52 + k * 1.24,
+                0.2 + k * 0.14
+            );
+        b.legg(
+            new T.CylinderGeometry(w / 2, w / 2, 0.05, 8, 1, false, -Math.PI / 2, Math.PI),
+            f,
+            x,
+            2.26,
+            1.36,
+            Math.PI / 2
+        );
+        b.boks(w, 0.2, 0.05, f, x, 2.34, 1.36);
+    }
+    bodvarer(b, vare);
+    if (!K.fin) return b.geo();
     // En lykt og et skilt med prisen.
     stang(b, [1.62, 2.4, 0.95], [1.62, 2.1, 1.15], 0.02, 0.02, JERN, 3);
     lanterne(b, 1.62, 1.75, 0.8, 0);
