@@ -42,7 +42,7 @@ Film til `/historie/kolonialisering/irske-hungersnoden`. 25 replikker, 520 ord, 
 ## Dette bør eieren vite om
 
 - «Neste morgen er alt svart» er det artikkelen sier. Den sier også at en hel åker kan dø på sju til åtte dager.
-- Filmen viser fire figurer av åtte til slutt. Tallene er 8,3 og 4,4 millioner. Årene i mellom står ikke i filmen: 1911 er skrevet i bildet.
+- Filmen viser fire figurer av åtte til slutt. De nøyaktige tallene er 8,3 millioner i 1845 og 4,4 millioner i 1911.
 - Kartet viser dagens grenser.
 - Hytter, klær, skip, gods og fattighus er tegnet etter det jeg vet, ikke sammenlignet med bilder. Fargene på klærne er oppdiktet.
 - Vakta som legger lokket på gryta, og regelen på plakaten, er bilder på det regjeringen bestemte. Ordene på plakaten er ikke sitert.
@@ -64,11 +64,20 @@ Talegjenkjenning på miksen fant 496 av 520 ord. Tre setninger som falt ut, ble 
 
 ## Porter og kontroll
 
-(Fylles ut når den ferdige videoen er kontrollert.)
+Alle er grønne på den ferdige videoen: 520 ord, 240 sekunder, 79 % tale, 4 pauser på minst tre sekunder, 0 harde klipp, bevegelse 3,0 mens stemmen snakker (minst 1,5), noe tydelig skjer i 84 % av replikkene, ingen svarte eller hvite bilder, og 1,9 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 120 bilder ga største avvik 5,0 (grensen er 18).
+
+Jeg har sett hele den ferdige videoen med ett bilde i sekundet, og ni bilder på nært hold. Da stakk bokstavene ut over kanten på skiltet «STENGT» og på plakaten. Portene så det ikke. Det er rettet, og de fem bitene det gjaldt, er rendret og sett på nytt.
 
 ## Tid
 
-(Fylles ut når rendringen er ferdig.)
+| | |
+|---|---|
+| Fra start til første rendring | 03.31 til 04.07 UTC |
+| Første kjøring hos GitHub | 13 minutter. 47 av 48 biter ble ferdige. Den siste ble tegnet, men GitHubs egen opplasting svarte ikke |
+| Andre kjøring (den ene biten) | 9 minutter |
+| Tredje kjøring (skiltene) | 9 minutter |
+| Et bilde i 1080p i skyøkta | 0,75 sekunder |
+| Et bilde i 1080p hos GitHub | 1,0 til 1,5 sekunder (stikkprøve på 7 av 48 biter) |
 
 ## Miniatyr
 
