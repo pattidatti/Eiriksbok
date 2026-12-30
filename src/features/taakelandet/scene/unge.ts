@@ -19,11 +19,21 @@ export const bar = (g: T.BufferGeometry) => {
     return g;
 };
 /** Huden er lilla og grå, og oppå ligger mosen, graset og lauvet fra 300 år. */
-export const skinn = (x: number, y: number, z: number, ny: number, gras = 0) => {
-    C.copy(toner('#8d6a9c', '#cfa2cf', 0.5 + stoy(x / 5, z / 5 + y / 6) * 0.9));
+export const skinn = (x: number, y: number, z: number, ny: number, gras = 0, grov = false) => {
+    // På skrå og i flere størrelser, ellers ser du rutene i støyen på de store flatene.
+    const a = x * 0.61 + z * 0.83 + y * 0.37,
+        b = z * 0.55 - y * 0.79 + x * 0.29;
+    C.copy(
+        toner(
+            '#8d6a9c',
+            '#cfa2cf',
+            0.5 + stoy(a / 11, b / 9) * 0.8 + stoy(b / 4.3 + 5, a / 5.7) * 0.4
+        )
+    );
     // Spetter, som på en frosk.
-    const flekk = jevn(stoy(x / 2.6 + 9, z / 2.6 + y / 3), 0.2, 0.34);
-    C.lerp(fg('#6f4f86'), flekk * 0.55);
+    const flekk = jevn(stoy(a / 2.9 + 9, b / 2.5), 0.2, 0.34);
+    // Få punkter tåler ikke små spetter. Da blir de til striper.
+    if (!grov) C.lerp(fg('#6f4f86'), flekk * 0.55);
     const mose = klem((ny - 0.42 + stoy(x / 4 + 3, z / 4) * 0.7) * 2.8, 0, 1) * gras;
     return C.lerp(
         toner('#5b8a3a', '#a3c455', 0.5 + stoy(x / 3.2, z / 3.2 + 7) * 0.8 + stoy(x, z) * 0.3),
@@ -77,7 +87,10 @@ export const kropp = (fin = true) => {
         for (let i = 0; i <= n; i++) {
             const u = i / n - 0.5,
                 // Tettere ut mot kantene, der det bærer utfor.
-                x = bred * (u * 2 * 0.62 + Math.sin(u * Math.PI) * 0.38);
+                // På den enkle er det aller tettest der, for det er siden du ser nedenfra.
+                x = fin
+                    ? bred * (u * 2 * 0.62 + Math.sin(u * Math.PI) * 0.38)
+                    : bred * Math.sign(u) * (1 - (1 - Math.abs(u) * 2) ** 2.4);
             rad.push([x, ryggflate(klem(x, -bred * 0.9995, bred * 0.9995), z), z]);
         }
         const y0 = topp - 23,
@@ -93,7 +106,7 @@ export const kropp = (fin = true) => {
     const { topp } = profilen(-60);
     rader.unshift(rader[0].map(() => [0, topp - 12, -62.5]));
     return vev(rader, (x, y, z, ny) => {
-        skinn(x, y, z, ny, 1);
+        skinn(fin ? x : x * 0.6, fin ? y : y * 0.6, fin ? z : z * 0.6, ny, 1, !fin);
         const jord = sti(x, z) * jevn(ny, 0.75, 0.95) * (y > -4 ? 1 : 0);
         if (jord > 0.01)
             C.lerp(TONE.copy(toner('#8a6a48', '#b8935f', 0.5 + stoy(x, z))), jord * 0.85);
@@ -132,7 +145,7 @@ export const hodet = (fin = true) => {
         rader.push(rad);
     }
     return vev(rader, (x, y, z, ny) => {
-        skinn(x, y, z, ny, 0.72);
+        skinn(x, y, z, ny, 0.72, !fin);
         // Myk og rosa rundt øret.
         const o = Math.hypot(x - OREHULL.x, z - OREHULL.z);
         return C.lerp(fg('#d08f92'), (1 - jevn(o, 1.6, 4.4)) * (y > 0 ? 0.9 : 0));

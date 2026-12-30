@@ -202,8 +202,8 @@ export class Haugen {
         this.reis(0);
         videre(s.sp, TRINN.rygg);
         if (m.rom.size) return;
-        this.om(1.2, () => this.tanke(ROPER.vaakner));
-        this.om(5.2, () => this.tanke(ROPER.snudd));
+        this.om(3.8, () => this.tanke(ROPER.vaakner));
+        this.om(7.4, () => this.tanke(ROPER.snudd));
     }
     gikkUt() {
         this.scene?.dispose();
@@ -347,6 +347,13 @@ export class Haugen {
         if (s.naa - this.hinttid < 5) return;
         this.hinttid = s.naa;
         s.tavle.si(tekst);
+    }
+    /** Er dette det oppdraget står og venter på at du lager? */
+    trenger(id: string) {
+        if (id === 'gripekrok') return trinnet(this.s.sp) === TRINN.opp && !this.har(id);
+        if (!this.scene || this.m.tvist) return false;
+        if (id === 'kloepinne') return !this.apen(PORT.hand) && !this.har(id);
+        return id === 'oerepropp' && this.apen(PORT.hand) && !this.har(id);
     }
     private har(t: Tingen) {
         return antall(this.s.sp.sekk, t) > 0;
@@ -646,6 +653,7 @@ export class Haugen {
     }
 
     /* ---------- nyset ---------- */
+    private nysehint = 0;
     private nr = -1;
     private varslet = false;
     private rykk(dt: number) {
@@ -665,7 +673,8 @@ export class Haugen {
                 this.ungen('AAA...', 2.1);
                 lyd('snork', 1);
             });
-            this.hint('Den skal nyse! Hopp akkurat når det smeller!');
+            // Etter et par nys vet du hva du skal gjøre.
+            if (++this.nysehint <= 2) this.hint('Den skal nyse! Hopp akkurat når det smeller!');
         }
         if (r.om < RYKK.varsel) s.kamera.stot(dt * 0.9 * (1 - r.om / RYKK.varsel));
         if (this.nr === r.nr) return;
@@ -822,7 +831,7 @@ export class Haugen {
             opp: 5,
             s: 0.3,
         });
-        if (!this.sagt) this.om(0.9, () => this.rop(ROPER.tvist[1], k, 3.4));
+        if (!this.sagt) this.om(1.6, () => this.rop(ROPER.tvist[1], k, 3.4));
         this.sagt = true;
     }
     private sagt = false;
@@ -1045,7 +1054,7 @@ export class Haugen {
                 s.tavle.nyttSted(...t);
                 if (q.i === ROM.skog)
                     ROPER.gravere.forEach((r, i) =>
-                        this.om(0.8 + i * 2.6, () => {
+                        this.om(3.4 + i * 2.8, () => {
                             const k = s.fiender.liste.find(
                                 (p) => p.t !== 'dod' && p.dyr === 'tusse' && p.z < -12
                             );

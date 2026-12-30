@@ -106,6 +106,23 @@ const orerom = () => {
     m.computeVertexNormals();
     return unge.bar(m);
 };
+/** Kjøttet utenfor veggen, som blir borte i mørket. Uten det står du på kanten av ingenting. */
+const utenfor = () => {
+    const g = new T.RingGeometry(13.6, 34, 48, 5)
+            .rotateX(-Math.PI / 2)
+            .translate(ORE.x, -0.06, ORE.z),
+        p = g.attributes.position,
+        c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+        const d = Math.hypot(p.getX(i) - ORE.x, p.getZ(i) - ORE.z),
+            f = toner('#8f4c54', '#150a12', jevn(d, 14, 30));
+        c.set([f.r, f.g, f.b], i * 3);
+    }
+    g.deleteAttribute('uv');
+    g.setAttribute('color', new T.BufferAttribute(c, 3));
+    g.setAttribute('tint', new T.BufferAttribute(new Float32Array(p.count), 1));
+    return unge.bar(g);
+};
 /** Voks og hår langs veggen i øret. */
 const orepynt = () => {
     const b = myk(),
@@ -208,7 +225,16 @@ const tauet = () => {
     );
     return b.geo(0);
 };
-type Slag = Pynteting['slag'] | 'tust' | 'tott' | 'baal' | 'kant' | 'tau';
+type Slag =
+    | Pynteting['slag']
+    | 'tustLav'
+    | 'granLav'
+    | 'bjorkLav'
+    | 'tust'
+    | 'tott'
+    | 'baal'
+    | 'kant'
+    | 'tau';
 const FORM: Record<Slag, () => T.BufferGeometry> = {
     gran: () => TREFORMER.gran[0].naer(),
     bjork: () => TREFORMER.bjork[0].naer(),
@@ -225,6 +251,9 @@ const FORM: Record<Slag, () => T.BufferGeometry> = {
     brønn: () => bronn(),
     hårtopp: unge.haartopp,
     tust: () => unge.haartust(),
+    tustLav: () => unge.haartust(false),
+    granLav: () => TREFORMER.gran[0].mellom(),
+    bjorkLav: () => TREFORMER.bjork[0].mellom(),
     tott: () => unge.haartopp(),
     baal: () => ben.baal(),
     kant: orekant,
@@ -247,6 +276,7 @@ const DELER: Record<string, () => T.BufferGeometry> = {
     arm: unge.armen,
     bein: unge.beinet,
     orerom,
+    utenfor,
     orepynt,
     bunn: ben.kistebunn,
     lokk: ben.kistelokk,
@@ -338,8 +368,8 @@ export class Ryggscene implements Romscene {
         this.mesh(ryggform('hode'), y, this.hud, false);
         this.mesh(ryggform('nakke'), y, this.hud, false);
         yield;
-        this.mesh(ryggform('ansikt'), y, this.hud);
-        this.mesh(ryggform('ansiktsting'), y);
+        this.mesh(ryggform('ansikt'), y, this.hud, false);
+        this.mesh(ryggform('ansiktsting'), y, this.mat, false);
         yield;
         for (const s of [1, -1]) {
             const o = this.mesh(ryggform(s > 0 ? 'ore1' : 'ore2'), y, this.hud);
@@ -349,7 +379,7 @@ export class Ryggscene implements Romscene {
                 ['arm', SKULDER, false],
                 ['bein', HOFTE, true],
             ] as const) {
-                const m = this.mesh(ryggform(navn), y, this.hud);
+                const m = this.mesh(ryggform(navn), y, this.hud, this.hoy);
                 m.position.set(x * s, h, z);
                 m.scale.x = s;
                 // Den motsatte armen og beinet går sammen, slik alle som krabber, gjør det.
@@ -359,6 +389,7 @@ export class Ryggscene implements Romscene {
         }
         yield* this.pynten();
         this.mesh(ryggform('orerom'), this.indre, this.hud, false);
+        this.mesh(ryggform('utenfor'), this.indre, this.hud, false);
         this.mesh(ryggform('orepynt'), this.indre);
         yield;
         this.kisten();
@@ -405,7 +436,8 @@ export class Ryggscene implements Romscene {
         for (const [slag, l] of alle) {
             const tre = slag === 'gran' || slag === 'bjork',
                 haar = slag === 'tust' || slag === 'tott' || slag === 'hårtopp',
-                g = ryggform(slag),
+                // Skolemaskinen får enklere trær og hår. Du ser det knapt når alt er i bevegelse.
+                g = ryggform(!this.hoy && (tre || slag === 'tust') ? `${slag}Lav` : slag),
                 o = hvitfarge(
                     new T.InstancedMesh(
                         g,

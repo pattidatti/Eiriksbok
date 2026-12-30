@@ -358,6 +358,8 @@ export const gjoremaal = (s: Spill): Naa[] => {
                       av: 1,
                   },
               ];
+    // Mens trollungen våkner, er det den du skal se på.
+    if (s.borghild.opptatt) return [];
     const paa = s.haug.gjoremaal;
     if (paa)
         return l[0]?.id === 'opp'

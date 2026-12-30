@@ -487,6 +487,9 @@ export class Borghild {
         s.ute.add(this.rot);
         s.natur.rydd(HAUGEN.x, HAUGEN.z, HAUGEN.r + 2);
         s.natur.rydd(BORGHILD.x, BORGHILD.z, 5);
+        // Fri sikt til ansiktet når den reiser seg.
+        s.natur.rydd(97, -27, 9);
+        s.natur.rydd(108, -35, 9);
         s.natur.rydd(FURUA.x, FURUA.z, 5);
         for (const d of [-20, 0, 20, 38])
             s.natur.rydd(SOVER.x + Math.sin(SOVER.r) * d, SOVER.z + Math.cos(SOVER.r) * d, 14);

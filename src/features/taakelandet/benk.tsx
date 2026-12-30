@@ -135,6 +135,8 @@ const oppskriftene = (s: Spill, benk: Benk) => {
         alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
+        // Det oppdraget ditt venter på, ligger øverst.
+        venter = (o: Oppskrift) => +s.haug.trenger(o.id),
         senere = alle
             .filter((o) => !eies(s.sp, o) && laast(s.sp, o))
             .sort((a, b) => igjen(a) - igjen(b)),
@@ -149,7 +151,7 @@ const oppskriftene = (s: Spill, benk: Benk) => {
     return {
         naa: alle
             .filter((o) => !eies(s.sp, o) && !laast(s.sp, o))
-            .sort((a, b) => mangler(a) - mangler(b)),
+            .sort((a, b) => venter(b) - venter(a) || mangler(a) - mangler(b)),
         snart: senere.slice(0, 2),
         resten: [...senere.slice(2), ...alle.filter((o) => eies(s.sp, o))],
     };
@@ -194,7 +196,11 @@ export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
         plass = (o: Oppskrift) => (rekke.includes(o.id) ? rekke.indexOf(o.id) : 1e3),
         naa = [...klare].sort((a, b) => plass(a) - plass(b)),
         alle = [...naa, ...snart, ...resten],
-        valgt = alle.find((o) => o.id === valg) ?? naa.find((o) => staar(s, o).kan) ?? alle[0],
+        valgt =
+            alle.find((o) => o.id === valg) ??
+            naa.find((o) => s.haug.trenger(o.id)) ??
+            naa.find((o) => staar(s, o).kan) ??
+            alle[0],
         rad = (o: Oppskrift) => (
             <Rad
                 key={o.id}
