@@ -114,6 +114,8 @@ export type Figur = {
     holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'hammer' | 'kost' | null;
     /** Holder vakt: skjoldet er på armen hele tida, og sverdet på ryggen. */
     vakt?: boolean;
+    /** Sekunder igjen med skjoldet løftet. */
+    vern?: number;
     /** Det figuren eier. Klær, våpen på ryggen og verktøy tegnes etter dette. */
     utstyr: Utstyr | null;
     /** Det folk i byen holder på med. */
@@ -713,6 +715,7 @@ export class Folk {
         m.ut += ((f.svever > 0.3 ? 1 : 0) - m.ut) * Math.min(1, dt * 11);
         m.skjold = klem(m.skjold + (skjoldFramme(f) ? dt : -dt) * 6, 0, 1);
         f.spiser = Math.max(0, f.spiser - dt);
+        if (f.vern) f.vern = Math.max(0, f.vern - dt);
         return dt;
     }
     tegn(f: Figur) {
@@ -999,6 +1002,12 @@ export class Folk {
         } else if (sekk) U.sekk(f, bryst, sekk, rust, blink);
         else if (!utst && f.f.sekk && !skjult) this.veisekk(f, bryst, c(f.f.sekk));
         /* armene, og det høyre hånd holder */
+        // Med skjoldet løftet står venstre arm rett fram, foran brystet.
+        if (f.vern) {
+            Z.vs = -1.35;
+            Z.va = -0.75;
+            Z.vu = -0.15;
+        }
         // Skulderen følger armen: fram, bak og opp.
         const skulder = (s: number) => klem(-s - 1.2, 0, 1.5) * 0.035,
             fremI = (s: number) => -Math.sin(klem(s, -1.57, 1)) * 0.035;
