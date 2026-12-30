@@ -1,5 +1,6 @@
 // Byggesettet: modeller av enkle former, og materialet som alt i verden deler.
 
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
@@ -998,6 +999,30 @@ const HVITT = new T.Color(1, 1, 1),
     /** Skyggene uten lag rekker 46 meter til hver side av deg. */
     SKYGGEVIDDE = 75;
 /** Mange like ting i ett tegnekall. Plassene settes på nytt hver gang noe endrer seg. */
+const delte = new WeakMap<T.BufferGeometry, T.BufferGeometry>();
+/**
+ * Formene våre er løse trekanter, så et hjørne som tre trekanter møtes i, ligger der tre ganger og regnes ut tre
+ * ganger. Her slås like hjørner sammen, så skjermkortet regner hvert av dem én gang. Bildet blir helt likt, for
+ * bare hjørner som er like i alt (plass, retning, farge) deles. Trekantene står i samme rekkefølge som før.
+ */
+export const delteHjorner = (geo: T.BufferGeometry) => {
+    if (
+        geo.index ||
+        Object.keys(geo.morphAttributes).length ||
+        Object.values(geo.attributes).some(
+            (a) => (a as T.InstancedBufferAttribute).isInstancedBufferAttribute
+        )
+    )
+        return geo;
+    let g = delte.get(geo);
+    if (!g) {
+        g = mergeVertices(geo, 1e-5);
+        // Sparer vi ikke minst en femdel, er det ikke verdt en liste til.
+        if (g.attributes.position.count > geo.attributes.position.count * 0.8) g = geo;
+        delte.set(geo, g);
+    }
+    return g;
+};
 export class Mange {
     readonly m: T.InstancedMesh;
     readonly maks: number;
@@ -1017,7 +1042,7 @@ export class Mange {
     ) {
         this.maks = maks;
         this.skygge = skygge;
-        this.m = hvitfarge(new T.InstancedMesh(geo, mat, maks));
+        this.m = hvitfarge(new T.InstancedMesh(delteHjorner(geo), mat, maks));
         this.m.instanceMatrix.setUsage(T.DynamicDrawUsage);
         this.m.castShadow = skygge;
         if (skygge && mat.userData.lov) this.m.customDepthMaterial = lovskygge();
