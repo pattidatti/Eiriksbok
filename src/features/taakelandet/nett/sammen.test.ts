@@ -1,6 +1,7 @@
 // Den første timen med flere elever på en gang: tyvene, gårdene, hulene, og det å hjelpe hverandre.
 
 import { describe, expect, it, vi } from 'vitest';
+import { bakholdene, iBakhold } from '../regler/bakhold';
 import { GARDER } from '../regler/gardene';
 import { beboere, lagHule } from '../regler/hule';
 import type { Kryp } from '../regler/kryp';
@@ -419,5 +420,40 @@ describe('trollbrua med to', () => {
         kjor(t, 6);
         expect(kryp(b).some((k) => k.verv === 'bruse')).toBe(true);
         expect(b.alle('port')).not.toContainEqual(['port', KLART + 3]);
+    });
+});
+
+describe('bakhold med to', () => {
+    const gaa = (gjortB: Record<string, number>) => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            // Lavt nivå, så to nye elever kan møte det.
+            sted = bakholdene(Date.now()).find((q) => q.slag === 'stokk' && q.niva < 6)!,
+            p = iBakhold(sted, -60, 0),
+            borte = iBakhold(sted, -140, 0);
+        med(a, { iland: 1, sovet: 1 });
+        med(b, { iland: 1, ...gjortB });
+        // De kommer gående langs veien sammen.
+        a.gaa(borte.x, borte.z);
+        b.gaa(borte.x + 3, borte.z);
+        kjor(t, 1);
+        svar(a);
+        svar(b);
+        kjor(t, 3);
+        a.gaa(p.x, p.z);
+        b.gaa(p.x + 3, p.z);
+        kjor(t, 2);
+        const her = (e: Elev) =>
+            kryp(e).filter((k) => Math.hypot(k.x - sted.x, k.z - sted.z) < 14 && k.dyr === 'tusse');
+        return [her(a), her(b)];
+    };
+    it('gir begge de samme tussene bak stokken', () => {
+        const [a, b] = gaa({ sovet: 1 });
+        expect(a.length).toBeGreaterThan(1);
+        expect(b.map((k) => k.id)).toEqual(a.map((k) => k.id));
+    });
+    it('lar dem gå i fred når den ene er helt ny', () => {
+        expect(gaa({})[0]).toHaveLength(0);
     });
 });

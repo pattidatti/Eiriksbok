@@ -377,6 +377,9 @@ export class Reirvakt {
             if (!p || this.er(b.id, naa)) continue;
             // Kommer en som er ny, sammen med de andre, er det fred for alle.
             const her = folk.filter((q) => Math.hypot(b.x - q.x, b.z - q.z) < 110);
+            // Bare edderkoppene får dukke opp rett foran deg. De andre skal stå der når du kommer.
+            if (b.slag !== 'spinn' && her.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < 38))
+                continue;
             if (!her.every((q) => klar(q, b))) continue;
             for (const k of fyllBakhold(b, p, her.length)) nye(k);
             this.levende.add(b.id);

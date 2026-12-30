@@ -129,6 +129,26 @@ describe('bakholdene på veiene', () => {
         expect(gaa(tid, b, 20, true, 6, -SLIPPER - 3).l).toHaveLength(0);
         expect(gaa(tid, b, 20).l.length).toBeGreaterThan(1);
     });
+    it('dukker ikke opp rett foran deg', () => {
+        const { tid, b } = finn('stokk'),
+            v = new Reirvakt(() => tid),
+            nye: Kryp[] = [],
+            steg = (d: number) =>
+                v.steg(
+                    0,
+                    [iBakhold(b, d, 0)],
+                    [],
+                    () => 0,
+                    (k) => k.bo === b.id && nye.push(k),
+                    () => {},
+                    () => true,
+                    () => true
+                );
+        steg(20);
+        expect(nye).toHaveLength(0);
+        steg(60);
+        expect(nye.length).toBeGreaterThan(1);
+    });
     it('kommer ikke igjen etter at du har slått dem', () => {
         const { tid, b } = finn('troll'),
             { l, v } = gaa(tid, b, 14);
