@@ -392,6 +392,24 @@ const TEGN = {
             />
         </>
     ),
+    deg: (
+        <>
+            <circle
+                cx="16"
+                cy="9.6"
+                r="5.2"
+                fill="currentColor"
+                fillOpacity="0.18"
+                strokeWidth="2.1"
+            />
+            <path
+                d="M6.2 27.4C6.6 20 10.4 17.4 16 17.4S25.4 20 25.8 27.4Z"
+                fill="currentColor"
+                fillOpacity="0.18"
+                strokeWidth="2.1"
+            />
+        </>
+    ),
     bok: (
         <>
             <path

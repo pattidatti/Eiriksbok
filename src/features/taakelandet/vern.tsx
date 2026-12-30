@@ -2,16 +2,18 @@
 
 import { Component, type ReactNode } from 'react';
 import type { Spill } from './spill';
+import type { Vinduslag } from './stand';
 
-export class Vern extends Component<{ s: Spill; children: ReactNode }, { feil: boolean }> {
+type Props = { s: Spill; v: Vinduslag; children: ReactNode };
+export class Vern extends Component<Props, { feil: boolean }> {
     state = { feil: false };
     static getDerivedStateFromError() {
         return { feil: true };
     }
     componentDidCatch(feil: unknown) {
-        const { s } = this.props;
+        const { s, v } = this.props;
         console.error('Et vindu i Tåkelandet falt ut', feil);
-        s.vindu(null);
+        s.lukk(v);
         s.tavle.si('Det vinduet virket ikke akkurat nå. Prøv igjen.', 'varsel');
     }
     render() {

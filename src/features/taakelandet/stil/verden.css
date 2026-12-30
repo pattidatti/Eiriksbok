@@ -385,7 +385,7 @@
 .taake-kart.medliste :is(.troll, .rose) {
     display: none;
 }
-@media (max-width: 720px) and (min-height: 481px) {
+@container vindu (max-width: 720px) {
     .taake-finnhvem {
         top: auto;
         right: 0;
@@ -412,40 +412,7 @@
         padding-top: 4.6em;
     }
 }
-/* Arket er brettet ut over hele skjermen. */
-.taake-vindu.utbrett.bred {
-    width: 100%;
-    max-width: 96em;
-    height: 100%;
-    padding: 0;
-    background: var(--papir);
-    animation-name: taake-brett-ut;
-}
-@keyframes taake-brett-ut {
-    from {
-        opacity: 0;
-        transform: scaleX(0.82);
-    }
-}
-.taake-vindu.utbrett header {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    z-index: 2;
-    padding: 1em 5em 1.6em 1.3em;
-    background: radial-gradient(60% 100% at 0% 0%, #e2cd9ff2 30%, #e2cd9f00);
-    pointer-events: none;
-}
-.taake-vindu.utbrett header p {
-    text-shadow:
-        0 0 3px #e2cd9f,
-        0 0 6px #e2cd9f,
-        0 0 9px #e2cd9f;
-}
-.taake-vindu.utbrett header button {
-    pointer-events: auto;
-}
+/* Kartet fyller hele vinduet. */
 .taake-vindu.utbrett .taake-innhold {
     padding: 0;
     overflow: hidden;
@@ -464,11 +431,6 @@
         height: 4.6em;
     }
     .taake-kart .rose {
-        display: none;
-    }
-}
-@media (max-width: 900px), (max-height: 480px) {
-    .taake-vindu.utbrett header p {
         display: none;
     }
 }
@@ -859,7 +821,7 @@
 }
 
 /* ---------- mindre skjermer ---------- */
-@media (max-width: 900px) {
+@container vindu (max-width: 900px) {
     .taake-oppskrifter,
     .taake-varer,
     .taake-par,
@@ -867,7 +829,7 @@
         column-gap: 1.6em;
     }
 }
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-hvem,
     .taake-par {
         grid-template-columns: 1fr;

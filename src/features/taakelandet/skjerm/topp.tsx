@@ -159,7 +159,7 @@ const LESETID = 4000;
 export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const naa = useVelg(s, nokkel),
         [apen, settApen] = useState({ naa, ute: true, alle: false }),
-        vindu = useVelg(s, (q) => !!q.tavle.s.vindu),
+        vindu = useVelg(s, (q) => q.tavle.s.vindu === 'speil'),
         over = useRef(false),
         [q, ...flere] = sakene(s),
         // Står det noe stort midt på skjermen, venter målet til du har lest det.

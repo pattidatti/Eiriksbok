@@ -1,20 +1,36 @@
 // Rammen rundt alle vinduer. Har vinduet en `hvem`, står den personen bak disken og sier noe.
 
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { dempet, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
-import { Tittel } from './drakt/tittel';
+import { Vinduet, useDra } from './dra';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
 import type { Mester } from './regler/prover';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
-import { gevinst } from './stand';
+import { gruppen } from './stand';
 
 /** De som jobber ved benkene, er bare i byen. Ute i skogen lager du ting alene. */
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
 /** Her betaler du eller får betalt, så her ser du hvor mye du har. */
 const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk', 'stall'];
+/** Hvor ansiktet er i hvert portrett, fra venstre og ovenfra. */
+const ANSIKT: Partial<Record<Rolle, [number, number]>> = {
+    falk: [0.58, 0.35],
+    kaptein: [0.58, 0.31],
+    kart: [0.52, 0.37],
+    krukkemaker: [0.51, 0.31],
+    smed: [0.49, 0.31],
+    stall: [0.58, 0.39],
+    vaktsjef: [0.58, 0.61],
+    vert: [0.49, 0.24],
+    bank: [0.49, 0.33],
+    kokk: [0.49, 0.33],
+    tomt: [0.48, 0.35],
+};
+/** Tegnet i hjørnet, når det ikke står noen bak disken. */
+const IKON = { sekk: 'sekk', deg: 'deg', sted: 'hammer', kart: 'kart', meny: 'meny' } as const;
 
 export const Ramme = ({
     s,
@@ -52,58 +68,67 @@ export const Ramme = ({
         ),
         [borte, settBorte] = useState(false),
         [demp] = useState(() => dempet(s)),
-        // Fikk du noe stort, toner boka bort så lenge det vises.
-        viker = useVelg(s, (q) => gevinst(q.tavle.s)),
+        id = useContext(Vinduet),
+        { boks, haandtak } = useDra(id),
+        lag = useVelg(s, (q) => q.tavle.s.vinduer.indexOf(id)),
         fjes = person && !borte;
     return (
-        <div
-            className={`taake-bak ${fjes ? 'fjes' : ''} ${viker ? 'viker' : ''}`}
-            onPointerDown={(e) => {
-                if (e.target !== e.currentTarget) return;
-                if (viker) s.tavle.videre();
-                else s.vindu(null);
-            }}
-        >
+        <div className={`taake-bak ${fjes ? 'fjes' : ''}`} style={{ zIndex: lag + 1 }}>
             <div
-                className={`taake-vindu ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''} ${utbrett ? 'utbrett' : ''}`}
+                ref={boks}
+                className={`taake-vindu ${gruppen(id)} ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''} ${utbrett ? 'utbrett' : ''}`}
                 style={{ '--demp': demp } as React.CSSProperties}
                 role="dialog"
                 aria-label={tittel}
+                // Vinduet du rører ved, legger seg øverst.
+                onPointerDownCapture={() => s.frem(id)}
                 onClickCapture={() => s.tavle.trykk()}
+                // Ellers ville mellomrom trykke på knappen igjen i stedet for å hoppe.
+                onClick={(e) => e.detail && (e.target as HTMLElement).closest('button')?.blur()}
             >
-                <header>
-                    {fjes && (
-                        <img
-                            className="taake-person"
-                            src={folkebilde(person.hvem)}
-                            alt=""
-                            draggable={false}
-                            onError={() => settBorte(true)}
-                        />
-                    )}
-                    <Tittel key={tittel}>{tittel}</Tittel>
-                    {person ? (
-                        <p className={fjes ? 'taake-sier' : ''}>{sier ?? person.sier}</p>
-                    ) : (
-                        under && <p>{under}</p>
-                    )}
-                    {person && HANDEL.includes(person.hvem) && (
-                        <p className="taake-pung">
-                            <Tegn n="mynt" /> Du har <b>{s.sp.penger}</b> kobber
-                        </p>
-                    )}
-                    {faner && <nav className="taake-faner">{faner}</nav>}
+                <header {...haandtak}>
+                    <span className="taake-portrett">
+                        {fjes ? (
+                            <img
+                                className="taake-person"
+                                src={folkebilde(person.hvem)}
+                                style={
+                                    {
+                                        '--x': ANSIKT[person.hvem]?.[0] ?? 0.48,
+                                        '--y': ANSIKT[person.hvem]?.[1] ?? 0.37,
+                                    } as React.CSSProperties
+                                }
+                                alt=""
+                                draggable={false}
+                                onError={() => settBorte(true)}
+                            />
+                        ) : (
+                            <Tegn n={IKON[gruppen(id)]} />
+                        )}
+                    </span>
+                    <h2>{tittel}</h2>
                     <button
                         type="button"
                         className="lukk"
                         aria-label="Lukk"
-                        onClick={() => s.vindu(null)}
+                        onClick={() => s.lukk(id)}
                     >
                         <Tegn n="lukk" />
                     </button>
                 </header>
+                {person ? (
+                    <p className="taake-sier">{sier ?? person.sier}</p>
+                ) : (
+                    under && <p className="taake-sier">{under}</p>
+                )}
                 <div className="taake-innhold">{children}</div>
                 {fot}
+                {person && HANDEL.includes(person.hvem) && (
+                    <p className="taake-pung">
+                        <b>{s.sp.penger}</b> <Tegn n="mynt" />
+                    </p>
+                )}
+                {faner && <nav className="taake-faner">{faner}</nav>}
             </div>
         </div>
     );

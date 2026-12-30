@@ -141,7 +141,7 @@
 .taake-falk footer button {
     margin-left: 2.1em;
 }
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-falk {
         grid-template-columns: 1fr;
         align-content: start;

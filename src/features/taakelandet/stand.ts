@@ -9,6 +9,7 @@ import { type Ferdighet, type Krukke, type Tingen } from './regler/ting';
 export type Vindu =
     | null
     | 'sekk'
+    | 'deg'
     | 'arbeidsbenk'
     | 'ovn'
     | 'smie'
@@ -33,6 +34,19 @@ export type Vindu =
     | 'stall'
     | 'falk'
     | 'annen';
+export type Vinduslag = Exclude<Vindu, null>;
+/** Ett vindu fra hver gruppe kan være oppe samtidig. */
+export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny';
+export const gruppen = (v: Vinduslag): Gruppe =>
+    v === 'sekk'
+        ? 'sekk'
+        : v === 'deg' || v === 'samling' || v === 'krukkebok'
+          ? 'deg'
+          : v === 'kart'
+            ? 'kart'
+            : v === 'meny' || v === 'folk' || v === 'flytt' || v === 'speil'
+              ? 'meny'
+              : 'sted';
 export type Melding = {
     id: number;
     tekst: string;
@@ -71,7 +85,10 @@ export type Skattenytt = {
     av: number;
 };
 export type Stand = {
+    /** Vinduet som ligger øverst. */
     vindu: Vindu;
+    /** Alle de åpne vinduene. Det siste ligger øverst. */
+    vinduer: Vinduslag[];
     meldinger: Melding[];
     /** Det som skjer hvis du trykker E. */
     bruk: string;
@@ -116,6 +133,7 @@ const SVARTID = 900;
 export class Tavle {
     s: Stand = {
         vindu: null,
+        vinduer: [],
         meldinger: [],
         bruk: '',
         xp: [],
@@ -186,10 +204,11 @@ export class Tavle {
             Object.assign(this.s, { sted: null, niva: null });
             setTimeout(this.visStort, 900);
         }
-        const apner = !!d.vindu && !this.s.vindu;
+        if (d.vindu === null && !d.vinduer) d.vinduer = [];
+        const for_ = this.s.vindu;
         Object.assign(this.s, d);
-        if (d.vindu === null) setTimeout(this.nesteMelding, 400);
-        else if (apner) this.vikForVindu();
+        if (this.s.vindu === 'speil') this.vikForSpeilet();
+        else if (for_ === 'speil') setTimeout(this.nesteMelding, 400);
         this.endret();
     }
     private visSpart = () => {
@@ -234,10 +253,10 @@ export class Tavle {
         this.trykket = performance.now();
     }
     private trykket = -1e9;
-    /** Et vindu åpnet seg over en beskjed. Den kommer igjen når vinduet er lukket. */
-    private vikForVindu() {
+    /** Speilet dekker skjermen. En beskjed som står der, kommer igjen etterpå. */
+    private vikForSpeilet() {
         const naa = this.s.meldinger.find((q) => !q.ting);
-        if (!naa || naa.slag === 'varsel') return;
+        if (!naa || naa.slag === 'varsel' || naa.svar) return;
         this.ko.unshift({ ...naa, id: ++this.nr });
         this.s.meldinger = this.s.meldinger.filter((q) => q !== naa);
     }
@@ -262,12 +281,13 @@ export class Tavle {
     private nesteMelding = () => {
         if (this.s.meldinger.some((m) => !m.ting)) return;
         if (!this.ko.length) return;
-        // Nytt om verden kan vente til kampen er over. Er boka åpen, slipper bare svar og varsler fram.
-        const { vindu } = this.s,
+        // Nytt om verden kan vente til kampen er over. Ser du i speilet, slipper bare svar og varsler fram.
+        const speiler = this.s.vindu === 'speil',
             travelt = this.travelt(),
             i = this.ko.findIndex(
                 (q) =>
-                    q.slag === 'varsel' || ((!vindu || q.svar) && !(travelt && q.slag === 'nyhet'))
+                    q.slag === 'varsel' ||
+                    ((!speiler || q.svar) && !(travelt && q.slag === 'nyhet'))
             );
         if (i < 0) {
             clearTimeout(this.senere);

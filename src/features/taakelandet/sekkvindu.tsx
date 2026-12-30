@@ -1,10 +1,8 @@
 // Sekken, ferdighetene og krukkeboka. De bor i samme vindu, med faner mellom seg.
 
 import { useState, type ReactNode } from 'react';
-import { Tegning } from './drakt/blekk';
 import { Ferdbilde } from './drakt/ferdbilde';
 import { Tegn } from './drakt/tegn';
-import { trollstripa } from './drakt/troll';
 import { Dukke } from './dukke';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
@@ -171,66 +169,18 @@ const Krukkebok = ({ ikon }: Omit<Felles, 's'>) => {
         </>
     );
 };
-const Innholdet = ({ s, ikon }: Felles) => {
-    const [valgt, velg] = useState(-1),
-        sp = s.sp,
-        p = sp.sekk[valgt] ?? null;
-    return (
-        <div className="taake-to sekken">
-            <Dukke s={s} ikon={ikon} />
-            <div>
-                <Plasser sekk={sp.sekk} ikon={ikon} valgt={valgt} velg={velg} />
-                <div className="taake-valgt">
-                    {p ? (
-                        <>
-                            <strong>{TING[p.t].navn}</strong>
-                            <p>{TING[p.t].om}</p>
-                            <div className="rad">
-                                {TING[p.t].slag === 'mat' && (
-                                    <button
-                                        type="button"
-                                        className="hoved"
-                                        onClick={() => s.spis(p.t)}
-                                    >
-                                        Spis
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        s.leggFra(valgt);
-                                        velg(-1);
-                                    }}
-                                >
-                                    Legg fra deg
-                                </button>
-                            </div>
-                        </>
-                    ) : (
-                        <p>
-                            {s.sp.sekk.some(Boolean)
-                                ? 'Trykk på en ting.'
-                                : s.hauger.some((q) => q.mistet)
-                                  ? 'Tom. Den gamle sekken er merket av på kartet.'
-                                  : 'Tom. Den blir fort for liten.'}
-                        </p>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-};
 const FANER = [
-    ['sekk', 'Sekken', 'sekk'],
-    ['samling', 'Samlingen', 'samling'],
+    ['utstyr', 'Utstyr', 'sekk'],
     ['ferdigheter', 'Ferdigheter', 'evner'],
+    ['samling', 'Samlingen', 'samling'],
     ['krukkebok', 'Krukkeboka', 'belte'],
 ] as const;
 type Fane = (typeof FANER)[number][0];
-export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
+/** Deg selv: det du har på deg, det du kan, og det du har funnet. */
+export const Degvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     const [fane, settFane] = useState(start),
         flate: Record<Fane, ReactNode> = {
-            sekk: <Innholdet s={s} ikon={ikon} />,
+            utstyr: <Dukke s={s} ikon={ikon} />,
             samling: <Samling s={s} />,
             ferdigheter: <Ferdigheter s={s} ikon={ikon} />,
             krukkebok: <Krukkebok ikon={ikon} />,
@@ -238,17 +188,8 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     return (
         <Ramme
             s={s}
-            tittel={
-                fane === 'sekk' && !s.sp.utstyr.sekk
-                    ? 'Lommene'
-                    : FANER.find(([f]) => f === fane)![1]
-            }
+            tittel={fane === 'utstyr' ? 'Deg selv' : FANER.find(([f]) => f === fane)![1]}
             bred
-            fot={
-                fane === 'sekk' && (
-                    <Tegning className="taake-stripe" tegn={trollstripa} navn="stripe" />
-                )
-            }
             faner={
                 <>
                     {FANER.filter(([, , d]) => harFaatt(s.sp, d)).map(([f, navn]) => (
