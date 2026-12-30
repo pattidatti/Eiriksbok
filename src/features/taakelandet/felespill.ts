@@ -2,6 +2,7 @@
 // slag ligger nøyaktig der reglene sier at det ligger. `Felespill` eier også klokka som teller slagene.
 
 import { lydanlegg, effektanlegg } from './lyd';
+import { klem } from './regler/tall';
 
 /** Tempoet slåtten er laget i. Spilles den fortere, blir den også lysere, og det høres ut som om det haster. */
 const LAGET = 104,
@@ -75,7 +76,7 @@ const tramp = (a: BaseAudioContext, ut: AudioNode, t: number, v: number) => {
         q = a.createGain();
     k.type = 'square';
     k.frequency.value = 1250;
-    q.gain.setValueAtTime(v * 0.13, t);
+    q.gain.setValueAtTime(v * 0.22, t);
     q.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
     k.connect(q).connect(ut);
     k.start(t);
@@ -150,13 +151,15 @@ export class Felespill {
         if (!this.gaar) return;
         this.slag += (dt * this.bpm) / 60;
         const a = lydanlegg();
-        if (!a || !slaatten) return this.kutt();
+        if (!a || !slaatten || a.ac.state !== 'running') return this.kutt();
         const { k } = this,
             na = a.ac.currentTime;
         if (k && k.ac === a.ac && k.bpm === this.bpm) {
-            // Hakket det litt, ligger lyden foran eller bak det du ser. Da begynner den på nytt på rett sted.
             const feil = k.fra + ((na - k.fra0) * this.bpm) / 60 - this.slag;
-            if (Math.abs(feil) < 0.12) {
+            // Det er lyden som har rett. Hakker bildet, tar takta den igjen med en gang, og ellers glir den
+            // etter. Slåtten selv hopper aldri, og takta går aldri merkbart bakover.
+            if (feil > -0.3) {
+                this.slag += feil > 0.12 ? feil : feil * Math.min(1, dt * 5);
                 if (Math.abs(styrke - this.styrke) > 0.02)
                     k.g.gain.setTargetAtTime((this.styrke = styrke) * 0.9, na, 0.15);
                 return;
@@ -171,7 +174,10 @@ export class Felespill {
         g.gain.setValueAtTime(0, na);
         g.gain.linearRampToValueAtTime(styrke * 0.9, na + 0.05);
         n.connect(g).connect(a.ut);
-        n.start(na, ((this.slag % SLAG) * 60) / LAGET);
+        // En telefon bruker litt tid på å få lyden ut. Vi begynner så mye lenger framme, så du hører slaget
+        // akkurat når ringen treffer.
+        const sent = klem(a.ac.outputLatency || a.ac.baseLatency || 0, 0, 0.25);
+        n.start(na, (((this.slag + (sent * this.bpm) / 60) % SLAG) * 60) / LAGET);
         this.styrke = styrke;
         this.k = { n, g, ac: a.ac, fra: this.slag, fra0: na, bpm: this.bpm };
     }

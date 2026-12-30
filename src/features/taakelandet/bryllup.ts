@@ -53,7 +53,7 @@ import {
 } from './regler/bryllup';
 import { romVed, type Hule } from './regler/hule';
 import { aapnePorter, huskPort } from './regler/krims';
-import { nyttKryp, type Kryp } from './regler/kryp';
+import { gjorSjef, nyttKryp, type Kryp } from './regler/kryp';
 import { jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
 import { TING, antall, legg, plassTil, ta, type Tingen } from './regler/ting';
 import { Bryllupsscene, type Halen } from './scene/bryllup';
@@ -72,6 +72,8 @@ const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     /** Så lenge er kvilen du får av å danse, og så lang kan den bli. */
     HVILE = 60,
     HVILEMAKS = 900,
+    /** Så lenge etter at han er slått, går buret rundt Astrid i stykker. */
+    FRI = 4.5,
     TOPP = [GRYNSEKK, KVAEN];
 /** Bunaden, håret og hodene til huldrefolket. */
 const KJOLER = ['#a3263a', '#2f6b52', '#33507f', '#7a3f7c', '#b86a2c', '#3f7f8a'],
@@ -87,6 +89,11 @@ const gjest = (i: number): Utseende => {
         hode: (['fletter', 'hale', 'krolle', 'skjegg', 'kort'] as const)[i % 5],
         ansikt: Math.floor(r() * 4),
     };
+};
+/** Gjestene i ring rundt vielsen. Ingen står i døra eller foran bruden. */
+const plassen = (i: number, n: number) => {
+    const v = (i / n) * Math.PI * 2 + 0.28;
+    return Math.abs(v - Math.PI) < 0.3 ? v + 0.42 : v;
 };
 type Person = { f: Figur; hjem: P & { r: number }; hale: 0 | 1 };
 
@@ -139,6 +146,10 @@ export class Bryllup {
         this.intro = 0;
         this.del = 0;
         this.seier = -1;
+        this.brudgom = null;
+        // Har du vært her før, er Astrid hjemme, og ingen taler trengs.
+        this.omkamp = this.etterpaa;
+        if (this.omkamp) this.sett.add(99);
         this.rom = 1;
         this.sover = this.apen(DOR.brud);
         this.folkene();
@@ -172,10 +183,12 @@ export class Bryllup {
         const { s } = this;
         if (!this.scene) return [];
         const puls = 1.15 + 0.35 * Math.max(0, Math.cos(this.fele.slag * Math.PI * 2));
-        return [SALEN, VIELSEN, ASTRID].map((p, i) => ({
-            p: new T.Vector3(p.x, s.gulv(p.x, p.z) + (i === 2 ? 3.6 : 5), p.z),
-            k: (i === 1 ? 2 : 1.5) * puls,
-        }));
+        return [SALEN, VIELSEN, ASTRID, { x: BRUDEBUR.x + 1.5, z: BRUDEBUR.z + 2.5 }].map(
+            (p, i) => ({
+                p: new T.Vector3(p.x, s.gulv(p.x, p.z) + (i > 1 ? 3.6 : 5), p.z),
+                k: (i === 1 ? 2 : 1.5) * puls,
+            })
+        );
     }
 
     /* ---------- småting ---------- */
@@ -338,6 +351,35 @@ export class Bryllup {
         const k = (this.hest = new Kropping('hest', null));
         Object.assign(k, { x: HESTEN.x, z: HESTEN.z, y: s.gulv(HESTEN.x, HESTEN.z), r: HESTEN.r });
     }
+    /** Brudgommen etter kampen. Han danser fortsatt. */
+    private brudgom: { k: Kryp; v: Syn; t: number } | null = null;
+    private reiser(p: P) {
+        this.brudgom = {
+            k: Object.assign(gjorSjef(nyttKryp('tusse', p.x, p.z, 1), 'brud'), {
+                t: 'jag' as const,
+            }),
+            v: { y: this.s.gulv(p.x, p.z), fase: 0, vis: 1, helling: 0 },
+            t: 0,
+        };
+    }
+    private brudgommen(dt: number) {
+        const q = this.brudgom;
+        if (!q) return;
+        const { s } = this,
+            { k, v } = q,
+            { slag } = this.fele,
+            a = (q.t += dt) * 0.8,
+            med = Math.min(1, dt * 1.6);
+        k.x += (VIELSEN.x + Math.sin(a) * 4.4 - k.x) * med;
+        k.z += (VIELSEN.z + Math.cos(a) * 4.4 - k.z) * med;
+        // En hel sving på hvert fjerde slag, og armer og bein i alle retninger ellers.
+        const sving = jevn(slag % 4, 2.8, 4) * Math.PI * 2;
+        k.r = a + Math.PI / 2 + Math.sin(slag * Math.PI) * 0.5 + sving;
+        k.fart = 4;
+        v.fase += dt * 11;
+        v.y = s.gulv(k.x, k.z) + Math.abs(Math.sin(slag * Math.PI)) * 0.75;
+        v.helling = Math.sin(slag * Math.PI) * 0.16;
+    }
     private folketid = 0;
     private leve(dt: number) {
         const { s } = this,
@@ -353,7 +395,7 @@ export class Bryllup {
             const { f } = q,
                 n = this.dansere.length,
                 // Under vielsen står de langs veggen i den innerste salen.
-                v = kamp ? (i / n) * Math.PI * 2 + 0.28 : (i / n) * Math.PI * 2 + this.rundt,
+                v = kamp ? plassen(i, n) : (i / n) * Math.PI * 2 + this.rundt,
                 m = kamp ? VIELSEN : SALEN,
                 d = kamp ? 14.2 : 7.2 + (i % 2) * 0.9,
                 x = m.x + Math.sin(v) * d,
@@ -392,14 +434,14 @@ export class Bryllup {
         }
         this.kokka.f.gjor = L(KOKKA, j.x, j.z) > 5 ? 'baere' : null;
         const a = this.astrid.f;
-        if (this.vaaken && this.rom === ROM.vielse)
+        if (this.rom === ROM.vielse)
             Object.assign(a, {
                 x: BRUDEBUR.x,
                 z: BRUDEBUR.z,
                 y: s.gulv(BRUDEBUR.x, BRUDEBUR.z) + 0.34,
             });
         a.gjor =
-            this.seier > 3
+            this.seier > FRI
                 ? 'juble'
                 : this.intro === -1 && this.seier < 0 && t % 6 < 2
                   ? 'vinke'
@@ -412,6 +454,16 @@ export class Bryllup {
             this.hest.lev(dt, null);
         }
         this.trollet(dt);
+        // Neste natt danser han fortsatt.
+        if (
+            this.omkamp &&
+            !this.brudgom &&
+            this.seier < 0 &&
+            this.rom === ROM.vielse &&
+            !this.gommen
+        )
+            this.reiser(VIELSEN);
+        this.brudgommen(dt);
     }
     private rundt = 0;
     private stirrer = 0;
@@ -686,7 +738,7 @@ export class Bryllup {
             );
         if (!this.vaaken && !this.leser && !this.etterpaa && ved(ASTRID, 4))
             return med(ASTRID, 'Vis henne brevet', () => this.brevet());
-        if (this.seier > 4 && ved(BRUDEBUR, 4.2) && s.hule!.tatt.has('kH'))
+        if (!this.omkamp && this.seier > 6.5 && ved(BRUDEBUR, 4.2) && s.hule!.tatt.has('kH'))
             return med(BRUDEBUR, 'Ta Astrid med ut', () => s.perpost.ut());
         if (ved(KOKKA, 2.6))
             return med(KOKKA, 'Snakk med Gro', () =>
@@ -988,6 +1040,7 @@ export class Bryllup {
     private introtid = 0;
     private del = 0;
     private forrige = '';
+    private omkamp = false;
     /** Sekunder siden han ble slått, eller -1. */
     private seier = -1;
     private get gommen(): Kryp | undefined {
@@ -1106,21 +1159,47 @@ export class Bryllup {
         this.slippKamera();
         this.fele.fortere(TEMPO.dans);
         ta(s.sp.sekk, 'falskhale');
-        this.om(0.9, () => this.rop(ROPER.slutt[0], p, 3.6, 1.4));
-        this.om(2.6, () => {
-            const q = BRUDEBUR,
-                y = s.gulv(q.x, q.z);
-            lyd('knus', 0.8);
-            lyd('fro', 0.9);
-            s.effekter.sprut(q.x, y + 2, q.z, 60, FEST, {
-                fart: 7,
-                opp: 6,
+        s.trygg = Math.max(s.trygg, 7);
+        // Han reiser seg igjen. Ikke fordi han vil, men fordi føttene hans gjør det.
+        const j = s.jeg,
+            v = Math.atan2(j.x - VIELSEN.x, j.z - VIELSEN.z),
+            gulv = s.gulv(VIELSEN.x, VIELSEN.z);
+        this.om(0.7, () => {
+            this.reiser(p);
+            lyd('puff', 0.8);
+            s.effekter.sprut(p.x, s.gulv(p.x, p.z) + 1, p.z, 40, FEST, {
+                fart: 6,
+                opp: 5,
                 s: 0.24,
-                liv: 1.4,
                 glo: true,
             });
+            this.vis(
+                { x: VIELSEN.x + Math.sin(v) * 12, y: gulv + 4.2, z: VIELSEN.z + Math.cos(v) * 12 },
+                { x: VIELSEN.x, y: gulv + 2.2, z: VIELSEN.z }
+            );
         });
-        this.om(3.6, () => this.rop(ROPER.slutt[1], BRUDEBUR, 3, 1.3));
+        this.om(1.1, () => this.rop(ROPER.slutt[0], this.brudgom!.k, 5, 1.4));
+        if (this.omkamp) this.om(3.8, () => this.slippKamera());
+        else {
+            const q = BRUDEBUR,
+                y = s.gulv(q.x, q.z);
+            this.om(3.8, () =>
+                this.vis({ x: q.x + 4.6, y: y + 2.5, z: q.z + 4.8 }, { x: q.x, y: y + 1.7, z: q.z })
+            );
+            this.om(FRI, () => {
+                lyd('knus', 0.8);
+                lyd('fro', 0.9);
+                s.effekter.sprut(q.x, y + 2, q.z, 60, FEST, {
+                    fart: 7,
+                    opp: 6,
+                    s: 0.24,
+                    liv: 1.4,
+                    glo: true,
+                });
+            });
+            this.om(5.1, () => this.rop(ROPER.slutt[1], q, 3, 1.3));
+            this.om(7, () => this.slippKamera());
+        }
         if (videre(s.sp, TRINN.hjem)) {
             s.lagre?.();
             s.nett?.lagre();
@@ -1159,7 +1238,7 @@ export class Bryllup {
                       this.laerer.nr,
                       VENDINGER.length
                   );
-        if (this.seier >= 0)
+        if (this.seier >= 0 && !this.omkamp)
             return s.hule!.tatt.has('kH') ? r('Ta Astrid med ut') : r('Åpne den store kista');
         if (rom === ROM.vielse && this.gommen)
             return r('Slå brudgommen i takt', 'Slå når ringen treffer føttene dine.');
@@ -1270,7 +1349,7 @@ export class Bryllup {
             kamp:
                 this.rom === ROM.vielse ? (this.intro === 1 && this.introtid < 7.6 ? 0.25 : 1) : 0,
             del: this.seier >= 0 ? 0 : this.del,
-            bur: this.seier > 2.6 || this.etterpaa ? 0 : 1 - this.del * 0.3,
+            bur: this.omkamp || this.seier > FRI ? 0 : 1 - this.del * 0.3,
             stoy: this.buer,
         });
         if (this.mistet) this.mistet.t += dt;
@@ -1341,7 +1420,7 @@ export class Bryllup {
         const { s } = this,
             j = s.jeg;
         for (const q of this.personer) {
-            if (q === this.astrid && this.etterpaa && this.seier < 0) continue;
+            if (q === this.astrid && this.omkamp) continue;
             if (L(q.f, j.x, j.z) < 40) s.folk.tegn(q.f);
         }
         this.stall?.tom();
@@ -1351,5 +1430,6 @@ export class Bryllup {
     tegnTroll(flokk: Flokk) {
         if (this.scene && this.troll && L(this.troll.k, this.s.jeg.x, this.s.jeg.z) < 44)
             flokk.tegn(this.troll.k, this.troll.v);
+        if (this.scene && this.brudgom) flokk.tegn(this.brudgom.k, this.brudgom.v);
     }
 }
