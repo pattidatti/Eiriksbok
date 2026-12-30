@@ -39,9 +39,38 @@ export const ROLIG =
     typeof matchMedia === 'undefined'
         ? { matches: false }
         : matchMedia('(prefers-reduced-motion: reduce)');
-const P = { x: 0, z: 0 };
+const P = { x: 0, z: 0 },
+    U = new T.Vector3(),
+    V = new T.Vector3();
 /** Tett på ser kameraet så langt foran deg, i meter. Mer enn dette, og hodet havner under bildet. */
 const FORAN = 0.7;
+/**
+ * Så mye må synes til hver side i en filmscene, regnet som bredde delt på avstand. En Chromebook ser 0,9. På en
+ * smal skjerm åpner linsa seg først, og så går kameraet litt lenger unna. Ikke mer enn `LENGST`, for bak det
+ * står det ofte hus og trær.
+ */
+const SIDESYN = 0.45,
+    LENGST = 1.35;
+export type Fram = {
+    fra: T.Vector3;
+    mot: T.Vector3;
+    /** Er det mye å se til sidene, må mer med enn `SIDESYN`. */
+    side?: number;
+    /** Er skjermen for smal til å få med alt, ser kameraet hit i stedet. */
+    viktigst?: T.Vector3;
+};
+const tan = (grader: number) => Math.tan((grader * Math.PI) / 360);
+/** Synsvinkelen en filmscene trenger, og hvor mange ganger lenger unna kameraet må stå. */
+export const filmsyn = (aspekt: number, vid: number, side = SIDESYN) => {
+    const trengs = side / aspekt,
+        // En telefon som holdes høyt, tåler en mye videre linse.
+        videst = bland(74, 92, klem((0.9 - aspekt) / 0.4, 0, 1)),
+        syn = Math.max(vid, Math.min(videst, (Math.atan(trengs) * 360) / Math.PI)),
+        unna = klem(trengs / tan(syn), 1, LENGST);
+    /** Hvor mye av det som skulle vært med til sidene, som ikke får plass, 0-1. */
+    const mangler = klem(1 - (tan(syn) * unna) / trengs, 0, 1);
+    return { syn, unna, mangler };
+};
 /** Hvor stramt kameraet fjærer tilbake etter et dytt. */
 const FJAER = 15;
 /** Standardvinkelen og avstanden når du er ute. */
@@ -150,6 +179,7 @@ export class Kamera {
         u: number;
         fart: number;
         venter: boolean;
+        side?: number;
         p: T.Vector3[];
         mot: T.Vector3[];
     } | null = null;
@@ -166,13 +196,16 @@ export class Kamera {
         mot: [number, number, number] | [number, number, number][],
         tid: number,
         /** Står i ro på det første punktet til noen sier `gaa`. */
-        venter = false
+        venter = false,
+        /** Så mye må synes til sidene underveis. Se `Fram`. */
+        side?: number
     ) {
         const l = (typeof mot[0] === 'number' ? [mot] : mot) as [number, number, number][];
         this.flukt = {
             u: 0,
             fart: 1 / tid,
             venter,
+            side,
             p: p.map((k) => new T.Vector3(...k)),
             mot: l.map((k) => new T.Vector3(...k)),
         };
@@ -212,13 +245,31 @@ export class Kamera {
             c.position.x += Math.sin(t * 0.21) * 2.4;
             c.position.y += Math.sin(t * 0.3) * 0.7;
         }
-        c.lookAt(bue([...f.mot, fram], e));
+        const mot = bue([...f.mot, fram], e);
+        if (f.side) this.unna(mot, f.side, jevn(u, 0, 0.25) * (1 - jevn(u, 0.7, 0.95)));
+        c.lookAt(mot);
         c.quaternion.slerp(slutt, jevn(u, 0.86, 1));
         if (u >= 1) this.flukt = null;
     }
     /** Noe skal vises fram: kameraet står her og ser dit, til du tar det bort. Går mykt inn og ut. */
-    fram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
-    private sistFram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
+    fram: Fram | null = null;
+    private sistFram: Fram | null = null;
+    /** Synsvinkelen filmscenen vil ha, og hvor mye den bestemmer nå. */
+    private film = { syn: 56, e: 0 };
+    /** Flytter kameraet så langt fra `mot` at alt får plass på denne skjermen. `e` er hvor mye, 0-1. */
+    private unna(mot: T.Vector3, side: number | undefined, e: number) {
+        const { position: p, aspect } = this.c,
+            { syn, unna, mangler } = filmsyn(aspect, this.vid, side);
+        this.film.syn = syn;
+        this.film.e = e;
+        if (unna <= 1 || !e) return mangler;
+        p.sub(mot)
+            .multiplyScalar(1 + (unna - 1) * e)
+            .add(mot);
+        // Ikke ned i bakken, og ikke inn i fjellet rundt ei hule.
+        p.y = Math.max(p.y, this.fjell ? this.fjell(p.x, p.z) + 0.9 : bakke(p.x, p.z) + 1.1);
+        return mangler;
+    }
     private framme = 0;
     /** Rett dit, uten å gli. Brukes når det står noe i veien, som et seil. */
     klipp() {
@@ -232,8 +283,14 @@ export class Kamera {
         const e = jevn(this.framme, 0, 1),
             c = this.c,
             fra = c.quaternion.clone();
-        c.position.lerp(v.fra, e);
-        c.lookAt(v.mot);
+        U.copy(c.position);
+        c.position.copy(v.fra);
+        const mangler = this.unna(v.mot, v.side, 1);
+        this.film.e = e;
+        c.position.lerpVectors(U, V.copy(c.position), e);
+        V.copy(v.mot);
+        if (v.viktigst) V.lerp(v.viktigst, jevn(mangler, 0, 0.2));
+        c.lookAt(V);
         c.quaternion.copy(fra.slerp(c.quaternion, e));
     }
     oppdater(
@@ -441,6 +498,7 @@ export class Kamera {
             m.y + this.hode * klem(n / 5, 0.35, 1) - this.senk,
             m.z - sz * tett * FORAN
         );
+        this.film.e = 0;
         if (this.flukt) this.flyvei(dt);
         this.visFram(dt);
         this.forfra = klem(this.forfra + (this.speil ? dt : -dt) * 2.4, 0, 1);
@@ -461,7 +519,7 @@ export class Kamera {
             this.rist *= Math.exp(-9 * dt);
         }
         this.spark *= Math.exp(-7 * dt);
-        const syn =
+        const vanlig =
             this.vid +
             (rolig
                 ? 0
@@ -470,6 +528,7 @@ export class Kamera {
                   (o?.utsikt ?? 0) * 4 +
                   this.spark) +
             (inne ? 8 : 0);
+        const syn = bland(vanlig, this.film.syn, this.film.e);
         if (Math.abs(c.fov - syn) > 0.05) {
             c.fov = bland(c.fov, syn, Math.min(1, dt * 5));
             c.updateProjectionMatrix();
