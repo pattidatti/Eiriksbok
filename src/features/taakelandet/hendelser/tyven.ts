@@ -214,7 +214,6 @@ export class Tyven {
         const l = navnPaa(f);
         if (l) l.sier = tekst;
         this.boble = { id, igjen: 1.7 + tekst.length * 0.052, gest };
-        villyd(s, 'mumling', f.x, f.z, 0.5, 26);
     }
 
     /* ---------- merker, mål og pil ---------- */

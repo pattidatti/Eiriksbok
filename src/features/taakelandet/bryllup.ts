@@ -209,7 +209,6 @@ export class Bryllup {
             stor,
             1.5 + tekst.length * 0.06
         );
-        villyd(s, 'mumling', p.x, p.z, 1, 60);
     }
     private tanke(tekst: string) {
         const j = this.s.jeg;

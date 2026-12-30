@@ -113,7 +113,6 @@ export class Borghild {
         if (!n) return;
         l.sier = n[1];
         this.boble = { igjen: 1.7 + n[1].length * 0.052, gest: n[2] ?? 'prate' };
-        villyd(s, 'mumling', f.x, f.z, 0.5, 26);
     }
     private nr = 0;
     private neste(l: string[]): Replikk {
@@ -560,7 +559,6 @@ export class Borghild {
         u.sett(p, bakke(p.x, p.z), this.reist ? SOVER.r : Math.PI, dt);
         if ((this.snork -= dt) < 0 && L(p, j) < 90) {
             this.snork = 5.4;
-            villyd(s, 'mumling', p.x, p.z, 0.8, 90);
             if (this.reist)
                 s.tall.vis(ROPER.snork, p.x, bakke(p.x, p.z) + 15, p.z - 22, 'tale rop', 1.8, 2.4);
         }

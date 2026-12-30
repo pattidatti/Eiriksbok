@@ -90,8 +90,10 @@ export class Brutrollet {
         this.lapp.sier = n[1];
         this.boble = { igjen: 1.8 + n[1].length * 0.055, gest: n[2] ?? 'prate' };
         const graat = this.graater > 0.5 && n[1].includes('BUHUU');
-        villyd(s, graat ? 'snufs' : 'mumling', SITTER.x, SITTER.z, 0.8, 60);
-        if (graat) this.taarer(26);
+        if (graat) {
+            villyd(s, 'snufs', SITTER.x, SITTER.z, 0.8, 60);
+            this.taarer(26);
+        }
     }
     private nr = 0;
     private neste(l: string[]): Replikk {

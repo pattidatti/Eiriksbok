@@ -327,7 +327,6 @@ export class Oya {
         this.vis(l, tekst, 1.7 + tekst.length * 0.052);
         l.gest = gest;
         this.pek = mot ? this.punkt(mot) : null;
-        villyd(this.s, 'mumling', l.f.x, l.f.z, 0.5, 26);
     }
     private pek: P | null = null;
     private snakkMed(l: Laerer) {
