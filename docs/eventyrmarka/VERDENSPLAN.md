@@ -53,29 +53,29 @@ Målt i koden 30. desember 2026.
 
 Timene er kamp med 120 slåtte i timen, som i `PLAN-fare-og-utstyr.md`. Farten er ikke målt i spillet ennå. Nivåene går litt over i hverandre, så du alltid kan dra litt før eller litt etter.
 
-| Nr  | Base           | Nivå  | Timer her | Ferdig etter | Du henter               | Du lager (eksempler)                 | Det store til slutt                |
-| --- | -------------- | ----- | --------- | ------------ | ----------------------- | ------------------------------------ | ---------------------------------- |
-| 0   | **Øya**        | 1     | -         | -            | tre, stein, siv         | steinredskap, sekk, båt              | Seilet tilbake fra tussene         |
-| 1   | **Byen**       | 1-6   | 0,4       | 0,4          | kobber, leire, urter    | kobbersverd og redskap, krukker      | Kong Krimskrams og Haugen          |
-| 2   | **Åsene**      | 5-10  | 0,8       | 1            | kobber, skinn           | hjelm og skjold av kobber, skinnsekk | Den første store leiren            |
-| 3   | **Elva**       | 9-14  | 1,4       | 3            | siv, urter, leire, fisk | kobberbrynje, sterk mat              | Haugkallen (15)                    |
-| 4   | **Skogkanten** | 13-18 | 2         | 5            | silke                   | noe av silke, vandresekk             | Rothulen                           |
-| 5   | **Tårnskogen** | 17-23 | 4         | 8            | silke, _harpiks_        | et våpen fra Skogen                  | Barkeborgen (25)                   |
-| 6   | **Rotdypet**   | 22-30 | 8 \*      | 16           | _mørkved_, silke        | _bue eller stav av mørkved_          | _Det som bor under røttene_        |
-| 7   | **Havna**      | 22-30 | 8 \*      | 16           | fett, havfisk           | olje, tette klær for sjøen           | Smuglerhula, og skipet             |
-| 8   | **Revet**      | 29-36 | 9         | 25           | _rav_, fett             | noe med rav                          | Vrakborgen (37)                    |
-| 9   | **Passet**     | 35-45 | 18        | 43           | jern                    | jernsverd og redskap av jern         | Frostgapet (46)                    |
-| 10  | **Fossen**     | 44-52 | 19        | 62           | mye jern                | hjelm og skjold av jern              | _Det bak fossen_                   |
-| 11  | **Isen**       | 51-59 | 19        | 81           | iskrystall, jern        | ringbrynje, varme klær               | Rimkallen (60)                     |
-| 12  | **Askeveien**  | 57-65 | 27        | 108          | varmestein              | glosverd og gloredskap               | Slaggverket (65)                   |
-| 13  | **Krateret**   | 64-72 | 31        | 139          | varmestein, _gloglass_  | glohjelm og gloskjold                | _Kraterets hjerte_                 |
-| 14  | **Glohavna**   | 71-79 | 36        | 175          | varmestein, _lavaperle_ | glorustning, _skip som tåler lava_   | Glokallen (80), tilbake i Krateret |
-| 15  | **Sørtåka**    | 78-85 | 35        | 211          | stjernemalm             | stjernesverd                         | Spinnerborgen (85)                 |
-| 16  | **Østtåka**    | 84-90 | 32        | 243          | stjernemalm, _nytt_     | hjelm og skjold av stjerne           | _Ny_                               |
-| 17  | **Nordtåka**   | 89-95 | 35        | 278          | stjernemalm, _nytt_     | stjernerustning                      | _Ny_                               |
-| 18  | **Vesttåka**   | 94-99 | 30        | 308          | stjernemalm, _nytt_     | _mesterverket ditt_                  | «Det som bor i Tåka»               |
+| Nr  | Base           | Nivå  | Timer her | Ferdig etter | Du henter                 | Du lager (eksempler)                 | Det store til slutt                |
+| --- | -------------- | ----- | --------- | ------------ | ------------------------- | ------------------------------------ | ---------------------------------- |
+| 0   | **Øya**        | 1     | -         | -            | tre, stein, siv           | steinredskap, sekk, båt              | Seilet tilbake fra tussene         |
+| 1   | **Byen**       | 1-6   | 0,4       | 0,4          | kobber, leire, urter      | kobbersverd og redskap, krukker      | Kong Krimskrams og Haugen          |
+| 2   | **Åsene**      | 5-10  | 0,8       | 1            | kobber, skinn             | hjelm og skjold av kobber, skinnsekk | Den første store leiren            |
+| 3   | **Elva**       | 9-14  | 1,4       | 3            | siv, urter, leire, fisk   | kobberbrynje, sterk mat              | Haugkallen (15)                    |
+| 4   | **Skogkanten** | 13-18 | 2         | 5            | silke                     | noe av silke, vandresekk             | Rothulen                           |
+| 5   | **Tårnskogen** | 17-23 | 4         | 8            | silke, _harpiks_          | et våpen fra Skogen                  | Barkeborgen (25)                   |
+| 6   | **Rotdypet**   | 22-30 | 8 \*      | 16           | _mørkved_, silke          | _bue eller stav av mørkved_          | _Det som bor under røttene_        |
+| 7   | **Havna**      | 22-30 | 8 \*      | 16           | fett, havfisk             | olje, tette klær for sjøen           | Smuglerhula, og skipet             |
+| 8   | **Revet**      | 29-36 | 9         | 25           | _rav_, fett               | noe med rav                          | Vrakborgen (37)                    |
+| 9   | **Passet**     | 35-45 | 18        | 43           | jern                      | jernsverd og redskap av jern         | Frostgapet (46)                    |
+| 10  | **Fossen**     | 44-52 | 19        | 62           | mye jern                  | hjelm og skjold av jern              | _Det bak fossen_                   |
+| 11  | **Isen**       | 51-59 | 19        | 81           | iskrystall, jern          | ringbrynje, varme klær               | Rimkallen (60)                     |
+| 12  | **Askeveien**  | 57-65 | 27        | 108          | varmestein                | glosverd og gloredskap               | Slaggverket (65)                   |
+| 13  | **Krateret**   | 64-72 | 31        | 139          | varmestein, _gloglass_    | glohjelm og gloskjold                | _Kraterets hjerte_                 |
+| 14  | **Glohavna**   | 71-79 | 36        | 175          | varmestein, _lavaperle_   | glorustning, _skip som tåler lava_   | Glokallen (80), tilbake i Krateret |
+| 15  | **Sørtåka**    | 78-85 | 35        | 211          | stjernemalm               | stjernesverd                         | Spinnerborgen (85)                 |
+| 16  | **Østtåka**    | 84-90 | 32        | 243          | stjernemalm, _tåkesølv_   | hjelm og skjold av stjerne           | _Ny_                               |
+| 17  | **Nordtåka**   | 89-95 | 35        | 278          | stjernemalm, _nattmalm_   | stjernerustning                      | _Ny_                               |
+| 18  | **Vesttåka**   | 94-99 | 30        | 308          | stjernemalm, _morgenmalm_ | _mesterverket ditt_                  | «Det som bor i Tåka»               |
 
-_«Du lager» viser hva slags ting som passer der, og er ikke bestemt. Kursiv er nytt og bare et forslag. Resten finnes i spillet, men ikke alltid på det stedet. \* Rotdypet og Havna deler de samme åtte timene. Du velger én, eller gjør litt av begge._
+_«Du lager» er eksempler. Hele lista med nivåer står i [`PLAN-utstyr.md`](PLAN-utstyr.md). Kursiv er nytt og bare et forslag. Resten finnes i spillet, men ikke alltid på det stedet. \* Rotdypet og Havna deler de samme åtte timene. Du velger én, eller gjør litt av begge._
 
 **Hvorfor Rotdypet og Havna er side om side:** Nivå 22 til 30 er første gang du velger vei selv. Klassen sprer seg, og den som begynner på nytt, får noe annet. Begge fører til Revet.
 
@@ -266,13 +266,11 @@ Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye fo
 
 ### Utstyret: mange flere plasser
 
-Eieren har bestemt at figuren skal få **mange flere plasser til utstyr, slik som i WoW**. I dag er det sju: hjelm, klær, skjold, sekk, våpen, øks og hakke. Hvilke plasser som kommer, og hva som finnes på hvert sted, er ikke bestemt. Det får sin egen plan.
+Figuren får **16 plasser**, slik som i WoW. I dag er det sju: hjelm, klær, skjold, sekk, våpen, øks og hakke. De nye er skuldre, bukser, støvler, hansker, belte, kappe, amulett og to ringer, og «klær» blir til brynje. Hver plass gjør én ting, og alltid den samme. Hva hver base gir, hva det koster og hvordan det forsterkes, står i [`PLAN-utstyr.md`](PLAN-utstyr.md). Den er godkjent av eieren 30. desember 2026, men ikke bygd.
 
-I WoW er det for eksempel skuldre, kappe, hansker, belte, bukser, støvler, armbånd, halskjede, ringer og avstandsvåpen.
+**Det hjelper flyten.** Med fem metaller og få plasser får du sjelden noe nytt. Det er derfor det er tomt mellom kobber og jern. Nå gir hver base noen deler, også i Skogen og på Kysten, der det ikke er noe metall.
 
-**Det hjelper flyten.** Med fem metaller og få plasser får du sjelden noe nytt. Det er derfor det er tomt mellom kobber og jern. Med mange plasser kan hver base gi noen deler, også i Skogen og på Kysten, der det ikke er noe metall.
-
-Utstyrsplanen må holde seg til dette:
+Dette gjelder for alt nytt utstyr:
 
 - **Hver base gir noe bedre til minst to plasser**, og minst én av tingene lager du selv.
 - **Ingen base fyller alt.** Det skal alltid være en plass der neste land har noe bedre.
@@ -320,7 +318,7 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
 1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Nivåene følger basene. Vakt og skilt ved Fjellet. Oppslagstavla forsvinner base for base, se «Slik starter et oppdrag» i del 5. _Uten dette hjelper ingen av de andre stegene._ **Lagt ut 30. desember 2026.**
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
-   _Før steg 3 må utstyrsplanen og handelsplanen være klare. De henger sammen: det folk vil ha på seg, er det de handler med._
+   _Før steg 3 må handelsplanen være klar. Utstyrsplanen er godkjent. De henger sammen: det folk vil ha på seg, er det de handler med._
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
 4. **Storskogen** (de fire oppdragene på Skogkanten er bygd): Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Byen.
 5. **Kysten:** Havna og Revet, og flåten.
@@ -333,7 +331,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 ### Her tar du over
 
-**Neste:** Steg 2, den røde tråden. Så utstyrsplanen og handelsplanen, og så steg 3. Eieren godkjenner planene og forslag til oppdrag før de bygges.
+**Neste:** Steg 2, den røde tråden. Så handelsplanen og steg 1 i utstyrsplanen (nye plasser), og så steg 3. Eieren godkjenner planene og forslag til oppdrag før de bygges.
 
 **Dette står igjen etter steg 1:**
 
@@ -381,5 +379,6 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 ## Andre planer
 
+- [`PLAN-utstyr.md`](PLAN-utstyr.md): utstyrsplasser, malm, forsterking og edelsteiner. Godkjent, ikke bygd.
 - [`PLAN-fare-og-utstyr.md`](PLAN-fare-og-utstyr.md): nivåer, leirer, festninger og balanse. Bygd.
 - [`PLAN-byen.md`](PLAN-byen.md): Lyktestad og torget i Byen. Torget er bygd.
