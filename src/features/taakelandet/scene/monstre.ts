@@ -5,7 +5,10 @@ import { bakke, type Land } from '../regler/kart';
 import {
     ARTER,
     SPRANGTID,
+    STUP,
     blaaser,
+    harGryta,
+    harKappa,
     sikter,
     sjefen,
     steinmaal,
@@ -73,6 +76,8 @@ export const STORRELSE: Record<Dyr, number> = {
     troll: 1.52,
     kjempe: 1,
 };
+/** Kongen er en tusse som er så mye større enn de andre. */
+const KONGE = 2.55;
 /** De sterkeste er litt større enn de svake av samme slag. */
 const vokst = (k: Kryp) =>
     1 + klem((k.styrke - 1) / 7, 0, 1) * (ARTER[k.dyr].tung > 2 ? 0.12 : 0.3);
@@ -223,7 +228,7 @@ export class Flokk {
     }
     /** Lys i øynene når det er mørkt, og sterkere når den skal til å slå. */
     private oyelys(k: Kryp, m: T.Matrix4, s: number, varsel: number) {
-        const [x, y, z, r, vanlig] = OYNE[k.dyr],
+        const [x, y, z, r, vanlig] = OYNE[k.konge ? 'tusse' : k.dyr],
             farge = (k.dyr === 'kjempe' && this.kjempe?.oye) || vanlig,
             styrke = Math.max(0, felles.natt.value - 0.25) * 0.85 + varsel * 0.75;
         if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
@@ -327,6 +332,48 @@ export class Flokk {
             }
         }
     }
+    /** Det kongen har på seg. Gryta og kappa faller av når han får juling. */
+    private kongen(k: Kryp, hode: T.Matrix4, s: number, gaa: number, vrikk: number) {
+        const gryte = harGryta(k) && k.t !== 'dod',
+            t = felles.tid.value;
+        // Uten gryta sitter krona rett på hetta.
+        this.legg(
+            'kjkrone',
+            hode,
+            0,
+            gryte ? 0.09 : -0.27,
+            -0.01,
+            -0.06,
+            0,
+            0,
+            gryte ? 1.72 : 1.34
+        );
+        if (gryte) this.legg('kjgryte', hode, 0, 0, 0);
+        if (harKappa(k) && k.t !== 'dod')
+            this.legg('kjkappe', base, 0, 0, 0, Math.abs(gaa) * 0.12, vrikk);
+        this.legg(
+            'kjklokke',
+            base,
+            0,
+            0.26,
+            0.42,
+            0.1 + gaa * 0.25,
+            0,
+            Math.sin(t * 3) * 0.08 + gaa * 0.6
+        );
+        if (k.t !== 'nede') return;
+        // Stjerner rundt hodet.
+        for (let i = 0; i < 6; i++) {
+            const v = t * 3.4 + (i / 6) * Math.PI * 2;
+            P.set(
+                Math.sin(v) * 0.75,
+                0.75 + Math.sin(t * 5 + i) * 0.06,
+                Math.cos(v) * 0.75
+            ).applyMatrix4(hode);
+            this.blikk.legg(P.x, P.y, P.z, 0.13 * s, GLIMT, 1);
+            this.blikk.legg(P.x, P.y, P.z, 0.03 * s, GLIMT, 1, { r: v, lang: 6 });
+        }
+    }
     /** `klar` er hvor gjennomsiktig den er: 0 er helt tett, 1 er så vidt synlig. */
     tegn(k: Kryp, v: Syn, klar = 0) {
         this.naa = klar > 0.02 ? this.klar : this.del;
@@ -335,7 +382,10 @@ export class Flokk {
             t = felles.tid.value + k.id * 1.7,
             tung = a.tung > 2,
             m = this.husk(k, tung),
-            raa = k.t === 'varsel' ? klem(1 - k.tid / varseltid(k), 0, 1) : 0,
+            konge = !!k.konge,
+            stup = konge && k.slag === 2,
+            raa =
+                k.t === 'varsel' ? klem(1 - k.tid / (stup ? STUP.varsel : varseltid(k)), 0, 1) : 0,
             blaas = blaaser(k),
             /** Steinen forlater hånda her, og lander idet slaget treffer. */
             slapp = sikter(k) && raa > SLIPP,
@@ -347,7 +397,14 @@ export class Flokk {
             /** Et lite rykk gjennom hele kroppen idet slaget lander. */
             smell = u > TREFFER ? Math.sin(((u - TREFFER) / (1 - TREFFER)) * Math.PI) : 0,
             /** Oppladningen henger igjen til slaget er på vei ned. */
-            lad = k.t === 'slag' ? 1 - hugg : slapp ? 1 - jevn(raa, SLIPP, SLIPP + 0.15) : varsel,
+            lad =
+                stup && k.t === 'slag'
+                    ? 0
+                    : k.t === 'slag'
+                      ? 1 - hugg
+                      : slapp
+                        ? 1 - jevn(raa, SLIPP, SLIPP + 0.15)
+                        : varsel,
             slag = slapp
                 ? jevn(raa, SLIPP, SLIPP + 0.15)
                 : k.t === 'slag'
@@ -376,8 +433,7 @@ export class Flokk {
         const sliten = m.sliten,
             s =
                 v.vis *
-                STORRELSE[k.dyr] *
-                (k.stor ?? vokst(k)) *
+                (konge ? STORRELSE.tusse * KONGE : STORRELSE[k.dyr] * (k.stor ?? vokst(k))) *
                 (dod
                     ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
                     : 1);
@@ -560,7 +616,7 @@ export class Flokk {
                 0.5 + lad * 0.75 - f * 0.45 - byks * 0.5 - sliten * 0.7 - sleng * 0.5,
                 Math.sin(t * (varsel ? 14 : 3)) * (0.22 + varsel * 0.12) + gaa * 0.2 * f + m.q * 2
             );
-        } else if (k.dyr === 'tusse') {
+        } else if (k.dyr === 'tusse' || konge) {
             const hopp =
                 Math.abs(gaa) * 0.13 * f +
                 (raa && !blaas ? Math.sin(klem(raa * 2, 0, 1) * Math.PI) * 0.22 : 0) +
@@ -568,7 +624,11 @@ export class Flokk {
             settBase(
                 0.42 + hopp,
                 1.1,
-                f * 0.2 - lad * 0.32 + slag * 0.38 + smell * 0.12 + sliten * 0.12,
+                (stup && k.t === 'slag' ? 0.62 : f * 0.2) -
+                    lad * 0.32 +
+                    slag * 0.38 +
+                    smell * 0.12 +
+                    sliten * 0.12,
                 lad * -0.1,
                 hugg * (1 - smell) * 0.12,
                 0.3,
@@ -590,6 +650,7 @@ export class Flokk {
             hodet.copy(ut);
             if (stas?.hode) this.legg(stas.hode, hodet, 0, 0, 0);
             this.oyelys(k, hodet, s, varsel);
+            if (konge) this.kongen(k, hodet, s, gaa * f, vrikk);
             const spark = dod ? Math.sin(dod * 21) * 0.5 * (1 - jevn(dod, land, los)) - 0.7 : 0;
             this.legg(
                 'tussebein',

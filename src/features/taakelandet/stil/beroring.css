@@ -430,7 +430,7 @@
         max-width: 9em;
         overflow: hidden;
         padding-bottom: 0.18em;
-        font-size: 1.5em;
+        font-size: 1.2em;
         text-overflow: ellipsis;
     }
     .beroring .taake-sjef > canvas {
@@ -438,7 +438,11 @@
         margin-top: 0;
     }
     .beroring .taake-sjef {
-        --hode: 5.5em;
+        --hode: 4.4em;
+    }
+    /* Du vet hvilket rom du er i når kjempa står der. Plassen er hans. */
+    .taake-hud:has(> .taake-sjef) .taake-rom {
+        opacity: 0;
     }
     .beroring .taake-sjef.leir {
         --hode: 2.3em;

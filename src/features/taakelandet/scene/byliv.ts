@@ -21,7 +21,7 @@ import { ROLLER, type Rolle } from './roller';
 import { GROV, ball, dreid, slange, stang } from './former';
 
 type Jeg = { x: number; y: number; z: number; fart: number };
-type Arbeider = { f: Figur; slag: string; r: number; x: number; z: number; t: number };
+type Arbeider = { id: string; f: Figur; slag: string; r: number; x: number; z: number; t: number };
 
 /* ---------- dyrene ---------- */
 /** Lager et dyr. Svake maskiner får en enklere utgave. */
@@ -292,7 +292,7 @@ export class Byliv {
                 f.gjor = 'feie';
                 f.holder = 'kost';
             }
-            this.folk.push({ f, slag: a.slag, r: a.r, x: a.x, z: a.z, t: r() * 5 });
+            this.folk.push({ id, f, slag: a.slag, r: a.r, x: a.x, z: a.z, t: r() * 5 });
         }
         for (let i = 0; i < 3; i++) {
             const f = nyFigur(tilfeldigUtseende(r));
@@ -328,6 +328,12 @@ export class Byliv {
             );
         }
         this.bikkje = d(4, H, -4, '#ffffff');
+    }
+    /** Disse går ikke hjem for natta. Noen har stjålet fra dem. */
+    vaakne = new Set<string>();
+    /** Den som jobber her, og hvor hen står når alt er som vanlig. */
+    hvem(id: string) {
+        return this.folk.find((a) => a.id === id) ?? null;
     }
     /** Embla er ute og tar imot deg. Da står det ingen ved ambolten. */
     private smedUte = false;
@@ -453,7 +459,12 @@ export class Byliv {
             syn = kvalitet.hoy ? 60 : 32,
             borte = (p: { x: number; z: number }) => !!o && Math.hypot(p.x - o.x, p.z - o.z) > syn;
         for (const a of this.folk)
-            if (a.slag === 'smed' ? !this.smedUte : !sent || a.slag === 'sitte') folk.tegn(a.f);
+            if (
+                a.slag === 'smed'
+                    ? !this.smedUte
+                    : !sent || a.slag === 'sitte' || this.vaakne.has(a.id)
+            )
+                folk.tegn(a.f);
         if (!sent) for (const f of this.unger) folk.tegn(f);
         this.honer.forEach((h, i) => {
             if (borte(h)) return;

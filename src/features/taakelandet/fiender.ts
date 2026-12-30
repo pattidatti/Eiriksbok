@@ -476,6 +476,9 @@ export class Fiender {
                     opp: 3,
                 });
                 break;
+            case 'svimmel':
+                s.krims.svimmel(k);
+                break;
             case 'spiser':
                 lyd('gurgl', v);
                 if (!k.avAndre) gjor(s.sp, 'lurt');

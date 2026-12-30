@@ -2,7 +2,7 @@
 // skyggen, og bare det som er nær og foran kameraet får den fine modellen i tillegg.
 
 import * as T from 'three';
-import { kvalitet, type Bygg } from './bygg';
+import { delteHjorner, kvalitet, type Bygg } from './bygg';
 import { K } from './hus';
 import { stilfarge } from './stil';
 import { SKIFTTID, medSkift, skiftklokke } from './skift';
@@ -357,7 +357,11 @@ export class Klynge {
                 if (!s.fin) {
                     if (bygd) break;
                     bygd = true;
-                    s.fin = new T.InstancedMesh(form(this.navn[k], s.lag, true), this.stoffet, s.n);
+                    s.fin = new T.InstancedMesh(
+                        delteHjorner(form(this.navn[k], s.lag, true)),
+                        this.stoffet,
+                        s.n
+                    );
                     s.fin.instanceMatrix.setUsage(T.DynamicDrawUsage);
                     s.fin.setColorAt(0, F.set(HVIT));
                     s.fin.receiveShadow = true;

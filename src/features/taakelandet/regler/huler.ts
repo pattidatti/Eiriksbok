@@ -1,5 +1,6 @@
 // De små, hemmelige hulene. De står ikke på noe kart før noen har funnet dem.
 
+import { KRIMSPLAN, type Plan } from './krims';
 import type { Dyr } from './kryp';
 import type { Tingen } from './ting';
 
@@ -7,8 +8,10 @@ export type Hulekjempe = {
     navn: string;
     under: string;
     /** Det som ligger igjen på gulvet der den slår. */
-    slag: 'is' | 'ild';
+    slag: 'is' | 'ild' | 'konge';
     niva: number;
+    /** Livet, når det ikke skal følge nivået. */
+    liv?: number;
     /** Farger som ganges med modellen, og fargen på øynene. */
     farge: [number, number, number];
     oye: string;
@@ -41,6 +44,8 @@ export type Smaahule = {
     sover?: { liv: number; styrke: number };
     /** Kister som alltid står i et bestemt rom, så eleven er klar for det neste. */
     fast?: Record<number, [Tingen, number][]>;
+    /** Hula er tegnet for hånd, med porter og gåter. */
+    plan?: Plan;
 };
 type Raa = Omit<Smaahule, 'nr'>;
 export const HULER: Smaahule[] = (
@@ -285,6 +290,41 @@ export const HULER: Smaahule[] = (
                 ['suppe', 2],
             ],
         },
+        {
+            // Hula til tyven i byen. Se krims.ts.
+            id: 'krims',
+            navn: 'Krimskramshula',
+            om: 'Alt her nede tilhører noen andre',
+            rykte: 'Noen har sett små fotspor fra byen og bort til berget. De går begge veier.',
+            x: 114,
+            z: 96,
+            r: 3.93,
+            sone: 0,
+            dyp: 5,
+            hvem: [[], [], [['tusse', 4]], [], [['tusse', 2]], [['tusse', 3]], [['kjempe', 1]]],
+            sjef: {
+                navn: 'Kong Krimskrams',
+                under: 'Få ham til å løpe i veggen!',
+                slag: 'konge',
+                niva: 4,
+                liv: 620,
+                farge: [1.08, 1, 0.95],
+                oye: '#ffe45c',
+            },
+            fast: {
+                3: [
+                    ['ild', 2],
+                    ['suppe', 2],
+                ],
+            },
+            plan: KRIMSPLAN,
+            kobber: 120,
+            skatt: [
+                ['gullskaal', 2],
+                ['barre', 4],
+                ['suppe', 2],
+            ],
+        },
     ] satisfies Raa[] as Raa[]
 ).map((h, nr) => ({ ...h, nr }));
 
@@ -293,6 +333,9 @@ export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag
 /** Hvilken liten hule tallet hører til, eller null for Dalgrotta. */
 export const smaahule = (fro: number): Smaahule | null =>
     fro >= 20000 ? (HULER[Math.floor((fro - 20000) / 1000)] ?? null) : null;
+
+/** Hula til Kong Krimskrams. */
+export const KRIMSHULA = HULER.find((h) => h.id === 'krims')!;
 
 /** Alle hjertesteinene: én i hver hemmelig hule, én hos trollet ute og én hos de to i Dalgrotta. */
 export const HJERTESTEINER = HULER.length + 2;

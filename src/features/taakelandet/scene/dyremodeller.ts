@@ -3,7 +3,7 @@
 
 import { synes } from './syn';
 import * as T from 'three';
-import { egneFarger, fro, helt, hvitfarge, stoff, stoffhint } from './bygg';
+import { delteHjorner, egneFarger, fro, helt, hvitfarge, stoff, stoffhint } from './bygg';
 import { EMNE } from './emner';
 import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 
@@ -1315,7 +1315,7 @@ export class Flokk {
         skygge: boolean,
         enkel = false
     ) {
-        const g = hentForm(slag, enkel);
+        const g = delteHjorner(hentForm(slag, enkel));
         this.maks = maks;
         this.liv = new T.InstancedBufferAttribute(new Float32Array(maks * 4), 4);
         this.liv.setUsage(T.DynamicDrawUsage);
