@@ -363,6 +363,7 @@ export class Perpost {
             s.kamera.fram = {
                 fra: new T.Vector3(p.x, bakke(p.x, p.z) + 3.4, p.z),
                 mot: new T.Vector3(BERGET.x, y + 5.5, BERGET.z),
+                side: 0.55,
             };
             s.trygg = Math.max(s.trygg, 5.5);
         }

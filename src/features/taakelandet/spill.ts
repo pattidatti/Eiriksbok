@@ -204,7 +204,7 @@ import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { Motvern } from './motvern';
 import { BAKLENGS, Front } from './front';
-import { Styring, type Trykk } from './styring';
+import { Styring, forGammelt, type Trykk } from './styring';
 import { Tallene } from './tallene';
 import { Fiendelapper } from './scene/fiendelapper';
 import { Navnelapper, navngi } from './scene/navnelapper';
@@ -936,6 +936,7 @@ export class Spill {
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
             this.tilpass(ms);
+            this.styring.bilde = ms;
             this.sist = na;
             this.steg(dt);
             this.tegn(dt);
@@ -1218,7 +1219,8 @@ export class Spill {
         if (ja) this.trykk('slag');
     }
     /** Hoppknappen på mobil: hold inne for å hoppe høyere. */
-    holdHopp(ja: boolean) {
+    holdHopp(ja: boolean, trykket = performance.now()) {
+        if (ja && forGammelt(trykket, performance.now(), this.styring.bilde)) return;
         this.styring.holdHopp = ja;
         if (ja) this.trykk('hopp');
     }

@@ -5,6 +5,7 @@ import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
+import { Folger } from './regler/folger';
 import { topperNaer, type Topp } from './regler/topper';
 import { steget, vingemaal } from './regler/vinge';
 import { TING, antall, type Tingen } from './regler/ting';
@@ -449,8 +450,14 @@ const feilVei = (s: Spill, nokkel: string, p: { x: number; z: number }) => {
     return naer.feil > 0;
 };
 let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid: -9, p: null };
+/** Punktet vises litt etter litt, så merket går jevnt sammen med en som beveger seg. */
+const jevnet = new Folger();
 /** Det eleven skal finne nå, som et punkt i verden og et bilde. */
 export const peilingen = (s: Spill): Peiling | null => {
+    const p = finnPeiling(s);
+    return p && { ...p, ...jevnet.ved(sist.nokkel, sist.tid, p, s.naa) };
+};
+const finnPeiling = (s: Spill): Peiling | null => {
     if (s.hule || s.kamera.flyr) return null;
     const [m] = gjoremaal(s),
         flagg = s.samfunn.merke,
