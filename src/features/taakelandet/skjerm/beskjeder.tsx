@@ -175,6 +175,7 @@ const MUSVINK: Partial<Record<Vinket['knapp'], Museknapp>> = {
     TASTVINK: Partial<Record<Vinket['knapp'], string>> = {
         hopp: 'Mellomrom',
         rull: 'Shift',
+        vern: 'R',
         bruk: 'E',
         gaa: 'W',
         spis: 'Q',

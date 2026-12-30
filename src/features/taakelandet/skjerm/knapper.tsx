@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
+import { Vent } from './vent';
 import { ROP, kanRope } from '../regler/navn';
 import { harFaatt, maksLiv, paaOya } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
@@ -127,6 +128,9 @@ const erSulten = (s: Spill) => s.sp.liv < maksLiv(s.sp) * 0.5 && !s.spiser;
 /** Bare det du har. Svakt når du er trygg, tydelig når du trenger det. */
 export const Belte = ({ s, ikon, beroring }: Felles) => {
     useVelg(s, beltet);
+    // Med mus og tastatur ligger vernet her. Med fingrene ligger det ved slagknappen.
+    const skjold = useVelg(s, (q) => (!beroring && q.motvern.har ? q.sp.utstyr.skjold : 0)),
+        vern = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'vern');
     const mat = useVelg(s, maten),
         sulten = useVelg(s, (q) => erSulten(q) || q.tavle.s.vink?.knapp === 'spis'),
         ny = useNy(s, (q) => paaOya(q.sp) && maten(q) > 0),
@@ -141,9 +145,20 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
             // Kaster du en krukke du ikke har, vises plassen dens et øyeblikk, og dirrer.
             (q) => q.n || q.k === tomt?.k
         );
-    if (!krukker.length && !mat) return null;
+    if (!krukker.length && !mat && !skjold) return null;
     return (
-        <div className={`taake-belte ${framme ? 'framme' : ''}`}>
+        <div className={`taake-belte ${framme || vern ? 'framme' : ''}`}>
+            {skjold > 0 && (
+                <button
+                    type="button"
+                    className={`taake-rute vern ${vern ? 'puls' : ''}`}
+                    onClick={() => s.trykk('vern')}
+                >
+                    <img src={ikon[`skjold${skjold}`]} alt="Vern" />
+                    <kbd>R</kbd>
+                    <Vent s={s} />
+                </button>
+            )}
             {krukker.map(({ k, i, n }) => (
                 <button
                     key={n ? k : `tom${tomt?.id}`}

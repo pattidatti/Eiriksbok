@@ -668,7 +668,7 @@
 .taake-belte button:active {
     transform: scale(0.9);
 }
-.taake-belte .puls::after {
+.taake-belte .mat.puls::after {
     content: 'Spis';
     position: absolute;
     bottom: calc(100% + 0.1em);
@@ -678,7 +678,7 @@
     font-weight: 900;
 }
 /* Livet til kjempa står rett over beltet. Da holder det at maten banker. */
-.taake-hud:has(> .taake-sjef) .taake-belte .puls::after {
+.taake-hud:has(> .taake-sjef) .taake-belte .mat.puls::after {
     content: none;
 }
 
@@ -1552,4 +1552,42 @@
 }
 .taake-meldinger img[data-ting] {
     pointer-events: auto;
+}
+
+/* ---------- vern ---------- */
+.taake-rute.vern {
+    --farge: #56808c;
+}
+/* Banker når noen hever våpenet mot deg. */
+.taake-belte .vern.puls {
+    animation: taake-vern 0.7s ease-in-out infinite alternate;
+}
+@keyframes taake-vern {
+    to {
+        scale: 1.25;
+    }
+}
+.taake-belte .vern {
+    margin-right: 0.5em;
+}
+.taake-vent {
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(#0000 var(--gaatt), #100b11a6 0);
+    animation: taake-vent linear forwards;
+}
+@property --gaatt {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+@keyframes taake-vent {
+    from {
+        --gaatt: 0deg;
+    }
+    to {
+        --gaatt: 360deg;
+    }
 }

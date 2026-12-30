@@ -1,5 +1,6 @@
 // De andre elevene: figurene deres, navnet over hodet, og det de roper.
 
+import { VERNTID } from '../regler/motvern';
 import { lyd } from '../lyd';
 import { RANGER } from '../regler/rang';
 import { klem, vinkel } from '../regler/tall';
@@ -109,6 +110,11 @@ export class Andre {
     slo(id: number, kombo: number, holder: number) {
         const a = this.liste.get(id);
         if (!a) return;
+        if (holder === 3) {
+            a.f.slag = -1;
+            a.f.vern = VERNTID;
+            return;
+        }
         a.f.slag = 0;
         a.f.kombo = kombo;
         a.f.holder =

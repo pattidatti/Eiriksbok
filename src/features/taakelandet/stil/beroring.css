@@ -470,3 +470,9 @@
 .taake-topp:has(.flere) ~ .taake-kompass {
     opacity: 0;
 }
+
+.taake-trykk.vern img {
+    width: 36px;
+    height: 36px;
+    filter: drop-shadow(0 0 2px #100b11b3);
+}

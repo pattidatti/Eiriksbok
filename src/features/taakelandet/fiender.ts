@@ -414,7 +414,7 @@ export class Fiender {
         if (h.slag !== 'treff' && s.brutroll.hendte(k, h.slag)) return;
         switch (h.slag) {
             case 'treff':
-                if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast);
+                if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast, false, k);
                 else this.traffAndre(h.mal, h.skade, k);
                 break;
             case 'varsel':

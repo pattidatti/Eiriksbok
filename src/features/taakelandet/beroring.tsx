@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { urolig, useFramme, useNy, useSpill } from './brukspill';
 import { Tegn } from './drakt/tegn';
+import { Vent } from './skjerm/vent';
 import { harFaatt } from './regler/spiller';
 import type { Spill } from './spill';
 
@@ -162,6 +163,17 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                                 puls={vink('slag')}
                             >
                                 <img src={slag} alt="" />
+                            </Trykknapp>
+                        )}
+                        {u.skjold > 0 && kanSlaa && (
+                            <Trykknapp
+                                navn="Vern"
+                                className="d vern"
+                                ned={() => s.trykk('vern')}
+                                puls={vink('vern') && 'Vern'}
+                            >
+                                <img src={ikon[`skjold${u.skjold}`]} alt="" />
+                                <Vent s={s} />
                             </Trykknapp>
                         )}
                         {kanRulle && (
