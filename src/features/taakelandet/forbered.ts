@@ -8,6 +8,7 @@ import { HULER, huletall } from './regler/huler';
 import { figurdeler } from './scene/folkdeler';
 import { forberedFolk } from './scene/stiler';
 import { Hulescene } from './scene/hule';
+import { forberedBryllup } from './scene/bryllup';
 import { Ryggscene, forberedRygg, type Romscene } from './scene/rygg';
 import { forberedKrims } from './scene/krims';
 import { Ledig, hver } from './scene/ledig';
@@ -54,6 +55,12 @@ export class Forberedelser {
     rygg() {
         if (!this.harRygg) this.ledig.legg(forberedRygg(), true);
         this.harRygg = true;
+    }
+    private harBerg = false;
+    /** Du er på vei til bryllupet. Alt der inne lages på forhånd. */
+    berget() {
+        if (!this.harBerg) this.ledig.legg(forberedBryllup(), true);
+        this.harBerg = true;
     }
     private *dagens() {
         for (const fro of [this.s.huleFro(), ...HULER.map((h) => huletall(h, this.s.idag()))]) {

@@ -303,7 +303,6 @@ export const FOR_HAUGEN: Record<string, (s: Eier) => boolean> = {
     oerepropp: (s) => trinnet(s) >= TRINN.rygg,
     tauHaar: (s) => trinnet(s) >= TRINN.rygg,
 };
-export const synligOppskrift = (s: Eier, id: string) => FOR_HAUGEN[id]?.(s) ?? true;
 export const REDSKAPENE: Tingen[] = ['gripekrok', 'kloepinne', 'oerepropp'];
 
 /* ---------- det de sier ---------- */

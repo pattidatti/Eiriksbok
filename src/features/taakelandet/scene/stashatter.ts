@@ -2625,6 +2625,57 @@ const hushatt = () => {
         b.boks(0.018, 0.07, 0.014, '#e8d3a8', -0.24 + i * 0.05, Y - 0.03, 0.2);
     return b;
 };
+/** Brudekrona til Astrid: høy, av sølv og gull, med blader som dingler. */
+const brudekrone = () => {
+    const b = ny(),
+        GULLET = '#f2c04e',
+        SOLVET = '#e6e4ef';
+    ring(b, 0.27, 0.035, GULLET, TAU, 24, 0, 0.44, -0.01, Math.PI / 2);
+    ring(b, 0.285, 0.022, SOLVET, TAU, 24, 0, 0.52, -0.01, Math.PI / 2);
+    for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * TAU,
+            s = Math.sin(a),
+            c = Math.cos(a),
+            stor = i % 2 ? 0 : 1;
+        stang(
+            b,
+            [s * 0.275, 0.45, c * 0.275 - 0.01],
+            [s * 0.34, 0.66 + stor * 0.1, c * 0.34 - 0.01],
+            0.036,
+            0.012,
+            stor ? GULLET : SOLVET,
+            5
+        );
+        ball(
+            b,
+            stor ? 0.036 : 0.026,
+            stor ? '#d8263c' : GULLET,
+            s * 0.345,
+            0.68 + stor * 0.1,
+            c * 0.345 - 0.01,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+        // De små bladene henger fritt nederst.
+        ball(b, 0.03, SOLVET, s * 0.31, 0.385, c * 0.31 - 0.01, 0, a, 0, [0.9, 1.5, 0.35], 1);
+        b.boks(
+            0.075,
+            0.075,
+            0.02,
+            i % 2 ? GULLET : SOLVET,
+            s * 0.29,
+            0.48,
+            c * 0.29 - 0.01,
+            0,
+            a,
+            0.785
+        );
+    }
+    return b;
+};
 /** Røyken fra pipa. */
 const hattroyk = () => {
     const b = ny();
@@ -2633,6 +2684,7 @@ const hattroyk = () => {
 };
 export const HATTDELER = {
     hushatt,
+    brudekrone,
     hattroyk,
     krimskrone,
     krimsunge,

@@ -422,6 +422,8 @@ export class Stas {
                 const v = sin(t * 1.7) * 0.08 + l.sving * 0.6 + sin(l.vei) * 0.25 * l.fart;
                 return del('revehale', 0, 0.33, -0.29, -0.15 - l.fart * 0.75, 0, v);
             }
+            case 'brudekrone':
+                return fast('brudekrone');
             case 'hushatt':
                 fast('hushatt');
                 // Det ryker av pipa. Røyken henger etter når du løper.
