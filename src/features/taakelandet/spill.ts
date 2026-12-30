@@ -2162,7 +2162,7 @@ export class Spill {
         // Et slag kaster deg av dyret, om det ikke er jerven du sitter på.
         if (dytt && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
-        this.brutroll.truffet(dytt);
+        this.brutroll.truffet(dytt, (j.x - fx) / d, (j.z - fz) / d);
         j.blink = 0.18;
         this.frys = 0.06;
         this.kamera.stot(0.2);

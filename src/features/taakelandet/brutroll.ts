@@ -81,6 +81,7 @@ const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     /** Klokka på himmelen for hver bølge. Natta går mens dere slåss, og sola står opp når det er over. */
     KLOKKE = [19.2, 21.4, 24.6, 28.3, 29.9];
 
+const SKLITID = 0.55;
 /** Det vi husker om hver bukk, så den beveger seg mykt. */
 type Kropp = {
     st: Stilling;
@@ -586,10 +587,28 @@ export class Brutroll {
         });
         s.smellring.vis(x, ELVA + 0.1, z, 3.4 * stor);
     }
-    private sklir = 0;
-    /** Noen stanget deg. Er du nær kanten, går det galt. */
-    truffet(kast: number) {
-        if (this.scene && kast > 6) this.sklir = 0.75;
+    /** Farten et støt ga deg, og hvor mye som er igjen av det. */
+    private sklir = { t: 0, vx: 0, vz: 0 };
+    /**
+     * Noen stanget deg den veien. Ellers i verden får du feste med en gang, men på brua sklir du et par meter.
+     * Det er det kampen handler om: står du nær kanten, er det deg som bader.
+     */
+    truffet(kast: number, dx: number, dz: number) {
+        if (this.scene && kast > 6 && !this.fallet)
+            this.sklir = { t: SKLITID, vx: dx * kast * 0.8, vz: dz * kast * 0.8 };
+    }
+    private skli(dt: number) {
+        const { s, h, sklir: q } = this,
+            j = s.jeg;
+        if (q.t <= 0 || !h || this.fallet || s.nede > 0) return;
+        q.t -= dt;
+        const u = Math.max(0, q.t / SKLITID),
+            p = { x: j.x + q.vx * u * dt, z: j.z + q.vz * u * dt };
+        if (overElva(p.x) && brukant(h, p.x, p.z) > -0.45) return this.fallUtfor(q.vx, q.vz);
+        s.kolliderer(p, 0.35);
+        j.x = p.x;
+        j.z = p.z;
+        if (Math.random() < dt * 30) s.stov(j.x, j.y, j.z, 2);
     }
     /** Fallet ditt, og så turen opp igjen i gapet på gjedda. `opp` er sekunder i vannet. */
     private fallet: { q: Seil; opp: number; til: P; hoppet: boolean } | null = null;
@@ -605,7 +624,7 @@ export class Brutroll {
             til: { x: klem(j.x, -HALV + 2, HALV - 2), z: 0 },
             hoppet: false,
         };
-        this.sklir = 0;
+        this.sklir.t = 0;
         s.trygg = Math.max(s.trygg, 3);
         s.kropp.stopp();
         lyd('fall', 0.9);
@@ -977,18 +996,7 @@ export class Brutroll {
                 s.fiender.legg(k);
             }
         }
-        // Et dytt mot kanten er et dytt ut i lufta.
-        if (this.sklir > 0) {
-            this.sklir -= dt;
-            const { x, z } = s.kropp.v,
-                l = Math.hypot(x, z) || 1;
-            if (
-                overElva(j.x) &&
-                l > 1.5 &&
-                brukant(h, j.x + (x / l) * 0.5, j.z + (z / l) * 0.5) > 0
-            )
-                this.fallUtfor(x, z);
-        }
+        this.skli(dt);
         this.falling(dt0);
         this.sove(dt0);
         for (const q of this.svommere) {
