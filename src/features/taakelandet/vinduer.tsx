@@ -14,6 +14,7 @@ import { Ramme } from './ramme';
 import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
+import { Loggvindu } from './logg';
 import {
     Kartvindu,
     Nabovindu,
@@ -271,6 +272,8 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
     // Alt i vinduet følger med på det som skjer i spillet.
     useSpill(s);
     switch (v) {
+        case 'logg':
+            return <Loggvindu {...f} />;
         case 'sekk':
             return <Sekkvindu {...f} key="sekk" />;
         case 'deg':

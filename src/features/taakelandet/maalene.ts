@@ -25,6 +25,7 @@ import {
     type Prove,
     type Provested,
 } from './regler/prover';
+import { ANNET } from './regler/logg';
 import { LYSENE, MAAL, naaMaal, paaOya, teller, type Maal } from './regler/spiller';
 import { skrittet, varene } from './regler/veien';
 import { BYGG } from './regler/teig';
@@ -389,19 +390,27 @@ export const gjoremaal = (s: Spill): Naa[] => {
         return l[0]?.id === 'opp'
             ? l
             : [{ id: `brutroll:${bru.tekst}`, ikon: 'tegn:hule', sted: 'brutroll', ...bru }];
-    // Holder du på med tyven, går han foran. Men natta venter ikke på noen.
-    const t =
-        s.hule || s.falk.laaner || paaOya(s.sp)
-            ? null
-            : (s.skogen.maal ??
-              s.tyven.maal ??
-              s.borghild.maal ??
-              s.perpost.maal ??
-              s.brutrollet.maal);
+    // Holder du på med et stort eventyr, går det foran, med mindre du har valgt noe annet i oppdragsboka.
+    // Men natta venter ikke på noen.
+    const t = s.hule || s.falk.laaner || paaOya(s.sp) ? null : stortMaal(s);
     if (!t) return l;
+    if (s.sp.gjort['folger:stor'] === ANNET) return [...l, t];
     return l[0] && NATTA.includes(l[0].id) ? [l[0], t, ...l.slice(1)] : [t, ...l];
 };
 const NATTA = ['baal', 'natt', 'stille', 'sov'];
+/** Det store eventyret du har valgt, eller det første som er i gang. */
+const stortMaal = (s: Spill): Naa | null => {
+    // Rekkefølgen er den samme som i `stortFra`. Oppdragene på stedet du er, går foran de andre.
+    const [tyven, haugen, bryllup, brutroll, skogen] = [
+        s.tyven.maal,
+        s.borghild.maal,
+        s.perpost.maal,
+        s.brutrollet.maal,
+        s.skogen.maal,
+    ];
+    const valgt = [tyven, haugen, bryllup, brutroll, skogen][(s.sp.gjort['folger:stor'] ?? 0) - 1];
+    return valgt ?? skogen ?? tyven ?? haugen ?? bryllup ?? brutroll;
+};
 const andreMaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];
     // På prøveturen er det bare Falk og ringene du skal se på.

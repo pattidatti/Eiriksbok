@@ -232,6 +232,10 @@ export class Skogen {
 
     /* ---------- hvor langt du er ---------- */
     private sist: Skogoppdrag | null = null;
+    /** Eleven valgte dette i oppdragsboka. */
+    folg(o: Skogoppdrag) {
+        this.sist = o;
+    }
     private til(o: Skogoppdrag, trinn: number) {
         const { s } = this;
         if (!videre(s.sp, o, trinn)) return;
