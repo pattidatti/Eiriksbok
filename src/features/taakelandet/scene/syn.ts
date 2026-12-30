@@ -139,12 +139,16 @@ type Tegneting = {
     z: number;
     id: number;
     object: T.Object3D;
-    material: { id: number };
+    material: { id: number; userData?: { lag?: number } };
 };
-/** Som i three, men av bladklynger på samme trinn kommer de nærmeste først. */
+/**
+ * Som i three, men av bladklynger på samme trinn kommer de nærmeste først. Stoff med `lag` tegnes samlet, lag
+ * for lag: å bytte program for hver bit av bakken koster prosessoren mye mer enn rekkefølgen sparer.
+ */
 export const rekkefolge = (a: Tegneting, b: Tegneting) =>
     a.groupOrder - b.groupOrder ||
     a.renderOrder - b.renderOrder ||
+    (a.material.userData?.lag ?? 0) - (b.material.userData?.lag ?? 0) ||
     ((a.object as MedAvstand).naerest ?? 0) - ((b.object as MedAvstand).naerest ?? 0) ||
     a.material.id - b.material.id ||
     a.z - b.z ||
