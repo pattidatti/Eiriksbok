@@ -6,6 +6,7 @@ import { BRYGGA, START } from './oya';
 import {
     TOMT,
     antall,
+    heltUtstyr,
     livAv,
     nivaI,
     nyKampxp,
@@ -35,7 +36,10 @@ export type Spiller = {
     sekk: Sekk;
     bank: Sekk;
     xp: Xp;
+    /** Det du har på deg. */
     utstyr: Utstyr;
+    /** Det du eier og ikke har på deg, for hver plass. Mangler hos dem som aldri har byttet noe. */
+    garderobe?: Partial<Record<keyof Utstyr, Trinn[]>>;
     /** Hvor mange ganger du har gjort noe. Målene og tavla leser dette. */
     gjort: Record<string, number>;
     /** Rutene på kartet du har sett, én bit per rute. */
@@ -228,13 +232,12 @@ const FORBI = ['landet', 'tyver', 'baal', 'storforbi', 'sovet', 'kast'],
 const nyeTrinn = (s: Spiller) => {
     const u = s.utstyr as Partial<Utstyr>,
         opp = (n = 0) => [1, 2, 3, 5][n] as Trinn;
-    s.utstyr = {
-        ...TOMT,
+    s.utstyr = heltUtstyr({
         vaapen: opp(u.vaapen),
         oks: opp(u.oks),
         hakke: opp(u.hakke),
         klaer: ([0, 1, 3] as Trinn[])[u.klaer ?? 0],
-    };
+    });
     // Alle som spilte før, har hatt minst seksten plasser.
     const n = s.sekk.length,
         plasser = n < 15 ? 16 : n === 15 ? 20 : n === 18 ? 24 : n;
@@ -257,7 +260,7 @@ export const fornyMaal = (s: Spiller) => {
     nyKamp(s);
     const g = s.gjort;
     g.trinn = 1;
-    s.utstyr = { ...TOMT, ...s.utstyr, sekk: sekktrinn(s.sekk.length) };
+    s.utstyr = { ...heltUtstyr(s.utstyr), sekk: sekktrinn(s.sekk.length) };
     s.oppdragene ??= [];
     if (s.oppdrag) {
         s.oppdragene.unshift(s.oppdrag);

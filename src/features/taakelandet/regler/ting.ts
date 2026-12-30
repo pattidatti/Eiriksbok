@@ -143,13 +143,50 @@ export type Utstyr = {
     vaapen: Trinn;
     oks: Trinn;
     hakke: Trinn;
+    /** Brynja. Den heter klær her fordi den en gang var alt du hadde på kroppen. */
     klaer: Trinn;
     hjelm: Trinn;
     skjold: Trinn;
+    skuldre: Trinn;
+    bukser: Trinn;
+    stovler: Trinn;
+    hansker: Trinn;
+    belte: Trinn;
+    kappe: Trinn;
+    amulett: Trinn;
+    ring1: Trinn;
+    ring2: Trinn;
     /** 0 er lommene i kjolen. Se SEKKENE. */
     sekk: Trinn;
 };
-export const TOMT: Utstyr = { vaapen: 0, oks: 0, hakke: 0, klaer: 0, hjelm: 0, skjold: 0, sekk: 0 };
+export const TOMT: Utstyr = {
+    vaapen: 0,
+    oks: 0,
+    hakke: 0,
+    klaer: 0,
+    hjelm: 0,
+    skjold: 0,
+    sekk: 0,
+    skuldre: 0,
+    bukser: 0,
+    stovler: 0,
+    hansker: 0,
+    belte: 0,
+    kappe: 0,
+    amulett: 0,
+    ring1: 0,
+    ring2: 0,
+};
+/**
+ * Utstyr fra før kroppen ble delt i flere plasser: brynja var bukser og skuldre også, så den som hadde den, får
+ * alle tre. Brukes på gamle lagringer, og på elever som har en eldre side oppe.
+ */
+export const heltUtstyr = (u: Partial<Utstyr>): Utstyr => ({
+    ...TOMT,
+    bukser: u.klaer ?? 0,
+    skuldre: u.klaer ?? 0,
+    ...u,
+});
 /** Fargen på hvert trinn: metallet i sverd, økser, hjelmer og skjold. */
 export const METALL = ['#ffffff', '#8f93a5', '#e08a4e', '#c9d2e0', '#ff8a3c', '#9fe0ff'] as const;
 /** `bue` er fargen på lyset som følger våpenet når du slår. */
@@ -169,14 +206,30 @@ export const REDSKAP = [
     { navn: 'glo', kraft: 3.1, metall: METALL[4] },
     { navn: 'stjerne', kraft: 4, metall: METALL[5] },
 ];
-/** `vern` er poeng. Klær, hjelm og skjold legges sammen, og hvert kampnivå gir ett til. Se `slipper`. */
+/** `vern` er poeng. Alle delene legges sammen, og hvert kampnivå gir ett til. Se `slipper`. */
 export const KLAER = [
     { navn: 'Ullkjole', vern: 0 },
-    { navn: 'Skinnkappe', vern: 16 },
-    { navn: 'Kobberbrynje', vern: 30 },
-    { navn: 'Ringbrynje', vern: 53 },
-    { navn: 'Glorustning', vern: 75 },
-    { navn: 'Stjernerustning', vern: 109 },
+    { navn: 'Skinnvest', vern: 8 },
+    { navn: 'Kobberbrynje', vern: 15 },
+    { navn: 'Ringbrynje', vern: 27 },
+    { navn: 'Glorustning', vern: 38 },
+    { navn: 'Stjernerustning', vern: 55 },
+];
+export const BUKSER = [
+    { navn: 'Vanlig bukse', vern: 0 },
+    { navn: 'Skinnbukse', vern: 5 },
+    { navn: 'Kobberbukse', vern: 9 },
+    { navn: 'Jernbukse', vern: 16 },
+    { navn: 'Globukse', vern: 22 },
+    { navn: 'Stjernebukse', vern: 32 },
+];
+export const SKULDRE = [
+    { navn: 'Ingenting på skuldrene', vern: 0 },
+    { navn: 'Skinnskuldre', vern: 3 },
+    { navn: 'Kobberskuldre', vern: 6 },
+    { navn: 'Jernskuldre', vern: 10 },
+    { navn: 'Gloskuldre', vern: 15 },
+    { navn: 'Stjerneskuldre', vern: 22 },
 ];
 export const HJELM = [
     { navn: 'Ingen hjelm', vern: 0 },
@@ -194,14 +247,44 @@ export const SKJOLD = [
     { navn: 'Gloskjold', vern: 27 },
     { navn: 'Stjerneskjold', vern: 40 },
 ];
+/**
+ * Disse gir ikke vern. Hver av dem gjør én ting, og alltid den samme. `pluss` er andelen du får i tillegg, og
+ * `stabel` er hvor mange krukker eller hvor mye mat du får i én bunke.
+ */
+export const STOVLER = [
+        { navn: 'Vanlige sko', pluss: 0 },
+        { navn: 'Skinnstøvler', pluss: 0.03 },
+    ],
+    HANSKER = [
+        { navn: 'Bare hender', pluss: 0 },
+        { navn: 'Silkehansker', pluss: 0.08 },
+    ],
+    BELTE = [
+        { navn: 'Ikke noe belte', stabel: 10 },
+        { navn: 'Skinnbelte', stabel: 13 },
+    ],
+    KAPPE = [
+        { navn: 'Ingen kappe', pluss: 0 },
+        { navn: 'Silkekappe', pluss: 0.1 },
+    ],
+    AMULETT = [{ navn: 'Ingen amulett' }],
+    RING = [{ navn: 'Ingen ring' }];
+/** Så mange krukker noen kan ha i én bunke, med det beste beltet som er planlagt. Tjeneren godtar opp til dette. */
+export const STORSTABEL = 20;
 /** Vernet ditt. Uten nivå er det bare utstyret som teller, som når to elever slåss i Tåkelandet. */
 export const vernAv = (u: Utstyr, niva = 1) =>
-    KLAER[u.klaer].vern + HJELM[u.hjelm].vern + SKJOLD[u.skjold].vern + niva - 1;
+    KLAER[u.klaer].vern +
+    BUKSER[u.bukser].vern +
+    SKULDRE[u.skuldre].vern +
+    HJELM[u.hjelm].vern +
+    SKJOLD[u.skjold].vern +
+    niva -
+    1;
 /** Hvor stor del av et slag som kommer gjennom. Hundre vern stopper halvparten. */
 export const slipper = (vern: number) => 100 / (100 + vern);
-/** Er klær, hjelm og skjold av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
+/** Er alt som gir vern, av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
 export const settet = (u: Utstyr): Trinn =>
-    u.klaer === u.hjelm && u.klaer === u.skjold ? u.klaer : 0;
+    [u.hjelm, u.skjold, u.bukser, u.skuldre].every((n) => n === u.klaer) ? u.klaer : 0;
 
 /* ---------- oppskrifter ---------- */
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -251,7 +334,13 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('tauSilke',   'arbeidsbenk', 'snekre', 5,  20, [['silke', 1]], ting('tau', 2)),
     // Skinn og silke.
     o('hjelm1',     'arbeidsbenk', 'sy',     2,  40, [['skinn', 2]], paa('hjelm', 1)),
-    o('klaer1',     'arbeidsbenk', 'sy',     3,  60, [['skinn', 4]], paa('klaer', 1)),
+    o('klaer1',     'arbeidsbenk', 'sy',     3,  30, [['skinn', 2]], paa('klaer', 1)),
+    o('bukser1',    'arbeidsbenk', 'sy',     3,  18, [['skinn', 1]], paa('bukser', 1)),
+    o('skuldre1',   'arbeidsbenk', 'sy',     3,  12, [['skinn', 1]], paa('skuldre', 1)),
+    o('belte1',     'arbeidsbenk', 'sy',     4,  40, [['skinn', 2], ['siv', 2]], paa('belte', 1)),
+    o('stovler1',   'arbeidsbenk', 'sy',     6,  60, [['skinn', 3]], paa('stovler', 1)),
+    o('hansker1',   'arbeidsbenk', 'sy',     8,  80, [['silke', 2], ['skinn', 1]], paa('hansker', 1)),
+    o('kappe1',     'arbeidsbenk', 'sy',     10, 110, [['silke', 5]], paa('kappe', 1)),
     o('sekk2',      'arbeidsbenk', 'sy',     4,  70, [['skinn', 4], ['siv', 6]], { sekk: 2 }),
     o('sekk3',      'arbeidsbenk', 'sy',     9,  140, [['skinn', 6], ['silke', 3]], { sekk: 3 }),
     o('sekk4',      'arbeidsbenk', 'sy',     18, 260, [['skinn', 10], ['silke', 8]], { sekk: 4 }),
@@ -265,28 +354,36 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('hakke2',     'smie',        'smi',    3,  40, [['barre', 2], ['tre', 2]], paa('hakke', 2)),
     o('hjelm2',     'smie',        'smi',    5,  60, [['barre', 3], ['skinn', 1]], paa('hjelm', 2)),
     o('skjold2',    'smie',        'smi',    7,  70, [['barre', 4], ['tre', 3]], paa('skjold', 2)),
-    o('klaer2',     'smie',        'smi',    9,  110, [['barre', 7], ['skinn', 3]], paa('klaer', 2)),
+    o('skuldre2',   'smie',        'smi',    6,  22, [['barre', 1], ['skinn', 1]], paa('skuldre', 2)),
+    o('bukser2',    'smie',        'smi',    8,  33, [['barre', 2], ['skinn', 1]], paa('bukser', 2)),
+    o('klaer2',     'smie',        'smi',    9,  55, [['barre', 4], ['skinn', 1]], paa('klaer', 2)),
     // Jern.
     o('oks3',       'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('oks', 3)),
     o('hakke3',     'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('hakke', 3)),
     o('sverd2',     'smie',        'smi',    18, 160, [['jernbarre', 3], ['tre', 1]], paa('vaapen', 3)),
     o('hjelm3',     'smie',        'smi',    20, 160, [['jernbarre', 3], ['skinn', 2]], paa('hjelm', 3)),
     o('skjold3',    'smie',        'smi',    22, 180, [['jernbarre', 4], ['tre', 4]], paa('skjold', 3)),
-    o('klaer3',     'smie',        'smi',    24, 260, [['jernbarre', 7], ['skinn', 4]], paa('klaer', 3)),
+    o('skuldre3',   'smie',        'smi',    21, 50, [['jernbarre', 1], ['skinn', 1]], paa('skuldre', 3)),
+    o('bukser3',    'smie',        'smi',    23, 80, [['jernbarre', 2], ['skinn', 1]], paa('bukser', 3)),
+    o('klaer3',     'smie',        'smi',    24, 130, [['jernbarre', 4], ['skinn', 2]], paa('klaer', 3)),
     // Glo: metallet fra Ildlandet, som aldri blir kaldt.
     o('sverdglo',   'smie',        'smi',    27, 320, [['varmestein', 6], ['jernbarre', 3]], paa('vaapen', 4)),
     o('okseglo',    'smie',        'smi',    26, 260, [['varmestein', 4], ['jernbarre', 2]], paa('oks', 4)),
     o('hakkeglo',   'smie',        'smi',    26, 260, [['varmestein', 4], ['jernbarre', 2]], paa('hakke', 4)),
     o('hjelmglo',   'smie',        'smi',    28, 320, [['varmestein', 6], ['jernbarre', 3]], paa('hjelm', 4)),
     o('skjoldglo',  'smie',        'smi',    29, 340, [['varmestein', 8], ['jernbarre', 4]], paa('skjold', 4)),
-    o('klaerglo',   'smie',        'smi',    30, 460, [['varmestein', 12], ['jernbarre', 6]], paa('klaer', 4)),
+    o('skuldreglo', 'smie',        'smi',    28, 90, [['varmestein', 2], ['jernbarre', 1]], paa('skuldre', 4)),
+    o('bukserglo',  'smie',        'smi',    29, 140, [['varmestein', 4], ['jernbarre', 2]], paa('bukser', 4)),
+    o('klaerglo',   'smie',        'smi',    30, 230, [['varmestein', 6], ['jernbarre', 3]], paa('klaer', 4)),
     // Stjerne: det fineste som finnes.
     o('sverd3',     'smie',        'smi',    34, 500, [['stjernemalm', 4], ['jernbarre', 2]], paa('vaapen', 5)),
     o('oksstjerne', 'smie',        'smi',    33, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('oks', 5)),
     o('hakkestjerne', 'smie',      'smi',    33, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('hakke', 5)),
     o('hjelmstjerne', 'smie',      'smi',    35, 520, [['stjernemalm', 5], ['jernbarre', 3]], paa('hjelm', 5)),
     o('skjoldstjerne', 'smie',     'smi',    36, 560, [['stjernemalm', 6], ['jernbarre', 4]], paa('skjold', 5)),
-    o('klaerstjerne', 'smie',      'smi',    37, 800, [['stjernemalm', 10], ['jernbarre', 6]], paa('klaer', 5)),
+    o('skuldrestjerne', 'smie',    'smi',    35, 160, [['stjernemalm', 2], ['jernbarre', 1]], paa('skuldre', 5)),
+    o('bukserstjerne', 'smie',     'smi',    36, 240, [['stjernemalm', 3], ['jernbarre', 2]], paa('bukser', 5)),
+    o('klaerstjerne', 'smie',      'smi',    37, 400, [['stjernemalm', 5], ['jernbarre', 3]], paa('klaer', 5)),
     // Til oppdraget om haugen. Se haug.ts for når du ser dem.
     o('gripekrok',  'smie',        'smi',    1,  60, [['barre', 2], ['tau', 1]], ting('gripekrok')),
     o('kloepinne',  'arbeidsbenk', 'snekre', 1,  60, [['tre', 4], ['trollhaar', 2]], ting('kloepinne')),
@@ -311,22 +408,33 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('suppe',      'gryte',       'koke',   4,  24, [['kjott', 1], ['urt', 2]], ting('suppe')),
 ];
 const STEINTING = ['', 'Stein', 'Kobber', 'Jern', 'Glo', 'Stjerne'];
+/** Alt som finnes på hver plass, i rekkefølge fra ingenting til det beste. Øks og hakke deler REDSKAP. */
+const PAA_PLASSEN = () => ({
+    vaapen: VAAPEN,
+    klaer: KLAER,
+    hjelm: HJELM,
+    skjold: SKJOLD,
+    skuldre: SKULDRE,
+    bukser: BUKSER,
+    stovler: STOVLER,
+    hansker: HANSKER,
+    belte: BELTE,
+    kappe: KAPPE,
+    amulett: AMULETT,
+    ring1: RING,
+    ring2: RING,
+    sekk: SEKKENE,
+    oks: REDSKAP,
+    hakke: REDSKAP,
+});
+/** Det beste trinnet som finnes på en plass. Null betyr at det ikke er laget noe til den ennå. */
+export const toppen = (k: keyof Utstyr) => PAA_PLASSEN()[k].length - 1;
 export const UTSTYRNAVN = (k: keyof Utstyr, trinn: number) =>
-    k === 'vaapen'
-        ? VAAPEN[trinn].navn
-        : k === 'klaer'
-          ? KLAER[trinn].navn
-          : k === 'hjelm'
-            ? HJELM[trinn].navn
-            : k === 'skjold'
-              ? SKJOLD[trinn].navn
-              : k === 'sekk'
-                ? SEKKENE[trinn].navn
-                : trinn
-                  ? STEINTING[trinn] + (k === 'oks' ? 'øks' : 'hakke')
-                  : k === 'oks'
-                    ? 'Ingen øks'
-                    : 'Ingen hakke';
+    k === 'oks' || k === 'hakke'
+        ? trinn
+            ? STEINTING[trinn] + (k === 'oks' ? 'øks' : 'hakke')
+            : `Ingen ${k === 'oks' ? 'øks' : 'hakke'}`
+        : PAA_PLASSEN()[k][trinn].navn;
 export const BENKNAVN: Record<Benk, string> = {
     arbeidsbenk: 'Arbeidsbenken',
     ovn: 'Ovnen',
@@ -368,9 +476,17 @@ export const MAT: [Tingen, number][] = [
 export type Plass = { t: Tingen; n: number } | null;
 export type Sekk = Plass[];
 export const tomSekk = (n: number = LOMMER): Sekk => Array.from({ length: n }, () => null);
+/** Sekkene til dem som har belte på, og hvor mange krukker og hvor mye mat det er plass til i hver bunke. */
+const BELTENE = new WeakMap<Sekk, number>();
+/** Beltet hører til sekken du bærer. Banken og haugene på bakken har det ikke. */
+export const spennBelte = (s: Sekk, trinn: Trinn) =>
+    trinn ? BELTENE.set(s, BELTE[trinn].stabel) : BELTENE.delete(s);
 /** I lommene får du bare plass til ti av hver ting. */
-export const stabelI = (s: Sekk, t: Tingen) =>
-    s.length <= LOMMER ? Math.min(10, TING[t].stabel) : TING[t].stabel;
+export const stabelI = (s: Sekk, t: Tingen) => {
+    const { stabel, slag } = TING[t];
+    if (slag === 'krukke' || slag === 'mat') return Math.max(stabel, BELTENE.get(s) ?? 0);
+    return s.length <= LOMMER ? Math.min(10, stabel) : stabel;
+};
 export const antall = (s: Sekk, t: Tingen) => s.reduce((a, p) => a + (p?.t === t ? p.n : 0), 0);
 /** Legger i sekken. Gir tilbake det det ikke var plass til. */
 export const legg = (s: Sekk, t: Tingen, n = 1) => {

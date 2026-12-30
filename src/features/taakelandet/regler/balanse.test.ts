@@ -21,6 +21,7 @@ import { HENT, lagRute, RUTE, type Vekst } from './natur';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig, vinkel } from './tall';
 import {
+    BUKSER,
     HJELM,
     KLAER,
     kampxpFor,
@@ -30,6 +31,7 @@ import {
     OPPSKRIFTER,
     REDSKAP,
     SKJOLD,
+    SKULDRE,
     skadeAv,
     slipper,
     TOMT,
@@ -47,7 +49,15 @@ const DT = 1 / 30,
     TRINN: Trinn[] = [0, 1, 2, 3, 4, 5],
     /** Omtrent kampnivået ditt når du har fått et helt sett. */
     NIVA = [1, 5, 12, 30, 50, 75],
-    sett = (n: Trinn): Utstyr => ({ ...TOMT, vaapen: n, klaer: n, hjelm: n, skjold: n });
+    sett = (n: Trinn): Utstyr => ({
+        ...TOMT,
+        vaapen: n,
+        klaer: n,
+        bukser: n,
+        skuldre: n,
+        hjelm: n,
+        skjold: n,
+    });
 
 /** Slåss til alle er slått, eller eleven faller. Svarer med hvor stor del av livet som er igjen. */
 const slaass = (
@@ -175,8 +185,8 @@ describe('utstyret merkes', () => {
             expect(
                 slipper(vernAv(sett((n - 1) as Trinn))) / slipper(vernAv(sett(n)))
             ).toBeGreaterThan(1.15);
-            for (const l of [KLAER, HJELM, SKJOLD])
-                expect(l[n].vern - l[n - 1].vern).toBeGreaterThanOrEqual(4);
+            for (const l of [KLAER, HJELM, SKJOLD, BUKSER, SKULDRE])
+                expect(l[n].vern - l[n - 1].vern).toBeGreaterThanOrEqual(3);
             if (n > 1) expect(REDSKAP[n].kraft / REDSKAP[n - 1].kraft).toBeGreaterThan(1.25);
         }
         expect(METALL.length).toBe(6);

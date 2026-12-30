@@ -105,7 +105,10 @@ describe('eventyret i den første timen', () => {
             z: 9,
         });
         fornyMaal(s);
-        expect(s.utstyr).toEqual({ ...TOMT, vaapen: 5, oks: 2, hakke: 1, klaer: 3, sekk: 3 });
+        expect(s.utstyr).toEqual({
+            ...TOMT,
+            ...{ vaapen: 5, oks: 2, hakke: 1, klaer: 3, bukser: 3, skuldre: 3, sekk: 3 },
+        });
         expect(paaOya(s)).toBe(false);
         expect([s.x, s.z]).toEqual([12, 9]);
         fornyMaal(s);

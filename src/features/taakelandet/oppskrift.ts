@@ -2,7 +2,7 @@
 
 import { tilOppdrag } from './regler/oppdragsting';
 import { bysted } from './regler/byfolk';
-import { utstyrFra } from './regler/neste';
+import { FASTE, PLASSER, eid, neste, utstyrFra, type Utstyrsplass } from './regler/neste';
 import { MESTER, laeresAv } from './regler/prover';
 import { niva, paaOya, type Spiller } from './regler/spiller';
 import {
@@ -47,12 +47,22 @@ export const eies = (sp: Spiller, op: Oppskrift) => {
     const q = utstyrFra(op);
     return (
         !!q &&
-        (sp.utstyr[q[0]] >= q[1] || (q[0] === 'sekk' && sp.sekk.length >= SEKKENE[q[1]].plasser))
+        (eid(sp, q[0]) >= q[1] || (q[0] === 'sekk' && sp.sekk.length >= SEKKENE[q[1]].plasser))
     );
 };
 /** Kan eleven ikke lage dette ennå, samme hvor mye hen har i sekken? */
 export const laast = (sp: Spiller, op: Oppskrift) =>
     niva(sp, op.ferdighet) < op.niva || !!laeresAv(sp, op);
+/** Oppskriften på noe bedre enn det beste du eier på en plass. */
+export const bedre = (sp: Spiller, k: Utstyrsplass) =>
+    neste({ ...sp.utstyr, [k]: k === 'sekk' ? sp.utstyr.sekk : eid(sp, k) }, k);
+/** Plassene eleven ser. En ny plass dukker opp når du har noe til den, eller kan lage det første. */
+export const synlige = (sp: Spiller) =>
+    PLASSER.filter((k) => {
+        if (FASTE.includes(k) || eid(sp, k)) return true;
+        const op = paaOya(sp) ? null : neste(sp.utstyr, k);
+        return !!op && !laast(sp, op);
+    });
 /** Hva eleven kan gjøre for å lære en oppskrift. «Krever Smi 16» sier ingenting om hvordan. */
 export const veien = (sp: Spiller, op: Oppskrift) => {
     const l = laeresAv(sp, op);
