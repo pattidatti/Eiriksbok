@@ -17,11 +17,9 @@ export type Vindu =
     | 'marked'
     | 'mester'
     | 'bank'
-    | 'tavle'
     | 'kart'
     | 'tomt'
     | 'vertshus'
-    | 'samling'
     | 'krukkebok'
     | 'meny'
     | 'teig'
@@ -41,7 +39,7 @@ export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny' | 'logg';
 export const gruppen = (v: Vinduslag): Gruppe =>
     v === 'sekk' || v === 'logg'
         ? v
-        : v === 'deg' || v === 'samling' || v === 'krukkebok'
+        : v === 'deg' || v === 'krukkebok'
           ? 'deg'
           : v === 'kart'
             ? 'kart'
@@ -59,7 +57,7 @@ export type Melding = {
 };
 /** Seire og gaver. De vises alltid, også foran et åpent vindu. Et stedsnavn kan vente eller droppes. */
 const FEST =
-    /slått$|fri$|ditt$|Et stykke land|Glidevinge|^Ulvene|venn$|følge$|orker mer$|ysfrø$|Stormfuglen|Hjertestein|Større sekk/;
+    /slått$|fri$|ditt$|Et stykke land|Glidevinge|^Ulvene|venn$|følge$|Stormfuglen|Hjertestein|Større sekk/;
 export type Fall = {
     /** Hvor sekken ligger. Tom når du har den med deg. */
     hvor: string;
@@ -92,9 +90,6 @@ export type Skattenytt = {
     sjelden: Sjelden;
     /** Lyset rundt tingen. */
     farge: string;
-    /** Tingen er nummer `nr` av `av` i samlingen. */
-    nr: number;
-    av: number;
 };
 export type Stand = {
     /** Vinduet som ligger øverst. */
@@ -109,7 +104,7 @@ export type Stand = {
     /** Et nivå som ga deg noe nytt. `fra` er nivået du kom fra. */
     niva: { f: Ferdighet; n: number; fra: number; id: number } | null;
     sted: { navn: string; under: string; id: number; fest: boolean; ikon?: string } | null;
-    /** Du får en ting til samlingen, akkurat nå. Figuren holder den over hodet. */
+    /** Du får noe å pynte deg med, akkurat nå. Figuren holder den over hodet. */
     skatt: Skattenytt | null;
     sjef: { navn: string; liv: number; maks: number; glo?: boolean } | null;
     rom: number;

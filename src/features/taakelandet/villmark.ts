@@ -220,7 +220,6 @@ export class Villmark {
     /** Lagt oppå scenene mens lederen tegner, så alt lyser i ett kall. */
     ekstra() {
         this.biter.tegn(this.leder.glo);
-        this.s.dagen.mynter.tegn();
         this.veifolk.tegn(this.ting, this.leder.glo);
         if (!this.s.hule) this.kongeveien.tegn(this.ting, this.leder.glo);
         this.morket.tegn(this.leder.glo);

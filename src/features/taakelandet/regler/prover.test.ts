@@ -40,6 +40,7 @@ import {
     OPPSKRIFTER,
     TING,
     antall,
+    heltUtstyr,
     harTil,
     lag,
     legg,
@@ -303,7 +304,7 @@ class Robot {
                 (['silke', 'fett', 'jern', 'varmestein', 'stjernemalm'] as Tingen[]).forEach((t) =>
                     this.solgt(t)
                 ),
-            Oppdrag: () => gjor(s, 'oppdrag'),
+            Hjulpet: () => gjor(s, 'oppdrag'),
             Pengekassa: () => (this.slaa('tusse'), this.slaa('tusse'), gjor(s, 'tyver')),
             Leir: () => gjor(s, 'leir'),
             Gård: () => gjor(s, `gard:${GARDER[0].id}`),
@@ -599,7 +600,17 @@ describe('prøvene for dem som spilte før', () => {
                 'kjempe:dal': 1,
                 hogd: 90,
             },
-            { utstyr: { vaapen: 3, oks: 2, hakke: 2, klaer: 3, hjelm: 2, skjold: 2, sekk: 2 } }
+            {
+                utstyr: heltUtstyr({
+                    vaapen: 3,
+                    oks: 2,
+                    hakke: 2,
+                    klaer: 3,
+                    hjelm: 2,
+                    skjold: 2,
+                    sekk: 2,
+                }),
+            }
         );
         for (const id of ['smed1', 'smed2', 'smed4', 'smed6', 'snekker2', 'vaktsjef1', 'vaktsjef5'])
             expect(klart(s, proven(id)!), id).toBe(true);
@@ -619,5 +630,23 @@ describe('prøvene for dem som spilte før', () => {
         expect(s.gjort.prove).toBeUndefined();
         expect(s.gjort['laert:alt']).toBeUndefined();
         expect(laeresAv(s, { id: 'suppe' })).toBe('kokk');
+    });
+    it('teller alle ordentlige oppdrag som hjelp, og sender deg til Rolf om du ikke har gjort noe', () => {
+        const krav = proven('marked3')!.krav[0],
+            med = (gjort: Record<string, number>) => {
+                const s = nySpiller('Hjelper', 1);
+                Object.assign(s.gjort, gjort);
+                return krav.naa(s);
+            };
+        expect(med({ krims: 5, 'skog:vev': 2 })).toBe(0);
+        const nok: Record<string, number>[] = [
+            { krims: 6 },
+            { brutroll: 3 },
+            { 'skog:gryte': 2 },
+            { 'gard:solbakken': 1 },
+            { oppdrag: 1 },
+        ];
+        for (const g of nok) expect(med(g), JSON.stringify(g)).toBe(1);
+        expect(krav.sted).toBe('krims');
     });
 });

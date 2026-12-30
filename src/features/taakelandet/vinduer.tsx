@@ -5,7 +5,7 @@ import { Annenvindu } from './annen';
 import { useSpill, useVelg } from './brukspill';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
-import { HJERTESTEINER, HULER } from './regler/huler';
+import { HULER } from './regler/huler';
 import { trengs } from './regler/prover';
 import { nykommer } from './regler/rolig';
 import { SEKKSALG, TING, antall, plassTil, type Tingen } from './regler/ting';
@@ -14,15 +14,8 @@ import { Ramme } from './ramme';
 import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
+import { Kartvindu, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
 import { Loggvindu } from './logg';
-import {
-    Kartvindu,
-    Nabovindu,
-    Oppslagstavle,
-    Skyss,
-    Teigvindu,
-    Tomtekontor,
-} from './samfunnvinduer';
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
 import { Speil } from './speil';
@@ -239,8 +232,7 @@ const Vertshus = ({ s }: Felles) => (
 /** Det folk snakker om ved peisen: hvor de hemmelige hulene er. */
 const Rykter = ({ s }: { s: Spill }) => {
     const g = s.sp.gjort,
-        igjen = HULER.filter((h) => !g[`hule:${h.id}`]),
-        steiner = Object.keys(g).filter((k) => k.startsWith('hjerte:')).length;
+        igjen = HULER.filter((h) => !g[`hule:${h.id}`]);
     return (
         <>
             <h3>Det folk hvisker om</h3>
@@ -252,7 +244,7 @@ const Rykter = ({ s }: { s: Spill }) => {
             </ul>
             <p className="liten">
                 Innerst i hver hemmelig hule ligger det en hjertestein. Den gjør at du tåler mer.
-                Store troll gjemmer dem også. Du har {steiner} av {HJERTESTEINER}.
+                Store troll gjemmer dem også.
             </p>
         </>
     );
@@ -283,8 +275,6 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
         case 'smie':
         case 'gryte':
             return <Benkvindu {...f} benk={v} key={v} />;
-        case 'samling':
-            return <Degvindu {...f} start="samling" key="samling" />;
         case 'krukkebok':
             return <Degvindu {...f} start="krukkebok" key="bok" />;
         case 'bank':
@@ -297,8 +287,6 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Vertshus {...f} />;
         case 'meny':
             return <Pause s={s} />;
-        case 'tavle':
-            return <Oppslagstavle {...f} />;
         case 'kart':
             return <Kartvindu {...f} />;
         case 'kartrom':

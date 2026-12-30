@@ -4,6 +4,7 @@
 
 import type { Land } from './kart';
 import { GARDER } from './gardene';
+import { TRINN, trinnet } from './skogfolk';
 import { teller, type Spiller } from './spiller';
 import { TING, antall, ta, type Sekk, type Tingen, type Trinn } from './ting';
 
@@ -113,39 +114,223 @@ const telle = (tekst: string, ikon: string, hva: string, n: number): Dyrekrav =>
     naa: (s) => teller(s, hva),
 });
 // prettier-ignore
+const HJORTEFRO = 30;
 export const RIDEDYR: Record<Ridedyrid, Ridedyr> = {
-    hest: { navn: 'Fjordhest', den: 'fjordhesten', om: 'Snill, sterk og alltid sulten.', fart: 1.5, spenst: 1.15, sjelden: 1, sal: 1, gammel: 2,
+    hest: {
+        navn: 'Fjordhest',
+        den: 'fjordhesten',
+        om: 'Snill, sterk og alltid sulten.',
+        fart: 1.5,
+        spenst: 1.15,
+        sjelden: 1,
+        sal: 1,
+        gammel: 2,
         hint: 'Klar en prøve hos en mester',
         // Den som har slått Haugkallen, har vist hva han kan.
-        krav: [{ tekst: 'Klar en prøve hos en mester', ikon: 'tegn:rang', n: 1, naa: (s) => Math.max(teller(s, 'prove'), s.gjort['kjempe:dal'] ? 1 : 0) }] },
-    ku: { navn: 'Ku', den: 'kua', om: 'Hun vil helst bare tygge.', kan: 'Du får liv igjen mens du rir', evne: 'melk', fart: 1.35, spenst: 1, sjelden: 1, sal: 1, gammel: 3,
-        hint: 'Kjøp henne av Ragna', pris: 90 },
-    geit: { navn: 'Fjellgeit', den: 'geita', om: 'Hun klatrer opp på alt. Alt.', kan: 'Hopper høyt og klatrer bratt', evne: 'klatrer', fart: 1.55, spenst: 1.65, sjelden: 1, sal: 1, gammel: 3,
+        krav: [
+            {
+                tekst: 'Klar en prøve hos en mester',
+                ikon: 'tegn:rang',
+                n: 1,
+                naa: (s) => Math.max(teller(s, 'prove'), s.gjort['kjempe:dal'] ? 1 : 0),
+            },
+        ],
+    },
+    ku: {
+        navn: 'Ku',
+        den: 'kua',
+        om: 'Hun vil helst bare tygge.',
+        kan: 'Du får liv igjen mens du rir',
+        evne: 'melk',
+        fart: 1.35,
+        spenst: 1,
+        sjelden: 1,
+        sal: 1,
+        gammel: 3,
+        hint: 'Kjøp henne av Ragna',
+        pris: 90,
+    },
+    geit: {
+        navn: 'Fjellgeit',
+        den: 'geita',
+        om: 'Hun klatrer opp på alt. Alt.',
+        kan: 'Hopper høyt og klatrer bratt',
+        evne: 'klatrer',
+        fart: 1.55,
+        spenst: 1.65,
+        sjelden: 1,
+        sal: 1,
+        gammel: 3,
         hint: 'Tem henne på Fjellet',
-        tem: { x: 190, z: -1540, land: 'fjell', mat: ['urt', 3], tid: 8, vill: 1 } },
-    villsvin: { navn: 'Villsvin', den: 'villsvinet', om: 'Trynet er alltid nede i jorda.', kan: 'Snuser opp ting mens dere løper', evne: 'snuser', fart: 1.6, spenst: 1.1, sjelden: 1, sal: 2, gammel: 3,
-        hint: 'Gjør tolv oppdrag fra tavla', krav: [telle('Oppdrag fra tavla', 'tegn:folk', 'oppdrag', 12)] },
-    elg: { navn: 'Elg', den: 'elgen', om: 'Skogens konge. Han vet det godt selv.', kan: 'Svømmer fort', evne: 'svommer', fart: 1.7, spenst: 1.25, sjelden: 2, sal: 2, gammel: 1,
+        tem: { x: 190, z: -1540, land: 'fjell', mat: ['urt', 3], tid: 8, vill: 1 },
+    },
+    villsvin: {
+        navn: 'Villsvin',
+        den: 'villsvinet',
+        om: 'Trynet er alltid nede i jorda.',
+        kan: 'Snuser opp ting mens dere løper',
+        evne: 'snuser',
+        fart: 1.6,
+        spenst: 1.1,
+        sjelden: 1,
+        sal: 2,
+        gammel: 3,
+        hint: 'Fyll den tomme gryta på Skogkanten',
+        // Det kjenner lukta. Før måtte du gjøre tolv småjobber, og den som har gjort det, har det klart.
+        krav: [
+            {
+                tekst: 'Hjelp Borgar med den tomme gryta',
+                ikon: 'hoggergryte',
+                n: 1,
+                naa: (s) =>
+                    (s.gjort.oppdrag ?? 0) >= 12 || trinnet(s, 'gryte') >= TRINN.gryte.ferdig
+                        ? 1
+                        : 0,
+            },
+        ],
+    },
+    elg: {
+        navn: 'Elg',
+        den: 'elgen',
+        om: 'Skogens konge. Han vet det godt selv.',
+        kan: 'Svømmer fort',
+        evne: 'svommer',
+        fart: 1.7,
+        spenst: 1.25,
+        sjelden: 2,
+        sal: 2,
+        gammel: 1,
         hint: 'Tem ham i Storskogen',
-        tem: { x: -2772, z: 68, land: 'skog', mat: ['siv', 8], tid: 11, vill: 1.7 } },
-    rev: { navn: 'Storrev', den: 'storreven', om: 'Den lille reven har en storebror.', kan: 'Lander alltid mykt', evne: 'myk', fart: 1.75, spenst: 1.35, sjelden: 2, sal: 2, gammel: 3,
-        hint: 'Følg den lille reven åtte ganger', krav: [telle('Turer med den lille reven', 'tegn:rev', 'rev', 8)] },
-    bjorn: { navn: 'Bjørn', den: 'bjørnen', om: 'Myk som ei dyne. Sterk som et hus.', kan: 'Små monstre holder seg unna', evne: 'skremmer', fart: 1.8, spenst: 1.1, sjelden: 2, sal: 3, gammel: 1,
-        hint: 'Gjør alle de tre gårdene fri', krav: [telle('Gårder du har gjort fri', 'bygg:hytte', 'gard:*', GARDER.length)] },
-    jerv: { navn: 'Jerv', den: 'jerven', om: 'Liten, sur og helt uten frykt.', kan: 'Du faller ikke av når noe slår', evne: 'seig', fart: 1.85, spenst: 1.2, sjelden: 2, sal: 3, gammel: 3,
-        hint: 'Kjøp den av Ragna. Den er dyr', pris: 1500 },
-    ildvaer: { navn: 'Ildvær', den: 'ildværen', om: 'Hornene slukner aldri. Ikke klapp dem.', kan: 'Tåler ild og glør', evne: 'ildfast', fart: 1.95, spenst: 1.35, sjelden: 3, sal: 4, gammel: 3,
+        tem: { x: -2772, z: 68, land: 'skog', mat: ['siv', 8], tid: 11, vill: 1.7 },
+    },
+    rev: {
+        navn: 'Storrev',
+        den: 'storreven',
+        om: 'Den lille reven har en storebror.',
+        kan: 'Lander alltid mykt',
+        evne: 'myk',
+        fart: 1.75,
+        spenst: 1.35,
+        sjelden: 2,
+        sal: 2,
+        gammel: 3,
+        hint: 'Følg den lille reven åtte ganger',
+        krav: [telle('Turer med den lille reven', 'tegn:rev', 'rev', 8)],
+    },
+    bjorn: {
+        navn: 'Bjørn',
+        den: 'bjørnen',
+        om: 'Myk som ei dyne. Sterk som et hus.',
+        kan: 'Små monstre holder seg unna',
+        evne: 'skremmer',
+        fart: 1.8,
+        spenst: 1.1,
+        sjelden: 2,
+        sal: 3,
+        gammel: 1,
+        hint: 'Gjør alle de tre gårdene fri',
+        krav: [telle('Gårder du har gjort fri', 'bygg:hytte', 'gard:*', GARDER.length)],
+    },
+    jerv: {
+        navn: 'Jerv',
+        den: 'jerven',
+        om: 'Liten, sur og helt uten frykt.',
+        kan: 'Du faller ikke av når noe slår',
+        evne: 'seig',
+        fart: 1.85,
+        spenst: 1.2,
+        sjelden: 2,
+        sal: 3,
+        gammel: 3,
+        hint: 'Kjøp den av Ragna. Den er dyr',
+        pris: 1500,
+    },
+    ildvaer: {
+        navn: 'Ildvær',
+        den: 'ildværen',
+        om: 'Hornene slukner aldri. Ikke klapp dem.',
+        kan: 'Tåler ild og glør',
+        evne: 'ildfast',
+        fart: 1.95,
+        spenst: 1.35,
+        sjelden: 3,
+        sal: 4,
+        gammel: 3,
         hint: 'Tem den i Ildlandet',
-        tem: { x: 3610, z: -520, land: 'ild', mat: ['varmestein', 6], tid: 14, vill: 2.4 } },
-    isbjorn: { navn: 'Isbjørn', den: 'isbjørnen', om: 'Den eide isen før Rimkallen kom.', kan: 'Løper på vann, som fryser til is', evne: 'fryser', fart: 2, spenst: 1.15, sjelden: 3, sal: 4, gammel: 1,
-        hint: 'Slå Rimkallen på Fjellet', krav: [telle('Slå Rimkallen', 'bygg:hode', 'kjempe:ishall', 1)] },
-    hvithjort: { navn: 'Hvit hjort', den: 'den hvite hjorten', om: 'Den viser seg bare for den som leter.', kan: 'Lyser i mørket. Blomster gror i sporene', evne: 'lyser', fart: 2.05, spenst: 1.4, sjelden: 3, sal: 4, gammel: 1,
-        hint: 'Finn tretti lysfrø', krav: [telle('Lysfrø', 'bygg:lyktetre', 'lysfro', 30)] },
-    stjernehjort: { navn: 'Stjernehjort', den: 'stjernehjorten', om: 'Den falt ned bak tåka og ble der.', kan: 'Faller sakte, som en stjerne', evne: 'svever', fart: 2.1, spenst: 1.5, sjelden: 3, sal: 5, gammel: 1,
+        tem: { x: 3610, z: -520, land: 'ild', mat: ['varmestein', 6], tid: 14, vill: 2.4 },
+    },
+    isbjorn: {
+        navn: 'Isbjørn',
+        den: 'isbjørnen',
+        om: 'Den eide isen før Rimkallen kom.',
+        kan: 'Løper på vann, som fryser til is',
+        evne: 'fryser',
+        fart: 2,
+        spenst: 1.15,
+        sjelden: 3,
+        sal: 4,
+        gammel: 1,
+        hint: 'Slå Rimkallen på Fjellet',
+        krav: [telle('Slå Rimkallen', 'bygg:hode', 'kjempe:ishall', 1)],
+    },
+    hvithjort: {
+        navn: 'Hvit hjort',
+        den: 'den hvite hjorten',
+        om: 'Den viser seg bare for den som leter.',
+        kan: 'Lyser i mørket. Blomster gror i sporene',
+        evne: 'lyser',
+        fart: 2.05,
+        spenst: 1.4,
+        sjelden: 3,
+        sal: 4,
+        gammel: 1,
+        hint: '',
+        krav: [telle('Lysfrø', 'bygg:lyktetre', 'lysfro', HJORTEFRO)],
+    },
+    stjernehjort: {
+        navn: 'Stjernehjort',
+        den: 'stjernehjorten',
+        om: 'Den falt ned bak tåka og ble der.',
+        kan: 'Faller sakte, som en stjerne',
+        evne: 'svever',
+        fart: 2.1,
+        spenst: 1.5,
+        sjelden: 3,
+        sal: 5,
+        gammel: 1,
         hint: 'Tem den i Tåkelandet om natta',
-        tem: { x: 5514, z: 2336, land: 'taake', mat: ['stjernemalm', 8], natt: true, tid: 18, vill: 3 } },
-    hjort: { navn: 'Hjort', den: 'hjorten', om: 'Han valgte deg før det fantes en stall.', fart: 2, spenst: 1.25, sjelden: 2, sal: 0, gammel: 1, hint: '' },
-    hind: { navn: 'Hind', den: 'hinden', om: 'Hun valgte deg før det fantes en stall.', fart: 1.9, spenst: 1.3, sjelden: 2, sal: 0, gammel: 2, hint: '' },
+        tem: {
+            x: 5514,
+            z: 2336,
+            land: 'taake',
+            mat: ['stjernemalm', 8],
+            natt: true,
+            tid: 18,
+            vill: 3,
+        },
+    },
+    hjort: {
+        navn: 'Hjort',
+        den: 'hjorten',
+        om: 'Han valgte deg før det fantes en stall.',
+        fart: 2,
+        spenst: 1.25,
+        sjelden: 2,
+        sal: 0,
+        gammel: 1,
+        hint: '',
+    },
+    hind: {
+        navn: 'Hind',
+        den: 'hinden',
+        om: 'Hun valgte deg før det fantes en stall.',
+        fart: 1.9,
+        spenst: 1.3,
+        sjelden: 2,
+        sal: 0,
+        gammel: 2,
+        hint: '',
+    },
 };
 /** Slik står de i stallen: de enkleste først. De gamle ville dyrene er bare med hos dem som har dem. */
 export const REKKA: Ridedyrid[] = [
@@ -159,9 +344,14 @@ export const REKKA: Ridedyrid[] = [
     'jerv',
     'ildvaer',
     'isbjorn',
-    'hvithjort',
     'stjernehjort',
 ];
+/**
+ * Dyrene denne eleven kan se i stallen. Lysfrøene deles ikke ut lenger, så den hvite hjorten venter på sin egen
+ * historie. Den som alt hadde funnet nok frø, kan fortsatt hente den.
+ */
+export const rekkaFor = (s: Pick<Spiller, 'gjort'>): Ridedyrid[] =>
+    (s.gjort.lysfro ?? 0) >= HJORTEFRO ? [...REKKA, 'hvithjort'] : REKKA;
 
 /* ---------- salen ---------- */
 export type Salinfo = {
@@ -236,7 +426,7 @@ export type Status = 'har' | 'klar' | 'mangler';
 export const statusFor = (s: Spiller, id: Ridedyrid): Status => {
     if (harDyr(s, id)) return 'har';
     const d = RIDEDYR[id];
-    if (salen(s) < d.sal || !REKKA.includes(id)) return 'mangler';
+    if (salen(s) < d.sal || !rekkaFor(s).includes(id)) return 'mangler';
     if (d.krav?.some((k) => k.naa(s) < k.n)) return 'mangler';
     if (d.pris && s.penger < d.pris) return 'mangler';
     if (d.tem && antall(s.sekk, d.tem.mat[0]) < d.tem.mat[1]) return 'mangler';

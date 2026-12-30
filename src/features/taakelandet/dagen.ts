@@ -5,7 +5,6 @@
 import { lyd } from './lyd';
 import { EMBLAPLASS, ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
 import type { Rom } from './hendelser/rom';
-import { Myntspor } from './myntspor';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
@@ -37,7 +36,6 @@ const naermest = <P extends { x: number; z: number }>(l: P[], j: { x: number; z:
 
 export class Dagen {
     private s: Spill;
-    readonly mynter: Myntspor;
     /** Bålene du har tent selv i dag. */
     private baal: (Baal & { tent: number })[] = [];
     private stille = 0;
@@ -49,7 +47,6 @@ export class Dagen {
     private sjekk = 0;
     constructor(s: Spill) {
         this.s = s;
-        this.mynter = new Myntspor(s);
         const { leder } = s.villmark,
             langs = leder.faste;
         leder.faste = () => [...langs(), ...this.baal];
@@ -368,7 +365,6 @@ export class Dagen {
         this.musa(dt);
         if (paaOya(s.sp)) return;
         this.enga();
-        this.mynter.steg();
         this.byen();
         this.natta(dt);
         this.sittNed(dt);

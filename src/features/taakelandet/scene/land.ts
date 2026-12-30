@@ -15,6 +15,7 @@ import {
     type Naer,
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
+import { GRUVERAD, gruveVed, tilTraakk } from '../regler/gruver';
 import { tetthet, traakk } from '../regler/natur';
 import { OYA, oysand, stiVed, vedOya } from '../regler/oya';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
@@ -255,6 +256,25 @@ const grunn = (
         G.vei =
             klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1) *
             (1 - jevn(G.sand, 0.25, 0.8));
+    // Gulvet i gruvene er tråkket jord og grus.
+    const gr = gruveVed(x, z, GRUVERAD + 17);
+    // Rundt isen ligger snøen hele året.
+    if (gr?.berg === 'is')
+        G.sno = Math.max(
+            G.sno,
+            0.95 *
+                jevn(
+                    GRUVERAD +
+                        5 +
+                        n * 9 +
+                        stoy(x / 9, z / 9) * 16 +
+                        stoy(x / 3.5, z / 3.5) * 6 -
+                        Math.hypot(gr.x - x, gr.z - z),
+                    0,
+                    8
+                )
+        );
+    if (gr) G.vei = Math.max(G.vei, 0.85 * jevn(n * 1.6 - tilTraakk(gr, x, z), -1.2, 1.4));
     for (const f of FESTNINGER) {
         const rest = rekkevidde(f) + 7 - Math.hypot(f.x - x, f.z - z);
         if (rest < 0 || f.id === 'skog') continue;

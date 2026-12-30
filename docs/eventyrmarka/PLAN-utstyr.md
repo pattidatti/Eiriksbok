@@ -1,6 +1,6 @@
 # Eventyrmarka: utstyr, malm og forsterking
 
-Status: godkjent av eieren 30. desember 2026. Ikke bygd ennå. Koden ligger i `src/features/taakelandet/`.
+Status: godkjent av eieren 30. desember 2026. Steg 1 er bygd. Koden ligger i `src/features/taakelandet/`.
 
 Hvor eleven er på hvert nivå, står i [`VERDENSPLAN.md`](VERDENSPLAN.md). Den gjelder foran denne.
 
@@ -28,7 +28,7 @@ Hver plass gjør én ting, og alltid den samme. Støvler gir fart, enten de er a
 
 Armbånd og avstandsvåpen fra WoW er ikke med. Armbånd synes nesten ikke på figuren, og eieren har bestemt at man bruker ett våpen om gangen. Sverd, spyd, slegge og bue deler derfor den samme våpenplassen, og finnes på de samme nivåene.
 
-Hatter og kapper fra samlingen virker som før. De legger seg utenpå, og gir ingen styrke.
+Hatter og kapper velger du på plassen de hører til, som utseende. De legger seg utenpå, og gir ingen styrke. Ny pynt gis bare for noe som er vanskelig: borger, kjemper, huler, store historier og mesterne.
 
 ## Styrken
 
@@ -171,7 +171,7 @@ Ingen opplæringstekst. Spillet viser det slik:
 
 Hvert steg kan legges ut alene.
 
-1. **Nye plasser.** Ny lagring, 16 plasser på figuren, og kobberet delt opp. De som spiller fra før, får settet sitt delt i flere ting, og ingen får lavere tall enn i dag.
+1. **Nye plasser.** Ny lagring, 16 plasser på figuren, og kobberet delt opp. De som spiller fra før, får settet sitt delt i flere ting, og ingen får lavere tall enn i dag. Bygd: brynje, bukser og skuldre finnes i alle fem trinn, og koster og verner til sammen det samme som klærne gjorde. Skinnbelte, skinnstøvler, silkehansker og silkekappe er den første tingen på hver sin nye plass. Amulett og ringer ligger klare i lagringen, og dukker opp når det finnes noe til dem (steg 4).
 2. **Dalen og Storskogen.** De 19 første tingene, og nivåkrav.
 3. **Forsterking,** med monsterdeler og omsmelting. Etter at gruvene er ute.
 4. **Ringer, amuletter og edelsteiner,** sammen med Kysten.

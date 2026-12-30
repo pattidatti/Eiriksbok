@@ -4,7 +4,7 @@ import { VERNTID } from '../regler/motvern';
 import { lyd } from '../lyd';
 import { RANGER } from '../regler/rang';
 import { klem, vinkel } from '../regler/tall';
-import { KRUKKER, type Krukke, type Utstyr } from '../regler/ting';
+import { KRUKKER, heltUtstyr, type Krukke, type Utstyr } from '../regler/ting';
 import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
 import { gangtakt } from '../scene/gang';
 import type { Lapp } from '../scene/navnelapper';
@@ -46,7 +46,9 @@ export class Andre {
     constructor(s: Spill) {
         this.s = s;
     }
-    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr, paa = 0, rang = 0) {
+    hvem(id: number, navn: string, utseende: number, har: Utstyr, paa = 0, rang = 0) {
+        // En elev med en eldre side oppe sender ikke de nye plassene.
+        const utstyr = heltUtstyr(har);
         // En ny i byen har ingen rang å vise fram.
         const tittel = (rang && RANGER[rang]?.navn) || undefined;
         const g = this.liste.get(id);

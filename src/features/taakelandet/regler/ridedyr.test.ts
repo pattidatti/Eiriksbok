@@ -5,6 +5,7 @@ import {
     GANGFART,
     MAKSFART,
     REKKA,
+    rekkaFor,
     RIDEDYR,
     RIDEDYRENE,
     SALER,
@@ -60,7 +61,23 @@ describe('ridedyrene', () => {
             'hind',
         ]);
         expect(RIDEDYRENE.length).toBeLessThan(16);
-        expect([...REKKA, 'hjort', 'hind'].sort()).toEqual([...RIDEDYRENE].sort());
+        expect([...REKKA, 'hvithjort', 'hjort', 'hind'].sort()).toEqual([...RIDEDYRENE].sort());
+    });
+    it('viser den hvite hjorten bare til den som alt har funnet nok lysfrø', () => {
+        const s = flink('hvithjort');
+        s.gjort.lysfro = 29;
+        expect(rekkaFor(s)).not.toContain('hvithjort');
+        expect(statusFor(s, 'hvithjort')).toBe('mangler');
+        s.gjort.lysfro = 30;
+        expect(rekkaFor(s)).toContain('hvithjort');
+        expect(hentDyr(s, 'hvithjort')).toBe(true);
+    });
+    it('lar den som gjorde tolv småjobber før, beholde villsvinet', () => {
+        const s = flink('villsvin');
+        s.gjort.oppdrag = 11;
+        expect(statusFor(s, 'villsvin')).toBe('mangler');
+        s.gjort.oppdrag = 12;
+        expect(statusFor(s, 'villsvin')).toBe('klar');
     });
     it('kan alle skaffes, på hver sin måte', () => {
         for (const id of REKKA) {
@@ -73,9 +90,8 @@ describe('ridedyrene', () => {
                 // Hver nøkkel er noe spillet faktisk skriver ned.
                 Object.assign(s.gjort, {
                     prove: 1,
-                    oppdrag: 12,
+                    'skog:gryte': 2,
                     rev: 8,
-                    lysfro: 30,
                     'kjempe:ishall': 1,
                     'gard:solbakken': 1,
                     'gard:eikeli': 1,
@@ -98,12 +114,6 @@ describe('ridedyrene', () => {
     it('krever aldri noe som ikke går an', () => {
         // Rimkallen finnes, og bor i en hule du kan gå inn i.
         expect(HULER.find((h) => h.id === 'ishall')?.sjef).toBeTruthy();
-        // Lysfrøene er mange nok, også uten dem du får av hendelser.
-        const fro = new Set<string>();
-        for (let x = -2400; x <= 2400; x += 400)
-            for (let z = -2400; z <= 2400; z += 400)
-                for (const f of funnRundt(x, z, 410)) if (f.lysfro) fro.add(f.id);
-        expect(fro.size).toBeGreaterThan(60);
         for (let t = 1; t < SALER.length; t++) {
             expect(SALER[t].niva).toBeLessThan(MAKSNIVA);
             expect(SALER[t].niva).toBeGreaterThanOrEqual(SALER[t - 1].niva);

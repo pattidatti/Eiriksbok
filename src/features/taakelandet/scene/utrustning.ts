@@ -6,6 +6,7 @@ import { bland, klem } from '../regler/tall';
 import { settet, type Trinn, type Utstyr } from '../regler/ting';
 import type { Figur } from './figur';
 import { Lyskappe } from './lyskappe';
+import { BELTEVIDDE, HANSKEFARGE, KAPPEFARGE } from './plaggdeler';
 import type { Stas, Stasdel, Utgave } from './stas';
 import { STILER } from './stiler';
 
@@ -22,17 +23,22 @@ const PI = Math.PI,
 /** Hvor langt bak det ytterste på ryggen er, i meter: først av klærne, så av sekken. */
 const RYGG = [0.185, 0.275, 0.235, 0.235, 0.25, 0.25],
     SEKKRYGG = [0, 0.49, 0.45, 0.49, 0.535];
-/** Armene, beina og hendene får fargen til rustningen når den dekker dem. Null er din egen farge. */
+/** Armene og hendene får fargen til brynja når den dekker dem, og beina til buksa. Null er din egen farge. */
 const ERMER = [null, null, null, '#8790a4', '#332b38', '#2c4191'],
-    BEIN = [null, null, null, null, '#2b252e', '#26346f'],
+    BEIN = [null, '#7a4c2f', null, null, '#2b252e', '#26346f'],
     HENDER = [null, null, null, '#6b4630', '#2d2733', '#c9dcf8'];
 const farger = (l: (string | null)[]) => l.map((f) => f && new T.Color(f)),
     ERMEFARGE = farger(ERMER),
     BEINFARGE = farger(BEIN),
-    HANDFARGE = farger(HENDER);
+    HANDFARGE = farger(HENDER),
+    I_HANSKE = farger(HANSKEFARGE),
+    KAPPA = farger(KAPPEFARGE);
 export const ermefarge = (u: Utstyr | null, egen: T.Color) => (u && ERMEFARGE[u.klaer]) || egen;
-export const beinfarge = (u: Utstyr | null, egen: T.Color) => (u && BEINFARGE[u.klaer]) || egen;
-export const handfarge = (u: Utstyr | null, egen: T.Color) => (u && HANDFARGE[u.klaer]) || egen;
+export const beinfarge = (u: Utstyr | null, egen: T.Color) => (u && BEINFARGE[u.bukser]) || egen;
+export const handfarge = (u: Utstyr | null, egen: T.Color) =>
+    (u && (I_HANSKE[u.hansker] || HANDFARGE[u.klaer])) || egen;
+/** Kappa du har sydd. Har du valgt en farge på kappa i speilet, går den foran. */
+export const kappefarge = (f: Figur) => f.f.kappe ?? (KAPPA[f.utstyr?.kappe ?? 0] || null);
 /** Har figuren noe på hodet fra smia? Hatten fra samlingen går foran, for utseendet er elevens valg. */
 export const hjelmen = (f: Figur): Trinn =>
     f.utstyr && !f.maske && !f.stas.hatt && !f.stas.bar ? f.utstyr.hjelm : 0;
@@ -79,7 +85,7 @@ export class Utrustning {
         const n = f.utstyr!.klaer;
         this.stas.legg(`brynje${n}` as Stasdel, bryst, u, egen);
         // En kappe fra samlingen henger der lyset ville vært.
-        if (n === 5 && !f.stas.kappe && !f.f.kappedel && !f.f.kappe && u < 3)
+        if (n === 5 && !f.stas.kappe && !f.f.kappedel && !kappefarge(f) && u < 3)
             this.kappe.legg(bryst, f);
     }
     /** Skulderstykket følger armen et stykke på vei. `s` er 1 for venstre og -1 for høyre. */
@@ -92,8 +98,8 @@ export class Utrustning {
         u: Utgave,
         blink: T.Color
     ) {
-        const n = f.utstyr!.klaer;
-        if (n < 2) return;
+        const n = f.utstyr!.skuldre;
+        if (!n) return;
         sted(
             A,
             bryst,
@@ -110,11 +116,35 @@ export class Utrustning {
     }
     /** Skinnene på underarmen og leggen. Langt unna synes de ikke. */
     skinne(f: Figur, slag: 'arm' | 'legg', m: T.Matrix4, s: 1 | -1, u: Utgave, blink: T.Color) {
-        const n = f.utstyr!.klaer;
+        const n = slag === 'arm' ? f.utstyr!.klaer : f.utstyr!.bukser;
         if (n < 2 || (u > 2 && (n < 4 || slag === 'arm'))) return;
         u = u > 2 ? 3 : u > 1.5 ? 2 : u && 1.5;
         if (slag === 'arm' && s < 0) m = A.copy(m).multiply(B.makeRotationY(PI));
         this.stas.legg(`${slag}skinne${n}` as Stasdel, m, u, blink, !u);
+    }
+    /** Mansjetten på hansken, ved håndleddet. `arm` er underarmen. */
+    hanske(f: Figur, arm: T.Matrix4, u: Utgave) {
+        const n = f.utstyr!.hansker;
+        if (n && !u) this.stas.legg(`hanske${n}` as Stasdel, arm, u, HVIT, false);
+    }
+    /** Støvelen, fra kneet og ned. De to dyreste buksene dekker hele foten selv. */
+    stovel(f: Figur, legg: T.Matrix4, u: Utgave) {
+        const { stovler: n, bukser } = f.utstyr!;
+        // Skoene under har alt en skygge.
+        if (n && bukser < 4 && u < 2)
+            this.stas.legg(`stovel${n}` as Stasdel, legg, u && 2, HVIT, false);
+    }
+    belte(f: Figur, bryst: T.Matrix4, u: Utgave) {
+        const { belte: n, klaer } = f.utstyr!;
+        if (!n || u > 1) return;
+        const v = BELTEVIDDE[klaer];
+        this.stas.legg(
+            `belte${n}` as Stasdel,
+            sted(A, bryst, 0, 0, 0, 0, 0, 0, v, 1, v),
+            u && 2,
+            HVIT,
+            false
+        );
     }
     hjelm(f: Figur, hode: T.Matrix4, u: Utgave, egen: T.Color) {
         const n = hjelmen(f);
@@ -217,12 +247,11 @@ export class Utrustning {
     fjernt(f: Figur, rot: T.Matrix4, egen: T.Color) {
         const u = f.utstyr;
         if (!u) return;
-        const kappe = !!(f.stas.kappe || f.f.kappedel || f.f.kappe),
+        const kappe = !!(f.stas.kappe || f.f.kappedel || kappefarge(f)),
             sekk = !kappe && !f.stas.sekk ? u.sekk : 0;
         sted(FJERN, rot, 0, 0.52, 0, f.fart * 0.1, 0, 0);
         if (u.klaer) this.stas.legg(`brynje${u.klaer}` as Stasdel, FJERN, 3, egen);
-        if (u.klaer > 1)
-            for (const s of [1, -1] as const) this.skulder(f, FJERN, s, 0, 0.2, 3, HVIT);
+        if (u.skuldre) for (const s of [1, -1] as const) this.skulder(f, FJERN, s, 0, 0.2, 3, HVIT);
         this.hjelm(f, sted(A, rot, 0, 1.195, 0.01, 0, 0, 0), 3, egen);
         if (sekk) this.stas.legg(`sekk${sekk}` as Stasdel, FJERN, 3, HVIT);
         if (u.skjold)
