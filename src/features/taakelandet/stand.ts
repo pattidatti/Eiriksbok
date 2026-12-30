@@ -9,6 +9,7 @@ import { type Ferdighet, type Krukke, type Tingen } from './regler/ting';
 export type Vindu =
     | null
     | 'sekk'
+    | 'deg'
     | 'arbeidsbenk'
     | 'ovn'
     | 'smie'
@@ -35,15 +36,17 @@ export type Vindu =
     | 'annen';
 export type Vinduslag = Exclude<Vindu, null>;
 /** Ett vindu fra hver gruppe kan være oppe samtidig. */
-export type Gruppe = 'sekk' | 'sted' | 'kart' | 'meny';
+export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny';
 export const gruppen = (v: Vinduslag): Gruppe =>
-    v === 'sekk' || v === 'samling' || v === 'krukkebok'
+    v === 'sekk'
         ? 'sekk'
-        : v === 'kart'
-          ? 'kart'
-          : v === 'meny' || v === 'folk' || v === 'flytt' || v === 'speil'
-            ? 'meny'
-            : 'sted';
+        : v === 'deg' || v === 'samling' || v === 'krukkebok'
+          ? 'deg'
+          : v === 'kart'
+            ? 'kart'
+            : v === 'meny' || v === 'folk' || v === 'flytt' || v === 'speil'
+              ? 'meny'
+              : 'sted';
 export type Melding = {
     id: number;
     tekst: string;

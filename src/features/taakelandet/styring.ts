@@ -8,6 +8,7 @@ export type Trykk =
     | 'bruk'
     | 'spis'
     | 'sekk'
+    | 'deg'
     | 'kart'
     | 'vri'
     | 'bygg'
@@ -39,6 +40,7 @@ const TAST: Record<string, Trykk> = {
     KeyF: 'bruk',
     KeyQ: 'spis',
     KeyI: 'sekk',
+    KeyP: 'deg',
     KeyB: 'bygg',
     KeyZ: 'angre',
     KeyM: 'kart',
@@ -122,7 +124,7 @@ export class Styring {
             }
             const t = TAST[e.code];
             if (this.sperret) {
-                if (t && ['sekk', 'kart', 'lukk', 'bruk'].includes(t)) trykk(t);
+                if (t && ['sekk', 'deg', 'kart', 'lukk', 'bruk'].includes(t)) trykk(t);
                 return;
             }
             this.nede.add(e.code);

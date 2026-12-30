@@ -1015,15 +1015,29 @@ export class Spill {
     }
     /** Hvor du sto da vinduet ved disken eller benken ble åpnet. */
     private apnetVed = { x: 0, z: 0 };
+    private sekkFulgte = false;
     /** Åpner et vindu og legger det øverst. Uten navn lukkes alle. */
     vindu(v: Vindu) {
         if (v && gruppen(v) === 'sted') this.apnetVed = { x: this.jeg.x, z: this.jeg.z };
-        this.visVinduer(
-            v ? [...this.tavle.s.vinduer.filter((q) => gruppen(q) !== gruppen(v)), v] : []
-        );
+        if (!v) return this.visVinduer([]);
+        const andre = this.tavle.s.vinduer.filter((q) => gruppen(q) !== gruppen(v));
+        // Disken og banken tar fram sekken, når det er plass til begge.
+        if (
+            (v === 'marked' || v === 'bank') &&
+            !andre.includes('sekk') &&
+            harFaatt(this.sp, 'sekk') &&
+            window.innerWidth >= 900
+        ) {
+            this.sekkFulgte = true;
+            andre.push('sekk');
+        }
+        this.visVinduer([...andre, v]);
     }
     lukk(v: Vinduslag) {
-        this.visVinduer(this.tavle.s.vinduer.filter((q) => q !== v));
+        // Kom sekken fram av seg selv, går den bort sammen med disken.
+        const med = this.sekkFulgte && (v === 'marked' || v === 'bank');
+        if (med || v === 'sekk') this.sekkFulgte = false;
+        this.visVinduer(this.tavle.s.vinduer.filter((q) => q !== v && !(med && q === 'sekk')));
     }
     /** Lukker vinduet du nettopp trykket i. Det ligger alltid øverst. */
     lukkOverste() {
@@ -1043,6 +1057,15 @@ export class Spill {
         if (speiler) this.styring.slipp();
         this.tavle.sett({ vinduer, vindu: vinduer.at(-1) ?? null });
         lyd('klikk');
+    }
+    /** Flytter en plass mellom sekken og banken, så langt det er plass. */
+    flyttPlass(fra: Sekk, til: Sekk, i: number) {
+        const p = fra[i];
+        if (!p) return;
+        const rest = legg(til, p.t, p.n);
+        fra[i] = rest ? { t: p.t, n: rest } : null;
+        lyd(rest === p.n ? 'nei' : 'klikk');
+        this.tavle.endret();
     }
     /** Går du fra disken eller benken, lukkes vinduet. Ellers kunne du handle fra skogen. */
     private lukkForlatte() {
@@ -1126,9 +1149,12 @@ export class Spill {
         // Tasten som åpnet vinduet, lukker det også.
         const stedet = this.tavle.s.vinduer.find((q) => gruppen(q) === 'sted');
         if (t === 'bruk' && stedet) return this.lukk(stedet);
-        if (t === 'sekk' || t === 'kart') {
+        if (t === 'sekk' || t === 'deg' || t === 'kart') {
             const oppe = this.tavle.s.vinduer.find((q) => gruppen(q) === t);
-            return void (harFaatt(this.sp, t) && (oppe ? this.lukk(oppe) : this.vindu(t)));
+            if (harFaatt(this.sp, t === 'deg' ? 'sekk' : t))
+                if (oppe) this.lukk(oppe);
+                else this.vindu(t);
+            return;
         }
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();

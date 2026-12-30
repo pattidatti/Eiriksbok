@@ -148,9 +148,6 @@
     padding: 0.1em 0.6em;
     border-width: 0.35em;
 }
-.taake-vindu.bred:has(.taake-pause) header > p {
-    max-width: 17em;
-}
 
 /* ---------- slik styrer du ---------- */
 .taake-pause .taake-styring {

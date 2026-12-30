@@ -202,6 +202,7 @@ const Styringen = ({ s }: { s: Spill }) => (
                 ['Q', 'Spis'],
                 ['B', 'Bygg'],
                 ['I', 'Sekken'],
+                ['P', 'Deg selv'],
                 ['M', 'Kartet'],
                 ['Esc', 'Lukk vinduet'],
                 ...(s.nett

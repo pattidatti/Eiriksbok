@@ -27,7 +27,6 @@ import {
     harTil,
     lag,
     plassTil,
-    legg,
     xpFor,
     type Benk,
     type Oppskrift,
@@ -36,7 +35,8 @@ import {
 } from './regler/ting';
 import { Pause } from './pause';
 import { Ramme } from './ramme';
-import { Oving, Plasser, Sekkvindu } from './sekkvindu';
+import { Sekkvindu } from './sekk';
+import { Degvindu, Oving, Plasser } from './sekkvindu';
 import {
     Kartvindu,
     Nabovindu,
@@ -237,14 +237,8 @@ const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
 };
 const Bank = ({ s, ikon }: Felles) => {
     const sp = s.sp,
-        flytt = (fra: Sekk, til: Sekk, i: number) => {
-            const p = fra[i];
-            if (!p) return;
-            const rest = legg(til, p.t, p.n);
-            fra[i] = rest ? { t: p.t, n: rest } : null;
-            lyd(rest === p.n ? 'nei' : 'klikk');
-            s.tavle.endret();
-        };
+        // Står sekken alt oppe ved siden av, trengs den ikke her også.
+        sekken = useVelg(s, (q) => q.tavle.s.vinduer.includes('sekk'));
     return (
         <Ramme
             s={s}
@@ -254,28 +248,38 @@ const Bank = ({ s, ikon }: Felles) => {
             bred
         >
             <div className="taake-to">
+                {!sekken && (
+                    <div>
+                        <h3>Sekken</h3>
+                        <Plasser
+                            sekk={sp.sekk}
+                            ikon={ikon}
+                            velg={(i) => s.flyttPlass(sp.sekk, sp.bank, i)}
+                        />
+                        <button
+                            type="button"
+                            className="hoved bredt"
+                            onClick={() =>
+                                sp.sekk.forEach(
+                                    (p, i) =>
+                                        p &&
+                                        TING[p.t].slag !== 'krukke' &&
+                                        TING[p.t].slag !== 'mat' &&
+                                        s.flyttPlass(sp.sekk, sp.bank, i)
+                                )
+                            }
+                        >
+                            Legg inn alt utenom krukker og mat
+                        </button>
+                    </div>
+                )}
                 <div>
-                    <h3>Sekken</h3>
-                    <Plasser sekk={sp.sekk} ikon={ikon} velg={(i) => flytt(sp.sekk, sp.bank, i)} />
-                    <button
-                        type="button"
-                        className="hoved bredt"
-                        onClick={() =>
-                            sp.sekk.forEach(
-                                (p, i) =>
-                                    p &&
-                                    TING[p.t].slag !== 'krukke' &&
-                                    TING[p.t].slag !== 'mat' &&
-                                    flytt(sp.sekk, sp.bank, i)
-                            )
-                        }
-                    >
-                        Legg inn alt utenom krukker og mat
-                    </button>
-                </div>
-                <div>
-                    <h3>Banken</h3>
-                    <Plasser sekk={sp.bank} ikon={ikon} velg={(i) => flytt(sp.bank, sp.sekk, i)} />
+                    {!sekken && <h3>Banken</h3>}
+                    <Plasser
+                        sekk={sp.bank}
+                        ikon={ikon}
+                        velg={(i) => s.flyttPlass(sp.bank, sp.sekk, i)}
+                    />
                 </div>
             </div>
         </Ramme>
@@ -469,16 +473,18 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
     useSpill(s);
     switch (v) {
         case 'sekk':
-            return <Sekkvindu {...f} start="sekk" key="sekk" />;
+            return <Sekkvindu {...f} key="sekk" />;
+        case 'deg':
+            return <Degvindu {...f} start="utstyr" key="deg" />;
         case 'arbeidsbenk':
         case 'ovn':
         case 'smie':
         case 'gryte':
             return <Benkvindu {...f} benk={v} key={v} />;
         case 'samling':
-            return <Sekkvindu {...f} start="samling" key="samling" />;
+            return <Degvindu {...f} start="samling" key="samling" />;
         case 'krukkebok':
-            return <Sekkvindu {...f} start="krukkebok" key="bok" />;
+            return <Degvindu {...f} start="krukkebok" key="bok" />;
         case 'bank':
             return <Bank {...f} />;
         case 'marked':

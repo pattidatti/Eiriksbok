@@ -3,7 +3,6 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { dempet, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
-import { Tittel } from './drakt/tittel';
 import { Vinduet, useDra } from './dra';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
@@ -16,6 +15,8 @@ import { gruppen } from './stand';
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
 /** Her betaler du eller får betalt, så her ser du hvor mye du har. */
 const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk', 'stall'];
+/** Tegnet i hjørnet, når det ikke står noen bak disken. */
+const IKON = { sekk: 'sekk', deg: 'deg', sted: 'hammer', kart: 'kart', meny: 'meny' } as const;
 
 export const Ramme = ({
     s,
@@ -72,27 +73,20 @@ export const Ramme = ({
                 onClick={(e) => e.detail && (e.target as HTMLElement).closest('button')?.blur()}
             >
                 <header {...haandtak}>
-                    {fjes && (
-                        <img
-                            className="taake-person"
-                            src={folkebilde(person.hvem)}
-                            alt=""
-                            draggable={false}
-                            onError={() => settBorte(true)}
-                        />
-                    )}
-                    <Tittel key={tittel}>{tittel}</Tittel>
-                    {person ? (
-                        <p className={fjes ? 'taake-sier' : ''}>{sier ?? person.sier}</p>
-                    ) : (
-                        under && <p>{under}</p>
-                    )}
-                    {person && HANDEL.includes(person.hvem) && (
-                        <p className="taake-pung">
-                            <Tegn n="mynt" /> Du har <b>{s.sp.penger}</b> kobber
-                        </p>
-                    )}
-                    {faner && <nav className="taake-faner">{faner}</nav>}
+                    <span className="taake-portrett">
+                        {fjes ? (
+                            <img
+                                className="taake-person"
+                                src={folkebilde(person.hvem)}
+                                alt=""
+                                draggable={false}
+                                onError={() => settBorte(true)}
+                            />
+                        ) : (
+                            <Tegn n={IKON[gruppen(id)]} />
+                        )}
+                    </span>
+                    <h2>{tittel}</h2>
                     <button
                         type="button"
                         className="lukk"
@@ -102,8 +96,19 @@ export const Ramme = ({
                         <Tegn n="lukk" />
                     </button>
                 </header>
+                {person ? (
+                    <p className="taake-sier">{sier ?? person.sier}</p>
+                ) : (
+                    under && <p className="taake-sier">{under}</p>
+                )}
                 <div className="taake-innhold">{children}</div>
                 {fot}
+                {person && HANDEL.includes(person.hvem) && (
+                    <p className="taake-pung">
+                        <b>{s.sp.penger}</b> <Tegn n="mynt" />
+                    </p>
+                )}
+                {faner && <nav className="taake-faner">{faner}</nav>}
             </div>
         </div>
     );
