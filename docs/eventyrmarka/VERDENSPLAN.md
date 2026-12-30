@@ -154,7 +154,7 @@ Eieren vil at **handel mellom elevene skal være en sentral del av spillet**, me
 | **Ett sted i hvert land**  | Ovn, smie og landets **storverksted**. Bare der kan landets eget materiale gjøres ferdig    |
 | **Hjemme på tomta**        | De vanlige benkene du har bygd selv. Aldri et storverksted                                  |
 
-Forslag til storverksteder: vevstue på Skogkanten, trankokeri i Havna, jernverk på Passet, glosmie på Askeveien, stjernesmie i Sørtåka. De ligger på den første basen i landet, så du ser dem med en gang. Fra den siste basen i landet er det 5-10 minutter tilbake, unntatt i Tåka, der det må gå vogn.
+Forslag til storverksteder: vevstue på Skogkanten, trankokeri i Havna, jernverk på Passet, glosmie på Askeveien, stjernesmie i Sørtåka. De ligger på den første basen i landet, så du ser dem med en gang. Fra de andre basene i landet er det rundt fem minutter å gå tilbake, unntatt i Tåka, der det må gå vogn.
 
 Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe på en vanlig benk, eller selges til en som smir i Fjellet.
 
