@@ -43,21 +43,14 @@ type Ting = {
     /** Hvor skiltet peker. */
     mot: number;
 };
-/** Det Funnene deler med oss: glød og lysfrø tegnes samlet. */
+/** Det Funnene deler med oss: gløden tegnes samlet. */
 export type Deler = {
     gloen: (x: number, y: number, z: number, s: number, c: T.Color, styrke?: number) => void;
-    fro: (x: number, y: number, z: number, t: number, nr: number) => void;
 };
 const LEIRE = ['#c9764a', '#b5623f', '#d9915a', '#8f6fa8', '#5f93a8'],
     GULL = new T.Color('#ffd98a'),
     BLAA = new T.Color('#bfeaf2'),
     F = new T.Color();
-const MED_FRO: Smaaslag[] = ['loststein', 'blomstersti', 'stubbe', 'vindhull'];
-/** Noen steder ligger det et lysfrø, andre steder mynter. */
-const harLysfro = (f: Smaa) =>
-    MED_FRO.includes(f.slag) ||
-    (f.slag === 'hoppesopp' && f.fro % 2 === 0) ||
-    (f.slag === 'reirstolpe' && f.fro % 3 !== 0);
 
 /** En buet stripe av vind: et stykke av en spiral, smalere og svakere mot endene. */
 const vindform = () => {
@@ -208,14 +201,13 @@ export class Smaatt {
                 );
                 break;
             case 'reirstolpe':
-                if (!harLysfro(f))
-                    q.plasser = Array.from({ length: 5 }, (_, k) =>
-                        this.punkt(q, [
-                            Math.sin(k * 1.257) * 0.36,
-                            m.topp[1] - 0.16,
-                            Math.cos(k * 1.257) * 0.36,
-                        ])
-                    );
+                q.plasser = Array.from({ length: 5 }, (_, k) =>
+                    this.punkt(q, [
+                        Math.sin(k * 1.257) * 0.36,
+                        m.topp[1] - 0.16,
+                        Math.cos(k * 1.257) * 0.36,
+                    ])
+                );
                 break;
         }
         return q;
@@ -388,21 +380,12 @@ export class Smaatt {
                 case 'reirstolpe':
                     this.myntene(q);
             }
-            if (this.froFramme(q)) {
-                const [x, y, z] = q.topp;
-                if (Math.hypot(x - j.x, z - j.z) < 1.5 && Math.abs(y - j.y - 0.9) < 1.8)
-                    this.taFro(q, x, y, z);
-            }
         }
     }
-    /** Frø som ligger framme og kan tas med det samme. */
-    private froFramme(q: Ting) {
-        const s = q.f.slag;
-        return harLysfro(q.f) && s !== 'loststein' && s !== 'blomstersti' && !this.gjort(q.f);
-    }
-    private taFro(q: Ting, x: number, y: number, z: number) {
+    /** Det lille som var gjemt her. Kan bare tas én gang. */
+    private taGjemt(q: Ting, x: number, y: number, z: number) {
         this.merk(q.f);
-        this.s.faLysfro(x, y, z);
+        this.s.faPenger(6, x, y, z);
     }
     private lagre(q: Ting) {
         this.husk.set(q.f.id, { tatt: q.tatt, trinn: q.trinn });
@@ -458,7 +441,7 @@ export class Smaatt {
         q.trinn++;
         q.tid = 0;
         this.lagre(q);
-        if (q.trinn === q.plasser.length) this.taFro(q, p[0], p[1] + 1, p[2]);
+        if (q.trinn === q.plasser.length) this.taGjemt(q, p[0], p[1] + 1, p[2]);
     }
     private myntene(q: Ting) {
         const s = this.s,
@@ -494,7 +477,7 @@ export class Smaatt {
         s.kamera.stot(0.05);
         s.stov(f.x, f.y, f.z, 8);
         q.tid = 0;
-        this.taFro(q, f.x, f.y + 0.6, f.z);
+        this.taGjemt(q, f.x, f.y + 0.6, f.z);
         this.former(q);
     }
     private grav(q: Ting) {
@@ -577,7 +560,7 @@ export class Smaatt {
                             0.55 * glimt
                         );
                     } else {
-                        // Steinen veltet over på siden da frøet slapp fri.
+                        // Steinen veltet over på siden da du løftet den.
                         const u = klem(q.tid * 3, 0, 1);
                         this.stein.legg(
                             f.x + q.sin * 0.95 * u,
@@ -654,7 +637,6 @@ export class Smaatt {
                             1.2
                         );
                 });
-            if (this.froFramme(q)) d.fro(...q.topp, t, f.fro);
         }
         for (const m of losse) {
             m.ferdig();

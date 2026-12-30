@@ -65,6 +65,7 @@ export class Kropp {
     }
     get maks() {
         const sp = this.s.sp;
+        // Lysfrøene deles ikke ut lenger, men den som fant noen, beholder pusten de ga.
         return 78 + niva(sp, 'klatre') * 1.6 + Math.floor((sp.gjort.lysfro ?? 0) / 5) * 14;
     }
     /** Bakken, brua eller gulvet i hula. `y` er føttene: ei bru over hodet teller ikke. */

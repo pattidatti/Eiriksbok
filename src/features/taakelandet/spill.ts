@@ -47,7 +47,7 @@ import {
     type Skatt,
     TROLLROM,
 } from './regler/hule';
-import { AAPNINGER, HJERTESTEINER, HULER, huletall, smaahule, type Smaahule } from './regler/huler';
+import { AAPNINGER, HULER, huletall, smaahule, type Smaahule } from './regler/huler';
 import { iSteinen, paaVeiInn, vedMunning } from './regler/munning';
 import {
     BYRADIUS,
@@ -79,7 +79,6 @@ import {
     gjor,
     maksLiv,
     niva,
-    teller,
     tren,
     type Haug,
     type Spiller,
@@ -288,7 +287,7 @@ export class Spill {
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
-    /** Samlingen: tingene du aldri mister, og det du har på deg. */
+    /** Pynten: det du aldri mister, og det du har på deg. */
     readonly skatter: Skattene;
     readonly hulene = new Hulene(this);
     readonly kongesal = new Kongesal(this);
@@ -746,7 +745,6 @@ export class Spill {
         if (k.verv !== 'bruse') this.sisteSlag(k);
         this.andreDrepte(k);
         if (!this.hule) return;
-        if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
         if (erHulesjef(k)) this.kjempenFalt(k);
     }
     /** Noen i hula falt, for deg eller for en venn. Vi husker det, så de ikke står der når du blir alene. */
@@ -1348,30 +1346,6 @@ export class Spill {
                   ? 'Kok suppe på bålet'
                   : '';
         return tekst ? { tekst, gjor: () => this.vindu('gryte') } : null;
-    }
-    /** Du fant et lysfrø. Hvert femte gir mer pust til å klatre og sveve. */
-    faLysfro(x: number, y: number, z: number) {
-        gjor(this.sp, 'lysfro');
-        const n = this.sp.gjort.lysfro;
-        this.effekter.sprut(x, y, z, 26, ['#fff6b0', '#b8ffcf', '#ffffff'], {
-            fart: 3,
-            opp: 5,
-            s: 0.14,
-            g: 2,
-            liv: 1.4,
-            glo: true,
-        });
-        lyd('fro');
-        this.kropp.pust = 1e9;
-        if (n % 5 === 0) {
-            this.tavle.nyttSted('Du orker mer', 'Nå kan du klatre høyere og sveve lenger');
-            lyd('niva');
-        } else
-            this.tavle.nyttSted(
-                'Et lysfrø',
-                `Finn ${5 - (n % 5)} til, så orker du å klatre høyere`
-            );
-        this.tavle.endret();
     }
     /** Belønningen for å finne et sted. Myntene dukker opp der du står. */
     funnpenger(n: number) {
@@ -2001,7 +1975,6 @@ export class Spill {
             // To troll vokter kista i niende rom. Hjertesteinen deres er verdt slagene.
             else if (s.id === `k${TROLLROM}` && !h.h.sted) this.hjertestein('trollrom');
             // Sidekamrene i Dalgrotta må du lete etter.
-            else if (s.rom > 100 && !h.h.sted) this.skatter.fra('kammer', s.x, y, s.z);
         } else this.gaXp('grave', 18);
     }
     /** Det du har tatt i en hule, er borte til i morgen, også om siden lastes på nytt. */
@@ -2906,8 +2879,7 @@ export class Spill {
         // Tingen først, så hjertesteinen. Kommer de samtidig, ser du ingen av dem.
         this.skatter.etterpaa(() => {
             this.sp.liv = maksLiv(this.sp);
-            const n = teller(this.sp, 'hjerte:*');
-            this.tavle.nyttSted('Hjertestein', `Nå tåler du mer. ${n} av ${HJERTESTEINER} funnet`);
+            this.tavle.nyttSted('Hjertestein', 'Nå tåler du mer');
             lyd('skatt');
         });
         this.lagre?.();

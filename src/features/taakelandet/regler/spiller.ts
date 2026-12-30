@@ -27,7 +27,7 @@ export type Spiller = {
     navn: string;
     /** Frøet som bestemmer klær og hår. */
     utseende: number;
-    /** Det du har på deg fra samlingen, pakket i ett tall. Se skatter.ts. */
+    /** Det du har på deg av pynt, pakket i ett tall. Se skatter.ts. */
     paa?: number;
     liv: number;
     penger: number;
@@ -122,8 +122,7 @@ export type Sted =
     | 'smie'
     | 'gard'
     | 'grotte'
-    | 'lysene'
-    | 'rart';
+    | 'lysene';
 export type Maal = {
     id: string;
     tekst: string;
@@ -207,8 +206,6 @@ export const MAAL: Maal[] = [
     til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
-    til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
-    til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15, 'rart'),
     // Vingen tar uker å bygge, så den står aldri i veien for det andre. Se `vingemaal` i vinge.ts.
     til('vinge', 'Bygg en glidevinge med Falk', 'vinge', 'vinge', 1, 'vinge'),
 ];
@@ -281,16 +278,13 @@ export type Skjermting =
     | 'penger'
     | 'klokke'
     | 'belte'
-    | 'samling'
     | 'folge'
     /** De to knappene for den som spiller med tommelen. */
     | 'slag'
     | 'rull';
 export const harFaatt = (s: Spiller, d: Skjermting) => {
     const g = s.gjort;
-    // To av fanene i sekken er tomme til du har noe å legge i dem.
-    if (d === 'samling')
-        return !paaOya(s) && Object.keys(g).some((k) => g[k] && k.startsWith('skatt:'));
+    // Krukkeboka er tom til du har noe å legge i den.
     if (d === 'belte')
         return (
             !paaOya(s) &&

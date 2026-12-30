@@ -121,12 +121,9 @@ describe('eventyret i den første timen', () => {
         expect(alt.filter((d) => harFaatt(s, d))).toEqual(['sekk']);
         s.gjort.iland = 1;
         expect(alt.filter((d) => harFaatt(s, d))).toEqual(alt.filter((d) => d !== 'belte'));
-        // Krukkeboka og samlingen kommer når du har noe å legge i dem.
-        expect(harFaatt(s, 'samling')).toBe(false);
+        // Krukkeboka kommer når du har noe å legge i den.
         legg(s.sekk, 'ild', 1);
-        s.gjort['skatt:snorkestein'] = 1;
         expect(harFaatt(s, 'belte')).toBe(true);
-        expect(harFaatt(s, 'samling')).toBe(true);
     });
     it('har et første sverd du får til med det Embla gir deg', () => {
         const op = OPPSKRIFTER.find((o) => o.id === 'sverd1')!;

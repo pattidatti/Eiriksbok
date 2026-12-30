@@ -1,4 +1,4 @@
-// Samlingen i spillet: hvem som gir hva, øyeblikket når du får en ting, og det du har på deg.
+// Pynten i spillet: hvem som gir hva, øyeblikket når du får en ting, og det du har på deg.
 // Øyeblikket: tingen stiger ut av kista i lyset, du løfter den over hodet, og så har du den på.
 
 import * as T from 'three';
@@ -6,21 +6,17 @@ import { lyd } from '../lyd';
 import { bakke } from '../regler/kart';
 import { FERDIGMERKE, MESTRENE } from '../regler/prover';
 import {
-    SKATTER,
-    antallSkatter,
-    boka,
-    erNy,
+    deles,
     fornySkatter,
     gi,
-    har,
     lesPaa,
     lysetDitt,
-    merkSett,
     pakkPaa,
     skatt,
     skattFra,
     taAv,
     taPaa,
+    vingepynt,
     type PaaSpor,
     type Sjelden,
     type Skatteting,
@@ -113,19 +109,9 @@ export class Skattene {
     private langt = 3.4;
     private glans: Myk | null = null;
     private sjekk = 1;
-    /** Hvor lenge du har fulgt hvert av de store trollene, og hvor sist du tok skade. */
-    private fulgt = new Map<string, number>();
-    private sistLiv = 0;
     constructor(s: Spill) {
         this.s = s;
-        const n = fornySkatter(s.sp);
-        if (n)
-            s.tavle.si(
-                n > 1
-                    ? `Du har alt funnet ${n} ting til samlingen din`
-                    : 'Du har alt funnet en ting til samlingen din',
-                'nyhet'
-            );
+        fornySkatter(s.sp);
         pynt(s.jeg, s.sp.paa);
     }
     dispose() {
@@ -136,7 +122,9 @@ export class Skattene {
     /** Gir tingen som hører til et sted. Svarer med om den var ny. */
     fra(fra: string, x: number, y: number, z: number, vent = 0.35) {
         const q = skattFra(fra);
-        return !!q && this.gi(q.id, x, y, z, vent);
+        // Uten glidevinge venter vingepynten, se `vingepynt`.
+        if (!q || !deles(q) || (q.spor === 'vinge' && !this.s.sp.gjort.vinge)) return false;
+        return this.gi(q.id, x, y, z, vent);
     }
     /** Tingen er din med en gang. Stunden kommer når du står trygt på bakken. */
     gi(id: string, x: number, y: number, z: number, vent = 0.35) {
@@ -263,16 +251,10 @@ export class Skattene {
                 skatt: {
                     id: q.id,
                     navn: q.navn,
-                    // Uten vinge er dette bare stoff til en, så ingen tror de kan fly nå.
-                    om:
-                        q.spor === 'vinge' && !s.sp.gjort.vinge
-                            ? 'Stoff til en glidevinge. Den passer når du har en.'
-                            : q.om,
+                    om: q.om,
                     spor: q.spor,
                     sjelden: q.sjelden,
                     farge,
-                    nr: antallSkatter(s.sp),
-                    av: SKATTER.length,
                 },
             });
             s.effekter.sprut(j.x, j.y + 2.2, j.z, 30, [farge, '#ffffff', '#ffe9a8'], {
@@ -306,8 +288,6 @@ export class Skattene {
             j.svever = 0;
             s.tavle.sett({ skatt: null });
             s.usaarbar = Math.max(s.usaarbar, 1.2);
-            if (q.spor === 'bygg')
-                this.etterpaa(() => s.tavle.si(`${q.navn}: bygg den hjemme, under «Ute».`, 'god'));
             if (!this.ko.length) for (const f of this.siden.splice(0)) f();
         }
     }
@@ -329,28 +309,9 @@ export class Skattene {
         const { s } = this,
             g = s.sp.gjort;
         if (s.nede > 0 || s.hule) return;
-        if ((g.topp ?? 0) >= 5) this.her('topper');
-        if ((g.lysfro ?? 0) >= 10) this.her('lysfro');
-        if (g.tattsted) this.her('tattsted');
-        if (g.hjortedag) this.her('hjort');
         // Hele rekka hos en mester er klar.
         for (const m of MESTRENE) if (g[FERDIGMERKE(m)]) this.her(FERDIGMERKE(m));
-        const n = antallSkatter(s.sp);
-        for (const k of [8, 20, 40]) if (n >= k) this.her(`samling${k}`);
-        // De store som går rundt i landet: hold følge uten å bli tråkket på.
-        const skadd = s.sp.liv < this.sistLiv - 1;
-        this.sistLiv = s.sp.liv;
-        for (const q of s.villmark.kjemper.liste) {
-            const { id } = q.k;
-            if (!q.vis) continue;
-            const d = s.villmark.kjemper.avstand(q);
-            if (id === 'orm' && d < 24) this.her('orm');
-            if (id === 'rise' && d < 15 && s.villmark.kjemper.sett < 0.4) this.her('rise');
-            if (id !== 'troll1' && id !== 'troll2') continue;
-            const n = d < 42 && !skadd ? (this.fulgt.get(id) ?? 0) + 0.5 : 0;
-            this.fulgt.set(id, n);
-            if (n >= 14) this.her(id === 'troll1' ? 'skogkall' : 'fjellmor');
-        }
+        for (const q of vingepynt(s.sp)) this.her(q.fra);
     }
 
     /* ---------- det du ser ---------- */
@@ -457,20 +418,7 @@ export class Skattene {
         g.ferdig();
     }
 
-    /* ---------- boka ---------- */
-    /** Alt som finnes, i rekkefølge, med `har`, `paa` og `ny`. */
-    get bok() {
-        return boka(this.s.sp);
-    }
-    get antall() {
-        return antallSkatter(this.s.sp);
-    }
-    get nye() {
-        return SKATTER.filter((q) => erNy(this.s.sp, q.id)).length;
-    }
-    eier(id: string) {
-        return har(this.s.sp, id);
-    }
+    /* ---------- det du har på deg ---------- */
     taPaa(id: string) {
         const q = skatt(id);
         if (!q || !taPaa(this.s.sp, id)) return false;
@@ -491,12 +439,7 @@ export class Skattene {
         sp.paa = pakkPaa({ ...p, bar: p.bar ? 0 : 1 });
         this.kledd();
     }
-    /** Eleven har sett på tingen i boka, så den er ikke ny lenger. */
-    sett(id: string) {
-        merkSett(this.s.sp, id);
-        this.s.tavle.endret();
-    }
-    /** Eleven valgte klær i speilet. Kappa derfra legger bort den fra samlingen. */
+    /** Eleven valgte klær i speilet. Kappa derfra legger bort den andre. */
     speilet() {
         const { sp } = this.s;
         if (lesUtseende(sp.utseende)?.kappe) sp.paa = pakkPaa({ ...lesPaa(sp.paa), kappe: 0 });

@@ -3,10 +3,12 @@
 
 import { useState } from 'react';
 import { Meg, Utstyrsbilde } from './drakt/meg';
+import { Skattbilde } from './drakt/skattbilde';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { hvor, laast, navnPaa, veien } from './oppskrift';
 import { PLASSER, gevinsten, neste, settnavn, verdien, type Utstyrsplass } from './regler/neste';
+import { harPaa, mine, type PaaSpor } from './regler/skatter';
 import { maksLiv, niva } from './regler/spiller';
 import {
     SEKKSALG,
@@ -20,6 +22,7 @@ import {
     type Oppskrift,
     type Sekk,
 } from './regler/ting';
+import type { Vis } from './scene/selvbilde';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
@@ -60,6 +63,61 @@ const PLASSNAVN: Record<Utstyrsplass, string> = {
     oks: 'Øks',
     hakke: 'Hakke',
 };
+/** Pynten som hører til hver plass. Den legger seg utenpå, og gir ingen styrke. */
+const PYNT: Partial<Record<Utstyrsplass, [PaaSpor, string][]>> = {
+    hjelm: [['hatt', 'Utseende']],
+    klaer: [['kappe', 'Kappe']],
+    vaapen: [['vaapen', 'Utseende']],
+    sekk: [
+        ['sekk', 'Utseende'],
+        ['vinge', 'Glidevinge'],
+    ],
+};
+/** Det du har å pynte deg med på en plass. Har du ingenting, står det ingenting her. */
+const Pynten = ({
+    s,
+    spor,
+    navn,
+    vis,
+}: {
+    s: Spill;
+    spor: PaaSpor;
+    navn: string;
+    vis: (v?: Vis) => void;
+}) => {
+    const l = mine(s.sp, spor);
+    if (!l.length) return null;
+    const paa = l.find((q) => harPaa(s.sp, q.id));
+    return (
+        <div className="taake-pynt">
+            <p>
+                {navn}
+                {paa && <b>{paa.navn}</b>}
+            </p>
+            <div>
+                {l.map((q) => (
+                    <button
+                        key={q.id}
+                        type="button"
+                        className={`taake-rute ${q === paa ? 'bruker' : ''}`}
+                        aria-label={q.navn}
+                        aria-pressed={q === paa}
+                        title={q.om}
+                        onClick={() => {
+                            if (q === paa) s.skatter.taAv(spor);
+                            else s.skatter.taPaa(q.id);
+                            vis(spor);
+                            lyd('plukk');
+                        }}
+                    >
+                        <Skattbilde s={s} q={q} har />
+                        {q === paa && <Tegn n="hake" />}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+};
 /** Figuren med plassene rundt. `kan` er plassene der du har alt som trengs til det neste. */
 const Dukken = ({
     s,
@@ -67,13 +125,17 @@ const Dukken = ({
     valgt,
     velg,
     kan,
+    vis,
+    settVis,
 }: Felles & {
     valgt: Utstyrsplass | null;
     velg: (k: Utstyrsplass) => void;
     kan: Utstyrsplass[];
+    /** Det du ser på. Uten noe ser du figuren forfra. */
+    vis?: Vis;
+    settVis: (v?: Vis) => void;
 }) => {
-    const [bak, settBak] = useState(false),
-        u = s.sp.utstyr,
+    const u = s.sp.utstyr,
         rad = (l: Utstyrsplass[]) => (
             <ul>
                 {l.map((k) => {
@@ -89,7 +151,7 @@ const Dukken = ({
                                 data-navn={hva}
                                 onClick={() => {
                                     velg(k);
-                                    settBak(k === 'sekk' && valgt !== k);
+                                    settVis(k === 'sekk' && valgt !== k ? 'rygg' : undefined);
                                 }}
                             >
                                 <Utstyrsbilde
@@ -112,13 +174,13 @@ const Dukken = ({
             <button
                 type="button"
                 className="naken taake-figur"
-                aria-label={bak ? 'Se forfra' : 'Se bakfra'}
+                aria-label={vis ? 'Se forfra' : 'Se bakfra'}
                 onClick={() => {
-                    settBak(!bak);
+                    settVis(vis ? undefined : 'rygg');
                     lyd('klikk');
                 }}
             >
-                <Meg s={s} vis={bak ? 'rygg' : undefined} />
+                <Meg s={s} vis={vis} />
                 <Tegn n="vri" />
             </button>
             {rad(HOYRE)}
@@ -157,6 +219,7 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
 /** Deg selv, og det du har på deg. */
 export const Dukke = ({ s, ikon }: Felles) => {
     const [valgt, settValgt] = useState<Utstyrsplass | null>(null),
+        [vis, settVis] = useState<Vis>(),
         { sp } = s,
         u = sp.utstyr,
         kamp = niva(sp, 'slaas'),
@@ -172,6 +235,8 @@ export const Dukke = ({ s, ikon }: Felles) => {
                 ikon={ikon}
                 valgt={valgt}
                 kan={kan}
+                vis={vis}
+                settVis={settVis}
                 velg={(k) => {
                     settValgt(valgt === k ? null : k);
                     lyd('klikk');
@@ -209,18 +274,24 @@ export const Dukke = ({ s, ikon }: Felles) => {
                                 )}
                             </p>
                         )}
+                        {PYNT[valgt]?.map(([spor, navn]) => (
+                            <Pynten key={spor} s={s} spor={spor} navn={navn} vis={settVis} />
+                        ))}
                         <Neste s={s} ikon={ikon} k={valgt} />
                     </>
                 ) : (
-                    <p className="har">
-                        {sett && <strong>{sett}</strong>}
-                        <span>
-                            {kan.length
-                                ? 'Du kan lage noe nytt. Trykk der det lyser.'
-                                : 'Trykk på en plass og se hva som er neste.'}
-                        </span>
-                        <span>Utstyret mister du aldri.</span>
-                    </p>
+                    <>
+                        <p className="har">
+                            {sett && <strong>{sett}</strong>}
+                            <span>
+                                {kan.length
+                                    ? 'Du kan lage noe nytt. Trykk der det lyser.'
+                                    : 'Trykk på en plass og se hva som er neste.'}
+                            </span>
+                            <span>Utstyret mister du aldri.</span>
+                        </p>
+                        <Pynten s={s} spor="folge" navn="Følget ditt" vis={settVis} />
+                    </>
                 )}
             </div>
         </div>

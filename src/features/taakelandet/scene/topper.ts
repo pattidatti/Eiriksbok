@@ -139,7 +139,7 @@ export class Toppene {
     }
     private heis(q: Her) {
         const s = this.s,
-            { x, y, z, slag, h } = q.t;
+            { x, y, z, h } = q.t;
         s.sp.gjort[`t:${q.t.id}`] = 1;
         gjor(s.sp, 'topp');
         q.tid = 0;
@@ -160,7 +160,6 @@ export class Toppene {
             });
         s.gaXp('klatre', Math.round(6 + h * 0.6));
         s.faPenger(3 + Math.round(h / 4), x, y + 1.4, z);
-        if (slag === 'spir') s.faLysfro(x, y + 1.2, z);
         s.tavle.endret();
     }
     private ringene(q: Her, r: Rute, dt: number) {
@@ -192,7 +191,7 @@ export class Toppene {
             s.gaXp('klatre', 15);
             if (s.sp.gjort[`t:${r.id}`]) return s.faPenger(3, x, y, z);
             s.sp.gjort[`t:${r.id}`] = 1;
-            return s.faLysfro(x, y, z);
+            return s.faPenger(20, x, y, z);
         }
     }
     /** Tegner, og svarer med vinden som skal synes. */
