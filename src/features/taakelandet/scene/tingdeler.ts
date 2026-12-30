@@ -4,6 +4,7 @@ import * as T from 'three';
 import { fro, ny, type Bygg } from './bygg';
 import { ball, dreid, ring, slange, stang, toy } from './former';
 import type { Tingen } from '../regler/ting';
+import { barnelykta, dorblad, fakkelen, gryteinnhold, stovelen } from './skogdeler';
 
 type P3 = [number, number, number];
 const BEIN = '#fff1d8',
@@ -1597,6 +1598,60 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
                 i % 2 ? '#ffd95a' : '#ffe99a',
                 10
             );
+        return b;
+    },
+    fakkel: () => {
+        const b = ny();
+        fakkelen(b);
+        return kipp(b, 0, 0, -0.35);
+    },
+    husdor: () => {
+        const b = ny(),
+            q = ny();
+        dorblad(q);
+        b.del(q, -0.4, 0, 0, 0, 0.5);
+        return b;
+    },
+    barnestovel: () => {
+        const b = ny();
+        stovelen(b, 0, 0, 0, 1);
+        return b;
+    },
+    barnelykt: () => {
+        const b = ny();
+        barnelykta(b, 0.28);
+        return b;
+    },
+    hoggergryte: () => {
+        const b = ny();
+        dreid(
+            b,
+            [
+                [0.16, 0.05],
+                [0.4, 0.12],
+                [0.5, 0.34],
+                [0.43, 0.58],
+                [0.5, 0.62],
+                [0.42, 0.62],
+            ],
+            14,
+            '#4a4658'
+        );
+        gryteinnhold(b, 0.42, 0.57);
+        slange(
+            b,
+            [
+                [-0.46, 0.5, 0],
+                [-0.3, 0.88, 0],
+                [0.3, 0.88, 0],
+                [0.46, 0.5, 0],
+            ],
+            0.03,
+            0.03,
+            '#6a6478',
+            9,
+            5
+        );
         return b;
     },
 };

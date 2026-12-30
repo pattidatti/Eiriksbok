@@ -21,6 +21,7 @@ import { gardI, gardVed, type Gard } from './gardene';
 import { LEDERNIVA, erLeder, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
 import { nivaVed } from './nivaer';
 import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
+import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
 
 export { REIR };
@@ -99,7 +100,12 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
         return null;
-    if (STED.some((s) => s.i && iBaseland(s.i, x, z, 24)) || gardVed(x, z, 60)) return null;
+    if (
+        STED.some((s) => s.i && iBaseland(s.i, x, z, 24)) ||
+        iSkogoppdrag(x, z, 38) ||
+        gardVed(x, z, 60)
+    )
+        return null;
     const rute = `${i},${j}`;
     if (!TORT.has(rute)) TORT.set(rute, tort(x, z) && !funnIVeien(x, z, 7));
     if (!TORT.get(rute)) return null;

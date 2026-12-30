@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { BASELAND, BASER, LYKTESTAD, REISEN, naermesteBase, trygtHer } from './regler/baser';
-import { DAGLIG, ankomst, baseplan } from './regler/baseplan';
+import { DAGLIG, UTEN_TAVLE, ankomst, baseplan } from './regler/baseplan';
 import { funnIVeien } from './regler/funn';
 import {
     LAND,
@@ -109,7 +109,10 @@ describe('hver base', () => {
                 s = STED[b.i],
                 navn = (q: (typeof p.soner)[number]) => (q.slag === 'benk' ? q.benk : q.slag);
             expect(p.soner.map(navn).sort()).toEqual(
-                [...DAGLIG, ...(b.verksted ? ['smie', 'ovn'] : [])].sort()
+                [
+                    ...DAGLIG.filter((q) => q !== 'tavle' || !UTEN_TAVLE.includes(b.i)),
+                    ...(b.verksted ? ['smie', 'ovn'] : []),
+                ].sort()
             );
             const naas = naarFram(p.vegger, s);
             for (const q of p.soner) {

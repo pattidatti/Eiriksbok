@@ -726,7 +726,20 @@ const kraakene: Skrift = {
     },
 };
 
+/* ---------- vevvakta: de som spant inn Vetle, slipper seg ned fra trærne ---------- */
+const vevvakt: Skrift = {
+    lag(q) {
+        const n = 3 + Math.min(2, q.m.mer);
+        for (let i = 0; i < n; i++) {
+            const v = (i / n) * 6.283 + 0.6;
+            q.ny('edderkopp', [q.m.x + Math.sin(v) * 9, q.m.z + Math.cos(v) * 9], { sint: 12 });
+        }
+    },
+    steg: (q) => !q.levende.length || q.m.t > 240,
+};
+
 const SKRIFT: Record<string, Skrift> = {
+    vevvakt,
     engtyvene,
     tyvene,
     sporene,

@@ -3,8 +3,9 @@
 import { FOR_BRUA } from './brutroll';
 import { FOR_BRYLLUPET } from './bryllup';
 import { FOR_HAUGEN } from './haug';
+import { FOR_SKOGEN } from './skogfolk';
 import type { Spiller } from './spiller';
 
-const ALLE = { ...FOR_HAUGEN, ...FOR_BRYLLUPET, ...FOR_BRUA };
+const ALLE = { ...FOR_HAUGEN, ...FOR_BRYLLUPET, ...FOR_BRUA, ...FOR_SKOGEN };
 export const tilOppdrag = (id: string) => id in ALLE;
 export const synligOppskrift = (s: Pick<Spiller, 'gjort'>, id: string) => ALLE[id]?.(s) ?? true;

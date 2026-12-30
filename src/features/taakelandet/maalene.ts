@@ -82,6 +82,7 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (sted === 'haug') return s.borghild.punkt;
     if (sted === 'bryllup') return s.perpost.punkt;
     if (sted === 'brutroll') return s.brutrollet.punkt;
+    if (sted === 'skogen') return s.skogen.punkt;
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
@@ -189,16 +190,20 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     }
     return null;
 };
-/** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
+/** Et oppdrag uten fast sted: dit du finner det, og til den som spurte når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
     const o = s.samfunn.fulgt?.o;
     if (!o || o.slag === 'sted' || o.slag === 'gard' || o.slag === 'reis') return null;
     if (o.slag === 'jakt') return punktet(s, 'monster');
     if (s.samfunn.framdrift() >= o.n)
-        return naermest(
-            [...s.by.soner, ...s.samfunn.soner].filter((q) => q.slag === 'tavle'),
-            s.jeg.x,
-            s.jeg.z
+        // På Skogkanten er det en person som venter på det, og ikke en tavle.
+        return (
+            s.skogen.leveres(o) ??
+            naermest(
+                [...s.by.soner, ...s.samfunn.soner].filter((q) => q.slag === 'tavle'),
+                s.jeg.x,
+                s.jeg.z
+            )
         );
     if (o.ting === 'leire') {
         const l = naermest(
@@ -388,7 +393,11 @@ export const gjoremaal = (s: Spill): Naa[] => {
     const t =
         s.hule || s.falk.laaner || paaOya(s.sp)
             ? null
-            : (s.tyven.maal ?? s.borghild.maal ?? s.perpost.maal ?? s.brutrollet.maal);
+            : (s.skogen.maal ??
+              s.tyven.maal ??
+              s.borghild.maal ??
+              s.perpost.maal ??
+              s.brutrollet.maal);
     if (!t) return l;
     return l[0] && NATTA.includes(l[0].id) ? [l[0], t, ...l.slice(1)] : [t, ...l];
 };

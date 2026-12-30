@@ -176,6 +176,7 @@ import { Bryllup } from './bryllup';
 import { bukken } from './regler/bukk';
 import { Brutroll } from './brutroll';
 import { Brutrollet } from './hendelser/brutrollet';
+import { Skogen } from './hendelser/skogen';
 import { glemBrua } from './scene/brua';
 import { glemBryllup } from './scene/bryllup';
 import { Oye } from './scene/frisikt';
@@ -301,6 +302,8 @@ export class Spill {
     /** Trollbrua: natta du passer den, og trollet ute. */
     readonly brutroll = new Brutroll(this);
     readonly brutrollet = new Brutrollet(this);
+    /** Oppdragene på Skogkanten. */
+    readonly skogen = new Skogen(this);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -638,6 +641,7 @@ export class Spill {
         this.borghild.skyvUt(p, r);
         this.perpost.skyvUt(p, r);
         this.brutrollet.skyvUt(p, r, bunn);
+        this.skogen.skyvUt(p, r);
     };
     private kameraverden: Kameraverden = {
         hoyder: this.hoyder,
@@ -736,6 +740,7 @@ export class Spill {
     drepte(k: Kryp) {
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
+        this.skogen.drepte(k);
         // Storebukken faller lenge før han er regnet som slått. Se iElva i brutroll.ts.
         if (k.verv !== 'bruse') this.sisteSlag(k);
         this.andreDrepte(k);
@@ -3014,6 +3019,7 @@ export class Spill {
         this.borghild.steg(dt);
         this.perpost.steg(dt);
         this.brutrollet.steg(dt);
+        this.skogen.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
         // Sola venter på eleven som fortsatt velger klær.
@@ -3369,6 +3375,7 @@ export class Spill {
                 this.borghild.bruk() ??
                 this.perpost.bruk() ??
                 this.brutrollet.bruk() ??
+                this.skogen.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??
@@ -3746,6 +3753,7 @@ export class Spill {
         this.tyven.tegn();
         this.borghild.tegn();
         this.perpost.tegn();
+        this.skogen.tegn();
         this.bryllup.tegn();
         this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
@@ -3852,6 +3860,7 @@ export class Spill {
         this.borghild.dispose();
         this.perpost.dispose();
         this.brutrollet.dispose();
+        this.skogen.dispose();
         this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();

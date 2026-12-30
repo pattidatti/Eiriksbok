@@ -6,7 +6,7 @@ import { naboene } from './regler/naboer';
 import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
-import { ankomst } from './regler/baseplan';
+import { UTEN_TAVLE, ankomst } from './regler/baseplan';
 import { BASER, PLASSEN, baseVed, naermesteBase, tilBasen } from './regler/baser';
 import { BYRADIUS, STED, bakke, gulv, landsdel, leirplass, vannflate } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
@@ -27,6 +27,7 @@ import {
     type Teig,
 } from './regler/teig';
 import { skjotepris } from './regler/prover';
+import { nedtraakket } from './regler/skogfolk';
 import { klem } from './regler/tall';
 import { antall, raadTilSekk, ta, type Tingen } from './regler/ting';
 import {
@@ -109,12 +110,13 @@ export class Samfunn {
         this.teiger = new Teiger(s.ute);
         this.klosser = new Klossbygg(s.ute);
         this.reisende = new Reisende(s.ute);
-        s.natur.utenGress = (x, z) => this.paaGulv(x, z) || tilBasen(x, z) < PLASSEN;
+        s.natur.utenGress = (x, z) =>
+            this.paaGulv(x, z) || tilBasen(x, z) < PLASSEN || nedtraakket(x, z);
         // Og ingen busker midt på teigen, der huset skal stå.
         s.natur.utenBusk = (x, z) => {
             for (const { t } of this.gulvene.values())
                 if (Math.hypot(x - t.x, z - t.z) < 8.5) return true;
-            return this.paaGulv(x, z);
+            return this.paaGulv(x, z) || nedtraakket(x, z);
         };
         s.natur.jordene.teiger = () => this.alleTeiger;
         this.kart = new Kartet(s.sp.kart);
@@ -423,7 +425,9 @@ export class Samfunn {
                 her,
                 BASER.map((b) => b.i).filter((i) => sp.gjort[`her:${i}`])
             ),
-        ].filter((o) => !sp.gjort[`opp:${o.id}`]);
+        ].filter(
+            (o) => !sp.gjort[`opp:${o.id}`] && !(o.slag === 'jakt' && UTEN_TAVLE.includes(her))
+        );
     }
     /** Ta et oppdrag, eller la pila vise vei til et du alt har. Ingenting forsvinner av det. */
     /** Oppdraget pila viser vei til nå. Er ett ferdig, er det eventyret ditt som gjelder igjen. */

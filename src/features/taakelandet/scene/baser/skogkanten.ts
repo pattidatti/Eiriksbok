@@ -610,7 +610,6 @@ export const tegn = (t: Tegner) => {
         skilt: ['stolpe', 2.2, -0.3, 3.3, -1],
     });
     t.bygg('skog_sag', 24.5, -11, 0.5);
-    t.bruk('tavle', -4, -11.5, 0.33, { folk: [-2.4, 0.5], skilt: ['mast', 0, 0, 4.7] });
     t.bruk('gryte', -14, -4.5, 1.26, { folk: [-1.5, 0.2], skilt: ['stolpe', 1.8, -1.6, 3.3, -1] });
     t.sett('langbord', -17.5, -8.5, 0.8);
     t.folk('sitte', -18.1, -9.1, 0.8);

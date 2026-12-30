@@ -15,7 +15,7 @@ import { BYRADIUS, bakke, landsdel, veiVed, type Land } from '../regler/kart';
 import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
 import { Regissor, TRAPP, farlighet, morkere, type Kort, type Situasjon } from '../regler/regissor';
-import { ENGTYVER, KORT } from '../regler/scener';
+import { EGNE_KORT, ENGTYVER, KORT, VEVVAKT } from '../regler/scener';
 import {
     FORSTE,
     FRED,
@@ -49,7 +49,7 @@ import { DYRESCENER } from './dyrene';
 import { FOLKESCENER } from './folkene';
 import { MONSTERSCENER } from './monstrene';
 import { NATTSCENER } from './natta';
-import { engtyvene } from './forste';
+import { engtyvene, vevvakta } from './forste';
 
 export type Scene = {
     /** Så mye åpen plass den trenger, i meter. */
@@ -68,8 +68,9 @@ const SCENER: Record<string, Scene> = {
     ...MONSTERSCENER,
     ...NATTSCENER,
     [ENGTYVER.id]: engtyvene,
+    [VEVVAKT.id]: vevvakta,
 };
-const KORTENE = [...KORT, ENGTYVER];
+const KORTENE = [...KORT, ...EGNE_KORT];
 /** Hvor mye belønningen er verd i hvert land. */
 const VERD: Record<Land | 'hav', number> = {
     dal: 1,

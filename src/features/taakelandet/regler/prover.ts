@@ -57,7 +57,8 @@ export type Provested =
     | 'krims'
     | 'haug'
     | 'bryllup'
-    | 'brutroll';
+    | 'brutroll'
+    | 'skogen';
 export type Krav = {
     /** Det som telles, med få ord. */
     navn: string;

@@ -44,7 +44,7 @@ import {
     type Manus,
     type Med,
 } from '../regler/manus';
-import { ENGTYVER, KORT } from '../regler/scener';
+import { EGNE_KORT, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { vedOya } from '../regler/oya';
@@ -208,7 +208,7 @@ const TAKT = 0.125,
     HUSKER = 240,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
     DOGN = 16 * 60;
-const MONSTERKORT = new Map([...KORT, ENGTYVER].map((k) => [k.id, !!k.monstre]));
+const MONSTERKORT = new Map([...KORT, ...EGNE_KORT].map((k) => [k.id, !!k.monstre]));
 /** Er ikke denne eleven ferdig med gården? De som har et eldre spill, vet ikke om gårdene. */
 const trenger = (o: { l: Lagret }, g: Gard) => !!o.l.s.gjort.buen && !erFri(o.l.s.gjort, g);
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
