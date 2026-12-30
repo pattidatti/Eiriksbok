@@ -4,7 +4,7 @@
 // bli helt ferdig før vi tar tida, og vi ser hva bildet egentlig kostet.
 
 import type * as T from 'three';
-import { bakkeprove, bakkeprover } from './scene/land';
+import { bakkeprover } from './scene/land';
 
 type Tegner = T.WebGLRenderer & {
     renderBufferDirect: (
@@ -26,10 +26,8 @@ const stoffnavn = (o: T.Object3D) => {
 const DELER: [navn: string, treff: RegExp][] = [
     ['uten gress', /gress|smaa/],
     ['uten trær', /lov/],
-    ['uten planter og busker', /bilde/],
     ['uten bakken', /bakke/],
     ['uten hus, ting og dyr', /vegg|fast|mobel|dyr/],
-    ['uten vann', /vann|foss/],
 ];
 /** Så mange bilder tar vi tida på hver gang, etter to som ikke teller. */
 const BILDER = 6,
@@ -50,7 +48,9 @@ export const maalFart = async (
     tegner: T.WebGLRenderer,
     tegn: () => void,
     skaler: (f: number) => number,
-    si: (tekst: string) => void
+    si: (tekst: string) => void,
+    /** Ting i selve bildet som kan slås av og på: navn, av og på. */
+    brytere: [navn: string, av: () => void, paa: () => void][] = []
 ) => {
     const g = tegner as Tegner,
         gl = tegner.getContext(),
@@ -94,7 +94,7 @@ export const maalFart = async (
     };
     const av = () => {
         skjul = utenSkygge = bytt = null;
-        bakkeprove.value = 0;
+        for (const [, , paa] of brytere) paa();
         skaler(1);
     };
     /** Hvor mye bildet sparer med `paa`, målt mot vanlige bilder rett før og rett etter. */
@@ -117,7 +117,7 @@ export const maalFart = async (
             sprik = (Math.max(...spart) - Math.min(...spart)) / 2;
         // Det siste tallet er den delen av forskjellen som ligger i prosessoren.
         linjer.push(
-            `${navn.padEnd(25)}${(m > 0 ? 'sparer' : 'koster') + Math.abs(m).toFixed(1).padStart(5)} (±${sprik.toFixed(1)}) pros.${midten(spartJs).toFixed(1).padStart(5)}`
+            `${navn.padEnd(32)}${(m > 0 ? 'sparer' : 'koster') + Math.abs(m).toFixed(1).padStart(5)} (±${sprik.toFixed(1)}) pros.${midten(spartJs).toFixed(1).padStart(5)}`
         );
         si(linjer.join('\n') + '\nMåler …');
     };
@@ -139,7 +139,8 @@ export const maalFart = async (
         for (const [navn, stoff] of prover) await prov(navn, () => (bytt = stoff));
         await prov('bakken uten skygger', () => (utenSkygge = /bakke/));
         await prov('ingenting får skygger', () => (utenSkygge = /./));
-        await prov('bakken uten strå og jord', () => (bakkeprove.value = 1));
+        // Til slutt det som gjøres med hele bildet, uansett hva som er i det.
+        for (const [navn, slaaAv] of brytere) await prov(navn, slaaAv);
         const [slutt] = maal();
         linjer.push(`ett bilde til slutt: ${slutt.toFixed(1)}`);
     } finally {
