@@ -12,6 +12,7 @@ import {
     begynn,
     folg,
     folger,
+    forTidlig,
     framgang,
     fullfor,
     godkjennGamle,
@@ -42,6 +43,7 @@ import {
     antall,
     heltUtstyr,
     harTil,
+    kampxpFor,
     lag,
     legg,
     ta,
@@ -541,6 +543,37 @@ describe('prøvene hos mestrene', () => {
         expect(folger(s)!.id).toBe('kokk1');
         folg(s, 'smed');
         expect(folger(s)!.id).toBe('smed1');
+    });
+    it('sender deg aldri til et sted som er altfor farlig, uten at du har valgt det selv', () => {
+        const s = fraOya();
+        for (const m of MESTRENE) s.gjort[`mott:${m}`] = 1;
+        // Alt som kan gjøres rundt Byen, er gjort. Igjen står prøvene som sender deg ut i landet.
+        for (const p of PROVER)
+            if (!['smed', 'snekker', 'kokk'].includes(p.mester) || +p.id.replace(/\D/g, '') < 4)
+                s.gjort[`prove:${p.id}`] = 1;
+        s.gjort.teig = s.gjort.sovet = 1;
+        for (const id of ['smed4', 'snekker4', 'snekker5']) s.gjort[`prove:${id}`] = 1;
+        const ute = ['smed5', 'snekker6', 'kokk4'].map((id) => proven(id)!);
+        expect(mine(s)).toEqual(ute);
+        expect(ute.every((p) => forTidlig(s, p))).toBe(true);
+        expect(folger(s)).toBeNull();
+        // Du kan velge den likevel. Da viser pila vei.
+        folg(s, 'smed');
+        expect(folger(s)?.id).toBe('smed5');
+        delete s.gjort.folger;
+        // Skogkanten først, så Havna, og Passet til slutt.
+        const klar = (n: number) => {
+            s.xp.slaas = kampxpFor(n);
+            return ute.filter((p) => !forTidlig(s, p)).map((p) => p.id);
+        };
+        expect(klar(10)).toEqual([]);
+        expect(klar(11)).toEqual(['snekker6']);
+        expect(klar(20)).toEqual(['snekker6', 'kokk4']);
+        expect(klar(33)).toEqual(['smed5', 'snekker6', 'kokk4']);
+        // Har du alt med deg, skal du få levere det samme hvilket nivå du er på.
+        s.xp.slaas = 0;
+        legg(s.sekk, 'silke', 8);
+        expect(folger(s)?.id).toBe('snekker6');
     });
     it('viser et merke bare når det er noe nytt å gjøre', () => {
         const s = fraOya();

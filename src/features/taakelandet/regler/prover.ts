@@ -6,6 +6,7 @@ import { nykommer } from './rolig';
 import * as brua from './brutroll';
 import * as krims from './krims';
 import * as skog from './skogfolk';
+import { BASER } from './baser';
 import { hvemEr } from './byfolk';
 import { STED } from './kart';
 import { KOSETING, kosetingene, mangler as kosMangler } from './kos';
@@ -50,7 +51,6 @@ export type Provested =
     | `benk:${'smie' | 'ovn' | 'arbeidsbenk' | 'gryte'}`
     | `natur:${'kobber' | 'jern' | 'leire' | 'urt' | 'siv' | 'stein' | 'is' | 'varmestein' | 'silke' | 'stjernemalm'}`
     | `dyr:${'ulv' | 'tusse' | 'troll'}`
-    | `sted:${number}`
     | 'vann'
     | 'hav'
     | 'hule'
@@ -699,9 +699,47 @@ export const EVENTYRET = 99;
 export const VINGEN = 98;
 /** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den hos den siste du snakket med. */
 export const folger = (s: Spiller): Prove | null => {
-    const l = mine(s),
+    const l = mine(s).filter((p) => !forTidlig(s, p)),
         valgt = MESTRENE[(s.gjort.folger ?? 0) - 1];
     return l.find((p) => p.mester === valgt) ?? l.find((p) => kanLeveres(s, p)) ?? l[0] ?? null;
+};
+/**
+ * Det nivået du bør ha for å dra dit prøven sender deg: det laveste på basen der tingene finnes. Prøvene som ikke
+ * står her, klarer du rundt Byen. Basene står i VERDENSPLAN.md, del 8.
+ */
+const HENTES_VED: Record<string, number> = {
+    snekker6: 3,
+    marked5: 6,
+    marked6: 3,
+    kokk4: 6,
+    smed5: 8,
+    smed6: 8,
+    smed7: 8,
+    snekker8: 8,
+    krukkemaker7: 8,
+    kokk6: 10,
+    vaktsjef8: 10,
+    smed8: 11,
+    smed9: 11,
+    vaktsjef9: 12,
+    krukkemaker8: 16,
+    marked7: 16,
+    smed10: 16,
+};
+/** Så mange nivåer under det laveste på basen kan du være og likevel klare deg. */
+const FOER = 2;
+/**
+ * Prøven sender deg til et sted som er altfor farlig for deg ennå. Du kan gjøre den likevel, men pila tar deg
+ * ikke dit før du er klar, med mindre du har valgt prøven selv.
+ */
+export const forTidlig = (s: Spiller, p: Prove) => {
+    const i = HENTES_VED[p.id];
+    return (
+        i !== undefined &&
+        niva(s, 'slaas') < BASER[i].fra - FOER &&
+        !kanLeveres(s, p) &&
+        MESTRENE[(s.gjort.folger ?? 0) - 1] !== p.mester
+    );
 };
 export const folg = (s: Spiller, m: Mester) => {
     s.gjort.folger = MESTRENE.indexOf(m) + 1;
