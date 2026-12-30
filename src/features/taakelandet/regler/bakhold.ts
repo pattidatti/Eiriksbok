@@ -53,7 +53,7 @@ const FRED = BASERADIUS + 130;
 /** Så langt ute går ulvene mens de følger deg, hvor lenge, og hvor nær de er når de går til angrep. */
 export const FOLGE = { ute: 22, tid: 8, naer: 9 };
 /** Så mange nivåer over deg kan de være. */
-const FORSTERKT = 5;
+const FORSTERKT = 2;
 /** Så nær må du være før edderkoppene slipper seg ned. */
 export const SLIPPER = 9;
 
@@ -190,7 +190,7 @@ export const antallBakhold = (b: Pick<Bakhold, 'niva' | 'slag'>, folk = 1) =>
         ? folk > 2
             ? 2
             : 1
-        : (b.niva < 4 ? 2 : b.niva < 8 || b.slag === 'spinn' ? 3 : 4) + Math.min(3, folk - 1);
+        : (b.niva < 6 ? 2 : b.niva < 12 || b.slag === 'spinn' ? 3 : 4) + Math.min(3, folk - 1);
 /** Hva tussene i en flokk gjør. Den med skjold står foran, og den som kaster, står bak. */
 export const vervIFlokk = (nr: number, n: number, niva: number): Verv | undefined =>
     niva < 4 || n < 3
@@ -228,7 +228,7 @@ export const fyllBakhold = (b: Bakhold, fra: { x: number; z: number }, folk = 1)
                 DYR[b.slag],
                 p.x,
                 p.z,
-                styrkeFor(Math.max(1, b.niva - (b.slag === 'troll' ? 2 : 0)))
+                styrkeFor(b.slag === 'troll' ? Math.ceil(b.niva * 0.75) : b.niva)
             );
         if (b.slag === 'stokk') k.verv = vervIFlokk(i, n, b.niva);
         if (b.slag === 'ulver' && !i && n > 2) gjorFlokkleder(k);

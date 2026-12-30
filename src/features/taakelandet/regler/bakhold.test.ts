@@ -107,7 +107,7 @@ describe('bakholdene på veiene', () => {
         expect(gaa(tid, b, 20, false).l).toHaveLength(0);
     });
     it('lar tussene vente på den andre siden av stokken, med skjoldet foran', () => {
-        const { b } = finn('stokk', 9);
+        const { b } = finn('stokk', 12);
         for (const fram of [-60, 60]) {
             const l = fyllBakhold(b, iBakhold(b, fram, 0));
             expect(l.map((k) => k.verv)).toEqual(['skjold', undefined, undefined, 'kaster']);
@@ -174,7 +174,7 @@ describe('bakholdene på veiene', () => {
 
 describe('ulveflokken', () => {
     it('har en leder som er tre nivåer over de andre, og nøler når den faller', () => {
-        const { b } = finn('ulver', 9),
+        const { b } = finn('ulver', 12),
             l = fyllBakhold(b, { x: b.x + 40, z: b.z });
         expect(l.map(erFlokkleder)).toEqual([true, false, false, false]);
         expect(nivaAv(l[0])).toBe(b.niva + 3);

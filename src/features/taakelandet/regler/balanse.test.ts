@@ -284,11 +284,22 @@ describe('bakholdene på veiene', () => {
             }
     });
     it('slår ikke ned en ny elev uten utstyr på vei til Åsene', () => {
+        // De er aldri mer enn to nivåer over deg (`passerBakhold`).
         for (const slag of ['stokk', 'ulver'] as const) {
             expect(bakhold(slag, 3, 1, 0).vant, slag).toBeGreaterThanOrEqual(0.95);
-            expect(bakhold(slag, 5, 2, 0).vant, slag).toBeGreaterThanOrEqual(0.75);
-            expect(bakhold(slag, 8, 5, 1).vant, slag).toBeGreaterThanOrEqual(0.9);
+            expect(bakhold(slag, 5, 3, 0).vant, slag).toBeGreaterThanOrEqual(0.9);
+            for (const [de, du, n] of [
+                [8, 6, 1],
+                [10, 8, 1],
+                [14, 12, 2],
+                [16, 14, 2],
+            ])
+                expect(bakhold(slag, de, du, n).vant, `${slag} ${de}`).toBeGreaterThanOrEqual(0.95);
         }
+    });
+    it('lar deg klare et troll alene', () => {
+        for (const n of [18, 25, 28, 35, 50, 70])
+            expect(bakhold('troll', n, n).vant, `troll ${n}`).toBeGreaterThanOrEqual(0.75);
     });
 });
 
