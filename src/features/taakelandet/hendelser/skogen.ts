@@ -1,6 +1,5 @@
 // Oppdragene på Skogkanten, slik du ser dem: Gunnhild som kommer løpende, slepesporet til huset til Rusk, støvelen
-// til Tiril, og den tomme gryta. Og folk som har en jobb til deg eller vet noe nytt, for her er det ingen
-// oppslagstavle. Reglene og alt de sier, står i regler/skogfolk.ts, og modellene i scene/skogfolk.ts.
+// til Tiril, og den tomme gryta. Reglene og alt de sier, står i regler/skogfolk.ts, og modellene i scene/skogfolk.ts.
 //
 // Alt her er ditt eget. Bare edderkoppene ved treet deler dere, og dem tar hendelseslederen seg av.
 
@@ -29,8 +28,6 @@ import {
     TRINN,
     VEVET,
     iGang,
-    jobbene,
-    jobbtekst,
     kjent,
     misterStovelen,
     trinnet,
@@ -41,8 +38,7 @@ import {
 } from '../regler/skogfolk';
 import { maksLiv, paaOya } from '../regler/spiller';
 import { klem } from '../regler/tall';
-import { TING, antall, ta, type Tingen } from '../regler/ting';
-import type { Oppdrag } from '../regler/verden';
+import { antall, ta, type Tingen } from '../regler/ting';
 import { drei, kle, nyFigur, type Figur } from '../scene/figur';
 import { navngi, navnPaa, type Lapp } from '../scene/navnelapper';
 import {
@@ -639,16 +635,14 @@ export class Skogen {
     private ropt = false;
 
     /* ---------- folk som har noe å si uten at du spør ---------- */
-    private jobbtid = 0;
-    private jobber: { a: Boer; o: Oppdrag }[] = [];
+    private merketid = 0;
     private smaaprat = 6;
     private skrap = 1;
     private prat(dt: number) {
         const { s } = this,
             j = s.jeg;
-        if ((this.jobbtid -= dt) < 0) {
-            this.jobbtid = 1;
-            this.jobber = this.finnJobber();
+        if ((this.merketid -= dt) < 0) {
+            this.merketid = 1;
             this.merkene();
         }
         const b = this.borgar;
@@ -673,34 +667,10 @@ export class Skogen {
             .filter((a) => L(a.f, j) < 13 && a.slag !== 'vakt')
             .sort((a, c) => L(a.f, j) - L(c.f, j));
         if (!naer.length) return;
-        const i = this.nr++ % 3,
-            jobb = this.jobber.find((q) => naer.includes(q.a) && !this.tatt(q.o)),
+        const i = this.nr++ % 2,
             dyr = s.prisendring('silke') > 0.15 && naer.find((a) => a.rolle === 'marked');
         if (i === 0 && !this.trinn('dor')) this.si(naer[0].f, this.neste(SIER.dorTips));
         else if (i === 1 && dyr) this.si(dyr.f, 'Silke er dyrt nå. Har du noe å selge?');
-        else if (jobb) this.si(jobb.a.f, this.spoer(jobb.o));
-    }
-    private finnJobber() {
-        const { folk } = this;
-        if (!folk.length) return [];
-        return jobbene(this.s.samfunn.oppdrag()).flatMap(({ hvem, o }) => {
-            const a = folk.find((q) => (hvem === 'vakt' ? q.slag === 'vakt' : q.rolle === hvem));
-            return a ? [{ a, o }] : [];
-        });
-    }
-    /** Der du leverer det du har skaffet, når det var noen her som spurte. */
-    leveres(o: Oppdrag): P | null {
-        const q = this.jobber.find((z) => z.o.id === o.id);
-        return q ? { x: q.a.f.x, z: q.a.f.z } : o.id.endsWith(`.${SKOGKANTEN}`) ? M : null;
-    }
-    private tatt(o: Oppdrag) {
-        return this.s.samfunn.mine.some((q) => q.o.id === o.id);
-    }
-    private spoer(o: Oppdrag) {
-        return jobbtekst(o, o.ting ? TING[o.ting].navn.toLowerCase() : '');
-    }
-    private kanLevere(o: Oppdrag) {
-        return o.slag === 'lever' && this.s.samfunn.harTilOppdrag(o.ting!) >= o.n;
     }
     private merkene() {
         const { s } = this,
@@ -709,8 +679,6 @@ export class Skogen {
                 if (l) s.lapper.merk(l.id, m);
             };
         for (const a of this.folk) sett(a.f, null);
-        for (const { a, o } of this.jobber)
-            if (this.tatt(o) && this.kanLevere(o)) sett(a.f, 'klar');
         const v = this.trinn('vev'),
             t = this.trinn('stovel'),
             g = this.trinn('gryte');
@@ -925,30 +893,6 @@ export class Skogen {
                 this.vist.add(navn);
                 this.si(a.f, SIER.stovelVis[hvem] ?? SIER.stovelVis.noen);
                 s.tavle.endret();
-            });
-        const jobb = this.jobber.find((q) => q.a.f === a.f)?.o;
-        if (jobb && !this.tatt(jobb))
-            return med(a.f, `Hør hva ${navn} trenger`, () => {
-                this.si(a.f, this.spoer(jobb));
-                this.si(
-                    a.f,
-                    `${jobb.om.split('. ')[0].replace(/\.$/, '')}. Du får ${jobb.lonn} kobber.`
-                );
-                s.samfunn.taOppdrag(jobb);
-            });
-        if (jobb && this.kanLevere(jobb))
-            return med(a.f, `Gi ${navn} ${jobb.n} ${TING[jobb.ting!].navn.toLowerCase()}`, () => {
-                s.samfunn.lever(jobb);
-                this.si(a.f, 'Akkurat det jeg trengte. Takk!');
-                this.jobbtid = 0;
-            });
-        if (a.slag === 'sitte')
-            return med(a.f, 'Hør siste nytt', () => {
-                const w = s.samfunn.w,
-                    l = w.nyheter.filter((n) => n.slag !== 'pris' && w.dag - n.t < 12).slice(-3),
-                    n = l.length ? l[this.nr++ % l.length].tekst : SIER.rolig;
-                // To setninger blir to bobler, så du rekker å lese dem.
-                for (const q of n.match(/[^.!?]+[.!?]*/g) ?? [n]) this.si(a.f, q.trim());
             });
         return null;
     }

@@ -62,6 +62,13 @@ describe('ridedyrene', () => {
         expect(RIDEDYRENE.length).toBeLessThan(16);
         expect([...REKKA, 'hjort', 'hind'].sort()).toEqual([...RIDEDYRENE].sort());
     });
+    it('lar den som gjorde tolv småjobber før, beholde villsvinet', () => {
+        const s = flink('villsvin');
+        s.gjort.oppdrag = 11;
+        expect(statusFor(s, 'villsvin')).toBe('mangler');
+        s.gjort.oppdrag = 12;
+        expect(statusFor(s, 'villsvin')).toBe('klar');
+    });
     it('kan alle skaffes, på hver sin måte', () => {
         for (const id of REKKA) {
             const d = RIDEDYR[id],
@@ -73,7 +80,7 @@ describe('ridedyrene', () => {
                 // Hver nøkkel er noe spillet faktisk skriver ned.
                 Object.assign(s.gjort, {
                     prove: 1,
-                    oppdrag: 12,
+                    'skog:gryte': 2,
                     rev: 8,
                     lysfro: 30,
                     'kjempe:ishall': 1,

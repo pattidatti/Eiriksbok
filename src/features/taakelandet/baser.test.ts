@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { BASELAND, BASER, LYKTESTAD, REISEN, naermesteBase, trygtHer } from './regler/baser';
-import { DAGLIG, UTEN_TAVLE, ankomst, baseplan } from './regler/baseplan';
+import { DAGLIG, ankomst, baseplan } from './regler/baseplan';
 import { funnIVeien } from './regler/funn';
 import {
     LAND,
@@ -21,7 +21,7 @@ import { nivaVed } from './regler/nivaer';
 import { REIR, lagLeir, reirI, type Reir } from './regler/reir';
 import { nivaAv } from './regler/kryp';
 import { hvorforIkke } from './regler/teig';
-import { naermesteSted, nyVerden, oppdragene } from './regler/verden';
+import { naermesteSted } from './regler/verden';
 import type { Vegg } from './scene/by';
 import { lagBase } from './scene/basetegning';
 
@@ -109,10 +109,7 @@ describe('hver base', () => {
                 s = STED[b.i],
                 navn = (q: (typeof p.soner)[number]) => (q.slag === 'benk' ? q.benk : q.slag);
             expect(p.soner.map(navn).sort()).toEqual(
-                [
-                    ...DAGLIG.filter((q) => q !== 'tavle' || !UTEN_TAVLE.includes(b.i)),
-                    ...(b.verksted ? ['smie', 'ovn'] : []),
-                ].sort()
+                [...DAGLIG, ...(b.verksted ? ['smie', 'ovn'] : [])].sort()
             );
             const naas = naarFram(p.vegger, s);
             for (const q of p.soner) {
@@ -153,7 +150,7 @@ describe('hver base', () => {
                         []
                     );
                 }
-            expect(p.folk.filter((f) => f.rolle).length).toBeGreaterThanOrEqual(6);
+            expect(p.folk.filter((f) => f.rolle).length).toBeGreaterThanOrEqual(DAGLIG.length);
             const a = ankomst(b.i);
             expect(p.vegger.some((v) => Math.hypot(v.x - a.x, v.z - a.z) < 2.5)).toBe(false);
             expect(trygtHer(a.x, a.z)).toBe(true);
@@ -238,38 +235,5 @@ describe('landet rundt', () => {
         const { x, z } = STED[12];
         expect(naermesteBase(x + 300, z, [0, 3, 11]).base.i).toBe(11);
         expect(naermesteBase(x + 300, z, [0]).base.i).toBe(0);
-    });
-});
-
-describe('tavla', () => {
-    const w = nyVerden(5);
-    it('spør etter det som finnes ved basen', () => {
-        for (const b of UTE) {
-            const o = oppdragene(w, b.fra, b.i);
-            for (const t of b.varer)
-                expect(
-                    o.some((q) => q.ting === t),
-                    b.navn
-                ).toBe(true);
-            expect(o.some((q) => q.slag === 'jakt' && q.sted === b.i)).toBe(true);
-            expect(o.some((q) => q.slag === 'reis')).toBe(false);
-            expect(new Set(o.map((q) => q.id)).size).toBe(o.length);
-        }
-    });
-    it('sender deg videre når du er ferdig, men ikke til et sted du kjenner', () => {
-        for (const b of REISEN) {
-            const videre = (kjente: number[]) =>
-                oppdragene(w, b.til, b.i, kjente)
-                    .filter((q) => q.slag === 'reis')
-                    .map((q) => q.sted);
-            expect(videre([]), b.navn).toEqual(b.neste);
-            expect(videre(b.neste)).toEqual([]);
-        }
-    });
-    it('ber aldri en nybegynner om noe fra den andre siden av landet', () => {
-        w.pris.jern = 40;
-        w.pris.stjernemalm = 90;
-        expect(oppdragene(w, 2).map((q) => q.ting)).not.toContain('jern');
-        expect(oppdragene(w, 36).map((q) => q.ting)).toContain('jern');
     });
 });
