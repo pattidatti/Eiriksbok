@@ -12,6 +12,10 @@ import {
     BRUDEBUR,
     BRYLLUPSPLAN,
     FOSS,
+    STRENG,
+    STRENGER,
+    strengX,
+    vedFossen,
     GRYNSEKK,
     GRYTA,
     KAKA,
@@ -692,6 +696,68 @@ class Dansegulv {
     }
 }
 
+/** Strengene av lys i fossen. De tennes når Fossegrimen lærer deg slåtten, og dirrer når noen slår dem an. */
+const STRENGFARGE = ['#ff9ab0', '#ff9a3c', '#fff2a0', '#9ff0c0', '#9ad8ff'];
+class Strenger {
+    private g = new T.PlaneGeometry(0.5, STRENG.topp - STRENG.bunn, 1, 24);
+    private l: { m: T.Mesh; mat: T.ShaderMaterial; slag: number; hint: number }[] = [];
+    private synlig = 0;
+    constructor(til: T.Object3D, y: number) {
+        for (let i = 0; i < STRENGER; i++) {
+            const mat = new T.ShaderMaterial({
+                    transparent: true,
+                    depthWrite: false,
+                    blending: T.AdditiveBlending,
+                    side: T.DoubleSide,
+                    uniforms: {
+                        tid: felles.tid,
+                        slag: { value: 0 },
+                        syn: { value: 0 },
+                        farge: { value: new T.Color(STRENGFARGE[i]) },
+                    },
+                    vertexShader: `uniform float tid, slag; varying vec2 vUv2;
+ void main(){ vUv2 = uv; vec3 p = position;
+  p.x += sin(uv.y * 3.1416) * sin(tid * 70.) * slag * .07;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+                    fragmentShader: `uniform float slag, syn; uniform vec3 farge; varying vec2 vUv2;
+ void main(){ float d = abs(vUv2.x - .5) * 2.;
+  float kjerne = smoothstep(.11 + slag * .1, .02, d), glo = pow(max(0., 1. - d), 2.5) * (.16 + slag * .9);
+  float ende = smoothstep(0., .1, vUv2.y) * smoothstep(1., .86, vUv2.y);
+  gl_FragColor = vec4(mix(farge, vec3(1.), kjerne * (.25 + slag * .6)), (kjerne * (.6 + slag * .4) + glo) * ende * syn); }`,
+                }),
+                m = new T.Mesh(this.g, mat),
+                p = vedFossen(strengX(i), STRENG.z);
+            m.position.set(p.x, y + (STRENG.topp + STRENG.bunn) / 2, p.z);
+            m.rotation.y = FOSS.r;
+            m.renderOrder = 8;
+            m.visible = false;
+            til.add(m);
+            this.l.push({ m, mat, slag: 0, hint: 0 });
+        }
+    }
+    slaa(i: number) {
+        this.l[i].slag = 1;
+    }
+    /** `hint` er strengen som skal lokke litt på deg, eller -1. */
+    steg(dt: number, paa: boolean, hint: number) {
+        this.synlig = klem(this.synlig + dt * (paa ? 0.8 : -1.4), 0, 1);
+        this.l.forEach((q, i) => {
+            q.slag = Math.max(0, q.slag - dt * 2.2);
+            q.hint = klem(q.hint + dt * (i === hint ? 1.6 : -4), 0, 1);
+            q.m.visible = this.synlig > 0;
+            q.mat.uniforms.slag.value = Math.max(
+                q.slag,
+                q.hint * (0.28 + 0.2 * Math.sin(felles.tid.value * 5))
+            );
+            q.mat.uniforms.syn.value = klem(this.synlig * 2 - i * 0.2, 0, 1);
+        });
+    }
+    dispose() {
+        this.g.dispose();
+        for (const q of this.l) q.mat.dispose();
+    }
+}
+
 type Dorbilde = { id: number; g: T.Group; y: number; x: number; z: number; t: number | null };
 export type Halen = {
     x: number;
@@ -733,6 +799,7 @@ export class Bryllupsscene {
             })
     );
     private traff = { t: 1, godt: false };
+    readonly strenger: Strenger;
 
     constructor(h: Hule, hoy: boolean) {
         this.h = h;
@@ -754,6 +821,7 @@ export class Bryllupsscene {
         this.sett('benk', BENKEN, BENKEN.r);
         this.sett('rot', KVAEN, 0);
         this.sett('foss', FOSS, FOSS.r);
+        this.strenger = new Strenger(this.rot, gulvI(h, FOSS.x, FOSS.z));
         this.sett('bue2', BRUDEBUR);
         this.sett('teppe', ASTRID);
         this.sett('speil', SPEILET, SPEILET.r);
@@ -1040,6 +1108,7 @@ export class Bryllupsscene {
         }
     }
     dispose() {
+        this.strenger.dispose();
         this.lys.dispose();
         this.vann.dispose();
         this.mat.dispose();
