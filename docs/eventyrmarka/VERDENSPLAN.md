@@ -240,6 +240,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - Om 120 slåtte i timen stemmer. Hele tidsplanen i del 3 hviler på det tallet.
 - Hvor lang tid oppdragene tar ved siden av kampen.
 - Hvor mange reir Fjellet tåler på en Chromebook.
+- Hva den nye planen for gruver og crafting sier. En annen chat lager `PLAN-crafting.md`, og den lå ikke i repoet da dette ble skrevet. Materialene i del 3 må samkjøres med den før steg 1.
 - Om elevene sprer seg for mye når få er inne. Går det galt, samler vi dem med store hendelser på én base om gangen.
 
 ## Andre planer
