@@ -1,0 +1,142 @@
+{
+ "tittel": "Svalbard: hvorfor er det en russisk by i Norge?",
+ "kilde": "/historie/norge-i-moderne-tid/svalbard",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "byen",
+   "kapittel": "En russisk by i Norge",
+   "replikker": [
+    {
+     "si": "En by har russiske gateskilt og russisk skole. På torget står et stort hode av Lenin, mannen som ledet revolusjonen i Russland. Hvilket land er du i?"
+    },
+    {
+     "si": "Du er i Norge! Byen heter Barentsburg. Den ligger på Svalbard, en gruppe øyer mellom fastlandet i Norge og Nordpolen."
+    },
+    {
+     "si": "Russerne har ikke tatt byen, og de har lov til å bo her. Men hvorfor det, når øyene er norske?"
+    }
+   ]
+  },
+  {
+   "id": "funnet",
+   "kapittel": "Øyene ingen eide",
+   "replikker": [
+    {
+     "si": "I 1596 leter nederlenderen Willem Barentsz etter en sjøvei til Kina. Han finner ikke Kina. Han finner is.",
+     "uttale": "I femten nittiseks leter nederlenderen Willem Barents etter en sjøvei til Kina. Han finner ikke Kina. Han finner is."
+    },
+    {
+     "si": "Og en rekke spisse, hvite fjell. Derfor kaller han landet Spitsbergen. Det betyr de spisse fjellene."
+    },
+    {
+     "si": "Snart kommer hvalfangere fra England, Nederland og Tyskland. Så kommer pelsjegere fra Russland, og til slutt fangstfolk fra Norge."
+    },
+    {
+     "si": "Alle vil tjene penger her. Men ingen bestemmer. Øyene er ingenmannsland: et område som ingen stat eier."
+    },
+    {
+     "si": "Det går lenge greit. De fleste jakter litt og reiser hjem igjen. Hva skal du med politi når naboen din er en hvalross?"
+    }
+   ]
+  },
+  {
+   "id": "kullet",
+   "kapittel": "Skilt i snøen",
+   "replikker": [
+    {
+     "si": "Helt til noen begynner å grave. Inne i fjellene ligger det kull, og det trenger fabrikker og dampskip i hele Europa."
+    },
+    {
+     "si": "I 1905 starter amerikaneren John Longyear en gruveby. Den får navn etter ham selv: Longyearbyen.",
+     "uttale": "I nitten null fem starter amerikaneren John Longyear en gruveby. Den får navn etter ham selv: Longyearbyen."
+    },
+    {
+     "si": "Nå vil alle ha en bit. Selskaper fra Norge, Russland, Sverige og Storbritannia setter også opp skilt i snøen. Dette er vårt!"
+    },
+    {
+     "si": "Men flere krever det samme stedet. Hvem kom først? Det finnes ingen dommer å spørre, og ikke noe politi å ringe til."
+    }
+   ]
+  },
+  {
+   "id": "paris",
+   "kapittel": "Møtet i Paris",
+   "replikker": [
+    {
+     "si": "Norge inviterer til tre møter for å rydde opp. Ingen av dem hjelper. Så kommer første verdenskrig."
+    },
+    {
+     "si": "Etter krigen møtes vinnerne i Paris for å lage fred. Da legger Norge fram et forslag: Kan vi få Svalbard?"
+    },
+    {
+     "si": "Hvorfor skulle de store landene si ja til det? Kanskje fordi Norge er så lite. Ingen er redd for Norge."
+    },
+    {
+     "si": "Niende februar 1920 skriver ni land under på en avtale. Øyene skal bli norske. Men Norge må love tre ting.",
+     "uttale": "Niende februar nitten tjue skriver ni land under på en avtale. Øyene skal bli norske. Men Norge må love tre ting."
+    }
+   ]
+  },
+  {
+   "id": "loftene",
+   "kapittel": "Tre løfter",
+   "replikker": [
+    {
+     "si": "Løfte én: Folk fra alle land som er med i avtalen, skal ha lik rett til å jobbe og tjene penger her."
+    },
+    {
+     "si": "Løfte to: Skatten fra Svalbard skal brukes på Svalbard. Norge får ikke ta den med hjem."
+    },
+    {
+     "si": "Løfte tre: Ingen får bygge festninger her, eller bruke øyene til krig."
+    },
+    {
+     "si": "Hva med Russland? Landet er ikke invitert til Paris. Der har det vært revolusjon, og vinnerne godtar ikke de nye lederne."
+    },
+    {
+     "si": "Men Norge håper at Russland blir med senere. Derfor får russerne de samme rettighetene med en gang."
+    },
+    {
+     "si": "I 1925 heiser Norge flagget. Sju år senere kjøper Sovjetunionen, landet Russland da var en del av, hele Barentsburg.",
+     "uttale": "I nitten tjuefem heiser Norge flagget. Sju år senere kjøper Sovjetunionen, landet Russland da var en del av, hele Barentsburg."
+    }
+   ]
+  },
+  {
+   "id": "prover",
+   "kapittel": "Holder løftene?",
+   "replikker": [
+    {
+     "si": "Så kommer andre verdenskrig, og ett løfte blir brutt. I 1943 skyter tyske krigsskip byene i brann. Gruvefolkene er heldigvis reist for lengst.",
+     "uttale": "Så kommer andre verdenskrig, og ett løfte blir brutt. I nitten førtitre skyter tyske krigsskip byene i brann. Gruvefolkene er heldigvis reist for lengst."
+    },
+    {
+     "si": "Etter krigen vil Sovjetunionen styre øyene sammen med Norge. Stortinget sier nei. Men russerne får bygge opp byen sin igjen."
+    }
+   ]
+  },
+  {
+   "id": "idag",
+   "kapittel": "Svalbard i dag",
+   "replikker": [
+    {
+     "si": "I dag lever Svalbard av forskning og turister. Den siste norske kullgruva stengte i 2025.",
+     "uttale": "I dag lever Svalbard av forskning og turister. Den siste norske kullgruva stengte i tjue tjuefem."
+    },
+    {
+     "si": "Og inne i et frossent fjell ligger frø fra hele verden. Det er reservekopien av maten vår."
+    },
+    {
+     "si": "Men avtalen lager fortsatt krangel. Gjelder den også havet langt utenfor øyene, der fisken er? Det er landene uenige om."
+    },
+    {
+     "si": "Så Lenin står ikke der fordi Norge har mistet byen. Han står der fordi Norge holder det landet lovte."
+    },
+    {
+     "si": "Øyene ingen eide, ble norske. Men bare fordi Norge gikk med på å dele."
+    }
+   ]
+  }
+ ]
+}
