@@ -5,7 +5,7 @@ import { funnIVeien } from './funn';
 import { gardVed } from './gardene';
 import { gruveVed } from './gruver';
 import { AAPNINGER } from './huler';
-import { BYRADIUS, DALGROTTA, STED, VEI, elvVed, hoyde, linjene } from './kart';
+import { BYRADIUS, DALGROTTA, RAVNEBORG, STED, VEI, elvVed, hoyde, linjene } from './kart';
 import { klem } from './tall';
 import type { Benk, Tingen } from './ting';
 import { sperret, type Verden } from './verden';
@@ -120,7 +120,7 @@ export const nyTeig = (x: number, z: number, navn: string): Teig => ({
 /** Tomtene til dem som bodde her før elevene kom. Husene ligger i naboer.ts. */
 export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
     stua: [-72, 196],
-    borgen: [138, 130],
+    borgen: [RAVNEBORG.x, RAVNEBORG.z],
 };
 export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';

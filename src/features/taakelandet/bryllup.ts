@@ -225,12 +225,13 @@ export class Bryllup {
         if (this.viser) this.s.kamera.fram = null;
         this.viser = false;
     }
-    private vis(fra: P & { y: number }, mot: P & { y: number }) {
+    private vis(fra: P & { y: number }, mot: P & { y: number }, side?: number) {
         if (ROLIG.matches) return;
         this.viser = true;
         this.s.kamera.fram = {
             fra: new T.Vector3(fra.x, fra.y, fra.z),
             mot: new T.Vector3(mot.x, mot.y, mot.z),
+            side,
         };
     }
     private har(t: Tingen, n = 1) {
@@ -1277,7 +1278,8 @@ export class Bryllup {
             });
             this.vis(
                 { x: VIELSEN.x + Math.sin(v) * 12, y: gulv + 4.2, z: VIELSEN.z + Math.cos(v) * 12 },
-                { x: VIELSEN.x, y: gulv + 2.2, z: VIELSEN.z }
+                { x: VIELSEN.x, y: gulv + 2.2, z: VIELSEN.z },
+                0.68
             );
         });
         this.om(1.1, () => this.rop(ROPER.slutt[0], this.brudgom!.k, 5, 1.4));

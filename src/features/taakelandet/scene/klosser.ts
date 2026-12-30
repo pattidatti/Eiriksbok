@@ -8,9 +8,11 @@ import {
     KLOSS,
     RUTE,
     erGulv,
+    grunnmurer,
+    murtTrapp,
+    paaStolper,
     pakkOpp,
     plass,
-    rutene,
     takene,
     x0,
     yFor,
@@ -130,7 +132,7 @@ const trinn = (b: Bygg, stein: boolean) => {
             b.boks(0.14, 0.34, 4.3, TRE, s * 1.38, 1.36, -0.02, -Math.PI / 4, 0, 0);
     return b;
 };
-type Del = Klosslag | 'stolpe' | 'hjorne' | 'grunnmur';
+type Del = Klosslag | 'stolpe' | 'hjorne' | 'grunnmur' | 'trappefot';
 const MODELL: Record<Del, () => Bygg> = {
     gulv: () => {
         const b = ny();
@@ -298,6 +300,20 @@ const MODELL: Record<Del, () => Bygg> = {
         for (const [w, h, f, x, y] of grunnsteiner()) b.boks(w, h, 0.1, f, x, y, 0.2);
         return b;
     },
+    // Muren under en steintrapp: stein i forband, høyere for hvert trinn.
+    trappefot: () => {
+        const b = ny();
+        for (let i = 1; i < 8; i++) {
+            const topp = i * 0.375 - 0.03,
+                z = -1.5 + (i + 0.5) * 0.375;
+            for (let y = 0, n = i; y < topp - 0.02; n++) {
+                const h = Math.min(topp - y, n % 2 ? 0.5 : 0.38);
+                b.boks(2.84 + (n % 3) * 0.02, h - 0.02, 0.375, sten(), 0, y + h / 2, z);
+                y += h;
+            }
+        }
+        return b;
+    },
 };
 const mur = (b: Bygg) =>
     b.boks(3, 3, 0.48, STEIN, 0, 1.5, 0).boks(3, 0.16, 0.56, STEIN3, 0, 2.92, 0);
@@ -350,6 +366,12 @@ const ENKEL: Record<Del, () => Bygg> = {
     stolpe: MODELL.stolpe,
     hjorne: () => ny().boks(0.7, 3, 0.7, STEIN3, 0, 1.5, 0),
     grunnmur: () => ny().boks(3.04, 1, 0.44, STEIN2, 0, -0.5, 0),
+    trappefot: () => {
+        const b = ny();
+        for (let i = 0; i < 3; i++)
+            b.boks(2.84, 0.6 + i * 0.75, 0.75, STEIN2, 0, 0.3 + i * 0.375, -0.375 + i * 0.75);
+        return b;
+    },
 };
 /** En flis eller planke som bare er malt på: én flate, rett utenpå det som er under. */
 const malt = (b: Bygg, w: number, h: number, f: string, ...r: Plass) =>
@@ -785,10 +807,9 @@ export class Klossbygg {
             hjorner = new Map<string, number>(),
             gulv = new Set(l.filter((k) => erGulv(k.t)).map((k) => `${k.i},${k.j},${k.h}`)),
             lavest = new Map<string, number>(),
-            // Borgen på høyden står i en skråning, og murene går helt ned.
-            dypt = 'fast' in t ? 11 : 2.6,
             X = x0(t),
             Z = z0(t);
+        for (const g of grunnmurer(t, l)) sett('grunnmur', g.x, g.y, g.z, g.r, [1, g.ned, 1]);
         for (const k of l) {
             const n = `${k.i},${k.j}`;
             if (erGulv(k.t)) lavest.set(n, Math.min(lavest.get(n) ?? 999, k.h));
@@ -800,31 +821,7 @@ export class Klossbygg {
                 s = a === undefined ? 1 : sprett(a);
             if (k.t !== 'tak')
                 sett(k.t, p.x, p.y, p.z, p.r, [0.6 + 0.4 * s, s, 0.6 + 0.4 * s], farge);
-            // En vegg rett på bakken får grunnmur, så den ikke svever i en bakke.
-            if (v.sort === 'kant') {
-                const langs = k.r % 2 ? [0, 1.5] : [1.5, 0],
-                    lav = Math.min(
-                        bakke(p.x + langs[0], p.z + langs[1]),
-                        bakke(p.x - langs[0], p.z - langs[1])
-                    ),
-                    [a1, b1] = rutene(k.i, k.j, k.r);
-                if (
-                    p.y - lav > 0.04 &&
-                    p.y - lav < dypt &&
-                    !gulv.has(`${a1},${k.h}`) &&
-                    !gulv.has(`${b1},${k.h}`) &&
-                    !l.some(
-                        (q) =>
-                            q !== k &&
-                            KLOSS[q.t].sort === 'kant' &&
-                            q.i === k.i &&
-                            q.j === k.j &&
-                            q.r % 2 === k.r % 2 &&
-                            q.h < k.h
-                    )
-                )
-                    sett('grunnmur', p.x, p.y, p.z, p.r, [1, p.y - lav + 0.4, 1]);
-            }
+            if (murtTrapp(t, k)) sett('trappefot', p.x, p.y, p.z, p.r);
             if (v.sort === 'kant' && v.hoy >= ETASJE) {
                 const ender =
                     k.r % 2
@@ -847,28 +844,7 @@ export class Klossbygg {
                 }
             }
             if (erGulv(k.t) && lavest.get(`${k.i},${k.j}`) === k.h) {
-                const mitt = bakke(p.x, p.z);
-                if (p.y - mitt < dypt)
-                    for (const [di, dj, r] of [
-                        [0, -1, Math.PI],
-                        [0, 1, 0],
-                        [-1, 0, -Math.PI / 2],
-                        [1, 0, Math.PI / 2],
-                    ]) {
-                        if (gulv.has(`${k.i + di},${k.j + dj},${k.h}`)) continue;
-                        const x = p.x + di * 1.5,
-                            z = p.z + dj * 1.5,
-                            dyp =
-                                p.y -
-                                Math.min(
-                                    bakke(x + dj * 1.5, z + di * 1.5),
-                                    bakke(x - dj * 1.5, z - di * 1.5),
-                                    bakke(x, z)
-                                ) +
-                                0.5;
-                        sett('grunnmur', x, p.y - 0.02, z, r, [1, Math.max(0.6, dyp), 1]);
-                    }
-                else
+                if (paaStolper(t, k))
                     // Høyt oppe står gulvet på stolper.
                     for (const [u, w] of [
                         [0, 0],

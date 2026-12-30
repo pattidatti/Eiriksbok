@@ -38,6 +38,8 @@ export type Vegg = {
     trinn?: boolean;
     /** Låver, møller og lykter ute i landet. Du må hoppe mot veggen for å få tak. */
     hopp?: boolean;
+    /** Det ligger et gulv oppå. Kommer du opp en trapp, går du rett over kanten. */
+    over?: boolean;
 };
 export type Former = { flater?: Flate[]; vegger?: Vegg[] };
 
@@ -302,7 +304,7 @@ export const hoydeI = (f: Flate, x: number, z: number, r: number): number | null
     return f.y + f.stig * Math.min(1, Math.max(0, (b + f.hb) / (2 * f.hb)));
 };
 export const skyvFra = (v: Vegg, p: { x: number; z: number }, r: number, y: number, h: number) => {
-    if (v.y1 !== undefined && y > v.y1 - 0.12) return false;
+    if (v.y1 !== undefined && y > v.y1 - (v.over ? TRINN - 0.02 : 0.12)) return false;
     if (v.y0 !== undefined && y + h < v.y0) return false;
     const dx = p.x - v.x,
         dz = p.z - v.z;

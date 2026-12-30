@@ -18,7 +18,8 @@ const Trykknapp = ({
 }: {
     navn: string;
     className: string;
-    ned: () => void;
+    /** Får vite når fingeren traff, for det kan være en stund siden. */
+    ned: (trykket: number) => void;
     opp?: () => void;
     /** Teksten som lyser når dette er knappen eleven trenger nå. */
     puls?: string;
@@ -37,7 +38,7 @@ const Trykknapp = ({
             className={`taake-trykk ${className} ${puls ? 'puls' : ''}`}
             onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
-                ned();
+                ned(e.timeStamp);
             }}
             onPointerUp={opp}
             onPointerCancel={opp}
@@ -191,7 +192,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                 <Trykknapp
                     navn="Hopp"
                     className={t.bygger ? 'd' : 'b'}
-                    ned={() => s.holdHopp(true)}
+                    ned={(trykket) => s.holdHopp(true, trykket)}
                     opp={() => s.holdHopp(false)}
                     puls={vink('hopp')}
                 >

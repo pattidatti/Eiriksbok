@@ -228,6 +228,8 @@ export class Perpost {
             return s.tall.vis('Uten hale kaster de meg ut.', j.x, j.y + 2.5, j.z, 'tale', 1, 2.6);
         }
         lyd('puff', 0.8);
+        // Går du inn før berget er ferdig vist fram, er visningen over.
+        this.viser = -1;
         s.gaaInn(1, HULDREBERGET);
     }
     /** Du tar Astrid i hånda, og så er dere ute. Der er det morgen. */
@@ -363,6 +365,7 @@ export class Perpost {
             s.kamera.fram = {
                 fra: new T.Vector3(p.x, bakke(p.x, p.z) + 3.4, p.z),
                 mot: new T.Vector3(BERGET.x, y + 5.5, BERGET.z),
+                side: 0.55,
             };
             s.trygg = Math.max(s.trygg, 5.5);
         }

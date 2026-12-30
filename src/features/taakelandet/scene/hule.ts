@@ -359,7 +359,6 @@ export class Hulescene {
             vev: del.vev,
             bjelker: del.bjelker,
             trone: del.trone,
-            pil: del.pil,
             port: del.port,
             k0: () => del.krystall(SONE[0].krystall, 6, 80),
             k1: () => del.krystall(SONE[1].krystall, 7, 81),
@@ -384,7 +383,7 @@ export class Hulescene {
             o.setColorAt(0, HVIT);
             o.count = 0;
             o.frustumCulled = false;
-            o.castShadow = hoy ? !/vev|hyllesopp|istapp|blokk|pil/.test(k) : /soyle|stige/.test(k);
+            o.castShadow = hoy ? !/vev|hyllesopp|istapp|blokk/.test(k) : /soyle|stige/.test(k);
             o.receiveShadow = true;
             this.rot.add(o);
             this.del[k] = o;
@@ -486,16 +485,6 @@ export class Hulescene {
                     1.04,
                     1.15,
                 ]);
-            }
-        // Noen har vært her før deg og risset piler i gulvet. De peker videre innover.
-        for (const d of h.dorer)
-            for (const [k, s] of [
-                [1.5, 0.8],
-                [2.9, 1],
-            ]) {
-                const x = d.x - Math.sin(d.r) * k,
-                    z = d.z - Math.cos(d.r) * k;
-                this.sett('pil', x, gulvI(h, x, z) + 0.035, z, d.r, s);
             }
         // Tronen står innerst hos Haugkallen, midt imot der du kommer inn.
         const q = h.rom.find((r) => r.slag === 'sjef');

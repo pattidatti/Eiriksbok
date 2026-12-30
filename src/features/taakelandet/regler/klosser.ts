@@ -564,11 +564,97 @@ export const takene = (l: Kloss[]): Takflate[] => {
     return ut;
 };
 
+/* ---------- grunnmuren ---------- */
+/** Så høyt over bakken kan noe stå og likevel få grunnmur helt ned. Over dette er det luft under. */
+const GRUNN = 2.6;
+/** Et stykke mur fra `y` og `ned` meter nedover. `kant` er den under en vegg, uten et gulv på noen side. */
+export type Grunnmur = { x: number; y: number; z: number; r: number; ned: number; kant: boolean };
+/**
+ * Muren som fyller lufta mellom huset og bakken. Både tegningen og det du støter borti, kommer herfra,
+ * så du aldri kan gå gjennom en mur du ser.
+ */
+export const grunnmurer = (t: Tomt, l: Kloss[]): Grunnmur[] => {
+    const ut: Grunnmur[] = [],
+        gulv = new Set<string>(),
+        lavest = new Map<string, number>(),
+        /** Den nederste veggen på hver kant. */
+        nederst = new Map<string, number>(),
+        kant = (k: Kloss) => `${k.i},${k.j},${k.r % 2}`;
+    for (const k of l) {
+        const n = `${k.i},${k.j}`;
+        if (erGulv(k.t)) {
+            gulv.add(`${n},${k.h}`);
+            lavest.set(n, Math.min(lavest.get(n) ?? 999, k.h));
+        } else if (KLOSS[k.t].sort === 'kant')
+            nederst.set(kant(k), Math.min(nederst.get(kant(k)) ?? 999, k.h));
+    }
+    for (const k of l) {
+        const p = plass(t, k);
+        // En vegg rett på bakken får grunnmur, så den ikke svever i en bakke.
+        if (KLOSS[k.t].sort === 'kant') {
+            const langs = k.r % 2 ? [0, RUTE / 2] : [RUTE / 2, 0],
+                lav = Math.min(
+                    bakke(p.x + langs[0], p.z + langs[1]),
+                    bakke(p.x - langs[0], p.z - langs[1])
+                );
+            if (
+                p.y - lav > 0.04 &&
+                p.y - lav < GRUNN &&
+                nederst.get(kant(k)) === k.h &&
+                !rutene(k.i, k.j, k.r).some(([a, b]) => gulv.has(`${a},${b},${k.h}`))
+            )
+                ut.push({ x: p.x, y: p.y, z: p.z, r: p.r, ned: p.y - lav + 0.4, kant: true });
+        }
+        if (!erGulv(k.t) || lavest.get(`${k.i},${k.j}`) !== k.h) continue;
+        if (p.y - bakke(p.x, p.z) >= GRUNN) continue;
+        for (const [di, dj, r] of [
+            [0, -1, Math.PI],
+            [0, 1, 0],
+            [-1, 0, -Math.PI / 2],
+            [1, 0, Math.PI / 2],
+        ]) {
+            if (gulv.has(`${k.i + di},${k.j + dj},${k.h}`)) continue;
+            const x = p.x + di * 1.5,
+                z = p.z + dj * 1.5,
+                ned =
+                    p.y -
+                    Math.min(
+                        bakke(x + dj * 1.5, z + di * 1.5),
+                        bakke(x - dj * 1.5, z - di * 1.5),
+                        bakke(x, z)
+                    ) +
+                    0.5;
+            ut.push({ x, y: p.y - 0.02, z, r, ned: Math.max(0.6, ned), kant: false });
+        }
+    }
+    return ut;
+};
+/** Står gulvet så høyt at det trenger stolper og ikke mur? */
+export const paaStolper = (t: Tomt, k: Kloss) => {
+    const p = plass(t, k);
+    return p.y - bakke(p.x, p.z) >= GRUNN;
+};
+/** Steintrappene til dem som bor fast, er murt helt ned. Elevene kan ha noe stående under sine. */
+export const murtTrapp = (t: Tomt, k: Kloss) => 'fast' in t && k.t === 'steintrapp';
+
 /* ---------- det du kan stå på og støte borti ---------- */
 const TYKK = 0.14;
 export const formene = (t: Tomt, l: Kloss[]): Former => {
     const flater: Flate[] = [],
-        vegger: Vegg[] = [];
+        vegger: Vegg[] = [],
+        gulv = new Set(l.filter((k) => erGulv(k.t)).map((k) => `${k.i},${k.j},${k.h}`));
+    // Under gulvene er hele ruta tett. Under en vegg er det bare muren selv.
+    for (const g of grunnmurer(t, l))
+        if (g.kant)
+            vegger.push({
+                x: g.x,
+                z: g.z,
+                r: g.r,
+                hl: RUTE / 2,
+                hb: 0.24,
+                y0: g.y - g.ned - 1,
+                y1: g.y,
+            });
     for (const k of l) {
         const v = KLOSS[k.t],
             p = plass(t, k);
@@ -578,7 +664,7 @@ export const formene = (t: Tomt, l: Kloss[]): Former => {
                 // Grunnmuren går ned i bakken, så ingen kryper inn under.
                 const b = bakke(p.x, p.z);
                 if (
-                    p.y - b < 2.6 &&
+                    p.y - b < GRUNN &&
                     !l.some((q) => q.i === k.i && q.j === k.j && erGulv(q.t) && q.h < k.h)
                 )
                     vegger.push({
@@ -589,8 +675,9 @@ export const formene = (t: Tomt, l: Kloss[]): Former => {
                         hb: RUTE / 2 - 0.05,
                         y0: b - 3,
                         y1: p.y,
+                        over: true,
                     });
-            } else if (erTrapp(k.t))
+            } else if (erTrapp(k.t)) {
                 flater.push({
                     x: p.x,
                     z: p.z,
@@ -600,11 +687,30 @@ export const formene = (t: Tomt, l: Kloss[]): Former => {
                     y: p.y,
                     stig: RUTE,
                 });
-            else if (k.t === 'spir')
+                // Fra siden er trappa i veien. Nederst går du på fra alle kanter, og under en høy ende går du fritt.
+                const del = RUTE / 4;
+                for (let n = 1; n < 4; n++) {
+                    const u = (n + 0.5) * del - RUTE / 2,
+                        topp = p.y + n * del - 0.35;
+                    vegger.push({
+                        x: p.x + Math.sin(p.r) * u,
+                        z: p.z + Math.cos(p.r) * u,
+                        r: p.r,
+                        hl: RUTE / 2 - 0.1,
+                        hb: del / 2,
+                        y0: murtTrapp(t, k) ? p.y : topp - 0.4,
+                        y1: topp,
+                    });
+                }
+            } else if (k.t === 'spir')
                 vegger.push({ x: p.x, z: p.z, r: 0, hl: 1.1, hb: 1.1, y0: p.y, y1: p.y + 3 });
             continue;
         }
         const y1 = p.y + v.hoy * STEG,
+            // Ligger det et gulv oppå veggen, går du rett over kanten når du kommer opp en trapp.
+            over =
+                v.hoy >= ETASJE &&
+                rutene(k.i, k.j, k.r).some(([a, b]) => gulv.has(`${a},${b},${k.h + v.hoy}`)),
             del = (u: number, hl: number, a: number, b: number) =>
                 vegger.push({
                     x: p.x + Math.cos(p.r) * u,
@@ -614,6 +720,7 @@ export const formene = (t: Tomt, l: Kloss[]): Former => {
                     hb: v.stein ? 0.24 : TYKK,
                     y0: a,
                     y1: b,
+                    over,
                 });
         if (k.t === 'dor' || k.t === 'steindor') {
             del(-1.12, 0.38, p.y - 1, y1);

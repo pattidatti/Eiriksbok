@@ -38,6 +38,7 @@ const MERKER: Merke[] = [
     },
     { n: 'sekk', navn: 'Sekken', hvor: (s) => s.sekkpunkt, fast: true },
 ];
+const MAALET = MERKER.findIndex((m) => m.n === 'naal');
 /** Tegnes rett på siden, uten React, for det endrer seg hele tida. */
 export const Kompass = ({ s }: { s: Spill }) => {
     const boks = useRef<HTMLDivElement>(null),
@@ -48,6 +49,8 @@ export const Kompass = ({ s }: { s: Spill }) => {
         let r = 0,
             sist = 1e9,
             slaatt = -1,
+            // Der du og målet var sist merkene ble flyttet.
+            sto = [0, 0, 0, 0],
             dreid = { x: 0, naar: s.naa },
             bredde = boks.current!.clientWidth;
         const o = new ResizeObserver(() => (bredde = boks.current?.clientWidth ?? bredde));
@@ -62,10 +65,15 @@ export const Kompass = ({ s }: { s: Spill }) => {
                 slaatt = s.naa;
                 MERKER.forEach((m, i) => (punkt[i] = m.hvor(s)));
             }
+            // Målet kan være en som går. Da følger merket med i hvert bilde.
+            punkt[MAALET] = MERKER[MAALET].hvor(s);
+            const her = [s.jeg.x, s.jeg.z, punkt[MAALET]?.x ?? 0, punkt[MAALET]?.z ?? 0],
+                gikk = her.some((n, i) => Math.abs(n - sto[i]) > 0.02);
             if (Math.abs(x - sist) > 0.05 && stav.current) {
                 sist = x;
                 stav.current.style.transform = `translate3d(${(x * GRAD).toFixed(1)}px,0,0)`;
-            } else if (!nytt) return;
+            } else if (!nytt && !gikk) return;
+            sto = her;
             // Ser du samme vei en stund, trekker kompasset seg tilbake.
             if (Math.abs(x - dreid.x) > 1.5) dreid = { x, naar: s.naa };
             boks.current!.classList.toggle('rolig', s.naa - dreid.naar > 4 && !punkt[3]);
@@ -77,7 +85,7 @@ export const Kompass = ({ s }: { s: Spill }) => {
                     dz = p ? p.z - s.jeg.z : 0,
                     d = Math.hypot(dx, dz);
                 // Et sted du har valgt i byen, vises til du nesten er framme.
-                if (!p || d < (i === 2 && s.samfunn.merke?.navn ? 5 : 14)) return null;
+                if (!p || d < (i === MAALET && s.samfunn.merke?.navn ? 5 : 14)) return null;
                 const a =
                     ((((((Math.PI - Math.atan2(dx, dz) - v) * 180) / Math.PI) % 360) + 540) % 360) -
                     180;
