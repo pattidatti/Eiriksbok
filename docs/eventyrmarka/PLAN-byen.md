@@ -12,7 +12,7 @@ _1 Storlykta. 2 Torget med markedet. 3 De tre klokkene. 4 De fire flammene. 5 Ar
 
 |                      | Utvide der den er                                                                                        | Ny by ved elvesvingen                        |
 | -------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Plass                | Over tjue ting ligger tett rundt muren, blant dem Haugen, Snorkehaugen, Krimskramshula og Huldreberget   | Fire små funn og fem monsterreir             |
+| Plass                | Over tjue ting ligger tett rundt muren, blant dem Haugen, Snorkehaugen, Krimskramshula og Huldreberget   | Tre små funn, et tjern og fem monsterreir    |
 | Oppdrag              | Fire ferdige oppdrag måtte flyttes og prøves på nytt                                                     | Ingen røres                                  |
 | Tomtene til elevene  | Elevene kan bygge fra 70 meter utenfor muren. De som bor der, havner midt i byen                         | Kan ligge noen der også, men trolig færre    |
 | Den første timen     | Må lages om                                                                                              | Er som før                                   |
@@ -41,7 +41,7 @@ Dagens by heter bare «Byen». Den trenger også et navn når det blir to. Forsl
 | **Lyktehøyden** | Hvitt  | Høyt oppe, med utsikt over alt        | Storlykta, bibliotek, kartrom, vaktene                              |
 | **Krokene**     | Lilla  | Trange smug, trapper og skjeve hus    | Nattmarked, spåkone, pantelåner, dører som ikke står på kartet      |
 
-- Torget blir over dobbelt så bredt som dagens åpne plass. Hovedgata er sju meter bred.
+- Torget blir rundt 60 meter bredt, mot under 40 mellom lyktene i dag. På hovedgata er det rundt 14 meter mellom husene.
 - Trangt er det bare i Krokene, og der er det med vilje.
 - Høyden bygges opp til rundt ti meter over torget. Da får byen trapper, terrasser og tak å klatre på.
 
