@@ -30,11 +30,20 @@ const DELER: [navn: string, treff: RegExp][] = [
     ['uten hus, ting og dyr', /vegg|fast|mobel|dyr/],
     ['uten vann', /vann|foss/],
 ];
-const BILDER = 12;
+/** Så mange bilder tar vi tida på hver gang, etter to som ikke teller. */
+const BILDER = 6,
+    /** Så mange ganger bytter vi fram og tilbake mellom vanlig bilde og bildet vi prøver. */
+    RUNDER = 5;
+const midten = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
 
 /**
  * `tegn` tegner ett bilde. `skaler` ganger skarpheten og svarer med hvor mange piksler bildet da har.
  * `si` får teksten etter hvert som den blir til.
+ *
+ * En telefon blir varm og sakker ned mens vi måler. Derfor sammenligner vi aldri to tall som er tatt
+ * langt fra hverandre i tid. Hver ting vi prøver, måles flere ganger med et vanlig bilde rett før og rett
+ * etter, og svaret er forskjellen mellom dem. Tallet i parentes er hvor mye rundene spriker: er det like
+ * stort som forskjellen, sier raden ingenting.
  */
 export const maalFart = async (
     tegner: T.WebGLRenderer,
@@ -46,7 +55,7 @@ export const maalFart = async (
         gl = tegner.getContext(),
         punkt = new Uint8Array(4),
         ekte = g.renderBufferDirect,
-        linjer = ['Måling: millisekunder per bilde når skjermkortet må bli helt ferdig'],
+        linjer = ['Måling: hva hver del koster, i millisekunder per bilde'],
         pust = () => new Promise((r) => setTimeout(r, 30));
     let skjul: RegExp | null = null,
         // Disse tegnes uten å spørre skyggekartet.
@@ -58,10 +67,11 @@ export const maalFart = async (
         ekte.call(this, c, s, geo, m, o, gruppe);
         o.receiveShadow = far;
     };
+    /** Tida for ett bilde, og hvor mye av den som er prosessoren. */
     const maal = () => {
         let alt = 0,
             js = 0;
-        for (let i = -3; i < BILDER; i++) {
+        for (let i = -2; i < BILDER; i++) {
             const fra = performance.now();
             tegn();
             const midt = performance.now();
@@ -73,48 +83,53 @@ export const maalFart = async (
         }
         return [alt / BILDER, js / BILDER];
     };
-    const rad = (navn: string, ms: number, mer = '') =>
-        linjer.push(`${navn.padEnd(24)}${ms.toFixed(1).padStart(6)}${mer}`);
+    const av = () => {
+        skjul = utenSkygge = null;
+        bakkeprove.value = 0;
+        skaler(1);
+    };
+    /** Hvor mye bildet sparer med `paa`, målt mot vanlige bilder rett før og rett etter. */
+    const prov = async (navn: string, paa: () => void) => {
+        const spart: number[] = [];
+        let for_ = maal()[0];
+        for (let r = 0; r < RUNDER; r++) {
+            paa();
+            const med = maal()[0];
+            av();
+            const etter = maal()[0];
+            spart.push((for_ + etter) / 2 - med);
+            for_ = etter;
+            await pust();
+        }
+        const m = midten(spart),
+            sprik = (Math.max(...spart) - Math.min(...spart)) / 2;
+        linjer.push(
+            `${navn.padEnd(25)}${(m > 0 ? 'sparer ' : 'koster ') + Math.abs(m).toFixed(1).padStart(4)}  (±${sprik.toFixed(1)})`
+        );
+        si(linjer.join('\n') + '\nMåler …');
+    };
     try {
         si('Måler …');
         await pust();
-        const piksler = skaler(1),
-            [alt, js] = maal();
-        rad(
-            'alt',
-            alt,
-            `  (prosessoren ${js.toFixed(1)}, ${(piksler / 1e6).toFixed(2)} mill. piksler)`
+        const piksler = skaler(1);
+        // Først noen bilder som ikke teller, så telefonen har kommet opp i fart.
+        maal();
+        maal();
+        const [alt, js] = maal();
+        linjer.push(
+            `ett bilde: ${alt.toFixed(1)}, prosessoren ${js.toFixed(1)} av dem, ${(piksler / 1e6).toFixed(2)} mill. piksler`
         );
-        si(linjer.join('\n'));
-        await pust();
-        const faerre = skaler(Math.SQRT1_2),
-            [halv] = maal();
-        skaler(1);
-        rad('halvparten av pikslene', halv, `  (${(faerre / 1e6).toFixed(2)} mill.)`);
-        for (const [navn, treff] of DELER) {
-            si(linjer.join('\n'));
-            await pust();
-            skjul = treff;
-            rad(navn, maal()[0]);
-        }
-        skjul = null;
+        await prov('halvparten av pikslene', () => void skaler(Math.SQRT1_2));
+        for (const [navn, treff] of DELER) await prov(navn, () => (skjul = treff));
         // Så bakken for seg: hva koster skyggene på den, og hva koster stråene og jorda i fargen?
-        const proving: [navn: string, paa: () => void][] = [
-            ['bakken uten skygger', () => (utenSkygge = /bakke/)],
-            ['ingenting får skygger', () => (utenSkygge = /./)],
-            ['bakken uten strå og jord', () => ((utenSkygge = null), (bakkeprove.value = 1))],
-        ];
-        for (const [navn, paa] of proving) {
-            si(linjer.join('\n'));
-            await pust();
-            paa();
-            rad(navn, maal()[0]);
-        }
+        await prov('bakken uten skygger', () => (utenSkygge = /bakke/));
+        await prov('ingenting får skygger', () => (utenSkygge = /./));
+        await prov('bakken uten strå og jord', () => (bakkeprove.value = 1));
+        const [slutt] = maal();
+        linjer.push(`ett bilde til slutt: ${slutt.toFixed(1)}`);
     } finally {
-        skjul = utenSkygge = null;
-        bakkeprove.value = 0;
+        av();
         g.renderBufferDirect = ekte;
-        skaler(1);
     }
     si(linjer.join('\n'));
 };
