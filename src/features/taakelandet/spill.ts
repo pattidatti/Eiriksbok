@@ -898,7 +898,8 @@ export class Spill {
                     return innerWidth * innerHeight * this.skala ** 2;
                 },
                 si,
-                this.grafikk.prover()
+                this.grafikk.prover(),
+                { steg: () => this.steg(1 / 60), grafikk: this.grafikk }
             );
         } finally {
             this.skala = skala;
