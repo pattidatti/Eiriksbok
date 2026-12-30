@@ -33,7 +33,6 @@ import { drei, nyFigur, type Figur } from '../scene/figur';
 import { ROLIG } from '../scene/kamera';
 import { navngi, navnPaa, type Lappmerke } from '../scene/navnelapper';
 import type { Bruk, Spill } from '../spill';
-import { villyd } from '../villyd';
 
 const L = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z),
     ut = (d: number, side = 0): P => ({
@@ -129,7 +128,6 @@ export class Perpost {
         const f = n[0] === 'astrid' ? this.astrid : this.per;
         navnPaa(f)!.sier = n[1];
         this.boble = { f, igjen: 1.8 + n[1].length * 0.055, gest: n[2] ?? 'prate' };
-        villyd(s, 'mumling', f.x, f.z, 0.5, 26);
     }
     private nr = 0;
     private neste(l: string[], hvem = 'per'): Replikk {
