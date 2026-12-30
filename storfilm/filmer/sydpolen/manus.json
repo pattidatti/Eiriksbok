@@ -1,0 +1,44 @@
+{
+ "tittel": "Kappløpet mot Sydpolen: hvorfor vant Amundsen?",
+ "kilde": "/historie/norge-i-moderne-tid/kapplopet-mot-sydpolen",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, calm and respectful when people die, short pauses only",
+ "scener": [
+  {"id": "teltet", "kapittel": "Teltet i snøen", "replikker": [
+   {"si": "Januar 1912. Briten Robert Scott har slitt seg over isen for å bli først på Sydpolen. Men der står det et telt fra før.", "uttale": "Januar nitten tolv. Briten Robert Scott har slitt seg over isen for å bli først på Sydpolen. Men der står det et telt fra før."},
+   {"si": "Teltet er norsk. Roald Amundsen var her fem uker tidligere. Hvordan klarte han å vinne?"},
+   {"si": "Sydpolen er det sørligste stedet på jorda. Den ligger midt i Antarktis, og det er ikke et land, men en hel verdensdel dekket av is."}
+  ]},
+  {"id": "planen", "kapittel": "Den hemmelige planen", "replikker": [
+   {"si": "Amundsen kommer fra Norge, som nettopp er blitt et selvstendig land. Nå vil nordmenn vise verden at de kan noe."},
+   {"si": "Egentlig skal han til Nordpolen. Han har skipet Fram. Det er så rundt at isen presser det opp i stedet for å knuse det."},
+   {"si": "Men så sier to amerikanere at de alt har vært der. Da snur Amundsen hele planen på hodet. Han vil til Sydpolen!"},
+   {"si": "Det holder han hemmelig. De fleste om bord tror de skal nordover, helt til skipet ligger ved øya Madeira."},
+   {"si": "Så sender han et telegram, en slags tekstmelding, til Scott: «Tillater meg å informere om at Fram går til Antarktis.» Nå er det et kappløp."}
+  ]},
+  {"id": "laererne", "kapittel": "De beste lærerne", "replikker": [
+   {"si": "Men Amundsen har et forsprang som ingen ser. Noen år før lærte han av netsilik-inuittene, et folk helt nord i Canada."},
+   {"si": "De visste noe viktig om svette. I tette klær slipper den ikke ut. Den fryser til is mot huden, og du blir iskald."},
+   {"si": "Løse klær av reinskinn slipper fukten ut. Amundsen gikk i slike klær i tjue måneder. Han lærte å kjøre hundeslede også."}
+  ]},
+  {"id": "isen", "kapittel": "Mat, flagg og hunder", "replikker": [
+   {"si": "I januar 1911 kommer begge lagene til Antarktis. Amundsen bygger et hus på isen. Så gjør han noe som virker skikkelig kjedelig.", "uttale": "I januar nitten elleve kommer begge lagene til Antarktis. Amundsen bygger et hus på isen. Så gjør han noe som virker skikkelig kjedelig."},
+   {"si": "Han kjører ut mat. Den legger han i lagre langs veien, med rader av flagg, så de er lette å finne. Da blir sledene lette siden."},
+   {"si": "Men han er redd for at Scott skal komme først. Derfor drar han for tidlig. Folk og hunder holder på å fryse i hjel, og de må snu."},
+   {"si": "I oktober prøver de igjen. Fem menn, fire sleder og 52 hunder. Hundene løper oppå snøen, og mennene går på ski.", "uttale": "I oktober prøver de igjen. Fem menn, fire sleder og femtito hunder. Hundene løper oppå snøen, og mennene går på ski."},
+   {"si": "Turen har en mørk side. Noen av hundene blir brukt som mat. Bare elleve av dem kommer tilbake."}
+  ]},
+  {"id": "polen", "kapittel": "Først på polen", "replikker": [
+   {"si": "Og Scott? Han har satset på det mest moderne som finnes: sleder med motor. De bryter sammen etter få dager."},
+   {"si": "Han har hester også. Men hestene tåler ikke kulda. Til slutt må mennene dra de tunge sledene selv."},
+   {"si": "Fjortende desember 1911 stopper fem nordmenn på en flat, hvit slette. Uansett hvilken vei de går nå, går de nordover.", "uttale": "Fjortende desember nitten elleve stopper fem nordmenn på en flat, hvit slette. Uansett hvilken vei de går nå, går de nordover."},
+   {"si": "De er de første menneskene på Sydpolen. De setter igjen et telt med et brev til Scott. Så kjører de hjem."}
+  ]},
+  {"id": "tilbake", "kapittel": "Veien tilbake", "replikker": [
+   {"si": "Da Scott finner teltet, har han og fire slitne menn hele veien tilbake foran seg. De har for lite mat, og de blir syke."},
+   {"si": "En av dem faller sammen. En annen går ut av teltet og kommer aldri tilbake."},
+   {"si": "De tre siste setter opp teltet for siste gang bare atten kilometer fra et matlager. Der dør de."},
+   {"si": "Scott var ikke dum. Men han fulgte en plan han hadde laget hjemme. Amundsen hadde lært av folk som levde i kulda hver dag."},
+   {"si": "Så hvis du skal klare noe nesten ingen har klart før, kan du begynne med å spørre: Hvem vet noe om dette som ikke jeg vet?"}
+  ]}
+ ]
+}
