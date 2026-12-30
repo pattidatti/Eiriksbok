@@ -20,6 +20,7 @@ import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
 import { LEDERNIVA, erLeder, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
 import { nivaVed } from './nivaer';
+import { gruveVed } from './gruver';
 import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
@@ -96,7 +97,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (!b || rutetall(i, j, 23) > b.tett * trykk) return null;
     if (Math.hypot(x, z) < BYRADIUS + 62 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 50)
         return null;
-    if (storleirNaer(x, z, 60) || festningNaer(x, z, 95)) return null;
+    if (storleirNaer(x, z, 60) || festningNaer(x, z, 95) || gruveVed(x, z, 62)) return null;
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
         return null;
@@ -202,7 +203,7 @@ export const flokkI = (i: number, j: number): Vandring | null => {
         if (!land || land === 'hav' || !BOR[land]) return null;
         if (Math.hypot(x, z) < BYRADIUS + 200 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 90)
             return null;
-        if (storleirNaer(x, z, 75) || festningNaer(x, z, 110)) return null;
+        if (storleirNaer(x, z, 75) || festningNaer(x, z, 110) || gruveVed(x, z, 85)) return null;
         if (STED.some((s) => s.i && iBaseland(s.i, x, z, 45)) || gardVed(x, z, 90)) return null;
         for (let a = -1; a <= 1; a++)
             for (let b = -1; b <= 1; b++) {

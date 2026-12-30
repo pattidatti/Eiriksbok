@@ -3,8 +3,10 @@
 
 import { FUNNSLAG, funnRundt } from './funn';
 import { GARDER, GARDSRAD } from './gardene';
+import { GRUVERAD } from './gruver';
 import { BYRADIUS, LEIRTAKET, UTKIKKEN, elvVed, hoyde, landIPunkt, linjene, veiVed } from './kart';
 import { tjernVed } from './former';
+import { KNAUSEN } from './malm';
 import type { Vekst } from './natur';
 import { ENGA, FASTE, RUTE, apent, ledig, linjeavstand, tetthetI } from './skog';
 import { jevn, rutetall } from './tall';
@@ -74,6 +76,7 @@ const regnUt = (i: number, j: number, k: number) => {
         Math.hypot(x - ENGA.x, z - ENGA.z) - 39,
         Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z) - 40,
         Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) - 23,
+        Math.hypot(x - KNAUSEN.x, z - KNAUSEN.z) - GRUVERAD - 1,
         v.d - (v.bred < 2 ? 3.6 : 5.2),
         e.d - e.bred - 8
     );

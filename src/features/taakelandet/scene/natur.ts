@@ -14,6 +14,7 @@ import {
     traakk,
     type Ting,
     type Vekst,
+    erStein,
 } from '../regler/natur';
 import type { Former } from '../regler/flater';
 import { tjernVed } from '../regler/former';
@@ -59,6 +60,7 @@ import { BLOMST, bakkefarge, blomstefarge, vassefelt, blomsterfelt } from './lan
 import { bartPaaUtkikken, blomsterkant } from './utkikk';
 import { KJEMPER, TREFORMER, rotbein, type Treform } from './traer';
 import * as mod from './vekster';
+import * as malm from './malmsteiner';
 
 type Rute = {
     ting: Ting[];
@@ -104,6 +106,8 @@ type Modell = {
     syn: number;
     /** Får høstfarger noen steder, og om formen er tung nok til å holde seg stille i vinden. */
     host?: boolean;
+    /** Steiner du hakker i: hvordan den ser ut når den er slått løs på en eller to ganger. */
+    slaatt?: (trinn: number) => T.BufferGeometry;
 };
 const MODELL: Modell[] = [],
     /** Første nummer og antall for hver gruppe. */
@@ -129,6 +133,20 @@ const ting = (slag: Vekst, f: (d: number) => T.BufferGeometry, lod = true, blad 
         maks: lod ? [60, 160] : [120, 0],
         syn: 1,
     });
+};
+/** Malm: to utgaver av hver, så to naboer ikke er like. */
+const malmen = (slag: Vekst, f: (d: number, trinn: number, nr: number) => T.BufferGeometry) => {
+    GRUPPE[slag] = [MODELL.length, 2];
+    for (const nr of [0, 1])
+        MODELL.push({
+            slag,
+            naer: () => f(2, 0, nr),
+            mellom: () => f(1, 0, nr),
+            slaatt: (trinn) => f(2, trinn, nr),
+            blad: false,
+            maks: [40, 120],
+            syn: 1.3,
+        });
 };
 /** Alle modellene. Rekkefølgen er nummeret deres. De som har bilder ligger først. */
 gruppe('lauv', 'lauv', TREFORMER.lauv, [50, 300], 1, true);
@@ -164,18 +182,19 @@ gruppe(
 const ANTALLBILDE = MODELL.length;
 ting('velt', (d) => bunn.velt(d > 1), true, true);
 ting('stein', mod.stein);
-ting('kobber', mod.kobberstein);
+malmen('kobber', malm.kobberstein);
 ting('leire', mod.leire, false);
 ting('urt', mod.urt, false, true);
 ting('pinne', bunn.pinne, false);
 ting('smaastein', bunn.smaastein, false);
 ting('siv', bunn.siv, false, true);
-ting('jern', mod.jernstein);
-ting('varmestein', mod.varmestein);
-ting('stjernemalm', mod.stjernemalm);
+malmen('jern', malm.jernstein);
+malmen('varmestein', malm.varmestein);
+malmen('stjernemalm', malm.stjernemalm);
 ting('silke', mod.silkesekk, false, true);
 ting('tonne', mod.drivtonne, false);
-ting('is', mod.iskrystall, false);
+malmen('is', malm.iskrystall);
+malmen('edelstein', malm.edelsteinsaare);
 /** Skogholt sett på flere kilometers avstand: en rad av de samme trærne i ett bilde. */
 const HOLT: { traer: [string, number, number][]; host: boolean }[] = [
     {
@@ -941,6 +960,9 @@ const formAv = (t: Ting, ut: Required<Former>) => {
             });
     }
 };
+/** Så lenge ser du at det er slått på et tre eller en stein, og så lenge før den er tilbake, rører det på seg. */
+const HOLDER = 25,
+    VARSEL = 2.5;
 export class Natur {
     private ruter = new Map<string, Rute>();
     private naer: (Mange | null)[] = MODELL.map(() => null);
@@ -994,6 +1016,8 @@ export class Natur {
     private mangler = true;
     /** Det eleven har hogd eller plukket, og når det er tilbake. */
     readonly borte = new Map<string, number>();
+    /** Steinene som er hakket bort, og om det er meldt fra at de er på vei opp igjen. */
+    private hakket = new Map<string, { t: Ting; meldt: boolean }>();
     /** Trær som er hogd, så stubben kan stå igjen. */
     private hogd = new Map<string, Ting>();
     /** Det som ristes i eller faller akkurat nå, tegnet for seg. */
@@ -1009,6 +1033,8 @@ export class Natur {
             /** Hvor langt du er kommet i stammen, og hvilken side du hogger på. */
             hakk: number;
             side: number;
+            /** Hvor langt en ny stein er kommet opp av bakken, 0-1. */
+            opp?: number;
         }
     >();
     /** Så mange ruter unna du ser trær, og så langt de fine og de enklere modellene rekker. */
@@ -1283,7 +1309,17 @@ export class Natur {
         }
         return m;
     }
-    private losModell(a: number) {
+    /** Steiner som er halvveis hakket opp. */
+    private slaatt = new Map<string, Mange>();
+    private losModell(a: number, hakk = 0) {
+        const trinn = Math.min(malm.TRINN - 1, Math.floor(hakk * malm.TRINN)),
+            q = MODELL[a];
+        if (trinn && q.slaatt) {
+            const k = `${a}:${trinn}`;
+            let m = this.slaatt.get(k);
+            if (!m) this.slaatt.set(k, (m = new Mange(this.til, q.slaatt(trinn), 8, this.fast)));
+            return m;
+        }
         this.klar(a);
         return (this.los[a] ??= new Mange(
             this.til,
@@ -1421,17 +1457,26 @@ export class Natur {
             this.nyRute(t.id);
         }
         l.ryst = 1;
-        l.ro = hakk ? 25 : 4;
+        l.ro = hakk ? HOLDER : 4;
         // Sida bestemmes av det første hugget, så hakket ikke hopper rundt stammen.
         if (!l.hakk) l.side = side;
         l.hakk = Math.max(l.hakk, hakk);
     }
+    /** Holder du fortsatt på med denne? Lar du en stein ligge lenge nok, er den hel igjen. */
+    paabegynt(t: Ting) {
+        return this.levende.has(t.id);
+    }
+    /** Det kommer snart en ny stein her. */
+    paaVei: ((t: Ting) => void) | null = null;
+    /** En stein er tilbake. */
+    fylt: ((t: Ting) => void) | null = null;
     /** Lyden når et tre er i ferd med å gå. */
     knak: ((t: Ting) => void) | null = null;
     /** Treet faller bort fra deg. Stein og leire synker sammen. */
     fell(t: Ting, vei: number, tilbake: number) {
         this.borte.set(t.id, tilbake);
         if (erTre(t.slag)) this.hogd.set(t.id, t);
+        if (erStein(t.slag)) this.hakket.set(t.id, { t, meldt: false });
         const l = this.levende.get(t.id);
         if (l) {
             l.fall = 0;
@@ -1444,9 +1489,10 @@ export class Natur {
     }
     tegnLevende(dt: number, falt: (t: Ting, vei: number) => void) {
         for (const m of this.los) m?.tom();
+        for (const m of this.slaatt.values()) m.tom();
         this.hakkene.tom();
         for (const [id, l] of this.levende) {
-            const m = this.losModell(l.art),
+            const m = this.losModell(l.art, l.hakk),
                 tre = erTre(l.t.slag);
             if (l.fall >= 0) {
                 const f0 = l.fall,
@@ -1484,6 +1530,9 @@ export class Natur {
                     m.legg(l.t.x, l.t.y - l.fall * 0.8, l.t.z, l.t.r, l.t.s * (1 - l.fall * 0.7));
                 continue;
             }
+            // En ny stein skyver seg opp av bakken.
+            const opp = l.opp === undefined ? 1 : (l.opp = Math.min(1, l.opp + dt / 0.7)),
+                hopp = 1 + Math.sin(opp * Math.PI) * 0.12;
             l.ryst = Math.max(0, l.ryst - dt * 3.2);
             l.ro -= dt;
             if (l.ro <= 0) {
@@ -1496,7 +1545,7 @@ export class Natur {
                 Math.sin(l.ryst * 22) *
                 l.ryst *
                 (tre ? 0.055 * Math.min(1, 6 / this.hoydeAv(l.t)) : 0.05);
-            if (l.hakk) {
+            if (l.hakk && tre) {
                 const b = BREDDE[l.t.slag] * l.t.s,
                     d = 0.35 + l.hakk * 0.75;
                 Q.setFromAxisAngle(OPP, l.side + Math.PI);
@@ -1515,15 +1564,15 @@ export class Natur {
             }
             m.legg(
                 l.t.x,
-                l.t.y - 0.05,
+                l.t.y - 0.05 - (1 - opp) ** 2 * 1.7 * l.t.s,
                 l.t.z,
                 dreining(l.t, l.art),
-                l.t.s * (1 + l.ryst * (tre ? 0.006 : 0.06)),
+                l.t.s * hopp * (1 + l.ryst * (tre ? 0.006 : 0.06)),
                 v,
                 v * 0.7
             );
         }
-        for (const m of [...this.los, this.hakkene])
+        for (const m of [...this.los, ...this.slaatt.values(), this.hakkene])
             if (m && (m.m.count || m.m.visible)) m.ferdig();
     }
     private artAv(t: Ting) {
@@ -1554,12 +1603,34 @@ export class Natur {
     }
     /** Trær og stein kommer tilbake etter en stund. */
     voks(na: number) {
-        for (const [id, t] of this.borte)
+        for (const [id, t] of this.borte) {
+            const h = this.hakket.get(id);
+            if (h && !h.meldt && t - na < VARSEL) {
+                h.meldt = true;
+                this.paaVei?.(h.t);
+            }
             if (t <= na) {
                 this.borte.delete(id);
                 this.hogd.delete(id);
+                if (h) {
+                    this.hakket.delete(id);
+                    const art = this.artAv(h.t);
+                    this.levende.set(id, {
+                        t: h.t,
+                        art,
+                        ryst: 0,
+                        fall: -1,
+                        vei: 0,
+                        ro: 1.2,
+                        hakk: 0,
+                        side: 0,
+                        opp: 0,
+                    });
+                    this.fylt?.(h.t);
+                }
                 this.nyRute(id);
             }
+        }
     }
     /** `y` er føttene. Høyt nok oppe går du klar av stammen. */
     kolliderer(x: number, z: number, r: number, ut: { x: number; z: number }, y?: number) {
@@ -2378,6 +2449,7 @@ export class Natur {
             ...this.naer,
             ...this.mellom,
             ...this.los,
+            ...this.slaatt.values(),
             this.gress,
             this.gressUte,
             this.hoygress,
