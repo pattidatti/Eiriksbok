@@ -15,26 +15,27 @@ import {
 } from './kart';
 import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
-import { nyttKryp, type Dyr, type Kryp } from './kryp';
+import { LEDERNIVA, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import { nivaVed } from './nivaer';
 import { rutetall } from './tall';
 
 export const REIR = 92;
 /** Hvor tett det er med reir, og hvem som bor der. */
 // prettier-ignore
-const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][]; styrke: number }> = {
-    dal:   { tett: 0.32, hvem: [['ulv', 1, 2], ['tusse', 1, 2]], styrke: 1 },
-    skog:  { tett: 0.42, hvem: [['edderkopp', 1, 3], ['ulv', 2, 3]], styrke: 1.5 },
-    kyst:  { tett: 0.24, hvem: [['tusse', 2, 4], ['troll', 1, 1]], styrke: 1.7 },
-    fjell: { tett: 0.42, hvem: [['troll', 1, 1], ['ulv', 2, 3]], styrke: 2 },
-    ild:   { tett: 0.42, hvem: [['tusse', 3, 5], ['troll', 1, 2]], styrke: 3.3 },
-    taake: { tett: 0.42, hvem: [['edderkopp', 2, 3], ['troll', 1, 1]], styrke: 2.7 },
+const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][] }> = {
+    dal:   { tett: 0.32, hvem: [['ulv', 3, 5], ['tusse', 3, 5]] },
+    skog:  { tett: 0.42, hvem: [['edderkopp', 3, 5], ['ulv', 4, 6]] },
+    kyst:  { tett: 0.24, hvem: [['tusse', 4, 7], ['troll', 1, 2]] },
+    fjell: { tett: 0.42, hvem: [['troll', 1, 2], ['ulv', 4, 7]] },
+    ild:   { tett: 0.42, hvem: [['tusse', 5, 7], ['troll', 2, 3]] },
+    taake: { tett: 0.42, hvem: [['edderkopp', 4, 6], ['troll', 1, 2]] },
 };
 export type Reir = {
     x: number;
     z: number;
     dyr: Dyr;
     n: number;
-    styrke: number;
+    niva: number;
     id: string;
     land: Land;
     /** De har tatt en gård. Da er de spredt utover tunet, og den første er sjefen deres. */
@@ -62,7 +63,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
                   z: g.z,
                   dyr: g.dyr,
                   n: g.n,
-                  styrke: g.styrke,
+                  niva: g.niva,
                   id: `${i},${j}`,
                   land: 'dal',
                   gard: true,
@@ -84,13 +85,15 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     const rute = `${i},${j}`;
     if (!TORT.has(rute)) TORT.set(rute, tort(x, z) && !funnIVeien(x, z, 7));
     if (!TORT.get(rute)) return null;
-    const [dyr, a, c] = b.hvem[rutetall(i, j, 24) < 0.6 ? 0 : 1];
+    const [dyr, a, c] = b.hvem[rutetall(i, j, 24) < 0.6 ? 0 : 1],
+        niva = nivaVed(x, z);
     return {
         x,
         z,
         dyr,
-        n: a + Math.floor(rutetall(i, j, 25) * (c - a + 1)),
-        styrke: b.styrke,
+        // De aller første du møter, er bare to.
+        n: niva < 3 ? 2 : a + Math.floor(rutetall(i, j, 25) * (c - a + 1)),
+        niva,
         id: rute,
         land: land as Land,
     };
@@ -107,15 +110,17 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
         // På en gård går de fritt mellom husene.
         const hi = r.dyr === 'ulv' && !r.gard,
             sjef = r.gard && !n && r.dyr !== 'troll',
-            a = hi ? reirvend(i, j) + (n - (r.n - 1) / 2) * 1.05 : (n / r.n) * 6.283,
-            d = hi ? 3 : !r.gard ? 2.4 : sjef ? 1.5 : 7.5,
+            a = hi
+                ? reirvend(i, j) + (n - (r.n - 1) / 2) * Math.min(1.05, 2.8 / (r.n - 1))
+                : (n / r.n) * 6.283,
+            d = hi ? 3 + (n % 2) * (r.n > 3 ? 1.5 : 0) : !r.gard ? 2.4 : sjef ? 1.5 : 7.5,
             k = nyttKryp(
                 r.dyr,
                 r.x + (hi ? Math.sin(a) : Math.cos(a)) * d,
                 r.z + (hi ? Math.cos(a) : Math.sin(a)) * d,
-                r.styrke * (sjef ? 2.2 : 1)
+                styrkeFor(r.niva + (sjef ? 2 : 0))
             );
-        if (sjef) k.stor = 1.5;
+        if (sjef) gjorLeder(k);
         k.land = r.land;
         k.bo = r.id;
         ut.push(k);
@@ -130,6 +135,89 @@ export const lagGard = (g: Gard, folk = 1): Kryp[] => {
         r = reirI(i, j)!,
         flere = (folk - 1) * (g.n > 3 ? 2 : 1);
     return fyll({ ...r, n: Math.round(Math.min(g.n * 2.5, g.n + flere)) }, i, j);
+};
+
+/* ---------- flokkene som går ---------- */
+export type Vandring = {
+    id: string;
+    x: number;
+    z: number;
+    dyr: Dyr;
+    n: number;
+    niva: number;
+    land: Land;
+};
+const RUNDE = 30,
+    HJORNER = 8,
+    /** Meter i sekundet når de rusler. */
+    RUSLER = 1.9;
+const VANDRER = new Map<string, Vandring | null>();
+const STREIFER: Record<Land, Dyr> = {
+    dal: 'ulv',
+    skog: 'ulv',
+    kyst: 'tusse',
+    fjell: 'ulv',
+    ild: 'tusse',
+    taake: 'edderkopp',
+};
+const punktet = (v: { x: number; z: number }, n: number) => {
+    const a = (n / HJORNER) * 6.283;
+    return { x: v.x + Math.sin(a) * RUNDE, z: v.z + Math.cos(a) * RUNDE };
+};
+/** Flokken som går rundt i denne ruta, der det ikke bor noen fra før. */
+export const flokkI = (i: number, j: number): Vandring | null => {
+    const id = `P${i},${j}`;
+    if (VANDRER.has(id)) return VANDRER.get(id)!;
+    const lag = (): Vandring | null => {
+        if (rutetall(i, j, 61) > 0.7) return null;
+        const x = (i + 0.5) * REIR,
+            z = (j + 0.5) * REIR,
+            land = landsdel(x, z);
+        if (!land || land === 'hav' || !BOR[land]) return null;
+        if (Math.hypot(x, z) < BYRADIUS + 200 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 90)
+            return null;
+        if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 90) || gardVed(x, z, 90))
+            return null;
+        for (let a = -1; a <= 1; a++)
+            for (let b = -1; b <= 1; b++) {
+                const r = reirI(i + a, j + b, 9);
+                // De går gjerne forbi et reir, men ikke rett gjennom det.
+                if (r && Math.abs(Math.hypot(r.x - x, r.z - z) - RUNDE) < 9) return null;
+            }
+        // Hele runden må være tørr og grei å gå, og ikke krysse veien.
+        let for_ = hoyde(punktet({ x, z }, HJORNER - 1).x, punktet({ x, z }, HJORNER - 1).z);
+        for (let n = 0; n < HJORNER; n++) {
+            const p = punktet({ x, z }, n),
+                h = hoyde(p.x, p.z);
+            if (h < 2 || Math.abs(h - for_) > 9 || veiVed(p.x, p.z).d < 18) return null;
+            if (vannflate(p.x, p.z) > bakke(p.x, p.z) - 0.15 || funnIVeien(p.x, p.z, 4))
+                return null;
+            for_ = h;
+        }
+        const niva = nivaVed(x, z);
+        return {
+            id,
+            x,
+            z,
+            dyr: STREIFER[land],
+            n: niva < 3 ? 2 : 3 + Math.floor(rutetall(i, j, 62) * 2),
+            niva,
+            land,
+        };
+    };
+    const v = lag();
+    VANDRER.set(id, v);
+    return v;
+};
+/** Hvor flokken er på runden sin når klokka er `naa`. */
+const vandret = (v: Vandring, naa: number, nr: number) => {
+    const bit = (2 * RUNDE * Math.sin(Math.PI / HJORNER)) / RUSLER,
+        t = naa / bit + rutetall(Math.round(v.x), Math.round(v.z), 63) * HJORNER,
+        a = punktet(v, Math.floor(t)),
+        b = punktet(v, Math.floor(t) + 1),
+        u = t - Math.floor(t),
+        s = (nr - (v.n - 1) / 2) * 1.7;
+    return { x: a.x + (b.x - a.x) * u + s, z: a.z + (b.z - a.z) * u + (nr % 2) * 1.6 };
 };
 
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
@@ -161,7 +249,31 @@ export class Reirvakt {
             for (let i = i0 - 1; i <= i0 + 1; i++) {
                 const id = `${i},${j}`;
                 if (!this.er(id, naa) && !gardI(i, j, REIR)) this.tomt.set(id, naa + 200);
+                if (!this.er(`P${id}`, naa)) this.tomt.set(`P${id}`, naa + 200);
             }
+    }
+    private vandrere(
+        naa: number,
+        p: { x: number; z: number },
+        i: number,
+        j: number,
+        nye: (k: Kryp) => void
+    ) {
+        if (this.er(`P${i},${j}`, naa)) return;
+        const v = flokkI(i, j);
+        if (!v) return;
+        const s = vandret(v, naa, 0),
+            d = Math.hypot(s.x - p.x, s.z - p.z);
+        // De skal komme gående, ikke dukke opp foran deg.
+        if (d > 95 || d < 40) return;
+        for (let nr = 0; nr < v.n; nr++) {
+            const h = vandret(v, naa, nr),
+                k = nyttKryp(v.dyr, h.x, h.z, styrkeFor(v.niva));
+            k.land = v.land;
+            k.bo = v.id;
+            nye(k);
+        }
+        this.levende.add(v.id);
     }
     steg(
         naa: number,
@@ -177,6 +289,7 @@ export class Reirvakt {
             for (let j = j0 - 1; j <= j0 + 1; j++)
                 for (let i = i0 - 1; i <= i0 + 1; i++) {
                     const id = `${i},${j}`;
+                    this.vandrere(naa, p, i, j, nye);
                     if (this.er(id, naa)) continue;
                     const r = reirI(i, j, trykk(i * REIR, j * REIR));
                     if (!r || Math.hypot(r.x - p.x, r.z - p.z) > 95) continue;
@@ -186,10 +299,22 @@ export class Reirvakt {
         }
         for (const id of this.levende) {
             const l = liste.filter((k) => k.bo === id);
+            if (id[0] === 'P') {
+                const [i, j] = id.slice(1).split(',').map(Number),
+                    v = flokkI(i, j);
+                // Hjemmet deres flytter seg langs runden, så de går videre også etter en jakt.
+                if (v)
+                    l.forEach((k, nr) => {
+                        const h = vandret(v, naa, nr);
+                        k.hx = h.x;
+                        k.hz = h.z;
+                        k.vei = { ...h, fart: Math.hypot(h.x - k.x, h.z - k.z) > 4 ? 0.6 : 0.3 };
+                    });
+            }
             if (!l.length) {
                 this.levende.delete(id);
                 const [i, j] = id.split(',').map(Number);
-                this.tomt.set(id, naa + (gardI(i, j, REIR) ? 1500 : 200));
+                this.tomt.set(id, naa + (id[0] !== 'P' && gardI(i, j, REIR) ? 1500 : 200));
             } else if (
                 l.every((k) => folk.every((p) => Math.hypot(k.hx - p.x, k.hz - p.z) > 130))
             ) {
@@ -201,13 +326,13 @@ export class Reirvakt {
 }
 
 // prettier-ignore
-const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; styrke: number; antall: number }> = {
-    dal:   { hvem: ['ulv', 'ulv', 'tusse'], hovding: 'ulv', styrke: 1.1, antall: 7 },
-    skog:  { hvem: ['edderkopp'], hovding: 'edderkopp', styrke: 1.5, antall: 7 },
-    kyst:  { hvem: ['tusse', 'tusse', 'troll'], hovding: 'troll', styrke: 1.7, antall: 8 },
-    fjell: { hvem: ['troll', 'ulv', 'ulv'], hovding: 'troll', styrke: 2, antall: 7 },
-    ild:   { hvem: ['tusse', 'troll'], hovding: 'troll', styrke: 3.3, antall: 8 },
-    taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', styrke: 2.7, antall: 8 },
+const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; antall: number }> = {
+    dal:   { hvem: ['ulv', 'ulv', 'tusse'], hovding: 'ulv', antall: 7 },
+    skog:  { hvem: ['edderkopp'], hovding: 'edderkopp', antall: 7 },
+    kyst:  { hvem: ['tusse', 'tusse', 'troll'], hovding: 'troll', antall: 8 },
+    fjell: { hvem: ['troll', 'ulv', 'ulv'], hovding: 'troll', antall: 7 },
+    ild:   { hvem: ['tusse', 'troll'], hovding: 'troll', antall: 8 },
+    taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', antall: 8 },
 };
 export const leirstorrelse = (i: number) => LEIR[STED[i].land as Land].antall + 1;
 /** Monstrene i en leir. `andel` er hvor mye av den som står igjen, 0-1. Høvdingen er den siste som faller. */
@@ -215,19 +340,19 @@ export const lagLeir = (i: number, andel: number): Kryp[] => {
     const p = STED[i],
         land = p.land as Land,
         L = LEIR[land],
+        niva = nivaVed(p.x, p.z),
         n = Math.max(1, Math.round(leirstorrelse(i) * andel)),
         ut: Kryp[] = [];
     for (let k = 0; k < n; k++) {
         const a = (k / n) * 6.283 + 0.7,
             d = k ? 9 + (k % 3) * 4 : 3.4,
-            troll = L.hovding === 'troll',
             q = nyttKryp(
                 k ? L.hvem[k % L.hvem.length] : L.hovding,
                 p.x + Math.sin(a) * d,
                 p.z + Math.cos(a) * d,
-                L.styrke * (k ? 1 : troll ? 1.7 : 3.4)
+                styrkeFor(niva + (k ? 0 : LEDERNIVA))
             );
-        if (!k) q.stor = troll ? 1.35 : 1.75;
+        if (!k) gjorLeder(q);
         q.land = land;
         q.bo = `L${i}`;
         ut.push(q);

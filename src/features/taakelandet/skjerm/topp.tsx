@@ -8,7 +8,7 @@ import { Oppdragsbilde } from '../drakt/oppdragsbilde';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal } from '../maalene';
 import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
-import { harFaatt, maksLiv } from '../regler/spiller';
+import { harFaatt, maksLiv, niva } from '../regler/spiller';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
 
@@ -37,6 +37,7 @@ export const Liv = ({ s }: { s: Spill }) => {
         maks = useVelg(s, (q) => maksLiv(q.sp)),
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
         lavt = liv > 0 && liv / maks < 0.3,
+        kamp = useVelg(s, (q) => niva(q.sp, 'slaas')),
         faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv')),
         ny = useNy(s, (q) => harFaatt(q.sp, 'liv'));
     if (!faatt) return null;
@@ -52,6 +53,9 @@ export const Liv = ({ s }: { s: Spill }) => {
                     <b>{liv}</b>
                 </div>
             </section>
+            <p className="taake-kampniva">
+                Nivå <b>{kamp}</b>
+            </p>
         </>
     );
 };

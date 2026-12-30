@@ -8,13 +8,15 @@ import { bland, jevn, klem, stoy } from './tall';
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
 export const LANDENE: Land[] = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'];
 
-export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string }> = {
-    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene' },
-    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene' },
-    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene' },
-    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene' },
-    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene' },
-    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene' },
+/** `niva` er hvor flink folk må være for å jobbe der. `fra` og `til` er nivåene på fiendene. */
+// prettier-ignore
+export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string; fra: number; til: number }> = {
+    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene', fra: 1, til: 15 },
+    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene', fra: 10, til: 30 },
+    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene', fra: 20, til: 40 },
+    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene', fra: 35, til: 60 },
+    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene', fra: 55, til: 80 },
+    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene', fra: 70, til: 99 },
 };
 
 /** Tegnekartet i konseptet er 1200 bredt med byen i (590, 335). Én rute der er tolv meter her. */

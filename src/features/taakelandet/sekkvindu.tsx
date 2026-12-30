@@ -15,7 +15,7 @@ import { PAR } from './regler/stoffer';
 import {
     FERDIGHET,
     TING,
-    xpFor,
+    xpTil,
     type Ferdighet,
     type Krukke,
     type Sekk,
@@ -65,12 +65,12 @@ export const Plasser = ({
     </div>
 );
 const FERDIGHETER = Object.keys(FERDIGHET) as Ferdighet[];
-const framgangen = (xp: number, n: number) =>
-    Math.max(0, Math.min(1, (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n))));
+const framgangen = (f: Ferdighet, xp: number, n: number) =>
+    Math.max(0, Math.min(1, (xp - xpTil(f, n)) / (xpTil(f, n + 1) - xpTil(f, n))));
 
 export const Oving = ({ s, f, n }: { s: Spill; f: Ferdighet; n: number }) => (
     <i className="oving">
-        <b style={{ transform: `scaleX(${framgangen(s.sp.xp[f], n)})` }} />
+        <b style={{ transform: `scaleX(${framgangen(f, s.sp.xp[f], n)})` }} />
     </i>
 );
 /** En tegning for hver ferdighet. Hvert nivå har tegnet noe nytt. Trykk, så ser du hva den gir. */

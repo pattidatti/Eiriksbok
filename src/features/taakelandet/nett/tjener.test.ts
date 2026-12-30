@@ -11,7 +11,7 @@ import { nyttKryp, type Kryp } from '../regler/kryp';
 import type { Manus } from '../regler/manus';
 import { KORT } from '../regler/scener';
 import { FLAGG } from './pakker';
-import { legg, tomSekk } from '../regler/ting';
+import { kampnivaFor, legg, tomSekk } from '../regler/ting';
 import { hvorforIkke } from '../regler/teig';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
@@ -50,7 +50,8 @@ describe('tjeneren', () => {
         t.gikk(1);
         const b = elev(t, 1).siste('hei')![2]!;
         expect(b.penger).toBeLessThan(300);
-        expect(b.xp.slaas).toBeLessThan(1000);
+        // Mange slåtte på kort tid er greit, men ikke mer enn de første nivåene.
+        expect(kampnivaFor(b.xp.slaas)).toBeLessThan(11);
     });
     it('lar deg begynne helt på nytt, og gjør tomta ledig for andre', () => {
         const { L, t, klokke } = ny(),

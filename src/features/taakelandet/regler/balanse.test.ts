@@ -1,18 +1,29 @@
 // Merkes det å ha bedre utstyr? Her slåss en helt vanlig elev, som ser omtrent seks av ti slag komme, i hvert
-// trinn: gjennom hele Dalgrotta, og mot dem som bor i landene. Og her er stigen fra kobber til stjerne:
+// trinn: gjennom hele Dalgrotta, og mot flokker på nivået sitt. Og her er stigen fra kobber til stjerne:
 // det du lager underveis, skal være nok trening til det neste, så ingen må smelte barrer bare for nivået.
 
 import { describe, expect, it, vi } from 'vitest';
 import { beboere, kolliderI, lagHule, romVed, type Hule } from './hule';
-import { STED } from './kart';
-import { ARTER, nyttKryp, skad, spre, stegKryp, type Dyr, type Kryp, type Treff } from './kryp';
+import {
+    ARTER,
+    breddeAv,
+    nyttKryp,
+    rekkeAv,
+    skad,
+    spre,
+    stegKryp,
+    styrkeFor,
+    type Dyr,
+    type Kryp,
+    type Treff,
+} from './kryp';
 import { HENT, lagRute, RUTE, type Vekst } from './natur';
-import { lagLeir } from './reir';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig, vinkel } from './tall';
 import {
     HJELM,
     KLAER,
+    kampxpFor,
     livAv,
     METALL,
     nivaFor,
@@ -20,6 +31,7 @@ import {
     REDSKAP,
     SKJOLD,
     skadeAv,
+    slipper,
     TOMT,
     VAAPEN,
     vernAv,
@@ -33,8 +45,8 @@ vi.setConfig({ testTimeout: 60_000 });
 type P = { x: number; z: number };
 const DT = 1 / 30,
     TRINN: Trinn[] = [0, 1, 2, 3, 4, 5],
-    /** Omtrent hvor god du er til å slåss når du har fått et helt sett. */
-    NIVA = [2, 4, 8, 16, 26, 36],
+    /** Omtrent kampnivået ditt når du har fått et helt sett. */
+    NIVA = [1, 5, 12, 30, 50, 75],
     sett = (n: Trinn): Utstyr => ({ ...TOMT, vaapen: n, klaer: n, hjelm: n, skjold: n });
 
 /** Slåss til alle er slått, eller eleven faller. Svarer med hvor stor del av livet som er igjen. */
@@ -44,7 +56,8 @@ const slaass = (
     start: P,
     r: () => number,
     mat: number,
-    hule: Hule | null
+    hule: Hule | null,
+    niva = NIVA[n]
 ) => {
     const u = sett(n),
         J = { ...start, id: 0, r: 0.35, ute: false, skjult: false, fart: 5 },
@@ -57,14 +70,14 @@ const slaass = (
             },
             lengst: 60,
         },
-        maks = livAv(NIVA[n]),
+        maks = livAv(niva),
         ser = new Map<number, boolean>(),
         gaa = (til: P, fart: number) => {
             const d = Math.hypot(til.x - J.x, til.z - J.z) || 1;
             J.x += ((til.x - J.x) / d) * fart;
             J.z += ((til.z - J.z) / d) * fart;
         },
-        bort = (k: Kryp) => Math.hypot(k.x - J.x, k.z - J.z) - ARTER[k.dyr].r;
+        bort = (k: Kryp) => Math.hypot(k.x - J.x, k.z - J.z) - breddeAv(k);
     let liv = maks,
         usaarbar = 1,
         ro = 0,
@@ -78,7 +91,7 @@ const slaass = (
         usaarbar -= DT;
         for (const q of h)
             if (q.slag === 'treff' && usaarbar <= 0) {
-                liv -= Math.max(1, Math.round(q.skade * (1 - vernAv(u))));
+                liv -= Math.max(1, Math.round(q.skade * slipper(vernAv(u, niva))));
                 usaarbar = 0.55;
             }
         if (liv > 0 && liv < maks * 0.4 && mat-- > 0) liv += 25;
@@ -87,7 +100,7 @@ const slaass = (
         for (const k of lever)
             if (k.t === 'varsel' || k.t === 'slag') {
                 if (!ser.has(k.id)) ser.set(k.id, r() < 0.6);
-                if (ser.get(k.id) && bort(k) < ARTER[k.dyr].rekke + ARTER[k.dyr].kast) fare = k;
+                if (ser.get(k.id) && bort(k) < rekkeAv(k) + ARTER[k.dyr].kast) fare = k;
             } else ser.delete(k.id);
         const k = lever.reduce((a, b) => (bort(a) < bort(b) ? a : b));
         ro -= DT;
@@ -101,7 +114,7 @@ const slaass = (
                 const skjevt = Math.abs(vinkel(v, Math.atan2(q.x - J.x, q.z - J.z)));
                 if (bort(q) > (tung ? 2.4 : 2)) continue;
                 if (bort(q) > 0.5 && skjevt > (tung ? 1.5 : 1.15)) continue;
-                const s = skadeAv(u.vaapen, NIVA[n]) * (tung ? 1.7 : 1) * (0.88 + r() * 0.24);
+                const s = skadeAv(u.vaapen, niva) * (tung ? 1.7 : 1) * (0.88 + r() * 0.24);
                 skad(q, s, J.x, J.z, tung ? 9 : 4, h);
             }
             ro = tung ? 0.525 : 0.42;
@@ -137,43 +150,40 @@ const fallIDalgrotta = (n: Trinn) => {
 };
 const alt = (l: number[]) => l.reduce((a, b) => a + (b ?? 0), 0);
 
-/** Hvor ofte eleven slår ett av monstrene som bor i dette landet, 0-1, og hvor mye liv den har igjen. */
-const moter = (n: Trinn, land: string, dyr: Dyr, antall = 1) => {
-    const styrke = lagLeir(
-        STED.findIndex((s) => s.land === land),
-        1
-    )[1].styrke;
+/** Hvor ofte eleven slår en flokk på et nivå, 0-1, og hvor mye liv hen har igjen i snitt. */
+const moter = (n: Trinn, mitt: number, dyr: Dyr, antall: number, deres = mitt, RUNDER = 20) => {
     let vant = 0,
         liv = 0;
-    for (let fro = 1; fro <= 16; fro++) {
-        const flokk = Array.from({ length: antall }, (_, i) =>
-                nyttKryp(dyr, Math.cos(i * 1.3) * 3, 9 + Math.sin(i * 1.3) * 3, styrke)
-            ),
-            igjen = slaass(flokk, n, { x: 0, z: 0 }, lagTilfeldig(fro), 0, null);
-        if (igjen > 0) vant += 1 / 16;
-        liv += igjen / 16;
+    for (let fro = 1; fro <= RUNDER; fro++) {
+        const flokk = Array.from({ length: antall }, (_, i) => {
+                const v = (i / antall) * 6.283;
+                return nyttKryp(dyr, Math.cos(v) * 3, 9 + Math.sin(v) * 3, styrkeFor(deres));
+            }),
+            igjen = slaass(flokk, n, { x: 0, z: 0 }, lagTilfeldig(fro), 0, null, mitt);
+        if (igjen > 0) vant++;
+        liv += igjen / RUNDER;
     }
-    return { vant, liv };
+    return { vant: vant / RUNDER, liv };
 };
+/** Det en vanlig elev har på seg på dette nivået. */
+const klaerPaa = (niva: number) => TRINN.filter((n) => niva >= NIVA[n]).at(-1)!;
 
 describe('utstyret merkes', () => {
     it('gjør hvert trinn tydelig sterkere enn det forrige', () => {
         for (const n of TRINN.slice(1)) {
             expect(VAAPEN[n].kraft / VAAPEN[n - 1].kraft, `våpen ${n}`).toBeGreaterThan(1.09);
-            expect((1 - vernAv(sett((n - 1) as Trinn))) / (1 - vernAv(sett(n)))).toBeGreaterThan(
-                1.15
-            );
+            expect(
+                slipper(vernAv(sett((n - 1) as Trinn))) / slipper(vernAv(sett(n)))
+            ).toBeGreaterThan(1.15);
             for (const l of [KLAER, HJELM, SKJOLD])
-                expect(Math.round((l[n].vern - l[n - 1].vern) * 100)).toBeGreaterThanOrEqual(2);
+                expect(l[n].vern - l[n - 1].vern).toBeGreaterThanOrEqual(4);
             if (n > 1) expect(REDSKAP[n].kraft / REDSKAP[n - 1].kraft).toBeGreaterThan(1.25);
         }
-        // Et helt sett stopper mye, men aldri alt.
-        expect(vernAv(sett(5))).toBeLessThan(0.7);
         expect(METALL.length).toBe(6);
     });
     it('lar en ny elev komme et stykke inn i Dalgrotta, men ikke gjennom', () => {
         const rom = fallIDalgrotta(0);
-        expect(alt(rom.slice(0, 4))).toBeLessThan(1);
+        expect(alt(rom.slice(0, 4))).toBeLessThan(2);
         expect(alt(rom)).toBeGreaterThan(25);
     });
     it('lar den som har fullt kobber, klare Dalgrotta', () => {
@@ -182,25 +192,42 @@ describe('utstyret merkes', () => {
         expect(skinn).toBeGreaterThan(kobber * 1.5);
         expect(jern).toBeLessThan(2);
     });
-    it('krever jern i Tåkelandet, og glo i Ildlandet', () => {
-        const taake = TRINN.map((n) => moter(n, 'taake', 'troll')),
-            ild = TRINN.map((n) => moter(n, 'ild', 'troll'));
-        expect(taake[1].vant).toBeLessThan(0.4);
-        expect(taake[3].vant).toBeGreaterThan(0.85);
-        expect(taake[3].liv).toBeGreaterThan(taake[2].liv + 0.2);
-        expect(ild[2].vant).toBeLessThan(0.5);
-        expect(ild[3].liv).toBeLessThan(0.45);
-        expect(ild[4].vant).toBeGreaterThan(0.9);
-        expect(ild[4].liv).toBeGreaterThan(0.45);
-        // To på en gang er for det aller beste utstyret.
-        expect(moter(4, 'ild', 'troll', 2).vant).toBeLessThan(0.5);
-        expect(moter(5, 'ild', 'troll', 2).vant).toBeGreaterThan(0.6);
+});
+
+describe('nivåene passer sammen hele veien fra 1 til 99', () => {
+    const STEG = [5, 12, 20, 30, 45, 60, 75, 99];
+    it('lar en ny elev uten utstyr klare den første ulven, og to av dem', () => {
+        expect(moter(0, 1, 'ulv', 1).vant).toBe(1);
+        expect(moter(0, 1, 'ulv', 2).vant).toBe(1);
+        expect(moter(0, 1, 'tusse', 2).vant).toBe(1);
     });
-    it('lar den som har skinn, gå trygt i dalen, og den som har kobber, hente jern i fjellet', () => {
-        expect(moter(0, 'dal', 'ulv').vant).toBe(1);
-        expect(moter(1, 'dal', 'ulv', 2).liv).toBeGreaterThan(0.8);
-        expect(moter(0, 'fjell', 'troll').vant).toBeLessThan(0.1);
-        expect(moter(2, 'fjell', 'troll').vant).toBeGreaterThan(0.9);
+    it('gjør at en flokk på ditt eget nivå koster, men går bra', () => {
+        for (const n of STEG) {
+            const m = moter(klaerPaa(n), n, 'ulv', 4);
+            expect(m.vant, `nivå ${n}`).toBeGreaterThanOrEqual(0.9);
+            expect(m.liv, `nivå ${n}`).toBeGreaterThan(0.35);
+            expect(m.liv, `nivå ${n}`).toBeLessThan(0.85);
+        }
+    });
+    it('gjør en stor flokk for mye for den som står og tar imot alene', () => {
+        for (const n of STEG)
+            expect(moter(klaerPaa(n), n, 'ulv', 8, n, 60).liv, `nivå ${n}`).toBeLessThan(0.45);
+    });
+    it('straffer den som går for langt ut, og lønner bedre utstyr', () => {
+        for (const n of STEG.slice(1)) {
+            const k = klaerPaa(n),
+                her = moter(k, n, 'ulv', 4, n, 60).liv;
+            expect(moter(k, n, 'ulv', 4, n + 15, 60).liv, `nivå ${n}`).toBeLessThan(her - 0.03);
+            expect(moter((k - 1) as Trinn, n, 'ulv', 4, n, 60).liv, `nivå ${n}`).toBeLessThan(
+                her - 0.03
+            );
+        }
+        // Ny på fastlandet, og langt inn i Storskogen.
+        for (const dyr of ['ulv', 'tusse', 'edderkopp'] as const)
+            expect(moter(1, 3, dyr, 5, 25).vant, dyr).toBeLessThan(0.35);
+    });
+    it('lar en flink elev komme til toppen, men ikke fort', () => {
+        expect(kampxpFor(99)).toBeGreaterThan(2e7);
     });
 });
 

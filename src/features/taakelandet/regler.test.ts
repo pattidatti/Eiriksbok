@@ -12,7 +12,7 @@ import {
 } from './regler/kryp';
 import { Reirvakt, reirI, reirvend } from './regler/reir';
 import { nyeste } from './lagring';
-import { nySpiller } from './regler/spiller';
+import { nyKamp, nySpiller } from './regler/spiller';
 import { STED, bakke, hoyde, linjene, vannflate } from './regler/kart';
 import { RUTE, lagRute } from './regler/natur';
 import {
@@ -42,22 +42,28 @@ import {
 import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
 import {
-    SEKKENE,
-    plassTil,
-    KRUKKER,
-    MAKSSEKK,
-    OPPSKRIFTER,
-    SEKKSALG,
-    TING,
     antall,
+    kampnivaFor,
+    kampxpFor,
+    KRUKKER,
     lag,
     legg,
     livAv,
+    MAKSSEKK,
     nivaFor,
+    nullXp,
+    OPPSKRIFTER,
+    plassTil,
     raadTilSekk,
+    SEKKENE,
+    SEKKSALG,
     skadeAv,
+    slaatteFor,
     ta,
+    TING,
     tomSekk,
+    TOMT,
+    vernAv,
     xpFor,
 } from './regler/ting';
 
@@ -191,22 +197,40 @@ describe('nivåene', () => {
         for (let n = 1; n <= 99; n++) expect(nivaFor(xpFor(n))).toBe(n);
         expect(nivaFor(1e12)).toBe(99);
     });
-    it('gjør den aller sterkeste omtrent tre ganger så sterk som en ny elev', () => {
-        const k = skadeAv(5, 99) / skadeAv(1, 1);
-        expect(k).toBeGreaterThan(2.6);
-        expect(k).toBeLessThan(3.4);
-    });
-    it('merkes godt i starten, og mindre og mindre jo høyere du kommer', () => {
-        const s = (n: number) => skadeAv(1, n) / skadeAv(1, 1);
-        expect(s(10)).toBeGreaterThan(1.17);
-        expect(s(10)).toBeLessThan(1.3);
-        expect(livAv(10) - livAv(1)).toBeGreaterThan(14);
-        expect(s(99)).toBeLessThan(1.7);
+    it('gir ørlite mer skade, liv og vern for hvert kampnivå, alltid like mye', () => {
         for (let n = 2; n <= 99; n++) {
-            expect(s(n)).toBeGreaterThan(s(n - 1));
-            expect(livAv(n)).toBeGreaterThanOrEqual(livAv(n - 1));
+            expect(skadeAv(1, n) - skadeAv(1, n - 1)).toBeCloseTo(skadeAv(1, 1) * 0.01);
+            expect(livAv(n) - livAv(n - 1)).toBe(2);
+            expect(vernAv(TOMT, n) - vernAv(TOMT, n - 1)).toBe(1);
         }
-        expect(s(10) - s(1)).toBeGreaterThan(s(40) - s(30));
+    });
+    it('har en egen stige for Slåss som går fram og tilbake uten feil', () => {
+        for (let n = 1; n <= 99; n++) {
+            expect(kampnivaFor(kampxpFor(n))).toBe(n);
+            if (n > 1) expect(kampnivaFor(kampxpFor(n) - 1)).toBe(n - 1);
+        }
+        expect(kampnivaFor(1e12)).toBe(99);
+    });
+    it('tar minst 300 timer til toppen med 120 slåtte i timen, men de første nivåene kommer fort', () => {
+        const timer = (til: number) => {
+            let n = 0;
+            for (let i = 1; i < til; i++) n += slaatteFor(i);
+            return n / 120;
+        };
+        expect(timer(99)).toBeGreaterThan(300);
+        expect(timer(10)).toBeLessThan(1.5);
+        // Ikke noe enkelt nivå er en hel jobb.
+        expect(slaatteFor(98) / 120).toBeLessThan(8);
+    });
+    it('lar den som spilte før, beholde nivået sitt', () => {
+        for (const xp of [0, 10, 340, 2000, 6776, 5e6]) {
+            const s = { xp: { ...nullXp(), slaas: xp }, gjort: {} };
+            nyKamp(s);
+            expect(kampnivaFor(s.xp.slaas)).toBe(nivaFor(xp));
+            const for_ = s.xp.slaas;
+            nyKamp(s);
+            expect(s.xp.slaas).toBe(for_);
+        }
     });
 });
 

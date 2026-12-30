@@ -31,7 +31,9 @@ import {
 } from '../regler/manus';
 import { TEIGSIDE } from '../regler/teig';
 import { nykommer } from '../regler/rolig';
-import { maksLiv } from '../regler/spiller';
+import { styrkeFor } from '../regler/kryp';
+import { nivaVed } from '../regler/nivaer';
+import { maksLiv, niva } from '../regler/spiller';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { felles } from '../scene/bygg';
 import { Ildsted } from '../scene/ild';
@@ -67,7 +69,7 @@ const SCENER: Record<string, Scene> = {
     [ENGTYVER.id]: engtyvene,
 };
 const KORTENE = [...KORT, ENGTYVER];
-/** Hvor hardt monstrene i hvert land er, og hvor mye belønningen er verd. */
+/** Hvor mye belønningen er verd i hvert land. */
 const VERD: Record<Land | 'hav', number> = {
     dal: 1,
     skog: 1.4,
@@ -126,10 +128,10 @@ export class Leder {
     /** Monstrene i en scene er like sterke som de andre på stedet. De er svakere
      * til eleven har fått litt mer liv og sett seg om. */
     get styrke() {
-        const land = landsdel(this.s.jeg.x, this.s.jeg.z);
-        const erfaren = klem((maksLiv(this.s.sp) - 60) / 50, 0, 1),
+        const { jeg, sp } = this.s,
+            erfaren = klem((niva(sp, 'slaas') - 1) / 9, 0, 1),
             tid = klem((this.utetid - 600) / 2600, 0, 1);
-        return VERD[land] * bland(0.6, 1, Math.max(erfaren, tid * 0.6));
+        return styrkeFor(nivaVed(jeg.x, jeg.z)) * bland(0.6, 1, Math.max(erfaren, tid * 0.6));
     }
     get rik() {
         return VERD[landsdel(this.s.jeg.x, this.s.jeg.z)];

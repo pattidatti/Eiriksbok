@@ -7,7 +7,8 @@ import {
     TOMT,
     antall,
     livAv,
-    nivaFor,
+    nivaI,
+    nyKampxp,
     nullXp,
     sekktrinn,
     tomSekk,
@@ -75,10 +76,10 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         z: START.z + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
-    s.gjort.trinn = 1;
+    s.gjort.trinn = s.gjort.kampxp = 1;
     return s;
 };
-export const niva = (s: Spiller, f: Ferdighet) => nivaFor(s.xp[f]);
+export const niva = (s: Spiller, f: Ferdighet) => nivaI(f, s.xp[f]);
 /** Hver hjertestein fra de hemmelige hulene gir deg litt mer å gå på. */
 export const HJERTELIV = 4;
 export const maksLiv = (s: Spiller) => livAv(niva(s, 'slaas')) + teller(s, 'hjerte:*') * HJERTELIV;
@@ -244,9 +245,16 @@ const nyeTrinn = (s: Spiller) => {
         for (const k of ['iland', 'landet', 'stang', 'vinge']) g[k] ??= 1;
     else Object.assign(s, nySpiller(s.navn, s.utseende));
 };
+/** Slåss fikk sin egen stige. Den som spilte før, har samme nivå som hen hadde. */
+export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
+    if (s.gjort.kampxp) return;
+    s.gjort.kampxp = 1;
+    s.xp.slaas = nyKampxp(s.xp.slaas);
+};
 /** Gjør en gammel lagring klar for det som er nytt. */
 export const fornyMaal = (s: Spiller) => {
     if (!s.gjort.trinn) nyeTrinn(s);
+    nyKamp(s);
     const g = s.gjort;
     g.trinn = 1;
     s.utstyr = { ...TOMT, ...s.utstyr, sekk: sekktrinn(s.sekk.length) };

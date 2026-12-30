@@ -6,9 +6,9 @@ import { naboene } from './regler/naboer';
 import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
-import { BYRADIUS, LAND, STED, bakke, gulv, landsdel, vannflate, type Land } from './regler/kart';
+import { BYRADIUS, STED, bakke, gulv, landsdel, vannflate } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
-import type { Kryp } from './regler/kryp';
+import { jaktverdi, type Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { HULER } from './regler/huler';
@@ -357,7 +357,7 @@ export class Samfunn {
             );
         s.faPenger(lonn, p.x, y + 2, p.z);
         s.slippTing('gullskaal', 1, p.x, y + 1.5, p.z);
-        s.gaXp('slaas', 60 + LAND[p.land as Land].niva * 8);
+        s.gaKamp(15);
         this.vent = 0;
         this.sjekkOppdrag();
         s.lagre?.();
@@ -368,7 +368,7 @@ export class Samfunn {
         // Er vi flere her, holder tjeneren regnskapet.
         if (!hule && !nett?.styrt) {
             const i = naermesteSted(k.x, k.z),
-                n = k.styrke * (k.dyr === 'troll' ? 2.5 : 1);
+                n = jaktverdi(k) * (k.dyr === 'troll' ? 2.5 : 1);
             jaktVed(w, i, n);
             nett?.si(['jakt', i, +n.toFixed(1)]);
             const L = this.leir;

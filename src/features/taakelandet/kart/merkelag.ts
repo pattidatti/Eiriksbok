@@ -7,6 +7,7 @@ import { kartmerker, type Kartmerke } from '../kartmerker';
 import { maalPaaKartet } from '../maalene';
 import { hortOm } from '../regler/prover';
 import { LAND, STED, type Land } from '../regler/kart';
+import { nivaene } from '../regler/nivaer';
 import { OYA, OYNAVN } from '../regler/oya';
 import type { Spill } from '../spill';
 import { tegnSkilt } from '../drakt/skilttegn';
@@ -398,6 +399,17 @@ export class Merkelag {
                 st,
                 vri,
                 bue,
+                l === 'dal' || this.s.sp.steder.some((i) => STED[i].land === l)
+            );
+        // Nivået på fiendene i landet, i liten skrift under navnet.
+        for (const [l, x, z] of NAVN)
+            skriv(
+                nivaene(l),
+                X(x),
+                Y(z) + st * 0.95,
+                st * 0.42,
+                0,
+                0,
                 l === 'dal' || this.s.sp.steder.some((i) => STED[i].land === l)
             );
         // Øya der alle begynner, har et lite navn i havet under seg.

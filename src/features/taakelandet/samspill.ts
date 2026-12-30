@@ -130,7 +130,7 @@ export class Samspill {
         a.flagg &= ~FLAGG.nede;
         this.lys(a.f);
         gjor(s.sp, 'reist');
-        s.gaXp('slaas', 12);
+        s.gaKamp(1);
         lyd('fro', 0.9);
     }
     private lys(p: { x: number; y: number; z: number }) {

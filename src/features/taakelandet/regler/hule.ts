@@ -1,7 +1,7 @@
 // Hulene: tolv rom på rekke, trangere og farligere jo dypere du går. Bygges likt av samme frø.
 
 import { smaahule, type Smaahule } from './huler';
-import { nyttKryp, type Dyr, type Kryp } from './kryp';
+import { nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
 import { bland, jevn, klem, lagTilfeldig, stoy, vinkel } from './tall';
 import type { Tingen } from './ting';
 
@@ -644,13 +644,17 @@ export const veienI = (
     }
     return ut;
 };
+/** Haugkallen er det siste du møter i Dalen. */
+const HAUGNIVA = 15;
 /** Monstrene i hula. Hvert rom er litt verre enn det forrige. */
 export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kryp[] => {
     const ut: Kryp[] = [],
         r = lagTilfeldig(h.fro + 3);
     for (const q of h.rom) {
         if (q.i > ANTALLROM || tommeRom.has(q.i)) continue;
-        const styrke = h.sted ? h.sted.dyp + q.i - 2 : q.i;
+        const niva = h.sted
+            ? h.sted.dyp + (q.i - 2) * (h.sted.dyp > 12 ? 2 : 1)
+            : Math.round(1 + q.i * 0.9);
         for (const [dyr, n] of h.sted ? h.sted.hvem[q.i - 1] : HVEM[q.i])
             for (let k = 0; k < n; k++) {
                 const v = r() * 6.283,
@@ -660,7 +664,7 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                         dyr,
                         q.x + Math.cos(v) * d,
                         q.z + Math.sin(v) * d,
-                        dyr === 'kjempe' ? (sjef?.styrke ?? 1) : 1 + (styrke - 1) * 0.21
+                        styrkeFor(dyr === 'kjempe' ? (sjef?.niva ?? HAUGNIVA) : niva)
                     );
                 if (sjef) ny.taaler = sjef.slag;
                 if (dyr === 'troll' && h.sted?.sover) {

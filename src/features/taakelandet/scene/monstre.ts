@@ -51,14 +51,17 @@ export const FALL: Record<Dyr, { land: number; los: number; ut: number }> = {
     troll: { land: 0.72, los: 1.25, ut: 1.6 },
     kjempe: { land: 1.5, los: 2.35, ut: 2.8 },
 };
-/** Hvor mye større de tegnes enn de er bygd. En ulv skal nå deg til brystet, og et troll skal rage over deg. */
+/** Hvor mye større de tegnes enn de er bygd. Størrelsen skal si hvor farlig den er: en ulv når deg til hofta, og et troll rager over deg. */
 export const STORRELSE: Record<Dyr, number> = {
-    ulv: 1.42,
-    tusse: 1.12,
-    edderkopp: 1.38,
+    ulv: 0.73,
+    tusse: 0.65,
+    edderkopp: 0.77,
     troll: 1.52,
     kjempe: 1,
 };
+/** De sterkeste er litt større enn de svake av samme slag. */
+const vokst = (k: Kryp) =>
+    1 + klem((k.styrke - 1) / 7, 0, 1) * (ARTER[k.dyr].tung > 2 ? 0.12 : 0.3);
 /** Så langt ut i slaget (0-1) treffer det. Det samme øyeblikket som reglene bruker. */
 const TREFFER = 0.364;
 /** Det kroppen husker fra forrige bilde, så den gynger etter et slag og reiser seg mykt. */
@@ -109,10 +112,10 @@ export class Flokk {
                 k.startsWith('kj')
                     ? 4
                     : k === 'eddbein'
-                      ? 96
+                      ? 240
                       : /bein|arm|fram|bak/.test(k)
-                        ? 48
-                        : 24
+                        ? 96
+                        : 48
             );
             m.castShadow = m.receiveShadow = true;
             m.frustumCulled = false;
@@ -344,7 +347,7 @@ export class Flokk {
             s =
                 v.vis *
                 STORRELSE[k.dyr] *
-                (k.stor ?? 1 + (k.styrke - 1) * 0.12) *
+                (k.stor ?? vokst(k)) *
                 (dod
                     ? 1 + jevn(dod, los - 0.12, los) * 0.12 - jevn(dod, los, los + 0.2) * 1.12
                     : 1);
@@ -824,9 +827,9 @@ const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle']
     F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
 export const HOYDE: Record<Dyr, number> = {
-    ulv: 2.8,
-    tusse: 2.6,
-    edderkopp: 2.7,
+    ulv: 1.75,
+    tusse: 1.8,
+    edderkopp: 1.65,
     troll: 6.1,
     kjempe: 6.6,
 };

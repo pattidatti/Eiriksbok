@@ -6,9 +6,9 @@ import { jevn, klem } from '../regler/tall';
 
 /** Hvor brede og høye de er slik de tegnes: radien og toppen av hodet, i meter. */
 const KROPP: Record<Dyr, [r: number, h: number]> = {
-    ulv: [0.85, 1.7],
-    tusse: [0.6, 2],
-    edderkopp: [1.25, 1.7],
+    ulv: [0.5, 0.95],
+    tusse: [0.4, 1.3],
+    edderkopp: [0.75, 1],
     troll: [1.7, 4.5],
     kjempe: [2, 6],
 };
