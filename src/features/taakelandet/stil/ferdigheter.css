@@ -206,7 +206,7 @@
 }
 
 /* Når tastaturet på telefonen er oppe, legger vinduet seg i det som er igjen av skjermen. Settes i tastatur.ts. */
-.taake .taake-bak.skriver .taake-vindu.taake-vindu {
+.taake .taake-bak.skriver .taake-vindu.taake-vindu.taake-vindu {
     top: 0 !important;
     height: calc(100% - 24px);
     max-height: none;
@@ -217,7 +217,7 @@
     display: none;
 }
 /* Ligger telefonen, er det bare så vidt plass til feltet og et par treff. */
-.taake .taake-bak.skriver.lav .taake-vindu.taake-vindu {
+.taake .taake-bak.skriver.lav .taake-vindu.taake-vindu.taake-vindu {
     height: calc(100% - 10px);
     margin-top: 5px;
 }
