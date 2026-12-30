@@ -180,6 +180,8 @@ import { Bryllup } from './bryllup';
 import { bukken } from './regler/bukk';
 import { Brutroll } from './brutroll';
 import { Brutrollet } from './hendelser/brutrollet';
+import { Aasene } from './hendelser/aasene';
+import type { Fortelling } from './hendelser/fortelling';
 import { Skogen } from './hendelser/skogen';
 import { glemBrua } from './scene/brua';
 import { glemBryllup } from './scene/bryllup';
@@ -321,6 +323,12 @@ export class Spill {
     readonly brutrollet = new Brutrollet(this);
     /** Oppdragene på Skogkanten. */
     readonly skogen = new Skogen(this);
+    readonly aasene = new Aasene(this);
+    /** Basene med egen historie, etter navnet i `bok.id`. */
+    readonly historier: Record<string, Fortelling<string>> = {
+        aas: this.aasene as unknown as Fortelling<string>,
+    };
+    private historiene = Object.values(this.historier);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -660,6 +668,7 @@ export class Spill {
         this.perpost.skyvUt(p, r);
         this.brutrollet.skyvUt(p, r, bunn);
         this.skogen.skyvUt(p, r);
+        for (const h of this.historiene) h.skyvUt(p, r);
     };
     private kameraverden: Kameraverden = {
         hoyder: this.hoyder,
@@ -3077,6 +3086,7 @@ export class Spill {
         this.perpost.steg(dt);
         this.brutrollet.steg(dt);
         this.skogen.steg(dt);
+        for (const h of this.historiene) h.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
         // Sola venter på eleven som fortsatt velger klær.
@@ -3433,6 +3443,7 @@ export class Spill {
                 this.perpost.bruk() ??
                 this.brutrollet.bruk() ??
                 this.skogen.bruk() ??
+                this.historiene.reduce<Bruk>((b, h) => b ?? h.bruk(), null) ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??
@@ -3811,6 +3822,7 @@ export class Spill {
         this.borghild.tegn();
         this.perpost.tegn();
         this.skogen.tegn();
+        for (const h of this.historiene) h.tegn();
         this.bryllup.tegn();
         this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
@@ -3834,6 +3846,7 @@ export class Spill {
             if (!k.tvist && !bukken(k))
                 this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
         this.tyven.tegnTusser(this.flokk);
+        this.aasene.tegnUlven(this.flokk);
         this.bryllup.tegnTroll(this.flokk);
         this.flokk.ferdig();
         this.haugM.tom();
@@ -3918,6 +3931,7 @@ export class Spill {
         this.perpost.dispose();
         this.brutrollet.dispose();
         this.skogen.dispose();
+        for (const h of this.historiene) h.dispose();
         this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();

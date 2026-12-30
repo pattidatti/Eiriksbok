@@ -328,6 +328,7 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
    _Før steg 3 må handelsplanen være klar. Utstyrsplanen er godkjent. De henger sammen: det folk vil ha på seg, er det de handler med._
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
+   Åsene er bygd: «Varden som lyver», ulven i flokken og Halvard, med ni kamper og sjefen Gneisten. Stedene, trinnene og replikkene står i `regler/aasfolk.ts`, det som skjer i `hendelser/aasene.ts`, og det som er felles for historier i en base i `regler/fortelling.ts` og `hendelser/fortelling.ts`. En ny base bygges på samme måte.
 4. **Storskogen** (de fire oppdragene på Skogkanten er bygd): Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Byen.
 5. **Kysten:** Havna og Revet, og flåten.
 6. **Lyktestad**, etter byplanen.

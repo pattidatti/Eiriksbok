@@ -55,7 +55,7 @@ export type Tilstand =
  */
 export type Verv = 'vakt' | 'kaster' | 'skjold' | Sjef | Bukkeslag;
 /** Sjefene i festningene. Hver av dem har to slag bare han har. */
-export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud';
+export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud' | 'gneist';
 export type Sjefen = {
     navn: string;
     dyr: Dyr;
@@ -81,6 +81,8 @@ export const SJEFER: Record<Sjef, Sjefen> = {
     vev:    { navn: 'Vevmora',      dyr: 'edderkopp', liv: 13.4, skade: 1.5, fart: 0.95, xp: 36, stor: 3.6, bred: 1.8, rekke: 4.6,  varsel: 0.85, slag: ['vev', 'skjul'] },
     // Brudgommen i Huldreberget. Livet hans står i huler.ts.
     brud:   { navn: 'Brudgommen Gyllenhale', dyr: 'tusse', liv: 19, skade: 1.1, fart: 0.85, xp: 36, stor: 3.3, bred: 1.15, rekke: 4.3, varsel: 0.95, slag: ['ringdans', 'virvel'] },
+    // Tussen som tenner den gale varden i Åsene. Han er sjef i en leir, og ikke i en festning.
+    gneist: { navn: 'Gneisten',    dyr: 'tusse',     liv: 9,   skade: 1.05, fart: 0.9, xp: 20, stor: 2.5, bred: 0.9,  rekke: 3.6,  varsel: 0.85, slag: ['ildsving', 'ildspor'] },
 };
 /** Rekkefølgen går over nettet. Nye legges til sist, og det er plass til femten. */
 export const VERV: Verv[] = [
@@ -96,6 +98,7 @@ export const VERV: Verv[] = [
     'kje',
     'bukk',
     'bruse',
+    'gneist',
 ];
 export type Kryp = {
     id: number;
@@ -464,7 +467,9 @@ export type Storslag =
     | 'vev'
     | 'skjul'
     | 'ringdans'
-    | 'virvel';
+    | 'virvel'
+    | 'ildsving'
+    | 'ildspor';
 /** `slag` på monsteret er 100 for hvert nummer her, pluss avstanden til eleven i kvarte meter. Nye legges til sist. */
 const KODER: Storslag[] = [
     'rot',
@@ -478,6 +483,8 @@ const KODER: Storslag[] = [
     'skjul',
     'ringdans',
     'virvel',
+    'ildsving',
+    'ildspor',
 ];
 /** Stokken fikk sitt eget tall før de andre slagene kom. */
 const STOKK = 3,
@@ -620,6 +627,17 @@ export const STORSLAG: Record<Storslag, Stor> = {
                 l: 17,
                 halv: 0.46,
             })),
+    },
+    /** Gneisten: den brennende stokken i en stor bue foran ham, og tre striper av ild. Bak ham er du trygg. */
+    ildsving: {
+        tid: 1.35,
+        kast: 9,
+        soner: (k) => [{ form: 'vifte', x: k.x, z: k.z, v: k.r, l: 8.2, halv: 1.5 }],
+    },
+    ildspor: {
+        tid: 1.5,
+        kast: 6,
+        soner: (k) => [-0.55, 0, 0.55].map((v) => banen(k, k.r + v, 17, 1.25)),
     },
 };
 const iSone = (q: Sone, x: number, z: number, r: number) => {

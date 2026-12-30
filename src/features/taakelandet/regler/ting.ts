@@ -51,7 +51,10 @@ export type Tingen =
     | 'husdor'
     | 'barnestovel'
     | 'barnelykt'
-    | 'hoggergryte';
+    | 'hoggergryte'
+    | 'solspeil'
+    | 'halsbaand'
+    | 'baerestol';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -126,6 +129,9 @@ export const TING: Record<Tingen, Info> = {
     barnestovel: { navn: 'Liten støvel', stabel: 1, pris: 2, slag: 'vare', om: 'Det står «Tiril» sydd inni. Vis den til noen.' },
     barnelykt:   { navn: 'Lykta til Tiril', stabel: 1, pris: 20, slag: 'vare', om: 'Støvelen henger under. Så kjenner hun den.' },
     hoggergryte: { navn: 'Hoggergryte', stabel: 1, pris: 18, slag: 'vare', om: 'Nok til en hel base. Hell den i den store gryta.' },
+    solspeil:    { navn: 'Solspeil', stabel: 1, pris: 30, slag: 'vare', om: 'Blankt kobber på stramt skinn. Fanger sola.' },
+    halsbaand:   { navn: 'Halsbånd', stabel: 1, pris: 16, slag: 'vare', om: 'Til en ulv som ikke er farlig. Med et merke av kobber.' },
+    baerestol:   { navn: 'Bærestol', stabel: 1, pris: 20, slag: 'vare', om: 'Til ryggen din. Den som sitter, ser bakover.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -402,6 +408,10 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('husdor',     'arbeidsbenk', 'snekre', 1,  80, [['tre', 8], ['tau', 1]], ting('husdor')),
     o('barnelykt',  'arbeidsbenk', 'snekre', 1,  80, [['barnestovel', 1], ['krukke', 1], ['silke', 1]], ting('barnelykt')),
     o('hoggergryte', 'gryte',      'koke',   1,  80, [['kjott', 4], ['urt', 3]], ting('hoggergryte')),
+    // Til historien i Åsene. Se aasfolk.ts.
+    o('solspeil',   'arbeidsbenk', 'snekre', 1,  80, [['kobbermalm', 4], ['skinn', 1]], ting('solspeil')),
+    o('halsbaand',  'arbeidsbenk', 'snekre', 1,  60, [['skinn', 2], ['kobbermalm', 1]], ting('halsbaand')),
+    o('baerestol',  'arbeidsbenk', 'snekre', 1,  80, [['tre', 6], ['tau', 1]], ting('baerestol')),
     o('tauHaar',    'arbeidsbenk', 'snekre', 1,  16, [['trollhaar', 1]], ting('tau', 3)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),

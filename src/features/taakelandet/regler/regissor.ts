@@ -29,6 +29,10 @@ export type Kort = {
     land?: Land[];
     /** Den hører til historien, og blir ferdig selv om eleven bruker lang tid. */
     historie?: boolean;
+    /** Så sterke er monstrene, om det ikke skal følge av stedet. */
+    niva?: number;
+    /** En sjef blir ikke så mye sterkere av at den som kommer er det. */
+    sjef?: boolean;
     /** Den må skje nær en vei, eller et stykke unna veien. */
     vei?: 'ved' | 'borte';
 };

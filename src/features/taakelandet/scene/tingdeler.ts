@@ -4,6 +4,7 @@ import * as T from 'three';
 import { fro, ny, type Bygg } from './bygg';
 import { ball, dreid, ring, slange, stang, toy } from './former';
 import type { Tingen } from '../regler/ting';
+import { baandet, speilskive, stolen } from './aasdeler';
 import { barnelykta, dorblad, fakkelen, gryteinnhold, stovelen } from './skogdeler';
 
 type P3 = [number, number, number];
@@ -1683,6 +1684,21 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
             5
         );
         return b;
+    },
+    solspeil: () => {
+        const b = ny();
+        speilskive(b, 0.5);
+        return kipp(b, -0.25, 0.52);
+    },
+    halsbaand: () => {
+        const b = ny();
+        baandet(b, 0.36);
+        return kipp(b, 0.55, 0.45);
+    },
+    baerestol: () => {
+        const b = ny();
+        stolen(b);
+        return kipp(b, 0, 0.3);
     },
 };
 /** Vipper en ferdig form framover og til siden, så den viser seg fram. */

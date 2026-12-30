@@ -41,14 +41,14 @@ describe('pynten', () => {
     });
     it('gir bare pynt for noe som er vanskelig', () => {
         const l = SKATTER.filter(deles);
-        expect(l).toHaveLength(26);
+        expect(l).toHaveLength(27);
         for (const q of l) expect(q.fra, q.id).toMatch(/^(festning|kjempe|hule|mester):/);
         for (const h of HULER)
             expect(skattFra(`hule:${h.id}`) ?? skattFra(`kjempe:${h.id}`), h.id).toBeTruthy();
         for (const q of l)
             if (q.fra.startsWith('hule:'))
                 expect(
-                    HULER.some((h) => `hule:${h.id}` === q.fra),
+                    HULER.some((h) => `hule:${h.id}` === q.fra) || q.fra === 'hule:varde',
                     q.fra
                 ).toBe(true);
         for (const k of KAPPER) expect(skattFra(k.krever)?.navn).toBe(k.navn);

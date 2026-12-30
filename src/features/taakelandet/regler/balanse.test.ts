@@ -18,6 +18,8 @@ import {
     type Treff,
 } from './kryp';
 import { fyllBakhold, type Bakhold } from './bakhold';
+import { stegManus, type Manus } from './manus';
+import { EGNE_KORT, kampniva } from './scener';
 import { gruveVed } from './gruver';
 import { HENT, lagRute, type Vekst } from './natur';
 import { Stoffer } from './stoffer';
@@ -61,6 +63,8 @@ const DT = 1 / 30,
         skjold: n,
     });
 
+/** Så lenge varte den siste kampen, i sekunder. */
+let varte = 0;
 /** Slåss til alle er slått, eller eleven faller. Svarer med hvor stor del av livet som er igjen. */
 const slaass = (
     alle: Kryp[],
@@ -69,7 +73,9 @@ const slaass = (
     r: () => number,
     mat: number,
     hule: Hule | null,
-    niva = NIVA[n]
+    niva = NIVA[n],
+    /** En kamp med manus slipper flere løs underveis, og sier fra når den er over. */
+    manus?: (dt: number, elev: P & { r: number }) => boolean
 ) => {
     const u = sett(n),
         J = { ...start, id: 0, r: 0.35, ute: false, skjult: false, fart: 5 },
@@ -97,7 +103,11 @@ const slaass = (
     for (let t = 0; t < 240 && liv > 0; t += DT) {
         const lever = alle.filter((k) => k.t !== 'dod'),
             h: Treff[] = [];
-        if (!lever.length) return liv / maks;
+        if (manus ? manus(DT, J) : !lever.length) {
+            varte = t;
+            return liv / maks;
+        }
+        if (!lever.length) continue;
         for (const k of lever) stegKryp(k, DT, o, h);
         spre(lever);
         usaarbar -= DT;
@@ -389,6 +399,73 @@ describe('stigen fra kobber til stjerne', () => {
             expect(for_, o.id).toBeTruthy();
             expect(o.niva + (for_.benk === 'smie' ? 0 : 5), o.id).toBeGreaterThan(for_.niva);
             expect(xpFor(o.niva), o.id).toBeLessThan(10_000);
+        }
+    });
+});
+
+describe('kampene i historiene', () => {
+    // Hvilke trinn eleven har på seg, og hvilket nivå, når historien når dem.
+    const KAMPER = EGNE_KORT.filter((k) => k.niva);
+    it.each(KAMPER.map((k) => [k.id, k] as const))('%s er spennende, men går an', (id, kort) => {
+        const prov = (n: Trinn, niva: number) => {
+            let sum = 0,
+                fall = 0,
+                tid = 0;
+            for (let fro = 1; fro <= 24; fro++) {
+                const alle: Kryp[] = [],
+                    m: Manus = {
+                        id,
+                        nr: 7,
+                        x: 0,
+                        z: 0,
+                        r: 0,
+                        fro,
+                        t: 0,
+                        fase: 0,
+                        ft: 0,
+                        styrke: styrkeFor(kampniva(kort, niva)),
+                        mer: 0,
+                        flagg: 0,
+                        n: -1,
+                        d: [],
+                    };
+                const igjen = slaass(
+                    alle,
+                    n,
+                    { x: 0, z: 9 },
+                    lagTilfeldig(fro),
+                    2,
+                    null,
+                    niva,
+                    (dt, J) => {
+                        stegManus(m, dt, {
+                            liste: alle,
+                            folk: [{ ...J, id: 0, fart: 5, borte: false, lys: false }],
+                            kolliderer: () => {},
+                            ny: (k) => void alle.push(k),
+                            fjern: (k) => void alle.splice(alle.indexOf(k), 1),
+                        });
+                        return !!m.over;
+                    }
+                );
+                sum += igjen;
+                fall += +(igjen <= 0);
+                tid += igjen > 0 ? varte : 0;
+            }
+            return { igjen: sum / 24, fall: fall / 24, tid: tid / Math.max(1, 24 - fall) };
+        };
+        // Med første utstyr, med kobber, og for den som kommer sent og er sterkere. Sjefen har ingen speil her.
+        const enkel = prov(1, kort.niva!),
+            lav = prov(2, kort.niva!),
+            hoy = prov(2, kort.niva! + 4);
+        if (process.env.VIS) console.log(id, JSON.stringify([enkel, lav, hoy]));
+        const sjef = id === 'gneisten';
+        expect(enkel.fall).toBeLessThan(sjef ? 0.75 : 0.3);
+        for (const q of [lav, hoy]) {
+            expect(q.fall).toBeLessThan(sjef ? 0.5 : 0.15);
+            expect(q.igjen).toBeLessThan(0.85);
+            expect(q.tid).toBeGreaterThan(10);
+            expect(q.tid).toBeLessThan(60);
         }
     });
 });

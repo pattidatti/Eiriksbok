@@ -6,7 +6,22 @@
 // og tilbake igjen midt i, uten at noe forsvinner.
 
 import { bakke, vannflate, veiVed } from './kart';
-import { ARTER, URO, nyttKryp, skad, uro, type Dyr, type Kryp, type Mal, type Treff } from './kryp';
+import {
+    ARTER,
+    URO,
+    gjorLeder,
+    gjorSjef,
+    nyttKryp,
+    sjefen,
+    skad,
+    tilpassSjef,
+    uro,
+    type Dyr,
+    type Kryp,
+    type Mal,
+    type Sjef,
+    type Treff,
+} from './kryp';
 import { klem, lagTilfeldig, vinkel, type Tilfeldig } from './tall';
 
 export type Manus = {
@@ -738,7 +753,220 @@ const vevvakt: Skrift = {
     steg: (q) => !q.levende.length || q.m.t > 240,
 };
 
+/* ---------- kampene i historiene: flokker som kommer etter hverandre ---------- */
+type Kjempende = Dyr | 'skjold' | 'kaster' | 'vakt' | `${Dyr}leder`;
+type Flokkvalg = {
+    /** Hvem som kommer, én liste for hver gang. Høyst tolv til sammen. */
+    kom: Kjempende[][];
+    /** Så langt fra midten kommer de. */
+    ut?: number;
+    /** De første står her, i meter fra midten, og venter til noen kommer. */
+    plasser?: [number, number][];
+    /** De første går i ring rundt midten til noen er så nær. */
+    ring?: number;
+    /** De går etter det som står i midten. Så mye tåler det. */
+    maal?: number;
+    /** Så svake er de, ganger resten. */
+    ganger?: number;
+};
+/** Ødelagt: det du skulle passe på, falt. Kampen er tapt, og du kan prøve igjen. */
+export const TAPT = 9;
+/** Så lenge er speilet klart igjen etter at det har blendet noen, og så lenge ligger de. */
+export const BLEND = { hvert: 9, ligger: 2.8, langt: 17, sjef: 4 };
+const flokkene = (o: Flokkvalg): Skrift => {
+    const slipp = (q: Regi, bolge: number) => {
+        const { m } = q,
+            l = [...o.kom[bolge]],
+            sist = bolge === o.kom.length - 1,
+            igjen = 12 - m.n - o.kom.slice(bolge + 1).reduce((a, b) => a + b.length, 0);
+        // Er dere flere, kommer det flere. Men aldri så mange at siste flokk ikke får plass.
+        for (let i = 0; i < Math.min(sist ? 2 : 1, m.mer) && l.length < igjen; i++)
+            l.push(l[0].startsWith('ulv') ? 'ulv' : l[0] === 'troll' ? 'tusse' : 'tusse');
+        l.forEach((hvem, i) => {
+            const staar = !bolge && o.plasser?.[i],
+                a = (i / l.length) * 6.283 + bolge * 1.9 + (m.fro % 63) / 10,
+                d = !bolge && o.ring ? 2.8 : (o.ut ?? 15),
+                leder = hvem.endsWith('leder'),
+                dyr = (leder ? hvem.slice(0, -5) : hvem in ARTER ? hvem : 'tusse') as Dyr,
+                k = q.ny(
+                    dyr,
+                    staar
+                        ? [m.x + staar[0], m.z + staar[1]]
+                        : [m.x + Math.sin(a) * d, m.z + Math.cos(a) * d],
+                    { styrke: m.styrke * (o.ganger ?? 1), stor: leder ? 1 : 0.95 + (i % 3) * 0.06 }
+                );
+            if (!leder && !(hvem in ARTER)) k.verv = hvem as 'skjold';
+            if (leder) gjorLeder(k);
+            if (o.maal) k.lag = 'tusser';
+            if (!staar && !(o.ring && !bolge)) k.sint = 14;
+        });
+        m.fase = bolge + 1;
+        m.ft = 0;
+    };
+    return {
+        lag(q) {
+            q.m.d = [o.maal ?? 0, 0];
+            slipp(q, 0);
+        },
+        steg(q, dt) {
+            const { m, levende: l } = q;
+            m.d[1] = Math.max(0, m.d[1] - dt);
+            if (o.maal && m.d[0] <= 0) {
+                q.bytt(TAPT);
+                return true;
+            }
+            if (o.ring && m.fase === 1) {
+                const naer = q.naermest().d < o.ring || l.some((k) => k.liv < k.maks);
+                for (const k of l) {
+                    const a = m.t * 0.6 + (k.rolle![1] / m.n) * 6.283;
+                    if (naer) {
+                        k.vei = null;
+                        k.sint = Math.max(k.sint, 8);
+                    } else
+                        k.vei = {
+                            x: m.x + Math.sin(a) * 2.9,
+                            z: m.z + Math.cos(a) * 2.9,
+                            fart: 0.6,
+                        };
+                    hjemHer(k);
+                }
+            } else if (!o.plasser || m.fase > 1)
+                // De er ute etter deg, og går ikke hjem før det er avgjort.
+                for (const k of l) {
+                    const { f, d } = q.naermest(k);
+                    k.sint = Math.max(k.sint, 2);
+                    paaPlass(k);
+                    // Går du et stykke unna, kommer de etter.
+                    k.vei = f && !k.lag && d > 14 && d < 70 ? { x: f.x, z: f.z, fart: 0.75 } : null;
+                }
+            // Den neste flokken kommer når det nesten er tomt.
+            if (m.fase < o.kom.length && l.length < 2) slipp(q, m.fase);
+            return m.fase >= o.kom.length && !l.length;
+        },
+        valg(q, v) {
+            if (v !== 'blink' || q.m.d[1] > 0) return;
+            q.m.d[1] = BLEND.hvert;
+            for (const k of q.levende)
+                if (AVSTAND(k, q.m) < BLEND.langt) blend(k, tungere(k) ? 1.4 : BLEND.ligger);
+        },
+        ...(o.maal && {
+            maal: (m: Manus) => ({ x: m.x, z: m.z, bare: 'tusser' }),
+            treff(m: Manus, skade: number) {
+                // Er dere mange, slår også mange på det.
+                m.d[0] -= skade * 0.34 * (3 / Math.max(3, 3 + m.mer));
+            },
+        }),
+    };
+};
+const tungere = (k: Kryp) => k.dyr === 'troll' || (k.stor ?? 1) > 1.2;
+/** Lyset fra speilet: den slipper det den holder på med, og ser ingenting. */
+const blend = (k: Kryp, tid: number) => {
+    k.t = 'nede';
+    k.tid = tid;
+    k.slag = 0;
+    k.vx = k.vz = 0;
+};
+/** En sjef ute i landet, og de som kommer når han er halvveis slått. */
+const sjefskamp = (hvem: Sjef, dyr: Dyr, hjelp: Kjempende[][]): Skrift => ({
+    lag(q) {
+        const k = gjorSjef(q.ny(dyr, [q.m.x, q.m.z]), hvem);
+        tilpassSjef(k, q.folk.length);
+        q.m.d = [0, 0];
+    },
+    steg(q, dt) {
+        const { m, levende: l } = q,
+            k = l.find((p) => sjefen(p));
+        m.d[1] = Math.max(0, m.d[1] - dt);
+        if (!k) {
+            // Uten sjefen vil ingen av dem slåss mer.
+            for (const p of l) p.redd ??= 1.2 + (p.rolle![1] % 3) * 0.5;
+            return !l.length;
+        }
+        if (m.fase < hjelp.length && k.liv < k.maks * (m.fase ? 0.33 : 0.66)) {
+            hjelp[m.fase].forEach((h, i) => {
+                const a = i * 2.4 + m.fase,
+                    p = q.ny(h in ARTER ? (h as Dyr) : 'tusse', [
+                        m.x + Math.sin(a) * 13,
+                        m.z + Math.cos(a) * 13,
+                    ]);
+                if (!(h in ARTER)) p.verv = h as 'skjold';
+                p.sint = 14;
+            });
+            q.bytt(m.fase + 1);
+        }
+        for (const p of l) if (p !== k && !p.redd) paaPlass(p);
+    },
+    valg(q, v) {
+        const k = q.levende.find((p) => sjefen(p));
+        if (v !== 'blink' || !k || q.m.d[1] > 0) return;
+        // Løfter han våpenet, mister han det. Ellers snur han seg bare bort et øyeblikk.
+        const godt = k.t === 'varsel';
+        q.m.d[1] = godt ? BLEND.hvert : 3.5;
+        blend(k, godt ? BLEND.sjef : 0.9);
+    },
+});
+
 const SKRIFT: Record<string, Skrift> = {
+    aasvogn: flokkene({
+        kom: [
+            ['tusse', 'tusse', 'tusse'],
+            ['tusse', 'kaster', 'tusse'],
+        ],
+        ring: 13,
+        ut: 16,
+    }),
+    aasvarde: flokkene({
+        kom: [
+            ['tusse', 'tusse', 'tusse', 'skjold'],
+            ['tusse', 'kaster', 'tusseleder'],
+        ],
+        ut: 17,
+    }),
+    aasspeil: flokkene({
+        kom: [
+            ['tusse', 'tusse', 'tusse'],
+            ['tusse', 'tusse', 'skjold'],
+            ['tusse', 'kaster', 'tusse', 'tusseleder'],
+        ],
+        ut: 19,
+        maal: 100,
+    }),
+    aaslokk: flokkene({
+        kom: [
+            ['tusse', 'tusse', 'tusse'],
+            ['tusse', 'skjold', 'tusse', 'kaster'],
+        ],
+        ut: 18,
+    }),
+    aasleir: flokkene({
+        kom: [['vakt', 'skjold', 'kaster', 'tusse', 'skjold']],
+        plasser: [
+            [-15, 6],
+            [-8, 3],
+            [3, 9],
+            [6, -2],
+            [-1, -8],
+        ],
+    }),
+    aasgrind: flokkene({
+        kom: [
+            ['tusse', 'tusse', 'tusse'],
+            ['tusse', 'kaster', 'tusseleder'],
+        ],
+        ut: 17,
+    }),
+    gneisten: sjefskamp('gneist', 'tusse', [
+        ['tusse', 'tusse'],
+        ['tusse', 'skjold'],
+    ]),
+    aasulver: flokkene({
+        kom: [
+            ['ulv', 'ulv', 'ulv'],
+            ['ulv', 'ulv', 'ulvleder'],
+        ],
+        ut: 17,
+    }),
+    aastroll: flokkene({ kom: [['troll'], ['tusse', 'tusse']], ut: 9 }),
     vevvakt,
     engtyvene,
     tyvene,

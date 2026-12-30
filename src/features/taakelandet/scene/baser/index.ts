@@ -1,6 +1,7 @@
 // Basene som har fått sin egen tegning. Resten bruker ringen i ../basetegning.ts til de får sin.
 
 import type { Modell, Tegner } from './deler';
+import * as aasene from './aasene';
 import * as havna from './havna';
 import * as passet from './passet';
 import * as rotdypet from './rotdypet';
@@ -9,6 +10,7 @@ import * as skogkanten from './skogkanten';
 type Base = { modeller: Record<string, Modell>; tegn: (t: Tegner) => void };
 /** Etter nummeret i `STED`. */
 export const EGNE: Partial<Record<number, Base>> = {
+    2: aasene,
     3: skogkanten,
     5: rotdypet,
     6: havna,

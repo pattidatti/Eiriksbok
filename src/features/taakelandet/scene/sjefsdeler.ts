@@ -27,6 +27,12 @@ export const SJEFSDELER: Record<
         vaapen: 'felebue',
         farge: [1.25, 1.08, 1.02],
     },
+    gneist: {
+        kropp: 'gneistkappe',
+        hode: 'gneisthaar',
+        vaapen: 'brannstokk',
+        farge: [1.25, 0.82, 0.62],
+    },
 };
 const speil = (f: (s: number) => void) => [-1, 1].forEach(f);
 const TANG = ['#3f8a66', '#2f6b52', '#5aa877'],
@@ -582,10 +588,164 @@ const brud = (d: Record<string, Bygg>) => {
     ball(f, 0.05, GULL, 0, 0, -0.44, 0, 0, 0, 1, 2);
     ball(f, 0.045, GULL, 0, 0, 1.67, 0, 0, 0, [1, 1, 1.5], 2);
 };
+/** Gneisten: en diger tusse i ei svidd kappe, med hår som brenner. Han har stjålet en stokk fra en varde. */
+const gneist = (d: Record<string, Bygg>) => {
+    const SVIDD = ['#3a2a2c', '#4d3431', '#2c2126'],
+        k = (d.gneistkappe = ny());
+    dreid(
+        k,
+        [
+            [0.52, -0.2],
+            [0.45, 0.06],
+            [0.36, 0.3],
+            [0.35, 0.5],
+            [0.23, 0.63],
+        ],
+        13,
+        (x, y, z) =>
+            y < -0.1
+                ? GLO
+                : z > 0.2 && Math.abs(x) < 0.13
+                  ? '#c9582e'
+                  : SVIDD[Math.abs(Math.floor((x + z) * 9)) % 3]
+    );
+    // Kanten er brent opp i taggete fliker.
+    for (let i = 0; i < 13; i++) {
+        const a = i * 0.483;
+        k.kjegle(
+            0.11,
+            0.26,
+            4,
+            SVIDD[i % 3],
+            Math.sin(a) * 0.5,
+            -0.27,
+            Math.cos(a) * 0.5,
+            Math.PI,
+            a
+        );
+    }
+    speil((s) => {
+        ball(k, 0.19, JERN[1], s * 0.35, 0.52, 0, 0, 0, 0, [1.2, 0.6, 1.1], 1);
+        k.kjegle(0.07, 0.3, 5, JERN[2], s * 0.46, 0.66, 0, 0, 0, -s * 0.5);
+    });
+    // Et kjede av jernbiter fra vardekurvene han har ødelagt.
+    for (let i = 0; i < 7; i++) {
+        const a = (i - 3) * 0.3;
+        ball(
+            k,
+            0.045,
+            i % 2 ? GULL : JERN[2],
+            Math.sin(a) * 0.34,
+            0.42 - Math.cos(a) * 0.07,
+            Math.cos(a) * 0.36,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+    }
+    const h = (d.gneisthaar = ny());
+    // Flammer i tre ringer der hetta er: mørkest ytterst og nesten hvite i midten.
+    for (const [n, r, hoy, farge] of [
+        [8, 0.3, 0.42, '*#ff5a1c'],
+        [6, 0.2, 0.62, GLO],
+        [4, 0.09, 0.8, '*#ffd45a'],
+    ] as const)
+        for (let i = 0; i < n; i++) {
+            const a = (i / n) * 6.283 + r * 3;
+            slange(
+                h,
+                [
+                    [Math.sin(a) * r, 0.3, Math.cos(a) * r - 0.03],
+                    [Math.sin(a) * r * 1.35, 0.3 + hoy * 0.5, Math.cos(a) * r * 1.35 - 0.06],
+                    [Math.sin(a + 0.7) * r * 0.8, 0.3 + hoy, Math.cos(a + 0.7) * r * 0.8 - 0.16],
+                ],
+                0.1,
+                0.01,
+                farge,
+                5,
+                5
+            );
+        }
+    ring(h, 0.35, 0.06, JERN[1], Math.PI * 2, 14, 0, 0.29, -0.02, Math.PI / 2 - 0.12);
+    speil((s) =>
+        slange(
+            h,
+            [
+                [s * 0.1, 0.27, 0.32],
+                [s * 0.2, 0.33, 0.31],
+                [s * 0.31, 0.32, 0.22],
+            ],
+            0.05,
+            0.02,
+            '*#ffb347',
+            5,
+            4
+        )
+    );
+    const w = (d.brannstokk = ny());
+    slange(
+        w,
+        [
+            [0, 0, -0.4],
+            [0.03, 0.02, 0.3],
+            [-0.02, 0, 0.95],
+            [0, 0.03, 1.5],
+        ],
+        0.075,
+        0.17,
+        (_x, _y, z) => (z > 0.95 ? '#2b2022' : '#7d5333'),
+        9,
+        8
+    );
+    for (let i = 0; i < 6; i++) {
+        const a = i * 1.047;
+        slange(
+            w,
+            [
+                [Math.sin(a) * 0.15, Math.cos(a) * 0.15, 0.95 + (i % 2) * 0.1],
+                [Math.sin(a + 0.4) * 0.18, Math.cos(a + 0.4) * 0.18, 1.25],
+                [Math.sin(a) * 0.15, Math.cos(a) * 0.15, 1.55],
+            ],
+            0.03,
+            0.015,
+            GLO,
+            4,
+            4
+        );
+    }
+    for (let i = 0; i < 9; i++) {
+        const a = i * 2.4,
+            r = 0.07 + (i % 3) * 0.05;
+        slange(
+            w,
+            [
+                [Math.sin(a) * r, Math.cos(a) * r, 1.4],
+                [Math.sin(a) * r * 1.9, Math.cos(a) * r * 1.9 + 0.1, 1.7],
+                [Math.sin(a) * r * 0.7, Math.cos(a) * r * 0.7 + 0.26, 2 + (i % 2) * 0.16],
+            ],
+            0.09,
+            0.01,
+            ['*#ff5a1c', GLO, '*#ffd45a'][i % 3],
+            5,
+            5
+        );
+    }
+};
+/** Halsbåndet til Gammelulven, festet på kroppen til ulven. */
+const ulvebaand = (d: Record<string, Bygg>) => {
+    const b = (d.ulvebaand = ny());
+    ring(b, 0.36, 0.055, '#b8402f', Math.PI * 2, 16, 0, 0.12, 0.5, -0.35, 0, 0, [1, 1.05, 1.3]);
+    ball(b, 0.1, '#ffb066', 0, -0.27, 0.66, 0.2, 0, 0, [1, 1, 0.35], 2);
+};
+
 export const sjefsdeler = (d: Record<string, Bygg>) => {
     draug(d);
     fimbul(d);
     slagg(d);
     vev(d);
     brud(d);
+    gneist(d);
+    ulvebaand(d);
 };
