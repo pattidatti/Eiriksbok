@@ -517,6 +517,13 @@ export class Hulescene {
         const F = SONE.map((s) => new T.Color(s.stein)),
             C = new T.Color();
         this.kanten.forEach((p, i) => {
+            // Nisjene er for små til pynt. Den fylte dem, så det så ut som en vegg.
+            if (
+                this.h.rom.some(
+                    (q) => q.slag === 'nisje' && Math.hypot(p.x - q.x, p.z - q.z) < q.r + 1
+                )
+            )
+                return;
             const a = rutetall(Math.round(p.x * 4), Math.round(p.z * 4), 41),
                 b = rutetall(Math.round(p.x * 4), Math.round(p.z * 4), 42),
                 c = rutetall(Math.round(p.x * 4), Math.round(p.z * 4), 43),
