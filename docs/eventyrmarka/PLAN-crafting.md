@@ -124,22 +124,24 @@ Hjemmet skal være **bedre enn byen**, aldri nødvendig. Gruvene kom først.
 
 ### Steg 0: Gruvene (bygd)
 
-Laget etter Old School RuneScape: én malm per stein, tomme steiner som blir stående og fylles igjen, bedre hakke gir fart, og nivået sier hva du klarer.
+Én malm per stein. Steinen går i stykker for hvert slag, forsvinner når den er tom, og kommer tilbake etter en fast tid. Bedre hakke gir fart, og nivået sier hva du klarer. Hver gruve ligger ved den basen der malmen trengs, se `VERDENSPLAN.md`, del 3.
 
-| Gruve          | Hvor                        | Malm        | Grave |
-| -------------- | --------------------------- | ----------- | ----- |
-| Kobbergruva    | Rett utenfor vestporten     | Kobber      | 1     |
-| Frostgruva     | Ved Fossen på Fjellet       | Iskrystall  | 8     |
-| Jerngruva      | Langs veien nord for byen   | Jern        | 12    |
-| Glogruva       | Der Ildlandet begynner      | Varmestein  | 24    |
-| Stjernegruva   | Ved Vesttåka                | Stjernemalm | 32    |
-| Edelsteingruva | Ved Skogkanten i Storskogen | Edelsteiner | 40    |
+| Gruve          | Hvor                      | Malm        | Grave | Tilbake etter |
+| -------------- | ------------------------- | ----------- | ----- | ------------- |
+| Kobbergruva    | Rett utenfor vestporten   | Kobber      | 1     | 30 s          |
+| Jerngruva      | Ved Passet på Fjellet     | Jern        | 12    | 50 s          |
+| Frostgruva     | Ved Isen på Fjellet       | Iskrystall  | 8     | 40 s          |
+| Glogruva       | Ved Askeveien i Ildlandet | Varmestein  | 24    | 65 s          |
+| Edelsteingruva | Ved Glohavna i Ildlandet  | Edelsteiner | 40    | 65 s          |
+| Stjernegruva   | Ved Sørtåka               | Stjernemalm | 32    | 70 s          |
 
 - Steinene står i en ring. Er du på nivået gruva er laget for, venter du under 15 sekunder etter en runde.
-- Ett trykk holder. Du hakker til steinen er tom, til du går, eller til et monster kommer.
+- Hvert slag er ett trykk, eller du holder knappen inne. Grus spruter litt før en stein er tilbake.
+- Hver malm har sin egen form i `scene/malmsteiner.ts`, i to utgaver og tre trinn: hel, og slått løs på to ganger.
 - Navnet på steinen sier hva du mangler før du slår.
 - Grave gir noe nytt helt til 99: nye evner på 50, 60, 70, 80, 90 og 99.
 - Edelsteiner kan bare selges ennå. De får en bruk i steg 3 (forsterking).
+- **Mangler fortsatt:** mer å bruke malmen til, og ny malm etter Grave 40.
 - Tallene står i `HENT` i `regler/natur.ts`, stedene i `regler/gruver.ts`. Tjeneren må ut før nettsiden, for edelsteinen er en ny ting.
 
 | Steg                        | Innhold                                              | Størrelse           |
