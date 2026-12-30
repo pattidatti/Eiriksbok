@@ -111,6 +111,8 @@ export class Fartsvakt {
     private prove: { s: number; skala: number; ganger: number } | null = null;
     /** Så lenge til vi prøver igjen, når det viste seg at færre piksler ikke hjalp. */
     private nytteloest = 0;
+    /** Slik gikk det rett før bildet ble grovere fordi det hakket. Så ser vi etterpå om det hjalp. */
+    private hakkprove: { s: number; skala: number } | null = null;
     private readonly v: Fartsvalg;
     /** Så mange bilder i sekundet vi sikter på. */
     maalet = 60;
@@ -152,14 +154,26 @@ export class Fartsvakt {
         else if (s > hakker && kortetErTregt) {
             this.prove = null;
             // På Høy og Ultra tas pynten før bildet blir grovt.
-            if (rik && skala <= 0.8 && this.spart < 3) {
+            if (rik && (skala <= 0.8 || this.nytteloest > 0) && this.spart < 3) {
                 ut.spar = true;
                 this.spart++;
-            } else ut.skala = Math.max(0.55, skala * (s > 45 ? 0.75 : 0.85));
-            // Vi var nettopp oppe og prøvde. Da venter vi dobbelt så lenge til neste gang.
-            if (skala >= this.forTungt * 0.97) this.venting = Math.min(480_000, this.venting * 2);
-            this.forTungt = Math.min(this.forTungt, skala);
-            this.vent = this.venting;
+            } else if (this.hakkprove && s > this.hakkprove.s * 0.92) {
+                // Færre piksler, og like tregt. Da er det prosessoren som holder igjen, og et grovt bilde
+                // hjelper ingen. Eleven får pikslene tilbake, og vi lar dem være en god stund.
+                ut.skala = this.hakkprove.skala;
+                this.hakkprove = null;
+                this.nytteloest = 180_000;
+            } else if (this.nytteloest <= 0) {
+                this.hakkprove ??= { s, skala };
+                ut.skala = Math.max(0.55, skala * (s > 45 ? 0.75 : 0.85));
+            }
+            if (ut.skala < skala) {
+                // Vi var nettopp oppe og prøvde. Da venter vi dobbelt så lenge til neste gang.
+                if (skala >= this.forTungt * 0.97)
+                    this.venting = Math.min(480_000, this.venting * 2);
+                this.forTungt = Math.min(this.forTungt, skala);
+                this.vent = this.venting;
+            }
         } else if (s > P * GLATT && s <= hakker && kortetErTregt)
             this.motSeksti(s, kort, skala, ut);
         else if (s < P * 1.05 && (!kort || kort < P * 0.66)) {
@@ -177,7 +191,10 @@ export class Fartsvakt {
             if (opp < this.forTungt * 0.97 || this.vent <= 0 || ledig) ut.skala = opp;
         }
         // Så tregt at færre piksler ikke er nok, to ganger på rad.
-        this.tregt = s > 55 || (s > 36 && skala < 0.8) ? this.tregt + 1 : 0;
+        if (s <= hakker) this.hakkprove = null;
+        // Like tregt når vi vet at pikslene ikke er grunnen.
+        this.tregt =
+            s > 55 || (s > 36 && (skala < 0.8 || this.nytteloest > 0)) ? this.tregt + 1 : 0;
         if (this.tregt >= 2 && !this.sagt) {
             this.sagt = true;
             if (enkel) ut.nod = true;

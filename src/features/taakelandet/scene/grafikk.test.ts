@@ -122,6 +122,12 @@ describe('farten', () => {
         expect(Math.min(...ut.map((d) => d.skala))).toBeLessThan(1);
         expect(ut.at(-1)!.skala).toBe(1);
     });
+    it('gir pikslene tilbake når det hakker like mye med færre av dem', () => {
+        // Prosessoren bruker 32 ms på hvert bilde, uansett hvor skarpt det er.
+        const ut = kjor(new Fartsvakt(VANLIG), 32, 60);
+        expect(ut.at(-1)!.skala).toBe(1);
+        expect(Math.min(...ut.map((d) => d.skala))).toBeGreaterThan(0.7);
+    });
     it('gjør ikke bildet grovt når nettleseren sparer strøm', () => {
         const ut = kjor(new Fartsvakt(RIK), 33.3, 60, 8);
         expect(ut.every((d) => d.skala === 1 && !d.spar && !d.ned)).toBe(true);
@@ -143,8 +149,9 @@ describe('farten', () => {
         const tid = (skala: number) => Math.max(8.33, 9 * skala * skala),
             v = new Fartsvakt(VANLIG);
         // Først var det for tungt, så bildet ble grovt og vakta husker det.
-        kjor(v, 40, 6);
-        const lav = kjor(v, 40, 3).at(-1)!.skala;
+        const tungt = (skala: number) => 44 * skala * skala;
+        kjor(v, tungt, 6);
+        const lav = kjor(v, tungt, 3).at(-1)!.skala;
         expect(lav).toBeLessThan(0.8);
         let skala = lav;
         for (let t = 0; t < 20_000;) {
