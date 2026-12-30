@@ -15,6 +15,7 @@ import { Benkvindu } from './benk';
 import { Sekkvindu } from './sekk';
 import { Degvindu, Plasser } from './sekkvindu';
 import { Kartvindu, Nabovindu, Skyss, Teigvindu, Tomtekontor } from './samfunnvinduer';
+import { Loggvindu } from './logg';
 import { Flytt } from './flytt';
 import { Folkevindu } from './folk';
 import { Speil } from './speil';
@@ -264,6 +265,8 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
     // Alt i vinduet følger med på det som skjer i spillet.
     useSpill(s);
     switch (v) {
+        case 'logg':
+            return <Loggvindu {...f} />;
         case 'sekk':
             return <Sekkvindu {...f} key="sekk" />;
         case 'deg':

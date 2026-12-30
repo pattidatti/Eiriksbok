@@ -1268,9 +1268,9 @@ export class Spill {
         // Tasten som åpnet vinduet, lukker det også.
         const stedet = this.tavle.s.vinduer.find((q) => gruppen(q) === 'sted');
         if (t === 'bruk' && stedet) return this.lukk(stedet);
-        if (t === 'sekk' || t === 'deg' || t === 'kart') {
+        if (t === 'sekk' || t === 'deg' || t === 'kart' || t === 'logg') {
             const oppe = this.tavle.s.vinduer.find((q) => gruppen(q) === t);
-            if (harFaatt(this.sp, t === 'deg' ? 'sekk' : t))
+            if (harFaatt(this.sp, t === 'deg' || t === 'logg' ? 'sekk' : t))
                 if (oppe) this.lukk(oppe);
                 else this.vindu(t);
             return;
@@ -1408,11 +1408,7 @@ export class Spill {
             // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
             // På øya tar de andre vare på det for deg.
             const paaOya_ = this.oya.egen,
-                viktig =
-                    paaOya_ ||
-                    TING[t].slag !== 'vare' ||
-                    this.samfunn.mine.some((q) => q.o.ting === t) ||
-                    trengs(this.sp, t),
+                viktig = paaOya_ || TING[t].slag !== 'vare' || trengs(this.sp, t),
                 igjen = viktig ? legg(this.sp.bank, t, rest) : rest;
             if (igjen) this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: igjen }]);
             this.fullSekk(
@@ -3698,7 +3694,7 @@ export class Spill {
             case 'teig':
                 return this.sp.teig && skiltet(this.sp.teig);
         }
-        return this.samfunn.peiling();
+        return this.samfunn.merke;
     }
     tegn(dt = 1 / 60) {
         const j = this.jeg,

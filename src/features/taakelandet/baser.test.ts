@@ -21,7 +21,7 @@ import { nivaVed } from './regler/nivaer';
 import { REIR, lagLeir, reirI, type Reir } from './regler/reir';
 import { nivaAv } from './regler/kryp';
 import { hvorforIkke } from './regler/teig';
-import { naermesteSted, nyVerden, oppdragene } from './regler/verden';
+import { naermesteSted } from './regler/verden';
 import type { Vegg } from './scene/by';
 import { lagBase } from './scene/basetegning';
 
@@ -235,37 +235,5 @@ describe('landet rundt', () => {
         const { x, z } = STED[12];
         expect(naermesteBase(x + 300, z, [0, 3, 11]).base.i).toBe(11);
         expect(naermesteBase(x + 300, z, [0]).base.i).toBe(0);
-    });
-});
-
-describe('småjobbene', () => {
-    const w = nyVerden(5);
-    it('spør etter det som finnes ved basen', () => {
-        for (const b of UTE) {
-            const o = oppdragene(w, b.fra, b.i);
-            for (const t of b.varer)
-                expect(
-                    o.some((q) => q.ting === t),
-                    b.navn
-                ).toBe(true);
-            expect(o.some((q) => q.slag === 'reis')).toBe(false);
-            expect(new Set(o.map((q) => q.id)).size).toBe(o.length);
-        }
-    });
-    it('sender deg videre når du er ferdig, men ikke til et sted du kjenner', () => {
-        for (const b of REISEN) {
-            const videre = (kjente: number[]) =>
-                oppdragene(w, b.til, b.i, kjente)
-                    .filter((q) => q.slag === 'reis')
-                    .map((q) => q.sted);
-            expect(videre([]), b.navn).toEqual(b.neste);
-            expect(videre(b.neste)).toEqual([]);
-        }
-    });
-    it('ber aldri en nybegynner om noe fra den andre siden av landet', () => {
-        w.pris.jern = 40;
-        w.pris.stjernemalm = 90;
-        expect(oppdragene(w, 2, 1).map((q) => q.ting)).not.toContain('jern');
-        expect(oppdragene(w, 36, 1).map((q) => q.ting)).toContain('jern');
     });
 });

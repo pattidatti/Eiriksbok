@@ -64,7 +64,7 @@ const HILSENER: Record<Rolle, string[]> = {
         'Gå aldri ut i tåka uten mat i sekken.',
         'Det lukter godt, ikke sant?',
     ],
-    utroper: ['Hør, hør! Nyheter fra hele landet!', 'Noen der ute trenger hjelp. Kanskje av deg?'],
+    utroper: ['Hør, hør!'],
     kaptein: [
         'Vil du seile? Vinden er god i dag.',
         'Båten din er den fineste i hele elva.',

@@ -150,7 +150,7 @@ export class Perpost {
     }
     get maal(): Naa | null {
         const { s, trinn: t } = this,
-            m = (id: string, tekst: string, om = '', ikon = 'skilt:utroper'): Naa => ({
+            m = (id: string, tekst: string, om = '', ikon = 'tegn:folk'): Naa => ({
                 id: `bryllup:${id}`,
                 tekst,
                 om,

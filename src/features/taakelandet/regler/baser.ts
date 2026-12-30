@@ -1,5 +1,5 @@
 // Basene: stedene eleven bor og jobber fra på vei gjennom landet. Rekkefølgen og nivåene er bestemt i
-// docs/eventyrmarka/VERDENSPLAN.md, del 3. Småjobbene, monstrene, skyssen og kartet leser herfra. `baser.test.ts` passer
+// docs/eventyrmarka/VERDENSPLAN.md, del 3. Monstrene, skyssen og kartet leser herfra. `baser.test.ts` passer
 // på at hver base har det den skal ha.
 
 import { BYRADIUS, STED } from './kart';

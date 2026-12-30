@@ -1,7 +1,6 @@
 // Eleven i spillet: det som lagres, og de første målene.
 
 import type { Teig } from './teig';
-import type { Tatt } from './verden';
 import { BRYGGA, START } from './oya';
 import {
     TOMT,
@@ -43,10 +42,6 @@ export type Spiller = {
     /** Stedene du har vært på. */
     steder: number[];
     teig: Teig | null;
-    /** Før kunne du bare ha ett oppdrag. Står det et her, flyttes det over i lista. */
-    oppdrag: Tatt | null;
-    /** Småjobbene du har sagt ja til. Pila viser vei til det første. */
-    oppdragene?: Tatt[];
     skjote: boolean;
     /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
     hauger?: Haug[];
@@ -69,7 +64,6 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         kart: '',
         steder: [0],
         teig: null,
-        oppdrag: null,
         skjote: false,
         // På stranda, spredt litt, så en klasse som begynner samtidig, ikke står oppå hverandre.
         x: START.x + (((utseende * 0.618) % 1) - 0.5) * START.bredde,
@@ -222,9 +216,6 @@ export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
 /** Det som er nytt i historien siden de første spilte. Den som er forbi det, skal ikke sendes tilbake. */
 const FORBI = ['landet', 'tyver', 'baal', 'storforbi', 'sovet', 'kast'],
     BYEN = ['trollhule', 'mottatt'];
-/** Før hang oppdragene på tavler. Det du sa ja til der, kan ingen ta imot lenger. Bare folk på Skogkanten gir jobber. */
-const harNoen = ({ o }: Tatt) =>
-    o.slag === 'sted' || o.slag === 'reis' || (o.slag === 'lever' && o.id.endsWith('.3'));
 /** Før begynte alt utstyr på null, og kobber var nummer én. Nå er null ingenting. */
 const nyeTrinn = (s: Spiller) => {
     const u = s.utstyr as Partial<Utstyr>,
@@ -259,12 +250,9 @@ export const fornyMaal = (s: Spiller) => {
     const g = s.gjort;
     g.trinn = 1;
     s.utstyr = { ...TOMT, ...s.utstyr, sekk: sekktrinn(s.sekk.length) };
-    s.oppdragene ??= [];
-    if (s.oppdrag) {
-        s.oppdragene.unshift(s.oppdrag);
-        s.oppdrag = null;
-    }
-    s.oppdragene = s.oppdragene.filter(harNoen);
+    // Før kunne du ta småjobber. Dem gir ingen lenger, så de følger ikke med videre.
+    for (const k of ['oppdrag', 'oppdragene']) delete (s as Record<string, unknown>)[k];
+    delete g.ifred;
     if (s.teig) g.teig ??= 1;
     if (!g.buen) {
         g.buen = 1;

@@ -379,11 +379,10 @@ export class By {
         vegger.push({ x: fox, z: foz, hl: 2.45, hb: 2.45, r: 0, rund: true, y1: H + 0.86 });
         flater.push({ x: fox, z: foz, hl: 2.45, hb: 2.45, r: 0, y: H + 0.72, rund: true });
         {
-            // Rolf roper ut nyhetene her, der alle går forbi.
+            // Rolf står her, der alle går forbi.
             const { a, d } = TORGET.utroper,
                 [x, z] = paa(a, d);
             this.arbeid.push({ slag: 'staa', x, z, r: a + Math.PI, rolle: 'utroper' });
-            skilt('utroper', 'stolpe', [x, z], a + Math.PI, -3.2, -0.6, 3.3);
         }
 
         /* ---------- de store husene rundt torget ---------- */

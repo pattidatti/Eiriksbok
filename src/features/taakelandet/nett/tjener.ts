@@ -239,6 +239,8 @@ export class Tjener {
         const d = lager.verden();
         const v = d ? (JSON.parse(d) as { w: Verden; tid: number }) : null;
         this.w = v?.w ?? startVerden(Math.floor(klokke() / 1000) % 1e6, BYFOLK);
+        // Før hadde verden nyheter. De skal ikke sendes ut lenger.
+        this.w.nyheter = [];
         for (const { id, d: t } of lager.teiger()) {
             const teig = JSON.parse(t) as Eiet | null;
             if (teig) this.teiger.set(id, teig);
@@ -247,9 +249,7 @@ export class Tjener {
         if (v) this.gaaFram(klem((klokke() - v.tid) / 86_400_000, 0, 1));
     }
     private gaaFram(dager: number) {
-        const for_ = this.w.nyheter.length ? this.w.nyheter.at(-1) : null;
         for (let d = dager; d > 1e-6; d -= 1 / 12) stegVerden(this.w, Math.min(d, 1 / 12), BYFOLK);
-        return this.w.nyheter.at(-1) !== for_;
     }
     /* ---------- inn og ut ---------- */
     /** En elev kobler seg til. Er id-en ny, lages en ny elev. */
@@ -933,15 +933,10 @@ export class Tjener {
         // Ingen slår en hel leir på et blunk.
         this.w.leir[i] = Math.max(andel, this.w.leir[i] - (this.naa - j.vedSted < 4 ? 0.25 : 0.6));
         j.vedSted = this.naa;
-        if (this.w.leir[i] <= 0.01) this.apnet(i, [j]);
+        if (this.w.leir[i] <= 0.01) this.apnet(i);
     }
-    private apnet(i: number, av: Inne[]) {
-        const n = av.map((j) => j.l.s.navn);
-        taTilbake(
-            this.w,
-            i,
-            n.length > 1 ? `${n.slice(0, -1).join(', ')} og ${n.at(-1)}` : (n[0] ?? 'Elevene')
-        );
+    private apnet(i: number) {
+        taTilbake(this.w, i);
         this.verdenEndret = true;
     }
     /* ---------- hendelser ---------- */
@@ -1224,13 +1219,7 @@ export class Tjener {
             }
             const igjen = f.liste.filter((k) => k.bo === h.fra.bo && k.t !== 'dod').length;
             this.w.leir[i] = igjen / leirstorrelse(i);
-            if (!igjen && this.w.stengt[i])
-                this.apnet(
-                    i,
-                    [...this.inne.values()].filter(
-                        (o) => !o.rom && Math.hypot(o.x - leirplass(i).x, o.z - leirplass(i).z) < 70
-                    )
-                );
+            if (!igjen && this.w.stengt[i]) this.apnet(i);
         }
     }
     /** Gårdene er ulike fra elev til elev. Er en av dere ikke ferdig med den, er tussene der, og de andre kan

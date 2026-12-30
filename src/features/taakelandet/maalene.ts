@@ -1,7 +1,6 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke } from './regler/kart';
-import { BASER } from './regler/baser';
+import { BYRADIUS, DALGROTTA, STED, bakke } from './regler/kart';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
@@ -25,6 +24,7 @@ import {
     type Prove,
     type Provested,
 } from './regler/prover';
+import { ANNET } from './regler/logg';
 import { LYSENE, MAAL, naaMaal, paaOya, teller, type Maal } from './regler/spiller';
 import { skrittet, varene } from './regler/veien';
 import { BYGG } from './regler/teig';
@@ -188,23 +188,6 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     }
     return null;
 };
-/** Et oppdrag uten fast sted: dit du finner det, og til den som spurte når du har nok. */
-const oppdraget = (s: Spill): Punkt => {
-    const o = s.samfunn.fulgt?.o;
-    if (o?.slag !== 'lever') return null;
-    if (s.samfunn.framdrift() >= o.n) return s.skogen.leveres(o);
-    if (o.ting === 'leire') {
-        const l = naermest(
-            [...s.natur.naert(s.jeg.x, s.jeg.z, 40)].filter((q) => q.slag === 'leire'),
-            s.jeg.x,
-            s.jeg.z
-        );
-        return l ? { x: l.x, z: l.z, y: bakke(l.x, l.z) + 1.6 } : LEIRTAKET;
-    }
-    // Nærmeste base der folk henter dette.
-    const kilder = STED.filter((q) => BASER[q.i].varer.includes(o.ting!));
-    return naermest(kilder, s.jeg.x, s.jeg.z);
-};
 /** I en hule er det bare den hula som teller. Alt annet venter til du er ute igjen. */
 const gjelderHula = (s: Spill, sted?: Provested) =>
     s.hule!.h.sted ? sted === 'trollhule' && s.hule!.h.sted.id === TROLLHULA.id : sted === 'grotte';
@@ -339,7 +322,7 @@ const vingen = (s: Spill): Naa[] => {
     ];
 };
 /**
- * Alt du holder på med utenom oppdragene. Det første er det pila viser vei til. Først er det bare én ting om
+ * Alt du holder på med. Det første er det pila viser vei til. Først er det bare én ting om
  * gangen. Når den første natta er over, er det prøven du følger som står først, og eventyret rett etter.
  */
 export const gjoremaal = (s: Spill): Naa[] => {
@@ -377,19 +360,27 @@ export const gjoremaal = (s: Spill): Naa[] => {
         return l[0]?.id === 'opp'
             ? l
             : [{ id: `brutroll:${bru.tekst}`, ikon: 'tegn:hule', sted: 'brutroll', ...bru }];
-    // Holder du på med tyven, går han foran. Men natta venter ikke på noen.
-    const t =
-        s.hule || s.falk.laaner || paaOya(s.sp)
-            ? null
-            : (s.skogen.maal ??
-              s.tyven.maal ??
-              s.borghild.maal ??
-              s.perpost.maal ??
-              s.brutrollet.maal);
+    // Holder du på med et stort eventyr, går det foran, med mindre du har valgt noe annet i oppdragsboka.
+    // Men natta venter ikke på noen.
+    const t = s.hule || s.falk.laaner || paaOya(s.sp) ? null : stortMaal(s);
     if (!t) return l;
+    if (s.sp.gjort['folger:stor'] === ANNET) return [...l, t];
     return l[0] && NATTA.includes(l[0].id) ? [l[0], t, ...l.slice(1)] : [t, ...l];
 };
 const NATTA = ['baal', 'natt', 'stille', 'sov'];
+/** Det store eventyret du har valgt, eller det første som er i gang. */
+const stortMaal = (s: Spill): Naa | null => {
+    // Rekkefølgen er den samme som i `stortFra`. Oppdragene på stedet du er, går foran de andre.
+    const [tyven, haugen, bryllup, brutroll, skogen] = [
+        s.tyven.maal,
+        s.borghild.maal,
+        s.perpost.maal,
+        s.brutrollet.maal,
+        s.skogen.maal,
+    ];
+    const valgt = [tyven, haugen, bryllup, brutroll, skogen][(s.sp.gjort['folger:stor'] ?? 0) - 1];
+    return valgt ?? skogen ?? tyven ?? haugen ?? bryllup ?? brutroll;
+};
 const andreMaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];
     // På prøveturen er det bare Falk og ringene du skal se på.
@@ -462,12 +453,11 @@ let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid
 export const peilingen = (s: Spill): Peiling | null => {
     if (s.hule || s.kamera.flyr) return null;
     const [m] = gjoremaal(s),
-        opp = s.samfunn.peiling() ?? oppdraget(s),
         flagg = s.samfunn.merke,
-        nokkel = flagg ? `flagg${flagg.x},${flagg.z}` : opp ? 'oppdrag' : (m?.id ?? '');
+        nokkel = flagg ? `flagg${flagg.x},${flagg.z}` : (m?.id ?? '');
     // Nærmeste tre og monster regnes ikke ut på nytt i hvert bilde.
     if (sist.nokkel === nokkel && s.naa - sist.tid < 0.35 && s.naa >= sist.tid) return sist.p;
-    const q = opp ?? (m && punktet(s, m.sted)),
+    const q = flagg ?? (m && punktet(s, m.sted)),
         sving = q && nesteSving(s, q),
         p = sving ?? q,
         y = sving || !q || !('y' in q) ? undefined : q.y;
@@ -478,7 +468,7 @@ export const peilingen = (s: Spill): Peiling | null => {
             x: p.x,
             z: p.z,
             y: y ?? s.gulv(p.x, p.z) + 2.6,
-            ikon: flagg?.ikon ?? (opp ? 'merke' : m!.ikon),
+            ikon: flagg?.ikon ?? m!.ikon,
             feil: feilVei(s, nokkel, p),
             videre: sving?.videre ?? 0,
             til: { x: q!.x, z: q!.z, id: flagg?.id },

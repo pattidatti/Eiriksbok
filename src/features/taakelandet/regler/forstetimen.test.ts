@@ -14,7 +14,6 @@ import {
     type Skjermting,
     type Spiller,
 } from './spiller';
-import type { Tatt } from './verden';
 import { hvorforIkke } from './teig';
 import { LOMMER, MAKSSEKK, OPPSKRIFTER, TOMT, legg } from './ting';
 
@@ -81,23 +80,14 @@ describe('eventyret i den første timen', () => {
             expect(s.sekk.length).toBe(foer);
         }
         expect(nySpiller('Ny', 2).sekk.length).toBe(LOMMER);
-        // Et oppdrag fra den gamle lagringen følger med over, men ikke de fra tavlene, som er borte.
-        const t = (id: string, slag: string) =>
-                ({ o: { id, slag, n: 1, lonn: 22, tekst: id, om: '' }, fra: 0 }) as Tatt,
-            s = spiller({
-                oppdrag: t('sted3.1', 'sted'),
-                oppdragene: [
-                    t('jakt9', 'jakt'),
-                    t('gard:eikeli', 'gard'),
-                    t('leire9', 'lever'),
-                    t('fett9.6', 'lever'),
-                    t('silke9.3', 'lever'),
-                ],
-                gjort: { hogd: 4 },
-            });
+        // Småjobbene fra før er borte, og en lagring som har dem, virker like fullt.
+        const t = { o: { id: 'silke9.3', slag: 'lever', n: 6, lonn: 22 }, fra: 0 },
+            s = spiller({ gjort: { hogd: 4, ifred: 0, oppdrag: 3 } });
+        Object.assign(s, { oppdrag: t, oppdragene: [t] });
         fornyMaal(s);
-        expect(s.oppdragene?.map((q) => q.o.id)).toEqual(['sted3.1', 'silke9.3']);
-        expect(s.oppdrag).toBeNull();
+        expect(s).not.toHaveProperty('oppdrag');
+        expect(s).not.toHaveProperty('oppdragene');
+        expect(s.gjort.oppdrag).toBe(3);
         // Den som alt har slått Haugkallen, blir ikke sendt tilbake til enga.
         const langt = spiller({
             gjort: { vinge: 1, hogd: 90, hule: 5, rom: 6, 'kjempe:dal': 1, 'lagd:sverd1': 1 },

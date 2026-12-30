@@ -620,4 +620,22 @@ describe('prøvene for dem som spilte før', () => {
         expect(s.gjort['laert:alt']).toBeUndefined();
         expect(laeresAv(s, { id: 'suppe' })).toBe('kokk');
     });
+    it('teller alle ordentlige oppdrag som hjelp, og sender deg til Rolf om du ikke har gjort noe', () => {
+        const krav = proven('marked3')!.krav[0],
+            med = (gjort: Record<string, number>) => {
+                const s = nySpiller('Hjelper', 1);
+                Object.assign(s.gjort, gjort);
+                return krav.naa(s);
+            };
+        expect(med({ krims: 5, 'skog:vev': 2 })).toBe(0);
+        const nok: Record<string, number>[] = [
+            { krims: 6 },
+            { brutroll: 3 },
+            { 'skog:gryte': 2 },
+            { 'gard:solbakken': 1 },
+            { oppdrag: 1 },
+        ];
+        for (const g of nok) expect(med(g), JSON.stringify(g)).toBe(1);
+        expect(krav.sted).toBe('krims');
+    });
 });

@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
-import { Oppdragsbilde } from '../drakt/oppdragsbilde';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal } from '../maalene';
 import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
 import { harFaatt, maksLiv, niva } from '../regler/spiller';
-import type { Oppdrag } from '../regler/verden';
+import { ANNET, stortFra } from '../regler/logg';
 import type { Spill } from '../spill';
 
 const klokka = (s: Spill) => {
@@ -108,39 +107,16 @@ export const Skilt = ({ s }: { s: Spill }) => {
 
 type Sak = {
     id: string;
-    o?: Oppdrag;
     /** Mesteren prøven hører til. */
     hos?: Mester;
     ikon: string;
     tekst: string;
     om: string;
-    lonn: number;
     har: number;
     av: number;
 };
 /** Alt du holder på med. Det pila viser vei til, står først. */
-const sakene = (s: Spill): Sak[] => {
-    const S = s.samfunn,
-        resten = gjoremaal(s).map((m): Sak => ({ ...m, lonn: 0 })),
-        oppdrag = S.mine.map((q): Sak => {
-            const har = Math.min(q.o.n, S.framdrift(q));
-            return {
-                id: `o${q.o.id}`,
-                o: q.o,
-                ikon: '',
-                tekst: q.o.tekst,
-                om:
-                    q.o.slag === 'lever' && har >= q.o.n
-                        ? 'Du har nok. Gå tilbake til den som spurte.'
-                        : q.o.om,
-                lonn: q.o.lonn,
-                har,
-                av: q.o.n,
-            };
-        });
-    // Flere enn fire om gangen er det ingen som har oversikt over.
-    return (S.fulgt ? [...oppdrag, ...resten] : [...resten, ...oppdrag]).slice(0, 5);
-};
+const sakene = (s: Spill): Sak[] => gjoremaal(s).slice(0, 5);
 const nokkel = (s: Spill) => {
     const [q] = sakene(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';
@@ -186,11 +162,10 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
             over.current = paa;
             if (paa) settUte(true);
         },
-        bildet = (x: Sak) =>
-            x.o ? <Oppdragsbilde o={x.o} ikon={ikon} /> : <Provebilde ikon={ikon} navn={x.ikon} />;
+        bildet = (x: Sak) => <Provebilde ikon={ikon} navn={x.ikon} />;
     return (
         <section
-            className={`taake-maal ${ute ? 'ute' : ''} ${q.lonn ? 'oppdrag' : ''}`}
+            className={`taake-maal ${ute ? 'ute' : ''}`}
             key={q.id}
             onPointerEnter={holder(true)}
             onPointerLeave={holder(false)}
@@ -222,11 +197,6 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
             <div className="tekst" aria-hidden={!ute}>
                 <strong>{q.tekst}</strong>
                 {q.om && <p>{q.om}</p>}
-                {q.lonn > 0 && (
-                    <small>
-                        <Tegn n="mynt" /> {q.lonn}
-                    </small>
-                )}
             </div>
             {alle && (
                 <div className="flere">
@@ -235,7 +205,8 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                             key={x.id}
                             type="button"
                             onClick={() => {
-                                if (x.o) return s.samfunn.taOppdrag(x.o);
+                                s.sp.gjort['folger:stor'] = stortFra(x.id) ?? ANNET;
+                                if (stortFra(x.id)) return s.samfunn.folgEventyret();
                                 if (x.hos) return s.mestrene.folg(x.hos);
                                 s.sp.gjort.folger = x.id === 'vinge' ? VINGEN : EVENTYRET;
                                 s.samfunn.folgEventyret();

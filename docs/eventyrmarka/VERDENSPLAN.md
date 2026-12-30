@@ -148,8 +148,8 @@ Regler:
 - **Hver base bruker alle fire**, og hovedhistorien starter aldri med at noen bare står og venter.
 - **Du må ikke lete i blinde.** Den som trenger deg, kan ses eller høres fra plassen. Går du forbi et spor to ganger, sier noen noe om det.
 - **Et spor eller en ting venter på deg.** Bare det som skjer med én gang, kan du gå glipp av, og da kommer det igjen.
-- **Småjobbene får også et ansikt.** Kokken mangler fisk fordi gryta er tom, og etterpå er den full. «Slå åtte monstre» finnes ikke lenger som oppdrag.
-- **Nyhetene kommer fra folk:** Rolf på torget, og de som sitter ved bålet på Skogkanten. Prisene ser du på markedet.
+- **Ingen småjobber.** Ingen ber deg hente ti av noe eller slå åtte monstre. Hvert oppdrag har en person, en historie og noe som er annerledes etterpå.
+- **Ingen nyheter.** Det som betyr noe, ser du der det skjer: monsterleiren og gården som er tatt, på kartet, og prisen i butikken.
 
 **Eierens regel for alle oppdrag:** Eleven lager noe som en del av selve oppdraget, og tingen løser problemet i historien.
 
@@ -338,7 +338,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 **Dette står igjen etter steg 1:**
 
 - 13 baser bruker fortsatt den felles ringen og ligner på hverandre. Bare Skogkanten, Rotdypet, Havna og Passet har fått sitt eget utseende.
-- Alle baser unntatt Skogkanten mangler oppdrag og småjobber. Ingen der sender deg videre til neste base ennå.
+- Alle baser unntatt Skogkanten mangler oppdrag. Ingen der sender deg videre til neste base ennå.
 - Gresset stikker opp gjennom gulvet i naustet i Havna.
 - Passet og Fossen har for få monstre.
 - Vi har ikke sett om noen elever alt har tomt ved en av de nye monsterleirene, 62-170 meter fra en base. Tomtene ligger bare på tjeneren.
@@ -356,7 +356,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - **Nivåene:** `nivaVed` i `regler/nivaer.ts` bruker basene i det samme landet: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Rundt en festning er nivået nær festningens eget. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` må stemme med basene, og en test passer på det.
 - **Basene:** `regler/baser.ts` har én rad per base: nivå, varer, verksted og neste base. Kartet, skyssen og `nivaVed` leser derfra. `regler/baseplan.ts` bestemmer hvor ting står, og `scene/basetegning.ts` tegner det. `baser.test.ts` går gjennom det daglige, avstandene, leirplassene og reirene for hver base. Hovedperson, historie og det store til slutt kommer når hver base bygges ferdig.
 - **Utseendet på basene:** Hver base skal ha sin egen form og sine egne bygg som passer stedet. Ikke bruk den samme ringen eller de samme husene to steder. Tingene kan stå tett, så lenge du kan gå til alle, og folk og benker ikke står oppå hverandre. `baser.test.ts` passer på det. Skogkanten, Rotdypet, Havna og Passet har sin egen fil i `scene/baser/`. Resten bruker fortsatt den felles ringen i `scene/basetegning.ts`, og skal få sin egen fil på samme måte.
-- **Oppdrag:** Se på Skogkanten. `regler/skogfolk.ts` har stedene, trinnene, replikkene og lønna. `hendelser/skogen.ts` spiller det av, og `scene/skogfolk.ts` og `scene/skogdeler.ts` tegner det. `skogfolk.test.ts` passer på at stedene kan nås, at ingen linje er over ti ord, og at tingene kan lages. Hvor langt eleven er kommet, ligger i `sp.gjort['skog:…']`. `oppdragene` i `regler/verden.ts` lager småjobbene, og `jobbene` i `regler/skogfolk.ts` bestemmer hvem som spør. Får en ny base småjobber, må tallet dens også inn i `harNoen` i `regler/spiller.ts`. Ellers blir jobbene ryddet bort når eleven åpner spillet igjen. Gi hver base sin egen historie, ikke de samme fire på nytt.
+- **Oppdrag:** Se på Skogkanten. `regler/skogfolk.ts` har stedene, trinnene, replikkene og lønna. `hendelser/skogen.ts` spiller det av, og `scene/skogfolk.ts` og `scene/skogdeler.ts` tegner det. `skogfolk.test.ts` passer på at stedene kan nås, at ingen linje er over ti ord, og at tingene kan lages. Hvor langt eleven er kommet, ligger i `sp.gjort['skog:…']`. Gi hver base sin egen historie, ikke de samme fire på nytt.
 - **Kamper i et oppdrag:** `leder.spillEgen(kort, scene, sted)`. Kortet må stå i `EGNE_KORT` i `regler/scener.ts`, og manuset i `regler/manus.ts`, ellers sier tjeneren nei.
 - **Monsterleirene:** `LEIRPLASS` i `regler/kart.ts` er ett fast punkt ved en vei inn til hver base. `w.stengt[i]` betyr nå at monstrene ligger der, ikke at basen er borte. `w.hus` styrer bare hvor mange hus basen har. Gårdene i Dalen blir fortsatt tatt og reist igjen, i `lagGaarden` i `scene/steder.ts`.
 - **Å våkne:** `vaknested` i `samfunn.ts` gir den nærmeste basen du har vært på, eller tomta di hvis den er nærmere. `gjort['her:3']` sier at du selv har vært på sted 3. I `steder` står også steder en mester bare har fortalt om.

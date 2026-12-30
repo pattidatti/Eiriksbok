@@ -3,6 +3,9 @@
 // Bare rene regler her. Vinduet er mestervindu.tsx, og `Prover` i mestrene.ts kobler dem til spillet.
 
 import { nykommer } from './rolig';
+import * as brua from './brutroll';
+import * as krims from './krims';
+import * as skog from './skogfolk';
 import { hvemEr } from './byfolk';
 import { STED } from './kart';
 import { KOSETING, kosetingene, mangler as kosMangler } from './kos';
@@ -167,14 +170,24 @@ const prov = (s: Spiller, t: Teig) => {
 };
 const eldre = (k: Krav, gammel: (s: Spiller) => boolean): Krav => ({ ...k, gammel });
 
-/** En gård, tyven i byen eller en småjobb. Alt teller, for det er folk du hjelper. */
+/**
+ * Et ordentlig oppdrag eller en gård: alt der du hjelper noen. Har du ikke gjort noe av det, er det Rolf på
+ * torget som trenger deg. `oppdrag` er småjobbene fra før.
+ */
 const HJULPET: Krav = {
     navn: 'Hjulpet',
     ikon: 'bygg:banner',
     n: 1,
-    naa: (s) => teller(s, 'gard:*') + (s.gjort.oppdrag ?? 0) + ((s.gjort.krims ?? 0) > 5 ? 1 : 0),
-    sted: 'gard',
-    raad: () => 'Hjelp folkene på gården',
+    naa: (s) =>
+        teller(s, 'gard:*') +
+        (s.gjort.oppdrag ?? 0) +
+        +(krims.trinnet(s) >= krims.TRINN.ferdig) +
+        +(brua.trinnet(s) >= brua.TRINN.ferdig) +
+        (Object.keys(skog.TRINN) as skog.Skogoppdrag[]).filter(
+            (o) => skog.trinnet(s, o) >= skog.TRINN[o].ferdig
+        ).length,
+    sted: 'krims',
+    raad: () => 'Hjelp Rolf på torget',
 };
 
 type Rad = [

@@ -9,7 +9,7 @@ import type { Replikk } from './krims';
 import type { Spiller } from './spiller';
 import { klem } from './tall';
 import type { Tingen } from './ting';
-import { naermesteSted, type Oppdrag } from './verden';
+import { naermesteSted } from './verden';
 
 export type P = { x: number; z: number };
 export const SKOGKANTEN = 3;
@@ -128,36 +128,6 @@ export const FOR_SKOGEN: Record<string, (s: Eier) => boolean> = {
     hoggergryte: (s) => trinnet(s, 'gryte') === TRINN.gryte.kok,
 };
 export const LONN: Record<Skogoppdrag, number> = { vev: 160, dor: 140, stovel: 180, gryte: 100 };
-
-/* ---------- småjobbene ---------- */
-/** Hvem som spør om hva. Det er noen som faktisk trenger det. */
-const SPOR: Record<string, string> = {
-    silke: 'marked',
-    skinn: 'snekker',
-    kjott: 'bank',
-    fett: 'krukkemaker',
-};
-/** Hver jobb får et ansikt, og ingen ber om to ting på én gang. */
-export const jobbene = (l: Oppdrag[]): { hvem: string; o: Oppdrag }[] => {
-    const ledige = ['smed', 'marked', 'snekker', 'krukkemaker', 'bank'],
-        ut: { hvem: string; o: Oppdrag }[] = [];
-    for (const o of l) {
-        const vil =
-                o.slag === 'sted' ? 'vakt' : o.slag === 'reis' ? 'kusk' : (SPOR[o.ting!] ?? 'smed'),
-            hvem = ut.some((q) => q.hvem === vil)
-                ? ledige.find((r) => !ut.some((q) => q.hvem === r))
-                : vil;
-        if (hvem) ut.push({ hvem, o });
-    }
-    return ut;
-};
-/** Det de sier når de spør. */
-export const jobbtekst = (o: Oppdrag, ting: string): string =>
-    o.slag === 'sted'
-        ? 'Monstrene ligger ved veien. Kan du jage dem?'
-        : o.slag === 'reis'
-          ? `${o.tekst}. Vi klarer oss her nå.`
-          : `Jeg mangler ${o.n} ${ting}. Kan du skaffe det?`;
 
 /* ---------- det de sier ---------- */
 /** Høyst ti ord i hver, og én ting om gangen. */

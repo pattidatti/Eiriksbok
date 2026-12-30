@@ -1,4 +1,4 @@
-// Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen, oppdragene og kartet.
+// Verden rundt eleven: stedene som blir tatt og åpnet, folk på veiene, teigen og kartet.
 
 import { kan } from './regler/evner';
 import { hviletid, kosen } from './regler/kos';
@@ -7,7 +7,7 @@ import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { ankomst } from './regler/baseplan';
-import { BASER, PLASSEN, baseVed, naermesteBase, tilBasen } from './regler/baser';
+import { PLASSEN, naermesteBase, tilBasen } from './regler/baser';
 import { BYRADIUS, STED, bakke, gulv, landsdel, leirplass, vannflate } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import { jaktverdi, type Kryp } from './regler/kryp';
@@ -15,7 +15,7 @@ import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { AAPNINGER } from './regler/huler';
 import { nykommer } from './regler/rolig';
-import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
+import { LYSENE, maksLiv, gjor, naaMaal } from './regler/spiller';
 import {
     BYGG,
     TEIGSIDE,
@@ -29,21 +29,16 @@ import {
 import { skjotepris } from './regler/prover';
 import { nedtraakket } from './regler/skogfolk';
 import { klem } from './regler/tall';
-import { antall, raadTilSekk, ta, type Tingen } from './regler/ting';
+import { raadTilSekk, type Tingen } from './regler/ting';
 import {
     jaktVed,
     naermesteSted,
-    oppdragene,
     prisPaa,
     solgtTil,
     startVerden,
     stegVerden,
     taTilbake,
     DRIVER,
-    MAKSOPPDRAG,
-    type Nyhet,
-    type Oppdrag,
-    type Tatt,
     type Verden,
 } from './regler/verden';
 import { erFri, gardI } from './regler/gardene';
@@ -179,7 +174,6 @@ export class Samfunn {
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
         sjekkFramme(s);
-        this.les();
         this.sekkraad();
         this.gaaFram();
         const nytt = this.kart.avslor(j.x, j.z, j.y);
@@ -202,17 +196,14 @@ export class Samfunn {
         if (endret) s.nyeVegger();
         this.sjekkSkjote();
     }
-    /** Lar verden gå videre, og forteller det som skjedde. */
+    /** Lar verden gå videre. */
     gaaFram(minst = 0.004) {
         if (this.samlet < minst) return;
         const w = this.w,
-            siste = w.nyheter.at(-1),
             dt = this.samlet;
         this.samlet = 0;
         stegVerden(w, dt, FOLK);
         if (this.s.sp.teig) besokTeig(this.s.sp.teig, w, dt);
-        const k = siste ? w.nyheter.indexOf(siste) + 1 : 0;
-        for (const n of w.nyheter.slice(k)) this.fortell(n);
     }
     /** Eleven har vært borte. Verden har gått videre, men ikke lenger enn tre dager. */
     varBorte(dager: number) {
@@ -222,25 +213,7 @@ export class Samfunn {
             if (this.s.sp.teig) besokTeig(this.s.sp.teig, this.w, n);
         }
     }
-    private uleste: Nyhet[] = [];
-    private sistLest = -9;
-    private fortell(n: Nyhet) {
-        // Nyheter sier ingenting til den som ikke har handlet ennå.
-        const g = this.s.sp.gjort;
-        if (!g.hule && !Object.keys(g).some((k) => k.startsWith('solgt:'))) return;
-        // Og de handler bare om steder du har vært. Et navn du aldri har hørt, er bare støy.
-        if (n.sted && !this.s.sp.steder.includes(n.sted)) return;
-        this.uleste = [...this.uleste, n].slice(-2);
-    }
-    /** Noe som har skjedd i landet den siste tida, én setning om gangen. */
-    sisteNytt(nr: number): string[] {
-        const { w } = this,
-            l = w.nyheter.filter((n) => n.slag !== 'pris' && w.dag - n.t < 12).slice(-3);
-        return l.length
-            ? (l[nr % l.length].tekst.match(/[^.!?]+[.!?]*/g) ?? []).map((q) => q.trim())
-            : [];
-    }
-    /** Priser og sekker får vente mens det skjer noe stort. */
+    /** Sekker får vente mens det skjer noe stort. */
     private opptatt() {
         const { s } = this,
             g = s.sp.gjort;
@@ -253,17 +226,6 @@ export class Samfunn {
             !!s.dagen.storre ||
             s.fiender.truer(s.jeg.x, s.jeg.z)
         );
-    }
-    /** Nyheter venter til eleven har tid til å lese dem. */
-    private les() {
-        const { s } = this,
-            n = this.uleste[0];
-        if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
-        if (this.opptatt()) return;
-        this.uleste.shift();
-        this.sistLest = s.naa;
-        s.tavle.si(n.tekst, 'nyhet');
-        if (n.slag === 'stengt') lyd('lur', 0.35);
     }
     /** Første gang du har råd til en større sekk, får du vite det. */
     private sekkraad() {
@@ -281,9 +243,7 @@ export class Samfunn {
     }
     /** Verden slik tjeneren sier at den er. */
     nyVerden(w: Verden) {
-        const sett = new Set(this.w.nyheter.map((n) => n.tekst));
         Object.assign(this.w, w);
-        for (const n of w.nyheter) if (!sett.has(n.tekst)) this.fortell(n);
         this.vent = 0;
         this.s.tavle.endret();
     }
@@ -350,7 +310,7 @@ export class Samfunn {
             p = leirplass(i),
             lonn = leirlonn(i);
         this.leir = null;
-        if (!this.felles) taTilbake(this.w, i, 'Du');
+        if (!this.felles) taTilbake(this.w, i);
         gjor(s.sp, 'tattsted');
         gjor(s.sp, 'befridd');
         s.tavle.sett({ sjef: null });
@@ -375,7 +335,6 @@ export class Samfunn {
         s.slippTing('gullskaal', 1, p.x, y + 1.5, p.z);
         s.gaKamp(15);
         this.vent = 0;
-        this.sjekkOppdrag();
         s.lagre?.();
     }
     drepte(k: Kryp) {
@@ -398,7 +357,6 @@ export class Samfunn {
                 else this.vant(L.i);
             }
         }
-        this.sjekkOppdrag();
     }
     /* ---------- prisene ---------- */
     pris(t: Tingen) {
@@ -410,114 +368,12 @@ export class Samfunn {
         solgtTil(this.w, g, n);
         this.s.nett?.si(['solgt', g, n]);
     }
-    /* ---------- oppdragene ---------- */
-    /** De du har tatt. Den første i lista er den pila viser vei til. */
-    get mine(): Tatt[] {
-        return (this.s.sp.oppdragene ??= []);
-    }
-    /** Jobbene folk har til deg der du er. Det du alt har sagt ja til, gjelder også dagen etter. */
-    oppdrag(): Oppdrag[] {
-        const { sp } = this.s,
-            her = baseVed(this.s.jeg.x, this.s.jeg.z);
-        if (her < 1) return [];
-        const mine = this.mine
-            .map((q) => q.o)
-            .filter((o) => o.slag === 'lever' && o.id.endsWith(`.${her}`));
-        return [
-            ...mine,
-            ...oppdragene(
-                this.w,
-                niva(sp, 'slaas'),
-                her,
-                BASER.map((b) => b.i).filter((i) => sp.gjort[`her:${i}`])
-            ).filter(
-                (o) => !sp.gjort[`opp:${o.id}`] && !mine.some((q) => q.ting && q.ting === o.ting)
-            ),
-        ];
-    }
-    /** Oppdraget pila viser vei til nå. Er ett ferdig, er det eventyret ditt som gjelder igjen. */
-    get fulgt(): Tatt | undefined {
-        return this.s.sp.gjort.ifred ? undefined : this.mine[0];
-    }
-    /** Si ja til en jobb, eller la pila vise vei til en du alt har. Ingenting forsvinner av det. */
-    taOppdrag(o: Oppdrag) {
-        const { sp } = this.s,
-            har = this.mine.find((q) => q.o.id === o.id);
-        if (!har && this.mine.length >= MAKSOPPDRAG) {
-            lyd('nei');
-            return this.s.tavle.si('Du har fem oppdrag. Gjør ferdig ett av dem først.');
-        }
-        const ny = har ?? { o, fra: 0 };
-        sp.oppdragene = [ny, ...this.mine.filter((q) => q !== har)];
-        sp.gjort.ifred = 0;
-        this.merke = null;
-        lyd('mynt');
-        this.s.tavle.endret();
-        this.sjekkOppdrag();
-    }
-    /** Følg eventyret ditt igjen. Oppdragene har du fortsatt. */
+    /* ---------- pila ---------- */
+    /** Ta bort flagget, så pila viser vei til det du holder på med. */
     folgEventyret() {
-        this.s.sp.gjort.ifred = 1;
         this.merke = null;
         lyd('klikk');
         this.s.tavle.endret();
-    }
-    /** Hvor langt du er kommet i oppdraget. Det du alt har i sekken, teller. */
-    framdrift(a: Tatt | undefined = this.fulgt) {
-        const { sp } = this.s;
-        if (!a) return 0;
-        if (a.o.slag === 'lever') return Math.min(a.o.n, this.harTilOppdrag(a.o.ting!));
-        if (a.o.slag === 'reis') return sp.gjort[`her:${a.o.sted}`] ? 1 : 0;
-        return this.w.stengt[a.o.sted!] ? 0 : 1;
-    }
-    sjekkOppdrag() {
-        for (const a of [...this.mine])
-            if (a.o.slag !== 'lever' && this.framdrift(a) >= a.o.n) this.ferdigOppdrag(a.o);
-    }
-    /** Det du har i sekken og i banken til sammen. */
-    harTilOppdrag(t: Tingen) {
-        return antall(this.s.sp.sekk, t) + antall(this.s.sp.bank, t);
-    }
-    lever(o: Oppdrag) {
-        const { sekk, bank } = this.s.sp,
-            t = o.ting!,
-            fraSekk = Math.min(o.n, antall(sekk, t));
-        if (this.harTilOppdrag(t) < o.n) return lyd('nei');
-        ta(sekk, t, fraSekk);
-        ta(bank, t, o.n - fraSekk);
-        this.solgte(o.ting!, o.n);
-        this.ferdigOppdrag(o);
-    }
-    private ferdigOppdrag(o: Oppdrag) {
-        const s = this.s,
-            j = s.jeg;
-        s.sp.gjort[`opp:${o.id}`] = 1;
-        gjor(s.sp, 'oppdrag');
-        if (this.mine[0]?.o.id === o.id) s.sp.gjort.ifred = 1;
-        s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
-        s.faPenger(o.lonn, j.x, j.y + 1.5, j.z);
-        for (let k = 0; k < 3; k++)
-            s.effekter.sprut(j.x, j.y + 1 + k * 0.4, j.z, 14, ['#ffcf4a', '#fff2b0', '#8fe0ff'], {
-                fart: 4.5,
-                opp: 8,
-                s: 0.17,
-                liv: 1.5,
-                glo: true,
-            });
-        s.tavle.si(`${o.tekst}: ferdig! Du fikk ${o.lonn} kobber.`, 'god');
-        lyd('niva', 0.8);
-        s.lagre?.();
-    }
-    /** Punktet kompasset peker på: merket på kartet, eller stedet for oppdraget du følger. */
-    peiling() {
-        if (this.merke) return this.merke;
-        return this.oppdragssted(this.fulgt?.o);
-    }
-    /** Stedet et oppdrag gjelder, så det kan merkes på kartet. */
-    oppdragssted(o?: Oppdrag): { x: number; z: number; navn: string } | null {
-        if (!o?.sted) return null;
-        const { navn, x, z } = STED[o.sted];
-        return o.slag === 'sted' ? { navn, ...leirplass(o.sted) } : { navn, x, z };
     }
     /* ---------- kartet ---------- */
     get usolgt() {

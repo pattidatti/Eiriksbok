@@ -14,7 +14,6 @@ export type Skilt =
     | 'krukke'
     | 'hammer'
     | 'gryte'
-    | 'bjelle'
     | 'kjole'
     | 'hest'
     | 'skjold';
@@ -37,7 +36,6 @@ export const BYSTEDER = [
     { id: 'smie', rolle: 'smed', navn: 'Smia', skilt: 'ambolt', farge: '#3c4a63', hvem: 'Embla', gjor: 'Smed' },
     { id: 'bank', rolle: 'bank', navn: 'Banken', skilt: 'mynt', farge: '#2f5f7c', hvem: 'Birk', gjor: 'Passer på penger' },
     { id: 'vertshus', rolle: 'vert', navn: 'Vertshuset', skilt: 'seng', farge: '#7c3a52', hvem: 'Marit', gjor: 'Mat og seng' },
-    { id: 'utroper', rolle: 'utroper', navn: 'Utroperen', skilt: 'bjelle', farge: '#93662e', hvem: 'Rolf', gjor: 'Siste nytt' },
     { id: 'gryte', rolle: 'kokk', navn: 'Gryta', skilt: 'gryte', farge: '#a35a24', hvem: 'Oda', gjor: 'Kokk' },
     { id: 'arbeidsbenk', rolle: 'snekker', navn: 'Snekkeren', skilt: 'hammer', farge: '#4f6b3a', hvem: 'Tyra', gjor: 'Snekker' },
     { id: 'ovn', rolle: 'krukkemaker', navn: 'Krukkemakeren', skilt: 'krukke', farge: '#356b66', hvem: 'Leif', gjor: 'Krukkemaker' },
@@ -53,9 +51,11 @@ export const bysted = (id: string): Bysted | undefined => BYSTEDER.find((q) => q
 
 /** Så langt unna ser du navnet på dem du kan snakke med, på folk langs veien, og på dem som bare går forbi. */
 export const NAVNLANGT = { jobb: 21, vei: 15, vanlig: 4.6 };
+/** Rolf roper ut på torget. Han har ikke noe skilt og ikke noe vindu, men han har et oppdrag til deg. */
+const ROLF = { hvem: 'Rolf', gjor: 'Utroper' };
 /** Navnelappen til den som har denne rollen i byen. */
 export const hvemEr = (rolle: string) => {
-    const q = BYSTEDER.find((k) => k.rolle === rolle);
+    const q = rolle === 'utroper' ? ROLF : BYSTEDER.find((k) => k.rolle === rolle);
     return q && { id: rolle, navn: q.hvem, rolle: q.gjor, langt: NAVNLANGT.jobb };
 };
 /** De andre som står ved et arbeid i byen. De har navn, men ikke noe vindu. */
@@ -112,5 +112,5 @@ export const enSom = (
     rolle?: string,
     langt = rolle ? NAVNLANGT.vei : NAVNLANGT.vanlig
 ) => ({ navn: folkenavnet(hode, n), rolle, langt });
-export const FASTE_NAVN: string[] = BYSTEDER.map((q) => q.hvem);
+export const FASTE_NAVN: string[] = [...BYSTEDER.map((q) => q.hvem), ROLF.hvem];
 export const ANDRE_NAVN = [...MENN, ...KVINNER];

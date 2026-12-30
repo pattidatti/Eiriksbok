@@ -30,7 +30,14 @@ const ANSIKT: Partial<Record<Rolle, [number, number]>> = {
     tomt: [0.48, 0.35],
 };
 /** Tegnet i hjørnet, når det ikke står noen bak disken. */
-const IKON = { sekk: 'sekk', deg: 'deg', sted: 'hammer', kart: 'kart', meny: 'meny' } as const;
+const IKON = {
+    sekk: 'sekk',
+    deg: 'deg',
+    sted: 'hammer',
+    kart: 'kart',
+    meny: 'meny',
+    logg: 'bok',
+} as const;
 
 export const Ramme = ({
     s,

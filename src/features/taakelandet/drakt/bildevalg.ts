@@ -11,6 +11,7 @@ export const TEGN: Record<string, Tegnet> = {
     'tegn:verden': 'kart',
     'tegn:folk': 'folk',
     'tegn:rang': 'flagg',
+    'tegn:laas': 'laas',
 };
 /** Adressen til bildet, eller ingenting når det er et tegn. */
 export const bildeAv = (ikon: Record<string, string>, navn: string) =>

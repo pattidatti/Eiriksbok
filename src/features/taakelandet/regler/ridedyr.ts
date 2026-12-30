@@ -4,6 +4,7 @@
 
 import type { Land } from './kart';
 import { GARDER } from './gardene';
+import { TRINN, trinnet } from './skogfolk';
 import { teller, type Spiller } from './spiller';
 import { TING, antall, ta, type Sekk, type Tingen, type Trinn } from './ting';
 
@@ -124,9 +125,9 @@ export const RIDEDYR: Record<Ridedyrid, Ridedyr> = {
         hint: 'Tem henne på Fjellet',
         tem: { x: 190, z: -1540, land: 'fjell', mat: ['urt', 3], tid: 8, vill: 1 } },
     villsvin: { navn: 'Villsvin', den: 'villsvinet', om: 'Trynet er alltid nede i jorda.', kan: 'Snuser opp ting mens dere løper', evne: 'snuser', fart: 1.6, spenst: 1.1, sjelden: 1, sal: 2, gammel: 3,
-        hint: 'Grav opp 60 leire til et gjørmebad',
-        // Før måtte du gjøre tolv oppdrag. Den som har gjort det, slipper å grave.
-        krav: [{ tekst: 'Leire til et gjørmebad', ikon: 'leire', n: 60, naa: (s) => ((s.gjort.oppdrag ?? 0) >= 12 ? 60 : (s.gjort.leire ?? 0)) }] },
+        hint: 'Fyll den tomme gryta på Skogkanten',
+        // Det kjenner lukta. Før måtte du gjøre tolv småjobber, og den som har gjort det, har det klart.
+        krav: [{ tekst: 'Hjelp Borgar med den tomme gryta', ikon: 'hoggergryte', n: 1, naa: (s) => ((s.gjort.oppdrag ?? 0) >= 12 || trinnet(s, 'gryte') >= TRINN.gryte.ferdig ? 1 : 0) }] },
     elg: { navn: 'Elg', den: 'elgen', om: 'Skogens konge. Han vet det godt selv.', kan: 'Svømmer fort', evne: 'svommer', fart: 1.7, spenst: 1.25, sjelden: 2, sal: 2, gammel: 1,
         hint: 'Tem ham i Storskogen',
         tem: { x: -2772, z: 68, land: 'skog', mat: ['siv', 8], tid: 11, vill: 1.7 } },
