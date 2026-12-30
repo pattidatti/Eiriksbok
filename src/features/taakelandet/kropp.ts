@@ -9,6 +9,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { GANGFART, type Dyreevne } from './regler/ridedyr';
+import { HANSKER, KAPPE, STOVLER } from './regler/ting';
 import { gjor, maksLiv, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
@@ -66,7 +67,10 @@ export class Kropp {
     get maks() {
         const sp = this.s.sp;
         // Lysfrøene deles ikke ut lenger, men den som fant noen, beholder pusten de ga.
-        return 78 + niva(sp, 'klatre') * 1.6 + Math.floor((sp.gjort.lysfro ?? 0) / 5) * 14;
+        return (
+            (78 + niva(sp, 'klatre') * 1.6 + Math.floor((sp.gjort.lysfro ?? 0) / 5) * 14) *
+            (1 + KAPPE[sp.utstyr.kappe].pluss)
+        );
     }
     /** Bakken, brua eller gulvet i hula. `y` er føttene: ei bru over hodet teller ikke. */
     private grunn(x: number, z: number, y: number) {
@@ -296,7 +300,9 @@ export class Kropp {
             // Tastene snur kroppen selv, i front.ts.
             if (j.slag < 0 && !s.front.paa) j.vilR = q.r;
             const f =
-                (svom ? (this.ritt?.svom ?? 3.9) : GANGFART * (this.ritt?.fart ?? 1)) *
+                (svom
+                    ? (this.ritt?.svom ?? 3.9)
+                    : GANGFART * (this.ritt?.fart ?? 1 + STOVLER[s.sp.utstyr.stovler].pluss)) *
                 q.l *
                 // Dyrene er raske nok fra før, så veien hjelper dem litt mindre.
                 (paaVei && s.fiender.fare < 0.2 ? (this.ritt ? 1.18 : 1.34) : 1) *
@@ -939,7 +945,9 @@ export class Kropp {
         );
         if (j.slag >= 0) {
             const t = j.slag;
-            j.slag += dt / (j.kombo === 3 ? SLAGTID * 1.25 : SLAGTID);
+            // Hanskene gir godt grep om skaftet når du hogger og hakker, men ikke når du slåss.
+            const grep = s.slagpaa === 'ting' ? 1 + HANSKER[s.sp.utstyr.hansker].pluss : 1;
+            j.slag += (dt * grep) / (j.kombo === 3 ? SLAGTID * 1.25 : SLAGTID);
             if (t < 0.4 && j.slag >= 0.4) s.treff();
             if (j.slag >= 1) {
                 j.slag = -1;

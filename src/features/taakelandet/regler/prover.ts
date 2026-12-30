@@ -199,7 +199,16 @@ type Rad = [
     lonn: Lonn,
     mer?: { forst?: string[]; niva?: [Ferdighet, number] },
 ];
-const GLO = ['sverdglo', 'okseglo', 'hakkeglo', 'hjelmglo', 'skjoldglo', 'klaerglo'];
+const GLO = [
+    'sverdglo',
+    'okseglo',
+    'hakkeglo',
+    'hjelmglo',
+    'skjoldglo',
+    'klaerglo',
+    'bukserglo',
+    'skuldreglo',
+];
 const beste = (s: Spiller) =>
     Math.max(s.utstyr.vaapen, s.utstyr.oks, s.utstyr.hakke, s.utstyr.hjelm, s.utstyr.skjold);
 /** Et skille mellom det du gjør på vei til mesteren, og det du leverer: `lever` tas fra sekken eller banken. */

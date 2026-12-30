@@ -40,6 +40,7 @@ import {
     OPPSKRIFTER,
     TING,
     antall,
+    heltUtstyr,
     harTil,
     lag,
     legg,
@@ -599,7 +600,17 @@ describe('prøvene for dem som spilte før', () => {
                 'kjempe:dal': 1,
                 hogd: 90,
             },
-            { utstyr: { vaapen: 3, oks: 2, hakke: 2, klaer: 3, hjelm: 2, skjold: 2, sekk: 2 } }
+            {
+                utstyr: heltUtstyr({
+                    vaapen: 3,
+                    oks: 2,
+                    hakke: 2,
+                    klaer: 3,
+                    hjelm: 2,
+                    skjold: 2,
+                    sekk: 2,
+                }),
+            }
         );
         for (const id of ['smed1', 'smed2', 'smed4', 'smed6', 'snekker2', 'vaktsjef1', 'vaktsjef5'])
             expect(klart(s, proven(id)!), id).toBe(true);
