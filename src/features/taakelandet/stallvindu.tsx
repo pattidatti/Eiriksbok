@@ -7,7 +7,6 @@ import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
 import {
-    REKKA,
     RIDEDYR,
     SALER,
     harDyr,
@@ -15,6 +14,7 @@ import {
     kravFor,
     mineDyr,
     nesteSal,
+    rekkaFor,
     salen,
     statusFor,
     valgtDyr,
@@ -176,14 +176,15 @@ const Salen = ({ s, ikon }: Felles) => {
 };
 /** Det første du ser på: et nytt dyr du kan hente, ellers ditt eget, ellers det enkleste du mangler. */
 const forste = (s: Spill): Ridedyrid =>
-    REKKA.find((id) => statusFor(s.sp, id) === 'klar') ??
+    rekkaFor(s.sp).find((id) => statusFor(s.sp, id) === 'klar') ??
     valgtDyr(s.sp) ??
-    REKKA.find((id) => !harDyr(s.sp, id))!;
+    rekkaFor(s.sp).find((id) => !harDyr(s.sp, id)) ??
+    'hest';
 
 export const Stallvindu = ({ s, ikon }: Felles) => {
     const { sp } = s,
         // De gamle ville dyrene er bare med hos dem som har dem.
-        rekka = [...REKKA, ...mineDyr(sp).filter((id) => !REKKA.includes(id))],
+        rekka = [...new Set([...rekkaFor(sp), ...mineDyr(sp)])],
         [id, settId] = useState(() => forste(s)),
         ny = naaMaal(sp)?.id === 'ridedyr' && !salen(sp);
     return (
@@ -192,12 +193,7 @@ export const Stallvindu = ({ s, ikon }: Felles) => {
                 <Dyret s={s} ikon={ikon} id={id} />
                 <div className="taake-hylle">
                     <section>
-                        <h3>
-                            Ridedyrene{' '}
-                            <small>
-                                {mineDyr(sp).length} av {rekka.length}
-                            </small>
-                        </h3>
+                        <h3>Ridedyrene</h3>
                         <div>
                             {rekka.map((q) => {
                                 const st = statusFor(sp, q),

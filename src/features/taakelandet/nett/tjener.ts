@@ -66,7 +66,16 @@ import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
 import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
-import { KAMPXP, LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import {
+    KAMPXP,
+    LOMMER,
+    MAKSSEKK,
+    KRUKKER,
+    STORSTABEL,
+    TING,
+    type Sekk,
+    type Tingen,
+} from '../regler/ting';
 import { nyeProver } from '../regler/prover';
 import { rangen } from '../regler/rang';
 import { rensPaa } from '../regler/skatter';
@@ -1612,9 +1621,12 @@ const gress = (x: number, z: number) => {
 };
 /** Så mye kamp-XP noen kan ha fått på `sek` sekunder: mange, og sterkere enn en selv. */
 const kamptak = (s: Spiller, sek: number) => (niva(s, 'slaas') + 25) * KAMPXP * (15 + sek * 0.8);
+/** Med belte er det plass til flere krukker og mer mat i hver bunke. */
+const storste = (t: Tingen) =>
+    TING[t].slag === 'krukke' || TING[t].slag === 'mat' ? STORSTABEL : TING[t].stabel;
 const gyldigSekk = (s: Sekk) =>
     s.length <= 40 &&
-    s.every((p) => !p || (TING[p.t] && nummer(p.n) && p.n > 0 && p.n <= TING[p.t].stabel));
+    s.every((p) => !p || (TING[p.t] && nummer(p.n) && p.n > 0 && p.n <= storste(p.t)));
 const gyldig = (s: Spiller) =>
     nummer(s.penger) &&
     Array.isArray(s.sekk) &&

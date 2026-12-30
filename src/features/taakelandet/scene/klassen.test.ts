@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Trinn } from '../regler/ting';
+import { heltUtstyr, type Trinn } from '../regler/ting';
 import { kvalitet } from './bygg';
 import { Folk, elevUtseende, nyFigur, type Figur } from './figur';
 import { syn } from './syn';
@@ -47,7 +47,7 @@ const klassen = () => {
     for (let i = 0; i < 30; i++) {
         const f = nyFigur(elevUtseende(1000 + i * 37)),
             g = (k: number) => ((i * 7 + k * 3 + (i >> 2) * k) % 6) as Trinn;
-        f.utstyr = {
+        f.utstyr = heltUtstyr({
             vaapen: g(1),
             oks: g(2),
             hakke: g(3),
@@ -55,7 +55,12 @@ const klassen = () => {
             hjelm: g(5),
             skjold: g(6),
             sekk: (g(7) % 5) as Trinn,
-        };
+            // Alle har alt det nye, så det aldri blir dyrere enn dette.
+            stovler: 1,
+            hansker: 1,
+            belte: 1,
+            kappe: 1,
+        });
         f.x = ((i % 6) - 2.5) * 1.6;
         f.z = -7 - Math.floor(i / 6) * 1.9;
         f.id = i + 2;

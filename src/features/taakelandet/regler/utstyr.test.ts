@@ -1,22 +1,42 @@
 // Det sekken og benkene sier om utstyr: hva du kan få i neste omgang, hvor du lager det, og hva det gir.
 
 import { describe, expect, it } from 'vitest';
-import { eies, hvor, navnPaa, veien } from '../oppskrift';
+import { bedre, eies, hvor, navnPaa, synlige, veien } from '../oppskrift';
 import {
+    FASTE,
     PLASSER,
+    eid,
+    eide,
     gevinsten,
     neste,
     oppskriften,
+    taPaa,
     utstyrFra,
     verdien,
-    type Utstyrsplass,
 } from './neste';
 import { har, gi, lesPaa, pakkPaa, rensPaa } from './skatter';
-import { nySpiller, paaOya } from './spiller';
-import { OPPSKRIFTER, SEKKENE, settet, TOMT, tomSekk, xpFor, type Trinn } from './ting';
+import { fornyMaal, nySpiller, paaOya } from './spiller';
+import {
+    antall,
+    BELTE,
+    heltUtstyr,
+    legg,
+    OPPSKRIFTER,
+    plassTil,
+    SEKKENE,
+    settet,
+    spennBelte,
+    STORSTABEL,
+    TOMT,
+    tomSekk,
+    toppen,
+    vernAv,
+    xpFor,
+    type Trinn,
+    type Utstyr,
+} from './ting';
 
-const toppen = (k: Utstyrsplass) => (k === 'sekk' ? SEKKENE.length - 1 : 5),
-    ny = () => nySpiller('Rask rev', 0);
+const ny = () => nySpiller('Rask rev', 0);
 
 describe('det neste du kan få', () => {
     it('har med hver plass, akkurat én gang', () => {
@@ -36,7 +56,7 @@ describe('det neste du kan få', () => {
     });
     it('sier alltid hva det gir, i forhold til det du har', () => {
         const u = { ...TOMT, klaer: 1 as Trinn, oks: 1 as Trinn, vaapen: 1 as Trinn };
-        expect(gevinsten(u, 'klaer', 2, 1)).toBe('Vern 16 → 30 (+14)');
+        expect(gevinsten(u, 'klaer', 2, 1)).toBe('Vern 8 → 15 (+7)');
         expect(gevinsten(u, 'hjelm', 2, 1)).toBe('Vern 0 → 9 (+9)');
         expect(gevinsten(u, 'vaapen', 2, 1)).toBe('Skade 6 → 8 (+2)');
         expect(gevinsten(u, 'oks', 2, 1)).toBe('Halvannen gang så rask som steinøksa');
@@ -100,23 +120,124 @@ describe('det neste du kan få', () => {
         expect(veien(s, barre)).toBe('Embla kan lære deg det');
         s.gjort['laert:alt'] = 1;
         expect(veien(s, barre)).toBe('Øv på å smi: lag mer utstyr i smia først');
-        s.xp.smi = xpFor(oks.niva) - 300;
-        expect(veien(s, oks)).toBe('Øv på å smi: lag kobberbrynje og kobberskjold først');
-        s.xp.smi = xpFor(oks.niva) - 200;
-        expect(veien(s, oks)).toBe('Øv på å smi: lag kobberbrynje først');
+        s.xp.smi = xpFor(oks.niva) - 250;
+        expect(veien(s, oks)).toBe('Øv på å smi: lag kobberskjold og kobberbrynje først');
+        s.xp.smi = xpFor(oks.niva) - 130;
+        expect(veien(s, oks)).toBe('Øv på å smi: lag kobberskjold først');
         s.xp.smi = xpFor(bryne.niva) - 10;
-        s.utstyr = { ...TOMT, vaapen: 2, oks: 2, hakke: 2, hjelm: 2, skjold: 2 };
+        s.utstyr = {
+            ...TOMT,
+            vaapen: 2,
+            oks: 2,
+            hakke: 2,
+            hjelm: 2,
+            skjold: 2,
+            bukser: 2,
+            skuldre: 2,
+        };
         expect(veien(s, bryne)).toBe('Øv på å smi: lag 1 kobberbarre i ovnen først');
     });
 });
 
 describe('et helt sett', () => {
-    it('er klær, hjelm og skjold av det samme', () => {
+    it('er alt som gir vern, av det samme', () => {
         expect(settet(TOMT)).toBe(0);
         for (const n of [1, 2, 3, 4, 5] as Trinn[]) {
-            expect(settet({ ...TOMT, klaer: n, hjelm: n, skjold: n })).toBe(n);
-            expect(settet({ ...TOMT, klaer: n, hjelm: n, skjold: (n - 1) as Trinn })).toBe(0);
+            const helt = { ...TOMT, klaer: n, bukser: n, skuldre: n, hjelm: n, skjold: n };
+            expect(settet(helt)).toBe(n);
+            for (const k of ['klaer', 'bukser', 'skuldre', 'hjelm', 'skjold'] as const)
+                expect(settet({ ...helt, [k]: n - 1 }), k).toBe(0);
         }
+    });
+});
+
+describe('de nye plassene på kroppen', () => {
+    /** Vernet i klær, hjelm og skjold før klærne ble delt i brynje, bukse og skuldre. */
+    const FOR = [
+        [0, 16, 30, 53, 75, 109],
+        [0, 4, 9, 17, 25, 37],
+        [0, 5, 10, 19, 27, 40],
+    ];
+    it('gir ingen lavere tall enn før, uansett hva de hadde på seg', () => {
+        for (let k = 0; k < 6; k++)
+            for (let h = 0; h < 6; h++)
+                for (let s = 0; s < 6; s++) {
+                    const gammel = { ...ny(), gjort: { trinn: 1, iland: 1 } },
+                        u = { vaapen: 1, oks: 1, hakke: 1, klaer: k, hjelm: h, skjold: s, sekk: 0 };
+                    gammel.utstyr = u as Utstyr;
+                    fornyMaal(gammel);
+                    expect(vernAv(gammel.utstyr)).toBe(FOR[0][k] + FOR[1][h] + FOR[2][s]);
+                    expect(gammel.utstyr.bukser).toBe(k);
+                    // Én gang er nok. Bytter du bukse etterpå, blir den stående.
+                    gammel.utstyr.bukser = 0;
+                    fornyMaal(gammel);
+                    expect(gammel.utstyr.bukser).toBe(0);
+                }
+    });
+    it('leser en elev som sender utstyr fra en eldre side', () => {
+        const u = heltUtstyr({ klaer: 3, hjelm: 2 });
+        expect(u).toEqual({ ...TOMT, klaer: 3, bukser: 3, skuldre: 3, hjelm: 2 });
+        expect(heltUtstyr({ ...TOMT, klaer: 3 }).bukser).toBe(0);
+    });
+    it('koster til sammen det samme som da klærne var én ting', () => {
+        const pris = (trinn: number) => {
+            const ut: Record<string, number> = {};
+            for (const k of ['klaer', 'bukser', 'skuldre'] as const)
+                for (const [t, n] of oppskriften(k, trinn)!.inn) ut[t] = (ut[t] ?? 0) + n;
+            return ut;
+        };
+        expect(pris(1)).toEqual({ skinn: 4 });
+        expect(pris(2)).toEqual({ barre: 7, skinn: 3 });
+        expect(pris(3)).toEqual({ jernbarre: 7, skinn: 4 });
+        expect(pris(4)).toEqual({ varmestein: 12, jernbarre: 6 });
+        expect(pris(5)).toEqual({ stjernemalm: 10, jernbarre: 6 });
+    });
+    it('kommer fram når du kan lage noe til dem', () => {
+        const s = ny();
+        expect(synlige(s).sort()).toEqual([...FASTE].sort());
+        s.gjort.iland = 1;
+        expect(synlige(s)).not.toContain('stovler');
+        s.xp.sy = xpFor(6);
+        expect(synlige(s)).toContain('stovler');
+        expect(synlige(s)).not.toContain('kappe');
+        const vunnet = { ...s, gjort: { ...s.gjort, 'skatt:gullkappe': 1 } };
+        expect(synlige(vunnet)).toContain('kappe');
+        // Til ringer og amuletter finnes det ingenting ennå.
+        s.xp.sy = xpFor(50);
+        expect(synlige(s)).toContain('kappe');
+        for (const k of ['amulett', 'ring1', 'ring2'] as const) {
+            expect(synlige(s)).not.toContain(k);
+            s.utstyr[k] = 1;
+            expect(synlige(s)).toContain(k);
+        }
+    });
+    it('tar vare på det du hadde, så du kan bytte tilbake', () => {
+        const s = ny();
+        taPaa(s, 'hjelm', 1);
+        expect(s.garderobe).toEqual({});
+        taPaa(s, 'hjelm', 3);
+        expect(eide(s, 'hjelm')).toEqual([3, 1]);
+        taPaa(s, 'hjelm', 1);
+        expect(s.utstyr.hjelm).toBe(1);
+        expect(eid(s, 'hjelm')).toBe(3);
+        expect(eide(s, 'hjelm')).toEqual([3, 1]);
+        // Det neste er bedre enn det beste du eier, ikke bare enn det du har på deg.
+        expect(utstyrFra(bedre(s, 'hjelm')!)).toEqual(['hjelm', 4]);
+        expect(eies(s, oppskriften('hjelm', 3)!)).toBe(true);
+    });
+    it('gir plass til flere krukker med belte, men ikke flere enn tjeneren godtar', () => {
+        const s = tomSekk(1);
+        legg(s, 'ild', 40);
+        expect(antall(s, 'ild')).toBe(10);
+        spennBelte(s, 1);
+        expect(plassTil(s, 'ild')).toBe(BELTE[1].stabel - 10);
+        legg(s, 'ild', 40);
+        expect(antall(s, 'ild')).toBe(BELTE[1].stabel);
+        expect(BELTE.every((b) => b.stabel <= STORSTABEL)).toBe(true);
+        // Tar du av beltet, mister du ingenting.
+        spennBelte(s, 0);
+        expect(plassTil(s, 'ild')).toBe(0);
+        expect(antall(s, 'ild')).toBe(BELTE[1].stabel);
     });
 });
 

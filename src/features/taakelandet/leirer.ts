@@ -378,7 +378,6 @@ export class Leirer {
             gjor(s.sp, 'storleir');
             this.kartet(l.r.land);
         }
-        s.skatter.fra('leir', l.kx, y, l.kz);
         gjor(s.sp, 'leir');
         s.gaKamp(l.stor ? 6 : 2);
         s.tavle.endret();

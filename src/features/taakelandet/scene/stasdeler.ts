@@ -7,6 +7,7 @@ import type { Haar, Hatthaar } from './folkdeler';
 import { forenkle } from './forenkle';
 import { GROV } from './former';
 import { BYGGDELER } from './stasbygg';
+import { PLAGGDELER, PLAGGFLEST } from './plaggdeler';
 import { RUSTDELER, RUSTFLEST, RUSTSLAKK } from './rustning';
 import { trykt } from './smaafolk';
 import { STILER, type Bygning } from './stiler';
@@ -23,11 +24,17 @@ const DELER = {
     ...TINGDELER,
     ...BYGGDELER,
     ...RUSTDELER,
+    ...PLAGGDELER,
     ...VAAPENDELER,
     ...SEKKDELER,
 } satisfies Record<string, () => Bygg>;
 /** Hvor mange trekanter en del av utstyret kan ha langt unna. Det er mange av dem på hver figur. */
-const FAA: Partial<Record<string, number>> = { ...RUSTFLEST, ...VAAPENFLEST, ...SEKKFLEST };
+const FAA: Partial<Record<string, number>> = {
+    ...RUSTFLEST,
+    ...PLAGGFLEST,
+    ...VAAPENFLEST,
+    ...SEKKFLEST,
+};
 /** Deler som finnes i venstre utgave: samme form, sett i speil. */
 const SPEILET = { tusseoreV: 'tusseore', kloV: 'klo', ravnevingV: 'ravneving' } as const;
 /** Håret til dem du ikke står helt inntil. Den fine utgaven tegnes i figur.ts. */

@@ -3,7 +3,7 @@
 import { porten } from './maalene';
 import { BYRADIUS, LEIRTAKET, STED, bakke, leirplass, vannflate } from './regler/kart';
 import { ENGA } from './regler/skog';
-import { KNAUSEN } from './regler/malm';
+import { gruveMed } from './regler/gruver';
 import type { Provested } from './regler/prover';
 import { niva } from './regler/spiller';
 import { leirenForDeg } from './regler/verden';
@@ -12,14 +12,9 @@ import type { Spill } from './spill';
 type Punkt = { x: number; z: number; y?: number } | null;
 /** Står det ikke noe i nærheten, går du dit det vokser mye av det. */
 const HJEM: Record<string, { x: number; z: number }> = {
-    kobber: KNAUSEN,
     leire: LEIRTAKET,
     siv: LEIRTAKET,
     silke: STED[3],
-    jern: STED[8],
-    is: STED[10],
-    varmestein: STED[11],
-    stjernemalm: STED[17],
 };
 const naermest = <P extends { x: number; z: number }>(l: Iterable<P>, x: number, z: number) => {
     let best: P | null = null,
@@ -62,7 +57,7 @@ export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
         }
         case 'natur': {
             // Urter og stein finnes utenfor alle portene. Da er det den nærmeste som gjelder.
-            const hjem = /^(urt|stein)$/.test(hva) ? porten(s) : HJEM[hva];
+            const hjem = /^(urt|stein)$/.test(hva) ? porten(s) : (gruveMed(hva) ?? HJEM[hva]);
             if (Math.hypot(x, z) < BYRADIUS) return hjem;
             const t = naermest(
                 [...s.natur.naert(x, z, 75)].filter((q) => q.slag === hva),

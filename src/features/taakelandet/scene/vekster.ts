@@ -794,60 +794,6 @@ export const stein = (d = 2) => {
     if (d > 1) berg(b, 0.2, [0.45, 0.08, 1.05], [1.2, 0.8, 1], '#b9b4c2', 0, 4);
     return b.geo(0.38);
 };
-/** Berg med årer: samme kropp, ulik farge og ulike krystaller. */
-const malm = (
-    n: number,
-    a: string,
-    b2: string,
-    aarer: string[],
-    antall: number,
-    spiss: number,
-    d: number
-) => {
-    fro(n);
-    const b = ny(),
-        f: Maling = (x, y, z) => mellom(b2, a, 0.5 + stoy(x * 1.4 + n, y * 2.2 + z) * 1.8);
-    berg(b, 1, [0, 0.42, 0], [1.2, 0.95, 1], f, d);
-    berg(b, 0.55, [0.92, 0.26, 0.35], [1, 0.9, 1], f, d - 1, 7);
-    berg(b, 0.42, [-0.9, 0.2, 0.42], [1, 0.9, 1], f, d - 1, 6);
-    for (let i = 0; i < antall; i++) {
-        const v = (i / antall) * 6.283 + tilf() * 0.5,
-            u = 0.12 + tilf() * 0.8,
-            q = Math.sqrt(1 - u * u),
-            s = 0.15 + tilf() * 0.12,
-            [x, y, z] = [Math.cos(v) * q * 0.98, 0.4 + u * 0.72, Math.sin(v) * q * 0.82];
-        for (let k = 0; k < (d > 1 ? 3 : 1); k++) {
-            const g = new T.OctahedronGeometry(s * (1 - k * 0.22), 0);
-            g.scale(0.62, spiss, 0.62);
-            g.applyQuaternion(
-                new T.Quaternion().setFromUnitVectors(
-                    new T.Vector3(0, 1, 0),
-                    new T.Vector3(
-                        Math.cos(v) * q + (tilf() - 0.5) * 0.7,
-                        u + 0.2,
-                        Math.sin(v) * q + (tilf() - 0.5) * 0.7
-                    ).normalize()
-                )
-            );
-            b.legg(
-                g,
-                aarer[(i + k) % aarer.length],
-                x + (tilf() - 0.5) * s * 1.6,
-                y,
-                z + (tilf() - 0.5) * s * 1.6
-            );
-        }
-    }
-    return b.geo(0.3);
-};
-export const kobberstein = (d = 2) =>
-    malm(12, '#8c7f95', '#786c84', ['#ff9a55', '#e8763c', '#63d3b5'], 9, 1.15, d);
-export const jernstein = (d = 2) =>
-    malm(41, '#625d73', '#524d63', ['#e6eef8', '#b7c4d8', '#a5705c'], 9, 1.1, d);
-export const varmestein = (d = 2) =>
-    malm(42, '#4a2a30', '#382028', ['*#ff8a3c', '*#ffc24a', '*#ff5a2a'], 10, 1.3, d);
-export const stjernemalm = (d = 2) =>
-    malm(43, '#3f3560', '#332a52', ['*#9ffff0', '*#b8a4ff', '*#ffffff'], 9, 2.1, d);
 export const leire = () => {
     fro(13);
     const b = ny().ror(1.25, 1.55, 0.14, 11, '#a9573c', 0, 0.04, 0);
@@ -864,37 +810,6 @@ export const leire = () => {
     berg(b, 0.52, [0, 0.28, 0], [1.1, 0.85, 1], '#d9835c', 1, 5);
     return b.geo(0.25);
 };
-export const iskrystall = () => {
-    fro(44);
-    const b = ny();
-    berg(b, 0.85, [0, 0.1, 0], [1.3, 0.5, 1.1], '#b5cfe6', 1, 6);
-    for (let i = 0; i < 9; i++) {
-        const v = i * 0.95,
-            h = 0.7 + tilf() * 1.1,
-            l = i === 0 ? 0 : 0.45,
-            g = new T.CylinderGeometry(0.14, 0.2, h, 6, 1, true),
-            k = new T.ConeGeometry(0.14, 0.3, 6, 1, true);
-        k.translate(0, h / 2 + 0.15, 0);
-        for (const q of [g, k]) {
-            q.translate(0, h / 2, 0);
-            q.applyQuaternion(
-                new T.Quaternion().setFromUnitVectors(
-                    new T.Vector3(0, 1, 0),
-                    new T.Vector3(Math.cos(v) * l, 1, Math.sin(v) * l).normalize()
-                )
-            );
-            b.legg(
-                q,
-                q === k ? '*#e8fbff' : i % 2 ? '*#8fdcff' : '*#b9eaff',
-                Math.cos(v) * l * 0.7,
-                0.1,
-                Math.sin(v) * l * 0.7
-            );
-        }
-    }
-    return b.geo(0.1);
-};
-
 /* ---------- annet å hente ---------- */
 export const silkesekk = () => {
     fro(45);

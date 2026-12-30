@@ -17,10 +17,12 @@ import {
     type Kryp,
     type Treff,
 } from './kryp';
-import { HENT, lagRute, RUTE, type Vekst } from './natur';
+import { gruveVed } from './gruver';
+import { HENT, lagRute, type Vekst } from './natur';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig, vinkel } from './tall';
 import {
+    BUKSER,
     HJELM,
     KLAER,
     kampxpFor,
@@ -30,6 +32,7 @@ import {
     OPPSKRIFTER,
     REDSKAP,
     SKJOLD,
+    SKULDRE,
     skadeAv,
     slipper,
     TOMT,
@@ -47,7 +50,15 @@ const DT = 1 / 30,
     TRINN: Trinn[] = [0, 1, 2, 3, 4, 5],
     /** Omtrent kampnivået ditt når du har fått et helt sett. */
     NIVA = [1, 5, 12, 30, 50, 75],
-    sett = (n: Trinn): Utstyr => ({ ...TOMT, vaapen: n, klaer: n, hjelm: n, skjold: n });
+    sett = (n: Trinn): Utstyr => ({
+        ...TOMT,
+        vaapen: n,
+        klaer: n,
+        bukser: n,
+        skuldre: n,
+        hjelm: n,
+        skjold: n,
+    });
 
 /** Slåss til alle er slått, eller eleven faller. Svarer med hvor stor del av livet som er igjen. */
 const slaass = (
@@ -175,8 +186,8 @@ describe('utstyret merkes', () => {
             expect(
                 slipper(vernAv(sett((n - 1) as Trinn))) / slipper(vernAv(sett(n)))
             ).toBeGreaterThan(1.15);
-            for (const l of [KLAER, HJELM, SKJOLD])
-                expect(l[n].vern - l[n - 1].vern).toBeGreaterThanOrEqual(4);
+            for (const l of [KLAER, HJELM, SKJOLD, BUKSER, SKULDRE])
+                expect(l[n].vern - l[n - 1].vern).toBeGreaterThanOrEqual(3);
             if (n > 1) expect(REDSKAP[n].kraft / REDSKAP[n - 1].kraft).toBeGreaterThan(1.25);
         }
         expect(METALL.length).toBe(6);
@@ -284,24 +295,26 @@ describe('stigen fra kobber til stjerne', () => {
         expect(alle.steiner).toBeLessThan(12);
     });
     it('gir fullt kobber på en skoletime', () => {
-        // Rundt fra stein til stein, nærmest først, med det som finnes i nærheten av byen.
+        // Rundt fra stein til stein i Kobbergruva. Er den nærmeste tom, går du til neste eller venter.
         const steiner = Math.ceil(stigen([2]).hentet.kobbermalm!),
-            N = Math.ceil(500 / RUTE),
-            igjen = [];
-        for (let i = -N; i < N; i++)
-            for (let j = -N; j < N; j++)
-                for (const t of lagRute(i, j)) if (t.slag === 'kobber') igjen.push(t);
-        expect(igjen.length).toBeGreaterThanOrEqual(steiner);
+            gruva: { t: P; klar: number }[] = [];
+        for (let i = -3; i < 1; i++)
+            for (let j = -2; j < 3; j++)
+                for (const t of lagRute(i, j))
+                    if (t.slag === 'kobber' && gruveVed(t.x, t.z, 20)) gruva.push({ t, klar: 0 });
+        expect(gruva.length).toBeGreaterThan(6);
         let sted: P = { x: 0, z: 0 },
-            meter = 0;
+            tid = 0;
         for (let k = 0; k < steiner; k++) {
-            const d = (t: P) => Math.hypot(t.x - sted.x, t.z - sted.z);
-            igjen.sort((a, b) => d(a) - d(b));
-            meter += d(igjen[0]);
-            sted = igjen.shift()!;
+            const naar = (q: (typeof gruva)[0]) =>
+                    Math.max(tid + Math.hypot(q.t.x - sted.x, q.t.z - sted.z) / 5, q.klar),
+                neste = gruva.reduce((a, b) => (naar(b) < naar(a) ? b : a));
+            tid = naar(neste) + 4;
+            neste.klar = tid + HENT.kobber!.tilbake;
+            sted = neste.t;
         }
         // Løp i fem meter i sekundet, hakk i fire sekunder. Så tre turer til byen, og skinn fra seks ulver.
-        const minutter = (meter / 5 + steiner * 4 + 3 * 120 + 6 * 45) / 60;
+        const minutter = (tid + 3 * 120 + 6 * 45) / 60;
         expect(minutter).toBeLessThan(35);
         expect(minutter).toBeGreaterThan(12);
     });

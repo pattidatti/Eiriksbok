@@ -6,9 +6,8 @@ import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal } from '../maalene';
-import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
+import type { Mester } from '../regler/prover';
 import { harFaatt, maksLiv, niva } from '../regler/spiller';
-import { ANNET, stortFra } from '../regler/logg';
 import type { Spill } from '../spill';
 
 const klokka = (s: Spill) => {
@@ -115,54 +114,46 @@ type Sak = {
     har: number;
     av: number;
 };
-/** Alt du holder på med. Det pila viser vei til, står først. */
-const sakene = (s: Spill): Sak[] => gjoremaal(s).slice(0, 5);
+/** Det pila viser vei til. Resten står i oppdragsboka. */
+const saken = (s: Spill): Sak | undefined => gjoremaal(s)[0];
 const nokkel = (s: Spill) => {
-    const [q] = sakene(s);
+    const q = saken(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';
 };
-const resten = (s: Spill) =>
-    sakene(s)
-        .slice(1)
-        .map((q) => `${q.id} ${q.har}`)
-        .join();
 /** Så lenge står teksten før målet folder seg sammen til bare bildet. */
 const LESETID = 4000;
 /**
- * Målet folder seg ut når det endrer seg, når du trykker, og når du holder musa over det. Har du flere
- * oppdrag, er de prikker under bildet. Trykker du, ser du hva de er og kan velge et av dem.
+ * Målet folder seg ut når det endrer seg, når du trykker, og når du holder musa over det. Alt annet
+ * du holder på med, står i oppdragsboka.
  */
 export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const naa = useVelg(s, nokkel),
-        [apen, settApen] = useState({ naa, ute: true, alle: false }),
+        [apen, settApen] = useState({ naa, ute: true }),
         vindu = useVelg(s, (q) => q.tavle.s.vindu === 'speil'),
         over = useRef(false),
-        [q, ...flere] = sakene(s),
+        q = saken(s),
         // Står det noe stort midt på skjermen, venter målet til du har lest det.
         stort = useVelg(s, (t) => !!t.tavle.s.sted || !!t.tavle.s.niva),
         ute = !stort && (apen.ute || apen.naa !== naa),
-        alle = ute && !vindu && apen.alle && flere.length > 0,
-        settUte = (u: boolean) => settApen({ naa, ute: u, alle: u });
-    useVelg(s, resten);
+        settUte = (u: boolean) => settApen({ naa, ute: u });
     // Noe er nytt, så teksten kommer fram igjen.
-    if (apen.naa !== naa) settApen({ naa, ute: true, alle: false });
+    if (apen.naa !== naa) settApen({ naa, ute: true });
     useEffect(() => {
         // Bak et vindu ser du det ikke. Da venter teksten til du er ute igjen.
         if (!ute || vindu) return;
         const lukk = () => {
             if (over.current) n = setTimeout(lukk, 800);
-            else settApen({ naa, ute: false, alle: false });
+            else settApen({ naa, ute: false });
         };
-        let n = setTimeout(lukk, alle ? LESETID * 2 : LESETID);
+        let n = setTimeout(lukk, LESETID);
         return () => clearTimeout(n);
-    }, [ute, alle, naa, vindu]);
+    }, [ute, naa, vindu]);
     if (!q) return null;
     const holder = (paa: boolean) => (e: React.PointerEvent) => {
-            if (e.pointerType !== 'mouse') return;
-            over.current = paa;
-            if (paa) settUte(true);
-        },
-        bildet = (x: Sak) => <Provebilde ikon={ikon} navn={x.ikon} />;
+        if (e.pointerType !== 'mouse') return;
+        over.current = paa;
+        if (paa) settUte(true);
+    };
     return (
         <section
             className={`taake-maal ${ute ? 'ute' : ''}`}
@@ -176,53 +167,21 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                 aria-expanded={ute}
                 aria-label={q.tekst}
                 onClick={(e) => {
-                    settUte(!ute || over.current || (!alle && flere.length > 0));
+                    settUte(!ute || over.current);
                     e.currentTarget.blur();
                 }}
             >
-                {bildet(q)}
+                <Provebilde ikon={ikon} navn={q.ikon} />
                 {q.av > 1 && (
                     <b>
                         {q.har}/{q.av}
                     </b>
-                )}
-                {flere.length > 0 && !alle && (
-                    <span className="prikker">
-                        {flere.map((x) => (
-                            <i key={x.id} className={x.har >= x.av ? 'klar' : ''} />
-                        ))}
-                    </span>
                 )}
             </button>
             <div className="tekst" aria-hidden={!ute}>
                 <strong>{q.tekst}</strong>
                 {q.om && <p>{q.om}</p>}
             </div>
-            {alle && (
-                <div className="flere">
-                    {flere.map((x) => (
-                        <button
-                            key={x.id}
-                            type="button"
-                            onClick={() => {
-                                s.sp.gjort['folger:stor'] = stortFra(x.id) ?? ANNET;
-                                if (stortFra(x.id)) return s.samfunn.folgEventyret();
-                                if (x.hos) return s.mestrene.folg(x.hos);
-                                s.sp.gjort.folger = x.id === 'vinge' ? VINGEN : EVENTYRET;
-                                s.samfunn.folgEventyret();
-                            }}
-                        >
-                            {bildet(x)}
-                            <span>{x.tekst}</span>
-                            {x.av > 1 && (
-                                <b>
-                                    {x.har}/{x.av}
-                                </b>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            )}
         </section>
     );
 };
