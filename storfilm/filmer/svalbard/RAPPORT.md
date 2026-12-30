@@ -63,3 +63,54 @@ Alt er fra Store norske leksikon, som står i kildelista fra før.
 ## Lyd
 
 Nyskrevet, 104 slag i minuttet, D-dur og h-moll. Melodien til øyene er først alene på harpe. Så spiller hvert land den på sitt instrument, og når alle krever det samme stedet, spiller de oppå hverandre. I krigen er den borte. Til slutt spiller alle den sammen. Musikken ligger 19,8 dB og effektene 21,5 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet 1,3 ganger i filmens egen `lyd.py`.
+
+Ett opptak, og stemmejobben målte 0,48 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen, én replikk om gangen, fant 533 av 552 ord. Datoen «niende februar 1920» ble hørt, men skrevet med tall.
+
+`ordtid.py` hang seg opp i skyøkta også denne gangen. Det gikk da hver av de fire delene ble kjørt som eget program.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 552 ord, 260 sekunder, 82 % tale, 5 pauser på minst tre sekunder, 0 harde klipp, bevegelse 4,8 mens stemmen snakker (minst 4), noe tydelig skjer i 97 % av replikkene, ingen svarte eller hvite bilder, og 0,5 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 130 bilder ga største avvik 4,8 (grensen er 18).
+
+Jeg har sett hele den første ferdige videoen med ett bilde hvert halvannet sekund, prøvefilmen med ett bilde i sekundet, og kameraturene med tre bilder i sekundet. **I den første videoen sto det røde krysset over snømannen et øyeblikk.** Portene så det ikke. Det er rettet, og den ene biten er rendret på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 18.31 til 19.03 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | 23 minutter |
+| Et bilde i 1080p i skyøkta | 1,5 til 1,6 sekunder. Målet er under 1,5 |
+| Et bilde i 1080p hos GitHub | 1,5 til 2,6 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Bysten av Lenin med snø på hodet og norsk flagg: «Lenin i Norge?». Det andre forslaget var hvalrossen med «Ingen sjef?!». Den første stiller spørsmålet filmen svarer på.
+
+## Fornøyd med
+
+- Avtalen som følger med hele veien, og som sprekker i 1943.
+- Hvalrossen og isbjørnen i pausene.
+- Den lille nordmannen som sier «Bø!» uten at noen blir redde.
+- Slutten i Barentsburg med nordlys, lys i vinduene og bollen som deles.
+
+## Ikke bra nok
+
+- Skipperen i 1596 står nesten likt fra 0:29 til 0:48.
+- Folk bytter plass ved å gå sidelengs i samme stilling, og mange kropper har samme form.
+- Alle ansiktene er tegnet i samme vinkel.
+- Reisende i gult står i ro rundt fire sekunder før turen til torget.
+- «Vårt!» på skiltene er skrevet med en skrift som blir litt grøtete i vannfargen. Det gjelder også «Barentsburg» på skiltet i 1932.
+- Kartet står stille i to sekunder før ringen på havet kommer (3:55).
+- Porten fant én replikk med lite bevegelse: 0:57, ved den tomme tronen.
+- Ruinene i 1943 er små.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Willem Barentsz», «Barentsburg» og «Longyear».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om akvarell i `stiler/STILER.md`.
