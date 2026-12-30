@@ -436,13 +436,13 @@ export class Nett {
                 return s.samspill.treFalt(u[1], u[2], u[3], u[4]);
             case 'au': {
                 const [, fra, skade, x, z, kast] = u;
+                const k = fra > 0 ? s.fiender.liste.find((q) => q.id === fra) : undefined;
                 if (fra > 0) {
-                    const k = s.fiender.liste.find((q) => q.id === fra);
                     // Rakk du å komme deg unna på din skjerm, gjelder det.
                     if (k && Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z) > s.fiender.rekke(k) + 1.4)
                         return;
                 }
-                return s.skadet(skade, x, z, kast, fra < 0);
+                return s.skadet(skade, x, z, kast, fra < 0, k);
             }
             case 's':
                 return this.andre.slo(u[1], u[2], u[3]);

@@ -160,7 +160,7 @@ const lyktetog: Scene['lag'] = (r) => {
             gaatt += dt * 1.55;
             if ((syng -= dt) < 0) {
                 syng = 3.2;
-                r.lyd(R() < 0.6 ? 'mumling' : 'klang', ...sted(), 0.55, 75);
+                if (R() < 0.4) r.lyd('klang', ...sted(), 0.55, 75);
             }
             if (d < 6.5 && gaatt < lang) {
                 // For nær! De blåser ut lyktene og er borte.
@@ -283,7 +283,6 @@ const BLEKK = '#bfe4ee',
                 }
                 if ((hvisk -= dt) < 0) {
                     hvisk = 4 + R() * 3;
-                    r.lyd('mumling', f.x, f.z, 0.8, 60);
                     if (d < 26)
                         r.si(
                             f,

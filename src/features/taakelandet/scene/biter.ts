@@ -115,10 +115,7 @@ export class Biter {
             const d = Math.hypot(b.x - j.x, b.z - j.z);
             if (b.slag === 'soppring' && d < 1.3 && j.y < bakke(b.x, b.z) + 0.6) this.ringen(b);
             if (d < 9 && this.mumler < 0) {
-                if (b.slag === 'rune' || b.slag === 'gravhaug') {
-                    this.mumler = 5;
-                    villyd(s, 'mumling', b.x, b.z, 0.55, 14);
-                } else if (b.slag === 'bikube') {
+                if (b.slag === 'bikube') {
                     this.mumler = 1.5;
                     villyd(s, 'summing', b.x, b.z, 0.5, 12);
                 }
@@ -239,7 +236,6 @@ export class Biter {
                 1,
                 3.4
             );
-            villyd(s, 'mumling', b.x, b.z, 1, 30);
         } else if (b.slag === 'flaske') s.tavle.si(BREV[b.fro % BREV.length], 'nyhet');
         else if (b.slag === 'snare') {
             const k = s.funn.dyr.gjest('kanin', b.x + 0.6, b.z + 0.2, 1);

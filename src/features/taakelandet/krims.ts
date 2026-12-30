@@ -37,7 +37,6 @@ import { klem, vinkel } from './regler/tall';
 import { Krimsscene } from './scene/krims';
 import { ROLIG } from './scene/kamera';
 import type { Bruk, Spill } from './spill';
-import { villyd } from './villyd';
 
 const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     /** Tonene klokkene slår, fra den store til den lille. */
@@ -125,7 +124,6 @@ export class Krims {
             1.1,
             1.4 + tekst.length * 0.06
         );
-        villyd(s, 'mumling', p.x, p.z, 1, 60);
     }
 
     /* ---------- portene ---------- */

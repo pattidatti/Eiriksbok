@@ -10,6 +10,7 @@ import {
     type Bukkeslag,
 } from './bukk';
 import { DRONN, TVIST } from './haug';
+import { VAKLER, VAKLER_STOR, VERNDYTT } from './motvern';
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
 import type { Land } from './kart';
@@ -677,7 +678,10 @@ export const skad = (
     hendt: Treff[]
 ) => {
     if (k.t === 'dod') return 0;
-    const dekket = dekker(k, dytt, fraX, fraZ),
+    // Slaget traff skjoldet til eleven. Da vakler den, og blir ikke dyttet så langt.
+    const vern = Math.abs(dytt - VERNDYTT) < 0.01;
+    if (vern) dytt = 2;
+    const dekket = !vern && dekker(k, dytt, fraX, fraZ),
         s = virkning(k, skade, fraX, fraZ, dytt),
         blaaste = blaaser(k);
     if (bukken(k)) return skadBukk(k, s, fraX, fraZ, dytt, hendt);
@@ -702,6 +706,10 @@ export const skad = (
         k.t = 'dod';
         k.tid = 0;
         hendt.push({ slag: 'dod', fra: k });
+    } else if (vern && !k.konge && !k.tvist) {
+        k.t = 'pust';
+        k.tid = sjefen(k) || tung > 2 ? VAKLER_STOR : VAKLER;
+        k.slag = 0;
     } else if (k.tvist && Math.abs(dytt - DRONN) < 0.01) {
         // Trommehinna drønner, og han ruller over på ryggen.
         if (k.t !== 'nede') hendt.push({ slag: 'svimmel', fra: k });

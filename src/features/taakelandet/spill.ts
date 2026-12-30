@@ -202,6 +202,7 @@ import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
+import { Motvern } from './motvern';
 import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
@@ -1293,7 +1294,9 @@ export class Spill {
         else if (t === 'bruk') this.bruk?.gjor();
         else if (t === 'dyr') this.funn.dyr.ri.knapp();
         else if (t === 'spis') this.spis();
-        else if (t === 'vri') this.bygging.vri();
+        else if (t === 'vri' && this.bygging.valgt) this.bygging.vri();
+        // R er vern når du ikke bygger.
+        else if (t === 'vri' || t === 'vern') this.motvern.start();
         else if (t === 'hoyreklikk') {
             if (this.bruk) this.bruk.gjor();
             else if (this.harMaal()) this.sla();
@@ -1458,7 +1461,7 @@ export class Spill {
         if (this.kropp.modus === 'sveve' && kan(this.sp, 'stupslag') && this.kropp.over() > 1.2)
             return this.kropp.stup();
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
-        if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68)) return;
+        if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68) || this.motvern.oppe) return;
         // I berget er slagknappen også et dansetrinn.
         if (this.bryllup.slag()) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
@@ -1619,6 +1622,7 @@ export class Spill {
             // Rett etter en rull sitter slaget ekstra godt.
             ekstra = this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 2 : 1,
             hendt: Treff[] = [];
+        const motslag = this.motvern.verdt;
         if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4, this.sp.utstyr.vaapen);
         let n = 0,
             tyngst = 0;
@@ -1641,6 +1645,7 @@ export class Spill {
                     skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) *
                     (tung ? 1.7 : 1) *
                     ekstra *
+                    motslag *
                     this.bryllup.verdt(k) *
                     (0.88 + this.rgn() * 0.24) *
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
@@ -1654,8 +1659,8 @@ export class Spill {
                 k.x,
                 y + b,
                 k.z,
-                tung || vaaken ? 'stort' : 'skade',
-                tung ? 1.35 : 1
+                tung || vaaken || motslag > 1 ? 'stort' : 'skade',
+                tung || motslag > 1 ? 1.35 : 1
             );
             if (sov) {
                 gjor(this.sp, 'overrumplet');
@@ -1677,6 +1682,7 @@ export class Spill {
         // Det tredje slaget går i bakken, om det treffer noen eller ikke.
         if (tung) this.stov(j.x + vx * 1.3, j.y, j.z + vz * 1.3, n ? 14 : 8);
         if (n) {
+            this.motvern.brukt();
             // Jo tyngre den er, jo mer tar den imot.
             this.frys = (tung ? 0.09 : 0.04) + Math.min(1, tyngst) * (tung ? 0.03 : 0.015);
             this.kamera.stot(tung ? 0.14 : 0.04);
@@ -1715,6 +1721,7 @@ export class Spill {
         }
         return n;
     }
+    readonly motvern = new Motvern(this);
     private tingliv = new Map<string, number>();
     /** Bruk-knappen plukker opp det som ligger ved føttene dine. */
     plukk(t: Ting) {
@@ -2049,6 +2056,7 @@ export class Spill {
         if (kropp.modus !== 'gaa') return kropp.slippTaket();
         const l = Math.hypot(this.styring.gaa.x, this.styring.gaa.y);
         if (l > 0.1) j.r = j.vilR = this.retning().r;
+        this.motvern.senk();
         j.rull = 0.38;
         this.rulltid = this.naa + 0.38;
         gjor(this.sp, 'rullet');
@@ -2161,10 +2169,14 @@ export class Spill {
     }
     private malmtid = 0;
     private felletid = -9;
-    skadet(n: number, fx: number, fz: number, dytt: number, fraElev = false) {
+    skadet(n: number, fx: number, fz: number, dytt: number, fraElev = false, fra?: Kryp) {
         if (this.usaarbar > 0 || this.trygg > 0 || this.nede > 0) return;
         // De når deg ikke når du står høyt over dem.
         if (dytt && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
+        if (fra && this.motvern.tar(fra)) {
+            this.usaarbar = 0.35;
+            return;
+        }
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
             vern = vernAv(this.sp.utstyr, fraElev ? 1 : niva(this.sp, 'slaas')),
