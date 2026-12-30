@@ -82,10 +82,23 @@ if (process.send) {
         r.hendelser.forEach((h, i) => {
             const ro = i ? h.aar - r.hendelser[i - 1].aar : 9;
             // Gir lederen seg selv, kommer arven med en gang
-            if (ro < 1 && !(h.id === 'arv' && r.lynne === 'byggeren'))
+            // Slutten på en krig kommer når den kommer
+            const krigen = h.id.startsWith('sund-');
+            if (ro < 1 && !krigen && !(h.id === 'arv' && r.lynne === 'byggeren'))
                 feil.push(`${hvor}: bare ${ro.toFixed(2)} år før ${h.id}`);
         });
     }
+    // Krigen om Øresund skal kunne både vinnes og tapes, og den skal ikke dra ut
+    const kjemper = ut.filter((r) => r.sjo.vunnet + r.sjo.tapt);
+    const vunnet = kjemper.reduce((n, r) => n + r.sjo.vunnet, 0);
+    const kriger = vunnet + kjemper.reduce((n, r) => n + r.sjo.tapt, 0);
+    const lengde = kjemper.flatMap((r) => r.sjo.krigsaar);
+    const slag = ut.reduce((n, r) => n + r.sjo.seire + r.sjo.tap, 0);
+    console.log(
+        `  Kriger om Øresund: ${kriger}, vunnet ${Math.round((vunnet / kriger) * 100)} %, ${(lengde.reduce((a, n) => a + n, 0) / lengde.length).toFixed(1)} år i snitt. Sjøslag: ${slag}`
+    );
+    if (kriger > 20 && (vunnet / kriger < 0.3 || vunnet / kriger > 0.75))
+        feil.push(`robotene vant ${vunnet} av ${kriger} kriger`);
     // De andre handelshusene skal klare seg selv, men ikke ta alt
     const fred = ut.filter((r) => r.lynne === 'den trege');
     if (

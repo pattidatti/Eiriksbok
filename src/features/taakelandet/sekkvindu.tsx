@@ -25,7 +25,7 @@ type Felles = { s: Spill; ikon: Record<string, string> };
 
 /** Et bilde av en ting. Fargen bak sier om det er en krukke, mat, en vare eller en skatt. */
 export const Rute = ({ t, ikon, n }: { t: Tingen; ikon: Record<string, string>; n?: number }) => (
-    <span className={`taake-rute ${TING[t].slag}`}>
+    <span className={`taake-rute ${TING[t].slag}`} data-ting={t}>
         <img src={ikon[t]} alt={TING[t].navn} />
         {n !== undefined && n > 1 && <b>{n}</b>}
     </span>
@@ -49,7 +49,7 @@ export const Plasser = ({
                 type="button"
                 className={`taake-rute ${p ? TING[p.t].slag : 'tom'} ${valgt === i ? 'valgt' : ''}`}
                 disabled={!p}
-                title={p ? TING[p.t].navn : undefined}
+                data-ting={p?.t}
                 onClick={() => velg(i)}
             >
                 {p && (

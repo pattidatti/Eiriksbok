@@ -25,7 +25,7 @@ export const LIV = { hud: 'oliven', haar: '#33262a', topp: F.gul, topp2: F.gul2,
 export const ELEV = { hud: 'lys', haar: '#6a4230', topp: F.gul, topp2: F.gul2, bukse: F.bla, sko: F.rod, kort: 1 };
 export const VENN = { hud: 'mork', haar: '#231a1c', topp: F.lilla, topp2: '#634676', bukse: '#4a3b52', sko: F.papir, kort: 1, kroll: 1 };
 export const lua = (sx = 1, sy = 1) => paa(0, -20, () => { p('M-44 6C-50 -46 50 -46 44 6Q0 -8 -44 6Z', F.rod, 1); p('M-47 12Q0 -8 47 12L46 -4Q0 -22 -46 -4Z', F.rod2); c(0, -38, 11, F.rod2); }, { kx: sx, ky: sy });
-/** q: x y k sp r, hip (hvor dypt den sitter, 0-85), len (lener seg), hh/vh (hender), hf/vf (føtter), hode (vinkel), hdy, blikk [x,y], smil, bryn, munn 0-1, lukket, lue, gispe, tegn: {bak, hh, vh, foran, kropp, hodebak, hode} */
+/** q: x y k sp r, hip (hvor dypt den sitter, 0-85), len (lener seg), hh/vh (hender), hf/vf (føtter), hode (vinkel), hdy, blikk [x,y], smil, bryn, munn 0-1, lukket, lue, luay (høyden på lua, 1 = hel), gispe, tegn: {bak, hh, vh, foran, kropp, hodebak, hode} */
 export function folk(M, q) {
     const [h, m] = HUD[M.hud], hip = q.hip ?? 0, len = q.len ?? 0, H = -112 + hip, dreie = (x, y) => { const X = x, Y = y + 112; return [X * Math.cos(len) - Y * Math.sin(len), X * Math.sin(len) + Y * Math.cos(len) + H]; };
     paa(q.x, q.y, () => {
@@ -44,7 +44,7 @@ export function folk(M, q) {
             const y0 = -(q.stor ?? 0) * 7; l(`M-24 ${-14 + bn * 0.6 + y0}Q-16 ${-20 + y0} -8 ${-15 - bn * 0.6 + y0}M10 ${-15 - bn * 0.6 + y0}Q18 ${-20 + y0} 26 ${-14 + bn * 0.6 + y0}`, M.haar, 4.2);
             if (au > 0.12) { c(1, 29, 9 + 3 * au, '#6b2c22', 0, 2 + 11 * au); if (au > 0.5) c(1, 29 + 7 * au, 6, '#d47a6a', 0, 3); } else l(`M-10 ${27 - sm}Q1 ${28 + sm * 6} 13 ${27 - sm}`, '#8c3a30', 3.6);
             if (M.kroll) p('M-42 2C-52 -68 52 -68 42 2C40 -14 32 -24 0 -27C-14 -27 -36 -18 -42 2Z', M.haar, 1); else p(`M-42 2C-52 -68 52 -68 42 2C40 -14 32 -24 ${M.kort ? 14 : -4} -27C-14 -27 -36 -18 -42 2Z`, M.haar, 1);
-            if (M.flette && q.lue !== 0) lua(); q.tegn?.hode?.();
+            if (M.flette && q.lue !== 0) lua(1, q.luay ?? 1); q.tegn?.hode?.();
         });
         if (M.flette) hodet(() => paa(-36, 42, () => { l('M0 0C-10 20 -8 38 -2 50', M.haar, 15, 1); c(-1, 56, 6, F.rod); }, { r: q.flette ?? 0 }));
         const [hh, dh] = lem(dreie(40, -212), q.hh ?? [58, -130], 122, 1); q.tegn?.hh?.(hh); l(dh, M.topp2, 25, 1); c(hh[0], hh[1], 12.5, h); q.tegn?.foran?.(hh, vh);
@@ -84,3 +84,29 @@ export function korn(cx, cy, z) {
     if (!kornet) { kornet = document.createElement('canvas'); kornet.width = kornet.height = 512; const q = kornet.getContext('2d'), d = q.createImageData(512, 512); let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const v = new Float32Array(512 * 512).map(r); for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) { const i = y * 512 + x, n = (v[i] + v[y * 512 + ((x + 1) & 511)] + v[((y + 1) & 511) * 512 + x] + v[((y + 1) & 511) * 512 + ((x + 1) & 511)]) / 4; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 246 + (n - 0.5) * 34; d.data[i * 4 + 3] = 255; } q.putImageData(d, 0, 0); }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; const m = g.createPattern(kornet, 'repeat'); m.setTransform(new DOMMatrix([1, 0, 0, 1, Math.round(-cx * z) % 512, Math.round(-cy * z) % 512])); g.fillStyle = m; g.fillRect(0, 0, 1920, 1080); g.restore();
 }
+
+// ---------- Øya sett fra havet. Samme sted i alle episodene: vannkanten til venstre, det store treet til høyre ----------
+const PKT = [[-2600, 1300], [-200, 1130], [600, 975], [1200, 890], [1800, 835], [2400, 780], [2800, 700], [3200, 628], [3500, 604], [3900, 606], [4300, 690], [4900, 860], [5500, 1010], [6400, 1300]];
+/** Stedene: steinen, treet, tangstripa og horisonten. */
+export const STED = { stein: 2200, tre: 3380, tang: 2060, horisont: 628 };
+export const bakke = (x) => { if (x <= PKT[0][0]) return PKT[0][1]; if (x >= PKT.at(-1)[0]) return PKT.at(-1)[1]; let i = 0; while (x > PKT[i + 1][0]) i++; const [a, y0] = PKT[i], [q, y1] = PKT[i + 1], h = q - a, st = (j) => (j <= 0 || j >= PKT.length - 1 ? 0 : (PKT[j + 1][1] - PKT[j - 1][1]) / (PKT[j + 1][0] - PKT[j - 1][0])), u = (x - a) / h; return (2 * u ** 3 - 3 * u * u + 1) * y0 + (u ** 3 - 2 * u * u + u) * h * st(i) + (3 * u * u - 2 * u ** 3) * y1 + (u ** 3 - u * u) * h * st(i + 1); };
+const flate = (f) => { let d = 'M-2600 1700'; for (let x = -2600; x <= 6400; x += 50) d += `L${x} ${f(x).toFixed(1)}`; return new Path2D(d + 'L6400 1700Z'); };
+const LANDET = [[flate(bakke), F.gress, 1], [flate((x) => Math.max(bakke(x) + 46, 690 + 14 * Math.sin(x / 210))), '#96b563', 0], [flate((x) => Math.max(bakke(x), 772 + 16 * Math.sin(x / 260) + 8 * Math.sin(x / 97))), F.sand, 1], [flate((x) => Math.max(bakke(x) + 34, 862 + 14 * Math.sin(x / 330 + 1))), F.sand2, 1]];
+/** En bølgekam fra x0 til x1. topp(x) løfter eller senker vannet, så en stor bølge kan gå gjennom. */
+export const bolgekam = (t, y, x0, x1, a, Lb, fart, topp = () => 0) => { let d = `M${x0} 1700`, x = Math.floor((x0 - t * fart) / Lb) * Lb + t * fart; d += `L${x.toFixed(1)} ${(y + topp(x)).toFixed(1)}`; for (; x < x1; x += Lb) d += `Q${(x + Lb / 2).toFixed(1)} ${(y - a * 2 + topp(x + Lb / 2)).toFixed(1)} ${(x + Lb).toFixed(1)} ${(y + topp(x + Lb)).toFixed(1)}`; return new Path2D(d + `L${x1 + Lb} 1700Z`); };
+/** Havet bak øya, åsen, treet, stranda, tangen og steinen. x0 og x1 er det kameraet ser. */
+export function landskap(t, x0, x1, tang = true) {
+    for (const [y, f, a, L, s] of [[628, F.sjolys, 8, 95, 14], [690, F.sjo, 11, 125, -20], [775, F.dyp, 13, 150, 26]]) p(bolgekam(t, y, x0 - 200, x1 + 200, a, L, s, () => Math.sin(t * 0.9 + y) * 6), f, 1);
+    p('M2300 860C2700 560 3300 420 3900 470S4900 760 5200 900Z', F.gress2, 1); treet(STED.tre, bakke(STED.tre) + 8, 1.75, t); for (const q of LANDET) p(...q);
+    for (let x = 2360; x < 4700; x += 173) paa(x, bakke(x) + 3, () => l(`M-10 0Q-14 -14 ${-18 + Math.sin(t * 2 + x) * 3} -22M0 0Q0 -18 ${Math.sin(t * 2 + x) * 4} -30M10 0Q14 -12 ${20 + Math.sin(t * 2 + x) * 3} -20`, F.skog2, 5));
+    if (tang) for (let x = 1960, i = 0; x < 4900; x += 47, i++) paa(x, Math.max(bakke(x) + 2, 800 + 9 * Math.sin(x / 80)), () => p(['M-30 4C-20 -14 -6 -4 4 -12C16 -16 22 0 34 4Z', 'M-26 5C-16 -8 0 -16 10 -8C20 -10 26 2 30 5Z'][i % 2], i % 3 ? F.tang : '#65733a', 1));
+    paa(STED.stein, bakke(STED.stein) + 12, () => { p('M-96 0C-100 -60 -60 -96 -6 -98C52 -100 92 -62 98 0Z', F.stein, 1); p('M-60 -50C-40 -84 10 -88 36 -76C10 -60 -30 -58 -60 -50Z', '#a5a8b0'); });
+}
+/** Vannet foran stranda. Tegnes etter folk og ting, så de kan stå i det. */
+export function forvann(t, V, x0, x1, topp = () => 0) { p(bolgekam(t, V, x0 - 200, x1 + 200, 11, 135, 34, topp), F.skum, 2); p(bolgekam(t, V + 15, x0 - 200, x1 + 200, 11, 135, 34, topp), F.sjo); p(bolgekam(t, V + 84, x0 - 200, x1 + 200, 14, 170, -30, (x) => topp(x) * 0.5), F.dyp, 1); }
+export const kniv = (x, y, r = 0) => paa(x, y, () => { b(-6, -2, 12, 32, F.mork, 4, 1); p('M-6 -2V-34Q-4 -48 6 -52V-2Z', '#cfd6da', 1); }, { r });
+export const fiskebein = (x, y, k = 1, r = 0) => paa(x, y, () => { l('M-46 0H22', F.papir, 6, 1); for (let i = 0; i < 5; i++) l(`M${-28 + i * 11} ${-(8 + i * 2.6)}V${8 + i * 2.6}`, F.papir, 5, 1); p('M-44 0L-68 -20L-62 0L-68 20Z', F.papir, 1); p('M18 -20C38 -20 50 -6 52 2C44 14 30 20 18 20Z', F.papir, 1); c(34, -4, 4.5, F.blekk); }, { k, r });
+/** Bølgene fra en mage som rumler. u: sekunder siden den begynte. */
+export const rumling = (x, y, u) => { for (let i = 0; i < 3; i++) { const v = u - i * 0.13; if (v > 0 && v < 0.8) { g.save(); g.globalAlpha *= 1 - v / 0.8; for (const s of [-1, 1]) l(`M${x + s * (50 + v * 100)} ${y - 26}q${s * 18} 13 0 26t0 26`, F.oransje, 7, 1); g.restore(); } } };
+/** Regn i verden. a: 0 til 1. */
+export function regn(t, a, x0, x1, y0, y1) { const h = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }; for (let i = 0; i < 90 * a; i++) { const q = t * 1.25 + h(i + 1), u = q % 1, x = x0 + h(i * 7.3 + Math.floor(q) * 3.1 + 5) * (x1 - x0 + 80); g.globalAlpha = 0.7; l(`M${(x - u * 60).toFixed(0)} ${mix(y0 - 50, y1, u).toFixed(0)}l-7 44`, '#dbe9ee', 5); g.globalAlpha = 1; } }

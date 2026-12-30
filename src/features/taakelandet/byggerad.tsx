@@ -115,7 +115,7 @@ export const Byggerad = ({
                         <button
                             key={k}
                             type="button"
-                            title={q.navn}
+                            data-navn={q.navn}
                             className={`${k === v ? 'valgt' : ''} ${laast ? 'laast' : ''}`}
                             onClick={() => b.velg(k)}
                         >

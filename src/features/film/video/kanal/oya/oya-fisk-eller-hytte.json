@@ -1,0 +1,42 @@
+{
+  "film": "oya-fisk-eller-hytte",
+  "tittel": "2: Fisk eller hytte?",
+  "kilde": "",
+  "varighet": 206.38,
+  "laget": "2026-12-30T10:53:52Z",
+  "utgave": "19c1f0985491",
+  "kapitler": [
+    {
+      "navn": "Fire fingre",
+      "start": 0
+    },
+    {
+      "navn": "Alt på én gang",
+      "start": 33.3
+    },
+    {
+      "navn": "Én ting",
+      "start": 69.9
+    },
+    {
+      "navn": "Fisken",
+      "start": 90
+    },
+    {
+      "navn": "Knapphet",
+      "start": 126.3
+    },
+    {
+      "navn": "Hos oss",
+      "start": 154.6
+    },
+    {
+      "navn": "Natta",
+      "start": 182.8
+    }
+  ],
+  "kanal": "oya",
+  "nr": "2",
+  "episode": 2,
+  "beskrivelse": "Liv vil ha både fisk og tak, men det er bare én time igjen til det blir mørkt. Hvorfor kan ingen få alt, ikke engang et av verdens rikeste land?"
+}
