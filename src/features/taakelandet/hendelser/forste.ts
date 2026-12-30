@@ -114,7 +114,7 @@ export const mottaket: Scene = {
             g = s.sp.gjort,
             sverdet = proven('smed1')!,
             smia = s.by.soner.find((q) => q.slag === 'benk' && q.benk === 'smie')!,
-            tyra = s.by.arbeid.find((q) => q.rolle === 'snekker')!,
+            sigrun = s.by.arbeid.find((q) => q.rolle === 'vaktsjef')!,
             f = r.person('smed', r.x, r.z, Math.atan2(r.x, r.z)),
             v = Math.atan2(smia.x, smia.z),
             // Foran smia, på den siden som vender mot torget.
@@ -393,9 +393,9 @@ export const mottaket: Scene = {
                 }
                 // La feiringen være ferdig før hun snakker.
                 if (s.feiring.naa) t = 0;
-                etter(0.7, 0, 'Nå trenger Tyra hjelp. Hun er snekker.', 3);
-                etter(3.9, 1, 'Hun står rett der borte.', 2.8);
-                if (t > 0.7) f.vilR = Math.atan2(tyra.x - f.x, tyra.z - f.z);
+                etter(0.7, 0, 'Sigrun trenger noen med sverd!', 3);
+                etter(3.9, 1, 'Hun passer på byen, ved porten der borte.', 2.8);
+                if (t > 0.7) f.vilR = Math.atan2(sigrun.x - f.x, sigrun.z - f.z);
                 if (t > 6.6) {
                     finn([plass.x, plass.z]);
                     bytt('hjem');

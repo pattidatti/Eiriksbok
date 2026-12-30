@@ -10,7 +10,7 @@ import { BASER } from './baser';
 import { hvemEr } from './byfolk';
 import { STED } from './kart';
 import { KOSETING, kosetingene, mangler as kosMangler } from './kos';
-import { gjor, niva, teller, tren, type Sted, type Spiller } from './spiller';
+import { MAALNIVA, gjor, niva, teller, tren, type Sted, type Spiller } from './spiller';
 import { TAK, VEGGER, huset, type Huset } from './rommet';
 import { BYGG, SKJOTEPRIS, type Teig } from './teig';
 import {
@@ -697,11 +697,31 @@ export const trengs = (s: Spiller, t: Tingen) =>
 export const EVENTYRET = 99;
 /** Og tallet når det er vingen du vil følge. */
 export const VINGEN = 98;
-/** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den hos den siste du snakket med. */
+/** Hvor langt du har kommet hos mesteren. */
+const nummeret = (p: Prove) => rekka(p.mester).indexOf(p);
+/** Målene i historien der du slåss. */
+export const KAMPMAAL = ['kast', 'trollhule', 'gard', 'hule', 'rom', 'kjempe'];
+/**
+ * Kamp og arbeid i byen bytter på å komme først, så du aldri lager ting i en halvtime uten å slåss. Prøvene hos
+ * Sigrun og kampene i historien teller som kamp, og prøvene hos de andre mestrene som arbeid.
+ */
+export const kampensTur = (s: Spiller) => {
+    const n = (kamp: boolean) =>
+        PROVER.filter((p) => (p.mester === 'vaktsjef') === kamp && klart(s, p)).length;
+    return n(true) + +!!s.gjort.kast + +!!s.gjort.trollhule <= n(false);
+};
+/** Den du har valgt. Har du ikke valgt, er det en du kan levere, og ellers den det er tur til. */
 export const folger = (s: Spiller): Prove | null => {
     const l = mine(s).filter((p) => !forTidlig(s, p)),
         valgt = MESTRENE[(s.gjort.folger ?? 0) - 1];
-    return l.find((p) => p.mester === valgt) ?? l.find((p) => kanLeveres(s, p)) ?? l[0] ?? null;
+    const kamp = l.find((p) => p.mester === 'vaktsjef'),
+        arbeid = l.filter((p) => p !== kamp).sort((a, b) => nummeret(a) - nummeret(b))[0];
+    return (
+        l.find((p) => p.mester === valgt) ??
+        l.find((p) => kanLeveres(s, p)) ??
+        (kampensTur(s) ? (kamp ?? arbeid) : (arbeid ?? kamp)) ??
+        null
+    );
 };
 /**
  * Det nivået du bør ha for å dra dit prøven sender deg: det laveste på basen der tingene finnes. Prøvene som ikke
@@ -726,6 +746,8 @@ const HENTES_VED: Record<string, number> = {
     marked7: 16,
     smed10: 16,
 };
+/** Prøvene i Dalgrotta. Nivåene er de samme som i historien. */
+const TRENGER: Record<string, number> = { vaktsjef4: MAALNIVA.hule, vaktsjef5: MAALNIVA.kjempe };
 /** Så mange nivåer under det laveste på basen kan du være og likevel klare deg. */
 const FOER = 2;
 /**
@@ -735,8 +757,7 @@ const FOER = 2;
 export const forTidlig = (s: Spiller, p: Prove) => {
     const i = HENTES_VED[p.id];
     return (
-        i !== undefined &&
-        niva(s, 'slaas') < BASER[i].fra - FOER &&
+        niva(s, 'slaas') < (TRENGER[p.id] ?? (i === undefined ? 0 : BASER[i].fra - FOER)) &&
         !kanLeveres(s, p) &&
         MESTRENE[(s.gjort.folger ?? 0) - 1] !== p.mester
     );
@@ -744,12 +765,20 @@ export const forTidlig = (s: Spiller, p: Prove) => {
 export const folg = (s: Spiller, m: Mester) => {
     s.gjort.folger = MESTRENE.indexOf(m) + 1;
 };
+/** Rekkefølgen du møter dem i. Sigrun kommer rett etter Embla, så du får bruke det nye sverdet. */
+const MOTER: Mester[] = ['smed', 'vaktsjef', 'snekker', 'kokk', 'krukkemaker', 'marked'];
 /** Den første mesteren du ikke har møtt, og som har en prøve til deg. */
 export const nyMester = (s: Spiller): Mester | null =>
-    MESTRENE.find((m) => {
+    MOTER.find((m) => {
         const p = provaHos(s, m);
         return !!p && !moett(s, m) && !venterPaa(s, p);
     }) ?? null;
+
+/** Det er arbeid som står for tur, og hos de du kjenner, er du alt forbi den første prøven. */
+export const vilMoete = (s: Spiller) => {
+    const l = mine(s).filter((p) => p.mester !== 'vaktsjef' && !forTidlig(s, p));
+    return !kampensTur(s) && l.every((p) => nummeret(p) > 0);
+};
 
 /** Når du har klart tre prøver, gir Torkel deg landet ditt gratis. */
 export const skjotepris = (s: Spiller) => ((s.gjort.prove ?? 0) >= 3 ? 0 : SKJOTEPRIS);
