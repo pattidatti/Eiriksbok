@@ -6,8 +6,8 @@ import {
     alarm,
     blaaser,
     langt,
-    roter,
-    ruller,
+    storslag,
+    tungAv,
     treffesAv,
     breddeAv,
     sikter,
@@ -279,7 +279,7 @@ export class Fiender {
         const s = this.s,
             { land } = FALL[k.dyr],
             sjef = k.dyr === 'kjempe',
-            tung = ARTER[k.dyr].tung > 2;
+            tung = tungAv(k) > 2;
         if (v.fx === undefined) {
             // Kom støtet fra et sted vi vet om, faller den den veien. Ellers bort fra eleven.
             const vet = Math.hypot(k.vx, k.vz) > 0.8,
@@ -404,7 +404,7 @@ export class Fiender {
             y = s.gulv(k.x, k.z),
             d = Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z),
             v = klem(1.3 - d / 26, 0, 1),
-            tung = ARTER[k.dyr].tung > 2;
+            tung = tungAv(k) > 2;
         switch (h.slag) {
             case 'treff':
                 if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast);
@@ -427,7 +427,7 @@ export class Fiender {
                 s.tall.vis('Klang!', k.x, y + 2, k.z, 'ord', 1);
                 break;
             case 'slam':
-                if (ruller(k) || roter(k)) s.festningene.smell(k);
+                if (storslag(k)) s.festningene.smell(k);
                 else if (sikter(k)) {
                     const m = steinmaal(k);
                     lyd('dunk', 0.5 * v);

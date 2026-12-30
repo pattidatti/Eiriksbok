@@ -467,8 +467,12 @@ export class Tjener {
                 const med = [...this.inne.values()].filter(
                         (o) => o.rom === j.rom && Math.hypot(o.x - k.x, o.z - k.z) < 45
                     ).length,
-                    tung =
-                        k.stor || k.dyr === 'kjempe' ? 1 + 0.6 * (med - 1) : 1 + 0.15 * (med - 1),
+                    // Sjefene i festningene har alt fått mer liv for hver av dere (tilpassSjef).
+                    tung = sjefen(k)
+                        ? 1
+                        : k.stor || k.dyr === 'kjempe'
+                          ? 1 + 0.6 * (med - 1)
+                          : 1 + 0.15 * (med - 1),
                     hendt: Treff[] = [];
                 skad(
                     k,

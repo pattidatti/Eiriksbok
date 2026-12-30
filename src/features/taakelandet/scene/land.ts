@@ -1,6 +1,7 @@
 // Bakken og vannet. Nær eleven er bitene små og fine, langt borte store og grove,
 // så fjellene kan ses fra byen uten at en Chromebook må tegne hele verden.
 
+import { FESTNINGER, rekkevidde } from '../regler/festninger';
 import * as T from 'three';
 import {
     BYRADIUS,
@@ -49,6 +50,8 @@ const FARGE = {
     bunn: m_('#4a7078'),
     tjern: m_('#3f7a86'),
     glod: c('#ff7a3a'),
+    slagg: c('#3a2f36'),
+    silke: c('#a79bb8'),
     modent: c('#8c8146'),
     frodig: c('#46552c'),
     rust: c('#7a5636'),
@@ -244,6 +247,19 @@ const grunn = (
         G.vei =
             klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1) *
             (1 - jevn(G.sand, 0.25, 0.8));
+    for (const f of FESTNINGER) {
+        const rest = rekkevidde(f) + 7 - Math.hypot(f.x - x, f.z - z);
+        if (rest < 0 || f.id === 'skog') continue;
+        // Gulvet i festningene: skjellsand, snø, slagg og silke. Kanten er ujevn, så det ikke ser klippet ut.
+        const t = jevn(rest + n * 7, 0, 9);
+        if (f.id === 'kyst') G.sand = Math.max(G.sand, t * 0.9);
+        else if (f.id === 'fjell') G.sno = Math.max(G.sno, t);
+        else
+            mot(
+                f.id === 'ild' ? FARGE.slagg : FARGE.silke,
+                t * bland(0.55, 0.85, jevn(n, -0.4, 0.4))
+            );
+    }
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)
         mot(FARGE.by, jevn(-by, -BYRADIUS + 10 + n * 14, -BYRADIUS + 26 + n * 14) * 0.9);

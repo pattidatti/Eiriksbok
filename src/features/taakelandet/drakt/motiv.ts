@@ -397,16 +397,40 @@ export const motiv = (g: G, m: Motiv, b: number, y: number, s: number, h: number
 };
 
 /* ---------- kjempene ligger som åser ---------- */
-export type Kjempe = 'haug' | 'rim' | 'glo' | 'leir';
+export type Kjempe = 'haug' | 'rim' | 'glo' | 'leir' | Festsjef;
+/** Sjefene i festningene har hvert sitt hode, og ryggen er taggete av det borgen er laget av. */
+export type Festsjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev';
+const FESTSJEF: [RegExp, Festsjef][] = [
+    [/^Barkekallen/, 'barke'],
+    [/^Draugkapteinen/, 'draug'],
+    [/^Fimbulven/, 'fimbul'],
+    [/^Slaggkongen/, 'slagg'],
+    [/^Vevmora/, 'vev'],
+];
+const erFestsjef = (k: Kjempe): k is Festsjef => FESTSJEF.some(([, s]) => s === k);
 export const kjempen = (navn: string, glo?: boolean): Kjempe =>
-    /^Leiren/.test(navn) ? 'leir' : glo ? 'glo' : /Rim/i.test(navn) ? 'rim' : 'haug';
+    FESTSJEF.find(([r]) => r.test(navn))?.[1] ??
+    (/^Leiren/.test(navn) ? 'leir' : glo ? 'glo' : /Rim/i.test(navn) ? 'rim' : 'haug');
 const AKSENT: Record<Kjempe, string> = {
     haug: '#bfe3ea',
     rim: '#dff3f7',
     glo: '#f39a4e',
     leir: '#f0b35a',
+    barke: '#b9d07a',
+    draug: '#7dffc4',
+    fimbul: '#a9ecff',
+    slagg: '#ff9a4a',
+    vev: '#c9a0ff',
 };
 
+/** Omrisset av hodet til hver sjef, fram til der ryggen begynner. */
+const HODER: Partial<Record<Kjempe, string>> = {
+    barke: '0,94 40,88 80,82 96,78 98,58 102,40 114,34 128,36 142,33 154,40 158,58 160,76 180,72 204,58',
+    draug: '0,94 50,88 92,80 98,60 86,44 104,34 114,20 128,14 142,20 152,34 170,44 158,60 164,76 186,70 204,58',
+    fimbul: '0,94 40,92 84,90 98,86 76,84 70,78 98,72 96,66 62,62 58,52 72,46 96,40 112,30 128,26 134,14 144,30 164,42 184,54 204,58',
+    slagg: '0,94 50,90 90,84 96,62 98,44 108,34 128,30 148,34 158,44 160,62 168,76 188,68 204,56',
+    vev: '0,94 60,92 92,86 98,66 98,48 108,34 128,28 148,34 158,48 158,66 166,78 186,70 204,56',
+};
 /** Ryggen fra venstre til høyre. Hodet ligger til venstre, så blikket er det siste som er igjen. */
 const ryggen = (slag: Kjempe, b: number, h: number) => {
     nyPenn(slag.length * 13 + 5);
@@ -418,7 +442,8 @@ const ryggen = (slag: Kjempe, b: number, h: number) => {
     }
     const hode = (
         pkt(
-            '0,92 26,84 52,78 72,64 88,66 96,52 106,38 120,30 134,30 146,36 152,44 164,45 174,40 180,47 172,53 180,58 176,65 186,68 204,56'
+            HODER[slag as Festsjef] ??
+                '0,92 26,84 52,78 72,64 88,66 96,52 106,38 120,30 134,30 146,36 152,44 164,45 174,40 180,47 172,53 180,58 176,65 186,68 204,56'
         ) as Punkt[]
     ).map(([x, y]): Punkt => [x * u, y * u]);
     let x = 204 * u,
@@ -428,7 +453,11 @@ const ryggen = (slag: Kjempe, b: number, h: number) => {
         const t = Math.sin(Math.min(1, (x - 204 * u) / (b - 204 * u)) * Math.PI) ** 0.7;
         hode.push([
             Math.min(b, x),
-            (slag === 'haug' ? 68 - t * 40 : 72 - t * 34 - (k++ % 2) * 12) * u + rn(-2, 2) * u,
+            (slag === 'haug' || slag === 'barke' || slag === 'vev'
+                ? 68 - t * 40
+                : 72 - t * 34 - (k++ % 2) * 12) *
+                u +
+                rn(-2, 2) * u,
         ]);
     }
     hode.push([b, 92 * u]);
@@ -524,10 +553,59 @@ export const aasen = (g: G, slag: Kjempe, b: number, h: number) => {
     const start = p.findIndex(([x]) => x > 205 * u);
     for (let i = start + 1; i < p.length - 2; i++) {
         const [x, y] = p[i];
-        if (slag === 'haug') {
+        if (slag === 'haug' || slag === 'barke') {
             gran(g, x, y + 3, h * rn(0.2, 0.34), K, 0.55);
             if (i % 2) gran(g, x + 11, y + 5, h * rn(0.13, 0.2), K, 0.5);
-        } else if (slag === 'rim')
+        } else if (slag === 'draug') {
+            // Vraket: spant, master og et seil i ny og ne.
+            const t = h * rn(0.18, 0.34);
+            strek(
+                g,
+                [
+                    [x, y + 6],
+                    [x + 3, y - t],
+                ],
+                1.8,
+                K,
+                { ut: false }
+            );
+            if (i % 3 === 0)
+                strek(
+                    g,
+                    [
+                        [x - 9, y - t * 0.8],
+                        [x + 14, y - t * 0.9],
+                        [x + 9, y - t * 0.2],
+                        [x - 6, y - t * 0.25],
+                    ],
+                    1.3,
+                    A
+                );
+        } else if (slag === 'vev') {
+            // Tråder fra topp til topp, med dråper på.
+            const [x2, y2] = p[i + 1];
+            strek(
+                g,
+                [
+                    [x, y - h * 0.16],
+                    [(x + x2) / 2, (y + y2) / 2 - h * 0.06],
+                    [x2, y2 - h * 0.16],
+                ],
+                1.1,
+                A
+            );
+            strek(
+                g,
+                [
+                    [x, y + 4],
+                    [x, y - h * 0.18],
+                ],
+                1.5,
+                K,
+                { ut: false }
+            );
+            prikk(g, (x + x2) / 2, (y + y2) / 2 - h * 0.05, 1.5, A);
+        } else if (slag === 'rim' || slag === 'fimbul')
             strek(
                 g,
                 [
@@ -543,6 +621,7 @@ export const aasen = (g: G, slag: Kjempe, b: number, h: number) => {
             strek(g, pkt('0,0 3,9 -1,18', x, y), 1.8, A);
         }
     }
+    if (erFestsjef(slag)) return sjefshode(g, slag, P, u, A);
     // Krona, øyet, munnen og skjegget.
     for (const l of [
         pkt('98,46 92,14 106,34'),
@@ -566,6 +645,93 @@ export const aasen = (g: G, slag: Kjempe, b: number, h: number) => {
             1.2,
             K
         );
+};
+/** Ansiktet til sjefene i festningene. Hodet ser mot venstre på Fimbulven og Slaggkongen, og rett fram på de andre. */
+const sjefshode = (g: G, slag: Festsjef, P: (l: Punkt[]) => Punkt[], u: number, A: string) => {
+    const s = (l: string, t = 1.9, f: string = K) =>
+            strek(g, P(pkt(l) as Punkt[]), t * Math.max(0.7, u * 1.2), f),
+        m = (l: string, f: string) => mykform(g, P(pkt(l) as Punkt[]), f),
+        o = (x: number, y: number, r: number, f: string) => prikk(g, x * u, y * u, r * u, f);
+    if (slag === 'barke') {
+        // En gammel stubbe med greiner, bred nese og mose til skjegg.
+        s('104,34 96,16 82,8');
+        s('97,18 100,4');
+        s('150,34 160,14 174,8');
+        s('158,18 154,2');
+        s('106,50 116,45 122,50', 2.6);
+        s('134,50 141,45 150,50', 2.6);
+        o(115, 56, 3.4, A);
+        o(142, 56, 3.4, A);
+        s('128,50 122,66 128,70 135,66', 2);
+        s('108,78 120,74 136,75 148,78', 1.8);
+        for (let i = 0; i < 8; i++) s(`${106 + i * 6},80 ${104 + i * 6.4},92`, 1.3, i % 2 ? A : K);
+    } else if (slag === 'draug') {
+        // Hatt med skalle, to grønne øyne og et skjegg av tang.
+        s('84,42 104,34 128,28 152,34 172,42', 2.4);
+        s('86,46 128,39 170,46', 1.4, '#e8b84a');
+        m('123,22 128,17 133,22 131,28 125,28', '#f6fbf4');
+        o(126, 22, 1.2, F.natt);
+        o(130, 22, 1.2, F.natt);
+        o(116, 56, 4.2, A);
+        o(141, 56, 4.2, A);
+        s('128,56 125,66 131,66', 1.6);
+        for (let i = 0; i < 10; i++)
+            s(
+                `${106 + i * 5},70 ${103 + i * 5.6},80 ${107 + i * 5},${90 + (i % 3) * 3}`,
+                1.6,
+                i % 2 ? A : K
+            );
+    } else if (slag === 'fimbul') {
+        // Ulven i profil: øyet, kjeften på vidt gap og horn av is.
+        s('136,26 146,8 162,4 170,14', 2.4, A);
+        s('126,28 132,12 144,2', 2, A);
+        m('104,42 114,38 119,43 111,46', A);
+        s('100,38 112,33 122,37', 2.2);
+        s('66,62 86,64 106,66 122,62', 2);
+        for (const x of [72, 80, 88, 97]) m(`${x - 3},63 ${x},73 ${x + 3},64`, '#f6fbf4');
+        for (const x of [78, 87, 96]) m(`${x - 3},85 ${x},76 ${x + 3},84`, '#f6fbf4');
+        o(63, 52, 3, F.natt);
+        for (let i = 0; i < 7; i++)
+            s(`${136 + i * 7},${46 + i * 3} ${130 + i * 7},${62 + i * 4}`, 1.3, i % 2 ? A : K);
+    } else if (slag === 'slagg') {
+        // Jernmaska: smale sprekker det gløder i, horn, og nagler langs kanten.
+        s('98,40 82,28 78,10 88,2', 2.6);
+        s('158,40 174,28 178,10 168,2', 2.6);
+        s('100,46 128,41 156,46', 2);
+        m('106,53 122,57 121,62 107,58', A);
+        m('150,53 134,57 135,62 149,58', A);
+        s('128,42 128,72', 1.8);
+        for (let i = 0; i < 6; i++) s(`${108 + i * 8},74 ${108 + i * 8},88`, 2.2, i % 2 ? A : K);
+        for (const x of [104, 116, 140, 152]) o(x, 49, 1.5, K);
+    } else {
+        // Åtte øyne, ei krone av tagger, og to hoggtenner.
+        for (const l of [
+            '104,34 98,14 112,29',
+            '116,28 116,6 125,25',
+            '131,25 140,6 141,28',
+            '145,29 158,14 153,34',
+        ])
+            s(l, 1.9, K);
+        for (const [x, y, r] of [
+            [119, 50, 5],
+            [138, 50, 5],
+            [106, 46, 3],
+            [151, 46, 3],
+            [110, 58, 2.4],
+            [147, 58, 2.4],
+            [123, 39, 2.2],
+            [134, 39, 2.2],
+        ])
+            o(x, y, r, A);
+        s('118,66 113,78 121,92', 3);
+        s('139,66 144,78 136,92', 3);
+        for (const k of [-1, 1])
+            for (let i = 0; i < 3; i++)
+                s(
+                    `${128 + k * 30},${60 + i * 6} ${128 + k * (46 + i * 5)},${44 + i * 10} ${128 + k * (58 + i * 6)},${92}`,
+                    1.8
+                );
+    }
 };
 /** Det som er igjen av åsen når livet er borte: bare et omriss i tåka. */
 export const omriss = (g: G, slag: Kjempe, b: number, h: number) => {

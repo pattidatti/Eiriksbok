@@ -575,7 +575,7 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
         );
     s.fragmentShader =
         `precision highp sampler2DArray; uniform sampler2DArray emneT; uniform float vaatU; varying float vStilT;
- ${plante ? '' : 'varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN; uniform float lokalU, folkU;'} vec4 emS = vec4(.6, .5, .5, .5); float emGl = 0.;\n` +
+ ${plante ? '' : 'varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN; uniform float lokalU, folkU, renU;'} vec4 emS = vec4(.6, .5, .5, .5); float emGl = 0.;\n` +
         s.fragmentShader.replace(
             '#include <color_fragment>',
             plante
@@ -600,7 +600,7 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
   diffuseColor.rgb *= mix(vec3(1.), vec3(.5, .46, .4), skitt);
   if (vEmN < 3.5 || vEmN > 5.5) {
    float mo = smoothstep(.35, .95, opp) * .8 + smoothstep(.2, .7, -emS.g + .55) * .3;
-   mo = smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - folkU);
+   mo = smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - max(folkU, renU));
    diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(o.mosefarge)} * (.45 + emS.r * 1.1), mo);
    emGl = (1. - mo) * (vEmN > 1.5 && vEmN < 2.5 ? 1. : vEmN < .5 ? .8 : .35);
   } else emGl = vEmN > 4.5 ? .7 : .08;
@@ -657,6 +657,8 @@ export function stoff(
         if (fremmed) s.uniforms.gradU = { value: new T.Vector2(-1, 0) };
         s.uniforms.nattU = felles.natt;
         s.uniforms.folkU = { value: m.userData.folk ? 1 : 0 };
+        // Is, lava og silke gror det ingenting på.
+        s.uniforms.renU = { value: m.userData.ren ? 1 : 0 };
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;

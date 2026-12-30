@@ -393,11 +393,35 @@ describe('tjeneren', () => {
                 kjor(t, 2);
                 return (l[0].siste('k')?.[1] ?? []) as Krypdata[];
             },
-            sjef = (l: Krypdata[]) => l.find((d) => ((d[9] >> 5) & 7) === 4);
+            sjef = (l: Krypdata[]) => l.find((d) => ((d[9] >> 5) & 15) === 4);
         const en = sjef(besok([false, true]))!;
         expect(en).toBeTruthy();
         expect(en[6]).toBe(Math.round(livFor(fyllRing(f, 2)[0]) * 1.35));
         expect(sjef(besok([true, true]))).toBeUndefined();
+    });
+    it('lar et slag mot sjefen telle fullt også når dere er flere', () => {
+        // Sjefen har alt fått mer liv for hver av dere. Da skal ikke slagene bli svakere i tillegg.
+        const f = FESTNINGER[0],
+            { t } = ny(),
+            l = [1, 2, 3].map((n) => elev(t, n)),
+            sjef = () => (l[0].siste('k')![1] as Krypdata[]).find((d) => ((d[9] >> 5) & 15) === 4)!;
+        // Borgen fylles når noen kommer dit utenfra.
+        for (const e of l) e.gaa(f.x + 50, f.z);
+        kjor(t, 0.6);
+        for (const e of l) e.si(['kryp', []]);
+        kjor(t, 1);
+        for (const e of l) e.gaa(f.x + 400, f.z);
+        kjor(t, 640);
+        for (const e of l) e.gaa(f.x + 50, f.z);
+        kjor(t, 2);
+        const foer = sjef();
+        expect(foer[6]).toBe(Math.round(livFor(fyllRing(f, 2)[0]) * 1.7));
+        const [x, z] = [foer[2] / 20, foer[3] / 20];
+        for (const e of l) e.gaa(x, z);
+        kjor(t, 0.2);
+        l[0].si(['t', foer[0], 60, x, z, 0]);
+        kjor(t, 0.2);
+        expect(foer[5] - sjef()[5]).toBe(60);
     });
     it('tar over monstrene når to møtes, og gir dem tilbake etterpå', () => {
         const { t } = ny(),

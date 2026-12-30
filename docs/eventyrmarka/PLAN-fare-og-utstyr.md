@@ -122,26 +122,42 @@ Fem stykker, én i hvert land utenom Dalen. 25-35 fiender i tre ringer: port, g�
 - Alle som er med, får full XP. Det går altså fortere sammen, og det er meningen.
 - Den fylles igjen neste dag.
 
-Den første er **Barkeborgen** i Storskogen, nivå 25 (`regler/festninger.ts`, veggene i `regler/murer.ts`). De fire andre
-blir nye linjer i `FESTNINGER`, pluss en sjef med to nye slag i `SJEFER`. Slik virker den:
+Alle fem er bygget (`regler/festninger.ts`), og de er ulike steder, ikke bare ulike farger:
 
-- Du må gå et stykke rundt mellom hver port, og hornet varsler bare den ringen vakten står i.
-- En tatt ring er tom så lenge noen er der, og i ti minutter etterpå. Så du kan falle og komme tilbake.
-- **Barkekallen** får røtter til å skyte opp i fem ringer, og ruller en stokk rett fram. Under halvt liv kommer slagene tettere.
-- Han får 35 % mer liv for hver elev utover den første.
-- Hver elev får kista én gang om dagen (ny dag ved midnatt i Norge): rundt 420 mynter, jern og kobber. Første gang ligger Barkekrona i den.
-- Kista til en høvding i Storskogen har et kart som viser hvor borgen er.
+| Festning | Nivå | Hva det er | Veien til sjefen | Sjefen og slagene |
+|---|---|---|---|---|
+| **Barkeborgen**, Storskogen | 25 | Tre palisader av tømmer inni hverandre | Rundt og inn, port for port | Barkekallen: røtter og rullende stokk |
+| **Vrakborgen**, Kysten | 37 | Et skip på 100 meter som har knekt i to | Inn gjennom riften i baugen, på kryss og tvers i lasterommet, opp i kahytta | Draugkapteinen: bølge og kasteanker |
+| **Frostgapet**, Fjellet | 46 | En ishule inne i en bre | Gjennom gapet, tre rom med trange ganger imellom | Fimbulven: sprang og rimpust |
+| **Slaggverket**, Ildlandet | 65 | En firkantet steinborg med hjørnetårn og en elv av lava | Over brua, rundt kjernetårnet og opp rampa | Slaggkongen: glohagl og sprekker |
+| **Spinnerborgen**, Tåkelandet | 85 | Et tårn på 22 meter | To runder på utsiden, helt opp | Vevmora: streng og skygger med trygge felt |
 
-Regnet ut med 16 kamper av hver, der eleven ser seks av ti slag komme:
+- Du må gå et stykke mellom hver port, og hornet varsler bare den delen vakten står i.
+- En tatt del er tom så lenge noen er der, og i ti minutter etterpå. Så du kan falle og komme tilbake.
+- Under halvt liv kommer slagene til sjefen tettere. Han får 35 % mer liv for hver elev utover den første.
+- Hver elev får kista én gang om dagen (ny dag ved midnatt i Norge). Første gang ligger det en egen hatt i den.
+- Lavaen i Slaggverket brenner den som faller uti.
+- Kista til en høvding i landet har et kart som viser hvor borgen er.
 
-| Barkekallen | Vinner | Liv igjen |
-|---|---|---|
-| Én elev, nivå 25 | 31 % | 7 % |
-| To elever, nivå 25 | 94 % | 33 % |
-| Fire elever, nivå 25 | 100 % | 42 % |
-| Én elev, nivå 35 | 100 % | 54 % |
+Slik er de laget:
 
-Tar du alle i hallen på en gang, er det mye verre: tre elever på nivå 25 vinner 31 %, fire vinner 69 %.
+- Grunnplanen til de fire siste ligger i `regler/borgplan.ts`: vegger, gulvhøyder, porter og punktene monstrene går
+  etter. Tjeneren bruker den samme. `scene/borgbygg.ts` setter ut delene etter planen, og hver borg har sin egen fil
+  med modeller (`festvrak`, `festis`, `festslagg`, `festvev`).
+- Gulvet har bare én høyde på hvert sted. Veien kan altså aldri gå under seg selv.
+- Landet er jevnet ut under borgene (`hoyde` i `kart.ts`).
+
+Regnet ut med 16 kamper mot sjefen alene, der eleven ser seks av ti slag komme. Tallene er hvor ofte elevene vinner:
+
+| Sjef | Én elev | To | Fire | Én, ti nivåer over |
+|---|---|---|---|---|
+| Barkekallen | 0 % | 50 % | 100 % | 75 % |
+| Draugkapteinen | 38 % | 100 % | 100 % | 100 % |
+| Fimbulven | 0 % | 100 % | 100 % | 100 % |
+| Slaggkongen | 13 % | 94 % | 100 % | 75 % |
+| Vevmora | 94 % | 100 % | 100 % | 100 % |
+
+Tar du alle i salen på en gang, er det mye verre. Da bør dere være fire.
 
 ## 7. Rekkefølgen
 
@@ -149,10 +165,10 @@ Tar du alle i hallen på en gang, er det mye verre: tre elever på nivå 25 vinn
 |---|---|
 | **1. Nivåer** | Nivå, livsstripe, kamp-XP, ny kurve, ny størrelse, raskere ulver, større flokker, nivå på landene, regning med Skade, Vern og Liv |
 | **2. Leirer** | Vakter, horn, stein, skjold, høvding med nøkkel |
-| **3. Festninger** | Først den i Storskogen. Virker den, kommer de fire andre |
+| **3. Festninger** | Først den i Storskogen, så de fire andre |
 | **Senere** | Mer utstyr |
 
-**Del 1 og 2 er lagt ut** (30. desember 2026). Av del 3 er Barkeborgen bygget. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
+**Del 1, del 2 og Barkeborgen er lagt ut** (30. desember 2026). De fire andre borgene er bygget, men ikke lagt ut ennå. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
 
 ## 8. Teknisk
 

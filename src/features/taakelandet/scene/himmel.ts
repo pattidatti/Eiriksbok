@@ -51,6 +51,9 @@ export class Himmel {
     fart = 1;
     /** Er du under et tak i et hus som noen har bygd? */
     iHus = false;
+    /** Er du inne i isen? Da er lyset blått fra alle kanter. */
+    iIsen = false;
+    private blaa = 0;
     private inne = 0;
     /** 1 når du er i ei hule. Da styrer hula lyset. */
     under = 0;
@@ -281,6 +284,11 @@ export class Himmel {
             this.fyll.color.lerp(A.set('#ffe9cc'), this.inne * 0.6);
             this.fyll.groundColor.lerp(A.set('#d8965c'), this.inne * 0.8);
             this.fyll.intensity += this.inne * (0.7 - 0.45 * felles.natt.value);
+        }
+        this.blaa += (Number(this.iIsen) - this.blaa) * Math.min(1, dt * 2);
+        if (this.blaa > 0.01) {
+            this.fyll.color.lerp(A.set('#bfe6ff'), this.blaa * 0.6);
+            this.fyll.groundColor.lerp(A.set('#8fcfff'), this.blaa * 0.85);
         }
         farge(a.topp, b.topp, t, this.topp);
         farge(a.dis, b.dis, t, this.horisont);

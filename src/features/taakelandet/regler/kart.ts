@@ -1,6 +1,7 @@
 // Kartet: hvor landsdelene, stedene, veiene og elva ligger, og hvor høyt det er overalt.
 // Ingenting av dette lagres. Det regnes ut likt på alle maskiner, og på tjeneren.
 
+import { SKRAANING, borgVed, borgloft, type Borgplass } from './borgplan';
 import { formet, tjernVed } from './former';
 import { innPaaLand, oyhoyde, oymark, vedOya } from './oya';
 import { bland, jevn, klem, stoy } from './tall';
@@ -480,6 +481,7 @@ export const veiVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 })
 export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
     naermest(linjene().elv, x, z, ut);
 
+const borghoyder = new Map<Borgplass, number>();
 /** Høyden på bakken i meter. Havet er 0. */
 export const hoyde = (x: number, z: number) => {
     const paaOya = oyhoyde(x, z);
@@ -499,6 +501,18 @@ export const hoyde = (x: number, z: number) => {
             v.bred < 2
                 ? bland(v.h, h, jevn(v.d, 2.2, 9 + Math.abs(h - v.h) * 1.1))
                 : bland(v.h, h, jevn(v.d, 3.6, klem(34 + Math.abs(h - v.h) * 0.9, 34, VEIRAND)));
+    const borg = borgVed(x, z, SKRAANING);
+    if (borg) {
+        // Under borgene er det flatt, så gulv, murer og ramper passer sammen.
+        let y = borghoyder.get(borg);
+        if (y === undefined)
+            borghoyder.set(borg, (y = formet(borg.x, borg.z, utenVei(borg.x, borg.z), R)));
+        h = bland(
+            y,
+            h,
+            jevn(Math.hypot(x - borg.x, z - borg.z), borg.plan.r + 3, borg.plan.r + SKRAANING)
+        );
+    }
     const e = elvVed(x, z, eA);
     if (e.d < ELVERAND) {
         const dal = bland(e.h + 0.9, h, jevn(e.d, e.bred + 1.5, ELVERAND));
@@ -605,7 +619,7 @@ export const bakke = (x: number, z: number) => {
 export const gulv = (x: number, z: number) => {
     const h = bakke(x, z),
         b = bruVed(x, z);
-    return b !== null && b > h - 0.6 ? b : h;
+    return b !== null && b > h - 0.6 ? b : h + borgloft(x, z);
 };
 const eB: Naer = { d: 0, h: 0, bred: 0 },
     tB = { d: 0, y: 0 };

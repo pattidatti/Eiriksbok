@@ -101,6 +101,9 @@ class Flater {
     }
 }
 
+/** 1 er grønn som i dypet, 2 blå som is, og 3 fiolett. */
+export type Ildfarge = 0 | 1 | 2 | 3;
+export const ILDLYS = ['#ffb45e', '#6fffc0', '#7fd0ff', '#b98cff'];
 const FARGET = `uniform sampler2D stoy; uniform float tidU; uniform float nattU;`;
 export class Ild extends Flater {
     constructor(til: T.Object3D, maks = 460) {
@@ -136,6 +139,8 @@ export class Ild extends Flater {
                 fragmentShader: `varying vec2 vP; varying vec4 vD; varying vec2 vDyp; varying vec3 vSe; uniform vec3 jegSyn; ${FARGET}
  ${mykKant(kvalitet.niva)}
  void main(){
+  // Fargen på ilden er lagt oppå frøet i hele hundre.
+  float slagF = floor(vD.x * .01 + .001);
   float t = tidU * 1.15 + vD.x * 7.; vec2 p = vP; float y = p.y;
   float n = texture2D(stoy, vec2(p.x * .24 + vD.x, y * .2 - t * .42)).r;
   float m = texture2D(stoy, vec2(p.x * .42 - vD.x * 1.7, y * .36 - t * .78)).g;
@@ -182,14 +187,28 @@ export class Ild extends Flater {
   float langt = length(jegSyn), langs = dot(vSe, jegSyn) / (langt * langt);
   float dekker = smoothstep(1.15, .5, length(vSe - jegSyn * langs)) * step(0., langs) * smoothstep(.3, .7, langt * (1. - langs));
   gl_FragColor *= 1. - .78 * dekker;
+  if (slagF > .5) {
+   vec3 tone = slagF < 1.5 ? vec3(.12, .95, .6) : slagF < 2.5 ? vec3(.16, .68, 1.) : vec3(.56, .24, 1.), q = gl_FragColor.rgb;
+   gl_FragColor.rgb = tone * q.r * (.62 + .38 * q.g / max(q.r, .001)) + vec3(q.b) * .9;
+  }
  }`,
             })
         );
         this.m.renderOrder = 4;
     }
     /** `s` er størrelsen i meter, omtrent bredden. `skinn` er hvor mye lys det legger rundt seg. */
-    legg(x: number, y: number, z: number, s: number, fro: number, styrke = 1, hoy = 1, skinn = 1) {
-        this.inn(x, y, z, s, fro, hoy, styrke, skinn);
+    legg(
+        x: number,
+        y: number,
+        z: number,
+        s: number,
+        fro: number,
+        styrke = 1,
+        hoy = 1,
+        skinn = 1,
+        farge: Ildfarge = 0
+    ) {
+        this.inn(x, y, z, s, (fro % 100) + farge * 100, hoy, styrke, skinn);
     }
 }
 
@@ -299,6 +318,8 @@ export class Ildsted extends T.Vector3 {
     readonly ned: number;
     /** Her henger lampa: litt over eller foran flammen, så det nærmeste ikke brenner ut. */
     readonly lampe: T.Vector3;
+    /** Vanlig ild er 0. Bålene i festningene brenner i sin egen farge. */
+    farge: Ildfarge = 0;
     constructor(x: number, y: number, z: number, s = 1, ned = 0.4, fx = 0, fz = 0) {
         super(x, y, z);
         this.s = s;

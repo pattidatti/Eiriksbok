@@ -513,6 +513,10 @@ export class Stas {
             case 'trollskog':
             case 'krone':
             case 'barkekrone':
+            case 'draughatt':
+            case 'fimbulhorn':
+            case 'slaggkrone':
+            case 'vevkrone':
             case 'ravnelue':
             case 'fluesopp':
             case 'drake':
