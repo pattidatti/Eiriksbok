@@ -135,14 +135,14 @@ Hjemmet skal være **bedre enn byen**, aldri nødvendig. Gruvene kom først.
 | Edelsteingruva | Ved Glohavna i Ildlandet  | Edelsteiner | 40    | 65 s          |
 | Stjernegruva   | Ved Sørtåka               | Stjernemalm | 32    | 70 s          |
 
-- Steinene står i en ring. Er du på nivået gruva er laget for, venter du under 15 sekunder etter en runde.
+- Malmen stikker ut av berget, aldri i en ring. Hver gruve har sin egen form: en knaus, en gang inn i fjellet, en hule under breen, søyler med glød bak, falne stjerner i et stup og ei grotte der taket har rast. De ligger inntil ekte fjellvegger i landet. Er du på nivået gruva er laget for, venter du under 15 sekunder etter en runde.
 - Hvert slag er ett trykk, eller du holder knappen inne. Grus spruter litt før en stein er tilbake.
 - Hver malm har sin egen form i `scene/malmsteiner.ts`, i to utgaver og tre trinn: hel, og slått løs på to ganger.
 - Navnet på steinen sier hva du mangler før du slår.
 - Grave gir noe nytt helt til 99: nye evner på 50, 60, 70, 80, 90 og 99.
 - Edelsteiner kan bare selges ennå. De får en bruk i steg 3 (forsterking).
 - **Mangler fortsatt:** mer å bruke malmen til, og ny malm etter Grave 40.
-- Tallene står i `HENT` i `regler/natur.ts`, stedene i `regler/gruver.ts`. Tjeneren må ut før nettsiden, for edelsteinen er en ny ting.
+- Tallene står i `HENT` i `regler/natur.ts`, stedene i `regler/gruver.ts`. Berg, årer og ting ligger i én liste per gruve, og testen passer på at du når all malm. Tjeneren må ut før nettsiden, for edelsteinen er en ny ting.
 
 | Steg                        | Innhold                                              | Størrelse           |
 | --------------------------- | ---------------------------------------------------- | ------------------- |

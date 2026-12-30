@@ -1,8 +1,7 @@
 // Hva som vokser og ligger hvor. Regnes ut likt for alle, rute for rute.
 
 import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate } from './kart';
-import { GRUVERAD, GRUVETING, gruveVed } from './gruver';
-import { MALMTING, MERMALM } from './malm';
+import { GRUVERAD, GRUVETING, gruveVed, iBerget, tilTraakk } from './gruver';
 import { OYA, OYTING } from './oya';
 import { jordtraer, paaJordet } from './jorder';
 import type { Ferdighet, Tingen } from './ting';
@@ -128,19 +127,17 @@ export const lagRute = (i: number, j: number): Ting[] => {
         r = lagTilfeldig(rutetall(i, j, 1) * 2e9),
         x0 = i * RUTE,
         z0 = j * RUTE;
-    /** Er det en gruve her? Den på knausen har plassen sin fra før. */
-    const gruve = gruveVed(x0 + RUTE / 2, z0 + RUTE / 2, RUTE + GRUVERAD);
-    const sett = (slag: Vekst, x: number, z: number, s: number, v: number) =>
-        ut.push({ id: `${i},${j},${ut.length}`, slag, x, y: bakke(x, z), z, r: v, s });
+    /** Er det en gruve her? */
+    const gruve = gruveVed(x0 + RUTE / 2, z0 + RUTE / 2, RUTE + GRUVERAD + 16);
+    const sett = (slag: Vekst, x: number, z: number, s: number, v: number, opp = 0) =>
+        ut.push({ id: `${i},${j},${ut.length}`, slag, x, y: bakke(x, z) + opp, z, r: v, s });
     const legg = (slag: Vekst, x: number, z: number, s = 1) => {
         const v = r() * 6.283;
-        // I gruvene står bare det som hører til der, og ingen greiner henger inn over dem.
-        if (
-            gruve &&
-            Math.hypot(gruve.x - x, gruve.z - z) <
-                (gruve.ring.length ? GRUVERAD + 1 : 12) + (KRONE[slag] ?? 1) * s
-        )
-            return;
+        // I gruvene er bakken og bergene fri, og ingen greiner henger inn over dem.
+        if (gruve && Math.hypot(gruve.x - x, gruve.z - z) < GRUVERAD + 16) {
+            const k = (KRONE[slag] ?? 1) * s;
+            if (tilTraakk(gruve, x, z) < 1.2 + k || iBerget(gruve, x, z, 0.6 + k * 0.6)) return;
+        }
         sett(slag, x, z, s, v);
     };
     // På øya der alle begynner, står alt akkurat der det er satt.
@@ -319,7 +316,7 @@ export const lagRute = (i: number, j: number): Ting[] => {
             h = y > 0.3 ? bakke(x, z) : 99;
         if (h < y + 0.35 && h > y - 0.4) legg('siv', x, z, 0.85 + r() * 0.35);
     }
-    for (const [slag, x, z, s] of [...FASTTRE, ...MALMTING])
+    for (const [slag, x, z, s] of FASTTRE)
         if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j)
             sett(slag, x, z, s, r() * 6.283);
     // Leirtaket ved elva, og mindre leirhull langs resten av elvebredden.
@@ -349,10 +346,9 @@ export const lagRute = (i: number, j: number): Ting[] => {
     }
     // Gruvene sist. Da får alt det andre stå der det alltid har stått.
     if (gruve)
-        for (const [slag, x, z, s] of [...GRUVETING, ...MERMALM])
+        for (const [slag, x, z, s, v, opp] of GRUVETING)
             if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j)
-                // Framsida vender inn i ringen, så du ser åra der du går.
-                sett(slag, x, z, s, Math.atan2(gruve.x - x, gruve.z - z));
+                sett(slag, x, z, s, v, opp);
     return ut;
 };
 

@@ -1,14 +1,24 @@
 // Gruvene i spillet: det som står i dem, navnet over dem, og navnet på steinen du er på vei til å hakke.
 
+import * as T from 'three';
 import { lyd } from './lyd';
 import { FERDIGHET, UTSTYRNAVN } from './regler/ting';
-import { GRUVER, GRUVERAD, gruveVed, type Gruve } from './regler/gruver';
+import {
+    BERGBREDDE,
+    GRUVER,
+    GRUVERAD,
+    gruveVed,
+    iGruva,
+    tilTraakk,
+    type Gruve,
+    type Gruvesak,
+} from './regler/gruver';
 import { bakke } from './regler/kart';
 import { HENT, type Vekst } from './regler/natur';
 import { gjor, niva } from './regler/spiller';
 import type { Vegg } from './scene/by';
-import { Mange, stoff } from './scene/bygg';
-import { loftebukk, lyktestolpe, malmvogn } from './scene/gruvemodeller';
+import { stoff } from './scene/bygg';
+import { gruvebygg } from './scene/gruvemodeller';
 import type { Spill } from './spill';
 
 /** Fargene på lasset i vogna. */
@@ -20,38 +30,31 @@ const LASS: Partial<Record<Vekst, string[]>> = {
     edelstein: ['#ff5d8a', '#58e08a', '#5fb8ff'],
     is: ['#a5e4ff', '#effcff'],
 };
-type Sted = [tilSiden: number, fram: number];
-/** Hvor tingene står i ringen: til siden, og framover mot veien. */
-const RINGEN: Record<'bukk' | 'vogn' | 'lykt', Sted> = {
-        bukk: [0, -1.2],
-        vogn: [2.6, 1.6],
-        lykt: [-3, 2.4],
-    },
-    /** I Kobbergruva står steinene hulter til bulter, så plassene er funnet for hånd. De er ikke i veien for Embla. */
-    KNAUS: typeof RINGEN = { bukk: [-4.5, -6], vogn: [3, -8.5], lykt: [7, -6] };
+/** Hvor brede og høye tingene er når du går på dem. */
+const KROPP: Partial<Record<Gruvesak, [number, number]>> = {
+    bukk: [1.15, 1],
+    vogn: [0.95, 1.5],
+    lykt: [0.45, 2.7],
+    haug: [1.5, 0.7],
+};
 const SYNLIG = 260;
 
 export class Gruvene {
     private s: Spill;
-    private bukk: Mange;
-    private lykt: Mange;
-    /** Ei vogn for hver slags malm. Den lages første gang du kommer i nærheten. */
-    private vogn = new Map<string, Mange>();
+    /** Det som er bygd, og det som holder på å bli bygd. Hver gruve bygges første gang du kommer i nærheten. */
+    private bygd = new Map<string, T.Mesh>();
+    private bygges = new Map<string, ReturnType<typeof gruvebygg>>();
     private mat = stoff();
     private naere: Gruve[] = [];
     private vent = 0;
     constructor(s: Spill) {
         this.s = s;
-        this.bukk = new Mange(s.ute, loftebukk(), 3, this.mat).hvert();
-        this.lykt = new Mange(s.ute, lyktestolpe(), 3, this.mat).hvert();
         // Der folk hakker, gror det ikke gress.
         const ellers = s.natur.utenGress;
         s.natur.utenGress = (x, z) => {
-            const g = gruveVed(x, z, GRUVERAD);
-            if (g) {
-                const d = Math.hypot(g.x - x, g.z - z);
-                if (d < GRUVERAD - 3.5 + (Math.abs(x * 7.3 + z * 3.1) % 1) * 3.5) return true;
-            }
+            const g = gruveVed(x, z, GRUVERAD + 3);
+            if (g && tilTraakk(g, x, z) < -0.5 + (Math.abs(x * 7.3 + z * 3.1) % 1) * 1.3)
+                return true;
             return ellers?.(x, z) ?? false;
         };
         // Litt grus skvetter der en stein er på vei opp, så du rekker å gå dit.
@@ -76,28 +79,27 @@ export class Gruvene {
             });
         };
         for (const g of GRUVER) {
-            const [x, z] = this.ut(g, 'bukk');
+            const [x, z] = iGruva(g, 0, 1);
             s.lapper.fast({
                 id: `gruve:${g.id}`,
                 navn: g.navn,
                 rolle: g.niva > 1 ? `${HENT[g.malm]!.navn}, nivå ${g.niva}` : HENT[g.malm]!.navn,
                 slag: 'sted',
                 x,
-                y: bakke(x, z) + 7.4,
+                y: bakke(x, z) + 6.4,
                 z,
                 langt: 70,
                 naer: 9,
             });
         }
     }
-    private ut(g: Gruve, hva: keyof typeof RINGEN): [number, number] {
-        const [a, b] = (g.ring.length ? RINGEN : KNAUS)[hva];
-        if (!g.ring.length) return [g.x + a, g.z + b];
-        const c = Math.cos(g.vend),
-            n = Math.sin(g.vend);
-        return [g.x + a * c + b * n, g.z - a * n + b * c];
-    }
     steg(dt: number) {
+        // Ett berg om gangen, så bildet ikke stopper.
+        for (const [id, q] of this.bygges) {
+            const r = q.next();
+            if (r.done) this.ferdig(id, r.value);
+            break;
+        }
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
         const { s } = this,
@@ -118,40 +120,39 @@ export class Gruvene {
         }
     }
     private reis(g: Gruve) {
-        const { s } = this,
-            vegger: Vegg[] = [];
-        for (const [sted, r, h] of [
-            ['bukk', 1.15, 1],
-            ['vogn', 0.95, 1.5],
-            ['lykt', 0.45, 2.7],
-        ] as const) {
-            const [x, z] = this.ut(g, sted),
+        const vegger: Vegg[] = g.fjell.map(([a, b, r, h]) => {
+            const [x, z] = iGruva(g, a, b),
+                y = bakke(x, z),
+                hl = r * BERGBREDDE;
+            return { x, z, hl, hb: hl, r: 0, y0: y - 6, y1: y + h * 0.86, rund: true };
+        });
+        const stolpe = (a: number, b: number, r: number, h: number) => {
+            const [x, z] = iGruva(g, a, b),
                 y = bakke(x, z);
             vegger.push({ x, z, hl: r, hb: r, r: 0, y0: y - 1, y1: y + h, rund: true });
+        };
+        for (const [hva, a, b] of g.pynt) {
+            const m = KROPP[hva];
+            if (m) stolpe(a, b, ...m);
+            if (hva === 'gang') for (const q of [-1.75, 1.75]) stolpe(a + q, b + 0.8, 0.35, 3);
+            if (hva === 'bue') for (const q of [-6.6, 6.6]) stolpe(a + q, b, 1.5, 4);
         }
-        s.hoyder.sett(`gruve:${g.id}`, { vegger });
+        this.s.hoyder.sett(`gruve:${g.id}`, { vegger });
+        if (!this.bygd.has(g.id) && !this.bygges.has(g.id))
+            this.bygges.set(g.id, gruvebygg(g, LASS[g.malm]!));
     }
-    private vognen(g: Gruve) {
-        let m = this.vogn.get(g.malm);
-        if (!m) {
-            m = new Mange(this.s.ute, malmvogn(LASS[g.malm]!), 1, this.mat).hvert();
-            this.vogn.set(g.malm, m);
-        }
-        return m;
+    private ferdig(id: string, geo: T.BufferGeometry) {
+        const g = GRUVER.find((q) => q.id === id)!,
+            m = new T.Mesh(geo, this.mat);
+        m.name = `gruve:${id}`;
+        m.position.set(g.x, bakke(g.x, g.z), g.z);
+        m.castShadow = m.receiveShadow = true;
+        this.s.ute.add(m);
+        this.bygd.set(id, m);
+        this.bygges.delete(id);
     }
     tegn() {
-        const alle = [this.bukk, this.lykt, ...this.vogn.values()];
-        for (const m of alle) m.tom();
-        for (const g of this.naere) {
-            const sett = (m: Mange, sted: keyof typeof RINGEN, r: number) => {
-                const [x, z] = this.ut(g, sted);
-                m.legg(x, bakke(x, z) - 0.04, z, r);
-            };
-            sett(this.bukk, 'bukk', g.vend);
-            sett(this.lykt, 'lykt', g.vend);
-            sett(this.vognen(g), 'vogn', g.vend + 0.5);
-        }
-        for (const m of [this.bukk, this.lykt, ...this.vogn.values()]) m.ferdig();
+        for (const [id, m] of this.bygd) m.visible = this.naere.some((g) => g.id === id);
         this.navnet();
     }
     /** Navnet på steinen foran deg. Er den for hard, står det hva du mangler, før du prøver. */

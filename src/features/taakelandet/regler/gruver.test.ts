@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { belonninger, kan } from './evner';
-import { GRUVER, GRUVERAD, GRUVETING, gruveVed } from './gruver';
+import { GRUVER, GRUVERAD, GRUVETING, gruveVed, iBerget, iGruva, tilTraakk } from './gruver';
 import { BASELAND } from './baser';
+import { funnIVeien } from './funn';
+import { AAPNINGER } from './huler';
 import { STED, bakke, elvVed, hoyde, landsdel, leirplass, vannflate, veiVed } from './kart';
-import { MERMALM } from './malm';
-import { BREDDE, HENT, KRONE, RUTE, erStein, lagRute, type Ting } from './natur';
+import { BREDDE, HENT, KRONE, RUTE, lagRute, type Ting } from './natur';
 import { reirI } from './reir';
 import { nySpiller, tren } from './spiller';
 import { REIR } from './storleirer';
@@ -21,7 +22,7 @@ const rundt = (x: number, z: number): Ting[] => {
 const hakketid = (slag: Ting['slag'], hakke: 1 | 2 | 3 | 4 | 5, niva: number) =>
     Math.ceil(HENT[slag]!.liv / (REDSKAP[hakke].kraft * (1 + niva * 0.012) * 1.17)) * 0.42;
 
-const lagt = [...GRUVETING, ...MERMALM];
+const lagt = GRUVETING;
 describe('gruvene', () => {
     it('står på tørt og ganske flatt land, nær en vei', () => {
         for (const g of GRUVER) {
@@ -34,35 +35,46 @@ describe('gruvene', () => {
                 hoy = Math.max(hoy, hoyde(x, z));
                 expect(vannflate(x, z), g.id).toBeLessThan(bakke(x, z));
             }
-            expect(hoy - lav, g.id).toBeLessThan(6);
+            expect(hoy - lav, g.id).toBeLessThan(14);
             expect(veiVed(g.x, g.z).d, g.id).toBeLessThan(90);
             expect(veiVed(g.x, g.z).d, g.id).toBeGreaterThan(GRUVERAD);
             expect(elvVed(g.x, g.z).d, g.id).toBeGreaterThan(20);
         }
     });
-    it('har steinene sine, med plass til å gå mellom dem og uten trær oppå', () => {
+    it('har malmen i berget, der du når den, uten trær i veien', () => {
         for (const g of GRUVER) {
             const alle = rundt(g.x, g.z),
-                steiner = alle.filter(
-                    (t) => erStein(t.slag) && Math.hypot(t.x - g.x, t.z - g.z) < GRUVERAD
+                mine = alle.filter((t) =>
+                    lagt.some(([slag, x, z]) => t.slag === slag && t.x === x && t.z === z)
                 );
-            expect(steiner.filter((t) => t.slag === g.malm).length, g.id).toBeGreaterThan(5);
-            for (const a of steiner)
-                for (const b of steiner)
-                    if (a !== b)
-                        expect(
-                            Math.hypot(a.x - b.x, a.z - b.z) -
-                                BREDDE[a.slag] * a.s -
-                                BREDDE[b.slag] * b.s,
-                            g.id
-                        ).toBeGreaterThan(0.75);
-            if (g.ring.length)
-                for (const t of alle)
-                    if (KRONE[t.slag] && t.slag !== 'blokk')
-                        expect(
-                            Math.hypot(t.x - g.x, t.z - g.z) - KRONE[t.slag]! * t.s,
-                            `${g.id} ${t.slag}`
-                        ).toBeGreaterThan(9);
+            expect(mine.length, g.id).toBe(g.aarer.length);
+            mine.forEach((t, i) => {
+                const hvem = `${g.id} ${t.slag} ${i}`;
+                // Den stikker ut av ett berg, og er ikke gjemt inne i et annet.
+                expect(iBerget(g, t.x, t.z, 0.4), hvem).toBe(true);
+                expect(
+                    g.fjell.filter(([a, b, r]) => {
+                        const [x, z] = iGruva(g, a, b);
+                        return Math.hypot(x - t.x, z - t.z) < r * 0.62;
+                    }).length,
+                    hvem
+                ).toBe(0);
+                // Du kan stå rett foran den.
+                const b = BREDDE[t.slag] * t.s + 0.5,
+                    x = t.x + Math.sin(t.r) * b,
+                    z = t.z + Math.cos(t.r) * b;
+                expect(iBerget(g, x, z, 0.3), hvem).toBe(false);
+                expect(tilTraakk(g, x, z), hvem).toBeLessThan(0);
+                expect(Math.abs(bakke(x, z) - t.y), hvem).toBeLessThan(2.6);
+                for (const q of mine)
+                    if (q !== t)
+                        expect(Math.hypot(q.x - t.x, q.z - t.z), hvem).toBeGreaterThan(1.7);
+            });
+            for (const t of alle)
+                if (KRONE[t.slag] && !mine.includes(t))
+                    expect(tilTraakk(g, t.x, t.z), `${g.id} ${t.slag}`).toBeGreaterThan(
+                        KRONE[t.slag]! * t.s
+                    );
         }
         for (const [slag, x, z] of lagt)
             expect(
@@ -78,6 +90,12 @@ describe('gruvene', () => {
                     const r = reirI(Math.floor(g.x / REIR) + a, Math.floor(g.z / REIR) + b);
                     if (r) expect(Math.hypot(r.x - g.x, r.z - g.z), g.id).toBeGreaterThan(55);
                 }
+        // Heller ikke oppå noe annet som ligger i landet.
+        for (const g of GRUVER) {
+            expect(funnIVeien(g.x, g.z, GRUVERAD), g.id).toBe(false);
+            for (const h of AAPNINGER)
+                expect(Math.hypot(h.x - g.x, h.z - g.z), g.id).toBeGreaterThan(36);
+        }
         expect(gruveVed(STED[0].x, STED[0].z, 40)).toBeNull();
     });
     it('ligger ved den første basen som trenger malmen', () => {
@@ -101,13 +119,11 @@ describe('gruvene', () => {
             false
         );
     });
-    it('holder deg i gang: ringen er nesten fylt når du er rundt', () => {
+    it('holder deg i gang: den første er nesten tilbake når du er rundt', () => {
         // Slik en på nivået gruva er laget for, går fra stein til stein.
         const hakke = { kobber: 1, jern: 2, glo: 3, stjerne: 4, edelstein: 4, frost: 3 } as const;
         for (const g of GRUVER) {
-            const ring = g.ring.length
-                    ? g.ring
-                    : (['kobber', 'kobber', 'kobber', 'kobber', 'kobber', 'kobber'] as const),
+            const ring = g.aarer.map((q) => q[0]),
                 kan_ = ring.filter((s) => (HENT[s]!.niva ?? 1) <= g.niva);
             let runde = 0;
             for (const s of kan_) runde += hakketid(s, hakke[g.id as 'jern'], g.niva) + 1.5;
@@ -132,8 +148,8 @@ describe('Grave fra 1 til 99', () => {
     it('tar lang tid til toppen, men ikke for evig', () => {
         // Beste jevne tempo: 10 steiner i ringen, omtrent slik ringen er lagt opp.
         const g = GRUVER.find((q) => q.id === 'edelstein')!,
-            tid = Math.max(...g.ring.map((s) => HENT[s]!.tilbake)),
-            xp = g.ring.reduce((a, s) => a + HENT[s]!.xp, 0),
+            tid = Math.max(...g.aarer.map((q) => HENT[q[0]]!.tilbake)),
+            xp = g.aarer.reduce((a, q) => a + HENT[q[0]]!.xp, 0),
             timer = xpFor(99) / ((xp / tid) * 3600);
         expect(timer).toBeGreaterThan(40);
         expect(timer).toBeLessThan(110);

@@ -18,14 +18,14 @@ const V = new T.Vector3(),
     N = new T.Vector3(),
     F = new T.Color(),
     G = new T.Color();
-const mellom = (a: string | T.Color, b: string, t: number) =>
+export const mellom = (a: string | T.Color, b: string, t: number) =>
     F.set(a).lerp(G.set(b), Math.max(0, Math.min(1, t)));
 
 /** Fargen i et punkt på en stein. `frisk` er flata der noe nettopp er slått av. */
-type Maling = (p: T.Vector3, n: T.Vector3, frisk: boolean) => T.Color;
+export type Maling = (p: T.Vector3, n: T.Vector3, frisk: boolean) => T.Color;
 type Flate = [x: number, y: number, z: number, ut: number];
 /** En steinkropp: en kule kuttet av plan, med ujevn overflate. */
-class Klump {
+export class Klump {
     private plan: Flate[] = [];
     private friske = 0;
     private q = new T.Quaternion();
@@ -118,18 +118,20 @@ class Klump {
         return this;
     }
 }
-/** Alt inni her får steinens egen struktur i overflata. */
-const avBerg = (seed: number, f: (b: Bygg) => void, skygge = 0.36) => {
-    fro(seed);
-    const b = ny(),
-        for_ = stoffhint.v;
-    // Det lille tillegget holder mosen unna. Den ville skjult malmen.
-    stoffhint.v = () => EMNE.berg + 0.25;
+/** Alt inni her får steinens egen struktur i overflata. `torr` holder mosen unna. Den ville skjult malmen. */
+export const somBerg = (f: () => void, torr = true) => {
+    const for_ = stoffhint.v;
+    stoffhint.v = () => EMNE.berg + (torr ? 0.25 : 0);
     try {
-        f(b);
+        f();
     } finally {
         stoffhint.v = for_;
     }
+};
+const avBerg = (seed: number, f: (b: Bygg) => void, skygge = 0.36) => {
+    fro(seed);
+    const b = ny();
+    somBerg(() => f(b));
     return b.geo(skygge);
 };
 const retning = (n: T.Vector3) =>
@@ -157,7 +159,7 @@ const smuler = (b: Bygg, n: number, farger: string[], fra = 1.05) => {
     }
 };
 /** En sekskantet søyle som smalner av. `skjev` gjør toppen skrå, som om den er brukket. */
-const soyle = (r0: number, r1: number, h: number, sider: number, skjev: number) => {
+export const soyle = (r0: number, r1: number, h: number, sider: number, skjev: number) => {
     const g = new T.CylinderGeometry(r1, r0, h, sider, 1),
         p = g.attributes.position;
     for (let i = 0; i < p.count; i++)
@@ -185,7 +187,7 @@ const krystall = (b: Bygg, p: P3, n: T.Vector3, r: number, h: number, f: string,
 };
 
 /** Hvor nær en åre punktet er. 0 er midt i åra. */
-const aare = (p: T.Vector3, g: number) =>
+export const aare = (p: T.Vector3, g: number) =>
     Math.abs(stoy(p.x * 1.15 + p.z * 0.8 + g, p.y * 1.25 - p.z * 0.7 + g * 0.3));
 
 /** Kobber: en brungrå knaus med grønn irr, og klumper av rødt metall langs årene. */
