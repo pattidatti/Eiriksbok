@@ -171,6 +171,7 @@ import { Haugen, type Haugmaal } from './haug';
 import { Borghild } from './hendelser/haugen';
 import { Perpost } from './hendelser/perpost';
 import { Bryllup } from './bryllup';
+import { bukken } from './regler/bukk';
 import { Brutroll } from './brutroll';
 import { Brutrollet } from './hendelser/brutrollet';
 import { glemBrua } from './scene/brua';
@@ -3745,7 +3746,8 @@ export class Spill {
         this.folk.ferdig();
         this.flokk.tom();
         for (const k of this.fiender.liste)
-            if (!k.tvist)
+            // Bukkene Bruse er geiter, og dem tegner brua selv.
+            if (!k.tvist && !bukken(k))
                 this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
         this.tyven.tegnTusser(this.flokk);
         this.bryllup.tegnTroll(this.flokk);

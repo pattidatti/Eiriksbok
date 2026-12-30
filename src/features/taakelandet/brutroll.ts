@@ -81,7 +81,9 @@ const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     /** Klokka på himmelen for hver bølge. Natta går mens dere slåss, og sola står opp når det er over. */
     KLOKKE = [19.2, 21.4, 24.6, 28.3, 29.9];
 
-const SKLITID = 0.55;
+const SKLITID = 0.55,
+    /** Så lenge du holder hornet for munnen. */
+    BLAASETID = 0.85;
 /** Det vi husker om hver bukk, så den beveger seg mykt. */
 type Kropp = {
     st: Stilling;
@@ -183,7 +185,7 @@ export class Brutroll {
         this.flokk = new Rideflokk(this.scene.rot, s.funn.hjelp, s.hoy ? 1 : 0.5, s.hoy);
         for (const v of ['kje', 'bukk', 'bruse'] as const) this.flokk.varm(v, null);
         this.kommer = [];
-        this.fallet = null;
+        this.fallet = this.ord = null;
         this.seier = -1;
         this.hvile = 0;
         this.falne = 0;
@@ -337,6 +339,7 @@ export class Brutroll {
     private falne = 0;
     private falltid = -9;
     private rekke = 0;
+    private ord: (P & { ord: string; y: number; s: number; om: number }) | null = null;
     private begynner(n: number) {
         const { s, scene } = this;
         this.falne = 0;
@@ -409,17 +412,20 @@ export class Brutroll {
 
     /* ---------- hornet og sperringene ---------- */
     private hvile = 0;
+    private blaaser = 0;
     private blaas() {
         const { s } = this,
             j = s.jeg,
             hendt: Treff[] = [];
         this.hvile = HORNET.hvile;
+        this.blaaser = BLAASETID;
+        j.spiser = BLAASETID;
         lyd('horn', 1);
         lyd('hardt', 0.7);
         s.kamera.stot(0.3);
         s.kamera.drag(-6);
         j.kvetsj = 0.3;
-        s.tall.vis('TUUUT!', j.x + Math.sin(j.r), j.y + 2.6, j.z + Math.cos(j.r), 'ord', 2.2, 1.1);
+        s.tall.vis('TUUUT!', j.x + Math.sin(j.r), j.y + 2.6, j.z + Math.cos(j.r), 'ord', 1.7, 0.6);
         for (let i = 0; i < 26; i++) {
             const a = j.r + (i / 25 - 0.5) * HORNET.vifte * 2;
             s.effekter.sprut(
@@ -849,13 +855,22 @@ export class Brutroll {
                   : this.rekke === 2
                     ? 'DOBBEL!'
                     : 'UTFOR!';
-        s.tall.vis(ord, k.x, opp + 0.4, k.z, 'ord', stor ? 3 : 1.5 + this.rekke * 0.2, 1.3);
-        this.rop(
-            stor ? ROPER.slutt : ROPER.fall[k.id % ROPER.fall.length],
-            k,
-            opp + 1.4,
-            stor ? 1.8 : 1.1
-        );
+        // Faller flere i samme smell, kommer det ett ord og ett rop, ikke en hel haug oppå hverandre.
+        if (!this.ord)
+            this.rop(
+                stor ? ROPER.slutt : ROPER.fall[k.id % ROPER.fall.length],
+                k,
+                opp + (stor ? 1.4 : 0.6),
+                stor ? 1.8 : 1.1
+            );
+        this.ord = {
+            ord,
+            x: k.x,
+            y: opp + 2,
+            z: k.z,
+            s: stor ? 3 : 1.5 + this.rekke * 0.2,
+            om: 0.13,
+        };
         villyd(s, 'braek', k.x, k.z, 1, 80);
         lyd('fro', 0.5);
         if (stor) {
@@ -981,6 +996,11 @@ export class Brutroll {
         this.utsyn.klar();
         this.himmelen(dt);
         this.hvile = Math.max(0, this.hvile - dt);
+        if (this.ord && (this.ord.om -= dt) < 0) {
+            const o = this.ord;
+            s.tall.vis(o.ord, o.x, o.y, o.z, 'ord', o.s, 1.2);
+            this.ord = null;
+        }
         if (this.seier >= 0) this.seier += dt;
         if (!s.fiender.speiler) {
             for (const k of stegBolger(
@@ -1031,6 +1051,8 @@ export class Brutroll {
             if (Math.random() < dt * 30) s.stov(k.x, bruflata(k.x), k.z, 5);
         }
         scene.steg(dt, j.x, j.z);
+        this.blaaser = Math.max(0, this.blaaser - dt);
+        scene.settHorn(j, this.blaaser > 0 ? 1 - this.blaaser / BLAASETID : 0);
         this.bukkene(dt);
     }
 
@@ -1105,6 +1127,8 @@ export class Brutroll {
                     if (k.slag === GJOR.vakler) vipp = 0.2 + Math.sin(t * 7) * 0.12;
                 }
             } else if ((k.glir ?? 0) > 0) {
+                // Et skikkelig dytt letter dem fra plankene.
+                if (!stor) vilY = gulv + Math.max(0, k.glir! - 0.3) * 2.6;
                 vipp = -0.3;
                 b.st.bein[0] = b.st.bein[1] = -0.6;
                 b.st.bein[2] = b.st.bein[3] = -0.35;
@@ -1114,7 +1138,16 @@ export class Brutroll {
             b.vipp += (vipp - b.vipp) * Math.min(1, dt * 9);
             b.krenk += (krenk - b.krenk) * Math.min(1, dt * 9);
             if (syn) syn.y = b.y;
-            this.en(slag, b, k.x, k.z, q.skala, k.truffet > 0 ? Math.sin(t * 90) * 0.07 : 0);
+            // Et treff synes: den skjelver og blåser seg opp et øyeblikk.
+            const slo = k.truffet > 0;
+            this.en(
+                slag,
+                b,
+                k.x,
+                k.z,
+                q.skala * (slo ? 1.09 : 1),
+                slo ? Math.sin(t * 90) * 0.07 : 0
+            );
         }
         for (const id of this.kropper.keys()) if (!her.has(id)) this.kropper.delete(id);
         this.lufta(dt);

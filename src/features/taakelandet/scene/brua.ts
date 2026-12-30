@@ -467,6 +467,42 @@ const sperringen = () => {
     stang(b, [-0.5, 0.35, -1.7], [-0.42, 0.42, 1.7], 0.12, 0.12, TRE, 6);
     return b;
 };
+/** Trollhornet når du blåser i det. Munnstykket er i nullpunktet, og det er nesten like stort som deg. */
+const horn = () => {
+    const b = ny();
+    slange(
+        b,
+        [
+            [0, 0, 0],
+            [0, -0.12, 0.42],
+            [0, -0.08, 0.95],
+            [0, 0.3, 1.45],
+            [0, 0.72, 1.62],
+        ],
+        0.06,
+        0.36,
+        '#efe0bd',
+        20,
+        11
+    );
+    ring(b, 0.36, 0.06, '#a8834e', TAU, 16, 0, 0.72, 1.62, Math.PI / 2 - 0.35);
+    ball(b, 0.33, '#4a342a', 0, 0.71, 1.62, 0.35, 0, 0, [1, 0.12, 1], 1);
+    ball(b, 0.085, '#a8834e', 0, 0, 0, 0, 0, 0, 1, 1);
+    // Raggen som tetter sprekken.
+    for (let i = 0; i < 4; i++)
+        ring(
+            b,
+            0.2 + i * 0.012,
+            0.045,
+            i % 2 ? '#fff4e0' : '#e2b98a',
+            TAU,
+            10,
+            0,
+            -0.1 + i * 0.004,
+            0.62 + i * 0.09
+        );
+    return b;
+};
 const gjedda = () => {
     const b = ny(),
         G = '#7f9a4a';
@@ -840,6 +876,7 @@ const FORM: Record<string, () => T.BufferGeometry> = {
     planke: () => planke().geo(0.15),
     sperring: () => sperringen().geo(),
     gjedda: () => gjedda().geo(),
+    horn: () => horn().geo(0.15),
     benk: ben.benk,
     ved: vedstabel,
     baal: () => ben.baal(),
@@ -912,6 +949,7 @@ export class Bruscene implements Romscene {
     private lokk!: T.Mesh;
     private lokktid = -1;
     private fisk!: T.Mesh;
+    private horn!: T.Mesh;
     private lys2!: Myk;
     private maal = true;
     private bygd = false;
@@ -956,6 +994,8 @@ export class Bruscene implements Romscene {
         this.rot.add(this.kiste);
         this.fisk = this.mesh('gjedda');
         this.fisk.visible = false;
+        this.horn = this.mesh('horn');
+        this.horn.visible = false;
         yield;
         const r = lagTilfeldig(68),
             n = ANTALLFELT * PLANKER,
@@ -1029,6 +1069,17 @@ export class Bruscene implements Romscene {
         this.fisk.position.set(p.x, p.y, p.z);
         this.fisk.rotation.set(p.vipp, p.r, Math.sin(felles.tid.value * 22) * 0.12, 'YXZ');
         this.fisk.scale.setScalar(1.15);
+    }
+    /** Du blåser. `u` går fra 0 til 1, og hornet vokser fram og krymper bort igjen. */
+    settHorn(p: P & { y: number; r: number }, u: number) {
+        const m = this.horn,
+            s = Math.min(1, u * 7, (1 - u) * 5);
+        m.visible = u > 0 && s > 0.02;
+        if (!m.visible) return;
+        const skjelv = Math.sin(felles.tid.value * 70) * 0.02;
+        m.position.set(p.x + Math.sin(p.r) * 0.3, p.y + 1.28, p.z + Math.cos(p.r) * 0.3);
+        m.rotation.set(-0.12 + skjelv, p.r, 0, 'YXZ');
+        m.scale.setScalar(s * (1 + skjelv * 2));
     }
     private legg() {
         const f = egneFarger(this.planker);

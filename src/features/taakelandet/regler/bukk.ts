@@ -23,7 +23,7 @@ export type Bukken = {
 };
 // prettier-ignore
 export const BUKKER: Record<Bukkeslag, Bukken> = {
-    kje:   { navn: 'Lillebukk',         liv: 60,  fart: 4.6, r: 0.5,  skala: 0.8,  tung: 0.9, skade: 4,  kast: 11, storm: 10.5, varsel: 0.65, pust: 1.1, xp: 1 },
+    kje:   { navn: 'Lillebukk',         liv: 60,  fart: 4.6, r: 0.5,  skala: 0.9,  tung: 0.9, skade: 4,  kast: 11, storm: 10.5, varsel: 0.65, pust: 1.1, xp: 1 },
     bukk:  { navn: 'Mellombukk',        liv: 170, fart: 4.2, r: 0.85, skala: 1.5,  tung: 1.5, skade: 8,  kast: 13, storm: 11,   varsel: 0.8,  pust: 1.5, xp: 3 },
     bruse: { navn: 'Store Bukken Bruse', liv: 900, fart: 3.6, r: 1.7,  skala: 3.5,  tung: 7,   skade: 12, kast: 17, storm: 14,   varsel: 1.35, pust: 1.3, xp: 30 },
 };
@@ -308,6 +308,12 @@ export const stegBukk = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
             if (k.tid <= 0) {
                 k.t = 'pust';
                 k.tid = b.pust * (0.8 + o.r() * 0.4);
+                // Har han badet to ganger, snur han annenhver gang og kommer rett tilbake.
+                const runde = k.runde ?? 0;
+                if (stor && k.liv <= k.maks * 0.4 && Math.floor(runde / 3) % 2 === 0) {
+                    k.tid = k.ladd = 0.35;
+                    k.runde = runde + 3 - (runde % 3);
+                }
                 k.slag = 0;
                 k.vx *= 0.25;
                 k.vz *= 0.25;
@@ -364,6 +370,35 @@ export const stegBukk = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
     k.fart = Math.hypot(k.vx, k.vz) / b.fart;
     if (vil > 0.1 && k.t !== 'nede')
         k.r += vinkel(k.r, Math.atan2(vilX, vilZ)) * Math.min(1, dt * (stor ? 5 : 9));
+};
+/** To bukker kan ikke stå oppi hverandre. Den tyngste flytter seg minst, og ingen skyves utfor av det. */
+export const spredBukker = (l: Kryp[], kant: number) => {
+    const fri = (k: Kryp) => k.t !== 'dod' && !hopper(k) && !henger(k) && !!bukken(k);
+    for (let i = 0; i < l.length; i++)
+        for (let j = i + 1; j < l.length; j++) {
+            const a = l[i],
+                b = l[j];
+            if (!fri(a) || !fri(b)) continue;
+            const A = bukken(a)!,
+                B = bukken(b)!,
+                r = (A.r + B.r) * 1.05,
+                dx = b.x - a.x,
+                dz = b.z - a.z,
+                d = Math.hypot(dx, dz);
+            if (d >= r) continue;
+            const ux = d > 0.01 ? dx / d : 0,
+                uz = d > 0.01 ? dz / d : 1,
+                f = (r - d) * 0.35,
+                del = B.tung / (A.tung + B.tung);
+            for (const [k, q, n] of [
+                [a, A, -del],
+                [b, B, 1 - del],
+            ] as const) {
+                const maks = Math.max(Math.abs(k.z), kant - q.r * 1.2);
+                k.x += ux * f * n;
+                k.z = klem(k.z + uz * f * n, -maks, maks);
+            }
+        }
 };
 const faller = (k: Kryp, hendt: Treff[]) => {
     k.t = 'dod';

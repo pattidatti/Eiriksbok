@@ -41,7 +41,7 @@ import {
     videre,
     kanBegynne,
 } from './brutroll';
-import { GJOR, henger, type Bukkeslag } from './bukk';
+import { BUKKER, GJOR, henger, spredBukker, type Bukkeslag } from './bukk';
 import { inne, kolliderI, lagHule, romVed, veienI, type Hule } from './hule';
 import { AAPNINGER, HULER, TROLLBRUA, huletall } from './huler';
 import { bakke, vannflate, veiVed } from './kart';
@@ -327,6 +327,18 @@ describe('natta på brua', () => {
         expect(foranHornet(j, 0, { x: 0, z: -7 }, 0.5)).toBe(false);
         expect(foranHornet(j, 0, { x: 0, z: 12 }, 0.5)).toBe(false);
         expect(foranHornet(j, 0, { x: 0, z: -1 }, 0.5)).toBe(true);
+    });
+});
+
+describe('bukker som står tett', () => {
+    it('flytter seg fra hverandre uten å gå utfor', () => {
+        const l = [nyBukk('kje', 0, 1), nyBukk('kje', 0, 1), nyBukk('bukk', 0, 1)];
+        for (const k of l) Object.assign(k, { x: 2, z: BREDDE - 0.7 });
+        for (let i = 0; i < 60; i++) spredBukker(l, BREDDE);
+        const d = (a: Kryp, b: Kryp) => Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d(l[0], l[1])).toBeGreaterThan(BUKKER.kje.r * 1.8);
+        expect(d(l[0], l[2])).toBeGreaterThan(BUKKER.kje.r + BUKKER.bukk.r * 0.8);
+        for (const k of l) expect(brukant(null, k.x, k.z)).toBeLessThan(0);
     });
 });
 

@@ -8,7 +8,7 @@
 // Alt som skjer med brua, er porter: de åpnes én gang, og alle på brua får vite det. Derfor trenger ikke nettet
 // noen egne beskjeder om planker og sperringer.
 
-import type { Brua, Bukkeslag } from './bukk';
+import { spredBukker, type Brua, type Bukkeslag } from './bukk';
 import type { Plan, Planrom, Replikk } from './krims';
 import { nyttKryp, livFor, type Kryp } from './kryp';
 import type { Spiller } from './spiller';
@@ -192,6 +192,7 @@ export const stegBolger = (
     folk: number,
     aapne: (id: number) => void
 ): Kryp[] => {
+    spredBukker(l, BREDDE);
     const n = bolgenNaa(h);
     if (n !== b.bolge) Object.assign(b, { bolge: n, gruppe: 0, tid: n === BOLGER ? 3.4 : 2.6 });
     if (!n || aapen(h, KLART + n)) return [];
