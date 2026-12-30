@@ -78,13 +78,14 @@ export function fest(t) {
 // ---------- slutten ----------
 const REKKE = ['kvenk', 'ung1', 'eldre', null, 'romk', 'ung2', 'jode', 'ung3', 'skogk'].filter((x, i) => i !== 7 && i !== 8), X0 = 150, DX = 270;
 export function slutt(t) {
-    const ba = O(25, 'barndommen') - .4, hoy = O(25, 'høyt') - .5, pan = myk(E(25) + .1, S(26) + .1, t), b = S(26), lik = O(26, 'lik') - .9, hva = O(26, 'hva') - .2, dag = O(26, 'dag') - .4;
-    ground(blandf('#c9b48c', '#ecd3a0', pan)); g.save(); g.translate(-1920 * pan, 0);
-    if (pan < 1) { const lys = myk(hoy, hoy + 1.2, t); p.m(boks(-200, -200, 2300, 1080), blandf('#a99c86', '#c9b48c', lys), 'tapet', 0); lagk(X.L.gulv, '#8f7352', 'plank'); glo(1130, 740, 640, '255,214,140', .5 * lys); I(1130, 960, 1.42, 0, () => barnhull('gutt', lys)); if (lys > 0) { g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(255,220,150,${.3 * lys})`; g.fill(new Path2D('M1060,960 L1200,960 L1420,1200 L760,1200Z')); g.restore(); }
+    const ba = O(25, 'barndommen') - .4, hoy = O(25, 'høyt') - .5;
+    ground('#c9b48c'); { const lys = myk(hoy, hoy + 1.2, t); p.m(boks(-200, -200, 2300, 1080), blandf('#a99c86', '#c9b48c', lys), 'tapet', 0); lagk(X.L.gulv, '#8f7352', 'plank'); glo(1130, 740, 640, '255,214,140', .5 * lys); I(1130, 960, 1.42, 0, () => barnhull('gutt', lys)); if (lys > 0) { g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(255,220,150,${.3 * lys})`; g.fill(new Path2D('M1060,960 L1200,960 L1420,1200 L760,1200Z')); g.restore(); }
         const re = myk(ba, ba + 1, t); person('eldre', 760, 1000, 1.18, t, { snu: kv(t, [[0, .1], [ba, .9], [hoy, .5]], .7), blikk: [kv(t, [[0, 0], [ba, 1], [hoy, .6]], .7), bland(0, .5, re) - .5 * lys], trist: 1 - .7 * lys, glad: -.1 + .5 * lys, hender: [[-66, -246], [bland(68, 156, re), bland(-243, -330, re)]], over: 1 }); }
-    g.translate(1920, 0); if (pan > 0) { glo(960, 470, 900, '255,244,210', .5); lagk(X.L.aas2, '#d3bb85'); lagk(X.L.bakke, '#b7a672'); REKKE.forEach((w, i) => { const x = X0 + i * DX, a = hva + .1 + i * .2, u = klem((t - a) / .5), sn = t < lik ? 0 : 1, H_ = [[-134, -296], [134, -296]], lys = myk(a, a + .6, t);
+}
+/** Rekka: først helt like, så sju ulike plasser */
+export function rekka(t) {
+    const lik = O(26, 'lik') - .9, hva = O(26, 'hva') - .2, dag = O(26, 'dag') - .4; ground('#ecd3a0'); { glo(960, 470, 900, '255,244,210', .5); lagk(X.L.aas2, '#d3bb85'); lagk(X.L.bakke, '#b7a672'); REKKE.forEach((w, i) => { const x = X0 + i * DX, a = hva + .1 + i * .2, u = klem((t - a) / .5), sn = t < lik ? 0 : 1, H_ = [[-134, -296], [134, -296]], lys = myk(a, a + .6, t);
         if (u < .5) { g.save(); g.translate(x, 960); g.scale(Math.max(.02, cos(PI * u)), 1); person('nab1', 0, 0, 1, 3 + .3 * sin(t * 1.5), { gra: 1, hender: H_, glad: 0, lukk: 0, snu: .6 * sin(1.1 * Math.max(0, t - lik) * 1.6) * sn * (1 - myk(hva - .4, hva, t)), hopp: 16 * mel(t, lik + i * .07, lik + .4 + i * .07, .2) }); g.restore(); }
         else if (w) { g.save(); g.translate(x, 960); g.scale(Math.max(.02, -cos(PI * u)), 1); person(w, 0, 0, 1, t, { hender: H_, glad: .8, snu: kv(t, [[0, 0], [a + .8, i < 3 ? .7 : -.7], [dag, 0]], .6), hopp: 12 * mel(t, a + .3, a + .5, .2) }); g.restore(); }
         else { const k = klem((t - a - .2) / 1.2); glo(x, 660, 420, '255,226,160', .55 * k * (.85 + .15 * sin(t * 2))); klippelinje(`M${x - 66},962 L${x - 62},720 L${x - 120},668 L${x - 104},640 L${x - 48},480 L${x - 18},462 C${x - 84},420 ${x - 76},320 ${x},318 C${x + 76},320 ${x + 84},420 ${x + 18},462 L${x + 48},480 L${x + 104},640 L${x + 120},668 L${x + 62},720 L${x + 66},962Z`, k, '#fffaf0', 2050, 9); p.t('?', x, 640, 170 * inn(t, dag, .6), C.rust2, 'Slab'); } }); }
-    g.restore();
 }

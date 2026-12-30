@@ -12,7 +12,7 @@ function skift(u, fra, gml, ny, med = 0) {
 export async function start() {
     await fonter(); await V.last(); X.start(); D.start();
     // [fra, til, scenen, overgangen inn: [lengde, type, med]]
-    PLAN = [[0, A.kontor], [S(4) - 2.9, A.kart, 2.6, 'kontrakt'], [S(7) - 2.6, A.skog, 2.6, 'kart'], [E(7) - .25, B.nord, 1.7, 'hoyre', 1], [E(9) - .15, B.skole, 1.7, 'hoyre', 1], [S(12) - 2.2, B.lov, 2, 'hoyre', .25], [S(14) - 1.9, B.grense, 1.8, 'hoyre', 1], [S(16) - 2.1, D.hullene, 2.1, 'topp', 0], [S(18) - 2.3, D.gard, 2.2, 'bunn', 1], [E(19) - .15, D.inne, 1.7, 'hoyre', 1], [S(22) - 2.9, D.tv, 2.6, 'tv'], [S(23) - 1.9, D.fest, 1.9, 'hoyre', .25], [E(24) + .05, D.slutt, 1.8, 'hoyre', 1]];
+    PLAN = [[0, A.kontor], [S(4) - 2.9, A.kart, 2.6, 'kontrakt'], [S(7) - 2.6, A.skog, 2.6, 'kart'], [E(7) - .25, B.nord, 1.7, 'hoyre', 1], [E(9) - .15, B.skole, 1.7, 'hoyre', 1], [S(12) - 2.2, B.lov, 2, 'hoyre', .25], [S(14) - 1.9, B.grense, 1.8, 'hoyre', 1], [S(16) - 2.1, D.hullene, 2.1, 'topp', 0], [S(18) - 2.3, D.gard, 2.2, 'bunn', 1], [E(19) - .15, D.inne, 1.7, 'hoyre', 1], [S(22) - 2.9, D.tv, 2.6, 'tv'], [S(23) - 1.9, D.fest, 1.9, 'hoyre', .25], [E(24) + .05, D.slutt, 1.8, 'hoyre', 1], [E(25) + .1, D.rekka, 2.1, 'hoyre', 1]];
 }
 export function tegn(t) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; let i = PLAN.length - 1; while (i && t < PLAN[i][0]) i--; const [a, ny, d, type, med] = PLAN[i], u = d ? klem((t - a) / d) : 1;
