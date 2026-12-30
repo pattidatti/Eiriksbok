@@ -39,9 +39,12 @@ const treet: Scene['lag'] = (r) => {
         sist = r.naer(),
         loft = 0,
         fri = 0,
+        /** Fra 1 til 0 rett etter et løft. Da spretter stokken opp og faller litt ned igjen. */
+        dytt = 0,
         hakk = false;
     const hjelp = () => {
         loft++;
+        dytt = 1;
         lyd('knak', 0.6);
         s.kamera.stot(0.06);
         s.effekter.sprut(r.x, r.y + 0.8, r.z, 8, ['#f0d2a0', '#8a5d38'], { fart: 3, opp: 4 });
@@ -50,6 +53,10 @@ const treet: Scene['lag'] = (r) => {
             r.si(f, 'Takk! Jeg trodde jeg skulle bli her i natt.', 3.6);
             r.gi(f.x, f.z, { kobber: 14, ting: [['tre', 6]], xp: ['hogge', 24] });
             gjor(s.sp, 'reddet');
+        } else if (!fri) {
+            // Hvert løft får et svar, så du vet at det nytter.
+            r.si(f, loft < 2 ? 'Den rører seg! Løft igjen!' : 'Nesten! Én gang til!', 2.4);
+            rop = 4.4;
         }
     };
     return {
@@ -67,7 +74,13 @@ const treet: Scene['lag'] = (r) => {
                 return fri > 6;
             }
             f.y = r.y;
-            stokk.y = r.y + 0.12 * loft + Math.max(0, Math.sin(r.tid * 9)) * 0.03 * (loft ? 1 : 0);
+            dytt = Math.max(0, dytt - dt * 1.6);
+            stokk.rz = Math.sin(dytt * 9) * 0.07 * dytt;
+            stokk.y =
+                r.y +
+                0.16 * loft +
+                Math.sin(dytt * Math.PI) * 0.45 +
+                Math.max(0, Math.sin(r.tid * 9)) * 0.03 * (loft ? 1 : 0);
             // Å hogge på stokken virker også.
             const slaar = s.jeg.slag >= 0.3 && r.naer() < 3.2;
             if (slaar && !hakk) r.velg('loft');
@@ -94,7 +107,12 @@ const treet: Scene['lag'] = (r) => {
             if (!fri) r.blinklykt(lx + Math.sin(v) * 0.42, ly, lz + Math.cos(v) * 0.42);
         },
         bruk: () =>
-            !fri && r.naer() < 3 ? { tekst: 'Løft stokken', gjor: () => r.velg('loft') } : null,
+            !fri && r.naer() < 3
+                ? {
+                      tekst: ['Løft stokken', 'Løft igjen', 'Løft én gang til'][Math.min(2, loft)],
+                      gjor: () => r.velg('loft'),
+                  }
+                : null,
     };
 };
 
@@ -317,7 +335,7 @@ const PREMIER: [sjanse: number, tekst: string, ting: [Tingen, number][], kobber:
     [0.17, 'Åte. Lukter vondt, virker godt.', [['aate', 2]], 0],
     [0.16, 'Varm suppe. Spis mens du kan.', [['suppe', 1]], 0],
     [0.13, 'Mynter! Det var ikke meningen.', [], 13],
-    [0.12, 'Et snubletau. Ikke prøv det på naboen.', [['tau', 1]], 0],
+    [0.12, 'Et tau. Strekk det ut, så snubler de.', [['tau', 1]], 0],
 ];
 const kramkaren: Scene['lag'] = (r) => {
     const s = r.s,

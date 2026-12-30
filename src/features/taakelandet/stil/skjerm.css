@@ -18,7 +18,7 @@
 .taake-vink::before,
 .taake-tips::before,
 .taake-folge > button::before,
-.taake-lapp q::before,
+.taake-navn q::before,
 .taake-rop button::before {
     content: '';
     position: absolute;
@@ -477,6 +477,29 @@
 }
 .kamp .taake-knapper {
     opacity: 0.5;
+}
+/* Rett under kartknappen, bare til du har sett bykartet én gang. */
+.taake-byhint {
+    position: absolute;
+    right: var(--h);
+    top: calc(var(--t) + 3.4em);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.6em;
+    padding: 0.35em 1.1em;
+    border-radius: 999px;
+    background: #100b11d9;
+    box-shadow:
+        0 0 0 0.12em #ffe3a0,
+        0 0 1.2em 0.1em #ffc65c99;
+    color: #ffe9b8;
+    font-size: 1.1em;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: auto;
+    animation: taake-kominn 0.7s cubic-bezier(0.2, 1.7, 0.5, 1) both;
 }
 .taake-rund {
     position: relative;
@@ -1049,37 +1072,83 @@
 .taake-folge .flere {
     display: none;
 }
-/* Navnet over hodet på de andre. */
-.taake-lapp {
+/* Navnet over hodet på folk, og over stedene i byen. Settes på plass av scene/navnelapper.ts. */
+.taake-navn {
     position: absolute;
     left: 0;
     top: 0;
     display: grid;
     justify-items: center;
-    gap: 0.3em;
-    font-weight: 800;
+    padding: 0.15em 0.6em 0.25em;
+    isolation: isolate;
+    line-height: 1.12;
+    text-align: center;
     text-shadow: var(--skygge);
     white-space: nowrap;
+    will-change: transform, opacity;
 }
-.taake-lapp b {
+.taake-navn::after {
+    content: '';
+    position: absolute;
+    inset: 0.1em 0;
+    z-index: -1;
+    border-radius: 0.8em;
+    background: #100b1194;
+    box-shadow: 0 0 0.45em 0.15em #100b1194;
+}
+.taake-navn > [hidden] {
+    display: none;
+}
+.taake-navn b {
+    font-size: 1.06em;
     font-weight: 800;
 }
-.taake-lapp.venn b {
+.taake-navn small {
+    color: #f3d08a;
+    font-size: 0.9em;
+    font-weight: 700;
+}
+.taake-navn.bilde b {
+    padding-left: 1.75em;
+    background: left center / 1.5em no-repeat;
+}
+.taake-navn.sted b {
+    font-size: 1.16em;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+}
+.taake-navn.venn b {
     color: #dcecc0;
 }
-.taake-lapp q {
+.taake-navn.viktig b {
+    color: #ffe3a0;
+}
+.taake-navn i {
+    width: 1.9em;
+    height: 1.9em;
+    margin-bottom: 0.1em;
+    background: center / contain no-repeat;
+    animation: taake-lappmerke 1.8s ease-in-out infinite alternate;
+}
+.taake-navn i.ny {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1.8 29.6 16 16 30.2 2.4 16Z' fill='%232a1c18' stroke='%23e3b25a' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M14 8h4.2l-.8 10h-2.6z' fill='%23ffd777'/%3E%3Ccircle cx='16.1' cy='22' r='2.1' fill='%23ffd777'/%3E%3C/svg%3E");
+}
+.taake-navn i.klar {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1.8 29.6 16 16 30.2 2.4 16Z' fill='%23e3b25a' stroke='%232a1c18' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m9.8 16.4 4.5 4.6 8-9' fill='none' stroke='%232a1c18' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@keyframes taake-lappmerke {
+    to {
+        transform: translateY(-0.18em);
+    }
+}
+.taake-navn q {
     position: relative;
-    display: none;
+    margin-bottom: 0.3em;
     padding: 0.3em 0.9em;
     isolation: isolate;
     font-size: 1.1em;
+    font-weight: 800;
     quotes: '«' '»';
-}
-.taake-lapp q::before {
-    content: '';
-}
-.taake-lapp.boble q {
-    display: block;
 }
 .taake-rop {
     position: absolute;
@@ -1137,6 +1206,11 @@
 }
 .taake-viser.merke .tegn {
     display: block;
+}
+/* På vei til et sted i byen: skiltet derfra. */
+.taake-viser.skilt img {
+    width: 2.5em;
+    height: 2.5em;
 }
 /* Du går feil vei: pila nikker, så du ser den igjen. */
 .taake-viser.feil > div {

@@ -24,7 +24,7 @@ export const Start = ({ ferdig, children }: { ferdig: boolean; children?: ReactN
             <div className="taake-fakkel" style={plass} />
             <div className="taake-dis to" />
             <div className="taake-dis" />
-            <strong>Tåkelandet</strong>
+            <strong>Eventyrmarka</strong>
             {children}
         </div>
     );

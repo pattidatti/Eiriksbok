@@ -1162,6 +1162,216 @@ const nordlys = () => {
     return stativ(b, '#e6f2ee', '#ffffff');
 };
 
+/* ---------- mesterkappene ---------- */
+/** Kappene du får når du er ferdig med alle prøvene hos en mester. De har samme snitt og bred gullkant, så alle
+ * kjenner dem igjen på lang avstand, og hvert fag har sin farge og sitt merke brodert på ryggen. */
+type Broderi = (
+    /** En snor av gull langs punktene. `x` er til høyre og `y` opp, i meter fra midten av merket. */
+    snor: (l: [number, number][], tykk?: number, f?: string) => void,
+    /** En perle på et sted i merket. */
+    perle: (x: number, y: number, r: number, f: string) => void
+) => void;
+const mesterkappe = (farge: string, dyp: string, lys: string, merke: Broderi) => () => {
+    const b = ny(),
+        k: Kappesnitt = {
+            nu: 22,
+            nv: 17,
+            l: 1.02,
+            vid: 1.04,
+            fold: 0.02,
+            // Bølgene i kanten nederst.
+            kant: (u) => Math.abs(Math.sin(u * Math.PI * 5.5)) * 0.045,
+        },
+        p = snitt(k),
+        paa = (x: number, y: number, ut = 0.019) => utenpaa(p, 0.5 - x * 1.34, 0.4 - y / 1.02, ut);
+    kappen(b, k, (u, v) => {
+        const side = Math.min(u, 1 - u);
+        if (side < 0.05 || v > 0.94) return GULL;
+        // Tenner av den lyse fargen over gullkanten.
+        if (v > 0.8 && v < 0.94) return (Math.floor(u * 22) + Math.floor(v * 17)) % 2 ? lys : dyp;
+        if (side < 0.1) return dyp;
+        return v < 0.1 ? dyp : farge;
+    });
+    // Skiva merket er brodert på.
+    const SKIVE = 14;
+    for (let i = 0; i < SKIVE; i++) {
+        const a = (i / SKIVE) * TAU,
+            c = ((i + 1) / SKIVE) * TAU,
+            r = 0.185;
+        stang(
+            b,
+            paa(Math.sin(a) * r, Math.cos(a) * r),
+            paa(Math.sin(c) * r, Math.cos(c) * r),
+            0.011,
+            0.011,
+            GULL,
+            5
+        );
+    }
+    merke(
+        (l, tykk = 0.012, f = '#ffe08a') => {
+            for (let i = 1; i < l.length; i++)
+                stang(b, paa(...l[i - 1]), paa(...l[i]), tykk, tykk, f, 6);
+        },
+        (x, y, r, f) => ball(b, r, f, ...paa(x, y, 0.026), 0, 0, 0, 1, 1)
+    );
+    krage(b, GULL, 0.046, lys);
+    for (const s of [-1, 1]) ball(b, 0.03, GULL, s * 0.13, 0.015, 0.075, 0, 0, 0, [1, 1, 0.7], 1);
+    return b;
+};
+const smedkappe = mesterkappe('#a8402c', '#3a2c33', '#f08a3c', (snor, perle) => {
+    // Hammeren slår, og gnistene spretter.
+    snor(
+        [
+            [-0.09, -0.12],
+            [0.035, 0.04],
+        ],
+        0.013,
+        '#b07a49'
+    );
+    snor(
+        [
+            [-0.02, 0.095],
+            [0.095, 0.0],
+        ],
+        0.031
+    );
+    for (const [x, y, r] of [
+        [0.11, -0.07, 0.012],
+        [0.07, -0.11, 0.009],
+        [0.13, -0.02, 0.008],
+        [0.02, -0.1, 0.008],
+    ])
+        perle(x, y, r, '*#ffb347');
+});
+const snekkerkappe = mesterkappe('#3f7a4a', '#254a36', '#9ccf6a', (snor) => {
+    // Ei gran med tre rader greiner.
+    snor(
+        [
+            [0, -0.14],
+            [0, 0.13],
+        ],
+        0.012,
+        '#b07a49'
+    );
+    for (const [y, w] of [
+        [-0.09, 0.105],
+        [-0.02, 0.08],
+        [0.05, 0.052],
+    ])
+        for (const s of [-1, 1])
+            snor(
+                [
+                    [0, y + 0.07],
+                    [s * w * 0.55, y + 0.02],
+                    [s * w, y],
+                ],
+                0.013
+            );
+});
+const kokkekappe = mesterkappe('#c98a2c', '#7a3a24', '#f6e9c8', (snor) => {
+    // Gryta og dampen over den.
+    snor(
+        [
+            [-0.105, 0.0],
+            [-0.095, -0.08],
+            [-0.045, -0.125],
+            [0.045, -0.125],
+            [0.095, -0.08],
+            [0.105, 0.0],
+            [-0.105, 0.0],
+        ],
+        0.014,
+        '#fff2c4'
+    );
+    for (const x of [-0.05, 0, 0.05])
+        snor(
+            [
+                [x, 0.035],
+                [x + 0.018, 0.065],
+                [x - 0.012, 0.095],
+                [x + 0.006, 0.13],
+            ],
+            0.008,
+            '#ffffff'
+        );
+});
+const krukkekappe = mesterkappe('#2f7f8f', '#1f4a5c', '#8fd8d0', (snor, perle) => {
+    snor(
+        [
+            [-0.045, 0.04],
+            [-0.035, 0.015],
+            [-0.085, -0.045],
+            [-0.05, -0.125],
+            [0.05, -0.125],
+            [0.085, -0.045],
+            [0.035, 0.015],
+            [0.045, 0.04],
+            [-0.045, 0.04],
+        ],
+        0.012
+    );
+    // Flammen som står opp av krukka.
+    for (const [x, y, r] of [
+        [0, 0.075, 0.03],
+        [0.008, 0.108, 0.02],
+        [-0.004, 0.134, 0.011],
+    ])
+        perle(x, y, r, '*#ff9a3c');
+});
+const handelskappe = mesterkappe('#8a3f78', '#4f2850', '#e8b8d8', (snor, perle) => {
+    // Vekta til handelsfolket, med en mynt i hver skål.
+    snor([
+        [0, -0.13],
+        [0, 0.12],
+    ]);
+    snor([
+        [-0.05, -0.13],
+        [0.05, -0.13],
+    ]);
+    snor([
+        [-0.105, 0.08],
+        [0, 0.105],
+        [0.105, 0.08],
+    ]);
+    for (const s of [-1, 1]) {
+        snor(
+            [
+                [s * 0.105, 0.08],
+                [s * 0.14, -0.02],
+                [s * 0.07, -0.02],
+                [s * 0.105, 0.08],
+            ],
+            0.006
+        );
+        perle(s * 0.105, 0.0, 0.021, '#ffcf4a');
+    }
+});
+const vaktkappe = mesterkappe('#2f4f8f', '#1c2a52', '#c3cbdc', (snor, perle) => {
+    snor(
+        [
+            [0, 0.125],
+            [0.1, 0.09],
+            [0.09, -0.03],
+            [0, -0.135],
+            [-0.09, -0.03],
+            [-0.1, 0.09],
+            [0, 0.125],
+        ],
+        0.014,
+        '#dfe6f4'
+    );
+    snor([
+        [0, 0.085],
+        [0, -0.085],
+    ]);
+    snor([
+        [-0.06, 0.03],
+        [0.06, 0.03],
+    ]);
+    perle(0, 0.03, 0.022, '#ffcf4a');
+});
+
 export const KAPPEDELER = {
     gullkappe,
     rimkappe,
@@ -1171,6 +1381,12 @@ export const KAPPEDELER = {
     fillerye,
     nattkappe,
     lauvkappe,
+    smedkappe,
+    snekkerkappe,
+    kokkekappe,
+    krukkekappe,
+    handelskappe,
+    vaktkappe,
     skyvinge,
     ornevinge,
     sommerfugl,
@@ -1179,18 +1395,20 @@ export const KAPPEDELER = {
     svartseil,
     nordlys,
 };
+/** Så mange av dem er kapper. Resten er vinger. */
+export const KAPPETALL = 14;
 const henger = (_: number, y: number) => klem((-y - 0.12) / 0.8, 0, 1.15),
     bakkant = (_: number, __: number, z: number) => klem((0.15 - z) / 0.8, 0, 1) * 0.8;
 /** Hvor løst hvert punkt henger. Det som ikke står her, er stivt. */
 export const SLAKK: Partial<Record<string, (x: number, y: number, z: number) => number>> = {
     ...Object.fromEntries(
         Object.keys(KAPPEDELER)
-            .slice(0, 8)
+            .slice(0, KAPPETALL)
             .map((k) => [k, henger])
     ),
     ...Object.fromEntries(
         Object.keys(KAPPEDELER)
-            .slice(8)
+            .slice(KAPPETALL)
             .map((k) => [k, bakkant])
     ),
     slorkappe: (x, y, z) => henger(x, y) * 1.4 * (z < 1 ? 1 : 1),

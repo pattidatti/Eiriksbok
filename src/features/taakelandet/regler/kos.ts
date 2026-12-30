@@ -14,10 +14,12 @@ export const KOSETING: Byggting[] = [
     'blomster',
     'banner',
 ];
+/** Tingene du har som gjør det koselig, én av hvert slag. */
+export const kosetingene = (t: Pick<Teig, 'bygg'>) =>
+    KOSETING.filter((k) => t.bygg.some((b) => b.t === k));
 /** Fra 0 til 10: ett poeng per slags ting, og to for tak over hodet. */
 export const kosen = (t: Pick<Teig, 'bygg' | 'klosser'>) =>
-    KOSETING.filter((k) => t.bygg.some((b) => b.t === k)).length +
-    (pakkOpp(t.klosser).some((k) => k.t === 'tak') ? 2 : 0);
+    kosetingene(t).length + (pakkOpp(t.klosser).some((k) => k.t === 'tak') ? 2 : 0);
 /** Det som mangler, med navn, så eleven vet hva som kan gjøre det bedre. */
 export const mangler = (t: Pick<Teig, 'bygg' | 'klosser'>) => [
     ...(pakkOpp(t.klosser).some((k) => k.t === 'tak') ? [] : ['tak']),

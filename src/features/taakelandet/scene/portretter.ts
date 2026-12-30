@@ -17,8 +17,13 @@ const B = 420,
     /** Folk tegnes store og langt unna, for ting tett på kameraet løses opp. */
     G = 9;
 export const tegnPortretter = (runder = 48, bare?: Rolle[]) => {
+    // Stoffene våre spør etter tåka i spillet. Resten av bitene skal være slik three har dem, ellers blir
+    // bakgrunnen ikke gjennomsiktig.
+    settKvalitet(2);
+    const { fog_pars_vertex, fog_vertex, fog_pars_fragment, fog_fragment } = T.ShaderChunk;
+    slippKvalitet();
+    Object.assign(T.ShaderChunk, { fog_pars_vertex, fog_vertex, fog_pars_fragment, fog_fragment });
     // Vinduene har sitt eget lys, så fargene fra været i spillet er av.
-    settKvalitet(1);
     felles.grad.value.x = -1;
     const g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }),
         s = new T.Scene(),

@@ -4,6 +4,7 @@
 
 Lyder som kommer ofte, finnes i flere utgaver (hugg1, hugg2 ...), og spillet bytter mellom dem.
 Effektene ligger etter hverandre i tre filer: «naer» trengs med en gang, «resten» hentes når det blir ro, og «vaer» når det tordner.
+Fotstegene har sitt eget skript og sin egen fil, «steg» (taakelandet_steg.py).
 Alt med toner går i G og følger temaet (g, g-a-d), så det passer oppå musikken.
 """
 import json
@@ -112,18 +113,6 @@ def stein(f):
                    (.05, biter(.4, 12, 900, 5000, (.003, .012), (.1, .8), 2.2), .1)), .3, .15, 6000)
 
 
-def steg_gress():
-    return lag(.26, (0, stoyslag(.12, 90, 420, 42, .006), .5), (.0, biter(.16, 16, 900, 5200, (.004, .016), (.2, .8), 1), .32), (u(.05, .08), biter(.16, 12, 1200, 6000, (.004, .014), (.2, .7), 1), .22), (u(.05, .07), stoyslag(.12, 110, 500, 50, .008), .28))
-
-
-def steg_stein(f):
-    return rom(lag(.26, (0, stoyslag(.03, 1300, 5000, 190, .0004), .6), (0, dump(f, f * .6, 55, .15), .5), (0, klang([(f * 6, 1, 90), (f * 9.3, .5, 120)], .1), .16), (.055, stoyslag(.05, 1800, 6500, 120, .002), .2), (.02, biter(.18, 6, 2500, 8000, (.002, .008)), .1)), .22, .14)
-
-
-def steg_tre(f):
-    return rom(lag(.3, (0, ved(f, .28, 1.3), .9), (0, stoyslag(.025, 700, 3000, 160), .3), (.06, ved(f * 1.12, .2, 1.8), .35)), .2, .12)
-
-
 def vinge(f, g=1.0):
     """Tøyet slår ut: et lite drag, et smell i duken, og så lufta som tar tak."""
     q = tid(.95)
@@ -224,9 +213,6 @@ def naer():
     flere('tre', *[rom(lag(1.7, (0, stoyslag(.12, 700, 4500, 34, .004), .5), (0, biter(.3, 16, 800, 4500, form=.8), .4), (.05, dump(130, 52, 7.5, 1.1), .8), (.05, stoyslag(.6, 160, 1300, 10, .002), 1), (.07, ved(f, .4, .7), .6), (.2, ved(f * 1.3, .3), .25), (.08, biter(1.5, 80, 1300, 6500, (.004, .022), form=1.7), .32), (.06, sus(1.5, 900, 5000, .06), .22)), .7, .22) for f in (95, 112, 84)])
     flere('fall', *[lag(.8, (0, dump(110, 48, 12, .6), 1), (0, stoyslag(.4, 90, 800, 13, .002), .8), (.03, biter(.6, 20, 700, 4200, (.004, .018)), .22)) for _ in range(3)])
     flere('stein', *[stein(f) for f in (1650, 1480, 1840, 1570)])
-    flere('steg_gress', *[steg_gress() for _ in range(5)])
-    flere('steg_stein', *[steg_stein(f) for f in (150, 172, 138, 160)])
-    flere('steg_tre', *[steg_tre(f) for f in (285, 320, 262, 300)])
     flere('bygg', *[bygg(t) for t in ('G4', 'A4', 'B4', 'D5')])
     flere('hopp', *[lag(.36, (0, stoyslag(.1, 150, 900, 40, .004), .5), (.0, sus(.3, 500, 2600, .3), .32), (0, biter(.12, 8, 900, 4200), .16)) for _ in range(3)])
     flere('lande', *[lag(.4, (0, dump(125, 62, 26), .9), (0, stoyslag(.16, 150, 1100, 32, .002), .6), (.02, biter(.3, 14, 800, 4500, (.004, .016)), .22)) for _ in range(3)])
@@ -397,6 +383,8 @@ if __name__ == '__main__':
     if not V.BARE or 'effekter' in V.BARE:
         plan = {'naer': skriv_effekter(*naer(), 'naer'), 'resten': skriv_effekter(*resten(), 'resten')}
         plan['vaer'] = skriv_effekter({f'torden{i + 1}': torden(d, g) for i, (d, g) in enumerate(((5.5, .5), (6.5, .3), (4.5, .7)))}, {}, 'vaer', 32, 24000)
+        # Fotstegene lages for seg, av ekte opptak (taakelandet_steg.py)
+        plan['steg'] = json.loads((SPILL / 'lydplan.json').read_text())['steg']
         (SPILL / 'lydplan.json').write_text(json.dumps(plan) + '\n')
     for navn in ('vind', 'fart', 'bekk', 'foss', 'hav', 'natt', 'by', 'ild', 'hule', 'regn', 'tak'):
         if not V.BARE or 'miljo' in V.BARE or navn in V.BARE:

@@ -3,6 +3,8 @@
 
 import { KARTRUTE, KNX, KNZ, type Kartet } from '../kartet';
 import { KANT, linjene } from '../regler/kart';
+import type { By } from '../scene/by';
+import { Byplan } from './byplan';
 import { MASKE } from './grunnlag';
 import { PYNTMAAL, pynt, tegnNatur, type Pynt } from './symboler';
 
@@ -60,8 +62,10 @@ export class Ark {
     private linjer = linjene();
     private elva = punktene(this.linjer.elva);
     private veier = this.linjer.veier.map(punktene);
-    constructor(K: Kartet) {
+    private byen: Byplan | null;
+    constructor(K: Kartet, by?: By) {
         this.K = K;
+        this.byen = by ? new Byplan(by) : null;
     }
     private stier() {
         const { K } = this,
@@ -142,6 +146,7 @@ export class Ark {
         g.restore();
         g.setLineDash([]);
         g.globalAlpha = 1;
+        this.byen?.tegn(g, X(0), Y(0), v.m);
         this.kant(g, X, Y);
     }
     /** Arket har ligget brettet i sekken. */

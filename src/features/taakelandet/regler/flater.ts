@@ -192,6 +192,35 @@ export class Hoyder {
             }
         return false;
     }
+    /** Står det et hus, en mur eller en lang vegg mellom to steder? Boder, benker og stolper går du rundt selv. */
+    stengt(ax: number, az: number, bx: number, bz: number, y: number, rest = 0) {
+        const l = Math.hypot(bx - ax, bz - az);
+        for (let d = 0.4; d < l - rest; d += 0.4) {
+            const x = ax + ((bx - ax) * d) / l,
+                z = az + ((bz - az) * d) / l;
+            for (const v of this.vegger.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE))) ?? [])
+                if (
+                    y > (v.y0 ?? -1e9) &&
+                    y < (v.y1 ?? 1e9) &&
+                    Math.max(v.hl, v.hb) > (v.rund ? 1.6 : 1.4) &&
+                    inniVegg(v, x, z, 0.1)
+                )
+                    return true;
+        }
+        return false;
+    }
+    /** Går streken mellom to punkter gjennom et skrått tak? Da er den over det i den ene enden og under i den andre. */
+    gjennomTak(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
+        const l = this.flater.get(nr(Math.floor(x1 / RUTE), Math.floor(z1 / RUTE)));
+        if (l)
+            for (const f of l) {
+                if (!f.stig) continue;
+                const a = hoydeI(f, x0, z0, 0.1),
+                    b = hoydeI(f, x1, z1, 0.1);
+                if (a !== null && b !== null && (y0 - a) * (y1 - b) <= 0) return true;
+            }
+        return false;
+    }
     /** Er det et tak over punktet? */
     private tak(x: number, y: number, z: number) {
         for (const f of this.over(x, z)) if (hoydeI(f, x, z, 0)! > y - 0.3) return true;

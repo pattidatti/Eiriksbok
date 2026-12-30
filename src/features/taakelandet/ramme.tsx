@@ -6,6 +6,7 @@ import { Tegn } from './drakt/tegn';
 import { Tittel } from './drakt/tittel';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
+import type { Mester } from './regler/prover';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
 import { gevinst } from './stand';
@@ -13,13 +14,14 @@ import { gevinst } from './stand';
 /** De som jobber ved benkene, er bare i byen. Ute i skogen lager du ting alene. */
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
 /** Her betaler du eller får betalt, så her ser du hvor mye du har. */
-const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk'];
+const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk', 'stall'];
 
 export const Ramme = ({
     s,
     tittel,
     under,
     hvem,
+    sier,
     bred,
     faner,
     fot,
@@ -30,6 +32,8 @@ export const Ramme = ({
     tittel: string;
     under?: string;
     hvem?: Rolle;
+    /** Det personen sier. Ellers blir det en vanlig hilsen. */
+    sier?: string;
     bred?: boolean;
     /** Bokmerkene øverst. */
     faner?: ReactNode;
@@ -40,7 +44,9 @@ export const Ramme = ({
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
-            hvem && (!BARE_I_BYEN.includes(hvem) || Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS)
+            hvem &&
+            (!BARE_I_BYEN.includes(hvem) ||
+                (Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS && !s.mestrene.sover(hvem as Mester)))
                 ? { hvem, sier: hils(hvem) }
                 : null
         ),
@@ -63,6 +69,7 @@ export const Ramme = ({
                 style={{ '--demp': demp } as React.CSSProperties}
                 role="dialog"
                 aria-label={tittel}
+                onClickCapture={() => s.tavle.trykk()}
             >
                 <header>
                     {fjes && (
@@ -76,7 +83,7 @@ export const Ramme = ({
                     )}
                     <Tittel key={tittel}>{tittel}</Tittel>
                     {person ? (
-                        <p className={fjes ? 'taake-sier' : ''}>{person.sier}</p>
+                        <p className={fjes ? 'taake-sier' : ''}>{sier ?? person.sier}</p>
                     ) : (
                         under && <p>{under}</p>
                     )}

@@ -1,0 +1,181 @@
+// Prøvene i spillet: møtet med en mester, det som skjer når du leverer, og merket over hodet. Reglene står i
+// regler/prover.ts, og vinduet er mestervindu.tsx.
+
+import { lyd } from './lyd';
+import { gjoremaal } from './maalene';
+import { BYRADIUS, STED } from './regler/kart';
+import {
+    MESTER,
+    MESTRENE,
+    begynn,
+    folg,
+    fullfor,
+    kanLeveres,
+    merketHos,
+    mine,
+    moett,
+    provaHos,
+    type Mester,
+    type Prove,
+} from './regler/prover';
+import { RANGER, rangen } from './regler/rang';
+import { gjor, niva, paaOya } from './regler/spiller';
+import { OPPSKRIFTER, TING, type Oppskrift } from './regler/ting';
+import { erSent } from './scene/byliv';
+import type { Spill } from './spill';
+
+const navnPaa = ({ ut }: Oppskrift) => ('ting' in ut ? TING[ut.ting].navn : '');
+
+/** Hvem som står ved hver benk i byen. */
+export const VED_BENKEN = {
+    arbeidsbenk: 'snekker',
+    ovn: 'krukkemaker',
+    smie: 'smed',
+    gryte: 'kokk',
+    marked: 'marked',
+} as const satisfies Record<string, Mester>;
+
+export class Mestrene {
+    private s: Spill;
+    private sjekk = 0;
+    /** Prøvene du alt har fått vite at er klare. Null til den første sjekken, så ingen ramser opp gamle. */
+    private klare: Set<string> | null = null;
+    /** Lønna kommer litt etter litt, mens kameraet ser på deg. */
+    private kommer: { om: number; gjor: () => void }[] = [];
+    constructor(s: Spill) {
+        this.s = s;
+    }
+    /** Der mesteren står i byen. */
+    hvor(m: Mester) {
+        return this.s.by.arbeid.find((q) => q.rolle === m) ?? null;
+    }
+    /** Mesteren har gått hjem for natta. Prøvene ligger på benken, så du kan hente og levere likevel. */
+    sover(m: Mester) {
+        return m !== 'smed' && erSent(this.s.himmel.klokke);
+    }
+    /** Mesteren har noe nytt å si, eller du kan levere. */
+    merket(m: Mester) {
+        const { sp, dagen } = this.s;
+        // Så lenge Embla er ute hos deg, sier hun det selv.
+        if (paaOya(sp) || (m === 'smed' && dagen.emblaUte && !sp.gjort.mottatt)) return null;
+        return merketHos(this.s.sp, m);
+    }
+    /** Det E gjør hos mesteren når det er noe nytt eller noe å levere. */
+    tilbud(m: Mester) {
+        const q = this.merket(m),
+            { navn } = MESTER[m];
+        if (!q) return '';
+        return this.sover(m)
+            ? `${q === 'klar' ? 'Legg igjen til' : 'Les lappen fra'} ${navn}`
+            : `${q === 'klar' ? 'Lever til' : 'Snakk med'} ${navn}`;
+    }
+    /** Det samme ved en benk. Tomt når det bare er benken som gjelder. */
+    vedBenken(b: keyof typeof VED_BENKEN) {
+        const sted = gjoremaal(this.s)[0]?.sted;
+        // Er det nettopp denne benken pila viser vei til, er det den du vil bruke.
+        return sted === `benk:${b}` || sted === b ? '' : this.tilbud(VED_BENKEN[b]);
+    }
+    /** Du snakker med mesteren. Fra nå av er dere kjente, og det du gjør, teller. */
+    moet(m: Mester) {
+        const { sp } = this.s,
+            p = provaHos(sp, m);
+        if (!moett(sp, m)) gjor(sp, `mott:${m}`);
+        // Gikk du rett forbi Embla på knausen, er det nå hun tar imot deg.
+        if (m === 'smed' && this.iByen) for (const k of ['hilst', 'mottatt']) sp.gjort[k] ??= 1;
+        begynn(sp, m);
+        if (p) sp.gjort[`sett:${p.id}`] ??= 1;
+        this.sjekk = 0;
+    }
+    /** Du gir mesteren det hen ba om. Vinduet lukker seg, og lønna kommer flygende. */
+    lever(p: Prove) {
+        const { s } = this,
+            { sp } = s,
+            for_ = new Map(p.lonn.xp.map(([f]) => [f, niva(sp, f)])),
+            rang = rangen(sp),
+            opp = fullfor(sp, p);
+        if (!opp) return lyd('nei');
+        const { lonn } = p,
+            ny = rangen(sp),
+            sier = `${MESTER[p.mester].navn}: «${p.takk}»`,
+            fra = this.hvor(p.mester) ?? s.jeg,
+            y = s.jeg.y + 1.5,
+            etter = (om: number, gjor: () => void) => this.kommer.push({ om, gjor });
+        s.feiring.start(
+            ny > rang ? `Nå er du ${RANGER[ny].navn.toLowerCase()}` : 'Prøven er bestått',
+            sier,
+            p.ikon
+        );
+        // Myntene kommer i fire kast, og så tingene, én for én.
+        for (let i = 0; i < 4; i++) {
+            const n = Math.floor(lonn.mynter / 4) + (i < lonn.mynter % 4 ? 1 : 0);
+            if (n) etter(0.5 + i * 0.28, () => s.faPenger(n, s.jeg.x, s.jeg.y + 1.2, s.jeg.z));
+        }
+        let t = 1.7;
+        for (const [ting, n] of lonn.ting ?? [])
+            for (let k = Math.min(n, 4); k > 0; k--, t += 0.14) {
+                const del = Math.floor(n / Math.min(n, 4)) + (k <= n % Math.min(n, 4) ? 1 : 0);
+                etter(t, () => s.slippTing(ting, del, fra.x, y, fra.z));
+            }
+        for (const [f, n] of lonn.xp) etter(2.2, () => s.tavle.fikkXp(f, n));
+        etter(3.1, () => {
+            for (const [f, n] of opp) s.tavle.nyttNiva(f, n, for_.get(f));
+            const laert = OPPSKRIFTER.filter((o) => lonn.laer?.includes(o.id));
+            if (laert.length)
+                s.tavle.nyttSted(
+                    laert.length > 1
+                        ? 'Nå kan du lage glødende utstyr'
+                        : `${navnPaa(laert[0])}: nå kan du lage det`,
+                    `${MESTER[p.mester].navn} har lært deg det`,
+                    p.ikon
+                );
+            const nye = lonn.steder?.filter((i) => !sp.steder.includes(i)) ?? [];
+            if (nye.length)
+                s.tavle.si(`${nye.map((i) => STED[i].navn).join(' og ')} er på kartet nå`, 'nyhet');
+        });
+        begynn(sp, p.mester);
+        this.sjekk = 0;
+        s.nett?.lagre();
+        s.tavle.endret();
+    }
+    /** Velg den prøven pila skal vise vei til. */
+    folg(m: Mester) {
+        folg(this.s.sp, m);
+        this.s.samfunn.folgEventyret();
+        // Hadde du valgt et sted på kartet, er det prøven som gjelder nå.
+        this.s.samfunn.merke = null;
+    }
+    steg(dt: number) {
+        const { s } = this;
+        if (this.kommer.length) {
+            for (const k of this.kommer) k.om -= dt;
+            const naa = this.kommer.filter((k) => k.om <= 0);
+            this.kommer = this.kommer.filter((k) => k.om > 0);
+            for (const k of naa) k.gjor();
+        }
+        if ((this.sjekk -= dt) > 0) return;
+        this.sjekk = 0.5;
+        for (const m of MESTRENE) s.lapper.merk(m, this.merket(m));
+        const { gjort: g, skjote, teig } = s.sp;
+        s.lapper.merk('tomt', (g.prove ?? 0) >= 3 && !g.skjote && !skjote && !teig ? 'klar' : null);
+        if (paaOya(s.sp)) return;
+        // Når Leif har hjulpet deg, begynner prøven hos Embla av seg selv.
+        for (const m of MESTRENE) begynn(s.sp, m);
+        const klare = mine(s.sp).filter((p) => kanLeveres(s.sp, p));
+        if (this.klare)
+            for (const p of klare) {
+                if (this.klare.has(p.id)) continue;
+                // Står du hos mesteren, ser du det selv.
+                const h = this.hvor(p.mester);
+                lyd('fro', 0.6);
+                if (h && Math.hypot(h.x - s.jeg.x, h.z - s.jeg.z) > 9)
+                    s.tavle.si(`${MESTER[p.mester].navn} venter på deg i byen`, 'god');
+                s.tavle.endret();
+            }
+        this.klare = new Set(klare.map((p) => p.id));
+    }
+    /** Er du i byen, der mestrene er? Ute i skogen lager du ting alene. */
+    get iByen() {
+        const { jeg: j, hule } = this.s;
+        return !hule && Math.hypot(j.x, j.z) < BYRADIUS;
+    }
+}

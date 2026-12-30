@@ -10,6 +10,7 @@ import { TEIGSIDE } from '../regler/teig';
 import { jevn, klem, lagTilfeldig } from '../regler/tall';
 import type { Bruk, Spill } from '../spill';
 import { Mange, felles, stoff } from './bygg';
+import { SKIFTTID, medSkift, skiftklokke, skiftskygge } from './skift';
 import { forenkle, type P3 } from './funnmodeller';
 import {
     blomstformen,
@@ -25,6 +26,8 @@ import {
 type Ting = {
     f: Smaa;
     d: number;
+    /** Da tingen kom til syne. -1 er ikke vist ennå. */
+    siden: number;
     cos: number;
     sin: number;
     fast: boolean;
@@ -83,7 +86,9 @@ export class Smaatt {
     private liste: Ting[] = [];
     private husk = new Map<string, { tatt: number; trinn: number }>();
     private modeller = new Map<Smaaslag, Mange>();
-    private mat = stoff();
+    private mat = medSkift(stoff());
+    private matskygge = skiftskygge();
+    private nyFyll = Infinity;
     private krukke: Mange;
     private mynt: Mange;
     private stein: Mange;
@@ -149,6 +154,7 @@ export class Smaatt {
                 tatt: h?.tatt ?? 0,
                 trinn: h?.trinn ?? 0,
                 tid: 99,
+                siden: -1,
                 mot: f.r,
             },
             r = lagTilfeldig(f.fro);
@@ -320,6 +326,7 @@ export class Smaatt {
     private modell(slag: Smaaslag, geo: T.BufferGeometry) {
         const celle = slag === 'reirstolpe' ? 0.2 : 0.11,
             m = new Mange(this.s.ute, this.lett(geo, celle), 12, this.mat).faste();
+        m.m.customDepthMaterial = this.matskygge;
         this.modeller.set(slag, m);
         return m;
     }
@@ -334,10 +341,19 @@ export class Smaatt {
     }
     private fyll() {
         for (const m of this.modeller.values()) m.tom();
-        for (const { f } of this.liste) {
+        const tid = skiftklokke.value;
+        this.nyFyll = Infinity;
+        for (const q of this.liste) {
+            const { f } = q;
             const geo = smaamal(f.slag).geo;
             if (!geo) continue;
-            (this.modeller.get(f.slag) ?? this.modell(f.slag, geo)).legg(f.x, f.y, f.z, f.r);
+            const m = this.modeller.get(f.slag) ?? this.modell(f.slag, geo);
+            const med = m.legg(f.x, f.y, f.z, f.r);
+            // Nye ting gror fram.
+            if (q.siden < 0) q.siden = skiftklokke.straks ? 0 : tid;
+            if (!q.siden || tid - q.siden >= SKIFTTID) continue;
+            if (med) m.skift(q.siden);
+            this.nyFyll = Math.min(this.nyFyll, q.siden + SKIFTTID + 0.03);
         }
         for (const m of this.modeller.values()) {
             m.ferdig();
@@ -511,6 +527,7 @@ export class Smaatt {
 
     /* ---------- tegning ---------- */
     tegn(d: Deler, soyler: readonly (readonly [x: number, y: number, z: number, h: number])[]) {
+        if (skiftklokke.value >= this.nyFyll) this.fyll();
         const t = felles.tid.value,
             natt = felles.natt.value,
             losse = [
@@ -528,6 +545,8 @@ export class Smaatt {
             const f = q.f,
                 gjort = this.gjort(f),
                 glimt = klem(1 - q.d / 60, 0, 1);
+            // Vinden ser du først når du har noe å fange den med.
+            if (f.slag === 'vindhull' && !this.s.kropp.harVinge) continue;
             switch (f.slag) {
                 case 'krukker':
                     q.plasser.forEach(([x, y, z], i) => {

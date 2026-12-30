@@ -192,11 +192,12 @@ export class Leirer {
         );
     }
     /** Nærmeste leir der det bor noen. Pila viser hit når du skal jage monstre. */
-    naermest(x: number, z: number) {
+    naermest(x: number, z: number, dyr?: string) {
         let best: Leir | null = null,
             d = 1e9;
         for (const l of this.naere.values()) {
             const a = Math.hypot(l.r.x - x, l.r.z - z);
+            if (dyr && l.r.dyr !== dyr) continue;
             if (a < d && !this.ferdig(l) && !this.folketomt(l, x, z)) {
                 d = a;
                 best = l;
@@ -218,6 +219,7 @@ export class Leirer {
                     if (
                         r &&
                         !r.gard &&
+                        (!dyr || r.dyr === dyr) &&
                         this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200 &&
                         !this.s.fiender.vakt.tom(r.id, this.s.naa)
                     )

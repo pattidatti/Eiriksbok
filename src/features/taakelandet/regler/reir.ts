@@ -26,8 +26,8 @@ const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][]; styrke: n
     skog:  { tett: 0.42, hvem: [['edderkopp', 1, 3], ['ulv', 2, 3]], styrke: 1.5 },
     kyst:  { tett: 0.24, hvem: [['tusse', 2, 4], ['troll', 1, 1]], styrke: 1.7 },
     fjell: { tett: 0.42, hvem: [['troll', 1, 1], ['ulv', 2, 3]], styrke: 2 },
-    ild:   { tett: 0.42, hvem: [['tusse', 3, 5], ['troll', 1, 2]], styrke: 2.7 },
-    taake: { tett: 0.42, hvem: [['edderkopp', 2, 3], ['troll', 1, 1]], styrke: 2.2 },
+    ild:   { tett: 0.42, hvem: [['tusse', 3, 5], ['troll', 1, 2]], styrke: 3.3 },
+    taake: { tett: 0.42, hvem: [['edderkopp', 2, 3], ['troll', 1, 1]], styrke: 2.7 },
 };
 export type Reir = {
     x: number;
@@ -206,8 +206,8 @@ const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; styrke: number; antall: nu
     skog:  { hvem: ['edderkopp'], hovding: 'edderkopp', styrke: 1.5, antall: 7 },
     kyst:  { hvem: ['tusse', 'tusse', 'troll'], hovding: 'troll', styrke: 1.7, antall: 8 },
     fjell: { hvem: ['troll', 'ulv', 'ulv'], hovding: 'troll', styrke: 2, antall: 7 },
-    ild:   { hvem: ['tusse', 'troll'], hovding: 'troll', styrke: 2.7, antall: 8 },
-    taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', styrke: 2.2, antall: 8 },
+    ild:   { hvem: ['tusse', 'troll'], hovding: 'troll', styrke: 3.3, antall: 8 },
+    taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', styrke: 2.7, antall: 8 },
 };
 export const leirstorrelse = (i: number) => LEIR[STED[i].land as Land].antall + 1;
 /** Monstrene i en leir. `andel` er hvor mye av den som står igjen, 0-1. Høvdingen er den siste som faller. */

@@ -4,7 +4,7 @@
 
 import * as T from 'three';
 import { tjernVed } from '../regler/former';
-import { bakke, elvVed, landsdel, vannflate, veiVed } from '../regler/kart';
+import { bakke, elvVed, markdel, vannflate, veiVed } from '../regler/kart';
 import { klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
 import { villyd } from '../villyd';
@@ -96,7 +96,7 @@ export class Smaadyr {
                     pz = (j + u()) * RUTE,
                     a = Math.hypot(px - x, pz - z);
                 if (a > langt || a < 18 || Math.hypot(px, pz) < 78) continue;
-                const land = landsdel(px, pz);
+                const land = markdel(px, pz);
                 if (land === 'hav' || land === 'ild') continue;
                 const nytt = this.velg(u, px, pz, natt, land === 'fjell');
                 if (!nytt) {

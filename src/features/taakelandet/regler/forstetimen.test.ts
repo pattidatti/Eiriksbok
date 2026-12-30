@@ -3,19 +3,32 @@ import { GARDER, GARDSRAD } from './gardene';
 import { TROLLHULA } from './huler';
 import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke, hoyde, vannflate, veiVed } from './kart';
 import { reirI, REIR } from './reir';
-import { MAAL, fornyMaal, naaMaal, nySpiller, teller, type Spiller } from './spiller';
+import {
+    MAAL,
+    fornyMaal,
+    harFaatt,
+    naaMaal,
+    nySpiller,
+    paaOya,
+    teller,
+    type Skjermting,
+    type Spiller,
+} from './spiller';
 import { hvorforIkke } from './teig';
-import { MAKSSEKK, OPPSKRIFTER, PLASSER } from './ting';
+import { LOMMER, MAKSSEKK, OPPSKRIFTER, TOMT, legg } from './ting';
 
 const spiller = (o: Partial<Spiller> = {}) => ({ ...nySpiller('Test', 1), ...o });
 /** Slik lå sekken i lagringene før den ble større. */
 const gammelSekk = (n: number) => Array.from({ length: n }, () => null);
 
 describe('eventyret i den første timen', () => {
-    it('begynner med kista, og leder deg gjennom natta før byen', () => {
+    it('begynner på stranda uten noe, og leder deg via øya og byen til den første natta', () => {
         const s = spiller();
         fornyMaal(s);
-        expect(naaMaal(s)?.id).toBe('vinge');
+        expect(s.utstyr).toEqual(TOMT);
+        expect(s.penger).toBe(0);
+        expect(paaOya(s)).toBe(true);
+        expect(naaMaal(s)?.id).toBe('tora');
         const rekke: string[] = [];
         for (let i = 0; i < MAAL.length; i++) {
             const m = naaMaal(s);
@@ -38,13 +51,25 @@ describe('eventyret i den første timen', () => {
         // Hvert mål kommer, og det kommer bare én gang.
         expect(rekke).toEqual(MAAL.map((m) => m.id));
         const nr = (id: string) => rekke.indexOf(id);
-        expect(nr('sov')).toBeLessThan(nr('trollhule'));
-        expect(nr('trollhule')).toBeLessThan(nr('by'));
-        expect(nr('gard')).toBeLessThan(nr('hule'));
+        // Du lager redskapen før du trenger den, og verden åpner seg etterpå.
+        for (const [a, b] of [
+            ['oks', 'hogg'],
+            ['hogg', 'bru'],
+            ['sekk', 'fisk'],
+            ['hakke', 'ras'],
+            ['skjold', 'seil'],
+            ['reis', 'by'],
+            ['prover', 'skjote'],
+            ['skjote', 'teig'],
+            ['sov', 'trollhule'],
+            ['gard', 'hule'],
+            ['ridedyr', 'vinge'],
+        ])
+            expect(nr(a), `${a} før ${b}`).toBeLessThan(nr(b));
     });
     it('lar ingen gammel lagring stå fast eller miste noe', () => {
         for (const n of [12, 15, 18]) {
-            const s = spiller({ sekk: gammelSekk(n) });
+            const s = spiller({ sekk: gammelSekk(n), gjort: { vinge: 1 } });
             s.sekk[3] = { t: 'tre', n: 7 };
             fornyMaal(s);
             expect(s.sekk.length).toBeGreaterThan(n);
@@ -54,10 +79,10 @@ describe('eventyret i den første timen', () => {
             fornyMaal(s);
             expect(s.sekk.length).toBe(foer);
         }
-        expect(nySpiller('Ny', 2).sekk.length).toBe(PLASSER);
+        expect(nySpiller('Ny', 2).sekk.length).toBe(LOMMER);
         // Et oppdrag fra den gamle lagringen følger med over.
         const o = { id: 'a', slag: 'jakt', n: 8, lonn: 22, tekst: 'Slå åtte', om: '' } as const,
-            s = spiller({ oppdrag: { o, fra: 2 } });
+            s = spiller({ oppdrag: { o, fra: 2 }, gjort: { hogd: 4 } });
         fornyMaal(s);
         expect(s.oppdragene?.map((q) => q.o.id)).toEqual(['a']);
         expect(s.oppdrag).toBeNull();
@@ -69,7 +94,37 @@ describe('eventyret i den første timen', () => {
         // Uten tomt får hen lov til å hente skjøtet først. Med tomt er det rett videre.
         expect(naaMaal(langt)?.id).toBe('skjote');
         langt.gjort.teig = langt.gjort.skjote = 1;
-        expect(naaMaal(langt)?.id).toBe('lysene');
+        expect(naaMaal(langt)?.id).toBe('ridedyr');
+    });
+    it('gir de som spilte før, det samme utstyret i den nye rekka', () => {
+        const s = spiller({
+            utstyr: { vaapen: 3, oks: 1, hakke: 0, klaer: 2 } as never,
+            sekk: gammelSekk(15),
+            gjort: { vinge: 1, hogd: 40 },
+            x: 12,
+            z: 9,
+        });
+        fornyMaal(s);
+        expect(s.utstyr).toEqual({ ...TOMT, vaapen: 5, oks: 2, hakke: 1, klaer: 3, sekk: 3 });
+        expect(paaOya(s)).toBe(false);
+        expect([s.x, s.z]).toEqual([12, 9]);
+        fornyMaal(s);
+        expect(s.utstyr.vaapen).toBe(5);
+    });
+    it('gir deg skjermen bit for bit', () => {
+        const s = spiller(),
+            alt: Skjermting[] = ['sekk', 'evner', 'mat', 'kart', 'penger', 'klokke', 'belte'];
+        expect(alt.filter((d) => harFaatt(s, d))).toEqual([]);
+        s.gjort.plukk = 1;
+        expect(alt.filter((d) => harFaatt(s, d))).toEqual(['sekk']);
+        s.gjort.iland = 1;
+        expect(alt.filter((d) => harFaatt(s, d))).toEqual(alt.filter((d) => d !== 'belte'));
+        // Krukkeboka og samlingen kommer når du har noe å legge i dem.
+        expect(harFaatt(s, 'samling')).toBe(false);
+        legg(s.sekk, 'ild', 1);
+        s.gjort['skatt:snorkestein'] = 1;
+        expect(harFaatt(s, 'belte')).toBe(true);
+        expect(harFaatt(s, 'samling')).toBe(true);
     });
     it('har et første sverd du får til med det Embla gir deg', () => {
         const op = OPPSKRIFTER.find((o) => o.id === 'sverd1')!;

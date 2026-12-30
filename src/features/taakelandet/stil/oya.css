@@ -1,0 +1,99 @@
+/* Det som bare hører til øya der alle begynner. */
+
+/* En ny del av skjermen gløder et øyeblikk, så eleven ser at den kom. */
+.taake-hud .ny {
+    animation: taake-kominn 0.7s cubic-bezier(0.2, 1.7, 0.5, 1) both;
+}
+.taake-hud :is(.taake-rund, .taake-rute, .taake-liv).ny {
+    position: relative;
+}
+.taake-hud .ny::after {
+    content: '';
+    position: absolute;
+    inset: -0.45em;
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 0.16em #ffe3a0,
+        0 0 1.6em 0.3em #ffc65ccc;
+    pointer-events: none;
+    animation: taake-puls 0.8s ease-in-out infinite alternate;
+}
+/* Er maten ny og du sulten på en gang, er det ringen som gjelder, og den står midt på. */
+.taake-hud .taake-belte .ny.puls::after {
+    content: '';
+    inset: -0.45em;
+    translate: none;
+}
+@keyframes taake-kominn {
+    from {
+        scale: 0.2;
+        opacity: 0;
+    }
+}
+
+/* Er det bare én ting å lage, får den hele bredden. */
+.taake-oppskrifter:has(> li:only-child) {
+    grid-template-columns: 1fr;
+}
+
+/* Bølgen som tar deg når du svømmer for langt ut. Den ruller opp over skjermen og trekker seg tilbake. */
+.taake-bolge {
+    /* Fast til skjermen. Ellers gjør den flaten bak så stor at den kan rulle. */
+    position: fixed;
+    display: none;
+    inset: -14% -8% -8%;
+    z-index: 3;
+    visibility: hidden;
+    border-radius: 48% 52% 0 0 / 14% 9% 0 0;
+    background:
+        radial-gradient(120% 16% at 28% 1%, #fff 0 34%, #fff0 62%),
+        radial-gradient(90% 13% at 74% 2%, #fff 0 30%, #fff0 60%),
+        linear-gradient(#f6feff 0 3%, #b9ecf2 9%, #56bccd 30%, #2587a6 70%, #1c6c8f);
+    transform: translateY(112%);
+    pointer-events: none;
+}
+.taake-bolge.paa {
+    display: block;
+    animation: taake-bolge 1.6s both;
+}
+@keyframes taake-bolge {
+    from {
+        visibility: visible;
+        transform: translateY(112%) rotate(3deg);
+        animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+    }
+    38%,
+    54% {
+        transform: translateY(0) rotate(-1deg);
+        animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.4);
+    }
+    99% {
+        visibility: visible;
+        opacity: 1;
+    }
+    to {
+        visibility: hidden;
+        transform: translateY(114%) rotate(1deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-hud .ny {
+        animation: none;
+    }
+    .taake-bolge.paa {
+        animation-name: taake-bolge-rolig;
+    }
+    @keyframes taake-bolge-rolig {
+        from,
+        to {
+            visibility: visible;
+            transform: none;
+            opacity: 0;
+        }
+        38%,
+        54% {
+            transform: none;
+            opacity: 1;
+        }
+    }
+}

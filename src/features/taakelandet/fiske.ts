@@ -59,6 +59,8 @@ export class Fiske {
         const { s } = this;
         if (this.fase)
             return { tekst: this.fase === 3 ? 'Dra!' : 'Slutt å fiske', gjor: () => this.dra() };
+        // Stanga får du låne av Nils på øya.
+        if (!s.sp.gjort.stang) return null;
         if (s.hule || s.kropp.modus !== 'gaa' || s.fiender.fare > 0.3) return null;
         return this.vannet() ? { tekst: 'Fisk', gjor: () => this.kast() } : null;
     }
@@ -100,6 +102,7 @@ export class Fiske {
         }
         if (kan(sp, 'gullfisk') && r > 0.9) {
             sp.penger += 30;
+            gjor(sp, 'gullfisk');
             lyd('skatt');
             s.tavle.si('En gullfisk! 30 kobber', 'god');
             s.effekter.sprut(p.x, p.y + 0.8, p.z, 26, ['#ffd45e', '#fff2a8', '#ffffff'], {
@@ -114,6 +117,8 @@ export class Fiske {
         s.slippTing(t, n, p.x, p.y + 0.3, p.z);
         s.gaXp('fiske', 16 + n * 4);
         gjor(sp, 'fisket', n);
+        // Havet er alt vann på høyde null. Tjern og elver ligger høyere.
+        if (p.y < 0.2) gjor(sp, 'fisket:kyst', n);
         s.kamera.stot(0.06);
         s.jeg.fisker = 0.95;
         this.fase = 4;

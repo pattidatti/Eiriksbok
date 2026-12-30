@@ -1,6 +1,7 @@
 // Tall som spretter opp når noe treffer, og navn over ting. Vanlige tekstbokser som gjenbrukes.
 
 import * as T from 'three';
+import type { Boks } from './scene/navnelapper';
 
 type Tall = {
     el: HTMLDivElement;
@@ -27,13 +28,15 @@ export class Tallene {
     private ledige: HTMLDivElement[] = [];
     private aktive: Tall[] = [];
     private til: HTMLElement;
+    /** Så stor del av høyden som er dekket øverst og nederst, som av de mørke stripene på båtturen. */
+    dekket = 0;
     constructor(til: HTMLElement) {
         this.til = til;
     }
     vis(tekst: string, x: number, y: number, z: number, klasse: string, stor = 1, maks = 0.9) {
         let el = this.ledige.pop();
         if (!el) {
-            if (this.aktive.length > 34) return;
+            if (this.aktive.length > 34) return undefined;
             el = document.createElement('div');
             this.til.appendChild(el);
         }
@@ -46,7 +49,7 @@ export class Tallene {
         el.style.setProperty('--vei', `${Math.floor(Math.random() * 360)}deg`);
         // Vises først når den har fått plassen sin.
         el.style.opacity = '0';
-        this.aktive.push({
+        const ny: Tall = {
             el,
             x,
             y,
@@ -57,11 +60,15 @@ export class Tallene {
             stor,
             tale: tale ? [el.offsetWidth / 2, el.offsetHeight / 2] : undefined,
             rop: klasse === 'tale rop',
-        });
+        };
+        this.aktive.push(ny);
+        // Den som flytter seg mens hen snakker, kan flytte teksten med seg.
+        return ny;
     }
-    oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number) {
+    /** `navn` er der det alt står et navn. Det noen sier, legger seg over navnet sitt. */
+    oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number, navn: Boks[] = []) {
         // To som snakker samtidig, får hver sin linje.
-        const sagt: [x: number, y: number, b: number, h: number][] = [];
+        const sagt = navn.map(([x, y, B, H]): Boks => [x, y - H / 2, B, H / 2]);
         this.aktive = this.aktive.filter((a) => {
             a.t += dt / a.maks;
             if (a.t >= 1) {
@@ -89,7 +96,7 @@ export class Tallene {
                 const px = x,
                     py = y;
                 x = Math.max(B + KANT, Math.min(b - B - KANT, x));
-                y = Math.max(H + TOPP, Math.min(h - H - KANT, y - H));
+                y = Math.max(H + TOPP, Math.min(h * (1 - this.dekket) - H - KANT, y - H));
                 if (a.rop) {
                     // Nederst ligger beltet og knappene.
                     y = Math.min(y, h - H - BUNN);

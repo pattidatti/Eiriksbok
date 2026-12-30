@@ -318,6 +318,100 @@
     width: 1.5em;
     height: 1.5em;
 }
+/* Lista over stedene i byen. Til venstre på brede skjermer, nederst på smale. */
+.taake-finnhvem {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(17.5em, 38%);
+    padding: 5.2em 0.5em 0.6em 0.9em;
+    background: linear-gradient(90deg, #ead9b0 86%, #ead9b000);
+}
+.taake-finnhvem h3 {
+    margin: 0 0 0.35em;
+    font-size: 1.12em;
+}
+.taake-finnhvem ul {
+    display: grid;
+    gap: 0.12em;
+    margin: 0;
+    padding: 0 0.9em 1.2em 0;
+    overflow-y: auto;
+    /* Er det flere under kanten, tones de ut. Da ser du at det går an å bla. */
+    mask-image: linear-gradient(#000 calc(100% - 1.3em), #0000);
+    list-style: none;
+    scrollbar-width: thin;
+}
+.taake-vindu .taake-finnhvem button {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    min-height: 2.5em;
+    padding: 0.1em 0.5em 0.1em 0.2em;
+    border: 0;
+    border-radius: 0.6em;
+    background: none;
+    box-shadow: none;
+    color: var(--blekk);
+    text-align: left;
+}
+.taake-vindu .taake-finnhvem button:is(:hover, :focus-visible) {
+    background: #2a1c1814;
+}
+.taake-vindu .taake-finnhvem button.valgt {
+    background: #8f241c1f;
+    box-shadow: inset 0 0 0 2px var(--rod);
+}
+.taake-finnhvem img {
+    width: 2.25em;
+    height: 2.25em;
+    flex: none;
+}
+.taake-finnhvem span {
+    display: grid;
+    min-width: 0;
+    line-height: 1.12;
+}
+.taake-finnhvem small {
+    color: var(--blekklys);
+    font-size: 0.84em;
+    font-weight: 600;
+}
+.taake-kart.medliste :is(.troll, .rose) {
+    display: none;
+}
+@media (max-width: 720px) and (min-height: 481px) {
+    .taake-finnhvem {
+        top: auto;
+        right: 0;
+        width: auto;
+        max-height: 54%;
+        padding: 0.8em 0.7em max(0.6em, env(safe-area-inset-bottom));
+        background: linear-gradient(#ead9b000, #ead9b0 0.7em);
+    }
+    .taake-finnhvem ul {
+        grid-template-columns: 1fr 1fr;
+        padding: 0 0 0.9em;
+    }
+    .taake-vindu .taake-finnhvem button {
+        min-height: 44px;
+    }
+    /* Samme plass med og uten lista, så knappen ikke flytter seg under fingeren. */
+    .taake-vindu.utbrett .kartknapper {
+        top: 4em;
+        bottom: auto;
+    }
+}
+@media (max-height: 480px) {
+    .taake-finnhvem {
+        padding-top: 4.6em;
+    }
+}
 /* Arket er brettet ut over hele skjermen. */
 .taake-vindu.utbrett.bred {
     width: 100%;
@@ -622,6 +716,20 @@
     border: solid #0000;
     border-width: 0 5em;
     border-image: var(--vask) 0 28% fill / 0 5em;
+}
+/* Det huset mangler nå. Målet øverst er borte mens du bygger. */
+.taake-byggerad .mangler {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.taake-byggerad .mangler .tegn {
+    width: 1.1em;
+    height: 1.1em;
 }
 .taake-byggerad .topp {
     display: flex;

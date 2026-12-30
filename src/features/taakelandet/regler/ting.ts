@@ -5,6 +5,7 @@ import type { Land } from './kart';
 export type Vare =
     | 'tre'
     | 'stein'
+    | 'siv'
     | 'leire'
     | 'kobbermalm'
     | 'urt'
@@ -24,6 +25,7 @@ export type Tingen =
     | 'barre'
     | 'jernbarre'
     | 'stek'
+    | 'stekfisk'
     | 'suppe'
     | 'gullskaal'
     | 'fisk'
@@ -53,6 +55,7 @@ export type Info = {
 export const TING: Record<Tingen, Info> = {
     tre:         { navn: 'Tre', stabel: 40, pris: 1, slag: 'vare', om: 'Hogg det av trær. Brukes til nesten alt.' },
     stein:       { navn: 'Stein', stabel: 40, pris: 1, slag: 'vare', om: 'Hakk den løs fra steinblokker.' },
+    siv:         { navn: 'Siv', stabel: 20, pris: 1, slag: 'vare', om: 'Lange strå fra kanten av vannet. Flett en sekk av dem.' },
     leire:       { navn: 'Leire', stabel: 20, pris: 2, slag: 'vare', om: 'Grav den opp ved elva. Alle krukker er laget av leire.' },
     kobbermalm:  { navn: 'Kobbermalm', stabel: 20, pris: 3, slag: 'vare', om: 'Stein med kobber i. Smelt den i ovnen.' },
     urt:         { navn: 'Urter', stabel: 20, pris: 2, slag: 'vare', om: 'Gir tykk røyk når de brenner.' },
@@ -65,18 +68,19 @@ export const TING: Record<Tingen, Info> = {
     varmestein:  { navn: 'Varmestein', stabel: 20, pris: 13, slag: 'vare', om: 'Glør av seg selv. Finnes i Ildlandet.' },
     stjernemalm: { navn: 'Stjernemalm', stabel: 20, pris: 17, slag: 'vare', om: 'Falt ned bak tåka.' },
     krukke:      { navn: 'Tom krukke', stabel: 20, pris: 3, slag: 'vare', om: 'Fyll den med noe ved arbeidsbenken.' },
-    barre:       { navn: 'Kobberbarre', stabel: 20, pris: 8, slag: 'vare', om: 'Smeltet kobber, klart for smia.' },
-    jernbarre:   { navn: 'Jernbarre', stabel: 20, pris: 21, slag: 'vare', om: 'Hardere enn kobber.' },
-    ild:         { navn: 'Ildkrukke', stabel: 10, pris: 6, slag: 'krukke', om: 'Brenner. Tenner olje, gress og tau.' },
+    barre:       { navn: 'Kobberbarre', stabel: 20, pris: 10, slag: 'vare', om: 'Smeltet kobber, klart for smia.' },
+    jernbarre:   { navn: 'Jernbarre', stabel: 20, pris: 26, slag: 'vare', om: 'Hardere enn kobber.' },
+    ild:         { navn: 'Ildkrukke', stabel: 10, pris: 8, slag: 'krukke', om: 'Brenner. Tenner olje, gress og tau.' },
     olje:        { navn: 'Oljekrukke', stabel: 10, pris: 11, slag: 'krukke', om: 'Glatt. Tar fyr av den minste gnist.' },
     is:          { navn: 'Iskrukke', stabel: 10, pris: 10, slag: 'krukke', om: 'Fryser bakken. Alle sklir, du også.' },
-    aate:        { navn: 'Åte', stabel: 10, pris: 7, slag: 'krukke', om: 'Lukter kjøtt. Monstre går dit og spiser.' },
-    royk:        { navn: 'Røykkrukke', stabel: 10, pris: 6, slag: 'krukke', om: 'Ingen ser noe inne i røyken.' },
-    tau:         { navn: 'Snubletau', stabel: 10, pris: 7, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
-    stek:        { navn: 'Stek', stabel: 10, pris: 5, slag: 'mat', om: 'Gir 25 liv.' },
+    aate:        { navn: 'Åte', stabel: 10, pris: 8, slag: 'krukke', om: 'Lukter kjøtt. Monstre går dit og spiser.' },
+    royk:        { navn: 'Røykkrukke', stabel: 10, pris: 8, slag: 'krukke', om: 'Ingen ser noe inne i røyken.' },
+    tau:         { navn: 'Tau', stabel: 10, pris: 9, slag: 'krukke', om: 'Strekk det ut. Den som løper over, faller.' },
+    stek:        { navn: 'Stek', stabel: 10, pris: 6, slag: 'mat', om: 'Gir 25 liv.' },
+    stekfisk:    { navn: 'Stekt fisk', stabel: 10, pris: 6, slag: 'mat', om: 'Gir 20 liv.' },
     suppe:       { navn: 'Urtesuppe', stabel: 10, pris: 9, slag: 'mat', om: 'Gir 45 liv, litt etter litt.' },
     fisk:        { navn: 'Fisk', stabel: 20, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
-    fiskesuppe:  { navn: 'Fiskesuppe', stabel: 10, pris: 8, slag: 'mat', om: 'Gir 35 liv og full pust.' },
+    fiskesuppe:  { navn: 'Fiskesuppe', stabel: 10, pris: 11, slag: 'mat', om: 'Gir 35 liv og full pust.' },
     gullskaal:   { navn: 'Gullskål', stabel: 5, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
@@ -90,23 +94,69 @@ export const LANDVARE: Record<Land, Vare> = {
 };
 
 /* ---------- utstyr ---------- */
-export type Utstyr = { vaapen: 0 | 1 | 2 | 3; oks: 0 | 1 | 2; hakke: 0 | 1 | 2; klaer: 0 | 1 | 2 };
+/** 0 er ingenting. Så kommer tre, stein og skinn, og etter det kobber, jern, glo og stjerne. */
+export type Trinn = 0 | 1 | 2 | 3 | 4 | 5;
+/** Det du har på deg og i hendene. Alt dette ser de andre på deg. */
+export type Utstyr = {
+    vaapen: Trinn;
+    oks: Trinn;
+    hakke: Trinn;
+    klaer: Trinn;
+    hjelm: Trinn;
+    skjold: Trinn;
+    /** 0 er lommene i kjolen. Se SEKKENE. */
+    sekk: Trinn;
+};
+export const TOMT: Utstyr = { vaapen: 0, oks: 0, hakke: 0, klaer: 0, hjelm: 0, skjold: 0, sekk: 0 };
+/** Fargen på hvert trinn: metallet i sverd, økser, hjelmer og skjold. */
+export const METALL = ['#ffffff', '#8f93a5', '#e08a4e', '#c9d2e0', '#ff8a3c', '#9fe0ff'] as const;
+/** `bue` er fargen på lyset som følger våpenet når du slår. */
 export const VAAPEN = [
-    { navn: 'Klubbe', kraft: 6, metall: '#a87443' },
-    { navn: 'Kobbersverd', kraft: 8, metall: '#e08a4e' },
-    { navn: 'Jernsverd', kraft: 10, metall: '#c9d2e0' },
-    { navn: 'Stjernesverd', kraft: 11.5, metall: '#9fe0ff' },
+    { navn: 'Bare nevene', kraft: 2.5, metall: '#ffffff', bue: '#e9e4f5' },
+    { navn: 'Klubbe', kraft: 6, metall: '#a87443', bue: '#f3d9a8' },
+    { navn: 'Kobbersverd', kraft: 8, metall: METALL[2], bue: '#ffa45c' },
+    { navn: 'Jernsverd', kraft: 10, metall: METALL[3], bue: '#cfe0ff' },
+    { navn: 'Glosverd', kraft: 11.2, metall: METALL[4], bue: '#ff6a1f' },
+    { navn: 'Stjernesverd', kraft: 12.3, metall: METALL[5], bue: '#6fd0ff' },
 ];
 export const REDSKAP = [
-    { navn: 'stein', kraft: 1, metall: '#8f93a5' },
-    { navn: 'kobber', kraft: 1.6, metall: '#e08a4e' },
-    { navn: 'jern', kraft: 2.4, metall: '#c9d2e0' },
+    { navn: 'ingenting', kraft: 0, metall: METALL[0] },
+    { navn: 'stein', kraft: 1, metall: METALL[1] },
+    { navn: 'kobber', kraft: 1.6, metall: METALL[2] },
+    { navn: 'jern', kraft: 2.4, metall: METALL[3] },
+    { navn: 'glo', kraft: 3.1, metall: METALL[4] },
+    { navn: 'stjerne', kraft: 4, metall: METALL[5] },
 ];
+/** `vern` er hvor stor del av hvert slag det stopper. Klær, hjelm og skjold legges sammen. */
 export const KLAER = [
     { navn: 'Ullkjole', vern: 0 },
-    { navn: 'Skinnkappe', vern: 0.2 },
-    { navn: 'Ringbrynje', vern: 0.38 },
+    { navn: 'Skinnkappe', vern: 0.13 },
+    { navn: 'Kobberbrynje', vern: 0.2 },
+    { navn: 'Ringbrynje', vern: 0.28 },
+    { navn: 'Glorustning', vern: 0.33 },
+    { navn: 'Stjernerustning', vern: 0.38 },
 ];
+export const HJELM = [
+    { navn: 'Ingen hjelm', vern: 0 },
+    { navn: 'Skinnhette', vern: 0.03 },
+    { navn: 'Kobberhjelm', vern: 0.06 },
+    { navn: 'Jernhjelm', vern: 0.09 },
+    { navn: 'Glohjelm', vern: 0.11 },
+    { navn: 'Stjernehjelm', vern: 0.13 },
+];
+export const SKJOLD = [
+    { navn: 'Ikke noe skjold', vern: 0 },
+    { navn: 'Treskjold', vern: 0.04 },
+    { navn: 'Kobberskjold', vern: 0.07 },
+    { navn: 'Jernskjold', vern: 0.1 },
+    { navn: 'Gloskjold', vern: 0.12 },
+    { navn: 'Stjerneskjold', vern: 0.14 },
+];
+export const vernAv = (u: Utstyr) =>
+    KLAER[u.klaer].vern + HJELM[u.hjelm].vern + SKJOLD[u.skjold].vern;
+/** Er klær, hjelm og skjold av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
+export const settet = (u: Utstyr): Trinn =>
+    u.klaer === u.hjelm && u.klaer === u.skjold ? u.klaer : 0;
 
 /* ---------- oppskrifter ---------- */
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
@@ -120,7 +170,7 @@ export type Oppskrift = {
     ut:
         | { ting: Tingen; n: number }
         | { utstyr: keyof Utstyr; trinn: number }
-        /** En ny sekk med så mange plasser. */
+        /** En ny sekk. Tallet er plassen i SEKKENE. */
         | { sekk: number };
 };
 const o = (
@@ -132,250 +182,89 @@ const o = (
     inn: [Tingen, number][],
     ut: Oppskrift['ut']
 ): Oppskrift => ({ id, benk, ferdighet, niva, xp, inn, ut });
+const ting = (t: Tingen, n = 1) => ({ ting: t, n }),
+    paa = (utstyr: keyof Utstyr, trinn: number) => ({ utstyr, trinn });
+/**
+ * Nivåene er lagt slik at det alltid er noe nytt rett foran deg: tre og skinn med en gang, kobber den første
+ * kvelden, jern etter noen dager, og glo og stjerne langt der framme.
+ */
+// prettier-ignore
 export const OPPSKRIFTER: Oppskrift[] = [
-    o(
-        'ild',
-        'arbeidsbenk',
-        'brygge',
-        1,
-        12,
-        [
-            ['krukke', 1],
-            ['tre', 1],
-        ],
-        { ting: 'ild', n: 1 }
-    ),
-    o(
-        'royk',
-        'arbeidsbenk',
-        'brygge',
-        1,
-        12,
-        [
-            ['krukke', 1],
-            ['urt', 1],
-        ],
-        { ting: 'royk', n: 1 }
-    ),
-    o(
-        'aate',
-        'arbeidsbenk',
-        'brygge',
-        1,
-        12,
-        [
-            ['krukke', 1],
-            ['kjott', 1],
-        ],
-        { ting: 'aate', n: 1 }
-    ),
-    o(
-        'is',
-        'arbeidsbenk',
-        'brygge',
-        3,
-        16,
-        [
-            ['krukke', 1],
-            ['iskrystall', 1],
-        ],
-        { ting: 'is', n: 1 }
-    ),
-    o(
-        'olje',
-        'arbeidsbenk',
-        'brygge',
-        5,
-        18,
-        [
-            ['krukke', 1],
-            ['fett', 1],
-        ],
-        { ting: 'olje', n: 1 }
-    ),
-    o('tauUrt', 'arbeidsbenk', 'snekre', 1, 12, [['urt', 3]], { ting: 'tau', n: 1 }),
-    o('tauSilke', 'arbeidsbenk', 'snekre', 5, 20, [['silke', 1]], { ting: 'tau', n: 2 }),
-    o(
-        'sekk1',
-        'arbeidsbenk',
-        'sy',
-        3,
-        60,
-        [
-            ['skinn', 3],
-            ['silke', 1],
-        ],
-        { sekk: 20 }
-    ),
-    o(
-        'sekk2',
-        'arbeidsbenk',
-        'sy',
-        8,
-        140,
-        [
-            ['skinn', 6],
-            ['silke', 5],
-        ],
-        { sekk: 24 }
-    ),
-    // Gir akkurat nok til Sy 3, så den neste sekken ikke er låst i Dalen.
-    o('klaer1', 'arbeidsbenk', 'sy', 1, 60, [['skinn', 4]], { utstyr: 'klaer', trinn: 1 }),
-    o(
-        'krukke',
-        'ovn',
-        'grave',
-        1,
-        14,
-        [
-            ['leire', 2],
-            ['tre', 1],
-        ],
-        { ting: 'krukke', n: 3 }
-    ),
-    o(
-        'barre',
-        'ovn',
-        'smi',
-        1,
-        16,
-        [
-            ['kobbermalm', 2],
-            ['tre', 1],
-        ],
-        { ting: 'barre', n: 1 }
-    ),
-    o(
-        'jernbarre',
-        'ovn',
-        'smi',
-        15,
-        30,
-        [
-            ['jern', 2],
-            ['tre', 2],
-        ],
-        { ting: 'jernbarre', n: 1 }
-    ),
-    o(
-        'oks1',
-        'smie',
-        'smi',
-        2,
-        40,
-        [
-            ['barre', 2],
-            ['tre', 2],
-        ],
-        { utstyr: 'oks', trinn: 1 }
-    ),
-    o(
-        'hakke1',
-        'smie',
-        'smi',
-        2,
-        40,
-        [
-            ['barre', 2],
-            ['tre', 2],
-        ],
-        { utstyr: 'hakke', trinn: 1 }
-    ),
-    o(
-        'sverd1',
-        'smie',
-        'smi',
-        1,
-        60,
-        [
-            ['barre', 3],
-            ['tre', 1],
-        ],
-        { utstyr: 'vaapen', trinn: 1 }
-    ),
-    o(
-        'sverd2',
-        'smie',
-        'smi',
-        18,
-        160,
-        [
-            ['jernbarre', 3],
-            ['tre', 1],
-        ],
-        { utstyr: 'vaapen', trinn: 2 }
-    ),
-    o(
-        'oks2',
-        'smie',
-        'smi',
-        16,
-        120,
-        [
-            ['jernbarre', 2],
-            ['tre', 2],
-        ],
-        { utstyr: 'oks', trinn: 2 }
-    ),
-    o(
-        'hakke2',
-        'smie',
-        'smi',
-        16,
-        120,
-        [
-            ['jernbarre', 2],
-            ['tre', 2],
-        ],
-        { utstyr: 'hakke', trinn: 2 }
-    ),
-    o(
-        'klaer2',
-        'smie',
-        'smi',
-        22,
-        200,
-        [
-            ['jernbarre', 4],
-            ['skinn', 2],
-        ],
-        { utstyr: 'klaer', trinn: 2 }
-    ),
-    o(
-        'sverd3',
-        'smie',
-        'smi',
-        45,
-        500,
-        [
-            ['stjernemalm', 4],
-            ['jernbarre', 2],
-        ],
-        { utstyr: 'vaapen', trinn: 3 }
-    ),
-    o('fiskesuppe', 'gryte', 'koke', 2, 18, [['fisk', 2]], { ting: 'fiskesuppe', n: 1 }),
-    o('stek', 'gryte', 'koke', 1, 12, [['kjott', 1]], { ting: 'stek', n: 1 }),
-    o(
-        'suppe',
-        'gryte',
-        'koke',
-        4,
-        24,
-        [
-            ['kjott', 1],
-            ['urt', 2],
-        ],
-        { ting: 'suppe', n: 1 }
-    ),
+    // Det første du lager, av det som ligger på bakken.
+    o('oks1',       'arbeidsbenk', 'snekre', 1,  12, [['tre', 3], ['stein', 1]], paa('oks', 1)),
+    o('sekk1',      'arbeidsbenk', 'sy',     1,  30, [['siv', 6]], { sekk: 1 }),
+    o('hakke1',     'arbeidsbenk', 'snekre', 1,  14, [['tre', 3], ['stein', 2]], paa('hakke', 1)),
+    o('klubbe',     'arbeidsbenk', 'snekre', 1,  16, [['tre', 4]], paa('vaapen', 1)),
+    o('skjold1',    'arbeidsbenk', 'snekre', 1,  20, [['tre', 5], ['siv', 2]], paa('skjold', 1)),
+    // Krukker og tau.
+    o('ild',        'arbeidsbenk', 'brygge', 1,  12, [['krukke', 1], ['tre', 1]], ting('ild')),
+    o('royk',       'arbeidsbenk', 'brygge', 1,  12, [['krukke', 1], ['urt', 1]], ting('royk')),
+    o('aate',       'arbeidsbenk', 'brygge', 1,  12, [['krukke', 1], ['kjott', 1]], ting('aate')),
+    o('is',         'arbeidsbenk', 'brygge', 3,  16, [['krukke', 1], ['iskrystall', 1]], ting('is')),
+    o('olje',       'arbeidsbenk', 'brygge', 5,  18, [['krukke', 1], ['fett', 1]], ting('olje')),
+    o('tauUrt',     'arbeidsbenk', 'snekre', 1,  12, [['urt', 3]], ting('tau')),
+    o('tauSilke',   'arbeidsbenk', 'snekre', 5,  20, [['silke', 1]], ting('tau', 2)),
+    // Skinn og silke.
+    o('hjelm1',     'arbeidsbenk', 'sy',     2,  40, [['skinn', 2]], paa('hjelm', 1)),
+    o('klaer1',     'arbeidsbenk', 'sy',     3,  60, [['skinn', 4]], paa('klaer', 1)),
+    o('sekk2',      'arbeidsbenk', 'sy',     4,  70, [['skinn', 4], ['siv', 6]], { sekk: 2 }),
+    o('sekk3',      'arbeidsbenk', 'sy',     9,  140, [['skinn', 6], ['silke', 3]], { sekk: 3 }),
+    o('sekk4',      'arbeidsbenk', 'sy',     18, 260, [['skinn', 10], ['silke', 8]], { sekk: 4 }),
+    // Ovnen.
+    o('krukke',     'ovn',         'grave',  1,  14, [['leire', 2], ['tre', 1]], ting('krukke', 3)),
+    o('barre',      'ovn',         'smi',    1,  16, [['kobbermalm', 2], ['tre', 1]], ting('barre')),
+    o('jernbarre',  'ovn',         'smi',    15, 30, [['jern', 2], ['tre', 2]], ting('jernbarre')),
+    // Kobber.
+    o('sverd1',     'smie',        'smi',    1,  60, [['barre', 3], ['tre', 1]], paa('vaapen', 2)),
+    o('oks2',       'smie',        'smi',    2,  40, [['barre', 2], ['tre', 2]], paa('oks', 2)),
+    o('hakke2',     'smie',        'smi',    3,  40, [['barre', 2], ['tre', 2]], paa('hakke', 2)),
+    o('hjelm2',     'smie',        'smi',    5,  60, [['barre', 3], ['skinn', 1]], paa('hjelm', 2)),
+    o('skjold2',    'smie',        'smi',    7,  70, [['barre', 4], ['tre', 3]], paa('skjold', 2)),
+    o('klaer2',     'smie',        'smi',    9,  110, [['barre', 7], ['skinn', 3]], paa('klaer', 2)),
+    // Jern.
+    o('oks3',       'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('oks', 3)),
+    o('hakke3',     'smie',        'smi',    16, 120, [['jernbarre', 2], ['tre', 2]], paa('hakke', 3)),
+    o('sverd2',     'smie',        'smi',    18, 160, [['jernbarre', 3], ['tre', 1]], paa('vaapen', 3)),
+    o('hjelm3',     'smie',        'smi',    20, 160, [['jernbarre', 3], ['skinn', 2]], paa('hjelm', 3)),
+    o('skjold3',    'smie',        'smi',    22, 180, [['jernbarre', 4], ['tre', 4]], paa('skjold', 3)),
+    o('klaer3',     'smie',        'smi',    24, 260, [['jernbarre', 7], ['skinn', 4]], paa('klaer', 3)),
+    // Glo: metallet fra Ildlandet, som aldri blir kaldt.
+    o('sverdglo',   'smie',        'smi',    27, 320, [['varmestein', 6], ['jernbarre', 3]], paa('vaapen', 4)),
+    o('okseglo',    'smie',        'smi',    26, 260, [['varmestein', 4], ['jernbarre', 2]], paa('oks', 4)),
+    o('hakkeglo',   'smie',        'smi',    26, 260, [['varmestein', 4], ['jernbarre', 2]], paa('hakke', 4)),
+    o('hjelmglo',   'smie',        'smi',    28, 320, [['varmestein', 6], ['jernbarre', 3]], paa('hjelm', 4)),
+    o('skjoldglo',  'smie',        'smi',    29, 340, [['varmestein', 8], ['jernbarre', 4]], paa('skjold', 4)),
+    o('klaerglo',   'smie',        'smi',    30, 460, [['varmestein', 12], ['jernbarre', 6]], paa('klaer', 4)),
+    // Stjerne: det fineste som finnes.
+    o('sverd3',     'smie',        'smi',    34, 500, [['stjernemalm', 4], ['jernbarre', 2]], paa('vaapen', 5)),
+    o('oksstjerne', 'smie',        'smi',    33, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('oks', 5)),
+    o('hakkestjerne', 'smie',      'smi',    33, 420, [['stjernemalm', 3], ['jernbarre', 2]], paa('hakke', 5)),
+    o('hjelmstjerne', 'smie',      'smi',    35, 520, [['stjernemalm', 5], ['jernbarre', 3]], paa('hjelm', 5)),
+    o('skjoldstjerne', 'smie',     'smi',    36, 560, [['stjernemalm', 6], ['jernbarre', 4]], paa('skjold', 5)),
+    o('klaerstjerne', 'smie',      'smi',    37, 800, [['stjernemalm', 10], ['jernbarre', 6]], paa('klaer', 5)),
+    // Gryta.
+    o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),
+    o('stek',       'gryte',       'koke',   1,  12, [['kjott', 1]], ting('stek')),
+    o('fiskesuppe', 'gryte',       'koke',   3,  18, [['fisk', 2], ['urt', 1]], ting('fiskesuppe')),
+    o('suppe',      'gryte',       'koke',   4,  24, [['kjott', 1], ['urt', 2]], ting('suppe')),
 ];
+const STEINTING = ['', 'Stein', 'Kobber', 'Jern', 'Glo', 'Stjerne'];
 export const UTSTYRNAVN = (k: keyof Utstyr, trinn: number) =>
     k === 'vaapen'
         ? VAAPEN[trinn].navn
         : k === 'klaer'
           ? KLAER[trinn].navn
-          : (k === 'oks'
-                ? ['Steinøks', 'Kobberøks', 'Jernøks']
-                : ['Steinhakke', 'Kobberhakke', 'Jernhakke'])[trinn];
+          : k === 'hjelm'
+            ? HJELM[trinn].navn
+            : k === 'skjold'
+              ? SKJOLD[trinn].navn
+              : k === 'sekk'
+                ? SEKKENE[trinn].navn
+                : trinn
+                  ? STEINTING[trinn] + (k === 'oks' ? 'øks' : 'hakke')
+                  : k === 'oks'
+                    ? 'Ingen øks'
+                    : 'Ingen hakke';
 export const BENKNAVN: Record<Benk, string> = {
     arbeidsbenk: 'Arbeidsbenken',
     ovn: 'Ovnen',
@@ -384,12 +273,24 @@ export const BENKNAVN: Record<Benk, string> = {
 };
 
 /* ---------- sekken ---------- */
-/** Den største sekken du kan lage. */
-export const MAKSSEKK = 24;
+/** Det du bærer ting i. De første har du bare lommer, og de blir fort fulle. */
+export const SEKKENE = [
+    { navn: 'Lommer', plasser: 4 },
+    { navn: 'Sivsekk', plasser: 10 },
+    { navn: 'Skinnsekk', plasser: 16 },
+    { navn: 'Vandresekk', plasser: 20 },
+    { navn: 'Storsekk', plasser: 24 },
+];
+export const LOMMER = SEKKENE[0].plasser;
+export const MAKSSEKK = SEKKENE[4].plasser;
+/** Hvilken sekk det er, ut fra hvor mange plasser den har. */
+export const sekktrinn = (plasser: number) =>
+    SEKKENE.reduce<number>((a, q, i) => (plasser >= q.plasser ? i : a), 0) as Trinn;
 /** Sekkene handelsmannen selger, og hva de koster i kobber. Du kan også sy dem selv. */
 export const SEKKSALG = [
-    { plasser: 20, pris: 150 },
-    { plasser: MAKSSEKK, pris: 400 },
+    { plasser: 16, pris: 90 },
+    { plasser: 20, pris: 220 },
+    { plasser: MAKSSEKK, pris: 550 },
 ];
 export type Sekkvare = (typeof SEKKSALG)[number];
 /** Den største sekken du har råd til, hvis den er større enn den du har. */
@@ -400,16 +301,18 @@ export const MAT: [Tingen, number][] = [
     ['suppe', 45],
     ['fiskesuppe', 35],
     ['stek', 25],
+    ['stekfisk', 20],
 ];
-/** Nok til hele den første timen. Før var den på tolv, og hver ting tok mer plass. */
-export const PLASSER = 16;
 export type Plass = { t: Tingen; n: number } | null;
 export type Sekk = Plass[];
-export const tomSekk = (n = PLASSER): Sekk => Array.from({ length: n }, () => null);
+export const tomSekk = (n: number = LOMMER): Sekk => Array.from({ length: n }, () => null);
+/** I lommene får du bare plass til ti av hver ting. */
+export const stabelI = (s: Sekk, t: Tingen) =>
+    s.length <= LOMMER ? Math.min(10, TING[t].stabel) : TING[t].stabel;
 export const antall = (s: Sekk, t: Tingen) => s.reduce((a, p) => a + (p?.t === t ? p.n : 0), 0);
 /** Legger i sekken. Gir tilbake det det ikke var plass til. */
 export const legg = (s: Sekk, t: Tingen, n = 1) => {
-    const maks = TING[t].stabel;
+    const maks = stabelI(s, t);
     for (const p of s)
         if (n && p?.t === t && p.n < maks) {
             const k = Math.min(n, maks - p.n);
@@ -425,7 +328,10 @@ export const legg = (s: Sekk, t: Tingen, n = 1) => {
     return n;
 };
 export const plassTil = (s: Sekk, t: Tingen) =>
-    s.reduce((a, p) => a + (!p ? TING[t].stabel : p.t === t ? TING[t].stabel - p.n : 0), 0);
+    s.reduce(
+        (a, p) => a + (!p ? stabelI(s, t) : p.t === t ? Math.max(0, stabelI(s, t) - p.n) : 0),
+        0
+    );
 export const ta = (s: Sekk, t: Tingen, n = 1) => {
     if (antall(s, t) < n) return false;
     for (let i = s.length - 1; i >= 0 && n; i--) {

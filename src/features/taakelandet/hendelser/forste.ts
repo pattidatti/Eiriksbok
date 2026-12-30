@@ -1,21 +1,28 @@
 // Scenene som hører til den første timen. De kommer på faste steder i historien, og regissøren velger dem
 // aldri selv. Hvem som starter dem og når, står i dagen.ts.
 
+import { enSom, hvemEr } from '../regler/byfolk';
 import { BYRADIUS, bakke } from '../regler/kart';
 import type { Gard } from '../regler/gardene';
 import type { Kort } from '../regler/regissor';
 import { gjor } from '../regler/spiller';
 export { ENGTYVER } from '../regler/scener';
+import { klart, proven } from '../regler/prover';
 import { antall } from '../regler/ting';
+import { klem } from '../regler/tall';
+import { skrittet } from '../regler/veien';
+import { porten } from '../maalene';
 import { finnSti } from '../sti';
 import { lyd } from '../lyd';
 import type { Figur } from '../scene/figur';
+import { navngi } from '../scene/navnelapper';
+import type { Spill } from '../spill';
 import type { Scene } from './leder';
 import type { Rom } from './rom';
 
 const R = Math.random;
 
-/** To tusser har funnet kista di på enga, og får den ikke opp. Den første kampen, og den er lett. Hva de gjør,
+/** To tusser har stjålet pengekassa til byen, og får den ikke opp. Den første kampen, og den er lett. Hva de gjør,
  * står i regler/manus.ts, så dere kan være flere om dem. */
 export const engtyvene: Scene = {
     plass: 4,
@@ -77,39 +84,67 @@ export const MOTTAKET: Kort = {
     hvile: 0,
     historie: true,
 };
-/** Embla fra smia står utenfor porten og vinker. Hun viser deg veien, og gir deg det du trenger til ditt
- * første sverd. */
+/** Står det et hus mellom deg og den som viser vei? */
+const bakHus = (s: Spill, f: { x: number; y: number; z: number }) => {
+    const { x, y, z } = s.jeg,
+        n = Math.ceil(Math.hypot(f.x - x, f.z - z) / 0.6);
+    for (let i = 1; i < n; i++) {
+        const t = i / n,
+            h = y + 1.5 + (f.y - y) * t;
+        if (s.hoyder.sperrer(x + (f.x - x) * t, h, z + (f.z - z) * t, h)) return true;
+    }
+    return false;
+};
+/** Her står Embla: ved kobberet på knausen, ved veien fra brygga til byen. */
+export const EMBLAPLASS = { x: -101.6, z: 17.6 };
+/** Embla fra smia hakker kobber på knausen utenfor byen, og ser deg komme fra brygga. Hun lar deg hakke det du
+ * trenger til ditt første sverd, går sammen med deg til smia, og der smir du det selv. */
 export const mottaket: Scene = {
     plass: 2,
     langt: [0, 0],
     lag: (r) => {
         const s = r.s,
             g = s.sp.gjort,
+            sverdet = proven('smed1')!,
             smia = s.by.soner.find((q) => q.slag === 'benk' && q.benk === 'smie')!,
-            tavla = s.by.soner.find((q) => q.slag === 'tavle')!,
+            tyra = s.by.arbeid.find((q) => q.rolle === 'snekker')!,
             f = r.person('smed', r.x, r.z, Math.atan2(r.x, r.z)),
             v = Math.atan2(smia.x, smia.z),
             // Foran smia, på den siden som vender mot torget.
             maal: [number, number] = [
                 smia.x - Math.sin(v) * 1.6 - Math.cos(v) * 3,
                 smia.z - Math.cos(v) * 1.6 + Math.sin(v) * 3,
-            ];
-        let vei: [number, number][] = [];
+            ],
+            // Hun hakker på den steinen som er nærmest henne.
+            stein = [...s.natur.naert(r.x, r.z, 6)].find((q) => q.slag === 'kobber');
+        // Navnet hennes skimtes også gjennom vegger, så lenge hun viser deg vei.
+        navngi(f, { ...hvemEr('smed')!, viktig: true });
+        let vei: [number, number][] = [],
+            borte = 0;
         // Plassen hennes ved ambolten. Der tar byens egen smed over når hun er framme.
         const plass = s.by.arbeid.find((q) => q.slag === 'smed')!;
-        type Fase = 'vink' | 'snakk' | 'gaa' | 'hent' | 'smi' | 'ferdig' | 'hjem';
-        let fase: Fase = 'vink',
+        type Fase = 'vink' | 'snakk' | 'malm' | 'gaa' | 'hent' | 'smi' | 'ferdig' | 'hjem';
+        // Lastet du siden på nytt mens du hakket, vet hun hvem du er.
+        let fase: Fase = g.hilst ? 'malm' : 'vink',
             t = 0,
             rop = 0,
             sier = 0,
             sist = 1e9,
             staar = 0,
             ropt = 0,
-            hentet = 0;
+            hentet = 0,
+            slag = 0,
+            sagt = 0;
         const bytt = (n: Fase) => {
                 fase = n;
-                t = sier = 0;
+                t = sier = sagt = 0;
+                s.dagen.viserVei = n === 'gaa' || n === 'hent';
+                s.tavle.endret();
             },
+            /** Har du et sverd alt, er det bare å bli med. */
+            harSverd = () => s.sp.utstyr.vaapen > 1 || !!g['lagd:sverd1'],
+            /** Det du må gjøre nå for å få sverdet ditt. */
+            neste = () => (skrittet(s.sp, sverdet).sted ?? '').split(':'),
             /** Sier det som skal sies ved dette tidspunktet, én gang. */
             etter = (tid: number, nr: number, tekst: string, sek = 3) => {
                 if (sier !== nr || t < tid) return;
@@ -117,15 +152,28 @@ export const mottaket: Scene = {
                 r.si(f, tekst, sek);
                 r.s.tavle.endret();
             },
+            /** Sier noe én gang i denne fasen, når det passer med det du gjør. */
+            si1 = (nr: number, tekst: string, sek = 3) => {
+                if (sagt & (1 << nr) || rop > 0) return;
+                sagt |= 1 << nr;
+                rop = sek + 0.4;
+                r.si(f, tekst, sek);
+            },
             finn = (til: [number, number]) => {
-                // Er du ute på jordet, går hun ut porten først.
-                const l = Math.hypot(...til),
-                    k = Math.min(1, (BYRADIUS + 11) / l),
-                    q: [number, number] = [til[0] * k, til[1] * k];
-                vei = finnSti(s, [f.x, f.z], q, BYRADIUS + 14) ?? [q];
-                if (k < 1) vei.push(til);
                 sist = 1e9;
                 staar = 0;
+                const ute = (p: [number, number]) => Math.hypot(...p) > BYRADIUS + 6;
+                // Mellom muren og knausen er det åpent. Der går hun rett fram, og gjennom porten.
+                if (ute([f.x, f.z]) && ute(til)) return void (vei = [til]);
+                const p = porten(s),
+                    q: [number, number] = [p.x, p.z],
+                    inne = finnSti(
+                        s,
+                        ute([f.x, f.z]) ? q : [f.x, f.z],
+                        ute(til) ? q : til,
+                        BYRADIUS + 14
+                    ) ?? [ute(til) ? q : til];
+                vei = [...(ute([f.x, f.z]) ? [q] : []), ...inne, ...(ute(til) ? [til] : [])];
             },
             /** Går langs veien sin. Svarer ja når hun er framme. */
             gaar = (dt: number, fart: number) => {
@@ -148,14 +196,28 @@ export const mottaket: Scene = {
             };
         return {
             sted: () => f,
+            slutt() {
+                s.dagen.viserVei = false;
+            },
             steg(dt) {
-                const d = r.naer(f.x, f.z);
+                const j = s.jeg,
+                    d = r.naer(f.x, f.z),
+                    iByen = Math.hypot(j.x, j.z) < BYRADIUS - 4;
                 t += dt;
+                rop -= dt;
+                // Gikk du rett forbi henne og inn i byen, tar hun imot deg ved ambolten i stedet.
+                if (iByen && (fase === 'vink' || fase === 'snakk' || fase === 'malm')) return true;
                 if (fase === 'vink') {
-                    r.staa(f, dt, s.jeg);
+                    // Hun hakker til hun får øye på deg.
+                    if (d > 52 && stein) {
+                        r.staa(f, dt, stein);
+                        f.gjor = 'hamre';
+                        return false;
+                    }
+                    r.staa(f, dt, j);
                     f.gjor = 'vinke';
                     f.hopp = d < 60 ? Math.abs(Math.sin(r.tid * 6)) * 0.22 : 0;
-                    if (d < 55 && (rop -= dt) < 0) {
+                    if (rop < 0) {
                         r.si(
                             f,
                             ['Hei! Du der!', 'Kom hit!', 'Her borte!'][Math.floor(r.tid) % 3],
@@ -168,35 +230,74 @@ export const mottaket: Scene = {
                         f.hopp = 0;
                         gjor(s.sp, 'hilst');
                         lyd('fro', 0.7);
-                        s.tavle.endret();
+                        s.mestrene.moet('smed');
                         bytt('snakk');
                     }
                     return false;
                 }
                 if (fase === 'snakk') {
-                    r.staa(f, dt, s.jeg);
+                    r.staa(f, dt, j);
                     f.gjor = 'prate';
-                    etter(0.1, 0, 'Der er du! Vi så deg sveve over skogen.', 3.2);
-                    etter(
-                        3.4,
-                        1,
-                        g['lagd:sverd1']
-                            ? 'Kom inn! Du trengs her.'
-                            : 'Jeg er Embla. Kom, du skal få noe av meg.',
-                        3.2
-                    );
-                    if (t > 6) {
+                    etter(0.1, 0, 'Velkommen i land! Jeg er Embla, smeden i byen.', 3.2);
+                    if (harSverd()) {
+                        etter(3.4, 1, 'Fint sverd! Bli med, du trengs her.', 2.8);
+                        if (t > 6) {
+                            finn(maal);
+                            bytt('gaa');
+                        }
+                        return false;
+                    }
+                    etter(3.5, 1, 'Klubba di er fin. Men den biter ikke.', 3);
+                    etter(6.7, 2, 'Hakk løs kobber, så lager vi et sverd!', 3.2);
+                    // Begynner du å hakke med en gang, slipper du å vente på henne.
+                    if (t > 8.5 || antall(s.sp.sekk, 'kobbermalm') > 1) bytt('malm');
+                    return false;
+                }
+                if (fase === 'malm') {
+                    const [slaget, hva] = neste();
+                    if (harSverd() || slaget === 'benk' || slaget === 'mester') {
+                        if (d > 14) {
+                            r.staa(f, dt, j);
+                            f.gjor = 'vinke';
+                            if (rop < 0) {
+                                r.si(f, 'Det holder! Kom hit.', 2.4);
+                                rop = 4;
+                            }
+                            return false;
+                        }
+                        r.si(f, 'Det holder! Bli med til smia.', 2.8);
+                        rop = 5;
                         finn(maal);
                         bytt('gaa');
+                        return false;
                     }
+                    // Hun hakker sammen med deg, og sier fra om det du trenger.
+                    if (stein && !s.natur.borte.has(stein.id)) {
+                        r.staa(f, dt, stein);
+                        f.gjor = 'hamre';
+                        if ((slag -= dt) < 0) {
+                            slag = 1.35;
+                            lyd('stein', 0.4 * klem(1 - d / 34, 0, 1));
+                        }
+                    } else {
+                        r.staa(f, dt, j);
+                        f.gjor = null;
+                    }
+                    if (antall(s.sp.sekk, 'kobbermalm') > 1)
+                        si1(0, 'Ja, slik! Vi trenger seks.', 2.6);
+                    if (slaget === 'tre' || hva === 'tre')
+                        si1(1, 'Ovnen må ha ved. Hogg et tre!', 3);
+                    if (d > 30) si1(2, 'Jeg venter her!', 2.4);
                     return false;
                 }
                 if (fase === 'gaa') {
-                    // Hun går aldri fra deg. Blir du igjen, står hun og vinker. Kommer du ikke, henter hun deg.
-                    if (d > 11) {
-                        r.staa(f, dt, s.jeg);
+                    // Hun går aldri fra deg. Blir du igjen, eller er hun kommet rundt et hjørne, står hun og
+                    // vinker. Kommer du ikke, henter hun deg.
+                    borte = d > 4.5 && bakHus(s, f) ? borte + dt : 0;
+                    if (d > 11 || borte > 0.5) {
+                        r.staa(f, dt, j);
                         f.gjor = 'vinke';
-                        if ((rop -= dt) > 0) return false;
+                        if (rop > 0) return false;
                         // Vil du noe annet først, maser hun ikke. Hun blir der hun er til du kommer.
                         if (hentet >= 2) {
                             r.si(f, 'Kom når du vil. Jeg venter her!', 2.6);
@@ -205,7 +306,7 @@ export const mottaket: Scene = {
                         }
                         if (ropt >= 2 && d < 60) {
                             hentet++;
-                            finn([s.jeg.x, s.jeg.z]);
+                            finn([j.x, j.z]);
                             bytt('hent');
                             return false;
                         }
@@ -215,8 +316,14 @@ export const mottaket: Scene = {
                         return false;
                     }
                     f.gjor = null;
-                    if (d < 7) ropt = rop = 0;
-                    if (gaar(dt, 4.3)) bytt('smi');
+                    if (d < 7) ropt = 0;
+                    const inn = Math.hypot(f.x, f.z);
+                    if (inn < BYRADIUS - 6) si1(0, 'Her bor vi. Alle hjelper hverandre.', 3);
+                    if (inn < 34) si1(1, 'Der er torget. Alt skjer der.', 2.6);
+                    if (gaar(dt, 4.3)) {
+                        gjor(s.sp, 'mottatt');
+                        bytt('smi');
+                    }
                     return false;
                 }
                 if (fase === 'hent') {
@@ -224,10 +331,11 @@ export const mottaket: Scene = {
                     if (d < 4.5) {
                         r.si(f, 'Der er du! Bli med.', 2.2);
                         finn(maal);
-                        ropt = rop = 0;
+                        ropt = 0;
+                        rop = 3;
                         bytt('gaa');
                     } else if (gaar(dt, 5.4) || t > 5) {
-                        finn([s.jeg.x, s.jeg.z]);
+                        finn([j.x, j.z]);
                         t = 0;
                         // Er du langt av sted, blir hun stående til du kommer tilbake.
                         if (d > 60) bytt('gaa');
@@ -236,6 +344,7 @@ export const mottaket: Scene = {
                 }
                 // Tilbake til ambolten.
                 if (fase === 'hjem') {
+                    navngi(f, hvemEr('smed')!);
                     f.gjor = null;
                     if (!gaar(dt, 2.6) && t < 14) return false;
                     r.folk = r.folk.filter((q) => q !== f);
@@ -243,39 +352,35 @@ export const mottaket: Scene = {
                 }
                 if (!s.feiring.naa && vikUnna(r, f, dt)) f.gjor = null;
                 else {
-                    r.staa(f, dt, s.jeg);
+                    r.staa(f, dt, j);
                     f.gjor = 'prate';
                 }
-                if (g['lagd:sverd1'] || s.sp.utstyr.vaapen) {
-                    if (fase === 'smi') bytt('ferdig');
-                    // La feiringen være ferdig før hun snakker.
-                    if (s.feiring.naa) t = 0;
-                    etter(0.6, 0, 'Se på deg! Nå får trollene bare komme.', 3);
-                    etter(3.8, 1, 'Les tavla på torget. Noen trenger deg.', 3.4);
-                    f.vilR = t > 3.8 ? Math.atan2(tavla.x - f.x, tavla.z - f.z) : f.vilR;
-                    if (t > 7.5) {
-                        finn([plass.x, plass.z]);
-                        bytt('hjem');
+                if (fase === 'smi') {
+                    if (s.feiring.naa || s.tavle.s.vindu) t = 0;
+                    if (klart(s.sp, sverdet)) bytt('ferdig');
+                    else if (harSverd()) {
+                        if (t > 0.6) si1(3, 'Se på deg! Vis meg det.', 3);
+                    } else {
+                        const [, benk] = neste();
+                        if (benk === 'ovn') si1(0, 'Smelt malmen i ovnen her.', 3);
+                        if (benk === 'smie') si1(1, 'Fint! Nå smir du sverdet i smia.', 3.2);
+                        if (benk === 'tre' || benk === undefined)
+                            si1(2, 'Ovnen må ha mer ved.', 2.8);
                     }
+                    // Går du din vei, tar hun fatt på sitt eget igjen.
+                    if (d < 26) return false;
+                    finn([plass.x, plass.z]);
+                    bytt('hjem');
                     return false;
                 }
-                // Hun venter ved smia til du kommer.
-                if (!sier && d > 9) t = 0;
-                etter(0.2, 0, 'Vent, jeg har noe til deg.', 2.4);
-                if (sier === 1 && t > 1.8) {
-                    sier = 2;
-                    gjor(s.sp, 'mottatt');
-                    // Har du barrer fra før, får du likevel disse. Sier hun at du får noe, så får du det,
-                    // og det skal synes. Den lille linja i kanten er lett å gå glipp av.
-                    s.slippTing('barre', 3, f.x, f.y + 1.2, f.z);
-                    s.tavle.nyttSted('Tre kobberbarrer', 'En gave fra Embla', 'barre');
-                    if (!antall(s.sp.sekk, 'tre')) s.slippTing('tre', 2, f.x, f.y + 1.2, f.z);
-                    lyd('skatt', 0.6);
-                }
-                etter(5, 2, 'Smi deg et sverd! Smia er varm.', 4);
-                if (sier === 3 && t > 18) {
-                    sier = 2;
-                    t = 5;
+                // La feiringen være ferdig før hun snakker.
+                if (s.feiring.naa) t = 0;
+                etter(0.7, 0, 'Nå trenger Tyra hjelp. Hun er snekker.', 3);
+                etter(3.9, 1, 'Hun står rett der borte.', 2.8);
+                if (t > 0.7) f.vilR = Math.atan2(tyra.x - f.x, tyra.z - f.z);
+                if (t > 6.6) {
+                    finn([plass.x, plass.z]);
+                    bytt('hjem');
                 }
                 return false;
             },
@@ -298,6 +403,7 @@ export const budet = (g: Gard): Scene => ({
     lag: (r) => {
         const s = r.s,
             f = r.person('noen', r.x, r.z, Math.atan2(s.jeg.x - r.x, s.jeg.z - r.z));
+        navngi(f, { ...enSom(f.hode, g.navn.length, 'Fra gården'), viktig: true });
         let fase: 'mot' | 'snakk' | 'foran' | 'borte' = 'mot',
             t = 0,
             nr = 0,

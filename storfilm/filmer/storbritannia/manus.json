@@ -1,0 +1,48 @@
+{
+ "tittel": "Den industrielle revolusjonen: seks ting på ett sted",
+ "tittelvalg": "Artikkeltittelen er et spørsmål uten emne («Hvorfor begynte det i Storbritannia?»). Emnet er den industrielle revolusjonen.",
+ "kilde": "/historie/industriell-revolusjon/storbritannia",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {"id": "pumpa", "kapittel": "Den dumme maskinen", "replikker": [
+   {"si": "England, 1712. Ved en kullgruve står en maskin så stor som et hus. Den pumper vann opp av gruva.", "uttale": "England, sytten tolv. Ved en kullgruve står en maskin så stor som et hus. Den pumper vann opp av gruva."},
+   {"si": "Og hva går den på? Kull! Den brenner altså kull for å hente opp kull. Hvem gidder det?"},
+   {"si": "Men dette er den første dampmaskinen som virkelig virker. Snart skal maskiner gjøre jobber folk alltid har gjort for hånd."},
+   {"si": "Det kaller vi den industrielle revolusjonen. Og den begynner her, i Storbritannia. Hvorfor akkurat her?"}
+  ]},
+  {"id": "oppskriften", "kapittel": "Seks ingredienser", "replikker": [
+   {"si": "Var britene smartere enn alle andre? Nei. Kina hadde hatt krutt, kompass og trykte bøker i hundrevis av år."},
+   {"si": "Frankrike hadde flere folk, og like flinke forskere."},
+   {"si": "Britene hadde flaks. Tenk på det som en oppskrift med seks ingredienser. Mangler du én, blir det ingenting."}
+  ]},
+  {"id": "kull", "kapittel": "Kull og jern", "replikker": [
+   {"si": "Den første er kull. Britene har enormt mye av det, og det ligger ikke dypt."},
+   {"si": "Men kull er tungt, og jernbanen finnes ikke ennå. Å dra det langt over land koster skjorta."},
+   {"si": "Her ligger kullet nær elver og havner. Da kan det seile billig til byene."},
+   {"si": "Og den dumme maskinen? Den står rett ved kullhaugen. Der er kull nesten gratis. Plutselig er den ganske smart."},
+   {"si": "Nummer to er jern. Maskiner lages av jern, og for å lage jern brenner de trekull, som er laget av ved. Men det meste av skogen er hogd ned."},
+   {"si": "I 1783 klarer Henry Cort å bruke steinkull fra gruvene i stedet. Nå blir jernet billig.", "uttale": "I sytten åttitre klarer Henry Kårt å bruke steinkull fra gruvene i stedet. Nå blir jernet billig."},
+   {"si": "Ser du hva som skjer? Kull gir jern. Jern gir maskiner. Og maskinene henter opp enda mer kull."}
+  ]},
+  {"id": "enga", "kapittel": "Folk uten jord", "replikker": [
+   {"si": "Nummer tre er folk. I landsbyene deler folk på en stor eng, en allmenning. Der kan en fattig familie ha ei ku."},
+   {"si": "Så får rike jordeiere lov av parlamentet til å dele opp enga. Gjerdene kommer opp, og de fattige blir presset ut."},
+   {"si": "Samtidig blir det nesten dobbelt så mange mennesker i landet. Hundretusener har bare én ting å selge: arbeidet sitt."},
+   {"si": "Det er flaks for fabrikkene. Men ikke for dem som mistet kua."}
+  ]},
+  {"id": "havna", "kapittel": "Kunder, penger og lover", "replikker": [
+   {"si": "Nummer fire er kunder. Hvem skal kjøpe alt tøyet? Britiske skip seiler over hele verden. Med handel og krig skaffer de seg markeder langt borte."},
+   {"si": "Nummer fem er penger. Handelen har gjort noen søkkrike, og de tør å satse på maskiner ingen har sett før."},
+   {"si": "Og nummer seks er lover som holder. Siden 1689 er det parlamentet som styrer skatter og lover. Da kan ikke kongen bare komme og ta fabrikken din.", "uttale": "Og nummer seks er lover som holder. Siden seksten åttini er det parlamentet som styrer skatter og lover. Da kan ikke kongen bare komme og ta fabrikken din."},
+   {"si": "James Watt finner opp en dampmaskin som bruker under halvparten så mye damp. Han får patent. Det betyr at ingen andre har lov til å kopiere den.", "uttale": "James Watt finner opp en dampmaskin som bruker under halvparten så mye damp. Han får patent. Det betyr at ingen andre har lov til å kopiere den."}
+  ]},
+  {"id": "byen", "kapittel": "Alt på én gang", "replikker": [
+   {"si": "Så ligger alle seks klare på samme sted. Og da smeller det!"},
+   {"si": "Det begynner med tøy. På rundt femti år kommer maskin etter maskin som spinner tråd og vever stoff."},
+   {"si": "Først må fabrikkene stå ved en foss, for vannet driver dem. Men med damp kan de flytte til gruvene og havnene."},
+   {"si": "Ta bort én ingrediens, og alt stopper opp."},
+   {"si": "Så det var ikke ett geni som fikk en idé. Det var seks ting som møttes på samme sted, til samme tid."},
+   {"si": "Neste gang et land blir best i verden på noe, kan du spørre: Hva lå klart akkurat der?"}
+  ]}
+ ]
+}

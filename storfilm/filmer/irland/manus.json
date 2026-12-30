@@ -1,0 +1,44 @@
+{
+ "tittel": "Den irske hungersnøden: da poteten råtnet",
+ "kilde": "/historie/kolonialisering/irske-hungersnoden",
+ "tone": "rolig",
+ "scener": [
+  {"id": "natta", "kapittel": "Én natt i september", "replikker": [
+   {"si": "Irland, en kveld i september 1845. En familie legger seg. Utenfor døra står åkeren full av friske, grønne potetplanter.", "uttale": "Irland, en kveld i september atten førtifem. En familie legger seg. Utenfor døra står åkeren full av friske, grønne potetplanter."},
+   {"si": "Neste morgen er alt svart. Hva har skjedd med maten deres?"},
+   {"si": "De graver, men finner ingen poteter. Bare grå, stinkende grøt. Det de skulle leve av hele vinteren, er borte."},
+   {"si": "Sykdommen heter tørråte. Den tar poteter over hele Europa, også i Norge. Men på Irland dør rundt én million mennesker. Hvorfor går det så galt akkurat her?"}
+  ]},
+  {"id": "jorda", "kapittel": "Hvem eier jorda?", "replikker": [
+   {"si": "Irland er en øy like vest for England. I dag er det meste av øya et eget land. Men på denne tida blir hele Irland styrt fra London."},
+   {"si": "Gjennom flere hundre år har britene tatt jorda fra katolske irer og gitt den til rike godseiere. Nå må bøndene betale for å bruke den."},
+   {"si": "Kornet de dyrker, går til å betale leia. Selv må familien leve av det som vokser på en bitte liten jordlapp."},
+   {"si": "Bare én plante gir nok mat på så lite jord: poteten. I de fattigste familiene spiser hver person nesten fire kilo om dagen."}
+  ]},
+  {"id": "kopiene", "kapittel": "Millioner av kopier", "replikker": [
+   {"si": "En ny potet vokser av en bit av den gamle. Derfor blir den helt lik, som en kopi. Og de fattige planter nesten bare én eneste sort."},
+   {"si": "Så lenge plantene er friske, går det bra. Men tåler ikke én av dem sykdommen, da gjør ingen det."},
+   {"si": "Tørråten kommer med vinden. Den sprer seg med sporer, som er mindre enn støvkorn. De blåser flere kilometer og lander på våte blader. Og på Irland regner det mye."},
+   {"si": "På rundt en uke kan en hel åker være ødelagt. Bøndene ser det skje, men de har ingenting som hjelper."}
+  ]},
+  {"id": "hjelpen", "kapittel": "Hjelpen som stoppet", "replikker": [
+   {"si": "I London vet regjeringen hva som skjer. Først kjøper den mais fra Amerika, så maten ikke skal bli for dyr."},
+   {"si": "Men sommeren 1846 råtner potetene igjen, og nå er det mye verre. Samtidig kommer det en ny regjering. Den mener at staten skal blande seg minst mulig.", "uttale": "Men sommeren atten førtiseks råtner potetene igjen, og nå er det mye verre. Samtidig kommer det en ny regjering. Den mener at staten skal blande seg minst mulig."},
+   {"si": "Derfor får folk ikke mat, men arbeid. Sultne mennesker må bygge veier for noen få mynter."},
+   {"si": "Så, i 1847, åpner suppekjøkkenene. I juli får over tre millioner mennesker mat der. Endelig er det noe som virker.", "uttale": "Så, i atten førtisju, åpner suppekjøkkenene. I juli får over tre millioner mennesker mat der. Endelig er det noe som virker."},
+   {"si": "Men allerede i august bestemmer regjeringen at de skal stenges."},
+   {"si": "Så kommer en ny regel: Den som leier mer enn en liten jordlapp, får ingen hjelp. Familiene må velge. Skal de få mat nå, eller beholde jorda de lever av?"},
+   {"si": "Mange mister både jorda og huset. I fattighusene dør hundretusener av feber og sult."}
+  ]},
+  {"id": "skipene", "kapittel": "To slags skip", "replikker": [
+   {"si": "I havna ligger det skip med korn og kjøtt. De seiler til Storbritannia, mens folk sulter."},
+   {"si": "Fra 1847 kommer det enda mer korn inn i landet enn det som blir sendt ut. Men de fattigste har ingen penger å kjøpe det for.", "uttale": "Fra atten førtisju kommer det enda mer korn inn i landet enn det som blir sendt ut. Men de fattigste har ingen penger å kjøpe det for."},
+   {"si": "Andre skip tar med seg mennesker. Rundt halvannen million irer drar fra landet, de fleste til Amerika."}
+  ]},
+  {"id": "tomt", "kapittel": "De tomme husene", "replikker": [
+   {"si": "Før hungersnøden bodde det over åtte millioner mennesker på Irland. Over seksti år senere var det bare litt over fire."},
+   {"si": "Tørråten var naturens verk. Men det var mennesker som bestemte hvem som eide jorda, og hvem som fikk hjelp."},
+   {"si": "Når folk sulter, er det sjelden fordi verden mangler mat. Det er fordi noen ikke får den."}
+  ]}
+ ]
+}

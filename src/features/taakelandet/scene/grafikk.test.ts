@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gjettBilde, nivaAv } from './grafikk';
-import { Fartsvakt, type Dom } from './grafikkfart';
+import { STANDARD, ryddFinvalg } from '../bildevalg';
+import { Fartsvakt, SPARETID, Skjermfart, type Dom } from './grafikkfart';
 
 const M = { kort: '', flyt: true, kjerner: 8, minne: 8, finger: false };
 const RASK = () => 0.8,
@@ -16,6 +17,11 @@ describe('det første bildevalget', () => {
         expect(gjett({ ...M, kort, flyt: false })).toBe('vanlig');
         expect(gjett({ ...M, kort: 'ANGLE (Intel, Intel(R) UHD Graphics 620)' })).toBe('vanlig');
     });
+    it('stoler ikke på navnet når nettleseren skjuler det', () => {
+        const kort = 'ANGLE (Intel, Intel(R) Arc(TM) A750 Graphics Direct3D11 vs_5_0 ps_5_0)';
+        expect(gjett({ ...M, kort })).toBe('hoy');
+        expect(gjett({ ...M, kort: `${kort}, or similar` })).toBe('vanlig');
+    });
     it('er enkelt når maskinen er tregere enn den ser ut til', () => {
         expect(gjett({ ...M, kort: 'ANGLE (Intel, Intel(R) UHD Graphics 620)' }, () => 4)).toBe(
             'enkel'
@@ -24,8 +30,10 @@ describe('det første bildevalget', () => {
     it('er vanlig på telefon og brett', () => {
         expect(gjett({ ...M, kort: 'Adreno (TM) 740', finger: true })).toBe('vanlig');
     });
-    it('har fire trinn i rekkefølge', () => {
-        expect((['enkel', 'vanlig', 'hoy', 'ultra'] as const).map(nivaAv)).toEqual([0, 1, 2, 3]);
+    it('har fem trinn i rekkefølge', () => {
+        expect((['enkel', 'vanlig', 'hoy', 'ultra', 'pluss'] as const).map(nivaAv)).toEqual([
+            0, 1, 2, 3, 4,
+        ]);
     });
 });
 
@@ -118,11 +126,68 @@ describe('farten', () => {
         const ut = kjor(new Fartsvakt(RIK), 33.3, 60, 8);
         expect(ut.every((d) => d.skala === 1 && !d.spar && !d.ned)).toBe(true);
     });
+    it('sikter høyere når skjermen er rask og eleven vil ha flere bilder', () => {
+        // Kortet bruker 11 ms på et skarpt bilde. Det holder til 60, men ikke til 120.
+        const kort = (skala: number) => 11 * skala * skala,
+            naa = (hz: number) => {
+                const v = new Fartsvakt(VANLIG);
+                v.maalet = hz;
+                return kjor(v, (skala) => Math.max(8.33, kort(skala)), 40, kort).at(-1)!.skala;
+            };
+        expect(naa(60)).toBe(1);
+        expect(naa(120)).toBeLessThan(0.9);
+        expect(naa(120)).toBeGreaterThanOrEqual(0.75);
+    });
+    it('regner ikke 30 som tregt når eleven har bedt om 30', () => {
+        const v = new Fartsvakt(RIK);
+        v.maalet = 30;
+        const ut = kjor(v, 33.3, 60, 12);
+        expect(ut.every((d) => d.skala === 1 && !d.spar && !d.ned)).toBe(true);
+    });
+    it('gir 30 til 40 bilder på alle skjermer når eleven sparer batteri', () => {
+        for (const hz of [60, 72, 75, 90, 100, 120, 144, 165, 180, 240]) {
+            const ms = Math.ceil((SPARETID * hz) / 1000) * (1000 / hz);
+            expect(1000 / ms, `${hz} Hz`).toBeGreaterThan(29.9);
+            expect(1000 / ms, `${hz} Hz`).toBeLessThan(40);
+        }
+    });
+    it('rører ikke skarpheten eleven har valgt selv', () => {
+        const ut = kjor(new Fartsvakt({ ...RIK, fast: true }), 40, 60);
+        expect(ut.every((d) => d.skala === 1 && !d.spar)).toBe(true);
+    });
     it('bryr seg ikke om at fanen har ligget i bakgrunnen', () => {
         const v = new Fartsvakt(RIK);
         for (let i = 0; i < 300; i++) {
             expect(v.maal(30000, 0, 1, 1)).toBeNull();
             for (let k = 0; k < 4; k++) expect(v.maal(16.7, 0, 1, 1)).toBeNull();
         }
+    });
+});
+
+describe('skjermen', () => {
+    const maalt = (ms: (i: number) => number) => {
+        const s = new Skjermfart();
+        for (let i = 0; i < 600; i++) s.maal(ms(i));
+        return s.hz;
+    };
+    it('finner farten til skjermen, også når noen bilder kommer for sent', () => {
+        expect(maalt(() => 16.7)).toBe(60);
+        expect(maalt((i) => (i % 3 ? 8.4 : 16.6))).toBe(120);
+        expect(maalt((i) => 6.94 + (i % 5) * 0.05)).toBe(144);
+    });
+    it('tror ikke at skjermen er treg når det er spillet som er det', () => {
+        expect(maalt((i) => (i < 200 ? 8.33 : 25))).toBe(120);
+        expect(maalt(() => 25)).toBe(60);
+    });
+});
+
+describe('det eleven stiller på', () => {
+    it('slipper bare gjennom verdier vi kjenner', () => {
+        expect(ryddFinvalg(null)).toEqual(STANDARD);
+        expect(ryddFinvalg({ fart: 0, skarphet: 7, natur: '4', luft: 0, tull: 1 })).toEqual({
+            ...STANDARD,
+            fart: 0,
+            luft: 0,
+        });
     });
 });

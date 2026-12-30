@@ -33,6 +33,8 @@ export interface Situasjon {
     fart: number;
     /** Noe du skal huske: landet åpner seg, en gård reiser seg, eller alle holder pusten. */
     oyeblikk?: 'stort' | 'fest' | 'stille';
+    /** Det som passer best her når ingenting annet skjer. */
+    helst?: 'hjem' | 'by' | 'dag';
 }
 export interface Valg {
     stykke: Stykke | null;
@@ -108,6 +110,7 @@ export class Musikkvelger {
         else if (n < this.stilleTil || (s.stupet && !s.svevd)) vil = null;
         else if (n < this.byggTil) vil = 'hjem';
         else if (s.dystert) vil = 'hule';
+        else if (s.helst) vil = s.helst;
         else if (erNatt(s.klokke)) vil = 'natt';
         else vil = this.iBy ? 'by' : 'dag';
 

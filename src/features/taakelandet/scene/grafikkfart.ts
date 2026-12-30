@@ -1,6 +1,6 @@
-// Passer på farten. Målet er 60 bilder i sekundet. Når skjermkortet ikke rekker det, tegnes verden i et litt
-// mindre bilde som gjøres skarpt igjen (oppskalering.ts). Er det langt unna, tas ett og ett ledd av, og til
-// slutt blir bildet enklere. Er det noe annet som holder igjen, hjelper ikke færre piksler, og da får bildet
+// Passer på farten. Målet er 60 bilder i sekundet, om eleven ikke har valgt noe annet. Når skjermkortet ikke
+// rekker det, tegnes verden i et litt mindre bilde som gjøres skarpt igjen (oppskalering.ts). Er det langt
+// unna, tas ett og ett ledd av, og til slutt blir bildet enklere. Er det noe annet som holder igjen, hjelper ikke færre piksler, og da får bildet
 // være skarpt. Går det lett, foreslås et finere bilde. Det byttes aldri av seg selv oppover, og det som var for
 // tungt én gang, prøves ikke igjen med det første. Ellers ville bildet hoppet fram og tilbake.
 
@@ -62,6 +62,8 @@ export type Fartsvalg = {
     rik: boolean;
     /** Er det det enkleste bildet? Da finnes det ikke noe å bytte til. */
     enkel?: boolean;
+    /** Har eleven bestemt skarpheten selv, rører vi den ikke, og tar heller ikke av pynten. */
+    fast?: boolean;
 };
 export type Dom = {
     skala: number;
@@ -74,12 +76,17 @@ export type Dom = {
     /** Det går så lett at et finere bilde kan foreslås. */
     opp: boolean;
 };
+/**
+ * Så lenge venter vi minst mellom to bilder når eleven har valgt 30 i sekundet. Skjermen bestemmer resten, så
+ * med 33 ms ville skjermer på 75 og 100 Hz endt på 25. Nå får alle minst 30.
+ */
+export const SPARETID = 26;
 /** Et opphold så langt er en annen fane eller en maskin i dvale. Kommer flere på rad, er maskinen treg. */
 const OPPHOLD = 400,
-    /** Et bilde tar 16,7 ms når det går i 60. Er det lenger enn dette i snitt, mister vi noen. */
-    GLATT = 18.8,
-    /** Skjermkortet skal være ferdig på så mange millisekunder, så det er litt å gå på. */
-    MAAL = 13,
+    /** Så mange ganger lengre enn målet kan et bilde ta i snitt før vi sier at vi mister noen. */
+    GLATT = 1.128,
+    /** Så stor del av tida kan skjermkortet bruke, så det er litt å gå på. */
+    MAAL = 0.78,
     /** Finere enn dette ofrer vi for å komme helt opp i 60. Grovere blir bildet bare når det hakker. */
     FINT_NOK = 0.75,
     /** Så lenge etter starten bytter vi bilde med en gang, i millisekunder. */
@@ -105,6 +112,8 @@ export class Fartsvakt {
     /** Så lenge til vi prøver igjen, når det viste seg at færre piksler ikke hjalp. */
     private nytteloest = 0;
     private readonly v: Fartsvalg;
+    /** Så mange bilder i sekundet vi sikter på. */
+    maalet = 60;
     constructor(v: Fartsvalg) {
         this.v = v;
     }
@@ -127,7 +136,11 @@ export class Fartsvakt {
         const n = Math.ceil(l.length * 0.85),
             s = l.slice(0, n).reduce((a, b) => a + b) / n,
             tid = this.t,
-            { maks, rik, enkel } = this.v,
+            { maks, rik, enkel, fast } = this.v,
+            /** Så lenge skal ett bilde ta. */
+            P = 1000 / this.maalet,
+            // Over dette hakker det, og da er det viktigere enn skarpheten.
+            hakker = Math.max(27, P * 1.3),
             ut: Dom = { skala, spar: false, ned: 0, nod: false, opp: false };
         l.length = this.t = 0;
         this.vent -= tid;
@@ -135,7 +148,8 @@ export class Fartsvakt {
         // Bruker skjermkortet bare en del av tida, er det noe annet som holder igjen. Det kan være
         // prosessoren, eller nettleseren som sparer strøm.
         const kortetErTregt = !kort || kort > s * 0.6;
-        if (s > 27 && kortetErTregt) {
+        if (fast) this.prove = null;
+        else if (s > hakker && kortetErTregt) {
             this.prove = null;
             // På Høy og Ultra tas pynten før bildet blir grovt.
             if (rik && skala <= 0.8 && this.spart < 3) {
@@ -146,11 +160,12 @@ export class Fartsvakt {
             if (skala >= this.forTungt * 0.97) this.venting = Math.min(480_000, this.venting * 2);
             this.forTungt = Math.min(this.forTungt, skala);
             this.vent = this.venting;
-        } else if (s > GLATT && s <= 27 && kortetErTregt) this.motSeksti(s, kort, skala, ut);
-        else if (s < 17.5 && (!kort || kort < 11)) {
+        } else if (s > P * GLATT && s <= hakker && kortetErTregt)
+            this.motSeksti(s, kort, skala, ut);
+        else if (s < P * 1.05 && (!kort || kort < P * 0.66)) {
             this.prove = null;
             // Vet vi hvor mye kortet har å gå på, tar vi det i ett steg.
-            const steg = kort ? klem(Math.sqrt((MAAL - 1) / kort), 1, 1.25) : 1.08,
+            const steg = kort ? klem(Math.sqrt((P * MAAL - 1) / kort), 1, 1.25) : 1.08,
                 opp = Math.min(skjerm, maks, skala * steg);
             if (opp < this.forTungt * 0.97 || this.vent <= 0) ut.skala = opp;
         }
@@ -169,7 +184,7 @@ export class Fartsvakt {
         if (this.lett > 12_000 && !this.foreslaatt) ut.opp = this.foreslaatt = true;
         return ut;
     }
-    /** Mellom 37 og 60 bilder i sekundet: litt færre piksler, så lenge det hjelper og bildet er fint nok. */
+    /** Mellom 37 og målet, som regel 60 bilder i sekundet: litt færre piksler, så lenge det hjelper og bildet er fint nok. */
     private motSeksti(s: number, kort: number, skala: number, ut: Dom) {
         if (this.nytteloest > 0 || skala <= FINT_NOK) return;
         const p = this.prove;
@@ -185,10 +200,33 @@ export class Fartsvakt {
             : { s, skala, ganger: 1 };
         ut.skala = Math.max(
             FINT_NOK,
-            skala * (kort ? klem(Math.sqrt(MAAL / kort), 0.75, 0.95) : 0.9)
+            skala * (kort ? klem(Math.sqrt(((1000 / this.maalet) * MAAL) / kort), 0.75, 0.95) : 0.9)
         );
         if (skala >= this.forTungt * 0.97) this.venting = Math.min(480_000, this.venting * 2);
         this.forTungt = Math.min(this.forTungt, skala);
         this.vent = this.venting;
+    }
+}
+
+/** Hvor ofte skjermen viser et nytt bilde. Nettleseren sier det ikke, men de korteste mellomrommene røper det. */
+export class Skjermfart {
+    private l: number[] = [];
+    /** Ganger i sekundet. 60 til vi vet noe annet. */
+    hz = 60;
+    private sikker = false;
+    maal(ms: number) {
+        if (ms < 2 || ms > 100) return;
+        this.l.push(ms);
+        if (this.l.length < 120) return;
+        const l = this.l.sort((a, b) => a - b),
+            // Ett og annet bilde kommer for tidlig. En fjerdedel gjør det ikke.
+            hz = 1000 / l[l.length >> 2],
+            naer = [60, 72, 75, 90, 100, 120, 144, 165, 180, 240, 360].find(
+                (h) => Math.abs(h - hz) < h * 0.05
+            );
+        this.l = [];
+        if (!naer || (this.sikker && naer <= this.hz)) return;
+        this.hz = naer;
+        this.sikker = true;
     }
 }

@@ -7,14 +7,16 @@ import {
     FINRUTE,
     elvVed,
     hoyde,
-    landIPunkt,
+    markI,
     linjene,
     veiVed,
     type Naer,
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
 import { tetthet, traakk } from '../regler/natur';
+import { OYA, oysand, stiVed, vedOya } from '../regler/oya';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
+import { bakkenett } from './bakkenett';
 import { felles, kobleDis, kvalitet } from './bygg';
 import { BAKKEKORN, SANDKORN } from './grafikkbiter';
 import { storvann } from './grafikkvann';
@@ -101,7 +103,7 @@ const grunn = (
     dekke = 0
 ) => {
     const fjernt = steg > 11;
-    landIPunkt(x, z, w);
+    markI(x, z, w);
     let r = 0,
         g = 0,
         b = 0,
@@ -215,7 +217,7 @@ const grunn = (
     }
     G.sno = fjell > 0.1 ? jevn(h + n * 60 - bratt * 80, 160, 300) * jevn(fjell, 0.1, 0.4) : 0;
     if (w[4] > 0.5) mot(FARGE.glod, jevn(h, 560, 610) * jevn(-n, -0.2, 0.5) * 0.6);
-    G.sand = jevn(-h, -3.4 - n, -1.2) * (1 - w[4] * 0.7);
+    G.sand = Math.max(jevn(-h, -3.4 - n, -1.2) * (1 - w[4] * 0.7), oysand(x, z));
     mot(FARGE.bunn, jevn(-h, 0.4, 6));
     elvVed(x, z, e);
     tjernVed(x, z, tj);
@@ -235,6 +237,13 @@ const grunn = (
             kant = v.bred < 2 ? 1.8 + n * 0.35 : 3 + n * 0.6;
         G.vei = klem(0.47 + (kant - v.d) / (2 * myk), 0, 1);
     }
+    // Stien på øya der alle begynner.
+    const sti = vedOya(x, z) && !fjernt ? stiVed(x, z) : 9;
+    if (sti < 4)
+        // Tråkket jord hører til i gresset. Ute på sanden visker vinden den bort.
+        G.vei =
+            klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1) *
+            (1 - jevn(G.sand, 0.25, 0.8));
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)
         mot(FARGE.by, jevn(-by, -BYRADIUS + 10 + n * 14, -BYRADIUS + 26 + n * 14) * 0.9);
@@ -242,6 +251,7 @@ const grunn = (
     G.g = g;
     G.b = b;
 };
+/** Sanden. På øya der alle begynner, er den gyllen, også i det kjølige morgenlyset. */
 const JF = [0, 0, 0];
 /** Den ferdige fargen på bakken. Brukes av gresset og kartet. */
 export function bakkefarge(
@@ -431,7 +441,9 @@ const ROFF_TOPP =
   float nE = smoothstep(110., 18., langt), mE = smoothstep(420., 60., langt); vec2 wu = vVerden.xz;
   // To størrelser oppå hverandre, dreid, så ingen ser at mønsteret går igjen.
   vec2 wv = vec2(wu.x * .8 - wu.y * .6, wu.x * .6 + wu.y * .8);
-  vec4 g1 = texture(emneT, vec3(wu * .27, ${EMNE.mark}.)), g2 = texture(emneT, vec3(wv * .083, ${EMNE.mark}.)), j1 = texture(emneT, vec3(wv * .3, ${EMNE.jord}.));
+  // Strå og jord synes bare de første fire hundre meterne. Lenger unna er de tre oppslagene bortkastet.
+  vec4 g1 = vec4(.5), g2 = vec4(.5), j1 = vec4(.5);
+  if (mE > 0.) { g1 = texture(emneT, vec3(wu * .27, ${EMNE.mark}.)); g2 = texture(emneT, vec3(wv * .083, ${EMNE.mark}.)); j1 = texture(emneT, vec3(wv * .3, ${EMNE.jord}.)); }
   float bar = smoothstep(.5, .74, grov.g * .5 + mid.r * .5 + (j1.g - g1.g) * .5) * .75, jordM = max(max(veiM, bar * (1. - bergM) * (1. - snoM)), sandM * .5);
   vec4 gE = mix(g1, j1, jordM); float gL = mix(.3 + g1.r * 1.35, .34 + j1.r * 1.3, jordM);
   f = mix(f, f * vec3(.86, .7, .52), bar * (1. - veiM) * (1. - bergM) * (1. - snoM) * (1. - sandM) * mE);
@@ -469,6 +481,8 @@ const JORDF = (k: 'sand' | 'vei' | 'sno', lys: number) =>
     `vec3(${c(STIL.grunn[k])
         .map((x) => (x * lys).toFixed(3))
         .join(',')})`;
+/** Sanda er grå langs kysten, og gyllen på øya der alle begynner. */
+const SANDFARGE = `mix(${JORDF('sand', 1.1)}, ${JORDF('sand', 1.45)} * vec3(1.16, 1., .72), smoothstep(230., 170., distance(vVerden.xz, vec2(${OYA.x}., ${OYA.z}.))))`;
 /**
  * Fjell sett langveisfra: rygger og kløfter som løper nedover sida. Flata mot sola er varm, den andre blå,
  * og snøen blir liggende nedover i kløftene. Da ser fjellet hogd ut, uten en eneste trekant til.
@@ -535,7 +549,7 @@ ${fjellform(false)}
  }
  f = mix(f, mix(${JORDF('sno', 0.76)}, ${JORDF('sno', 1.05)}, smoothstep(.28, .64, mix(.55, mid.r, midt * mix(.35, 1., smoothstep(.72, .95, vOpp.y))))) * (1. + .16 * relieff), smoothstep(.42, .62, vSlag.y + (mix(grov.r, mid.r, midt) - .5) * .35 + (.5 - rygg) * .7 * step(.99, fjernM)));
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
- f = mix(f, ${JORDF('sand', 1.1)} * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
+ f = mix(f, ${SANDFARGE} * (.88 + .2 * mid.r) * (1. - .22 * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5)), sandM);
  f = mix(f, ${JORDF('vei', 1.25)} * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
  if (vBerg.a > .01) gloM = smoothstep(.16, .03, mid.b) * smoothstep(.52, .7, grov.r) * vBerg.a * midt;
  float rad = length(vVerden.xz);
@@ -700,7 +714,7 @@ ${fjellform(kvalitet.niva > 1)}
  // Sand: rillete, og våt og mørk helt nede ved vannet.
  float sandM = smoothstep(.36, .62, vSlag.z + (mid.r - .5) * .3);
  float rille = sin(vVerden.x * 2.1 + vVerden.z * 1.3 + mid.r * 9.) * .5 + .5;
- vec3 sandF = ${JORDF('sand', 1.1)} * (.88 + .16 * mid.r + .07 * rille * naert + (fin.g - .5) * .14 * naert);
+ vec3 sandF = ${SANDFARGE} * (.88 + .16 * mid.r + .07 * rille * naert + (fin.g - .5) * .14 * naert);
  vaatt = sandM * smoothstep(1.05, .35, vVerden.y + (mid.r - .5) * .5 + .1 * sin(tidU * .7 + mid.r * 6.));
  sandF *= 1. - vaatt * vec3(.2, .24, .24);
  f = mix(f, sandF, sandM); ujevn = mix(ujevn, rille * .02 * naert, sandM); bergM *= 1. - sandM;
@@ -778,54 +792,101 @@ ${fjellform(kvalitet.niva > 1)}
 };
 
 /* ---------- bitene ---------- */
-const lagDelt = () => {
-    const i: number[] = [],
-        n = N + 1,
+/** Punktene rundt en bit, i rekkefølge. Under hvert av dem henger det et punkt til, så glippene mellom bitene dekkes. */
+const lagKant = () => {
+    const n = N + 1,
         kant: number[] = [];
-    for (let z = 0; z < N; z++)
-        for (let x = 0; x < N; x++) {
-            const a = z * n + x;
-            // Samme diagonal som bakke() i kart.ts, ellers ville føttene sunket ned.
-            i.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
-        }
     for (let k = 0; k <= N; k++) kant.push(k);
     for (let k = 1; k <= N; k++) kant.push(k * n + N);
     for (let k = N - 1; k >= 0; k--) kant.push(N * n + k);
     for (let k = N - 1; k >= 0; k--) kant.push(k * n);
-    const start = n * n;
-    for (let k = 0; k < kant.length - 1; k++)
-        i.push(kant[k], kant[k + 1], start + k, kant[k + 1], start + k + 1, start + k);
-    // Annethvert punkt: en fjerdedel av trekantene, til biter som er nesten flate.
-    const g: number[] = [];
-    for (let z = 0; z < N; z += 2)
-        for (let x = 0; x < N; x += 2) {
-            const a = z * n + x,
-                b = a + 2 * n;
-            g.push(a, b, a + 2, a + 2, b, b + 2);
-        }
-    for (let k = 0; k < kant.length - 2; k += 2)
-        g.push(kant[k], kant[k + 2], start + k, kant[k + 2], start + k + 2, start + k);
-    return {
-        index: new T.Uint16BufferAttribute(i, 1),
-        grov: new T.Uint16BufferAttribute(g, 1),
-        kant,
-    };
+    return kant;
 };
-let delt = lagDelt();
+let kant = lagKant();
 
-type Bit = { mesh: T.Mesh; vann: T.Mesh | null; dyp: boolean; brukt: number };
+type Bit = {
+    mesh: T.Mesh;
+    vann: T.Mesh | null;
+    /** Vannet i en bit et stykke unna. Det tegnes sammen med resten av det fjerne vannet. */
+    fjernt: Vannbit | null;
+    dyp: boolean;
+    hav: boolean;
+    brukt: number;
+};
+type Vannbit = { p: Float32Array; dyp: Float32Array; ix: number[] };
+/**
+ * Alt vannet et stykke unna, i én tegning. Hver bit for seg er bare noen få trekanter, men ute på øya er det
+ * femti av dem, og på en svak maskin er det antallet som koster.
+ */
+class Fjernvann {
+    readonly mesh: T.Mesh;
+    private punkter = 0;
+    private trekanter = 0;
+    private sist = '';
+    constructor(stoff: T.Material) {
+        this.mesh = new T.Mesh(new T.BufferGeometry(), stoff);
+        this.mesh.frustumCulled = false;
+        this.mesh.renderOrder = 1;
+        this.mesh.matrixAutoUpdate = false;
+    }
+    vis(l: Vannbit[], merke: string) {
+        if (merke === this.sist) return;
+        this.sist = merke;
+        const np = l.reduce((a, q) => a + q.dyp.length, 0),
+            ni = l.reduce((a, q) => a + q.ix.length, 0);
+        let g = this.mesh.geometry;
+        if (np > this.punkter || ni > this.trekanter) {
+            // Litt romslig, så den ikke må lages på nytt hver gang det kommer en bit til.
+            this.punkter = Math.ceil(np * 1.4);
+            this.trekanter = Math.ceil(ni * 1.4);
+            g.dispose();
+            g = this.mesh.geometry = new T.BufferGeometry();
+            g.setAttribute(
+                'position',
+                new T.BufferAttribute(new Float32Array(this.punkter * 3), 3)
+            );
+            g.setAttribute('dyp', new T.BufferAttribute(new Float32Array(this.punkter), 1));
+            g.setIndex(new T.BufferAttribute(new Uint32Array(this.trekanter), 1));
+        }
+        const p = g.attributes.position as T.BufferAttribute,
+            d = g.attributes.dyp as T.BufferAttribute,
+            ix = g.index!;
+        let a = 0,
+            i = 0;
+        for (const q of l) {
+            p.array.set(q.p, a * 3);
+            d.array.set(q.dyp, a);
+            for (const k of q.ix) ix.array[i++] = k + a;
+            a += q.dyp.length;
+        }
+        g.setDrawRange(0, ni);
+        for (const [t, n] of [
+            [p, np * 3],
+            [d, np],
+            [ix, ni],
+        ] as const) {
+            t.clearUpdateRanges();
+            t.addUpdateRange(0, n);
+            t.needsUpdate = true;
+        }
+        this.mesh.visible = ni > 0;
+    }
+}
 export class Terreng {
     private biter = new Map<string, Bit>();
     private ko: { x: number; z: number; s: number; d: number }[] = [];
     private synlige = new Set<Bit>();
     private bakkeStoff: T.MeshLambertMaterial;
     private vannStoff = vannstoff(false);
+    private fjernvann = new Fjernvann(this.vannStoff);
     private elv: T.Mesh;
     private vei: T.Mesh;
     private fosser: Fosser;
     private nr = 0;
-    private sistX = 1e9;
-    private sistZ = 0;
+    /** Der vi sist valgte hvilke biter som vises. */
+    private sist = { x: 1e9, z: 1e9, faktor: 0 };
+    /** Biten vi holder på med. */
+    private halv: { k: string; jobb: Generator<undefined, Bit> } | null = null;
     private gruppe = new T.Group();
 
     /** Hvor fine bitene er, og hvor store de er før skogen males rett på bakken. */
@@ -839,14 +900,14 @@ export class Terreng {
             N = hoy ? 32 : 24;
             MINST = N * FINRUTE;
             STORST = MINST * 128;
-            delt = lagDelt();
+            kant = lagKant();
         }
         this.finhet = hoy ? 0.55 : 0.35;
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
         this.elv = this.lagElv();
         this.vei = fjerneVeier();
-        this.gruppe.add(this.elv, this.vei);
+        this.gruppe.add(this.elv, this.vei, this.fjernvann.mesh);
         this.fosser = new Fosser(this.gruppe, this.vannStoff, hoy);
         til.add(this.gruppe);
     }
@@ -892,11 +953,12 @@ export class Terreng {
         m.renderOrder = 1;
         return m;
     }
-    private lag(x: number, z: number, s: number): Bit {
+    /** Bygger en bit, noen rader om gangen, så bildet ikke må vente på hele. */
+    private *lag(x: number, z: number, s: number): Generator<undefined, Bit> {
         const n = N + 1,
             nn = n + 2,
             d = s / N,
-            antall = n * n + delt.kant.length,
+            antall = n * n + kant.length,
             p = new Float32Array(antall * 3),
             f = new Uint8Array(antall * 4),
             bf = new Uint8Array(antall * 4),
@@ -914,7 +976,8 @@ export class Terreng {
             skog = s >= this.skogFra;
         let lav = 1e9,
             topp = -1e9;
-        for (let j = 0; j < nn; j++)
+        for (let j = 0; j < nn; j++) {
+            if (j % 9 === 8) yield;
             for (let i = 0; i < nn; i++) {
                 const h = hoyde(x + (i - 1) * d, z + (j - 1) * d);
                 hs[j * nn + i] = h;
@@ -922,17 +985,7 @@ export class Terreng {
                 lav = Math.min(lav, h);
                 topp = Math.max(topp, h);
             }
-        // Hvor mye bakken ville flyttet seg med annethvert punkt. Merkes det ikke, holder det.
-        let feil = s > MINST ? 0 : 1e9;
-        for (let j = 1; j <= n && feil < 1e9; j++)
-            for (let i = 1 + (j & 1); i <= n; i += j & 1 ? 2 : 1) {
-                if (!(i & 1) || !(j & 1)) {
-                    const q = j * nn + i,
-                        a = i & 1 ? q - nn : j & 1 ? q - 1 : q - nn + 1,
-                        b = i & 1 ? q + nn : j & 1 ? q + 1 : q + nn - 1;
-                    feil = Math.max(feil, Math.abs(hs[q] - (hs[a] + hs[b]) / 2));
-                }
-            }
+        }
         // Den bratteste av de seks trekantene som møtes i et punkt. Samme diagonal som i lagDelt().
         const en = (q: number) => Math.hypot(hs[q + 1] - hs[q], hs[q + nn] - hs[q]),
             to = (q: number) => Math.hypot(hs[q + nn + 1] - hs[q + nn], hs[q + nn + 1] - hs[q + 1]),
@@ -940,7 +993,8 @@ export class Terreng {
                 Math.max(en(q), en(q - 1), to(q - 1), en(q - nn), to(q - nn), to(q - nn - 1)) / d;
         let vei = false;
         const skjort = 2 + s * 0.05;
-        for (let j = 0; j < n; j++)
+        for (let j = 0; j < n; j++) {
+            if (j % 5 === 0) yield;
             for (let i = 0; i < n; i++) {
                 const k = j * n + i,
                     q = (j + 1) * nn + i + 1,
@@ -982,7 +1036,8 @@ export class Terreng {
                 sl[k * 4 + 3] = d > 11 ? 0 : G.vei * 255;
                 if (d < 11 && (G.vei > 0.3 || G.sand > 0.3)) vei = true;
             }
-        delt.kant.forEach((k, i) => {
+        }
+        kant.forEach((k, i) => {
             const q = n * n + i;
             p[q * 3] = p[k * 3];
             p[q * 3 + 1] = p[k * 3 + 1] - skjort;
@@ -998,11 +1053,7 @@ export class Terreng {
         g.setAttribute('color', new T.BufferAttribute(f, 4, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
-        g.setIndex(
-            !vei && feil < s * (this.hoy ? (kvalitet.niva > 1 ? 0.002 : 0.0035) : 0.01)
-                ? delt.grov
-                : delt.index
-        );
+        g.setIndex(new T.BufferAttribute(this.trekanter(s, vei, p, no, [f, bf, sl]), 1));
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, this.bakkeStoff);
         mesh.position.set(x, 0, z);
@@ -1013,46 +1064,123 @@ export class Terreng {
         mesh.matrixAutoUpdate = false;
         mesh.updateMatrix();
         this.gruppe.add(mesh);
-        let vann: T.Mesh | null = null;
+        let vann: T.Mesh | null = null,
+            fjernt: Vannbit | null = null;
         if (lav < 0.8) {
             // Bare rutene som har vann, og grovere enn bakken.
-            const vp = new Float32Array(n * n * 3),
-                dyp = new Float32Array(n * n),
-                ix: number[] = [],
-                steg = s > MINST * 8 ? 4 : s > MINST || !this.hoy ? 2 : 1;
+            const ix: number[] = [],
+                // Over dypet er alt likt, og så langt ute er det ingen bølger. Da holder to trekanter.
+                steg =
+                    s > MINST && topp < -9 ? N : s > MINST * 8 ? 4 : s > MINST || !this.hoy ? 2 : 1,
+                nr = new Int32Array(n * n).fill(-1),
+                l: number[] = [],
+                ta = (k: number) => {
+                    if (nr[k] < 0) nr[k] = l.push(k) - 1;
+                    return nr[k];
+                };
             for (let j = 0; j < N; j += steg)
                 for (let i = 0; i < N; i += steg) {
-                    let l = 1e9;
+                    let lavt = 1e9;
                     for (let b = 0; b <= steg; b++)
                         for (let a = 0; a <= steg; a++)
-                            l = Math.min(l, p[((j + b) * n + i + a) * 3 + 1]);
-                    if (l > 0.35) continue;
+                            lavt = Math.min(lavt, p[((j + b) * n + i + a) * 3 + 1]);
+                    if (lavt > 0.35) continue;
                     const a = j * n + i,
-                        b = a + steg,
-                        c = a + steg * n,
-                        e = c + steg;
-                    ix.push(a, c, b, b, c, e);
+                        b = ta(a + steg),
+                        c = ta(a + steg * n);
+                    ix.push(ta(a), c, b, b, c, ta(a + steg * n + steg));
                 }
-            for (let k = 0; k < n * n; k++) {
-                vp[k * 3] = p[k * 3];
-                vp[k * 3 + 2] = p[k * 3 + 2];
-                dyp[k] = -p[k * 3 + 1];
+            const egne = s <= MINST,
+                vp = new Float32Array(l.length * 3),
+                dyp = new Float32Array(l.length);
+            l.forEach((k, i) => {
+                vp[i * 3] = p[k * 3] + (egne ? 0 : x);
+                vp[i * 3 + 2] = p[k * 3 + 2] + (egne ? 0 : z);
+                dyp[i] = -p[k * 3 + 1];
+            });
+            if (ix.length && !egne) fjernt = { p: vp, dyp, ix };
+            else if (ix.length) {
+                const vg = new T.BufferGeometry();
+                vg.setAttribute('position', new T.BufferAttribute(vp, 3));
+                vg.setAttribute('dyp', new T.BufferAttribute(dyp, 1));
+                vg.setIndex(ix);
+                vg.computeBoundingSphere();
+                vann = new T.Mesh(vg, this.vannStoff);
+                vann.position.set(x, 0, z);
+                vann.visible = false;
+                vann.matrixAutoUpdate = false;
+                vann.updateMatrix();
+                vann.renderOrder = 1;
+                this.gruppe.add(vann);
             }
-            const vg = new T.BufferGeometry();
-            vg.setAttribute('position', new T.BufferAttribute(vp, 3));
-            vg.setAttribute('dyp', new T.BufferAttribute(dyp, 1));
-            vg.setIndex(ix);
-            vg.computeBoundingSphere();
-            vann = new T.Mesh(vg, this.vannStoff);
-            vann.position.set(x, 0, z);
-            vann.visible = false;
-            vann.matrixAutoUpdate = false;
-            vann.updateMatrix();
-            vann.renderOrder = 1;
-            this.gruppe.add(vann);
         }
         // Helt ute på dypet synes ikke bunnen.
-        return { mesh, vann, dyp: topp < -9, brukt: this.nr };
+        return { mesh, vann, fjernt, dyp: topp < -9, hav: topp < -9 && d < 11, brukt: this.nr };
+    }
+    /**
+     * Velger trekantene i en bit. Ruter slås sammen når ingen ville sett forskjellen fra så nær som biten vises:
+     * verken på formen, lyset eller fargen.
+     */
+    private trekanter(
+        s: number,
+        vei: boolean,
+        p: Float32Array,
+        no: Int8Array,
+        farger: Uint8Array[]
+    ) {
+        const n = N + 1,
+            naer = s <= MINST,
+            // Annethvert punkt i bitene langt borte: der har bare formen noe å si.
+            to = s * (this.hoy ? (kvalitet.niva > 1 ? 0.002 : 0.0035) : 0.01),
+            flere = naer ? 0.015 : s * (this.hoy ? 0.0012 : 0.004),
+            lys = naer ? (this.hoy ? 5 : 10) : this.hoy ? 9 : 20,
+            farge = naer ? (this.hoy ? 6 : 15) : this.hoy ? 12 : 30,
+            // Avviket i ett tall når punktet (u, v) regnes ut fra hjørnene, 0-1 langs hver side.
+            avvik = (
+                l: ArrayLike<number>,
+                w: number,
+                q: number,
+                a: number,
+                k: number,
+                x: number,
+                z: number
+            ) => {
+                const u = x / k,
+                    v = z / k,
+                    b = (a + k) * w + q,
+                    c = (a + k * n) * w + q,
+                    e =
+                        u + v <= 1
+                            ? l[a * w + q] * (1 - u - v) + l[b] * u + l[c] * v
+                            : l[(a + k * n + k) * w + q] * (u + v - 1) +
+                              l[b] * (1 - v) +
+                              l[c] * (1 - u);
+                return Math.abs(l[(a + z * n + x) * w + q] - e);
+            },
+            { ix, brukt } = bakkenett(N, (i, j, k) => {
+                const a = j * n + i,
+                    bareForm = k === 2 && !naer && !vei;
+                for (let z = 0; z <= k; z++)
+                    for (let x = 0; x <= k; x++) {
+                        if ((x === 0 || x === k) && (z === 0 || z === k)) continue;
+                        if (avvik(p, 3, 1, a, k, x, z) > (k === 2 && !naer ? to : flere))
+                            return false;
+                        if (bareForm) continue;
+                        for (let q = 0; q < 3; q++)
+                            if (avvik(no, 3, q, a, k, x, z) > lys) return false;
+                        for (const l of farger)
+                            for (let q = 0; q < 4; q++)
+                                if (avvik(l, 4, q, a, k, x, z) > farge) return false;
+                    }
+                return true;
+            });
+        let for_ = 0;
+        for (let k = 1; k < kant.length; k++) {
+            if (!brukt[kant[k]]) continue;
+            ix.push(kant[for_], kant[k], n * n + for_, kant[k], n * n + k, n * n + for_);
+            for_ = k;
+        }
+        return new Uint16Array(ix);
     }
     private besok(
         x: number,
@@ -1067,7 +1195,8 @@ export class Terreng {
             dz = Math.max(z - cz, 0, cz - z - s),
             avst = Math.hypot(dx, dz),
             egen = this.biter.get(k);
-        if (s > MINST && avst < s * faktor) {
+        // Åpent hav er like flatt i én stor bit som i hundre små. Nær deg må de være små, for der er det bølger.
+        if (s > MINST && avst < s * faktor && !(egen?.hav && avst > 130)) {
             const h = s / 2,
                 barn = [
                     [x, z],
@@ -1083,7 +1212,12 @@ export class Terreng {
                 }
             if (klare) {
                 for (const [a, b] of barn) this.besok(a, b, h, cx, cz, faktor);
-                if (egen) egen.brukt = this.nr;
+                if (egen) {
+                    egen.brukt = this.nr;
+                    // En stor bit kan ha en holme mellom punktene sine. Den er hav når alle de fire under er det.
+                    egen.hav ||=
+                        egen.dyp && barn.every(([a, b]) => this.biter.get(`${a},${b},${h}`)!.hav);
+                }
                 return true;
             }
         }
@@ -1100,10 +1234,13 @@ export class Terreng {
     /** Velger hvilke biter som vises, og bygger nye så lenge tida rekker. Svarer med hvor mange som manglet. */
     oppdater(cx: number, cz: number, ms: number, faktor: number) {
         this.fosser.oppdater(cx, cz);
-        // Står kameraet nesten stille og alt er bygd, er svaret det samme som sist.
-        if (!this.ko.length && Math.hypot(cx - this.sistX, cz - this.sistZ) < 0.3) return 0;
-        this.sistX = cx;
-        this.sistZ = cz;
+        // Bitene er de samme til du har gått en meter. Å lete gjennom dem lager mange hundre små tekster.
+        const { sist } = this;
+        if (!this.ko.length && faktor === sist.faktor && Math.hypot(cx - sist.x, cz - sist.z) < 1)
+            return 0;
+        sist.x = cx;
+        sist.z = cz;
+        sist.faktor = faktor;
         this.nr++;
         this.ko.length = 0;
         for (const b of this.synlige) {
@@ -1114,23 +1251,38 @@ export class Terreng {
         for (let j = -ROT / 2; j < ROT / 2; j++)
             for (let i = -ROT / 2; i < ROT / 2; i++)
                 this.besok(i * STORST, j * STORST, STORST, cx, cz, faktor * this.finhet);
+        const fjerne: Vannbit[] = [];
+        let merke = '';
         for (const b of this.synlige) {
             b.mesh.visible = !b.dyp;
             if (b.vann) b.vann.visible = true;
+            if (b.fjernt) {
+                fjerne.push(b.fjernt);
+                merke += `${b.mesh.id},`;
+            }
         }
+        this.fjernvann.vis(fjerne, merke);
         const t = performance.now();
         this.ko.sort((a, b) => a.d - b.d);
-        let bygd = 0;
+        let ute = false;
         for (const { x, z, s } of this.ko) {
-            if (bygd && performance.now() - t > ms) break;
             const k = `${x},${z},${s}`;
             if (this.biter.has(k)) continue;
-            this.biter.set(k, this.lag(x, z, s));
-            bygd++;
+            if (this.halv?.k !== k) this.halv = { k, jobb: this.lag(x, z, s) };
+            // Minst én bit av den hver gang, ellers ble den aldri ferdig.
+            do {
+                const q = this.halv.jobb.next();
+                if (q.done) {
+                    this.biter.set(k, q.value);
+                    this.halv = null;
+                }
+                ute = performance.now() - t > ms;
+            } while (this.halv && !ute);
+            if (ute) break;
         }
         if (this.biter.size > 520)
             for (const [k, b] of this.biter)
-                if (this.nr - b.brukt > 240) {
+                if (this.nr - b.brukt > 90) {
                     this.gruppe.remove(b.mesh);
                     b.mesh.geometry.dispose();
                     if (b.vann) {
@@ -1147,6 +1299,7 @@ export class Terreng {
             b.mesh.geometry.dispose();
             b.vann?.geometry.dispose();
         }
+        this.fjernvann.mesh.geometry.dispose();
         this.elv.geometry.dispose();
         this.vei.geometry.dispose();
         (this.vei.material as T.Material).dispose();

@@ -84,6 +84,12 @@ const RADER: Record<Spor, Rad[]> = {
         ['fillerye', 'Fillerya', 1, 'funn:hengebru', 'Hver stripe er en kjole noen har danset i.', 'Ved ei bru som henger'],
         ['nattkappe', 'Nattkappa', 3, 'funn:obelisk', 'Noen klipte et stykke av natta. Stjernene fulgte med.', 'Ved ei svart nål i tåka'],
         ['lauvkappe', 'Lauvkappa', 2, 'hule:rot', 'Rød og gul hele året. Skogen vil ha den tilbake.', 'Der alle røttene møtes'],
+        ['smedkappe', 'Mesterkappa til smeden', 3, 'mester:smed', 'Embla sydde den selv. Brennmerkene er med vilje.', 'Klar alle prøvene hos Embla'],
+        ['snekkerkappe', 'Mesterkappa til snekkeren', 3, 'mester:snekker', 'Det sitter fortsatt litt spon i kanten.', 'Klar alle prøvene hos Tyra'],
+        ['kokkekappe', 'Mesterkappa til kokken', 3, 'mester:kokk', 'Den lukter suppe når det regner.', 'Klar alle prøvene hos Oda'],
+        ['krukkekappe', 'Mesterkappa til krukkemakeren', 3, 'mester:krukkemaker', 'Leif sier at flekkene er et mønster.', 'Klar alle prøvene hos Leif'],
+        ['handelskappe', 'Mesterkappa til handelsfolket', 3, 'mester:marked', 'Den har tretti lommer. Solveig har telt dem.', 'Klar alle prøvene hos Solveig'],
+        ['vaktkappe', 'Mesterkappa til vaktene', 3, 'mester:vaktsjef', 'Vaktene hilser når du går forbi.', 'Klar alle prøvene hos Sigrun'],
     ],
     vinge: [
         ['skyvinge', 'Skyvingen', 1, 'funn:svevestein', 'Nedenfra ser du ut som en sky som flyr feil vei.', 'Der steiner svever'],
@@ -178,7 +184,8 @@ export const gi = (s: Eier, id: string): Skatteting | null => {
 export const antallSkatter = (s: Eier) => SKATTER.filter((q) => har(s, q.id)).length;
 
 /* ---------- det eleven har på seg ---------- */
-export type Paa = Record<PaaSpor, number>;
+/** `bar` er 1 når eleven har valgt å gjemme hjelmen. Den ligger sist, så eldre utgaver ser hjelmen som før. */
+export type Paa = Record<PaaSpor, number> & { bar?: number };
 export const lesPaa = (n: number | undefined): Paa => {
     let r = Number.isSafeInteger(n) && n! > 0 ? n! : 0;
     const ut = {} as Paa;
@@ -186,6 +193,7 @@ export const lesPaa = (n: number | undefined): Paa => {
         ut[k] = r % PLASS[k];
         r = Math.floor(r / PLASS[k]);
     }
+    if (r % 2) ut.bar = 1;
     return ut;
 };
 export const pakkPaa = (p: Paa) => {
@@ -195,7 +203,7 @@ export const pakkPaa = (p: Paa) => {
         n += p[k] * g;
         g *= PLASS[k];
     }
-    return n;
+    return p.bar ? n + g : n;
 };
 const kanBrukes = (q: Skatteting): q is Skatteting & { spor: PaaSpor } =>
     (PAA as readonly string[]).includes(q.spor);

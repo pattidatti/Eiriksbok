@@ -22,7 +22,7 @@ const UKJENT: Record<Spor, string> = {
 };
 const kanTas = (spor: Spor): spor is PaaSpor => (PAA as readonly string[]).includes(spor);
 
-const Omtale = ({ q }: { q: Bokside }) => (
+const Omtale = ({ q, vinge }: { q: Bokside; vinge: boolean }) => (
     <>
         <h3>{q.har ? q.navn : UKJENT[q.spor]}</h3>
         <em className={`grad${q.sjelden}`}>{SJELDEN[q.sjelden]}</em>
@@ -33,9 +33,11 @@ const Omtale = ({ q }: { q: Bokside }) => (
                     ? 'Bygg den hjemme på din egen jord, under «Ute».'
                     : !kanTas(q.spor)
                       ? 'Den ligger blant ropene dine.'
-                      : q.paa
-                        ? 'Du har den på. Trykk igjen for å ta den av.'
-                        : 'Trykk for å ta den på.'}
+                      : q.spor === 'vinge' && !vinge
+                        ? 'Du ser den når du har en glidevinge.'
+                        : q.paa
+                          ? 'Du har den på. Trykk igjen for å ta den av.'
+                          : 'Trykk for å ta den på.'}
             </small>
         )}
     </>
@@ -76,7 +78,7 @@ export const Samling = ({ s }: { s: Spill }) => {
                 <Meg s={s} vis={q?.har && q.paa && kanTas(q.spor) ? q.spor : undefined} />
                 <div className="omtale">
                     {q ? (
-                        <Omtale q={q} />
+                        <Omtale q={q} vinge={!!s.sp.gjort.vinge} />
                     ) : (
                         <>
                             <h3>

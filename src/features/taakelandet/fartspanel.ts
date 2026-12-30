@@ -29,6 +29,7 @@ export class Fartspanel {
             `${Math.round(1000 / snitt)} bilder i sekundet, de tregeste ${l[Math.floor(n * 0.97)].toFixed(0)} ms`,
             `skjermkortet ${s.kort.ms ? s.kort.ms.toFixed(1) + ' ms' : 'vet ikke'}, prosessoren ${(this.js / n).toFixed(1)} ms`,
             `${s.bildevalg}, tegnet i ${Math.round(innerWidth * s.skala)} x ${Math.round(innerHeight * s.skala)}, vist i ${width} x ${height}`,
+            `skjermen viser ${s.skjermfart.hz} bilder i sekundet, vi sikter på ${s.finvalg.fart || s.skjermfart.hz}`,
             maskin().kort,
         ].join('\n');
         this.tider = [];

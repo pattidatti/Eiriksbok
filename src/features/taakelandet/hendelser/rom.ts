@@ -10,6 +10,7 @@
 
 import * as T from 'three';
 import { lyd } from '../lyd';
+import { NAVNLANGT, YRKE, enSom, stedstall } from '../regler/byfolk';
 import { bakke, vannflate } from '../regler/kart';
 import type { Kryp } from '../regler/kryp';
 import { levende, slippManus, ved, type Manus } from '../regler/manus';
@@ -18,6 +19,7 @@ import type { Ferdighet, Tingen } from '../regler/ting';
 import type { Dyr } from '../scene/dyr';
 import type { Dyreslag } from '../scene/dyremodeller';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur } from '../scene/figur';
+import { navngi } from '../scene/navnelapper';
 import type { Rekvisitt } from '../scene/rekvisitter';
 import type { Rolle } from '../scene/roller';
 import { Ildsted } from '../scene/ild';
@@ -113,6 +115,7 @@ export class Rom {
                 hvem === 'noen'
                     ? nyFigur({ ...tilfeldigUtseende(R), sekk: R() < 0.6 ? '#b58652' : undefined })
                     : nyRolle(hvem);
+        navngi(f, enSom(f.hode, stedstall(x, z), YRKE[hvem], NAVNLANGT.vei));
         f.x = x;
         f.z = z;
         f.y = this.s.gulv(x, z);

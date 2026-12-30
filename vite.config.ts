@@ -12,7 +12,7 @@ const CHUNK_BY_PACKAGE: Record<string, string> = {
   'react-router-dom': 'vendor',
   'framer-motion': 'vendor',
   scheduler: 'vendor',
-  // Små, app-brede biblioteker. Uten eksplisitt plassering hoister Rollup dem
+  // Små, app-brede biblioteker. Uten eksplisitt plassering hoister byggeverktøyet dem
   // inn i en vilkårlig delt chunk - zustand havnet i 'three' og dro hele
   // Three.js inn i kritisk sti.
   // Kun pakker som allerede er eager (brukes fra Layout/App). canvas-confetti
@@ -48,8 +48,51 @@ function packageOf(id: string): string | null {
   return parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
 }
 
+/**
+ * Kode byggeverktøyet lager selv. Den tilhører ingen pakke, og havner ellers i en
+ * vilkårlig chunk. Da må forsiden laste hele den chunken (Three.js eller diagrammene)
+ * for å få tak i noen få linjer.
+ */
+const HJELPEKODE = [
+  'vite/preload-helper',
+  'vite/modulepreload-polyfill',
+  'commonjsHelpers',
+  '@oxc-project+runtime',
+  '@oxc-project/runtime',
+];
+
+/** Hvilken fast chunk en modul skal ligge i. null = la Rolldown bestemme. */
+function chunkFor(id: string): string | null {
+  if (HJELPEKODE.some((navn) => id.includes(navn))) return 'vendor';
+
+  const pkg = packageOf(id);
+  if (!pkg) return null;
+
+  // Firebase sine interne @firebase/*-pakker skal følge 'firebase'.
+  if (pkg.startsWith('@firebase/')) return 'firebase';
+
+  return CHUNK_BY_PACKAGE[pkg] ?? null;
+}
+
+// Rekkefølgen betyr noe: en chunk drar med seg det den bygger på, med mindre en
+// tidligere chunk alt har tatt det. 'vendor' må stå først. Ellers tar 'three' med seg
+// react og zustand, og hele Three.js lastes på HVER side.
+// Ikke bruk `includeDependenciesRecursively: false` i stedet: da bygger alt grønt, men
+// filene kjører i feil rekkefølge og hele siden blir blank.
+const FASTE_CHUNKS = [
+  'vendor',
+  'ui',
+  'query',
+  'firebase',
+  'd3',
+  'dnd',
+  'charts',
+  'rapier',
+  'three',
+];
+
 // https://vitejs.dev/config/
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   base: '/',
   plugins: [
     react(),
@@ -70,42 +113,24 @@ export default defineConfig(({ command }) => ({
   optimizeDeps: {
     exclude: ['@dimforge/rapier3d-compat'],
   },
-  esbuild: {
-    // Strip støyende logging fra prod-bundle (kun build); warn/error beholdes
-    pure: command === 'build' ? ['console.log', 'console.count', 'console.debug'] : [],
-  },
   build: {
+    // Vite 8 krever ellers Chrome 111 eller nyere. Mange elever har eldre Chromebooker.
+    target: ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14'],
     chunkSizeWarningLimit: 1500,
     // Vite gzip-beregner hver chunk bare for å skrive ut størrelser i loggen.
     reportCompressedSize: false,
-    rollupOptions: {
+    rolldownOptions: {
+      // Strip støyende logging fra prod-bundle; warn/error beholdes
+      treeshake: { manualPureFunctions: ['console.log', 'console.count', 'console.debug'] },
       output: {
-        // Funksjonsform, ikke objektform. Med objektform havnet Vites
-        // __vitePreload-hjelper inni 'three'-chunken, som dermed ble statisk
-        // importert av entry og modulepreload-et på HVER sidevisning (~300 KB
-        // gzip Three.js også på rene tekstartikler). Her tvinges hjelperen
-        // eksplisitt inn i 'vendor'.
-        manualChunks(id) {
-          // Syntetiske, delte hjelpemoduler. Disse tilhører ingen pakke, så
-          // Rollup plasserer dem vilkårlig - begge havnet i 'three' og gjorde
-          // hele Three.js til en statisk avhengighet av entry.
-          if (
-            id.includes('vite/preload-helper') ||
-            id.includes('vite/modulepreload-polyfill') ||
-            id.includes('commonjsHelpers')
-          ) {
-            return 'vendor';
-          }
-
-          const pkg = packageOf(id);
-          if (!pkg) return;
-
-          // Firebase sine interne @firebase/*-pakker skal følge 'firebase'.
-          if (pkg.startsWith('@firebase/')) return 'firebase';
-
-          return CHUNK_BY_PACKAGE[pkg];
+        codeSplitting: {
+          groups: FASTE_CHUNKS.map((navn, i) => ({
+            name: navn,
+            priority: FASTE_CHUNKS.length - i,
+            test: (id: string) => chunkFor(id) === navn,
+          })),
         },
       },
     },
   },
-}));
+});

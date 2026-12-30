@@ -3,6 +3,7 @@
 
 import { UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate, veiVed, type Land } from './kart';
 import { funnRundt, opptatt } from './funn';
+import { vedOya } from './oya';
 import { lagTilfeldig, rutetall } from './tall';
 
 export type Bitslag =
@@ -74,6 +75,8 @@ export const bitI = (i: number, j: number): Bit | null => {
     return b;
 };
 const lagBit = (i: number, j: number, id: string): Bit | null => {
+    // På øya der alle begynner, står alt akkurat der det er satt.
+    if (vedOya((i + 0.5) * BITRUTE, (j + 0.5) * BITRUTE)) return null;
     const r = lagTilfeldig(Math.floor(rutetall(i, j, 211) * 1e9)),
         // Tettest rundt der alle begynner.
         naer = Math.hypot((i + 0.5) * BITRUTE + 60, (j + 0.5) * BITRUTE - 170) < 420;

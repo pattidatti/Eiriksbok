@@ -26,6 +26,7 @@ import {
 import { ENGTYVER, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
+import { vedOya } from '../regler/oya';
 import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
@@ -41,7 +42,9 @@ import {
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
-import { MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { nyeProver } from '../regler/prover';
+import { rangen } from '../regler/rang';
 import { rensPaa } from '../regler/skatter';
 import { lovligUtseende } from '../regler/utseende';
 import {
@@ -208,7 +211,10 @@ export class Tjener {
         const d = lager.verden();
         const v = d ? (JSON.parse(d) as { w: Verden; tid: number }) : null;
         this.w = v?.w ?? startVerden(Math.floor(klokke() / 1000) % 1e6, BYFOLK);
-        for (const { id, d: t } of lager.teiger()) this.teiger.set(id, JSON.parse(t));
+        for (const { id, d: t } of lager.teiger()) {
+            const teig = JSON.parse(t) as Eiet | null;
+            if (teig) this.teiger.set(id, teig);
+        }
         // Var ingen inne, stod verden stille etter det første døgnet. Slik får ferien være ferie.
         if (v) this.gaaFram(klem((klokke() - v.tid) / 86_400_000, 0, 1));
     }
@@ -489,6 +495,8 @@ export class Tjener {
                 return;
             case 'lagre':
                 return this.taImot(j, p[1]);
+            case 'forfra':
+                return this.forfra(j);
             case 'flytt':
                 return this.lagKode(j, p[1]);
             case 'flyttet':
@@ -624,6 +632,8 @@ export class Tjener {
                     typeof navn === 'string' &&
                     navn !== s.navn &&
                     erFolkenavn(navn) &&
+                    !s.gjort['mott:tora'] &&
+                    !s.gjort.iland &&
                     !s.gjort.vinge &&
                     ![...this.inne.values()].some((o) => o.l.s.navn === navn)
                 ) {
@@ -774,11 +784,22 @@ export class Tjener {
             naa = this.klokke(),
             sek = klem((naa - j.l.sist) / 1000, 1, 4 * 3600);
         if (!ny || ny.v !== 1 || !gyldig(ny)) return;
-        const tak = for_.penger + 120 + sek * 8;
+        // En prøve gir mye på en gang, men bare én gang.
+        const nye = nyeProver(for_, ny),
+            faar = (f: string) =>
+                nye.reduce(
+                    (a, p) => a + p.lonn.xp.reduce((m, [q, n]) => m + (q === f ? n : 0), 0),
+                    0
+                ),
+            tak = for_.penger + 120 + sek * 8 + nye.reduce((a, p) => a + p.lonn.mynter, 0);
         ny.penger = klem(Math.round(ny.penger), 0, tak);
         for (const k in for_.xp) {
             const f = k as keyof Spiller['xp'];
-            ny.xp[f] = klem(Math.round(ny.xp[f] ?? 0), for_.xp[f], for_.xp[f] + 700 + sek * 20);
+            ny.xp[f] = klem(
+                Math.round(ny.xp[f] ?? 0),
+                for_.xp[f],
+                for_.xp[f] + 700 + sek * 20 + faar(f)
+            );
         }
         ny.navn = for_.navn;
         // Eleven kan ha kledd seg om i speilet. Alt annet enn lovlige valg blir som før.
@@ -792,12 +813,34 @@ export class Tjener {
         if (
             ny.utseende !== for_.utseende ||
             ny.paa !== for_.paa ||
+            rangen(ny) !== rangen(for_) ||
             JSON.stringify(ny.utstyr) !== JSON.stringify(for_.utstyr)
         )
             for (const o of this.inne.values()) o.ser.delete(j.id);
         j.l.s = ny;
         j.l.sist = naa;
         this.skitten('spiller', j.id, j.l);
+    }
+    /** Eleven begynner helt på nytt: samme navn, men en ny figur på stranda. Tomta blir ledig for andre. */
+    private forfra(j: Inne) {
+        const t = this.teiger.get(j.id);
+        if (t) {
+            this.teiger.delete(j.id);
+            // En tom rad er en slettet teig. Slik trenger ikke lageret å kunne slette.
+            this.skitten('teig', j.id, null);
+            for (const o of this.inne.values())
+                if (o.serTeig.delete(j.id)) o.ko.push(['teigborte', j.id]);
+        }
+        j.l = {
+            s: nySpiller(j.l.s.navn, j.l.s.utseende),
+            sist: this.klokke(),
+            venner: [],
+            rant: '',
+        };
+        this.skitten('spiller', j.id, j.l);
+        for (const o of this.inne.values()) o.ser.delete(j.id);
+        j.ko.push(['forfra']);
+        this.tom(j);
     }
     /** Falt du i Tåkelandet, ligger sekken der for den som finner den. Men bare én gang om dagen. */
     private falt(j: Inne, innhold: Sekk) {
@@ -1349,7 +1392,9 @@ export class Tjener {
                 // Inne i byen er det ingen monstre, så der er det ingen vits i å bytte.
                 styrt = j.rom
                     ? naer
-                    : d < STYRT[j.styrt ? 1 : 0] && Math.hypot(j.x, j.z) > BYRADIUS + 12;
+                    : d < STYRT[j.styrt ? 1 : 0] &&
+                      Math.hypot(j.x, j.z) > BYRADIUS + 12 &&
+                      !vedOya(j.x, j.z);
             if (naer !== j.naer) {
                 j.naer = naer;
                 j.ko.push(['naer', naer ? 1 : 0]);
@@ -1392,14 +1437,15 @@ export class Tjener {
                 if (ser && j.ser.get(o.id) !== maske) {
                     j.ser.set(o.id, maske);
                     // I Tåkelandet har alle maske, og bare de du går sammen med, ser hvem du er.
-                    const paa = maske ? 0 : (o.l.s.paa ?? 0);
+                    const paa = maske ? 0 : (o.l.s.paa ?? 0),
+                        rang = maske ? 0 : rangen(o.l.s);
                     j.ko.push([
                         'hvem',
                         o.id,
                         maske ? '' : o.l.s.navn,
                         o.l.s.utseende,
                         o.l.s.utstyr,
-                        ...(paa ? ([paa] as const) : ([] as const)),
+                        ...(rang ? ([paa, rang] as const) : paa ? ([paa] as const) : ([] as const)),
                     ]);
                 } else if (!ser && j.ser.delete(o.id)) j.ko.push(['borte', o.id]);
                 if (ser) {
@@ -1465,7 +1511,7 @@ const gyldigSekk = (s: Sekk) =>
 const gyldig = (s: Spiller) =>
     nummer(s.penger) &&
     Array.isArray(s.sekk) &&
-    s.sekk.length >= 12 &&
+    s.sekk.length >= LOMMER &&
     s.sekk.length <= MAKSSEKK &&
     gyldigSekk(s.sekk) &&
     Array.isArray(s.bank) &&

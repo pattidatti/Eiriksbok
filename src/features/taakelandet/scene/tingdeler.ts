@@ -321,6 +321,55 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
     kobbermalm: () => malm(['#77718a', '#9b95ad'], ['#e5803a', '#ffb274']),
     jern: () => malm(['#5b566d', '#777189'], ['#aebccf', '#eef4fb']),
     varmestein: () => malm(['#43242b', '#643a3c'], ['#ff7a2c', '#ffc64a'], true),
+    // En bunt siv med et bånd rundt.
+    siv: () => {
+        const b = ny();
+        for (let i = 0; i < 11; i++) {
+            const a = i * 2.4,
+                d = 0.03 + (i % 4) * 0.022,
+                ut = 1.9 + (i % 3) * 0.35;
+            slange(
+                b,
+                [
+                    [Math.sin(a) * d * ut, 0, Math.cos(a) * d * ut],
+                    [Math.sin(a) * d, 0.4, Math.cos(a) * d],
+                    [Math.sin(a) * d * ut * 1.2, 0.86 + (i % 5) * 0.03, Math.cos(a) * d * ut * 1.2],
+                ],
+                0.022,
+                0.01,
+                i % 3 ? '#8db85a' : '#b9cf78',
+                5,
+                5
+            );
+        }
+        ring(b, 0.105, 0.028, '#c79a63', 6.3, 10, 0, 0.4, 0, 1.5708, 0, 0);
+        return b;
+    },
+    // En hel fisk på et spidd, gyllen i kantene.
+    stekfisk: () => {
+        const b = ny();
+        ball(b, 0.2, '#d08a44', 0, 0.42, 0, 0, 0, 0.12, [1.75, 0.85, 0.5], 2);
+        ball(b, 0.13, '#e8b066', 0.02, 0.4, 0.05, 0, 0, 0.12, [1.7, 0.6, 0.5], 2);
+        for (const s of [-1, 1])
+            ball(b, 0.09, '#a9622c', -0.42, 0.37 + s * 0.08, 0, 0, 0, s * 0.8, [1.3, 0.5, 0.3], 1);
+        ball(b, 0.024, '#fff6e8', 0.25, 0.48, 0.085, 0, 0, 0, 1, 1);
+        for (const x of [-0.12, 0, 0.12])
+            ball(b, 0.05, '#7d4420', x, 0.45, 0.09, 0, 0, 0.7, [0.25, 1.5, 0.2], 1);
+        slange(
+            b,
+            [
+                [-0.62, 0.3, 0],
+                [0, 0.42, 0],
+                [0.62, 0.53, 0],
+            ],
+            0.022,
+            0.018,
+            '#8a5d38',
+            5,
+            4
+        );
+        return b;
+    },
     urt: () => {
         const b = ny();
         for (let i = 0; i < 7; i++) {

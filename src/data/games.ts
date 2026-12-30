@@ -10,7 +10,13 @@ export const MERCHANT: PracticeItem = {
     to: '/oving/hansaen',
     image: '/images/spill/kjopmannen.webp',
 };
-export const COMMANDER: PracticeItem = {
+export const ADVENTURE: PracticeItem = {
+    title: 'Eventyrmarka',
+    text: 'Slåss mot troll, bygg ditt eget sted og møt andre elever i samme verden',
+    to: '/oving/taakelandet',
+    image: '/images/spill/eventyrmarka.webp',
+};
+const COMMANDER: PracticeItem = {
     title: 'Feltherren',
     text: 'Lær knepene i ekte krigføring. Så leder du hæren i slag som Hastings og Cannae.',
     to: '/oving/feltherren',
@@ -18,13 +24,7 @@ export const COMMANDER: PracticeItem = {
 };
 
 export const BIG_GAMES: PracticeItem[] = [
-    {
-        title: 'Tåkelandet',
-        text: 'Slåss mot troll, bygg ditt eget sted og møt andre elever i samme verden',
-        to: '/oving/taakelandet',
-        image: '/images/spill/taakelandet.webp',
-        badge: 'Under arbeid',
-    },
+    COMMANDER,
     {
         title: 'Kureren',
         text: 'Lever hemmelige aviser under krigen uten å bli tatt',
@@ -192,7 +192,7 @@ const HUBS: PracticeItem[] = [
 
 export const ALL_GAMES: PracticeItem[] = [
     MERCHANT,
-    COMMANDER,
+    ADVENTURE,
     ...BIG_GAMES,
     ...WORLD_GAMES,
     ...MORE_GAMES,

@@ -4,12 +4,13 @@ import * as T from 'three';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { kobleBaklys, kobleKroker, kobleRikt, rikereBiter } from './grafikkbiter';
 import { lettereBiter, solskygge } from './lettelys';
-import { Sil, synes } from './syn';
+import type { Finvalg } from '../bildevalg';
+import { Sil, syn, synes, type Gruppe } from './syn';
 import { bladark, stoyark } from './tegninger';
 import { EMNE, eier, emneT } from './emner';
 import { GRAD, STIL, stilfarge, tall, v3 } from './stil';
 
-type Farge = string | ((x: number, y: number, z: number) => string);
+export type Farge = string | ((x: number, y: number, z: number) => string);
 type Skala = number | [number, number, number];
 
 const F = new T.Color(),
@@ -167,12 +168,13 @@ export class Bygg {
                           )
                         : farge;
                 if (this.lagFor) lag = this.lagFor(f);
-                tint =
-                    f[0] === '!' ? 1 : f === GLO ? -1 : f[0] === '*' ? -2 : f[0] === '~' ? TYNT : 0;
-                if (tint > 0 || tint === -2) f = f.slice(1);
+                const merke = MERKE[f[0]] ?? 0;
+                tint = f === GLO ? -1 : merke;
+                if (merke) f = f.slice(1);
                 const slag = tint < 0 ? 0 : emneAv(f, geo.type);
                 for (let k = 0; k < 3; k++) this.e[e0 + (i + k) * 3 + 2] = slag;
-                if (tint >= 0) f = stilfarge(f, tint > 0);
+                // Metallet beholder fargen sin. Kobber, jern, glo og stjerne skal kjennes på avstand.
+                if (tint >= 0 && tint !== BLANK && tint !== STJERNE) f = stilfarge(f, tint > 0);
                 F.set(f);
                 if (tint >= 0) F.multiplyScalar(ulik);
             }
@@ -230,6 +232,10 @@ export class Bygg {
         e.translate(0, 0, -l / 2);
         e.rotateY(Math.PI / 2);
         return this.legg(e, f, x, y, z, 0, ry);
+    }
+    /** Så mange punkter er lagt inn til nå. */
+    get punkter() {
+        return this.t.length;
     }
     /** Legger inn en ferdig modell, flyttet og dreid. */
     del(b: Bygg, x = 0, y = 0, z = 0, ry = 0, s = 1) {
@@ -293,6 +299,21 @@ export const ny = () => new Bygg();
 
 /** «~» foran fargen er tynt tøy som lyset slipper gjennom. Bare stoffet til samlingen bruker det. */
 export const TYNT = 0.01;
+/**
+ * «%» er blankt metall, «$» er stjernemetall som glitrer, og «&» gløder hele døgnet. Bare stoffet til
+ * samlingen og utstyret bruker dem.
+ */
+export const BLANK = 0.02,
+    STJERNE = 0.03,
+    GLOR = -3;
+const MERKE: Record<string, number> = {
+    '!': 1,
+    '*': -2,
+    '~': TYNT,
+    '%': BLANK,
+    $: STJERNE,
+    '&': GLOR,
+};
 /** Vinduer og lykter med denne fargen lyser når det blir natt. */
 export const GLO = '#ffd777';
 
@@ -302,6 +323,8 @@ export const felles = {
     natt: { value: 0 },
     /** Fra kameraet til eleven. Det som står imellom, viker eller får et hull i seg. */
     jegSyn: { value: new T.Vector3(0, -1, 0) },
+    /** Der kameraet i spillet er. Små bilder av ting tegnes av et annet kamera, og der er det ingen hull. */
+    kam: { value: new T.Vector3(0, -1e4, 0) },
     /** Hvor stort hullet i en vegg er når den står mellom deg og kameraet. Åpner seg når du går inn. */
     skjaer: { value: 1.2 },
     /** 1 når eleven er inne i et hus. Da skjules møblene i etasjen over. */
@@ -332,7 +355,15 @@ export const felles = {
 };
 
 /** På lav kvalitet regnes dis og skyskygger ut per hjørne, ikke per piksel. Må settes før noe tegnes. */
-export const kvalitet = { hoy: true, niva: 1 };
+export const kvalitet = {
+    hoy: true,
+    /** 0 enkel, 1 vanlig, 2 høy, 3 ultra. Ultra+ er 3 her, og 4 i de tre under. */
+    niva: 1,
+    /** Hvor langt unna skogen er fin, hvor skarpe skyggene er, og hvor tett lyset i lufta regnes ut. */
+    natur: 1,
+    skygge: 1,
+    luft: 1,
+};
 // Disen: blir tettere med avstand, og varmere mot sola. Lav tåke legger seg i dalene.
 // Erstatter tåka som følger med three. Skyskyggene ligger her fordi alle materialer har denne biten.
 const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2D stoyT; uniform vec3 skyerU; uniform vec3 lavtaakeU;
@@ -364,11 +395,16 @@ for (const k of [
     FOER[k] = T.ShaderChunk[k];
 /** Setter tilbake bitene til three. */
 export const slippKvalitet = () => void Object.assign(T.ShaderChunk, FOER);
-/** `niva`: 0 enkel, 1 vanlig, 2 høy, 3 ultra. `kvalitet.hoy` er alt fra 1 og opp. */
-export const settKvalitet = (niva: number) => {
+/** `valg`: 0 enkel, 1 vanlig, 2 høy, 3 ultra, 4 ultra+. `kvalitet.hoy` er alt fra 1 og opp. */
+export const settKvalitet = (valg: number, fint?: Pick<Finvalg, 'natur' | 'skygge' | 'luft'>) => {
     slippKvalitet();
+    const niva = Math.min(valg, 3),
+        eller = (v = -1, minst: number) => (v < 0 || valg < minst ? valg : v);
     kvalitet.niva = niva;
     kvalitet.hoy = niva > 0;
+    kvalitet.natur = eller(fint?.natur, 1);
+    kvalitet.skygge = eller(fint?.skygge, 2);
+    kvalitet.luft = eller(fint?.luft, 2);
     const C = T.ShaderChunk;
     // Et blad er så lite at disen er lik over hele. Der regnes den ut i hjørnene, også på de fineste bildene.
     C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vSyn;\n #ifdef LETTDIS\n varying vec4 vDis;\n ${DIS}\n #endif\n#endif`;
@@ -402,7 +438,7 @@ export const settKvalitet = (niva: number) => {
  #endif`
     );
     lettereBiter(niva);
-    if (niva > 1) rikereBiter(niva);
+    if (niva > 1) rikereBiter(kvalitet.skygge);
 };
 
 type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
@@ -410,7 +446,8 @@ type Skyggelegger = Parameters<T.Material['onBeforeCompile']>[0];
 export const hentStoy = () => {
     if (felles.stoy.value) return;
     const t = stoyark();
-    t.anisotropy = kvalitet.hoy ? 2 : 1;
+    // Støyen er myke flekker. Opp til Høy ser den lik ut uten skråfiltrering, og hvert oppslag koster halvparten.
+    t.anisotropy = kvalitet.niva > 2 ? 2 : 1;
     t.minFilter = kvalitet.hoy ? T.LinearMipmapLinearFilter : T.LinearMipmapNearestFilter;
     felles.stoy.value = t;
 };
@@ -595,7 +632,11 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
 
 /** Så nær linsa må noe være før det skjæres bort, i meter. */
 const VANLIG_NAERT = { value: 1.1 },
-    FOLK_NAERT = { value: 0.8 };
+    FOLK_NAERT = { value: 0.8 },
+    /** Så langt foran deg begynner hullet, i meter. Folk har armer, skjold og sekk som ikke skal skjæres av. */
+    VANLIG_VERN = { value: 0.5 },
+    FOLK_VERN = { value: 1 },
+    HELT = { value: 1e4 };
 type Slag = 'fast' | 'plante' | 'smaa' | 'gress' | 'vegg' | 'mobel' | 'lov';
 /**
  * Lambert der «!»-delene tar fargen til hver enkelt ting. Planter svaier og varierer i farge.
@@ -755,18 +796,35 @@ export function stoff(
  // Golvet du står på, blir liggende.
  if (vSyn.y - jegSyn.y < -.85 && jegSyn.y < 1.) ved = 9.;
  ${slag === 'mobel' ? 'if (vSyn.y - jegSyn.y > 1.7 + (1. - inneU) * 40.) discard;' : ''}
- ${slag === 'mobel' ? snitt('ved', '.7', 0.3) : snitt('ved', `skjaerU * ${SMALNER}`, 0.4)}`
+ ${slag === 'mobel' ? snitt('min(ved - .7, length(vSyn) - 1.1)', '0.', 0.3) : snitt('ved', `skjaerU * ${SMALNER}`, 0.4)}`
                     )
                     .replace('#include <color_fragment>', SNITTKANT);
         }
         // Helt inntil linsa: et rent snitt der også, så du aldri ser verden gjennom et såld.
         if (slag === 'fast') {
             s.uniforms.naertU = m.userData.naert ?? VANLIG_NAERT;
-            s.fragmentShader = ('uniform float naertU;\n' + s.fragmentShader)
+            s.uniforms.vernU = m.userData.vern ?? VANLIG_VERN;
+            s.uniforms.jegSyn = felles.jegSyn;
+            s.uniforms.kamU = felles.kam;
+            // Det samme gjelder tak, stolper, piper og folk som står mellom kameraet og deg: der blir det et rundt
+            // vindu inn til deg. Golvet og alt som er lavere enn knærne dine, blir liggende.
+            // Vinduet er like stort på skjermen uansett hvor nær linsa det er, så folk ikke blir delt i to.
+            s.fragmentShader = (
+                'uniform float naertU; uniform float vernU; uniform vec3 jegSyn; uniform vec3 kamU;\n' +
+                s.fragmentShader
+            )
                 .replace(
                     '#include <clipping_planes_fragment>',
                     `#include <clipping_planes_fragment>
- ${snitt('length(vSyn)', 'naertU', 0.25)}`
+ float langt = length(jegSyn), langs = dot(vSyn, jegSyn) / (langt * langt);
+ float ved = length(vSyn - jegSyn * langs) - (.08 + .8 * langs) + max(0., vernU - langt * (1. - langs)) * 5.;
+ if (langs < 0. || vSyn.y - jegSyn.y < -.6 || distance(kamU, cameraPosition) > .6) ved = 9.;
+ // Folk skjæres ikke i to. De blir prikkete og gjennomsiktige der de dekker deg.
+ if (vernU > .8) {
+  if (fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))) < smoothstep(.4, -.15, ved) * .88) discard;
+  ved = 9.;
+ }
+ ${snitt('min(length(vSyn) - naertU, ved)', '0.', 0.25)}`
                 )
                 .replace('#include <color_fragment>', SNITTKANT);
         }
@@ -791,7 +849,7 @@ export function stoff(
 }
 /** Til dem som står mellom deg og kameraet. Du ser tvers gjennom midten, men kanten står igjen som et omriss. */
 export const klarstoff = () => {
-    const m = stoff({ transparent: true }, 'fast', 0.6),
+    const m = helt(stoff({ transparent: true }, 'fast', 0.6)),
         vanlig = m.onBeforeCompile,
         nokkel = m.customProgramCacheKey;
     m.onBeforeCompile = (s, g) => {
@@ -865,6 +923,12 @@ export const folkestoff = (o: T.MeshLambertMaterialParameters = {}, struktur = 0
     // Eleven skal kjenne igjen fargene sine, så folk er reinere enn resten av verden.
     m.userData.folk = true;
     m.userData.naert = FOLK_NAERT;
+    m.userData.vern = FOLK_VERN;
+    return m;
+};
+/** Dyr du rir på, båten du står i, og monstre du slåss mot, får aldri et vindu i seg. */
+export const helt = <M extends T.Material>(m: M) => {
+    m.userData.vern = HELT;
     return m;
 };
 /** Stoffet til alt med bladkort. Med `myk` får bladene glatte kanter der skjermen kan det. */
@@ -930,7 +994,9 @@ export const egneFarger = (m: T.InstancedMesh) => {
     }
     return m.instanceColor!.array as Float32Array;
 };
-const HVITT = new T.Color(1, 1, 1);
+const HVITT = new T.Color(1, 1, 1),
+    /** Skyggene uten lag rekker 46 meter til hver side av deg. */
+    SKYGGEVIDDE = 75;
 /** Mange like ting i ett tegnekall. Plassene settes på nytt hver gang noe endrer seg. */
 export class Mange {
     readonly m: T.InstancedMesh;
@@ -939,6 +1005,9 @@ export class Mange {
     /** Radien rundt tingen, når den legges ut på nytt i hvert bilde og bare skal med hvis den synes. */
     private radius = 0;
     private luft = 0;
+    /** Skal den kaste skygge, og er noen av tingene så nær at skyggen kommer med i bildet? */
+    private skygge: boolean;
+    private naer = false;
     constructor(
         til: T.Object3D,
         geo: T.BufferGeometry,
@@ -947,6 +1016,7 @@ export class Mange {
         skygge = true
     ) {
         this.maks = maks;
+        this.skygge = skygge;
         this.m = hvitfarge(new T.InstancedMesh(geo, mat, maks));
         this.m.instanceMatrix.setUsage(T.DynamicDrawUsage);
         this.m.castShadow = skygge;
@@ -973,27 +1043,37 @@ export class Mange {
     /** Begynn et nytt bilde. */
     tom() {
         this.m.count = 0;
+        this.naer = false;
     }
+    /** Svarer med om tingen kom med. */
     legg(x: number, y: number, z: number, r = 0, s: Skala = 1, rx = 0, rz = 0, farge?: T.Color) {
-        if (this.m.count >= this.maks) return;
+        if (this.m.count >= this.maks) return false;
         if (Array.isArray(s)) S.set(...s);
         else S.setScalar(s);
         if (this.radius && !synes(x, y, z, this.radius * Math.max(S.x, S.y, S.z), this.luft))
-            return;
+            return false;
+        this.naer ||= (x - syn.x) ** 2 + (z - syn.z) ** 2 < SKYGGEVIDDE ** 2;
         this.m.setMatrixAt(
             this.m.count,
             M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, r, rz, 'YXZ')), S)
         );
         if (farge) farge.toArray(egneFarger(this.m), this.m.count * 3);
         this.m.count++;
+        return true;
     }
-    /** Én ferdig utregnet plass fra ei liste: ting nummer `i`. */
-    en(a: Float32Array, i: number) {
+    /** Én ferdig utregnet plass fra ei liste: ting nummer `i`. `skift` er når den byttet modell (skift.ts). */
+    en(a: Float32Array, i: number, skift = 0) {
         const ut = this.m.instanceMatrix.array as Float32Array,
             o = this.m.count * 16,
             f = i * 16;
         for (let k = 0; k < 16; k++) ut[o + k] = a[f + k];
+        ut[o + 3] = skift;
         this.m.count++;
+    }
+    /** Tingen som ble lagt sist, byttet modell da (skift.ts). Over null er på vei inn, under null på vei ut. */
+    skift(tid: number) {
+        if (this.m.count)
+            (this.m.instanceMatrix.array as Float32Array)[this.m.count * 16 - 13] = tid;
     }
     /** Ferdig utregnede plasser rett inn, 16 tall per ting. */
     leggMange(a: Float32Array) {
@@ -1005,13 +1085,16 @@ export class Mange {
         );
         this.m.count += n;
     }
-    ferdig() {
+    /** `grupper` er ting som ligger samlet, som et gressrute. Da velges hele gruppa på en gang. */
+    ferdig(grupper?: Gruppe[]) {
         this.m.visible = this.m.count > 0;
-        if (!this.m.count) return this.sil?.husk();
+        // Uten lagene fra Høy er det bare skygge nær deg. En ulv langt borte trenger ikke tegnes to ganger.
+        if (this.radius) this.m.castShadow = this.skygge && (this.naer || kvalitet.niva > 1);
+        if (!this.m.count) return this.sil?.husk(grupper);
         this.m.instanceMatrix.clearUpdateRanges();
         this.m.instanceMatrix.addUpdateRange(0, this.m.count * 16);
         this.m.instanceMatrix.needsUpdate = true;
         if (this.m.instanceColor!.itemSize === 3) this.m.instanceColor!.needsUpdate = true;
-        this.sil?.husk();
+        this.sil?.husk(grupper);
     }
 }

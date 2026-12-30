@@ -75,7 +75,10 @@
         var(--pustring), var(--sprut), var(--papirark), var(--ramme), var(--rammerod),
         var(--initial), var(--strok);
 }
+/* Svart bak lerretet: kantene på bladene er litt gjennomsiktige, og ellers skinner papiret på siden gjennom
+   dem som hvite streker. */
 .taake canvas.verden {
+    background: #000;
     position: absolute;
     inset: 0;
     width: 100%;
@@ -277,7 +280,7 @@
 .taake-hud > * {
     transition: opacity 0.5s;
 }
-.taake-hud.flyr > :not(.taake-tittel),
+.taake-hud.flyr > :not(.taake-tittel, .taake-tur),
 .taake-hud.speiler > :not(.taake-tittel) {
     opacity: 0;
     visibility: hidden;
@@ -301,6 +304,62 @@
     text-shadow:
         0 0 0.04em #100b11e6,
         0 0.02em 0.3em #100b11b3;
+}
+/* Båtturen: to mørke striper som på film, og navnet på landet idet tåka letter. */
+.taake-tur {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.taake-tur::before,
+.taake-tur::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 7%;
+    background: #0c0a10;
+    animation: taake-stripe 1.2s ease-out both;
+}
+.taake-tur::before {
+    top: 0;
+    transform-origin: top;
+}
+.taake-tur::after {
+    bottom: 0;
+    transform-origin: bottom;
+}
+@keyframes taake-stripe {
+    from {
+        transform: scaleY(0);
+    }
+}
+.taake-tur strong {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 13%;
+    text-align: center;
+    font-family: 'IM Fell English', serif;
+    font-size: min(15vw, 7.4em, 24vh);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #fff8e8;
+    text-shadow:
+        0 0 0.05em #100b1199,
+        0 0.02em 0.35em #100b1180;
+    animation: taake-tittel 6.4s 1.6s both;
+}
+.taake-tur span {
+    position: absolute;
+    right: max(1.2em, env(safe-area-inset-right));
+    bottom: calc(7% + 0.9em);
+    color: #fff8e8;
+    font-size: 0.86em;
+    opacity: 0.72;
+    text-shadow: 0 1px 4px #100b11;
+    animation: taake-inn 0.8s 2.2s both;
 }
 @keyframes taake-tittel {
     0% {

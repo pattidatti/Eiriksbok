@@ -1,11 +1,12 @@
 // Byen i midten, og landsbyene ute ved stedene.
 
 import * as T from 'three';
+import { bysted, type Bystedid } from '../regler/byfolk';
 import { HULER } from '../regler/huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
-import { felles, stoff } from './bygg';
+import { felles, kvalitet, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
 import { erHage, lagGater } from './gater';
@@ -15,9 +16,12 @@ import { blomsterbusk, bykrone, fjernKroner, settEfoy, settKroner } from './kron
 import { Klynge, type Plass } from './klynge';
 import type { Rolle } from './roller';
 import * as mod from './modeller';
+import { STALL, stallhus } from './stall';
 import { Myk } from './myk';
-import { syn } from './syn';
+import { lagSkilt, type Skiltplass, type Veiviser } from './skilt';
+import { syn, synes } from './syn';
 import { Toystoff, blafrestoff } from './toystoff';
+import { VAKTPLASS, halmmann, vaapenstativ } from './vaktplass';
 
 export type Benk = 'arbeidsbenk' | 'ovn' | 'smie' | 'gryte';
 export type Sone =
@@ -34,14 +38,19 @@ export type Sone =
               | 'smaahule'
               | 'skyss'
               | 'speil'
+              | 'veiviser'
+              | 'stall'
               | 'teig'
-              | 'kiste';
+              | 'kiste'
+              | 'vakt';
           x: number;
           z: number;
           r: number;
       };
 export type { Vegg };
 
+/** Der stallen står: vinkelen fra torget, og meter ut til midten av huset. */
+export const STALLPLASS = { a: -1.78, d: 25.5 };
 const paa = (a: number, d: number): [number, number] => [Math.sin(a) * d, Math.cos(a) * d];
 const avstand = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 type P3 = [number, number, number];
@@ -56,6 +65,7 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     port: del.port,
     trapp: del.murtrapp,
     klokketaarn: del.klokketaarn,
+    stall: stallhus,
     fontene: del.fontene,
     bytre: del.bytre,
     frukt: del.bod('frukt'),
@@ -81,6 +91,8 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     smie: ben.smie,
     gryte: ben.gryte,
     benk: ben.benk,
+    halmmann,
+    vaapenstativ,
 };
 /** Lengde, bredde og høyde på det du støter borti og kan hoppe opp på. */
 const KLOSSER: Record<string, [number, number, number]> = {
@@ -115,7 +127,14 @@ export class By {
         /** Hvor høyt gulvet er, over bakken i byen. */
         y?: number;
         rolle?: Rolle;
+        /** Den som står her, når rollen ikke sier det. Se `hvemStaar` i regler/byfolk.ts. */
+        hvem?: string;
     }[] = [];
+    /** Skiltene på husene og bodene, ett for hvert sted i `BYSTEDER`. */
+    readonly skilt: Skiltplass[] = [];
+    /** Der stallen står, og hvilken vei båsene vender. */
+    readonly stallen: { x: number; z: number; r: number };
+    readonly veiviser: Veiviser;
     /** Der hønene går, og der kattene sitter. */
     readonly honsegard: [number, number][] = [];
     readonly katteplasser: P3[] = [];
@@ -123,10 +142,13 @@ export class By {
     private ting: T.Object3D[] = [];
     private til: T.Object3D;
     private klynge: Klynge;
+    /** Det som står på ett fast sted i landet, og kula rundt det. */
+    private faste: [T.Mesh, T.Sphere][] = [];
     private kroner: (T.InstancedMesh | null)[] = [];
     private toy = new Toystoff();
     private toystoff = blafrestoff();
     private vimpler: T.Mesh;
+    private skiltene: T.Mesh;
     readonly piper: P3[] = [];
     private dott: Myk;
     private klokke: T.Mesh;
@@ -173,6 +195,22 @@ export class By {
             h: number,
             stig?: number
         ) => flater.push({ x, z, hl: l / 2, hb: b / 2, r: ry, y: bakke(x, z) + h, stig });
+        /** Et skilt ved noe som står i (x, z) og er dreid `ry`. `dx` og `dz` er i tingens egne mål. */
+        const skilt = (
+            id: Bystedid,
+            slag: Skiltplass['slag'],
+            [x, z]: [number, number],
+            ry: number,
+            dx: number,
+            dz: number,
+            h: number,
+            side: 1 | -1 = 1
+        ) => {
+            const [px, pz] = ut(x, z, ry, dx, dz);
+            // Skiva vender mot torget, også når huset er dreid litt.
+            this.skilt.push({ id, slag, x: px, z: pz, y: H, r: Math.atan2(-px, -pz), h, side });
+            if (slag === 'stolpe') vegg(px, pz, 0.3, 0.3, ry, 4.6);
+        };
         /** Ting som står ute: du støter borti dem, og kan hoppe opp på dem. */
         const kloss = (m: string, x: number, z: number, ry = 0, h = 0, s = 1) => {
             const [l, b, k] = KLOSSER[m];
@@ -328,6 +366,17 @@ export class By {
         for (const [m, a, d, c] of boder) {
             const [x, z] = paa(a, d);
             sett(m, x, z, a + Math.PI, c);
+            // Markedet står foran verkstedet. Skiltet henger høyt, så du ser alle fire fra torget.
+            if (m === 'brod' || m === 'toy')
+                skilt(
+                    m === 'toy' ? 'speil' : 'marked',
+                    'mast',
+                    [x, z],
+                    a + Math.PI,
+                    0,
+                    0.1,
+                    m === 'toy' ? 4.35 : 5.5
+                );
             const [dx, dz] = paa(a, d - 0.45);
             vegg(dx, dz, 3.5, 1, a + Math.PI, 0.96);
             flate(dx, dz, 3.5, 1, a + Math.PI, 0.96);
@@ -339,6 +388,7 @@ export class By {
                 z: sz,
                 r: a + Math.PI,
                 rolle: m === 'brod' ? 'marked' : undefined,
+                hvem: m === 'brod' ? undefined : m === 'toy' ? 'klesbod' : m,
             });
         }
         const [mx, mz] = paa(0.95, 12.6);
@@ -348,6 +398,7 @@ export class By {
         this.soner.push({ slag: 'speil', x: ox, z: oz, r: 2.4 });
         const [tx, tz] = paa(-0.62, 14);
         sett('tavle', tx, tz, -0.62 + Math.PI);
+        skilt('tavle', 'mast', [tx, tz], -0.62 + Math.PI, 0, 0, 4.7);
         vegg(tx, tz, 3.2, 0.4, -0.62 + Math.PI, 3.1);
         this.soner.push({ slag: 'tavle', x: tx * 0.84, z: tz * 0.84, r: 2.6 });
         {
@@ -371,6 +422,20 @@ export class By {
             // Den som jobber her, står ved døra.
             const [px, pz] = ut(sx, sz, a + Math.PI, slag === 'bank' ? 1.75 : -1.75, -0.55);
             this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, rolle });
+            // Stolpen står på den andre siden av døra. Foran vertshuset står det en lykt, så der henger
+            // skiva utover.
+            const v = slag === 'bank' ? -1 : 1,
+                utover = slag === 'vertshus';
+            skilt(
+                slag,
+                'stolpe',
+                [x, z],
+                a + Math.PI,
+                v * (utover ? 2.2 : 2.9),
+                foran - 0.4,
+                3.5,
+                v < 0 || utover ? 1 : -1
+            );
         };
         stort('vertshus', 2.45, 25.5, 'vertshus', 5.4, 'vert');
         stort('bank', -2.35, 25, 'bank', 5.2, 'bank');
@@ -385,7 +450,13 @@ export class By {
             vegg(x, z, 1.9, 0.85, 2.45 + Math.PI, 0.87);
             flate(x, z, 1.9, 0.85, 2.45 + Math.PI, 0.87);
             const [s1, s2] = ut(vx, vz, 2.45 + Math.PI, dx - 0.4, dz + 0.85);
-            this.arbeid.push({ slag: 'sitte', x: s1, z: s2, r: 2.45 });
+            this.arbeid.push({
+                slag: 'sitte',
+                x: s1,
+                z: s2,
+                r: 2.45,
+                hvem: dx < 0 ? 'gjest1' : 'gjest2',
+            });
         }
         // Verkstedet: skur med smie, ovn og arbeidsbenk.
         const VA = 1.5,
@@ -442,6 +513,12 @@ export class By {
             const [x, z] = ut(vx, vz, vr, dx, dz);
             this.arbeid.push({ slag: 'staa', x, z, r: vr, y: 0.17, rolle });
         }
+        for (const [id, dx] of [
+            ['ovn', -4.5],
+            ['smie', 0],
+            ['arbeidsbenk', 4.5],
+        ] as [Bystedid, number][])
+            skilt(id, 'tak', [vx, vz], vr, dx, 4.35, 4.15);
         const [bx0, bz0] = ut(vx, vz, vr, 0, -2.85);
         vegg(bx0, bz0, 11, 0.3, vr, 2.4);
         const [gx, gz] = paa(3.0, 14);
@@ -449,8 +526,35 @@ export class By {
         vegg(gx, gz, 1.6, 1.4, 0, 1.2);
         this.soner.push({ slag: 'benk', benk: 'gryte', x: gx * 0.86, z: gz * 0.86, r: 2.3 });
         this.baal.push(new Ildsted(gx, H + 0.5, gz, 0.72, 0.38));
+        skilt('gryte', 'stolpe', [gx, gz], 3 + Math.PI, -2.3, -0.4, 3.3);
         const [kx, kz] = paa(3.0, 15.7);
         this.arbeid.push({ slag: 'kokk', x: kx, z: kz, r: 3 + Math.PI, rolle: 'kokk' });
+        // Du kan gå bort til den som jobber der, og ikke bare til benken. Ellers snakker du med feil person.
+        const HOS: Partial<Record<Rolle, Benk>> = {
+            smed: 'smie',
+            krukkemaker: 'ovn',
+            snekker: 'arbeidsbenk',
+            kokk: 'gryte',
+        };
+        for (const { rolle, x, z } of this.arbeid) {
+            const benk = rolle && HOS[rolle];
+            if (benk) this.soner.push({ slag: 'benk', benk, x, z, r: 1.7 });
+            else if (rolle === 'tomt') this.soner.push({ slag: 'tomt', x, z, r: 1.7 });
+        }
+
+        /* ---------- øvingsplassen til vaktene ---------- */
+        for (const [x, z, a] of VAKTPLASS.dukker) {
+            sett('halmmann', x, z, a);
+            vegg(x, z, 0.7, 0.7, a, 1.9);
+        }
+        {
+            const [x, z, a] = VAKTPLASS.stativ;
+            sett('vaapenstativ', x, z, a);
+            vegg(x, z, 2.3, 0.7, a, 1.4);
+            this.soner.push({ slag: 'vakt', ...VAKTPLASS.sone });
+            this.arbeid.push({ slag: 'staa', ...VAKTPLASS.sjef, rolle: 'vaktsjef' });
+            skilt('vakt', 'stolpe', VAKTPLASS.skilt, Math.PI, 0, 0, 3.3);
+        }
 
         /* ---------- skyssen: vogn, last og kusk ved veien ut ---------- */
         {
@@ -466,6 +570,45 @@ export class By {
             this.soner.push({ slag: 'skyss', x: px, z: pz, r: 2.8 });
             this.soner.push({ slag: 'skyss', x: kx, z: kz, r: 2.4 });
             this.arbeid.push({ slag: 'staa', x: kx, z: kz, r: a + Math.PI, rolle: 'kusk' });
+            skilt('skyss', 'stolpe', [x, z], a + Math.PI, 2.6, 0.6, 3.3, -1);
+        }
+
+        /* ---------- veiskiltet på torget ---------- */
+        {
+            const [x, z] = paa(-1.85, 9.4);
+            this.veiviser = {
+                x,
+                y: H,
+                z,
+                til: ['vertshus', 'bank', 'kartrom', 'marked', 'smie', 'stall'],
+            };
+            vegg(x, z, 0.4, 0.4, 0, 4.4);
+            this.soner.push({ slag: 'veiviser', x, z, r: 2.1 });
+        }
+
+        /* ---------- stallen: huset, og Ragna og skiltet foran ---------- */
+        {
+            const { a, d } = STALLPLASS,
+                [x, z] = paa(a, d),
+                r = a + Math.PI,
+                { boks: q } = STALL,
+                [qx, qz] = ut(x, z, r, 0, q.z),
+                [px, pz] = ut(x, z, r, -1.4, 4.4);
+            sett('stall', x, z, r);
+            vegg(qx, qz, q.l, q.b, r, q.topp - 0.15, true);
+            for (const f of STALL.tak) {
+                const [fx, fz] = ut(x, z, r, f.x, f.z);
+                flater.push({ ...f, x: fx, z: fz, r: f.r + r, y: f.y + H });
+            }
+            for (const [lx, ly, lz] of STALL.lykter) {
+                const [fx, fz] = ut(x, z, r, lx, lz);
+                this.lykter.push(new T.Vector3(fx, H + ly, fz));
+            }
+            this.stallen = { x, z, r };
+            this.arbeid.push({ slag: 'staa', x: px, z: pz, r: a + Math.PI, hvem: 'stall' });
+            const [bx, bz] = ut(px, pz, a + Math.PI, 0, 1.2);
+            this.soner.push({ slag: 'stall', x: bx, z: bz, r: 2.2 });
+            skilt('stall', 'stolpe', [x, z], a + Math.PI, 2.6, 4.4, 3.5, -1);
         }
 
         /* ---------- klokketårnet ---------- */
@@ -601,7 +744,7 @@ export class By {
         }
         const taarnA = -0.5;
         const [kx2, kz2] = paa(-0.3, 22.5);
-        this.arbeid.push({ slag: 'feie', x: kx2, z: kz2, r: 1 });
+        this.arbeid.push({ slag: 'feie', x: kx2, z: kz2, r: 1, hvem: 'feier' });
 
         /* ---------- bolighusene ---------- */
         const LITE = ['lite', 'lite2', 'lite3'],
@@ -852,6 +995,19 @@ export class By {
                 plasser.filter((p) => p.m === 'hagetre')
             ),
         ];
+        const { g: skiltform, uten } = lagSkilt(this.skilt, this.veiviser),
+            skiltene = this.settMesh(skiltform, 0, 0, 0);
+        skiltene.receiveShadow = false;
+        // Et skilt rett foran linsa skal ikke dekke halve bildet.
+        const m = stoff();
+        m.userData.naert = { value: 4.6 };
+        skiltene.material = m;
+        // På Enkel er skyggen av et skilt bare et par ruter stor.
+        skiltene.castShadow = kvalitet.hoy;
+        // Bare stolper og plater kaster skygge. Bildene ligger inntil platen, så skyggen blir den samme.
+        skiltene.onBeforeShadow = () => skiltform.setDrawRange(0, uten);
+        skiltene.onAfterShadow = () => skiltform.setDrawRange(0, Infinity);
+        this.skiltene = skiltene;
         const gater = lagGater(this.portene, H + 0.025, 20, BYRADIUS - 1);
         til.add(gater);
         this.ting.push(gater);
@@ -914,14 +1070,25 @@ export class By {
         vegg(x, z, 0.3, 0.3, 0, 3.4);
         this.lykter.push(new T.Vector3(x, bakke(x, z) + 2.9, z));
     }
+    private borte = false;
     /** Hvert bilde: velger de fine modellene, og flytter røyk, vann og klokka. */
     steg(dt: number, kam: T.Camera) {
         const { x, z } = kam.position,
             d0 = Math.hypot(x, z),
             naer = d0 < 150;
+        // Så langt unna ligger byen bak åsene. Fra øya er den femten tegninger av ingenting.
+        const borte = d0 > 3000;
+        if (borte !== this.borte) {
+            this.borte = borte;
+            for (const m of [...this.klynge.grov, ...this.ting]) m.visible = !borte;
+        }
+        if (borte) return;
         // Fra Utkikken er vimplene mindre enn en piksel.
         this.vimpler.visible = d0 < 270;
-        this.dott.m.visible = this.klokke.visible = naer;
+        // Et veiskilt flere kilometer unna er mindre enn en piksel.
+        for (const [m, { center: c, radius }] of this.faste)
+            m.visible = synes(c.x, c.y, c.z, radius, 14);
+        this.dott.m.visible = this.klokke.visible = this.skiltene.visible = naer;
         this.klynge.velg(kam);
         if (!naer) return;
         this.ringer = Math.max(0, this.ringer - dt);
@@ -978,6 +1145,9 @@ export class By {
         m.castShadow = m.receiveShadow = true;
         this.til.add(m);
         this.ting.push(m);
+        g.computeBoundingSphere();
+        m.updateMatrixWorld();
+        this.faste.push([m, g.boundingSphere!.clone().applyMatrix4(m.matrixWorld)]);
         return m;
     }
     /** Et veiskilt og en lykt der veiene møtes. Resten bygger folk selv. */
@@ -987,6 +1157,14 @@ export class By {
             return Math.atan2(n.x - x, n.z - z);
         });
         this.settMesh(del.veiskilt(retninger), x + 6, bakke(x + 6, z), z);
+    }
+    /** Der du står når du bruker et av stedene i byen, eller snakker med den som er der. */
+    brukssted(id: Bystedid): { x: number; z: number } | undefined {
+        const { rolle } = bysted(id)!;
+        return (
+            this.soner.find((q) => (q.slag === 'benk' ? q.benk === id : q.slag === id)) ??
+            this.arbeid.find((q) => (q.hvem ?? q.rolle) === rolle)
+        );
     }
     /** Vokser det gress her? Ikke i gatene, og ikke inne i husene. */
     gress(x: number, z: number) {

@@ -5,6 +5,7 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import { FUNNSLAG, SETT, funnRundt, harGjort, opptatt, type Funn } from '../regler/funn';
 import { BYRADIUS, bakke, vannflate } from '../regler/kart';
+import { nykommer } from '../regler/rolig';
 import { gjor, teller } from '../regler/spiller';
 import { bland, klem, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
@@ -106,7 +107,14 @@ export class Rev {
                 this.funnet = n;
                 this.om = Math.max(this.om, this.vent);
             }
-            if (by || s.fiender.fare > 0.2 || kropp.modus !== 'gaa' || s.tavle.s.vindu) return;
+            if (
+                nykommer(s.sp) ||
+                by ||
+                s.fiender.fare > 0.2 ||
+                kropp.modus !== 'gaa' ||
+                s.tavle.s.vindu
+            )
+                return;
             // Skjer det noe annet, venter reven på tur.
             if (s.villmark.leder.naa) return;
             // Tida går bare når du er på vandring, ikke når du bygger eller følger lysringene.

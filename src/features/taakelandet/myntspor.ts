@@ -1,14 +1,14 @@
-// Lander eleven i skogen i stedet for på enga, har tyvene mistet mynter hele veien dit.
-// Da er det alltid noe rett foran deg, og sporet viser veien uten et ord om det.
+// Tyvene som tok pengekassa, mistet mynter hele veien fra porten og ut på enga. Da er det alltid noe rett foran
+// deg, og sporet viser veien uten et ord om det.
 
-import { ENGA, paaUtkikken } from './apning';
+import { ENGA } from './apning';
 import { lyd } from './lyd';
-import { bakke, vannflate } from './regler/kart';
+import { BYRADIUS, bakke, vannflate } from './regler/kart';
 import { gjor } from './regler/spiller';
 import { felles } from './scene/bygg';
 import type { Spill } from './spill';
 
-/** Lander du så nær enga, ser du den. Da trengs det ikke noe spor. */
+/** Er du så nær enga, ser du den. Da trengs det ikke noe spor. */
 const LANGT = 62,
     /** Så langt er det mellom myntene, og så mange er det på det meste. */
     MELLOM = 6,
@@ -24,7 +24,7 @@ export class Myntspor {
         const { s } = this,
             { jeg: j, sp } = s,
             g = sp.gjort;
-        if (!g.myntspor && g.landet && !g.tyver && !g.skjote && !g.teig && !s.hule) this.legg();
+        if (!g.myntspor && s.dagen.tyvejakt && !s.hule) this.legg();
         if (!this.mynter.length || s.hule) return;
         this.mynter = this.mynter.filter((m) => {
             if (Math.hypot(m.x - j.x, m.z - j.z) > 1.9 || Math.abs(m.y - j.y) > 3) return true;
@@ -38,7 +38,12 @@ export class Myntspor {
             dx = ENGA.x - j.x,
             dz = ENGA.z - j.z,
             d = Math.hypot(dx, dz);
-        if (s.kropp.modus !== 'gaa' || j.y > bakke(j.x, j.z) + 1 || paaUtkikken(j) || d < 20)
+        // Sporet begynner der du går ut av byen.
+        if (
+            s.kropp.modus !== 'gaa' ||
+            j.y > bakke(j.x, j.z) + 1 ||
+            Math.hypot(j.x, j.z) < BYRADIUS + 7
+        )
             return;
         gjor(s.sp, 'myntspor');
         if (d < LANGT) return;
@@ -58,7 +63,7 @@ export class Myntspor {
             this.mynter.push({ x: p.x, y: y + 1.25, z: p.z });
         }
         lyd('mynt', 0.5);
-        s.tavle.si('Noen har mistet mynter her. Se hvor de fører!');
+        s.tavle.si('Tyvene har mistet mynter her!');
     }
     tegn() {
         const { villmark, jeg: j } = this.s,

@@ -1,0 +1,242 @@
+/* Møtet med en mester: prøven øverst, og hele rekka som medaljonger under. */
+.taake-prove {
+    display: grid;
+    grid-template-columns: 11em minmax(0, 1fr) minmax(11em, 15.5em);
+    gap: 0.2em 1.6em;
+    align-items: center;
+    padding: 0.5em 0 0.7em;
+}
+.taake-prove figure {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 11em;
+    height: 11em;
+    margin: 0;
+}
+/* Rundelen bak bildet. Den lyser når prøven er klar. */
+.taake-prove figure::before,
+.taake-rekke li > :first-child::before {
+    content: '';
+    position: absolute;
+    inset: 3%;
+    background: #a87f45;
+    mask: var(--rundvask) center / 100% 100% no-repeat;
+    opacity: 0.5;
+}
+.taake-prove figure > img,
+.taake-prove figure > .tegn {
+    position: relative;
+    width: 82%;
+    height: 82%;
+    filter: drop-shadow(0 0.25em 0.2em #2a1c1859);
+}
+.taake-prove.klar figure::before {
+    background: var(--gull);
+    opacity: 0.95;
+    animation: taake-klar 1.8s ease-in-out infinite;
+}
+@keyframes taake-klar {
+    50% {
+        transform: scale(1.07);
+        opacity: 0.7;
+    }
+}
+.taake .taake-prove .skygge > img,
+.taake .taake-rekke .skygge img,
+.taake .taake-prove .skygge > .tegn {
+    filter: brightness(0) opacity(0.5);
+}
+.taake-prove h3 {
+    margin: 0.1em 0 0.35em;
+    font-size: 2.05em;
+    text-wrap: balance;
+}
+.taake-prove .krav {
+    display: grid;
+    gap: 0.1em;
+}
+.taake-prove .krav li {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.3em;
+    border-bottom: 1.5px solid #2a1c1830;
+    font-size: 1.16em;
+}
+.taake-prove .krav li > :first-child {
+    flex: none;
+    width: 2em;
+    height: 2em;
+}
+.taake-prove .krav span {
+    flex: 1;
+}
+.taake-prove .krav b {
+    font-weight: 900;
+}
+.taake-prove .krav .har span {
+    color: var(--blekklys);
+}
+.taake-prove .krav .hake {
+    width: 1.5em;
+    height: 1.5em;
+    color: #4d6b2c;
+}
+.taake-prove .neste {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: 0.5em;
+    color: var(--rod);
+    font-size: 1.16em;
+    font-weight: 900;
+}
+.taake-prove .neste .tegn {
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+}
+.taake-prove .liten {
+    margin-top: 0.35em;
+    color: var(--blekklys);
+}
+.taake-prove .faar {
+    display: grid;
+    gap: 0.5em;
+}
+.taake-prove h4 {
+    color: var(--blekklys);
+    font-family: 'IM Fell English', serif;
+    font-size: 1.2em;
+    font-weight: 400;
+    line-height: 1.1;
+}
+.taake-lonn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.9em;
+}
+.taake-lonn li {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 1.08em;
+}
+.taake-lonn li.bred {
+    flex-basis: 100%;
+}
+.taake-lonn img {
+    width: 1.9em;
+    height: 1.9em;
+}
+.taake-lonn .tegn {
+    width: 1.5em;
+    height: 1.5em;
+}
+.taake-lonn .mynt {
+    color: #8a5a12;
+}
+.taake-lonn b {
+    font-weight: 900;
+}
+/* Øvingen er med, men det er ikke den du ser først. */
+.taake-lonn .ov {
+    color: var(--blekklys);
+    line-height: 1.15;
+}
+
+/* ---------- rekka ---------- */
+.taake-rekke {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7em 0.35em;
+    padding-top: 1.1em;
+    border-top: 2px solid #2a1c1838;
+}
+.taake-rekke li {
+    display: grid;
+    justify-items: center;
+    width: max(4.6em, 54px);
+}
+.taake .taake-rekke li > :first-child {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: max(4.5em, 52px);
+    height: max(4.5em, 52px);
+    transition: transform 0.12s;
+}
+.taake .taake-rekke button:active {
+    transform: scale(0.94);
+}
+.taake-rekke img,
+.taake-rekke button > .tegn:first-child,
+.taake-rekke canvas {
+    position: relative;
+    width: 74%;
+    height: 74%;
+}
+.taake-rekke .har > :first-child::before {
+    background: #7c9150;
+    opacity: 0.62;
+}
+.taake-rekke .naa > :first-child::before {
+    background: var(--gull);
+    opacity: 1;
+}
+/* Den du ser på, har en ring av rødt blekk. */
+.taake-rekke button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2.5px solid var(--rod);
+    border-radius: 50% 48% 51% 49%;
+}
+.taake-rekke .hake {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1.5em;
+    height: 1.5em;
+    color: #3f5a22;
+}
+.taake-rekke small {
+    display: flex;
+    align-items: center;
+    gap: 0.15em;
+    min-height: 1.3em;
+    color: var(--blekklys);
+    font-size: 0.95em;
+    font-weight: 800;
+}
+.taake-rekke small .tegn {
+    width: 1.05em;
+    height: 1.05em;
+}
+.taake-rekke canvas {
+    width: 92%;
+    height: 92%;
+    opacity: 0;
+}
+.taake-rekke canvas.klar {
+    opacity: 1;
+}
+.taake-rekke .skygge canvas.klar {
+    opacity: 0.46;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .taake-prove {
+        grid-template-columns: 6em minmax(0, 1fr);
+    }
+    .taake-prove figure {
+        width: 6em;
+        height: 6em;
+    }
+    .taake-prove .faar {
+        grid-column: 1 / -1;
+        margin-top: 0.5em;
+    }
+}

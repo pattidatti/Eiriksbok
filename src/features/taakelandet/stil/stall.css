@@ -1,0 +1,372 @@
+/* Stallen: dyret du ser på til venstre, alle dyrene og salen til høyre. */
+.taake-stall {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0 3.6em;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.taake-innhold:has(> .taake-stall) {
+    overflow: hidden;
+    padding-bottom: 0;
+}
+.taake-stall .grad1 {
+    --farge: #cf9f48;
+}
+.taake-stall .grad2 {
+    --farge: #6f9db0;
+}
+.taake-stall .grad3 {
+    --farge: #a27ab8;
+}
+.taake-dyret {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 1.2em;
+}
+/* En klatt vannfarge bak dyret, i fargen til hvor sjeldent det er. */
+.taake-dyret figure {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 7em;
+    margin: 0 0 0.3em;
+}
+.taake-dyret figure::before {
+    content: '';
+    position: absolute;
+    inset: 12% 12% 2%;
+    background: var(--farge);
+    mask: var(--rundvask) center / 100% 100% no-repeat;
+    opacity: 0.38;
+}
+.taake-dyret canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.taake-dyret canvas.klar {
+    opacity: 1;
+}
+.taake-dyret figure[aria-label^='Skyggen'] canvas.klar {
+    opacity: 0.6;
+}
+.taake-dyret .omtale {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25em 0.7em;
+}
+.taake-dyret .omtale > * {
+    grid-column: 1 / -1;
+}
+.taake-dyret .omtale h3 {
+    grid-column: 1;
+    margin: 0;
+    font-size: 1.7em;
+}
+.taake-dyret .omtale em {
+    grid-column: 2;
+    justify-self: start;
+    padding: 0.05em 0.6em 0.1em;
+    border-radius: 0.5em 0.65em 0.45em 0.7em;
+    background: var(--farge);
+    font-size: 0.95em;
+    font-style: normal;
+    font-weight: 900;
+}
+.taake-dyret .omtale p {
+    font-size: 1.12em;
+}
+.taake-dyret .kan {
+    font-weight: 800;
+}
+.taake-dyret .fart {
+    display: flex;
+    align-items: center;
+    gap: 0.15em;
+}
+.taake-dyret .fart .tegn {
+    width: 1.15em;
+    height: 1.15em;
+    color: var(--rod);
+}
+.taake-dyret .fart .tegn:first-of-type {
+    margin-left: 0.45em;
+}
+.taake-dyret .fart .tegn.av {
+    color: var(--blekklys);
+    opacity: 0.32;
+}
+.taake-dyret ul {
+    display: grid;
+    margin-top: 0.2em;
+}
+.taake-dyret li {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.12em 0.1em;
+    border-bottom: 1.5px solid #2a1c1838;
+    font-size: 1.05em;
+}
+.taake-dyret li.hint {
+    padding-bottom: 0.25em;
+    font-weight: 800;
+}
+.taake-dyret li img {
+    width: 1.9em;
+    height: 1.9em;
+}
+.taake-dyret li span {
+    flex: 1;
+}
+.taake-dyret li .tegn {
+    width: 1.3em;
+    height: 1.3em;
+}
+.taake-dyret li > .tegn:first-child {
+    width: 1.5em;
+    height: 1.5em;
+    margin: 0.2em;
+}
+.taake-dyret li .tegn:last-child {
+    color: #4d7a3a;
+}
+.taake-dyret .omtale button {
+    justify-self: start;
+    margin-top: 0.5em;
+}
+.taake-stall .taake-hylle section > div {
+    grid-template-columns: repeat(6, 1fr);
+}
+.taake-salen > div {
+    display: flex !important;
+    align-items: center;
+    gap: 0.8em;
+}
+.taake-salen ol {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4em;
+    margin-bottom: 0.4em;
+}
+.taake-salen ol img {
+    display: block;
+    width: 100%;
+}
+.taake-salen li:not(.har) img {
+    filter: brightness(0);
+    opacity: 0.42;
+}
+.taake-salen p {
+    display: grid;
+    flex: 1;
+    gap: 0.15em;
+}
+.taake-salen strong {
+    font-size: 1.15em;
+}
+.taake-salen .trengs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1em 0.8em;
+    font-weight: 800;
+}
+.taake-salen .trengs span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+}
+.taake-salen .trengs img {
+    width: 1.7em;
+    height: 1.7em;
+}
+.taake-salen .trengs .har {
+    color: #3f6b2e;
+}
+.taake-salen .trengs .mangler {
+    color: var(--rod);
+}
+.taake-stall .taake-salen > div > .laast {
+    position: static;
+    flex: none;
+    width: 1.8em;
+    height: 1.8em;
+    color: var(--blekklys);
+}
+.taake-hylle p.fot {
+    margin-top: 0.6em;
+}
+/* På smale skjermer står dyret øverst, med hylla under. */
+@media (max-width: 760px) {
+    .taake-stall {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .taake-stall .taake-hylle section > div {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .taake-dyret {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 0 0.6em;
+        /* Like høyt for alle dyrene, så hylla ligger i ro når du trykker. */
+        min-height: 19em;
+        padding-bottom: 0.4em;
+    }
+    .taake-dyret figure {
+        height: 14em;
+        margin-left: -0.6em;
+    }
+    .taake-dyret .omtale {
+        grid-template-columns: 1fr;
+    }
+    .taake-dyret .omtale h3,
+    .taake-dyret .omtale em {
+        grid-column: 1;
+    }
+}
+@media (max-width: 480px) {
+    .taake-stall .taake-hylle section > div {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+@media (max-height: 480px) {
+    .taake-stall {
+        gap: 0 1.4em;
+    }
+    .taake-dyret {
+        display: grid;
+        grid-template-columns: 0.8fr 1fr;
+        align-items: center;
+        gap: 0 0.6em;
+        overflow: hidden auto;
+        padding-bottom: 0.4em;
+    }
+    .taake-dyret figure {
+        height: 11em;
+    }
+    .taake-dyret .omtale {
+        grid-template-columns: 1fr;
+    }
+    .taake-dyret .omtale h3,
+    .taake-dyret .omtale em {
+        grid-column: 1;
+    }
+    .taake-dyret .omtale button {
+        margin-top: 0.2em;
+    }
+}
+
+/* ---------- balansen når du temmer ---------- */
+.taake-temmer {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--b, 0px) + 5.2em);
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6em;
+    transform: translateX(-50%);
+    animation: taake-inn 0.3s both;
+}
+.taake-temmer svg {
+    width: 17em;
+    overflow: visible;
+    filter: drop-shadow(0 1px 4px #100b11b0);
+}
+.taake-temmer path {
+    fill: none;
+    stroke-linecap: round;
+}
+.taake-temmer .bak {
+    stroke: #100b1199;
+    stroke-width: 22;
+}
+.taake-temmer .trygt {
+    stroke: #a9c47a;
+    stroke-width: 12;
+}
+.taake-temmer .ute {
+    stroke: #c8452f;
+    stroke-width: 12;
+}
+.taake-temmer .tid {
+    stroke: #100b1199;
+    stroke-width: 6;
+}
+.taake-temmer .tid.gaatt {
+    stroke: #f5d48c;
+}
+.taake-temmer .naal {
+    stroke: #fdebcb;
+    stroke-width: 4.5;
+}
+.taake-temmer .hode {
+    fill: #fdebcb;
+    stroke: #2a1c18;
+    stroke-width: 2.5;
+}
+.taake-temmer.fare .hode {
+    fill: #ff9a80;
+}
+.taake .taake-temmer button {
+    display: grid;
+    place-items: center;
+    width: 3.6em;
+    height: 3.6em;
+    margin-bottom: 0.4em;
+    border: 0;
+    border-radius: 46% 54% 52% 48%;
+    background: #100b1180;
+    color: #fdebcb;
+    opacity: 0.55;
+    pointer-events: auto;
+    touch-action: none;
+    transition:
+        transform 0.08s,
+        opacity 0.08s;
+}
+.taake .taake-temmer button.naa {
+    background: #b3301f;
+    opacity: 1;
+    transform: scale(1.16);
+}
+.taake-temmer kbd {
+    font:
+        800 1.5em 'Alegreya Sans',
+        sans-serif;
+}
+.taake-temmer .tegn {
+    width: 2em;
+    height: 2em;
+}
+/* Med fingrene ligger pilene der tommelen er. */
+.taake .taake-temmer.finger button {
+    width: 6.4em;
+    height: 6.4em;
+}
+.taake-temmer.finger {
+    left: 0;
+    right: 0;
+    bottom: calc(var(--b, 0px) + 1.4em);
+    justify-content: space-between;
+    gap: 0.4em;
+    padding: 0 1.4em;
+    transform: none;
+}
+.taake-temmer.finger svg {
+    flex: 0 1 17em;
+    min-width: 0;
+}
+@media (max-width: 480px) {
+    .taake-temmer svg {
+        width: 11em;
+    }
+}

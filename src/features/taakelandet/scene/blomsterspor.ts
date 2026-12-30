@@ -51,7 +51,11 @@ export class Blomsterspor {
         const s = this.s,
             j = s.jeg;
         if (!s.hule) {
-            if (s.kropp.modus === 'gaa' && kan(s.sp, 'blomsterspor')) this.gaar(-1, j.x, j.z, j.y);
+            if (
+                s.kropp.modus === 'gaa' &&
+                (kan(s.sp, 'blomsterspor') || s.funn.dyr.ri.evne('lyser'))
+            )
+                this.gaar(-1, j.x, j.z, j.y);
             for (const a of s.nett?.andre.liste.values() ?? [])
                 if (a.flagg & FLAGG.blomster && Math.hypot(a.f.x - j.x, a.f.z - j.z) < 45)
                     this.gaar(a.id, a.f.x, a.f.z, a.f.y);

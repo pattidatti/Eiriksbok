@@ -6,7 +6,9 @@ import { useSpill } from './brukspill';
 import { Oppdragsbilde } from './drakt/oppdragsbilde';
 import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
-import { BYGG, SKJOTEPRIS, benkene, gaarForbi, type Hvem } from './regler/teig';
+import { skjotepris } from './regler/prover';
+import { nykommer } from './regler/rolig';
+import { BYGG, benkene, gaarForbi, type Hvem } from './regler/teig';
 import { TING } from './regler/ting';
 import { HANDEL, type Nyhet } from './regler/verden';
 import type { Spill } from './spill';
@@ -141,12 +143,12 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
             under={
                 rom
                     ? 'Kartmakeren kjøper det du har sett av landet.'
-                    : 'Det du ser, blir malt. Trykk for å sette et flagg.'
+                    : 'Det du ser, blir malt. Trykk der du vil, så går pila dit.'
             }
             bred
             utbrett={!rom}
         >
-            <Kart s={s} />
+            <Kart s={s} rom={rom} />
             {rom && (
                 <div className="taake-knapperad">
                     <button
@@ -168,6 +170,7 @@ export const Tomtekontor = ({ s }: Felles) => {
     useSpill(s);
     const { sp } = s,
         w = s.samfunn.w,
+        pris = skjotepris(sp),
         best = STED.filter((q) => q.i && !w.stengt[q.i] && q.land !== 'taake')
             .sort((a, b) => w.flyt[b.i] - w.flyt[a.i])
             .slice(0, 4);
@@ -176,7 +179,12 @@ export const Tomtekontor = ({ s }: Felles) => {
             s={s}
             tittel="Tomtekontoret"
             hvem="tomt"
-            under="Her kjøper du retten til en egen bit av landet."
+            sier={
+                !pris && !sp.skjote && !sp.teig
+                    ? 'Du har klart tre prøver. Da får du et stykke land!'
+                    : undefined
+            }
+            under="Her får du din egen bit av landet."
         >
             {sp.teig ? (
                 <p className="ingress">
@@ -184,41 +192,48 @@ export const Tomtekontor = ({ s }: Felles) => {
                 </p>
             ) : sp.skjote ? (
                 <p className="ingress">
-                    Du har skjøtet. Gå ut og finn et sted du liker, og trykk E der.
+                    Landet er ditt. Gå ut og finn et sted du liker, og trykk E der.
                 </p>
             ) : (
                 <>
                     <p className="ingress">
-                        Med et skjøte kan du sette teigen din nesten hvor som helst. Den er 36 meter
-                        på hver side, og ingen kan ta den fra deg.
+                        Dette papiret gir deg et stykke land. Du velger selv hvor. Det er 36 meter
+                        på hver side, og ingen kan ta det fra deg.
                     </p>
                     <div className="taake-knapperad">
                         <button
                             type="button"
                             className="hoved"
-                            disabled={sp.penger < SKJOTEPRIS}
+                            disabled={sp.penger < pris}
                             onClick={() => s.samfunn.kjopSkjote()}
                         >
-                            Kjøp skjøte for {SKJOTEPRIS} kobber
+                            {pris ? `Kjøp papiret for ${pris} kobber` : 'Ta imot papiret'}
                         </button>
-                        {sp.penger < SKJOTEPRIS && <span>Du har {sp.penger}.</span>}
+                        {pris > 0 && (
+                            <span>Klar tre prøver hos mestrene, så får du det gratis.</span>
+                        )}
                     </div>
                 </>
             )}
-            <h3>Her går det folk forbi</h3>
-            <ul className="taake-forbi">
-                {best.map((q) => (
-                    <li key={q.i}>
-                        <strong>{q.navn}</strong>
-                        <i
-                            style={{
-                                width: `${Math.min(100, (w.flyt[q.i] / Math.max(1, w.flyt[best[0].i])) * 100)}%`,
-                            }}
-                        />
-                        <span>{Math.round(w.flyt[q.i])} om dagen</span>
-                    </li>
-                ))}
-            </ul>
+            {/* Hvor det går kunder forbi, angår den som har en bod. Ikke den som skal sette opp et telt. */}
+            {!nykommer(sp) && (
+                <>
+                    <h3>Her går det folk forbi</h3>
+                    <ul className="taake-forbi">
+                        {best.map((q) => (
+                            <li key={q.i}>
+                                <strong>{q.navn}</strong>
+                                <i
+                                    style={{
+                                        width: `${Math.min(100, (w.flyt[q.i] / Math.max(1, w.flyt[best[0].i])) * 100)}%`,
+                                    }}
+                                />
+                                <span>{Math.round(w.flyt[q.i])} om dagen</span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
         </Ramme>
     );
 };
@@ -256,7 +271,7 @@ export const Nabovindu = ({ s, ikon }: Felles) => {
 const HVEM: [Hvem, string, string][] = [
     ['meg', 'Bare meg', 'Benkene er stengt for andre.'],
     ['klan', 'Vennene mine', 'De du har slått følge med, får bruke dem.'],
-    ['alle', 'Alle', 'Gratis. Teigen din blir mer kjent for hver dag.'],
+    ['alle', 'Alle', 'Gratis. Tomta di blir mer kjent for hver dag.'],
     ['betaling', 'Mot betaling', 'Du tjener penger mens du gjør noe annet.'],
 ];
 export const Teigvindu = ({ s }: Felles) => {

@@ -26,6 +26,19 @@ export const hoygress = (hoy = true) =>
         ledd: hoy ? 3 : 2,
         fro: 261,
     });
+/** Det samme gresset et stykke unna: seks brede strå i én trekant hver. Der ser ingen forskjell, og tua er 6 trekanter i stedet for 50. */
+export const hoygressUte = () =>
+    straa({
+        n: 6,
+        h: [0.6, 1.14],
+        b: 0.06,
+        ut: 0.46,
+        heng: 0.36,
+        rot: '#a9b4a4',
+        topp: '#fffbe0',
+        tint: 1,
+        fro: 261,
+    });
 /** Det høye gresset bøyer seg unna linsa og for sikten til figuren, ellers så du bare strå. */
 export const hoygresstoff = (ut: number) => {
     const m = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
@@ -610,4 +623,55 @@ export const velt = (fin = true) => {
             }
         }
     return v.geo();
+};
+
+/** En pinne som ligger i sanda eller graset, med en liten kvist. */
+export const pinne = () =>
+    ny()
+        .ror(0.05, 0.035, 0.95, 6, '#a87b4c', 0, 0.07, 0, 0, 0.4, 1.5708)
+        .ror(0.026, 0.014, 0.34, 5, '#8f6540', 0.18, 0.16, 0.06, 0.5, 0.4, 0.9)
+        .geo(0.1);
+/** En løs stein som passer i hånda. */
+export const smaastein = () =>
+    ny()
+        .kule(0.17, '#a9a4ba', 0, 0.1, 0, 0.2, 0.3, 0, [1.2, 0.8, 1], 1)
+        .kule(0.09, '#c4bfd0', 0.2, 0.06, 0.1, 0, 0.9, 0, [1.1, 0.8, 1], 1)
+        .geo(0.1);
+/** Et knippe siv: lange strå, og noen med brun topp. */
+export const siv = () => {
+    const b = ny();
+    for (let i = 0; i < 13; i++) {
+        const a = i * 2.4,
+            d = 0.05 + (i % 5) * 0.055,
+            h = 1.15 + ((i * 7) % 5) * 0.13,
+            lut = 0.05 + (i % 4) * 0.035;
+        b.ror(
+            0.02,
+            0.008,
+            h,
+            4,
+            i % 3 ? '#7fae4e' : '#a3c163',
+            Math.sin(a) * d + (Math.sin(a) * lut * h) / 2,
+            h / 2,
+            Math.cos(a) * d + (Math.cos(a) * lut * h) / 2,
+            Math.cos(a) * lut,
+            0,
+            -Math.sin(a) * lut
+        );
+        if (i % 3 === 0)
+            b.ror(
+                0.034,
+                0.034,
+                0.2,
+                6,
+                '#7a4a2a',
+                Math.sin(a) * (d + lut * h),
+                h - 0.02,
+                Math.cos(a) * (d + lut * h),
+                Math.cos(a) * lut,
+                0,
+                -Math.sin(a) * lut
+            );
+    }
+    return b.geo(0.2);
 };

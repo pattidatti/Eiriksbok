@@ -5,16 +5,30 @@ import { buen, nyPenn, strek } from '../drakt/penn';
 import { lillen } from '../drakt/troll';
 import { kartmerker, type Kartmerke } from '../kartmerker';
 import { maalPaaKartet } from '../maalene';
+import { hortOm } from '../regler/prover';
 import { LAND, STED, type Land } from '../regler/kart';
+import { OYA, OYNAVN } from '../regler/oya';
 import type { Spill } from '../spill';
+import { tegnSkilt } from '../drakt/skilttegn';
+import { bystedene, type Bystedet } from '../finnfram';
+import { BYRADIUS } from '../regler/kart';
 import { paaArket, type Flate, type Syn } from './ark';
+import { PLAN, STEDENE, STEDNAVN } from './byplan';
+import {
+    bokstavene,
+    landeplass,
+    ledig,
+    spre,
+    stedsplass,
+    type Boks,
+    type Brikke,
+} from './navneplass';
 import { BLYANT, MERKEMAAL, merke, type Merke } from './symboler';
 
 const BLEKK = '#2a1c18',
     ROD = '#8f241c',
     PAPIR = '#e2cd9f',
     SKRIFT = "'IM Fell English', serif";
-export type Boks = [x0: number, y0: number, x1: number, y1: number];
 type Ting = {
     x: number;
     z: number;
@@ -41,48 +55,6 @@ const NAVN: [Land, number, number, number, number][] = [
     ['taake', -5550, -3180, -0.04, 0.3],
     ['taake', 6050, 3120, 0.04, -0.3],
 ];
-/** Skriver bokstav for bokstav langs en slak bue. */
-const buetekst = (
-    g: CanvasRenderingContext2D,
-    t: string,
-    x: number,
-    y: number,
-    st: number,
-    vri: number,
-    bue: number
-) => {
-    g.font = `${st}px ${SKRIFT}`;
-    const luft = st * 0.32,
-        br = [...t].map((c) => g.measureText(c).width + luft),
-        hel = br.reduce((a, b) => a + b, 0) - luft;
-    let p = -hel / 2;
-    g.save();
-    g.translate(x, y);
-    g.rotate(vri);
-    [...t].forEach((c, i) => {
-        const m = p + (br[i] - luft) / 2,
-            u = m / hel;
-        g.save();
-        g.translate(m, bue * hel * 0.5 * (u * u * 4 - 1) * 0.5);
-        g.rotate(Math.atan(bue * u * 2));
-        g.fillText(c, 0, 0);
-        g.restore();
-        p += br[i];
-    });
-    g.restore();
-    return [x - hel / 2, y - st, x + hel / 2, y + st * 0.8] as Boks;
-};
-const ledig = (l: Boks[], [a, b, c, d]: Boks) =>
-    !l.some((k) => a < k[2] && c > k[0] && b < k[3] && d > k[1]);
-/** Hvor mye av en tekst som ligger oppå noe annet. */
-const dekket = (l: Boks[], [a, b, c, d]: Boks) =>
-    l.reduce(
-        (n, k) =>
-            n +
-            Math.max(0, Math.min(c, k[2]) - Math.max(a, k[0])) *
-                Math.max(0, Math.min(d, k[3]) - Math.max(b, k[1])),
-        0
-    );
 /** Et sted i nærheten som ingen har tegnet, med plass til å skrive det. */
 const blanktSted = (s: Spill) => {
     const K = s.samfunn.kart,
@@ -134,11 +106,17 @@ export class Merkelag {
     faste: Boks[] = [];
     /** Der navnene står nå. */
     tekster: Boks[] = [];
+    /** Så mye av hver kant som er dekket av lista: venstre, høyre og bunn. */
+    dekke = { v: 0, h: 0, b: 0 };
+    /** Stedene i byen, der de står på skjermen nå. */
+    steder: (Brikke & { q: Bystedet })[] = [];
+    private byen: Bystedet[];
     constructor(s: Spill) {
         this.s = s;
         this.blankt = blanktSted(s);
+        this.byen = bystedene(s);
     }
-    private ting(): Ting[] {
+    private ting(m: number): Ting[] {
         const { s } = this,
             S = s.samfunn,
             { w, kart: K } = S,
@@ -156,7 +134,11 @@ export class Merkelag {
         if (naa && !maalene.some((q) => Math.hypot(q.x - naa.x, q.z - naa.z) < 30))
             maalene.push(naa);
         for (const q of STED) {
+            // Helt nær er byen en plantegning.
+            if (!q.i && m < STEDENE) continue;
             const sett = s.sp.steder.includes(q.i) || K.harSett(q.x, q.z);
+            // Landet er stort. Et sted kommer på kartet når du har vært der, eller når en mester har nevnt det.
+            if (!sett && !hortOm(s.sp, q.i)) continue;
             ut.push(
                 sett || q.i === 0
                     ? {
@@ -176,7 +158,15 @@ export class Merkelag {
                           s: q.i ? 0.95 : 1.25,
                           pri: q.i ? 3 : 1,
                       }
-                    : { x: q.x, z: q.z, navn: '', tegn: 'hus', s: 0.8, pri: 9, ukjent: true }
+                    : {
+                          x: q.x,
+                          z: q.z,
+                          navn: s.sp.gjort[`hort:${q.i}`] ? q.navn : '',
+                          tegn: 'hus',
+                          s: 0.8,
+                          pri: 5,
+                          ukjent: true,
+                      }
             );
         }
         for (const q of this.merker)
@@ -215,7 +205,9 @@ export class Merkelag {
             ut.push({
                 x: maal.x,
                 z: maal.z,
-                navn: der ? '' : maal.navn,
+                // På bykartet er seglet nok. Der står navnene på butikkene tett.
+                navn:
+                    der || (m < STEDENE && Math.hypot(maal.x, maal.z) < BYRADIUS) ? '' : maal.navn,
                 tegn: 'maal',
                 s: 0.74,
                 pri: 0.4,
@@ -238,15 +230,17 @@ export class Merkelag {
                 rod: true,
             });
         }
-        if (S.merke) ut.push({ ...S.merke, navn: '', tegn: 'flagg', s: 0.8, pri: 0.3, fast: true });
+        if (S.merke && !(S.merke.id && m < STEDENE))
+            ut.push({ ...S.merke, navn: '', tegn: 'flagg', s: 0.8, pri: 0.3, fast: true });
         return ut;
     }
     /** Stedene som trenger luft rundt seg i landskapet. */
     opptatt(v: Syn, b: number, h: number) {
         const [X, Y] = paaArket(v, b, h);
-        return this.ting()
+        return this.ting(v.m)
             .map((q): [number, number, number] => [X(q.x), Y(q.z), (q.ukjent ? 20 : 34) * q.s])
-            .filter(([x, y]) => x > -60 && y > -60 && x < b + 60 && y < h + 60);
+            .concat(v.m < PLAN.fra ? [[X(0), Y(0), (BYRADIUS + 12) / v.m]] : [])
+            .filter(([x, y, r]) => x > -r - 26 && y > -r - 26 && x < b + r + 26 && y < h + r + 26);
     }
     tegn({ g, b, h, px }: Flate, v: Syn, naa: number, smal: boolean) {
         const { s } = this,
@@ -257,6 +251,8 @@ export class Merkelag {
                 ...this.faste,
                 [X(jeg.x) - 17, Y(jeg.z) - 40, X(jeg.x) + 17, Y(jeg.z) + 6],
             ],
+            alle = this.ting(v.m).sort((p, q) => q.pri - p.pri || p.z - q.z),
+            liten = Math.max(0.72, Math.min(1.12, 1.02 * (5 / v.m) ** 0.2)),
             store: Boks[] = [...this.faste];
         // Langt unna er det bare navnene det er plass til.
         const kort = smal || v.m > 8;
@@ -268,25 +264,21 @@ export class Merkelag {
         g.textBaseline = 'middle';
         g.lineJoin = 'round';
         /* landsdelene */
-        const nst = Math.max(17, Math.min(50, 205 / v.m ** 0.86));
-        for (const [l, x, z, vri, bue] of NAVN) {
-            const kjent = l === 'dal' || s.sp.steder.some((i) => STED[i].land === l);
-            g.globalAlpha = (kjent ? 0.72 : 0.5) * Math.min(1, Math.max(0.35, v.m / 4));
-            g.fillStyle = kjent ? BLEKK : BLYANT;
-            g.strokeStyle = PAPIR;
-            store.push(buetekst(g, LAND[l].navn, X(x), Y(z), nst, vri, bue));
-        }
-        g.globalAlpha = 1;
+        this.landene(g, X, Y, v.m, alle, liten, store);
+        bokser.push(...store.slice(this.faste.length));
+        this.stedene(g, X, Y, v.m, smal, bokser);
         /* stedene, de viktigste oppå */
-        const alle = this.ting().sort((p, q) => q.pri - p.pri || p.z - q.z),
-            navn: [Ting, number, number, Boks | null][] = [],
+        const navn: [Ting, number, number, Boks | null][] = [],
             kanten: [Ting, number, number][] = [],
-            [B, H, bunn] = MERKEMAAL,
-            liten = Math.max(0.72, Math.min(1.12, 1.02 * (5 / v.m) ** 0.2));
+            { dekke } = this,
+            [B, H, bunn] = MERKEMAAL;
         for (const q of alle) {
             const x = X(q.x),
                 y = Y(q.z);
-            if (q.fast && (x < 8 || y < 40 || x > b - 8 || y > h - 6)) {
+            if (
+                q.fast &&
+                (x < 8 + dekke.v || y < 40 || x > b - 8 - dekke.h || y > h - 6 - dekke.b)
+            ) {
                 kanten.push([q, x, y]);
                 continue;
             }
@@ -297,6 +289,7 @@ export class Merkelag {
                 g.fillStyle = BLYANT;
                 g.fillText('?', x, y);
                 g.globalAlpha = 1;
+                if (q.navn) navn.push([q, x, y + 6, null]);
                 continue;
             }
             const k = q.s * liten;
@@ -335,6 +328,144 @@ export class Merkelag {
         g.fillText(tomt, 0, 0);
         g.restore();
     }
+    /** Navnene på landsdelene. De flytter seg litt, så de ikke havner oppå et sted. */
+    private landene(
+        g: CanvasRenderingContext2D,
+        X: (x: number) => number,
+        Y: (z: number) => number,
+        m: number,
+        ting: Ting[],
+        liten: number,
+        store: Boks[]
+    ) {
+        const st = Math.max(17, Math.min(50, 205 / m ** 0.86)),
+            // Bare det som ligger fast i landet. Da står navnet i ro når du drar i kartet.
+            opptatt = ting
+                .filter((q) => !q.ukjent && q.tegn !== 'maal' && q.tegn !== 'flagg')
+                .map((q): Boks => {
+                    const x = X(q.x),
+                        y = Y(q.z),
+                        k = q.s * liten,
+                        // Navnet på stedet står under tegningen.
+                        b = q.navn && q.pri < 6 ? Math.max(20 * k, q.navn.length * 4.2) : 20 * k;
+                    return [x - b, y - 38 * k, x + b, y + (q.navn && q.pri < 6 ? 24 : 4)];
+                });
+        const skriv = (
+            navn: string,
+            x: number,
+            y: number,
+            st: number,
+            vri: number,
+            bue: number,
+            kjent: boolean
+        ) => {
+            const tekst = [...navn];
+            // Helt inne i byen er det ikke noe igjen av landet å sette navn på.
+            g.globalAlpha =
+                (kjent ? 0.72 : 0.5) *
+                Math.min(1, Math.max(0.35, m / 4)) *
+                Math.max(0, Math.min(1, (m - STEDENE) / 0.5));
+            if (!g.globalAlpha) return;
+            g.font = `${st}px ${SKRIFT}`;
+            g.fillStyle = kjent ? BLEKK : BLYANT;
+            const br = bokstavene(
+                    tekst.map((c) => g.measureText(c).width),
+                    st,
+                    vri,
+                    bue
+                ),
+                bokser = br.map((q): Boks => [
+                    x + q.x - q.b / 2 - 3,
+                    y + q.y - st * 0.42,
+                    x + q.x + q.b / 2 + 3,
+                    y + q.y + st * 0.42,
+                ]),
+                [dx, dy] = landeplass(bokser, opptatt, st);
+            br.forEach((q, i) => {
+                g.save();
+                g.translate(x + dx + q.x, y + dy + q.y);
+                g.rotate(q.r);
+                g.fillText(tekst[i], 0, 0);
+                g.restore();
+            });
+            store.push(...bokser.map(([a, b, c, d]): Boks => [a + dx, b + dy, c + dx, d + dy]));
+        };
+        for (const [l, x, z, vri, bue] of NAVN)
+            skriv(
+                LAND[l].navn,
+                X(x),
+                Y(z),
+                st,
+                vri,
+                bue,
+                l === 'dal' || this.s.sp.steder.some((i) => STED[i].land === l)
+            );
+        // Øya der alle begynner, har et lite navn i havet under seg.
+        skriv(OYNAVN, X(OYA.x), Y(OYA.z + OYA.r) + st * 0.5, st * 0.6, 0, -0.2, true);
+        g.globalAlpha = 1;
+    }
+    /** Alle stedene i byen, med bildet fra skiltet og navnet under. De skyves fra hverandre når det er trangt. */
+    private stedene(
+        g: CanvasRenderingContext2D,
+        X: (x: number) => number,
+        Y: (z: number) => number,
+        m: number,
+        smal: boolean,
+        bokser: Boks[]
+    ) {
+        this.steder = [];
+        if (m >= STEDENE) return;
+        const R = smal ? 14 : 18,
+            st = smal ? 14 : 16,
+            medNavn = m < STEDNAVN,
+            valgt = this.s.samfunn.merke?.id;
+        g.font = `${st}px ${SKRIFT}`;
+        this.steder = spre(
+            this.byen.map((q) => ({
+                q,
+                x: X(q.skiltet.x),
+                y: Y(q.skiltet.z),
+                b: medNavn ? Math.max(R, g.measureText(q.navn).width / 2) + 2 : R + 1,
+                h: medNavn ? R + st / 2 + 1 : R + 1,
+            })),
+            [-1e6, -1e6, 1e6, 1e6]
+        );
+        for (const { q, x, y, h } of this.steder) {
+            const px = X(q.skiltet.x),
+                py = Y(q.skiltet.z),
+                cy = y - h + R + 1;
+            if (Math.hypot(px - x, py - cy) < R + 2) continue;
+            // Står bildet et stykke fra stedet, viser en strek hvor det hører til.
+            g.strokeStyle = g.fillStyle = BLEKK;
+            g.lineWidth = 1.4;
+            g.beginPath();
+            g.moveTo(x, cy);
+            g.lineTo(px, py);
+            g.stroke();
+            g.beginPath();
+            g.arc(px, py, 2.6, 0, 7);
+            g.fill();
+        }
+        for (const { q, x, y, b, h } of this.steder) {
+            const cy = y - h + R + 1;
+            if (valgt === q.id) {
+                g.strokeStyle = ROD;
+                g.lineWidth = 3.5;
+                g.beginPath();
+                g.arc(x, cy, R + 3, 0, 7);
+                g.stroke();
+            }
+            tegnSkilt(g, q.skilt, q.farge, x, cy, R);
+            bokser.push([x - b, y - h, x + b, y + h]);
+            if (!medNavn) continue;
+            g.lineWidth = 4;
+            g.strokeStyle = PAPIR;
+            g.strokeText(q.navn, x, y + h - st / 2);
+            g.fillStyle = valgt === q.id ? ROD : BLEKK;
+            g.fillText(q.navn, x, y + h - st / 2);
+            this.tekster.push([x - b, y + h - st, x + b, y + h]);
+        }
+    }
     private navnet(
         g: CanvasRenderingContext2D,
         q: Ting,
@@ -354,39 +485,13 @@ export class Merkelag {
         g.font = `${st}px ${SKRIFT}`;
         const b = Math.max(ub, g.measureText(q.navn).width / 2),
             h = under ? st + 15 : st,
-            // Teksten skal ikke gå ut av arket.
-            midt = Math.max(b + 6, Math.min(bred - b - 6, x)),
-            ned = y + st * 0.62 + 3,
-            opp = y - 50 * q.s - 4 - (h - st),
-            // Under stedet først, så over, så til siden. Er alt opptatt, litt lenger unna.
-            plasser: [number, number][] = [
-                [midt, ned],
-                [midt, opp],
-                [x + b + 24, y - 14],
-                [x - b - 24, y - 14],
-                [midt, ned + 21],
-                [midt, opp - 21],
-                [x + b + 26, y + 12],
-                [x - b - 26, y + 12],
-                [midt, ned + 42],
-                [midt, opp - 42],
-            ],
-            andre = bokser.filter((k) => k !== egen),
-            boksen = ([a, c]: [number, number]): Boks => [
-                a - b - 3,
-                c - st / 2,
-                a + b + 3,
-                c - st / 2 + h,
-            ],
-            paaArk = plasser.filter(([a, c]) => a - b > 2 && a + b < bred - 2 && c - st / 2 > 2);
-        let p = paaArk.slice(0, q.pri < 5 ? 10 : 4).find((k) => ledig(andre, boksen(k)));
-        // Det du leter etter, må ha navnet sitt. Da står det der det dekker minst.
-        if (!p && q.pri < 1 && paaArk.length)
-            p = paaArk
-                .map((k) => [dekket(andre, boksen(k)), k] as const)
-                .reduce((a, k) => (k[0] < a[0] ? k : a))[1];
-        if (!p) return;
-        const her = boksen(p);
+            her = stedsplass(
+                { x, y, b, h, st, s: q.s, pri: q.pri },
+                bokser.filter((k) => k !== egen),
+                bred
+            );
+        if (!her) return;
+        const midt = her[1] + st / 2;
         bokser.push(her);
         this.tekster.push(her);
         const skriv = (t: string, yy: number, f: string) => {
@@ -396,10 +501,10 @@ export class Merkelag {
             g.fillStyle = f;
             g.fillText(t, her[0] + b + 3, yy);
         };
-        skriv(q.navn, p[1], q.rod ? ROD : BLEKK);
+        skriv(q.navn, midt, q.rod ? ROD : BLEKK);
         if (under) {
             g.font = liten;
-            skriv(under, p[1] + st * 0.5 + 7, ROD);
+            skriv(under, midt + st * 0.5 + 7, ROD);
         }
     }
     /** Er tingen utenfor bildet, står den i kanten med en pil og hvor langt det er. */
@@ -412,20 +517,34 @@ export class Merkelag {
         h: number
     ): Boks {
         const { x: hx, z: hz } = this.s.inngang ?? this.s.jeg,
-            v = Math.atan2(y - h / 2, x - b / 2),
+            { dekke } = this,
+            // Midten av den delen av arket som ikke er dekket av lista.
+            mx = (dekke.v + b - dekke.h) / 2,
+            my = (h - dekke.b) / 2,
+            v = Math.atan2(y - my, x - mx),
             R = 21,
             // Ut til kanten i den retningen, men aldri under knappene.
             k = Math.min(
-                (b / 2 - 34) / Math.max(0.001, Math.abs(Math.cos(v))),
-                (h / 2 - (Math.sin(v) < 0 ? 34 : 46)) / Math.max(0.001, Math.abs(Math.sin(v)))
+                ((b - dekke.v - dekke.h) / 2 - 34) / Math.max(0.001, Math.abs(Math.cos(v))),
+                (my - (Math.sin(v) < 0 ? 34 : 46)) / Math.max(0.001, Math.abs(Math.sin(v)))
             );
-        let px = b / 2 + Math.cos(v) * k,
-            py = h / 2 + Math.sin(v) * k;
-        if (px > b - 84) py = Math.max(96, Math.min(h - 218, py));
+        let px = mx + Math.cos(v) * k,
+            py = my + Math.sin(v) * k;
+        if (px > b - 84) py = Math.max(96, Math.min(h - dekke.b - 268, py));
         if (px < 210) py = Math.max(100, py);
         for (const f of this.felt)
-            if (Math.hypot(f.x - px, f.y - py) < 56) py = f.y + (py < h / 2 ? 58 : -58);
-        px = Math.max(30, Math.min(b - 30, px));
+            if (Math.hypot(f.x - px, f.y - py) < 56) py = f.y + (py < my ? 58 : -58);
+        px = Math.max(30 + dekke.v, Math.min(b - 30 - dekke.h, px));
+        // Ikke oppå et av stedene i byen. Da går den litt til siden langs kanten.
+        const fri = [0, 45, -45, 90, -90, 135, -135, 190, -190, 250, -250].find(
+            (d) =>
+                px + d > 30 + dekke.v &&
+                px + d < b - 60 - dekke.h &&
+                !this.steder.some(
+                    (q) => Math.abs(q.x - px - d) < q.b + R + 6 && Math.abs(q.y - py) < q.h + R + 14
+                )
+        );
+        px += fri ?? 0;
         this.felt.push({ x: px, y: py, til: { x: q.x, z: q.z } });
         g.fillStyle = '#ead9b0f2';
         g.strokeStyle = q.rod ? ROD : BLEKK;

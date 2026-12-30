@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { inne, kolliderI, lagHule } from '../regler/hule';
 import { HULER, huletall } from '../regler/huler';
 import { klem, vinkel } from '../regler/tall';
 import { fritt } from './skatter';
+
+// Går gjennom alle hulene i landet. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe('kameraet når du løfter noe opp av ei kiste', () => {
     it('står aldri bak kista eller i en vegg, i noen av hulene', () => {

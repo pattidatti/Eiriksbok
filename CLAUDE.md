@@ -53,7 +53,7 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Layer | Technology |
 |---|---|
 | Framework | React 19 |
-| Build tool | Vite 5 |
+| Build tool | Vite 8 (Rolldown) |
 | Language | TypeScript 5.9 |
 | Styling | Tailwind CSS v4 (utility-first, no dark mode). Temaet bor i `src/styles/tema.css` |
 | Animations | Framer Motion 12 |
@@ -70,7 +70,6 @@ skriv om. En setning som er upresis men forstått, slår en setning som er elega
 | Drag-and-drop | @dnd-kit |
 | Audio | Tone.js |
 | Search | Fuse.js |
-| PWA | vite-plugin-pwa (autoUpdate, selfDestroying SW) |
 
 ---
 
@@ -198,7 +197,7 @@ The app uses a manifest-driven routing system:
 /himmel                         Stjernehimmelen
 /samfunnskunnskap/okonomi/verden  Økonomi i verden (kartvisning)
 
-/spill                          Spill-siden: Kjøpmannen og Feltherren øverst, så et utvalg (`src/data/games.ts`)
+/spill                          Spill-siden: Kjøpmannen og Eventyrmarka øverst, så et utvalg (`src/data/games.ts`)
 
 /mikrospill                     Mikrospill-galleri (lette inline-spill)
 /mikrospill/:gameId             Enkelt mikrospill (brukes også av MicroGame-komponenten)
@@ -235,7 +234,7 @@ The app uses a manifest-driven routing system:
 /oving/feltherren               Feltherren - strategispill i fullskjerm: korte øvelser, så ekte slag (sanntid med pause)
 /oving/kureren                  Kureren - snikespill fra okkupasjonstida: åtte øvelser, så tre netter
 /oving/byggmesteren             Byggmesteren - fysikkspill om å bygge i stein: byggeskole, så bru, hall og kirke
-/oving/taakelandet              Tåkelandet - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`. `?fart` i adressen viser bilder i sekundet og hva som holder igjen
+/oving/taakelandet              Eventyrmarka (het Tåkelandet; koden og adressen har det gamle navnet) - åpen 3D-verden som lever av seg selv, der elevene møter hverandre (under bygging). Koden: `src/features/taakelandet/` (rene regler i `regler/`, tegning i `scene/`, evner i `regler/evner.ts`, hemmelige huler i `regler/huler.ts`). Musikk og lyder lages av `scripts/spill-lyd/taakelandet*.py`, ansiktene i vinduene av `scripts/taake-folk.mjs`. Tjeneren bruker de samme reglene (`regler/`, `nett/`) og ligger på Cloudflare: `cloudflare/taakelandet/LESMEG.md`. `?fart` i adressen viser bilder i sekundet og hva som holder igjen. Bildevalgene er `?lav`, `?hoy` (Vanlig), `?topp`, `?ultra` og `?pluss` når du utvikler. Alt som bytter modell eller kommer til syne, må gli over med `scene/skift.ts`, ellers spretter det fram
 /oving/kompetansemal            Kompetansemål-oversikt
 
 /quiz-battle                    Multiplayer quiz lobby
@@ -671,12 +670,13 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 - Deploy (`.github/workflows/deploy.yml`) kjører lint, typesjekk og bygg som tre jobber samtidig, og
   alle må være grønne. Hver av dem husker forrige kjøring med `actions/cache`. Nye trege steg skal inn
   som egen jobb eller få sin egen cache, ikke legges etter hverandre i `build`.
+- Før siden legges ut, åpner `scripts/sjekk-side.mjs` det ferdige bygget i Chrome og stopper en blank
+  eller ødelagt side. Sletter eller flytter du en side som står i `SIDER` der, må lista rettes.
 - Bundle splitting configured in `vite.config.ts`:
   - `vendor` chunk: react, react-dom, react-router-dom, framer-motion
   - `ui` chunk: lucide-react, @heroicons/react
   - `three` chunk: three.js + fiber/drei
-- PWA: auto-update service worker, `selfDestroying: true` to prevent caching issues
-- Bundle analysis: `npm run build` generates `stats.html` (rollup-plugin-visualizer)
+- Bundle analysis: `ANALYZE=1 npx vite build` generates `stats.html` (rollup-plugin-visualizer)
 - Content index regenerated automatically on `npm run dev` and `npm run build`
 
 ---

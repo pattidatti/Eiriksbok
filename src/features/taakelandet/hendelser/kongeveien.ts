@@ -6,6 +6,7 @@
 // Alt er bare ditt, og ingen kan miste liv her. Belønningen får du én gang om dagen.
 
 import { lyd } from '../lyd';
+import { NAVNLANGT, enSom, stedstall } from '../regler/byfolk';
 import { BYRADIUS, DALGROTTA, bakke } from '../regler/kart';
 import { gjor, maksLiv } from '../regler/spiller';
 import { KONGEVEIEN } from '../regler/veifolk';
@@ -15,6 +16,7 @@ import { felles } from '../scene/bygg';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur } from '../scene/figur';
 import type { Myk } from '../scene/myk';
 import type { Rekvisitter } from '../scene/rekvisitter';
+import { navngi } from '../scene/navnelapper';
 import { fritt } from '../scene/ri';
 import type { Bruk, Spill } from '../spill';
 import { villyd } from '../villyd';
@@ -109,8 +111,10 @@ class Post {
             n = Math.sin(this.r);
         return [this.x + c * side + n * fram, this.z - n * side + c * fram];
     }
-    person(f: Figur, side: number, fram: number, stor = 1) {
+    /** `gjor` er det som står under navnet. */
+    person(f: Figur, side: number, fram: number, stor = 1, gjor?: string) {
         [f.x, f.z] = this.ved(side, fram);
+        navngi(f, enSom(f.hode, stedstall(f.x, f.z), gjor, NAVNLANGT.vei));
         f.y = this.s.gulv(f.x, f.z);
         f.stor = stor;
         f.bunt = this.u();
@@ -556,7 +560,7 @@ class Krukkemakeren extends Post {
     private ny = 0;
     constructor(s: Spill, p: { x: number; z: number; r: number }) {
         super(s, p);
-        const f = this.person(nyRolle('marked'), 1.1, -0.4);
+        const f = this.person(nyRolle('marked'), 1.1, -0.4, 1, 'Selger krukker');
         f.vilR = f.r = this.r;
         for (const q of this.maal) {
             s.natur.rydd(q.x, q.z, 2);
@@ -690,9 +694,9 @@ class Leiren extends Post {
         const a = nyRolle('kusk'),
             b = nyFigur({ ...tilfeldigUtseende(this.u), hode: 'skjegg', haar: '#3a3036' }),
             c = nyFigur({ ...tilfeldigUtseende(this.u), sekk: '#b58652' });
-        this.person(a, 1.9, 0.5).gjor = 'sitte';
-        this.person(b, -1.7, 0.9).gjor = 'sitte';
-        this.person(c, 0.2, -2.6);
+        this.person(a, 1.9, 0.5, 1, 'Var i Dalgrotta').gjor = 'sitte';
+        this.person(b, -1.7, 0.9, 1, 'Var i Dalgrotta').gjor = 'sitte';
+        this.person(c, 0.2, -2.6, 1, 'Var i Dalgrotta');
         this.tenn(0, 0, 1);
     }
     private linjer(): string[] {

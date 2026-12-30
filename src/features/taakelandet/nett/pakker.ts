@@ -23,7 +23,7 @@ export const FLAGG = {
     /** Eleven er ved et bål eller hjemme. Der tør ikke de små monstrene seg inn. */
     lys: 4096,
 };
-/** Det eleven rir på ligger øverst i det samme tallet. */
+/** Bitene 8 til 10: dyret eleven rir på. Resten av dyret ligger høyere, se `ridedyr.ts`. */
 export const RIDBIT = 8;
 /** Bitene 13 til 18: hvor kroppen er vendt, målt fra den veien eleven går. Null er rett fram, så de som har
  * en eldre utgave åpen, ser det de alltid har sett. */
@@ -84,6 +84,8 @@ export type Inn =
     | ['stor', vei: number[]]
     /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
     | ['flytt', nokkel: string]
+    /** Slett figuren og tomta mi. Jeg vil begynne helt på nytt. */
+    | ['forfra']
     /** Hvem er inne akkurat nå? */
     | ['inne']
     | ['flyttet', kode: string];
@@ -132,8 +134,17 @@ export type Ut =
       ]
     | ['verden', w: Verden]
     /** Andre elever i nærheten: hvem de er, hvor de er, og hvem som er borte. */
-    /** `paa` er det eleven har på fra samlingen. Det er bare med når det er noe der. */
-    | ['hvem', id: number, navn: string, utseende: number, utstyr: Spiller['utstyr'], paa?: number]
+    /** `paa` er det eleven har på fra samlingen, og `rang` er tallet fra regler/rang.ts. De er bare med når det er
+     * noe å vise. Et eldre spill leser ikke lenger enn det kjenner. */
+    | [
+          'hvem',
+          id: number,
+          navn: string,
+          utseende: number,
+          utstyr: Spiller['utstyr'],
+          paa?: number,
+          rang?: number,
+      ]
     | ['folk', l: Folkdata[]]
     | ['borte', id: number]
     | ['naer', ja: 0 | 1]
@@ -164,6 +175,8 @@ export type Ut =
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', id: number, n: number]
     | ['teig', t: Teig]
+    /** Eieren begynte på nytt, så teigen er borte. */
+    | ['teigborte', eier: number]
     | ['kasse', n: number]
     | ['nei', hvorfor: string]
     | ['spor', id: number, navn: string]
@@ -174,6 +187,8 @@ export type Ut =
     | ['beholdt', innhold: Sekk]
     | ['kode', kode: string]
     | ['navn', navn: string]
+    /** Figuren er slettet, og du kan laste siden på nytt. */
+    | ['forfra']
     | ['inne', l: Innedata[]]
     /** Hvor mange som er inne, og navnet på den som nettopp kom. */
     | ['antall', n: number, kom?: string]

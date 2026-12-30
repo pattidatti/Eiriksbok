@@ -1,0 +1,34 @@
+{
+  "film": "storbritannia",
+  "tittel": "Den industrielle revolusjonen: seks ting på ett sted",
+  "kilde": "/historie/industriell-revolusjon/storbritannia",
+  "varighet": 217.95,
+  "laget": "2026-12-29T22:26:19Z",
+  "utgave": "e77d34fdd71e",
+  "kapitler": [
+    {
+      "navn": "Den dumme maskinen",
+      "start": 0
+    },
+    {
+      "navn": "Seks ingredienser",
+      "start": 34.5
+    },
+    {
+      "navn": "Kull og jern",
+      "start": 53.6
+    },
+    {
+      "navn": "Folk uten jord",
+      "start": 104.3
+    },
+    {
+      "navn": "Kunder, penger og lover",
+      "start": 135.4
+    },
+    {
+      "navn": "Alt på én gang",
+      "start": 174.1
+    }
+  ]
+}

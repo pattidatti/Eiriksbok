@@ -1,7 +1,7 @@
 // Det vinduene og skjermbildet trenger fra spillet.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { KLAER, skadeAv, type Ferdighet, type Utstyr } from './regler/ting';
+import type { Ferdighet } from './regler/ting';
 import type { Spill } from './spill';
 
 export const useSpill = (s: Spill) => {
@@ -43,24 +43,39 @@ export const useFramme = (
     }, [s, ms]);
     return framme;
 };
+/** «ny» en liten stund etter at eleven fikk en ny del av skjermen, så hen ser at den kom. */
+export const useNy = (s: Spill, faatt: (s: Spill) => boolean, ms = 9000) => {
+    const [ny, sett] = useState(false);
+    useEffect(() => {
+        let for_ = faatt(s),
+            t = 0;
+        const av = s.tavle.lytt(() => {
+            const naa = faatt(s);
+            if (naa && !for_) {
+                sett(true);
+                clearTimeout(t);
+                t = window.setTimeout(() => sett(false), ms);
+            }
+            for_ = naa;
+        });
+        return () => {
+            av();
+            clearTimeout(t);
+        };
+        // Spørsmålet er det samme hele tida, selv om funksjonen lages på nytt.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [s, ms]);
+    return ny ? 'ny' : '';
+};
 /** Om natta og nede i huler er øynene vant til mørket. Da er papiret mørkere. */
 export const dempet = ({ himmel: h }: Spill) => {
     const k = h.klokke,
         natt = k < 12 ? (7 - k) / 2 : (k - 18.5) / 2;
     return Math.max(0, Math.min(1, Math.max(natt, h.under)));
 };
-/** Hva utstyret gjør for deg, i én linje. */
-export const verdien = (u: Utstyr, k: keyof Utstyr, slaas: number) =>
-    k === 'vaapen'
-        ? `Gjør rundt ${Math.round(skadeAv(u.vaapen, slaas))} skade`
-        : k === 'klaer'
-          ? KLAER[u.klaer].vern
-              ? `Stopper ${Math.round(KLAER[u.klaer].vern * 100)} av 100 skade`
-              : 'Varm, men stopper ingen slag'
-          : ['Treg', 'Halvannen gang så rask', 'Over dobbelt så rask'][u[k]];
 export const FERDIKON: Record<Ferdighet, string> = {
-    hogge: 'oks0',
-    grave: 'hakke0',
+    hogge: 'oks1',
+    grave: 'hakke1',
     fiske: 'fisk',
     dyrke: 'urt',
     smi: 'barre',
@@ -68,6 +83,6 @@ export const FERDIKON: Record<Ferdighet, string> = {
     koke: 'stek',
     brygge: 'krukke',
     sy: 'skinn',
-    slaas: 'vaapen1',
+    slaas: 'vaapen2',
     klatre: 'vinge',
 };

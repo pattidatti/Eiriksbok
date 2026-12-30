@@ -30,6 +30,7 @@ import {
     type Med,
 } from '../regler/manus';
 import { TEIGSIDE } from '../regler/teig';
+import { nykommer } from '../regler/rolig';
 import { maksLiv } from '../regler/spiller';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
 import { felles } from '../scene/bygg';
@@ -94,7 +95,6 @@ export class Leder {
     readonly lykter: Ildsted[] = [];
     private sist = { x: 0, z: 0, r: 0 };
     private slaatt = 0;
-    private apning = 0;
     /** Sekunder ute i mørket uten lys i nærheten (TRAPP i regissor.ts). */
     morke = 0;
     /** Hvem natta sender. Den bytter, så du aldri er helt sikker. */
@@ -160,11 +160,9 @@ export class Leder {
     /** Er eleven på vandring ute i verden? */
     private vandrer() {
         const { s } = this,
-            j = s.jeg,
-            g = s.sp.gjort;
-        // Åpningen får stå i fred: ingenting skjer før skjøtet er funnet, eller eleven har valgt å gå
-        // sin egen vei en stund.
-        if (!g.skjote && !g.teig && this.apning < 240) return false;
+            j = s.jeg;
+        // Den første dagen er det mestrene som har noe å si. Fremmede på veien venter til neste morgen.
+        if (nykommer(s.sp)) return false;
         return (
             !s.hule &&
             !s.apning.kista &&
@@ -457,7 +455,6 @@ export class Leder {
             this.regissor.slaatt();
             if (this.naa) this.avslutt(true);
         }
-        this.apning += dt;
         // Mens noe skjer, står trappa stille.
         if (!this.naa)
             // Ildfluene lyser for deg, så da kommer natta saktere.

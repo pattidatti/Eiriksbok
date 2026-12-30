@@ -14,6 +14,7 @@ export type Trykk =
     | 'angre'
     | 'rop'
     | 'folge'
+    | 'dyr'
     | 'lukk'
     | 'hoyreklikk'
     | `kast${number}`;
@@ -44,6 +45,7 @@ const TAST: Record<string, Trykk> = {
     KeyR: 'vri',
     KeyT: 'rop',
     KeyG: 'folge',
+    KeyH: 'dyr',
     Escape: 'lukk',
 };
 
@@ -94,7 +96,9 @@ export class Styring {
         paaVerden: (x: number, y: number) => void = () => {},
         bygger: () => boolean = () => false,
         /** Står du ved noe du kan slå på? */
-        harMaal: () => boolean = () => false
+        harMaal: () => boolean = () => false,
+        /** Et kort trykk på noen du kan se nærmere på. Svarer med om det var noen der. */
+        paaFolk: (x: number, y: number, finger: boolean) => boolean = () => false
     ) {
         this.trykk = trykk;
         this.el = el;
@@ -149,8 +153,8 @@ export class Styring {
             if (this.hoyre || e.timeStamp - this.mus.sluppet < 400 || el.contains(e.target as Node))
                 e.preventDefault();
         });
-        this.fingre(el, paa, paaVerden, bygger);
-        this.musa(el, paa, paaVerden, bygger, harMaal);
+        this.fingre(el, paa, paaVerden, bygger, paaFolk);
+        this.musa(el, paa, paaVerden, bygger, harMaal, paaFolk);
         paa(
             el,
             'wheel',
@@ -166,7 +170,8 @@ export class Styring {
         el: HTMLElement,
         paa: Lytt,
         paaVerden: (x: number, y: number) => void,
-        bygger: () => boolean
+        bygger: () => boolean,
+        paaFolk: (x: number, y: number, finger: boolean) => boolean
     ) {
         paa(el, 'pointerdown', (e) => {
             if (e.pointerType === 'mouse') return;
@@ -199,8 +204,9 @@ export class Styring {
             if (!d || d.id !== e.pointerId) return;
             this.drag = null;
             this.sistFinger = e.timeStamp;
-            if (e.type === 'pointerup' && d.langt < 14 && e.timeStamp - d.tid < 420 && bygger())
-                paaVerden(...punkt(el, e));
+            if (e.type !== 'pointerup' || d.langt >= 14 || e.timeStamp - d.tid >= 420) return;
+            if (bygger()) paaVerden(...punkt(el, e));
+            else if (!this.sperret) paaFolk(...punkt(el, e), true);
         };
         paa(el, 'pointerup', slutt);
         paa(el, 'pointercancel', slutt);
@@ -214,7 +220,8 @@ export class Styring {
         paa: Lytt,
         paaVerden: (x: number, y: number) => void,
         bygger: () => boolean,
-        harMaal: () => boolean
+        harMaal: () => boolean,
+        paaFolk: (x: number, y: number, finger: boolean) => boolean
     ) {
         const m = this.mus,
             slaa = () => {
@@ -280,7 +287,9 @@ export class Styring {
             if (e.button === 2) m.sluppet = e.timeStamp;
             if (!klikk || !alene || this.sperret) return;
             if (e.button === 0 && bygger()) paaVerden(...punkt(el, e));
-            else if (e.button === 0 && !m.slo) this.trykk('slag');
+            else if (e.button === 0 && !m.slo) {
+                if (!paaFolk(...punkt(el, e), false)) this.trykk('slag');
+            }
             // Høyreklikk bruker det du står ved, eller slår det som står foran deg.
             else if (e.button === 2) this.trykk('hoyreklikk');
         });

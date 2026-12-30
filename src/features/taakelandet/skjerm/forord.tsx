@@ -64,7 +64,7 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
         window.addEventListener('keydown', tast);
         return () => window.removeEventListener('keydown', tast);
     }, []);
-    // Kjempen skal synes ved siden av deg, ikke bak.
+    // Øya skal synes ved siden av deg, ikke bak.
     useEffect(() => {
         s.bildeSted((x + B * 0.36) / b - 0.5, (y + H * 0.47) / h - 0.5, H / h);
     }, [s, x, y, B, H, b, h]);

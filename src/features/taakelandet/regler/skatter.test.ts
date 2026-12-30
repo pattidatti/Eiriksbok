@@ -31,9 +31,9 @@ import { nySpiller } from './spiller';
 const ny = () => nySpiller('Rask rev', 0);
 
 describe('samlingen', () => {
-    it('har 40 til 60 ting, med hvert sitt navn og hvert sitt sted', () => {
+    it('har 40 til 70 ting, med hvert sitt navn og hvert sitt sted', () => {
         expect(SKATTER.length).toBeGreaterThanOrEqual(40);
-        expect(SKATTER.length).toBeLessThanOrEqual(60);
+        expect(SKATTER.length).toBeLessThanOrEqual(70);
         for (const k of ['id', 'navn', 'fra'] as const)
             expect(new Set(SKATTER.map((q) => q[k])).size, k).toBe(SKATTER.length);
         for (const q of SKATTER) {

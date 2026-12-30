@@ -14,6 +14,7 @@ export type Vindu =
     | 'smie'
     | 'gryte'
     | 'marked'
+    | 'mester'
     | 'bank'
     | 'tavle'
     | 'kart'
@@ -28,13 +29,18 @@ export type Vindu =
     | 'nabo'
     | 'speil'
     | 'flytt'
-    | 'folk';
+    | 'folk'
+    | 'stall'
+    | 'falk'
+    | 'annen';
 export type Melding = {
     id: number;
     tekst: string;
     slag: 'god' | 'varsel' | 'vanlig' | 'nyhet';
     ting?: Tingen;
     n?: number;
+    /** Svaret på noe eleven nettopp trykket på i et vindu. */
+    svar?: boolean;
 };
 /** Seire og gaver. De vises alltid, også foran et åpent vindu. Et stedsnavn kan vente eller droppes. */
 const FEST =
@@ -49,7 +55,7 @@ export type Fall = {
 };
 /** Et vink om hva du kan gjøre. `styr`, `se` og `lop` er musa: høyre knapp, venstre knapp og begge to. */
 export type Vink = {
-    knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'bruk' | 'gaa' | 'styr' | 'se' | 'lop';
+    knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'bruk' | 'gaa' | 'styr' | 'se' | 'lop' | 'spis';
     tekst: string;
 };
 export type Skattenytt = {
@@ -95,13 +101,18 @@ export type Stand = {
     vink: Vink | null;
     /** Det slagknappen vil treffe. */
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
+    /** Det hånda plukker nå. */
+    haand: Tingen;
     /** Koden som henter figuren til en annen maskin. */
     kode: string;
     /** Lista med ting du kan rope, er åpen. */
     rop: boolean;
     /** Kameraet flyr inn over landet. Da er knappene borte. `bok` er før turen, mens du velger klær. */
-    flyr: '' | 'bok' | 'ny' | 'hjem';
+    /** `tur` og `land` er båtturen, før og etter at landet kommer til syne. */
+    flyr: '' | 'bok' | 'ny' | 'hjem' | 'tur' | 'land';
 };
+/** Så lenge etter et trykk i et vindu regnes en beskjed som svaret på det, i millisekunder. */
+const SVARTID = 900;
 export class Tavle {
     s: Stand = {
         vindu: null,
@@ -121,6 +132,7 @@ export class Tavle {
         bygger: null,
         vink: null,
         slaar: 'vaapen',
+        haand: 'urt',
         rop: false,
         kode: '',
         flyr: '',
@@ -131,6 +143,8 @@ export class Tavle {
     private nr = 0;
     /** Er det farlig akkurat nå? Da holdes alt stort unna. Spillet setter denne. */
     travelt = () => !!this.s.sjef;
+    /** Den første dagen er det nok nytt. Da er et nytt nivå bare ei lita linje. */
+    rolig = () => false;
     /** Går kista opp nå, eller viser figuren fram det som lå i den? Da ligger det ingenting oppå. */
     faarSkatt = () => false;
     /** Det du fikk mens du sloss mot en kjempe. Det vises etterpå, så ingenting ligger over kjempa. */
@@ -172,8 +186,10 @@ export class Tavle {
             Object.assign(this.s, { sted: null, niva: null });
             setTimeout(this.visStort, 900);
         }
+        const apner = !!d.vindu && !this.s.vindu;
         Object.assign(this.s, d);
         if (d.vindu === null) setTimeout(this.nesteMelding, 400);
+        else if (apner) this.vikForVindu();
         this.endret();
     }
     private visSpart = () => {
@@ -213,7 +229,20 @@ export class Tavle {
         const f = this.s.meldinger.filter((m) => m.id !== id);
         if (f.length !== this.s.meldinger.length) this.sett({ meldinger: f });
     }
+    /** Eleven trykket på noe i et vindu. Det spillet sier rett etterpå, er svaret på det. */
+    trykk() {
+        this.trykket = performance.now();
+    }
+    private trykket = -1e9;
+    /** Et vindu åpnet seg over en beskjed. Den kommer igjen når vinduet er lukket. */
+    private vikForVindu() {
+        const naa = this.s.meldinger.find((q) => !q.ting);
+        if (!naa || naa.slag === 'varsel') return;
+        this.ko.unshift({ ...naa, id: ++this.nr });
+        this.s.meldinger = this.s.meldinger.filter((q) => q !== naa);
+    }
     private siFra(m: Melding) {
+        m.svar = performance.now() - this.trykket < SVARTID;
         // «Sekken er full. Selg noe.» og «Sekken er full. Gå til byen.» er den samme beskjeden.
         const kjerne = (q: Melding) => q.tekst.split(/[.!]/)[0],
             lik = (q: Melding) => !q.ting && kjerne(q) === kjerne(m),
@@ -233,9 +262,13 @@ export class Tavle {
     private nesteMelding = () => {
         if (this.s.meldinger.some((m) => !m.ting)) return;
         if (!this.ko.length) return;
-        // Nytt om verden kan vente til kampen er over og boka er lukket.
-        const opptatt = !!this.s.vindu || this.travelt(),
-            i = this.ko.findIndex((q) => !opptatt || q.slag !== 'nyhet');
+        // Nytt om verden kan vente til kampen er over. Er boka åpen, slipper bare svar og varsler fram.
+        const { vindu } = this.s,
+            travelt = this.travelt(),
+            i = this.ko.findIndex(
+                (q) =>
+                    q.slag === 'varsel' || ((!vindu || q.svar) && !(travelt && q.slag === 'nyhet'))
+            );
         if (i < 0) {
             clearTimeout(this.senere);
             this.senere = setTimeout(this.nesteMelding, 1500);
@@ -266,7 +299,7 @@ export class Tavle {
     /** `fra` er nivået du kom fra. Går du flere nivåer på en gang, skal ingen evne bli borte. */
     nyttNiva(f: Ferdighet, n: number, fra = n - 1) {
         // Bare et nivå som gir deg noe nytt, er verdt å stoppe opp for. Resten er ei lita linje.
-        const nytt = belonninger(f).some((b) => b.niva > fra && b.niva <= n);
+        const nytt = !this.rolig() && belonninger(f).some((b) => b.niva > fra && b.niva <= n);
         if (!nytt || this.travelt()) this.fikkXp(f, 0, 3000, n);
         if (!nytt) return;
         const venter = this.stort.find((q) => 'niva' in q && q.niva.f === f);

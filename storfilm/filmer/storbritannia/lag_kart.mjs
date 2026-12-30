@@ -1,0 +1,8 @@
+// Lager data/kart.json: verden (480 x 220) og Storbritannia med naboer (150 x 190), med dagens grenser. node lag_kart.mjs <mappe med node_modules> (topojson-client)
+import fs from 'fs'; import { createRequire } from 'module'; const { feature } = await import(createRequire(process.argv[2] + '/').resolve('topojson-client'));
+const les = (n) => JSON.parse(fs.readFileSync(new URL(`../../../public/data/world/countries-${n}.json`, import.meta.url)));
+const lag = (v, pr, minst, B) => { const ut = {}; for (const f of feature(v, v.objects.countries).features) { const n = f.properties.name, k = B[n] ?? 'land'; for (const poly of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) { const Q = []; for (const p of poly[0]) { const q = pr(p), s = Q.at(-1); if (!s || s[0] !== q[0] || s[1] !== q[1]) Q.push(q); } const X = Q.map((q) => q[0]), Y = Q.map((q) => q[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y); if (Q.length < 4 || w * h < minst || (k === 'land' && w > 460) || Math.max(...X) < 0 || Math.min(...X) > 480 || Math.min(...Y) > 230) continue; (ut[k] ??= []).push(Q); } } return ut; };
+const r2 = (x) => Math.round(x * 2) / 2, kl = (x, a, b) => Math.max(a, Math.min(b, x));
+const verden = lag(les('110m'), ([lo, la]) => [r2((lo + 170) * 1.4), r2(kl((78 - la) * 1.65, -5, 235))], 9, { 'United Kingdom': 'gb', China: 'kina', France: 'fra' });
+const gb = lag(les('50m'), ([lo, la]) => [r2(kl((lo + 11.5) * 10, -20, 180)), r2(kl((60 - la) * 17.5, -20, 215))], 6, { 'United Kingdom': 'gb' });
+fs.writeFileSync(new URL('data/kart.json', import.meta.url), JSON.stringify({ verden, gb })); console.log(Object.keys(verden), Object.keys(gb), JSON.stringify({ verden, gb }).length);

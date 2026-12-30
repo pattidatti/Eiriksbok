@@ -120,19 +120,20 @@ export class Ild extends Flater {
                     stoy: { value: stoytekstur() },
                     tidU: felles.tid,
                     nattU: felles.natt,
+                    jegSyn: felles.jegSyn,
                     ...(rik && dybdeverdier()),
                 },
-                vertexShader: `attribute vec4 plass; attribute vec4 data; varying vec2 vP; varying vec4 vD; varying vec2 vDyp;
+                vertexShader: `attribute vec4 plass; attribute vec4 data; varying vec2 vP; varying vec4 vD; varying vec2 vDyp; varying vec3 vSe;
  void main(){
   // Snur seg mot kameraet, men står alltid rett opp.
   vec2 mot = cameraPosition.xz - plass.xz; float l = max(length(mot), .001); mot /= l;
   vec3 side = vec3(mot.y, 0., -mot.x);
   vP = vec2(position.x * 1.05, position.y * 1.15 + .8);
   vec3 p = plass.xyz + side * vP.x * plass.w + vec3(0., (vP.y * data.y + .15) * plass.w, 0.);
-  p.xz += mot * .16 * plass.w; vD = data;
+  p.xz += mot * .16 * plass.w; vD = data; vSe = p - cameraPosition;
   vec4 q = viewMatrix * vec4(p, 1.); vDyp = vec2(-q.z, plass.w); gl_Position = projectionMatrix * q;
  }`,
-                fragmentShader: `varying vec2 vP; varying vec4 vD; varying vec2 vDyp; ${FARGET}
+                fragmentShader: `varying vec2 vP; varying vec4 vD; varying vec2 vDyp; varying vec3 vSe; uniform vec3 jegSyn; ${FARGET}
  ${mykKant(kvalitet.niva)}
  void main(){
   float t = tidU * 1.15 + vD.x * 7.; vec2 p = vP; float y = p.y;
@@ -177,6 +178,10 @@ export class Ild extends Flater {
   gl_FragColor = vec4(c * a + vec3(1., .44, .12) * skinn * .55 * s * (1. - a) * vD.w + gn * 3.4 * s, a * .94);`
           : 'gl_FragColor = vec4(c * a + vec3(1., .44, .12) * skinn * s * (1. - a) * vD.w, a * .94);'
   }
+  // Sitter du bak bålet, ser du deg selv gjennom flammene.
+  float langt = length(jegSyn), langs = dot(vSe, jegSyn) / (langt * langt);
+  float dekker = smoothstep(1.15, .5, length(vSe - jegSyn * langs)) * step(0., langs) * smoothstep(.3, .7, langt * (1. - langs));
+  gl_FragColor *= 1. - .78 * dekker;
  }`,
             })
         );

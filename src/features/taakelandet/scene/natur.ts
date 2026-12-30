@@ -2,7 +2,7 @@
 // og flate bilder av de samme trærne i det fjerne. Hver rute regnes ut én gang.
 
 import * as T from 'three';
-import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, landIPunkt } from '../regler/kart';
+import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, markI } from '../regler/kart';
 import {
     BREDDE,
     KRONE,
@@ -23,6 +23,7 @@ import {
     HOST,
     Mange,
     bladstoff,
+    lovskygge,
     egneFarger,
     felles,
     hvitfarge,
@@ -36,6 +37,23 @@ import {
 import { Fjernskog } from './fjernskog';
 import { J, Jordene, jordfarge } from './jorder';
 import { synsfelt } from './kamera';
+import { vedOya } from '../regler/oya';
+import type { Gruppe } from './syn';
+import {
+    SKIFTKAST,
+    SKIFTTALL,
+    SKIFTTID,
+    antallMed,
+    delVed,
+    etterRang,
+    medSkift,
+    medTynning,
+    merk,
+    skiftklokke,
+    skiftskygge,
+    sorter,
+    type Tynning,
+} from './skift';
 import { BLOMST, bakkefarge, blomstefarge, vassefelt, blomsterfelt } from './land';
 import { bartPaaUtkikken, blomsterkant } from './utkikk';
 import { KJEMPER, TREFORMER, rotbein, type Treform } from './traer';
@@ -51,6 +69,13 @@ type Rute = {
     /** Hellingen under hvert tre. Regnes ut først når flekken under det skal tegnes. */
     fall: Float32Array | null;
     brukt: number;
+    /** Hvordan hver ting vises: 0 fin modell, 1 enklere, 2 bilde eller borte, 9 ikke bestemt. Og det den var før. */
+    lod: Uint8Array;
+    forrige: Uint8Array;
+    /** Da hver ting byttet sist, på skiftklokka. */
+    siden: Float32Array;
+    /** Da ruta først ble vist langt unna. 0 er alltid vært der, og -1 er ikke vist ennå. */
+    vist: number;
 };
 const V1 = { d: 0, h: 0, bred: 0 },
     TJ = { d: 0, y: 0 },
@@ -141,6 +166,9 @@ ting('stein', mod.stein);
 ting('kobber', mod.kobberstein);
 ting('leire', mod.leire, false);
 ting('urt', mod.urt, false, true);
+ting('pinne', bunn.pinne, false);
+ting('smaastein', bunn.smaastein, false);
+ting('siv', bunn.siv, false, true);
 ting('jern', mod.jernstein);
 ting('varmestein', mod.varmestein);
 ting('stjernemalm', mod.stjernemalm);
@@ -219,7 +247,7 @@ const w = new Float32Array(6),
     LETT = { paa: false };
 /** Eika i Dalen, grana i Storskogen, den brente i Ildlandet eller viftetreet i Tåkelandet. */
 const kjempeform = (x: number, z: number) => {
-    landIPunkt(x, z, w);
+    markI(x, z, w);
     return w[4] > 0.4 ? 2 : w[5] > 0.4 ? 3 : w[1] > 0.45 ? 1 : 0;
 };
 /** Samme tre ser ulikt ut der det vokser: vindbøyd furu ved havet, snø på grana i fjellet. */
@@ -230,7 +258,7 @@ const utgave = (t: Ting, tall: number) => {
         if (LETT.paa) return fra + (bare?.[0] ?? 0);
         return fra + (bare ? bare[Math.floor(tall * bare.length)] : Math.floor(tall * antall));
     };
-    landIPunkt(t.x, t.z, w);
+    markI(t.x, t.z, w);
     switch (t.slag) {
         case 'lauv':
             return en('lauv', t.s > (LETT.paa ? 1.05 : 1.12) ? [2, 0, 2] : [0, 1, 3, 1, 0]);
@@ -331,18 +359,26 @@ const SMAAMAKS: Partial<Record<Smaa, number>> = {
     ranke: 380,
     lavendel: 1100,
 };
-/** Hvor mange av småvekstene som tegnes, etter hvor langt ut i ringen de er (0-1). De store synes lengst. */
-const smaaDel = (s: Smaa, u: number, lav: boolean) => {
-    if (s === 'stokk' || s === 'siv' || s === 'vannlilje' || s === 'busk') return u < 0.7 ? 1 : 0.7;
-    if (s === 'lovdekke') return u < 0.35 ? 1 : u < 0.5 ? 0.5 : 0;
-    if (lav) return s === 'ranke' ? (u < 0.9 ? 0.5 : 0.15) : u < 0.9 ? 0.75 : 0.42;
-    if (s === 'mosepute') return u < 0.4 ? 1 : u < 0.6 ? 0.4 : 0;
-    if (s === 'smaastein' || s === 'blaabaer' || s === 'sopp')
-        return u < 0.5 ? 1 : u < 0.75 ? 0.5 : 0.15;
-    return u < 0.5 ? 1 : u < 0.75 ? 0.75 : 0.5;
+/** Hvor mange av småvekstene som er med, etter hvor langt ut mot kanten (`ut` meter) de står. De store synes lengst. */
+const smaaTynning = (s: Smaa, ut: number, lav: boolean): Tynning => {
+    const t = (fra: number, til: number, naer: number, fjern: number) => ({
+        fra: fra * ut,
+        til: til * ut,
+        naer,
+        fjern,
+    });
+    if (s === 'stokk' || s === 'siv' || s === 'vannlilje' || s === 'busk')
+        return t(0.6, 0.85, 1, 0.7);
+    if (s === 'lovdekke') return t(0.25, 0.5, 1, 0);
+    if (lav) return s === 'ranke' ? t(0.75, 1, 0.5, 0.15) : t(0.75, 1, 0.75, 0.42);
+    if (s === 'mosepute') return t(0.3, 0.6, 1, 0);
+    if (s === 'smaastein' || s === 'blaabaer' || s === 'sopp') return t(0.35, 0.8, 1, 0.15);
+    return t(0.35, 0.85, 1, 0.5);
 };
 type Gressrute = {
     kule: T.Sphere;
+    /** Er ruta vist? Da er tida den kom, skrevet i plassen til hvert strå. */
+    vist: boolean;
     m: Float32Array;
     c: Float32Array;
     /** Det høye gresset du vasser i. */
@@ -455,7 +491,19 @@ class Fotograf {
         this.mat.dispose();
     }
 }
-const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[] }) => {
+const SKIFTTALL_U = `uniform float skiftU; uniform vec3 jegU; uniform vec4 kantU; attribute float skift; varying float vSkift;\n${SKIFTTALL}`;
+/** Merker på bildenummeret: trær som tynnes ut langt borte, og holtene som tar over der trærne slutter. */
+const TYNNES = 0.2,
+    HOLTET = 0.4;
+/**
+ * `kant` er hvor holtene tar over for trærne (x til y meter), og hvor de som tynnes ut, blir borte (z til w).
+ */
+const bildestoff = (
+    bilde: T.Texture,
+    hoy: boolean,
+    former: { value: T.Vector3[] },
+    kant: { value: T.Vector4 }
+) => {
     const m = new T.MeshLambertMaterial({ map: bilde, alphaTest: 0.42, alphaToCoverage: hoy });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -463,7 +511,11 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
         kobleGjennomlys(s);
         s.uniforms.nattU = felles.natt;
         s.uniforms.formU = former;
+        s.uniforms.skiftU = skiftklokke;
+        s.uniforms.jegU = felles.jeg;
+        s.uniforms.kantU = kant;
         s.vertexShader =
+            SKIFTTALL_U +
             `attribute vec4 plass; attribute float bildeNr; varying vec3 vUlik; varying vec4 vHost; varying float vTop; uniform vec3 formU[${ANTALLFOTO}];\n` +
             HOST +
             s.vertexShader
@@ -472,8 +524,14 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
                     `#include <uv_vertex>
  // Annethvert bilde er speilvendt, så skogen ikke gjentar seg.
  float ulik = fract(sin(dot(plass.xz, vec2(12.9898, 78.233))) * 43758.5453), snudd = step(.5, fract(ulik * 7.));
- vec3 form = formU[int(bildeNr + .5)];
- vMapUv = (vec2(mod(bildeNr, ${BILDER}.), floor(bildeNr / ${BILDER}.)) + vec2(mix(uv.x, 1. - uv.x, snudd), uv.y / ${LUFT})) / ${BILDER}.;`
+ float nr = floor(bildeNr + .01), merke = bildeNr - nr, borte = length(plass.xz - jegU.xz);
+ vec3 form = formU[int(nr + .5)];
+ vSkift = skifttall(skift);
+ // Hvert tre bytter på sin egen avstand, så bare noen få er halvveis samtidig.
+ if (vSkift > 1.5 && borte > kantU.x) { float sin_ = mix(kantU.x, kantU.y - 9., fract(plass.x * 3.7 + plass.z * 5.3)), inn = smoothstep(sin_, sin_ + 9., borte); vSkift = inn <= 0. ? (merke > .3 ? 0. : 2.) : merke > .3 ? (inn < 1. ? inn : 2.) : inn - 3.; }
+ float tynn = merke > .1 && merke < .3 ? 1. - smoothstep(kantU.z, kantU.w, borte) : 1.;
+ if (merke > .3 && borte <= kantU.x) tynn = 0.;
+ vMapUv = (vec2(mod(nr, ${BILDER}.), floor(nr / ${BILDER}.)) + vec2(mix(uv.x, 1. - uv.x, snudd), uv.y / ${LUFT})) / ${BILDER}.;`
                 )
                 .replace(
                     '#include <begin_vertex>',
@@ -490,12 +548,16 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
                     // Bildet står rett opp, men lener seg mot deg når du ser det ovenfra.
                     `vec4 mvPosition = viewMatrix * vec4(transformed, 1.);
  vec3 oppV = viewMatrix[1].xyz; oppV = normalize(mix(oppV, vec3(0., 1., 0.), smoothstep(.25, .9, abs(oppV.z))));
- mvPosition.xyz += (vec3(1., 0., 0.) * position.x * form.x * (.92 + .2 * fract(ulik * 13.)) + oppV * position.y) * plass.w;
+ mvPosition.xyz += (vec3(1., 0., 0.) * position.x * form.x * (.92 + .2 * fract(ulik * 13.)) + oppV * position.y) * plass.w * tynn;
  gl_Position = projectionMatrix * mvPosition;`
                 );
         s.fragmentShader =
-            'varying vec3 vUlik; varying vec4 vHost; varying float vTop;\n' +
+            'varying vec3 vUlik; varying vec4 vHost; varying float vTop; varying float vSkift;\n' +
             s.fragmentShader
+                .replace(
+                    '#include <clipping_planes_fragment>',
+                    `#include <clipping_planes_fragment>\n ${SKIFTKAST}`
+                )
                 .replace(
                     '#include <map_fragment>',
                     `#include <map_fragment>
@@ -511,11 +573,12 @@ const bildestoff = (bilde: T.Texture, hoy: boolean, former: { value: T.Vector3[]
     m.customProgramCacheKey = () => 'taake-bilde';
     return m;
 };
-/** Mange bilder i ett tegnekall. Fem tall per tre. */
+/** Mange bilder i ett tegnekall. Fem tall per tre, og når det byttet eller kom. */
 class Bilder {
     readonly m: T.Mesh<T.InstancedBufferGeometry, T.Material>;
     private plass: T.InstancedBufferAttribute;
     private nr: T.InstancedBufferAttribute;
+    private skift: T.InstancedBufferAttribute;
     n = 0;
     private readonly maks: number;
     constructor(til: T.Object3D, mat: T.Material, maks: number) {
@@ -535,8 +598,11 @@ class Bilder {
         this.nr = new T.InstancedBufferAttribute(new Float32Array(maks), 1);
         this.plass.setUsage(T.DynamicDrawUsage);
         this.nr.setUsage(T.DynamicDrawUsage);
+        this.skift = new T.InstancedBufferAttribute(new Float32Array(maks), 1);
+        this.skift.setUsage(T.DynamicDrawUsage);
         g.setAttribute('plass', this.plass);
         g.setAttribute('bildeNr', this.nr);
+        g.setAttribute('skift', this.skift);
         this.m = new T.Mesh(g, mat);
         this.m.frustumCulled = false;
         til.add(this.m);
@@ -545,7 +611,7 @@ class Bilder {
         this.n = 0;
     }
     /** Ett tre fra ei liste med fem tall per tre. */
-    ett(a: Float32Array, i: number) {
+    ett(a: Float32Array, i: number, skift = 0, merke = 0) {
         if (this.n >= this.maks) return;
         const p = this.plass.array as Float32Array,
             o = this.n * 4;
@@ -553,10 +619,8 @@ class Bilder {
         p[o + 1] = a[i + 1];
         p[o + 2] = a[i + 2];
         p[o + 3] = a[i + 3];
-        (this.nr.array as Float32Array)[this.n++] = a[i + 4];
-    }
-    alle(a: Float32Array) {
-        for (let i = 0; i < a.length; i += 5) this.ett(a, i);
+        (this.skift.array as Float32Array)[this.n] = skift;
+        (this.nr.array as Float32Array)[this.n++] = a[i + 4] + merke;
     }
     ferdig() {
         this.m.geometry.instanceCount = this.n;
@@ -564,6 +628,7 @@ class Bilder {
         for (const [q, k] of [
             [this.plass, 4],
             [this.nr, 1],
+            [this.skift, 1],
         ] as const) {
             q.clearUpdateRanges();
             q.addUpdateRange(0, this.n * k);
@@ -595,13 +660,19 @@ class Bilderring {
         for (const d of this.deler) d.tom();
         for (const b of this.boks) b.makeEmpty();
     }
-    /** Alt i ei rute, som ligger `i` og `j` ruter unna deg. */
-    legg(i: number, j: number, a: Float32Array) {
+    /**
+     * Alt i ei rute, som ligger `i` og `j` ruter unna deg. `skift` er når ruta kom. Med `tredje` blir hvert tredje
+     * tre borte langt unna, der trærne skjuler hverandre.
+     */
+    legg(i: number, j: number, a: Float32Array, skift = 0, merke = 0, tredje: 0 | 1 | 2 = 0) {
         const n = this.inne,
             k = j < -n && i >= -n ? 0 : i > n && j >= -n ? 1 : j > n && i <= n ? 2 : 3,
             { min, max } = this.boks[k];
-        this.deler[k].alle(a);
+        if (a.length < 40 * 5) tredje = 0;
         for (let q = 0; q < a.length; q += 5) {
+            const tynnes = tredje && (q / 5) % 3 === 1;
+            if (tynnes && tredje === 2) continue;
+            this.deler[k].ett(a, q, skift, tynnes ? TYNNES : merke);
             const r = a[q + 3];
             min.set(
                 Math.min(min.x, a[q] - r),
@@ -754,7 +825,7 @@ const rutekule = (i: number, j: number, side: number) => {
         Math.hypot(side * 0.71, (topp - lav) / 2) + 1.8
     );
 };
-type Blomstrute = { kule: T.Sphere; m: Float32Array; c: Float32Array };
+type Blomstrute = { kule: T.Sphere; vist: boolean; m: Float32Array; c: Float32Array };
 type Synlig = { kule: T.Sphere; med: boolean };
 /**
  * Sant når noe i bildet ikke er tegnet. Ruter rett ved siden av linsa kan treffe det smale synsfeltet
@@ -882,6 +953,7 @@ export class Natur {
     private gress: Mange;
     private gressUte: Mange;
     private hoygress: Mange;
+    private hoygressUte: Mange;
     private blomst: Mange;
     private smaa: Record<Smaa, Mange>;
     /** Enklere blomster fra 12 meter og utover. På svake maskiner er alle enkle. */
@@ -890,17 +962,31 @@ export class Natur {
     private flekker: Flekker;
     private blomstruter = new Map<string, Blomstrute>();
     /** Rutene rundt deg, og om de er i bildet. */
-    private gressliste: (Synlig & { g: Gressrute; del: number; d: number })[] = [];
+    private gressliste: (Synlig & { g: Gressrute; d: number })[] = [];
     private blomstliste: (Synlig & { r: Blomstrute })[] = [];
     private blomstHer = '';
     private stoffer: T.Material[] = [];
     private blad: T.Material;
     private fast: T.Material;
+    private bladskygge: T.Material;
+    private fastskygge: T.Material;
     private til: T.Object3D;
     private gressruter = new Map<string, Gressrute>();
     private her = '';
     private gressHer = '';
     private valgt = { x: 1e9, z: 1e9 };
+    /** Da må det velges på nytt, fordi noe er ferdig med å bytte. */
+    private nyttValg = Infinity;
+    /** Alle rutene rundt deg der hvert tre står for seg, de nærmeste først, og hvor mange av dem som er klare. */
+    private skive: [i: number, j: number, d: number][] = [];
+    private klare = 0;
+    private medFall = 0;
+    private tur = 0;
+    /** Ruta du sto i da trærne sist ble lagt ut, og når det var. */
+    private midten: [number, number] = [0, 0];
+    private lagt = 0;
+    private forX = 1e9;
+    private forZ = 1e9;
     private nr = 0;
     private mangler = true;
     /** Det eleven har hogd eller plukket, og når det er tilbake. */
@@ -941,90 +1027,145 @@ export class Natur {
     private dekkeTid = 0;
 
     constructor(til: T.Object3D, hoy: boolean, tegner: T.WebGLRenderer) {
-        const niva = (this.niva = hoy ? Math.max(1, kvalitet.niva) : 0),
-            velg = <X>(l: [X, X, X, X]) => l[niva],
+        const niva = (this.niva = hoy ? Math.max(1, kvalitet.natur) : 0),
+            // Ultra+ får det siste tallet.
+            velg = <X>(l: [X, X, X, X, X]) => l[niva],
             // Så mye lenger ut modellene rekker på de høyeste valgene, og så mange flere det blir av dem.
-            ut0 = velg([1, 1, 1.4, 1.9]),
+            ut0 = velg([1, 1, 1.4, 1.9, 2.3]),
             flere = ut0 * ut0;
         LETT.paa = !hoy;
         this.til = til;
-        this.fjernt = velg([6, 11, 13, 15]);
-        const R = (this.naerRuter = velg([2, 3, 4, 5]));
+        this.fjernt = velg([6, 11, 13, 15, 17]);
+        const R = (this.naerRuter = velg([2, 3, 4, 5, 6]));
         for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) this.innerst.push([i, j]);
         this.innerst.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
-        this.d0 = velg([13, 34, 48, 65]);
-        this.d1 = velg([44, 118, 165, 224]);
-        this.gressRadius = velg([2, 4, 6, 8]);
-        this.blad = bladstoff(hoy);
-        this.fast = stoff();
-        this.stoffer.push(this.blad, this.fast);
-        this.foto = new Fotograf(tegner, velg([160, 224, 288, 320]));
-        const bs = bildestoff(this.foto.maal.texture, hoy, this.foto.former);
+        this.d0 = velg([13, 34, 48, 65, 90]);
+        this.d1 = velg([44, 118, 165, 224, 300]);
+        this.gressRadius = velg([2, 4, 6, 8, 10]);
+        this.blad = medSkift(bladstoff(hoy));
+        this.fast = medSkift(stoff());
+        this.bladskygge = medSkift(lovskygge());
+        this.fastskygge = skiftskygge();
+        this.stoffer.push(this.blad, this.fast, this.bladskygge, this.fastskygge);
+        for (let j = -this.fjernt; j <= this.fjernt; j++)
+            for (let i = -this.fjernt; i <= this.fjernt; i++)
+                if (i * i + j * j <= (this.fjernt + 0.5) ** 2)
+                    this.skive.push([i, j, Math.max(Math.abs(i), Math.abs(j))]);
+        this.skive.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2);
+        this.foto = new Fotograf(tegner, velg([160, 224, 288, 320, 320]));
+        const kant = (this.fjernt - 2) * RUTE,
+            bs = bildestoff(this.foto.maal.texture, hoy, this.foto.former, {
+                value: new T.Vector4(kant, kant + RUTE, 5 * RUTE, 6 * RUTE),
+            });
         this.stoffer.push(bs);
         this.jordene = new Jordene(til, hoy);
         this.stubber = new Mange(til, bunn.stubbe(), 40, this.blad).faste(70);
         this.hakkene = new Mange(til, mod.hogghakk(), 6, this.fast, false);
-        this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000]));
+        this.bilderNaer = new Bilder(til, bs, velg([2400, 4600, 7000, 10000, 14000]));
         this.bilderFjern = new Bilderring(
             til,
             bs,
-            velg([8500, 24000, 34000, 44000]),
+            velg([8500, 24000, 34000, 44000, 54000]),
             this.naerRuter,
             -2.5
         );
         this.bilderHolt = new Bilderring(
             til,
             bs,
-            velg([2600, 9000, 14000, 18000]),
+            velg([2600, 9000, 14000, 18000, 20000]),
             // Ringen av holt er rund, så hullet i midten er det største kvadratet som får plass i den.
-            Math.floor((this.fjernt + 0.5) / Math.SQRT2),
+            Math.floor((this.fjernt - 3.5) / Math.SQRT2),
             -2
         );
         this.maksNaer = flere;
         // Trærne tegnes de nærmeste først. Da slipper skjermkortet å male det de skjuler.
         this.bilderNaer.m.renderOrder = -3;
         const ut = this.gressRadius * GRUTE - 2,
-            gs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
-            hs = bunn.hoygresstoff(ut);
+            R0 = this.gressRadius,
+            kantG = (R0 + 1) * GRUTE,
+            /** Stråene i ei rute: tette ved føttene dine, og glisnere utover. */
+            tett = (this.tett =
+                R0 < 3
+                    ? { fra: 10, til: 26, naer: 0.52, fjern: 0.38 }
+                    : { fra: 8, til: R0 * GRUTE * 0.85, naer: 0.92, fjern: 0.4 }),
+            mer = R0 < 3 ? 1.35 : 1.1,
+            // De fine tuene står bare i rutene rundt deg. På de to laveste valgene er det ni ruter, ikke 25.
+            F = (this.fintGress = niva > 1 ? 3 : 1),
+            bytt = (inn: boolean) => ({
+                fra: F > 1 ? (F - 1) * GRUTE : 6,
+                til: F * GRUTE - 1.5,
+                ut: inn,
+            }),
+            straa = (veksle?: { fra: number; til: number; ut: boolean }) => {
+                const m = medTynning(
+                    rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
+                    tett,
+                    veksle
+                );
+                this.stoffer.push(m);
+                return m;
+            },
+            hoyt = (this.hoytTett = {
+                ...tett,
+                naer: Math.min(1, tett.naer * mer),
+                fjern: tett.fjern * mer,
+            }),
+            // Det høye gresset har en fin og en grov utgave, som det korte. Hver tue bytter på sin egen avstand.
+            hs = medTynning(bunn.hoygresstoff(ut), hoyt, bytt(true)),
+            hsUte = medTynning(bunn.hoygresstoff(ut), hoyt, bytt(false));
+        this.stoffer.push(hs, hsUte);
         this.gress = new Mange(
             til,
             mod.gress(hoy),
-            velg([3600, 10000, 20000, 34000]),
-            gs,
+            velg([3600, 12000, 24000, 40000, 44000]),
+            straa(bytt(true)),
             false
         ).faste();
         this.gressUte = new Mange(
             til,
             mod.gressUte(),
-            velg([3400, 13000, 34000, 62000]),
-            gs,
+            velg([3400, 15000, 38000, 68000, 100000]),
+            straa(bytt(false)),
             false
         ).faste();
         this.hoygress = new Mange(
             til,
             bunn.hoygress(hoy),
-            velg([1700, 5600, 13000, 24000]),
+            velg([1700, 5600, 13000, 24000, 36000]),
             hs,
             false
         ).faste();
         this.hoygress.m.name = 'hoygress';
+        this.hoygressUte = new Mange(
+            til,
+            bunn.hoygressUte(),
+            velg([1700, 5600, 13000, 24000, 36000]),
+            hsUte,
+            false
+        ).faste();
+        this.hoygressUte.m.name = 'hoygressUte';
         this.blomst = new Mange(
             til,
             mod.blomst(hoy).scale(VILL, VILL, VILL),
-            Math.round(900 * flere),
-            gs,
+            Math.round(1200 * flere),
+            straa(hoy ? bytt(true) : undefined),
             false
         ).faste();
         if (hoy)
             this.blomstMidt = new Mange(
                 til,
                 mod.blomst(false).scale(VILL, VILL, VILL),
-                Math.round(900 * flere),
-                gs,
+                Math.round(1200 * flere),
+                straa(bytt(false)),
                 false
             ).faste();
-        const blomstUt = velg([125, 185, 220, 260]),
-            fs = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt, ut);
+        const blomstUt = velg([125, 185, 220, 260, 280]),
+            fs = medTynning(rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), blomstUt, ut), {
+                fra: 1e5,
+                til: 2e5,
+                naer: 1.1,
+                fjern: 1.1,
+            });
         this.stoffer.push(fs);
         this.blomstUte = new Mange(
             til,
@@ -1039,11 +1180,9 @@ export class Natur {
         this.gress.m.receiveShadow =
             this.gressUte.m.receiveShadow =
             this.hoygress.m.receiveShadow =
+            this.hoygressUte.m.receiveShadow =
             this.blomst.m.receiveShadow =
                 true;
-        const ss = rekkevidde(stoff({ side: T.DoubleSide }, 'smaa'), ut),
-            sb = rekkevidde(bladstoff(hoy), ut);
-        this.stoffer.push(gs, hs, ss, sb);
         const lag: Record<Smaa, () => T.BufferGeometry> = {
             storbregne: () => bunn.storbregne(hoy),
             taakebregne: () => bunn.storTaakebregne(hoy),
@@ -1070,13 +1209,26 @@ export class Natur {
         };
         this.smaa = Object.fromEntries(
             SMAA.map((k) => {
-                const m = new Mange(
-                    til,
-                    lag[k](),
-                    Math.round((SMAAMAKS[k] ?? 420) * (hoy ? flere * (niva > 1 ? 1.4 : 1) : 0.6)),
-                    BLADET.includes(k) ? sb : ss,
-                    false
-                ).faste();
+                const t = (this.smaaTett[k] = smaaTynning(k, kantG, !hoy)),
+                    stoffet = medTynning(
+                        rekkevidde(
+                            BLADET.includes(k)
+                                ? bladstoff(hoy)
+                                : stoff({ side: T.DoubleSide }, 'smaa'),
+                            ut
+                        ),
+                        t
+                    ),
+                    m = new Mange(
+                        til,
+                        lag[k](),
+                        Math.round(
+                            (SMAAMAKS[k] ?? 420) * (hoy ? flere * (niva > 1 ? 1.4 : 1) : 0.6)
+                        ),
+                        stoffet,
+                        false
+                    ).faste();
+                this.stoffer.push(stoffet);
                 m.m.receiveShadow = true;
                 m.m.name = k;
                 return [k, m];
@@ -1084,6 +1236,11 @@ export class Natur {
         ) as Record<Smaa, Mange>;
     }
     private maksNaer = 1;
+    private tett: Tynning;
+    private hoytTett: Tynning;
+    private smaaTett = {} as Record<Smaa, Tynning>;
+    /** Så mange ruter unna brukes det fine gresset. Ett strå om gangen bytter til det grove i den siste. */
+    private fintGress: number;
     /** Bygger en modell og tar bildet av den første gangen den trengs. Da starter spillet fortere. */
     private klar(a: number) {
         if (this.naer[a]) return;
@@ -1091,7 +1248,13 @@ export class Natur {
             g = q.naer(),
             mat = q.blad ? this.blad : this.fast,
             f = this.maksNaer,
-            m = (this.naer[a] = new Mange(this.til, g, Math.round(q.maks[0] * f), mat).faste());
+            m = (this.naer[a] = new Mange(
+                this.til,
+                g,
+                Math.round(q.maks[0] * f * 1.3),
+                mat
+            ).faste());
+        m.m.customDepthMaterial = q.blad ? this.bladskygge : this.fastskygge;
         m.m.name = `${q.slag}${a}`;
         m.m.renderOrder = -5;
         if (q.bilde) this.foto.ta(a, [{ g, x: 0, s: 1 }], !!q.host);
@@ -1105,10 +1268,11 @@ export class Natur {
             m = new Mange(
                 this.til,
                 q.mellom(),
-                Math.round(q.maks[1] * this.maksNaer),
+                Math.round(q.maks[1] * this.maksNaer * 1.3),
                 q.blad ? this.blad : this.fast,
                 this.niva > 1
             ).faste();
+            m.m.customDepthMaterial = q.blad ? this.bladskygge : this.fastskygge;
             m.m.name = `${q.slag}${a} mellom`;
             m.m.renderOrder = -4;
             this.mellom[a] = m;
@@ -1153,8 +1317,9 @@ export class Natur {
     glemGress(x: number, z: number, d: number) {
         for (let j = Math.floor((z - d) / GRUTE); j <= Math.floor((z + d) / GRUTE); j++)
             for (let i = Math.floor((x - d) / GRUTE); i <= Math.floor((x + d) / GRUTE); i++)
-                this.gressruter.delete(`${i},${j}`);
-        this.gressHer = '';
+                if (this.gressruter.delete(`${i},${j}`)) this.nyttGress.add(`${i},${j}`);
+        this.halvGress = null;
+        this.gressHer = this.gressMidt = '';
     }
     private hent(i: number, j: number) {
         const k = `${i},${j}`;
@@ -1176,21 +1341,23 @@ export class Natur {
                     Q.multiply(Q2.setFromAxisAngle(HOYRE, (rutetall(n, i, j) - 0.5) * 0.24));
                 M.compose(P.set(t.x, t.y - 0.05, t.z), Q, S.setScalar(t.s)).toArray(m, n * 16);
             });
-            r = { ting: l, art, m, fjern: new Float32Array(0), fall: null, brukt: 0 };
+            r = {
+                ting: l,
+                art,
+                m,
+                fjern: new Float32Array(0),
+                fall: null,
+                brukt: 0,
+                lod: new Uint8Array(l.length).fill(9),
+                forrige: new Uint8Array(l.length),
+                siden: new Float32Array(l.length),
+                vist: -1,
+            };
             this.ruter.set(k, r);
             this.fyll(r);
         }
         r.brukt = this.nr;
         return r;
-    }
-    /** Langt unna i tett skog skjuler trærne hverandre. Der holder det med to av tre. */
-    private glissen(r: Rute) {
-        const a = r.fjern;
-        if (a.length < 40 * 5) return a;
-        const ut: number[] = [];
-        for (let i = 0; i < a.length; i += 5)
-            if ((i / 5) % 3 !== 1) for (let k = 0; k < 5; k++) ut.push(a[i + k]);
-        return new Float32Array(ut);
     }
     private skjult(t: Ting) {
         return this.borte.has(t.id) || this.levende.has(t.id);
@@ -1421,10 +1588,11 @@ export class Natur {
             }
     }
     private lilje(x: number, z: number) {
-        const f = landIPunkt(x, z, VEKT);
+        const f = markI(x, z, VEKT);
         return f[0] + f[1] + f[5] > 0.6;
     }
-    private lagGress(i: number, j: number): Gressrute {
+    /** Regner ut ei rute med gress, litt om gangen: den stopper etter hver bit, så bildet ikke må vente. */
+    private *lagGress(i: number, j: number): Generator<undefined, Gressrute> {
         const m: number[] = [],
             c: number[] = [],
             hm: number[] = [],
@@ -1505,13 +1673,14 @@ export class Natur {
             G.vann = vann;
             G.dekke = mellom(ds);
             G.iBy = iBy;
-            landIPunkt(x, z, w);
+            markI(x, z, w);
             return G;
         };
 
         /* småvekstene: hver landsdel og hvert slag mark har sine egne */
-        const antallSmaa = [36, 78, 104, 140][this.niva];
+        const antallSmaa = [36, 78, 104, 140, 150][this.niva];
         for (let k = 0; k < antallSmaa; k++) {
+            if (k % 26 === 25) yield;
             const p = punkt(
                 X0 + rutetall(i, j, k * 2 + 507) * GRUTE,
                 Z0 + rutetall(j, i, k * 2 + 508) * GRUTE,
@@ -1630,8 +1799,10 @@ export class Natur {
         }
 
         /* gresset og blomstene. Tettere på maskiner som tåler det. */
-        const antall = [310, 450, 560, 680][this.niva];
+        const antall = [310, 450, 560, 680, 720][this.niva];
+        yield;
         for (let k = 0; k < antall; k++) {
+            if (k % 90 === 89) yield;
             const p = punkt(
                 X0 + rutetall(i, j, k * 2 + 7) * GRUTE,
                 Z0 + rutetall(j, i, k * 2 + 8) * GRUTE,
@@ -1692,7 +1863,8 @@ export class Natur {
                 }
                 continue;
             }
-            const felt = blomsterfelt(x, z),
+            // På øya står de litt lenger fra hverandre, så stien og folkene synes.
+            const felt = blomsterfelt(x, z) - (vedOya(x, z) ? 0.13 : 0),
                 blom =
                     (kant > 0.2 && k % 2 === 0) ||
                     (w[0] + w[2] + w[1] * 0.5 + w[3] * 0.6 > 0.5 &&
@@ -1724,111 +1896,176 @@ export class Natur {
                 c.push(f[0], f[1], f[2]);
             }
         }
+        // De stråene som blir stående lengst når ruta kommer på avstand, ligger først.
+        const o = etterRang(m),
+            oh = etterRang(hm),
+            ob = etterRang(b);
         return {
-            m: new Float32Array(m),
-            c: new Float32Array(c),
-            h: new Float32Array(hm),
-            hc: new Float32Array(hc),
-            b: new Float32Array(b),
-            bc: new Float32Array(bc),
+            m: sorter(m, o, 16),
+            c: sorter(c, o, 3),
+            h: sorter(hm, oh, 16),
+            hc: sorter(hc, oh, 3),
+            b: sorter(b, ob, 16),
+            bc: sorter(bc, ob, 3),
             kule: rutekule(i, j, GRUTE),
+            vist: false,
             smaa: Object.fromEntries(
-                Object.entries(smaa).map(([k, l]) => [k, new Float32Array(l)])
+                Object.entries(smaa).map(([k, l]) => [k, sorter(l, etterRang(l), 16)])
             ),
         };
     }
+    /** Ruter som er regnet ut på nytt fordi noe endret seg der. De skal ikke gro fram igjen. */
+    private nyttGress = new Set<string>();
+    private gressMidt = '';
+    /** Ruta vi holder på med. */
+    private halvGress: { n: string; jobb: Generator<undefined, Gressrute> } | null = null;
+    private gressSist = 0;
     private leggGress(cx: number, cz: number, ms: number) {
         const R = this.gressRadius,
-            /** Så mange ruter unna brukes det fine gresset. */
-            fint = this.niva > 1 ? 3 : 2,
+            fint = this.fintGress,
             i0 = Math.floor(cx / GRUTE),
             j0 = Math.floor(cz / GRUTE),
-            k = `${i0},${j0}`;
+            k = `${i0},${j0}`,
+            liste = this.gressliste,
+            tid = skiftklokke.value;
+        let fyllNaa = false;
         if (k !== this.gressHer) {
-            const start = performance.now(),
-                liste = this.gressliste;
+            const start = performance.now();
             let mangler = false;
-            liste.length = 0;
-            for (let d = 0; d <= R; d++)
-                for (let j = -d; j <= d; j++)
+            for (let d = 0; d <= R && !mangler; d++)
+                for (let j = -d; j <= d && !mangler; j++)
                     for (let i = -d; i <= d; i++) {
                         if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
                         const n = `${i0 + i},${j0 + j}`;
-                        let g = this.gressruter.get(n);
-                        if (!g) {
-                            if (d > 1 && performance.now() - start > ms) {
-                                mangler = true;
-                                continue;
-                            }
-                            this.gressruter.set(n, (g = this.lagGress(i0 + i, j0 + j)));
+                        if (this.gressruter.has(n)) continue;
+                        if (this.halvGress?.n !== n)
+                            this.halvGress = { n, jobb: this.lagGress(i0 + i, j0 + j) };
+                        const { jobb } = this.halvGress;
+                        // Rutene ved føttene dine må være der. Resten får ta den tida det tar.
+                        while (d <= 1 || performance.now() - start < ms) {
+                            const q = jobb.next();
+                            if (!q.done) continue;
+                            this.gressruter.set(n, q.value);
+                            this.halvGress = null;
+                            break;
                         }
-                        // Glissere og grovere lenger ute, der du ikke ser forskjellen.
-                        const del =
-                            d < fint
-                                ? R < 3
-                                    ? 0.52
-                                    : 0.92
-                                : R < 3
-                                  ? 0.38
-                                  : d < R * 0.75
-                                    ? 0.7
-                                    : 0.4;
-                        liste.push({ kule: g.kule, med: false, g, del, d });
+                        if (this.halvGress) {
+                            mangler = true;
+                            break;
+                        }
                     }
-            if (!mangler) this.gressHer = k;
-        } else if (!manglerNoe(this.gressliste)) return;
-        const liste = this.gressliste;
-        velgSynlige(liste);
-        const fyll = (
-            m: Mange,
-            a: 'm' | 'b' | 'h',
-            f: 'c' | 'bc' | 'hc',
-            med: (naer: boolean) => boolean,
-            mer = 1
-        ) => {
-            m.tom();
-            const c = egneFarger(m.m);
-            for (const { g, del, d, med: synlig } of liste) {
-                if (!synlig || !med(d < fint)) continue;
-                const fra = m.m.count;
-                m.leggMange(
-                    g[a].subarray(0, Math.ceil((g[a].length / 16) * Math.min(1, del * mer)) * 16)
-                );
-                c.set(g[f].subarray(0, (m.m.count - fra) * 3), fra * 3);
+            // Å legge alt ut på nytt koster. Mens rutene ytterst regnes ut, holder det noen ganger i sekundet.
+            if (k !== this.gressMidt || !mangler || tid - this.gressSist > 0.25) {
+                fyllNaa = true;
+                this.gressMidt = k;
+                this.gressSist = tid;
+                liste.length = 0;
+                for (let d = 0; d <= R; d++)
+                    for (let j = -d; j <= d; j++)
+                        for (let i = -d; i <= d; i++) {
+                            if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
+                            const n = `${i0 + i},${j0 + j}`,
+                                g = this.gressruter.get(n);
+                            if (!g) continue;
+                            if (!g.vist) {
+                                g.vist = true;
+                                if (!skiftklokke.straks && !this.nyttGress.delete(n))
+                                    for (const l of [g.m, g.h, g.b, ...Object.values(g.smaa)])
+                                        merk(l, tid);
+                            }
+                            liste.push({ kule: g.kule, med: false, g, d });
+                        }
+                if (!mangler) {
+                    this.gressHer = k;
+                    if (this.gressruter.size > (this.niva > 1 ? 700 : 320))
+                        for (const n of this.gressruter.keys()) {
+                            const [i, j] = n.split(',').map(Number);
+                            if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) > R + 2)
+                                this.gressruter.delete(n);
+                        }
+                }
             }
-            m.ferdig();
-        };
-        fyll(this.gress, 'm', 'c', (n) => n);
-        fyll(this.gressUte, 'm', 'c', (n) => !n);
-        fyll(this.hoygress, 'h', 'hc', () => true, R < 3 ? 1.35 : 1.1);
-        const midt = this.blomstMidt;
-        fyll(this.blomst, 'b', 'bc', (n) => n || !midt);
-        if (midt) fyll(midt, 'b', 'bc', (n) => !n);
+        }
+        if (!fyllNaa && !manglerNoe(liste)) return;
+        velgSynlige(liste);
+        const /** Så nær deg kan det nærmeste strået i ei rute `d` ruter unna stå. */
+            naermest = (d: number) => Math.max(0, d - 1) * GRUTE,
+            fyll = (
+                m: Mange,
+                a: 'm' | 'b' | 'h',
+                f: 'c' | 'bc' | 'hc',
+                tynning: Tynning,
+                med: (d: number) => boolean
+            ) => {
+                m.tom();
+                const c = egneFarger(m.m),
+                    grupper: Gruppe[] = [];
+                for (const { g, d, med: synlig } of liste) {
+                    if (!synlig || !med(d)) continue;
+                    const fra = m.m.count;
+                    m.leggMange(
+                        g[a].subarray(0, antallMed(g[a], delVed(tynning, naermest(d))) * 16)
+                    );
+                    const n = m.m.count - fra;
+                    c.set(g[f].subarray(0, n * 3), fra * 3);
+                    grupper.push({ kule: g.kule, fra, n });
+                }
+                m.ferdig(grupper);
+            },
+            midt = this.blomstMidt,
+            inne = (d: number) => d <= fint,
+            ute = (d: number) => d >= fint - 1,
+            alle = () => true;
+        fyll(this.gress, 'm', 'c', this.tett, inne);
+        fyll(this.gressUte, 'm', 'c', this.tett, ute);
+        fyll(this.hoygress, 'h', 'hc', this.hoytTett, inne);
+        fyll(this.hoygressUte, 'h', 'hc', this.hoytTett, ute);
+        fyll(this.blomst, 'b', 'bc', this.tett, midt ? inne : alle);
+        if (midt) fyll(midt, 'b', 'bc', this.tett, ute);
         for (const s of SMAA) {
-            const m = this.smaa[s];
+            const m = this.smaa[s],
+                grupper: Gruppe[] = [];
             m.tom();
             for (const { g, d, med } of liste) {
                 const a = g.smaa[s];
                 if (!a || !med) continue;
-                const n = a.length / 16;
-                m.leggMange(a.subarray(0, Math.round(n * smaaDel(s, d / (R + 1), R < 3)) * 16));
+                const fra = m.m.count;
+                m.leggMange(
+                    a.subarray(0, antallMed(a, delVed(this.smaaTett[s], naermest(d))) * 16)
+                );
+                grupper.push({ kule: g.kule, fra, n: m.m.count - fra });
             }
-            m.ferdig();
+            m.ferdig(grupper);
         }
-        if (this.gressruter.size > (this.niva > 1 ? 900 : 420)) this.gressruter.clear();
     }
     /** Deler det nærmeste i fine modeller, enklere modeller og bilder, etter hvor langt unna hver ting er. */
     private velg(cx: number, cz: number) {
         this.valgt.x = cx;
         this.valgt.z = cz;
-        const i0 = Math.floor(cx / RUTE),
-            j0 = Math.floor(cz / RUTE),
+        // Rutene deles i nære og fjerne samtidig for alt. Derfor brukes midten fra da ringen ble lagt.
+        const [i0, j0] = this.midten,
+            tid = skiftklokke.value,
             a2 = this.d0 * this.d0,
-            b2 = this.d1 * this.d1;
+            b2 = this.d1 * this.d1,
+            // Et tre på grensa skal ikke bytte fram og tilbake når du går litt hit og dit.
+            seig = (naa: boolean) => (naa ? 1.12 : 1);
+        this.nyttValg = Infinity;
         for (const m of this.naer) m?.tom();
         for (const m of this.mellom) m?.tom();
         this.bilderNaer.tom();
         this.flekker.tom();
+        const modell = (a: number, lod: number) => {
+                if (lod === 0) this.klar(a);
+                return lod === 0 ? this.naer[a] : lod === 1 ? this.enklere(a) : null;
+            },
+            legg = (r: Rute, n: number, lod: number, fn: number, skift: number) => {
+                const m = modell(r.art[n], lod);
+                if (m) {
+                    if (m.m.count >= m.maks) return false;
+                    m.en(r.m, n, skift);
+                } else if (fn >= 0) this.bilderNaer.ett(r.fjern, fn, skift);
+                return true;
+            };
         for (const [i, j] of this.innerst) {
             const r = this.ruter.get(`${i0 + i},${j0 + j}`);
             if (!r) continue;
@@ -1838,23 +2075,38 @@ export class Natur {
                     a = r.art[n];
                 if (this.skjult(t)) continue;
                 const bilde = a < ANTALLBILDE,
-                    fn = f;
+                    fn = bilde ? f : -1,
+                    q = MODELL[a],
+                    var_ = r.lod[n];
                 if (bilde) f += 5;
                 // Store trær og steiner beholder den fine modellen lenger.
                 const d2 = (t.x - cx) ** 2 + (t.z - cz) ** 2,
-                    d = d2 / (t.s * MODELL[a].syn) ** 2;
+                    d = d2 / (t.s * q.syn) ** 2;
                 if (bilde && d2 > 700) {
                     const g = (r.fall ??= this.fallUnder(r));
                     // Inne i skogen er bakken alt mørk. Der trengs ingen flekk under hvert tre.
                     if (g[n * 2] < 90) this.flekker.legg(t, g[n * 2], g[n * 2 + 1]);
                 }
-                let m: Mange | null = null;
-                if (d < a2 || (!MODELL[a].mellom && d < a2 * 5)) {
-                    this.klar(a);
-                    m = this.naer[a];
-                } else if (d < b2) m = this.enklere(a);
-                if (m && m.m.count < m.maks) m.en(r.m, n);
-                else if (bilde) this.bilderNaer.ett(r.fjern, fn);
+                let lod =
+                    d < (q.mellom ? a2 : a2 * 5) * seig(var_ === 0)
+                        ? 0
+                        : q.mellom && d < b2 * seig(var_ < 2)
+                          ? 1
+                          : 2;
+                if (lod < 2 && (modell(a, lod)?.m.count ?? 0) >= (modell(a, lod)?.maks ?? 0))
+                    lod = 2;
+                if (lod !== var_) {
+                    r.siden[n] = var_ === 9 ? 0 : tid;
+                    r.forrige[n] = var_;
+                    r.lod[n] = lod;
+                }
+                const s = r.siden[n];
+                if (s && tid - s < SKIFTTID) {
+                    // Begge er med mens den ene glir over i den andre.
+                    legg(r, n, r.forrige[n], fn, -s);
+                    legg(r, n, lod, fn, s);
+                    this.nyttValg = Math.min(this.nyttValg, tid + SKIFTTID + 0.03);
+                } else legg(r, n, lod, fn, 0);
             }
         }
         for (const m of this.naer) m?.ferdig();
@@ -1868,6 +2120,25 @@ export class Natur {
                 this.stubber.legg(t.x, t.y - 0.05, t.z, t.r, [b, 0.42 + b * 0.3, b]);
             }
         this.stubber.ferdig();
+    }
+    /** Legger ut alle trærne som er bilder, i rutene utenfor de nærmeste. */
+    private leggTraer(i0: number, j0: number) {
+        const ytre = this.bilderFjern,
+            naer = this.naerRuter;
+        this.lagt = skiftklokke.value;
+        this.midten = [i0, j0];
+        this.valgt.x = 1e9;
+        ytre.tom();
+        for (const [i, j, d] of this.skive) {
+            const r = this.ruter.get(`${i0 + i},${j0 + j}`);
+            if (!r) continue;
+            r.brukt = this.nr;
+            if (r.vist < 0) r.vist = skiftklokke.straks ? 0 : this.lagt;
+            if (d > naer) ytre.legg(i, j, r.fjern, r.vist, 0, this.niva > 1 ? 0 : d > 6 ? 2 : 1);
+        }
+        ytre.ferdig();
+        if (this.ruter.size > 1500)
+            for (const [n, r] of this.ruter) if (this.nr - r.brukt > 3) this.ruter.delete(n);
     }
     /** Hellingen under hvert tre. 99 betyr at det står inne i en tett skog. */
     private fallUnder(r: Rute) {
@@ -1893,7 +2164,7 @@ export class Natur {
                 z = (j + (Math.floor(k / 6) + rutetall(j - k, i, 62)) / 6) * FRUTE;
             if (blomsterfelt(x, z) < 0.27 || Math.hypot(x, z) < BYRADIUS + 4) continue;
             if (paaJordet(x, z)) continue;
-            landIPunkt(x, z, VEKT);
+            markI(x, z, VEKT);
             if (VEKT[0] + VEKT[2] + VEKT[1] * 0.5 < 0.5) continue;
             const v = veiVed(x, z, V1);
             if (v.d < v.bred + 2) continue;
@@ -1909,7 +2180,12 @@ export class Natur {
             m.push(...M.elements);
             c.push(...BLOMST[blomstefarge(x, z, stoy(x / 21, z / 21), k % 6 === 0 ? 1 : 0)]);
         }
-        return { kule: rutekule(i, j, FRUTE), m: new Float32Array(m), c: new Float32Array(c) };
+        return {
+            kule: rutekule(i, j, FRUTE),
+            vist: false,
+            m: new Float32Array(m),
+            c: new Float32Array(c),
+        };
     }
     /** Blomsterengene synes også der gresset er krympet bort. */
     private leggBlomster(cx: number, cz: number, ms: number) {
@@ -1934,6 +2210,10 @@ export class Natur {
                             }
                             this.blomstruter.set(n, (r = this.lagBlomstrute(i0 + i, j0 + j)));
                         }
+                        if (!r.vist) {
+                            r.vist = true;
+                            if (!skiftklokke.straks) merk(r.m, skiftklokke.value);
+                        }
                         if (r.m.length) this.blomstliste.push({ kule: r.kule, med: false, r });
                     }
             if (!mangler) this.blomstHer = k;
@@ -1941,15 +2221,22 @@ export class Natur {
         velgSynlige(this.blomstliste);
         const b = this.blomstUte;
         b.tom();
-        const c = egneFarger(b.m);
+        const c = egneFarger(b.m),
+            grupper: Gruppe[] = [];
         for (const { r, med } of this.blomstliste) {
             if (!med) continue;
-            const fra = b.m.count;
+            const fra = b.m.count,
+                n = Math.min(r.m.length / 16, b.maks - fra);
             b.leggMange(r.m);
-            c.set(r.c.subarray(0, (b.m.count - fra) * 3), fra * 3);
+            c.set(r.c.subarray(0, n * 3), fra * 3);
+            grupper.push({ kule: r.kule, fra, n });
         }
-        b.ferdig();
-        if (this.blomstruter.size > 900) this.blomstruter.clear();
+        b.ferdig(grupper);
+        if (this.blomstruter.size > 900)
+            for (const n of this.blomstruter.keys()) {
+                const [i, j] = n.split(',').map(Number);
+                if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) > 10) this.blomstruter.delete(n);
+            }
     }
     /**
      * Under tett skog slipper det lite lys ned, og tåka blir liggende mellom stammene.
@@ -1972,9 +2259,13 @@ export class Natur {
         farge.lerp(TAAKEGRONN, t * (0.12 + 0.4 * dag));
         felles.kantlys.value.multiplyScalar(1 - 0.3 * d * dag);
     }
-    oppdater(cx: number, cz: number, ms: number) {
+    /** `ms` er hvor lenge den får regne, og `naa` er klokka i millisekunder. */
+    oppdater(cx: number, cz: number, ms: number, naa = performance.now()) {
+        skiftklokke.value = 1 + naa / 1000;
+        if (Math.hypot(cx - this.forX, cz - this.forZ) > 150) skiftklokke.straks = true;
+        this.forX = cx;
+        this.forZ = cz;
         // Taket over deg, jevnet ut så lyset ikke hopper når du går forbi ett tre.
-        const naa = performance.now();
         if (naa - this.dekkeTid > 200 || naa < this.dekkeTid) {
             const dt = klem((naa - this.dekkeTid) / 1000, 0, 3);
             this.dekkeTid = naa;
@@ -2003,48 +2294,48 @@ export class Natur {
             this.medFormer.clear();
             this.leggFormer(Math.floor(cx / RUTE), Math.floor(cz / RUTE));
         }
-        this.leggGress(cx, cz, ms);
-        this.leggBlomster(cx, cz, ms * 0.4);
+        // Alt som regnes ut her, deler på den samme tida. Gresset begynner, men i hvert tredje bilde står det over.
+        const fra = performance.now(),
+            igjen = () => Math.max(0, ms - (performance.now() - fra));
+        this.leggGress(cx, cz, ++this.tur % 3 ? ms : 0);
+        this.leggBlomster(cx, cz, igjen() * 0.4);
         const i0 = Math.floor(cx / RUTE),
             j0 = Math.floor(cz / RUTE),
             k = `${i0},${j0}`;
-        if (k !== this.her || this.mangler) {
-            this.nr++;
-            const t = performance.now(),
-                fjern: [number, number, Rute, number][] = [];
-            let mangler = false;
-            for (let d = 0; d <= this.fjernt; d++)
-                for (let j = -d; j <= d; j++)
-                    for (let i = -d; i <= d; i++) {
-                        if (
-                            Math.max(Math.abs(i), Math.abs(j)) !== d ||
-                            i * i + j * j > (this.fjernt + 0.5) ** 2
-                        )
-                            continue;
-                        const finnes = this.ruter.has(`${i0 + i},${j0 + j}`);
-                        if (!finnes && d > 1 && performance.now() - t > ms) {
-                            mangler = true;
-                            continue;
-                        }
-                        const r = this.hent(i0 + i, j0 + j);
-                        if (d > this.naerRuter) fjern.push([i, j, r, d]);
-                    }
-            this.mangler = mangler;
+        const flyttet = k !== this.her,
+            tid = skiftklokke.value;
+        if (flyttet || this.mangler) {
+            if (flyttet) {
+                this.nr++;
+                this.klare = this.medFall = 0;
+            }
+            const { skive } = this;
+            for (; this.klare < skive.length; this.klare++) {
+                const [i, j, d] = skive[this.klare];
+                if (this.ruter.has(`${i0 + i},${j0 + j}`)) continue;
+                if (d > 1 && !igjen()) break;
+                this.hent(i0 + i, j0 + j);
+            }
+            this.mangler = this.klare < skive.length;
+            // Mens de ytterste rutene regnes ut, legges trærne ut noen ganger i sekundet.
+            if (flyttet || !this.mangler || tid - this.lagt > 0.25) this.leggTraer(i0, j0);
             this.her = k;
-            this.bilderFjern.tom();
-            for (const [i, j, r, d] of fjern)
-                this.bilderFjern.legg(i, j, this.niva < 2 && d > 6 ? this.glissen(r) : r.fjern);
-            this.bilderFjern.ferdig();
-            this.valgt.x = 1e9;
-            this.leggFormer(i0, j0);
-            if (this.ruter.size > 1500)
-                for (const [n, r] of this.ruter) if (this.nr - r.brukt > 60) this.ruter.delete(n);
+            if (flyttet) this.leggFormer(i0, j0);
         }
-        if (Math.abs(cx - this.valgt.x) + Math.abs(cz - this.valgt.z) > 5) this.velg(cx, cz);
+        // Hellingen under trærne regnes ut før ruta er så nær at den trengs.
+        for (; !this.mangler && this.medFall < this.skive.length && igjen(); this.medFall++) {
+            const [i, j, d] = this.skive[this.medFall];
+            if (d > this.naerRuter + 1) continue;
+            const q = this.ruter.get(`${i0 + i},${j0 + j}`);
+            if (q) q.fall ??= this.fallUnder(q);
+        }
+        if (Math.abs(cx - this.valgt.x) + Math.abs(cz - this.valgt.z) > 3 || tid >= this.nyttValg)
+            this.velg(cx, cz);
         // Holtene langt unna fylles på etter at det nære er på plass.
         this.fjernskog ??= new Fjernskog(
-            this.fjernt,
-            [20, 44, 56, 64][this.niva],
+            // De begynner litt innenfor der trærne slutter, og glir over i hverandre.
+            this.fjernt - 4,
+            [20, 44, 56, 64, 64][this.niva],
             ANTALLBILDE,
             this.lagHolt(),
             (x, z) => {
@@ -2053,11 +2344,15 @@ export class Natur {
                 return [a, this.foto.hoyder[a]];
             }
         );
-        const holt = this.mangler ? null : this.fjernskog.oppdater(i0, j0, ms * 0.5);
+        const holt = this.mangler
+            ? null
+            : this.fjernskog.oppdater(i0, j0, igjen() * 0.5, skiftklokke.straks ? 0 : tid);
         if (holt) {
             this.bilderHolt.tom();
-            for (const [i, j, a] of holt) this.bilderHolt.legg(i, j, a);
+            for (const [i, j, a, kom] of holt) this.bilderHolt.legg(i, j, a, kom, HOLTET);
             this.bilderHolt.ferdig();
+            if (this.fjernskog.ferdig && !this.mangler && this.gressHer === this.gressMidt)
+                skiftklokke.straks = false;
         }
         this.bilderFjern.vis();
         this.bilderHolt.vis();
@@ -2070,6 +2365,7 @@ export class Natur {
             this.gress,
             this.gressUte,
             this.hoygress,
+            this.hoygressUte,
             this.stubber,
             this.hakkene,
             this.blomst,

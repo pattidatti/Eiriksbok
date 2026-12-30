@@ -11,7 +11,12 @@ import type { Spill } from '../spill';
 
 const GRAD = RUNDE / 360;
 type Punkt = { x: number; z: number; videre?: number } | null | undefined;
-type Merke = { n: Tegnet; navn: string; hvor: (s: Spill) => Punkt; fast?: boolean };
+type Merke = {
+    n: Tegnet;
+    navn: string | ((s: Spill) => string);
+    hvor: (s: Spill) => Punkt;
+    fast?: boolean | ((s: Spill) => boolean);
+};
 const langtFraByen = (s: Spill) => Math.hypot(s.jeg.x, s.jeg.z) > BYRADIUS + 60;
 /** Før du har vært i byen, vet du ikke hva torget er. Da viser kompasset bare det du leter etter. */
 const kjennerByen = ({ sp: { gjort: g } }: Spill) => !!(g.varby || g.mottatt || g.tavlelest);
@@ -29,7 +34,13 @@ const MERKER: Merke[] = [
             kjennerByen(s) && !langtFraByen(s) ? s.by.soner.find((q) => q.slag === 'tavle') : null,
     },
     { n: 'hus', navn: 'Huset ditt', hvor: (s) => (s.sp.teig ? skiltet(s.sp.teig) : null) },
-    { n: 'naal', navn: 'Målet', hvor: (s) => peilingen(s) },
+    {
+        n: 'naal',
+        // Har du valgt et sted i byen, står navnet på det. Da skal du også alltid se hvilken vei det er.
+        navn: (s) => s.samfunn.merke?.navn ?? 'Målet',
+        hvor: (s) => peilingen(s),
+        fast: (s) => !!s.samfunn.merke?.navn,
+    },
     { n: 'sekk', navn: 'Sekken', hvor: (s) => s.sekkpunkt, fast: true },
 ];
 /** Tegnes rett på siden, uten React, for det endrer seg hele tida. */
@@ -70,7 +81,8 @@ export const Kompass = ({ s }: { s: Spill }) => {
                 const dx = p ? p.x - s.jeg.x : 0,
                     dz = p ? p.z - s.jeg.z : 0,
                     d = Math.hypot(dx, dz);
-                if (!p || d < 14) return null;
+                // Et sted du har valgt i byen, vises til du nesten er framme.
+                if (!p || d < (i === 3 && s.samfunn.merke?.navn ? 5 : 14)) return null;
                 const a =
                     ((((((Math.PI - Math.atan2(dx, dz) - v) * 180) / Math.PI) % 360) + 540) % 360) -
                     180;
@@ -83,7 +95,8 @@ export const Kompass = ({ s }: { s: Spill }) => {
             merker.forEach((el, i) => {
                 const q = steder[i],
                     ute = !!q && Math.abs(q.x) > ut,
-                    synes = !!q && (!ute || !!MERKER[i].fast);
+                    { fast, navn } = MERKER[i],
+                    synes = !!q && (!ute || (typeof fast === 'function' ? fast(s) : !!fast));
                 el.style.display = synes ? '' : 'none';
                 if (!q || !synes) return;
                 el.style.transform = `translateX(${Math.max(-ut, Math.min(ut, q.x)).toFixed(1)}px)`;
@@ -91,7 +104,7 @@ export const Kompass = ({ s }: { s: Spill }) => {
                 el.classList.toggle('hoyre', ute && q.x > 0);
                 // Bare det du ser rett mot, får navn. Sekken har alltid navn, for den leter du etter.
                 el.classList.toggle('navngitt', i === naermest || (ute && naermest < 0));
-                const t = `${MERKER[i].navn} ${Math.round(q.d / 5) * 5} m`,
+                const t = `${typeof navn === 'function' ? navn(s) : navn} ${Math.round(q.d / 5) * 5} m`,
                     n = el.lastChild as HTMLElement;
                 if (n.textContent !== t) n.textContent = t;
             });

@@ -39,11 +39,13 @@ const velgBilde = (): Bildevalg => {
     const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
     if (valg?.has('hoy')) return 'vanlig';
     if (valg?.has('lav')) return 'enkel';
-    const v = valg?.has('ultra')
-        ? 'ultra'
-        : valg?.has('topp')
-          ? 'hoy'
-          : (hentBilde() ?? gjettBilde());
+    const v = valg?.has('pluss')
+        ? 'pluss'
+        : valg?.has('ultra')
+          ? 'ultra'
+          : valg?.has('topp')
+            ? 'hoy'
+            : (hentBilde() ?? gjettBilde());
     // Høy og Ultra krever et skjermkort som kan huske lys sterkere enn hvitt.
     return nivaAv(v) > 1 && !taalerRikt() ? 'vanlig' : v;
 };
@@ -119,14 +121,15 @@ export function TaakelandetPage() {
             const { sp, w, hvor } = f;
             try {
                 s = new Spill(lerret.current!, overlegg.current!, sp, w, velgBilde());
-            } catch {
+            } catch (e) {
                 // Nettleseren har ikke 3D, eller den er slått av.
+                if (import.meta.env.DEV) console.error(e);
                 f.nett?.ws.close();
                 return settFeil(true);
             }
             s.beroring = beroring();
             if (f.nett) {
-                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
+                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start);
                 s.nett.begynn(f.nett.ko);
             }
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
@@ -148,8 +151,8 @@ export function TaakelandetPage() {
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
             settKlar(true);
             settBla(true);
-            const ikon = await ikoner();
-            if (!borte) settSpill({ s, ikon });
+            const den = s;
+            await ikoner((ikon) => !borte && settSpill({ s: den, ikon }));
         };
         void begynn();
         window.addEventListener('pagehide', lagre);

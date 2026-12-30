@@ -54,6 +54,11 @@ export const Byggerad = ({
     }, [v]);
     return (
         <div className="taake-byggerad">
+            {b.neste && (
+                <p className="mangler">
+                    <Tegn n="naal" /> {b.neste}
+                </p>
+            )}
             <div className="topp">
                 {FANER.map(([navn, bilde], i) => (
                     <button

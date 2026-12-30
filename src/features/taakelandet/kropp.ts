@@ -7,9 +7,11 @@ import { motAapningen, vedMunning } from './regler/munning';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
-import { gjor, niva } from './regler/spiller';
+import { GANGFART, type Dyreevne } from './regler/ridedyr';
+import { gjor, maksLiv, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
+import { gangtakt } from './scene/gang';
 import type { Spill } from './spill';
 
 export type Modus = 'gaa' | 'luft' | 'klatre' | 'sveve' | 'svom';
@@ -26,6 +28,15 @@ const TYNGDE = 24,
     NAER = 1.9,
     GAATID = 1.2;
 
+/** Det dyret du rir på, gjør med farten og spranget ditt. */
+export type Ritt = {
+    /** Ganget med farten og spranget til fots. */
+    fart: number;
+    spenst: number;
+    /** Meter i sekundet i vannet. */
+    svom: number;
+    evne?: Dyreevne;
+};
 export class Kropp {
     readonly v = { x: 0, z: 0 };
     vy = 0;
@@ -34,9 +45,8 @@ export class Kropp {
     pust = 1e9;
     /** Helt tom for pust. Da må du hvile litt før du kan klatre igjen. */
     slapp = false;
-    /** Når du rir, løper du fortere og hopper høyere. */
-    ekstra = 1;
-    spenst = 1;
+    /** Dyret du rir på, eller null når du går selv. */
+    ritt: Ritt | null = null;
     private hviler = 0;
     private s: Spill;
     private sidenBakke = 0;
@@ -57,7 +67,9 @@ export class Kropp {
     private grunn(x: number, z: number, y: number) {
         const h = this.s.hule;
         if (h) return gulvI(h.h, x, z);
-        const g = bakke(x, z),
+        // Under isbjørnen fryser vannet, så flata er like god som bakken.
+        const g =
+                this.ritt?.evne === 'fryser' ? Math.max(bakke(x, z), vannflate(x, z)) : bakke(x, z),
             b = bruVed(x, z);
         return b !== null && b > g - 0.6 && b < y + TRINN ? b : g;
     }
@@ -102,8 +114,9 @@ export class Kropp {
         this.lukket = true;
         lyd('puff', 0.4);
     }
+    /** Har du en vinge? På prøveturen låner du den av Falk. */
     get harVinge() {
-        return !!this.s.sp.gjort.vinge;
+        return !!this.s.sp.gjort.vinge || this.s.falk.laaner;
     }
     /** Hoppknappen. Hva den gjør, kommer an på hvor du er. */
     hopp() {
@@ -160,7 +173,7 @@ export class Kropp {
             !this.lukket &&
             this.vy < -3 &&
             (s.sp.gjort.svevd ?? 0) < LAERT &&
-            this.over() > (this.ekstra > 1 ? 9 : 4)
+            this.over() > (this.ritt ? 9 : 4)
         );
     }
     private takk = 0;
@@ -278,9 +291,10 @@ export class Kropp {
             // Tastene snur kroppen selv, i front.ts.
             if (j.slag < 0 && !s.front.paa) j.vilR = q.r;
             const f =
-                (svom ? (this.ekstra > 1 ? 5.4 : 3.9) : 6.3 * this.ekstra) *
+                (svom ? (this.ritt?.svom ?? 3.9) : GANGFART * (this.ritt?.fart ?? 1)) *
                 q.l *
-                (paaVei && s.fiender.fare < 0.2 ? 1.34 : 1) *
+                // Dyrene er raske nok fra før, så veien hjelper dem litt mindre.
+                (paaVei && s.fiender.fare < 0.2 ? (this.ritt ? 1.18 : 1.34) : 1) *
                 (j.slag >= 0 ? (s.slagpaa === 'luft' ? 0.75 : 0.28) : 1);
             vx = q.x * f;
             vz = q.z * f;
@@ -311,8 +325,7 @@ export class Kropp {
         const flate = s.hule ? -1e9 : vannflate(j.x, j.z),
             g = this.stotte(j.x, j.z, j.y);
         if (!luft) {
-            if (this.vilHoppe > 0)
-                this.sprett(HOPP * this.spenst * (kan(this.s.sp, 'hoyhopp') ? 1.22 : 1));
+            if (this.vilHoppe > 0) this.sprett(this.spranget);
             else if (!svom && g < j.y - 0.55 - Math.hypot(this.v.x, this.v.z) * dt * 1.2) {
                 // Bakken ble borte under føttene.
                 this.modus = 'luft';
@@ -334,9 +347,13 @@ export class Kropp {
             if (this.vingen(dt)) return this.svev();
             // Hold inne for å hoppe høyere.
             const lett = this.vy > 0 && this.hoppet && s.styring.holdHopp ? 0.62 : 1;
-            this.vy = Math.max(-34, this.vy - TYNGDE * lett * dt);
+            this.vy = Math.max(
+                // Stjernehjorten daler ned, og Stormfuglen slipper deg ikke rett i bakken.
+                this.ritt?.evne === 'svever' ? -4.2 : this.daler ? -7 : -34,
+                this.vy - TYNGDE * lett * dt
+            );
             if (this.vilHoppe > 0 && this.sidenBakke < 0.11 && !this.hoppet)
-                this.sprett(HOPP * this.spenst * (kan(this.s.sp, 'hoyhopp') ? 1.22 : 1));
+                this.sprett(this.spranget);
             j.y += this.vy * dt;
             this.fallFra = Math.max(this.fallFra, j.y);
             const under = this.stotte(j.x, j.z, Math.max(j.y, j.y - this.vy * dt) - TRINN + 0.05);
@@ -345,9 +362,23 @@ export class Kropp {
                 this.modus = 'svom';
                 this.vy = 0;
                 this.fallFra = j.y;
+                this.daler = false;
             } else if (this.vy <= 0 && j.y <= under) this.land(under);
         }
         this.vegg(dt, q, stengt);
+    }
+    private daler = false;
+    /** Slipper taket høyt oppe. Med vinge svever du. Uten daler du ned, som ei fjær. */
+    slippLos() {
+        if (this.harVinge) return this.svev();
+        this.modus = 'luft';
+        this.vy = 0;
+        this.fallFra = this.s.jeg.y;
+        this.daler = true;
+        this.sidenBakke = 0.2;
+    }
+    private get spranget() {
+        return HOPP * (this.ritt?.spenst ?? 1) * (kan(this.s.sp, 'hoyhopp') ? 1.22 : 1);
     }
     private sprett(v: number) {
         const j = this.s.jeg;
@@ -383,7 +414,7 @@ export class Kropp {
         this.modus = 'gaa';
         this.vy = 0;
         this.blaast = 0;
-        this.lukket = false;
+        this.lukket = this.daler = false;
         j.kvetsj = klem(fart / 60, 0.06, 0.3);
         if (this.stuper) {
             this.stuper = false;
@@ -405,10 +436,16 @@ export class Kropp {
         }
         // Et fall på mer enn sju meter gjør vondt. Høyt nivå i Klatre tåler mer.
         const taaler = (7 + niva(s.sp, 'klatre') * 0.12) * (kan(s.sp, 'kattefot') ? 2 : 1);
-        if (fall > taaler && fart > 17) {
-            const u = s.usaarbar;
+        // Noen dyr lander mykt, samme hvor høyt dere falt.
+        const myk = this.ritt?.evne === 'myk' || this.ritt?.evne === 'svever';
+        if (fall > taaler && fart > 17 && !myk) {
+            // Et fall alene slår deg aldri ut. Fra en topp er det alltid en vei ned, også uten vinge.
+            const u = s.usaarbar,
+                n = Math.min(maksLiv(s.sp) * 0.75, 6 + (fall - taaler) * 3.4, s.sp.liv - 1);
             s.usaarbar = 0;
-            s.skadet(Math.min(70, 6 + (fall - taaler) * 3.4), j.x, j.z, 0);
+            // På øya svir det bare litt. Der er det lov å hoppe ned fra alt for å se hva som skjer.
+            const vondt = paaOya(s.sp) ? Math.min(n, s.sp.liv * 0.2) : n;
+            if (vondt >= 1) s.skadet(vondt, j.x, j.z, 0);
             s.usaarbar = Math.max(u, s.usaarbar);
         }
         this.fallFra = y;
@@ -432,10 +469,19 @@ export class Kropp {
         if (this.paaKanten(dx, dz) || this.stansPaaKanten(dx, dz)) return ut;
         if (!s.hule) {
             const l = Math.hypot(dx, dz) || 1,
+                // Geita går rett opp der andre må klatre.
+                klatrer = this.ritt?.evne === 'klatrer',
                 h0 = bakke(j.x, j.z),
                 foran = bakke(j.x + (dx / l) * 0.9, j.z + (dz / l) * 0.9),
-                stigning = (foran - Math.max(j.y, h0)) / 0.9;
-            if (stigning > BRATT) {
+                // På øya hopper du deg ikke oppover berget. Det er for bratt til veien rundt er åpen.
+                // Oppå ei bru eller ei brygge er det golvet som teller, og ikke bakken langt under.
+                oya = paaOya(s.sp) && (s.hoyder.stotte(j.x, j.z, j.y + 0.3) ?? h0) < h0 + 0.4,
+                stigning = (foran - (oya ? h0 : Math.max(j.y, h0))) / 0.9;
+            // Og ingen sniker seg skrått opp der det er for bratt å gå rett.
+            const forBratt =
+                stigning > (oya ? 1 : klatrer ? 2.6 : BRATT) ||
+                (oya && stigning > 0.1 && this.helling(j.x, j.z).m > 1.25);
+            if (forBratt) {
                 ut.bakke = true;
                 // Gli langs berget i stedet for å stå bom fast.
                 const g = this.helling(j.x, j.z),
@@ -445,7 +491,7 @@ export class Kropp {
                     p.z = j.z + dz - (g.z / g.m) * inn;
                 }
                 if (bakke(p.x, p.z) - Math.max(j.y, h0) > 0.5) return ut;
-            } else if (stigning > 0.45) {
+            } else if (stigning > 0.45 && !klatrer) {
                 const k = 1 - (stigning - 0.45) * 0.8;
                 p.x = j.x + dx * k;
                 p.z = j.z + dz * k;
@@ -513,10 +559,10 @@ export class Kropp {
             j = s.jeg;
         if (s.hule || j.y - bakke(j.x, j.z) > 0.3) return;
         const g = this.helling(j.x, j.z);
-        if (g.m < 1.35) return;
+        if (g.m < 1.35 || this.ritt?.evne === 'klatrer') return;
         const opp = q.l > 0.2 ? (q.x * g.x + q.z * g.z) / g.m : 0;
         // Presser du oppover, står du støtt til du har fått tak.
-        if (opp > 0.6 && !this.slapp && !this.slaass) {
+        if (opp > 0.6 && !this.slapp && !this.slaass && !paaOya(s.sp)) {
             this.v.x *= 1 - Math.min(1, dt * 12);
             this.v.z *= 1 - Math.min(1, dt * 12);
             return;
@@ -611,6 +657,8 @@ export class Kropp {
     /** Slik spaken sto da du tok tak. Så lenge du holder den slik, er det rett opp. */
     private grep = { x: 0, y: 1 };
     private taTak() {
+        // På øya klatrer ingen ennå. Berget er for bratt, og veien videre er noe du lager.
+        if (paaOya(this.s.sp)) return void (this.dytter = 0);
         if (this.modus === 'svom') this.plask(0.3);
         this.modus = 'klatre';
         this.vy = 0;
@@ -664,7 +712,10 @@ export class Kropp {
         this.takk -= dt;
         const fart = (2.5 + niv * 0.022) * (kan(s.sp, 'fjellgeit') ? 1.7 : 1) * (sprang ? 3.4 : 1),
             opp = sprang ? 1 : q.opp;
-        if (!sprang) this.bruk((q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * dt);
+        if (!sprang)
+            this.bruk(
+                (q.l > 0.2 ? 8.5 - niv * 0.035 : 1.6) * (kan(s.sp, 'godtgrep') ? 0.7 : 1) * dt
+            );
         if (this.slapp) return this.slipp();
         const y0 = j.y,
             v = s.hoyder.naer(j, 0.35 + 0.28, j.y + 0.02);
@@ -723,7 +774,7 @@ export class Kropp {
         this.sidenBakke = 0.2;
         const steg = Math.abs(j.y - y0);
         j.fase += steg * 3.2 + (q.l > 0.2 && steg < 0.004 ? dt * 5 : 0);
-        if (j.y > y0) this.klatret += j.y - y0;
+        this.ovd(j.x, j.y, j.z, y0);
         if (this.klatret > 3) {
             this.klatret -= 3;
             s.gaXpStille('klatre', 3);
@@ -731,6 +782,18 @@ export class Kropp {
             s.stov(j.x, j.y, j.z, 2);
         }
     }
+    /**
+     * Du øver bare når du kommer høyere enn du har vært her før. Opp og ned i den samme veggen gir ingenting, så
+     * den som vil bli god, må finne nye berg.
+     */
+    private ovd(x: number, y: number, z: number, y0: number) {
+        const k = `${Math.round(x / 24)},${Math.round(z / 24)}${this.s.hule ? 'h' : ''}`,
+            hoyest = this.vaert.get(k) ?? -1e9;
+        if (y <= hoyest) return;
+        this.klatret += Math.max(0, y - Math.max(y0, hoyest));
+        this.vaert.set(k, y);
+    }
+    private vaert = new Map<string, number>();
     private sveve(dt: number, q: { l: number; x: number; z: number; kropp: number }) {
         const s = this.s,
             j = s.jeg,
@@ -757,7 +820,7 @@ export class Kropp {
                 this.stupt
             ),
             f = Math.min(1, dt * 1.9);
-        const vind = ned ? null : s.apning.medvind(fart);
+        const vind = ned ? null : (s.falk.medvind(fart) ?? s.apning.medvind(fart));
         if (vind) this.styrMot(vind.r, dt, q.l);
         this.v.x += (Math.sin(j.r) * fart + (vind ? Math.sin(vind.r) * 3 : 0) - this.v.x) * f;
         this.v.z += (Math.cos(j.r) * fart + (vind ? Math.cos(vind.r) * 3 : 0) - this.v.z) * f;
@@ -845,7 +908,10 @@ export class Kropp {
             m = klem(q.l > 0.05 && gaar ? fart / 6 : 0, 0, 1.3);
         j.fart += (m - j.fart) * Math.min(1, dt * 12);
         const for_ = j.fase;
-        if (gaar) j.fase += dt * (6 + 8.2 * j.fart) * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
+        // Svømmetakene holder sin egen takt.
+        const takt = this.modus === 'svom' ? 6 + 8.2 * j.fart : gangtakt(j.fart);
+        if (gaar) j.fase += dt * takt * (j.fart > 0.05 ? (s.front.bak ? -1 : 1) : 0);
+        // Føttene settes ned hver halve runde (se scene/gang.ts). Da kommer lyden og støvet.
         if (
             this.modus === 'gaa' &&
             j.fart > 0.5 &&

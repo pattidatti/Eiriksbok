@@ -38,7 +38,7 @@ export const oppskalerer = (grad: boolean) =>
 export const skarphet = (del: number) => Math.min(0.2, 0.05 + (1 - Math.min(1, del)) * 0.4);
 
 /** Hvor mange millioner piksler vi begynner med, til vi vet hva maskinen klarer. */
-const START = { sterk: [2.1, 4, 3.2, 2.9], vanlig: [1.1, 1.7, 1.2, 0.9] };
+const START = { sterk: [2.1, 4, 3.2, 2.9, 2.1], vanlig: [1.1, 1.7, 1.2, 0.9, 0.7] };
 /** Skarpheten på det første bildet noensinne. `flate` er bredde ganger høyde på siden. */
 export const startskala = (niva: number, sterk: boolean, flate: number, maks: number) => {
     const s = Math.max(

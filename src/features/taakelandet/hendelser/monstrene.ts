@@ -3,10 +3,12 @@
 // Hva monstrene gjør, står i regler/manus.ts. Her er det dere ser og hører rundt dem.
 
 import { lyd } from '../lyd';
+import { enSom, stedstall } from '../regler/byfolk';
 import { bakke } from '../regler/kart';
 import { jaktet } from '../regler/manus';
 import { gjor, maksLiv } from '../regler/spiller';
 import type { Tingen } from '../regler/ting';
+import { navngi } from '../scene/navnelapper';
 import { Sovende } from '../sovende';
 import type { Scene } from './leder';
 import type { Rom } from './rom';
@@ -242,6 +244,7 @@ const sauetroll: Scene['lag'] = (r) => {
         r.lyd('braek', sau.x, sau.z, 1, 70);
         const a = Math.atan2(sau.x - sist.x, sau.z - sist.z);
         gjeter = r.person('noen', sau.x + Math.sin(a) * 34, sau.z + Math.cos(a) * 34, a + Math.PI);
+        navngi(gjeter, enSom(gjeter.hode, stedstall(r.x, r.z), 'Gjeter'));
     };
     return {
         sted: () => dyr ?? sist,

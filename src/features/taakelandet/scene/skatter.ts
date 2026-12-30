@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import { bakke } from '../regler/kart';
+import { FERDIGMERKE, MESTRENE } from '../regler/prover';
 import {
     SKATTER,
     antallSkatter,
@@ -262,7 +263,11 @@ export class Skattene {
                 skatt: {
                     id: q.id,
                     navn: q.navn,
-                    om: q.om,
+                    // Uten vinge er dette bare stoff til en, så ingen tror de kan fly nå.
+                    om:
+                        q.spor === 'vinge' && !s.sp.gjort.vinge
+                            ? 'Stoff til en glidevinge. Den passer når du har en.'
+                            : q.om,
                     spor: q.spor,
                     sjelden: q.sjelden,
                     farge,
@@ -328,6 +333,8 @@ export class Skattene {
         if ((g.lysfro ?? 0) >= 10) this.her('lysfro');
         if (g.tattsted) this.her('tattsted');
         if (g.hjortedag) this.her('hjort');
+        // Hele rekka hos en mester er klar.
+        for (const m of MESTRENE) if (g[FERDIGMERKE(m)]) this.her(FERDIGMERKE(m));
         const n = antallSkatter(s.sp);
         for (const k of [8, 20, 40]) if (n >= k) this.her(`samling${k}`);
         // De store som går rundt i landet: hold følge uten å bli tråkket på.
@@ -472,6 +479,16 @@ export class Skattene {
     }
     taAv(spor: PaaSpor) {
         taAv(this.s.sp, spor);
+        this.kledd();
+    }
+    /** Hjelmen fra smia kan gjemmes, så håret synes. Den stopper like mye. */
+    get hjelmGjemt() {
+        return !!lesPaa(this.s.sp.paa).bar;
+    }
+    gjemHjelm() {
+        const { sp } = this.s,
+            p = lesPaa(sp.paa);
+        sp.paa = pakkPaa({ ...p, bar: p.bar ? 0 : 1 });
         this.kledd();
     }
     /** Eleven har sett på tingen i boka, så den er ikke ny lenger. */

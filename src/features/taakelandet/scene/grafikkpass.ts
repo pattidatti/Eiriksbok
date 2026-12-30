@@ -216,7 +216,8 @@ export const PAALEGG = `${DYBDE}
  * Lyset som henger i lufta. Går langs hver siktlinje og spør skyggearket om sola når fram.
  * rgb er lys som kommer til, a er hvor mye av bildet bak som slipper gjennom.
  */
-export const straaler = (niva: number) =>
+export const LAMPER = 8;
+export const straaler = (luft: number, skygge: number) =>
     new Ledd(
         {
             ...syn(),
@@ -235,44 +236,70 @@ export const straaler = (niva: number) =>
             mengdeU: { value: new T.Vector2(1, 160) },
             /** Hvor mye skog det er her. Inne i skogen siler sola ned i tydelige strenger. */
             skogU: { value: 0 },
+            /** Lykter, fakler og bål: stedet og hvor langt de rekker, og fargen ganger styrken. */
+            lampeP: { value: Array.from({ length: LAMPER }, () => new T.Vector4()) },
+            lampeF: { value: Array.from({ length: LAMPER }, () => new T.Vector3()) },
+            lamperU: { value: 0 },
+            /** Mer av alt sammen på de fineste valgene. */
+            myeU: { value: 1 },
         },
-        `${DYBDE}\n${STED}\n${PRIKKSTOY}\n${skyggeoppslag(niva, '')}
- uniform sampler2D stoyT; uniform mat4 kameraM; uniform float tidU; uniform vec3 solRetning, solF, taakeF; uniform vec4 tettU; uniform vec2 mengdeU; uniform float skogU;
+        `${DYBDE}\n${STED}\n${PRIKKSTOY}\n${skyggeoppslag(skygge, '')}
+ uniform sampler2D stoyT; uniform mat4 kameraM; uniform float tidU; uniform vec3 solRetning, solF, taakeF; uniform vec4 tettU; uniform vec2 mengdeU; uniform float skogU; uniform vec4 lampeP[${LAMPER}]; uniform vec3 lampeF[${LAMPER}]; uniform int lamperU; uniform float myeU;
+ // Alle punktene ligger på én linje fra øyet. Da regnes veien inn i hvert skyggelag ut én gang per piksel, ikke i hvert steg.
+ vec3 linjeA[KASK], linjeB[KASK];
+ float kaskLinje(float t) {
+  for (int l = 0; l < KASK; l++) {
+   vec3 q = linjeA[l] + linjeB[l] * t; vec2 m = abs(q.xy - .5);
+   if (max(m.x, m.y) < .49 && q.z < 1.) return texture(kaskT, vec3(kaskArk(l, q.xy), q.z - kaskI[l].x * 1.5 / kaskI[l].z));
+  }
+  return 1.;
+ }
  void main() {
   float z = dybdeVed(vU); vec3 v = sted(vU, 1.), d = mat3(kameraM) * v; float l = length(v), langt = min(z * l, mengdeU.y); d /= l;
   // Dette tegnes med et hjelpekamera som står i null, så cameraPosition er feil her.
   vec3 oye = kameraM[3].xyz;
+  for (int k = 0; k < KASK; k++) { linjeA[k] = (kaskM[k] * vec4(oye, 1.)).xyz; linjeB[k] = (kaskM[k] * vec4(d, 0.)).xyz; }
   float mot = max(dot(d, solRetning), 0.), lyst = 0., talt = 0., fase = (.2 + .55 * pow(mot, 3.) + 1.1 * pow(mot, 16.)) ;
   // Mot fjell og himmel langt borte er lufta alt disig. Der skal den ikke bli hvit.
   fase *= mix(1., .24, smoothstep(180., 1400., z));
   vec3 taakeN = mix(taakeF, solF, pow(mot, 2.5) * .8);
-  const int N = ${niva > 2 ? 16 : 12}; float skjelv = prikkstoy(gl_FragCoord.xy), T_ = 1., foer = 0.; vec3 L = vec3(0.);
+  const int N = ${luft > 3 ? 28 : luft > 2 ? 16 : 12}; float skjelv = prikkstoy(gl_FragCoord.xy), T_ = 1., foer = 0.; vec3 L = vec3(0.);
   for (int i = 0; i < N; i++) {
    float u = (float(i) + skjelv) / float(N), t = langt * u * u * .7 + langt * u * .3, ds = t - foer; foer = t;
    vec3 p = oye + d * t;
    // Tåka er dotter som driver, ikke en jevn hinne.
    float lav = 0.;
-   if (tettU.y > .0001) {
-    float n = texture2D(stoyT, p.xz * .0105 + vec2(tidU * .0021, p.y * .012 + tidU * .0008)).r, m = texture2D(stoyT, p.xz * .037 - vec2(tidU * .0052, p.y * .05)).r;
+   // Høyt over tåka er det ingenting å finne. Der slipper vi begge oppslagene.
+   if (tettU.y > .0001 && (p.y - tettU.z - 4.5) * tettU.w < 5.) {
+    // Hvor uskarpt støyen leses, følger avstanden. Da trengs ingen skråfiltrering, som koster dobbelt.
+    float uskarp = log2(max(1., t * .047));
+    float n = textureLod(stoyT, p.xz * .0105 + vec2(tidU * .0021, p.y * .012 + tidU * .0008), max(0., uskarp - 1.8)).r, m = textureLod(stoyT, p.xz * .037 - vec2(tidU * .0052, p.y * .05), uskarp).r;
     float hoyt = (p.y - tettU.z - (n - .5) * 9.) * tettU.w; lav = tettU.y * exp(-max(hoyt, 0.)) * smoothstep(.34, .72, n * .68 + m * .32);
    }
-   float tett = tettU.x + lav, s = kaskHard(p), w = T_ * (1. - exp(-tett * ds)), naer = ds * smoothstep(95., 30., t);
+   float tett = tettU.x + lav, s = kaskLinje(t), w = T_ * (1. - exp(-tett * ds)), naer = ds * smoothstep(95., 30., t);
    lyst += s * naer; talt += naer;
    L += w * (solF * s * fase * mengdeU.x + taakeN * (.8 + .22 * s) * lav / max(tett, 1e-5)); T_ *= exp(-lav * ds);
   }
   // Strålene synes best der lufta er delt mellom sol og skygge. Der løftes de, ellers er det bare dis.
   lyst /= max(talt, .01);
-  L += solF * (lyst * (1. - lyst) * 4.) * (.2 + .8 * pow(mot, 2.5)) * mengdeU.x * tettU.x * 34. * smoothstep(3., 26., langt);
+  L += solF * (lyst * (1. - lyst) * 4.) * (.2 + .8 * pow(mot, 2.5)) * mengdeU.x * tettU.x * 34. * myeU * smoothstep(3., 26., langt);
   if (skogU > .02) {
    // Hullene mellom kronene er et mønster som ligger på tvers av sola. Da blir alle strengene parallelle.
    vec3 a = normalize(vec3(solRetning.z, 0., -solRetning.x)), b = cross(solRetning, a); float strenger = 0., ut = min(langt, 78.); foer = 1.5;
-   for (int i = 0; i < ${niva > 2 ? 18 : 14}; i++) {
-    float u = (float(i) + skjelv) / ${niva > 2 ? '18.' : '14.'}, t = 1.5 + max(ut - 1.5, 0.) * u * (.35 + .65 * u), ds = t - foer; foer = t;
+   for (int i = 0; i < ${luft > 3 ? 26 : luft > 2 ? 18 : 14}; i++) {
+    float u = (float(i) + skjelv) / ${luft > 3 ? '26.' : luft > 2 ? '18.' : '14.'}, t = 1.5 + max(ut - 1.5, 0.) * u * (.35 + .65 * u), ds = t - foer; foer = t;
     vec3 p = oye + d * t; vec2 q = vec2(dot(p, a), dot(p, b));
-    float hull = smoothstep(.58, .74, texture2D(stoyT, q * .031 + tidU * .0004).b * .55 + texture2D(stoyT, q * .0113 + 3.1).r * .5);
-    if (hull > .01) strenger += hull * max(kaskHard(p), .3) * ds * smoothstep(34., 9., p.y - tettU.z) * smoothstep(1.5, 7., t) * exp(-t * .012);
+    float uskarp = log2(max(1., t * .04));
+    float hull = smoothstep(.61, .72, textureLod(stoyT, q * .031 + tidU * .0004, uskarp).b * .55 + textureLod(stoyT, q * .0113 + 3.1, max(0., uskarp - 1.5)).r * .5);
+    if (hull > .01) strenger += hull * max(kaskLinje(t), .3) * ds * smoothstep(34., 9., p.y - max(tettU.z, oye.y - 4.)) * smoothstep(1.5, 7., t) * exp(-t * .012);
    }
-   L += solF * vec3(1.05, .97, .8) * (1. - exp(-strenger * .042)) * skogU * mengdeU.x * (.3 + .62 * pow(mot, 3.));
+   L += solF * vec3(1.05, .97, .8) * (1. - exp(-strenger * .034 * myeU)) * skogU * mengdeU.x * (.22 + .5 * pow(mot, 3.));
+  }
+  // Tåka rundt lykter og bål lyser. Summen langs hele siktlinja har en kort formel, så det koster nesten ingenting.
+  for (int i = 0; i < ${LAMPER}; i++) {
+   if (i >= lamperU) break;
+   vec3 q = lampeP[i].xyz - oye; float b = dot(d, q), h = sqrt(max(dot(q, q) - b * b, 0.) + .12), m = min(z * l, b + lampeP[i].w);
+   if (m > 0. && h < lampeP[i].w) L += lampeF[i] * myeU * (atan((m - b) / h) + atan(b / h)) / h * pow(1. - h / lampeP[i].w, 2.);
   }
   gl_FragColor = vec4(L, T_);
  }`

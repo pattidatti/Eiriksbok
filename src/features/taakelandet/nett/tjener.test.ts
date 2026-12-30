@@ -1,4 +1,7 @@
 import { pakk } from '../regler/klosser';
+import { OYA } from '../regler/oya';
+import { PROVER } from '../regler/prover';
+import { paaOya } from '../regler/spiller';
 import { lesPaa, pakkPaa, skatt } from '../regler/skatter';
 import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it, vi } from 'vitest';
@@ -48,6 +51,39 @@ describe('tjeneren', () => {
         const b = elev(t, 1).siste('hei')![2]!;
         expect(b.penger).toBeLessThan(300);
         expect(b.xp.slaas).toBeLessThan(1000);
+    });
+    it('lar deg begynne helt på nytt, og gjør tomta ledig for andre', () => {
+        const { L, t, klokke } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!;
+        let x = 0,
+            z = 0;
+        ut: for (x = 200; x < 900; x += 25)
+            for (z = -600; z < 600; z += 25) if (!hvorforIkke(x, z)) break ut;
+        a.si(
+            ['lagre', { ...s, penger: 90, gjort: { trinn: 1, iland: 1 } }],
+            ['teig', x, z, 'Solhaugen']
+        );
+        b.gaa(x + 30, z);
+        kjor(t, 1.2);
+        expect(b.siste('teig')![1].navn).toBe('Solhaugen');
+        a.si(['forfra']);
+        kjor(t, 1.2);
+        expect(a.siste('forfra')).toBeDefined();
+        expect(b.siste('teigborte')![1]).toBe(1);
+        // Alt er borte hos tjeneren også, men navnet er det samme.
+        const frisk = (hei: unknown) =>
+            expect(hei).toMatchObject({ navn: s.navn, penger: 0, gjort: { trinn: 1 }, teig: null });
+        frisk(elev(t, 1).siste('hei')![2]);
+        b.si(['teig', x, z, 'Reveborga']);
+        kjor(t, 1.2);
+        expect(t.teiger.get(2)!.navn).toBe('Reveborga');
+        t.gikk(1);
+        t.gikk(2);
+        const t2 = new Tjener(L, klokke);
+        expect([...t2.teiger.keys()]).toEqual([2]);
+        frisk(elev(t2, 1).siste('hei')![2]);
     });
     it('flytter figuren til en annen maskin med en kode som virker én gang', () => {
         const { t } = ny(),
@@ -257,6 +293,39 @@ describe('tjeneren', () => {
         a.si(['lagre', { ...s, paa: krone, gjort: { ...s.gjort, 'skatt:krone': 1 } }]);
         kjor(t, 1);
         expect(b.siste('hvem')![5]).toBe(krone);
+    });
+    it('viser rangen din for de andre, men ikke bak masken i Tåkelandet', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            s = a.siste('hei')![2]!;
+        a.gaa(0, 0);
+        b.gaa(8, 0);
+        kjor(t, 1);
+        expect(b.siste('hvem')).toHaveLength(5);
+        a.si(['lagre', { ...s, gjort: { ...s.gjort, prove: 6 } }]);
+        kjor(t, 1);
+        // Har du ingenting på fra samlingen, er plassen foran null.
+        expect(b.siste('hvem')!.slice(5)).toEqual([0, 2]);
+        a.gaa(TAAKE.x, TAAKE.z);
+        b.gaa(TAAKE.x + 8, TAAKE.z);
+        kjor(t, 1);
+        expect(b.siste('hvem')![2]).toBe('');
+        expect(b.siste('hvem')).toHaveLength(5);
+    });
+    it('godtar lønna for en stor prøve, men bare én gang', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            s = a.siste('hei')![2]!,
+            stor = [...PROVER].sort((p, q) => q.lonn.mynter - p.lonn.mynter)[0],
+            ferdig = { ...s.gjort, prove: 1, [`prove:${stor.id}`]: 1 },
+            penger = () => elev(t, 1).siste('hei')![2]!.penger;
+        expect(stor.lonn.mynter).toBeGreaterThan(400);
+        a.si(['lagre', { ...s, penger: s.penger + stor.lonn.mynter, gjort: ferdig }]);
+        const fikk = penger();
+        expect(fikk).toBe(s.penger + stor.lonn.mynter);
+        a.si(['lagre', { ...s, penger: fikk + stor.lonn.mynter, gjort: ferdig }]);
+        expect(penger()).toBeLessThan(fikk + 200);
     });
     it('viser elevene for hverandre når de er nær, og ikke ellers', () => {
         const { t } = ny(),
@@ -701,5 +770,33 @@ describe('hendelser sammen', () => {
         expect(n).toBeGreaterThan(6);
         kjor(t, 300);
         expect(a.alle('ur').length - n).toBeLessThan(5);
+    });
+});
+
+describe('øya der alle begynner', () => {
+    it('tar vare på en elev som er midt i, og blander ikke inn de andres trær', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            x = OYA.x,
+            z = OYA.z + 80;
+        const s = a.siste('hei')![2]!,
+            sekk = [{ t: 'tre' as const, n: 3 }, ...s.sekk.slice(1)],
+            gjort = { ...s.gjort, 'oy:planke': 2, 'lagd:oks1': 1, hogd: 4 };
+        a.gaa(x, z);
+        b.gaa(x + 2, z);
+        a.si(['lagre', { ...s, x, z, liv: 27, sekk, gjort }]);
+        kjor(t, 3);
+        // Tussene på øya er dine egne, så ingen av dem får styre for den andre.
+        expect(a.alle('styrer').some((u) => u[1])).toBe(false);
+        expect(b.alle('styrer').some((u) => u[1])).toBe(false);
+        t.gikk(1);
+        kjor(t, 40);
+        const igjen = elev(t, 1).siste('hei')![2]!;
+        expect(igjen.gjort).toMatchObject({ 'oy:planke': 2, 'lagd:oks1': 1, hogd: 4 });
+        expect(igjen.sekk[0]).toMatchObject({ t: 'tre', n: 3 });
+        expect(igjen.liv).toBe(27);
+        expect(paaOya(igjen)).toBe(true);
+        expect(Math.hypot(igjen.x - x, igjen.z - z)).toBeLessThan(1);
     });
 });

@@ -1,7 +1,7 @@
 // Pausevinduet: tilbake til spillet, lyd, hvor fint bildet skal være, og hvordan du styrer.
 
 import { useEffect, useState } from 'react';
-import { BILDEVALG, type Bildevalg } from './bildevalg';
+import { BILDEVALG, type Bildevalg, type Finvalg } from './bildevalg';
 import { useSpill } from './brukspill';
 import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
@@ -18,7 +18,11 @@ const BILDENAVN: Record<Bildevalg, [navn: string, om: string]> = {
     enkel: ['Enkel', 'Færre trær og ingen skygger. Da går spillet fort på alle maskiner.'],
     vanlig: ['Vanlig', 'Farger, gress og skygger. Passer for de fleste.'],
     hoy: ['Høy', 'Lys i lufta, tett skog og myke skygger. For en god maskin.'],
-    ultra: ['Ultra', 'Alt vi har. For en maskin som er laget for spill.'],
+    ultra: ['Ultra', 'Tåke og stråler i lufta, og skygger overalt. For en maskin laget for spill.'],
+    pluss: [
+        'Ultra+',
+        'Tettere lys og tåke, og skog og gress enda lenger ut. For de aller sterkeste.',
+    ],
 };
 const Bryter = ({ navn, paa, bytt }: { navn: string; paa: boolean; bytt: () => void }) => (
     <button type="button" className="naken taake-bryter" aria-pressed={paa} onClick={bytt}>
@@ -26,6 +30,95 @@ const Bryter = ({ navn, paa, bytt }: { navn: string; paa: boolean; bytt: () => v
         {navn}
     </button>
 );
+type Rad = { navn: string; k: keyof Finvalg; valg: [tall: number, navn: string][] };
+/** Disse virker med en gang. */
+const STRAKS: Rad[] = [
+    {
+        navn: 'Bilder i sekundet',
+        k: 'fart',
+        valg: [
+            [30, '30'],
+            [60, '60'],
+            [0, 'Alt skjermen klarer'],
+        ],
+    },
+    {
+        navn: 'Skarphet',
+        k: 'skarphet',
+        valg: [
+            [0, 'Av seg selv'],
+            [0.6, '60 %'],
+            [0.8, '80 %'],
+            [1, '100 %'],
+        ],
+    },
+];
+const FOLG: [number, string] = [-1, 'Som bildet'],
+    /** Disse lages når spillet åpner seg. */
+    NYTT: Rad[] = [
+        {
+            navn: 'Skog og gress',
+            k: 'natur',
+            valg: [FOLG, [1, 'Kort'], [2, 'Middels'], [3, 'Langt'], [4, 'Lengst']],
+        },
+        {
+            navn: 'Skygger',
+            k: 'skygge',
+            valg: [FOLG, [2, 'Myke'], [3, 'Skarpe'], [4, 'Skarpest']],
+        },
+        {
+            navn: 'Lys og tåke i lufta',
+            k: 'luft',
+            valg: [FOLG, [0, 'Av'], [2, 'Litt'], [3, 'Mye'], [4, 'Mest']],
+        },
+    ];
+/** For den som vil bestemme selv: fart mot skarphet, og hva maskinen skal bruke kreftene på. */
+const Finstilling = ({ s }: { s: Spill }) => {
+    const [v, sett] = useState(s.finvalg),
+        niva = BILDEVALG.indexOf(s.bildevalg),
+        nye = NYTT.filter(({ k }) => niva > (k === 'natur' ? 0 : 1)),
+        ny = nye.some(({ k }) => v[k] !== s.finvalg[k]),
+        rad = ({ navn, k, valg }: Rad, straks: boolean) => (
+            <div key={k} role="group" aria-label={navn}>
+                <b>{navn}</b>
+                <span>
+                    {valg.map(([tall, tekst]) => (
+                        <button
+                            key={tall}
+                            type="button"
+                            className={v[k] === tall ? 'paa' : ''}
+                            aria-pressed={v[k] === tall}
+                            onClick={() => {
+                                sett({ ...v, [k]: tall });
+                                if (straks) s.still({ [k]: tall });
+                                lyd('klikk');
+                            }}
+                        >
+                            {tekst}
+                        </button>
+                    ))}
+                </span>
+            </div>
+        );
+    return (
+        <details className="taake-fint">
+            <summary>Still på mer</summary>
+            {STRAKS.map((q) => rad(q, true))}
+            <small>
+                Vil du ha flere bilder i sekundet, blir bildet litt mykere hvis maskinen må velge.
+            </small>
+            {nye.map((q) => rad(q, false))}
+            {ny && (
+                <>
+                    <button type="button" className="hoved" onClick={() => s.byttFint(v)}>
+                        Bruk dette
+                    </button>
+                    <small>Spillet åpner seg på nytt. Alt du har, er lagret.</small>
+                </>
+            )}
+        </details>
+    );
+};
 const Bildene = ({ s }: { s: Spill }) => {
     const [valgt, velg] = useState(s.foreslaaBilde ?? s.bildevalg),
         rikt = taalerRikt(),
@@ -58,7 +151,7 @@ const Bildene = ({ s }: { s: Spill }) => {
             </div>
             <p>
                 {BILDENAVN[valgt][1]}
-                {!rikt && ' De to fineste trenger et sterkere skjermkort.'}
+                {!rikt && ' De tre fineste trenger et sterkere skjermkort.'}
             </p>
             {ny && (
                 <button type="button" className="hoved" onClick={() => s.byttBilde(valgt, true)}>
@@ -66,6 +159,7 @@ const Bildene = ({ s }: { s: Spill }) => {
                 </button>
             )}
             {ny && <small>Spillet åpner seg på nytt. Alt du har, er lagret.</small>}
+            <Finstilling s={s} />
         </section>
     );
 };
@@ -100,7 +194,7 @@ const Styringen = ({ s }: { s: Spill }) => (
         </div>
         <ul>
             {[
-                ['Mellomrom', 'Hopp og svev'],
+                ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
                 ['Shift', 'Rull unna'],
                 ['E', 'Bruk det du står ved'],
                 ['C', 'Gå av deg selv'],
@@ -220,18 +314,37 @@ export const Pause = ({ s }: { s: Spill }) => {
                         </div>
                     </section>
                     <Bildene s={s} />
-                    {!s.nett && (
-                        <button
-                            type="button"
-                            className="fare"
-                            onClick={() => {
-                                if (!sikker) return settSikker(true);
-                                s.glem();
-                            }}
-                        >
-                            {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
-                        </button>
-                    )}
+                    <section className="taake-forfra">
+                        {sikker ? (
+                            <>
+                                {/* «Nei» står der fingeren alt er, så et dobbelttrykk ikke sletter noe. */}
+                                <button key="nei" type="button" onClick={() => settSikker(false)}>
+                                    Nei, behold alt
+                                </button>
+                                <button
+                                    key="ja"
+                                    type="button"
+                                    className="fare"
+                                    onClick={() => s.glem()}
+                                >
+                                    Ja, slett alt
+                                </button>
+                                <small>
+                                    Da mister du alt du har laget, funnet og bygd. Det kan ikke
+                                    gjøres om.
+                                </small>
+                            </>
+                        ) : (
+                            <button
+                                key="spor"
+                                type="button"
+                                className="fare"
+                                onClick={() => settSikker(true)}
+                            >
+                                Begynn på nytt
+                            </button>
+                        )}
+                    </section>
                 </div>
                 {mus && <Styringen s={s} />}
             </div>

@@ -36,7 +36,7 @@ const Be = () => {
     const be = async () => {
         try {
             if (navigator.share && matchMedia('(pointer: coarse)').matches)
-                return await navigator.share({ title: 'Tåkelandet', url: ADRESSE });
+                return await navigator.share({ title: 'Eventyrmarka', url: ADRESSE });
             await navigator.clipboard.writeText(ADRESSE);
             settSagt('Lenka er kopiert');
         } catch {

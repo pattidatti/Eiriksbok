@@ -11,6 +11,7 @@ import {
     tilfeldigUtseende,
     type Figur,
 } from '../../../src/features/taakelandet/scene/figur';
+import { gangtakt } from '../../../src/features/taakelandet/scene/gang';
 import { lagSkyggekart } from '../../../src/features/taakelandet/scene/lettelys';
 import type { Rolle } from '../../../src/features/taakelandet/scene/roller';
 
@@ -143,7 +144,7 @@ export class Visning {
                 h = this.handling;
             f.r = f.vilR = Math.atan2(s, c);
             f.fart += (vil - f.fart) * Math.min(1, dt * 9);
-            f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.03 ? 1 : 0);
+            f.fase += dt * gangtakt(f.fart) * (f.fart > 0.03 ? 1 : 0);
             // De flytter seg på ordentlig, og kameraet følger med.
             f.x = x + this.her.x;
             f.z = z + this.her.z;

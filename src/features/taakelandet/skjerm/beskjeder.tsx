@@ -6,6 +6,7 @@ import { baal, sekkIgjen, straaler } from '../drakt/smaatt';
 import { Mus, type Museknapp } from '../drakt/mus';
 import { Kjempeas, Livstrek, Stedsmotiv, Tegning } from '../drakt/blekk';
 import { Ferdbilde } from '../drakt/ferdbilde';
+import { Provebilde } from '../drakt/provebilde';
 import { belonninger } from '../regler/evner';
 import { LAND, LANDENE, STED, landsdel } from '../regler/kart';
 import { niva } from '../regler/spiller';
@@ -77,7 +78,7 @@ export const Sted = ({ s, ikon }: Felles) => {
                 {sted.ikon ? (
                     <div className="gave">
                         <Tegning className="straaler" tegn={straaler} navn="straaler" />
-                        <img src={ikon[sted.ikon]} alt="" />
+                        <Provebilde ikon={ikon} navn={sted.ikon} />
                     </div>
                 ) : (
                     <Stedsmotiv navn={sted.navn} slag={motivet(s, sted.navn, sted.fest)} />
@@ -170,6 +171,7 @@ const MUSVINK: Partial<Record<Vinket['knapp'], Museknapp>> = {
         rull: 'Shift',
         bruk: 'E',
         gaa: 'W',
+        spis: 'Q',
     };
 export const Vink = ({ s }: { s: Spill }) => {
     const v = useVelg(s, (q) => q.tavle.s.vink),

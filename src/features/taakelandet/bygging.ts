@@ -16,14 +16,18 @@ import {
     pakkOpp,
     plass,
     takene,
+    oppaaVegg,
+    vedSiden,
     type Kloss,
     type Klosslag,
     type Pek,
 } from './regler/klosser';
+import { mine } from './regler/prover';
 import { gjor, niva } from './regler/spiller';
 import { klem } from './regler/tall';
 import { BYGG, TEIGSIDE, hvorforIkkeBygge, type Bygd, type Byggting } from './regler/teig';
 import { antall, legg, ta, type Tingen } from './regler/ting';
+import { skrittet } from './regler/veien';
 import type { Spill } from './spill';
 
 export type Valg = Klosslag | Byggting | 'riv';
@@ -49,6 +53,8 @@ export class Bygging {
         this.s = s;
     }
     private forLangt = false;
+    /** Hvor du siktet da du satte forrige kloss. Har du ikke flyttet på siktet, vil du ikke bygge oppå den. */
+    private satt: { x: number; y: number; v: number; h: number } | null = null;
     get teig() {
         return this.s.sp.teig;
     }
@@ -80,8 +86,20 @@ export class Bygging {
     raad(v: Exclude<Valg, 'riv'>) {
         return this.vare(v).koster.every(([q, n]) => this.har(q) >= n);
     }
+    /** Målet er borte fra skjermen mens du bygger. Da står det i lista hva huset til Tyra mangler. */
+    get neste() {
+        const { sp } = this.s,
+            p = mine(sp).find((q) => q.id === 'snekker3');
+        // Før teltet står, er det teltet det gjelder.
+        return p && this.forste !== 'telt' ? skrittet(sp, p).tekst : '';
+    }
     /* ---------- av og på ---------- */
-    begynn(v: Valg = this.valgt ?? 'gulv') {
+    /** Det første du bygger er teltet, så da er det det du får i hendene. */
+    private get forste(): Valg {
+        const g = this.s.sp.gjort;
+        return g['bygd:telt'] || g.sovet || g.bygd ? 'gulv' : 'telt';
+    }
+    begynn(v: Valg = this.valgt ?? this.forste) {
         if (!this.hjemme) return lyd('nei');
         this.valgt = v;
         this.sist = [];
@@ -223,6 +241,13 @@ export class Bygging {
                   ? this.vridd % 3
                   : this.vridd % 4;
             this.kloss = p && finnPlass(t, l, v, p, r);
+            // Peker du på en vegg som står, vil du ha plassen ved siden av. Er alt fullt, sier vi hva du kan gjøre.
+            let fullt = false;
+            if (p && this.kloss && oppaaVegg(l, this.kloss) && !this.vilOpp(p, this.kloss)) {
+                const ved = vedSiden(l, this.kloss);
+                if (ved) this.kloss = ved;
+                else fullt = true;
+            }
             const k = this.kloss,
                 langt = (this.forLangt = !!k && this.langtUnna(plass(t, k)));
             if (laast) this.grunn = `Du lærer det på nivå ${laast} i Snekre`;
@@ -232,10 +257,15 @@ export class Bygging {
                     v === 'tak'
                         ? 'Tak trenger en vegg under seg.'
                         : p && Math.max(Math.abs(p.x - t.x), Math.abs(p.z - t.z)) > TEIGSIDE / 2
-                          ? 'Det er utenfor teigen din.'
+                          ? 'Det er utenfor tomta di.'
                           : 'Pek nærmere.';
             else if (langt) this.grunn = 'Gå litt nærmere.';
-            else if (l.length >= MAKS_KLOSSER) this.grunn = 'Teigen er full.';
+            else if (fullt)
+                this.grunn =
+                    v === 'dor' || v === 'steindor'
+                        ? 'Ta bort en vegg der døra skal stå.'
+                        : 'Pek på toppen for å bygge høyere.';
+            else if (l.length >= MAKS_KLOSSER) this.grunn = 'Tomta er full.';
             K.skygge(t, k, !this.grunn);
         } else {
             K.skygge(null, null);
@@ -267,6 +297,22 @@ export class Bygging {
             s.samfunn.teiger.skygge(b, !this.grunn);
         }
         s.tavle.sett({ tips: '' });
+    }
+    private get sikte() {
+        const { kamera: k, styring } = this.s,
+            q = this.punkt ?? styring.peker ?? { x: 0, y: 0 };
+        return { x: q.x, y: q.y, v: k.vend, h: k.vipp };
+    }
+    /** Skal en vegg stå oppå en annen, må du peke på toppen av den, og ha flyttet siktet dit selv. */
+    private vilOpp(p: { y: number }, k: Kloss) {
+        const a = this.satt,
+            b = this.sikte;
+        if (
+            a &&
+            Math.hypot(a.x - b.x, a.y - b.y) + Math.abs(a.v - b.v) + Math.abs(a.h - b.h) < 0.05
+        )
+            return false;
+        return p.y > plass(this.teig!, k).y - 0.8;
     }
     private langtUnna(p: { x: number; z: number }) {
         return Math.hypot(p.x - this.s.jeg.x, p.z - this.s.jeg.z) > 17;
@@ -386,6 +432,7 @@ export class Bygging {
                         q.r = k.r;
             }
             t.klosser = pakk(alle);
+            this.satt = this.sikte;
             const p = plass(t, k);
             ({ x, y, z } = p);
             y += vare === KLOSS.tak ? 0.4 : KLOSS[v].hoy * 0.25;
@@ -396,7 +443,7 @@ export class Bygging {
             this.betal(vare);
             const kos = kosen(t);
             t.bygg.push(b);
-            if (kosen(t) > kos) s.tavle.si(`Koseligere hjem: ${kosen(t)} av 10`, 'god');
+            if (kosen(t) > kos) s.tavle.si('Huset ditt ble koseligere!', 'god');
             ({ x, z } = b);
             y = (b.y ?? bakke(x, z)) + 0.4;
             s.natur.rydd(x, z, Math.max(BYGG[v].l, BYGG[v].b) / 2);

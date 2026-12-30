@@ -5,9 +5,12 @@ import { Skattelapp } from './skattelapp';
 import { urolig, useFramme, useVelg } from './brukspill';
 import { Byggerad } from './byggerad';
 import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
+import { Byhint } from './skjerm/byhint';
 import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
+import { Temmer } from './skjerm/temmer';
 import { Liv, Maal, Skilt } from './skjerm/topp';
+import { harFaatt } from './regler/spiller';
 import type { Spill } from './spill';
 import { gevinst } from './stand';
 import { Viser } from './viser';
@@ -29,6 +32,8 @@ export const Hud = ({
         roper = useVelg(s, (q) => q.tavle.s.rop),
         tips = useVelg(s, (q) => q.tavle.s.tips),
         nede = useVelg(s, (q) => !!q.tavle.s.fall),
+        temmer = useVelg(s, (q) => q.temming.paa),
+        kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         slaass = useFramme(s, () => 0, urolig, 0),
         stort = useVelg(s, (q) => gevinst(q.tavle.s)),
         skatt = useVelg(s, (q) => q.tavle.s.skatt),
@@ -49,7 +54,13 @@ export const Hud = ({
             <div className={`taake-hud ${klasser.filter(Boolean).join(' ')}`}>
                 {flyr === 'ny' && (
                     <div className="taake-tittel">
-                        <strong>Tåkelandet</strong>
+                        <strong>Eventyrmarka</strong>
+                    </div>
+                )}
+                {(flyr === 'tur' || flyr === 'land') && (
+                    <div className="taake-tur">
+                        {flyr === 'land' && <strong>Tåkelandet</strong>}
+                        <span>{beroring ? 'Trykk for å hoppe over' : 'Hopp over med en tast'}</span>
                     </div>
                 )}
                 <div className="taake-topp">
@@ -57,22 +68,24 @@ export const Hud = ({
                     <Skilt s={s} />
                     {!kjempe && !bygger && <Maal s={s} ikon={ikon} />}
                 </div>
-                {iHula ? <Dybde s={s} /> : !kjempe && <Kompass s={s} />}
+                {iHula ? <Dybde s={s} /> : !kjempe && kart && <Kompass s={s} />}
                 <Viser s={s} ikon={ikon} />
                 <Knapper s={s} beroring={beroring} />
+                <Byhint s={s} beroring={beroring} />
                 <Folge s={s} beroring={beroring} />
                 <Sjef s={s} />
                 <Sted s={s} ikon={ikon} />
                 {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
                 {!vindu && <Varsler s={s} ikon={ikon} />}
+                {!vindu && <Temmer s={s} beroring={beroring} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}
                 {tips && !vindu && <div className="taake-tips">{tips}</div>}
                 {bygger && !vindu && <Byggerad s={s} ikon={ikon} beroring={beroring} />}
                 {!beroring && <Vink s={s} />}
                 {!vindu && !bygger && !nede && <Bruk s={s} beroring={beroring} />}
                 {!bygger && <Belte s={s} ikon={ikon} beroring={beroring} />}
-                {beroring && !vindu && !nede && <Beroring s={s} ikon={ikon} />}
+                {beroring && !vindu && !nede && !temmer && <Beroring s={s} ikon={ikon} />}
                 <Falt s={s} />
             </div>
             {vindu && (

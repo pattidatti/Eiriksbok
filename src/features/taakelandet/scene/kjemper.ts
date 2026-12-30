@@ -26,10 +26,11 @@ import {
 } from '../regler/kjemper';
 import { bakke, vannflate } from '../regler/kart';
 import { bland, jevn, klem, vinkel } from '../regler/tall';
+import { nykommer } from '../regler/rolig';
 import { gjor, maksLiv } from '../regler/spiller';
 import type { Spill } from '../spill';
 import { villyd } from '../villyd';
-import { felles, kobleDis, stoff } from './bygg';
+import { felles, helt, kobleDis, stoff } from './bygg';
 import type { Kjempebestilling, Kjempelevering } from './kjempearbeider';
 import {
     BEIN,
@@ -39,6 +40,8 @@ import {
     RISE,
     RISELYKT,
     TROLL,
+    kjempeform,
+    type Kjempeutgave,
     type Skjelett,
 } from './kjempemodeller';
 import { Myk } from './myk';
@@ -60,6 +63,8 @@ const V = new T.Vector3(),
 export const verdenstid = { skyv: 0, naa: () => Date.now() / 1000 + verdenstid.skyv };
 
 /* ---------- formene ---------- */
+/** Lenger unna enn dette har kjempene den minste formen. */
+const FJERNT = 190;
 class Kjempelager {
     private former = new Map<string, T.BufferGeometry | 'venter'>();
     private w: Worker | null = null;
@@ -73,27 +78,27 @@ class Kjempelager {
                 for (const [k, v] of this.former) if (v === 'venter') this.former.delete(k);
             };
             w.onmessage = (e: MessageEvent<Kjempelevering>) => {
-                const { slag, grov, geo, si } = e.data,
+                const { slag, utgave, geo, si } = e.data,
                     g = new T.BufferGeometry();
                 for (const q of geo) g.setAttribute(q.navn, new T.BufferAttribute(q.l, q.n));
                 g.setAttribute('skinIndex', new T.BufferAttribute(si, 4));
-                this.former.set(`${slag}${grov}`, g);
+                this.former.set(`${slag}${utgave}`, g);
             };
             this.w = w;
         } catch {
             this.w = null;
         }
     }
-    hent(slag: Kjempeslag, grov: boolean) {
-        const navn = `${slag}${grov}`,
+    hent(slag: Kjempeslag, utgave: Kjempeutgave) {
+        const navn = `${slag}${utgave}`,
             har = this.former.get(navn);
         if (har) return har === 'venter' ? null : har;
         if (this.w) {
             this.former.set(navn, 'venter');
-            this.w.postMessage({ slag, grov } satisfies Kjempebestilling);
+            this.w.postMessage({ slag, utgave } satisfies Kjempebestilling);
             return null;
         }
-        const g = KJEMPEMODELL[slag].geo(grov);
+        const g = kjempeform(slag, utgave);
         this.former.set(navn, g);
         return g;
     }
@@ -181,7 +186,7 @@ export class Kjempekropp {
     stonn = 12;
     private hvile: T.Vector3[];
     private skjelett: T.Skeleton;
-    private hud: (T.SkinnedMesh | null)[] = [null, null];
+    private hud: (T.SkinnedMesh | null)[] = [null, null, null];
     private forst: T.SkinnedMesh | null = null;
     private stoffet: T.Material;
     private forstoff: T.Material | null = null;
@@ -209,7 +214,10 @@ export class Kjempekropp {
             this.stoffet = taakestoff(false);
             this.forstoff = taakestoff(true);
             this.stoffet.userData.vis = this.forstoff.userData.vis = vis;
-        } else this.stoffet = stoff(k.id === 'troll2' ? { color: '#ffe3cf' } : {}, 'fast', 1, true);
+        } else
+            this.stoffet = helt(
+                stoff(k.id === 'troll2' ? { color: '#ffe3cf' } : {}, 'fast', 1, true)
+            );
         this.boks = k.slag === 'orm' ? 60 : k.hoy * 0.75;
         this.rot.visible = false;
         til.add(this.rot);
@@ -220,14 +228,18 @@ export class Kjempekropp {
         );
     }
     /** Setter på huden som passer til avstanden. Svarer nei til den er ferdig laget. */
-    private kle(lager: Kjempelager, grov: boolean) {
-        const i = grov ? 1 : 0;
+    private kle(lager: Kjempelager, i: Kjempeutgave) {
         if (!this.hud[i]) {
-            const g = lager.hent(this.k.slag, grov);
+            const g = lager.hent(this.k.slag, i);
             if (g) {
                 const lag = (mat: T.Material) => {
                     const m = new T.SkinnedMesh(g, mat);
-                    m.frustumCulled = false;
+                    // Kula rundt hele kjempen, også når den strekker seg. Uten den tegnes skyggen selv om
+                    // den er flere hundre meter unna.
+                    m.boundingSphere = new T.Sphere(
+                        new T.Vector3(0, this.k.hoy * 0.5, 0),
+                        this.boks
+                    );
                     m.bind(this.skjelett, new T.Matrix4());
                     m.visible = false;
                     this.rot.add(m);
@@ -242,8 +254,8 @@ export class Kjempekropp {
                 if (this.forstoff) m.renderOrder = 2;
             }
         }
-        // Finnes ikke den fine ennå, holder den enkle, og omvendt.
-        const na = this.hud[i] ?? this.hud[1 - i];
+        // Finnes ikke den rette ennå, holder en av de andre.
+        const na = this.hud[i] ?? this.hud.find((m) => m);
         for (const m of this.hud) if (m) m.visible = m === na;
         if (this.forst && na) {
             this.forst.geometry = na.geometry;
@@ -517,13 +529,13 @@ export class Kjempekropp {
             yield { x: P.x, z: P.z };
         }
     }
-    tegn(lager: Kjempelager, tid: number, grov: boolean) {
+    tegn(lager: Kjempelager, tid: number, utgave: Kjempeutgave) {
         const { k, sted, rot, stor } = this;
         rot.visible = false;
         if (this.vis <= 0.01) return false;
         if (k.slag === 'orm') sted.y = vannflate(sted.x, sted.z);
         if (!synes(sted.x, sted.y + k.hoy * 0.5 * stor, sted.z, this.boks * stor, 12)) return false;
-        if (!this.kle(lager, grov)) return false;
+        if (!this.kle(lager, utgave)) return false;
         rot.visible = true;
         rot.position.set(sted.x, sted.y - (k.slag === 'hjort' ? 0 : (1 - this.vis) * 6), sted.z);
         rot.rotation.y = sted.r;
@@ -717,9 +729,11 @@ export class Kjemper {
     /** Går forbi dette stedet, `d` meter unna. */
     gaaForbi(slag: Kjempeslag, x: number, z: number, d = 30, valg: { snill?: boolean } = {}) {
         const tomter = this.s.samfunn.alleTeiger.filter((t) => Math.hypot(t.x - x, t.z - z) < 260),
-            vei =
-                forbiVei(x, z, d, this.s.kamera.vend, tomter) ??
-                forbiVei(x, z, d + 26, this.s.kamera.vend, tomter);
+            // Bor du tett på byen eller et tjern, går den litt lenger ute.
+            vei = [0, 7, 17, 26, 42, 57].reduce<[number, number][] | null>(
+                (a, ut) => a ?? forbiVei(x, z, d + ut, this.s.kamera.vend, tomter),
+                null
+            );
         return vei && this.gaaRute(slag, vei, valg);
     }
     private folg(q: Kjempekropp, d: number) {
@@ -819,7 +833,7 @@ export class Kjemper {
         const { s } = this,
             { id, navn } = q.vei,
             husk = `kjempe_sett:${id}`;
-        if (this.motte.has(id) || s.tavle.s.vindu) return;
+        if (this.motte.has(id) || s.tavle.s.vindu || (nykommer(s.sp) && !q.egen?.snill)) return;
         this.motte.add(id);
         if (gjor(s.sp, husk) > 1) return;
         s.tavle.nyttSted(
@@ -1081,8 +1095,8 @@ export class Kjemper {
         this.lys.n.visible = this.flekk.n.visible = false;
         for (const q of this.liste) {
             const d = this.avstand(q);
-            if (d > (s.hoy ? 620 : 380) || !q.tegn(this.lager, tid, !s.hoy || d > 105 * q.stor))
-                continue;
+            const utgave = d > FJERNT * q.stor ? 2 : !s.hoy || d > 105 * q.stor ? 1 : 0;
+            if (d > (s.hoy ? 620 : 380) || !q.tegn(this.lager, tid, utgave)) continue;
             if (q.k.slag === 'hjort') this.hjorteskjaer(q, t, natt);
             else if (q.k.slag === 'rise') this.lyskjegle(q, tid, natt);
             else if (q.k.slag === 'troll' && natt > 0.1) {

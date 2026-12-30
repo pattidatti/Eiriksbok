@@ -56,8 +56,8 @@
     color: var(--blekklys);
     font-size: 1em;
 }
-.taake-pause .fare {
-    margin-top: 1.4em;
+.taake-forfra button {
+    margin: 0.4em 0.6em 0 0;
 }
 .taake-brytere {
     display: grid;
@@ -90,8 +90,8 @@
 }
 .taake-bildevalg {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5em;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4em;
 }
 .taake .taake-bildevalg.taake-bildevalg button {
     position: relative;
@@ -117,6 +117,36 @@
     border-radius: 50%;
     background: var(--rod);
     color: #fdebcb;
+}
+.taake-fint {
+    margin-top: 0.8em;
+}
+.taake-fint summary {
+    min-height: 44px;
+    align-content: center;
+    font-size: 1.12em;
+    font-weight: 800;
+    cursor: pointer;
+}
+.taake-fint > div {
+    margin-bottom: 0.7em;
+}
+.taake-fint > p {
+    margin-bottom: 0.9em;
+}
+.taake-fint > div b {
+    display: block;
+    margin-bottom: 0.2em;
+}
+.taake-fint > div span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+}
+.taake .taake-fint.taake-fint > div button {
+    min-height: 44px;
+    padding: 0.1em 0.6em;
+    border-width: 0.35em;
 }
 .taake-vindu.bred:has(.taake-pause) header > p {
     max-width: 17em;

@@ -1,0 +1,109 @@
+// Åkeren den natta potetene råtnet, kartet, jorda som bytter eier, og poteten som kopieres.
+import * as V from './verktoy.js'; import * as X from './ting.js'; import { person, gang, F, RES } from './folk.js';
+const { g, i, al, st, C, S, E, O, myk, klem, kv, bland, tilf, sin, cos, abs, min, max, floor, kam, sett, tone, trykk, slag, ord, KREM, PI, exp } = V; let KA, KB, KC, PL;
+export function start() {
+    KA = kam([[0, 960, 540, 1], [S(2) - .3, 960, 540, 1], [S(2) + 2.6, 810, 712, 1.62], [E(2) + 2, 810, 712, 1.62]]);
+    KB = kam([[0, 960, 540, 1], [S(4) - 1.9, 960, 540, 1], [S(4) + 1.4, 600, 560, 1.72], [E(4) + 3, 600, 560, 1.72]]);
+    KC = kam([[0, 960, 540, 1], [S(7) - .3, 960, 540, 1], [S(7) + 2.4, 640, 640, 1.42], [E(7) + 3, 640, 640, 1.42]]);
+    const r = tilf(12); PL = []; for (const [y, s, n] of [[742, .62, 15], [824, .8, 12], [930, 1.04, 10], [1062, 1.34, 8]]) for (let k = 0; k < n; k++) PL.push([-60 + (k + .5 + (r() - .5) * .24) * (2060 / n), y, s * (.92 + r() * .16), r()]);
+}
+/** Åkeren foran hytta. syk(x, rad) gir 0..1. */
+export function aakerland(t, K, o) {
+    sett(K, .25, () => { X.himmel('kveld', ['#2a3560', '#43508a', '#8a6a86', '#c98a6a', '#e0a96a'], [170, 330, 450, 540]); if (o.dag > 0) al(o.dag, () => X.himmel(o.himmel ?? 'graa', o.farger ?? ['#8fa3a6', '#a9b6b0', '#c5c4b0', '#d8cda9'], [210, 370, 490])); });
+    sett(K, .3, () => { if (o.maane > 0) al(o.maane, () => { for (let k = 0; k < 26; k++) { const r = tilf(k * 9 + 2); al(.45 + .4 * sin(t * 2 + k * 2), () => i(r() * 1900, r() * 340, .5 + r() * .6, 0, () => st('stjerne', [-10, -10, 20, 20], (L) => L.f(V.rund(0, 0, 5), KREM, { ru: 2 })))); } X.maane(480, 210 + (o.mny ?? 0), .95); }); for (const [x, y, s, n] of [[260, 250, .9, 0], [900, 170, 1.1, 1], [1640, 260, .85, 0]]) al(o.dag * .8, () => X.sky(((x + t * 7) % 2400) - 200, y, s, '#dcd8c8', '#b4b3a6', n)); });
+    sett(K, .6, () => { X.aas('fjern', 560, 34, '#6f8f86', '#577a74', 4); X.aas('midt', 610, 22, C.gronn2, C.gronn3, 9, { felt: 7 }); });
+    sett(K, 1, () => { X.aas('naer', 668, 7, C.gronn, C.gronn2, 14, { strek: 60 }); o.bak?.(); for (const [y, s] of [[748, .62], [832, .8], [940, 1.04], [1074, 1.34]]) { X.rygg(960, y + 6, 2300, s > 1 ? 1.2 : 1); for (const p of PL) if (abs(p[1] - y) < 16) X.plante(p[0], p[1], p[2] * (1 + (o.bolge?.(p[0]) ?? 0)), o.syk(p[0], p[1]), t, p[3] * 9); o.rad?.(y); } });
+}
+const DOR = 1390;
+export function aaker(t) {
+    const K = KA(t), a = E(0) - .3, natt = myk(E(0) - 1.8, E(0) - .3, t), dag = myk(E(0) + .1, S(1) + .3, t), sykt = (x) => myk(0, 1, (t - (S(1) - 1.1) - (1960 - x) / 1960 * 1.7) / .45), lys = kv(t, [[0, .75], [O(0, 'legger') + 1.7, 0]], .5), ut = S(1) + .4;
+    aakerland(t, K, { dag, maane: natt * (1 - dag), mny: 330 * myk(a, S(1), t), bolge: (x) => { const u = (t - O(0, 'åkeren') - x / 1900 * 1.3) / .7; return u > 0 && u < 1 ? .16 * sin(u * PI) : 0; }, syk: sykt, himmel: 'graa', bak: () => {
+        X.tre(1790, 672, .85); X.tre(1880, 676, .7, 1); X.gjerde(1660, 676, 300, .7); if (t < S(1) + 1) X.royk(1580, 366, .8, t, 1 - natt);
+        X.hytte(DOR, 676, 1, { lys, dor: kv(t, [[0, 1], [O(0, 'utenfor') - .1, 0], [S(1) + .1, 1]], .5) });
+        // inn om kvelden
+        const inn = (hvem, x0, y, s, t0, d, o = {}) => { const q = gang(t, x0, DOR, t0, t0 + d, s), v = klem((t - t0) / d); if (t < t0 + d) al(1 - myk(.9, 1, v), () => person(hvem, q.x, bland(y, 678, v), bland(s, .5, v), t, { ...q, vend: 1, ...o })); }, L1 = O(0, 'legger') + .9;
+        inn('far', 470, 716, .66, -.6, L1 + 1.0, { tF: () => i(0, -26, 1, .5, () => st('spade', [-30, -170, 60, 260], X.spade, .95)), hF: [46, -84], gF: 'grip' }); inn('mor', 640, 712, .64, -.6, L1 + .2, { munn: 'smil' }); inn('jente', 330, 716, .66, -.6, L1 + 1.1, { munn: 'smil' }); inn('gutt', 220, 716, .66, -.6, L1 + 1.5, { munn: 'smil' });
+    }, rad: (y) => {
+        if (t < ut) return; const kom = (hvem, x1, y1, s, t0, d, o) => { if (abs(y1 - y) > 14 || t < t0) return; const q = gang(t, DOR, x1, t0, t0 + d, s * .8), v = klem((t - t0) / d), p = q.gaa !== undefined; al(myk(0, .12, v), () => person(hvem, q.x, bland(690, y1, v), bland(.52, s, v), t, p ? { ...q, bryn: 'redd', munn: 'aapen' } : o)); };
+        const gr = t > S(2) + 1.6 ? klem(sin((t - S(2) - 1.6) * 3.2)) : 0, fant = t > O(2, 'ingen') - .5, loft = myk(O(2, 'grå') - .5, O(2, 'grå') + .2, t);
+        kom('mor', 1040, 842, .84, ut + .25, 2.2, { vend: -1, bryn: 'redd', munn: t < S(2) + 3 ? 'aapen' : 'trist', blikkY: .6, hF: [34, -138], gF: 'flat', hB: t > O(2, 'vinteren') ? [-10, -40] : undefined });
+        kom('jente', 1165, 842, .84, ut + .7, 2.6, { vend: -1, bryn: 'trist', munn: 'trist', blikk: .6, blikkY: 0, hF: t > O(2, 'vinteren') ? [66, -74] : undefined, l: t > O(2, 'vinteren') ? .12 : 0 });
+        kom('gutt', 560, 842, .84, ut + .5, 3, { bryn: 'trist', munn: t > O(2, 'stinkende') - .1 ? 'trist' : 'rett', blikkY: .6, hF: t > O(2, 'stinkende') - .1 ? [20, -128] : undefined, gF: 'flat' });
+        // far graver, setter seg ned og løfter opp det som er igjen
+        kom('far', 830, 948, 1.0, ut, 2.5, fant ? { vend: -1, ned: 96, bein: [[-70, 0], [52, 0]], l: .22, bryn: 'trist', munn: 'trist', blikkY: 1 - loft * .4, blikk: .5, hF: [96, bland(76, -62, loft)], hB: [70, bland(80, -58, loft)], gF: 'flat', gB: 'flat', tF: () => { al(loft, () => { X.potet(8, 6, .62, 'grot', .2); for (let k = 0; k < 3; k++) { const u = ((t * .7 + k / 3) % 1); i(-14 + k * 14, 26 + u * 70, .5 * (1 - u * .4), 0, () => st('grotdraape', [-12, -22, 24, 44], (L) => L.f('M0,-18 C8,-2 10,8 0,16 C-10,8 -8,-2 0,-18Z', '#4b423f'))); } }); } } : { vend: -1, l: .14 + gr * .12, bryn: 'redd', blikkY: 1, hF: [70, -6 + gr * 34], hB: [58, -58 + gr * 34], gF: 'grip', gB: 'grip', tF: () => i(0, 44, 1, .1, () => st('spade', [-30, -170, 60, 260], X.spade, 1.45)) });
+        if (y > 930 && y < 1000 && t > S(2) + 1.4) { i(735, 960, 1, 0, () => { const v = myk(S(2) + 1.6, O(2, 'poteter'), t); i(0, 0, v, 0, () => st('hull', [-90, -30, 180, 70], (L) => { L.f(V.rund(0, 4, 80, 24), C.jord3); L.f(V.rund(0, 8, 58, 15), '#1f1518', { ru: 3 }); }, 1.5)); for (let k = 0; k < 5; k++) { const a = O(2, 'bare') - .2 + k * .22; trykk(t, a, -46 + k * 23, 6 - (k % 2) * 7, .42, () => X.potet(0, 0, 1, 'grot', k, k)); } }); for (let k = 0; k < 7; k++) { const u = klem((t * 1.02 + k * .14) % 1.96 / .6); if (gr > 0 && !fant) al((1 - u) * .9, () => i(735 - 90 * u + k * 8, 950 - 120 * sin(u * PI) - k * 6, .5, k, () => st('klump', [-16, -12, 32, 24], (L) => L.f(V.rund(0, 0, 12, 8), C.jord2)))); } }
+    } });
+    al(1 - myk(E(0) - 2.5, E(0) - 1.8, t), () => { trykk(t, S(0) + .1, 620, 250, 1, () => ord('Irland', 0, 0, 150, KREM)); trykk(t, O(0, '1845') - .1, 620, 390, 1, () => ord('1845', 0, 0, 110, '#ffd98a')); });
+    tone('#4a5490', natt * (1 - dag) * .72); tone('#c9b8a8', dag * .35);
+}
+// ---- kartet
+const M = 2.7, kx = (x) => 960 + (x + 20) * M, ky = (y) => 540 + (y + 20) * M; let baner;
+const bane = (r) => { const p = new Path2D(); for (const q of r) { q.forEach(([x, y], k) => (k ? p.lineTo(kx(x), ky(y)) : p.moveTo(kx(x), ky(y)))); p.closePath(); } return p; };
+function land() { if (baner) return baner; const L = V.KART.land, uk = [...L['United Kingdom']], nord = uk.filter((r) => { const x = r.reduce((s, q) => s + q[0], 0) / r.length, y = r.reduce((s, q) => s + q[1], 0) / r.length; return x < -205 && y < -5 && y > -60 && r.length > 25; }); return (baner = { nord: bane(nord), gb: bane(uk.filter((r) => !nord.includes(r))), ie: bane(L.Ireland), rest: Object.entries(L).filter(([k]) => !/United K|Ireland|Isle/.test(k)).map(([, r]) => bane(r)) }); }
+export function kart(t) {
+    const K = KB(t), b = land(), p = V.KART.S, irl = myk(O(3, 'irland') - .2, O(3, 'irland') + .5, t), naa = myk(O(4, 'dag') - .2, O(4, 'dag') + .5, t) * (1 - myk(O(4, 'men') + .3, O(4, 'men') + 1.1, t)), styrt = myk(O(4, 'styrt') - .5, O(4, 'styrt') + .3, t), r = 2.2;
+    sett(K, 1, () => { st('havkart', [-300, -200, 2520, 1480], (L) => { L.f(V.boks(-320, -220, 2560, 1520), '#5b8b95', { kant: 0, ru: 0, hull: .5 }); const q = tilf(8); for (let k = 0; k < 150; k++) { const x = -260 + q() * 2440, y = -160 + q() * 1400; L.k(`M${x},${y} q13,-9 26,0 q13,9 26,0`, 3, '#86adb0'); } });
+        st('landene', [-300, -200, 2520, 1480], (L) => { const f = ['#e2cf9f', '#d8c08a', '#e8dab4', '#cfc295', '#dcc79a']; b.rest.forEach((q, k) => { L.f(q, f[k % 5], { sk: [5, 5, '#b89e68'], ru: 2.5 }); L.k(q, 2.4, '#f6edd8'); }); });
+        const oy = (n, q, f, m) => st(`oy${n}`, [130, 180, 720, 700], (L) => { L.f(q, f, { sk: [4, 4, m], ru: 2 }); L.k(q, 2, '#f6edd8'); }, r);
+        oy('gb', b.gb, '#d8a08a', '#a86450'); oy('ni', b.nord, '#8fb06a', '#5f8547'); oy('ie', b.ie, '#8fb06a', '#5f8547'); al(irl * (1 - myk(S(4) + 2.2, S(4) + 3, t)), () => { oy('iem', b.ie, '#3a3230', '#231d22'); oy('nim', b.nord, '#3a3230', '#231d22'); });
+        al(naa, () => { oy('nib', b.nord, '#d8a08a', '#a86450'); oy('ieg', b.ie, '#3f8a4a', '#28602f'); }); al(styrt, () => { oy('ier', b.ie, '#c9826c', '#9a5542'); oy('nir', b.nord, '#c9826c', '#9a5542'); });
+        // potetene som blir syke
+        const PO = [['belgia', 0], ['nederland', 1], ['frankrike', 2], ['tyskland', 3], ['danmark', 4], ['polen', 5], ['sverige', 6], ['norge', 7], ['england', 8], ['irland', 9]], bort = 1 - myk(S(4) - 1.6, S(4) - .6, t);
+        PO.forEach(([n, k]) => { const x = kx(p[n][0]) + (n === 'norge' ? -6 : 0), y = ky(p[n][1]) + (n === 'frankrike' ? -40 : 0), t0 = S(3) + .35 + k * .13, sy = n === 'norge' ? O(3, 'norge') - .1 : O(3, 'poteter') + .1 + k * .13; al(bort, () => { trykk(t, t0, x, y, .72, () => { X.potet(0, 0, 1, 'hel', k * .7, k % 4); al(myk(sy, sy + .35, t), () => X.potet(0, 0, 1.02, 'grot', k * .7, k % 4)); }); }); });
+        al(bort, () => { for (let k = 0; k < 46; k++) { const q = tilf(k * 11 + 7), a = kx(p.belgia[0]), c = ky(p.belgia[1]), v = q() * 6.28, l = 120 + q() * 760, u = klem((t - O(3, 'poteter') - q() * 1.6) / 2.6); if (u > 0 && u < 1) al(sin(u * PI), () => i(a + cos(v) * l * u, c + sin(v) * l * u * .7, .5 + q() * .6, 0, () => spore())); } });
+        const lapp = (s, x, y, a, z = 46, o = {}) => trykk(t, a, x, y, 1, () => ord(s, 0, 0, z, C.svart, { kant: 9, res: 1.6, ...o })); al(bort, () => { lapp('Norge', kx(p.norge[0]) + 20, ky(p.norge[1]) + 66, O(3, 'norge') - .1); });
+        al(1 - myk(S(4) + 1.6, S(4) + 2.4, t), () => trykk(t, O(3, 'million') - .1, 262, 318, 1, () => { ord('1 million', 0, 0, 62, C.rust2, { kant: 11, res: 1.6 }); ord('døde', 0, 60, 42, C.rust2, { kant: 9, res: 1.6 }); }));
+        lapp('Irland', kx(p.irland[0]) - (t > S(4) - .4 ? 0 : 0), ky(p.irland[1]) + (t > S(4) - 1 ? 6 : 62), S(4) + .1, 36, { kant: 7 }); lapp('England', kx(p.england[0]) + 28, ky(p.england[1]) - 60, O(4, 'england') - .1, 36, { kant: 7 });
+        al(naa, () => { trykk(t, O(4, 'dag') + .1, 360, 336, 1, () => ord('i dag', 0, 0, 34, '#28602f', { kant: 7, res: 1.6 })); });
+        // trådene fra London
+        const lx = kx(p.london[0]), ly = ky(p.london[1]); if (t > O(4, 'styrt') - .6) { const u = myk(O(4, 'styrt') - .5, O(4, 'london') + .2, t); for (const [x, y] of [[p.dublin[0] - 2, p.dublin[1]], [-262, 26], [-268, -22], [-228, -40]]) { const X1 = kx(x), Y1 = ky(y); g.save(); g.lineWidth = 5; g.strokeStyle = C.rust2; g.lineCap = 'round'; g.setLineDash([900 * u, 2000]); g.beginPath(); g.moveTo(lx, ly); g.quadraticCurveTo((lx + X1) / 2, min(ly, Y1) - 70, X1, Y1); g.stroke(); g.restore(); if (u > .95) i(X1, Y1, 1, 0, () => st('prikk', [-14, -14, 28, 28], (L) => L.f(V.rund(0, 0, 9), C.rust2), 1.6)); }
+            trykk(t, O(4, 'london') - .1, lx, ly, .62, () => krone()); trykk(t, O(4, 'london'), lx + 8, ly + 52, 1, () => ord('London', 0, 0, 36, C.rust2, { kant: 7, res: 1.6 })); }
+    });
+}
+export const spore = () => st('spore', [-20, -20, 40, 40], (L) => { L.f(V.rund(0, 0, 11, 14), '#4b423f', { sk: [3, 3, '#231d22'] }); L.f(V.rund(-3, -4, 3, 4), '#a59a90', { ru: 0 }); }, 1.4);
+export const krone = () => st('krone', [-60, -60, 120, 100], (L) => { L.f('M-44,24 L-52,-30 L-24,-8 L0,-44 L24,-8 L52,-30 L44,24Z', C.korn, { sk: [5, 5, '#a96f22'] }); for (const [x, y] of [[-52, -34], [0, -48], [52, -34]]) L.f(V.rund(x, y, 7), C.rod, { ru: 1 }); L.k('M-40,10 L40,10', 4, '#a96f22'); }, 1.6);
+// ---- jorda bytter eier
+const TEIG = [[-160, 250], [90, 280], [370, 300], [670, 290], [960, 300], [1260, 300], [1560, 340]], LAPP = [330, 900, 940, 1120];
+export function jorda(t) {
+    const K = KC(t), a = O(5, 'tatt') - 1.2, d = (E(5) - 5.0 - a) / 6 > .2 ? .42 : .42, tatt = (k) => a + (6 - k) * d, zoomet = myk(S(7), S(7) + 2, t);
+    sett(K, .3, () => { X.himmel('jord', ['#a9c3c0', '#bfd0bf', '#dccf9f', '#e8c98a'], [170, 320, 440]); X.sol(1500, 230, 1.0, '#f0d9a0'); for (const [x, y, s, n] of [[300, 200, 1, 1], [1050, 150, .9, 0]]) X.sky(((x + t * 8) % 2300) - 150, y, s, '#f0e8d4', '#cfc8b2', n); });
+    sett(K, .6, () => X.aas('jfjern', 520, 40, '#7f9f8c', '#648574', 22, { felt: 5 }));
+    sett(K, 1, () => {
+        X.aas('jnaer', 600, 16, C.gronn, C.gronn2, 31); trykk(t, O(5, 'rike') - .1, 1330, 604, .92, () => X.gods(0, 0, 1)); X.tre(1700, 612, .8); X.tre(960, 612, .7, 1); X.tre(1010, 618, .5);
+        TEIG.forEach(([x, w], k) => { const f = (n, c, m, s) => st(`teig${k}${n}`, [x - 40, 620, w + 80, 300], (L) => { const q = V.skaar([[x + 20, 640], [x + w - 4, 634], [x + w + 14, 890], [x - 4, 896]], 12, k + 5); L.f(V.mang(q), c, { sk: [0, -12, m], ru: 4 }); const qq = tilf(k + 40); for (let n = 0; n < 7; n++) for (let u = 0; u < 13; u++) { const xx = x + 28 + u * (w - 40) / 12.4 + qq() * 6, yy = 664 + n * 34 + qq() * 6; L.k(V.mang([[xx - 5, yy - 9], [xx, yy], [xx + 5, yy - 9]], 0), 3, s); } }); f('g', k % 2 ? '#79a543' : '#6b9a40', C.gronn2, '#4c7a35'); const u = klem((t - tatt(k)) / .3); if (u > 0) al(u, () => f('r', k % 2 ? '#e3b04b' : '#d99a2e', C.oker2, '#b27c28')); });
+        TEIG.forEach(([x, w], k) => { if (t > tatt(k) - .3) trykk(t, tatt(k) + .1, x + w * .62, 716, .9, () => X.flagg(0, 0, 1, t)); });
+        // bøndene blir skjøvet sammen på den lille lappa
+        const folk = [['nabo2', 1700, 690], ['kone', 1410, 560], ['nabo', 1130, 470], ['enke', 830, 190], ['far', 540, 380], ['mor', 250, 280]]; const gulv = 868;
+        st('lapp', [60, 880, 640, 220], (L) => { L.f(V.mang(V.skaar([[110, 900], [640, 896], [676, 1090], [74, 1094]], 10, 3)), C.jord, { sk: [0, -14, C.jord2], ru: 4 }); const q = tilf(4); for (let n = 0; n < 34; n++) { const x = 110 + q() * 520, y = 920 + q() * 150; L.k(V.mang([[x, y], [x + 20, y + 2]], 0), 3, q() < .5 ? '#8d6243' : C.jord3); } });
+        X.gjerde(690, 904, 420, 1); X.gjerde(1080, 904, 520, 1); X.gjerde(1560, 904, 520, 1);
+        const betal = O(5, 'betale') - .5, korn = S(6), vk = (n) => korn + .1 + n * .75;
+        folk.forEach(([h, x0, x1], n) => { const t0 = tatt(min(6, floor((x0 + 160) / 300))) - .1, q = gang(t, x0, x1, t0, t0 + 2.1, .82), far = h === 'far', borte = !far && h !== 'mor' && t > S(7) - 1.2; al(borte ? 1 - myk(S(7) - 1.2, S(7) - .4, t) : 1, () => { const y = 884 + (n % 2) * 26; if (far && t > betal - 2) { const f1 = gang(t, 380, 1090, betal - 1.7, betal + .3, .82), f2 = gang(t, 1090, 430, O(6, 'selv') - .9, O(6, 'selv') + 1.4, .82), f = t < O(6, 'selv') - .9 ? f1 : f2, b = t > betal + .3 && t < O(6, 'selv') - .9, kn = t > S(6) + .2; person('far', f.x, y, .84, t, { ...f, vend: b ? 1 : f.vend, bryn: 'trist', munn: t > betal && t < betal + 1 ? 'snakk' : 'rett', blikkY: b ? 0 : .6, hF: b && !kn ? [96, -78] : b ? [104, -66] : undefined, gF: b ? 'flat' : 'hvile', tF: b && !kn ? () => { X.mynt(2, -4, .9); } : undefined }); } else person(h, q.x, y, .84, t, { ...q, vend: q.gaa !== undefined ? q.vend : 1, bryn: t > t0 ? 'trist' : 'rolig', munn: t > t0 + 1.8 ? 'trist' : 'rett', blikk: .6, blikkY: t > t0 + 2 ? 0 : .4, hF: q.gaa !== undefined ? [58, -80] : undefined, gF: 'flat' }); }); });
+        for (const [h, x0, x1, dt] of [['jente', -120, 160, 0], ['gutt', -200, 478, .1]]) { const t0 = S(7) - .6 + dt, q = gang(t, x0, x1, t0, t0 + (x1 - x0) / 190, .7); if (t > t0) person(h, q.x, h === 'gutt' ? 912 : 900, .84, t, { ...q, munn: t > O(7, 'poteten') ? 'smil' : 'rett', blikk: .7, blikkY: t > O(7, 'poteten') ? 1 : 0, hF: t > O(7, 'poteten') - .2 && t < O(7, 'poteten') + 2.4 ? [84, -70] : undefined, gF: 'flat' }); }
+        // godseieren tar imot leia: først mynter, så kornet
+        const he = gang(t, 1900, 1230, O(5, 'rike') + .1, O(5, 'rike') + 2.2, .9), tar = t > betal + .2; if (t > O(5, 'rike')) person('herre', he.x, 888, .9, t, { ...he, vend: -1, munn: 'smil', bryn: 'rolig', blikk: .3, hF: tar ? [84, -58 + sin(t * 3) * 3] : undefined, gF: 'flat', nikk: tar ? .05 * sin(t * 2.4) : 0 });
+        if (t > betal + .3) for (let k = 0; k < 4; k++) { const u = klem((t - betal - .5 - k * .28) / .45); if (u > 0 && u < 1) X.mynt(bland(1172, 1160, u), 830 - 60 * sin(u * PI) + k, .9, u * 6); }
+        for (let k = 0; k < 15; k++) { const t0 = korn - .1 + k * .19, u = klem((t - t0) / .8), rad = k < 6 ? 0 : k < 11 ? 1 : 2, x0 = 620 + (k * 5 % 15) * 50, x1 = 1390 + rad * 40 + (k - [0, 6, 11][rad]) * 80, y1 = 884 - rad * 74; if (t > t0 - .3) i(bland(x0, x1, myk(0, 1, u)), bland(850, y1, u) - sin(u * PI) * 220, .82, u * .3 * (k % 2 ? 1 : -1), () => X.kornband(0, 0, 1)); }
+        // den lille lappa: potetene spretter fram
+        const p0 = O(7, 'poteten') - 1.6; [[150, 975], [255, 985], [360, 978], [465, 986], [570, 976]].forEach(([x, y], k) => { const [q, w] = slag(t, p0 + k * .22); if (w) al(w, () => X.plante(x + 10, y, .82 * q, 0, t, k)); });
+        const fk = O(7, 'spiser') - .5; for (let k = 0; k < 24; k++) { const t0 = fk + k * .075, u = klem((t - t0) / .45), rad = k < 9 ? 0 : k < 16 ? 1 : k < 21 ? 2 : 3, n = [0, 9, 16, 21][rad], w = [9, 7, 5, 3][rad], x = 905 + (k - n - (w - 1) / 2) * 44, y = 1000 - rad * 38; if (t > t0) X.potet(bland(400 + (k % 5) * 50, x, u), bland(1000, y, u) - sin(u * PI) * 190, .46, 'hel', k * 1.3, k % 4); }
+        trykk(t, O(7, 'fire') - .1, 905, 770, 1, () => { ord('4 kilo', 0, 0, 74, C.rust2, { kant: 12, res: 1.45 }); }); trykk(t, O(7, 'dagen') - .3, 905, 828, 1, () => ord('hver dag', 0, 0, 38, C.svart, { kant: 9, res: 1.45 }));
+    });
+}
+// ---- kopiene
+const KOL = 8, RAD = 4, gx = (k) => 120 + k * 240, gy = (r) => 250 + r * 262;
+export function kopi(t) {
+    const kutt = O(8, 'bit') - .1, plant = kutt + .5, spire = O(8, 'derfor') - .3, rute = O(8, 'kopi') - .5, full = O(8, 'fattige') - .2, forst = O(9, 'én') - .1, alle = O(9, 'gjør') - .5, liten = myk(rute - .3, rute + .5, t);
+    X.himmel('benk', ['#e6cf9c', '#e2c78f'], [540]);
+    const G = (sx, sy, s, fn) => i(sx, sy, s, 0, fn), stykke = (sy, v) => { // én plante med poteter under jorda
+        st(`kopijord`, [-116, -8, 232, 136], (L) => { L.f(V.mang([[-108, 4], [-60, -2], [0, 4], [60, -3], [108, 4], [104, 116], [-104, 118]]), C.jord, { sk: [0, -10, C.jord2] }); }, 1.45); X.plante(0, 6, .98, sy, t, v); for (const [a, b, r] of [[-58, 50, .3], [0, 78, -.2], [58, 46, .5]]) { X.potet(a, b, .52, 'hel', r, 1); al(sy, () => X.potet(a, b, .54, 'grot', r, 1)); } };
+    // den første: en stor potet deles, og biten settes i jorda
+    if (liten < 1) al(1 - myk(.55, 1, liten), () => { const z = bland(1, .377, liten); g.translate(bland(1180, 840, liten), bland(664, 428, liten)); g.scale(z, z); g.translate(-1180, -664); st('benkdyp', [-2300, 1070, 6500, 1300], (L) => L.f(V.boks(-2300, 1080, 6500, 1280), C.jord, { ru: 0, kant: 0 }), .35); for (const q of [-2090, 2090]) i(q, 0, 1, 0, () => st('benkside', [-100, 600, 2120, 520], (L) => L.f(V.boks(-100, 662, 2120, 460), C.jord, { sk: [0, -20, C.jord2], ru: 4 }))); st('benkjord', [-100, 600, 2120, 520], (L) => { const q = [[-100, 1120], [-100, 660]], r = tilf(6); for (let x = -60; x < 2000; x += 90) q.push([x, 650 + r() * 18]); q.push([2020, 660], [2020, 1120]); L.f(V.mang(q), C.jord, { sk: [0, -20, C.jord2], ru: 4 }); for (let k = 0; k < 80; k++) { const x = r() * 1900, y = 690 + r() * 370; L.k(V.mang([[x, y], [x + 24, y + 3]], 0), 3.4, r() < .5 ? '#8d6243' : C.jord3); } });
+        const u = klem((t - kutt) / .5), v = myk(0, 1, u), ned = myk(plant, plant + .8, t); trykk(t, S(8) - .1, 560 - v * 70, 420, 3.1, () => { if (t < kutt) X.potet(0, 0, 1, 'hel', 0, 1); else X.potet(0, 0, 1, 'halv', -v * .12, 1); });
+        if (t > kutt) i(bland(560, 1180, ned), bland(420, 800, ned) - sin(ned * PI) * 150, bland(3.1, 1.25, ned), ned * 1.2, () => X.potet(0, 0, 1, 'halv', 0, 1));
+        const kn = klem((t - kutt + .5) / .5), kb = myk(kutt + .3, kutt + .9, t); if (t > kutt - .9 && kb < 1) i(590 + kb * 40, bland(-60, 430, kn * kn) - kb * 520, 1.5, .12, () => st('kniv', [-40, -330, 80, 420], (L) => { L.f('M-12,-120 L14,-120 C18,-40 14,30 -8,84 C-14,20 -14,-50 -12,-120Z', '#b9c0c2', { sk: [5, 0, '#7f8a8e'] }); L.f(V.boks(-15, -270, 32, 154, 12), '#5f3a28', { sk: [8, 0, '#3d251b'] }); }, 1.45));
+        const sp = myk(spire, spire + 1.2, t); if (sp > 0) { i(1180, 664, 2.6 * sp, 0, () => X.plante(0, 0, 1, 0, t)); for (const [k, a, b] of [[0, 1040, 780], [1, 1180, 890], [2, 1330, 790]]) { const q = klem((t - spire - .5 - k * .25) / .4); if (q > 0) X.potet(a, b, 1.45 * q, 'hel', [.3, -.2, .5][k], 1); } } });
+    // rutenettet: samme stempel igjen og igjen
+    if (liten > 0) al(myk(.45, .9, liten), () => { for (let r = 0; r < RAD; r++) for (let k = 0; k < KOL; k++) { const n = abs(k - 3) + abs(r - 1), t0 = n === 0 ? rute : n < 2 && r === 1 ? rute + .1 + n * .42 : full - .5 + (r * KOL + k) * .075, tn = klem(hypotRute(k, r) / 5.4), sy = k === 3 && r === 1 ? myk(forst, forst + .7, t) : myk(alle + tn * 1.7, alle + tn * 1.7 + .35, t); trykk(t, t0, gx(k), gy(r) - 90, 1, () => i(0, 0, 1 - .035 * exp(-max(0, t - alle - tn * 1.7) * 3) * (t > alle + tn * 1.7 ? 1 : 0), 0, () => stykke(sy, 0))); } });
+    tone('#8a7f86', .55 * myk(alle + .6, alle + 2.8, t));
+}
+const hypotRute = (k, r) => Math.hypot(k - 3, (r - 1) * 1.1);

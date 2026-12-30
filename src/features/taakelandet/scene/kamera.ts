@@ -220,6 +220,10 @@ export class Kamera {
     fram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
     private sistFram: { fra: T.Vector3; mot: T.Vector3 } | null = null;
     private framme = 0;
+    /** Rett dit, uten å gli. Brukes når det står noe i veien, som et seil. */
+    klipp() {
+        this.framme = 1;
+    }
     private visFram(dt: number) {
         if (this.fram) this.sistFram = this.fram;
         this.framme = klem(this.framme + dt * (this.fram ? 0.4 : -0.55), 0, 1);

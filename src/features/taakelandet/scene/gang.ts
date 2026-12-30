@@ -5,6 +5,14 @@ import { bland, jevn, klem, vinkel } from '../regler/tall';
 import type { Figur } from './figur';
 import type { Maal } from './stiler/felles';
 
+/** 0 når du går, 1 når du løper. `fart` er figurens egen: 1 er seks meter i sekundet. */
+const lopet = (fart: number) => jevn(fart, 0.5, 0.88);
+/**
+ * Hvor fort beina veksler, i radianer i sekundet. Et steg er en halv runde (π). Løper du, er det omtrent
+ * tre steg i sekundet: hvert steg er langt, og du er i lufta imellom.
+ */
+export const gangtakt = (fart: number) => bland(6 + 8.2 * fart, 5 + 4.1 * fart, lopet(fart));
+
 /** Fra ankelen ned til bakken, og fram til tåballen. */
 export const ANKEL = 0.07;
 const TAA = 0.12,
@@ -90,7 +98,7 @@ export const maalGange = (f: Figur, q: Gange, dt: number, naer: boolean) => {
     q.ty += (q.vy - q.ty) * Math.min(1, dt * 9);
     if (Math.abs(dfase) > 0.0001 && Math.abs(dfase) < 2) {
         const l = Math.hypot(dx, dz);
-        q.steg += (klem((l / Math.abs(dfase)) * RUNDT, 0, 3.4) - q.steg) * Math.min(1, dt * 14);
+        q.steg += (klem((l / Math.abs(dfase)) * RUNDT, 0, 5.6) - q.steg) * Math.min(1, dt * 14);
         q.bak += ((dfase < 0 ? 1 : 0) - q.bak) * Math.min(1, dt * 12);
     }
     const fart = Math.hypot(q.vf, q.vs),
@@ -146,13 +154,17 @@ const V: Bein = { l: 0, k: 0, fot: 0 },
 export const gang = { V, H, hofte: 0, lop: 0, mengde: 0, midt: 0 };
 export const regnGang = (f: Figur, M: Maal, q: Gange) => {
     const mengde = jevn(f.fart, 0.02, 0.22),
-        lop = jevn(f.fart, 0.5, 0.88),
+        lop = lopet(f.fart),
         bein = M.hofte,
-        // Så stor del av steget står foten i bakken.
-        D = bland(0.6, 0.37, lop),
-        tur =
-            Math.min(q.steg * D, bein * bland(0.98, 1.2, lop) * bland(1, M.steg, lop * 0.5)) *
-            mengde,
+        // Så langt kan en fot dra seg bakover mens den står i bakken.
+        rekk = bein * bland(0.98, 1.2, lop) * bland(1, M.steg, lop * 0.5),
+        // Så stor del av runden står foten i bakken. Løper du med lange steg, står den kortere,
+        // ellers ville den sklidd.
+        D = Math.min(
+            bland(0.6, 0.37, lop),
+            bland(0.6, Math.max(0.22, rekk / Math.max(q.steg, 0.1)), lop)
+        ),
+        tur = Math.min(q.steg * D, rekk) * mengde,
         fram = tur * bland(0.52, 0.42, lop),
         bak = tur - fram,
         kort = klem(tur / (bein * 0.8), 0, 1),

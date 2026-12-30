@@ -223,7 +223,8 @@
     }
     /* Teksten står under bildet, for til høyre ligger knappene. */
     .taake-maal {
-        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: flex-start;
         width: calc(100vw - 2 * var(--v) - 1em);
     }
     .taake-maal .tekst {

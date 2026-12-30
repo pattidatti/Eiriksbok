@@ -11,7 +11,7 @@ import {
     type Underlag,
 } from './lyd';
 import { Musikk } from './musikk';
-import { UTKIKKEN, bakke, elvVed, landsdel, veiVed, type Land } from './regler/kart';
+import { UTKIKKEN, bakke, elvVed, markdel, veiVed, type Land } from './regler/kart';
 import { formerNaer, fossAv } from './regler/former';
 import { klem } from './regler/tall';
 import type { Spill } from './spill';
@@ -112,13 +112,15 @@ export class Lydbilde {
             bygger: !!s.bygging.valgt,
             stupet: Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 45,
             svevd: !!s.sp.gjort.svevd,
-            oyeblikk: s.lysene.viser
-                ? 'stort'
-                : s.gardene.feirer
-                  ? 'fest'
-                  : s.dagen.storre || s.hulene.forPorten
-                    ? 'stille'
-                    : undefined,
+            oyeblikk:
+                s.lysene.viser || s.baatturen.paaSjoen
+                    ? 'stort'
+                    : s.gardene.feirer
+                      ? 'fest'
+                      : s.dagen.storre || s.hulene.forPorten
+                        ? 'stille'
+                        : s.oya.stemning.oyeblikk,
+            helst: s.oya.stemning.helst,
             fart: klem(Math.hypot(s.kropp.v.x, s.kropp.v.z) / 6, 0, 1),
         });
     }
@@ -130,7 +132,7 @@ export class Lydbilde {
         }
         const e = elvVed(x, z),
             b = bakke(x, z);
-        h.land = landsdel(x, z);
+        h.land = markdel(x, z);
         h.over = Math.max(0, this.s.kropp.over());
         const o = this.s.hoyder.stotte(x, z, y + 12, 0);
         h.tak = o !== null && o > y + 1.7;
@@ -145,8 +147,8 @@ export class Lydbilde {
         h.hav = RETNINGER.reduce(
             (v, [a, c]) =>
                 v +
-                (landsdel(x + a * 28, z + c * 28) === 'hav' ? 0.16 : 0) +
-                (landsdel(x + a * 70, z + c * 70) === 'hav' ? 0.08 : 0),
+                (markdel(x + a * 28, z + c * 28) === 'hav' ? 0.16 : 0) +
+                (markdel(x + a * 70, z + c * 70) === 'hav' ? 0.08 : 0),
             0
         );
         h.hav = klem(h.hav, 0, 1);

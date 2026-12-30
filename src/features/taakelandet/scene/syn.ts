@@ -153,6 +153,8 @@ export const rekkefolge = (a: Tegneting, b: Tegneting) =>
  * Mange faste ting i ett tegnekall. Alle plassene ligger her, og bare de som kan synes, legges i
  * skjermkortet. Det regnes ut på nytt når kameraet har flyttet eller snudd seg.
  */
+/** Ting som ligger samlet, for eksempel stråene i ei rute: kula rundt dem, og hvor i lista de er. */
+export type Gruppe = { kule: T.Sphere; fra: number; n: number };
 export class Sil {
     private static alle = new Set<Sil>();
     private m: T.InstancedMesh;
@@ -164,6 +166,9 @@ export class Sil {
     private til2 = Infinity;
     private luft: number;
     private lov: boolean;
+    private grupper: Gruppe[] | null = null;
+    /** Hvilke grupper som er med nå. Er det de samme som sist, er det ingenting å gjøre. */
+    private med = '';
     /** `langt` er hvor langt unna tingene i det hele tatt vises. */
     constructor(m: T.InstancedMesh, langt = Infinity) {
         this.m = m;
@@ -178,7 +183,9 @@ export class Sil {
         m.addEventListener('dispose', () => Sil.alle.delete(this));
     }
     /** Tar vare på alt som er lagt ut nå. */
-    husk() {
+    husk(grupper?: Gruppe[]) {
+        this.grupper = grupper ?? null;
+        this.med = '?';
         const m = this.m,
             n = (this.n = m.count);
         if (this.plass.length < n * 16) this.plass = new Float32Array(n * 16);
@@ -192,6 +199,7 @@ export class Sil {
     private velg() {
         if (this.sett === nr) return;
         this.sett = nr;
+        if (this.grupper) return this.velgGrupper(this.grupper);
         const { m, plass: p, farge: f, fra2, til2, luft } = this,
             ut = m.instanceMatrix.array as Float32Array,
             // Fire tall per ting er bare hvitt. Da er det ingenting å flytte på.
@@ -231,6 +239,43 @@ export class Sil {
         // Har tingene hver sin farge, må de få stå der de står.
         if (this.lov && o > 1 && !c3) naermestFoerst(m, o);
         // Uten noe å vise skal skjermkortet slippe å gjøre seg klar til å tegne formen.
+        m.layers.mask = o ? 1 : 0;
+        if (!o) return;
+        m.instanceMatrix.clearUpdateRanges();
+        m.instanceMatrix.addUpdateRange(0, o * 16);
+        m.instanceMatrix.needsUpdate = true;
+        if (c3) {
+            c3.clearUpdateRanges();
+            c3.addUpdateRange(0, o * 3);
+            c3.needsUpdate = true;
+        }
+    }
+    /** Som over, men én gang per gruppe. Tusenvis av strå koster da ikke mer enn noen få ruter. */
+    private velgGrupper(l: Gruppe[]) {
+        const med: Gruppe[] = [];
+        let navn = '';
+        for (let i = 0; i < l.length; i++) {
+            const g = l[i],
+                { center: c, radius: r } = g.kule;
+            if (!g.n) continue;
+            const d = Math.hypot(c.x - syn.x, c.z - syn.z);
+            if (d - r > Math.sqrt(this.til2) || d + r < Math.sqrt(this.fra2)) continue;
+            if (!synes(c.x, c.y, c.z, r, this.luft)) continue;
+            med.push(g);
+            navn += i + ',';
+        }
+        if (navn === this.med) return;
+        this.med = navn;
+        const { m, plass: p, farge: f } = this,
+            ut = m.instanceMatrix.array as Float32Array,
+            c3 = m.instanceColor?.itemSize === 3 ? m.instanceColor : null;
+        let o = 0;
+        for (const { fra, n } of med) {
+            ut.set(p.subarray(fra * 16, (fra + n) * 16), o * 16);
+            if (c3 && f) (c3.array as Float32Array).set(f.subarray(fra * 3, (fra + n) * 3), o * 3);
+            o += n;
+        }
+        m.count = o;
         m.layers.mask = o ? 1 : 0;
         if (!o) return;
         m.instanceMatrix.clearUpdateRanges();

@@ -5,6 +5,7 @@ import * as T from 'three';
 import { bland, klem } from '../../regler/tall';
 import { fro, ny, type Bygg } from '../bygg';
 import type { Figurdel } from '../folkdeler';
+import type { Oyrolle } from '../oyroller';
 import type { Rolle, Rolledel } from '../roller';
 import { brettUt, lagFor } from './maling';
 
@@ -43,7 +44,7 @@ export type Stil = {
     deler: Figurdel[];
     /** `enkel` er utgaven til figurer et stykke unna. */
     del: (k: Figurdel, enkel?: boolean) => T.BufferGeometry;
-    rolle: (r: Rolle, d: Rolledel) => T.BufferGeometry | null;
+    rolle: (r: Rolle | Oyrolle, d: Rolledel) => T.BufferGeometry | null;
 };
 
 export type V3 = [number, number, number];

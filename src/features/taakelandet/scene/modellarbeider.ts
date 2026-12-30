@@ -4,10 +4,17 @@ import type * as T from 'three';
 import type { Funnslag } from '../regler/funn';
 import { dyreform, type Dyreslag } from './dyremodeller';
 import { enkelMal, malen, type Mal } from './funnmodeller';
+import type { Ridedyrid } from '../regler/ridedyr';
+import type { Trinn } from '../regler/ting';
+import { rideform } from './ridedyrmodeller';
+import { salform } from './salmodeller';
 
 /** Tallene i en form, uten noe annet. Slik kan den sendes mellom trådene. */
 export type Tall = { navn: string; l: Float32Array; n: number }[];
-export type Bestilling = { funn: Funnslag; celle: number } | { dyr: Dyreslag; enkel: boolean };
+/** Et ridedyr, eller salen til det når `sal` er med. */
+export type Ridebestilling = { ride: Ridedyrid; sal: Trinn | null; fin: number };
+export type Bestilling =
+    { funn: Funnslag; celle: number } | { dyr: Dyreslag; enkel: boolean } | Ridebestilling;
 export type Levering =
     | {
           funn: Funnslag;
@@ -17,7 +24,8 @@ export type Levering =
           enkel: Tall;
           roter?: Omit<NonNullable<Mal['roter']>, 'geo'> & { tall: Tall };
       }
-    | { dyr: Dyreslag; enkel: boolean; geo: Tall };
+    | { dyr: Dyreslag; enkel: boolean; geo: Tall }
+    | (Ridebestilling & { geo: Tall });
 
 const tall = (g: T.BufferGeometry, alle: ArrayBuffer[]): Tall =>
     Object.entries(g.attributes).map(([navn, a]) => {
@@ -31,6 +39,14 @@ self.onmessage = (e: MessageEvent<Bestilling>) => {
         alle: ArrayBuffer[] = [];
     let ut: Levering;
     if ('dyr' in b) ut = { ...b, geo: tall(dyreform(b.dyr, b.enkel), alle) };
+    else if ('ride' in b)
+        ut = {
+            ...b,
+            geo: tall(
+                b.sal === null ? rideform(b.ride, b.fin) : salform(b.ride, b.sal, b.fin),
+                alle
+            ),
+        };
     else {
         const { geo, skallgeo, skall: _, roter, ...mal } = malen(b.funn);
         ut = {

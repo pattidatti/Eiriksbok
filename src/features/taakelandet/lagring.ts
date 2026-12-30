@@ -3,7 +3,7 @@
 
 import { nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
-import { BILDEVALG, type Bildevalg } from './bildevalg';
+import { BILDEVALG, ryddFinvalg, type Bildevalg, type Finvalg } from './bildevalg';
 
 export type Lagringssted = 'alene' | 'felles';
 const ELEV = { alene: 'taakelandet:elev', felles: 'taakelandet:felleselev' },
@@ -32,6 +32,11 @@ export const lagreSpiller = (s: Spiller, hvor: Lagringssted = 'alene') => skriv(
 export const slettSpiller = () => {
     localStorage.removeItem(ELEV.alene);
     localStorage.removeItem(VERDEN.alene);
+};
+/** Kopien av figuren du spiller med sammen med de andre. */
+export const slettFelles = () => {
+    localStorage.removeItem(ELEV.felles);
+    localStorage.removeItem(ELEV.alene);
 };
 /** Verden, og hvor mange timer det er siden sist. */
 export const hentVerden = (hvor: Lagringssted = 'alene'): { w: Verden; timer: number } | null => {
@@ -106,6 +111,7 @@ const BILDE = 'taakelandet:bilde',
     SELV = 'taakelandet:bildeselv',
     TAK = 'taakelandet:bildetak',
     SKALA = 'taakelandet:skarphet',
+    FINT = 'taakelandet:finvalg',
     /** Det valgene het før det ble fire av dem. */
     GAMLE: Record<string, Bildevalg> = { pent: 'vanlig', raskt: 'enkel' };
 /** Valget eleven har tatt, eller det spillet fant ut forrige gang. */
@@ -136,6 +142,15 @@ export const hentSkala = (b: Bildevalg) => {
         n = Number(tall);
     return valg === b && n > 0 ? n : null;
 };
+/** Det eleven har stilt på oppå bildevalget. */
+export const hentFinvalg = (): Finvalg => {
+    try {
+        return ryddFinvalg(JSON.parse(les(FINT) || '{}'));
+    } catch {
+        return ryddFinvalg(null);
+    }
+};
+export const lagreFinvalg = (v: Finvalg) => skriv(FINT, JSON.stringify(v));
 export const valgteSelv = () => les(SELV) === 'ja';
 /** Dette bildet var for tungt for maskinen. Det, og de finere, foreslås ikke igjen. */
 export const forTungtBilde = (b: Bildevalg) => skriv(TAK, b);

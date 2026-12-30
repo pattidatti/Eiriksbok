@@ -1,8 +1,9 @@
 // Styrespak og knapper for mobil, Fold og nettbrett.
 
-import { useRef, useState, type ReactNode } from 'react';
-import { urolig, useFramme, useSpill } from './brukspill';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { urolig, useFramme, useNy, useSpill } from './brukspill';
 import { Tegn } from './drakt/tegn';
+import { harFaatt } from './regler/spiller';
 import type { Spill } from './spill';
 
 /** En rund knapp som virker i det øyeblikket fingeren treffer. */
@@ -21,22 +22,31 @@ const Trykknapp = ({
     /** Teksten som lyser når dette er knappen eleven trenger nå. */
     puls?: string;
     children: ReactNode;
-}) => (
-    <button
-        type="button"
-        aria-label={navn}
-        className={`taake-trykk ${className} ${puls ? 'puls' : ''}`}
-        onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            ned();
-        }}
-        onPointerUp={opp}
-        onPointerCancel={opp}
-    >
-        {children}
-        {puls && <span>{puls}</span>}
-    </button>
-);
+}) => {
+    // Blir knappen borte mens fingeren er på den, kommer det aldri noe slipp. Da slapp figuren aldri å slå.
+    const slipp = useRef(opp);
+    useEffect(() => {
+        slipp.current = opp;
+    });
+    useEffect(() => () => slipp.current?.(), []);
+    return (
+        <button
+            type="button"
+            aria-label={navn}
+            className={`taake-trykk ${className} ${puls ? 'puls' : ''}`}
+            onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                ned();
+            }}
+            onPointerUp={opp}
+            onPointerCancel={opp}
+            onLostPointerCapture={opp}
+        >
+            {children}
+            {puls && <span>{puls}</span>}
+        </button>
+    );
+};
 
 export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
     const t = useSpill(s),
@@ -52,7 +62,11 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
             (q) => urolig(q) || !!q.tavle.s.bygger,
             2500
         ),
-        vink = (k: string) => (t.vink?.knapp === k ? t.vink.tekst : undefined);
+        vink = (k: string) => (t.vink?.knapp === k ? t.vink.tekst : undefined),
+        kanSlaa = harFaatt(s.sp, 'slag'),
+        kanRulle = harFaatt(s.sp, 'rull'),
+        nySlag = useNy(s, (q) => harFaatt(q.sp, 'slag')),
+        nyRull = useNy(s, (q) => harFaatt(q.sp, 'rull'));
     const flytt = (x: number, y: number) => {
         const dx = x - start.current.x,
             dy = y - start.current.y,
@@ -80,10 +94,11 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
         }
     };
     const slag = {
-        vaapen: ikon[`vaapen${u.vaapen}`],
+        // Har du ikke noe våpen ennå, er det øksa du svinger.
+        vaapen: ikon[u.vaapen ? `vaapen${u.vaapen}` : `oks${u.oks}`],
         oks: ikon[`oks${u.oks}`],
         hakke: ikon[`hakke${u.hakke}`],
-        hand: ikon.urt,
+        hand: ikon[t.haand],
     }[t.slaar];
     return (
         <>
@@ -120,6 +135,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                 {t.bygger ? (
                     <>
                         <Trykknapp
+                            key="sett"
                             navn="Sett"
                             className="stor bygg"
                             ned={() => s.holdSlag(true)}
@@ -136,23 +152,28 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                     </>
                 ) : (
                     <>
-                        <Trykknapp
-                            navn="Slå"
-                            className="stor"
-                            ned={() => s.holdSlag(true)}
-                            opp={() => s.holdSlag(false)}
-                            puls={vink('slag')}
-                        >
-                            <img src={slag} alt="" />
-                        </Trykknapp>
-                        <Trykknapp
-                            navn="Rull"
-                            className="c"
-                            ned={() => s.trykk('rull')}
-                            puls={vink('rull')}
-                        >
-                            <Tegn n="rull" />
-                        </Trykknapp>
+                        {kanSlaa && (
+                            <Trykknapp
+                                key="slå"
+                                navn="Slå"
+                                className={`stor ${nySlag}`}
+                                ned={() => s.holdSlag(true)}
+                                opp={() => s.holdSlag(false)}
+                                puls={vink('slag')}
+                            >
+                                <img src={slag} alt="" />
+                            </Trykknapp>
+                        )}
+                        {kanRulle && (
+                            <Trykknapp
+                                navn="Rull"
+                                className={`c ${nyRull}`}
+                                ned={() => s.trykk('rull')}
+                                puls={vink('rull')}
+                            >
+                                <Tegn n="rull" />
+                            </Trykknapp>
+                        )}
                     </>
                 )}
                 <Trykknapp
