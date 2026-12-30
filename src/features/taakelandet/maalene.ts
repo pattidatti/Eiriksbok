@@ -13,6 +13,7 @@ import {
     MESTER,
     VINGEN,
     folger,
+    forTidlig,
     kanLeveres,
     klart,
     mine,
@@ -390,6 +391,7 @@ const andreMaal = (s: Spill): Naa[] => {
     if (paaOya(sp) || (m && FASTE.includes(m.id))) return m ? [eventyret(s, m)] : [];
     const valgt = folger(sp),
         prover = mine(sp)
+            .filter((p) => !forTidlig(sp, p))
             .sort((a, b) => +(b === valgt) - +(a === valgt))
             .slice(0, 3)
             .map((p) => somProve(s, p)),

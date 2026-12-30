@@ -126,7 +126,9 @@ export type Sted =
     | 'smie'
     | 'gard'
     | 'grotte'
-    | 'lysene';
+    | 'lysene'
+    /** En av basene, med nummeret i `STED`. */
+    | `sted:${number}`;
 export type Maal = {
     id: string;
     tekst: string;
@@ -207,9 +209,11 @@ export const MAAL: Maal[] = [
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
     til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
-    til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),
+    til('skogkanten', 'Dra til Skogkanten', 'silke', 'her:3', 1, 'sted:3', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
+    // Det nærmeste lyset står i nivå 51 og oppover, så det kommer etter alt du kan gjøre før det.
+    til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),
     // Vingen tar uker å bygge, så den står aldri i veien for det andre. Se `vingemaal` i vinge.ts.
     til('vinge', 'Bygg en glidevinge med Falk', 'vinge', 'vinge', 1, 'vinge'),
 ];
