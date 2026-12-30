@@ -1,7 +1,7 @@
 // Hvem som bor hvor ute i verden, og hva som skjer når de slår, faller og dør.
 
 import { utfor } from './regler/haug';
-import { BYRADIUS } from './regler/kart';
+import { trygtHer } from './regler/baser';
 import {
     ARTER,
     alarm,
@@ -255,7 +255,7 @@ export class Fiender {
                     skjult:
                         s.nede > 0 ||
                         s.trygg > 0 ||
-                        (!s.hule && Math.hypot(j.x, j.z) < BYRADIUS + 6) ||
+                        (!s.hule && trygtHer(j.x, j.z)) ||
                         (s.stoffer.rute(j.x, j.z)?.royk ?? 0) > 0.4,
                 },
             ],
@@ -414,7 +414,7 @@ export class Fiender {
         if (h.slag !== 'treff' && s.brutroll.hendte(k, h.slag)) return;
         switch (h.slag) {
             case 'treff':
-                if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast);
+                if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast, false, k);
                 else this.traffAndre(h.mal, h.skade, k);
                 break;
             case 'varsel':

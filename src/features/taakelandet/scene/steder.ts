@@ -3,20 +3,30 @@
 
 import { delteHjorner } from './hjorner';
 import * as T from 'three';
-import { STED, VEI, bakke, linjene } from '../regler/kart';
-import type { Rolle } from './roller';
-import type { Flate } from '../regler/flater';
+import { STED, bakke, leirplass } from '../regler/kart';
 import { jevn, lagTilfeldig, vinkel } from '../regler/tall';
 import type { Verden } from '../regler/verden';
-import { felles, fro, ny, stoff } from './bygg';
+import { felles, fro, kvalitet, ny, stoff } from './bygg';
 import * as ben from './benker';
 import * as del from './bydeler';
 import { ball, stang } from './former';
 import { HUSENE, INFO, K } from './hus';
 import { fjernKroner, settEfoy, settKroner } from './kroner';
 import { Landsbyliv } from './landsbyliv';
+import { BASEMODELLER } from './baser';
+import { lagBase } from './basetegning';
+import { lagSkilt } from './skilt';
+import {
+    FLAGG,
+    husmaal,
+    tomPlan,
+    verktoy,
+    type Plan,
+    type Plassering,
+    type Tegnested,
+} from './stedplan';
+import { TORGHUS } from './torgdeler';
 import { Toystoff, blafrestoff } from './toystoff';
-import type { Sone, Vegg } from './by';
 import { benkild, Ildsted } from './ild';
 import * as mod2 from './modeller2';
 import { Klynge, forberedForm } from './klynge';
@@ -26,6 +36,8 @@ import { Utkikk } from './utkikk';
 
 const LAGE: Record<string, () => T.BufferGeometry> = {
     ...HUSENE,
+    ...TORGHUS,
+    ...BASEMODELLER,
     ovn: ben.ovn,
     smie: ben.smie,
     gryte: ben.gryte,
@@ -60,21 +72,13 @@ const LAGE: Record<string, () => T.BufferGeometry> = {
     stolpe: mod2.hjornestolpe,
     ...MOBLER,
 };
+export type { Landsbyjobb, Plassering, Tegnested } from './stedplan';
 const ferdige = new Map<string, T.BufferGeometry>();
 /** Hver modell bygges én gang og brukes om igjen. */
 export const modellen = (navn: string) => {
     let g = ferdige.get(navn);
     if (!g) ferdige.set(navn, (g = LAGE[navn]()));
     return g;
-};
-export type Plassering = {
-    m: string;
-    x: number;
-    z: number;
-    r?: number;
-    s?: number;
-    y?: number;
-    c?: string;
 };
 const M = new T.Matrix4(),
     Q = new T.Quaternion(),
@@ -117,129 +121,19 @@ export const fjern = (g: T.Group | null) => {
     for (const m of g.children) (m as T.InstancedMesh).dispose();
 };
 
-/** Hvilken vei veiene går ut fra et sted. */
-const retninger = STED.map(() => null as number[] | null);
-export const veiUt = (i: number) =>
-    (retninger[i] ??= VEI.flatMap((v, k) => {
-        if (!v.includes(i)) return [];
-        const l = linjene().veier[k],
-            s = STED[i],
-            n = l.x.length,
-            fra = v[0] === i;
-        for (let q = 0; q < n; q++) {
-            const e = fra ? q : n - 1 - q;
-            if (Math.hypot(l.x[e] - s.x, l.z[e] - s.z) > 21)
-                return [Math.atan2(l.x[e] - s.x, l.z[e] - s.z)];
-        }
-        return [];
-    }));
-const HUSMAL: Record<string, [number, number, number]> = {
-    bod: [3.2, 1.4, 2.6],
-    trolltelt: [3.6, 3.6, 3.4],
-    totem: [1.2, 1.2, 6],
-    gryte: [1.6, 1.4, 1.2],
-    ovn: [2.2, 2, 1.6],
-    smie: [1.8, 1.4, 2],
-    arbeidsbenk: [2.2, 1, 1.05],
-    vogn: [2, 3, 1.4],
-    bronn: [2.3, 2.3, 1],
-    palisade: [4, 0.7, 3],
-    sperring: [6, 1.1, 1.6],
-    tonne: [0.9, 0.9, 0.95],
-    kasse: [0.9, 0.9, 0.85],
-    sekker: [1.6, 1, 0.7],
-    hoy: [1.5, 1.05, 0.8],
-    ved: [2.5, 0.9, 1.35],
-    krakk: [1.9, 0.5, 0.45],
-    kar: [1.15, 1.15, 0.55],
-    hagetre: [0.6, 0.6, 1.8],
-};
-/** Hvor folk står og sitter, og hva de gjør der. */
-export type Landsbyjobb = {
-    slag: 'smed' | 'selge' | 'kokk' | 'sitte' | 'feie' | 'prate';
-    x: number;
-    z: number;
-    r: number;
-    rolle?: Rolle;
-};
-/** Et sted å tegne: et av stedene på kartet, eller en gård i nærheten. */
-export type Tegnested = {
-    i: number;
-    x: number;
-    z: number;
-    land: string;
-    hus: number;
-    stengt: boolean;
-};
-type Plan = {
-    ting: Plassering[];
-    vegger: Vegg[];
-    /** Tak du kan gå på, og vegger du kan klatre i. */
-    flater: Flate[];
-    soner: Sone[];
-    lykter: T.Vector3[];
-    baal: T.Vector3[];
-    piper: [number, number, number][];
-    folk: Landsbyjobb[];
-    honer: [number, number][];
-    toy: Toystoff | null;
-};
-const tomPlan = (): Plan => ({
-    ting: [],
-    vegger: [],
-    flater: [],
-    soner: [],
-    lykter: [],
-    baal: [],
-    piper: [],
-    folk: [],
-    honer: [],
-    toy: null,
-});
-/** Fargene på flagget i hver del av landet. */
-const FLAGG: Record<string, [string, string]> = {
-    dal: ['#5f9a63', '#fff4dc'],
-    skog: ['#3f7a48', '#ffcf5a'],
-    kyst: ['#3f7fa8', '#fff4dc'],
-    fjell: ['#7f8fc0', '#ffffff'],
-    ild: ['#d8703a', '#4a2f42'],
-    taake: ['#7a5fa8', '#d9c4ea'],
-};
 const VIMPLER = ['#c8503a', '#ffcf5a', '#3f7fa8', '#5f9a63', '#fff4dc'],
     VASK = ['#fff8ea', '#f0b8a8', '#bcd8ea', '#ffe3a0', '#cfe3bf', '#d9c4ea'];
 /** Husene står halvt i ruiner så lenge monstrene er der. De har sunket så mange meter, og er svarte av sot. */
 const RUIN = 2.1,
     SOT = '#6a5a63';
-const lagPlan = (s: Tegnested): Plan => {
+/** En gård i Dalen, eller det monstrene har gjort med den. Basene tegnes i basetegning.ts. */
+const lagGaarden = (s: Tegnested): Plan => {
     const { i, hus, stengt } = s,
         ut = tomPlan(),
-        veier = STED[i] ? veiUt(i) : [],
+        veier: number[] = [],
         fri = (a: number, d: number) => veier.every((v) => Math.abs(vinkel(a, v)) > d),
         r = lagTilfeldig(i * 131 + 17);
-    const settPaa = (m: string, x: number, z: number, vri: number, c?: string, st = 1) => {
-        ut.ting.push({ m, x, z, r: vri, c, s: st });
-        const h = HUSMAL[m];
-        if (h)
-            ut.vegger.push({
-                x,
-                z,
-                hl: (h[0] * st) / 2,
-                hb: (h[1] * st) / 2,
-                r: vri,
-                y1: bakke(x, z) + h[2] * st,
-            });
-    };
-    const sett = (m: string, a: number, d: number, vri: number, c?: string, st = 1) => {
-        const x = s.x + Math.sin(a) * d,
-            z = s.z + Math.cos(a) * d;
-        settPaa(m, x, z, vri, c, st);
-        return [x, z];
-    };
-    /** Et punkt i forhold til noe som står i x, z og er snudd `v`. */
-    const ved = (x: number, z: number, v: number, dx: number, dz: number): [number, number] => [
-        x + Math.cos(v) * dx + Math.sin(v) * dz,
-        z - Math.sin(v) * dx + Math.cos(v) * dz,
-    ];
+    const { ved, settPaa, sett, hus: settHus } = verktoy(s, ut);
     /* plassene det er rom for et hus, mellom veiene */
     const plasser: number[] = [];
     for (let k = 0; k < 24 && plasser.length < 6; k++) {
@@ -258,11 +152,11 @@ const lagPlan = (s: Tegnested): Plan => {
             vri = a + Math.PI + (r() - 0.5) * 0.24,
             x = s.x + Math.sin(a) * 21,
             z = s.z + Math.cos(a) * 21,
-            y = bakke(x, z),
-            info = husmaal(navn);
+            y = bakke(x, z);
         if (stengt) {
             ut.ting.push({ m: navn, x, z, r: vri, c: SOT, y: y - RUIN });
-            const y1 = y + info.topp - 0.15 - RUIN;
+            const info = husmaal(navn),
+                y1 = y + info.topp - 0.15 - RUIN;
             ut.vegger.push({ x, z, hl: info.l / 2, hb: info.b / 2, r: vri, y1 });
             // Taket er der fortsatt. Uten det gikk kameraet inn på loftet midt i kampen.
             for (const f of info.flater) {
@@ -271,20 +165,7 @@ const lagPlan = (s: Tegnested): Plan => {
             }
             continue;
         }
-        settPaa(navn, x, z, vri, FARGER[(k + i) % 6]);
-        ut.vegger.push({ x, z, hl: info.l / 2, hb: info.b / 2, r: vri, y1: y + info.topp - 0.15 });
-        for (const f of info.flater) {
-            const [fx, fz] = ved(x, z, vri, f.x, f.z);
-            ut.flater.push({ ...f, x: fx, z: fz, r: f.r + vri, y: f.y + y });
-        }
-        for (const [lx, ly, lz] of info.lykter) {
-            const [e, f] = ved(x, z, vri, lx, lz);
-            ut.lykter.push(new T.Vector3(e, y + ly, f));
-        }
-        if (info.pipe) {
-            const [e, f] = ved(x, z, vri, info.pipe[0], info.pipe[2]);
-            ut.piper.push([e, y + info.pipe[1], f]);
-        }
+        const info = settHus(navn, x, z, vri, FARGER[(k + i) % 6]);
         const [gx, gz] = ved(x, z, vri, 0, info.b / 2 + 0.2);
         gavl.push([gx, y + info.topp - 0.1, gz]);
         const side = r() < 0.5 ? -1 : 1,
@@ -347,8 +228,8 @@ const lagPlan = (s: Tegnested): Plan => {
         }
         for (let k = 0; k < 40; k++) {
             const a = (k / 40) * 6.283;
-            // Rundt en gård rakk de bare å sette opp stykker av muren, så du kommer inn fra alle kanter.
-            const staar = i < 100 ? (k * 7 + i) % 5 : (k + i) % 8 < 4;
+            // De rakk bare å sette opp stykker av muren, så du kommer inn fra alle kanter.
+            const staar = (k + i) % 8 < 4;
             if (fri(a, 0.2) && staar) sett('palisade', a, 27.5, a);
         }
         for (const v of veier) {
@@ -464,15 +345,6 @@ const lagPlan = (s: Tegnested): Plan => {
     return ut;
 };
 
-/** Målene på et hus. Det må være bygd én gang først, og det blir det her. */
-const husmaal = (navn: string) => {
-    if (!INFO[navn]) {
-        K.fin = false;
-        HUSENE[navn]().dispose();
-        K.fin = true;
-    }
-    return INFO[navn];
-};
 /** Flaggstanga: høy, med gullkule på toppen og stein rundt foten. */
 const stang7 = () => {
     fro(120);
@@ -513,6 +385,8 @@ export class Steder {
     private mat = stoff();
     private royk: Myk;
     private toy: T.Mesh | null = null;
+    private skilt: T.Mesh | null = null;
+    private skiltmat = stoff();
     private kroner: T.InstancedMesh | null = null;
     private efoy: T.InstancedMesh | null = null;
     private toymat = blafrestoff();
@@ -533,6 +407,8 @@ export class Steder {
     private utkikk: Utkikk;
     constructor(til: T.Object3D) {
         this.til = til;
+        // Et skilt rett foran linsa skal ikke dekke halve bildet.
+        this.skiltmat.userData.naert = { value: 4.6 };
         this.royk = new Myk(til, 90, { kant: 0 });
         this.liv = new Landsbyliv(til, this.mat);
         this.utkikk = new Utkikk(til, this.mat, LAGE, this.toymat);
@@ -562,6 +438,10 @@ export class Steder {
                 { r: k + f * 2 }
             );
         }
+    }
+    /** Leiren er slått. Den svarte røyken letter og blåser bort. */
+    lettRoyken(p: { x: number; z: number }) {
+        this.letter = { x: p.x, z: p.z, t: 0 };
     }
     /** Husene som reiser seg: opp fra bakken med en liten sprett, ett om gangen. */
     private reisSeg(dt: number) {
@@ -597,7 +477,8 @@ export class Steder {
     /** Lager husene på forhånd, først de grove som ses langveisfra, så de fine. */
     *forbered() {
         for (const fin of [false, true])
-            for (const navn in HUSENE) yield forberedForm(navn, HUSENE[navn], fin);
+            for (const [navn, lag] of Object.entries({ ...HUSENE, ...TORGHUS, ...BASEMODELLER }))
+                yield forberedForm(navn, lag, fin);
     }
     tegn(kam: T.Camera) {
         const naa = felles.tid.value,
@@ -610,8 +491,11 @@ export class Steder {
         this.royk.tom();
         if (this.letter && (this.letter.t += dt) > 7) this.letter = null;
         if (this.letter) this.svart(this.letter.x, this.letter.z, jevn(this.letter.t, 0, 7));
-        else if (this.sted?.stengt) this.svart(this.sted.x, this.sted.z, 0);
-        else if (!this.reiser) {
+        else if (this.sted?.stengt) {
+            const p = this.i > 0 ? leirplass(this.i) : this.sted;
+            this.svart(p.x, p.z, 0);
+        }
+        if (!this.reiser) {
             // Røyk fra pipene, hvit og lett.
             const t = felles.tid.value * 0.11;
             this.plan.piper.forEach(([x, y, z], i) => {
@@ -662,13 +546,13 @@ export class Steder {
         this.i = q && STED[q.i] ? q.i : -1;
         this.sted = q;
         this.rivReising();
-        this.plan = q ? lagPlan(q) : tomPlan();
+        this.plan = !q ? tomPlan() : this.i > 0 ? lagBase(q.i, q.hus, q.stengt) : lagGaarden(q);
         this.plan.vegger.push(...this.utkikk.vegger);
         this.plan.baal.push(this.utkikk.ild);
         this.feir = false;
         if (feir) this.begynnReising(q!);
         else this.bygg();
-        this.liv.flytt(this.plan.folk, this.plan.honer);
+        this.liv.flytt(this.plan.folk, this.plan.honer, this.plan.lag);
         return true;
     }
     private rens() {
@@ -677,6 +561,9 @@ export class Steder {
         this.toy?.removeFromParent();
         this.toy?.geometry.dispose();
         this.toy = null;
+        this.skilt?.removeFromParent();
+        this.skilt?.geometry.dispose();
+        this.skilt = null;
         fjernKroner(this.kroner);
         fjernKroner(this.efoy);
         this.kroner = this.efoy = null;
@@ -733,6 +620,15 @@ export class Steder {
             this.toy.castShadow = true;
             this.til.add(this.toy);
         }
+        if (plan.skilt.length) {
+            const { g, uten } = lagSkilt(plan.skilt),
+                m = (this.skilt = new T.Mesh(g, this.skiltmat));
+            m.castShadow = kvalitet.hoy;
+            // Bildene ligger inntil platen, så skyggen blir den samme uten dem.
+            m.onBeforeShadow = () => g.setDrawRange(0, uten);
+            m.onAfterShadow = () => g.setDrawRange(0, Infinity);
+            this.til.add(m);
+        }
         this.efoy = settEfoy(this.til, this.g?.efoy ?? []);
         this.kroner = settKroner(
             this.til,
@@ -746,6 +642,8 @@ export class Steder {
         this.utkikk.dispose();
         this.toy?.geometry.dispose();
         this.toymat.dispose();
+        this.skilt?.geometry.dispose();
+        this.skiltmat.dispose();
         fjernKroner(this.kroner);
         fjernKroner(this.efoy);
         this.liv.dispose();

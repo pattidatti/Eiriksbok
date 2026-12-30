@@ -47,8 +47,6 @@ export type Spiller = {
     oppdrag: Tatt | null;
     /** Oppdragene du har tatt fra tavla. Pila viser vei til det første. */
     oppdragene?: Tatt[];
-    /** De siste oppdragene fra tavla du gjorde ferdig, til oppdragsboka. */
-    logg?: { tekst: string; lonn: number }[];
     skjote: boolean;
     /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
     hauger?: Haug[];

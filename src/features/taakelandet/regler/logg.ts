@@ -6,6 +6,7 @@ import { BYSTEDER } from './byfolk';
 import * as brua from './brutroll';
 import * as fest from './bryllup';
 import { GARDER, erFri } from './gardene';
+import * as skog from './skogfolk';
 import * as haug from './haug';
 import * as krims from './krims';
 import {
@@ -25,12 +26,13 @@ import { antall } from './ting';
 import type { Tatt } from './verden';
 
 export type Status = 'paagaar' | 'ny' | 'ferdig';
-export type Gruppe = 'eventyr' | 'store' | 'mestre' | 'tavla' | 'gaarder' | 'vinge';
+export type Gruppe = 'eventyr' | 'store' | 'skog' | 'mestre' | 'jobber' | 'gaarder' | 'vinge';
 export const GRUPPENAVN: Record<Gruppe, string> = {
     eventyr: 'Eventyret ditt',
     store: 'Store oppdrag',
+    skog: 'På Skogkanten',
     mestre: 'Prøver hos mestrene',
-    tavla: 'Fra oppslagstavla',
+    jobber: 'Småjobber',
     gaarder: 'Gårdene',
     vinge: 'Vingen',
 };
@@ -49,8 +51,9 @@ export type Steg = {
 export type Vei =
     | { slag: 'eventyr' | 'vinge' }
     | { slag: 'stort'; hvem: StortId }
+    | { slag: 'skog'; hvem: skog.Skogoppdrag }
     | { slag: 'mester'; hvem: Mester }
-    | { slag: 'tavla'; tatt: Tatt }
+    | { slag: 'jobb'; tatt: Tatt }
     | { slag: 'gard'; id: string };
 export type Side = {
     id: string;
@@ -75,11 +78,13 @@ export type Side = {
 /* ---------- de fire store ---------- */
 export const STORE = ['tyven', 'haugen', 'bryllupet', 'brutrollet'] as const;
 export type StortId = (typeof STORE)[number];
+/** Tallet i `gjort['folger:stor']` for oppdragene på Skogkanten. De store har 1 til 4. */
+export const SKOGEN = 5;
 /** Tallet i `gjort['folger:stor']` når pila heller skal vise vei til noe annet enn et stort oppdrag. */
 export const ANNET = 9;
 /** Hvilket stort oppdrag et mål hører til, som tallet i `folger:stor`, eller null. */
 export const stortFra = (maalId: string) => {
-    const i = ['krims', 'haug', 'bryllup', 'brutroll'].indexOf(maalId.split(':')[0]);
+    const i = ['krims', 'haug', 'bryllup', 'brutroll', 'skogen'].indexOf(maalId.split(':')[0]);
     return i < 0 ? null : i + 1;
 };
 
@@ -105,6 +110,11 @@ const NAVN: Record<string, string> = {
     per: 'Per Post',
     astrid: 'Astrid',
     troll: 'Brutrollet',
+    gunnhild: 'Gunnhild',
+    vetle: 'Vetle',
+    rusk: 'Rusk',
+    aslak: 'Aslak',
+    borgar: 'Borgar',
 };
 const sagt = (l: [string, string, ...unknown[]][]): [string, string][] =>
     l.map(([hvem, tekst]) => [NAVN[hvem] ?? hvem, tekst]);
@@ -122,8 +132,8 @@ const store = (s: Eier): Record<StortId, Stort> => {
     return {
         tyven: {
             tittel: 'Tyven i byen',
-            ikon: 'skilt:tavle',
-            start: 'Rolf ved oppslagstavla i byen',
+            ikon: 'tegn:folk',
+            start: 'Rolf på torget',
             lonn: 'Krona til tussekongen',
             trinn: k,
             ferdig: K.ferdig,
@@ -383,24 +393,153 @@ const mestrene = (s: Spiller): Side[] => {
     });
 };
 
-/* ---------- tavla, gårdene og vingen ---------- */
+/* ---------- oppdragene på Skogkanten ---------- */
+const skogsidene = (s: Spiller): Side[] => {
+    if (paaOya(s)) return [];
+    const T = skog.TRINN,
+        har = (ting: 'fakkel' | 'husdor' | 'barnelykt' | 'hoggergryte') => antall(s.sekk, ting) > 0,
+        v = skog.trinnet(s, 'vev'),
+        d = skog.trinnet(s, 'dor'),
+        st = skog.trinnet(s, 'stovel'),
+        g = skog.trinnet(s, 'gryte');
+    type Skog = {
+        tittel: string;
+        /** Det boka kaller det før du har begynt. Uten navn står det ikke der ennå. */
+        foer?: [tittel: string, hvor: string];
+        start: string;
+        ikon: string;
+        steg: Rad[];
+        sagt: [string, string][];
+    };
+    const alle: Record<skog.Skogoppdrag, Skog> = {
+        vev: {
+            tittel: 'Vetle i vevet',
+            foer: ['Noen roper om hjelp', 'Bålet på Skogkanten'],
+            start: 'Gunnhild på Skogkanten',
+            ikon: 'fakkel',
+            steg: [
+                ['Gunnhild fortalte at edderkoppene tok Vetle', 'Snakk med Gunnhild', v >= 1],
+                [
+                    'Lagde en fakkel',
+                    'Lag en fakkel',
+                    v >= T.vev.los || (v >= 1 && har('fakkel')),
+                    '2 tre og 1 kvae på arbeidsbenken',
+                ],
+                ['Brant vevet og fikk Vetle ned', 'Brenn vevet nord for porten', v >= T.vev.los],
+                ['Fikk takk ved bålet', 'Gå til bålet på Skogkanten', v >= T.vev.ferdig],
+            ],
+            sagt: sagt(skog.SIER.vevStart),
+        },
+        dor: {
+            tittel: 'Døra til Rusk',
+            foer: ['Det mangler en stokk', 'Stabelen ved østporten på Skogkanten'],
+            start: 'Slepesporet ut fra Skogkanten',
+            ikon: 'husdor',
+            steg: [
+                ['Fant et slepespor ved stabelen', 'Se på stabelen', d >= T.dor.spor],
+                ['Fulgte sporet til Rusk', 'Følg slepesporet ut porten', d >= T.dor.dor],
+                [
+                    'Lagde en dør',
+                    'Lag en dør til Rusk',
+                    d >= T.dor.ferdig || (d >= T.dor.dor && har('husdor')),
+                    '8 tre og 1 tau på arbeidsbenken',
+                ],
+                ['Hengte opp døra', 'Heng opp døra til Rusk', d >= T.dor.ferdig],
+            ],
+            sagt: d >= T.dor.dor ? sagt(skog.SIER.dorStart) : [],
+        },
+        stovel: {
+            tittel: 'Den lille støvelen',
+            start: 'En støvel en edderkopp mistet',
+            ikon: 'barnestovel',
+            steg: [
+                ['Fant en liten støvel', 'Ta støvelen', st >= T.stovel.funnet],
+                [
+                    'Viste støvelen til Aslak',
+                    'Vis støvelen til folk på Skogkanten',
+                    st >= T.stovel.lykt,
+                ],
+                [
+                    'Lagde en lykt til Tiril',
+                    'Lag en lykt til Tiril',
+                    st >= T.stovel.henger || (st >= T.stovel.lykt && har('barnelykt')),
+                    'Støvelen, 1 krukke og 1 silke',
+                ],
+                [
+                    'Hengte lykta ved bjørneporten',
+                    'Heng lykta utenfor bjørneporten',
+                    st >= T.stovel.henger,
+                ],
+                [
+                    'Så små spor under lykta',
+                    'Se under lykta ved bjørneporten',
+                    st >= T.stovel.spor,
+                    'Sporene kommer når du har vært borte en stund',
+                ],
+                ['Fortalte Aslak om sporene', 'Fortell Aslak om sporene', st >= T.stovel.ferdig],
+            ],
+            sagt: st >= T.stovel.lykt ? sagt(skog.SIER.stovelStart) : [],
+        },
+        gryte: {
+            tittel: 'Den tomme gryta',
+            foer: ['Noen skraper i en gryte', 'Gryta på Skogkanten'],
+            start: 'Borgar ved gryta på Skogkanten',
+            ikon: 'hoggergryte',
+            steg: [
+                ['Borgar fortalte at gryta var tom', 'Snakk med Borgar', g >= T.gryte.kok],
+                [
+                    'Kokte hoggergryte',
+                    'Kok hoggergryte',
+                    g >= T.gryte.ferdig || (g >= T.gryte.kok && har('hoggergryte')),
+                    '4 kjøtt og 3 urter i gryta',
+                ],
+                ['Fylte den store gryta', 'Hell maten i den store gryta', g >= T.gryte.ferdig],
+            ],
+            sagt: sagt(skog.SIER.gryteStart),
+        },
+    };
+    return (Object.keys(alle) as skog.Skogoppdrag[]).flatMap((o): Side[] => {
+        const q = alle[o],
+            trinn = skog.trinnet(s, o),
+            status: Status = !trinn ? 'ny' : trinn >= skog.TRINN[o].ferdig ? 'ferdig' : 'paagaar';
+        if (status === 'ny' && (!q.foer || !skog.kjent(s))) return [];
+        const [tittel, start] = status === 'ny' ? q.foer! : [q.tittel, q.start];
+        return [
+            {
+                id: `skog:${o}`,
+                gruppe: 'skog',
+                status,
+                tittel,
+                start,
+                ikon: status === 'ny' ? 'tegn:folk' : q.ikon,
+                ...(status === 'ny'
+                    ? { steg: [], skjult: 0 }
+                    : sporet(q.steg, status === 'paagaar')),
+                sagt: status === 'ny' || !q.sagt.length ? undefined : q.sagt,
+                lonn: `${skog.LONN[o]} kobber`,
+                vei: status === 'ferdig' ? undefined : { slag: 'skog', hvem: o },
+            },
+        ];
+    });
+};
+
+/* ---------- småjobbene, gårdene og vingen ---------- */
 export type Framdrift = (t: Tatt) => number;
-const tavla = (s: Spiller, framdrift: Framdrift): Side[] => {
-    const ut = (s.oppdragene ?? [])
+/** Det folk har bedt deg om, og som du holder på med. */
+const jobbene = (s: Spiller, framdrift: Framdrift): Side[] =>
+    (s.oppdragene ?? [])
         // Gårdene har sine egne sider.
-        .filter((t) => !t.o.gard)
+        .filter((t) => !('gard' in t.o))
         .map((t): Side => {
             const har = Math.min(t.o.n, framdrift(t)),
                 lever = t.o.slag === 'lever';
             return {
-                id: `tavla:${t.o.id}`,
-                gruppe: 'tavla',
+                id: `jobb:${t.o.id}`,
+                gruppe: 'jobber',
                 status: 'paagaar',
                 tittel: t.o.tekst,
-                ikon: t.o.ting ?? (t.o.slag === 'jakt' ? 'vaapen2' : 'bygg:banner'),
-                start: 'Oppslagstavla i byen',
+                ikon: t.o.ting ?? 'tegn:folk',
                 steg: [
-                    { tekst: 'Tok oppdraget fra tavla', gjort: true },
                     {
                         tekst: t.o.om,
                         gjort: har >= t.o.n,
@@ -411,7 +550,7 @@ const tavla = (s: Spiller, framdrift: Framdrift): Side[] => {
                     ...(lever
                         ? [
                               {
-                                  tekst: 'Lever på tavla',
+                                  tekst: 'Lever det du har skaffet',
                                   gjort: false,
                                   naa: har >= t.o.n || undefined,
                               },
@@ -420,50 +559,27 @@ const tavla = (s: Spiller, framdrift: Framdrift): Side[] => {
                 ],
                 skjult: 0,
                 lonn: `${t.o.lonn} kobber`,
-                vei: { slag: 'tavla', tatt: t },
+                vei: { slag: 'jobb', tatt: t },
             };
         });
-    const antallFerdige = s.gjort.oppdrag ?? 0;
-    if (antallFerdige) {
-        const husket = s.logg ?? [];
-        ut.push({
-            id: 'tavla:ferdige',
-            gruppe: 'tavla',
-            status: 'ferdig',
-            tittel: `${antallFerdige} oppdrag gjort`,
-            ikon: 'bygg:banner',
-            start: 'Oppslagstavla i byen',
-            steg: [...husket]
-                .reverse()
-                .map((q) => ({ tekst: `${q.tekst} (${q.lonn} kobber)`, gjort: true })),
-            skjult: Math.max(0, antallFerdige - husket.length),
-        });
-    }
-    return ut;
-};
 const gaardene = (s: Spiller): Side[] =>
     paaOya(s)
         ? []
         : GARDER.flatMap((g): Side[] => {
               const fri = erFri(s.gjort, g),
-                  tatt = (s.oppdragene ?? []).some((t) => t.o.gard === g.id),
-                  kjent =
-                      fri ||
-                      tatt ||
-                      !!s.gjort[`sett:${g.id}`] ||
-                      (!!s.gjort.tavlelest && g === GARDER.find((q) => !erFri(s.gjort, q)));
+                  kjent = fri || !!s.gjort[`sett:${g.id}`];
               if (!kjent) return [];
               return [
                   {
                       id: `gard:${g.id}`,
                       gruppe: 'gaarder',
-                      status: fri ? 'ferdig' : tatt ? 'paagaar' : 'ny',
+                      status: fri ? 'ferdig' : 'paagaar',
                       tittel: g.navn,
                       ikon: 'bygg:hus',
-                      start: tatt || fri ? 'Oppslagstavla i byen' : `Gården ${g.navn}`,
+                      start: `Gården ${g.navn}`,
                       steg: fri
                           ? [{ tekst: g.tekst, gjort: true }]
-                          : [{ tekst: g.tekst, gjort: false, naa: tatt || undefined, om: g.om }],
+                          : [{ tekst: g.tekst, gjort: false, naa: true, om: g.om }],
                       skjult: 0,
                       lonn: `${g.lonn} kobber`,
                       vei: fri ? undefined : { slag: 'gard', id: g.id },
@@ -517,8 +633,9 @@ const vingen = (s: Spiller): Side[] => {
 export const loggen = (s: Spiller, framdrift: Framdrift): Side[] => [
     ...eventyret(s),
     ...storsidene(s),
+    ...skogsidene(s),
     ...mestrene(s),
-    ...tavla(s, framdrift),
+    ...jobbene(s, framdrift),
     ...gaardene(s),
     ...vingen(s),
 ];

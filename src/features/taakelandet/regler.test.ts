@@ -611,6 +611,7 @@ describe('verden som lever', () => {
             p = prisPaa(w, 'silke');
         solgtTil(w, 'silke', 20);
         expect(prisPaa(w, 'silke')).toBeLessThan(p);
+        w.stengt[2] = 1;
         const o = oppdragene(w, 1);
         expect(o.some((q) => q.ting === 'leire')).toBe(true);
         expect(o.some((q) => q.slag === 'sted')).toBe(true);

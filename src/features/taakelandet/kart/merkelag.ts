@@ -6,7 +6,8 @@ import { lillen } from '../drakt/troll';
 import { kartmerker, type Kartmerke } from '../kartmerker';
 import { maalPaaKartet } from '../maalene';
 import { hortOm } from '../regler/prover';
-import { LAND, STED, type Land } from '../regler/kart';
+import { BASER } from '../regler/baser';
+import { LAND, STED, leirplass, type Land } from '../regler/kart';
 import { nivaene } from '../regler/nivaer';
 import { OYA, OYNAVN } from '../regler/oya';
 import type { Spill } from '../spill';
@@ -146,16 +147,8 @@ export class Merkelag {
                           x: q.x,
                           z: q.z,
                           navn: q.navn,
-                          tegn:
-                              q.i === 0
-                                  ? 'by'
-                                  : w.stengt[q.i]
-                                    ? 'stengt'
-                                    : w.hus[q.i] >= 2
-                                      ? 'landsby'
-                                      : 'hus',
-                          under: w.stengt[q.i] ? 'Stengt av monstre' : undefined,
-                          rod: !!w.stengt[q.i],
+                          tegn: q.i === 0 ? 'by' : 'landsby',
+                          under: q.i ? `Nivå ${BASER[q.i].fra} til ${BASER[q.i].til}` : undefined,
                           s: q.i ? 0.95 : 1.25,
                           pri: q.i ? 3 : 1,
                       }
@@ -170,6 +163,17 @@ export class Merkelag {
                       }
             );
         }
+        // Leirene monstrene har slått ved veien inn til en base du kjenner.
+        for (const q of STED)
+            if (q.i && w.stengt[q.i] && (s.sp.steder.includes(q.i) || K.harSett(q.x, q.z)))
+                ut.push({
+                    ...leirplass(q.i),
+                    navn: 'Monsterleir',
+                    tegn: 'leir',
+                    rod: true,
+                    s: 0.75,
+                    pri: 4,
+                });
         for (const q of this.merker)
             ut.push({
                 x: q.x,
@@ -516,7 +520,7 @@ export class Merkelag {
         skriv(q.navn, midt, q.rod ? ROD : BLEKK);
         if (under) {
             g.font = liten;
-            skriv(under, midt + st * 0.5 + 7, ROD);
+            skriv(under, midt + st * 0.5 + 7, q.rod ? ROD : BLEKK);
         }
     }
     /** Er tingen utenfor bildet, står den i kanten med en pil og hvor langt det er. */

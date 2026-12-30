@@ -645,6 +645,7 @@ const raaInne = (h: Hule, x: number, z: number) => {
     let d = 1e9;
     const u = stoy(x * 0.32 + h.fro, z * 0.32) * 0.75;
     for (const q of h.rom) {
+        if (q.slag === 'nisje') continue;
         const a = Math.hypot(x - q.x, z - q.z) - q.r;
         if (a < d) d = a;
     }
@@ -654,7 +655,28 @@ const raaInne = (h: Hule, x: number, z: number) => {
         const a = tilLinje(h.rom[g.a], h.rom[g.b], x, z).d - g.bred + u * 0.4;
         if (a < d) d = a;
     }
+    // Nisjene har ingen bulker. Med bulkene grodde noen av dem igjen, og da kom ingen inn.
+    for (const q of h.rom) if (q.slag === 'nisje') d = Math.min(d, iNisja(h, q, x, z));
     return d;
+};
+/** Halve bredden på åpningen fra gangen og inn i ei nisje. */
+const NISJEAAPNING = 1.6;
+/** Rommet i nisja, og veien dit rett fra midten av gangen. */
+const iNisja = (h: Hule, q: Rom, x: number, z: number) => {
+    let naer = 1e9,
+        t = 0,
+        gang = h.ganger[0];
+    for (const g of h.ganger) {
+        const l = tilLinje(h.rom[g.a], h.rom[g.b], q.x, q.z);
+        if (l.d >= naer) continue;
+        naer = l.d;
+        t = l.t;
+        gang = g;
+    }
+    const a = h.rom[gang.a],
+        b = h.rom[gang.b],
+        fot = { x: bland(a.x, b.x, t), z: bland(a.z, b.z, t) };
+    return Math.min(Math.hypot(x - q.x, z - q.z) - q.r, tilLinje(fot, q, x, z).d - NISJEAAPNING);
 };
 export const gulvI = (h: Hule, x: number, z: number) => {
     if (h.sted?.plan?.rygg) return flata(x, z);
@@ -662,6 +684,8 @@ export const gulvI = (h: Hule, x: number, z: number) => {
     let best = 1e9,
         y = 0;
     for (const q of h.rom) {
+        // Nisjene følger gulvet i gangen. Ellers ble det en kant midt i veien.
+        if (q.slag === 'nisje') continue;
         const a = Math.hypot(x - q.x, z - q.z) - q.r - 0.8;
         if (a < best) {
             best = a;

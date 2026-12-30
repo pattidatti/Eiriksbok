@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { bildeAv } from './drakt/bildevalg';
 import { Provebilde } from './drakt/provebilde';
 import { Tegn } from './drakt/tegn';
-import { gardoppdrag } from './gardene';
 import { lyd } from './lyd';
 import { gjoremaal, type Naa } from './maalene';
 import { Ramme } from './ramme';
@@ -15,6 +14,7 @@ import { BORGHILD } from './regler/haug';
 import {
     ANNET,
     GRUPPENAVN,
+    SKOGEN,
     STORE,
     loggen,
     stortFra,
@@ -24,6 +24,7 @@ import {
     type StortId,
 } from './regler/logg';
 import { EVENTYRET, VINGEN } from './regler/prover';
+import { DORA, STABELEN, ved, type Skogoppdrag } from './regler/skogfolk';
 import { naaMaal } from './regler/spiller';
 import { steget } from './regler/vinge';
 import type { Spill } from './spill';
@@ -40,16 +41,21 @@ type Valg = { fane: Status; valgt: string | null };
 let sist: Valg = { fane: 'paagaar', valgt: null };
 const husk = (q: Valg) => (sist = q);
 
+/** Siden et mål fra et eventyr hører til. Målene på Skogkanten heter «skogen:oppdrag:steg». */
+const stortSide = (q: Naa) => {
+    const n = stortFra(q.id);
+    return n === SKOGEN ? `skog:${q.id.split(':')[1]}` : n ? STORE[n - 1] : null;
+};
 /** Siden som hører til det pila viser vei til nå. */
 const fulgt = (s: Spill, sider: Side[], naa: Naa[]) => {
     const m = s.samfunn.merke;
     if (m) return m.id?.startsWith('logg:') ? m.id.slice(5) : null;
     const t = s.samfunn.fulgt;
-    if (t) return t.o.gard ? `gard:${t.o.gard}` : `tavla:${t.o.id}`;
+    if (t) return `jobb:${t.o.id}`;
     const q = naa[0];
     if (!q) return null;
-    const stort = stortFra(q.id);
-    if (stort) return STORE[stort - 1];
+    const stort = stortSide(q);
+    if (stort) return stort;
     if (q.hos) return `mester:${q.hos}`;
     if (q.id === 'vinge') return 'vinge';
     const maal = naaMaal(s.sp);
@@ -63,9 +69,14 @@ const fulgt = (s: Spill, sider: Side[], naa: Naa[]) => {
 const giveren = (s: Spill, hvem: StortId) => {
     if (hvem === 'tyven') {
         const a = s.byliv.hvem('utroper');
-        return a ? { x: a.x, z: a.z } : s.by.soner.find((q) => q.slag === 'tavle');
+        return a && { x: a.x, z: a.z };
     }
     return hvem === 'haugen' ? BORGHILD : hvem === 'bryllupet' ? s.perpost.punkt : BRUA;
+};
+/** Der et oppdrag på Skogkanten begynner, sett fra et annet sted i landet. */
+const skogstedet = (s: Spill, o: Skogoppdrag) => {
+    if (s.sp.gjort[`skog:${o}`] && s.skogen.punkt) return null;
+    return o === 'dor' ? (s.sp.gjort['skog:dor'] ? DORA : STABELEN) : ved(0, 0);
 };
 /** Pila viser vei til denne siden fra nå av. */
 const visVei = (s: Spill, p: Side) => {
@@ -101,16 +112,17 @@ const visVei = (s: Spill, p: Side) => {
             // Har du ikke begynt, går du til den som setter deg i gang.
             flagg(p.status === 'ny' ? giveren(s, v.hvem) : null);
             break;
-        case 'tavla':
+        case 'skog':
+            g['folger:stor'] = SKOGEN;
+            s.skogen.folg(v.hvem);
+            flagg(skogstedet(s, v.hvem));
+            break;
+        case 'jobb':
             s.samfunn.taOppdrag(v.tatt.o);
             return;
-        case 'gard': {
-            const gard = GARDER.find((q) => q.id === v.id)!;
-            if (s.sp.oppdragene?.some((t) => t.o.gard === v.id))
-                s.samfunn.taOppdrag(gardoppdrag(gard));
-            else flagg(gard);
+        case 'gard':
+            flagg(GARDER.find((q) => q.id === v.id));
             break;
-        }
     }
     lyd('klikk');
     s.tavle.endret();
@@ -230,9 +242,9 @@ export const Loggvindu = ({ s, ikon }: Felles) => {
             p.status !== 'paagaar'
                 ? undefined
                 : naa.find((q) => {
-                      const stort = stortFra(q.id);
+                      const stort = stortSide(q);
                       return stort
-                          ? p.id === STORE[stort - 1]
+                          ? p.id === stort
                           : p.gruppe === 'eventyr' && !!q.om && q.id === naaMaal(s.sp)?.id;
                   });
     return (

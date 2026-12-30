@@ -40,3 +40,7 @@ export const ENGTYVER: Kort = {
     monstre: true,
     historie: true,
 };
+/** Edderkoppene som passer på Vetle i skogen ved Skogkanten. De kommer når du brenner den første tråden. */
+export const VEVVAKT: Kort = { ...ENGTYVER, id: 'vevvakt' };
+/** Kort som ikke ligger i bunken, men som tjeneren må kjenne. */
+export const EGNE_KORT = [ENGTYVER, VEVVAKT];

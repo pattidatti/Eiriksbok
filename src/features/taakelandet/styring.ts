@@ -19,6 +19,7 @@ export type Trykk =
     | 'dyr'
     | 'lukk'
     | 'hoyreklikk'
+    | 'vern'
     | `kast${number}`;
 type Lytt = <K extends keyof WindowEventMap>(
     m: HTMLElement | Window,

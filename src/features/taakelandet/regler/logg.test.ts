@@ -55,22 +55,40 @@ describe('oppdragsboka', () => {
         fornyMaal(s);
         const l = loggen(s, ingen);
         expect(finn(l, 'kap:oya')!.status).toBe('ferdig');
-        expect(finn(l, 'tavla:ferdige')!.tittel).toBe('3 oppdrag gjort');
-        expect(finn(l, 'tavla:ferdige')!.skjult).toBe(3);
+        expect(l.some((p) => p.gruppe === 'jobber')).toBe(false);
         expect(finn(l, 'tyven')!.status).toBe('ny');
     });
-    it('følger oppdragene fra tavla', () => {
+    it('viser småjobbene folk har gitt deg', () => {
         const s = iByen();
         const o = { id: 'leire1', slag: 'lever', ting: 'leire', n: 10, lonn: 26 } as const;
         s.oppdragene = [{ o: { ...o, tekst: 'Ti leire', om: 'Grav ved elva.' }, fra: 0 }];
         const p = finn(
             loggen(s, () => 4),
-            'tavla:leire1'
+            'jobb:leire1'
         )!;
-        expect(p.steg[1]).toMatchObject({ har: 4, av: 10, naa: true });
+        expect(p.steg[0]).toMatchObject({ har: 4, av: 10, naa: true });
+    });
+    it('har oppdragene på Skogkanten, fra det du så til du er ferdig', () => {
+        const s = iByen();
+        expect(loggen(s, ingen).some((p) => p.gruppe === 'skog')).toBe(false);
+        s.gjort['her:3'] = 1;
+        // Støvelen finner du først når en edderkopp mister den.
+        expect(
+            loggen(s, ingen)
+                .filter((p) => p.gruppe === 'skog')
+                .map((p) => p.id)
+        ).toEqual(['skog:vev', 'skog:dor', 'skog:gryte']);
+        Object.assign(s.gjort, { 'skog:vev': 1, 'skog:gryte': 2 });
+        const l = loggen(s, ingen);
+        expect(finn(l, 'skog:vev')!.steg.at(-1)).toMatchObject({
+            tekst: 'Lag en fakkel',
+            naa: true,
+        });
+        expect(finn(l, 'skog:gryte')!.status).toBe('ferdig');
     });
     it('vet hvilket eventyr et mål hører til', () => {
         expect(stortFra('haug:krok')).toBe(2);
+        expect(stortFra('skogen:vev:kvae')).toBe(5);
         expect(stortFra('prove:smed1')).toBeNull();
     });
 });

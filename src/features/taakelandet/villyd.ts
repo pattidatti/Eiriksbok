@@ -462,28 +462,6 @@ const LYDER = {
             );
         }
     },
-    /** Noen mumler ord du ikke kan forstå. */
-    mumling: (o: Ut) => {
-        const f = tilf(0.9, 1.1);
-        for (let i = 0; i < 7; i++) {
-            const q = { ...o, t: o.t + i * 0.23 + Math.random() * 0.05 },
-                s = svelg(q, tilf(300, 700), tilf(900, 1900), 7);
-            glid(
-                q,
-                'sawtooth',
-                [
-                    [0, tilf(84, 116) * f],
-                    [0.2, tilf(78, 104) * f],
-                ],
-                [
-                    [0.04, 0.8],
-                    [0.13, 0.6],
-                    [0.21, 0],
-                ],
-                s
-            );
-        }
-    },
     /** Latter i mørket. */
     fnis: (o: Ut) => {
         for (let i = 0; i < 6; i++) {

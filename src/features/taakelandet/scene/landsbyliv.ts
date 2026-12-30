@@ -8,6 +8,7 @@ import { Mange, felles } from './bygg';
 import { enkel, flytt, hone, type Dyr } from './byliv';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import { navngi } from './navnelapper';
+import { vaktutstyr } from './vakter';
 import type { Landsbyjobb } from './steder';
 
 type Landsbyboer = Landsbyjobb & {
@@ -15,6 +16,8 @@ type Landsbyboer = Landsbyjobb & {
     t: number;
     /** Så lenge har den vært på vei hjem etter at monstrene ble jaget, i sekunder. */
     hjem?: number;
+    /** Dit alle løper når noen roper at maten er klar. */
+    mot?: { x: number; z: number };
 };
 const HONS = ['#fff6ea', '#d99a5a', '#b56a3a', '#8a7a86'];
 
@@ -28,12 +31,18 @@ export class Landsbyliv {
         this.m = new Mange(til, enkel(hone), 10, mat);
     }
     /** Nye folk når du kommer til et nytt sted, eller når det er bygd noe der. */
-    flytt(jobber: Landsbyjobb[], honer: [number, number][]) {
+    flytt(jobber: Landsbyjobb[], honer: [number, number][], lag = 1) {
         const forst = jobber[0],
             r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
         this.folk = jobber.map((j) => {
-            const f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
-            navngi(f, enSom(f.hode, stedstall(j.x, j.z), j.rolle && YRKE[j.rolle]));
+            const vakt = j.slag === 'vakt',
+                f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
+            navngi(f, enSom(f.hode, stedstall(j.x, j.z), vakt ? 'Vakt' : j.rolle && YRKE[j.rolle]));
+            if (vakt) {
+                // Vaktene går i det beste folk har her i landet.
+                f.utstyr = vaktutstyr(lag);
+                f.vakt = true;
+            }
             f.x = j.x;
             f.z = j.z;
             f.y = gulv(j.x, j.z);
@@ -82,6 +91,20 @@ export class Landsbyliv {
             }))
         );
     }
+    /** Alle voksne som bor her nå, og om de er ute på denne tida. */
+    get boere(): readonly Landsbyboer[] {
+        return this.folk;
+    }
+    ute(a: Landsbyjobb, klokke: number) {
+        return a.slag === 'sitte' || a.slag === 'smed' || (klokke <= 21.5 && klokke >= 6);
+    }
+    /** Alle kommer løpende hit, jubler en stund, og går tilbake til sitt. */
+    samles(x: number, z: number) {
+        this.folk.forEach((a, i) => {
+            a.hjem = -i * 0.15;
+            a.mot = { x, z };
+        });
+    }
     /** Ropet fra dem som er på vei hjem. */
     rop: (f: Figur, nr: number) => void = () => {};
     /** Stedet er fritt: folkene kommer løpende ut av skogen, takker deg, og går så hver til sitt. */
@@ -102,9 +125,12 @@ export class Landsbyliv {
         a.hjem = for_ + dt;
         if (a.hjem < 0) return true;
         const takker = a.hjem < 13,
-            v = nr * 1.9 + 0.4,
-            mx = takker ? jeg.x + Math.sin(v) * 2.9 : a.x,
-            mz = takker ? jeg.z + Math.cos(v) * 2.9 : a.z,
+            // Er de mange rundt gryta, står de i to ringer.
+            v = a.mot ? nr * 2.4 : nr * 1.9 + 0.4,
+            ring = a.mot ? 2.5 + (nr % 2) * 1.2 : 2.9,
+            midt = a.mot ?? jeg,
+            mx = takker ? midt.x + Math.sin(v) * ring : a.x,
+            mz = takker ? midt.z + Math.cos(v) * ring : a.z,
             l = Math.hypot(mx - f.x, mz - f.z);
         if (l > (takker ? 0.7 : 0.35)) {
             const fart = Math.min(takker ? 6 : 2.6, l / Math.max(dt, 1e-3));
@@ -116,8 +142,8 @@ export class Landsbyliv {
             f.fase += dt * (6 + fart * 2);
         } else if (takker) {
             f.fart = 0;
-            f.vilR = Math.atan2(jeg.x - f.x, jeg.z - f.z);
-            f.gjor = 'vinke';
+            f.vilR = Math.atan2(midt.x - f.x, midt.z - f.z);
+            f.gjor = a.mot ? 'juble' : 'vinke';
             f.hopp = Math.abs(Math.sin(a.hjem * 7 + nr)) * 0.35;
         } else {
             f.x = a.x;
@@ -125,13 +151,13 @@ export class Landsbyliv {
             f.r = f.vilR = a.r;
             f.fart = 0;
             f.gjor = a.slag === 'smed' ? 'hamre' : a.slag === 'sitte' ? 'sitte' : null;
-            a.hjem = undefined;
+            a.hjem = a.mot = undefined;
         }
-        if (!takker || f.gjor !== 'vinke') f.hopp = 0;
+        if (!takker || !f.gjor) f.hopp = 0;
         f.y = gulv(f.x, f.z);
         // De roper etter tur, så du rekker å lese.
         const rop = 3.4 + nr * 1.5;
-        if (for_ < rop && a.hjem !== undefined && a.hjem >= rop) this.rop(f, nr);
+        if (!a.mot && for_ < rop && a.hjem !== undefined && a.hjem >= rop) this.rop(f, nr);
         drei(f, dt, 9);
         return true;
     }
@@ -206,10 +232,7 @@ export class Landsbyliv {
         const t = felles.tid.value,
             sent = klokke > 21.5 || klokke < 6;
         for (const a of this.folk)
-            if (
-                a.hjem !== undefined ? a.hjem > 0 : !sent || a.slag === 'sitte' || a.slag === 'smed'
-            )
-                folk.tegn(a.f);
+            if (a.hjem !== undefined ? a.hjem > 0 || !!a.mot : this.ute(a, klokke)) folk.tegn(a.f);
         if (!sent) for (const u of this.unger) folk.tegn(u.f);
         this.m.tom();
         this.honer.forEach((h, i) => {

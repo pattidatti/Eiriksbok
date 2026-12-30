@@ -4,7 +4,8 @@
 //   Er du alene, kjører maskinen din monstrene selv, og sier nesten ingenting.
 //   Kommer noen i nærheten, tar tjeneren over de samme monstrene med den samme koden, og sender til alle.
 
-import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
+import { trygtHer } from '../regler/baser';
+import { BYRADIUS, STED, elvVed, gulv, landsdel, leirplass, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import { rist, rykket, utfor } from '../regler/haug';
 import { lagBrua, nyBolgestand, stegBolger, type Bolgestand } from '../regler/brutroll';
@@ -43,7 +44,7 @@ import {
     type Manus,
     type Med,
 } from '../regler/manus';
-import { ENGTYVER, KORT } from '../regler/scener';
+import { EGNE_KORT, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { vedOya } from '../regler/oya';
@@ -207,7 +208,7 @@ const TAKT = 0.125,
     HUSKER = 240,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
     DOGN = 16 * 60;
-const MONSTERKORT = new Map([...KORT, ENGTYVER].map((k) => [k.id, !!k.monstre]));
+const MONSTERKORT = new Map([...KORT, ...EGNE_KORT].map((k) => [k.id, !!k.monstre]));
 /** Er ikke denne eleven ferdig med gården? De som har et eldre spill, vet ikke om gårdene. */
 const trenger = (o: { l: Lagret }, g: Gard) => !!o.l.s.gjort.buen && !erFri(o.l.s.gjort, g);
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -926,8 +927,9 @@ export class Tjener {
     }
     /* ---------- steder og leirer ---------- */
     private leirAlene(j: Inne, i: number, andel: number) {
-        const s = STED[i];
-        if (!s?.i || !this.w.stengt[i] || j.styrt || Math.hypot(s.x - j.x, s.z - j.z) > 170) return;
+        if (!STED[i]?.i || !this.w.stengt[i] || j.styrt) return;
+        const s = leirplass(i);
+        if (Math.hypot(s.x - j.x, s.z - j.z) > 170) return;
         // Ingen slår en hel leir på et blunk.
         this.w.leir[i] = Math.max(andel, this.w.leir[i] - (this.naa - j.vedSted < 4 ? 0.25 : 0.6));
         j.vedSted = this.naa;
@@ -997,7 +999,7 @@ export class Tjener {
             z: o.z,
             r: o.r,
             fart: o.fart,
-            borte: !!(o.flagg & (FLAGG.nede | FLAGG.skjult)) || Math.hypot(o.x, o.z) < BYRADIUS + 6,
+            borte: !!(o.flagg & (FLAGG.nede | FLAGG.skjult)) || trygtHer(o.x, o.z),
             lys: !!(o.flagg & FLAGG.lys),
             oppe: !!(o.flagg & FLAGG.sveve),
         };
@@ -1226,7 +1228,7 @@ export class Tjener {
                 this.apnet(
                     i,
                     [...this.inne.values()].filter(
-                        (o) => !o.rom && Math.hypot(o.x - STED[i].x, o.z - STED[i].z) < 70
+                        (o) => !o.rom && Math.hypot(o.x - leirplass(i).x, o.z - leirplass(i).z) < 70
                     )
                 );
         }
@@ -1310,7 +1312,7 @@ export class Tjener {
                     if (
                         s.i &&
                         this.w.stengt[s.i] &&
-                        Math.hypot(s.x - o.x, s.z - o.z) < 95 &&
+                        Math.hypot(leirplass(s.i).x - o.x, leirplass(s.i).z - o.z) < 95 &&
                         !f.liste.some((k) => k.bo === `L${s.i}`)
                     )
                         for (const k of lagLeir(s.i, this.w.leir[s.i])) {
@@ -1335,7 +1337,7 @@ export class Tjener {
                 ute: !!(o.flagg & FLAGG.rull),
                 skjult:
                     !!(o.flagg & (FLAGG.nede | FLAGG.skjult)) ||
-                    (!rom && Math.hypot(o.x, o.z) < BYRADIUS + 6) ||
+                    (!rom && trygtHer(o.x, o.z)) ||
                     (f.stoffer.rute(o.x, o.z)?.royk ?? 0) > 0.4,
             })),
             hendt: Treff[] = [],

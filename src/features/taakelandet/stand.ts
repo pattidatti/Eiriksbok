@@ -70,7 +70,18 @@ export type Fall = {
 };
 /** Et vink om hva du kan gjøre. `styr`, `se` og `lop` er musa: høyre knapp, venstre knapp og begge to. */
 export type Vink = {
-    knapp: 'slag' | 'hopp' | 'rull' | 'bygg' | 'bruk' | 'gaa' | 'styr' | 'se' | 'lop' | 'spis';
+    knapp:
+        | 'slag'
+        | 'vern'
+        | 'hopp'
+        | 'rull'
+        | 'bygg'
+        | 'bruk'
+        | 'gaa'
+        | 'styr'
+        | 'se'
+        | 'lop'
+        | 'spis';
     tekst: string;
 };
 export type Skattenytt = {
@@ -117,6 +128,8 @@ export type Stand = {
     bygger: Valg | null;
     /** Knappen som passer akkurat nå. Den lyser, og på maskin vises tasten. */
     vink: Vink | null;
+    /** Sist skjoldet ble løftet: nummeret, og hvor lenge det er til neste gang. */
+    vern: { nr: number; sek: number } | null;
     /** Det slagknappen vil treffe. */
     slaar: 'vaapen' | 'oks' | 'hakke' | 'hand';
     /** Det hånda plukker nå. */
@@ -150,6 +163,7 @@ export class Tavle {
         tips: '',
         bygger: null,
         vink: null,
+        vern: null,
         slaar: 'vaapen',
         haand: 'urt',
         rop: false,

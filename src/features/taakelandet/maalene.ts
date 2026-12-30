@@ -1,6 +1,7 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LAND, LEIRTAKET, STED, bakke, type Land } from './regler/kart';
+import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke } from './regler/kart';
+import { BASER } from './regler/baser';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
@@ -82,6 +83,7 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (sted === 'haug') return s.borghild.punkt;
     if (sted === 'bryllup') return s.perpost.punkt;
     if (sted === 'brutroll') return s.brutrollet.punkt;
+    if (sted === 'skogen') return s.skogen.punkt;
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
@@ -189,12 +191,21 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     }
     return null;
 };
-/** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
+/** Et oppdrag uten fast sted: dit du finner det, og til den som spurte når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
     const o = s.samfunn.fulgt?.o;
-    if (!o || o.slag === 'sted' || o.slag === 'gard') return null;
+    if (!o || o.slag === 'sted' || o.slag === 'gard' || o.slag === 'reis') return null;
     if (o.slag === 'jakt') return punktet(s, 'monster');
-    if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
+    if (s.samfunn.framdrift() >= o.n)
+        // På Skogkanten er det en person som venter på det, og ikke en tavle.
+        return (
+            s.skogen.leveres(o) ??
+            naermest(
+                [...s.by.soner, ...s.samfunn.soner].filter((q) => q.slag === 'tavle'),
+                s.jeg.x,
+                s.jeg.z
+            )
+        );
     if (o.ting === 'leire') {
         const l = naermest(
             [...s.natur.naert(s.jeg.x, s.jeg.z, 40)].filter((q) => q.slag === 'leire'),
@@ -203,7 +214,8 @@ const oppdraget = (s: Spill): Punkt => {
         );
         return l ? { x: l.x, z: l.z, y: bakke(l.x, l.z) + 1.6 } : LEIRTAKET;
     }
-    const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
+    // Nærmeste base der folk henter dette.
+    const kilder = STED.filter((q) => BASER[q.i].varer.includes(o.ting!));
     return naermest(kilder, s.jeg.x, s.jeg.z);
 };
 /** I en hule er det bare den hula som teller. Alt annet venter til du er ute igjen. */
@@ -388,8 +400,16 @@ export const gjoremaal = (s: Spill): Naa[] => {
 const NATTA = ['baal', 'natt', 'stille', 'sov'];
 /** Det store eventyret du har valgt, eller det første som er i gang. */
 const stortMaal = (s: Spill): Naa | null => {
-    const l = [s.tyven.maal, s.borghild.maal, s.perpost.maal, s.brutrollet.maal];
-    return l[(s.sp.gjort['folger:stor'] ?? 0) - 1] ?? l.find(Boolean) ?? null;
+    // Rekkefølgen er den samme som i `stortFra`. Oppdragene på stedet du er, går foran de andre.
+    const [tyven, haugen, bryllup, brutroll, skogen] = [
+        s.tyven.maal,
+        s.borghild.maal,
+        s.perpost.maal,
+        s.brutrollet.maal,
+        s.skogen.maal,
+    ];
+    const valgt = [tyven, haugen, bryllup, brutroll, skogen][(s.sp.gjort['folger:stor'] ?? 0) - 1];
+    return valgt ?? skogen ?? tyven ?? haugen ?? bryllup ?? brutroll;
 };
 const andreMaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];
@@ -505,6 +525,15 @@ export const vinket = (s: Spill): Vink | null => {
         return { knapp: 'hopp', tekst: 'Hopp ut' };
     if ((g.rullet ?? 0) < 3 && s.fiender.truer(j.x, j.z))
         return { knapp: 'rull', tekst: 'Rull unna' };
+    // Til skjoldet har tatt imot to slag, sier spillet fra når noen hever våpenet mot deg.
+    if (
+        s.motvern.har &&
+        (g.vernet ?? 0) < 2 &&
+        s.fiender.liste.some(
+            (q) => (q.t === 'jag' || q.t === 'varsel') && Math.hypot(q.x - j.x, q.z - j.z) < 5
+        )
+    )
+        return { knapp: 'vern', tekst: 'Vern når den slår' };
     if (s.tavle.s.slaar !== 'vaapen' && (g.hentet ?? 0) < 4)
         return { knapp: 'slag', tekst: 'Hold inne' };
     if (

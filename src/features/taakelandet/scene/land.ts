@@ -1,6 +1,7 @@
 // Bakken og vannet. Nær eleven er bitene små og fine, langt borte store og grove,
 // så fjellene kan ses fra byen uten at en Chromebook må tegne hele verden.
 
+import { PLASSEN, tilBasen } from '../regler/baser';
 import { FESTNINGER, rekkevidde } from '../regler/festninger';
 import * as T from 'three';
 import {
@@ -243,6 +244,10 @@ const grunn = (
     // Veiene stopper ved torget. Der er det stein.
     const fraTorget = Math.hypot(x, z);
     if (fraTorget < 36) G.vei *= jevn(fraTorget, 27, 34);
+    // Plassen midt i en base er tråkket hard, med en ujevn kant.
+    const fraBase = fjernt ? 99 : tilBasen(x, z);
+    if (fraBase < PLASSEN + 6)
+        G.vei = Math.max(G.vei, jevn(-fraBase, -PLASSEN - 2 - n * 4, -PLASSEN + 2 - n * 4) * 0.9);
     // Stien på øya der alle begynner.
     const sti = vedOya(x, z) && !fjernt ? stiVed(x, z) : 9;
     if (sti < 4)

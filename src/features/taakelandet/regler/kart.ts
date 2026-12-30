@@ -9,15 +9,15 @@ import { bland, jevn, klem, stoy } from './tall';
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
 export const LANDENE: Land[] = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'];
 
-/** `niva` er hvor flink folk må være for å jobbe der. `fra` og `til` er nivåene på fiendene. */
+/** `niva` er hvor flink folk må være for å jobbe der. `fra` og `til` er nivåene på fiendene, se baser.ts. */
 // prettier-ignore
 export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string; fra: number; til: number }> = {
-    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene', fra: 1, til: 15 },
-    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene', fra: 10, til: 30 },
-    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene', fra: 20, til: 40 },
-    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene', fra: 35, til: 60 },
-    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene', fra: 55, til: 80 },
-    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene', fra: 70, til: 99 },
+    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene', fra: 1, til: 14 },
+    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene', fra: 13, til: 30 },
+    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene', fra: 22, til: 36 },
+    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene', fra: 35, til: 59 },
+    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene', fra: 57, til: 79 },
+    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene', fra: 78, til: 99 },
 };
 
 /** Tegnekartet i konseptet er 1200 bredt med byen i (590, 335). Én rute der er tolv meter her. */
@@ -69,6 +69,21 @@ export const STED: Sted[] = (
 });
 // prettier-ignore
 export const VEI: [number, number][] = [[0, 1], [0, 2], [1, 3], [3, 4], [3, 5], [4, 14], [0, 8], [8, 9], [8, 10], [10, 15], [1, 6], [6, 7], [7, 16], [5, 17], [6, 17], [2, 11], [11, 12], [11, 13], [12, 15], [13, 16], [4, 9], [14, 9]];
+
+/**
+ * Der monstrene slår leir når de har tatt et sted: ved siden av en vei inn, aldri i selve basen. Ett punkt for hvert
+ * sted, i samme rekkefølge som `STED`. Er det et tredje tall, er bakken jevnet ut til den høyden. Står det ikke noe
+ * slikt, var det flatt fra før. `baser.test.ts` passer på at det er tørt og ledig der.
+ */
+// prettier-ignore
+export const LEIRPLASS: readonly (readonly [number, number, number?])[] = [
+    [0, 0], [-1231, 536], [1352, -179], [-2742, 149], [-3557, -1350], [-4856, 216], [-441, 2002], [1468, 2178], [174, -1606, 368],
+    [-1568, -2351], [1693, -2493], [3395, -141], [4562, -1438, 471], [4627, 532], [-5561, -2746], [5980, -2899], [5917, 2566], [-5432, 2640],
+];
+/** Så langt ut fra midten når en slik leir, i meter. */
+export const LEIRRADIUS = 18;
+/** Leiren ved sted nummer `i`. */
+export const leirplass = (i: number) => ({ x: LEIRPLASS[i][0], z: LEIRPLASS[i][1] });
 
 export const BYRADIUS = 62;
 /** Inngangen til den første hula, et minutt å gå fra byen. */
@@ -493,6 +508,9 @@ export const hoyde = (x: number, z: number) => {
             dz = z - s.z,
             d = dx * dx + dz * dz;
         if (d < 130 * 130) h = bland(stedHoyde(s), h, jevn(Math.sqrt(d), 34, 130));
+        const [lx, lz, ly] = LEIRPLASS[s.i];
+        if (ly === undefined || d > 200 * 200) continue;
+        h = bland(ly, h, jevn(Math.hypot(x - lx, z - lz), LEIRRADIUS - 2, LEIRRADIUS + 30));
     }
     const v = veiVed(x, z, vA);
     // Der fjellet er høyt over veien, blir skråningen bredere, så det blir en dal og ikke en sprekk.

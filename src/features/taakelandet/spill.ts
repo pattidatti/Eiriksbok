@@ -64,6 +64,7 @@ import {
     type Land,
     vannflate,
 } from './regler/kart';
+import { BASERADIUS, baseVed, trygtHer } from './regler/baser';
 import { Hoyder } from './regler/flater';
 import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kryp';
 import { nivaVed, nivaene } from './regler/nivaer';
@@ -136,6 +137,7 @@ import { STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
 import { Staldyr } from './scene/stall';
 import { Vakter } from './scene/vakter';
+import { Grensevakt } from './scene/grensevakt';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { ILDLYS, Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
@@ -174,6 +176,7 @@ import { Bryllup } from './bryllup';
 import { bukken } from './regler/bukk';
 import { Brutroll } from './brutroll';
 import { Brutrollet } from './hendelser/brutrollet';
+import { Skogen } from './hendelser/skogen';
 import { glemBrua } from './scene/brua';
 import { glemBryllup } from './scene/bryllup';
 import { Oye } from './scene/frisikt';
@@ -199,6 +202,7 @@ import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
+import { Motvern } from './motvern';
 import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
@@ -299,6 +303,8 @@ export class Spill {
     /** Trollbrua: natta du passer den, og trollet ute. */
     readonly brutroll = new Brutroll(this);
     readonly brutrollet = new Brutrollet(this);
+    /** Oppdragene på Skogkanten. */
+    readonly skogen = new Skogen(this);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -332,6 +338,7 @@ export class Spill {
     private staldyr: Staldyr;
     /** Folk i byen som går i utstyret du kan lage. */
     readonly vakter: Vakter;
+    readonly grensevakt: Grensevakt;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
@@ -496,6 +503,9 @@ export class Spill {
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
         this.staldyr = new Staldyr(this, this.by.stallen);
         this.vakter = new Vakter(this.by.portene, bakke(0, 0));
+        this.grensevakt = new Grensevakt(this.ute);
+        this.hoyder.sett('grensevakt', { flater: [], vegger: this.grensevakt.vegger });
+        this.grensevakt.si = (t, f) => this.tall.vis(t, f.x, f.y + 2.35, f.z, 'tale', 1, 5);
         // Hvert lys koster på alt som tegnes, så svake maskiner får to, og lykta i hula er ett av dem.
         for (let i = 0; i < (hoy ? 5 : 1); i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
@@ -632,6 +642,7 @@ export class Spill {
         this.borghild.skyvUt(p, r);
         this.perpost.skyvUt(p, r);
         this.brutrollet.skyvUt(p, r, bunn);
+        this.skogen.skyvUt(p, r);
     };
     private kameraverden: Kameraverden = {
         hoyder: this.hoyder,
@@ -730,6 +741,7 @@ export class Spill {
     drepte(k: Kryp) {
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
+        this.skogen.drepte(k);
         // Storebukken faller lenge før han er regnet som slått. Se iElva i brutroll.ts.
         if (k.verv !== 'bruse') this.sisteSlag(k);
         this.andreDrepte(k);
@@ -1282,7 +1294,9 @@ export class Spill {
         else if (t === 'bruk') this.bruk?.gjor();
         else if (t === 'dyr') this.funn.dyr.ri.knapp();
         else if (t === 'spis') this.spis();
-        else if (t === 'vri') this.bygging.vri();
+        else if (t === 'vri' && this.bygging.valgt) this.bygging.vri();
+        // R er vern når du ikke bygger.
+        else if (t === 'vri' || t === 'vern') this.motvern.start();
         else if (t === 'hoyreklikk') {
             if (this.bruk) this.bruk.gjor();
             else if (this.harMaal()) this.sla();
@@ -1447,7 +1461,7 @@ export class Spill {
         if (this.kropp.modus === 'sveve' && kan(this.sp, 'stupslag') && this.kropp.over() > 1.2)
             return this.kropp.stup();
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
-        if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68)) return;
+        if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68) || this.motvern.oppe) return;
         // I berget er slagknappen også et dansetrinn.
         if (this.bryllup.slag()) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
@@ -1608,6 +1622,7 @@ export class Spill {
             // Rett etter en rull sitter slaget ekstra godt.
             ekstra = this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 2 : 1,
             hendt: Treff[] = [];
+        const motslag = this.motvern.verdt;
         if (rundt) this.effekter.slagbue(j.x, j.y + 0.9, j.z, j.r, 2.9, 4, this.sp.utstyr.vaapen);
         let n = 0,
             tyngst = 0;
@@ -1630,6 +1645,7 @@ export class Spill {
                     skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) *
                     (tung ? 1.7 : 1) *
                     ekstra *
+                    motslag *
                     this.bryllup.verdt(k) *
                     (0.88 + this.rgn() * 0.24) *
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
@@ -1643,8 +1659,8 @@ export class Spill {
                 k.x,
                 y + b,
                 k.z,
-                tung || vaaken ? 'stort' : 'skade',
-                tung ? 1.35 : 1
+                tung || vaaken || motslag > 1 ? 'stort' : 'skade',
+                tung || motslag > 1 ? 1.35 : 1
             );
             if (sov) {
                 gjor(this.sp, 'overrumplet');
@@ -1666,6 +1682,7 @@ export class Spill {
         // Det tredje slaget går i bakken, om det treffer noen eller ikke.
         if (tung) this.stov(j.x + vx * 1.3, j.y, j.z + vz * 1.3, n ? 14 : 8);
         if (n) {
+            this.motvern.brukt();
             // Jo tyngre den er, jo mer tar den imot.
             this.frys = (tung ? 0.09 : 0.04) + Math.min(1, tyngst) * (tung ? 0.03 : 0.015);
             this.kamera.stot(tung ? 0.14 : 0.04);
@@ -1704,6 +1721,7 @@ export class Spill {
         }
         return n;
     }
+    readonly motvern = new Motvern(this);
     private tingliv = new Map<string, number>();
     /** Bruk-knappen plukker opp det som ligger ved føttene dine. */
     plukk(t: Ting) {
@@ -2038,6 +2056,7 @@ export class Spill {
         if (kropp.modus !== 'gaa') return kropp.slippTaket();
         const l = Math.hypot(this.styring.gaa.x, this.styring.gaa.y);
         if (l > 0.1) j.r = j.vilR = this.retning().r;
+        this.motvern.senk();
         j.rull = 0.38;
         this.rulltid = this.naa + 0.38;
         gjor(this.sp, 'rullet');
@@ -2150,10 +2169,14 @@ export class Spill {
     }
     private malmtid = 0;
     private felletid = -9;
-    skadet(n: number, fx: number, fz: number, dytt: number, fraElev = false) {
+    skadet(n: number, fx: number, fz: number, dytt: number, fraElev = false, fra?: Kryp) {
         if (this.usaarbar > 0 || this.trygg > 0 || this.nede > 0) return;
         // De når deg ikke når du står høyt over dem.
         if (dytt && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
+        if (fra && this.motvern.tar(fra)) {
+            this.usaarbar = 0.35;
+            return;
+        }
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
             vern = vernAv(this.sp.utstyr, fraElev ? 1 : niva(this.sp, 'slaas')),
@@ -2351,7 +2374,7 @@ export class Spill {
             // Den som fortsatt er på øya, våkner ved bålet der.
             paaOya_ = !g.iland,
             hjem = paaOya_
-                ? { ...this.oya.vaaknested, r: Math.PI, y: undefined }
+                ? { ...this.oya.vaaknested, r: Math.PI, y: undefined, hvor: 'ved bålet på øya' }
                 : this.samfunn.vaknested(this.jeg.x, this.jeg.z);
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
@@ -2363,7 +2386,7 @@ export class Spill {
         this.usaarbar = 2;
         this.tavle.sett({ fall: null });
         this.tavle.si(
-            `Du våknet ${paaOya_ ? 'ved bålet på øya' : hjem ? 'hjemme' : 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
+            `Du våknet ${hjem?.hvor ?? 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
         );
     }
     retning() {
@@ -2518,10 +2541,10 @@ export class Spill {
         );
     }
     /* ---------- lage ting ---------- */
-    /** I byen henter de som jobber ved benkene, det du har liggende i banken. */
+    /** På alle basene henter de som jobber ved benkene, det du har liggende i banken. */
     get bankVed() {
         const { x, z } = this.jeg;
-        return !this.hule && (this.oya.egen || Math.hypot(x, z) < BYRADIUS)
+        return !this.hule && (this.oya.egen || baseVed(x, z) >= 0)
             ? this.sp.bank
             : // Hos brutrollet også, så en full sekk aldri stopper natta.
               this.brutroll.her
@@ -3002,11 +3025,13 @@ export class Spill {
             for (const b of this.beboere) this.styrBeboer(b, dt);
             this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.dagen.emblaUte);
             this.vakter.steg(dt, this.jeg, this.naa);
+            this.grensevakt.steg(dt, this.jeg, this.naa, niva(this.sp, 'slaas'));
         }
         this.tyven.steg(dt);
         this.borghild.steg(dt);
         this.perpost.steg(dt);
         this.brutrollet.steg(dt);
+        this.skogen.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
         // Sola venter på eleven som fortsatt velger klær.
@@ -3085,7 +3110,7 @@ export class Spill {
                 this.metthet -= n;
                 this.sp.liv += n;
             }
-            const trygt = !this.hule && Math.hypot(j.x, j.z) < BYRADIUS + 6,
+            const trygt = !this.hule && trygtHer(j.x, j.z),
                 baal =
                     this.hule &&
                     this.hule.h.pynt.some(
@@ -3362,6 +3387,7 @@ export class Spill {
                 this.borghild.bruk() ??
                 this.perpost.bruk() ??
                 this.brutrollet.bruk() ??
+                this.skogen.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??
@@ -3591,12 +3617,15 @@ export class Spill {
         }
         this.huleVed();
         let i = -1;
-        for (const s of STED) if (Math.hypot(s.x - j.x, s.z - j.z) < (s.i ? 55 : BYRADIUS)) i = s.i;
+        for (const s of STED)
+            if (Math.hypot(s.x - j.x, s.z - j.z) < (s.i ? BASERADIUS + 10 : BYRADIUS)) i = s.i;
         const her = landsdel(j.x, j.z),
             land = her === 'hav' ? null : her;
         if (i !== this.sted) {
             this.sted = i;
             if (i === 0) this.sp.gjort.varby = 1;
+            // Også steder du bare har hørt om, står i `steder`. Her har du vært selv.
+            if (i >= 0) this.sp.gjort[`her:${i}`] = 1;
             if (i >= 0) {
                 const s = STED[i],
                     nytt = !this.sp.steder.includes(i);
@@ -3720,6 +3749,7 @@ export class Spill {
         if (!this.hule) {
             this.byliv.tegn(this.folk, this.himmel.klokke);
             this.vakter.tegn(this.folk);
+            this.grensevakt.tegn(this.folk);
         }
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) {
@@ -3735,6 +3765,7 @@ export class Spill {
         this.tyven.tegn();
         this.borghild.tegn();
         this.perpost.tegn();
+        this.skogen.tegn();
         this.bryllup.tegn();
         this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
@@ -3841,6 +3872,7 @@ export class Spill {
         this.borghild.dispose();
         this.perpost.dispose();
         this.brutrollet.dispose();
+        this.skogen.dispose();
         this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();

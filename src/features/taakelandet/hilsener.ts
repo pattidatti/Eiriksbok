@@ -35,10 +35,10 @@ const HILSENER: Record<Rolle, string[]> = {
         'Gå dit ingen har gått før. Så kommer du hit og forteller.',
     ],
     kusk: [
-        'Hvor skal vi? Jeg kjører til landsbyer du har vært i.',
+        'Hvor skal vi? Jeg kjører til alle steder du har vært.',
         'Hopp opp! Har du full sekk, koster det litt mer.',
         'Hesten er klar. Den får en gulrot når vi er framme.',
-        'Er veien stengt, må noen rydde den først.',
+        'Ligger det en monsterleir ved veien, koster det dobbelt.',
     ],
     smed: [
         'Her blir metall til verktøy og våpen.',

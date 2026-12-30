@@ -62,7 +62,6 @@ import type { Syn } from './scene/monstre';
 import { Ryggscene } from './scene/rygg';
 import type { Bruk, Spill } from './spill';
 import { Utsyn } from './utsyn';
-import { villyd } from './villyd';
 
 const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     STOV = ['#d8c8a8', '#b8a68a', '#efe6d4'],
@@ -167,7 +166,6 @@ export class Haugen {
             stor,
             1.4 + tekst.length * 0.06
         );
-        villyd(s, 'mumling', p.x, p.z, 1, 60);
     }
     /** Ungen sier noe. Ropet kommer fra munnen, langt der framme. */
     private ungen(tekst: string, stor = 1.5) {
@@ -669,7 +667,6 @@ export class Haugen {
         if (!v.utfor) {
             v.utfor = 1;
             s.tall.vis(ROPER.fall[k.id % 3], k.x, v.y + 2, k.z, 'tale rop', 1.2, 2);
-            villyd(s, 'mumling', k.x, k.z, 1, 60);
             s.tall.vis('UTFOR!', k.x, v.y + 3.2, k.z, 'ord', 1.8, 1.2);
             lyd('fro', 0.5);
         }

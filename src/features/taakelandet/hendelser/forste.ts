@@ -60,6 +60,13 @@ export const engtyvene: Scene = {
     },
 };
 
+/** Edderkoppene som spant inn Vetle. Det som henger i treet, hører til hver elev og står i skogen.ts. */
+export const vevvakta: Scene = {
+    plass: 4,
+    langt: [0, 0],
+    lag: (r) => ({ steg: () => r.tomt || !!r.m.over }),
+};
+
 /** Står noen mellom kameraet og deg, går hen et par steg til siden. */
 const vikUnna = (r: Rom, f: Figur, dt: number) => {
     const { s } = r,

@@ -2,6 +2,7 @@
 // og flate bilder av de samme trærne i det fjerne. Hver rute regnes ut én gang.
 
 import * as T from 'three';
+import { BASERADIUS, tilBasen } from '../regler/baser';
 import { BYRADIUS, UTKIKKEN, bakke, elvVed, hoyde, veiVed, markI } from '../regler/kart';
 import {
     BREDDE,
@@ -349,6 +350,8 @@ const BLADET: Smaa[] = [
     'ranke',
     'busk',
 ];
+/** Det som er stort nok til å stå i veien på en base. */
+const RYDDES = new Set<Smaa>(['stokk', 'busk', 'storbregne', 'taakebregne', 'siv']);
 const SMAAMAKS: Partial<Record<Smaa, number>> = {
     stokk: 60,
     storbregne: 620,
@@ -1617,6 +1620,8 @@ export class Natur {
             Z0 = j * GRUTE,
             lite = (k: Smaa, x: number, y: number, z: number, s: number, a: number, lut = 0) => {
                 if (k === 'busk' && this.utenBusk?.(x, z)) return;
+                // Inne i en base er det ryddet.
+                if (RYDDES.has(k) && tilBasen(x, z) < BASERADIUS + 2) return;
                 Q.setFromAxisAngle(OPP, a);
                 if (lut) Q.multiply(Q2.setFromAxisAngle(HOYRE, lut));
                 M.compose(P.set(x, y, z), Q, S.setScalar(s));
