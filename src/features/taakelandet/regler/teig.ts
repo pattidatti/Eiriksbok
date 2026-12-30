@@ -176,9 +176,11 @@ const overlapper = (p: Boks, q: Boks) => {
     }
     return true;
 };
+/** Så langt fra midten av tomta noe kan stå, i meter. */
+export const innenfor = (t: Bygd['t']) => TEIGSIDE / 2 - Math.min(BYGG[t].l, BYGG[t].b) / 2;
 export const hvorforIkkeBygge = (t: Teig, ny: Bygd) => {
     const v = BYGG[ny.t],
-        h = TEIGSIDE / 2 - Math.min(v.l, v.b) / 2;
+        h = innenfor(ny.t);
     if (Math.abs(ny.x - t.x) > h || Math.abs(ny.z - t.z) > h) return 'Det er utenfor tomta di.';
     if (
         t.bygg.some(

@@ -12,13 +12,17 @@ import {
     EVENTYRET,
     MESTER,
     VINGEN,
+    KAMPMAAL,
     folger,
     forTidlig,
     kanLeveres,
     klart,
+    mangler,
     mine,
     moett,
+    kampensTur,
     nyMester,
+    vilMoete,
     proven,
     rekka,
     type Mester,
@@ -181,7 +185,7 @@ const gjelderHula = (s: Spill, sted?: Provested) =>
 const maaletNaa = (s: Spill): Maal | null => {
     // Mens gården reiser seg eller lysene tennes, er det bare det du skal se på.
     if (s.gardene.feirer || s.lysene.viser) return null;
-    const m = naaMaal(s.sp);
+    const m = naaMaal(s.sp, !!s.hule);
     if (m?.id === 'sov' && s.dagen.storre) return { ...m, id: 'stille', tekst: 'Sitt helt stille' };
     // Hvor langt ned du er, står øverst på skjermen. To tall om det samme er ett for mye.
     if (m?.id === 'rom') return { ...m, n: ['rom', 1] };
@@ -252,7 +256,8 @@ const somProve = (s: Spill, p: Prove): Naa => {
         id: `prove:${p.id}`,
         tekst: p.tekst,
         om: q.tekst,
-        ikon: p.ikon,
+        // Skal du lage flere ting, er det den du mangler som vises.
+        ikon: (p.krav.length > 1 && mangler(s.sp, p)?.ikon) || p.ikon,
         sted: q.sted,
         har: q.har,
         av: q.av,
@@ -395,7 +400,11 @@ const andreMaal = (s: Spill): Naa[] => {
             .sort((a, b) => +(b === valgt) - +(a === valgt))
             .slice(0, 3)
             .map((p) => somProve(s, p)),
-        ny = prover.length ? null : nyMester(sp),
+        // Kjenner du noen fra før, møter du en ny mester når det er arbeid som står for tur.
+        ny =
+            !prover.length || (valgt && !sp.gjort.folger && !kanLeveres(sp, valgt) && vilMoete(sp))
+                ? nyMester(sp)
+                : null,
         // Er vingen alt som er igjen av historien, står den bare én gang.
         hist =
             m &&
@@ -404,7 +413,16 @@ const andreMaal = (s: Spill): Naa[] => {
                 ? [eventyret(s, m)]
                 : [],
         falk = vingen(s);
-    if (ny) prover.push(hilsPaa(ny));
+    if (ny) prover.unshift(hilsPaa(ny));
+    // Kampene i historien bytter med prøvene, med mindre du har valgt selv eller har noe å levere.
+    if (
+        !sp.gjort.folger &&
+        hist.length &&
+        KAMPMAAL.includes(m!.id) &&
+        kampensTur(sp) &&
+        !(valgt && kanLeveres(sp, valgt))
+    )
+        return [...hist, ...prover, ...falk];
     if (sp.gjort.folger === VINGEN && falk.length) return [...falk, ...prover, ...hist];
     return sp.gjort.folger === EVENTYRET
         ? [...hist, ...prover, ...falk]

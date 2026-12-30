@@ -25,6 +25,8 @@ describe('eventyret i den første timen', () => {
     it('begynner på stranda uten noe, og leder deg via øya og byen til den første natta', () => {
         const s = spiller();
         fornyMaal(s);
+        // Sterk nok til alt i historien, så ingen mål blir hoppet over.
+        s.xp.slaas = 1e9;
         expect(s.utstyr).toEqual(TOMT);
         expect(s.penger).toBe(0);
         expect(paaOya(s)).toBe(true);
@@ -68,6 +70,16 @@ describe('eventyret i den første timen', () => {
             ['skogkanten', 'lysene'],
         ])
             expect(nr(a), `${a} før ${b}`).toBeLessThan(nr(b));
+    });
+    it('hopper over det du er for svak til, og tar det igjen når du er klar', () => {
+        const s = spiller();
+        for (const m of MAAL) if (m.id !== 'kjempe') s.gjort[m.n[0].replace('*', 'x')] = m.n[1];
+        delete s.gjort['her:3'];
+        delete s.gjort.ri;
+        expect(naaMaal(s)?.id).toBe('ridedyr');
+        expect(naaMaal(s, true)?.id).toBe('kjempe');
+        s.xp.slaas = 1e9;
+        expect(naaMaal(s)?.id).toBe('kjempe');
     });
     it('lar ingen gammel lagring stå fast eller miste noe', () => {
         for (const n of [12, 15, 18]) {
