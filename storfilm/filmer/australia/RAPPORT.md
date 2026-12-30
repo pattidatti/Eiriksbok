@@ -63,3 +63,47 @@ Nyskrevet, 72 slag i minuttet. En åpen melodi på fele hører til landet, og ko
 
 Talegjenkjenning på miksen, én replikk om gangen, fant 482 av 497 ord.
 
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 497 ord, 249 sekunder, 81 % tale, 6 pauser på minst tre sekunder, 0 harde klipp, bevegelse 2,9 mens stemmen snakker (minst 1,5), noe tydelig skjer i 78 % av replikkene, ingen svarte eller hvite bilder, og 0,7 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 124 bilder ga største avvik 6,4 (grensen er 18).
+
+Jeg har sett den første ferdige videoen med ett bilde hvert halvannet sekund, og de fleste kameraturene i prøvefilmen med tre bilder i sekundet. Da kjørte bilen bak den andre familien, selv om den skal være foran. Portene så det ikke. Det er rettet, og de to bitene det gjaldt, er rendret og sett på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 12.31 til 12.56 UTC |
+| Første kjøring hos GitHub | 76 minutter, medregnet ventetid i kø |
+| Andre kjøring (to biter) | 8 minutter |
+| Et bilde i 1080p i skyøkta | 0,9 til 1,05 sekunder |
+| Et bilde i 1080p hos GitHub | 1,2 til 2,1 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+Et ansikt som er malt på den ene siden og blekt på den andre, med ordene «TOMT» LAND. Det andre forslaget var offiseren foran fire aboriginere, med «Ser ingen». Ansiktet er lettere å se i liten størrelse.
+
+## Fornøyd med
+
+- At landet blekner når noen kaller det tomt, og at hvite omriss betyr det samme resten av filmen.
+- Bålene som slukner, og som tennes igjen etter dommen.
+- Hatten til Mabo, som blir liggende på bordet.
+
+## Ikke bra nok
+
+- De elleve første sekundene står rundt bordet uten at mer enn hender og hoder rører seg.
+- Folk står ofte på rad med armene ned, særlig i skogkanten (0:55 til 1:06) og i retten.
+- «Avtale» forsvinner før eleven rekker å se begge underskriftene lenge.
+- Rettssalen er med to ganger og er det minst spennende stedet.
+- Porten fant seks replikker med lite bevegelse: 0:27, 0:57, 1:16, 1:58, 2:25 og 2:59.
+- Hånda til kvinnen i sluttbildet ligger nesten oppå notatboka til dommeren.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Mabo» og «terra nullius».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om Delfter fliser i `stiler/STILER.md`.
