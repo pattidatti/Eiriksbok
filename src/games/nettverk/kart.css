@@ -1,4 +1,4 @@
-/* Pergament og messing til knapper og kort i Hansaen. Klassene legges oppå det vanlige oppsettet. */
+/* Pergament og messing til knapper og kort i Kjøpmannen. Klassene legges oppå det vanlige oppsettet. */
 .nv-hansa {
     --nv-blekk: #38220f;
     color: var(--nv-blekk);
@@ -51,9 +51,9 @@
 .nv-hansa .nv-kort {
     animation: nv-ned 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
-/* Kapittelnavnet kommer fram og blir borte igjen av seg selv. */
-.nv-hansa .nv-kapittel {
-    animation: nv-kapittel 5s ease-in-out both;
+/* Navnet på familien kommer fram og blir borte igjen av seg selv. */
+.nv-hansa .nv-aapning {
+    animation: nv-aapning 5s ease-in-out both;
 }
 .nv-hansa .nv-brev {
     animation: nv-brev 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -61,10 +61,7 @@
 .nv-hansa .nv-puls {
     animation: nv-puls 1.3s ease-in-out infinite;
 }
-.nv-hansa .nv-stjerner {
-    animation: nv-stjerner 0.7s cubic-bezier(0.3, 1.7, 0.5, 1) both;
-}
-@keyframes nv-kapittel {
+@keyframes nv-aapning {
     0% {
         opacity: 0;
         transform: translateY(18px) scale(0.92);
@@ -90,12 +87,6 @@
         box-shadow: 0 0 0 6px rgb(29 122 69 / 0.22);
     }
 }
-@keyframes nv-stjerner {
-    0% {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-}
 @keyframes nv-penger {
     40% {
         transform: scale(1.35) rotate(-10deg);
@@ -115,10 +106,9 @@
     .nv-hansa .nv-penger,
     .nv-hansa .nv-aar,
     .nv-hansa .nv-kort,
-    .nv-hansa .nv-kapittel,
+    .nv-hansa .nv-aapning,
     .nv-hansa .nv-brev,
-    .nv-hansa .nv-puls,
-    .nv-hansa .nv-stjerner {
+    .nv-hansa .nv-puls {
         animation: none;
     }
 }

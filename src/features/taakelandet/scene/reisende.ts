@@ -1,12 +1,14 @@
 // Folk som går langs veiene. Jo flere som bruker en vei, desto flere møter du der.
 
 import * as T from 'three';
+import { enSom } from '../regler/byfolk';
 import { VEI, gulv, linjene } from '../regler/kart';
 import { klem, lagTilfeldig } from '../regler/tall';
 import type { Verden } from '../regler/verden';
 import { Mange, stoff } from './bygg';
 import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import { vogn } from './bydeler';
+import { navngi } from './navnelapper';
 
 type Gaaende = { f: Figur; vei: number; t: number; ret: 1 | -1; vogn: boolean; fart: number };
 export class Reisende {
@@ -54,6 +56,9 @@ export class Reisende {
             f.z += (p.z + sz + az * k - f.z) * Math.min(1, dt * 4);
             f.y = gulv(f.x, f.z);
             f.vilR = Math.atan2(p.dx * g.ret, p.dz * g.ret);
+            // De hilser når dere møtes.
+            if (!g.vogn && f.gjor !== 'baere')
+                f.gjor = d < 7 && d > 2 && (ax * p.dx + az * p.dz) * g.ret < 0 ? 'vinke' : null;
             f.fart = g.fart / 5;
             f.fase += dt * (5 + g.fart * 1.4);
             drei(f, dt, 6);
@@ -75,7 +80,8 @@ export class Reisende {
             }
             if (best > 90) return;
             const flyt = a ? Math.min(w.flyt[a], w.flyt[b]) : w.flyt[b],
-                vil = Math.min(5, Math.round(flyt / 2.2)) * (natt ? 0.4 : 1),
+                // Noen er alltid på vei et sted, også på en vei få bruker.
+                vil = Math.max(1, Math.min(5, Math.round(flyt / 2.2)) * (natt ? 0.4 : 1)),
                 har = this.liste.filter((g) => g.vei === k).length;
             if (har >= vil || this.liste.length > 10) return;
             const ret = this.r() < 0.5 ? 1 : -1,
@@ -87,10 +93,12 @@ export class Reisende {
                     sekk: this.r() < 0.6 ? '#b58652' : undefined,
                 }),
                 p = this.punkt(k, t);
+            navngi(f, enSom(f.hode, this.r() * 1e3, kjorer ? 'Kjører varer' : 'På reise', 9));
             f.x = p.x;
             f.z = p.z;
             f.r = f.vilR = Math.atan2(p.dx * ret, p.dz * ret);
             f.bunt = this.r();
+            if (!kjorer && this.r() < 0.35) f.gjor = 'baere';
             this.liste.push({
                 f,
                 vei: k,

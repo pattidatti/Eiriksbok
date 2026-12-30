@@ -67,14 +67,14 @@ describe('lydfilene i Tåkelandet', () => {
                 filer.filter(
                     (f) =>
                         /^musikk\/sveve-(bygg|topp|stille)/.test(f) ||
-                        ['naer.mp3', 'miljo-vind.mp3', 'miljo-fart.mp3'].includes(f)
+                        ['naer.mp3', 'steg.mp3', 'miljo-vind.mp3', 'miljo-fart.mp3'].includes(f)
                 )
             )
         ).toBeLessThan(1.5);
     });
     it('har minst tre utgaver av det som høres hele tida', () => {
         const navn = Object.values(LYDER).flatMap((f) => Object.keys(f));
-        for (const n of 'hugg tre stein steg_gress steg_stein steg_tre bygg treff hopp lande vinge skvulp plukk sving'.split(
+        for (const n of 'hugg tre stein steg_gress steg_jord steg_stein steg_tre bygg treff hopp lande vinge skvulp plukk sving'.split(
             ' '
         ))
             expect(navn.filter((q) => q.replace(/\d+$/, '') === n).length, n).toBeGreaterThan(2);
@@ -82,6 +82,16 @@ describe('lydfilene i Tåkelandet', () => {
 });
 
 describe('musikken i Tåkelandet', () => {
+    it('følger de store øyeblikkene, og går tilbake til det vanlige etterpå', () => {
+        const gaa = robot();
+        expect(gaa(20).stykke).toBe('dag');
+        // Rett etter en kamp reiser gården seg. Da er det fest med en gang, ikke kamp i seks sekunder til.
+        expect(gaa(3, { fare: 1 }).stykke).toBe('fare');
+        expect(gaa(0.2, { oyeblikk: 'fest' }).stykke).toBe('by');
+        expect(gaa(0.2, { oyeblikk: 'stille', klokke: 21 }).stykke).toBeNull();
+        expect(gaa(0.2, { oyeblikk: 'stort', klokke: 5.4 }).foran).toBe(true);
+        expect(gaa(20).stykke).toBe('dag');
+    });
     it('er stille på stupet, løfter seg i det første hoppet, og lar enga puste etterpå', () => {
         const gaa = robot();
         const ny = { svevd: false, stupet: true };

@@ -1,12 +1,14 @@
 // De andre elevene: figurene deres, navnet over hodet, og det de roper.
 
-import * as T from 'three';
 import { lyd } from '../lyd';
-import { klem, lagTilfeldig } from '../regler/tall';
-import { KRUKKER, VAAPEN, type Krukke, type Utstyr } from '../regler/ting';
-import { drei, nyFigur, tilfeldigUtseende, type Figur, type Folk } from '../scene/figur';
+import { RANGER } from '../regler/rang';
+import { klem, vinkel } from '../regler/tall';
+import { KRUKKER, type Krukke, type Utstyr } from '../regler/ting';
+import { drei, elevUtseende, kle, nyFigur, pynt, type Figur, type Folk } from '../scene/figur';
+import { gangtakt } from '../scene/gang';
+import type { Lapp } from '../scene/navnelapper';
 import type { Spill } from '../spill';
-import { FLAGG, type Folkdata } from './pakker';
+import { FLAGG, lesVend, type Folkdata } from './pakker';
 
 export type Annen = {
     id: number;
@@ -19,43 +21,48 @@ export type Annen = {
     flagg: number;
     /** Høyden, når eleven ikke står på bakken. */
     y?: number;
+    utseende: number;
     utstyr: Utstyr;
-    lapp: HTMLDivElement;
+    /** Det eleven har på seg fra samlingen, pakket. */
+    paa: number;
+    /** Navnet på dyret eleven rir på, så vinduet «se på en annen» kan si det. */
+    dyr?: string;
+    /** Navnet over hodet, og det eleven roper. Tegnes av scene/navnelapper.ts. */
+    lapp: Lapp;
     boble: number;
+    /** Så lenge eleven har stått stille. */
+    stille: number;
 };
-const P = new T.Vector3();
+/** Bobla står i 4,5 sekunder. Når det er så mye igjen, er figuren ferdig med å vinke. */
+const VINKET = 2.6;
+const nyLapp = (id: string, navn: string): Lapp => ({ id, navn, x: 0, y: 0, z: 0, slag: 'elev' });
 export class Andre {
     readonly liste = new Map<number, Annen>();
     private s: Spill;
-    private el: HTMLElement;
-    private min: HTMLDivElement;
+    /** Det du roper selv. Navnet ditt vet du fra før. */
+    private min = nyLapp('meg', '');
     private minTid = 0;
-    constructor(s: Spill, el: HTMLElement) {
+    constructor(s: Spill) {
         this.s = s;
-        this.el = el;
-        this.min = this.nyLapp('');
     }
-    private nyLapp(navn: string) {
-        const d = document.createElement('div');
-        d.className = 'taake-lapp';
-        d.append(document.createElement('q'), document.createElement('b'));
-        d.lastElementChild!.textContent = navn;
-        this.el.append(d);
-        return d;
-    }
-    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr) {
+    hvem(id: number, navn: string, utseende: number, utstyr: Utstyr, paa = 0, rang = 0) {
+        // En ny i byen har ingen rang å vise fram.
+        const tittel = (rang && RANGER[rang]?.navn) || undefined;
         const g = this.liste.get(id);
         if (g) {
             // Samme elev, men med nytt utstyr, eller med masken av eller på.
-            Object.assign(g, { navn, utstyr });
+            Object.assign(g, { navn, utseende, utstyr, paa });
+            g.lapp.rolle = tittel;
+            kle(g.f, elevUtseende(utseende));
             g.f.maske = !navn;
             g.f.utstyr = utstyr;
-            g.lapp.lastElementChild!.textContent = navn || 'Ukjent';
+            pynt(g.f, paa);
             return;
         }
-        const f = nyFigur({ ...tilfeldigUtseende(lagTilfeldig(utseende)), sekk: '#c79a63' });
+        const f = nyFigur(elevUtseende(utseende));
         f.maske = !navn;
         f.utstyr = utstyr;
+        pynt(f, paa);
         f.x = 1e6;
         this.liste.set(id, {
             id,
@@ -66,9 +73,12 @@ export class Andre {
             r: 0,
             fart: 0,
             flagg: 0,
+            utseende,
             utstyr,
-            lapp: this.nyLapp(navn || 'Ukjent'),
+            paa,
+            lapp: { ...nyLapp(`e${id}`, navn), rolle: tittel },
             boble: 0,
+            stille: 0,
         });
     }
     folk(l: Folkdata[]) {
@@ -85,13 +95,12 @@ export class Andre {
             if (Math.hypot(a.f.x - a.x, a.f.z - a.z) > 12) {
                 a.f.x = a.x;
                 a.f.z = a.z;
-                a.f.r = a.f.vilR = a.r;
+                a.f.r = a.f.vilR = a.r + lesVend(flagg);
                 a.f.y = a.y ?? this.s.gulv(a.x, a.z);
             }
         }
     }
     borte(id: number) {
-        this.liste.get(id)?.lapp.remove();
         this.liste.delete(id);
     }
     tom() {
@@ -103,9 +112,20 @@ export class Andre {
         a.f.slag = 0;
         a.f.kombo = kombo;
         a.f.holder =
-            holder === 1 ? 'oks' : holder === 2 ? 'hakke' : a.utstyr.vaapen ? 'sverd' : 'klubbe';
-        a.f.metall.set(VAAPEN[a.utstyr.vaapen].metall);
-        if (!holder) this.s.effekter.slagbue(a.f.x, a.f.y + 0.95, a.f.z, a.f.r, 2.1, kombo);
+            holder === 1
+                ? 'oks'
+                : holder === 2
+                  ? 'hakke'
+                  : a.utstyr.vaapen > 1
+                    ? 'sverd'
+                    : a.utstyr.vaapen
+                      ? 'klubbe'
+                      : null;
+        if (!holder) {
+            const { x, y, z, r } = a.f;
+            this.s.effekter.slagbue(x, y + 0.95, z, r, 2.1, kombo, a.utstyr.vaapen);
+        }
+        if (holder === 1) this.s.samspill.andreHugg(a);
         lyd('sving', 0.4 * this.naerhet(a));
     }
     private naerhet(a: Annen) {
@@ -123,22 +143,27 @@ export class Andre {
     ropte(id: number, t: string) {
         const a = this.liste.get(id);
         if (!a || !t) return;
-        a.lapp.firstElementChild!.textContent = t;
+        a.lapp.sier = t;
         a.boble = 4.5;
+        a.f.gjor ??= 'vinke';
         lyd('klikk', this.naerhet(a));
     }
     minBoble(t: string) {
-        this.min.firstElementChild!.textContent = t;
-        this.minTid = 4;
+        this.min.sier = t;
+        this.minTid = 4.5;
+        this.s.jeg.gjor ??= 'vinke';
     }
     steg(dt: number) {
         this.minTid -= dt;
+        if (this.minTid < VINKET && this.s.jeg.gjor === 'vinke') this.s.jeg.gjor = null;
         for (const a of this.liste.values()) {
             const { f } = a;
             // Gjett litt fram mellom pakkene, og jevn ut forskjellen.
             a.x += Math.sin(a.r) * a.fart * dt;
             a.z += Math.cos(a.r) * a.fart * dt;
-            const k = Math.min(1, dt * 9);
+            // Snur noen brått, er gjettingen et par meter feil. Da løper figuren dit, den hopper ikke.
+            const feil = Math.hypot(a.x - f.x, a.z - f.z),
+                k = Math.min(1, dt * 9, feil > 0.01 ? ((a.fart + 8) * dt) / feil : 1);
             f.x += (a.x - f.x) * k;
             f.z += (a.z - f.z) * k;
             const paa = (n: number) => (a.flagg & n ? 1 : 0),
@@ -150,67 +175,67 @@ export class Andre {
             f.svever += (sveve - f.svever) * Math.min(1, dt * 9);
             f.klatrer += (paa(FLAGG.klatre) - f.klatrer) * Math.min(1, dt * 12);
             f.svommer += (paa(FLAGG.svom) - f.svommer) * Math.min(1, dt * 9);
-            if (a.fart > 0.3 || f.slag >= 0) f.vilR = a.r;
+            // Går du sidelengs eller rygger, er kroppen vendt en annen vei enn den går. Står du stille, snur
+            // den seg bare når det er noe å snu seg etter.
+            const vend = lesVend(a.flagg),
+                bak = Math.abs(vend) > 1.7;
+            if (a.fart > 0.3 || f.slag >= 0 || Math.abs(vinkel(f.vilR, a.r)) > 0.3)
+                f.vilR = a.r + vend;
             f.fart +=
                 (klem(sveve || f.klatrer > 0.5 ? 0 : a.fart / 6, 0, 1.3) - f.fart) *
                 Math.min(1, dt * 10);
             if (f.klatrer > 0.5) f.fase += dt * 5;
-            f.fase += dt * (6 + 8.2 * f.fart) * (f.fart > 0.05 ? 1 : 0);
+            const takt = f.svommer > 0.5 ? 6 + 8.2 * f.fart : gangtakt(f.fart);
+            f.fase += dt * takt * (f.fart > 0.05 ? (bak ? -1 : 1) : 0);
             f.rull = Math.max(0, f.rull - dt);
             f.kast = Math.max(0, f.kast - dt);
             f.ned += ((a.flagg & FLAGG.nede ? 1 : 0) - f.ned) * Math.min(1, dt * 6);
             if (f.slag >= 0 && (f.slag += dt / 0.42) >= 1) f.slag = -1;
             a.boble -= dt;
+            if (a.boble < VINKET && f.gjor === 'vinke') f.gjor = null;
+            this.sitter(a, dt);
             drei(f, dt, 12);
         }
     }
-    tegn(folk: Folk, kamera: T.PerspectiveCamera, b: number, h: number) {
-        for (const a of this.liste.values()) {
-            const d = Math.hypot(a.f.x - this.s.jeg.x, a.f.z - this.s.jeg.z);
-            if (d < 170) folk.tegn(a.f);
-            this.plasser(
-                a.lapp,
-                a.f.x,
-                a.f.y + a.f.hopp + 2.25,
-                a.f.z,
-                d < 42,
-                a.boble > 0,
-                kamera,
-                b,
-                h
-            );
-            a.lapp.classList.toggle('venn', !!this.s.nett?.iFolge(a.id));
-        }
-        const j = this.s.jeg;
-        this.plasser(
-            this.min,
-            j.x,
-            j.y + 2.25,
-            j.z,
-            this.minTid > 0,
-            this.minTid > 0,
-            kamera,
-            b,
-            h
-        );
+    /** Den som er i ro ved et bål, setter seg, akkurat som du gjør selv. */
+    private sitter(a: Annen, dt: number) {
+        const { f } = a;
+        a.stille = a.fart < 0.2 && f.slag < 0 && !(a.flagg & FLAGG.nede) ? a.stille + dt : 0;
+        const vil =
+            (a.stille > 1.6 &&
+                !!(a.flagg & FLAGG.lys) &&
+                this.s.fiender.lys.some((b) => Math.hypot(b.x - f.x, b.z - f.z) < 5.4)) ||
+            this.s.kongesal.iSetet(f);
+        if (vil) f.gjor ??= 'sitte';
+        else if (f.gjor === 'sitte') f.gjor = null;
     }
-    private plasser(
-        el: HTMLDivElement,
-        x: number,
-        y: number,
-        z: number,
-        vis: boolean,
-        boble: boolean,
-        c: T.PerspectiveCamera,
-        b: number,
-        h: number
-    ) {
-        const p = P.set(x, y, z).project(c),
-            ok = vis && p.z < 1 && Math.abs(p.x) < 1.1;
-        el.style.display = ok ? '' : 'none';
-        if (!ok) return;
-        el.classList.toggle('boble', boble);
-        el.style.transform = `translate(${((p.x + 1) / 2) * b}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -100%)`;
+    tegn(folk: Folk) {
+        const { nett, jeg: j } = this.s,
+            alle = [...this.liste.values()].map((a) => ({
+                a,
+                d: Math.hypot(a.f.x - j.x, a.f.z - j.z),
+            })),
+            // Er det mange rundt deg, er det navnene på de nærmeste du trenger.
+            rekke = alle.filter((q) => q.d < 42).length > 9 ? 22 : 42;
+        for (const { a, d } of alle) {
+            if (d < 170) folk.tegn(a.f);
+            const { lapp: l } = a,
+                venn = !!nett?.iFolge(a.id),
+                navn = a.navn || 'Ukjent';
+            // De du går sammen med, ser du navnet på uansett hvor langt unna de er.
+            l.navn = venn && d > 42 ? `${navn} · ${Math.round(d / 5) * 5} m` : navn;
+            l.slag = venn ? 'venn' : 'elev';
+            l.langt = venn ? 1e6 : rekke;
+            if (a.boble <= 0) l.sier = undefined;
+            this.sett(l, a.f);
+        }
+        if (this.minTid > 0) this.sett(this.min, j);
+    }
+    private sett(l: Lapp, f: Figur) {
+        l.x = f.x;
+        l.y = f.y + (f === this.s.jeg ? 0 : f.hopp) + 2.25;
+        l.z = f.z;
+        this.s.lapper.vis(l);
     }
     /** Den nærmeste du kan hilse på. */
     naermest(d: number) {
@@ -226,6 +251,5 @@ export class Andre {
     }
     dispose() {
         this.tom();
-        this.min.remove();
     }
 }

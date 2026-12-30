@@ -13,6 +13,7 @@ import {
     merkGjort,
 } from './funn';
 import { BYRADIUS, UTKIKKEN, elvVed, veiVed } from './kart';
+import { vedOya } from './oya';
 import { TING } from './ting';
 
 describe('severdighetene', () => {
@@ -55,12 +56,18 @@ describe('severdighetene', () => {
     it('har kister med noe i', () => {
         for (const f of alle) {
             const q = innhold(f);
-            expect(q.kobber).toBeGreaterThan(5);
+            expect(q.kobber).toBeGreaterThan(24);
             expect(q.kobber).toBeLessThan(120);
             for (const [t, n] of q.ting) {
                 expect(TING[t]).toBeDefined();
                 expect(n).toBeGreaterThan(0);
             }
+            // På øya har du ennå ikke lært om krukker. Der ligger det noe å lage av.
+            if (vedOya(f.x, f.z)) continue;
+            // Alltid minst to ulike ting du kan bruke nå, og aldri noe skrap.
+            const nyttig = q.ting.filter(([t]) => ['krukke', 'mat'].includes(TING[t].slag));
+            expect(new Set(nyttig.map(([t]) => t)).size).toBeGreaterThan(1);
+            expect(q.ting.some(([t]) => ['krukke', 'fett', 'stek'].includes(t))).toBe(false);
         }
     });
     it('husker hva eleven har gjort', () => {

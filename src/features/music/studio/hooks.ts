@@ -1,4 +1,11 @@
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type PointerEvent as ReactPointerEvent,
+    type RefObject,
+} from 'react';
 import { heardBeat, liveTracks } from './engine';
 import type { Clip } from './model';
 import { useStudio } from './store';
@@ -72,4 +79,19 @@ export function placeIn(trackId: string, clip: Clip, beat: number): number | nul
     return placed && beat >= clip.at && beat < clip.at + clip.len
         ? (beat - clip.at) % clip.src
         : null;
+}
+
+/** Bredden på innsiden av et felt, uten rullefelt. 0 til det er målt. */
+export function useRoom(box: RefObject<HTMLElement | null>): number {
+    const [room, setRoom] = useState(0);
+    useLayoutEffect(() => {
+        const el = box.current;
+        if (!el) return;
+        const look = () => setRoom(el.clientWidth);
+        look();
+        const watch = new ResizeObserver(look);
+        watch.observe(el);
+        return () => watch.disconnect();
+    }, [box]);
+    return room;
 }

@@ -5,6 +5,7 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import { opptatt } from '../regler/funn';
 import { BYRADIUS, bakke, hoyde, vannflate } from '../regler/kart';
+import { nykommer } from '../regler/rolig';
 import { gjor, teller } from '../regler/spiller';
 import { bland, jevn, klem } from '../regler/tall';
 import type { Spill } from '../spill';
@@ -132,9 +133,8 @@ export class Stunder {
             glo: true,
         });
         if (n < MED_FRO) s.faLysfro(q.x, q.y + 0.8, q.z);
-        else s.faPenger(14, q.x, q.y + 0.8, q.z);
+        else s.faPenger(20, q.x, q.y + 0.8, q.z);
         if (q.hva === 'stjerne') s.slippTing('stjernemalm', 2, q.x, q.y + 0.5, q.z);
-        s.gaXp('klatre', 25);
         s.tavle.endret();
     }
 
@@ -143,6 +143,11 @@ export class Stunder {
         const f = this.fugl,
             { x, y, z } = this.s.jeg;
         if (f.t < 0) {
+            // På øya og den første dagen er det nok nytt fra før.
+            if (nykommer(this.s.sp)) return;
+            const g = this.s.sp.gjort;
+            // Den første fjæra faller ikke lenge etter den første natta.
+            if (!g.fjaer && g.sovet && !g.fjaerfall) f.om = Math.min(f.om, 40);
             if ((f.om -= dt) > 0 || felles.natt.value > 0.7 || this.ri.til !== 'borte') return;
             f.v = this.rnd() * 6.283;
             const side = (this.rnd() < 0.5 ? -1 : 1) * (9 + this.rnd() * 9);
@@ -164,10 +169,14 @@ export class Stunder {
             lyd('puff', 1);
             lyd('lur', 0.6);
             this.s.kamera.stot(0.05);
+            // Den første faller rett foran deg, så du ikke går glipp av den.
+            const forst = !teller(this.s.sp, 'fjaerfall') && !teller(this.s.sp, 'fjaer'),
+                mot = this.s.kamera.vend;
+            gjor(this.s.sp, 'fjaerfall');
             this.skatter.push({
-                x: f.x + Math.sin(f.v) * 10,
-                y: f.y - 3,
-                z: f.z + Math.cos(f.v) * 10,
+                x: forst ? x + Math.sin(mot) * 11 : f.x + Math.sin(f.v) * 10,
+                y: forst ? y + 13 : f.y - 3,
+                z: forst ? z + Math.cos(mot) * 11 : f.z + Math.cos(f.v) * 10,
                 t: 0,
                 hva: 'fjaer',
             });

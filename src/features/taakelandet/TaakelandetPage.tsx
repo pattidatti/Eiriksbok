@@ -12,29 +12,42 @@ import {
     lagreSpiller,
     lagreVerden,
     minNokkel,
+    erFlyttet,
     nyeste,
 } from './lagring';
 import { Nett, kobleTil, type Kontakt } from './nett/nett';
 import { stoppLyd } from './lyd';
+import { fyllVedForsteTrykk, holdVaaken, morkRamme } from './telefon';
+import { ANTALL_NAVN, folkenavn } from './regler/navn';
 import { nySpiller } from './regler/spiller';
 import { egenVerden } from './samfunn';
+import { gjettBilde, nivaAv, taalerRikt, type Bildevalg } from './scene/grafikk';
+import { pust } from './scene/forhaand';
 import { ikoner } from './scene/ikoner';
+import { Forord } from './skjerm/forord';
+import { Start } from './skjerm/start';
+import { tegnet } from './skjerm/tegnet';
+import { kle, skyndStoff } from './drakt/stoff';
 import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
 
 const beroring = () => matchMedia('(pointer: coarse)').matches;
 
-/** Skal vi spare på pynten? Nye telefoner klarer alt, men skolemaskiner med få kjerner gjør ikke det. */
-const svakMaskin = () => {
+/** Hvor pent bildet skal være: det eleven har valgt, eller det maskinen ser ut til å tåle. */
+const velgBilde = (): Bildevalg => {
     const valg = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
-    if (valg?.has('hoy')) return false;
-    if (valg?.has('lav')) return true;
-    const husket = hentBilde();
-    if (husket) return husket === 'raskt';
-    const kjerner = navigator.hardwareConcurrency ?? 4,
-        minne = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
-    return kjerner <= 4 || minne < 4;
+    if (valg?.has('hoy')) return 'vanlig';
+    if (valg?.has('lav')) return 'enkel';
+    const v = valg?.has('pluss')
+        ? 'pluss'
+        : valg?.has('ultra')
+          ? 'ultra'
+          : valg?.has('topp')
+            ? 'hoy'
+            : (hentBilde() ?? gjettBilde());
+    // Høy og Ultra krever et skjermkort som kan huske lys sterkere enn hvitt.
+    return nivaAv(v) > 1 && !taalerRikt() ? 'vanlig' : v;
 };
 /** Adressen til tjeneren. Er den ikke satt, spiller du alene. */
 const tjeneren = () => {
@@ -49,7 +62,7 @@ const finnFram = async () => {
             svar = await kobleTil(url),
             kopi = hentSpiller('felles');
         if (typeof svar !== 'string') {
-            const sp = nyeste(svar.start.s, kopi, hentSpiller());
+            const sp = nyeste(svar.start.s, kopi, hentSpiller(), erFlyttet());
             return { sp, w: svar.start.w, hvor: 'felles' as const, nett: { ...svar, url } };
         }
         // Uten kontakt spiller du videre på kopien. Den sendes inn neste gang.
@@ -59,10 +72,11 @@ const finnFram = async () => {
     }
     return alene();
 };
+const tall = (n: number) => Math.floor(Math.random() * n);
 const alene = () => {
     const v = hentVerden();
     return {
-        sp: hentSpiller() ?? nySpiller('Elev', Math.floor(Math.random() * 1e6)),
+        sp: hentSpiller() ?? nySpiller(folkenavn(tall(ANTALL_NAVN)), tall(1e6)),
         w: v?.w ?? egenVerden(),
         timer: v?.timer,
         hvor: 'alene' as const,
@@ -77,13 +91,22 @@ type Funn = Awaited<ReturnType<typeof finnFram>> & {
 export function TaakelandetPage() {
     const { setHideHeader } = useLayout();
     const lerret = useRef<HTMLCanvasElement>(null),
-        overlegg = useRef<HTMLDivElement>(null);
+        overlegg = useRef<HTMLDivElement>(null),
+        side = useRef<HTMLDivElement>(null);
     const [spill, settSpill] = useState<{ s: Spill; ikon: Record<string, string> } | null>(null),
+        /** Sida med trollet er bladd om, og verden er klar til å synes. */
+        [bla, settBla] = useState(false),
+        [klar, settKlar] = useState(false),
         [feil, settFeil] = useState(false);
     useEffect(() => {
         setHideHeader(true);
         return () => setHideHeader(false);
     }, [setHideHeader]);
+    useEffect(() => {
+        kle(side.current!);
+        const slipp = [morkRamme(), holdVaaken(), fyllVedForsteTrykk(side.current!)];
+        return () => slipp.forEach((f) => f());
+    }, []);
     useEffect(() => {
         let s: Spill | null = null,
             borte = false;
@@ -93,25 +116,21 @@ export function TaakelandetPage() {
         };
         const begynn = async () => {
             // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
-            const [f] = await Promise.all([
-                finnFram() as Promise<Funn>,
-                new Promise((r) => setTimeout(r, 60)),
-            ]);
+            const [f] = await Promise.all([finnFram() as Promise<Funn>, tegnet()]);
             if (borte) return f.nett?.ws.close();
-            const svak = svakMaskin(),
-                { sp, w, hvor } = f;
+            const { sp, w, hvor } = f;
             try {
-                s = new Spill(lerret.current!, overlegg.current!, sp, w, !svak);
-            } catch {
+                s = new Spill(lerret.current!, overlegg.current!, sp, w, velgBilde());
+            } catch (e) {
                 // Nettleseren har ikke 3D, eller den er slått av.
+                if (import.meta.env.DEV) console.error(e);
                 f.nett?.ws.close();
                 return settFeil(true);
             }
             s.beroring = beroring();
             if (f.nett) {
-                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start, overlegg.current!);
+                s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start);
                 s.nett.begynn(f.nett.ko);
-                s.varm();
             }
             // Verden venter ikke på deg: åtte timer borte er én dag i spillet.
             if (f.timer) s.samfunn.varBorte(f.timer / 8);
@@ -120,9 +139,20 @@ export function TaakelandetPage() {
                 lagreSpiller(sp, hvor);
                 lagreVerden(w, hvor);
             };
+            if (!new URLSearchParams(location.search).has('prove')) s.flyInn();
+            // Boka først. Landet bygges ferdig bak den, mens eleven velger navn og hår.
+            settSpill({ s, ikon: {} });
+            if (s.tavle.s.flyr === 'bok') settBla(true);
+            skyndStoff();
+            await pust();
+            await s.klargjor();
+            if (borte) return;
+            // Prøvene i nettleseren venter på denne. Da går alt av seg selv.
             if (import.meta.env.DEV) (window as unknown as { __taake: Spill }).__taake = s;
-            settSpill({ s, ikon: ikoner() });
-            s.start();
+            settKlar(true);
+            settBla(true);
+            const den = s;
+            await ikoner((ikon) => !borte && settSpill({ s: den, ikon }));
         };
         void begynn();
         window.addEventListener('pagehide', lagre);
@@ -134,24 +164,26 @@ export function TaakelandetPage() {
         };
     }, []);
     return (
-        <div className="taake">
+        <div className="taake" ref={side}>
+            <i className="taake-stoffer" aria-hidden />
             <canvas ref={lerret} className="verden" />
+            <i className={`taake-slor ${klar ? 'borte' : ''}`} aria-hidden />
             <div ref={overlegg} className="taake-overlegg" />
             {spill && (
                 <>
                     <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
                     <Vinduer s={spill.s} ikon={spill.ikon} />
+                    <Forord s={spill.s} />
                 </>
             )}
-            <div className={`taake-start ${spill ? 'ut' : ''}`}>
-                <strong>Tåkelandet</strong>
+            <Start ferdig={bla}>
                 {feil && (
                     <p>
                         Nettleseren din klarer ikke å vise 3D akkurat nå. Prøv å lukke andre faner,
                         eller bruk en annen maskin. <Link to="/spill">Tilbake til Spill</Link>
                     </p>
                 )}
-            </div>
+            </Start>
         </div>
     );
 }

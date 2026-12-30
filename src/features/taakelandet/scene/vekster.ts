@@ -4,11 +4,14 @@
 import * as T from 'three';
 import { bland, jevn, klem, stoy } from '../regler/tall';
 import { fro, GLO, ny, tilf, type Bygg } from './bygg';
-import { HVITT, iArket, type Celle } from './tegninger';
+import { STIL, stilblanding, stilfarge } from './stil';
+import { CE, HVITT, iArket, type Celle } from './tegninger';
 
 const F = new T.Color(),
     F2 = new T.Color();
-type P3 = [number, number, number];
+export type P3 = [number, number, number];
+/** Farge etter høyden, vinkelen rundt stammen (0-6,28) og hvor langt oppe på røret, 0-1. */
+export type Barkfarge = (y: number, a: number, t: number) => string | T.Color;
 
 /** En modell med stammer (fra byggesettet) og bladkort i samme tegnekall. */
 class Vekstbygg {
@@ -37,7 +40,20 @@ class Vekstbygg {
         return this;
     }
     /** Ett bladkort. `s` er halve bredden, `vri` dreier det, `t` er hva slags farge (2 kan få høstfarge). */
-    kort(p: P3, n: P3, s: number, f: T.Color, celle: Celle, vri = 0, t = 0, smal = 1) {
+    kort(
+        p: P3,
+        n: P3,
+        s: number,
+        f: T.Color,
+        celle: Celle,
+        vri = 0,
+        t = 0,
+        smal = 1,
+        ferdig = false
+    ) {
+        // Hvite kort får fargen sin av hver enkelt vekst.
+        F.copy(f);
+        if (!ferdig && t !== 1) stilblanding(F);
         const i = this.p.length / 3,
             c = Math.cos(vri),
             q = Math.sin(vri);
@@ -51,12 +67,117 @@ class Vekstbygg {
                 y = b * s;
             this.p.push(...p);
             this.n.push(...n);
-            this.c.push(f.r, f.g, f.b);
+            this.c.push(F.r, F.g, F.b);
             this.t.push(t);
             this.uv.push(...iArket(celle, (a + 1) / 2, (b + 1) / 2));
             this.k.push(x * c - y * q, x * q + y * c);
         }
         this.ix.push(i, i + 1, i + 2, i, i + 2, i + 3);
+        return this;
+    }
+    /**
+     * Et glatt, bøyd rør gjennom punktene, med bark på: stammer, greiner og røtter. `r` er tykkelsen
+     * i hvert punkt, `n` hvor mange sider, og `buk` gjør røret tykkere noen steder, som nede ved røttene.
+     */
+    ror(
+        p: P3[],
+        r: number[],
+        n: number,
+        f: string | Barkfarge,
+        o: {
+            ledd?: number;
+            celle?: Celle | null;
+            buk?: (y: number, a: number, t: number) => number;
+            t?: number;
+        } = {}
+    ) {
+        const { ledd = p.length * 2, celle = CE.bark, buk, t: slag = 0 } = o,
+            k = new T.CatmullRomCurve3(p.map((q) => new T.Vector3(...q))),
+            fra = this.p.length / 3,
+            N = new T.Vector3(),
+            B = new T.Vector3(),
+            V = new T.Vector3(),
+            tang = k.getTangent(0),
+            forrige = tang.clone(),
+            q = new T.Quaternion();
+        N.set(1, 0, 0);
+        if (Math.abs(tang.x) > 0.8) N.set(0, 0, 1);
+        N.addScaledVector(tang, -N.dot(tang)).normalize();
+        for (let i = 0; i <= ledd; i++) {
+            const t = i / ledd,
+                c = k.getPoint(t);
+            tang.copy(k.getTangent(t));
+            N.applyQuaternion(q.setFromUnitVectors(forrige, tang));
+            forrige.copy(tang);
+            B.crossVectors(tang, N);
+            const u = t * (r.length - 1),
+                j = Math.min(r.length - 2, Math.floor(u)),
+                rad = r[j] + (r[j + 1] - r[j]) * (u - j);
+            for (let s = 0; s <= n; s++) {
+                const a = ((s % n) / n) * 6.283,
+                    m = rad * (buk ? buk(c.y, a, t) : 1);
+                V.copy(N).multiplyScalar(Math.cos(a)).addScaledVector(B, Math.sin(a));
+                this.p.push(c.x + V.x * m, c.y + V.y * m, c.z + V.z * m);
+                this.n.push(V.x, V.y, V.z);
+                stilblanding(F.set(typeof f === 'function' ? f(c.y, a, t) : f));
+                this.c.push(F.r, F.g, F.b);
+                this.t.push(slag);
+                this.uv.push(
+                    ...(celle === null
+                        ? HVITT
+                        : iArket(celle, s % 2 ? 0.95 : 0.05, i % 2 ? 0.96 : 0.04))
+                );
+                this.k.push(0, 0);
+            }
+        }
+        for (let i = 0; i < ledd; i++)
+            for (let s = 0; s < n; s++) {
+                const a = fra + i * (n + 1) + s,
+                    b = a + n + 1;
+                this.ix.push(a, a + 1, b, a + 1, b + 1, b);
+            }
+        return this;
+    }
+    /**
+     * En bøyd flate med et blad fra arket: granens greiner, bregner og hengende mose. `p` er midtlinja,
+     * `bred` halve bredden i hvert punkt, og `side` hvilken vei bredden går.
+     */
+    blad(
+        p: P3[],
+        bred: number[],
+        side: P3,
+        nor: P3,
+        celle: Celle,
+        f0: string | T.Color,
+        f1: string | T.Color,
+        o: { t?: number; staaende?: boolean; ferdig?: boolean } = {}
+    ) {
+        const fra = this.p.length / 3,
+            m = p.length - 1;
+        p.forEach((c, i) => {
+            const u = i / m;
+            for (const s of [-1, 1]) {
+                this.p.push(
+                    c[0] + side[0] * bred[i] * s,
+                    c[1] + side[1] * bred[i] * s,
+                    c[2] + side[2] * bred[i] * s
+                );
+                this.n.push(...nor);
+                F.set(f0).lerp(F2.set(f1), u);
+                if (!o.ferdig && o.t !== 1) stilblanding(F);
+                this.c.push(F.r, F.g, F.b);
+                this.t.push(o.t ?? 0);
+                // Bregner står i arket med rota ned, greiner med rota til venstre.
+                this.uv.push(
+                    ...(o.staaende ? iArket(celle, (s + 1) / 2, u) : iArket(celle, u, (s + 1) / 2))
+                );
+                this.k.push(0, 0);
+            }
+        });
+        for (let i = 0; i < m; i++) {
+            const a = fra + i * 2;
+            this.ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        }
         return this;
     }
     /** En ring med hengende granbar: smal øverst, vid nederst. */
@@ -69,7 +190,8 @@ class Vekstbygg {
         vri: number,
         inn: string,
         ut: string,
-        t = 0
+        t = 0,
+        [mx, mz]: [number, number] = [0, 0]
     ) {
         const fra = this.p.length / 3;
         for (let i = 0; i <= n; i++) {
@@ -83,10 +205,10 @@ class Vekstbygg {
                 [r0, y + h, inn, 0.95],
                 [r, ned, ut, 0.55],
             ] as const) {
-                this.p.push(c * rr, yy, s * rr);
+                this.p.push(mx + c * rr, yy, mz + s * rr);
                 const l = Math.hypot(1, ny_);
                 this.n.push(c / l, ny_ / l, s / l);
-                F.set(f);
+                F.set(stilfarge(f));
                 this.c.push(F.r, F.g, F.b);
                 this.t.push(t);
                 this.uv.push(...iArket(2, i % 2 ? 1 : 0, yy === y + h ? 1 : 0));
@@ -112,9 +234,10 @@ class Vekstbygg {
         return g;
     }
 }
+export type Vekstmodell = Vekstbygg;
 export const nyv = () => new Vekstbygg();
 /** En grein eller stamme mellom to punkter. */
-const grein = (
+export const grein = (
     b: Bygg,
     a: P3,
     c: P3,
@@ -133,26 +256,36 @@ const grein = (
     g.translate(...a);
     return b.legg(g, f);
 };
-type Dott = [x: number, y: number, z: number, r: number];
-type Farger = [mork: string, mellom: string, lys: string];
+export type Dott = [x: number, y: number, z: number, r: number];
+export type Farger = [mork: string, mellom: string, lys: string];
 /** Fyller dotter med bladkort. Mørkt inni og under, lyst øverst, så krona får form. */
 export const krone = (
     v: Vekstbygg,
     dotter: Dott[],
-    per: number,
+    /** Hvor mange kort hver dott får, eventuelt etter hvor stor den er. */
+    per: number | ((r: number) => number),
     f: Farger,
-    o: { celle?: Celle; stor?: number; t?: number; flat?: number; glatt?: number } = {}
+    /** `stor` er størrelsen på kortet målt i dotten, `kort` er den samme i meter. */
+    o: {
+        celle?: Celle;
+        stor?: number;
+        kort?: number;
+        t?: number;
+        flat?: number;
+        glatt?: number;
+    } = {}
 ) => {
-    const { celle = 0, stor = 0.72, t = 2, flat = 0.85, glatt = 0.35 } = o,
+    const { celle = 0, stor = 0.72, kort, t = 2, flat = 0.85, glatt = 0.35 } = o,
         mid = dotter.reduce((a, d) => [a[0] + d[0], a[1] + d[1], a[2] + d[2]] as P3, [
             0, 0, 0,
         ] as P3),
         m = mid.map((q) => q / dotter.length) as P3,
         topp = Math.max(...dotter.map((d) => d[1] + d[3] * flat)),
         bunn = Math.min(...dotter.map((d) => d[1] - d[3] * flat));
-    for (const [dx, dy, dz, r] of dotter)
-        for (let i = 0; i < per; i++) {
-            const u = 1 - (2 * (i + 0.5)) / per,
+    for (const [dx, dy, dz, r] of dotter) {
+        const n = typeof per === 'number' ? per : per(r);
+        for (let i = 0; i < n; i++) {
+            const u = 1 - (2 * (i + 0.5)) / n,
                 a = i * 2.39996 + tilf() * 0.7,
                 q = Math.sqrt(1 - u * u),
                 inn = 0.62 + tilf() * 0.24,
@@ -180,38 +313,37 @@ export const krone = (
                 nl = Math.hypot(nx, ny_, nz) || 1,
                 h = klem((y - bunn) / (topp - bunn), 0, 1),
                 k = klem(0.08 + h * 0.55 + u * 0.24 + (tilf() - 0.5) * 0.22, 0, 1);
-            F.set(f[k < 0.5 ? 0 : 1]).lerp(F2.set(f[k < 0.5 ? 1 : 2]), k < 0.5 ? k * 2 : k * 2 - 1);
+            F.set(stilfarge(f[k < 0.5 ? 0 : 1], t === 1)).lerp(
+                F2.set(stilfarge(f[k < 0.5 ? 1 : 2], t === 1)),
+                k < 0.5 ? k * 2 : k * 2 - 1
+            );
             v.kort(
                 [x, y, z],
                 [nx / nl, ny_ / nl, nz / nl],
-                r * stor * (0.82 + tilf() * 0.36),
+                (kort ?? r * stor) * (0.82 + tilf() * 0.36),
                 F,
                 celle,
                 tilf() * 6.283,
-                t
+                t,
+                1,
+                true
             );
         }
+    }
     return v;
 };
 
 /* ---------- trær ---------- */
 const BARK = '#7a5a45',
     BARK2 = '#5d4336',
-    EIK: Farger = ['#2f6a35', '#6fae40', '#cfe06a'],
-    ASK: Farger = ['#2c6b45', '#5da64c', '#b4d868'],
-    BJ: Farger = ['#5b8f3a', '#a5cb55', '#eaf08f'];
+    { eik: EIK, ask: ASK, bjork: BJ, furu: FURU } = STIL.lauv;
+/** Røttene bøyer av fra stammen, blir smalere utover og går ned i jorda, også der det skråner. */
 const rotter = (b: Bygg, r: number, n: number, f: string) => {
     for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283 + tilf();
-        grein(
-            b,
-            [Math.cos(a) * r * 2.1, -0.12, Math.sin(a) * r * 2.1],
-            [Math.cos(a) * r * 0.5, r * 2.6, Math.sin(a) * r * 0.5],
-            r * 0.34,
-            r * 0.42,
-            4,
-            f
-        );
+        const a = (i / n) * 6.283 + tilf(),
+            ut = (d: number, y: number): P3 => [Math.cos(a) * r * d, y, Math.sin(a) * r * d];
+        grein(b, ut(1.32, r * 0.42), ut(0.42, r * 2.5), r * 0.36, r * 0.36, 4, f);
+        grein(b, ut(3, -0.3), ut(1.22, r * 0.56), r * 0.12, r * 0.36, 3, f);
     }
 };
 /** Tre utgaver av løvtreet: rund eik, høy ask og bred gammel eik. */
@@ -325,7 +457,6 @@ export const bjork = (n: number) => {
     return v.fast(b, 0.2).geo();
 };
 /** Kystfuru: skjev rød stamme som vinden har bøyd, og krona som flate skyer øverst. */
-const FURU: Farger = ['#1f5548', '#4d9155', '#c2d873'];
 const FURUKRONE: Dott[][] = [
     [
         [1.15, 5.05, 0, 1.75],
@@ -397,7 +528,50 @@ export const dodtre = (n: number) => {
         sk = n ? 0.5 : -0.35;
     // Forkullet stamme med glør i sprekkene.
     const kull = (x: number, y: number, z: number) =>
-        stoy(x * 5 + z * 4, y * 2.1 + n * 9) > 0.42 ? '*#ff7a34' : '#3a2a30';
+            stoy(x * 5 + z * 4, y * 2.1 + n * 9) > 0.1 ? '#45343a' : '#35262c',
+        // Midten og tykkelsen på stammen i høyden `y`.
+        stamme = (y: number): [number, number, number] =>
+            y < 1.7
+                ? [jevn(y, -0.1, 1.7) * sk * 0.4, jevn(y, -0.1, 1.7) * 0.1, 0.32 - y * 0.058]
+                : [
+                      sk * (0.4 + 0.6 * jevn(y, 1.7, 3.4)),
+                      0.1 - 0.2 * jevn(y, 1.7, 3.4),
+                      0.22 - 0.13 * jevn(y, 1.7, 3.4),
+                  ];
+    // Smale sprekker som slynger seg oppover, med glør innerst.
+    for (let i = 0; i < 7; i++) {
+        const y0 = 0.1 + ((i * 0.618) % 1) * 1.9,
+            l = 0.6 + tilf() * 0.8,
+            a0 = i * 2.1 + n;
+        for (const [bred, ut, farge] of [
+            [0.062, 0.99, '*#e2501c'],
+            [0.026, 1.03, '*#ffb95c'],
+        ] as const) {
+            const p: number[] = [],
+                rad = (k: number, side: number) => {
+                    const y = y0 + (k / 6) * l,
+                        [x, z, r] = stamme(y),
+                        a =
+                            a0 +
+                            Math.sin(k * 2.3 + i * 1.7) * 0.28 +
+                            (side * bred * Math.sin((k / 6) * Math.PI)) / r;
+                    return [x + Math.sin(a) * r * ut, y, z + Math.cos(a) * r * ut];
+                };
+            for (let k = 0; k < 6; k++)
+                p.push(
+                    ...rad(k, -1),
+                    ...rad(k, 1),
+                    ...rad(k + 1, 1),
+                    ...rad(k, -1),
+                    ...rad(k + 1, 1),
+                    ...rad(k + 1, -1)
+                );
+            const g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+            g.computeVertexNormals();
+            b.legg(g, farge);
+        }
+    }
     grein(b, [0, -0.1, 0], [sk * 0.4, 1.7, 0.1], 0.32, 0.22, 7, kull, 5);
     grein(b, [sk * 0.4, 1.65, 0.1], [sk, 3.4, -0.1], 0.22, 0.09, 6, kull, 5);
     grein(b, [sk, 3.35, -0.1], [sk * 1.9, 4.5, 0.1], 0.09, 0.02, 4, '#46343a');
@@ -544,13 +718,15 @@ export const mellomGran = (n: number) => {
 };
 
 /* ---------- stein og malm ---------- */
+/** Fargen i et punkt, ut fra plassen og hvor mye flata vender opp. */
+type Maling = (x: number, y: number, z: number, ny: number) => T.Color;
 /** En hogd stein: en kule skåret av noen plan, så den får flater med myke kanter. */
-const berg = (
+export const berg = (
     b: Bygg,
     r: number,
     [x, y, z]: P3,
     [sx, sy, sz]: P3,
-    f: string | ((x: number, y: number, z: number) => string),
+    f: string | Maling,
     detalj = 2,
     kutt = 9
 ) => {
@@ -580,21 +756,35 @@ const berg = (
         N.set(N.x / sx, N.y / sy, N.z / sz).normalize();
         n.setXYZ(i, N.x, N.y, N.z);
     }
-    return b.legg(g, f);
+    if (typeof f === 'string') return b.legg(g, f);
+    // Hvert hjørne får sin egen farge, så mose og skygger glir over i hverandre.
+    const l = b as unknown as { p: number[]; n: number[]; c: number[] },
+        fra = l.c.length;
+    b.legg(g, '#ffffff');
+    for (let i = fra; i < l.c.length; i += 3) {
+        const c = stilblanding(F.copy(f(l.p[i], l.p[i + 1], l.p[i + 2], l.n[i + 1])));
+        l.c[i] *= c.r;
+        l.c[i + 1] *= c.g;
+        l.c[i + 2] *= c.b;
+    }
+    return b;
 };
 const GRAA = '#a5a0b0',
     MOSE = '#7d9a4c';
-/** Stein med mose på toppen. */
-const mosete = (graa: string, mork: string, hoyde: number) => (x: number, y: number, z: number) => {
-    const s = stoy(x * 1.9 + 3, z * 1.9);
-    return y > hoyde * (0.8 + s * 0.35)
-        ? s > 0.1
-            ? MOSE
-            : '#8fae58'
-        : stoy(x * 1.3, y * 2.4 + z) > 0.1
-          ? graa
-          : mork;
-};
+const FA = new T.Color(),
+    FB = new T.Color();
+/** Fra `a` til `b`, der `t` er 0-1. */
+const mellom = (a: string | T.Color, b: string, t: number) =>
+    FA.set(a).lerp(FB.set(b), Math.max(0, Math.min(1, t)));
+/** Stein med mose på toppen, ujevn i kanten og lysest øverst. */
+export const mosete =
+    (graa: string, mork: string, hoyde: number): Maling =>
+    (x, y, z, ny) => {
+        const s = stoy(x * 1.9 + 3, z * 1.9),
+            m = (y / hoyde - 0.7 - s * 0.3) * 4.5 + (ny - 0.5) * 0.9;
+        mellom(mork, graa, 0.5 + stoy(x * 1.3, y * 2.4 + z) * 1.4 + ny * 0.25);
+        return m > 0 ? mellom(FA, s > 0.05 ? MOSE : '#8fae58', m) : FA;
+    };
 export const stein = (d = 2) => {
     fro(11);
     const b = ny();
@@ -616,7 +806,7 @@ const malm = (
 ) => {
     fro(n);
     const b = ny(),
-        f = (x: number, y: number, z: number) => (stoy(x * 1.4 + n, y * 2.2 + z) > 0 ? a : b2);
+        f: Maling = (x, y, z) => mellom(b2, a, 0.5 + stoy(x * 1.4 + n, y * 2.2 + z) * 1.8);
     berg(b, 1, [0, 0.42, 0], [1.2, 0.95, 1], f, d);
     berg(b, 0.55, [0.92, 0.26, 0.35], [1, 0.9, 1], f, d - 1, 7);
     berg(b, 0.42, [-0.9, 0.2, 0.42], [1, 0.9, 1], f, d - 1, 6);
@@ -795,17 +985,12 @@ export const urt = () => {
     }
     return v.fast(b, 0.1).geo();
 };
-export const stubbe = () => {
-    fro(15);
-    const b = ny();
-    rotter(b, 0.24, 5, BARK2);
-    return b
-        .ror(0.26, 0.32, 0.36, 9, BARK2, 0, 0.16, 0)
-        .ror(0.24, 0.25, 0.03, 9, '#ecc791', 0, 0.35, 0)
-        .ror(0.12, 0.12, 0.034, 9, '#d8ab72', 0, 0.352, 0)
+/** Hakket øksa lager: lyst trevirke med en mørk sprekk i midten. Åpner mot +z. */
+export const hogghakk = () =>
+    ny()
+        .legg(new T.OctahedronGeometry(1), '#f4d7a2', 0, 0, 0)
+        .boks(1.5, 0.16, 0.3, '#b98650', 0, 0, 0.8)
         .geo();
-};
-
 /* ---------- busker og undervegetasjon ---------- */
 export const busk = (n = 0) => {
     fro(10 + n * 40);
@@ -872,8 +1057,8 @@ export const bregne = (hoy = true, mork = '#2a6136', lys = '#7fb552') => {
                 for (const j of [0, 1, 2, 0, 2, 3]) {
                     p.push(...q[j]);
                     n.push(ca * 0.35, 0.93, sa * 0.35);
-                    F.set(mork).lerp(
-                        F2.set(lys),
+                    F.set(stilfarge(mork)).lerp(
+                        F2.set(stilfarge(lys)),
                         klem(ytre + (j === 2 || j === 1 ? 0.25 : 0) + (s > 0 ? 0.1 : 0), 0, 1)
                     );
                     c.push(F.r, F.g, F.b);
@@ -892,7 +1077,7 @@ const flateGeo = (p: number[], n: number[], c: number[], t: number[]) => {
     return g;
 };
 /** Strå som bøyer seg. Brukes til gress, siv og lyng. */
-const straa = (o: {
+export const straa = (o: {
     n: number;
     h: [number, number];
     b: number;
@@ -909,8 +1094,8 @@ const straa = (o: {
         n: number[] = [],
         c: number[] = [],
         t: number[] = [],
-        A = new T.Color(o.rot),
-        B = new T.Color(o.topp),
+        A = new T.Color(o.tint ? o.rot : stilfarge(o.rot)),
+        B = new T.Color(o.tint ? o.topp : stilfarge(o.topp)),
         ledd = o.ledd ?? 1;
     for (let i = 0; i < o.n; i++) {
         const a = i * 2.39996 + tilf() * 0.8,
@@ -960,7 +1145,7 @@ export const gress = (hoy = true) =>
         b: hoy ? 0.026 : 0.034,
         ut: 0.34,
         heng: 0.62,
-        rot: '#d2d6d2',
+        rot: '#8f938c',
         topp: '#ffffff',
         tint: 1,
         ledd: 2,
@@ -976,7 +1161,7 @@ export const gressUte = () =>
         b: 0.058,
         ut: 0.36,
         heng: 0.5,
-        rot: '#d2d6d2',
+        rot: '#8f938c',
         topp: '#ffffff',
         tint: 1,
         fro: 66,
@@ -1062,7 +1247,7 @@ export const vannlilje = () => {
         c: number[] = [],
         t: number[] = [],
         tri = (a: P3, b: P3, d: P3, f: string, tint = 0) => {
-            F.set(f);
+            F.set(stilfarge(f));
             for (const u of [a, b, d]) {
                 p.push(...u);
                 n.push(0, 1, 0);
@@ -1151,7 +1336,7 @@ export const ranke = (hoy = true) => {
     return v.fast(b, 0.1).geo();
 };
 /** Blomst med kronblader. Fargen kommer fra enga den står i. */
-export const blomst = () => {
+export const blomst = (hoy = true) => {
     fro(16);
     const b = ny();
     for (const [x, z, h, s] of [
@@ -1170,8 +1355,28 @@ export const blomst = () => {
             -x * 0.5
         );
         for (let i = 0; i < 5; i++) {
-            const a = (i / 5) * 6.283,
-                g = new T.PlaneGeometry(1, 1),
+            const a = (i / 5) * 6.283;
+            if (!hoy) {
+                // Ett kronblad er én trekant på svake maskiner.
+                const g = new T.BufferGeometry(),
+                    l = 0.15 * s,
+                    v = 0.48;
+                g.setAttribute(
+                    'position',
+                    new T.Float32BufferAttribute(
+                        [
+                            [0, 0, 0],
+                            [Math.cos(a + v) * l, 0.045, Math.sin(a + v) * l],
+                            [Math.cos(a - v) * l, 0.045, Math.sin(a - v) * l],
+                        ].flat(),
+                        3
+                    )
+                );
+                g.computeVertexNormals();
+                b.legg(g, '!#ffffff', x, h, z);
+                continue;
+            }
+            const g = new T.PlaneGeometry(1, 1),
                 q = g.attributes.position;
             // Et kronblad er en firkant på skrå: smalt innerst og bredt ytterst.
             q.setXYZ(0, 0.01, 0, 0);
@@ -1187,6 +1392,15 @@ export const blomst = () => {
     }
     return b.geo(0);
 };
+/** Et kålhode i åkeren: brede blader rundt et lyst hode. */
+export const kaal = (hoy = true) => {
+    fro(31);
+    return krone(nyv(), [[0, 0.2, 0, 0.27]], hoy ? 13 : 8, ['#2f6e3e', '#6cab50', '#c4dc8c'], {
+        stor: hoy ? 0.78 : 0.95,
+        t: 0,
+        flat: 0.75,
+    }).geo();
+};
 /** En flekk med blomster sett langveisfra: bare kronblader som ligger flatt og fanger øyet. */
 export const blomsterflekk = (n: number) => {
     fro(161);
@@ -1194,9 +1408,10 @@ export const blomsterflekk = (n: number) => {
     for (let i = 0; i < n; i++) {
         const a = i * 2.4 + tilf(),
             d = 0.5 + Math.sqrt(i / n) * 1.9,
-            s = 0.24 + tilf() * 0.14;
+            s = 0.17 + tilf() * 0.12;
         b.legg(
-            new T.PlaneGeometry(s, s).rotateX(-1.3),
+            // På spissen og på skrå, ellers ser de ut som papirlapper.
+            new T.PlaneGeometry(s, s).rotateZ(0.785).rotateX(-0.75 - tilf() * 0.5),
             '!#ffffff',
             Math.cos(a) * d,
             0.4 + tilf() * 0.12,

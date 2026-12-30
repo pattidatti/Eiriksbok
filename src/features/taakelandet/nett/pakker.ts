@@ -2,6 +2,7 @@
 
 import { LANDENE } from '../regler/kart';
 import { ARTER, type Dyr, type Kryp, type Tilstand } from '../regler/kryp';
+import type { Manus } from '../regler/manus';
 import type { Spiller } from '../regler/spiller';
 import type { Bygd, Hvem, Teig } from '../regler/teig';
 import type { Krukke, Sekk } from '../regler/ting';
@@ -19,9 +20,24 @@ export const FLAGG = {
     svom: 128,
     /** Det vokser blomster i fotsporene. Bitene 8 til 10 er dyret eleven rir på. */
     blomster: 2048,
+    /** Eleven er ved et bål eller hjemme. Der tør ikke de små monstrene seg inn. */
+    lys: 4096,
 };
-/** Det eleven rir på ligger øverst i det samme tallet. */
+/** Bitene 8 til 10: dyret eleven rir på. Resten av dyret ligger høyere, se `ridedyr.ts`. */
 export const RIDBIT = 8;
+/** Bitene 13 til 18: hvor kroppen er vendt, målt fra den veien eleven går. Null er rett fram, så de som har
+ * en eldre utgave åpen, ser det de alltid har sett. */
+const VENDBIT = 13;
+export const VENDT = 63 << VENDBIT;
+export const medVend = (flagg: number, v: number) =>
+    (flagg & ~VENDT) | ((Math.round((v / (2 * Math.PI)) * 64) & 63) << VENDBIT);
+/** Vinkelen fra -π til π. */
+export const lesVend = (flagg: number) => {
+    const n = (flagg >> VENDBIT) & 63;
+    return ((n > 32 ? n - 64 : n) / 64) * 2 * Math.PI;
+};
+/** Så mange kan slå følge. */
+export const FOLGE_MAKS = 8;
 export type Inn =
     /** `y` er bare med når du ikke står rett på bakken. */
     | ['p', x: number, z: number, r: number, fart: number, flagg: number, y?: number]
@@ -33,12 +49,23 @@ export type Inn =
     | ['leir', sted: number, andel: number]
     | ['solgt', vare: Handelsvare, n: number]
     | ['lagre', s: Spiller]
+    /** Før den første turen kan du velge navnet ditt. Tjeneren svarer med det navnet du har. */
+    | ['navn', navn: string]
     | ['teig', x: number, z: number, navn: string]
     | ['bygg', l: Bygd[], klosser?: string]
     | ['hvem', h: Hvem, pris: number]
     | ['bruk', eier: number]
     | ['kasse']
-    | ['kryp', l: Kryp[]]
+    /** Her er monstrene mine, og hendelsen jeg er midt i. */
+    | ['kryp', l: Kryp[], hendelse?: Manus]
+    /** Noe begynner her. Tjeneren sjekker det og sier det videre til dem som er nær. */
+    | ['scene', m: Manus]
+    /** Eleven gjorde noe i en hendelse. */
+    | ['valg', hendelse: number, valg: string]
+    /** Eleven tente et bål. */
+    | ['tent', x: number, z: number, s: number]
+    /** Hva klokka er hos meg. `hopp` er 1 når eleven har sovet, eller natta falt på fort. */
+    | ['tid', klokke: number, hopp: 0 | 1]
     | ['hule', fro: number]
     | ['ut']
     | ['spor', id: number]
@@ -46,7 +73,24 @@ export type Inn =
     | ['forlat']
     | ['pvp', id: number, skade: number]
     | ['fall', x: number, z: number, innhold: Sekk]
-    | ['ta', haug: number];
+    | ['ta', haug: number]
+    /** Reis opp en som ligger nede ved siden av deg. */
+    | ['opp', id: number]
+    /** Du jaget de siste fra en gård alene. Var noen med deg før de falt, skal de få vite det. */
+    | ['gard', nr: number]
+    /** Du felte et tre. De som er nær, ser det falle. */
+    | ['tre', x: number, z: number, vei: number]
+    /** Noe stort går forbi leiren din om natta. Veien er x og z etter hverandre. */
+    | ['stor', vei: number[]]
+    /** Lag en kode, så eleven kan hente figuren sin på en annen maskin. Og: her er koden. */
+    | ['flytt', nokkel: string]
+    /** Slett figuren og tomta mi. Jeg vil begynne helt på nytt. */
+    | ['forfra']
+    /** Hvem er inne akkurat nå? */
+    | ['inne']
+    | ['flyttet', kode: string];
+/** Det flere kan klare sammen. */
+export type Bragd = 'kjempe' | 'troll' | 'gard';
 export type Krypdata = [
     id: number,
     dyr: number,
@@ -64,6 +108,9 @@ export type Krypdata = [
     slag: number,
     fart: number,
     leir: number,
+    /** Hendelsen den er med i, og hvilken av dem den er. */
+    hendelse?: number,
+    rolle?: number,
 ];
 export type Folkdata = [
     id: number,
@@ -74,6 +121,8 @@ export type Folkdata = [
     flagg: number,
     y?: number,
 ];
+/** En som er inne nå. `sted` er en landsdel, 'by', 'hule', eller tomt når ingen skal vite det. */
+export type Innedata = [id: number, navn: string, utseende: number, sted: string];
 export type Ut =
     | [
           'hei',
@@ -85,19 +134,49 @@ export type Ut =
       ]
     | ['verden', w: Verden]
     /** Andre elever i nærheten: hvem de er, hvor de er, og hvem som er borte. */
-    | ['hvem', id: number, navn: string, utseende: number, utstyr: Spiller['utstyr']]
+    /** `paa` er det eleven har på fra samlingen, og `rang` er tallet fra regler/rang.ts. De er bare med når det er
+     * noe å vise. Et eldre spill leser ikke lenger enn det kjenner. */
+    | [
+          'hvem',
+          id: number,
+          navn: string,
+          utseende: number,
+          utstyr: Spiller['utstyr'],
+          paa?: number,
+          rang?: number,
+      ]
     | ['folk', l: Folkdata[]]
     | ['borte', id: number]
     | ['naer', ja: 0 | 1]
     /** Tjeneren tar over monstrene, eller gir dem tilbake. `sted` teller hvor mange ganger du har gått inn og ut av huler. */
-    | ['styrer', ja: 0 | 1, sted: number, l?: Kryp[]]
+    | ['styrer', ja: 0 | 1, sted: number, l?: Kryp[], hendelser?: Manus[]]
+    /** En hendelse i nærheten: ny, eller hvor langt den er kommet. */
+    | ['scene', m: Manus]
+    /** Den hendelsen ble det ikke noe av. */
+    | ['ikkescene', hendelse: number]
+    | ['valg', hendelse: number, valg: string]
+    /** Klokka hos en i nærheten, så det er natt hos alle på likt. */
+    | ['tid', id: number, klokke: number, hopp: 0 | 1]
+    /** Hva tjeneren har på klokka, i millisekunder. De store går etter den. */
+    | ['ur', ms: number]
+    /** Et bål noen har tent, og hvor mange sekunder det brenner til. */
+    | ['tent', x: number, z: number, s: number, sek: number]
     | ['k', l: Krypdata[]]
     | ['h', slag: string, kryp: number, delaktig: 0 | 1]
+    /** Dere klarte noe sammen: hva det var, hvem som var med, og hvem av dem som trengte det. For en gård er
+     * `nr` plassen i lista over gårdene. */
+    | ['sammen', hva: Bragd, nr: number, med: string[], trengte: string[]]
+    /** Noen reiste deg opp. */
+    | ['opp', fra: number]
+    | ['tre', fra: number, x: number, z: number, vei: number]
+    | ['stor', fra: number, vei: number[]]
     | ['au', fra: number, skade: number, x: number, z: number, kast: number]
     | ['s', id: number, kombo: number, holder: number]
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', id: number, n: number]
     | ['teig', t: Teig]
+    /** Eieren begynte på nytt, så teigen er borte. */
+    | ['teigborte', eier: number]
     | ['kasse', n: number]
     | ['nei', hvorfor: string]
     | ['spor', id: number, navn: string]
@@ -106,6 +185,14 @@ export type Ut =
     | ['haugborte', id: number]
     | ['gi', innhold: Sekk]
     | ['beholdt', innhold: Sekk]
+    | ['kode', kode: string]
+    | ['navn', navn: string]
+    /** Figuren er slettet, og du kan laste siden på nytt. */
+    | ['forfra']
+    | ['inne', l: Innedata[]]
+    /** Hvor mange som er inne, og navnet på den som nettopp kom. */
+    | ['antall', n: number, kom?: string]
+    | ['nokkel', nokkel: string]
     /** Hvor lenge du bør vente mellom pakkene. Høyere når dagen er travel. */
     | ['takt', sek: number]
     | ['hviler'];
@@ -135,13 +222,18 @@ export const pakkKryp = (k: Kryp): Krypdata => [
     k.maks,
     TILSTAND.indexOf(k.t),
     R(k.tid * 100),
-    (k.brenner > 0 ? 1 : 0) | (k.olje > 0 ? 2 : 0) | (k.kald > 0 ? 4 : 0) | (k.truffet > 0 ? 8 : 0),
+    (k.brenner > 0 ? 1 : 0) |
+        (k.olje > 0 ? 2 : 0) |
+        (k.kald > 0 ? 4 : 0) |
+        (k.truffet > 0 ? 8 : 0) |
+        (k.sover ? 16 : 0),
     R(k.styrke * 100),
     R((k.stor ?? 0) * 100),
     k.land ? LANDENE.indexOf(k.land) : -1,
     k.slag,
     R(k.fart * 50),
     k.bo?.[0] === 'L' ? +k.bo.slice(1) : 0,
+    ...(k.rolle ?? []),
 ];
 /** Retter et monster etter det tjeneren sier. Plassen jevnes ut av den som tegner. */
 export const pakkUt = (d: Krypdata, k: Kryp) => {
@@ -156,11 +248,13 @@ export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.olje = d[9] & 2 ? 1 : 0;
     k.kald = d[9] & 4 ? 1 : 0;
     if (d[9] & 8) k.truffet = Math.max(k.truffet, 0.1);
+    k.sover = !!(d[9] & 16);
     k.styrke = d[10] / 100;
     k.stor = d[11] ? d[11] / 100 : undefined;
     k.land = d[12] < 0 ? undefined : LANDENE[d[12]];
     k.slag = d[13];
     k.fart = d[14] / 50;
     k.bo = d[15] ? `L${d[15]}` : undefined;
+    k.rolle = d[16] ? [d[16], d[17] ?? 0] : undefined;
     return { x: d[2] / 20, z: d[3] / 20 };
 };

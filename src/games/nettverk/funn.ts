@@ -2,8 +2,6 @@
 // Ingenting av dette må til for å klare oppdragene. Det er for den som vil se seg om.
 // Alt som står i `tekst`, er sant. Hvor stedene ligger, regnes ut av scripts/nettverk-kart.mts.
 import steder from './kart/funn.json';
-import type { DelId } from './sildDeler';
-import { PYNT } from './sildTegn';
 
 export interface Funn {
     id: string;
@@ -152,84 +150,84 @@ export const FUNN: Funn[] = [
         sted: 'Ei lita øy ved England',
         tekst: 'I 793 kom vikinger over havet og plyndret munkene her. Mange sier at vikingtida begynte den dagen.',
     },
+    {
+        id: 'santiago',
+        navn: 'Slutten på den lange veien',
+        sted: 'Santiago de Compostela i Spania',
+        tekst: 'Pilegrimer gikk hit fra hele Europa, noen i flere måneder. De tok med seg et kamskjell hjem som bevis. Folk går veien ennå.',
+    },
+    {
+        id: 'alhambra',
+        navn: 'Det røde slottet',
+        sted: 'Alhambra i Granada',
+        tekst: 'Her bodde de siste muslimske kongene i Spania. Midt i en gård står tolv løver av stein og holder et kar med vann.',
+    },
+    {
+        id: 'avignon',
+        navn: 'Pavens borg',
+        sted: 'Avignon i Frankrike',
+        tekst: 'Fra 1309 bodde pavene her i stedet for i Roma. Palasset deres er et av de største husene fra middelalderen.',
+    },
+    {
+        id: 'pisa',
+        navn: 'Tårnet som heller',
+        sted: 'Pisa i Italia',
+        tekst: 'Tårnet begynte å synke før det var halvferdig, for bakken er myk. De bygde videre likevel. Det tok nesten 200 år.',
+    },
+    {
+        id: 'colosseum',
+        navn: 'Colosseum',
+        sted: 'Roma',
+        tekst: 'Her så 50 000 mennesker på at gladiatorer sloss. I middelalderen hentet folk stein herfra til å bygge nye hus.',
+    },
+    {
+        id: 'etna',
+        navn: 'Fjellet som spruter ild',
+        sted: 'Etna på Sicilia',
+        tekst: 'Etna er en av de mest aktive vulkanene i verden. Bønder dyrker likevel druer der, for asken gjør jorda god.',
+    },
+    {
+        id: 'olympos',
+        navn: 'Gudenes fjell',
+        sted: 'Olympos i Hellas',
+        tekst: 'De gamle grekerne trodde at Zevs og de andre gudene bodde på toppen. Den er 2918 meter høy.',
+    },
+    {
+        id: 'pyramidene',
+        navn: 'Pyramidene',
+        sted: 'Giza i Egypt',
+        tekst: 'Den største er over 4500 år gammel. I nesten 4000 år var den det høyeste byggverket i verden.',
+    },
 ];
-
 export const funnet = (id: string) => FUNN.find((f) => f.id === id)!;
 
-const KART: Record<DelId, keyof typeof steder> = {
-    sild: 'sild',
-    oster: 'oster',
-    nord: 'vest',
-    konge: 'vest',
-    pels: 'ost',
-    verden: 'verden',
-};
-/** Steder som ikke har plass på kartet. */
-const SKJUL: Partial<Record<DelId, string[]>> = { verden: ['koln', 'rammelsberg'] };
+/** Hvalen og sjøormen er malt på selve kartet (kartbilde.ts). */
+export const HVAL = { x: 480, y: 1010 };
+export const SJOORM = { x: 700, y: 330 };
+
 type Sted = [number, number];
+/** Steder som ikke har plass på kartet. */
+const SKJUL = ['koln', 'rammelsberg'];
 /** Steder som er flyttet litt, så de ikke ligger oppå en by, et navn eller en vei. */
-const FLYTT: Partial<Record<keyof typeof steder, Record<string, Sted>>> = {
-    sild: { jelling: [640, 262], bremen: [395, 745], neuwerk: [440, 575] },
-    oster: {
-        uppsala: [925, 52],
-        falun: [800, 75],
-        vadstena: [650, 244],
-        neuwerk: [192, 572],
-        bremen: [215, 765],
-        ales: [816, 343],
-        malbork: [1150, 690],
-        jelling: [375, 385],
-    },
-    vest: {
-        borgund: [740, 140],
-        neuwerk: [619, 567],
-        bremen: [629, 665],
-        rammelsberg: [760, 735],
-        koln: [535, 743],
-        ales: [1076, 338],
-        arkona: [1087, 522],
-        uppsala: [1128, 114],
-        falun: [1009, 135],
-        vadstena: [972, 276],
-        malbork: [1388, 541],
-        sherwood: [229, 598],
-    },
-    verden: {
-        neuwerk: [935, 1050],
-        bremen: [905, 1200],
-        ales: [1475, 880],
-        uppsala: [1560, 395],
-        malbork: [1850, 1105],
-        stonehenge: [150, 1300],
-        sherwood: [225, 990],
-    },
-    ost: {
-        stonehenge: [10, 690],
-        neuwerk: [463, 567],
-        bremen: [452, 650],
-        rammelsberg: [582, 728],
-        uppsala: [931, 135],
-        falun: [816, 224],
-        vadstena: [821, 338],
-        ales: [899, 348],
-        arkona: [972, 561],
-        malbork: [1159, 603],
-        rav: [1185, 473],
-        visent: [1290, 671],
-        peipus: [1274, 390],
-    },
+const FLYTT: Record<string, Sted> = {
+    neuwerk: [935, 1050],
+    bremen: [905, 1200],
+    ales: [1475, 880],
+    uppsala: [1560, 395],
+    malbork: [1850, 1105],
+    stonehenge: [150, 1300],
+    sherwood: [225, 990],
+    avignon: [520, 1838],
+    pyramidene: [2972, 2752],
 };
 
-/** Alt som er å finne på dette kartet, og hvor det ligger. */
-export function funnPaa(del: DelId): { id: string; x: number; y: number }[] {
-    const k = KART[del];
-    const alle = steder[k] as unknown as Record<string, Sted>;
-    const { hval, sjoorm } = PYNT[del];
+/** Alt som er å finne på kartet, og hvor det ligger. */
+export function funnPaa(): { id: string; x: number; y: number }[] {
     return [
-        { id: 'hval', x: hval.x, y: hval.y - 8 },
-        { id: 'sjoorm', x: sjoorm.x, y: sjoorm.y - 10 },
-        ...Object.entries({ ...alle, ...FLYTT[k] })
-            .filter(([id]) => !SKJUL[del]?.includes(id))
+        { id: 'hval', x: HVAL.x, y: HVAL.y - 8 },
+        { id: 'sjoorm', x: SJOORM.x, y: SJOORM.y - 10 },
+        ...Object.entries({ ...(steder as unknown as Record<string, Sted>), ...FLYTT })
+            .filter(([id]) => !SKJUL.includes(id))
             .map(([id, [x, y]]) => ({ id, x, y })),
     ];
 }

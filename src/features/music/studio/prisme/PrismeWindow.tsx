@@ -19,7 +19,7 @@ import { LFO_SHAPES, longName, paramOf, PARAMS, type PrismePatch, type SourceId 
 import { link, load, nameMacro, put, setPrismeView, setShape, usePrisme, useWatch } from './state';
 
 const SELECT =
-    'focus-ring h-7 min-w-0 rounded-lg border-2 border-linje bg-side px-1 text-[max(13px,0.8125rem)] font-bold text-blekk pointer-coarse:h-10';
+    'focus-ring h-7 min-w-0 rounded-lg border-2 border-linje bg-side px-1 text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk pointer-coarse:h-10';
 
 const close = () => setPrismeView({ open: null, armed: null });
 
@@ -246,7 +246,7 @@ function Toggle({ track, patch, id, children }: PartProps & { id: string; childr
             type="button"
             aria-pressed={on}
             onClick={() => put(track.id, id, on ? 0 : 1)}
-            className={`pressable focus-ring h-7 shrink-0 rounded-full px-3 text-[max(13px,0.8125rem)] font-extrabold pointer-coarse:h-10 ${on ? 'bg-aksent text-white' : 'bg-pille text-dempet'}`}
+            className={`pressable focus-ring h-7 shrink-0 rounded-full px-3 text-[max(var(--minst,13px),0.8125rem)] font-extrabold pointer-coarse:h-10 ${on ? 'bg-aksent text-white' : 'bg-pille text-dempet'}`}
         >
             {children}
         </button>
@@ -368,7 +368,7 @@ function Route({ track, patch, x }: PartProps & { x: keyof typeof ROUTES }) {
             title={`${ROUTES[x]} går ${on ? '' : 'ikke '}gjennom filteret`}
             aria-label={`${ROUTES[x]} gjennom filteret`}
             onClick={() => put(track.id, `f_${x}`, on ? 0 : 1)}
-            className={`pressable focus-ring size-7 rounded-full text-[max(13px,0.8125rem)] font-extrabold pointer-coarse:size-9 ${on ? 'bg-blekk text-white' : 'bg-pille text-dempet'}`}
+            className={`pressable focus-ring size-7 rounded-full text-[max(var(--minst,13px),0.8125rem)] font-extrabold pointer-coarse:size-9 ${on ? 'bg-blekk text-white' : 'bg-pille text-dempet'}`}
         >
             {{ a: 'A', b: 'B', s: 'S', n: 'N' }[x]}
         </button>
@@ -424,7 +424,7 @@ function Chip({ track, patch, id, small }: PartProps & { id: SourceId; small?: b
                     setPrismeView({ armed: armed ? null : id });
                 }}
                 title={`Trykk her, og så på knottene ${name} skal bevege. Eller dra den dit.`}
-                className={`pressable focus-ring flex h-7 shrink-0 cursor-grab touch-none items-center gap-1.5 rounded-full border-2 text-[max(13px,0.8125rem)] font-bold pointer-coarse:h-10 ${small ? 'w-7 justify-center pointer-coarse:w-10' : 'px-2.5'} ${armed ? 'text-white' : 'bg-side text-blekk'}`}
+                className={`studio-kilde pressable focus-ring flex h-7 shrink-0 cursor-grab touch-none items-center gap-1.5 rounded-full border-2 text-[max(var(--minst,13px),0.8125rem)] font-bold pointer-coarse:h-10 ${small ? 'w-7 justify-center pointer-coarse:w-10' : 'px-2.5'} ${armed ? 'text-white' : 'bg-side text-blekk'}`}
                 style={{ borderColor: INK[id], ...(armed && { backgroundColor: INK[id] }) }}
             >
                 {armed ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
@@ -435,7 +435,7 @@ function Chip({ track, patch, id, small }: PartProps & { id: SourceId; small?: b
             {at && (
                 <span
                     style={{ left: at.x, top: at.y, backgroundColor: INK[id] }}
-                    className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] rounded-full px-3 py-1.5 font-bold whitespace-nowrap text-white shadow-lg"
+                    className="studio-kilde pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] rounded-full px-3 py-1.5 font-bold whitespace-nowrap text-white shadow-lg"
                 >
                     {name}
                 </span>
@@ -470,7 +470,7 @@ function MoveBox({ track, patch }: PartProps) {
                         role="tab"
                         aria-selected={tab === id}
                         onClick={() => setPrismeView({ tab: id, armed: null })}
-                        className={`focus-ring flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[max(13px,0.8125rem)] font-bold whitespace-nowrap pointer-coarse:h-10 ${tab === id ? 'bg-blekk text-white' : 'bg-pille text-blekk hover:bg-valgt'}`}
+                        className={`focus-ring flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold whitespace-nowrap pointer-coarse:h-10 ${tab === id ? 'bg-blekk text-white' : 'bg-pille text-blekk hover:bg-valgt'}`}
                     >
                         <span
                             className="size-2.5 rounded-full ring-1 ring-white"
@@ -541,7 +541,7 @@ function MoveBox({ track, patch }: PartProps) {
                     ) : (
                         <>
                             <div className="flex items-center gap-2">
-                                <span className="text-[max(13px,0.8125rem)] font-extrabold text-blekk">
+                                <span className="text-[max(var(--minst,13px),0.8125rem)] font-extrabold text-blekk">
                                     Beveger
                                 </span>
                                 <Chip {...part} id={tab} />
@@ -568,7 +568,7 @@ function LinkRow(props: PartProps & { from: SourceId; to: string; size: number }
     const { track, patch, from, to, size } = props;
     const targets = PARAMS.filter((p) => p.moves);
     return (
-        <li className="flex items-center gap-2 text-[max(13px,0.8125rem)]">
+        <li className="flex items-center gap-2 text-[max(var(--minst,13px),0.8125rem)]">
             <select
                 aria-label="Knotten som beveges"
                 value={to}
@@ -620,7 +620,7 @@ function EndBox(part: PartProps) {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`focus-ring h-7 rounded-full px-3 text-[max(13px,0.8125rem)] font-bold pointer-coarse:h-10 ${tab === id ? 'bg-blekk text-white' : 'bg-pille text-blekk hover:bg-valgt'}`}
+            className={`focus-ring h-7 rounded-full px-3 text-[max(var(--minst,13px),0.8125rem)] font-bold pointer-coarse:h-10 ${tab === id ? 'bg-blekk text-white' : 'bg-pille text-blekk hover:bg-valgt'}`}
         >
             {text}
         </button>
@@ -690,7 +690,7 @@ function Macros({ track, patch }: PartProps) {
                                     e.stopPropagation();
                                     if (e.key === 'Enter') e.currentTarget.blur();
                                 }}
-                                className="focus-ring absolute -top-0.5 left-0 z-10 h-6 w-24 rounded border border-linje bg-side px-1 text-[max(13px,0.8125rem)]"
+                                className="focus-ring absolute -top-0.5 left-0 z-10 h-6 w-24 rounded border border-linje bg-side px-1 text-[max(var(--minst,13px),0.8125rem)]"
                             />
                         ) : null}
                         <div
@@ -724,7 +724,7 @@ function Help({ patch }: { patch: PrismePatch }) {
     if (armed) {
         return (
             <p
-                className="min-w-0 flex-1 truncate rounded-full px-3 py-1 text-under font-bold text-white"
+                className="studio-kilde min-w-0 flex-1 truncate rounded-full px-3 py-1 text-under font-bold text-white"
                 style={{ backgroundColor: INK[armed] }}
             >
                 Trykk på en knott, så beveger {sourceName(armed, patch.macros)} den. Dra opp eller

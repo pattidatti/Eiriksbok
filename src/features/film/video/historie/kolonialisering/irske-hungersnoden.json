@@ -1,0 +1,34 @@
+{
+  "film": "irland",
+  "tittel": "Den irske hungersnøden: da poteten råtnet",
+  "kilde": "/historie/kolonialisering/irske-hungersnoden",
+  "varighet": 240.25,
+  "laget": "2026-12-30T04:46:58Z",
+  "utgave": "a027c3d3ea10",
+  "kapitler": [
+    {
+      "navn": "Én natt i september",
+      "start": 0
+    },
+    {
+      "navn": "Hvem eier jorda?",
+      "start": 40.4
+    },
+    {
+      "navn": "Millioner av kopier",
+      "start": 76.3
+    },
+    {
+      "navn": "Hjelpen som stoppet",
+      "start": 115.1
+    },
+    {
+      "navn": "To slags skip",
+      "start": 184.3
+    },
+    {
+      "navn": "De tomme husene",
+      "start": 211.5
+    }
+  ]
+}

@@ -1,16 +1,18 @@
 // Tjernene og fossene. Vannflata følger bunnen, og fossen følger stupet den faller utfor.
 
 import * as T from 'three';
-import { FASTEFORMER, formerNaer, fossAv, type Form, type Foss } from '../regler/former';
+import { FASTEFORMER, formerNaer, fossAv, tjernVed, type Form, type Foss } from '../regler/former';
 import { hoyde } from '../regler/kart';
 import { bland, klem, lagTilfeldig } from '../regler/tall';
-import { felles, kobleDis } from './bygg';
+import { felles, kobleDis, kvalitet } from './bygg';
+import { dybdeverdier, mykKant } from './grafikkbiter';
 
 const fosstoff = () => {
     const m = new T.MeshLambertMaterial({
         transparent: true,
         depthWrite: false,
         side: T.DoubleSide,
+        forceSinglePass: true,
     });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -132,6 +134,8 @@ const flate = (f: Form) => {
         n = N + 1,
         p: number[] = [],
         dyp: number[] = [],
+        inni: boolean[] = [],
+        tj = { d: 0, y: 0 },
         ix: number[] = [];
     for (let j = 0; j < n; j++)
         for (let i = 0; i < n; i++) {
@@ -139,11 +143,16 @@ const flate = (f: Form) => {
                 z = j * d - side;
             p.push(x, 0, z);
             dyp.push(v.y - hoyde(v.x + x, v.z + z));
+            // Bak strandkanten kan landet falle bort. Der skal det ikke ligge vann i lufta.
+            inni.push(tjernVed(v.x + x, v.z + z, tj).d < 1.5);
         }
     for (let j = 0; j < N; j++)
         for (let i = 0; i < N; i++) {
             const a = j * n + i;
-            if (Math.max(dyp[a], dyp[a + 1], dyp[a + n], dyp[a + n + 1]) > -0.1)
+            if (
+                [a, a + 1, a + n, a + n + 1].some((q) => inni[q]) &&
+                Math.max(dyp[a], dyp[a + 1], dyp[a + n], dyp[a + n + 1]) > -0.1
+            )
                 ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
         }
     const g = new T.BufferGeometry();
@@ -203,20 +212,22 @@ export class Fosser {
                     lys: felles.lavfarge,
                     dis: felles.himmelDis,
                     natt: felles.natt,
+                    ...(kvalitet.niva > 1 && dybdeverdier()),
                 },
-                vertexShader: `attribute vec4 plass; uniform float tid; varying vec2 vU; varying float vA; varying float vF; varying float vL;
+                vertexShader: `attribute vec4 plass; uniform float tid; varying vec2 vU; varying float vA; varying float vF; varying float vL; varying vec2 vDyp;
  void main(){
   vF = fract(sin(dot(plass.xz, vec2(12.9898, 78.233))) * 43758.5453);
   float t = fract(tid * mix(.16, .05, smoothstep(4., 20., plass.w)) + vF * 7.);
   vec4 v = viewMatrix * vec4(plass.xyz + vec3(sin(vF * 40.) * t, t * 1.1, cos(vF * 40.) * t) * plass.w * .7, 1.);
   v.xy += position.xy * plass.w * (.45 + .75 * t);
-  vU = position.xy; vA = sin(t * 3.1416); vL = length(v.xyz);
+  vU = position.xy; vA = sin(t * 3.1416); vL = length(v.xyz); vDyp = vec2(-v.z, plass.w);
   gl_Position = projectionMatrix * v;
  }`,
-                fragmentShader: `varying vec2 vU; varying float vA; varying float vF; varying float vL; uniform sampler2D stoyT; uniform vec3 lys, dis; uniform float tid, natt;
+                fragmentShader: `varying vec2 vU; varying float vA; varying float vF; varying float vL; varying vec2 vDyp; uniform sampler2D stoyT; uniform vec3 lys, dis; uniform float tid, natt;
+ ${mykKant(kvalitet.niva)}
  void main(){
   float r = length(vU), n = texture2D(stoyT, vU * .13 + vF + vec2(0., tid * .01)).r;
-  float a = smoothstep(1., .15, r + (n - .5) * .7) * vA * .5 * smoothstep(1.5, 9., vL);
+  float a = smoothstep(1., .15, r + (n - .5) * .7) * vA * .5 * smoothstep(1.5, 9., vL) * mykKant(vDyp.x, vDyp.y * .9);
   if (a < .01) discard;
   gl_FragColor = vec4(mix(mix(vec3(1.), lys, .3 + natt * .6), dis, clamp(vL / 5000., 0., .7)), a);
  }`,

@@ -3,14 +3,14 @@
 import * as T from 'three';
 import { ARTER, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
-import { rutetall } from '../regler/tall';
-import type { Krukke, Tingen } from '../regler/ting';
-import { Mange, felles, fro, ny, rent, stoff } from './bygg';
+import { klem, rutetall } from '../regler/tall';
+import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
+import { Mange, egneFarger, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted } from './ild';
 import * as mod from './modeller';
 import { tingmodell } from './tingdeler';
-import { HOYDE } from './monstre';
+import { FALL, HOYDE } from './monstre';
 import { Myk } from './myk';
 
 type Bit = {
@@ -66,6 +66,7 @@ const F: Record<string, T.Color> = {};
 export const farge = (c: string) => (F[c] ??= new T.Color(c));
 const HVIT = new T.Color(1, 1, 1);
 
+const STILLE = { x: 0, z: 0 };
 export class Effekter {
     readonly rot = new T.Group();
     private biter: Bit[] = [];
@@ -87,6 +88,43 @@ export class Effekter {
     private bak: Mange;
     private liv: Mange;
     private ting: Partial<Record<Tingen, Mange>> = {};
+    private tingmat = stoff();
+    /** Der skjæret rundt ilden ligger: høyden i midten, der det skal ligge, og hvor bratt det er. */
+    private skinnplass = new Map<string, [bunn: number, y: number, hx: number, hz: number]>();
+    /**
+     * Skjæret er ei flat skive. Den følger helningen så langt ut som den rekker, og løftes over det som
+     * stikker opp. Ellers kuttet bakken den med en rett, skarp kant.
+     */
+    private skinn(x: number, z: number, s: number) {
+        const bunn = this.gulv(x, z),
+            navn = `${x.toFixed(1)},${z.toFixed(1)}`;
+        let q = this.skinnplass.get(navn);
+        if (!q || Math.abs(q[0] - bunn) > 0.05) {
+            const d = s * 0.6,
+                [a, b, c, e] = [
+                    this.gulv(x + d, z),
+                    this.gulv(x - d, z),
+                    this.gulv(x, z + d),
+                    this.gulv(x, z - d),
+                ],
+                // En vegg eller en stein rett ved siden av er ikke helning.
+                hx = klem((a - b) / (2 * d), -0.6, 0.6),
+                hz = klem((c - e) / (2 * d), -0.6, 0.6),
+                over = Math.max(a - hx * d, b + hx * d, c - hz * d, e + hz * d) - bunn;
+            q = [bunn, bunn + klem(over, 0, 0.45) + 0.1, hx, hz];
+            if (this.skinnplass.size > 300) this.skinnplass.clear();
+            this.skinnplass.set(navn, q);
+        }
+        this.flekker.legg('skinn', x, q[1], z, s, 1, q[2], q[3]);
+    }
+    private lagTing(t: Tingen) {
+        return (this.ting[t] = new Mange(this.rot, tingmodell(t), 30, this.tingmat));
+    }
+    /** Lager det som kan falle på bakken, på forhånd, én ting om gangen. */
+    *forbered() {
+        for (const t of Object.keys(TING) as Tingen[])
+            if (!this.ting[t]) yield void this.lagTing(t).ferdig();
+    }
     /** Døde monstre som alt har løst seg opp. */
     private borte = new Set<number>();
     private vifter: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
@@ -214,6 +252,8 @@ export class Effekter {
             glo?: boolean;
             sprett?: boolean;
             spred?: number;
+            /** Alt flyr mest denne veien, i meter i sekundet. */
+            mot?: { x: number; z: number };
         } = {}
     ) {
         const {
@@ -225,6 +265,7 @@ export class Effekter {
             glo = false,
             sprett = true,
             spred = 0.2,
+            mot = STILLE,
         } = o;
         for (let i = 0; i < n && this.biter.length < 480; i++) {
             const a = Math.random() * 6.283,
@@ -233,9 +274,9 @@ export class Effekter {
                 x: x + (Math.random() - 0.5) * spred,
                 y: y + (Math.random() - 0.5) * spred,
                 z: z + (Math.random() - 0.5) * spred,
-                vx: Math.cos(a) * v,
+                vx: Math.cos(a) * v + mot.x * (0.5 + Math.random() * 0.5),
                 vy: opp * (0.4 + Math.random() * 0.8),
-                vz: Math.sin(a) * v,
+                vz: Math.sin(a) * v + mot.z * (0.5 + Math.random() * 0.5),
                 liv: 0,
                 maks: liv * (0.6 + Math.random() * 0.7),
                 s: s * (0.6 + Math.random() * 0.8),
@@ -291,7 +332,16 @@ export class Effekter {
         });
     }
     /** Buen etter våpenet. `vei` 1 er fra høyre, 2 fra venstre, 3 ovenfra og 4 hele veien rundt. */
-    slagbue(x: number, y: number, z: number, r: number, stor: number, vei: number) {
+    slagbue(
+        x: number,
+        y: number,
+        z: number,
+        r: number,
+        stor: number,
+        vei: number,
+        /** Trinnet på våpenet. Buen har den samme fargen som det. */
+        vaapen = 0
+    ) {
         const b = this.bue,
             u = b.material.uniforms;
         b.position.set(x, y + (vei === 3 ? 0.25 : 0), z);
@@ -305,7 +355,7 @@ export class Effekter {
         u.spenn.value = vei === 4 ? 6.283 : vei === 3 ? 2.7 : 2.75;
         u.midt.value = vei === 3 ? 0.55 : 0;
         u.vei.value = vei === 1 || vei === 4 ? 1 : -1;
-        u.farge.value.set(vei > 2 ? '#ffb23f' : '#8fd0ff');
+        u.farge.value.set(VAAPEN[vaapen].bue);
         b.visible = true;
         this.buetid = BUETID;
     }
@@ -442,7 +492,7 @@ export class Effekter {
                 l.z += l.vz * dt;
                 l.y = Math.max(this.gulv(l.x, l.z) + 0.1, l.y + l.vy * dt);
             }
-            const m = (this.ting[l.t] ??= new Mange(this.rot, tingmodell(l.t), 30, stoff()));
+            const m = this.ting[l.t] ?? this.lagTing(l.t);
             for (let i = 0; i < Math.min(l.n, 3); i++)
                 m.legg(l.x + i * 0.12, l.y + i * 0.2, l.z, l.liv * 5 + i, 0.9);
             return true;
@@ -496,7 +546,7 @@ export class Effekter {
                 b1z += z;
                 bn++;
                 flekker.legg('svidd', x, y + 0.03, z, stor * 1.3, kraft, hx, hz, 1);
-                if (v < 0.25) flekker.legg('skinn', x, y + 0.08, z, 4.2 * kraft, 1, hx, hz);
+                if (v < 0.25) this.skinn(x, z, 4.2 * kraft);
             } else if (r.gress > 0)
                 flekker.legg('svidd', x, y + 0.03, z, stor * 1.25, 1, hx, hz, 0);
             if (r.olje > 0)
@@ -551,7 +601,7 @@ export class Effekter {
             const [x, y, z, s] = this.bestilt.slice(i, i + 4),
                 u = Math.abs((x * 0.37 + z * 0.71) % 1);
             ild.legg(x, y, z, s, u);
-            if (s > 0.35) flekker.legg('skinn', x, this.gulv(x, z) + 0.1, z, 2.2 + s * 2.6, 1);
+            if (s > 0.35) this.skinn(x, z, 2.2 + s * 2.6);
             // To mindre tunger foran og bak gjør bålet rundt.
             if (s > 0.55) {
                 ild.legg(x + 0.26 * s, y, z + 0.18 * s, s * 0.62, u + 0.31, 1, 1, 0);
@@ -685,7 +735,7 @@ export class Effekter {
             }
             this.sist.set(k.id, k.truffet);
             if (k.t !== 'dod') this.borte.delete(k.id);
-            else if (k.tid >= 0.42 && !this.borte.has(k.id)) {
+            else if (k.tid >= FALL[k.dyr].los && !this.borte.has(k.id)) {
                 this.borte.add(k.id);
                 const st = HOYDE[k.dyr] * 0.42 * (k.stor ?? 1),
                     y = hoydeAv(k) + st * 0.5,
@@ -759,7 +809,7 @@ const strek = (
     if (m.m.count >= m.m.instanceMatrix.count) return;
     V.set(dx, 0, 0).applyQuaternion(BLIKK);
     m.m.setMatrixAt(m.m.count, M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b, 1, 1)));
-    m.m.setColorAt(m.m.count, c);
+    c.toArray(egneFarger(m.m), m.m.count * 3);
     m.m.count++;
 };
 const ROYK = [new T.Color('#8d8794'), new T.Color('#3d3645')],
@@ -886,6 +936,7 @@ const buestoff = () =>
   vec3 c = mix(farge, vec3(1.), .1 + .9 * kjerne);
   gl_FragColor = vec4(c, a * (.5 + .5 * kjerne));
   #include <colorspace_fragment>
+  ${kvalitet.niva > 1 ? 'gl_FragColor.rgb *= 1. + 1.3 * kjerne;' : ''}
  }`,
     });
 const VN = 18,

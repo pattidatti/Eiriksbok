@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Replace, Wand2 } from 'lucide-react';
 import { touch } from './actions';
 import { repeatCurves } from './curves';
-import { placeIn, usePlayhead } from './hooks';
+import { placeIn, usePlayhead, useRoom } from './hooks';
 import { padName } from './kits';
-import { mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
+import { clamp, mapClip, newId, TRACK_COLORS, type Clip, type Note, type Track } from './model';
 import { SmallButton } from './parts';
 import { ToolStrip } from './ToolStrip';
 import { DRUMS } from './sounds';
@@ -65,7 +65,7 @@ const at = (note: Note, drum: number, step: number) =>
 export function DrumEditor({ clip, track, keyId }: DrumEditorProps) {
     const compact = useCompact();
     const scale = useScale();
-    const [CELL, ROW, NAMES] = (compact ? [42, 42, 128] : [30, 24, 148]).map((v) => v * scale);
+    const [least, ROW, NAMES] = (compact ? [42, 42, 128] : [30, 24, 148]).map((v) => v * scale);
     const [pen, setPen] = useState<Pen>('slag');
     const [tools, setTools] = useState(false);
     const weak = pen === 'svakt';
@@ -81,6 +81,9 @@ export function DrumEditor({ clip, track, keyId }: DrumEditorProps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [clip.id]);
     const steps = Math.max(1, Math.round(clip.src / STEP));
+    // Korte klipp får bredere ruter, så feltet er fullt.
+    const room = useRoom(scroller);
+    const CELL = clamp(Math.floor((room - NAMES - 24) / steps), least, least * 2);
 
     usePlayhead((beat) => {
         if (!line.current) return;
@@ -308,7 +311,7 @@ export function DrumEditor({ clip, track, keyId }: DrumEditorProps) {
                                             style={{ width: CELL }}
                                         >
                                             <span
-                                                className={`grid h-full place-items-center overflow-hidden rounded-md text-[max(13px,0.8125rem)] leading-none font-bold text-blekk transition-transform duration-100 ${
+                                                className={`grid h-full place-items-center overflow-hidden rounded-md text-[max(var(--minst,13px),0.8125rem)] leading-none font-bold text-blekk transition-transform duration-100 ${
                                                     hit
                                                         ? `${hit.chance === undefined ? TRACK_COLORS[track.color] : 'bg-side'} border-2 border-blekk ${hit.vel < 0.6 ? 'scale-75 opacity-70' : ''}`
                                                         : beat % 2 === 0

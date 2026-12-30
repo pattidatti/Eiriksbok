@@ -217,6 +217,21 @@ export const finnPlass = (t: Tomt, l: Kloss[], slag: Klosslag, p: Pek, r: number
         const [ax, az] = p.paa === 'vegg' ? [p.fx, p.fz] : [p.x, p.z];
         let i = Math.floor((ax - X) / RUTE),
             j = Math.floor((az - Z) / RUTE);
+        // Står du ute og peker på huset med et tak, er det rommet bak veggen du vil dekke, ikke gresset foran.
+        const gulvI = (a: number, b: number) =>
+            l.some((q) => erGulv(q.t) && q.i === a && q.j === b);
+        if (slag === 'tak' && !gulvI(i, j)) {
+            const [u, w] =
+                Math.abs(p.dx) > Math.abs(p.dz) ? [Math.sign(p.dx), 0] : [0, Math.sign(p.dz)];
+            for (let n = 1; n < 5 && (n < 2 || gulvI(i + u * n, j + w * n)); n++) {
+                const a = i + u * n,
+                    b = j + w * n;
+                if (!gulvI(a, b) || l.some((q) => q.t === 'tak' && q.i === a && q.j === b))
+                    continue;
+                [i, j] = [a, b];
+                break;
+            }
+        }
         const prov = (i: number, j: number): Kloss | null => {
             if (ute(i, j)) return null;
             const hs = new Set<number>(),
@@ -242,7 +257,13 @@ export const finnPlass = (t: Tomt, l: Kloss[], slag: Klosslag, p: Pek, r: number
                     if (d && !erTrapp(slag)) hs.add(q.h + ETASJE);
                 } else if (d && (slag === 'tak' || erGulv(slag))) hs.add(q.h);
             }
-            const ledig = [...hs].filter((h) => h < H && !opptatt(l, { t: slag, i, j, h, r })),
+            // Der det går oppover, kan gulvet ved siden av ligge lavere enn bakken her. Da ville det nye blitt borte.
+            const jorda = erGulv(slag)
+                    ? jordHer(t, [[X + (i + 0.5) * RUTE, Z + (j + 0.5) * RUTE]])
+                    : -1e9,
+                ledig = [...hs].filter(
+                    (h) => h < H && h >= jorda && !opptatt(l, { t: slag, i, j, h, r })
+                ),
                 // Peker du høyt på en vegg, mener du toppen av den.
                 { h, d } = naermest(ledig, p.paa === 'vegg' ? py + 2.5 : py + 0.3);
             const x = X + i * RUTE,
@@ -342,9 +363,15 @@ export const finnPlass = (t: Tomt, l: Kloss[], slag: Klosslag, p: Pek, r: number
               ];
     let hh = h;
     if (h < 0 || d > 6) {
+        // Peker du ved foten av en vegg som står, svarer vi med plassen oppå den. `vedSiden` tar det derfra.
+        const oppaa = () => {
+            const o = Math.min(...ledig.filter((q) => q > py));
+            return v.hoy >= ETASJE && o < H ? { t: slag, i, j, h: o, r: k } : null;
+        };
+        if (p.paa === 'vegg') return oppaa();
         if (p.paa !== 'bakke') return null;
         hh = jordHer(t, ender) - 1;
-        if (opptatt(l, { t: slag, i, j, h: hh, r: k })) return null;
+        if (opptatt(l, { t: slag, i, j, h: hh, r: k })) return oppaa();
     }
     // Utsiden vender bort fra gulvet, ellers bort fra deg.
     let ut: number;
@@ -353,6 +380,95 @@ export const finnPlass = (t: Tomt, l: Kloss[], slag: Klosslag, p: Pek, r: number
     if (r % 2) ut = 1 - ut;
     // r = k vender mot minus-siden, k + 2 mot pluss-siden.
     return { t: slag, i, j, h: hh, r: k + (ut ? 2 : 0) };
+};
+
+/* ---------- neste vegg ved siden av ---------- */
+/** Havner denne veggen rett oppå en annen? */
+export const oppaaVegg = (l: Kloss[], k: Kloss) =>
+    KLOSS[k.t].sort === 'kant' &&
+    KLOSS[k.t].hoy >= ETASJE &&
+    l.some(
+        (q) =>
+            KLOSS[q.t].sort === 'kant' &&
+            KLOSS[q.t].hoy >= ETASJE &&
+            q.i === k.i &&
+            q.j === k.j &&
+            q.r % 2 === k.r % 2 &&
+            q.h + ETASJE === k.h
+    );
+const hjorner = (i: number, j: number, r: number): [number, number][] => [
+    [i, j],
+    r % 2 ? [i, j + 1] : [i + 1, j],
+];
+/**
+ * Veggen ville havnet oppå en annen. Peker du ikke på toppen av den, er det plassen ved siden av du vil ha.
+ * Står veggen på et gulv, går det rundt gulvet, så rommet blir helt. Ellers fortsetter den rett fram.
+ */
+export const vedSiden = (l: Kloss[], k: Kloss): Kloss | null => {
+    const vegg = (i: number, j: number, r: number, h: number) =>
+            l.find(
+                (q) =>
+                    KLOSS[q.t].sort === 'kant' &&
+                    KLOSS[q.t].hoy >= ETASJE &&
+                    q.i === i &&
+                    q.j === j &&
+                    q.r % 2 === r % 2 &&
+                    Math.abs(q.h - h) <= 2
+            ),
+        start = vegg(k.i, k.j, k.r, k.h - ETASJE);
+    if (!start) return null;
+    const gulvet = (i: number, j: number, r: number) =>
+            rutene(i, j, r).map(([a, b]) =>
+                l.some((q) => erGulv(q.t) && q.i === a && q.j === b && Math.abs(q.h - start.h) <= 2)
+            ),
+        paaGulv = gulvet(start.i, start.j, start.r).some(Boolean),
+        iLufta = !!vegg(start.i, start.j, start.r, start.h - ETASJE),
+        sett = new Set([`${start.i},${start.j},${start.r % 2}`]),
+        rekke = [start];
+    for (const v of rekke) {
+        const r = v.r % 2;
+        for (const [a, b] of hjorner(v.i, v.j, r))
+            for (const [i, j, q] of [
+                // Rett fram først, så rundt hjørnet.
+                ...(r
+                    ? [
+                          [a, b, 1],
+                          [a, b - 1, 1],
+                          [a, b, 0],
+                          [a - 1, b, 0],
+                      ]
+                    : [
+                          [a, b, 0],
+                          [a - 1, b, 0],
+                          [a, b, 1],
+                          [a, b - 1, 1],
+                      ]),
+            ]) {
+                const nr = `${i},${j},${q}`;
+                if (sett.has(nr)) continue;
+                sett.add(nr);
+                if (i < 0 || j < 0 || (q ? i > RUTER || j >= RUTER : i >= RUTER || j > RUTER))
+                    continue;
+                const alt = vegg(i, j, q, start.h);
+                if (alt) {
+                    if (paaGulv || q === start.r % 2) rekke.push(alt);
+                    continue;
+                }
+                const g = gulvet(i, j, q);
+                if (paaGulv ? g[0] === g[1] : q !== start.r % 2) continue;
+                if (iLufta && !paaGulv && !vegg(i, j, q, start.h - ETASJE)) continue;
+                // Utsiden vender bort fra gulvet, eller samme vei som veggen ved siden av.
+                const ny = {
+                    ...k,
+                    i,
+                    j,
+                    h: start.h,
+                    r: paaGulv ? q + (g[0] ? 2 : 0) : start.r,
+                };
+                if (!opptatt(l, ny)) return ny;
+            }
+    }
+    return null;
 };
 
 /* ---------- taket former seg selv ---------- */

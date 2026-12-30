@@ -19,7 +19,7 @@ import { allBlocks, blockTrack, findAny, findBlock, STYLES } from './blocks/bloc
 import { progressionNames, setProgression } from './blocks/place';
 import { newDevice, DEVICES, type Device } from './devices';
 import { dragItem, loadItem, type Item } from './dnd';
-import { audition, stopAudition, tryOn } from './engine';
+import { audition, sampleSounds, stopAudition, tryOn } from './engine';
 import {
     CHAINS,
     LOOPS,
@@ -238,6 +238,8 @@ export function Browser({ project }: { project: Project }) {
     const trackId = useStudio((s) => s.trackId);
     const list = useRef<HTMLDivElement>(null);
     const file = useRef<HTMLInputElement>(null);
+    /** Eleven blar med piltastene fra søkefeltet, og skriver ikke. */
+    const browsing = useRef(false);
     const kits = useOwnKits((s) => s.kits);
     const groups = words.trim()
         ? search(project, words, kits)
@@ -295,12 +297,15 @@ export function Browser({ project }: { project: Project }) {
         if (by) {
             const next = rows[Math.min(rows.length - 1, Math.max(0, at + by))];
             if (!next) return;
+            browsing.current = true;
             run(() => {
                 pick(next);
                 list.current
                     ?.querySelector(`[data-vare="${keyOf(next)}"]`)
                     ?.scrollIntoView({ block: 'nearest' });
             });
+        } else if (e.key === ' ' && inSearch && browsing.current && sampleSounds()) {
+            run(stopAudition);
         } else if (e.key === 'Enter' && rows[Math.max(0, at)]) {
             const row = rows[Math.max(0, at)];
             run(() => (e.shiftKey ? play(row) : load(row)));
@@ -347,7 +352,7 @@ export function Browser({ project }: { project: Project }) {
                                 set({ shelf: id });
                                 list.current?.scrollTo(0, 0);
                             }}
-                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[max(13px,0.8125rem)] font-bold transition-colors ${on ? 'bg-blekk text-white' : 'text-blekk hover:bg-valgt'}`}
+                            className={`focus-ring flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 text-[max(var(--minst,13px),0.8125rem)] font-bold transition-colors ${on ? 'studio-topp' : 'text-blekk hover:bg-valgt'}`}
                         >
                             <Icon className="size-5" aria-hidden />
                             {name}
@@ -378,7 +383,10 @@ export function Browser({ project }: { project: Project }) {
                             aria-label="Søk i biblioteket"
                             placeholder="Søk"
                             value={words}
-                            onChange={(e) => setWords(e.target.value)}
+                            onChange={(e) => {
+                                browsing.current = false;
+                                setWords(e.target.value);
+                            }}
                             className="w-full min-w-0 bg-transparent text-under text-blekk outline-none"
                         />
                     </label>
@@ -397,7 +405,7 @@ export function Browser({ project }: { project: Project }) {
                     </button>
                 </div>
                 {LOOP_SHELF[shelf] && shelf !== 'beats' && !words.trim() && (
-                    <label className="block px-2 pb-2 text-[max(13px,0.8125rem)] font-bold text-blekk">
+                    <label className="block px-2 pb-2 text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk">
                         Akkorder
                         <select
                             value={progression}
@@ -452,7 +460,7 @@ export function Browser({ project }: { project: Project }) {
                     {groups.map((group) => (
                         <div key={group.name}>
                             {group.rows.length > 0 && (
-                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[max(13px,0.8125rem)] font-extrabold text-dempet">
+                                <h3 className="sticky top-0 z-10 bg-side px-3 pt-1.5 pb-0.5 text-[max(var(--minst,13px),0.8125rem)] font-extrabold text-dempet">
                                     {group.name}
                                 </h3>
                             )}
@@ -470,13 +478,21 @@ export function Browser({ project }: { project: Project }) {
                                             aria-selected={on}
                                             draggable={!compact}
                                             title={
-                                                row.title ?? 'Dobbeltklikk eller dra for å bruke'
+                                                playing === id
+                                                    ? 'Trykk igjen eller bruk mellomrom for å stoppe'
+                                                    : (row.title ??
+                                                      'Dobbeltklikk eller dra for å bruke')
                                             }
                                             onDragStart={(e) => {
                                                 stopAudition();
                                                 dragItem(e, row);
                                             }}
-                                            onClick={(e) => e.detail < 2 && pick(row)}
+                                            onClick={(e) => {
+                                                if (e.detail > 1) return;
+                                                // Et nytt trykk på det som høres, stopper det.
+                                                if (playing === id) stopAudition();
+                                                else pick(row);
+                                            }}
                                             onDoubleClick={() => load(row)}
                                             className={`group flex items-center gap-1 pr-1 pl-3 text-blekk ${compact ? 'h-12 min-w-0 text-base' : 'h-8 cursor-grab text-under'} ${on ? 'bg-valgt font-bold' : 'hover:bg-band'}`}
                                         >
@@ -484,7 +500,7 @@ export function Browser({ project }: { project: Project }) {
                                                 {row.name}
                                             </span>
                                             {row.hint && (
-                                                <span className="truncate text-[max(13px,0.8125rem)] text-dempet">
+                                                <span className="truncate text-[max(var(--minst,13px),0.8125rem)] text-dempet">
                                                     {row.hint}
                                                 </span>
                                             )}

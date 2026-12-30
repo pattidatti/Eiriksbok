@@ -43,8 +43,8 @@ export class Toppene {
 
     constructor(s: Spill, hoy: boolean) {
         this.s = s;
-        this.stang = new Mange(s.ute, stangform(), 14, this.mat);
-        this.vimpel = new Mange(s.ute, vimpelform(), 14, this.mat, false);
+        this.stang = new Mange(s.ute, stangform(), 14, this.mat).hvert();
+        this.vimpel = new Mange(s.ute, vimpelform(), 14, this.mat, false).hvert();
         this.ring = new Mange(
             s.ute,
             new T.TorusGeometry(2.9, 0.17, hoy ? 7 : 5, hoy ? 40 : 26),
@@ -158,7 +158,7 @@ export class Toppene {
                 liv: 1.5,
                 g: 6,
             });
-        s.gaXp('klatre', Math.round(12 + h));
+        s.gaXp('klatre', Math.round(6 + h * 0.6));
         s.faPenger(3 + Math.round(h / 4), x, y + 1.4, z);
         if (slag === 'spir') s.faLysfro(x, y + 1.2, z);
         s.tavle.endret();
@@ -199,7 +199,8 @@ export class Toppene {
     tegn(d: Deler, soyler: [x: number, y: number, z: number, h: number][]) {
         const t = felles.tid.value,
             j = this.s.jeg,
-            svever = this.s.kropp.modus === 'sveve';
+            svever = this.s.kropp.modus === 'sveve',
+            vinge = this.s.kropp.harVinge && !this.s.falk.laaner;
         for (const m of [this.stang, this.vimpel, this.ring]) m.tom();
         for (const q of this.liste) {
             const { x, y, z } = q.t,
@@ -220,6 +221,8 @@ export class Toppene {
             );
             if (u < 1 && q.d < 260)
                 d.gloen(x, y + 1.1, z, 1.6 + 0.4 * Math.sin(t * 2), NESTE, 0.55);
+            // Vinden og ringene ser du først når du har noe å fange dem med.
+            if (!vinge) continue;
             for (const w of q.vind)
                 if (Math.hypot(w.x - j.x, w.z - j.z) < 260)
                     soyler.push([w.x, w.y, w.z, w.topp - w.y]);

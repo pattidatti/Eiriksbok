@@ -1,0 +1,98 @@
+// Speilet: eleven ser figuren sin forfra og velger hår, klær og farger. Endringene vises med en gang.
+
+import { useEffect, useState } from 'react';
+import { dempet } from './brukspill';
+import { Tegn } from './drakt/tegn';
+import { Tittel } from './drakt/tittel';
+import { useKlaer } from './klaer';
+import { Klesvalg } from './klesvalg';
+import { KAPPER, harKappe } from './regler/utseende';
+import type { Spill } from './spill';
+
+export const Speil = ({ s }: { s: Spill }) => {
+    const { v, bytt, tilfeldig } = useKlaer(s),
+        [demp] = useState(() => dempet(s)),
+        [gjemt, settGjemt] = useState(s.skatter.hjelmGjemt);
+    useEffect(() => {
+        s.speil(true);
+        return () => s.speil(false);
+    }, [s]);
+    return (
+        <div
+            className="taake-speil"
+            style={{ '--demp': demp } as React.CSSProperties}
+            role="dialog"
+            aria-label="Hår og klær"
+        >
+            <header>
+                <Tittel>Hår og klær</Tittel>
+                <button
+                    type="button"
+                    className="lukk"
+                    aria-label="Lukk"
+                    onClick={() => s.vindu(null)}
+                >
+                    <Tegn n="lukk" />
+                </button>
+            </header>
+            <div className="taake-speilvalg taake-klaer">
+                {/* Øverst, for hjelmen skjuler håret du velger under. */}
+                {s.sp.utstyr.hjelm > 0 && (
+                    <>
+                        <h3>Hjelm</h3>
+                        <div className="ord">
+                            {[false, true].map((g) => (
+                                <button
+                                    key={String(g)}
+                                    type="button"
+                                    className={gjemt === g ? 'paa' : ''}
+                                    onClick={() => {
+                                        if (g !== s.skatter.hjelmGjemt) s.skatter.gjemHjelm();
+                                        settGjemt(g);
+                                    }}
+                                >
+                                    {g ? 'Gjem den' : 'Vis den'}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
+                <Klesvalg v={v} bytt={bytt} />
+                <h3>Kappe</h3>
+                <div className="ord">
+                    <button
+                        type="button"
+                        className={v.kappe === 0 ? 'paa' : ''}
+                        onClick={() => bytt({ kappe: 0 })}
+                    >
+                        Ingen
+                    </button>
+                    {KAPPER.map((k, i) => {
+                        const har = harKappe(s.sp.gjort, i + 1);
+                        return (
+                            <button
+                                key={k.navn}
+                                type="button"
+                                className={v.kappe === i + 1 ? 'paa' : ''}
+                                disabled={!har}
+                                onClick={() => bytt({ kappe: i + 1 })}
+                            >
+                                <i style={{ background: k.farge }} />
+                                {har ? k.navn : k.av}
+                                {!har && <Tegn n="laas" />}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+            <footer>
+                <button type="button" onClick={tilfeldig}>
+                    <Tegn n="terning" /> Overrask meg
+                </button>
+                <button type="button" className="hoved" onClick={() => s.vindu(null)}>
+                    Ferdig
+                </button>
+            </footer>
+        </div>
+    );
+};

@@ -1,84 +1,110 @@
 // Rammen rundt alle vinduer. Har vinduet en `hvem`, står den personen bak disken og sier noe.
 
 import { useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
-import { useSpill } from './brukspill';
-import { useFlytt } from './flytt';
+import { dempet, useVelg } from './brukspill';
+import { Tegn } from './drakt/tegn';
+import { Tittel } from './drakt/tittel';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
+import type { Mester } from './regler/prover';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
-import type { Vinduslag } from './stand';
+import { gevinst } from './stand';
 
 /** De som jobber ved benkene, er bare i byen. Ute i skogen lager du ting alene. */
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
 /** Her betaler du eller får betalt, så her ser du hvor mye du har. */
-const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk'];
+const HANDEL: Rolle[] = ['marked', 'tomt', 'kart', 'kusk', 'stall'];
 
 export const Ramme = ({
     s,
-    id,
     tittel,
     under,
     hvem,
+    sier,
     bred,
+    faner,
+    fot,
+    utbrett,
     children,
 }: {
     s: Spill;
-    id: Vinduslag;
     tittel: string;
     under?: string;
     hvem?: Rolle;
+    /** Det personen sier. Ellers blir det en vanlig hilsen. */
+    sier?: string;
     bred?: boolean;
+    /** Bokmerkene øverst. */
+    faner?: ReactNode;
+    /** Tegningen nederst på sida. Den ruller ikke. */
+    fot?: ReactNode;
+    /** Innholdet fyller hele sida, og tittelen ligger oppå. */
+    utbrett?: boolean;
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
-            hvem && (!BARE_I_BYEN.includes(hvem) || Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS)
+            hvem &&
+            (!BARE_I_BYEN.includes(hvem) ||
+                (Math.hypot(s.jeg.x, s.jeg.z) < BYRADIUS && !s.mestrene.sover(hvem as Mester)))
                 ? { hvem, sier: hils(hvem) }
                 : null
         ),
         [borte, settBorte] = useState(false),
-        fjes = person && !borte,
-        { boks, haandtak } = useFlytt(id),
-        lag = useSpill(s).vinduer.indexOf(id);
+        [demp] = useState(() => dempet(s)),
+        // Fikk du noe stort, toner boka bort så lenge det vises.
+        viker = useVelg(s, (q) => gevinst(q.tavle.s)),
+        fjes = person && !borte;
     return (
         <div
-            ref={boks}
-            className={`taake-vindu ${id} ${bred ? 'bred' : ''} ${fjes ? 'fjes' : ''}`}
-            style={{ zIndex: lag + 1 }}
-            role="dialog"
-            aria-label={tittel}
-            // Vinduet du rører ved, legger seg øverst.
-            onPointerDownCapture={() => s.tavle.loft(id)}
-            // Ellers ville mellomrom trykke på knappen igjen i stedet for å hoppe.
-            onClick={(e) => e.detail && (e.target as HTMLElement).closest('button')?.blur()}
+            className={`taake-bak ${fjes ? 'fjes' : ''} ${viker ? 'viker' : ''}`}
+            onPointerDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (viker) s.tavle.videre();
+                else s.vindu(null);
+            }}
         >
-            <header {...haandtak}>
-                {fjes && (
-                    <img
-                        className="taake-person"
-                        src={folkebilde(person.hvem)}
-                        alt=""
-                        draggable={false}
-                        onError={() => settBorte(true)}
-                    />
-                )}
-                <h2>{tittel}</h2>
-                {person ? (
-                    <p className={fjes ? 'taake-sier' : ''}>{person.sier}</p>
-                ) : (
-                    under && <p>{under}</p>
-                )}
-                {person && HANDEL.includes(person.hvem) && (
-                    <p className="taake-pung">
-                        <i /> Du har <b>{s.sp.penger}</b> kobber
-                    </p>
-                )}
-                <button type="button" className="lukk" aria-label="Lukk" onClick={() => s.lukk(id)}>
-                    <X />
-                </button>
-            </header>
-            <div className="taake-innhold">{children}</div>
+            <div
+                className={`taake-vindu ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''} ${utbrett ? 'utbrett' : ''}`}
+                style={{ '--demp': demp } as React.CSSProperties}
+                role="dialog"
+                aria-label={tittel}
+                onClickCapture={() => s.tavle.trykk()}
+            >
+                <header>
+                    {fjes && (
+                        <img
+                            className="taake-person"
+                            src={folkebilde(person.hvem)}
+                            alt=""
+                            draggable={false}
+                            onError={() => settBorte(true)}
+                        />
+                    )}
+                    <Tittel key={tittel}>{tittel}</Tittel>
+                    {person ? (
+                        <p className={fjes ? 'taake-sier' : ''}>{sier ?? person.sier}</p>
+                    ) : (
+                        under && <p>{under}</p>
+                    )}
+                    {person && HANDEL.includes(person.hvem) && (
+                        <p className="taake-pung">
+                            <Tegn n="mynt" /> Du har <b>{s.sp.penger}</b> kobber
+                        </p>
+                    )}
+                    {faner && <nav className="taake-faner">{faner}</nav>}
+                    <button
+                        type="button"
+                        className="lukk"
+                        aria-label="Lukk"
+                        onClick={() => s.vindu(null)}
+                    >
+                        <Tegn n="lukk" />
+                    </button>
+                </header>
+                <div className="taake-innhold">{children}</div>
+                {fot}
+            </div>
         </div>
     );
 };

@@ -1,34 +1,42 @@
 // Vinduene: sekken, benkene, markedet, banken, kartet og resten.
 
 import { useState } from 'react';
-import { ArrowLeft, Check, Lock } from 'lucide-react';
-import { FERDIKON, useSpill } from './brukspill';
-import { lagreBilde, lagreLydvalg, lagrePlasser } from './lagring';
-import { demp, dempMusikk, lyd } from './lyd';
-import { HULER } from './regler/huler';
+import { Annenvindu } from './annen';
+import { useSpill, useVelg } from './brukspill';
+import { Ferdbilde } from './drakt/ferdbilde';
+import { Trengs } from './dukke';
+import { Tegn } from './drakt/tegn';
+import { lyd } from './lyd';
+import { useMesterfaner } from './mesterfaner';
+import { VED_BENKEN } from './mestrene';
+import { Mestervindu } from './mestervindu';
+import { eies, laast, navnPaa, veien } from './oppskrift';
 import { LITT, belonninger } from './regler/evner';
+import { HJERTESTEINER, HULER } from './regler/huler';
+import { gevinsten, utstyrFra } from './regler/neste';
+import { trengs } from './regler/prover';
+import { nykommer } from './regler/rolig';
 import { niva } from './regler/spiller';
-import { PAR } from './regler/stoffer';
 import {
     BENKNAVN,
     FERDIGHET,
-    KLAER,
     OPPSKRIFTER,
+    SEKKSALG,
     TING,
-    UTSTYRNAVN,
     antall,
+    harTil,
+    lag,
+    plassTil,
     legg,
-    skadeAv,
     xpFor,
     type Benk,
-    type Ferdighet,
-    type Krukke,
     type Oppskrift,
     type Sekk,
     type Tingen,
-    type Utstyr,
 } from './regler/ting';
+import { Pause } from './pause';
 import { Ramme } from './ramme';
+import { Oving, Plasser, Sekkvindu } from './sekkvindu';
 import {
     Kartvindu,
     Nabovindu,
@@ -37,156 +45,17 @@ import {
     Teigvindu,
     Tomtekontor,
 } from './samfunnvinduer';
+import { Flytt } from './flytt';
+import { Folkevindu } from './folk';
+import { Speil } from './speil';
+import { Falkvindu } from './falkvindu';
+import { Stallvindu } from './stallvindu';
+import { Vern } from './vern';
 import type { Spill } from './spill';
-import type { Vinduslag } from './stand';
+import type { Vindu } from './stand';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-/** Plassene i en sekk eller en bank. */
-export const Plasser = ({
-    sekk,
-    ikon,
-    valgt,
-    velg,
-}: {
-    sekk: Sekk;
-    ikon: Record<string, string>;
-    valgt?: number;
-    velg: (i: number) => void;
-}) => (
-    <div className="taake-plasser">
-        {sekk.map((p, i) => (
-            <button
-                key={i}
-                type="button"
-                className={`${p ? '' : 'tom'} ${valgt === i ? 'valgt' : ''}`}
-                disabled={!p}
-                title={p ? TING[p.t].navn : undefined}
-                onClick={() => velg(i)}
-            >
-                {p && (
-                    <>
-                        <img src={ikon[p.t]} alt={TING[p.t].navn} />
-                        {p.n > 1 && <b>{p.n}</b>}
-                    </>
-                )}
-            </button>
-        ))}
-    </div>
-);
-/** Alle ferdighetene. Trykk på en, så ser du alt den låser opp. */
-const Ferdigheter = ({ s, ikon }: Felles) => {
-    const [valgt, velg] = useState<Ferdighet | null>(null),
-        sp = s.sp;
-    if (valgt) {
-        const n = niva(sp, valgt);
-        return (
-            <div className="taake-stige">
-                <button type="button" onClick={() => velg(null)}>
-                    <ArrowLeft /> Alle ferdigheter
-                </button>
-                <h3>
-                    <img src={ikon[FERDIKON[valgt]]} alt="" />
-                    {FERDIGHET[valgt]} {n}
-                </h3>
-                <p>Hvert nivå: {LITT[valgt].toLowerCase()}.</p>
-                <ul>
-                    {belonninger(valgt).map((b, i) => (
-                        <li key={i} className={b.niva <= n ? 'har' : ''}>
-                            <em>{b.niva}</em>
-                            <img src={ikon[b.ikon]} alt="" />
-                            <div>
-                                <strong>{b.navn}</strong>
-                                <span>{b.om}</span>
-                            </div>
-                            {b.niva <= n ? <Check /> : <Lock />}
-                        </li>
-                    ))}
-                </ul>
-            </div>
-        );
-    }
-    return (
-        <ul className="taake-ferdigheter">
-            {(Object.keys(FERDIGHET) as Ferdighet[]).map((f) => {
-                const n = niva(sp, f),
-                    a = xpFor(n),
-                    b = xpFor(n + 1),
-                    neste = belonninger(f).find((q) => q.niva > n);
-                return (
-                    <li key={f}>
-                        <button type="button" onClick={() => velg(f)}>
-                            <img src={ikon[FERDIKON[f]]} alt="" />
-                            <div>
-                                <strong>{FERDIGHET[f]}</strong>
-                                <i>
-                                    <b style={{ width: `${((sp.xp[f] - a) / (b - a)) * 100}%` }} />
-                                </i>
-                                <span>{neste ? `${neste.niva}: ${neste.navn}` : LITT[f]}</span>
-                            </div>
-                            <em>{n}</em>
-                        </button>
-                    </li>
-                );
-            })}
-        </ul>
-    );
-};
-const Sekkvindu = ({ s, ikon }: Felles) => {
-    const [valgt, velg] = useState(-1),
-        sp = s.sp,
-        p = sp.sekk[valgt] ?? null,
-        u = sp.utstyr,
-        virker = (k: keyof Utstyr) =>
-            k === 'vaapen'
-                ? `Gjør rundt ${Math.round(skadeAv(u.vaapen, niva(sp, 'slaas')))} skade`
-                : k === 'klaer'
-                  ? KLAER[u.klaer].vern
-                      ? `Stopper ${Math.round(KLAER[u.klaer].vern * 100)} av 100 skade`
-                      : 'Varm, men stopper ingenting'
-                  : ['Treg', 'Halvannen gang så rask', 'Over dobbelt så rask'][u[k]];
-    return (
-        <Ramme s={s} id="sekk" tittel="Sekken">
-            <ul className="taake-utstyr">
-                {(['vaapen', 'oks', 'hakke', 'klaer'] as (keyof Utstyr)[]).map((k) => (
-                    <li key={k} title={`${UTSTYRNAVN(k, u[k])}. ${virker(k)}.`}>
-                        <img src={ikon[`${k}${u[k]}`]} alt={UTSTYRNAVN(k, u[k])} />
-                    </li>
-                ))}
-            </ul>
-            <Plasser sekk={sp.sekk} ikon={ikon} valgt={valgt} velg={velg} />
-            <div className="taake-valgt">
-                {p ? (
-                    <>
-                        <strong>{TING[p.t].navn}</strong>
-                        <p>{TING[p.t].om}</p>
-                        <div className="rad">
-                            {TING[p.t].slag === 'mat' && (
-                                <button type="button" className="hoved" onClick={() => s.spis()}>
-                                    Spis
-                                </button>
-                            )}
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    s.leggFra(valgt);
-                                    velg(-1);
-                                }}
-                            >
-                                Legg fra deg
-                            </button>
-                        </div>
-                    </>
-                ) : (
-                    <p>Trykk på en ting for å se hva den er. Utstyret mister du aldri.</p>
-                )}
-            </div>
-            <button type="button" onClick={() => s.veksle('krukkebok')}>
-                Krukkeboka
-            </button>
-        </Ramme>
-    );
-};
 export const Oppskriftrad = ({
     s,
     ikon,
@@ -194,72 +63,47 @@ export const Oppskriftrad = ({
     etter,
 }: Felles & { op: Oppskrift; etter?: () => void }) => {
     const sp = s.sp,
-        n = niva(sp, op.ferdighet),
-        laast = n < op.niva,
-        eier =
-            ('utstyr' in op.ut && sp.utstyr[op.ut.utstyr] >= op.ut.trinn) ||
-            ('sekk' in op.ut && sp.sekk.length >= op.ut.sekk),
-        kan = !laast && !eier && op.inn.every(([t, k]) => antall(sp.sekk, t) >= k),
-        navn =
-            'ting' in op.ut
-                ? TING[op.ut.ting].navn
-                : 'sekk' in op.ut
-                  ? `Sekk med ${op.ut.sekk} plasser`
-                  : UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
-        bilde =
-            'ting' in op.ut
-                ? op.ut.ting
-                : 'sekk' in op.ut
-                  ? 'sekk'
-                  : `${op.ut.utstyr}${op.ut.trinn}`,
+        stengt = laast(sp, op),
+        eier = eies(sp, op),
+        bank = s.bankVed,
+        kan = !stengt && !eier && harTil(sp.sekk, op, bank),
+        paa = utstyrFra(op),
+        bilde = 'ting' in op.ut ? op.ut.ting : paa!.join(''),
         lag = (ganger: number) => {
             for (let i = 0; i < ganger; i++) if (!s.lagTing(op)) break;
             etter?.();
         };
     return (
-        <li className={kan ? 'kan' : laast ? 'laast' : ''}>
+        <li className={kan ? 'kan' : stengt ? 'laast' : ''}>
             <img src={ikon[bilde]} alt="" className="stor" />
             <div className="om">
                 <strong>
-                    {navn}
+                    {navnPaa(op)}
                     {'ting' in op.ut && op.ut.n > 1 && ` × ${op.ut.n}`}
                 </strong>
-                {laast ? (
-                    <span>
-                        Krever {FERDIGHET[op.ferdighet]} {op.niva}
-                    </span>
+                {paa && !eier && (
+                    <span className="gir">{gevinsten(sp.utstyr, ...paa, niva(sp, 'slaas'))}</span>
+                )}
+                {stengt ? (
+                    <span>{veien(sp, op)}</span>
                 ) : eier ? (
                     <span>Du har denne eller en bedre.</span>
                 ) : (
-                    <span className="trengs">
-                        {op.inn.map(([t, k]) => {
-                            const har = antall(sp.sekk, t);
-                            return (
-                                <span
-                                    key={t}
-                                    className={har >= k ? 'har' : 'mangler'}
-                                    title={TING[t].navn}
-                                >
-                                    <img src={ikon[t]} alt={TING[t].navn} />
-                                    {Math.min(har, 99)}/{k}
-                                </span>
-                            );
-                        })}
-                    </span>
+                    <Trengs sekk={sp.sekk} bank={bank} op={op} ikon={ikon} />
                 )}
             </div>
-            {laast || eier ? (
+            {stengt || eier ? (
                 eier ? (
-                    <Check className="merke" />
+                    <Tegn n="hake" className="merke" />
                 ) : (
-                    <Lock className="merke" />
+                    <Tegn n="laas" className="merke" />
                 )
             ) : (
                 <button type="button" className="hoved" disabled={!kan} onClick={() => lag(1)}>
                     Lag
                 </button>
             )}
-            {'ting' in op.ut && kan && (
+            {'ting' in op.ut && kan && !s.oya.egen && (
                 <button type="button" onClick={() => lag(20)} title="Lag så mange du kan">
                     Alle
                 </button>
@@ -267,84 +111,126 @@ export const Oppskriftrad = ({
         </li>
     );
 };
-/** Det du kan lage nå, står først. Så det du mangler noe til, og til slutt det som er låst. */
-const oppskriftene = ({ sp }: Spill, benk: Benk) => {
-    const plass = (o: Oppskrift) =>
-        niva(sp, o.ferdighet) < o.niva
-            ? 10 + o.niva
-            : ('utstyr' in o.ut && sp.utstyr[o.ut.utstyr] >= o.ut.trinn) ||
-                ('sekk' in o.ut && sp.sekk.length >= o.ut.sekk)
-              ? 200
-              : o.inn.every(([t, n]) => antall(sp.sekk, t) >= n)
-                ? 0
-                : 1;
-    return OPPSKRIFTER.filter((o) => o.benk === benk).sort((a, b) => plass(a) - plass(b));
+/**
+ * Det du kan lage nå, står først, og så det du mangler noe til. Bare de to neste du kan lære, er med.
+ * En lang liste med låser gir ingen lyst til å begynne.
+ */
+const oppskriftene = (s: Spill, benk: Benk) => {
+    const { sp, bankVed } = s,
+        alle = OPPSKRIFTER.filter((o) => o.benk === benk),
+        mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
+        igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
+        senere = alle
+            .filter((o) => !eies(s.sp, o) && laast(s.sp, o))
+            .sort((a, b) => igjen(a) - igjen(b)),
+        // På øya ligger bare det framme som du skal lage der og da.
+        bare = s.oya.oppskrifter();
+    if (bare)
+        return {
+            naa: alle.filter((o) => bare.includes(o.id) && !eies(s.sp, o)),
+            snart: [],
+            resten: [],
+        };
+    return {
+        naa: alle
+            .filter((o) => !eies(s.sp, o) && !laast(s.sp, o))
+            .sort((a, b) => mangler(a) - mangler(b)),
+        snart: senere.slice(0, 2),
+        resten: [...senere.slice(2), ...alle.filter((o) => eies(s.sp, o))],
+    };
 };
-const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => (
-    <Ramme
-        s={s}
-        id={benk}
-        tittel={BENKNAVN[benk]}
-        hvem={
-            ({ arbeidsbenk: 'snekker', ovn: 'krukkemaker', smie: 'smed', gryte: 'kokk' } as const)[
-                benk
-            ]
-        }
-        under={
-            {
-                arbeidsbenk: 'Her fyller du krukker og syr klær.',
-                ovn: 'Her blir leire til krukker og malm til metall.',
-                smie: 'Her blir metall til verktøy og våpen.',
-                gryte: 'Her lager du mat. Mat gir liv når du er ute.',
-            }[benk]
-        }
-        bred
-    >
-        <ul className="taake-oppskrifter">
-            {oppskriftene(s, benk).map((o) => (
-                <Oppskriftrad key={o.id} s={s} ikon={ikon} op={o} />
-            ))}
-        </ul>
-        <p className="fot">
-            Sekken: {s.sp.sekk.filter((p) => p).length} av {s.sp.sekk.length} plasser er brukt.
-        </p>
-    </Ramme>
+/** Ferdighetene du øver på ved denne benken, og det neste du lærer. */
+const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
+    <ul className="taake-laerer">
+        {[...new Set(OPPSKRIFTER.filter((o) => o.benk === benk).map((o) => o.ferdighet))].map(
+            (f) => {
+                const n = niva(s.sp, f),
+                    neste = belonninger(f).find((q) => q.niva > n);
+                return (
+                    <li key={f}>
+                        <Ferdbilde f={f} n={n} />
+                        <div>
+                            <strong>
+                                {FERDIGHET[f]} <em>{n}</em>
+                            </strong>
+                            <Oving s={s} f={f} n={n} />
+                            <small>{neste ? `Nivå ${neste.niva}: ${neste.navn}` : LITT[f]}</small>
+                        </div>
+                    </li>
+                );
+            }
+        )}
+    </ul>
 );
-const Krukkebok = ({ s, ikon }: Felles) => {
-    const [a, settA] = useState<Krukke>('ild');
+const OMBENK: Record<Benk, string> = {
+    arbeidsbenk: 'Her fyller du krukker og syr klær.',
+    ovn: 'Her blir leire til krukker og malm til metall.',
+    smie: 'Her blir metall til verktøy og våpen.',
+    gryte: 'Her lager du mat. Mat gir liv når du er ute.',
+};
+/** Du har det som trengs, men ingenting av det du kan lage, får plass. */
+const trangt = (s: Spill, naa: Oppskrift[]) => {
+    const kan = naa.filter((o) => harTil(s.sp.sekk, o, s.bankVed)),
+        kopi = (l?: Sekk) => l?.map((p) => (p ? { ...p } : null));
+    return kan.length > 0 && !kan.some((o) => lag(kopi(s.sp.sekk)!, o, kopi(s.bankVed)));
+};
+const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
+    const [alt, settAlt] = useState(false),
+        [fane, faner] = useMesterfaner(s, benk, [['benk', BENKNAVN[benk]]]),
+        { naa: klare, snart, resten } = oppskriftene(s, benk),
+        // Rekkefølgen står stille mens vinduet er oppe. Ellers hopper en ny knapp inn under fingeren.
+        [rekke] = useState(() => klare.map((o) => o.id)),
+        plass = (o: Oppskrift) => (rekke.includes(o.id) ? rekke.indexOf(o.id) : 1e3),
+        naa = [...klare].sort((a, b) => plass(a) - plass(b)),
+        rad = (o: Oppskrift) => (
+            <Oppskriftrad
+                key={o.id}
+                s={s}
+                ikon={ikon}
+                op={o}
+                // På øya er det én ting å lage, og så er du ute igjen.
+                etter={s.oya.egen ? () => s.vindu(null) : undefined}
+            />
+        );
+    if (s.oya.egen)
+        return (
+            <Ramme s={s} tittel={s.oya.benknavn ?? (benk === 'gryte' ? 'Bålet' : BENKNAVN[benk])}>
+                <ul className="taake-oppskrifter">{naa.map(rad)}</ul>
+            </Ramme>
+        );
+    if (fane === 'prover')
+        return <Mestervindu s={s} ikon={ikon} m={VED_BENKEN[benk]} faner={faner} />;
     return (
         <Ramme
             s={s}
-            id="krukkebok"
-            tittel="Krukkeboka"
-            under="Alt virker på alt. Også på deg."
+            tittel={BENKNAVN[benk]}
+            hvem={VED_BENKEN[benk]}
+            under={OMBENK[benk]}
             bred
+            faner={faner}
         >
-            <div className="taake-krukkevalg">
-                {(['ild', 'olje', 'is', 'aate', 'royk', 'tau'] as Krukke[]).map((k) => (
-                    <button
-                        key={k}
-                        type="button"
-                        className={a === k ? 'paa' : ''}
-                        onClick={() => settA(k)}
-                    >
-                        <img src={ikon[k]} alt="" />
-                        {TING[k].navn}
-                    </button>
-                ))}
-            </div>
-            <p className="ingress">{TING[a].om}</p>
-            <ul className="taake-par">
-                {PAR.filter(([x, y]) => x === a || y === a).map(([x, y, t]) => (
-                    <li key={x + y}>
-                        <img src={ikon[x === a ? y : x]} alt="" />
-                        <div>
-                            <strong>+ {TING[x === a ? y : x].navn.toLowerCase()}</strong>
-                            <span>{t}</span>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            {naa.length > 0 && <ul className="taake-oppskrifter">{naa.map(rad)}</ul>}
+            {trangt(s, naa) && <p className="fot">Sekken er full. Legg noe i banken først.</p>}
+            {snart.length > 0 && (
+                <>
+                    <h3>Snart</h3>
+                    <ul className="taake-oppskrifter snart">{snart.map(rad)}</ul>
+                </>
+            )}
+            {alt && <ul className="taake-oppskrifter snart">{resten.map(rad)}</ul>}
+            {resten.length > 0 && !nykommer(s.sp) && (
+                <button
+                    type="button"
+                    className="taake-mer"
+                    onClick={() => {
+                        settAlt(!alt);
+                        lyd('klikk');
+                    }}
+                >
+                    {alt ? 'Vis mindre' : `Vis ${resten.length} til`}
+                </button>
+            )}
+            <Laerer s={s} benk={benk} />
         </Ramme>
     );
 };
@@ -361,7 +247,6 @@ const Bank = ({ s, ikon }: Felles) => {
     return (
         <Ramme
             s={s}
-            id="bank"
             tittel="Banken"
             hvem="bank"
             under="Det som ligger her, kan ingen ta. Trykk på en ting for å flytte den."
@@ -415,36 +300,53 @@ const SALG: Tingen[] = [
     'stjernemalm',
 ];
 const Marked = ({ s, ikon }: Felles) => {
-    const [fane, settFane] = useState<'selg' | 'kjop'>('selg'),
+    const [fane, faner] = useMesterfaner(s, 'marked', [
+            ['selg', 'Selg'],
+            ['kjop', 'Kjøp'],
+        ]),
         sp = s.sp,
-        har = [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))];
+        // Lista står stille så lenge vinduet er åpent. Ellers trykker du på raden som hoppet opp under
+        // fingeren din.
+        [har] = useState(() => [...new Set(sp.sekk.filter((p) => p).map((p) => p!.t))]),
+        // Den første dagen selger de det du kan bruke nå. Resten kommer når du har hatt det i hendene.
+        tilSalgs = nykommer(sp) ? SALG.filter((t) => sp.gjort[t] || trengs(sp, t)) : SALG,
+        [sekker] = useState(() => SEKKSALG.filter((q) => q.plasser > sp.sekk.length));
+    if (fane === 'prover') return <Mestervindu s={s} ikon={ikon} m="marked" faner={faner} />;
     return (
         <Ramme
             s={s}
-            id="marked"
             tittel="Markedet"
             hvem="marked"
             under={`Du har ${sp.penger} kobber. Prisene følger det som kommer inn til byen.`}
             bred
+            faner={faner}
         >
-            <div className="taake-faner">
-                <button
-                    type="button"
-                    className={fane === 'selg' ? 'paa' : ''}
-                    onClick={() => settFane('selg')}
-                >
-                    Selg
-                </button>
-                <button
-                    type="button"
-                    className={fane === 'kjop' ? 'paa' : ''}
-                    onClick={() => settFane('kjop')}
-                >
-                    Kjøp
-                </button>
-            </div>
             <ul className="taake-varer">
-                {(fane === 'selg' ? har : SALG).map((t) => {
+                {(fane === 'kjop' ? sekker : []).map((q) => {
+                    const kjopt = q.plasser <= sp.sekk.length,
+                        raad = kjopt || sp.penger >= q.pris;
+                    return (
+                        <li key={q.plasser} className={raad ? 'sekken raad' : 'sekken'}>
+                            <img src={ikon.sekk} alt="" />
+                            <div>
+                                <strong>Sekk med {q.plasser} plasser</strong>
+                                <span>
+                                    {q.pris} kobber
+                                    {!raad && `, du mangler ${q.pris - sp.penger}`}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                className="hoved"
+                                disabled={!raad || kjopt}
+                                onClick={() => s.kjopSekk(q)}
+                            >
+                                {kjopt ? 'Kjøpt' : 'Kjøp'}
+                            </button>
+                        </li>
+                    );
+                })}
+                {(fane === 'selg' ? har : tilSalgs).map((t) => {
                     const p = fane === 'selg' ? s.pris(t) : s.kjopspris(t),
                         e = s.prisendring(t);
                     return (
@@ -465,25 +367,31 @@ const Marked = ({ s, ikon }: Felles) => {
                             </div>
                             {fane === 'selg' ? (
                                 <>
-                                    <button type="button" onClick={() => s.selg(t, 1)}>
+                                    <button
+                                        type="button"
+                                        disabled={!antall(sp.sekk, t)}
+                                        onClick={() => s.selg(t, 1)}
+                                    >
                                         Selg 1
                                     </button>
                                     <button
                                         type="button"
-                                        className="hoved"
+                                        disabled={!antall(sp.sekk, t)}
                                         onClick={() => s.selg(t, 999)}
                                     >
-                                        Alle {antall(sp.sekk, t)}
+                                        {antall(sp.sekk, t)
+                                            ? `Alle ${antall(sp.sekk, t)}`
+                                            : 'Solgt'}
                                     </button>
                                 </>
                             ) : (
                                 <button
                                     type="button"
                                     className="hoved"
-                                    disabled={sp.penger < p}
+                                    disabled={sp.penger < p || !plassTil(sp.sekk, t)}
                                     onClick={() => s.kjop(t)}
                                 >
-                                    Kjøp
+                                    {plassTil(sp.sekk, t) ? 'Kjøp' : 'Full sekk'}
                                 </button>
                             )}
                         </li>
@@ -497,19 +405,13 @@ const Marked = ({ s, ikon }: Felles) => {
     );
 };
 const Vertshus = ({ s }: Felles) => (
-    <Ramme
-        s={s}
-        id="vertshus"
-        tittel="Vertshuset"
-        hvem="vert"
-        under="Peisen brenner, og det lukter suppe."
-    >
+    <Ramme s={s} tittel="Vertshuset" hvem="vert" under="Peisen brenner, og det lukter suppe.">
         <div className="taake-knapperad">
             <button
                 type="button"
                 className="hoved"
                 onClick={() => {
-                    s.sov(7.2, 'God morgen', 'Du er uthvilt');
+                    s.sov(7.2, 'God morgen', 'Ny dag, og fullt liv');
                 }}
             >
                 Sov til morgenen
@@ -533,7 +435,7 @@ const Vertshus = ({ s }: Felles) => (
 const Rykter = ({ s }: { s: Spill }) => {
     const g = s.sp.gjort,
         igjen = HULER.filter((h) => !g[`hule:${h.id}`]),
-        tomme = HULER.filter((h) => g[`hjerte:${h.id}`]).length;
+        steiner = Object.keys(g).filter((k) => k.startsWith('hjerte:')).length;
     return (
         <>
             <h3>Det folk hvisker om</h3>
@@ -544,152 +446,48 @@ const Rykter = ({ s }: { s: Spill }) => {
                 {!igjen.length && <li>Du har funnet alle de hemmelige hulene i landet.</li>}
             </ul>
             <p className="liten">
-                Innerst i hver hemmelig hule ligger det en hjertestein. Den gjør at du tåler mer. Du
-                har {tomme} av {HULER.length}.
+                Innerst i hver hemmelig hule ligger det en hjertestein. Den gjør at du tåler mer.
+                Store troll gjemmer dem også. Du har {steiner} av {HJERTESTEINER}.
             </p>
         </>
     );
 };
-const Meny = ({ s }: Felles) => {
-    const [sikker, settSikker] = useState(false),
-        t = useSpill(s);
+export const Vinduer = ({ s, ikon }: Felles) => {
+    const v = useVelg(s, (q) => q.tavle.s.vindu);
     return (
-        <Ramme
-            s={s}
-            id="meny"
-            tittel="Meny"
-            under={
-                s.nett
-                    ? `Du heter ${s.sp.navn}. Alt du gjør, blir lagret.`
-                    : 'Du spiller alene på denne maskinen.'
-            }
-        >
-            {matchMedia('(pointer: fine)').matches && (
-                <dl className="taake-taster">
-                    {[
-                        ['W A S D', 'Gå'],
-                        ['Mus', 'Se deg rundt'],
-                        ['Klikk', 'Slå, hogg og grav'],
-                        ['Mellomrom', 'Hopp, og svev i lufta'],
-                        ['Shift', 'Rull unna'],
-                        ['E', 'Bruk det du står ved'],
-                        ['B', 'Bygg'],
-                        ['1 til 6', 'Kast en krukke'],
-                        ['Q', 'Spis'],
-                        ['I og M', 'Sekken og kartet'],
-                        ['C', 'Ferdigheter'],
-                        ['Esc', 'Lukk øverste vindu'],
-                        ...(s.nett
-                            ? [
-                                  ['T', 'Rop noe'],
-                                  ['G', 'Slå følge med noen'],
-                              ]
-                            : []),
-                    ].map(([a, b]) => (
-                        <div key={a}>
-                            <dt>{a}</dt>
-                            <dd>{b}</dd>
-                        </div>
-                    ))}
-                </dl>
-            )}
-            <div className="taake-knapperad">
-                <button type="button" className="hoved" onClick={() => s.lukk('meny')}>
-                    Spill videre
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        demp(!t.demp);
-                        s.tavle.sett({ demp: !t.demp });
-                        lagreLydvalg({ demp: !t.demp, utenMusikk: t.utenMusikk });
-                    }}
-                >
-                    {t.demp ? 'Slå på lyden' : 'Slå av lyden'}
-                </button>
-                {!t.demp && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            dempMusikk(!t.utenMusikk);
-                            s.tavle.sett({ utenMusikk: !t.utenMusikk });
-                            lagreLydvalg({ demp: t.demp, utenMusikk: !t.utenMusikk });
-                        }}
-                    >
-                        {t.utenMusikk ? 'Slå på musikken' : 'Slå av musikken'}
-                    </button>
-                )}
-                <button
-                    type="button"
-                    title={s.hoy ? 'Går det tregt? Prøv denne.' : 'For raske maskiner'}
-                    onClick={() => {
-                        s.lagre?.();
-                        s.nett?.lagre();
-                        lagreBilde(s.hoy ? 'raskt' : 'pent');
-                        location.reload();
-                    }}
-                >
-                    {s.hoy ? 'Enklere bilde, raskere spill' : 'Finere bilde'}
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        lagrePlasser({});
-                        s.vindu(null);
-                    }}
-                >
-                    Rydd opp i vinduene
-                </button>
-                <a href="/spill" onClick={() => s.lagre?.()}>
-                    Avslutt og lagre
-                </a>
-                {!!s.nett?.folge.length && (
-                    <button type="button" onClick={() => s.nett?.forlat()}>
-                        Gå alene igjen
-                    </button>
-                )}
-                {!s.nett && (
-                    <button
-                        type="button"
-                        className="fare"
-                        onClick={() => {
-                            if (!sikker) return settSikker(true);
-                            s.glem();
-                        }}
-                    >
-                        {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
-                    </button>
-                )}
-            </div>
-        </Ramme>
+        v && (
+            <Vern key={v} s={s}>
+                <Vinduet s={s} ikon={ikon} v={v} />
+            </Vern>
+        )
     );
 };
-const Vinduet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
+const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
     const f = { s, ikon };
+    // Alt i vinduet følger med på det som skjer i spillet.
+    useSpill(s);
     switch (v) {
         case 'sekk':
-            return <Sekkvindu {...f} />;
-        case 'ferdigheter':
-            return (
-                <Ramme s={s} id="ferdigheter" tittel="Ferdigheter">
-                    <Ferdigheter {...f} />
-                </Ramme>
-            );
+            return <Sekkvindu {...f} start="sekk" key="sekk" />;
         case 'arbeidsbenk':
         case 'ovn':
         case 'smie':
         case 'gryte':
-            return <Benkvindu {...f} benk={v} />;
+            return <Benkvindu {...f} benk={v} key={v} />;
+        case 'samling':
+            return <Sekkvindu {...f} start="samling" key="samling" />;
         case 'krukkebok':
-            return <Krukkebok {...f} />;
+            return <Sekkvindu {...f} start="krukkebok" key="bok" />;
         case 'bank':
             return <Bank {...f} />;
         case 'marked':
             return <Marked {...f} />;
+        case 'mester':
+            return <Mestervindu {...f} m="vaktsjef" />;
         case 'vertshus':
             return <Vertshus {...f} />;
         case 'meny':
-            return <Meny {...f} />;
+            return <Pause s={s} />;
         case 'tavle':
             return <Oppslagstavle {...f} />;
         case 'kart':
@@ -704,16 +502,18 @@ const Vinduet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Nabovindu {...f} />;
         case 'skyss':
             return <Skyss {...f} />;
+        case 'flytt':
+            return <Flytt s={s} />;
+        case 'speil':
+            return <Speil s={s} />;
+        case 'folk':
+            return <Folkevindu s={s} />;
+        case 'stall':
+            return <Stallvindu {...f} />;
+        case 'falk':
+            return <Falkvindu {...f} />;
+        case 'annen':
+            return <Annenvindu {...f} key={s.viser?.navn} />;
     }
-};
-export const Vinduer = ({ s, ikon }: Felles) => {
-    const apne = useSpill(s).vinduer;
-    return (
-        <div className="taake-vinduer">
-            {/* Fast rekkefølge i siden: hvem som ligger øverst, styres av zIndex. */}
-            {[...apne].sort().map((v) => (
-                <Vinduet key={v} s={s} ikon={ikon} v={v} />
-            ))}
-        </div>
-    );
+    return null;
 };

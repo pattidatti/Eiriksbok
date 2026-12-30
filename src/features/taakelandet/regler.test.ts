@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     ARTER,
     nyttKryp,
@@ -10,10 +10,11 @@ import {
     type Omgivelse,
     type Treff,
 } from './regler/kryp';
+import { Reirvakt, reirI, reirvend } from './regler/reir';
 import { nyeste } from './lagring';
 import { nySpiller } from './regler/spiller';
 import { STED, bakke, hoyde, linjene, vannflate } from './regler/kart';
-import { lagRute } from './regler/natur';
+import { RUTE, lagRute } from './regler/natur';
 import {
     ANTALLROM,
     beboere,
@@ -32,24 +33,36 @@ import {
     prisPaa,
     solgtTil,
     stegVerden,
+    startVerden,
     taTilbake,
+    veiene,
     type Nyhet,
+    type Verden,
 } from './regler/verden';
 import { PAR, Stoffer } from './regler/stoffer';
 import { lagTilfeldig } from './regler/tall';
 import {
+    SEKKENE,
+    plassTil,
     KRUKKER,
+    MAKSSEKK,
     OPPSKRIFTER,
+    SEKKSALG,
     TING,
     antall,
     lag,
     legg,
+    livAv,
     nivaFor,
+    raadTilSekk,
     skadeAv,
     ta,
     tomSekk,
     xpFor,
 } from './regler/ting';
+
+// Mange tusen steg i hver prøve. På en travel maskin tar det mer enn de fem sekundene som er vanlig.
+vi.setConfig({ testTimeout: 60_000 });
 
 const stein = () => new Stoffer(() => false);
 const gaa = (s: Stoffer, tid: number) => {
@@ -94,28 +107,75 @@ describe('kartet', () => {
         for (const t of [...lagRute(0, 0), ...lagRute(-1, -1)])
             expect(Math.hypot(t.x, t.z)).toBeGreaterThan(65);
     });
+    it('legger alt inni ruta si, så du når det fra alle sider', () => {
+        for (let i = -8; i <= 8; i++)
+            for (let j = -8; j <= 8; j++)
+                for (const t of lagRute(i, j))
+                    expect([Math.floor(t.x / RUTE), Math.floor(t.z / RUTE)], t.id).toEqual([i, j]);
+    });
 });
 
 describe('sekken', () => {
-    it('har tolv plasser, og sier fra om det som ikke fikk plass', () => {
+    it('begynner som fire lommer med plass til ti av hver ting', () => {
         const s = tomSekk();
-        expect(legg(s, 'leire', 120)).toBe(0);
+        expect(s.length).toBe(4);
+        expect(plassTil(s, 'tre')).toBe(40);
+        expect(legg(s, 'tre', 45)).toBe(5);
         expect(s.every((p) => p?.n === 10)).toBe(true);
+    });
+    it('sier fra om det som ikke fikk plass', () => {
+        const s = tomSekk(16);
+        expect(legg(s, 'leire', 320)).toBe(0);
+        expect(s.every((p) => p?.n === 20)).toBe(true);
         expect(legg(s, 'tre', 2)).toBe(2);
         expect(ta(s, 'leire', 7)).toBe(true);
-        expect(antall(s, 'leire')).toBe(113);
+        expect(antall(s, 'leire')).toBe(313);
         expect(ta(s, 'jern', 1)).toBe(false);
     });
     it('mister ingenting hvis det du lager ikke får plass', () => {
-        const s = tomSekk();
-        legg(s, 'leire', 110);
+        const s = tomSekk(16);
+        legg(s, 'leire', 300);
         legg(s, 'tre', 5);
         const op = OPPSKRIFTER.find((o) => o.id === 'krukke')!;
         expect(lag(s, op)).toBe(false);
-        expect(antall(s, 'leire')).toBe(110);
-        ta(s, 'leire', 10);
+        expect(antall(s, 'leire')).toBe(300);
+        ta(s, 'leire', 20);
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
+    });
+    it('bruker sekken først og banken etterpå når du lager noe i byen', () => {
+        const s = tomSekk(),
+            bank = tomSekk(40),
+            op = OPPSKRIFTER.find((o) => o.id === 'krukke')!,
+            trengs = op.inn.find(([t]) => t === 'leire')![1];
+        legg(s, 'leire', 1);
+        legg(bank, 'leire', trengs);
+        legg(bank, 'tre', 1);
+        expect(lag(s, op)).toBe(false);
+        expect(lag(s, op, bank)).toBe(true);
+        expect(antall(s, 'leire')).toBe(0);
+        expect(antall(bank, 'leire')).toBe(1);
+        expect(antall(bank, 'tre')).toBe(0);
+        // Full sekk: da skal ikke banken miste noe.
+        const full = tomSekk();
+        legg(full, 'stein', 999);
+        legg(bank, 'leire', trengs);
+        legg(bank, 'tre', 1);
+        expect(lag(full, op, bank)).toBe(false);
+        expect(antall(bank, 'tre')).toBe(1);
+    });
+    it('selger den største sekken du har råd til, og aldri en du alt har', () => {
+        expect(raadTilSekk(tomSekk(10), 89)).toBeNull();
+        expect(raadTilSekk(tomSekk(10), 90)?.plasser).toBe(16);
+        expect(raadTilSekk(tomSekk(10), 550)?.plasser).toBe(MAKSSEKK);
+        expect(raadTilSekk(tomSekk(20), 549)).toBeNull();
+        expect(raadTilSekk(tomSekk(MAKSSEKK), 9999)).toBeNull();
+        // Den som syr selv, får de samme sekkene.
+        const sydd = OPPSKRIFTER.flatMap((o) =>
+            'sekk' in o.ut ? [SEKKENE[o.ut.sekk].plasser] : []
+        );
+        // Den aller første må du flette selv.
+        expect(SEKKSALG.map((q) => q.plasser)).toEqual(sydd.slice(1));
     });
     it('gir alltid mer verdi å lage noe enn å selge råvarene', () => {
         for (const o of OPPSKRIFTER)
@@ -132,9 +192,21 @@ describe('nivåene', () => {
         expect(nivaFor(1e12)).toBe(99);
     });
     it('gjør den aller sterkeste omtrent tre ganger så sterk som en ny elev', () => {
-        const k = skadeAv(3, 99) / skadeAv(0, 1);
+        const k = skadeAv(5, 99) / skadeAv(1, 1);
         expect(k).toBeGreaterThan(2.6);
-        expect(k).toBeLessThan(3.3);
+        expect(k).toBeLessThan(3.4);
+    });
+    it('merkes godt i starten, og mindre og mindre jo høyere du kommer', () => {
+        const s = (n: number) => skadeAv(1, n) / skadeAv(1, 1);
+        expect(s(10)).toBeGreaterThan(1.17);
+        expect(s(10)).toBeLessThan(1.3);
+        expect(livAv(10) - livAv(1)).toBeGreaterThan(14);
+        expect(s(99)).toBeLessThan(1.7);
+        for (let n = 2; n <= 99; n++) {
+            expect(s(n)).toBeGreaterThan(s(n - 1));
+            expect(livAv(n)).toBeGreaterThanOrEqual(livAv(n - 1));
+        }
+        expect(s(10) - s(1)).toBeGreaterThan(s(40) - s(30));
     });
 });
 
@@ -299,7 +371,7 @@ describe('monstrene', () => {
                     m.x += ((k.x - m.x) / d) * 0.19;
                     m.z += ((k.z - m.z) / d) * 0.19;
                 } else if ((ro -= 1 / 30) <= 0) {
-                    skad(k, skadeAv(0, 1), m.x, m.z, 3, h);
+                    skad(k, skadeAv(1, 1), m.x, m.z, 3, h);
                     ro = 0.42;
                 }
             }
@@ -335,6 +407,36 @@ describe('hula', () => {
             for (const s of [...h.skatter, ...h.pynt]) expect(inne(h, s.x, s.z)).toBeLessThan(0);
         }
     }, 30000);
+    it('kjempa når deg også når du står inntil veggen', () => {
+        const fast: string[] = [];
+        for (let fro = 1; fro <= 6; fro++) {
+            const h = lagHule(fro),
+                sal = h.rom[ANTALLROM - 1];
+            for (let v = 0; v < 6.28; v += 0.12)
+                for (const id of [1, 4, 6]) {
+                    const p = { x: sal.x + Math.sin(v) * 30, z: sal.z + Math.cos(v) * 30 };
+                    while (inne(h, p.x, p.z) > -0.4) {
+                        p.x -= Math.sin(v) * 0.1;
+                        p.z -= Math.cos(v) * 0.1;
+                    }
+                    if (Math.hypot(p.x - sal.x, p.z - sal.z) > sal.r + 1) continue;
+                    const k = nyttKryp('kjempe', sal.x, sal.z, 1, id),
+                        o: Omgivelse = {
+                            ...verden(stein(), [elev(p.x, p.z)]),
+                            seer: (a, b, c, d) => seerI(h, a, b, c, d),
+                            veien: (a, b, c, d) => veienI(h, a, b, c, d),
+                            kolliderer: (q, r) => void kolliderI(h, q, r),
+                        };
+                    if (
+                        !kjor(k, o, 14, (q) => q.some((s) => s.slag === 'varsel')).some(
+                            (s) => s.slag === 'varsel'
+                        )
+                    )
+                        fast.push(`frø ${fro} vinkel ${v.toFixed(2)} id ${id}`);
+                }
+        }
+        expect(fast).toEqual([]);
+    });
     it('blir farligere for hvert rom, og kjempa bor nederst', () => {
         const h = lagHule(7),
             b = beboere(h);
@@ -355,6 +457,10 @@ describe('eleven på maskinen og hos tjeneren', () => {
         expect(nyeste(tjener, elev('Glad Tiur', 300)).xp.hogge).toBeGreaterThan(tjener.xp.hogge);
         expect(nyeste(tjener, elev('Glad Tiur', 50))).toBe(tjener);
         expect(nyeste(tjener, elev('Lur Hjort', 900))).toBe(tjener);
+        // Brukes figuren på to maskiner, er det tjeneren som vet best når alt er likt.
+        const lik = elev(tjener.navn, tjener.xp.hogge);
+        expect(nyeste(tjener, lik).penger).toBe(lik.penger);
+        expect(nyeste(tjener, lik, null, true)).toBe(tjener);
     });
     it('tar med figuren når du har spilt alene først, med skjøte for teigen', () => {
         const alene = { ...elev('Elev', 400), teig: { navn: 'Hjemme' } as never },
@@ -426,6 +532,38 @@ describe('verden som lever', () => {
         expect(a.stengt[i]).toBe(0);
         expect(a.m[i]).toBeLessThan(3);
     });
+    it('har alltid et tatt sted i Dalen å jage monstrene fra', () => {
+        const dalen = STED.filter((s) => s.land === 'dal').map((s) => s.i),
+            tatt = (w: Verden) => dalen.filter((i) => w.stengt[i]);
+        for (let fro = 1; fro <= 20; fro++) {
+            const w = startVerden(fro, 34);
+            for (let d = 0; d < 20; d += 1 / 12) {
+                stegVerden(w, 1 / 12, 34);
+                expect(tatt(w).length, `frø ${fro}`).toBeGreaterThan(0);
+            }
+            // Tar en elev det ene, flytter monstrene til det andre. Slik er det nok til en hel klasse.
+            const i = tatt(w)[0];
+            w.stengt[dalen.find((q) => q !== i)!] = 0;
+            taTilbake(w, i, 'Du');
+            expect(w.stengt[i]).toBe(0);
+            expect(tatt(w)).toEqual([dalen.find((q) => q !== i)]);
+        }
+        // En gammel lagring uten tatt sted får ett ved neste steg.
+        const w = nyVerden(3);
+        expect(tatt(w)).toEqual([]);
+        stegVerden(w, 0.004, 34);
+        expect(tatt(w).length).toBe(1);
+    });
+    it('lar folk gå rundt leirene i Dalen', () => {
+        const w = nyVerden(4);
+        w.stengt[1] = w.stengt[2] = 1;
+        w.stengt[3] = w.stengt[11] = 0;
+        const v = veiene(w);
+        expect(v[3]).toEqual([1, 3]);
+        expect(v[11]).toEqual([2, 11]);
+        w.stengt[3] = 1;
+        expect(veiene(w)[5]).toBeNull();
+    });
     it('betaler mindre når du selger mye, og har alltid arbeid til en ny elev', () => {
         const w = nyVerden(2),
             p = prisPaa(w, 'silke');
@@ -434,5 +572,72 @@ describe('verden som lever', () => {
         const o = oppdragene(w, 1);
         expect(o.some((q) => q.ting === 'leire')).toBe(true);
         expect(o.some((q) => q.slag === 'sted')).toBe(true);
+    });
+});
+
+describe('monstre som blir stående', () => {
+    it('kommer seg rundt et hjørne i stedet for å glo', () => {
+        // Et hjørne av mur midt mellom trollet og eleven.
+        const mur = (p: { x: number; z: number }, r: number) => {
+                if (Math.abs(p.x) < 1.6 + r && Math.abs(p.z) < 0.6 + r)
+                    p.z = p.z > 0 ? 0.6 + r : -0.6 - r;
+            },
+            j = elev(0, 9),
+            o = { ...verden(stein(), [j]), kolliderer: mur },
+            k = nyttKryp('troll', 0, -4);
+        k.t = 'jag';
+        const h = kjor(k, o, 14, (q) => q.some((v) => v.slag === 'varsel'));
+        expect(h.some((v) => v.slag === 'varsel')).toBe(true);
+    });
+    it('finner veien rundt et helt hus, samme hvilken side den prøver først', () => {
+        const hus = (p: { x: number; z: number }, r: number) => {
+            const x = 5 + r - Math.abs(p.x),
+                z = 3.5 + r - Math.abs(p.z);
+            if (x <= 0 || z <= 0) return;
+            if (x < z) p.x += p.x > 0 ? x : -x;
+            else p.z += p.z > 0 ? z : -z;
+        };
+        for (const [id, x] of [
+            [1, 0],
+            [2, 0],
+            [3, 2.5],
+            [4, -3],
+        ]) {
+            const o = { ...verden(stein(), [elev(0.4, 6.5)]), kolliderer: hus },
+                k = nyttKryp('ulv', x, -6, 1, id);
+            k.t = 'jag';
+            const h = kjor(k, o, 14, (q) => q.some((v) => v.slag === 'varsel'));
+            expect(h.some((v) => v.slag === 'varsel')).toBe(true);
+        }
+    });
+});
+describe('ulvehiene', () => {
+    it('har ulvene foran åpningen, ikke inne i steinene', () => {
+        const vakt = new Reirvakt();
+        let sett = 0;
+        for (let i = -12; i < 12; i++)
+            for (let j = -12; j < 12; j++) {
+                const r = reirI(i, j);
+                // På gårdene går de fritt mellom husene.
+                if (r?.dyr !== 'ulv' || r.gard) continue;
+                const l: Kryp[] = [],
+                    v = reirvend(i, j);
+                vakt.glem();
+                vakt.steg(
+                    0,
+                    [r],
+                    l,
+                    () => 1,
+                    (k) => l.push(k),
+                    () => {}
+                );
+                for (const k of l.filter((q) => q.bo === r.id)) {
+                    sett++;
+                    // Hvor langt foran midten den ligger. Steinene er bak.
+                    const foran = (k.x - r.x) * Math.sin(v) + (k.z - r.z) * Math.cos(v);
+                    expect(foran).toBeGreaterThan(-0.1);
+                }
+            }
+        expect(sett).toBeGreaterThan(5);
     });
 });

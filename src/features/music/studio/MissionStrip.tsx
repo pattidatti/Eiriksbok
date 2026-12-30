@@ -3,27 +3,11 @@ import { Check, Target, X } from 'lucide-react';
 import { useProgressStore } from '../../progress/useProgressStore';
 import { Dialog } from './Dialogs';
 import { hearSong, stopAudition } from './engine';
-import {
-    findMission,
-    finishMission,
-    isSolved,
-    MISSIONS,
-    useMissions,
-    type Mission,
-} from './missions';
+import { findMission, finishMission, MISSIONS, startMission, useMissions } from './missions';
 import { MissionList } from './MissionList';
 import type { Project } from './model';
 import { useCompact } from './screen';
 import { get, say, set, useStudio } from './store';
-
-function startMission(mission: Mission, project: Project): void {
-    if (isSolved(mission, project)) {
-        say(
-            'Denne låta har alt dette fra før. Velg et annet oppdrag, eller start det fra forsiden.'
-        );
-    } else set({ mission: { id: mission.id, before: project } });
-    set({ sheet: null });
-}
 
 const button =
     'pressable focus-ring h-8 shrink-0 rounded-full px-3.5 text-under font-bold whitespace-nowrap pointer-coarse:h-11';
@@ -130,14 +114,14 @@ export function MissionStrip({ project }: { project: Project }) {
     );
 }
 
-export function MissionDialog({ project }: { project: Project }) {
+export function MissionDialog() {
     return (
         <Dialog title="Oppdrag" onClose={() => set({ sheet: null })} wide>
             <p>
                 Velg noe du vil bli bedre på. Du løser oppdraget i låta du holder på med, og Studio
                 krysser av når du har klart det.
             </p>
-            <MissionList onStart={(mission) => startMission(mission, project)} />
+            <MissionList onStart={(mission) => startMission(mission)} />
         </Dialog>
     );
 }

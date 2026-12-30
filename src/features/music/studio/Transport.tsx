@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { CornerUpLeft, Magnet, Play, Square } from 'lucide-react';
 import { capture, followTimeline, gridPlays, record, toggle } from './actions';
+import { Blink } from './Blink';
 import { usePlayhead, write } from './hooks';
 import { clamp, MAX_BPM, MIN_BPM, setTempo, type Project } from './model';
 import { IconButton } from './parts';
@@ -14,8 +15,11 @@ export function PlayButton() {
         <IconButton
             label={stopped ? 'Spill (mellomrom)' : 'Stopp (mellomrom)'}
             onClick={() => toggle()}
-            className="size-10! bg-blekk text-white pointer-coarse:size-11!"
+            className="relative size-10! bg-blekk text-white pointer-coarse:size-11!"
         >
+            {!stopped && (
+                <Blink share={0.25} className="inset-0 rounded-full ring-4 ring-aksent/50" />
+            )}
             {stopped ? (
                 <Play className="size-5 fill-current" />
             ) : (

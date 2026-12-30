@@ -16,18 +16,27 @@ import {
     type Funn,
     type Funnslag,
 } from '../regler/funn';
+import type { Vegg } from '../regler/flater';
 import { LAND, bakke, hoyde, type Land } from '../regler/kart';
+import { vedOya } from '../regler/oya';
+import { paaOya } from '../regler/spiller';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
+import { nykommer } from '../regler/rolig';
 import { antall, ta } from '../regler/ting';
 import type { Bruk, Spill } from '../spill';
-import { Mange, felles, kobleDis, rent, stoff } from './bygg';
+import { Mange, felles, kobleDis, kvalitet, lovskygge, rent, stoff } from './bygg';
+import { SKIFTTID, medSkift, skiftklokke, skiftskygge } from './skift';
 import { Dyrene } from './dyr';
+import { funnkrone, kronestoff } from './funnkroner';
+import { KRONER, harKrone, type Lauvtre } from './kronedotter';
 import type { Dyreslag } from './dyremodeller';
+import { FUGL, medDyr } from '../regler/ridedyr';
 import { Modellhjelp } from './modellhjelp';
 import { Stunder } from './stunder';
 import { Toppene } from './topper';
 
 import { Smaatt } from './smaa';
+import { erTre } from './natur';
 import {
     enkelMal,
     helleform,
@@ -80,6 +89,9 @@ type Aktiv = {
     gate: Gate | null;
     /** Tegnes den fulle modellen, eller den enkle for avstand? */
     naer: boolean;
+    /** Da stedet kom til syne eller sist byttet mellom fin og enkel modell. -1 er ikke vist ennå. */
+    siden: number;
+    bytter: boolean;
     /** 0-1: hvor langt inne eleven er. Da er skallet rundt rommet borte. */
     inne: number;
     /** Spor i graset fram til et rom som er lett å gå forbi. */
@@ -243,6 +255,7 @@ void main() {
  k = mix(k, vec3(1., .68, .16), b); k = mix(k, vec3(1., .95, .68), c);
  gl_FragColor = vec4(k, a * .95);
  #include <colorspace_fragment>
+ ${kvalitet.niva > 1 ? 'gl_FragColor.rgb *= 1. + .5 * b + .5 * c;' : ''}
 }`,
     });
 const vannflatene = () => {
@@ -319,6 +332,23 @@ const fallflaten = () => {
     return g;
 };
 
+/** Så langt fra midten av kista når du den: to meter fra kanten. */
+export const KISTENAER = 3.6;
+/** Steder folk har bygd. Der må du hoppe mot veggen for å klatre, så ingen gjør det ved et uhell. */
+const BYGD = new Set<Funn['slag']>([
+    'gaard',
+    'molle',
+    'lyktemann',
+    'bronn',
+    'helligsted',
+    'ildskaaler',
+    'runeport',
+    'fyr',
+    'trehytte',
+]);
+/** Så høyt over bakken svever øyene. */
+const HIMMELOYHOYDE = 34,
+    SE = new T.Vector3();
 export class Funnene {
     /** Lys og bål i nærheten. Spillet henger lampene sine på dem. */
     readonly lykter: T.Vector3[] = [];
@@ -328,7 +358,10 @@ export class Funnene {
     private naer = new Map<Funnslag, Mange>();
     private langt = new Map<Funnslag, Mange>();
     private roter = new Map<Funnslag, Mange>();
-    private mat = stoff({}, 'vegg');
+    private mat = medSkift(stoff({}, 'vegg'));
+    private matskygge = skiftskygge();
+    /** Da må modellene legges ut igjen, fordi noe er ferdig med å bytte. */
+    private nyFyll = Infinity;
     private kasse: Mange;
     private lokk: Mange;
     private fro: Mange;
@@ -348,13 +381,17 @@ export class Funnene {
     /** Så nær må du være for å se den fulle modellen. */
     private naert: number;
     /** Lager modellene i en egen tråd. */
-    private hjelp: Modellhjelp;
+    readonly hjelp: Modellhjelp;
     private bestilt = false;
     /** Hvor grove modellene på avstand er. */
     private get celle() {
         return this.hoy ? 0.34 : 0.62;
     }
     private skall = new Map<string, Mange>();
+    /** Lauvet på de store trærne, nært og på avstand. */
+    private kroner = new Map<string, Mange>();
+    private lauv = medSkift(kronestoff());
+    private lauvskygge = medSkift(lovskygge());
     private helle: Mange;
     private spor: Mange;
     private readonly fallmat = fallstoff();
@@ -365,8 +402,8 @@ export class Funnene {
     private gater = new Map<string, Gate>();
     private hoy: boolean;
     private kjenteListe: { x: number; z: number; slag: Funnslag; navn: string }[] | null = null;
-    private smaa: Smaatt;
-    private dyr: Dyrene;
+    readonly smaa: Smaatt;
+    readonly dyr: Dyrene;
     private topper: Toppene;
     private stunder: Stunder;
     private forSlag = -1;
@@ -379,14 +416,14 @@ export class Funnene {
         this.smaa = new Smaatt(s, this.hoy);
         this.naert = this.hoy ? 62 : 38;
         this.hjelp = new Modellhjelp(this.celle);
-        this.dyr = new Dyrene(s, this.hoy);
+        this.dyr = new Dyrene(s, this.hoy, this.hjelp);
         this.topper = new Toppene(s, this.hoy);
         this.stunder = new Stunder(s, this.hoy);
         const til = s.ute,
             glans = rent({ vertexColors: true });
-        this.kasse = new Mange(til, kistekasse(), 40, this.mat);
-        this.lokk = new Mange(til, kistelokk(), 40, this.mat);
-        this.fro = new Mange(til, lysfro(), 40, glans, false);
+        this.kasse = new Mange(til, kistekasse(), 40, this.mat).hvert();
+        this.lokk = new Mange(til, kistelokk(), 40, this.mat).hvert();
+        this.fro = new Mange(til, lysfro(), 40, glans, false).hvert();
         this.soyle = new Mange(
             til,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
@@ -404,7 +441,7 @@ export class Funnene {
         );
         // Eget stoff: det vanlige tones bort rundt eleven, og da ville steinen du bærer, vært usynlig.
         this.los = new Mange(til, losStein(), 12, stoff());
-        this.klokke = new Mange(til, klokka(), 24, this.mat);
+        this.klokke = new Mange(til, klokka(), 24, this.mat).hvert();
         this.ring = new Mange(
             til,
             new T.TorusGeometry(2.1, 0.11, 8, 36),
@@ -469,6 +506,8 @@ export class Funnene {
                 poff: 9,
                 gate: null,
                 naer: false,
+                siden: -1,
+                bytter: false,
                 inne: 0,
                 spor: [],
             } as Aktiv;
@@ -525,7 +564,9 @@ export class Funnene {
             for_ = n.utenGress;
         this.klippet = true;
         // Busker er så store at de kan gjemme det eleven skal se. De holder seg helt utenfor.
-        n.utenBusk = (x, z) => this.bart.some((b) => Math.hypot(b.x - x, b.z - z) < b.rad);
+        const foer = n.utenBusk;
+        n.utenBusk = (x, z) =>
+            !!foer?.(x, z) || this.bart.some((b) => Math.hypot(b.x - x, b.z - z) < b.rad);
         n.utenGress = (x, z) =>
             !!for_?.(x, z) ||
             this.bart.some(
@@ -626,10 +667,12 @@ export class Funnene {
             const [x, , z] = this.punkt(a, [q.x, 0, q.z]);
             return { ...q, x, z, r: q.r + a.f.r };
         };
-        const vegger = a.mal.vegger.map((v) => ({
+        const vegger = a.mal.vegger.map((v): Vegg => ({
             ...flytt(v),
             y0: (v.y0 ?? -3) + a.f.y,
             y1: (v.y1 ?? 50) + a.f.y,
+            hus: a.f.slag === 'leir' || a.f.slag === 'vogn',
+            hopp: BYGD.has(a.f.slag),
         }));
         if (a.kiste && this.harKiste(a)) {
             const [x, y, z] = a.kiste;
@@ -643,13 +686,25 @@ export class Funnene {
         }
         this.s.hoyder.sett(navn, { flater, vegger });
     }
+    private krona(slag: Lauvtre, naer: boolean) {
+        const k = slag + (naer ? '+' : '-');
+        let m = this.kroner.get(k);
+        if (!m) {
+            m = new Mange(this.s.ute, funnkrone(slag, naer), naer ? 6 : 24, this.lauv, naer);
+            // De nære legges ut i hvert bilde, for lauvet over et rom forsvinner når du går inn.
+            this.kroner.set(k, naer ? m.hvert() : m.faste());
+            if (naer) m.m.customDepthMaterial = this.lauvskygge;
+        }
+        return m;
+    }
     /** Legger ut modellene. Bare de nærmeste kaster skygge. */
     private fyll() {
         for (const m of [this.naer, this.langt]) for (const q of m.values()) q.tom();
-        for (const a of this.aktive) {
-            const naer = a.d < this.naert,
-                l = naer ? this.naer : this.langt;
-            a.naer = naer;
+        for (const k of Object.keys(KRONER)) this.kroner.get(`${k}-`)?.tom();
+        const tid = skiftklokke.value;
+        this.nyFyll = Infinity;
+        const legg = (a: Aktiv, naer: boolean, skift: number) => {
+            const l = naer ? this.naer : this.langt;
             let m = l.get(a.f.slag);
             if (!m)
                 l.set(
@@ -660,10 +715,29 @@ export class Funnene {
                         naer ? 6 : 24,
                         this.mat,
                         naer
-                    ))
+                    ).faste())
                 );
-            m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge);
+            if (naer) m.m.customDepthMaterial = this.matskygge;
+            if (m.legg(a.f.x, a.f.y, a.f.z, a.f.r, 1, 0, 0, a.farge)) m.skift(skift);
+            if (naer || !harKrone(a.f.slag)) return;
+            const k = this.krona(a.f.slag, false);
+            if (k.legg(a.f.x, a.f.y, a.f.z, a.f.r)) k.skift(skift);
+        };
+        for (const a of this.aktive) {
+            const naer = a.d < this.naert;
+            // Første gang du ser stedet, gror det fram. Siden glir det mellom den fine og den enkle modellen.
+            if (a.siden < 0 || naer !== a.naer) {
+                a.bytter = a.siden >= 0;
+                a.siden = skiftklokke.straks ? 0 : tid;
+                a.naer = naer;
+            }
+            if (a.siden && tid - a.siden < SKIFTTID) {
+                if (a.bytter) legg(a, !naer, -a.siden);
+                legg(a, naer, a.siden);
+                this.nyFyll = Math.min(this.nyFyll, a.siden + SKIFTTID + 0.03);
+            } else legg(a, naer, 0);
         }
+        for (const k of Object.keys(KRONER)) this.kroner.get(`${k}-`)?.ferdig();
         for (const m of [this.naer, this.langt])
             for (const q of m.values()) {
                 q.ferdig();
@@ -790,7 +864,7 @@ export class Funnene {
                     glo: true,
                 }
             );
-        s.gaXp('klatre', 20);
+        s.funnpenger(5);
         this.former(a);
         s.tavle.endret();
     }
@@ -918,7 +992,7 @@ export class Funnene {
         });
         lyd('stein', 0.9);
         s.kamera.stot(0.3);
-        s.gaXp('klatre', 20);
+        s.funnpenger(5);
         this.former(a);
         s.tavle.endret();
     }
@@ -1018,7 +1092,17 @@ export class Funnene {
             a.poff += dt;
             if (harGjort(s.sp, a.f, KISTE)) a.lokk = Math.min(1, a.lokk + dt * 2.6);
             if (d > 130) continue;
-            if (d < FUNNSLAG[a.f.slag].rad + 9 && !harGjort(s.sp, a.f, SETT)) this.oppdaget(a);
+            // Den første dagen venter navnet. Stedet er der, og du kan åpne kista, men ingenting roper.
+            // Etterpå kommer de ett om gangen, og aldri oppå noe annet som står på skjermen.
+            if (
+                !harGjort(s.sp, a.f, SETT) &&
+                // Fyret og tårnet på øya er en belønning for den som går dit selv. De får navnet sitt med en gang.
+                (!nykommer(s.sp) || vedOya(a.f.x, a.f.z)) &&
+                !s.tavle.s.sted &&
+                s.naa - this.sistNavn > 12 &&
+                this.serStedet(a, d)
+            )
+                this.oppdaget(a);
             this.gate(a, dt);
             if (a.mal.rom) this.rommet(a, dt, d);
             if (a.fro && this.harFro(a)) {
@@ -1032,7 +1116,47 @@ export class Funnene {
         }
         this.forSlag = j.slag;
     }
+    /** Navnet på et sted kommer når du faktisk ser det: nær nok, midt i bildet, og ikke bak en ås eller en
+     * stamme. Står du oppå det, kommer navnet uansett. */
+    private serStedet(a: Aktiv, d: number) {
+        const { s } = this,
+            { rad } = FUNNSLAG[a.f.slag],
+            j = s.jeg,
+            // Øyene i lufta ligger høyt over deg. Du må nesten være der, eller se opp på dem.
+            opp = a.f.slag === 'himmeloy' ? Math.abs(a.f.y + HIMMELOYHOYDE - j.y) : 0;
+        if (d < rad + 1 && opp < 14) return true;
+        if (Math.hypot(d, opp) > klem(rad + 22, 25, 40)) return false;
+        const c = s.kamera.c,
+            hoy = opp ? a.f.y + HIMMELOYHOYDE : a.f.y + 2.4,
+            dx = a.f.x - c.position.x,
+            dz = a.f.z - c.position.z,
+            l = Math.hypot(dx, dz) || 1;
+        c.getWorldDirection(SE);
+        if ((SE.x * dx + SE.z * dz) / (l * (Math.hypot(SE.x, SE.z) || 1)) < 0.86) return false;
+        // Er det noe i veien?
+        let stammer = 0;
+        for (let u = 3; u < l - rad; u += 3) {
+            const x = c.position.x + (dx / l) * u,
+                z = c.position.z + (dz / l) * u;
+            if (bakke(x, z) > bland(c.position.y, hoy, u / l) + 0.4) return false;
+        }
+        for (const t of s.natur.naert(
+            (c.position.x + a.f.x) / 2,
+            (c.position.z + a.f.z) / 2,
+            l / 2
+        )) {
+            if (!erTre(t.slag)) continue;
+            const tx = t.x - c.position.x,
+                tz = t.z - c.position.z,
+                langs = (tx * dx + tz * dz) / l;
+            if (langs < 1 || langs > l - rad) continue;
+            if (Math.abs(tx * dz - tz * dx) / l < 1.1 && ++stammer > 1) return false;
+        }
+        return true;
+    }
+    private sistNavn = -99;
     private oppdaget(a: Aktiv) {
+        this.sistNavn = this.s.naa;
         const s = this.s,
             nytt = !(`slag:${a.f.slag}` in s.sp.gjort);
         merkGjort(s.sp, a.f, SETT);
@@ -1040,9 +1164,14 @@ export class Funnene {
         this.kjenteListe = null;
         s.tavle.nyttSted(
             a.f.navn,
-            nytt ? 'Du fant noe helt nytt' : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
+            paaOya(s.sp)
+                ? 'Nesten ingen går hit lenger'
+                : nytt
+                  ? 'Du fant noe helt nytt'
+                  : `Du fant et nytt sted i ${LAND[a.f.land].navn}`
         );
-        s.gaXp('klatre', nytt ? 30 : 10);
+        // Å finne steder gjør deg rik, ikke flinkere til å klatre.
+        if (!paaOya(s.sp)) s.funnpenger(nytt ? 8 : 3);
         lyd('lur', nytt ? 0.45 : 0.25);
     }
     private taFro(a: Aktiv) {
@@ -1050,11 +1179,14 @@ export class Funnene {
             [x, y, z] = a.fro!;
         merkGjort(s.sp, a.f, FRO);
         s.faLysfro(x, y, z);
+        // Alveringen har ingen kiste. Der ligger tingen sammen med frøet.
+        if (!a.kiste) s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
     }
     private aapne(a: Aktiv) {
         const s = this.s,
             [x, y, z] = a.kiste!,
             q = innhold(a.f);
+        s.vendMot({ x, z });
         merkGjort(s.sp, a.f, KISTE);
         lyd('knak', 0.5);
         lyd('seier', 0.45);
@@ -1066,8 +1198,13 @@ export class Funnene {
             glo: true,
         });
         for (const [t, n] of q.ting) s.slippTing(t, n, x, y + 0.9, z);
-        s.faPenger(q.kobber, x, y + 1, z);
-        s.gaXp('klatre', { dal: 15, skog: 25, kyst: 30, fjell: 40, ild: 60, taake: 60 }[a.f.land]);
+        s.faPenger(
+            q.kobber + { dal: 3, skog: 5, kyst: 6, fjell: 8, ild: 12, taake: 12 }[a.f.land],
+            x,
+            y + 1,
+            z
+        );
+        s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
     }
     /** Er eleven inne, tas skallet bort. Er kista urørt, klinger det svakt derinne fra. */
     private rommet(a: Aktiv, dt: number, d: number) {
@@ -1171,17 +1308,37 @@ export class Funnene {
         const a = this.aktive.find((q) => q.f.slag === 'himmeloy' && q.d < 14);
         return a && j.y > a.f.y + 24 ? a.f : null;
     }
-    /** Hva du sitter på, til de andre elevene. 4 er fuglen. */
+    /** Rir du på noe? Stormfuglen er 99, for den bor ikke i noen stall. */
     get rir() {
-        return this.stunder.ri.oppe ? 4 : this.dyr.ri.nummer;
+        return this.stunder.ri.oppe ? 99 : this.dyr.ri.nummer;
+    }
+    /** Det samme, pakket inn i flaggene de andre elevene får. */
+    medRitt(flagg: number) {
+        const d = this.dyr.ri.rir;
+        return this.stunder.ri.oppe ? flagg | FUGL : medDyr(flagg, d?.id ?? null, d?.sal ?? 0);
     }
 
     /* ---------- det du kan gjøre der du står ---------- */
+    private ved(p: P3, d: number, h = 1.7) {
+        const j = this.s.jeg;
+        return Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+    }
+    /** Kista du når herfra, fra alle sider. Den går foran alt annet. */
+    kista(): Bruk {
+        for (const a of this.aktive)
+            if (
+                a.d < 60 &&
+                !a.gate?.baerer &&
+                this.harKiste(a) &&
+                !harGjort(this.s.sp, a.f, KISTE) &&
+                this.ved(a.kiste!, KISTENAER, 2.4)
+            )
+                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
+        return null;
+    }
     bruk(): Bruk {
         const s = this.s,
-            j = s.jeg,
-            ved = (p: P3, d: number, h = 1.7) =>
-                Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
+            ved = (p: P3, d: number, h?: number) => this.ved(p, d, h);
         for (const a of this.aktive) {
             if (a.d > 60) continue;
             const g = a.gate;
@@ -1191,8 +1348,6 @@ export class Funnene {
                     ? { tekst: 'Sett steinen på plass', gjor: () => this.settStein(a) }
                     : { tekst: 'Legg fra deg steinen', gjor: () => this.leggStein(a) };
             }
-            if (this.harKiste(a) && !harGjort(s.sp, a.f, KISTE) && ved(a.kiste!, 2.1))
-                return { tekst: 'Åpne kista', gjor: () => this.aapne(a) };
             if (g && a.f.slag === 'steinring' && !this.lost(a) && ved([g.x, g.y, g.z], 2.1, 2.5))
                 return {
                     tekst: 'Løft steinen',
@@ -1236,7 +1391,7 @@ export class Funnene {
             )
                 return { tekst: 'Gå gjennom porten', gjor: () => this.gjennom(a) };
         }
-        return this.stunder.ri.bruk() ?? this.smaa.bruk() ?? this.dyr.ri.bruk();
+        return this.stunder.ri.bruk() ?? this.smaa.bruk();
     }
     private leggStein(a: Aktiv) {
         const g = a.gate!,
@@ -1379,8 +1534,10 @@ export class Funnene {
                 this.spor,
                 ...this.roter.values(),
                 ...this.skall.values(),
+                ...[...this.kroner].filter(([k]) => k.endsWith('+')).map(([, m]) => m),
             ];
         if (s.hule) return;
+        if (skiftklokke.value >= this.nyFyll) this.fyll();
         for (const m of alle) m.tom();
         const tynn = this.fallmat.uniforms.tynn;
         tynn.value += ((this.bakfoss ? 0.32 : 1) - tynn.value) * 0.12;
@@ -1388,14 +1545,29 @@ export class Funnene {
         for (const a of this.aktive) {
             const f = a.f,
                 d = a.d;
-            if (a.mal.skallgeo && a.naer && a.inne < 1) {
+            // Taket og krona følger den fine modellen inn og ut.
+            const ung = a.siden > 0 && skiftklokke.value - a.siden < SKIFTTID,
+                fin = a.naer || (ung && a.bytter),
+                skift = ung ? (a.naer ? a.siden : -a.siden) : 0;
+            if (a.mal.skallgeo && fin && a.inne < 1) {
                 let m = this.skall.get(f.slag);
                 if (!m) {
                     m = new Mange(s.ute, a.mal.skallgeo, 4, this.mat);
+                    m.m.customDepthMaterial = this.matskygge;
                     this.skall.set(f.slag, m);
                     alle.push(m);
                 }
-                m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1], 0, 0, a.farge);
+                if (
+                    m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1], 0, 0, a.farge)
+                )
+                    m.skift(skift);
+            }
+            if (fin && harKrone(f.slag) && a.inne < 1) {
+                const ny = !this.kroner.has(`${f.slag}+`),
+                    m = this.krona(f.slag, true);
+                if (ny) alle.push(m);
+                if (m.legg(f.x, f.y, f.z, f.r, [1, 1 - jevn(a.inne, 0, 1) * 0.98, 1]))
+                    m.skift(skift);
             }
             if (f.slag === 'hvelv' && a.naer) this.tegnHella(a, t);
             if (a.inne > 0)
@@ -1548,7 +1720,7 @@ export class Funnene {
                         );
                     }
             }
-            if (d < 300)
+            if (d < 300 && s.kropp.harVinge)
                 for (const [x0, z0, , topp] of a.mal.vind) {
                     const [x, , z] = this.punkt(a, [x0, 0, z0]);
                     soyler.push([x, f.y, z, topp]);
@@ -1772,7 +1944,7 @@ export class Funnene {
                 }
                 break;
             case 'varde':
-                if (this.harFro(a))
+                if (this.harFro(a) && this.s.kropp.harVinge)
                     g.punkter.forEach(([x, y, z], i) => {
                         if (i < g.trinn || (a.d > 120 && !g.trinn)) return;
                         const n = g.punkter[Math.min(5, i + 1)],
@@ -1832,6 +2004,7 @@ export class Funnene {
             this.helle,
             this.spor,
             ...this.skall.values(),
+            ...this.kroner.values(),
         ]) {
             const mat = m.m.material as T.MeshBasicMaterial;
             mat.map?.dispose();

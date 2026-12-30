@@ -64,13 +64,13 @@ export function PrismeKeys({ project, from, octaves }: PrismeKeysProps) {
             onPointerMove={(e) => held.current.has(e.pointerId) && press(e)}
             onPointerUp={lift}
             onPointerCancel={lift}
-            className="relative flex h-full min-h-20 min-w-0 flex-1 touch-none gap-px overflow-hidden rounded-lg bg-linje p-px"
+            className="studio-tangenter relative flex h-full min-h-20 min-w-0 flex-1 touch-none gap-px overflow-hidden rounded-lg bg-linje p-px"
         >
             {white.map((p) => (
                 <span
                     key={p}
                     data-tone={p}
-                    className={`flex min-w-0 flex-1 items-end justify-center rounded-b-md pb-1 text-[max(13px,0.8125rem)] font-bold text-dempet ${lit(p) ? 'bg-himmel' : 'bg-side'}`}
+                    className={`flex min-w-0 flex-1 items-end justify-center rounded-b-md pb-1 text-[max(var(--minst,13px),0.8125rem)] font-bold text-dempet ${lit(p) ? 'bg-himmel' : 'bg-side'}`}
                 >
                     {p % 12 === 0 ? (
                         pitchName(key, p)

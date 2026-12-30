@@ -2,6 +2,7 @@
 // Ingenting av dette lagres. Det regnes ut likt på alle maskiner, og på tjeneren.
 
 import { formet, tjernVed } from './former';
+import { innPaaLand, oyhoyde, oymark, vedOya } from './oya';
 import { bland, jevn, klem, stoy } from './tall';
 
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
@@ -74,6 +75,9 @@ export const UTKIKKEN = { x: 26, z: 322, topp: 66 };
 /** Stien fra den søndre porten og opp på Utkikken. */
 // prettier-ignore
 const STI: [number, number][] = [[2, 40], [6, 66], [16, 100], [44, 140], [92, 186], [132, 244], [134, 306], [104, 356], [66, 366], [40, 346]];
+/** Stien fra brygga ved elva og opp til veien mot byen. Det første en ny elev går på i landet. */
+// prettier-ignore
+const BRYGGESTI: [number, number][] = [[-203, 5], [-194, 8], [-176, 10], [-154, 16], [-130, 30], [-110, 46], [-93, 53]];
 /** Leirtaket ligger der elva svinger forbi byen. */
 export const LEIRTAKET = { x: -186, z: 34 };
 
@@ -178,6 +182,12 @@ export const landIPunkt = (x: number, z: number, ut: Float32Array = W) => {
             (vekter[b + l] * (1 - u) + vekter[b + 6 + l] * u) * v;
     return ut;
 };
+/**
+ * Det samme for det som males og vokser: gress, trær, lys og luft. Øya der alle begynner, er ikke med i
+ * `landIPunkt`, så ingenting tilfeldig havner der, men den skal være grønn likevel.
+ */
+export const markI = (x: number, z: number, ut: Float32Array = W) =>
+    oymark(x, z, landIPunkt(x, z, ut));
 const inneIFjellet = (x: number, z: number) => {
     const fx = klem((x - KANT.x0) / RUTE, 0, NX - 1.001),
         fz = klem((z - KANT.z0) / RUTE, 0, NZ - 1.001),
@@ -196,6 +206,12 @@ export const landsdel = (x: number, z: number): Land | 'hav' => {
     let best = 0;
     for (let l = 1; l < 6; l++) if (w[l] > w[best]) best = l;
     return w[best] > 0.3 ? LANDENE[best] : 'hav';
+};
+/** Hva det ser ut som der du er. På øya er det kyst ute ved havet og dal inne på tunet. */
+export const markdel = (x: number, z: number): Land | 'hav' => {
+    if (!vedOya(x, z)) return landsdel(x, z);
+    if (innPaaLand(x, z) < 0) return 'hav';
+    return markI(x, z)[2] > 0.5 ? 'kyst' : 'dal';
 };
 
 /* ---------- høyden før veier og elv ---------- */
@@ -341,8 +357,8 @@ const lagElv = (): Linje => {
     return { x, z, h: jevnUt(h, 3, 3), bred };
 };
 
-/** Stien opp til Utkikken: smal, og følger lia. */
-const lagSti = (): Linje => {
+/** En smal sti som følger lia. `topp` er høyden der den slutter. */
+const lagSti = (STI: [number, number][], topp: number): Linje => {
     const x: number[] = [],
         z: number[] = [],
         h: number[] = [];
@@ -361,7 +377,7 @@ const lagSti = (): Linje => {
         }
     }
     for (let i = 0; i < x.length; i++) h.push(utenVei(x[i], z[i]));
-    h[h.length - 1] = UTKIKKEN.topp;
+    h[h.length - 1] = topp;
     return { x, z, h: ikkeBratt(x, z, jevnUt(h, 4, 3), 0.42, 8), bred: x.map(() => 1.8) };
 };
 /** Landet rundt byen og Utkikken, før veiene er gravd inn. */
@@ -413,9 +429,19 @@ let nett: { vei: Map<number, Bit[]>; elv: Map<number, Bit[]>; veier: Linje[]; el
     null;
 export const linjene = () => {
     if (!nett) {
-        // Stien ligger sist, så de andre veiene har samme nummer som i VEI.
-        const veier = [...VEI.map(lagVei), lagSti()],
-            elva = lagElv();
+        // Stiene ligger sist, så veiene har samme nummer som i VEI. Den til Utkikken er aller sist.
+        const veier = VEI.map(lagVei),
+            elva = lagElv(),
+            // Stien fra brygga møter veien til Elva, i samme høyde.
+            [mx, mz] = BRYGGESTI.at(-1)!,
+            hit = veier[0].h.reduce(
+                (a, h, i) => {
+                    const d = Math.hypot(veier[0].x[i] - mx, veier[0].z[i] - mz);
+                    return d < a.d ? { d, h } : a;
+                },
+                { d: 1e9, h: 0 }
+            );
+        veier.push(lagSti(BRYGGESTI, hit.h), lagSti(STI, UTKIKKEN.topp));
         nett = { veier, elva, vei: lagNett(veier, VEIRAND), elv: lagNett([elva], ELVERAND) };
     }
     return nett;
@@ -449,6 +475,8 @@ export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 })
 
 /** Høyden på bakken i meter. Havet er 0. */
 export const hoyde = (x: number, z: number) => {
+    const paaOya = oyhoyde(x, z);
+    if (paaOya !== null) return paaOya;
     let h = formet(x, z, utenVei(x, z), R);
     for (const s of STED) {
         if (!s.i) continue;

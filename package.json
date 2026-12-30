@@ -7,8 +7,11 @@
   "scripts": {
     "scan:content": "node scripts/generateContentIndex.js && node scripts/sync-manifest-dates.js && node scripts/generateDetectiveIndex.js && node scripts/generate-place-coordinates.js && node scripts/generate-timeline.js && node scripts/generate-timeline-images.mjs && node scripts/generate-microgame-map.mjs && node scripts/generate-comparison-manifest.mjs && node scripts/generate-quest-bank.mjs && node scripts/validate-kjeder.mjs && node scripts/generate-concepts.js && node scripts/generate-people.js && node scripts/generate-glossary-articles.js && node scripts/generate-search-index.mjs && tsx scripts/generate-forelesninger.mts && node scripts/check-dead-classes.mjs",
     "dev": "npm run scan:content && vite",
-    "build": "npm run gen-version && npm run scan:content && npm run optimize-images && tsc -b && vite build && node scripts/copy-404.js",
-    "lint": "eslint .",
+    "build": "npm run build:forbered && npm run typesjekk && npm run build:side",
+    "build:forbered": "npm run gen-version && npm run scan:content && npm run optimize-images",
+    "build:side": "vite build && node scripts/copy-404.js",
+    "typesjekk": "tsc -b",
+    "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
@@ -71,7 +74,7 @@
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.22",
     "baseline-browser-mapping": "^2.9.18",
     "dotenv": "^17.3.1",
@@ -82,14 +85,13 @@
     "globals": "^16.5.0",
     "playwright": "^1.61.1",
     "postcss": "^8.5.6",
-    "rollup-plugin-visualizer": "^6.0.5",
+    "rollup-plugin-visualizer": "^7.3.0",
     "sharp": "^0.32.6",
     "tailwindcss": "^4.1.17",
     "tsx": "^4.22.3",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^5.4.11",
-    "vite-plugin-pwa": "^1.2.0",
-    "vitest": "^4.1.11"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

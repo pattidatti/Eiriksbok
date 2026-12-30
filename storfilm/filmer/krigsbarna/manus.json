@@ -1,0 +1,147 @@
+{
+ "tittel": "Krigsbarna: straffet for å ha tysk far",
+ "kilde": "/historie/andre-verdenskrig/krigsbarna",
+ "tone": "rolig",
+ "scener": [
+  {
+   "id": "ballangen",
+   "kapittel": "Jenta i Ballangen",
+   "replikker": [
+    {
+     "si": "Ballangen i Nord-Norge, 15. november 1945. En jente blir født. Krigen har vært over i et halvt år.",
+     "uttale": "Ballangen i Nord-Norge, femtende november nitten førtifem. En jente blir født. Krigen har vært over i et halvt år."
+    },
+    {
+     "si": "Moren heter Synni og er norsk. Faren var tysk soldat, og han har allerede reist hjem."
+    },
+    {
+     "si": "Venner og slektninger vil ikke lenger ha noe med familien å gjøre. Hva har den lille jenta gjort galt?"
+    },
+    {
+     "si": "Ingenting. Likevel fikk tusenvis av barn i Norge den samme starten. Vi kaller dem krigsbarn. Hvordan kunne det gå slik?"
+    }
+   ]
+  },
+  {
+   "id": "soldatene",
+   "kapittel": "Kjærester i krigen",
+   "replikker": [
+    {
+     "si": "I 1940 tok Tyskland over Norge med makt. Flere hundre tusen tyske soldater var her under krigen.",
+     "uttale": "I nitten førti tok Tyskland over Norge med makt. Flere hundre tusen tyske soldater var her under krigen."
+    },
+    {
+     "si": "Noen steder i nord var det langt flere soldater enn nordmenn. Folk møttes hver dag, og noen ble kjærester."
+    },
+    {
+     "si": "Mellom ti og tolv tusen barn fikk norsk mor og tysk far."
+    },
+    {
+     "si": "Nazistene, som styrte Tyskland, likte det. De mente, helt feil, at noen folk var mer verdt enn andre. Slike barn ville de ha flere av."
+    },
+    {
+     "si": "Derfor laget de egne hjem der mødrene kunne få hjelp. Organisasjonen het Lebensborn. Men de fleste barna bodde aldri der."
+    }
+   ]
+  },
+  {
+   "id": "freden",
+   "kapittel": "Sinnet etter freden",
+   "replikker": [
+    {
+     "si": "Så, i mai 1945, er krigen over. Nesten hele Norge jubler. Men mange leter også etter noen å være sinte på.",
+     "uttale": "Så, i mai nitten førtifem, er krigen over. Nesten hele Norge jubler. Men mange leter også etter noen å være sinte på."
+    },
+    {
+     "si": "Sinnet rammer mødrene. Noen får håret klippet av foran andre. Mange blir stengt inne, enda det ikke var forbudt å ha en tysk kjæreste."
+    },
+    {
+     "si": "Så rammer det barna. Leger og prester sier at de er født med dårlige egenskaper."
+    },
+    {
+     "si": "Andre er redde for at de skal vokse opp og hjelpe fienden. De eldste av dem er rundt fire år."
+    }
+   ]
+  },
+  {
+   "id": "utvalget",
+   "kapittel": "Rådet ingen fulgte",
+   "replikker": [
+    {
+     "si": "Samme sommer ber staten en gruppe om råd. Hva skal skje med barna? Skal de sendes til Tyskland?"
+    },
+    {
+     "si": "Nei, svarer gruppen. Fortell heller folk at barna er uskyldige. Og lag en egen lov om krigsbarna."
+    },
+    {
+     "si": "Men staten gjør ingen av delene. Fire år senere skriver regjeringen at det ikke er nødvendig. Barna har funnet sin plass, mener den."
+    },
+    {
+     "si": "Kanskje var tanken snill. Hvis ingen snakket om barna, ville de bli som alle andre. Men mange naboer visste. Og ryktene levde videre."
+    }
+   ]
+  },
+  {
+   "id": "skolen",
+   "kapittel": "En jente må reise seg",
+   "replikker": [
+    {
+     "si": "En geografitime på skolen. En jente må reise seg. Hele klassen skal få se hvordan en tyskerunge ser ut."
+    },
+    {
+     "si": "Det var et skjellsord mange krigsbarn fikk høre. Noen hundre havnet trolig på barnehjem og andre institusjoner. Der ble mange behandlet dårlig."
+    },
+    {
+     "si": "Mange visste ikke engang hvem faren var. I noen hjem var det en hemmelighet ingen ville snakke om."
+    },
+    {
+     "si": "Flere krigsbarn enn andre døde tidlig. Men mange fikk også helt vanlige liv, med jobb, hus og familie."
+    }
+   ]
+  },
+  {
+   "id": "sverige",
+   "kapittel": "Jenta som sang",
+   "replikker": [
+    {
+     "si": "Og jenta fra Ballangen? Moren døde tidlig. Mormoren tok henne med til Sverige, for å spare henne for hatet."
+    },
+    {
+     "si": "Jenta heter Anni-Frid Lyngstad. Da hun ble voksen, sang hun i ABBA, og hele verden kjente henne.",
+     "uttale": "Jenta heter Anni-Frid Lyngstad. Da hun ble voksen, sang hun i Abba, og hele verden kjente henne."
+    },
+    {
+     "si": "Hun trodde at faren var død. Først da hun var nesten trettito år, møtte hun ham."
+    }
+   ]
+  },
+  {
+   "id": "unnskyld",
+   "kapittel": "Unnskyldningen",
+   "replikker": [
+    {
+     "si": "I 1986 startet krigsbarna sin egen forening. Flere begynte å fortelle hva de hadde opplevd.",
+     "uttale": "I nitten åttiseks startet krigsbarna sin egen forening. Flere begynte å fortelle hva de hadde opplevd."
+    },
+    {
+     "si": "1. januar 2000 holder statsminister Kjell Magne Bondevik nyttårstale på TV. Der ber han krigsbarna om unnskyldning på vegne av staten.",
+     "uttale": "Første januar to tusen holder statsminister Kjell Magne Bondevik nyttårstale på te-ve. Der ber han krigsbarna om unnskyldning på vegne av staten."
+    },
+    {
+     "si": "Noen gikk også til retten for å få erstatning, altså penger for uretten. De fikk høre at de kom for sent."
+    },
+    {
+     "si": "Mødrene måtte vente helt til 2018. Da sa statsminister Erna Solberg unnskyld til dem. Ingen skal straffes uten lov og dom.",
+     "uttale": "Mødrene måtte vente helt til to tusen og atten. Da sa statsminister Erna Solberg unnskyld til dem. Ingen skal straffes uten lov og dom."
+    },
+    {
+     "si": "Barn velger ikke foreldrene sine. Likevel tok det Norge 55 år å si det høyt.",
+     "uttale": "Barn velger ikke foreldrene sine. Likevel tok det Norge femtifem år å si det høyt."
+    },
+    {
+     "si": "Også i dag blir det født barn i krig, og noen av dem har en far som var fienden. Hva vil du at vi skal si om dem?"
+    }
+   ]
+  }
+ ]
+}

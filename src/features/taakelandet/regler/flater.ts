@@ -32,9 +32,17 @@ export type Vegg = {
     rund?: boolean;
     /** Ikke noe å holde seg fast i: rekkverk og blanke murer kan ikke klatres. */
     glatt?: boolean;
+    /** Noe folk har bygd: hus, porter, boder og lykter. Det klatrer ingen i. */
+    hus?: boolean;
+    /** Grunnmuren under et hus folk bor i. Den går du opp på når den er lav nok. */
+    trinn?: boolean;
+    /** Låver, møller og lykter ute i landet. Du må hoppe mot veggen for å få tak. */
+    hopp?: boolean;
 };
 export type Former = { flater?: Flate[]; vegger?: Vegg[] };
 
+/** Navnene på det folk og monstre har bygd: byen, stedene, tomtene og leirene. */
+const HUS = /^(by|sted|teig|leir)\b/;
 const RUTE = 8,
     nr = (i: number, j: number) => i * 65536 + j;
 /** Hvor høyt eleven stiger opp uten å hoppe. */
@@ -55,6 +63,11 @@ export class Hoyder {
         }
         if (!f || !(f.flater?.length || f.vegger?.length)) return;
         this.grupper.set(navn, f);
+        if (HUS.test(navn))
+            for (const v of f.vegger ?? []) {
+                v.hus = true;
+                v.trinn = navn.startsWith('teig');
+            }
         this.inn(this.flater, f.flater);
         this.inn(this.vegger, f.vegger);
     }
@@ -143,14 +156,102 @@ export class Hoyder {
         }
         return false;
     }
+    /**
+     * Stenger noe for kameraet på vei fra høyden `for_` til `y`? Stolper, gjerder og annet tynt teller
+     * ikke. Kameraet ser forbi dem. Flater høyere enn `tak` er tak og duker. De er så tykke som `tykk`, så
+     * linsa ikke legger seg rett inntil dem.
+     */
+    sperrer(x: number, y: number, z: number, for_: number, tak = 1e9, tykk = 0.15) {
+        const k = nr(Math.floor(x / RUTE), Math.floor(z / RUTE)),
+            w = this.vegger.get(k),
+            l = this.flater.get(k);
+        if (w)
+            for (const v of w) {
+                if (y < (v.y0 ?? -1e9) - 0.1) continue;
+                if (y > (v.y1 ?? 1e9) + 0.2) {
+                    // Veggen slutter ved takskjegget. Loftet mellom den og taket stenger også.
+                    if (Math.min(v.hl, v.hb) > 1 && inniVegg(v, x, z, 0.25) && this.tak(x, y, z))
+                        return true;
+                    continue;
+                }
+                if (v.rund && v.hl < 0.6) continue;
+                if (
+                    !v.rund &&
+                    Math.min(v.hl, v.hb) < 0.24 &&
+                    (Math.max(v.hl, v.hb) < 0.8 || (v.y1 ?? 1e9) - (v.y0 ?? -1e9) < 1.7)
+                )
+                    continue;
+                if (inniVegg(v, x, z, 0.25)) return true;
+            }
+        if (l)
+            for (const f of l) {
+                if (f.rund ? f.hl < 0.6 : Math.min(f.hl, f.hb) < 0.35) continue;
+                const h = hoydeI(f, x, z, 0.1);
+                if (h === null) continue;
+                if ((for_ - h) * (y - h) <= 0 || (h > tak && Math.abs(y - h) < tykk)) return true;
+            }
+        return false;
+    }
+    /** Står det et hus, en mur eller en lang vegg mellom to steder? Boder, benker og stolper går du rundt selv. */
+    stengt(ax: number, az: number, bx: number, bz: number, y: number, rest = 0) {
+        const l = Math.hypot(bx - ax, bz - az);
+        for (let d = 0.4; d < l - rest; d += 0.4) {
+            const x = ax + ((bx - ax) * d) / l,
+                z = az + ((bz - az) * d) / l;
+            for (const v of this.vegger.get(nr(Math.floor(x / RUTE), Math.floor(z / RUTE))) ?? [])
+                if (
+                    y > (v.y0 ?? -1e9) &&
+                    y < (v.y1 ?? 1e9) &&
+                    Math.max(v.hl, v.hb) > (v.rund ? 1.6 : 1.4) &&
+                    inniVegg(v, x, z, 0.1)
+                )
+                    return true;
+        }
+        return false;
+    }
+    /** Går streken mellom to punkter gjennom et skrått tak? Da er den over det i den ene enden og under i den andre. */
+    gjennomTak(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
+        const l = this.flater.get(nr(Math.floor(x1 / RUTE), Math.floor(z1 / RUTE)));
+        if (l)
+            for (const f of l) {
+                if (!f.stig) continue;
+                const a = hoydeI(f, x0, z0, 0.1),
+                    b = hoydeI(f, x1, z1, 0.1);
+                if (a !== null && b !== null && (y0 - a) * (y1 - b) <= 0) return true;
+            }
+        return false;
+    }
+    /** Er det et tak over punktet? */
+    private tak(x: number, y: number, z: number) {
+        for (const f of this.over(x, z)) if (hoydeI(f, x, z, 0)! > y - 0.3) return true;
+        return false;
+    }
+    /** Står du mot en vegg som ser ut som noe å klatre i, men som er for glatt? */
+    forGlatt(p: { x: number; z: number }, y: number) {
+        const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
+        if (!l) return false;
+        for (const v of l)
+            if (v.glatt && !v.hus && y > (v.y0 ?? -1e9) - 0.6 && (v.y1 ?? 1e9) > y + 1.8)
+                if (inniVegg(v, p.x, p.z, 0.5)) return true;
+        return false;
+    }
     /** Den nærmeste veggen du kan klatre i fra høyden `y`: hvor den er høyest, og hvilken vei den vender. */
     naer(p: { x: number; z: number }, r: number, y: number) {
         const l = this.vegger.get(nr(Math.floor(p.x / RUTE), Math.floor(p.z / RUTE)));
         if (!l) return null;
         let best = r,
-            ut: { nx: number; nz: number; topp: number } | null = null;
+            ut: { nx: number; nz: number; topp: number; hopp?: boolean; lav: boolean } | null =
+                null;
         for (const v of l) {
-            if (v.glatt || v.y1 === undefined || y > v.y1 || y < (v.y0 ?? -1e9) - 0.6) continue;
+            const lav = !!v.trinn && v.y1! - y < 0.9;
+            if (
+                v.glatt ||
+                (v.hus && !lav) ||
+                v.y1 === undefined ||
+                y > v.y1 ||
+                y < (v.y0 ?? -1e9) - 0.6
+            )
+                continue;
             const dx = p.x - v.x,
                 dz = p.z - v.z;
             let nx = dx,
@@ -175,7 +276,7 @@ export class Hoyder {
             }
             if (d > best) continue;
             best = d;
-            ut = { nx, nz, topp: v.y1 };
+            ut = { nx, nz, topp: v.y1, hopp: v.hopp, lav };
         }
         return ut;
     }

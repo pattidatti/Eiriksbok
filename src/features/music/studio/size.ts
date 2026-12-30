@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { say } from './store';
 
 /* Hvor stort alt i Studio er. Eleven velger selv, og valget huskes på maskinen. */
 
@@ -16,7 +17,8 @@ interface Sizes {
     devices: number;
 }
 
-export const SCALES = [0.9, 1, 1.1, 1.25, 1.4, 1.6];
+/** Fra halv til dobbel størrelse, som i Ableton. */
+export const [SCALE_MIN, SCALE_MAX] = [0.5, 2];
 /** Minst, størst og vanlig, i punkter ved vanlig størrelse. */
 export const LIMITS = {
     browser: [220, 480, 272],
@@ -46,7 +48,8 @@ function read(): Sizes {
             const [min, max, rest] = LIMITS[id];
             return v >= min && v <= max ? v : rest;
         };
-        const scale = SCALES.find((s) => s === found.scale) ?? 1;
+        const size = Number(found.scale);
+        const scale = size >= SCALE_MIN && size <= SCALE_MAX ? size : 1;
         return {
             scale,
             browser: pick('browser'),
@@ -78,10 +81,13 @@ export function resizePart(part: Part, size: number): void {
 }
 export const resetPart = (part: Part) => save({ [part]: LIMITS[part][2] });
 
-/** Et hakk større eller mindre. */
+export const setScale = (scale: number) =>
+    save({ scale: Math.min(SCALE_MAX, Math.max(SCALE_MIN, Math.round(scale * 20) / 20)) });
+
+/** Ti prosent større eller mindre. */
 export function changeScale(by: number): void {
-    const at = SCALES.indexOf(useSizes.getState().scale);
-    save({ scale: SCALES[Math.min(SCALES.length - 1, Math.max(0, at + by))] });
+    setScale(useSizes.getState().scale + by / 10);
+    say(`Størrelse: ${Math.round(useSizes.getState().scale * 100)} %`);
 }
 export const resetSizes = () => save(usual);
 
@@ -93,8 +99,11 @@ export function useRootScale(): void {
     useEffect(() => {
         const page = document.documentElement;
         page.style.fontSize = scale === 1 ? '' : `${scale * 100}%`;
+        // Den minste skrifta følger bare med ned når eleven selv velger å krympe alt.
+        page.style.setProperty('--minst', `${Math.min(13, 14.4 * scale)}px`);
         return () => {
             page.style.fontSize = '';
+            page.style.removeProperty('--minst');
         };
     }, [scale]);
 }

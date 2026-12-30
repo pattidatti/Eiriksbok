@@ -108,6 +108,142 @@ export const BYSNAKK: Record<string, Bysnakk> = {
             'Når det er noe viktig, ringer klokka, og alle møtes og krangler til vi er enige.',
         ],
     },
+    frankfurt: {
+        merke: 'Domkirken. Her velger sju mektige menn hvem som skal bli den neste kongen i Tyskland.',
+        folk: [
+            'Under messen er det ikke en ledig seng i hele byen.',
+            'Broa over elva er av stein. Alle vogner fra sør må over den.',
+            'Jeg veksler penger. Du aner ikke hvor mange slags mynter som finnes!',
+        ],
+    },
+    nurnberg: {
+        merke: 'Keiserborgen. Når keiseren kommer på besøk, må hele byen vaske gatene.',
+        folk: [
+            'Hører du hamrene? Slik låter det fra morgen til kveld her.',
+            'Honning og krydder i kaka. Det er hemmeligheten vår.',
+            'Rustningen skal passe som en skjorte. Jeg måler alltid to ganger.',
+        ],
+    },
+    praha: {
+        merke: 'Borgen på høyden. Den er blant de største i verden, med kirke, slott og gater inni.',
+        folk: [
+            'Sønnen min skal gå på universitetet. Han kan alt lese!',
+            'Sølvet fra gruvene blir til mynter. Alle vil ha dem.',
+            'Når elva går høyt om våren, holder jeg pusten til broa har klart det.',
+        ],
+    },
+    krakow: {
+        merke: 'Wawel, der kongene bor. Under borgen er det ei hule. Folk sier at det bodde en drage der.',
+        folk: [
+            'Hør! Trompeten i tårnet. Den stopper alltid midt i.',
+            'Kobberet kommer fra fjellene i sør, på tunge vogner.',
+            'Dragen? Han sprakk etter å ha drukket halve elva. Sier bestemor.',
+        ],
+    },
+    rouen: {
+        merke: 'Katedralen. Folk har bygd på den i 200 år, og den er ikke ferdig ennå.',
+        folk: [
+            'Blåfargen får vi av blader. De lukter fryktelig når de råtner.',
+            'Tidevannet tar skipene med seg opp elva. Vi slipper nesten å ro.',
+            'Klokka ringer. Nå må alle slokke ilden og gå hjem.',
+        ],
+    },
+    bordeaux: {
+        merke: 'Byporten ved elva. Innenfor ligger kjeller etter kjeller med vintønner.',
+        folk: [
+            'Den nye vinen er best. Etter et år smaker den eddik.',
+            'Kongen vår bor i England. Vi har aldri sett ham.',
+            'Druene må plukkes før regnet kommer. Alle må hjelpe til!',
+        ],
+    },
+    lisboa: {
+        merke: 'Borgen til St. Georg. Fra murene kan du se skipene lenge før de er framme.',
+        folk: [
+            'Bak havet der ute er det ingenting. Tror vi.',
+            'Tørrfisk fra nord! Mor kan lage den på hundre måter.',
+            'Bakkene her er så bratte at eselet mitt sukker.',
+        ],
+    },
+    sevilla: {
+        merke: 'Tårnet La Giralda. Det er ingen trapp inni, bare en bakke. Slik kunne de ri helt til toppen.',
+        folk: [
+            'Om sommeren sover vi midt på dagen. Da er det for varmt til å tenke.',
+            'Appelsinene i gata er sure. Bare nykommere spiser dem.',
+            'Vi koker såpe av olivenolje. Kjenn så glatt!',
+        ],
+    },
+    barcelona: {
+        merke: 'Santa Maria del Mar. Havnearbeiderne bygger kirken selv, med steiner de har båret på ryggen.',
+        folk: [
+            'Papir er mye billigere enn skinn. Nå skriver alle kjøpmenn i bøker.',
+            'Vi har egne lover for havet. De gjelder på hele Middelhavet.',
+            'Jeg bar to steiner til kirken i går. Ryggen min vet det.',
+        ],
+    },
+    marseille: {
+        merke: 'Klosteret St. Viktor. Det ligner en borg, for munkene var redde for sjørøvere.',
+        folk: [
+            'Når mistralen blåser, må du holde på hatten i tre dager.',
+            'Paven bor i Avignon nå. Han spiser mer fisk enn vi klarer å fange!',
+            'Byen er så gammel at ingen husker hvem som bygde den første kaia.',
+        ],
+    },
+    genova: {
+        merke: 'Fyrtårnet La Lanterna. Når det lyser fra toppen, finner skipene hjem i mørket.',
+        folk: [
+            'Her er det så trangt at vi bygger husene oppover i stedet.',
+            'Vi og Venezia er ikke akkurat venner. Ikke nevn dem.',
+            'Bestefar seilte helt til Svartehavet. Han kom hjem med et teppe og et arr.',
+        ],
+    },
+    firenze: {
+        merke: 'Palasset med det høye tårnet. Der bor de ni som styrer byen. De bytter annenhver måned.',
+        folk: [
+            'Vi teller penger for konger og paver. Pass på fingrene!',
+            'Slakterne holder til på broa. Alt avfall går rett i elva. Æsj!',
+            'Har du hørt om Dante? Han skrev en hel bok om helvete.',
+        ],
+    },
+    venezia: {
+        merke: 'Markuskirken. Hestene av bronse over døra tok de med seg fra Konstantinopel.',
+        folk: [
+            'Ingen hester her. Vi ror til alt, også til bryllup.',
+            'Glassblåserne får ikke flytte. De kan for mange hemmeligheter.',
+            'Når vannet stiger, står torget under vann. Da går vi på planker.',
+        ],
+    },
+    ragusa: {
+        merke: 'Borgen ved porten. Den passer på både land og hav.',
+        folk: [
+            'Vi er venner med alle. Det er tryggest når du er liten.',
+            'Vannet er så klart at du ser ankeret på bunnen.',
+            'Muren? Den er tykkere enn huset mitt er langt.',
+        ],
+    },
+    konstantinopel: {
+        merke: 'Hagia Sofia. Kuppelen er så stor at folk trodde den hang i en kjede fra himmelen.',
+        folk: [
+            'Her møtes to verdensdeler. Du kan ro fra Europa til Asia før frokost.',
+            'Silken vår er så lett at du ikke merker at du har den på.',
+            'Byen var større før. Nå gror det korn mellom de gamle palassene.',
+        ],
+    },
+    aleksandria: {
+        merke: 'Fyret på Faros. Det var et av verdens sju underverker, men jordskjelv har ødelagt det.',
+        folk: [
+            'Pepperen har reist lenger enn du noen gang kommer til å gjøre.',
+            'Kremmerne fra Venezia bor i egne hus. De er høflige, men pruter lenge.',
+            'Vannet i kanalen kommer fra Nilen. Uten den blir vi tørste.',
+        ],
+    },
+    tunis: {
+        merke: 'Den store moskeen. Rundt den ligger boder i lange rader, og hver gate selger én ting.',
+        folk: [
+            'Følg lukta! Parfyme først, så lær, så krydder.',
+            'Kamelen min er sur, men hun finner alltid vannet.',
+            'Vi hilser på dem som kommer for å handle. Hæren til kongen var ikke like velkommen.',
+        ],
+    },
 };
 
 /** Byene som bare finnes i den åpne verdenen. */
@@ -208,7 +344,15 @@ const LAST: Partial<Record<SildVare, string>> = {
     redskap: 'Økser og ploger. Bøndene står nok og venter på dem.',
     tommer: 'Plankene ligger på dekk. De skal bli hus et sted der det ikke finnes skog.',
     lin: 'Av lin blir det seil og skjorter. Kanskje blir det seilet til dette skipet.',
-    vin: 'Vin fra Rhinen. Den tåler ikke at det rister, så vi seiler pent.',
+    vin: 'Vinen tåler ikke at det rister, så vi seiler pent.',
+    kobber: 'Kobber fra fjellene. Det blir til gryter, klokker og kanoner.',
+    solv: 'Sølv om bord! Ikke si det til noen når vi er i havn.',
+    vaapen: 'Sverd og hjelmer. Jeg håper de blir hengende på veggen.',
+    olje: 'Olivenolje i krukker. Den går til mat, lamper og såpe.',
+    silke: 'Silken er lagt i tørre kister. Den er verdt mer enn hele skipet.',
+    krydder: 'Det lukter pepper av hele skipet. Jeg nyser hele natta!',
+    glass: 'Glasset er pakket i høy. Seil forsiktig, er du snill!',
+    papir: 'Papir er lett, men blir det vått, er alt ødelagt.',
     tonner: 'Tomme tønner tar like stor plass som fulle. Tenk på det!',
 };
 const TIL_SJOS = [

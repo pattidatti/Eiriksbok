@@ -1,0 +1,236 @@
+/* Pausevinduet, og musa som er tegnet i blekk. */
+.taake-mus {
+    flex: none;
+    width: 1.9em;
+    height: 2.42em;
+    overflow: visible;
+}
+.taake-mus .skall {
+    fill: currentColor;
+    fill-opacity: 0.12;
+}
+/* Knappen som lyser. Ute i verden er den av gull, i boka er den av voks. */
+.taake-mus .lys {
+    fill: var(--gull);
+    stroke: none;
+    animation: taake-muslys 1.5s infinite;
+}
+.taake-vindu .taake-mus .lys {
+    fill: #3f7480;
+    animation: none;
+}
+.taake-vindu .taake-mus .lys.to {
+    fill: var(--rod);
+}
+@keyframes taake-muslys {
+    50% {
+        fill-opacity: 0.45;
+    }
+}
+.taake-mus .drar {
+    animation: taake-musdra 1.5s ease-in-out infinite;
+}
+@keyframes taake-musdra {
+    25% {
+        transform: translateX(-1.6px);
+    }
+    75% {
+        transform: translateX(1.6px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-mus :is(.lys, .drar) {
+        animation: none;
+    }
+}
+.taake-pause section {
+    margin-top: 1.1em;
+}
+.taake-pause section > p {
+    margin: 0.4em 0 0.6em;
+    font-size: 1.05em;
+}
+.taake-pause small {
+    display: block;
+    margin-top: 0.5em;
+    color: var(--blekklys);
+    font-size: 1em;
+}
+.taake-forfra button {
+    margin: 0.4em 0.6em 0 0;
+}
+.taake-brytere {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 2em;
+}
+.taake .taake-bryter {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    font-size: 1.12em;
+    font-weight: 800;
+}
+.taake-bryter i {
+    display: grid;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    border: 0.4em solid #0000;
+    border-image: var(--ramme) 16% / 0.45em;
+    color: var(--rod);
+}
+.taake-bryter .tegn {
+    width: 1.6em;
+    height: 1.6em;
+    margin: -0.4em 0 0 0.2em;
+}
+.taake-bildevalg {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4em;
+}
+.taake .taake-bildevalg.taake-bildevalg button {
+    position: relative;
+    padding: 0 0 0.25em;
+    border-width: 0.35em;
+}
+.taake-bildevalg canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 0.3em;
+}
+.taake-bildevalg button:disabled canvas {
+    opacity: 0.4;
+}
+.taake-bildevalg .tegn {
+    position: absolute;
+    right: -0.55em;
+    top: -0.55em;
+    width: 1.5em;
+    height: 1.5em;
+    padding: 0.2em;
+    border-radius: 50%;
+    background: var(--rod);
+    color: #fdebcb;
+}
+.taake-fint {
+    margin-top: 0.8em;
+}
+.taake-fint summary {
+    min-height: 44px;
+    align-content: center;
+    font-size: 1.12em;
+    font-weight: 800;
+    cursor: pointer;
+}
+.taake-fint > div {
+    margin-bottom: 0.7em;
+}
+.taake-fint > p {
+    margin-bottom: 0.9em;
+}
+.taake-fint > div b {
+    display: block;
+    margin-bottom: 0.2em;
+}
+.taake-fint > div span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+}
+.taake .taake-fint.taake-fint > div button {
+    min-height: 44px;
+    padding: 0.1em 0.6em;
+    border-width: 0.35em;
+}
+.taake-vindu.bred:has(.taake-pause) header > p {
+    max-width: 17em;
+}
+
+/* ---------- slik styrer du ---------- */
+.taake-pause .taake-styring {
+    margin: 0;
+}
+.taake-styring .mus {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.4em 0.9em;
+    margin-bottom: 1.2em;
+    line-height: 1.3;
+}
+.taake-styring .mus p:first-child {
+    text-align: right;
+}
+.taake-styring .mus p:first-child b {
+    color: #2f5f6a;
+}
+.taake-styring .mus p b {
+    color: var(--rod);
+    font-weight: 900;
+}
+.taake-styring .taake-mus {
+    width: 7em;
+    height: 8.9em;
+}
+.taake-styring .mus small {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: inherit;
+    font-size: 1.05em;
+    text-align: center;
+}
+.taake-styring .taster {
+    display: flex;
+    align-items: center;
+    gap: 1.3em;
+    margin-bottom: 1.1em;
+}
+.taake-styring kbd {
+    padding: 0.28em 0.5em 0.24em;
+    background: #f3e5c066;
+    box-shadow: 0 0.16em 0 #2a1c1880;
+    font-size: 1em;
+}
+.wasd {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, 2.3em);
+    gap: 0.35em;
+}
+.wasd kbd {
+    display: grid;
+    place-items: center;
+    height: 2.2em;
+}
+.wasd kbd:first-child {
+    grid-column: 2;
+}
+.wasd kbd:nth-child(2) {
+    grid-column: 1;
+}
+.taake-styring ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.62em 1em;
+}
+.taake-styring li {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    line-height: 1.1;
+}
+.taake-styring li kbd {
+    flex: none;
+    min-width: 2em;
+}
+@media (max-width: 520px) {
+    .taake-bildevalg {
+        grid-template-columns: 1fr 1fr;
+    }
+}

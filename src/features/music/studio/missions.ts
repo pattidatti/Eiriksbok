@@ -15,6 +15,7 @@ import {
     type Track,
 } from './model';
 import { chordsIn } from './noteTools';
+import { get, say, set } from './store';
 
 /* Korte oppdrag som lærer bort ett grep om gangen. Studio ser selv når hvert steg er gjort. */
 
@@ -486,4 +487,16 @@ export function finishMission(id: string): boolean {
         // Uten lagring må eleven ta oppdraget på nytt en annen gang.
     }
     return true;
+}
+
+/** Starter oppdraget i låta som er åpen. */
+export function startMission(mission: Mission): void {
+    const { project } = get();
+    if (!project) return;
+    if (isSolved(mission, project)) {
+        say(
+            'Denne låta har alt dette fra før. Velg et annet oppdrag, eller start det fra forsiden.'
+        );
+    } else set({ mission: { id: mission.id, before: project } });
+    set({ sheet: null });
 }

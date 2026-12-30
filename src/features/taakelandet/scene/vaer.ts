@@ -14,9 +14,9 @@ const LIV = [0.34, 1.1, 17];
 
 const TOPPUNKT = `attribute vec4 fro; attribute vec4 sted; attribute vec2 mer;
  uniform float tid, natt; uniform vec4 mengde; uniform vec3 midt, jeg, dis, lavfarge; uniform float tak;
- varying vec2 vU; varying vec4 vF; varying vec3 vArt;
+ uniform float glod; varying vec2 vU; varying vec4 vF; varying vec3 vArt; varying float vLys;
  void main(){
-  vU = position.xy; vF = vec4(0.); vArt = vec3(0.); vec3 p = vec3(0.); bool vis = false;
+  vLys = 1.; vU = position.xy; vF = vec4(0.); vArt = vec3(0.); vec3 p = vec3(0.); bool vis = false;
   vec3 hoyre = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), opp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   float lys = 1. - .5 * natt, valg = fract(fro.w * 7.31);
   if (sted.w < 0.) {
@@ -43,7 +43,7 @@ const TOPPUNKT = `attribute vec4 fro; attribute vec4 sted; attribute vec2 mer;
     vec2 q = sno ? position.xy : mat2(cos(snu), sin(snu), -sin(snu), cos(snu)) * position.xy * vec2(1., .55);
     p += (hoyre * q.x + opp * q.y) * st;
     vF = sno ? vec4(vec3(.97, .98, 1.) * lys, .9 * kant) : glo ? vec4(1., .5 + .25 * sin(snu * 5.), .16, kant) : vec4(.2, .15, .17, .8 * kant);
-    vArt.x = 1.;
+    vArt.x = 1.; if (glo) vLys = glod;
    }
   } else {
    float a = (tid - sted.w) / (mer.x < .5 ? ${LIV[0]} : mer.x < 1.5 ? ${LIV[1]} : ${LIV[2].toFixed(1)});
@@ -62,7 +62,7 @@ const TOPPUNKT = `attribute vec4 fro; attribute vec4 sted; attribute vec2 mer;
   }
   gl_Position = vis && vF.a > .01 ? projectionMatrix * viewMatrix * vec4(p, 1.) : vec4(2., 2., 2., 1.);
  }`,
-    FLATE = `varying vec2 vU; varying vec4 vF; varying vec3 vArt; uniform sampler2D stoyT; uniform float tid;
+    FLATE = `varying vec2 vU; varying vec4 vF; varying vec3 vArt; varying float vLys; uniform sampler2D stoyT; uniform float tid;
  float dr(vec2 p, float r){ return smoothstep(r, r * .4, length(vU - p)); }
  void main(){
   float r = length(vU), a = 0.;
@@ -76,10 +76,10 @@ const TOPPUNKT = `attribute vec4 fro; attribute vec4 sted; attribute vec2 mer;
   } else if (vArt.x < 3.5) a = smoothstep(.17, .03, abs(r - .8)) + .5 * smoothstep(.12, .02, abs(r - .45));
   else {
    float n = texture2D(stoyT, vU * vec2(.13, .07) + vArt.yz + vec2(tid * .004, 0.)).r;
-   a = smoothstep(1., .25, length(vU * vec2(1., 1.05)) + (.5 - n) * .9) * smoothstep(-.72, -.2, vU.y) * .72;
+   a = smoothstep(1., .25, length(vU * vec2(1., 1.05)) + (.5 - n) * .9) * smoothstep(-.72, -.2, vU.y) * smoothstep(1., .6, max(abs(vU.x), vU.y)) * .72;
   }
   a *= vF.a; if (a < .008) discard;
-  gl_FragColor = vec4(vF.rgb, a);
+  gl_FragColor = vec4(vF.rgb * vLys, a);
  }`;
 
 const W = new Float32Array(6);
@@ -142,6 +142,8 @@ export class Vaer {
                     lavfarge: felles.lavfarge,
                     tak: { value: 0 },
                     stoyT: felles.stoy,
+                    // Glør i lufta lyser sterkere enn hvitt på Høy og Ultra.
+                    glod: { value: kvalitet.niva > 1 ? 3.2 : 1 },
                 },
                 vertexShader: TOPPUNKT,
                 fragmentShader: FLATE,

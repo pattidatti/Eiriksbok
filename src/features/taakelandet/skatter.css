@@ -1,0 +1,77 @@
+/* Du fikk en ting til samlingen. Knappene er borte så lenge, for du skal bare se på tingen. */
+.taake-hud.fikk-skatt > :not(.taake-skatt) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+.taake-skatt {
+    position: absolute;
+    left: 50%;
+    bottom: max(6%, env(safe-area-inset-bottom));
+    isolation: isolate;
+    translate: -50% 0;
+    width: min(92%, 34em);
+    padding: 0.9em 1em 1.1em;
+    text-align: center;
+    text-shadow: var(--skygge);
+    animation: taake-skatt 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.taake-skatt::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1em;
+    z-index: -1;
+    border: solid #0000;
+    border-width: 0 4em;
+    border-image: var(--vask) 0 28% fill / 0 4em;
+}
+/* Fargen sier hvor sjelden tingen er. */
+.taake-skatt small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    color: var(--lys);
+    font-size: 1.1em;
+    font-weight: 900;
+}
+.taake-skatt small i {
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 50%;
+    background: currentColor;
+}
+.taake-skatt strong {
+    display: block;
+    margin: 0.02em 0 0.08em;
+    font-family: 'IM Fell English', serif;
+    font-size: min(3.7em, 13vw);
+    font-weight: 400;
+    line-height: 1.05;
+}
+.taake-skatt span {
+    display: block;
+    font-size: 1.25em;
+    text-wrap: balance;
+}
+@keyframes taake-skatt {
+    from {
+        opacity: 0;
+        transform: translateY(1.2em) scale(0.92);
+    }
+}
+@media (max-height: 460px) {
+    .taake-skatt {
+        bottom: 1%;
+        font-size: 0.86em;
+    }
+}
+@media (max-width: 560px) {
+    .taake-skatt {
+        bottom: 12%;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .taake-skatt {
+        animation: none;
+    }
+}

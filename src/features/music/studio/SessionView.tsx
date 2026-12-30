@@ -13,15 +13,17 @@ import {
     stopTrack,
 } from './actions';
 import { dropItem } from './dnd';
+import { Blink } from './Blink';
 import { heardBeat, isRunning, liveTracks } from './engine';
 import { GOALS, rowNow } from './follow';
 import { clipMenu, emptyMenu, newTrackMenu, renameScene, sceneMenu, trackMenu } from './menus';
-import { Channel, MainChannel } from './Mixer';
+import { Channel, Glow, MainChannel } from './Mixer';
 import { newId, setSlot, TRACK_COLORS, type Clip, type Project, type Track } from './model';
 import { onPulse } from './pulse';
 import { Resizer } from './Resizer';
 import { useLayoutKind } from './screen';
 import { resetPart, resizePart, useSizes } from './size';
+import { themeOf, useTheme } from './theme';
 import { edit, set, showPanel, useStudio } from './store';
 import { grab, isFinger, pressing, wasFinger } from './touch';
 
@@ -64,6 +66,7 @@ export function SessionView({ project }: { project: Project }) {
     const layout = useLayoutKind();
     const compact = layout !== 'bred';
     const { column: wide, scale } = useSizes();
+    const dark = useTheme((s) => themeOf(s).dark);
     const small = compact || panel !== null;
     // Med et felt åpent på Fold trenger klippene plassen selv.
     const covered = layout === 'fold' && (panel !== null || browser);
@@ -139,6 +142,10 @@ export function SessionView({ project }: { project: Project }) {
         set({ aim: { trackId: track.id, scene: row }, browser: true, shelf: 'mine' });
     };
 
+    const rowWaits = (row: number) =>
+        project.tracks.some((t) => t.slots[row] && live.next[t.id] === t.slots[row].id) &&
+        project.tracks.every((t) => !live.next[t.id] || live.next[t.id] === t.slots[row]?.id);
+
     const cell = (track: Track, row: number) => {
         const key = `${track.id}/${row}`;
         const clip = track.slots[row];
@@ -160,6 +167,9 @@ export function SessionView({ project }: { project: Project }) {
                 className={`group relative border-b border-linje p-0.5 ${over === key ? 'bg-himmel' : ''}`}
                 style={{ height: line }}
             >
+                {plays && dark && !clip?.off && (
+                    <Glow trackId={track.id} color={TRACK_COLORS[track.color]} />
+                )}
                 {clip ? (
                     <div
                         data-klipp={clip.name}
@@ -188,7 +198,7 @@ export function SessionView({ project }: { project: Project }) {
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') launchClip(track.id, row);
                             }}
-                            className={`focus-ring grid h-full shrink-0 place-items-center text-blekk ${compact ? 'w-10' : 'w-7'} hover:bg-blekk/15 ${waits ? 'animate-pulse' : ''}`}
+                            className={`focus-ring grid h-full shrink-0 place-items-center text-blekk ${compact ? 'w-10' : 'w-7'} hover:bg-blekk/15`}
                         >
                             {taping ? (
                                 <span className="size-3 animate-pulse rounded-full bg-rose-600" />
@@ -214,6 +224,7 @@ export function SessionView({ project }: { project: Project }) {
                             />
                         )}
                         {plays && <Progress trackId={track.id} length={clip.src} />}
+                        {waits && <Blink className="inset-0 rounded-md bg-side/55" />}
                     </div>
                 ) : (
                     <div
@@ -316,9 +327,10 @@ export function SessionView({ project }: { project: Project }) {
                                 onClick={() => stopTrack(track.id)}
                                 aria-label={`Stopp ${track.name}`}
                                 title="Stopp klippet på dette sporet"
-                                className={`focus-ring grid ${compact ? 'h-10' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${stopping ? 'animate-pulse' : ''} ${busy ? 'text-blekk' : 'text-slate-400'}`}
+                                className={`focus-ring relative grid ${compact ? 'h-10' : 'h-7'} shrink-0 place-items-center hover:bg-valgt ${busy ? 'text-blekk' : 'text-slate-400'}`}
                             >
                                 <Square className="size-3.5 fill-current" />
+                                {stopping && <Blink className="inset-0 bg-aksent/30" />}
                             </button>
                             <span className="flex-1" />
                             {mixerOn && (
@@ -361,7 +373,7 @@ export function SessionView({ project }: { project: Project }) {
                     style={{ width: scenes }}
                 >
                     <div
-                        className={`sticky top-0 z-20 flex ${top} shrink-0 items-center justify-between bg-blekk pr-1 pl-3 text-under font-bold text-white`}
+                        className={`sticky top-0 z-20 flex ${top} shrink-0 items-center justify-between studio-topp pr-1 pl-3 text-under font-bold`}
                     >
                         Scener
                         <button
@@ -391,12 +403,13 @@ export function SessionView({ project }: { project: Project }) {
                                     if (compact) set({ scene: row });
                                 })}
                                 onKeyDown={(e) => e.key === 'Enter' && launchScene(row)}
-                                className="focus-ring flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-under font-bold text-blekk hover:bg-pille"
+                                className="focus-ring relative flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-under font-bold text-blekk hover:bg-pille"
                             >
                                 <Play
                                     className={`size-4 shrink-0 ${live.running && live.row === row ? 'fill-emerald-700 text-emerald-700' : 'fill-current'}`}
                                 />
                                 <span className="truncate">{name || row + 1}</span>
+                                {rowWaits(row) && <Blink className="inset-0 bg-aksent/25" />}
                             </button>
                             {project.follows?.[row] && (
                                 <button
@@ -404,7 +417,7 @@ export function SessionView({ project }: { project: Project }) {
                                     title={`Etter ${project.follows[row].bars} takter: ${GOALS.find((g) => g.id === project.follows![row]!.to)?.row}`}
                                     aria-label="Hva skjer etterpå?"
                                     onClick={() => set({ sheet: { id: 'etter', scene: row } })}
-                                    className="focus-ring mr-1 flex h-6 shrink-0 items-center rounded-full bg-pille px-1.5 text-[max(13px,0.8125rem)] font-bold text-blekk tabular-nums hover:bg-valgt pointer-coarse:h-9"
+                                    className="focus-ring mr-1 flex h-6 shrink-0 items-center rounded-full bg-pille px-1.5 text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk tabular-nums hover:bg-valgt pointer-coarse:h-9"
                                 >
                                     {project.follows[row].bars}
                                     <CornerDownLeft className="size-3.5" />
@@ -415,7 +428,7 @@ export function SessionView({ project }: { project: Project }) {
                     <button
                         type="button"
                         onClick={stopAll}
-                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[max(13px,0.8125rem)] font-bold text-blekk hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
+                        className={`focus-ring flex shrink-0 items-center gap-2 px-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold text-blekk hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <Square className="size-3.5 shrink-0 fill-current" />{' '}
                         {layout === 'mobil' ? 'Stopp' : 'Stopp alle'}
@@ -424,7 +437,7 @@ export function SessionView({ project }: { project: Project }) {
                         type="button"
                         onClick={() => set({ sheet: { id: 'form' } })}
                         title="Bygg en hel låt av radene"
-                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[max(13px,0.8125rem)] font-bold text-aksent hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
+                        className={`focus-ring flex shrink-0 items-center gap-1.5 px-2.5 text-[max(var(--minst,13px),0.8125rem)] font-bold text-aksent hover:bg-pille ${compact ? 'h-10' : 'h-7'}`}
                     >
                         <ArrowRightToLine className="size-4 shrink-0" /> Lag låt
                     </button>

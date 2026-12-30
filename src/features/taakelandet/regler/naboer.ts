@@ -190,6 +190,16 @@ const borgen = (): Nabo => {
     b.inne('teppe', 6, 4.6);
     b.inne('peis', 7.62, 4.4, -Math.PI / 2);
     b.inne('hylle', 4.35, 5, Math.PI / 2);
+    // Riddersalen i andre etasje.
+    b.inne('teppe', 6, 4.5, 0, 6);
+    b.inne('bord', 6, 4.5, 0, 6);
+    b.inne('stol', 5.35, 4.3, Math.PI / 2, 6);
+    b.inne('stol', 6.65, 4.7, -Math.PI / 2, 6);
+    b.inne('stol', 6, 5.1, Math.PI, 6);
+    b.inne('peis', 7.62, 4.6, -Math.PI / 2, 6);
+    b.inne('hylle', 4.35, 4.6, Math.PI / 2, 6);
+    b.inne('banner', 5, 5.88, Math.PI, 6);
+    b.inne('banner', 7, 5.88, Math.PI, 6);
     b.inne('seng', 5, 5.2, Math.PI, 12);
     b.inne('kiste', 7, 5.5, Math.PI, 12);
     b.inne('teppe', 6, 4.2, 0, 12);

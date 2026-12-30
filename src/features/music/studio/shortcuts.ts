@@ -30,7 +30,9 @@ import { rollBlock, rollScene, stepBlock } from './blocks/place';
 import { keyDown, shiftOctave, shiftVelocity } from './keyboard';
 import { renameClip, renameTrack } from './menus';
 import { clamp, findClip, projectEnd } from './model';
-import { changeScale } from './size';
+import { sampleSounds, stopAudition } from './engine';
+import { changeScale, setScale } from './size';
+import { flipTheme } from './theme';
 import { edit, get, redo, saveNow, say, set, undo } from './store';
 
 /** Lista i hjelpen. De samme tastene som i Ableton Live, der nettleseren lar oss bruke dem. */
@@ -55,6 +57,7 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Tab', 'Bytt mellom rutenett og tidslinje'],
             ['Shift + Tab', 'Bytt mellom klipp og enheter'],
             ['Ctrl + Alt + B', 'Biblioteket'],
+            ['Ctrl + K', 'Finn alt: skriv hva du vil gjøre'],
             ['Ctrl + F', 'Søk i biblioteket'],
             ['Q', 'Finn en annen lyd til sporet'],
             ['K', 'Bygg med klosser'],
@@ -63,6 +66,8 @@ export const SHORTCUTS: { title: string; keys: [string, string][] }[] = [
             ['Shift + K', 'Nye klosser i hele raden'],
             ['Ctrl + Alt + M', 'Mikseren'],
             ['Ctrl + Alt + + og -', 'Gjør alt i Studio større eller mindre'],
+            ['Ctrl + Alt + 0', 'Vanlig størrelse'],
+            ['Shift + D', 'Bytt mellom lyst og mørkt'],
             ['Ctrl + Alt + 3 og 4', 'Klipp og enheter'],
             ['?', 'Denne lista'],
         ],
@@ -190,9 +195,10 @@ function rename() {
 function withCtrl(e: KeyboardEvent): (() => void) | undefined {
     const { shiftKey, altKey, code } = e;
     if (altKey) {
-        if (e.key === '+' || code === 'NumpadAdd') return () => changeScale(1);
+        if (e.key === '+' || e.key === '=' || code === 'NumpadAdd') return () => changeScale(1);
         if (e.key === '-' || code === 'NumpadSubtract') return () => changeScale(-1);
         return {
+            Digit0: () => setScale(1),
             KeyB: () => set({ browser: !get().browser }),
             KeyM: () => set({ mixer: !get().mixer }),
             Digit3: () => set({ panel: get().panel === 'klipp' ? null : 'klipp' }),
@@ -230,6 +236,7 @@ function withCtrl(e: KeyboardEvent): (() => void) | undefined {
         KeyL: loopSelection,
         KeyR: rename,
         KeyF: findSounds,
+        KeyK: () => set({ sheet: { id: 'finn' } }),
         KeyI: () => addScene(),
         KeyS: () => {
             void saveNow();
@@ -281,6 +288,7 @@ function plain(e: KeyboardEvent): (() => void) | undefined {
         F9: () => void record(),
         F10: followTimeline,
         KeyN: capture,
+        KeyD: () => shiftKey && flipTheme(),
         KeyO: () => set({ metronome: !get().metronome }),
         KeyS: () => flipTrack(trackId, 'solo'),
         KeyA: () => set({ showCurves: !get().showCurves, view: 'tid' }),
@@ -331,7 +339,11 @@ export function onShortcut(e: KeyboardEvent): void {
     }
     if (e.key === ' ') {
         if (control) return;
-        return run(e.repeat ? () => undefined : () => toggle(e.shiftKey));
+        if (e.repeat) return run(() => undefined);
+        // Lytter eleven til en smakebit, er det den som skal stoppe. Opptak stoppes alltid.
+        const { mode } = get();
+        if (sampleSounds() && (mode === 'stopp' || mode === 'spiller')) return run(stopAudition);
+        return run(() => toggle(e.shiftKey));
     }
     if (e.key === 'Escape') return run(() => set({ range: null, clipId: null }));
     if (control && e.key === 'Enter') return;

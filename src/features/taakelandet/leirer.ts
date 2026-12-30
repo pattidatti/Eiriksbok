@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { lyd } from './lyd';
 import { bakke, type Land } from './regler/kart';
-import { REIR, reirI, type Reir } from './regler/reir';
+import { REIR, reirI, reirvend, type Reir } from './regler/reir';
 import { gjor } from './regler/spiller';
 import { klem, lagTilfeldig } from './regler/tall';
 import type { Tingen } from './regler/ting';
@@ -25,17 +25,17 @@ import type { Spill } from './spill';
 /** Det som ligger i kista: kobber fra og til, og ting med antall. */
 const SKATT: Record<Land, { penger: [number, number]; ting: [Tingen, number][] }> = {
     // prettier-ignore
-    dal: { penger: [4, 9], ting: [['krukke', 2], ['ild', 2], ['stek', 2], ['kobbermalm', 3], ['skinn', 2], ['tau', 1], ['aate', 1]] },
+    dal: { penger: [25, 32], ting: [['ild', 2], ['suppe', 1], ['tau', 1], ['aate', 2], ['royk', 1], ['olje', 1]] },
     // prettier-ignore
-    skog: { penger: [8, 15], ting: [['silke', 3], ['ild', 2], ['royk', 2], ['suppe', 1], ['kobbermalm', 4], ['barre', 1]] },
+    skog: { penger: [27, 36], ting: [['ild', 2], ['royk', 2], ['suppe', 1], ['tau', 2], ['silke', 3]] },
     // prettier-ignore
-    kyst: { penger: [10, 18], ting: [['fiskesuppe', 2], ['fett', 3], ['olje', 2], ['barre', 2], ['is', 1]] },
+    kyst: { penger: [28, 40], ting: [['fiskesuppe', 2], ['olje', 2], ['is', 1], ['aate', 2], ['barre', 2]] },
     // prettier-ignore
-    fjell: { penger: [14, 24], ting: [['jern', 3], ['is', 2], ['iskrystall', 3], ['suppe', 2], ['jernbarre', 1]] },
+    fjell: { penger: [30, 46], ting: [['is', 2], ['suppe', 2], ['ild', 2], ['jern', 3], ['jernbarre', 1]] },
     // prettier-ignore
-    ild: { penger: [22, 34], ting: [['varmestein', 2], ['olje', 3], ['jernbarre', 2], ['gullskaal', 1]] },
+    ild: { penger: [36, 54], ting: [['olje', 3], ['is', 2], ['suppe', 2], ['varmestein', 2], ['jernbarre', 2]] },
     // prettier-ignore
-    taake: { penger: [20, 32], ting: [['stjernemalm', 1], ['silke', 4], ['jernbarre', 1], ['gullskaal', 1], ['royk', 3]] },
+    taake: { penger: [36, 54], ting: [['royk', 3], ['suppe', 2], ['ild', 3], ['stjernemalm', 1], ['gullskaal', 1]] },
 };
 /** Hvor kista står, målt fra midten av leiren. */
 const KISTE: Record<Leirdyr, [number, number]> = {
@@ -80,9 +80,9 @@ export class Leirer {
     constructor(s: Spill) {
         this.s = s;
         const m = stoff();
-        this.baalene = new Mange(s.ute, baalmodell(), 12, m);
-        this.kasse = new Mange(s.ute, kistekasse(), 12, m);
-        this.lokk = new Mange(s.ute, kistelokk(), 12, m);
+        this.baalene = new Mange(s.ute, baalmodell(), 12, m).hvert();
+        this.kasse = new Mange(s.ute, kistekasse(), 12, m).hvert();
+        this.lokk = new Mange(s.ute, kistelokk(), 12, m).hvert();
         this.lys = new Mange(
             s.ute,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
@@ -123,10 +123,14 @@ export class Leirer {
                 if (naere.has(id)) continue;
                 const r = reirI(i, k, s.trykkVed(i * REIR, k * REIR));
                 // Bygger noen der, har monstrene flyttet.
-                if (!r || s.samfunn.alleTeiger.some((t) => Math.hypot(t.x - r.x, t.z - r.z) < 32))
+                if (
+                    !r ||
+                    r.gard ||
+                    s.samfunn.alleTeiger.some((t) => Math.hypot(t.x - r.x, t.z - r.z) < 32)
+                )
                     continue;
                 const dyr = leirdyr(r.dyr),
-                    vend = ((i * 7 + k * 13) % 8) * 0.785,
+                    vend = reirvend(i, k),
                     [kx, kz] = this.ut(r, vend, ...KISTE[dyr]);
                 naere.set(id, {
                     r,
@@ -180,13 +184,21 @@ export class Leirer {
             (k) => k.t !== 'dod' && Math.hypot(k.hx - l.r.x, k.hz - l.r.z) < 14
         );
     }
-    /** Nærmeste leir med en kiste du ikke har tatt. Pila viser hit. */
-    naermest(x: number, z: number) {
+    /** Er det ingen å slåss med her? Enten er de slått, eller så er du så nær at du ville sett dem. */
+    private folketomt(l: Leir, x: number, z: number) {
+        return (
+            this.s.fiender.vakt.tom(l.r.id, this.s.naa) ||
+            (Math.hypot(l.r.x - x, l.r.z - z) < 60 && !this.vaktene(l).length)
+        );
+    }
+    /** Nærmeste leir der det bor noen. Pila viser hit når du skal jage monstre. */
+    naermest(x: number, z: number, dyr?: string) {
         let best: Leir | null = null,
             d = 1e9;
         for (const l of this.naere.values()) {
             const a = Math.hypot(l.r.x - x, l.r.z - z);
-            if (a < d && !this.ferdig(l)) {
+            if (dyr && l.r.dyr !== dyr) continue;
+            if (a < d && !this.ferdig(l) && !this.folketomt(l, x, z)) {
                 d = a;
                 best = l;
             }
@@ -204,7 +216,13 @@ export class Leirer {
                     [i0 + n, j0 + a],
                 ]) {
                     const r = reirI(i, k, this.s.trykkVed(i * REIR, k * REIR));
-                    if (r && this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200)
+                    if (
+                        r &&
+                        !r.gard &&
+                        (!dyr || r.dyr === dyr) &&
+                        this.s.naa - (this.tomt.get(`${i},${k}`) ?? -1e9) > 200 &&
+                        !this.s.fiender.vakt.tom(r.id, this.s.naa)
+                    )
                         return { x: r.x, z: r.z, y: bakke(r.x, r.z) + 2 };
                 }
         return null;
@@ -215,7 +233,7 @@ export class Leirer {
     bruk() {
         const j = this.s.jeg;
         for (const l of this.naere.values()) {
-            if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 2.6)
+            if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 3.6)
                 continue;
             // Du når den også fra taket på hiet.
             if (Math.abs(bakke(l.kx, l.kz) - j.y) > 4.5) continue;
@@ -241,7 +259,10 @@ export class Leirer {
             y = bakke(l.kx, l.kz) + 0.8,
             r = lagTilfeldig(Math.floor(l.r.x * 3 + l.r.z * 7 + s.naa)),
             { penger, ting } = SKATT[l.r.land],
-            n = Math.round(penger[0] + r() * (penger[1] - penger[0])) + l.r.n;
+            // Kista fylles igjen etter noen minutter. Da er det mindre i den, så ingen blir rik av å vente.
+            n = Math.round(
+                (penger[0] + r() * (penger[1] - penger[0]) + l.r.n) * (l.tatt > 0 ? 0.4 : 1)
+            );
         for (let i = 0; i < 2; i++)
             s.effekter.sprut(l.kx, y + i * 0.4, l.kz, 18, ['#ffcf4a', '#fff2b0', '#8fe0ff'], {
                 fart: 5,
@@ -254,9 +275,11 @@ export class Leirer {
         s.kamera.stot(0.14);
         lyd('skatt', 0.9);
         s.faPenger(n, l.kx, y + 0.6, l.kz);
+        // To ulike ting hver gang.
         const a = Math.floor(r() * ting.length),
-            to = r() < 0.55 ? (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length : -1;
-        for (const i of [a, to]) if (i >= 0) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
+            to = (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length;
+        for (const i of [a, to]) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
+        s.skatter.fra('leir', l.kx, y, l.kz);
         gjor(s.sp, 'leir');
         s.gaXp('slaas', Math.round(14 * l.r.styrke));
         s.tavle.endret();
@@ -312,6 +335,13 @@ export class Leirer {
             glo: true,
         });
     }
+    private lagModell(d: Leirdyr) {
+        return (this.modell[d] = new Mange(this.s.ute, leirmodell(d), 10, this.vegg).hvert());
+    }
+    /** Lager leirene på forhånd, én om gangen. */
+    *forbered() {
+        for (const d of LEIRDYR) if (!this.modell[d]) yield void this.lagModell(d).ferdig();
+    }
     tegn(dt: number) {
         const s = this.s,
             c = s.kamera.c.position,
@@ -323,7 +353,7 @@ export class Leirer {
         for (const l of this.naere.values()) {
             const d = Math.hypot(l.r.x - c.x, l.r.z - c.z);
             if (d > 250) continue;
-            const m = (this.modell[l.dyr] ??= new Mange(s.ute, leirmodell(l.dyr), 10, this.vegg)),
+            const m = this.modell[l.dyr] ?? this.lagModell(l.dyr),
                 brenner = l.dyr === 'tusse' || l.dyr === 'troll';
             m.legg(l.r.x, l.y - 0.04, l.r.z, l.vend);
             if (brenner) {
