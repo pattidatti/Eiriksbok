@@ -3,9 +3,9 @@
 
 import * as T from 'three';
 import { bakke } from '../regler/kart';
-import { klem } from '../regler/tall';
+import { jevn, klem, stoy } from '../regler/tall';
 import { K } from './hus';
-import { fro, ny, rent, stoff, tilf, undertak, type Bygg } from './bygg';
+import { fro, kobleDis, ny, rent, stoff, tilf, undertak, type Bygg } from './bygg';
 import { ball, dreid, ring, slange, stang, toy } from './former';
 import { nett } from './festvev';
 import { barnelykta, dorblad, fakkelen, gryteinnhold, stovelen } from './skogdeler';
@@ -660,6 +660,12 @@ export const kurven = (p: Punkt[], d: number): (Punkt & { r: number })[] => {
         return { x, z, r: Math.atan2(v.x, v.z) };
     });
 };
+const jordstoff = (o: T.MeshLambertMaterialParameters) => {
+    const m = new T.MeshLambertMaterial(o);
+    m.onBeforeCompile = kobleDis;
+    m.customProgramCacheKey = () => 'taake-jord';
+    return m;
+};
 /** Mørk jord med myke kanter, lagt rett på bakken. */
 export class Bakkespor {
     readonly m: T.Mesh;
@@ -668,7 +674,14 @@ export class Bakkespor {
     private ix: number[] = [];
     private rgb: T.Color;
     private midt: Punkt;
-    constructor(til: T.Object3D, farge: string, midt: Punkt, tegn: (s: Bakkespor) => void) {
+    constructor(
+        til: T.Object3D,
+        farge: string,
+        midt: Punkt,
+        tegn: (s: Bakkespor) => void,
+        /** Store flater må få lys og skygge som bakken rundt. Ellers lyser de i skumringen. */
+        medLys = false
+    ) {
         this.rgb = new T.Color(farge);
         this.midt = midt;
         tegn(this);
@@ -677,18 +690,16 @@ export class Bakkespor {
         g.setAttribute('color', new T.Float32BufferAttribute(this.c, 4));
         g.setIndex(this.ix);
         g.computeVertexNormals();
-        this.m = new T.Mesh(
-            g,
-            rent({
-                vertexColors: true,
-                transparent: true,
-                depthWrite: false,
-                side: T.DoubleSide,
-                polygonOffset: true,
-                polygonOffsetFactor: -4,
-                polygonOffsetUnits: -14,
-            })
-        );
+        const o = {
+            vertexColors: true,
+            transparent: true,
+            depthWrite: false,
+            side: T.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -4,
+            polygonOffsetUnits: -14,
+        };
+        this.m = new T.Mesh(g, medLys ? jordstoff({ ...o, side: T.FrontSide }) : rent(o));
         this.m.position.set(midt.x, 0, midt.z);
         this.m.renderOrder = 2;
         this.m.receiveShadow = true;
@@ -733,6 +744,24 @@ export class Bakkespor {
             );
             this.ix.push(m, m + 1 + i, m + 1 + ((i + 1) % N));
         }
+    }
+    /** En plass uten gress: bar på midten, og med en ujevn kant der gresset kommer inn igjen. */
+    plass(x: number, z: number, b: number, l: number, styrke: number) {
+        const N = 56,
+            R = 12;
+        for (let i = 0; i <= R; i++)
+            for (let k = 0; k < N; k++) {
+                const a = (k / N) * TAU,
+                    u = i / R,
+                    X = x + Math.sin(a) * b * u,
+                    Z = z + Math.cos(a) * l * u,
+                    // Flekker av gress inne på plassen, og bukter langs kanten.
+                    kant = u + stoy(X / 3.1, Z / 3.1) * 0.24 + stoy(X / 1.1 + 9, Z / 1.1) * 0.1,
+                    n = this.punkt(X, Z, i === R ? 0 : styrke * (1 - jevn(kant, 0.35, 0.92)));
+                if (!i) continue;
+                const neste = k === N - 1 ? n - N + 1 : n + 1;
+                this.ix.push(n - N, n, neste, n - N, neste, neste - N);
+            }
     }
     /** Et avtrykk av en fot som er `s` meter lang. Uten sko ser du tærne. */
     fot(x: number, z: number, r: number, s: number, bar: boolean, styrke: number) {

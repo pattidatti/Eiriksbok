@@ -31,12 +31,13 @@ import type { Gest, Replikk } from '../regler/krims';
 import { paaOya } from '../regler/spiller';
 import { bland, jevn, klem, vinkel } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
-import { bladstoff, hvitfarge, rent, stoff } from '../scene/bygg';
+import { bladstoff, hvitfarge, stoff } from '../scene/bygg';
 import { drei, nyFigur, type Figur } from '../scene/figur';
 import { HUSENE } from '../scene/hus';
 import { ROLIG } from '../scene/kamera';
 import { navngi, navnPaa, type Lappmerke } from '../scene/navnelapper';
 import { ryggKlar } from '../scene/rygg';
+import { Bakkespor } from '../scene/skogfolk';
 import { TREFORMER } from '../scene/traer';
 import { Unge } from '../scene/ungeute';
 import type { Bruk, Spill } from '../spill';
@@ -46,6 +47,7 @@ const L = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z),
     V = new T.Vector3(),
     STOV = ['#d8c8a8', '#b8a68a', '#8a6a48'],
     HJERTER = ['#ff7a9a', '#ffc0d0', '#ffe27a'],
+    JORD = '#5a4835',
     LONN = 260,
     /** Så mange sekunder tar det før haugen står, og før den har lagt seg igjen. */
     REISER = 5.2,
@@ -57,17 +59,10 @@ export class Borghild {
     private rot = new T.Group();
     private unge: Unge | null = null;
     private vegg = stoff({}, 'vegg');
-    private jord = rent({
-        color: '#6b4e34',
-        transparent: true,
-        opacity: 0.75,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
-        polygonOffsetUnits: -4,
-    });
     private blad: T.Material | null = null;
-    private grop: T.Mesh | null = null;
+    /** Den bare jorda der haugen lå, og tunet rundt huset når det er hjemme igjen. */
+    private grop: Bakkespor | null = null;
+    private tun: Bakkespor | null = null;
     private hus: T.Mesh | null = null;
     private furu: T.InstancedMesh | null = null;
     constructor(s: Spill) {
@@ -271,12 +266,14 @@ export class Borghild {
     private gaar = -1;
     private stegnr = 0;
     private viser = false;
-    private vis(fra: P & { y: number }, mot: P & { y: number }) {
+    private vis(fra: P & { y: number }, mot: P & { y: number }, side: number, viktigst: number) {
         if (ROLIG.matches) return;
         this.viser = true;
         this.s.kamera.fram = {
             fra: new T.Vector3(fra.x, fra.y, fra.z),
             mot: new T.Vector3(mot.x, mot.y, mot.z),
+            side,
+            viktigst: new T.Vector3(mot.x, mot.y, viktigst),
         };
     }
     private slipp() {
@@ -297,7 +294,10 @@ export class Borghild {
             s.trygg = Math.max(s.trygg, REISER + 2);
             this.vis(
                 { x: HAUGEN.x - 45, y: y + 6, z: HAUGEN.z - 12 },
-                { x: HAUGEN.x, y: y + 9, z: HAUGEN.z - 10 }
+                { x: HAUGEN.x, y: y + 9, z: HAUGEN.z - 10 },
+                // Hele ungen, og Borghild ved siden av.
+                0.85,
+                HAUGEN.z - 21
             );
             lyd('fall', 0.8);
         }
@@ -389,11 +389,16 @@ export class Borghild {
             [26, -98, 16],
         ])
             s.natur.rydd(x, z, r);
+        // På en høy, smal skjerm står kameraet lenger unna, og der er det flere trær.
+        if (s.kamera.c.aspect < 0.9) s.natur.rydd(92, -76, 17);
         s.kropp.kastOpp(9);
         const y = bakke(VED_PORTEN.x, VED_PORTEN.z);
         this.vis(
             { x: VED_PORTEN.x + 62, y: y + 6, z: VED_PORTEN.z + 32 },
-            { x: VED_PORTEN.x - 6, y: y + 14, z: VED_PORTEN.z + 14 }
+            { x: VED_PORTEN.x - 6, y: y + 14, z: VED_PORTEN.z + 14 },
+            // Porten til venstre og mor til høyre.
+            0.82,
+            VED_PORTEN.z + 14
         );
         // Mor har lett i hele natt.
         s.villmark.kjemper.gaaRute(
@@ -428,6 +433,16 @@ export class Borghild {
                 stor: number,
                 varer = 2.4
             ) => s.tall.vis(tekst, p.x, p.y, p.z, 'tale rop', stor, varer);
+        // På en smal skjerm: først porten, så mor, slik det skjer.
+        if (this.viser)
+            s.kamera.fram?.viktigst?.lerp(
+                V.set(
+                    VED_PORTEN.x + (t < 4.6 ? 6 : -20),
+                    y + 14,
+                    VED_PORTEN.z + (t < 4.6 ? -4 : 30)
+                ),
+                Math.min(1, dt * 1.6)
+            );
         u.oppe = u.framme = 1;
         u.skala = UTE;
         u.haand += ((t < 6.4 ? 1 : 0) - u.haand) * Math.min(1, dt * 2.4);
@@ -499,10 +514,32 @@ export class Borghild {
             this.rot.add(o);
             return o;
         };
-        this.grop = m(new T.CircleGeometry(1, 36).rotateX(-Math.PI / 2), this.jord);
-        this.grop.castShadow = false;
-        this.grop.position.set(HAUGEN.x, bakke(HAUGEN.x, HAUGEN.z) + 0.06, HAUGEN.z);
-        this.grop.scale.set(9.5, 1, 25);
+        this.grop = new Bakkespor(
+            this.rot,
+            JORD,
+            HAUGEN,
+            (q) => q.plass(HAUGEN.x, HAUGEN.z, 13, 30, 0.85),
+            true
+        );
+        // Gresset har grodd igjen, og det er bare slitt der hun går.
+        this.tun = new Bakkespor(
+            this.rot,
+            JORD,
+            HAUGEN,
+            (q) => {
+                q.plass(HAUGEN.x - 7, HAUGEN.z + 0.4, 7.4, 6.6, 0.7);
+                q.renne(
+                    [
+                        { x: HAUGEN.x - 9, z: HAUGEN.z + 0.4 },
+                        { x: 109, z: -1.6 },
+                        { x: BORGHILD.x + 0.6, z: BORGHILD.z },
+                    ],
+                    0.75,
+                    0.6
+                );
+            },
+            true
+        );
         this.hus = m(HUSENE.lite(), this.vegg);
         this.hus.position.set(HAUGEN.x - 6, bakke(HAUGEN.x, HAUGEN.z), HAUGEN.z);
         this.hus.rotation.y = -1.5;
@@ -544,7 +581,8 @@ export class Borghild {
         this.slengen(dt);
         u.rot.visible = true;
         this.hus!.visible = t >= TRINN.hjem && !this.film;
-        this.grop!.visible = this.reist || this.gaar >= 0;
+        this.grop!.m.visible = t < TRINN.hjem && (this.reist || this.gaar >= 0);
+        this.tun!.m.visible = this.hus!.visible;
         this.furu!.visible = this.reist;
         u.hus.visible = t < TRINN.hjem || !!this.film;
         if (this.film) return this.filmen(dt);
@@ -659,8 +697,10 @@ export class Borghild {
     }
     dispose() {
         this.unge?.dispose();
-        for (const m of [this.grop, this.hus, this.furu]) m?.geometry.dispose();
-        for (const m of [this.blad, this.vegg, this.jord]) m?.dispose();
+        for (const m of [this.hus, this.furu]) m?.geometry.dispose();
+        for (const m of [this.blad, this.vegg]) m?.dispose();
+        this.grop?.dispose();
+        this.tun?.dispose();
         this.rot.removeFromParent();
     }
 }
