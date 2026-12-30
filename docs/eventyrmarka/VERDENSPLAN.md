@@ -1,6 +1,6 @@
 # Eventyrmarka: verdensplanen
 
-Status: forslag, 30. desember 2026. Venter på ja fra eieren. Ingenting av det nye er bygd.
+Status: godkjent av eieren 30. desember 2026, bortsett fra del 7 om tomtene, som er et forslag. Ingenting av det nye er bygd.
 
 **Les denne før du bygger noe i Eventyrmarka.** Den sier hvor eleven er på hvert nivå, hva som finnes der, og hvorfor eleven drar videre. Er en annen plan uenig med denne, gjelder denne. Koden ligger i `src/features/taakelandet/`.
 
@@ -175,7 +175,40 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 6. **Det beste fra festninger og kjemper kan ikke selges.** Det viser hva du har klart.
 7. **Oppdrag som sier «lag», må du lage selv.** Oppdrag som sier «skaff», kan du kjøpe til.
 
-## 7. Det folk i Byen gir fra seg
+## 7. Tomtene
+
+_Forslag. Venter på ja fra eieren._
+
+**Kort sagt:** Vi sprer tomtene, men samler dem i små grender ved basene. Da er noen steder finere enn andre, og du har likevel naboer.
+
+**Slik er det i dag:** Hver elev har én tomt på 36 ganger 36 meter, nesten hvor som helst i landet. Den koster 60 kobber, eller ingenting etter tre prøver. Den kan ikke flyttes eller selges. Alle tomter koster det samme.
+
+- **Alle på ett sted** blir livlig, men alle tomtene er like, og basene ute i landet blir tomme.
+- **Hvor som helst** gir frihet, men husene står alene, og de kan havne der vi skal bygge noe.
+
+### Tre slags tomter
+
+| Slag               | Hvor                                                      | Hvor mange          | Pris                                    |
+| ------------------ | --------------------------------------------------------- | ------------------- | --------------------------------------- |
+| **Nybyggertomta**  | Et felt like ved Byen                                     | Alltid nok til alle | Den første er gratis. Kan ikke selges   |
+| **Grendetomt**     | En grend like utenfor hver base                           | Rundt 8-16 per base | Kjøpes og selges mellom elevene         |
+| **Perle**          | Ett og ett sted: en øy, en klippekant, ved en foss        | Rundt 20 på kartet  | Bys ut. Den som byr mest, får den       |
+
+**Dette gjør en tomt fin:** utsikt, vann å fiske i, god jord, kort vei til et storverksted, og hvor mange som går forbi. Det siste kan gi penger, for andre kan betale for å bruke benkene dine. Det finnes alt i spillet. En fin tomt gjør deg aldri sterkere i kamp.
+
+### Reglene for eiendomsmarkedet
+
+1. **Alle har alltid et hjem.** Nybyggertomta kan ingen ta, og det går aldri tomt.
+2. **Én tomt om gangen.** Ingen kan kjøpe opp hele grenda.
+3. **Huset blir med når du flytter.** Du selger plassen, ikke det du har bygd.
+4. **Salget går gjennom Handelshallen**, så ingen blir lurt. Den tar en liten avgift.
+5. **Grendetomter og perler har en liten leie.** Den forsvinner ut av spillet, og gjør at de fineste stedene blir brukt.
+6. **Er du borte lenge, blir plassen ledig.** Huset ditt pakkes ned hos Torkel, og du kan sette det opp igjen på nybyggertomta. Vi teller dager i verden, som står nesten stille i feriene.
+7. **Hver ny base gir nye tomter.** Den som begynner sent, får også sjansen til noe fint.
+
+**Ute i villmarka** kan du fortsatt sette opp et telt for natta, men ikke bygge hus. Det er den ene friheten vi tar bort. De som alt bor der, får bli.
+
+## 8. Det folk i Byen gir fra seg
 
 Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye folk på basene. En prøve du har klart, er fortsatt klart.
 
@@ -215,7 +248,7 @@ Utstyrsplanen må holde seg til dette:
 - **Det synes på figuren**, så andre ser hvor langt du er kommet.
 - **Summen må passe nivået.** Flere plasser skal ikke gjøre deg sterkere enn monstrene er regnet ut for. `balanse.test.ts` passer på det.
 
-## 8. Lyktestad i denne planen
+## 9. Lyktestad i denne planen
 
 Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 
@@ -225,7 +258,7 @@ Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 - **Du kommer dit rundt nivå 12.** Du går forbi porten på vei til Elva, og blir bedt inn etter Haugkallen.
 - **Den bygges etter Skogen og Kysten.** Bygger vi den først, får vi en ny og finere by der alt skjer, og fortsatt ingenting utenfor.
 
-## 9. Hva hvert sted mangler
+## 10. Hva hvert sted mangler
 
 Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minutt å gå.
 
@@ -249,7 +282,7 @@ Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minu
 
 **Fjellet er svakest.** Der skal du være i 56 timer, og det er færrest monstre av alle. **Tåka** har nok av alt, men de fire områdene er for like.
 
-## 10. Rekkefølgen
+## 11. Rekkefølgen
 
 Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
@@ -266,13 +299,13 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
 Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer ikke timene, retter vi tallene i del 3 før vi går videre.
 
-**På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Å frede tomta til Lyktestad er billig og bør med i steg 1, så ingen nye elever bygger der.
+**På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Å frede tomta til Lyktestad er billig og bør med i steg 1, så ingen nye elever bygger der. Det samme gjelder plassen rundt basene. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.
 
-## 11. For den som bygger
+## 12. For den som bygger
 
 **Før du lager noe nytt, svar på dette:** Hvilken base hører det til? Hvilket nivå er eleven på? Hva henter og lager eleven? Hva fører det til? Har du ikke svar på alle fire, hører det ikke hjemme ennå. Nytt innhold legges ikke rundt Byen.
 
-**Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 9. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
+**Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 10. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
 
 - **Steder og veier:** Ikke endre rekkefølgen i `STED` eller `VEI` i `regler/kart.ts`. Verden på tjeneren er lagret etter numrene, og svingene på veiene regnes ut fra dem. Nye reisemåter (flåte, båt, tunnel) legges utenfor de to listene.
 - **Nivåene:** `nivaVed` i `regler/nivaer.ts` regner i dag bare ut fra avstanden til Byen. Den må heller bruke den nærmeste basen: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Reir, flokker, store leirer og hendelser bruker funksjonen alt. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` og teksten på kartet må følge med.
@@ -283,17 +316,19 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Byen. Den som alt har tatt en prøve, beholder den.
 - **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
 - **Handel:** I dag finnes ingen handel mellom elever, bare faste priser i `regler/verden.ts`. Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Alene er det ufarlig, men med handel ødelegger det for alle. Derfor må tjeneren først eie banken og vite hvor tingene kommer fra. Budene lagres på tjeneren, og kvoten på gratisnivået må regnes ut før bygging. Spiller du alene uten tjener, er hallen stengt.
+- **Tomtene:** `hvorforIkke` i `regler/teig.ts` bestemmer hvor en tomt kan ligge, og tjeneren holder på én per elev. Grendene trenger faste plasser i `regler/baser.ts`, som må sjekkes mot terreng, vei og funn. Klossene følger tomta, men møbler og benker har plass i verden og må flyttes like langt (se `PLAN-byen.md`, del 10). Den samme flyttingen trengs til Lyktestad.
 - **Tunnelen:** En hule har én inngang i dag. Den må kunne ha to. Underbyen trenger det samme.
 - **Oppskriftene** på smiing stopper på nivå 37, mens ferdigheten går til 99. Det er plass til mye i Tåka.
 - **Tjeneren:** Alt i `regler/` på `main` legges ut på tjeneren av seg selv. Nye nivåer flytter styrken på monstre for alle samtidig, så steg 1 må prøves alene først. Ingen base trenger mer trafikk til tjeneren enn i dag, og vi blir på gratisnivået.
 
-## 12. Det vi ikke vet ennå
+## 13. Det vi ikke vet ennå
 
 - Om 120 slåtte i timen stemmer. Hele tidsplanen i del 3 hviler på det tallet.
 - Hvor lang tid oppdragene tar ved siden av kampen.
 - Hvor mange reir Fjellet tåler på en Chromebook.
 - Hva den nye planen for gruver og crafting sier. En annen chat lager `PLAN-crafting.md`, og den lå ikke i repoet da dette ble skrevet. Materialene i del 3 må samkjøres med den før steg 1.
 - Om elevene sprer seg for mye når få er inne. Går det galt, samler vi dem med store hendelser på én base om gangen.
+- Hvor mange elever som har tomt i dag, og hvor. Det avgjør hvor stort nybyggerfeltet må være.
 - Hvor mange elever som må være inne før handelen lever av seg selv.
 
 ## Andre planer

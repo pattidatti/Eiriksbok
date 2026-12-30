@@ -129,7 +129,7 @@ Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
 | Å falle i kamp             | Du våkner på vertshuset i den nærmeste byen                                                                     |
 | Reise mellom byene         | Gratis vogn                                                                                                     |
 
-**Etterpå flytter vi bare det som gjelder hele landet:** prøvene på tvers av landene og handel med sjeldne varer. Vanlige oppdrag og resten av prøvene hører til basene ute i landet. Handelshallen, der elevene handler med hverandre, flytter hit fra Byen. Se `VERDENSPLAN.md`, del 6 til 8.
+**Etterpå flytter vi bare det som gjelder hele landet:** prøvene på tvers av landene og handel med sjeldne varer. Vanlige oppdrag og resten av prøvene hører til basene ute i landet. Handelshallen, der elevene handler med hverandre, flytter hit fra Byen. Se `VERDENSPLAN.md`, del 6 til 9.
 
 **Risiko:** To byer kan spre elevene når få er inne. Derfor er tavla, banken og prisene felles, og vogna er gratis.
 
