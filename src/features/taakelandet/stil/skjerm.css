@@ -559,6 +559,24 @@
 }
 
 /* ---------- rutene med ting. Bunnen sier hva slags ting det er. ---------- */
+/* Ruter som kan dras ut av sekken. Uten dette ruller fingeren vinduet i stedet. */
+.taake-rute[data-plass]:not(.tom) {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.taake-rute.dras > * {
+    opacity: 0.3;
+}
+.taake-drages {
+    position: fixed;
+    z-index: 90;
+    width: 3.4em;
+    height: 3.4em;
+    translate: -50% -50%;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px #0009);
+}
 .taake-rute {
     --farge: #7a6a4a;
     position: relative;
