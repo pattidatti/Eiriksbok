@@ -28,7 +28,7 @@ export const Kart = ({ s }: { s: Spill }) => {
             const px = Math.min(2, devicePixelRatio),
                 b = c.clientWidth,
                 h = c.clientHeight;
-            if (c.width !== Math.round(b * px)) {
+            if (c.width !== Math.round(b * px) || c.height !== Math.round(h * px)) {
                 c.width = Math.round(b * px);
                 c.height = Math.round(h * px);
             }

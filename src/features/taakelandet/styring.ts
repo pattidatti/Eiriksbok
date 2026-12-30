@@ -7,6 +7,7 @@ export type Trykk =
     | 'bruk'
     | 'spis'
     | 'sekk'
+    | 'ferdigheter'
     | 'kart'
     | 'vri'
     | 'bygg'
@@ -25,6 +26,7 @@ const TAST: Record<string, Trykk> = {
     KeyF: 'bruk',
     KeyQ: 'spis',
     KeyI: 'sekk',
+    KeyC: 'ferdigheter',
     KeyB: 'bygg',
     KeyZ: 'angre',
     KeyM: 'kart',
@@ -60,9 +62,6 @@ export class Styring {
     } | null = null;
     private rydd: (() => void)[] = [];
     private trykk: (t: Trykk) => void;
-    /** Når et vindu er åpent, går tastene dit i stedet. */
-    sperret = false;
-
     constructor(
         el: HTMLElement,
         trykk: (t: Trykk) => void,
@@ -94,10 +93,6 @@ export class Styring {
                 return;
             }
             const t = TAST[e.code];
-            if (this.sperret) {
-                if (t && ['sekk', 'kart', 'lukk'].includes(t)) trykk(t);
-                return;
-            }
             this.nede.add(e.code);
             if (tall) this.sikter = +tall[2];
             else if (t) {
@@ -115,7 +110,7 @@ export class Styring {
             const tall = /^(Digit|Numpad)([1-6])$/.exec(e.code);
             if (tall && this.sikter === +tall[2]) {
                 this.sikter = 0;
-                if (!this.sperret) trykk(`kast${+tall[2]}`);
+                trykk(`kast${+tall[2]}`);
             }
         });
         paa(window, 'blur', () => this.slipp());
@@ -131,9 +126,9 @@ export class Styring {
                 knapp: e.button,
             };
             el.setPointerCapture(e.pointerId);
-            if (e.button === 2 && !this.sperret) trykk('rull');
+            if (e.button === 2) trykk('rull');
             // Venstre knapp slår. Holder du den inne uten å dra, slår du videre.
-            if (e.button === 0 && e.pointerType !== 'touch' && !this.sperret && !bygger()) {
+            if (e.button === 0 && e.pointerType !== 'touch' && !bygger()) {
                 this.holdSlag = true;
                 trykk('slag');
             }
@@ -211,11 +206,10 @@ export class Styring {
             x /= l;
             y /= l;
         }
-        if (this.sperret) x = y = 0;
         this.gaa.x = x;
         this.gaa.y = y;
         const snu = n('ArrowRight') - n('ArrowLeft');
-        if (snu && !this.sperret) {
+        if (snu) {
             this.blikk.x += snu * dt * 520;
             this.sistDratt = performance.now() / 1000;
         }

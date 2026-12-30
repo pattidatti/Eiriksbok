@@ -1,7 +1,16 @@
 // Det som ligger oppå spillet mens du spiller: liv, mål, kompass, krukker og beskjeder.
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Backpack, Hammer, Heart, Map as Kart, MessageCircle, Mouse, Settings } from 'lucide-react';
+import {
+    Backpack,
+    ChartNoAxesColumn,
+    Hammer,
+    Heart,
+    Map as Kart,
+    MessageCircle,
+    Mouse,
+    Settings,
+} from 'lucide-react';
 import { Beroring } from './beroring';
 import { FERDIKON, useSpill } from './brukspill';
 import { Byggerad } from './byggerad';
@@ -262,6 +271,13 @@ export const Hud = ({
                         {fyllt}/{sp.sekk.length}
                     </em>
                 </Knapp>
+                <Knapp
+                    titel="Ferdigheter"
+                    tast={beroring ? undefined : 'C'}
+                    paa={() => s.trykk('ferdigheter')}
+                >
+                    <ChartNoAxesColumn />
+                </Knapp>
                 <Knapp titel="Kartet" tast={beroring ? undefined : 'M'} paa={() => s.trykk('kart')}>
                     <Kart />
                 </Knapp>
@@ -274,7 +290,7 @@ export const Hud = ({
                         <MessageCircle />
                     </Knapp>
                 )}
-                <Knapp titel="Meny" paa={() => s.vindu('meny')}>
+                <Knapp titel="Meny" paa={() => s.veksle('meny')}>
                     <Settings />
                 </Knapp>
             </nav>
@@ -321,7 +337,7 @@ export const Hud = ({
                     </div>
                 ))}
             </div>
-            {t.rop && !t.vindu && (
+            {t.rop && (
                 <div className="taake-rop">
                     {ROP.map((q, i) => (
                         <button key={q} type="button" onClick={() => s.ropUt(i)}>
@@ -331,8 +347,8 @@ export const Hud = ({
                     ))}
                 </div>
             )}
-            {t.tips && !t.vindu && <div className="taake-tips">{t.tips}</div>}
-            {t.bygger && !t.vindu && <Byggerad s={s} ikon={ikon} beroring={beroring} />}
+            {t.tips && <div className="taake-tips">{t.tips}</div>}
+            {t.bygger && <Byggerad s={s} ikon={ikon} beroring={beroring} />}
             {!beroring && t.vink && t.vink.knapp !== 'bygg' && !t.bruk && (
                 <div className="taake-vink" key={t.vink.tekst}>
                     {t.vink.knapp === 'slag' ? (
@@ -343,7 +359,7 @@ export const Hud = ({
                     {t.vink.tekst}
                 </div>
             )}
-            {t.bruk && !t.vindu && !t.bygger && (
+            {t.bruk && !t.bygger && (
                 <button
                     type="button"
                     className={`taake-bruk ${/^(Åpne|Bo her|Dra|Fisk$)/.test(t.bruk) ? 'puls' : ''}`}
@@ -393,7 +409,7 @@ export const Hud = ({
                     <span>Noen bærer deg hjem.</span>
                 </div>
             )}
-            {beroring && !t.vindu && <Beroring s={s} ikon={ikon} />}
+            {beroring && <Beroring s={s} ikon={ikon} />}
         </div>
     );
 };

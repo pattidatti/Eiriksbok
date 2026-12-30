@@ -33,6 +33,7 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
     return (
         <Ramme
             s={s}
+            id="tavle"
             tittel="Oppslagstavla"
             hvem="utroper"
             under="Alt som står her, har skjedd eller må gjøres."
@@ -120,6 +121,7 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
     return (
         <Ramme
             s={s}
+            id={rom ? 'kartrom' : 'kart'}
             tittel={rom ? 'Kartrommet' : 'Det svarte kartet'}
             hvem={rom ? 'kart' : undefined}
             under={
@@ -157,6 +159,7 @@ export const Tomtekontor = ({ s }: Felles) => {
     return (
         <Ramme
             s={s}
+            id="tomt"
             tittel="Tomtekontoret"
             hvem="tomt"
             under="Her kjøper du retten til en egen bit av landet."
@@ -213,7 +216,7 @@ export const Nabovindu = ({ s, ikon }: Felles) => {
     const faar = s.nett?.faarBruke(t) ?? 'nei',
         benker = [...new Set(t.bygg.filter((b) => BYGG[b.t].benk).map((b) => b.t))];
     return (
-        <Ramme s={s} tittel={t.navn} under={`Her bor ${t.eiernavn ?? 'en annen elev'}.`}>
+        <Ramme s={s} id="nabo" tittel={t.navn} under={`Her bor ${t.eiernavn ?? 'en annen elev'}.`}>
             <p className="ingress">
                 {!benker.length
                     ? 'Det er ingen benker her ennå.'
@@ -253,6 +256,7 @@ export const Teigvindu = ({ s }: Felles) => {
     return (
         <Ramme
             s={s}
+            id="teig"
             tittel={t.navn}
             under={`${forbi ? `Rundt ${forbi} går forbi hver dag.` : 'Ingen vei går forbi.'} ${Math.floor(t.besok)} har vært innom og brukt benkene.`}
             bred
@@ -335,6 +339,7 @@ export const Skyss = ({ s }: Felles) => {
     return (
         <Ramme
             s={s}
+            id="skyss"
             tittel="Skyss"
             hvem="kusk"
             under="Vogna kjører til landsbyer du har vært i, så lenge veien er åpen. Full sekk koster mer."

@@ -98,7 +98,7 @@ export class Rev {
                 this.funnet = n;
                 this.om = Math.max(this.om, VENT);
             }
-            if (by || s.fiender.fare > 0.2 || kropp.modus !== 'gaa' || s.tavle.s.vindu) return;
+            if (by || s.fiender.fare > 0.2 || kropp.modus !== 'gaa') return;
             // Tida går bare når du er på vandring, ikke når du bygger eller følger lysringene.
             if (s.apning.kista || (s.farten < 1.5 && this.om > 0)) return;
             if ((this.om -= dt) > 0) return;

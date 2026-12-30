@@ -22,7 +22,11 @@ export type Vindu =
     | 'teig'
     | 'skyss'
     | 'kartrom'
+    | 'ferdigheter'
     | 'nabo';
+export type Vinduslag = Exclude<Vindu, null>;
+/** De du har med deg overalt. Alle andre hører til et sted, og lukkes når du går derfra. */
+export const LOSE: Vinduslag[] = ['sekk', 'ferdigheter', 'kart', 'krukkebok', 'meny'];
 export type Melding = {
     id: number;
     tekst: string;
@@ -32,7 +36,8 @@ export type Melding = {
 };
 export type Vink = { knapp: 'slag' | 'hopp' | 'rull' | 'bygg'; tekst: string };
 export type Stand = {
-    vindu: Vindu;
+    /** De åpne vinduene. Det siste ligger øverst. */
+    vinduer: Vinduslag[];
     meldinger: Melding[];
     /** Det som skjer hvis du trykker E. */
     bruk: string;
@@ -58,7 +63,7 @@ export type Stand = {
 };
 export class Tavle {
     s: Stand = {
-        vindu: null,
+        vinduer: [],
         meldinger: [],
         bruk: '',
         xp: [],
@@ -100,6 +105,12 @@ export class Tavle {
         if (!nytt) return;
         Object.assign(this.s, d);
         this.endret();
+    }
+    /** Legger et åpent vindu øverst. */
+    loft(v: Vinduslag) {
+        const l = this.s.vinduer;
+        if (l.includes(v) && l.at(-1) !== v)
+            this.sett({ vinduer: [...l.filter((q) => q !== v), v] });
     }
     si(tekst: string, slag: Melding['slag'] = 'vanlig', ting?: Tingen, n?: number) {
         // Samme ting to ganger på rad telles opp i stedet for å fylle skjermen.

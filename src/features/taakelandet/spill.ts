@@ -91,7 +91,7 @@ import { sekk as sekkmodell } from './scene/benker';
 import { Flokk } from './scene/monstre';
 import { Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
-import { Tavle, type Vindu } from './stand';
+import { LOSE, Tavle, type Vindu, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
@@ -449,11 +449,29 @@ export class Spill {
             if (this.hoy) lagreBilde('raskt');
         }
     }
+    /** Hvor du sto da vinduene som hører til et sted, ble åpnet. */
+    private apnetVed = new Map<Vinduslag, { x: number; z: number }>();
+    /** Åpner et vindu og legger det øverst. Uten navn lukkes alle. */
     vindu(v: Vindu) {
-        this.styring.sperret = !!v;
-        if (v) this.styring.slipp();
-        this.tavle.sett({ vindu: v });
+        if (v && !LOSE.includes(v)) this.apnetVed.set(v, { x: this.jeg.x, z: this.jeg.z });
+        this.tavle.sett({ vinduer: v ? [...this.tavle.s.vinduer.filter((q) => q !== v), v] : [] });
         lyd('klikk');
+    }
+    lukk(v: Vinduslag) {
+        this.tavle.sett({ vinduer: this.tavle.s.vinduer.filter((q) => q !== v) });
+        lyd('klikk');
+    }
+    veksle(v: Vinduslag) {
+        if (this.tavle.s.vinduer.includes(v)) this.lukk(v);
+        else this.vindu(v);
+    }
+    /** Går du fra disken eller benken, lukkes vinduet. Ellers kunne du handle fra skogen. */
+    private lukkForlatte() {
+        for (const v of this.tavle.s.vinduer) {
+            const p = this.apnetVed.get(v);
+            if (p && !LOSE.includes(v) && Math.hypot(p.x - this.jeg.x, p.z - this.jeg.z) > 5)
+                this.lukk(v);
+        }
     }
     /** Slagknappen på mobil: hold inne for å slå videre. */
     holdSlag(ja: boolean) {
@@ -481,15 +499,15 @@ export class Spill {
         location.reload();
     }
     trykk(t: Trykk) {
-        const aapent = this.tavle.s.vindu;
-        if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
+        const overst = this.tavle.s.vinduer.at(-1);
+        if (t === 'lukk' && this.bygging.valgt && !overst) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
-        if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
-        if (t === 'sekk' || t === 'kart') return this.vindu(aapent === t ? null : t);
+        if (t === 'lukk') return overst ? this.lukk(overst) : this.vindu('meny');
+        if (t === 'sekk' || t === 'kart' || t === 'ferdigheter') return this.veksle(t);
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
-        if (this.nede > 0 || aapent) return;
+        if (this.nede > 0) return;
         if (t === 'slag' && this.bygging.valgt) this.bygging.sett();
         else if (t === 'slag') this.sla();
         else if (t === 'rull') this.rull();
@@ -1754,6 +1772,7 @@ export class Spill {
     }
     /* ---------- det du kan bruke der du står ---------- */
     private finnBruk() {
+        this.lukkForlatte();
         const j = this.jeg;
         let b: Bruk = null;
         const ved = (x: number, z: number, d: number) => Math.hypot(x - j.x, z - j.z) < d;

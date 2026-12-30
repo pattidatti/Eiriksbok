@@ -181,7 +181,7 @@ export class Samfunn {
     private les() {
         const { s } = this,
             n = this.uleste[0];
-        if (!n || s.hule || s.bygging.valgt || s.tavle.s.vindu || s.naa - this.sistLest < 9) return;
+        if (!n || s.hule || s.bygging.valgt || s.tavle.s.vinduer.length || s.naa - this.sistLest < 9) return;
         if (s.fiender.truer(s.jeg.x, s.jeg.z)) return;
         this.uleste.shift();
         this.sistLest = s.naa;

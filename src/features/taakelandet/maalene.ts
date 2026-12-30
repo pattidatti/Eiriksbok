@@ -134,7 +134,7 @@ export const vinket = (s: Spill): Vink | null => {
         k = s.kropp,
         j = s.jeg,
         paaStup = !s.hule && j.y > 52 && Math.hypot(j.x - 26, j.z - 322) < 60;
-    if (s.bygging.valgt || s.tavle.s.vindu) return null;
+    if (s.bygging.valgt) return null;
     if (g.vinge && (g.svevd ?? 0) < 3 && paaStup) {
         if (k.modus === 'luft') return { knapp: 'hopp', tekst: 'Svev' };
         if (k.modus === 'gaa' && j.z < 308) return { knapp: 'hopp', tekst: 'Hopp ut' };

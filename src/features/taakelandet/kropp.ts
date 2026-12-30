@@ -179,7 +179,7 @@ export class Kropp {
             q = s.retning();
         this.hvil(dt);
         this.vilHoppe -= dt;
-        if (s.styring.holdSlag && !s.tavle.s.vindu && this.modus === 'gaa') s.sla();
+        if (s.styring.holdSlag && this.modus === 'gaa') s.sla();
         if (this.modus === 'klatre') this.klatre(dt, q);
         else if (this.modus === 'sveve') this.sveve(dt, q);
         else this.gaa(dt, q);

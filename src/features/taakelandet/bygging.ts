@@ -83,8 +83,7 @@ export class Bygging {
         if (!this.hjemme) return lyd('nei');
         this.valgt = v;
         this.sist = [];
-        this.s.tavle.sett({ bygger: v, vindu: null });
-        this.s.styring.sperret = false;
+        this.s.tavle.sett({ bygger: v, vinduer: [] });
         this.s.samfunn.teiger.kant(this.teig);
         this.s.kamera.byggesyn(true);
         lyd('klikk');
