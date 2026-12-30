@@ -1,0 +1,34 @@
+{
+  "film": "minoritetene",
+  "tittel": "De nasjonale minoritetene: da alle skulle bli like",
+  "kilde": "/historie/norge-i-moderne-tid/nasjonale-minoriteter",
+  "varighet": 258.64,
+  "laget": "2026-12-30T16:41:36Z",
+  "utgave": "67ebdc5f4074",
+  "kapitler": [
+    {
+      "navn": "Kontrakten",
+      "start": 0
+    },
+    {
+      "navn": "Ett folk, ett språk",
+      "start": 38
+    },
+    {
+      "navn": "Språket som ble borte",
+      "start": 72.3
+    },
+    {
+      "navn": "Stengt ute",
+      "start": 114.7
+    },
+    {
+      "navn": "Barna som ble tatt",
+      "start": 175.4
+    },
+    {
+      "navn": "Unnskyldningen",
+      "start": 209.1
+    }
+  ]
+}
