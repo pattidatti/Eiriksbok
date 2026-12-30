@@ -204,7 +204,7 @@
     margin-top: 0.6em;
 }
 /* På smale skjermer står dyret øverst, med hylla under. */
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-stall {
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);
@@ -233,7 +233,7 @@
         grid-column: 1;
     }
 }
-@media (max-width: 480px) {
+@container vindu (max-width: 480px) {
     .taake-stall .taake-hylle section > div {
         grid-template-columns: repeat(4, 1fr);
     }

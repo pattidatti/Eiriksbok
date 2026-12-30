@@ -810,20 +810,6 @@
     line-height: 1;
 }
 
-/* Er boka åpen, står beskjedene midt under den, der du ser på. */
-.taake-hud.over {
-    z-index: 3;
-}
-.taake-hud.over .taake-varsler {
-    left: 50%;
-    right: auto;
-    bottom: 1.4em;
-    justify-items: center;
-    width: max-content;
-    max-width: min(34em, 92vw);
-    translate: -50% 0;
-}
-
 /* ---------- navnet på stedet stiger opp av tåka, og blåser bort igjen ---------- */
 .taake-sted {
     position: absolute;

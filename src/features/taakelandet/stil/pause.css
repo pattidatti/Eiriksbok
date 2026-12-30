@@ -229,7 +229,7 @@
     flex: none;
     min-width: 2em;
 }
-@media (max-width: 520px) {
+@container vindu (max-width: 520px) {
     .taake-bildevalg {
         grid-template-columns: 1fr 1fr;
     }

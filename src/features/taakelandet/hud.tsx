@@ -25,7 +25,7 @@ export const Hud = ({
     beroring: boolean;
 }) => {
     const flyr = useVelg(s, (q) => q.tavle.s.flyr),
-        vindu = useVelg(s, (q) => q.tavle.s.vindu),
+        vindu = useVelg(s, (q) => q.tavle.s.vindu === 'speil'),
         kjempe = useVelg(s, (q) => !!q.tavle.s.sjef),
         bygger = useVelg(s, (q) => !!q.tavle.s.bygger),
         iHula = useVelg(s, (q) => !!q.tavle.s.rom),
@@ -40,7 +40,7 @@ export const Hud = ({
         klasser = [
             beroring && 'beroring',
             flyr && 'flyr',
-            vindu === 'speil' && 'speiler',
+            vindu && 'speiler',
             vindu && 'bak',
             stort && 'gevinst',
             skatt && 'fikk-skatt',
@@ -77,7 +77,7 @@ export const Hud = ({
                 <Sted s={s} ikon={ikon} />
                 {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
-                {!vindu && <Varsler s={s} ikon={ikon} />}
+                <Varsler s={s} ikon={ikon} />
                 {!vindu && <Temmer s={s} beroring={beroring} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}
                 {tips && !vindu && <div className="taake-tips">{tips}</div>}
@@ -88,11 +88,6 @@ export const Hud = ({
                 {beroring && !vindu && !nede && !temmer && <Beroring s={s} ikon={ikon} />}
                 <Falt s={s} />
             </div>
-            {vindu && (
-                <div className="taake-hud over">
-                    <Varsler s={s} ikon={ikon} />
-                </div>
-            )}
         </>
     );
 };

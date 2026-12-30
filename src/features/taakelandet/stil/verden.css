@@ -385,7 +385,7 @@
 .taake-kart.medliste :is(.troll, .rose) {
     display: none;
 }
-@media (max-width: 720px) and (min-height: 481px) {
+@container vindu (max-width: 720px) {
     .taake-finnhvem {
         top: auto;
         right: 0;
@@ -467,7 +467,7 @@
         display: none;
     }
 }
-@media (max-width: 900px), (max-height: 480px) {
+@container vindu (max-width: 900px) {
     .taake-vindu.utbrett header p {
         display: none;
     }
@@ -859,7 +859,7 @@
 }
 
 /* ---------- mindre skjermer ---------- */
-@media (max-width: 900px) {
+@container vindu (max-width: 900px) {
     .taake-oppskrifter,
     .taake-varer,
     .taake-par,
@@ -867,7 +867,7 @@
         column-gap: 1.6em;
     }
 }
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-hvem,
     .taake-par {
         grid-template-columns: 1fr;

@@ -52,7 +52,8 @@ import { Falkvindu } from './falkvindu';
 import { Stallvindu } from './stallvindu';
 import { Vern } from './vern';
 import type { Spill } from './spill';
-import type { Vindu } from './stand';
+import type { Vinduslag } from './stand';
+import { Vinduet } from './dra';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
@@ -453,16 +454,16 @@ const Rykter = ({ s }: { s: Spill }) => {
     );
 };
 export const Vinduer = ({ s, ikon }: Felles) => {
-    const v = useVelg(s, (q) => q.tavle.s.vindu);
-    return (
-        v && (
-            <Vern key={v} s={s}>
-                <Vinduet s={s} ikon={ikon} v={v} />
+    const apne = useVelg(s, (q) => q.tavle.s.vinduer.join());
+    return (apne ? (apne.split(',') as Vinduslag[]) : []).sort().map((v) => (
+        <Vinduet.Provider key={v} value={v}>
+            <Vern s={s} v={v}>
+                <Innholdet s={s} ikon={ikon} v={v} />
             </Vern>
-        )
-    );
+        </Vinduet.Provider>
+    ));
 };
-const Vinduet = ({ s, ikon, v }: Felles & { v: Vindu }) => {
+const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
     const f = { s, ikon };
     // Alt i vinduet følger med på det som skjer i spillet.
     useSpill(s);

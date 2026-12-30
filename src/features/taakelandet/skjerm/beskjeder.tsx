@@ -17,7 +17,7 @@ import type { Vink as Vinket } from '../stand';
 type Felles = { s: Spill; ikon: Record<string, string> };
 
 export const Varsler = ({ s, ikon }: Felles) => {
-    const vindu = useVelg(s, (q) => q.tavle.s.vindu),
+    const vindu = useVelg(s, (q) => q.tavle.s.vindu === 'speil'),
         alle = useVelg(s, (q) => q.tavle.s.meldinger),
         meldinger = vindu ? alle.filter((q) => q.slag !== 'nyhet') : alle,
         xp = useVelg(s, (q) => q.tavle.s.xp),

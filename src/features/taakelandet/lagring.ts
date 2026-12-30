@@ -163,6 +163,18 @@ export const nyttForslag = (b: Bildevalg) => {
     return true;
 };
 
+/* ---------- hvor vinduene ligger ---------- */
+export type Plass = { x: number; y: number };
+const PLASSER = 'taakelandet:vinduer';
+export const hentPlasser = (): Record<string, Plass | undefined> => {
+    try {
+        return JSON.parse(localStorage.getItem(PLASSER) ?? '{}') ?? {};
+    } catch {
+        return {};
+    }
+};
+export const lagrePlasser = (p: Record<string, Plass | undefined>) => skriv(PLASSER, p);
+
 /* ---------- lyd ---------- */
 const LYD = 'taakelandet:lyd';
 export type Lydvalg = { demp: boolean; utenMusikk: boolean; utenRist: boolean };

@@ -1,15 +1,16 @@
 // Rammen rundt alle vinduer. Har vinduet en `hvem`, står den personen bak disken og sier noe.
 
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { dempet, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
 import { Tittel } from './drakt/tittel';
+import { Vinduet, useDra } from './dra';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
 import type { Mester } from './regler/prover';
 import type { Rolle } from './scene/roller';
 import type { Spill } from './spill';
-import { gevinst } from './stand';
+import { gruppen } from './stand';
 
 /** De som jobber ved benkene, er bare i byen. Ute i skogen lager du ting alene. */
 const BARE_I_BYEN: Rolle[] = ['smed', 'krukkemaker', 'snekker', 'kokk'];
@@ -52,26 +53,25 @@ export const Ramme = ({
         ),
         [borte, settBorte] = useState(false),
         [demp] = useState(() => dempet(s)),
-        // Fikk du noe stort, toner boka bort så lenge det vises.
-        viker = useVelg(s, (q) => gevinst(q.tavle.s)),
+        id = useContext(Vinduet),
+        { boks, haandtak } = useDra(id),
+        lag = useVelg(s, (q) => q.tavle.s.vinduer.indexOf(id)),
         fjes = person && !borte;
     return (
-        <div
-            className={`taake-bak ${fjes ? 'fjes' : ''} ${viker ? 'viker' : ''}`}
-            onPointerDown={(e) => {
-                if (e.target !== e.currentTarget) return;
-                if (viker) s.tavle.videre();
-                else s.vindu(null);
-            }}
-        >
+        <div className={`taake-bak ${fjes ? 'fjes' : ''}`} style={{ zIndex: lag + 1 }}>
             <div
-                className={`taake-vindu ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''} ${utbrett ? 'utbrett' : ''}`}
+                ref={boks}
+                className={`taake-vindu ${gruppen(id)} ${bred ? 'bred' : ''} ${faner ? 'medfaner' : ''} ${utbrett ? 'utbrett' : ''}`}
                 style={{ '--demp': demp } as React.CSSProperties}
                 role="dialog"
                 aria-label={tittel}
+                // Vinduet du rører ved, legger seg øverst.
+                onPointerDownCapture={() => s.frem(id)}
                 onClickCapture={() => s.tavle.trykk()}
+                // Ellers ville mellomrom trykke på knappen igjen i stedet for å hoppe.
+                onClick={(e) => e.detail && (e.target as HTMLElement).closest('button')?.blur()}
             >
-                <header>
+                <header {...haandtak}>
                     {fjes && (
                         <img
                             className="taake-person"
@@ -97,7 +97,7 @@ export const Ramme = ({
                         type="button"
                         className="lukk"
                         aria-label="Lukk"
-                        onClick={() => s.vindu(null)}
+                        onClick={() => s.lukk(id)}
                     >
                         <Tegn n="lukk" />
                     </button>

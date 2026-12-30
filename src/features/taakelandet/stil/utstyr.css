@@ -169,7 +169,7 @@
     color: #4b6b2c;
     font-weight: 700;
 }
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-om .neste div > .gir {
         display: block;
         margin-left: 0;
@@ -189,7 +189,7 @@
         gap: 0.45em;
     }
 }
-@media (max-width: 520px) {
+@container vindu (max-width: 520px) {
     .taake-dukke {
         grid-template-columns: 4.4em minmax(0, 1fr) 4.4em;
     }
@@ -304,7 +304,7 @@
 .taake-annen .stas {
     margin: 0 0 0.9em;
 }
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-to.taake-annen {
         grid-template-columns: 0.9fr 1fr;
     }
@@ -312,7 +312,7 @@
         height: 24em;
     }
 }
-@media (max-width: 520px) {
+@container vindu (max-width: 520px) {
     .taake-to.taake-annen {
         grid-template-columns: 1fr;
     }

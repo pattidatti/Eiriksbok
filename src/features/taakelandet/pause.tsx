@@ -7,7 +7,7 @@ import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
 import { Mus } from './drakt/mus';
 import { Tegn } from './drakt/tegn';
-import { lagreLydvalg } from './lagring';
+import { lagreLydvalg, lagrePlasser } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
 import { Ramme } from './ramme';
 import { taalerRikt } from './scene/grafikk';
@@ -203,6 +203,7 @@ const Styringen = ({ s }: { s: Spill }) => (
                 ['B', 'Bygg'],
                 ['I', 'Sekken'],
                 ['M', 'Kartet'],
+                ['Esc', 'Lukk vinduet'],
                 ...(s.nett
                     ? [
                           ['T', 'Rop noe'],
@@ -236,7 +237,7 @@ export const Pause = ({ s }: { s: Spill }) => {
     return (
         <Ramme
             s={s}
-            tittel="Pause"
+            tittel="Meny"
             bred={mus}
             under={
                 s.nett
@@ -247,8 +248,17 @@ export const Pause = ({ s }: { s: Spill }) => {
             <div className={mus ? 'taake-to taake-pause' : 'taake-pause'}>
                 <div>
                     <div className="taake-knapperad">
-                        <button type="button" className="hoved" onClick={() => s.vindu(null)}>
+                        <button type="button" className="hoved" onClick={() => s.lukk('meny')}>
                             Spill videre
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                lagrePlasser({});
+                                s.vindu(null);
+                            }}
+                        >
+                            Rydd opp i vinduene
                         </button>
                         <a href="/spill" onClick={() => s.lagre?.()}>
                             Avslutt

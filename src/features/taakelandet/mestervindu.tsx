@@ -147,7 +147,7 @@ const Prova = ({
                             type="button"
                             onClick={() => {
                                 s.mestrene.folg(p.mester);
-                                s.vindu(null);
+                                s.lukkOverste();
                             }}
                         >
                             {folges ? 'Følg pila' : 'Vis meg veien'}
