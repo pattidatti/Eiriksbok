@@ -21,6 +21,7 @@ import {
 } from './kart';
 import { gjorFlokkleder, nyttKryp, styrkeFor, type Dyr, type Kryp, type Verv } from './kryp';
 import { nivaVed } from './nivaer';
+import { iAasoppdrag } from './aasfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { storleirNaer } from './storleirer';
 import { nykommer } from './rolig';
@@ -66,14 +67,6 @@ const HVEM: Record<Land, Bakholdslag[]> = {
     ild: ['stokk', 'troll'],
     taake: ['spinn', 'troll'],
 };
-/** Steder i Åsene som har sin egen historie, i meter fra midten av basen, og hvor langt rundt det er fred. */
-const AASFRED: [number, number, number][] = [
-    [-130, 0, 90],
-    [-102, -144, 60],
-    [132, 90, 60],
-    [108, -244, 90],
-    [-74, 198, 60],
-];
 type Plass = Omit<Bakhold, 'id' | 'slag'>;
 
 /** Er det tørt og nokså flatt der de skal stå? */
@@ -89,7 +82,6 @@ const ledig = (x: number, z: number) =>
             (Math.hypot(s.x - x, s.z - z) < FRED ||
                 Math.hypot(leirplass(s.i).x - x, leirplass(s.i).z - z) < 75)
     ) &&
-    !AASFRED.some(([ax, az, r]) => Math.hypot(STED[2].x + ax - x, STED[2].z + az - z) < r) &&
     !opptatt(x, z, 20) &&
     elvVed(x, z).d > 26 &&
     !bruVed(x, z) &&
@@ -98,6 +90,7 @@ const ledig = (x: number, z: number) =>
     !storleirNaer(x, z, 70) &&
     !festningNaer(x, z, 130) &&
     !iSkogoppdrag(x, z, 60) &&
+    !iAasoppdrag(x, z, 30) &&
     !funnRundt(x, z, 22).length &&
     // Folk som jobber ved veien, skal få gjøre det i fred.
     !veiposter().some((p) => Math.hypot(p.x - x, p.z - z) < 34);

@@ -27,7 +27,8 @@ import {
     type Teig,
 } from './regler/teig';
 import { skjotepris } from './regler/prover';
-import { nedtraakket } from './regler/skogfolk';
+import { nedtraakketAas } from './regler/aasfolk';
+import { nedtraakket as iSkogen } from './regler/skogfolk';
 import { klem } from './regler/tall';
 import { raadTilSekk, type Tingen } from './regler/ting';
 import {
@@ -80,6 +81,8 @@ const stoppested = (
     const d = langt.at(-1)!;
     return [m.x + Math.sin(r) * d, m.z + Math.cos(r) * d, r + Math.PI];
 };
+const nedtraakket = (x: number, z: number) => iSkogen(x, z) || nedtraakketAas(x, z);
+
 export class Samfunn {
     readonly w: Verden;
     readonly steder: Steder;

@@ -54,7 +54,7 @@ const RADER: Record<Spor, Rad[]> = {
         ['rev', 'Revelua', 1, 'funn:leir', 'Halen holder nakken varm og svinger når du løper.'],
         ['steiner', 'De ni søstrene', 3, 'funn:steinring', 'Ni steiner som aldri ble ferdige med å danse.'],
         ['bjelle', 'Bjellelua', 1, 'funn:klokker', 'Alle hører deg komme. Nissen har lett etter den i hundre år.'],
-        ['lyskrone', 'Lyskrona', 2, 'funn:ildskaaler', 'Fire lys som aldri blåser ut. Ikke engang når du faller.'],
+        ['lyskrone', 'Lyskrona', 3, 'hule:varde', 'Fire små varder på hodet. De lyver aldri.'],
         ['sydvest', 'Sydvesten', 2, 'funn:vrak', 'Skipperen ble borte. Krabba ble med på kjøpet.'],
         ['drake', 'Ormehjelmen', 3, 'funn:skjelett', 'Den siste dragen i landet. Du ser ut gjennom gapet dens.'],
         ['balje', 'Trollbalja', 2, 'funn:kilde', 'Trollet badet i den én gang. Det holdt.'],

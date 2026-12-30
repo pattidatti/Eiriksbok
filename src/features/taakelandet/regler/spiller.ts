@@ -1,5 +1,6 @@
 // Eleven i spillet: det som lagres, og de første målene.
 
+import { AASBOKA } from './aasfolk';
 import type { Teig } from './teig';
 import { BRYGGA, START } from './oya';
 import {
@@ -74,7 +75,7 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         z: START.z + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
-    s.gjort.trinn = s.gjort.kampxp = 1;
+    s.gjort.trinn = s.gjort.kampxp = s.gjort.nyeveien = 1;
     return s;
 };
 export const niva = (s: Spiller, f: Ferdighet) => nivaI(f, s.xp[f]);
@@ -127,6 +128,9 @@ export type Sted =
     | 'gard'
     | 'grotte'
     | 'lysene'
+    /** Historiene i Åsene og ved Elva. */
+    | 'aas'
+    | 'elv'
     /** En av basene, med nummeret i `STED`. */
     | `sted:${number}`;
 export type Maal = {
@@ -204,6 +208,8 @@ export const MAAL: Maal[] = [
     til('trollhule', 'Finn ut hva som snorker under haugen', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),
     til('gard', 'Jag tussene bort fra Solbakken', 'vaapen2', 'gard:*', 1, 'gard'),
     til('rustning', 'Smi en hjelm av kobber', 'hjelm2', 'lagd:hjelm2', 1, 'mester:smed', ['lagd:hjelm3', 'kjempe:dal']),
+    // Hver base har sin egen historie. Den som var forbi her før de kom, blir ikke sendt tilbake (`forbi:aas`).
+    til('aasene', 'Dra til Åsene', 'solspeil', 'aas:varde', AASBOKA.oppdrag.varde.skritt.length, 'aas', ['forbi:aas']),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Finn bålet nede i rom 6', 'iskrystall', 'rom', 6, 'grotte'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
@@ -219,6 +225,7 @@ export const MAAL: Maal[] = [
 ];
 /** Så høyt nivå i kamp må du ha før historien sender deg dit. Er du lavere, kommer det neste målet først. */
 export const MAALNIVA: Record<string, number> = {
+    aasene: 4,
     hule: 4,
     rom: 4,
     kjempe: 11,
@@ -274,6 +281,10 @@ export const fornyMaal = (s: Spiller) => {
         if (s.teig || (g.iland && (g.hogd ?? 0) > 2) || g.hule) for (const k of FORBI) g[k] ??= 1;
         if (g.hule || g['lagd:sverd1']) for (const k of BYEN) g[k] ??= 1;
         if ((g.rom ?? 0) > 5 || g['kjempe:dal']) g['gard:gammel'] ??= 1;
+    }
+    if (!g.nyeveien) {
+        g.nyeveien = 1;
+        if (g.hule || g['kjempe:dal']) g['forbi:aas'] = 1;
     }
     for (const l of LYSENE) if (g[l.gjort]) g[`lys:${l.id}`] ??= 1;
     // Lukket eleven spillet midt i turen over, står hen på brygga.

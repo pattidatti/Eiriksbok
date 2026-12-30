@@ -452,6 +452,21 @@
         margin-top: -0.9em;
     }
 }
+/* På en smal skjerm er det ikke plass til både livet og knappene på samme linje. Da kommer livet under. */
+@media (max-width: 420px) {
+    .beroring .taake-topp:has(.taake-liv.framme) {
+        top: calc(var(--t) + 2.9em);
+    }
+    .beroring .taake-sjef {
+        top: calc(var(--t) + 6.6em);
+    }
+    .taake-hud.kamp .taake-sted {
+        top: calc(var(--t) + 10.6em);
+    }
+    .beroring.kamp .taake-folge {
+        top: calc(var(--t) + 10em);
+    }
+}
 /* Er pengene framme, trenger de plassen under sekkeknappen. */
 @media (max-width: 560px) {
     .taake-topp:has(.taake-skilt.framme) ~ .taake-knapper em {

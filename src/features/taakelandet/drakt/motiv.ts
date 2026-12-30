@@ -410,7 +410,13 @@ const FESTSJEF: [RegExp, Festsjef][] = [
 const erFestsjef = (k: Kjempe): k is Festsjef => FESTSJEF.some(([, s]) => s === k);
 export const kjempen = (navn: string, glo?: boolean): Kjempe =>
     FESTSJEF.find(([r]) => r.test(navn))?.[1] ??
-    (/^Leiren/.test(navn) ? 'leir' : glo ? 'glo' : /Rim/i.test(navn) ? 'rim' : 'haug');
+    (/^Leiren/.test(navn)
+        ? 'leir'
+        : glo || /^Gneisten/.test(navn)
+          ? 'glo'
+          : /Rim/i.test(navn)
+            ? 'rim'
+            : 'haug');
 const AKSENT: Record<Kjempe, string> = {
     haug: '#bfe3ea',
     rim: '#dff3f7',

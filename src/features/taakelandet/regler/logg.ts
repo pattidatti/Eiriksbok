@@ -6,6 +6,8 @@ import { BYSTEDER } from './byfolk';
 import * as brua from './brutroll';
 import * as fest from './bryllup';
 import { GARDER, erFri } from './gardene';
+import { AASBOKA } from './aasfolk';
+import { iGang, siste, trinnet as skrittI, type Bok } from './fortelling';
 import * as skog from './skogfolk';
 import * as haug from './haug';
 import * as krims from './krims';
@@ -25,10 +27,12 @@ import { DELENE, VINGEDELER, steget, vingemaal } from './vinge';
 import { antall } from './ting';
 
 export type Status = 'paagaar' | 'ny' | 'ferdig';
-export type Gruppe = 'eventyr' | 'store' | 'skog' | 'mestre' | 'gaarder' | 'vinge';
+export type Gruppe = 'eventyr' | 'store' | 'aas' | 'elv' | 'skog' | 'mestre' | 'gaarder' | 'vinge';
 export const GRUPPENAVN: Record<Gruppe, string> = {
     eventyr: 'Eventyret ditt',
     store: 'Store oppdrag',
+    aas: 'I Åsene',
+    elv: 'Ved Elva',
     skog: 'På Skogkanten',
     mestre: 'Prøver hos mestrene',
     gaarder: 'Gårdene',
@@ -50,6 +54,7 @@ export type Vei =
     | { slag: 'eventyr' | 'vinge' }
     | { slag: 'stort'; hvem: StortId }
     | { slag: 'skog'; hvem: skog.Skogoppdrag }
+    | { slag: 'base'; bok: string; hvem: string }
     | { slag: 'mester'; hvem: Mester }
     | { slag: 'gard'; id: string };
 export type Side = {
@@ -77,11 +82,15 @@ export const STORE = ['tyven', 'haugen', 'bryllupet', 'brutrollet'] as const;
 export type StortId = (typeof STORE)[number];
 /** Tallet i `gjort['folger:stor']` for oppdragene på Skogkanten. De store har 1 til 4. */
 export const SKOGEN = 5;
+/** Historiene i Åsene og ved Elva har 6 og 7. */
+export const BASER = 6;
 /** Tallet i `gjort['folger:stor']` når pila heller skal vise vei til noe annet enn et stort oppdrag. */
 export const ANNET = 9;
 /** Hvilket stort oppdrag et mål hører til, som tallet i `folger:stor`, eller null. */
 export const stortFra = (maalId: string) => {
-    const i = ['krims', 'haug', 'bryllup', 'brutroll', 'skogen'].indexOf(maalId.split(':')[0]);
+    const i = ['krims', 'haug', 'bryllup', 'brutroll', 'skogen', 'aas', 'elv'].indexOf(
+        maalId.split(':')[0]
+    );
     return i < 0 ? null : i + 1;
 };
 
@@ -112,6 +121,9 @@ const NAVN: Record<string, string> = {
     rusk: 'Rusk',
     aslak: 'Aslak',
     borgar: 'Borgar',
+    torgeir: 'Torgeir',
+    jorunn: 'Jorunn',
+    halvard: 'Halvard',
 };
 const sagt = (l: [string, string, ...unknown[]][]): [string, string][] =>
     l.map(([hvem, tekst]) => [NAVN[hvem] ?? hvem, tekst]);
@@ -520,6 +532,37 @@ const skogsidene = (s: Spiller): Side[] => {
     });
 };
 
+/* ---------- historiene i basene ---------- */
+const basesidene = (s: Spiller, b: Bok): Side[] =>
+    paaOya(s)
+        ? []
+        : Object.entries(b.oppdrag).flatMap(([o, q]): Side[] => {
+              const trinn = skrittI(s, b, o),
+                  status: Status = !trinn ? 'ny' : trinn >= siste(b, o) ? 'ferdig' : 'paagaar';
+              if (status === 'ny' && !q.kan(s)) return [];
+              const ny = status === 'ny';
+              return [
+                  {
+                      id: `${b.id}:${o}`,
+                      gruppe: b.id as Gruppe,
+                      status,
+                      // Før du har begynt, står det bare det du kan se.
+                      tittel: ny ? q.foer[0] : q.tittel,
+                      start: ny ? q.foer[1] : q.start,
+                      ikon: ny ? 'tegn:folk' : q.ikon,
+                      ...(ny
+                          ? { steg: [], skjult: 0 }
+                          : sporet(
+                                q.skritt.map((k, i): Rad => [k.gjort, k.skal, trinn > i, k.raad]),
+                                iGang(s, b, o)
+                            )),
+                      sagt: ny || !q.sagt.length || trinn < 2 ? undefined : sagt([...q.sagt]),
+                      lonn: `${q.kobber} kobber`,
+                      vei: status === 'ferdig' ? undefined : { slag: 'base', bok: b.id, hvem: o },
+                  },
+              ];
+          });
+
 /* ---------- gårdene og vingen ---------- */
 const gaardene = (s: Spiller): Side[] =>
     paaOya(s)
@@ -592,6 +635,7 @@ const vingen = (s: Spiller): Side[] => {
 export const loggen = (s: Spiller): Side[] => [
     ...eventyret(s),
     ...storsidene(s),
+    ...basesidene(s, AASBOKA),
     ...skogsidene(s),
     ...mestrene(s),
     ...gaardene(s),

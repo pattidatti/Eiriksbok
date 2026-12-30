@@ -1,5 +1,6 @@
 // Alle scenene hendelseslederen kan velge mellom. Hva som skjer i dem, står i hendelser/.
 import type { Kort } from './regissor';
+import { klem } from './tall';
 
 // prettier-ignore
 export const KORT: Kort[] = [
@@ -42,5 +43,33 @@ export const ENGTYVER: Kort = {
 };
 /** Edderkoppene som passer på Vetle i skogen ved Skogkanten. De kommer når du brenner den første tråden. */
 export const VEVVAKT: Kort = { ...ENGTYVER, id: 'vevvakt' };
+/** Kampene i historien i Åsene, i den rekkefølgen de kommer. Se aasfolk.ts. */
+const strid = (id: string, niva: number): Kort => ({ ...ENGTYVER, id, niva, stemning: 'kamp' });
+/** Så mange nivåer over det vanlige kan en kamp i en historie bli, når den som kommer er sterk. */
+const OPP = 4,
+    SJEFOPP = 1;
+export const kampniva = (k: Kort, niva: number) =>
+    klem(niva, k.niva ?? 1, (k.niva ?? 1) + (k.sjef ? SJEFOPP : OPP));
+export const AASVOGN = strid('aasvogn', 4),
+    AASVARDE = strid('aasvarde', 5),
+    AASSPEIL = strid('aasspeil', 5),
+    AASLOKK = strid('aaslokk', 6),
+    AASLEIR = strid('aasleir', 6),
+    AASGRIND = strid('aasgrind', 6),
+    GNEISTEN: Kort = { ...strid('gneisten', 7), sjef: true },
+    AASULVER = strid('aasulver', 7),
+    AASTROLL = strid('aastroll', 7);
 /** Kort som ikke ligger i bunken, men som tjeneren må kjenne. */
-export const EGNE_KORT = [ENGTYVER, VEVVAKT];
+export const EGNE_KORT = [
+    ENGTYVER,
+    VEVVAKT,
+    AASVOGN,
+    AASVARDE,
+    AASSPEIL,
+    AASLOKK,
+    AASLEIR,
+    AASGRIND,
+    GNEISTEN,
+    AASULVER,
+    AASTROLL,
+];

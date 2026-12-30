@@ -62,6 +62,9 @@ export type Syn = {
     uro?: number;
     /** Sekunder siden den ble dyttet utfor en kant, pluss én. */
     utfor?: number;
+    /** Gammelulven er lys og grå, så den ikke ligner på dem du slåss mot. */
+    farge?: [number, number, number];
+    baand?: boolean;
 };
 
 /** Når kroppen lander etter at den er slått ut, når den løser seg opp, og når den er helt borte. */
@@ -455,11 +458,13 @@ export class Flokk {
         else if (k.kald > 0) C.setRGB(0.75, 1.1, 1.5);
         else {
             C.setRGB(1, 1, 1);
-            const f = stas
-                ? stas.farge
-                : k.dyr === 'kjempe'
-                  ? this.kjempe?.farge
-                  : k.land && TONE[k.land];
+            const f = v.farge
+                ? v.farge
+                : stas
+                  ? stas.farge
+                  : k.dyr === 'kjempe'
+                    ? this.kjempe?.farge
+                    : k.land && TONE[k.land];
             if (f) C.setRGB(f[0], f[1], f[2]);
             C.r = bland(C.r, 1.75 + blink * 0.9, varsel * 0.75);
             C.g = bland(C.g, 0.72 + blink * 0.6, varsel * 0.7);
@@ -558,6 +563,7 @@ export class Flokk {
                 0.34
             );
             this.legg('ulvkropp', base, 0, 0, 0, 0, 0, 0);
+            if (v.baand) this.legg('ulvebaand', ut, 0, 0, 0);
             if (stas) this.legg(stas.kropp, ut, 0, 0, 0);
             const nikk = spis * 0.75 + Math.sin(t * 9) * 0.14 * spis;
             this.legg(

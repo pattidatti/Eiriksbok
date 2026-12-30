@@ -247,6 +247,8 @@ const LYDEN: Record<Storslag, Parameters<typeof lyd>[0]> = {
     skjul: 'brol',
     ringdans: 'sving',
     virvel: 'sving',
+    ildsving: 'brann',
+    ildspor: 'brann',
 };
 
 export class Festningene {
@@ -387,7 +389,11 @@ export class Festningene {
         if (!navn) return;
         const alle = soner(k),
             trygge = tryggeSoner(k),
-            stov = PREG[FESTNINGER.find((f) => f.sjef === k.verv)?.id ?? 'skog'].stov,
+            stov =
+                PREG[
+                    FESTNINGER.find((f) => f.sjef === k.verv)?.id ??
+                        (k.verv === 'gneist' ? 'ild' : 'skog')
+                ].stov,
             en = (slag: Pynteslag, r = k.r): Pynt => ({
                 slag,
                 x: k.x,
@@ -410,6 +416,8 @@ export class Festningene {
                 );
             else if (navn === 'sprekk')
                 nye.push(...(q.form === 'ring' ? [] : this.langs(q, 'glo', 2)));
+            else if (navn === 'ildsving' || navn === 'ildspor')
+                nye.push(...this.langs(q, 'glo', navn === 'ildspor' ? 1.7 : 2.3, 0.85));
             else if (navn === 'rimpust') nye.push(...this.langs(q, 'is', 2.9, 0.7));
             else if (navn === 'sprang')
                 for (let n = 0; n < 9; n++) {
@@ -442,7 +450,7 @@ export class Festningene {
                 fart: 4,
                 opp: 7,
                 s: 0.24,
-                glo: navn === 'glohagl' || navn === 'sprekk',
+                glo: ['glohagl', 'sprekk', 'ildsving', 'ildspor'].includes(navn),
             });
     }
     private finn() {

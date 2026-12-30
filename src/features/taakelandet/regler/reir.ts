@@ -40,6 +40,7 @@ import {
 import { nivaVed } from './nivaer';
 import { gruveVed } from './gruver';
 import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
+import { iAasoppdrag } from './aasfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
 
@@ -122,6 +123,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (
         STED.some((s) => s.i && iBaseland(s.i, x, z, 24)) ||
         iSkogoppdrag(x, z, 38) ||
+        iAasoppdrag(x, z, 20) ||
         gardVed(x, z, 60)
     )
         return null;

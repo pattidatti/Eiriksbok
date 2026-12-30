@@ -745,6 +745,28 @@ export class Bakkespor {
             this.ix.push(m, m + 1 + i, m + 1 + ((i + 1) % N));
         }
     }
+    /** En stor, myk flekk av aske eller sot. Den blir borte ut mot kanten, og følger bakken. */
+    flate(x: number, z: number, r: number, styrke: number) {
+        const RINGER = [0, 0.45, 0.75, 1],
+            N = 18,
+            forst = this.p.length / 3;
+        RINGER.forEach((u, i) => {
+            for (let k = 0; k < N; k++) {
+                const a = (k / N) * TAU,
+                    d = r * u * (0.82 + 0.18 * Math.sin(k * 2.3) * Math.sin(k * 0.9));
+                this.punkt(
+                    x + Math.sin(a) * d,
+                    z + Math.cos(a) * d,
+                    styrke * [1, 0.85, 0.5, 0][i],
+                    0.06
+                );
+                if (!i) continue;
+                const q = forst + i * N + k,
+                    n = forst + i * N + ((k + 1) % N);
+                this.ix.push(q - N, q, n - N, n - N, q, n);
+            }
+        });
+    }
     /** En plass uten gress: bar på midten, og med en ujevn kant der gresset kommer inn igjen. */
     plass(x: number, z: number, b: number, l: number, styrke: number) {
         const N = 56,

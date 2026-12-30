@@ -14,6 +14,7 @@ import { BORGHILD } from './regler/haug';
 import {
     ANNET,
     GRUPPENAVN,
+    BASER,
     SKOGEN,
     STORE,
     loggen,
@@ -44,6 +45,7 @@ const husk = (q: Valg) => (sist = q);
 /** Siden et mål fra et eventyr hører til. Målene på Skogkanten heter «skogen:oppdrag:steg». */
 const stortSide = (q: Naa) => {
     const n = stortFra(q.id);
+    if (n && n >= BASER) return q.id.split(':').slice(0, 2).join(':');
     return n === SKOGEN ? `skog:${q.id.split(':')[1]}` : n ? STORE[n - 1] : null;
 };
 /** Siden som hører til det pila viser vei til nå. */
@@ -114,6 +116,11 @@ const visVei = (s: Spill, p: Side) => {
             g['folger:stor'] = SKOGEN;
             s.skogen.folg(v.hvem);
             flagg(skogstedet(s, v.hvem));
+            break;
+        case 'base':
+            g['folger:stor'] = stortFra(v.bok)!;
+            s.historier[v.bok].folg(v.hvem);
+            flagg(s.historier[v.bok].punkt ? null : s.historier[v.bok].begynnelsen(v.hvem));
             break;
         case 'gard':
             flagg(GARDER.find((q) => q.id === v.id));

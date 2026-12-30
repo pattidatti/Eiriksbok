@@ -16,7 +16,7 @@ import { bakholdNaer } from '../regler/bakhold';
 import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
 import { Regissor, TRAPP, farlighet, morkere, type Kort, type Situasjon } from '../regler/regissor';
-import { EGNE_KORT, ENGTYVER, KORT, VEVVAKT } from '../regler/scener';
+import { EGNE_KORT, ENGTYVER, KORT, VEVVAKT, kampniva } from '../regler/scener';
 import {
     FORSTE,
     FRED,
@@ -47,6 +47,7 @@ import type { Bruk, Spill } from '../spill';
 import type { Kjemper } from '../scene/kjemper';
 import { Rom, type Baal, type Spilling } from './rom';
 import { DYRESCENER } from './dyrene';
+import { kampen } from './fortelling';
 import { FOLKESCENER } from './folkene';
 import { MONSTERSCENER } from './monstrene';
 import { NATTSCENER } from './natta';
@@ -70,6 +71,9 @@ const SCENER: Record<string, Scene> = {
     ...NATTSCENER,
     [ENGTYVER.id]: engtyvene,
     [VEVVAKT.id]: vevvakta,
+    ...Object.fromEntries(
+        EGNE_KORT.filter((k) => k !== ENGTYVER && k !== VEVVAKT).map((k) => [k.id, kampen])
+    ),
 };
 const KORTENE = [...KORT, ...EGNE_KORT];
 /** Hvor mye belønningen er verd i hvert land. */
@@ -277,7 +281,7 @@ export class Leder {
                 t: 0,
                 fase: 0,
                 ft: 0,
-                styrke: this.styrke,
+                styrke: k.niva ? styrkeFor(kampniva(k, niva(s.sp, 'slaas'))) : this.styrke,
                 mer:
                     flere +
                     (k.id !== 'folgeren'
