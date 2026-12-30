@@ -41,12 +41,12 @@ const Lonnen = ({ ikon, p }: { ikon: Ikon; p: Prove }) => {
     const { mynter, ting = [], laer = [], steder = [], xp } = p.lonn;
     return (
         <ul className="taake-lonn">
-            <li title="Kobber">
+            <li data-navn="Kobbermynter">
                 <Tegn n="mynt" />
                 <b>{mynter}</b>
             </li>
             {ting.map(([t, n]) => (
-                <li key={t} title={TING[t].navn}>
+                <li key={t} data-ting={t}>
                     <img src={ikon[t]} alt={TING[t].navn} />
                     <b>{n}</b>
                 </li>
@@ -205,7 +205,7 @@ const Rekka = ({
                     </li>
                 );
             })}
-            <li className={naa ? 'skygge kappa' : 'har kappa'} title={kappa.navn}>
+            <li className={naa ? 'skygge kappa' : 'har kappa'} data-navn={kappa.navn}>
                 <span>
                     <Skattbilde s={s} q={kappa} har={!naa} />
                 </span>

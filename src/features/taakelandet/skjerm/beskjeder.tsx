@@ -45,7 +45,7 @@ export const Varsler = ({ s, ikon }: Felles) => {
             })}
             {meldinger.map((q) => (
                 <div key={q.id} className={q.slag}>
-                    {q.ting && <img src={ikon[q.ting]} alt="" />}
+                    {q.ting && <img src={ikon[q.ting]} alt="" data-ting={q.ting} />}
                     <span>
                         {q.n && q.n > 0 ? `${q.n} ` : ''}
                         {q.ting ? q.tekst.toLowerCase() : q.tekst}
