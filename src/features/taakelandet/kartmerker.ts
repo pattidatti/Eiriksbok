@@ -5,6 +5,7 @@ import { SETT, alleFunn, harGjort, type Funn } from './regler/funn';
 import { erFri } from './regler/gardene';
 import { HULER } from './regler/huler';
 import { DALGROTTA, STED } from './regler/kart';
+import { storleirI } from './regler/storleirer';
 import { LYSENE } from './regler/spiller';
 import { FUNNTEGN, type Merke } from './kart/symboler';
 import type { Spill } from './spill';
@@ -13,7 +14,7 @@ export type Kartmerke = {
     x: number;
     z: number;
     navn: string;
-    slag: 'funn' | 'hule' | 'gard' | 'lys';
+    slag: 'funn' | 'hule' | 'gard' | 'lys' | 'leir';
     /** Den lille tegningen. */
     tegn: Merke;
     /** Noe du skal: et oppdrag du har tatt, eller et av de tre lysene. */
@@ -35,6 +36,19 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
             ut.push({ x: h.x, z: h.z, navn: h.navn, slag: 'hule', tegn: 'hule' });
     if (sp.gjort.hule || samfunn.kart.harSett(DALGROTTA.x, DALGROTTA.z))
         ut.push({ ...DALGROTTA, navn: 'Dalgrotta', slag: 'hule', tegn: 'hule' });
+    for (const id in sp.gjort) {
+        if (!id.startsWith('storleir:')) continue;
+        const [i, j] = id.slice(9).split(',').map(Number),
+            l = storleirI(i, j);
+        if (l)
+            ut.push({
+                x: l.x,
+                z: l.z,
+                navn: `Tusseleir, nivå ${l.niva}`,
+                slag: 'leir',
+                tegn: 'leir',
+            });
+    }
     for (const g of gardene.kjente) {
         const fri = erFri(sp.gjort, g);
         ut.push({

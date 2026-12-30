@@ -21,6 +21,7 @@ export type Merke =
     | 'nabo'
     | 'gard'
     | 'tattgard'
+    | 'leir'
     | 'hule'
     | 'lys-rim'
     | 'lys-glo'
@@ -484,6 +485,20 @@ const MERKENE: Record<Merke, (q: Penn) => void> = {
         mykform(q.g, pkt('26,30 24,18 29,9 38,8 44,14 45,26 40,33 31,34'), BLEKK);
         for (const x of [32, 39]) prikk(q.g, x, 18, 2.2, '#ffd36a');
         linje(q, '31,27 35,25 40,27', 1, '#cbb68b');
+    },
+    leir: (q) => {
+        // Spisse påler med et telt bak.
+        mykform(q.g, pkt('12,34 24,9 36,34'), '#b43a2a');
+        linje(q, '12,34 24,9 36,34', 1.4);
+        for (let i = 0; i < 7; i++) {
+            const x = 5 + i * 6.3;
+            mykform(
+                q.g,
+                pkt(`${x - 2.4},43 ${x - 2.2},29 ${x},24 ${x + 2.2},29 ${x + 2.4},43`),
+                '#6a4a34'
+            );
+        }
+        linje(q, '3,35 45,34.4', 1.4);
     },
     hule: (q) => {
         mykform(

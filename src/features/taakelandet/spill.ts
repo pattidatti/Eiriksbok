@@ -178,6 +178,7 @@ import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { urolig } from './brukspill';
+import { sperretUte } from './regler/storleirer';
 import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
@@ -1499,6 +1500,8 @@ export class Spill {
             if (k.t === 'dod') continue;
             const b = breddeAv(k),
                 d = Math.hypot(k.x - j.x, k.z - j.z) - b;
+            // Gjennom palisaden når du ingen.
+            if (d < 4 && !this.hule && sperretUte(j.x, j.z, k.x, k.z)) continue;
             if (
                 d > (rundt ? 3.1 : tung ? 2.4 : 2) ||
                 (d > 0.5 &&

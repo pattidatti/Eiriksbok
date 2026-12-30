@@ -501,6 +501,43 @@ const tusse = (d: Record<string, Bygg>) => {
     }
 };
 
+/** Det tussene i leirene har med seg: skjold, horn og stein. */
+const tusseutstyr = (d: Record<string, Bygg>) => {
+    const s = (d.tusseskjold = ny());
+    // Tre planker i en rund ramme, med jernbule og et rødt merke.
+    s.legg(new T.CylinderGeometry(0.5, 0.5, 0.06, 14), '#b98048', 0, 0, 0, Math.PI / 2, 0, 0);
+    ring(s, 0.5, 0.055, '#a39fba', Math.PI * 2, 16, 0, 0, 0);
+    ball(s, 0.15, '#c9c5d8', 0, 0, 0.05, 0, 0, 0, [1, 1, 0.7], 1);
+    for (const v of [0.6, 2.7, 4.8])
+        stang(
+            s,
+            [Math.sin(v) * 0.13, Math.cos(v) * 0.13, 0.045],
+            [Math.sin(v) * 0.42, Math.cos(v) * 0.42, 0.045],
+            0.075,
+            0.045,
+            '#d8433b',
+            4
+        );
+    const h = (d.tussehorn = ny());
+    slange(
+        h,
+        [
+            [0, 0, 0],
+            [0, -0.04, 0.2],
+            [0, 0.06, 0.42],
+            [0, 0.26, 0.55],
+        ],
+        0.03,
+        0.13,
+        '#e6d9b8',
+        8,
+        8
+    );
+    ring(h, 0.07, 0.022, '#c4402f', Math.PI * 2, 8, 0, -0.02, 0.24);
+    const k = (d.tussestein = ny());
+    ball(k, 0.19, '#8a839b', 0, 0, 0, 0.4, 0.7, 0, [1.15, 0.9, 1], 1);
+};
+
 /* ---------- edderkoppen ---------- */
 const edderkopp = (d: Record<string, Bygg>) => {
     const E1 = '!#41345c',
@@ -1341,7 +1378,7 @@ export const monsterdeler = (grov = false) => {
     stoffhint.v = () => EMNE.skinn;
     const d: Record<string, Bygg> = {};
     GROV.paa = grov;
-    for (const lag of [ulv, tusse, edderkopp, troll, kjempe]) lag(d);
+    for (const lag of [ulv, tusse, tusseutstyr, edderkopp, troll, kjempe]) lag(d);
     GROV.paa = false;
     stoffhint.v = null;
     return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.geo()]));

@@ -18,8 +18,9 @@ const LEDERNAVN = {
     troll: 'Trollhøvding',
     kjempe: '',
 } as const;
-export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor'>) =>
-    erLeder(k) ? LEDERNAVN[k.dyr] : ARTER[k.dyr].navn;
+const VERVNAVN = { vakt: 'Tussevakt', kaster: 'Steinkaster', skjold: 'Skjoldtusse' } as const;
+export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
+    erLeder(k) ? LEDERNAVN[k.dyr] : k.verv ? VERVNAVN[k.verv] : ARTER[k.dyr].navn;
 export const farlig = (k: Pick<Kryp, 'styrke'>, mitt: number) => nivaAv(k) - mitt >= FARLIG;
 
 const V = new T.Vector3();

@@ -7,6 +7,8 @@
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import {
+    VERV,
+    alarm,
     jaktverdi,
     livFor,
     nyttKryp,
@@ -51,6 +53,7 @@ import {
     type Teig,
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
+import { PALISADE, sperretUte, storleirNaer, utAvPalisaden, veienUte } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { KAMPXP, LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import { nyeProver } from '../regler/prover';
@@ -1068,6 +1071,8 @@ export class Tjener {
             k.tid = klem(q.tid, 0, 5);
             k.r = q.r;
             k.sover = q.sover === true;
+            if (VERV.includes(q.verv!)) k.verv = q.verv;
+            if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
             k.land = q.land;
             k.bo = q.bo;
@@ -1295,10 +1300,11 @@ export class Tjener {
                 seer: h
                     ? (a: number, b: number, c: number, d: number) => seerI(h, a, b, c, d)
                     : undefined,
+                sperret: h ? undefined : sperretUte,
                 veien: h
                     ? (a: number, b: number, c: number, d: number, r: number) =>
                           veienI(h, a, b, c, d, r)
-                    : undefined,
+                    : veienUte,
                 lengst: h ? 70 : 42,
                 // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.
                 lys: h
@@ -1328,6 +1334,7 @@ export class Tjener {
         for (const [k, liv] of saaret)
             if (k.t === 'ro')
                 k.liv = Math.round(k.dyr === 'kjempe' ? liv + (k.maks - liv) / 4 : liv);
+        for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
         f.liste = f.liste.filter((k) => k.t !== 'dod' || k.tid < 0.4);
@@ -1340,8 +1347,15 @@ export class Tjener {
         let l = this.ruter.get(n);
         if (!l) {
             if (this.ruter.size > 160) this.ruter.clear();
-            this.ruter.set(n, (l = lagRute(i, j).filter((t) => BREDDE[t.slag])));
+            this.ruter.set(
+                n,
+                (l = lagRute(i, j).filter(
+                    // Inne i de store leirene er trærne hogd.
+                    (t) => BREDDE[t.slag] && !storleirNaer(t.x, t.z, PALISADE + 6)
+                ))
+            );
         }
+        utAvPalisaden(p, d);
         for (const t of l) {
             const m = BREDDE[t.slag] * t.s + d,
                 dx = p.x - t.x,

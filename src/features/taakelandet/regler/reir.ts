@@ -15,11 +15,12 @@ import {
 } from './kart';
 import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
-import { LEDERNIVA, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import { LEDERNIVA, erLeder, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
 import { nivaVed } from './nivaer';
+import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
 import { rutetall } from './tall';
 
-export const REIR = 92;
+export { REIR };
 /** Hvor tett det er med reir, og hvem som bor der. */
 // prettier-ignore
 const BOR: Record<Land, { tett: number; hvem: [Dyr, number, number][] }> = {
@@ -40,6 +41,8 @@ export type Reir = {
     land: Land;
     /** De har tatt en gård. Da er de spredt utover tunet, og den første er sjefen deres. */
     gard?: boolean;
+    /** En stor leir med palisade, vakter og høvding (storleirer.ts). */
+    stor?: boolean;
 };
 /** Er det tørt under hele leiren? Et tjern kan ligge midt i en slette. */
 const tort = (x: number, z: number) => {
@@ -69,6 +72,18 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
                   gard: true,
               }
             : null;
+    const s = storleirI(i, j);
+    if (s)
+        return {
+            x: s.x,
+            z: s.z,
+            dyr: 'tusse',
+            n: antallI(s),
+            niva: s.niva,
+            id: `${i},${j}`,
+            land: s.land,
+            stor: true,
+        };
     const x = (i + 0.2 + rutetall(i, j, 21) * 0.6) * REIR,
         z = (j + 0.2 + rutetall(i, j, 22) * 0.6) * REIR,
         land = landsdel(x, z);
@@ -77,6 +92,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (!b || rutetall(i, j, 23) > b.tett * trykk) return null;
     if (Math.hypot(x, z) < BYRADIUS + 62 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 50)
         return null;
+    if (storleirNaer(x, z, 60)) return null;
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
         return null;
@@ -100,10 +116,12 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
 };
 
 /** Hvilken vei leiren vender. Åpningen på hiet er foran. */
-export const reirvend = (i: number, j: number) => ((i * 7 + j * 13) % 8) * 0.785;
+export const reirvend = (i: number, j: number) =>
+    storleirI(i, j)?.vend ?? ((i * 7 + j * 13) % 8) * 0.785;
 
 /** De som bor i et reir, på plass. */
 const fyll = (r: Reir, i: number, j: number): Kryp[] => {
+    if (r.stor) return fyllStor(storleirI(i, j)!);
     const ut: Kryp[] = [];
     for (let n = 0; n < r.n; n++) {
         // Ulvene ligger i en bue foran hiet, ikke inne i steinene. De andre sitter rundt.
@@ -176,6 +194,7 @@ export const flokkI = (i: number, j: number): Vandring | null => {
         if (!land || land === 'hav' || !BOR[land]) return null;
         if (Math.hypot(x, z) < BYRADIUS + 200 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 90)
             return null;
+        if (storleirNaer(x, z, 75)) return null;
         if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 90) || gardVed(x, z, 90))
             return null;
         for (let a = -1; a <= 1; a++)
@@ -220,6 +239,9 @@ const vandret = (v: Vandring, naa: number, nr: number) => {
     return { x: a.x + (b.x - a.x) * u + s, z: a.z + (b.z - a.z) * u + (nr % 2) * 1.6 };
 };
 
+/** Hvor lenge det er tomt etter at den siste er slått. */
+const pause = (id: string, i: number, j: number) =>
+    id[0] === 'P' ? 200 : gardI(i, j, REIR) ? 1500 : storleirI(i, j) ? LEIRTID : 200;
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
@@ -248,7 +270,11 @@ export class Reirvakt {
         for (let j = j0 - 1; j <= j0 + 1; j++)
             for (let i = i0 - 1; i <= i0 + 1; i++) {
                 const id = `${i},${j}`;
-                if (!this.er(id, naa) && !gardI(i, j, REIR)) this.tomt.set(id, naa + 200);
+                const s = storleirI(i, j);
+                // En stor leir langt unna er bare ikke fylt ennå.
+                if (s && Math.hypot(s.x - x, s.z - z) > 95) continue;
+                if (!this.er(id, naa) && !gardI(i, j, REIR))
+                    this.tomt.set(id, naa + pause(id, i, j));
                 if (!this.er(`P${id}`, naa)) this.tomt.set(`P${id}`, naa + 200);
             }
     }
@@ -314,12 +340,16 @@ export class Reirvakt {
             if (!l.length) {
                 this.levende.delete(id);
                 const [i, j] = id.split(',').map(Number);
-                this.tomt.set(id, naa + (id[0] !== 'P' && gardI(i, j, REIR) ? 1500 : 200));
+                this.tomt.set(id, naa + pause(id, i, j));
             } else if (
                 l.every((k) => folk.every((p) => Math.hypot(k.hx - p.x, k.hz - p.z) > 130))
             ) {
                 bort(l);
                 this.levende.delete(id);
+                // Er høvdingen slått, kommer ikke en ny med det samme, selv om du går fra resten.
+                const [i, j] = id.split(',').map(Number);
+                if (id[0] !== 'P' && storleirI(i, j) && !l.some(erLeder))
+                    this.tomt.set(id, naa + LEIRTID);
             }
         }
     }

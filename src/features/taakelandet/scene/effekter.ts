@@ -1,7 +1,17 @@
 // Alt som glimter, brenner, ryker og spruter, og flatene krukkene legger på bakken.
 
 import * as T from 'three';
-import { ARTER, erLeder, rekkeAv, type Kryp } from '../regler/kryp';
+import {
+    ARTER,
+    STEINBREDDE,
+    blaaser,
+    erLeder,
+    rekkeAv,
+    sikter,
+    steinmaal,
+    varseltid,
+    type Kryp,
+} from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { klem, rutetall } from '../regler/tall';
 import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
@@ -711,12 +721,16 @@ export class Effekter {
         kam.getWorldQuaternion(BLIKK);
         for (const k of kryp) {
             const a = ARTER[k.dyr];
-            if (k.t === 'varsel' && vi < this.vifter.length) {
+            if (k.t === 'varsel' && !blaaser(k) && vi < this.vifter.length) {
                 const m = this.vifter[vi++],
                     rundt = k.dyr === 'kjempe' && k.slag === 1,
                     rekke = rekkeAv(k) * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
-                leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
-                m.material.uniforms.fylt.value = 1 - k.tid / a.varsel;
+                if (sikter(k)) {
+                    // Ringen der steinen kommer til å lande.
+                    const q = steinmaal(k);
+                    leggVifte(m, q.x, q.z, 0, STEINBREDDE + 0.2, Math.PI, this.gulv);
+                } else leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
+                m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
                 m.visible = true;
             }
             // Monsteret løser seg opp i mørke dotter og noen lysende prikker som stiger.

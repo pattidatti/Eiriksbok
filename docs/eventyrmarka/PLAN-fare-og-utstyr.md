@@ -98,7 +98,19 @@ Utstyret er ellers som i dag. Flere ting, forsterking og navngitte våpen kommer
 - Tussene kaster stein eller bærer skjold. Skjoldet må tas bakfra eller med det tunge slaget.
 - Høvdingen har nøkkelen til kista. I den ligger det mynter og metall fra landet du er i.
 - Leiren kommer tilbake etter 20 minutter.
-- Det er to eller tre i Dalen og flere lenger ute. De små reirene finnes fortsatt.
+- Det er fire i Dalen (nivå 10 til 14) og flere lenger ute, 35 i alt. De små reirene finnes fortsatt.
+
+Slik ble den bygd (`regler/storleirer.ts`): palisaden er tett for både blikk og slag, men steiner går over. Den har
+fire åpninger. Første gang du ser leiren, kommer den på kartet ditt. Er høvdingen slått, regnes leiren som tom selv om
+du går fra resten.
+
+En vanlig elev på samme nivå som leiren, regnet ut med 40 kamper av hver:
+
+| Kamp | Nivå 10 | Nivå 30 | Nivå 60 |
+|---|---|---|---|
+| Hele leiren på en gang | vinner 28 % | 33 % | 10 % |
+| En gruppe på fire | vinner alltid, 55 % liv igjen | 55 % igjen | 48 % igjen |
+| Høvdingen og to til | vinner 68 % | 90 % | 80 % |
 
 ## 6. Festninger
 

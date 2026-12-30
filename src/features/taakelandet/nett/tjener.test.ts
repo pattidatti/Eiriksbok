@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
 import { nyttKryp, type Kryp } from '../regler/kryp';
+import { fyllStor, storleirVed } from '../regler/storleirer';
 import type { Manus } from '../regler/manus';
 import { KORT } from '../regler/scener';
 import { FLAGG } from './pakker';
@@ -346,6 +347,25 @@ describe('tjeneren', () => {
         t.gikk(2);
         kjor(t, 0.5);
         expect(a.siste('borte')).toEqual(['borte', 2]);
+    });
+    it('lar vakten i en stor leir blåse i horn, så begge hører det og alle kommer', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            l = storleirVed(1, 14)!,
+            leir = fyllStor(l);
+        a.gaa(l.x, l.z + 32);
+        b.gaa(l.x + 8, l.z + 34);
+        kjor(t, 0.6);
+        a.si(['kryp', leir]);
+        kjor(t, 0.4);
+        const verv = (a.siste('k')![1] as Krypdata[]).map((d) => (d[9] >> 5) & 3);
+        expect(verv.filter((v) => v === 1).length).toBe(l.vakter);
+        a.gaa(l.x + Math.sin(l.vend) * 24, l.z + Math.cos(l.vend) * 24);
+        kjor(t, 3);
+        for (const e of [a, b]) expect(e.alle('h').some((h) => h[1] === 'horn')).toBe(true);
+        const ro = (a.siste('k')![1] as Krypdata[]).filter((d) => d[7] === 0).length;
+        expect(ro).toBeLessThan(4);
     });
     it('tar over monstrene når to møtes, og gir dem tilbake etterpå', () => {
         const { t } = ny(),
