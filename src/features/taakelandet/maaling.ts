@@ -50,7 +50,9 @@ export const maalFart = async (
     skaler: (f: number) => number,
     si: (tekst: string) => void,
     /** Ting i selve bildet som kan slås av og på: navn, av og på. */
-    brytere: [navn: string, av: () => void, paa: () => void][] = []
+    brytere: [navn: string, av: () => void, paa: () => void][] = [],
+    /** Ett steg i spillet, og den som tegner selve bildet. Da kan vi dele opp tida til prosessoren. */
+    deler?: { steg: () => void; grafikk: { tegn: (dt: number) => void } }
 ) => {
     const g = tegner as Tegner,
         gl = tegner.getContext(),
@@ -133,6 +135,45 @@ export const maalFart = async (
         linjer.push(
             `ett bilde: ${alt.toFixed(1)}, prosessoren ${js.toFixed(1)} av dem, ${(piksler / 1e6).toFixed(2)} mill. piksler`
         );
+        if (deler) {
+            // Hva bruker prosessoren tida på? Først spillet selv, så det som gjøres klart før bildet
+            // tegnes (dyr, folk, gress, ny bakke), og til slutt alle beskjedene til skjermkortet.
+            const N = 30,
+                { grafikk } = deler,
+                ekteTegn = grafikk.tegn,
+                info = tegner.info;
+            let iBildet = 0,
+                fra = performance.now();
+            for (let i = 0; i < N; i++) deler.steg();
+            const spill = (performance.now() - fra) / N;
+            grafikk.tegn = (dt) => {
+                const t = performance.now();
+                ekteTegn.call(grafikk, dt);
+                iBildet += performance.now() - t;
+            };
+            info.autoReset = false;
+            info.reset();
+            fra = performance.now();
+            for (let i = 0; i < N; i++) {
+                tegn();
+                gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punkt);
+            }
+            const kall = info.render.calls / N,
+                trekanter = info.render.triangles / N;
+            info.autoReset = true;
+            grafikk.tegn = ekteTegn;
+            let klart = -iBildet;
+            fra = performance.now();
+            for (let i = 0; i < N; i++) tegn();
+            klart = (klart + performance.now() - fra) / N;
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punkt);
+            linjer.push(
+                `prosessoren: spillet ${spill.toFixed(1)}, gjøre klart ${Math.max(0, klart).toFixed(1)}, tegne ${(iBildet / N).toFixed(1)}`,
+                `${Math.round(kall)} ting tegnes, ${Math.round(trekanter / 1000)} tusen trekanter`
+            );
+            si(linjer.join('\n') + '\nMåler …');
+            await pust();
+        }
         await prov('halvparten av pikslene', () => void skaler(Math.SQRT1_2));
         for (const [navn, treff] of DELER) await prov(navn, () => (skjul = treff));
         // Så bakken for seg: hva koster skyggene på den, og hva koster stråene og jorda i fargen?
