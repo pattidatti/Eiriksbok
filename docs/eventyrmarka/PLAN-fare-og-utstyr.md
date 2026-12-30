@@ -169,7 +169,7 @@ Tar du alle i salen på en gang, er det mye verre. Da bør dere være fire.
 | **3. Festninger** | Først den i Storskogen, så de fire andre                                                                                          |
 | **Senere**        | Mer utstyr                                                                                                                        |
 
-**Del 1, del 2 og Barkeborgen er lagt ut** (30. desember 2026). De fire andre borgene er bygget, men ikke lagt ut ennå. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
+**Del 1, del 2 og alle de fem festningene er lagt ut** (30. desember 2026). Farten (120 slåtte i timen) er ikke målt i spillet ennå.
 
 ## 8. Teknisk
 
