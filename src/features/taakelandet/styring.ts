@@ -59,6 +59,19 @@ const SLARK = 4;
 /** Fortsett å gå uten å holde noe inne. */
 const AUTO = ['NumLock', 'KeyC'];
 
+/** Eldre trykk enn dette, i millisekunder, er ikke noe eleven vil nå lenger. */
+const GAMMELT = 400;
+/**
+ * Henger maskinen, samler nettleseren opp trykkene og leverer dem etterpå. Da hoppet figuren videre av seg selv
+ * lenge etter at eleven hadde sluttet. `trykket` er når fingeren traff, og `bilde` er hvor lenge bildet på
+ * skjermen varer. På en treg maskin er et trykk fra forrige bilde fortsatt nytt.
+ */
+export const forGammelt = (trykket: number, naa: number, bilde: number) => {
+    const alder = naa - trykket;
+    // Noen nettlesere har en helt annen klokke. Da vet vi ikke, og trykket gjelder.
+    return alder > Math.max(GAMMELT, bilde * 1.5) && alder < 60_000;
+};
+
 export class Styring {
     /** Dit eleven vil gå. y er framover: dit figuren er vendt med taster, dit kameraet ser med spaken. */
     readonly gaa = { x: 0, y: 0 };
@@ -77,6 +90,8 @@ export class Styring {
     sikter = 0;
     /** Slagknappen holdes inne, så slagene kommer etter hverandre. */
     holdSlag = false;
+    /** Hvor lenge det forrige bildet sto på skjermen, i millisekunder. */
+    bilde = 16;
     /** Hoppknappen holdes inne, så hoppet blir høyere. */
     holdHopp = false;
     /** Der musa peker, fra -1 til 1, og når den sist ble rørt. */
@@ -136,7 +151,11 @@ export class Styring {
             if (tall) this.sikter = +tall[2];
             else if (t) {
                 if (t === 'slag') this.holdSlag = true;
-                if (t === 'hopp') this.holdHopp = true;
+                if (t === 'hopp') {
+                    e.preventDefault();
+                    if (forGammelt(e.timeStamp, performance.now(), this.bilde)) return;
+                    this.holdHopp = true;
+                }
                 trykk(t);
             }
             if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')

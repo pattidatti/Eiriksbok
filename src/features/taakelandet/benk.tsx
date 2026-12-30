@@ -27,7 +27,7 @@ import {
     type Oppskrift,
     type Sekk,
 } from './regler/ting';
-import { Oving } from './sekkvindu';
+import { Oving } from './ferdigheter';
 import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
