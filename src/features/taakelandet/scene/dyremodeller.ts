@@ -3,7 +3,8 @@
 
 import { synes } from './syn';
 import * as T from 'three';
-import { delteHjorner, egneFarger, fro, helt, hvitfarge, stoff, stoffhint } from './bygg';
+import { delteHjorner } from './hjorner';
+import { egneFarger, fro, helt, hvitfarge, stoff, stoffhint } from './bygg';
 import { EMNE } from './emner';
 import { fg, myk, slange as fullSlange, toner, type MykBygg, type P3 } from './funnmodeller';
 

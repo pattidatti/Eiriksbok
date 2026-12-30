@@ -1,6 +1,7 @@
 // Stedene ute i landet. De ser ut slik verden har gjort dem: leir når monstrene har tatt dem,
 // og hus når mange nok har gått forbi.
 
+import { delteHjorner } from './hjorner';
 import * as T from 'three';
 import { STED, VEI, bakke, linjene } from '../regler/kart';
 import type { Rolle } from './roller';
@@ -91,7 +92,7 @@ export const settUt = (l: Plassering[], mat: T.Material) => {
         else slag.set(p.m, [p]);
     }
     for (const [navn, q] of slag) {
-        const m = new T.InstancedMesh(modellen(navn), mat, q.length);
+        const m = new T.InstancedMesh(delteHjorner(modellen(navn)), mat, q.length);
         m.castShadow = m.receiveShadow = true;
         q.forEach((p, i) => {
             m.setMatrixAt(
