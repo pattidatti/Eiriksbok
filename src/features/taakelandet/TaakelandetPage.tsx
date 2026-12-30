@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLayout } from '../../context/LayoutContext';
 import { Hud } from './hud';
+import { Navnelapp } from './navnelapp';
 import {
     hentBilde,
     hentSpiller,
@@ -174,6 +175,7 @@ export function TaakelandetPage() {
                     <Hud s={spill.s} ikon={spill.ikon} beroring={beroring()} />
                     <Vinduer s={spill.s} ikon={spill.ikon} />
                     <Forord s={spill.s} />
+                    <Navnelapp />
                 </>
             )}
             <Start ferdig={bla}>

@@ -1520,3 +1520,32 @@
         transform: translate(0.6em, -0.1em);
     }
 }
+
+/* Navnelappen ved en ting. Mørk og liten, så den leses oppå både verden og papir. */
+.taake-navnelapp {
+    position: fixed;
+    z-index: 20;
+    display: grid;
+    gap: 0.1em;
+    width: max-content;
+    max-width: min(16em, calc(100vw - 16px));
+    padding: 0.45em 0.75em;
+    border: 1px solid #f1e4c655;
+    border-radius: 0.35em;
+    background: #151118f2;
+    box-shadow: 0 0.3em 1em #100b1166;
+    color: var(--krem);
+    text-align: center;
+    pointer-events: none;
+}
+.taake-navnelapp strong {
+    font-weight: 900;
+}
+.taake-navnelapp span {
+    color: var(--kremsvak);
+    font-size: 0.85em;
+    font-weight: 500;
+}
+.taake-meldinger img[data-ting] {
+    pointer-events: auto;
+}
