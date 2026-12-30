@@ -448,22 +448,27 @@ export const linjene = () => {
 };
 export type Naer = { d: number; h: number; bred: number };
 const naermest = (m: Map<number, Bit[]>, x: number, z: number, ut: Naer) => {
-    ut.d = 1e9;
+    // Sammenligner avstandene i annen. Rota trekkes bare én gang, til slutt: dette kalles for hvert strå.
+    let best = 1e18;
     const bits = m.get(Math.floor(x / NETT) * 4096 + Math.floor(z / NETT));
     if (bits)
-        for (const { l, i } of bits) {
-            const ax = l.x[i],
+        for (let k = 0; k < bits.length; k++) {
+            const { l, i } = bits[k],
+                ax = l.x[i],
                 az = l.z[i],
                 dx = l.x[i + 1] - ax,
                 dz = l.z[i + 1] - az,
                 t = klem(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1),
-                d = Math.hypot(ax + dx * t - x, az + dz * t - z);
-            if (d < ut.d) {
-                ut.d = d;
+                ex = ax + dx * t - x,
+                ez = az + dz * t - z,
+                d = ex * ex + ez * ez;
+            if (d < best) {
+                best = d;
                 ut.h = l.h[i] + (l.h[i + 1] - l.h[i]) * t;
                 ut.bred = l.bred[i];
             }
         }
+    ut.d = best < 1e18 ? Math.sqrt(best) : 1e9;
     return ut;
 };
 const vA: Naer = { d: 0, h: 0, bred: 0 },
