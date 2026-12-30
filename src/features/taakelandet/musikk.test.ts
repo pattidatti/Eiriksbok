@@ -2,7 +2,9 @@ import { readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import LYDER from './lydplan.json';
 import PLAN from './musikkplan.json';
-import { Musikkvelger, type Situasjon } from './musikk';
+import type { Musikkplan } from '../../lib/spillyd/dirigent';
+import { BASEBIT, Musikkvelger, type Situasjon } from './musikk';
+import { BASER } from './regler/baser';
 
 const MAPPE = 'public/audio/taakelandet';
 const eng: Situasjon = {
@@ -12,7 +14,9 @@ const eng: Situasjon = {
     fare: 0,
     klokke: 12,
     hule: false,
-    dystert: false,
+    land: 'dal',
+    base: -1,
+    rir: false,
     by: 500,
     bygger: false,
     stupet: false,
@@ -51,16 +55,28 @@ describe('lydfilene i Tåkelandet', () => {
                 'regn',
                 'tak',
             ].map((l) => `miljo-${l}.mp3`),
-            ...Object.entries(PLAN).flatMap(([n, { deler, lag }]) =>
-                deler.flatMap((d) => lag.map((l) => `musikk/${n}-${d}-${l}.mp3`))
+            ...Object.entries(PLAN as Musikkplan<string>).flatMap(
+                ([n, { deler, lag = [], mangler }]) =>
+                    deler.flatMap((d) =>
+                        lag
+                            .filter((l) => !mangler?.[d]?.includes(l))
+                            .map((l) => `musikk/${n}-${d}-${l}.mp3`)
+                    )
             ),
         ];
         expect(filer.sort()).toEqual(plan.sort());
     });
-    it('holder seg under ni megabyte, og er lett i det første minuttet', () => {
+    it('holder seg under tretti megabyte, og er lett i det første minuttet', () => {
         const mb = (f: string[]) =>
             f.reduce((a, n) => a + statSync(`${MAPPE}/${n}`).size, 0) / 1024 / 1024;
-        expect(mb(filer)).toBeLessThan(9);
+        // Bitene hentes først når eleven er der de spilles. Ingen henter alt
+        expect(mb(filer)).toBeLessThan(30);
+        // Én bit med alle lagene er det som må fram før musikken kan begynne et nytt sted
+        for (const [n, { deler }] of Object.entries(PLAN))
+            for (const d of deler)
+                expect(mb(filer.filter((f) => f.startsWith(`musikk/${n}-${d}-`))), d).toBeLessThan(
+                    0.8
+                );
         // Stupet og den første turen: tre biter av svevemusikken, effektene og to løkker med vind
         expect(
             mb(
@@ -124,7 +140,6 @@ describe('musikken i Tåkelandet', () => {
         expect(gaa(10, { klokke: 23 }).stykke).toBe('natt');
         expect(gaa(5, { hule: true }).stykke).toBe('hule');
         expect(gaa(5).stykke).toBe('dag');
-        expect(gaa(6, { dystert: true }).stykke).toBe('hule');
         expect(gaa(5, { bygger: true }).stykke).toBe('hjem');
         expect(gaa(15).stykke).toBe('hjem');
         expect(gaa(20).stykke).toBe('dag');
@@ -136,5 +151,55 @@ describe('musikken i Tåkelandet', () => {
         expect(gaa(4).stykke).toBe('fare');
         expect(gaa(4).stykke).toBe(null);
         expect(gaa(12).stykke).toBe('dag');
+    });
+    it('gir hvert land sitt eget stykke, og hver base sin egen melodi', () => {
+        const landene = ['skog', 'kyst', 'fjell', 'ild', 'taake'] as const;
+        for (const land of landene) {
+            const gaa = robot();
+            expect(gaa(6, { land }).stykke).toBe(land);
+            // På sjøen spiller landet du kom fra, videre
+            expect(gaa(20, { land: 'hav' }).stykke).toBe(land);
+        }
+        const hort = new Set<string>();
+        for (const { i, navn } of BASER) {
+            if (!i) continue;
+            const bit = BASEBIT[i];
+            expect(bit, navn).toBeTruthy();
+            hort.add(bit);
+            const stykke = Object.entries(PLAN).find(([, p]) =>
+                (p.deler as string[]).includes(bit)
+            )![0];
+            const gaa = robot(),
+                her = { land: (stykke === 'dag' ? 'dal' : stykke) as Situasjon['land'], base: i };
+            const v = gaa(10, her);
+            expect(v.stykke).toBe(stykke);
+            expect(v.deler![0]).toBe(bit);
+            // Ute igjen hører du landet, ikke basen
+            expect(gaa(5, { land: her.land }).deler).not.toContain(bit);
+        }
+        expect(hort.size).toBe(BASER.length - 1);
+    });
+    it('lar landets egen musikk vokse når du løper og slåss, og gå videre etterpå', () => {
+        const gaa = robot(),
+            land = 'skog' as const;
+        expect(gaa(10, { land })).toMatchObject({ stykke: 'skog', puls: 0, kamp: 0 });
+        expect(gaa(1, { land, fart: 1 }).puls).toBeLessThan(0.2);
+        expect(gaa(10, { land, fart: 1 }).puls).toBeGreaterThan(0.5);
+        expect(gaa(10, { land, fart: 1, rir: true }).puls).toBeGreaterThan(0.9);
+        const slaass = gaa(0.2, { land, fare: 0.8 });
+        expect(slaass.stykke).toBe('skog');
+        expect(slaass.kamp).toBeGreaterThan(0.6);
+        expect(slaass.deler).not.toContain('stille');
+        expect(gaa(8, { land })).toMatchObject({ stykke: 'skog', kamp: 0 });
+        expect(gaa(1, { land, klokke: 23 }).deler![0]).toBe('natt');
+    });
+    it('gir sjefen sin egen musikk, som blir villere når den nesten er slått', () => {
+        const gaa = robot(),
+            i = { land: 'skog' as const, fare: 1 };
+        expect(gaa(1, { ...i, sjef: 1 })).toMatchObject({ stykke: 'sjef', kamp: 0 });
+        expect(gaa(1, { ...i, sjef: 0.3 })).toMatchObject({ stykke: 'sjef', kamp: 1 });
+        // Så er det stille en stund, før skogen kommer tilbake
+        expect(gaa(8, { land: 'skog' }).stykke).toBe(null);
+        expect(gaa(20, { land: 'skog' }).stykke).toBe('skog');
     });
 });
