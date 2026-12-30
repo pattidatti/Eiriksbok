@@ -4,7 +4,7 @@
 // bli helt ferdig før vi tar tida, og vi ser hva bildet egentlig kostet.
 
 import type * as T from 'three';
-import { bakkeprove } from './scene/land';
+import { bakkeprove, bakkeprover } from './scene/land';
 
 type Tegner = T.WebGLRenderer & {
     renderBufferDirect: (
@@ -25,7 +25,8 @@ const stoffnavn = (o: T.Object3D) => {
 /** Det vi prøver å ta bort, ett om gangen. */
 const DELER: [navn: string, treff: RegExp][] = [
     ['uten gress', /gress|smaa/],
-    ['uten trær og planter', /lov|bilde/],
+    ['uten trær', /lov/],
+    ['uten planter og busker', /bilde/],
     ['uten bakken', /bakke/],
     ['uten hus, ting og dyr', /vegg|fast|mobel|dyr/],
     ['uten vann', /vann|foss/],
@@ -59,12 +60,16 @@ export const maalFart = async (
         pust = () => new Promise((r) => setTimeout(r, 30));
     let skjul: RegExp | null = null,
         // Disse tegnes uten å spørre skyggekartet.
-        utenSkygge: RegExp | null = null;
+        utenSkygge: RegExp | null = null,
+        // Bakken tegnes med dette stoffet i stedet for sitt eget.
+        bytt: T.Material | null = null;
     g.renderBufferDirect = function (c, s, geo, m, o, gruppe) {
         if (skjul?.test(stoffnavn(o))) return;
         const far = o.receiveShadow;
         if (far && utenSkygge?.test(stoffnavn(o))) o.receiveShadow = false;
-        ekte.call(this, c, s, geo, m, o, gruppe);
+        // Skyggen av bakken tegnes med et annet stoff, og den lar vi være.
+        const annet = bytt && m === (o as T.Mesh).material && /bakke/.test(stoffnavn(o));
+        ekte.call(this, c, s, geo, annet ? bytt! : m, o, gruppe);
         o.receiveShadow = far;
     };
     /** Tida for ett bilde, og hvor mye av den som er prosessoren. */
@@ -84,30 +89,35 @@ export const maalFart = async (
         return [alt / BILDER, js / BILDER];
     };
     const av = () => {
-        skjul = utenSkygge = null;
+        skjul = utenSkygge = bytt = null;
         bakkeprove.value = 0;
         skaler(1);
     };
     /** Hvor mye bildet sparer med `paa`, målt mot vanlige bilder rett før og rett etter. */
     const prov = async (navn: string, paa: () => void) => {
-        const spart: number[] = [];
-        let for_ = maal()[0];
+        const spart: number[] = [],
+            spartJs: number[] = [];
+        let [for_, forJs] = maal();
         for (let r = 0; r < RUNDER; r++) {
             paa();
-            const med = maal()[0];
+            const [med, medJs] = maal();
             av();
-            const etter = maal()[0];
+            const [etter, etterJs] = maal();
             spart.push((for_ + etter) / 2 - med);
+            spartJs.push((forJs + etterJs) / 2 - medJs);
             for_ = etter;
+            forJs = etterJs;
             await pust();
         }
         const m = midten(spart),
             sprik = (Math.max(...spart) - Math.min(...spart)) / 2;
+        // Det siste tallet er den delen av forskjellen som ligger i prosessoren.
         linjer.push(
-            `${navn.padEnd(25)}${(m > 0 ? 'sparer ' : 'koster ') + Math.abs(m).toFixed(1).padStart(4)}  (±${sprik.toFixed(1)})`
+            `${navn.padEnd(25)}${(m > 0 ? 'sparer' : 'koster') + Math.abs(m).toFixed(1).padStart(5)} (±${sprik.toFixed(1)}) pros.${midten(spartJs).toFixed(1).padStart(5)}`
         );
         si(linjer.join('\n') + '\nMåler …');
     };
+    const prover = bakkeprover();
     try {
         si('Måler …');
         await pust();
@@ -122,6 +132,7 @@ export const maalFart = async (
         await prov('halvparten av pikslene', () => void skaler(Math.SQRT1_2));
         for (const [navn, treff] of DELER) await prov(navn, () => (skjul = treff));
         // Så bakken for seg: hva koster skyggene på den, og hva koster stråene og jorda i fargen?
+        for (const [navn, stoff] of prover) await prov(navn, () => (bytt = stoff));
         await prov('bakken uten skygger', () => (utenSkygge = /bakke/));
         await prov('ingenting får skygger', () => (utenSkygge = /./));
         await prov('bakken uten strå og jord', () => (bakkeprove.value = 1));
@@ -130,6 +141,7 @@ export const maalFart = async (
     } finally {
         av();
         g.renderBufferDirect = ekte;
+        for (const [, stoff] of prover) stoff.dispose();
     }
     si(linjer.join('\n'));
 };
