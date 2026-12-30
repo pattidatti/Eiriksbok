@@ -1,4 +1,4 @@
-/* Du fikk en ting til samlingen. Knappene er borte så lenge, for du skal bare se på tingen. */
+/* Du fikk noe å pynte deg med. Knappene er borte så lenge, for du skal bare se på tingen. */
 .taake-hud.fikk-skatt > :not(.taake-skatt) {
     opacity: 0;
     pointer-events: none;
@@ -33,12 +33,6 @@
     color: var(--lys);
     font-size: 1.1em;
     font-weight: 900;
-}
-.taake-skatt small i {
-    width: 0.3em;
-    height: 0.3em;
-    border-radius: 50%;
-    background: currentColor;
 }
 .taake-skatt strong {
     display: block;

@@ -4,6 +4,7 @@ import { tilOppdrag } from './regler/oppdragsting';
 import { bysted } from './regler/byfolk';
 import { FASTE, PLASSER, eid, neste, utstyrFra, type Utstyrsplass } from './regler/neste';
 import { MESTER, laeresAv } from './regler/prover';
+import { mine } from './regler/skatter';
 import { niva, paaOya, type Spiller } from './regler/spiller';
 import {
     FERDIGHET,
@@ -60,6 +61,8 @@ export const bedre = (sp: Spiller, k: Utstyrsplass) =>
 export const synlige = (sp: Spiller) =>
     PLASSER.filter((k) => {
         if (FASTE.includes(k) || eid(sp, k)) return true;
+        // En kappe du har vunnet, er noe å ta på der, selv om du ikke har sydd noen.
+        if (k === 'kappe' && mine(sp, 'kappe').length) return true;
         const op = paaOya(sp) ? null : neste(sp.utstyr, k);
         return !!op && !laast(sp, op);
     });

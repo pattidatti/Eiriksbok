@@ -1,5 +1,5 @@
-// De små tingene langs veien: krukker å knuse, en stein som skjuler noe, mynter på rad, vind å sveve i.
-// De ligger tettest der nye elever ferdes. Alle maskiner regner ut det samme.
+// De små tingene langs veien: krukker å knuse, en stein som skjuler noe, vind å sveve i.
+// Bare noen få, så hvert av dem er noe å stoppe for. Alle maskiner regner ut det samme.
 
 import { funnRundt, landet, opptatt, FUNNSLAG } from './funn';
 import { bakke, elvVed, hoyde, veiVed, type Land } from './kart';
@@ -42,6 +42,10 @@ export const SMAARAD: Record<Smaaslag, number> = {
 };
 // prettier-ignore
 const LISTE: Smaaslag[] = ['krukker', 'loststein', 'myntbue', 'gravhaug', 'blomstersti', 'krukker', 'hoppesopp', 'reirstolpe', 'peker', 'vindhull', 'gravhaug', 'stubbe', 'myntbue'];
+/** Disse kan du leke med eller følge. De andre ga bare noen mynter, så av dem er det få igjen. */
+const GJOR_NOE: Smaaslag[] = ['hoppesopp', 'vindhull', 'peker'];
+const SJELDEN = 8;
+const TOMME: Smaaslag[] = ['stubbe', 'myntbue', 'reirstolpe'];
 export const SMAARUTE = 62;
 /** Enga der de fleste lander og bygger det første huset sitt. Der er det tettest. */
 const ENGA = { x: -128, z: 152 };
@@ -56,7 +60,6 @@ const tetthet = (x: number, z: number) =>
 /** Noen få er lagt ut for hånd, der de aller fleste nye elever går den første stunden. */
 const FASTE: { slag: Smaaslag; x: number; z: number; r: number }[] = [
     { slag: 'hoppesopp', x: -100, z: 199, r: 0.4 },
-    { slag: 'myntbue', x: -56, z: 154, r: 1.9 },
 ];
 const lag = (i: number, j: number): Smaa | null => {
     const fast = FASTE.find(
@@ -90,15 +93,20 @@ const lag = (i: number, j: number): Smaa | null => {
             continue;
         const land = landet(x, z);
         if (!land) continue;
+        const v = r() * 6.283,
+            fro = Math.floor(r() * 1e6);
+        // Disse hadde bare lysfrø eller løse mynter, og det ligger ikke rundt i landet lenger. Plassene i lista må
+        // stå, ellers bytter alt sted.
+        if (TOMME.includes(slag) || (!GJOR_NOE.includes(slag) && fro % SJELDEN)) return null;
         return {
             id: `${i},${j}`,
             slag,
             x,
             y: bakke(x, z),
             z,
-            r: r() * 6.283,
+            r: v,
             land,
-            fro: Math.floor(r() * 1e6),
+            fro,
         };
     }
     return null;

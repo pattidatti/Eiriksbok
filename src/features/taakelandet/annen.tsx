@@ -111,7 +111,7 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                             );
                         })}
                     </ul>
-                    {stas.length > 0 && <p className="stas">Fra samlingen: {stas.join(', ')}</p>}
+                    {stas.length > 0 && <p className="stas">Har også på seg: {stas.join(', ')}</p>}
                     {elev && n?.oppe && (
                         <div className="rad">
                             {!folge && (
