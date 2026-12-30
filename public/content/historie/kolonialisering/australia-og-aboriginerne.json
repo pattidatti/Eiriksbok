@@ -162,11 +162,15 @@
         },
         {
             "type": "text",
-            "content": "Endringene kom sent. Urbefolkningen ble ikke engang talt med i folketellingene før i 1967, og det var først da de fikk fulle borgerrettigheter (Wensell, 2026; Berta & Lundbo, 2026). Men landet var fortsatt juridisk sett tomt i 1788. Terra nullius sto ved lag."
+            "content": "Endringene kom sent. Urbefolkningen fikk stemme i alle delstater først i 1965. Før en folkeavstemning i 1967 ble de heller ikke regnet med fullt ut i folketellingene (AAP FactCheck, 2023). Men landet var fortsatt juridisk sett tomt i 1788. Terra nullius sto ved lag."
         },
         {
             "type": "text",
-            "content": "Så gikk en mann til sak. Eddie Koiki Mabo kom fra øya Mer i Torresstredet nord for Australia, og han nektet å godta at familien hans ikke eide jorda de hadde brukt i generasjoner. Saken startet 20. mai 1982 og tok ti år. Mabo døde av kreft i januar 1992, før dommen falt (Museum of Australian Democracy, u.å.)."
+            "content": "I 1974 jobbet Eddie Koiki Mabo som gartner på et universitet i Australia. Han kom fra Mer, ei lita øy i Torresstredet helt nord i landet. Folket der er et eget urfolk, og familiene har hager som går i arv, med grenser alle kjenner (NFSA, u.å.). En dag fortalte Mabo to forskere, Noel Loos og Henry Reynolds, om jorda si. De måtte fortelle at øya på papiret tilhørte staten (James Cook University Library, u.å.). Britene i delstaten Queensland hadde tatt øya i 1879, uten å spørre noen som bodde der."
+        },
+        {
+            "type": "text",
+            "content": "Mabo nektet å godta det, og gikk til sak sammen med flere fra øya. Saken startet 20. mai 1982 og tok ti år. Underveis reiste en dommer ut til Mer, satt der i tre dager og så på hagene selv (AIATSIS, u.å.). Mabo døde av kreft i januar 1992, før dommen falt (Museum of Australian Democracy, u.å.)."
         },
         {
             "type": "text",
@@ -277,11 +281,15 @@
             "name": "Kildeliste",
             "props": {
                 "sources": [
+                    "AAP FactCheck. (2023). *Indigenous citizenship myth shrouds 1967 referendum*. Hentet 30.12.2026 fra [aap.com.au](https://www.aap.com.au/factcheck/indigenous-citizenship-myth-shrouds-1967-referendum)",
+                    "AIATSIS. (u.å.). *The Mabo case*. Australian Institute of Aboriginal and Torres Strait Islander Studies. Hentet 30.12.2026 fra [aiatsis.gov.au](https://aiatsis.gov.au/explore/mabo-case)",
                     "Berta, O. G. (2025a). *Aboriginer*. Store norske leksikon. Hentet 06.08.2026 fra [snl.no/aboriginer](https://snl.no/aboriginer)",
                     "Berta, O. G. (2025b). *Australias forhistorie*. Store norske leksikon. Hentet 06.08.2026 fra [snl.no/Australias_forhistorie](https://snl.no/Australias_forhistorie)",
                     "Berta, O. G. & Lundbo, S. (2026). *Australias befolkning*. Store norske leksikon. Hentet 06.08.2026 fra [snl.no/Australias_befolkning](https://snl.no/Australias_befolkning)",
                     "Helgesen, J. E. (2025). *Terra nullius*. Store norske leksikon. Hentet 06.08.2026 fra [snl.no/terra_nullius](https://snl.no/terra_nullius)",
+                    "James Cook University Library. (u.å.). *Eddie Koiki Mabo timeline: 1970s*. Hentet 30.12.2026 fra [libguides.jcu.edu.au](https://libguides.jcu.edu.au/mabo-timeline/1970s)",
                     "Museum of Australian Democracy. (u.å.). *Mabo v Queensland No. 2 1992 (Cth)*. Documenting a Democracy. Hentet 06.08.2026 fra [foundingdocs.gov.au](https://www.foundingdocs.gov.au/item-did-33.html)",
+                    "NFSA. (u.å.). *Mabo: The native title revolution*. National Film and Sound Archive of Australia. Hentet 30.12.2026 fra [mabonativetitle.com](https://www.mabonativetitle.com/mabo_06.shtml)",
                     "Wensell, L. A. (2026). *Australias historie*. Store norske leksikon. Hentet 06.08.2026 fra [snl.no/Australias_historie](https://snl.no/Australias_historie)"
                 ]
             }
