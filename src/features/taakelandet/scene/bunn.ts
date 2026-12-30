@@ -26,6 +26,19 @@ export const hoygress = (hoy = true) =>
         ledd: hoy ? 3 : 2,
         fro: 261,
     });
+/** Det samme gresset et stykke unna: seks brede strå i én trekant hver. Der ser ingen forskjell, og tua er 6 trekanter i stedet for 50. */
+export const hoygressUte = () =>
+    straa({
+        n: 6,
+        h: [0.6, 1.14],
+        b: 0.06,
+        ut: 0.46,
+        heng: 0.36,
+        rot: '#a9b4a4',
+        topp: '#fffbe0',
+        tint: 1,
+        fro: 261,
+    });
 /** Det høye gresset bøyer seg unna linsa og for sikten til figuren, ellers så du bare strå. */
 export const hoygresstoff = (ut: number) => {
     const m = rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),

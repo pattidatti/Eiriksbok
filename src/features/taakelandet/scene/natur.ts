@@ -953,6 +953,7 @@ export class Natur {
     private gress: Mange;
     private gressUte: Mange;
     private hoygress: Mange;
+    private hoygressUte: Mange;
     private blomst: Mange;
     private smaa: Record<Smaa, Mange>;
     /** Enklere blomster fra 12 meter og utover. På svake maskiner er alle enkle. */
@@ -1088,8 +1089,13 @@ export class Natur {
                     ? { fra: 10, til: 26, naer: 0.52, fjern: 0.38 }
                     : { fra: 8, til: R0 * GRUTE * 0.85, naer: 0.92, fjern: 0.4 }),
             mer = R0 < 3 ? 1.35 : 1.1,
-            F = (this.fintGress = niva > 1 ? 3 : 2),
-            bytt = (inn: boolean) => ({ fra: (F - 1) * GRUTE, til: F * GRUTE - 1.5, ut: inn }),
+            // De fine tuene står bare i rutene rundt deg. På de to laveste valgene er det ni ruter, ikke 25.
+            F = (this.fintGress = niva > 1 ? 3 : 1),
+            bytt = (inn: boolean) => ({
+                fra: F > 1 ? (F - 1) * GRUTE : 6,
+                til: F * GRUTE - 1.5,
+                ut: inn,
+            }),
             straa = (veksle?: { fra: number; til: number; ut: boolean }) => {
                 const m = medTynning(
                     rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
@@ -1104,8 +1110,10 @@ export class Natur {
                 naer: Math.min(1, tett.naer * mer),
                 fjern: tett.fjern * mer,
             }),
-            hs = medTynning(bunn.hoygresstoff(ut), hoyt);
-        this.stoffer.push(hs);
+            // Det høye gresset har en fin og en grov utgave, som det korte. Hver tue bytter på sin egen avstand.
+            hs = medTynning(bunn.hoygresstoff(ut), hoyt, bytt(true)),
+            hsUte = medTynning(bunn.hoygresstoff(ut), hoyt, bytt(false));
+        this.stoffer.push(hs, hsUte);
         this.gress = new Mange(
             til,
             mod.gress(hoy),
@@ -1128,6 +1136,14 @@ export class Natur {
             false
         ).faste();
         this.hoygress.m.name = 'hoygress';
+        this.hoygressUte = new Mange(
+            til,
+            bunn.hoygressUte(),
+            velg([1700, 5600, 13000, 24000, 36000]),
+            hsUte,
+            false
+        ).faste();
+        this.hoygressUte.m.name = 'hoygressUte';
         this.blomst = new Mange(
             til,
             mod.blomst(hoy).scale(VILL, VILL, VILL),
@@ -1164,6 +1180,7 @@ export class Natur {
         this.gress.m.receiveShadow =
             this.gressUte.m.receiveShadow =
             this.hoygress.m.receiveShadow =
+            this.hoygressUte.m.receiveShadow =
             this.blomst.m.receiveShadow =
                 true;
         const lag: Record<Smaa, () => T.BufferGeometry> = {
@@ -2001,7 +2018,8 @@ export class Natur {
             alle = () => true;
         fyll(this.gress, 'm', 'c', this.tett, inne);
         fyll(this.gressUte, 'm', 'c', this.tett, ute);
-        fyll(this.hoygress, 'h', 'hc', this.hoytTett, alle);
+        fyll(this.hoygress, 'h', 'hc', this.hoytTett, inne);
+        fyll(this.hoygressUte, 'h', 'hc', this.hoytTett, ute);
         fyll(this.blomst, 'b', 'bc', this.tett, midt ? inne : alle);
         if (midt) fyll(midt, 'b', 'bc', this.tett, ute);
         for (const s of SMAA) {
@@ -2347,6 +2365,7 @@ export class Natur {
             this.gress,
             this.gressUte,
             this.hoygress,
+            this.hoygressUte,
             this.stubber,
             this.hakkene,
             this.blomst,
