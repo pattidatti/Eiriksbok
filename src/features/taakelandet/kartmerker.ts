@@ -3,6 +3,7 @@
 
 import { SETT, alleFunn, harGjort, type Funn } from './regler/funn';
 import { FESTNINGER } from './regler/festninger';
+import { GRUVER } from './regler/gruver';
 import { erFri } from './regler/gardene';
 import { AAPNINGER } from './regler/huler';
 import { DALGROTTA, STED } from './regler/kart';
@@ -15,7 +16,7 @@ export type Kartmerke = {
     x: number;
     z: number;
     navn: string;
-    slag: 'funn' | 'hule' | 'gard' | 'lys' | 'leir';
+    slag: 'funn' | 'hule' | 'gard' | 'lys' | 'leir' | 'gruve';
     /** Den lille tegningen. */
     tegn: Merke;
     /** Noe du skal: et oppdrag du har tatt, eller et av de tre lysene. */
@@ -50,6 +51,9 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
                 tegn: 'leir',
             });
     }
+    for (const g of GRUVER)
+        if (sp.gjort[`gruve:${g.id}`])
+            ut.push({ x: g.x, z: g.z, navn: g.navn, slag: 'gruve', tegn: 'gruve' });
     for (const f of FESTNINGER)
         if (sp.gjort[`sett:festning:${f.id}`] || sp.gjort[`kart:festning:${f.id}`])
             ut.push({

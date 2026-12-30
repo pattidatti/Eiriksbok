@@ -24,6 +24,7 @@ export type Merke =
     | 'leir'
     | 'festning'
     | 'hule'
+    | 'gruve'
     | 'lys-rim'
     | 'lys-glo'
     | 'lys-taake'
@@ -486,6 +487,20 @@ const MERKENE: Record<Merke, (q: Penn) => void> = {
         mykform(q.g, pkt('26,30 24,18 29,9 38,8 44,14 45,26 40,33 31,34'), BLEKK);
         for (const x of [32, 39]) prikk(q.g, x, 18, 2.2, '#ffd36a');
         linje(q, '31,27 35,25 40,27', 1, '#cbb68b');
+    },
+    gruve: (q) => {
+        // To hakker i kryss over en haug med stein.
+        mykform(q.g, pkt('6,43 11,34 20,31 29,31 38,35 43,43'), '#8a8497');
+        linje(q, '6,43 11,34 20,31 29,31 38,35 43,43', 1.4);
+        for (const [x, y] of [
+            [17, 38],
+            [30, 37],
+        ])
+            prikk(q.g, x, y, 2.6, '#e5803a');
+        linje(q, '12,35 34,10', 2.6, '#7a5233');
+        linje(q, '37,35 15,10', 2.6, '#7a5233');
+        linje(q, '25,8 32,8 38,12 41,19', 2.6);
+        linje(q, '24,8 17,8 11,12 8,19', 2.6);
     },
     leir: (q) => {
         // Spisse påler med et telt bak.

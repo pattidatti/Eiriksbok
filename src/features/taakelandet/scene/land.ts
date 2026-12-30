@@ -15,6 +15,7 @@ import {
     type Naer,
 } from '../regler/kart';
 import { tjernVed } from '../regler/former';
+import { GRUVERAD, gruveVed } from '../regler/gruver';
 import { tetthet, traakk } from '../regler/natur';
 import { OYA, oysand, stiVed, vedOya } from '../regler/oya';
 import { bland, jevn, klem, rutetall, stoy } from '../regler/tall';
@@ -255,6 +256,13 @@ const grunn = (
         G.vei =
             klem(0.5 + (1.2 + n * 0.5 - sti) / klem(steg, 1.4, 4), 0, 1) *
             (1 - jevn(G.sand, 0.25, 0.8));
+    // Gulvet i gruvene er tråkket jord og grus.
+    const gr = gruveVed(x, z, GRUVERAD + 4);
+    if (gr)
+        G.vei = Math.max(
+            G.vei,
+            0.85 * jevn(-Math.hypot(gr.x - x, gr.z - z) + n * 3, -GRUVERAD, -GRUVERAD + 5)
+        );
     for (const f of FESTNINGER) {
         const rest = rekkevidde(f) + 7 - Math.hypot(f.x - x, f.z - z);
         if (rest < 0 || f.id === 'skog') continue;

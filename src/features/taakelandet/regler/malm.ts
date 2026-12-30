@@ -17,3 +17,8 @@ export const MALMTING: [Vekst, number, number, number][] = [
     ['kobber', -108.5, 12.5, 1],
     ['stein', -91.5, 20.5, 0.9],
 ];
+/** Mer malm, så du rekker rundt før den første er tom. */
+export const MERMALM: [Vekst, number, number, number][] = [
+    ['kobber', -89, 26, 1],
+    ['kobber', -104, 7.5, 1.1],
+];
