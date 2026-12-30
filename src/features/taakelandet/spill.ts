@@ -3420,7 +3420,8 @@ export class Spill {
                         this.taSkatt(s);
                     },
                 };
-            else if (st && !(this.brutroll.her && konge))
+            // På brua venter knappen litt, så du ikke går ut igjen idet du kom inn.
+            else if (st && !(this.brutroll.her && (konge || this.hulene.inne < 6)))
                 b = {
                     tekst: this.haug.her
                         ? 'Klatre ned'
