@@ -12,6 +12,11 @@ describe('de små tingene', () => {
         const lek = naer.filter((f) => ['hoppesopp', 'vindhull', 'peker'].includes(f.slag));
         expect(lek.length / naer.length).toBeGreaterThan(0.5);
     });
+    it('legger ikke ut løse mynter noe sted', () => {
+        const slag = new Set(smaaRundt(0, 0, 2500).map((f) => f.slag));
+        for (const s of ['myntbue', 'reirstolpe', 'stubbe'] as const)
+            expect(slag.has(s)).toBe(false);
+    });
     it('ligger ikke i vann, på veien eller oppå de store funnene', () => {
         for (const f of [...naer, ...smaaRundt(-1500, 900, 700), ...smaaRundt(1800, -600, 700)]) {
             const e = elvVed(f.x, f.z);
