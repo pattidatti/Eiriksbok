@@ -14,7 +14,7 @@ import { skrittet } from '../regler/veien';
 import { porten } from '../maalene';
 import { finnSti } from '../sti';
 import { lyd } from '../lyd';
-import type { Figur } from '../scene/figur';
+import { drei, type Figur } from '../scene/figur';
 import { navngi } from '../scene/navnelapper';
 import type { Spill } from '../spill';
 import type { Scene } from './leder';
@@ -138,6 +138,7 @@ export const mottaket: Scene = {
             sier = 0,
             sist = 1e9,
             staar = 0,
+            gjennom = 0,
             ropt = 0,
             hentet = 0,
             slag = 0,
@@ -168,7 +169,7 @@ export const mottaket: Scene = {
             },
             finn = (til: [number, number]) => {
                 sist = 1e9;
-                staar = 0;
+                staar = gjennom = 0;
                 const ute = (p: [number, number]) => Math.hypot(...p) > BYRADIUS + 6;
                 // Mellom muren og knausen er det åpent. Der går hun rett fram, og gjennom porten.
                 if (ute([f.x, f.z]) && ute(til)) return void (vei = [til]);
@@ -187,13 +188,23 @@ export const mottaket: Scene = {
                 const m = vei[0];
                 if (!m) return true;
                 const l = Math.hypot(m[0] - f.x, m[1] - f.z) || 1;
-                r.gaa(f, m[0], m[1], fart, dt);
-                // Står hun fast i et hjørne, går hun rundt det uten at du merker noe.
-                staar = l > sist - 1.2 * dt ? staar + dt : 0;
+                // Står hun fast i et hjørne eller mellom to steiner, går hun rett gjennom et lite stykke. Ingen
+                // skal vente på en som aldri kommer.
+                if (gjennom > 0) {
+                    gjennom -= dt;
+                    f.vilR = Math.atan2(m[0] - f.x, m[1] - f.z);
+                    f.x += ((m[0] - f.x) / l) * Math.min(l, fart * dt);
+                    f.z += ((m[1] - f.z) / l) * Math.min(l, fart * dt);
+                    f.y = s.gulv(f.x, f.z);
+                    f.fart += (fart / 5 - f.fart) * Math.min(1, dt * 6);
+                    f.fase += dt * (5 + fart * 1.4);
+                    drei(f, dt, 7);
+                } else r.gaa(f, m[0], m[1], fart, dt);
+                staar = l > sist - 0.3 * fart * dt && gjennom <= 0 ? staar + dt : 0;
                 sist = l;
                 if (staar > 0.7) {
-                    f.x += ((m[0] - f.x) / l) * dt * fart;
-                    f.z += ((m[1] - f.z) / l) * dt * fart;
+                    staar = 0;
+                    gjennom = 1;
                 }
                 if (l < 1.1) {
                     vei.shift();

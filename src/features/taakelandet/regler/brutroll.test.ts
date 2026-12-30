@@ -40,6 +40,7 @@ import {
     stegBolger,
     videre,
     kanBegynne,
+    visesVei,
 } from './brutroll';
 import { BUKKER, GJOR, henger, spredBukker, type Bukkeslag } from './bukk';
 import { inne, kolliderI, lagHule, romVed, veienI, type Hule } from './hule';
@@ -349,6 +350,15 @@ describe('historien om brutrollet', () => {
         expect(videre(s, 1)).toBe(true);
         expect(kanBegynne(s)).toBe(false);
         expect(videre(s, 1)).toBe(false);
+    });
+    it('sender deg ikke til brua før du har møtt byen', () => {
+        const s = { gjort: { iland: 1, landet: 1 } as Record<string, number> };
+        expect(kanBegynne(s)).toBe(true);
+        expect(visesVei(s)).toBe(false);
+        s.gjort['lagd:sverd1'] = 1;
+        expect(visesVei(s)).toBe(true);
+        videre(s, 1);
+        expect(visesVei(s)).toBe(false);
     });
     it('viser oppskriftene først når du trenger dem', () => {
         for (const id of ['trollhorn', 'sperring']) {
