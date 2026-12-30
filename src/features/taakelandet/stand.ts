@@ -17,7 +17,6 @@ export type Vindu =
     | 'marked'
     | 'mester'
     | 'bank'
-    | 'tavle'
     | 'kart'
     | 'tomt'
     | 'vertshus'

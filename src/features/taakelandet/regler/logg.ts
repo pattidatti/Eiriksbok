@@ -23,16 +23,14 @@ import {
 import { MAAL, naaMaal, paaOya, teller, type Spiller } from './spiller';
 import { DELENE, VINGEDELER, steget, vingemaal } from './vinge';
 import { antall } from './ting';
-import type { Tatt } from './verden';
 
 export type Status = 'paagaar' | 'ny' | 'ferdig';
-export type Gruppe = 'eventyr' | 'store' | 'skog' | 'mestre' | 'jobber' | 'gaarder' | 'vinge';
+export type Gruppe = 'eventyr' | 'store' | 'skog' | 'mestre' | 'gaarder' | 'vinge';
 export const GRUPPENAVN: Record<Gruppe, string> = {
     eventyr: 'Eventyret ditt',
     store: 'Store oppdrag',
     skog: 'På Skogkanten',
     mestre: 'Prøver hos mestrene',
-    jobber: 'Småjobber',
     gaarder: 'Gårdene',
     vinge: 'Vingen',
 };
@@ -53,7 +51,6 @@ export type Vei =
     | { slag: 'stort'; hvem: StortId }
     | { slag: 'skog'; hvem: skog.Skogoppdrag }
     | { slag: 'mester'; hvem: Mester }
-    | { slag: 'jobb'; tatt: Tatt }
     | { slag: 'gard'; id: string };
 export type Side = {
     id: string;
@@ -523,45 +520,7 @@ const skogsidene = (s: Spiller): Side[] => {
     });
 };
 
-/* ---------- småjobbene, gårdene og vingen ---------- */
-export type Framdrift = (t: Tatt) => number;
-/** Det folk har bedt deg om, og som du holder på med. */
-const jobbene = (s: Spiller, framdrift: Framdrift): Side[] =>
-    (s.oppdragene ?? [])
-        // Gårdene har sine egne sider.
-        .filter((t) => !('gard' in t.o))
-        .map((t): Side => {
-            const har = Math.min(t.o.n, framdrift(t)),
-                lever = t.o.slag === 'lever';
-            return {
-                id: `jobb:${t.o.id}`,
-                gruppe: 'jobber',
-                status: 'paagaar',
-                tittel: t.o.tekst,
-                ikon: t.o.ting ?? 'tegn:folk',
-                steg: [
-                    {
-                        tekst: t.o.om,
-                        gjort: har >= t.o.n,
-                        naa: har < t.o.n || undefined,
-                        har,
-                        av: t.o.n,
-                    },
-                    ...(lever
-                        ? [
-                              {
-                                  tekst: 'Lever det du har skaffet',
-                                  gjort: false,
-                                  naa: har >= t.o.n || undefined,
-                              },
-                          ]
-                        : []),
-                ],
-                skjult: 0,
-                lonn: `${t.o.lonn} kobber`,
-                vei: { slag: 'jobb', tatt: t },
-            };
-        });
+/* ---------- gårdene og vingen ---------- */
 const gaardene = (s: Spiller): Side[] =>
     paaOya(s)
         ? []
@@ -630,12 +589,11 @@ const vingen = (s: Spiller): Side[] => {
 };
 
 /** Alle sidene i boka, i den rekkefølgen de står. */
-export const loggen = (s: Spiller, framdrift: Framdrift): Side[] => [
+export const loggen = (s: Spiller): Side[] => [
     ...eventyret(s),
     ...storsidene(s),
     ...skogsidene(s),
     ...mestrene(s),
-    ...jobbene(s, framdrift),
     ...gaardene(s),
     ...vingen(s),
 ];

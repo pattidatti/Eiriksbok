@@ -91,7 +91,7 @@ const Prova = ({
         klar = erNaa && kanLeveres(sp, p),
         neste = erNaa && faar && !klar ? skrittet(sp, p) : null,
         bor = erNaa ? nivakravet(sp, p) : '',
-        folges = folger(sp) === p && !s.samfunn.fulgt;
+        folges = folger(sp) === p;
     return (
         <section className={`taake-prove ${klar ? 'klar' : ''}`}>
             <figure className={erNaa || ferdig ? '' : 'skygge'}>

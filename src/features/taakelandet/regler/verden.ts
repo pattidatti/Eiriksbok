@@ -15,12 +15,6 @@ export const HANDEL: Handelsvare[] = [
     'varmestein',
     'stjernemalm',
 ];
-export type Nyhet = {
-    t: number;
-    slag: 'stengt' | 'nytt' | 'apnet' | 'bygd' | 'pris' | 'taake' | 'ran';
-    tekst: string;
-    sted: number;
-};
 export type Verden = {
     v: 1;
     /** Dager siden verden begynte. */
@@ -40,13 +34,13 @@ export type Verden = {
     leir: number[];
     lager: Record<Handelsvare, number>;
     pris: Record<Handelsvare, number>;
-    /** Prisene for ti dager siden, så vi ser når noe hopper. */
-    forrige: Record<Handelsvare, number>[];
-    varslet: Record<string, number>;
     lyst: number[];
-    nyheter: Nyhet[];
     /** Rester av jakt siden forrige steg. */
     jaktet: number[];
+    /** Brukes ikke lenger. En eldre utgave som er inne samtidig, stopper hvis de mangler. */
+    nyheter: never[];
+    forrige: Record<Handelsvare, number>[];
+    varslet: Record<string, number>;
 };
 const NABO = STED.map((s) =>
     VEI.filter((v) => v.includes(s.i)).map((v) => (v[0] === s.i ? v[1] : v[0]))
@@ -99,7 +93,7 @@ export const nyVerden = (fro: number): Verden => {
         jaktet: STED.map(() => 0),
     };
 };
-/** Verden har levd en stund før noen kommer, så det er noe å lese på tavla. */
+/** Verden har levd en stund før noen kommer, så stedene, prisene og leirene er i gang. */
 export const startVerden = (fro: number, folk: number, dager = 26) => {
     const w = nyVerden(fro);
     for (let i = 0; i < dager * 12; i++) stegVerden(w, 1 / 12, folk);
@@ -133,42 +127,20 @@ export const veiene = (w: Verden) => {
         return p;
     });
 };
-const si = (w: Verden, slag: Nyhet['slag'], tekst: string, sted: number) => {
-    w.nyheter.push({ t: w.dag, slag, tekst, sted });
-    if (w.nyheter.length > 40) w.nyheter.shift();
-};
 /** Monstrene slår leir i Dalen, der det er flest av dem fra før. */
 const tarNaer = (w: Verden, ikke = 0) => {
     if (NAERE.some((i) => w.stengt[i])) return;
     const i = NAERE.filter((k) => k !== ikke).reduce((a, b) => (w.m[b] > w.m[a] ? b : a));
     w.stengt[i] = w.dag;
     w.leir[i] = 1;
-    si(
-        w,
-        'stengt',
-        ikke
-            ? `${LAND.dal.dyr} flyktet, og slo ny leir ved veien inn til ${STED[i].navn}.`
-            : `${LAND.dal.dyr} har slått leir ved veien inn til ${STED[i].navn}.`,
-        i
-    );
 };
-export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
-    const dager = Math.round(w.dag - w.stengt[i]),
-        forste = !w.kjent[i];
+export const taTilbake = (w: Verden, i: number) => {
     w.kjent[i] = true;
     w.stengt[i] = 0;
     w.leir[i] = 1;
     w.m[i] = Math.min(w.m[i], 2.5);
     // Folk tør å komme igjen, og bygger mer. Bak tåka bor det ingen.
     if (landAv(i) !== 'taake') w.hus[i] = Math.max(w.hus[i], 2);
-    si(
-        w,
-        forste ? 'nytt' : 'apnet',
-        forste
-            ? `${hvem} jaget monstrene bort fra veien til ${STED[i].navn}.`
-            : `${hvem} jaget monstrene ved ${STED[i].navn} etter ${dager === 1 ? 'én dag' : `${Math.max(1, dager)} dager`}.`,
-        i
-    );
     if (naer(i)) tarNaer(w, i);
 };
 /** Regner verden fram. `dt` er i dager, `folk` er hvor mange andre som er ute og henter og jakter. */
@@ -263,73 +235,23 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
         if (!w.stengt[i] && w.m[i] >= 8) {
             w.stengt[i] = w.dag;
             w.leir[i] = 1;
-            si(
-                w,
-                'stengt',
-                `${LAND[landAv(i)].dyr} har slått leir ved veien inn til ${s.navn}. Det er farlig å gå dit.`,
-                i
-            );
-        } else if (sperret(w, i) && w.m[i] < 3) taTilbake(w, i, 'Jegere fra byen');
+        } else if (sperret(w, i) && w.m[i] < 3) taTilbake(w, i);
         const h = w.trafikk[i] > 120 ? 3 : w.trafikk[i] > 60 ? 2 : w.trafikk[i] > 26 ? 1 : 0;
-        if (h > w.hus[i] && s.land !== 'taake' && !w.stengt[i]) {
-            w.hus[i] = h;
-            si(
-                w,
-                'bygd',
-                h === 1
-                    ? `Noen bygde et nytt hus ${BASER[i].paa}. Mange går forbi der.`
-                    : h === 2
-                      ? `Det blir stadig flere hus ${BASER[i].paa}.`
-                      : `Nå er det mye liv ${BASER[i].paa}. Det er flere hus der enn før.`,
-                i
-            );
-        }
+        if (h > w.hus[i] && s.land !== 'taake' && !w.stengt[i]) w.hus[i] = h;
     }
     tarNaer(w);
     if (Math.floor(w.dag) === for_) return;
     /* én gang om dagen */
     for (let i = 0; i < w.lyst.length; i++)
         w.lyst[i] = klem(w.lyst[i] + (r() - 0.5) * 0.5 + (1 - w.lyst[i]) * 0.12, 0.35, 1.7);
-    w.forrige.push({ ...w.pris });
-    if (w.forrige.length > 11) w.forrige.shift();
-    const f = w.forrige[0];
-    for (const g of HANDEL)
-        if (
-            w.dag > 10 &&
-            w.pris[g] / f[g] > 1.45 &&
-            w.pris[g] - f[g] > 1.8 &&
-            w.dag - (w.varslet[g] ?? 0) > 12
-        ) {
-            w.varslet[g] = w.dag;
-            const kilder = STED.filter((s) => s.i && LAND[landAv(s.i)].vare === g),
-                skyld =
-                    kilder.find((s) => w.stengt[s.i]) ??
-                    (kilder.some((k) => veier[k.i])
-                        ? undefined
-                        : STED.find(
-                              (s) => w.stengt[s.i] && kilder.some((k) => NABO[k.i].includes(s.i))
-                          ));
-            si(
-                w,
-                'pris',
-                `${TING[g].navn} er dyrt nå: ${Math.round(w.pris[g])} kobber.${skyld ? ` Monstrene ligger ved ${skyld.navn}, så ingen får hentet mer.` : ' Har du noe, så selg!'}`,
-                skyld?.i ?? 0
-            );
-        }
-    if (Math.floor(w.dag) % 30 === 0) {
+    // Tåka letter og legger seg på nytt. Tåkelandet er et nytt sted, også for de beste.
+    if (Math.floor(w.dag) % 30 === 0)
         for (const s of STED)
             if (s.land === 'taake') {
                 w.stengt[s.i] = w.dag;
                 w.m[s.i] = 5 + r();
                 w.kjent[s.i] = false;
             }
-        si(
-            w,
-            'taake',
-            'Tåka letter og legger seg på nytt. Tåkelandet er et nytt sted, også for de beste.',
-            14
-        );
-    }
 };
 /** Det eleven gjør, flytter verden litt. */
 export const jaktVed = (w: Verden, i: number, styrke: number) => {
@@ -376,130 +298,9 @@ export const naermesteSted = (x: number, z: number) => {
     return b;
 };
 
-/* ---------- oppdragene på tavla ---------- */
-export type Oppdrag = {
-    id: string;
-    slag: 'lever' | 'sted' | 'jakt' | 'gard' | 'reis';
-    tekst: string;
-    om: string;
-    lonn: number;
-    ting?: Tingen;
-    n: number;
-    sted?: number;
-    /** Gården det gjelder, se gardene.ts. */
-    gard?: string;
-    fra?: number;
-};
-/** Et oppdrag du har tatt, og hvor langt du var da du tok det. */
-export type Tatt = { o: Oppdrag; fra: number };
-/** Så mange kan du ha på en gang. */
-export const MAKSOPPDRAG = 5;
-/** Så mange av varen spør tavla etter: færre av det som er dyrt. */
-const saaMange = (t: Tingen) => (TING[t].pris > 10 ? 6 : TING[t].pris > 4 ? 8 : 10);
-/** Hvor eleven finner varen. Teksten på selve tingen passer til alt annet. */
-const finnDen: Partial<Record<Tingen, string>> = {
-    leire: 'Grav den opp ved elva.',
-    skinn: 'Du får det av ulv.',
-    fett: 'Du får det av troll og tusser.',
-    fisk: 'Finn vann, og kast ut snøret.',
-};
-/**
- * Oppdragene på tavla i base nummer `her`. De kommer av hvor du er og hva som faktisk skjer der. Når basen ikke har
- * mer å lære deg, sender den deg videre.
- */
-export const oppdragene = (
-    w: Verden,
-    niva: number,
-    her = 0,
-    /** Basene du alt har vært på. */
-    kjente: readonly number[] = []
-): Oppdrag[] => {
-    const ut: Oppdrag[] = [],
-        dag = Math.floor(w.dag),
-        b = BASER[her],
-        ferdig = niva >= b.til;
-    if (ferdig)
-        for (const i of b.neste.filter((q) => !kjente.includes(q)))
-            ut.push({
-                id: `reis${i}`,
-                slag: 'reis',
-                sted: i,
-                n: 1,
-                lonn: 30 + BASER[i].fra * 4,
-                tekst: `De trenger deg ${BASER[i].paa}`,
-                om: 'Vi klarer oss nå. Gå dit og se deg rundt.',
-            });
-    if (!her)
-        ut.push({
-            id: `leire${dag}`,
-            slag: 'lever',
-            ting: 'leire',
-            n: 10,
-            lonn: Math.max(26, Math.round(w.pris.leire * 13)),
-            tekst: 'Krukkemakeren vil ha ti leire',
-            om: finnDen.leire!,
-        });
-    else
-        for (const t of b.varer) {
-            const n = saaMange(t);
-            ut.push({
-                id: `${t}${dag}.${her}`,
-                slag: 'lever',
-                ting: t,
-                n,
-                lonn: Math.max(16, Math.round(prisPaa(w, t) * n * 1.3)),
-                tekst: `Skaff ${n} ${TING[t].navn.toLowerCase()}`,
-                om: finnDen[t] ?? TING[t].om,
-            });
-        }
-    // Det som er dyrt akkurat nå. Vi spør bare om noe eleven er sterk nok til å hente.
-    const dyr = HANDEL.filter(
-        (g) =>
-            w.pris[g] / GRUNN[g] > 1.25 &&
-            g !== 'leire' &&
-            !b.varer.includes(g) &&
-            BASER.some((q) => q.varer.includes(g) && q.fra <= niva + 2)
-    ).sort((x, y) => w.pris[y] / GRUNN[y] - w.pris[x] / GRUNN[x])[0];
-    if (dyr)
-        ut.push({
-            id: `${dyr}${dag}`,
-            slag: 'lever',
-            ting: dyr,
-            n: 5,
-            lonn: Math.round(w.pris[dyr] * 7),
-            tekst: `Alle mangler ${TING[dyr].navn.toLowerCase()}`,
-            om: TING[dyr].om,
-        });
-    // Leiren ved veien inn hit. I Byen er det den som passer best for deg.
-    const tatt = her
-        ? w.stengt[her]
-            ? b
-            : undefined
-        : BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
-              (x, y) =>
-                  Math.abs(x.fra - niva) - Math.abs(y.fra - niva) || w.stengt[y.i] - w.stengt[x.i]
-          )[0];
-    if (tatt)
-        ut.push({
-            id: `sted${tatt.i}.${Math.round(w.stengt[tatt.i])}`,
-            slag: 'sted',
-            sted: tatt.i,
-            n: 1,
-            lonn: 50 + tatt.fra * 3,
-            tekst: `Jag monstrene ved ${tatt.navn}`,
-            om: `${LAND[landAv(tatt.i)].dyr} har slått leir ved veien inn. Slå alle, så er veien trygg igjen.`,
-        });
-    if (!ferdig || !her)
-        ut.push({
-            id: her ? `jakt${dag}.${her}` : `jakt${dag}`,
-            slag: 'jakt',
-            ...(her ? { sted: her } : {}),
-            n: 8,
-            lonn: 22 + b.fra,
-            tekst: her ? `Slå åtte monstre nær ${b.navn}` : 'Slå åtte monstre',
-            om: her
-                ? 'Alle slags monstre som holder til her i området, teller.'
-                : 'Alle slags monstre teller.',
-        });
-    return ut;
-};
+/* ---------- leirene ---------- */
+/** Leiren ved en vei som passer best for deg. */
+export const leirenForDeg = (w: Verden, niva: number) =>
+    BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
+        (x, y) => Math.abs(x.fra - niva) - Math.abs(y.fra - niva) || w.stengt[y.i] - w.stengt[x.i]
+    )[0];

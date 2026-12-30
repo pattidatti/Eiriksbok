@@ -1138,65 +1138,6 @@ export const bod = (vare: Vare) => () => {
         .boks(0.2, 0.04, 0.02, TRE2, 0.1, 0.57, 0.94, -0.1);
     return b.geo(0.16);
 };
-export const tavle = () => {
-    fro(95);
-    const b = ny();
-    for (const s of [-1, 1]) {
-        b.fas(0.04)
-            .boks(0.24, 3, 0.24, TRE2, s * 1.45, 1.5, 0)
-            .fas(0)
-            .boks(0.5, 0.4, 0.5, STEIN2, s * 1.45, 0.12, 0);
-        stang(b, [s * 1.45, 2.3, 0], [s * 0.9, 2.75, 0], 0.07, 0.07, TRE2, 4);
-    }
-    b.boks(2.9, 1.6, 0.12, TRE, 0, 1.75, 0);
-    for (const y of [0.92, 2.56]) b.boks(3.05, 0.16, 0.2, TRE2, 0, y, 0);
-    const lapper: [number, number, number, string][] = [
-        [-1.0, 2.05, 0.1, '#fff4dc'],
-        [-0.3, 2.12, -0.06, '#ffe6ae'],
-        [0.42, 2.0, 0.05, '#fff4dc'],
-        [1.05, 2.12, -0.09, '#f7d6c4'],
-        [-0.75, 1.38, -0.05, '#ffe6ae'],
-        [0.05, 1.42, 0.07, '#fff4dc'],
-        [0.82, 1.4, 0.03, '#dfeccb'],
-    ];
-    lapper.forEach(([x, y, r, f], i) => {
-        const h = 0.55 + (i % 3) * 0.08;
-        b.boks(0.52, h, 0.03, f, x, y, 0.08, 0.02, 0, r);
-        fin(() => {
-            for (let k = 0; k < 3; k++)
-                b.boks(
-                    0.36 - k * 0.07,
-                    0.035,
-                    0.02,
-                    '#8a7a92',
-                    x,
-                    y + 0.1 - k * 0.12,
-                    0.1,
-                    0,
-                    0,
-                    r
-                );
-            ball(b, 0.045, i % 2 ? '#d8433c' : '#3f7fa8', x, y + h / 2 - 0.05, 0.12, 0, 0, 0, 1, 0);
-        });
-    });
-    for (const s of [-1, 1])
-        for (let i = 0; i < (K.fin ? 7 : 2); i++) {
-            const n = K.fin ? 7 : 2;
-            b.boks(
-                3.7 / n - 0.02,
-                0.09,
-                0.8,
-                TAKENE.rod[i % 3],
-                -1.85 + (i + 0.5) * (3.7 / n),
-                3.02,
-                s * 0.32,
-                s * 0.62
-            );
-        }
-    b.boks(3.8, 0.14, 0.14, TRE2, 0, 3.28, 0);
-    lanterne(b, -1.45, 2.35, 0.12, 0);
-    return b.geo(0.2);
-};
 export const lykt = () => {
     fro(96);
     if (!K.fin)

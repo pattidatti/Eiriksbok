@@ -152,10 +152,10 @@ export class Borghild {
             });
         if (kanBegynne(s.sp))
             return this.reist || L(HAUGEN, s.jeg) < 135
-                ? m('se', 'Finn ut hva som rister i øst', '', 'skilt:tavle')
+                ? m('se', 'Finn ut hva som rister i øst', '', 'tegn:folk')
                 : null;
         if (!iGang(s.sp)) return null;
-        if (t === TRINN.hjem) return m('hjem', 'Snakk med Borghild', '', 'skilt:tavle');
+        if (t === TRINN.hjem) return m('hjem', 'Snakk med Borghild', '', 'tegn:folk');
         if (!this.krok)
             return m('krok', 'Lag en gripekrok i smia', '2 kobberbarrer og 1 tau', 'gripekrok');
         return m('opp', 'Kast gripekroken fra den bøyde furua', '', 'gripekrok');

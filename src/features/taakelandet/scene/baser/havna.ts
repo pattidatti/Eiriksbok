@@ -657,7 +657,6 @@ export const tegn = (t: Tegner) => {
     t.bygg('havn_baattak', 6, -10, mr);
     t.bruk('marked', 6, -10, mr, { fram: 2.7, folk: [0, -0.45], skilt: ['mast', 0, 0, 4.8] });
     t.bruk('skyss', 16, -8, -1, { folk: [-2.7, 0.8], skilt: ['stolpe', 3, 0, 3.3, 1] });
-    t.bruk('tavle', -9.5, -3, 1.3, { folk: [2.4, 0.4], skilt: ['mast', 0, 0, 4.7] });
     t.bruk('gryte', -10, -11, 0.75, { folk: [-1.5, 0.2], skilt: ['stolpe', 1.9, -1.5, 3.3, -1] });
     t.sett('langbord', -15, -9.5, 0.9);
     t.folk('sitte', -15.65, -10, 0.9);

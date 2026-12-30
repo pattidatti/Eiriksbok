@@ -36,7 +36,7 @@ Dagens by heter bare «Byen». Den trenger også et navn når det blir to. Forsl
 
 | Bydel           | Lys    | Følelsen                              | Det du finner                                                       |
 | --------------- | ------ | ------------------------------------- | ------------------------------------------------------------------- |
-| **Torget**      | Gult   | Stort og åpent                        | Markedshall, bank, tavle og et vertshus i tre etasjer               |
+| **Torget**      | Gult   | Stort og åpent                        | Markedshall, bank og et vertshus i tre etasjer               |
 | **Bryggene**    | Blått  | Skip, måker og tønner                 | Fiskemarked, lager, båt til Havna, smuglerkai                       |
 | **Smiene**      | Oransje| Røyk, gnister og hammerslag           | Smie, garver, snekker, glassblåser, vannhjul                        |
 | **Hagene**      | Grønt  | Stille, med trær og en dam            | Stall, arena, urtehage, gravlund med en luke                        |
@@ -51,7 +51,7 @@ Dagens by heter bare «Byen». Den trenger også et navn når det blir to. Forsl
 
 Eieren om dagens by: «Største problemet jeg hadde med den gamle byen var at torget var så cramped. Veldig mange funksjoner er inni små telt, ingen god plass å manuvrere på.»
 
-**Slik er det i dag:** Tavla, gryta, skyssen, veiviseren og fem boder står i en ring 9 til 16 meter fra midten, sammen med treet og fontenen. Mellom fontenen og tavla er det bare to-tre meter. Markedet og klesboden er telt på 3,7 meter, der duken henger så lavt at kameraet får dårlig plass. Smia, ovnen og snekkeren deler ett skur.
+**Slik er det i dag:** Gryta, skyssen, veiviseren og fem boder står i en ring 9 til 16 meter fra midten, sammen med treet og fontenen. Markedet og klesboden er telt på 3,7 meter, der duken henger så lavt at kameraet får dårlig plass. Smia, ovnen og snekkeren deler ett skur.
 
 **Reglene for begge byene:**
 
@@ -71,7 +71,7 @@ Eieren om dagens by: «Største problemet jeg hadde med den gamle byen var at to
 | Marked og klesbod i telt                    | Et markedshus med åpen front, og en egen klesbutikk                            |
 | Smie, ovn og arbeidsbenk i ett skur         | Tre verksteder ved siden av hverandre, hvert med egen gårdsplass               |
 | Gryta midt på torget                        | Uteplassen til vertshuset                                                      |
-| Tavle, skyss og fontene i veien             | Tavla ved veien inn, skyssen ved porten og fontenen ved kanten                 |
+| Skyss og fontene i veien                    | Skyssen ved porten og fontenen ved kanten                                      |
 
 De samme folkene gjør de samme tingene, så målene og prøvene virker som før. Tyven i byen har to spor med fast plass, og de må flyttes med Oda og Signe.
 
@@ -131,7 +131,7 @@ Nummer 2, 3 og 4 er ideene som ble igjen da du valgte Brutrollet.
 
 **Etterpå flytter vi bare det som gjelder hele landet:** prøvene på tvers av landene og handel med sjeldne varer. Vanlige oppdrag og resten av prøvene hører til basene ute i landet. Handelshallen, der elevene handler med hverandre, flytter hit fra Byen. Se `VERDENSPLAN.md`, del 6 til 9.
 
-**Risiko:** To byer kan spre elevene når få er inne. Derfor er tavla, banken og prisene felles, og vogna er gratis.
+**Risiko:** To byer kan spre elevene når få er inne. Derfor er banken og prisene felles, og vogna er gratis.
 
 ## 9. Rekkefølgen
 

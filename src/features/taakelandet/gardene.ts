@@ -10,20 +10,9 @@ import { gjoremaal } from './maalene';
 import { gjor } from './regler/spiller';
 import { klem } from './regler/tall';
 import { rams } from './samspill';
-import type { Oppdrag } from './regler/verden';
 import type { Tegnested } from './scene/steder';
 import type { Spill } from './spill';
 
-/** Oppdraget på tavla om en gård. */
-export const gardoppdrag = (g: Gard): Oppdrag => ({
-    id: `gard:${g.id}`,
-    slag: 'gard',
-    gard: g.id,
-    n: 1,
-    lonn: g.lonn,
-    tekst: g.tekst,
-    om: g.om,
-});
 const TAKK = [
     'De er borte!',
     'Takk! Tusen takk!',
@@ -73,20 +62,19 @@ export class Gardene {
         const fri = erFri(this.s.sp.gjort, g);
         return { i: 100 + GARDER.indexOf(g), x: g.x, z: g.z, land: 'dal', hus: 2, stengt: !fri };
     }
-    /** Den neste gården som trenger deg: den du har tatt oppdrag på, ellers den første på lista. */
+    /** Den neste gården som trenger deg. */
     get neste(): Gard | null {
-        const l = this.ledige.filter((g) => !erFri(this.s.sp.gjort, g));
-        return l.find((g) => this.s.samfunn.mine.some((q) => q.o.gard === g.id)) ?? l[0] ?? null;
+        return this.ledige.find((g) => !erFri(this.s.sp.gjort, g)) ?? null;
     }
     /** Gårdene du har vært på eller vet om, til kartet. */
     get kjente() {
-        const { sp, samfunn } = this.s;
+        const { sp } = this.s;
         return this.ledige.filter(
             (g) =>
                 erFri(sp.gjort, g) ||
                 sp.gjort[`sett:${g.id}`] ||
-                (sp.gjort.tavlelest && this.neste === g) ||
-                samfunn.mine.some((q) => q.o.gard === g.id)
+                // Etter haugen er det en gård som er neste i historien.
+                ((sp.gjort.trollhule || sp.gjort.hule) && this.neste === g)
         );
     }
     private vaktene(g: Gard) {
@@ -190,10 +178,7 @@ export class Gardene {
     /** Halvveis til gården kommer det noen løpende mot deg. Da er ikke turen dit bare gress. */
     private sendBud() {
         const { s } = this,
-            // Du har tatt oppdraget på tavla, eller Sigrun har sendt deg.
-            g =
-                GARDER.find((q) => q.id === s.samfunn.fulgt?.o.gard) ??
-                (gjoremaal(s)[0]?.sted === 'gard' ? this.neste : null),
+            g = gjoremaal(s)[0]?.sted === 'gard' ? this.neste : null,
             j = s.jeg;
         if (!g || s.hule || s.sp.gjort[`bud:${g.id}`] || s.villmark.leder.naa) return;
         const d = Math.hypot(g.x - j.x, g.z - j.z);
@@ -226,7 +211,10 @@ export class Gardene {
         s.slippTing('gullskaal', 1, g.x, y + 1.5, g.z);
         s.slippTing('suppe', 2, g.x + 0.6, y + 1.5, g.z);
         // Pengene kommer etter at du har sett det skje.
-        setTimeout(() => s.samfunn.sjekkOppdrag(), 9000);
+        setTimeout(() => {
+            s.faPenger(g.lonn, s.jeg.x, s.jeg.y + 1.5, s.jeg.z);
+            s.tavle.si(`Folkene på ${g.navn} ga deg ${g.lonn} kobber.`, 'god');
+        }, 9000);
         s.lagre?.();
         // Tjeneren må vite det med en gang, ellers sender den tussene tilbake.
         s.nett?.lagre();
