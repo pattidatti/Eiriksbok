@@ -87,6 +87,9 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
             syn = 0,
             lest = 0,
             opptatt: Kort[] = [],
+            // Der merket hører til, og hvor langt unna det står nå. Må det vike for noe, glir det dit.
+            hjem: [number, number, boolean] | null = null,
+            vek: [number, number] = [0, 0],
             for_ = performance.now();
         const l = () => {
             r = requestAnimationFrame(l);
@@ -104,6 +107,7 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                 j = s.jeg;
             s.lapper.pila = null;
             s.lapper.maal = p?.til ?? null;
+            if (!p) hjem = null;
             if (B) {
                 B.style.display = p ? '' : 'none';
                 B.classList.toggle('feil', !!p?.feil);
@@ -134,13 +138,9 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                         lest = naa;
                         opptatt = kortene(B.parentElement!, el);
                     }
-                    const [ux, uy] = vik(
-                            Math.max(m, Math.min(b - m, x)),
-                            Math.max(m, Math.min(h - 60, y)),
-                            opptatt,
-                            b,
-                            h
-                        ),
+                    const hx = Math.max(m, Math.min(b - m, x)),
+                        hy = Math.max(m, Math.min(h - 60, y)),
+                        [ux, uy] = vik(hx, hy, opptatt, b, h),
                         ute = Math.abs(ux - x) + Math.abs(uy - y) > 4 || bak;
                     x = ux;
                     y = uy;
@@ -148,6 +148,20 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
                     for (const [nx, ny, nb, nh] of s.lapper.staar)
                         if (Math.abs(nx - x) < nb + 18 && y - 22 < ny && y + 26 > ny - nh)
                             y = Math.max(m, Math.min(y, ny - nh - (igjen > 28 ? 44 : 26)));
+                    if (!hjem) vek = [x - hx, y - hy];
+                    else {
+                        // Langs kanten kan det skifte side på et øyeblikk. Da glir det over.
+                        if ((ute || hjem[2]) && Math.hypot(hx - hjem[0], hy - hjem[1]) > 50) {
+                            vek[0] += hjem[0] - hx;
+                            vek[1] += hjem[1] - hy;
+                        }
+                        const u = 1 - Math.exp(-13 * dt);
+                        vek[0] += (x - hx - vek[0]) * u;
+                        vek[1] += (y - hy - vek[1]) * u;
+                    }
+                    hjem = [hx, hy, ute];
+                    x = hx + vek[0];
+                    y = hy + vek[1];
                     // De andre navnene viker for pila og for hvor langt det er.
                     s.lapper.pila = [x, y + (igjen > 28 ? 34 : 20), 24, igjen > 28 ? 54 : 40];
                     const hopp = d < 30 && !ute ? Math.abs(Math.sin(s.naa * 4)) * -9 : 0;

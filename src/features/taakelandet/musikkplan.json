@@ -2,7 +2,7 @@
     "dag": {
         "takt": 2.22,
         "slag": 3,
-        "deler": ["tema-a", "tema-b", "side-a", "side-b", "stille"],
+        "deler": ["tema-a", "tema-b", "side-a", "side-b", "elva", "aasene", "stille"],
         "lag": ["bunn", "tema", "svar", "fyll"]
     },
     "sveve": {
@@ -40,5 +40,94 @@
         "slag": 4,
         "deler": ["tema-a", "tema-b", "side-a"],
         "lag": ["bunn", "tema", "fyll"]
+    },
+    "skog": {
+        "takt": 2.08,
+        "slag": 4,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "stille",
+            "natt",
+            "skogkanten",
+            "taarnskogen",
+            "rotdypet"
+        ],
+        "lag": ["bunn", "tema", "svar", "fyll", "puls", "kamp"],
+        "mangler": {
+            "skogkanten": ["puls", "kamp"],
+            "taarnskogen": ["puls", "kamp"],
+            "rotdypet": ["puls", "kamp"]
+        }
+    },
+    "kyst": {
+        "takt": 1.74,
+        "slag": 6,
+        "deler": ["tema-a", "tema-b", "side-a", "stille", "natt", "havna", "revet"],
+        "lag": ["bunn", "tema", "svar", "fyll", "puls", "kamp"],
+        "mangler": {
+            "havna": ["puls", "kamp"],
+            "revet": ["puls", "kamp"]
+        }
+    },
+    "fjell": {
+        "takt": 2.48,
+        "slag": 4,
+        "deler": ["tema-a", "tema-b", "side-a", "stille", "natt", "passet", "fossen", "isen"],
+        "lag": ["bunn", "tema", "svar", "fyll", "puls", "kamp"],
+        "mangler": {
+            "passet": ["puls", "kamp"],
+            "fossen": ["puls", "kamp"],
+            "isen": ["puls", "kamp"]
+        }
+    },
+    "ild": {
+        "takt": 2.0,
+        "slag": 5,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "stille",
+            "natt",
+            "askeveien",
+            "krateret",
+            "glohavna"
+        ],
+        "lag": ["bunn", "tema", "svar", "fyll", "puls", "kamp"],
+        "mangler": {
+            "askeveien": ["puls", "kamp"],
+            "krateret": ["puls", "kamp"],
+            "glohavna": ["puls", "kamp"]
+        }
+    },
+    "taake": {
+        "takt": 2.34,
+        "slag": 3,
+        "deler": [
+            "tema-a",
+            "tema-b",
+            "side-a",
+            "stille",
+            "natt",
+            "nordtaaka",
+            "oesttaaka",
+            "soertaaka",
+            "vesttaaka"
+        ],
+        "lag": ["bunn", "tema", "svar", "fyll", "puls", "kamp"],
+        "mangler": {
+            "nordtaaka": ["puls", "kamp"],
+            "oesttaaka": ["puls", "kamp"],
+            "soertaaka": ["puls", "kamp"],
+            "vesttaaka": ["puls", "kamp"]
+        }
+    },
+    "sjef": {
+        "takt": 1.48,
+        "slag": 4,
+        "deler": ["start", "tema-a", "tema-b", "side-a"],
+        "lag": ["bunn", "tema", "fyll", "kamp"]
     }
 }

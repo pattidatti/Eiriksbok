@@ -249,7 +249,9 @@ export class Gardene {
                     [g.x, y + 3, g.z],
                     [g.x, y + 3, g.z],
                 ],
-                9.5
+                9.5,
+                false,
+                0.7
             );
         s.usaarbar = Math.max(s.usaarbar, 8);
         setTimeout(() => s.tavle.nyttSted(`${g.navn} er fri`, under), 5200);

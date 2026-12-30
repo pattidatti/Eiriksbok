@@ -59,6 +59,8 @@ const KILDE: Partial<Record<Tingen, [tekst: string, sted: Provested]>> = {
     stjernemalm: ['Hakk ut stjernemalm', 'natur:stjernemalm'],
     gullskaal: ['Slå troll for gull', 'dyr:troll'],
 };
+/** «Hakk ut jern». Tomt for det du lager selv, eller får i et oppdrag. */
+export const kilden = (t: Tingen) => KILDE[t]?.[0] ?? '';
 /** Hvordan du blir flinkere når nivået er for lavt. */
 const OV: Record<Ferdighet, [tekst: string, lag: Tingen | null, sted?: Provested]> = {
     hogge: ['hogg flere trær', null, 'tre'],

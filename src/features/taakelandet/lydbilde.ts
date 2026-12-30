@@ -12,6 +12,7 @@ import {
     type Underlag,
 } from './lyd';
 import { Musikk } from './musikk';
+import { baseVed } from './regler/baser';
 import { borgVed, skrogbredde, tilPlan } from './regler/borgplan';
 import { UTKIKKEN, bakke, elvVed, markdel, veiVed, type Land } from './regler/kart';
 import { formerNaer, fossAv } from './regler/former';
@@ -121,6 +122,7 @@ export class Lydbilde {
                 ? 45 + Math.random() * 60
                 : 5;
         }
+        const { sjef } = s.tavle.s;
         this.musikk.steg(lydanlegg(), {
             naa: s.naa,
             modus,
@@ -128,7 +130,10 @@ export class Lydbilde {
             fare,
             klokke: t,
             hule,
-            dystert: h.land === 'taake' || h.land === 'ild',
+            land: h.land,
+            base: hule ? -1 : baseVed(j.x, j.z),
+            sjef: sjef ? klem(sjef.liv / sjef.maks, 0, 1) : undefined,
+            rir: !!s.kropp.ritt,
             by,
             bygger: !!s.bygging.valgt,
             stupet: Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 45,
