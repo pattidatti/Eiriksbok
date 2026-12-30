@@ -13,6 +13,7 @@ import {
     folg,
     folger,
     forTidlig,
+    kampensTur,
     framgang,
     fullfor,
     godkjennGamle,
@@ -574,6 +575,40 @@ describe('prøvene hos mestrene', () => {
         s.xp.slaas = 0;
         legg(s.sekk, 'silke', 8);
         expect(folger(s)?.id).toBe('snekker6');
+    });
+    it('sender deg til Sigrun rett etter sverdet, og bytter mellom kamp og arbeid', () => {
+        const s = fraOya(),
+            ferdig = (id: string) => (s.gjort[`prove:${id}`] = 1);
+        s.gjort['mott:smed'] = 1;
+        ferdig('smed1');
+        expect(nyMester(s)).toBe('vaktsjef');
+        s.gjort['mott:vaktsjef'] = 1;
+        ferdig('vaktsjef1');
+        expect(nyMester(s)).toBe('snekker');
+        s.gjort['mott:snekker'] = 1;
+        ferdig('snekker1');
+        expect(kampensTur(s)).toBe(true);
+        expect(folger(s)?.id).toBe('vaktsjef2');
+        ferdig('vaktsjef2');
+        s.gjort.kast = 1;
+        expect(kampensTur(s)).toBe(false);
+        expect(folger(s)?.mester).not.toBe('vaktsjef');
+        ferdig('smed2');
+        s.gjort.sovet = 1;
+        expect(folger(s)?.id).toBe('vaktsjef3');
+    });
+    it('sender deg ikke til Haugkallen før du er sterk nok, men du kan velge det selv', () => {
+        const s = fraOya(),
+            p = proven('vaktsjef5')!;
+        s.gjort['mott:vaktsjef'] = 1;
+        for (let i = 1; i < 5; i++) s.gjort[`prove:vaktsjef${i}`] = 1;
+        expect(forTidlig(s, p)).toBe(true);
+        expect(folger(s)).toBeNull();
+        folg(s, 'vaktsjef');
+        expect(folger(s)?.id).toBe('vaktsjef5');
+        delete s.gjort.folger;
+        s.xp.slaas = 1e9;
+        expect(folger(s)?.id).toBe('vaktsjef5');
     });
     it('viser et merke bare når det er noe nytt å gjøre', () => {
         const s = fraOya();

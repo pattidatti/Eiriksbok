@@ -25,7 +25,14 @@ import {
 import { mine } from './regler/prover';
 import { gjor, niva } from './regler/spiller';
 import { klem } from './regler/tall';
-import { BYGG, TEIGSIDE, hvorforIkkeBygge, type Bygd, type Byggting } from './regler/teig';
+import {
+    BYGG,
+    TEIGSIDE,
+    hvorforIkkeBygge,
+    innenfor,
+    type Bygd,
+    type Byggting,
+} from './regler/teig';
 import { antall, legg, ta, type Tingen } from './regler/ting';
 import { skrittet } from './regler/veien';
 import type { Spill } from './spill';
@@ -270,7 +277,9 @@ export class Bygging {
         } else {
             K.skygge(null, null);
             if (p) {
-                const rund = (q: number, o: number) => Math.round((q - o) * 4) / 4 + o,
+                // På bakken holder det seg innenfor kanten, så teltet ikke havner utenfor når du står ytterst.
+                const h = p.paa === 'bakke' ? innenfor(v) : 1e9,
+                    rund = (q: number, o: number) => klem(Math.round((q - o) * 4) / 4, -h, h) + o,
                     x = rund(p.paa === 'vegg' ? p.fx : p.x, t.x),
                     z = rund(p.paa === 'vegg' ? p.fz : p.z, t.z),
                     b: Bygd = {

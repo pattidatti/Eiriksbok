@@ -217,7 +217,18 @@ export const MAAL: Maal[] = [
     // Vingen tar uker å bygge, så den står aldri i veien for det andre. Se `vingemaal` i vinge.ts.
     til('vinge', 'Bygg en glidevinge med Falk', 'vinge', 'vinge', 1, 'vinge'),
 ];
-export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
+/** Så høyt nivå i kamp må du ha før historien sender deg dit. Er du lavere, kommer det neste målet først. */
+export const MAALNIVA: Record<string, number> = {
+    hule: 4,
+    rom: 4,
+    kjempe: 11,
+    skogkanten: 11,
+    lysene: 45,
+};
+export const forHoyt = (s: Spiller, m: Maal) => niva(s, 'slaas') < (MAALNIVA[m.id] ?? 0);
+/** Det neste i historien. Med `uansett` tas også det du egentlig er for svak til ennå. */
+export const naaMaal = (s: Spiller, uansett = false) =>
+    MAAL.find((m) => !m.ferdig(s) && (uansett || !forHoyt(s, m))) ?? null;
 /** Det som er nytt i historien siden de første spilte. Den som er forbi det, skal ikke sendes tilbake. */
 const FORBI = ['landet', 'tyver', 'baal', 'storforbi', 'sovet', 'kast'],
     BYEN = ['trollhule', 'mottatt'];
