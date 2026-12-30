@@ -883,7 +883,8 @@ export class Spill {
                     this.kort.nullstill();
                     return innerWidth * innerHeight * this.skala ** 2;
                 },
-                si
+                si,
+                this.grafikk.prover()
             );
         } finally {
             this.skala = skala;

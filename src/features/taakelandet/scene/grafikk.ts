@@ -466,22 +466,25 @@ export class Grafikk {
             },
             b = hoved.width,
             h = hoved.height;
-        g.state.bindFramebuffer(gl.READ_FRAMEBUFFER, q.__webglMultisampledFramebuffer);
-        g.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, q.__webglFramebuffer);
-        g.state.setScissorTest(false);
-        gl.blitFramebuffer(
-            0,
-            0,
-            b,
-            h,
-            0,
-            0,
-            b,
-            h,
-            gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT,
-            gl.NEAREST
-        );
-        g.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+        // Uten glatte kanter (bare i målingen) tegnes verden rett til bildet, og det er ingenting å flytte.
+        if (q.__webglMultisampledFramebuffer) {
+            g.state.bindFramebuffer(gl.READ_FRAMEBUFFER, q.__webglMultisampledFramebuffer);
+            g.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, q.__webglFramebuffer);
+            g.state.setScissorTest(false);
+            gl.blitFramebuffer(
+                0,
+                0,
+                b,
+                h,
+                0,
+                0,
+                b,
+                h,
+                gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT,
+                gl.NEAREST
+            );
+            g.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+        }
         const auto = g.autoClear;
         g.autoClear = false;
         const jevnUt = (l: T.WebGLRenderTarget[], runder: number) => {
@@ -514,6 +517,44 @@ export class Grafikk {
         }
         g.autoClear = auto;
         g.setRenderTarget(hoved);
+    }
+    /**
+     * Til målingen med ?fart: ting vi kan slå av for å se hva de koster. Hver bryter har et navn, en som slår av
+     * og en som slår på igjen. Bildet blir ikke riktig mens noe er av, men tida stemmer.
+     */
+    prover(): [navn: string, av: () => void, paa: () => void][] {
+        if (!this.egetBilde) return [];
+        const h = this.hoved,
+            glatt = (n: number) => () => {
+                if (h.samples === n) return;
+                h.samples = n;
+                h.dispose();
+                if (this.rik)
+                    (this.egne(h) as { __useRenderToTexture?: boolean }).__useRenderToTexture =
+                        false;
+            },
+            // Helt uten glatting får ikke vannet og krokene lest bildet mens det tegnes, så de faller ut av
+            // den raden. Raden med 2 er den som viser et bilde vi kunne brukt.
+            ut: [string, () => void, () => void][] = [
+                ['glatte kanter: 2 i stedet for 4', glatt(2), glatt(4)],
+                ['uten glatte kanter', glatt(0), glatt(4)],
+            ];
+        if (!this.rik) return ut;
+        const L = this.ledd as unknown as Record<string, { tegn: unknown }>,
+            ekte = Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.tegn])),
+            ledd = (...navn: string[]): [() => void, () => void] => [
+                () => navn.forEach((k) => (L[k].tegn = () => {})),
+                () => navn.forEach((k) => (L[k].tegn = ekte[k])),
+            ],
+            kask = this.kask!,
+            neste = kask.neste;
+        ut.push(
+            ['uten skygge i krokene', ...ledd('kroker')],
+            ['uten lysstråler', ...ledd('straaler')],
+            ['uten glød', ...ledd('valg', 'ned', 'opp')],
+            ['uten nye skyggekart', () => (kask.neste = () => {}), () => (kask.neste = neste)]
+        );
+        return ut;
     }
     /** Bildet verden tegnes til. Null er rett på skjermen. */
     get maal() {
