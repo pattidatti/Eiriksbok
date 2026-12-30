@@ -45,6 +45,15 @@ export type Pynt = {
 };
 /** En steinport midt i en gang. Den er stengt til noen løser gåta i rommet foran. */
 export type Port = { id: number; x: number; z: number; r: number; bred: number; aapen: boolean };
+export type Haug = {
+    x: number;
+    z: number;
+    r: number;
+    rom: number;
+    n: number;
+    v: number;
+    s: number;
+};
 export type Hule = {
     fro: number;
     /** Den lille hula dette er, eller null i Dalgrotta. */
@@ -60,6 +69,8 @@ export type Hule = {
     /** Døra videre fra hvert rom, og retningen den går. */
     dorer: { x: number; z: number; r: number; rom: number }[];
     porter: Port[];
+    /** Skrot langs veggene og trona i en hule med plan. Både du og de som bor der, går rundt. */
+    hauger: Haug[];
     olje: [number, number, number][];
     vann: [number, number, number][];
     x0: number;
@@ -211,6 +222,7 @@ export const lagHule = (fro: number): Hule => {
         snarvei: null,
         dorer: [],
         porter: [],
+        hauger: [],
         olje: [],
         vann: [],
         x0: 0,
@@ -499,6 +511,7 @@ export const lagHule = (fro: number): Hule => {
     const siste = rom[antall - 1],
         p = plass(siste, 0.5, 0.72, 1.4);
     if (p) h.snarvei = { x: p[0], z: p[1], rom: siste.i };
+    if (plan) lagHauger(h);
     return h;
 };
 const L = { d: 0, t: 0 };
@@ -620,16 +633,45 @@ const skyvFraPorter = (h: Hule, p: { x: number; z: number }, r: number) => {
         p.z += Math.cos(q.r) * d;
     }
 };
+const skyvFra = (p: { x: number; z: number }, x: number, z: number, m: number) => {
+    const d = Math.hypot(p.x - x, p.z - z) || 1e-4;
+    if (d >= m) return;
+    p.x = x + ((p.x - x) / d) * m;
+    p.z = z + ((p.z - z) / d) * m;
+};
+/** Hauger langs veggene, men aldri foran en åpning. Trona står innerst, rett mot døra. */
+const lagHauger = (h: Hule) => {
+    const { hauger, trone } = h.sted!.plan!;
+    for (const [rom, n, fase, s] of hauger) {
+        const q = h.rom.find((a) => a.i === rom)!,
+            ut = h.ganger
+                .filter((g) => h.rom[g.a] === q || h.rom[g.b] === q)
+                .map((g) => (h.rom[g.a] === q ? h.rom[g.b] : h.rom[g.a]))
+                .map((b) => Math.atan2(b.x - q.x, b.z - q.z));
+        for (let i = 0; i < n; i++) {
+            const v = fase + (i / n) * Math.PI * 2,
+                x = q.x + Math.sin(v) * (q.r - 1.7),
+                z = q.z + Math.cos(v) * (q.r - 1.7);
+            if (
+                ut.some((u) => Math.cos(u - v) > Math.cos(4.4 / q.r)) ||
+                inne(h, x, z) > -1.1 ||
+                [...h.pynt.filter((p) => p.slag !== 'stein'), ...h.skatter].some(
+                    (p) => Math.hypot(p.x - x, p.z - z) < 2.6
+                )
+            )
+                continue;
+            h.hauger.push({ x, z, r: 1.3 * s, rom, n: (i + rom) % 5, v: v * 3, s });
+        }
+    }
+    const [x, z, v] = trone;
+    h.hauger.push({ x, z, r: 2, rom: 0, n: -1, v, s: 1.1 });
+};
 export const kolliderI = (h: Hule, p: { x: number; z: number }, r: number) => {
     skyvFraPorter(h, p, r);
-    if (h.sted?.plan)
-        for (const [x, z, s] of h.sted.plan.soyler) {
-            const d = Math.hypot(p.x - x, p.z - z) || 1e-4,
-                m = s * 1.05 + r;
-            if (d >= m) continue;
-            p.x = x + ((p.x - x) / d) * m;
-            p.z = z + ((p.z - z) / d) * m;
-        }
+    if (h.sted?.plan) {
+        for (const [x, z, s] of h.sted.plan.soyler) skyvFra(p, x, z, s * 1.05 + r);
+        for (const q of h.hauger) skyvFra(p, q.x, q.z, q.r + r);
+    }
     for (let k = 0; k < 3; k++) {
         const d = inne(h, p.x, p.z) + r;
         if (d <= 0) return;

@@ -88,7 +88,7 @@ export class Krims {
         this.tomt = this.lunteTid = 0;
         this.kommer = [];
         this.paaVei.clear();
-        this.del = 0;
+        this.del = -1;
         this.rom = 1;
         // Den som våkner ved bålet, har lest navnene før.
         if (this.fro !== h.fro) this.sett.clear();
@@ -134,7 +134,7 @@ export class Krims {
     }
     private paaVei = new Set<number>();
     /** Porten går opp, for deg eller for en du er sammen med. */
-    aapne(id: number, fraAndre = false) {
+    aapne(id: number, fraAndre = false, foer = false) {
         const { s, h, scene } = this,
             p = h?.porter.find((q) => q.id === id);
         if (!h || !scene || !p || p.aapen || this.paaVei.has(id)) return;
@@ -144,11 +144,16 @@ export class Krims {
             this.runde = RUNDER.length;
             scene.lamper(id, this.runde);
         }
+        if (foer) {
+            p.aapen = true;
+            return scene.aapne(id, true);
+        }
         if (id === ROM.lunta) {
             p.aapen = true;
             scene.aapne(id);
             return this.smell(p);
         }
+        s.tavle.endret();
         this.paaVei.add(id);
         scene.aapne(id);
         const v = klem(1.3 - L(p, s.jeg.x, s.jeg.z) / 30, 0.15, 1);
@@ -288,6 +293,11 @@ export class Krims {
         this.s.jeg.kvetsj = 0.2;
         this.s.tavle.endret();
     }
+    /** Kurven går foran det du har lagt fra deg ved siden av den. */
+    get vedKurven() {
+        const j = this.s.jeg;
+        return !!this.scene && this.rom === ROM.lunta && L(KURVEN, j.x, j.z) < 2.4;
+    }
     private krukker() {
         const { s } = this;
         let fikk = 0,
@@ -330,6 +340,8 @@ export class Krims {
             k = KLOKKER[i],
             y = s.gulv(k.x, k.z);
         this.ring(i);
+        // Melodien er ferdig. Nå er det bare gøy.
+        if (this.runde >= RUNDER.length) return;
         s.effekter.sprut(k.x, y + 1.7, k.z, 8, GNIST, { fart: 3, opp: 2, s: 0.12, glo: true });
         // Slår du mens klokkene spiller, er det din tur med en gang.
         if (this.spiller) this.slaatt = [];
@@ -472,6 +484,7 @@ export class Krims {
 
     /* ---------- rom 6: lunta ---------- */
     private lunteTid = 0;
+    private brent = 0;
     private get fylt() {
         return (this.s.stoffer.rute(HULLET.x, HULLET.z)?.olje ?? 0) > 0;
     }
@@ -485,9 +498,15 @@ export class Krims {
             st = s.stoffer;
         if ((st.rute(TONNER.x, TONNER.z)?.ild ?? 0) > 0) return this.aapne(ROM.lunta);
         if (this.brenner) {
-            this.lunteTid = 2.5;
+            // Oljen her brenner til noen slokker den. Kommer den ikke forbi hullet, dør den ut av seg selv.
+            this.brent += dt;
+            this.lunteTid = 1;
+            if (this.brent < 7) return;
+            for (const [x, z] of LUNTA) st.kvel(x, z, 2.6);
+            st.kvel(HULLET.x, HULLET.z, 3);
             return;
         }
+        this.brent = 0;
         if (this.lunteTid <= 0 || (this.lunteTid -= dt) > 0) return;
         // Den brant ut før den var framme. Oljen siver tilbake, så du kan prøve igjen.
         for (const [x, z, d] of LUNTA) st.dam(x, z, d, 'olje');
@@ -500,7 +519,7 @@ export class Krims {
     private intro = 0;
     private introtid = 0;
     /** Så mange ting har han mistet. */
-    private del = 0;
+    private del = -1;
     private get kongen(): Kryp | undefined {
         return this.s.fiender.liste.find((k) => k.konge && k.t !== 'dod');
     }
@@ -515,24 +534,36 @@ export class Krims {
             return;
         }
         const q = this.h!.rom.find((r) => r.i === ROM.konge)!;
-        if (this.intro === 0 && L(q, j.x, j.z) < q.r - 1.2 && s.nede <= 0) {
+        if (this.intro === 0 && L(q, j.x, j.z) < q.r + 1.5 && s.nede <= 0) {
             this.intro = 1;
-            this.introtid = 3.4;
+            this.introtid = 4.4;
             this.sett.add(ROM.konge);
-            s.trygg = Math.max(s.trygg, 3.6);
+            s.trygg = Math.max(s.trygg, 4.8);
             this.rop(KONGEN.inne[1], k, 5.2);
             if (!ROLIG.matches) {
-                const v = Math.atan2(j.x - k.x, j.z - k.z) + 0.35,
+                // Fra den siden der ingen søyle står i veien.
+                const mot = Math.atan2(j.x - k.x, j.z - k.z),
+                    v =
+                        mot +
+                        ([0.35, -0.35, 0.7, -0.7, 0, 1.1, -1.1].find((u) =>
+                            this.fritt(k, mot + u, 11)
+                        ) ?? 0.35),
                     y = s.gulv(k.x, k.z);
                 K.fram = {
-                    fra: new T.Vector3(k.x + Math.sin(v) * 9.5, y + 2.6, k.z + Math.cos(v) * 9.5),
-                    mot: new T.Vector3(k.x, y + 2.9, k.z),
+                    fra: new T.Vector3(k.x + Math.sin(v) * 11, y + 2.4, k.z + Math.cos(v) * 11),
+                    mot: new T.Vector3(k.x, y + 3.6, k.z),
                 };
                 this.viserFram = true;
             }
         }
         if (this.intro === 1) {
-            // Han snur seg mot deg og brøler.
+            // Han står stille og brøler til du har fått sett ham. Så stormer han, det første han gjør.
+            if (!s.fiender.speiler) {
+                k.t = 'pust';
+                k.tid = 0.3;
+                k.vx = k.vz = 0;
+                k.ladd = 0.6;
+            }
             k.r += vinkel(k.r, Math.atan2(j.x - k.x, j.z - k.z)) * Math.min(1, dt * 5);
             if ((this.introtid -= dt) < 0) {
                 this.intro = -1;
@@ -541,6 +572,8 @@ export class Krims {
         }
         // Det han har på seg, faller av.
         const n = harGryta(k) ? 0 : harKappa(k) ? 1 : 2;
+        // Første gang du ser ham, kan han ha mistet noe alt.
+        if (this.del < 0) this.del = n;
         if (n > this.del) {
             const y = s.gulv(k.x, k.z),
                 bort = Math.atan2(k.x - j.x, k.z - j.z) + 0.6;
@@ -552,10 +585,12 @@ export class Krims {
                 );
                 this.om(0.25, () => this.rop(i ? KONGEN.kappe : KONGEN.gryte, k, 5));
             }
-            lyd('knus', 0.6);
-            lyd('ring', 0.8, 1);
-            s.frys = Math.max(s.frys, 0.12);
-            s.kamera.stot(0.25);
+            // Er det en venn som slåss langt unna, merker du lite av det.
+            const naer = klem(1.5 - L(k, j.x, j.z) / 24, 0, 1);
+            lyd('knus', 0.6 * naer);
+            lyd('ring', 0.8 * naer, 1);
+            if (naer > 0.6) s.frys = Math.max(s.frys, 0.12);
+            s.kamera.stot(0.25 * naer);
             s.effekter.sprut(k.x, y + 4, k.z, 26, GNIST, { fart: 6, opp: 5, s: 0.18, glo: true });
         }
         this.del = n;
@@ -568,6 +603,17 @@ export class Krims {
                 s: 0.3,
             });
         }
+    }
+    /** Ser du kongen fra dette stedet, uten en søyle eller en vegg foran? */
+    private fritt(k: P, v: number, langt: number) {
+        const h = this.h!,
+            ux = Math.sin(v),
+            uz = Math.cos(v);
+        if (inne(h, k.x + ux * langt, k.z + uz * langt) > -0.8) return false;
+        return h.sted!.plan!.soyler.every(([x, z, r]) => {
+            const fram = klem((x - k.x) * ux + (z - k.z) * uz, 0, langt);
+            return L({ x, z }, k.x + ux * fram, k.z + uz * fram) > r + 1.5;
+        });
     }
     private slippKamera() {
         if (this.viserFram) this.s.kamera.fram = null;
@@ -597,13 +643,21 @@ export class Krims {
         this.sagt = true;
     }
     private sagt = false;
+    /** Du har det tyven tok. Kom du etter at en venn slo kongen, får du det når du åpner kista. */
+    private faaTingene(om: number) {
+        const { s } = this;
+        if (!videre(s.sp, TRINN.lever)) return;
+        this.om(om, () => s.tavle.si('Du tok med klokka, gryta og kappa.', 'god'));
+        s.nett?.lagre();
+        s.tavle.endret();
+    }
     /** Kongen er slått. Tingene fra byen er dine, og de små stikker av. */
     falt(k: P) {
         const { s, scene } = this;
         if (!scene) return;
         this.slippKamera();
         const y = s.gulv(k.x, k.z);
-        for (let i = this.del; i < 3; i++)
+        for (let i = Math.max(0, this.del); i < 3; i++)
             scene.fall(
                 (['gryte', 'kappe', 'klokke'] as const)[i],
                 { x: k.x, y: y + 2.5, z: k.z },
@@ -613,9 +667,7 @@ export class Krims {
         // Navnet hans står midt på skjermen først.
         this.om(0.5, () => this.rop(KONGEN.unger, { x: k.x + 3, z: k.z + 2 }, 1.8));
         this.om(3, () => this.rop(KONGEN.slutt, k, 3));
-        this.om(5, () => s.tavle.si('Du tok med klokka, gryta og kappa.', 'god'));
-        if (videre(s.sp, TRINN.lever)) s.nett?.lagre();
-        s.tavle.endret();
+        this.faaTingene(5);
     }
 
     /* ---------- hvert bilde ---------- */
@@ -632,9 +684,9 @@ export class Krims {
             konge = this.s.fiender.liste.some((k) => k.konge && k.t !== 'dod');
         if (rom === ROM.konge)
             return konge ? 'Få kongen til å løpe i veggen' : 'Åpne den store kista';
-        if (rom in port && this.apen(port[rom])) return 'Gå videre';
+        if (rom in port && (this.apen(port[rom]) || this.paaVei.has(port[rom]))) return 'Gå videre';
         if (rom === ROM.bakhold && !this.apen(ROM.bakhold)) return 'Slå tussene';
-        return ROMTEKST[rom]?.[1] ?? 'Følg tyven ned i hula';
+        return ROMTEKST[rom]?.[1] ?? 'Finn tyven innerst i hula';
     }
     steg(dt: number) {
         const { s, h, scene } = this;
@@ -656,6 +708,7 @@ export class Krims {
             }
             s.tavle.endret();
         }
+        if (s.hule!.tatt.has('kH')) this.faaTingene(1);
         this.klokkene(dt);
         this.bakholdet(dt);
         this.lyset(dt);

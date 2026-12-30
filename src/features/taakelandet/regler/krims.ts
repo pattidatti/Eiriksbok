@@ -31,6 +31,9 @@ export type Plan = {
     olje: [number, number, number][];
     /** Her står det noe fra før, så ingen stein eller sopp havner der. */
     holdes: [number, number, number][];
+    /** Skrothauger i en ring: rommet, hvor mange det er plass til, hvor de begynner, og hvor store. */
+    hauger: [rom: number, n: number, fase: number, s: number][];
+    trone: [x: number, z: number, vei: number];
     /** Fargene i hvert rom. */
     soner: Record<number, number>;
 };
@@ -173,6 +176,9 @@ export const LUNTA: [number, number, number][] = LUNTE.filter(
 /** Kurven med krukker. */
 export const KURVEN = paa(LUNTEROM, kongen + 1.9, 7.2);
 
+/** Trona står innerst, rett mot porten. */
+const TRONA = paa(KONGEROM, kongen, 12.9);
+
 /* ---------- alt sammen ---------- */
 const romliste: Planrom[] = [
     { i: 1, x: 0, z: 0, y: 0, r: 6.8, slag: 'rom' },
@@ -217,6 +223,13 @@ export const KRIMSPLAN: Plan = {
         [TONNER.x, TONNER.z, 2.4],
         ...LUNTE.map((p): [number, number, number] => [p.x, p.z, 1.2]),
     ],
+    hauger: [
+        [1, 7, 0.7, 0.8],
+        [ROM.bakhold, 9, 0.2, 1],
+        [ROM.topp, 7, 0.5, 0.9],
+        [ROM.konge, 17, 0.1, 1.15],
+    ],
+    trone: [TRONA.x, TRONA.z, kongen + Math.PI],
     soner: { 1: 0, 2: 4, 3: 0, 4: 1, 5: 2, 6: 5, 7: 0 },
 };
 

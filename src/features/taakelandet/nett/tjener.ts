@@ -628,7 +628,7 @@ export class Tjener {
                     port = f?.hule?.porter.find((q) => q.id === p[1]);
                 if (!port || port.aapen) return;
                 port.aapen = true;
-                return this.naere(j, 1e4, ['port', port.id]);
+                return this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
             }
             case 'ut':
                 this.gaarUt(j);
@@ -1435,7 +1435,7 @@ export class Tjener {
                 j.styrt = true;
                 j.overtatt = this.naa;
                 j.ko.push(['styrer', 1, j.bytter]);
-                for (const q of f.hule?.porter ?? []) if (q.aapen) j.ko.push(['port', q.id]);
+                for (const q of f.hule?.porter ?? []) if (q.aapen) j.ko.push(['port', q.id, 1]);
                 f.klar = this.naa + 1.2;
                 // Den første i hula sender lista. Kommer det ingen, lager tjeneren monstrene selv.
                 if (f.hule && !f.tom) f.tom = -this.naa;

@@ -167,7 +167,7 @@ export const klokkestativ = (n: number) => {
     return b;
 };
 /** Klokka henger ned fra null. */
-export const klokke = (f = GULL, s = 1) => {
+export const klokke = (f = GULL, s = 1, rand = GULL2) => {
     const b = ny();
     ring(b, 0.09 * s, 0.03 * s, JERN, TAU, 9, 0, -0.06 * s, 0);
     dreid(
@@ -182,7 +182,7 @@ export const klokke = (f = GULL, s = 1) => {
             [0, -0.12],
         ].map(([a, y]): [number, number] => [a * s, y * s]),
         18,
-        (_, y) => (y < -0.84 * s || (y > -0.4 * s && y < -0.34 * s) ? GULL2 : f)
+        (_, y) => (y < -0.7 * s || (y > -0.45 * s && y < -0.3 * s) ? rand : f)
     );
     dreid(
         b,

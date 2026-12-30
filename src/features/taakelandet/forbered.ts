@@ -8,6 +8,7 @@ import { HULER, huletall } from './regler/huler';
 import { figurdeler } from './scene/folkdeler';
 import { forberedFolk } from './scene/stiler';
 import { Hulescene } from './scene/hule';
+import { forberedKrims } from './scene/krims';
 import { Ledig, hver } from './scene/ledig';
 
 /** Så nær en åpning begynner vi på hula bak den, i meter. */
@@ -44,6 +45,7 @@ export class Forberedelser {
         l.legg(s.effekter.forbered());
         l.legg(s.leirer.forbered());
         l.legg(s.samfunn.steder.forbered());
+        l.legg(forberedKrims());
         l.legg(this.dagens());
     }
     private *dagens() {

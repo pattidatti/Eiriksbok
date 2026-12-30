@@ -69,7 +69,8 @@ export type Inn =
     | ['hule', fro: number]
     | ['ut']
     /** Du åpnet en port i hula. */
-    | ['port', id: number]
+    /** Med `foer` var den åpen fra før, og går opp uten bråk. */
+    | ['port', id: number, foer?: 1]
     | ['spor', id: number]
     | ['ja', id: number]
     | ['forlat']
@@ -169,7 +170,8 @@ export type Ut =
      * `nr` plassen i lista over gårdene. */
     | ['sammen', hva: Bragd, nr: number, med: string[], trengte: string[]]
     /** En port i hula er åpen. */
-    | ['port', id: number]
+    /** Med `foer` var den åpen fra før, og går opp uten bråk. */
+    | ['port', id: number, foer?: 1]
     /** Noen reiste deg opp. */
     | ['opp', fra: number]
     | ['tre', fra: number, x: number, z: number, vei: number]

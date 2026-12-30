@@ -46,6 +46,10 @@ const L = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z),
     LITEN = 0.8,
     LONN = 200;
 type Fremmed = { q: (typeof FREMMEDE)[number]; p: P; f: Figur; spurt: boolean; hopp: number };
+/** En som løper bort til Rolf for å få igjen det som er sitt, og går hjem etterpå. */
+type Loper = { id: Vitne; f: Figur; hjem: P; plass: P; sti: P[] };
+/** Klokka, gryta og kappa på vei fra sekken din til den som eier dem. */
+type Gave = { id: string; o: T.Mesh; t: number; fra: T.Vector3 | null };
 type Tuss = { k: Kryp; v: Syn; side: number; bak: number; inne: boolean };
 
 export class Tyven {
@@ -103,6 +107,8 @@ export class Tyven {
     }
     private bygg() {
         this.bygd = true;
+        // Var de avslørt før du kom, er de alt gått hjem.
+        this.dratt = this.trinn > TRINN.finn;
         const { s } = this;
         s.ute.add(this.rot);
         const sted = (p: P, o: T.Mesh, r: number) => {
@@ -122,7 +128,7 @@ export class Tyven {
         this.spor.kokk.o.castShadow = false;
         this.frakk = this.mesh(del.frakk().geo(0.35));
         this.hatt = this.mesh(del.forkledning().geo(0.2));
-        [1.35, 2.15, 0.15].forEach((v, i) => {
+        [1.35, 2.15, -2.3].forEach((v, i) => {
             const q = FREMMEDE[i],
                 p = this.ledig(paa(v, 9.2), 0.8),
                 f = nyFigur(
@@ -246,7 +252,10 @@ export class Tyven {
         if (t === TRINN.finn) {
             // Hen peker bare mot torget til du har snakket med alle. Hvem det er, finner du ut selv.
             const l = this.fremmede.filter((q) => !q.spurt);
-            return l.sort((a, b) => L(a.p, j) - L(b.p, j))[0]?.p ?? { x: 0, z: 0 };
+            const q = l.sort((a, b) => L(a.p, j) - L(b.p, j))[0];
+            return q
+                ? { ...q.p, y: s.gulv(q.p.x, q.p.z) + (q.q.id === 'frakk' ? 5.1 : 3.9) }
+                : { x: 0, z: 0 };
         }
         if (t === TRINN.jakt && this.tusser.length) {
             const { k, v } = this.tusser[0];
@@ -312,7 +321,9 @@ export class Tyven {
                     gjor();
                 },
             });
-        if (ved('utroper', 3.3)) {
+        // Tavla står rett ved siden av Rolf. Har han ikke noe nytt å si, må du helt bort til ham.
+        const nytt = kanBegynne(sp) || t === TRINN.lever || (t === TRINN.spor && this.begge);
+        if (ved('utroper', nytt ? 3.3 : 1.9)) {
             if (kanBegynne(sp))
                 return hos('utroper', 'Snakk med Rolf', () => {
                     this.si(...SIER.start);
@@ -348,10 +359,13 @@ export class Tyven {
                         this.si(...SIER[v]);
                     });
             }
-        if (t === TRINN.finn)
+        if (t <= TRINN.finn)
             for (const q of this.fremmede) {
-                if (L(q.f, j) > 2.8) continue;
+                if (L(q.f, j) > 2.8 || !this.staar(q)) continue;
                 const id = `krims:${q.q.id}`;
+                // Før Rolf har sagt at tyven er her, er de bare folk på torget.
+                if (t < TRINN.finn)
+                    return hos(id, `Snakk med ${q.q.navn}`, () => this.si([id, q.q.prat[0]]));
                 if (!q.spurt)
                     return hos(id, `Snakk med ${q.q.navn}`, () => {
                         q.spurt = true;
@@ -425,6 +439,7 @@ export class Tyven {
         lyd('puff', 1);
         villyd(s, 'bjelle', f.x, f.z, 1, 60);
         s.kamera.stot(0.18);
+        s.frys = Math.max(s.frys, 0.1);
         s.effekter.sprut(f.x, y + 1.2, f.z, 40, STOV, {
             fart: 5,
             opp: 5,
@@ -568,7 +583,7 @@ export class Tyven {
             this.ertet.x = forst.k.x;
             this.ertet.z = forst.k.z;
         }
-        if ((this.ert -= dt) < 0 && !forst.inne) {
+        if ((this.ert -= dt) < 0 && !forst.inne && d < 45) {
             this.ert = venter ? 3.4 : 5.5;
             const tekst = ERTER[this.ertnr++ % (ERTER.length - 1)];
             this.ertet = s.tall.vis(
@@ -598,15 +613,135 @@ export class Tyven {
 
     /* ---------- når du kommer tilbake med alt ---------- */
     private lonn = 0;
+    private lopere: Loper[] = [];
+    private gaver: Gave[] = [];
     private lever() {
-        const { s } = this;
+        const { s } = this,
+            rolf = this.figuren('utroper')!,
+            v = Math.atan2(s.jeg.x - rolf.x, s.jeg.z - rolf.z);
         this.til(TRINN.ferdig);
-        this.si(...SIER.leverRolf);
-        this.fest = 14;
-        s.feiring.start('Byen har fått tingene sine igjen', 'Rolf: «Klokka mi!»', 'skilt:tavle');
+        this.fest = 26;
+        this.festet = false;
         this.lonn = 4;
         s.gaXp('slaas', 90);
+        this.si(...SIER.leverRolf);
+        const gave = (id: string, g: T.BufferGeometry): Gave => ({
+            id,
+            o: this.mesh(g),
+            t: 0,
+            fra: null,
+        });
+        this.gaver = [
+            gave('utroper', del.klokke(undefined, 0.3).geo()),
+            gave('kokk', del.gryta().geo()),
+            gave('klesbod', del.kappa().geo()),
+        ];
+        // Oda og Signe hører at Rolf roper, og kommer løpende.
+        this.lopere = VITNER.map((id, i) => {
+            const f = this.figuren(id)!,
+                // På hver sin side av Rolf, så du ser alle tre.
+                u = (i ? -1 : 1) * 2,
+                plass = this.ledig(
+                    {
+                        x: rolf.x + Math.cos(v) * u + Math.sin(v) * 0.7,
+                        z: rolf.z - Math.sin(v) * u + Math.cos(v) * 0.7,
+                    },
+                    0.45
+                );
+            return { id, f, hjem: { x: f.x, z: f.z }, plass, sti: this.stien(f, plass) };
+        });
+        villyd(s, 'rop', rolf.x, rolf.z, 1, 90);
     }
+    private stien(fra: P, til: P): P[] {
+        const l = finnSti(this.s, [fra.x, fra.z], [til.x, til.z], BYRADIUS) ?? [];
+        return [...l.map(([x, z]) => ({ x, z })), { x: til.x, z: til.z }];
+    }
+    /** Løper bort til deg mens dere feirer, og går hjem når det er over. */
+    private lop(dt: number) {
+        const { s } = this;
+        for (const q of this.lopere) {
+            const { f } = q,
+                fart = this.fest > 0 ? 6.2 : 2.6,
+                m = q.sti[0];
+            if (!m) {
+                f.fart = 0;
+                continue;
+            }
+            const d = L(f, m);
+            if (d < 0.3) {
+                q.sti.shift();
+                continue;
+            }
+            f.vilR = Math.atan2(m.x - f.x, m.z - f.z);
+            const steg = Math.min(d, fart * dt);
+            f.x += Math.sin(f.vilR) * steg;
+            f.z += Math.cos(f.vilR) * steg;
+            f.y = s.gulv(f.x, f.z);
+            f.fart = fart / 6.3;
+            f.fase += dt * (4 + fart * 1.6);
+            f.gjor = null;
+            drei(f, dt, 10);
+        }
+        if (this.fest > 0) return;
+        for (const q of this.lopere)
+            if (!q.sti.length && L(q.f, q.hjem) > 0.6) q.sti = this.stien(q.f, q.hjem);
+        this.lopere = this.lopere.filter((q) => {
+            if (q.sti.length) return true;
+            Object.assign(q.f, q.hjem);
+            q.f.fart = 0;
+            return false;
+        });
+    }
+    /** Tingene flyr fra sekken din, og blir hos den som eier dem. */
+    private bringe(dt: number) {
+        const { s } = this;
+        this.gaver = this.gaver.filter((g) => {
+            const f = this.figuren(g.id);
+            if (!f) return true;
+            if (!g.fra) {
+                // Hver får sin når hen begynner å snakke.
+                if (this.boble?.id !== g.id) return true;
+                g.fra = new T.Vector3(s.jeg.x, s.jeg.y + 1.3, s.jeg.z);
+                g.o.visible = true;
+                lyd('plukk', 0.9, 4);
+            }
+            const for_ = g.t;
+            g.t += dt;
+            const u = klem(g.t / 0.75, 0, 1),
+                kappe = g.id === 'klesbod',
+                fram = kappe ? 0 : 0.42,
+                y = f.y + (kappe ? 0.74 : g.id === 'kokk' ? 0.72 : 1.05),
+                ut = klem(L(f, s.jeg) / 6 - 6, 0, 1);
+            g.o.position.set(
+                g.fra.x + (f.x + Math.sin(f.r) * fram - g.fra.x) * u,
+                g.fra.y + (y - g.fra.y) * u + Math.sin(u * Math.PI) * 1.6,
+                g.fra.z + (f.z + Math.cos(f.r) * fram - g.fra.z) * u
+            );
+            g.o.rotation.set(
+                (1 - u) * 6,
+                f.r + (1 - u) * 5,
+                g.id === 'utroper' && u === 1 ? Math.sin(g.t * 9) * 0.35 * klem(4 - g.t, 0, 1) : 0
+            );
+            g.o.scale.setScalar(
+                (0.35 + 0.65 * u) * (kappe ? 1.12 : g.id === 'kokk' ? 0.8 : 1) * (1 - ut)
+            );
+            if (for_ < 0.75 && u === 1) {
+                lyd('ring', 0.8, { utroper: 1, kokk: 3, klesbod: 5 }[g.id] ?? 1);
+                s.effekter.sprut(g.o.position.x, y + 0.4, g.o.position.z, 16, GNIST, {
+                    fart: 3,
+                    opp: 3,
+                    s: 0.13,
+                    liv: 0.8,
+                    glo: true,
+                });
+            }
+            if (ut < 1) return true;
+            g.o.geometry.dispose();
+            g.o.removeFromParent();
+            return false;
+        });
+    }
+    private festet = true;
     private fest = 0;
     private lonntid = 0;
     private rop = 4;
@@ -619,9 +754,16 @@ export class Tyven {
         }
         if (this.fest <= 0) return;
         this.fest -= dt;
+        // Når alle har takket, er det din tur til å bli feiret.
+        if (!this.festet && !this.prater) {
+            this.festet = true;
+            this.fest = 9;
+            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'skilt:tavle');
+        }
         for (const id of ['utroper', ...VITNER]) {
             const f = this.figuren(id);
             if (!f || this.boble?.id === id) continue;
+            if (this.lopere.some((q) => q.id === id && q.sti.length)) continue;
             f.gjor = 'juble';
             f.vilR = Math.atan2(s.jeg.x - f.x, s.jeg.z - f.z);
         }
@@ -664,14 +806,17 @@ export class Tyven {
             else if (this.tusser.length) this.jakten(dt);
             return;
         }
-        const aktiv = kanBegynne(sp) || iGang(sp) || this.fest > 0;
-        this.rot.visible = aktiv || this.flukt.length > 0;
+        const aktiv = kanBegynne(sp) || iGang(sp) || this.fest > 0 || this.lopere.length > 0;
+        this.rot.visible = aktiv || this.flukt.length > 0 || this.gaver.length > 0;
         const { vaakne } = s.byliv;
         for (const id of ['utroper', ...VITNER]) {
             if (aktiv) vaakne.add(id);
-            else vaakne.delete(id);
+            // Er det natt, går de hjem når du ikke ser på.
+            else if (vaakne.has(id) && L(this.figuren(id) ?? MUNN, j) > 45) vaakne.delete(id);
         }
         this.ettertid(dt, t);
+        this.lop(dt);
+        this.bringe(dt);
         if (!aktiv) return;
         if (!this.bygd) this.bygg();
         for (const v of VITNER) this.spor![v].o.visible = t <= TRINN.finn;
@@ -687,7 +832,7 @@ export class Tyven {
                 villyd(s, 'rop', f.x, f.z, 1, 90);
             }
         }
-        if (t === TRINN.finn) this.stimannen(dt);
+        this.stimannen(dt);
         if (t === TRINN.jakt) {
             if (!this.tusser.length)
                 this.begynnJakt(
@@ -710,12 +855,25 @@ export class Tyven {
             return false;
         });
     }
+    /**
+     * De fremmede står på torget fra tyven slo til, så ingen dukker opp foran deg. De to som ikke hadde gjort
+     * noe, blir stående til du har gått din vei.
+     */
+    private staar(q: Fremmed) {
+        const { s } = this;
+        if (kanBegynne(s.sp) || (iGang(s.sp) && this.trinn <= TRINN.finn)) return true;
+        if (q.q.id === 'frakk' || this.dratt) return false;
+        if (L(q.f, s.jeg) > 55) this.dratt = true;
+        return !this.dratt;
+    }
+    private dratt = false;
     /** De fremmede på torget står og later som ingenting. */
     private bjelle = 1;
     private stimannen(dt: number) {
         const { s } = this,
             j = s.jeg;
         for (const q of this.fremmede) {
+            if (!this.staar(q)) continue;
             const { f } = q;
             q.hopp = Math.max(0, q.hopp - dt * 1.6);
             f.hopp = Math.sin(q.hopp * Math.PI) * 0.5;
@@ -723,8 +881,13 @@ export class Tyven {
             if (this.boble?.id !== `krims:${q.q.id}`) f.gjor = q.q.id === 'feier' ? 'feie' : null;
             drei(f, dt, 5);
         }
-        const q = this.fremmede[2],
-            { x, z } = q.f,
+        const q = this.fremmede[2];
+        if (!this.staar(q)) {
+            // Ble kongen slått før noen avslørte ham, har han løpt.
+            if (!this.flukt.length) this.frakk!.visible = this.hatt!.visible = false;
+            return;
+        }
+        const { x, z } = q.f,
             y = s.gulv(x, z),
             // De tre er ikke enige om hvor de skal, så frakken svaier.
             t = s.naa,
@@ -764,8 +927,9 @@ export class Tyven {
         lyd('ring', 0.5, 5);
     }
     tegn() {
-        if (this.s.hule || !this.naer || this.trinn !== TRINN.finn || !this.bygd) return;
+        if (this.s.hule || !this.naer || !this.bygd) return;
         for (const q of this.fremmede) {
+            if (!this.staar(q)) continue;
             if (q.q.id !== 'frakk') this.s.folk.tegn(q.f);
             else this.s.lapper.figur(q.f);
         }
@@ -774,7 +938,7 @@ export class Tyven {
     tegnTusser(flokk: Flokk) {
         if (this.s.hule) return;
         for (const q of this.tusser) if (!q.inne) flokk.tegn(q.k, q.v);
-        if (this.trinn === TRINN.finn && this.topp && this.naer)
+        if (this.topp && this.naer && this.staar(this.fremmede[2]))
             flokk.tegn(this.topp.k, this.topp.v);
     }
     dispose() {

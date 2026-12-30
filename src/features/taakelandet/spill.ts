@@ -158,6 +158,7 @@ import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulene, SUPPE } from './hulene';
 import { Krims, type Slaatt } from './krims';
+import { glemKrims } from './scene/krims';
 import { Tyven } from './hendelser/tyven';
 import { huleprover, type Hulescene } from './scene/hule';
 import { Oye } from './scene/frisikt';
@@ -3112,7 +3113,7 @@ export class Spill {
         const venn = this.samspill.bruk();
         if (venn) b = venn;
         else if (kiste && !h?.mistet) b = kiste;
-        else if (h)
+        else if (h && !(this.krims.vedKurven && !h.mistet))
             b = {
                 tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
                 gjor: () => this.taHaug(h),
@@ -3608,6 +3609,7 @@ export class Spill {
         this.munner.dispose();
         this.villmark.dispose();
         this.krims.gikkUt();
+        glemKrims();
         this.tyven.dispose();
         this.oya.dispose();
         this.morgen.dispose();

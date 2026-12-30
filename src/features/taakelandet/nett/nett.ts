@@ -1,5 +1,6 @@
 // Forbindelsen til tjeneren, sett fra maskinen til eleven. Sender så lite som mulig, for det er det som koster.
 
+import { aapnePorter } from '../regler/krims';
 import { byttNokkel, slettFelles } from '../lagring';
 import { lyd } from '../lyd';
 import { landsdel } from '../regler/kart';
@@ -383,7 +384,9 @@ export class Nett {
                     this.styrt = true;
                     const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),
                         m = s.hule ? undefined : s.villmark.leder.deles();
-                    for (const q of s.hule?.h.porter ?? []) if (q.aapen) this.si(['port', q.id]);
+                    // Også den som er på vei opp akkurat nå.
+                    for (const id of s.hule ? aapnePorter(s.sp, s.hule.h.fro) : [])
+                        this.si(['port', id, 1]);
                     this.si(m ? ['kryp', l, m] : ['kryp', l], true);
                     s.fiender.begynnSpeil();
                 } else {
@@ -414,7 +417,7 @@ export class Nett {
             case 'sammen':
                 return s.samspill.sammen(u[1], u[2], u[3], u[4]);
             case 'port':
-                return s.krims.aapne(u[1], true);
+                return s.krims.aapne(u[1], true, !!u[2]);
             case 'opp':
                 return s.samspill.reist(u[1]);
             case 'tre':

@@ -3,8 +3,17 @@
 // og hva som skjer når, bestemmes i ../krims.ts.
 
 import * as T from 'three';
-import { gulvI, inne, type Hule } from '../regler/hule';
-import { KLOKKER, KURVEN, ROM, SPEIL, TONNER, type Lysvei, type P } from '../regler/krims';
+import { gulvI, type Hule } from '../regler/hule';
+import {
+    KLOKKER,
+    KRIMSPLAN,
+    KURVEN,
+    ROM,
+    SPEIL,
+    TONNER,
+    type Lysvei,
+    type P,
+} from '../regler/krims';
 import { klem } from '../regler/tall';
 import { felles, stoff } from './bygg';
 import * as del from './krimsdeler';
@@ -29,6 +38,50 @@ type Portbilde = {
     tent: number;
     /** Sekunder siden den ble åpnet, eller null når den er stengt. */
     t: number | null;
+};
+const KLOKKESTOR = [1.05, 0.9, 0.76, 0.62],
+    /** Fargen på hver klokke, så du husker melodien både med øret og øyet. Sterkere enn lyset de gir. */
+    KLOKKERAND = ['#d8301f', '#f0a800', '#1f9e4a', '#2272d8'],
+    portslag = ['klokker', 'bakhold', 'speil', 'lunta', 'skjult'] as const;
+/** Alt som står i hula. Formene lages én gang, mens du står stille ute, så du aldri venter på dem. */
+const OPPSKRIFT: Record<string, () => T.BufferGeometry> = {
+    stein: () => del.rullestein(1.65).geo(0.2),
+    lampe: () => del.lampe().geo(),
+    lampelys: () => del.lampelys().geo(),
+    sokkel: () => del.sokkel().geo(),
+    statue: () => del.statue().geo(0.25),
+    tonne: () => del.tonne().geo(),
+    kurv: () => del.kurv().geo(),
+    trone: () => del.trone().geo(0.35),
+    gryte: () => del.gryta().geo(),
+    kappe: () => del.kappa().geo(),
+    lita: () => del.klokke(undefined, 0.42).geo(),
+};
+portslag.forEach((slag, i) => {
+    OPPSKRIFT[`port-${slag}`] = () =>
+        del.port(KRIMSPLAN.ganger[KRIMSPLAN.porter[i].gang][2] + 1.1, slag).geo(0.35);
+});
+for (let n = 0; n < 5; n++) OPPSKRIFT[`skrot${n}`] = () => del.skrot(n).geo(0.35);
+KLOKKESTOR.forEach((s, i) => {
+    OPPSKRIFT[`stativ${i}`] = () => del.klokkestativ(i).geo();
+    OPPSKRIFT[`klokke${i}`] = () => del.klokke(undefined, s, KLOKKERAND[i]).geo(0.2);
+});
+const lager = new Map<string, T.BufferGeometry>();
+const form = (navn: string) => {
+    let g = lager.get(navn);
+    if (!g) lager.set(navn, (g = OPPSKRIFT[navn]()));
+    return g;
+};
+export function* forberedKrims() {
+    for (const navn of Object.keys(OPPSKRIFT)) {
+        form(navn);
+        yield;
+    }
+}
+/** Spillet lukkes. */
+export const glemKrims = () => {
+    for (const g of lager.values()) g.dispose();
+    lager.clear();
 };
 export type Fallting = {
     m: T.Object3D;
@@ -74,7 +127,7 @@ export class Krimsscene {
         this.lyshallen();
         this.lunta();
         this.skrotet();
-        const g = del.rullestein(1.65).geo(0.2);
+        const g = form('stein');
         for (let i = 0; i < 2; i++) {
             const m = this.mesh(g, this.rot);
             m.visible = false;
@@ -96,8 +149,8 @@ export class Krimsscene {
         return o;
     }
     private portene() {
-        const lampe = del.lampe().geo(),
-            lys = del.lampelys().geo();
+        const lampe = form('lampe'),
+            lys = form('lampelys');
         for (const q of this.h.porter) {
             const slag =
                     q.id === ROM.klokker
@@ -112,7 +165,7 @@ export class Krimsscene {
                 g = new T.Group(),
                 y = gulvI(this.h, q.x, q.z),
                 lamper: T.Object3D[] = [];
-            this.mesh(del.port(q.bred + 1.1, slag).geo(0.35), g, this.portmat);
+            this.mesh(form(`port-${slag}`), g, this.portmat);
             if (slag === 'klokker')
                 for (const i of [-1, 0, 1]) {
                     this.mesh(lampe, g).position.set(i * 0.85, 3.72, 0.5);
@@ -130,11 +183,10 @@ export class Krimsscene {
     private klokkene() {
         KLOKKER.forEach((k, i) => {
             const g = new T.Group(),
-                s = [1.05, 0.9, 0.76, 0.62][i],
                 pivot = new T.Group();
-            this.mesh(del.klokkestativ(i).geo(), g);
+            this.mesh(form(`stativ${i}`), g);
             pivot.position.y = del.OPPHENG;
-            this.mesh(del.klokke(undefined, s).geo(0.2), pivot);
+            this.mesh(form(`klokke${i}`), pivot);
             g.add(pivot);
             this.rot.add(this.sett(g, k.x, k.z, k.r));
             this.hindre.push([k.x, k.z, 0.95]);
@@ -148,8 +200,8 @@ export class Krimsscene {
         });
     }
     private lyshallen() {
-        const sokkel = del.sokkel().geo(),
-            statue = del.statue().geo(0.25),
+        const sokkel = form('sokkel'),
+            statue = form('statue'),
             g = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
                 .rotateX(Math.PI / 2)
                 .translate(0, 0, 0.5);
@@ -172,7 +224,7 @@ export class Krimsscene {
         }
     }
     private lunta() {
-        const g = del.tonne().geo(),
+        const g = form('tonne'),
             port = this.h.porter.find((p) => p.id === ROM.lunta)!,
             sx = Math.cos(port.r),
             sz = -Math.sin(port.r);
@@ -191,48 +243,18 @@ export class Krimsscene {
         }
         this.rot.add(this.tonner);
         this.borte.push({ o: this.tonner, x: TONNER.x, z: TONNER.z });
-        this.rot.add(
-            this.sett(this.mesh(del.kurv().geo(), this.rot), KURVEN.x, KURVEN.z, 0.4, 1.25)
-        );
+        this.rot.add(this.sett(this.mesh(form('kurv'), this.rot), KURVEN.x, KURVEN.z, 0.4, 1.25));
         this.hindre.push([KURVEN.x, KURVEN.z, 0.8]);
     }
-    /** Hauger langs veggene, men aldri foran en åpning. */
     private skrotet() {
-        const { h } = this,
-            former = [0, 1, 2, 3, 4].map((n) => del.skrot(n).geo(0.35)),
-            haug = (rom: number, n: number, fase: number, s = 1) => {
-                const q = h.rom.find((r) => r.i === rom)!,
-                    ut = h.ganger
-                        .filter((g) => h.rom[g.a] === q || h.rom[g.b] === q)
-                        .map((g) => (h.rom[g.a] === q ? h.rom[g.b] : h.rom[g.a]))
-                        .map((b) => Math.atan2(b.x - q.x, b.z - q.z));
-                for (let i = 0; i < n; i++) {
-                    const v = fase + (i / n) * Math.PI * 2,
-                        x = q.x + Math.sin(v) * (q.r - 1.7),
-                        z = q.z + Math.cos(v) * (q.r - 1.7);
-                    if (
-                        ut.some((u) => Math.cos(u - v) > Math.cos(4.4 / q.r)) ||
-                        inne(h, x, z) > -1.1 ||
-                        [...h.pynt.filter((p) => p.slag !== 'stein'), ...h.skatter].some(
-                            (p) => Math.hypot(p.x - x, p.z - z) < 2.6
-                        )
-                    )
-                        continue;
-                    this.sett(this.mesh(former[(i + rom) % 5], this.rot), x, z, v * 3, s);
-                    this.hindre.push([x, z, 1.3 * s]);
-                }
-            };
-        haug(1, 7, 0.7, 0.8);
-        haug(ROM.bakhold, 9, 0.2);
-        haug(ROM.topp, 7, 0.5, 0.9);
-        haug(ROM.konge, 17, 0.1, 1.15);
-        const q = h.rom.find((r) => r.i === ROM.konge)!,
-            fra = h.rom.find((r) => r.i === ROM.lunta)!,
-            v = Math.atan2(q.x - fra.x, q.z - fra.z),
-            x = q.x + Math.sin(v) * (q.r - 2.6),
-            z = q.z + Math.cos(v) * (q.r - 2.6);
-        this.sett(this.mesh(del.trone().geo(0.35), this.rot), x, z, v + Math.PI, 1.1);
-        this.hindre.push([x, z, 2]);
+        for (const q of this.h.hauger)
+            this.sett(
+                this.mesh(form(q.n < 0 ? 'trone' : `skrot${q.n}`), this.rot),
+                q.x,
+                q.z,
+                q.v,
+                q.s
+            );
     }
 
     /* ---------- det som skjer ---------- */
@@ -257,13 +279,8 @@ export class Krimsscene {
         k.gnist = 1;
     }
     /** Tingen flyr av kongen og blir liggende. */
-    fall(slag: 'gryte' | 'kappe' | 'klokke' | 'krone', p: P & { y: number }, v: number) {
-        const g =
-                slag === 'gryte'
-                    ? del.gryta().geo()
-                    : slag === 'kappe'
-                      ? del.kappa().geo()
-                      : del.klokke(undefined, 0.42).geo(),
+    fall(slag: 'gryte' | 'kappe' | 'klokke', p: P & { y: number }, v: number) {
+        const g = form(slag === 'klokke' ? 'lita' : slag),
             m = this.mesh(g, this.rot);
         m.position.set(p.x, p.y, p.z);
         m.scale.setScalar(slag === 'klokke' ? 1.6 : 1.9);
@@ -394,7 +411,8 @@ export class Krimsscene {
         this.straalemat.dispose();
         this.mat.dispose();
         this.portmat.dispose();
-        this.rot.traverse((o) => (o as T.Mesh).geometry?.dispose());
+        // Formene ligger klare til neste gang du kommer ned.
+        this.straaler[0].geometry.dispose();
         this.rot.removeFromParent();
     }
 }

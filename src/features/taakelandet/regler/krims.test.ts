@@ -267,3 +267,30 @@ describe('historien om tyven', () => {
         for (const t of alle) expect(t.split(' ').length, t).toBeLessThanOrEqual(10);
     });
 });
+
+describe('haugene i hula', () => {
+    it('stopper både deg og kongen, men sperrer aldri veien innover', () => {
+        for (let dag = 20820; dag < 20850; dag++) {
+            const h = hula(dag);
+            expect(h.hauger.length).toBeGreaterThan(8);
+            for (const q of h.hauger) {
+                const p = { x: q.x + 0.1, z: q.z };
+                kolliderI(h, p, 0.4);
+                expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(q.r * 0.6);
+                // Ingen haug i døra til en gang.
+                for (const d of h.porter)
+                    expect(Math.hypot(d.x - q.x, d.z - q.z)).toBeGreaterThan(q.r + 1.6);
+            }
+        }
+    });
+    it('kan kvele ilden uten at oljen tenner den igjen', () => {
+        const st = new Stoffer(() => false);
+        for (let i = 0; i < 6; i++) st.dam(i, 0, 0.95, 'olje');
+        st.ild(0, 0, 1.3);
+        for (let i = 0; i < 60; i++) st.steg(0.1);
+        expect(st.rute(4, 0)!.ild).toBeGreaterThan(0);
+        for (let i = 0; i < 6; i++) st.kvel(i, 0, 2.6);
+        for (let i = 0; i < 40; i++) st.steg(0.1);
+        for (let i = 0; i < 6; i++) expect(st.rute(i, 0)!.ild).toBe(0);
+    });
+});
