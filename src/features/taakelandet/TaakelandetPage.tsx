@@ -1,6 +1,7 @@
 // Tåkelandet (`/oving/taakelandet`): en stor, felles verden å utforske, bygge og slåss i.
 // Konseptet: docs/Design documents/mmo-konsept.md
 
+import { meldLasting, nullstillLasting } from './lasting';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLayout } from '../../context/LayoutContext';
@@ -117,6 +118,7 @@ export function TaakelandetPage() {
         };
         const begynn = async () => {
             // Vent ett bilde, så eleven ser at noe skjer mens landet bygges.
+            nullstillLasting();
             const [f] = await Promise.all([finnFram() as Promise<Funn>, tegnet()]);
             if (borte) return f.nett?.ws.close();
             const { sp, w, hvor } = f;
@@ -128,6 +130,7 @@ export function TaakelandetPage() {
                 f.nett?.ws.close();
                 return settFeil(true);
             }
+            meldLasting(0.1, 'Tegner fjell og daler', 0.6);
             s.beroring = beroring();
             if (f.nett) {
                 s.nett = new Nett(s, f.nett.ws, f.nett.url, f.nett.start);

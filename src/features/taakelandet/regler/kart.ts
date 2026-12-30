@@ -8,13 +8,15 @@ import { bland, jevn, klem, stoy } from './tall';
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
 export const LANDENE: Land[] = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'];
 
-export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string }> = {
-    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene' },
-    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene' },
-    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene' },
-    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene' },
-    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene' },
-    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene' },
+/** `niva` er hvor flink folk må være for å jobbe der. `fra` og `til` er nivåene på fiendene. */
+// prettier-ignore
+export const LAND: Record<Land, { navn: string; vare: string; niva: number; dyr: string; fra: number; til: number }> = {
+    dal: { navn: 'Dalen', vare: 'leire', niva: 1, dyr: 'Ulvene', fra: 1, til: 15 },
+    skog: { navn: 'Storskogen', vare: 'silke', niva: 15, dyr: 'Edderkoppene', fra: 10, til: 30 },
+    kyst: { navn: 'Kysten', vare: 'fett', niva: 25, dyr: 'Strandtussene', fra: 20, til: 40 },
+    fjell: { navn: 'Fjellet', vare: 'jern', niva: 35, dyr: 'Trollene', fra: 35, til: 60 },
+    ild: { navn: 'Ildlandet', vare: 'varmestein', niva: 55, dyr: 'Glotrollene', fra: 55, til: 80 },
+    taake: { navn: 'Tåkelandet', vare: 'stjernemalm', niva: 20, dyr: 'Skyggene', fra: 70, til: 99 },
 };
 
 /** Tegnekartet i konseptet er 1200 bredt med byen i (590, 335). Én rute der er tolv meter her. */
@@ -448,22 +450,27 @@ export const linjene = () => {
 };
 export type Naer = { d: number; h: number; bred: number };
 const naermest = (m: Map<number, Bit[]>, x: number, z: number, ut: Naer) => {
-    ut.d = 1e9;
+    // Sammenligner avstandene i annen. Rota trekkes bare én gang, til slutt: dette kalles for hvert strå.
+    let best = 1e18;
     const bits = m.get(Math.floor(x / NETT) * 4096 + Math.floor(z / NETT));
     if (bits)
-        for (const { l, i } of bits) {
-            const ax = l.x[i],
+        for (let k = 0; k < bits.length; k++) {
+            const { l, i } = bits[k],
+                ax = l.x[i],
                 az = l.z[i],
                 dx = l.x[i + 1] - ax,
                 dz = l.z[i + 1] - az,
                 t = klem(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1),
-                d = Math.hypot(ax + dx * t - x, az + dz * t - z);
-            if (d < ut.d) {
-                ut.d = d;
+                ex = ax + dx * t - x,
+                ez = az + dz * t - z,
+                d = ex * ex + ez * ez;
+            if (d < best) {
+                best = d;
                 ut.h = l.h[i] + (l.h[i + 1] - l.h[i]) * t;
                 ut.bred = l.bred[i];
             }
         }
+    ut.d = best < 1e18 ? Math.sqrt(best) : 1e9;
     return ut;
 };
 const vA: Naer = { d: 0, h: 0, bred: 0 },

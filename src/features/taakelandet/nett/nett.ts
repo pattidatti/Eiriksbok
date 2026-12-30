@@ -430,7 +430,7 @@ export class Nett {
                     if (k && Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z) > s.fiender.rekke(k) + 1.4)
                         return;
                 }
-                return s.skadet(skade, x, z, kast);
+                return s.skadet(skade, x, z, kast, fra < 0);
             }
             case 's':
                 return this.andre.slo(u[1], u[2], u[3]);

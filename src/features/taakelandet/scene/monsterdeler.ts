@@ -510,6 +510,119 @@ const tusse = (d: Record<string, Bygg>) => {
     }
 };
 
+/** Det tussene i leirene har med seg: skjold, horn og stein. */
+const tusseutstyr = (d: Record<string, Bygg>) => {
+    const s = (d.tusseskjold = ny());
+    // Tre planker i en rund ramme, med jernbule og et rødt merke.
+    s.legg(new T.CylinderGeometry(0.5, 0.5, 0.06, 14), '#b98048', 0, 0, 0, Math.PI / 2, 0, 0);
+    ring(s, 0.5, 0.055, '#a39fba', Math.PI * 2, 16, 0, 0, 0);
+    ball(s, 0.15, '#c9c5d8', 0, 0, 0.05, 0, 0, 0, [1, 1, 0.7], 1);
+    for (const v of [0.6, 2.7, 4.8])
+        stang(
+            s,
+            [Math.sin(v) * 0.13, Math.cos(v) * 0.13, 0.045],
+            [Math.sin(v) * 0.42, Math.cos(v) * 0.42, 0.045],
+            0.075,
+            0.045,
+            '#d8433b',
+            4
+        );
+    const h = (d.tussehorn = ny());
+    slange(
+        h,
+        [
+            [0, 0, 0],
+            [0, -0.04, 0.2],
+            [0, 0.06, 0.42],
+            [0, 0.26, 0.55],
+        ],
+        0.03,
+        0.13,
+        '#e6d9b8',
+        8,
+        8
+    );
+    ring(h, 0.07, 0.022, '#c4402f', Math.PI * 2, 8, 0, -0.02, 0.24);
+    const k = (d.tussestein = ny());
+    ball(k, 0.19, '#8a839b', 0, 0, 0, 0.4, 0.7, 0, [1.15, 0.9, 1], 1);
+};
+
+/** Det Barkekallen har som andre troll ikke har: krone av greiner, skjegg av mose og plater av bark. */
+const barkekallen = (d: Record<string, Bygg>) => {
+    const k = (d.barkekrone = ny());
+    for (let i = 0; i < 7; i++) {
+        const u = (i - 3) / 3,
+            h = 1.55 - Math.abs(u) * 0.45 + (i % 2) * 0.2;
+        slange(
+            k,
+            [
+                [u * 0.42, 0.3, -0.05],
+                [u * 0.62, 0.3 + h * 0.4, -0.12],
+                [u * 0.95, 0.3 + h * 0.75, -0.05],
+                [u * 1.05, 0.3 + h, 0.08],
+            ],
+            0.1,
+            0.02,
+            i % 2 ? '#7a5a3c' : '#5e4530',
+            6,
+            5
+        );
+        for (let n = 0; n < 2; n++)
+            ball(
+                k,
+                0.13,
+                ['#d9742c', '#e8b03c', '#8fb84a'][(i + n) % 3],
+                u * (0.8 + n * 0.22),
+                0.3 + h * (0.6 + n * 0.32),
+                0.02,
+                0,
+                i,
+                0.4,
+                [1.4, 0.5, 1],
+                1
+            );
+    }
+    for (let i = 0; i < 9; i++) {
+        const u = (i - 4) / 4;
+        tust(
+            k,
+            [u * 0.42, -0.42 - (1 - u * u) * 0.12, 0.4 - Math.abs(u) * 0.2],
+            0.13,
+            0.75 - Math.abs(u) * 0.25,
+            i % 2 ? '#6f9a3f' : '#92b955',
+            Math.PI - 0.2
+        );
+    }
+    const r = (d.barkerygg = ny());
+    for (const s of [-1, 1])
+        for (let i = 0; i < 4; i++)
+            r.legg(
+                new T.ConeGeometry(0.34 - i * 0.04, 0.95, 5),
+                i % 2 ? '#6a4c33' : '#84613f',
+                s * (0.72 + i * 0.12),
+                0.95 - i * 0.12,
+                -0.35 + i * 0.22,
+                -0.3 + i * 0.12,
+                0,
+                -s * (0.5 + i * 0.16),
+                [1, 1, 0.5]
+            );
+    for (let i = 0; i < 7; i++)
+        ball(
+            r,
+            0.2,
+            i % 2 ? '#6f9a3f' : '#92b955',
+            Math.sin(i * 0.9) * 0.8,
+            0.85 + Math.cos(i * 2) * 0.1,
+            -0.35 + Math.cos(i * 0.9) * 0.3,
+            0,
+            i,
+            0,
+            [1.3, 0.6, 1.1],
+            1
+        );
+};
+
 /* ---------- edderkoppen ---------- */
 const edderkopp = (d: Record<string, Bygg>) => {
     const E1 = '!#41345c',
@@ -1350,7 +1463,8 @@ export const monsterdeler = (grov = false) => {
     stoffhint.v = () => EMNE.skinn;
     const d: Record<string, Bygg> = {};
     GROV.paa = grov;
-    for (const lag of [ulv, tusse, edderkopp, troll, kjempe, krimskrams]) lag(d);
+    for (const lag of [ulv, tusse, tusseutstyr, barkekallen, edderkopp, troll, kjempe, krimskrams])
+        lag(d);
     GROV.paa = false;
     stoffhint.v = null;
     return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.geo()]));

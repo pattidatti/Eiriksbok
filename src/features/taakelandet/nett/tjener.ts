@@ -8,6 +8,12 @@ import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import {
     kongenRoper,
+    VERV,
+    alarm,
+    sjefen,
+    tilpassSjef,
+    jaktverdi,
+    livFor,
     nyttKryp,
     skad,
     spre,
@@ -40,7 +46,7 @@ import { vedOya } from '../regler/oya';
 import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
-import { nySpiller, type Spiller } from '../regler/spiller';
+import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
 import {
     BYGG,
     TEIGSIDE,
@@ -51,8 +57,11 @@ import {
     type Teig,
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
+import { erRyddet, tattIDag } from '../regler/festninger';
+import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
+import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
-import { LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { KAMPXP, LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import { nyeProver } from '../regler/prover';
 import { rangen } from '../regler/rang';
 import { rensPaa } from '../regler/skatter';
@@ -465,7 +474,7 @@ export class Tjener {
                     hendt: Treff[] = [];
                 skad(
                     k,
-                    klem(p[2], 0, 90) / tung,
+                    klem(p[2], 0, 180) / tung,
                     +p[3] || 0,
                     +p[4] || 0,
                     klem(+p[5] || 0, 0, 12),
@@ -801,6 +810,9 @@ export class Tjener {
             naa = this.klokke(),
             sek = klem((naa - j.l.sist) / 1000, 1, 4 * 3600);
         if (!ny || ny.v !== 1 || !gyldig(ny)) return;
+        // En eldre nettside, eller en eldre lagring, kan ha den gamle stigen i Slåss.
+        nyKamp(for_);
+        nyKamp(ny);
         // En prøve gir mye på en gang, men bare én gang.
         const nye = nyeProver(for_, ny),
             faar = (f: string) =>
@@ -815,7 +827,7 @@ export class Tjener {
             ny.xp[f] = klem(
                 Math.round(ny.xp[f] ?? 0),
                 for_.xp[f],
-                for_.xp[f] + 700 + sek * 20 + faar(f)
+                for_.xp[f] + (f === 'slaas' ? kamptak(for_, sek) : 700 + sek * 20) + faar(f)
             );
         }
         ny.navn = for_.navn;
@@ -1061,15 +1073,19 @@ export class Tjener {
                 Math.hypot(q.x - j.x, q.z - j.z) > (f.hule ? 800 : 260)
             )
                 continue;
-            const k = nyttKryp(q.dyr, q.x, q.z, klem(q.styrke, 0.5, 8), this.nr++);
+            const k = nyttKryp(q.dyr, q.x, q.z, klem(q.styrke, 0.5, 9), this.nr++);
             k.hx = q.hx;
             k.hz = q.hz;
+            // En leder tåler mer enn de andre.
+            if (VERV.includes(q.verv!)) k.verv = q.verv;
+            k.stor = q.stor;
+            k.maks = klem(+q.maks || 1, 1, Math.max(k.maks, livFor(k)));
             k.liv = klem(q.liv, 1, k.maks);
             k.t = q.t === 'dod' ? 'ro' : q.t;
             k.tid = klem(q.tid, 0, 5);
             k.r = q.r;
-            k.stor = q.stor;
             k.sover = q.sover === true;
+            if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
             if (f.hule && q.konge === true && k.dyr === 'kjempe') {
                 // Livet hans følger ikke styrken.
@@ -1183,7 +1199,7 @@ export class Tjener {
             }
             const i = h.fra.bo?.startsWith('L') ? +h.fra.bo.slice(1) : 0;
             if (!i) {
-                jaktVed(this.w, naermesteSted(h.fra.x, h.fra.z), h.fra.styrke);
+                jaktVed(this.w, naermesteSted(h.fra.x, h.fra.z), jaktverdi(h.fra));
                 continue;
             }
             const igjen = f.liste.filter((k) => k.bo === h.fra.bo && k.t !== 'dod').length;
@@ -1264,7 +1280,12 @@ export class Tjener {
                     k.id = this.nr++;
                     f.liste.push(k);
                 },
-                (l) => (f.liste = f.liste.filter((k) => !l.includes(k)))
+                (l) => (f.liste = f.liste.filter((k) => !l.includes(k))),
+                // Den er full så lenge noen av dere ikke har tatt den i dag.
+                (q) =>
+                    her.every(
+                        (o) => Math.hypot(q.x - o.x, q.z - o.z) > 130 || tattIDag(o.l.s.gjort, q)
+                    )
             );
             for (const o of her)
                 for (const s of STED)
@@ -1279,6 +1300,9 @@ export class Tjener {
                             f.liste.push(k);
                         }
         }
+        for (const k of f.liste)
+            if (sjefen(k))
+                tilpassSjef(k, her.filter((o) => Math.hypot(o.x - k.x, o.z - k.z) < 60).length);
         if (!f.hule) this.stegHendelser(f, rom, her, dt);
         const mal: Mal[] = her.map((o) => ({
                 id: o.id,
@@ -1304,10 +1328,11 @@ export class Tjener {
                 seer: h
                     ? (a: number, b: number, c: number, d: number) => seerI(h, a, b, c, d)
                     : undefined,
+                sperret: h ? undefined : sperretUte,
                 veien: h
                     ? (a: number, b: number, c: number, d: number, r: number) =>
                           veienI(h, a, b, c, d, r)
-                    : undefined,
+                    : veienUte,
                 lengst: h ? 70 : 42,
                 // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.
                 lys: h
@@ -1337,6 +1362,7 @@ export class Tjener {
         for (const [k, liv] of saaret)
             if (k.t === 'ro')
                 k.liv = Math.round(k.dyr === 'kjempe' ? liv + (k.maks - liv) / 4 : liv);
+        for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
         if (h?.sted?.plan) {
@@ -1356,8 +1382,18 @@ export class Tjener {
         let l = this.ruter.get(n);
         if (!l) {
             if (this.ruter.size > 160) this.ruter.clear();
-            this.ruter.set(n, (l = lagRute(i, j).filter((t) => BREDDE[t.slag])));
+            this.ruter.set(
+                n,
+                (l = lagRute(i, j).filter(
+                    // Inne i de store leirene er trærne hogd.
+                    (t) =>
+                        BREDDE[t.slag] &&
+                        !storleirNaer(t.x, t.z, PALISADE + 6) &&
+                        !erRyddet(t.x, t.z)
+                ))
+            );
         }
+        utAvMurene(p, d);
         for (const t of l) {
             const m = BREDDE[t.slag] * t.s + d,
                 dx = p.x - t.x,
@@ -1537,6 +1573,8 @@ const gress = (x: number, z: number) => {
     const e = elvVed(x, z);
     return e.d > e.bred + 2 && gulv(x, z) < 180;
 };
+/** Så mye kamp-XP noen kan ha fått på `sek` sekunder: mange, og sterkere enn en selv. */
+const kamptak = (s: Spiller, sek: number) => (niva(s, 'slaas') + 25) * KAMPXP * (15 + sek * 0.8);
 const gyldigSekk = (s: Sekk) =>
     s.length <= 40 &&
     s.every((p) => !p || (TING[p.t] && nummer(p.n) && p.n > 0 && p.n <= TING[p.t].stabel));

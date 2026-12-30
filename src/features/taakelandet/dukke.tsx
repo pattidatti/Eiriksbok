@@ -7,7 +7,7 @@ import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
 import { hvor, laast, navnPaa, veien } from './oppskrift';
 import { PLASSER, gevinsten, neste, settnavn, verdien, type Utstyrsplass } from './regler/neste';
-import { niva } from './regler/spiller';
+import { maksLiv, niva } from './regler/spiller';
 import {
     SEKKSALG,
     SEKKENE,
@@ -15,6 +15,8 @@ import {
     UTSTYRNAVN,
     antall,
     harTil,
+    skadeAv,
+    vernAv,
     type Oppskrift,
     type Sekk,
 } from './regler/ting';
@@ -157,6 +159,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
     const [valgt, settValgt] = useState<Utstyrsplass | null>(null),
         { sp } = s,
         u = sp.utstyr,
+        kamp = niva(sp, 'slaas'),
         kan = PLASSER.filter((k) => {
             const op = neste(u, k);
             return op && !laast(sp, op) && harTil(sp.sekk, op, s.bankVed);
@@ -174,6 +177,20 @@ export const Dukke = ({ s, ikon }: Felles) => {
                     lyd('klikk');
                 }}
             />
+            <p className="taake-summen">
+                <span>
+                    Kampnivå <b>{kamp}</b>
+                </span>
+                <span>
+                    Skade <b>{Math.round(skadeAv(u.vaapen, kamp))}</b>
+                </span>
+                <span>
+                    Vern <b>{vernAv(u, kamp)}</b>
+                </span>
+                <span>
+                    Liv <b>{maksLiv(sp)}</b>
+                </span>
+            </p>
             <div className="taake-om" aria-live="polite">
                 {valgt ? (
                     <>

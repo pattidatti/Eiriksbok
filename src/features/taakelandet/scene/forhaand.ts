@@ -79,12 +79,14 @@ export const pust = () =>
 const TAALMODIG = 5000;
 
 /** Løses når skjermkortet er ferdig med alle programmene det har fått til nå. */
-export const naarKlare = (g: T.WebGLRenderer) => {
+export const naarKlare = (g: T.WebGLRenderer, framdrift?: (del: number) => void) => {
     const l = [...(g.info.programs ?? [])] as unknown as Program[],
         fra = performance.now();
     return new Promise<void>((ut) => {
         const se = () => {
-            if (performance.now() - fra > TAALMODIG || l.every((p) => p.isReady())) ut();
+            const ferdige = l.reduce((n, p) => n + +p.isReady(), 0);
+            framdrift?.(l.length ? ferdige / l.length : 1);
+            if (performance.now() - fra > TAALMODIG || ferdige === l.length) ut();
             else setTimeout(se, 12);
         };
         se();
@@ -133,14 +135,24 @@ export class Forhaand {
             sett.add(k);
             l.push(o as Synlig);
         });
-        while (l.length) yield this.lag(l.splice(0, 12));
+        const alle = l.length;
+        while (l.length) {
+            this.rest = l.length / alle;
+            yield this.lag(l.splice(0, 12));
+        }
+        this.rest = 0;
+    }
+    private rest = 1;
+    /** Hvor stor del av programmene som ikke er satt i gang ennå, 0-1. */
+    igjen() {
+        return this.rest;
     }
     /** Lager programmene til det som er i bildet nå, uten å stoppe siden mens skjermkortet jobber. */
-    synlig() {
+    synlig(framdrift?: (del: number) => void) {
         const l: T.Object3D[] = [];
         this.scene.traverseVisible((o) => void l.push(o));
         this.lag(l);
-        return naarKlare(this.g);
+        return naarKlare(this.g, framdrift);
     }
     /** Resten av det som finnes i verden, og `mer`, som ikke er bygd ennå. */
     async resten(mer: T.Object3D[]) {

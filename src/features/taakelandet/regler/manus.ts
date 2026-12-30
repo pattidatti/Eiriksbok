@@ -433,7 +433,7 @@ const krigen: Skrift = {
 /** Fase 0: den teller. Fase 1: den løper. Fase 2: den kom seg unna. */
 const skattetusse: Skrift = {
     lag(q) {
-        q.ny('tusse', [q.m.x, q.m.z], { vaken: 0, stor: 1.05, styrke: 1.6 });
+        q.ny('tusse', [q.m.x, q.m.z], { vaken: 0, stor: 1.05, styrke: 1.3 });
     },
     steg(q) {
         const { m } = q,
@@ -548,7 +548,7 @@ const ungen: Skrift = {
         q.ny('ulv', ved(q.m, 8, 4), {
             stor: 1.45,
             vaken: 0,
-            styrke: 1.5 + 0.4 * Math.min(3, q.m.mer),
+            styrke: 1.25 + 0.3 * Math.min(3, q.m.mer),
         });
     },
     steg(q, dt) {
@@ -825,7 +825,7 @@ export const gyldigManus = (m: Manus): boolean =>
     tall(m.t, 0, LENGST) &&
     tall(m.fase, 0, 9) &&
     tall(m.ft, 0, LENGST) &&
-    tall(m.styrke, 0.3, 4) &&
+    tall(m.styrke, 0.3, 8) &&
     tall(m.mer, 0, 9) &&
     tall(m.flagg, 0, 7) &&
     tall(m.n, -1, 12) &&

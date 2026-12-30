@@ -10,6 +10,7 @@ import { Tegn } from '../drakt/tegn';
 import { Tittel } from '../drakt/tittel';
 import { blaNavn, tilfeldigNavn, useKlaer } from '../klaer';
 import { Klesvalg } from '../klesvalg';
+import { useLasting } from '../lasting';
 import { lyd } from '../lyd';
 import { erFolkenavn } from '../regler/navn';
 import type { Spill } from '../spill';
@@ -39,6 +40,8 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
             }, 350);
         },
         [trykket, settTrykket] = useState(false),
+        last = useLasting(),
+        klar = last.del >= 1,
         gaaInn = () => {
             if (trykket) return;
             settTrykket(true);
@@ -145,8 +148,14 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                     >
                         <Tegn n="terning" /> Overrask meg
                     </button>
-                    <button type="submit" className="hoved" ref={knapp} aria-busy={trykket}>
-                        Gå inn i boka
+                    <button
+                        type="submit"
+                        className={`hoved ${klar ? '' : 'bygges'}`}
+                        ref={knapp}
+                        aria-busy={trykket && !klar}
+                        style={{ '--del': last.mot } as React.CSSProperties}
+                    >
+                        {trykket && !klar ? `${last.hva} …` : 'Gå inn i boka'}
                     </button>
                 </footer>
             </form>

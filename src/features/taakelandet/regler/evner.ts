@@ -147,6 +147,6 @@ export const LITT: Record<Ferdighet, string> = {
     koke: 'Nye retter å lage',
     brygge: 'Nye krukker å lage',
     sy: 'Nye klær å sy',
-    slaas: 'Hardere slag og mer liv',
+    slaas: '+1 % skade, +2 liv og +1 vern',
     klatre: 'Du klatrer fortere og orker mer',
 };

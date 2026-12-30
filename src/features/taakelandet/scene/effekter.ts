@@ -1,7 +1,20 @@
 // Alt som glimter, brenner, ryker og spruter, og flatene krukkene legger på bakken.
 
 import * as T from 'three';
-import { ARTER, type Kryp } from '../regler/kryp';
+import {
+    ARTER,
+    STOKKBRED,
+    STOKKLANG,
+    blaaser,
+    erLeder,
+    nedslag,
+    rekkeAv,
+    roter,
+    ruller,
+    sikter,
+    varseltid,
+    type Kryp,
+} from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { klem, rutetall } from '../regler/tall';
 import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
@@ -225,7 +238,7 @@ export class Effekter {
         this.bue.renderOrder = 6;
         this.bue.visible = false;
         r.add(this.sikte, this.bue);
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 14; i++) {
             const m = new T.Mesh(vifteGeo(), vifteStoff());
             m.visible = false;
             m.frustumCulled = false;
@@ -711,12 +724,22 @@ export class Effekter {
         kam.getWorldQuaternion(BLIKK);
         for (const k of kryp) {
             const a = ARTER[k.dyr];
-            if (k.t === 'varsel' && vi < this.vifter.length) {
+            if (k.t === 'varsel' && (sikter(k) || roter(k)))
+                // Ringene der det kommer til å treffe.
+                for (const q of nedslag(k)) {
+                    if (vi >= this.vifter.length) break;
+                    const m = this.vifter[vi++];
+                    leggVifte(m, q.x, q.z, 0, q.r + 0.2, Math.PI, this.gulv);
+                    m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
+                    m.visible = true;
+                }
+            else if (k.t === 'varsel' && !blaaser(k) && vi < this.vifter.length) {
                 const m = this.vifter[vi++],
                     rundt = k.dyr === 'kjempe' && k.slag === 1,
-                    rekke = a.rekke * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
-                leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
-                m.material.uniforms.fylt.value = 1 - k.tid / a.varsel;
+                    rekke = rekkeAv(k) * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
+                if (ruller(k)) leggBane(m, k.x, k.z, k.r, STOKKLANG, STOKKBRED + 0.3, this.gulv);
+                else leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
+                m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
                 m.visible = true;
             }
             // Monsteret løser seg opp i mørke dotter og noen lysende prikker som stiger.
@@ -760,9 +783,11 @@ export class Effekter {
                     spred: st,
                 });
             }
-            if (k.t !== 'dod' && k.liv < k.maks && k.dyr !== 'kjempe') {
-                const y = hoydeAv(k) + HOYDE[k.dyr];
-                strek(this.bak, k.x, y, k.z, 0, 1);
+            if (k.dyr !== 'kjempe' && (k.liv < k.maks ? k.t !== 'dod' : KAMP.includes(k.t))) {
+                // Stripa er like bred som dyret, så en flokk ikke blir én lang strek.
+                const y = hoydeAv(k) + HOYDE[k.dyr] * (k.stor ?? 1),
+                    bredde = k.dyr === 'troll' ? 1.2 : erLeder(k) ? 1.1 : 0.62;
+                strek(this.bak, k.x, y, k.z, 0, 1, bredde);
                 strek(
                     this.liv,
                     k.x,
@@ -770,6 +795,7 @@ export class Effekter {
                     k.z,
                     -0.53,
                     k.liv / k.maks,
+                    bredde,
                     k.brenner > 0 ? farge('#ff8a3c') : farge('#ff5d73')
                 );
             }
@@ -793,6 +819,8 @@ export class Effekter {
         this.rot.removeFromParent();
     }
 }
+/** Er den etter deg, ser du livet dens også før du har truffet. */
+const KAMP = ['jag', 'varsel', 'slag', 'pust'];
 const BLIKK = new T.Quaternion(),
     V = new T.Vector3(),
     M = new T.Matrix4(),
@@ -804,11 +832,13 @@ const strek = (
     z: number,
     dx: number,
     b: number,
+    s: number,
     c: T.Color = HVIT
 ) => {
     if (m.m.count >= m.m.instanceMatrix.count) return;
-    V.set(dx, 0, 0).applyQuaternion(BLIKK);
-    m.m.setMatrixAt(m.m.count, M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b, 1, 1)));
+    V.set(dx * s, 0, 0).applyQuaternion(BLIKK);
+    M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b * s, s, 1));
+    m.m.setMatrixAt(m.m.count, M);
     c.toArray(egneFarger(m.m), m.m.count * 3);
     m.m.count++;
 };
@@ -982,6 +1012,28 @@ const vifteStoff = () =>
  #include <colorspace_fragment>
  }`,
     });
+/** En rett bane fram fra monsteret, der noe kommer til å rulle. */
+const leggBane = (
+    m: T.Mesh,
+    x: number,
+    z: number,
+    r: number,
+    l: number,
+    bred: number,
+    gulv: (x: number, z: number) => number
+) => {
+    const p = m.geometry.attributes.position as T.BufferAttribute;
+    let n = 0;
+    for (let q = 0; q <= VR; q++)
+        for (let i = 0; i <= VN; i++) {
+            const s = (i / VN - 0.5) * 2 * bred,
+                d = (q / VR) * l,
+                px = x + Math.sin(r) * d + Math.cos(r) * s,
+                pz = z + Math.cos(r) * d - Math.sin(r) * s;
+            p.setXYZ(n++, px, gulv(px, pz) + 0.06, pz);
+        }
+    p.needsUpdate = true;
+};
 const leggVifte = (
     m: T.Mesh,
     x: number,

@@ -7,10 +7,10 @@ import { Mus, type Museknapp } from '../drakt/mus';
 import { Kjempeas, Livstrek, Stedsmotiv, Tegning } from '../drakt/blekk';
 import { Ferdbilde } from '../drakt/ferdbilde';
 import { Provebilde } from '../drakt/provebilde';
-import { belonninger } from '../regler/evner';
+import { LITT, belonninger } from '../regler/evner';
 import { LAND, LANDENE, STED, landsdel } from '../regler/kart';
 import { niva } from '../regler/spiller';
-import { FERDIGHET, xpFor } from '../regler/ting';
+import { FERDIGHET, xpTil } from '../regler/ting';
 import type { Spill } from '../spill';
 import type { Vink as Vinket } from '../stand';
 
@@ -29,16 +29,22 @@ export const Varsler = ({ s, ikon }: Felles) => {
             {sisteHver.map((x) => {
                 const n = niva(sp, x.f),
                     opp = xp.filter((y) => y.f === x.f && y.opp).at(-1)?.opp,
-                    a = xpFor(n),
-                    b = xpFor(n + 1);
+                    a = xpTil(x.f, n),
+                    b = xpTil(x.f, n + 1),
+                    // Et nytt kampnivå gir alltid det samme, så det kan stå rett under.
+                    kamp = opp && x.f === 'slaas';
                 return (
-                    <div key={`x${x.f}`} className={opp ? 'xp opp' : 'xp'}>
+                    <div
+                        key={`x${x.f}`}
+                        className={`xp ${opp ? 'opp' : ''} ${kamp ? 'kampopp' : ''}`}
+                    >
                         <img src={ikon[FERDIKON[x.f]]} alt="" />
                         <i>
                             <b style={{ transform: `scaleX(${(sp.xp[x.f] - a) / (b - a)})` }} />
                         </i>
                         <span key={opp ? `n${opp}` : x.id}>
-                            {opp ? `${FERDIGHET[x.f]} ${opp}` : `+${x.n}`}
+                            {opp ? `${kamp ? 'Kampnivå' : FERDIGHET[x.f]} ${opp}` : `+${x.n}`}
+                            {kamp && <small>{LITT.slaas}</small>}
                         </span>
                     </div>
                 );

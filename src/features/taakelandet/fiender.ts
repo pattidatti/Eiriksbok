@@ -3,9 +3,20 @@
 import { BYRADIUS } from './regler/kart';
 import {
     ARTER,
+    alarm,
+    blaaser,
+    langt,
+    roter,
+    ruller,
+    treffesAv,
+    breddeAv,
+    sikter,
+    steinmaal,
+    virkning,
+    rekkeAv,
+    xpAv,
     nyId,
     nyttKryp,
-    saarbar,
     skad,
     spre,
     stegKryp,
@@ -18,8 +29,10 @@ import { pakkUt, type Krypdata } from './nett/pakker';
 import { gjor, paaOya } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
+import { tattIDag } from './regler/festninger';
+import { sperretUte, veienUte } from './regler/murer';
 import { lyd } from './lyd';
-import { FALL, STORRELSE, type Syn } from './scene/monstre';
+import { FALL, HOYDE, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
 const R = lagTilfeldig(17);
@@ -63,7 +76,8 @@ export class Fiender {
             this.liste,
             (x, z) => s.trykkVed(x, z),
             (k) => this.legg(k),
-            (l) => this.fjern(l)
+            (l) => this.fjern(l),
+            (f) => tattIDag(s.sp.gjort, f)
         );
     }
     /* ---------- når tjeneren styrer monstrene ---------- */
@@ -211,7 +225,7 @@ export class Fiender {
         );
     }
     rekke(k: Kryp) {
-        return ARTER[k.dyr].rekke;
+        return rekkeAv(k);
     }
     /** Du treffer et monster. Svarer med hvor mye det gjorde. */
     slaa(k: Kryp, skade: number, x: number, z: number, dytt: number, hendt: Treff[]) {
@@ -219,7 +233,7 @@ export class Fiender {
         if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
         k.truffet = 0.16;
         this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
-        return Math.round(skade * saarbar(k));
+        return virkning(k, skade, x, z, dytt);
     }
     private stegSelv(dt: number, hendt: Treff[]) {
         const s = this.s,
@@ -249,13 +263,15 @@ export class Fiender {
                 r: R,
                 kolliderer: s.kolliderer,
                 seer: s.hule?.seer,
-                veien: s.hule?.veien,
+                sperret: s.hule ? undefined : sperretUte,
+                veien: s.hule ? s.hule.veien : veienUte,
                 lengst: s.hule ? 70 : 42,
                 lys: s.hule ? undefined : [...this.lys, ...this.hjem],
             };
         if (this.manus) mal.push(...manusmaal(this.manus));
         mal.push(...krigsmaal(this.liste));
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
+        for (const h of hendt) if (h.slag === 'horn') alarm(this.liste, h.fra);
         spre(this.liste);
     }
     /** En som er slått ut, flyr bakover, lander med et dunk og blir liggende litt. */
@@ -309,7 +325,12 @@ export class Fiender {
     /** Holder noen på å slå mot deg akkurat nå? */
     truer(x: number, z: number) {
         return this.liste.some(
-            (k) => k.t === 'varsel' && Math.hypot(k.x - x, k.z - z) < ARTER[k.dyr].rekke + 1.6
+            (k) =>
+                k.t === 'varsel' &&
+                !blaaser(k) &&
+                (langt(k)
+                    ? !sikter(k) && treffesAv(k, x, z, 0.4)
+                    : Math.hypot(k.x - x, k.z - z) < rekkeAv(k) + 1.6)
         );
     }
     steg(dt: number) {
@@ -364,7 +385,7 @@ export class Fiender {
         /* eleven går ikke gjennom dem */
         for (const k of this.liste) {
             if (k.t === 'dod' || j.rull > 0) continue;
-            const m = ARTER[k.dyr].r + 0.3,
+            const m = breddeAv(k) + 0.3,
                 dx = j.x - k.x,
                 dz = j.z - k.z,
                 d = Math.hypot(dx, dz);
@@ -393,21 +414,34 @@ export class Fiender {
                 lyd('varsel', v * (tung ? 1 : 0.5));
                 break;
             case 'oppdaget':
-                s.tall.vis('!', k.x, y + 2.2, k.z, 'utrop', 1.4);
+                s.tall.vis('!', k.x, y + HOYDE[k.dyr] * (k.stor ?? 1) + 0.6, k.z, 'utrop', 1.4);
                 if (k.dyr === 'kjempe') lyd('brol', 1);
                 else lyd('varsel', v * 0.5);
                 break;
+            case 'horn':
+                lyd('horn', klem(1.5 - d / 60, 0.2, 1));
+                s.tall.vis('TUUUT!', k.x, y + 2.4, k.z, 'tale', 1.3, 1.6);
+                break;
+            case 'blokk':
+                lyd('blokk', v);
+                s.tall.vis('Klang!', k.x, y + 2, k.z, 'ord', 1);
+                break;
             case 'slam':
-                if (tung) {
+                if (ruller(k) || roter(k)) s.festningene.smell(k);
+                else if (sikter(k)) {
+                    const m = steinmaal(k);
+                    lyd('dunk', 0.5 * v);
+                    s.effekter.sprut(m.x, s.gulv(m.x, m.z) + 0.1, m.z, 12, ['#b8a68a', '#8f8296'], {
+                        fart: 4,
+                        opp: 4,
+                        s: 0.2,
+                    });
+                } else if (tung) {
                     // Et tramp rister rundt hele kjempa. Ellers er det foran, der våpenet lander.
-                    const f = k.dyr === 'kjempe' && k.slag === 1 ? 0 : ARTER[k.dyr].rekke * 0.6;
+                    const f = k.dyr === 'kjempe' && k.slag === 1 ? 0 : rekkeAv(k) * 0.6;
                     lyd('dunk', v);
                     s.kamera.stot((k.dyr === 'kjempe' ? 0.5 : 0.28) * v);
-                    s.knusIs(
-                        k.x + Math.sin(k.r) * f,
-                        k.z + Math.cos(k.r) * f,
-                        ARTER[k.dyr].rekke * 0.75
-                    );
+                    s.knusIs(k.x + Math.sin(k.r) * f, k.z + Math.cos(k.r) * f, rekkeAv(k) * 0.75);
                     s.effekter.sprut(
                         k.x + Math.sin(k.r) * f,
                         s.gulv(k.x, k.z) + 0.1,
@@ -421,7 +455,7 @@ export class Fiender {
                         k.x + Math.sin(k.r) * f,
                         y + 0.12,
                         k.z + Math.cos(k.r) * f,
-                        ARTER[k.dyr].rekke * 0.8
+                        rekkeAv(k) * 0.8
                     );
                 } else lyd('sving', v);
                 break;
@@ -468,7 +502,7 @@ export class Fiender {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);
                     break;
                 }
-                s.gaXp('slaas', a.xp * k.styrke);
+                s.gaXp('slaas', xpAv(k));
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
                 // Det du lærte av krukkemakeren: ild, is, og olje som brenner.

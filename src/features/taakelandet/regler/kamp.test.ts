@@ -14,7 +14,7 @@ import {
     type Hule,
 } from './hule';
 import { HULER, huletall } from './huler';
-import { ARTER, nyttKryp, skad, spre, stegKryp, type Kryp, type Treff } from './kryp';
+import { breddeAv, nyttKryp, skad, spre, stegKryp, type Kryp, type Treff } from './kryp';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig } from './tall';
 
@@ -67,7 +67,7 @@ const slaass = (h: Hule, rom: number, start: P, hva: string, fro: number, sek: n
         venter = 0,
         lengst = 0,
         stille = '';
-    for (let n = 0, t = 0; t < sek && alle.length; n++, t += DT) {
+    for (let n = 0, t = 0; t < sek && alle.some((k) => k.t !== 'dod'); n++, t += DT) {
         st.steg(DT);
         hendt.length = 0;
         if (hva === 'damp' && n % 75 === 74)
@@ -84,16 +84,19 @@ const slaass = (h: Hule, rom: number, start: P, hva: string, fro: number, sek: n
         spre(alle);
         for (const k of alle) {
             const d = Math.hypot(k.x - J.x, k.z - J.z),
-                m = ARTER[k.dyr].r + 0.3;
+                m = breddeAv(k) + 0.3;
             if (d < m && d > 0.01) {
                 J.x += ((J.x - k.x) / d) * (m - d);
                 J.z += ((J.z - k.z) / d) * (m - d);
             }
         }
         kollider(h, J, 0.35);
+        // Den som brenner i hjel, slår ikke tilbake.
         const naer = alle
-            .map((k) => ({ k, d: Math.hypot(k.x - J.x, k.z - J.z) - ARTER[k.dyr].r }))
+            .filter((k) => k.t !== 'dod')
+            .map((k) => ({ k, d: Math.hypot(k.x - J.x, k.z - J.z) - breddeAv(k) }))
             .sort((a, b) => a.d - b.d)[0];
+        if (!naer) break;
         if (naer.d < 2.4 && (neste -= DT) < 0) {
             neste = 0.55;
             skad(naer.k, 0.01, J.x, J.z, 4, hendt);

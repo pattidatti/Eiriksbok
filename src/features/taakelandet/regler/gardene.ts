@@ -11,7 +11,7 @@ export type Gard = {
     z: number;
     dyr: Dyr;
     n: number;
-    styrke: number;
+    niva: number;
     /** Det som står på tavla, og det folk roper når de er hjemme igjen. */
     tekst: string;
     om: string;
@@ -23,11 +23,11 @@ export type Gard = {
 // prettier-ignore
 export const GARDER: Gard[] = [
     // Den første ligger på veien fra byen til Dalgrotta, så turen videre er kort.
-    { id: 'solbakken', navn: 'Solbakken', x: 416, z: 104, dyr: 'tusse', n: 5, styrke: 0.8, hvem: 'Tussene på Solbakken', bud: 'Fem tusser! Den største ligger i senga mi.',
+    { id: 'solbakken', navn: 'Solbakken', x: 416, z: 104, dyr: 'tusse', n: 5, niva: 2, hvem: 'Tussene på Solbakken', bud: 'Fem tusser! Den største ligger i senga mi.',
       tekst: 'Jag tussene bort fra Solbakken', om: 'De tok gården i går kveld. Folkene gjemmer seg i skogen og venter på deg.', lonn: 60 },
-    { id: 'eikeli', navn: 'Eikeli', x: -432, z: -104, dyr: 'ulv', n: 5, styrke: 1, hvem: 'Ulvene på Eikeli', bud: 'Ulvene har spist alle ostene. Alle!',
+    { id: 'eikeli', navn: 'Eikeli', x: -432, z: -104, dyr: 'ulv', n: 5, niva: 5, hvem: 'Ulvene på Eikeli', bud: 'Ulvene har spist alle ostene. Alle!',
       tekst: 'Få ulvene vekk fra Eikeli', om: 'Flokken sover i fjøset og har spist opp alle ostene.', lonn: 85 },
-    { id: 'furumo', navn: 'Furumo', x: 120, z: -608, dyr: 'troll', n: 2, styrke: 1.1, hvem: 'Trollene på Furumo', bud: 'To troll! Det ene bruker låven som lue.',
+    { id: 'furumo', navn: 'Furumo', x: 120, z: -608, dyr: 'troll', n: 2, niva: 8, hvem: 'Trollene på Furumo', bud: 'To troll! Det ene bruker låven som lue.',
       tekst: 'Kast trollene ut av Furumo', om: 'To troll har flyttet inn. De sier at de skal bli til jul.', lonn: 130 },
 ];
 /** Så stor plass gården tar. Ingen kan bygge her, og andre monstre bor et annet sted. */

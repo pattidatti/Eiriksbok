@@ -241,7 +241,9 @@ export class Rom {
         });
         if (o.kobber) s.faPenger(Math.round(o.kobber * this.l.rik), x, y, z);
         for (const [t, n] of o.ting ?? []) s.slippTing(t, n, x, y, z);
-        if (o.xp) s.gaXp(...o.xp);
+        // Kamp er verdt mer jo farligere landet er. Ni poeng i scenen er én fiende her.
+        if (o.xp?.[0] === 'slaas') s.gaKamp(o.xp[1] / 9);
+        else if (o.xp) s.gaXp(...o.xp);
         lyd('skatt', 0.5);
         s.tavle.endret();
     }

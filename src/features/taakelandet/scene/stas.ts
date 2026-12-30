@@ -529,6 +529,7 @@ export class Stas {
                 return fast('ulvehette');
             case 'trollskog':
             case 'krone':
+            case 'barkekrone':
             case 'ravnelue':
             case 'fluesopp':
             case 'drake':

@@ -60,6 +60,9 @@ export class Kaskader {
         this.ark = new T.WebGLRenderTarget(side * 2, side * 2, {
             minFilter: T.NearestFilter,
             magFilter: T.NearestFilter,
+            // Skyggen leses fra dybden. Fargebildet må finnes, men ingen ser på det, så det er så lite som
+            // det kan bli: én byte per piksel i stedet for fire. På Ultra+ er det 108 MB spart.
+            format: T.RedFormat,
             depthTexture: dybde,
         });
         // three visker hele arket før hver tegning. Et tomt utsnitt hindrer det, så de fjerne lagene blir stående.

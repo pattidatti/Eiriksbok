@@ -7,11 +7,13 @@ import { pakkUtseende } from '../regler/utseende';
 import { describe, expect, it, vi } from 'vitest';
 import { DALGROTTA, STED } from '../regler/kart';
 import { beboere, lagHule } from '../regler/hule';
-import { nyttKryp, type Kryp } from '../regler/kryp';
+import { FESTNINGER, dagnummer, fyllRing } from '../regler/festninger';
+import { livFor, nyttKryp, type Kryp } from '../regler/kryp';
+import { fyllStor, storleirVed } from '../regler/storleirer';
 import type { Manus } from '../regler/manus';
 import { KORT } from '../regler/scener';
 import { FLAGG } from './pakker';
-import { legg, tomSekk } from '../regler/ting';
+import { kampnivaFor, legg, tomSekk } from '../regler/ting';
 import { hvorforIkke } from '../regler/teig';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
@@ -50,7 +52,8 @@ describe('tjeneren', () => {
         t.gikk(1);
         const b = elev(t, 1).siste('hei')![2]!;
         expect(b.penger).toBeLessThan(300);
-        expect(b.xp.slaas).toBeLessThan(1000);
+        // Mange slåtte på kort tid er greit, men ikke mer enn de første nivåene.
+        expect(kampnivaFor(b.xp.slaas)).toBeLessThan(11);
     });
     it('lar deg begynne helt på nytt, og gjør tomta ledig for andre', () => {
         const { L, t, klokke } = ny(),
@@ -345,6 +348,56 @@ describe('tjeneren', () => {
         t.gikk(2);
         kjor(t, 0.5);
         expect(a.siste('borte')).toEqual(['borte', 2]);
+    });
+    it('lar vakten i en stor leir blåse i horn, så begge hører det og alle kommer', () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            l = storleirVed(1, 14)!,
+            leir = fyllStor(l);
+        a.gaa(l.x, l.z + 32);
+        b.gaa(l.x + 8, l.z + 34);
+        kjor(t, 0.6);
+        a.si(['kryp', leir]);
+        kjor(t, 0.4);
+        const verv = (a.siste('k')![1] as Krypdata[]).map((d) => (d[9] >> 5) & 3);
+        expect(verv.filter((v) => v === 1).length).toBe(l.vakter);
+        a.gaa(l.x + Math.sin(l.vend) * 24, l.z + Math.cos(l.vend) * 24);
+        kjor(t, 3);
+        for (const e of [a, b]) expect(e.alle('h').some((h) => h[1] === 'horn')).toBe(true);
+        const ro = (a.siste('k')![1] as Krypdata[]).filter((d) => d[7] === 0).length;
+        expect(ro).toBeLessThan(4);
+    });
+    it('fyller festningen så lenge én av dere mangler den i dag, og gjør sjefen seigere for to', () => {
+        const f = FESTNINGER[0],
+            besok = (tatt: boolean[]) => {
+                const { t } = ny(),
+                    l = tatt.map((har, i) => {
+                        const e = elev(t, i + 1),
+                            s = e.siste('hei')![2]!;
+                        if (har)
+                            e.si([
+                                'lagre',
+                                { ...s, gjort: { ...s.gjort, 'festdag:skog': dagnummer() } },
+                            ]);
+                        e.gaa(f.x + 50 + i * 4, f.z);
+                        return e;
+                    });
+                kjor(t, 0.6);
+                for (const e of l) e.si(['kryp', []]);
+                kjor(t, 1);
+                // Den som kommer med en tatt ring, får den ikke igjen med det samme. Gå bort og kom tilbake.
+                for (const e of l) e.gaa(f.x + 400, f.z);
+                kjor(t, 640);
+                l.forEach((e, i) => e.gaa(f.x + 50 + i * 4, f.z));
+                kjor(t, 2);
+                return (l[0].siste('k')?.[1] ?? []) as Krypdata[];
+            },
+            sjef = (l: Krypdata[]) => l.find((d) => ((d[9] >> 5) & 7) === 4);
+        const en = sjef(besok([false, true]))!;
+        expect(en).toBeTruthy();
+        expect(en[6]).toBe(Math.round(livFor(fyllRing(f, 2)[0]) * 1.35));
+        expect(sjef(besok([true, true]))).toBeUndefined();
     });
     it('tar over monstrene når to møtes, og gir dem tilbake etterpå', () => {
         const { t } = ny(),

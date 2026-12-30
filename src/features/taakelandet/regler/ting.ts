@@ -127,33 +127,36 @@ export const REDSKAP = [
     { navn: 'glo', kraft: 3.1, metall: METALL[4] },
     { navn: 'stjerne', kraft: 4, metall: METALL[5] },
 ];
-/** `vern` er hvor stor del av hvert slag det stopper. Klær, hjelm og skjold legges sammen. */
+/** `vern` er poeng. Klær, hjelm og skjold legges sammen, og hvert kampnivå gir ett til. Se `slipper`. */
 export const KLAER = [
     { navn: 'Ullkjole', vern: 0 },
-    { navn: 'Skinnkappe', vern: 0.13 },
-    { navn: 'Kobberbrynje', vern: 0.2 },
-    { navn: 'Ringbrynje', vern: 0.28 },
-    { navn: 'Glorustning', vern: 0.33 },
-    { navn: 'Stjernerustning', vern: 0.38 },
+    { navn: 'Skinnkappe', vern: 16 },
+    { navn: 'Kobberbrynje', vern: 30 },
+    { navn: 'Ringbrynje', vern: 53 },
+    { navn: 'Glorustning', vern: 75 },
+    { navn: 'Stjernerustning', vern: 109 },
 ];
 export const HJELM = [
     { navn: 'Ingen hjelm', vern: 0 },
-    { navn: 'Skinnhette', vern: 0.03 },
-    { navn: 'Kobberhjelm', vern: 0.06 },
-    { navn: 'Jernhjelm', vern: 0.09 },
-    { navn: 'Glohjelm', vern: 0.11 },
-    { navn: 'Stjernehjelm', vern: 0.13 },
+    { navn: 'Skinnhette', vern: 4 },
+    { navn: 'Kobberhjelm', vern: 9 },
+    { navn: 'Jernhjelm', vern: 17 },
+    { navn: 'Glohjelm', vern: 25 },
+    { navn: 'Stjernehjelm', vern: 37 },
 ];
 export const SKJOLD = [
     { navn: 'Ikke noe skjold', vern: 0 },
-    { navn: 'Treskjold', vern: 0.04 },
-    { navn: 'Kobberskjold', vern: 0.07 },
-    { navn: 'Jernskjold', vern: 0.1 },
-    { navn: 'Gloskjold', vern: 0.12 },
-    { navn: 'Stjerneskjold', vern: 0.14 },
+    { navn: 'Treskjold', vern: 5 },
+    { navn: 'Kobberskjold', vern: 10 },
+    { navn: 'Jernskjold', vern: 19 },
+    { navn: 'Gloskjold', vern: 27 },
+    { navn: 'Stjerneskjold', vern: 40 },
 ];
-export const vernAv = (u: Utstyr) =>
-    KLAER[u.klaer].vern + HJELM[u.hjelm].vern + SKJOLD[u.skjold].vern;
+/** Vernet ditt. Uten nivå er det bare utstyret som teller, som når to elever slåss i Tåkelandet. */
+export const vernAv = (u: Utstyr, niva = 1) =>
+    KLAER[u.klaer].vern + HJELM[u.hjelm].vern + SKJOLD[u.skjold].vern + niva - 1;
+/** Hvor stor del av et slag som kommer gjennom. Hundre vern stopper halvparten. */
+export const slipper = (vern: number) => 100 / (100 + vern);
 /** Er klær, hjelm og skjold av det samme, er det et helt sett. Svarer med trinnet, eller 0. */
 export const settet = (u: Utstyr): Trinn =>
     u.klaer === u.hjelm && u.klaer === u.skjold ? u.klaer : 0;
@@ -391,6 +394,34 @@ export const MAKSNIVA = 99;
 export const xpFor = (niva: number) => Math.ceil((25 * (1.1 ** (niva - 1) - 1)) / 0.1);
 export const nivaFor = (xp: number) =>
     Math.min(MAKSNIVA, Math.floor(1 + Math.log((xp * 0.1) / 25 + 1 + 1e-9) / Math.log(1.1)));
+
+/* ---------- kampnivået ---------- */
+/** Så mye XP gir en vanlig fiende for hvert nivå den har. */
+export const KAMPXP = 10;
+/** Dette ene tallet styrer hvor lang tid hele stigen tar. Med 120 slåtte i timen gir det rundt 300 timer. */
+const TREGHET = 0.95;
+/** Hvor mange på ditt eget nivå du må slå for å komme til det neste. */
+export const slaatteFor = (niva: number) => Math.round(4 + TREGHET * niva ** 1.5);
+const KAMPSTIGE = [0, 0];
+for (let n = 1; n < MAKSNIVA; n++) KAMPSTIGE.push(KAMPSTIGE[n] + slaatteFor(n) * KAMPXP * n);
+export const kampxpFor = (niva: number) => KAMPSTIGE[Math.min(MAKSNIVA, Math.max(1, niva))];
+export const kampnivaFor = (xp: number) => {
+    let n = 1;
+    while (n < MAKSNIVA && xp >= KAMPSTIGE[n + 1]) n++;
+    return n;
+};
+/** Slåss har sin egen stige. Alle de andre ferdighetene deler den vanlige. */
+export const xpTil = (f: Ferdighet, niva: number) =>
+    f === 'slaas' ? kampxpFor(niva) : xpFor(niva);
+export const nivaI = (f: Ferdighet, xp: number) => (f === 'slaas' ? kampnivaFor(xp) : nivaFor(xp));
+/** Fra den gamle stigen til den nye, med samme nivå og like langt på vei til det neste. */
+export const nyKampxp = (xp: number) => {
+    const n = nivaFor(xp),
+        del = n < MAKSNIVA ? (xp - xpFor(n)) / (xpFor(n + 1) - xpFor(n)) : 0;
+    return Math.round(
+        kampxpFor(n) + Math.max(0, del) * (kampxpFor(Math.min(MAKSNIVA, n + 1)) - kampxpFor(n))
+    );
+};
 export type Xp = Record<Ferdighet, number>;
 export const nullXp = (): Xp => Object.fromEntries(Object.keys(FERDIGHET).map((k) => [k, 0])) as Xp;
 
@@ -401,8 +432,6 @@ export const LAASER: Partial<Record<Ferdighet, [number, string][]>> = {
         [50, 'Hylla bak fossen'],
     ],
 };
-/** Hvor langt du er kommet, 0-1. De første nivåene teller mest, så du merker dem i neste kamp. */
-const styrken = (niva: number) => Math.sqrt((niva - 1) / (MAKSNIVA - 1));
-export const skadeAv = (vaapen: number, niva: number) =>
-    VAAPEN[vaapen].kraft * (1 + styrken(niva) * 0.65);
-export const livAv = (niva: number) => 60 + Math.round(styrken(niva) * 60);
+/** Hvert kampnivå gir alltid det samme: 1 % skade, 2 liv og 1 vern. */
+export const skadeAv = (vaapen: number, niva = 1) => VAAPEN[vaapen].kraft * (1 + (niva - 1) * 0.01);
+export const livAv = (niva: number) => 60 + (niva - 1) * 2;

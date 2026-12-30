@@ -36,9 +36,9 @@ describe('det neste du kan få', () => {
     });
     it('sier alltid hva det gir, i forhold til det du har', () => {
         const u = { ...TOMT, klaer: 1 as Trinn, oks: 1 as Trinn, vaapen: 1 as Trinn };
-        expect(gevinsten(u, 'klaer', 2, 1)).toBe('Tåler mer');
-        expect(gevinsten(u, 'hjelm', 2, 1)).toBe('Tåler mer');
-        expect(gevinsten(u, 'vaapen', 2, 1)).toBe('Gjør 8 skade, nå 6');
+        expect(gevinsten(u, 'klaer', 2, 1)).toBe('Vern 16 → 30 (+14)');
+        expect(gevinsten(u, 'hjelm', 2, 1)).toBe('Vern 0 → 9 (+9)');
+        expect(gevinsten(u, 'vaapen', 2, 1)).toBe('Skade 6 → 8 (+2)');
         expect(gevinsten(u, 'oks', 2, 1)).toBe('Halvannen gang så rask som steinøksa');
         expect(gevinsten(u, 'hakke', 1, 1)).toBe('Da kan du hakke i stein');
         expect(gevinsten(u, 'sekk', 1, 1)).toBe('10 plasser, nå 4');
@@ -51,7 +51,7 @@ describe('det neste du kan få', () => {
     it('viser at tallet på skade går opp for hvert våpen, også når det er rundet av', () => {
         for (const slaas of [1, 8, 20, 40])
             for (let n = 1; n <= 5; n++) {
-                const [a, b] = gevinsten({ ...TOMT, vaapen: (n - 1) as Trinn }, 'vaapen', n, slaas)
+                const [b, a] = gevinsten({ ...TOMT, vaapen: (n - 1) as Trinn }, 'vaapen', n, slaas)
                     .match(/\d+/g)!
                     .map(Number);
                 expect(a, `våpen ${n} på nivå ${slaas}`).toBeGreaterThan(b);
