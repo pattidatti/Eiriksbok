@@ -1,5 +1,14 @@
 // Monstrene. Ren regning uten grafikk, så den kan kjøres i tester, i spillet og på tjeneren.
 
+import {
+    bukken,
+    bukkesaar,
+    bukkesoner,
+    skadBukk,
+    stegBukk,
+    type Brua,
+    type Bukkeslag,
+} from './bukk';
 import { DRONN, TVIST } from './haug';
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
@@ -43,7 +52,7 @@ export type Tilstand =
  * Oppgaven en tusse har i en leir. Vakten blåser i horn når den ser deg, kasteren kaster stein fra avstand,
  * og skjoldet må tas bakfra eller med det tunge slaget.
  */
-export type Verv = 'vakt' | 'kaster' | 'skjold' | Sjef;
+export type Verv = 'vakt' | 'kaster' | 'skjold' | Sjef | Bukkeslag;
 /** Sjefene i festningene. Hver av dem har to slag bare han har. */
 export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud';
 export type Sjefen = {
@@ -83,6 +92,9 @@ export const VERV: Verv[] = [
     'slagg',
     'vev',
     'brud',
+    'kje',
+    'bukk',
+    'bruse',
 ];
 export type Kryp = {
     id: number;
@@ -192,7 +204,9 @@ export type Treff =
               | 'svimmel'
               | 'brol'
               | 'horn'
-              | 'blokk';
+              | 'blokk'
+              /** Den store bukken henger etter klauvene. */
+              | 'henger';
           fra: Kryp;
       };
 export type Omgivelse = {
@@ -209,6 +223,8 @@ export type Omgivelse = {
     veien?: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
     /** Er det en kant her, og går det så fort at den ikke klarer å stoppe? */
     utfor?: (x: number, z: number, vx: number, vz: number) => boolean;
+    /** Brua til trollet. Bare bukkene bryr seg om den. */
+    bru?: Brua;
     lengst: number;
     /** Bål som holder de små monstrene unna: de går rundt i mørket utenfor lyset. */
     lys?: { x: number; z: number; r: number }[];
@@ -232,7 +248,7 @@ export const sjefen = (k: Pick<Kryp, 'verv'>) =>
     k.verv && k.verv in SJEFER ? SJEFER[k.verv as Sjef] : null;
 export const livFor = (k: Pick<Kryp, 'dyr' | 'stor' | 'styrke' | 'verv'>) =>
     Math.round(
-        ARTER[k.dyr].liv *
+        (bukken(k)?.liv ?? ARTER[k.dyr].liv) *
             k.styrke *
             (sjefen(k)?.liv ?? 1) *
             (erLeder(k) && !sjefen(k) ? LEDERLIV : 1)
@@ -258,9 +274,9 @@ export const gjorSjef = (k: Kryp, sjef: Sjef) => {
     k.liv = k.maks = livFor(k);
     return k;
 };
-/** De som venter innerst i ei hule. Alle er kjemper, bortsett fra brudgommen. */
+/** De som venter innerst i ei hule. Alle er kjemper, bortsett fra brudgommen og den store bukken. */
 export const erHulesjef = (k: Pick<Kryp, 'dyr' | 'verv'>) =>
-    k.dyr === 'kjempe' || k.verv === 'brud';
+    k.dyr === 'kjempe' || k.verv === 'brud' || k.verv === 'bruse';
 /** Er dere flere, tåler sjefen mer. Det settes før kampen, aldri midt i den. `liv` er for dem som har sitt eget. */
 export const tilpassSjef = (k: Kryp, elever: number, liv = livFor(k)) => {
     const maks = Math.round(liv * (1 + 0.35 * (klem(elever, 1, 6) - 1)));
@@ -268,17 +284,18 @@ export const tilpassSjef = (k: Kryp, elever: number, liv = livFor(k)) => {
 };
 /** Kamp-XP: ti for hvert nivå. Troll og ledere gir mer. */
 export const xpAv = (k: Pick<Kryp, 'dyr' | 'stor' | 'styrke' | 'verv'>) =>
-    KAMPXP * nivaAv(k) * (sjefen(k)?.xp ?? ARTER[k.dyr].xp * (erLeder(k) ? 5 : 1));
+    KAMPXP * nivaAv(k) * (sjefen(k)?.xp ?? bukken(k)?.xp ?? ARTER[k.dyr].xp * (erLeder(k) ? 5 : 1));
 /** Hvor mye det hjelper stedet at den er borte. */
 export const jaktverdi = (k: Pick<Kryp, 'styrke'>) => 0.35 * k.styrke;
 /** Hvor bred den er og hvor langt den når. Trollene er store fra før, så der teller ikke størrelsen. */
 export const breddeAv = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
-    sjefen(k)?.bred ?? ARTER[k.dyr].r * (ARTER[k.dyr].tung > 2 ? 1 : (k.stor ?? 1));
+    sjefen(k)?.bred ?? bukken(k)?.r ?? ARTER[k.dyr].r * (ARTER[k.dyr].tung > 2 ? 1 : (k.stor ?? 1));
 export const rekkeAv = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
-    sjefen(k)?.rekke ?? ARTER[k.dyr].rekke * (ARTER[k.dyr].tung > 2 ? 1 : (k.stor ?? 1));
+    sjefen(k)?.rekke ??
+    (bukken(k) ? 5 : ARTER[k.dyr].rekke * (ARTER[k.dyr].tung > 2 ? 1 : (k.stor ?? 1)));
 /** Hvor tung den er. En sjef lar seg ikke dytte, uansett hva slags dyr han er. */
 export const tungAv = (k: Pick<Kryp, 'dyr' | 'verv'>) =>
-    Math.max(ARTER[k.dyr].tung, sjefen(k) ? 5 : 0);
+    bukken(k)?.tung ?? Math.max(ARTER[k.dyr].tung, sjefen(k) ? 5 : 0);
 
 let nr = 1;
 export const nyId = () => nr++;
@@ -317,21 +334,23 @@ export const nyttKryp = (dyr: Dyr, x: number, z: number, styrke = 1, id = nr++):
 };
 /** Den som ligger nede eller spiser, tar halvannen gang så mye. Den som sover, får seg en ordentlig smell. */
 export const saarbar = (k: Kryp) =>
-    k.sover
-        ? 4
-        : k.t === 'nede' || k.t === 'spis'
-          ? k.konge || k.tvist
-              ? 2
-              : 1.5
-          : // Så lenge kongen har gryta på hodet, preller det meste av.
-            k.konge && harGryta(k)
-            ? 0.5
-            : // Skallet til Øretvisten er hardt, og under jorda når du ham nesten ikke.
-              k.tvist
-              ? graver(k)
-                  ? 0.05
-                  : 0.4
-              : 1;
+    bukken(k)
+        ? bukkesaar(k)
+        : k.sover
+          ? 4
+          : k.t === 'nede' || k.t === 'spis'
+            ? k.konge || k.tvist
+                ? 2
+                : 1.5
+            : // Så lenge kongen har gryta på hodet, preller det meste av.
+              k.konge && harGryta(k)
+              ? 0.5
+              : // Skallet til Øretvisten er hardt, og under jorda når du ham nesten ikke.
+                k.tvist
+                ? graver(k)
+                    ? 0.05
+                    : 0.4
+                : 1;
 /** Det kongen har på seg, faller av når han mister livet sitt: først gryta, så kappa. */
 export const KONGEDEL = { gryte: 0.68, kappe: 0.34 };
 export const harGryta = (k: Kryp) => k.liv > k.maks * KONGEDEL.gryte;
@@ -591,7 +610,8 @@ const iSone = (q: Sone, x: number, z: number, r: number) => {
     return fram > -0.5 && fram < q.l && Math.abs(side) < q.b + r;
 };
 /** Alle stedene slaget den lader opp, kommer til å treffe. Gjelder steiner og de store slagene til sjefene. */
-export const soner = (k: Her): Sone[] => {
+export const soner = (k: Her & Pick<Kryp, 'verv'>): Sone[] => {
+    if (bukken(k)) return bukkesoner(k);
     if (sikter(k)) return [{ form: 'ring', ...steinmaal(k), r: STEINBREDDE }];
     if (graver(k)) return [{ form: 'ring', x: k.x, z: k.z, r: TVIST.grav.r }];
     const q = storslag(k);
@@ -602,7 +622,7 @@ export const tryggeSoner = (k: Her): Sone[] => {
     return (q && STORSLAG[q.navn].trygge?.(k, q.d)) || [];
 };
 /** Treffer det slaget den lader opp nå, akkurat her? */
-export const treffesAv = (k: Her, x: number, z: number, r = 0) =>
+export const treffesAv = (k: Her & Pick<Kryp, 'verv'>, x: number, z: number, r = 0) =>
     soner(k).some((q) => iSone(q, x, z, r)) && !tryggeSoner(k).some((q) => iSone(q, x, z, -r));
 /** Et slag som treffer et sted du kan se, og ikke der våpenet lander. */
 export const langt = (k: Pick<Kryp, 'slag'>) => sikter(k) || graver(k) || !!storslag(k);
@@ -612,6 +632,7 @@ export const varseltid = (k: Pick<Kryp, 'dyr' | 't' | 'slag' | 'verv'>) => {
     if (sikter(k)) return STEINTID;
     if (graver(k)) return TVIST.grav.tid;
     const q = storslag(k);
+    if (bukken(k)) return bukken(k)!.varsel;
     return q ? STORSLAG[q.navn].tid : (sjefen(k)?.varsel ?? ARTER[k.dyr].varsel);
 };
 /** Kong Krimskrams har også et slag nummer 2, men han stormer. */
@@ -659,6 +680,7 @@ export const skad = (
     const dekket = dekker(k, dytt, fraX, fraZ),
         s = virkning(k, skade, fraX, fraZ, dytt),
         blaaste = blaaser(k);
+    if (bukken(k)) return skadBukk(k, s, fraX, fraZ, dytt, hendt);
     if (dekket) hendt.push({ slag: 'blokk', fra: k });
     k.liv -= s;
     k.truffet = 0.16;
@@ -745,6 +767,7 @@ const sovVidere = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
 /** Så lenge Fimbulven er i lufta før han lander. */
 export const SPRANGTID = 0.45;
 export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
+    if (bukken(k)) return stegBukk(k, dt, o, hendt);
     const a = ARTER[k.dyr],
         tung = tungAv(k),
         r = o.stoffer.rute(k.x, k.z);

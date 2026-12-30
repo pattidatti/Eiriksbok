@@ -171,6 +171,10 @@ import { Haugen, type Haugmaal } from './haug';
 import { Borghild } from './hendelser/haugen';
 import { Perpost } from './hendelser/perpost';
 import { Bryllup } from './bryllup';
+import { bukken } from './regler/bukk';
+import { Brutroll } from './brutroll';
+import { Brutrollet } from './hendelser/brutrollet';
+import { glemBrua } from './scene/brua';
 import { glemBryllup } from './scene/bryllup';
 import { Oye } from './scene/frisikt';
 import { Forberedelser } from './forbered';
@@ -292,6 +296,9 @@ export class Spill {
     /** Bryllupet: inne i berget, og Per Post ute. */
     readonly bryllup = new Bryllup(this);
     readonly perpost = new Perpost(this);
+    /** Trollbrua: natta du passer den, og trollet ute. */
+    readonly brutroll = new Brutroll(this);
+    readonly brutrollet = new Brutrollet(this);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -615,6 +622,7 @@ export class Spill {
             this.krims.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             this.haug.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             this.bryllup.skyvUt((x, z, m) => rundt(p, x, z, m + r));
+            this.brutroll.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             return;
         }
         const bunn = y ?? bakke(p.x, p.z);
@@ -623,6 +631,7 @@ export class Spill {
         this.natur.kolliderer(p.x, p.z, r, p, y);
         this.borghild.skyvUt(p, r);
         this.perpost.skyvUt(p, r);
+        this.brutrollet.skyvUt(p, r, bunn);
     };
     private kameraverden: Kameraverden = {
         hoyder: this.hoyder,
@@ -678,6 +687,10 @@ export class Spill {
     trykkVed(x: number, z: number) {
         return this.samfunn.trykkVed(x, z);
     }
+    /** Landet rundt et rom som ligger ute i det: trollryggen og trollbrua. */
+    get fjernt() {
+        return this.haug.fjern ?? this.brutroll.fjern;
+    }
     get farten() {
         return this.nede > 0 ? 0 : Math.hypot(this.kropp.v.x, this.kropp.v.z);
     }
@@ -692,7 +705,7 @@ export class Spill {
         this.vegger = [...this.by.vegger, ...this.samfunn.vegger];
     }
     /** Et troll eller en kjempe faller: verden holder pusten et øyeblikk, så du rekker å se det. */
-    private sisteSlag(k: Kryp) {
+    sisteSlag(k: Kryp) {
         const j = this.jeg,
             stor = ruver(k),
             dx = k.x - j.x,
@@ -717,7 +730,8 @@ export class Spill {
     drepte(k: Kryp) {
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
-        this.sisteSlag(k);
+        // Storebukken faller lenge før han er regnet som slått. Se iElva i brutroll.ts.
+        if (k.verv !== 'bruse') this.sisteSlag(k);
         this.andreDrepte(k);
         if (!this.hule) return;
         if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
@@ -2150,6 +2164,7 @@ export class Spill {
         // Et slag kaster deg av dyret, om det ikke er jerven du sitter på.
         if (dytt && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
+        this.brutroll.truffet(dytt, (j.x - fx) / d, (j.z - fz) / d);
         j.blink = 0.18;
         this.frys = 0.06;
         this.kamera.stot(0.2);
@@ -2507,7 +2522,10 @@ export class Spill {
         const { x, z } = this.jeg;
         return !this.hule && (this.oya.egen || Math.hypot(x, z) < BYRADIUS)
             ? this.sp.bank
-            : undefined;
+            : // Hos brutrollet også, så en full sekk aldri stopper natta.
+              this.brutroll.her
+              ? this.sp.bank
+              : undefined;
     }
     lagTing(op: Oppskrift) {
         const s = this.sp,
@@ -2532,7 +2550,7 @@ export class Spill {
             if (s.sekk.length >= plasser) return false;
             lag(s.sekk, op, bank);
             this.nySekk(plasser);
-        } else if (!lag(s.sekk, op, bank)) {
+        } else if (!lag(s.sekk, op, bank) && !(this.brutroll.her && lag(s.bank, op, s.sekk))) {
             this.fullSekk('Selg noe, eller legg det i banken.');
             return false;
         }
@@ -2760,9 +2778,10 @@ export class Spill {
         this.krims.gikkInn();
         this.haug.gikkInn(vaakner);
         this.bryllup.gikkInn();
-        // På ryggen skal du se landet du går gjennom.
-        this.kamera.vipp = this.haug.her ? 0.42 : 0.72;
-        this.kamera.avstand = this.haug.her ? 11 : 9.5;
+        this.brutroll.gikkInn();
+        // På ryggen skal du se landet du går gjennom, og på brua hvem som kommer.
+        this.kamera.vipp = this.haug.her ? 0.42 : this.brutroll.her ? 0.5 : 0.72;
+        this.kamera.avstand = this.fjernt ? 11 : 9.5;
         gjor(this.sp, sted ? 'smaahule' : 'hule');
         this.tavle.sett({ rom });
         // Den store kista fylles igjen i morgen.
@@ -2848,8 +2867,8 @@ export class Spill {
     private storkista(h: Smaahule, s: Skatt) {
         const g = this.sp.gjort;
         g[`kiste:${h.id}`] = this.idag();
-        // Hushatten får du av Borghild selv, og brudekrona av Astrid.
-        if (h.id !== 'haug' && h.id !== 'bryllup')
+        // Hushatten får du av Borghild selv, brudekrona av Astrid og bukkehornene av brutrollet.
+        if (h.id !== 'haug' && h.id !== 'bryllup' && h.id !== 'brutroll')
             this.skatter.fra(`hule:${h.id}`, s.x, this.gulv(s.x, s.z), s.z, 0.35);
         this.hjertestein(h.id);
     }
@@ -2874,6 +2893,7 @@ export class Spill {
         this.krims.gikkUt();
         this.haug.gikkUt();
         this.bryllup.gikkUt();
+        this.brutroll.gikkUt();
         h.scene.dispose();
         this.hule = null;
         this.kamera.iHule(null);
@@ -2966,6 +2986,7 @@ export class Spill {
         this.krims.steg(dt);
         this.haug.steg(dt, dt0);
         this.bryllup.steg(dt, dt0);
+        this.brutroll.steg(dt, dt0);
         this.kongesal.steg(dt);
         this.samspill.steg(dt);
         this.skatter.steg(dt0);
@@ -2978,11 +2999,12 @@ export class Spill {
         this.tyven.steg(dt);
         this.borghild.steg(dt);
         this.perpost.steg(dt);
+        this.brutrollet.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
         // Sola venter på eleven som fortsatt velger klær.
         if (this.tavle.s.flyr === 'bok') this.nyMorgen();
-        const langt = this.haug.fjern;
+        const langt = this.fjernt;
         this.himmel.oppdater(dt, langt ? langt.ut(PLASS, j) : PLASS.set(j.x, j.y, j.z));
         langt?.solaHit(this.himmel.sol);
         if (!this.hule) this.natur.skogslys(this.himmel, j.y, j.y - bakke(j.x, j.z));
@@ -3088,7 +3110,7 @@ export class Spill {
                 ? this.hule.scene.fakler
                       .map((p) => ({
                           p,
-                          k: this.haug.fjern ? 0.12 + 0.88 * n : 1,
+                          k: this.fjernt ? 0.12 + 0.88 * n : 1,
                       }))
                       .concat(this.bryllup.lys)
                 : [
@@ -3143,7 +3165,7 @@ export class Spill {
         const port = this.hulene.forPorten ? 0.55 : 1;
         if (!lampe)
             this.lykt.intensity = this.hule
-                ? (mitt ? 50 : 42) * port * (this.haug.fjern ? n * 0.6 : 1)
+                ? (mitt ? 50 : 42) * port * (this.fjernt ? n * 0.6 : 1)
                 : baerer
                   ? n * 15
                   : 0;
@@ -3269,7 +3291,8 @@ export class Spill {
                     this.kongesal.bruk() ??
                     this.krims.bruk() ??
                     this.haug.bruk() ??
-                    this.bryllup.bruk(),
+                    this.bryllup.bruk() ??
+                    this.brutroll.bruk(),
                 baal = this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)),
                 ut = this.hule.h.snarvei,
                 st = [
@@ -3286,10 +3309,14 @@ export class Spill {
                 );
             const vaktet =
                 s?.id === 'kH' &&
-                this.fiender.liste.some(
-                    // Har du listet deg forbi den som sover, er kista din.
-                    (k) => k.t !== 'dod' && !k.sover && romVed(this.hule!.h, k.hx, k.hz).i === s.rom
-                );
+                (this.brutroll.vakter ||
+                    this.fiender.liste.some(
+                        // Har du listet deg forbi den som sover, er kista din.
+                        (k) =>
+                            k.t !== 'dod' &&
+                            !k.sover &&
+                            romVed(this.hule!.h, k.hx, k.hz).i === s.rom
+                    ));
             if (s && vaktet)
                 b = {
                     tekst: 'Kista er vaktet',
@@ -3306,9 +3333,13 @@ export class Spill {
                         this.taSkatt(s);
                     },
                 };
-            else if (st)
+            else if (st && !(this.brutroll.her && konge))
                 b = {
-                    tekst: this.haug.her ? 'Klatre ned' : 'Klatre opp',
+                    tekst: this.haug.her
+                        ? 'Klatre ned'
+                        : this.brutroll.her
+                          ? 'Gå fra brua'
+                          : 'Klatre opp',
                     gjor: () => this.gaaUt(),
                 };
             else if (konge) b = konge;
@@ -3323,6 +3354,7 @@ export class Spill {
                 this.tyven.bruk() ??
                 this.borghild.bruk() ??
                 this.perpost.bruk() ??
+                this.brutrollet.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??
@@ -3523,7 +3555,7 @@ export class Spill {
                 this.hule.dypest = n;
                 if (n === PORTEN && !sted)
                     this.tavle.nyttSted('Haugkallens port', 'Hvil ved bålet. Så går du inn.');
-                if (n === innerst && (!sted || sted.sjef)) {
+                if (n === innerst && (!sted || sted.sjef) && !this.brutroll.her) {
                     this.tavle.nyttSted(sjefsnavn, sted?.sjef?.under ?? 'Kjempa under Dalen');
                     lyd('brol');
                 }
@@ -3538,7 +3570,7 @@ export class Spill {
                     'varsel'
                 );
             this.sjefsliv = k ? k.liv : 1e9;
-            if (k && n === innerst && !this.bryllup.film)
+            if (k && (n === innerst || this.brutroll.her) && !this.bryllup.film)
                 this.tavle.sett({
                     sjef: {
                         navn: sjefsnavn,
@@ -3637,7 +3669,7 @@ export class Spill {
         const j = this.jeg,
             c = this.kamera.c.position,
             // Går du på noe som beveger seg, er landet et annet sted enn du er. Se haug.ts.
-            fjern = this.haug.fjern;
+            fjern = this.fjernt;
         if (fjern) fjern.ferdig(this.kamera.c);
         const [x, z] = fjern ? [fjern.c.position.x, fjern.c.position.z] : this.midten();
         this.grafikk.fjern = fjern;
@@ -3715,7 +3747,8 @@ export class Spill {
         this.folk.ferdig();
         this.flokk.tom();
         for (const k of this.fiender.liste)
-            if (!k.tvist)
+            // Bukkene Bruse er geiter, og dem tegner brua selv.
+            if (!k.tvist && !bukken(k))
                 this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
         this.tyven.tegnTusser(this.flokk);
         this.bryllup.tegnTroll(this.flokk);
@@ -3793,11 +3826,14 @@ export class Spill {
         this.haug.gikkUt();
         this.bryllup.gikkUt();
         glemKrims();
+        this.brutroll.gikkUt();
         glemBryllup();
+        glemBrua();
         glemRygg();
         this.tyven.dispose();
         this.borghild.dispose();
         this.perpost.dispose();
+        this.brutrollet.dispose();
         this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();

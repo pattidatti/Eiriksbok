@@ -1,5 +1,6 @@
 // Alt som glimter, brenner, ryker og spruter, og flatene krukkene legger på bakken.
 
+import { bukken } from '../regler/bukk';
 import * as T from 'three';
 import {
     ARTER,
@@ -20,7 +21,7 @@ import { ball, dreid, lokk, slange, stang } from './former';
 import { Flekker, Ild, Ildsted, type Ildfarge } from './ild';
 import * as mod from './modeller';
 import { tingmodell } from './tingdeler';
-import { FALL, HOYDE } from './monstre';
+import { FALL, hoydenTil } from './monstre';
 import { Myk } from './myk';
 
 type Bit = {
@@ -765,7 +766,7 @@ export class Effekter {
             // Monsteret løser seg opp i mørke dotter og noen lysende prikker som stiger.
             // Et nytt treff: en stjerne som smeller, størst på det første bildet.
             if (k.truffet > (this.sist.get(k.id) ?? 0) + 0.02) {
-                const h = HOYDE[k.dyr] * (k.stor ?? 1),
+                const h = hoydenTil(k),
                     mot = Math.atan2(meg.x - k.x, meg.z - k.z);
                 this.smell.push({
                     x: k.x + Math.sin(mot) * a.r * 0.8,
@@ -778,9 +779,10 @@ export class Effekter {
             }
             this.sist.set(k.id, k.truffet);
             if (k.t !== 'dod') this.borte.delete(k.id);
-            else if (k.tid >= FALL[k.dyr].los && !this.borte.has(k.id)) {
+            // Bukkene er ikke borte. De bader.
+            else if (!bukken(k) && k.tid >= FALL[k.dyr].los && !this.borte.has(k.id)) {
                 this.borte.add(k.id);
-                const st = HOYDE[k.dyr] * 0.42 * (k.stor ?? 1),
+                const st = hoydenTil(k) * 0.42,
                     y = hoydeAv(k) + st * 0.5,
                     n = k.dyr === 'kjempe' ? 3 : 1;
                 this.sprut(k.x, y, k.z, 14 * n, ['#4a3b6e', '#6d5a99', '#352a52', '#8f7bb8'], {
@@ -803,9 +805,13 @@ export class Effekter {
                     spred: st,
                 });
             }
-            if (k.dyr !== 'kjempe' && (k.liv < k.maks ? k.t !== 'dod' : KAMP.includes(k.t))) {
+            if (
+                k.dyr !== 'kjempe' &&
+                k.verv !== 'bruse' &&
+                (k.liv < k.maks ? k.t !== 'dod' : KAMP.includes(k.t))
+            ) {
                 // Stripa er like bred som dyret, så en flokk ikke blir én lang strek.
-                const y = hoydeAv(k) + HOYDE[k.dyr] * (k.stor ?? 1),
+                const y = hoydeAv(k) + hoydenTil(k),
                     bredde = k.dyr === 'troll' ? 1.2 : erLeder(k) ? 1.1 : 0.62;
                 strek(this.bak, k.x, y, k.z, 0, 1, bredde);
                 strek(

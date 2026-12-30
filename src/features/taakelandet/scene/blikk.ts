@@ -10,12 +10,14 @@ import { Sikt } from './sikt';
 
 const SINT = ['jag', 'varsel', 'slag', 'pust'];
 /** Hvor ruvende den er: 0 for ulv og tusse, 1 for et troll, mer for høvdinger og kjemper. */
-export const ruver = (k: Pick<Kryp, 'dyr' | 'stor'>) =>
-    k.dyr === 'kjempe'
-        ? 1.7 * (k.stor ?? 1)
-        : k.dyr === 'troll'
-          ? 1 * (k.stor ?? 1)
-          : klem((ARTER[k.dyr].r * (k.stor ?? 1) - 0.9) * 1.4, 0, 1);
+export const ruver = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
+    k.verv === 'bruse'
+        ? 1.3
+        : k.dyr === 'kjempe'
+          ? 1.7 * (k.stor ?? 1)
+          : k.dyr === 'troll'
+            ? 1 * (k.stor ?? 1)
+            : klem((ARTER[k.dyr].r * (k.stor ?? 1) - 0.9) * 1.4, 0, 1);
 
 export class Blikk {
     /** 0-1: hvor midt i en kamp du er. */

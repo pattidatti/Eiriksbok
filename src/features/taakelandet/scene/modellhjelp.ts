@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { Funnslag } from '../regler/funn';
 import { leggInnDyr, type Dyreslag } from './dyremodeller';
 import { harMal, leggInnMal } from './funnmodeller';
-import type { Ridedyrid } from '../regler/ridedyr';
+import type { Dyreform } from './ridedyrmodeller';
 import type { Trinn } from '../regler/ting';
 import type { Bestilling, Levering, Tall } from './modellarbeider';
 import { leggInnRide, ridenavn } from './rideflokk';
@@ -72,7 +72,7 @@ export class Modellhjelp {
     dyr(slag: Dyreslag, enkel: boolean) {
         return this.send(`${slag}${enkel ? '-' : '+'}`, { dyr: slag, enkel });
     }
-    ride(ride: Ridedyrid, sal: Trinn | null, fin: number) {
+    ride(ride: Dyreform, sal: Trinn | null, fin: number) {
         return this.send(ridenavn(ride, sal, fin), { ride, sal, fin });
     }
     dispose() {

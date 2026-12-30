@@ -2676,6 +2676,67 @@ const brudekrone = () => {
     }
     return b;
 };
+/** Hjelmen med hornene til Store Bukken Bruse. De ruller seg nesten helt rundt. */
+const bukkehorn = () => {
+    const b = ny(),
+        STAAL = '#8f93a8',
+        BRONSE = '#d9a24a';
+    ball(b, 0.33, STAAL, 0, 0.36, -0.01, 0, 0, 0, [1.04, 0.86, 1.06], 2);
+    ring(b, 0.325, 0.04, BRONSE, TAU, 22, 0, 0.36, -0.01, Math.PI / 2);
+    // Ragg langs kanten og en kam på toppen.
+    for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * TAU;
+        ball(
+            b,
+            0.06,
+            i % 2 ? '#453f55' : '#5b5468',
+            Math.sin(a) * 0.335,
+            0.315,
+            Math.cos(a) * 0.335 - 0.01,
+            0,
+            a,
+            0,
+            [1, 1.2, 0.6],
+            1
+        );
+    }
+    for (let i = 0; i < 6; i++)
+        ball(
+            b,
+            0.055,
+            i % 2 ? '#d9d2e6' : '#8f86a6',
+            0,
+            0.655 - Math.abs(i - 2) * 0.022,
+            0.16 - i * 0.075,
+            0,
+            0,
+            0,
+            [0.7, 1.3, 1],
+            1
+        );
+    for (const s of [-1, 1]) {
+        ring(b, 0.115, 0.035, BRONSE, TAU, 12, s * 0.26, 0.47, 0, 0, Math.PI / 2 - s * 0.3, 0);
+        slange(
+            b,
+            [
+                [s * 0.24, 0.46, 0],
+                [s * 0.42, 0.66, -0.06],
+                [s * 0.6, 0.62, -0.2],
+                [s * 0.68, 0.4, -0.18],
+                [s * 0.62, 0.24, 0.02],
+                [s * 0.58, 0.28, 0.2],
+                [s * 0.68, 0.4, 0.26],
+            ],
+            0.1,
+            0.014,
+            (x, y, z) => (Math.sin(z * 60 + y * 46 + Math.abs(x) * 24) > 0 ? '#f0dcae' : '#c7a468'),
+            24,
+            8
+        );
+    }
+    ball(b, 0.05, '*#ffd15a', 0, 0.42, 0.33, 0, 0, 0, 1, 1);
+    return b;
+};
 /** Røyken fra pipa. */
 const hattroyk = () => {
     const b = ny();
@@ -2685,6 +2746,7 @@ const hattroyk = () => {
 export const HATTDELER = {
     hushatt,
     brudekrone,
+    bukkehorn,
     hattroyk,
     krimskrone,
     krimsunge,

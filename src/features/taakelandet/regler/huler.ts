@@ -1,6 +1,7 @@
 // De små, hemmelige hulene. De står ikke på noe kart før noen har funnet dem.
 
 import { FURUA, HAUGPLAN, TVIST } from './haug';
+import { BRUA, BRUPLAN, BRUSE, ENDE } from './brutroll';
 import { BERGET, BRYLLUPSPLAN, GYLLEN, INNGANG } from './bryllup';
 import { KRIMSPLAN, type Plan } from './krims';
 import type { Dyr } from './kryp';
@@ -10,7 +11,7 @@ export type Hulekjempe = {
     navn: string;
     under: string;
     /** Det som ligger igjen på gulvet der den slår. */
-    slag: 'is' | 'ild' | 'konge' | 'tvist' | 'brud';
+    slag: 'is' | 'ild' | 'konge' | 'tvist' | 'brud' | 'bruse';
     niva: number;
     /** Livet, når det ikke skal følge nivået. */
     liv?: number;
@@ -385,11 +386,41 @@ export const HULER: Smaahule[] = (
                 ['suppe', 2],
             ],
         },
+        {
+            // Brua til trollet. Alt skjer oppå den. Se brutroll.ts.
+            id: 'brutroll',
+            navn: 'Trollbrua',
+            om: 'I natt er det du som er trollet',
+            rykte: 'Vest for byen sitter det et troll og gråter. Høyt!',
+            // Du kommer ut der stien fra byen går opp på brua.
+            x: BRUA.x + ENDE - 0.6,
+            z: BRUA.z,
+            r: Math.PI / 2,
+            sone: 0,
+            dyp: 5,
+            hvem: [[], [], []],
+            sjef: {
+                navn: BRUSE.navn,
+                under: 'Lokk ham inn i en sperring!',
+                slag: 'bruse',
+                niva: BRUSE.niva,
+                liv: BRUSE.liv,
+                farge: [1, 1, 1],
+                oye: '#ffd75a',
+            },
+            plan: BRUPLAN,
+            kobber: 140,
+            skatt: [
+                ['gullskaal', 2],
+                ['bukkeragg', 3],
+                ['suppe', 2],
+            ],
+        },
     ] satisfies Raa[] as Raa[]
 ).map((h, nr) => ({ ...h, nr }));
 
 /** De som har en åpning i berget. Ryggen til trollungen har ingen. */
-export const AAPNINGER = HULER.filter((h) => !h.plan?.rygg && !h.plan?.fest);
+export const AAPNINGER = HULER.filter((h) => !h.plan?.rygg && !h.plan?.fest && !h.plan?.bru);
 
 /** Tallet hula bygges av. Den ser lik ut for alle, og er ny i morgen. */
 export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag % 1000);
@@ -411,3 +442,6 @@ export const HJERTESTEINER = HULER.length + 2;
 
 /** Den første hula: kort, og med et ordentlig troll til slutt. Målet dagen etter den første natta går hit. */
 export const TROLLHULA = HULER.find((h) => h.id === 'snork') ?? HULER[0];
+
+/** Brua til trollet vest for byen. */
+export const TROLLBRUA = HULER.find((h) => h.id === 'brutroll')!;

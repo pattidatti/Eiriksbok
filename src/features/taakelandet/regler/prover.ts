@@ -56,7 +56,8 @@ export type Provested =
     /** Tyven i byen, og hula han løp til. */
     | 'krims'
     | 'haug'
-    | 'bryllup';
+    | 'bryllup'
+    | 'brutroll';
 export type Krav = {
     /** Det som telles, med få ord. */
     navn: string;

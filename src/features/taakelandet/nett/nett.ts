@@ -385,7 +385,11 @@ export class Nett {
                     const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),
                         m = s.hule ? undefined : s.villmark.leder.deles();
                     // Også den som er på vei opp akkurat nå.
-                    for (const id of s.hule ? aapnePorter(s.sp, s.hule.h.fro) : [])
+                    for (const id of s.brutroll.her
+                        ? s.brutroll.aapnede
+                        : s.hule
+                          ? aapnePorter(s.sp, s.hule.h.fro)
+                          : [])
                         this.si(['port', id, 1]);
                     this.si(m ? ['kryp', l, m] : ['kryp', l], true);
                     s.fiender.begynnSpeil();
@@ -417,11 +421,15 @@ export class Nett {
             case 'sammen':
                 return s.samspill.sammen(u[1], u[2], u[3], u[4]);
             case 'port':
-                return (s.haug.her ? s.haug : s.bryllup.her ? s.bryllup : s.krims).aapne(
-                    u[1],
-                    true,
-                    !!u[2]
-                );
+                return (
+                    s.haug.her
+                        ? s.haug
+                        : s.bryllup.her
+                          ? s.bryllup
+                          : s.brutroll.her
+                            ? s.brutroll
+                            : s.krims
+                ).aapne(u[1], true, !!u[2]);
             case 'opp':
                 return s.samspill.reist(u[1]);
             case 'tre':

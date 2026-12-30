@@ -5,6 +5,7 @@ import { useVelg } from '../brukspill';
 import { RUNDE } from '../drakt/stoff';
 import { Tegn, type Tegnet } from '../drakt/tegn';
 import { peilingen } from '../maalene';
+import { BOLGER } from '../regler/brutroll';
 import { BYRADIUS } from '../regler/kart';
 import { skiltet } from '../scene/teiger';
 import type { Spill } from '../spill';
@@ -134,7 +135,20 @@ export const Dybde = ({ s }: { s: Spill }) => {
     const rom = useVelg(s, (q) => q.tavle.s.rom),
         antall = useVelg(s, (q) => q.hule?.h.antall ?? 12),
         dypest = useVelg(s, (q) => q.hule?.dypest ?? 0),
-        sekk = useVelg(s, (q) => q.sekkrom);
+        sekk = useVelg(s, (q) => q.sekkrom),
+        bolge = useVelg(s, (q) => q.brutroll.bolge);
+    // På trollbrua er det ett rom, og det som teller, er hvor mange bølger du har stått imot.
+    if (bolge)
+        return (
+            <div className="taake-rom">
+                <div>
+                    {Array.from({ length: BOLGER }, (_, i) => (
+                        <i key={i} className={i + 1 === bolge ? 'her' : i < bolge ? 'vaert' : ''} />
+                    ))}
+                </div>
+                <span>{`Bølge ${bolge} av ${BOLGER}`}</span>
+            </div>
+        );
     return (
         <div className="taake-rom">
             <div>

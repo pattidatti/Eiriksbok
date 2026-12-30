@@ -9,7 +9,7 @@ import { egneFarger, helt, hvitfarge, stoff } from './bygg';
 import { LEDDKODE } from './dyrekropp';
 import { prove } from './forhaand';
 import type { Modellhjelp } from './modellhjelp';
-import { rideform } from './ridedyrmodeller';
+import { rideform, type Dyreform } from './ridedyrmodeller';
 import { salform } from './salmodeller';
 import { synes } from './syn';
 
@@ -58,10 +58,11 @@ export const rideprover = () => [prove(ridestoff(), true, rideskygge())];
 /** Formene som er kommet fra den andre tråden. */
 const klare = new Map<string, T.BufferGeometry>();
 export const leggInnRide = (navn: string, g: T.BufferGeometry) => klare.set(navn, g);
-export const ridenavn = (id: Ridedyrid, sal: Trinn | null, fin: number) =>
+export const ridenavn = (id: Dyreform, sal: Trinn | null, fin: number) =>
     `ride:${id}:${sal ?? 'dyr'}:${fin}`;
-export const lagRide = (id: Ridedyrid, sal: Trinn | null, fin: number) =>
-    sal === null ? rideform(id, fin) : salform(id, sal, fin);
+export const lagRide = (id: Dyreform, sal: Trinn | null, fin: number) =>
+    // Bukkene lar ingen sale dem.
+    sal === null ? rideform(id, fin) : salform(id as Ridedyrid, sal, fin);
 
 const M = new T.Matrix4(),
     Q = new T.Quaternion(),
@@ -132,7 +133,7 @@ export class Rideflokk {
         this.fin = fin;
         this.skygge = skygge ? rideskygge() : null;
     }
-    private hent(id: Ridedyrid, sal: Trinn | null) {
+    private hent(id: Dyreform, sal: Trinn | null) {
         const navn = ridenavn(id, sal, this.fin);
         let e = this.alle.get(navn);
         if (e) return e;
@@ -147,7 +148,7 @@ export class Rideflokk {
         return e;
     }
     /** Lager formene på forhånd, så dyret er klart når du plystrer. Svarer om de er her. */
-    varm(id: Ridedyrid, sal: Trinn | null) {
+    varm(id: Dyreform, sal: Trinn | null) {
         const a = this.hent(id, null),
             b = sal === null || this.hent(id, sal);
         return !!a && !!b;
@@ -157,7 +158,7 @@ export class Rideflokk {
     }
     /** `sal` er null når dyret er vilt. `krenk` er hvor mye det legger seg i svingen. */
     legg(
-        id: Ridedyrid,
+        id: Dyreform,
         sal: Trinn | null,
         p: { x: number; y: number; z: number; r: number; s: number },
         st: Stilling,

@@ -8,6 +8,7 @@ import { HULER, huletall } from './regler/huler';
 import { figurdeler } from './scene/folkdeler';
 import { forberedFolk } from './scene/stiler';
 import { Hulescene } from './scene/hule';
+import { Bruscene, forberedBrua } from './scene/brua';
 import { forberedBryllup } from './scene/bryllup';
 import { Ryggscene, forberedRygg, type Romscene } from './scene/rygg';
 import { forberedKrims } from './scene/krims';
@@ -62,6 +63,12 @@ export class Forberedelser {
         if (!this.harBerg) this.ledig.legg(forberedBryllup(), true);
         this.harBerg = true;
     }
+    private harBru = false;
+    /** Du er i nærheten av trollbrua. */
+    brua() {
+        if (!this.harBru) this.ledig.legg(forberedBrua(), true);
+        this.harBru = true;
+    }
     private *dagens() {
         for (const fro of [this.s.huleFro(), ...HULER.map((h) => huletall(h, this.s.idag()))]) {
             this.regn(fro);
@@ -74,7 +81,11 @@ export class Forberedelser {
         return h;
     }
     private ny = (h: Hule): Romscene =>
-        h.sted?.plan?.rygg ? new Ryggscene(h, this.s.hoy) : new Hulescene(h, this.s.hoy);
+        h.sted?.plan?.rygg
+            ? new Ryggscene(h, this.s.hoy)
+            : h.sted?.plan?.bru
+              ? new Bruscene(h)
+              : new Hulescene(h, this.s.hoy);
     /** Hula med dette tallet, ferdig bygd. Den du får, er din: neste gang lages en ny. */
     hent(fro: number) {
         const h = this.regn(fro),

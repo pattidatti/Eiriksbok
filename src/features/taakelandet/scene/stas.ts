@@ -424,6 +424,8 @@ export class Stas {
             }
             case 'brudekrone':
                 return fast('brudekrone');
+            case 'bukkehorn':
+                return fast('bukkehorn');
             case 'hushatt':
                 fast('hushatt');
                 // Det ryker av pipa. Røyken henger etter når du løper.

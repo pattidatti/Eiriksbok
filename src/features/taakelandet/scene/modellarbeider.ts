@@ -5,6 +5,7 @@ import type { Funnslag } from '../regler/funn';
 import { dyreform, type Dyreslag } from './dyremodeller';
 import { enkelMal, malen, type Mal } from './funnmodeller';
 import type { Ridedyrid } from '../regler/ridedyr';
+import type { Dyreform } from './ridedyrmodeller';
 import type { Trinn } from '../regler/ting';
 import { rideform } from './ridedyrmodeller';
 import { salform } from './salmodeller';
@@ -12,7 +13,7 @@ import { salform } from './salmodeller';
 /** Tallene i en form, uten noe annet. Slik kan den sendes mellom trådene. */
 export type Tall = { navn: string; l: Float32Array; n: number }[];
 /** Et ridedyr, eller salen til det når `sal` er med. */
-export type Ridebestilling = { ride: Ridedyrid; sal: Trinn | null; fin: number };
+export type Ridebestilling = { ride: Dyreform; sal: Trinn | null; fin: number };
 export type Bestilling =
     { funn: Funnslag; celle: number } | { dyr: Dyreslag; enkel: boolean } | Ridebestilling;
 export type Levering =
@@ -43,7 +44,9 @@ self.onmessage = (e: MessageEvent<Bestilling>) => {
         ut = {
             ...b,
             geo: tall(
-                b.sal === null ? rideform(b.ride, b.fin) : salform(b.ride, b.sal, b.fin),
+                b.sal === null
+                    ? rideform(b.ride, b.fin)
+                    : salform(b.ride as Ridedyrid, b.sal, b.fin),
                 alle
             ),
         };

@@ -1,8 +1,9 @@
 // Navnet og nivået over fiendene i nærheten: «Ulv 4». Livsstripa under tegnes i effekter.ts.
 
 import * as T from 'three';
+import { bukken } from '../regler/bukk';
 import { ARTER, erLeder, nivaAv, sjefen, type Kryp } from '../regler/kryp';
-import { HOYDE } from './monstre';
+import { hoydenTil } from './monstre';
 
 /** Så mange lapper er det plass til, og så langt unna leser du dem. */
 const PLASS = 14,
@@ -21,6 +22,7 @@ const LEDERNAVN = {
 const VERVNAVN = { vakt: 'Tussevakt', kaster: 'Steinkaster', skjold: 'Skjoldtusse' } as const;
 export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
     sjefen(k)?.navn ??
+    bukken(k)?.navn ??
     (erLeder(k)
         ? LEDERNAVN[k.dyr]
         : k.verv
@@ -50,7 +52,7 @@ export class Fiendelapper {
     ) {
         const navn = (k: Kryp) => (this.lus && k.dyr === 'edderkopp' ? 'Trollus' : fiendenavn(k)),
             naere = kryp
-                .filter((k) => k.t !== 'dod' && k.dyr !== 'kjempe')
+                .filter((k) => k.t !== 'dod' && k.dyr !== 'kjempe' && k.verv !== 'bruse')
                 .map((k) => ({ k, d: Math.hypot(k.x - meg.x, k.z - meg.z) }))
                 .filter(
                     ({ k, d }) =>
@@ -63,7 +65,7 @@ export class Fiendelapper {
         // Den nærmeste får plassen sin. De bak flytter opp, så tallene aldri ligger oppå hverandre.
         const tatt: [number, number, number, number][] = [];
         for (const { k, d } of naere) {
-            V.set(k.x, hoyde(k) + HOYDE[k.dyr] * (k.stor ?? 1) + 0.12, k.z).project(kam);
+            V.set(k.x, hoyde(k) + hoydenTil(k) + 0.12, k.z).project(kam);
             if (V.z > 1 || Math.abs(V.x) > 1.05 || Math.abs(V.y) > 1.05) continue;
             const e = (this.el[n] ??= this.ny()),
                 rod = farlig(k, mitt),
