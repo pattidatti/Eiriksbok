@@ -30,7 +30,6 @@ export type Sone =
     | {
           slag:
               | 'marked'
-              | 'tavle'
               | 'tomt'
               | 'bank'
               | 'kartrom'
@@ -68,7 +67,7 @@ export const TORGET = {
     klaer: { a: -2.2, d: 36 },
     stall: { a: -1.74, d: 36.5 },
     kartrom: { a: -1.27, d: 36 },
-    tavle: { a: -0.77, d: 25 },
+    utroper: { a: -0.77, d: 25 },
     fontene: { a: -0.42, d: 25.5 },
     taarn: { a: -0.58, d: 35 },
     tomt: { a: -0.17, d: 36 },
@@ -92,7 +91,6 @@ const MODELLER: Record<string, () => T.BufferGeometry> = {
     stall: stallhus,
     fontene: del.fontene,
     bytre: del.bytre,
-    tavle: del.tavle,
     lykt: del.lykt,
     tonne: del.tonne,
     kasse: del.kasse,
@@ -380,15 +378,12 @@ export class By {
         this.fontene = [fox, H, foz];
         vegger.push({ x: fox, z: foz, hl: 2.45, hb: 2.45, r: 0, rund: true, y1: H + 0.86 });
         flater.push({ x: fox, z: foz, hl: 2.45, hb: 2.45, r: 0, y: H + 0.72, rund: true });
-        const TA = TORGET.tavle.a,
-            [tx, tz] = paa(TA, TORGET.tavle.d);
-        sett('tavle', tx, tz, TA + Math.PI);
-        skilt('tavle', 'mast', [tx, tz], TA + Math.PI, 0, 0, 4.7);
-        vegg(tx, tz, 3.2, 0.4, TA + Math.PI, 3.1);
-        this.soner.push({ slag: 'tavle', x: tx * 0.9, z: tz * 0.9, r: 2.6 });
         {
-            const [x, z] = ut(tx, tz, TA + Math.PI, 2.25, 0.5);
-            this.arbeid.push({ slag: 'staa', x, z, r: TA + Math.PI, rolle: 'utroper' });
+            // Rolf roper ut nyhetene her, der alle går forbi.
+            const { a, d } = TORGET.utroper,
+                [x, z] = paa(a, d);
+            this.arbeid.push({ slag: 'staa', x, z, r: a + Math.PI, rolle: 'utroper' });
+            skilt('utroper', 'stolpe', [x, z], a + Math.PI, -3.2, -0.6, 3.3);
         }
 
         /* ---------- de store husene rundt torget ---------- */

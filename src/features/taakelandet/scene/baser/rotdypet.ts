@@ -710,7 +710,6 @@ export const tegn = (t: Tegner) => {
     const gr = t.mot(6, 15.5);
     t.bygg('rot_hatt', 6, 15.5, gr);
     t.bruk('gryte', 6, 15.5, gr, { folk: [-1.5, 0.2], skilt: ['mast', 0, -1.9, 6.8] });
-    t.bruk('tavle', -13.5, 1.5, 1.68, { folk: [2.4, 0.4], skilt: ['mast', 0, 0, 4.7] });
     t.bruk('skyss', -10, 13.5, 2.5, { folk: [2.6, 1], skilt: ['stolpe', -3, 0, 3.3, -1] });
     t.sett('langbord', 9.6, 18.6, gr);
     t.folk('sitte', 9.9, 19.4, gr);

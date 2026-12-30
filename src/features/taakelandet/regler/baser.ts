@@ -1,5 +1,5 @@
 // Basene: stedene eleven bor og jobber fra på vei gjennom landet. Rekkefølgen og nivåene er bestemt i
-// docs/eventyrmarka/VERDENSPLAN.md, del 3. Tavla, monstrene, skyssen og kartet leser herfra. `baser.test.ts` passer
+// docs/eventyrmarka/VERDENSPLAN.md, del 3. Småjobbene, monstrene, skyssen og kartet leser herfra. `baser.test.ts` passer
 // på at hver base har det den skal ha.
 
 import { BYRADIUS, STED } from './kart';
@@ -14,7 +14,7 @@ export type Base = {
     /** Nivåene på fiendene rundt basen. */
     fra: number;
     til: number;
-    /** Det du henter her, og som tavla spør etter. */
+    /** Det du henter her, og som folk der ber deg om. */
     varer: Tingen[];
     /** Har den ovn og smie? Det er én slik i hvert land, så elevene får bruk for hverandre. */
     verksted: boolean;

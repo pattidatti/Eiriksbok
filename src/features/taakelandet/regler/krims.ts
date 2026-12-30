@@ -281,6 +281,7 @@ export type Replikk = [hvem: string, tekst: string, gest?: Gest];
 /** Høyst ti ord i hver, og én ting om gangen. */
 export const SIER = {
     roper: 'Tyv! Tyv! Klokka mi er borte!',
+    rolig: 'Alt er rolig i landet i dag.',
     start: [
         ['utroper', 'Klokka mi er stjålet! I natt!', 'prate'],
         ['utroper', 'Nå må jeg rope alt selv.', 'prate'],

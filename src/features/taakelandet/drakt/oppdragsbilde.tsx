@@ -6,8 +6,6 @@ import { Tegn, type Tegnet } from './tegn';
 const TEGNET: Record<Oppdrag['slag'], Tegnet> = {
     lever: 'torg',
     sted: 'flagg',
-    jakt: 'sverd',
-    gard: 'hus',
     reis: 'kart',
 };
 export const Oppdragsbilde = ({ o, ikon }: { o: Oppdrag; ikon: Record<string, string> }) =>

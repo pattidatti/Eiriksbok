@@ -526,7 +526,6 @@ export const tegn = (t: Tegner) => {
         folk: [-2.1, 0.3],
         skilt: ['stolpe', 2.2, -0.3, 3.3, -1],
     });
-    t.bruk('tavle', 5.5, 12, t.mot(5.5, 12), { folk: [2.4, 0.4], skilt: ['mast', 0, 0, 4.7] });
     t.bruk('skyss', 13, 16, -2.4, { folk: [2.7, 0.8], skilt: ['stolpe', -3, 0, 3.3, -1] });
     t.bygg('pass_klokke', 4.5, 21, 3.4);
     for (const [x, z, r] of (

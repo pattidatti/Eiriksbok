@@ -53,6 +53,8 @@ export type Provested =
     | 'hule'
     | 'marked'
     | 'enga'
+    /** En monsterleir ved en av veiene. */
+    | 'leir'
     /** Tyven i byen, og hula han løp til. */
     | 'krims'
     | 'haug'
@@ -164,6 +166,16 @@ const prov = (s: Spiller, t: Teig) => {
     return `Sett inn ${l.join(', ').replace(/, ([^,]*)$/, ' eller $1')}`;
 };
 const eldre = (k: Krav, gammel: (s: Spiller) => boolean): Krav => ({ ...k, gammel });
+
+/** En gård, tyven i byen eller en småjobb. Alt teller, for det er folk du hjelper. */
+const HJULPET: Krav = {
+    navn: 'Hjulpet',
+    ikon: 'bygg:banner',
+    n: 1,
+    naa: (s) => teller(s, 'gard:*') + (s.gjort.oppdrag ?? 0) + ((s.gjort.krims ?? 0) > 5 ? 1 : 0),
+    sted: 'gard',
+    raad: () => 'Hjelp folkene på gården',
+};
 
 type Rad = [
     tekst: string,
@@ -419,10 +431,10 @@ const RADER: Record<Mester, Rad[]> = {
             [paa('Skinnhette', 'hjelm', 1, 'monster')],
             { mynter: 30, xp: [['sy', 80]], ting: [['skinn', 3]] },
             { niva: ['sy', 2] }],
-        ['Gjør et oppdrag fra tavla', 'bygg:banner',
-            ['Tavla på torget er byens hjerte.', 'Hjelper du folk, husker de deg.'],
+        ['Hjelp noen som trenger deg', 'bygg:banner',
+            ['Noen der ute har det vanskelig nå.', 'Hjelper du folk, husker de deg.'],
             'Folk snakker om deg allerede.',
-            [har('Oppdrag', 'bygg:banner', 'oppdrag', 1, 'tavle')],
+            [HJULPET],
             { mynter: 40, xp: [['sy', 120]], ting: [['skinn', 2]] },
             { forst: ['sovet'] }],
         ['Sy en sekk av skinn', 'sekk2',
@@ -491,7 +503,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Jag monstrene bort fra en vei', 'bygg:banner',
             ['De slår leir ved veiene våre, én etter én.', 'Se på kartet. Velg en leir, og jag dem bort.'],
             'Nå tør folk å gå på veien igjen.',
-            [eldre(naa('Sted', 'bygg:banner', 'befridd', 1, 'tavle'), (s) => (s.gjort.tattsted ?? 0) > 1)],
+            [eldre(naa('Sted', 'bygg:banner', 'befridd', 1, 'leir'), (s) => (s.gjort.tattsted ?? 0) > 1)],
             { mynter: 300, xp: [['slaas', 16000]] }],
         ['Slå Rimkallen under Isen', 'is',
             ['Lengst nord er det en hall av is.', 'Han som bor der, fryser alt han ser.'],

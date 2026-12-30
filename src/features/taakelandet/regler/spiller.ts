@@ -36,7 +36,7 @@ export type Spiller = {
     bank: Sekk;
     xp: Xp;
     utstyr: Utstyr;
-    /** Hvor mange ganger du har gjort noe. Målene og tavla leser dette. */
+    /** Hvor mange ganger du har gjort noe. Målene og prøvene leser dette. */
     gjort: Record<string, number>;
     /** Rutene på kartet du har sett, én bit per rute. */
     kart: string;
@@ -45,7 +45,7 @@ export type Spiller = {
     teig: Teig | null;
     /** Før kunne du bare ha ett oppdrag. Står det et her, flyttes det over i lista. */
     oppdrag: Tatt | null;
-    /** Oppdragene du har tatt fra tavla. Pila viser vei til det første. */
+    /** Småjobbene du har sagt ja til. Pila viser vei til det første. */
     oppdragene?: Tatt[];
     skjote: boolean;
     /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
@@ -126,7 +126,6 @@ export type Sted =
     | 'trollhule'
     | 'port'
     | 'smie'
-    | 'tavle'
     | 'gard'
     | 'grotte'
     | 'lysene'
@@ -204,7 +203,6 @@ export const MAAL: Maal[] = [
     // Dagen etter: ild i hendene, og noe som bor under bakken.
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
     til('trollhule', 'Finn ut hva som snorker under haugen', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),
-    til('tavla', 'Les tavla på torget', 'bygg:banner', 'tavlelest', 1, 'tavle', ['oppdrag']),
     til('gard', 'Jag tussene bort fra Solbakken', 'vaapen2', 'gard:*', 1, 'gard'),
     til('rustning', 'Smi en hjelm av kobber', 'hjelm2', 'lagd:hjelm2', 1, 'mester:smed', ['lagd:hjelm3', 'kjempe:dal']),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
@@ -223,7 +221,10 @@ export const MAAL: Maal[] = [
 export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
 /** Det som er nytt i historien siden de første spilte. Den som er forbi det, skal ikke sendes tilbake. */
 const FORBI = ['landet', 'tyver', 'baal', 'storforbi', 'sovet', 'kast'],
-    BYEN = ['trollhule', 'mottatt', 'tavlelest'];
+    BYEN = ['trollhule', 'mottatt'];
+/** Før hang oppdragene på tavler. Det du sa ja til der, kan ingen ta imot lenger. Bare folk på Skogkanten gir jobber. */
+const harNoen = ({ o }: Tatt) =>
+    o.slag === 'sted' || o.slag === 'reis' || (o.slag === 'lever' && o.id.endsWith('.3'));
 /** Før begynte alt utstyr på null, og kobber var nummer én. Nå er null ingenting. */
 const nyeTrinn = (s: Spiller) => {
     const u = s.utstyr as Partial<Utstyr>,
@@ -263,6 +264,7 @@ export const fornyMaal = (s: Spiller) => {
         s.oppdragene.unshift(s.oppdrag);
         s.oppdrag = null;
     }
+    s.oppdragene = s.oppdragene.filter(harNoen);
     if (s.teig) g.teig ??= 1;
     if (!g.buen) {
         g.buen = 1;

@@ -303,7 +303,7 @@ class Robot {
                 (['silke', 'fett', 'jern', 'varmestein', 'stjernemalm'] as Tingen[]).forEach((t) =>
                     this.solgt(t)
                 ),
-            Oppdrag: () => gjor(s, 'oppdrag'),
+            Hjulpet: () => gjor(s, 'oppdrag'),
             Pengekassa: () => (this.slaa('tusse'), this.slaa('tusse'), gjor(s, 'tyver')),
             Leir: () => gjor(s, 'leir'),
             Gård: () => gjor(s, `gard:${GARDER[0].id}`),

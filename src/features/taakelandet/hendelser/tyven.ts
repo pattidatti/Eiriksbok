@@ -283,12 +283,12 @@ export class Tyven {
         switch (t) {
             case TRINN.spor:
                 return this.begge
-                    ? m('rolf', 'Fortell Rolf hva du fant', '', 'skilt:tavle')
+                    ? m('rolf', 'Fortell Rolf hva du fant', '', 'skilt:utroper')
                     : m(
                           'spor',
                           'Finn spor etter tyven',
                           '',
-                          'skilt:tavle',
+                          'skilt:utroper',
                           VITNER.filter((v) => sett(sp, v)).length,
                           2
                       );
@@ -304,7 +304,7 @@ export class Tyven {
             case TRINN.hule:
                 return m('hule', 'Følg tyven ned i hula', '', 'tegn:hule');
             default:
-                return m('lever', 'Gå til Rolf med tingene', '', 'skilt:tavle');
+                return m('lever', 'Gå til Rolf med tingene', '', 'skilt:utroper');
         }
     }
 
@@ -325,9 +325,7 @@ export class Tyven {
                     gjor();
                 },
             });
-        // Tavla står rett ved siden av Rolf. Har han ikke noe nytt å si, må du helt bort til ham.
-        const nytt = kanBegynne(sp) || t === TRINN.lever || (t === TRINN.spor && this.begge);
-        if (ved('utroper', nytt ? 3.3 : 1.9)) {
+        if (ved('utroper')) {
             if (kanBegynne(sp))
                 return hos('utroper', 'Snakk med Rolf', () => {
                     this.si(...SIER.start);
@@ -344,6 +342,10 @@ export class Tyven {
                     this.si(['utroper', this.neste(SIER.lett)])
                 );
             if (t === TRINN.lever) return hos('utroper', 'Lever tingene', () => this.lever());
+            return hos('utroper', 'Hør siste nytt', () => {
+                const l = s.samfunn.sisteNytt(this.nr++);
+                this.si(...(l.length ? l : [SIER.rolig]).map((q): Replikk => ['utroper', q]));
+            });
         }
         if (t === TRINN.spor)
             for (const v of VITNER) {
@@ -762,7 +764,7 @@ export class Tyven {
         if (!this.festet && !this.prater) {
             this.festet = true;
             this.fest = 9;
-            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'skilt:tavle');
+            s.feiring.start('Byen har fått tingene sine igjen', 'Takket være deg', 'skilt:utroper');
         }
         for (const id of ['utroper', ...VITNER]) {
             const f = this.figuren(id);
@@ -821,7 +823,8 @@ export class Tyven {
         this.ettertid(dt, t);
         this.lop(dt);
         this.bringe(dt);
-        if (!aktiv) return;
+        // Nyhetene forteller han uansett.
+        if (!aktiv) return this.snakk(dt);
         if (!this.bygd) this.bygg();
         for (const v of VITNER) this.spor![v].o.visible = t <= TRINN.finn;
         this.snakk(dt);
@@ -922,7 +925,7 @@ export class Tyven {
     /** Rolf glemmer det aldri. */
     private ettertid(dt: number, t: number) {
         const { s } = this;
-        if (t < TRINN.ferdig || this.fest > 0 || (this.rop -= dt) > 0) return;
+        if (t < TRINN.ferdig || this.fest > 0 || this.prater || (this.rop -= dt) > 0) return;
         this.rop = 45;
         const f = this.figuren('utroper');
         if (!f || L(f, s.jeg) > 26 || s.himmel.klokke > 21.5 || s.himmel.klokke < 6) return;

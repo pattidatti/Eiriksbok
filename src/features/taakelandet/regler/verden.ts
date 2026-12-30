@@ -99,7 +99,7 @@ export const nyVerden = (fro: number): Verden => {
         jaktet: STED.map(() => 0),
     };
 };
-/** Verden har levd en stund før noen kommer, så det er noe å lese på tavla. */
+/** Verden har levd en stund før noen kommer, så det er noe å fortelle. */
 export const startVerden = (fro: number, folk: number, dager = 26) => {
     const w = nyVerden(fro);
     for (let i = 0; i < dager * 12; i++) stegVerden(w, 1 / 12, folk);
@@ -376,25 +376,22 @@ export const naermesteSted = (x: number, z: number) => {
     return b;
 };
 
-/* ---------- oppdragene på tavla ---------- */
+/* ---------- småjobbene folk har til deg ---------- */
 export type Oppdrag = {
     id: string;
-    slag: 'lever' | 'sted' | 'jakt' | 'gard' | 'reis';
+    slag: 'lever' | 'sted' | 'reis';
     tekst: string;
     om: string;
     lonn: number;
     ting?: Tingen;
     n: number;
     sted?: number;
-    /** Gården det gjelder, se gardene.ts. */
-    gard?: string;
-    fra?: number;
 };
 /** Et oppdrag du har tatt, og hvor langt du var da du tok det. */
 export type Tatt = { o: Oppdrag; fra: number };
 /** Så mange kan du ha på en gang. */
 export const MAKSOPPDRAG = 5;
-/** Så mange av varen spør tavla etter: færre av det som er dyrt. */
+/** Så mange av varen ber folk om: færre av det som er dyrt. */
 const saaMange = (t: Tingen) => (TING[t].pris > 10 ? 6 : TING[t].pris > 4 ? 8 : 10);
 /** Hvor eleven finner varen. Teksten på selve tingen passer til alt annet. */
 const finnDen: Partial<Record<Tingen, string>> = {
@@ -403,14 +400,19 @@ const finnDen: Partial<Record<Tingen, string>> = {
     fett: 'Du får det av troll og tusser.',
     fisk: 'Finn vann, og kast ut snøret.',
 };
+/** Leiren ved en vei som passer best for deg. */
+export const leirenForDeg = (w: Verden, niva: number) =>
+    BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
+        (x, y) => Math.abs(x.fra - niva) - Math.abs(y.fra - niva) || w.stengt[y.i] - w.stengt[x.i]
+    )[0];
 /**
- * Oppdragene på tavla i base nummer `her`. De kommer av hvor du er og hva som faktisk skjer der. Når basen ikke har
+ * Småjobbene i base nummer `her`. Det er alltid en person som gir deg dem, se skogfolk.ts. De kommer av hvor du er og hva som faktisk skjer der. Når basen ikke har
  * mer å lære deg, sender den deg videre.
  */
 export const oppdragene = (
     w: Verden,
     niva: number,
-    her = 0,
+    her: number,
     /** Basene du alt har vært på. */
     kjente: readonly number[] = []
 ): Oppdrag[] => {
@@ -429,29 +431,18 @@ export const oppdragene = (
                 tekst: `De trenger deg ${BASER[i].paa}`,
                 om: 'Vi klarer oss nå. Gå dit og se deg rundt.',
             });
-    if (!her)
+    for (const t of b.varer) {
+        const n = saaMange(t);
         ut.push({
-            id: `leire${dag}`,
+            id: `${t}${dag}.${her}`,
             slag: 'lever',
-            ting: 'leire',
-            n: 10,
-            lonn: Math.max(26, Math.round(w.pris.leire * 13)),
-            tekst: 'Krukkemakeren vil ha ti leire',
-            om: finnDen.leire!,
+            ting: t,
+            n,
+            lonn: Math.max(16, Math.round(prisPaa(w, t) * n * 1.3)),
+            tekst: `Skaff ${n} ${TING[t].navn.toLowerCase()}`,
+            om: finnDen[t] ?? TING[t].om,
         });
-    else
-        for (const t of b.varer) {
-            const n = saaMange(t);
-            ut.push({
-                id: `${t}${dag}.${her}`,
-                slag: 'lever',
-                ting: t,
-                n,
-                lonn: Math.max(16, Math.round(prisPaa(w, t) * n * 1.3)),
-                tekst: `Skaff ${n} ${TING[t].navn.toLowerCase()}`,
-                om: finnDen[t] ?? TING[t].om,
-            });
-        }
+    }
     // Det som er dyrt akkurat nå. Vi spør bare om noe eleven er sterk nok til å hente.
     const dyr = HANDEL.filter(
         (g) =>
@@ -462,7 +453,7 @@ export const oppdragene = (
     ).sort((x, y) => w.pris[y] / GRUNN[y] - w.pris[x] / GRUNN[x])[0];
     if (dyr)
         ut.push({
-            id: `${dyr}${dag}`,
+            id: `${dyr}${dag}.${her}`,
             slag: 'lever',
             ting: dyr,
             n: 5,
@@ -470,36 +461,16 @@ export const oppdragene = (
             tekst: `Alle mangler ${TING[dyr].navn.toLowerCase()}`,
             om: TING[dyr].om,
         });
-    // Leiren ved veien inn hit. I Byen er det den som passer best for deg.
-    const tatt = her
-        ? w.stengt[her]
-            ? b
-            : undefined
-        : BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
-              (x, y) =>
-                  Math.abs(x.fra - niva) - Math.abs(y.fra - niva) || w.stengt[y.i] - w.stengt[x.i]
-          )[0];
-    if (tatt)
+    // Leiren ved veien inn hit.
+    if (w.stengt[her])
         ut.push({
-            id: `sted${tatt.i}.${Math.round(w.stengt[tatt.i])}`,
+            id: `sted${her}.${Math.round(w.stengt[her])}`,
             slag: 'sted',
-            sted: tatt.i,
+            sted: her,
             n: 1,
-            lonn: 50 + tatt.fra * 3,
-            tekst: `Jag monstrene ved ${tatt.navn}`,
-            om: `${LAND[landAv(tatt.i)].dyr} har slått leir ved veien inn. Slå alle, så er veien trygg igjen.`,
-        });
-    if (!ferdig || !her)
-        ut.push({
-            id: her ? `jakt${dag}.${her}` : `jakt${dag}`,
-            slag: 'jakt',
-            ...(her ? { sted: her } : {}),
-            n: 8,
-            lonn: 22 + b.fra,
-            tekst: her ? `Slå åtte monstre nær ${b.navn}` : 'Slå åtte monstre',
-            om: her
-                ? 'Alle slags monstre som holder til her i området, teller.'
-                : 'Alle slags monstre teller.',
+            lonn: 50 + b.fra * 3,
+            tekst: `Jag monstrene ved ${b.navn}`,
+            om: `${LAND[landAv(her)].dyr} har slått leir ved veien inn. Slå alle, så er veien trygg igjen.`,
         });
     return ut;
 };

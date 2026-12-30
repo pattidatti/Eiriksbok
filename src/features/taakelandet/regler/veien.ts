@@ -156,7 +156,7 @@ const DIT: Partial<Record<Provested, string>> = {
     gard: 'Gå til gården',
     grotte: 'Gå ned i Dalgrotta',
     hule: 'Spør Marit på vertshuset',
-    tavle: 'Se på tavla på torget',
+    leir: 'Finn leiren ved veien',
     marked: 'Selg til Solveig på torget',
     teig: 'Bygg det hjemme',
     tre: 'Finn et stort tre',

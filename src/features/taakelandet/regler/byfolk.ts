@@ -14,7 +14,7 @@ export type Skilt =
     | 'krukke'
     | 'hammer'
     | 'gryte'
-    | 'rull'
+    | 'bjelle'
     | 'kjole'
     | 'hest'
     | 'skjold';
@@ -37,7 +37,7 @@ export const BYSTEDER = [
     { id: 'smie', rolle: 'smed', navn: 'Smia', skilt: 'ambolt', farge: '#3c4a63', hvem: 'Embla', gjor: 'Smed' },
     { id: 'bank', rolle: 'bank', navn: 'Banken', skilt: 'mynt', farge: '#2f5f7c', hvem: 'Birk', gjor: 'Passer på penger' },
     { id: 'vertshus', rolle: 'vert', navn: 'Vertshuset', skilt: 'seng', farge: '#7c3a52', hvem: 'Marit', gjor: 'Mat og seng' },
-    { id: 'tavle', rolle: 'utroper', navn: 'Tavla', skilt: 'rull', farge: '#93662e', hvem: 'Rolf', gjor: 'Nyheter og oppdrag' },
+    { id: 'utroper', rolle: 'utroper', navn: 'Utroperen', skilt: 'bjelle', farge: '#93662e', hvem: 'Rolf', gjor: 'Siste nytt' },
     { id: 'gryte', rolle: 'kokk', navn: 'Gryta', skilt: 'gryte', farge: '#a35a24', hvem: 'Oda', gjor: 'Kokk' },
     { id: 'arbeidsbenk', rolle: 'snekker', navn: 'Snekkeren', skilt: 'hammer', farge: '#4f6b3a', hvem: 'Tyra', gjor: 'Snekker' },
     { id: 'ovn', rolle: 'krukkemaker', navn: 'Krukkemakeren', skilt: 'krukke', farge: '#356b66', hvem: 'Leif', gjor: 'Krukkemaker' },

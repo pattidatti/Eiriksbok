@@ -6,12 +6,9 @@ import { STED, VEI, linjene } from './kart';
 import { vinkel } from './tall';
 
 /** Det du kan bruke i en base. */
-export type Basedel =
-    'skyss' | 'tavle' | 'marked' | 'bank' | 'gryte' | 'arbeidsbenk' | 'smie' | 'ovn';
-/** Her er tavla borte, og oppdragene starter hos folk, i hendelser, spor og ting. Se skogfolk.ts. */
-export const UTEN_TAVLE: readonly number[] = [3];
+export type Basedel = 'skyss' | 'marked' | 'bank' | 'gryte' | 'arbeidsbenk' | 'smie' | 'ovn';
 /** Det som står i alle basene, i den rekkefølgen du møter det. Skyssen er alltid nærmest en vei. */
-export const DAGLIG: Basedel[] = ['skyss', 'tavle', 'marked', 'bank', 'gryte', 'arbeidsbenk'];
+export const DAGLIG: Basedel[] = ['skyss', 'marked', 'bank', 'gryte', 'arbeidsbenk'];
 /** Så langt fra midten du står når du bruker noe. */
 export const BRUK = 22.5;
 /** Husene folk bor i, står så langt ute. */

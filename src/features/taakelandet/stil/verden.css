@@ -31,18 +31,15 @@
     line-height: 1.2;
 }
 .taake-oppskrifter .om strong,
-.taake-varer strong,
-.taake-oppdrag strong {
+.taake-varer strong {
     display: block;
     font-size: 1.14em;
     font-weight: 900;
 }
 .taake-oppskrifter .om > span,
 .taake-varer span,
-.taake-oppdrag span,
 .taake-par span,
 .taake-forbi span,
-.taake-nytt small,
 .taake-hvem span {
     color: var(--blekklys);
 }
@@ -87,12 +84,10 @@
     font-style: normal;
     font-weight: 800;
 }
-.taake-varer .opp,
-.taake-priser .opp {
+.taake-varer .opp {
     color: var(--rod);
 }
-.taake-varer .ned,
-.taake-priser .ned {
+.taake-varer .ned {
     color: #3d5a24;
 }
 /* En større sekk er det beste du kan kjøpe. Er det bare en, får den hele bredden. */
@@ -157,99 +152,6 @@
 }
 .taake-par span {
     display: block;
-}
-
-/* ---------- tavla ---------- */
-.taake-oppdrag li {
-    display: grid;
-    grid-template-columns: 3.2em 1fr auto;
-    align-items: center;
-    gap: 0.7em;
-    padding: 0.6em 0;
-    line-height: 1.2;
-}
-.taake-oppdrag li > div {
-    grid-column: 2;
-}
-.taake-oppdrag img {
-    width: 3.2em;
-    height: 3.2em;
-}
-.taake-oppdrag span,
-.taake-oppdrag em {
-    display: block;
-}
-.taake-oppdrag em {
-    margin-top: 0.15em;
-    font-style: normal;
-    font-weight: 800;
-}
-.taake-oppdrag li.mitt strong,
-.taake-oppdrag li.mitt em {
-    color: var(--rod);
-}
-.taake-nytt {
-    display: grid;
-    margin-bottom: 1.1em;
-}
-.taake-nytt li {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    gap: 1em;
-    padding: 0.4em 0 0.4em 1.2em;
-    line-height: 1.2;
-}
-/* En blekkflekk foran hver nyhet. Fargen sier om den er god. */
-.taake-nytt li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.65em;
-    width: 0.7em;
-    height: 0.65em;
-    border-radius: 55% 45% 60% 40%;
-    background: var(--blekklys);
-}
-.taake-nytt .fare::before {
-    background: var(--rod);
-}
-.taake-nytt .god::before {
-    background: #587a35;
-}
-.taake-nytt .bygd::before {
-    background: #3f7384;
-}
-.taake-nytt .pris::before {
-    background: #b57a1c;
-}
-.taake-nytt .taake::before {
-    background: #6c5a86;
-}
-.taake-nytt small {
-    flex: none;
-    font-size: 1em;
-}
-.taake-priser {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 0.4em;
-}
-.taake-priser li {
-    display: grid;
-    justify-items: center;
-    line-height: 1.1;
-}
-.taake-priser img {
-    width: 2.7em;
-    height: 2.7em;
-}
-.taake-priser b {
-    font-size: 1.2em;
-    font-weight: 900;
-}
-.taake-priser i {
-    font-style: normal;
 }
 
 /* ---------- kartet ---------- */
@@ -849,14 +751,6 @@
         left: 0.6em;
         right: 0.6em;
         bottom: 212px;
-    }
-    /* Knappene får sin egen linje, så navnet på oppdraget ikke blir klemt. */
-    .taake-oppdrag li {
-        grid-template-columns: 2.8em 1fr;
-    }
-    .taake-oppdrag li > button {
-        grid-column: 2;
-        justify-self: start;
     }
 }
 @media (max-height: 480px) {

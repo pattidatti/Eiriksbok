@@ -1,6 +1,6 @@
 // Oppdragene på Skogkanten, slik du ser dem: Gunnhild som kommer løpende, slepesporet til huset til Rusk, støvelen
-// til Tiril, og den tomme gryta. Og folk som har en jobb til deg eller vet noe nytt, for her er det ingen
-// oppslagstavle. Reglene og alt de sier, står i regler/skogfolk.ts, og modellene i scene/skogfolk.ts.
+// til Tiril, og den tomme gryta. Og folk som har en jobb til deg eller vet noe nytt, for alle
+// oppdrag kommer fra folk. Reglene og alt de sier, står i regler/skogfolk.ts, og modellene i scene/skogfolk.ts.
 //
 // Alt her er ditt eget. Bare edderkoppene ved treet deler dere, og dem tar hendelseslederen seg av.
 
@@ -940,11 +940,9 @@ export class Skogen {
             });
         if (a.slag === 'sitte')
             return med(a.f, 'Hør siste nytt', () => {
-                const w = s.samfunn.w,
-                    l = w.nyheter.filter((n) => n.slag !== 'pris' && w.dag - n.t < 12).slice(-3),
-                    n = l.length ? l[this.nr++ % l.length].tekst : SIER.rolig;
                 // To setninger blir to bobler, så du rekker å lese dem.
-                for (const q of n.match(/[^.!?]+[.!?]*/g) ?? [n]) this.si(a.f, q.trim());
+                const l = s.samfunn.sisteNytt(this.nr++);
+                for (const q of l.length ? l : [SIER.rolig]) this.si(a.f, q);
             });
         return null;
     }

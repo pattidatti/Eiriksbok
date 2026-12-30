@@ -131,7 +131,7 @@ const sakene = (s: Spill): Sak[] => {
                 tekst: q.o.tekst,
                 om:
                     q.o.slag === 'lever' && har >= q.o.n
-                        ? 'Du har nok. Lever på oppslagstavla i byen.'
+                        ? 'Du har nok. Gå tilbake til den som spurte.'
                         : q.o.om,
                 lonn: q.o.lonn,
                 har,

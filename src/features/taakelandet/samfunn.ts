@@ -6,7 +6,7 @@ import { naboene } from './regler/naboer';
 import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
-import { UTEN_TAVLE, ankomst } from './regler/baseplan';
+import { ankomst } from './regler/baseplan';
 import { BASER, PLASSEN, baseVed, naermesteBase, tilBasen } from './regler/baser';
 import { BYRADIUS, STED, bakke, gulv, landsdel, leirplass, vannflate } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
@@ -46,7 +46,7 @@ import {
     type Tatt,
     type Verden,
 } from './regler/verden';
-import { GARDER, erFri, gardI } from './regler/gardene';
+import { erFri, gardI } from './regler/gardene';
 import type { Sone, Vegg } from './scene/by';
 import { DOGN } from './scene/himmel';
 import { Klossbygg } from './scene/klosser';
@@ -54,7 +54,6 @@ import { Reisende } from './scene/reisende';
 import { Steder } from './scene/steder';
 import { MODEN, Teiger, skiltet } from './scene/teiger';
 import type { AndresTeig } from './nett/nett';
-import { gardoppdrag } from './gardene';
 import type { Bruk, Spill } from './spill';
 
 /** Så mange dager går det i verden på ett døgn på himmelen, når du spiller alene. */
@@ -233,6 +232,14 @@ export class Samfunn {
         if (n.sted && !this.s.sp.steder.includes(n.sted)) return;
         this.uleste = [...this.uleste, n].slice(-2);
     }
+    /** Noe som har skjedd i landet den siste tida, én setning om gangen. */
+    sisteNytt(nr: number): string[] {
+        const { w } = this,
+            l = w.nyheter.filter((n) => n.slag !== 'pris' && w.dag - n.t < 12).slice(-3);
+        return l.length
+            ? (l[nr % l.length].tekst.match(/[^.!?]+[.!?]*/g) ?? []).map((q) => q.trim())
+            : [];
+    }
     /** Priser og sekker får vente mens det skjer noe stort. */
     private opptatt() {
         const { s } = this,
@@ -375,8 +382,6 @@ export class Samfunn {
         const { nett, hule, fiender } = this.s,
             w = this.w,
             ved = hule ? 0 : naermesteSted(k.x, k.z);
-        // Tavlene ute i landet teller bare de som holdt til der.
-        if (ved) gjor(this.s.sp, `jaktet:${ved}`);
         // Er vi flere her, holder tjeneren regnskapet.
         if (!hule && !nett?.styrt) {
             const n = jaktverdi(k) * (k.dyr === 'troll' ? 2.5 : 1);
@@ -410,30 +415,31 @@ export class Samfunn {
     get mine(): Tatt[] {
         return (this.s.sp.oppdragene ??= []);
     }
-    /** Alt som henger på tavla og som du ikke har gjort. */
-    oppdrag() {
+    /** Jobbene folk har til deg der du er. Det du alt har sagt ja til, gjelder også dagen etter. */
+    oppdrag(): Oppdrag[] {
         const { sp } = this.s,
-            // Hver base har sin egen tavle. Leser du den et annet sted, er det tavla i Byen.
-            her = Math.max(0, baseVed(this.s.jeg.x, this.s.jeg.z)),
-            // Gårdene ligger i Dalen, så det er bare folk der som spør om dem.
-            gard = her < 3 ? this.s.gardene.neste : null;
+            her = baseVed(this.s.jeg.x, this.s.jeg.z);
+        if (her < 1) return [];
+        const mine = this.mine
+            .map((q) => q.o)
+            .filter((o) => o.slag === 'lever' && o.id.endsWith(`.${her}`));
         return [
-            ...(gard ? [gardoppdrag(gard)] : []),
+            ...mine,
             ...oppdragene(
                 this.w,
                 niva(sp, 'slaas'),
                 her,
                 BASER.map((b) => b.i).filter((i) => sp.gjort[`her:${i}`])
+            ).filter(
+                (o) => !sp.gjort[`opp:${o.id}`] && !mine.some((q) => q.ting && q.ting === o.ting)
             ),
-        ].filter(
-            (o) => !sp.gjort[`opp:${o.id}`] && !(o.slag === 'jakt' && UTEN_TAVLE.includes(her))
-        );
+        ];
     }
-    /** Ta et oppdrag, eller la pila vise vei til et du alt har. Ingenting forsvinner av det. */
     /** Oppdraget pila viser vei til nå. Er ett ferdig, er det eventyret ditt som gjelder igjen. */
     get fulgt(): Tatt | undefined {
         return this.s.sp.gjort.ifred ? undefined : this.mine[0];
     }
+    /** Si ja til en jobb, eller la pila vise vei til en du alt har. Ingenting forsvinner av det. */
     taOppdrag(o: Oppdrag) {
         const { sp } = this.s,
             har = this.mine.find((q) => q.o.id === o.id);
@@ -441,19 +447,13 @@ export class Samfunn {
             lyd('nei');
             return this.s.tavle.si('Du har fem oppdrag. Gjør ferdig ett av dem først.');
         }
-        const ny = har ?? { o, fra: o.slag === 'jakt' ? this.jaktet(o) : 0 };
+        const ny = har ?? { o, fra: 0 };
         sp.oppdragene = [ny, ...this.mine.filter((q) => q !== har)];
         sp.gjort.ifred = 0;
         this.merke = null;
         lyd('mynt');
         this.s.tavle.endret();
         this.sjekkOppdrag();
-    }
-    slippOppdrag(o: Oppdrag) {
-        this.s.sp.gjort.ifred = 1;
-        this.s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
-        lyd('klikk');
-        this.s.tavle.endret();
     }
     /** Følg eventyret ditt igjen. Oppdragene har du fortsatt. */
     folgEventyret() {
@@ -462,30 +462,17 @@ export class Samfunn {
         lyd('klikk');
         this.s.tavle.endret();
     }
-    /** Så mange monstre du har slått, og bare rundt stedet når oppdraget gjelder ett sted. */
-    private jaktet(o: Oppdrag) {
-        return this.s.sp.gjort[o.sted ? `jaktet:${o.sted}` : 'drept'] ?? 0;
-    }
     /** Hvor langt du er kommet i oppdraget. Det du alt har i sekken, teller. */
     framdrift(a: Tatt | undefined = this.fulgt) {
         const { sp } = this.s;
         if (!a) return 0;
         if (a.o.slag === 'lever') return Math.min(a.o.n, this.harTilOppdrag(a.o.ting!));
-        if (a.o.slag === 'jakt') return Math.min(a.o.n, this.jaktet(a.o) - a.fra);
         if (a.o.slag === 'reis') return sp.gjort[`her:${a.o.sted}`] ? 1 : 0;
-        if (a.o.slag === 'gard') return sp.gjort[`gard:${a.o.gard}`] ? 1 : 0;
         return this.w.stengt[a.o.sted!] ? 0 : 1;
     }
     sjekkOppdrag() {
         for (const a of [...this.mine])
             if (a.o.slag !== 'lever' && this.framdrift(a) >= a.o.n) this.ferdigOppdrag(a.o);
-    }
-    /** Du har sett hva som henger på tavla. */
-    lesTavla() {
-        const g = this.s.sp.gjort;
-        if (g.tavlelest) return;
-        g.tavlelest = 1;
-        this.s.tavle.endret();
     }
     /** Det du har i sekken og i banken til sammen. */
     harTilOppdrag(t: Tingen) {
@@ -528,11 +515,8 @@ export class Samfunn {
     }
     /** Stedet et oppdrag gjelder, så det kan merkes på kartet. */
     oppdragssted(o?: Oppdrag): { x: number; z: number; navn: string } | null {
-        if (o?.gard) return GARDER.find((g) => g.id === o.gard) ?? null;
         if (!o?.sted) return null;
         const { navn, x, z } = STED[o.sted];
-        // Er du der alt, er det monstrene pila skal finne, ikke basen.
-        if (o.slag === 'jakt' && Math.hypot(x - this.s.jeg.x, z - this.s.jeg.z) < 800) return null;
         return o.slag === 'sted' ? { navn, ...leirplass(o.sted) } : { navn, x, z };
     }
     /* ---------- kartet ---------- */

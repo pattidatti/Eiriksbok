@@ -73,7 +73,7 @@ describe('ridedyrene', () => {
                 // Hver nøkkel er noe spillet faktisk skriver ned.
                 Object.assign(s.gjort, {
                     prove: 1,
-                    oppdrag: 12,
+                    leire: 60,
                     rev: 8,
                     lysfro: 30,
                     'kjempe:ishall': 1,

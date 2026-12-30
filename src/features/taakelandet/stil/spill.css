@@ -1,4 +1,4 @@
-/* Innsiden av benkene, oppslagstavla og menyen: tette lister, og det du har valgt nederst. */
+/* Innsiden av benkene og menyen: tette lister, og det du har valgt nederst. */
 
 .taake-liste {
     display: grid;
@@ -53,9 +53,6 @@
 .taake-rad.laast img {
     filter: grayscale(0.85) sepia(0.4);
     opacity: 0.65;
-}
-.taake-rad.mitt > span {
-    color: var(--rod);
 }
 .taake-vindu .taake-rad.valgt {
     border-color: #c9a462;
@@ -203,10 +200,7 @@
     vertical-align: -0.12em;
 }
 
-/* ---------- oppslagstavla og prøvene ---------- */
-.taake-vindu .taake-innhold > .taake-priser {
-    grid-template-columns: repeat(3, 1fr);
-}
+/* ---------- prøvene ---------- */
 @media (pointer: coarse) {
     .taake-vindu .taake-rad {
         min-height: 40px;

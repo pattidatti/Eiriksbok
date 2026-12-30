@@ -139,8 +139,6 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
             // Er du alt inne i byen, står hun ved ambolten.
             return Math.hypot(x, z) < BYRADIUS ? punktet(s, 'mester:smed') : porten(s);
         }
-        case 'tavle':
-            return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
         case 'gard':
             return s.gardene.neste;
         case 'lysene': {
@@ -193,18 +191,8 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
 /** Et oppdrag uten fast sted: dit du finner det, og til den som spurte når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
     const o = s.samfunn.fulgt?.o;
-    if (!o || o.slag === 'sted' || o.slag === 'gard' || o.slag === 'reis') return null;
-    if (o.slag === 'jakt') return punktet(s, 'monster');
-    if (s.samfunn.framdrift() >= o.n)
-        // På Skogkanten er det en person som venter på det, og ikke en tavle.
-        return (
-            s.skogen.leveres(o) ??
-            naermest(
-                [...s.by.soner, ...s.samfunn.soner].filter((q) => q.slag === 'tavle'),
-                s.jeg.x,
-                s.jeg.z
-            )
-        );
+    if (o?.slag !== 'lever') return null;
+    if (s.samfunn.framdrift() >= o.n) return s.skogen.leveres(o);
     if (o.ting === 'leire') {
         const l = naermest(
             [...s.natur.naert(s.jeg.x, s.jeg.z, 40)].filter((q) => q.slag === 'leire'),

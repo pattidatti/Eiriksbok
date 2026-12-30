@@ -123,16 +123,15 @@ describe('oppdragene på Skogkanten', () => {
     });
 });
 
-describe('småjobbene uten tavle', () => {
-    it('får hver sin person, og ingen skal slå åtte monstre', () => {
+describe('småjobbene', () => {
+    it('får hver sin person', () => {
         for (let fro = 1; fro < 30; fro++) {
             const w = startVerden(fro, 34);
             for (const niva of [13, 16, 18, 25]) {
                 const alle = oppdragene(w, niva, 3),
                     l = S.jobbene(alle);
-                expect(l.some((q) => q.o.slag === 'jakt')).toBe(false);
                 expect(new Set(l.map((q) => q.hvem)).size).toBe(l.length);
-                expect(l).toHaveLength(alle.filter((o) => o.slag !== 'jakt').length);
+                expect(l).toHaveLength(alle.length);
                 for (const { o } of l)
                     expect(S.jobbtekst(o, o.ting ? TING[o.ting as Tingen].navn : '')).not.toContain(
                         'undefined'

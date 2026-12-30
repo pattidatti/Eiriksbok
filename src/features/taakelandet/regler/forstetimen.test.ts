@@ -14,6 +14,7 @@ import {
     type Skjermting,
     type Spiller,
 } from './spiller';
+import type { Tatt } from './verden';
 import { hvorforIkke } from './teig';
 import { LOMMER, MAKSSEKK, OPPSKRIFTER, TOMT, legg } from './ting';
 
@@ -80,11 +81,22 @@ describe('eventyret i den første timen', () => {
             expect(s.sekk.length).toBe(foer);
         }
         expect(nySpiller('Ny', 2).sekk.length).toBe(LOMMER);
-        // Et oppdrag fra den gamle lagringen følger med over.
-        const o = { id: 'a', slag: 'jakt', n: 8, lonn: 22, tekst: 'Slå åtte', om: '' } as const,
-            s = spiller({ oppdrag: { o, fra: 2 }, gjort: { hogd: 4 } });
+        // Et oppdrag fra den gamle lagringen følger med over, men ikke de fra tavlene, som er borte.
+        const t = (id: string, slag: string) =>
+                ({ o: { id, slag, n: 1, lonn: 22, tekst: id, om: '' }, fra: 0 }) as Tatt,
+            s = spiller({
+                oppdrag: t('sted3.1', 'sted'),
+                oppdragene: [
+                    t('jakt9', 'jakt'),
+                    t('gard:eikeli', 'gard'),
+                    t('leire9', 'lever'),
+                    t('fett9.6', 'lever'),
+                    t('silke9.3', 'lever'),
+                ],
+                gjort: { hogd: 4 },
+            });
         fornyMaal(s);
-        expect(s.oppdragene?.map((q) => q.o.id)).toEqual(['a']);
+        expect(s.oppdragene?.map((q) => q.o.id)).toEqual(['sted3.1', 'silke9.3']);
         expect(s.oppdrag).toBeNull();
         // Den som alt har slått Haugkallen, blir ikke sendt tilbake til enga.
         const langt = spiller({
@@ -153,7 +165,7 @@ describe('gårdene', () => {
         // Fra den første gården er det kort til den første store hula.
         expect(Math.hypot(GARDER[0].x - DALGROTTA.x, GARDER[0].z - DALGROTTA.z)).toBeLessThan(450);
     });
-    it('har akkurat de monstrene som står på tavla, og ingen andre rett ved', () => {
+    it('har akkurat de monstrene som teller, og ingen andre rett ved', () => {
         for (const g of GARDER) {
             const i = Math.floor(g.x / REIR),
                 j = Math.floor(g.z / REIR);

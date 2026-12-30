@@ -3511,7 +3511,6 @@ export class Spill {
         if (s.slag === 'stall') return { tekst: 'Se på dyrene', gjor: () => this.vindu('stall') };
         const T_: Record<string, [string, Vindu]> = {
             marked: ['Kjøp og selg', 'marked'],
-            tavle: ['Les oppslagstavla', 'tavle'],
             tomt: ['Snakk med Torkel', 'tomt'],
             bank: ['Åpne banken', 'bank'],
             kartrom: ['Gå inn i kartrommet', 'kartrom'],

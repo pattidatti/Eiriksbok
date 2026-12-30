@@ -1,5 +1,5 @@
 // Oppdragene på Skogkanten. De starter på fire måter: noen kommer løpende, det ligger et spor på bakken, et monster
-// mister en ting, og kokken har et problem du kan se. Det finnes ingen oppslagstavle her.
+// mister en ting, og kokken har et problem du kan se.
 // Rene regler uten grafikk. Det du ser og gjør, står i hendelser/skogen.ts.
 //
 // Alt om historien står i `sp.gjort`, ett tall per oppdrag: `skog:vev`, `skog:dor`, `skog:stovel` og `skog:gryte`.
@@ -129,7 +129,7 @@ export const FOR_SKOGEN: Record<string, (s: Eier) => boolean> = {
 };
 export const LONN: Record<Skogoppdrag, number> = { vev: 160, dor: 140, stovel: 180, gryte: 100 };
 
-/* ---------- småjobbene, uten tavle ---------- */
+/* ---------- småjobbene ---------- */
 /** Hvem som spør om hva. Det er noen som faktisk trenger det. */
 const SPOR: Record<string, string> = {
     silke: 'marked',
@@ -137,12 +137,11 @@ const SPOR: Record<string, string> = {
     kjott: 'bank',
     fett: 'krukkemaker',
 };
-/** Å slå åtte monstre er ikke et oppdrag lenger. Resten får et ansikt, og ingen ber om to ting på én gang. */
+/** Hver jobb får et ansikt, og ingen ber om to ting på én gang. */
 export const jobbene = (l: Oppdrag[]): { hvem: string; o: Oppdrag }[] => {
     const ledige = ['smed', 'marked', 'snekker', 'krukkemaker', 'bank'],
         ut: { hvem: string; o: Oppdrag }[] = [];
     for (const o of l) {
-        if (o.slag === 'jakt' || o.slag === 'gard') continue;
         const vil =
                 o.slag === 'sted' ? 'vakt' : o.slag === 'reis' ? 'kusk' : (SPOR[o.ting!] ?? 'smed'),
             hvem = ut.some((q) => q.hvem === vil)

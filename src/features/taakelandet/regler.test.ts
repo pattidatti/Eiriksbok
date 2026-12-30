@@ -606,14 +606,13 @@ describe('verden som lever', () => {
         w.stengt[3] = 1;
         expect(veiene(w)[5]).toBeNull();
     });
-    it('betaler mindre når du selger mye, og har alltid arbeid til en ny elev', () => {
+    it('betaler mindre når du selger mye, og ber deg jage leiren ved veien', () => {
         const w = nyVerden(2),
             p = prisPaa(w, 'silke');
         solgtTil(w, 'silke', 20);
         expect(prisPaa(w, 'silke')).toBeLessThan(p);
         w.stengt[2] = 1;
-        const o = oppdragene(w, 1);
-        expect(o.some((q) => q.ting === 'leire')).toBe(true);
+        const o = oppdragene(w, 1, 2);
         expect(o.some((q) => q.slag === 'sted')).toBe(true);
     });
 });
