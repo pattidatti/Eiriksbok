@@ -1,5 +1,6 @@
 // Hulene: tolv rom på rekke, trangere og farligere jo dypere du går. Bygges likt av samme frø.
 
+import * as bru from './brutroll';
 import { smaahule, type Smaahule } from './huler';
 import { gjorSjef, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
 import { AVSTIGNING, FILT, KISTA, PORT, PYNT, flata, tilKanten } from './haug';
@@ -147,6 +148,7 @@ export const lagHule = (fro: number): Hule => {
         ganger.push(...plan.ganger.map(([a, b, bred]) => ({ a, b, bred })));
     }
     if (plan?.rygg) return lagRygg(fro, sted!, rom, ganger);
+    if (plan?.bru) return lagBrua(fro, sted!, rom, ganger);
     for (let i = 1; i <= antall && !plan; i++) {
         const sjef = !sted && i === antall,
             sal = !!sted && i === antall,
@@ -564,6 +566,40 @@ const lagRygg = (fro: number, sted: Smaahule, rom: Rom[], ganger: Gang[]): Hule 
     felt: null,
     nx: 0,
 });
+/** Brua til trollet. Heller ikke den er en hule: den har kanter, og feltene ryker mens dere slåss. */
+const lagBrua = (fro: number, sted: Smaahule, rom: Rom[], ganger: Gang[]): Hule => ({
+    fro,
+    sted,
+    antall: rom.length,
+    rom,
+    ganger,
+    skatter: [
+        {
+            id: 'kH',
+            slag: 'kiste',
+            ...bru.KISTA,
+            rom: 2,
+            kobber: sted.kobber,
+            innhold: sted.skatt,
+        },
+    ],
+    pynt: [
+        { slag: 'stige', ...bru.STIEN, r: 0, s: 1, rom: 1 },
+        { slag: 'baal', ...bru.BAALET, r: 0, s: 1, rom: 1 },
+    ],
+    snarvei: null,
+    dorer: rom.map((q) => ({ x: 0, z: 0, r: -Math.PI / 2, rom: q.i })),
+    porter: bru.BRUPORTER.map((id) => ({ id, x: 0, z: 0, r: 0, bred: 0, aapen: false })),
+    hauger: [],
+    olje: [],
+    vann: [],
+    x0: -bru.ENDE - 2,
+    z0: -bru.FESTE.b - 2,
+    x1: bru.ENDE + 2,
+    z1: bru.FESTE.b + 2,
+    felt: null,
+    nx: 0,
+});
 const L = { d: 0, t: 0 };
 const tilLinje = (
     a: { x: number; z: number },
@@ -581,6 +617,7 @@ const G = 0.75;
 /** Hvor langt det er til nærmeste vegg. Minus betyr at du er inne i hula. */
 export const inne = (h: Hule, x: number, z: number) => {
     if (h.sted?.plan?.rygg) return tilKanten(x, z);
+    if (h.sted?.plan?.bru) return bru.brukant(h, x, z);
     const f = h.felt;
     if (!f) return raaInne(h, x, z);
     const fx = (x - h.x0) / G,
@@ -621,6 +658,7 @@ const raaInne = (h: Hule, x: number, z: number) => {
 };
 export const gulvI = (h: Hule, x: number, z: number) => {
     if (h.sted?.plan?.rygg) return flata(x, z);
+    if (h.sted?.plan?.bru) return bru.bruflata(x);
     let best = 1e9,
         y = 0;
     for (const q of h.rom) {
@@ -666,6 +704,7 @@ const vedPort = (q: Port, x: number, z: number) => {
 const PORTTYKK = 0.45;
 /** Står det en stengt port mellom de to punktene? */
 const portMellom = (h: Hule, ax: number, az: number, bx: number, bz: number) =>
+    !h.sted?.plan?.bru &&
     h.porter.some((q) => {
         if (q.aapen) return false;
         const a = vedPort(q, ax, az),
@@ -719,7 +758,8 @@ const lagHauger = (h: Hule) => {
     h.hauger.push({ x, z, r: 2, rom: 0, n: -1, v, s: 1.1 });
 };
 export const kolliderI = (h: Hule, p: { x: number; z: number }, r: number) => {
-    skyvFraPorter(h, p, r);
+    if (h.sted?.plan?.bru) for (const q of bru.sperringer(h)) skyvFra(p, q.x, q.z, q.r + r);
+    else skyvFraPorter(h, p, r);
     if (h.sted?.plan) {
         for (const [x, z, s] of h.sted.plan.soyler) skyvFra(p, x, z, s * 1.05 + r);
         for (const q of h.hauger) skyvFra(p, q.x, q.z, q.r + r);
@@ -850,7 +890,7 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                 }
                 if (sjef?.slag === 'konge') ny.konge = true;
                 else if (sjef?.slag === 'tvist') ny.tvist = true;
-                else if (sjef) ny.taaler = sjef.slag;
+                else if (sjef?.slag === 'is' || sjef?.slag === 'ild') ny.taaler = sjef.slag;
                 if (sjef?.liv) ny.liv = ny.maks = sjef.liv;
                 if (dyr === 'troll' && h.sted?.sover) {
                     // Et ungt troll er mindre, tåler mindre og slår svakere.

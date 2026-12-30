@@ -157,6 +157,7 @@ export class Mestrene {
         for (const m of MESTRENE) s.lapper.merk(m, s.tyven.merke(m) ?? this.merket(m));
         s.lapper.merk('borghild', s.borghild.merke);
         s.lapper.merk('per', s.perpost.merke);
+        s.lapper.merk('brutroll', s.brutrollet.merke);
         for (const m of ['utroper', 'klesbod']) s.lapper.merk(m, s.tyven.merke(m));
         const { gjort: g, skjote, teig } = s.sp;
         s.lapper.merk('tomt', (g.prove ?? 0) >= 3 && !g.skjote && !skjote && !teig ? 'klar' : null);

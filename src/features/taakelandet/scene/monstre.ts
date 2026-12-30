@@ -1,6 +1,7 @@
 // Monstrene beveger seg. Delene ligger i `monsterdeler.ts`, og hver del tegnes for alle dyr i ett kall.
 
 import * as T from 'three';
+import { bukken } from '../regler/bukk';
 import { bakke, type Land } from '../regler/kart';
 import {
     ARTER,
@@ -973,6 +974,9 @@ const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle']
     ISLYS = new T.Color('#3aa8e8'),
     F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
+/** Hvor høyt over bakken toppen av hodet er. */
+export const hoydenTil = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
+    bukken(k) ? 2.15 * bukken(k)!.skala : HOYDE[k.dyr] * (k.stor ?? 1);
 export const HOYDE: Record<Dyr, number> = {
     ulv: 1.75,
     tusse: 1.8,

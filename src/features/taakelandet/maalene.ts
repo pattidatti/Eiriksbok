@@ -80,6 +80,7 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (sted === 'krims') return s.tyven.punkt;
     if (sted === 'haug') return s.borghild.punkt;
     if (sted === 'bryllup') return s.perpost.punkt;
+    if (sted === 'brutroll') return s.brutrollet.punkt;
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
@@ -371,11 +372,16 @@ export const gjoremaal = (s: Spill): Naa[] => {
         return l[0]?.id === 'opp'
             ? l
             : [{ id: `bryllup:${fest.tekst}`, ikon: 'tegn:hule', sted: 'bryllup', ...fest }];
+    const bru = s.brutroll.gjoremaal;
+    if (bru)
+        return l[0]?.id === 'opp'
+            ? l
+            : [{ id: `brutroll:${bru.tekst}`, ikon: 'tegn:hule', sted: 'brutroll', ...bru }];
     // Holder du på med tyven, går han foran. Men natta venter ikke på noen.
     const t =
         s.hule || s.falk.laaner || paaOya(s.sp)
             ? null
-            : (s.tyven.maal ?? s.borghild.maal ?? s.perpost.maal);
+            : (s.tyven.maal ?? s.borghild.maal ?? s.perpost.maal ?? s.brutrollet.maal);
     if (!t) return l;
     return l[0] && NATTA.includes(l[0].id) ? [l[0], t, ...l.slice(1)] : [t, ...l];
 };

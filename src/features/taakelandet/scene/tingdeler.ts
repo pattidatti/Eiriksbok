@@ -12,6 +12,72 @@ const BEIN = '#fff1d8',
     TRE = '#b98350',
     TRE2 = '#8a5a34';
 
+/** Hornet til brutrollet. Når det er helt, er sprekken surret med ragg. */
+const hornet = (helt: boolean) => {
+    const b = ny();
+    slange(
+        b,
+        [
+            [-0.4, 0.62, 0],
+            [-0.3, 0.34, 0.02],
+            [-0.02, 0.17, 0],
+            [0.3, 0.3, 0],
+        ],
+        0.045,
+        0.17,
+        '#efe0bd',
+        18,
+        10
+    );
+    ring(b, 0.17, 0.035, '#a8834e', 0, 14, 0.31, 0.31, 0, 0, 0.9, -0.5);
+    ball(b, 0.055, '#a8834e', -0.41, 0.65, 0, 0, 0, 0, 1, 1);
+    if (helt) {
+        for (let i = 0; i < 4; i++)
+            ring(
+                b,
+                0.115,
+                0.032,
+                i % 2 ? '#fff4e0' : '#e2b98a',
+                0,
+                10,
+                -0.14 + i * 0.055,
+                0.225 - i * 0.012,
+                0,
+                0,
+                Math.PI / 2,
+                -0.35
+            );
+        slange(
+            b,
+            [
+                [-0.36, 0.52, 0.03],
+                [-0.1, 0.74, 0.06],
+                [0.2, 0.62, 0.05],
+                [0.27, 0.42, 0.04],
+            ],
+            0.02,
+            0.02,
+            '#b8433a',
+            12,
+            5
+        );
+    } else {
+        for (let i = 0; i < 4; i++)
+            b.boks(
+                0.022,
+                0.12,
+                0.03,
+                '#4a342a',
+                -0.1 + (i % 2) * 0.03,
+                0.12 + i * 0.055,
+                0.1 - i * 0.012,
+                0,
+                0,
+                i % 2 ? 0.6 : -0.6
+            );
+    }
+    return b;
+};
 /** En stein med hogde flater: en kule der noen skiver er skåret av. */
 const hogd = (
     b: Bygg,
@@ -1390,6 +1456,47 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
             7,
             6
         );
+        return b;
+    },
+    bukkeragg: () => {
+        const b = ny();
+        // En dott som er revet av i farten.
+        for (let i = 0; i < 16; i++) {
+            const a = i * 2.4,
+                d = 0.1 + (i % 4) * 0.05;
+            slange(
+                b,
+                [
+                    [Math.sin(a) * d * 0.4, 0.08 + (i % 3) * 0.05, Math.cos(a) * d * 0.4],
+                    [Math.sin(a) * d * 1.4, 0.26 + (i % 3) * 0.06, Math.cos(a) * d * 1.4],
+                    [
+                        Math.sin(a + 0.5) * d * 2.2,
+                        0.16 + (i % 5) * 0.07,
+                        Math.cos(a + 0.5) * d * 2.2,
+                    ],
+                ],
+                0.055,
+                0.012,
+                ['#fff4e0', '#f0d4ab', '#e2b98a'][i % 3],
+                7,
+                5
+            );
+        }
+        ball(b, 0.17, '#f7e3c4', 0, 0.16, 0, 0, 0, 0, [1.3, 0.8, 1.1], 1);
+        return b;
+    },
+    knekthorn: () => hornet(false),
+    trollhorn: () => hornet(true),
+    sperring: () => {
+        const b = ny();
+        for (const s of [-1, 1]) {
+            stang(b, [-0.3, 0, s * 0.2], [0.27, 0.62, s * 0.18], 0.06, 0.045, TRE2, 7);
+            stang(b, [0.3, 0, s * 0.2], [-0.27, 0.62, s * 0.22], 0.06, 0.045, TRE, 7);
+            b.kjegle(0.045, 0.13, 6, BEIN, 0.31, 0.67, s * 0.18, 0, 0, -0.75);
+            b.kjegle(0.045, 0.13, 6, BEIN, -0.31, 0.67, s * 0.22, 0, 0, 0.75);
+            ring(b, 0.1, 0.03, '#f3d9b4', 0, 9, 0, 0.32, s * 0.2);
+        }
+        stang(b, [0, 0.35, -0.42], [0, 0.35, 0.42], 0.06, 0.05, TRE2, 7);
         return b;
     },
     felestreng: () => {

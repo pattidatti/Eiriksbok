@@ -41,7 +41,11 @@ export type Tingen =
     | 'sovegrot'
     | 'hestehaar'
     | 'kvae'
-    | 'felestreng';
+    | 'felestreng'
+    | 'bukkeragg'
+    | 'knekthorn'
+    | 'trollhorn'
+    | 'sperring';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -106,6 +110,10 @@ export const TING: Record<Tingen, Info> = {
     hestehaar:   { navn: 'Hestehår', stabel: 20, pris: 4, slag: 'vare', om: 'Langt og sterkt. Spør hesten først.' },
     kvae:        { navn: 'Kvae', stabel: 20, pris: 5, slag: 'vare', om: 'Klissete saft fra et gammelt tre.' },
     felestreng:  { navn: 'Felestreng', stabel: 1, pris: 26, slag: 'vare', om: 'Stram den godt, så synger den.' },
+    bukkeragg:   { navn: 'Bukkeragg', stabel: 20, pris: 4, slag: 'vare', om: 'Lang og stri. Den lukter geit.' },
+    knekthorn:   { navn: 'Knekt horn', stabel: 1, pris: 8, slag: 'vare', om: 'Det lekker luft. Bind det med ragg.' },
+    trollhorn:   { navn: 'Trollhorn', stabel: 1, pris: 30, slag: 'vare', om: 'Blås, så flyr alt som står foran deg.' },
+    sperring:    { navn: 'Sperring', stabel: 6, pris: 9, slag: 'vare', om: 'Sett den på brua. Bukker ser seg ikke for.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -277,6 +285,9 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('falskhale',  'arbeidsbenk', 'sy',     1,  60, [['tau', 1], ['skinn', 1]], ting('falskhale')),
     o('felestreng', 'arbeidsbenk', 'snekre', 1,  60, [['hestehaar', 3], ['kvae', 1]], ting('felestreng')),
     o('sovegrot',   'gryte',       'koke',   1,  60, [['gryn', 2], ['draumeblom', 2]], ting('sovegrot')),
+    // Til brua. Se brutroll.ts.
+    o('trollhorn',  'arbeidsbenk', 'snekre', 1,  60, [['knekthorn', 1], ['bukkeragg', 3]], ting('trollhorn')),
+    o('sperring',   'arbeidsbenk', 'snekre', 1,  20, [['tre', 3], ['bukkeragg', 1]], ting('sperring', 2)),
     o('tauHaar',    'arbeidsbenk', 'snekre', 1,  16, [['trollhaar', 1]], ting('tau', 3)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),

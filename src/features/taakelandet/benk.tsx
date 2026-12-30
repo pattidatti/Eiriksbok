@@ -130,7 +130,8 @@ const Valgt = ({ s, ikon, op, etter }: Felles & { op: Oppskrift; etter?: () => v
  * Det du kan lage nå, står først, og så det du mangler noe til. Bare de to neste du kan lære, er med.
  * En lang liste med låser gir ingen lyst til å begynne.
  */
-const trengs = (s: Spill, o: Oppskrift) => s.haug.trenger(o.id) || s.bryllup.trenger(o.id);
+const trengs = (s: Spill, o: Oppskrift) =>
+    s.haug.trenger(o.id) || s.bryllup.trenger(o.id) || s.brutroll.trenger(o.id);
 const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
         alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
@@ -185,7 +186,11 @@ const OMBENK: Record<Benk, string> = {
 const trangt = (s: Spill, naa: Oppskrift[]) => {
     const kan = naa.filter((o) => harTil(s.sp.sekk, o, s.bankVed)),
         kopi = (l?: Sekk) => l?.map((p) => (p ? { ...p } : null));
-    return kan.length > 0 && !kan.some((o) => lag(kopi(s.sp.sekk)!, o, kopi(s.bankVed)));
+    return (
+        !s.brutroll.her &&
+        kan.length > 0 &&
+        !kan.some((o) => lag(kopi(s.sp.sekk)!, o, kopi(s.bankVed)))
+    );
 };
 export const Benkvindu = ({ s, ikon, benk }: Felles & { benk: Benk }) => {
     const [alt, settAlt] = useState(false),

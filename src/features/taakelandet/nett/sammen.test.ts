@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { GARDER } from '../regler/gardene';
 import { beboere, lagHule } from '../regler/hule';
 import type { Kryp } from '../regler/kryp';
-import { KRIMSHULA, huletall } from '../regler/huler';
+import { KLART, RINGT } from '../regler/brutroll';
+import { KRIMSHULA, TROLLBRUA, huletall } from '../regler/huler';
 import { DALGROTTA } from '../regler/kart';
 import { ENGTYVER } from '../regler/scener';
 import type { Manus } from '../regler/manus';
@@ -381,5 +382,42 @@ describe('hula til Kong Krimskrams med to', () => {
             naere = () => hulene(t)[0].liste.filter((q) => Math.hypot(q.x - x, q.z - z) < 12);
         kjor(t, 5);
         expect(naere()).toEqual([]);
+    });
+});
+
+describe('trollbrua med to', () => {
+    const paaBrua = () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2);
+        for (const e of [a, b]) {
+            e.gaa(TROLLBRUA.x, TROLLBRUA.z);
+            e.si(['hule', huletall(TROLLBRUA, 20820)]);
+            e.gaa(20, 0);
+        }
+        kjor(t, 1);
+        svar(a);
+        kjor(t, 1);
+        return { t, a, b };
+    };
+    it('sender bukkene til begge når en av dem ringer', () => {
+        const { t, a, b } = paaBrua();
+        expect(kryp(b)).toEqual([]);
+        a.si(['port', RINGT + 1]);
+        kjor(t, 5);
+        expect(b.alle('port')).toContainEqual(['port', RINGT + 1]);
+        for (const e of [a, b]) {
+            expect(kryp(e).length).toBeGreaterThanOrEqual(2);
+            expect(kryp(e).every((k) => k.verv === 'kje')).toBe(true);
+        }
+    });
+    it('sender storebukken også når noen små er igjen', () => {
+        const { t, a, b } = paaBrua();
+        a.si(['port', RINGT + 1]);
+        kjor(t, 5);
+        a.si(['port', KLART + 1], ['port', RINGT + 2], ['port', KLART + 2], ['port', RINGT + 3]);
+        kjor(t, 6);
+        expect(kryp(b).some((k) => k.verv === 'bruse')).toBe(true);
+        expect(b.alle('port')).not.toContainEqual(['port', KLART + 3]);
     });
 });

@@ -24,6 +24,8 @@ export type Plan = {
     rygg?: true;
     /** Berget til huldrefolket: ingen åpning i fjellet, for det løfter seg selv. Se bryllup.ts. */
     fest?: true;
+    /** Brua til trollet: ute, uten vegger, og plankene kan ryke. Se brutroll.ts. */
+    bru?: true;
     rom: Planrom[];
     /** Fra og til, som plassen i `rom`, og halve bredden. */
     ganger: [number, number, number][];

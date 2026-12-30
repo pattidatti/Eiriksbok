@@ -7,6 +7,7 @@
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import { rist, rykket, utfor } from '../regler/haug';
+import { lagBrua, nyBolgestand, stegBolger, type Bolgestand } from '../regler/brutroll';
 import {
     kongenRoper,
     VERV,
@@ -163,6 +164,8 @@ type Felt = {
     stoffer: Stoffer;
     vakt: Reirvakt;
     hule: Hule | null;
+    /** Hvor langt bølgene på trollbrua er kommet. */
+    bru: Bolgestand;
     /** Det siste rykket på ryggen til trollungen. Se haug.ts. */
     rykk?: number;
     tom: number;
@@ -416,6 +419,7 @@ export class Tjener {
                     stoffer,
                     vakt: new Reirvakt(),
                     hule: h,
+                    bru: nyBolgestand(),
                     tom: 0,
                     klar: 0,
                     kast: [],
@@ -1096,7 +1100,7 @@ export class Tjener {
             k.sover = q.sover === true;
             if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
-            if (f.hule && k.verv === 'brud') {
+            if (f.hule && (k.verv === 'brud' || k.verv === 'bruse')) {
                 k.maks = f.hule.sted?.sjef?.liv ?? k.maks;
                 k.liv = klem(q.liv, 1, k.maks);
             }
@@ -1337,6 +1341,7 @@ export class Tjener {
             hendt: Treff[] = [],
             h = f.hule,
             rygg = !!h?.sted?.plan?.rygg,
+            bru = h?.sted?.plan?.bru ? f.bru : undefined,
             o = {
                 stoffer: f.stoffer,
                 mal,
@@ -1353,6 +1358,7 @@ export class Tjener {
                           veienI(h, a, b, c, d, r)
                     : veienUte,
                 utfor: rygg ? utfor : undefined,
+                bru: bru && h ? lagBrua(h, (id) => this.aapneBru(f, rom, id)) : undefined,
                 lengst: h ? 70 : 42,
                 // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.
                 lys: h
@@ -1390,7 +1396,15 @@ export class Tjener {
         for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
-        if (h?.sted?.plan) {
+        if (h && bru) {
+            const paa = her.filter((o) => !(o.flagg & FLAGG.nede)).length;
+            for (const k of stegBolger(h, bru, f.liste, dt, paa, (id) =>
+                this.aapneBru(f, rom, id)
+            )) {
+                k.id = this.nr++;
+                f.liste.push(k);
+            }
+        } else if (h?.sted?.plan) {
             ungeneRommer(f.liste);
             for (const k of [...kongenRoper(f.liste), ...tvistenRoper(f.liste)]) {
                 k.id = this.nr++;
@@ -1398,6 +1412,13 @@ export class Tjener {
             }
         }
         f.liste = f.liste.filter((k) => k.t !== 'dod' || k.tid < 0.4);
+    }
+    /** Noe røk på brua, eller en bølge er slått. Alle der får vite det. */
+    private aapneBru(f: Felt, rom: string, id: number) {
+        const p = f.hule?.porter.find((q) => q.id === id);
+        if (!p || p.aapen) return;
+        p.aapen = true;
+        for (const o of this.inne.values()) if (o.styrt && o.rom === rom) o.ko.push(['port', id]);
     }
     private ruter = new Map<string, Ting[]>();
     private kolliderUte = (p: { x: number; z: number }, d: number) => {

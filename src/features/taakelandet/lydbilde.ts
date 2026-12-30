@@ -134,7 +134,7 @@ export class Lydbilde {
             stupet: Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 45,
             svevd: !!s.sp.gjort.svevd,
             oyeblikk:
-                s.lysene.viser || s.baatturen.paaSjoen
+                s.lysene.viser || s.baatturen.paaSjoen || s.brutroll.stort
                     ? 'stort'
                     : s.gardene.feirer
                       ? 'fest'

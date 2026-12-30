@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { jevn, klem } from '../regler/tall';
 import type { Beinmaal } from '../regler/ganglag';
+import type { Bukkeslag } from '../regler/bukk';
 import type { Ridedyrid } from '../regler/ridedyr';
 import { fro, tilf } from './bygg';
 import { fg, myk, slange, toner, type MykBygg, type P3 } from './funnmodeller';
@@ -650,150 +651,234 @@ const villsvin = (b: MykBygg, del: Del): Rigg => {
     };
 };
 
-/* ---------- geita ---------- */
-const geit = (b: MykBygg, del: Del): Rigg => {
-    const H = '#fbf6ee',
-        S = '#d3c8c2',
-        p = pels(H, S, -0.5),
-        kropp = new Kropp([
-            [1.0, -0.72, 0.05, 0.07],
-            [1.03, -0.63, 0.23, 0.24],
-            [1.02, -0.4, 0.31, 0.32],
-            [0.98, 0, 0.325, 0.325, 1.1],
-            [1.0, 0.3, 0.3, 0.35],
-            [1.03, 0.52, 0.22, 0.31],
-            [1.04, 0.64, 0.05, 0.1],
-        ]),
-        hode = new Kropp([
-            [1.71, 0.6, 0.07, 0.08],
-            [1.68, 0.71, 0.135, 0.135],
-            [1.57, 0.87, 0.11, 0.115],
-            [1.46, 1.02, 0.078, 0.08],
-            [1.4, 1.1, 0.062, 0.058],
-            [1.385, 1.13, 0.02, 0.02],
-        ]),
-        om: P3 = [0, 1.08, 0.42],
-        nakke: P3 = [0, 1.64, 0.68],
-        maal = {
-            foran: { hofte: 0.84, kne: 0.45, z: 0.36 },
-            bak: { hofte: 0.88, kne: 0.5, z: -0.44 },
-        };
-    b.mal(kropp.geo(16, 15), p);
-    // Lang ragg som henger under magen, i to rader.
-    for (const s of [-1, 1])
-        for (let i = 0; i < 12; i++) {
-            const z = -0.52 + i * 0.09,
-                l = 0.32 + 0.05 * Math.sin(i * 2.1);
-            b.legg(
-                new T.ConeGeometry(0.075, l, 5),
-                i % 2 ? '#ece3da' : H,
-                s * 0.245,
-                0.72 - l * 0.22,
-                z,
-                Math.PI + 0.05 * Math.sin(i),
-                0,
-                -s * 0.1,
-                [0.7, 1, 1]
-            );
-        }
-    beina(
-        b,
-        del,
-        maal,
-        [0.16, 0.17],
-        [
-            [0.115, 0.063, 0.05],
-            [0.155, 0.068, 0.052],
-        ],
-        (_, y) => toner('#cbbcb4', H, y * 2.2),
-        'klauv',
-        '#3c3136',
-        0.95
-    );
-    medHale(del, [0, 1.2, -0.66], 0.24, () =>
-        klump(b, H, [0, 1.3, -0.72], [0.06, 0.13, 0.05], -0.5)
-    );
-    medHals(
-        del,
-        om,
-        nakke,
-        () => {
-            b.mal(
-                new Kropp([
-                    [1.0, 0.33, 0.2, 0.31],
-                    [1.28, 0.54, 0.145, 0.22],
-                    [1.52, 0.65, 0.115, 0.15],
-                    [1.65, 0.7, 0.06, 0.08],
-                ]).geo(8, 12),
-                p
-            );
-            for (let i = 0; i < 5; i++)
-                b.kjegle(
-                    0.06,
-                    0.24,
-                    5,
-                    i % 2 ? '#ece3da' : H,
-                    0,
-                    1.0 + i * 0.075,
-                    0.66 + 0.02 * i,
-                    Math.PI - 0.35
-                );
-        },
-        () => {
-            b.mal(hode.geo(11, 12), (x, y, z, n) =>
-                toner(p(x, y, z, n).getStyle(), '#e3b7ab', (z - 1.02) * 9)
-            );
-            orer(
-                b,
-                [0.22, 1.66, 0.62],
-                [0.13, 0.045, 0.03],
-                [0, 0.35, -0.22],
-                '#ece3da',
-                '#eac3b5'
-            );
-            oyne(b, 0.118, 1.68, 0.8, 0.036);
-            neser(b, 0.035, 1.425, 1.11, 0.014, '#8a5a56');
-            // Skjegget.
-            b.mal(
-                new Kropp([
-                    [1.42, 0.96, 0.03, 0.04],
-                    [1.32, 0.97, 0.05, 0.05],
-                    [1.2, 0.95, 0.04, 0.035],
-                    [1.08, 0.91, 0.008, 0.008],
-                ]).geo(6, 7),
-                () => fg('#efe6dc')
-            );
-            // Store horn i en bue bakover, med ringer.
-            for (const s of [-1, 1])
-                slange(
-                    b,
-                    [
-                        [s * 0.06, 1.8, 0.68],
-                        [s * 0.1, 2.02, 0.6],
-                        [s * 0.17, 2.14, 0.38],
-                        [s * 0.25, 2.1, 0.13],
-                        [s * 0.31, 1.93, -0.03],
-                    ],
-                    0.066,
-                    0.012,
-                    (_, y, z) => toner('#8b7a70', '#5a4a48', 0.5 + 0.5 * Math.sin(z * 46 + y * 30)),
-                    18,
-                    7
-                );
-        }
-    );
-    return {
-        kropp,
-        hode,
-        om,
-        nakke,
-        sete: -0.04,
-        rygg: rygghoyde(kropp, -0.04),
-        maal,
-        mule: 0.6,
-        panne: 0.24,
-    };
+/* ---------- geita og Bukkene Bruse ---------- */
+type Geitestil = {
+    lys: string;
+    mork: string;
+    ragg: string;
+    /** Hornene: hvor tykke de er, og punktene på den ene sida. */
+    horn: number;
+    bue: P3[];
+    hornfarge: [string, string];
+    skjegg: number;
+    bjelle?: true;
 };
+const GEITEHORN: P3[] = [
+    [0.06, 1.8, 0.68],
+    [0.1, 2.02, 0.6],
+    [0.17, 2.14, 0.38],
+    [0.25, 2.1, 0.13],
+    [0.31, 1.93, -0.03],
+];
+const GEITER: Record<'geit' | Bukkeslag, Geitestil> = {
+    geit: {
+        lys: '#fbf6ee',
+        mork: '#d3c8c2',
+        ragg: '#ece3da',
+        horn: 0.066,
+        bue: GEITEHORN,
+        hornfarge: ['#8b7a70', '#5a4a48'],
+        skjegg: 1,
+    },
+    // Lillebukken har bare to små knotter.
+    kje: {
+        lys: '#fff4e0',
+        mork: '#e2b98a',
+        ragg: '#f3d9b4',
+        horn: 0.055,
+        bue: [
+            [0.07, 1.78, 0.68],
+            [0.1, 1.9, 0.64],
+            [0.13, 1.98, 0.56],
+        ],
+        hornfarge: ['#e8d8b8', '#c9ac84'],
+        skjegg: 0.35,
+    },
+    bukk: {
+        lys: '#b8743f',
+        mork: '#7a4526',
+        ragg: '#8d5430',
+        horn: 0.085,
+        bue: [
+            [0.07, 1.78, 0.68],
+            [0.16, 2.08, 0.62],
+            [0.34, 2.3, 0.4],
+            [0.52, 2.34, 0.1],
+            [0.62, 2.2, -0.12],
+        ],
+        hornfarge: ['#e6cfa0', '#a07a4a'],
+        skjegg: 1.15,
+    },
+    // Store Bukken Bruse: horn som ruller seg helt rundt.
+    bruse: {
+        lys: '#8a7fa6',
+        mork: '#544a6b',
+        ragg: '#6d6288',
+        horn: 0.14,
+        bue: [
+            [0.08, 1.76, 0.7],
+            [0.2, 2.06, 0.56],
+            [0.42, 2.12, 0.22],
+            [0.58, 1.86, 0.02],
+            [0.62, 1.54, 0.14],
+            [0.6, 1.42, 0.46],
+            [0.68, 1.56, 0.7],
+        ],
+        hornfarge: ['#f0dcae', '#a8834e'],
+        skjegg: 1.5,
+        bjelle: true,
+    },
+};
+const geita =
+    (slag: keyof typeof GEITER) =>
+    (b: MykBygg, del: Del): Rigg => {
+        const stil = GEITER[slag],
+            H = stil.lys,
+            S = stil.mork,
+            p = pels(H, S, -0.5),
+            kropp = new Kropp([
+                [1.0, -0.72, 0.05, 0.07],
+                [1.03, -0.63, 0.23, 0.24],
+                [1.02, -0.4, 0.31, 0.32],
+                [0.98, 0, 0.325, 0.325, 1.1],
+                [1.0, 0.3, 0.3, 0.35],
+                [1.03, 0.52, 0.22, 0.31],
+                [1.04, 0.64, 0.05, 0.1],
+            ]),
+            hode = new Kropp([
+                [1.71, 0.6, 0.07, 0.08],
+                [1.68, 0.71, 0.135, 0.135],
+                [1.57, 0.87, 0.11, 0.115],
+                [1.46, 1.02, 0.078, 0.08],
+                [1.4, 1.1, 0.062, 0.058],
+                [1.385, 1.13, 0.02, 0.02],
+            ]),
+            om: P3 = [0, 1.08, 0.42],
+            nakke: P3 = [0, 1.64, 0.68],
+            maal = {
+                foran: { hofte: 0.84, kne: 0.45, z: 0.36 },
+                bak: { hofte: 0.88, kne: 0.5, z: -0.44 },
+            };
+        b.mal(kropp.geo(16, 15), p);
+        // Lang ragg som henger under magen, i to rader.
+        for (const s of [-1, 1])
+            for (let i = 0; i < 12; i++) {
+                const z = -0.52 + i * 0.09,
+                    l = 0.32 + 0.05 * Math.sin(i * 2.1);
+                b.legg(
+                    new T.ConeGeometry(0.075, l, 5),
+                    i % 2 ? stil.ragg : H,
+                    s * 0.245,
+                    0.72 - l * 0.22,
+                    z,
+                    Math.PI + 0.05 * Math.sin(i),
+                    0,
+                    -s * 0.1,
+                    [0.7, 1, 1]
+                );
+            }
+        beina(
+            b,
+            del,
+            maal,
+            [0.16, 0.17],
+            [
+                [0.115, 0.063, 0.05],
+                [0.155, 0.068, 0.052],
+            ],
+            (_, y) => toner(slag === 'geit' ? '#cbbcb4' : S, H, y * 2.2),
+            'klauv',
+            '#3c3136',
+            0.95
+        );
+        medHale(del, [0, 1.2, -0.66], 0.24, () =>
+            klump(b, H, [0, 1.3, -0.72], [0.06, 0.13, 0.05], -0.5)
+        );
+        medHals(
+            del,
+            om,
+            nakke,
+            () => {
+                b.mal(
+                    new Kropp([
+                        [1.0, 0.33, 0.2, 0.31],
+                        [1.28, 0.54, 0.145, 0.22],
+                        [1.52, 0.65, 0.115, 0.15],
+                        [1.65, 0.7, 0.06, 0.08],
+                    ]).geo(8, 12),
+                    p
+                );
+                for (let i = 0; i < 5; i++)
+                    b.kjegle(
+                        0.06,
+                        0.24,
+                        5,
+                        i % 2 ? stil.ragg : H,
+                        0,
+                        1.0 + i * 0.075,
+                        0.66 + 0.02 * i,
+                        Math.PI - 0.35
+                    );
+            },
+            () => {
+                b.mal(hode.geo(11, 12), (x, y, z, n) =>
+                    toner(
+                        p(x, y, z, n).getStyle(),
+                        slag === 'bruse' ? '#8f8396' : '#e3b7ab',
+                        (z - 1.02) * 9
+                    )
+                );
+                orer(
+                    b,
+                    [0.22, 1.66, 0.62],
+                    [0.13, 0.045, 0.03],
+                    [0, 0.35, -0.22],
+                    stil.ragg,
+                    '#eac3b5'
+                );
+                oyne(b, 0.118, 1.68, 0.8, 0.036);
+                neser(b, 0.035, 1.425, 1.11, 0.014, '#8a5a56');
+                // Skjegget.
+                b.mal(
+                    new Kropp([
+                        [1.42, 0.96, 0.03, 0.04],
+                        [1.42 - 0.1 * stil.skjegg, 0.97, 0.05, 0.05],
+                        [1.42 - 0.22 * stil.skjegg, 0.95, 0.04, 0.035],
+                        [1.42 - 0.34 * stil.skjegg, 0.91, 0.008, 0.008],
+                    ]).geo(6, 7),
+                    () => fg(slag === 'bruse' ? '#d9d2e6' : '#efe6dc')
+                );
+                if (stil.bjelle) {
+                    // Den svære bjella. Du hører ham komme.
+                    b.mal(kule(2), () => fg('#e8b23c'), 0, 0.98, 0.94, 0, 0, 0, [0.15, 0.17, 0.15]);
+                    b.mal(kule(1), () => fg('#7a4a1c'), 0, 0.82, 0.95, 0, 0, 0, 0.05);
+                }
+                // Store horn i en bue bakover, med ringer.
+                for (const s of [-1, 1])
+                    slange(
+                        b,
+                        stil.bue.map(([x, y, z]): P3 => [s * x, y, z]),
+                        stil.horn,
+                        stil.horn * 0.2,
+                        (_, y, z) =>
+                            toner(...stil.hornfarge, 0.5 + 0.5 * Math.sin(z * 46 + y * 30)),
+                        18,
+                        7
+                    );
+            }
+        );
+        return {
+            kropp,
+            hode,
+            om,
+            nakke,
+            sete: -0.04,
+            rygg: rygghoyde(kropp, -0.04),
+            maal,
+            mule: 0.6,
+            panne: 0.24,
+        };
+    };
 
 /* ---------- elgen ---------- */
 const elg = (b: MykBygg, del: Del): Rigg => {
@@ -1824,11 +1909,16 @@ const ildvaer = (b: MykBygg, del: Del): Rigg => {
     };
 };
 
-const LAGE: Record<Ridedyrid, (b: MykBygg, del: Del) => Rigg> = {
+/** Alt som har denne kroppen: dyrene du kan ri, og bukkene på trollbrua. */
+export type Dyreform = Ridedyrid | Bukkeslag;
+const LAGE: Record<Dyreform, (b: MykBygg, del: Del) => Rigg> = {
     hest,
     ku,
     villsvin,
-    geit,
+    geit: geita('geit'),
+    kje: geita('kje'),
+    bukk: geita('bukk'),
+    bruse: geita('bruse'),
     elg,
     rev: storrev,
     bjorn: (b, del) => bjorn(b, del, false),
@@ -1840,9 +1930,9 @@ const LAGE: Record<Ridedyrid, (b: MykBygg, del: Del) => Rigg> = {
     hjort: (b, del) => hjort(b, del, 'hjort'),
     hind: (b, del) => hjort(b, del, 'hind'),
 };
-const RIGGER = new Map<Ridedyrid, Rigg>();
+const RIGGER = new Map<Dyreform, Rigg>();
 /** Dyret, ferdig formet. */
-export const rideform = (id: Ridedyrid, fin: number) => {
+export const rideform = (id: Dyreform, fin: number) => {
     finhet.v = fin;
     fro(41);
     const b = myk();
@@ -1853,7 +1943,7 @@ export const rideform = (id: Ridedyrid, fin: number) => {
     return g;
 };
 /** Målene på dyret, til salen og til den som sitter på. */
-export const rigg = (id: Ridedyrid): Rigg => {
+export const rigg = (id: Dyreform): Rigg => {
     if (!RIGGER.has(id)) rideform(id, 0.35).dispose();
     return RIGGER.get(id)!;
 };

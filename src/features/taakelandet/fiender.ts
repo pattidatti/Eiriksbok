@@ -25,6 +25,7 @@ import {
     type Mal,
     type Treff,
 } from './regler/kryp';
+import { bukken } from './regler/bukk';
 import { krigsmaal, manusmaal, slossKryp, treffManus, type Manus } from './regler/manus';
 import { pakkUt, type Krypdata } from './nett/pakker';
 import { gjor, paaOya } from './regler/spiller';
@@ -33,7 +34,7 @@ import { klem, lagTilfeldig } from './regler/tall';
 import { tattIDag } from './regler/festninger';
 import { sperretUte, veienUte } from './regler/murer';
 import { lyd } from './lyd';
-import { FALL, HOYDE, STORRELSE, type Syn } from './scene/monstre';
+import { FALL, hoydenTil, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
 
 const R = lagTilfeldig(17);
@@ -267,6 +268,7 @@ export class Fiender {
                 sperret: s.hule ? undefined : sperretUte,
                 veien: s.hule ? s.hule.veien : veienUte,
                 utfor: s.haug.her ? utfor : undefined,
+                bru: s.brutroll.brua,
                 lengst: s.hule ? 70 : 42,
                 lys: s.hule ? undefined : [...this.lys, ...this.hjem],
             };
@@ -282,7 +284,7 @@ export class Fiender {
             { land } = FALL[k.dyr],
             sjef = k.dyr === 'kjempe',
             tung = tungAv(k) > 2;
-        if (s.haug.falt(k, v, dt)) return;
+        if (s.haug.falt(k, v, dt) || s.brutroll.falt(k, v)) return;
         if (v.fx === undefined) {
             // Kom støtet fra et sted vi vet om, faller den den veien. Ellers bort fra eleven.
             const vet = Math.hypot(k.vx, k.vz) > 0.8,
@@ -374,6 +376,7 @@ export class Fiender {
         this.liste = this.liste.filter((k) => {
             if (k.t !== 'dod' || k.tid < FALL[k.dyr].ut) return true;
             this.syn.delete(k.id);
+            if (bukken(k)) return false;
             const y = s.gulv(k.x, k.z);
             s.effekter.sprut(k.x, y + 0.5, k.z, 12, ['#efe6ff', '#c9b8ee'], {
                 fart: 2.5,
@@ -408,6 +411,7 @@ export class Fiender {
             d = Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z),
             v = klem(1.3 - d / 26, 0, 1),
             tung = tungAv(k) > 2;
+        if (h.slag !== 'treff' && s.brutroll.hendte(k, h.slag)) return;
         switch (h.slag) {
             case 'treff':
                 if (h.mal === 0) s.skadet(h.skade, k.x, k.z, h.kast);
@@ -417,7 +421,7 @@ export class Fiender {
                 lyd('varsel', v * (tung ? 1 : 0.5));
                 break;
             case 'oppdaget':
-                s.tall.vis('!', k.x, y + HOYDE[k.dyr] * (k.stor ?? 1) + 0.6, k.z, 'utrop', 1.4);
+                s.tall.vis('!', k.x, y + hoydenTil(k) + 0.6, k.z, 'utrop', 1.4);
                 if (k.dyr === 'kjempe') lyd('brol', 1);
                 else lyd('varsel', v * 0.5);
                 break;
