@@ -64,6 +64,8 @@ describe('eventyret i den første timen', () => {
             ['sov', 'trollhule'],
             ['gard', 'hule'],
             ['ridedyr', 'vinge'],
+            ['kjempe', 'skogkanten'],
+            ['skogkanten', 'lysene'],
         ])
             expect(nr(a), `${a} før ${b}`).toBeLessThan(nr(b));
     });
