@@ -13,7 +13,7 @@ import { Flekker, Ildsted, stoytekstur } from './ild';
 import { totem } from './modeller2';
 import { Myk } from './myk';
 import { stilfarge } from './stil';
-import { kobberstein } from './vekster';
+import { kobberstein } from './malmsteiner';
 
 const G = 0.75,
     TYKK = 4.2,

@@ -239,7 +239,7 @@ export const plaggbilde = (tegner: T.WebGLRenderer, kjole: string, trinn: number
     const { c, rute } = bildet(tegner, 128, 128, ({ k, folk }) => {
         // Like langt unna og like mye på skrå som bildene av det andre utstyret.
         // De store rustningene har pigger og krystaller som stikker opp.
-        const d = G * [2.9, 3.1, 3.6, 3.6, 4.1, 4.1][trinn],
+        const d = G * [2.9, 2.8, 2.8, 2.8, 3.2, 3.2][trinn],
             midt = (trinn > 3 ? 0.33 : 0.27) * G;
         folk.plagg(kjole, trinn, new T.Matrix4().makeRotationY(-0.42).scale(P.setScalar(G)));
         k.position.set(0, midt + d * 0.42, d * 0.92);

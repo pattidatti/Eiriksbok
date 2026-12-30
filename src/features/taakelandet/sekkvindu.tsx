@@ -5,7 +5,6 @@ import { Dukke } from './dukke';
 import { Ferdigheter, Sokefelt } from './ferdigheter';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
-import { Samling } from './samling';
 import { harFaatt } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import { TING, type Krukke, type Sekk, type Tingen } from './regler/ting';
@@ -88,17 +87,15 @@ const Krukkebok = ({ ikon }: Omit<Felles, 's'>) => {
 const FANER = [
     ['utstyr', 'Utstyr', 'sekk'],
     ['ferdigheter', 'Ferdigheter', 'evner'],
-    ['samling', 'Samlingen', 'samling'],
     ['krukkebok', 'Krukkeboka', 'belte'],
 ] as const;
 type Fane = (typeof FANER)[number][0];
-/** Deg selv: det du har på deg, det du kan, og det du har funnet. */
+/** Deg selv: det du har på deg, og det du kan. */
 export const Degvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     const [fane, settFane] = useState(start),
         [leter, settLeter] = useState(''),
         flate: Record<Fane, ReactNode> = {
             utstyr: <Dukke s={s} ikon={ikon} />,
-            samling: <Samling s={s} />,
             ferdigheter: <Ferdigheter s={s} ikon={ikon} leter={leter} settLeter={settLeter} />,
             krukkebok: <Krukkebok ikon={ikon} />,
         };
@@ -121,7 +118,6 @@ export const Degvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
                             }}
                         >
                             {navn}
-                            {f === 'samling' && s.skatter.nye > 0 && <i>{s.skatter.nye}</i>}
                         </button>
                     ))}
                 </>

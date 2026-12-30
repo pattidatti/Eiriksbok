@@ -1,28 +1,33 @@
 // Hva du kan få i neste omgang, og hva det gir deg i forhold til det du har. Brukes av sekken og benkene.
 
 import {
+    BELTE,
+    BUKSER,
+    HANSKER,
     HJELM,
+    KAPPE,
     KLAER,
     OPPSKRIFTER,
     SEKKENE,
     SKJOLD,
+    SKULDRE,
+    STOVLER,
     settet,
     skadeAv,
     type Oppskrift,
+    type Trinn,
     type Utstyr,
 } from './ting';
+import type { Spiller } from './spiller';
 
 export type Utstyrsplass = keyof Utstyr;
-/** Plassene i den rekkefølgen de vises: først det du har på deg, så det du holder i hånda. */
-export const PLASSER: Utstyrsplass[] = [
-    'hjelm',
-    'klaer',
-    'skjold',
-    'sekk',
-    'vaapen',
-    'oks',
-    'hakke',
-];
+/** Plassene rundt figuren, ovenfra og ned som på kroppen: til venstre, til høyre og under føttene. */
+export const VENSTRE: Utstyrsplass[] = ['hjelm', 'skuldre', 'klaer', 'belte', 'bukser', 'stovler'],
+    HOYRE: Utstyrsplass[] = ['amulett', 'kappe', 'hansker', 'ring1', 'ring2'],
+    UNDER: Utstyrsplass[] = ['vaapen', 'skjold', 'oks', 'hakke', 'sekk'],
+    PLASSER = [...VENSTRE, ...HOYRE, ...UNDER];
+/** De sju alle ser fra første stund. De andre dukker opp når du får noe til dem. */
+export const FASTE: Utstyrsplass[] = ['hjelm', 'klaer', ...UNDER];
 const SETTNAVN = ['', 'skinn og tre', 'kobber', 'jern', 'glo', 'stjerne'];
 /** Er alt i samme metall? Da sier vi det. */
 export const settnavn = (u: Utstyr) => {
@@ -40,8 +45,19 @@ export const oppskriften = (k: Utstyrsplass, trinn: number): Oppskrift | null =>
     }) ?? null;
 /** Oppskriften på det neste du kan få på en plass. */
 export const neste = (u: Utstyr, k: Utstyrsplass) => oppskriften(k, u[k] + 1);
-const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD },
+const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD, bukser: BUKSER, skuldre: SKULDRE },
     vernet = (k: keyof typeof VERN, n: number) => VERN[k][n].vern,
+    prosent = (n: number) => `${Math.round(n * 100)} %`,
+    /** De som ikke gir vern, og hva hver av dem gjør. Null når du ikke har noe der. */
+    HJELPER: Partial<Record<Utstyrsplass, (n: number) => string>> = {
+        stovler: (n) => `Du løper ${prosent(STOVLER[n].pluss)} fortere`,
+        hansker: (n) => `Du hogger og hakker ${prosent(HANSKER[n].pluss)} fortere`,
+        belte: (n) => `Plass til ${BELTE[n].stabel} like krukker i hver rute`,
+        kappe: (n) => `${prosent(KAPPE[n].pluss)} mer pust`,
+        amulett: () => 'Gir mer liv',
+        ring1: () => 'Gir det steinen i ringen gir',
+        ring2: () => 'Gir det steinen i ringen gir',
+    },
     /** «Vern 16 → 30 (+14)». Det samme for alt som har et tall. */
     fra = (hva: string, naa: number, ny: number) =>
         `${hva} ${naa} → ${ny} (${ny < naa ? '−' : '+'}${Math.abs(ny - naa)})`,
@@ -63,11 +79,27 @@ export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
     if (k === 'vaapen') return `Skade ${skade(n, slaas)}`;
     if (k === 'sekk') return `Plass til ${SEKKENE[n].plasser} slags ting`;
     if (k === 'oks' || k === 'hakke') return farten(k, n);
-    return vernet(k, n)
-        ? `Vern ${vernet(k, n)}`
+    if (!(k in VERN)) return n ? HJELPER[k]!(n) : 'Ingenting her ennå';
+    const vern = vernet(k as keyof typeof VERN, n);
+    return vern
+        ? `Vern ${vern}`
         : k === 'klaer'
           ? 'Varm, men stopper ingen slag'
           : 'Stopper ingenting ennå';
+};
+/** Det beste du eier på en plass, enten du har det på deg eller i garderoben. */
+export const eid = (s: Pick<Spiller, 'utstyr' | 'garderobe'>, k: Utstyrsplass) =>
+    Math.max(s.utstyr[k], ...(s.garderobe?.[k] ?? [])) as Trinn;
+/** Alt du eier til en plass, det beste først. */
+export const eide = (s: Pick<Spiller, 'utstyr' | 'garderobe'>, k: Utstyrsplass) =>
+    [...new Set([s.utstyr[k], ...(s.garderobe?.[k] ?? [])])].filter(Boolean).sort((a, b) => b - a);
+/** Tar på noe. Det du hadde der, blir liggende i garderoben, så du aldri mister det. */
+export const taPaa = (s: Pick<Spiller, 'utstyr' | 'garderobe'>, k: Utstyrsplass, n: Trinn) => {
+    const g = (s.garderobe ??= {}),
+        l = eide(s, k).filter((q) => q !== n);
+    if (l.length) g[k] = l;
+    else delete g[k];
+    s.utstyr[k] = n;
 };
 /** Hva det nye gir, ved siden av det du har nå. */
 export const gevinsten = (u: Utstyr, k: Utstyrsplass, n: number, slaas: number) => {
@@ -78,6 +110,9 @@ export const gevinsten = (u: Utstyr, k: Utstyrsplass, n: number, slaas: number) 
         if (!naa) return 'Da kan du hogge trær';
     } else if (k === 'hakke') {
         if (!naa) return 'Da kan du hakke i stein';
-    } else return fra('Vern', vernet(k, naa), vernet(k, n));
+    } else if (k in VERN) {
+        const q = k as keyof typeof VERN;
+        return fra('Vern', vernet(q, naa), vernet(q, n));
+    } else return HJELPER[k]!(n);
     return farten(k, n);
 };

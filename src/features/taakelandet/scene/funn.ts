@@ -17,7 +17,7 @@ import {
     type Funnslag,
 } from '../regler/funn';
 import type { Vegg } from '../regler/flater';
-import { LAND, bakke, hoyde, type Land } from '../regler/kart';
+import { LAND, bakke, type Land } from '../regler/kart';
 import { vedOya } from '../regler/oya';
 import { paaOya } from '../regler/spiller';
 import { bland, jevn, klem, lagTilfeldig } from '../regler/tall';
@@ -370,7 +370,6 @@ export class Funnene {
     private flamme: Mange;
     private los: Mange;
     private klokke: Mange;
-    private ring: Mange;
     private vann: Mange;
     private fall: Mange;
     private bakfoss = false;
@@ -442,13 +441,6 @@ export class Funnene {
         // Eget stoff: det vanlige tones bort rundt eleven, og da ville steinen du bærer, vært usynlig.
         this.los = new Mange(til, losStein(), 12, stoff());
         this.klokke = new Mange(til, klokka(), 24, this.mat).hvert();
-        this.ring = new Mange(
-            til,
-            new T.TorusGeometry(2.1, 0.11, 8, 36),
-            40,
-            rent({ color: '#ffffff' }),
-            false
-        );
         this.vann = new Mange(
             til,
             new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2),
@@ -520,7 +512,8 @@ export class Funnene {
             a.kiste = p;
             a.kisteR = f.r + r;
         }
-        if (f.lysfro && mal.fro) {
+        // Ringen av blomster har ingen kiste. Der ligger belønningen i ringen.
+        if (f.slag === 'blomsterring' && mal.fro) {
             const p = this.punkt(a, mal.fro);
             p[1] = Math.max(p[1], bakke(p[0], p[2]) + 0.55);
             a.fro = p;
@@ -748,8 +741,7 @@ export class Funnene {
     /* ---------- gåtene ---------- */
     private lagGate(a: Aktiv): Gate | null {
         const f = a.f;
-        if (!FUNNSLAG[f.slag].gate && f.slag !== 'varde' && f.slag !== 'hvelv' && !this.harSpor(f))
-            return null;
+        if (!FUNNSLAG[f.slag].gate && f.slag !== 'hvelv') return null;
         let g = this.gater.get(f.id);
         if (g) return g;
         const r = lagTilfeldig(f.fro + 77);
@@ -785,62 +777,18 @@ export class Funnene {
                     z = mz + Math.cos(b) * d;
                 g.punkter.push([x, bakke(x, z) + 1.25, z]);
             }
-        } else if (f.slag === 'varde' && f.lysfro) {
-            // Ringene følger lia der den er brattest, så du kan sveve gjennom dem.
-            let v = 0,
-                lav = 1e9;
-            for (let k = 0; k < 16; k++) {
-                const h = hoyde(f.x + Math.sin(k * 0.393) * 62, f.z + Math.cos(k * 0.393) * 62);
-                if (h < lav) {
-                    lav = h;
-                    v = k * 0.393;
-                }
-            }
-            for (let k = 0; k < 6; k++) {
-                const d = 9 + k * 12.5,
-                    b = v + Math.sin(k * 1.3 + f.fro) * 0.07,
-                    x = f.x + Math.sin(b) * d,
-                    z = f.z + Math.cos(b) * d;
-                g.punkter.push([x, Math.max(f.y + 4.4 - d * 0.24, bakke(x, z) + 3), z]);
-            }
-            a.fro = [...g.punkter[5]];
-        } else if (this.harSpor(f)) {
-            // Lysende fotspor som bukter seg bort til et gjemmested.
-            let v = r() * 6.283,
-                x = f.x + Math.sin(v) * (FUNNSLAG[f.slag].rad + 1),
-                z = f.z + Math.cos(v) * (FUNNSLAG[f.slag].rad + 1);
-            for (let k = 0; k < 34; k++) {
-                v += Math.sin(k * 0.42 + f.fro) * 0.15;
-                x += Math.sin(v) * 1.9;
-                z += Math.cos(v) * 1.9;
-                const s = k % 2 ? 0.28 : -0.28;
-                g.punkter.push([x + Math.cos(v) * s, v, z - Math.sin(v) * s]);
-            }
-            a.fro = [x, bakke(x, z) + 0.6, z];
         }
         this.gater.set(f.id, g);
         return g;
-    }
-    /** Noen steder har fotspor i stedet for et frø som ligger der. */
-    private harSpor(f: Funn) {
-        return (
-            f.lysfro &&
-            f.fro % 2 === 0 &&
-            ['leir', 'vogn', 'bronn', 'helligsted', 'dam', 'gaard'].includes(f.slag)
-        );
     }
     private lost(a: Aktiv) {
         return harGjort(this.s.sp, a.f, LOST);
     }
     private harKiste(a: Aktiv) {
-        return !!a.kiste && (!FUNNSLAG[a.f.slag].gate || a.f.slag === 'varde' || this.lost(a));
+        return !!a.kiste && (!FUNNSLAG[a.f.slag].gate || this.lost(a));
     }
     private harFro(a: Aktiv) {
-        return (
-            !!a.fro &&
-            !harGjort(this.s.sp, a.f, FRO) &&
-            (a.f.slag !== 'blomsterring' || this.lost(a))
-        );
+        return !!a.fro && !harGjort(this.s.sp, a.f, FRO) && this.lost(a);
     }
     private los_(a: Aktiv) {
         const s = this.s,
@@ -876,22 +824,6 @@ export class Funnene {
             ved = (p: P3, d: number, h = 1.6) =>
                 Math.hypot(p[0] - j.x, p[2] - j.z) < d && Math.abs(p[1] - j.y) < h;
         g.vent = Math.max(0, g.vent - dt);
-        if (a.f.slag === 'varde' && a.fro && this.harFro(a)) {
-            const p = g.punkter[g.trinn];
-            if (p && Math.hypot(p[0] - j.x, p[1] - j.y - 1, p[2] - j.z) < 2.6) {
-                g.trinn++;
-                g.vent = 9;
-                lyd('plukk', 1, g.trinn * 2);
-                s.effekter.sprut(p[0], p[1], p[2], 16, ['#ffd36b', '#ffffff'], {
-                    fart: 6,
-                    opp: 2,
-                    s: 0.16,
-                    liv: 0.8,
-                    glo: true,
-                });
-            } else if (g.trinn && !g.vent) g.trinn = 0;
-            return;
-        }
         if (this.lost(a)) return;
         switch (a.f.slag) {
             case 'blomsterring':
@@ -1175,20 +1107,13 @@ export class Funnene {
         lyd('lur', nytt ? 0.45 : 0.25);
     }
     private taFro(a: Aktiv) {
-        const s = this.s,
-            [x, y, z] = a.fro!;
-        merkGjort(s.sp, a.f, FRO);
-        s.faLysfro(x, y, z);
-        // Alveringen har ingen kiste. Der ligger tingen sammen med frøet.
-        if (!a.kiste) s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
+        merkGjort(this.s.sp, a.f, FRO);
+        this.belonn(a, a.fro!);
     }
-    private aapne(a: Aktiv) {
+    /** Mynter og ting til den som fant stedet og klarte gåten. */
+    private belonn(a: Aktiv, [x, y, z]: P3) {
         const s = this.s,
-            [x, y, z] = a.kiste!,
             q = innhold(a.f);
-        s.vendMot({ x, z });
-        merkGjort(s.sp, a.f, KISTE);
-        lyd('knak', 0.5);
         lyd('seier', 0.45);
         s.effekter.sprut(x, y + 0.9, z, 30, ['#ffcf4a', '#fff2b0', '#ffffff'], {
             fart: 4,
@@ -1204,7 +1129,14 @@ export class Funnene {
             y + 1,
             z
         );
-        s.skatter.fra(`funn:${a.f.slag}`, x, y, z);
+    }
+    private aapne(a: Aktiv) {
+        const s = this.s,
+            [x, , z] = a.kiste!;
+        s.vendMot({ x, z });
+        merkGjort(s.sp, a.f, KISTE);
+        lyd('knak', 0.5);
+        this.belonn(a, a.kiste!);
     }
     /** Er eleven inne, tas skallet bort. Er kista urørt, klinger det svakt derinne fra. */
     private rommet(a: Aktiv, dt: number, d: number) {
@@ -1526,7 +1458,6 @@ export class Funnene {
                 this.flamme,
                 this.los,
                 this.klokke,
-                this.ring,
                 this.vann,
                 this.fall,
                 this.royk,
@@ -1773,7 +1704,7 @@ export class Funnene {
             }
         }
         this.dyr.tegn(dt, this.gloen);
-        const deler = { gloen: this.gloen, fro: this.tegnFro };
+        const deler = { gloen: this.gloen };
         this.topper.tegn(deler, soyler);
         this.stunder.tegn(deler, (x, y, z, b, h, f, v) =>
             this.soyle.legg(
@@ -1943,41 +1874,6 @@ export class Funnene {
                     this.gloen(x, y, z, 2.4, F.set('#9fe8ff').clone(), 0.7);
                 }
                 break;
-            case 'varde':
-                if (this.harFro(a) && this.s.kropp.harVinge)
-                    g.punkter.forEach(([x, y, z], i) => {
-                        if (i < g.trinn || (a.d > 120 && !g.trinn)) return;
-                        const n = g.punkter[Math.min(5, i + 1)],
-                            fra = i === 5 ? g.punkter[4] : [x, y, z],
-                            til = i === 5 ? [x, y, z] : n,
-                            neste = i === g.trinn;
-                        this.ring.legg(
-                            x,
-                            y,
-                            z,
-                            Math.atan2(til[0] - fra[0], til[2] - fra[2]),
-                            neste ? 1 + 0.06 * Math.sin(t * 5) : 0.92,
-                            0.12,
-                            t,
-                            F.set(neste ? '#ffd36b' : '#fff1c4')
-                        );
-                        if (neste) this.gloen(x, y, z, 6.5, GULL, 0.3);
-                    });
-                break;
-            default:
-                if (this.harFro(a) && g.punkter.length)
-                    // Sporene lyser opp i bølger, i den retningen du skal gå.
-                    g.punkter.forEach(([x, , z], i) => {
-                        const b = 0.32 + 0.68 * Math.max(0, Math.sin(t * 2.6 - i * 0.42)) ** 3;
-                        this.gloen(
-                            x,
-                            bakke(x, z) + 0.16,
-                            z,
-                            0.75,
-                            GRONN,
-                            b * (0.6 + 0.4 * felles.natt.value)
-                        );
-                    });
         }
     }
     dispose() {
@@ -1997,7 +1893,6 @@ export class Funnene {
             this.flamme,
             this.los,
             this.klokke,
-            this.ring,
             this.vann,
             this.fall,
             this.royk,
