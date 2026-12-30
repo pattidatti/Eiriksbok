@@ -453,6 +453,12 @@ const vannstoff = (elv: boolean) => {
 };
 
 /* ---------- bakken ---------- */
+/**
+ * Bare med ?fart i adressen: målingen (maaling.ts) kan slå av strå, jord og småstein i bakken, så vi ser hva de
+ * koster på maskinen. Uten ?fart finnes ikke bryteren i programmet til skjermkortet.
+ */
+const MAALES = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fart');
+export const bakkeprove = { value: 0 };
 /** Bakken får strå, jord, småstein og berg fra teksturene i emner.ts. */
 const ROFF_TOPP =
         'precision highp sampler2DArray; uniform sampler2DArray emneT; vec3 emN = vec3(0.);\n',
@@ -620,6 +626,7 @@ const bakkestoff = (hoy: boolean) => {
         s.uniforms.tidU = felles.tid;
         s.uniforms.vaatU = felles.vaat;
         s.uniforms.emneT = emneT;
+        if (MAALES) s.uniforms.bakkeproveU = bakkeprove;
         s.uniforms.jordT = { value: jordbilde() };
         s.vertexShader =
             'attribute vec4 berg; attribute vec4 slag; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vVerden; varying vec3 vOpp;\n' +
@@ -639,7 +646,7 @@ const bakkestoff = (hoy: boolean) => {
         s.fragmentShader =
             ROFF_TOPP +
             JORDHODE +
-            `uniform float vaatU; varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
+            `uniform float vaatU; ${MAALES ? 'uniform float bakkeproveU;' : ''} varying vec3 vVerden; varying vec4 vBerg; varying vec4 vSlag; varying vec3 vOpp;
  float ht(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
  ${HOGD}
  float gloM = 0., ujevn = 0., ujBerg = 0., ujSno = 0., ujDriv = 0., som = 1., bergM = 0., snoM = 0., vaatt = 0.;
@@ -765,7 +772,7 @@ ${fjellform(kvalitet.niva > 1)}
  f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * (1. - snoM) * vec3(.3, .22, .2));
  pytt *= smoothstep(.25, .8, vaatU); f *= 1. - .3 * pytt; ujevn *= 1. - pytt; vaatt = max(vaatt, max(pytt * 1.5, vaatU * flatt * .22));
  }
- ${ROFF_HOY}
+ ${MAALES ? `if (bakkeproveU < .5) ${ROFF_HOY}` : ROFF_HOY}
  diffuseColor.rgb = max(f, 0.);`
                 )
                 .replace(
@@ -806,7 +813,7 @@ ${fjellform(kvalitet.niva > 1)}
         s.vertexShader = iMidten(s.vertexShader);
         s.fragmentShader = iMidten(s.fragmentShader);
     };
-    m.customProgramCacheKey = () => 'taake-bakke' + hoy;
+    m.customProgramCacheKey = () => 'taake-bakke' + hoy + (MAALES ? 'm' : '');
     return m;
 };
 
