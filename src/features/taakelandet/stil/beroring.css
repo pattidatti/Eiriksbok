@@ -460,15 +460,6 @@
 }
 /* Er skjermen lav, står de andre oppdragene ved siden av, ikke nedover i spaken. */
 @media (max-height: 480px) {
-    .taake-maal .flere {
-        left: 100%;
-        top: 0;
-        max-width: none;
-        padding: 0 0 0 1.4em;
-    }
-}
-.taake-topp:has(.flere) ~ .taake-kompass {
-    opacity: 0;
 }
 
 .taake-trykk.vern img {

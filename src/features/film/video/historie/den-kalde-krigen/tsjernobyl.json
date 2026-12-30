@@ -1,0 +1,34 @@
+{
+  "film": "tsjernobyl",
+  "tittel": "Tsjernobyl: skyen som nådde norske fjell",
+  "kilde": "/historie/den-kalde-krigen/tsjernobyl",
+  "varighet": 255.364,
+  "laget": "2026-12-30T22:25:35Z",
+  "utgave": "196e8e452d9d",
+  "kapitler": [
+    {
+      "navn": "Alarmen i Sverige",
+      "start": 0
+    },
+    {
+      "navn": "Natta i Tsjernobyl",
+      "start": 44.2
+    },
+    {
+      "navn": "Byen som ble tom",
+      "start": 114.3
+    },
+    {
+      "navn": "Regnet over Norge",
+      "start": 147.4
+    },
+    {
+      "navn": "Reinen og grensen",
+      "start": 178.1
+    },
+    {
+      "navn": "Nesten førti år",
+      "start": 223.3
+    }
+  ]
+}

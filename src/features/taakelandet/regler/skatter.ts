@@ -1,7 +1,7 @@
-// Samlingen: alt det rare du finner og aldri mister. Det ligger ikke i sekken, og alle kan se det på deg.
-// Hver ting kommer fra ett bestemt sted, likt for alle. Hva du eier står i `gjort`, og hva du har på i ett tall.
+// Pynten: hatter, kapper og annet som viser hva du har klart. Den gir ingen styrke, ligger ikke i sekken, og alle
+// kan se den på deg. Hver ting kommer fra ett bestemt sted, likt for alle. Du får den bare for noe som er vanskelig,
+// se `deles`. Hva du eier står i `gjort`, og hva du har på i ett tall.
 
-import { FRO, KISTE, funnMed, harGjort, type Funnslag } from './funn';
 import { KAPPER, lesUtseende, pakkUtseende } from './utseende';
 
 export type Spor = 'hatt' | 'kappe' | 'vinge' | 'sekk' | 'vaapen' | 'folge' | 'hilsen' | 'bygg';
@@ -16,16 +16,6 @@ const PLASS: Record<PaaSpor, number> = {
     vaapen: 16,
     folge: 16,
 };
-export const SPORNAVN: Record<Spor, string> = {
-    hatt: 'Hatter',
-    kappe: 'Kapper',
-    vinge: 'Vinger',
-    sekk: 'Sekker',
-    vaapen: 'Våpen',
-    folge: 'Følge',
-    hilsen: 'Rop',
-    bygg: 'Til hjemmet',
-};
 /** 1 er fin, 2 er sjelden, 3 er eventyrlig. */
 export type Sjelden = 1 | 2 | 3;
 export const SJELDEN: Record<Sjelden, string> = { 1: 'Fin', 2: 'Sjelden', 3: 'Eventyrlig' };
@@ -35,8 +25,6 @@ export type Skatteting = {
     navn: string;
     /** Det du leser når du får den. */
     om: string;
-    /** Det du får vite før du har den. */
-    hint: string;
     spor: Spor;
     /** Nummeret i sporet sitt, fra 1. Det er dette som sendes til de andre. */
     nr: number;
@@ -46,100 +34,103 @@ export type Skatteting = {
     /** Tingen lyser litt opp rundt deg når det er mørkt. */
     lys?: string;
 };
-type Rad = [id: string, navn: string, sjelden: Sjelden, fra: string, om: string, hint: string];
-/** Tingene i hvert spor. Nye legges alltid sist: nummeret er lagret hos dem som har tingen på. */
+type Rad = [id: string, navn: string, sjelden: Sjelden, fra: string, om: string];
+/**
+ * Tingene i hvert spor. Nye legges alltid sist, og ingen rader fjernes: nummeret er lagret hos dem som har tingen på.
+ * Rader som ikke deles ut lenger, venter på en historie som er god nok. Gi dem da en ny `fra`.
+ */
 // prettier-ignore
 const RADER: Record<Spor, Rad[]> = {
     hatt: [
-        ['mollehatt', 'Møllehatten', 1, 'funn:molle', 'Vingene snurrer når du løper. Ingen vet hva den maler.', 'I ei gammel mølle'],
-        ['trollskog', 'Trollskogen', 3, 'hule:snork', 'Den grodde på hodet til trollet. Nå gror den på ditt.', 'Den som snorker, ligger på den'],
-        ['krans', 'Sankthanskransen', 1, 'funn:blomsterring', 'Sju slags blomster. Legg den under puta, så drømmer du noe rart.', 'Midt i en ring av blomster'],
-        ['reir', 'Reiret', 1, 'funn:hultre', 'Mora er ute og henter mark. Ikke nikk for fort.', 'I et tre som er hult'],
-        ['krone', 'Den glemte krona', 3, 'funn:hvelv', 'Kongen som eide den, står ikke i noen bok.', 'Under en stein som er hul'],
-        ['ravnelue', 'Ravnelua', 1, 'funn:taarn', 'Ravnene i tårnet tror du er sjefen deres.', 'Høyt oppe i et tårn'],
-        ['nokk', 'Nøkken', 3, 'funn:dam', 'Han sitter på hodet ditt og ser etter folk ved vannet.', 'Ved en stille dam'],
-        ['fluesopp', 'Fluesopphatten', 1, 'funn:sopper', 'Regnet når deg aldri. Ikke smak på den.', 'Der soppene er større enn deg'],
-        ['kraake', 'Fugleskremselhatten', 1, 'funn:gaard', 'Den skulle skremme kråker. Ei kråke flyttet inn.', 'På en gård ingen bor på'],
-        ['rev', 'Revelua', 1, 'funn:leir', 'Halen holder nakken varm og svinger når du løper.', 'I leiren til en jeger'],
-        ['steiner', 'De ni søstrene', 3, 'funn:steinring', 'Ni steiner som aldri ble ferdige med å danse.', 'I en ring av høye steiner'],
-        ['bjelle', 'Bjellelua', 1, 'funn:klokker', 'Alle hører deg komme. Nissen har lett etter den i hundre år.', 'Der tre klokker henger'],
-        ['lyskrone', 'Lyskrona', 2, 'funn:ildskaaler', 'Fire lys som aldri blåser ut. Ikke engang når du faller.', 'Der fire skåler venter på ild'],
-        ['sydvest', 'Sydvesten', 2, 'funn:vrak', 'Skipperen ble borte. Krabba ble med på kjøpet.', 'I et skip som ligger på land'],
-        ['drake', 'Ormehjelmen', 3, 'funn:skjelett', 'Den siste dragen i landet. Du ser ut gjennom gapet dens.', 'Blant beina til noe stort'],
-        ['balje', 'Trollbalja', 2, 'funn:kilde', 'Trollet badet i den én gang. Det holdt.', 'Ved vann som er varmt'],
-        ['krystall', 'Krystallkrona', 2, 'funn:krystall', 'Holder du hodet stille, hører du den synge.', 'Der steinene gror'],
-        ['fyr', 'Fyrhatten', 3, 'funn:fyr', 'Lyset går rundt og rundt. Et skip kommer nok snart.', 'I et fyr ved havet'],
-        ['ulv', 'Ulvehetta', 2, 'hule:ekko', 'Ulvene i Ekkohula blir stille når de ser den.', 'Der fjellet svarer deg'],
-        ['tusse', 'Haugtussehetta', 2, 'kammer', 'Nå hører du hva tussene sier om deg. Det er ikke pent.', 'I et sidekammer i Dalgrotta'],
-        ['hjelm', 'Hjelmen uten horn', 1, 'leir', 'Vikingene hadde aldri horn på hjelmen. Nå vet du det.', 'I en leir med vakter'],
-        ['gevir', 'Tåkegeviret', 3, 'hjort', 'Hjorten mister geviret hver vinter. I år fikk du det.', 'Gå en stund ved siden av Tåkehjorten'],
-        ['snohetta', 'Snøhetta', 3, 'fjellmor', 'Et helt fjell på hodet. Det bor noen i den lille hytta.', 'Følg Fjellmor uten å bli tråkket på'],
-        ['krims', 'Krimskramskrona', 3, 'hule:krims', 'Skjeer, knapper og en nøkkel. Tusseungen inni vil ikke gå hjem.', 'Noen stjeler ting i byen'],
-        ['barkekrone', 'Barkekrona', 3, 'festning:skog', 'Lauvet på den visner aldri. Barkekallen vil ha den tilbake.', 'Slå Barkekallen i Barkeborgen'],
-        ['hushatt', 'Hushatten', 3, 'hule:haug', 'Noen har fyrt opp i peisen. Det lukter vafler.', 'Et hus i øst gikk sin vei'],
-        ['brudekrone', 'Brudekrona', 3, 'hule:bryllup', 'Sølvet synger når du danser. Astrid ville ikke ha den.', 'Et brev i byen kom hundre år for sent'],
-        ['bukkehorn', 'Bukkehornene', 3, 'hule:brutroll', 'De er tyngre enn deg. Alle geiter hilser nå.', 'Et troll vest for byen trenger fri'],
-        ['draughatt', 'Draughatten', 3, 'festning:kyst', 'Den lukter tang. Kapteinen har hatt den på i to hundre år.', 'Slå Draugkapteinen i Vrakborgen'],
-        ['fimbulhorn', 'Fimbulhornene', 3, 'festning:fjell', 'De smelter aldri, ikke engang ved bålet.', 'Slå Fimbulven i Frostgapet'],
-        ['slaggkrone', 'Slaggkrona', 3, 'festning:ild', 'Laget av verktøyet til alle han har slått.', 'Slå Slaggkongen i Slaggverket'],
-        ['vevkrone', 'Vevkrona', 3, 'festning:taake', 'Edderkoppen følger med. Den er ganske snill.', 'Slå Vevmora i Spinnerborgen'],
+        ['mollehatt', 'Møllehatten', 1, 'funn:molle', 'Vingene snurrer når du løper. Ingen vet hva den maler.'],
+        ['trollskog', 'Trollskogen', 3, 'hule:snork', 'Den grodde på hodet til trollet. Nå gror den på ditt.'],
+        ['krans', 'Sankthanskransen', 1, 'funn:blomsterring', 'Sju slags blomster. Legg den under puta, så drømmer du noe rart.'],
+        ['reir', 'Reiret', 1, 'funn:hultre', 'Mora er ute og henter mark. Ikke nikk for fort.'],
+        ['krone', 'Den glemte krona', 3, 'funn:hvelv', 'Kongen som eide den, står ikke i noen bok.'],
+        ['ravnelue', 'Ravnelua', 1, 'funn:taarn', 'Ravnene i tårnet tror du er sjefen deres.'],
+        ['nokk', 'Nøkken', 3, 'funn:dam', 'Han sitter på hodet ditt og ser etter folk ved vannet.'],
+        ['fluesopp', 'Fluesopphatten', 1, 'funn:sopper', 'Regnet når deg aldri. Ikke smak på den.'],
+        ['kraake', 'Fugleskremselhatten', 1, 'funn:gaard', 'Den skulle skremme kråker. Ei kråke flyttet inn.'],
+        ['rev', 'Revelua', 1, 'funn:leir', 'Halen holder nakken varm og svinger når du løper.'],
+        ['steiner', 'De ni søstrene', 3, 'funn:steinring', 'Ni steiner som aldri ble ferdige med å danse.'],
+        ['bjelle', 'Bjellelua', 1, 'funn:klokker', 'Alle hører deg komme. Nissen har lett etter den i hundre år.'],
+        ['lyskrone', 'Lyskrona', 2, 'funn:ildskaaler', 'Fire lys som aldri blåser ut. Ikke engang når du faller.'],
+        ['sydvest', 'Sydvesten', 2, 'funn:vrak', 'Skipperen ble borte. Krabba ble med på kjøpet.'],
+        ['drake', 'Ormehjelmen', 3, 'funn:skjelett', 'Den siste dragen i landet. Du ser ut gjennom gapet dens.'],
+        ['balje', 'Trollbalja', 2, 'funn:kilde', 'Trollet badet i den én gang. Det holdt.'],
+        ['krystall', 'Krystallkrona', 2, 'funn:krystall', 'Holder du hodet stille, hører du den synge.'],
+        ['fyr', 'Fyrhatten', 3, 'funn:fyr', 'Lyset går rundt og rundt. Et skip kommer nok snart.'],
+        ['ulv', 'Ulvehetta', 2, 'hule:ekko', 'Ulvene i Ekkohula blir stille når de ser den.'],
+        ['tusse', 'Haugtussehetta', 2, 'kammer', 'Nå hører du hva tussene sier om deg. Det er ikke pent.'],
+        ['hjelm', 'Hjelmen uten horn', 1, 'leir', 'Vikingene hadde aldri horn på hjelmen. Nå vet du det.'],
+        ['gevir', 'Tåkegeviret', 3, 'hjort', 'Hjorten mister geviret hver vinter. I år fikk du det.'],
+        ['snohetta', 'Snøhetta', 3, 'fjellmor', 'Et helt fjell på hodet. Det bor noen i den lille hytta.'],
+        ['krims', 'Krimskramskrona', 3, 'hule:krims', 'Skjeer, knapper og en nøkkel. Tusseungen inni vil ikke gå hjem.'],
+        ['barkekrone', 'Barkekrona', 3, 'festning:skog', 'Lauvet på den visner aldri. Barkekallen vil ha den tilbake.'],
+        ['hushatt', 'Hushatten', 3, 'hule:haug', 'Noen har fyrt opp i peisen. Det lukter vafler.'],
+        ['brudekrone', 'Brudekrona', 3, 'hule:bryllup', 'Sølvet synger når du danser. Astrid ville ikke ha den.'],
+        ['bukkehorn', 'Bukkehornene', 3, 'hule:brutroll', 'De er tyngre enn deg. Alle geiter hilser nå.'],
+        ['draughatt', 'Draughatten', 3, 'festning:kyst', 'Den lukter tang. Kapteinen har hatt den på i to hundre år.'],
+        ['fimbulhorn', 'Fimbulhornene', 3, 'festning:fjell', 'De smelter aldri, ikke engang ved bålet.'],
+        ['slaggkrone', 'Slaggkrona', 3, 'festning:ild', 'Laget av verktøyet til alle han har slått.'],
+        ['vevkrone', 'Vevkrona', 3, 'festning:taake', 'Edderkoppen følger med. Den er ganske snill.'],
     ],
     kappe: [
-        ['gullkappe', KAPPER[0].navn, 3, 'kjempe:dal', 'Haugkallen brukte den som lommetørkle.', 'Slå Haugkallen'],
-        ['rimkappe', KAPPER[1].navn, 3, 'kjempe:ishall', 'Den er kald å ta på, men du fryser aldri i den.', 'Slå Rimkallen'],
-        ['glokappe', KAPPER[2].navn, 3, 'kjempe:glo', 'Det ryker litt av den når du løper.', 'Slå Glokallen'],
-        ['mosekappe', 'Mosekappa', 1, 'funn:bue', 'Den lå så lenge under steinbuen at den begynte å gro.', 'Under en bue av stein'],
-        ['slorkappe', 'Slørkappa', 2, 'funn:foss', 'Vevd av en foss. Den drypper, men du blir ikke våt.', 'Bak en foss'],
-        ['fillerye', 'Fillerya', 1, 'funn:hengebru', 'Hver stripe er en kjole noen har danset i.', 'Ved ei bru som henger'],
-        ['nattkappe', 'Nattkappa', 3, 'funn:obelisk', 'Noen klipte et stykke av natta. Stjernene fulgte med.', 'Ved ei svart nål i tåka'],
-        ['lauvkappe', 'Lauvkappa', 2, 'hule:rot', 'Rød og gul hele året. Skogen vil ha den tilbake.', 'Der alle røttene møtes'],
-        ['smedkappe', 'Mesterkappa til smeden', 3, 'mester:smed', 'Embla sydde den selv. Brennmerkene er med vilje.', 'Klar alle prøvene hos Embla'],
-        ['snekkerkappe', 'Mesterkappa til snekkeren', 3, 'mester:snekker', 'Det sitter fortsatt litt spon i kanten.', 'Klar alle prøvene hos Tyra'],
-        ['kokkekappe', 'Mesterkappa til kokken', 3, 'mester:kokk', 'Den lukter suppe når det regner.', 'Klar alle prøvene hos Oda'],
-        ['krukkekappe', 'Mesterkappa til krukkemakeren', 3, 'mester:krukkemaker', 'Leif sier at flekkene er et mønster.', 'Klar alle prøvene hos Leif'],
-        ['handelskappe', 'Mesterkappa til handelsfolket', 3, 'mester:marked', 'Den har tretti lommer. Solveig har telt dem.', 'Klar alle prøvene hos Solveig'],
-        ['vaktkappe', 'Mesterkappa til vaktene', 3, 'mester:vaktsjef', 'Vaktene hilser når du går forbi.', 'Klar alle prøvene hos Sigrun'],
+        ['gullkappe', KAPPER[0].navn, 3, 'kjempe:dal', 'Haugkallen brukte den som lommetørkle.'],
+        ['rimkappe', KAPPER[1].navn, 3, 'kjempe:ishall', 'Den er kald å ta på, men du fryser aldri i den.'],
+        ['glokappe', KAPPER[2].navn, 3, 'kjempe:glo', 'Det ryker litt av den når du løper.'],
+        ['mosekappe', 'Mosekappa', 1, 'funn:bue', 'Den lå så lenge under steinbuen at den begynte å gro.'],
+        ['slorkappe', 'Slørkappa', 2, 'funn:foss', 'Vevd av en foss. Den drypper, men du blir ikke våt.'],
+        ['fillerye', 'Fillerya', 1, 'funn:hengebru', 'Hver stripe er en kjole noen har danset i.'],
+        ['nattkappe', 'Nattkappa', 3, 'funn:obelisk', 'Noen klipte et stykke av natta. Stjernene fulgte med.'],
+        ['lauvkappe', 'Lauvkappa', 2, 'hule:rot', 'Rød og gul hele året. Skogen vil ha den tilbake.'],
+        ['smedkappe', 'Mesterkappa til smeden', 3, 'mester:smed', 'Embla sydde den selv. Brennmerkene er med vilje.'],
+        ['snekkerkappe', 'Mesterkappa til snekkeren', 3, 'mester:snekker', 'Det sitter fortsatt litt spon i kanten.'],
+        ['kokkekappe', 'Mesterkappa til kokken', 3, 'mester:kokk', 'Den lukter suppe når det regner.'],
+        ['krukkekappe', 'Mesterkappa til krukkemakeren', 3, 'mester:krukkemaker', 'Leif sier at flekkene er et mønster.'],
+        ['handelskappe', 'Mesterkappa til handelsfolket', 3, 'mester:marked', 'Den har tretti lommer. Solveig har telt dem.'],
+        ['vaktkappe', 'Mesterkappa til vaktene', 3, 'mester:vaktsjef', 'Vaktene hilser når du går forbi.'],
     ],
     vinge: [
-        ['skyvinge', 'Skyvingen', 1, 'funn:svevestein', 'Nedenfra ser du ut som en sky som flyr feil vei.', 'Der steiner svever'],
-        ['ornevinge', 'Ørnevingen', 2, 'funn:varde', 'Ørna på varden røyter. Noen har sydd fjærene sammen.', 'Øverst på en varde'],
-        ['sommerfugl', 'Sommerfuglvingen', 2, 'funn:heller', 'Larven ventet på at noen skulle gå de fem rette stegene.', 'Der du må gå i riktig rekkefølge'],
-        ['runevinge', 'Runevingen', 3, 'funn:runeport', 'Runene lyser når du svever. Ingen kan lese dem ennå.', 'Ved en port i Tåkelandet'],
-        ['svermer', 'Nattsvermeren', 2, 'hule:sopp', 'Øynene på vingene skremmer ugler. Og noen folk.', 'Der alt som vokser, lyser'],
-        ['svartseil', 'Svarteseilet', 2, 'hule:smugler', 'Seilet til et skip ingen så komme.', 'Der smuglerne gjemte seg'],
-        ['nordlys', 'Nordlysvingen', 3, 'lysfro', 'Du fant ti lysfrø. Himmelen ga deg en bit av seg selv.', 'Finn ti lysfrø'],
+        ['skyvinge', 'Skyvingen', 1, 'funn:svevestein', 'Nedenfra ser du ut som en sky som flyr feil vei.'],
+        ['ornevinge', 'Ørnevingen', 2, 'funn:varde', 'Ørna på varden røyter. Noen har sydd fjærene sammen.'],
+        ['sommerfugl', 'Sommerfuglvingen', 2, 'funn:heller', 'Larven ventet på at noen skulle gå de fem rette stegene.'],
+        ['runevinge', 'Runevingen', 3, 'funn:runeport', 'Runene lyser når du svever. Ingen kan lese dem ennå.'],
+        ['svermer', 'Nattsvermeren', 2, 'hule:sopp', 'Øynene på vingene skremmer ugler. Og noen folk.'],
+        ['svartseil', 'Svarteseilet', 2, 'hule:smugler', 'Seilet til et skip ingen så komme.'],
+        ['nordlys', 'Nordlysvingen', 3, 'lysfro', 'Du fant ti lysfrø. Himmelen ga deg en bit av seg selv.'],
     ],
     sekk: [
-        ['kramsekk', 'Kramsekken', 1, 'funn:vogn', 'Kjøpmannen kom aldri tilbake. Grytene skramler fortsatt.', 'I ei vogn uten hest'],
-        ['ekornsekk', 'Ekornstubben', 2, 'funn:trehytte', 'En stubbe med luke. Ekornet følger med på kjøpet.', 'I ei hytte oppe i et tre'],
-        ['mosesekk', 'Mosesekken', 1, 'funn:rothule', 'Setter du den fra deg i skogen, finner du den aldri igjen.', 'I et rom under et tre'],
+        ['kramsekk', 'Kramsekken', 1, 'funn:vogn', 'Kjøpmannen kom aldri tilbake. Grytene skramler fortsatt.'],
+        ['ekornsekk', 'Ekornstubben', 2, 'funn:trehytte', 'En stubbe med luke. Ekornet følger med på kjøpet.'],
+        ['mosesekk', 'Mosesekken', 1, 'funn:rothule', 'Setter du den fra deg i skogen, finner du den aldri igjen.'],
     ],
     vaapen: [
-        ['tannstikker', 'Tannstikkeren', 3, 'skogkall', 'Skogkallen pirket tennene med den. For deg er det ei hel gran.', 'Følg Skogkallen uten å bli tråkket på'],
-        ['trollkolle', 'Trollkølla', 2, 'trollrom', 'Den veier mer enn deg. Ikke spør hvordan du løfter den.', 'Slå det første trollet i Dalgrotta'],
-        ['dryppstein', 'Dryppsteinen', 1, 'hule:draape', 'Fjellet brukte tusen år på å lage spissen.', 'Under stupet der du begynte'],
-        ['rubinkolle', 'Rubinkølla', 2, 'hule:rubin', 'Steinhuggeren lette etter den hele livet.', 'Der veggene er røde'],
-        ['istapp', 'Istappen', 2, 'funn:iskjempe', 'Den hang i nesa på en frossen kjempe.', 'Hos en som har frosset fast'],
-        ['hvalribbein', 'Hvalribbeinet', 2, 'funn:hvalbein', 'Legg øret inntil, så hører du hvalen synge.', 'Der en hval strandet'],
+        ['tannstikker', 'Tannstikkeren', 3, 'skogkall', 'Skogkallen pirket tennene med den. For deg er det ei hel gran.'],
+        ['trollkolle', 'Trollkølla', 2, 'trollrom', 'Den veier mer enn deg. Ikke spør hvordan du løfter den.'],
+        ['dryppstein', 'Dryppsteinen', 1, 'hule:draape', 'Fjellet brukte tusen år på å lage spissen.'],
+        ['rubinkolle', 'Rubinkølla', 2, 'hule:rubin', 'Steinhuggeren lette etter den hele livet.'],
+        ['istapp', 'Istappen', 2, 'funn:iskjempe', 'Den hang i nesa på en frossen kjempe.'],
+        ['hvalribbein', 'Hvalribbeinet', 2, 'funn:hvalbein', 'Legg øret inntil, så hører du hvalen synge.'],
     ],
     folge: [
-        ['holme', 'Himmelholmen', 3, 'funn:himmeloy', 'Et lite stykke øy som slet seg løs og fulgte etter deg.', 'På ei øy i lufta'],
-        ['lykt', 'Den trofaste lykta', 1, 'funn:helligsted', 'Den svever foran deg og slukner aldri.', 'Der noen har tent lys'],
-        ['blaalys', 'Blålyset', 3, 'funn:lyktemann', 'Før lokket det folk ut i myra. Nå er det du som bestemmer.', 'Følg lyset som lokker'],
-        ['skyunge', 'Skyungen', 2, 'funn:damphull', 'Den regner litt når den blir lei seg.', 'Der bakken puster damp'],
-        ['frosk', 'Brønnfrosken', 1, 'funn:bronn', 'Den sier at den er en prins. Det sier de alle.', 'Nede i en brønn'],
-        ['ravnunge', 'Ravnungen', 2, 'hule:ravn', 'Den kan ett ord. Det er ikke et pent ord.', 'Under borgen til Ragna'],
-        ['ormunge', 'Ormungen', 3, 'orm', 'Den tror du er mora.', 'Kom tett på Sjøormen'],
+        ['holme', 'Himmelholmen', 3, 'funn:himmeloy', 'Et lite stykke øy som slet seg løs og fulgte etter deg.'],
+        ['lykt', 'Den trofaste lykta', 1, 'funn:helligsted', 'Den svever foran deg og slukner aldri.'],
+        ['blaalys', 'Blålyset', 3, 'funn:lyktemann', 'Før lokket det folk ut i myra. Nå er det du som bestemmer.'],
+        ['skyunge', 'Skyungen', 2, 'funn:damphull', 'Den regner litt når den blir lei seg.'],
+        ['frosk', 'Brønnfrosken', 1, 'funn:bronn', 'Den sier at den er en prins. Det sier de alle.'],
+        ['ravnunge', 'Ravnungen', 2, 'hule:ravn', 'Den kan ett ord. Det er ikke et pent ord.'],
+        ['ormunge', 'Ormungen', 3, 'orm', 'Den tror du er mora.'],
     ],
     hilsen: [
-        ['ropLur', 'Hoi-ho!', 1, 'topper', 'Du heiste flagget på fem topper. Nå hører hele dalen deg.', 'Heis flagget på fem topper'],
-        ['ropHysj', 'Hysj!', 2, 'rise', 'Du sto rett ved Lyktemannen, og han så deg ikke.', 'Snik deg innpå Lyktemannen om natta'],
-        ['ropSeier', 'Stedet er vårt!', 2, 'tattsted', 'Monstrene hører det helt til neste dal.', 'Jag monstrene ut av et sted'],
+        ['ropLur', 'Hoi-ho!', 1, 'topper', 'Du heiste flagget på fem topper. Nå hører hele dalen deg.'],
+        ['ropHysj', 'Hysj!', 2, 'rise', 'Du sto rett ved Lyktemannen, og han så deg ikke.'],
+        ['ropSeier', 'Stedet er vårt!', 2, 'tattsted', 'Monstrene hører det helt til neste dal.'],
     ],
     bygg: [
-        ['snorkestein', 'Snorkesteinen', 1, 'samling8', 'Den fant en hage som var myk nok. Nå sover den hos deg.', 'Samle åtte ting'],
-        ['lyktetre', 'Lyktetreet', 2, 'samling20', 'Det tenner en lykt for hvert sted du har funnet.', 'Samle tjue ting'],
-        ['trollkonge', 'Trollkongen', 3, 'samling40', 'Han satt stille én dag for lenge. Krona er ekte.', 'Samle førti ting'],
+        ['snorkestein', 'Snorkesteinen', 1, 'samling8', 'Den fant en hage som var myk nok. Nå sover den hos deg.'],
+        ['lyktetre', 'Lyktetreet', 2, 'samling20', 'Det tenner en lykt for hvert sted du har funnet.'],
+        ['trollkonge', 'Trollkongen', 3, 'samling40', 'Han satt stille én dag for lenge. Krona er ekte.'],
     ],
 };
 /** Ting som lyser i mørket, og fargen på lyset. */
@@ -152,11 +143,10 @@ const LYSER: Record<string, string> = {
     gevir: '#a9f2dc',
 };
 export const SKATTER: Skatteting[] = (Object.keys(RADER) as Spor[]).flatMap((spor) =>
-    RADER[spor].map(([id, navn, sjelden, fra, om, hint], i) => ({
+    RADER[spor].map(([id, navn, sjelden, fra, om], i) => ({
         id,
         navn,
         om,
-        hint,
         spor,
         nr: i + 1,
         sjelden,
@@ -169,28 +159,35 @@ const ETTER_ID = new Map(SKATTER.map((q) => [q.id, q])),
 export const skatt = (id: string) => ETTER_ID.get(id) ?? null;
 /** Tingen som ligger på dette stedet, for eksempel `skattFra('hule:sopp')`. */
 export const skattFra = (fra: string) => ETTER_FRA.get(fra) ?? null;
-export const skattPaaFunn = (slag: Funnslag) => skattFra(`funn:${slag}`);
+/** Pynt får du bare fra borgene, kjempene, hulene, de store historiene og mesterne. Ikke for å åpne ei kiste ute. */
+const DELES = ['festning', 'kjempe', 'hule', 'mester'];
+export const deles = (q: Skatteting) => DELES.includes(q.fra.split(':')[0]);
+/** Vingepynt fra hulene du har tømt. Den kommer først når du har en glidevinge å sette den på. */
+export const vingepynt = (s: Eier) =>
+    s.gjort.vinge
+        ? SKATTER.filter(
+              (q) =>
+                  q.spor === 'vinge' &&
+                  deles(q) &&
+                  !har(s, q.id) &&
+                  s.gjort[`hjerte:${q.fra.split(':')[1]}`]
+          )
+        : [];
 export const skattNr = (spor: Spor, nr: number) =>
     SKATTER.find((q) => q.spor === spor && q.nr === nr) ?? null;
 
 /* ---------- det eleven eier ---------- */
 type Eier = { gjort: Record<string, number>; paa?: number; utseende?: number };
-const NY = 1,
-    SETT = 2;
 export const har = (s: Eier, id: string) => !!s.gjort[`skatt:${id}`];
-/** Er tingen ny, så du ikke har sett på den i boka ennå? */
-export const erNy = (s: Eier, id: string) => s.gjort[`skatt:${id}`] === NY;
-export const merkSett = (s: Eier, id: string) => {
-    if (har(s, id)) s.gjort[`skatt:${id}`] = SETT;
-};
 /** Gir eleven en ting. Svarer med tingen hvis den var ny, ellers null. */
 export const gi = (s: Eier, id: string): Skatteting | null => {
     const q = skatt(id);
     if (!q || har(s, id)) return null;
-    s.gjort[`skatt:${id}`] = NY;
+    s.gjort[`skatt:${id}`] = 1;
     return q;
 };
-export const antallSkatter = (s: Eier) => SKATTER.filter((q) => har(s, q.id)).length;
+/** Det eleven eier i et spor, i rekkefølge. */
+export const mine = (s: Eier, spor: Spor) => SKATTER.filter((q) => q.spor === spor && har(s, q.id));
 
 /* ---------- det eleven har på seg ---------- */
 /** `bar` er 1 når eleven har valgt å gjemme hjelmen. Den ligger sist, så eldre utgaver ser hjelmen som før. */
@@ -228,7 +225,7 @@ export const harPaa = (s: Eier, id: string) => {
     const naa = lesPaa(s.paa)[q.spor];
     return (naa || (q.spor === 'kappe' ? kappa(s) : 0)) === q.nr;
 };
-/** Tar på en ting du eier. Den som satt der fra før, legges tilbake i samlingen. */
+/** Tar på en ting du eier. Den som satt der fra før, kan du ta på igjen når du vil. */
 export const taPaa = (s: Eier, id: string) => {
     const q = skatt(id);
     if (!q || !kanBrukes(q) || !har(s, id)) return false;
@@ -257,40 +254,21 @@ export const lysetDitt = (n: number | undefined) => {
     return skattNr('folge', p.folge)?.lys ?? skattNr('hatt', p.hatt)?.lys ?? null;
 };
 
-/* ---------- boka ---------- */
-export type Bokside = Skatteting & { har: boolean; paa: boolean; ny: boolean };
-/** Alt som finnes, i rekkefølge. Det du ikke har, viser boka som en skygge med et hint. */
-export const boka = (s: Eier): Bokside[] =>
-    SKATTER.map((q) => ({
-        ...q,
-        har: har(s, q.id),
-        paa: harPaa(s, q.id),
-        ny: erNy(s, q.id),
-    }));
-
 /* ---------- gamle lagringer ---------- */
-/** Den som fant steder og slo kjemper før samlingen kom, får tingene derfra med en gang. */
+/** Den som tømte huler og slo kjemper før pynten kom, får tingene derfra med en gang. */
 export const fornySkatter = (s: Eier) => {
     if (s.gjort.skatter) return 0;
     s.gjort.skatter = 1;
     const fra: string[] = [];
     for (const k in s.gjort) {
         const [hva, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
-        if (hva === 'funn' && (harGjort(s, { id }, KISTE) || harGjort(s, { id }, FRO))) {
-            const f = funnMed(id);
-            // Noen steder har bare et frø. Ellers er det kista som teller.
-            if (f && (harGjort(s, f, KISTE) || f.slag === 'blomsterring'))
-                fra.push('funn:' + f.slag);
-        }
         if (hva === 'hjerte') fra.push(`hule:${id}`);
         if (hva === 'kjempe') fra.push(k);
     }
-    if ((s.gjort.lysfro ?? 0) >= 10) fra.push('lysfro');
-    if ((s.gjort.topp ?? 0) >= 5) fra.push('topper');
-    if (s.gjort.tattsted) fra.push('tattsted');
-    if (s.gjort.leir) fra.push('leir');
-    if ((s.gjort.rom ?? 0) >= 6) fra.push('trollrom');
     let n = 0;
-    for (const f of fra) if (gi(s, skattFra(f)?.id ?? '')) n++;
+    for (const f of fra) {
+        const q = skattFra(f);
+        if (q && (q.spor !== 'vinge' || s.gjort.vinge) && gi(s, q.id)) n++;
+    }
     return n;
 };
