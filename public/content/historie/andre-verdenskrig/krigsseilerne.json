@@ -25,7 +25,7 @@
         },
         {
             "type": "text",
-            "content": "Disse sjøfolkene kalles krigsseilere. Ordet betyr rett og slett en som var med i mannskapet om bord i norske handelsskip under første og andre verdenskrig (Wisting, 2026). De var ikke soldater. De hadde ingen uniform å gjemme seg bak, og skipene deres kunne ikke skyte tilbake. Likevel regnes innsatsen deres som Norges viktigste bidrag til at de allierte vant krigen."
+            "content": "Disse sjøfolkene kalles krigsseilere. Ordet betyr rett og slett en som var med i mannskapet om bord i norske handelsskip under første og andre verdenskrig (Wisting, 2026). De var ikke soldater. De hadde ingen uniform, og skipene deres var bygd for å frakte varer, ikke for å slåss. Etter hvert fikk mange av skipene kanoner om bord, men de var fortsatt lasteskip (Wisting, 2024). Likevel regnes innsatsen deres som Norges viktigste bidrag til at de allierte vant krigen."
         },
         {
             "type": "header",
@@ -37,7 +37,7 @@
         },
         {
             "type": "text",
-            "content": "Den 9. april 1940 lå 806 norske skip utenfor Nordsjøen (Rabbevåg, 2024). Til sammen målte de fire millioner bruttotonn. Bruttotonn er et mål på hvor stort et skip er innvendig. Den norske regjeringen, som flyktet til London, tok kontroll over skipene og opprettet et eget rederi for dem. Det fikk navnet Nortraship. Kapteinene fikk beskjed om å seile til allierte havner i stedet for hjem. De fleste gjorde det."
+            "content": "Den 9. april 1940 lå 806 norske skip utenfor Nordsjøen (Rabbevåg, 2024). Til sammen målte de fire millioner bruttotonn. Bruttotonn er et mål på hvor stort et skip er innvendig. Den norske regjeringen, som flyktet til London, tok kontroll over skipene og opprettet et eget rederi for dem. Det fikk navnet Nortraship. Vidkun Quisling, som samarbeidet med tyskerne, ga skipene på åpent hav beskjed om å seile til en norsk eller tysk havn, eller til et land som ikke var med i krigen. Alle kapteinene sa nei. De seilte for regjeringen i London i stedet (Wisting, 2026)."
         },
         {
             "type": "header",
@@ -77,7 +77,7 @@
         },
         {
             "type": "text",
-            "content": "Handelsskipene seilte ikke alene. De samlet seg i konvoier på opptil 60 skip, og fulgte etter krigsskip fra marinen som skulle beskytte dem (Wisting, 2024). De viktigste rutene gikk fra New York og Halifax til Liverpool, fra Sierra Leone nordover, og den svært farlige ruten fra Liverpool til Murmansk i Sovjetunionen."
+            "content": "Alene var et handelsskip et lett bytte. Derfor samlet skipene seg etter hvert i konvoier på opptil 60 skip, og fulgte etter krigsskip fra marinen som skulle beskytte dem (Wisting, 2024). De viktigste rutene gikk fra New York og Halifax til Liverpool, fra Sierra Leone nordover, og den svært farlige ruten fra Liverpool til Murmansk i Sovjetunionen."
         },
         {
             "type": "text",
@@ -110,7 +110,7 @@
         },
         {
             "type": "text",
-            "content": "Det betyr at omtrent én av åtte i uteflåten ikke kom hjem. Til sammenlikning: hele den norske hjemmefronten, med sabotasje og illegalt arbeid, kostet langt færre liv. Likevel er det hjemmefronten de fleste husker fra skoletimene. Det har krigsseilerne merket."
+            "content": "Det betyr at omtrent én av sju i uteflåten ikke kom hjem. Til sammenlikning: hele den norske hjemmefronten, med sabotasje og illegalt arbeid, kostet langt færre liv. Likevel er det hjemmefronten de fleste husker fra skoletimene. Det har krigsseilerne merket."
         },
         {
             "type": "component",
@@ -130,7 +130,7 @@
         },
         {
             "type": "text",
-            "content": "Helsekontoret som undersøkte sjøfolkene i New York, meldte at de var i langt dårligere helse enn noen hadde regnet med. Det største problemet var ikke brukne bein, men nervene. Vondt i kroppen uten at legene fant noe, nervøse rykninger, mareritt og alkoholproblemer var vanlig (Hjeltnes, 2016c). I dag ville vi kalt det posttraumatisk stress. Den gangen fantes ikke ordet, og mange møtte uforstand på legekontoret."
+            "content": "Helsekontoret som undersøkte sjøfolkene i New York, meldte at de var i langt dårligere helse enn noen hadde regnet med. Det største problemet var ikke brukne bein, men nervene. Vondt i kroppen uten at legene fant noe, nervøse rykninger, mareritt og alkoholproblemer var vanlig (Hjeltnes, 2016c). I dag ville vi kalt det posttraumatisk stress. Det betyr at kroppen fortsatt er redd, lenge etter at faren er over. Den gangen fantes ikke ordet, og mange møtte uforstand på legekontoret."
         },
         {
             "type": "component",
@@ -149,7 +149,7 @@
         },
         {
             "type": "text",
-            "content": "Sjøfolkene mente pengene var deres. Staten mente noe annet. Saken gikk helt til Høyesterett, og i 1954 tapte sjøfolkene (Hjeltnes, 2016b). Da hadde det gått ni år siden freden."
+            "content": "Sjøfolkene mente pengene var deres. Staten mente noe annet. Saken gikk helt til Høyesterett, den øverste domstolen i Norge, og i 1954 tapte sjøfolkene (Hjeltnes, 2016b). Da hadde det gått ni år siden freden."
         },
         {
             "type": "text",
