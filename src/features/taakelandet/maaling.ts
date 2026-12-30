@@ -68,7 +68,11 @@ export const maalFart = async (
         const far = o.receiveShadow;
         if (far && utenSkygge?.test(stoffnavn(o))) o.receiveShadow = false;
         // Skyggen av bakken tegnes med et annet stoff, og den lar vi være.
-        const annet = bytt && m === (o as T.Mesh).material && /bakke/.test(stoffnavn(o));
+        const egne = (o as T.Mesh).material,
+            annet =
+                bytt &&
+                (Array.isArray(egne) ? egne.includes(m) : m === egne) &&
+                /bakke/.test(stoffnavn(o));
         ekte.call(this, c, s, geo, annet ? bytt! : m, o, gruppe);
         o.receiveShadow = far;
     };

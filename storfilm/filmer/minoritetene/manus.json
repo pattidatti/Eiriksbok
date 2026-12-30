@@ -1,0 +1,141 @@
+{
+ "tittel": "De nasjonale minoritetene: da alle skulle bli like",
+ "kilde": "/historie/norge-i-moderne-tid/nasjonale-minoriteter",
+ "tone": "rolig",
+ "scener": [
+  {
+   "id": "kontrakten",
+   "kapittel": "Kontrakten",
+   "replikker": [
+    {
+     "si": "Det er 1950-tallet på Svanviken, ved kysten av Nordmøre i Norge. En familie sitter foran en kontrakt.",
+     "uttale": "Det er femtitallet på Svanviken, ved kysten av Nordmøre i Norge. En familie sitter foran en kontrakt."
+    },
+    {
+     "si": "Skriver de ikke under, kan de miste barna sine. Hva har de gjort galt?"
+    },
+    {
+     "si": "Ingenting. De er romanifolk, også kalt tatere eller reisende. Familiene har reist rundt i Norge i flere hundre år og solgt varer og håndverk."
+    },
+    {
+     "si": "Nå vil staten at de skal slutte å reise. Skriver de under, får de hus, arbeid og mat. Familien skriver under."
+    }
+   ]
+  },
+  {
+   "id": "folkene",
+   "kapittel": "Ett folk, ett språk",
+   "replikker": [
+    {
+     "si": "Romanifolket var ikke de eneste. På 1800-tallet ville Norge vise at det var et eget land. Mange mente at her var det bare plass til ett folk og ett språk.",
+     "uttale": "Romanifolket var ikke de eneste. På attenhundretallet ville Norge vise at det var et eget land. Mange mente at her var det bare plass til ett folk og ett språk."
+    },
+    {
+     "si": "Men her bodde det flere folk. Samene er urfolk. Fem andre grupper kaller vi i dag nasjonale minoriteter: små folkegrupper som har vært lenge i landet."
+    },
+    {
+     "si": "Det er kvener, skogfinner, romanifolk, rom og jøder. Noen skulle bli som alle andre. Andre skulle ikke få slippe inn."
+    }
+   ]
+  },
+  {
+   "id": "finsk",
+   "kapittel": "Språket som ble borte",
+   "replikker": [
+    {
+     "si": "Skogfinnene kom på 1600-tallet og slo seg ned i skogene på Østlandet. De hogg graner, brente dem og sådde rug i asken.",
+     "uttale": "Skogfinnene kom på sekstenhundretallet og slo seg ned i skogene på Østlandet. De hogg graner, brente dem og sådde rug i asken."
+    },
+    {
+     "si": "Kvenene slo seg ned lengst nord. I 1875 var hver fjerde innbygger i Finnmark kven. Begge gruppene snakket finsk.",
+     "uttale": "Kvenene slo seg ned lengst nord. I attensyttifem var hver fjerde innbygger i Finnmark kven. Begge gruppene snakket finsk."
+    },
+    {
+     "si": "Rett over grensa lå Finland, som tilhørte Russland. Staten var redd for at kvenene ikke var til å stole på."
+    },
+    {
+     "si": "Derfor kom det nye regler. Fra 1902 skulle bare de som kunne norsk, få kjøpe jord i Finnmark.",
+     "uttale": "Derfor kom det nye regler. Fra nittenhundreogto skulle bare de som kunne norsk, få kjøpe jord i Finnmark."
+    },
+    {
+     "si": "I 1936 ble det forbudt å undervise på finsk. Mange skjulte at de var kvener. Og språket til skogfinnene døde ut.",
+     "uttale": "I nittentrettiseks ble det forbudt å undervise på finsk. Mange skjulte at de var kvener. Og språket til skogfinnene døde ut."
+    }
+   ]
+  },
+  {
+   "id": "grensa",
+   "kapittel": "Stengt ute",
+   "replikker": [
+    {
+     "si": "Jødene slapp ikke inn. I Grunnloven fra 1814 sto det at jøder ikke hadde lov til å komme til Norge.",
+     "uttale": "Jødene slapp ikke inn. I Grunnloven fra atten fjorten sto det at jøder ikke hadde lov til å komme til Norge."
+    },
+    {
+     "si": "Dikteren Henrik Wergeland kjempet mot forbudet resten av livet. Han døde i 1845. Seks år senere ble det endelig fjernet.",
+     "uttale": "Dikteren Henrik Wergeland kjempet mot forbudet resten av livet. Han døde i attenførtifem. Seks år senere ble det endelig fjernet."
+    },
+    {
+     "si": "Rom ble før kalt sigøynere. I 1927 kom en lov som sa at de ikke fikk komme inn i landet.",
+     "uttale": "Rom ble før kalt sigøynere. I nittentjuesju kom en lov som sa at de ikke fikk komme inn i landet."
+    },
+    {
+     "si": "Sju år senere var 68 rom på vei hjem. De fleste var født i Norge. Men Norge sa nei, og de ble stoppet ved grensa til Danmark.",
+     "uttale": "Sju år senere var sekstiåtte rom på vei hjem. De fleste var født i Norge. Men Norge sa nei, og de ble stoppet ved grensa til Danmark."
+    },
+    {
+     "si": "Så kom andre verdenskrig. 66 norske rom ble sendt til tyske leirer. Fire overlevde.",
+     "uttale": "Så kom andre verdenskrig. Sekstiseks norske rom ble sendt til tyske leirer. Fire overlevde."
+    },
+    {
+     "si": "Fra Norge ble 773 jøder sendt bort. 38 overlevde.",
+     "uttale": "Fra Norge ble sju hundre og syttitre jøder sendt bort. Trettiåtte overlevde."
+    }
+   ]
+  },
+  {
+   "id": "barna",
+   "kapittel": "Barna som ble tatt",
+   "replikker": [
+    {
+     "si": "Etter krigen fortsatte Svanviken som før. Alle bodde i like hus. Der var det forbudt å snakke romani, og musikken deres var også forbudt."
+    },
+    {
+     "si": "Mellom 1900 og 1959 ble rundt 1500 barn i romanifolket tatt fra foreldrene sine. Det var nesten tre av ti.",
+     "uttale": "Mellom nittenhundre og nittenfemtini ble rundt femten hundre barn i romanifolket tatt fra foreldrene sine. Det var nesten tre av ti."
+    },
+    {
+     "si": "Over 300 kvinner ble sterilisert. Det betyr at de ble operert, så de ikke kunne få flere barn.",
+     "uttale": "Over tre hundre kvinner ble sterilisert. Det betyr at de ble operert, så de ikke kunne få flere barn."
+    },
+    {
+     "si": "Noen sa ja fordi de var redde for å miste barna de hadde."
+    }
+   ]
+  },
+  {
+   "id": "unnskyld",
+   "kapittel": "Unnskyldningen",
+   "replikker": [
+    {
+     "si": "I 1973 viste NRK en film om Svanviken. Da begynte folk å spørre om dette var riktig. I 1989 sluttet staten å betale, og Svanviken ble stengt.",
+     "uttale": "I nittensyttitre viste enn ærr kå en film om Svanviken. Da begynte folk å spørre om dette var riktig. I nittenåttini sluttet staten å betale, og Svanviken ble stengt."
+    },
+    {
+     "si": "I 1998 ble de fem gruppene godkjent som nasjonale minoriteter. Nå har de rett til å ta vare på språket og kulturen sin.",
+     "uttale": "I nittennittiåtte ble de fem gruppene godkjent som nasjonale minoriteter. Nå har de rett til å ta vare på språket og kulturen sin."
+    },
+    {
+     "si": "Samme år sa regjeringen unnskyld til romanifolket. I 2024 ba Stortinget samer, kvener og skogfinner om unnskyldning.",
+     "uttale": "Samme år sa regjeringen unnskyld til romanifolket. I tjuetjuefire ba Stortinget samer, kvener og skogfinner om unnskyldning."
+    },
+    {
+     "si": "En unnskyldning gir ingen barndommen tilbake. Men den sier høyt at det var galt."
+    },
+    {
+     "si": "I over hundre år måtte du bli lik alle andre for å høre til. Hva skal til for å høre til i dag?"
+    }
+   ]
+  }
+ ]
+}
