@@ -34,7 +34,14 @@ export type Tingen =
     | 'oerevoks'
     | 'gripekrok'
     | 'kloepinne'
-    | 'oerepropp';
+    | 'oerepropp'
+    | 'falskhale'
+    | 'gryn'
+    | 'draumeblom'
+    | 'sovegrot'
+    | 'hestehaar'
+    | 'kvae'
+    | 'felestreng';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -92,6 +99,13 @@ export const TING: Record<Tingen, Info> = {
     gripekrok:   { navn: 'Gripekrok', stabel: 1, pris: 36, slag: 'vare', om: 'Kast den, og hold deg fast.' },
     kloepinne:   { navn: 'Kløpinne', stabel: 1, pris: 20, slag: 'vare', om: 'Tre meter lang. Laget for en veldig stor rygg.' },
     oerepropp:   { navn: 'Ørepropper', stabel: 1, pris: 34, slag: 'vare', om: 'Myke og tette. Nå hører du ingen som hvisker.' },
+    falskhale:   { navn: 'Falsk hale', stabel: 1, pris: 24, slag: 'vare', om: 'Med dusk ytterst. Bind den godt fast!' },
+    gryn:        { navn: 'Gryn', stabel: 20, pris: 2, slag: 'vare', om: 'Kok grøt av dem.' },
+    draumeblom:  { navn: 'Draumeblom', stabel: 20, pris: 6, slag: 'vare', om: 'Lyser i mørket. Lukt på den, og du gjesper.' },
+    sovegrot:    { navn: 'Sovegrøt', stabel: 1, pris: 22, slag: 'vare', om: 'Et troll kan ikke si nei til grøt.' },
+    hestehaar:   { navn: 'Hestehår', stabel: 20, pris: 4, slag: 'vare', om: 'Langt og sterkt. Spør hesten først.' },
+    kvae:        { navn: 'Kvae', stabel: 20, pris: 5, slag: 'vare', om: 'Klissete saft fra et gammelt tre.' },
+    felestreng:  { navn: 'Felestreng', stabel: 1, pris: 26, slag: 'vare', om: 'Stram den godt, så synger den.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -259,6 +273,10 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('gripekrok',  'smie',        'smi',    1,  60, [['barre', 2], ['tau', 1]], ting('gripekrok')),
     o('kloepinne',  'arbeidsbenk', 'snekre', 1,  60, [['tre', 4], ['trollhaar', 2]], ting('kloepinne')),
     o('oerepropp',  'arbeidsbenk', 'sy',     1,  60, [['oerevoks', 2], ['trollhaar', 1]], ting('oerepropp')),
+    // Til bryllupet i berget. Se bryllup.ts.
+    o('falskhale',  'arbeidsbenk', 'sy',     1,  60, [['tau', 1], ['skinn', 1]], ting('falskhale')),
+    o('felestreng', 'arbeidsbenk', 'snekre', 1,  60, [['hestehaar', 3], ['kvae', 1]], ting('felestreng')),
+    o('sovegrot',   'gryte',       'koke',   1,  60, [['gryn', 2], ['draumeblom', 2]], ting('sovegrot')),
     o('tauHaar',    'arbeidsbenk', 'snekre', 1,  16, [['trollhaar', 1]], ting('tau', 3)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),

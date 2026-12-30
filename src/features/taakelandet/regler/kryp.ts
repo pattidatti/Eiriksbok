@@ -45,7 +45,7 @@ export type Tilstand =
  */
 export type Verv = 'vakt' | 'kaster' | 'skjold' | Sjef;
 /** Sjefene i festningene. Hver av dem har to slag bare han har. */
-export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev';
+export type Sjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev' | 'brud';
 export type Sjefen = {
     navn: string;
     dyr: Dyr;
@@ -69,6 +69,8 @@ export const SJEFER: Record<Sjef, Sjefen> = {
     fimbul: { navn: 'Fimbulven',    dyr: 'ulv',       liv: 16,  skade: 1.3, fart: 0.72, xp: 36, stor: 3.3, bred: 1.5,  rekke: 4.3,  varsel: 0.75, slag: ['sprang', 'rimpust'] },
     slagg:  { navn: 'Slaggkongen',  dyr: 'troll',     liv: 3.2, skade: 0.8, fart: 0.95, xp: 36, stor: 1.5, bred: 1.9,  rekke: 5,    varsel: 1,    slag: ['glohagl', 'sprekk'] },
     vev:    { navn: 'Vevmora',      dyr: 'edderkopp', liv: 13.4, skade: 1.5, fart: 0.95, xp: 36, stor: 3.6, bred: 1.8, rekke: 4.6,  varsel: 0.85, slag: ['vev', 'skjul'] },
+    // Brudgommen i Huldreberget. Livet hans står i huler.ts.
+    brud:   { navn: 'Brudgommen Gyllenhale', dyr: 'tusse', liv: 19, skade: 1.1, fart: 0.85, xp: 36, stor: 3.3, bred: 1.15, rekke: 4.3, varsel: 0.95, slag: ['ringdans', 'virvel'] },
 };
 /** Rekkefølgen går over nettet. Nye legges til sist, og det er plass til femten. */
 export const VERV: Verv[] = [
@@ -80,6 +82,7 @@ export const VERV: Verv[] = [
     'fimbul',
     'slagg',
     'vev',
+    'brud',
 ];
 export type Kryp = {
     id: number;
@@ -255,6 +258,9 @@ export const gjorSjef = (k: Kryp, sjef: Sjef) => {
     k.liv = k.maks = livFor(k);
     return k;
 };
+/** De som venter innerst i ei hule. Alle er kjemper, bortsett fra brudgommen. */
+export const erHulesjef = (k: Pick<Kryp, 'dyr' | 'verv'>) =>
+    k.dyr === 'kjempe' || k.verv === 'brud';
 /** Er dere flere, tåler sjefen mer. Det settes før kampen, aldri midt i den. */
 export const tilpassSjef = (k: Kryp, elever: number) => {
     const maks = Math.round(livFor(k) * (1 + 0.35 * (klem(elever, 1, 6) - 1)));
@@ -413,7 +419,9 @@ export type Storslag =
     | 'glohagl'
     | 'sprekk'
     | 'vev'
-    | 'skjul';
+    | 'skjul'
+    | 'ringdans'
+    | 'virvel';
 /** `slag` på monsteret er 100 for hvert nummer her, pluss avstanden til eleven i kvarte meter. Nye legges til sist. */
 const KODER: Storslag[] = [
     'rot',
@@ -425,6 +433,8 @@ const KODER: Storslag[] = [
     'sprekk',
     'vev',
     'skjul',
+    'ringdans',
+    'virvel',
 ];
 /** Stokken fikk sitt eget tall før de andre slagene kom. */
 const STOKK = 3,
@@ -548,6 +558,25 @@ export const STORSLAG: Record<Storslag, Stor> = {
             [0.55, 2.5, -1.7].map((v, i) =>
                 ringen(ut(k, k.r + v + terning(k, i) * 0.5, i ? 6.2 : klem(d, 4.8, 7.5)), 2.6)
             ),
+    },
+    /** Brudgommen: tre ringer med plass til å danse imellom, og fire vifter som snur seg rundt ham. */
+    ringdans: {
+        tid: 1.9,
+        kast: 9,
+        soner: (k) => [ringen(k, 3.6), ringen(k, 9.2, 6.2), ringen(k, 15.4, 12)],
+    },
+    virvel: {
+        tid: 1.6,
+        kast: 9,
+        soner: (k) =>
+            [0, 1, 2, 3].map((i) => ({
+                form: 'vifte' as const,
+                x: k.x,
+                z: k.z,
+                v: k.r + i * 1.571,
+                l: 17,
+                halv: 0.46,
+            })),
     },
 };
 const iSone = (q: Sone, x: number, z: number, r: number) => {

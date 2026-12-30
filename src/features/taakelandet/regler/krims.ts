@@ -22,6 +22,8 @@ export type Planrom = {
 export type Plan = {
     /** Ryggen til trollungen: ingen vegger, bare kanter. Se haug.ts. */
     rygg?: true;
+    /** Berget til huldrefolket: ingen åpning i fjellet, for det løfter seg selv. Se bryllup.ts. */
+    fest?: true;
     rom: Planrom[];
     /** Fra og til, som plassen i `rom`, og halve bredden. */
     ganger: [number, number, number][];
@@ -369,7 +371,8 @@ export const ROMTEKST: Record<number, [navn: string, gjor: string]> = {
 };
 
 /* ---------- portene ---------- */
-export const PORTNR = KRIMSPLAN.porter.map((p) => p.id);
+/** Alle numrene en port kan ha, også i de andre hulene. Plassen ligger i lagringen, så nye legges til sist. */
+export const PORTNR = [...KRIMSPLAN.porter.map((p) => p.id), 5];
 export const aapnePorter = (s: Eier, fro: number) =>
     PORTNR.filter((_, i) => ((s.gjort[`tatt:${fro}:p`] ?? 0) >> i) & 1);
 export const huskPort = (s: Eier, fro: number, id: number) => {

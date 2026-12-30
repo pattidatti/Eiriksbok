@@ -245,6 +245,8 @@ const LYDEN: Record<Storslag, Parameters<typeof lyd>[0]> = {
     sprekk: 'knak',
     vev: 'sving',
     skjul: 'brol',
+    ringdans: 'sving',
+    virvel: 'sving',
 };
 
 export class Festningene {

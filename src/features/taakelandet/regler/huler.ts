@@ -1,6 +1,7 @@
 // De små, hemmelige hulene. De står ikke på noe kart før noen har funnet dem.
 
 import { FURUA, HAUGPLAN, TVIST } from './haug';
+import { BERGET, BRYLLUPSPLAN, GYLLEN, INNGANG } from './bryllup';
 import { KRIMSPLAN, type Plan } from './krims';
 import type { Dyr } from './kryp';
 import type { Tingen } from './ting';
@@ -9,7 +10,7 @@ export type Hulekjempe = {
     navn: string;
     under: string;
     /** Det som ligger igjen på gulvet der den slår. */
-    slag: 'is' | 'ild' | 'konge' | 'tvist';
+    slag: 'is' | 'ild' | 'konge' | 'tvist' | 'brud';
     niva: number;
     /** Livet, når det ikke skal følge nivået. */
     liv?: number;
@@ -355,11 +356,40 @@ export const HULER: Smaahule[] = (
                 ['gullskaal', 1],
             ],
         },
+        {
+            // Berget til huldrefolket. Du går inn når det løfter seg om natta. Se bryllup.ts.
+            id: 'bryllup',
+            navn: 'Huldreberget',
+            om: 'Ikke spis noe her inne!',
+            rykte: 'Sørvest for byen hører folk musikk om natta. Fra et berg!',
+            x: BERGET.x,
+            z: BERGET.z,
+            r: INNGANG.v,
+            sone: 5,
+            dyp: 7,
+            hvem: [[], [], [], [], [], [['kjempe', 1]]],
+            sjef: {
+                navn: GYLLEN.navn,
+                under: 'Slå på takta!',
+                slag: 'brud',
+                niva: GYLLEN.niva,
+                liv: GYLLEN.liv,
+                farge: [1, 1, 1],
+                oye: '#ffd75a',
+            },
+            plan: BRYLLUPSPLAN,
+            kobber: 180,
+            skatt: [
+                ['gullskaal', 3],
+                ['jernbarre', 3],
+                ['suppe', 2],
+            ],
+        },
     ] satisfies Raa[] as Raa[]
 ).map((h, nr) => ({ ...h, nr }));
 
 /** De som har en åpning i berget. Ryggen til trollungen har ingen. */
-export const AAPNINGER = HULER.filter((h) => !h.plan?.rygg);
+export const AAPNINGER = HULER.filter((h) => !h.plan?.rygg && !h.plan?.fest);
 
 /** Tallet hula bygges av. Den ser lik ut for alle, og er ny i morgen. */
 export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag % 1000);
@@ -369,6 +399,9 @@ export const smaahule = (fro: number): Smaahule | null =>
 
 /** Ryggen til trollungen. */
 export const TROLLRYGGEN = HULER.find((h) => h.id === 'haug')!;
+
+/** Berget der huldrefolket fester. */
+export const HULDREBERGET = HULER.find((h) => h.id === 'bryllup')!;
 
 /** Hula til Kong Krimskrams. */
 export const KRIMSHULA = HULER.find((h) => h.id === 'krims')!;

@@ -15,6 +15,7 @@ import {
     tilpassSjef,
     tvistenRoper,
     jaktverdi,
+    erHulesjef,
     livFor,
     nyttKryp,
     skad,
@@ -1095,6 +1096,10 @@ export class Tjener {
             k.sover = q.sover === true;
             if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
+            if (f.hule && k.verv === 'brud') {
+                k.maks = f.hule.sted?.sjef?.liv ?? k.maks;
+                k.liv = klem(q.liv, 1, k.maks);
+            }
             if (f.hule && (q.konge === true || q.tvist === true) && k.dyr === 'kjempe') {
                 // Livet deres følger ikke styrken.
                 if (q.konge) k.konge = true;
@@ -1178,7 +1183,7 @@ export class Tjener {
                 continue;
             }
             const stor = h.fra.dyr === 'kjempe' || h.fra.dyr === 'troll';
-            if (h.slag === 'dod' && h.fra.dyr === 'kjempe')
+            if (h.slag === 'dod' && erHulesjef(h.fra))
                 // Ingen skal gå tomhendt fra ei kjempe fordi vennen fikk inn det siste slaget.
                 for (const o of this.inne.values())
                     if (o.rom === rom && Math.hypot(o.x - h.fra.x, o.z - h.fra.z) < 40)
@@ -1377,8 +1382,7 @@ export class Tjener {
         }
         for (let n = 0; n < 2; n++) for (const k of vaakne) stegKryp(k, dt / 2, o, hendt);
         for (const [k, liv] of saaret)
-            if (k.t === 'ro')
-                k.liv = Math.round(k.dyr === 'kjempe' ? liv + (k.maks - liv) / 4 : liv);
+            if (k.t === 'ro') k.liv = Math.round(erHulesjef(k) ? liv + (k.maks - liv) / 4 : liv);
         for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);

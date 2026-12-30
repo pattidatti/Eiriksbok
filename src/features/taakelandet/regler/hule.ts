@@ -1,7 +1,7 @@
 // Hulene: tolv rom på rekke, trangere og farligere jo dypere du går. Bygges likt av samme frø.
 
 import { smaahule, type Smaahule } from './huler';
-import { nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import { gjorSjef, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
 import { AVSTIGNING, FILT, KISTA, PORT, PYNT, flata, tilKanten } from './haug';
 import { bland, jevn, klem, lagTilfeldig, stoy, vinkel } from './tall';
 import type { Tingen } from './ting';
@@ -841,6 +841,13 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                         q.z + Math.sin(v) * d,
                         styrkeFor(dyr === 'kjempe' ? (sjef?.niva ?? HAUGNIVA) : niva)
                     );
+                if (sjef?.slag === 'brud') {
+                    // Han er laget av noe annet enn de andre kjempene.
+                    const b = gjorSjef(nyttKryp('tusse', q.x, q.z, styrkeFor(sjef.niva)), 'brud');
+                    b.liv = b.maks = sjef.liv ?? b.maks;
+                    ut.push(b);
+                    continue;
+                }
                 if (sjef?.slag === 'konge') ny.konge = true;
                 else if (sjef?.slag === 'tvist') ny.tvist = true;
                 else if (sjef) ny.taaler = sjef.slag;

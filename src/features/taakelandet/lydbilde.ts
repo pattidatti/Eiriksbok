@@ -138,7 +138,7 @@ export class Lydbilde {
                     ? 'stort'
                     : s.gardene.feirer
                       ? 'fest'
-                      : s.dagen.storre || s.hulene.forPorten
+                      : s.dagen.storre || s.hulene.forPorten || s.bryllup.her
                         ? 'stille'
                         : s.oya.stemning.oyeblikk,
             helst: s.oya.stemning.helst,

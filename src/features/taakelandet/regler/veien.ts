@@ -1,7 +1,7 @@
 // Det neste du må gjøre for å komme videre med en prøve. Mangler du malm, er det malm. Har du malm, er det
 // ovnen. Pila viser alltid ett skritt om gangen, og aldri noe du ikke kan ennå.
 
-import { synligOppskrift } from './haug';
+import { synligOppskrift } from './oppdragsting';
 import {
     MESTER,
     kanLeveres,

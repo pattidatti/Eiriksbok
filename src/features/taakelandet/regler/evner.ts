@@ -1,6 +1,6 @@
 // Det du får for å gå opp i nivå. Hvert nivå på lista gir noe du merker når du spiller.
 
-import { FOR_HAUGEN } from './haug';
+import { tilOppdrag } from './oppdragsting';
 import { BYGG, BYGGTING } from './teig';
 import { KLOSS, KLOSSER } from './klosser';
 import { HENT, type Vekst } from './natur';
@@ -85,7 +85,7 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
             ikon: 'vinge',
             evne: true,
         });
-        for (const o of OPPSKRIFTER.filter((q) => !FOR_HAUGEN[q.id]))
+        for (const o of OPPSKRIFTER.filter((q) => !tilOppdrag(q.id)))
             legg(
                 o.ferdighet,
                 'ting' in o.ut

@@ -134,7 +134,8 @@ describe('festningene', () => {
         expect(ulike(FESTNINGER.map((f) => [f.palisader, f.borg?.plan.porter]))).toBe(5);
         expect(FESTNINGER.filter((f) => f.borg).length).toBe(4);
         expect(ulike(FESTNINGER.map((f) => f.niva))).toBe(5);
-        expect(ulike(Object.values(SJEFER).flatMap((q) => q.slag))).toBe(10);
+        // To slag til hver av de fem, og to til brudgommen i Huldreberget.
+        expect(ulike(Object.values(SJEFER).flatMap((q) => q.slag))).toBe(12);
         for (const f of FESTNINGER) expect(f.niva + 5).toBeLessThan(99);
     });
     it('har 25 til 35 fiender i tre ringer, og en sjef med eget navn', () => {

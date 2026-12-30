@@ -65,7 +65,7 @@ import {
     vannflate,
 } from './regler/kart';
 import { Hoyder } from './regler/flater';
-import { ARTER, breddeAv, type Kryp, type Treff } from './regler/kryp';
+import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kryp';
 import { nivaVed, nivaene } from './regler/nivaer';
 import { HENT, hentingAv, type Ting } from './regler/natur';
 import { godkjennGamle, laeresAv, trengs } from './regler/prover';
@@ -169,6 +169,9 @@ import { huleprover } from './scene/hule';
 import { glemRygg, type Romscene } from './scene/rygg';
 import { Haugen, type Haugmaal } from './haug';
 import { Borghild } from './hendelser/haugen';
+import { Perpost } from './hendelser/perpost';
+import { Bryllup } from './bryllup';
+import { glemBryllup } from './scene/bryllup';
 import { Oye } from './scene/frisikt';
 import { Forberedelser } from './forbered';
 import { Kongesal } from './kongesal';
@@ -286,6 +289,9 @@ export class Spill {
     readonly haug = new Haugen(this);
     readonly tyven = new Tyven(this);
     readonly borghild = new Borghild(this);
+    /** Bryllupet: inne i berget, og Per Post ute. */
+    readonly bryllup = new Bryllup(this);
+    readonly perpost = new Perpost(this);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -608,6 +614,7 @@ export class Spill {
             this.kongesal.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             this.krims.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             this.haug.skyvUt((x, z, m) => rundt(p, x, z, m + r));
+            this.bryllup.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             return;
         }
         const bunn = y ?? bakke(p.x, p.z);
@@ -615,6 +622,7 @@ export class Spill {
         this.hoyder.skyvUt(p, r, bunn);
         this.natur.kolliderer(p.x, p.z, r, p, y);
         this.borghild.skyvUt(p, r);
+        this.perpost.skyvUt(p, r);
     };
     private kameraverden: Kameraverden = {
         hoyder: this.hoyder,
@@ -691,7 +699,7 @@ export class Spill {
             dz = k.z - j.z,
             d = Math.hypot(dx, dz) || 1;
         if (stor < 0.9 || d > 16 || this.nede > 0) return;
-        const kjempe = k.dyr === 'kjempe';
+        const kjempe = erHulesjef(k);
         this.frys = Math.max(this.frys, kjempe ? 0.16 : 0.12);
         if (!ROLIG.matches) this.sakte = kjempe ? 1.1 : 0.6;
         this.kamera.dytt(dx / d, 0, dz / d, kjempe ? 0.36 : 0.24);
@@ -713,7 +721,7 @@ export class Spill {
         this.andreDrepte(k);
         if (!this.hule) return;
         if (k.dyr === 'troll' && !this.hule.h.sted) this.skatter.her('trollrom', 0.8);
-        if (k.dyr === 'kjempe') this.kjempenFalt(k);
+        if (erHulesjef(k)) this.kjempenFalt(k);
     }
     /** Noen i hula falt, for deg eller for en venn. Vi husker det, så de ikke står der når du blir alene. */
     andreDrepte(k: Kryp) {
@@ -728,7 +736,7 @@ export class Spill {
             // Faller to i samme smell, er det nok å si det én gang.
             const nytt = this.naa - (this.hule.tomt.get(rom.i) ?? -9) > 3;
             this.hule.tomt.set(rom.i, this.naa);
-            if (nytt && k.dyr !== 'kjempe') this.tavle.si('Rommet er tomt', 'god');
+            if (nytt && !erHulesjef(k)) this.tavle.si('Rommet er tomt', 'god');
             this.hulene.pek(rom.i);
         }
     }
@@ -745,6 +753,7 @@ export class Spill {
         this.skatter.her(slo, 2.6);
         this.krims.falt(p);
         this.haug.slaatt();
+        this.bryllup.falt(p);
         this.tavle.sett({ sjef: null });
         this.tavle.nyttSted(
             `${navn} er slått`,
@@ -1423,6 +1432,8 @@ export class Spill {
             return this.kropp.stup();
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68)) return;
+        // I berget er slagknappen også et dansetrinn.
+        if (this.bryllup.slag()) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
         j.slag = 0;
         this.siden = 0;
@@ -1603,6 +1614,7 @@ export class Spill {
                     skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) *
                     (tung ? 1.7 : 1) *
                     ekstra *
+                    this.bryllup.verdt(k) *
                     (0.88 + this.rgn() * 0.24) *
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
                 sov = k.sover,
@@ -2305,7 +2317,7 @@ export class Spill {
                         f.liv === f.maks &&
                         romVed(this.hule!.h, f.hx, f.hz).i === q.rom
                 );
-                if (k) k.liv = k.dyr === 'kjempe' ? q.liv + (k.maks - q.liv) / 4 : q.liv;
+                if (k) k.liv = erHulesjef(k) ? q.liv + (k.maks - q.liv) / 4 : q.liv;
             }
             this.usaarbar = 2;
             this.tavle.sett({ fall: null });
@@ -2746,6 +2758,7 @@ export class Spill {
         this.hulene.gikkInn(nr);
         this.krims.gikkInn();
         this.haug.gikkInn(vaakner);
+        this.bryllup.gikkInn();
         // På ryggen skal du se landet du går gjennom.
         this.kamera.vipp = this.haug.her ? 0.42 : 0.72;
         this.kamera.avstand = this.haug.her ? 11 : 9.5;
@@ -2834,8 +2847,9 @@ export class Spill {
     private storkista(h: Smaahule, s: Skatt) {
         const g = this.sp.gjort;
         g[`kiste:${h.id}`] = this.idag();
-        // Hushatten får du av Borghild selv.
-        if (h.id !== 'haug') this.skatter.fra(`hule:${h.id}`, s.x, this.gulv(s.x, s.z), s.z, 0.35);
+        // Hushatten får du av Borghild selv, og brudekrona av Astrid.
+        if (h.id !== 'haug' && h.id !== 'bryllup')
+            this.skatter.fra(`hule:${h.id}`, s.x, this.gulv(s.x, s.z), s.z, 0.35);
         this.hjertestein(h.id);
     }
     /** En stein som gjør at du tåler mer, for alltid. Hvert sted har bare én. */
@@ -2858,6 +2872,7 @@ export class Spill {
         if (!h || !ut) return;
         this.krims.gikkUt();
         this.haug.gikkUt();
+        this.bryllup.gikkUt();
         h.scene.dispose();
         this.hule = null;
         this.kamera.iHule(null);
@@ -2949,6 +2964,7 @@ export class Spill {
         this.hulene.steg(dt);
         this.krims.steg(dt);
         this.haug.steg(dt, dt0);
+        this.bryllup.steg(dt, dt0);
         this.kongesal.steg(dt);
         this.samspill.steg(dt);
         this.skatter.steg(dt0);
@@ -2960,6 +2976,7 @@ export class Spill {
         }
         this.tyven.steg(dt);
         this.borghild.steg(dt);
+        this.perpost.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
         // Sola venter på eleven som fortsatt velger klær.
@@ -3245,7 +3262,11 @@ export class Spill {
                         // Den store kista innerst er bredere.
                         ved(q.x, q.z, KISTENAER + (q.id === 'kH' ? 0.6 : 0))
                 ),
-                konge = this.kongesal.bruk() ?? this.krims.bruk() ?? this.haug.bruk(),
+                konge =
+                    this.kongesal.bruk() ??
+                    this.krims.bruk() ??
+                    this.haug.bruk() ??
+                    this.bryllup.bruk(),
                 baal = this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)),
                 ut = this.hule.h.snarvei,
                 st = [
@@ -3298,6 +3319,7 @@ export class Spill {
                 this.temming.bruk() ??
                 this.tyven.bruk() ??
                 this.borghild.bruk() ??
+                this.perpost.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??
@@ -3504,7 +3526,7 @@ export class Spill {
                 }
             }
             if (!sted && n > (this.sp.gjort.rom ?? 0)) this.sp.gjort.rom = n;
-            const k = this.fiender.liste.find((q2) => q2.dyr === 'kjempe' && q2.t !== 'dod');
+            const k = this.fiender.liste.find((q2) => erHulesjef(q2) && q2.t !== 'dod');
             this.kamera.ekstra = !k ? 0 : n === innerst ? 4.5 : !sted && n === PORTEN ? 1.6 : 0;
             // Går du ut av salen, legger kjempa seg til å hvile. Det må eleven få vite.
             if (k && this.sjefsliv < k.maks * 0.85 && k.liv === k.maks)
@@ -3670,6 +3692,8 @@ export class Spill {
         this.oya.tegn();
         this.tyven.tegn();
         this.borghild.tegn();
+        this.perpost.tegn();
+        this.bryllup.tegn();
         this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
@@ -3691,6 +3715,7 @@ export class Spill {
             if (!k.tvist)
                 this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
         this.tyven.tegnTusser(this.flokk);
+        this.bryllup.tegnTroll(this.flokk);
         this.flokk.ferdig();
         this.haugM.tom();
         for (const h of this.hauger)
@@ -3763,10 +3788,13 @@ export class Spill {
         this.villmark.dispose();
         this.krims.gikkUt();
         this.haug.gikkUt();
+        this.bryllup.gikkUt();
         glemKrims();
+        glemBryllup();
         glemRygg();
         this.tyven.dispose();
         this.borghild.dispose();
+        this.perpost.dispose();
         this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();

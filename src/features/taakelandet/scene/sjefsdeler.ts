@@ -21,6 +21,12 @@ export const SJEFSDELER: Record<
         farge: [0.72, 0.5, 0.46],
     },
     vev: { kropp: 'vevkaape', farge: [0.62, 0.5, 0.95] },
+    brud: {
+        kropp: 'brudefrakk',
+        hode: 'gyllenkrone',
+        vaapen: 'felebue',
+        farge: [1.25, 1.08, 1.02],
+    },
 };
 const speil = (f: (s: number) => void) => [-1, 1].forEach(f);
 const TANG = ['#3f8a66', '#2f6b52', '#5aa877'],
@@ -437,9 +443,149 @@ const vev = (d: Record<string, Bygg>) => {
     for (const z of [-0.45, -0.8, -1.12])
         ring(k, 0.66 - Math.abs(z + 0.65) * 0.25, 0.03, '#d8cce9', Math.PI, 12, 0, 0.2, z, 0.1);
 };
+/** Brudgommen: rød kjole med sølv, gullhår, høy krone og en felebue så lang som et spyd. */
+const brud = (d: Record<string, Bygg>) => {
+    const SOLV = '#e6e4ef',
+        ROD = '#a3263a',
+        HAAR = ['#ffd45e', '#f0b63a', '#ffe48c'],
+        h = (d.gyllenkrone = ny());
+    for (let i = 0; i < 22; i++) {
+        // Langt, gyllent hår bakover og ned over skuldrene.
+        const a = (i / 21 - 0.5) * 4.3 + Math.PI,
+            x = Math.sin(a),
+            z = Math.cos(a),
+            l = 0.5 + (i % 3) * 0.09;
+        slange(
+            h,
+            [
+                [x * 0.2, 0.42, z * 0.2],
+                [x * 0.42, 0.22, z * 0.42],
+                [x * 0.46, -0.1, z * 0.46 - 0.03],
+                [x * 0.42, -l, z * 0.5 - 0.05],
+            ],
+            0.085,
+            0.02,
+            HAAR[i % 3],
+            8,
+            5
+        );
+    }
+    ball(h, 0.4, HAAR[1], 0, 0.2, -0.05, 0, 0, 0, [1.02, 0.78, 1], 2);
+    dreid(
+        h,
+        [
+            [0.36, 0.34],
+            [0.38, 0.36],
+            [0.37, 0.48],
+            [0.35, 0.5],
+            [0.34, 0.36],
+        ],
+        18,
+        GULL
+    );
+    for (let i = 0; i < 9; i++) {
+        const a = i * 0.698,
+            x = Math.sin(a) * 0.36,
+            z = Math.cos(a) * 0.36,
+            t = i ? 0.72 : 0.9;
+        stang(h, [x, 0.46, z], [x * 1.18, t, z * 1.18], 0.05, 0.012, GULL, 5);
+        ball(
+            h,
+            i ? 0.04 : 0.06,
+            i ? SOLV : '*#ff6a7c',
+            x * 1.18,
+            t + 0.02,
+            z * 1.18,
+            0,
+            0,
+            0,
+            1,
+            1
+        );
+        // Sølv som dingler, slik det skal i et bryllup.
+        ball(h, 0.035, SOLV, x * 1.08, 0.34, z * 1.08, 0, 0, 0, [1, 1.5, 0.4], 1);
+    }
+    const k = (d.brudefrakk = ny());
+    dreid(
+        k,
+        [
+            [0.56, -0.26],
+            [0.46, 0.02],
+            [0.35, 0.28],
+            [0.36, 0.5],
+            [0.22, 0.63],
+        ],
+        16,
+        (x, y, z) => (y < -0.16 ? '#f0c050' : z > 0.2 && Math.abs(x) < 0.12 ? '#f7efe0' : ROD)
+    );
+    ring(k, 0.37, 0.05, GULL, Math.PI * 2, 18, 0, 0.18, 0, Math.PI / 2);
+    speil((s) => {
+        for (let i = 0; i < 4; i++)
+            ball(k, 0.034, SOLV, s * 0.15, i * 0.14, 0.4 - i * 0.03, 0, 0, 0, 1, 1);
+        ball(k, 0.16, GULL, s * 0.33, 0.54, 0, 0, 0, 0, [1.1, 0.5, 1.05], 2);
+    });
+    // Den store sølja på brystet.
+    ball(k, 0.1, SOLV, 0, 0.46, 0.31, 0.3, 0, 0, [1, 1, 0.3], 2);
+    for (let i = 0; i < 7; i++) {
+        const a = i * 0.898;
+        ball(k, 0.026, GULL, Math.sin(a) * 0.11, 0.46 + Math.cos(a) * 0.11, 0.33, 0, 0, 0, 1, 1);
+    }
+    // Og halen, som er helt ekte.
+    slange(
+        k,
+        [
+            [0, -0.05, -0.34],
+            [0.1, -0.28, -0.72],
+            [-0.12, -0.3, -1.05],
+            [0.04, 0.02, -1.3],
+        ],
+        0.075,
+        0.045,
+        '#e2a24a',
+        14,
+        7
+    );
+    for (let i = 0; i < 9; i++) {
+        const a = i * 0.698;
+        slange(
+            k,
+            [
+                [0.03, 0, -1.29],
+                [0.04 + Math.sin(a) * 0.11, 0.16, -1.4 + Math.cos(a) * 0.09],
+                [0.05 + Math.sin(a) * 0.05, 0.4, -1.44],
+            ],
+            0.05,
+            0.01,
+            HAAR[i % 3],
+            6,
+            5
+        );
+    }
+    const f = (d.felebue = ny());
+    slange(
+        f,
+        [
+            [0, 0, -0.42],
+            [0, 0.09, 0.3],
+            [0, 0.12, 1],
+            [0, 0.02, 1.66],
+        ],
+        0.045,
+        0.022,
+        '#7c3f22',
+        14,
+        7
+    );
+    for (const x of [-0.018, 0, 0.018])
+        stang(f, [x, -0.08, -0.3], [x, -0.04, 1.62], 0.012, 0.012, '#fff3d2', 4);
+    f.boks(0.07, 0.13, 0.12, '#2f2330', 0, -0.03, -0.32);
+    ball(f, 0.05, GULL, 0, 0, -0.44, 0, 0, 0, 1, 2);
+    ball(f, 0.045, GULL, 0, 0, 1.67, 0, 0, 0, [1, 1, 1.5], 2);
+};
 export const sjefsdeler = (d: Record<string, Bygg>) => {
     draug(d);
     fimbul(d);
     slagg(d);
     vev(d);
+    brud(d);
 };

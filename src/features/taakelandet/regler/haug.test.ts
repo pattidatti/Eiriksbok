@@ -36,12 +36,12 @@ import {
     reisevei,
     rist,
     rykket,
-    synligOppskrift,
     tilKanten,
     utfor,
     videre,
 } from './haug';
 import { lagHule, beboere, inne } from './hule';
+import { synligOppskrift } from './oppdragsting';
 import { HULER, AAPNINGER, TROLLRYGGEN, huletall } from './huler';
 import { bakke } from './kart';
 import { type Kryp, nyttKryp, stegKryp, tvistenRoper, ungeneRommer } from './kryp';
