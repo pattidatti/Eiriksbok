@@ -3,16 +3,12 @@
 import * as T from 'three';
 import {
     ARTER,
-    STOKKBRED,
-    STOKKLANG,
     blaaser,
     erLeder,
-    nedslag,
     rekkeAv,
-    graver,
-    roter,
-    ruller,
-    sikter,
+    langt,
+    soner,
+    tryggeSoner,
     varseltid,
     type Kryp,
 } from '../regler/kryp';
@@ -21,7 +17,7 @@ import { klem, rutetall } from '../regler/tall';
 import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
 import { Mange, egneFarger, felles, fro, kvalitet, ny, rent, stoff } from './bygg';
 import { ball, dreid, lokk, slange, stang } from './former';
-import { Flekker, Ild, Ildsted } from './ild';
+import { Flekker, Ild, Ildsted, type Ildfarge } from './ild';
 import * as mod from './modeller';
 import { tingmodell } from './tingdeler';
 import { FALL, HOYDE } from './monstre';
@@ -239,7 +235,7 @@ export class Effekter {
         this.bue.renderOrder = 6;
         this.bue.visible = false;
         r.add(this.sikte, this.bue);
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 20; i++) {
             const m = new T.Mesh(vifteGeo(), vifteStoff());
             m.visible = false;
             m.frustumCulled = false;
@@ -325,8 +321,8 @@ export class Effekter {
     /** Alle ildsteder i nærheten. Spillet bytter ut lista når noe er bygd. */
     faste: T.Vector3[] = [];
     /** Tenner en flamme i neste bilde. Må bestilles på nytt hver gang. */
-    ildsted(x: number, y: number, z: number, s = 1) {
-        if (this.bestilt.length < 160) this.bestilt.push(x, y, z, s);
+    ildsted(x: number, y: number, z: number, s = 1, farge: Ildfarge = 0) {
+        if (this.bestilt.length < 200) this.bestilt.push(x, y, z, s, farge);
     }
     /** En ting som spretter ut og flyr til den som plukker den opp. */
     slipp(t: Tingen, n: number, x: number, y: number, z: number, ta: () => void) {
@@ -610,16 +606,17 @@ export class Effekter {
             kz = kam.position.z;
         for (const p of this.faste)
             if (p instanceof Ildsted && (p.x - kx) ** 2 + (p.z - kz) ** 2 < 130 * 130)
-                this.ildsted(p.x, p.y - p.ned, p.z, p.s);
-        for (let i = 0; i < this.bestilt.length; i += 4) {
+                this.ildsted(p.x, p.y - p.ned, p.z, p.s, p.farge);
+        for (let i = 0; i < this.bestilt.length; i += 5) {
             const [x, y, z, s] = this.bestilt.slice(i, i + 4),
+                farge = this.bestilt[i + 4] as Ildfarge,
                 u = Math.abs((x * 0.37 + z * 0.71) % 1);
-            ild.legg(x, y, z, s, u);
-            if (s > 0.35) this.skinn(x, z, 2.2 + s * 2.6);
+            ild.legg(x, y, z, s, u, 1, 1, 1, farge);
+            if (s > 0.35 && !farge) this.skinn(x, z, 2.2 + s * 2.6);
             // To mindre tunger foran og bak gjør bålet rundt.
             if (s > 0.55) {
-                ild.legg(x + 0.26 * s, y, z + 0.18 * s, s * 0.62, u + 0.31, 1, 1, 0);
-                ild.legg(x - 0.24 * s, y, z - 0.2 * s, s * 0.68, u + 0.67, 1, 1, 0);
+                ild.legg(x + 0.26 * s, y, z + 0.18 * s, s * 0.62, u + 0.31, 1, 1, 0, farge);
+                ild.legg(x - 0.24 * s, y, z - 0.2 * s, s * 0.68, u + 0.67, 1, 1, 0, farge);
             }
             if (s < 0.3 || (x - kx) ** 2 + (z - kz) ** 2 > 55 * 55) continue;
             for (let k = 0; k < 4; k++) {
@@ -725,21 +722,43 @@ export class Effekter {
         kam.getWorldQuaternion(BLIKK);
         for (const k of kryp) {
             const a = ARTER[k.dyr];
-            if (k.t === 'varsel' && (sikter(k) || roter(k) || graver(k)))
-                // Ringene der det kommer til å treffe.
-                for (const q of nedslag(k)) {
+            if (k.t === 'varsel' && langt(k)) {
+                // Stedene det kommer til å treffe, og de grønne flekkene der du går fri.
+                const fylt = 1 - k.tid / varseltid(k);
+                for (const [q, trygg] of [
+                    ...soner(k).map((q) => [q, 0] as const),
+                    ...tryggeSoner(k).map((q) => [q, 1] as const),
+                ]) {
                     if (vi >= this.vifter.length) break;
-                    const m = this.vifter[vi++];
-                    leggVifte(m, q.x, q.z, 0, q.r + 0.2, Math.PI, this.gulv);
-                    m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
+                    const m = this.vifter[vi++],
+                        kant = trygg ? 0 : 0.2,
+                        loft = trygg ? 0.05 : 0;
+                    if (q.form === 'bane') leggBane(m, q.x, q.z, q.v, q.l, q.b + kant, this.gulv);
+                    else if (q.form === 'vifte')
+                        leggVifte(m, q.x, q.z, q.v, q.l + kant, q.halv, this.gulv);
+                    else
+                        leggVifte(
+                            m,
+                            q.x,
+                            q.z,
+                            0,
+                            q.r + kant,
+                            Math.PI,
+                            this.gulv,
+                            (q.hull ?? 0) / (q.r + kant),
+                            loft
+                        );
+                    m.material.uniforms.fylt.value = fylt;
+                    m.material.uniforms.trygg.value = trygg;
+                    m.renderOrder = trygg ? 7 : 6;
                     m.visible = true;
                 }
-            else if (k.t === 'varsel' && !blaaser(k) && vi < this.vifter.length) {
+            } else if (k.t === 'varsel' && !blaaser(k) && vi < this.vifter.length) {
                 const m = this.vifter[vi++],
                     rundt = k.dyr === 'kjempe' && k.slag === 1,
                     rekke = rekkeAv(k) * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
-                if (ruller(k)) leggBane(m, k.x, k.z, k.r, STOKKLANG, STOKKBRED + 0.3, this.gulv);
-                else leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
+                m.material.uniforms.trygg.value = 0;
+                leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
                 m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
                 m.visible = true;
             }
@@ -1001,15 +1020,16 @@ const vifteStoff = () =>
         polygonOffset: true,
         polygonOffsetFactor: -4,
         polygonOffsetUnits: -40,
-        uniforms: { fylt: { value: 0 } },
+        uniforms: { fylt: { value: 0 }, trygg: { value: 0 } },
         vertexShader:
             'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: `varying vec2 u; uniform float fylt;
+        fragmentShader: `varying vec2 u; uniform float fylt; uniform float trygg;
  void main(){ float kant = max(smoothstep(.93, .97, u.y), max(smoothstep(.03, .0, u.x), smoothstep(.97, 1., u.x)));
  float inne = step(u.y, fylt), front = smoothstep(.09, 0., abs(u.y - fylt)), siste = smoothstep(.7, 1., fylt);
  float striper = smoothstep(.42, .5, abs(fract(u.y * 5. - fylt * 2.) - .5)) * .1;
  vec3 c = mix(vec3(.96, .1, .12), vec3(1., .5, .18), max(kant, front)); c = mix(c, vec3(1., .9, .62), siste * .6 * inne);
- float a = (.2 + .3 * inne + striper + .52 * kant + .4 * front) * smoothstep(0., .12, fylt + .04); gl_FragColor = vec4(c, min(.92, a));
+ c = mix(c, mix(vec3(.12, .7, .42), vec3(.75, 1., .8), max(kant, front)), trygg);
+ float a = (.2 + .3 * max(inne, trygg) + striper + .52 * kant + .4 * front) * smoothstep(0., .12, fylt + .04); gl_FragColor = vec4(c, min(.92, a));
  #include <colorspace_fragment>
  }`,
     });
@@ -1042,17 +1062,20 @@ const leggVifte = (
     r: number,
     l: number,
     v: number,
-    gulv: (x: number, z: number) => number
+    gulv: (x: number, z: number) => number,
+    /** Hullet i midten, som del av lengden, og hvor mye høyere enn de andre den ligger. */
+    hull = 0,
+    loft = 0
 ) => {
     const p = m.geometry.attributes.position as T.BufferAttribute;
     let n = 0;
     for (let q = 0; q <= VR; q++)
         for (let i = 0; i <= VN; i++) {
             const a = r + (i / VN - 0.5) * 2 * v,
-                d = (q / VR) * l,
+                d = (hull + (q / VR) * (1 - hull)) * l,
                 px = x + Math.sin(a) * d,
                 pz = z + Math.cos(a) * d;
-            p.setXYZ(n++, px, gulv(px, pz) + 0.06, pz);
+            p.setXYZ(n++, px, gulv(px, pz) + 0.06 + loft, pz);
         }
     p.needsUpdate = true;
 };

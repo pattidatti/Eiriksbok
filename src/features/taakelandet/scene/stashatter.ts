@@ -1,5 +1,6 @@
 // Hattene i samlingen. Nullpunktet er i halsen, og ansiktet ser mot +z. Håret slutter omtrent på 0,57.
 
+import { draughatt, fimbulhorn, slaggkrone, vevkrone } from './festhatter';
 import * as T from 'three';
 import { fro, ny, tilf, type Bygg } from './bygg';
 import { GROV, ball, dreid, lokk, ring, slange, stang, toy } from './former';
@@ -2672,6 +2673,10 @@ export const HATTDELER = {
     snohetta,
     skykrans,
     barkekrone,
+    draughatt,
+    fimbulhorn,
+    slaggkrone,
+    vevkrone,
 };
 export const froTil = (k: string) =>
     fro(k.length * 131 + k.charCodeAt(0) * 7 + k.charCodeAt(k.length - 1));

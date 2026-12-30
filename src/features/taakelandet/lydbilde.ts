@@ -3,6 +3,7 @@
 import {
     hentResten,
     lokkene,
+    lyd,
     lydanlegg,
     lydtid,
     settSted,
@@ -11,6 +12,7 @@ import {
     type Underlag,
 } from './lyd';
 import { Musikk } from './musikk';
+import { borgVed, skrogbredde, tilPlan } from './regler/borgplan';
 import { UTKIKKEN, bakke, elvVed, markdel, veiVed, type Land } from './regler/kart';
 import { formerNaer, fossAv } from './regler/former';
 import { klem } from './regler/tall';
@@ -37,8 +39,10 @@ export class Lydbilde {
         underlag: 'gress' as Underlag,
         over: 0,
         tak: false,
+        /** Id-en til borgen du er i, eller tomt. */
+        borg: '',
     };
-    private vent = { fugl: 2, ugle: 8, drypp: 1, hammer: 4, torden: 6 };
+    private vent = { fugl: 2, ugle: 8, drypp: 1, hammer: 4, torden: 6, borg: 3 };
     private slag = 0;
     private side = 0;
 
@@ -67,10 +71,13 @@ export class Lydbilde {
             // Høyt til værs hører du nesten bare vind.
             nede = hule ? 0 : klem(1.15 - h.over / 32, 0, 1),
             gront = h.land === 'dal' || h.land === 'skog' || h.land === 'kyst';
-        settSted(h.underlag, hule);
+        // I festningene høres stedet: havet slår mot skroget, isen drypper, og lavaen brummer.
+        const borg = hule ? '' : h.borg,
+            isen = s.himmel.iIsen;
+        settSted(h.underlag, hule || isen);
 
         const styrker: Record<Lokke, number> = {
-            vind: hule ? 0 : 0.05 + 0.14 * klem(j.y / 130, 0, 1) + (gront ? 0 : 0.07),
+            vind: hule ? 0 : isen ? 0.04 : 0.05 + 0.14 * klem(j.y / 130, 0, 1) + (gront ? 0 : 0.07),
             fart: hule
                 ? 0
                 : modus === 'sveve'
@@ -80,11 +87,19 @@ export class Lydbilde {
                     : 0,
             bekk: 0.28 * h.bekk * nede,
             foss: 0.6 * h.foss,
-            hav: 0.34 * h.hav * nede,
+            hav: Math.max(0.34 * h.hav, borg === 'kyst' ? 0.2 : 0) * nede,
             natt: gront || h.land === 'taake' ? 0.14 * (1 - dag) * nede * torrt : 0,
             by: 0.11 * klem(1.2 - by / 75, 0, 1) * (0.2 + 0.8 * mellom(t, 6, 21.5)) * nede,
-            ild: 0.3 * klem(s.effekter.brann[0].intensity / 40 + (baal ? 0.5 : 0), 0, 1),
-            hule: hule ? 0.25 : 0,
+            ild:
+                0.3 *
+                klem(
+                    s.effekter.brann[0].intensity / 40 +
+                        (baal ? 0.5 : 0) +
+                        (borg === 'ild' ? 0.75 : 0),
+                    0,
+                    1
+                ),
+            hule: hule ? 0.25 : isen ? 0.22 : borg === 'taake' ? 0.13 : 0,
             // Under tak trommer regnet på treverket, og resten høres gjennom veggen.
             regn: regn ** 0.7 * (h.tak ? 0.04 : 0.24),
             tak: h.tak ? regn ** 0.7 * 0.15 : 0,
@@ -92,7 +107,13 @@ export class Lydbilde {
         lokkene(styrker);
         // I det første minuttet hentes bare det som trengs på stupet og i lufta.
         if (lydtid() > 60 || (fare > 0.3 && h.over < 6) || hule || dag < 0.6) hentResten();
-        this.smaalyder(dt, hule, by, dag, nede * (1 - fare) * torrt, gront);
+        this.smaalyder(dt, hule || isen, by, dag, nede * (1 - fare) * torrt, gront);
+        if ((borg === 'kyst' || borg === 'ild') && (this.vent.borg -= dt) < 0) {
+            // Plankene knaker i skipet, og i smia slår noen på jern et sted lenger inne.
+            if (borg === 'kyst') lyd('knak', 0.12 + 0.12 * Math.random());
+            else stedlyd('hammer', 0.22 + 0.2 * Math.random(), Math.random() * 1.6 - 0.8);
+            this.vent.borg = borg === 'kyst' ? 5 + Math.random() * 9 : 1 + Math.random() * 5;
+        }
         if (regn > 0.7 && (this.vent.torden -= dt) < 0) {
             // Fjernt og sjelden. Er ikke fila framme ennå, prøver vi igjen snart.
             const v = 0.25 + 0.45 * Math.random() * regn;
@@ -127,12 +148,22 @@ export class Lydbilde {
     private rundt(x: number, y: number, z: number, hule: boolean) {
         const h = this.hvor;
         if (hule) {
-            Object.assign(h, { bekk: 0, foss: 0, hav: 0, over: 0, tak: false, underlag: 'stein' });
+            Object.assign(h, {
+                bekk: 0,
+                foss: 0,
+                hav: 0,
+                over: 0,
+                tak: false,
+                borg: '',
+                underlag: 'stein',
+            });
             return;
         }
         const e = elvVed(x, z),
             b = bakke(x, z);
         h.land = markdel(x, z);
+        const borg = borgVed(x, z);
+        h.borg = borg?.id ?? '';
         h.over = Math.max(0, this.s.kropp.over());
         const o = this.s.hoyder.stotte(x, z, y + 12, 0);
         h.tak = o !== null && o > y + 1.7;
@@ -153,6 +184,18 @@ export class Lydbilde {
         );
         h.hav = klem(h.hav, 0, 1);
         const vei = veiVed(x, z);
+        if (borg) {
+            const [px, pz] = tilPlan(borg, x, z);
+            h.underlag =
+                borg.id === 'kyst'
+                    ? Math.abs(px) < skrogbredde(pz) && (pz > 27 || pz < 13.6)
+                        ? 'tre'
+                        : 'jord'
+                    : borg.id === 'fjell'
+                      ? 'jord'
+                      : 'stein';
+            return;
+        }
         h.underlag =
             y > b + 0.35
                 ? 'tre'

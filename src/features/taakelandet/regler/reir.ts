@@ -13,15 +13,7 @@ import {
     veiVed,
     type Land,
 } from './kart';
-import {
-    FESTNINGER,
-    RINGER,
-    RINGTID,
-    festningNaer,
-    fyllRing,
-    ringbo,
-    type Festning,
-} from './festninger';
+import { FESTNINGER, RINGTID, festningNaer, fyllRing, ringbo, type Festning } from './festninger';
 import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
 import { LEDERNIVA, erLeder, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
@@ -296,7 +288,7 @@ export class Reirvakt {
             }
         // Ringene de som kom hit alt har tatt.
         const f = festningNaer(x, z, 95);
-        for (let n = 0; f && n < RINGER.length; n++)
+        for (let n = 0; f && n < f.deler.length; n++)
             if (!this.er(ringbo(f, n), naa)) this.tomt.set(ringbo(f, n), naa + RINGTID);
     }
     private vandrere(
@@ -335,7 +327,7 @@ export class Reirvakt {
         for (const f of FESTNINGER) {
             if (!folk.some((p) => Math.hypot(f.x - p.x, f.z - p.z) < 95)) continue;
             const ferdig = tatt(f);
-            for (let n = 0; n < RINGER.length; n++) {
+            for (let n = 0; n < f.deler.length; n++) {
                 const bo = ringbo(f, n);
                 // En ring du har tatt, er tom så lenge du er her.
                 if (this.tom(bo, naa) && !this.tom(ringbo(f, 2), naa))

@@ -137,7 +137,7 @@ import { Byliv } from './scene/byliv';
 import { Staldyr } from './scene/stall';
 import { Vakter } from './scene/vakter';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
-import { Ildsted } from './scene/ild';
+import { ILDLYS, Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
 import { Forhaand, prove, pust } from './scene/forhaand';
 import { Folk, drei, elevUtseende, nyFigur, tilfeldigUtseende, type Figur } from './scene/figur';
@@ -186,6 +186,7 @@ import { Sil, rekkefolge, settSyn, syn } from './scene/syn';
 import { LOVFARGE, Natur, erTre } from './scene/natur';
 import { skiltet } from './scene/teiger';
 import { urolig } from './brukspill';
+import { borgloft } from './regler/borgplan';
 import { sperretUte } from './regler/murer';
 import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
@@ -392,7 +393,8 @@ export class Spill {
         g.shadowMap.type = T.PCFSoftShadowMap;
         g.toneMapping = T.NeutralToneMapping;
         g.toneMappingExposure = 1.02;
-        this.maksSkala = [1, 1.6, 1.6, 2, 2][niva_];
+        // På en telefon er hver piksel på siden to-tre på skjermen. Enkel får også bli skarpere der, når det går lett.
+        this.maksSkala = [1.5, 1.6, 1.6, 2, 2][niva_];
         const { skarphet: fast } = this.finvalg;
         this.fart = this.nyFartsvakt();
         this.kort = new Kortmaaler(g);
@@ -400,7 +402,13 @@ export class Spill {
         this.skala = fast
             ? fast * skarp
             : klem(
-                  hentSkala(bildevalg) ?? forsteSkala(bildevalg, innerWidth * innerHeight, skarp),
+                  hentSkala(bildevalg) ??
+                      // Enkel begynner aldri skarpere enn siden. Fartsvakta slipper til flere piksler etter hvert.
+                      forsteSkala(
+                          bildevalg,
+                          innerWidth * innerHeight,
+                          niva_ ? skarp : Math.min(skarp, 1)
+                      ),
                   0.55,
                   skarp
               );
@@ -614,7 +622,11 @@ export class Spill {
             this.hoyder.skyvUt(p, r, y, 0.6);
             this.natur.kolliderer(p.x, p.z, r, p, y);
         },
-        iSteinen: (x, y, z) => iSteinen(x, z, y - bakke(x, z)),
+        iSteinen: (x, y, z) => {
+            const over = y - bakke(x, z),
+                loft = borgloft(x, z);
+            return iSteinen(x, z, over) || (loft > 0 && over < loft + 0.2);
+        },
     };
     /** Støv fra føttene, i fargen til det du går på. */
     stov(x: number, y: number, z: number, n: number) {
@@ -845,15 +857,42 @@ export class Spill {
             (k) => k.t !== 'dod' && Math.hypot(k.x - j.x, k.z - j.z) < d
         );
     }
+    private maaler = false;
+    /** Måler hva bildet koster her og nå (maaling.ts). Bare fra ?fart. */
+    private async maalFart(si: (tekst: string) => void) {
+        if (this.maaler) return;
+        this.maaler = true;
+        const skala = this.skala;
+        try {
+            const { maalFart } = await import('./maaling');
+            await maalFart(
+                this.tegner,
+                () => this.tegn(1 / 60),
+                (f) => {
+                    this.skala = skala * f;
+                    this.passe();
+                    this.kort.nullstill();
+                    return innerWidth * innerHeight * this.skala ** 2;
+                },
+                si
+            );
+        } finally {
+            this.skala = skala;
+            this.passe();
+            this.maaler = false;
+        }
+    }
     private startet = 0;
     private start() {
         this.sist = this.startet = performance.now();
         const panel = new URLSearchParams(location.search).has('fart')
-            ? new Fartspanel(document.body)
+            ? new Fartspanel(document.body, (si) => void this.maalFart(si))
             : null;
         if (panel) this.rydd.push(() => panel.dispose());
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
+            // Mens vi måler, tegner målingen bildene selv. Fartsvakta skal ikke tro at maskinen er treg.
+            if (this.maaler) return void (this.sist = na);
             // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
             if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
             const ms = na - this.sist,
@@ -2086,7 +2125,7 @@ export class Spill {
     skadet(n: number, fx: number, fz: number, dytt: number, fraElev = false) {
         if (this.usaarbar > 0 || this.trygg > 0 || this.nede > 0) return;
         // De når deg ikke når du står høyt over dem.
-        if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
+        if (dytt && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
             vern = vernAv(this.sp.utstyr, fraElev ? 1 : niva(this.sp, 'slaas')),
@@ -2096,12 +2135,17 @@ export class Spill {
         this.skadetid = 0;
         const d = Math.hypot(j.x - fx, j.z - fz) || 1;
         // Et slag kaster deg av dyret, om det ikke er jerven du sitter på.
-        if (dytt > 0 && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
+        if (dytt && !this.funn.dyr.ri.evne('seig')) this.funn.dyr.ri.av();
         this.kropp.dytt(((j.x - fx) / d) * dytt * 1.6, ((j.z - fz) / d) * dytt * 1.6);
         j.blink = 0.18;
         this.frys = 0.06;
         this.kamera.stot(0.2);
-        this.kamera.dytt((j.x - fx) / d, 0, (j.z - fz) / d, klem(0.06 + dytt * 0.016, 0.06, 0.26));
+        this.kamera.dytt(
+            (j.x - fx) / d,
+            0,
+            (j.z - fz) / d,
+            klem(0.06 + Math.abs(dytt) * 0.016, 0.06, 0.26)
+        );
         lyd('au');
         this.tall.vis(String(s), j.x, j.y + 1.9, j.z, 'vondt', 1.2);
         this.effekter.sprut(j.x, j.y + 1, j.z, 10, ['#ff5d73', '#ffffff'], {
@@ -3035,7 +3079,8 @@ export class Spill {
                       ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.leirer.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
-                      ...this.festningene.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...this.festningene.baal.map((p) => ({ p, k: 0.4 + 0.6 * n })),
+                      ...this.festningene.lys.map((p) => ({ p, k: 0.55 + 0.45 * n })),
                       ...this.villmark.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.munner.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.oya.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
@@ -3068,7 +3113,11 @@ export class Spill {
             if (!o) return void (l.intensity = 0);
             l.intensity = o.k * 26 * (0.92 + 0.08 * Math.sin(felles.tid.value * 11 + i * 3));
             l.position.copy(o.p instanceof Ildsted ? o.p.lampe : o.p);
-            l.color.set(this.hule && this.hule.dypest >= 12 ? '#a9d4ff' : '#ffb45e');
+            l.color.set(
+                this.hule && this.hule.dypest >= 12
+                    ? '#a9d4ff'
+                    : ILDLYS[o.p instanceof Ildsted ? o.p.farge : 0]
+            );
         });
         // Foran porten er det mørkere, så bålet og det blå lyset bak porten er det du ser.
         const port = this.hulene.forPorten ? 0.55 : 1;
