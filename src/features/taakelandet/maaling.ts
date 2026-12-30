@@ -142,8 +142,8 @@ export const maalFart = async (
                 { grafikk } = deler,
                 ekteTegn = grafikk.tegn,
                 info = tegner.info;
-            let iBildet = 0,
-                fra = performance.now();
+            let iBildet = 0;
+            const fra = performance.now();
             for (let i = 0; i < N; i++) deler.steg();
             const spill = (performance.now() - fra) / N;
             grafikk.tegn = (dt) => {
@@ -153,22 +153,20 @@ export const maalFart = async (
             };
             info.autoReset = false;
             info.reset();
-            fra = performance.now();
+            let helt = 0;
             for (let i = 0; i < N; i++) {
+                const t = performance.now();
                 tegn();
+                helt += performance.now() - t;
                 gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punkt);
             }
             const kall = info.render.calls / N,
-                trekanter = info.render.triangles / N;
+                trekanter = info.render.triangles / N,
+                klart = (helt - iBildet) / N;
             info.autoReset = true;
             grafikk.tegn = ekteTegn;
-            let klart = -iBildet;
-            fra = performance.now();
-            for (let i = 0; i < N; i++) tegn();
-            klart = (klart + performance.now() - fra) / N;
-            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punkt);
             linjer.push(
-                `prosessoren: spillet ${spill.toFixed(1)}, gjøre klart ${Math.max(0, klart).toFixed(1)}, tegne ${(iBildet / N).toFixed(1)}`,
+                `prosessoren: spillet ${spill.toFixed(1)}, gjøre klart ${klart.toFixed(1)}, tegne ${(iBildet / N).toFixed(1)}`,
                 `${Math.round(kall)} ting tegnes, ${Math.round(trekanter / 1000)} tusen trekanter`
             );
             si(linjer.join('\n') + '\nMåler …');
