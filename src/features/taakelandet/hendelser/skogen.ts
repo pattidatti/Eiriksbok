@@ -217,7 +217,6 @@ export class Skogen {
         if (!n || !l) return;
         l.sier = n.tekst;
         this.boble = { ...n, igjen: 1.7 + n.tekst.length * 0.055 };
-        const p = n.hvem === 'rusk' ? RUSK : n.hvem;
     }
     /** Det du selv tenker høyt. */
     private tenk(tekst: string, sek = 3.4) {

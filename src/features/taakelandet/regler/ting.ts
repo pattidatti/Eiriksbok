@@ -123,7 +123,7 @@ export const TING: Record<Tingen, Info> = {
     husdor:      { navn: 'Dør', stabel: 1, pris: 18, slag: 'vare', om: 'Med håndtak. Passer til et lite hus.' },
     barnestovel: { navn: 'Liten støvel', stabel: 1, pris: 2, slag: 'vare', om: 'Det står «Tiril» sydd inni. Vis den til noen.' },
     barnelykt:   { navn: 'Lykta til Tiril', stabel: 1, pris: 20, slag: 'vare', om: 'Støvelen henger under. Så kjenner hun den.' },
-    hoggergryte: { navn: 'Hoggergryte', stabel: 1, pris: 14, slag: 'vare', om: 'Nok til en hel base. Hell den i den store gryta.' },
+    hoggergryte: { navn: 'Hoggergryte', stabel: 1, pris: 18, slag: 'vare', om: 'Nok til en hel base. Hell den i den store gryta.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
