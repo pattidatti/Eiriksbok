@@ -10,6 +10,7 @@ import {
     RINGNAVN,
     dagnummer,
     iFestning,
+    ryddet,
     tattIDag,
     type Festning,
 } from './regler/festninger';
@@ -219,7 +220,7 @@ export class Festningene {
         this.apnes = -1;
         if (!this.her || !f) return;
         this.lagDeler();
-        s.natur.rydd(f.x, f.z, RINGER[0].r + 7);
+        for (const q of ryddet(f)) s.natur.rydd(q.x, q.z, q.d);
         s.natur.glemGress(f.x, f.z, RINGER[0].r + 7);
         s.hoyder.sett('leir:festning', { vegger: this.her.vegger });
         for (const b of this.her.baal)

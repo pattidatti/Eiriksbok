@@ -55,7 +55,7 @@ import {
     type Teig,
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
-import { RINGER, festningNaer, tattIDag } from '../regler/festninger';
+import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
 import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
@@ -1366,7 +1366,7 @@ export class Tjener {
                     (t) =>
                         BREDDE[t.slag] &&
                         !storleirNaer(t.x, t.z, PALISADE + 6) &&
-                        !festningNaer(t.x, t.z, RINGER[0].r + 7)
+                        !erRyddet(t.x, t.z)
                 ))
             );
         }

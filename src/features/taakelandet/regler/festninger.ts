@@ -76,6 +76,16 @@ export const iFestning = (f: Festning, v: number, d: number) => ({
     r: f.vend + v,
 });
 
+/** Sirklene der trærne er hogd: borgen selv, og en sti inn mot porten så du ser den på lang avstand. */
+export const ryddet = (f: Festning) => [
+    { x: f.x, z: f.z, d: RINGER[0].r + 7 },
+    ...[49, 58, 67].map((d, i) => ({ ...iFestning(f, RINGER[0].port, d), d: 9 - i })),
+];
+export const erRyddet = (x: number, z: number) => {
+    const f = festningNaer(x, z, 90);
+    return !!f && ryddet(f).some((q) => Math.hypot(q.x - x, q.z - z) < q.d);
+};
+
 /* ---------- én gang om dagen ---------- */
 /** Dagnummeret hos eleven. En ny dag begynner ved midnatt, norsk tid. */
 export const dagnummer = (naa = Date.now()) => {

@@ -5,6 +5,7 @@ import {
     RINGER,
     RINGTID,
     dagnummer,
+    erRyddet,
     fyllRing,
     iFestning,
     ringbo,
@@ -99,6 +100,16 @@ describe('festningene', () => {
                     if (r) expect(Math.hypot(r.x - f.x, r.z - f.z)).toBeGreaterThan(90);
                     if (l) expect(Math.hypot(l.x - f.x, l.z - f.z)).toBeGreaterThan(145);
                 }
+        }
+    });
+    it('har en åpen sti uten trær inn mot den ytterste porten', () => {
+        for (const f of FESTNINGER) {
+            for (let d = 0; d <= 72; d += 2) {
+                const p = iFestning(f, RINGER[0].port, d);
+                expect(erRyddet(p.x, p.z)).toBe(true);
+            }
+            const bak = iFestning(f, Math.PI, 60);
+            expect(erRyddet(bak.x, bak.z)).toBe(false);
         }
     });
     it('har 25 til 35 fiender i tre ringer, og en sjef med eget navn', () => {
