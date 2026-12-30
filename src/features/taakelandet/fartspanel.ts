@@ -10,18 +10,24 @@ export class Fartspanel {
     private js = 0;
     private fra = 0;
     /** Det siste som ble målt, og linjene som bytter hvert sekund. */
-    private maalt = 'Trykk her for å måle hva bildet koster';
+    private maalt = '▶ TRYKK HER for å måle hva bildet koster';
     private linjer = '';
     constructor(til: HTMLElement, maal: (si: (tekst: string) => void) => void) {
         this.el.style.cssText =
             'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;border-radius:6px;' +
-            'background:#000b;color:#fff;font:12px/1.5 monospace;max-width:calc(100vw - 16px);overflow:hidden';
-        this.el.addEventListener('click', () =>
+            'background:#000b;color:#fff;font:12px/1.5 monospace;max-width:calc(100vw - 16px);overflow:hidden;touch-action:none;pointer-events:auto;white-space:pre-wrap';
+        // Fingeren teller med en gang den treffer. Spillet under skal ikke få trykket, og vente på et klikk
+        // går ikke: det kommer ikke alltid på en telefon.
+        this.el.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            this.maalt = 'Måler …';
+            this.skriv();
             maal((tekst) => {
                 this.maalt = tekst;
                 this.skriv();
-            })
-        );
+            });
+        });
         til.append(this.el);
     }
     private skriv() {

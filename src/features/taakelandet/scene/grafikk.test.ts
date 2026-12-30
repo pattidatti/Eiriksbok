@@ -138,6 +138,22 @@ describe('farten', () => {
         expect(naa(120)).toBeLessThan(0.9);
         expect(naa(120)).toBeGreaterThanOrEqual(0.75);
     });
+    it('bruker det en rask skjerm viser at maskinen har å gå på, også når kortet ikke sier noe', () => {
+        // En telefon med 120 bilder i sekundet på skjermen. Vi sikter på 60, og bildet koster 9 ms med alle pikslene.
+        const tid = (skala: number) => Math.max(8.33, 9 * skala * skala),
+            v = new Fartsvakt(VANLIG);
+        // Først var det for tungt, så bildet ble grovt og vakta husker det.
+        kjor(v, 40, 6);
+        const lav = kjor(v, 40, 3).at(-1)!.skala;
+        expect(lav).toBeLessThan(0.8);
+        let skala = lav;
+        for (let t = 0; t < 20_000;) {
+            const ms = tid(skala);
+            skala = v.maal(ms, 0, skala, 1)?.skala ?? skala;
+            t += ms;
+        }
+        expect(skala).toBe(1);
+    });
     it('regner ikke 30 som tregt når eleven har bedt om 30', () => {
         const v = new Fartsvakt(RIK);
         v.maalet = 30;

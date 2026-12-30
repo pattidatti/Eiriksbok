@@ -165,9 +165,16 @@ export class Fartsvakt {
         else if (s < P * 1.05 && (!kort || kort < P * 0.66)) {
             this.prove = null;
             // Vet vi hvor mye kortet har å gå på, tar vi det i ett steg.
-            const steg = kort ? klem(Math.sqrt((P * MAAL - 1) / kort), 1, 1.25) : 1.08,
+            // Vet vi ikke det, men skjermen er rask og bildene kommer mye fortere enn vi sikter på, ser vi det
+            // samme på tida mellom dem. Da er det noe å gå på nå, uansett hvordan det var sist vi prøvde.
+            const ledig = !kort && s < P * 0.8,
+                steg = kort
+                    ? klem(Math.sqrt((P * MAAL - 1) / kort), 1, 1.25)
+                    : ledig
+                      ? klem(Math.sqrt((P * MAAL) / s), 1.08, 1.25)
+                      : 1.08,
                 opp = Math.min(skjerm, maks, skala * steg);
-            if (opp < this.forTungt * 0.97 || this.vent <= 0) ut.skala = opp;
+            if (opp < this.forTungt * 0.97 || this.vent <= 0 || ledig) ut.skala = opp;
         }
         // Så tregt at færre piksler ikke er nok, to ganger på rad.
         this.tregt = s > 55 || (s > 36 && skala < 0.8) ? this.tregt + 1 : 0;
