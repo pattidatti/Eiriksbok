@@ -3,12 +3,20 @@
 import { BYRADIUS } from './regler/kart';
 import {
     ARTER,
+    alarm,
+    blaaser,
+    langt,
+    roter,
+    ruller,
+    treffesAv,
     breddeAv,
+    sikter,
+    steinmaal,
+    virkning,
     rekkeAv,
     xpAv,
     nyId,
     nyttKryp,
-    saarbar,
     skad,
     spre,
     stegKryp,
@@ -21,6 +29,8 @@ import { pakkUt, type Krypdata } from './nett/pakker';
 import { gjor, paaOya } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
+import { tattIDag } from './regler/festninger';
+import { sperretUte, veienUte } from './regler/murer';
 import { lyd } from './lyd';
 import { FALL, HOYDE, STORRELSE, type Syn } from './scene/monstre';
 import type { Spill } from './spill';
@@ -66,7 +76,8 @@ export class Fiender {
             this.liste,
             (x, z) => s.trykkVed(x, z),
             (k) => this.legg(k),
-            (l) => this.fjern(l)
+            (l) => this.fjern(l),
+            (f) => tattIDag(s.sp.gjort, f)
         );
     }
     /* ---------- når tjeneren styrer monstrene ---------- */
@@ -222,7 +233,7 @@ export class Fiender {
         if (!this.speiler) return skad(k, skade, x, z, dytt, hendt);
         k.truffet = 0.16;
         this.s.nett?.si(['t', k.id, +skade.toFixed(1), +x.toFixed(1), +z.toFixed(1), dytt], true);
-        return Math.round(skade * saarbar(k));
+        return virkning(k, skade, x, z, dytt);
     }
     private stegSelv(dt: number, hendt: Treff[]) {
         const s = this.s,
@@ -252,13 +263,15 @@ export class Fiender {
                 r: R,
                 kolliderer: s.kolliderer,
                 seer: s.hule?.seer,
-                veien: s.hule?.veien,
+                sperret: s.hule ? undefined : sperretUte,
+                veien: s.hule ? s.hule.veien : veienUte,
                 lengst: s.hule ? 70 : 42,
                 lys: s.hule ? undefined : [...this.lys, ...this.hjem],
             };
         if (this.manus) mal.push(...manusmaal(this.manus));
         mal.push(...krigsmaal(this.liste));
         for (const k of this.liste) stegKryp(k, dt, o, hendt);
+        for (const h of hendt) if (h.slag === 'horn') alarm(this.liste, h.fra);
         spre(this.liste);
     }
     /** En som er slått ut, flyr bakover, lander med et dunk og blir liggende litt. */
@@ -312,7 +325,12 @@ export class Fiender {
     /** Holder noen på å slå mot deg akkurat nå? */
     truer(x: number, z: number) {
         return this.liste.some(
-            (k) => k.t === 'varsel' && Math.hypot(k.x - x, k.z - z) < rekkeAv(k) + 1.6
+            (k) =>
+                k.t === 'varsel' &&
+                !blaaser(k) &&
+                (langt(k)
+                    ? !sikter(k) && treffesAv(k, x, z, 0.4)
+                    : Math.hypot(k.x - x, k.z - z) < rekkeAv(k) + 1.6)
         );
     }
     steg(dt: number) {
@@ -400,8 +418,25 @@ export class Fiender {
                 if (k.dyr === 'kjempe') lyd('brol', 1);
                 else lyd('varsel', v * 0.5);
                 break;
+            case 'horn':
+                lyd('horn', klem(1.5 - d / 60, 0.2, 1));
+                s.tall.vis('TUUUT!', k.x, y + 2.4, k.z, 'tale', 1.3, 1.6);
+                break;
+            case 'blokk':
+                lyd('blokk', v);
+                s.tall.vis('Klang!', k.x, y + 2, k.z, 'ord', 1);
+                break;
             case 'slam':
-                if (tung) {
+                if (ruller(k) || roter(k)) s.festningene.smell(k);
+                else if (sikter(k)) {
+                    const m = steinmaal(k);
+                    lyd('dunk', 0.5 * v);
+                    s.effekter.sprut(m.x, s.gulv(m.x, m.z) + 0.1, m.z, 12, ['#b8a68a', '#8f8296'], {
+                        fart: 4,
+                        opp: 4,
+                        s: 0.2,
+                    });
+                } else if (tung) {
                     // Et tramp rister rundt hele kjempa. Ellers er det foran, der våpenet lander.
                     const f = k.dyr === 'kjempe' && k.slag === 1 ? 0 : rekkeAv(k) * 0.6;
                     lyd('dunk', v);
@@ -440,6 +475,9 @@ export class Fiender {
                     fart: 4,
                     opp: 3,
                 });
+                break;
+            case 'svimmel':
+                s.krims.svimmel(k);
                 break;
             case 'spiser':
                 lyd('gurgl', v);

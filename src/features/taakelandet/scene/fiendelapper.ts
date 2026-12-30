@@ -1,7 +1,7 @@
 // Navnet og nivået over fiendene i nærheten: «Ulv 4». Livsstripa under tegnes i effekter.ts.
 
 import * as T from 'three';
-import { ARTER, erLeder, nivaAv, type Kryp } from '../regler/kryp';
+import { ARTER, erLeder, nivaAv, sjefen, type Kryp } from '../regler/kryp';
 import { HOYDE } from './monstre';
 
 /** Så mange lapper er det plass til, og så langt unna leser du dem. */
@@ -18,8 +18,14 @@ const LEDERNAVN = {
     troll: 'Trollhøvding',
     kjempe: '',
 } as const;
-export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor'>) =>
-    erLeder(k) ? LEDERNAVN[k.dyr] : ARTER[k.dyr].navn;
+const VERVNAVN = { vakt: 'Tussevakt', kaster: 'Steinkaster', skjold: 'Skjoldtusse' } as const;
+export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
+    sjefen(k)?.navn ??
+    (erLeder(k)
+        ? LEDERNAVN[k.dyr]
+        : k.verv
+          ? VERVNAVN[k.verv as keyof typeof VERVNAVN]
+          : ARTER[k.dyr].navn);
 export const farlig = (k: Pick<Kryp, 'styrke'>, mitt: number) => nivaAv(k) - mitt >= FARLIG;
 
 const V = new T.Vector3();

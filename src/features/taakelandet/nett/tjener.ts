@@ -7,12 +7,18 @@
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import {
+    kongenRoper,
+    VERV,
+    alarm,
+    sjefen,
+    tilpassSjef,
     jaktverdi,
     livFor,
     nyttKryp,
     skad,
     spre,
     stegKryp,
+    ungeneRommer,
     type Kryp,
     type Mal,
     type Treff,
@@ -51,6 +57,9 @@ import {
     type Teig,
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
+import { erRyddet, tattIDag } from '../regler/festninger';
+import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
+import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import { KAMPXP, LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import { nyeProver } from '../regler/prover';
@@ -623,6 +632,13 @@ export class Tjener {
                 j.bytter++;
                 return;
             }
+            case 'port': {
+                const f = j.rom ? this.felt.get(j.rom) : undefined,
+                    port = f?.hule?.porter.find((q) => q.id === p[1]);
+                if (!port || port.aapen) return;
+                port.aapen = true;
+                return this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
+            }
             case 'ut':
                 this.gaarUt(j);
                 j.bytter++;
@@ -1061,6 +1077,7 @@ export class Tjener {
             k.hx = q.hx;
             k.hz = q.hz;
             // En leder tåler mer enn de andre.
+            if (VERV.includes(q.verv!)) k.verv = q.verv;
             k.stor = q.stor;
             k.maks = klem(+q.maks || 1, 1, Math.max(k.maks, livFor(k)));
             k.liv = klem(q.liv, 1, k.maks);
@@ -1068,7 +1085,15 @@ export class Tjener {
             k.tid = klem(q.tid, 0, 5);
             k.r = q.r;
             k.sover = q.sover === true;
+            if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
+            if (f.hule && q.konge === true && k.dyr === 'kjempe') {
+                // Livet hans følger ikke styrken.
+                k.konge = true;
+                k.maks = f.hule.sted?.sjef?.liv ?? k.maks;
+                k.liv = klem(q.liv, 1, k.maks);
+                k.hjelp = klem(+q.hjelp! || 0, 0, 2);
+            }
             k.land = q.land;
             k.bo = q.bo;
             k.sint = klem(+q.sint || 0, 0, 30);
@@ -1255,7 +1280,12 @@ export class Tjener {
                     k.id = this.nr++;
                     f.liste.push(k);
                 },
-                (l) => (f.liste = f.liste.filter((k) => !l.includes(k)))
+                (l) => (f.liste = f.liste.filter((k) => !l.includes(k))),
+                // Den er full så lenge noen av dere ikke har tatt den i dag.
+                (q) =>
+                    her.every(
+                        (o) => Math.hypot(q.x - o.x, q.z - o.z) > 130 || tattIDag(o.l.s.gjort, q)
+                    )
             );
             for (const o of her)
                 for (const s of STED)
@@ -1270,6 +1300,9 @@ export class Tjener {
                             f.liste.push(k);
                         }
         }
+        for (const k of f.liste)
+            if (sjefen(k))
+                tilpassSjef(k, her.filter((o) => Math.hypot(o.x - k.x, o.z - k.z) < 60).length);
         if (!f.hule) this.stegHendelser(f, rom, her, dt);
         const mal: Mal[] = her.map((o) => ({
                 id: o.id,
@@ -1295,10 +1328,11 @@ export class Tjener {
                 seer: h
                     ? (a: number, b: number, c: number, d: number) => seerI(h, a, b, c, d)
                     : undefined,
+                sperret: h ? undefined : sperretUte,
                 veien: h
                     ? (a: number, b: number, c: number, d: number, r: number) =>
                           veienI(h, a, b, c, d, r)
-                    : undefined,
+                    : veienUte,
                 lengst: h ? 70 : 42,
                 // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.
                 lys: h
@@ -1328,8 +1362,16 @@ export class Tjener {
         for (const [k, liv] of saaret)
             if (k.t === 'ro')
                 k.liv = Math.round(k.dyr === 'kjempe' ? liv + (k.maks - liv) / 4 : liv);
+        for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
+        if (h?.sted?.plan) {
+            ungeneRommer(f.liste);
+            for (const k of kongenRoper(f.liste)) {
+                k.id = this.nr++;
+                f.liste.push(k);
+            }
+        }
         f.liste = f.liste.filter((k) => k.t !== 'dod' || k.tid < 0.4);
     }
     private ruter = new Map<string, Ting[]>();
@@ -1340,8 +1382,18 @@ export class Tjener {
         let l = this.ruter.get(n);
         if (!l) {
             if (this.ruter.size > 160) this.ruter.clear();
-            this.ruter.set(n, (l = lagRute(i, j).filter((t) => BREDDE[t.slag])));
+            this.ruter.set(
+                n,
+                (l = lagRute(i, j).filter(
+                    // Inne i de store leirene er trærne hogd.
+                    (t) =>
+                        BREDDE[t.slag] &&
+                        !storleirNaer(t.x, t.z, PALISADE + 6) &&
+                        !erRyddet(t.x, t.z)
+                ))
+            );
         }
+        utAvMurene(p, d);
         for (const t of l) {
             const m = BREDDE[t.slag] * t.s + d,
                 dx = p.x - t.x,
@@ -1419,6 +1471,7 @@ export class Tjener {
                 j.styrt = true;
                 j.overtatt = this.naa;
                 j.ko.push(['styrer', 1, j.bytter]);
+                for (const q of f.hule?.porter ?? []) if (q.aapen) j.ko.push(['port', q.id, 1]);
                 f.klar = this.naa + 1.2;
                 // Den første i hula sender lista. Kommer det ingen, lager tjeneren monstrene selv.
                 if (f.hule && !f.tom) f.tom = -this.naa;

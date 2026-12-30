@@ -587,6 +587,23 @@ const LYD = {
         ),
     tap: (v: number) =>
         [330, 277, 220, 165].forEach((f, i) => tone(f, 0.9, 0.2 * v, 'triangle', 0, i * 0.16)),
+    // Vakten i en tusseleir blåser i horn: et rustent bukkehorn som stiger og holder.
+    horn: (v: number) => {
+        for (const [f, t, l] of [
+            [165, 0, 0.28],
+            [247, 0.24, 1.2],
+        ]) {
+            tone(f, l, 0.34 * v, 'sawtooth', f * 1.02, t);
+            tone(f * 1.012, l, 0.2 * v, 'square', f, t);
+            sus(f * 3, l, 0.12 * v, 1.2, 'bandpass', f * 3.4, t);
+        }
+    },
+    // Våpenet ditt preller av på skjoldet.
+    blokk: (v: number) => {
+        tone(620, 0.16, 0.22 * v, 'square', 480);
+        tone(1480, 0.24, 0.1 * v, 'triangle', 1300);
+        sus(700, 0.09, 0.5 * v, 1.2);
+    },
     lur: (v: number) => {
         for (const [f, t, l] of [
             [147, 0, 0.7],

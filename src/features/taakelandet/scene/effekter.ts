@@ -1,7 +1,20 @@
 // Alt som glimter, brenner, ryker og spruter, og flatene krukkene legger på bakken.
 
 import * as T from 'three';
-import { ARTER, erLeder, rekkeAv, type Kryp } from '../regler/kryp';
+import {
+    ARTER,
+    STOKKBRED,
+    STOKKLANG,
+    blaaser,
+    erLeder,
+    nedslag,
+    rekkeAv,
+    roter,
+    ruller,
+    sikter,
+    varseltid,
+    type Kryp,
+} from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { klem, rutetall } from '../regler/tall';
 import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
@@ -225,7 +238,7 @@ export class Effekter {
         this.bue.renderOrder = 6;
         this.bue.visible = false;
         r.add(this.sikte, this.bue);
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 14; i++) {
             const m = new T.Mesh(vifteGeo(), vifteStoff());
             m.visible = false;
             m.frustumCulled = false;
@@ -711,12 +724,22 @@ export class Effekter {
         kam.getWorldQuaternion(BLIKK);
         for (const k of kryp) {
             const a = ARTER[k.dyr];
-            if (k.t === 'varsel' && vi < this.vifter.length) {
+            if (k.t === 'varsel' && (sikter(k) || roter(k)))
+                // Ringene der det kommer til å treffe.
+                for (const q of nedslag(k)) {
+                    if (vi >= this.vifter.length) break;
+                    const m = this.vifter[vi++];
+                    leggVifte(m, q.x, q.z, 0, q.r + 0.2, Math.PI, this.gulv);
+                    m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
+                    m.visible = true;
+                }
+            else if (k.t === 'varsel' && !blaaser(k) && vi < this.vifter.length) {
                 const m = this.vifter[vi++],
                     rundt = k.dyr === 'kjempe' && k.slag === 1,
                     rekke = rekkeAv(k) * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
-                leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
-                m.material.uniforms.fylt.value = 1 - k.tid / a.varsel;
+                if (ruller(k)) leggBane(m, k.x, k.z, k.r, STOKKLANG, STOKKBRED + 0.3, this.gulv);
+                else leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
+                m.material.uniforms.fylt.value = 1 - k.tid / varseltid(k);
                 m.visible = true;
             }
             // Monsteret løser seg opp i mørke dotter og noen lysende prikker som stiger.
@@ -989,6 +1012,28 @@ const vifteStoff = () =>
  #include <colorspace_fragment>
  }`,
     });
+/** En rett bane fram fra monsteret, der noe kommer til å rulle. */
+const leggBane = (
+    m: T.Mesh,
+    x: number,
+    z: number,
+    r: number,
+    l: number,
+    bred: number,
+    gulv: (x: number, z: number) => number
+) => {
+    const p = m.geometry.attributes.position as T.BufferAttribute;
+    let n = 0;
+    for (let q = 0; q <= VR; q++)
+        for (let i = 0; i <= VN; i++) {
+            const s = (i / VN - 0.5) * 2 * bred,
+                d = (q / VR) * l,
+                px = x + Math.sin(r) * d + Math.cos(r) * s,
+                pz = z + Math.cos(r) * d - Math.sin(r) * s;
+            p.setXYZ(n++, px, gulv(px, pz) + 0.06, pz);
+        }
+    p.needsUpdate = true;
+};
 const leggVifte = (
     m: T.Mesh,
     x: number,

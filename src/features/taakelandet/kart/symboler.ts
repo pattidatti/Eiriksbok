@@ -21,6 +21,8 @@ export type Merke =
     | 'nabo'
     | 'gard'
     | 'tattgard'
+    | 'leir'
+    | 'festning'
     | 'hule'
     | 'lys-rim'
     | 'lys-glo'
@@ -484,6 +486,33 @@ const MERKENE: Record<Merke, (q: Penn) => void> = {
         mykform(q.g, pkt('26,30 24,18 29,9 38,8 44,14 45,26 40,33 31,34'), BLEKK);
         for (const x of [32, 39]) prikk(q.g, x, 18, 2.2, '#ffd36a');
         linje(q, '31,27 35,25 40,27', 1, '#cbb68b');
+    },
+    leir: (q) => {
+        // Spisse påler med et telt bak.
+        mykform(q.g, pkt('12,34 24,9 36,34'), '#b43a2a');
+        linje(q, '12,34 24,9 36,34', 1.4);
+        for (let i = 0; i < 7; i++) {
+            const x = 5 + i * 6.3;
+            mykform(
+                q.g,
+                pkt(`${x - 2.4},43 ${x - 2.2},29 ${x},24 ${x + 2.2},29 ${x + 2.4},43`),
+                '#6a4a34'
+            );
+        }
+        linje(q, '3,35 45,34.4', 1.4);
+    },
+    festning: (q) => {
+        // To tårn med hornskalle over porten.
+        for (const x of [9, 39]) {
+            mykform(q.g, pkt(`${x - 5},43 ${x - 5},20 ${x + 5},20 ${x + 5},43`), '#5b3d34');
+            mykform(q.g, pkt(`${x - 7},21 ${x},8 ${x + 7},21`), '#8c2f2a');
+        }
+        mykform(q.g, pkt('13,43 13,27 35,27 35,43'), '#7a5640');
+        mykform(q.g, pkt('19,43 19,34 24,30 29,34 29,43'), BLEKK);
+        linje(q, '12,27 36,26.4', 1.6);
+        linje(q, '15,15 18,21 24,23 30,21 33,15', 2, '#e9dcc0');
+        prikk(q.g, 24, 22, 4, '#e9dcc0');
+        for (const x of [22.4, 25.6]) prikk(q.g, x, 21.5, 0.9, BLEKK);
     },
     hule: (q) => {
         mykform(

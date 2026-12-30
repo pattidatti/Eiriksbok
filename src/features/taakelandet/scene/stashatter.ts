@@ -2424,7 +2424,171 @@ const skykrans = () => {
     return b;
 };
 
+/** Krona til Kong Krimskrams: alt han har stjålet, bøyd i ring og bundet med rød tråd. */
+export const krimskrone = () => {
+    const b = ny(),
+        R = 0.285;
+    // Bandet er en gammel tønnering.
+    ring(b, R, 0.03, JERN2, TAU, 26, 0, 0.43, -0.01, Math.PI / 2 - 0.12, 0, 0, [1, 1, 1.9]);
+    ring(b, R + 0.012, 0.012, GULL2, TAU, 26, 0, 0.475, -0.015, Math.PI / 2 - 0.12);
+    ring(b, R + 0.012, 0.012, GULL2, TAU, 26, 0, 0.385, -0.005, Math.PI / 2 - 0.12);
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+        const a = (i / N) * TAU,
+            x = Math.sin(a),
+            z = Math.cos(a),
+            y = 0.44 + z * 0.034,
+            s = R + 0.022,
+            h = [0.3, 0.2, 0.25, 0.18, 0.27, 0.27, 0.18, 0.25, 0.2][i];
+        if (i % 3 === 1) {
+            // Gaffel
+            stang(
+                b,
+                [x * s, y, z * s],
+                [x * (s + 0.03), y + h, z * (s + 0.03)],
+                0.014,
+                0.012,
+                JERN,
+                5
+            );
+            for (const k of [-1, 0, 1])
+                stang(
+                    b,
+                    [x * (s + 0.03) + z * k * 0.026, y + h, z * (s + 0.03) - x * k * 0.026],
+                    [x * (s + 0.045) + z * k * 0.03, y + h + 0.09, z * (s + 0.045) - x * k * 0.03],
+                    0.009,
+                    0.004,
+                    '#c3cbdc',
+                    4
+                );
+        } else {
+            // Skje
+            const f = i % 2 ? '#c3cbdc' : GULL;
+            stang(
+                b,
+                [x * s, y, z * s],
+                [x * (s + 0.035), y + h, z * (s + 0.035)],
+                0.013,
+                0.012,
+                f,
+                5
+            );
+            ball(
+                b,
+                0.05,
+                f,
+                x * (s + 0.045),
+                y + h + 0.05,
+                z * (s + 0.045),
+                0,
+                a,
+                0,
+                [0.85, 1.25, 0.4],
+                1
+            );
+        }
+        // Mellom skjeene: knapper og glassbiter, sydd fast med rød tråd.
+        const c = ((i + 0.5) / N) * TAU,
+            f = ['#e0344a', '#3f8be0', '#ffd45a', '#3fbf7a'][i % 4];
+        ball(
+            b,
+            0.033,
+            i % 2 ? '*' + f : f,
+            Math.sin(c) * (R + 0.026),
+            0.43 + Math.cos(c) * 0.034,
+            Math.cos(c) * (R + 0.026) - 0.01,
+            0,
+            c,
+            0,
+            [1, 1, 0.45],
+            1
+        );
+    }
+    // Den store nøkkelen foran, som ingen vet hva åpner.
+    ring(b, 0.05, 0.014, GULL3, TAU, 12, 0, 0.55, R + 0.06);
+    stang(b, [0, 0.5, R + 0.06], [0, 0.36, R + 0.066], 0.014, 0.014, GULL, 5);
+    b.boks(0.045, 0.02, 0.016, GULL, 0.026, 0.385, R + 0.066);
+    b.boks(0.035, 0.02, 0.016, GULL, 0.022, 0.42, R + 0.066);
+    return b;
+};
+/** Ungen som ble med på kjøpet. Den titter opp av krona. */
+const krimsunge = () => {
+    const b = ny(),
+        G = '#86b266',
+        G2 = '#74a055';
+    ball(b, 0.13, G, 0, 0.06, 0, 0, 0, 0, [1.08, 0.92, 1], 2);
+    for (const s of [-1, 1]) {
+        stang(b, [s * 0.1, 0.07, 0], [s * 0.27, 0.13, -0.03], 0.05, 0.006, G2, 5);
+        ball(b, 0.036, '#fff6d8', s * 0.05, 0.085, 0.108, 0, 0, 0, 1, 1);
+        ball(b, 0.017, '#2a2230', s * 0.05, 0.085, 0.14, 0, 0, 0, 1, 1);
+        // Fingrene holder i kanten.
+        ball(b, 0.028, G2, s * 0.13, -0.02, 0.15, 0, 0, 0, 1, 0);
+    }
+    ball(b, 0.024, G2, 0, 0.05, 0.135, 0, 0, 0, [0.9, 0.8, 1.2], 1);
+    for (let i = 0; i < 3; i++)
+        stang(b, [0, 0.16, 0], [(i - 1) * 0.05, 0.25, -0.02], 0.012, 0.003, '#c7512f', 4);
+    return b;
+};
+
+/** Krona til Barkekallen: et band av bark, greiner med høstlauv og rav som gløder. */
+const barkekrone = () => {
+    const b = ny();
+    ring(
+        b,
+        0.285,
+        0.042,
+        '#6b4e34',
+        TAU,
+        20,
+        0,
+        0.42,
+        -0.01,
+        Math.PI / 2 - 0.12,
+        0,
+        0,
+        [1, 1, 1.5]
+    );
+    for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU,
+            s = Math.sin(a),
+            c = Math.cos(a),
+            // Høyest bak, så ansiktet er fritt.
+            h = 0.24 + (1 - c) * 0.1 + (i % 2) * 0.05;
+        slange(
+            b,
+            [
+                [s * 0.28, 0.42, c * 0.28],
+                [s * 0.33, 0.42 + h * 0.5, c * 0.33],
+                [s * 0.36 + 0.03, 0.42 + h, c * 0.36],
+            ],
+            0.03,
+            0.006,
+            i % 2 ? '#84613f' : '#5e4530',
+            6,
+            5
+        );
+        for (let n = 0; n < 2; n++)
+            ball(
+                b,
+                0.042,
+                ['#d9742c', '#e8b03c', '#8fb84a'][(i + n) % 3],
+                s * (0.33 + n * 0.03),
+                0.42 + h * (0.55 + n * 0.35),
+                c * (0.33 + n * 0.03),
+                0,
+                a,
+                0.5,
+                [1.4, 0.45, 1],
+                1
+            );
+    }
+    for (const x of [-0.13, 0, 0.13])
+        ball(b, x ? 0.026 : 0.038, '*#ffb03a', x, 0.43, 0.315 - Math.abs(x) * 0.25, 0, 0, 0, 1, 1);
+    return b;
+};
 export const HATTDELER = {
+    krimskrone,
+    krimsunge,
     mollehatt,
     mollevinger,
     trollskog,
@@ -2461,6 +2625,7 @@ export const HATTDELER = {
     gevir,
     snohetta,
     skykrans,
+    barkekrone,
 };
 export const froTil = (k: string) =>
     fro(k.length * 131 + k.charCodeAt(0) * 7 + k.charCodeAt(k.length - 1));

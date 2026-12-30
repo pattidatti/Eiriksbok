@@ -74,6 +74,8 @@ const RADER: Record<Spor, Rad[]> = {
         ['hjelm', 'Hjelmen uten horn', 1, 'leir', 'Vikingene hadde aldri horn på hjelmen. Nå vet du det.', 'I en leir med vakter'],
         ['gevir', 'Tåkegeviret', 3, 'hjort', 'Hjorten mister geviret hver vinter. I år fikk du det.', 'Gå en stund ved siden av Tåkehjorten'],
         ['snohetta', 'Snøhetta', 3, 'fjellmor', 'Et helt fjell på hodet. Det bor noen i den lille hytta.', 'Følg Fjellmor uten å bli tråkket på'],
+        ['krims', 'Krimskramskrona', 3, 'hule:krims', 'Skjeer, knapper og en nøkkel. Tusseungen inni vil ikke gå hjem.', 'Noen stjeler ting i byen'],
+        ['barkekrone', 'Barkekrona', 3, 'festning:skog', 'Lauvet på den visner aldri. Barkekallen vil ha den tilbake.', 'Slå Barkekallen i Barkeborgen'],
     ],
     kappe: [
         ['gullkappe', KAPPER[0].navn, 3, 'kjempe:dal', 'Haugkallen brukte den som lommetørkle.', 'Slå Haugkallen'],
