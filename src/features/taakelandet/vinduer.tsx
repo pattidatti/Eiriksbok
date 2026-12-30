@@ -72,7 +72,7 @@ const Bank = ({ s, ikon }: Felles) => {
                         </button>
                     </div>
                 )}
-                <div>
+                <div data-bank>
                     {!sekken && <h3>Banken</h3>}
                     <Plasser
                         sekk={sp.bank}

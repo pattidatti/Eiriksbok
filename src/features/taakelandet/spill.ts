@@ -2711,6 +2711,12 @@ export class Spill {
         lyd('mynt');
         this.tavle.endret();
     }
+    /** To plasser i sekken bytter innhold. */
+    byttPlass(a: number, b: number) {
+        const { sekk } = this.sp;
+        [sekk[a], sekk[b]] = [sekk[b], sekk[a]];
+        this.tavle.endret();
+    }
     /** Legger det som ligger i en plass i sekken, på bakken foran deg. */
     leggFra(plass: number) {
         const p = this.sp.sekk[plass],
@@ -3277,7 +3283,7 @@ export class Spill {
         const venn = this.samspill.bruk();
         if (venn) b = venn;
         else if (kiste && !h?.mistet) b = kiste;
-        else if (h && !(this.krims.vedKurven && !h.mistet))
+        else if (h && !(this.krims.foranHaugen && !h.mistet))
             b = {
                 tekst: h.mistet ? 'Ta opp sekken' : 'Ta opp tingene',
                 gjor: () => this.taHaug(h),
