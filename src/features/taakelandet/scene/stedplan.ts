@@ -6,6 +6,7 @@ import { bakke } from '../regler/kart';
 import type { Flate } from '../regler/flater';
 import type { Sone, Vegg } from './by';
 import { HUSENE, INFO, K } from './hus';
+import type { Utseende } from './figur';
 import type { Rolle } from './roller';
 import type { Skiltplass } from './skilt';
 import { HALLER, HALLHOYDE, TORGHUS, type Hallnavn } from './torgdeler';
@@ -49,7 +50,14 @@ export type Landsbyjobb = {
     x: number;
     z: number;
     r: number;
+    /** Føttene, for den som står oppe på en mur. */
+    y?: number;
     rolle?: Rolle;
+    /** Den som har et navn alle kjenner. */
+    hvem?: { navn: string; rolle: string };
+    ser?: Utseende;
+    /** Det personen sier når du kommer bort, etter tur. */
+    sier?: string[];
 };
 /** Et sted å tegne: et av stedene på kartet, eller en gård i nærheten. */
 export type Tegnested = {

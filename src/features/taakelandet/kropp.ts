@@ -330,7 +330,7 @@ export class Kropp {
         this.v.z += (vz - this.v.z) * f;
         const x0 = j.x,
             z0 = j.z,
-            stengt = this.flytt(this.v.x * dt, this.v.z * dt);
+            stengt = this.stykkevis(this.v.x * dt, this.v.z * dt);
 
         /* opp og ned */
         const flate = s.hule ? -1e9 : vannflate(j.x, j.z),
@@ -471,6 +471,17 @@ export class Kropp {
             s: 0.16,
             liv: 0.7,
         });
+    }
+    /** På ryggen av et raskt dyr er ett bilde lengre enn en mur er tykk. Da går vi i flere små steg. */
+    private stykkevis(dx: number, dz: number) {
+        const n = Math.ceil(Math.hypot(dx, dz) / 0.4),
+            ut = { bakke: false, vegg: false };
+        for (let i = 0; i < Math.max(1, n); i++) {
+            const q = this.flytt(dx / Math.max(1, n), dz / Math.max(1, n));
+            ut.bakke ||= q.bakke;
+            ut.vegg ||= q.vegg;
+        }
+        return ut;
     }
     /** Flytter bortover og stopper mot vegger. Svarer med hvor brattheten stoppet deg. */
     private flytt(dx: number, dz: number): { bakke: boolean; vegg: boolean } {
