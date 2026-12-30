@@ -9,6 +9,7 @@ import { Provebilde } from '../drakt/provebilde';
 import { gjoremaal } from '../maalene';
 import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
 import { harFaatt, maksLiv, niva } from '../regler/spiller';
+import { ANNET, stortFra } from '../regler/logg';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
 
@@ -235,7 +236,9 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                             key={x.id}
                             type="button"
                             onClick={() => {
+                                s.sp.gjort['folger:stor'] = stortFra(x.id) ?? ANNET;
                                 if (x.o) return s.samfunn.taOppdrag(x.o);
+                                if (stortFra(x.id)) return s.samfunn.folgEventyret();
                                 if (x.hos) return s.mestrene.folg(x.hos);
                                 s.sp.gjort.folger = x.id === 'vinge' ? VINGEN : EVENTYRET;
                                 s.samfunn.folgEventyret();

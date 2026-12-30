@@ -33,13 +33,14 @@ export type Vindu =
     | 'folk'
     | 'stall'
     | 'falk'
+    | 'logg'
     | 'annen';
 export type Vinduslag = Exclude<Vindu, null>;
 /** Ett vindu fra hver gruppe kan være oppe samtidig. */
-export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny';
+export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny' | 'logg';
 export const gruppen = (v: Vinduslag): Gruppe =>
-    v === 'sekk'
-        ? 'sekk'
+    v === 'sekk' || v === 'logg'
+        ? v
         : v === 'deg' || v === 'samling' || v === 'krukkebok'
           ? 'deg'
           : v === 'kart'

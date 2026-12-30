@@ -1282,9 +1282,9 @@ export class Spill {
         // Tasten som åpnet vinduet, lukker det også.
         const stedet = this.tavle.s.vinduer.find((q) => gruppen(q) === 'sted');
         if (t === 'bruk' && stedet) return this.lukk(stedet);
-        if (t === 'sekk' || t === 'deg' || t === 'kart') {
+        if (t === 'sekk' || t === 'deg' || t === 'kart' || t === 'logg') {
             const oppe = this.tavle.s.vinduer.find((q) => gruppen(q) === t);
-            if (harFaatt(this.sp, t === 'deg' ? 'sekk' : t))
+            if (harFaatt(this.sp, t === 'deg' || t === 'logg' ? 'sekk' : t))
                 if (oppe) this.lukk(oppe);
                 else this.vindu(t);
             return;
