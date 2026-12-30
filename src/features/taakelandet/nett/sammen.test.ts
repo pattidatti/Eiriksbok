@@ -1,7 +1,7 @@
 // Den første timen med flere elever på en gang: tyvene, gårdene, hulene, og det å hjelpe hverandre.
 
-import { describe, expect, it, vi } from 'vitest';
-import { bakholdene, iBakhold } from '../regler/bakhold';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BAKHOLDTID, bakholdene, iBakhold } from '../regler/bakhold';
 import { GARDER } from '../regler/gardene';
 import { beboere, lagHule } from '../regler/hule';
 import type { Kryp } from '../regler/kryp';
@@ -424,14 +424,18 @@ describe('trollbrua med to', () => {
 });
 
 describe('bakhold med to', () => {
+    afterEach(() => void vi.restoreAllMocks());
     const gaa = (gjortB: Record<string, number>) => {
         const { t } = ny(),
             a = elev(t, 1),
             b = elev(t, 2),
-            // Lavt nivå, så to nye elever kan møte det.
-            sted = bakholdene(Date.now()).find((q) => q.slag === 'stokk' && q.niva < 6)!,
+            // Lavt nok nivå til at to nye elever kan møte det. Hvor de er, bytter, så vi stiller klokka.
+            lett = (tid: number) => bakholdene(tid).find((q) => q.slag === 'stokk' && q.niva <= 3),
+            tid = Array.from({ length: 40 }, (_, i) => i * BAKHOLDTID * 1000).find(lett)!,
+            sted = lett(tid)!,
             p = iBakhold(sted, -60, 0),
             borte = iBakhold(sted, -140, 0);
+        vi.spyOn(Date, 'now').mockReturnValue(tid);
         med(a, { iland: 1, sovet: 1 });
         med(b, { iland: 1, ...gjortB });
         // De kommer gående langs veien sammen.
