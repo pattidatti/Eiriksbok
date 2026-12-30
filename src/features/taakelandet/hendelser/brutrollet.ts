@@ -82,6 +82,7 @@ export class Brutrollet {
             if ((this.boble.igjen -= dt) <= 0) this.lapp.sier = '';
             if (this.boble.igjen > -0.2) return;
             this.boble = null;
+            if (!this.ko.length) this.hulker = false;
         }
         if (s.feiring.naa || s.tavle.s.sted || s.tavle.s.vindu) return;
         const n = this.ko.shift();
@@ -129,7 +130,15 @@ export class Brutrollet {
     bruk(): Bruk {
         const { s, trinn: t } = this,
             j = s.jeg;
-        if (s.hule || paaOya(s.sp) || this.prater || this.hopp >= 0 || !this.bru) return null;
+        if (
+            s.hule ||
+            paaOya(s.sp) ||
+            (this.prater && !this.hulker) ||
+            this.reiser ||
+            this.hopp >= 0 ||
+            !this.bru
+        )
+            return null;
         if (j.y < BRUA.y - 1.5 || L(SITTER, j) > (this.hjemme ? 7.6 : 9)) return null;
         const med = (tekst: string, gjor: () => void): Bruk => ({
             tekst,
@@ -147,8 +156,15 @@ export class Brutrollet {
         return med('Snakk med brutrollet', () => this.snakkMed());
     }
     private spurte = false;
+    /** Det du hører nå, er bare gråt. Da kan du avbryte. */
+    private hulker = false;
     private snakkMed() {
         const { s, trinn: t } = this;
+        if (this.hulker) {
+            this.hulker = false;
+            this.ko.length = 0;
+            this.boble = null;
+        }
         if (kanBegynne(s.sp)) {
             this.ko.push(...SIER.start);
             this.reiser = true;
@@ -194,6 +210,8 @@ export class Brutrollet {
 
     /* ---------- hvert bilde ---------- */
     private reiser = false;
+    /** Sekunder til det hopper. Under null er når det ikke skal hoppe. */
+    private sats = -1;
     /** Sekunder siden trollet hoppet. Under null er når det ikke skjer. */
     private hopp = -1;
     private lag() {
@@ -302,21 +320,28 @@ export class Brutrollet {
             this.hulk = 3.4;
             villyd(s, 'snufs', SITTER.x, SITTER.z, 1, 100);
             this.taarer(9);
-            if (naer < 60) this.ko.push(this.neste(SIER.graater));
+            if (naer < 60) {
+                this.ko.push(this.neste(SIER.graater));
+                this.hulker = true;
+            }
         }
         // Ferdig med å forklare. Nå er det ferie!
-        if (this.reiser && !this.prater) {
+        if (this.reiser && !this.prater && this.sats < 0) {
+            this.sats = ROLIG.matches ? 0.2 : 1.5;
+            if (!ROLIG.matches) {
+                // Kameraet går først ut på brua. Så kommer trollet flygende inn i bildet.
+                s.trygg = Math.max(s.trygg, 7);
+                s.kamera.fram = {
+                    fra: new T.Vector3(BRUA.x + 3, BRUA.y + 5.2, BRUA.z + 0.5),
+                    mot: new T.Vector3(UTI.x, BRUA.y - 3.5, UTI.z + 4),
+                };
+            }
+        }
+        if (this.sats >= 0 && (this.sats -= dt) < 0) {
             this.reiser = false;
             this.hopp = 0;
             this.til(TRINN.vakt);
             lyd('hopp', 1);
-            if (!ROLIG.matches) {
-                s.trygg = Math.max(s.trygg, 5);
-                s.kamera.fram = {
-                    fra: new T.Vector3(BRUA.x + 1, BRUA.y + 5.2, BRUA.z + 0.5),
-                    mot: new T.Vector3(UTI.x, BRUA.y - 3.5, UTI.z + 4),
-                };
-            }
         }
         this.trollet(dt);
         if (this.dukke.rot.visible) s.lapper.fast(this.lapp);
@@ -384,7 +409,7 @@ export class Brutrollet {
             graater: jevn(this.graater, 0, 1),
             brent: t >= TRINN.hjem ? 1 : 0,
             snakker: !!b && b.igjen > 0,
-            vinker: fri || b?.gest === 'juble' || b?.gest === 'peke',
+            vinker: fri || this.sats >= 0 || b?.gest === 'juble' || b?.gest === 'peke',
         });
     }
     /** Et sted `m` meter nedover elva fra der trollet hoppet uti. */
