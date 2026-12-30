@@ -26,7 +26,7 @@ De første utgavene («Hansaen på tid», Svartedauden og «Reisen» med fem kap
 | `verden/verden.ts` | `Verden` arver `Sild`: alt som gjør verdenen til en verden |
 | `felles.ts` | Kart og veier. Ingen tegning |
 | `lerret.ts` | Lerret, kamera, tidssteg og pekerhendelser |
-| `sildScene.ts` | Kartet på skjermen: veier, skip, byer, trykk og meldinger. Arves av `verden/storbyScene.ts` (byene) og så `verden/verdenScene.ts` (tåka og resten) |
+| `sildScene.ts` | Kartet på skjermen: veier, skip, byer, trykk og meldinger. Arves av `verden/storbyScene.ts` (byene), `verden/flaateScene.ts` (flåtene) og så `verden/verdenScene.ts` (tåka og resten) |
 | `hansaKart.ts`, `kartbilde.ts` | Tegningen av det store kartet. Brukes av skriptet, ikke mens eleven spiller |
 | `hansaTegn.ts`, `sildTegn.ts`, `byTegn.ts` | Skip, bymerker, varer, bygg, hus og vann |
 | `kart/*.json` | Laget av skriptene. Ikke rediger for hånd |
@@ -46,9 +46,8 @@ De første utgavene («Hansaen på tid», Svartedauden og «Reisen» med fem kap
 - **En by vokser** når folk har fått det de trenger *og* eleven betaler (`voks`).
 - **Fremmede byer** tar halvparten i toll til eleven har kontor der. Byen må ha kjøpt 25 varer før den gir kontor, fordi
   hansaen fikk rettigheter av byer som trengte varene.
-- **Sjørøverne** (`Rovere` i `sild.ts`) tar halve lasten på skip uten vakt. Et vaktskip seiler fram og tilbake og jager
-  dem. Det sendes fra lista over sjørøvere, og `vaktvei` velger veien med flest skip.
-- **Alle veier** (`Veier.tsx`): tabell der eleven kjøper og selger, stopper varer og sender vakt. Spillet står stille imens.
+- **Sjørøverne** (`Rovere` i `sild.ts`) tar halve lasten på skip som ikke har en flåte i nærheten. Se «Kampskipene».
+- **Alle veier** (`Veier.tsx`): tabell der eleven kjøper og selger og stopper varer. Spillet står stille imens.
 
 ## Folk, brev og funn
 
@@ -172,6 +171,25 @@ deres kommer fra `byPlan.ts` og `byPlaner.ts`.
 - **Jubileet** kommer etter 50, 100 og 150 år, og i år 1500. Spillet stopper ikke der. Krøniken (`Kronike` i `VerdenUi.tsx`) har
   ett kapittel for hver leder.
 - **Portrettene** i slekta lages av et tall: `s-<tall>-<k|m>-<b|v|g>` i `folkTegn.ts`.
+
+### Kampskipene (etappe 5)
+
+| Fil i `verden/` | Hva |
+|---|---|
+| `sjokrig.ts` | Reglene: flåter, ordrer, lønn, verft, krigen om Øresund, kaperbrev og toll. Tallene står i `STAL` |
+| `sjoslag.ts` | Ett sjøslag, uten tegning. Tallene står i `STALL` |
+| `sjoregi.ts` | Kortene: sundtollen, krigen, freden og vitaliebrødrene |
+| `hav.ts` | Hva som er sjø, og den korteste veien mellom to steder. Bruker `kart/hav.json`, som `nettverk-kart.mts` lager |
+| `flaateScene.ts`, `slagbilde.ts` | Flåtene på kartet, og slaget som fyller skjermen |
+| `kampTegn.ts`, `SjoUi.tsx` | Tegningene av skip og folk, og knappene og kortene |
+
+- **Stedet er ordren.** Eleven drar flåten til et sted, og `maalVed` finner ut hva det betyr. Det finnes ingen egen meny for ordrer.
+- **Tre ordrer slår hverandre i ring** (`SVAR`): gå om bord slår skyt, lenk slår gå om bord, og skyt slår lenk. Knappene sier
+  dette til eleven, så det må stemme for alle flåter. Testen i `sjokrig.test.ts` passer på.
+- **Tida står** når to flåter møtes, og mens slaget varer. Slaget lagres, så eleven kan lukke spillet midt i det.
+- **Krigen** er én strek fra -100 til 100. Slag, vakt i sundet og stengte havner flytter den. Begge utfall gir et valg, og ingen
+  av dem er slutten. Robotene vinner omtrent halvparten.
+- **Eldre lagringer** hadde vaktskip på veiene. De blir til snekker i en flåte.
 
 ## Fart
 

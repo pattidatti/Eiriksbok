@@ -131,17 +131,39 @@ const malm = (stein: [string, string], klump: [string, string], glo = false) => 
     );
     return b;
 };
-const barrer = (a: string, l: string) => {
-    const b = ny().fas(0.045);
-    const en = (x: number, y: number, z: number, r: number) => {
-        b.boks(0.66, 0.17, 0.25, a, x, y, z, 0, r);
-        b.fas(0.02)
-            .boks(0.5, 0.03, 0.13, l, x, y + 0.083, z, 0, r)
-            .fas(0.045);
+/**
+ * Støpte barrer i pyramide: skrå sider, blankt metall og et glimt. Rette klosser ble lest som vedkubber.
+ */
+const barrer = (side: string, topp: string, ende: string) => {
+    const b = ny();
+    /** En avkuttet pyramide, smalere oppe enn nede. */
+    const form = (w: number, h: number, d: number, inn: number) => {
+        const g = new T.BoxGeometry(w, h, d).toNonIndexed(),
+            p = g.attributes.position;
+        for (let i = 0; i < p.count; i++)
+            if (p.getY(i) > 0)
+                p.setXYZ(i, p.getX(i) - Math.sign(p.getX(i)) * inn, p.getY(i), p.getZ(i) * 0.6);
+        g.computeVertexNormals();
+        return g;
     };
-    en(0, 0.09, -0.16, 0);
-    en(0.02, 0.09, 0.15, 0.04);
-    en(0, 0.26, 0, 0.5);
+    const en = (y: number, z: number) => {
+        // Lys topp, mellomtone på langsiden og mørk ende, så formen synes også når bildet er lite.
+        b.legg(
+            form(0.74, 0.2, 0.3, 0.09),
+            (px, py) => `%${py > y + 0.099 ? topp : Math.abs(px) > 0.29 ? ende : side}`,
+            0,
+            y,
+            z
+        );
+    };
+    en(0.1, -0.16);
+    en(0.1, 0.16);
+    en(0.3, 0);
+    for (const [w, h] of [
+        [0.2, 0.025],
+        [0.025, 0.2],
+    ])
+        b.boks(w, h, 0.012, '*#ffffff', -0.2, 0.42, 0.1, 0, -0.5);
     return b;
 };
 const bolle = (suppe: string, topp: string) => {
@@ -754,8 +776,8 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
             );
         return b;
     },
-    barre: () => barrer('#df7f3c', '#ffbf88'),
-    jernbarre: () => barrer('#97a3b8', '#e6edf7'),
+    barre: () => barrer('#e06a24', '#ffae66', '#a8481c'),
+    jernbarre: () => barrer('#8b9ab6', '#dbe6f8', '#5f6b86'),
     ild: () => {
         const b = krukke('#ff8a3c', '*#ffd23f');
         tunge(b, 0, 0.52, 0, 0.15, 0.48, '*#ff7a2c', 0.09);

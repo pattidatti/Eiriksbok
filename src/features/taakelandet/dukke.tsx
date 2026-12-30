@@ -38,7 +38,7 @@ export const Trengs = ({
         {op.inn.map(([t, k]) => {
             const har = antall(sekk, t) + (bank ? antall(bank, t) : 0);
             return (
-                <span key={t} className={har >= k ? 'har' : 'mangler'} title={TING[t].navn}>
+                <span key={t} className={har >= k ? 'har' : 'mangler'} data-ting={t}>
                     <img src={ikon[t]} alt={TING[t].navn} />
                     {Math.min(har, 99)}/{k}
                 </span>
@@ -84,7 +84,7 @@ const Dukken = ({
                                 className={`taake-rute trinn${u[k]} ${tom ? 'skygge' : ''} ${valgt === k ? 'valgt' : ''}`}
                                 aria-label={hva}
                                 aria-pressed={valgt === k}
-                                title={hva}
+                                data-navn={hva}
                                 onClick={() => {
                                     velg(k);
                                     settBak(k === 'sekk' && valgt !== k);

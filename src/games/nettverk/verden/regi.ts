@@ -4,10 +4,11 @@
 // Nye hendelser legges bare til i lista her.
 import { BYGG, type SildVare, TALL, VARENAVN } from '../sild';
 import { brannfare } from './storby';
-import { VEST_FOR_SUNDET, VERDENSBYER, VERDENSFARVANN } from './data';
+import { VERDENSBYER, VERDENSFARVANN } from './data';
 import type { Paagaar, Virkning } from './tilstand';
 import { PESTEN } from './pest';
 import { RIVALHENDELSER } from './rivalregi';
+import { SJOHENDELSER } from './sjoregi';
 import { SLEKTSHENDELSER } from './slektregi';
 import { kast } from './tilfeldig';
 import type { Verden } from './verden';
@@ -293,13 +294,13 @@ export const HENDELSER: Hendelsesdef[] = [
         valg: [
             {
                 knapp: 'Be byene om hjelp',
-                hjelp: 'De spleiser på et vaktskip til deg',
+                hjelp: 'De gir deg en snekke, et lite og raskt kampskip',
                 kan: (g) => g.grad >= 1,
                 gjor: (g, h) => {
                     g.slippRovere(h.farvann!, 2);
                     g.s.rovere.gratis = 1;
                 },
-                svar: 'Byene stoler på deg. Et vaktskip ligger klart. Sett det på en vei gjennom farvannet.',
+                svar: 'Byene stoler på deg. En snekke ligger klar. Trykk på Til sjøs og send den ut.',
             },
             {
                 knapp: 'Betal dem',
@@ -314,7 +315,7 @@ export const HENDELSER: Hendelsesdef[] = [
             },
             {
                 knapp: 'Vi ordner det selv',
-                hjelp: 'Kjøp vaktskip, eller legg veien utenom',
+                hjelp: 'Kjøp et kampskip og jag dem',
                 gjor: (g, h) => {
                     g.slippRovere(h.farvann!, 2);
                     g.omdomme(2);
@@ -434,50 +435,6 @@ export const HENDELSER: Hendelsesdef[] = [
         merke: 'Ny toll',
         logg: (g, h) => `En ny herre krevde toll i ${navn(g, h.by)}.`,
         fakta: 'Når hansabyene ble uenige med en konge, kunne de nekte å handle med ham. Det kalles en blokade. I 1284 gjorde de det mot Norge.',
-    },
-    {
-        id: 'sundtoll',
-        tittel: 'Kongen stenger sundet',
-        slag: 'valg',
-        bilde: 'krone',
-        vekt: 2.2,
-        aar: 1.6,
-        sted: (g) => {
-            const over = g.s.ruter.filter(
-                (r) =>
-                    r.slag === 'sjo' &&
-                    VEST_FOR_SUNDET.includes(r.a) !== VEST_FOR_SUNDET.includes(r.b)
-            );
-            return over.length ? {} : null;
-        },
-        tekst: () =>
-            'Kongen av Danmark har lagt skip i Øresund. Alle som vil mellom Nordsjøen og Østersjøen, må betale. Hva gjør du?',
-        valg: [
-            {
-                knapp: 'Kjøp fri ferd',
-                hjelp: 'Skipene dine slipper forbi',
-                koster: 190,
-                svar: 'Du får et brev med kongens segl. Det henger nå i alle skipene dine.',
-            },
-            {
-                knapp: 'Betal for hver tur',
-                hjelp: '3 mark for hver vare gjennom sundet',
-                svar: 'Kongens menn teller hver eneste tønne.',
-            },
-            {
-                knapp: 'Nekt å betale',
-                hjelp: 'Hansaen støtter deg hvis du er godt kjent',
-                kan: (g) => g.grad >= 2,
-                gjor: (g, h) => {
-                    h.til = g.s.tid + TALL.aar * 0.3;
-                    g.omdomme(6);
-                },
-                svar: 'Byene står sammen. Kongen trekker skipene sine tilbake.',
-            },
-        ],
-        merke: 'Toll i Øresund',
-        logg: () => 'Kongen av Danmark krevde betaling i Øresund.',
-        fakta: 'Fra 1429 måtte alle utenlandske skip betale toll i Øresund. Den ble ikke borte før i 1857.',
     },
     {
         id: 'marked',
@@ -1032,6 +989,7 @@ export const HENDELSER: Hendelsesdef[] = [
     },
     ...RIVALHENDELSER,
     ...SLEKTSHENDELSER,
+    ...SJOHENDELSER,
     PESTEN,
 ];
 /** Teksten, enten den er fast eller avhenger av hvem det gjelder. */
@@ -1051,14 +1009,17 @@ export function nesteHendelse(g: Verden): Paagaar | null {
     const sisteOnde =
         v.vaert.slice(-2).every((id) => hendelse(id).slag === 'ond') && v.vaert.length > 1;
     // Dette kommer når tida er inne, og det viktigste først
-    for (const id of ['arv', 'jubileum', 'pesten', 'nytt-hus', 'laeretid', 'bryllup']) {
+    const maa = ['arv', 'jubileum', 'pesten', 'sundtoll', 'femten-aar', 'revansje', 'nytt-hus'];
+    for (const id of [...maa, 'laeretid', 'bryllup']) {
         const d = hendelse(id);
         const hvor = d.sted(g);
         if (hvor) return { id, ...hvor, fra: s.tid, til: s.tid + d.aar * TALL.aar };
     }
+    // Én stor ting om gangen: mens det er krig, får alt annet vente
+    if (v.sjo!.krig) return null;
     // Den som vil ha fred på havet, må få noen å jage
     if (
-        v.ambisjon?.id === 'fredpahavet' &&
+        ['fredpahavet', 'sjoherren'].includes(v.ambisjon?.id ?? '') &&
         !g.roverne &&
         !v.vaert.slice(-2).includes('sjorovere')
     ) {
