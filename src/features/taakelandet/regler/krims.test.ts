@@ -149,6 +149,23 @@ describe('hula til Kong Krimskrams', () => {
                 Math.hypot(NISJER[i].x - NISJER[i - 1].x, NISJER[i].z - NISJER[i - 1].z) / 6
             ).toBeLessThan(RULL.hvert);
     });
+    it('slipper deg inn i hver nisje, hver dag', () => {
+        const feil: string[] = [];
+        for (let dag = 0; dag < 1000; dag++) {
+            const h = hula(dag);
+            NISJER.forEach((n, i) => {
+                // Rett sidelengs fra midten av gangen, i små skritt.
+                const p = { x: RULL.x, z: n.z };
+                for (let k = 0; k < 60; k++) {
+                    p.x += Math.sign(n.x - RULL.x) * 0.1;
+                    kolliderI(h, p, 0.35);
+                }
+                if (truffetAvStein(p.z, p) || Math.abs(p.x - RULL.x) < 3.5)
+                    feil.push(`dag ${dag}, nisje ${i}: ${p.x.toFixed(2)}`);
+            });
+        }
+        expect(feil).toEqual([]);
+    }, 60_000);
     it('har ei lunte som bare brenner helt fram når hullet er fylt', () => {
         const brenn = (fyll: boolean) => {
             const h = hula(),
