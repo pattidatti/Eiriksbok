@@ -1,0 +1,44 @@
+{
+ "tittel": "Krigsseilerne: heltene Norge glemte",
+ "kilde": "/historie/andre-verdenskrig/krigsseilerne",
+ "tone": "rolig",
+ "scener": [
+  {"id": "natta", "kapittel": "Natt på Atlanterhavet", "replikker": [
+   {"si": "Det er andre verdenskrig, en vinternatt midt på Atlanterhavet. Et norsk skip er på vei til Storbritannia, lastet med bensin."},
+   {"si": "Tyske ubåter leter etter det. Om bord er det ikke soldater, men vanlige sjøfolk. Hvorfor seiler de likevel?"},
+   {"si": "De sover med klærne på, og redningsvesten ligger klar. I dag kaller vi dem krigsseilere."}
+  ]},
+  {"id": "flaaten", "kapittel": "Skipene som sa nei", "replikker": [
+   {"si": "Svaret begynner 9. april 1940. Da angriper Tyskland Norge, og etter to måneder har den norske hæren tapt.", "uttale": "Svaret begynner niende april nittenførti. Da angriper Tyskland Norge, og etter to måneder har den norske hæren tapt."},
+   {"si": "Men Norge har noe tyskerne ikke får tak i. Over 800 norske skip er ute på havene i verden.", "uttale": "Men Norge har noe tyskerne ikke får tak i. Over åtte hundre norske skip er ute på havene i verden."},
+   {"si": "Vidkun Quisling, som samarbeider med tyskerne, vil ha skipene til Norge, Tyskland eller et land utenfor krigen. Alle kapteinene på åpent hav sier nei."},
+   {"si": "De seiler heller for den norske regjeringen, som har flyktet til London. Den samler skipene i ett rederi, et firma som driver skip. Det heter Nortraship og blir verdens største.", "uttale": "De seiler heller for den norske regjeringen, som har flyktet til London. Den samler skipene i ett rederi, et firma som driver skip. Det heter Nortrasjip og blir verdens største."},
+   {"si": "Nesten halve flåten er tankskip. De frakter olje og bensin. Uten det kan ikke britiske fly lette, og krigsskipene blir liggende i havn."},
+   {"si": "Derfor seiler de. Skipene er det viktigste Norge har å hjelpe med."}
+  ]},
+  {"id": "konvoien", "kapittel": "Flokk mot flokk", "replikker": [
+   {"si": "Rundt 27 000 sjøfolk er med. Mange er svært unge. De trodde de skulle være borte i noen måneder, men nå kan de ikke reise hjem.", "uttale": "Rundt tjuesju tusen sjøfolk er med. Mange er svært unge. De trodde de skulle være borte i noen måneder, men nå kan de ikke reise hjem."},
+   {"si": "Brev til Norge kommer nesten aldri fram. Noen får ikke vite om familien lever før krigen er over, fem år senere."},
+   {"si": "Skipene seiler i flokk, opptil seksti sammen. Det kalles en konvoi. Rundt dem går krigsskip som skal passe på."},
+   {"si": "Men fra 1942 jakter ubåtene også i flokk. Et skip som havner utenfor, er alene med dem.", "uttale": "Men fra nittenførtito jakter ubåtene også i flokk. Et skip som havner utenfor, er alene med dem."},
+   {"si": "Et tankskip blir truffet. Mange overlever selve torpedoen, men ikke oljen som brenner på vannet."},
+   {"si": "I 1943 snur det. Landene som kjemper mot Tyskland, får radar som finner ubåtene, og fly som når lenger ut. Bare i mai senker de 41 ubåter.", "uttale": "I nittenførtitre snur det. Landene som kjemper mot Tyskland, får radar som finner ubåtene, og fly som når lenger ut. Bare i mai senker de førtien ubåter."}
+  ]},
+  {"id": "hjem", "kapittel": "Freden uten fest", "replikker": [
+   {"si": "I 1945 er krigen slutt, og Tyskland har tapt. Men omtrent 3700 av krigsseilerne kommer aldri hjem.", "uttale": "I nittenførtifem er krigen slutt, og Tyskland har tapt. Men omtrent tre tusen sju hundre av krigsseilerne kommer aldri hjem."},
+   {"si": "Norge feirer. Men mange av dem som overlevde, har ikke noe hjem å komme til. Noen har mistet foreldrene. Noen bor i brakker, uten jobb."},
+   {"si": "Om natta er de tilbake på havet. De har mareritt, og kroppen rykker. I dag kaller vi det posttraumatisk stress: Kroppen er redd, lenge etter at faren er over."}
+  ]},
+  {"id": "pengene", "kapittel": "Kampen om pengene", "replikker": [
+   {"si": "Og så er det pengene. Under krigen fikk de britisk lønn, som var lavere enn den norske. Forskjellen ble spart på en konto, til hjelp for sjøfolk etter krigen."},
+   {"si": "Sjøfolkene sier at pengene er deres. Staten sier nei. I 1954 taper sjøfolkene i Høyesterett, den øverste domstolen i Norge.", "uttale": "Sjøfolkene sier at pengene er deres. Staten sier nei. I nittenfemtifire taper sjøfolkene i Høyesterett, den øverste domstolen i Norge."},
+   {"si": "Hvorfor ble de glemt? Historien om krigen blir fortalt av dem som var hjemme. Sjøfolkene var langt borte, de hadde ingen uniform, og skadene deres syntes ikke."},
+   {"si": "Først i 1972 gir Stortinget penger til krigsseilerne: 180 kroner for hver måned til sjøs. Da har de ventet i 27 år.", "uttale": "Først i nittensyttito gir Stortinget penger til krigsseilerne: hundre og åtti kroner for hver måned til sjøs. Da har de ventet i tjuesju år."}
+  ]},
+  {"id": "bildet", "kapittel": "Hvem mangler på bildet?", "replikker": [
+   {"si": "Og unnskyldningen fra staten? Den kommer i 2013. Da er de fleste av dem døde.", "uttale": "Og unnskyldningen fra staten? Den kommer i to tusen og tretten. Da er de fleste av dem døde."},
+   {"si": "Krigen ble ikke bare avgjort av soldater. Den ble også avgjort av folk som fraktet mat og bensin over et farlig hav."},
+   {"si": "Når noen viser deg et bilde av heltene, kan du spørre: Hvem var for langt borte til å bli med på det?"}
+  ]}
+ ]
+}

@@ -1,0 +1,34 @@
+{
+  "film": "krigsseilerne",
+  "tittel": "Krigsseilerne: heltene Norge glemte",
+  "kilde": "/historie/andre-verdenskrig/krigsseilerne",
+  "varighet": 264.74,
+  "laget": "2026-12-30T07:26:24Z",
+  "utgave": "ca90a9c55a72",
+  "kapitler": [
+    {
+      "navn": "Natt på Atlanterhavet",
+      "start": 0
+    },
+    {
+      "navn": "Skipene som sa nei",
+      "start": 28.7
+    },
+    {
+      "navn": "Flokk mot flokk",
+      "start": 87.4
+    },
+    {
+      "navn": "Freden uten fest",
+      "start": 145.3
+    },
+    {
+      "navn": "Kampen om pengene",
+      "start": 185.7
+    },
+    {
+      "navn": "Hvem mangler på bildet?",
+      "start": 234.1
+    }
+  ]
+}
