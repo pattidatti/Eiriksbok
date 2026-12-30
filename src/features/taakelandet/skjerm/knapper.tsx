@@ -140,7 +140,7 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
                     key={n ? k : `tom${tomt?.id}`}
                     type="button"
                     className={`taake-rute krukke ${n ? '' : 'tom'}`}
-                    title={`${TING[k].navn}. ${TING[k].om}`}
+                    data-ting={k}
                     onClick={() => s.trykk(`kast${i + 1}`)}
                 >
                     <img src={ikon[k]} alt={TING[k].navn} />
@@ -152,7 +152,7 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
                 <button
                     type="button"
                     className={`taake-rute mat ${sulten ? 'puls' : ''} ${ny}`}
-                    title="Spis"
+                    data-ting={MAT.find(([q]) => antall(sekk, q))![0]}
                     onClick={() => s.trykk('spis')}
                 >
                     <img src={ikon[MAT.find(([q]) => antall(sekk, q))![0]]} alt="Mat" />

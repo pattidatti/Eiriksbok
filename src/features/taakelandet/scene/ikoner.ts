@@ -24,6 +24,8 @@ const TRANG: Record<string, number> = {
     'tegn:baat': 0.72,
     hjelm5: 0.72,
     skjold5: 0.68,
+    barre: 1.02,
+    jernbarre: 1.02,
     skjold4: 0.78,
     sekk4: 0.78,
 };
@@ -122,7 +124,9 @@ const tegnAlle = async () => {
         await klar;
     };
     for (const [navn, deler, ry, rx] of tegnmodeller()) await ta(navn, deler, '#ffffff', 0, ry, rx);
-    for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
+    for (const t of Object.keys(TING) as Tingen[])
+        // Barrene vris mer, så endene viser at det er tre støpte stykker.
+        await ta(t, tingmodell(t), '#ffffff', 0, t === 'barre' || t === 'jernbarre' ? -0.75 : -0.5);
     const d = figurdeler();
     await ta('klaer0', STILER.hogd.del('kropp'), '#d2553d');
     await ta('tegn:stang', d.stang, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);

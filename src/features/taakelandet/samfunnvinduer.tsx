@@ -117,7 +117,7 @@ export const Oppslagstavle = ({ s, ikon }: Felles) => {
                         {HANDEL.map((t) => {
                             const e = s.prisendring(t);
                             return (
-                                <li key={t} title={TING[t].navn}>
+                                <li key={t} data-ting={t}>
                                     <img src={ikon[t]} alt={TING[t].navn} />
                                     <b>{s.pris(t)}</b>
                                     <i className={e > 0.15 ? 'opp' : e < -0.15 ? 'ned' : ''}>

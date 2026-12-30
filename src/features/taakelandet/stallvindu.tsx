@@ -103,7 +103,7 @@ const Dyret = ({ s, ikon, id }: Felles & { id: Ridedyrid }) => {
 const Trinnene = ({ ikon, har }: { ikon: Record<string, string>; har: number }) => (
     <ol>
         {[1, 2, 3, 4, 5].map((n) => (
-            <li key={n} className={n <= har ? 'har' : ''} title={SALER[n].navn}>
+            <li key={n} className={n <= har ? 'har' : ''} data-navn={SALER[n].navn}>
                 <img src={ikon[`sal${n}`]} alt={SALER[n].navn} />
             </li>
         ))}
@@ -148,7 +148,7 @@ const Salen = ({ s, ikon }: Felles) => {
                                     <span
                                         key={t}
                                         className={h >= k ? 'har' : 'mangler'}
-                                        title={TING[t].navn}
+                                        data-ting={t}
                                     >
                                         <img src={ikon[t]} alt={TING[t].navn} />
                                         {Math.min(h, 99)}/{k}
