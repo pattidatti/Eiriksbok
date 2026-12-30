@@ -1,0 +1,34 @@
+{
+  "film": "etiopia",
+  "tittel": "Etiopia: derfor stjal Italia en kjempestein",
+  "kilde": "/historie/afrikanske-riker/aksum-og-etiopia",
+  "varighet": 272.36,
+  "laget": "2026-12-30T10:42:10Z",
+  "utgave": "c510453eaa36",
+  "kapitler": [
+    {
+      "navn": "Den stjålne steinen",
+      "start": 0
+    },
+    {
+      "navn": "Gull fra Rødehavet",
+      "start": 37.6
+    },
+    {
+      "navn": "Kongen bytter symbol",
+      "start": 78.9
+    },
+    {
+      "navn": "En avtale på to språk",
+      "start": 130.7
+    },
+    {
+      "navn": "Slaget ved Adwa",
+      "start": 174.4
+    },
+    {
+      "navn": "Steinen kommer hjem",
+      "start": 212.1
+    }
+  ]
+}

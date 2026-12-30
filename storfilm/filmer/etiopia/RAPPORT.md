@@ -56,3 +56,56 @@ Film til `/historie/afrikanske-riker/aksum-og-etiopia`. 28 replikker, 565 ord, 2
 - **Folk på rad med armene ned** (`sydpolen`): figurene drar, peker, løfter og reagerer med øyne og munn. Det skjer fortsatt noen steder.
 - **Samme vinkel på ansiktene** (`krigsseilerne`): her er rett forfra et valg som hører til stilen, og blikket flytter seg.
 - **Tomme scener ved ankomst** (`storbritannia`): noen er alltid på plass når kameraet kommer.
+
+## Lyd
+
+Nyskrevet, i 6/8 og i en femtoneskala som er vanlig i etiopisk musikk. Melodien til steinen ligger på fele over harpe og to trommetoner. Den går i moll til steinen er på vei hjem, og så i dur. Trommene er borte i 1935 og i Genève. Musikken ligger 19,6 dB og effektene 22,8 dB under stemmen. `NIVÅ` er ikke endret. Ett opptak, og stemmejobben godkjente det.
+
+Talegjenkjenning på miksen, én replikk om gangen, fant 536 av 565 ord. «På en kjempestein» i den første replikken ble ikke gjenkjent i miksen, men i opptaket alene.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 565 ord, 272 sekunder, 82 % tale, 4 pauser på minst tre sekunder, 0 harde klipp, bevegelse 5,7 mens stemmen snakker (minst 4), noe tydelig skjer i alle replikkene, ingen svarte eller hvite bilder, og 0,1 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 136 bilder ga største avvik 8,1 (grensen er 18).
+
+Jeg har sett den ferdige videoen med ett bilde hvert halvannet sekund, og kameraturene i prøvefilmen med tre bilder i sekundet. En del av bevegelsen i målingen er sollys som glir over glasset.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til rendring | 09.31 til 10.10 UTC |
+| Rendring hos GitHub, medregnet lyd og montering | 25 minutter |
+| Et bilde i 1080p i skyøkta | rundt 0,8 sekunder |
+| Et bilde i 1080p hos GitHub | 1,3 til 2,4 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+Den første rendringen ble stoppet etter et halvt minutt, fordi flagget dekket skiltet «Etiopia: over 100 000».
+
+## Miniatyr
+
+En kvinne som ser steinen bli dratt bort: «Stjålet stein?». Det andre forslaget var elefantene og «30 elefanter?», men et ansikt vekker mer nysgjerrighet i liten størrelse.
+
+## Fornøyd med
+
+- Vekta der de tretti elefantene faller ned én og én.
+- «Kan» og «må» på hvert sitt ark, og landet som bytter farge.
+- At vinduene i steinen slukker når den blir et bytte, og tennes når den er hjemme.
+
+## Ikke bra nok
+
+- Fra 1:20 til 1:27 står kong Ezana ved mynten uten at det skjer så mye.
+- Soldatene i Roma (3:51 til 3:59) står på rad med armene ned.
+- Kameraet flytter seg tretten ganger mellom vinduene, rundt tre i minuttet, og alltid på samme måte.
+- Skiltene på kartet blir svært små når kameraet trekker seg ut (0:49).
+- Folk får plass til armene, men albuene bøyer seg stivt.
+- Vinduene på toppen av steinen lyser også når Ezana er konge, uten at det betyr noe der.
+- Den gamle kongen synker ned i bakken når han dør.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Ezana», «Lalibela», «Adwa» og «Haile Selassie».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over) og linja om glassmaleri i `stiler/STILER.md`.
