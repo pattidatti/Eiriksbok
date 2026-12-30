@@ -68,19 +68,21 @@ Vern er poeng: et slag blir `skade × 100 / (100 + vern)`. Utstyret i dag regnes
 - Et reir i Dalen har 3-5 fiender, ikke 1-2. Lenger ute er det 4-7.
 - Flokker går mellom reirene, så det ikke er tomt der.
 - Ulver løper 7,2 m/s. Du løper 6,3. I dag løper du fra alt.
+- Tusser løper 5,4 m/s, ikke 4,1, og slår hardere. Med de gamle tallene var de helt ufarlige.
+- En liten fiende som nettopp fikk et slag, kaster seg fram fra litt lengre hold. Ellers kunne du dytte den bakover på is til den var slått ned.
 - For hvert nivå får fienden 7 % av grunnlivet sitt i tillegg og 12 % av grunnskaden.
 
 **Er det passe vanskelig?** Prøve-eleven fra `balanse.test.ts` har kjempet med disse tallene, uten krukker. Den har utstyret som passer til nivået. Tallene er seire / liv igjen i snitt:
 
 | Ditt nivå | 4 ulver på ditt nivå | 4 ulver, 10 nivåer over | 4 ulver, ett metall dårligere | 8 ulver på ditt nivå |
 |---|---|---|---|---|
-| 1 (uten utstyr) | 95 % / 35 % | 0 % | - | 0 % |
-| 10 | 100 % / 69 % | 75 % / 25 % | 100 % / 53 % | 50 % / 10 % |
-| 30 | 100 % / 61 % | 100 % / 36 % | 90 % / 40 % | 10 % / 1 % |
-| 60 | 100 % / 57 % | 95 % / 34 % | 95 % / 39 % | 0 % |
-| 99 | 100 % / 60 % | 100 % / 50 % | 95 % / 44 % | 15 % / 1 % |
+| 1 (uten utstyr) | 100 % / 50 % | 5 % / 1 % | - | 42 % / 9 % |
+| 10 | 100 % / 64 % | 72 % / 23 % | 38 % / 11 % (uten utstyr) | 77 % / 20 % |
+| 30 | 100 % / 65 % | 100 % / 55 % | 100 % / 59 % | 83 % / 31 % |
+| 60 | 100 % / 68 % | 100 % / 53 % | 97 % / 56 % | 78 % / 27 % |
+| 99 | 100 % / 69 % | 100 % / 60 % | 100 % / 65 % | 92 % / 29 % |
 
-En vanlig flokk koster en tredel av livet hele veien, og både nivå og utstyr merkes. Åtte på en gang er for mye alene. Derfor må en leir tas litt etter litt, med krukker eller med venner. Høyt oppe betyr ti nivåer mindre, for da er ti nivåer en mindre del av styrken din.
+Målt 60 ganger per rute etter at del 1 var bygget. Tusser gir nesten de samme tallene, og edderkopper er litt verre. En vanlig flokk koster en tredel av livet hele veien. Åtte på en gang tar det meste, og går galt omtrent hver femte gang. Høyt oppe betyr ti nivåer mindre, for da er ti nivåer en mindre del av styrken din.
 
 ## 4. Tall du ser
 
@@ -117,7 +119,7 @@ Fem stykker, én i hvert land utenom Dalen. 25-35 fiender i tre ringer: port, g�
 | **3. Festninger** | Først den i Storskogen. Virker den, kommer de fire andre |
 | **Senere** | Mer utstyr |
 
-Tallene i sekken, i smia og på figuren kommer når UI-oppdateringen fra den andre chatten er inne. Resten av del 1 kan bygges før det.
+**Del 1 er bygget**, oppå de nye vinduene, men ikke lagt ut. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
 
 ## 8. Teknisk
 
@@ -127,7 +129,7 @@ Tallene i sekken, i smia og på figuren kommer når UI-oppdateringen fra den and
 - **Tjeneren slipper ikke gjennom `styrke` over 8** når den tar over monstre. Nivå 99 trenger mer, og liv og skade må kunne vokse ulikt.
 - **Nivået kan regnes ut av `styrke`,** som alt sendes. Da trengs ingen ny beskjed. Steinkaster og skjoldtusse blir en `tusse` med et merke, siden en gammel nettside ikke kjenner nye arter.
 - **Rekkevidden må krympe med kroppen,** ellers slår små ulver fra for langt unna.
-- **Tegningen har plass til 24 kropper av hver art og 12 edderkopper.** Festningene trenger mer, og må prøves med `?fart` på en Chromebook.
+- **Tegningen har plass til 48 kropper av hver art og 30 edderkopper.** Festningene trenger mer, og må prøves med `?fart` på en Chromebook.
 - **PvP i Tåkelandet:** nivå 99 mot nivå 1 blir svært ujevnt når nivå gir skade, liv og vern. Nivået teller derfor ikke når elever slåss mot hverandre, bare utstyret.
 - **Gratisnivået** må måles på nytt, siden mer kamp gir flere beskjeder til tjeneren.
 - Tabellen i del 3 blir prøver i `balanse.test.ts`, så senere endringer ikke ødelegger balansen.
