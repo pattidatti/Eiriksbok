@@ -109,4 +109,4 @@ export const fiskebein = (x, y, k = 1, r = 0) => paa(x, y, () => { l('M-46 0H22'
 /** Bølgene fra en mage som rumler. u: sekunder siden den begynte. */
 export const rumling = (x, y, u) => { for (let i = 0; i < 3; i++) { const v = u - i * 0.13; if (v > 0 && v < 0.8) { g.save(); g.globalAlpha *= 1 - v / 0.8; for (const s of [-1, 1]) l(`M${x + s * (50 + v * 100)} ${y - 26}q${s * 18} 13 0 26t0 26`, F.oransje, 7, 1); g.restore(); } } };
 /** Regn i verden. a: 0 til 1. */
-export function regn(t, a, x0, x1, y0, y1) { for (let i = 0; i < 90 * a; i++) { const u = (t * 1.25 + i * 0.618) % 1, x = x0 + ((i * 331.7) % (x1 - x0 + 80)); g.globalAlpha = 0.7; l(`M${(x - u * 60).toFixed(0)} ${mix(y0 - 50, y1, u).toFixed(0)}l-7 44`, '#dbe9ee', 5); g.globalAlpha = 1; } }
+export function regn(t, a, x0, x1, y0, y1) { const h = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }; for (let i = 0; i < 90 * a; i++) { const q = t * 1.25 + h(i + 1), u = q % 1, x = x0 + h(i * 7.3 + Math.floor(q) * 3.1 + 5) * (x1 - x0 + 80); g.globalAlpha = 0.7; l(`M${(x - u * 60).toFixed(0)} ${mix(y0 - 50, y1, u).toFixed(0)}l-7 44`, '#dbe9ee', 5); g.globalAlpha = 1; } }
