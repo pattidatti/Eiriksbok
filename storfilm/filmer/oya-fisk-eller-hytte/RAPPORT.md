@@ -35,3 +35,17 @@ Klippet mellom replikk 28 og 29 lå midt i «ja til alt». Grensen er flyttet i 
 ## Rettet før rendring
 
 Fiskebeinet dekket ansiktet. Måkon gikk inn i bålet. T-en falt før ordet var lest. Regnet la seg i striper. Pinnen med hakkene syntes ikke. En stokk forsvant brått.
+
+## Kontrollert på den ferdige videoen (2026-12-30)
+
+Alle portene er grønne: tale 81 %, bevegelse mens stemmen snakker 4,4, noe tydelig skjer i 79 % av replikkene (lov når det første tallet er i orden), ingen klipp, ingen svarte eller hvite bilder. Ingen varsler om kameraet.
+`sammenlign.py`: størst avvik 5,4 (grensen er 18). To bilder fra hver replikk er sett på. Talegjenkjenning på miksen fikk med seg stemmen i de tre partiene som ble prøvd.
+Rendringen tok 15 minutter hos GitHub og 0,67 sekunder per bilde i økta.
+
+## Ikke bra nok
+
+- Seks steder er det lite som rører seg i forhold til hele bildet, mest i det vide bildet der taket bygges (0:34 til 1:00).
+- Vindstrimlene går over ansiktet til Liv et øyeblikk når hun puster (rundt 2:21).
+- Når Liv løper hjem med fisken, svever den så vidt over hånda.
+- Forslaget til tak i siste bilde ligger oppå trekrona og er litt svakt.
+- Musikk og effekter er målt, men ikke hørt av et menneske.
