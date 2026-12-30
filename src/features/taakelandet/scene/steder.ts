@@ -13,6 +13,7 @@ import { ball, stang } from './former';
 import { HUSENE, INFO, K } from './hus';
 import { fjernKroner, settEfoy, settKroner } from './kroner';
 import { Landsbyliv } from './landsbyliv';
+import { BASEMODELLER } from './baser';
 import { lagBase } from './basetegning';
 import { lagSkilt } from './skilt';
 import {
@@ -36,6 +37,7 @@ import { Utkikk } from './utkikk';
 const LAGE: Record<string, () => T.BufferGeometry> = {
     ...HUSENE,
     ...TORGHUS,
+    ...BASEMODELLER,
     ovn: ben.ovn,
     smie: ben.smie,
     gryte: ben.gryte,
@@ -475,7 +477,7 @@ export class Steder {
     /** Lager husene på forhånd, først de grove som ses langveisfra, så de fine. */
     *forbered() {
         for (const fin of [false, true])
-            for (const [navn, lag] of Object.entries({ ...HUSENE, ...TORGHUS }))
+            for (const [navn, lag] of Object.entries({ ...HUSENE, ...TORGHUS, ...BASEMODELLER }))
                 yield forberedForm(navn, lag, fin);
     }
     tegn(kam: T.Camera) {

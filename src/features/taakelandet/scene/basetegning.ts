@@ -8,6 +8,8 @@ import { LEIRRADIUS, STED, bakke, leirplass, veiVed, type Land } from '../regler
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import type { Benk } from '../regler/ting';
 import type { Bystedid } from '../regler/byfolk';
+import { EGNE } from './baser';
+import { Tegner } from './baser/deler';
 import { benkild, Ildsted } from './ild';
 import type { Rolle } from './roller';
 import type { Skiltplass } from './skilt';
@@ -70,7 +72,9 @@ const benken = (b: Benk, a: number, bort: number, v: Verktoy, ut: Plan, itaaka: 
     if (b !== 'arbeidsbenk') ut.baal.push(benkild(b, x, y, z, vri));
     // Den som jobber her, står ved siden av benken, så du kommer til.
     const [ex, ez] =
-        b === 'smie' ? v.ved(x, z, vri, 1.75, inn ? 0.1 : 1.5) : v.ved(x, z, vri, bort * 1.9, 0.1);
+        b === 'smie'
+            ? v.ved(x, z, vri, 1.75, inn ? 0.1 : 1.5)
+            : v.ved(x, z, vri, (b === 'ovn' && inn ? -1 : bort) * 1.9, 0.1);
     ut.folk.push({
         slag: b === 'smie' ? 'smed' : b === 'gryte' ? 'kokk' : 'prate',
         rolle: HOS[b],
@@ -112,6 +116,13 @@ export const lagBase = (i: number, hus: number, leir: boolean): Plan => {
                 : (-1 as const);
     const motsatt = (a: number) => (side(a) === 1 ? -1 : 1);
     const toy = (ut.toy = new Toystoff());
+    ut.lag = BASER[i].fra;
+    if (leir) lagLeiren(i, ut);
+    const egen = EGNE[i];
+    if (egen) {
+        egen.tegn(new Tegner(s, v, ut, egen.modeller, hus, veier));
+        return ut;
+    }
     const skilt = (
         id: Bystedid,
         slag: Skiltplass['slag'],
@@ -327,7 +338,5 @@ export const lagBase = (i: number, hus: number, leir: boolean): Plan => {
         const a = (k / stykker) * 6.283;
         if (fri(a, 0.13)) v.sett('palisade', a, BASERADIUS, a);
     }
-    if (leir) lagLeiren(i, ut);
-    ut.lag = BASER[i].fra;
     return ut;
 };

@@ -245,6 +245,10 @@ export class Bygg {
         e.rotateY(Math.PI / 2);
         return this.legg(e, f, x, y, z, 0, ry);
     }
+    /** Et tomt bygg til, for en del som skal flyttes inn etterpå. */
+    lik() {
+        return new Bygg();
+    }
     /** Så mange punkter er lagt inn til nå. */
     get punkter() {
         return this.t.length;

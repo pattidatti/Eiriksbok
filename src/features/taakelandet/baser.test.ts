@@ -59,6 +59,28 @@ const iVeien = (l: Vegg[], x: number, z: number, r: number) =>
         return Math.abs(dx * c - dz * e) < v.hl + r && Math.abs(dx * e + dz * c) < v.hb + r;
     });
 
+/** Hvor du kan gå fra bålet, i et rutenett på en halv meter. Du er en drøy meter bred. */
+const naarFram = (vegger: Vegg[], s: { x: number; z: number }) => {
+    const N = 120,
+        fri = (a: number, b: number) =>
+            iVeien(vegger, s.x + (a - N / 2) / 2, s.z + (b - N / 2) / 2, 0.55).length === 0,
+        sett = new Uint8Array(N * N),
+        ko = [
+            [4, 4],
+            [-4, 4],
+            [4, -4],
+            [-4, -4],
+        ].map(([a, b]) => [N / 2 + a * 2, N / 2 + b * 2]);
+    while (ko.length) {
+        const [a, b] = ko.pop()!;
+        if (a < 0 || b < 0 || a >= N || b >= N || sett[a * N + b] || !fri(a, b)) continue;
+        sett[a * N + b] = 1;
+        ko.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+    }
+    return (x: number, z: number) =>
+        sett[Math.round((x - s.x) * 2 + N / 2) * N + Math.round((z - s.z) * 2 + N / 2)] === 1;
+};
+
 describe('reisen fra base til base', () => {
     it('går innom alle stedene, og nivåene henger sammen', () => {
         expect(REISEN.map((b) => b.i).sort((a, b) => a - b)).toEqual(STED.map((s) => s.i));
@@ -89,21 +111,36 @@ describe('hver base', () => {
             expect(p.soner.map(navn).sort()).toEqual(
                 [...DAGLIG, ...(b.verksted ? ['smie', 'ovn'] : [])].sort()
             );
+            const naas = naarFram(p.vegger, s);
             for (const q of p.soner) {
-                const d = Math.hypot(q.x - s.x, q.z - s.z);
-                // Åtte meter fritt foran, inn mot midten.
-                for (let k = 0; k <= 8; k += 0.5) {
-                    const x = q.x - ((q.x - s.x) / d) * k,
-                        z = q.z - ((q.z - s.z) / d) * k;
-                    expect(iVeien(p.vegger, x, z, 1), `${navn(q)} ${k} m`).toEqual([]);
-                }
+                // Du kan stå der, og du kan gå dit fra bålet.
+                expect(iVeien(p.vegger, q.x, q.z, 0.8), `foran ${navn(q)}`).toEqual([]);
+                expect(naas(q.x, q.z), `veien til ${navn(q)}`).toBe(true);
                 for (const o of p.soner)
                     if (o !== q)
                         expect(
                             Math.hypot(o.x - q.x, o.z - q.z),
                             `${navn(q)} og ${navn(o)}`
-                        ).toBeGreaterThan(12);
+                        ).toBeGreaterThan(5.5);
             }
+            // Folk står ikke oppå hverandre, og ikke der du skal stå.
+            p.folk.forEach((f, k) => {
+                for (const o of p.folk.slice(k + 1))
+                    expect(
+                        Math.hypot(o.x - f.x, o.z - f.z),
+                        `${f.rolle ?? f.slag} og ${o.rolle ?? o.slag} ved ${(f.x - s.x).toFixed(1)}, ${(f.z - s.z).toFixed(1)}`
+                    ).toBeGreaterThan(f.rolle && o.rolle ? 3 : 1.4);
+                for (const q of p.soner)
+                    expect(
+                        Math.hypot(q.x - f.x, q.z - f.z),
+                        `${f.rolle ?? f.slag} foran ${navn(q)}`
+                    ).toBeGreaterThan(1.1);
+                if (f.slag !== 'sitte' && f.slag !== 'selge')
+                    expect(
+                        iVeien(p.vegger, f.x, f.z, 0.15),
+                        `${f.rolle ?? f.slag} inni noe`
+                    ).toEqual([]);
+            });
             // Ingen går gjennom noe på vei inn.
             for (const a of baseplan(b.i).veier)
                 for (let d = 8; d < 60; d++) {

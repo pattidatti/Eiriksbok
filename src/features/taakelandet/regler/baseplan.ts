@@ -43,6 +43,13 @@ export type Baseplan = {
     /** Der du kommer med skyssen, og der du våkner: ved bålet midt på plassen. */
     ankomst: { x: number; z: number; r: number };
 };
+/** Der du kommer i basene som har fått sin egen tegning, i meter fra midten. Se ../scene/baser. */
+const ANKOMST: Partial<Record<number, [x: number, z: number]>> = {
+    3: [-6, 6],
+    5: [5.5, 5],
+    6: [-5, 6],
+    8: [-6, -3.5],
+};
 const PLANER = new Map<number, Baseplan>();
 const lagPlan = (i: number): Baseplan => {
     const veier = [...veiUt(i)].sort((a, b) => a - b),
@@ -92,12 +99,15 @@ const lagPlan = (i: number): Baseplan => {
             .map((q) => q.a),
         { x, z } = STED[i],
         // Mellom skyssen og bålet, med ansiktet mot bålet.
-        a = deler[0].a;
+        a = deler[0].a,
+        egen = ANKOMST[i];
     return {
         veier,
         deler,
         hus,
-        ankomst: { x: x + Math.sin(a) * 11, z: z + Math.cos(a) * 11, r: a + Math.PI },
+        ankomst: egen
+            ? { x: x + egen[0], z: z + egen[1], r: Math.atan2(-egen[0], -egen[1]) }
+            : { x: x + Math.sin(a) * 11, z: z + Math.cos(a) * 11, r: a + Math.PI },
     };
 };
 export const baseplan = (i: number) => {
