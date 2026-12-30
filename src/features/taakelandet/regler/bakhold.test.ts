@@ -6,6 +6,7 @@ import {
     bakholdene,
     fyllBakhold,
     iBakhold,
+    passerBakhold,
     type Bakhold,
 } from './bakhold';
 import { trygtHer } from './baser';
@@ -21,6 +22,7 @@ import {
     type Treff,
 } from './kryp';
 import { Reirvakt } from './reir';
+import { nySpiller } from './spiller';
 import { Stoffer } from './stoffer';
 import { lagTilfeldig } from './tall';
 
@@ -105,6 +107,13 @@ describe('bakholdene på veiene', () => {
     it('lar den som er ny, gå i fred', () => {
         const { tid, b } = finn('ulver');
         expect(gaa(tid, b, 20, false).l).toHaveLength(0);
+    });
+    it('lar den som er helt ny, og den som er for svak, gå i fred', () => {
+        const s = nySpiller('Test', 0);
+        expect(passerBakhold(s, { niva: 1 })).toBe(false);
+        Object.assign(s.gjort, { iland: 1, sovet: 1 });
+        expect(passerBakhold(s, { niva: 3 })).toBe(true);
+        expect(passerBakhold(s, { niva: 4 })).toBe(false);
     });
     it('lar tussene vente på den andre siden av stokken, med skjoldet foran', () => {
         const { b } = finn('stokk', 12);

@@ -293,7 +293,7 @@ describe('bakholdene på veiene', () => {
                 [10, 8, 1],
                 [14, 12, 2],
                 [16, 14, 2],
-            ])
+            ] as const)
                 expect(bakhold(slag, de, du, n).vant, `${slag} ${de}`).toBeGreaterThanOrEqual(0.95);
         }
     });

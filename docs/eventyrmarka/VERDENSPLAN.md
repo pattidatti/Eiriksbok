@@ -98,6 +98,14 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 4. **Noen sender deg.** Etter det store til slutt får du et brev eller en ting til en person med navn på neste base. Første vogn dit er gratis.
 5. **Du ser det.** Fra basen, eller fra toppen ved siden av, ser du merket på neste sted: tårnet i skogen, seilene i Havna, røyken fra Krateret.
 
+### Farlige veier
+
+Mellom basene ligger noen og venter på veien: tusser bak en stokk, ulver som følger deg inne mellom trærne, edderkopper som slipper seg ned, eller et troll. Stedene bytter hver halvtime og er like for alle. Du kan alltid se et varsel før du er framme.
+
+- Den første dagen er veiene trygge, og nær Byen og basene er de alltid trygge.
+- De kommer bare når de er høyst to nivåer over deg, og aldri når du har lite liv eller er midt i en historie.
+- Lager du et nytt sted ved en vei, skal det fredes i `ledig()` i `regler/bakhold.ts`.
+
 ### Fra land til land
 
 | Fra → til           | Hva du mangler                     | Slik kommer du dit                                                                             |
