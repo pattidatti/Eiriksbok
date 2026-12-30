@@ -11,7 +11,7 @@ import {
     elvVed,
     landIPunkt,
     utenVei,
-    veiVed,
+    landveiVed,
 } from './kart';
 import { TJERNET } from './oya';
 import { bland, jevn, klem, lagTilfeldig, rutetall, stoy } from './tall';
@@ -95,7 +95,7 @@ const fritt = (x: number, z: number, r: number) => {
     if (Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 34 + r) return false;
     for (const s of STED) if (s.i && Math.hypot(x - s.x, z - s.z) < 96 + r) return false;
     for (const f of FASTE) if (Math.hypot(x - f.x, z - f.z) < f.rand + r) return false;
-    if (veiVed(x, z).d < 13 + r) return false;
+    if (landveiVed(x, z).d < 13 + r) return false;
     return elvVed(x, z).d > 20 + r;
 };
 /** Laveste og høyeste punkt på en ring. */

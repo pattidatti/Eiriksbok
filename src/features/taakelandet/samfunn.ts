@@ -2,7 +2,7 @@
 
 import { kan } from './regler/evner';
 import { hviletid, kosen } from './regler/kos';
-import { naboene } from './regler/naboer';
+import { naboene, type Nabo } from './regler/naboer';
 import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
@@ -45,6 +45,7 @@ import { erFri, gardI } from './regler/gardene';
 import type { Sone, Vegg } from './scene/by';
 import { DOGN } from './scene/himmel';
 import { Klossbygg } from './scene/klosser';
+import { Borgfolk } from './scene/borgfolk';
 import { Reisende } from './scene/reisende';
 import { Steder } from './scene/steder';
 import { MODEN, Teiger, skiltet } from './scene/teiger';
@@ -84,6 +85,7 @@ export class Samfunn {
     readonly steder: Steder;
     readonly teiger: Teiger;
     readonly klosser: Klossbygg;
+    private readonly borgfolk: Borgfolk;
     readonly reisende: Reisende;
     readonly kart: Kartet;
     leir: Leir | null = null;
@@ -103,6 +105,9 @@ export class Samfunn {
         this.steder = new Steder(s.ute);
         this.teiger = new Teiger(s.ute);
         this.klosser = new Klossbygg(s.ute);
+        this.borgfolk = new Borgfolk(s.ute, (f, tekst) =>
+            s.tall.vis(tekst, f.x, f.y + 2.35, f.z, 'tale', 1, 2 + tekst.length * 0.05)
+        );
         this.reisende = new Reisende(s.ute);
         s.natur.utenGress = (x, z) =>
             this.paaGulv(x, z) || tilBasen(x, z) < PLASSEN || nedtraakket(x, z);
@@ -167,6 +172,7 @@ export class Samfunn {
                 (t) => Math.max(Math.abs(t.x - j.x), Math.abs(t.z - j.z)) < 18
             ) && (s.hoyder.stotte(j.x, j.z, j.y + 24) ?? -99) > j.y + 2.3;
         this.steder.liv.steg(dt, j, s.himmel.klokke);
+        this.borgfolk.steg(dt, j, s.himmel.klokke);
         this.reisende.steg(dt, this.w, j, s.himmel.klokke > 21 || s.himmel.klokke < 5);
         this.leirvakt();
         this.klosser.steg(dt);
@@ -592,9 +598,14 @@ export class Samfunn {
                 if (KLOSS[k.t].sort === 'rute') gulvene.add(`${k.i},${k.j}`);
                 natur.rydd(p.x, p.z, 2);
             }
+            // Midt i borggården er gresset tråkket ned av alle som jobber der.
+            if ((t as Partial<Nabo>).murt)
+                for (let i = 2; i < 10; i++) for (let j = 6; j < 11; j++) gulvene.add(`${i},${j}`);
             this.gulvene.set(navn, { t, r: gulvene });
             // Fri vei fram til porten.
             if ('fast' in t) natur.rydd(t.x, t.z + TEIGSIDE / 2 + 6, 7);
+            // Ingen trær inne i en borggård.
+            if ((t as Partial<Nabo>).murt) natur.rydd(t.x, t.z, TEIGSIDE / 2 + 2);
             natur.glemGress(t.x, t.z, TEIGSIDE);
         }
         for (const n of this.gulvene.keys())
@@ -773,6 +784,7 @@ export class Samfunn {
     tegn() {
         this.steder.tegn(this.s.kamera.c);
         this.steder.liv.tegn(this.s.folk, this.s.himmel.klokke);
+        this.borgfolk.tegn(this.s.folk, this.s.himmel.klokke);
         this.teiger.tegn(this.w.dag);
         this.reisende.tegn(this.s.folk);
     }
@@ -780,6 +792,7 @@ export class Samfunn {
         this.steder.dispose();
         this.teiger.dispose();
         this.klosser.dispose();
+        this.borgfolk.dispose();
         this.reisende.dispose();
     }
 }

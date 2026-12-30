@@ -8,6 +8,7 @@ import { jevn, lagTilfeldig, vinkel } from '../regler/tall';
 import type { Verden } from '../regler/verden';
 import { felles, fro, kvalitet, ny, stoff } from './bygg';
 import * as ben from './benker';
+import { BORGGAARD } from './borggaard';
 import * as del from './bydeler';
 import { ball, stang } from './former';
 import { HUSENE, INFO, K } from './hus';
@@ -70,6 +71,7 @@ const LAGE: Record<string, () => T.BufferGeometry> = {
     skilt: mod2.skilt,
     stolpe: mod2.hjornestolpe,
     ...MOBLER,
+    ...BORGGAARD,
 };
 export type { Landsbyjobb, Plassering, Tegnested } from './stedplan';
 const ferdige = new Map<string, T.BufferGeometry>();

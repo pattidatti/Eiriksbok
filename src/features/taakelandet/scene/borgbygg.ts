@@ -723,6 +723,20 @@ export const byggBorg = (b: Borgplass): Borgbygg => {
                 iKjernen ? 14 : l.lav ? (rampe ? K.h + 0.9 : 0.75) : 7
             );
         }
+        // Hjørnetårnene er bredere enn murene som møtes i dem.
+        for (const p of deler.hjorne.plasser) {
+            const m = 3.25 * (Array.isArray(p.s) ? p.s[0] : p.s);
+            vegger.push({
+                x: p.x,
+                z: p.z,
+                r: b.vend,
+                hl: m,
+                hb: m,
+                y0: base - 3,
+                y1: base + 14,
+                glatt: true,
+            });
+        }
         for (const p of [...deler.piper.plasser, ...deler.smier.plasser])
             vegger.push({
                 x: p.x,

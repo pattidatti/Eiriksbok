@@ -96,6 +96,9 @@ const STI: [number, number][] = [[2, 40], [6, 66], [16, 100], [44, 140], [92, 18
 /** Stien fra brygga ved elva og opp til veien mot byen. Det første en ny elev går på i landet. */
 // prettier-ignore
 const BRYGGESTI: [number, number][] = [[-203, 5], [-194, 8], [-176, 10], [-154, 16], [-130, 30], [-110, 46], [-93, 53]];
+/** Stien fra den til Utkikken og opp til porten i Ravneborg. */
+// prettier-ignore
+const BORGSTI: [number, number][] = [[107, 206], [114, 194], [131, 184], [144, 172], [139, 160], [138, 150]];
 /** Leirtaket ligger der elva svinger forbi byen. */
 export const LEIRTAKET = { x: -186, z: 34 };
 
@@ -442,9 +445,17 @@ const lagNett = (linjer: Linje[], rundt: number) => {
     return m;
 };
 const VEIRAND = 150,
-    ELVERAND = 58;
-let nett: { vei: Map<number, Bit[]>; elv: Map<number, Bit[]>; veier: Linje[]; elva: Linje } | null =
-    null;
+    ELVERAND = 58,
+    /** Stien til Ravneborg følger lia og graver ikke bort høyden borgen står på. */
+    STIRAND = 24;
+let nett: {
+    vei: Map<number, Bit[]>;
+    elv: Map<number, Bit[]>;
+    veier: Linje[];
+    elva: Linje;
+    grave: Map<number, Bit[]>;
+    borgsti: Map<number, Bit[]>;
+} | null = null;
 export const linjene = () => {
     if (!nett) {
         // Stiene ligger sist, så veiene har samme nummer som i VEI. Den til Utkikken er aller sist.
@@ -459,8 +470,23 @@ export const linjene = () => {
                 },
                 { d: 1e9, h: 0 }
             );
-        veier.push(lagSti(BRYGGESTI, hit.h), lagSti(STI, UTKIKKEN.topp));
-        nett = { veier, elva, vei: lagNett(veier, VEIRAND), elv: lagNett([elva], ELVERAND) };
+        veier.push(
+            lagSti(BRYGGESTI, hit.h),
+            lagSti(BORGSTI, RAVNEBORG.h),
+            lagSti(STI, UTKIKKEN.topp)
+        );
+        const borgsti = veier.at(-2)!;
+        nett = {
+            veier,
+            elva,
+            vei: lagNett(veier, VEIRAND),
+            elv: lagNett([elva], ELVERAND),
+            grave: lagNett(
+                veier.filter((l) => l !== borgsti),
+                VEIRAND
+            ),
+            borgsti: lagNett([borgsti], STIRAND),
+        };
     }
     return nett;
 };
@@ -493,9 +519,14 @@ const vA: Naer = { d: 0, h: 0, bred: 0 },
     eA: Naer = { d: 0, h: 0, bred: 0 };
 export const veiVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
     naermest(linjene().vei, x, z, ut);
+/** Bare de store veiene og de gamle stiene. Formene i landet lå der før stien til Ravneborg kom. */
+export const landveiVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
+    naermest(linjene().grave, x, z, ut);
 export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
     naermest(linjene().elv, x, z, ut);
 
+/** Borgen på høyden øst for byen, og høyden på bakken der. Se naboer.ts. */
+export const RAVNEBORG = { x: 138, z: 130, h: 33.3 };
 const borghoyder = new Map<Borgplass, number>();
 /** Høyden på bakken i meter. Havet er 0. */
 export const hoyde = (x: number, z: number) => {
@@ -512,13 +543,16 @@ export const hoyde = (x: number, z: number) => {
         if (ly === undefined || d > 200 * 200) continue;
         h = bland(ly, h, jevn(Math.hypot(x - lx, z - lz), LEIRRADIUS - 2, LEIRRADIUS + 30));
     }
-    const v = veiVed(x, z, vA);
+    const v = landveiVed(x, z, vA);
     // Der fjellet er høyt over veien, blir skråningen bredere, så det blir en dal og ikke en sprekk.
     if (v.d < VEIRAND)
         h =
             v.bred < 2
                 ? bland(v.h, h, jevn(v.d, 2.2, 9 + Math.abs(h - v.h) * 1.1))
                 : bland(v.h, h, jevn(v.d, 3.6, klem(34 + Math.abs(h - v.h) * 0.9, 34, VEIRAND)));
+    const sti = naermest(linjene().borgsti, x, z, vA);
+    if (sti.d < STIRAND)
+        h = bland(sti.h, h, jevn(sti.d, 2.2, Math.min(STIRAND, 6 + Math.abs(h - sti.h) * 1.6)));
     const borg = borgVed(x, z, SKRAANING);
     if (borg) {
         // Under borgene er det flatt, så gulv, murer og ramper passer sammen.
@@ -531,6 +565,9 @@ export const hoyde = (x: number, z: number) => {
             jevn(Math.hypot(x - borg.x, z - borg.z), borg.plan.r + 3, borg.plan.r + SKRAANING)
         );
     }
+    // Toppen av høyden er planert, så murene og borggården i Ravneborg møter bakken.
+    const ravn = Math.max(Math.abs(x - RAVNEBORG.x), Math.abs(z - RAVNEBORG.z));
+    if (ravn < 28) h = bland(RAVNEBORG.h, h, jevn(ravn, 21, 28));
     const e = elvVed(x, z, eA);
     if (e.d < ELVERAND) {
         const dal = bland(e.h + 0.9, h, jevn(e.d, e.bred + 1.5, ELVERAND));

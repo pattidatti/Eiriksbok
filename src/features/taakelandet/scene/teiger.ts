@@ -9,6 +9,7 @@ import { Mange, bladstoff, kvalitet, rent, stoff } from './bygg';
 import type { Sone, Vegg } from './by';
 import { kaal } from './vekster';
 import { fjern, modellen, settUt, type Plassering } from './steder';
+import type { Nabo } from '../regler/naboer';
 
 const FARGE = ['#3f7fa8', '#c8503a', '#5f9a63', '#8a63b8', '#ffcf5a'];
 /** Hytta og huset er de samme som i byen. */
@@ -77,7 +78,7 @@ export class Teiger {
         for (const { t, g, inne } of this.synlige) {
             const d = Math.hypot(t.x - x, t.z - z);
             g.visible = d < 130;
-            if (inne) inne.visible = d < 20;
+            if (inne) inne.visible = d < 26;
         }
         if (nytt) this.regnUt();
         return nytt;
@@ -86,12 +87,15 @@ export class Teiger {
         const h = TEIGSIDE / 2,
             c = FARGE[Math.abs(t.x + t.z) % FARGE.length],
             l: Plassering[] = [{ m: 'skilt', ...skiltet(t), c }];
-        for (const [a, b, r] of [
-            [-1, -1, 0],
-            [1, -1, 1.57],
-            [1, 1, 3.14],
-            [-1, 1, 4.71],
-        ])
+        const { pynt = [], murt } = t as Partial<Nabo>;
+        for (const [a, b, r] of murt
+            ? []
+            : [
+                  [-1, -1, 0],
+                  [1, -1, 1.57],
+                  [1, 1, 3.14],
+                  [-1, 1, 4.71],
+              ])
             l.push({ m: 'stolpe', x: t.x + a * h, z: t.z + b * h, r, c });
         const inne: Plassering[] = [];
         for (const b of t.bygg)
@@ -103,11 +107,20 @@ export class Teiger {
                 r: b.r,
                 c,
             });
+        // Bannerne henger ute og synes langt unna. Resten av det som står på et gulv, er inne.
+        for (const q of pynt)
+            (q.y !== undefined && q.m !== 'banner' ? inne : l).push({
+                ...q,
+                c: q.m === 'banner' ? c : undefined,
+            });
         return { g: settUt(l, this.mat), inne: inne.length ? settUt(inne, this.mat) : null };
     }
     /** Det du støter borti på en teig: møbler, benker og gjerder. */
     former(t: Teig): Vegg[] {
         const ut: Vegg[] = [];
+        for (const { x, z, r, y = bakke(x, z), mal } of (t as Partial<Nabo>).pynt ?? [])
+            if (mal)
+                ut.push({ x, z, r, hl: mal[0] / 2, hb: mal[1] / 2, y0: y - 0.5, y1: y + mal[2] });
         for (const b of t.bygg) {
             const v = BYGG[b.t],
                 y = b.y ?? bakke(b.x, b.z);
@@ -238,7 +251,8 @@ export class Teiger {
     }
 }
 /** Skiltet står midt på den siden som vender mot byen. */
-export const skiltet = (t: { x: number; z: number }) => {
+export const skiltet = (t: { x: number; z: number; skilt?: Nabo['skilt'] }) => {
+    if (t.skilt) return t.skilt;
     const h = TEIGSIDE / 2,
         x = Math.abs(t.x) > Math.abs(t.z);
     return x
