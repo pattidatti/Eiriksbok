@@ -619,7 +619,27 @@ const HOGD = `
 const SMAAFLATER = `float fint = smoothstep(34., 12., langt);
   if (fint > .01) { vec3 h2 = hogd(hp * vec3(.95, 1.3, .95) + 7.3); hogH -= h2.x * .3 * fint; flek *= mix(1., mix(.92, 1.08, h2.z), fint); fure *= mix(1., mix(.86, 1., smoothstep(.0, .05, h2.y)), fint); }`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
-const bakkestoff = (hoy: boolean, utenBerg = false) => {
+/** Deler av programmet til bakken som kan tas helt ut der de ikke trengs. */
+type Kutt = 'berg' | 'sno' | 'sand' | 'korn' | 'ujevn';
+const KUTT: Record<Kutt, (f: string) => string> = {
+    berg: (f) =>
+        f
+            .replaceAll('if (br > .14 &&', 'if (false &&')
+            .replace('if (br > .3 &&', 'if (false &&')
+            .replace('hogM = br > .36 ?', 'hogM = false ?')
+            .replace('if (bergM > .02)', 'if (false)'),
+    sno: (f) =>
+        f
+            .replace('if (snoM > .01)', 'if (false)')
+            .replace('if (snoM * naert > .02)', 'if (false)')
+            .replace('if (vBerg.a > .01)', 'if (false)'),
+    sand: (f) => f.replace('if (naerK * sandM > .01)', 'if (false)'),
+    korn: (f) => f.replace('if (naerK > 0.)', 'if (false)'),
+    ujevn: (f) => f.replace(/\/\*ujevn<\*\/[\s\S]*\/\*>ujevn\*\//, ''),
+};
+/** Ei eng uten berg, snø, glør og sand trenger ikke de delene i programmet sitt. */
+const ENG: Kutt[] = ['berg', 'sno', 'sand'];
+const bakkestoff = (hoy: boolean, kutt: Kutt[] = []) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -778,7 +798,7 @@ ${fjellform(kvalitet.niva > 1)}
                 .replace(
                     '#include <normal_fragment_begin>',
                     `#include <normal_fragment_begin>
- {
+ /*ujevn<*/{
   vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
   // Bratt berg får litt av de harde flatene tilbake, så fjellene ser hogd ut.
   vec3 flat_ = normalize(cross(px, py));
@@ -794,7 +814,7 @@ ${fjellform(kvalitet.niva > 1)}
   vec3 g_ = sign(det) * (dH.x * r1 + dH.y * r2);
   normal = normalize(abs(det) * normal - g_ * 1.25);
   normal = normalize(normal + mat3(viewMatrix) * emN);
- }`
+ }/*>ujevn*/`
                 )
                 .replace(
                     '#include <envmap_fragment>',
@@ -812,24 +832,23 @@ ${fjellform(kvalitet.niva > 1)}
         s.fragmentShader = 'uniform vec3 kantU; uniform float tidU;\n' + s.fragmentShader;
         s.vertexShader = iMidten(s.vertexShader);
         s.fragmentShader = iMidten(s.fragmentShader);
-        // Til målingen: et program der alt som hører berget til, er tatt helt ut. Er det raskere enn det vanlige
-        // på enga, regner skjermkortet på berget også der det ikke er berg.
-        if (utenBerg)
-            s.fragmentShader = s.fragmentShader
-                .replaceAll('if (br > .14 &&', 'if (false &&')
-                .replace('if (br > .3 &&', 'if (false &&')
-                .replace('hogM = br > .36 ?', 'hogM = false ?')
-                .replace('if (bergM > .02)', 'if (false)');
+        // Telefoner regner ofte ut begge veiene i et valg. Da hjelper det ikke at koden hopper over berget på
+        // enga: skjermkortet betaler for det likevel. Derfor tas delene helt ut av programmet.
+        for (const k of kutt) {
+            const far = s.fragmentShader;
+            s.fragmentShader = KUTT[k](far);
+            if (far === s.fragmentShader) console.warn('Tåkelandet: fant ikke ' + k + ' i bakken');
+        }
     };
-    m.customProgramCacheKey = () =>
-        'taake-bakke' + hoy + (MAALES ? 'm' : '') + (utenBerg ? 'u' : '');
+    m.customProgramCacheKey = () => 'taake-bakke' + hoy + (MAALES ? 'm' : '') + kutt.join('');
     return m;
 };
 
 /** Bakken på andre måter, til målingen med ?fart. Den som ber om dem, kaster dem etterpå. */
 export const bakkeprover = (): [navn: string, stoff: T.Material][] => [
     ['bakken som på Vanlig', bakkestoff(false)],
-    ['bakken uten berg i koden', bakkestoff(true, true)],
+    ['enga uten korn nær deg', bakkestoff(true, [...ENG, 'korn'])],
+    ['enga med glatt flate', bakkestoff(true, [...ENG, 'ujevn'])],
     ['bakken med bare farge', new T.MeshBasicMaterial({ vertexColors: true })],
 ];
 
@@ -919,6 +938,8 @@ export class Terreng {
     private ko: { x: number; z: number; s: number; d: number }[] = [];
     private synlige = new Set<Bit>();
     private bakkeStoff: T.MeshLambertMaterial;
+    /** Det lettere programmet for biter uten berg, snø, glør og sand. Bare på Høy og oppover. */
+    private engStoff: T.MeshLambertMaterial | null;
     private vannStoff = vannstoff(false);
     private fjernvann = new Fjernvann(this.vannStoff);
     private elv: T.Mesh;
@@ -947,6 +968,7 @@ export class Terreng {
         this.finhet = hoy ? 0.55 : 0.35;
         this.skogFra = MINST * (hoy ? 8 : 4);
         this.bakkeStoff = bakkestoff(hoy);
+        this.engStoff = hoy ? bakkestoff(true, ENG) : null;
         this.elv = this.lagElv();
         this.vei = fjerneVeier();
         this.gruppe.add(this.elv, this.vei, this.fjernvann.mesh);
@@ -1095,9 +1117,38 @@ export class Terreng {
         g.setAttribute('color', new T.BufferAttribute(f, 4, true));
         g.setAttribute('berg', new T.BufferAttribute(bf, 4, true));
         g.setAttribute('slag', new T.BufferAttribute(sl, 4, true));
-        g.setIndex(new T.BufferAttribute(this.trekanter(s, vei, p, no, [f, bf, sl]), 1));
+        const ix = this.trekanter(s, vei, p, no, [f, bf, sl]);
+        // Trekanter som bare er eng, holder det lettere programmet. De legges først, og resten etter.
+        // Grensene er satt så de to programmene gir samme bilde der de møtes.
+        let engTil = 0;
+        if (this.engStoff) {
+            const erEng = (k: number) =>
+                    sl[k * 4] <= 5 && !sl[k * 4 + 1] && sl[k * 4 + 2] <= 50 && !bf[k * 4 + 3],
+                rest: number[] = [];
+            for (let t = 0; t < ix.length; t += 3) {
+                const a = ix[t],
+                    b = ix[t + 1],
+                    c = ix[t + 2];
+                if (erEng(a) && erEng(b) && erEng(c)) {
+                    ix[engTil] = a;
+                    ix[engTil + 1] = b;
+                    ix[engTil + 2] = c;
+                    engTil += 3;
+                } else rest.push(a, b, c);
+            }
+            ix.set(rest, engTil);
+        }
+        g.setIndex(new T.BufferAttribute(ix, 1));
         g.computeBoundingSphere();
-        const mesh = new T.Mesh(g, this.bakkeStoff);
+        const blandet = engTil > 0 && engTil < ix.length;
+        if (blandet) {
+            g.addGroup(0, engTil, 0);
+            g.addGroup(engTil, ix.length - engTil, 1);
+        }
+        const mesh = new T.Mesh(
+            g,
+            blandet ? [this.engStoff!, this.bakkeStoff] : engTil ? this.engStoff! : this.bakkeStoff
+        );
         mesh.position.set(x, 0, z);
         mesh.receiveShadow = s <= MINST * (kvalitet.niva > 1 ? 16 : 2);
         mesh.visible = false;
@@ -1347,6 +1398,7 @@ export class Terreng {
         (this.vei.material as T.Material).dispose();
         this.fosser.dispose();
         this.bakkeStoff.dispose();
+        this.engStoff?.dispose();
         this.vannStoff.dispose();
     }
 }
