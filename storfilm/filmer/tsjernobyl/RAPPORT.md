@@ -68,3 +68,50 @@ Nyskrevet, 76 slag i minuttet, c-moll. Fem fallende toner på celesta hører til
 Ett opptak, og stemmejobben målte 0,80 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen fant 501 av 515 ord. Resten er stort sett tall skrevet på en annen måte.
 
 **Replikk 23 og 24 hadde feil tider** i det som kom fra stemmejobben. Det er rettet for hånd i tidslinja og `ord.json`, så ikke kjør `tidslinje.py` på nytt uten å gjøre det igjen.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 514 ord, 255 sekunder, 84 % tale, 3 pauser på minst tre sekunder, 0 harde klipp, bevegelse 4,5 mens stemmen snakker (minst 1,5), noe tydelig skjer i alle replikkene, ingen svarte eller hvite bilder, og 1,6 sekunder som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 64 bilder (ett hvert fjerde sekund) ga største avvik 8,7 (grensen er 18).
+
+Jeg har sett den første ferdige videoen med ett bilde hvert halvannet sekund, prøvefilmen med ett i sekundet, og kameraturene og noen overganger med tre i sekundet. **I den første videoen sto de som hadde gått om bord i Pripjat, igjen på gata da bussen kjørte.** Portene så det ikke. Det er rettet, og de tre bitene det gjaldt, er rendret og sett på nytt med to bilder i sekundet.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 21.31 til 21.52 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | 20 minutter |
+| Et bilde i 1080p i skyøkta | 0,65 sekunder |
+| Et bilde i 1080p hos GitHub | 1,0 til 1,5 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+En innbygger foran den ødelagte reaktoren, og «Ingen sa ifra». Det andre forslaget var reinen med støv i pelsen og «Farlig regn». Ansiktet er lettere å se i liten størrelse.
+
+## Fornøyd med
+
+- At prikkene blir borte når stemmen sier at ingen kan se strålingen.
+- De 28 hjelmene.
+- 6 prikker mot 400, som er regnet ut: én prikk er 100 becquerel.
+- Slutten, der skyen går over bommen mens nyheten blir stående.
+
+## Ikke bra nok
+
+- Reaktoren er det samme bildet i 40 sekunder (0:57 til 1:37), og mellom 1:10 og 1:16 skjer det lite.
+- Kunngjøringen på TV (0:35 til 0:39) er en mann som leser, uten mer.
+- Armene er stive noen steder, særlig hos dem som går inn (1:54) og hos familien ved bordet (3:36).
+- «Stans» ligger midt i kontrollrommet uten at noen tydelig trykker på den. Hånda når nesten ikke fram.
+- Alle ansiktene er tegnet i samme vinkel.
+- Kart er brukt seks ganger.
+- Overgangen fra Norge til Europa (4:01) toner to kart over hverandre, så begge er halvt gjennomsiktige et øyeblikk.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Tsjernobyl», «Pripjat», «Kyiv» og «becquerel».
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+- Lenka til Britannica i kildelista svarte ikke skyøkta.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om tegneserie i halvtone i `stiler/STILER.md`.
