@@ -5,15 +5,23 @@ import { Tegning } from './drakt/blekk';
 import { Tegn } from './drakt/tegn';
 import { trollhjornet } from './drakt/troll';
 import { Ark, RAND, type Syn } from './kart/ark';
-import { Merkelag, rose, type Boks } from './kart/merkelag';
+import { STEDENE } from './kart/byplan';
+import { Hvemliste } from './kart/hvemliste';
+import { Merkelag, rose } from './kart/merkelag';
+import type { Boks } from './kart/navneplass';
+import { iByen, velgSted } from './finnfram';
 import { lyd } from './lyd';
-import { KANT } from './regler/kart';
+import { gjor } from './regler/spiller';
+import { BYRADIUS, KANT } from './regler/kart';
 import type { Spill } from './spill';
 
-/** Meter per piksel på skjermen, fra helt nær til hele landet. */
-const NAER = 1.6,
-    LANGT = 26;
-export const Kart = ({ s }: { s: Spill }) => {
+/** Meter per piksel på skjermen, fra torget i byen til hele landet. */
+const NAER = 0.1,
+    LANGT = 26,
+    /** Så mye av landet du ser når du ikke ser på byen. */
+    LANDET = 5;
+/** `rom` er kartet inne i kartrommet. Der handler det om landet, så byen kommer ikke fram av seg selv. */
+export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
     const bunn = useRef<HTMLCanvasElement>(null),
         topp = useRef<HTMLCanvasElement>(null),
         syn = useRef<Syn>({ x: 0, z: 0, m: 5 }),
@@ -22,7 +30,15 @@ export const Kart = ({ s }: { s: Spill }) => {
         fingre = useRef(new Map<number, { x: number; y: number }>()),
         dratt = useRef(0),
         [lag] = useState(() => new Merkelag(s)),
-        [ark] = useState(() => new Ark(s.samfunn.kart));
+        [ark] = useState(() => new Ark(s.samfunn.kart, s.by)),
+        /** Er det byen du ser på nå? Da står lista ved siden av. */
+        [byen, settByen] = useState(() => !rom && iByen(s)),
+        visByen = useRef(() => {}),
+        byttet = useRef(-1e9);
+    useEffect(() => {
+        // Nå vet eleven at bykartet finnes.
+        if (byen) gjor(s.sp, 'bykart');
+    }, [byen, s]);
     useEffect(() => {
         const c = bunn.current!,
             d = topp.current!,
@@ -37,6 +53,7 @@ export const Kart = ({ s }: { s: Spill }) => {
             z: start.z,
             m: Math.max(3.2, Math.min(8.5, 4300 / c.clientWidth)),
         });
+        let villeByen = !rom && iByen(s);
         let r = 0,
             tegnet = '',
             sist = 0,
@@ -44,8 +61,16 @@ export const Kart = ({ s }: { s: Spill }) => {
         /** Tittelen og knappene ligger oppå arket når kartet er brettet helt ut. */
         const finnFaste = () => {
             const o = d.getBoundingClientRect();
+            const vindu = d.closest('.taake-vindu'),
+                liste = vindu?.querySelector('.taake-finnhvem')?.getBoundingClientRect();
+            // Lista står til venstre på brede skjermer, og nederst på smale.
+            lag.dekke = {
+                v: liste && liste.height > o.height * 0.6 ? liste.right - o.left : 0,
+                h: 0,
+                b: liste && liste.height <= o.height * 0.6 ? o.bottom - liste.top : 0,
+            };
             lag.faste = [
-                ...(d.closest('.taake-vindu')?.querySelectorAll('header > *, .kartknapper') ?? []),
+                ...(vindu?.querySelectorAll('header > *, .kartknapper, .taake-finnhvem') ?? []),
             ]
                 .map((q) => q.getBoundingClientRect())
                 .map((q): Boks => [
@@ -55,6 +80,29 @@ export const Kart = ({ s }: { s: Spill }) => {
                     q.bottom - o.top,
                 ])
                 .filter((q) => q[2] > q[0] && q[3] > 0);
+        };
+        /** Torget og husene rundt, midt i den delen av arket som ikke er dekket av lista. */
+        const byutsnitt = (): Syn => {
+            const { v: V, b: B } = lag.dekke,
+                // Tittelen ligger over lista når den står til venstre. Knappene er alltid til høyre.
+                topp = V ? 24 : 58,
+                H = 56,
+                bredde = c.clientWidth - V - H,
+                hoyde = c.clientHeight - B - topp,
+                meg = s.hule ? 0 : Math.hypot(s.jeg.x, s.jeg.z),
+                // Du skal være med på tegningen selv, så lenge du er innenfor muren.
+                r = Math.max(33, meg < BYRADIUS ? meg + 6 : 0),
+                m = Math.max(NAER, (2 * r) / Math.max(120, Math.min(bredde, hoyde)));
+            return { x: ((H - V) / 2) * m, z: ((B - topp) / 2) * m, m };
+        };
+        visByen.current = () => {
+            byttet.current = performance.now();
+            mot.current =
+                syn.current.m < STEDENE
+                    ? { x: 0, z: 0, m: LANDET }
+                    : { ...byutsnitt(), x: 0, z: 0 };
+            // Lista kommer først når byen er nær. Da vet vi hvor mye av arket som er fritt.
+            villeByen = mot.current.m < STEDENE;
         };
         const tegn = (naa: number) => {
             r = requestAnimationFrame(tegn);
@@ -68,9 +116,17 @@ export const Kart = ({ s }: { s: Spill }) => {
                     q.width = Math.round(b * px);
                     q.height = Math.round(h * px);
                 }
-            if (naa - maalt > 1000) {
+            const naer = v.m < STEDENE && Math.hypot(v.x, v.z) < BYRADIUS + 40;
+            settByen(!rom && (naer || (villeByen && !mot.current && !tegnet)));
+            if (naa - maalt > 1000 || villeByen) {
                 maalt = naa;
                 finnFaste();
+            }
+            if (villeByen && (lag.dekke.v || lag.dekke.b)) {
+                // Første gang står byen der med en gang. Siden glir kartet dit.
+                if (tegnet) mot.current = byutsnitt();
+                else Object.assign(v, byutsnitt());
+                villeByen = false;
             }
             if (m) {
                 v.x += (m.x - v.x) * 0.2;
@@ -113,11 +169,17 @@ export const Kart = ({ s }: { s: Spill }) => {
             cancelAnimationFrame(r);
             d.removeEventListener('wheel', hjul);
         };
-    }, [s, ark, lag]);
+    }, [s, ark, lag, rom]);
     const zoom = (k: number) => {
         const v = mot.current ?? syn.current;
         mot.current = { ...v, m: Math.min(LANGT, Math.max(NAER, v.m * k)) };
         lyd('klikk');
+    };
+    const velg = (id: string) => {
+        // Kartet er akkurat byttet. Et dobbelttrykk skal ikke velge det som tilfeldigvis kom under fingeren.
+        if (performance.now() - byttet.current < 700) return;
+        // Er pila på vei dit, er du ferdig med kartet.
+        if (velgSted(s, id)) s.vindu(null);
     };
     const trykket = (cx: number, cy: number) => {
         const q = topp.current!.getBoundingClientRect(),
@@ -127,15 +189,22 @@ export const Kart = ({ s }: { s: Spill }) => {
             pil = lag.felt.find((f) => Math.hypot(f.x - px, f.y - py) < 30),
             x = v.x + (px - q.width / 2) * v.m,
             z = v.z + (py - q.height / 2) * v.m,
-            m = s.samfunn.merke;
+            m = s.samfunn.merke,
+            sted = lag.steder.find(
+                (q) => Math.abs(q.x - px) < q.b + 5 && Math.abs(q.y - py) < q.h + 5
+            );
+        if (sted) return velg(sted.q.id);
         lyd('klikk');
         // Pilene i kanten tar deg dit de peker.
         if (pil) return void (mot.current = { ...pil.til, m: v.m });
+        // Trykker du på byen, kommer du nærmere, så du ser hvor alle er.
+        if (!rom && v.m >= STEDENE && Math.hypot(x, z) < Math.max(BYRADIUS, 26 * v.m))
+            return visByen.current();
         // eslint-disable-next-line react-hooks/immutability -- spillet er ikke React-tilstand
         s.samfunn.merke = m && Math.hypot(m.x - x, m.z - z) < 24 * v.m ? null : { x, z };
     };
     return (
-        <div className="taake-kart">
+        <div className={`taake-kart ${byen ? 'medliste' : ''}`}>
             <canvas ref={bunn} />
             <canvas
                 ref={topp}
@@ -178,7 +247,21 @@ export const Kart = ({ s }: { s: Spill }) => {
             />
             <Tegning className="troll" tegn={trollhjornet} navn="kartroll" />
             <Tegning className="rose" tegn={rose} navn="kartrose" />
+            {byen && <Hvemliste s={s} velg={velg} />}
             <div className="kartknapper">
+                {!rom && (
+                    <button
+                        type="button"
+                        aria-label={byen ? 'Vis landet' : 'Vis byen'}
+                        title={byen ? 'Vis landet' : 'Vis byen'}
+                        onClick={() => {
+                            visByen.current();
+                            lyd('klikk');
+                        }}
+                    >
+                        <Tegn n={byen ? 'kart' : 'torg'} />
+                    </button>
+                )}
                 <button type="button" aria-label="Nærmere" onClick={() => zoom(0.62)}>
                     <Tegn n="pluss" />
                 </button>

@@ -270,6 +270,16 @@ const TEGN = {
             />
         </>
     ),
+    dyr: (
+        <>
+            <path
+                d="M11.2 26.8C6.4 20.4 5.4 5.4 16 5.4C26.6 5.4 25.6 20.4 20.8 26.8"
+                fill="none"
+                strokeWidth="4.6"
+            />
+            <path d="M8.4 27.6H13.4M18.6 27.6H23.6" fill="none" strokeWidth="2.6" />
+        </>
+    ),
     laas: (
         <>
             <path d="M9.8 14.4C8.4 2.4 23.4 2.2 22.2 14.2" fill="none" strokeWidth="2.4" />

@@ -3,16 +3,17 @@
 // Fører ikke regnskap med noe eget: alt som er gjort, står i `gjort`, så det tåler at siden lastes på nytt.
 
 import { lyd } from './lyd';
-import { ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
+import { EMBLAPLASS, ENGTYVER, MOTTAKET, engtyvene, mottaket } from './hendelser/forste';
 import type { Rom } from './hendelser/rom';
 import { Myntspor } from './myntspor';
-import { porten } from './maalene';
 import type { Baal } from './hendelser/rom';
 import { ENGA } from './apning';
 import { TROLLHULA } from './regler/huler';
 import { forbiVei } from './regler/kjemper';
 import { BYRADIUS, bakke, landsdel, vannflate } from './regler/kart';
-import { LYSENE, gjor } from './regler/spiller';
+import { igang, proven } from './regler/prover';
+import { solfart } from './regler/rolig';
+import { LYSENE, gjor, paaOya } from './regler/spiller';
 import { klem, vinkel } from './regler/tall';
 import { antall, ta } from './regler/ting';
 import { felles } from './scene/bygg';
@@ -21,8 +22,8 @@ import { fritt } from './scene/ri';
 import type { Bruk, Spill } from './spill';
 
 /** Så mye ved går med til et bål, og så lenge brenner det, i sekunder. */
-const VED = 3,
-    BRENNER = 420,
+export const VED = 3;
+const BRENNER = 420,
     /** Fra dette klokkeslettet får du legge deg, og da er det mørkt nok til at de store går. */
     KVELD = 17.5,
     MORKT = 20.2;
@@ -40,6 +41,8 @@ export class Dagen {
     /** Bålene du har tent selv i dag. */
     private baal: (Baal & { tent: number })[] = [];
     private stille = 0;
+    /** Så lenge sola har ventet på deg i dag. */
+    private holdt = 0;
     /** Du har lagt deg den første kvelden, og mørket faller mens du ligger der. */
     private legger = 0;
     private ventet = 0;
@@ -64,11 +67,16 @@ export class Dagen {
     get tyveneHolder() {
         return !!this.tyver?.levende.length;
     }
+    /** Tyvene på enga er der når Sigrun har bedt deg jage dem. */
+    get tyvejakt() {
+        const g = this.s.sp.gjort;
+        return !g.tyver && igang(this.s.sp, proven('vaktsjef1')!);
+    }
     private enga() {
         const { s } = this,
             g = s.sp.gjort,
             j = s.jeg;
-        if (g.tyver || g.skjote || g.teig || !g.vinge || this.tyver) return;
+        if (g.tyver || this.tyver || !this.tyvejakt) return;
         const d = Math.hypot(j.x - ENGA.x, j.z - ENGA.z);
         if (d > 95) return;
         // Er dere flere her, kan noen andre holde på med dem alt. Da blir du med på det, og prøver igjen litt
@@ -96,19 +104,18 @@ export class Dagen {
         return !!this.emblarom?.folk.length;
     }
     private emblarom: Rom | null = null;
+    /** Embla går foran deg til smia nå. */
+    viserVei = false;
     private byen() {
         const { s } = this,
             g = s.sp.gjort,
-            j = s.jeg,
-            d = Math.hypot(j.x, j.z);
-        if (g.mottatt || !g.landet || s.hule || this.vert) return;
-        // Hun roper på lang avstand først når du har vært hos trollet som snorker. Går du forbi alt det andre,
-        // står hun ved porten likevel.
-        const klar = g.trollhule || g.hule || g['lagd:sverd1'];
-        if (d > BYRADIUS + (klar ? 85 : 16)) return;
-        if (d < BYRADIUS - 6 || s.kropp.modus === 'sveve') return;
-        const p = porten(s);
-        s.villmark.leder.spillEgen(MOTTAKET, mottaket, [p.x, p.z]);
+            j = s.jeg;
+        if (g.mottatt || !g.iland || s.hule || this.vert || s.kropp.modus === 'sveve') return;
+        if (Math.hypot(j.x, j.z) < BYRADIUS - 2) return;
+        // Hun står på knausen fra du går i land, så du ser henne fra brygga.
+        const d = Math.hypot(j.x - EMBLAPLASS.x, j.z - EMBLAPLASS.z);
+        if (d < (g.hilst ? 45 : 100))
+            s.villmark.leder.spillEgen(MOTTAKET, mottaket, [EMBLAPLASS.x, EMBLAPLASS.z]);
     }
     /* ---------- resten av landet ---------- */
     /** Husker det som målene spør om, og som ikke har et eget sted i koden. */
@@ -134,6 +141,21 @@ export class Dagen {
                 s.tavle.endret();
             }
     }
+    /** Du er hjemme med alt teltet trenger. Da kommer det fram av seg selv, klart til å settes ned. */
+    private slaaLeir() {
+        const { s } = this,
+            g = s.sp.gjort;
+        if (g['bygd:telt'] || g.sovet || !s.bygging.hjemme || !s.bygging.raad('telt')) {
+            this.leirklar = true;
+            return;
+        }
+        if (s.bygging.valgt) return void (this.leirklar = false);
+        if (!this.leirklar || this.stille < 0.4 || s.tavle.s.vindu) return;
+        if (s.fiender.fare > 0.1 || s.tavle.s.sted) return;
+        this.leirklar = false;
+        s.bygging.begynn('telt');
+    }
+    private leirklar = false;
     /* ---------- bålet ---------- */
     /** Timer siden sola sto opp, i forrige steg. */
     private siden5 = 0;
@@ -337,11 +359,14 @@ export class Dagen {
     steg(dt: number) {
         const { s } = this;
         this.stille = s.farten < 0.4 && s.jeg.slag < 0 ? this.stille + dt : 0;
+        s.himmel.fart = solfart(s.sp, s.himmel.klokke, this.holdt);
+        if (s.himmel.fart < 1) this.holdt += dt;
         // Teller dagene: en ny begynner når sola står opp, også når du sov deg fram til den.
         const siden5 = (s.himmel.klokke + 19) % 24;
         if (siden5 < this.siden5 - 1) gjor(s.sp, 'dager');
         this.siden5 = siden5;
         this.musa(dt);
+        if (paaOya(s.sp)) return;
         this.enga();
         this.mynter.steg();
         this.byen();
@@ -355,6 +380,7 @@ export class Dagen {
         if ((this.sjekk -= dt) > 0) return;
         this.sjekk = 0.5;
         this.husk();
+        this.slaaLeir();
     }
     /* ---------- musa ---------- */
     readonly harMus = matchMedia('(pointer: fine)').matches;
@@ -373,7 +399,9 @@ export class Dagen {
         const { s } = this,
             j = s.jeg,
             kl = s.himmel.klokke,
-            forste = !s.sp.gjort.baal && !!s.sp.gjort['bygd:telt'];
+            g = s.sp.gjort,
+            // Den første kvelden kan du tenne når du vil, også på nytt hvis det brant ut.
+            forste = !!g['bygd:telt'] && !g.storforbi && !g.sovet;
         return (
             !s.hule &&
             s.kropp.modus === 'gaa' &&
@@ -389,6 +417,7 @@ export class Dagen {
     }
     private kan = false;
     bruk(): Bruk {
+        if (paaOya(this.s.sp)) return null;
         if (this.ventet <= 0) {
             this.ventet = 0.2;
             this.kan = this.kanTenne();
@@ -406,7 +435,7 @@ export class Dagen {
         )
             return {
                 tekst: 'Sov ved bålet',
-                gjor: () => this.sov('God morgen', 'Bålet er brent ned, og sola er oppe', 60),
+                gjor: () => this.sov('God morgen', 'Bålet varmet deg hele natta', 60),
             };
         return null;
     }

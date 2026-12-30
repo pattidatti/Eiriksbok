@@ -136,7 +136,12 @@ export class Villmark {
         if (this.utsikt && this.utsikt.q.egen !== this.utsikt) this.utsikt = null;
         if (this.natta && this.natta.q.egen !== this.natta) this.natta = null;
         if (s.hule) return;
-        if (!g.vinge && !this.utsikt && Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 60)
+        if (
+            !g['mott:falk'] &&
+            !g.vinge &&
+            !this.utsikt &&
+            Math.hypot(j.x - UTKIKKEN.x, j.z - UTKIKKEN.z) < 60
+        )
             this.utsikt = this.kjemper.gaaRute('troll', UTSIKTEN, { straks: true, ...URKALLEN });
         // Så lenge boka er åpen, venter han på deg og vugger litt fram og tilbake.
         if (this.utsikt && s.tavle.s.flyr === 'bok')
@@ -150,7 +155,8 @@ export class Villmark {
         this.sitter = ro ? this.sitter + dt : 0;
         if (this.sitter < 2.5) return;
         this.sitter = 0;
-        this.forsteNatt();
+        // Er det ikke vei fram for noe så stort her, får du sove i fred.
+        if (!this.forsteNatt()) gjor(s.sp, 'storforbi');
     }
     steg(dt: number) {
         this.deStore(dt);

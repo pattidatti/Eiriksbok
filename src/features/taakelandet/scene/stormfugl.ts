@@ -65,7 +65,7 @@ export class Stormfugl {
         kropp.v.z = Math.cos(this.v) * 9;
         kropp.pust = kropp.maks;
         kropp.slapp = false;
-        if (kropp.harVinge) kropp.svev();
+        kropp.slippLos();
         lyd('puff', 1);
     }
     bruk() {
@@ -160,7 +160,7 @@ export class Stormfugl {
                 this.ut = this.v + (oy ? Math.PI * 0.85 : 0);
                 j.kvetsj = 0.25;
                 if (!s.sp.gjort.fugl)
-                    s.tavle.nyttSted('Stormfuglen', 'Styr dit du vil. Hopp av når du vil sveve');
+                    s.tavle.nyttSted('Stormfuglen', 'Styr dit du vil. Hopp av når du vil ned');
                 gjor(s.sp, 'fugl');
                 lyd('lur', 0.7);
                 lyd('niva', 0.7);

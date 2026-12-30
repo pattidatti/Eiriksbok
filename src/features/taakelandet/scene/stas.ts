@@ -20,11 +20,22 @@ export const stasstoff = () => {
         vanlig.call(m, s, r);
         s.uniforms.vindU = felles.vind;
         s.vertexShader =
-            'attribute vec2 duk; varying float vDuk;\n' +
-            s.vertexShader.replace(
-                '#include <begin_vertex>',
-                `#include <begin_vertex>
- vDuk = duk.y;
+            'attribute vec2 duk; varying float vDuk; varying vec3 vPaa;\n' +
+            s.vertexShader
+                // Det som er malt i din egen farge: skjoldet, vimplene og kjolen under rustningen.
+                .replace(
+                    'vColor *= color;',
+                    `vColor *= color;
+ #ifdef USE_BATCHING_COLOR
+ // Er fargen sterkere enn hvitt, har noen nettopp slått deg, og da blinker alt du har på.
+ vec3 egenF = getBatchingColor(getIndirectIndex(gl_DrawID));
+ if (tint > .5 || egenF.r > 2.) vColor *= egenF;
+ #endif`
+                )
+                .replace(
+                    '#include <begin_vertex>',
+                    `#include <begin_vertex>
+ vDuk = duk.y; vPaa = position;
  if (duk.x > 0.) {
   float takt = 0.;
   #ifdef USE_BATCHING
@@ -34,14 +45,30 @@ export const stasstoff = () => {
   float blaf = sin(tidU * 4.2 + bolge) * .055 + sin(tidU * 7.7 + bolge * 1.9) * .022;
   transformed += normal * duk.x * blaf * (.6 + .4 * vindU);
  }`
-            );
+                );
         // Sola skinner gjennom tynt tøy, så du ser fargene nedenfra også. Runer og stjerner lyser selv.
+        // Blankt metall speiler himmelen over og bakken under, og får en skarp glans fra sola.
         s.fragmentShader =
-            'varying float vDuk;\n' +
+            'varying float vDuk; varying vec3 vPaa; uniform float tidU; uniform float nattU;\n' +
             s.fragmentShader.replace(
                 '#include <opaque_fragment>',
                 `#if NUM_DIR_LIGHTS > 0
- if (vDuk > 0.) {
+ if (vDuk > 1.5) {
+  vec3 innM = normalize(vViewPosition), speilM = reflect(-innM, normal);
+  float oppM = dot(speilM, viewMatrix[1].xyz), solM = dot(reflectedLight.directDiffuse, vec3(.35)) / (dot(diffuseColor.rgb, vec3(.35)) + .02);
+  float skyM = .66 + .72 * smoothstep(-.05, .62, oppM) - .3 * smoothstep(.26, 0., abs(oppM + .1));
+  // Skyggene i stjernemetallet er blå som en nattehimmel, aldri grå.
+  outgoingLight *= vDuk > 2.5 ? mix(vec3(.62, .8, 1.12), vec3(1.1), smoothstep(.3, 1.2, skyM)) : vec3(skyM);
+  outgoingLight += mix(vec3(1.), diffuseColor.rgb * 1.4, .6) * directionalLights[0].color * smoothstep(0., .12, solM)
+   * pow(max(0., dot(speilM, directionalLights[0].direction)), 20.) * .34;
+  if (vDuk > 2.5) {
+   // Stjernemetallet har et blått skinn langs kantene, og små glimt som kommer og går.
+   outgoingLight += diffuseColor.rgb * vec3(.32, .55, .95) * pow(1. - max(0., dot(innM, normal)), 2.) * (.55 + .5 * nattU);
+   vec3 ruteM = floor(vPaa * 24.); float tilM = fract(sin(dot(ruteM, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+   float glimtM = pow(max(0., sin(tidU * (.7 + tilM * 1.1) + tilM * 57.)), 30.) * step(.8, tilM);
+   outgoingLight += vec3(.75, .92, 1.) * glimtM * smoothstep(.55, .05, length(fract(vPaa * 24.) - .5)) * 1.5;
+  }
+ } else if (vDuk > 0.) {
   float bakfra = max(0., -dot(normal, directionalLights[0].direction));
   vec3 gjennom = directionalLights[0].color * bakfra;
   #ifdef USE_FOG
@@ -50,7 +77,9 @@ export const stasstoff = () => {
   outgoingLight += gjennom * vDuk * RECIPROCAL_PI * diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb * 1.7, .5);
  }
  #endif
- if (vDuk < 0.) outgoingLight = max(outgoingLight, diffuseColor.rgb * -vDuk);
+ if (vDuk < 0.) outgoingLight = max(outgoingLight, diffuseColor.rgb * -vDuk * (vDuk < -1.
+  // Glørne puster: lyset går i bølger gjennom sprekkene.
+  ? (.86 + .3 * sin(tidU * 2.1 - vPaa.y * 9. + vPaa.x * 6.)) * (1. - .62 * nattU) : 1.));
  #include <opaque_fragment>`
             );
     };
@@ -59,7 +88,7 @@ export const stasstoff = () => {
 };
 
 /** Så mange deler kan vises samtidig, og så mange hjørner det er plass til før bufferet må vokse. */
-const MAKS = 400,
+const MAKS = 1000,
     /** Så mange millisekunder brukes på nye former før resten må vente til neste bilde. */
     BYGGETID = 3,
     PLASS = 60000,
@@ -69,7 +98,8 @@ const MAKS = 400,
     P = new T.Vector3(),
     Q = new T.Quaternion(),
     E = new T.Euler(),
-    S = new T.Vector3();
+    S = new T.Vector3(),
+    HVIT = new T.Color(1, 1, 1);
 
 /** Det som får stasen til å svinge. */
 export type Liv = {
@@ -88,11 +118,14 @@ export type Staspaa = {
     sekk?: string;
     vaapen?: string;
     folge?: string;
+    /** Hjelmen fra smia skal ikke vises. */
+    bar?: boolean;
 };
 export const staspaa = (p: Paa): Staspaa => {
     const ut: Staspaa = {};
     for (const k of ['hatt', 'kappe', 'vinge', 'sekk', 'vaapen', 'folge'] as const)
         if (p[k]) ut[k] = skattNr(k, p[k])?.id;
+    if (p.bar) ut.bar = true;
     return ut;
 };
 /** Hatter som dekker toppen av hodet. Håret under trykkes flatt, så det ikke stikker gjennom. */
@@ -109,8 +142,7 @@ export const deleneTil = (q: { id: string; spor: string }) => {
     blyant.utstilt(q, 0, 0, 0, 0, 1, 0);
     return [...ut];
 };
-/** Den minste utgaven brukes bare på Enkel. */
-const UTGAVER = (): Utgave[] => (kvalitet.hoy ? [0, 1, 2] : [0, 1, 2, 3]);
+const UTGAVER: Utgave[] = [0, 1, 2, 3];
 /** Ber om at en ting bygges ferdig nå, så den er klar når den skal vises. Svarer med om den er det. */
 export const gjorKlar = (q: { id: string; spor: string }, utgaver: Utgave[] = [0, 1, 2]) => {
     let klar = true;
@@ -122,7 +154,7 @@ export const gjorKlar = (q: { id: string; spor: string }, utgaver: Utgave[] = [0
 const like = (l: Stasdel[]) =>
     Object.fromEntries(l.map((k) => [k, k])) as Partial<Record<string, Stasdel>>;
 // prettier-ignore
-export const KAPPEDEL = like(['gullkappe', 'rimkappe', 'glokappe', 'mosekappe', 'slorkappe', 'fillerye', 'nattkappe', 'lauvkappe']);
+export const KAPPEDEL = like(['gullkappe', 'rimkappe', 'glokappe', 'mosekappe', 'slorkappe', 'fillerye', 'nattkappe', 'lauvkappe', 'smedkappe', 'snekkerkappe', 'kokkekappe', 'krukkekappe', 'handelskappe', 'vaktkappe']);
 // prettier-ignore
 export const VINGEDEL = like(['skyvinge', 'ornevinge', 'sommerfugl', 'runevinge', 'svermer', 'svartseil', 'nordlys']);
 // prettier-ignore
@@ -166,8 +198,11 @@ type Innmat = {
     _multiDrawCount: number;
     _visibilityChanged: boolean;
     _indirectTexture: T.DataTexture;
+    _initColorsTexture(): void;
 };
 type Utsnitt = { start: number; count: number };
+/** Det som ikke kaster skygge, har likevel en plass i rekka. */
+const INGEN: Utsnitt = { start: 0, count: 0 };
 
 export class Stas {
     private m: T.BatchedMesh;
@@ -201,6 +236,8 @@ export class Stas {
         const rekke = i._indirectTexture.image.data as Uint32Array;
         for (let q = 0; q < rekke.length; q++) rekke[q] = q;
         i._indirectTexture.needsUpdate = true;
+        // Fargene må være med fra starten, ellers trengs et nytt program når det første skjoldet kommer.
+        i._initColorsTexture();
         const velg = (l: Utsnitt[]) => {
             for (let q = 0; q < this.n; q++) {
                 i._multiDrawStarts[q] = l[q].start;
@@ -234,11 +271,14 @@ export class Stas {
         if (start) this.brukt += performance.now() - start;
         return i;
     }
+    /** Er denne formen klar til å tegnes? Er den ikke det, blir den bestilt. */
+    har(k: Stasdel, u: Utgave) {
+        return this.hent(k, u) >= 0;
+    }
     /** Bygger alt en ting er laget av, litt i hvert bilde. Svarer med om den er klar til å vises. */
     forbered(q: { id: string; spor: string }) {
         let klar = true;
-        for (const k of deleneTil(q))
-            for (const u of UTGAVER()) klar = this.hent(k, u) >= 0 && klar;
+        for (const k of deleneTil(q)) for (const u of UTGAVER) klar = this.hent(k, u) >= 0 && klar;
         return klar;
     }
     private leggInn(g: T.BufferGeometry) {
@@ -270,18 +310,20 @@ export class Stas {
             this.leggInn(g);
         }
     }
-    legg(k: Stasdel, m: T.Matrix4, u: Utgave = 0) {
+    legg(k: Stasdel, m: T.Matrix4, u: Utgave = 0, farge = HVIT, skygge = true) {
         if (this.n >= MAKS) return;
         // Er den rette ikke klar, viser vi den nærmeste vi har. Da mangler hatten aldri lenge.
         let g = this.hent(k, u);
-        for (const r of [1, 2, 0, 3] as const)
+        for (const r of [1, 1.5, 2, 0, 3] as const)
             if (g < 0 && r !== u) g = this.nr.get(formnavn(k, r)) ?? -1;
         if (g < 0) return;
-        const s = this.m.castShadow && !this.straks ? this.hent(k, 2) : g,
-            i = this.n++;
+        const i = this.n++;
         this.vis[i] = this.utsnitt.get(g)!;
-        this.skygge[i] = this.utsnitt.get(s < 0 ? g : s)!;
+        // En rute i skyggen er flere centimeter, så den får alltid den minste formen.
+        const s = skygge && this.m.castShadow && !this.straks ? this.hent(k, 3) : g;
+        this.skygge[i] = skygge ? this.utsnitt.get(s < 0 ? g : s)! : INGEN;
         this.m.setMatrixAt(i, m);
+        this.m.setColorAt(i, farge);
     }
     /** Legger en del i forhold til en annen. `sy` strekker den oppover. */
     paa(
@@ -295,7 +337,8 @@ export class Stas {
         ry = 0,
         rz = 0,
         s = 1,
-        sy = 1
+        sy = 1,
+        farge = HVIT
     ) {
         this.legg(
             k,
@@ -304,7 +347,8 @@ export class Stas {
                 Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')),
                 S.set(s, s * sy, s)
             ).premultiply(b),
-            grov
+            grov,
+            farge
         );
     }
     ferdig() {

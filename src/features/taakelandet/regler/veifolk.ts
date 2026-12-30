@@ -35,7 +35,8 @@ const ledig = (x: number, z: number) => {
         landsdel(x, z) === 'hav' ||
         vannflate(x, z) > h - 0.4 ||
         opptatt(x, z, 2) ||
-        veiVed(x, z).d < 3 ||
+        // Nær et veikryss er det kanskje en annen vei som er nærmest. Der står ingen.
+        veiVed(x, z).d < 4.6 ||
         funnRundt(x, z, 24).length ||
         biterRundt(x, z, 7).length
     )

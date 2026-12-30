@@ -14,6 +14,7 @@ import {
 } from './kart';
 import { funnRundt } from './funn';
 import { tjernVed } from './former';
+import { oylund, stiVed, vedOya } from './oya';
 import { jevn, klem, rutetall, stoy } from './tall';
 
 /** Så stor er ei rute med natur, i meter. */
@@ -82,6 +83,7 @@ export const lysning = (x: number, z: number) => {
 };
 /** Smale stier der dyr og folk har gått: 1 midt i tråkket og 0 utenfor. De bukter seg gjennom skog og eng. */
 export const traakk = (x: number, z: number) => {
+    if (vedOya(x, z)) return 1 - jevn(stiVed(x, z), 1.1, 2.3);
     const felt = (a: number, b: number) => stoy(a / 118 + 40, b / 118 - 17),
         n = Math.abs(felt(x, z));
     if (n > 0.055) return 0;
@@ -109,7 +111,9 @@ export const tetthetI = (v: Float32Array, x: number, z: number, h: number) => {
     return t;
 };
 export const tetthet = (x: number, z: number, h: number) =>
-    tetthetI(landIPunkt(x, z, w), x, z, h) * apent(x, z) * rundtLandemerket(x, z);
+    vedOya(x, z)
+        ? oylund(x, z)
+        : tetthetI(landIPunkt(x, z, w), x, z, h) * apent(x, z) * rundtLandemerket(x, z);
 
 /** Er det plass her, med `kant` meter ekstra til veier, elver og steder? */
 export const ledig = (x: number, z: number, h: number, kant: number, bratt: number) => {

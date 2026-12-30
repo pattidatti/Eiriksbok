@@ -1,12 +1,14 @@
 // Oppe til venstre: livet, pengene, klokka og det du holder på med.
 
 import { useEffect, useRef, useState } from 'react';
-import { urolig, useFramme, useVelg } from '../brukspill';
+import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
 import { Oppdragsbilde } from '../drakt/oppdragsbilde';
-import { maaletNaa } from '../maalene';
-import { maksLiv, teller } from '../regler/spiller';
+import { Provebilde } from '../drakt/provebilde';
+import { gjoremaal } from '../maalene';
+import { EVENTYRET, VINGEN, type Mester } from '../regler/prover';
+import { harFaatt, maksLiv } from '../regler/spiller';
 import type { Oppdrag } from '../regler/verden';
 import type { Spill } from '../spill';
 
@@ -34,12 +36,15 @@ export const Liv = ({ s }: { s: Spill }) => {
     const liv = useVelg(s, livet),
         maks = useVelg(s, (q) => maksLiv(q.sp)),
         framme = useFramme(s, livet, (q) => livet(q) < maksLiv(q.sp) || urolig(q), 3500),
-        lavt = liv > 0 && liv / maks < 0.3;
+        lavt = liv > 0 && liv / maks < 0.3,
+        faatt = useVelg(s, (q) => harFaatt(q.sp, 'liv')),
+        ny = useNy(s, (q) => harFaatt(q.sp, 'liv'));
+    if (!faatt) return null;
     return (
         <>
             <div className={`taake-rand ${lavt ? 'lavt' : ''}`} />
             <section
-                className={`taake-fold taake-liv ${framme ? 'framme' : ''} ${lavt ? 'lavt' : ''}`}
+                className={`taake-fold taake-liv ${framme ? 'framme' : ''} ${lavt ? 'lavt' : ''} ${ny}`}
             >
                 <div role="meter" aria-label="Liv" aria-valuenow={liv} aria-valuemax={maks}>
                     <Tegn n="hjerte" />
@@ -59,7 +64,9 @@ export const Skilt = ({ s }: { s: Spill }) => {
             s,
             (q) => `${q.sp.penger} ${natta(q)} ${hvilen(q) > 0}`,
             (q) => !!q.tavle.s.vindu
-        );
+        ),
+        ute = useVelg(s, (q) => harFaatt(q.sp, 'penger'));
+    if (!ute) return null;
     return (
         <div className={`taake-fold taake-skilt ${framme ? 'framme' : ''}`}>
             <div>
@@ -98,6 +105,8 @@ export const Skilt = ({ s }: { s: Spill }) => {
 type Sak = {
     id: string;
     o?: Oppdrag;
+    /** Mesteren prøven hører til. */
+    hos?: Mester;
     ikon: string;
     tekst: string;
     om: string;
@@ -108,20 +117,7 @@ type Sak = {
 /** Alt du holder på med. Det pila viser vei til, står først. */
 const sakene = (s: Spill): Sak[] => {
     const S = s.samfunn,
-        m = maaletNaa(s),
-        eventyret: Sak[] = m
-            ? [
-                  {
-                      id: m.id,
-                      ikon: m.ikon,
-                      tekst: m.tekst,
-                      om: '',
-                      lonn: 0,
-                      har: Math.min(m.n[1], teller(s.sp, m.n[0])),
-                      av: m.n[1],
-                  },
-              ]
-            : [],
+        resten = gjoremaal(s).map((m): Sak => ({ ...m, lonn: 0 })),
         oppdrag = S.mine.map((q): Sak => {
             const har = Math.min(q.o.n, S.framdrift(q));
             return {
@@ -138,7 +134,8 @@ const sakene = (s: Spill): Sak[] => {
                 av: q.o.n,
             };
         });
-    return S.fulgt ? [...oppdrag, ...eventyret] : [...eventyret, ...oppdrag];
+    // Flere enn fire om gangen er det ingen som har oversikt over.
+    return (S.fulgt ? [...oppdrag, ...resten] : [...resten, ...oppdrag]).slice(0, 5);
 };
 const nokkel = (s: Spill) => {
     const [q] = sakene(s);
@@ -186,7 +183,7 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
             if (paa) settUte(true);
         },
         bildet = (x: Sak) =>
-            x.o ? <Oppdragsbilde o={x.o} ikon={ikon} /> : <img src={ikon[x.ikon]} alt="" />;
+            x.o ? <Oppdragsbilde o={x.o} ikon={ikon} /> : <Provebilde ikon={ikon} navn={x.ikon} />;
     return (
         <section
             className={`taake-maal ${ute ? 'ute' : ''} ${q.lonn ? 'oppdrag' : ''}`}
@@ -233,9 +230,12 @@ export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =>
                         <button
                             key={x.id}
                             type="button"
-                            onClick={() =>
-                                x.o ? s.samfunn.taOppdrag(x.o) : s.samfunn.folgEventyret()
-                            }
+                            onClick={() => {
+                                if (x.o) return s.samfunn.taOppdrag(x.o);
+                                if (x.hos) return s.mestrene.folg(x.hos);
+                                s.sp.gjort.folger = x.id === 'vinge' ? VINGEN : EVENTYRET;
+                                s.samfunn.folgEventyret();
+                            }}
                         >
                             {bildet(x)}
                             <span>{x.tekst}</span>

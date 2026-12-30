@@ -35,6 +35,7 @@ Ikke bare bildene fra før rendringen. Se minst ett bilde per replikk, og flere 
 - **Rolig kamera.** `hast(KP)` og «Kamera nøler» gir ingen varsler, og det er få, faste utsnitt.
 - **Tegningen er ferdig.** Hav, himmel, regn og bakke ser ut som i de godkjente filmene, ikke som en skisse.
 - **Samme folk hele scenen.** Figurer som lagres ferdig tegnet (`fast()`), må ha alt som skiller dem i nøkkelen. I `rwanda` delte flere folk nøkkel, og flyktningene byttet klær der én bit slutter og den neste begynner. Portene så det ikke. `sammenlign.py` ga 17,0, rett under grensen: se alltid på `avvik.png` når noe er langt over de andre.
+- **Se på kameraturene for seg.** I en lang verden uten klipp venter figurene til neste scene ofte rett utenfor bildet. I prøven av `sydpolen` sto Scotts menn oppå hundene til Amundsen mens kameraet flyttet seg, og havet hadde en kant. Portene så det ikke. Se tre bilder i sekundet i hver tur.
 - **Lyd.** Stemme, musikk og teksting er på plass. Stemmen er norsk og bytter ikke klang. Les det `ordtid.py` skriver: mangler de siste ordene i en replikk, ligger de ofte først i den neste, og da må `fra`, `til`, `start` og `slutt` rettes i tidslinja.
 - **I matte:** hver utregning er regnet ut med kode, og skiltet viser aldri noe usant.
 

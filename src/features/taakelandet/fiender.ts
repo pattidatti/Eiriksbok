@@ -15,7 +15,7 @@ import {
 } from './regler/kryp';
 import { krigsmaal, manusmaal, slossKryp, treffManus, type Manus } from './regler/manus';
 import { pakkUt, type Krypdata } from './nett/pakker';
-import { gjor } from './regler/spiller';
+import { gjor, paaOya } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
 import { lyd } from './lyd';
@@ -201,7 +201,14 @@ export class Fiender {
     /** Er det trygt for de små monstrene her? */
     trygt(x: number, z: number) {
         const inne = (b: { x: number; z: number; r: number }) => Math.hypot(b.x - x, b.z - z) < b.r;
-        return this.lys.some(inne) || this.hjem.some(inne);
+        // Bjørnen holder de små monstrene unna.
+        return (
+            this.lys.some(inne) ||
+            this.hjem.some(inne) ||
+            this.s.funn.dyr.ri.evne('skremmer') ||
+            // Når du temmer et dyr, får du være i fred.
+            this.s.temming.naer
+        );
     }
     rekke(k: Kryp) {
         return ARTER[k.dyr].rekke;
@@ -437,6 +444,7 @@ export class Fiender {
                 break;
             case 'spiser':
                 lyd('gurgl', v);
+                if (!k.avAndre) gjor(s.sp, 'lurt');
                 s.tall.vis('Nam!', k.x, y + 1.8, k.z, 'ord', 1);
                 break;
             case 'tent':
@@ -460,7 +468,12 @@ export class Fiender {
                 s.gaXp('slaas', a.xp * k.styrke);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
+                // Det du lærte av krukkemakeren: ild, is, og olje som brenner.
+                if (k.brenner > 0) gjor(s.sp, k.olje > 0 ? 'oljet' : 'brent');
+                if (k.kald > 0) gjor(s.sp, 'knust');
                 s.drepte(k);
+                // På øya er seilet det eneste de har.
+                if (paaOya(s.sp)) break;
                 for (const [t, sjanse] of a.slipp)
                     if (R() < sjanse) s.slippTing(t, 1, k.x, y + 0.8, k.z);
                 const kobber = Math.round(

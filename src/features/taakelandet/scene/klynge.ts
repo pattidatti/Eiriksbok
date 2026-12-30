@@ -50,7 +50,8 @@ const rens = (g: T.BufferGeometry, fin: boolean) => {
         ns = g.attributes.normal.array,
         ta: number[] = [];
     for (let i = 0; i < p.length; i += 9) {
-        let bort = !fin && ns[i + 1] < -0.9 && ns[i + 4] < -0.9;
+        // En duk du kan stå under, har `userData.under`.
+        let bort = !fin && !g.userData.under && ns[i + 1] < -0.9 && ns[i + 4] < -0.9;
         for (const [hx, y0, y1, hz] of vegger) {
             if (bort) break;
             bort = true;
@@ -304,7 +305,7 @@ export class Klynge {
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
             // Skyggen trenger bare de store formene. Lister og vinduer gir ingen skygge du legger merke til.
-            const stort = trinn[kvalitet.hoy ? 1 : 2];
+            const stort = trinn[kvalitet.hoy ? 1 : 3];
             let vist = 0;
             m.onBeforeShadow = () => {
                 vist = g.drawRange.count;

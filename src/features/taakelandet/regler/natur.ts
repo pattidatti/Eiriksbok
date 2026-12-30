@@ -1,6 +1,8 @@
 // Hva som vokser og ligger hvor. Regnes ut likt for alle, rute for rute.
 
-import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt } from './kart';
+import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate } from './kart';
+import { MALMTING } from './malm';
+import { OYA, OYTING } from './oya';
 import { jordtraer, paaJordet } from './jorder';
 import type { Ferdighet, Tingen } from './ting';
 import { bland, jevn, klem, lagTilfeldig, rutetall, stoy } from './tall';
@@ -38,6 +40,10 @@ export type Vekst =
     | 'kobber'
     | 'leire'
     | 'urt'
+    /** Det første du plukker: en pinne, en løs stein, og siv ved vannet. */
+    | 'pinne'
+    | 'smaastein'
+    | 'siv'
     | 'jern'
     | 'varmestein'
     | 'stjernemalm'
@@ -72,6 +78,9 @@ export const BREDDE: Record<Vekst, number> = {
     kobber: 1.15,
     leire: 0,
     urt: 0,
+    pinne: 0,
+    smaastein: 0,
+    siv: 0,
     jern: 1.15,
     varmestein: 1.1,
     stjernemalm: 0.9,
@@ -118,6 +127,12 @@ export const lagRute = (i: number, j: number): Ting[] => {
         z0 = j * RUTE;
     const legg = (slag: Vekst, x: number, z: number, s = 1) =>
         ut.push({ id: `${i},${j},${ut.length}`, slag, x, y: bakke(x, z), z, r: r() * 6.283, s });
+    // På øya der alle begynner, står alt akkurat der det er satt.
+    if (Math.hypot(x0 + RUTE / 2 - OYA.x, z0 + RUTE / 2 - OYA.z) < OYA.r + RUTE) {
+        for (const [slag, x, z, s] of OYTING)
+            if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j) legg(slag, x, z, s);
+        return ut;
+    }
     /** Kjempene her og i rutene rundt. Under dem har ingenting stort fått lys. */
     const kjemper: [number, number, number][] = [];
     for (let b = -1; b <= 1; b++)
@@ -280,7 +295,15 @@ export const lagRute = (i: number, j: number): Ting[] => {
         }
     const kjempe = kjempeI(i, j);
     if (kjempe) legg('gammel', ...kjempe);
-    for (const [slag, x, z, s] of FASTTRE)
+    // Siv i kanten av tjern og elv.
+    for (let k = 0; k < 14; k++) {
+        const x = x0 + r() * RUTE,
+            z = z0 + r() * RUTE,
+            y = vannflate(x, z),
+            h = y > 0.3 ? bakke(x, z) : 99;
+        if (h < y + 0.35 && h > y - 0.4) legg('siv', x, z, 0.85 + r() * 0.35);
+    }
+    for (const [slag, x, z, s] of [...FASTTRE, ...MALMTING])
         if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j) legg(slag, x, z, s);
     // Leirtaket ved elva, og mindre leirhull langs resten av elvebredden.
     if (
@@ -377,7 +400,7 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         ut: [['jern', 2]],
         tilbake: 420,
         niva: 12,
-        trinn: 1,
+        trinn: 2,
     },
     is: {
         navn: 'Iskrystall',
@@ -388,7 +411,7 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         ut: [['iskrystall', 2]],
         tilbake: 420,
         niva: 8,
-        trinn: 1,
+        trinn: 2,
     },
     varmestein: {
         navn: 'Varmestein',
@@ -398,8 +421,8 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         xp: 90,
         ut: [['varmestein', 2]],
         tilbake: 500,
-        niva: 30,
-        trinn: 2,
+        niva: 24,
+        trinn: 3,
     },
     stjernemalm: {
         navn: 'Stjernemalm',
@@ -409,8 +432,8 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         xp: 110,
         ut: [['stjernemalm', 1]],
         tilbake: 600,
-        niva: 25,
-        trinn: 2,
+        niva: 32,
+        trinn: 3,
     },
     silke: {
         navn: 'Silkesekk',
@@ -429,6 +452,33 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         xp: 28,
         ut: [['fett', 2]],
         tilbake: 420,
+    },
+    pinne: {
+        navn: 'Pinne',
+        redskap: 'hand',
+        ferdighet: 'hogge',
+        liv: 1,
+        xp: 2,
+        ut: [['tre', 1]],
+        tilbake: 45,
+    },
+    smaastein: {
+        navn: 'Løs stein',
+        redskap: 'hand',
+        ferdighet: 'grave',
+        liv: 1,
+        xp: 2,
+        ut: [['stein', 1]],
+        tilbake: 45,
+    },
+    siv: {
+        navn: 'Siv',
+        redskap: 'hand',
+        ferdighet: 'dyrke',
+        liv: 1,
+        xp: 4,
+        ut: [['siv', 2]],
+        tilbake: 60,
     },
     urt: {
         navn: 'Urter',

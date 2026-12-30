@@ -6,7 +6,7 @@ import type { Annen } from './nett/andre';
 import type { Bragd } from './nett/pakker';
 import { GARDER } from './regler/gardene';
 import { HENT, type Ting } from './regler/natur';
-import { gjor, maksLiv } from './regler/spiller';
+import { felte, gjor, maksLiv, paaOya } from './regler/spiller';
 import { REDSKAP } from './regler/ting';
 import { FLAGG } from './nett/pakker';
 import { erTre } from './scene/natur';
@@ -170,7 +170,8 @@ export class Samspill {
     /** En annen svinger øksa. Treet foran hen rister hos deg også, og hugget teller hvis dere er to om det. */
     andreHugg(a: Annen) {
         const { s } = this;
-        if (s.hule || this.avstand(a) > 60) return;
+        // På øya har hver sine egne trær, så en hel klasse kan hogge på likt.
+        if (s.hule || paaOya(s.sp) || this.avstand(a) > 60) return;
         const v = a.f.r;
         setTimeout(() => {
             const x = a.f.x + Math.sin(v) * 1.2,
@@ -193,7 +194,8 @@ export class Samspill {
     /** Treet ditt går i bakken. Svarer med navnet på den som hogde sammen med deg. */
     mittTre(t: Ting, vei: number) {
         const { s } = this;
-        if (s.nett?.naer) s.nett.si(['tre', +t.x.toFixed(1), +t.z.toFixed(1), +vei.toFixed(2)]);
+        if (s.nett?.naer && !paaOya(s.sp))
+            s.nett.si(['tre', +t.x.toFixed(1), +t.z.toFixed(1), +vei.toFixed(2)]);
         const h = this.hugg.get(t.id);
         this.hugg.delete(t.id);
         this.nylig = { t, naar: s.naa, navn: '' };
@@ -227,7 +229,8 @@ export class Samspill {
     /** En annen felte et tre. Du ser det falle, og hogde du i det, er halve æren og veden din. */
     treFalt(fra: number, x: number, z: number, vei: number) {
         const { s } = this;
-        if (s.hule || this.varLikt(x, z, 1, s.nett?.andre.liste.get(fra)?.navn ?? '')) return;
+        if (s.hule || paaOya(s.sp)) return;
+        if (this.varLikt(x, z, 1, s.nett?.andre.liste.get(fra)?.navn ?? '')) return;
         const t = this.treVed(x, z, 1);
         if (!t) return;
         const mitt = s.naa - (this.mine.get(t.id) ?? -99) < ILAG,
@@ -240,7 +243,7 @@ export class Samspill {
         lyd('knak', Math.max(0, 1 - Math.hypot(x - s.jeg.x, z - s.jeg.z) / 60));
         if (!mitt) return;
         s.gaXp(HENT[t.slag]!.ferdighet, HENT[t.slag]!.xp);
-        gjor(s.sp, 'hogd');
+        felte(s.sp);
         gjor(s.sp, 'hentet');
         this.felteSammen(t, h?.navn ?? '');
     }

@@ -1,0 +1,34 @@
+{
+  "film": "sydpolen",
+  "tittel": "Kappløpet mot Sydpolen: hvorfor vant Amundsen?",
+  "kilde": "/historie/norge-i-moderne-tid/kapplopet-mot-sydpolen",
+  "varighet": 227.87,
+  "laget": "2026-12-30T01:28:10Z",
+  "utgave": "172203f56484",
+  "kapitler": [
+    {
+      "navn": "Teltet i snøen",
+      "start": 0
+    },
+    {
+      "navn": "Den hemmelige planen",
+      "start": 29.1
+    },
+    {
+      "navn": "De beste lærerne",
+      "start": 71.2
+    },
+    {
+      "navn": "Mat, flagg og hunder",
+      "start": 98.9
+    },
+    {
+      "navn": "Først på polen",
+      "start": 143.9
+    },
+    {
+      "navn": "Veien tilbake",
+      "start": 180.5
+    }
+  ]
+}

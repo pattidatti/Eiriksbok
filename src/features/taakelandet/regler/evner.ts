@@ -4,19 +4,28 @@ import { BYGG, BYGGTING } from './teig';
 import { KLOSS, KLOSSER } from './klosser';
 import { HENT, type Vekst } from './natur';
 import { niva, type Spiller } from './spiller';
-import { OPPSKRIFTER, TING, UTSTYRNAVN, type Ferdighet } from './ting';
+import { FLYNIVA, arvet } from './vinge';
+import { SEKKENE, OPPSKRIFTER, TING, UTSTYRNAVN, type Ferdighet } from './ting';
 
-type Evne = { f: Ferdighet; niva: number; ikon: string; navn: string; om: string };
+type Evne = {
+    f: Ferdighet;
+    niva: number;
+    ikon: string;
+    navn: string;
+    om: string;
+    /** Nivået før, for dem som hadde vingen før du måtte bygge den. Ingen mister noe de har. */
+    foer?: number;
+};
 // prettier-ignore
 export const EVNER = {
     trefall:    { f: 'hogge', niva: 3, ikon: 'tre', navn: 'Trefall', om: 'Treet som faller, tar med seg trærne det treffer.' },
     dobbelved:  { f: 'hogge', niva: 7, ikon: 'tre', navn: 'God ved', om: 'Hvert fjerde tre gir dobbelt så mye.' },
-    virvelhugg: { f: 'hogge', niva: 12, ikon: 'oks1', navn: 'Virvelhugg', om: 'Det tredje hugget treffer alle trær rundt deg.' },
-    letthogg:   { f: 'hogge', niva: 18, ikon: 'oks2', navn: 'Ett hugg', om: 'Små trær faller på første hugg.' },
+    virvelhugg: { f: 'hogge', niva: 12, ikon: 'oks2', navn: 'Virvelhugg', om: 'Det tredje hugget treffer alle trær rundt deg.' },
+    letthogg:   { f: 'hogge', niva: 18, ikon: 'oks3', navn: 'Ett hugg', om: 'Små trær faller på første hugg.' },
     skogvokter: { f: 'hogge', niva: 25, ikon: 'tre', navn: 'Skogvokter', om: 'Trærne du feller, vokser opp igjen dobbelt så fort.' },
     malmsyn:    { f: 'grave', niva: 3, ikon: 'kobbermalm', navn: 'Malmsyn', om: 'Malm og leire i nærheten glitrer.' },
     sprenge:    { f: 'grave', niva: 6, ikon: 'ild', navn: 'Sprengning', om: 'Ildkrukkene dine knuser stein og malm.' },
-    dyptak:     { f: 'grave', niva: 12, ikon: 'hakke1', navn: 'Dypt hakk', om: 'Det tredje hakket er dobbelt så sterkt.' },
+    dyptak:     { f: 'grave', niva: 12, ikon: 'hakke2', navn: 'Dypt hakk', om: 'Det tredje hakket er dobbelt så sterkt.' },
     rikaare:    { f: 'grave', niva: 18, ikon: 'jern', navn: 'Rik åre', om: 'Hver femte malm gir dobbelt så mye.' },
     storfisk:   { f: 'fiske', niva: 4, ikon: 'fisk', navn: 'Storfisk', om: 'Av og til får du to fisker på én gang.' },
     skattefiske:{ f: 'fiske', niva: 8, ikon: 'gullskaal', navn: 'Skattefiske', om: 'Av og til kroker du noe helt annet enn fisk.' },
@@ -30,21 +39,27 @@ export const EVNER = {
     rauskokk:   { f: 'koke', niva: 10, ikon: 'suppe', navn: 'Raus kokk', om: 'Hver tredje rett blir til to.' },
     storkrukke: { f: 'brygge', niva: 5, ikon: 'olje', navn: 'Store krukker', om: 'Krukkene dine rekker lenger ut.' },
     raskhand:   { f: 'brygge', niva: 9, ikon: 'ild', navn: 'Rask hånd', om: 'Hver fjerde krukke du kaster, har du fortsatt i sekken.' },
-    seil:       { f: 'sy', niva: 5, ikon: 'vinge', navn: 'Større seil', om: 'Vingen synker saktere, så du kommer lenger.' },
-    silkeseil:  { f: 'sy', niva: 12, ikon: 'silke', navn: 'Silkeseil', om: 'Vingen er lett som en fjær. Du kan sveve over hele dalen.' },
-    byks:       { f: 'slaas', niva: 3, ikon: 'vaapen1', navn: 'Byks', om: 'Du kaster deg lenger fram når du slår.' },
-    stupslag:   { f: 'slaas', niva: 5, ikon: 'vaapen2', navn: 'Stupslag', om: 'Slå mens du er i lufta, og smell i bakken.' },
-    virvel:     { f: 'slaas', niva: 9, ikon: 'vaapen3', navn: 'Virvel', om: 'Det tredje slaget treffer alle rundt deg.' },
-    rullehugg:  { f: 'slaas', niva: 14, ikon: 'vaapen2', navn: 'Rullehugg', om: 'Et slag rett etter en rull er dobbelt så hardt.' },
-    livsgnist:  { f: 'slaas', niva: 20, ikon: 'vaapen3', navn: 'Livsgnist', om: 'Du får igjen litt liv når du slår ned et monster.' },
+    sterksom:   { f: 'sy', niva: 5, ikon: 'klaer1', navn: 'Sterke sømmer', om: 'Klærne dine tar av for litt av hvert slag.' },
+    varmeklaer: { f: 'sy', niva: 12, ikon: 'klaer3', navn: 'Varme klær', om: 'Du får tilbake liv fortere, også ute i villmarka.' },
+    seil:       { f: 'sy', niva: 17, foer: 5, ikon: 'vinge', navn: 'Større seil', om: 'Vingen synker saktere, så du kommer lenger.' },
+    silkeseil:  { f: 'sy', niva: 24, foer: 12, ikon: 'silke', navn: 'Silkeseil', om: 'Vingen er lett som en fjær. Du kan sveve over hele dalen.' },
+    byks:       { f: 'slaas', niva: 3, ikon: 'vaapen2', navn: 'Byks', om: 'Du kaster deg lenger fram når du slår.' },
+    stupslag:   { f: 'slaas', niva: 5, ikon: 'vaapen3', navn: 'Stupslag', om: 'Slå mens du er i lufta, og smell i bakken.' },
+    virvel:     { f: 'slaas', niva: 9, ikon: 'vaapen5', navn: 'Virvel', om: 'Det tredje slaget treffer alle rundt deg.' },
+    rullehugg:  { f: 'slaas', niva: 14, ikon: 'vaapen3', navn: 'Rullehugg', om: 'Et slag rett etter en rull er dobbelt så hardt.' },
+    livsgnist:  { f: 'slaas', niva: 20, ikon: 'vaapen5', navn: 'Livsgnist', om: 'Du får igjen litt liv når du slår ned et monster.' },
     kattefot:   { f: 'klatre', niva: 3, ikon: 'klaer1', navn: 'Kattefot', om: 'Du tåler å falle dobbelt så langt.' },
-    vindkast:   { f: 'klatre', niva: 5, ikon: 'vinge', navn: 'Vindkast', om: 'Hopp mens du svever, og vinden løfter deg én gang.' },
+    godtgrep:   { f: 'klatre', niva: 5, ikon: 'tau', navn: 'Godt grep', om: 'Du blir mye mindre sliten når du klatrer.' },
+    vindkast:   { f: 'klatre', niva: 24, foer: 5, ikon: 'vinge', navn: 'Vindkast', om: 'Hopp mens du svever, og vinden løfter deg én gang.' },
     fjellgeit:  { f: 'klatre', niva: 9, ikon: 'tau', navn: 'Fjellgeit', om: 'Du klatrer nesten dobbelt så fort.' },
-    hoyhopp:    { f: 'klatre', niva: 14, ikon: 'klaer2', navn: 'Høyhopp', om: 'Du hopper mye høyere enn før.' },
-    medvind:    { f: 'klatre', niva: 20, ikon: 'vinge', navn: 'Medvind', om: 'Hopp tre ganger mens du svever. Vinden løfter deg hver gang.' },
+    hoyhopp:    { f: 'klatre', niva: 14, ikon: 'klaer3', navn: 'Høyhopp', om: 'Du hopper mye høyere enn før.' },
+    medvind:    { f: 'klatre', niva: 30, foer: 20, ikon: 'vinge', navn: 'Medvind', om: 'Hopp tre ganger mens du svever. Vinden løfter deg hver gang.' },
 } satisfies Record<string, Evne>;
 export type Evnen = keyof typeof EVNER;
-export const kan = (s: Spiller, e: Evnen) => niva(s, EVNER[e].f) >= EVNER[e].niva;
+export const kan = (s: Spiller, e: Evnen) => {
+    const q: Evne = EVNER[e];
+    return niva(s, q.f) >= (arvet(s) ? (q.foer ?? q.niva) : q.niva);
+};
 
 export type Belonning = { niva: number; navn: string; om: string; ikon: string; evne?: boolean };
 const STAMME: Partial<Record<Vekst, string>> = {
@@ -62,6 +77,13 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
         const ut: Record<string, Belonning[]> = {},
             legg = (q: Ferdighet, b: Belonning) => (ut[q] ??= []).push(b);
         for (const e of Object.values(EVNER)) legg(e.f, { ...e, evne: true });
+        legg('klatre', {
+            niva: FLYNIVA,
+            navn: 'Prøvetur med Falk',
+            om: 'Nå tåler du høyden. Falk på Utkikken lar deg prøve en glidevinge.',
+            ikon: 'vinge',
+            evne: true,
+        });
         for (const o of OPPSKRIFTER)
             legg(
                 o.ferdighet,
@@ -75,9 +97,9 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                     : 'sekk' in o.ut
                       ? {
                             niva: o.niva,
-                            navn: `Sekk med ${o.ut.sekk} plasser`,
-                            om: 'Du kan bære mer.',
-                            ikon: 'sekk',
+                            navn: SEKKENE[o.ut.sekk].navn,
+                            om: `Du kan bære mer: ${SEKKENE[o.ut.sekk].plasser} plasser.`,
+                            ikon: `sekk${o.ut.sekk}`,
                         }
                       : {
                             niva: o.niva,

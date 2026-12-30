@@ -194,7 +194,7 @@ const Styringen = ({ s }: { s: Spill }) => (
         </div>
         <ul>
             {[
-                ['Mellomrom', 'Hopp og svev'],
+                ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
                 ['Shift', 'Rull unna'],
                 ['E', 'Bruk det du står ved'],
                 ['C', 'Gå av deg selv'],
@@ -314,18 +314,37 @@ export const Pause = ({ s }: { s: Spill }) => {
                         </div>
                     </section>
                     <Bildene s={s} />
-                    {!s.nett && (
-                        <button
-                            type="button"
-                            className="fare"
-                            onClick={() => {
-                                if (!sikker) return settSikker(true);
-                                s.glem();
-                            }}
-                        >
-                            {sikker ? 'Ja, slett alt' : 'Begynn helt på nytt'}
-                        </button>
-                    )}
+                    <section className="taake-forfra">
+                        {sikker ? (
+                            <>
+                                {/* «Nei» står der fingeren alt er, så et dobbelttrykk ikke sletter noe. */}
+                                <button key="nei" type="button" onClick={() => settSikker(false)}>
+                                    Nei, behold alt
+                                </button>
+                                <button
+                                    key="ja"
+                                    type="button"
+                                    className="fare"
+                                    onClick={() => s.glem()}
+                                >
+                                    Ja, slett alt
+                                </button>
+                                <small>
+                                    Da mister du alt du har laget, funnet og bygd. Det kan ikke
+                                    gjøres om.
+                                </small>
+                            </>
+                        ) : (
+                            <button
+                                key="spor"
+                                type="button"
+                                className="fare"
+                                onClick={() => settSikker(true)}
+                            >
+                                Begynn på nytt
+                            </button>
+                        )}
+                    </section>
                 </div>
                 {mus && <Styringen s={s} />}
             </div>

@@ -384,7 +384,19 @@ export const nyMinne = () => ({
     klar: false,
 });
 export type Minne = ReturnType<typeof nyMinne>;
-const SYSLER = [null, 'hamre', 'feie', 'vinke', 'prate', 'sitte', 'ri', 'baere', 'hjelpe', 'juble'],
+const SYSLER = [
+        null,
+        'hamre',
+        'feie',
+        'vinke',
+        'prate',
+        'sitte',
+        'ri',
+        'baere',
+        'hjelpe',
+        'juble',
+        'peke',
+    ],
     HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost'],
     naa = new Float32Array(NOKLER);
 const LEST = new Float32Array(LEDD.length);
@@ -611,6 +623,9 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
         Z.nikk -= Z.boy * 0.5 * (steg + 0.2);
         Z.se = -Z.vri * 0.85;
     }
+    // Skjoldet holdes foran kroppen, også midt i et slag.
+    if (m.skjold > 0 && f.utstyr?.skjold)
+        mot(p({ vs: -0.62, vr: -0.2, vu: 0.34, va: -1.3 }), m.skjold * (f.slag < 0 ? 0.9 : 0.75));
     if (f.fisker >= 0) {
         const s = f.fisker,
             ut = jevn(s, 0.12, 0.2),
@@ -906,6 +921,21 @@ const syssel = (f: Figur, t: number, u: number) => {
                 vs: -0.25 - 0.3 * Math.sin(t * 1.9 + u),
                 va: -1.1,
                 nikk: 0.07 * Math.sin(t * 4.1 + u),
+            }),
+            1
+        );
+    else if (f.gjor === 'peke')
+        // Armen rett fram, med et lite rykk i hånda: der borte!
+        mot(
+            p({
+                hs: -1.5 + 0.06 * Math.sin(t * 7 + u),
+                hr: 0,
+                hu: -0.08,
+                ha: -0.06,
+                nikk: -0.04,
+                se: 0,
+                boy: 0.05,
+                vri: 0.12,
             }),
             1
         );

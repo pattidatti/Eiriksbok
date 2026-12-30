@@ -545,6 +545,8 @@ export class Smaatt {
             const f = q.f,
                 gjort = this.gjort(f),
                 glimt = klem(1 - q.d / 60, 0, 1);
+            // Vinden ser du først når du har noe å fange den med.
+            if (f.slag === 'vindhull' && !this.s.kropp.harVinge) continue;
             switch (f.slag) {
                 case 'krukker':
                     q.plasser.forEach(([x, y, z], i) => {

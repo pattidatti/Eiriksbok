@@ -1,7 +1,7 @@
 // Himmelen, sola, disen, tåka og skyene. Et døgn i spillet varer seksten minutter.
 
 import * as T from 'three';
-import { landIPunkt } from '../regler/kart';
+import { markI } from '../regler/kart';
 import { bland, jevn, klem } from '../regler/tall';
 import { felles, gradIStoff, hentStoy, kvalitet } from './bygg';
 import { lagSkyggekart, slippSkyggekart } from './lettelys';
@@ -47,6 +47,8 @@ export class Himmel {
     readonly dis = new T.FogExp2('#c3d5f2', 0.00023);
     /** Klokka i timer. */
     klokke = 9;
+    /** Hvor fort sola går. Settes av dagen.ts den første dagen. */
+    fart = 1;
     /** Er du under et tak i et hus som noen har bygd? */
     iHus = false;
     private inne = 0;
@@ -57,6 +59,8 @@ export class Himmel {
     sky = 0;
     bue = 0;
     morgendis = 0;
+    /** 0-1: tåke så tett at du bare ser det som er like ved deg. Båtturen legger den mellom øya og landet. */
+    skodde = 0;
     private kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
     private bilde = 1;
     private topp = new T.Color();
@@ -227,12 +231,13 @@ export class Himmel {
             hopp = Math.abs(x - l.x) + Math.abs(z - l.z) > 60;
         if ((l.vent -= dt) < 0 || hopp) {
             l.vent = 0.3;
-            landIPunkt(x, z, W);
+            markI(x, z, W);
             let sum = 0;
             m.r = m.g = m.b = m.mye = m.lav = m.lys = 0;
             m.tett = 0;
             for (let i = 0; i < 6; i++) sum += W[i];
-            sum = Math.max(sum, 0.001);
+            // Ute på havet er det ingen landsdel. Da er lufta som ved Kysten. Ellers ble alle skygger svarte.
+            if (sum < 0.02) W[2] = sum = 1;
             STIL.luft.forEach(([f, mye, tett, lav, lys], i) => {
                 const k = W[i] / sum;
                 A.set(f);
@@ -253,7 +258,7 @@ export class Himmel {
         return l;
     }
     oppdater(dt: number, mal: T.Vector3) {
-        this.klokke = (this.klokke + (dt * 24) / DOGN) % 24;
+        this.klokke = (this.klokke + (dt * 24 * this.fart) / DOGN) % 24;
         const k = this.klokke,
             alle = STIL.stemning;
         let i = 0;
@@ -347,12 +352,20 @@ export class Himmel {
             // Står det på vent fra før, skal det bli stående. Det aller første bildet må ha et skyggekart.
             if ((this.bilde = 1 - this.bilde) === 0) this.sol.shadow.needsUpdate = true;
         }
+        const sk = this.skodde * (1 - u);
+        if (sk > 0) {
+            this.horisont.lerp(A.setRGB(0.5, 0.6, 0.72).multiplyScalar(1 - n * 0.78), sk * 0.92);
+            this.varm.lerp(this.horisont, sk);
+            this.sol.intensity *= 1 - sk * 0.7;
+        }
         this.dis.color.copy(this.horisont);
         this.dis.density = bland(
             0.00019 * STIL.dis * luft.tett * (1 + this.regn * 0.5) * bland(1, o.tett, g),
             0.021,
             u
         );
+        // Tåka letter fort på slutten, så landet trer fram langt borte lenge før den er helt borte.
+        this.dis.density += 0.07 * sk ** 3;
         const tid = felles.tid.value;
         felles.skyer.value.set(
             tid * 0.0016,
@@ -363,7 +376,7 @@ export class Himmel {
         skjerm(this.topp, un.topp.value);
         skjerm(this.horisont, un.dis.value);
         skjerm(this.varm, un.varm.value);
-        un.hule.value = u;
+        un.hule.value = Math.max(u, jevn(sk, 0.1, 0.75));
         un.gra.value = g;
         un.bue.value = this.bue * (1 - n) * (1 - u);
         skjerm(u > 0.5 ? this.horisont : this.varm, felles.disSol.value);

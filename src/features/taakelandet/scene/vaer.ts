@@ -76,7 +76,7 @@ const TOPPUNKT = `attribute vec4 fro; attribute vec4 sted; attribute vec2 mer;
   } else if (vArt.x < 3.5) a = smoothstep(.17, .03, abs(r - .8)) + .5 * smoothstep(.12, .02, abs(r - .45));
   else {
    float n = texture2D(stoyT, vU * vec2(.13, .07) + vArt.yz + vec2(tid * .004, 0.)).r;
-   a = smoothstep(1., .25, length(vU * vec2(1., 1.05)) + (.5 - n) * .9) * smoothstep(-.72, -.2, vU.y) * .72;
+   a = smoothstep(1., .25, length(vU * vec2(1., 1.05)) + (.5 - n) * .9) * smoothstep(-.72, -.2, vU.y) * smoothstep(1., .6, max(abs(vU.x), vU.y)) * .72;
   }
   a *= vF.a; if (a < .008) discard;
   gl_FragColor = vec4(vF.rgb * vLys, a);

@@ -1,14 +1,14 @@
 // Lager de store skapningene i en egen tråd, så spillet aldri hakker når en av dem kommer over åsen.
 
 import type { Kjempeslag } from '../regler/kjemper';
-import { KJEMPEMODELL } from './kjempemodeller';
+import { kjempeform, type Kjempeutgave } from './kjempemodeller';
 import type { Tall } from './modellarbeider';
 
-export type Kjempebestilling = { slag: Kjempeslag; grov: boolean };
+export type Kjempebestilling = { slag: Kjempeslag; utgave: Kjempeutgave };
 export type Kjempelevering = Kjempebestilling & { geo: Tall; si: Uint8Array };
 
 self.onmessage = (e: MessageEvent<Kjempebestilling>) => {
-    const g = KJEMPEMODELL[e.data.slag].geo(e.data.grov),
+    const g = kjempeform(e.data.slag, e.data.utgave),
         alle: ArrayBuffer[] = [],
         geo: Tall = [];
     for (const [navn, a] of Object.entries(g.attributes)) {

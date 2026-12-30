@@ -2,17 +2,22 @@
 
 import type { Teig } from './teig';
 import type { Tatt } from './verden';
+import { BRYGGA, START } from './oya';
 import {
-    MAKSSEKK,
-    PLASSER,
+    TOMT,
+    antall,
     livAv,
     nivaFor,
     nullXp,
+    sekktrinn,
     tomSekk,
     type Ferdighet,
     type Sekk,
+    type Tingen,
+    type Trinn,
     type Utstyr,
     type Xp,
+    TING,
 } from './ting';
 
 /** `mistet` er sekken fra et fall. Resten er ting det ikke var plass til. */
@@ -53,23 +58,24 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         navn,
         utseende,
         liv: 0,
-        penger: 5,
+        penger: 0,
         sekk: tomSekk(),
         bank: tomSekk(40),
         xp: nullXp(),
-        utstyr: { vaapen: 0, oks: 0, hakke: 0, klaer: 0 },
+        // Du begynner med to tomme hender og fire lommer. Resten lager du selv.
+        utstyr: { ...TOMT },
         gjort: {},
         kart: '',
         steder: [0],
         teig: null,
         oppdrag: null,
         skjote: false,
-        // Nær kanten av Utkikken med hele dalen foran seg, men ikke oppå hverandre når en klasse
-        // begynner samtidig. De lengst til høyre står lenger bak, så alle ser kista, også på telefon.
-        x: 24.4 + ((utseende * 0.618) % 1) * 2.4,
-        z: 309 + ((utseende * 0.618) % 1) * 3 + ((utseende * 0.755) % 1) * 2.2,
+        // På stranda, spredt litt, så en klasse som begynner samtidig, ikke står oppå hverandre.
+        x: START.x + (((utseende * 0.618) % 1) - 0.5) * START.bredde,
+        z: START.z + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
+    s.gjort.trinn = 1;
     return s;
 };
 export const niva = (s: Spiller, f: Ferdighet) => nivaFor(s.xp[f]);
@@ -85,16 +91,33 @@ export const tren = (s: Spiller, f: Ferdighet, xp: number) => {
 };
 export const gjor = (s: Spiller, hva: string, n = 1) => (s.gjort[hva] = (s.gjort[hva] ?? 0) + n);
 
+/** Et tre er felt. De som er felt med kobberøks eller bedre, telles for seg: det er dem Tyra vil se. */
+export const felte = (s: Spiller) => {
+    gjor(s, 'hogd');
+    if (s.utstyr.oks > 1) gjor(s, 'hogd:kobber');
+};
+
 /** Hvor mange ganger eleven har gjort noe. «slag:*» teller alt som begynner med «slag:». */
 export const teller = (s: Spiller, hva: string) =>
-    hva.endsWith('*')
-        ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
-        : (s.gjort[hva] ?? 0);
+    // Det du har med deg av én ting, også det folk tar vare på.
+    hva.startsWith('har:')
+        ? antall(s.sekk, hva.slice(4) as Tingen) + antall(s.bank, hva.slice(4) as Tingen)
+        : hva.endsWith('*')
+          ? Object.keys(s.gjort).filter((k) => k.startsWith(hva.slice(0, -1))).length
+          : (s.gjort[hva] ?? 0);
 
+/** Er eleven fortsatt på øya der alle begynner? */
+export const paaOya = (s: Pick<Spiller, 'gjort'>) => !s.gjort.iland;
 export type Sted =
-    | 'vingekiste'
-    | 'eng'
-    | 'hind'
+    /** Et sted på øya. Navnet etter kolonet er plassen i OYSTED. */
+    | `oy:${string}`
+    /** En av mestrene i byen, med rollen etter kolonet. */
+    | `mester:${string}`
+    | 'vinge'
+    /** Et ørnereir du ikke har vært ved, og en topp du ikke har tatt. */
+    | 'reir'
+    | 'topp'
+    | 'stall'
     | 'tre'
     | 'ledig'
     | 'teig'
@@ -140,19 +163,39 @@ export const LYSENE = [
     { id: 'taake', sted: 'Vesttåka', tekst: 'Det som bor i Tåka', gjort: 'sett:taake' },
 ] as const;
 /**
- * Målene er ett eventyr: vingen, enga, den første natta, trollhula, byen, gården og kjempa. Hvert av dem
- * viser fram noe som skjer i verden. Håndverket er med vilje ikke her. Det finner eleven når hen vil ha mer.
+ * Målene tar eleven gjennom spillet, én ting om gangen. På øya lærer hen hvert håndverk ved å trenge det: øksa
+ * gir ved, veden gir ei bru, brua gir siv, og sivet gir en sekk. Det siste som lages, er båten til fastlandet.
+ * Der tar mestrene i byen over. Alt på øya regnes som gjort når eleven er i land (`iland`).
  */
 // prettier-ignore
 export const MAAL: Maal[] = [
-    til('vinge', 'Åpne kista', 'bygg:kiste', 'vinge', 1, 'vingekiste'),
-    til('svevd', 'Løp utfor stupet', 'vinge', 'landet', 1, 'eng', ['svevd', 'skjote', 'teig']),
-    til('tyver', 'Jag tyvene bort fra kista', 'vaapen0', 'tyver', 1, 'eng', ['skjote', 'teig']),
-    til('skjote', 'Åpne kista de ville ha', 'bygg:kiste', 'skjote', 1, 'eng', ['teig']),
-    til('venn', 'Bli venn med hinden', 'urt', 'ri', 1, 'hind', ['sovet']),
-    til('hogg', 'Fell et stort tre', 'oks0', 'hogd', 1, 'tre', ['sovet']),
+    // Stranda.
+    til('tora', 'Gå bort til Tora', 'tegn:folk', 'mott:tora', 1, 'oy:tora', ['iland']),
+    til('plukk', 'Plukk tre pinner og en stein', 'tre', 'plukk', 4, 'oy:pinner', ['lagd:oks1', 'iland']),
+    til('oks', 'Lag ei øks på stubben', 'oks1', 'lagd:oks1', 1, 'oy:stubbe', ['iland']),
+    til('hogg', 'Hogg ned et tre', 'oks1', 'hogd', 1, 'oy:skog', ['iland']),
+    til('bru', 'Reparer brua', 'kloss:gulv', 'oy:planke', 5, 'oy:bru', ['oy:bru', 'iland']),
+    // Tunet.
+    til('siv', 'Plukk siv ved tjernet', 'siv', 'plukk:siv', 8, 'oy:siv', ['lagd:sekk1', 'iland']),
+    til('sekk', 'Flett en sekk hos Runa', 'sekk1', 'lagd:sekk1', 1, 'oy:runa', ['iland']),
+    til('fisk', 'Få en fisk på kroken', 'fisk', 'fisket', 1, 'oy:dupp', ['iland']),
+    til('mat', 'Stek fisken og spis den', 'stekfisk', 'spist', 1, 'oy:baal', ['iland']),
+    til('hakke', 'Lag ei hakke', 'hakke1', 'lagd:hakke1', 1, 'oy:runa', ['iland']),
+    til('ras', 'Hakk deg gjennom raset', 'hakke1', 'oy:stein', 5, 'oy:ras', ['oy:ras', 'iland']),
+    // Nordsida.
+    til('klubbe', 'Lag ei klubbe hos Sverre', 'vaapen1', 'lagd:klubbe', 1, 'oy:sverrebenk', ['iland']),
+    til('dukke', 'Øv på halmdukkene', 'vaapen1', 'oy:dukke', 3, 'oy:dukker', ['lagd:skjold1', 'iland']),
+    til('skjold', 'Lag et skjold', 'skjold1', 'lagd:skjold1', 1, 'oy:sverrebenk', ['iland']),
+    til('seil', 'Ta seilet tilbake fra tussene', 'vaapen1', 'oy:seil', 1, 'oy:leir', ['iland']),
+    til('baat', 'Gjør båten ferdig', 'tegn:baat', 'oy:baat', 1, 'oy:baat', ['iland']),
+    til('reis', 'Seil til fastlandet', 'tegn:baat', 'iland', 1, 'oy:baat'),
+    // Byen og mestrene. Embla ser deg fra knausen, og det første sverdet smir du av malm du har hakket selv.
+    til('by', 'Gå mot byen. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
+    til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
+    til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
+    til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),
     til('teig', 'Velg stedet der du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
-    // Den første natta. Teltet og bålet får du til med det som lå i kista.
+    // Den første natta ute.
     til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet']),
     til('baal', 'Tenn et bål', 'ild', 'baal', 1, 'teig', ['sovet', 'storforbi']),
     til('natt', 'Sitt ved bålet til det blir mørkt', 'ild', 'storforbi', 1, 'teig', ['sovet']),
@@ -160,46 +203,111 @@ export const MAAL: Maal[] = [
     // Dagen etter: ild i hendene, og noe som bor under bakken.
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
     til('trollhule', 'Finn ut hva som snorker under haugen', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),
-    til('by', 'Gå til byen. Noen venter på deg', 'bygg:port', 'mottatt', 1, 'port'),
-    til('sverd', 'Smi ditt første sverd', 'vaapen1', 'lagd:sverd1', 1, 'smie', ['kjempe:dal']),
     til('tavla', 'Les tavla på torget', 'bygg:banner', 'tavlelest', 1, 'tavle', ['oppdrag']),
-    til('gard', 'Jag tussene bort fra Solbakken', 'vaapen1', 'gard:*', 1, 'gard'),
+    til('gard', 'Jag tussene bort fra Solbakken', 'vaapen2', 'gard:*', 1, 'gard'),
+    til('rustning', 'Smi en hjelm av kobber', 'hjelm2', 'lagd:hjelm2', 1, 'mester:smed', ['lagd:hjelm3', 'kjempe:dal']),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Finn bålet nede i rom 6', 'iskrystall', 'rom', 6, 'grotte'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
+    til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),
+    til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
     til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
     til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15, 'rart'),
+    // Vingen tar uker å bygge, så den står aldri i veien for det andre. Se `vingemaal` i vinge.ts.
+    til('vinge', 'Bygg en glidevinge med Falk', 'vinge', 'vinge', 1, 'vinge'),
 ];
 export const naaMaal = (s: Spiller) => MAAL.find((m) => !m.ferdig(s)) ?? null;
 /** Det som er nytt i historien siden de første spilte. Den som er forbi det, skal ikke sendes tilbake. */
 const FORBI = ['landet', 'tyver', 'baal', 'storforbi', 'sovet', 'kast'],
     BYEN = ['trollhule', 'mottatt', 'tavlelest'];
+/** Før begynte alt utstyr på null, og kobber var nummer én. Nå er null ingenting. */
+const nyeTrinn = (s: Spiller) => {
+    const u = s.utstyr as Partial<Utstyr>,
+        opp = (n = 0) => [1, 2, 3, 5][n] as Trinn;
+    s.utstyr = {
+        ...TOMT,
+        vaapen: opp(u.vaapen),
+        oks: opp(u.oks),
+        hakke: opp(u.hakke),
+        klaer: ([0, 1, 3] as Trinn[])[u.klaer ?? 0],
+    };
+    // Alle som spilte før, har hatt minst seksten plasser.
+    const n = s.sekk.length,
+        plasser = n < 15 ? 16 : n === 15 ? 20 : n === 18 ? 24 : n;
+    while (s.sekk.length < plasser) s.sekk.push(null);
+    // De som alt var i gang, har vært på fastlandet hele tida. Resten begynner på øya.
+    const g = s.gjort;
+    if (g.vinge || g.hogd || g.skjote || g.teig || s.teig || s.skjote)
+        for (const k of ['iland', 'landet', 'stang', 'vinge']) g[k] ??= 1;
+    else Object.assign(s, nySpiller(s.navn, s.utseende));
+};
 /** Gjør en gammel lagring klar for det som er nytt. */
 export const fornyMaal = (s: Spiller) => {
+    if (!s.gjort.trinn) nyeTrinn(s);
     const g = s.gjort;
+    g.trinn = 1;
+    s.utstyr = { ...TOMT, ...s.utstyr, sekk: sekktrinn(s.sekk.length) };
     s.oppdragene ??= [];
     if (s.oppdrag) {
         s.oppdragene.unshift(s.oppdrag);
         s.oppdrag = null;
     }
-    // Alle har fått større sekker, også de som alt hadde kjøpt eller sydd en.
-    const n = s.sekk.length,
-        plasser = n < 15 ? PLASSER : n === 15 ? 20 : n === 18 ? MAKSSEKK : n;
-    while (s.sekk.length < plasser) s.sekk.push(null);
     if (s.teig) g.teig ??= 1;
     if (!g.buen) {
         g.buen = 1;
-        if (s.teig || (g.hogd ?? 0) > 2 || g.hule) for (const k of FORBI) g[k] ??= 1;
+        if (s.teig || (g.iland && (g.hogd ?? 0) > 2) || g.hule) for (const k of FORBI) g[k] ??= 1;
         if (g.hule || g['lagd:sverd1']) for (const k of BYEN) g[k] ??= 1;
         if ((g.rom ?? 0) > 5 || g['kjempe:dal']) g['gard:gammel'] ??= 1;
     }
     for (const l of LYSENE) if (g[l.gjort]) g[`lys:${l.id}`] ??= 1;
-    if (g.vinge || !(g.hogd || s.teig || s.skjote)) return;
-    // Begynte før glidevingen fantes: de henter den på Utkikken, som alle andre.
-    const ny = nySpiller(s.navn, s.utseende);
-    s.x = ny.x;
-    s.z = ny.z;
+    // Lukket eleven spillet midt i turen over, står hen på brygga.
+    if (g.seilte && !g.iland) {
+        g.iland = g.landet = 1;
+        Object.assign(s, { x: BRYGGA.x, z: BRYGGA.z });
+    }
+    if (g.iland && s.x === 0 && s.z === 0) Object.assign(s, { x: BRYGGA.x, z: BRYGGA.z });
+};
+/**
+ * Det som ligger oppå skjermen, kommer ett om gangen, idet eleven får bruk for det. Den som er ferdig med øya,
+ * har alt.
+ */
+export type Skjermting =
+    | 'sekk'
+    | 'liv'
+    | 'evner'
+    | 'mat'
+    | 'kart'
+    | 'penger'
+    | 'klokke'
+    | 'belte'
+    | 'samling'
+    | 'folge'
+    /** De to knappene for den som spiller med tommelen. */
+    | 'slag'
+    | 'rull';
+export const harFaatt = (s: Spiller, d: Skjermting) => {
+    const g = s.gjort;
+    // To av fanene i sekken er tomme til du har noe å legge i dem.
+    if (d === 'samling')
+        return !paaOya(s) && Object.keys(g).some((k) => g[k] && k.startsWith('skatt:'));
+    if (d === 'belte')
+        return (
+            !paaOya(s) &&
+            (!!g.hule || [...s.sekk, ...s.bank].some((p) => p && TING[p.t].slag === 'krukke'))
+        );
+    if (!paaOya(s)) return true;
+    if (d === 'sekk') return !!g.plukk || s.sekk.some((p) => p);
+    // Livet viser vi når det er noe å gjøre med det: like før du får mat.
+    if (d === 'liv') return !!g['lagd:sekk1'];
+    if (d === 'evner') return !!g['oy:bru'];
+    if (d === 'mat') return !!g.fisket;
+    if (d === 'slag') return !!g['lagd:oks1'];
+    if (d === 'rull') return !!g['lagd:klubbe'];
+    // De andre elevene ser du hele tida, men knappen for å slå følge kommer når du kan det første.
+    if (d === 'folge') return !!g['lagd:sekk1'];
+    // Alt annet venter på fastlandet.
+    return false;
 };

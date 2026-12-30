@@ -1,28 +1,25 @@
 // Sekken, ferdighetene og krukkeboka. De bor i samme vindu, med faner mellom seg.
 
 import { useState, type ReactNode } from 'react';
-import { verdien } from './brukspill';
 import { Tegning } from './drakt/blekk';
 import { Ferdbilde } from './drakt/ferdbilde';
-import { Meg } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { trollstripa } from './drakt/troll';
+import { Dukke } from './dukke';
 import { lyd } from './lyd';
 import { Ramme } from './ramme';
 import { Samling } from './samling';
 import { LITT, belonninger } from './regler/evner';
-import { niva } from './regler/spiller';
+import { harFaatt, niva } from './regler/spiller';
 import { PAR } from './regler/stoffer';
 import {
     FERDIGHET,
     TING,
-    UTSTYRNAVN,
     xpFor,
     type Ferdighet,
     type Krukke,
     type Sekk,
     type Tingen,
-    type Utstyr,
 } from './regler/ting';
 import type { Spill } from './spill';
 
@@ -180,23 +177,7 @@ const Innholdet = ({ s, ikon }: Felles) => {
         p = sp.sekk[valgt] ?? null;
     return (
         <div className="taake-to sekken">
-            <div className="taake-meg">
-                <Meg s={s} />
-                <ul className="taake-utstyr">
-                    {(['vaapen', 'oks', 'hakke', 'klaer'] as (keyof Utstyr)[]).map((k) => (
-                        <li key={k}>
-                            <span className="taake-rute">
-                                <img src={ikon[`${k}${sp.utstyr[k]}`]} alt="" />
-                            </span>
-                            <div>
-                                <strong>{UTSTYRNAVN(k, sp.utstyr[k])}</strong>
-                                <span>{verdien(sp.utstyr, k, niva(sp, 'slaas'))}</span>
-                            </div>
-                        </li>
-                    ))}
-                    <li className="liten">Dette mister du aldri.</li>
-                </ul>
-            </div>
+            <Dukke s={s} ikon={ikon} />
             <div>
                 <Plasser sekk={sp.sekk} ikon={ikon} valgt={valgt} velg={velg} />
                 <div className="taake-valgt">
@@ -229,7 +210,9 @@ const Innholdet = ({ s, ikon }: Felles) => {
                         <p>
                             {s.sp.sekk.some(Boolean)
                                 ? 'Trykk på en ting.'
-                                : 'Tom. Den blir fort for liten.'}
+                                : s.hauger.some((q) => q.mistet)
+                                  ? 'Tom. Den gamle sekken er merket av på kartet.'
+                                  : 'Tom. Den blir fort for liten.'}
                         </p>
                     )}
                 </div>
@@ -238,10 +221,10 @@ const Innholdet = ({ s, ikon }: Felles) => {
     );
 };
 const FANER = [
-    ['sekk', 'Sekken'],
-    ['samling', 'Samlingen'],
-    ['ferdigheter', 'Ferdigheter'],
-    ['krukkebok', 'Krukkeboka'],
+    ['sekk', 'Sekken', 'sekk'],
+    ['samling', 'Samlingen', 'samling'],
+    ['ferdigheter', 'Ferdigheter', 'evner'],
+    ['krukkebok', 'Krukkeboka', 'belte'],
 ] as const;
 type Fane = (typeof FANER)[number][0];
 export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
@@ -255,7 +238,11 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
     return (
         <Ramme
             s={s}
-            tittel={FANER.find(([f]) => f === fane)![1]}
+            tittel={
+                fane === 'sekk' && !s.sp.utstyr.sekk
+                    ? 'Lommene'
+                    : FANER.find(([f]) => f === fane)![1]
+            }
             bred
             fot={
                 fane === 'sekk' && (
@@ -264,7 +251,7 @@ export const Sekkvindu = ({ s, ikon, start }: Felles & { start: Fane }) => {
             }
             faner={
                 <>
-                    {FANER.map(([f, navn]) => (
+                    {FANER.filter(([, , d]) => harFaatt(s.sp, d)).map(([f, navn]) => (
                         <button
                             key={f}
                             type="button"

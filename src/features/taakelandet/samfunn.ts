@@ -3,6 +3,7 @@
 import { kan } from './regler/evner';
 import { hviletid, kosen } from './regler/kos';
 import { naboene } from './regler/naboer';
+import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
 import { BYRADIUS, LAND, STED, bakke, gulv, landsdel, vannflate, type Land } from './regler/kart';
@@ -11,10 +12,10 @@ import type { Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
 import { KLOSS, RUTE, formene, plass, x0, z0 } from './regler/klosser';
 import { HULER } from './regler/huler';
+import { nykommer } from './regler/rolig';
 import { LYSENE, maksLiv, gjor, naaMaal, niva } from './regler/spiller';
 import {
     BYGG,
-    SKJOTEPRIS,
     TEIGSIDE,
     besokTeig,
     harHjem,
@@ -23,6 +24,7 @@ import {
     type Hvem,
     type Teig,
 } from './regler/teig';
+import { skjotepris } from './regler/prover';
 import { klem } from './regler/tall';
 import { antall, raadTilSekk, ta, type Tingen } from './regler/ting';
 import {
@@ -90,7 +92,7 @@ export class Samfunn {
     readonly kart: Kartet;
     leir: Leir | null = null;
     /** Et punkt eleven har satt på kartet, som kompasset peker på. */
-    merke: { x: number; z: number } | null = null;
+    merke: Kartflagg | null = null;
     private s: Spill;
     private vent = 0;
     private samlet = 0;
@@ -174,6 +176,7 @@ export class Samfunn {
         s.bygging.steg(dt);
         if ((this.vent -= dt) > 0) return;
         this.vent = 0.5;
+        sjekkFramme(s);
         this.les();
         this.sekkraad();
         this.gaaFram();
@@ -184,7 +187,7 @@ export class Samfunn {
             // Å klatre høyt lønner seg: herfra ser du nye deler av landet.
             this.utsikt += nytt;
             if (s.kropp.modus === 'gaa') {
-                if (this.utsikt >= 60 && j.y > 45 && s.sp.gjort.vinge) {
+                if (this.utsikt >= 60 && j.y > 45) {
                     lyd('fro');
                     s.tavle.si('For en utsikt! Kartet ditt ble større.', 'god');
                 }
@@ -233,6 +236,7 @@ export class Samfunn {
             g = s.sp.gjort;
         return (
             s.kamera.flyr ||
+            nykommer(s.sp) ||
             // Haugkallen er slått, og de tre lysene er ikke vist ennå.
             (!!g['kjempe:dal'] && !g.lysvist) ||
             s.gardene.feirer ||
@@ -260,7 +264,7 @@ export class Samfunn {
         if (this.opptatt()) return;
         s.sp.gjort.sekkraad = q.plasser;
         s.tavle.si(
-            `Du har råd til en sekk med ${q.plasser} plasser. Kjøp den der du selger ting på torget.`,
+            `Du har råd til en sekk med ${q.plasser} plasser. Kjøp den på torget, i markedet.`,
             'nyhet'
         );
         lyd('mynt');
@@ -335,6 +339,7 @@ export class Samfunn {
         this.leir = null;
         if (!this.felles) taTilbake(this.w, i, 'Du');
         gjor(s.sp, 'tattsted');
+        gjor(s.sp, 'befridd');
         s.tavle.sett({ sjef: null });
         s.gardene.feir(
             { x: p.x, z: p.z, navn: p.navn },
@@ -576,7 +581,7 @@ export class Samfunn {
             a = s.nett?.andre.liste.get(id);
         if (s.hule) return 'Du må ut av hula først.';
         if (!a) return 'Nede i en hule.';
-        if (!s.sp.gjort.vinge) return 'Åpne kista di først.';
+        if (!s.sp.gjort.iland) return 'Først må du over til fastlandet.';
         if (landsdel(a.x, a.z) !== 'dal') return 'Langt unna. Dit må du gå selv.';
         if (landsdel(j.x, j.z) !== 'dal') return 'Gå tilbake til Dalen først.';
         if (Math.hypot(a.x - j.x, a.z - j.z) < 25) return 'Rett ved deg.';
@@ -604,14 +609,19 @@ export class Samfunn {
     }
     /* ---------- teigen ---------- */
     kjopSkjote() {
-        const sp = this.s.sp;
-        if (sp.penger < SKJOTEPRIS || sp.skjote || sp.teig) return lyd('nei');
-        sp.penger -= SKJOTEPRIS;
+        const sp = this.s.sp,
+            pris = skjotepris(sp);
+        if (sp.penger < pris || sp.skjote || sp.teig) return lyd('nei');
+        sp.penger -= pris;
         sp.skjote = true;
         gjor(sp, 'skjote');
         lyd('niva');
-        this.s.vindu(null);
-        this.s.tavle.nyttSted('Skjøtet er ditt', 'Finn et sted du liker, og sett ned teigen');
+        this.s.feiring.start(
+            'Et stykke land er ditt',
+            'Finn et sted du liker utenfor byen',
+            'skilt:tomt'
+        );
+        this.s.nett?.lagre();
     }
     /** Mens du har et skjøte i lomma, viser bakken om teigen kan ligge der du står. */
     private sjekkSkjote() {
@@ -797,9 +807,12 @@ export class Samfunn {
         s.tavle.nyttSted(t.navn, 'Her bor du nå');
         this.vent = 0;
         s.lagre?.();
-        // Rett over i byggingen, så eleven ser hva teigen er til.
-        const forst = s.sp.gjort['bygd:telt'] || !s.bygging.raad('telt') ? 'gulv' : 'telt';
-        setTimeout(() => !s.bygging.valgt && s.bygging.hjemme && s.bygging.begynn(forst), 1300);
+        // Rett over i byggingen, så eleven ser hva teigen er til. Mangler det ved, viser pila til skogen først.
+        if (s.sp.gjort['bygd:telt'] || s.bygging.raad('telt'))
+            setTimeout(() => {
+                if (!s.bygging.valgt && s.bygging.hjemme)
+                    s.bygging.begynn(s.sp.gjort['bygd:telt'] ? 'gulv' : 'telt');
+            }, 1300);
     }
     settHvem(hvem: Hvem, pris?: number) {
         const t = this.s.sp.teig;
@@ -853,6 +866,7 @@ export class Samfunn {
                     for (let k = 0; k < (kan(s.sp, 'rikavling') ? 12 : 6); k++)
                         s.slippTing('urt', 1, b.x, gulv(b.x, b.z) + 0.5, b.z);
                     s.gaXp('dyrke', 30);
+                    gjor(s.sp, 'host');
                     lyd('plukk');
                 },
             };

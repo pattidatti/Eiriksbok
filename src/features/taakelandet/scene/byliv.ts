@@ -4,9 +4,20 @@
 import * as T from 'three';
 import { lagTilfeldig, vinkel } from '../regler/tall';
 import { Mange, felles, kvalitet, ny, stoff } from './bygg';
+import { BARNA, NAVNLANGT, hvemStaar } from '../regler/byfolk';
 import type { By } from './by';
 import { hentFolk } from '../hilsener';
-import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
+import {
+    drei,
+    nyFigur,
+    nyRolle,
+    tilfeldigUtseende,
+    type Figur,
+    type Folk,
+    type Utseende,
+} from './figur';
+import { navngi } from './navnelapper';
+import { ROLLER, type Rolle } from './roller';
 import { GROV, ball, dreid, slange, stang } from './former';
 
 type Jeg = { x: number; y: number; z: number; fart: number };
@@ -202,6 +213,27 @@ export const flytt = (d: Dyr, dt: number, fart: number) => {
     return true;
 };
 
+/** Signe og Ragna ser like ut hver gang, også uten en egen rolle. */
+const KLAER: Record<string, Utseende> = {
+    klesbod: {
+        kjole: '#8a5bd0',
+        bukse: '#5a3f7c',
+        hud: '#ecb98f',
+        haar: '#d6752f',
+        hode: 'fletter',
+    },
+    stall: {
+        kjole: '#5f8a4c',
+        bukse: '#6a5644',
+        hud: '#f2c49e',
+        haar: '#c4622f',
+        hode: 'fletter',
+    },
+};
+
+/** Da har de fleste i byen gått hjem. Bare smeden og gjestene på vertshuset er ute. */
+export const erSent = (klokke: number) => klokke > 21.5 || klokke < 6;
+
 export class Byliv {
     private folk: Arbeider[] = [];
     private unger: Figur[] = [];
@@ -240,7 +272,14 @@ export class Byliv {
             vinge: new Mange(til, vinge(), 36, this.mat, false),
         };
         for (const a of by.arbeid) {
-            const f = a.rolle ? nyRolle(a.rolle) : nyFigur(tilfeldigUtseende(r));
+            // Får en av dem sin egen rolle i roller.ts, brukes den.
+            const id = a.hvem ?? a.rolle ?? '',
+                f =
+                    id in ROLLER
+                        ? nyRolle(id as Rolle)
+                        : nyFigur(KLAER[id] ?? tilfeldigUtseende(r)),
+                hvem = hvemStaar(id);
+            if (hvem) navngi(f, hvem);
             f.x = a.x;
             f.z = a.z;
             f.y = H + (a.y ?? 0);
@@ -259,6 +298,7 @@ export class Byliv {
             const f = nyFigur(tilfeldigUtseende(r));
             f.stor = 0.66 + i * 0.05;
             f.hode = (['fletter', 'krolle', 'kort'] as const)[i];
+            navngi(f, { navn: BARNA[i], langt: NAVNLANGT.vanlig });
             f.x = Math.sin(i * 2) * 5;
             f.z = Math.cos(i * 2) * 5;
             f.y = H;
@@ -301,7 +341,7 @@ export class Byliv {
         }
         const { H } = this,
             t = felles.tid.value,
-            sent = klokke > 21.5 || klokke < 6;
+            sent = erSent(klokke);
         for (const a of this.folk) {
             const { f } = a,
                 d = Math.hypot(jeg.x - f.x, jeg.z - f.z);
@@ -402,7 +442,7 @@ export class Byliv {
     tegn(folk: Folk, klokke: number) {
         const { m, H } = this,
             t = felles.tid.value,
-            sent = klokke > 21.5 || klokke < 6;
+            sent = erSent(klokke);
         for (const k of Object.values(m)) {
             k.m.visible = this.naer;
             k.tom();

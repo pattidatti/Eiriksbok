@@ -2,22 +2,48 @@
 
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
-import { REDSKAP, TING, VAAPEN, type Tingen } from '../regler/ting';
+import { TING, type Tingen, type Trinn } from '../regler/ting';
 import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { prove, pust } from './forhaand';
 import { figurdeler } from './folkdeler';
+import { rideform } from './ridedyrmodeller';
+import { salform } from './salmodeller';
 import { STILER } from './stiler';
 import { klossmodell, takgeo } from './klosser';
 import { tingmodell } from './tingdeler';
+import { Stas, type Stasdel } from './stas';
+import { stasform } from './stasdeler';
 import { modellen } from './steder';
+import { tegnmodeller } from './tegnikoner';
 import { modellnavn } from './teiger';
 
-let ferdige: Promise<Record<string, string>> | null = null;
-/** Tegner noen få om gangen, for de er mange, og spillet er alt i gang. */
-export const ikoner = () => (ferdige ??= tegnAlle());
+type Ikoner = Record<string, string>;
+/** Spisse ting har mye luft rundt seg. De tegnes litt større. */
+const TRANG: Record<string, number> = {
+    'tegn:baat': 0.72,
+    hjelm5: 0.72,
+    skjold5: 0.68,
+    skjold4: 0.78,
+    sekk4: 0.78,
+};
+/** Fargen på kjolen under brynja i bildene. */
+const KJOLE = new T.Color('#c8503a');
+const ut: Ikoner = {};
+let ferdige: Promise<void> | null = null;
+/**
+ * Tegner noen få om gangen, for de er mange, og spillet er alt i gang. `vis` får bildene i to
+ * omganger: først det du trenger med en gang, og så utstyret.
+ */
+export const ikoner = async (vis: (l: Ikoner) => void) => {
+    lyttere.add(vis);
+    await (ferdige ??= tegnAlle());
+    lyttere.delete(vis);
+    vis({ ...ut });
+};
+const lyttere = new Set<(l: Ikoner) => void>();
 const tegnAlle = async () => {
-    const ut: Record<string, string> = {},
+    const paaVei: Promise<void>[] = [],
         S = 128,
         g = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     g.setSize(S, S, false);
@@ -31,9 +57,36 @@ const tegnAlle = async () => {
     l.position.set(2.5, 4, 3);
     s.add(l, new T.HemisphereLight('#dfe8ff', '#8a6a7a', 1.7), prove(mat));
     await g.compileAsync(s, k);
-    // Bilder som er tegnet, men ikke gjort om til filer ennå.
-    const paaVei: Promise<void>[] = [];
     let fra = performance.now();
+    /** Ett bilde av det som står i rommet nå, `radius` stort. Et nytt pust hver gang det har gått litt tid. */
+    const knips = async (navn: string, radius: number) => {
+        const d = (9 * radius) / Math.sin((13 * Math.PI) / 180) / 1.08;
+        k.position.set(0, d * 0.42, d * 0.92);
+        k.lookAt(0, 0, 0);
+        g.render(s, k);
+        const c = document.createElement('canvas');
+        c.width = c.height = S;
+        c.getContext('2d')!.drawImage(g.domElement, 0, 0);
+        // Tegnet nå, men gjort om til en fil litt etter.
+        paaVei.push(
+            new Promise((klar) =>
+                c.toBlob((b) => {
+                    if (b) ut[navn] = URL.createObjectURL(b);
+                    klar();
+                })
+            )
+        );
+        if (performance.now() - fra < 6) return;
+        await pust();
+        fra = performance.now();
+    };
+    /** Stort og langt unna, for ting tett på kameraet løses opp. Midten av tingen havner i midten av bildet. */
+    const vendt = (kule: T.Sphere, skraa: number, vri: T.Matrix4) =>
+        new T.Matrix4()
+            .makeRotationAxis(new T.Vector3(0, 0.42, 0.92).normalize(), skraa)
+            .multiply(vri)
+            .scale(new T.Vector3(9, 9, 9))
+            .multiply(new T.Matrix4().makeTranslation(kule.center.clone().negate()));
     /** Tegner én modell, eller flere oppå hverandre. */
     const ta = async (
         navn: string,
@@ -52,15 +105,7 @@ const tegnAlle = async () => {
             boks.union(q.boundingBox!);
         }
         const kule = boks.getBoundingSphere(new T.Sphere()),
-            radius = kule.radius * 0.9,
-            M = new T.Matrix4()
-                .makeRotationAxis(new T.Vector3(0, 0.42, 0.92).normalize(), skraa)
-                .multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)))
-                // Stort og langt unna, for ting tett på kameraet løses opp.
-                .scale(new T.Vector3(9, 9, 9))
-                .multiply(
-                    new T.Matrix4().makeTranslation(-kule.center.x, -kule.center.y, -kule.center.z)
-                ),
+            M = vendt(kule, skraa, new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz))),
             gruppe = l.map(([q, f]) => {
                 const m = new T.InstancedMesh(q, mat, 1);
                 m.setMatrixAt(0, M);
@@ -69,67 +114,21 @@ const tegnAlle = async () => {
                 s.add(m);
                 return m;
             }),
-            d = (9 * radius) / Math.sin((13 * Math.PI) / 180) / 1.08;
-        k.position.set(0, d * 0.42, d * 0.92);
-        k.lookAt(0, 0, 0);
-        g.render(s, k);
-        const c = document.createElement('canvas');
-        c.width = c.height = S;
-        c.getContext('2d')!.drawImage(g.domElement, 0, 0);
-        paaVei.push(
-            new Promise((klar) =>
-                c.toBlob((b) => {
-                    if (b) ut[navn] = URL.createObjectURL(b);
-                    klar();
-                })
-            )
-        );
+            klar = knips(navn, kule.radius * (TRANG[navn] ?? 0.9));
         for (const m of gruppe) {
             s.remove(m);
             m.dispose();
         }
-        if (performance.now() - fra < 6) return;
-        await pust();
-        fra = performance.now();
+        await klar;
     };
+    for (const [navn, deler, ry, rx] of tegnmodeller()) await ta(navn, deler, '#ffffff', 0, ry, rx);
     for (const t of Object.keys(TING) as Tingen[]) await ta(t, tingmodell(t));
-    const d = figurdeler(),
-        [kropp, vest1, vest2, ryggsekk] = (['kropp', 'vest1', 'vest2', 'ryggsekk'] as const).map(
-            (k) => STILER.hogd.del(k)
-        );
-    for (let i = 0; i < 3; i++) {
-        await ta(`oks${i}`, i ? d.oks : d.oks0, REDSKAP[i].metall, 0.35, Math.PI / 2, 0, 0.72);
-        await ta(
-            `hakke${i}`,
-            i ? d.hakke : d.hakke0,
-            REDSKAP[i].metall,
-            0.35,
-            Math.PI / 2,
-            0,
-            0.72
-        );
-    }
-    await ta('vaapen0', d.klubbe, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
-    for (let i = 1; i < 4; i++)
-        await ta(
-            `vaapen${i}`,
-            i === 3 ? d.sverd3 : d.sverd,
-            VAAPEN[i].metall,
-            0.9,
-            Math.PI / 2,
-            0,
-            0.78
-        );
-    await ta('klaer0', kropp, '#d2553d');
-    await ta('klaer1', [
-        [kropp, '#a98a6c'],
-        [vest1, '#ffffff'],
-    ]);
-    await ta('klaer2', [
-        [kropp, '#6d7f9c'],
-        [vest2, '#ffffff'],
-    ]);
-    await ta('sekk', ryggsekk, '#d3a468', 0, Math.PI + 0.5);
+    const d = figurdeler();
+    await ta('klaer0', STILER.hogd.del('kropp'), '#d2553d');
+    await ta('tegn:stang', d.stang, '#ffffff', 0.5, Math.PI / 2, 0, 0.78);
+    for (let i = 1; i <= 5; i++)
+        await ta(`sal${i}`, salform('hest', i as Trinn, 1), '#c8503a', 0, 0.9, 0.12);
+    await ta('tegn:rev', rideform('rev', 0.6), '#ffffff', 0, 0.8);
     await ta('vinge', d.vinge, '#e2553d', 0.25, 0.5, 0.75);
     for (const b of BYGGTING) await ta(`bygg:${b}`, modellen(modellnavn(b)), '#c8503a', 0, 0.45);
     for (const k of KLOSSER) {
@@ -145,8 +144,63 @@ const tegnAlle = async () => {
         );
     }
     await Promise.all(paaVei);
+    for (const f of lyttere) f({ ...ut });
+
+    // Utstyret er laget av det samme som på figuren, med metall som speiler og glør som lyser.
+    const stas = new Stas(s, true);
+    // Metallet trenger sitt eget program. Det lages mens spillet går videre.
+    stas.tom();
+    stas.legg('vaapen1', new T.Matrix4());
+    stas.ferdig();
+    await g.compileAsync(s, k);
+    for (const n of [1, 2, 3, 4, 5]) {
+        for (const slag of [
+            'vaapen',
+            'oks',
+            'hakke',
+            'hjelm',
+            'skjold',
+            'klaer',
+            'sekk',
+        ] as const) {
+            if (slag === 'sekk' && n > 4) continue;
+            const lange = slag === 'vaapen' || slag === 'oks' || slag === 'hakke',
+                del = `${slag === 'klaer' ? 'brynje' : slag}${n}` as Stasdel,
+                boks = new T.Box3(),
+                deler: [Stasdel, T.Matrix4][] = [[del, new T.Matrix4()]];
+            if (slag === 'klaer' && n > 1)
+                for (const side of [1, -1])
+                    deler.push([
+                        `skulder${n}` as Stasdel,
+                        new T.Matrix4()
+                            .makeRotationY(side > 0 ? 0 : Math.PI)
+                            .setPosition(side * 0.225, 0.575, 0),
+                    ]);
+            for (const [q, m] of deler) {
+                const f = stasform(q, 0);
+                f.computeBoundingBox();
+                boks.union(f.boundingBox!.clone().applyMatrix4(m));
+            }
+            const kule = boks.getBoundingSphere(new T.Sphere()),
+                vri = lange
+                    ? // Skaftet opp, eggen til siden, og alt på skrå fra hjørne til hjørne.
+                      new T.Matrix4()
+                          .makeRotationY(slag === 'vaapen' ? -1.15 : -1.25)
+                          .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2))
+                    : new T.Matrix4().makeRotationY(
+                          slag === 'sekk' ? Math.PI + 0.5 : slag === 'skjold' ? 0.42 : -0.42
+                      ),
+                M = vendt(kule, lange ? -0.72 : 0, vri);
+            stas.tom();
+            for (const [q, m] of deler) stas.legg(q, m.clone().premultiply(M), 0, KJOLE);
+            stas.ferdig();
+            await knips(slag + n, kule.radius * (TRANG[slag + n] ?? 0.84));
+        }
+    }
+    ut.sekk = ut.sekk3;
+    await Promise.all(paaVei);
+    stas.dispose();
     mat.dispose();
     g.dispose();
     g.forceContextLoss();
-    return ut;
 };
