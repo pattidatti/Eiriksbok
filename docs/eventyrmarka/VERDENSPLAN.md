@@ -4,7 +4,7 @@ Status: forslag, 30. desember 2026. Venter på ja fra eieren. Ingenting av det n
 
 **Les denne før du bygger noe i Eventyrmarka.** Den sier hvor eleven er på hvert nivå, hva som finnes der, og hvorfor eleven drar videre. Er en annen plan uenig med denne, gjelder denne. Koden ligger i `src/features/taakelandet/`.
 
-**Hele ideen:** Du reiser gjennom landet, fra leirplass til leirplass. Hver av dem har alt du trenger på nivået ditt: folk, oppdrag, benker, riktige monstre og riktige materialer. Når du er ferdig, er det noe du trenger og ikke kan få der. Det ligger på neste sted.
+**Hele ideen:** Du reiser gjennom landet, fra leirplass til leirplass. Hver av dem har det du trenger for å spille videre der: folk, oppdrag, riktige monstre og riktige materialer. Verkstedene er spredt, så elevene får bruk for hverandre. Når du er ferdig, er det noe du trenger og ikke kan få der. Det ligger på neste sted.
 
 ![Reisen gjennom landet, tegnet på det ekte kartet](reisekart.png)
 
@@ -16,7 +16,7 @@ Vi kaller hvert slikt sted en **base**. Alle basene ligger på steder som alt fi
 | -------------------------------------------------------- | ------------------------------------------------------ |
 | Rekkefølgen på basene, og nivåene deres                  | Hvilket utstyr du får eller lager på hvert sted        |
 | Hvilket land hovedmaterialet kommer fra                  | Nye materialer, og hva de brukes til                   |
-| At hver base har alt i del 5                             | Folk, historier og oppdrag                             |
+| At hver base har alt i del 5, og reglene i del 6         | Folk, historier og oppdrag                             |
 | At noe du trenger, alltid ligger i neste område (del 4)  | Hva den tingen er                                      |
 
 ## 1. Det vi lærer av Dun Morogh
@@ -116,7 +116,7 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 
 Dette er sjekklista. En base er ikke ferdig før alt er på plass.
 
-1. **Alle fire benkene, bank, marked, tavle og skyss.** Du skal aldri måtte til Byen for å smi.
+1. **Det daglige:** bål eller gryte, arbeidsbenk, bank, tavle, skyss og en som kjøper det du har. Ovn, smie og de store verkstedene er bare noen steder. Se del 6.
 2. **Et trygt sted å våkne.** Faller du, våkner du på den nærmeste basen du har vært på, eller hjemme hvis det er nærmere.
 3. **Minst tre folk med navn**, og én av dem har hovedhistorien der.
 4. **En hovedhistorie og minst fem andre oppdrag.** Hovedhistorien og minst halvparten av de andre krever at du lager noe som brukes i oppdraget. Etter nivå 35 trengs det flere.
@@ -141,7 +141,41 @@ I dag kan monstre ta hele landsbyen. Da forsvinner benkene for alle. Slik blir d
 - **Trafikken gjør basen større.** Den får flere hus og mer pynt når mange er der, men alt du trenger, står der fra første dag.
 - **I Tåka bor det ingen.** Der er basen en leir med lyktevakter som holder tåka unna.
 
-## 6. Det folk i Byen gir fra seg
+## 6. Verksteder og handel
+
+Eieren vil at **handel mellom elevene skal være en sentral del av spillet**, med en stor felles markedsplass slik som Grand Exchange i Old School RuneScape. Derfor kan ikke alle baser ha alt. Detaljene får sin egen plan. Dette er det verdensplanen trenger:
+
+### Hvem har hvilke benker?
+
+| Sted                       | Hva du kan gjøre der                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| **Alle baser**             | Lage mat, fylle krukker og sy enkle ting. Hente fra banken                                  |
+| **Byen**                   | Alle de vanlige benkene, for her lærer du dem                                               |
+| **Ett sted i hvert land**  | Ovn, smie og landets **storverksted**. Bare der kan landets eget materiale gjøres ferdig    |
+| **Hjemme på tomta**        | De vanlige benkene du har bygd selv. Aldri et storverksted                                  |
+
+Forslag til storverksteder: vevstue på Skogkanten, trankokeri i Havna, jernverk på Passet, glosmie på Askeveien, stjernesmie i Sørtåka. De ligger på den første basen i landet, så du ser dem med en gang. Fra den siste basen i landet er det 5-10 minutter tilbake, unntatt i Tåka, der det må gå vogn.
+
+Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe på en vanlig benk, eller selges til en som smir i Fjellet.
+
+### Handelshallen
+
+- **Én hall for alle.** Du legger ut det du vil selge eller kjøpe, og prisen du vil ha. Handelen skjer også når du er logget av.
+- **Du må til hallen for å legge ut noe.** Pengene og varene kan du hente i banken på alle baser. Prisene står på tavla overalt.
+- **Den ligger i Lyktestad.** Til byen er bygd, ligger den i markedshuset i Byen.
+- **Folkene i hallen kjøper og selger også**, men til dårlige priser. Da går det an å handle når få elever er inne, og ingen blir sittende fast.
+
+### Reglene som gjør at handel og reisen passer sammen
+
+1. **Utstyr har et nivåkrav.** Du kan kjøpe et jernsverd på nivå 20, men ikke bruke det før nivå 35. Ellers kjøper elevene seg forbi hele landet.
+2. **Det du lager sent, trenger noe fra tidlige land.** En stjernerustning trenger også silke og skinn. Da har den nye eleven noe de beste vil betale for, og de tidlige basene blir aldri tomme.
+3. **Ting blir brukt opp.** Mat, krukker og byggevarer finnes i dag. Det trengs mer, ellers blir hallen full og alt blir billig.
+4. **Hallen tar en liten avgift**, så penger også forsvinner ut av spillet.
+5. **Alt kan skaffes alene.** Handel er raskere, aldri nødvendig. Spillet skal kunne fullføres alene.
+6. **Det beste fra festninger og kjemper kan ikke selges.** Det viser hva du har klart.
+7. **Oppdrag som sier «lag», må du lage selv.** Oppdrag som sier «skaff», kan du kjøpe til.
+
+## 7. Det folk i Byen gir fra seg
 
 Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye folk på basene. En prøve du har klart, er fortsatt klart.
 
@@ -181,17 +215,17 @@ Utstyrsplanen må holde seg til dette:
 - **Det synes på figuren**, så andre ser hvor langt du er kommet.
 - **Summen må passe nivået.** Flere plasser skal ikke gjøre deg sterkere enn monstrene er regnet ut for. `balanse.test.ts` passer på det.
 
-## 7. Lyktestad i denne planen
+## 8. Lyktestad i denne planen
 
 Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 
 - **Den er stoppet mellom landene.** Fra Dalen til Skogen, fra Skogen til Kysten og fra Kysten til Fjellet går du gjennom den.
-- **Der finner du det som er felles for alle nivåer:** stor handel, mesterprøvene på tvers av landene, arena, fester og Underbyen.
+- **Der finner du det som er felles for alle nivåer:** Handelshallen, mesterprøvene på tvers av landene, arena, fester og Underbyen.
 - **Den har ikke vanlige oppdrag for nivået ditt.** Trenger du noe på nivå 24, er det på Rotdypet eller i Havna.
 - **Du kommer dit rundt nivå 12.** Du går forbi porten på vei til Elva, og blir bedt inn etter Haugkallen.
 - **Den bygges etter Skogen og Kysten.** Bygger vi den først, får vi en ny og finere by der alt skjer, og fortsatt ingenting utenfor.
 
-## 8. Hva hvert sted mangler
+## 9. Hva hvert sted mangler
 
 Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minutt å gå.
 
@@ -215,15 +249,15 @@ Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minu
 
 **Fjellet er svakest.** Der skal du være i 56 timer, og det er færrest monstre av alle. **Tåka** har nok av alt, men de fire områdene er for like.
 
-## 9. Rekkefølgen
+## 10. Rekkefølgen
 
 Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
-1. **Grunnmuren.** Alle basene står alltid, med benker, bank, skyss og et sted å våkne. Tavla gir oppdrag for stedet. Nivåene følger basene. Vakt og skilt ved Fjellet. *Uten dette hjelper ingen av de andre stegene.*
+1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Tavla gir oppdrag for stedet. Nivåene følger basene. Vakt og skilt ved Fjellet. *Uten dette hjelper ingen av de andre stegene.*
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
-   *Før steg 3 må utstyrsplanen være klar, så vi vet hvilke plasser basene skal fylle.*
+   *Før steg 3 må utstyrsplanen og handelsplanen være klare. De henger sammen: det folk vil ha på seg, er det de handler med.*
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
-4. **Storskogen:** Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra.
+4. **Storskogen:** Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra. Nå er det to land med ulike varer, og **Handelshallen** åpner i markedshuset i Byen.
 5. **Kysten:** Havna og Revet, og flåten.
 6. **Lyktestad**, etter byplanen.
 7. **Fjellet**, med tunnelen.
@@ -234,31 +268,33 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 **På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Å frede tomta til Lyktestad er billig og bør med i steg 1, så ingen nye elever bygger der.
 
-## 10. For den som bygger
+## 11. For den som bygger
 
 **Før du lager noe nytt, svar på dette:** Hvilken base hører det til? Hvilket nivå er eleven på? Hva henter og lager eleven? Hva fører det til? Har du ikke svar på alle fire, hører det ikke hjemme ennå. Nytt innhold legges ikke rundt Byen.
 
-**Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 8. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
+**Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 9. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
 
 - **Steder og veier:** Ikke endre rekkefølgen i `STED` eller `VEI` i `regler/kart.ts`. Verden på tjeneren er lagret etter numrene, og svingene på veiene regnes ut fra dem. Nye reisemåter (flåte, båt, tunnel) legges utenfor de to listene.
 - **Nivåene:** `nivaVed` i `regler/nivaer.ts` regner i dag bare ut fra avstanden til Byen. Den må heller bruke den nærmeste basen: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Reir, flokker, store leirer og hendelser bruker funksjonen alt. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` og teksten på kartet må følge med.
-- **Basene:** Lag `regler/baser.ts` med én rad per base: sted, nivå, land, materialer, hovedperson, det store til slutt og neste base. Tavla, målene, kartet, skyssen og `nivaVed` leser derfra. En test går gjennom del 5 for hver base: nok reir på riktig nivå, nok materialer, alle benker.
-- **Landsbyene:** `scene/steder.ts` tegner dem alt. Benkene kommer etter `w.hus` (1 gir arbeidsbenk, 2 gryte, marked, tavle og skyss, 3 ovn og smie), og `w.stengt` tar alt bort. Skill de to: det du trenger, står alltid, mens `hus` bare styrer hvor stort og pyntet stedet er. Banken finnes bare i `scene/by.ts`.
+- **Basene:** Lag `regler/baser.ts` med én rad per base: sted, nivå, land, materialer, hovedperson, det store til slutt og neste base. Tavla, målene, kartet, skyssen og `nivaVed` leser derfra. En test går gjennom del 5 for hver base: nok reir på riktig nivå, nok materialer, og riktige benker.
+- **Landsbyene:** `scene/steder.ts` tegner dem alt. Benkene kommer etter `w.hus` (1 gir arbeidsbenk, 2 gryte, marked, tavle og skyss, 3 ovn og smie), og `w.stengt` tar alt bort. Skill de to: det daglige og verkstedene som hører til, står alltid, mens `hus` bare styrer hvor stort og pyntet stedet er. Banken finnes bare i `scene/by.ts`.
 - **Å våkne:** `vaakne` i `spill.ts` og `vaknested` i `samfunn.ts` kjenner bare Byen og tomta.
 - **Skyssen:** `skyss` i `samfunn.ts` krever to hus og et fritt sted.
 - **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Byen. Den som alt har tatt en prøve, beholder den.
 - **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
+- **Handel:** I dag finnes ingen handel mellom elever, bare faste priser i `regler/verden.ts`. Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Alene er det ufarlig, men med handel ødelegger det for alle. Derfor må tjeneren først eie banken og vite hvor tingene kommer fra. Budene lagres på tjeneren, og kvoten på gratisnivået må regnes ut før bygging. Spiller du alene uten tjener, er hallen stengt.
 - **Tunnelen:** En hule har én inngang i dag. Den må kunne ha to. Underbyen trenger det samme.
 - **Oppskriftene** på smiing stopper på nivå 37, mens ferdigheten går til 99. Det er plass til mye i Tåka.
 - **Tjeneren:** Alt i `regler/` på `main` legges ut på tjeneren av seg selv. Nye nivåer flytter styrken på monstre for alle samtidig, så steg 1 må prøves alene først. Ingen base trenger mer trafikk til tjeneren enn i dag, og vi blir på gratisnivået.
 
-## 11. Det vi ikke vet ennå
+## 12. Det vi ikke vet ennå
 
 - Om 120 slåtte i timen stemmer. Hele tidsplanen i del 3 hviler på det tallet.
 - Hvor lang tid oppdragene tar ved siden av kampen.
 - Hvor mange reir Fjellet tåler på en Chromebook.
 - Hva den nye planen for gruver og crafting sier. En annen chat lager `PLAN-crafting.md`, og den lå ikke i repoet da dette ble skrevet. Materialene i del 3 må samkjøres med den før steg 1.
 - Om elevene sprer seg for mye når få er inne. Går det galt, samler vi dem med store hendelser på én base om gangen.
+- Hvor mange elever som må være inne før handelen lever av seg selv.
 
 ## Andre planer
 
