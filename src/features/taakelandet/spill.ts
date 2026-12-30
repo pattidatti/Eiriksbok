@@ -121,6 +121,7 @@ import {
     legg,
     plassTil,
     skadeAv,
+    spennBelte,
     ta,
     tomSekk,
     type Ferdighet,
@@ -129,6 +130,7 @@ import {
     type Sekk,
     type Sekkvare,
     type Tingen,
+    type Trinn,
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
 import { Isflak } from './scene/isflak';
@@ -201,7 +203,7 @@ import { urolig } from './brukspill';
 import { borgloft } from './regler/borgplan';
 import { sperretUte } from './regler/murer';
 import { seBruk, truffet, type Vist } from './seer';
-import { verdien } from './regler/neste';
+import { eid, taPaa, verdien, type Utstyrsplass } from './regler/neste';
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { Motvern } from './motvern';
@@ -2612,10 +2614,10 @@ export class Spill {
         if (niva(s, op.ferdighet) < op.niva || laeresAv(s, op)) return false;
         if (!harTil(s.sekk, op, bank)) return false;
         if ('utstyr' in op.ut) {
-            if (s.utstyr[op.ut.utstyr] >= op.ut.trinn) return false;
+            if (eid(s, op.ut.utstyr) >= op.ut.trinn) return false;
             lag(s.sekk, op, bank);
             const fra = s.utstyr[op.ut.utstyr];
-            (s.utstyr as Record<string, number>)[op.ut.utstyr] = op.ut.trinn;
+            taPaa(s, op.ut.utstyr, op.ut.trinn as Trinn);
             this.nett?.lagre();
             this.feiring.start(
                 UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
@@ -2679,6 +2681,13 @@ export class Spill {
             fra
         );
         lyd('niva');
+    }
+    /** Bytter til noe du har fra før. */
+    kleDeg(k: Utstyrsplass, n: Trinn) {
+        taPaa(this.sp, k, n);
+        this.nett?.lagre();
+        this.tavle.endret();
+        lyd('plukk', 0.9);
     }
     kjopSekk({ plasser, pris }: Sekkvare) {
         const s = this.sp;
@@ -3008,6 +3017,8 @@ export class Spill {
         const dt = dt0 * (this.frys > 0 ? 0.06 : bland(1, 0.3, jevn(this.sakte, 0, 0.35))),
             j = this.jeg;
         this.naa += dt;
+        // Du får ofte en ny sekk, som når du faller. Beltet følger alltid den du bærer.
+        spennBelte(this.sp.sekk, this.sp.utstyr.belte);
         felles.tid.value += dt;
         this.styring.les(this.kropp.modus === 'klatre');
         this.front.steg(dt0, this.styring, this.kamera, j, this.kropp.modus);

@@ -5,8 +5,18 @@ import { useState } from 'react';
 import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Tegn } from './drakt/tegn';
 import { lyd } from './lyd';
-import { hvor, laast, navnPaa, veien } from './oppskrift';
-import { PLASSER, gevinsten, neste, settnavn, verdien, type Utstyrsplass } from './regler/neste';
+import { bedre, hvor, laast, navnPaa, synlige, veien } from './oppskrift';
+import {
+    HOYRE,
+    UNDER,
+    VENSTRE,
+    eide,
+    gevinsten,
+    settnavn,
+    utstyrFra,
+    verdien,
+    type Utstyrsplass,
+} from './regler/neste';
 import { maksLiv, niva } from './regler/spiller';
 import {
     SEKKSALG,
@@ -48,18 +58,26 @@ export const Trengs = ({
         })}
     </span>
 );
-// Til venstre det du har på deg, til høyre det du holder i hånda.
-const VENSTRE = PLASSER.slice(0, 4),
-    HOYRE = PLASSER.slice(4);
 const PLASSNAVN: Record<Utstyrsplass, string> = {
     hjelm: 'Hjelm',
-    klaer: 'Klær',
+    klaer: 'Brynje',
     skjold: 'Skjold',
     sekk: 'Sekk',
     vaapen: 'Våpen',
     oks: 'Øks',
     hakke: 'Hakke',
+    skuldre: 'Skuldre',
+    bukser: 'Bukse',
+    stovler: 'Støvler',
+    hansker: 'Hansker',
+    belte: 'Belte',
+    kappe: 'Kappe',
+    amulett: 'Amulett',
+    ring1: 'Ring',
+    ring2: 'Ring',
 };
+/** Disse sitter på ryggen, så figuren må snu seg. */
+const BAK: Utstyrsplass[] = ['sekk', 'kappe'];
 /** Figuren med plassene rundt. `kan` er plassene der du har alt som trengs til det neste. */
 const Dukken = ({
     s,
@@ -74,9 +92,11 @@ const Dukken = ({
 }) => {
     const [bak, settBak] = useState(false),
         u = s.sp.utstyr,
-        rad = (l: Utstyrsplass[]) => (
-            <ul>
+        ser = synlige(s.sp),
+        rad = (l: Utstyrsplass[], hvor: string) => (
+            <ul className={hvor}>
                 {l.map((k) => {
+                    if (!ser.includes(k)) return null;
                     const tom = !u[k] && k !== 'klaer' && k !== 'sekk',
                         hva = tom ? `${PLASSNAVN[k]}: tom` : UTSTYRNAVN(k, u[k]);
                     return (
@@ -89,7 +109,7 @@ const Dukken = ({
                                 data-navn={hva}
                                 onClick={() => {
                                     velg(k);
-                                    settBak(k === 'sekk' && valgt !== k);
+                                    settBak(BAK.includes(k) && valgt !== k);
                                 }}
                             >
                                 <Utstyrsbilde
@@ -108,7 +128,7 @@ const Dukken = ({
         );
     return (
         <div className="taake-dukke">
-            {rad(VENSTRE)}
+            {rad(VENSTRE, 'venstre')}
             <button
                 type="button"
                 className="naken taake-figur"
@@ -121,16 +141,17 @@ const Dukken = ({
                 <Meg s={s} vis={bak ? 'rygg' : undefined} />
                 <Tegn n="vri" />
             </button>
-            {rad(HOYRE)}
+            {rad(HOYRE, 'hoyre')}
+            {rad(UNDER, 'under')}
         </div>
     );
 };
 /** Det neste du kan få på en plass: hva det gir, hvor du lager det, og hva du trenger. */
 const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
     const { sp, bankVed } = s,
-        op = neste(sp.utstyr, k);
-    if (!op) return <p>Bedre finnes ikke.</p>;
-    const n = sp.utstyr[k] + 1,
+        op = bedre(sp, k);
+    if (!op) return <p>Bedre finnes ikke ennå.</p>;
+    const n = utstyrFra(op)![1],
         stengt = laast(sp, op),
         pris = k === 'sekk' && SEKKSALG.find((q) => q.plasser === SEKKENE[n].plasser)?.pris;
     return (
@@ -160,8 +181,8 @@ export const Dukke = ({ s, ikon }: Felles) => {
         { sp } = s,
         u = sp.utstyr,
         kamp = niva(sp, 'slaas'),
-        kan = PLASSER.filter((k) => {
-            const op = neste(u, k);
+        kan = synlige(sp).filter((k) => {
+            const op = bedre(sp, k);
             return op && !laast(sp, op) && harTil(sp.sekk, op, s.bankVed);
         }),
         sett = settnavn(u);
@@ -208,6 +229,30 @@ export const Dukke = ({ s, ikon }: Felles) => {
                                     </button>
                                 )}
                             </p>
+                        )}
+                        {eide(sp, valgt).length > 1 && valgt !== 'sekk' && (
+                            <ul className="taake-garderobe" aria-label="Det du har">
+                                {eide(sp, valgt).map((n) => (
+                                    <li key={n}>
+                                        <button
+                                            type="button"
+                                            className={`taake-rute trinn${n} ${n === u[valgt] ? 'valgt' : ''}`}
+                                            aria-label={`Ta på ${UTSTYRNAVN(valgt, n)}`}
+                                            aria-pressed={n === u[valgt]}
+                                            data-navn={UTSTYRNAVN(valgt, n)}
+                                            onClick={() => n !== u[valgt] && s.kleDeg(valgt, n)}
+                                        >
+                                            <Utstyrsbilde
+                                                s={s}
+                                                k={valgt}
+                                                n={n}
+                                                utseende={sp.utseende}
+                                                ikon={ikon}
+                                            />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
                         )}
                         <Neste s={s} ikon={ikon} k={valgt} />
                     </>

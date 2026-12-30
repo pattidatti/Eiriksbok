@@ -3,17 +3,30 @@
     display: grid;
     gap: 0.4em;
 }
+/* --rute er bredden på en plass. Alt annet følger den. */
 .taake-dukke {
+    --rute: 3.05em;
     display: grid;
-    grid-template-columns: 4.5em minmax(0, 1fr) 4.5em;
+    grid-template: 'venstre figur hoyre' 'under under under' / var(--rute) minmax(0, 1fr) var(
+            --rute
+        );
     align-items: center;
     margin-top: -0.1em;
-    gap: 0.2em;
+    gap: 0.4em 0.2em;
+}
+.taake-dukke .venstre {
+    grid-area: venstre;
+}
+.taake-dukke .hoyre {
+    grid-area: hoyre;
+}
+.taake-vindu .taake-dukke .taake-figur {
+    grid-area: figur;
 }
 .taake-dukke figure {
     position: relative;
-    height: 22em;
-    margin: -2.4em 0 0;
+    height: calc(var(--rute) * 6 + 1.1em);
+    margin: 0;
 }
 .taake-dukke canvas {
     position: absolute;
@@ -28,13 +41,41 @@
 }
 .taake-dukke ul {
     display: grid;
-    gap: 0.55em;
+    gap: 0.22em;
 }
-.taake-dukke .taake-rute {
+.taake-dukke .under,
+.taake-garderobe {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4em;
+}
+.taake-dukke .under {
+    grid-area: under;
+}
+.taake-garderobe {
+    justify-content: flex-start;
+}
+.taake-dukke .taake-rute,
+.taake-garderobe .taake-rute {
     --farge: #a08a5e;
-    width: 4.5em;
-    height: 4.5em;
+    width: var(--rute, 3em);
+    height: var(--rute, 3em);
     transition: transform 0.12s;
+}
+/* Rutene er små her, så rammen er smalere og bildet større. */
+.taake-vindu :is(.taake-dukke, .taake-garderobe) .taake-rute {
+    border-width: 0.3em;
+}
+/* Seksten plasser og det du har valgt, skal synes uten å rulle når det er høyt nok. */
+.taake-vindu.deg.bred {
+    height: min(570px, 100% - 164px);
+}
+@media (pointer: coarse) and (min-height: 561px) {
+    .taake .taake-bak .taake-vindu.deg.bred {
+        height: min(570px, 100% - 250px);
+        max-height: none;
+    }
 }
 /* Bunnen har fargen til metallet, så du ser med én gang hva som er finest. */
 .trinn1.trinn1 {
@@ -59,7 +100,7 @@
     filter: brightness(0);
     opacity: 0.3;
 }
-.taake-vindu .taake-dukke .valgt {
+.taake-vindu :is(.taake-dukke, .taake-garderobe) .valgt {
     border-image: var(--rammerod) 16% / 0.7em;
     transform: scale(1.05);
 }
@@ -174,51 +215,32 @@
         display: block;
         margin-left: 0;
     }
-    .taake-dukke {
-        grid-template-columns: 3.7em minmax(0, 1fr) 3.7em;
-    }
-    .taake-dukke .taake-rute {
-        width: 3.7em;
-        height: 3.7em;
-    }
-    .taake-dukke figure {
-        height: 17em;
-        margin-inline: -0.6em;
-    }
-    .taake-dukke ul {
-        gap: 0.45em;
-    }
 }
 @container vindu (max-width: 520px) {
-    .taake-dukke {
-        grid-template-columns: 4.4em minmax(0, 1fr) 4.4em;
-    }
-    /* En finger trenger 44 piksler. */
-    .taake-dukke .taake-rute {
-        width: max(4.4em, 46px);
-        height: max(4.4em, 46px);
-    }
-    .taake-dukke figure {
-        height: 19em;
-        margin-inline: 0;
-    }
     .taake-om {
         min-height: 9em;
     }
 }
+/* En finger trenger 44 piksler. */
+@media (pointer: coarse) {
+    .taake-dukke,
+    .taake-garderobe {
+        --rute: 44px;
+    }
+}
 @media (max-height: 480px) {
-    .taake-dukke figure {
-        height: 13.5em;
-    }
-    .taake-dukke .taake-rute {
-        width: 3em;
-        height: 3em;
-    }
+    /* Ligger telefonen, står våpen og verktøy i en egen søyle, så alt synes uten å rulle. */
     .taake-dukke {
-        grid-template-columns: 3em minmax(0, 1fr) 3em;
+        --rute: 2.5em;
+        grid-template: 'venstre figur hoyre under' / var(--rute) minmax(0, 1fr) var(--rute) var(
+                --rute
+            );
+    }
+    .taake-dukke .under {
+        flex-direction: column;
     }
     .taake-dukke ul {
-        gap: 0.25em;
+        gap: 0.16em;
     }
 }
 
