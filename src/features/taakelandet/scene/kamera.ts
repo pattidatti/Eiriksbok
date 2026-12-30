@@ -644,6 +644,9 @@ export class Kamera {
     iHule(fjell: ((x: number, z: number) => number) | null) {
         this.fjell = fjell;
         this.nyhule = true;
+        // Var noe i ferd med å vises fram, hører det til på den andre siden. Ble kameraet stående der, så du bare svart.
+        this.fram = this.sistFram = this.flukt = null;
+        this.framme = 0;
     }
     /** Noen har flyttet kameraet etterpå: det vi ser, må regnes ut på nytt. */
     bilde() {

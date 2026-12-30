@@ -181,7 +181,7 @@ export class Felespill {
         this.styrke = styrke;
         this.k = { n, g, ac: a.ac, fra: this.slag, fra0: na, bpm: this.bpm };
     }
-    /** Ett strøk for seg selv: Fossegrimen viser, eller du svarer. */
+    /** Ett strøk for seg selv: en streng i fossen, eller et slag i takt. */
     strok(trinn: number, v = 0.5) {
         const a = effektanlegg();
         if (!a) return;

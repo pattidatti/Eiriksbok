@@ -1438,7 +1438,8 @@ export class Spill {
         if (this.bygging.hjemme) return this.bygging.begynn();
         this.samfunn.vilBygge();
     }
-    sla() {
+    /** `holdt` er sant når knappen bare fortsatt er nede, og ikke nettopp ble trykket. */
+    sla(holdt = false) {
         const j = this.jeg;
         if (this.bygging.valgt) return;
         if (this.fiske.fase) return this.fiske.dra();
@@ -1451,7 +1452,7 @@ export class Spill {
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68) || this.motvern.oppe) return;
         // I berget er slagknappen også et dansetrinn.
-        if (this.bryllup.slag()) return;
+        if (this.bryllup.slag(holdt)) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
         j.slag = 0;
         this.siden = 0;
