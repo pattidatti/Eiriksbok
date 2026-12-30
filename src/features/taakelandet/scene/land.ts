@@ -240,6 +240,9 @@ const grunn = (
             kant = v.bred < 2 ? 1.8 + n * 0.35 : 3 + n * 0.6;
         G.vei = klem(0.47 + (kant - v.d) / (2 * myk), 0, 1);
     }
+    // Veiene stopper ved torget. Der er det stein.
+    const fraTorget = Math.hypot(x, z);
+    if (fraTorget < 36) G.vei *= jevn(fraTorget, 27, 34);
     // Stien på øya der alle begynner.
     const sti = vedOya(x, z) && !fjernt ? stiVed(x, z) : 9;
     if (sti < 4)
@@ -348,6 +351,9 @@ const fjerneVeier = () => {
                 sd.push(t);
             }
             if (i === siste) break;
+            // På torget er det stein, og ingen vei.
+            const j = Math.min(siste, i + 3);
+            if (Math.min(Math.hypot(v.x[i], v.z[i]), Math.hypot(v.x[j], v.z[j])) < 34) continue;
             ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2);
         }
     }
@@ -570,13 +576,13 @@ ${fjellform(false)}
  f = mix(f, ${JORDF('vei', 1.25)} * (.82 + .34 * mid.r), smoothstep(.34, .6, vSlag.w + (mid.r - .5) * .42));
  if (vBerg.a > .01) gloM = smoothstep(.16, .03, mid.b) * smoothstep(.52, .7, grov.r) * vBerg.a * midt;
  float rad = length(vVerden.xz);
- if (rad < 26.) {
+ if (rad < 36.) {
   float ring = floor(rad / .82), ant = max(6., floor(ring * 5.2)), vk = (atan(vVerden.z, vVerden.x) / 6.28318 + .5) * ant + ring * .37;
   vec2 celle = vec2(fract(rad / .82), fract(vk)), fuge = min(celle, 1. - celle) * vec2(.82, 6.28318 * rad / ant);
   float hh = fract(sin(ring * 12.9 + mod(floor(vk), ant) * 78.2) * 43758.5);
   vec3 st = mix(vec3(.27, .22, .25), vec3(.56, .46, .42), hh) * mix(.45, 1., smoothstep(.02, .11, min(fuge.x, fuge.y)));
   st = mix(vec3(dot(st, vec3(.3, .59, .11))), st, .35) * .62;
-  f = mix(f, st, smoothstep(26., 22., rad + mid.r * 5.) * step(.05, hh));
+  f = mix(f, st, smoothstep(36., 32., rad + mid.r * 5.) * step(.05, hh));
  }
  f = mix(vec3(dot(f, vec3(.3, .5, .2))), f, 1. + .14 * vaatU) * (1. - vaatU * vec3(.3, .22, .2));
  ${ROFF_LAV}
@@ -766,7 +772,7 @@ ${fjellform(kvalitet.niva > 1)}
  if (vBerg.a > .01) { gloM = smoothstep(.16, .03, texture2D(stoyT, vVerden.xz * .021 + (grov.rg - .5) * .25).b) * smoothstep(.5, .68, grov.r + (mid.r - .5) * .4) * vBerg.a * smoothstep(1500., 200., langt); gloM *= 1. - veiM; f *= 1. - .5 * vBerg.a * smoothstep(.5, .7, grov.r); }
  // Brostein på torget.
  float rad = length(vVerden.xz);
- if (rad < 26.) {
+ if (rad < 36.) {
   float ring = floor(rad / .82), ant = max(6., floor(ring * 5.2)), vk = atan(vVerden.z, vVerden.x) / 6.28318 + .5 + ht(vec2(ring, 3.));
   vec2 celle = vec2(fract(rad / .82), fract(vk * ant)); float hh = ht(vec2(ring, mod(floor(vk * ant), ant)));
   vec2 fuge = min(celle, 1. - celle) * vec2(.82, 6.28318 * rad / ant);
@@ -774,7 +780,7 @@ ${fjellform(kvalitet.niva > 1)}
   vec3 st = mix(vec3(.27, .22, .25), vec3(.56, .46, .42), hh) * mix(.45, 1., kantS) * (.88 + .24 * mid.r);
   // Mose i fugene og på noen få steiner.
   st = mix(st, vec3(.25, .33, .13), .55 * smoothstep(.52, .7, mid.g) * (1. - kantS) + .3 * step(hh, .06));
-  float m = smoothstep(26., 22., rad + mid.r * 5.);
+  float m = smoothstep(36., 32., rad + mid.r * 5.);
   st = mix(vec3(dot(st, vec3(.3, .59, .11))), st, .35) * .62;
   f = mix(f, st, m * mix(.6, 1., naert)); ujevn = mix(ujevn, kantS * .05 * naert, m);
  }

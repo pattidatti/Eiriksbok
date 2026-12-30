@@ -43,6 +43,16 @@ export { BILDEVALG, type Bildevalg };
 export const nivaAv = (v: Bildevalg) => BILDEVALG.indexOf(v);
 
 /* ---------- hva maskinen tåler ---------- */
+/**
+ * Hvor mange ganger hver kant glattes. På en telefon er pikslene så små at to ganger holder, og målt på en Fold
+ * kostet fire ganger 5 ms mer per bilde. Den tida gir mer igjen som flere piksler.
+ */
+const GLATT =
+    typeof matchMedia === 'function' &&
+    matchMedia('(pointer: coarse)').matches &&
+    devicePixelRatio >= 2
+        ? 2
+        : 4;
 type Maskin = { kort: string; kjerner: number; minne: number; flyt: boolean; finger: boolean };
 let maskinen: Maskin | null = null;
 /** Hvilket skjermkort maskinen har, og om det kan tegne til bilder med flyttall. */
@@ -182,7 +192,7 @@ export class Grafikk {
         this.stor = oppskalerer(!this.rik);
         if (!this.rik) {
             this.hoved = new T.WebGLRenderTarget(4, 4, {
-                samples: 4,
+                samples: GLATT,
                 colorSpace: T.SRGBColorSpace,
                 resolveDepthBuffer: false,
             });
@@ -203,7 +213,7 @@ export class Grafikk {
         const flyt = { type: T.HalfFloatType, depthBuffer: false };
         this.hoved = new T.WebGLRenderTarget(4, 4, {
             type: T.HalfFloatType,
-            samples: 4,
+            samples: GLATT,
             colorSpace: T.SRGBColorSpace,
             depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType),
         });
@@ -536,8 +546,12 @@ export class Grafikk {
             // Helt uten glatting får ikke vannet og krokene lest bildet mens det tegnes, så de faller ut av
             // den raden. Raden med 2 er den som viser et bilde vi kunne brukt.
             ut: [string, () => void, () => void][] = [
-                ['glatte kanter: 2 i stedet for 4', glatt(2), glatt(4)],
-                ['uten glatte kanter', glatt(0), glatt(4)],
+                [
+                    `glatte kanter: ${6 - GLATT} i stedet for ${GLATT}`,
+                    glatt(6 - GLATT),
+                    glatt(GLATT),
+                ],
+                ['uten glatte kanter', glatt(0), glatt(GLATT)],
             ];
         if (!this.rik) return ut;
         const L = this.ledd as unknown as Record<string, { tegn: unknown }>,

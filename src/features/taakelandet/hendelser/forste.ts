@@ -112,8 +112,8 @@ export const mottaket: Scene = {
             v = Math.atan2(smia.x, smia.z),
             // Foran smia, på den siden som vender mot torget.
             maal: [number, number] = [
-                smia.x - Math.sin(v) * 1.6 - Math.cos(v) * 3,
-                smia.z - Math.cos(v) * 1.6 + Math.sin(v) * 3,
+                smia.x - Math.sin(v) * 4.2 - Math.cos(v) * 2.4,
+                smia.z - Math.cos(v) * 4.2 + Math.sin(v) * 2.4,
             ],
             // Hun hakker på den steinen som er nærmest henne.
             stein = [...s.natur.naert(r.x, r.z, 6)].find((q) => q.slag === 'kobber');
@@ -319,7 +319,7 @@ export const mottaket: Scene = {
                     if (d < 7) ropt = 0;
                     const inn = Math.hypot(f.x, f.z);
                     if (inn < BYRADIUS - 6) si1(0, 'Her bor vi. Alle hjelper hverandre.', 3);
-                    if (inn < 34) si1(1, 'Der er torget. Alt skjer der.', 2.6);
+                    if (inn < 38) si1(1, 'Der er torget. Alt skjer der.', 2.6);
                     if (gaar(dt, 4.3)) {
                         gjor(s.sp, 'mottatt');
                         bytt('smi');

@@ -43,7 +43,7 @@ export const finnSti = (
     // Så få ruter at en enkel liste er rask nok.
     const ko: { p: P; f: number }[] = [{ p: A, f: rest(A) }];
     let slutt: P | null = null;
-    for (let t = 0; ko.length && t < 4000; t++) {
+    for (let t = 0; ko.length && t < 9000; t++) {
         let m = 0;
         for (let i = 1; i < ko.length; i++) if (ko[i].f < ko[m].f) m = i;
         const { p } = ko.splice(m, 1)[0];

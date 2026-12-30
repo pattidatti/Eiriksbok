@@ -23,6 +23,7 @@ import {
     type Vitne,
 } from '../regler/krims';
 import { KRIMSHULA } from '../regler/huler';
+import { TORGET } from '../scene/by';
 import { BYRADIUS } from '../regler/kart';
 import { nyttKryp, type Kryp } from '../regler/kryp';
 import { paaOya } from '../regler/spiller';
@@ -118,11 +119,15 @@ export class Tyven {
         };
         this.spor = {
             kokk: sted(
-                this.ledig(paa(2.72, 14.2), 1.1),
+                this.ledig(paa(TORGET.gryte.a + 0.09, 29.5), 1.1),
                 this.mesh(del.fotspor().geo(0), this.sot),
                 -1.2
             ),
-            klesbod: sted(this.ledig(paa(-1.28, 13.2), 0.5), this.mesh(del.kroken().geo()), 1.86),
+            klesbod: sted(
+                this.ledig(paa(TORGET.klaer.a + 0.15, 29.5), 0.5),
+                this.mesh(del.kroken().geo()),
+                1.86
+            ),
         };
         this.spor.kokk.o.position.y += 0.05;
         this.spor.kokk.o.castShadow = false;
