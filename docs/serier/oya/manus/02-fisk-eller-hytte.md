@@ -2,7 +2,7 @@
 episode: 2
 tittel: Fisk eller hytte?
 del: Alene på øya
-status: kontrollert av rutinen 2026-12-30
+status: ferdig film 2026-12-30, kontrollert av rutinen
 opprettet: 2026-12-30
 ---
 

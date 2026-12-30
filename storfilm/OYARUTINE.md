@@ -55,7 +55,7 @@ Les det `ordtid.py` hørte. Kommer det engelske ord, stopper du og spør eieren.
 
 ## 3. Bilde
 
-Alt som går igjen, ligger i `storfilm/stiler/oya.js`: `folk()` med ledd, blikk og munn, `maakon()`, planker, fisk, tre, vind, sprut og papirkorn. Nye figurer legges der, ut fra `docs/serier/oya/skisser.cjs`.
+Alt som går igjen, ligger i `storfilm/stiler/oya.js`: `folk()` med ledd, blikk og munn, `maakon()`, planker, fisk, tre, vind, sprut og papirkorn. Nye figurer legges der, ut fra `docs/serier/oya/skisser.cjs`. Landet, havet og regnet ligger der også (`landskap()`, `forvann()`, `bakke()`, `regn()`). `oya-fisk-eller-hytte/film.js` viser hvordan de brukes.
 
 - Hver hendelse festes til ordet med `W(replikk, 'ord')`, aldri til et tall. Da følger den med når pausene flyttes. Lyden bruker de samme ordene.
 - Øya er ett sammenhengende sted, og kameraet flytter seg i det. Ingen harde klipp.
@@ -67,6 +67,7 @@ Alt som går igjen, ligger i `storfilm/stiler/oya.js`: `folk()` med ledd, blikk 
   - Hendene er målt fra bakken. Når Liv sitter (`hip: 82`), må de rundt 80 lavere, ellers havner de foran ansiktet.
   - Fisk og annet som kommer opp av havet, tegnes før bølgene foran. Ikke lapp over med en egen bit hav.
   - For mye mørkt hav nederst i de vide bildene. Løft kameraet.
+- Porten «replikker der noe tydelig skjer» måler hele bildet. En stor fisk som hopper, teller. Små ting i et vidt bilde teller ikke, selv om de er morsomme.
 - Se på minst 60 bilder før du rendrer: `node storfilm/motor/render.mjs <film> bilder 1,2,3 --w 640 --kol 5 --ut ark.png`
 
 ## 4. Lyd
