@@ -88,6 +88,25 @@
 .taake-forord footer .hoved {
     font-size: 1.25em;
 }
+/* Mens landet bygges, fylles en strek nederst i knappen. */
+.taake-forord footer .hoved.bygges {
+    position: relative;
+    overflow: hidden;
+}
+.taake-forord footer .hoved.bygges::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.2em;
+    background: currentColor;
+    opacity: 0.55;
+    transform: scaleX(var(--del, 0));
+    transform-origin: 0 50%;
+    transition: transform 5s cubic-bezier(0.1, 0.6, 0.25, 1);
+    will-change: transform;
+}
 .taake-forord footer .tegn {
     width: 1.25em;
     height: 1.25em;

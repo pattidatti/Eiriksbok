@@ -229,6 +229,46 @@
     background: var(--papirlys);
     box-shadow: 0 2px 8px #0005;
 }
+/* Streken som fylles mens landet bygges. Den står nederst, under trollet. */
+.taake-lasting {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    /* Rett under navnet, der himmelen er tom. */
+    top: calc(9% + min(17vw, 7.4em, 21vh) * 1.2);
+    width: min(20em, 70%);
+    translate: -50% 0;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.35em;
+    animation: taake-inn 0.4s both;
+}
+.taake-lasting span {
+    display: block;
+    margin-bottom: 0.35em;
+    text-shadow:
+        0 0 0.4em var(--papir),
+        0 0 0.8em var(--papir);
+}
+.taake-lasting i {
+    display: block;
+    height: 0.34em;
+    border: 1.5px solid var(--blekk);
+    border-radius: 1em;
+    background: var(--papirlys);
+    overflow: hidden;
+}
+.taake-lasting b {
+    display: block;
+    height: 100%;
+    background: var(--blekk);
+    transform-origin: 0 50%;
+    /* Lang og rolig, så streken beveger seg hele tida. Nettleseren flytter den selv når siden står stille. */
+    transition: transform 5s cubic-bezier(0.1, 0.6, 0.25, 1);
+    will-change: transform;
+}
+.taake-lasting b.ferdig {
+    transition-duration: 0.3s;
+}
 .taake-start a {
     font-weight: 900;
     text-decoration: underline;

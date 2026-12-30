@@ -3,6 +3,30 @@
 import { useState, type ReactNode } from 'react';
 import { Tegning } from '../drakt/blekk';
 import { trollplass, trollskogen } from '../drakt/troll';
+import { useLasting } from '../lasting';
+
+/** Streken som fylles mens landet bygges, med det som skjer akkurat nå skrevet over. */
+export const Lasting = () => {
+    const { del, hva, mot } = useLasting(),
+        prosent = Math.round(del * 100);
+    return (
+        <div
+            className="taake-lasting"
+            role="progressbar"
+            aria-label="Landet bygges"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={prosent}
+            aria-valuetext={`${hva}, ${prosent} prosent`}
+        >
+            <span>{hva}</span>
+            <i>
+                {/* Streken kryper mot enden av biten også mens maskinen er opptatt. Den siste biten går fort. */}
+                <b className={del >= 1 ? 'ferdig' : ''} style={{ transform: `scaleX(${mot})` }} />
+            </i>
+        </div>
+    );
+};
 
 export const Start = ({ ferdig, children }: { ferdig: boolean; children?: ReactNode }) => {
     const [borte, settBorte] = useState(false),
@@ -25,7 +49,7 @@ export const Start = ({ ferdig, children }: { ferdig: boolean; children?: ReactN
             <div className="taake-dis to" />
             <div className="taake-dis" />
             <strong>Eventyrmarka</strong>
-            {children}
+            {children || <Lasting />}
         </div>
     );
 };

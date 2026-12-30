@@ -1,5 +1,6 @@
 // Selve spillet: binder sammen reglene, scenen og styringen.
 
+import { meldLasting } from './lasting';
 import * as T from 'three';
 import { Apning, ENGA } from './apning';
 import { Baatturen } from './hendelser/baatturen';
@@ -534,11 +535,18 @@ export class Spill {
     private *landet(del: { ms: number }) {
         const { x, z } = this.jeg,
             [mx, mz] = this.midten();
+        let flest = 0;
         for (let i = 0; i < 400; i++) {
-            if (!this.terreng.oppdater(mx, mz, del.ms, 1.6)) break;
+            const igjen = this.terreng.oppdater(mx, mz, del.ms, 1.6);
+            if (!igjen) break;
+            flest = Math.max(flest, igjen);
+            meldLasting(0.1 + 0.5 * (1 - igjen / flest), 'Tegner fjell og daler', 0.6);
             yield;
         }
+        meldLasting(0.6, 'Planter skogen', 0.67);
+        yield;
         this.natur.oppdater(x, z, del.ms * 2);
+        meldLasting(0.67, 'Bygger gårdene', 0.72);
         yield;
         if (this.samfunn.steder.oppdater(x, z, this.samfunn.w))
             this.hoyder.sett('sted', this.samfunn.steder.former);
@@ -765,16 +773,23 @@ export class Spill {
             // Bruker nettleseren lang tid på å tegne siden, tar vi like lang tid til landet.
             del.ms = klem(performance.now() - fra, 22, 90);
         }
-        for (const _ of programmer) await pust();
+        meldLasting(0.72, 'Blander fargene', 0.85);
+        // Hvert program er ett lite steg, så streken kryper videre mens skjermkortet jobber.
+        for (const _ of programmer) {
+            meldLasting(0.72 + 0.12 * (1 - f.igjen()));
+            await pust();
+        }
         if (this.slutt) return;
+        meldLasting(0.85, 'Tenner lyset', 0.99);
         // Alt legges ut som til et vanlig bilde, så vi vet hva som synes.
         this.grafikk.venter = true;
         this.steg(0);
         this.tegn(0);
-        await f.synlig();
+        await f.synlig((del) => meldLasting(0.85 + 0.14 * del));
         if (this.slutt) return;
         this.grafikk.venter = false;
         this.start();
+        meldLasting(1, 'Ferdig', 1);
         this.erKlar();
         this.forbered.begynn();
         await pust();
