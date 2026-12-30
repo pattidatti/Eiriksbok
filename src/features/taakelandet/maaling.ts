@@ -4,7 +4,7 @@
 // bli helt ferdig før vi tar tida, og vi ser hva bildet egentlig kostet.
 
 import type * as T from 'three';
-import { bakkeprove } from './scene/land';
+import { bakkeprove, bakkeprover } from './scene/land';
 
 type Tegner = T.WebGLRenderer & {
     renderBufferDirect: (
@@ -61,18 +61,15 @@ export const maalFart = async (
     let skjul: RegExp | null = null,
         // Disse tegnes uten å spørre skyggekartet.
         utenSkygge: RegExp | null = null,
-        // Disse tegnes som streker mellom hjørnene. Da regner skjermkortet ut alle hjørnene som før,
-        // men fyller nesten ingen piksler. Det som spares, er det flatene koster.
-        streker: RegExp | null = null;
+        // Bakken tegnes med dette stoffet i stedet for sitt eget.
+        bytt: T.Material | null = null;
     g.renderBufferDirect = function (c, s, geo, m, o, gruppe) {
         if (skjul?.test(stoffnavn(o))) return;
         const far = o.receiveShadow;
         if (far && utenSkygge?.test(stoffnavn(o))) o.receiveShadow = false;
-        const strek = !!streker?.test(stoffnavn(o)) && 'wireframe' in m,
-            stoff = m as T.MeshLambertMaterial;
-        if (strek) stoff.wireframe = true;
-        ekte.call(this, c, s, geo, m, o, gruppe);
-        if (strek) stoff.wireframe = false;
+        // Skyggen av bakken tegnes med et annet stoff, og den lar vi være.
+        const annet = bytt && m === (o as T.Mesh).material && /bakke/.test(stoffnavn(o));
+        ekte.call(this, c, s, geo, annet ? bytt! : m, o, gruppe);
         o.receiveShadow = far;
     };
     /** Tida for ett bilde, og hvor mye av den som er prosessoren. */
@@ -92,7 +89,7 @@ export const maalFart = async (
         return [alt / BILDER, js / BILDER];
     };
     const av = () => {
-        skjul = utenSkygge = streker = null;
+        skjul = utenSkygge = bytt = null;
         bakkeprove.value = 0;
         skaler(1);
     };
@@ -120,6 +117,7 @@ export const maalFart = async (
         );
         si(linjer.join('\n') + '\nMåler …');
     };
+    const prover = bakkeprover();
     try {
         si('Måler …');
         await pust();
@@ -134,10 +132,7 @@ export const maalFart = async (
         await prov('halvparten av pikslene', () => void skaler(Math.SQRT1_2));
         for (const [navn, treff] of DELER) await prov(navn, () => (skjul = treff));
         // Så bakken for seg: hva koster skyggene på den, og hva koster stråene og jorda i fargen?
-        // Bare hjørnene, ikke flatene: da ser vi om det er pikslene eller hjørnene som koster.
-        await prov('bakken bare hjørner', () => (streker = /bakke/));
-        await prov('trær bare hjørner', () => (streker = /lov/));
-        await prov('gress bare hjørner', () => (streker = /gress|smaa/));
+        for (const [navn, stoff] of prover) await prov(navn, () => (bytt = stoff));
         await prov('bakken uten skygger', () => (utenSkygge = /bakke/));
         await prov('ingenting får skygger', () => (utenSkygge = /./));
         await prov('bakken uten strå og jord', () => (bakkeprove.value = 1));
@@ -146,6 +141,7 @@ export const maalFart = async (
     } finally {
         av();
         g.renderBufferDirect = ekte;
+        for (const [, stoff] of prover) stoff.dispose();
     }
     si(linjer.join('\n'));
 };
