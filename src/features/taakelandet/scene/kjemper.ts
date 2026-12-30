@@ -288,6 +288,13 @@ export class Kjempekropp {
         this.sted.s = s;
         return p;
     }
+    /** Stedet `d` meter bak den, på samme runde. */
+    bak(d: number) {
+        return paaRunden(this.vei, this.sted.s - d);
+    }
+    get fart() {
+        return this.vei.fart;
+    }
     /** Et spor den satte for `n` steg siden med foten på den ene siden. Regnes ut fra runden, så det
      * ligger der også når du kommer etterpå. */
     sporet(side: number, n: number) {
@@ -691,10 +698,10 @@ export class Kjemper {
     gaaRute(
         slag: Kjempeslag,
         punkter: [number, number][],
-        { snill = false, straks = false, stor = 1, fart = 0, navn = '' } = {}
+        { snill = false, straks = false, stor = 1, fart = 0, navn = '', id = '' } = {}
     ): Forbigang | null {
         const q = this.liste
-            .filter((k) => k.k.slag === slag && !k.egen)
+            .filter((k) => k.k.slag === slag && !k.egen && (!id || k.k.id === id))
             .sort((a, b) => this.avstand(b) - this.avstand(a))[0];
         if (!q) return null;
         const { rute, fra, til } = strekning(punkter),
@@ -833,7 +840,13 @@ export class Kjemper {
         const { s } = this,
             { id, navn } = q.vei,
             husk = `kjempe_sett:${id}`;
-        if (this.motte.has(id) || s.tavle.s.vindu || (nykommer(s.sp) && !q.egen?.snill)) return;
+        if (
+            this.motte.has(id) ||
+            s.tavle.s.vindu ||
+            s.borghild.opptatt ||
+            (nykommer(s.sp) && !q.egen?.snill)
+        )
+            return;
         this.motte.add(id);
         if (gjor(s.sp, husk) > 1) return;
         s.tavle.nyttSted(

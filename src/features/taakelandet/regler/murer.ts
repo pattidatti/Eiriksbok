@@ -1,7 +1,8 @@
-// Palisadene ute i landet: den ene rundt en stor leir, og de tre i en festning. De er tette for blikk og slag,
+// Palisadene ute i landet: den ene rundt en stor leir, og de tre i Barkeborgen. De andre borgene har sine egne vegger i borgplan.ts. De er tette for blikk og slag,
 // og monstrene finner veien gjennom portene. Tjeneren regner med de samme.
 
-import { FESTNINGER, PORT, RINGER, type Festning } from './festninger';
+import { borgVed, planSperret, planUt, planVei, tilPlan, fraPlan } from './borgplan';
+import { FESTNINGER, PORT, type Festning } from './festninger';
 import { AAPNING, PALISADE, aapninger, storleirNaer } from './storleirer';
 import { klem, vinkel } from './tall';
 
@@ -12,9 +13,13 @@ export type Mur = { x: number; z: number; ringer: Ring[] };
 export const festningsmur = (f: Festning): Mur => ({
     x: f.x,
     z: f.z,
-    ringer: RINGER.map((q) => ({ r: q.r, porter: [f.vend + q.port], halv: PORT / q.r })),
+    ringer: f.palisader!.map((q) => ({
+        r: q.r,
+        porter: q.porter.map((v) => f.vend + v),
+        halv: PORT / q.r,
+    })),
 });
-const FASTE = FESTNINGER.map(festningsmur),
+const FASTE = FESTNINGER.filter((f) => f.palisader).map(festningsmur),
     LEIRER = new WeakMap<object, Mur>();
 const murNaer = (x: number, z: number, d: number): Mur | null => {
     for (const m of FASTE) if (Math.hypot(m.x - x, m.z - z) < m.ringer[0].r + d) return m;
@@ -31,6 +36,13 @@ const iPort = (q: Ring, v: number) => q.porter.some((p) => Math.abs(vinkel(p, v)
 
 /** Skyver punktet ut av palisaden, til den siden det kom fra. */
 export const utAvMurene = (p: { x: number; z: number }, rad: number) => {
+    const b = borgVed(p.x, p.z, 3);
+    if (b) {
+        const q = tilPlan(b, p.x, p.z),
+            u = planUt(b.plan, q, rad);
+        if (u[0] !== q[0] || u[1] !== q[1]) Object.assign(p, fraPlan(b, ...u));
+        return;
+    }
     const m = murNaer(p.x, p.z, 2);
     if (!m) return;
     const dx = p.x - m.x,
@@ -65,11 +77,15 @@ const krysser = (m: Mur, ax: number, az: number, bx: number, bz: number) => {
 };
 /** Går en rett linje mellom punktene gjennom en palisade? */
 export const sperretUte = (ax: number, az: number, bx: number, bz: number) => {
+    const b = borgVed(ax, az, 45);
+    if (b) return planSperret(b.plan, tilPlan(b, ax, az), tilPlan(b, bx, bz), true);
     const m = murNaer(ax, az, 45);
     return !!m && krysser(m, ax, az, bx, bz);
 };
 /** Neste punkt på veien ute i landet. Står det palisader imellom, går den gjennom portene, én ring om gangen. */
 export const veienUte = (ax: number, az: number, bx: number, bz: number) => {
+    const b = borgVed(ax, az, 32);
+    if (b) return fraPlan(b, ...planVei(b.plan, tilPlan(b, ax, az), tilPlan(b, bx, bz)));
     const rett = { x: bx, z: bz },
         m = murNaer(ax, az, 32);
     if (!m || !krysser(m, ax, az, bx, bz)) return rett;

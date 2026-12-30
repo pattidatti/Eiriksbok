@@ -1,6 +1,7 @@
 // Delene monstrene er satt sammen av. `monstre.ts` beveger dem. Alt ser mot +z.
 // Farger med «!» får fargen til landet monsteret bor i, og «*» lyser i mørket.
 
+import { sjefsdeler } from './sjefsdeler';
 import * as T from 'three';
 import { gryta, kappa, klokke } from './krimsdeler';
 import { krimskrone } from './stashatter';
@@ -1463,7 +1464,17 @@ export const monsterdeler = (grov = false) => {
     stoffhint.v = () => EMNE.skinn;
     const d: Record<string, Bygg> = {};
     GROV.paa = grov;
-    for (const lag of [ulv, tusse, tusseutstyr, barkekallen, edderkopp, troll, kjempe, krimskrams])
+    for (const lag of [
+        ulv,
+        tusse,
+        tusseutstyr,
+        barkekallen,
+        sjefsdeler,
+        edderkopp,
+        troll,
+        kjempe,
+        krimskrams,
+    ])
         lag(d);
     GROV.paa = false;
     stoffhint.v = null;

@@ -20,6 +20,8 @@ export type Planrom = {
 };
 /** En hule som er tegnet for hånd. Rommene ligger på samme sted hver dag. */
 export type Plan = {
+    /** Ryggen til trollungen: ingen vegger, bare kanter. Se haug.ts. */
+    rygg?: true;
     rom: Planrom[];
     /** Fra og til, som plassen i `rom`, og halve bredden. */
     ganger: [number, number, number][];

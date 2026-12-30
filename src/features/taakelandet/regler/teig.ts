@@ -2,7 +2,7 @@
 
 import { funnIVeien } from './funn';
 import { gardVed } from './gardene';
-import { HULER } from './huler';
+import { AAPNINGER } from './huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, elvVed, hoyde, linjene } from './kart';
 import { klem } from './tall';
 import type { Benk, Tingen } from './ting';
@@ -131,7 +131,7 @@ export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number 
         )
     )
         return 'Noen andre bor her.';
-    if (HULER.some((q) => Math.hypot(q.x - x, q.z - z) < TEIGSIDE / 2 + 9))
+    if (AAPNINGER.some((q) => Math.hypot(q.x - x, q.z - z) < TEIGSIDE / 2 + 9))
         return 'Det er en hule her. Den er for alle.';
     if (funnIVeien(x, z, TEIGSIDE * 0.62)) return 'Det står noe gammelt her som er for alle.';
     let lav = 1e9,

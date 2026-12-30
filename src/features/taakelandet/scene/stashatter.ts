@@ -1,5 +1,6 @@
 // Hattene i samlingen. Nullpunktet er i halsen, og ansiktet ser mot +z. Håret slutter omtrent på 0,57.
 
+import { draughatt, fimbulhorn, slaggkrone, vevkrone } from './festhatter';
 import * as T from 'three';
 import { fro, ny, tilf, type Bygg } from './bygg';
 import { GROV, ball, dreid, lokk, ring, slange, stang, toy } from './former';
@@ -2586,7 +2587,53 @@ const barkekrone = () => {
         ball(b, x ? 0.026 : 0.038, '*#ffb03a', x, 0.43, 0.315 - Math.abs(x) * 0.25, 0, 0, 0, 1, 1);
     return b;
 };
+/** Huset til Borghild, så lite at det får plass på hodet, med litt av haugen under. */
+const hushatt = () => {
+    const b = ny(),
+        G = '#7fae45',
+        G2 = '#5f8f38',
+        Y = 0.62;
+    ball(b, 0.35, G, 0, 0.4, -0.02, 0, 0, 0, [1.08, 0.62, 1.08], 2);
+    ring(b, 0.33, 0.045, G2, TAU, 20, 0, 0.42, -0.01, Math.PI / 2 - 0.1);
+    // Håret til trollungen stikker fram her og der.
+    for (let i = 0; i < 9; i++) {
+        const a = i * 0.7 + 0.35,
+            s = Math.sin(a),
+            c = Math.cos(a);
+        stang(
+            b,
+            [s * 0.32, 0.44, c * 0.32],
+            [s * 0.42, 0.54, c * 0.42],
+            0.018,
+            0.004,
+            '#c7643a',
+            4
+        );
+    }
+    b.boks(0.34, 0.2, 0.27, '#f6e8cf', 0, Y + 0.09, -0.02);
+    for (const x of [-0.175, 0.175])
+        for (const z of [-0.155, 0.115]) b.boks(0.03, 0.22, 0.03, '#7c5033', x, Y + 0.1, z);
+    for (const s of [-1, 1]) {
+        b.boks(0.42, 0.035, 0.25, '#b8433a', 0, Y + 0.265, -0.02 + s * 0.095, s * 0.72);
+        b.boks(0.09, 0.09, 0.012, '*#ffd98a', s * 0.105, Y + 0.11, 0.12);
+    }
+    b.boks(0.075, 0.14, 0.014, '#6b8fc4', 0, Y + 0.07, 0.12);
+    b.boks(0.07, 0.17, 0.07, '#a79fae', 0.1, Y + 0.36, -0.07);
+    b.boks(0.09, 0.03, 0.09, '#8d8496', 0.1, Y + 0.45, -0.07);
+    // Den lille stien, og et gjerde.
+    for (let i = 0; i < 5; i++)
+        b.boks(0.018, 0.07, 0.014, '#e8d3a8', -0.24 + i * 0.05, Y - 0.03, 0.2);
+    return b;
+};
+/** Røyken fra pipa. */
+const hattroyk = () => {
+    const b = ny();
+    ball(b, 0.05, '#f2eef6', 0, 0, 0, 0, 0, 0, 1, 1);
+    return b;
+};
 export const HATTDELER = {
+    hushatt,
+    hattroyk,
     krimskrone,
     krimsunge,
     mollehatt,
@@ -2626,6 +2673,10 @@ export const HATTDELER = {
     snohetta,
     skykrans,
     barkekrone,
+    draughatt,
+    fimbulhorn,
+    slaggkrone,
+    vevkrone,
 };
 export const froTil = (k: string) =>
     fro(k.length * 131 + k.charCodeAt(0) * 7 + k.charCodeAt(k.length - 1));

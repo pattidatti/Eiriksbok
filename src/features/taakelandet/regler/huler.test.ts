@@ -13,7 +13,7 @@ import {
     seerI,
 } from './hule';
 import { TING } from './ting';
-import { HULER, huletall, smaahule } from './huler';
+import { AAPNINGER, HULER, huletall, smaahule } from './huler';
 import { bakke, vannflate } from './kart';
 import { LISTEFART, URO, ARTER, saarbar, skad, stegKryp, type Kryp, type Treff } from './kryp';
 import { Stoffer } from './stoffer';
@@ -46,7 +46,7 @@ describe('de hemmelige hulene', () => {
             }
     });
     it('har en åpning på tørt land, med plass foran og fjell bak', () => {
-        for (const h of HULER) {
+        for (const h of AAPNINGER) {
             const y = bakke(h.x, h.z),
                 ux = Math.sin(h.r),
                 uz = Math.cos(h.r);
@@ -74,7 +74,7 @@ describe('de hemmelige hulene', () => {
         }
     });
     it('har et bål ved inngangen, piler videre og en stige ut fra siste rom', () => {
-        for (const s of HULER)
+        for (const s of AAPNINGER)
             for (let dag = 20816; dag < 20828; dag++) {
                 const h = lagHule(huletall(s, dag)),
                     hvem = `${s.id} ${dag}`,

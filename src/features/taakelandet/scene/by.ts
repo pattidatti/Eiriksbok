@@ -2,7 +2,7 @@
 
 import * as T from 'three';
 import { bysted, type Bystedid } from '../regler/byfolk';
-import { HULER } from '../regler/huler';
+import { AAPNINGER } from '../regler/huler';
 import { BYRADIUS, DALGROTTA, STED, VEI, alleBruer, bakke, linjene } from '../regler/kart';
 import type { Former, Vegg } from '../regler/flater';
 import { lagTilfeldig } from '../regler/tall';
@@ -1034,7 +1034,7 @@ export class By {
                     DALGROTTA.z + 2.2
                 )
             );
-        for (const h of HULER) {
+        for (const h of AAPNINGER) {
             const ux = Math.sin(h.r),
                 uz = Math.cos(h.r);
             this.soner.push({ slag: 'smaahule', x: h.x + ux, z: h.z + uz, r: 2.8 });

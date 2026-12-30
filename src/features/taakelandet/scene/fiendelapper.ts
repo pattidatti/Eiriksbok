@@ -30,6 +30,8 @@ export const farlig = (k: Pick<Kryp, 'styrke'>, mitt: number) => nivaAv(k) - mit
 
 const V = new T.Vector3();
 export class Fiendelapper {
+    /** På ryggen til trollungen er det lus, ikke edderkopper. */
+    lus = false;
     private el: { d: HTMLDivElement; tekst: string; b: number; h: number }[] = [];
     private til: HTMLElement;
     constructor(til: HTMLElement) {
@@ -46,16 +48,17 @@ export class Fiendelapper {
         /** Er det fri sikt dit? I hulene står det vegger mellom. */
         ser?: (ax: number, az: number, bx: number, bz: number) => boolean
     ) {
-        const naere = kryp
-            .filter((k) => k.t !== 'dod' && k.dyr !== 'kjempe')
-            .map((k) => ({ k, d: Math.hypot(k.x - meg.x, k.z - meg.z) }))
-            .filter(
-                ({ k, d }) =>
-                    d < (k.sint > 0 || k.t === 'jag' ? SINT : NAER) &&
-                    (!ser || d < 3 || ser(k.x, k.z, meg.x, meg.z))
-            )
-            .sort((p, q) => p.d - q.d)
-            .slice(0, PLASS);
+        const navn = (k: Kryp) => (this.lus && k.dyr === 'edderkopp' ? 'Trollus' : fiendenavn(k)),
+            naere = kryp
+                .filter((k) => k.t !== 'dod' && k.dyr !== 'kjempe')
+                .map((k) => ({ k, d: Math.hypot(k.x - meg.x, k.z - meg.z) }))
+                .filter(
+                    ({ k, d }) =>
+                        d < (k.sint > 0 || k.t === 'jag' ? SINT : NAER) &&
+                        (!ser || d < 3 || ser(k.x, k.z, meg.x, meg.z))
+                )
+                .sort((p, q) => p.d - q.d)
+                .slice(0, PLASS);
         let n = 0;
         // Den nærmeste får plassen sin. De bak flytter opp, så tallene aldri ligger oppå hverandre.
         const tatt: [number, number, number, number][] = [];
@@ -64,11 +67,11 @@ export class Fiendelapper {
             if (V.z > 1 || Math.abs(V.x) > 1.05 || Math.abs(V.y) > 1.05) continue;
             const e = (this.el[n] ??= this.ny()),
                 rod = farlig(k, mitt),
-                tekst = `${fiendenavn(k)}|${nivaAv(k)}|${rod}|${erLeder(k)}`;
+                tekst = `${navn(k)}|${nivaAv(k)}|${rod}|${erLeder(k)}`;
             n++;
             if (tekst !== e.tekst) {
                 e.tekst = tekst;
-                e.d.children[0].textContent = fiendenavn(k);
+                e.d.children[0].textContent = navn(k);
                 e.d.children[1].textContent = String(nivaAv(k));
                 e.d.className = `taake-fiende ${rod ? 'farlig' : ''} ${erLeder(k) ? 'leder' : ''}`;
                 e.d.style.display = '';

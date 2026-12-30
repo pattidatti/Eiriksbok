@@ -2,7 +2,8 @@
 // Bakken er et høydekart. Alt annet du kan stå på eller klatre i, ligger i `Hoyder`.
 
 import { lyd } from './lyd';
-import { UTKIKKEN, bakke, bruVed, vannflate, veiVed } from './regler/kart';
+import { UTKIKKEN, bakke as jord, bruVed, vannflate, veiVed } from './regler/kart';
+import { borgVed, borgloft } from './regler/borgplan';
 import { motAapningen, vedMunning } from './regler/munning';
 import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
@@ -13,6 +14,9 @@ import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
 import { gangtakt } from './scene/gang';
 import type { Spill } from './spill';
+
+/** Bakken der den er det du går på: i borgene ligger dekk, terrasser og ramper oppå den. */
+const bakke = (x: number, z: number) => jord(x, z) + borgloft(x, z);
 
 export type Modus = 'gaa' | 'luft' | 'klatre' | 'sveve' | 'svom';
 const TYNGDE = 24,
@@ -405,8 +409,9 @@ export class Kropp {
             fall = this.fallFra - y,
             fart = -this.vy;
         j.y = y;
-        const opp = s.hule ? 0 : s.hoyder.sprett(j.x, j.z, y);
+        const opp = s.hule ? s.haug.sprett(j.x, j.z, fart) : s.hoyder.sprett(j.x, j.z, y);
         if (opp) {
+            this.stuper = false;
             j.kvetsj = 0.3;
             lyd('sprett', 0.8);
             return this.kastOpp(opp);
@@ -467,7 +472,8 @@ export class Kropp {
             p = { x: j.x + dx, z: j.z + dz },
             ut = { bakke: false, vegg: false };
         if (this.paaKanten(dx, dz) || this.stansPaaKanten(dx, dz)) return ut;
-        if (!s.hule) {
+        // I borgene er det veggene som stopper deg. Gulvet der er aldri for bratt.
+        if (!s.hule && !borgVed(j.x, j.z)) {
             const l = Math.hypot(dx, dz) || 1,
                 // Geita går rett opp der andre må klatre.
                 klatrer = this.ritt?.evne === 'klatrer',
@@ -548,6 +554,10 @@ export class Kropp {
     private helling(x: number, z: number) {
         const e = 0.9,
             g = this.G;
+        if (borgVed(x, z, 1)) {
+            g.x = g.z = g.m = 0;
+            return g;
+        }
         g.x = (bakke(x + e, z) - bakke(x - e, z)) / (2 * e);
         g.z = (bakke(x, z + e) - bakke(x, z - e)) / (2 * e);
         g.m = Math.hypot(g.x, g.z);

@@ -13,11 +13,11 @@ Status: plan, 30. desember 2026. Ikke bygd ennå. Koden ligger i `src/features/t
 
 **Hvert kampnivå gir alltid det samme:** +1 % skade, +2 liv og +1 vern.
 
-| | Nivå 1 | Nivå 25 | Nivå 50 | Nivå 99 |
-|---|---|---|---|---|
-| Skade | +0 % | +24 % | +49 % | +98 % |
-| Liv | 60 | 108 | 158 | 256 |
-| Vern | 0 | 24 | 49 | 98 |
+|       | Nivå 1 | Nivå 25 | Nivå 50 | Nivå 99 |
+| ----- | ------ | ------- | ------- | ------- |
+| Skade | +0 %   | +24 %   | +49 %   | +98 %   |
+| Liv   | 60     | 108     | 158     | 256     |
+| Vern  | 0      | 24      | 49      | 98      |
 
 Vern er poeng: et slag blir `skade × 100 / (100 + vern)`. Utstyret i dag regnes om til 25, 49, 89, 127 og 186 vern for et helt sett. Da tåler det nøyaktig like mye som før.
 
@@ -26,15 +26,15 @@ Vern er poeng: et slag blir `skade × 100 / (100 + vern)`. Utstyret i dag regnes
 Å komme fra nivå L til det neste krever omtrent `4 + 0,95 × L^1,5` fiender på ditt eget nivå. Med 120 slåtte i timen blir det:
 
 | Kampnivå | Timer med kamp | Slåtte for neste nivå |
-|---|---|---|
-| 5 | 0,3 | 15 |
-| 10 | 1 | 34 |
-| 20 | 6 | 89 |
-| 30 | 16 | 160 |
-| 50 | 56 | 340 |
-| 70 | 130 | 560 |
-| 90 | 243 | 815 |
-| 99 | 308 | - |
+| -------- | -------------- | --------------------- |
+| 5        | 0,3            | 15                    |
+| 10       | 1              | 34                    |
+| 20       | 6              | 89                    |
+| 30       | 16             | 160                   |
+| 50       | 56             | 340                   |
+| 70       | 130            | 560                   |
+| 90       | 243            | 815                   |
+| 99       | 308            | -                     |
 
 - De første nivåene kommer på minutter. Det siste tar under åtte timer. Med kurven spillet har i dag, ville de siste ni nivåene tatt nesten halve tida.
 - **Fullført** er å slå de tre kjempene og alle fem festningene. Den siste er på nivå 99, og du bør være rundt 95. Det er omtrent 280 timer med kamp. Malm, smiing, reiser og festninger kommer i tillegg.
@@ -45,23 +45,23 @@ Vern er poeng: et slag blir `skade × 100 / (100 + vern)`. Utstyret i dag regnes
 
 **Hvert land har sine nivåer.** Tallet står på kartet, og det er lavest nær byen og veien.
 
-| Land | Nivå | Festning |
-|---|---|---|
-| Dalen | 1-15 | Ingen. Her er Haugkallen målet |
-| Storskogen | 10-30 | Nivå 30 |
-| Kysten | 20-40 | Nivå 45 |
-| Fjellet | 35-60 | Nivå 60 |
-| Ildlandet | 55-80 | Nivå 80 |
-| Tåkelandet | 70-99 | Nivå 99 |
+| Land       | Nivå  | Festning                       |
+| ---------- | ----- | ------------------------------ |
+| Dalen      | 1-15  | Ingen. Her er Haugkallen målet |
+| Storskogen | 10-30 | Nivå 30                        |
+| Kysten     | 20-40 | Nivå 45                        |
+| Fjellet    | 35-60 | Nivå 60                        |
+| Ildlandet  | 55-80 | Nivå 80                        |
+| Tåkelandet | 70-99 | Nivå 99                        |
 
 **Størrelsen** følger faren. Du er 1,8 m høy.
 
-| | I dag | Ny | Leder |
-|---|---|---|---|
-| Ulv | 2,6 m | 1,35 m | 2,2 m |
-| Tusse | 2,5 m | 1,45 m | 2,3 m |
-| Edderkopp | 2,5 m | 1,3 m | 2,8 m |
-| Troll | 6,1 m | 6,1 m | 8 m |
+|           | I dag | Ny     | Leder |
+| --------- | ----- | ------ | ----- |
+| Ulv       | 2,6 m | 1,35 m | 2,2 m |
+| Tusse     | 2,5 m | 1,45 m | 2,3 m |
+| Edderkopp | 2,5 m | 1,3 m  | 2,8 m |
+| Troll     | 6,1 m | 6,1 m  | 8 m   |
 
 **Flere og farligere:**
 
@@ -74,13 +74,13 @@ Vern er poeng: et slag blir `skade × 100 / (100 + vern)`. Utstyret i dag regnes
 
 **Er det passe vanskelig?** Prøve-eleven fra `balanse.test.ts` har kjempet med disse tallene, uten krukker. Den har utstyret som passer til nivået. Tallene er seire / liv igjen i snitt:
 
-| Ditt nivå | 4 ulver på ditt nivå | 4 ulver, 10 nivåer over | 4 ulver, ett metall dårligere | 8 ulver på ditt nivå |
-|---|---|---|---|---|
-| 1 (uten utstyr) | 100 % / 50 % | 5 % / 1 % | - | 42 % / 9 % |
-| 10 | 100 % / 64 % | 72 % / 23 % | 38 % / 11 % (uten utstyr) | 77 % / 20 % |
-| 30 | 100 % / 65 % | 100 % / 55 % | 100 % / 59 % | 83 % / 31 % |
-| 60 | 100 % / 68 % | 100 % / 53 % | 97 % / 56 % | 78 % / 27 % |
-| 99 | 100 % / 69 % | 100 % / 60 % | 100 % / 65 % | 92 % / 29 % |
+| Ditt nivå       | 4 ulver på ditt nivå | 4 ulver, 10 nivåer over | 4 ulver, ett metall dårligere | 8 ulver på ditt nivå |
+| --------------- | -------------------- | ----------------------- | ----------------------------- | -------------------- |
+| 1 (uten utstyr) | 100 % / 50 %         | 5 % / 1 %               | -                             | 42 % / 9 %           |
+| 10              | 100 % / 64 %         | 72 % / 23 %             | 38 % / 11 % (uten utstyr)     | 77 % / 20 %          |
+| 30              | 100 % / 65 %         | 100 % / 55 %            | 100 % / 59 %                  | 83 % / 31 %          |
+| 60              | 100 % / 68 %         | 100 % / 53 %            | 97 % / 56 %                   | 78 % / 27 %          |
+| 99              | 100 % / 69 %         | 100 % / 60 %            | 100 % / 65 %                  | 92 % / 29 %          |
 
 Målt 60 ganger per rute etter at del 1 var bygget. Tusser gir nesten de samme tallene, og edderkopper er litt verre. En vanlig flokk koster en tredel av livet hele veien. Åtte på en gang tar det meste, og går galt omtrent hver femte gang. Høyt oppe betyr ti nivåer mindre, for da er ti nivåer en mindre del av styrken din.
 
@@ -106,11 +106,11 @@ du går fra resten.
 
 En vanlig elev på samme nivå som leiren, regnet ut med 40 kamper av hver:
 
-| Kamp | Nivå 10 | Nivå 30 | Nivå 60 |
-|---|---|---|---|
-| Hele leiren på en gang | vinner 28 % | 33 % | 10 % |
-| En gruppe på fire | vinner alltid, 55 % liv igjen | 55 % igjen | 48 % igjen |
-| Høvdingen og to til | vinner 68 % | 90 % | 80 % |
+| Kamp                   | Nivå 10                       | Nivå 30    | Nivå 60    |
+| ---------------------- | ----------------------------- | ---------- | ---------- |
+| Hele leiren på en gang | vinner 28 %                   | 33 %       | 10 %       |
+| En gruppe på fire      | vinner alltid, 55 % liv igjen | 55 % igjen | 48 % igjen |
+| Høvdingen og to til    | vinner 68 %                   | 90 %       | 80 %       |
 
 ## 6. Festninger
 
@@ -122,37 +122,54 @@ Fem stykker, én i hvert land utenom Dalen. 25-35 fiender i tre ringer: port, g�
 - Alle som er med, får full XP. Det går altså fortere sammen, og det er meningen.
 - Den fylles igjen neste dag.
 
-Den første er **Barkeborgen** i Storskogen, nivå 25 (`regler/festninger.ts`, veggene i `regler/murer.ts`). De fire andre
-blir nye linjer i `FESTNINGER`, pluss en sjef med to nye slag i `SJEFER`. Slik virker den:
+Alle fem er bygget (`regler/festninger.ts`), og de er ulike steder, ikke bare ulike farger:
 
-- Du må gå et stykke rundt mellom hver port, og hornet varsler bare den ringen vakten står i.
-- En tatt ring er tom så lenge noen er der, og i ti minutter etterpå. Så du kan falle og komme tilbake.
-- **Barkekallen** får røtter til å skyte opp i fem ringer, og ruller en stokk rett fram. Under halvt liv kommer slagene tettere.
-- Han får 35 % mer liv for hver elev utover den første.
-- Hver elev får kista én gang om dagen (ny dag ved midnatt i Norge): rundt 420 mynter, jern og kobber. Første gang ligger Barkekrona i den.
-- Kista til en høvding i Storskogen har et kart som viser hvor borgen er.
+| Festning                      | Nivå | Hva det er                                              | Veien til sjefen                                                            | Sjefen og slagene                          |
+| ----------------------------- | ---- | ------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| **Barkeborgen**, Storskogen   | 25   | Tre palisader av tømmer inni hverandre                  | Rundt og inn, port for port                                                 | Barkekallen: røtter og rullende stokk      |
+| **Vrakborgen**, Kysten        | 37   | Et skip på 100 meter som har knekt i to                 | Inn gjennom riften i baugen, på kryss og tvers i lasterommet, opp i kahytta | Draugkapteinen: bølge og kasteanker        |
+| **Frostgapet**, Fjellet       | 46   | En ishule inne i en bre                                 | Gjennom gapet, tre rom med trange ganger imellom                            | Fimbulven: sprang og rimpust               |
+| **Slaggverket**, Ildlandet    | 65   | En firkantet steinborg med hjørnetårn og en elv av lava | Over brua, rundt kjernetårnet og opp rampa                                  | Slaggkongen: glohagl og sprekker           |
+| **Spinnerborgen**, Tåkelandet | 85   | Et tårn på 22 meter                                     | To runder på utsiden, helt opp                                              | Vevmora: streng og skygger med trygge felt |
 
-Regnet ut med 16 kamper av hver, der eleven ser seks av ti slag komme:
+- Du må gå et stykke mellom hver port, og hornet varsler bare den delen vakten står i.
+- En tatt del er tom så lenge noen er der, og i ti minutter etterpå. Så du kan falle og komme tilbake.
+- Under halvt liv kommer slagene til sjefen tettere. Han får 35 % mer liv for hver elev utover den første.
+- Hver elev får kista én gang om dagen (ny dag ved midnatt i Norge). Første gang ligger det en egen hatt i den.
+- Lavaen i Slaggverket brenner den som faller uti. Bakken i borgen har ingen glødende sprekker, så bare det som er farlig, ser farlig ut.
+- Hver borg har sitt eget lys, sin egen lyd og sine egne ting i rommene (`scene/festpynt.ts`). Sjefen reiser seg og brøler når du kommer inn i salen.
+- Kista til en høvding i landet har et kart som viser hvor borgen er.
 
-| Barkekallen | Vinner | Liv igjen |
-|---|---|---|
-| Én elev, nivå 25 | 31 % | 7 % |
-| To elever, nivå 25 | 94 % | 33 % |
-| Fire elever, nivå 25 | 100 % | 42 % |
-| Én elev, nivå 35 | 100 % | 54 % |
+Slik er de laget:
 
-Tar du alle i hallen på en gang, er det mye verre: tre elever på nivå 25 vinner 31 %, fire vinner 69 %.
+- Grunnplanen til de fire siste ligger i `regler/borgplan.ts`: vegger, gulvhøyder, porter og punktene monstrene går
+  etter. Tjeneren bruker den samme. `scene/borgbygg.ts` setter ut delene etter planen, og hver borg har sin egen fil
+  med modeller (`festvrak`, `festis`, `festslagg`, `festvev`).
+- Gulvet har bare én høyde på hvert sted. Veien kan altså aldri gå under seg selv.
+- Landet er jevnet ut under borgene (`hoyde` i `kart.ts`).
+
+Regnet ut med 16 kamper mot sjefen alene, der eleven ser seks av ti slag komme. Tallene er hvor ofte elevene vinner:
+
+| Sjef           | Én elev | To    | Fire  | Én, ti nivåer over |
+| -------------- | ------- | ----- | ----- | ------------------ |
+| Barkekallen    | 0 %     | 50 %  | 100 % | 75 %               |
+| Draugkapteinen | 38 %    | 100 % | 100 % | 100 %              |
+| Fimbulven      | 0 %     | 100 % | 100 % | 100 %              |
+| Slaggkongen    | 13 %    | 94 %  | 100 % | 75 %               |
+| Vevmora        | 13 %    | 100 % | 100 % | 75 %               |
+
+Tar du alle i salen på en gang, er det mye verre. Da bør dere være fire.
 
 ## 7. Rekkefølgen
 
-| Del | Innhold |
-|---|---|
-| **1. Nivåer** | Nivå, livsstripe, kamp-XP, ny kurve, ny størrelse, raskere ulver, større flokker, nivå på landene, regning med Skade, Vern og Liv |
-| **2. Leirer** | Vakter, horn, stein, skjold, høvding med nøkkel |
-| **3. Festninger** | Først den i Storskogen. Virker den, kommer de fire andre |
-| **Senere** | Mer utstyr |
+| Del               | Innhold                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Nivåer**     | Nivå, livsstripe, kamp-XP, ny kurve, ny størrelse, raskere ulver, større flokker, nivå på landene, regning med Skade, Vern og Liv |
+| **2. Leirer**     | Vakter, horn, stein, skjold, høvding med nøkkel                                                                                   |
+| **3. Festninger** | Først den i Storskogen, så de fire andre                                                                                          |
+| **Senere**        | Mer utstyr                                                                                                                        |
 
-**Del 1 og 2 er lagt ut** (30. desember 2026). Av del 3 er Barkeborgen bygget. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
+**Del 1, del 2 og Barkeborgen er lagt ut** (30. desember 2026). De fire andre borgene er bygget, men ikke lagt ut ennå. Farten (120 slåtte i timen) er ikke målt i spillet ennå.
 
 ## 8. Teknisk
 

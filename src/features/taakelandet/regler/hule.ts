@@ -2,6 +2,7 @@
 
 import { smaahule, type Smaahule } from './huler';
 import { nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import { AVSTIGNING, FILT, KISTA, PORT, PYNT, flata, tilKanten } from './haug';
 import { bland, jevn, klem, lagTilfeldig, stoy, vinkel } from './tall';
 import type { Tingen } from './ting';
 
@@ -145,6 +146,7 @@ export const lagHule = (fro: number): Hule => {
         rom.push(...plan.rom.map((q) => ({ ...q })));
         ganger.push(...plan.ganger.map(([a, b, bred]) => ({ a, b, bred })));
     }
+    if (plan?.rygg) return lagRygg(fro, sted!, rom, ganger);
     for (let i = 1; i <= antall && !plan; i++) {
         const sjef = !sted && i === antall,
             sal = !!sted && i === antall,
@@ -514,6 +516,54 @@ export const lagHule = (fro: number): Hule => {
     if (plan) lagHauger(h);
     return h;
 };
+/** Ryggen til trollungen er ingen hule. Den har kanter i stedet for vegger, og alt på den har sin faste plass. */
+const lagRygg = (fro: number, sted: Smaahule, rom: Rom[], ganger: Gang[]): Hule => ({
+    fro,
+    sted,
+    antall: rom.length,
+    rom,
+    ganger,
+    skatter: [
+        {
+            id: 'kH',
+            slag: 'kiste',
+            ...KISTA,
+            rom: rom.length,
+            kobber: sted.kobber,
+            innhold: sted.skatt,
+        },
+    ],
+    pynt: [
+        { slag: 'stige', ...AVSTIGNING, r: 0, s: 1, rom: 1 },
+        ...sted.plan!.baal.map((b): Pynt => ({
+            slag: 'baal',
+            x: b.x,
+            z: b.z,
+            r: 0,
+            s: 1,
+            rom: b.rom,
+        })),
+    ],
+    snarvei: null,
+    dorer: rom.map((q, i) => {
+        const b = rom[Math.min(i + 1, 4)];
+        return { x: q.x, z: q.z + (b === q ? 6 : 7), r: 0, rom: q.i };
+    }),
+    porter: [
+        { id: PORT.filt, x: 0, z: FILT, r: 0, bred: 19, aapen: false },
+        // Hånda sperrer ingenting. Den står her så dere som er sammen, får den samtidig.
+        { id: PORT.hand, x: 0, z: 90, r: 0, bred: 0, aapen: false },
+    ],
+    hauger: PYNT.map((p) => ({ x: p.x, z: p.z, r: p.r, rom: 0, n: -1, v: p.v, s: p.s })),
+    olje: [],
+    vann: [],
+    x0: -30,
+    z0: -66,
+    x1: 30,
+    z1: 172,
+    felt: null,
+    nx: 0,
+});
 const L = { d: 0, t: 0 };
 const tilLinje = (
     a: { x: number; z: number },
@@ -530,6 +580,7 @@ const tilLinje = (
 const G = 0.75;
 /** Hvor langt det er til nærmeste vegg. Minus betyr at du er inne i hula. */
 export const inne = (h: Hule, x: number, z: number) => {
+    if (h.sted?.plan?.rygg) return tilKanten(x, z);
     const f = h.felt;
     if (!f) return raaInne(h, x, z);
     const fx = (x - h.x0) / G,
@@ -569,6 +620,7 @@ const raaInne = (h: Hule, x: number, z: number) => {
     return d;
 };
 export const gulvI = (h: Hule, x: number, z: number) => {
+    if (h.sted?.plan?.rygg) return flata(x, z);
     let best = 1e9,
         y = 0;
     for (const q of h.rom) {
@@ -790,6 +842,7 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                         styrkeFor(dyr === 'kjempe' ? (sjef?.niva ?? HAUGNIVA) : niva)
                     );
                 if (sjef?.slag === 'konge') ny.konge = true;
+                else if (sjef?.slag === 'tvist') ny.tvist = true;
                 else if (sjef) ny.taaler = sjef.slag;
                 if (sjef?.liv) ny.liv = ny.maks = sjef.liv;
                 if (dyr === 'troll' && h.sted?.sover) {
