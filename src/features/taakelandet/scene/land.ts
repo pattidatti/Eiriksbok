@@ -619,7 +619,7 @@ const HOGD = `
 const SMAAFLATER = `float fint = smoothstep(34., 12., langt);
   if (fint > .01) { vec3 h2 = hogd(hp * vec3(.95, 1.3, .95) + 7.3); hogH -= h2.x * .3 * fint; flek *= mix(1., mix(.92, 1.08, h2.z), fint); fure *= mix(1., mix(.86, 1., smoothstep(.0, .05, h2.y)), fint); }`;
 /** Maler gress, jord, berg, snø, sand og vei. Støyen avgjør hvor det ene slutter og det andre begynner. */
-const bakkestoff = (hoy: boolean) => {
+const bakkestoff = (hoy: boolean, utenBerg = false) => {
     const m = new T.MeshLambertMaterial({ vertexColors: true });
     m.onBeforeCompile = (s) => {
         kobleDis(s);
@@ -812,10 +812,26 @@ ${fjellform(kvalitet.niva > 1)}
         s.fragmentShader = 'uniform vec3 kantU; uniform float tidU;\n' + s.fragmentShader;
         s.vertexShader = iMidten(s.vertexShader);
         s.fragmentShader = iMidten(s.fragmentShader);
+        // Til målingen: et program der alt som hører berget til, er tatt helt ut. Er det raskere enn det vanlige
+        // på enga, regner skjermkortet på berget også der det ikke er berg.
+        if (utenBerg)
+            s.fragmentShader = s.fragmentShader
+                .replaceAll('if (br > .14 &&', 'if (false &&')
+                .replace('if (br > .3 &&', 'if (false &&')
+                .replace('hogM = br > .36 ?', 'hogM = false ?')
+                .replace('if (bergM > .02)', 'if (false)');
     };
-    m.customProgramCacheKey = () => 'taake-bakke' + hoy + (MAALES ? 'm' : '');
+    m.customProgramCacheKey = () =>
+        'taake-bakke' + hoy + (MAALES ? 'm' : '') + (utenBerg ? 'u' : '');
     return m;
 };
+
+/** Bakken på andre måter, til målingen med ?fart. Den som ber om dem, kaster dem etterpå. */
+export const bakkeprover = (): [navn: string, stoff: T.Material][] => [
+    ['bakken som på Vanlig', bakkestoff(false)],
+    ['bakken uten berg i koden', bakkestoff(true, true)],
+    ['bakken med bare farge', new T.MeshBasicMaterial({ vertexColors: true })],
+];
 
 /* ---------- bitene ---------- */
 /** Punktene rundt en bit, i rekkefølge. Under hvert av dem henger det et punkt til, så glippene mellom bitene dekkes. */
