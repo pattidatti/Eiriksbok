@@ -281,7 +281,7 @@ export class Leirer {
         for (const i of [a, to]) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
         s.skatter.fra('leir', l.kx, y, l.kz);
         gjor(s.sp, 'leir');
-        s.gaXp('slaas', Math.round(14 * l.r.styrke));
+        s.gaKamp(2);
         s.tavle.endret();
         s.lagre?.();
     }

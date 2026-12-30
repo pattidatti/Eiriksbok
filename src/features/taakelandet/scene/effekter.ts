@@ -1,7 +1,7 @@
 // Alt som glimter, brenner, ryker og spruter, og flatene krukkene legger på bakken.
 
 import * as T from 'three';
-import { ARTER, type Kryp } from '../regler/kryp';
+import { ARTER, erLeder, rekkeAv, type Kryp } from '../regler/kryp';
 import type { Stoffer } from '../regler/stoffer';
 import { klem, rutetall } from '../regler/tall';
 import { TING, VAAPEN, type Krukke, type Tingen } from '../regler/ting';
@@ -714,7 +714,7 @@ export class Effekter {
             if (k.t === 'varsel' && vi < this.vifter.length) {
                 const m = this.vifter[vi++],
                     rundt = k.dyr === 'kjempe' && k.slag === 1,
-                    rekke = a.rekke * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
+                    rekke = rekkeAv(k) * (rundt ? 0.95 : 1) + 0.2 + (rundt ? 0 : a.kast * 0.55);
                 leggVifte(m, k.x, k.z, k.r, rekke, rundt ? Math.PI : a.vifte, this.gulv);
                 m.material.uniforms.fylt.value = 1 - k.tid / a.varsel;
                 m.visible = true;
@@ -760,9 +760,11 @@ export class Effekter {
                     spred: st,
                 });
             }
-            if (k.t !== 'dod' && k.liv < k.maks && k.dyr !== 'kjempe') {
-                const y = hoydeAv(k) + HOYDE[k.dyr];
-                strek(this.bak, k.x, y, k.z, 0, 1);
+            if (k.dyr !== 'kjempe' && (k.liv < k.maks ? k.t !== 'dod' : KAMP.includes(k.t))) {
+                // Stripa er like bred som dyret, så en flokk ikke blir én lang strek.
+                const y = hoydeAv(k) + HOYDE[k.dyr] * (k.stor ?? 1),
+                    bredde = k.dyr === 'troll' ? 1.2 : erLeder(k) ? 1.1 : 0.62;
+                strek(this.bak, k.x, y, k.z, 0, 1, bredde);
                 strek(
                     this.liv,
                     k.x,
@@ -770,6 +772,7 @@ export class Effekter {
                     k.z,
                     -0.53,
                     k.liv / k.maks,
+                    bredde,
                     k.brenner > 0 ? farge('#ff8a3c') : farge('#ff5d73')
                 );
             }
@@ -793,6 +796,8 @@ export class Effekter {
         this.rot.removeFromParent();
     }
 }
+/** Er den etter deg, ser du livet dens også før du har truffet. */
+const KAMP = ['jag', 'varsel', 'slag', 'pust'];
 const BLIKK = new T.Quaternion(),
     V = new T.Vector3(),
     M = new T.Matrix4(),
@@ -804,11 +809,13 @@ const strek = (
     z: number,
     dx: number,
     b: number,
+    s: number,
     c: T.Color = HVIT
 ) => {
     if (m.m.count >= m.m.instanceMatrix.count) return;
-    V.set(dx, 0, 0).applyQuaternion(BLIKK);
-    m.m.setMatrixAt(m.m.count, M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b, 1, 1)));
+    V.set(dx * s, 0, 0).applyQuaternion(BLIKK);
+    M.compose(V.set(x + V.x, y + V.y, z + V.z), BLIKK, S.set(b * s, s, 1));
+    m.m.setMatrixAt(m.m.count, M);
     c.toArray(egneFarger(m.m), m.m.count * 3);
     m.m.count++;
 };

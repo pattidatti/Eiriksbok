@@ -178,7 +178,7 @@ export class Gardene {
             if (!trengte.length) return;
             // Gården er din fra før. Takken for hjelpen er din egen.
             gjor(s.sp, 'hjalp');
-            s.gaXp('slaas', 40);
+            s.gaKamp(5);
             const y = bakke(g.x, g.z);
             s.slippTing('suppe', 1, g.x, y + 1.5, g.z);
             s.faPenger(25, s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
@@ -221,7 +221,7 @@ export class Gardene {
                 ? `Takket være deg og ${rams(andre)}`
                 : 'Alle kan flytte hjem igjen, takket være deg'
         );
-        s.gaXp('slaas', 70);
+        s.gaKamp(8);
         const y = bakke(g.x, g.z);
         s.slippTing('gullskaal', 1, g.x, y + 1.5, g.z);
         s.slippTing('suppe', 2, g.x + 0.6, y + 1.5, g.z);

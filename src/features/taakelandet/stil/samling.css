@@ -153,7 +153,7 @@
     }
 }
 /* På smale skjermer står figuren øverst, med hylla under. */
-@media (max-width: 760px) {
+@container vindu (max-width: 760px) {
     .taake-samling {
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);

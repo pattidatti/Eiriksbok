@@ -8,7 +8,7 @@ export type Hulekjempe = {
     under: string;
     /** Det som ligger igjen på gulvet der den slår. */
     slag: 'is' | 'ild';
-    styrke: number;
+    niva: number;
     /** Farger som ganges med modellen, og fargen på øynene. */
     farge: [number, number, number];
     oye: string;
@@ -27,7 +27,7 @@ export type Smaahule = {
     r: number;
     /** Hvilke farger og vekster det er der inne. */
     sone: number;
-    /** Hvor sterke monstrene er, målt i rom i Dalgrotta. */
+    /** Nivået på monstrene i det første rommet. Så blir det litt verre for hvert rom. */
     dyp: number;
     /** Monstrene i hvert rom. Det siste rommet har den store kista. */
     hvem: [Dyr, number][][];
@@ -161,7 +161,7 @@ export const HULER: Smaahule[] = (
             z: 2171,
             r: 5.1,
             sone: 0,
-            dyp: 7,
+            dyp: 22,
             hvem: [[], [['tusse', 5]], [['edderkopp', 4]], [['tusse', 6]], [['troll', 2]]],
             kobber: 90,
             skatt: [
@@ -179,7 +179,7 @@ export const HULER: Smaahule[] = (
             z: 101,
             r: 2.35,
             sone: 4,
-            dyp: 8,
+            dyp: 14,
             hvem: [
                 [],
                 [['edderkopp', 4]],
@@ -206,7 +206,7 @@ export const HULER: Smaahule[] = (
             z: -2602,
             r: 1.18,
             sone: 3,
-            dyp: 9,
+            dyp: 52,
             hvem: [
                 [],
                 [['ulv', 4]],
@@ -221,7 +221,7 @@ export const HULER: Smaahule[] = (
                 navn: 'Rimkallen',
                 under: 'Alt han slår på, blir til is',
                 slag: 'is',
-                styrke: 1.35,
+                niva: 60,
                 farge: [0.74, 1.04, 1.42],
                 oye: '#e8fbff',
             },
@@ -241,13 +241,13 @@ export const HULER: Smaahule[] = (
             z: -1020,
             r: 5.49,
             sone: 5,
-            dyp: 11,
+            dyp: 72,
             hvem: [[], [['tusse', 7]], [['troll', 2]], [['troll', 2]], [['kjempe', 1]]],
             sjef: {
                 navn: 'Glokallen',
                 under: 'Når han tramper, brenner gulvet',
                 slag: 'ild',
-                styrke: 1.75,
+                niva: 80,
                 farge: [1.5, 0.66, 0.46],
                 oye: '#ffb02e',
             },

@@ -78,6 +78,15 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
             )}
             {sekk && (
                 <Knapp
+                    titel="Deg selv"
+                    tast={beroring ? undefined : 'P'}
+                    paa={() => s.trykk('deg')}
+                >
+                    <Tegn n="deg" />
+                </Knapp>
+            )}
+            {sekk && (
+                <Knapp
                     titel="Sekken"
                     tast={beroring ? undefined : 'I'}
                     paa={() => s.trykk('sekk')}

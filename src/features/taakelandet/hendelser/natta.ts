@@ -51,7 +51,7 @@ const folgeren: Scene['lag'] = (r) => {
                 t = 0;
                 if (fase === FOLGER.lys) {
                     s.tavle.si('Lyset holder dem unna.', 'god');
-                    s.gaXp('slaas', 10);
+                    s.gaKamp(1);
                 }
                 if (fase === FOLGER.venn && k) {
                     s.tavle.nyttSted('Ulvene passer på deg', 'De husker ungen du hjalp');

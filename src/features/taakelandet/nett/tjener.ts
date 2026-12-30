@@ -6,7 +6,17 @@
 
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
-import { nyttKryp, skad, spre, stegKryp, type Kryp, type Mal, type Treff } from '../regler/kryp';
+import {
+    jaktverdi,
+    livFor,
+    nyttKryp,
+    skad,
+    spre,
+    stegKryp,
+    type Kryp,
+    type Mal,
+    type Treff,
+} from '../regler/kryp';
 import {
     LYSRING,
     gyldigManus,
@@ -30,7 +40,7 @@ import { vedOya } from '../regler/oya';
 import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
-import { nySpiller, type Spiller } from '../regler/spiller';
+import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
 import {
     BYGG,
     TEIGSIDE,
@@ -42,7 +52,7 @@ import {
 } from '../regler/teig';
 import { Stoffer } from '../regler/stoffer';
 import { klem, lagTilfeldig } from '../regler/tall';
-import { LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
+import { KAMPXP, LOMMER, MAKSSEKK, KRUKKER, TING, type Sekk } from '../regler/ting';
 import { nyeProver } from '../regler/prover';
 import { rangen } from '../regler/rang';
 import { rensPaa } from '../regler/skatter';
@@ -455,7 +465,7 @@ export class Tjener {
                     hendt: Treff[] = [];
                 skad(
                     k,
-                    klem(p[2], 0, 90) / tung,
+                    klem(p[2], 0, 180) / tung,
                     +p[3] || 0,
                     +p[4] || 0,
                     klem(+p[5] || 0, 0, 12),
@@ -784,6 +794,9 @@ export class Tjener {
             naa = this.klokke(),
             sek = klem((naa - j.l.sist) / 1000, 1, 4 * 3600);
         if (!ny || ny.v !== 1 || !gyldig(ny)) return;
+        // En eldre nettside, eller en eldre lagring, kan ha den gamle stigen i Slåss.
+        nyKamp(for_);
+        nyKamp(ny);
         // En prøve gir mye på en gang, men bare én gang.
         const nye = nyeProver(for_, ny),
             faar = (f: string) =>
@@ -798,7 +811,7 @@ export class Tjener {
             ny.xp[f] = klem(
                 Math.round(ny.xp[f] ?? 0),
                 for_.xp[f],
-                for_.xp[f] + 700 + sek * 20 + faar(f)
+                for_.xp[f] + (f === 'slaas' ? kamptak(for_, sek) : 700 + sek * 20) + faar(f)
             );
         }
         ny.navn = for_.navn;
@@ -1044,14 +1057,16 @@ export class Tjener {
                 Math.hypot(q.x - j.x, q.z - j.z) > (f.hule ? 800 : 260)
             )
                 continue;
-            const k = nyttKryp(q.dyr, q.x, q.z, klem(q.styrke, 0.5, 8), this.nr++);
+            const k = nyttKryp(q.dyr, q.x, q.z, klem(q.styrke, 0.5, 9), this.nr++);
             k.hx = q.hx;
             k.hz = q.hz;
+            // En leder tåler mer enn de andre.
+            k.stor = q.stor;
+            k.maks = klem(+q.maks || 1, 1, Math.max(k.maks, livFor(k)));
             k.liv = klem(q.liv, 1, k.maks);
             k.t = q.t === 'dod' ? 'ro' : q.t;
             k.tid = klem(q.tid, 0, 5);
             k.r = q.r;
-            k.stor = q.stor;
             k.sover = q.sover === true;
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
             k.land = q.land;
@@ -1159,7 +1174,7 @@ export class Tjener {
             }
             const i = h.fra.bo?.startsWith('L') ? +h.fra.bo.slice(1) : 0;
             if (!i) {
-                jaktVed(this.w, naermesteSted(h.fra.x, h.fra.z), h.fra.styrke);
+                jaktVed(this.w, naermesteSted(h.fra.x, h.fra.z), jaktverdi(h.fra));
                 continue;
             }
             const igjen = f.liste.filter((k) => k.bo === h.fra.bo && k.t !== 'dod').length;
@@ -1505,6 +1520,8 @@ const gress = (x: number, z: number) => {
     const e = elvVed(x, z);
     return e.d > e.bred + 2 && gulv(x, z) < 180;
 };
+/** Så mye kamp-XP noen kan ha fått på `sek` sekunder: mange, og sterkere enn en selv. */
+const kamptak = (s: Spiller, sek: number) => (niva(s, 'slaas') + 25) * KAMPXP * (15 + sek * 0.8);
 const gyldigSekk = (s: Sekk) =>
     s.length <= 40 &&
     s.every((p) => !p || (TING[p.t] && nummer(p.n) && p.n > 0 && p.n <= TING[p.t].stabel));

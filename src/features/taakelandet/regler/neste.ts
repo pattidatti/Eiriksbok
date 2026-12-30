@@ -42,9 +42,9 @@ export const oppskriften = (k: Utstyrsplass, trinn: number): Oppskrift | null =>
 export const neste = (u: Utstyr, k: Utstyrsplass) => oppskriften(k, u[k] + 1);
 const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD },
     vernet = (k: keyof typeof VERN, n: number) => VERN[k][n].vern,
-    /** Hundredeler sier ingenting når tallet er tre. Ord gjør det. */
-    taaler = (d: number) =>
-        `Tåler ${d < 0.05 ? 'litt ' : d < 0.09 ? '' : d < 0.25 ? 'mye ' : 'veldig mye '}mer`,
+    /** «Vern 16 → 30 (+14)». Det samme for alt som har et tall. */
+    fra = (hva: string, naa: number, ny: number) =>
+        `${hva} ${naa} → ${ny} (${ny < naa ? '−' : '+'}${Math.abs(ny - naa)})`,
     skade = (n: number, slaas: number) => Math.round(skadeAv(n, slaas)),
     FART = [
         'Du trenger en for å komme i gang',
@@ -60,11 +60,11 @@ const farten = (k: 'oks' | 'hakke', n: number) =>
 /** Hva utstyret gjør for deg, i én linje. `slaas` er hvor god du er til å slåss. */
 export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
     const n = u[k];
-    if (k === 'vaapen') return `Gjør rundt ${skade(n, slaas)} skade`;
+    if (k === 'vaapen') return `Skade ${skade(n, slaas)}`;
     if (k === 'sekk') return `Plass til ${SEKKENE[n].plasser} slags ting`;
     if (k === 'oks' || k === 'hakke') return farten(k, n);
     return vernet(k, n)
-        ? taaler(vernet(k, n))
+        ? `Vern ${vernet(k, n)}`
         : k === 'klaer'
           ? 'Varm, men stopper ingen slag'
           : 'Stopper ingenting ennå';
@@ -72,12 +72,12 @@ export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
 /** Hva det nye gir, ved siden av det du har nå. */
 export const gevinsten = (u: Utstyr, k: Utstyrsplass, n: number, slaas: number) => {
     const naa = u[k];
-    if (k === 'vaapen') return `Gjør ${skade(n, slaas)} skade, nå ${skade(naa, slaas)}`;
+    if (k === 'vaapen') return fra('Skade', skade(naa, slaas), skade(n, slaas));
     if (k === 'sekk') return `${SEKKENE[n].plasser} plasser, nå ${SEKKENE[naa].plasser}`;
     if (k === 'oks') {
         if (!naa) return 'Da kan du hogge trær';
     } else if (k === 'hakke') {
         if (!naa) return 'Da kan du hakke i stein';
-    } else return taaler(vernet(k, n) - vernet(k, naa));
+    } else return fra('Vern', vernet(k, naa), vernet(k, n));
     return farten(k, n);
 };

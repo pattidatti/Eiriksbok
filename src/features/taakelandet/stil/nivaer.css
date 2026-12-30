@@ -1,0 +1,74 @@
+/* Nivåer: navnet og tallet over fiendene, kampnivået ditt, og summen av det du har på deg. */
+.taake-fiende {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+    color: #f6efe0;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.05em;
+    line-height: 1.15;
+    text-shadow:
+        0 0 3px #17120d,
+        0 1px 2px #17120d,
+        0 0 6px #17120d;
+    white-space: nowrap;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+}
+.taake-fiende b {
+    color: #ffdc9a;
+    font-family: 'Alegreya Sans', 'Schibsted Grotesk', sans-serif;
+    font-size: 1.05em;
+    font-weight: 800;
+}
+.taake-fiende.leder {
+    font-size: 1.3em;
+}
+.taake-fiende.farlig,
+.taake-fiende.farlig b {
+    color: #ff9a80;
+}
+.taake-kampniva {
+    margin: 0.25em 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+    width: max-content;
+    padding: 0.1em 0.5em;
+    font-size: 1.05em;
+    text-shadow: var(--skygge);
+}
+.taake .taake-kampniva b {
+    color: #ffdc9a;
+    font-size: 1.35em;
+    font-weight: 900;
+    line-height: 1;
+}
+.taake .taake-summen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2em 1.2em;
+    margin: 0 0 0.5em;
+}
+.taake-summen b {
+    font-size: 1.2em;
+}
+/* Et nytt kampnivå, med det du fikk rett under. */
+.taake-varsler .xp.kampopp {
+    align-items: flex-end;
+}
+.taake-varsler .xp.kampopp > i {
+    display: none;
+}
+.taake-varsler .xp.kampopp small {
+    display: block;
+    margin-top: 0.2em;
+    font-family: 'Alegreya Sans', 'Schibsted Grotesk', sans-serif;
+    font-size: 0.8em;
+    font-weight: 700;
+    white-space: normal;
+}

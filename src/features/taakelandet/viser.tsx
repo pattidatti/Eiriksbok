@@ -96,7 +96,10 @@ export const Viser = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) =
             const el = s.tegner.domElement,
                 b = el.clientWidth,
                 h = el.clientHeight,
-                p = s.tavle.s.vindu || s.bygging.valgt || s.tavle.s.sjef ? null : peilingen(s),
+                p =
+                    s.tavle.s.vindu === 'speil' || s.bygging.valgt || s.tavle.s.sjef
+                        ? null
+                        : peilingen(s),
                 B = boble.current,
                 j = s.jeg;
             s.lapper.pila = null;

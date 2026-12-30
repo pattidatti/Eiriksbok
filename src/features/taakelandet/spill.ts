@@ -64,7 +64,8 @@ import {
     vannflate,
 } from './regler/kart';
 import { Hoyder } from './regler/flater';
-import { ARTER, type Kryp, type Treff } from './regler/kryp';
+import { ARTER, breddeAv, type Kryp, type Treff } from './regler/kryp';
+import { nivaVed, nivaene } from './regler/nivaer';
 import { HENT, hentingAv, type Ting } from './regler/natur';
 import { godkjennGamle, laeresAv, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
@@ -99,7 +100,9 @@ import { HVILEBONUS } from './regler/kos';
 import {
     SEKKENE,
     sekktrinn,
+    slipper,
     vernAv,
+    KAMPXP,
     MAT,
     FERDIGHET,
     KRUKKER,
@@ -178,11 +181,12 @@ import { skiltet } from './scene/teiger';
 import { urolig } from './brukspill';
 import { seBruk, truffet, type Vist } from './seer';
 import { verdien } from './regler/neste';
-import { Tavle, type Vindu } from './stand';
+import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { BAKLENGS, Front } from './front';
 import { Styring, type Trykk } from './styring';
 import { Tallene } from './tallene';
+import { Fiendelapper } from './scene/fiendelapper';
 import { Navnelapper, navngi } from './scene/navnelapper';
 import { overSkiltet } from './scene/skilt';
 import { bysted, enSom } from './regler/byfolk';
@@ -280,6 +284,7 @@ export class Spill {
     readonly tall: Tallene;
     /** Navnene over hodet på folk og over stedene i byen. */
     readonly lapper: Navnelapper;
+    private fiendelapper: Fiendelapper;
     readonly tavle = new Tavle();
     readonly ute = new T.Group();
     readonly jeg: Figur;
@@ -417,6 +422,7 @@ export class Spill {
                 naer: 5,
                 ...overSkiltet(q),
             });
+        this.fiendelapper = new Fiendelapper(overlegg);
         this.tall = new Tallene(overlegg);
         this.stoffer = this.uteStoffer = new Stoffer((x, z) => this.gress(x, z));
         this.fiender = new Fiender(this);
@@ -1028,11 +1034,68 @@ export class Spill {
         this.nett?.lagre();
         location.reload();
     }
+    /** Hvor du sto da vinduet ved disken eller benken ble åpnet. */
+    private apnetVed = { x: 0, z: 0 };
+    private sekkFulgte = false;
+    /** Åpner et vindu og legger det øverst. Uten navn lukkes alle. */
     vindu(v: Vindu) {
-        this.styring.sperret = !!v;
-        if (v) this.styring.slipp();
-        this.tavle.sett({ vindu: v });
+        if (v && gruppen(v) === 'sted') this.apnetVed = { x: this.jeg.x, z: this.jeg.z };
+        if (!v) return this.visVinduer([]);
+        const andre = this.tavle.s.vinduer.filter((q) => gruppen(q) !== gruppen(v));
+        // Disken og banken tar fram sekken, når det er plass til begge.
+        if (
+            (v === 'marked' || v === 'bank') &&
+            !andre.includes('sekk') &&
+            harFaatt(this.sp, 'sekk') &&
+            window.innerWidth >= 900
+        ) {
+            this.sekkFulgte = true;
+            andre.push('sekk');
+        }
+        this.visVinduer([...andre, v]);
+    }
+    lukk(v: Vinduslag) {
+        // Kom sekken fram av seg selv, går den bort sammen med disken.
+        const med = this.sekkFulgte && (v === 'marked' || v === 'bank');
+        if (med || v === 'sekk') this.sekkFulgte = false;
+        this.visVinduer(this.tavle.s.vinduer.filter((q) => q !== v && !(med && q === 'sekk')));
+    }
+    /** Lukker vinduet du nettopp trykket i. Det ligger alltid øverst. */
+    lukkOverste() {
+        const v = this.tavle.s.vindu;
+        if (v) this.lukk(v);
+    }
+    /** Legger et åpent vindu øverst. */
+    frem(v: Vinduslag) {
+        const l = this.tavle.s.vinduer;
+        if (l.includes(v) && l.at(-1) !== v)
+            this.tavle.sett({ vinduer: [...l.filter((q) => q !== v), v], vindu: v });
+    }
+    private visVinduer(vinduer: Vinduslag[]) {
+        // Bare speilet stopper deg. Ellers går verden videre rundt vinduene.
+        const speiler = vinduer.includes('speil');
+        this.styring.sperret = speiler;
+        if (speiler) this.styring.slipp();
+        this.tavle.sett({ vinduer, vindu: vinduer.at(-1) ?? null });
         lyd('klikk');
+    }
+    /** Flytter en plass mellom sekken og banken, så langt det er plass. */
+    flyttPlass(fra: Sekk, til: Sekk, i: number) {
+        const p = fra[i];
+        if (!p) return;
+        const rest = legg(til, p.t, p.n);
+        fra[i] = rest ? { t: p.t, n: rest } : null;
+        lyd(rest === p.n ? 'nei' : 'klikk');
+        this.tavle.endret();
+    }
+    /** Går du fra disken eller benken, lukkes vinduet. Ellers kunne du handle fra skogen. */
+    private lukkForlatte() {
+        for (const v of this.tavle.s.vinduer)
+            if (
+                gruppen(v) === 'sted' &&
+                Math.hypot(this.apnetVed.x - this.jeg.x, this.apnetVed.z - this.jeg.z) > 5
+            )
+                this.lukk(v);
     }
     /** Den du ser nærmere på, i vinduet «annen». */
     viser: Vist | null = null;
@@ -1103,11 +1166,17 @@ export class Spill {
         if (this.tavle.s.flyr === 'bok' || this.baatturen.paaSjoen || this.temming.paa) return;
         if (t === 'lukk' && this.bygging.valgt && !aapent) return this.bygging.slutt();
         if (t === 'bygg') return this.byggeknapp();
-        if (t === 'lukk') return aapent ? this.vindu(null) : this.vindu('meny');
-        // Tasten som åpnet boka, lukker den også.
-        if (t === 'bruk' && aapent) return this.vindu(null);
-        if (t === 'sekk' || t === 'kart')
-            return void (harFaatt(this.sp, t) && this.vindu(aapent === t ? null : t));
+        if (t === 'lukk') return aapent ? this.lukk(aapent) : this.vindu('meny');
+        // Tasten som åpnet vinduet, lukker det også.
+        const stedet = this.tavle.s.vinduer.find((q) => gruppen(q) === 'sted');
+        if (t === 'bruk' && stedet) return this.lukk(stedet);
+        if (t === 'sekk' || t === 'deg' || t === 'kart') {
+            const oppe = this.tavle.s.vinduer.find((q) => gruppen(q) === t);
+            if (harFaatt(this.sp, t === 'deg' ? 'sekk' : t))
+                if (oppe) this.lukk(oppe);
+                else this.vindu(t);
+            return;
+        }
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
@@ -1116,7 +1185,7 @@ export class Spill {
             if (t === 'bruk' && this.jeg.ned >= 1) this.vaaknOpp();
             return;
         }
-        if (aapent) return;
+        if (aapent === 'speil') return;
         if (this.skatter.fanger) return this.skatter.videre();
         // Du sitter på tronen eller ligger i gullet. Du reiser deg når du går.
         if (this.kongesal.opptatt) return;
@@ -1160,6 +1229,10 @@ export class Spill {
             if (f === 'slaas') this.sp.liv = maksLiv(this.sp);
         }
         this.tavle.endret();
+    }
+    /** Kamp-XP for noe annet enn et slag: verdt like mye som `n` fiender på nivået til stedet du er. */
+    gaKamp(n: number) {
+        this.gaXp('slaas', n * KAMPXP * nivaVed(this.jeg.x, this.jeg.z));
     }
     /** Bålet i hula sier hva du kan lage med det du har. Har du ingenting å lage, er det bare et bål. */
     private matbaal() {
@@ -1299,7 +1372,7 @@ export class Spill {
             fiende: Kryp | null = null;
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
-            const d = Math.hypot(k.x - j.x, k.z - j.z) - ARTER[k.dyr].r,
+            const d = Math.hypot(k.x - j.x, k.z - j.z) - breddeAv(k),
                 a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z))),
                 // En som er våken og kan nå deg, går alltid foran krystaller og trær, også når den står bak deg.
                 vaaken = !k.sover && k.t !== 'ro';
@@ -1330,7 +1403,7 @@ export class Spill {
         } else if (fiende) {
             this.slagpaa = 'kryp';
             j.vilR = Math.atan2(fiende.x - j.x, fiende.z - j.z);
-            const d = Math.hypot(fiende.x - j.x, fiende.z - j.z) - ARTER[fiende.dyr].r;
+            const d = Math.hypot(fiende.x - j.x, fiende.z - j.z) - breddeAv(fiende);
             // Et lite byks fram, så slaget når.
             const f = klem(d - 0.7, 0, kan(this.sp, 'byks') ? 2.8 : 1.4) * 6;
             this.kropp.v.x += Math.sin(j.vilR) * f;
@@ -1439,8 +1512,8 @@ export class Spill {
             tyngst = 0;
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
-            const a = ARTER[k.dyr],
-                d = Math.hypot(k.x - j.x, k.z - j.z) - a.r;
+            const b = breddeAv(k),
+                d = Math.hypot(k.x - j.x, k.z - j.z) - b;
             if (
                 d > (rundt ? 3.1 : tung ? 2.4 : 2) ||
                 (d > 0.5 &&
@@ -1458,20 +1531,20 @@ export class Spill {
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
                 sov = k.sover,
                 gitt = this.fiender.slaa(k, s, j.x, j.z, tung ? 9 : 4, hendt),
-                y = this.gulv(k.x, k.z) + a.r + 0.5;
+                y = this.gulv(k.x, k.z) + b + 0.5;
             n++;
             tyngst = Math.max(tyngst, ruver(k));
             this.tall.vis(
                 String(gitt),
                 k.x,
-                y + a.r,
+                y + b,
                 k.z,
                 tung || vaaken ? 'stort' : 'skade',
                 tung ? 1.35 : 1
             );
             if (sov) {
                 gjor(this.sp, 'overrumplet');
-                this.tall.vis('Overrumplet!', k.x, y + a.r + 1, k.z, 'ord', 1.6, 1.6);
+                this.tall.vis('Overrumplet!', k.x, y + b + 1, k.z, 'ord', 1.6, 1.6);
             }
             this.effekter.sprut(k.x, y, k.z, tung ? 18 : 9, ['#ffffff', '#ffd23f', '#ff5d73'], {
                 fart: tung ? 5 : 3,
@@ -1510,7 +1583,8 @@ export class Spill {
             )
                 continue;
             const s = Math.round(
-                skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) * (tung ? 0.8 : 0.5)
+                // Mellom elever er det utstyret som teller, ikke nivået. Ellers har ingen nye en sjanse.
+                skadeAv(this.sp.utstyr.vaapen) * (tung ? 0.8 : 0.5)
             );
             n++;
             a.f.blink = 0.14;
@@ -1915,7 +1989,7 @@ export class Spill {
             r = 3.2 + hoyde * 0.12,
             hendt: Treff[] = [];
         for (const k of this.fiender.liste) {
-            const d = Math.hypot(k.x - j.x, k.z - j.z) - ARTER[k.dyr].r;
+            const d = Math.hypot(k.x - j.x, k.z - j.z) - breddeAv(k);
             if (k.t === 'dod' || d > r) continue;
             const s =
                     skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) *
@@ -1972,13 +2046,14 @@ export class Spill {
     }
     private malmtid = 0;
     private felletid = -9;
-    skadet(n: number, fx: number, fz: number, dytt: number) {
+    skadet(n: number, fx: number, fz: number, dytt: number, fraElev = false) {
         if (this.usaarbar > 0 || this.trygg > 0 || this.nede > 0) return;
         // De når deg ikke når du står høyt over dem.
         if (dytt > 0 && !this.hule && this.jeg.y - this.gulv(fx, fz) > 2.6) return;
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
-            s = Math.max(1, Math.round(n * (1 - vernAv(this.sp.utstyr)) * som));
+            vern = vernAv(this.sp.utstyr, fraElev ? 1 : niva(this.sp, 'slaas')),
+            s = Math.max(1, Math.round(n * slipper(vern) * som));
         this.sp.liv -= s;
         this.usaarbar = 0.55;
         this.skadetid = 0;
@@ -2718,6 +2793,7 @@ export class Spill {
     }
     /* ---------- ett steg ---------- */
     steg(dt0: number) {
+        this.lukkForlatte();
         this.frys = Math.max(0, this.frys - dt0);
         if (this.frys <= 0) this.sakte = Math.max(0, this.sakte - dt0);
         // Farten kommer mykt tilbake på slutten.
@@ -2875,13 +2951,13 @@ export class Spill {
                         (p) => p.slag === 'baal' && Math.hypot(p.x - j.x, p.z - j.z) < 4.5
                     );
             const kos = this.himmel.iHus && this.bygging.hjemme && kan(this.sp, 'hjemmekos');
-            if (trygt || baal || kos) this.sp.liv += 9 * dt;
+            if (trygt || baal || kos) this.sp.liv += 9 * (maks / 60) * dt;
             // Den aller første dagen er det maten som gir deg krefter.
             else if (
                 this.skadetid > (kan(this.sp, 'varmeklaer') ? 5 : 7) &&
                 (!this.oya.egen || this.sp.gjort.spist)
             )
-                this.sp.liv += (kan(this.sp, 'varmeklaer') ? 2.2 : 0.9) * dt;
+                this.sp.liv += (kan(this.sp, 'varmeklaer') ? 2.2 : 0.9) * (maks / 60) * dt;
             this.sp.liv = Math.min(maks, this.sp.liv);
         } else this.metthet = 0;
         if (Math.ceil(this.sp.liv) !== for_) this.tavle.endret();
@@ -3365,10 +3441,10 @@ export class Spill {
                     land === 'dal'
                         ? nykommer(this.sp)
                             ? 'Et nytt land, og alt er foran deg'
-                            : 'Trygt for andre elever'
+                            : nivaene(land)
                         : land === 'taake'
-                          ? 'Lovløst: her kan andre angripe deg'
-                          : 'Farlig: faller du, blir sekken liggende'
+                          ? `${nivaene(land)}. Her kan andre angripe deg`
+                          : `${nivaene(land)}. Faller du, blir sekken liggende`
                 );
             this.land = land;
         }
@@ -3497,6 +3573,16 @@ export class Spill {
             this.kamera.c,
             j
         );
+        this.fiendelapper.tegn(
+            this.fiender.liste,
+            this.jeg,
+            niva(this.sp, 'slaas'),
+            (k) => this.fiender.syn.get(k.id)?.y ?? this.gulv(k.x, k.z),
+            this.kamera.c,
+            this.bredde,
+            this.hoyden,
+            this.hule?.seer
+        );
         this.tall.oppdater(dt, this.kamera.c, this.bredde, this.hoyden, this.lapper.brukt);
         const skygge = this.tegner.shadowMap;
         if (!skygge.autoUpdate && ++this.spar % 3 === 0) skygge.needsUpdate = true;
@@ -3540,6 +3626,7 @@ export class Spill {
         this.flokk.dispose();
         this.effekter.dispose();
         this.tall.dispose();
+        this.fiendelapper.dispose();
         this.lapper.dispose();
         this.himmel.dispose();
         this.vaer.dispose();

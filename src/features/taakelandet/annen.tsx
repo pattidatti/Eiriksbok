@@ -135,7 +135,7 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                             <button
                                 type="button"
                                 onClick={() => {
-                                    s.vindu(null);
+                                    s.lukkOverste();
                                     n.rop(0);
                                 }}
                             >

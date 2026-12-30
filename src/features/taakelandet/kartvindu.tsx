@@ -179,7 +179,7 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
         // Kartet er akkurat byttet. Et dobbelttrykk skal ikke velge det som tilfeldigvis kom under fingeren.
         if (performance.now() - byttet.current < 700) return;
         // Er pila på vei dit, er du ferdig med kartet.
-        if (velgSted(s, id)) s.vindu(null);
+        if (velgSted(s, id)) s.lukkOverste();
     };
     const trykket = (cx: number, cy: number) => {
         const q = topp.current!.getBoundingClientRect(),

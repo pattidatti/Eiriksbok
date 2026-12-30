@@ -1,7 +1,7 @@
 // Lagrer eleven på maskinen. Spiller du sammen med andre, ligger det også hos tjeneren,
 // og det som ligger her, er en kopi til den dagen du ikke får kontakt.
 
-import { nySpiller, type Spiller } from './regler/spiller';
+import { nyKamp, nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
 import { BILDEVALG, ryddFinvalg, type Bildevalg, type Finvalg } from './bildevalg';
 
@@ -89,6 +89,8 @@ export const nyeste = (
     alene: Spiller | null = null,
     flyttet = false
 ): Spiller => {
+    // Slåss fikk ny stige. Alle kopiene må være på den nye før vi ser hvem som har kommet lengst.
+    for (const s of [tjener, her, alene]) if (s) nyKamp(s);
     if (her)
         return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener) + (flyttet ? 1 : 0)
             ? { ...her, teig: tjener.teig }
@@ -162,6 +164,18 @@ export const nyttForslag = (b: Bildevalg) => {
     skriv(FORSLAG, [...sagt, b].join(' ').trim());
     return true;
 };
+
+/* ---------- hvor vinduene ligger ---------- */
+export type Plass = { x: number; y: number };
+const PLASSER = 'taakelandet:vinduer';
+export const hentPlasser = (): Record<string, Plass | undefined> => {
+    try {
+        return JSON.parse(localStorage.getItem(PLASSER) ?? '{}') ?? {};
+    } catch {
+        return {};
+    }
+};
+export const lagrePlasser = (p: Record<string, Plass | undefined>) => skriv(PLASSER, p);
 
 /* ---------- lyd ---------- */
 const LYD = 'taakelandet:lyd';

@@ -7,7 +7,7 @@ import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
 import { Mus } from './drakt/mus';
 import { Tegn } from './drakt/tegn';
-import { lagreLydvalg } from './lagring';
+import { lagreLydvalg, lagrePlasser } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
 import { Ramme } from './ramme';
 import { taalerRikt } from './scene/grafikk';
@@ -165,7 +165,6 @@ const Bildene = ({ s }: { s: Spill }) => {
 };
 const Styringen = ({ s }: { s: Spill }) => (
     <section className="taake-styring">
-        <h3>Slik styrer du</h3>
         <div className="mus">
             <p>
                 <b>Hold inne</b> og se deg rundt
@@ -202,7 +201,9 @@ const Styringen = ({ s }: { s: Spill }) => (
                 ['Q', 'Spis'],
                 ['B', 'Bygg'],
                 ['I', 'Sekken'],
+                ['P', 'Deg selv'],
                 ['M', 'Kartet'],
+                ['Esc', 'Lukk vinduet'],
                 ...(s.nett
                     ? [
                           ['T', 'Rop noe'],
@@ -219,6 +220,7 @@ const Styringen = ({ s }: { s: Spill }) => (
 );
 export const Pause = ({ s }: { s: Spill }) => {
     const [sikker, settSikker] = useState(false),
+        [side, settSide] = useState<'meny' | 'valg' | 'styring'>('meny'),
         [full, settFull] = useState(erFull),
         [mus] = useState(() => matchMedia('(pointer: fine)').matches),
         t = useSpill(s),
@@ -233,45 +235,20 @@ export const Pause = ({ s }: { s: Spill }) => {
         document.addEventListener('fullscreenchange', l);
         return () => document.removeEventListener('fullscreenchange', l);
     }, []);
-    return (
-        <Ramme
-            s={s}
-            tittel="Pause"
-            bred={mus}
-            under={
-                s.nett
-                    ? `Du heter ${s.sp.navn}. Alt du gjør, blir lagret.`
-                    : 'Du spiller alene. Alt blir lagret på maskinen.'
-            }
-        >
-            <div className={mus ? 'taake-to taake-pause' : 'taake-pause'}>
-                <div>
-                    <div className="taake-knapperad">
-                        <button type="button" className="hoved" onClick={() => s.vindu(null)}>
-                            Spill videre
-                        </button>
-                        <a href="/spill" onClick={() => s.lagre?.()}>
-                            Avslutt
-                        </a>
-                        <button type="button" onClick={() => s.vindu('speil')}>
-                            Hår og klær
-                        </button>
-                        {s.nett && (
-                            <button type="button" onClick={() => s.vindu('folk')}>
-                                Hvem er her?
-                            </button>
-                        )}
-                        {s.nett?.oppe && (
-                            <button type="button" onClick={() => s.vindu('flytt')}>
-                                Spill på en annen maskin
-                            </button>
-                        )}
-                        {!!s.nett?.folge.length && (
-                            <button type="button" onClick={() => s.nett?.forlat()}>
-                                Gå alene igjen
-                            </button>
-                        )}
-                    </div>
+    const tilbake = (
+        <button type="button" onClick={() => settSide('meny')}>
+            <Tegn n="tilbake" /> Tilbake
+        </button>
+    );
+    if (side === 'valg')
+        return (
+            <Ramme
+                s={s}
+                tittel="Innstillinger"
+                bred
+                fot={<div className="taake-valget">{tilbake}</div>}
+            >
+                <div className="taake-pause">
                     <section>
                         <h3>Lyd og skjerm</h3>
                         <div className="taake-brytere">
@@ -314,39 +291,105 @@ export const Pause = ({ s }: { s: Spill }) => {
                         </div>
                     </section>
                     <Bildene s={s} />
-                    <section className="taake-forfra">
-                        {sikker ? (
-                            <>
-                                {/* «Nei» står der fingeren alt er, så et dobbelttrykk ikke sletter noe. */}
-                                <button key="nei" type="button" onClick={() => settSikker(false)}>
-                                    Nei, behold alt
-                                </button>
-                                <button
-                                    key="ja"
-                                    type="button"
-                                    className="fare"
-                                    onClick={() => s.glem()}
-                                >
-                                    Ja, slett alt
-                                </button>
-                                <small>
-                                    Da mister du alt du har laget, funnet og bygd. Det kan ikke
-                                    gjøres om.
-                                </small>
-                            </>
-                        ) : (
+                </div>
+            </Ramme>
+        );
+    if (side === 'styring')
+        return (
+            <Ramme
+                s={s}
+                tittel="Slik styrer du"
+                bred
+                fot={<div className="taake-valget">{tilbake}</div>}
+            >
+                <div className="taake-pause">
+                    <Styringen s={s} />
+                </div>
+            </Ramme>
+        );
+    return (
+        <Ramme
+            s={s}
+            tittel="Meny"
+            under={
+                s.nett
+                    ? `Du heter ${s.sp.navn}. Alt du gjør, blir lagret.`
+                    : 'Du spiller alene. Alt blir lagret på maskinen.'
+            }
+        >
+            <div className="taake-pause taake-menyen taake-knapperad">
+                <button type="button" className="hoved" onClick={() => s.lukk('meny')}>
+                    Spill videre
+                </button>
+                <button type="button" onClick={() => settSide('valg')}>
+                    Innstillinger
+                </button>
+                {mus && (
+                    <button type="button" onClick={() => settSide('styring')}>
+                        Slik styrer du
+                    </button>
+                )}
+                <button type="button" onClick={() => s.vindu('speil')}>
+                    Hår og klær
+                </button>
+                {s.nett && (
+                    <button type="button" onClick={() => s.vindu('folk')}>
+                        Hvem er her?
+                    </button>
+                )}
+                {s.nett?.oppe && (
+                    <button type="button" onClick={() => s.vindu('flytt')}>
+                        Spill på en annen maskin
+                    </button>
+                )}
+                {!!s.nett?.folge.length && (
+                    <button type="button" onClick={() => s.nett?.forlat()}>
+                        Gå alene igjen
+                    </button>
+                )}
+                <button
+                    type="button"
+                    onClick={() => {
+                        lagrePlasser({});
+                        s.vindu(null);
+                    }}
+                >
+                    Rydd opp i vinduene
+                </button>
+                <a href="/spill" onClick={() => s.lagre?.()}>
+                    Avslutt
+                </a>
+                <section className="taake-forfra">
+                    {sikker ? (
+                        <>
+                            {/* «Nei» står der fingeren alt er, så et dobbelttrykk ikke sletter noe. */}
+                            <button key="nei" type="button" onClick={() => settSikker(false)}>
+                                Nei, behold alt
+                            </button>
                             <button
-                                key="spor"
+                                key="ja"
                                 type="button"
                                 className="fare"
-                                onClick={() => settSikker(true)}
+                                onClick={() => s.glem()}
                             >
-                                Begynn på nytt
+                                Ja, slett alt
                             </button>
-                        )}
-                    </section>
-                </div>
-                {mus && <Styringen s={s} />}
+                            <small>
+                                Da mister du alt du har laget, funnet og bygd. Det kan ikke gjøres
+                                om.
+                            </small>
+                        </>
+                    ) : (
+                        <button
+                            key="spor"
+                            type="button"
+                            className="fare"
+                            onClick={() => settSikker(true)}
+                        >
+                            Begynn på nytt
+                        </button>
+                    )}
+                </section>
             </div>
         </Ramme>
     );
