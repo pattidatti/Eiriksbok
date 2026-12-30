@@ -529,9 +529,9 @@ export class Bryllup {
             if (this.rekke > 1)
                 s.tall.vis(
                     `I takt! ${this.rekke}`,
-                    k.x,
-                    y + 5,
-                    k.z,
+                    s.jeg.x,
+                    s.jeg.y + 2.7,
+                    s.jeg.z,
                     'ord',
                     1 + Math.min(this.rekke, 10) * 0.07,
                     0.8
