@@ -369,7 +369,7 @@ export const ROMTEKST: Record<number, [navn: string, gjor: string]> = {
     [ROM.bakhold]: ['Lageret', 'Det er noen bak tønnene'],
     [ROM.speil]: ['Lyshallen', 'Slå på statuene, så snur de seg'],
     [ROM.topp]: ['Toppen', 'Hvil deg ved bålet'],
-    [ROM.lunta]: ['Oljerommet', 'Lunta har et hull. Fyll det, og tenn på.'],
+    [ROM.lunta]: ['Oljerommet', 'Krukkene står i kurven. Lunta har et hull.'],
 };
 
 /* ---------- portene ---------- */

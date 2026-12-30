@@ -16,7 +16,7 @@
     "content": [
         {
             "type": "text",
-            "content": "Seks mil vest for Longyearbyen ligger en liten by med russiske gateskilt, russisk skole og en byste av Lenin på torget. Byen heter Barentsburg, og den ligger på norsk jord. Det er ingen feil, og det er ingen okkupasjon. Det er en avtale fra 1920 som gjør det mulig. For å skjønne hvorfor Norge både eier Svalbard og må dele det, må vi begynne i en tid da ingen eide noe der oppe i det hele tatt."
+            "content": "Seks mil vest for Longyearbyen ligger en liten by med russiske gateskilt, russisk skole og en byste av Lenin på torget. Byen heter Barentsburg, og den ligger på Svalbard, en norsk øygruppe mellom fastlandet i Norge og Nordpolen. Det er ingen feil, og det er ingen okkupasjon. Det er en avtale fra 1920 som gjør det mulig. For å skjønne hvorfor Norge både eier Svalbard og må dele det, må vi begynne i en tid da ingen eide noe der oppe i det hele tatt."
         },
         {
             "type": "image",
@@ -35,7 +35,7 @@
         },
         {
             "type": "text",
-            "content": "På fagspråket het dette terra nullius, som betyr ingenmannsland: et område ingen stat har tatt eierskap til. Det gikk lenge greit. Så lenge folk bare jaktet noen måneder om sommeren og reiste hjem igjen, trengte ingen politi eller domstol. Men det skulle endre seg fort."
+            "content": "På fagspråket het dette terra nullius, som betyr ingenmannsland: et område ingen stat har tatt eierskap til. Det gikk lenge greit. Folk jaktet på hval, hvalross, sel og pelsdyr, og det var god plass. Så lenge folk bare jaktet noen måneder om sommeren og reiste hjem igjen, trengte ingen politi eller domstol. Men det skulle endre seg fort."
         },
         { "type": "header", "text": "Kullet forandret alt" },
         {
@@ -44,7 +44,7 @@
         },
         {
             "type": "text",
-            "content": "Nå oppsto et problem ingen hadde tenkt på. Selskaper fra Norge, USA, Storbritannia, Sverige og Russland satte opp skilt i snøen og krevde hvert sitt felt. Men hvem skulle avgjøre hvem som hadde satt opp skiltet først? Det fantes ingen tinglysing, ingen politi og ingen domstol. Kravene begynte å overlappe hverandre, og krangelen hadde ingen å gå til."
+            "content": "Nå oppsto et problem ingen hadde tenkt på. Selskaper fra Norge, USA, Storbritannia, Sverige og Russland satte opp skilt i snøen og krevde hvert sitt felt. Men hvem skulle avgjøre hvem som hadde satt opp skiltet først? Det fantes ingen tinglysing, ingen politi og ingen domstol. Kravene begynte å overlappe hverandre, og ingen kunne avgjøre krangelen. Da Norge til slutt skulle rydde opp, var det kommet inn 74 krav. Bare 40 av dem ble godkjent (Barr, 2025c)."
         },
         {
             "type": "component",
@@ -58,7 +58,7 @@
         },
         {
             "type": "text",
-            "content": "Etter krigen kom sjansen. Ifølge Stortinget (2020) vedtok utenrikskomiteen allerede 1. november 1918 at Norge skulle arbeide for å få suverenitet over øyene, og diplomaten Fritz Wedel Jarlsberg formet det norske forslaget. Da seierherrene satt samlet i Paris for å ordne opp i verden, ble Svalbard en av sakene på bordet. Norge hadde nettopp blitt et helt selvstendig land etter [unionsoppløsningen i 1905](/historie/norge-i-moderne-tid/unionsopplosningen-1905), og landet var lite og ufarlig. Kanskje var det nettopp derfor de store landene kunne godta at Norge fikk styringen."
+            "content": "Etter krigen kom sjansen. Ifølge Stortinget (2020) vedtok utenrikskomiteen allerede 1. november 1918 at Norge skulle arbeide for å få suverenitet over øyene, og diplomaten Fritz Wedel Jarlsberg formet det norske forslaget. Da seierherrene satt samlet i Paris for å ordne opp i verden, ble Svalbard en av sakene på bordet. Norge hadde nettopp blitt et helt selvstendig land etter [unionsoppløsningen i 1905](/historie/norge-i-moderne-tid/unionsopplosningen-1905), og landet var lite og ufarlig. Kanskje var det nettopp derfor de store landene kunne godta at Norge fikk styringen. Vinnerne av krigen var også fornøyde med hvordan Norge hadde oppført seg som nøytralt land (Ulfstein & Holtsmark, 2026)."
         },
         {
             "type": "image",
@@ -74,6 +74,10 @@
         {
             "type": "text",
             "content": "Men Norge fikk dem ikke gratis. Traktaten setter tre betingelser som Norge må holde (Ulfstein & Holtsmark, 2026). For det første skal borgere og selskaper fra alle land som har skrevet under, behandles helt likt når de vil drive næring på øyene. For det andre kan Norge bare kreve inn skatt som brukes på Svalbard selv, ikke sende pengene til fastlandet. For det tredje er det forbudt å bygge festningsverk eller bruke øyene til krig."
+        },
+        {
+            "type": "text",
+            "content": "Ett land manglet i Paris: Russland. Der hadde det vært revolusjon, og vinnerne av krigen godtok ikke de nye lederne. Derfor ble Russland ikke invitert. Men Norge håpet at naboen ville bli med senere, og fikk inn en egen regel: Russere skulle ha de samme rettighetene som de andre med en gang. I 1935 ble Sovjetunionen, landet Russland da var en del av, med i avtalen (Ulfstein & Holtsmark, 2026)."
         },
         {
             "type": "text",
@@ -96,7 +100,7 @@
         { "type": "header", "text": "Svalbard i dag" },
         {
             "type": "text",
-            "content": "1. januar 2026 bodde det 2 512 mennesker i Longyearbyen og Ny-Ålesund, og 392 i de russiske bosetningene Barentsburg og Pyramiden (Statistisk sentralbyrå, 2026). Det russiske statsselskapet Arktikugol har drevet Barentsburg helt siden 1932, og driver fortsatt gruve, hotell, skole og et forskningssenter der (Barr, 2025a). Det er traktatens krav om lik behandling som gjør dette mulig."
+            "content": "1. januar 2026 bodde det 2 512 mennesker i Longyearbyen og Ny-Ålesund, og 392 i de russiske bosetningene Barentsburg og Pyramiden (Statistisk sentralbyrå, 2026). Statsselskapet Arktikugol kjøpte Barentsburg av et nederlandsk selskap i 1932, og driver fortsatt gruve, hotell, skole og et forskningssenter der (Barr, 2025a). Det er traktatens krav om lik behandling som gjør dette mulig."
         },
         {
             "type": "text",

@@ -32,7 +32,7 @@ import {
     type P,
 } from './regler/krims';
 import { harGryta, harKappa, kongenRoper, ungeneRommer, type Kryp } from './regler/kryp';
-import { antall, legg, ta, type Krukke } from './regler/ting';
+import { antall, legg, plassTil, ta, type Krukke } from './regler/ting';
 import { klem, vinkel } from './regler/tall';
 import { Krimsscene } from './scene/krims';
 import { ROLIG } from './scene/kamera';
@@ -263,20 +263,22 @@ export class Krims {
         const naerHull = L(HULLET, j.x, j.z) < 2.6,
             naerStart = L(LUNTESTART, j.x, j.z) < 2.4,
             fylt = this.fylt;
-        if (naerHull && !fylt && antall(sekk, 'olje') > 0)
+        if (naerHull && !fylt)
             return {
                 tekst: 'Fyll hullet med olje',
                 gjor: () => {
+                    if (!antall(sekk, 'olje')) return this.tomHendt('oljekrukke');
                     s.vendMot(HULLET);
                     this.bruker('olje');
                     s.stoffer.olje(HULLET.x, HULLET.z, 2.9);
                     lyd('gurgl', 0.8);
                 },
             };
-        if (naerStart && !this.brenner && antall(sekk, 'ild') > 0)
+        if (naerStart && !this.brenner)
             return {
                 tekst: 'Tenn lunta',
                 gjor: () => {
+                    if (!antall(sekk, 'ild')) return this.tomHendt('ildkrukke');
                     s.vendMot(LUNTESTART);
                     this.bruker('ild');
                     s.stoffer.ild(LUNTESTART.x, LUNTESTART.z, 1.3);
@@ -288,15 +290,18 @@ export class Krims {
             return { tekst: 'Ta krukker fra kurven', gjor: () => this.krukker() };
         return null;
     }
+    private tomHendt(hva: string) {
+        lyd('nei');
+        this.s.tavle.si(`Du trenger en ${hva}. Se i kurven.`);
+    }
     private bruker(k: Krukke) {
         ta(this.s.sp.sekk, k);
         this.s.jeg.kvetsj = 0.2;
         this.s.tavle.endret();
     }
-    /** Kurven går foran det du har lagt fra deg ved siden av den. */
-    get vedKurven() {
-        const j = this.s.jeg;
-        return !!this.scene && this.rom === ROM.lunta && L(KURVEN, j.x, j.z) < 2.4;
+    /** Kurven og lunta går foran det du har lagt fra deg ved siden av dem. */
+    get foranHaugen() {
+        return this.rom === ROM.lunta && !!this.bruk();
     }
     private krukker() {
         const { s } = this;
@@ -312,7 +317,7 @@ export class Krims {
                 s.tavle.si(k === 'olje' ? 'Oljekrukke' : 'Ildkrukke', 'vanlig', k, n - rest);
         }
         lyd(fikk ? 'plukk' : 'nei', 1, 4);
-        if (fullt) s.tavle.si('Sekken er full.', 'varsel');
+        if (fullt) s.tavle.si('Sekken er full. Dra noe ut av den, og prøv igjen.', 'varsel');
         s.jeg.kvetsj = 0.2;
         s.tavle.endret();
     }
@@ -686,7 +691,20 @@ export class Krims {
             return konge ? 'Få kongen til å løpe i veggen' : 'Åpne den store kista';
         if (rom in port && (this.apen(port[rom]) || this.paaVei.has(port[rom]))) return 'Gå videre';
         if (rom === ROM.bakhold && !this.apen(ROM.bakhold)) return 'Slå tussene';
+        if (rom === ROM.lunta) return this.luntemaal();
         return ROMTEKST[rom]?.[1] ?? 'Finn tyven innerst i hula';
+    }
+    /** Lunta tar ett steg om gangen, så du alltid vet hva du mangler. */
+    private luntemaal() {
+        const { sekk } = this.s.sp,
+            fylt = this.fylt;
+        if (this.brenner) return 'Se hvor langt ilden kommer';
+        const k: Krukke = fylt ? 'ild' : 'olje';
+        if (!antall(sekk, k))
+            return plassTil(sekk, k)
+                ? 'Hent krukker i kurven'
+                : 'Sekken er full. Dra noe ut av den.';
+        return fylt ? 'Tenn på i enden av lunta' : 'Fyll hullet i lunta med olje';
     }
     steg(dt: number) {
         const { s, h, scene } = this;

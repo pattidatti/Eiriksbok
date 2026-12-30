@@ -2,6 +2,8 @@
 
 Status: plan, 30. desember 2026. Ikke bygd ennå. Koden ligger i `src/features/taakelandet/`.
 
+Hvor eleven skal være på hvert nivå, står i [`VERDENSPLAN.md`](VERDENSPLAN.md).
+
 **Hele ideen:** Alle fiender har nivå. Du dreper dem og får kamp-XP. Hvert nivå gjør deg ørlite sterkere, og da kan du gå litt lenger ut. Å fullføre spillet skal ta minst 300 timer.
 
 ## 1. Nivå og kamp-XP

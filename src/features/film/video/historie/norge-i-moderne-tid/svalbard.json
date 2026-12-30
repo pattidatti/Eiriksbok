@@ -1,0 +1,38 @@
+{
+  "film": "svalbard",
+  "tittel": "Svalbard: hvorfor er det en russisk by i Norge?",
+  "kilde": "/historie/norge-i-moderne-tid/svalbard",
+  "varighet": 259.5,
+  "laget": "2026-12-30T19:42:12Z",
+  "utgave": "36f5037f9f38",
+  "kapitler": [
+    {
+      "navn": "En russisk by i Norge",
+      "start": 0
+    },
+    {
+      "navn": "Øyene ingen eide",
+      "start": 29
+    },
+    {
+      "navn": "Skilt i snøen",
+      "start": 74.9
+    },
+    {
+      "navn": "Møtet i Paris",
+      "start": 111.2
+    },
+    {
+      "navn": "Tre løfter",
+      "start": 144.2
+    },
+    {
+      "navn": "Holder løftene?",
+      "start": 192.6
+    },
+    {
+      "navn": "Svalbard i dag",
+      "start": 217.4
+    }
+  ]
+}
