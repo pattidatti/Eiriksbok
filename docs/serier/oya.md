@@ -1,6 +1,6 @@
 ---
 description: Episodeplan for økonomikanalen "Øya". Én sammenhengende fortelling fra ett menneske til en stat.
-status: episode 1 er ute. Nye episoder går ut uten godkjenning. Oppskriften på flere ligger i storfilm/OYARUTINE.md
+status: episode 1 og 2 er ute. Nye episoder går ut uten godkjenning. Oppskriften på flere ligger i storfilm/OYARUTINE.md
 opprettet: 2026-12-26
 ---
 
@@ -41,6 +41,7 @@ tegnet figur. En oppdiktet forsker kommer i stedet og bruker tallene hans.
 ## Ferdige episoder
 
 - 1. Skipbruddet, godkjent 2026-12-26: `storfilm/filmer/oya-skipbruddet`
+- 2. Fisk eller hytte?, kontrollert av rutinen 2026-12-30: `storfilm/filmer/oya-fisk-eller-hytte`
 
 ## Slik er hver episode bygd opp
 
