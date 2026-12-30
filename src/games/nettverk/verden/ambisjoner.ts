@@ -367,7 +367,23 @@ export const AMBISJONER: Ambisjonsdef[] = [
             g.eier >= 16 && g.s.ruter.some((r) => VERDENSFARVANN.some((w) => g.krysser(r, w))),
         evne: (n) => ({ skipfart: pros(n, 0.08) }),
         evnetekst: 'Skipene seiler 8 % fortere',
-        raad: 'Sjørøverne holder til der du seiler mest. Kommer de, kan du sende et vaktskip.',
+        raad: 'Sjørøverne holder til der du seiler mest. Kommer de, må du ha kampskip klare.',
+    },
+    {
+        id: 'sjoherren',
+        tittel: 'Herren over havet',
+        bilde: 'verft',
+        tekst: (n) => (n === 1 ? 'Vinn et sjøslag' : `Vinn ${n} sjøslag`),
+        maal: [1, 3, 7],
+        naa: (g) => g.v.sjo!.seire,
+        start: (g) => g.v.sjo!.seire,
+        // Det må være noen å slåss mot, nå eller snart
+        kan: (g) =>
+            !!g.v.sjo!.krig ||
+            (g.eier >= 16 && g.s.ruter.some((r) => VERDENSFARVANN.some((w) => g.krysser(r, w)))),
+        evne: (n) => ({ mannskap: pros(n, 0.06), kampskip: 1 - n * 0.08 }),
+        evnetekst: '6 % flere folk på hvert kampskip, og skipene blir 8 % billigere',
+        raad: 'Bygg et skipsverft ved vannet, og ha en flåte klar.',
     },
     {
         id: 'alt',
@@ -425,7 +441,9 @@ export function nyeTilbud(g: Verden, ikke?: string): string[] {
     // Den som nettopp har begynt, skal få lyst til å se seg om
     // Er det sjørøvere på havet, er det dem folk snakker om
     const forst = klare.find((a) =>
-        g.evnetall ? a.id === 'fredpahavet' && g.roverne : a.id === 'oppdageren'
+        g.evnetall
+            ? (a.id === 'fredpahavet' || a.id === 'sjoherren') && g.roverne
+            : a.id === 'oppdageren'
     );
     for (const a of [forst, vare[0], begynt[0], annet[0], annet[1], vare[1], ...klare])
         if (a && !ut.includes(a) && ut.length < 3) ut.push(a);

@@ -441,9 +441,7 @@ const ROFF_TOPP =
   float nE = smoothstep(110., 18., langt), mE = smoothstep(420., 60., langt); vec2 wu = vVerden.xz;
   // To størrelser oppå hverandre, dreid, så ingen ser at mønsteret går igjen.
   vec2 wv = vec2(wu.x * .8 - wu.y * .6, wu.x * .6 + wu.y * .8);
-  // Strå og jord synes bare de første fire hundre meterne. Lenger unna er de tre oppslagene bortkastet.
-  vec4 g1 = vec4(.5), g2 = vec4(.5), j1 = vec4(.5);
-  if (mE > 0.) { g1 = texture(emneT, vec3(wu * .27, ${EMNE.mark}.)); g2 = texture(emneT, vec3(wv * .083, ${EMNE.mark}.)); j1 = texture(emneT, vec3(wv * .3, ${EMNE.jord}.)); }
+  vec4 g1 = texture(emneT, vec3(wu * .27, ${EMNE.mark}.)), g2 = texture(emneT, vec3(wv * .083, ${EMNE.mark}.)), j1 = texture(emneT, vec3(wv * .3, ${EMNE.jord}.));
   float bar = smoothstep(.5, .74, grov.g * .5 + mid.r * .5 + (j1.g - g1.g) * .5) * .75, jordM = max(max(veiM, bar * (1. - bergM) * (1. - snoM)), sandM * .5);
   vec4 gE = mix(g1, j1, jordM); float gL = mix(.3 + g1.r * 1.35, .34 + j1.r * 1.3, jordM);
   f = mix(f, f * vec3(.86, .7, .52), bar * (1. - veiM) * (1. - bergM) * (1. - snoM) * (1. - sandM) * mE);
@@ -584,8 +582,10 @@ const HOGD = `
  vec3 hogd(vec3 p) {
   vec3 b = floor(p - .5), f = p - b; float h = 9., nest = 9., nr = 0.;
   for (int i = 0; i < 8; i++) {
-   vec3 g = vec3(float(i & 1), float((i >> 1) & 1), float(i >> 2)), r = h3(b + g), d = f - g - .24 - r * .52;
-   float v = dot(d, d) * .5 + dot(d, r.zxy - .5) * 1. + r.y * .12;
+   vec3 g = vec3(float(i & 1), float((i >> 1) & 1), float(i >> 2)), r = h3(b + g), d = f - g - .32 - r * .36;
+   // Midten av hver flate holder seg inni sin egen rute. Ellers kuttes flatene rett av der vi
+   // bytter rute, og berget får store firkanter.
+   float v = dot(d, d) * .5 + dot(d, r.zxy - .5) * .42 + r.y * .05;
    if (v < h) { nest = h; h = v; nr = r.x; } else nest = min(nest, v);
   }
   return vec3(h, nest - h, nr);

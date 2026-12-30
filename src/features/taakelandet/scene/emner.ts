@@ -71,7 +71,11 @@ vec2 emne(vec2 u) {
  if (nr < 7.5) { float a = fb(u, vec2(3., 8.)); vec2 w = u + vec2(0., (a - .5) * .12); vec3 c = cel(w, vec2(5., 22.)); float k = smoothstep(.02, .3, c.y - c.x), f = fb(u, vec2(30., 60.));
   return vec2(.28 + k * .34 + (f - .5) * .3 + c.z * .12, k * .75 + f * .25); }
  if (nr < 8.5) { // Kort gress og mose sett ovenfra: strå i alle retninger, med jord imellom.
-  float h = 0., l = 0.; for (int i = 0; i < 7; i++) { float fi = float(i); vec2 r = vec2(20. + fi * 3.), p = u * r + fi * 1.7, c = floor(p), f = fract(p) - .5; c = mod(c, r);
+  float h = 0., l = 0.; for (int i = 0; i < 7; i++) { float fi = float(i);
+   // Hvert lag med strå ligger i sitt eget rutenett, dreid sin egen vei. Lå alle rett, falt kantene oppå
+   // hverandre tre ganger i hver flis, og enga fikk et rutemønster.
+   vec2 ab = vec2(20. + fi * 2., 3. + mod(fi * 3., 7.) * 3.), p = vec2(ab.x * u.x + ab.y * u.y, ab.x * u.y - ab.y * u.x) + fi * 1.7, c = floor(p), f = fract(p) - .5;
+   c = mod(vec2(ab.x * c.x - ab.y * c.y, ab.y * c.x + ab.x * c.y) + .5, dot(ab, ab));
    float a = ha(c + fi * 13.) * 6.283; vec2 d = vec2(cos(a), sin(a)); float t = dot(f, d), s = abs(dot(f, vec2(-d.y, d.x)) + t * t * (ha(c + 5.) - .5) * 1.2);
    float v = smoothstep(.1, .02, s) * smoothstep(.5, .3, abs(t)) * (.4 + .6 * ha(c + fi)); if (v * (.5 + fi * .08) > h) { h = v * (.5 + fi * .08); l = ha(c + 31.); } }
   float a = fb(u, vec2(5.)), b = fb(u + .4, vec2(30.));

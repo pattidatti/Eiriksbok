@@ -375,9 +375,8 @@ export function mannskap(g: Sild, r: Rute, f: Farkost, n: number): string {
     const last = SILDVARER.filter((v) => f.last[v]);
     if (r.slag === 'sjo') {
         if (g.storm) naa.push('Hold dere fast! I dette været må vi ta det rolig.');
-        if (g.farlig(r).length && !r.vakt)
-            naa.push('Jeg så et svart seil i går. Vi burde hatt et vaktskip med oss.');
-        if (r.vakt) naa.push('Vaktskipet seiler samme vei. Da sover jeg bedre.');
+        if (g.farlig(r).length)
+            naa.push('Jeg så et svart seil i går. Noen burde sende kampskip hit.');
         if (g.stengt && !g.frosset(r)) naa.push('Det er is på tauene i dag. Ha på deg votter!');
     }
     if (last.length) naa.push(LAST[last[0]] ?? 'Full fart framover!');
