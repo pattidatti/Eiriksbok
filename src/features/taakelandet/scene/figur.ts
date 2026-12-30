@@ -38,6 +38,7 @@ import {
     ermefarge,
     handfarge,
     hjelmen,
+    kappefarge,
     iKamp,
     skjoldFramme,
 } from './utrustning';
@@ -882,7 +883,10 @@ export class Folk {
             );
             LEDD.set(klem(fot - l - k, -0.7, 0.85), 0, 0);
             this.legg('legg', A, B, 0, -M.laar, 0, k, 0, 0, 1, 1, 1, bein);
-            if (utst) U.skinne(f, 'legg', B, s as 1 | -1, rust, blink);
+            if (utst) {
+                U.skinne(f, 'legg', B, s as 1 | -1, rust, blink);
+                U.stovel(f, B, rust);
+            }
         }
         // Den lange kjortelen følger beina, så knærne ikke stikker gjennom.
         let forkle = Z.bt;
@@ -936,6 +940,7 @@ export class Folk {
             // På Enkel er det bare kjolen som kaster skygge.
             if (this.iMengden && !kvalitet.hoy) this.mengde[f.bygning]!.skygge(bryst);
         }
+        if (utst) U.belte(f, bryst, rust);
         this.legg(null, bryst, C, 0, M.hodeY, M.hodeZ, Z.nikk, Z.se, -Z.hell * 0.6, 1, 1, 1, hud);
         this.sett('hode', C, hud, f.ansikt);
         const hatt = f.maske ? undefined : f.stas.hatt;
@@ -969,8 +974,9 @@ export class Folk {
                           : 1;
             this.legg('oyne', C, A, 0, M.oyeY, 0, 0, 0, 0, 1, Math.min(1, lukket), 1, EN);
         }
-        const kappedel = KAPPEDEL[f.stas.kappe ?? ''] ?? f.f.kappedel;
-        if (f.f.kappe || kappedel)
+        const kappedel = KAPPEDEL[f.stas.kappe ?? ''] ?? f.f.kappedel,
+            kappa = kappefarge(f);
+        if (kappa || kappedel)
             this.legg(
                 kappedel ? null : 'kappe',
                 bryst,
@@ -987,12 +993,12 @@ export class Folk {
                 1,
                 1,
                 1,
-                c(f.f.kappe ?? EN)
+                c(kappa ?? EN)
             );
         if (kappedel) this.stas.legg(kappedel, strukket(A, KAPPEMAAL), grov);
         // Kappa skjuler sekken, så folk ser kappa. En sekk fra samlingen vil du vise fram.
-        const medKappe = !!(kappedel || f.f.kappe),
-            skjult = !!kappedel && !f.stas.sekk,
+        const medKappe = !!(kappedel || kappa),
+            skjult = !!(kappedel || (kappa && !f.f.kappe)) && !f.stas.sekk,
             sekk = utst && !skjult ? utst.sekk : 0,
             egenSekk = !!f.stas.sekk && (!!sekk || (!utst && !!f.f.sekk));
         if (egenSekk) {
@@ -1034,6 +1040,7 @@ export class Folk {
         if (utst) {
             U.skulder(f, bryst, 1, Z.vs, Z.vu, rust, blink);
             U.skinne(f, 'arm', B, 1, rust, blink);
+            U.hanske(f, B, rust);
             if (utst.skjold)
                 U.skjold(f, bryst, B, bak + (utst.vaapen && !f.holder ? 0.1 : 0.05), rust, egen);
         }
@@ -1058,6 +1065,7 @@ export class Folk {
         if (utst) {
             U.skulder(f, bryst, -1, Z.hs, Z.hu, rust, blink);
             U.skinne(f, 'arm', B, -1, rust, blink);
+            U.hanske(f, B, rust);
         }
         if (f.rolle && naer && !f.holder) this.iHaand(f.rolle, 'hoyre', B);
         const fri =
@@ -1121,22 +1129,13 @@ export class Folk {
     }
     /** Bare klærne, uten noen inni: til bildet av dem i vinduet. */
     plagg(kjole: string, trinn: number, m: T.Matrix4) {
-        const farge = new T.Color(kjole),
-            { skX, skY } = STILER.hogd.maal;
+        const farge = new T.Color(kjole);
         this.niva = this.rust = 0;
         this.naa = 0;
         this.denne = this.flokker.hogd;
         this.iMengden = false;
         if (!trinn) return this.sett('kropp', m, farge);
         this.stas.legg(`brynje${trinn}` as Stasdel, m, 0, farge);
-        if (trinn < 2) return;
-        for (const s of [1, -1])
-            this.stas.legg(
-                `skulder${trinn}` as Stasdel,
-                A.makeRotationY(s > 0 ? 0 : Math.PI)
-                    .setPosition(s * skX, skY, 0)
-                    .premultiply(m)
-            );
     }
     /** Det du ser av stasen på lang avstand, i den grove utgaven. `lok` er der figuren står. */
     private fjernstas(f: Figur, t: number) {

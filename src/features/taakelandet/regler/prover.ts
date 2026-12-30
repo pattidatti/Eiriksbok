@@ -199,7 +199,16 @@ type Rad = [
     lonn: Lonn,
     mer?: { forst?: string[]; niva?: [Ferdighet, number] },
 ];
-const GLO = ['sverdglo', 'okseglo', 'hakkeglo', 'hjelmglo', 'skjoldglo', 'klaerglo'];
+const GLO = [
+    'sverdglo',
+    'okseglo',
+    'hakkeglo',
+    'hjelmglo',
+    'skjoldglo',
+    'klaerglo',
+    'bukserglo',
+    'skuldreglo',
+];
 const beste = (s: Spiller) =>
     Math.max(s.utstyr.vaapen, s.utstyr.oks, s.utstyr.hakke, s.utstyr.hjelm, s.utstyr.skjold);
 /** Et skille mellom det du gjør på vei til mesteren, og det du leverer: `lever` tas fra sekken eller banken. */
@@ -481,7 +490,7 @@ const RADER: Record<Mester, Rad[]> = {
     ],
     vaktsjef: [
         ['Ta tilbake pengekassa på enga', 'bygg:kiste',
-            ['Tusser stjal pengekassa vår i natt!', 'De mistet mynter utenfor porten. Følg sporet.'],
+            ['Tusser stjal pengekassa vår i natt!', 'De løp ut på enga med den.'],
             'Alt er her! Byen takker deg.',
             [har('Pengekassa', 'bygg:kiste', 'tyver', 1, 'enga')],
             { mynter: 35, xp: [['slaas', 100]], ting: [['stek', 2]] }],

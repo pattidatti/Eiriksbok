@@ -5,6 +5,7 @@ import { BRYGGA, START } from './oya';
 import {
     TOMT,
     antall,
+    heltUtstyr,
     livAv,
     nivaI,
     nyKampxp,
@@ -27,14 +28,17 @@ export type Spiller = {
     navn: string;
     /** Frøet som bestemmer klær og hår. */
     utseende: number;
-    /** Det du har på deg fra samlingen, pakket i ett tall. Se skatter.ts. */
+    /** Det du har på deg av pynt, pakket i ett tall. Se skatter.ts. */
     paa?: number;
     liv: number;
     penger: number;
     sekk: Sekk;
     bank: Sekk;
     xp: Xp;
+    /** Det du har på deg. */
     utstyr: Utstyr;
+    /** Det du eier og ikke har på deg, for hver plass. Mangler hos dem som aldri har byttet noe. */
+    garderobe?: Partial<Record<keyof Utstyr, Trinn[]>>;
     /** Hvor mange ganger du har gjort noe. Målene og prøvene leser dette. */
     gjort: Record<string, number>;
     /** Rutene på kartet du har sett, én bit per rute. */
@@ -123,7 +127,6 @@ export type Sted =
     | 'gard'
     | 'grotte'
     | 'lysene'
-    | 'rart'
     /** En av basene, med nummeret i `STED`. */
     | `sted:${number}`;
 export type Maal = {
@@ -209,8 +212,6 @@ export const MAAL: Maal[] = [
     til('skogkanten', 'Dra til Skogkanten', 'silke', 'her:3', 1, 'sted:3', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
-    til('fro', 'Finn ti lysfrø', 'varmestein', 'lysfro', 10),
-    til('alt', 'Finn femten slags rare steder', 'gullskaal', 'slag:*', 15, 'rart'),
     // Det nærmeste lyset står i nivå 51 og oppover, så det kommer etter alt du kan gjøre før det.
     til('lysene', 'Følg et av de tre lysene', 'varmestein', 'lys:*', 3, 'lysene'),
     // Vingen tar uker å bygge, så den står aldri i veien for det andre. Se `vingemaal` i vinge.ts.
@@ -224,13 +225,12 @@ const FORBI = ['landet', 'tyver', 'baal', 'storforbi', 'sovet', 'kast'],
 const nyeTrinn = (s: Spiller) => {
     const u = s.utstyr as Partial<Utstyr>,
         opp = (n = 0) => [1, 2, 3, 5][n] as Trinn;
-    s.utstyr = {
-        ...TOMT,
+    s.utstyr = heltUtstyr({
         vaapen: opp(u.vaapen),
         oks: opp(u.oks),
         hakke: opp(u.hakke),
         klaer: ([0, 1, 3] as Trinn[])[u.klaer ?? 0],
-    };
+    });
     // Alle som spilte før, har hatt minst seksten plasser.
     const n = s.sekk.length,
         plasser = n < 15 ? 16 : n === 15 ? 20 : n === 18 ? 24 : n;
@@ -253,7 +253,7 @@ export const fornyMaal = (s: Spiller) => {
     nyKamp(s);
     const g = s.gjort;
     g.trinn = 1;
-    s.utstyr = { ...TOMT, ...s.utstyr, sekk: sekktrinn(s.sekk.length) };
+    s.utstyr = { ...heltUtstyr(s.utstyr), sekk: sekktrinn(s.sekk.length) };
     // Før kunne du ta småjobber. Dem gir ingen lenger, så de følger ikke med videre.
     for (const k of ['oppdrag', 'oppdragene']) delete (s as Record<string, unknown>)[k];
     delete g.ifred;
@@ -285,16 +285,13 @@ export type Skjermting =
     | 'penger'
     | 'klokke'
     | 'belte'
-    | 'samling'
     | 'folge'
     /** De to knappene for den som spiller med tommelen. */
     | 'slag'
     | 'rull';
 export const harFaatt = (s: Spiller, d: Skjermting) => {
     const g = s.gjort;
-    // To av fanene i sekken er tomme til du har noe å legge i dem.
-    if (d === 'samling')
-        return !paaOya(s) && Object.keys(g).some((k) => g[k] && k.startsWith('skatt:'));
+    // Krukkeboka er tom til du har noe å legge i den.
     if (d === 'belte')
         return (
             !paaOya(s) &&

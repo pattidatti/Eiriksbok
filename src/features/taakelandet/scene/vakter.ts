@@ -3,7 +3,7 @@
 
 import { BYRADIUS } from '../regler/kart';
 import { vinkel } from '../regler/tall';
-import type { Trinn, Utstyr } from '../regler/ting';
+import { TOMT, type Trinn, type Utstyr } from '../regler/ting';
 import { drei, nyFigur, type Figur, type Folk, type Utseende } from './figur';
 import { navngi } from './navnelapper';
 
@@ -17,13 +17,13 @@ export type Vakt = {
     r: number;
 };
 const helt = (n: Trinn, mer: Partial<Utstyr> = {}): Utstyr => ({
+    ...TOMT,
     vaapen: n,
-    oks: 0,
-    hakke: 0,
     klaer: n,
+    bukser: n,
+    skuldre: n,
     hjelm: n,
     skjold: n,
-    sekk: 0,
     ...mer,
 });
 /** Det en vakt har på seg ute i landet: kobber i Dalen, og så det metallet folk der kan smi. */

@@ -109,7 +109,10 @@ describe('eventyret i den første timen', () => {
             z: 9,
         });
         fornyMaal(s);
-        expect(s.utstyr).toEqual({ ...TOMT, vaapen: 5, oks: 2, hakke: 1, klaer: 3, sekk: 3 });
+        expect(s.utstyr).toEqual({
+            ...TOMT,
+            ...{ vaapen: 5, oks: 2, hakke: 1, klaer: 3, bukser: 3, skuldre: 3, sekk: 3 },
+        });
         expect(paaOya(s)).toBe(false);
         expect([s.x, s.z]).toEqual([12, 9]);
         fornyMaal(s);
@@ -123,12 +126,9 @@ describe('eventyret i den første timen', () => {
         expect(alt.filter((d) => harFaatt(s, d))).toEqual(['sekk']);
         s.gjort.iland = 1;
         expect(alt.filter((d) => harFaatt(s, d))).toEqual(alt.filter((d) => d !== 'belte'));
-        // Krukkeboka og samlingen kommer når du har noe å legge i dem.
-        expect(harFaatt(s, 'samling')).toBe(false);
+        // Krukkeboka kommer når du har noe å legge i den.
         legg(s.sekk, 'ild', 1);
-        s.gjort['skatt:snorkestein'] = 1;
         expect(harFaatt(s, 'belte')).toBe(true);
-        expect(harFaatt(s, 'samling')).toBe(true);
     });
     it('har et første sverd du får til med det Embla gir deg', () => {
         const op = OPPSKRIFTER.find((o) => o.id === 'sverd1')!;

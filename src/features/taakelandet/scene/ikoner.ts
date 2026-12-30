@@ -2,7 +2,8 @@
 
 import * as T from 'three';
 import { BYGGTING } from '../regler/teig';
-import { TING, type Tingen, type Trinn } from '../regler/ting';
+import { TING, toppen, type Tingen, type Trinn } from '../regler/ting';
+import { PLASSER, type Utstyrsplass } from '../regler/neste';
 import { KLOSSER } from '../regler/klosser';
 import { stoff } from './bygg';
 import { prove, pust } from './forhaand';
@@ -30,6 +31,31 @@ const TRANG: Record<string, number> = {
     sekk4: 0.78,
 };
 /** Fargen på kjolen under brynja i bildene. */
+/** Hvor mye tingen er snudd på bildet, når den ikke ser best ut på skrå fra venstre. */
+const VRIDD: Partial<Record<Utstyrsplass, number>> = {
+    sekk: Math.PI + 0.5,
+    skjold: 0.42,
+    kappe: Math.PI + 0.5,
+    hansker: 0.2,
+    bukser: -0.25,
+};
+/** Delene som er med på bildet av en ting. Skuldre og støvler er det alltid to av. */
+const utstyrsdeler = (slag: Utstyrsplass, n: number): [Stasdel, T.Matrix4][] => {
+    const M = STILER.hogd.maal,
+        par = (del: string, x: number, y: number, snu: boolean) =>
+            [1, -1].map((s): [Stasdel, T.Matrix4] => [
+                del as Stasdel,
+                new T.Matrix4().makeRotationY(snu && s < 0 ? Math.PI : 0).setPosition(s * x, y, 0),
+            ]),
+        en = (del: string): [Stasdel, T.Matrix4][] => [[del as Stasdel, new T.Matrix4()]];
+    if (slag === 'klaer') return en(`brynje${n}`);
+    if (slag === 'skuldre') return par(`skulder${n}`, M.skX * 0.75, 0, true);
+    if (slag === 'stovler') return par(`stovel${n}`, 0.13, 0, false);
+    if (slag === 'hansker') return en(`vott${n}`);
+    if (slag === 'bukser')
+        return [...en(`bukse${n}`), ...(n > 1 ? par(`leggskinne${n}`, 0.095, -0.3, false) : [])];
+    return en(slag + n);
+};
 const KJOLE = new T.Color('#c8503a');
 const ut: Ikoner = {};
 let ferdige: Promise<void> | null = null;
@@ -157,29 +183,11 @@ const tegnAlle = async () => {
     stas.legg('vaapen1', new T.Matrix4());
     stas.ferdig();
     await g.compileAsync(s, k);
-    for (const n of [1, 2, 3, 4, 5]) {
-        for (const slag of [
-            'vaapen',
-            'oks',
-            'hakke',
-            'hjelm',
-            'skjold',
-            'klaer',
-            'sekk',
-        ] as const) {
-            if (slag === 'sekk' && n > 4) continue;
+    for (const slag of PLASSER)
+        for (let n = 1; n <= toppen(slag); n++) {
             const lange = slag === 'vaapen' || slag === 'oks' || slag === 'hakke',
-                del = `${slag === 'klaer' ? 'brynje' : slag}${n}` as Stasdel,
-                boks = new T.Box3(),
-                deler: [Stasdel, T.Matrix4][] = [[del, new T.Matrix4()]];
-            if (slag === 'klaer' && n > 1)
-                for (const side of [1, -1])
-                    deler.push([
-                        `skulder${n}` as Stasdel,
-                        new T.Matrix4()
-                            .makeRotationY(side > 0 ? 0 : Math.PI)
-                            .setPosition(side * 0.225, 0.575, 0),
-                    ]);
+                deler = utstyrsdeler(slag, n),
+                boks = new T.Box3();
             for (const [q, m] of deler) {
                 const f = stasform(q, 0);
                 f.computeBoundingBox();
@@ -191,16 +199,13 @@ const tegnAlle = async () => {
                       new T.Matrix4()
                           .makeRotationY(slag === 'vaapen' ? -1.15 : -1.25)
                           .multiply(new T.Matrix4().makeRotationX(-Math.PI / 2))
-                    : new T.Matrix4().makeRotationY(
-                          slag === 'sekk' ? Math.PI + 0.5 : slag === 'skjold' ? 0.42 : -0.42
-                      ),
+                    : new T.Matrix4().makeRotationY(VRIDD[slag] ?? -0.42),
                 M = vendt(kule, lange ? -0.72 : 0, vri);
             stas.tom();
             for (const [q, m] of deler) stas.legg(q, m.clone().premultiply(M), 0, KJOLE);
             stas.ferdig();
             await knips(slag + n, kule.radius * (TRANG[slag + n] ?? 0.84));
         }
-    }
     ut.sekk = ut.sekk3;
     await Promise.all(paaVei);
     stas.dispose();
