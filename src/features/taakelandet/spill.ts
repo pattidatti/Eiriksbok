@@ -207,7 +207,7 @@ import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { Motvern } from './motvern';
 import { BAKLENGS, Front } from './front';
-import { Styring, type Trykk } from './styring';
+import { Styring, forGammelt, type Trykk } from './styring';
 import { Tallene } from './tallene';
 import { Fiendelapper } from './scene/fiendelapper';
 import { Navnelapper, navngi } from './scene/navnelapper';
@@ -950,6 +950,7 @@ export class Spill {
                 dt = klem(ms / 1000, 0, 0.05),
                 fra = performance.now();
             this.tilpass(ms);
+            this.styring.bilde = ms;
             this.sist = na;
             this.steg(dt);
             this.tegn(dt);
@@ -1232,7 +1233,8 @@ export class Spill {
         if (ja) this.trykk('slag');
     }
     /** Hoppknappen på mobil: hold inne for å hoppe høyere. */
-    holdHopp(ja: boolean) {
+    holdHopp(ja: boolean, trykket = performance.now()) {
+        if (ja && forGammelt(trykket, performance.now(), this.styring.bilde)) return;
         this.styring.holdHopp = ja;
         if (ja) this.trykk('hopp');
     }
@@ -1436,7 +1438,8 @@ export class Spill {
         if (this.bygging.hjemme) return this.bygging.begynn();
         this.samfunn.vilBygge();
     }
-    sla() {
+    /** `holdt` er sant når knappen bare fortsatt er nede, og ikke nettopp ble trykket. */
+    sla(holdt = false) {
         const j = this.jeg;
         if (this.bygging.valgt) return;
         if (this.fiske.fase) return this.fiske.dra();
@@ -1449,7 +1452,7 @@ export class Spill {
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68) || this.motvern.oppe) return;
         // I berget er slagknappen også et dansetrinn.
-        if (this.bryllup.slag()) return;
+        if (this.bryllup.slag(holdt)) return;
         j.kombo = this.siden < 0.75 ? (j.kombo % 3) + 1 : 1;
         j.slag = 0;
         this.siden = 0;

@@ -31,7 +31,8 @@ import {
     ROMTEKST,
     ROPER,
     SALEN,
-    SLAATT,
+    STRENG,
+    STRENGER,
     SOVEPLASS,
     SPILLEMANN,
     TEMPO,
@@ -43,7 +44,10 @@ import {
     dansepoeng,
     kampdel,
     paaSlaget,
-    riktigVending,
+    naermestStreng,
+    strengsvar,
+    strengX,
+    vedFossen,
     taktfaktor,
     traff,
     trinnet,
@@ -138,6 +142,7 @@ export class Bryllup {
         this.kommer = [];
         this.poeng = this.rekke = 0;
         this.laerer = null;
+        this.lytt(false);
         this.leser = false;
         // Halen falt av foran alle. Den er ikke noe å gjemme seg bak lenger.
         this.halelos = this.sett.has(99);
@@ -168,6 +173,8 @@ export class Bryllup {
     gikkUt() {
         if (!this.scene) return;
         this.fele.stopp();
+        this.lytt(false);
+        this.laerer = null;
         this.scene.dispose();
         this.scene = this.h = null;
         this.personer = [];
@@ -218,12 +225,13 @@ export class Bryllup {
         if (this.viser) this.s.kamera.fram = null;
         this.viser = false;
     }
-    private vis(fra: P & { y: number }, mot: P & { y: number }) {
+    private vis(fra: P & { y: number }, mot: P & { y: number }, side?: number) {
         if (ROLIG.matches) return;
         this.viser = true;
         this.s.kamera.fram = {
             fra: new T.Vector3(fra.x, fra.y, fra.z),
             mot: new T.Vector3(mot.x, mot.y, mot.z),
+            side,
         };
     }
     private har(t: Tingen, n = 1) {
@@ -542,13 +550,13 @@ export class Bryllup {
         return traff(avstandTilSlag(this.fele.slag, this.fele.bpm));
     }
     /** Eleven trykket på slagknappen. Svarer ja når trykket er brukt opp her. */
-    slag() {
+    slag(holdt = false) {
         const { s, scene } = this;
         if (!scene) return false;
-        if (this.laerer) {
-            this.svarer();
-            return true;
-        }
+        // Fela spilles på strengene i fossen, ikke med slagknappen.
+        if (this.laerer) return true;
+        // En finger ligger på knappen i mange bilder. Ett trykk er likevel bare ett dansetrinn.
+        if (holdt && this.danser) return true;
         if (this.kjemper) {
             const t = this.bedom();
             this.rekke = t === 'utenfor' ? 0 : this.rekke + 1;
@@ -673,7 +681,7 @@ export class Bryllup {
     private kaketid = 0;
     /** Slagknappen har noe å si her, selv uten en fiende. */
     get iTakt() {
-        return this.danser || !!this.laerer;
+        return this.danser;
     }
     bruk(): Bruk {
         const { s, scene } = this,
@@ -892,12 +900,13 @@ export class Bryllup {
     private get streng() {
         return !!this.s.sp.gjort['bryllup:streng'];
     }
+    /** `hor`: han spiller på strengene. `svar`: din tur. `spilt` er hvor langt den som spiller, har kommet. */
     private laerer: {
         nr: number;
         fase: 'hor' | 'svar';
         t: number;
-        dine: number[];
         spilt: number;
+        feil: number;
     } | null = null;
     private grimen() {
         const { s } = this;
@@ -911,88 +920,183 @@ export class Bryllup {
         }
         this.rop(ROPER.grim[2], this.grim.f, 3);
         s.kropp.stopp();
-        this.laerer = { nr: 0, fase: 'hor', t: -3.2, dine: [], spilt: 0 };
+        this.laerer = { nr: 0, fase: 'hor', t: -2.8, spilt: 0, feil: 0 };
+        this.seFossen();
+        this.lytt(true);
         s.tavle.endret();
     }
-    /** Lengden på ett slag når han lærer bort. Roligere enn dansen. */
-    private readonly LAER = 0.62;
+    /** Sekunder mellom tonene når han lærer bort. */
+    private readonly LAER = 0.56;
+    /** Kameraet står foran fossen, så strengene fyller skjermen, også på en smal telefon. */
+    private seFossen() {
+        const { s } = this,
+            c = s.kamera.c,
+            t = Math.tan((c.fov * Math.PI) / 360),
+            y = s.gulv(FOSS.x, FOSS.z),
+            d = STRENG.z + Math.max(2.05 / t, 1.72 / (t * c.aspect)),
+            fra = vedFossen(0, d),
+            fram = {
+                fra: new T.Vector3(fra.x, y + 2.7, fra.z),
+                mot: new T.Vector3(FOSS.x, y + 2.35, FOSS.z),
+            };
+        s.kamera.fram = fram;
+        this.viser = true;
+        if (ROLIG.matches) s.kamera.klipp();
+    }
+    /** Fossegrimen vasser ut i fossen mens dere spiller, og du går til side, så ingen står foran strengene. */
+    private stillOpp(dt: number) {
+        const { s } = this,
+            f = this.grim.f,
+            u = Math.min(1, dt * 2.6),
+            til = this.laerer ? vedFossen(2.15, 1.7) : GRIMEN;
+        f.x += (til.x - f.x) * u;
+        f.z += (til.z - f.z) * u;
+        f.y = s.gulv(f.x, f.z);
+        if (!this.laerer) return;
+        const p = vedFossen(-2.3, 2.9),
+            j = s.jeg;
+        j.x += (p.x - j.x) * u;
+        j.z += (p.z - j.z) * u;
+        j.y = s.gulv(j.x, j.z);
+        j.vilR = Math.atan2(FOSS.x - j.x, FOSS.z - j.z);
+    }
+    private sluttLaere() {
+        this.laerer = null;
+        this.lytt(false);
+        this.slippKamera();
+        this.s.tavle.endret();
+    }
     private laering(dt: number) {
         const q = this.laerer,
             { s } = this;
+        this.stillOpp(dt);
+        this.scene!.strenger.steg(
+            dt,
+            !!q,
+            // Nøler du, eller har du bommet et par ganger, lokker den neste strengen på deg.
+            q?.fase === 'svar' && q.t > (q.feil > 1 ? 0.7 : 4) ? VENDINGER[q.nr][q.spilt] : -1
+        );
         if (!q) return;
-        if (L(GRIMEN, s.jeg.x, s.jeg.z) > 9) {
-            this.laerer = null;
-            return s.tavle.endret();
-        }
+        // Går du, er timen over. Han begynner gjerne igjen.
+        const { gaa } = s.styring;
+        if (q.t > -1.6 && Math.hypot(gaa.x, gaa.y) > 0.3) return this.sluttLaere();
+        this.seFossen();
         const fasit = VENDINGER[q.nr];
-        q.t += dt / this.LAER;
-        if (q.fase === 'hor') {
-            while (q.spilt < fasit.length && q.t >= fasit[q.spilt]) {
-                this.note(this.grim.f, q.spilt, 3.1);
-                q.spilt++;
+        q.t += dt;
+        if (q.fase === 'svar') return;
+        while (q.spilt < fasit.length && q.t >= q.spilt * this.LAER) this.slaaAn(fasit[q.spilt++]);
+        if (q.t < fasit.length * this.LAER + 0.25) return;
+        q.fase = 'svar';
+        q.t = q.spilt = 0;
+        const p = vedFossen(0, STRENG.z + 0.3),
+            y = s.gulv(FOSS.x, FOSS.z);
+        s.tall.vis('Din tur!', p.x, y + 3.6, p.z, 'ord', 1.7, 0.9);
+        if (matchMedia('(pointer: fine)').matches)
+            for (let i = 0; i < STRENGER; i++) {
+                const n = vedFossen(strengX(i), STRENG.z + 0.2);
+                s.tall.vis(`${i + 1}`, n.x, y + 0.9, n.z, 'ord', 1.1, 3);
             }
-            if (q.t < SLAATT) return;
-            // Et helt slag til å puste på, så er det din tur.
-            q.fase = 'svar';
-            q.t = -1;
-            q.dine = [];
-            s.tall.vis('Din tur!', s.jeg.x, s.jeg.y + 3, s.jeg.z, 'ord', 1.7, 0.9);
-            return s.tavle.endret();
-        }
-        // Er alt spilt, trenger vi ikke vente ut takta.
-        if (q.t < Math.min(SLAATT, fasit.at(-1)! + 0.8)) return;
-        const bra = riktigVending(fasit, q.dine);
-        q.fase = 'hor';
-        q.spilt = 0;
-        q.dine = [];
-        if (!bra) {
-            q.t = -2.6;
-            lyd('nei', 0.7);
-            this.rop(ROPER.grim[3], this.grim.f, 3);
-            return s.tavle.endret();
-        }
-        q.nr++;
-        q.t = -2.2;
-        lyd('fro', 0.8);
-        s.effekter.sprut(s.jeg.x, s.jeg.y + 1.4, s.jeg.z, 20, FEST, {
-            fart: 4,
-            opp: 4,
-            s: 0.16,
-            glo: true,
-        });
-        s.tall.vis(`${q.nr} av ${VENDINGER.length}`, s.jeg.x, s.jeg.y + 2.8, s.jeg.z, 'ord', 1.5);
-        if (q.nr >= VENDINGER.length) {
-            this.laerer = null;
-            s.sp.gjort['bryllup:grim'] = 1;
-            lyd('seier', 0.8);
-            this.om(0.9, () => this.rop(ROPER.grim[4], this.grim.f, 3));
-            s.lagre?.();
-            this.kanskjeAapen();
-        }
         s.tavle.endret();
     }
-    private note(p: { x: number; z: number; y: number }, i: number, opp: number) {
-        const { s } = this;
+    private slaaAn(i: number) {
+        const { s } = this,
+            p = vedFossen(strengX(i), STRENG.z + 0.2);
         this.fele.strok(i, 0.5);
         this.buer = 1;
-        s.tall.vis('♪', p.x + (i - 1.5) * 0.5, p.y + opp + (i % 2) * 0.35, p.z, 'ord', 1.9, 0.7);
-        s.effekter.sprut(p.x, p.y + 1.6, p.z, 7, ['#9ad8ff', '#ffffff'], {
-            fart: 2.4,
-            opp: 3,
-            s: 0.13,
+        this.scene!.strenger.slaa(i);
+        s.effekter.sprut(p.x, s.gulv(FOSS.x, FOSS.z) + 2.4, p.z, 8, ['#9ad8ff', '#ffffff'], {
+            fart: 2.2,
+            opp: 2.4,
+            s: 0.12,
             glo: true,
         });
     }
     private buer = 0;
-    private svarer() {
-        const q = this.laerer!,
+    /** Du slo an en streng, med finger, mus eller tallene på tastaturet. */
+    anslag(i: number) {
+        const q = this.laerer,
             { s } = this;
-        this.scene!.slo(q.fase === 'svar');
-        if (q.fase !== 'svar' || q.t < -0.4) return;
-        this.note(s.jeg, q.dine.length, 2.4);
-        s.jeg.kvetsj = 0.16;
-        q.dine.push(Math.max(0, q.t));
+        if (q?.fase !== 'svar') return;
+        this.slaaAn(i);
+        q.t = 0;
+        const svar = strengsvar(VENDINGER[q.nr], q.spilt, i);
+        if (svar === 'riktig') return void q.spilt++;
+        q.fase = 'hor';
+        q.spilt = 0;
+        s.tavle.endret();
+        if (svar === 'feil') {
+            q.feil++;
+            q.t = -1.9;
+            lyd('nei', 0.7);
+            this.rop(ROPER.grim[3], this.grim.f, 3);
+            return;
+        }
+        q.nr++;
+        q.feil = 0;
+        q.t = -1.5;
+        lyd('fro', 0.8);
+        const p = vedFossen(0, STRENG.z + 0.3),
+            y = s.gulv(FOSS.x, FOSS.z);
+        s.effekter.sprut(p.x, y + 2.4, p.z, 24, FEST, { fart: 4, opp: 4, s: 0.16, glo: true });
+        s.tall.vis(`${q.nr} av ${VENDINGER.length}`, p.x, y + 3.6, p.z, 'ord', 1.5);
+        if (q.nr < VENDINGER.length) return;
+        // Du kan den! Alle strengene klinger, én etter én.
+        this.lytt(false);
+        q.nr = VENDINGER.length - 1;
+        q.t = -99;
+        s.sp.gjort['bryllup:grim'] = 1;
+        s.lagre?.();
+        for (let i = 0; i < STRENGER; i++) this.om(0.5 + i * 0.16, () => this.slaaAn(i));
+        this.om(1.5, () => {
+            lyd('seier', 0.8);
+            this.sluttLaere();
+            this.rop(ROPER.grim[4], this.grim.f, 3);
+            this.kanskjeAapen();
+        });
     }
+    /** Mens han lærer deg slåtten, går trykk på strengene hit og ikke til spaken eller kameraet. */
+    private lytter = false;
+    private lytt(paa: boolean) {
+        if (paa === this.lytter) return;
+        this.lytter = paa;
+        const m = paa ? 'addEventListener' : 'removeEventListener';
+        window[m]('pointerdown', this.pek, true);
+        window[m]('mousedown', this.pek, true);
+        window[m]('keydown', this.tast as EventListener, true);
+    }
+    private pek = (e: Event) => {
+        const { s } = this,
+            { clientX, clientY, type } = e as MouseEvent;
+        if ((e.target as Element).closest?.('button, a, input') || s.tavle.s.vindu) return;
+        const r = s.tegner.domElement.getBoundingClientRect(),
+            y = s.gulv(FOSS.x, FOSS.z),
+            paaSkjermen = (i: number, h: number) => {
+                const p = vedFossen(strengX(i), STRENG.z),
+                    v = new T.Vector3(p.x, y + h, p.z).project(s.kamera.c);
+                return {
+                    x: r.left + ((v.x + 1) / 2) * r.width,
+                    y: r.top + ((1 - v.y) / 2) * r.height,
+                };
+            };
+        if (clientY > paaSkjermen(2, STRENG.bunn).y + 24 || clientY < paaSkjermen(2, STRENG.topp).y)
+            return;
+        const i = naermestStreng(
+            Array.from({ length: STRENGER }, (_, n) => paaSkjermen(n, 2.4).x),
+            clientX
+        );
+        if (i < 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (type === 'pointerdown') this.anslag(i);
+    };
+    private tast = (e: KeyboardEvent) => {
+        const n = +(/^(?:Digit|Numpad)([1-5])$/.exec(e.code)?.[1] ?? 0);
+        if (!n || e.ctrlKey || e.metaKey || e.altKey || this.s.tavle.s.vindu) return;
+        if ((e.target as Element).closest?.('input, textarea')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat) this.anslag(n - 1);
+    };
 
     /* ---------- Astrid ---------- */
     private leser = false;
@@ -1174,7 +1278,8 @@ export class Bryllup {
             });
             this.vis(
                 { x: VIELSEN.x + Math.sin(v) * 12, y: gulv + 4.2, z: VIELSEN.z + Math.cos(v) * 12 },
-                { x: VIELSEN.x, y: gulv + 2.2, z: VIELSEN.z }
+                { x: VIELSEN.x, y: gulv + 2.2, z: VIELSEN.z },
+                0.68
             );
         });
         this.om(1.1, () => this.rop(ROPER.slutt[0], this.brudgom!.k, 5, 1.4));
@@ -1231,12 +1336,7 @@ export class Bryllup {
         if (this.laerer)
             return this.laerer.fase === 'hor'
                 ? r('Hør på fela', 'Så gjør du som han', this.laerer.nr, VENDINGER.length)
-                : r(
-                      'Spill det samme! Trykk som når du slår.',
-                      '',
-                      this.laerer.nr,
-                      VENDINGER.length
-                  );
+                : r('Spill de samme strengene', '', this.laerer.nr, VENDINGER.length);
         if (this.seier >= 0 && !this.omkamp)
             return s.hule!.tatt.has('kH') ? r('Ta Astrid med ut') : r('Åpne den store kista');
         if (rom === ROM.vielse && this.gommen)
@@ -1335,12 +1435,10 @@ export class Bryllup {
         this.vielsen(dt, dt0);
         const kamp = this.intro === -1 && this.seier < 0;
         scene.ring(
-            this.laerer?.fase === 'svar'
-                ? j
-                : (this.danser && this.kaketid <= 0) || (kamp && this.kjemper)
-                  ? { x: j.x, z: j.z, y: s.gulv(j.x, j.z) }
-                  : null,
-            this.laerer ? this.laerer.t + 8 : this.fele.slag
+            (this.danser && this.kaketid <= 0) || (kamp && this.kjemper)
+                ? { x: j.x, z: j.z, y: s.gulv(j.x, j.z) }
+                : null,
+            this.fele.slag
         );
         scene.steg(dt, j, {
             slag: this.fele.slag,

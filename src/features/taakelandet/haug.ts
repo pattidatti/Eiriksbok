@@ -546,6 +546,7 @@ export class Haugen {
             this.s.kamera.fram = {
                 fra: new T.Vector3(-15, 17, 30),
                 mot: new T.Vector3(HANDA.x, 6, HANDA.z),
+                side: 0.6,
             };
             this.viser = true;
         }
@@ -573,7 +574,7 @@ export class Haugen {
         j.y = y + 1.9;
         s.kropp.stopp();
         j.fart = 0;
-        if (this.viser) s.kamera.fram!.mot.set(x, y + 2, z);
+        if (this.viser) s.kamera.fram?.mot.set(x, y + 2, z);
         if (u > 0.86) this.slippKamera();
         if (u < 1) return;
         this.tur = null;
@@ -791,6 +792,7 @@ export class Haugen {
                 K.fram = {
                     fra: new T.Vector3(k.x + Math.sin(v) * 9.5, 2.5, k.z + Math.cos(v) * 9.5),
                     mot: new T.Vector3(k.x, 1.4, k.z),
+                    side: 0.75,
                 };
                 this.viser = true;
             }
