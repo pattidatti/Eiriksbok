@@ -844,15 +844,42 @@ export class Spill {
             (k) => k.t !== 'dod' && Math.hypot(k.x - j.x, k.z - j.z) < d
         );
     }
+    private maaler = false;
+    /** Måler hva bildet koster her og nå (maaling.ts). Bare fra ?fart. */
+    private async maalFart(si: (tekst: string) => void) {
+        if (this.maaler) return;
+        this.maaler = true;
+        const skala = this.skala;
+        try {
+            const { maalFart } = await import('./maaling');
+            await maalFart(
+                this.tegner,
+                () => this.tegn(1 / 60),
+                (f) => {
+                    this.skala = skala * f;
+                    this.passe();
+                    this.kort.nullstill();
+                    return innerWidth * innerHeight * this.skala ** 2;
+                },
+                si
+            );
+        } finally {
+            this.skala = skala;
+            this.passe();
+            this.maaler = false;
+        }
+    }
     private startet = 0;
     private start() {
         this.sist = this.startet = performance.now();
         const panel = new URLSearchParams(location.search).has('fart')
-            ? new Fartspanel(document.body)
+            ? new Fartspanel(document.body, (si) => void this.maalFart(si))
             : null;
         if (panel) this.rydd.push(() => panel.dispose());
         const l = (na: number) => {
             this.ramme = requestAnimationFrame(l);
+            // Mens vi måler, tegner målingen bildene selv. Fartsvakta skal ikke tro at maskinen er treg.
+            if (this.maaler) return void (this.sist = na);
             // Vil eleven spare batteri, hopper vi over bilder skjermen kunne vist.
             if (this.finvalg.fart === 30 && na - this.sist < SPARETID) return;
             const ms = na - this.sist,
