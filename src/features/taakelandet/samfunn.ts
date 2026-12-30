@@ -480,6 +480,7 @@ export class Samfunn {
             j = s.jeg;
         s.sp.gjort[`opp:${o.id}`] = 1;
         gjor(s.sp, 'oppdrag');
+        s.sp.logg = [...(s.sp.logg ?? []), { tekst: o.tekst, lonn: o.lonn }].slice(-30);
         if (this.mine[0]?.o.id === o.id) s.sp.gjort.ifred = 1;
         s.sp.oppdragene = this.mine.filter((q) => q.o.id !== o.id);
         s.faPenger(o.lonn, j.x, j.y + 1.5, j.z);

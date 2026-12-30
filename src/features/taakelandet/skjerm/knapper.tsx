@@ -100,6 +100,15 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     )}
                 </Knapp>
             )}
+            {sekk && (
+                <Knapp
+                    titel="Oppdragsboka"
+                    tast={beroring ? undefined : 'L'}
+                    paa={() => s.trykk('logg')}
+                >
+                    <Tegn n="bok" />
+                </Knapp>
+            )}
             {kart && (
                 <Knapp
                     titel="Kartet"
