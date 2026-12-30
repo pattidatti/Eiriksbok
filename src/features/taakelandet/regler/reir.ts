@@ -14,11 +14,29 @@ import {
     veiVed,
     type Land,
 } from './kart';
+import {
+    BAKHOLDTID,
+    FOLGE,
+    SLIPPER,
+    bakholdene,
+    fyllBakhold,
+    vervIFlokk,
+    type Bakhold,
+} from './bakhold';
 import { BASER, BASERADIUS } from './baser';
 import { FESTNINGER, RINGTID, festningNaer, fyllRing, ringbo, type Festning } from './festninger';
 import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
-import { LEDERNIVA, erLeder, gjorLeder, nyttKryp, styrkeFor, type Dyr, type Kryp } from './kryp';
+import {
+    LEDERNIVA,
+    erLeder,
+    gjorFlokkleder,
+    gjorLeder,
+    nyttKryp,
+    styrkeFor,
+    type Dyr,
+    type Kryp,
+} from './kryp';
 import { nivaVed } from './nivaer';
 import { gruveVed } from './gruver';
 import { REIR, antallI, fyllStor, storleirI, storleirNaer, LEIRTID } from './storleirer';
@@ -128,6 +146,11 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
 export const reirvend = (i: number, j: number) =>
     storleirI(i, j)?.vend ?? ((i * 7 + j * 13) % 8) * 0.785;
 
+/** Hvem som gjør hva i en flokk: tusser med skjold og stein, og ulver med en leder. De svakeste er bare like. */
+const ordne = (k: Kryp, nr: number, n: number, niva: number) => {
+    if (k.dyr === 'tusse') k.verv = vervIFlokk(nr, n, niva);
+    else if (k.dyr === 'ulv' && !nr && n > 2 && niva >= 4) gjorFlokkleder(k);
+};
 /** De som bor i et reir, på plass. */
 const fyll = (r: Reir, i: number, j: number): Kryp[] => {
     if (r.stor) return fyllStor(storleirI(i, j)!);
@@ -148,6 +171,7 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
                 styrkeFor(r.niva + (sjef ? 2 : 0))
             );
         if (sjef) gjorLeder(k);
+        else if (!r.gard) ordne(k, n, r.n, r.niva);
         k.land = r.land;
         k.bo = r.id;
         ut.push(k);
@@ -251,20 +275,30 @@ const vandret = (v: Vandring, naa: number, nr: number) => {
 const pause = (id: string, i: number, j: number) =>
     id[0] === 'F'
         ? RINGTID
-        : id[0] === 'P'
-          ? 200
-          : gardI(i, j, REIR)
-            ? 1500
-            : storleirI(i, j)
-              ? LEIRTID
-              : 200;
+        : id[0] === 'B'
+          ? BAKHOLDTID
+          : id[0] === 'P'
+            ? 200
+            : gardI(i, j, REIR)
+              ? 1500
+              : storleirI(i, j)
+                ? LEIRTID
+                : 200;
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
     /** Reir som er tømt, og når de er fulle igjen. */
     private tomt = new Map<string, number>();
+    /** Når ulvene i et bakhold begynte å følge etter noen. */
+    private folger = new Map<string, number>();
+    /** Klokka, som sier hvor bakholdene er nå. */
+    private klokke: () => number;
+    constructor(klokke: () => number = Date.now) {
+        this.klokke = klokke;
+    }
     glem() {
         this.levende.clear();
+        this.folger.clear();
     }
     er(bo: string, naa: number) {
         return this.levende.has(bo) || (this.tomt.get(bo) ?? 0) > naa;
@@ -293,6 +327,13 @@ export class Reirvakt {
                     this.tomt.set(id, naa + pause(id, i, j));
                 if (!this.er(`P${id}`, naa)) this.tomt.set(`P${id}`, naa + 200);
             }
+        // Edderkoppene viser seg ikke før du er rett under dem.
+        for (const b of bakholdene(this.klokke()))
+            if (
+                Math.hypot(b.x - x, b.z - z) < (b.slag === 'spinn' ? SLIPPER : 90) &&
+                !this.er(b.id, naa)
+            )
+                this.tomt.set(b.id, naa + BAKHOLDTID);
         // Ringene de som kom hit alt har tatt.
         const f = festningNaer(x, z, 95);
         for (let n = 0; f && n < f.deler.length; n++)
@@ -315,22 +356,73 @@ export class Reirvakt {
         for (let nr = 0; nr < v.n; nr++) {
             const h = vandret(v, naa, nr),
                 k = nyttKryp(v.dyr, h.x, h.z, styrkeFor(v.niva));
+            ordne(k, nr, v.n, v.niva);
             k.land = v.land;
             k.bo = v.id;
             nye(k);
         }
         this.levende.add(v.id);
     }
-    steg(
+    /** Bakholdene langs veien, for dem som er klare for det. */
+    private bakhold<P extends { x: number; z: number }>(
         naa: number,
-        folk: { x: number; z: number }[],
+        folk: P[],
+        klar: (p: P, b: Bakhold) => boolean,
+        nye: (k: Kryp) => void
+    ) {
+        for (const b of bakholdene(this.klokke())) {
+            const p = folk.find(
+                (q) => Math.hypot(b.x - q.x, b.z - q.z) < (b.slag === 'spinn' ? SLIPPER : 90)
+            );
+            if (!p || this.er(b.id, naa)) continue;
+            // Kommer en som er ny, sammen med de andre, er det fred for alle.
+            const her = folk.filter((q) => Math.hypot(b.x - q.x, b.z - q.z) < 110);
+            if (!her.every((q) => klar(q, b))) continue;
+            for (const k of fyllBakhold(b, p, her.length)) nye(k);
+            this.levende.add(b.id);
+        }
+    }
+    /** Ulvene løper langs med deg inne mellom trærne, og kommer nærmere til slutt. */
+    private folge(id: string, l: Kryp[], naa: number, folk: { x: number; z: number }[]) {
+        const rolige = l.filter((k) => k.t === 'ro' && k.dyr === 'ulv');
+        if (!rolige.length || rolige.length < l.length) return;
+        const k0 = l[0],
+            p = folk.reduce((a, b) =>
+                Math.hypot(a.x - k0.x, a.z - k0.z) < Math.hypot(b.x - k0.x, b.z - k0.z) ? a : b
+            ),
+            dx = k0.x - p.x,
+            dz = k0.z - p.z,
+            d = Math.hypot(dx, dz) || 1;
+        if (d > 46) {
+            // Du kom deg unna, eller er ikke framme ennå.
+            for (const k of l) k.vei = null;
+            this.folger.delete(id);
+            return;
+        }
+        if (!this.folger.has(id)) this.folger.set(id, naa);
+        const angrep = naa - this.folger.get(id)! > FOLGE.tid,
+            ut = angrep ? FOLGE.naer : FOLGE.ute;
+        l.forEach((k, nr) => {
+            const s = (nr - (l.length - 1) / 2) * 2;
+            k.hx = p.x + (dx / d) * ut - (dz / d) * s;
+            k.hz = p.z + (dz / d) * ut + (dx / d) * s;
+            k.vei = { x: k.hx, z: k.hz, fart: 1 };
+            if (angrep) k.vaken = 1;
+        });
+    }
+    steg<P extends { x: number; z: number }>(
+        naa: number,
+        folk: P[],
         liste: Kryp[],
         trykk: (x: number, z: number) => number,
         nye: (k: Kryp) => void,
         bort: (l: Kryp[]) => void,
         /** Har alle her tatt festningen i dag? Da står den tom til i morgen. */
-        tatt: (f: Festning) => boolean = () => false
+        tatt: (f: Festning) => boolean = () => false,
+        /** Kan denne eleven møte et bakhold nå? Den som er helt ny, eller midt i en historie, får gå i fred. */
+        klar: (p: P, b: Bakhold) => boolean = () => false
     ) {
+        this.bakhold(naa, folk, klar, nye);
         for (const f of FESTNINGER) {
             if (!folk.some((p) => Math.hypot(f.x - p.x, f.z - p.z) < 95)) continue;
             const ferdig = tatt(f);
@@ -360,6 +452,7 @@ export class Reirvakt {
         }
         for (const id of this.levende) {
             const l = liste.filter((k) => k.bo === id);
+            if (id[0] === 'B') this.folge(id, l, naa, folk);
             if (id[0] === 'P') {
                 const [i, j] = id.slice(1).split(',').map(Number),
                     v = flokkI(i, j);
@@ -383,7 +476,7 @@ export class Reirvakt {
                 this.levende.delete(id);
                 // Er høvdingen slått, kommer ikke en ny med det samme, selv om du går fra resten.
                 const [i, j] = id.split(',').map(Number);
-                if (id[0] === 'F') continue;
+                if (id[0] === 'F' || id[0] === 'B') continue;
                 if (id[0] !== 'P' && storleirI(i, j) && !l.some(erLeder))
                     this.tomt.set(id, naa + LEIRTID);
             }

@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Mange, fro, stoff } from './bygg';
 import { baal, kiste, sekk } from './benker';
 import { kasse, saltsekker, tonne, vogn } from './bydeler';
+import { nett } from './festvev';
 import { myk, slange, stang, steinen, toner, type MykBygg, type P3 } from './funnmodeller';
 
 const GRAA = '#8f889a',
@@ -134,6 +135,30 @@ const FORMER = {
                 [0.3, 0.05, 0.19]
             );
         }
+    },
+    /** To døde greiner med vev imellom, og noe som er pakket inn i silke. */
+    vevfelle: (b: MykBygg) => {
+        for (const s of [-1, 1])
+            slange(
+                b,
+                [
+                    [s * 1.5, -0.3, 0],
+                    [s * 1.35, 1.2, 0.12 * s],
+                    [s * 1.1, 2.5, 0],
+                    [s * 0.45, 3.4, 0.1],
+                ],
+                0.15,
+                0.05,
+                TREM,
+                6,
+                6
+            );
+        nett(b, 0, 1.75, 0, 1.35, 0.03);
+        for (const [x, y, z, r] of [
+            [0.5, 0.3, 0.9, 0.34],
+            [-0.7, 0.2, 0.7, 0.24],
+        ])
+            kule(b, r, ['#c9c3dc', '#ffffff'], x, y, z, 0.4, x, 0.3, [0.8, 0.8, 1.7]);
     },
     /** En stokk å sitte på, flat på toppen. */
     benk: (b: MykBygg) => {

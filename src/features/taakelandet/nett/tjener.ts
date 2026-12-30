@@ -18,6 +18,7 @@ import {
     tvistenRoper,
     jaktverdi,
     erHulesjef,
+    lederFalt,
     livFor,
     nyttKryp,
     skad,
@@ -48,6 +49,7 @@ import { EGNE_KORT, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { vedOya } from '../regler/oya';
+import { friskNok, passerBakhold } from '../regler/bakhold';
 import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
@@ -218,6 +220,7 @@ const TAKT = 0.125,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
     DOGN = 16 * 60;
 const MONSTERKORT = new Map([...KORT, ...EGNE_KORT].map((k) => [k.id, !!k.monstre]));
+const HISTORIER = new Set(EGNE_KORT.map((k) => k.id));
 /** Er ikke denne eleven ferdig med gården? De som har et eldre spill, vet ikke om gårdene. */
 const trenger = (o: { l: Lagret }, g: Gard) => !!o.l.s.gjort.buen && !erFri(o.l.s.gjort, g);
 const nummer = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -1202,6 +1205,7 @@ export class Tjener {
                 if (o.styrt && o.rom === rom && Math.hypot(o.x - h.fra.x, o.z - h.fra.z) < 90)
                     o.ko.push(['h', h.slag, h.fra.id, this.med.get(h.fra.id)?.has(o.id) ? 1 : 0]);
             if (h.slag !== 'dod') continue;
+            lederFalt(f.liste, h.fra);
             const med = [...(this.med.get(h.fra.id) ?? [])];
             this.med.delete(h.fra.id);
             if (stor && med.length > 1)
@@ -1303,7 +1307,13 @@ export class Tjener {
                 (q) =>
                     her.every(
                         (o) => Math.hypot(q.x - o.x, q.z - o.z) > 130 || tattIDag(o.l.s.gjort, q)
-                    )
+                    ),
+                // Den første dagen er fredelig, og ingen blir forstyrret midt i en historie.
+                (o, b) =>
+                    passerBakhold(o.l.s, b) &&
+                    friskNok(o.l.s) &&
+                    !(o.flagg & (FLAGG.nede | FLAGG.skjult)) &&
+                    !f.hendelser.some((q) => !q.m.over && HISTORIER.has(q.m.id) && q.med.has(o.id))
             );
             for (const o of her)
                 for (const s of STED)

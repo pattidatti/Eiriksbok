@@ -17,6 +17,7 @@ import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Festningene } from './festningene';
 import { Gruvene } from './gruvene';
+import { Bakholdene } from './bakhold';
 import { Leirer } from './leirer';
 import {
     forTungtBilde,
@@ -283,6 +284,7 @@ export class Spill {
     readonly bygging = new Bygging(this);
     readonly fiske: Fiske;
     readonly leirer: Leirer;
+    readonly bakhold = new Bakholdene(this);
     readonly gruvene: Gruvene;
     readonly festningene: Festningene;
     readonly smellring: Smellring;
@@ -3037,6 +3039,7 @@ export class Spill {
         this.falk.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
+        this.bakhold.steg(dt);
         this.gruvene.steg(dt);
         this.festningene.steg(dt);
         this.malmsyn(dt);
