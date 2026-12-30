@@ -576,13 +576,14 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
         );
     s.fragmentShader =
         `precision highp sampler2DArray; uniform sampler2DArray emneT; uniform float vaatU; varying float vStilT;
- ${plante ? '' : 'varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN; uniform float lokalU, folkU, renU;'} vec4 emS = vec4(.6, .5, .5, .5); float emGl = 0.;\n` +
+ ${plante ? '' : 'varying vec2 vEm; flat varying float vEmN; varying vec3 vLok, vLokN; uniform float lokalU, folkU, renU;'} vec4 emS = vec4(.6, .5, .5, .5); float emGl = 0., isM = 0.;\n` +
         s.fragmentShader.replace(
             '#include <color_fragment>',
             plante
                 ? `#include <color_fragment>
  { vec3 vv = vSyn + cameraPosition; diffuseColor.rgb *= .8 + .4 * texture2D(stoyT, vec2(vv.x + vv.z, vv.y) * .13).r; }`
                 : `#include <color_fragment>
+ vec3 renF = diffuseColor.rgb;
  if (vStilT > -.5) {
   float emSk = vEmN < 1.5 ? .5 : vEmN < 2.5 ? .55 : vEmN < 3.5 ? .4 : vEmN < 4.5 ? 1.5 : vEmN < 5.5 ? 1.8 : .5;
   if (lokalU > 1.5) {
@@ -601,14 +602,35 @@ const kobleSlitt = (s: Skyggelegger, slag: Slag, mye: number, egen: boolean) => 
   diffuseColor.rgb *= mix(vec3(1.), vec3(.5, .46, .4), skitt);
   if (vEmN < 3.5 || vEmN > 5.5) {
    float mo = smoothstep(.35, .95, opp) * .8 + smoothstep(.2, .7, -emS.g + .55) * .3;
-   mo = smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - max(folkU, renU));
+   mo = smoothstep(.5, .78, mo * .62 + (fl.a * .55 + fl.r * .45) * .62) * ${tall(o.mose)} * (1. - max(folkU, min(renU, 1.)));
    diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(o.mosefarge)} * (.45 + emS.r * 1.1), mo);
    emGl = (1. - mo) * (vEmN > 1.5 && vEmN < 2.5 ? 1. : vEmN < .5 ? .8 : .35);
   } else emGl = vEmN > 4.5 ? .7 : .08;
+  if (renU > 1.5) {
+   // Isen har ingen flekker: den er lagvis og klar, dypere blå nederst, med tynne hvite sprekker.
+   float er = smoothstep(.06, .16, (renF.b - renF.r) / max(renF.b, .01));
+   // Snøen er ren. Pusset ga den grå flekker.
+   if (abs(vEmN - 3.) < .5) { diffuseColor.rgb = renF * mix(vec3(1.22, 1.3, 1.42), vec3(1.), er); emS = vec4(.6, .5, .5, .5); }
+   vec4 i1 = texture2D(stoyT, vec2(vv.x + vv.z, vv.y * 2.6) * .021), i2 = texture2D(stoyT, vec2(vv.x - vv.z + vv.y, vv.y * .8 + vv.x * .4) * .045);
+   float lag = smoothstep(.3, .7, i1.r * .7 + i2.g * .3), ripe = smoothstep(.022, .0, abs(i2.r - .5)) * langtE;
+   vec3 isF = renF * mix(vec3(.6, .8, .98), vec3(1.22, 1.14, 1.06), lag) + vec3(.3, .36, .4) * ripe * .3;
+   diffuseColor.rgb = mix(diffuseColor.rgb, isF, er); emGl = mix(emGl, 1.7, er); emS = mix(emS, vec4(.6, .6, .5, .5), er); isM = er;
+  }
   emGl *= (.3 + emS.g) * (1. + vaatU * 1.5) * langtE; diffuseColor.rgb *= 1. - .22 * vaatU;
  }`
         );
-    if (plante || !hoy) return;
+    if (plante) return;
+    // I festningene lyser glo og lykter av seg selv også om dagen, og litt av lyset går gjennom isen.
+    s.fragmentShader = s.fragmentShader.replace(
+        '#include <envmap_fragment>',
+        `if (renU > .5) {
+  if (vStilT < -.5) outgoingLight = max(outgoingLight, min(diffuseColor.rgb * ${kvalitet.niva > 1 ? '1.3' : '1.1'}, max(diffuseColor.rgb, vec3(1.6))));
+  float kantI = 1. - abs(dot(normal, normalize(vViewPosition)));
+  outgoingLight += isM * (diffuseColor.rgb * vec3(.1, .17, .24) + vec3(.16, .26, .32) * kantI * kantI * kantI);
+ }
+ #include <envmap_fragment>`
+    );
+    if (!hoy) return;
     s.fragmentShader = s.fragmentShader
         .replace(
             '#include <normal_fragment_begin>',
@@ -658,8 +680,8 @@ export function stoff(
         if (fremmed) s.uniforms.gradU = { value: new T.Vector2(-1, 0) };
         s.uniforms.nattU = felles.natt;
         s.uniforms.folkU = { value: m.userData.folk ? 1 : 0 };
-        // Is, lava og silke gror det ingenting på.
-        s.uniforms.renU = { value: m.userData.ren ? 1 : 0 };
+        // Is, lava og silke gror det ingenting på: 1. Er det 2, er alt som er blått, blank is.
+        s.uniforms.renU = { value: Number(m.userData.ren ?? 0) };
         s.uniforms.tidU = felles.tid;
         s.uniforms.vindU = felles.vind;
         s.uniforms.jegU = felles.jeg;

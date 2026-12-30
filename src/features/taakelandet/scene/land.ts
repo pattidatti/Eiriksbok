@@ -254,11 +254,14 @@ const grunn = (
         const t = jevn(rest + n * 7, 0, 9);
         if (f.id === 'kyst') G.sand = Math.max(G.sand, t * 0.9);
         else if (f.id === 'fjell') G.sno = Math.max(G.sno, t);
-        else
+        else {
+            // Inne i Slaggverket er det bare lavaen i vollgrava som gløder. Ellers ser alt farlig ut.
+            G.glo *= 1 - t;
             mot(
                 f.id === 'ild' ? FARGE.slagg : FARGE.silke,
                 t * bland(0.55, 0.85, jevn(n, -0.4, 0.4))
             );
+        }
     }
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)

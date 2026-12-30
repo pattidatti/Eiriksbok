@@ -6,14 +6,14 @@ import { fro, ny, tilf, type Bygg } from './bygg';
 import { skalle, type P3 } from './festmodeller';
 import { ball, dreid, ring, slange, stang, toy } from './former';
 
-const PLANKE = ['#6d6f72', '#7d6d5c', '#5c6469', '#86776a'],
-    MORK = '#46403f',
+const PLANKE = ['#94836a', '#a08466', '#857052', '#ad9271'],
+    MORK = '#5c4c42',
     RUST = '#a85a35',
     TANG = ['#3c7a5c', '#4f9468', '#2f6350'],
     SKJELL = '#e4dccb',
     TAU = '#cdb084',
     SEIL = ['#d8cdb4', '#c4b595'],
-    LYKT = '*#7dffc4';
+    LYKT = '*#3dffa6';
 const tang = (b: Bygg, x: number, y: number, z: number, l: number, i = 0) =>
     slange(
         b,

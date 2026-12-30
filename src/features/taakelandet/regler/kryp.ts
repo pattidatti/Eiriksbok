@@ -67,7 +67,7 @@ export const SJEFER: Record<Sjef, Sjefen> = {
     draug:  { navn: 'Draugkapteinen', dyr: 'tusse',   liv: 19,  skade: 1.35, fart: 0.72, xp: 36, stor: 3.7, bred: 1.3,  rekke: 4.4,  varsel: 0.9,  slag: ['bolge', 'anker'] },
     fimbul: { navn: 'Fimbulven',    dyr: 'ulv',       liv: 16,  skade: 1.3, fart: 0.72, xp: 36, stor: 3.3, bred: 1.5,  rekke: 4.3,  varsel: 0.75, slag: ['sprang', 'rimpust'] },
     slagg:  { navn: 'Slaggkongen',  dyr: 'troll',     liv: 3.2, skade: 0.8, fart: 0.95, xp: 36, stor: 1.5, bred: 1.9,  rekke: 5,    varsel: 1,    slag: ['glohagl', 'sprekk'] },
-    vev:    { navn: 'Vevmora',      dyr: 'edderkopp', liv: 12.2, skade: 1.25, fart: 0.95, xp: 36, stor: 3.6, bred: 1.8, rekke: 4.6,  varsel: 0.85, slag: ['vev', 'skjul'] },
+    vev:    { navn: 'Vevmora',      dyr: 'edderkopp', liv: 13.4, skade: 1.5, fart: 0.95, xp: 36, stor: 3.6, bred: 1.8, rekke: 4.6,  varsel: 0.85, slag: ['vev', 'skjul'] },
 };
 /** Rekkefølgen går over nettet. Nye legges til sist, og det er plass til femten. */
 export const VERV: Verv[] = [

@@ -11,8 +11,9 @@ const TRE = ['#5a4d66', '#6b5b77', '#483d55'],
     SILKE = '#ded6ea',
     SILKE2 = '#bfb2d2',
     SKALL = ['#3a2c56', '#4d3b70'],
-    LYS = '*#c08cff',
-    STEIN = ['#6a6580', '#645f79', '#706b86'];
+    LYS = '*#a45cff',
+    STEIN = ['#7d7694', '#736c8a', '#877f9e'],
+    HELLE = ['#7c738f', '#6d6580', '#756c88', '#665e79'];
 /** En kokong som henger, med tråd over. */
 const kokong = (b: Bygg, x: number, y: number, z: number, s: number, traad = 1) => {
     ball(b, 0.34 * s, SILKE, x, y, z, 0.1, x, 0, [0.85, 1.6, 0.85], 1);
@@ -136,7 +137,6 @@ export const taarnet = () => {
         TAU = Math.PI * 2,
         { ute, midt, topp, stig, del } = TAARN,
         pol = (v: number, d: number, y: number): P3 => [Math.sin(v) * d, y, Math.cos(v) * d],
-        q = [0.32, 0.5, 0.72, 0.9],
         stein = (v: number, y: number) => {
             const r = Math.floor(y / 1.5),
                 k = Math.floor(((v * 14) / TAU) * 3 + (r % 2) * 0.5);
@@ -177,14 +177,13 @@ export const taarnet = () => {
                 toy(
                     b,
                     1,
-                    4,
+                    5,
                     (u, t) => pol(a + (c - a) * u, fra + (til - fra) * t, h(a + (c - a) * u)),
-                    (x, _, z) =>
-                        Math.sin(x * 1.3) + Math.sin(z * 1.7 + x) > 1.1
-                            ? SILKE2
-                            : q[i % 4] > 0.6
-                              ? '#7c738f'
-                              : '#6d6580'
+                    // Heller i samme farge over hele ruta. Farge per trekant så ut som skår på gulvet.
+                    (x, _, z) => {
+                        const r = Math.floor(((Math.hypot(x, z) - fra) / (til - fra)) * 5);
+                        return HELLE[(i * 5 + r * 3 + ((i * r) % 3)) % 4];
+                    }
                 );
             }
         },

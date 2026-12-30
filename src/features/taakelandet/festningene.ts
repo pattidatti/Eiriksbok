@@ -33,8 +33,8 @@ import {
 } from './regler/kryp';
 import { gjor } from './regler/spiller';
 import { klem } from './regler/tall';
-import { byggBorg, type Del, type Plass } from './scene/borgbygg';
-import { Mange, stoff } from './scene/bygg';
+import { byggBorg, type Borgbygg, type Del, type Plass } from './scene/borgbygg';
+import { Mange, felles, kvalitet, stoff } from './scene/bygg';
 import * as is from './scene/festis';
 import { festport, hallsoyle, rotter, rullestokk, trone, vakttaarn } from './scene/festmodeller';
 import * as slagg from './scene/festslagg';
@@ -42,7 +42,8 @@ import * as vev from './scene/festvev';
 import * as vrak from './scene/festvrak';
 import { lysstoff, soylen } from './scene/funn';
 import { kistekasse, kistelokk } from './scene/funnmodeller';
-import { Ildsted, type Ildfarge } from './scene/ild';
+import { Flekker, Ildsted, type Ildfarge } from './scene/ild';
+import { Lava } from './scene/lava';
 import { baalmodell } from './scene/leirmodeller';
 import { palisade, trolltelt } from './scene/modeller2';
 import { Myk } from './scene/myk';
@@ -61,7 +62,7 @@ type Bygd = {
     kiste: Plass;
     /** Midten av salen, der røyken stiger. */
     sal: { x: number; y: number; z: number; r: number };
-};
+} & Partial<Pick<Borgbygg, 'skjaer' | 'lys' | 'flekker' | 'lava'>>;
 /** Fargen på røyken over salen (nær og på avstand), på det som spruter når sjefen slår, og på ilden. */
 const PREG: Record<string, { royk: [string, string]; stov: string[]; ild: Ildfarge }> = {
     skog: { royk: ['#a79ca8', '#5f586a'], stov: ['#6b5138', '#8a6a48', '#4a3626'], ild: 0 },
@@ -69,6 +70,52 @@ const PREG: Record<string, { royk: [string, string]; stov: string[]; ild: Ildfar
     fjell: { royk: ['#e6f6ff', '#b5dcf0'], stov: ['#ffffff', '#bfe9ff', '#8fd4f2'], ild: 2 },
     ild: { royk: ['#7a5a58', '#4a2f38'], stov: ['#ffb347', '#ff6a1f', '#4a4150'], ild: 0 },
     taake: { royk: ['#b9a6dc', '#6f55a0'], stov: ['#c08cff', '#ded6ea', '#3b2b5c'], ild: 3 },
+};
+/** Det som driver i lufta i hver borg: farge, størrelse, fart oppover og hvor mye det gløder. */
+const LUFT: Record<
+    string,
+    { farger: string[]; s: number; opp: number; glo: boolean; dis: string; tett: number }
+> = {
+    kyst: {
+        farger: ['#7dffc4', '#c8fff0'],
+        s: 0.07,
+        opp: 0.25,
+        glo: true,
+        dis: '#a9c9c6',
+        tett: 0.17,
+    },
+    fjell: {
+        farger: ['#dff6ff', '#8fe0ff'],
+        s: 0.055,
+        opp: -0.45,
+        glo: true,
+        dis: '#dff2ff',
+        tett: 0.15,
+    },
+    ild: {
+        farger: ['#ff7a2a', '#ffc04a'],
+        s: 0.065,
+        opp: 1.5,
+        glo: true,
+        dis: '#6a4a48',
+        tett: 0.16,
+    },
+    taake: {
+        farger: ['#c79aff', '#efe2ff'],
+        s: 0.075,
+        opp: 0.16,
+        glo: true,
+        dis: '#b9a9d6',
+        tett: 0.24,
+    },
+};
+/** Det som står under navnet når sjefen reiser seg. */
+const TITTEL: Record<string, string> = {
+    barke: 'Eldre enn skogen',
+    draug: 'Han gikk aldri fra borde',
+    fimbul: 'Vinteren har fått tenner',
+    slagg: 'Født i ovnen',
+    vev: 'Hun har ventet på deg',
 };
 /** Teltene og bålene i Barkeborgen: retning, meter fra midten og størrelse. */
 const TELT: [number, number][] = [
@@ -206,13 +253,23 @@ export class Festningene {
     private vegg = stoff({}, 'vegg');
     /** Det samme, men uten mose: is, silke og stein som er varm. */
     private ren = stoff({}, 'vegg');
+    /** Isen er blank og klar. */
+    private isen = stoff({}, 'vegg');
+    /** Til det som farer opp av bakken når sjefen slår. */
+    private slagstoff = stoff();
+    private flekk: Flekker;
+    /** Lys som legges oppå: skjæret rundt lyktene, og gnister og snøkorn i lufta. */
+    private glod: Myk;
+    private lava: Lava | null = null;
+    /** Når sjefen sist reiste seg mot deg. */
+    private motte = -999;
     /** Delene til hver borg du har vært nær, så de bare bygges én gang. */
     private bygde = new Map<string, Mange>();
     /** Delene som ikke er bygd ennå. Én blir ferdig i hvert bilde, så spillet aldri stopper opp. */
     private ko: string[] = [];
     private kasse: Mange;
     private lokk: Mange;
-    private lys: Mange;
+    private kistelys: Mange;
     private slagene: Partial<Record<Pynteslag, Mange>> = {};
     private taake: Myk;
     private royk: Myk;
@@ -225,22 +282,27 @@ export class Festningene {
     private tomme = new Set<number>();
     private levdeSist = -99;
     readonly baal: Ildsted[] = [];
+    /** Lykter, krystaller og lava som lyser opp rommene, også om dagen. */
+    readonly lys: Ildsted[] = [];
     constructor(s: Spill) {
         this.s = s;
-        this.ren.userData.ren = true;
+        this.ren.userData.ren = this.slagstoff.userData.ren = 1;
+        this.isen.userData.ren = 2;
         const m = stoff();
         this.kasse = new Mange(s.ute, kistekasse(), 1, m).hvert();
         this.lokk = new Mange(s.ute, kistelokk(), 1, m).hvert();
-        this.lys = new Mange(
+        this.kistelys = new Mange(
             s.ute,
             new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
             1,
             lysstoff(soylen()),
             false
         );
-        this.lys.m.renderOrder = 3;
+        this.kistelys.m.renderOrder = 3;
         this.royk = new Myk(s.ute, 40, { kant: 0 });
-        this.taake = new Myk(s.ute, 90, { kant: 0 });
+        this.taake = new Myk(s.ute, 130, { kant: 0 });
+        this.glod = new Myk(s.ute, 190, { lys: true, kant: 0 });
+        this.flekk = new Flekker(s.ute, 16);
         const ellers = s.natur.utenGress;
         s.natur.utenGress = (x, z) => {
             const f = this.her?.f;
@@ -271,7 +333,7 @@ export class Festningene {
                     s.ute,
                     d.form(),
                     d.plasser.length,
-                    her.f.borg ? this.ren : this.vegg
+                    her.f.id === 'fjell' ? this.isen : her.f.borg ? this.ren : this.vegg
                 ).hvert()
             );
     }
@@ -287,7 +349,12 @@ export class Festningene {
             bolge: [vrak.bolge, 8],
             anker: [() => vrak.anker(1.9), 2],
         };
-        return (this.slagene[q] ??= new Mange(this.s.ute, lag[q][0](), lag[q][1], stoff()).hvert());
+        return (this.slagene[q] ??= new Mange(
+            this.s.ute,
+            lag[q][0](),
+            lag[q][1],
+            this.slagstoff
+        ).hvert());
     }
     /** Punkter langs en bane eller i en vifte, der noe skyter opp av bakken utover fra sjefen. */
     private langs(q: Sone, slag: Pynteslag, tett: number, s = 1): Pynt[] {
@@ -386,7 +453,8 @@ export class Festningene {
         if (f === (this.her?.f ?? null)) return;
         s.hoyder.sett('leir:festning', null);
         this.her = f && byggFestning(f);
-        this.baal.length = 0;
+        this.baal.length = this.lys.length = 0;
+        if (this.lava) this.lava.m.visible = f?.id === 'ild';
         this.sett.clear();
         this.tomme.clear();
         this.apnes = -1;
@@ -401,6 +469,12 @@ export class Festningene {
             q.farge = PREG[f.id].ild;
             this.baal.push(q);
         }
+        for (const b of this.her.lys ?? []) {
+            const q = new Ildsted(b.x, b.y, b.z, 0);
+            q.farge = PREG[f.id].ild;
+            this.lys.push(q);
+        }
+        if (this.her.lava?.length) this.lava ??= new Lava(s.ute, this.her.lava);
     }
     steg(dt: number) {
         const { s } = this;
@@ -463,6 +537,8 @@ export class Festningene {
                 },
             });
         else if (this.bar) s.tavle.sett({ sjef: null });
+        if (kamp && !this.bar && s.naa - this.motte > 45) this.reiser(sjef, f);
+        if (kamp) this.motte = s.naa;
         this.bar = kamp;
         if (d > rekkevidde(f) + 23 || s.nede > 0) return;
         const igjen = [0, 0, 0];
@@ -487,6 +563,24 @@ export class Festningene {
                 );
             }
         }
+    }
+    /** Første gang du kommer inn i salen: han brøler, bakken rister, og støvet står rundt ham. */
+    private reiser(k: Kryp, f: Festning) {
+        const { s } = this,
+            y = gulv(k.x, k.z);
+        s.tavle.nyttSted(SJEFER[f.sjef].navn, TITTEL[f.sjef]);
+        lyd('brol', 1);
+        lyd('dunk', 1);
+        s.kamera.stot(0.45);
+        for (let i = 0; i < 8; i++)
+            s.effekter.sprut(
+                k.x + Math.sin(i * 0.785) * 2.4,
+                y + 0.3,
+                k.z + Math.cos(i * 0.785) * 2.4,
+                7,
+                PREG[f.id].stov,
+                { fart: 5, opp: 6, s: 0.24, liv: 0.9, glo: f.id !== 'skog' }
+            );
     }
     private vant(f: Festning) {
         const { s } = this,
@@ -564,12 +658,14 @@ export class Festningene {
                 ...this.bygde.values(),
                 this.kasse,
                 this.lokk,
-                this.lys,
+                this.kistelys,
                 ...Object.values(this.slagene),
             ];
         for (const m of alle) m.tom();
         this.royk.tom();
         this.taake.tom();
+        this.glod.tom();
+        this.flekk.tom();
         if (her) {
             const c = s.kamera.c.position,
                 d = Math.hypot(her.f.x - c.x, her.f.z - c.z);
@@ -592,6 +688,7 @@ export class Festningene {
                 );
             }
             if (d < 120) this.tegnKista(her, c);
+            if (LUFT[her.f.id] && d < 130) this.stemning(her, c);
         }
         for (const k of s.fiender.liste) if (sjefen(k)) this.lader(k);
         for (const p of this.pynt) this.tegnPynt(p);
@@ -599,6 +696,83 @@ export class Festningene {
         for (const m of alle) m.ferdig();
         this.royk.ferdig();
         this.taake.ferdig();
+        this.glod.ferdig();
+        this.flekk.ferdig();
+    }
+    /** Lufta i borgen: skjær rundt lyktene, gnister eller snø som driver, og dis langs gulvet. */
+    private stemning({ f, sal, skjaer = [], flekker = [] }: Bygd, c: T.Vector3) {
+        const { s } = this,
+            t = s.naa,
+            L = LUFT[f.id],
+            natt = felles.natt.value,
+            enkel = kvalitet.niva < 1,
+            brok = (n: number) => n - Math.floor(n);
+        for (const [i, q] of skjaer.entries()) {
+            const d = Math.hypot(q.x - c.x, q.y - c.y, q.z - c.z);
+            if (d > 75) continue;
+            // Lyktene flakrer litt, hver for seg. Helt inntil toner skjæret ut.
+            const a = (0.42 + 0.3 * natt) * klem((75 - d) / 20, 0, 1) * klem((d - 2) / 5, 0, 1);
+            this.glod.legg(
+                q.x,
+                q.y,
+                q.z,
+                q.s * (1 + 0.06 * Math.sin(t * (3 + (i % 5)) + i * 2)),
+                q.farge,
+                a,
+                { glo: 1 }
+            );
+        }
+        for (const q of flekker)
+            if (Math.hypot(q.x - c.x, q.z - c.z) < 60)
+                this.flekk.legg(f.id === 'fjell' ? 'is' : 'vann', q.x, q.y + 0.06, q.z, q.s, 1);
+        if (Math.hypot(f.x - s.jeg.x, f.z - s.jeg.z) > rekkevidde(f) + 12) return;
+        // Kornene fyller en boks rundt kameraet. Den som driver ut på den ene sida, kommer inn på den andre.
+        const B = 26,
+            H = 9,
+            y0 = s.jeg.y;
+        for (let i = 0; i < (enkel ? 24 : 60); i++) {
+            const a = brok(i * 0.618034),
+                b = brok(i * 0.754878),
+                e = brok(i * 0.569841),
+                x = brok(a + (Math.sin(t * 0.3 + i) * 0.5 - c.x) / B) - 0.5,
+                z = brok(b + (Math.cos(t * 0.26 + i * 1.7) * 0.5 - c.z) / B) - 0.5,
+                h = brok(e + (t * L.opp * (0.6 + a * 0.8)) / H),
+                kant = klem((0.5 - Math.max(Math.abs(x), Math.abs(z))) * 8, 0, 1);
+            this.glod.legg(
+                c.x + x * B,
+                y0 + h * H,
+                c.z + z * B,
+                L.s * (0.6 + b),
+                L.farger[i % 2],
+                kant *
+                    Math.min(1, h * 6, (1 - h) * 4) *
+                    (0.65 + 0.35 * Math.sin(t * 2.2 + i * 2.4)),
+                { glo: 1 }
+            );
+        }
+        // Dis som siger langs gulvet i salen og rundt deg.
+        for (let i = 0; i < (enkel ? 6 : 16); i++) {
+            const isal = i % 2 === 0,
+                v = i * 2.4 + t * 0.02 * (i % 3 ? 1 : -1),
+                d = isal ? sal.r * (0.35 + 0.6 * brok(i * 0.618)) : 7 + 9 * brok(i * 0.37),
+                x = (isal ? sal.x : s.jeg.x) + Math.sin(v) * d,
+                z = (isal ? sal.z : s.jeg.z) + Math.cos(v) * d,
+                y = gulv(x, z);
+            // På tårnet er kanten rett ved siden av veien. Dis hører til der du går, ikke ni meter under.
+            if (Math.abs(y - s.jeg.y) > 3.5) continue;
+            this.taake.legg(
+                x,
+                y + 0.5,
+                z,
+                2.4 + (i % 3) * 0.7,
+                L.dis,
+                L.tett * (0.7 + 0.3 * Math.sin(t * 0.4 + i)),
+                {
+                    r: i + t * 0.03,
+                    lang: 0.5,
+                }
+            );
+        }
     }
     /** Det du ser mens han lader opp: slagg på vei ned, eller mørket som stiger. */
     private lader(k: Kryp) {
@@ -686,11 +860,12 @@ export class Festningene {
             -1.95 * (1 - (1 - aapen) ** 3)
         );
         if (klar)
-            this.lys.legg(k.x, k.y + 0.3, k.z, Math.atan2(c.x - k.x, c.z - k.z), [3.4, 16, 1]);
+            this.kistelys.legg(k.x, k.y + 0.3, k.z, Math.atan2(c.x - k.x, c.z - k.z), [3.4, 16, 1]);
         if (a > 2.4) this.apnes = -1;
     }
     dispose() {
         this.royk.dispose();
         this.taake.dispose();
+        this.glod.dispose();
     }
 }

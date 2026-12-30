@@ -9,7 +9,7 @@ import { skalle, type P3 } from './festmodeller';
 import { ball, dreid, slange, stang } from './former';
 
 const IS = ['#a9d8ee', '#86bfe0', '#c9ecf8', '#6ea9d2'],
-    LYS = '*#8fe8ff',
+    LYS = '*#4fd8ff',
     SNO = '#f2f8ff',
     BEIN = '#efe3cb',
     STEIN = ['#5d6580', '#6f7792', '#4c5370'];

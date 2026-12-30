@@ -4,12 +4,12 @@
 import { KJERNE, LAVA, RAMPE } from '../regler/borgplan';
 import { klem } from '../regler/tall';
 import { fro, ny, tilf, type Bygg } from './bygg';
-import { skalle, type P3 } from './festmodeller';
-import { ball, dreid, ring, slange, stang, toy } from './former';
+import { skalle } from './festmodeller';
+import { ball, dreid, ring, slange, stang } from './former';
 
-const BASALT = ['#3d3644', '#4a4150', '#332d3b', '#564a57'],
-    GLO = '*#ff6a1f',
-    LYS = '*#ffb347',
+const BASALT = ['#7d6a68', '#8f7a72', '#6b5b5f', '#9d8679'],
+    GLO = '*#ff4f0c',
+    LYS = '*#ff9420',
     JERN = ['#5c5a68', '#747283', '#46444f'],
     RUST = '#8f4a2c';
 const soylen = (b: Bygg, x: number, z: number, r: number, h: number, i: number, rx = 0, rz = 0) =>
@@ -186,27 +186,13 @@ export const hjorne = () => {
     }
     return b.geo(0.06);
 };
-/** Lavaen i vollgrava, brua over den, rampa og gulvet i kjernetårnet. */
+/** Vollgrava, brua over den, rampa og gulvet i kjernetårnet. */
 export const gulvet = () => {
     fro(341);
     const b = ny(),
         L = LAVA;
-    // Lavaen: en seig flate med lyse årer, og svarte skorper som flyter oppå.
-    toy(
-        b,
-        54,
-        6,
-        (u, v): P3 => [
-            -33.4 + u * 66.8,
-            0.12 + Math.sin(u * 60 + v * 7) * 0.05 + Math.sin(v * 11 + u * 23) * 0.04,
-            L.fra + 0.2 + v * (L.til - L.fra - 0.4),
-        ],
-        (x, _, z) =>
-            Math.sin(x * 0.9 + Math.sin(z * 1.3) * 2) + Math.sin(z * 1.9 + x * 0.35) > 0.75
-                ? LYS
-                : GLO
-    );
-    for (let i = 0; i < 46; i++) {
+    // Selve lavaen ligger i lava.ts. Her er bare de tunge skorpene som flyter oppå.
+    for (let i = 0; i < 26; i++) {
         const x = -32.5 + tilf() * 65,
             z = L.fra + 0.9 + tilf() * (L.til - L.fra - 1.8);
         ball(
@@ -241,7 +227,32 @@ export const gulvet = () => {
     for (const s of [-1, 1])
         for (const z of [L.fra - 0.4, L.til + 0.4]) {
             b.boks(0.9, 2.2, 0.9, BASALT[2], L.bru + s * L.halv, 0.9, z);
-            ball(b, 0.42, LYS, L.bru + s * L.halv, 2.4, z, 0, 0, 0, 1, 1);
+            const x = L.bru + s * L.halv;
+            dreid(
+                b,
+                [
+                    [0.3, 1.95],
+                    [0.55, 2.5],
+                    [0.5, 2.5],
+                    [0, 2.35],
+                ],
+                8,
+                (_, y) => (y > 2.36 && y < 2.5 ? GLO : JERN[0]),
+                x,
+                0,
+                z
+            );
+            for (let k = 0; k < 6; k++)
+                stang(
+                    b,
+                    [x + Math.sin(k * 1.05) * 0.52, 2.45, z + Math.cos(k * 1.05) * 0.52],
+                    [x + Math.sin(k * 1.05) * 0.62, 2.95, z + Math.cos(k * 1.05) * 0.62],
+                    0.05,
+                    0.02,
+                    JERN[1],
+                    4
+                );
+            ball(b, 0.36, LYS, x, 2.52, z, 0, 0, 0, [1, 0.6, 1], 1);
         }
     // Rampa opp til døra.
     const R = RAMPE,
