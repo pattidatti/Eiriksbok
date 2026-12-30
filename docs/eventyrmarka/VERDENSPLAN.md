@@ -10,6 +10,15 @@ Status: forslag, 30. desember 2026. Venter på ja fra eieren. Ingenting av det n
 
 Vi kaller hvert slikt sted en **base**. Alle basene ligger på steder som alt finnes på kartet. Ingen steder eller veier må flyttes.
 
+**Hva som er fast, og hva som er åpent:**
+
+| Fast. Endres bare av eieren                              | Åpent. Bestemmes når basen bygges                      |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| Rekkefølgen på basene, og nivåene deres                  | Hvilket utstyr du får eller lager på hvert sted        |
+| Hvilket land hovedmaterialet kommer fra                  | Nye materialer, og hva de brukes til                   |
+| At hver base har alt i del 5                             | Folk, historier og oppdrag                             |
+| At noe du trenger, alltid ligger i neste område (del 4)  | Hva den tingen er                                      |
+
 ## 1. Det vi lærer av Dun Morogh
 
 | I WoW                                                           | Hos oss                                                    |
@@ -44,17 +53,17 @@ Målt i koden 30. desember 2026.
 
 Timene er kamp med 120 slåtte i timen, som i `PLAN-fare-og-utstyr.md`. Farten er ikke målt i spillet ennå. Nivåene går litt over i hverandre, så du alltid kan dra litt før eller litt etter.
 
-| Nr | Base            | Nivå  | Timer her | Ferdig etter | Du henter                | Du lager                            | Det store til slutt               |
+| Nr | Base            | Nivå  | Timer her | Ferdig etter | Du henter                | Du lager (eksempler)                | Det store til slutt               |
 | -- | --------------- | ----- | --------- | ------------ | ------------------------ | ----------------------------------- | --------------------------------- |
 | 0  | **Øya**         | 1     | -         | -            | tre, stein, siv          | steinredskap, sekk, båt             | Seilet tilbake fra tussene        |
 | 1  | **Byen**        | 1-6   | 0,4       | 0,4          | kobber, leire, urter     | kobbersverd og redskap, krukker     | Kong Krimskrams og Haugen         |
 | 2  | **Åsene**       | 5-10  | 0,8       | 1            | kobber, skinn            | hjelm og skjold av kobber, skinnsekk| Den første store leiren           |
 | 3  | **Elva**        | 9-14  | 1,4       | 3            | siv, urter, leire, fisk  | kobberbrynje, sterk mat             | Haugkallen (15)                   |
-| 4  | **Skogkanten**  | 13-18 | 2         | 5            | silke                    | silkesydd utstyr, vandresekk        | Rothulen                          |
-| 5  | **Tårnskogen**  | 17-23 | 4         | 8            | silke, *harpiks*         | silkesydd våpen                     | Barkeborgen (25)                  |
+| 4  | **Skogkanten**  | 13-18 | 2         | 5            | silke                    | noe av silke, vandresekk            | Rothulen                          |
+| 5  | **Tårnskogen**  | 17-23 | 4         | 8            | silke, *harpiks*         | et våpen fra Skogen                 | Barkeborgen (25)                  |
 | 6  | **Rotdypet**    | 22-30 | 8 \*      | 16           | *mørkved*, silke         | *bue eller stav av mørkved*         | *Det som bor under røttene*       |
-| 7  | **Havna**       | 22-30 | 8 \*      | 16           | fett, havfisk            | olje, oljeherdet rustning           | Smuglerhula, og skipet            |
-| 8  | **Revet**       | 29-36 | 9         | 25           | *rav*, fett              | oljeherdet våpen med rav            | Vrakborgen (37)                   |
+| 7  | **Havna**       | 22-30 | 8 \*      | 16           | fett, havfisk            | olje, tette klær for sjøen          | Smuglerhula, og skipet            |
+| 8  | **Revet**       | 29-36 | 9         | 25           | *rav*, fett              | noe med rav                         | Vrakborgen (37)                   |
 | 9  | **Passet**      | 35-45 | 18        | 43           | jern                     | jernsverd og redskap av jern        | Frostgapet (46)                   |
 | 10 | **Fossen**      | 44-52 | 19        | 62           | mye jern                 | hjelm og skjold av jern             | *Det bak fossen*                  |
 | 11 | **Isen**        | 51-59 | 19        | 81           | iskrystall, jern         | ringbrynje, varme klær              | Rimkallen (60)                    |
@@ -66,7 +75,7 @@ Timene er kamp med 120 slåtte i timen, som i `PLAN-fare-og-utstyr.md`. Farten e
 | 17 | **Nordtåka**    | 89-95 | 35        | 278          | stjernemalm, *nytt*      | stjernerustning                     | *Ny*                              |
 | 18 | **Vesttåka**    | 94-99 | 30        | 308          | stjernemalm, *nytt*      | *mesterverket ditt*                 | «Det som bor i Tåka»              |
 
-_Kursiv er nytt og bare et forslag. Resten finnes i spillet, men ikke alltid på det stedet. \* Rotdypet og Havna deler de samme åtte timene. Du velger én, eller gjør litt av begge._
+_«Du lager» viser hva slags ting som passer der, og er ikke bestemt. Kursiv er nytt og bare et forslag. Resten finnes i spillet, men ikke alltid på det stedet. \* Rotdypet og Havna deler de samme åtte timene. Du velger én, eller gjør litt av begge._
 
 **Hvorfor Rotdypet og Havna er side om side:** Nivå 22 til 30 er første gang du velger vei selv. Klassen sprer seg, og den som begynner på nytt, får noe annet. Begge fører til Revet.
 
@@ -94,8 +103,8 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 | Fra → til               | Hva du mangler                     | Slik kommer du dit                                                                              |
 | ----------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Øya → Byen              | Fastlandet                         | Båten du bygger. Finnes                                                                         |
-| Dalen → Storskogen      | Silke. Kobber er ikke nok lenger   | Veien fra Elva, 4 minutter. Innom Lyktestad først                                              |
-| Storskogen → Kysten     | Fett til å herde utstyret i        | Tilbake til Lyktestad, og på **flåte ned elva** til Havna                                       |
+| Dalen → Storskogen      | Silke, til utstyr du ikke har ennå | Veien fra Elva, 4 minutter. Innom Lyktestad først                                              |
+| Storskogen → Kysten     | Fett og olje                       | Tilbake til Lyktestad, og på **flåte ned elva** til Havna                                       |
 | Kysten → Fjellet        | Jern                               | Båt fra Revet hjem til Lyktestad, og så nordover forbi Byen. Du er nivå 36, og folk husker deg |
 | Fjellet → Ildlandet     | Varme. Jern sprekker i kulda       | **Tunnelen** fra Isen til Askeveien. Den er en hule du må gjennom                               |
 | Ildlandet → Tåka        | Stjernemalm                        | Veien fra Glohavna til Sørtåka, 6 minutter                                                      |
@@ -156,14 +165,21 @@ Mesterne blir i Byen og lærer deg begynnelsen. Resten av prøvene gis av nye fo
 
 **Målene på skjermen** følger basene. Etter Haugkallen kommer «Gå til Skogkanten og finn …», og så én base om gangen. De tre lysene blir stående som det du ser i det fjerne, og hvert lys blir et mål først når du er i landet det ligger i.
 
-### Hullet mellom kobber og jern
+### Utstyret: mange flere plasser
 
-Skogen og Kysten får **forbedringer** i stedet for nye metaller. Du tar med kobbersverdet du alt har:
+Eieren har bestemt at figuren skal få **mange flere plasser til utstyr, slik som i WoW**. I dag er det sju: hjelm, klær, skjold, sekk, våpen, øks og hakke. Hvilke plasser som kommer, og hva som finnes på hvert sted, er ikke bestemt. Det får sin egen plan.
 
-- **Silkesydd** (Skogen): grepet og sømmene bindes med silke. Litt bedre skade og vern.
-- **Oljeherdet** (Kysten): metallet varmes og kjøles i olje. Litt bedre igjen.
+I WoW er det for eksempel skuldre, kappe, hansker, belte, bukser, støvler, armbånd, halskjede, ringer og avstandsvåpen.
 
-Du beholder tingen du laget selv, og den blir med videre. Hvor mye de gir, må regnes ut i `balanse.test.ts`. Senere kan de samme to brukes på jern, glo og stjerne. Da har du en grunn til å dra tilbake til Skogen og Kysten.
+**Det hjelper flyten.** Med fem metaller og få plasser får du sjelden noe nytt. Det er derfor det er tomt mellom kobber og jern. Med mange plasser kan hver base gi noen deler, også i Skogen og på Kysten, der det ikke er noe metall.
+
+Utstyrsplanen må holde seg til dette:
+
+- **Hver base gir noe bedre til minst to plasser**, og minst én av tingene lager du selv.
+- **Ingen base fyller alt.** Det skal alltid være en plass der neste land har noe bedre.
+- **Noe lages, noe finnes, noe får du.** Store ting til slutt på en base gir noe du ikke kan lage.
+- **Det synes på figuren**, så andre ser hvor langt du er kommet.
+- **Summen må passe nivået.** Flere plasser skal ikke gjøre deg sterkere enn monstrene er regnet ut for. `balanse.test.ts` passer på det.
 
 ## 7. Lyktestad i denne planen
 
@@ -205,9 +221,10 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
 1. **Grunnmuren.** Alle basene står alltid, med benker, bank, skyss og et sted å våkne. Tavla gir oppdrag for stedet. Nivåene følger basene. Vakt og skilt ved Fjellet. *Uten dette hjelper ingen av de andre stegene.*
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
+   *Før steg 3 må utstyrsplanen være klar, så vi vet hvilke plasser basene skal fylle.*
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
-4. **Storskogen:** Skogkanten, Tårnskogen, Rotdypet, og silkesydd utstyr.
-5. **Kysten:** Havna og Revet, flåten, og oljeherdet utstyr.
+4. **Storskogen:** Skogkanten, Tårnskogen, Rotdypet, og det første utstyret herfra.
+5. **Kysten:** Havna og Revet, og flåten.
 6. **Lyktestad**, etter byplanen.
 7. **Fjellet**, med tunnelen.
 8. **Ildlandet.**
@@ -230,7 +247,7 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 - **Å våkne:** `vaakne` i `spill.ts` og `vaknested` i `samfunn.ts` kjenner bare Byen og tomta.
 - **Skyssen:** `skyss` i `samfunn.ts` krever to hus og et fritt sted.
 - **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Byen. Den som alt har tatt en prøve, beholder den.
-- **Forbedringer:** Trinnene i `utstyr` er lagret som 0-5 og kan ikke få et tall imellom. Forbedringen må være et eget felt med standardverdi, og tjeneren må tåle at gamle lagringer mangler det.
+- **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
 - **Tunnelen:** En hule har én inngang i dag. Den må kunne ha to. Underbyen trenger det samme.
 - **Oppskriftene** på smiing stopper på nivå 37, mens ferdigheten går til 99. Det er plass til mye i Tåka.
 - **Tjeneren:** Alt i `regler/` på `main` legges ut på tjeneren av seg selv. Nye nivåer flytter styrken på monstre for alle samtidig, så steg 1 må prøves alene først. Ingen base trenger mer trafikk til tjeneren enn i dag, og vi blir på gratisnivået.
