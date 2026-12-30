@@ -1089,8 +1089,13 @@ export class Natur {
                     ? { fra: 10, til: 26, naer: 0.52, fjern: 0.38 }
                     : { fra: 8, til: R0 * GRUTE * 0.85, naer: 0.92, fjern: 0.4 }),
             mer = R0 < 3 ? 1.35 : 1.1,
-            F = (this.fintGress = niva > 1 ? 3 : 2),
-            bytt = (inn: boolean) => ({ fra: (F - 1) * GRUTE, til: F * GRUTE - 1.5, ut: inn }),
+            // De fine tuene står bare i rutene rundt deg. På de to laveste valgene er det ni ruter, ikke 25.
+            F = (this.fintGress = niva > 1 ? 3 : 1),
+            bytt = (inn: boolean) => ({
+                fra: F > 1 ? (F - 1) * GRUTE : 6,
+                til: F * GRUTE - 1.5,
+                ut: inn,
+            }),
             straa = (veksle?: { fra: number; til: number; ut: boolean }) => {
                 const m = medTynning(
                     rekkevidde(stoff({ side: T.DoubleSide }, 'gress'), ut),
