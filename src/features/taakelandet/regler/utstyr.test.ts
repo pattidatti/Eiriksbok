@@ -200,6 +200,8 @@ describe('de nye plassene på kroppen', () => {
         s.xp.sy = xpFor(6);
         expect(synlige(s)).toContain('stovler');
         expect(synlige(s)).not.toContain('kappe');
+        const vunnet = { ...s, gjort: { ...s.gjort, 'skatt:gullkappe': 1 } };
+        expect(synlige(vunnet)).toContain('kappe');
         // Til ringer og amuletter finnes det ingenting ennå.
         s.xp.sy = xpFor(50);
         expect(synlige(s)).toContain('kappe');

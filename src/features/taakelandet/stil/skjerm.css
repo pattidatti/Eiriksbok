@@ -11,7 +11,6 @@
 }
 /* Ett drag med en halvtørr pensel. Endene er like lange, og midten strekkes. */
 .taake-maal .tekst::before,
-.taake-maal .flere button::before,
 .taake-varsler > div::before,
 .taake-niva::before,
 .taake-bruk::before,
@@ -170,75 +169,7 @@
     width: 1.6em;
     height: 1.6em;
 }
-.taake-maal .rundel:not(:has(b)) .prikker {
-    bottom: -0.62em;
-}
-/* De andre oppdragene dine. De som er klare til å leveres, er fylt. */
-.taake-maal .prikker {
-    position: absolute;
-    left: 50%;
-    bottom: -1.1em;
-    display: flex;
-    gap: 0.34em;
-    translate: -50% 0;
-}
-.taake-maal .prikker i {
-    width: 0.44em;
-    height: 0.44em;
-    border-radius: 50%;
-    background: #f1e4c680;
-    box-shadow: 0 0 2px #100b11cc;
-}
-.taake-maal .prikker i.klar {
-    background: var(--gull);
-}
-.taake-maal .flere {
-    position: absolute;
-    left: 0;
-    top: 100%;
-    display: grid;
-    gap: 0.15em;
-    width: max-content;
-    max-width: 100%;
-    padding-top: 0.75em;
-}
-.taake-maal .flere button {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    min-height: max(2.6em, 44px);
-    padding: 0.2em 0.9em 0.2em 0.7em;
-    text-align: left;
-    text-shadow: var(--skygge);
-    animation: taake-inn 0.3s both;
-}
-.taake-maal .flere img {
-    width: 1.7em;
-    height: 1.7em;
-}
-.taake .taake-maal .flere .tegn {
-    width: 1.45em;
-    height: 1.45em;
-    margin: 0 0.12em;
-}
-.taake-maal .flere img,
-.taake .taake-maal .flere .tegn {
-    flex: none;
-}
-.taake-maal .flere span {
-    font-size: 1.08em;
-    font-weight: 700;
-    line-height: 1.12;
-}
-.taake-maal .flere b {
-    font-weight: 900;
-}
 @media (hover: hover) {
-    .taake-maal .flere button:hover {
-        color: var(--gull);
-    }
 }
 .taake-maal .rundel b {
     position: absolute;

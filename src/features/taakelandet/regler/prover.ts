@@ -490,7 +490,7 @@ const RADER: Record<Mester, Rad[]> = {
     ],
     vaktsjef: [
         ['Ta tilbake pengekassa på enga', 'bygg:kiste',
-            ['Tusser stjal pengekassa vår i natt!', 'De mistet mynter utenfor porten. Følg sporet.'],
+            ['Tusser stjal pengekassa vår i natt!', 'De løp ut på enga med den.'],
             'Alt er her! Byen takker deg.',
             [har('Pengekassa', 'bygg:kiste', 'tyver', 1, 'enga')],
             { mynter: 35, xp: [['slaas', 100]], ting: [['stek', 2]] }],

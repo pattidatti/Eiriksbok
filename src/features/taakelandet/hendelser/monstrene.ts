@@ -212,7 +212,7 @@ const jakten: Scene['lag'] = (r) => {
                         liv: 1.6,
                         glo: true,
                     });
-                    if (gjor(s.sp, 'hjortereddet') % 3 === 1) s.faLysfro(h.x, h.y + 1.6, h.z);
+                    gjor(s.sp, 'hjortereddet');
                 }
                 return fri > 4;
             }

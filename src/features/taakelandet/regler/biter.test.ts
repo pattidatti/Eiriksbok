@@ -6,9 +6,9 @@ describe('de små funnene', () => {
     it('ligger likt hver gang', () => {
         for (let i = -4; i < 4; i++) expect(bitI(i, 3)).toEqual(bitI(i, 3));
     });
-    it('har minst ti slag, og alle finnes i Dalen eller ved vannet der', () => {
+    it('har minst ti slag, og alle finnes rundt Dalen', () => {
         expect(Object.keys(BITSLAG).length).toBeGreaterThanOrEqual(10);
-        const slag = new Set(biterRundt(0, 0, 900).map((b) => b.slag));
+        const slag = new Set(biterRundt(0, 0, 1800).map((b) => b.slag));
         expect(slag.size).toBe(Object.keys(BITSLAG).length);
     });
     it('ligger tørt og ikke i veien', () => {
@@ -17,20 +17,12 @@ describe('de små funnene', () => {
             expect(veiVed(b.x, b.z).d).toBeGreaterThan(5);
         }
     });
-    it('ligger så tett at du alltid har noe foran deg rundt enga', () => {
-        // Fem veier ut fra enga, to minutter hver.
-        for (let k = 0; k < 5; k++) {
-            const v = k * 1.257;
-            let sist = 0,
-                verst = 0;
-            for (let m = 0; m < 420; m += 4) {
-                const x = -128 + Math.sin(v) * m,
-                    z = 152 + Math.cos(v) * m;
-                if (Math.hypot(x, z) < 110) sist = m;
-                if (biterRundt(x, z, 30).length) sist = m;
-                verst = Math.max(verst, m - sist);
-            }
-            expect(verst).toBeLessThan(110);
-        }
+    it('er få nok til at hvert av dem er noe å stoppe for, og de fleste gjør noe', () => {
+        const l = biterRundt(0, 0, 1000),
+            nyttig = l.filter((b) =>
+                ['rune', 'flaske', 'baalplass', 'snare', 'bikube', 'soppring'].includes(b.slag)
+            );
+        expect(l.length).toBeLessThan(750);
+        expect(nyttig.length / l.length).toBeGreaterThan(0.7);
     });
 });

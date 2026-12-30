@@ -1,21 +1,18 @@
-// Samlingen: hver ting finnes ett sted, kan aldri gå tapt, og tåler gamle lagringer.
+// Pynten: hver ting finnes ett sted, kan aldri gå tapt, og tåler gamle lagringer.
 
 import { describe, expect, it } from 'vitest';
-import { FUNNSLAG, alleFunn } from './funn';
 import { HULER } from './huler';
 import {
     PAA,
     SKATTER,
-    antallSkatter,
-    boka,
-    erNy,
+    deles,
     fornySkatter,
     gi,
     har,
     harPaa,
     lesPaa,
     lysetDitt,
-    merkSett,
+    mine,
     pakkPaa,
     rensPaa,
     skatt,
@@ -23,6 +20,7 @@ import {
     skattNr,
     taAv,
     taPaa,
+    vingepynt,
 } from './skatter';
 import { tomSekk } from './ting';
 import { KAPPER, lesUtseende, pakkUtseende } from './utseende';
@@ -30,7 +28,7 @@ import { nySpiller } from './spiller';
 
 const ny = () => nySpiller('Rask rev', 0);
 
-describe('samlingen', () => {
+describe('pynten', () => {
     it('har 40 til 75 ting, med hvert sitt navn og hvert sitt sted', () => {
         expect(SKATTER.length).toBeGreaterThanOrEqual(40);
         expect(SKATTER.length).toBeLessThanOrEqual(75);
@@ -39,27 +37,36 @@ describe('samlingen', () => {
         for (const q of SKATTER) {
             expect(q.om.length, q.id).toBeGreaterThan(8);
             expect(q.om.length, q.id).toBeLessThan(80);
-            expect(q.hint.length, q.id).toBeLessThan(48);
         }
     });
-    it('gir én ting på hvert sted med navn, i hver hule og fra hver kjempe', () => {
-        for (const slag in FUNNSLAG) expect(skattFra(`funn:${slag}`), slag).toBeTruthy();
+    it('gir bare pynt for noe som er vanskelig', () => {
+        const l = SKATTER.filter(deles);
+        expect(l).toHaveLength(26);
+        for (const q of l) expect(q.fra, q.id).toMatch(/^(festning|kjempe|hule|mester):/);
         for (const h of HULER)
             expect(skattFra(`hule:${h.id}`) ?? skattFra(`kjempe:${h.id}`), h.id).toBeTruthy();
-        for (const k of KAPPER) expect(skattFra(k.krever)?.navn).toBe(k.navn);
-    });
-    it('har ingen ting på steder som ikke finnes', () => {
-        const slag = new Set(alleFunn().map((f) => f.slag));
-        for (const q of SKATTER) {
-            const [hva, id] = q.fra.split(':');
-            if (hva === 'funn') expect(slag.has(id as never), q.fra).toBe(true);
-            if (hva === 'hule')
+        for (const q of l)
+            if (q.fra.startsWith('hule:'))
                 expect(
-                    HULER.some((h) => h.id === id),
+                    HULER.some((h) => `hule:${h.id}` === q.fra),
                     q.fra
                 ).toBe(true);
-        }
-    }, 60000);
+        for (const k of KAPPER) expect(skattFra(k.krever)?.navn).toBe(k.navn);
+    });
+    it('har samme nummer som før, så ingen får feil hatt', () => {
+        const nr = { mollehatt: 1, krone: 5, vevkrone: 32, vaktkappe: 14, nordlys: 7, ormunge: 7 };
+        for (const [id, n] of Object.entries(nr)) expect(skatt(id)?.nr, id).toBe(n);
+        expect(SKATTER).toHaveLength(75);
+    });
+    it('sparer vingepynten til du har en glidevinge', () => {
+        const s = ny();
+        s.gjort['hjerte:sopp'] = 1;
+        expect(vingepynt(s)).toEqual([]);
+        s.gjort.vinge = 1;
+        expect(vingepynt(s).map((q) => q.id)).toEqual(['svermer']);
+        gi(s, 'svermer');
+        expect(vingepynt(s)).toEqual([]);
+    });
     it('pakker det du har på i ett tall, og tar det fram igjen', () => {
         for (const q of SKATTER) {
             if (!(PAA as readonly string[]).includes(q.spor)) continue;
@@ -73,17 +80,14 @@ describe('samlingen', () => {
         for (const rart of [undefined, NaN, -4, 1.5, 1e40, 'hei' as unknown as number])
             expect(pakkPaa(lesPaa(rart))).toBe(0);
     });
-    it('gir hver ting bare én gang, og husker hva som er nytt', () => {
+    it('gir hver ting bare én gang', () => {
         const s = ny();
         expect(gi(s, 'krans')).toBe(skatt('krans'));
         expect(gi(s, 'krans')).toBeNull();
         expect(gi(s, 'finnesikke')).toBeNull();
-        expect(erNy(s, 'krans')).toBe(true);
-        merkSett(s, 'krans');
-        expect(erNy(s, 'krans')).toBe(false);
         expect(har(s, 'krans')).toBe(true);
-        expect(antallSkatter(s)).toBe(1);
-        expect(boka(s).filter((q) => q.har)).toHaveLength(1);
+        expect(mine(s, 'hatt')).toEqual([skatt('krans')]);
+        expect(mine(s, 'kappe')).toEqual([]);
     });
     it('lar deg bare ha på det du eier, og viser aldri noe annet til de andre', () => {
         const s = ny();
@@ -135,9 +139,11 @@ describe('samlingen', () => {
         const s = ny();
         s.gjort['kjempe:dal'] = 2;
         s.gjort['hjerte:sopp'] = 1;
-        s.gjort.lysfro = 12;
-        expect(fornySkatter(s)).toBe(3);
-        for (const id of ['gullkappe', 'svermer', 'nordlys']) expect(har(s, id), id).toBe(true);
+        s.gjort['hjerte:rot'] = 1;
+        // Vingepynten venter på glidevingen.
+        expect(fornySkatter(s)).toBe(2);
+        expect(har(s, 'svermer')).toBe(false);
+        for (const id of ['gullkappe', 'lauvkappe']) expect(har(s, id), id).toBe(true);
         expect(fornySkatter(s)).toBe(0);
     });
 });

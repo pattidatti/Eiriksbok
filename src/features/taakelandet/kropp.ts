@@ -66,6 +66,7 @@ export class Kropp {
     }
     get maks() {
         const sp = this.s.sp;
+        // Lysfrøene deles ikke ut lenger, men den som fant noen, beholder pusten de ga.
         return (
             (78 + niva(sp, 'klatre') * 1.6 + Math.floor((sp.gjort.lysfro ?? 0) / 5) * 14) *
             (1 + KAPPE[sp.utstyr.kappe].pluss)
@@ -277,7 +278,7 @@ export class Kropp {
         this.vilHoppe -= dt;
         if (q.l < 0.1 || this.modus !== 'gaa') this.oppe = false;
         if (q.l < 0.1) this.sklir = 0;
-        if (s.styring.holdSlag && this.modus === 'gaa') s.sla();
+        if (s.styring.holdSlag && this.modus === 'gaa') s.sla(true);
         if (this.modus === 'klatre') this.klatre(dt);
         else if (this.modus === 'sveve') this.sveve(dt, q);
         else this.gaa(dt, q);
