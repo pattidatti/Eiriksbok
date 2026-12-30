@@ -1,4 +1,4 @@
-// De bitte små funnene: en varde, en støvel med mynter, et fuglereir. De ligger tett, trenger ikke et
+// De bitte små funnene: en varde, en støvel med mynter, et fuglereir. De trenger ikke et
 // eget sted, og kan plukkes på et øyeblikk. Hvor de ligger, er likt for alle. Hva du har tatt, er ditt.
 
 import { UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate, veiVed, type Land } from './kart';
@@ -59,6 +59,10 @@ export const BITSLAG: Record<Bitslag, Info> = {
 };
 export type Bit = { id: string; slag: Bitslag; x: number; z: number; r: number; fro: number };
 export const BITRUTE = 34;
+/** Disse gjør noe: viser vei, gir varme, hopper eller løper. De andre ga bare noen mynter, så dem er det få av. */
+const GJOR_NOE: Bitslag[] = ['rune', 'flaske', 'baalplass', 'snare', 'bikube', 'soppring'];
+/** Bare ett av så mange av de andre er igjen. */
+const SJELDEN = 8;
 const SLAG = Object.keys(BITSLAG) as Bitslag[],
     LANDENE: Land[] = ['dal', 'skog', 'kyst', 'fjell', 'ild', 'taake'],
     V = new Float32Array(6),
@@ -118,8 +122,11 @@ const lagBit = (i: number, j: number, id: string): Bit | null => {
             ),
             sum = kan.reduce((a, s) => a + BITSLAG[s].vekt, 0);
         let q = r() * sum;
-        const slag = kan.find((s) => (q -= BITSLAG[s].vekt) < 0) ?? 'varde';
-        return { id, slag, x, z, r: r() * 6.283, fro: Math.floor(r() * 1e6) };
+        const slag = kan.find((s) => (q -= BITSLAG[s].vekt) < 0) ?? 'varde',
+            v = r() * 6.283,
+            fro = Math.floor(r() * 1e6);
+        if (!GJOR_NOE.includes(slag) && fro % SJELDEN) return null;
+        return { id, slag, x, z, r: v, fro };
     }
     return null;
 };

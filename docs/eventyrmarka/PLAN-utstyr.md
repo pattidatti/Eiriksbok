@@ -28,7 +28,7 @@ Hver plass gjør én ting, og alltid den samme. Støvler gir fart, enten de er a
 
 Armbånd og avstandsvåpen fra WoW er ikke med. Armbånd synes nesten ikke på figuren, og eieren har bestemt at man bruker ett våpen om gangen. Sverd, spyd, slegge og bue deler derfor den samme våpenplassen, og finnes på de samme nivåene.
 
-Hatter og kapper fra samlingen virker som før. De legger seg utenpå, og gir ingen styrke.
+Hatter og kapper velger du på plassen de hører til, som utseende. De legger seg utenpå, og gir ingen styrke. Ny pynt gis bare for noe som er vanskelig: borger, kjemper, huler, store historier og mesterne.
 
 ## Styrken
 

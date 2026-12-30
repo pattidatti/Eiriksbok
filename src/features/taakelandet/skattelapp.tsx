@@ -7,9 +7,7 @@ import './skatter.css';
 export function Skattelapp({ q }: { q: Skattenytt }) {
     return (
         <div className="taake-skatt" key={q.id} style={{ '--lys': q.farge } as React.CSSProperties}>
-            <small>
-                {SJELDEN[q.sjelden]} <i /> {q.nr} av {q.av}
-            </small>
+            <small>{SJELDEN[q.sjelden]}</small>
             <strong>{q.navn}</strong>
             <span>{q.om}</span>
         </div>

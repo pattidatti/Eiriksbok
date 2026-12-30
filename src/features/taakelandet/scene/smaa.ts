@@ -1,5 +1,5 @@
 // De små tingene langs veien: hva som skjer når eleven finner dem, og hvordan de tegnes.
-// Krukker og mynter kommer tilbake neste gang eleven spiller. Det andre kan bare tas én gang.
+// Krukkene kommer tilbake neste gang eleven spiller. Det andre kan bare tas én gang.
 
 import * as T from 'three';
 import { lyd } from '../lyd';
@@ -16,7 +16,6 @@ import {
     blomstformen,
     jordformen,
     krukkeformen,
-    myntformen,
     pila,
     slettSmaamaler,
     smaamal,
@@ -31,9 +30,9 @@ type Ting = {
     cos: number;
     sin: number;
     fast: boolean;
-    /** Frøet, reiret eller toppen av rekka med mynter. */
+    /** Toppen av stolpen, steinen eller soppen. */
     topp: P3;
-    /** Krukkene, myntene eller blomstene. */
+    /** Krukkene eller blomstene. */
     plasser: P3[];
     /** Én bit for hver som er tatt eller knust. */
     tatt: number;
@@ -43,21 +42,14 @@ type Ting = {
     /** Hvor skiltet peker. */
     mot: number;
 };
-/** Det Funnene deler med oss: glød og lysfrø tegnes samlet. */
+/** Det Funnene deler med oss: gløden tegnes samlet. */
 export type Deler = {
     gloen: (x: number, y: number, z: number, s: number, c: T.Color, styrke?: number) => void;
-    fro: (x: number, y: number, z: number, t: number, nr: number) => void;
 };
 const LEIRE = ['#c9764a', '#b5623f', '#d9915a', '#8f6fa8', '#5f93a8'],
     GULL = new T.Color('#ffd98a'),
     BLAA = new T.Color('#bfeaf2'),
     F = new T.Color();
-const MED_FRO: Smaaslag[] = ['loststein', 'blomstersti', 'stubbe', 'vindhull'];
-/** Noen steder ligger det et lysfrø, andre steder mynter. */
-const harLysfro = (f: Smaa) =>
-    MED_FRO.includes(f.slag) ||
-    (f.slag === 'hoppesopp' && f.fro % 2 === 0) ||
-    (f.slag === 'reirstolpe' && f.fro % 3 !== 0);
 
 /** En buet stripe av vind: et stykke av en spiral, smalere og svakere mot endene. */
 const vindform = () => {
@@ -90,7 +82,6 @@ export class Smaatt {
     private matskygge = skiftskygge();
     private nyFyll = Infinity;
     private krukke: Mange;
-    private mynt: Mange;
     private stein: Mange;
     private jord: Mange;
     private blomst: Mange;
@@ -99,8 +90,6 @@ export class Smaatt {
     private sjekk = 0;
     private nokkel = '';
     private forSlag = -1;
-    private myntrad = 0;
-    private mynttid = -9;
     private langt: number;
     /** På svake maskiner tegnes alt med færre trekanter. */
     private lett: (g: T.BufferGeometry, celle?: number) => T.BufferGeometry;
@@ -112,7 +101,6 @@ export class Smaatt {
         this.lett = hoy ? (g) => g : (g, celle = 0.11) => forenkle(g, celle);
         const lett = this.lett;
         this.krukke = new Mange(s.ute, lett(krukkeformen()), 60, this.mat).hvert();
-        this.mynt = new Mange(s.ute, lett(myntformen()), 80, this.mat, false).hvert();
         this.stein = new Mange(s.ute, lett(steinformen()), 12, this.mat);
         this.jord = new Mange(s.ute, lett(jordformen()), 12, this.mat, false);
         this.blomst = new Mange(s.ute, lett(blomstformen()), 24, this.mat);
@@ -167,22 +155,6 @@ export class Smaatt {
                     return paaBakken([x, 0, z]);
                 });
                 break;
-            case 'myntbue': {
-                // Rada peker mot det nærmeste stedet eleven kan oppdage.
-                const til = funnRundt(f.x, f.z, 260).sort(
-                    (a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z)
-                )[0];
-                let v = til ? Math.atan2(til.x - f.x, til.z - f.z) : f.r,
-                    [x, z] = [f.x, f.z];
-                const sving = (r() - 0.5) * 0.16;
-                for (let k = 0; k < 8; k++) {
-                    q.plasser.push(paaBakken([x, 0.85 + (k % 4 === 2 ? 1.5 : k % 4 && 0.9), z]));
-                    v += sving;
-                    x += Math.sin(v) * 1.9;
-                    z += Math.cos(v) * 1.9;
-                }
-                break;
-            }
             case 'blomstersti': {
                 let v = r() * 6.28,
                     [x, z] = [f.x, f.z];
@@ -195,28 +167,6 @@ export class Smaatt {
                 }
                 break;
             }
-            case 'hoppesopp':
-                q.plasser = [3, 4, 5].map((y) => this.punkt(q, [0, y, 0]));
-                break;
-            case 'vindhull':
-                q.plasser = Array.from({ length: 8 }, (_, k) =>
-                    this.punkt(q, [
-                        Math.sin(k * 0.785) * 5.5,
-                        15.5 + (k % 2) * 1.2,
-                        Math.cos(k * 0.785) * 5.5,
-                    ])
-                );
-                break;
-            case 'reirstolpe':
-                if (!harLysfro(f))
-                    q.plasser = Array.from({ length: 5 }, (_, k) =>
-                        this.punkt(q, [
-                            Math.sin(k * 1.257) * 0.36,
-                            m.topp[1] - 0.16,
-                            Math.cos(k * 1.257) * 0.36,
-                        ])
-                    );
-                break;
         }
         return q;
     }
@@ -244,7 +194,6 @@ export class Smaatt {
                 }
                 q = this.lag(f);
                 s.natur.rydd(f.x, f.z, SMAARAD[f.slag] + (f.slag === 'vindhull' ? 5 : 2));
-                if (f.slag === 'myntbue') for (const p of q.plasser) s.natur.rydd(p[0], p[2], 1.6);
             }
             q.d = Math.hypot(f.x - x, f.z - z);
             this.liste.push(q);
@@ -382,27 +331,13 @@ export class Smaatt {
                 case 'blomstersti':
                     if (!this.gjort(f)) this.blomstene(q);
                     break;
-                case 'myntbue':
-                case 'hoppesopp':
-                case 'vindhull':
-                case 'reirstolpe':
-                    this.myntene(q);
-            }
-            if (this.froFramme(q)) {
-                const [x, y, z] = q.topp;
-                if (Math.hypot(x - j.x, z - j.z) < 1.5 && Math.abs(y - j.y - 0.9) < 1.8)
-                    this.taFro(q, x, y, z);
             }
         }
     }
-    /** Frø som ligger framme og kan tas med det samme. */
-    private froFramme(q: Ting) {
-        const s = q.f.slag;
-        return harLysfro(q.f) && s !== 'loststein' && s !== 'blomstersti' && !this.gjort(q.f);
-    }
-    private taFro(q: Ting, x: number, y: number, z: number) {
+    /** Det lille som var gjemt her. Kan bare tas én gang. */
+    private taGjemt(q: Ting, x: number, y: number, z: number) {
         this.merk(q.f);
-        this.s.faLysfro(x, y, z);
+        this.s.faPenger(6, x, y, z);
     }
     private lagre(q: Ting) {
         this.husk.set(q.f.id, { tatt: q.tatt, trinn: q.trinn });
@@ -458,21 +393,7 @@ export class Smaatt {
         q.trinn++;
         q.tid = 0;
         this.lagre(q);
-        if (q.trinn === q.plasser.length) this.taFro(q, p[0], p[1] + 1, p[2]);
-    }
-    private myntene(q: Ting) {
-        const s = this.s,
-            j = s.jeg;
-        q.plasser.forEach(([x, y, z], k) => {
-            if (q.tatt & (1 << k)) return;
-            if (Math.hypot(x - j.x, z - j.z) > 1.15 || Math.abs(y - j.y - 0.9) > 1.35) return;
-            q.tatt |= 1 << k;
-            this.myntrad = s.naa - this.mynttid < 1.6 ? this.myntrad + 1 : 0;
-            this.mynttid = s.naa;
-            s.faPenger(1, x, y, z);
-            lyd('plukk', 0.5, this.myntrad);
-            this.lagre(q);
-        });
+        if (q.trinn === q.plasser.length) this.taGjemt(q, p[0], p[1] + 1, p[2]);
     }
 
     /* ---------- det du kan gjøre der du står ---------- */
@@ -494,7 +415,7 @@ export class Smaatt {
         s.kamera.stot(0.05);
         s.stov(f.x, f.y, f.z, 8);
         q.tid = 0;
-        this.taFro(q, f.x, f.y + 0.6, f.z);
+        this.taGjemt(q, f.x, f.y + 0.6, f.z);
         this.former(q);
     }
     private grav(q: Ting) {
@@ -530,15 +451,7 @@ export class Smaatt {
         if (skiftklokke.value >= this.nyFyll) this.fyll();
         const t = felles.tid.value,
             natt = felles.natt.value,
-            losse = [
-                this.krukke,
-                this.mynt,
-                this.stein,
-                this.jord,
-                this.blomst,
-                this.pil,
-                this.vind,
-            ];
+            losse = [this.krukke, this.stein, this.jord, this.blomst, this.pil, this.vind];
         for (const m of losse) m.tom();
         for (const [x, y, z, h] of soyler) this.vindsoyle(x, y, z, h, 1.5, t, natt);
         for (const q of this.liste) {
@@ -577,7 +490,7 @@ export class Smaatt {
                             0.55 * glimt
                         );
                     } else {
-                        // Steinen veltet over på siden da frøet slapp fri.
+                        // Steinen veltet over på siden da du løftet den.
                         const u = klem(q.tid * 3, 0, 1);
                         this.stein.legg(
                             f.x + q.sin * 0.95 * u,
@@ -634,27 +547,6 @@ export class Smaatt {
                     this.vindsoyle(f.x, f.y, f.z, 20, 1, t, natt);
                     break;
             }
-            if (f.slag !== 'krukker' && f.slag !== 'blomstersti' && q.plasser.length)
-                q.plasser.forEach(([x, y, z], i) => {
-                    if (q.tatt & (1 << i)) return;
-                    this.mynt.legg(
-                        x,
-                        y + Math.sin(t * 2.4 + i * 0.6) * 0.07,
-                        z,
-                        t * 2.6 + i * 0.5,
-                        1
-                    );
-                    if (q.d < 70 && (t * 1.3 + i * 0.37) % 3 < 0.35)
-                        d.gloen(
-                            x + 0.12,
-                            y + 0.14,
-                            z,
-                            0.9 * Math.sin((((t * 1.3 + i * 0.37) % 3) / 0.35) * 3.14),
-                            GULL,
-                            1.2
-                        );
-                });
-            if (this.froFramme(q)) d.fro(...q.topp, t, f.fro);
         }
         for (const m of losse) {
             m.ferdig();
@@ -691,7 +583,6 @@ export class Smaatt {
     dispose() {
         for (const m of [
             this.krukke,
-            this.mynt,
             this.stein,
             this.jord,
             this.blomst,

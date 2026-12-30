@@ -665,7 +665,6 @@ export class Kjemper {
     private holdt = 0;
     private ventRop = 0;
     private blomst: { x: number; y: number; z: number; t: number }[] = [];
-    private hjortEl = 0;
     private motte = new Set<string>();
     constructor(s: Spill) {
         this.s = s;
@@ -971,15 +970,9 @@ export class Kjemper {
                 k.t !== 'hjem'
             )
                 k.t = 'hjem';
-        if (d > 22 || s.nede > 0) return void (this.hjortEl = 0);
-        this.hjortEl += dt;
+        if (d > 22 || s.nede > 0) return;
         s.sp.liv = Math.min(s.sp.liv + dt * 5, maksLiv(s.sp));
         s.kropp.pust = 1e9;
-        if (this.hjortEl < 12 || this.hjortEl - dt >= 12) return;
-        const dag = Math.floor(Date.now() / 864e5);
-        if (s.sp.gjort.hjortedag === dag) return;
-        s.sp.gjort.hjortedag = dag;
-        s.faLysfro(s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
     }
     private ormen(q: Kjempekropp, dt: number, d: number) {
         const { s } = this;

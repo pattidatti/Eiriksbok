@@ -1,7 +1,6 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
 import { BYRADIUS, DALGROTTA, STED, bakke } from './regler/kart';
-import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
 import { vinkel } from './regler/tall';
@@ -169,21 +168,6 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
             if (k && Math.hypot(k.x - x, k.z - z) < 90)
                 return { x: k.x, z: k.z, y: s.gulv(k.x, k.z) + 2.4 };
             return s.leirer.naermest(x, z);
-        }
-        case 'rart': {
-            // Det nærmeste stedet av et slag eleven ikke har sett før.
-            const f = naermest(
-                funnRundt(x, z, 1100, 3).filter(
-                    (q) =>
-                        !s.sp.gjort[`slag:${q.slag}`] &&
-                        !harGjort(s.sp, q, SETT) &&
-                        // Øyene i lufta når du bare med vinge.
-                        (q.slag !== 'himmeloy' || s.kropp.harVinge)
-                ),
-                x,
-                z
-            );
-            return f && { x: f.x, z: f.z, y: f.y + 4 };
         }
     }
     return null;
