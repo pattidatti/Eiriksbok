@@ -130,7 +130,7 @@ export const staspaa = (p: Paa): Staspaa => {
 };
 /** Hatter som dekker toppen av hodet. Håret under trykkes flatt, så det ikke stikker gjennom. */
 // prettier-ignore
-const DEKKER = new Set(['mollehatt', 'trollskog', 'ravnelue', 'nokk', 'fluesopp', 'kraake', 'rev', 'bjelle', 'sydvest', 'drake', 'balje', 'fyr', 'ulv', 'tusse', 'hjelm', 'snohetta']);
+const DEKKER = new Set(['mollehatt', 'trollskog', 'ravnelue', 'nokk', 'fluesopp', 'kraake', 'rev', 'bjelle', 'sydvest', 'drake', 'balje', 'fyr', 'ulv', 'tusse', 'hjelm', 'snohetta', 'krims']);
 export const dekkerHaaret = (id: string | undefined) => !!id && DEKKER.has(id);
 /** Alle delene en ting er satt sammen av. */
 export const deleneTil = (q: { id: string; spor: string }) => {
@@ -422,6 +422,23 @@ export class Stas {
                 const v = sin(t * 1.7) * 0.08 + l.sving * 0.6 + sin(l.vei) * 0.25 * l.fart;
                 return del('revehale', 0, 0.33, -0.29, -0.15 - l.fart * 0.75, 0, v);
             }
+            case 'krims': {
+                fast('krimskrone');
+                // Ungen dukker opp, ser seg rundt og gjemmer seg igjen. Når du løper, holder den hodet nede.
+                const b = (t * 0.55 + l.fro) % 6,
+                    opp =
+                        Math.min(1, Math.max(0, Math.min(b * 3, (4.6 - b) * 3))) *
+                        (1 - l.fart * 0.5);
+                return del(
+                    'krimsunge',
+                    0,
+                    0.46 + opp * 0.13 + sin(t * 5) * 0.006,
+                    -0.02,
+                    0,
+                    sin(Math.floor(t * 0.9) * 2.3) * 0.7,
+                    sin(t * 1.9) * 0.06
+                );
+            }
             case 'steiner':
                 for (let i = 0; i < 3; i++)
                     del(
@@ -513,6 +530,10 @@ export class Stas {
             case 'trollskog':
             case 'krone':
             case 'barkekrone':
+            case 'draughatt':
+            case 'fimbulhorn':
+            case 'slaggkrone':
+            case 'vevkrone':
             case 'ravnelue':
             case 'fluesopp':
             case 'drake':

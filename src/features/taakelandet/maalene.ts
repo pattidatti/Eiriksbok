@@ -77,6 +77,7 @@ const toppen = (s: Spill): Punkt => {
     return t && { x: t.x, z: t.z, y: t.y + 3 };
 };
 const punktet = (s: Spill, sted?: Provested): Punkt => {
+    if (sted === 'krims') return s.tyven.punkt;
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
@@ -339,6 +340,30 @@ const vingen = (s: Spill): Naa[] => {
  * gangen. Når den første natta er over, er det prøven du følger som står først, og eventyret rett etter.
  */
 export const gjoremaal = (s: Spill): Naa[] => {
+    const l = andreMaal(s),
+        gjor = s.krims.gjoremaal;
+    // Nede i hula til Kong Krimskrams er det rommet du står i som gjelder.
+    if (gjor)
+        return l[0]?.id === 'opp'
+            ? l
+            : [
+                  {
+                      id: `krims:rom${s.krims.rom}`,
+                      tekst: gjor,
+                      om: '',
+                      ikon: 'tegn:hule',
+                      sted: 'krims',
+                      har: 0,
+                      av: 1,
+                  },
+              ];
+    // Holder du på med tyven, går han foran. Men natta venter ikke på noen.
+    const t = s.hule || s.falk.laaner || paaOya(s.sp) ? null : s.tyven.maal;
+    if (!t) return l;
+    return l[0] && NATTA.includes(l[0].id) ? [l[0], t, ...l.slice(1)] : [t, ...l];
+};
+const NATTA = ['baal', 'natt', 'stille', 'sov'];
+const andreMaal = (s: Spill): Naa[] => {
     if (s.gardene.feirer || s.lysene.viser) return [];
     // På prøveturen er det bare Falk og ringene du skal se på.
     if (s.falk.laaner) {

@@ -146,6 +146,14 @@ export class Stoffer {
     dam(x: number, z: number, d: number, slag: 'olje' | 'vann') {
         this.rundt(x, z, d, (r) => (r[slag] = 99999));
     }
+    /** Ilden kveles, og det ryker litt etter den. */
+    kvel(x: number, z: number, d: number) {
+        this.rundt(x, z, d, (r) => {
+            if (r.ild <= 0) return;
+            r.ild = 0;
+            r.royk = Math.max(r.royk, 1.2);
+        });
+    }
     royk(x: number, z: number, d = 3.4) {
         this.rundt(x, z, d, (r) => {
             // Olje gjør røyken til sot, som henger lenger.

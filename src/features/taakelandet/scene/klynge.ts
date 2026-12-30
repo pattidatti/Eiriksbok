@@ -3,6 +3,7 @@
 
 import * as T from 'three';
 import { kvalitet, type Bygg } from './bygg';
+import { delteHjorner } from './hjorner';
 import { K } from './hus';
 import { stilfarge } from './stil';
 import { SKIFTTID, medSkift, skiftklokke } from './skift';
@@ -296,12 +297,14 @@ export class Klynge {
         for (const u of ut) {
             if (!u.tin.length) continue;
             const { pos, nor, far, tin, emn, trinn } = storstForst(u),
-                g = new T.BufferGeometry();
-            g.setAttribute('position', new T.BufferAttribute(pos, 3));
-            g.setAttribute('normal', new T.BufferAttribute(nor, 3));
-            g.setAttribute('color', new T.BufferAttribute(far, 3));
-            g.setAttribute('tint', new T.BufferAttribute(tin, 1));
-            g.setAttribute('emne', new T.BufferAttribute(emn, 3));
+                loes = new T.BufferGeometry();
+            loes.setAttribute('position', new T.BufferAttribute(pos, 3));
+            loes.setAttribute('normal', new T.BufferAttribute(nor, 3));
+            loes.setAttribute('color', new T.BufferAttribute(far, 3));
+            loes.setAttribute('tint', new T.BufferAttribute(tin, 1));
+            loes.setAttribute('emne', new T.BufferAttribute(emn, 3));
+            // Trekantene står som før, så trinnene nedenfor teller det samme.
+            const g = delteHjorner(loes);
             const m = new T.Mesh(g, mat);
             m.castShadow = m.receiveShadow = true;
             // Skyggen trenger bare de store formene. Lister og vinduer gir ingen skygge du legger merke til.
@@ -357,7 +360,11 @@ export class Klynge {
                 if (!s.fin) {
                     if (bygd) break;
                     bygd = true;
-                    s.fin = new T.InstancedMesh(form(this.navn[k], s.lag, true), this.stoffet, s.n);
+                    s.fin = new T.InstancedMesh(
+                        delteHjorner(form(this.navn[k], s.lag, true)),
+                        this.stoffet,
+                        s.n
+                    );
                     s.fin.instanceMatrix.setUsage(T.DynamicDrawUsage);
                     s.fin.setColorAt(0, F.set(HVIT));
                     s.fin.receiveShadow = true;

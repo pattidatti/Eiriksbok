@@ -7,6 +7,7 @@
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
 import {
+    kongenRoper,
     VERV,
     alarm,
     sjefen,
@@ -17,6 +18,7 @@ import {
     skad,
     spre,
     stegKryp,
+    ungeneRommer,
     type Kryp,
     type Mal,
     type Treff,
@@ -467,8 +469,12 @@ export class Tjener {
                 const med = [...this.inne.values()].filter(
                         (o) => o.rom === j.rom && Math.hypot(o.x - k.x, o.z - k.z) < 45
                     ).length,
-                    tung =
-                        k.stor || k.dyr === 'kjempe' ? 1 + 0.6 * (med - 1) : 1 + 0.15 * (med - 1),
+                    // Sjefene i festningene har alt fått mer liv for hver av dere (tilpassSjef).
+                    tung = sjefen(k)
+                        ? 1
+                        : k.stor || k.dyr === 'kjempe'
+                          ? 1 + 0.6 * (med - 1)
+                          : 1 + 0.15 * (med - 1),
                     hendt: Treff[] = [];
                 skad(
                     k,
@@ -629,6 +635,13 @@ export class Tjener {
                 j.inngang = this.naa;
                 j.bytter++;
                 return;
+            }
+            case 'port': {
+                const f = j.rom ? this.felt.get(j.rom) : undefined,
+                    port = f?.hule?.porter.find((q) => q.id === p[1]);
+                if (!port || port.aapen) return;
+                port.aapen = true;
+                return this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
             }
             case 'ut':
                 this.gaarUt(j);
@@ -1078,6 +1091,13 @@ export class Tjener {
             k.sover = q.sover === true;
             if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
+            if (f.hule && q.konge === true && k.dyr === 'kjempe') {
+                // Livet hans følger ikke styrken.
+                k.konge = true;
+                k.maks = f.hule.sted?.sjef?.liv ?? k.maks;
+                k.liv = klem(q.liv, 1, k.maks);
+                k.hjelp = klem(+q.hjelp! || 0, 0, 2);
+            }
             k.land = q.land;
             k.bo = q.bo;
             k.sint = klem(+q.sint || 0, 0, 30);
@@ -1349,6 +1369,13 @@ export class Tjener {
         for (const q of hendt) if (q.slag === 'horn') alarm(f.liste, q.fra);
         spre(vaakne);
         this.hendt(f, rom, hendt);
+        if (h?.sted?.plan) {
+            ungeneRommer(f.liste);
+            for (const k of kongenRoper(f.liste)) {
+                k.id = this.nr++;
+                f.liste.push(k);
+            }
+        }
         f.liste = f.liste.filter((k) => k.t !== 'dod' || k.tid < 0.4);
     }
     private ruter = new Map<string, Ting[]>();
@@ -1448,6 +1475,7 @@ export class Tjener {
                 j.styrt = true;
                 j.overtatt = this.naa;
                 j.ko.push(['styrer', 1, j.bytter]);
+                for (const q of f.hule?.porter ?? []) if (q.aapen) j.ko.push(['port', q.id, 1]);
                 f.klar = this.naa + 1.2;
                 // Den første i hula sender lista. Kommer det ingen, lager tjeneren monstrene selv.
                 if (f.hule && !f.tom) f.tom = -this.naa;

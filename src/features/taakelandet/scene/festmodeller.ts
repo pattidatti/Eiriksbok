@@ -5,7 +5,7 @@ import * as T from 'three';
 import { fro, ny, tilf, type Bygg } from './bygg';
 import { ball, dreid, ring, slange, stang, toy } from './former';
 
-type P3 = [number, number, number];
+export type P3 = [number, number, number];
 const MORK = ['#4d3440', '#5b3d44', '#6b4849'],
     TRE = '#74492c',
     HOGD = '#c39a72',
@@ -14,7 +14,7 @@ const MORK = ['#4d3440', '#5b3d44', '#6b4849'],
     TAU = '#cdb084',
     MOSE = ['#6f9a3f', '#86b14a', '#587f38'];
 
-const skalle = (b: Bygg, x: number, y: number, z: number, s: number, horn = false) => {
+export const skalle = (b: Bygg, x: number, y: number, z: number, s: number, horn = false) => {
     ball(b, 0.3 * s, BEIN, x, y, z, 0, 0, 0, [1.02, 0.92, 1], 1);
     ball(b, 0.2 * s, BEIN, x, y - 0.2 * s, z + 0.17 * s, 0.35, 0, 0, [0.95, 1.15, 0.95], 1);
     for (const k of [-1, 1]) {
@@ -49,7 +49,15 @@ const skalle = (b: Bygg, x: number, y: number, z: number, s: number, horn = fals
     }
 };
 /** Et tungt banner med ujevn kant og et tre malt på. */
-const banner = (b: Bygg, x: number, y: number, z: number, br: number, l: number, f: string) => {
+export const banner = (
+    b: Bygg,
+    x: number,
+    y: number,
+    z: number,
+    br: number,
+    l: number,
+    f: string
+) => {
     const form =
         (ut: number) =>
         (u: number, v: number): P3 => [

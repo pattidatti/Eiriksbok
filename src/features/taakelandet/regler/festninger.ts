@@ -1,9 +1,11 @@
-// Festningene: tre ringer av palisader inni hverandre, med én port i hver. Du tar porten, så gården og til
-// slutt hallen, der sjefen sitter. De er laget for to til fire elever. Samme kode i spillet og på tjeneren.
+// Festningene: Barkeborgen av tømmer, et skipsvrak, ei ishule, en steinborg og et tårn. Hver har tre deler. Du tar
+// den ytterste, så den neste og til slutt salen, der sjefen er. De er laget for to til fire elever. Samme kode i spillet og på tjeneren.
 
+import { BORGPLASSER, fraPlan, tilPlan, type Borgplass } from './borgplan';
 import type { Land } from './kart';
 import {
     LEDERNIVA,
+    SJEFER,
     gjorLeder,
     gjorSjef,
     nyttKryp,
@@ -15,51 +17,151 @@ import {
 } from './kryp';
 import type { Tingen } from './ting';
 
+/** Noen som står sammen: hvor (retning og meter fra midten), og hvem. */
+export type Gruppe = [v: number, d: number, hvem: [Dyr, Verv?][], leder?: 'leder'];
+export type Festningsdel = {
+    navn: string;
+    /** Det du får vite når delen er tatt. */
+    tatt: string;
+    folk: Gruppe[];
+};
+/** En rund palisade: hvor stor den er, og hvor portene er, målt fra den ytterste. */
+export type Palisade = { r: number; porter: number[] };
 export type Festning = {
     /** Brukes i `gjort`, og må aldri endres. */
     id: string;
     navn: string;
     x: number;
     z: number;
-    /** Retningen ut til den ytterste porten. */
+    /** Retningen ut mot den som kommer. */
     vend: number;
     land: Land;
     niva: number;
     sjef: Sjef;
-    /** Dyrene tussene har med seg, og de store som står i gården. */
-    dyr: Dyr;
-    store: Dyr;
+    /** Den ytterste først. Sjefen er i den siste. */
+    deler: [Festningsdel, Festningsdel, Festningsdel];
+    /** Barkeborgen er tre palisader inni hverandre. De andre har en egen grunnplan. */
+    palisader?: [Palisade, Palisade, Palisade];
+    borg?: Borgplass;
     penger: [number, number];
     ting: [Tingen, number][];
 };
-/** Plassen er sjekket: tørr, flat og langt fra vei, elv, steder og leirer. Nye legges til sist. */
+const T: [Dyr, Verv?] = ['tusse'],
+    VAKT: [Dyr, Verv?] = ['tusse', 'vakt'],
+    KAST: [Dyr, Verv?] = ['tusse', 'kaster'],
+    SKJOLD: [Dyr, Verv?] = ['tusse', 'skjold'],
+    ULV: [Dyr, Verv?] = ['ulv'],
+    EDD: [Dyr, Verv?] = ['edderkopp'],
+    TROLL: [Dyr, Verv?] = ['troll'];
+const plassen = (id: string) => BORGPLASSER.find((b) => b.id === id)!,
+    borg = (id: string) => {
+        const b = plassen(id);
+        return { id, x: b.x, z: b.z, vend: b.vend, borg: b };
+    },
+    /** En gruppe på et punkt i grunnplanen. */
+    i = (x: number, z: number, hvem: [Dyr, Verv?][], leder?: 'leder'): Gruppe => [
+        Math.atan2(x, z),
+        Math.hypot(x, z),
+        hvem,
+        leder,
+    ],
+    /** De som står på hver side av sjefen i salen: vinkelen ut fra ham, og meter fra midten. */
+    sal = (id: string, l: [number, number, [Dyr, Verv?]][]): Gruppe[] => {
+        const h = plassen(id).plan.hall;
+        return l.flatMap(([v, d, hvem]) =>
+            [-1, 1].map((s) => {
+                const r = h.dor + Math.PI + s * v;
+                return i(h.x + Math.sin(r) * d, h.z + Math.cos(r) * d, [hvem]);
+            })
+        );
+    };
+/** Plassene er sjekket: tørre, flate og langt fra vei, elv, steder og leirer. Nye legges til sist. */
+// prettier-ignore
 export const FESTNINGER: Festning[] = [
     {
-        id: 'skog',
-        navn: 'Barkeborgen',
-        x: -4190,
-        z: -1370,
-        vend: 0.9,
-        land: 'skog',
-        niva: 25,
-        sjef: 'barke',
-        dyr: 'ulv',
-        store: 'troll',
-        penger: [380, 460],
-        ting: [
-            ['jernbarre', 6],
-            ['barre', 10],
-            ['suppe', 4],
+        id: 'skog', navn: 'Barkeborgen', x: -4190, z: -1370, vend: 0.9, land: 'skog', niva: 25, sjef: 'barke',
+        palisader: [{ r: 37, porter: [0] }, { r: 25, porter: [2.4] }, { r: 14, porter: [4.5] }],
+        deler: [
+            {
+                navn: 'Porten', tatt: 'Porten er tatt! Finn veien inn i gården.',
+                folk: [[-0.1, 41, [VAKT]], [0.1, 41, [VAKT]], [0.75, 31, [SKJOLD, KAST, ULV]], [1.5, 31, [T, SKJOLD, KAST]], [-0.9, 31, [ULV, KAST, ULV]], [2.4, 28.5, [VAKT]]],
+            },
+            {
+                navn: 'Gården', tatt: 'Gården er tatt!',
+                folk: [[2.9, 19.5, [SKJOLD, KAST, SKJOLD]], [1.4, 19.5, [ULV, KAST, ULV]], [3.65, 19.5, [TROLL]], [4.35, 17.4, [VAKT]], [4.7, 19, [T], 'leder'], [5, 18.5, [KAST]]],
+            },
+            {
+                navn: 'Hallen', tatt: '',
+                folk: [[4.5 + Math.PI - 1.3, 9, [SKJOLD]], [4.5 + Math.PI + 1.3, 9, [SKJOLD]], [4.5 + Math.PI - 0.7, 10.5, [KAST]], [4.5 + Math.PI + 0.7, 10.5, [KAST]]],
+            },
         ],
+        penger: [380, 460], ting: [['jernbarre', 6], ['barre', 10], ['suppe', 4]],
+    },
+    {
+        // Et kjempeskip som knakk da det gikk på land. Du går inn gjennom hullet i baugen og bakover.
+        ...borg('kyst'), navn: 'Vrakborgen', land: 'kyst', niva: 37, sjef: 'draug',
+        deler: [
+            {
+                navn: 'Baugen', tatt: 'Baugen er tatt! Klatre inn i lasterommet.',
+                folk: [i(13.4, 37.2, [VAKT]), i(11.6, 42.4, [VAKT]), i(-1.5, 40, [T, KAST, T]), i(-4, 31, [KAST, SKJOLD, KAST]), i(6, 27, [T, KAST, T]), i(6, 19, [KAST, SKJOLD, KAST]), i(-9.5, 18, [VAKT])],
+            },
+            {
+                navn: 'Lasterommet', tatt: 'Lasterommet er tatt!',
+                folk: [i(4, 9.2, [SKJOLD, KAST, T]), i(7, -1.6, [T, KAST, SKJOLD]), i(-8, -1.6, [TROLL]), i(-8, -12.6, [T], 'leder'), i(3.4, -13.5, [VAKT])],
+            },
+            { navn: 'Kahytta', tatt: '', folk: sal('kyst', [[1.3, 9.5, SKJOLD], [0.7, 10.7, KAST]]) },
+        ],
+        penger: [620, 740], ting: [['jernbarre', 8], ['barre', 14], ['gullskaal', 1], ['fiskesuppe', 4]],
+    },
+    {
+        // Ei hule inne i isbreen. Ulvene kommer mot deg i trange ganger, og det er tak over deg hele veien.
+        ...borg('fjell'), navn: 'Frostgapet', land: 'fjell', niva: 46, sjef: 'fimbul',
+        deler: [
+            {
+                navn: 'Kjeften', tatt: 'Kjeften er tatt! Gangen går lenger inn i isen.',
+                folk: [i(4.6, 50, [VAKT]), i(11.4, 50, [VAKT]), i(17, 20, [ULV, ULV, ULV]), i(16, 28.5, [SKJOLD, KAST, SKJOLD]), i(3, 20, [ULV, ULV, ULV]), i(-5, 32, [ULV, ULV, ULV]), i(-9, 25.5, [TROLL]), i(0, 26, [VAKT])],
+            },
+            {
+                navn: 'Hiet', tatt: 'Hiet er tatt!',
+                folk: [i(-22, 8, [ULV, ULV, ULV]), i(-31, 1, [TROLL]), i(-19, -4, [ULV, ULV, ULV]), i(-33, -10, [TROLL]), i(-27, -15, [ULV], 'leder'), i(-14, -15.6, [VAKT])],
+            },
+            { navn: 'Gapet', tatt: '', folk: sal('fjell', [[1.4, 10, ULV], [0.8, 12, ULV]]) },
+        ],
+        penger: [820, 960], ting: [['jernbarre', 14], ['iskrystall', 10], ['skinn', 8], ['suppe', 6]],
+    },
+    {
+        // En firkantet borg av stein. Lavaen renner tvers gjennom den, og bare ei bru går over.
+        ...borg('ild'), navn: 'Slaggverket', land: 'ild', niva: 65, sjef: 'slagg',
+        deler: [
+            {
+                navn: 'Forgården', tatt: 'Forgården er tatt! Brua over lavaen er fri.',
+                folk: [i(-4.2, 38.5, [VAKT]), i(4.2, 38.5, [VAKT]), i(-20, 26, [T, SKJOLD, KAST]), i(18, 27, [T, SKJOLD, KAST]), i(-25, 17.5, [KAST, T, SKJOLD]), i(4, 18, [KAST, T, SKJOLD]), i(-8, 21, [TROLL]), i(24, 17, [TROLL]), i(29, 21, [VAKT])],
+            },
+            {
+                navn: 'Smia', tatt: 'Smia er tatt! Rampa går opp til Ovnen.',
+                folk: [i(8, 1, [SKJOLD, KAST, SKJOLD]), i(-18, -1, [T, KAST, T]), i(-24, -17, [TROLL], 'leder'), i(-17, -28, [SKJOLD, KAST, SKJOLD]), i(-6, -14.5, [VAKT])],
+            },
+            { navn: 'Ovnen', tatt: '', folk: sal('ild', [[1.35, 9.5, T], [0.75, 11, KAST]]) },
+        ],
+        penger: [1250, 1450], ting: [['varmestein', 14], ['jernbarre', 16], ['gullskaal', 2], ['suppe', 8]],
+    },
+    {
+        // Et tårn der veien går to ganger rundt på utsiden. Vevmora venter på toppen, tjueto meter opp.
+        ...borg('taake'), navn: 'Spinnerborgen', land: 'taake', niva: 85, sjef: 'vev',
+        deler: [
+            {
+                navn: 'Første runde', tatt: 'Den første runden er tatt! Fortsett oppover.',
+                folk: [[0.05, 39, [VAKT]], [0.23, 39, [VAKT]], [1.05, 30.6, [EDD, EDD, EDD]], [1.95, 30.6, [ULV, EDD, ULV]], [2.95, 30.6, [EDD, EDD, EDD]], [3.95, 30.6, [EDD, ULV, EDD]], [4.9, 30.6, [EDD, EDD, EDD]], [5.6, 30.6, [VAKT]]],
+            },
+            {
+                navn: 'Andre runde', tatt: 'Du er nesten på toppen!',
+                folk: [[0.8, 22.2, [EDD, EDD, EDD]], [1.9, 22.2, [EDD, EDD, EDD]], [3, 22.2, [ULV, ULV, ULV]], [4.1, 22.2, [EDD], 'leder'], [4.9, 22.2, [VAKT]]],
+            },
+            { navn: 'Toppen', tatt: '', folk: sal('taake', [[1.4, 10.5, EDD], [0.8, 12, EDD]]) },
+        ],
+        penger: [2100, 2500], ting: [['stjernemalm', 14], ['silke', 15], ['gullskaal', 4], ['suppe', 8]],
     },
 ];
-export const RINGNAVN = ['Porten', 'Gården', 'Hallen'] as const;
-/** Radien på hver ring, og hvor porten er, målt fra den ytterste. Du må gå et stykke rundt mellom hver port. */
-export const RINGER = [
-    { r: 37, port: 0 },
-    { r: 25, port: 2.4 },
-    { r: 14, port: 4.5 },
-] as const;
 /** Halve bredden på en port, i meter. */
 export const PORT = 2.7;
 /** Så lenge en ring holder seg tom etter at du har gått ut igjen eller sjefen er slått, i sekunder. */
@@ -76,13 +178,43 @@ export const iFestning = (f: Festning, v: number, d: number) => ({
     r: f.vend + v,
 });
 
+/** Salen til sjefen: midten, hvor stor den er, og retningen bort til døra. */
+export const salen = (f: Festning) => {
+    if (!f.borg)
+        return { x: f.x, z: f.z, r: f.palisader![2].r, dor: f.vend + f.palisader![2].porter[0] };
+    const h = f.borg.plan.hall;
+    return { ...fraPlan(f.borg, h.x, h.z), r: h.r, dor: f.vend + h.dor };
+};
+/** Portene du kommer til først, og retningen ut fra dem. */
+export const ytterporter = (f: Festning) =>
+    f.borg
+        ? f.borg.plan.porter
+              .filter((p) => !p.del)
+              .map((p) => ({ ...fraPlan(f.borg!, p.x, p.z), r: f.vend + p.v }))
+        : f.palisader![0].porter.map((v) => iFestning(f, v, f.palisader![0].r));
+/** Så langt fra midten borgen rekker. */
+export const rekkevidde = (f: Festning) => f.borg?.plan.r ?? f.palisader![0].r;
+/** Hvilken del punktet er i: 0, 1 eller 2 for salen. -1 er utenfor. */
+export const delVed = (f: Festning, x: number, z: number) => {
+    if (f.borg) return f.borg.plan.del(...tilPlan(f.borg, x, z));
+    const d = Math.hypot(x - f.x, z - f.z);
+    return f.palisader!.filter((q) => d < q.r).length - 1;
+};
+
 /** Sirklene der trærne er hogd: borgen selv, og en sti inn mot porten så du ser den på lang avstand. */
 export const ryddet = (f: Festning) => [
-    { x: f.x, z: f.z, d: RINGER[0].r + 7 },
-    ...[49, 58, 67].map((d, i) => ({ ...iFestning(f, RINGER[0].port, d), d: 9 - i })),
+    { x: f.x, z: f.z, d: rekkevidde(f) + 7 },
+    ...ytterporter(f).flatMap((p) =>
+        [12, 21, 30, 38, 46].map((d, n) => ({
+            x: p.x + Math.sin(p.r) * d,
+            z: p.z + Math.cos(p.r) * d,
+            r: p.r,
+            d: 9 - n * 0.7,
+        }))
+    ),
 ];
 export const erRyddet = (x: number, z: number) => {
-    const f = festningNaer(x, z, 90);
+    const f = festningNaer(x, z, 110);
     return !!f && ryddet(f).some((q) => Math.hypot(q.x - x, q.z - z) < q.d);
 };
 
@@ -110,38 +242,35 @@ export const fyllRing = (f: Festning, ring: number): Kryp[] => {
             if (verv !== 'vakt') k.vaken = 0.55;
             ut.push(k);
             return k;
-        },
-        /** Tre sammen, så du kan ta en gruppe om gangen. */
-        gruppe = (v: number, d: number, l: [Dyr, Verv?][]) =>
-            l.forEach(([dyr, verv], i) =>
-                ny(dyr, v + ((i - 1) * 2.2) / d, d + (i === 1 ? 1.6 : 0), verv)
+        };
+    if (ring === 2) {
+        const h = salen(f),
+            k = nyttKryp(
+                SJEFER[f.sjef].dyr,
+                h.x - Math.sin(h.dor) * 5.5,
+                h.z - Math.cos(h.dor) * 5.5,
+                styrkeFor(f.niva + LEDERNIVA)
             );
-    if (ring === 0) {
-        for (const s of [-1, 1]) ny('tusse', s * 0.1, RINGER[0].r + 4, 'vakt');
-        gruppe(0.75, 31, [['tusse', 'skjold'], ['tusse', 'kaster'], [f.dyr]]);
-        gruppe(1.5, 31, [['tusse'], ['tusse', 'skjold'], ['tusse', 'kaster']]);
-        gruppe(-0.9, 31, [[f.dyr], ['tusse', 'kaster'], [f.dyr]]);
-        ny('tusse', RINGER[1].port, 28.5, 'vakt');
-    } else if (ring === 1) {
-        gruppe(2.9, 19.5, [
-            ['tusse', 'skjold'],
-            ['tusse', 'kaster'],
-            ['tusse', 'skjold'],
-        ]);
-        gruppe(1.4, 19.5, [[f.dyr], ['tusse', 'kaster'], [f.dyr]]);
-        ny(f.store, 3.65, 19.5);
-        ny('tusse', 4.35, 17.4, 'vakt');
-        gjorLeder(ny('tusse', 4.7, 19, undefined, f.niva + LEDERNIVA));
-        ny('tusse', 5, 18.5, 'kaster');
-    } else {
-        const inn = RINGER[2].port + Math.PI;
-        gjorSjef(ny(f.store, inn, 5.5, undefined, f.niva + LEDERNIVA), f.sjef);
+        gjorSjef(k, f.sjef);
         // Han ser mot døra.
-        ut[0].r = f.vend + RINGER[2].port;
-        for (const s of [-1, 1]) {
-            ny('tusse', inn + s * 1.3, 9, 'skjold');
-            ny('tusse', inn + s * 0.7, 10.5, 'kaster');
-        }
+        k.r = h.dor;
+        k.land = f.land;
+        k.bo = ringbo(f, ring);
+        k.vaken = 0.55;
+        ut.push(k);
     }
+    for (const [v, d, hvem, leder] of f.deler[ring].folk)
+        hvem.forEach(([dyr, verv], i) => {
+            // Tre sammen står i en liten bue, så du kan ta én gruppe om gangen.
+            const n = (i - (hvem.length - 1) / 2) * 2.2,
+                k = ny(
+                    dyr,
+                    v + n / d,
+                    d + (hvem.length > 1 && !n ? 1.6 : 0),
+                    verv,
+                    f.niva + (leder ? LEDERNIVA : 0)
+                );
+            if (leder) gjorLeder(k);
+        });
     return ut;
 };
