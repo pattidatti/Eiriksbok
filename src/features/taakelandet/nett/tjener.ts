@@ -6,7 +6,17 @@
 
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
-import { nyttKryp, skad, spre, stegKryp, type Kryp, type Mal, type Treff } from '../regler/kryp';
+import {
+    kongenRoper,
+    nyttKryp,
+    skad,
+    spre,
+    stegKryp,
+    ungeneRommer,
+    type Kryp,
+    type Mal,
+    type Treff,
+} from '../regler/kryp';
 import {
     LYSRING,
     gyldigManus,
@@ -613,6 +623,13 @@ export class Tjener {
                 j.bytter++;
                 return;
             }
+            case 'port': {
+                const f = j.rom ? this.felt.get(j.rom) : undefined,
+                    port = f?.hule?.porter.find((q) => q.id === p[1]);
+                if (!port || port.aapen) return;
+                port.aapen = true;
+                return this.naere(j, 1e4, ['port', port.id]);
+            }
             case 'ut':
                 this.gaarUt(j);
                 j.bytter++;
@@ -1054,6 +1071,13 @@ export class Tjener {
             k.stor = q.stor;
             k.sover = q.sover === true;
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
+            if (f.hule && q.konge === true && k.dyr === 'kjempe') {
+                // Livet hans følger ikke styrken.
+                k.konge = true;
+                k.maks = f.hule.sted?.sjef?.liv ?? k.maks;
+                k.liv = klem(q.liv, 1, k.maks);
+                k.hjelp = klem(+q.hjelp! || 0, 0, 2);
+            }
             k.land = q.land;
             k.bo = q.bo;
             k.sint = klem(+q.sint || 0, 0, 30);
@@ -1315,6 +1339,13 @@ export class Tjener {
                 k.liv = Math.round(k.dyr === 'kjempe' ? liv + (k.maks - liv) / 4 : liv);
         spre(vaakne);
         this.hendt(f, rom, hendt);
+        if (h?.sted?.plan) {
+            ungeneRommer(f.liste);
+            for (const k of kongenRoper(f.liste)) {
+                k.id = this.nr++;
+                f.liste.push(k);
+            }
+        }
         f.liste = f.liste.filter((k) => k.t !== 'dod' || k.tid < 0.4);
     }
     private ruter = new Map<string, Ting[]>();
@@ -1404,6 +1435,7 @@ export class Tjener {
                 j.styrt = true;
                 j.overtatt = this.naa;
                 j.ko.push(['styrer', 1, j.bytter]);
+                for (const q of f.hule?.porter ?? []) if (q.aapen) j.ko.push(['port', q.id]);
                 f.klar = this.naa + 1.2;
                 // Den første i hula sender lista. Kommer det ingen, lager tjeneren monstrene selv.
                 if (f.hule && !f.tom) f.tom = -this.naa;

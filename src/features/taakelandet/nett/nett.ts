@@ -383,6 +383,7 @@ export class Nett {
                     this.styrt = true;
                     const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),
                         m = s.hule ? undefined : s.villmark.leder.deles();
+                    for (const q of s.hule?.h.porter ?? []) if (q.aapen) this.si(['port', q.id]);
                     this.si(m ? ['kryp', l, m] : ['kryp', l], true);
                     s.fiender.begynnSpeil();
                 } else {
@@ -412,6 +413,8 @@ export class Nett {
                 return s.fiender.fraTjener(u[1] as Exclude<Treff['slag'], 'treff'>, u[2], !!u[3]);
             case 'sammen':
                 return s.samspill.sammen(u[1], u[2], u[3], u[4]);
+            case 'port':
+                return s.krims.aapne(u[1], true);
             case 'opp':
                 return s.samspill.reist(u[1]);
             case 'tre':

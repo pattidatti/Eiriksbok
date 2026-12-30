@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GARDER } from '../regler/gardene';
 import { beboere, lagHule } from '../regler/hule';
 import type { Kryp } from '../regler/kryp';
+import { KRIMSHULA, huletall } from '../regler/huler';
 import { DALGROTTA } from '../regler/kart';
 import { ENGTYVER } from '../regler/scener';
 import type { Manus } from '../regler/manus';
@@ -336,5 +337,49 @@ describe('det de andre ser', () => {
         expect(fikk(b)).toEqual(['tre', 'stor']);
         expect(fikk(c)).toEqual([]);
         expect(fikk(a)).toEqual([]);
+    });
+});
+
+describe('hula til Kong Krimskrams med to', () => {
+    const nede = () => {
+        const { t } = ny(),
+            a = elev(t, 1),
+            b = elev(t, 2),
+            fro = huletall(KRIMSHULA, 20820),
+            H = lagHule(fro);
+        for (const e of [a, b]) {
+            e.gaa(KRIMSHULA.x, KRIMSHULA.z);
+            e.si(['hule', fro]);
+            e.gaa(0, 2);
+        }
+        kjor(t, 1);
+        svar(a, beboere(H));
+        kjor(t, 1);
+        return { t, a, b, H, konge: beboere(H).find((k) => k.konge)! };
+    };
+    it('åpner porten for begge når en av dem har løst gåta', () => {
+        const { t, a, b, H } = nede(),
+            { id } = H.porter[0];
+        a.si(['port', id]);
+        kjor(t, 0.3);
+        expect(b.alle('port')).toEqual([['port', id]]);
+        // En gang til gjør ingenting, og en port som ikke finnes, blir ikke sendt.
+        a.si(['port', id], ['port', 999]);
+        kjor(t, 0.3);
+        expect(b.alle('port')).toHaveLength(1);
+    });
+    it('viser kongen til begge, og de små stikker når han faller', () => {
+        const { t, a, b, konge } = nede();
+        for (const e of [a, b]) e.gaa(konge.hx + 3, konge.hz);
+        kjor(t, 1);
+        const k = kryp(b).find((q) => q.konge)!;
+        expect(k).toBeTruthy();
+        slaaAlle(t, a, [k]);
+        kjor(t, 1);
+        expect(kryp(b).some((q) => q.konge)).toBe(false);
+        const { x, z } = konge,
+            naere = () => hulene(t)[0].liste.filter((q) => Math.hypot(q.x - x, q.z - z) < 12);
+        kjor(t, 5);
+        expect(naere()).toEqual([]);
     });
 });

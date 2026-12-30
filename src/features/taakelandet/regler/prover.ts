@@ -52,7 +52,9 @@ export type Provested =
     | 'hav'
     | 'hule'
     | 'marked'
-    | 'enga';
+    | 'enga'
+    /** Tyven i byen, og hula han løp til. */
+    | 'krims';
 export type Krav = {
     /** Det som telles, med få ord. */
     navn: string;

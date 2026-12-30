@@ -157,6 +157,8 @@ import type { AndresTeig, Nett } from './nett/nett';
 import { Funnene, KISTENAER } from './scene/funn';
 import { Hulemunner } from './scene/hulemunner';
 import { Hulene, SUPPE } from './hulene';
+import { Krims, type Slaatt } from './krims';
+import { Tyven } from './hendelser/tyven';
 import { huleprover, type Hulescene } from './scene/hule';
 import { Oye } from './scene/frisikt';
 import { Forberedelser } from './forbered';
@@ -266,6 +268,9 @@ export class Spill {
     readonly skatter: Skattene;
     readonly hulene = new Hulene(this);
     readonly kongesal = new Kongesal(this);
+    /** Hula til Kong Krimskrams, og tyven i byen som fører deg dit. */
+    readonly krims = new Krims(this);
+    readonly tyven = new Tyven(this);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
     /** Det som lever og skjer mellom stedene. */
@@ -293,7 +298,7 @@ export class Spill {
     /** Sekunder igjen ingen kan se deg eller skade deg etter at du kom til et nytt sted. Tida går bare når
      * du ser bildet og kan styre. */
     trygg = 0;
-    private byliv: Byliv;
+    readonly byliv: Byliv;
     /** Dyrene som står i stallen til Ragna. */
     private staldyr: Staldyr;
     /** Folk i byen som går i utstyret du kan lage. */
@@ -322,6 +327,8 @@ export class Spill {
     slagpaa: 'kryp' | 'ting' | 'luft' = 'luft';
     private ting: Ting | null = null;
     private skatt: Skatt | null = null;
+    /** Klokka eller statuen du slår på i hula til Kong Krimskrams. */
+    private slaatt: Slaatt | null = null;
     private skattliv = new Map<string, number>();
     /** Lagres sammen med eleven, så en mistet sekk ligger der også når siden lastes på nytt. */
     get hauger(): Haug[] {
@@ -567,6 +574,7 @@ export class Spill {
                 )
                     rundt(p, q.x, q.z, (q.slag === 'soyle' ? 1.05 * q.s : 0.55) + r);
             this.kongesal.skyvUt((x, z, m) => rundt(p, x, z, m + r));
+            this.krims.skyvUt((x, z, m) => rundt(p, x, z, m + r));
             return;
         }
         const bunn = y ?? bakke(p.x, p.z);
@@ -697,6 +705,7 @@ export class Spill {
         gjor(this.sp, slo);
         // Beviset på at du klarte det: kappa kommer på med en gang.
         this.skatter.her(slo, 2.6);
+        this.krims.falt(p);
         this.tavle.sett({ sjef: null });
         this.tavle.nyttSted(
             `${navn} er slått`,
@@ -1372,6 +1381,7 @@ export class Spill {
             }
         this.ting = null;
         this.skatt = null;
+        this.slaatt = null;
         if (elev) {
             this.slagpaa = 'kryp';
             j.vilR = Math.atan2(elev.f.x - j.x, elev.f.z - j.z);
@@ -1392,7 +1402,13 @@ export class Spill {
                     this.skatt = s;
                 }
             }
-            this.slagpaa = this.skatt ? 'ting' : 'luft';
+            const q = this.krims.naer(Math.min(best, 2.7));
+            if (q) {
+                this.slaatt = q;
+                this.skatt = null;
+                j.vilR = Math.atan2(q.x - j.x, q.z - j.z);
+            }
+            this.slagpaa = this.skatt || q ? 'ting' : 'luft';
             if (this.skatt) j.vilR = Math.atan2(this.skatt.x - j.x, this.skatt.z - j.z);
         } else {
             this.ting = this.hentbar(v);
@@ -1475,6 +1491,7 @@ export class Spill {
                     for (const t of [...this.natur.naert(j.x, j.z, 3.6)])
                         if (t !== this.ting && erTre(t.slag)) this.hakk(t);
             } else if (this.skatt) this.hakkSkatt(this.skatt);
+            else if (this.slaatt) this.krims.slaa(this.slaatt);
             return;
         }
         const tung = j.kombo === 3,
@@ -2623,10 +2640,10 @@ export class Spill {
         this.fyllHula();
         this.himmel.under = 1;
         this.nett?.gikkInn(h.fro);
-        const nr = sted ? 1 : hvilerom(rom),
+        const nr = sted ? (vaakner ? rom : 1) : hvilerom(rom),
             stige = h.pynt.find((p) => p.slag === (vaakner ? 'baal' : 'stige') && p.rom === nr)!,
             q = h.rom.find((r) => r.i === stige.rom)!,
-            dor = h.dorer[nr - 1],
+            dor = h.dorer.find((p) => p.rom === nr) ?? h.dorer[nr - 1],
             // Bålet i sjette rom står midt på gulvet. Da ser du mot døra videre.
             mot = Math.hypot(q.x - stige.x, q.z - stige.z) > 1 ? q : dor,
             d = Math.hypot(mot.x - stige.x, mot.z - stige.z),
@@ -2636,6 +2653,7 @@ export class Spill {
             ser = q.slag === 'port' ? dor : mot;
         this.flyttTil(x, z, Math.atan2(ser.x - x, ser.z - z));
         this.hulene.gikkInn(nr);
+        this.krims.gikkInn();
         this.kamera.vipp = 0.72;
         this.kamera.avstand = 9.5;
         gjor(this.sp, sted ? 'smaahule' : 'hule');
@@ -2744,6 +2762,7 @@ export class Spill {
         const h = this.hule,
             ut = this.inngang;
         if (!h || !ut) return;
+        this.krims.gikkUt();
         h.scene.dispose();
         this.hule = null;
         this.kamera.iHule(null);
@@ -2832,6 +2851,7 @@ export class Spill {
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
         this.hulene.steg(dt);
+        this.krims.steg(dt);
         this.kongesal.steg(dt);
         this.samspill.steg(dt);
         this.skatter.steg(dt0);
@@ -2841,6 +2861,7 @@ export class Spill {
             this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.dagen.emblaUte);
             this.vakter.steg(dt, this.jeg, this.naa);
         }
+        this.tyven.steg(dt);
         this.miljo(dt);
         this.vaer.steg(dt);
         // Sola venter på eleven som fortsatt velger klær.
@@ -3109,7 +3130,7 @@ export class Spill {
                         // Den store kista innerst er bredere.
                         ved(q.x, q.z, KISTENAER + (q.id === 'kH' ? 0.6 : 0))
                 ),
-                konge = this.kongesal.bruk(),
+                konge = this.kongesal.bruk() ?? this.krims.bruk(),
                 baal = this.hule.h.pynt.some((p) => p.slag === 'baal' && ved(p.x, p.z, 2.6)),
                 ut = this.hule.h.snarvei,
                 st = [
@@ -3156,6 +3177,7 @@ export class Spill {
             // Kister, folk og dører først. Småting langs veien etterpå, og bålet aller sist.
             b =
                 this.temming.bruk() ??
+                this.tyven.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.villmark.folkebruk() ??
@@ -3218,6 +3240,7 @@ export class Spill {
         const j = this.jeg,
             naer = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - j.x, p.z - j.z) < d;
         if (this.fiender.liste.some((k) => k.t !== 'dod' && naer(k, 6))) return 'vaapen';
+        if (this.hule && this.krims.naer()) return 'vaapen';
         if (this.hule)
             return this.hule.h.skatter.some(
                 (q) => q.slag !== 'kiste' && !this.hule!.tatt.has(q.id) && naer(q, 2.5)
@@ -3504,6 +3527,7 @@ export class Spill {
         if (!this.hule) this.funn.tegn(dt);
         if (!this.hule) this.villmark.tegn();
         this.oya.tegn();
+        this.tyven.tegn();
         this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.
@@ -3523,6 +3547,7 @@ export class Spill {
         this.flokk.tom();
         for (const k of this.fiender.liste)
             this.flokk.tegn(k, this.fiender.syn.get(k.id)!, this.blikk.sikt.klarhet(k));
+        this.tyven.tegnTusser(this.flokk);
         this.flokk.ferdig();
         this.haugM.tom();
         for (const h of this.hauger)
@@ -3582,6 +3607,8 @@ export class Spill {
         this.funn.dispose();
         this.munner.dispose();
         this.villmark.dispose();
+        this.krims.gikkUt();
+        this.tyven.dispose();
         this.oya.dispose();
         this.morgen.dispose();
         this.lysene.dispose();

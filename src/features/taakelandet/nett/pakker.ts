@@ -68,6 +68,8 @@ export type Inn =
     | ['tid', klokke: number, hopp: 0 | 1]
     | ['hule', fro: number]
     | ['ut']
+    /** Du åpnet en port i hula. */
+    | ['port', id: number]
     | ['spor', id: number]
     | ['ja', id: number]
     | ['forlat']
@@ -166,6 +168,8 @@ export type Ut =
     /** Dere klarte noe sammen: hva det var, hvem som var med, og hvem av dem som trengte det. For en gård er
      * `nr` plassen i lista over gårdene. */
     | ['sammen', hva: Bragd, nr: number, med: string[], trengte: string[]]
+    /** En port i hula er åpen. */
+    | ['port', id: number]
     /** Noen reiste deg opp. */
     | ['opp', fra: number]
     | ['tre', fra: number, x: number, z: number, vei: number]
@@ -226,7 +230,8 @@ export const pakkKryp = (k: Kryp): Krypdata => [
         (k.olje > 0 ? 2 : 0) |
         (k.kald > 0 ? 4 : 0) |
         (k.truffet > 0 ? 8 : 0) |
-        (k.sover ? 16 : 0),
+        (k.sover ? 16 : 0) |
+        (k.konge ? 32 : 0),
     R(k.styrke * 100),
     R((k.stor ?? 0) * 100),
     k.land ? LANDENE.indexOf(k.land) : -1,
@@ -249,6 +254,7 @@ export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.kald = d[9] & 4 ? 1 : 0;
     if (d[9] & 8) k.truffet = Math.max(k.truffet, 0.1);
     k.sover = !!(d[9] & 16);
+    k.konge = d[9] & 32 ? true : undefined;
     k.styrke = d[10] / 100;
     k.stor = d[11] ? d[11] / 100 : undefined;
     k.land = d[12] < 0 ? undefined : LANDENE[d[12]];

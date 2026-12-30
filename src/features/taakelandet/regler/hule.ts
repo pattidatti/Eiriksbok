@@ -12,7 +12,7 @@ export type Rom = {
     y: number;
     r: number;
     /** «sal» er det innerste rommet i en liten hule. «port» er rommet rett foran Haugkallen. */
-    slag: 'rom' | 'hvile' | 'port' | 'sjef' | 'skatt' | 'sal';
+    slag: 'rom' | 'hvile' | 'port' | 'sjef' | 'skatt' | 'sal' | 'nisje';
 };
 export type Gang = { a: number; b: number; bred: number };
 export type Skatt = {
@@ -43,6 +43,8 @@ export type Pynt = {
     s: number;
     rom: number;
 };
+/** En steinport midt i en gang. Den er stengt til noen løser gåta i rommet foran. */
+export type Port = { id: number; x: number; z: number; r: number; bred: number; aapen: boolean };
 export type Hule = {
     fro: number;
     /** Den lille hula dette er, eller null i Dalgrotta. */
@@ -57,6 +59,7 @@ export type Hule = {
     snarvei: { x: number; z: number; rom: number } | null;
     /** Døra videre fra hvert rom, og retningen den går. */
     dorer: { x: number; z: number; r: number; rom: number }[];
+    porter: Port[];
     olje: [number, number, number][];
     vann: [number, number, number][];
     x0: number;
@@ -126,7 +129,12 @@ export const lagHule = (fro: number): Hule => {
     const ledig = (x: number, z: number, rad: number, fra: number) =>
         rom.every((q) => q.i === fra || Math.hypot(q.x - x, q.z - z) > q.r + rad + 5);
     let vei = -Math.PI / 2;
-    for (let i = 1; i <= antall; i++) {
+    const plan = sted?.plan;
+    if (plan) {
+        rom.push(...plan.rom.map((q) => ({ ...q })));
+        ganger.push(...plan.ganger.map(([a, b, bred]) => ({ a, b, bred })));
+    }
+    for (let i = 1; i <= antall && !plan; i++) {
         const sjef = !sted && i === antall,
             sal = !!sted && i === antall,
             rad = sjef
@@ -178,7 +186,7 @@ export const lagHule = (fro: number): Hule => {
         ganger.push({ a: i - 2, b: i - 1, bred: 2.3 + r() * 0.5 });
     }
     // Tre skattkammer på siden, som du må lete etter.
-    for (const fra of sted ? [2] : [3, 7, 10]) {
+    for (const fra of plan ? [] : sted ? [2] : [3, 7, 10]) {
         const f = rom[fra - 1];
         for (let k = 0; k < 90; k++) {
             const v = r() * 6.283,
@@ -202,6 +210,7 @@ export const lagHule = (fro: number): Hule => {
         pynt: [],
         snarvei: null,
         dorer: [],
+        porter: [],
         olje: [],
         vann: [],
         x0: 0,
@@ -218,6 +227,33 @@ export const lagHule = (fro: number): Hule => {
     lagFelt(h);
     /* innholdet */
     const opptatt: [number, number, number][] = [];
+    if (plan) {
+        opptatt.push(
+            ...plan.holdes,
+            ...plan.soyler.map(([x, z, s]): [number, number, number] => [x, z, s + 1])
+        );
+        h.olje.push(...plan.olje);
+        for (const [x, z, s] of plan.soyler)
+            h.pynt.push({ slag: 'soyle', x, z, r: 0, s, rom: antall });
+        for (const b of plan.baal) {
+            opptatt.push([b.x, b.z, 2]);
+            h.pynt.push({ slag: 'baal', x: b.x, z: b.z, r: 0, s: 1, rom: b.rom });
+        }
+        for (const p of plan.porter) {
+            const g = ganger[p.gang],
+                a = rom[g.a],
+                b = rom[g.b],
+                r = Math.atan2(b.x - a.x, b.z - a.z);
+            h.porter.push({
+                id: p.id,
+                x: a.x + Math.sin(r) * (a.r + 1.5),
+                z: a.z + Math.cos(r) * (a.r + 1.5),
+                r,
+                bred: g.bred,
+                aapen: false,
+            });
+        }
+    }
     const plass = (q: Rom, inn: number, ut: number, bred: number): [number, number] | null => {
         for (let k = 0; k < 40; k++) {
             const v = r() * 6.283,
@@ -238,6 +274,7 @@ export const lagHule = (fro: number): Hule => {
     for (const q of rom) {
         const n = sted ? klem(sted.dyp + (q.i % 100) - 2, 2, 11) : q.i % 100,
             dypt = n / ANTALLROM;
+        if (q.slag === 'nisje') continue;
         if (q.slag === 'skatt') {
             opptatt.push([q.x, q.z, 1]);
             h.skatter.push({
@@ -367,16 +404,18 @@ export const lagHule = (fro: number): Hule => {
                 plass(q, 0.55, 0.92, 0.5),
                 0.7 + r() * 0.7
             );
-        if (q.slag === 'rom' && q.r > 9)
+        if (q.slag === 'rom' && q.r > 9 && !plan)
             pynt('soyle', q, plass(q, 0.25, 0.5, 1.1), 0.9 + r() * 0.4);
+        // I en tegnet hule er det bare det som står i planen.
         for (
             let k = 0;
+            !plan &&
             k <
-            (q.slag === 'sjef'
-                ? 8
-                : n >= 3 && n !== 6 && q.slag !== 'port'
-                  ? 1 + Math.floor(r() * 2)
-                  : 0);
+                (q.slag === 'sjef'
+                    ? 8
+                    : n >= 3 && n !== 6 && q.slag !== 'port'
+                      ? 1 + Math.floor(r() * 2)
+                      : 0);
             k++
         ) {
             const p = plass(q, q.slag === 'sjef' ? 0.55 : 0.6, 0.88, 0.8);
@@ -392,7 +431,7 @@ export const lagHule = (fro: number): Hule => {
                     innhold: [['iskrystall', 1]],
                 });
         }
-        if (n > 1 && n < 12 && n !== 6 && q.slag !== 'port' && r() < 0.65) {
+        if (!plan && n > 1 && n < 12 && n !== 6 && q.slag !== 'port' && r() < 0.65) {
             const p = plass(q, 0.6, 0.85, 1);
             if (p)
                 h.skatter.push({
@@ -409,7 +448,7 @@ export const lagHule = (fro: number): Hule => {
         const fast = sted?.fast?.[q.i],
             hvem = (sted ? sted.hvem[q.i - 1] : HVEM[q.i]) ?? [],
             troll = hvem.find(([d]) => d === 'troll')?.[1] ?? 0;
-        if (q.slag === 'rom' && (fast || troll || (n > 2 && r() < 0.35 + dypt * 0.3))) {
+        if (q.slag === 'rom' && (fast || troll || (!plan && n > 2 && r() < 0.35 + dypt * 0.3))) {
             const p = plass(q, 0.5, 0.8, 0.9) ?? (troll ? plass(q, 0.2, 0.9, 0.7) : null);
             if (p)
                 h.skatter.push({
@@ -426,6 +465,7 @@ export const lagHule = (fro: number): Hule => {
                         ROMKISTE[Math.floor(r() * ROMKISTE.length)],
                 });
         }
+        if (plan) continue;
         if (n === 4 || n === 8 || n === 9)
             h.olje.push([q.x + (r() - 0.5) * 4, q.z + (r() - 0.5) * 4, 2.6 + r()]);
         if (n === 5 || n === 10)
@@ -550,7 +590,46 @@ export const romVed = (h: Hule, x: number, z: number) => {
     }
     return b;
 };
+/** Hvor langt foran porten punktet er, og hvor langt til siden. */
+const vedPort = (q: Port, x: number, z: number) => {
+    const dx = x - q.x,
+        dz = z - q.z,
+        s = Math.sin(q.r),
+        c = Math.cos(q.r);
+    return { fram: dx * s + dz * c, side: dx * c - dz * s };
+};
+const PORTTYKK = 0.45;
+/** Står det en stengt port mellom de to punktene? */
+const portMellom = (h: Hule, ax: number, az: number, bx: number, bz: number) =>
+    h.porter.some((q) => {
+        if (q.aapen) return false;
+        const a = vedPort(q, ax, az),
+            b = vedPort(q, bx, bz);
+        if (a.fram * b.fram >= 0) return false;
+        const u = a.fram / (a.fram - b.fram);
+        return Math.abs(a.side + (b.side - a.side) * u) < q.bred + 1.6;
+    });
+const skyvFraPorter = (h: Hule, p: { x: number; z: number }, r: number) => {
+    for (const q of h.porter) {
+        if (q.aapen) continue;
+        const { fram, side } = vedPort(q, p.x, p.z),
+            m = PORTTYKK + r;
+        if (Math.abs(fram) >= m || Math.abs(side) > q.bred + 1.6) continue;
+        const d = (fram < 0 ? -m : m) - fram;
+        p.x += Math.sin(q.r) * d;
+        p.z += Math.cos(q.r) * d;
+    }
+};
 export const kolliderI = (h: Hule, p: { x: number; z: number }, r: number) => {
+    skyvFraPorter(h, p, r);
+    if (h.sted?.plan)
+        for (const [x, z, s] of h.sted.plan.soyler) {
+            const d = Math.hypot(p.x - x, p.z - z) || 1e-4,
+                m = s * 1.05 + r;
+            if (d >= m) continue;
+            p.x = x + ((p.x - x) / d) * m;
+            p.z = z + ((p.z - z) / d) * m;
+        }
     for (let k = 0; k < 3; k++) {
         const d = inne(h, p.x, p.z) + r;
         if (d <= 0) return;
@@ -566,7 +645,7 @@ export const seerI = (h: Hule, ax: number, az: number, bx: number, bz: number) =
     const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.9);
     for (let i = 1; i < n; i++)
         if (inne(h, ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n) > -0.25) return false;
-    return true;
+    return !portMellom(h, ax, az, bx, bz);
 };
 /** Er det plass til en kropp på `r` meter hele veien? Helt ved endene kan den stå inntil en vegg. */
 const friVei = (h: Hule, ax: number, az: number, bx: number, bz: number, r: number) => {
@@ -577,7 +656,7 @@ const friVei = (h: Hule, ax: number, az: number, bx: number, bz: number, r: numb
             krav = Math.min(r, 0.25 + u * l * 0.8, 0.25 + (1 - u) * l * 0.8);
         if (inne(h, ax + (bx - ax) * u, az + (bz - az) * u) > -krav) return false;
     }
-    return true;
+    return !portMellom(h, ax, az, bx, bz);
 };
 /** Punktet midt i gangen som er nærmest, blant gangene ut av et rom. */
 const iGangen = (h: Hule, x: number, z: number, rom: number) => {
@@ -650,7 +729,7 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
         r = lagTilfeldig(h.fro + 3);
     for (const q of h.rom) {
         if (q.i > ANTALLROM || tommeRom.has(q.i)) continue;
-        const styrke = h.sted ? h.sted.dyp + q.i - 2 : q.i;
+        const styrke = h.sted?.plan ? 2 : h.sted ? h.sted.dyp + q.i - 2 : q.i;
         for (const [dyr, n] of h.sted ? h.sted.hvem[q.i - 1] : HVEM[q.i])
             for (let k = 0; k < n; k++) {
                 const v = r() * 6.283,
@@ -662,7 +741,9 @@ export const beboere = (h: Hule, tommeRom: ReadonlySet<number> = new Set()): Kry
                         q.z + Math.sin(v) * d,
                         dyr === 'kjempe' ? (sjef?.styrke ?? 1) : 1 + (styrke - 1) * 0.21
                     );
-                if (sjef) ny.taaler = sjef.slag;
+                if (sjef?.slag === 'konge') ny.konge = true;
+                else if (sjef) ny.taaler = sjef.slag;
+                if (sjef?.liv) ny.liv = ny.maks = sjef.liv;
                 if (dyr === 'troll' && h.sted?.sover) {
                     // Et ungt troll er mindre, tåler mindre og slår svakere.
                     ny.styrke = h.sted.sover.styrke;

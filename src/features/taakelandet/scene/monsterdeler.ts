@@ -2,6 +2,8 @@
 // Farger med «!» får fargen til landet monsteret bor i, og «*» lyser i mørket.
 
 import * as T from 'three';
+import { gryta, kappa, klokke } from './krimsdeler';
+import { krimskrone } from './stashatter';
 import { fro, ny, stoffhint, tilf, type Bygg } from './bygg';
 import { EMNE } from './emner';
 import { GROV, ball, dreid, ring, slange, stang } from './former';
@@ -10,6 +12,13 @@ type V3 = [number, number, number];
 /** En spiss tust av pels, mose eller hår. Lener seg `ut` mot siden og `bak` bakover. */
 const tust = (b: Bygg, p: V3, r: number, h: number, f: string, bak = -0.9, ut = 0, flat = 0.55) =>
     b.legg(new T.ConeGeometry(r, h, GROV.paa ? 3 : 5), f, ...p, bak, 0, ut, [1, 1, flat]);
+/** Kong Krimskrams er en stor tusse. Dette har han på seg i tillegg. */
+const krimskrams = (d: Record<string, Bygg>) => {
+    d.kjkrone = krimskrone();
+    d.kjgryte = gryta();
+    d.kjkappe = kappa();
+    d.kjklokke = klokke(undefined, 0.42);
+};
 const speil = (f: (s: 1 | -1) => void) => {
     f(-1);
     f(1);
@@ -1341,7 +1350,7 @@ export const monsterdeler = (grov = false) => {
     stoffhint.v = () => EMNE.skinn;
     const d: Record<string, Bygg> = {};
     GROV.paa = grov;
-    for (const lag of [ulv, tusse, edderkopp, troll, kjempe]) lag(d);
+    for (const lag of [ulv, tusse, edderkopp, troll, kjempe, krimskrams]) lag(d);
     GROV.paa = false;
     stoffhint.v = null;
     return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.geo()]));
