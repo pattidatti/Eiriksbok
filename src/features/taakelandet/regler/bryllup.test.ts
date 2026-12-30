@@ -75,29 +75,21 @@ describe('takta', () => {
     it('går fortere to ganger', () => {
         expect([1, 0.5, 0.1].map((u) => B.kampdel(u * 100, 100))).toEqual([0, 1, 2]);
     });
-    it('tåler at lyden kommer sent ut av telefonen, men ikke at du spiller noe annet', () => {
-        for (const f of B.VENDINGER)
-            expect(
-                B.riktigVending(
-                    f,
-                    f.map((t) => t + 0.5)
-                )
-            ).toBe(true);
-        expect(B.riktigVending(B.VENDINGER[2], [0, 1, 2])).toBe(false);
+    it('lar slåtten bli lengre, og alltid på strenger som finnes', () => {
+        const l = B.VENDINGER.map((v) => v.length);
+        expect([...l].sort((a, b) => a - b)).toEqual(l);
+        for (const s of B.VENDINGER.flat()) expect(s >= 0 && s < B.STRENGER).toBe(true);
     });
-    it('tåler én feil i slåtten, men ikke to', () => {
-        for (const f of B.VENDINGER) {
-            expect(f.at(-1)!).toBeLessThan(B.SLAATT);
-            expect(
-                B.riktigVending(
-                    f,
-                    f.map((t, i) => t + (i % 2 ? 0.12 : -0.1)).map((t) => Math.max(0, t))
-                )
-            ).toBe(true);
-            expect(B.riktigVending(f, f.slice(2))).toBe(false);
-            expect(B.riktigVending(f, [...f, 3.9, 3.95])).toBe(false);
-            expect(B.riktigVending(f, [])).toBe(false);
-        }
+    it('hører om du slår an riktig streng', () => {
+        expect(B.strengsvar([0, 2, 4], 0, 0)).toBe('riktig');
+        expect(B.strengsvar([0, 2, 4], 1, 3)).toBe('feil');
+        expect(B.strengsvar([0, 2, 4], 2, 4)).toBe('ferdig');
+    });
+    it('finner strengen under fingeren, også når du treffer litt ved siden av', () => {
+        const x = [100, 160, 220, 280, 340];
+        expect(B.naermestStreng(x, 185)).toBe(1);
+        expect(B.naermestStreng(x, 60)).toBe(0);
+        expect(B.naermestStreng(x, 20)).toBe(-1);
     });
 });
 

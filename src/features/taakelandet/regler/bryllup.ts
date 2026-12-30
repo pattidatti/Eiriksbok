@@ -152,29 +152,32 @@ export const paaSlaget = (tid: number, slag: number, bpm: number) => {
 };
 
 /* ---------- slåtten til Fossegrimen ---------- */
-/** Tre vendinger på fire slag. Han spiller, og så er det din tur. Tallene er slag, med halve imellom. */
+/** Fem strenger av lys henger i fossen. Han spiller et stykke av slåtten på dem, og så er det din tur. */
+export const STRENGER = 5;
+/** Slåtten i tre stykker. Tallene er strengene fra venstre. Takta di teller ikke, bare rekkefølgen. */
 export const VENDINGER: number[][] = [
-    [0, 1, 2],
-    [0, 1, 1.5, 2],
-    [0, 0.5, 1, 2, 3],
+    [0, 2, 4],
+    [4, 3, 2, 3],
+    [0, 2, 4, 3, 0],
 ];
-export const SLAATT = 4;
-/** Så langt unna får et strøk være, i slag. */
-const SLARK = 0.36;
-/** Lyden bruker litt tid ut av en telefon. Kommer alle strøkene like mye for sent, er det fortsatt riktig. */
-const ETTER = [0, 0.12, 0.24, 0.36];
-/** Spilte du det samme som ham? Du får bomme på ett strøk. */
-export const riktigVending = (fasit: number[], dine: number[]) =>
-    ETTER.some((sent) => {
-        const igjen = [...dine];
-        let feil = 0;
-        for (const f of fasit) {
-            const i = igjen.findIndex((d) => Math.abs(d - sent - f) <= SLARK);
-            if (i < 0) feil++;
-            else igjen.splice(i, 1);
-        }
-        return feil + igjen.length <= 1;
-    });
+/** Fra fossens egne mål til gulvet: `x` er til siden, `z` er ut mot deg. */
+export const vedFossen = (x: number, z: number): P => ({
+    x: FOSS.x + x * Math.cos(FOSS.r) + z * Math.sin(FOSS.r),
+    z: FOSS.z - x * Math.sin(FOSS.r) + z * Math.cos(FOSS.r),
+});
+/** Hvor langt det er mellom strengene, og hvor de begynner og slutter. */
+export const STRENG = { mellom: 0.62, z: 1.35, bunn: 0.5, topp: 4.7 };
+export const strengX = (i: number) => (i - (STRENGER - 1) / 2) * STRENG.mellom;
+/** Strengen som er nærmest der du trykket på skjermen. `x` er hvor hver streng står. Utenfor gir -1. */
+export const naermestStreng = (x: number[], trykk: number) => {
+    const halv = Math.abs(x[1] - x[0]) * 0.75,
+        d = x.map((q) => Math.abs(q - trykk)),
+        i = d.indexOf(Math.min(...d));
+    return d[i] <= halv ? i : -1;
+};
+/** Du slo an en streng. */
+export const strengsvar = (fasit: number[], spilt: number, streng: number) =>
+    fasit[spilt] !== streng ? 'feil' : spilt + 1 >= fasit.length ? 'ferdig' : 'riktig';
 
 /* ---------- brudgommen ---------- */
 export const GYLLEN = { navn: 'Brudgommen Gyllenhale', liv: 1100, niva: 8 };
