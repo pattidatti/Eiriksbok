@@ -1,9 +1,12 @@
 // Hvor det er skog, og hvor det er åpent: teigene, lysningene, tråkkene og de store landemerketrærne.
 // Alt her regnes ut likt for alle.
 
+import { BASERADIUS } from './baser';
 import {
     BYRADIUS,
     DALGROTTA,
+    LEIRPLASS,
+    LEIRRADIUS,
     LEIRTAKET,
     STED,
     UTKIKKEN,
@@ -120,7 +123,8 @@ export const ledig = (x: number, z: number, h: number, kant: number, bratt: numb
     if (h < 1.6 || x * x + z * z < (BYRADIUS + 7 + kant) ** 2) return false;
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z + 8) < 31 + kant) return false;
     if (Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 22 + kant) return false;
-    if (STED.some((s) => s.i && Math.abs(s.x - x) < 28 + kant && Math.abs(s.z - z) < 28 + kant))
+    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASERADIUS + 3 + kant)) return false;
+    if (LEIRPLASS.some(([a, b], i) => i && Math.hypot(a - x, b - z) < LEIRRADIUS + kant))
         return false;
     if (veiVed(x, z).d < 3.5 + kant) return false;
     const e = elvVed(x, z);

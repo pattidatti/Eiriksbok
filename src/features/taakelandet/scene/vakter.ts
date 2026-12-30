@@ -26,6 +26,9 @@ const helt = (n: Trinn, mer: Partial<Utstyr> = {}): Utstyr => ({
     sekk: 0,
     ...mer,
 });
+/** Det en vakt har på seg ute i landet: kobber i Dalen, og så det metallet folk der kan smi. */
+export const vaktutstyr = (niva: number): Utstyr =>
+    helt(niva < 20 ? 2 : niva < 57 ? 3 : niva < 78 ? 4 : 5);
 const HELTEN: Utseende = {
         kjole: '#3d5aa8',
         bukse: '#2f3350',

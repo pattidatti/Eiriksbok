@@ -1,6 +1,7 @@
 // Viser eleven veien: hvor målet er akkurat nå, og hvilken knapp som passer.
 
-import { BYRADIUS, DALGROTTA, LAND, LEIRTAKET, STED, bakke, type Land } from './regler/kart';
+import { BYRADIUS, DALGROTTA, LEIRTAKET, STED, bakke } from './regler/kart';
+import { BASER } from './regler/baser';
 import { SETT, funnRundt, harGjort } from './regler/funn';
 import { HENT } from './regler/natur';
 import { TROLLHULA } from './regler/huler';
@@ -191,9 +192,14 @@ const punktet = (s: Spill, sted?: Provested): Punkt => {
 /** Et oppdrag uten fast sted: dit du finner det, og til tavla når du har nok. */
 const oppdraget = (s: Spill): Punkt => {
     const o = s.samfunn.fulgt?.o;
-    if (!o || o.slag === 'sted' || o.slag === 'gard') return null;
+    if (!o || o.slag === 'sted' || o.slag === 'gard' || o.slag === 'reis') return null;
     if (o.slag === 'jakt') return punktet(s, 'monster');
-    if (s.samfunn.framdrift() >= o.n) return s.by.soner.find((q) => q.slag === 'tavle') ?? null;
+    if (s.samfunn.framdrift() >= o.n)
+        return naermest(
+            [...s.by.soner, ...s.samfunn.soner].filter((q) => q.slag === 'tavle'),
+            s.jeg.x,
+            s.jeg.z
+        );
     if (o.ting === 'leire') {
         const l = naermest(
             [...s.natur.naert(s.jeg.x, s.jeg.z, 40)].filter((q) => q.slag === 'leire'),
@@ -202,7 +208,8 @@ const oppdraget = (s: Spill): Punkt => {
         );
         return l ? { x: l.x, z: l.z, y: bakke(l.x, l.z) + 1.6 } : LEIRTAKET;
     }
-    const kilder = STED.filter((q) => q.i && LAND[q.land as Land].vare === o.ting);
+    // Nærmeste base der folk henter dette.
+    const kilder = STED.filter((q) => BASER[q.i].varer.includes(o.ting!));
     return naermest(kilder, s.jeg.x, s.jeg.z);
 };
 /** I en hule er det bare den hula som teller. Alt annet venter til du er ute igjen. */

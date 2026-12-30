@@ -1,6 +1,6 @@
 # Eventyrmarka: verdensplanen
 
-Status: godkjent av eieren 30. desember 2026, bortsett fra del 7 om tomtene, som er et forslag. Ingenting av det nye er bygd.
+Status: godkjent av eieren 30. desember 2026. Steg 1, grunnmuren, er bygd og prøvd, men ikke lagt ut ennå.
 
 **Les denne før du bygger noe i Eventyrmarka.** Den sier hvor eleven er på hvert nivå, hva som finnes der, og hvorfor eleven drar videre. Er en annen plan uenig med denne, gjelder denne. Koden ligger i `src/features/taakelandet/`.
 
@@ -110,7 +110,7 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 | Ildlandet → Tåka        | Stjernemalm                        | Veien fra Glohavna til Sørtåka, 6 minutter                                                      |
 | Rundt i Tåka            | Det siste metallet i hvert område  | Vogn eller vinge                                                                                |
 
-**Fjellet ligger fire minutter fra Byen, og det er bra.** Du ser det første dag, og kommer dit på nivå 35. Men i dag kan du gå rett inn uten å skjønne det. Ved veien nord for Furumo skal det stå en vakt og et skilt med «Nivå 35», og tallet over monstre som er mye sterkere enn deg, skal være rødt.
+**Fjellet ligger fire minutter fra Byen, og det er bra.** Du ser det første dag, og kommer dit på nivå 35. Før kunne du gå rett inn uten å skjønne det. Der Fjellet begynner, står det en vakt og et skilt med «Nivå 35», og tallet over monstre som er mye sterkere enn deg, er rødt.
 
 ## 5. Hver base skal ha
 
@@ -134,10 +134,10 @@ Dette er sjekklista. En base er ikke ferdig før alt er på plass.
 
 ### Basene skal alltid være der
 
-I dag kan monstre ta hele landsbyen. Da forsvinner benkene for alle. Slik blir det i stedet:
+Før kunne monstre ta hele landsbyen, og da forsvant benkene for alle. Slik er det nå:
 
-- **Selve basen kan aldri tas.** Den har palisade og vakter.
-- **Monstrene tar det rundt.** De slår leir ved veien inn, prisene stiger, og vogna slutter å gå. Å jage dem er et oppdrag for alle.
+- **Selve basen kan aldri tas.** Den har palisade og vakter, og ingen monstre får tak i deg der.
+- **Monstrene tar det rundt.** De slår leir ved veien inn, og prisene stiger. Vogna går fortsatt, men koster det dobbelte. Med få elever inne er de fleste stedene tatt det meste av tida, så en vogn som stoppet, ville nesten aldri gått. Å jage dem er et oppdrag for alle.
 - **Trafikken gjør basen større.** Den får flere hus og mer pynt når mange er der, men alt du trenger, står der fra første dag.
 - **I Tåka bor det ingen.** Der er basen en leir med lyktevakter som holder tåka unna.
 
@@ -177,7 +177,7 @@ Silke blir altså til silketøy på Skogkanten. Silketøyet kan sys til en kappe
 
 ## 7. Tomtene
 
-_Forslag. Venter på ja fra eieren._
+_Godkjent av eieren 30. desember 2026. Grendene og eiendomsmarkedet er ikke bygd ennå._
 
 **Kort sagt:** Vi sprer tomtene, men samler dem i små grender ved basene. Da er noen steder finere enn andre, og du har likevel naboer.
 
@@ -260,25 +260,25 @@ Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 
 ## 10. Hva hvert sted mangler
 
-Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minutt å gå.
+Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minutt å gå. Reirene er talt på nytt etter steg 1.
 
 | Base        | Monstrene i dag                      | Materialer i dag                        | Det viktigste som mangler                              |
 | ----------- | ------------------------------------ | --------------------------------------- | ------------------------------------------------------ |
-| Byen        | 144 reir, mest nivå 1-8              | 61 kobber, 32 leire, mye urter          | Å gi fra seg oppdrag                                   |
-| Åsene       | 162 reir, nivå 3-15                  | 73 kobber, mye urter                    | Folk, historie, litt lavere nivå nærmest               |
-| Elva        | 131 reir, nivå 3-27                  | 38 siv, 19 kobber, 17 leire             | Folk, historie, mer leire                              |
-| Skogkanten  | 152 reir, nivå 10-19                 | 1054 silke                              | Folk, historie, noe å bruke silken til                 |
-| Tårnskogen  | 138 reir, nivå 15-27                 | 952 silke                               | Det samme, og et nytt materiale                        |
-| Rotdypet    | 148 reir, nivå 20-30                 | 931 silke                               | Det samme, nytt materiale, og noe stort til slutt      |
-| Havna       | 59 reir, nivå 8-34                   | Nesten ingenting                        | Alt. Tomt mellom reirene                               |
-| Revet       | 42 reir, nivå 20-39                  | Nesten ingenting                        | Alt. Tomt mellom reirene                               |
-| Passet      | 47 reir, de fleste er Dalens ulver   | 299 kobber, 100 jern, 90 is             | Flere monstre på nivå 35-45                            |
-| Fossen      | **12 reir**, nivå 41-58              | 158 jern, 328 kobber                    | Mange flere monstre                                    |
-| Isen        | **29 reir**, nivå 47-60              | 223 jern, 100 is                        | Flere monstre                                          |
-| Askeveien   | 121 reir, nivå 55-69                 | 918 varmestein                          | Folk, historie                                         |
-| Krateret    | 58 reir, nivå 67-80                  | 599 varmestein                          | Litt lavere nivå, nytt materiale                       |
-| Glohavna    | 89 reir, nivå 64-80                  | 740 varmestein                          | Nytt materiale, festning eller hule                    |
-| Tåka, alle  | 133-150 reir, nivå 70-99             | rundt 650 stjernemalm på hvert sted     | Egne nivåer for hvert område. I dag er de fire like    |
+| Byen        | 82 reir, nivå 1-11                   | 61 kobber, 32 leire, mye urter          | Å gi fra seg oppdrag                                   |
+| Åsene       | 95 reir, nivå 3-10                   | 73 kobber, mye urter                    | Folk, historie                                        |
+| Elva        | 76 reir, nivå 5-14, og 22 mot Kysten | 38 siv, 19 kobber, 17 leire             | Folk, historie, mer leire                              |
+| Skogkanten  | 104 reir, nivå 13-20                 | 1054 silke                              | Folk, historie, noe å bruke silken til                 |
+| Tårnskogen  | 90 reir, nivå 17-24                  | 952 silke                               | Det samme, og et nytt materiale                        |
+| Rotdypet    | 96 reir, nivå 22-29                  | 931 silke                               | Det samme, nytt materiale, og noe stort til slutt      |
+| Havna       | 32 reir, nivå 22-31, og 9-13 mot Elva | Nesten ingenting                        | Alt. Tomt mellom reirene                               |
+| Revet       | **22 reir**, nivå 29-35              | Nesten ingenting                        | Alt. Tomt mellom reirene                               |
+| Passet      | 36 reir, 20 av dem på nivå 35-45     | 299 kobber, 100 jern, 90 is             | Flere monstre på nivå 35-45                            |
+| Fossen      | **12 reir**, nivå 44-51              | 158 jern, 328 kobber                    | Mange flere monstre                                    |
+| Isen        | **28 reir**, nivå 51-58              | 223 jern, 100 is                        | Flere monstre                                          |
+| Askeveien   | 96 reir, nivå 57-71                  | 918 varmestein                          | Folk, historie                                         |
+| Krateret    | 50 reir, nivå 64-72                  | 599 varmestein                          | Nytt materiale                                         |
+| Glohavna    | 74 reir, nivå 67-78                  | 740 varmestein                          | Nytt materiale, festning eller hule                    |
+| Tåka, alle  | 82-94 reir, nivå 78-99               | rundt 650 stjernemalm på hvert sted     | Noe eget i hvert område. Landskapet er likt i alle     |
 
 **Fjellet er svakest.** Der skal du være i 56 timer, og det er færrest monstre av alle. **Tåka** har nok av alt, men de fire områdene er for like.
 
@@ -286,7 +286,7 @@ Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minu
 
 Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
-1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Tavla gir oppdrag for stedet. Nivåene følger basene. Vakt og skilt ved Fjellet. *Uten dette hjelper ingen av de andre stegene.*
+1. **Grunnmuren.** Alle basene står alltid, med det daglige fra del 5 og et sted å våkne. Tavla gir oppdrag for stedet. Nivåene følger basene. Vakt og skilt ved Fjellet. *Uten dette hjelper ingen av de andre stegene.* **Bygd, ikke lagt ut.**
 2. **Den røde tråden.** Målene leder fra base til base, og prøvene flytter ut. Nå finnes hele reisen, men tynt.
    *Før steg 3 må utstyrsplanen og handelsplanen være klare. De henger sammen: det folk vil ha på seg, er det de handler med.*
 3. **Dalen ferdig:** Åsene og Elva med folk, historier og sitt eget. Vi lærer her hva en god base er, på de stedene alle elever kommer til.
@@ -299,7 +299,7 @@ Hvert steg kan legges ut alene, og gjør spillet bedre med en gang.
 
 Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer ikke timene, retter vi tallene i del 3 før vi går videre.
 
-**På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Å frede tomta til Lyktestad er billig og bør med i steg 1, så ingen nye elever bygger der. Det samme gjelder plassen rundt basene. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.
+**På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Tomta til Lyktestad og plassen rundt basene er fredet fra steg 1, så ingen nye elever bygger der. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.
 
 ## 12. For den som bygger
 
@@ -308,11 +308,11 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 **Hold planen oppdatert.** Når en base er ferdig, retter du radene i del 3 og 10. Endrer du et nivå eller en ressurs, endrer du det her i samme commit.
 
 - **Steder og veier:** Ikke endre rekkefølgen i `STED` eller `VEI` i `regler/kart.ts`. Verden på tjeneren er lagret etter numrene, og svingene på veiene regnes ut fra dem. Nye reisemåter (flåte, båt, tunnel) legges utenfor de to listene.
-- **Nivåene:** `nivaVed` i `regler/nivaer.ts` regner i dag bare ut fra avstanden til Byen. Den må heller bruke den nærmeste basen: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Reir, flokker, store leirer og hendelser bruker funksjonen alt. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` og teksten på kartet må følge med.
-- **Basene:** Lag `regler/baser.ts` med én rad per base: sted, nivå, land, materialer, hovedperson, det store til slutt og neste base. Tavla, målene, kartet, skyssen og `nivaVed` leser derfra. En test går gjennom del 5 for hver base: nok reir på riktig nivå, nok materialer, og riktige benker.
-- **Landsbyene:** `scene/steder.ts` tegner dem alt. Benkene kommer etter `w.hus` (1 gir arbeidsbenk, 2 gryte, marked, tavle og skyss, 3 ovn og smie), og `w.stengt` tar alt bort. Skill de to: det daglige og verkstedene som hører til, står alltid, mens `hus` bare styrer hvor stort og pyntet stedet er. Banken finnes bare i `scene/by.ts`.
-- **Å våkne:** `vaakne` i `spill.ts` og `vaknested` i `samfunn.ts` kjenner bare Byen og tomta.
-- **Skyssen:** `skyss` i `samfunn.ts` krever to hus og et fritt sted.
+- **Nivåene:** `nivaVed` i `regler/nivaer.ts` bruker basene i det samme landet: lavest på basen og langs veien, høyest lengst ute, og jevn overgang mellom to baser. Rundt en festning er nivået nær festningens eget. Festninger, huler og gårder har faste tall. `LAND.fra` og `LAND.til` må stemme med basene, og en test passer på det.
+- **Basene:** `regler/baser.ts` har én rad per base: nivå, varer, verksted og neste base. Tavla, kartet, skyssen og `nivaVed` leser derfra. `regler/baseplan.ts` bestemmer hvor ting står, og `scene/basetegning.ts` tegner det. `baser.test.ts` går gjennom det daglige, avstandene, leirplassene og reirene for hver base. Hovedperson, historie og det store til slutt kommer når hver base bygges ferdig.
+- **Monsterleirene:** `LEIRPLASS` i `regler/kart.ts` er ett fast punkt ved en vei inn til hver base. `w.stengt[i]` betyr nå at monstrene ligger der, ikke at basen er borte. `w.hus` styrer bare hvor mange hus basen har. Gårdene i Dalen blir fortsatt tatt og reist igjen, i `lagGaarden` i `scene/steder.ts`.
+- **Å våkne:** `vaknested` i `samfunn.ts` gir den nærmeste basen du har vært på, eller tomta di hvis den er nærmere. `gjort['her:3']` sier at du selv har vært på sted 3. I `steder` står også steder en mester bare har fortalt om.
+- **Skyssen:** `skyss` i `samfunn.ts` går til alle steder i `steder`, og koster det dobbelte når det ligger en leir ved veien.
 - **Prøvene:** Behold id-ene (`prove:smed5`). Bare den som gir dem og kravet om nivå endres. `MESTER` og `provesteder.ts` regner med at alle står i Byen. Den som alt har tatt en prøve, beholder den.
 - **Flere plasser:** `utstyr` er i dag ett tall fra 0 til 5 for hver plass, og det lagres og sendes til tjeneren. Nye plasser må ha en standardverdi, så gamle lagringer og en gammel nettside tåler dem. Skal det finnes flere ting på samme trinn, holder ikke ett tall per plass.
 - **Handel:** I dag finnes ingen handel mellom elever, bare faste priser i `regler/verden.ts`. Tjeneren setter tak på hvor fort pengene vokser, men sjekker ikke hver ting i sekken (`cloudflare/taakelandet/LESMEG.md`). En elev som kan programmere, kan lage seg gjenstander. Alene er det ufarlig, men med handel ødelegger det for alle. Derfor må tjeneren først eie banken og vite hvor tingene kommer fra. Budene lagres på tjeneren, og kvoten på gratisnivået må regnes ut før bygging. Spiller du alene uten tjener, er hallen stengt.

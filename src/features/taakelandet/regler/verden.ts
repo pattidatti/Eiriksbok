@@ -1,6 +1,7 @@
 // Verden som lever. Noen få tall for hvert sted, regnet videre litt om gangen.
 // Samme kode kan kjøres på tjeneren hvert tiende minutt, eller på maskinen til én elev.
 
+import { BASER } from './baser';
 import { LAND, STED, VEI, type Land } from './kart';
 import { klem, lagTilfeldig } from './tall';
 import { TING, type Tingen, type Vare } from './ting';
@@ -27,12 +28,13 @@ export type Verden = {
     fro: number;
     /** Hvor mange monstre det er ved hvert sted, 0-10. */
     m: number[];
-    /** Dagen monstrene tok stedet, eller 0. */
+    /** Dagen monstrene slo leir ved veien inn, eller 0. Selve basen kan ikke tas. */
     stengt: number[];
     kjent: boolean[];
     trafikk: number[];
     /** Hvor mange som er innom på en vanlig dag akkurat nå. */
     flyt: number[];
+    /** Hvor stor basen er blitt, 0-3. Det du trenger, står der uansett. */
     hus: number[];
     /** Hvor mye av leiren som står igjen, 0-1. */
     leir: number[];
@@ -145,8 +147,8 @@ const tarNaer = (w: Verden, ikke = 0) => {
         w,
         'stengt',
         ikke
-            ? `${LAND.dal.dyr} flyktet til ${STED[i].navn} og slo leir der.`
-            : `${LAND.dal.dyr} har slått leir ved ${STED[i].navn}.`,
+            ? `${LAND.dal.dyr} flyktet, og slo ny leir ved veien inn til ${STED[i].navn}.`
+            : `${LAND.dal.dyr} har slått leir ved veien inn til ${STED[i].navn}.`,
         i
     );
 };
@@ -157,14 +159,14 @@ export const taTilbake = (w: Verden, i: number, hvem = 'Elevene') => {
     w.stengt[i] = 0;
     w.leir[i] = 1;
     w.m[i] = Math.min(w.m[i], 2.5);
-    // Folkene flytter hjem og setter opp husene sine igjen. Bak tåka bor det ingen.
+    // Folk tør å komme igjen, og bygger mer. Bak tåka bor det ingen.
     if (landAv(i) !== 'taake') w.hus[i] = Math.max(w.hus[i], 2);
     si(
         w,
         forste ? 'nytt' : 'apnet',
         forste
-            ? `${hvem} åpnet ${STED[i].navn}.`
-            : `${hvem} tok tilbake ${STED[i].navn} etter ${dager === 1 ? 'én dag' : `${Math.max(1, dager)} dager`}.`,
+            ? `${hvem} jaget monstrene bort fra veien til ${STED[i].navn}.`
+            : `${hvem} jaget monstrene ved ${STED[i].navn} etter ${dager === 1 ? 'én dag' : `${Math.max(1, dager)} dager`}.`,
         i
     );
     if (naer(i)) tarNaer(w, i);
@@ -261,7 +263,12 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
         if (!w.stengt[i] && w.m[i] >= 8) {
             w.stengt[i] = w.dag;
             w.leir[i] = 1;
-            si(w, 'stengt', `${LAND[landAv(i)].dyr} tok ${s.navn}. Ingen kommer forbi.`, i);
+            si(
+                w,
+                'stengt',
+                `${LAND[landAv(i)].dyr} har slått leir ved veien inn til ${s.navn}. Det er farlig å gå dit.`,
+                i
+            );
         } else if (sperret(w, i) && w.m[i] < 3) taTilbake(w, i, 'Jegere fra byen');
         const h = w.trafikk[i] > 120 ? 3 : w.trafikk[i] > 60 ? 2 : w.trafikk[i] > 26 ? 1 : 0;
         if (h > w.hus[i] && s.land !== 'taake' && !w.stengt[i]) {
@@ -270,10 +277,10 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
                 w,
                 'bygd',
                 h === 1
-                    ? `Noen bygde et hus ved ${s.navn}. Mange går forbi der.`
+                    ? `Noen bygde et nytt hus ${BASER[i].paa}. Mange går forbi der.`
                     : h === 2
-                      ? `${s.navn} har blitt en landsby.`
-                      : `Landsbyen ved ${s.navn} har fått egen smie.`,
+                      ? `Det blir stadig flere hus ${BASER[i].paa}.`
+                      : `Nå er det mye liv ${BASER[i].paa}. Det er flere hus der enn før.`,
                 i
             );
         }
@@ -305,7 +312,7 @@ export const stegVerden = (w: Verden, dt: number, folk = 34) => {
             si(
                 w,
                 'pris',
-                `${TING[g].navn} er dyrt nå: ${Math.round(w.pris[g])} kobber.${skyld ? ` ${skyld.navn} er stengt, så ingen får hentet mer.` : ' Har du noe, så selg!'}`,
+                `${TING[g].navn} er dyrt nå: ${Math.round(w.pris[g])} kobber.${skyld ? ` Monstrene ligger ved ${skyld.navn}, så ingen får hentet mer.` : ' Har du noe, så selg!'}`,
                 skyld?.i ?? 0
             );
         }
@@ -372,7 +379,7 @@ export const naermesteSted = (x: number, z: number) => {
 /* ---------- oppdragene på tavla ---------- */
 export type Oppdrag = {
     id: string;
-    slag: 'lever' | 'sted' | 'jakt' | 'gard';
+    slag: 'lever' | 'sted' | 'jakt' | 'gard' | 'reis';
     tekst: string;
     om: string;
     lonn: number;
@@ -387,22 +394,72 @@ export type Oppdrag = {
 export type Tatt = { o: Oppdrag; fra: number };
 /** Så mange kan du ha på en gang. */
 export const MAKSOPPDRAG = 5;
-/** Oppdragene kommer av det som faktisk skjer. Ingen av dem er skrevet på forhånd. */
-export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
+/** Så mange av varen spør tavla etter: færre av det som er dyrt. */
+const saaMange = (t: Tingen) => (TING[t].pris > 10 ? 6 : TING[t].pris > 4 ? 8 : 10);
+/** Hvor eleven finner varen. Teksten på selve tingen passer til alt annet. */
+const finnDen: Partial<Record<Tingen, string>> = {
+    leire: 'Grav den opp ved elva.',
+    skinn: 'Du får det av ulv.',
+    fett: 'Du får det av troll og tusser.',
+    fisk: 'Finn vann, og kast ut snøret.',
+};
+/**
+ * Oppdragene på tavla i base nummer `her`. De kommer av hvor du er og hva som faktisk skjer der. Når basen ikke har
+ * mer å lære deg, sender den deg videre.
+ */
+export const oppdragene = (
+    w: Verden,
+    niva: number,
+    her = 0,
+    /** Basene du alt har vært på. */
+    kjente: readonly number[] = []
+): Oppdrag[] => {
     const ut: Oppdrag[] = [],
-        dag = Math.floor(w.dag);
-    ut.push({
-        id: `leire${dag}`,
-        slag: 'lever',
-        ting: 'leire',
-        n: 10,
-        lonn: Math.max(26, Math.round(w.pris.leire * 13)),
-        tekst: 'Krukkemakeren vil ha ti leire',
-        om: 'Grav den opp ved elva.',
-    });
-    const dyr = HANDEL.filter((g) => w.pris[g] / GRUNN[g] > 1.25 && g !== 'leire').sort(
-        (a, b) => w.pris[b] / GRUNN[b] - w.pris[a] / GRUNN[a]
-    )[0];
+        dag = Math.floor(w.dag),
+        b = BASER[her],
+        ferdig = niva >= b.til;
+    if (ferdig)
+        for (const i of b.neste.filter((q) => !kjente.includes(q)))
+            ut.push({
+                id: `reis${i}`,
+                slag: 'reis',
+                sted: i,
+                n: 1,
+                lonn: 30 + BASER[i].fra * 4,
+                tekst: `De trenger deg ${BASER[i].paa}`,
+                om: 'Vi klarer oss nå. Gå dit og se deg rundt.',
+            });
+    if (!her)
+        ut.push({
+            id: `leire${dag}`,
+            slag: 'lever',
+            ting: 'leire',
+            n: 10,
+            lonn: Math.max(26, Math.round(w.pris.leire * 13)),
+            tekst: 'Krukkemakeren vil ha ti leire',
+            om: finnDen.leire!,
+        });
+    else
+        for (const t of b.varer) {
+            const n = saaMange(t);
+            ut.push({
+                id: `${t}${dag}.${her}`,
+                slag: 'lever',
+                ting: t,
+                n,
+                lonn: Math.max(16, Math.round(prisPaa(w, t) * n * 1.3)),
+                tekst: `Skaff ${n} ${TING[t].navn.toLowerCase()}`,
+                om: finnDen[t] ?? TING[t].om,
+            });
+        }
+    // Det som er dyrt akkurat nå. Vi spør bare om noe eleven er sterk nok til å hente.
+    const dyr = HANDEL.filter(
+        (g) =>
+            w.pris[g] / GRUNN[g] > 1.25 &&
+            g !== 'leire' &&
+            !b.varer.includes(g) &&
+            BASER.some((q) => q.varer.includes(g) && q.fra <= niva + 2)
+    ).sort((x, y) => w.pris[y] / GRUNN[y] - w.pris[x] / GRUNN[x])[0];
     if (dyr)
         ut.push({
             id: `${dyr}${dag}`,
@@ -410,33 +467,39 @@ export const oppdragene = (w: Verden, niva: number): Oppdrag[] => {
             ting: dyr,
             n: 5,
             lonn: Math.round(w.pris[dyr] * 7),
-            tekst: `Byen mangler ${TING[dyr].navn.toLowerCase()}`,
+            tekst: `Alle mangler ${TING[dyr].navn.toLowerCase()}`,
             om: TING[dyr].om,
         });
-    const tatt = STED.filter((s) => s.i && w.stengt[s.i] && s.land !== 'taake').sort(
-        (a, b) =>
-            Math.abs(LAND[landAv(a.i)].niva - niva) - Math.abs(LAND[landAv(b.i)].niva - niva) ||
-            w.stengt[b.i] - w.stengt[a.i]
-    )[0];
-    if (tatt) {
-        const L = LAND[landAv(tatt.i)];
+    // Leiren ved veien inn hit. I Byen er det den som passer best for deg.
+    const tatt = her
+        ? w.stengt[her]
+            ? b
+            : undefined
+        : BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
+              (x, y) =>
+                  Math.abs(x.fra - niva) - Math.abs(y.fra - niva) || w.stengt[y.i] - w.stengt[x.i]
+          )[0];
+    if (tatt)
         ut.push({
             id: `sted${tatt.i}.${Math.round(w.stengt[tatt.i])}`,
             slag: 'sted',
             sted: tatt.i,
             n: 1,
-            lonn: 50 + L.niva * 3,
-            tekst: `Ta tilbake ${tatt.navn}`,
-            om: `${L.dyr} har slått leir der. Slå alle, så åpner veien.`,
+            lonn: 50 + tatt.fra * 3,
+            tekst: `Jag monstrene ved ${tatt.navn}`,
+            om: `${LAND[landAv(tatt.i)].dyr} har slått leir ved veien inn. Slå alle, så er veien trygg igjen.`,
         });
-    }
-    ut.push({
-        id: `jakt${dag}`,
-        slag: 'jakt',
-        n: 8,
-        lonn: 22,
-        tekst: 'Slå åtte monstre',
-        om: 'Alle slags monstre teller.',
-    });
+    if (!ferdig || !her)
+        ut.push({
+            id: her ? `jakt${dag}.${her}` : `jakt${dag}`,
+            slag: 'jakt',
+            ...(her ? { sted: her } : {}),
+            n: 8,
+            lonn: 22 + b.fra,
+            tekst: her ? `Slå åtte monstre nær ${b.navn}` : 'Slå åtte monstre',
+            om: her
+                ? 'Alle slags monstre som holder til her i området, teller.'
+                : 'Alle slags monstre teller.',
+        });
     return ut;
 };

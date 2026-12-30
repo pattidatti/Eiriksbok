@@ -8,6 +8,7 @@ import { Mange, felles } from './bygg';
 import { enkel, flytt, hone, type Dyr } from './byliv';
 import { drei, nyFigur, nyRolle, tilfeldigUtseende, type Figur, type Folk } from './figur';
 import { navngi } from './navnelapper';
+import { vaktutstyr } from './vakter';
 import type { Landsbyjobb } from './steder';
 
 type Landsbyboer = Landsbyjobb & {
@@ -28,12 +29,18 @@ export class Landsbyliv {
         this.m = new Mange(til, enkel(hone), 10, mat);
     }
     /** Nye folk når du kommer til et nytt sted, eller når det er bygd noe der. */
-    flytt(jobber: Landsbyjobb[], honer: [number, number][]) {
+    flytt(jobber: Landsbyjobb[], honer: [number, number][], lag = 1) {
         const forst = jobber[0],
             r = lagTilfeldig(forst ? Math.abs(Math.round(forst.x * 7 + forst.z * 13)) + 3 : 1);
         this.folk = jobber.map((j) => {
-            const f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
-            navngi(f, enSom(f.hode, stedstall(j.x, j.z), j.rolle && YRKE[j.rolle]));
+            const vakt = j.slag === 'vakt',
+                f = j.rolle ? nyRolle(j.rolle) : nyFigur(tilfeldigUtseende(r));
+            navngi(f, enSom(f.hode, stedstall(j.x, j.z), vakt ? 'Vakt' : j.rolle && YRKE[j.rolle]));
+            if (vakt) {
+                // Vaktene går i det beste folk har her i landet.
+                f.utstyr = vaktutstyr(lag);
+                f.vakt = true;
+            }
             f.x = j.x;
             f.z = j.z;
             f.y = gulv(j.x, j.z);

@@ -3,16 +3,18 @@
 import {
     BYRADIUS,
     DALGROTTA,
-    LAND,
+    LEIRRADIUS,
     STED,
     bakke,
     elvVed,
     hoyde,
     landsdel,
+    leirplass,
     vannflate,
     veiVed,
     type Land,
 } from './kart';
+import { BASER, BASERADIUS } from './baser';
 import { FESTNINGER, RINGTID, festningNaer, fyllRing, ringbo, type Festning } from './festninger';
 import { funnIVeien } from './funn';
 import { gardI, gardVed, type Gard } from './gardene';
@@ -97,8 +99,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
         return null;
-    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 46) || gardVed(x, z, 60))
-        return null;
+    if (STED.some((s) => s.i && iBaseland(s.i, x, z, 24)) || gardVed(x, z, 60)) return null;
     const rute = `${i},${j}`;
     if (!TORT.has(rute)) TORT.set(rute, tort(x, z) && !funnIVeien(x, z, 7));
     if (!TORT.get(rute)) return null;
@@ -196,8 +197,7 @@ export const flokkI = (i: number, j: number): Vandring | null => {
         if (Math.hypot(x, z) < BYRADIUS + 200 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 90)
             return null;
         if (storleirNaer(x, z, 75) || festningNaer(x, z, 110)) return null;
-        if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 90) || gardVed(x, z, 90))
-            return null;
+        if (STED.some((s) => s.i && iBaseland(s.i, x, z, 45)) || gardVed(x, z, 90)) return null;
         for (let a = -1; a <= 1; a++)
             for (let b = -1; b <= 1; b++) {
                 const r = reirI(i + a, j + b, 9);
@@ -393,13 +393,23 @@ const LEIR: Record<Land, { hvem: Dyr[]; hovding: Dyr; antall: number }> = {
     ild:   { hvem: ['tusse', 'troll'], hovding: 'troll', antall: 8 },
     taake: { hvem: ['edderkopp', 'troll'], hovding: 'troll', antall: 8 },
 };
+/** Er dette for nær basen eller leirplassen ved sted `i`? Der skal det ikke bo noen fra før. */
+const iBaseland = (i: number, x: number, z: number, kant: number) => {
+    const s = STED[i],
+        l = leirplass(i);
+    return (
+        Math.hypot(s.x - x, s.z - z) < BASERADIUS + kant ||
+        Math.hypot(l.x - x, l.z - z) < LEIRRADIUS + kant
+    );
+};
 export const leirstorrelse = (i: number) => LEIR[STED[i].land as Land].antall + 1;
 /** Monstrene i en leir. `andel` er hvor mye av den som står igjen, 0-1. Høvdingen er den siste som faller. */
 export const lagLeir = (i: number, andel: number): Kryp[] => {
-    const p = STED[i],
-        land = p.land as Land,
+    const p = leirplass(i),
+        land = STED[i].land as Land,
         L = LEIR[land],
-        niva = nivaVed(p.x, p.z),
+        // Leiren er det første du tar deg av på et nytt sted.
+        niva = BASER[i].fra + 1,
         n = Math.max(1, Math.round(leirstorrelse(i) * andel)),
         ut: Kryp[] = [];
     for (let k = 0; k < n; k++) {
@@ -419,4 +429,4 @@ export const lagLeir = (i: number, andel: number): Kryp[] => {
     return ut;
 };
 /** Det en leir er verdt for den som slår den. */
-export const leirlonn = (i: number) => 40 + LAND[STED[i].land as Land].niva * 3;
+export const leirlonn = (i: number) => 40 + BASER[i].fra * 3;

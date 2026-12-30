@@ -10,6 +10,7 @@
 // dere lag, eller møtes dere midt i en scene, flytter manuset seg mellom maskinen din og tjeneren.
 
 import * as T from 'three';
+import { trygtHer } from '../regler/baser';
 import { BYRADIUS, bakke, landsdel, veiVed, type Land } from '../regler/kart';
 import { funnRundt, opptatt } from '../regler/funn';
 import { REIR, reirI } from '../regler/reir';
@@ -350,7 +351,7 @@ export class Leder {
                 z: j.z,
                 r: s.kamera.vend,
                 fart: s.farten,
-                borte: s.nede > 0 || Math.hypot(j.x, j.z) < BYRADIUS + 6,
+                borte: s.nede > 0 || trygtHer(j.x, j.z),
                 lys: s.fiender.trygt(j.x, j.z),
                 oppe: s.kropp.modus === 'sveve',
             },

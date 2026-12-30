@@ -1,5 +1,6 @@
 // Teigen: din egen bit av landet. Hvor den kan ligge, hva du kan bygge, og hvem som får bruke det.
 
+import { BASELAND, LYKTESTAD } from './baser';
 import { funnIVeien } from './funn';
 import { gardVed } from './gardene';
 import { AAPNINGER } from './huler';
@@ -123,8 +124,10 @@ export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
 export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær byen.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
-    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < 62) || gardVed(x, z, 56))
+    if (STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASELAND) || gardVed(x, z, 56))
         return 'Stedet her er for alle.';
+    if (Math.hypot(LYKTESTAD.x - x, LYKTESTAD.z - z) < LYKTESTAD.r)
+        return 'Her skal det bygges en ny by.';
     if (
         [...andre, ...Object.values(NABOTOMT).map(([a, b]) => ({ x: a, z: b }))].some(
             (t) => Math.abs(t.x - x) < TEIGSIDE + 6 && Math.abs(t.z - z) < TEIGSIDE + 6

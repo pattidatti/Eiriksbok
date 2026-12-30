@@ -399,14 +399,16 @@ export const Skyss = ({ s }: Felles) => {
             s={s}
             tittel="Skyss"
             hvem="kusk"
-            under="Vogna kjører til landsbyer du har vært i, så lenge veien er åpen. Full sekk koster mer."
+            under="Vogna kjører til alle steder du har vært. Full sekk koster mer."
         >
             <ul className="taake-varer en">
                 {l.map((q) => (
                     <li key={q.navn}>
                         <div>
                             <strong>{q.navn}</strong>
-                            <span>{q.pris} kobber</span>
+                            <span>
+                                {q.pris} kobber{q.farlig && ' · monsterleir ved veien'}
+                            </span>
                         </div>
                         <button
                             type="button"
@@ -420,8 +422,7 @@ export const Skyss = ({ s }: Felles) => {
                 ))}
                 {!l.length && (
                     <li className="tomt">
-                        Ingen steder ennå. Et sted får vogn når det blir en landsby, og du må ha
-                        vært der selv først.
+                        Ingen steder ennå. Du må gå til et sted selv første gang.
                     </li>
                 )}
             </ul>

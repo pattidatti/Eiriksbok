@@ -8,6 +8,7 @@ const TEGNET: Record<Oppdrag['slag'], Tegnet> = {
     sted: 'flagg',
     jakt: 'sverd',
     gard: 'hus',
+    reis: 'kart',
 };
 export const Oppdragsbilde = ({ o, ikon }: { o: Oppdrag; ikon: Record<string, string> }) =>
     o.ting ? <img src={ikon[o.ting]} alt="" /> : <Tegn n={TEGNET[o.slag]} />;

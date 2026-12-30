@@ -6,7 +6,9 @@ import { naboene } from './regler/naboer';
 import { sjekkFramme, type Kartflagg } from './finnfram';
 import { Kartet } from './kartet';
 import { lyd } from './lyd';
-import { BYRADIUS, STED, bakke, gulv, landsdel, vannflate } from './regler/kart';
+import { ankomst } from './regler/baseplan';
+import { BASER, PLASSEN, baseVed, naermesteBase, tilBasen } from './regler/baser';
+import { BYRADIUS, STED, bakke, gulv, landsdel, leirplass, vannflate } from './regler/kart';
 import { TEIGNAVN_A, TEIGNAVN_B } from './regler/navn';
 import { jaktverdi, type Kryp } from './regler/kryp';
 import { REIR, lagLeir, leirlonn, leirstorrelse } from './regler/reir';
@@ -36,7 +38,6 @@ import {
     startVerden,
     stegVerden,
     taTilbake,
-    veiene,
     DRIVER,
     MAKSOPPDRAG,
     type Nyhet,
@@ -108,7 +109,7 @@ export class Samfunn {
         this.teiger = new Teiger(s.ute);
         this.klosser = new Klossbygg(s.ute);
         this.reisende = new Reisende(s.ute);
-        s.natur.utenGress = this.paaGulv;
+        s.natur.utenGress = (x, z) => this.paaGulv(x, z) || tilBasen(x, z) < PLASSEN;
         // Og ingen busker midt på teigen, der huset skal stå.
         s.natur.utenBusk = (x, z) => {
             for (const { t } of this.gulvene.values())
@@ -284,7 +285,7 @@ export class Samfunn {
             j = s.jeg,
             L = this.leir;
         if (L) {
-            const p = STED[L.i],
+            const p = leirplass(L.i),
                 d = Math.hypot(p.x - j.x, p.z - j.z),
                 bo = `L${L.i}`,
                 kryp = s.fiender.liste.filter((k) => k.bo === bo);
@@ -304,7 +305,10 @@ export class Samfunn {
                 ? kryp.filter((k) => k.t !== 'dod' && k.liv > 0).length
                 : Math.round(w.leir[L.i] * L.av);
             s.tavle.sett({
-                sjef: d < 62 ? { navn: `Leiren ved ${p.navn}`, liv: igjen, maks: L.av } : null,
+                sjef:
+                    d < 62
+                        ? { navn: `Leiren ved ${STED[L.i].navn}`, liv: igjen, maks: L.av }
+                        : null,
             });
             return;
         }
@@ -313,7 +317,7 @@ export class Samfunn {
             i > 0 &&
             w.stengt[i] &&
             s.nede <= 0 &&
-            Math.hypot(STED[i].x - j.x, STED[i].z - j.z) < 95
+            Math.hypot(leirplass(i).x - j.x, leirplass(i).z - j.z) < 95
         ) {
             this.leir = { i, av: leirstorrelse(i) };
             if (!s.nett?.styrt && !s.fiender.liste.some((k) => k.bo === `L${i}`)) this.fyllLeir(i);
@@ -334,16 +338,19 @@ export class Samfunn {
     }
     private vant(i: number) {
         const s = this.s,
-            p = STED[i],
+            p = leirplass(i),
             lonn = leirlonn(i);
         this.leir = null;
         if (!this.felles) taTilbake(this.w, i, 'Du');
         gjor(s.sp, 'tattsted');
         gjor(s.sp, 'befridd');
         s.tavle.sett({ sjef: null });
-        s.gardene.feir(
-            { x: p.x, z: p.z, navn: p.navn },
-            `Veien er åpen igjen, takket være ${s.nett?.naer ? 'dere' : 'deg'}`
+        this.steder.lettRoyken(p);
+        lyd('seier');
+        s.kamera.stot(0.2);
+        s.tavle.nyttSted(
+            'Leiren er borte',
+            `Veien til ${STED[i].navn} er trygg, takket være ${s.nett?.naer ? 'dere' : 'deg'}`
         );
         const y = gulv(p.x, p.z);
         for (let k = 0; k < 6; k++)
@@ -364,13 +371,15 @@ export class Samfunn {
     }
     drepte(k: Kryp) {
         const { nett, hule, fiender } = this.s,
-            w = this.w;
+            w = this.w,
+            ved = hule ? 0 : naermesteSted(k.x, k.z);
+        // Tavlene ute i landet teller bare de som holdt til der.
+        if (ved) gjor(this.s.sp, `jaktet:${ved}`);
         // Er vi flere her, holder tjeneren regnskapet.
         if (!hule && !nett?.styrt) {
-            const i = naermesteSted(k.x, k.z),
-                n = jaktverdi(k) * (k.dyr === 'troll' ? 2.5 : 1);
-            jaktVed(w, i, n);
-            nett?.si(['jakt', i, +n.toFixed(1)]);
+            const n = jaktverdi(k) * (k.dyr === 'troll' ? 2.5 : 1);
+            jaktVed(w, ved, n);
+            nett?.si(['jakt', ved, +n.toFixed(1)]);
             const L = this.leir;
             if (L && k.bo === `L${L.i}`) {
                 const igjen = fiender.liste.filter(
@@ -402,10 +411,18 @@ export class Samfunn {
     /** Alt som henger på tavla og som du ikke har gjort. */
     oppdrag() {
         const { sp } = this.s,
-            gard = this.s.gardene.neste;
+            // Hver base har sin egen tavle. Leser du den et annet sted, er det tavla i Byen.
+            her = Math.max(0, baseVed(this.s.jeg.x, this.s.jeg.z)),
+            // Gårdene ligger i Dalen, så det er bare folk der som spør om dem.
+            gard = her < 3 ? this.s.gardene.neste : null;
         return [
             ...(gard ? [gardoppdrag(gard)] : []),
-            ...oppdragene(this.w, niva(sp, 'slaas')),
+            ...oppdragene(
+                this.w,
+                niva(sp, 'slaas'),
+                her,
+                BASER.map((b) => b.i).filter((i) => sp.gjort[`her:${i}`])
+            ),
         ].filter((o) => !sp.gjort[`opp:${o.id}`]);
     }
     /** Ta et oppdrag, eller la pila vise vei til et du alt har. Ingenting forsvinner av det. */
@@ -420,7 +437,7 @@ export class Samfunn {
             lyd('nei');
             return this.s.tavle.si('Du har fem oppdrag. Gjør ferdig ett av dem først.');
         }
-        const ny = har ?? { o, fra: o.slag === 'jakt' ? (sp.gjort.drept ?? 0) : 0 };
+        const ny = har ?? { o, fra: o.slag === 'jakt' ? this.jaktet(o) : 0 };
         sp.oppdragene = [ny, ...this.mine.filter((q) => q !== har)];
         sp.gjort.ifred = 0;
         this.merke = null;
@@ -441,12 +458,17 @@ export class Samfunn {
         lyd('klikk');
         this.s.tavle.endret();
     }
+    /** Så mange monstre du har slått, og bare rundt stedet når oppdraget gjelder ett sted. */
+    private jaktet(o: Oppdrag) {
+        return this.s.sp.gjort[o.sted ? `jaktet:${o.sted}` : 'drept'] ?? 0;
+    }
     /** Hvor langt du er kommet i oppdraget. Det du alt har i sekken, teller. */
     framdrift(a: Tatt | undefined = this.fulgt) {
         const { sp } = this.s;
         if (!a) return 0;
         if (a.o.slag === 'lever') return Math.min(a.o.n, this.harTilOppdrag(a.o.ting!));
-        if (a.o.slag === 'jakt') return Math.min(a.o.n, (sp.gjort.drept ?? 0) - a.fra);
+        if (a.o.slag === 'jakt') return Math.min(a.o.n, this.jaktet(a.o) - a.fra);
+        if (a.o.slag === 'reis') return sp.gjort[`her:${a.o.sted}`] ? 1 : 0;
         if (a.o.slag === 'gard') return sp.gjort[`gard:${a.o.gard}`] ? 1 : 0;
         return this.w.stengt[a.o.sted!] ? 0 : 1;
     }
@@ -503,7 +525,11 @@ export class Samfunn {
     /** Stedet et oppdrag gjelder, så det kan merkes på kartet. */
     oppdragssted(o?: Oppdrag): { x: number; z: number; navn: string } | null {
         if (o?.gard) return GARDER.find((g) => g.id === o.gard) ?? null;
-        return o?.sted ? STED[o.sted] : null;
+        if (!o?.sted) return null;
+        const { navn, x, z } = STED[o.sted];
+        // Er du der alt, er det monstrene pila skal finne, ikke basen.
+        if (o.slag === 'jakt' && Math.hypot(x - this.s.jeg.x, z - this.s.jeg.z) < 800) return null;
+        return o.slag === 'sted' ? { navn, ...leirplass(o.sted) } : { navn, x, z };
     }
     /* ---------- kartet ---------- */
     get usolgt() {
@@ -524,31 +550,27 @@ export class Samfunn {
     /* ---------- skyss ---------- */
     skyss() {
         const j = this.s.jeg,
-            v = veiene(this.w),
-            byen = Math.hypot(j.x, j.z) < BYRADIUS + 10,
             fylt = this.s.sp.sekk.filter((p) => p).length;
         const steder = STED.filter(
             (q) =>
-                (q.i
-                    ? this.w.hus[q.i] >= 2 &&
-                      !this.w.stengt[q.i] &&
-                      this.s.sp.steder.includes(q.i) &&
-                      !!v[q.i]
-                    : !byen) && Math.hypot(q.x - j.x, q.z - j.z) > 120
+                (!q.i || this.s.sp.steder.includes(q.i)) && Math.hypot(q.x - j.x, q.z - j.z) > 120
         ).map((q) => ({ i: q.i, navn: q.navn, x: q.x, z: q.z }));
         // Når Haugkallen er slått, kjører kusken deg også nesten fram til de andre kjempene.
         const g = this.s.sp.gjort;
         for (const h of AAPNINGER)
             if (h.sjef && (g['kjempe:dal'] || g[`kjempe:${h.id}`]))
                 steder.push({ i: -1, navn: h.navn, x: h.x, z: h.z });
-        // Det fiolette lyset også. Der er det ingen landsby, men kusken tør nesten helt fram.
+        // Det fiolette lyset også.
         const taake = STED.find((q) => q.navn === LYSENE[2].sted)!;
         if (g['kjempe:dal'] && !steder.some((q) => q.i === taake.i))
             steder.push({ i: taake.i, navn: taake.navn, x: taake.x, z: taake.z });
         return steder.map((q) => ({
             ...q,
+            // Kusken kjører alltid, men tar dobbelt betalt for å kjøre forbi en monsterleir.
+            farlig: q.i > 0 && !!this.w.stengt[q.i],
             pris:
-                Math.max(2, Math.round(Math.hypot(q.x - j.x, q.z - j.z) / 450)) +
+                Math.max(2, Math.round(Math.hypot(q.x - j.x, q.z - j.z) / 450)) *
+                    (q.i > 0 && this.w.stengt[q.i] ? 2 : 1) +
                 Math.ceil(fylt / 2),
         }));
     }
@@ -562,13 +584,10 @@ export class Samfunn {
             // Vogna stopper et stykke unna, med hula rett foran deg.
             const h = AAPNINGER.find((q) => q.navn === navn)!;
             s.flyttTil(...stoppested(h, h.r));
-        } else if (i && this.w.hus[i] < 2) {
-            // Her bor ingen, og monstrene kan holde stedet. Kusken snur før de ser vogna.
-            s.flyttTil(...stoppested({ x, z }, 0.9, [58, 48, 40]));
-        } else {
-            const a = i ? 0.9 : Math.PI;
-            s.flyttTil(x + Math.sin(a) * (i ? 13 : 0), z + (i ? Math.cos(a) * 13 : 15), Math.PI);
-        }
+        } else if (i) {
+            const p = ankomst(i);
+            s.flyttTil(p.x, p.z, p.r);
+        } else s.flyttTil(x, z + 15, Math.PI);
         s.varm();
         this.vent = 0;
         lyd('rull');
@@ -832,13 +851,23 @@ export class Samfunn {
         t.kasse -= n;
         s.faPenger(n, s.jeg.x, s.jeg.y + 1.4, s.jeg.z);
     }
-    /** Hjemme, hvis du falt nærmere teigen enn byen. */
+    /** Den nærmeste basen du har vært på, eller hjemme hvis det er nærmere. I Byen er det vertshuset, og da er svaret tomt. */
     vaknested(x: number, z: number) {
-        const t = this.s.sp.teig;
-        if (!t || !harHjem(t) || Math.hypot(t.x - x, t.z - z) > Math.hypot(x, z)) return null;
+        const t = this.s.sp.teig,
+            { base, d: langt } = naermesteBase(x, z, this.s.sp.steder);
+        if (!t || !harHjem(t) || Math.hypot(t.x - x, t.z - z) > langt)
+            return base.i
+                ? { ...ankomst(base.i), y: undefined, hvor: `ved bålet ${base.paa}` }
+                : null;
         const h = t.bygg.find((b) => ['seng', 'telt', 'hytte', 'hus'].includes(b.t))!,
             d = h.t === 'seng' ? 0 : BYGG[h.t].b / 2 + 1.4;
-        return { x: h.x + Math.sin(h.r) * d, z: h.z + Math.cos(h.r) * d, r: h.r, y: h.y };
+        return {
+            x: h.x + Math.sin(h.r) * d,
+            z: h.z + Math.cos(h.r) * d,
+            r: h.r,
+            y: h.y,
+            hvor: 'hjemme',
+        };
     }
     /* ---------- det du kan gjøre der du står ---------- */
     bruk(): Bruk {

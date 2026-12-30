@@ -64,6 +64,7 @@ import {
     type Land,
     vannflate,
 } from './regler/kart';
+import { BASERADIUS, baseVed, trygtHer } from './regler/baser';
 import { Hoyder } from './regler/flater';
 import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kryp';
 import { nivaVed, nivaene } from './regler/nivaer';
@@ -136,6 +137,7 @@ import { STIL } from './scene/stil';
 import { Byliv } from './scene/byliv';
 import { Staldyr } from './scene/stall';
 import { Vakter } from './scene/vakter';
+import { Grensevakt } from './scene/grensevakt';
 import { By, skyvUt, type Sone, type Vegg } from './scene/by';
 import { ILDLYS, Ildsted } from './scene/ild';
 import { Effekter, KRUKKEFARGE } from './scene/effekter';
@@ -332,6 +334,7 @@ export class Spill {
     private staldyr: Staldyr;
     /** Folk i byen som går i utstyret du kan lage. */
     readonly vakter: Vakter;
+    readonly grensevakt: Grensevakt;
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
@@ -496,6 +499,9 @@ export class Spill {
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
         this.staldyr = new Staldyr(this, this.by.stallen);
         this.vakter = new Vakter(this.by.portene, bakke(0, 0));
+        this.grensevakt = new Grensevakt(this.ute);
+        this.hoyder.sett('grensevakt', { flater: [], vegger: this.grensevakt.vegger });
+        this.grensevakt.si = (t, f) => this.tall.vis(t, f.x, f.y + 2.35, f.z, 'tale', 1, 5);
         // Hvert lys koster på alt som tegnes, så svake maskiner får to, og lykta i hula er ett av dem.
         for (let i = 0; i < (hoy ? 5 : 1); i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
@@ -2351,7 +2357,7 @@ export class Spill {
             // Den som fortsatt er på øya, våkner ved bålet der.
             paaOya_ = !g.iland,
             hjem = paaOya_
-                ? { ...this.oya.vaaknested, r: Math.PI, y: undefined }
+                ? { ...this.oya.vaaknested, r: Math.PI, y: undefined, hvor: 'ved bålet på øya' }
                 : this.samfunn.vaknested(this.jeg.x, this.jeg.z);
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
@@ -2363,7 +2369,7 @@ export class Spill {
         this.usaarbar = 2;
         this.tavle.sett({ fall: null });
         this.tavle.si(
-            `Du våknet ${paaOya_ ? 'ved bålet på øya' : hjem ? 'hjemme' : 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
+            `Du våknet ${hjem?.hvor ?? 'på vertshuset'}.${this.sekkpunkt && this.mistet ? ' Kompasset viser veien til sekken.' : ''}`
         );
     }
     retning() {
@@ -2518,10 +2524,10 @@ export class Spill {
         );
     }
     /* ---------- lage ting ---------- */
-    /** I byen henter de som jobber ved benkene, det du har liggende i banken. */
+    /** På alle basene henter de som jobber ved benkene, det du har liggende i banken. */
     get bankVed() {
         const { x, z } = this.jeg;
-        return !this.hule && (this.oya.egen || Math.hypot(x, z) < BYRADIUS)
+        return !this.hule && (this.oya.egen || baseVed(x, z) >= 0)
             ? this.sp.bank
             : // Hos brutrollet også, så en full sekk aldri stopper natta.
               this.brutroll.her
@@ -2996,6 +3002,7 @@ export class Spill {
             for (const b of this.beboere) this.styrBeboer(b, dt);
             this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.dagen.emblaUte);
             this.vakter.steg(dt, this.jeg, this.naa);
+            this.grensevakt.steg(dt, this.jeg, this.naa, niva(this.sp, 'slaas'));
         }
         this.tyven.steg(dt);
         this.borghild.steg(dt);
@@ -3079,7 +3086,7 @@ export class Spill {
                 this.metthet -= n;
                 this.sp.liv += n;
             }
-            const trygt = !this.hule && Math.hypot(j.x, j.z) < BYRADIUS + 6,
+            const trygt = !this.hule && trygtHer(j.x, j.z),
                 baal =
                     this.hule &&
                     this.hule.h.pynt.some(
@@ -3585,12 +3592,15 @@ export class Spill {
         }
         this.huleVed();
         let i = -1;
-        for (const s of STED) if (Math.hypot(s.x - j.x, s.z - j.z) < (s.i ? 55 : BYRADIUS)) i = s.i;
+        for (const s of STED)
+            if (Math.hypot(s.x - j.x, s.z - j.z) < (s.i ? BASERADIUS + 10 : BYRADIUS)) i = s.i;
         const her = landsdel(j.x, j.z),
             land = her === 'hav' ? null : her;
         if (i !== this.sted) {
             this.sted = i;
             if (i === 0) this.sp.gjort.varby = 1;
+            // Også steder du bare har hørt om, står i `steder`. Her har du vært selv.
+            if (i >= 0) this.sp.gjort[`her:${i}`] = 1;
             if (i >= 0) {
                 const s = STED[i],
                     nytt = !this.sp.steder.includes(i);
@@ -3714,6 +3724,7 @@ export class Spill {
         if (!this.hule) {
             this.byliv.tegn(this.folk, this.himmel.klokke);
             this.vakter.tegn(this.folk);
+            this.grensevakt.tegn(this.folk);
         }
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) {
