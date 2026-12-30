@@ -16,6 +16,7 @@ import { Bygging } from './bygging';
 import { Fiender } from './fiender';
 import { Fiske } from './fiske';
 import { Festningene } from './festningene';
+import { Gruvene } from './gruvene';
 import { Leirer } from './leirer';
 import {
     forTungtBilde,
@@ -67,7 +68,7 @@ import {
 import { Hoyder } from './regler/flater';
 import { ARTER, breddeAv, erHulesjef, type Kryp, type Treff } from './regler/kryp';
 import { nivaVed, nivaene } from './regler/nivaer';
-import { HENT, hentingAv, type Ting } from './regler/natur';
+import { EDELSJANSE, HENT, erStein, hentingAv, type Ting } from './regler/natur';
 import { godkjennGamle, laeresAv, trengs } from './regler/prover';
 import { OYA, OYSTED, START } from './regler/oya';
 import { nykommer } from './regler/rolig';
@@ -262,6 +263,7 @@ export class Spill {
     readonly bygging = new Bygging(this);
     readonly fiske: Fiske;
     readonly leirer: Leirer;
+    readonly gruvene: Gruvene;
     readonly festningene: Festningene;
     readonly smellring: Smellring;
     private blomsterspor: Blomsterspor;
@@ -473,6 +475,7 @@ export class Spill {
         this.falk = new Falk(this);
         this.fiske = new Fiske(this);
         this.leirer = new Leirer(this);
+        this.gruvene = new Gruvene(this);
         this.festningene = new Festningene(this);
         this.smellring = new Smellring(this.scene);
         this.blomsterspor = new Blomsterspor(this);
@@ -1510,6 +1513,8 @@ export class Spill {
                     j.slag = -1;
                     return;
                 }
+                // Ett trykk holder. Du hakker til steinen er tom, eller til du går.
+                if (HENT[this.ting.slag]!.redskap === 'hakke') this.graver = this.ting;
                 if (HENT[this.ting.slag]!.redskap === 'hand') {
                     j.slag = -1;
                     this.hakk(this.ting);
@@ -1546,7 +1551,7 @@ export class Spill {
     }
     /** Det du kan hogge eller plukke der du står. Slaget, musa og tegnet på knappen spør alle her, så
      * knappen aldri lover noe som ikke skjer. */
-    private hentbar(v = this.front.paa ? this.front.v : this.jeg.r) {
+    hentbar(v = this.front.paa ? this.front.v : this.jeg.r) {
         const j = this.jeg,
             // Går du selv, eller er det monstre her, skal ingenting dra i deg.
             rolig =
@@ -1569,6 +1574,28 @@ export class Spill {
         }
         return ut;
     }
+    /** Steinen du holder på med. */
+    private graver: Ting | null = null;
+    /** Hakker videre på den samme steinen. Går du, hopper du eller kommer det et monster, slutter du. */
+    grav() {
+        const t = this.graver,
+            j = this.jeg;
+        if (!t) return;
+        if (
+            this.natur.borte.has(t.id) ||
+            this.kropp.modus !== 'gaa' ||
+            j.rull > 0 ||
+            this.nede > 0 ||
+            this.styring.gaa.x ||
+            this.styring.gaa.y ||
+            Math.hypot(t.x - j.x, t.z - j.z) > 4.6 ||
+            this.hentbar() !== t
+        )
+            return void (this.graver = null);
+        this.sla();
+        // Slo du etter et monster i stedet, er det det du holder på med nå.
+        if (this.slagpaa === 'kryp') this.graver = null;
+    }
     treff() {
         const j = this.jeg;
         if (this.slagpaa === 'ting') {
@@ -1578,6 +1605,12 @@ export class Spill {
                 if (j.kombo === 3 && erTre(this.ting.slag) && kan(this.sp, 'virvelhugg'))
                     for (const t of [...this.natur.naert(j.x, j.z, 3.6)])
                         if (t !== this.ting && erTre(t.slag)) this.hakk(t);
+                // Jordskjelvet tar alle steinene rundt deg.
+                if (j.kombo === 3 && erStein(this.ting.slag) && kan(this.sp, 'jordskjelv')) {
+                    this.smellring.vis(j.x, j.y + 0.12, j.z, 4.6);
+                    for (const t of [...this.natur.naert(j.x, j.z, 5)])
+                        if (t !== this.ting && erStein(t.slag) && this.klarer(t)) this.hakk(t);
+                }
             } else if (this.skatt) this.hakkSkatt(this.skatt);
             else if (this.slaatt) {
                 const q = this.slaatt;
@@ -1696,6 +1729,13 @@ export class Spill {
         this.jeg.kvetsj = 0.16;
         this.hakk(t);
     }
+    /** Er du flink nok i Grave, og er hakka god nok? */
+    klarer(t: Ting) {
+        const h = HENT[t.slag]!;
+        return (
+            niva(this.sp, h.ferdighet) >= (h.niva ?? 0) && this.sp.utstyr.hakke >= (h.trinn ?? 0)
+        );
+    }
     private hakk(t: Ting) {
         const h = hentingAv(t),
             j = this.jeg,
@@ -1712,6 +1752,7 @@ export class Spill {
                     : `${h.navn} klarer du på nivå ${h.niva} i ${FERDIGHET[h.ferdighet]}. Nå er du på nivå ${niv}.`,
                 'varsel'
             );
+            this.graver = null;
             this.natur.ryst(t);
             lyd('stein', 0.5);
             lyd('nei', 0.5);
@@ -1787,13 +1828,20 @@ export class Spill {
         }
         this.tingliv.delete(t.id);
         this.frys = 0.05;
-        this.natur.fell(
-            t,
-            j.vilR,
-            this.naa +
+        const stein = erStein(t.slag),
+            tilbake =
+                this.naa +
                 this.oya.tilbake(t.slag, h.tilbake) *
-                    (erTre(t.slag) && kan(this.sp, 'skogvokter') ? 0.5 : 1)
-        );
+                    (stein && kan(this.sp, 'raskgrunn')
+                        ? 0.67
+                        : erTre(t.slag) && kan(this.sp, 'skogvokter')
+                          ? 0.5
+                          : 1);
+        // En seig åre har mer å gi.
+        const mer = stein && kan(this.sp, 'seigaare') && this.rgn() < 0.25;
+        if (mer) this.tall.vis('Mer igjen!', t.x, t.y + 2, t.z, 'ord', 1.2, 1.2);
+        else if (stein) this.natur.tomm(t, tilbake);
+        else this.natur.fell(t, j.vilR, tilbake);
         if (erTre(t.slag)) {
             lyd('knak');
             felte(this.sp);
@@ -1807,15 +1855,32 @@ export class Spill {
                     h.redskap === 'hakke' &&
                     t.slag !== 'stein' &&
                     kan(this.sp, 'rikaare') &&
-                    this.sp.gjort.malm! % 5 === 0,
+                    this.sp.gjort.malm! % (kan(this.sp, 'kongeaare') ? 3 : 5) === 0,
+                ekstra = h.redskap === 'hakke' && kan(this.sp, 'bergkonge') ? 1 : 0,
                 g = rik || (t.slag === 'urt' && kan(this.sp, 'gronn')) ? 2 : 1;
             for (const [q, n] of h.ut)
-                this.slippTing(q, n * g + this.bonus(niv), t.x, t.y + 0.4, t.z);
+                this.slippTing(q, n * g + this.bonus(niv) + ekstra, t.x, t.y + 0.4, t.z);
+            if (stein && t.slag !== 'edelstein' && !this.oya.egen) this.edelstein(t);
             lyd('fall', 0.5);
             this.oya.hentet(t);
         }
         this.gaXp(h.ferdighet, h.xp);
         gjor(this.sp, 'hentet');
+    }
+    /** Av og til ligger det noe helt annet inni steinen. */
+    private edelstein(t: Ting) {
+        if (this.rgn() > EDELSJANSE * (kan(this.sp, 'skarptblikk') ? 2 : 1)) return;
+        this.slippTing('edelstein', 1, t.x, t.y + 0.9, t.z);
+        gjor(this.sp, 'edelstein');
+        this.tavle.si('Det lå en edelstein i steinen!', 'god');
+        lyd('fro');
+        this.effekter.sprut(t.x, t.y + 1, t.z, 22, ['#ff5d8a', '#58e08a', '#5fb8ff', '#ffffff'], {
+            fart: 3.5,
+            opp: 6,
+            s: 0.15,
+            liv: 1.1,
+            glo: true,
+        });
     }
     private mangler = -99;
     /** Med bare hendene får du ingenting ut av et tre eller en stein. Den rister litt, og det er alt. */
@@ -2947,6 +3012,7 @@ export class Spill {
         this.falk.steg(dt);
         this.fiske.steg(dt);
         this.leirer.steg(dt);
+        this.gruvene.steg(dt);
         this.festningene.steg(dt);
         this.malmsyn(dt);
         this.smellring.steg(dt);
@@ -3684,6 +3750,7 @@ export class Spill {
         if (!this.hule) this.samfunn.tegn();
         if (!this.hule) {
             this.leirer.tegn(dt);
+            this.gruvene.tegn();
             this.festningene.tegn();
         }
         if (!this.hule) this.staldyr.tegn(dt);

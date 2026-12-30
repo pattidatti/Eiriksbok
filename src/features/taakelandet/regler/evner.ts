@@ -3,6 +3,7 @@
 import { tilOppdrag } from './oppdragsting';
 import { BYGG, BYGGTING } from './teig';
 import { KLOSS, KLOSSER } from './klosser';
+import { gruveMed } from './gruver';
 import { HENT, type Vekst } from './natur';
 import { niva, type Spiller } from './spiller';
 import { FLYNIVA, arvet } from './vinge';
@@ -28,6 +29,12 @@ export const EVNER = {
     sprenge:    { f: 'grave', niva: 6, ikon: 'ild', navn: 'Sprengning', om: 'Ildkrukkene dine knuser stein og malm.' },
     dyptak:     { f: 'grave', niva: 12, ikon: 'hakke2', navn: 'Dypt hakk', om: 'Det tredje hakket er dobbelt så sterkt.' },
     rikaare:    { f: 'grave', niva: 18, ikon: 'jern', navn: 'Rik åre', om: 'Hver femte malm gir dobbelt så mye.' },
+    jordskjelv: { f: 'grave', niva: 50, ikon: 'hakke4', navn: 'Jordskjelv', om: 'Det tredje hakket treffer alle steiner rundt deg.' },
+    skarptblikk:{ f: 'grave', niva: 60, ikon: 'edelstein', navn: 'Skarpt blikk', om: 'Du finner edelsteiner dobbelt så ofte.' },
+    seigaare:   { f: 'grave', niva: 70, ikon: 'varmestein', navn: 'Seig åre', om: 'Hver fjerde stein er ikke tom. Hakk den en gang til!' },
+    raskgrunn:  { f: 'grave', niva: 80, ikon: 'stein', navn: 'Levende berg', om: 'Steinene dine fylles igjen mye fortere.' },
+    kongeaare:  { f: 'grave', niva: 90, ikon: 'stjernemalm', navn: 'Kongeåre', om: 'Hver tredje malm gir dobbelt så mye.' },
+    bergkonge:  { f: 'grave', niva: 99, ikon: 'hakke5', navn: 'Bergkonge', om: 'Alt du hakker løs, gir én ekstra.' },
     storfisk:   { f: 'fiske', niva: 4, ikon: 'fisk', navn: 'Storfisk', om: 'Av og til får du to fisker på én gang.' },
     skattefiske:{ f: 'fiske', niva: 8, ikon: 'gullskaal', navn: 'Skattefiske', om: 'Av og til kroker du noe helt annet enn fisk.' },
     gullfisk:   { f: 'fiske', niva: 14, ikon: 'fisk', navn: 'Gullfisk', om: 'Av og til biter en gullfisk. Den er verdt 30 kobber.' },
@@ -70,6 +77,7 @@ const STAMME: Partial<Record<Vekst, string>> = {
     varmestein: 'varmestein',
     stjernemalm: 'stjernemalm',
     is: 'iskrystall',
+    edelstein: 'edelstein',
 };
 let minne: Record<string, Belonning[]> | null = null;
 /** Alt en ferdighet låser opp, i rekkefølge: evner, oppskrifter, klosser og ting å hente. */
@@ -129,7 +137,9 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                 legg(h.ferdighet, {
                     niva: h.niva,
                     navn: h.navn,
-                    om: 'Nå kan du hente dette.',
+                    om: gruveMed(v)
+                        ? `Finnes i ${gruveMed(v)!.navn}, ${gruveMed(v)!.hvor}.`
+                        : 'Nå kan du hente dette.',
                     ikon: STAMME[v as Vekst] ?? h.ut[0][0],
                 });
         for (const l of Object.values(ut)) l.sort((a, b) => a.niva - b.niva);

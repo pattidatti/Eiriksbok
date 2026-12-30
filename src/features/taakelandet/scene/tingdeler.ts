@@ -632,6 +632,36 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
             );
         return b;
     },
+    // Tre slipte steiner: en rød, en grønn og en blå.
+    edelstein: () => {
+        const b = ny();
+        // Fasettene er egne flater i hver sin tone, så den glitrer også på et lite bilde.
+        const slipt = (r: number, x: number, y: number, z: number, f: string[], v: number) => {
+            const n = 6,
+                p = (h: number, d: number, i: number): P3 => {
+                    const a = v + (i / n) * 6.283;
+                    return [x + Math.sin(a) * d * r, y + h * r, z + Math.cos(a) * d * r];
+                },
+                flate = (hjorner: P3[], farge: string) => {
+                    const g = new T.BufferGeometry();
+                    g.setAttribute('position', new T.Float32BufferAttribute(hjorner.flat(), 3));
+                    g.computeVertexNormals();
+                    b.legg(g, farge);
+                };
+            for (let i = 0; i < n; i++) {
+                const bunn: P3 = [x, y, z],
+                    topp: P3 = [x, y + 1.62 * r, z];
+                flate([bunn, p(1, 1, i + 1), p(1, 1, i)], f[i % 2]);
+                flate([p(1, 1, i), p(1, 1, i + 1), p(1.6, 0.6, i)], f[1 + (i % 2)]);
+                flate([p(1, 1, i + 1), p(1.6, 0.6, i + 1), p(1.6, 0.6, i)], f[2 - (i % 2)]);
+                flate([p(1.6, 0.6, i), p(1.6, 0.6, i + 1), topp], f[2]);
+            }
+        };
+        slipt(0.36, 0, 0.12, -0.12, ['#b01f4a', '#e8416f', '#ff9db5'], 0.2);
+        slipt(0.24, -0.34, 0, 0.24, ['#1f8a4c', '#3fc97c', '#b0f5c9'], 0.6);
+        slipt(0.22, 0.34, 0, 0.26, ['#2566b8', '#4a98ee', '#b8e0ff'], 1);
+        return b;
+    },
     stjernemalm: () => {
         const b = ny();
         // En stjerne av krystall: seks spisser ut fra en lysende kjerne.

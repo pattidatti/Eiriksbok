@@ -175,6 +175,17 @@ ting('stjernemalm', mod.stjernemalm);
 ting('silke', mod.silkesekk, false, true);
 ting('tonne', mod.drivtonne, false);
 ting('is', mod.iskrystall, false);
+ting('edelstein', mod.edelsteinsaare);
+/** Steinen som står igjen når den er tom. Den er ikke noe eget slag, bare et annet utseende. */
+const TOMSTEIN = MODELL.length;
+MODELL.push({
+    slag: 'stein',
+    naer: () => mod.tomstein(2),
+    mellom: () => mod.tomstein(1),
+    blad: false,
+    maks: [60, 160],
+    syn: 1,
+});
 /** Skogholt sett på flere kilometers avstand: en rad av de samme trærne i ett bilde. */
 const HOLT: { traer: [string, number, number][]; host: boolean }[] = [
     {
@@ -991,6 +1002,8 @@ export class Natur {
     private mangler = true;
     /** Det eleven har hogd eller plukket, og når det er tilbake. */
     readonly borte = new Map<string, number>();
+    /** Steinene som er tomme. De er med i `borte`, men blir stående til de er fylt igjen. */
+    private tomme = new Map<string, Ting>();
     /** Trær som er hogd, så stubben kan stå igjen. */
     private hogd = new Map<string, Ting>();
     /** Det som ristes i eller faller akkurat nå, tegnet for seg. */
@@ -1330,7 +1343,8 @@ export class Natur {
                 art = new Uint8Array(l.length),
                 m = new Float32Array(l.length * 16);
             l.forEach((t, n) => {
-                const a = (art[n] = utgave(t, rutetall(i * 31 + n, j, 77)));
+                const a = utgave(t, rutetall(i * 31 + n, j, 77));
+                art[n] = this.tomme.has(t.id) ? TOMSTEIN : a;
                 let ned = 0.05;
                 Q.setFromAxisAngle(OPP, dreining(t, a));
                 if (t.slag === 'velt') {
@@ -1371,7 +1385,7 @@ export class Natur {
         return r;
     }
     private skjult(t: Ting) {
-        return this.borte.has(t.id) || this.levende.has(t.id);
+        return (this.borte.has(t.id) && !this.tomme.has(t.id)) || this.levende.has(t.id);
     }
     private fyll(r: Rute) {
         const f: number[] = [];
@@ -1383,8 +1397,8 @@ export class Natur {
         });
         r.fjern = new Float32Array(f);
     }
-    /** Alt som står nær et punkt, og som ikke er hogd eller plukket. */
-    *naert(x: number, z: number, d: number): Generator<Ting> {
+    /** Alt som står nær et punkt, og som ikke er hogd eller plukket. Med `tomme` også steiner det ikke er noe i. */
+    *naert(x: number, z: number, d: number, tomme = false): Generator<Ting> {
         const a = Math.floor((x - d) / RUTE),
             b = Math.floor((x + d) / RUTE),
             c = Math.floor((z - d) / RUTE),
@@ -1395,7 +1409,7 @@ export class Natur {
                     if (
                         Math.abs(t.x - x) < d &&
                         Math.abs(t.z - z) < d &&
-                        !this.borte.has(t.id) &&
+                        (!this.borte.has(t.id) || (tomme && this.tomme.has(t.id))) &&
                         Math.hypot(t.x - x, t.z - z) < d
                     )
                         yield t;
@@ -1423,6 +1437,22 @@ export class Natur {
         if (!l.hakk) l.side = side;
         l.hakk = Math.max(l.hakk, hakk);
     }
+    /** Det siste hakket tok malmen. Steinen står igjen, tom, til den er fylt. */
+    tomm(t: Ting, tilbake: number) {
+        this.borte.set(t.id, tilbake);
+        this.tomme.set(t.id, t);
+        this.levende.delete(t.id);
+        this.skiftArt(t, TOMSTEIN);
+        this.ryst(t);
+    }
+    private skiftArt(t: Ting, art?: number) {
+        const [i, j, n] = t.id.split(',').map(Number),
+            r = this.ruter.get(`${i},${j}`);
+        // Er ruta glemt, blir den riktig når den lages på nytt.
+        if (r) r.art[n] = art ?? utgave(t, rutetall(i * 31 + n, j, 77));
+    }
+    /** En stein ble full igjen. */
+    fylt: ((t: Ting) => void) | null = null;
     /** Lyden når et tre er i ferd med å gå. */
     knak: ((t: Ting) => void) | null = null;
     /** Treet faller bort fra deg. Stein og leire synker sammen. */
@@ -1553,14 +1583,21 @@ export class Natur {
     voks(na: number) {
         for (const [id, t] of this.borte)
             if (t <= na) {
+                const tom = this.tomme.get(id);
                 this.borte.delete(id);
                 this.hogd.delete(id);
+                if (tom) {
+                    this.tomme.delete(id);
+                    this.levende.delete(id);
+                    this.skiftArt(tom);
+                    this.fylt?.(tom);
+                }
                 this.nyRute(id);
             }
     }
     /** `y` er føttene. Høyt nok oppe går du klar av stammen. */
     kolliderer(x: number, z: number, r: number, ut: { x: number; z: number }, y?: number) {
-        for (const t of this.naert(x, z, 3.4)) {
+        for (const t of this.naert(x, z, 3.4, true)) {
             const b = BREDDE[t.slag];
             // Blokker og kjemper har egne former du kan klatre i.
             if (!b || t.slag === 'blokk' || t.slag === 'gammel') continue;

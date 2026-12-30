@@ -1,7 +1,8 @@
 // Hva som vokser og ligger hvor. Regnes ut likt for alle, rute for rute.
 
 import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate } from './kart';
-import { MALMTING } from './malm';
+import { GRUVERAD, GRUVETING, gruveVed } from './gruver';
+import { MALMTING, MERMALM } from './malm';
 import { OYA, OYTING } from './oya';
 import { jordtraer, paaJordet } from './jorder';
 import type { Ferdighet, Tingen } from './ting';
@@ -49,7 +50,8 @@ export type Vekst =
     | 'stjernemalm'
     | 'silke'
     | 'tonne'
-    | 'is';
+    | 'is'
+    | 'edelstein';
 export type Ting = {
     /** Fast navn på tvers av maskiner: rute og nummer. */
     id: string;
@@ -87,6 +89,7 @@ export const BREDDE: Record<Vekst, number> = {
     silke: 0.5,
     tonne: 0.55,
     is: 0.9,
+    edelstein: 1.1,
 };
 /** Hvor langt ut krona rekker. Skal noe stå der for godt, må også greinene over det bort. */
 export const KRONE: Partial<Record<Vekst, number>> = {
@@ -125,8 +128,21 @@ export const lagRute = (i: number, j: number): Ting[] => {
         r = lagTilfeldig(rutetall(i, j, 1) * 2e9),
         x0 = i * RUTE,
         z0 = j * RUTE;
-    const legg = (slag: Vekst, x: number, z: number, s = 1) =>
-        ut.push({ id: `${i},${j},${ut.length}`, slag, x, y: bakke(x, z), z, r: r() * 6.283, s });
+    /** Er det en gruve her? Den på knausen har plassen sin fra før. */
+    const gruve = gruveVed(x0 + RUTE / 2, z0 + RUTE / 2, RUTE + GRUVERAD);
+    const sett = (slag: Vekst, x: number, z: number, s: number, v: number) =>
+        ut.push({ id: `${i},${j},${ut.length}`, slag, x, y: bakke(x, z), z, r: v, s });
+    const legg = (slag: Vekst, x: number, z: number, s = 1) => {
+        const v = r() * 6.283;
+        // I gruvene står bare det som hører til der, og ingen greiner henger inn over dem.
+        if (
+            gruve &&
+            Math.hypot(gruve.x - x, gruve.z - z) <
+                (gruve.ring.length ? GRUVERAD + 1 : 12) + (KRONE[slag] ?? 1) * s
+        )
+            return;
+        sett(slag, x, z, s, v);
+    };
     // På øya der alle begynner, står alt akkurat der det er satt.
     if (Math.hypot(x0 + RUTE / 2 - OYA.x, z0 + RUTE / 2 - OYA.z) < OYA.r + RUTE) {
         for (const [slag, x, z, s] of OYTING)
@@ -304,7 +320,8 @@ export const lagRute = (i: number, j: number): Ting[] => {
         if (h < y + 0.35 && h > y - 0.4) legg('siv', x, z, 0.85 + r() * 0.35);
     }
     for (const [slag, x, z, s] of [...FASTTRE, ...MALMTING])
-        if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j) legg(slag, x, z, s);
+        if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j)
+            sett(slag, x, z, s, r() * 6.283);
     // Leirtaket ved elva, og mindre leirhull langs resten av elvebredden.
     if (
         LEIRTAKET.x >= x0 &&
@@ -330,6 +347,11 @@ export const lagRute = (i: number, j: number): Ting[] => {
         if (e.d > e.bred + 2.5 && e.d < e.bred + 8 && hoyde(x, z) > 1 && Math.hypot(x, z) > 100)
             legg('leire', x, z, 0.8 + r() * 0.4);
     }
+    // Gruvene sist. Da får alt det andre stå der det alltid har stått.
+    if (gruve)
+        for (const [slag, x, z, s] of [...GRUVETING, ...MERMALM])
+            if (Math.floor(x / RUTE) === i && Math.floor(z / RUTE) === j)
+                sett(slag, x, z, s, (x * 7.3 + z * 3.1) % 6.283);
     return ut;
 };
 
@@ -356,6 +378,10 @@ const tre = (navn: string, liv: number, n: number, xp: number, tilbake = 240): H
     ut: [['tre', n]],
     tilbake,
 });
+/**
+ * Alt det finnes noe i. Steinene gir én malm om gangen og fylles igjen etter kort tid: fort for det enkle,
+ * sakte for det sjeldne. Bedre hakke gjør deg raskere, og nivået i Grave sier hva du klarer.
+ */
 export const HENT: Partial<Record<Vekst, Henting>> = {
     lauv: tre('Eik', 6, 7, 22),
     bjork: tre('Bjørk', 5, 6, 17),
@@ -371,7 +397,7 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         liv: 4,
         xp: 12,
         ut: [['stein', 3]],
-        tilbake: 240,
+        tilbake: 20,
     },
     kobber: {
         navn: 'Kobberstein',
@@ -379,8 +405,8 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         ferdighet: 'grave',
         liv: 6,
         xp: 24,
-        ut: [['kobbermalm', 2]],
-        tilbake: 420,
+        ut: [['kobbermalm', 1]],
+        tilbake: 30,
     },
     leire: {
         navn: 'Leire',
@@ -389,16 +415,16 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         liv: 3,
         xp: 10,
         ut: [['leire', 2]],
-        tilbake: 150,
+        tilbake: 20,
     },
     jern: {
         navn: 'Jernstein',
         redskap: 'hakke',
         ferdighet: 'grave',
-        liv: 9,
+        liv: 22,
         xp: 45,
-        ut: [['jern', 2]],
-        tilbake: 420,
+        ut: [['jern', 1]],
+        tilbake: 50,
         niva: 12,
         trinn: 2,
     },
@@ -406,10 +432,10 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         navn: 'Iskrystall',
         redskap: 'hakke',
         ferdighet: 'grave',
-        liv: 6,
+        liv: 16,
         xp: 40,
-        ut: [['iskrystall', 2]],
-        tilbake: 420,
+        ut: [['iskrystall', 1]],
+        tilbake: 40,
         niva: 8,
         trinn: 2,
     },
@@ -417,10 +443,10 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         navn: 'Varmestein',
         redskap: 'hakke',
         ferdighet: 'grave',
-        liv: 14,
+        liv: 42,
         xp: 90,
-        ut: [['varmestein', 2]],
-        tilbake: 500,
+        ut: [['varmestein', 1]],
+        tilbake: 65,
         niva: 24,
         trinn: 3,
     },
@@ -428,11 +454,22 @@ export const HENT: Partial<Record<Vekst, Henting>> = {
         navn: 'Stjernemalm',
         redskap: 'hakke',
         ferdighet: 'grave',
-        liv: 14,
+        liv: 60,
         xp: 110,
         ut: [['stjernemalm', 1]],
-        tilbake: 600,
+        tilbake: 70,
         niva: 32,
+        trinn: 3,
+    },
+    edelstein: {
+        navn: 'Edelsteinsåre',
+        redskap: 'hakke',
+        ferdighet: 'grave',
+        liv: 64,
+        xp: 100,
+        ut: [['edelstein', 1]],
+        tilbake: 65,
+        niva: 40,
         trinn: 3,
     },
     silke: {
@@ -501,3 +538,8 @@ export const hentingAv = (t: Ting): Henting => {
         ut: h.ut.map(([q, n]): [Tingen, number] => [q, Math.max(2, Math.round(n * t.s))]),
     };
 };
+
+/** Steiner blir stående tomme til de er fylt igjen. Leire og alt annet blir borte. */
+export const erStein = (v: Vekst) => HENT[v]?.redskap === 'hakke' && v !== 'leire';
+/** Så ofte ligger det en edelstein inni en vanlig stein. */
+export const EDELSJANSE = 1 / 60;

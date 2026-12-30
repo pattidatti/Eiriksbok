@@ -1,6 +1,6 @@
 # Eventyrmarka: crafting, ferdigheter og hjemmet
 
-Status: gjennomgang og forslag, 30. desember 2026. Ingenting er bygd ennå. Koden ligger i `src/features/taakelandet/`.
+Status: gjennomgang og forslag, 30. desember 2026. Gruvene (steg 0) er bygd på grenen, men ikke lagt ut. Resten er ikke bygd. Koden ligger i `src/features/taakelandet/`.
 
 **Hele ideen:** Monstrene gir deler, landet gir metall, og hjemme setter du det sammen. Da kan du gå litt lenger ut.
 
@@ -116,7 +116,31 @@ Ett lite grep, likt overalt: metallet gløder, og du slår når fargen er rett. 
 
 Hvert nytt oppdrag skal kreve at du **lager** noe som brukes i oppdraget. «Bryllupet i berget» kan for eksempel kreve at du syr halen selv, av skinn og silke.
 
+### Bestemt av eieren
+
+Hjemmet skal være **bedre enn byen**, aldri nødvendig. Gruvene kom først.
+
 ## 6. Rekkefølgen
+
+### Steg 0: Gruvene (bygd)
+
+Laget etter Old School RuneScape: én malm per stein, tomme steiner som blir stående og fylles igjen, bedre hakke gir fart, og nivået sier hva du klarer.
+
+| Gruve          | Hvor                        | Malm        | Grave |
+| -------------- | --------------------------- | ----------- | ----- |
+| Kobbergruva    | Rett utenfor vestporten     | Kobber      | 1     |
+| Frostgruva     | Ved Fossen på Fjellet       | Iskrystall  | 8     |
+| Jerngruva      | Langs veien nord for byen   | Jern        | 12    |
+| Glogruva       | Der Ildlandet begynner      | Varmestein  | 24    |
+| Stjernegruva   | Ved Vesttåka                | Stjernemalm | 32    |
+| Edelsteingruva | Ved Skogkanten i Storskogen | Edelsteiner | 40    |
+
+- Steinene står i en ring. Er du på nivået gruva er laget for, venter du under 15 sekunder etter en runde.
+- Ett trykk holder. Du hakker til steinen er tom, til du går, eller til et monster kommer.
+- Navnet på steinen sier hva du mangler før du slår.
+- Grave gir noe nytt helt til 99: nye evner på 50, 60, 70, 80, 90 og 99.
+- Edelsteiner kan bare selges ennå. De får en bruk i steg 3 (forsterking).
+- Tallene står i `HENT` i `regler/natur.ts`, stedene i `regler/gruver.ts`. Tjeneren må ut før nettsiden, for edelsteinen er en ny ting.
 
 | Steg                        | Innhold                                              | Størrelse           |
 | --------------------------- | ---------------------------------------------------- | ------------------- |

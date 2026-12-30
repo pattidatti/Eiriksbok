@@ -28,6 +28,7 @@ export type Tingen =
     | 'stekfisk'
     | 'suppe'
     | 'gullskaal'
+    | 'edelstein'
     | 'fisk'
     | 'fiskesuppe'
     | 'trollhaar'
@@ -76,7 +77,7 @@ export const TING: Record<Tingen, Info> = {
     iskrystall:  { navn: 'Iskrystall', stabel: 20, pris: 5, slag: 'vare', om: 'Smelter aldri. Vokser i huler og høyt til fjells.' },
     silke:       { navn: 'Silke', stabel: 20, pris: 5, slag: 'vare', om: 'Sterk tråd fra edderkoppene i Storskogen.' },
     fett:        { navn: 'Fett', stabel: 20, pris: 6, slag: 'vare', om: 'Fra dyr. Smelter til olje.' },
-    jern:        { navn: 'Jernmalm', stabel: 20, pris: 8, slag: 'vare', om: 'Finnes på Fjellet.' },
+    jern:        { navn: 'Jernmalm', stabel: 20, pris: 8, slag: 'vare', om: 'Hakk den løs i Jerngruva, nord for byen.' },
     varmestein:  { navn: 'Varmestein', stabel: 20, pris: 13, slag: 'vare', om: 'Glør av seg selv. Finnes i Ildlandet.' },
     stjernemalm: { navn: 'Stjernemalm', stabel: 20, pris: 17, slag: 'vare', om: 'Falt ned bak tåka.' },
     krukke:      { navn: 'Tom krukke', stabel: 20, pris: 3, slag: 'vare', om: 'Fyll den med noe ved arbeidsbenken.' },
@@ -94,6 +95,7 @@ export const TING: Record<Tingen, Info> = {
     fisk:        { navn: 'Fisk', stabel: 20, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
     fiskesuppe:  { navn: 'Fiskesuppe', stabel: 10, pris: 11, slag: 'mat', om: 'Gir 35 liv og full pust.' },
     gullskaal:   { navn: 'Gullskål', stabel: 5, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
+    edelstein:   { navn: 'Edelstein', stabel: 20, pris: 22, slag: 'skatt', om: 'Ligger av og til inni en stein. Verdt mye i byen.' },
     trollhaar:   { navn: 'Trollhår', stabel: 20, pris: 5, slag: 'vare', om: 'Tykt som tau, og mye sterkere. Fra ryggen til et troll.' },
     oerevoks:    { navn: 'Ørevoks', stabel: 20, pris: 12, slag: 'vare', om: 'Gult som gull. Ikke lukt på det.' },
     gripekrok:   { navn: 'Gripekrok', stabel: 1, pris: 36, slag: 'vare', om: 'Kast den, og hold deg fast.' },

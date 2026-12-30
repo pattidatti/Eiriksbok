@@ -814,8 +814,9 @@ const malm = (
         const v = (i / antall) * 6.283 + tilf() * 0.5,
             u = 0.12 + tilf() * 0.8,
             q = Math.sqrt(1 - u * u),
-            s = 0.15 + tilf() * 0.12,
-            [x, y, z] = [Math.cos(v) * q * 0.98, 0.4 + u * 0.72, Math.sin(v) * q * 0.82];
+            // Stor nok til at du ser fra ti meters hold hva slags malm det er.
+            s = 0.25 + tilf() * 0.13,
+            [x, y, z] = [Math.cos(v) * q * 1.02, 0.4 + u * 0.72, Math.sin(v) * q * 0.82];
         for (let k = 0; k < (d > 1 ? 3 : 1); k++) {
             const g = new T.OctahedronGeometry(s * (1 - k * 0.22), 0);
             g.scale(0.62, spiss, 0.62);
@@ -841,13 +842,49 @@ const malm = (
     return b.geo(0.3);
 };
 export const kobberstein = (d = 2) =>
-    malm(12, '#8c7f95', '#786c84', ['#ff9a55', '#e8763c', '#63d3b5'], 9, 1.15, d);
+    malm(12, '#a497ad', '#8f829c', ['#ff9a4a', '#f07a34', '#5fdcb8'], 11, 1.05, d);
 export const jernstein = (d = 2) =>
-    malm(41, '#625d73', '#524d63', ['#e6eef8', '#b7c4d8', '#a5705c'], 9, 1.1, d);
+    malm(41, '#8b8399', '#777088', ['#c9553a', '#e8eff8', '#a8452f'], 11, 1, d);
 export const varmestein = (d = 2) =>
     malm(42, '#4a2a30', '#382028', ['*#ff8a3c', '*#ffc24a', '*#ff5a2a'], 10, 1.3, d);
 export const stjernemalm = (d = 2) =>
     malm(43, '#3f3560', '#332a52', ['*#9ffff0', '*#b8a4ff', '*#ffffff'], 9, 2.1, d);
+export const edelsteinsaare = (d = 2) =>
+    malm(44, '#6a6478', '#565064', ['*#ff5d8a', '*#58e08a', '*#5fb8ff'], 11, 1.05, d);
+/** Steinen etter at malmen er hakket ut: den samme kroppen, men grå, lav og full av mørke hull. */
+export const tomstein = (d = 2) => {
+    fro(12);
+    const b = ny();
+    berg(b, 0.98, [0, 0.3, 0], [1.2, 0.74, 1], mosete('#8f8a99', '#7b7686', 1.4), d);
+    berg(b, 0.55, [0.92, 0.2, 0.35], [1, 0.78, 1], '#827d8d', d - 1, 7);
+    berg(b, 0.42, [-0.9, 0.16, 0.42], [1, 0.8, 1], '#827d8d', d - 1, 6);
+    for (let i = 0; i < 6; i++) {
+        const v = i * 1.05 + 0.3,
+            u = 0.35 + (i % 3) * 0.22,
+            q = Math.sqrt(1 - u * u);
+        berg(
+            b,
+            0.2,
+            [Math.cos(v) * q * 1.04, 0.3 + u * 0.66, Math.sin(v) * q * 0.88],
+            [1, 0.8, 1],
+            '#4b4656',
+            0,
+            i
+        );
+    }
+    // Biter som falt av.
+    for (let i = 0; i < (d > 1 ? 5 : 2); i++)
+        berg(
+            b,
+            0.12 + tilf() * 0.08,
+            [Math.cos(i * 1.4) * 1.35, 0.05, Math.sin(i * 1.4) * 1.2],
+            [1.2, 0.8, 1],
+            '#a19cab',
+            0,
+            i + 3
+        );
+    return b.geo(0.38);
+};
 export const leire = () => {
     fro(13);
     const b = ny().ror(1.25, 1.55, 0.14, 11, '#a9573c', 0, 0.04, 0);

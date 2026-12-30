@@ -274,6 +274,7 @@ export class Kropp {
         if (q.l < 0.1 || this.modus !== 'gaa') this.oppe = false;
         if (q.l < 0.1) this.sklir = 0;
         if (s.styring.holdSlag && this.modus === 'gaa') s.sla();
+        else if (!this.mot || this.mot.slo) s.grav();
         if (this.modus === 'klatre') this.klatre(dt);
         else if (this.modus === 'sveve') this.sveve(dt, q);
         else this.gaa(dt, q);
