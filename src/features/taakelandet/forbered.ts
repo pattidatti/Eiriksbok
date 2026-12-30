@@ -8,6 +8,7 @@ import { HULER, huletall } from './regler/huler';
 import { figurdeler } from './scene/folkdeler';
 import { forberedFolk } from './scene/stiler';
 import { Hulescene } from './scene/hule';
+import { Ryggscene, forberedRygg, type Romscene } from './scene/rygg';
 import { forberedKrims } from './scene/krims';
 import { Ledig, hver } from './scene/ledig';
 
@@ -21,7 +22,7 @@ export class Forberedelser {
     private ledig = new Ledig();
     /** Hulene slik de er i dag. Rommene regnes ut én gang, fjellet når du står ved åpningen. */
     private huler = new Map<number, Hule>();
-    private hule: { fro: number; x: number; z: number; scene: Hulescene; bygd: boolean } | null =
+    private hule: { fro: number; x: number; z: number; scene: Romscene; bygd: boolean } | null =
         null;
     /** Hula du nettopp kom ut av. Den bygges ikke på nytt før du har vært et annet sted. */
     private nylig: { x: number; z: number } | null = null;
@@ -48,6 +49,12 @@ export class Forberedelser {
         l.legg(forberedKrims());
         l.legg(this.dagens());
     }
+    private harRygg = false;
+    /** Trollungen skal snart fram. Den er stor, så den lages litt og litt. */
+    rygg() {
+        if (!this.harRygg) this.ledig.legg(forberedRygg(), true);
+        this.harRygg = true;
+    }
     private *dagens() {
         for (const fro of [this.s.huleFro(), ...HULER.map((h) => huletall(h, this.s.idag()))]) {
             this.regn(fro);
@@ -59,12 +66,14 @@ export class Forberedelser {
         if (!h) this.huler.set(fro, (h = lagHule(fro)));
         return h;
     }
+    private ny = (h: Hule): Romscene =>
+        h.sted?.plan?.rygg ? new Ryggscene(h, this.s.hoy) : new Hulescene(h, this.s.hoy);
     /** Hula med dette tallet, ferdig bygd. Den du får, er din: neste gang lages en ny. */
     hent(fro: number) {
         const h = this.regn(fro),
             q = this.hule;
         this.huler.delete(fro);
-        if (q?.fro !== fro) return { h, scene: new Hulescene(h, this.s.hoy).ferdig() };
+        if (q?.fro !== fro) return { h, scene: this.ny(h).ferdig() };
         this.hule = null;
         this.nylig = q;
         return { h, scene: q.scene.ferdig() };
@@ -112,7 +121,7 @@ export class Forberedelser {
             const { x, z } = h ?? DALGROTTA;
             if (Math.hypot(x - j.x, z - j.z) > NAER) continue;
             const fro = h ? huletall(h, s.idag()) : s.huleFro();
-            this.hule = { fro, x, z, scene: new Hulescene(this.regn(fro), s.hoy), bygd: false };
+            this.hule = { fro, x, z, scene: this.ny(this.regn(fro)), bygd: false };
             return;
         }
     }

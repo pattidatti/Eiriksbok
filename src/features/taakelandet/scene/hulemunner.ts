@@ -1,7 +1,7 @@
 // Åpningene til de små, hemmelige hulene. De ligger ved foten av bratte berg, og lager litt lys.
 
 import * as T from 'three';
-import { HULER, type Smaahule } from '../regler/huler';
+import { AAPNINGER, type Smaahule } from '../regler/huler';
 import { lyd } from '../lyd';
 import { bakke } from '../regler/kart';
 import { klem } from '../regler/tall';
@@ -175,7 +175,7 @@ export class Hulemunner {
         if ((this.sjekk -= dt) > 0) return;
         this.sjekk = 0.7;
         const { x, z } = this.s.jeg;
-        for (const h of HULER) {
+        for (const h of AAPNINGER) {
             const d = Math.hypot(h.x - x, h.z - z),
                 m = this.paa.get(h.nr);
             if (!m && d < 190) this.lag(h);
@@ -197,7 +197,7 @@ export class Hulemunner {
         return g;
     }
     *forbered() {
-        for (const h of [...HULER].sort((a, b) => +!!b.haug - +!!a.haug)) yield this.form(h);
+        for (const h of [...AAPNINGER].sort((a, b) => +!!b.haug - +!!a.haug)) yield this.form(h);
     }
     private lag(h: Smaahule) {
         const o = new T.Group(),

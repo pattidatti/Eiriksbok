@@ -405,8 +405,9 @@ export class Kropp {
             fall = this.fallFra - y,
             fart = -this.vy;
         j.y = y;
-        const opp = s.hule ? 0 : s.hoyder.sprett(j.x, j.z, y);
+        const opp = s.hule ? s.haug.sprett(j.x, j.z, fart) : s.hoyder.sprett(j.x, j.z, y);
         if (opp) {
+            this.stuper = false;
             j.kvetsj = 0.3;
             lyd('sprett', 0.8);
             return this.kastOpp(opp);

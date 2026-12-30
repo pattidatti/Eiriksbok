@@ -78,6 +78,7 @@ const toppen = (s: Spill): Punkt => {
 };
 const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (sted === 'krims') return s.tyven.punkt;
+    if (sted === 'haug') return s.borghild.punkt;
     const prove = sted && provepunkt(s, sted);
     if (prove !== undefined && sted) return prove;
     const { x, z } = s.jeg,
@@ -357,8 +358,13 @@ export const gjoremaal = (s: Spill): Naa[] => {
                       av: 1,
                   },
               ];
+    const paa = s.haug.gjoremaal;
+    if (paa)
+        return l[0]?.id === 'opp'
+            ? l
+            : [{ id: `haug:${paa.tekst}`, ikon: 'tegn:hule', sted: 'haug', ...paa }];
     // Holder du på med tyven, går han foran. Men natta venter ikke på noen.
-    const t = s.hule || s.falk.laaner || paaOya(s.sp) ? null : s.tyven.maal;
+    const t = s.hule || s.falk.laaner || paaOya(s.sp) ? null : (s.tyven.maal ?? s.borghild.maal);
     if (!t) return l;
     return l[0] && NATTA.includes(l[0].id) ? [l[0], t, ...l.slice(1)] : [t, ...l];
 };

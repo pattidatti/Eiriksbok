@@ -9,6 +9,7 @@ import {
     erLeder,
     nedslag,
     rekkeAv,
+    graver,
     roter,
     ruller,
     sikter,
@@ -724,7 +725,7 @@ export class Effekter {
         kam.getWorldQuaternion(BLIKK);
         for (const k of kryp) {
             const a = ARTER[k.dyr];
-            if (k.t === 'varsel' && (sikter(k) || roter(k)))
+            if (k.t === 'varsel' && (sikter(k) || roter(k) || graver(k)))
                 // Ringene der det kommer til å treffe.
                 for (const q of nedslag(k)) {
                     if (vi >= this.vifter.length) break;

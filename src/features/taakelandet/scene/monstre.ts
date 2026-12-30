@@ -53,6 +53,8 @@ export type Syn = {
     fz?: number;
     /** Hvor urolig den sover, fra 0 til 1. */
     uro?: number;
+    /** Sekunder siden den ble dyttet utfor en kant, pluss én. */
+    utfor?: number;
 };
 
 /** Når kroppen lander etter at den er slått ut, når den løser seg opp, og når den er helt borte. */

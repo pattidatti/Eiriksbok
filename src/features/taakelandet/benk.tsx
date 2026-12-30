@@ -9,6 +9,7 @@ import { useMesterfaner } from './mesterfaner';
 import { VED_BENKEN } from './mestrene';
 import { Mestervindu } from './mestervindu';
 import { eies, laast, navnPaa, veien } from './oppskrift';
+import { synligOppskrift } from './regler/haug';
 import { Ramme } from './ramme';
 import { LITT, belonninger } from './regler/evner';
 import { gevinsten, utstyrFra } from './regler/neste';
@@ -131,7 +132,7 @@ const Valgt = ({ s, ikon, op, etter }: Felles & { op: Oppskrift; etter?: () => v
  */
 const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
-        alle = OPPSKRIFTER.filter((o) => o.benk === benk),
+        alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
         igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
         senere = alle

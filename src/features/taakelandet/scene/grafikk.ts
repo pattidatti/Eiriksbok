@@ -116,6 +116,13 @@ const TONE = [
 export const forsteSkala = (v: Bildevalg, flate: number, maks: number, m = maskin()) =>
     startskala(nivaAv(v), erSterkt(m.kort), flate, maks);
 
+/** Et land som er et annet sted enn eleven: kameraet der borte, og det som må skjules og vises for hver omgang. */
+export type Fjernt = {
+    readonly c: T.PerspectiveCamera;
+    foer(scene: T.Scene): void;
+    etter(scene: T.Scene): void;
+};
+
 /**
  * Tegner bildet. På Enkel går det rett til skjermen. På de andre tegnes verden i et bilde for seg, som kan være
  * mindre enn skjermen og gjøres skarpt til slutt.
@@ -514,20 +521,40 @@ export class Grafikk {
     }
     /** Sant til skjermkortet er klart. Da legges alt på plass, men ingenting tegnes. */
     venter = false;
+    /** Et land langt borte som tegnes bak alt annet, når eleven går på noe som beveger seg. Se ../haug.ts. */
+    fjern: Fjernt | null = null;
+    /** Tegner verden. Er landet et annet sted enn eleven, tegnes det først, og så det som er her. */
+    private alt() {
+        const { tegner: g, scene, c, fjern: f } = this;
+        if (!f) return g.render(scene, c);
+        const sk = g.shadowMap,
+            foer = [sk.autoUpdate, sk.needsUpdate, g.autoClear, !!this.paalegg?.visible];
+        // Skyggene her nede hører ikke til der borte, og kartet deres skal ikke tegnes to ganger.
+        sk.autoUpdate = sk.needsUpdate = false;
+        if (this.paalegg) this.paalegg.visible = false;
+        f.foer(scene);
+        g.render(scene, f.c);
+        f.etter(scene);
+        [sk.autoUpdate, sk.needsUpdate] = foer;
+        if (this.paalegg) this.paalegg.visible = foer[3];
+        g.autoClear = false;
+        g.render(scene, c);
+        g.autoClear = foer[2];
+    }
     tegn(dt: number) {
         const g = this.tegner;
         if (this.venter) return;
-        if (!this.egetBilde) return g.render(this.scene, this.c);
+        if (!this.egetBilde) return this.alt();
         if (!this.rik) {
             g.setRenderTarget(this.hoved);
-            g.render(this.scene, this.c);
+            this.alt();
             return this.paaSkjermen(this.hoved);
         }
         this.oppdater(dt);
         this.kask!.neste();
         const { hoved, glod, lys, ledd: L } = this;
         g.setRenderTarget(hoved);
-        g.render(this.scene, this.c);
+        this.alt();
         const auto = g.autoClear;
         g.autoClear = false;
         /* glød: ned i mindre og mindre bilder, og opp igjen */

@@ -6,12 +6,14 @@
 
 import { BYRADIUS, STED, elvVed, gulv, landsdel, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
+import { rist, rykket, utfor } from '../regler/haug';
 import {
     kongenRoper,
     VERV,
     alarm,
     sjefen,
     tilpassSjef,
+    tvistenRoper,
     jaktverdi,
     livFor,
     nyttKryp,
@@ -160,6 +162,8 @@ type Felt = {
     stoffer: Stoffer;
     vakt: Reirvakt;
     hule: Hule | null;
+    /** Det siste rykket på ryggen til trollungen. Se haug.ts. */
+    rykk?: number;
     tom: number;
     /** Nye reir og leirer venter til elevene har sagt hvem som er der fra før. */
     klar: number;
@@ -1087,9 +1091,10 @@ export class Tjener {
             k.sover = q.sover === true;
             if (nummer(q.vaken)) k.vaken = klem(q.vaken!, 0.2, 1);
             if (q.taaler === 'is' || q.taaler === 'ild') k.taaler = q.taaler;
-            if (f.hule && q.konge === true && k.dyr === 'kjempe') {
-                // Livet hans følger ikke styrken.
-                k.konge = true;
+            if (f.hule && (q.konge === true || q.tvist === true) && k.dyr === 'kjempe') {
+                // Livet deres følger ikke styrken.
+                if (q.konge) k.konge = true;
+                else k.tvist = true;
                 k.maks = f.hule.sted?.sjef?.liv ?? k.maks;
                 k.liv = klem(q.liv, 1, k.maks);
                 k.hjelp = klem(+q.hjelp! || 0, 0, 2);
@@ -1318,6 +1323,7 @@ export class Tjener {
             })),
             hendt: Treff[] = [],
             h = f.hule,
+            rygg = !!h?.sted?.plan?.rygg,
             o = {
                 stoffer: f.stoffer,
                 mal,
@@ -1333,6 +1339,7 @@ export class Tjener {
                     ? (a: number, b: number, c: number, d: number, r: number) =>
                           veienI(h, a, b, c, d, r)
                     : veienUte,
+                utfor: rygg ? utfor : undefined,
                 lengst: h ? 70 : 42,
                 // Den som sitter ved et bål eller er hjemme, er trygg for de små, akkurat som alene.
                 lys: h
@@ -1358,6 +1365,12 @@ export class Tjener {
                       .filter((k) => k.t === 'hjem' && k.liv < k.maks)
                       .map((k) => [k, k.liv] as const)
                 : [];
+        if (rygg) {
+            // Trollungen nyser. Alle på ryggen blir kastet samme vei.
+            const { nr, side } = rykket(Date.now() / 1000);
+            if (f.rykk !== undefined && f.rykk !== nr) rist(vaakne, -side);
+            f.rykk = nr;
+        }
         for (let n = 0; n < 2; n++) for (const k of vaakne) stegKryp(k, dt / 2, o, hendt);
         for (const [k, liv] of saaret)
             if (k.t === 'ro')
@@ -1367,7 +1380,7 @@ export class Tjener {
         this.hendt(f, rom, hendt);
         if (h?.sted?.plan) {
             ungeneRommer(f.liste);
-            for (const k of kongenRoper(f.liste)) {
+            for (const k of [...kongenRoper(f.liste), ...tvistenRoper(f.liste)]) {
                 k.id = this.nr++;
                 f.liste.push(k);
             }

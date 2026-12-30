@@ -417,7 +417,7 @@ export class Nett {
             case 'sammen':
                 return s.samspill.sammen(u[1], u[2], u[3], u[4]);
             case 'port':
-                return s.krims.aapne(u[1], true, !!u[2]);
+                return (s.haug.her ? s.haug : s.krims).aapne(u[1], true, !!u[2]);
             case 'opp':
                 return s.samspill.reist(u[1]);
             case 'tre':

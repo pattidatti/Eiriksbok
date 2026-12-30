@@ -61,7 +61,7 @@ export class Himmel {
     morgendis = 0;
     /** 0-1: tåke så tett at du bare ser det som er like ved deg. Båtturen legger den mellom øya og landet. */
     skodde = 0;
-    private kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
+    readonly kuppel: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
     private bilde = 1;
     private topp = new T.Color();
     private horisont = new T.Color();

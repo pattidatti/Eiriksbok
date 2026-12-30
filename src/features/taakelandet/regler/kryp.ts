@@ -1,5 +1,6 @@
 // Monstrene. Ren regning uten grafikk, så den kan kjøres i tester, i spillet og på tjeneren.
 
+import { DRONN, TVIST } from './haug';
 import { klem, vinkel, type Tilfeldig } from './tall';
 import { naerLinje, type Stoffer } from './stoffer';
 import type { Land } from './kart';
@@ -102,6 +103,10 @@ export type Kryp = {
     taaler?: 'is' | 'ild';
     /** Kong Krimskrams. Han tar fart og stuper mot deg, og treffer han en vegg, blir han svimmel. */
     konge?: boolean;
+    /** Øretvisten. Han graver seg ned og spretter opp under deg, og bare trommehinna velter ham. */
+    tvist?: boolean;
+    /** Den ble dyttet så hardt at den glir litt før den får feste igjen. */
+    glir?: number;
     /** Sekunder til han stuper igjen, og hvor mange ganger han har ropt på hjelp. */
     ladd?: number;
     hjelp?: number;
@@ -172,6 +177,8 @@ export type Omgivelse = {
     sperret?: (ax: number, az: number, bx: number, bz: number) => boolean;
     /** Neste punkt på veien mot målet, når det er vegger imellom. */
     veien?: (ax: number, az: number, bx: number, bz: number, r: number) => { x: number; z: number };
+    /** Er det en kant her, og går det så fort at den ikke klarer å stoppe? */
+    utfor?: (x: number, z: number, vx: number, vz: number) => boolean;
     lengst: number;
     /** Bål som holder de små monstrene unna: de går rundt i mørket utenfor lyset. */
     lys?: { x: number; z: number; r: number }[];
@@ -277,13 +284,18 @@ export const saarbar = (k: Kryp) =>
     k.sover
         ? 4
         : k.t === 'nede' || k.t === 'spis'
-          ? k.konge
+          ? k.konge || k.tvist
               ? 2
               : 1.5
           : // Så lenge kongen har gryta på hodet, preller det meste av.
             k.konge && harGryta(k)
             ? 0.5
-            : 1;
+            : // Skallet til Øretvisten er hardt, og under jorda når du ham nesten ikke.
+              k.tvist
+              ? graver(k)
+                  ? 0.05
+                  : 0.4
+              : 1;
 /** Det kongen har på seg, faller av når han mister livet sitt: først gryta, så kappa. */
 export const KONGEDEL = { gryte: 0.68, kappe: 0.34 };
 export const harGryta = (k: Kryp) => k.liv > k.maks * KONGEDEL.gryte;
@@ -303,10 +315,35 @@ export const kongenRoper = (l: Kryp[]): Kryp[] => {
         return t;
     });
 };
+/** Halvveis slått kaller Øretvisten på lusa si. Svarer med de nye. */
+export const tvistenRoper = (l: Kryp[]): Kryp[] => {
+    const k = l.find((q) => q.tvist && q.t !== 'dod');
+    if (!k) return [];
+    const n = k.liv < k.maks * 0.3 ? 2 : k.liv < k.maks * 0.65 ? 1 : 0;
+    if (n <= (k.hjelp ?? 0)) return [];
+    k.hjelp = n;
+    return [0, 1, 2].map((i) => {
+        const t = nyttKryp(
+            'edderkopp',
+            k.hx + Math.sin(i * 2.1) * 10,
+            k.hz + Math.cos(i * 2.1) * 9 - 4,
+            1
+        );
+        t.sint = 20;
+        return t;
+    });
+};
 /** Når kongen er falt, vil ingen av de små slåss mer. */
 export const ungeneRommer = (l: Kryp[]) => {
-    const k = l.find((q) => q.konge && q.t === 'dod');
+    const k = l.find((q) => (q.konge || q.tvist) && q.t === 'dod');
     if (!k) return;
+    // Lusa til Øretvisten klarer seg ikke uten ham.
+    if (k.tvist) {
+        for (const t of l)
+            if (t.t !== 'dod' && t.dyr === 'edderkopp' && t.z > 100)
+                Object.assign(t, { t: 'dod', tid: 0, liv: 0 });
+        return;
+    }
     for (const t of l) {
         if (t.redd || t.t === 'dod' || t.dyr !== 'tusse' || Math.hypot(t.x - k.x, t.z - k.z) > 34)
             continue;
@@ -321,6 +358,8 @@ export const ungeneRommer = (l: Kryp[]) => {
 /** Verdiene `slag` har når vakten løfter hornet, og når kasteren sikter. Over STEIN er resten avstanden i kvarte meter. */
 const HORN = 2,
     STEIN = 10;
+/** Øretvisten er under gulvet og på vei mot deg. */
+export const graver = (k: Pick<Kryp, 'slag'>) => k.slag === TVIST.grav.slag;
 export const HORNTID = 1.5,
     STEINTID = 1.05,
     /** Så langt fra midten av ringen treffer steinen. */
@@ -337,6 +376,7 @@ export const roter = (k: Pick<Kryp, 'slag'>) => k.slag >= ROT;
 /** Midten av hver ring der noe kommer til å treffe: én for en stein, fem for røttene. */
 export const nedslag = (k: Pick<Kryp, 'x' | 'z' | 'r' | 'slag'>) => {
     if (sikter(k)) return [{ ...steinmaal(k), r: STEINBREDDE }];
+    if (graver(k)) return [{ x: k.x, z: k.z, r: TVIST.grav.r }];
     if (!roter(k)) return [];
     const d = (k.slag - ROT) / 4,
         x = k.x + Math.sin(k.r) * d,
@@ -361,7 +401,7 @@ export const treffesAv = (k: Pick<Kryp, 'x' | 'z' | 'r' | 'slag'>, x: number, z:
     return nedslag(k).some((q) => Math.hypot(q.x - x, q.z - z) < q.r + r);
 };
 /** Et slag som treffer et sted du kan se, og ikke der våpenet lander. */
-export const langt = (k: Pick<Kryp, 'slag'>) => sikter(k) || ruller(k) || roter(k);
+export const langt = (k: Pick<Kryp, 'slag'>) => sikter(k) || ruller(k) || roter(k) || graver(k);
 /** Hvor lang tid den bruker på å gjøre seg klar akkurat nå. */
 export const varseltid = (k: Pick<Kryp, 'dyr' | 't' | 'slag'>) =>
     blaaser(k)
@@ -372,7 +412,9 @@ export const varseltid = (k: Pick<Kryp, 'dyr' | 't' | 'slag'>) =>
             ? 1.35
             : roter(k)
               ? 1.55
-              : ARTER[k.dyr].varsel;
+              : graver(k)
+                ? TVIST.grav.tid
+                : ARTER[k.dyr].varsel;
 /** Kong Krimskrams har også et slag nummer 2, men han stormer. */
 export const blaaser = (k: Pick<Kryp, 't' | 'slag' | 'dyr'>) =>
     k.dyr === 'tusse' && k.t === 'varsel' && k.slag === HORN;
@@ -433,11 +475,19 @@ export const skad = (
         d = Math.hypot(dx, dz) || 1;
     k.vx += ((dx / d) * dytt * (dekket ? 0.3 : 1)) / a.tung;
     k.vz += ((dz / d) * dytt * (dekket ? 0.3 : 1)) / a.tung;
+    if (a.tung < 2 && dytt > 5) k.glir = 0.2;
     if (k.liv <= 0) {
         k.liv = 0;
         k.t = 'dod';
         k.tid = 0;
         hendt.push({ slag: 'dod', fra: k });
+    } else if (k.tvist && Math.abs(dytt - DRONN) < 0.01) {
+        // Trommehinna drønner, og han ruller over på ryggen.
+        if (k.t !== 'nede') hendt.push({ slag: 'svimmel', fra: k });
+        k.t = 'nede';
+        k.tid = TVIST.velt;
+        k.slag = 0;
+        k.vx = k.vz = 0;
     } else if (a.tung < 2 && dytt > 0 && (dytt > 5 || blaaste) && k.t !== 'slag') {
         k.t = 'pust';
         // Et tungt slag i skjoldet gjør at den mister det et øyeblikk.
@@ -510,7 +560,7 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         return;
     }
     k.tid -= dt;
-    if (k.konge && (k.t === 'jag' || k.t === 'pust')) k.ladd = (k.ladd ?? 2.5) - dt;
+    if ((k.konge || k.tvist) && (k.t === 'jag' || k.t === 'pust')) k.ladd = (k.ladd ?? 2.5) - dt;
     k.kald = r && r.is > 0 && k.taaler !== 'is' ? 1 : Math.max(0, k.kald - dt);
     k.olje = r && r.olje > 0 ? 8 : Math.max(0, k.olje - dt);
     // Inne i røyk mister den deg av syne.
@@ -660,6 +710,15 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                 hendt.push({ slag: 'varsel', fra: k });
                 break;
             }
+            if (k.tvist && (k.ladd ?? 1) <= 0 && naer < 24) {
+                k.t = 'varsel';
+                k.slag = TVIST.grav.slag;
+                k.tid = TVIST.grav.tid;
+                // Halvveis slått blir han sint, og graver oftere.
+                k.ladd = TVIST.grav.hvert * (k.liv < k.maks / 2 ? 0.68 : 1);
+                hendt.push({ slag: 'brol', fra: k });
+                break;
+            }
             // Ilden skremmer de små. De går rundt deg i mørket til de blir sinte nok.
             const ild =
                 a.tung < 2 &&
@@ -721,6 +780,10 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                 k.slag = 0;
                 hendt.push({ slag: 'horn', fra: k });
                 break;
+            }
+            if (graver(k) && mal && k.tid > TVIST.grav.stopp && naer > 0.4) {
+                k.r = Math.atan2(mal.x - k.x, mal.z - k.z);
+                mot(mal.x, mal.z, TVIST.grav.fart);
             }
             if (mal && !langt(k) && k.tid > a.varsel * 0.4)
                 k.r += klem(vinkel(k.r, Math.atan2(mal.x - k.x, mal.z - k.z)), -3 * dt, 3 * dt);
@@ -906,7 +969,8 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
     // Små dyr som løper på is, faller lett.
     if (r && r.is > 0 && a.tung <= 2 && vil > a.fart * 0.9 && o.r() < dt * 0.9)
         velt(k, 1.7, hendt, 'sklir');
-    const f = Math.min(1, dt * glatt);
+    if ((k.glir ?? 0) > 0) k.glir! -= dt;
+    const f = Math.min(1, dt * (o.utfor && (k.glir ?? 0) > 0 ? 0.8 : glatt));
     const stuper = k.t === 'slag' && k.konge && k.slag === 2;
     if (stuper) {
         // Farten er satt over. Ingenting bremser ham før veggen gjør det.
@@ -918,6 +982,15 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
         k.vz *= Math.exp(-5 * dt);
     }
     const p = { x: k.x + k.vx * dt, z: k.z + k.vz * dt };
+    if (a.tung <= 2 && o.utfor?.(p.x, p.z, k.vx, k.vz)) {
+        // Over kanten og ned.
+        k.x = p.x;
+        k.z = p.z;
+        k.t = 'dod';
+        k.liv = k.tid = 0;
+        hendt.push({ slag: 'dod', fra: k });
+        return;
+    }
     o.kolliderer(p, breddeAv(k));
     if (stuper && Math.hypot(p.x - k.x, p.z - k.z) < STUP.fart * dt * 0.55) {
         // Rett i veggen. Nå er det din tur.

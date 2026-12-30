@@ -4,7 +4,7 @@
 import { SETT, alleFunn, harGjort, type Funn } from './regler/funn';
 import { FESTNINGER } from './regler/festninger';
 import { erFri } from './regler/gardene';
-import { HULER } from './regler/huler';
+import { AAPNINGER } from './regler/huler';
 import { DALGROTTA, STED } from './regler/kart';
 import { storleirI } from './regler/storleirer';
 import { LYSENE } from './regler/spiller';
@@ -32,7 +32,7 @@ export const kartmerker = (s: Spill): Kartmerke[] => {
     for (const f of alle ?? [])
         if (harGjort(sp, f, SETT))
             ut.push({ x: f.x, z: f.z, navn: f.navn, slag: 'funn', tegn: FUNNTEGN[f.slag] });
-    for (const h of HULER)
+    for (const h of AAPNINGER)
         if (sp.gjort[`hule:${h.id}`])
             ut.push({ x: h.x, z: h.z, navn: h.navn, slag: 'hule', tegn: 'hule' });
     if (sp.gjort.hule || samfunn.kart.harSett(DALGROTTA.x, DALGROTTA.z))

@@ -1,5 +1,6 @@
 // De små, hemmelige hulene. De står ikke på noe kart før noen har funnet dem.
 
+import { FURUA, HAUGPLAN, TVIST } from './haug';
 import { KRIMSPLAN, type Plan } from './krims';
 import type { Dyr } from './kryp';
 import type { Tingen } from './ting';
@@ -8,7 +9,7 @@ export type Hulekjempe = {
     navn: string;
     under: string;
     /** Det som ligger igjen på gulvet der den slår. */
-    slag: 'is' | 'ild' | 'konge';
+    slag: 'is' | 'ild' | 'konge' | 'tvist';
     niva: number;
     /** Livet, når det ikke skal følge nivået. */
     liv?: number;
@@ -325,14 +326,49 @@ export const HULER: Smaahule[] = (
                 ['suppe', 2],
             ],
         },
+        {
+            // Ryggen til trollungen. Du kommer opp fra den bøyde furua. Se haug.ts.
+            id: 'haug',
+            navn: 'Trollryggen',
+            om: 'Du er på ryggen til en trollunge',
+            rykte: 'Øst for byen ligger en haug som snorker.',
+            x: FURUA.x,
+            z: FURUA.z,
+            r: 0.4,
+            sone: 0,
+            dyp: 6,
+            hvem: [[], [['tusse', 6]], [], [['edderkopp', 3]], [['tusse', 3]], [['kjempe', 1]]],
+            sjef: {
+                navn: TVIST.navn,
+                under: 'Slå på trommehinna når den lyser!',
+                slag: 'tvist',
+                niva: 6,
+                liv: TVIST.liv,
+                farge: [1, 1, 1],
+                oye: '#d6ff5c',
+            },
+            plan: HAUGPLAN,
+            kobber: 150,
+            skatt: [
+                ['oerevoks', 4],
+                ['trollhaar', 4],
+                ['gullskaal', 1],
+            ],
+        },
     ] satisfies Raa[] as Raa[]
 ).map((h, nr) => ({ ...h, nr }));
+
+/** De som har en åpning i berget. Ryggen til trollungen har ingen. */
+export const AAPNINGER = HULER.filter((h) => !h.plan?.rygg);
 
 /** Tallet hula bygges av. Den ser lik ut for alle, og er ny i morgen. */
 export const huletall = (h: Smaahule, dag: number) => 20000 + h.nr * 1000 + (dag % 1000);
 /** Hvilken liten hule tallet hører til, eller null for Dalgrotta. */
 export const smaahule = (fro: number): Smaahule | null =>
     fro >= 20000 ? (HULER[Math.floor((fro - 20000) / 1000)] ?? null) : null;
+
+/** Ryggen til trollungen. */
+export const TROLLRYGGEN = HULER.find((h) => h.id === 'haug')!;
 
 /** Hula til Kong Krimskrams. */
 export const KRIMSHULA = HULER.find((h) => h.id === 'krims')!;

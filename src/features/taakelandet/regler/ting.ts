@@ -29,7 +29,12 @@ export type Tingen =
     | 'suppe'
     | 'gullskaal'
     | 'fisk'
-    | 'fiskesuppe';
+    | 'fiskesuppe'
+    | 'trollhaar'
+    | 'oerevoks'
+    | 'gripekrok'
+    | 'kloepinne'
+    | 'oerepropp';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -82,6 +87,11 @@ export const TING: Record<Tingen, Info> = {
     fisk:        { navn: 'Fisk', stabel: 20, pris: 3, slag: 'vare', om: 'Fersk fra vannet. Kok suppe av den.' },
     fiskesuppe:  { navn: 'Fiskesuppe', stabel: 10, pris: 11, slag: 'mat', om: 'Gir 35 liv og full pust.' },
     gullskaal:   { navn: 'Gullskål', stabel: 5, pris: 30, slag: 'skatt', om: 'Gammel og verdifull. Selg den i byen.' },
+    trollhaar:   { navn: 'Trollhår', stabel: 20, pris: 5, slag: 'vare', om: 'Tykt som tau, og mye sterkere. Fra ryggen til et troll.' },
+    oerevoks:    { navn: 'Ørevoks', stabel: 20, pris: 12, slag: 'vare', om: 'Gult som gull. Ikke lukt på det.' },
+    gripekrok:   { navn: 'Gripekrok', stabel: 1, pris: 36, slag: 'vare', om: 'Kast den, og hold deg fast.' },
+    kloepinne:   { navn: 'Kløpinne', stabel: 1, pris: 20, slag: 'vare', om: 'Tre meter lang. Laget for en veldig stor rygg.' },
+    oerepropp:   { navn: 'Ørepropper', stabel: 1, pris: 34, slag: 'vare', om: 'Myke og tette. Nå hører du ingen som hvisker.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -245,6 +255,11 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('hjelmstjerne', 'smie',      'smi',    35, 520, [['stjernemalm', 5], ['jernbarre', 3]], paa('hjelm', 5)),
     o('skjoldstjerne', 'smie',     'smi',    36, 560, [['stjernemalm', 6], ['jernbarre', 4]], paa('skjold', 5)),
     o('klaerstjerne', 'smie',      'smi',    37, 800, [['stjernemalm', 10], ['jernbarre', 6]], paa('klaer', 5)),
+    // Til oppdraget om haugen. Se haug.ts for når du ser dem.
+    o('gripekrok',  'smie',        'smi',    1,  60, [['barre', 2], ['tau', 1]], ting('gripekrok')),
+    o('kloepinne',  'arbeidsbenk', 'snekre', 1,  60, [['tre', 4], ['trollhaar', 2]], ting('kloepinne')),
+    o('oerepropp',  'arbeidsbenk', 'sy',     1,  60, [['oerevoks', 2], ['trollhaar', 1]], ting('oerepropp')),
+    o('tauHaar',    'arbeidsbenk', 'snekre', 1,  16, [['trollhaar', 1]], ting('tau', 3)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),
     o('stek',       'gryte',       'koke',   1,  12, [['kjott', 1]], ting('stek')),

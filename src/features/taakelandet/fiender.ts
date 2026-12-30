@@ -1,5 +1,6 @@
 // Hvem som bor hvor ute i verden, og hva som skjer når de slår, faller og dør.
 
+import { utfor } from './regler/haug';
 import { BYRADIUS } from './regler/kart';
 import {
     ARTER,
@@ -265,6 +266,7 @@ export class Fiender {
                 seer: s.hule?.seer,
                 sperret: s.hule ? undefined : sperretUte,
                 veien: s.hule ? s.hule.veien : veienUte,
+                utfor: s.haug.her ? utfor : undefined,
                 lengst: s.hule ? 70 : 42,
                 lys: s.hule ? undefined : [...this.lys, ...this.hjem],
             };
@@ -280,6 +282,7 @@ export class Fiender {
             { land } = FALL[k.dyr],
             sjef = k.dyr === 'kjempe',
             tung = ARTER[k.dyr].tung > 2;
+        if (s.haug.falt(k, v, dt)) return;
         if (v.fx === undefined) {
             // Kom støtet fra et sted vi vet om, faller den den veien. Ellers bort fra eleven.
             const vet = Math.hypot(k.vx, k.vz) > 0.8,
@@ -344,7 +347,7 @@ export class Fiender {
             const v = this.syn.get(k.id)!,
                 y = s.gulv(k.x, k.z);
             if (k.t === 'dod') this.fall(k, v, dt);
-            v.y += (y - v.y) * Math.min(1, dt * 14);
+            if (!v.utfor) v.y += (y - v.y) * Math.min(1, dt * 14);
             v.vis = Math.min(1, v.vis + dt * 3);
             v.fase +=
                 (dt * k.fart * (k.dyr === 'troll' || k.dyr === 'kjempe' ? 5.2 : 13)) /
@@ -477,7 +480,8 @@ export class Fiender {
                 });
                 break;
             case 'svimmel':
-                s.krims.svimmel(k);
+                if (k.tvist) s.haug.veltet(k);
+                else s.krims.svimmel(k);
                 break;
             case 'spiser':
                 lyd('gurgl', v);
