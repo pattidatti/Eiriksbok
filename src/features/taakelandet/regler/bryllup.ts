@@ -161,17 +161,20 @@ export const VENDINGER: number[][] = [
 export const SLAATT = 4;
 /** Så langt unna får et strøk være, i slag. */
 const SLARK = 0.36;
+/** Lyden bruker litt tid ut av en telefon. Kommer alle strøkene like mye for sent, er det fortsatt riktig. */
+const ETTER = [0, 0.12, 0.24, 0.36];
 /** Spilte du det samme som ham? Du får bomme på ett strøk. */
-export const riktigVending = (fasit: number[], dine: number[]) => {
-    const igjen = [...dine];
-    let feil = 0;
-    for (const f of fasit) {
-        const i = igjen.findIndex((d) => Math.abs(d - f) <= SLARK);
-        if (i < 0) feil++;
-        else igjen.splice(i, 1);
-    }
-    return feil + igjen.length <= 1;
-};
+export const riktigVending = (fasit: number[], dine: number[]) =>
+    ETTER.some((sent) => {
+        const igjen = [...dine];
+        let feil = 0;
+        for (const f of fasit) {
+            const i = igjen.findIndex((d) => Math.abs(d - sent - f) <= SLARK);
+            if (i < 0) feil++;
+            else igjen.splice(i, 1);
+        }
+        return feil + igjen.length <= 1;
+    });
 
 /* ---------- brudgommen ---------- */
 export const GYLLEN = { navn: 'Brudgommen Gyllenhale', liv: 1100, niva: 8 };

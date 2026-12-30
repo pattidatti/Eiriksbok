@@ -542,9 +542,11 @@ export class Bryllup {
         return traff(avstandTilSlag(this.fele.slag, this.fele.bpm));
     }
     /** Eleven trykket på slagknappen. Svarer ja når trykket er brukt opp her. */
-    slag() {
+    slag(holdt = false) {
         const { s, scene } = this;
         if (!scene) return false;
+        // En finger ligger på knappen i mange bilder. Ett trykk er likevel bare ett strøk og ett dansetrinn.
+        if (holdt && (this.laerer || this.danser)) return true;
         if (this.laerer) {
             this.svarer();
             return true;

@@ -75,6 +75,16 @@ describe('takta', () => {
     it('går fortere to ganger', () => {
         expect([1, 0.5, 0.1].map((u) => B.kampdel(u * 100, 100))).toEqual([0, 1, 2]);
     });
+    it('tåler at lyden kommer sent ut av telefonen, men ikke at du spiller noe annet', () => {
+        for (const f of B.VENDINGER)
+            expect(
+                B.riktigVending(
+                    f,
+                    f.map((t) => t + 0.5)
+                )
+            ).toBe(true);
+        expect(B.riktigVending(B.VENDINGER[2], [0, 1, 2])).toBe(false);
+    });
     it('tåler én feil i slåtten, men ikke to', () => {
         for (const f of B.VENDINGER) {
             expect(f.at(-1)!).toBeLessThan(B.SLAATT);
