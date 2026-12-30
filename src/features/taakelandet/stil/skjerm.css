@@ -650,7 +650,7 @@
 .taake-belte button:active {
     transform: scale(0.9);
 }
-.taake-belte .puls::after {
+.taake-belte .mat.puls::after {
     content: 'Spis';
     position: absolute;
     bottom: calc(100% + 0.1em);
@@ -660,7 +660,7 @@
     font-weight: 900;
 }
 /* Livet til kjempa står rett over beltet. Da holder det at maten banker. */
-.taake-hud:has(> .taake-sjef) .taake-belte .puls::after {
+.taake-hud:has(> .taake-sjef) .taake-belte .mat.puls::after {
     content: none;
 }
 
@@ -1539,6 +1539,15 @@
 /* ---------- vern ---------- */
 .taake-rute.vern {
     --farge: #56808c;
+}
+/* Banker når noen hever våpenet mot deg. */
+.taake-belte .vern.puls {
+    animation: taake-vern 0.7s ease-in-out infinite alternate;
+}
+@keyframes taake-vern {
+    to {
+        scale: 1.25;
+    }
 }
 .taake-belte .vern {
     margin-right: 0.5em;

@@ -64,6 +64,12 @@
           "hits": 2
         },
         {
+          "title": "Tilbud og etterspørsel: Slik blir prisen til",
+          "url": "/samfunnskunnskap/okonomi/tilbud-og-ettersporsel",
+          "subject": "samfunnskunnskap",
+          "hits": 5
+        },
+        {
           "title": "Uavhengighetserklæringen",
           "url": "/historie/den-amerikanske-revolusjonen/uavhengighetserklaeringen",
           "subject": "historie",
@@ -154,6 +160,12 @@
           "url": "/historie/andre-verdenskrig/bakgrunn",
           "subject": "historie",
           "hits": 3
+        },
+        {
+          "title": "Hva er geopolitikk?",
+          "url": "/samfunnskunnskap/geopolitikk/hva-er-geopolitikk",
+          "subject": "samfunnskunnskap",
+          "hits": 1
         },
         {
           "title": "Konsekvenser: Et nytt Europa",
@@ -508,6 +520,12 @@
           "hits": 14
         },
         {
+          "title": "Argumentasjonsfeil: Slik avslører du dårlige argumenter",
+          "url": "/norsk/retorikk/argumentasjonsfeil",
+          "subject": "norsk",
+          "hits": 2
+        },
+        {
           "title": "Aristoteles",
           "url": "/krle/filosofi/aristoteles",
           "subject": "krle",
@@ -708,6 +726,12 @@
           "url": "/historie/romerriket/legitimitet-og-kristendom",
           "subject": "historie",
           "hits": 1
+        },
+        {
+          "title": "Rettferdig krig: Kan krig noen gang være rett?",
+          "url": "/krle/etikk/rettferdig-krig",
+          "subject": "krle",
+          "hits": 10
         }
       ],
       "aliasSlugs": [
@@ -1373,6 +1397,12 @@
           "hits": 6
         },
         {
+          "title": "Ettbarnspolitikken i Kina",
+          "url": "/samfunnskunnskap/demografi/ettbarnspolitikken",
+          "subject": "samfunnskunnskap",
+          "hits": 2
+        },
+        {
           "title": "Kina som supermakt",
           "url": "/historie/kinas-historie/kina-supermakt",
           "subject": "historie",
@@ -1472,6 +1502,12 @@
         {
           "title": "Kjendismakt og influensere",
           "url": "/samfunnskunnskap/mennesket-kultur-samfunn/kjendismakt",
+          "subject": "samfunnskunnskap",
+          "hits": 1
+        },
+        {
+          "title": "USA og Kina: Kampen om å være størst",
+          "url": "/samfunnskunnskap/geopolitikk/usa-og-kina",
           "subject": "samfunnskunnskap",
           "hits": 1
         }
@@ -1626,6 +1662,12 @@
       "aliases": [],
       "links": [],
       "mentionedIn": [
+        {
+          "title": "Filmmusikk: Musikken som forteller deg hva du skal føle",
+          "url": "/musikk/musikkhistorie/filmmusikk",
+          "subject": "musikk",
+          "hits": 1
+        },
         {
           "title": "Folkemusikk: Hardingfela, slåtter og kveding",
           "url": "/musikk/musikkhistorie/folkemusikk",
@@ -2323,6 +2365,12 @@
       "links": [],
       "mentionedIn": [
         {
+          "title": "Arabisk nasjonalisme: Drømmen om én arabisk nasjon",
+          "url": "/historie/dekolonisering/arabisk-nasjonalisme",
+          "subject": "historie",
+          "hits": 22
+        },
+        {
           "title": "Den kalde krigen i Midtøsten",
           "url": "/historie/midtoesten/kald-krig-midtosten",
           "subject": "historie",
@@ -2587,7 +2635,7 @@
           "title": "Første verdenskrig: En oversikt",
           "url": "/historie/forste-verdenskrig/oversikt",
           "subject": "historie",
-          "hits": 2
+          "hits": 3
         }
       ],
       "aliasSlugs": []
@@ -3335,6 +3383,12 @@
           "hits": 1
         },
         {
+          "title": "Konfliktrådet: Å møte den du gjorde vondt",
+          "url": "/samfunnskunnskap/rettsstaten/konfliktradet",
+          "subject": "samfunnskunnskap",
+          "hits": 1
+        },
+        {
           "title": "Nasjonalromantikken: Da Norge fant sin sjel",
           "url": "/norsk/litteraturhistorie/nasjonalromantikken",
           "subject": "norsk",
@@ -3351,6 +3405,12 @@
           "url": "/norsk/litteraturhistorie/realismen",
           "subject": "norsk",
           "hits": 3
+        },
+        {
+          "title": "Roller: Du er ikke den samme overalt",
+          "url": "/samfunnskunnskap/samfunnet-og-deg/roller",
+          "subject": "samfunnskunnskap",
+          "hits": 1
         },
         {
           "title": "Roman",
@@ -3512,6 +3572,12 @@
           "url": "/krle/etikk/naturrett",
           "subject": "krle",
           "hits": 4
+        },
+        {
+          "title": "Rettferdig krig: Kan krig noen gang være rett?",
+          "url": "/krle/etikk/rettferdig-krig",
+          "subject": "krle",
+          "hits": 1
         }
       ],
       "aliasSlugs": []
@@ -3633,6 +3699,12 @@
           "hits": 2
         },
         {
+          "title": "Kappløpet mot Sydpolen",
+          "url": "/historie/norge-i-moderne-tid/kapplopet-mot-sydpolen",
+          "subject": "historie",
+          "hits": 1
+        },
+        {
           "title": "Kristningen og Vikingtidens Slutt",
           "url": "/historie/vikingtiden/kristningen-av-norge",
           "subject": "historie",
@@ -3643,6 +3715,12 @@
           "url": "/historie/lov-og-rett/magnus-landslov",
           "subject": "historie",
           "hits": 2
+        },
+        {
+          "title": "Modernismen: Da diktene brøt reglene",
+          "url": "/norsk/litteraturhistorie/modernismen",
+          "subject": "norsk",
+          "hits": 1
         },
         {
           "title": "Monarkiet: Fra Guds nåde til folkets konge",
@@ -3757,6 +3835,12 @@
           "url": "/samfunnskunnskap/styringsformer/opplysningstid",
           "subject": "samfunnskunnskap",
           "hits": 2
+        },
+        {
+          "title": "Opplysningstiden: Latter som skulle gjøre folk klokere",
+          "url": "/norsk/litteraturhistorie/opplysningstiden-i-litteraturen",
+          "subject": "norsk",
+          "hits": 1
         },
         {
           "title": "Pliktetikk",
@@ -3926,6 +4010,12 @@
         {
           "title": "Dopapirets historie",
           "url": "/historie/industriell-revolusjon/dopapirets-historie",
+          "subject": "historie",
+          "hits": 1
+        },
+        {
+          "title": "Energi: Fra muskelkraft til kull, olje og sol",
+          "url": "/historie/industriell-revolusjon/energi",
           "subject": "historie",
           "hits": 1
         },
@@ -4910,6 +5000,18 @@
           "hits": 5
         },
         {
+          "title": "Klasse i Norge: Finnes det fortsatt?",
+          "url": "/samfunnskunnskap/samfunnet-og-deg/klasse-i-norge",
+          "subject": "samfunnskunnskap",
+          "hits": 2
+        },
+        {
+          "title": "Roller: Du er ikke den samme overalt",
+          "url": "/samfunnskunnskap/samfunnet-og-deg/roller",
+          "subject": "samfunnskunnskap",
+          "hits": 1
+        },
+        {
           "title": "Uavhengighetserklæringen",
           "url": "/historie/den-amerikanske-revolusjonen/uavhengighetserklaeringen",
           "subject": "historie",
@@ -5218,6 +5320,12 @@
       "aliases": [],
       "links": [],
       "mentionedIn": [
+        {
+          "title": "Modernismen: Da diktene brøt reglene",
+          "url": "/norsk/litteraturhistorie/modernismen",
+          "subject": "norsk",
+          "hits": 1
+        },
         {
           "title": "Nyromantikken: Mystikk, sjel og underbevissthet",
           "url": "/norsk/litteraturhistorie/ny-romantikken",
@@ -5810,6 +5918,12 @@
           "url": "/historie/norsk-middelalder/norgesveldet",
           "subject": "historie",
           "hits": 5
+        },
+        {
+          "title": "Skatt: Hvorfor betaler vi, og hvem betaler mest?",
+          "url": "/samfunnskunnskap/okonomi/skatt",
+          "subject": "samfunnskunnskap",
+          "hits": 1
         }
       ],
       "aliasSlugs": [
@@ -6444,6 +6558,12 @@
           "hits": 4
         },
         {
+          "title": "Klasse i Norge: Finnes det fortsatt?",
+          "url": "/samfunnskunnskap/samfunnet-og-deg/klasse-i-norge",
+          "subject": "samfunnskunnskap",
+          "hits": 1
+        },
+        {
           "title": "Makt og legitimitet: Hvorfor styres vi?",
           "url": "/samfunnskunnskap/styringsformer/makt-og-legitimitet",
           "subject": "samfunnskunnskap",
@@ -7047,6 +7167,12 @@
           "url": "/musikk/musikkhistorie/protestmusikk",
           "subject": "musikk",
           "hits": 2
+        },
+        {
+          "title": "Sanksjoner: Å straffe et land uten krig",
+          "url": "/samfunnskunnskap/geopolitikk/sanksjoner",
+          "subject": "samfunnskunnskap",
+          "hits": 1
         }
       ],
       "aliasSlugs": []
@@ -7091,7 +7217,14 @@
       "tags": [],
       "aliases": [],
       "links": [],
-      "mentionedIn": [],
+      "mentionedIn": [
+        {
+          "title": "Første verdenskrig: En oversikt",
+          "url": "/historie/forste-verdenskrig/oversikt",
+          "subject": "historie",
+          "hits": 2
+        }
+      ],
       "aliasSlugs": []
     },
     {
@@ -7952,6 +8085,12 @@
           "hits": 3
         },
         {
+          "title": "Den fjerde statsmakt: Hvem passer på dem som bestemmer?",
+          "url": "/samfunnskunnskap/styringsformer/den-fjerde-statsmakt",
+          "subject": "samfunnskunnskap",
+          "hits": 12
+        },
+        {
           "title": "Den naturlige renten",
           "url": "/samfunnskunnskap/okonomi/naturlig-rente",
           "subject": "samfunnskunnskap",
@@ -8295,6 +8434,12 @@
       "aliases": [],
       "links": [],
       "mentionedIn": [
+        {
+          "title": "Modernismen: Da diktene brøt reglene",
+          "url": "/norsk/litteraturhistorie/modernismen",
+          "subject": "norsk",
+          "hits": 2
+        },
         {
           "title": "Nyromantikken: Mystikk, sjel og underbevissthet",
           "url": "/norsk/litteraturhistorie/ny-romantikken",
@@ -8724,6 +8869,12 @@
           "hits": 1
         },
         {
+          "title": "Modernismen: Da diktene brøt reglene",
+          "url": "/norsk/litteraturhistorie/modernismen",
+          "subject": "norsk",
+          "hits": 1
+        },
+        {
           "title": "Novelle",
           "url": "/norsk/tekstsjangre/novelle",
           "subject": "norsk",
@@ -8820,6 +8971,12 @@
         {
           "title": "René Descartes",
           "url": "/krle/filosofi/descartes",
+          "subject": "krle",
+          "hits": 1
+        },
+        {
+          "title": "Rettferdig krig: Kan krig noen gang være rett?",
+          "url": "/krle/etikk/rettferdig-krig",
           "subject": "krle",
           "hits": 1
         },
@@ -8960,6 +9117,12 @@
         {
           "title": "Hvem eier vikingene?",
           "url": "/historie/historiens-store-gater/hvem-eier-vikingene",
+          "subject": "historie",
+          "hits": 1
+        },
+        {
+          "title": "Krigsseilerne",
+          "url": "/historie/andre-verdenskrig/krigsseilerne",
           "subject": "historie",
           "hits": 1
         },
@@ -9124,6 +9287,12 @@
       "links": [],
       "mentionedIn": [
         {
+          "title": "Første verdenskrig: En oversikt",
+          "url": "/historie/forste-verdenskrig/oversikt",
+          "subject": "historie",
+          "hits": 1
+        },
+        {
           "title": "Hvem hadde skylda for første verdenskrig?",
           "url": "/historie/historiens-store-gater/skylda-for-forste-verdenskrig",
           "subject": "historie",
@@ -9284,6 +9453,12 @@
           "url": "/historie/kinas-historie/kina-supermakt",
           "subject": "historie",
           "hits": 5
+        },
+        {
+          "title": "USA og Kina: Kampen om å være størst",
+          "url": "/samfunnskunnskap/geopolitikk/usa-og-kina",
+          "subject": "samfunnskunnskap",
+          "hits": 1
         }
       ],
       "aliasSlugs": []

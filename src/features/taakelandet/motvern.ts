@@ -54,6 +54,15 @@ export class Motvern {
         this.vent(VERNVENT);
         gjor(s.sp, 'vern');
         lyd('sving', 0.5);
+        // Et blaff foran deg viser hvor skjoldet dekker.
+        s.effekter.sprut(
+            j.x + Math.sin(j.r) * 0.8,
+            j.y + 1.3,
+            j.z + Math.cos(j.r) * 0.8,
+            10,
+            ['#8fd0ff', '#ffffff'],
+            { fart: 2.5, opp: 1, s: 0.16, liv: VERNTID, g: 0, glo: true }
+        );
         // Kombo 0 og redskap 3 betyr skjoldet opp. Da ser de andre det.
         if (s.nett?.naer) s.nett.si(['s', 0, 3], true);
     }

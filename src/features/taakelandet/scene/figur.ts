@@ -1006,7 +1006,8 @@ export class Folk {
         if (f.vern) {
             Z.vs = -1.35;
             Z.va = -0.75;
-            Z.vu = -0.15;
+            // Ut til siden, så du ser skjoldet også bakfra.
+            Z.vu = 0.55;
         }
         // Skulderen følger armen: fram, bak og opp.
         const skulder = (s: number) => klem(-s - 1.2, 0, 1.5) * 0.035,

@@ -888,50 +888,58 @@
   "_unmapped": [
     {
       "tag": "historie",
-      "count": 361
-    },
-    {
-      "tag": "teknologi",
-      "count": 75
-    },
-    {
-      "tag": "dekolonisering",
-      "count": 74
+      "count": 362
     },
     {
       "tag": "økonomi",
-      "count": 73
+      "count": 95
+    },
+    {
+      "tag": "teknologi",
+      "count": 78
+    },
+    {
+      "tag": "dekolonisering",
+      "count": 77
     },
     {
       "tag": "krig",
-      "count": 71
+      "count": 76
     },
     {
       "tag": "filosofi",
       "count": 61
     },
     {
-      "tag": "kildekritikk",
-      "count": 47
+      "tag": "handel",
+      "count": 53
     },
     {
-      "tag": "handel",
-      "count": 47
+      "tag": "kildekritikk",
+      "count": 50
+    },
+    {
+      "tag": "demokrati",
+      "count": 46
     },
     {
       "tag": "religion",
-      "count": 42
+      "count": 45
+    },
+    {
+      "tag": "politikk",
+      "count": 44
     },
     {
       "tag": "antikken",
       "count": 42
     },
     {
-      "tag": "politikk",
-      "count": 41
+      "tag": "kald-krig",
+      "count": 42
     },
     {
-      "tag": "kald-krig",
+      "tag": "1800-tallet",
       "count": 40
     },
     {
@@ -939,11 +947,7 @@
       "count": 38
     },
     {
-      "tag": "1800-tallet",
-      "count": 37
-    },
-    {
-      "tag": "demokrati",
+      "tag": "etikk",
       "count": 36
     },
     {
@@ -955,11 +959,23 @@
       "count": 35
     },
     {
-      "tag": "etikk",
+      "tag": "menneskerettigheter",
+      "count": 32
+    },
+    {
+      "tag": "1700-tallet",
+      "count": 30
+    },
+    {
+      "tag": "geopolitikk",
       "count": 30
     },
     {
       "tag": "oppfinnelser",
+      "count": 29
+    },
+    {
+      "tag": "kolonialisering",
       "count": 29
     },
     {
@@ -971,15 +987,15 @@
       "count": 28
     },
     {
-      "tag": "1700-tallet",
-      "count": 28
-    },
-    {
       "tag": "revolusjon",
       "count": 28
     },
     {
-      "tag": "kolonialisering",
+      "tag": "musikk",
+      "count": 27
+    },
+    {
+      "tag": "kristendom",
       "count": 26
     },
     {
@@ -1003,19 +1019,19 @@
       "count": 24
     },
     {
-      "tag": "kristendom",
-      "count": 24
-    },
-    {
       "tag": "ritual",
       "count": 24
     },
     {
-      "tag": "musikk",
-      "count": 24
+      "tag": "islam",
+      "count": 23
     },
     {
-      "tag": "islam",
+      "tag": "olje",
+      "count": 23
+    },
+    {
+      "tag": "demografi",
       "count": 23
     },
     {
@@ -1027,6 +1043,10 @@
       "count": 22
     },
     {
+      "tag": "imperialisme",
+      "count": 22
+    },
+    {
       "tag": "doctrinal",
       "count": 22
     },
@@ -1035,11 +1055,7 @@
       "count": 21
     },
     {
-      "tag": "imperialisme",
-      "count": 21
-    },
-    {
-      "tag": "menneskerettigheter",
+      "tag": "urfolk",
       "count": 21
     },
     {
@@ -1051,15 +1067,35 @@
       "count": 20
     },
     {
-      "tag": "olje",
-      "count": 19
+      "tag": "dansketiden",
+      "count": 20
+    },
+    {
+      "tag": "rettigheter",
+      "count": 20
     },
     {
       "tag": "andre-verdenskrig",
+      "count": 20
+    },
+    {
+      "tag": "fn",
       "count": 19
     },
     {
       "tag": "kultur",
+      "count": 18
+    },
+    {
+      "tag": "klima",
+      "count": 18
+    },
+    {
+      "tag": "velferd",
+      "count": 18
+    },
+    {
+      "tag": "samer",
       "count": 18
     },
     {
@@ -1075,10 +1111,6 @@
       "count": 16
     },
     {
-      "tag": "klima",
-      "count": 16
-    },
-    {
       "tag": "jernalder",
       "count": 16
     },
@@ -1091,11 +1123,19 @@
       "count": 16
     },
     {
-      "tag": "dansketiden",
+      "tag": "kolonialisme",
       "count": 16
     },
     {
-      "tag": "geopolitikk",
+      "tag": "reformasjonen",
+      "count": 16
+    },
+    {
+      "tag": "nasjonalisme",
+      "count": 16
+    },
+    {
+      "tag": "arbeidsliv",
       "count": 16
     },
     {
@@ -1103,15 +1143,15 @@
       "count": 15
     },
     {
-      "tag": "reformasjonen",
+      "tag": "befolkning",
       "count": 15
     },
     {
-      "tag": "fn",
-      "count": 15
+      "tag": "globalisering",
+      "count": 14
     },
     {
-      "tag": "rettigheter",
+      "tag": "kongemakt",
       "count": 14
     },
     {
@@ -1119,7 +1159,7 @@
       "count": 14
     },
     {
-      "tag": "nasjonalisme",
+      "tag": "rettsstaten",
       "count": 14
     },
     {
@@ -1127,12 +1167,8 @@
       "count": 14
     },
     {
-      "tag": "kongemakt",
-      "count": 13
-    },
-    {
-      "tag": "kolonialisme",
-      "count": 13
+      "tag": "personlig økonomi",
+      "count": 14
     },
     {
       "tag": "kollaps",
@@ -1143,7 +1179,7 @@
       "count": 12
     },
     {
-      "tag": "globalisering",
+      "tag": "maktfordeling",
       "count": 12
     },
     {
@@ -1151,7 +1187,19 @@
       "count": 12
     },
     {
-      "tag": "arbeidsliv",
+      "tag": "diplomati",
+      "count": 12
+    },
+    {
+      "tag": "1500-tallet",
+      "count": 12
+    },
+    {
+      "tag": "identitet",
+      "count": 12
+    },
+    {
+      "tag": "helse",
       "count": 12
     },
     {
@@ -1167,6 +1215,10 @@
       "count": 12
     },
     {
+      "tag": "migrasjon",
+      "count": 11
+    },
+    {
       "tag": "sikhisme",
       "count": 11
     },
@@ -1175,15 +1227,7 @@
       "count": 11
     },
     {
-      "tag": "1500-tallet",
-      "count": 11
-    },
-    {
       "tag": "hinduisme",
-      "count": 11
-    },
-    {
-      "tag": "urfolk",
       "count": 11
     },
     {
@@ -1203,10 +1247,6 @@
       "count": 11
     },
     {
-      "tag": "demografi",
-      "count": 11
-    },
-    {
       "tag": "forhistorie",
       "count": 10
     },
@@ -1223,19 +1263,15 @@
       "count": 10
     },
     {
-      "tag": "diplomati",
-      "count": 10
-    },
-    {
       "tag": "vendepunkt",
       "count": 10
     },
     {
-      "tag": "slaveri",
+      "tag": "industrialisering",
       "count": 10
     },
     {
-      "tag": "helse",
+      "tag": "slaveri",
       "count": 10
     },
     {
@@ -1259,10 +1295,6 @@
       "count": 10
     },
     {
-      "tag": "migrasjon",
-      "count": 9
-    },
-    {
       "tag": "keiser",
       "count": 9
     },
@@ -1271,11 +1303,27 @@
       "count": 9
     },
     {
+      "tag": "opplysningstiden",
+      "count": 9
+    },
+    {
       "tag": "opplysningstid",
       "count": 9
     },
     {
-      "tag": "identitet",
+      "tag": "fred",
+      "count": 9
+    },
+    {
+      "tag": "okkupasjon",
+      "count": 9
+    },
+    {
+      "tag": "gjeld",
+      "count": 9
+    },
+    {
+      "tag": "ukraina",
       "count": 9
     },
     {
@@ -1311,7 +1359,19 @@
       "count": 9
     },
     {
+      "tag": "språkhistorie",
+      "count": 8
+    },
+    {
+      "tag": "ytringsfrihet",
+      "count": 8
+    },
+    {
       "tag": "historiens-store-gater",
+      "count": 8
+    },
+    {
+      "tag": "skatt",
       "count": 8
     },
     {
@@ -1331,6 +1391,10 @@
       "count": 8
     },
     {
+      "tag": "litteraturhistorie",
+      "count": 8
+    },
+    {
       "tag": "1814",
       "count": 8
     },
@@ -1343,24 +1407,24 @@
       "count": 8
     },
     {
-      "tag": "industrialisering",
+      "tag": "sikkerhet",
       "count": 8
     },
     {
-      "tag": "fred",
+      "tag": "rente",
       "count": 8
     },
     {
-      "tag": "okkupasjon",
+      "tag": "sosiologi",
+      "count": 8
+    },
+    {
+      "tag": "ungdom",
       "count": 8
     },
     {
       "tag": "jodedom",
       "count": 8
-    },
-    {
-      "tag": "ytringsfrihet",
-      "count": 7
     },
     {
       "tag": "mat",
@@ -1379,7 +1443,7 @@
       "count": 7
     },
     {
-      "tag": "opplysningstiden",
+      "tag": "misjon",
       "count": 7
     },
     {
@@ -1403,7 +1467,15 @@
       "count": 7
     },
     {
-      "tag": "ukraina",
+      "tag": "rettferdighet",
+      "count": 7
+    },
+    {
+      "tag": "statistikk",
+      "count": 7
+    },
+    {
+      "tag": "argumentasjon",
       "count": 7
     },
     {
@@ -1420,14 +1492,6 @@
     },
     {
       "tag": "oldtiden",
-      "count": 6
-    },
-    {
-      "tag": "språkhistorie",
-      "count": 6
-    },
-    {
-      "tag": "maktfordeling",
       "count": 6
     },
     {
@@ -1451,11 +1515,23 @@
       "count": 6
     },
     {
+      "tag": "gronland",
+      "count": 6
+    },
+    {
+      "tag": "ulikhet",
+      "count": 6
+    },
+    {
       "tag": "union",
       "count": 6
     },
     {
       "tag": "psykologi",
+      "count": 6
+    },
+    {
+      "tag": "1600-tallet",
       "count": 6
     },
     {
@@ -1475,7 +1551,11 @@
       "count": 6
     },
     {
-      "tag": "samer",
+      "tag": "kommunikasjon",
+      "count": 6
+    },
+    {
+      "tag": "bærekraft",
       "count": 6
     },
     {
@@ -1503,7 +1583,15 @@
       "count": 6
     },
     {
+      "tag": "arktis",
+      "count": 6
+    },
+    {
       "tag": "krise",
+      "count": 6
+    },
+    {
+      "tag": "velferdsstaten",
       "count": 6
     },
     {
@@ -1511,7 +1599,23 @@
       "count": 6
     },
     {
+      "tag": "folketrygden",
+      "count": 6
+    },
+    {
+      "tag": "nato",
+      "count": 6
+    },
+    {
+      "tag": "normer",
+      "count": 6
+    },
+    {
       "tag": "fremtid",
+      "count": 6
+    },
+    {
+      "tag": "straff",
       "count": 6
     },
     {
@@ -1519,7 +1623,7 @@
       "count": 6
     },
     {
-      "tag": "argumentasjon",
+      "tag": "netthandel",
       "count": 6
     },
     {
@@ -1543,10 +1647,6 @@
       "count": 5
     },
     {
-      "tag": "gronland",
-      "count": 5
-    },
-    {
       "tag": "kulturarv",
       "count": 5
     },
@@ -1563,6 +1663,14 @@
       "count": 5
     },
     {
+      "tag": "stormakt",
+      "count": 5
+    },
+    {
+      "tag": "medisin",
+      "count": 5
+    },
+    {
       "tag": "sult",
       "count": 5
     },
@@ -1571,11 +1679,7 @@
       "count": 5
     },
     {
-      "tag": "kommunikasjon",
-      "count": 5
-    },
-    {
-      "tag": "bærekraft",
+      "tag": "fornorsking",
       "count": 5
     },
     {
@@ -1599,11 +1703,11 @@
       "count": 5
     },
     {
-      "tag": "gjeld",
+      "tag": "konsekvenser",
       "count": 5
     },
     {
-      "tag": "konsekvenser",
+      "tag": "folkerett",
       "count": 5
     },
     {
@@ -1612,6 +1716,10 @@
     },
     {
       "tag": "united-fruit",
+      "count": 5
+    },
+    {
+      "tag": "levekår",
       "count": 5
     },
     {
@@ -1652,6 +1760,10 @@
     },
     {
       "tag": "sakprosa",
+      "count": 5
+    },
+    {
+      "tag": "virkemidler",
       "count": 5
     },
     {
@@ -1715,6 +1827,10 @@
       "count": 4
     },
     {
+      "tag": "komedie",
+      "count": 4
+    },
+    {
       "tag": "utopi",
       "count": 4
     },
@@ -1728,6 +1844,10 @@
     },
     {
       "tag": "gull",
+      "count": 4
+    },
+    {
+      "tag": "inflasjon",
       "count": 4
     },
     {
@@ -1748,6 +1868,10 @@
     },
     {
       "tag": "imperier",
+      "count": 4
+    },
+    {
+      "tag": "zimbabwe",
       "count": 4
     },
     {
@@ -1787,11 +1911,31 @@
       "count": 4
     },
     {
+      "tag": "religionsfrihet",
+      "count": 4
+    },
+    {
+      "tag": "grunnloven",
+      "count": 4
+    },
+    {
       "tag": "galileo",
       "count": 4
     },
     {
+      "tag": "flyktninger",
+      "count": 4
+    },
+    {
+      "tag": "bergverk",
+      "count": 4
+    },
+    {
       "tag": "nyere tid",
+      "count": 4
+    },
+    {
+      "tag": "kolonisering",
       "count": 4
     },
     {
@@ -1803,7 +1947,11 @@
       "count": 4
     },
     {
-      "tag": "1600-tallet",
+      "tag": "eneveldet",
+      "count": 4
+    },
+    {
+      "tag": "kull",
       "count": 4
     },
     {
@@ -1811,7 +1959,19 @@
       "count": 4
     },
     {
+      "tag": "energi",
+      "count": 4
+    },
+    {
       "tag": "samfunnskontrakt",
+      "count": 4
+    },
+    {
+      "tag": "pietisme",
+      "count": 4
+    },
+    {
+      "tag": "inuitter",
       "count": 4
     },
     {
@@ -1823,7 +1983,19 @@
       "count": 4
     },
     {
+      "tag": "marked",
+      "count": 4
+    },
+    {
+      "tag": "pris",
+      "count": 4
+    },
+    {
       "tag": "1789",
+      "count": 4
+    },
+    {
+      "tag": "vekkelse",
       "count": 4
     },
     {
@@ -1831,7 +2003,15 @@
       "count": 4
     },
     {
+      "tag": "kvener",
+      "count": 4
+    },
+    {
       "tag": "utvandring",
+      "count": 4
+    },
+    {
+      "tag": "nord-norge",
       "count": 4
     },
     {
@@ -1847,15 +2027,15 @@
       "count": 4
     },
     {
+      "tag": "nansen",
+      "count": 4
+    },
+    {
+      "tag": "modernisme",
+      "count": 4
+    },
+    {
       "tag": "skipsfart",
-      "count": 4
-    },
-    {
-      "tag": "sikkerhet",
-      "count": 4
-    },
-    {
-      "tag": "rente",
       "count": 4
     },
     {
@@ -1871,7 +2051,19 @@
       "count": 4
     },
     {
+      "tag": "svalbard",
+      "count": 4
+    },
+    {
       "tag": "suverenitet",
+      "count": 4
+    },
+    {
+      "tag": "nav",
+      "count": 4
+    },
+    {
+      "tag": "trepartssamarbeid",
       "count": 4
     },
     {
@@ -1899,15 +2091,15 @@
       "count": 4
     },
     {
-      "tag": "nato",
-      "count": 4
-    },
-    {
       "tag": "proxy-krig",
       "count": 4
     },
     {
       "tag": "diskriminering",
+      "count": 4
+    },
+    {
+      "tag": "innvandring",
       "count": 4
     },
     {
@@ -1919,7 +2111,23 @@
       "count": 4
     },
     {
+      "tag": "lønn",
+      "count": 4
+    },
+    {
+      "tag": "oljefondet",
+      "count": 4
+    },
+    {
       "tag": "penger",
+      "count": 4
+    },
+    {
+      "tag": "sametinget",
+      "count": 4
+    },
+    {
+      "tag": "fødselstall",
       "count": 4
     },
     {
@@ -1931,7 +2139,31 @@
       "count": 4
     },
     {
+      "tag": "pensjon",
+      "count": 4
+    },
+    {
       "tag": "is",
+      "count": 4
+    },
+    {
+      "tag": "utdanning",
+      "count": 4
+    },
+    {
+      "tag": "eldrebølgen",
+      "count": 4
+    },
+    {
+      "tag": "sparing",
+      "count": 4
+    },
+    {
+      "tag": "lover",
+      "count": 4
+    },
+    {
+      "tag": "stortinget",
       "count": 4
     },
     {
@@ -1940,14 +2172,6 @@
     },
     {
       "tag": "eventyr",
-      "count": 4
-    },
-    {
-      "tag": "virkemidler",
-      "count": 4
-    },
-    {
-      "tag": "litteraturhistorie",
       "count": 4
     },
     {
@@ -1968,10 +2192,6 @@
     },
     {
       "tag": "sivilt-samfunn",
-      "count": 4
-    },
-    {
-      "tag": "misjon",
       "count": 4
     },
     {
@@ -1999,10 +2219,6 @@
       "count": 3
     },
     {
-      "tag": "inflasjon",
-      "count": 3
-    },
-    {
       "tag": "ritualer",
       "count": 3
     },
@@ -2023,26 +2239,6 @@
       "count": 3
     },
     {
-      "tag": "religionsfrihet",
-      "count": 3
-    },
-    {
-      "tag": "bergverk",
-      "count": 3
-    },
-    {
-      "tag": "kolonisering",
-      "count": 3
-    },
-    {
-      "tag": "stormakt",
-      "count": 3
-    },
-    {
-      "tag": "pietisme",
-      "count": 3
-    },
-    {
       "tag": "empirisme",
       "count": 3
     },
@@ -2051,23 +2247,11 @@
       "count": 3
     },
     {
-      "tag": "eneveldet",
-      "count": 3
-    },
-    {
       "tag": "moral",
       "count": 3
     },
     {
-      "tag": "medisin",
-      "count": 3
-    },
-    {
-      "tag": "vekkelse",
-      "count": 3
-    },
-    {
-      "tag": "fornorsking",
+      "tag": "kvinner",
       "count": 3
     },
     {
@@ -2079,7 +2263,7 @@
       "count": 3
     },
     {
-      "tag": "nansen",
+      "tag": "lyrikk",
       "count": 3
     },
     {
@@ -2111,11 +2295,15 @@
       "count": 3
     },
     {
+      "tag": "ungdomskultur",
+      "count": 3
+    },
+    {
       "tag": "kennedy",
       "count": 3
     },
     {
-      "tag": "rettferdighet",
+      "tag": "sanksjoner",
       "count": 3
     },
     {
@@ -2124,6 +2312,14 @@
     },
     {
       "tag": "terror",
+      "count": 3
+    },
+    {
+      "tag": "skole",
+      "count": 3
+    },
+    {
+      "tag": "nettvett",
       "count": 3
     },
     {
@@ -2139,23 +2335,23 @@
       "count": 3
     },
     {
+      "tag": "retorikk",
+      "count": 3
+    },
+    {
+      "tag": "språk",
+      "count": 3
+    },
+    {
+      "tag": "debatt",
+      "count": 3
+    },
+    {
       "tag": "målmerke",
       "count": 3
     },
     {
       "tag": "produksjon",
-      "count": 3
-    },
-    {
-      "tag": "befolkning",
-      "count": 3
-    },
-    {
-      "tag": "statistikk",
-      "count": 3
-    },
-    {
-      "tag": "levekår",
       "count": 3
     },
     {
@@ -2168,10 +2364,6 @@
     },
     {
       "tag": "metode",
-      "count": 3
-    },
-    {
-      "tag": "nord-norge",
       "count": 3
     },
     {
@@ -2320,10 +2512,6 @@
     },
     {
       "tag": "tragedie",
-      "count": 2
-    },
-    {
-      "tag": "komedie",
       "count": 2
     },
     {
@@ -2479,6 +2667,22 @@
       "count": 2
     },
     {
+      "tag": "lånord",
+      "count": 2
+    },
+    {
+      "tag": "engelsk",
+      "count": 2
+    },
+    {
+      "tag": "nedertysk",
+      "count": 2
+    },
+    {
+      "tag": "avløserord",
+      "count": 2
+    },
+    {
       "tag": "oppdagelsesreiser",
       "count": 2
     },
@@ -2487,7 +2691,7 @@
       "count": 2
     },
     {
-      "tag": "zimbabwe",
+      "tag": "moms",
       "count": 2
     },
     {
@@ -2560,10 +2764,6 @@
     },
     {
       "tag": "ivan-kalita",
-      "count": 2
-    },
-    {
-      "tag": "skatt",
       "count": 2
     },
     {
@@ -2699,10 +2899,6 @@
       "count": 2
     },
     {
-      "tag": "grunnloven",
-      "count": 2
-    },
-    {
       "tag": "katolisisme",
       "count": 2
     },
@@ -2732,6 +2928,10 @@
     },
     {
       "tag": "kvinnehistorie",
+      "count": 2
+    },
+    {
+      "tag": "hugenotter",
       "count": 2
     },
     {
@@ -2767,6 +2967,18 @@
       "count": 2
     },
     {
+      "tag": "versailles",
+      "count": 2
+    },
+    {
+      "tag": "røros",
+      "count": 2
+    },
+    {
+      "tag": "verdensarv",
+      "count": 2
+    },
+    {
       "tag": "styringsformer",
       "count": 2
     },
@@ -2783,11 +2995,19 @@
       "count": 2
     },
     {
-      "tag": "industriell-revolusjon",
+      "tag": "holberg",
       "count": 2
     },
     {
-      "tag": "kull",
+      "tag": "satire",
+      "count": 2
+    },
+    {
+      "tag": "fornuft",
+      "count": 2
+    },
+    {
+      "tag": "industriell-revolusjon",
       "count": 2
     },
     {
@@ -2812,6 +3032,10 @@
     },
     {
       "tag": "rousseau",
+      "count": 2
+    },
+    {
+      "tag": "samisk-religion",
       "count": 2
     },
     {
@@ -2855,6 +3079,14 @@
       "count": 2
     },
     {
+      "tag": "tilbud",
+      "count": 2
+    },
+    {
+      "tag": "etterspørsel",
+      "count": 2
+    },
+    {
       "tag": "økonomiske skoler",
       "count": 2
     },
@@ -2872,6 +3104,10 @@
     },
     {
       "tag": "agder",
+      "count": 2
+    },
+    {
+      "tag": "lesotho",
       "count": 2
     },
     {
@@ -2899,11 +3135,27 @@
       "count": 2
     },
     {
+      "tag": "mfecane",
+      "count": 2
+    },
+    {
+      "tag": "ndebele",
+      "count": 2
+    },
+    {
       "tag": "robespierre",
       "count": 2
     },
     {
       "tag": "skrekkveldet",
+      "count": 2
+    },
+    {
+      "tag": "haugianere",
+      "count": 2
+    },
+    {
+      "tag": "lekmannsbevegelse",
       "count": 2
     },
     {
@@ -2939,10 +3191,6 @@
       "count": 2
     },
     {
-      "tag": "kvener",
-      "count": 2
-    },
-    {
       "tag": "assimilering",
       "count": 2
     },
@@ -2951,11 +3199,19 @@
       "count": 2
     },
     {
+      "tag": "domstolene",
+      "count": 2
+    },
+    {
       "tag": "bismarck",
       "count": 2
     },
     {
       "tag": "garibaldi",
+      "count": 2
+    },
+    {
+      "tag": "zulu",
       "count": 2
     },
     {
@@ -2976,6 +3232,10 @@
     },
     {
       "tag": "opium",
+      "count": 2
+    },
+    {
+      "tag": "madagaskar",
       "count": 2
     },
     {
@@ -3016,6 +3276,14 @@
     },
     {
       "tag": "vann",
+      "count": 2
+    },
+    {
+      "tag": "lofoten",
+      "count": 2
+    },
+    {
+      "tag": "fiske",
       "count": 2
     },
     {
@@ -3067,6 +3335,22 @@
       "count": 2
     },
     {
+      "tag": "nyreligiøsitet",
+      "count": 2
+    },
+    {
+      "tag": "new age",
+      "count": 2
+    },
+    {
+      "tag": "spiritualitet",
+      "count": 2
+    },
+    {
+      "tag": "religiøst mangfold",
+      "count": 2
+    },
+    {
       "tag": "martin-luther-king",
       "count": 2
     },
@@ -3099,7 +3383,27 @@
       "count": 2
     },
     {
+      "tag": "fri vers",
+      "count": 2
+    },
+    {
+      "tag": "rolf jacobsen",
+      "count": 2
+    },
+    {
+      "tag": "småstat",
+      "count": 2
+    },
+    {
+      "tag": "interessesfære",
+      "count": 2
+    },
+    {
       "tag": "russisk-japanske-krig",
+      "count": 2
+    },
+    {
+      "tag": "konsentrasjonsleirer",
       "count": 2
     },
     {
@@ -3143,10 +3447,6 @@
       "count": 2
     },
     {
-      "tag": "modernisme",
-      "count": 2
-    },
-    {
       "tag": "nazi",
       "count": 2
     },
@@ -3163,15 +3463,31 @@
       "count": 2
     },
     {
-      "tag": "svalbard",
-      "count": 2
-    },
-    {
-      "tag": "arktis",
+      "tag": "nordområdene",
       "count": 2
     },
     {
       "tag": "traktat",
+      "count": 2
+    },
+    {
+      "tag": "mellomkrigstiden",
+      "count": 2
+    },
+    {
+      "tag": "folkeforbundet",
+      "count": 2
+    },
+    {
+      "tag": "nobels-fredspris",
+      "count": 2
+    },
+    {
+      "tag": "monopol",
+      "count": 2
+    },
+    {
+      "tag": "konkurranse",
       "count": 2
     },
     {
@@ -3184,6 +3500,18 @@
     },
     {
       "tag": "børskrakk",
+      "count": 2
+    },
+    {
+      "tag": "arbeidsledighet",
+      "count": 2
+    },
+    {
+      "tag": "konjunktur",
+      "count": 2
+    },
+    {
+      "tag": "den nordiske modellen",
       "count": 2
     },
     {
@@ -3239,15 +3567,15 @@
       "count": 2
     },
     {
+      "tag": "film",
+      "count": 2
+    },
+    {
       "tag": "konspirasjonsteorier",
       "count": 2
     },
     {
       "tag": "nyere-tid",
-      "count": 2
-    },
-    {
-      "tag": "folketrygden",
       "count": 2
     },
     {
@@ -3260,10 +3588,6 @@
     },
     {
       "tag": "nurnbergprosessen",
-      "count": 2
-    },
-    {
-      "tag": "folkerett",
       "count": 2
     },
     {
@@ -3280,6 +3604,30 @@
     },
     {
       "tag": "feminisme",
+      "count": 2
+    },
+    {
+      "tag": "forsvar",
+      "count": 2
+    },
+    {
+      "tag": "allianse",
+      "count": 2
+    },
+    {
+      "tag": "subkultur",
+      "count": 2
+    },
+    {
+      "tag": "mote",
+      "count": 2
+    },
+    {
+      "tag": "trender",
+      "count": 2
+    },
+    {
+      "tag": "russefeiring",
       "count": 2
     },
     {
@@ -3303,11 +3651,43 @@
       "count": 2
     },
     {
+      "tag": "bnp",
+      "count": 2
+    },
+    {
+      "tag": "hdi",
+      "count": 2
+    },
+    {
+      "tag": "bistand",
+      "count": 2
+    },
+    {
+      "tag": "norad",
+      "count": 2
+    },
+    {
+      "tag": "fattigdom",
+      "count": 2
+    },
+    {
+      "tag": "grønland",
+      "count": 2
+    },
+    {
+      "tag": "selvstyre",
+      "count": 2
+    },
+    {
       "tag": "hungersnød",
       "count": 2
     },
     {
-      "tag": "innvandring",
+      "tag": "roller",
+      "count": 2
+    },
+    {
+      "tag": "rollekonflikt",
       "count": 2
     },
     {
@@ -3331,15 +3711,15 @@
       "count": 2
     },
     {
-      "tag": "lønn",
-      "count": 2
-    },
-    {
       "tag": "frontfag",
       "count": 2
     },
     {
-      "tag": "oljefondet",
+      "tag": "trygd",
+      "count": 2
+    },
+    {
+      "tag": "arbeidslinja",
       "count": 2
     },
     {
@@ -3359,11 +3739,15 @@
       "count": 2
     },
     {
-      "tag": "sametinget",
+      "tag": "eldrebølge",
       "count": 2
     },
     {
       "tag": "atomkraft",
+      "count": 2
+    },
+    {
+      "tag": "nasjonale minoriteter",
       "count": 2
     },
     {
@@ -3383,7 +3767,15 @@
       "count": 2
     },
     {
+      "tag": "handlingsregelen",
+      "count": 2
+    },
+    {
       "tag": "golfkrig",
+      "count": 2
+    },
+    {
+      "tag": "konfliktløsning",
       "count": 2
     },
     {
@@ -3411,11 +3803,27 @@
       "count": 2
     },
     {
+      "tag": "politiet",
+      "count": 2
+    },
+    {
       "tag": "supermakt",
       "count": 2
     },
     {
       "tag": "xi-jinping",
+      "count": 2
+    },
+    {
+      "tag": "fengsel",
+      "count": 2
+    },
+    {
+      "tag": "fruktbarhet",
+      "count": 2
+    },
+    {
+      "tag": "familie",
       "count": 2
     },
     {
@@ -3427,7 +3835,35 @@
       "count": 2
     },
     {
+      "tag": "pensjonsreformen",
+      "count": 2
+    },
+    {
+      "tag": "levealdersjustering",
+      "count": 2
+    },
+    {
+      "tag": "bangladesh",
+      "count": 2
+    },
+    {
+      "tag": "arbeidsforhold",
+      "count": 2
+    },
+    {
+      "tag": "kriminalitet",
+      "count": 2
+    },
+    {
       "tag": "influensere",
+      "count": 2
+    },
+    {
+      "tag": "toll",
+      "count": 2
+    },
+    {
+      "tag": "forsoning",
       "count": 2
     },
     {
@@ -3435,7 +3871,23 @@
       "count": 2
     },
     {
-      "tag": "energi",
+      "tag": "reindrift",
+      "count": 2
+    },
+    {
+      "tag": "vindkraft",
+      "count": 2
+    },
+    {
+      "tag": "argentina",
+      "count": 2
+    },
+    {
+      "tag": "populisme",
+      "count": 2
+    },
+    {
+      "tag": "befolkningsvekst",
       "count": 2
     },
     {
@@ -3459,11 +3911,15 @@
       "count": 2
     },
     {
-      "tag": "ulikhet",
+      "tag": "perspektivmeldingen",
       "count": 2
     },
     {
       "tag": "gig",
+      "count": 2
+    },
+    {
+      "tag": "fellesskap",
       "count": 2
     },
     {
@@ -3472,6 +3928,86 @@
     },
     {
       "tag": "saktekst",
+      "count": 2
+    },
+    {
+      "tag": "sentralisering",
+      "count": 2
+    },
+    {
+      "tag": "distriktspolitikk",
+      "count": 2
+    },
+    {
+      "tag": "bygd",
+      "count": 2
+    },
+    {
+      "tag": "frikort",
+      "count": 2
+    },
+    {
+      "tag": "feriepenger",
+      "count": 2
+    },
+    {
+      "tag": "budsjett",
+      "count": 2
+    },
+    {
+      "tag": "forbruk",
+      "count": 2
+    },
+    {
+      "tag": "buffer",
+      "count": 2
+    },
+    {
+      "tag": "lån",
+      "count": 2
+    },
+    {
+      "tag": "kredittkort",
+      "count": 2
+    },
+    {
+      "tag": "faktura",
+      "count": 2
+    },
+    {
+      "tag": "inkasso",
+      "count": 2
+    },
+    {
+      "tag": "fond",
+      "count": 2
+    },
+    {
+      "tag": "bsu",
+      "count": 2
+    },
+    {
+      "tag": "svindel",
+      "count": 2
+    },
+    {
+      "tag": "hvitvasking",
+      "count": 2
+    },
+    {
+      "tag": "forbruker",
+      "count": 2
+    },
+    {
+      "tag": "reklamasjon",
+      "count": 2
+    },
+    {
+      "tag": "angrerett",
+      "count": 2
+    },
+    {
+      "tag": "statsbudsjett",
       "count": 2
     },
     {
@@ -3492,18 +4028,6 @@
     },
     {
       "tag": "refleksjon",
-      "count": 2
-    },
-    {
-      "tag": "retorikk",
-      "count": 2
-    },
-    {
-      "tag": "språk",
-      "count": 2
-    },
-    {
-      "tag": "debatt",
       "count": 2
     },
     {
@@ -3579,23 +4103,7 @@
       "count": 2
     },
     {
-      "tag": "lover",
-      "count": 2
-    },
-    {
-      "tag": "normer",
-      "count": 2
-    },
-    {
       "tag": "rettssystem",
-      "count": 2
-    },
-    {
-      "tag": "stortinget",
-      "count": 2
-    },
-    {
-      "tag": "trepartssamarbeid",
       "count": 2
     },
     {
@@ -3671,6 +4179,14 @@
       "count": 2
     },
     {
+      "tag": "sosiale medier",
+      "count": 2
+    },
+    {
+      "tag": "klasse",
+      "count": 2
+    },
+    {
       "tag": "samfunnsfag",
       "count": 2
     },
@@ -3680,14 +4196,6 @@
     },
     {
       "tag": "dagsaktuelle-tema",
-      "count": 2
-    },
-    {
-      "tag": "kvinner",
-      "count": 2
-    },
-    {
-      "tag": "flyktninger",
       "count": 2
     },
     {
@@ -3843,10 +4351,6 @@
       "count": 1
     },
     {
-      "tag": "film",
-      "count": 1
-    },
-    {
       "tag": "sport",
       "count": 1
     },
@@ -3964,10 +4468,6 @@
     },
     {
       "tag": "bok",
-      "count": 1
-    },
-    {
-      "tag": "lyrikk",
       "count": 1
     },
     {
@@ -4127,14 +4627,6 @@
       "count": 1
     },
     {
-      "tag": "argentina",
-      "count": 1
-    },
-    {
-      "tag": "populisme",
-      "count": 1
-    },
-    {
       "tag": "innovasjon",
       "count": 1
     },
@@ -4175,6 +4667,34 @@
       "count": 1
     },
     {
+      "tag": "kommune",
+      "count": 1
+    },
+    {
+      "tag": "lokaldemokrati",
+      "count": 1
+    },
+    {
+      "tag": "1837",
+      "count": 1
+    },
+    {
+      "tag": "presse",
+      "count": 1
+    },
+    {
+      "tag": "journalistikk",
+      "count": 1
+    },
+    {
+      "tag": "watergate",
+      "count": 1
+    },
+    {
+      "tag": "1972",
+      "count": 1
+    },
+    {
       "tag": "atferd",
       "count": 1
     },
@@ -4187,39 +4707,35 @@
       "count": 1
     },
     {
-      "tag": "haugianere",
+      "tag": "sosialisering",
       "count": 1
     },
     {
-      "tag": "lekmannsbevegelse",
+      "tag": "sosial kontroll",
       "count": 1
     },
     {
-      "tag": "samisk-religion",
+      "tag": "negativ sosial kontroll",
       "count": 1
     },
     {
-      "tag": "røros",
+      "tag": "kapital",
       "count": 1
     },
     {
-      "tag": "verdensarv",
+      "tag": "Bourdieu",
       "count": 1
     },
     {
-      "tag": "inuitter",
+      "tag": "sosial mobilitet",
       "count": 1
     },
     {
-      "tag": "madagaskar",
+      "tag": "klassereise",
       "count": 1
     },
     {
-      "tag": "lofoten",
-      "count": 1
-    },
-    {
-      "tag": "fiske",
+      "tag": "krigsbarn",
       "count": 1
     },
     {
@@ -4239,31 +4755,7 @@
       "count": 1
     },
     {
-      "tag": "mellomkrigstiden",
-      "count": 1
-    },
-    {
-      "tag": "folkeforbundet",
-      "count": 1
-    },
-    {
-      "tag": "nobels-fredspris",
-      "count": 1
-    },
-    {
-      "tag": "versailles",
-      "count": 1
-    },
-    {
-      "tag": "hugenotter",
-      "count": 1
-    },
-    {
       "tag": "slavehandel",
-      "count": 1
-    },
-    {
-      "tag": "konsentrasjonsleirer",
       "count": 1
     },
     {
@@ -4272,10 +4764,6 @@
     },
     {
       "tag": "sentantikken",
-      "count": 1
-    },
-    {
-      "tag": "zulu",
       "count": 1
     },
     {
@@ -4559,6 +5047,18 @@
       "count": 1
     },
     {
+      "tag": "den gylne regel",
+      "count": 1
+    },
+    {
+      "tag": "pasifisme",
+      "count": 1
+    },
+    {
+      "tag": "augustin",
+      "count": 1
+    },
+    {
       "tag": "harmoni",
       "count": 1
     },
@@ -4647,7 +5147,43 @@
       "count": 1
     },
     {
-      "tag": "skole",
+      "tag": "filmmusikk",
+      "count": 1
+    },
+    {
+      "tag": "ledemotiv",
+      "count": 1
+    },
+    {
+      "tag": "rock",
+      "count": 1
+    },
+    {
+      "tag": "rock'n'roll",
+      "count": 1
+    },
+    {
+      "tag": "rhythm and blues",
+      "count": 1
+    },
+    {
+      "tag": "country",
+      "count": 1
+    },
+    {
+      "tag": "elektronisk musikk",
+      "count": 1
+    },
+    {
+      "tag": "synthesizer",
+      "count": 1
+    },
+    {
+      "tag": "techno",
+      "count": 1
+    },
+    {
+      "tag": "edm",
       "count": 1
     },
     {
