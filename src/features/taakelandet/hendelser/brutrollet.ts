@@ -20,6 +20,7 @@ import {
     kanBegynne,
     trinnet,
     videre,
+    visesVei,
     type P,
 } from '../regler/brutroll';
 import type { Flate, Vegg } from '../regler/flater';
@@ -125,7 +126,7 @@ export class Brutrollet {
                 ? m('hjem', 'Snakk med brutrollet')
                 : m('inn', 'Pass brua i natt');
         // Du får høre om det når du er i nærheten. Da kan du ikke la være å gå dit.
-        return kanBegynne(s.sp) && L(SITTER, s.jeg) < 130 ? m('se', 'Noen gråter ved elva') : null;
+        return visesVei(s.sp) && L(SITTER, s.jeg) < 130 ? m('se', 'Noen gråter ved elva') : null;
     }
 
     /* ---------- det du kan gjøre ---------- */

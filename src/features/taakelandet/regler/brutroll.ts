@@ -314,6 +314,12 @@ export const TRINN = {
 type Eier = Pick<Spiller, 'gjort'>;
 export const trinnet = (s: Eier) => s.gjort.brutroll ?? 0;
 export const kanBegynne = (s: Eier) => !trinnet(s) && !!s.gjort.iland && !!s.gjort.landet;
+/**
+ * Trollet sitter like ved brygga der du går i land. Før du har møtt Embla og smidd sverdet ditt, er det byen som
+ * er målet, så du ikke går rett fra båten til en lang kamp med ei klubbe. Gråten hører du, og du kan gå dit selv.
+ */
+export const visesVei = (s: Eier) =>
+    kanBegynne(s) && !!(s.gjort['lagd:sverd1'] || s.gjort.skjote || s.gjort['kjempe:dal']);
 export const iGang = (s: Eier) => trinnet(s) > 0 && trinnet(s) < TRINN.ferdig;
 export const videre = (s: Eier, til: number) => {
     if (trinnet(s) >= til) return false;
