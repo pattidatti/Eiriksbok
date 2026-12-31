@@ -35,7 +35,7 @@ import { trinnet } from './regler/fortelling';
 import { SKOGKANTEN } from './regler/skogfolk';
 import { ANNET } from './regler/logg';
 import { LYSENE, MAAL, MAALNIVA, naaMaal, niva, paaOya, teller, type Maal } from './regler/spiller';
-import { skrittet, varene } from './regler/veien';
+import { skrittet, utstyret, varene } from './regler/veien';
 import { BYGG } from './regler/teig';
 import { VED } from './dagen';
 import { BYSTEDER } from './regler/byfolk';
@@ -270,7 +270,11 @@ const eventyret = (s: Spill, m: Maal): Naa => {
         );
         return b.om ? b : { ...b, har: 0 };
     }
-    const q = TRENGS[m.id] && varene(s.sp, TRENGS[m.id]);
+    const q =
+        // Hjelmen krever barrer og litt øving. Uten hint står du ved smia og vet ikke hvorfor det ikke går.
+        m.id === 'rustning'
+            ? utstyret(s.sp, 'hjelm', 2)
+            : TRENGS[m.id] && varene(s.sp, TRENGS[m.id]);
     // På vei til en base er det ingenting å telle ennå.
     if (m.id in HISTORIER)
         return { id: m.id, tekst: m.tekst, om: '', ikon: m.ikon, sted: m.sted, har: 0, av: 1 };

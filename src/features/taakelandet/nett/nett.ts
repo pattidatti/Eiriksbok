@@ -105,6 +105,13 @@ export class Nett {
     begynn(ko: Ut[]) {
         for (const u of ko) this.ut(u);
     }
+    /** Du begynte alene, og fikk kontakt først nå. Da får tjeneren vite hvor du er, og hvor langt du er kommet. */
+    seint() {
+        this.si(['navn', this.s.sp.navn]);
+        if (this.s.hule) this.gikkInn(this.s.hule.h.fro);
+        this.lagre();
+        this.s.tavle.si('Nå er du sammen med de andre.', 'god');
+    }
     private borte(kode: number) {
         if (this.slutt || !this.oppe) return;
         this.prat.lukk();
@@ -373,7 +380,8 @@ export class Nett {
         const s = this.s;
         switch (u[0]) {
             case 'hei':
-                // Tilbake etter et brudd.
+                // Tilbake etter et brudd. Rakk ikke tjeneren å skrive deg ned, har den gitt deg et nytt navn.
+                if (u[2] && u[2].navn !== s.sp.navn) this.si(['navn', s.sp.navn]);
                 return s.samfunn.nyVerden(u[3]);
             case 'forfra':
                 slettFelles();

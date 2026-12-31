@@ -167,3 +167,15 @@ describe('kampene om huset', () => {
             }
     });
 });
+
+describe('veien videre fra Skogkanten', () => {
+    it('går til Byen, men først når huset er ferdig hvis du er sterk nok til det', () => {
+        const s = { gjort: {} as Record<string, number> };
+        expect(A.ferdigISkogen(s, 14)).toBe(false);
+        Object.assign(s.gjort, { 'skog:vev': 3, 'skog:dor': 3, 'skog:stovel': 5, 'skog:gryte': 2 });
+        expect(A.ferdigISkogen(s, A.HUSNIVA - 1)).toBe(true);
+        expect(A.ferdigISkogen(s, A.HUSNIVA)).toBe(false);
+        s.gjort['hus:hus'] = A.H.ferdig;
+        expect(A.ferdigISkogen(s, A.HUSNIVA)).toBe(true);
+    });
+});

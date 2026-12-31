@@ -11,8 +11,8 @@ import { FESTNINGER, dagnummer, fyllRing } from '../regler/festninger';
 import { jonsFiender } from '../regler/jonsflokk';
 import { VERV, livFor, nyttKryp, type Kryp } from '../regler/kryp';
 import { fyllStor, storleirVed } from '../regler/storleirer';
-import type { Manus } from '../regler/manus';
-import { KORT } from '../regler/scener';
+import { MERMAKS, type Manus } from '../regler/manus';
+import { EGNE_KORT, KORT } from '../regler/scener';
 import { FLAGG, pakkKryp, pakkUt, vervI } from './pakker';
 import { kampnivaFor, legg, tomSekk } from '../regler/ting';
 import { hvorforIkke } from '../regler/teig';
@@ -750,6 +750,16 @@ describe('hendelser sammen', () => {
         expect(nei()).toBe(5);
         expect(b.alle('ikkescene')).toHaveLength(1);
         expect(new Set(b.alle('scene').map((u) => u[1].nr))).toEqual(new Set([4001]));
+    });
+    it('lar alle få kampen sin i historien, også når klassen står samlet', () => {
+        const { t, a, b } = sammen(),
+            id = EGNE_KORT[0].id;
+        a.si(['scene', manus(id, X, Z + 40, { mer: MERMAKS })]);
+        kjor(t, 0.5);
+        b.si(['scene', manus(id, X, Z + 42, { nr: 4002, mer: MERMAKS })]);
+        kjor(t, 0.5);
+        expect([...a.alle('ikkescene'), ...b.alle('ikkescene')]).toEqual([]);
+        expect(new Set(a.alle('scene').map((u) => u[1].nr))).toEqual(new Set([4001, 4002]));
     });
     it('setter ikke ut flere monstre når det er trangt', () => {
         const { t, a } = sammen();

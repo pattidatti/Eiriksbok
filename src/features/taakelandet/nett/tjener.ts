@@ -1096,15 +1096,19 @@ export class Tjener {
         )
             return void (nummer(m?.nr) && j.ko.push(['ikkescene', m.nr]));
         // Den som var midt i noe da vi tok over, får ta det med seg.
-        const flytter = m.t > 0 && this.naa - j.overtatt < 6;
+        const flytter = m.t > 0 && this.naa - j.overtatt < 6,
+            // Kampene i historien må alle få ta når de er klare for dem, også når en hel klasse er på samme sted.
+            historie = HISTORIER.has(m.id);
         if (
             !naer(j, flytter ? 150 : SCENENAER) ||
             (!flytter &&
                 (m.t > 1 ||
-                    this.naa - j.scene < MELLOM ||
-                    f.hendelser.some((h) => !h.m.over && h.m.t < MELLOM && naer(h.m, 150)) ||
+                    this.naa - j.scene < (historie ? 4 : MELLOM) ||
+                    (!historie &&
+                        f.hendelser.some((h) => !h.m.over && h.m.t < MELLOM && naer(h.m, 150))) ||
                     (MONSTERKORT.get(m.id) &&
-                        f.liste.filter((k) => k.t !== 'dod' && naer(k, 120)).length > TRANGT)))
+                        f.liste.filter((k) => k.t !== 'dod' && naer(k, 120)).length >
+                            (historie ? 2 * TRANGT : TRANGT))))
         )
             return void j.ko.push(['ikkescene', m.nr]);
         j.scene = this.naa;

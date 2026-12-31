@@ -3572,7 +3572,11 @@ export class Spill {
         }
         // Står en hel klasse på brygga til Nils, er det fisken knappen gjelder.
         if (this.oya.egen) b ??= this.fiske.bruk();
-        b ??= this.nett?.tilbud() ?? this.fiske.bruk() ?? this.dagen.bruk();
+        b ??=
+            (this.nett?.spor ? null : this.fiske.bruk()) ??
+            this.nett?.tilbud() ??
+            this.fiske.bruk() ??
+            this.dagen.bruk();
         if (!this.hule && !this.fiender.truer(j.x, j.z)) b ??= plukkbart(this);
         // Å ri kommer sist, så dyret aldri tar knappen fra noe annet.
         this.opptatt = !!b;

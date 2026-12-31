@@ -1170,6 +1170,8 @@ export const kortManus = (m: Manus): Manus => ({
 });
 const tall = (v: unknown, fra: number, til: number) =>
     typeof v === 'number' && Number.isFinite(v) && v >= fra && v <= til;
+/** Så mye mer kan det bli av at dere er mange. Er en hel klasse samlet, skal det fortsatt gå an å slåss. */
+export const MERMAKS = 9;
 /** Er dette et manus noen kan ha laget på ordentlig? */
 export const gyldigManus = (m: Manus): boolean =>
     !!m &&
@@ -1184,7 +1186,7 @@ export const gyldigManus = (m: Manus): boolean =>
     tall(m.fase, 0, 9) &&
     tall(m.ft, 0, LENGST) &&
     tall(m.styrke, 0.3, 8) &&
-    tall(m.mer, 0, 9) &&
+    tall(m.mer, 0, MERMAKS) &&
     tall(m.flagg, 0, 7) &&
     tall(m.n, -1, 12) &&
     !m.over &&
