@@ -4,6 +4,7 @@ import type { Land } from './kart';
 
 export type Vare =
     | 'tre'
+    | 'planke'
     | 'stein'
     | 'siv'
     | 'leire'
@@ -81,6 +82,7 @@ export type Info = {
 // prettier-ignore
 export const TING: Record<Tingen, Info> = {
     tre:         { navn: 'Tre', stabel: 40, pris: 1, slag: 'vare', om: 'Hogg det av trær. Brukes til nesten alt.' },
+    planke:      { navn: 'Planke', stabel: 40, pris: 3, slag: 'vare', om: 'Saget av en stokk. Brua trenger fem.' },
     stein:       { navn: 'Stein', stabel: 40, pris: 1, slag: 'vare', om: 'Hakk den løs fra steinblokker.' },
     siv:         { navn: 'Siv', stabel: 40, pris: 1, slag: 'vare', om: 'Lange strå fra kanten av vannet. Flett en sekk av dem.' },
     leire:       { navn: 'Leire', stabel: 40, pris: 2, slag: 'vare', om: 'Grav den opp ved elva. Alle krukker er laget av leire.' },
@@ -334,6 +336,7 @@ const ting = (t: Tingen, n = 1) => ({ ting: t, n }),
 export const OPPSKRIFTER: Oppskrift[] = [
     // Det første du lager, av det som ligger på bakken.
     o('oks1',       'arbeidsbenk', 'snekre', 1,  12, [['tre', 3], ['stein', 1]], paa('oks', 1)),
+    o('planke',     'arbeidsbenk', 'snekre', 1,   4, [['tre', 2]], ting('planke')),
     o('sekk1',      'arbeidsbenk', 'sy',     1,  30, [['siv', 6]], { sekk: 1 }),
     o('hakke1',     'arbeidsbenk', 'snekre', 1,  14, [['tre', 3], ['stein', 2]], paa('hakke', 1)),
     o('klubbe',     'arbeidsbenk', 'snekre', 1,  16, [['tre', 4]], paa('vaapen', 1)),

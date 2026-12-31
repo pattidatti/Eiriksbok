@@ -27,7 +27,7 @@ export const SIER: Record<string, Linje[]> = {
     hogg: [['tora', 'For ei øks! Hogg ned et tre.', 'peke', 'skog']],
     bru: [
         ['ask', 'Hei! Brua røk i stormen.', 'prate'],
-        ['ask', 'Legg på en stokk for hver bit.', 'peke', 'bru'],
+        ['ask', 'Sag planker på bukken. Så legger vi dem.', 'peke', 'bukk'],
     ],
     siv: [
         ['runa', 'Så bra at brua er hel!', 'prate'],
