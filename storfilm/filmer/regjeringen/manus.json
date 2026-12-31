@@ -1,0 +1,50 @@
+{
+ "tittel": "Regjeringen: hvem kan kaste den?",
+ "kilde": "/samfunnskunnskap/styringsformer/regjeringen",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  { "id": "solbriller", "kapittel": "Solbriller inne", "replikker": [
+   {"si": "August 1963. På Stortinget i Oslo sitter politikere med solbriller. Inne!", "uttale": "August nittensekstitre. På Stortinget i Oslo sitter politikere med solbriller. Inne!"},
+   {"si": "Møtet blir vist på TV, og lyskasterne er så sterke at de blender. Alle lurer på det samme: Må regjeringen gå?", "uttale": "Møtet blir vist på te-ve, og lyskasterne er så sterke at de blender. Alle lurer på det samme: Må regjeringen gå?"},
+   {"si": "De krangler i tolv timer. Og det rare er at to personer kan avgjøre alt. Hvordan kan to være nok?"}
+  ] },
+  { "id": "sofaen", "kapittel": "Hvem er regjeringen?", "replikker": [
+   {"si": "Regjeringen er gruppa som styrer Norge fra dag til dag. Sjefen heter statsministeren."},
+   {"si": "De andre heter statsråder. De fleste har ansvar for hver sin ting, som skole, helse eller penger."},
+   {"si": "Men er det ikke Stortinget som bestemmer? Jo. Tenk på en skolefest."},
+   {"si": "Elevrådet bestemmer at det blir fest, og hvor mye den kan koste. Det er Stortinget."},
+   {"si": "Festkomiteen bestiller musikk, pynter og rydder. Det er regjeringen. Den får ting til å skje."}
+  ] },
+  { "id": "slottet", "kapittel": "Er kongen sjefen?", "replikker": [
+   {"si": "Hver fredag møter regjeringen kongen på Slottet. Han leder møtet, og han skriver under. Så da er det kongen som bestemmer?"},
+   {"si": "Nei. Alt er avgjort på forhånd. Kranglingen tok de tidligere i uka, uten ham."}
+  ] },
+  { "id": "valget", "kapittel": "Ingen stemte på dem", "replikker": [
+   {"si": "Så hvem har valgt regjeringen? Ingen får en stemmeseddel der det står «regjering»."},
+   {"si": "Folk velger Stortinget. Der er det 169 plasser. Får du med deg 85, har du mer enn halvparten. Det kalles flertall.", "uttale": "Folk velger Stortinget. Der er det hundre og sekstini plasser. Får du med deg åttifem, har du mer enn halvparten. Det kalles flertall."},
+   {"si": "Så regjeringen må ha flertall? Nei! Den kan ha færre, og styre likevel. Det er vanlig i Norge."},
+   {"si": "For regelen er slik: Tenk deg at regjeringen sitter i en sofa, oppå en luke. Og på Stortinget holder de i en spak."},
+   {"si": "Regjeringen får sitte helt til flertallet drar i spaken. Den trenger ikke at mange sier ja. Den må bare unngå at for mange sier nei."}
+  ] },
+  { "id": "luka", "kapittel": "Slik åpnes luka", "replikker": [
+   {"si": "Å dra i spaken heter mistillit. Det betyr: Vi stoler ikke på dere lenger. Sier flertallet det, må regjeringen gå av."},
+   {"si": "I 1928 gikk det fort. Arbeiderpartiet fikk sin aller første regjering, med en gårdbruker som sjef. Den varte i under tre uker.", "uttale": "I nittentjueåtte gikk det fort. Arbeiderpartiet fikk sin aller første regjering, med en gårdbruker som sjef. Den varte i under tre uker."},
+   {"si": "Regjeringen har også et knep. Den kan true: Stem for dette, ellers går vi av!"},
+   {"si": "Men det er farlig å true. Statsminister Kjell Magne Bondevik gjorde det i 2000. Han tapte, og måtte gå.", "uttale": "Men det er farlig å true. Statsminister Kjell Magne Bondevik gjorde det i år to tusen. Han tapte, og måtte gå."}
+  ] },
+  { "id": "to", "kapittel": "De to i midten", "replikker": [
+   {"si": "Tilbake til 1963. Året før døde 21 gruvearbeidere i en eksplosjon på Svalbard.", "uttale": "Tilbake til nittensekstitre. Året før døde tjueen gruvearbeidere i en eksplosjon på Svalbard."},
+   {"si": "Staten eide gruva. Flere partier mener at regjeringen ikke passet godt nok på sikkerheten, og at den ikke har fortalt Stortinget alt."},
+   {"si": "Statsminister Einar Gerhardsen er i trøbbel. 74 er for ham, og 74 er mot. Helt likt!", "uttale": "Statsminister Einar Gerhardsen er i trøbbel. Syttifire er for ham, og syttifire er mot. Helt likt!"},
+   {"si": "Men i midten sitter et bitte lite parti med bare to plasser. Hva gjør de?"},
+   {"si": "De drar i spaken. Luka åpner seg, og regjeringen må gå av."}
+  ] },
+  { "id": "igjen", "kapittel": "Fire uker senere", "replikker": [
+   {"si": "John Lyng fra Høyre tar over. Men det lille partiet hører til på venstresiden. De vil ikke ha ham heller."},
+   {"si": "Så etter fire uker drar de i spaken igjen. Og hvem kommer tilbake? Gerhardsen!"},
+   {"si": "Tre regjeringer på litt over en måned. Uten et eneste nytt valg."},
+   {"si": "Er det rettferdig at to av 150 får så mye makt? Eller er det bra at de store må lytte til de små?", "uttale": "Er det rettferdig at to av hundre og femti får så mye makt? Eller er det bra at de store må lytte til de små?"},
+   {"si": "Neste gang du ser statsministeren på TV, kan du tenke på sofaen. Og på hvem som holder i spaken.", "uttale": "Neste gang du ser statsministeren på te-ve, kan du tenke på sofaen. Og på hvem som holder i spaken."}
+  ] }
+ ]
+}
