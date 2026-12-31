@@ -47,6 +47,7 @@ import { iHusoppdrag } from './husfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
 import { paaFeltet } from './tomter';
+import { BORTE, FORAN, STREIFTID, SYNLIG, streifRundt, type Streif } from './streif';
 
 export { REIR };
 /** Hvor tett det er med reir, og hvem som bor der: slag, fra og til hvor mange, og hvor stor del av reirene. */
@@ -198,6 +199,19 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
     }
     return ut;
 };
+const VAKEN = 0.7;
+/** En smågruppe på plass, samlet om stedet sitt. */
+const fyllStreif = (id: string, s: Streif): Kryp[] =>
+    Array.from({ length: s.n }, (_, n) => {
+        const a = (n / s.n) * 6.283 + s.x,
+            d = s.n > 1 ? 2.2 : 0,
+            k = nyttKryp(s.dyr, s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, styrkeFor(s.niva));
+        k.land = s.land;
+        k.bo = id;
+        // De ser litt kortere enn de andre, så du velger selv om du går bort til dem eller forbi.
+        k.vaken = VAKEN;
+        return k;
+    });
 /** Ruta en gård ligger i. Det er også navnet på reiret der. */
 export const gardrute = (g: Gard) => `${Math.floor(g.x / REIR)},${Math.floor(g.z / REIR)}`;
 /** De som har tatt en gård. Er dere flere som kommer for å jage dem, er de flere også. */
@@ -301,17 +315,19 @@ const vandret = (v: Vandring, naa: number, nr: number) => {
 
 /** Hvor lenge det er tomt etter at den siste er slått. */
 const pause = (id: string, i: number, j: number) =>
-    id[0] === 'F'
-        ? RINGTID
-        : id[0] === 'B'
-          ? BAKHOLDTID
-          : id[0] === 'P'
-            ? 200
-            : gardI(i, j, REIR)
-              ? 1500
-              : storleirI(i, j)
-                ? LEIRTID
-                : 200;
+    id[0] === 'S'
+        ? STREIFTID
+        : id[0] === 'F'
+          ? RINGTID
+          : id[0] === 'B'
+            ? BAKHOLDTID
+            : id[0] === 'P'
+              ? 200
+              : gardI(i, j, REIR)
+                ? 1500
+                : storleirI(i, j)
+                  ? LEIRTID
+                  : 200;
 /** Fyller reirene nær eleven, tømmer dem langt unna, og husker hvem som er slått. */
 export class Reirvakt {
     private levende = new Set<string>();
@@ -355,6 +371,8 @@ export class Reirvakt {
                     this.tomt.set(id, naa + pause(id, i, j));
                 if (!this.er(`P${id}`, naa)) this.tomt.set(`P${id}`, naa + 200);
             }
+        for (const { id } of streifRundt(x, z, SYNLIG))
+            if (!this.er(id, naa)) this.tomt.set(id, naa + STREIFTID);
         // Edderkoppene viser seg ikke før du er rett under dem.
         for (const b of bakholdene(this.klokke()))
             if (
@@ -390,6 +408,22 @@ export class Reirvakt {
             nye(k);
         }
         this.levende.add(v.id);
+    }
+    /** De små gruppene rundt eleven. */
+    private streif(
+        naa: number,
+        folk: { x: number; z: number }[],
+        trykk: (x: number, z: number) => number,
+        nye: (k: Kryp) => void
+    ) {
+        for (const p of folk)
+            for (const { id, s } of streifRundt(p.x, p.z, SYNLIG)) {
+                // Ingen dukker opp rett foran noen, og de kommer ikke på en gård du har ryddet.
+                if (this.er(id, naa) || !trykk(s.x, s.z)) continue;
+                if (folk.some((q) => Math.hypot(s.x - q.x, s.z - q.z) < FORAN)) continue;
+                for (const k of fyllStreif(id, s)) nye(k);
+                this.levende.add(id);
+            }
     }
     /** Bakholdene langs veien, for dem som er klare for det. */
     private bakhold<P extends { x: number; z: number }>(
@@ -454,6 +488,7 @@ export class Reirvakt {
         klar: (p: P, b: Bakhold) => boolean = () => false
     ) {
         this.bakhold(naa, folk, klar, nye);
+        this.streif(naa, folk, trykk, nye);
         for (const f of FESTNINGER) {
             if (!folk.some((p) => Math.hypot(f.x - p.x, f.z - p.z) < 95)) continue;
             const ferdig = tatt(f);
@@ -481,8 +516,16 @@ export class Reirvakt {
                     this.levende.add(id);
                 }
         }
+        // Sortert på reir én gang, for med en hel klasse er det mange av begge deler.
+        const bor = new Map<string, Kryp[]>();
+        for (const k of liste) {
+            if (!k.bo) continue;
+            const b = bor.get(k.bo);
+            if (b) b.push(k);
+            else bor.set(k.bo, [k]);
+        }
         for (const id of this.levende) {
-            const l = liste.filter((k) => k.bo === id);
+            const l = bor.get(id) ?? [];
             if (id[0] === 'B') this.folge(id, l, naa, folk);
             if (id[0] === 'P') {
                 const [i, j] = id.slice(1).split(',').map(Number),
@@ -501,13 +544,17 @@ export class Reirvakt {
                 const [i, j] = id.split(',').map(Number);
                 this.tomt.set(id, naa + pause(id, i, j));
             } else if (
-                l.every((k) => folk.every((p) => Math.hypot(k.hx - p.x, k.hz - p.z) > 130))
+                l.every((k) =>
+                    folk.every(
+                        (p) => Math.hypot(k.hx - p.x, k.hz - p.z) > (id[0] === 'S' ? BORTE : 130)
+                    )
+                )
             ) {
                 bort(l);
                 this.levende.delete(id);
                 // Er høvdingen slått, kommer ikke en ny med det samme, selv om du går fra resten.
                 const [i, j] = id.split(',').map(Number);
-                if (id[0] === 'F' || id[0] === 'B') continue;
+                if (id[0] === 'F' || id[0] === 'B' || id[0] === 'S') continue;
                 if (id[0] !== 'P' && storleirI(i, j) && !l.some(erLeder))
                     this.tomt.set(id, naa + LEIRTID);
             }

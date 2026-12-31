@@ -61,8 +61,8 @@ import {
 } from './regler/bukk';
 import { nyttGanglag, gang, takt } from './regler/ganglag';
 import type { Hule } from './regler/hule';
-import { breddeAv, xpAv, type Kryp, type Treff } from './regler/kryp';
-import { gjor, maksLiv } from './regler/spiller';
+import { breddeAv, xpMot, type Kryp, type Treff } from './regler/kryp';
+import { gjor, maksLiv, niva } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { TING, antall, legg, ta, type Tingen } from './regler/ting';
 import { Bruscene } from './scene/brua';
@@ -876,7 +876,7 @@ export class Brutroll {
             this.om(3.9, () => this.slippKamera());
         }
         if (!k.avAndre) {
-            s.gaKampXp(xpAv(k), k);
+            s.gaKampXp(xpMot(k, niva(s.sp, 'slaas')), k);
             gjor(s.sp, 'drept');
             gjor(s.sp, 'bukk');
             s.faPenger(stor ? 60 : k.verv === 'bukk' ? 3 : 1, k.x * 0.9, 1.4, 0);
