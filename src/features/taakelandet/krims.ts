@@ -32,7 +32,7 @@ import {
     type P,
 } from './regler/krims';
 import { harGryta, harKappa, kongenRoper, ungeneRommer, type Kryp } from './regler/kryp';
-import { antall, legg, plassTil, ta, type Krukke } from './regler/ting';
+import { antall, legg, ta, type Krukke } from './regler/ting';
 import { klem, vinkel } from './regler/tall';
 import { Krimsscene } from './scene/krims';
 import { ROLIG } from './scene/kamera';
@@ -308,6 +308,7 @@ export class Krims {
         for (const k of ['olje', 'ild'] as const) {
             const n = KRUKKER - antall(s.sp.sekk, k);
             if (n < 1) continue;
+            s.plassTilOppdrag(k, n, 'olje', 'ild');
             const rest = legg(s.sp.sekk, k, n);
             fikk += n - rest;
             fullt += rest;
@@ -698,10 +699,7 @@ export class Krims {
             fylt = this.fylt;
         if (this.brenner) return 'Se hvor langt ilden kommer';
         const k: Krukke = fylt ? 'ild' : 'olje';
-        if (!antall(sekk, k))
-            return plassTil(sekk, k)
-                ? 'Hent krukker i kurven'
-                : 'Sekken er full. Dra noe ut av den.';
+        if (!antall(sekk, k)) return 'Hent krukker i kurven';
         return fylt ? 'Tenn på i enden av lunta' : 'Fyll hullet i lunta med olje';
     }
     steg(dt: number) {

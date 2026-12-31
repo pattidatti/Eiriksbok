@@ -59,7 +59,7 @@ import { romVed, type Hule } from './regler/hule';
 import { aapnePorter, huskPort } from './regler/krims';
 import { gjorSjef, nyttKryp, type Kryp } from './regler/kryp';
 import { jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
-import { TING, antall, legg, plassTil, ta, type Tingen } from './regler/ting';
+import { TING, antall, legg, ta, type Tingen } from './regler/ting';
 import { Bryllupsscene, type Halen } from './scene/bryllup';
 import { drei, nyFigur, type Figur, type Utseende } from './scene/figur';
 import { ROLIG } from './scene/kamera';
@@ -239,7 +239,7 @@ export class Bryllup {
     }
     private faa(t: Tingen, n: number) {
         const { s } = this;
-        if (!plassTil(s.sp.sekk, t)) {
+        if (!s.plassTilOppdrag(t, n)) {
             lyd('nei');
             s.tavle.si('Sekken er full.', 'varsel');
             return false;

@@ -7,6 +7,7 @@ import { FOR_ELVA } from './elvfolk';
 import { FOR_HAUGEN } from './haug';
 import { FOR_SKOGEN } from './skogfolk';
 import type { Spiller } from './spiller';
+import { OPPSKRIFTER, type Tingen } from './ting';
 
 const ALLE = {
     ...FOR_HAUGEN,
@@ -17,4 +18,12 @@ const ALLE = {
     ...FOR_ELVA,
 };
 export const tilOppdrag = (id: string) => id in ALLE;
+/** Tingen lages i et oppdrag du holder på med, eller går med til å lage noe der. */
+export const iOppdrag = (s: Pick<Spiller, 'gjort'>, t: Tingen) =>
+    OPPSKRIFTER.some(
+        (o) =>
+            tilOppdrag(o.id) &&
+            synligOppskrift(s, o.id) &&
+            (('ting' in o.ut && o.ut.ting === t) || o.inn.some(([q]) => q === t))
+    );
 export const synligOppskrift = (s: Pick<Spiller, 'gjort'>, id: string) => ALLE[id]?.(s) ?? true;
