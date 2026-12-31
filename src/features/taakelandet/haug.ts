@@ -54,7 +54,7 @@ import {
     type Treff,
 } from './regler/kryp';
 import { klem } from './regler/tall';
-import { antall, legg, plassTil, ta, type Tingen } from './regler/ting';
+import { antall, legg, ta, type Tingen } from './regler/ting';
 import { Haugscene } from './scene/haug';
 import { ROLIG } from './scene/kamera';
 import { verdenstid } from './scene/kjemper';
@@ -292,7 +292,7 @@ export class Haugen {
     /** Du får noe i sekken. Svarer med om det var plass. */
     private faa(t: Tingen, n: number) {
         const { s } = this;
-        if (!plassTil(s.sp.sekk, t)) {
+        if (!s.plassTilOppdrag(t, n)) {
             lyd('nei');
             s.tavle.si('Sekken er full.', 'varsel');
             return false;

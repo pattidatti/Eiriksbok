@@ -49,6 +49,7 @@ import {
     type Skatt,
     TROLLROM,
 } from './regler/hule';
+import { iOppdrag } from './regler/oppdragsting';
 import { falt, mildere, slo } from './regler/fortelling';
 import { AAPNINGER, HULER, huletall, smaahule, type Smaahule } from './regler/huler';
 import { iSteinen, paaVeiInn, vedMunning } from './regler/munning';
@@ -1409,7 +1410,7 @@ export class Spill {
     private plukket = 0;
     private plukktid = 0;
     private iHistorien(t: Tingen) {
-        return this.historiene.some((h) => h.trenger.has(t));
+        return this.historiene.some((h) => h.trenger.has(t)) || iOppdrag(this.sp, t);
     }
     /** Du trenger dette i historien, og sekken er full. Da går den billigste varen i banken. */
     private gjorPlass(for_: Tingen, bruker: readonly (readonly [Tingen, number])[] = []) {
@@ -1434,6 +1435,12 @@ export class Spill {
         legg(bank, p.t, p.n);
         this.tavle.si(`Sekken var full. ${TING[p.t].navn} gikk i banken.`, 'vanlig');
         return true;
+    }
+    /** Gjør plass til noe et oppdrag gir deg rett i handa. Svarer nei når ingenting kan legges bort. */
+    plassTilOppdrag(t: Tingen, n = 1, ...ogsaa: Tingen[]) {
+        const bruker = ogsaa.map((q) => [q, 1] as const);
+        while (plassTil(this.sp.sekk, t) < n) if (!this.gjorPlass(t, bruker)) break;
+        return plassTil(this.sp.sekk, t) > 0;
     }
     faTing(t: Tingen, n: number) {
         let rest = legg(this.sp.sekk, t, n);
@@ -2312,7 +2319,7 @@ export class Spill {
             land = this.hule || trygg ? 'dal' : landsdel(this.jeg.x, this.jeg.z),
             hule = this.hule?.h,
             harNoe = this.sp.sekk.some((p) => p),
-            mister = harNoe && (hule ? !!this.sp.gjort['kjempe:dal'] : land !== 'dal');
+            mister = harNoe && !this.rolig;
         if (hule) {
             const her = `${hule.fro}:${romVed(hule, this.jeg.x, this.jeg.z).i}`;
             this.nederlag = { her, n: this.nederlag.her === her ? this.nederlag.n + 1 : 1 };
@@ -2797,15 +2804,23 @@ export class Spill {
         this.tavle.endret();
     }
     private fulltid = -99;
-    /** Sekken er full. Du får vite det én gang, og ikke igjen før det har gått en stund. */
-    /** Der du aldri mister sekken når du faller: på øya, i Dalen og i Dalgrotta før Haugkallen er slått. */
+    /**
+     * Der du aldri mister sekken når du faller: på øya, i Dalen, i hulene som hører til en historie, og i
+     * Dalgrotta før Haugkallen er slått.
+     */
     private get rolig() {
         const { x, z } = this.jeg;
         return (
-            this.oya.egen || (this.hule ? !this.sp.gjort['kjempe:dal'] : landsdel(x, z) === 'dal')
+            this.oya.egen ||
+            (this.hule
+                ? !!this.hule.h.sted?.plan || !this.sp.gjort['kjempe:dal']
+                : landsdel(x, z) === 'dal')
         );
     }
-    /** Er alt i `trygghet`, er det bare til å vite. Da sies det sjelden og uten lyd. */
+    /**
+     * Sekken er full. Du får vite det én gang, og ikke igjen før det har gått en stund. Er alt i `trygghet`,
+     * er det bare til å vite. Da sies det sjelden og uten lyd.
+     */
     private fullSekk(hva: string, trygghet = false) {
         if (this.naa - this.fulltid < (trygghet ? 240 : 25) && this.naa >= this.fulltid) return;
         this.fulltid = this.naa;
