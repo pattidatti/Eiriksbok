@@ -49,9 +49,11 @@ const reirene = (i: number) => {
     return ut;
 };
 
-/** Det som står nærmere punktet enn `r` meter. */
+/** Det som står nærmere punktet enn `r` meter. Rekkverket på bruene over hodet på deg er ikke i veien. */
 const iVeien = (l: Vegg[], x: number, z: number, r: number) =>
     l.filter((v) => {
+        if ((v.y0 ?? -1e9) > bakke(x, z) + 3) return false;
+        if (v.rund) return Math.hypot(x - v.x, z - v.z) < v.hl + r;
         const dx = x - v.x,
             dz = z - v.z,
             c = Math.cos(v.r),
