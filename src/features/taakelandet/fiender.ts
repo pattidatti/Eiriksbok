@@ -453,11 +453,9 @@ export class Fiender {
                 break;
             case 'horn':
                 lyd('horn', klem(1.5 - d / 60, 0.2, 1));
-                s.tall.vis('TUUUT!', k.x, y + 2.4, k.z, 'tale', 1.3, 1.6, k);
                 break;
             case 'blokk':
                 lyd('blokk', v);
-                s.tall.vis('Klang!', k.x, y + 2, k.z, 'ord', 1);
                 break;
             case 'slam':
                 if (storslag(k)) s.festningene.smell(k);
@@ -496,14 +494,6 @@ export class Fiender {
             case 'sklir':
                 lyd('snubl', v);
                 s.kamera.stot(tung ? 0.2 * v : 0);
-                s.tall.vis(
-                    h.slag === 'snublet' ? 'Snublet!' : 'Skled!',
-                    k.x,
-                    y + 1.6,
-                    k.z,
-                    'ord',
-                    1
-                );
                 s.effekter.sprut(k.x, y + 0.2, k.z, 12, ['#ffffff', '#d8c8a8'], {
                     fart: 4,
                     opp: 3,
@@ -513,7 +503,6 @@ export class Fiender {
                 if (k.dyr === 'gloso') {
                     lyd('dunk', v);
                     s.kamera.stot(0.2 * v);
-                    s.tall.vis('Bang!', k.x, y + 2, k.z, 'ord', 1.3);
                     s.effekter.sprut(k.x + Math.sin(k.r), y + 0.7, k.z + Math.cos(k.r), 16, STOV, {
                         fart: 5,
                         opp: 4,
@@ -544,7 +533,6 @@ export class Fiender {
             case 'spiser':
                 lyd('gurgl', v);
                 if (!k.avAndre) gjor(s.sp, 'lurt');
-                s.tall.vis('Nam!', k.x, y + 1.8, k.z, 'ord', 1);
                 break;
             case 'tent':
                 lyd('brann', v);
@@ -560,8 +548,7 @@ export class Fiender {
                 const a = ARTER[k.dyr];
                 lyd('fall', v);
                 // Er det tjeneren som styrer dem, har den gjort dette alt.
-                if (!this.speiler && lederFalt(this.liste, k))
-                    s.tall.vis('Flokken nøler!', k.x, y + 2.2, k.z, 'ord', 1.4);
+                if (!this.speiler) lederFalt(this.liste, k);
                 // Den ble tatt av noen andre. Det den hadde på seg, ligger igjen.
                 if (k.avAndre) {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);

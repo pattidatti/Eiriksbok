@@ -66,7 +66,7 @@ export function LandingPage() {
     const { manifest, recentLessons, isLoading } = useManifestData();
     const { filmer } = useFilmer();
     const { openSearch } = useLayout();
-    usePageTitle('Eiriks lærebok', true);
+    usePageTitle('LærMeg: norsk lærebok på nett for ungdomsskolen');
 
     if (isLoading || !manifest) return <PageSkeleton />;
 

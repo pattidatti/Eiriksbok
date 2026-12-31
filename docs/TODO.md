@@ -1,6 +1,6 @@
 # Todo & Ideer
 
-Her kan du skrive ned ideer, oppgaver og annet du vil huske for Gravity lærebok.
+Her kan du skrive ned ideer, oppgaver og annet du vil huske for LærMeg.
 
 # Tidsreise
 - [x] Tidsreiser hvor man spiller gjennom livet til den russiske tsaren i første verdenskrig. Vi skal holde oss så tett opp til historien som mulig. virkelig feltte oss med historien. Samtidig må det være mulig å påvirke utfallet til historien. Dette må gjerne markeres enkelt og subtilt, at man har branchet fra det som virkelig skjedde. Tenker at opptakten til første verdenskrig, gjennom krigen og etterkirgen/ revolusjonen og hvordan livet hans endte. VI må ha dybde, replayability, være juicy, interessant, minigames. Etikk, historie, filosofi, økonomisk teori, maktstrukturer, krigs-taktikk.  Vær kreativ! Hva kan vi få til med dette utgangspunktet? 

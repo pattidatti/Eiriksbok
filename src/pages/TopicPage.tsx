@@ -52,7 +52,7 @@ export function TopicPage() {
     const lessons = useSortedLessons(active?.lessons, sort, basePath);
     const shown = tag ? lessons.filter((l) => l.tags?.includes(tag)) : lessons;
 
-    usePageTitle(active?.title || 'Emne', !!topic);
+    usePageTitle(active?.title || 'Emne');
 
     useEffect(() => {
         if (topic && !subTopicId) {

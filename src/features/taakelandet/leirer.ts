@@ -1,4 +1,4 @@
-// Leirene ute i landet: monstre rundt en kiste. Slår du alle, åpner kista seg.
+// Leirene ute i landet. Bare de store har ei kiste, og nøkkelen har høvdingen. De små er bare monstre.
 
 import * as T from 'three';
 import { lyd } from './lyd';
@@ -57,15 +57,6 @@ const METALL: Record<Land, [Tingen, number]> = {
     fjell: ['jernbarre', 3],
     ild: ['jernbarre', 4],
     taake: ['stjernemalm', 2],
-};
-/** Hvor kista står, målt fra midten av leiren. */
-const KISTE: Record<Leirdyr, [number, number]> = {
-    tusse: [-1.1, -3.6],
-    ulv: [0.2, -1.9],
-    edderkopp: [0, 0],
-    troll: [2.1, -3.7],
-    gloso: [0.2, -3.1],
-    draug: [0, 0],
 };
 type Leir = {
     r: Reir;
@@ -193,7 +184,7 @@ export class Leirer {
                 const stor = r.stor ? storleirI(i, k) : null,
                     dyr = leirdyr(r.dyr),
                     vend = reirvend(i, k),
-                    [kx, kz] = this.ut(r, vend, ...(stor ? STORKISTE : KISTE[dyr]));
+                    [kx, kz] = stor ? this.ut(r, vend, ...STORKISTE) : [r.x, r.z];
                 naere.set(id, {
                     r,
                     stor,
@@ -227,17 +218,17 @@ export class Leirer {
                         };
                     }
                 );
-                if (stor) vegger.push(...storvegger(stor));
-                vegger.push({
-                    x: kx,
-                    z: kz,
-                    hl: 0.6,
-                    hb: 0.6,
-                    r: 0,
-                    y0: -99,
-                    y1: bakke(kx, kz) + 0.9,
-                    rund: true,
-                });
+                if (stor)
+                    vegger.push(...storvegger(stor), {
+                        x: kx,
+                        z: kz,
+                        hl: 0.6,
+                        hb: 0.6,
+                        r: 0,
+                        y0: -99,
+                        y1: bakke(kx, kz) + 0.9,
+                        rund: true,
+                    });
                 s.hoyder.sett(`leir:${id}`, { vegger });
             }
         if (nytt) {
@@ -323,21 +314,22 @@ export class Leirer {
     bruk() {
         const j = this.s.jeg;
         for (const l of this.naere.values()) {
-            if (this.ferdig(l) || l.apnes >= 0 || Math.hypot(l.kx - j.x, l.kz - j.z) > 3.6)
+            if (
+                !l.stor ||
+                this.ferdig(l) ||
+                l.apnes >= 0 ||
+                Math.hypot(l.kx - j.x, l.kz - j.z) > 3.6
+            )
                 continue;
             // Du når den også fra taket på hiet.
             if (Math.abs(bakke(l.kx, l.kz) - j.y) > 4.5) continue;
             return l.klar
                 ? { tekst: 'Åpne kista', gjor: () => this.apne(l) }
                 : {
-                      tekst: l.stor ? 'Kista er låst' : 'Kista er vaktet',
+                      tekst: 'Kista er låst',
                       gjor: () => {
                           lyd('nei');
-                          this.s.tavle.si(
-                              l.stor
-                                  ? 'Høvdingen har nøkkelen. Slå ham først.'
-                                  : 'Slå alle som vokter den først.'
-                          );
+                          this.s.tavle.si('Høvdingen har nøkkelen. Slå ham først.');
                       },
                   };
         }
@@ -353,11 +345,7 @@ export class Leirer {
             y = bakke(l.kx, l.kz) + 0.8,
             r = lagTilfeldig(Math.floor(l.r.x * 3 + l.r.z * 7 + s.naa)),
             { penger, ting } = SKATT[l.r.land],
-            // Kista fylles igjen etter noen minutter. Da er det mindre i den, så ingen blir rik av å vente.
-            n = Math.round(
-                (penger[0] + r() * (penger[1] - penger[0]) + l.r.n) *
-                    (l.stor ? 3 : l.tatt > 0 ? 0.4 : 1)
-            );
+            n = Math.round((penger[0] + r() * (penger[1] - penger[0]) + l.r.n) * 3);
         for (let i = 0; i < 2; i++)
             s.effekter.sprut(l.kx, y + i * 0.4, l.kz, 18, ['#ffcf4a', '#fff2b0', '#8fe0ff'], {
                 fart: 5,
@@ -374,14 +362,12 @@ export class Leirer {
         const a = Math.floor(r() * ting.length),
             to = (a + 1 + Math.floor(r() * (ting.length - 1))) % ting.length;
         for (const i of [a, to]) s.slippTing(ting[i][0], ting[i][1], l.kx, y, l.kz);
-        if (l.stor) {
-            const [ting, n] = METALL[l.r.land];
-            s.slippTing(ting, n, l.kx, y, l.kz);
-            gjor(s.sp, 'storleir');
-            this.kartet(l.r.land);
-        }
+        const [metall, antall] = METALL[l.r.land];
+        s.slippTing(metall, antall, l.kx, y, l.kz);
+        gjor(s.sp, 'storleir');
+        this.kartet(l.r.land);
         gjor(s.sp, 'leir');
-        s.gaKamp(l.stor ? 6 : 2);
+        s.gaKamp(6);
         s.tavle.endret();
         s.lagre?.();
     }
@@ -408,7 +394,12 @@ export class Leirer {
                 } else if (!l.klar && !this.ferdig(l)) {
                     l.alene += 0.3;
                     // Var det ingen her da du kom, har andre vært her først. Da er kista din likevel.
-                    if (l.voktet ? l.alene > 0.5 && (!l.stor || d < 45) : d < 30 && l.alene > 6)
+                    // En liten leir må du ha slåss i selv.
+                    if (
+                        l.voktet
+                            ? l.alene > 0.5 && (!l.stor || d < 45)
+                            : l.stor && d < 30 && l.alene > 6
+                    )
                         this.seier(l);
                 }
             }
@@ -464,8 +455,19 @@ export class Leirer {
         tavle.si(`Et kart! ${f.navn} er tegnet inn på kartet ditt.`, 'god');
     }
     private seier(l: Leir) {
-        if (l.stor) this.s.tavle.si('Du fant nøkkelen til kista!', 'god');
-        l.klar = true;
+        if (l.stor) {
+            this.s.tavle.si('Du fant nøkkelen til kista!', 'god');
+            l.klar = true;
+        } else {
+            // Ingen kiste her. Leiren er tom til monstrene kommer tilbake.
+            l.voktet = false;
+            l.tatt = this.s.naa;
+            this.tomt.set(l.r.id, this.s.naa);
+            gjor(this.s.sp, 'leir');
+            this.s.gaKamp(2);
+            this.s.tavle.endret();
+            this.s.lagre?.();
+        }
         const y = bakke(l.kx, l.kz);
         lyd('fro');
         this.s.effekter.sprut(l.kx, y + 0.9, l.kz, 26, ['#ffe27a', '#ffffff'], {
@@ -532,7 +534,7 @@ export class Leirer {
                 y = bakke(l.kx, l.kz),
                 f = l.klar || aapen ? KLAR : TRE,
                 sprett = l.klar && aa < 0 ? Math.max(0, Math.sin(t * 5)) ** 8 * 0.07 : 0;
-            if (d > 120) continue;
+            if (d > 120 || !l.stor) continue;
             this.kasse.legg(l.kx, y + sprett, l.kz, r, 1, 0, 0, f);
             this.lokk.legg(
                 l.kx - Math.sin(r) * 0.41,

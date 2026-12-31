@@ -511,17 +511,14 @@ export class Haugen {
         s.kamera.stot(0.75);
         s.frys = Math.max(s.frys, 0.08);
         s.smellring.vis(p.x, y + 0.15, p.z, KLOE.r + 1.5);
-        s.tall.vis('SMASK!', p.x, y + 4, p.z, 'ord', 2.4, 1.4);
         s.effekter.sprut(p.x, y + 0.6, p.z, 60, ['#f0a08c', '#b34a5c', ...STOV], {
             fart: 10,
             opp: 7,
             s: 0.36,
             liv: 1.2,
         });
-        let n = 0;
         for (const k of s.fiender.liste) {
             if (k.t === 'dod' || L(p, k.x, k.z) > KLOE.r) continue;
-            n++;
             s.tall.vis(
                 String(s.fiender.slaa(k, 170, p.x, p.z, 11, hendt)),
                 k.x,
@@ -532,7 +529,6 @@ export class Haugen {
             );
         }
         s.fiender.hendt(hendt);
-        if (n > 1) s.tall.vis(`${n} på en gang!`, p.x, y + 5.4, p.z, 'ord', 1.6, 1.6);
         if (L(p, j.x, j.z) < KLOE.r - 0.4) s.skadet(KLOE.skade, p.x, p.z, 13);
         const igjen = this.m.bol.filter((q) => !q).length;
         if (igjen)
@@ -636,7 +632,6 @@ export class Haugen {
         if (!s.fiender.speiler) rist(s.fiender.liste, side);
         if (s.nede > 0) return;
         if (s.kropp.over() > 0.3 || j.rull > 0.04) {
-            s.tall.vis('Godt hoppet!', j.x, j.y + 2.4, j.z, 'ord', 1.5, 1.2);
             return lyd('fro', 0.6);
         }
         s.kropp.dytt(side * RYKK.dytt * 2.1, 0);
@@ -669,7 +664,6 @@ export class Haugen {
         if (!v.utfor) {
             v.utfor = 1;
             s.tall.vis(ROPER.fall[k.id % 3], k.x, v.y + 2, k.z, 'tale rop', 1.2, 2, k);
-            s.tall.vis('UTFOR!', k.x, v.y + 3.2, k.z, 'ord', 1.8, 1.2);
             lyd('fro', 0.5);
         }
         const l = Math.hypot(k.vx, k.vz) || 1,

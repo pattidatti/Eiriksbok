@@ -385,7 +385,6 @@ export class Brutrollet {
                         sprett: false,
                         spred: 2,
                     });
-                    s.tall.vis('PLASK!', UTI.x, BRUA.y + 1, UTI.z, 'ord', 3, 1.8);
                 }
                 const v = this.medElva((this.hopp - HOPP) * 4.6),
                     g = Math.sin(this.hopp * 2.2);

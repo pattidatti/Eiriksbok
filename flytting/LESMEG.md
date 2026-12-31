@@ -30,12 +30,18 @@ Læreboken flytter fra `bok.haaland.de` til `lærmeg.no`. Maskiner skriver den n
    «Credentials») en liste over nettsteder, legges `https://xn--lrmeg-sra.no/*` til. Legg også
    domenet til i Firebase: Authentication, Settings, «Authorized domains».
 5. **Prøv lærmeg.no:** en artikkel, Min læring, en film, Quiz Battle og Eventyrmarka.
-6. **Send elevene videre.** Skriv `GAMMEL_ADRESSE: videresend` i `.github/workflows/deploy.yml`.
+6. **Gjør lærmeg.no til hovedadressen.** Bytt `https://bok.haaland.de` til `https://xn--lrmeg-sra.no` i
+   `og:image` i `index.html`, og vent til det er lagt ut. Da peker delingsbilder, sidekartet og
+   hovedadressen til Google på lærmeg.no. Dette må skje **før** steg 7, ellers forsvinner bildene.
+7. **Send elevene videre.** Skriv `GAMMEL_ADRESSE: videresend` i `.github/workflows/deploy.yml`.
    Går noe galt, skriver du `boken` igjen.
 
 ## Etter byttet
 
-- Bytt `bok.haaland.de` i `CLAUDE.md`, `package.json`, `cloudflare/taakelandet/sjekk.mjs`,
+- **Google:** Gå til <https://search.google.com/search-console>, velg «Domene» og skriv `xn--lrmeg-sra.no`.
+  Google gir en TXT-linje som legges inn i DNS hos Cloudflare. Send så inn
+  `https://xn--lrmeg-sra.no/sitemap.xml` under «Nettstedskart». Ikke gjør det for bok.haaland.de.
+- Bytt `bok.haaland.de` i `README.md`, `CLAUDE.md`, `package.json`, `cloudflare/taakelandet/sjekk.mjs`,
   `storfilm/FILMRUTINE.md`, `storfilm/OYARUTINE.md`, `storfilm/MATTERUTINE.md` og
   `.agent/workflows/` (`daily_content_routine.md`, `daily_microgame_routine.md`,
   `film_vedlikehold.md`). Skriv `https://xn--lrmeg-sra.no/` i lenker og `lærmeg.no` i tekst.

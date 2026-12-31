@@ -72,7 +72,7 @@ export function buildReport(
     }
 
     lines.push('---');
-    lines.push('_Generert i Eiriksbok - Historisk Detektiv._');
+    lines.push('_Generert på LærMeg - Historisk Detektiv._');
     return lines.join('\n');
 }
 

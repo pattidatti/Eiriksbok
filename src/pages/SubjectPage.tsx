@@ -29,7 +29,7 @@ export function SubjectPage() {
     const { subjectId = '' } = useParams<{ subjectId: string }>();
     const { data: manifest, isLoading } = useManifest();
     const subject = manifest?.subjects.find((s) => s.id === subjectId);
-    usePageTitle(subject?.title || 'Fag', !!subject);
+    usePageTitle(subject?.title || 'Fag');
 
     if (isLoading) return <PageSkeleton />;
     if (!subject) return <p className="p-8 text-center text-dempet">Finner ikke faget.</p>;

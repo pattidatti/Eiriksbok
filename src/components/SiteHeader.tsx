@@ -141,11 +141,11 @@ export function SiteHeader({ onOpenMenu, onOpenSearch }: SiteHeaderProps) {
                     <Link
                         to="/"
                         className="focus-ring flex min-h-11 items-center gap-2.5 rounded-lg text-[1.1875rem] font-extrabold text-blekk no-underline"
-                        aria-label="Eiriksbok, til forsiden"
+                        aria-label="LærMeg.no, til forsiden"
                     >
                         <img src="/logo.webp" alt="" className="h-8 w-8 object-contain" />
                         <span className={erForside ? '' : 'hidden sm:inline md:hidden lg:inline'}>
-                            Eiriksbok
+                            LærMeg.no
                         </span>
                     </Link>
                 </div>

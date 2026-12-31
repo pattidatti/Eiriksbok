@@ -187,7 +187,7 @@ export class Brutroll {
         this.flokk = new Rideflokk(this.scene.rot, s.funn.hjelp, s.hoy ? 1 : 0.5, s.hoy);
         for (const v of ['kje', 'bukk', 'bruse'] as const) this.flokk.varm(v, null);
         this.kommer = [];
-        this.fallet = this.ord = null;
+        this.fallet = null;
         this.seier = -1;
         this.hvile = 0;
         this.falne = 0;
@@ -310,7 +310,6 @@ export class Brutroll {
             lyd('knak', v);
             lyd('tre', v);
             s.kamera.stot(0.3 * v);
-            s.tall.vis('KNEKK!', m.x, y + 2, m.z, 'ord', 2, 1.2);
             s.effekter.sprut(m.x, y, m.z, 40, FLIS, {
                 fart: 6,
                 opp: 6,
@@ -340,8 +339,6 @@ export class Brutroll {
     /* ---------- bølgene ---------- */
     private falne = 0;
     private falltid = -9;
-    private rekke = 0;
-    private ord: (P & { ord: string; y: number; s: number; om: number }) | null = null;
     private begynner(n: number) {
         const { s, scene } = this;
         this.falne = 0;
@@ -352,16 +349,6 @@ export class Brutroll {
         const stor = n === BOLGER;
         for (let i = 0; i < 4; i++)
             this.om(0.8 + i * (stor ? 0.62 : 0.4), () => {
-                const x = -HALV + 1 + i * 1.6;
-                s.tall.vis(
-                    (stor ? ROPER.gaar[i].toUpperCase() : ROPER.gaar[i]) + '...',
-                    x,
-                    2.4 + (i % 2) * 0.5,
-                    (i % 2 ? 1 : -1) * 2.2,
-                    'ord',
-                    0.9 + n * 0.45,
-                    1.3
-                );
                 lyd(stor ? 'dunk' : 'steg', stor ? 1 : 0.9);
                 if (stor) {
                     s.kamera.stot(0.34);
@@ -427,7 +414,6 @@ export class Brutroll {
         s.kamera.stot(0.3);
         s.kamera.drag(-6);
         j.kvetsj = 0.3;
-        s.tall.vis('TUUUT!', j.x + Math.sin(j.r), j.y + 2.6, j.z + Math.cos(j.r), 'ord', 1.7, 0.6);
         for (let i = 0; i < 26; i++) {
             const a = j.r + (i / 25 - 0.5) * HORNET.vifte * 2;
             s.effekter.sprut(
@@ -819,15 +805,6 @@ export class Brutroll {
                 lyd(stor ? 'hardt' : 'blokk', v);
                 lyd('ring', v, stor ? 1 : 4);
                 s.kamera.stot((stor ? 0.7 : 0.15) * v);
-                s.tall.vis(
-                    stor ? 'SVIMMEL!' : 'BONK!',
-                    k.x,
-                    opp,
-                    k.z,
-                    'ord',
-                    stor ? 2.4 : 1.5,
-                    1.4
-                );
                 s.effekter.sprut(k.x, y + b.skala * 1.6, k.z, stor ? 40 : 14, GNIST, {
                     fart: 6,
                     opp: 5,
@@ -851,7 +828,6 @@ export class Brutroll {
                 lyd('fall', 1);
                 s.kamera.stot(0.6);
                 s.frys = Math.max(s.frys, 0.14);
-                s.tall.vis('UTFOR!', k.x, y + 3, k.z, 'ord', 2.6, 1.5);
                 this.om(0.7, () => this.rop(ROPER.henger[this.hang++ % 2], k, y + 2.4, 1.5));
                 this.om(
                     2.7,
@@ -875,32 +851,15 @@ export class Brutroll {
         const { s } = this,
             stor = k.verv === 'bruse';
         this.falne++;
-        this.rekke = s.naa - this.falltid < 1.6 ? this.rekke + 1 : 1;
-        this.falltid = s.naa;
-        const ord =
-            this.rekke > 3
-                ? 'BUKKEREGN!'
-                : this.rekke === 3
-                  ? 'TRIPPEL!'
-                  : this.rekke === 2
-                    ? 'DOBBEL!'
-                    : 'UTFOR!';
-        // Faller flere i samme smell, kommer det ett ord og ett rop, ikke en hel haug oppå hverandre.
-        if (!this.ord)
+        // Faller flere i samme smell, kommer det ett rop, ikke en hel haug oppå hverandre.
+        if (s.naa - this.falltid > 0.13)
             this.rop(
                 stor ? ROPER.slutt : ROPER.fall[k.id % ROPER.fall.length],
                 k,
                 opp + (stor ? 1.4 : 0.6),
                 stor ? 1.8 : 1.1
             );
-        this.ord = {
-            ord,
-            x: k.x,
-            y: opp + 2,
-            z: k.z,
-            s: stor ? 3 : 1.5 + this.rekke * 0.2,
-            om: 0.13,
-        };
+        this.falltid = s.naa;
         villyd(s, 'braek', k.x, k.z, 1, 80);
         lyd('fro', 0.5);
         if (stor) {
@@ -1026,11 +985,6 @@ export class Brutroll {
         this.utsyn.klar();
         this.himmelen(dt);
         this.hvile = Math.max(0, this.hvile - dt);
-        if (this.ord && (this.ord.om -= dt) < 0) {
-            const o = this.ord;
-            s.tall.vis(o.ord, o.x, o.y, o.z, 'ord', o.s, 1.2);
-            this.ord = null;
-        }
         if (this.seier >= 0) this.seier += dt;
         if (!s.fiender.speiler) {
             for (const k of stegBolger(
@@ -1200,5 +1154,4 @@ const storplask = (s: Spill) => {
     lyd('hardt', 1);
     lyd('lande', 1);
     s.kamera.stot(1.1);
-    s.tall.vis('PLASK!', s.jeg.x * 0.5, 2.6, s.jeg.z * 0.5, 'ord', 3.4, 1.8);
 };

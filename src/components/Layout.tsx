@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { SiteHeader } from './SiteHeader';
@@ -7,6 +7,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { ScrollToTop } from './ScrollToTop';
 import { MobileMenu } from './MobileMenu';
 import { useLayout } from '../context/LayoutContext';
+import { NAVN } from '../hooks/usePageTitle';
 import { useSearchHotkeys } from '../hooks/useSearchHotkeys';
 import { ProgressBoot } from '../features/progress/ProgressBoot';
 import { ProgressToaster } from '../features/progress/components/ProgressToaster';
@@ -29,6 +30,16 @@ export const Layout: React.FC = () => {
     // første oppføringen i historikken nøkkelen 'default'; alt eleven navigerer
     // til etterpå får en generert nøkkel - og animeres.
     const isInitialLoad = location.key === 'default';
+
+    // Sidens HTML-fil har sin egen tittel (scripts/lag-delesider.mts). Når eleven går videre
+    // til en side som ikke setter tittel selv, skal den gamle ikke bli hengende i fanen.
+    // Kjører før usePageTitle, som skriver over med riktig tittel.
+    const forrigeSti = useRef(location.pathname);
+    useLayoutEffect(() => {
+        if (forrigeSti.current === location.pathname) return;
+        forrigeSti.current = location.pathname;
+        document.title = NAVN;
+    }, [location.pathname]);
 
     // Add hotkey listener
     useSearchHotkeys(openSearch);

@@ -125,7 +125,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                         {/* Footer / Meta */}
                         <div className="p-6 border-t border-slate-100 bg-slate-50">
                             <p className="text-center text-sm text-slate-400">
-                                © Eiriksbok 2026
+                                © LærMeg 2026
                             </p>
                         </div>
                     </motion.div>
