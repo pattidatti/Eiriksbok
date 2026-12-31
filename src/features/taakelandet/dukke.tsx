@@ -19,6 +19,7 @@ import {
     type Utstyrsplass,
 } from './regler/neste';
 import { harPaa, mine, type PaaSpor } from './regler/skatter';
+import { eid } from './regler/neste';
 import { maksLiv, niva } from './regler/spiller';
 import {
     SEKKSALG,
@@ -28,6 +29,7 @@ import {
     antall,
     harTil,
     skadeAv,
+    toppen,
     vernAv,
     type Oppskrift,
     type Sekk,
@@ -212,7 +214,14 @@ const Dukken = ({
 const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
     const { sp, bankVed } = s,
         op = bedre(sp, k);
-    if (!op) return <p>Bedre finnes ikke ennå.</p>;
+    if (!op)
+        return (
+            <p>
+                {eid(sp, k) < toppen(k)
+                    ? 'Et bedre finnes, men det må du vinne.'
+                    : 'Bedre finnes ikke ennå.'}
+            </p>
+        );
     const n = utstyrFra(op)![1],
         stengt = laast(sp, op),
         pris = k === 'sekk' && SEKKSALG.find((q) => q.plasser === SEKKENE[n].plasser)?.pris;

@@ -46,6 +46,11 @@ describe('det neste du kan få', () => {
         for (const k of PLASSER) {
             for (let n = 1; n <= toppen(k); n++) {
                 const op = neste({ ...TOMT, [k]: n - 1 }, k)!;
+                // Nøstebeltet får du i historien om huset som forsvant. Det kan ikke lages.
+                if (k === 'belte' && n === 2) {
+                    expect(op).toBeNull();
+                    continue;
+                }
                 expect(op, `${k} ${n}`).toBeTruthy();
                 expect(utstyrFra(op)).toEqual([k, n]);
                 expect(op).toBe(oppskriften(k, n));

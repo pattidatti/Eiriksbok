@@ -20,6 +20,7 @@ import type { Flate, Vegg } from './regler/flater';
 import { bakke, gulv } from './regler/kart';
 import {
     BOLGELANG,
+    NOSTELANG,
     SJEFER,
     STOKKLANG,
     soner,
@@ -39,6 +40,7 @@ import * as is from './scene/festis';
 import { festport, hallsoyle, rotter, rullestokk, trone, vakttaarn } from './scene/festmodeller';
 import * as slagg from './scene/festslagg';
 import * as vev from './scene/festvev';
+import { HUSMODELLER } from './scene/husdeler';
 import * as vrak from './scene/festvrak';
 import { lysstoff, soylen } from './scene/funn';
 import { kistekasse, kistelokk } from './scene/funnmodeller';
@@ -212,7 +214,8 @@ const byggFestning = (f: Festning): Bygd => {
     };
 };
 /** Tingene som farer over bakken når et stort slag treffer. De er bare til pynt: slaget har alt truffet. */
-type Pynteslag = 'rot' | 'is' | 'glo' | 'skygge' | 'stein' | 'streng' | 'stokk' | 'bolge' | 'anker';
+type Pynteslag =
+    'rot' | 'is' | 'glo' | 'skygge' | 'stein' | 'streng' | 'stokk' | 'bolge' | 'anker' | 'noste';
 type Pynt = {
     slag: Pynteslag;
     x: number;
@@ -233,6 +236,7 @@ const VARER: Record<Pynteslag, number> = {
     stokk: 0.75,
     bolge: 0.95,
     anker: 0.6,
+    noste: 1.15,
 };
 const LYDEN: Record<Storslag, Parameters<typeof lyd>[0]> = {
     rot: 'knak',
@@ -251,6 +255,8 @@ const LYDEN: Record<Storslag, Parameters<typeof lyd>[0]> = {
     ildspor: 'brann',
     flom: 'skvulp',
     kulper: 'skvulp',
+    noster: 'dunk',
+    garn: 'sving',
 };
 
 export class Festningene {
@@ -354,6 +360,7 @@ export class Festningene {
             stokk: [rullestokk, 4],
             bolge: [vrak.bolge, 8],
             anker: [() => vrak.anker(1.9), 2],
+            noste: [HUSMODELLER.rullenoste, 5],
         };
         return (this.slagene[q] ??= new Mange(
             this.s.ute,
@@ -410,6 +417,7 @@ export class Festningene {
             if (navn === 'stokk') nye.push(en('stokk'));
             else if (navn === 'bolge') nye.push(en('bolge', q.form === 'bane' ? q.v : 0));
             else if (navn === 'flom') nye.push({ ...en('bolge'), x: q.x, z: q.z });
+            else if (navn === 'noster') nye.push(en('noste', q.form === 'bane' ? q.v : 0));
             else if (navn === 'anker') nye.push(en('anker'));
             else if (navn === 'rot') nye.push({ ...en('rot', k.r + i), x: q.x, z: q.z, s: 1.05 });
             else if (navn === 'glohagl')
@@ -445,7 +453,9 @@ export class Festningene {
         s.kamera.stot(0.3 * klem(1.4 - Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z) / 30, 0, 1));
         lyd(LYDEN[navn], 0.9);
         lyd('dunk', 0.9);
-        const steder = nye.filter((q) => !['stokk', 'streng', 'anker', 'bolge'].includes(q.slag));
+        const steder = nye.filter(
+            (q) => !['stokk', 'streng', 'anker', 'bolge', 'noste'].includes(q.slag)
+        );
         // Vannet spruter høyt opp av hver kulp.
         for (const q of navn === 'kulper' ? alle : [])
             for (let n = 0; n < 4; n++)
@@ -457,6 +467,18 @@ export class Festningene {
                     n % 2 ? '#e4f2f4' : '#7fb4c4',
                     { fart: 2.6, opp: 11, s: 0.34 }
                 );
+        // Garnet pisker opp støvet i de to ringene hun svinger det i.
+        if (navn === 'garn')
+            for (let n = 0; n < 22; n++) {
+                const v = n * 2.4,
+                    d = n < 6 ? 1.2 + n * 0.4 : 7.6 + ((n * 5) % 11) * 0.5,
+                    [x, z] = [k.x + Math.sin(v) * d, k.z + Math.cos(v) * d];
+                s.effekter.sprut(x, gulv(x, z) + 0.3, z, 5, ['#c8432f', '#e8b04a', '#efeaf6'], {
+                    fart: 3,
+                    opp: 5,
+                    s: 0.28,
+                });
+            }
         for (const q of steder.length
             ? steder.filter((_, i) => i % 3 === 0 || steder.length < 12)
             : [en('is')])
@@ -831,7 +853,20 @@ export class Festningene {
         const m = this.slagdel(p.slag),
             hele = VARER[p.slag],
             slutt = klem((hele - t) / 0.35, 0, 1);
-        if (p.slag === 'stokk' || p.slag === 'bolge') {
+        if (p.slag === 'noste') {
+            // De ruller av gårde, og spretter litt på veien.
+            const l = klem(t / (hele - 0.15), 0, 1) * NOSTELANG,
+                x = p.x + Math.sin(p.r) * l,
+                z = p.z + Math.cos(p.r) * l;
+            m.legg(
+                x,
+                gulv(x, z) + 1.15 + Math.abs(Math.sin(t * 9)) * 0.5,
+                z,
+                p.r,
+                Math.min(1, slutt * 2.3),
+                l / 1.25
+            );
+        } else if (p.slag === 'stokk' || p.slag === 'bolge') {
             const stokk = p.slag === 'stokk',
                 l = klem(t / (hele - 0.15), 0, 1) * (stokk ? STOKKLANG : BOLGELANG - 1),
                 x = p.x + Math.sin(p.r) * l,

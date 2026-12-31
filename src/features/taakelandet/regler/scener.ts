@@ -66,6 +66,12 @@ export const ELVBRYGGE = strid('elvbrygge', 8),
     ELVTROLL = strid('elvtroll', 9),
     ELVBAAT = strid('elvbaat', 9),
     ANDERS: Kort = { ...strid('anders', 10), sjef: true };
+/** Kampene om huset til Rusk. Se husfolk.ts. */
+export const HUSPORT = strid('husport', 16),
+    HUSHULL = strid('hushull', 16),
+    HUSSTI = strid('hussti', 17),
+    HUSSNELLE = strid('hussnelle', 17),
+    NOSTEMOR: Kort = { ...strid('nostemor', 18), sjef: true };
 /** Kort som ikke ligger i bunken, men som tjeneren må kjenne. */
 export const EGNE_KORT = [
     ENGTYVER,
@@ -85,4 +91,9 @@ export const EGNE_KORT = [
     ELVTROLL,
     ELVBAAT,
     ANDERS,
+    HUSPORT,
+    HUSHULL,
+    HUSSTI,
+    HUSSNELLE,
+    NOSTEMOR,
 ];
