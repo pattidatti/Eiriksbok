@@ -308,7 +308,12 @@ class Robot {
                     this.solgt(t)
                 ),
             Hjulpet: () => gjor(s, 'oppdrag'),
-            Pengekassa: () => (this.slaa('tusse'), this.slaa('tusse'), gjor(s, 'tyver')),
+            Pengekassa: () => (
+                this.slaa('tusse'),
+                this.slaa('tusse'),
+                gjor(s, 'tyver'),
+                gjor(s, 'kassa')
+            ),
             Leir: () => gjor(s, 'leir'),
             Gård: () => gjor(s, `gard:${GARDER[0].id}`),
             Rom: () => gjor(s, 'rom'),

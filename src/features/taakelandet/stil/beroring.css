@@ -164,6 +164,9 @@
     min-height: 46px;
     padding-inline: 1.2em;
 }
+.beroring .taake-lager {
+    bottom: calc(var(--b) + 56px);
+}
 .beroring .taake-tips {
     bottom: calc(var(--b) + 112px);
 }
@@ -316,6 +319,11 @@
         width: max-content;
         max-width: calc(100% - 130px);
     }
+    .beroring .taake-lager {
+        left: calc(50% - 52px);
+        bottom: calc(var(--b) + 190px);
+        max-width: calc(100% - 130px);
+    }
     .beroring .taake-tips {
         bottom: calc(var(--b) + 246px);
     }
@@ -398,6 +406,14 @@
         right: calc(var(--h) + 190px);
         bottom: var(--b);
         max-width: 13em;
+        translate: none;
+    }
+    .beroring .taake-lager {
+        left: auto;
+        right: calc(var(--h) + 190px);
+        bottom: var(--b);
+        width: 16em;
+        max-width: calc(100% - 340px);
         translate: none;
     }
     .beroring .taake-tips {

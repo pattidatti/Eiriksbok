@@ -13,6 +13,8 @@ import {
     livAv,
     nivaI,
     nyKampxp,
+    seigereKampxp,
+    seigereXp,
     nullXp,
     sekktrinn,
     tomSekk,
@@ -81,7 +83,9 @@ export const nySpiller = (navn: string, utseende: number): Spiller => {
         z: START.z + ((utseende * 0.755) % 1) * 3,
     };
     s.liv = maksLiv(s);
-    s.gjort.trinn = s.gjort.kampxp = 1;
+    s.gjort.trinn = 1;
+    s.gjort.kampxp = KAMPUTGAVE;
+    s.gjort.seig = 1;
     s.gjort.nyeveien = 2;
     return s;
 };
@@ -236,12 +240,12 @@ export const MAAL: Maal[] = [
 ];
 /** Så høyt nivå i kamp må du ha før historien sender deg dit. Er du lavere, kommer det neste målet først. */
 export const MAALNIVA: Record<string, number> = {
-    aasene: 5,
-    elva: 8,
-    hule: 4,
-    rom: 4,
-    kjempe: 11,
-    skogkanten: 11,
+    aasene: 4,
+    elva: 6,
+    hule: 3,
+    rom: 3,
+    kjempe: 9,
+    skogkanten: 9,
     huset: HUSNIVA,
     lysene: 45,
 };
@@ -272,11 +276,19 @@ const nyeTrinn = (s: Spiller) => {
         for (const k of ['iland', 'landet', 'stang', 'vinge']) g[k] ??= 1;
     else Object.assign(s, nySpiller(s.navn, s.utseende));
 };
-/** Slåss fikk sin egen stige. Den som spilte før, har samme nivå som hen hadde. */
+/** Stigen for kamp er byttet to ganger. Den som spilte før, har samme nivå som hen hadde. */
+const KAMPUTGAVE = 2;
 export const nyKamp = (s: Pick<Spiller, 'xp' | 'gjort'>) => {
-    if (s.gjort.kampxp) return;
-    s.gjort.kampxp = 1;
-    s.xp.slaas = nyKampxp(s.xp.slaas);
+    // Ferdighetene ble også seigere. Nivået i hver av dem blir stående.
+    if (!s.gjort.seig) {
+        s.gjort.seig = 1;
+        for (const f of Object.keys(s.xp) as Ferdighet[])
+            if (f !== 'slaas') s.xp[f] = seigereXp(f, s.xp[f]);
+    }
+    const utgave = s.gjort.kampxp ?? 0;
+    if (utgave >= KAMPUTGAVE) return;
+    s.gjort.kampxp = KAMPUTGAVE;
+    s.xp.slaas = utgave ? seigereKampxp(s.xp.slaas) : nyKampxp(s.xp.slaas);
 };
 /** Gjør en gammel lagring klar for det som er nytt. */
 export const fornyMaal = (s: Spiller) => {

@@ -131,7 +131,13 @@ export type Figur = {
         | 'baere'
         | 'hjelpe'
         | 'juble'
+        | 'smi'
+        | 'snekre'
+        | 'fyre'
+        | 'rore'
         | null;
+    /** 0-1 gjennom ett slag eller tak ved benken. */
+    takt?: number;
     maske: boolean;
     /** Det figuren har på seg fra samlingen. Settes med `pynt`. */
     stas: Staspaa;

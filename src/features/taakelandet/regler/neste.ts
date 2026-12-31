@@ -26,7 +26,7 @@ export const VENSTRE: Utstyrsplass[] = ['hjelm', 'skuldre', 'klaer', 'belte', 'b
     HOYRE: Utstyrsplass[] = ['amulett', 'kappe', 'hansker', 'ring1', 'ring2'],
     UNDER: Utstyrsplass[] = ['vaapen', 'skjold', 'oks', 'hakke', 'sekk'],
     PLASSER = [...VENSTRE, ...HOYRE, ...UNDER];
-/** De sju alle ser fra første stund. De andre dukker opp når du får noe til dem. */
+/** Det du kan lage noe til allerede på øya. Resten lager du først på fastlandet. */
 export const FASTE: Utstyrsplass[] = ['hjelm', 'klaer', ...UNDER];
 const SETTNAVN = ['', 'skinn og tre', 'kobber', 'jern', 'glo', 'stjerne'];
 /** Er alt i samme metall? Da sier vi det. */

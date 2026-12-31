@@ -1,9 +1,8 @@
 // Det sekken og benkene sier om utstyr: hva du kan få i neste omgang, hvor du lager det, og hva det gir.
 
 import { describe, expect, it } from 'vitest';
-import { bedre, eies, hvor, navnPaa, synlige, veien } from '../oppskrift';
+import { bedre, eies, hvor, navnPaa, veien } from '../oppskrift';
 import {
-    FASTE,
     PLASSER,
     eid,
     eide,
@@ -31,7 +30,7 @@ import {
     tomSekk,
     toppen,
     vernAv,
-    xpFor,
+    xpTil,
     type Trinn,
     type Utstyr,
 } from './ting';
@@ -110,26 +109,26 @@ describe('det neste du kan få', () => {
     it('sier hva du kan gjøre når du ikke er god nok ennå', () => {
         const s = ny(),
             bryne = oppskriften('klaer', 2)!;
-        for (const xp of [0, 60, xpFor(bryne.niva) - 1]) {
+        for (const xp of [0, 60, xpTil('smi', bryne.niva) - 1]) {
             s.xp.smi = xp;
             expect(veien(s, bryne)).toMatch(/^(Lag|Øv) .+/);
             expect(veien(s, bryne).length).toBeLessThan(70);
         }
         // Heller noe du får bruk for, enn mange barrer.
         const oks = oppskriften('oks', 3)!;
-        s.xp.smi = xpFor(oks.niva) - 400;
+        s.xp.smi = xpTil('smi', oks.niva) - 400;
         expect(veien(s, oks)).toBe('Øv på å smi: lag mer utstyr i smia først');
         const barre = OPPSKRIFTER.find((o) => o.id === 'jernbarre')!;
-        s.xp.smi = xpFor(barre.niva) - 400;
+        s.xp.smi = xpTil('smi', barre.niva) - 400;
         // Noen oppskrifter må en mester lære bort. Da er det det du får vite først.
         expect(veien(s, barre)).toBe('Embla kan lære deg det');
         s.gjort['laert:alt'] = 1;
         expect(veien(s, barre)).toBe('Øv på å smi: lag mer utstyr i smia først');
-        s.xp.smi = xpFor(oks.niva) - 250;
+        s.xp.smi = xpTil('smi', oks.niva) - 250;
         expect(veien(s, oks)).toBe('Øv på å smi: lag kobberskjold og kobberbrynje først');
-        s.xp.smi = xpFor(oks.niva) - 130;
+        s.xp.smi = xpTil('smi', oks.niva) - 130;
         expect(veien(s, oks)).toBe('Øv på å smi: lag kobberskjold først');
-        s.xp.smi = xpFor(bryne.niva) - 10;
+        s.xp.smi = xpTil('smi', bryne.niva) - 10;
         s.utstyr = {
             ...TOMT,
             vaapen: 2,
@@ -196,25 +195,6 @@ describe('de nye plassene på kroppen', () => {
         expect(pris(3)).toEqual({ jernbarre: 7, skinn: 4 });
         expect(pris(4)).toEqual({ varmestein: 12, jernbarre: 6 });
         expect(pris(5)).toEqual({ stjernemalm: 10, jernbarre: 6 });
-    });
-    it('kommer fram når du kan lage noe til dem', () => {
-        const s = ny();
-        expect(synlige(s).sort()).toEqual([...FASTE].sort());
-        s.gjort.iland = 1;
-        expect(synlige(s)).not.toContain('stovler');
-        s.xp.sy = xpFor(6);
-        expect(synlige(s)).toContain('stovler');
-        expect(synlige(s)).not.toContain('kappe');
-        const vunnet = { ...s, gjort: { ...s.gjort, 'skatt:gullkappe': 1 } };
-        expect(synlige(vunnet)).toContain('kappe');
-        // Til ringer og amuletter finnes det ingenting ennå.
-        s.xp.sy = xpFor(50);
-        expect(synlige(s)).toContain('kappe');
-        for (const k of ['amulett', 'ring1', 'ring2'] as const) {
-            expect(synlige(s)).not.toContain(k);
-            s.utstyr[k] = 1;
-            expect(synlige(s)).toContain(k);
-        }
     });
     it('tar vare på det du hadde, så du kan bytte tilbake', () => {
         const s = ny();

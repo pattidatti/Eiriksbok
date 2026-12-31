@@ -4,11 +4,12 @@ import { Beroring } from './beroring';
 import { Skattelapp } from './skattelapp';
 import { urolig, useFramme, useVelg } from './brukspill';
 import { Byggerad } from './byggerad';
-import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
+import { Falt, Nivaafeiring, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
 import { Byhint } from './skjerm/byhint';
 import { Chat } from './skjerm/chat';
 import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
 import { Dybde, Kompass } from './skjerm/kompass';
+import { Lagestrek } from './skjerm/lagestrek';
 import { Temmer } from './skjerm/temmer';
 import { Liv, Maal, Skilt } from './skjerm/topp';
 import { harFaatt } from './regler/spiller';
@@ -33,6 +34,7 @@ export const Hud = ({
         roper = useVelg(s, (q) => q.tavle.s.rop),
         tips = useVelg(s, (q) => q.tavle.s.tips),
         nede = useVelg(s, (q) => !!q.tavle.s.fall),
+        lager = useVelg(s, (q) => !!q.tavle.s.lager),
         temmer = useVelg(s, (q) => q.temming.paa),
         kart = useVelg(s, (q) => harFaatt(q.sp, 'kart')),
         slaass = useFramme(s, () => 0, urolig, 0),
@@ -79,13 +81,15 @@ export const Hud = ({
                 <Sted s={s} ikon={ikon} />
                 {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
+                <Nivaafeiring s={s} />
                 <Varsler s={s} ikon={ikon} />
                 {!vindu && <Temmer s={s} beroring={beroring} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}
                 {tips && !vindu && <div className="taake-tips">{tips}</div>}
                 {bygger && !vindu && <Byggerad s={s} ikon={ikon} beroring={beroring} />}
-                {!beroring && <Vink s={s} />}
-                {!vindu && !bygger && !nede && <Bruk s={s} beroring={beroring} />}
+                {!beroring && !lager && <Vink s={s} />}
+                {!vindu && !bygger && !nede && !lager && <Bruk s={s} beroring={beroring} />}
+                {!vindu && <Lagestrek s={s} ikon={ikon} />}
                 {!bygger && <Belte s={s} ikon={ikon} beroring={beroring} />}
                 {beroring && !vindu && !nede && !temmer && <Beroring s={s} ikon={ikon} />}
                 <Falt s={s} />

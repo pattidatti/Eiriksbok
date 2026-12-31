@@ -155,7 +155,8 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                         <button
                             type="button"
                             aria-label="Foreslå et navn"
-                            title="Foreslå et navn"
+                            data-navn="Foreslå et navn"
+                            data-mus
                             onClick={() => {
                                 nyttNavn(tilfeldigNavn());
                                 lyd('klikk');

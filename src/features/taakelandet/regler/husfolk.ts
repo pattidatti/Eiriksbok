@@ -76,7 +76,7 @@ export const H = {
 export const klarForHuset = (s: Eier) =>
     iSkogen(s, 'vev') >= TRINN.vev.ferdig && iSkogen(s, 'dor') >= TRINN.dor.ferdig;
 /** Så sterk må du være før det skjer noe med huset. */
-export const HUSNIVA = 15;
+export const HUSNIVA = 12;
 /** Er det ikke mer å gjøre på Skogkanten nå? Da er det eventyrene rundt Byen som er det neste. `n` er nivået i kamp. */
 export const ferdigISkogen = (s: Eier, n: number) =>
     altGjort(s) && (n < HUSNIVA || trinnet(s, HUSBOKA, 'hus') >= H.ferdig);

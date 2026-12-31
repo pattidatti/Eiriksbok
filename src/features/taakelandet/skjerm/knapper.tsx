@@ -28,7 +28,8 @@ const Knapp = ({
     <button
         type="button"
         aria-label={titel}
-        title={titel}
+        data-navn={titel}
+        data-mus
         className={`taake-rund ${className}`}
         onClick={(e) => {
             paa();

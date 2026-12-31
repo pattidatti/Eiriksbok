@@ -13,7 +13,7 @@ export const useMesterfaner = <F extends string>(
 ) => {
     const [her] = useState(() => s.mestrene.iByen),
         [fane, settFane] = useState<F | 'prover'>(() =>
-            her && s.mestrene.vedBenken(benk) ? 'prover' : andre[0][0]
+            her && (s.medMester || s.mestrene.vedBenken(benk)) ? 'prover' : andre[0][0]
         ),
         alle: [F | 'prover', string][] = her ? [['prover', 'Prøver'], ...andre] : andre,
         knapper =
