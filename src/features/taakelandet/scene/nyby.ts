@@ -31,6 +31,8 @@ import type { Spill } from '../spill';
 import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
 import { HUSENE, INFO } from './hus';
+import { pynt, veggfarge } from './nybytorg';
+import { DISKER, DISKZ, HALLER, HALLHOYDE, TORGHUS } from './torgdeler';
 import { Klynge, type Plass } from './klynge';
 
 const VEGG = '#c9c6bf',
@@ -80,7 +82,10 @@ export class Nyby {
         for (const id of Object.keys(BYDELER) as Bydel[]) this.deler.set(id, { b: ny(), lys: [] });
         const hus = byhusene(elvFraByen);
         if (NYBY.ekte) this.ekteHus(hus);
-        else for (const h of hus) this.graattHus(h);
+        else
+            for (const h of hus)
+                if (h.navn === 'Markedshallen') this.markedet(h);
+                else this.graattHus(h);
         this.muren();
         this.storlykta();
         this.plassene();
@@ -179,7 +184,10 @@ export class Nyby {
             DH = 3,
             t = 0.35,
             tak = Math.min(4, b * 0.38),
-            topp = gulv + h.h;
+            topp = gulv + h.h,
+            // Torget er ferdig. Resten av byen er fortsatt grått.
+            ferdig = h.bydel === 'torget',
+            vf = ferdig ? veggfarge(h) : VEGG;
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
         // Litt lavere å støte borti enn den ser ut, ellers stopper kanten deg øverst på trinnet.
@@ -188,7 +196,7 @@ export class Nyby {
             this.flate(x, gulv, z, l + 0.2, b + 0.2, r);
             const vegg = (p: number, q: number, w: number, dyp: number, hh = h.h, fra = 0) => {
                 const [a, e] = ut(p, q);
-                this.kloss(d, a, gulv + fra, e, [w, hh, dyp], r, VEGG);
+                this.kloss(d, a, gulv + fra, e, [w, hh, dyp], r, vf);
             };
             vegg(0, -b / 2 + t / 2, l, t);
             vegg(-l / 2 + t / 2, 0, t, b - 2 * t);
@@ -205,9 +213,9 @@ export class Nyby {
                 new T.Vector3(x + BYMIDT.x, gulv + Math.min(3.4, h.h - 0.4), z + BYMIDT.z)
             );
         } else {
-            this.kloss(d, x, gulv, z, [l, h.h, b], r, VEGG);
+            this.kloss(d, x, gulv, z, [l, h.h, b], r, vf);
             const [a, e] = ut(0, b / 2 + 0.03);
-            this.kloss(d, a, gulv, e, [1.5, 2.5, 0.1], r, MORK, false);
+            if (!ferdig) this.kloss(d, a, gulv, e, [1.5, 2.5, 0.1], r, MORK, false);
         }
         // Trinnet opp til døra når bakken er lavere der.
         const [px, pz] = ut(0, b / 2 + 1.5),
@@ -234,22 +242,83 @@ export class Nyby {
             vinkel = Math.atan2(tak, halv);
         for (const k of [1, -1]) {
             const [a, e] = ut(0, (k * halv) / 2);
-            d.b.boks(
-                l + 0.8,
-                0.22,
-                skraa,
-                farge,
-                a,
-                topp + tak / 2,
-                e,
-                vinkel,
-                k > 0 ? r : r + Math.PI
-            );
+            if (!ferdig)
+                d.b.boks(
+                    l + 0.8,
+                    0.22,
+                    skraa,
+                    farge,
+                    a,
+                    topp + tak / 2,
+                    e,
+                    vinkel,
+                    k > 0 ? r : r + Math.PI
+                );
             this.flate(a, topp + tak + 0.11, e, l + 0.8, halv, k > 0 ? r : r + Math.PI, -tak);
             const [g, i] = ut(k * (l / 2 - t / 2), 0);
-            d.b.gavl(t, b, tak * (b / 2 / halv), VEGG, g, topp, i, r);
+            d.b.gavl(t, b, tak * (b / 2 / halv), vf, g, topp, i, r);
         }
+        if (ferdig) d.b.del(pynt(h, tak), x, gulv, z, r);
         this.lykt(d, h, gulv + 3.45);
+    }
+    /** To åpne markedshaller side om side, med boder. Du går rett inn under taket. */
+    private markedet(h: Byhus) {
+        const d = this.deler.get(h.bydel)!,
+            [lav, hoy] = this.grunn(h),
+            y = hoy + 0.08,
+            c = Math.cos(h.r),
+            s = Math.sin(h.r),
+            { l, b, stolper } = HALLER.markedshus,
+            geo = TORGHUS.markedshus(),
+            info = INFO.markedshus;
+        this.kloss(d, h.x, lav - 0.6, h.z, [h.l + 1, y - lav + 0.6, h.b], h.r, MORK);
+        this.vegger.at(-1)!.y1 = y - 0.4;
+        this.flate(h.x, y + 0.15, h.z, h.l + 1, h.b, h.r);
+        for (const k of [-1, 1]) {
+            const x = h.x + k * (l / 2 + 0.2) * c,
+                z = h.z - k * (l / 2 + 0.2) * s,
+                ut = (p: number, q: number): [number, number] => [
+                    x + p * c + q * s,
+                    z - p * s + q * c,
+                ],
+                vegg = (p: number, q: number, w: number, dyp: number, hh: number) => {
+                    const [a, e] = ut(p, q);
+                    this.vegger.push({
+                        x: a + BYMIDT.x,
+                        z: e + BYMIDT.z,
+                        hl: w / 2,
+                        hb: dyp / 2,
+                        r: h.r,
+                        y0: y,
+                        y1: y + hh,
+                    });
+                },
+                m = new T.Mesh(k < 0 ? geo : geo.clone(), this.mat);
+            m.position.set(x + BYMIDT.x, y, z + BYMIDT.z);
+            m.rotation.y = h.r;
+            m.castShadow = m.receiveShadow = true;
+            this.s.ute.add(m);
+            this.ting.push(m);
+            for (const f of info.flater) {
+                const [a, e] = ut(f.x, f.z);
+                this.flater.push({
+                    ...f,
+                    x: a + BYMIDT.x,
+                    z: e + BYMIDT.z,
+                    r: f.r + h.r,
+                    y: f.y + y,
+                });
+            }
+            for (const p of stolper) vegg(p, b / 2 - 0.25, 0.5, 0.5, HALLHOYDE);
+            vegg(0, -b / 2 + 0.15, l, 0.4, HALLHOYDE);
+            for (const side of [-1, 1])
+                vegg(side * (l / 2 - 0.12), -b * 0.19, 0.4, b * 0.62, HALLHOYDE);
+            for (const disk of DISKER) vegg(disk.x, DISKZ + 0.45, 3.5, 1, 1.1);
+            for (const [lx, ly, lz] of info.lykter) {
+                const [a, e] = ut(lx, lz);
+                this.lykter.push(new T.Vector3(a + BYMIDT.x, y + ly, e + BYMIDT.z));
+            }
+        }
     }
     /** Lykta over døra. Den er slukket og grå når huset er låst. */
     private lykt(d: Del, h: Byhus, y: number) {
@@ -469,6 +538,28 @@ export class Nyby {
                     MUR
                 );
             }
+        // Uteplassen til vertshuset. Stien fra døra er fri.
+        const bord = TORGHUS.langbord();
+        for (const [i, [x, z]] of [
+            [16.5, 15.5],
+            [31.5, 15.5],
+            [33, 20.5],
+        ].entries()) {
+            const m = new T.Mesh(i ? bord.clone() : bord, this.mat);
+            m.position.set(x + BYMIDT.x, this.y(x, z), z + BYMIDT.z);
+            m.castShadow = m.receiveShadow = true;
+            this.s.ute.add(m);
+            this.ting.push(m);
+            this.vegger.push({
+                x: x + BYMIDT.x,
+                z: z + BYMIDT.z,
+                hl: 1,
+                hb: 1,
+                r: 0,
+                y0: this.y(x, z),
+                y1: this.y(x, z) + 0.9,
+            });
+        }
         // Dammen er en blå skive til den får ekte vann.
         d.b.ror(
             DAMMEN.r - 1,
