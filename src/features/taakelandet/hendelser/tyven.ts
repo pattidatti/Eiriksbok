@@ -23,6 +23,7 @@ import {
     type Vitne,
 } from '../regler/krims';
 import { KRIMSHULA } from '../regler/huler';
+import { altGjort } from '../regler/skogfolk';
 import { TORGET } from '../scene/by';
 import { BYRADIUS } from '../regler/kart';
 import { nyttKryp, type Kryp } from '../regler/kryp';
@@ -247,7 +248,8 @@ export class Tyven {
                 return a && { x: a.x, z: a.z };
             };
         // Før du har begynt, og hver gang du har noe til ham, er det Rolf du skal til.
-        if (!t || t === TRINN.lever || (t === TRINN.spor && this.begge)) return hos('utroper');
+        if (!t || t === TRINN.lever || (t === TRINN.spor && this.begge))
+            return hos('utroper') ?? { x: 0, z: 0 };
         if (t === TRINN.spor) {
             const l = VITNER.filter((v) => !sett(s.sp, v))
                 .map((v) => this.spor?.[v].p ?? hos(v))
@@ -271,7 +273,9 @@ export class Tyven {
     get maal(): Naa | null {
         const { sp } = this.s,
             t = this.trinn;
-        if (!iGang(sp)) return null;
+        // Er du ferdig på Skogkanten uten å ha snakket med Rolf, er det han som venter på deg.
+        const venter = kanBegynne(sp) && altGjort(sp);
+        if (!iGang(sp) && !venter) return null;
         const m = (id: string, tekst: string, om: string, ikon: string, har = 0, av = 1): Naa => ({
             id: `krims:${id}`,
             tekst,
@@ -281,6 +285,7 @@ export class Tyven {
             har,
             av,
         });
+        if (venter) return m('rolf', 'Snakk med Rolf på torget i Byen', '', 'tegn:folk');
         switch (t) {
             case TRINN.spor:
                 return this.begge

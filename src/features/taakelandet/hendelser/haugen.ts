@@ -26,6 +26,7 @@ import {
     type P,
 } from '../regler/haug';
 import { TROLLRYGGEN } from '../regler/huler';
+import { altGjort } from '../regler/skogfolk';
 import { BYRADIUS, bakke } from '../regler/kart';
 import type { Gest, Replikk } from '../regler/krims';
 import { paaOya } from '../regler/spiller';
@@ -146,7 +147,7 @@ export class Borghild {
                 av: 1,
             });
         if (kanBegynne(s.sp))
-            return this.reist || L(HAUGEN, s.jeg) < 135
+            return this.reist || altGjort(s.sp) || L(HAUGEN, s.jeg) < 135
                 ? m('se', 'Finn ut hva som rister i øst', '', 'tegn:folk')
                 : null;
         if (!iGang(s.sp)) return null;
