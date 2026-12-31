@@ -45,6 +45,7 @@ import {
     type Manus,
     type Med,
 } from '../regler/manus';
+import { jonsFiender, jonsFlokk } from '../regler/jonsflokk';
 import { EGNE_KORT, KORT } from '../regler/scener';
 import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
@@ -664,6 +665,17 @@ export class Tjener {
                 if (!port || port.aapen) return;
                 port.aapen = true;
                 return this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
+            }
+            case 'jon': {
+                // Jon ropte så høyt at hele hula hørte det. Ny flokk kommer først når den forrige er slått.
+                const f = j.rom ? this.felt.get(j.rom) : undefined;
+                if (!f?.hule || f.hule.sted || !nummer(p[1]) || !nummer(p[2])) return;
+                if (f.liste.length > 40 || jonsFiender(f.hule, f.liste).length) return;
+                for (const k of jonsFlokk(f.hule, p[1] | 0, p[2])) {
+                    k.id = this.nr++;
+                    f.liste.push(k);
+                }
+                return;
             }
             case 'ut':
                 this.gaarUt(j);

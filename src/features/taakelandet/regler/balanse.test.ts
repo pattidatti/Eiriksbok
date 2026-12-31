@@ -459,7 +459,7 @@ describe('kampene i historiene', () => {
             lav = prov(2, kort.niva!),
             hoy = prov(2, kort.niva! + 4);
         if (process.env.VIS) console.log(id, JSON.stringify([enkel, lav, hoy]));
-        const sjef = id === 'gneisten';
+        const sjef = !!kort.sjef;
         expect(enkel.fall).toBeLessThan(sjef ? 0.75 : 0.3);
         for (const q of [lav, hoy]) {
             expect(q.fall).toBeLessThan(sjef ? 0.5 : 0.15);

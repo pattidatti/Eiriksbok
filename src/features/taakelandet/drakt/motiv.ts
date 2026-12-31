@@ -402,7 +402,7 @@ export type Kjempe = 'haug' | 'rim' | 'glo' | 'leir' | Festsjef;
 export type Festsjef = 'barke' | 'draug' | 'fimbul' | 'slagg' | 'vev';
 const FESTSJEF: [RegExp, Festsjef][] = [
     [/^Barkekallen/, 'barke'],
-    [/^Draugkapteinen/, 'draug'],
+    [/^(Draugkapteinen|Anders$)/, 'draug'],
     [/^Fimbulven/, 'fimbul'],
     [/^Slaggkongen/, 'slagg'],
     [/^Vevmora/, 'vev'],

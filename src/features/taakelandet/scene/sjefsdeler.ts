@@ -27,6 +27,13 @@ export const SJEFSDELER: Record<
         vaapen: 'felebue',
         farge: [1.25, 1.08, 1.02],
     },
+    // Samme frakk som kapteinen, men lysere og uten den store hatten.
+    anders: {
+        kropp: 'draugfrakk',
+        hode: 'andershaar',
+        vaapen: 'draugjern',
+        farge: [0.78, 1.12, 1.3],
+    },
     gneist: {
         kropp: 'gneistkappe',
         hode: 'gneisthaar',
@@ -740,6 +747,46 @@ const ulvebaand = (d: Record<string, Bygg>) => {
     ball(b, 0.1, '#ffb066', 0, -0.27, 0.66, 0.2, 0, 0, [1, 1, 0.35], 2);
 };
 
+/** Håret til Anders: langt og vått, med tang i, og en vannlilje bak øret. */
+const andershaar = (d: Record<string, Bygg>) => {
+    const b = (d.andershaar = ny());
+    for (let i = 0; i < 13; i++) {
+        const a = -2.5 + (i / 12) * 5 + Math.PI,
+            l = 0.34 + ((i * 7) % 5) * 0.05;
+        slange(
+            b,
+            [
+                [Math.sin(a) * 0.1, 0.36, Math.cos(a) * 0.1],
+                [Math.sin(a) * 0.3, 0.26, Math.cos(a) * 0.28],
+                [Math.sin(a) * 0.36, 0.02, Math.cos(a) * 0.33],
+                [Math.sin(a) * 0.33, 0.06 - l, Math.cos(a) * 0.3],
+            ],
+            0.075,
+            0.02,
+            i % 4 === 1 ? TANG[2] : i % 2 ? '#8fb8c4' : '#a9ced6',
+            8,
+            5
+        );
+    }
+    for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ball(
+            b,
+            0.075,
+            '#fff4fb',
+            0.33 + Math.sin(a) * 0.07,
+            0.24,
+            0.12 + Math.cos(a) * 0.07,
+            0.3,
+            a,
+            0,
+            [1, 0.45, 1],
+            1
+        );
+    }
+    ball(b, 0.045, '#ffd76a', 0.34, 0.28, 0.12, 0, 0, 0, 1, 1);
+};
+
 export const sjefsdeler = (d: Record<string, Bygg>) => {
     draug(d);
     fimbul(d);
@@ -747,5 +794,6 @@ export const sjefsdeler = (d: Record<string, Bygg>) => {
     vev(d);
     brud(d);
     gneist(d);
+    andershaar(d);
     ulvebaand(d);
 };

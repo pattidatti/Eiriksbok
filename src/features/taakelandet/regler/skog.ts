@@ -2,6 +2,7 @@
 // Alt her regnes ut likt for alle.
 
 import { LEIR, STORVARDEN, TROLLPLASS, VOGNA } from './aasfolk';
+import { BAATEN, LEIR as ELVLEIR, PLASSEN, SIVET, ULVEKRUKKA, VRAKET } from './elvfolk';
 import { BASERADIUS } from './baser';
 import {
     BYRADIUS,
@@ -55,7 +56,7 @@ export const linjeavstand = (x: number, z: number) => {
     return best;
 };
 /**
- * Der det slåss i historien i Åsene, står det ingen trær. Ellers havner kameraet inne i en krone midt i kampen,
+ * Der det slåss i historiene i Åsene og ved Elva, står det ingen trær. Ellers havner kameraet inne i en krone midt i kampen,
  * og Storvarden skal synes fra langt unna.
  */
 const RYDDET: [{ x: number; z: number }, number][] = [
@@ -63,6 +64,12 @@ const RYDDET: [{ x: number; z: number }, number][] = [
     [STORVARDEN, 24],
     [LEIR, 18],
     [TROLLPLASS, 11],
+    [PLASSEN, 17],
+    [ULVEKRUKKA, 13],
+    [ELVLEIR, 17],
+    [SIVET, 12],
+    [BAATEN, 13],
+    [VRAKET, 15],
 ];
 const ryddet = (x: number, z: number) =>
     RYDDET.reduce((t, [p, r]) => Math.min(t, jevn(Math.hypot(p.x - x, p.z - z), r, r + 6)), 1);

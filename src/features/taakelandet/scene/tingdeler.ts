@@ -5,6 +5,7 @@ import { fro, ny, type Bygg } from './bygg';
 import { ball, dreid, ring, slange, stang, toy } from './former';
 import type { Tingen } from '../regler/ting';
 import { baandet, speilskive, stolen } from './aasdeler';
+import { kurven } from './elvdeler';
 import { barnelykta, dorblad, fakkelen, gryteinnhold, stovelen } from './skogdeler';
 
 type P3 = [number, number, number];
@@ -1699,6 +1700,11 @@ const TINGMODELL: Record<Tingen, () => Bygg> = {
         const b = ny();
         stolen(b);
         return kipp(b, 0, 0.3);
+    },
+    krukkekurv: () => {
+        const b = ny();
+        kurven(b);
+        return kipp(b, 0.12, 0.05);
     },
 };
 /** Vipper en ferdig form framover og til siden, så den viser seg fram. */

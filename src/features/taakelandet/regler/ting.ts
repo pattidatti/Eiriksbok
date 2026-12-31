@@ -54,7 +54,8 @@ export type Tingen =
     | 'hoggergryte'
     | 'solspeil'
     | 'halsbaand'
-    | 'baerestol';
+    | 'baerestol'
+    | 'krukkekurv';
 export type Ferdighet =
     | 'hogge'
     | 'grave'
@@ -132,6 +133,7 @@ export const TING: Record<Tingen, Info> = {
     solspeil:    { navn: 'Solspeil', stabel: 1, pris: 30, slag: 'vare', om: 'Blankt kobber på stramt skinn. Fanger sola.' },
     halsbaand:   { navn: 'Halsbånd', stabel: 1, pris: 16, slag: 'vare', om: 'Til en ulv som ikke er farlig. Med et merke av kobber.' },
     baerestol:   { navn: 'Bærestol', stabel: 1, pris: 20, slag: 'vare', om: 'Til ryggen din. Den som sitter, ser bakover.' },
+    krukkekurv:  { navn: 'Krukkekurv', stabel: 1, pris: 26, slag: 'vare', om: 'Krukkene til Eilif, pakket i siv. Den klirrer ikke.' },
 };
 export const KRUKKER: Krukke[] = ['ild', 'olje', 'is', 'aate', 'royk', 'tau'];
 export const LANDVARE: Record<Land, Vare> = {
@@ -412,6 +414,7 @@ export const OPPSKRIFTER: Oppskrift[] = [
     o('solspeil',   'arbeidsbenk', 'snekre', 1,  80, [['kobbermalm', 4], ['skinn', 1]], ting('solspeil')),
     o('halsbaand',  'arbeidsbenk', 'snekre', 1,  60, [['skinn', 2], ['kobbermalm', 1]], ting('halsbaand')),
     o('baerestol',  'arbeidsbenk', 'snekre', 1,  80, [['tre', 6], ['tau', 1]], ting('baerestol')),
+    o('krukkekurv', 'arbeidsbenk', 'snekre', 1,  80, [['siv', 4], ['tre', 2]], ting('krukkekurv')),
     o('tauHaar',    'arbeidsbenk', 'snekre', 1,  16, [['trollhaar', 1]], ting('tau', 3)),
     // Gryta.
     o('stekfisk',   'gryte',       'koke',   1,  12, [['fisk', 1]], ting('stekfisk')),

@@ -768,6 +768,8 @@ type Flokkvalg = {
     maal?: number;
     /** Så svake er de, ganger resten. */
     ganger?: number;
+    /** Den første sover til noen løper, bråker eller slår. Først da kommer resten. */
+    sover?: true;
 };
 /** Ødelagt: det du skulle passe på, falt. Kampen er tapt, og du kan prøve igjen. */
 export const TAPT = 9;
@@ -799,6 +801,10 @@ const flokkene = (o: Flokkvalg): Skrift => {
             if (leder) gjorLeder(k);
             if (o.maal) k.lag = 'tusser';
             if (!staar && !(o.ring && !bolge)) k.sint = 14;
+            if (o.sover && !bolge) {
+                k.sover = true;
+                k.t = 'nede';
+            }
         });
         m.fase = bolge + 1;
         m.ft = 0;
@@ -842,7 +848,7 @@ const flokkene = (o: Flokkvalg): Skrift => {
                     k.vei = f && !k.lag && d > 14 && d < 70 ? { x: f.x, z: f.z, fart: 0.75 } : null;
                 }
             // Den neste flokken kommer når det nesten er tomt.
-            if (m.fase < o.kom.length && l.length < 2) {
+            if (m.fase < o.kom.length && l.length < 2 && !l.some((k) => k.sover)) {
                 // `l` er de som var her før. Falt de to siste samtidig, er det fortsatt en flokk igjen.
                 slipp(q, m.fase);
                 return false;
@@ -850,6 +856,9 @@ const flokkene = (o: Flokkvalg): Skrift => {
             return m.fase >= o.kom.length && !l.length;
         },
         valg(q, v) {
+            // Å skjære siv rett ved et troll som sover, bør gjøres litt om gangen.
+            if (v === 'skjaer')
+                for (const k of q.levende) if (k.sover) k.teller += URO.vaakner * 0.55;
             if (v !== 'blink' || q.m.d[1] > 0) return;
             q.m.d[1] = BLEND.hvert;
             for (const k of q.levende)
@@ -973,6 +982,49 @@ const SKRIFT: Record<string, Skrift> = {
         ut: 17,
     }),
     aastroll: flokkene({ kom: [['troll'], ['tusse', 'tusse']], ut: 9 }),
+    elvbrygge: flokkene({
+        kom: [
+            ['tusse', 'tusse', 'tusse'],
+            ['tusse', 'kaster', 'skjold', 'tusse'],
+        ],
+        ring: 14,
+        ut: 15,
+    }),
+    elvulver: flokkene({
+        kom: [
+            ['ulv', 'ulv', 'ulv'],
+            ['ulv', 'ulv', 'ulvleder'],
+        ],
+        ring: 13,
+        ut: 16,
+    }),
+    elvleir: flokkene({
+        kom: [
+            ['vakt', 'tusse', 'kaster', 'skjold'],
+            ['tusse', 'tusse', 'tusseleder'],
+        ],
+        plasser: [
+            [-10, -5],
+            [-3, 5],
+            [6, 3],
+            [2, -6],
+        ],
+        ut: 16,
+    }),
+    elvtroll: flokkene({
+        kom: [['troll'], ['tusse', 'tusse']],
+        plasser: [[0, 0]],
+        sover: true,
+        ut: 15,
+    }),
+    elvbaat: flokkene({
+        kom: [
+            ['tusse', 'kaster', 'tusse'],
+            ['tusse', 'tusseleder'],
+        ],
+        ut: 14,
+    }),
+    anders: sjefskamp('anders', 'tusse', []),
     vevvakt,
     engtyvene,
     tyvene,

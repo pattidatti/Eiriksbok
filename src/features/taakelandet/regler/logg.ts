@@ -7,6 +7,7 @@ import * as brua from './brutroll';
 import * as fest from './bryllup';
 import { GARDER, erFri } from './gardene';
 import { AASBOKA } from './aasfolk';
+import { ELVBOKA } from './elvfolk';
 import { iGang, siste, trinnet as skrittI, type Bok } from './fortelling';
 import * as skog from './skogfolk';
 import * as haug from './haug';
@@ -122,6 +123,10 @@ const NAVN: Record<string, string> = {
     aslak: 'Aslak',
     borgar: 'Borgar',
     torgeir: 'Torgeir',
+    eilif: 'Eilif',
+    signy: 'Signy',
+    berta: 'Berta',
+    jon: 'Jon',
     jorunn: 'Jorunn',
     halvard: 'Halvard',
 };
@@ -636,6 +641,7 @@ export const loggen = (s: Spiller): Side[] => [
     ...eventyret(s),
     ...storsidene(s),
     ...basesidene(s, AASBOKA),
+    ...basesidene(s, ELVBOKA),
     ...skogsidene(s),
     ...mestrene(s),
     ...gaardene(s),

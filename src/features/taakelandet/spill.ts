@@ -181,6 +181,8 @@ import { bukken } from './regler/bukk';
 import { Brutroll } from './brutroll';
 import { Brutrollet } from './hendelser/brutrollet';
 import { Aasene } from './hendelser/aasene';
+import { Elva } from './hendelser/elva';
+import { Jon } from './hendelser/jon';
 import type { Fortelling } from './hendelser/fortelling';
 import { Skogen } from './hendelser/skogen';
 import { glemBrua } from './scene/brua';
@@ -324,9 +326,12 @@ export class Spill {
     /** Oppdragene på Skogkanten. */
     readonly skogen = new Skogen(this);
     readonly aasene = new Aasene(this);
+    readonly elva = new Elva(this);
+    readonly jon = new Jon(this);
     /** Basene med egen historie, etter navnet i `bok.id`. */
     readonly historier: Record<string, Fortelling<string>> = {
         aas: this.aasene as unknown as Fortelling<string>,
+        elv: this.elva as unknown as Fortelling<string>,
     };
     private historiene = Object.values(this.historier);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
@@ -2860,6 +2865,7 @@ export class Spill {
         this.haug.gikkInn(vaakner);
         this.bryllup.gikkInn();
         this.brutroll.gikkInn();
+        this.jon.gikkInn();
         // På ryggen skal du se landet du går gjennom, og på brua hvem som kommer.
         this.kamera.vipp = this.haug.her ? 0.42 : this.brutroll.her ? 0.5 : 0.72;
         this.kamera.avstand = this.fjernt ? 11 : 9.5;
@@ -2974,6 +2980,7 @@ export class Spill {
         this.haug.gikkUt();
         this.bryllup.gikkUt();
         this.brutroll.gikkUt();
+        this.jon.gikkUt();
         h.scene.dispose();
         this.hule = null;
         this.kamera.iHule(null);
@@ -3071,6 +3078,7 @@ export class Spill {
         this.haug.steg(dt, dt0);
         this.bryllup.steg(dt, dt0);
         this.brutroll.steg(dt, dt0);
+        this.jon.steg(dt);
         this.kongesal.steg(dt);
         this.samspill.steg(dt);
         this.skatter.steg(dt0);
@@ -3375,6 +3383,7 @@ export class Spill {
                         ved(q.x, q.z, KISTENAER + (q.id === 'kH' ? 0.6 : 0))
                 ),
                 konge =
+                    this.jon.bruk() ??
                     this.kongesal.bruk() ??
                     this.krims.bruk() ??
                     this.haug.bruk() ??
@@ -3825,6 +3834,7 @@ export class Spill {
         this.skogen.tegn();
         for (const h of this.historiene) h.tegn();
         this.bryllup.tegn();
+        this.jon.tegn();
         this.baatturen.tegn();
         if (!this.hule) this.morgen.tegn();
         // Landet på kartet regnes ut litt og litt, når de første sekundene er over.

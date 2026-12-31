@@ -44,6 +44,7 @@ export type Baseplan = {
 };
 /** Der du kommer i basene som har fått sin egen tegning, i meter fra midten. Se ../scene/baser. */
 const ANKOMST: Partial<Record<number, [x: number, z: number]>> = {
+    1: [-5.8, -1.2],
     2: [-5.5, 0.6],
     3: [-6, 6],
     5: [5.5, 5],
