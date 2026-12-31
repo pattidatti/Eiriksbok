@@ -5,6 +5,7 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import type { Funn } from '../regler/funn';
 import { bakke, landsdel, markdel, vannflate, type Land } from '../regler/kart';
+import { vedNyby } from '../regler/nyby';
 import { OYDYR, paa, vedOya } from '../regler/oya';
 import { bland, jevn, klem, lagTilfeldig, rutetall, vinkel } from '../regler/tall';
 import type { Spill } from '../spill';
@@ -339,7 +340,8 @@ export class Dyrene {
                     pz = (j + 0.2 + u() * 0.6) * RUTE,
                     a = Math.hypot(px - x, pz - z);
                 if (a > langt || a < 24) continue;
-                if (Math.hypot(px, pz) < 75) continue;
+                // Ingen hjort i gatene i prøvebyen.
+                if (Math.hypot(px, pz) < 75 || vedNyby(px, pz, 15)) continue;
                 const land = markdel(px, pz);
                 if (land === 'hav') continue;
                 let q = u();

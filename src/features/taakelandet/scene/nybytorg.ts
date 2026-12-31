@@ -1,15 +1,20 @@
-// Torget i Lyktestad, ferdig: husene får puss, bindingsverk, vinduer og teglsteinstak, og markedet får en åpen hall.
+// Torget og Bryggene i Lyktestad, ferdige: husene får farger, bindingsverk, vinduer og tak. Torget får en åpen
+// markedshall. Båtene og bodene på kaia settes ut i nyby.ts.
 // Veggene, dørene og det du kan støte borti, lages i nyby.ts. Her er bare det som er oppå.
 
 import { ny, type Bygg } from './bygg';
 import { PUSS, STEIN2, TAKENE, TRE2, dor, skiltarm, tak, vindu } from './hus';
-import type { Byhus } from '../regler/nyby';
+import type { Bydel, Byhus } from '../regler/nyby';
 
 const PUSSEN = [PUSS, '#f2dfc4', '#e9d3cb', '#dfe3cf'],
     TEGL = ['gul', 'rod', 'gul', 'plomme'] as const;
+/** Bryggene har malte trehus og blå tak. */
+const SJOHUS = ['#c8604a', '#d9a05a', '#e8e0cf', '#8fa8c0'],
+    SKIFER = ['bla', 'gul', 'bla', 'rod'] as const;
+export const ferdig = (b: Bydel) => b === 'torget' || b === 'bryggene';
 /** Samme hus får samme farger hver gang. */
 const nr = (h: Byhus) => Math.abs(Math.round(h.x * 7 + h.z * 13)) % 4;
-export const veggfarge = (h: Byhus) => PUSSEN[nr(h)];
+export const veggfarge = (h: Byhus) => (h.bydel === 'bryggene' ? SJOHUS : PUSSEN)[nr(h)];
 
 /** Alt utenpå et hus, i husets egne mål: fronten er mot +z, gulvet på 0. */
 export const pynt = (h: Byhus, takhoyde: number): Bygg => {
@@ -19,7 +24,13 @@ export const pynt = (h: Byhus, takhoyde: number): Bygg => {
         front = br / 2,
         etasjer = Math.max(1, Math.floor(hoy / 2.9)),
         etg = hoy / etasjer;
-    tak(b, { l: l + 0.8, b: br + 1.1, h: takhoyde, y: hoy, f: TAKENE[TEGL[nr(h)]] });
+    tak(b, {
+        l: l + 0.8,
+        b: br + 1.1,
+        h: takhoyde,
+        y: hoy,
+        f: TAKENE[(h.bydel === 'bryggene' ? SKIFER : TEGL)[nr(h)]],
+    });
     // Stolper i hjørnene og bjelke i hver etasje.
     for (const x of [-1, 1])
         for (const z of [-1, 1]) b.boks(0.3, hoy, 0.3, TRE2, x * (l / 2), hoy / 2, z * (br / 2));

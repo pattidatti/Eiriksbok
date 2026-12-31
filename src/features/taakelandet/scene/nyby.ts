@@ -31,7 +31,10 @@ import type { Spill } from '../spill';
 import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
 import { HUSENE, INFO } from './hus';
-import { pynt, veggfarge } from './nybytorg';
+import { ferdig as erFerdig, pynt, veggfarge } from './nybytorg';
+import { baat } from './baat';
+import { bodvarer } from './bydeler';
+import { tonne } from './krimsdeler';
 import { DISKER, DISKZ, HALLER, HALLHOYDE, TORGHUS } from './torgdeler';
 import { Klynge, type Plass } from './klynge';
 
@@ -185,8 +188,8 @@ export class Nyby {
             t = 0.35,
             tak = Math.min(4, b * 0.38),
             topp = gulv + h.h,
-            // Torget er ferdig. Resten av byen er fortsatt grått.
-            ferdig = h.bydel === 'torget',
+            // Torget og Bryggene er ferdige. Resten av byen er fortsatt grått.
+            ferdig = erFerdig(h.bydel),
             vf = ferdig ? veggfarge(h) : VEGG;
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
@@ -538,6 +541,7 @@ export class Nyby {
                     MUR
                 );
             }
+        this.kailiv();
         // Uteplassen til vertshuset. Stien fra døra er fri.
         const bord = TORGHUS.langbord();
         for (const [i, [x, z]] of [
@@ -592,6 +596,107 @@ export class Nyby {
                 false
             );
             this.flate(x + Math.sin(r) * 3, y, z + Math.cos(r) * 3, 3, 15, r);
+        }
+    }
+    /** Båter ved bryggene, tønner og kasser, og fiskeboder på kaia. */
+    private kailiv() {
+        const d = this.deler.get('bryggene')!,
+            hus = byhusene(elvFraByen),
+            // Ikke inne i et hus, og ikke nærmere veggen enn `r`.
+            tom = (x: number, z: number, r: number) =>
+                !hus.some((h) => {
+                    const dx = x - h.x,
+                        dz = z - h.z,
+                        c = Math.cos(h.r),
+                        q = Math.sin(h.r);
+                    return (
+                        Math.abs(dx * c - dz * q) < h.l / 2 + r &&
+                        Math.abs(dx * q + dz * c) < h.b / 2 + r
+                    );
+                }),
+            vannkant = (x: number, luft: number) => {
+                let z = 100;
+                while (z < 260 && elvFraByen(x, z) > luft) z++;
+                return z;
+            };
+        const skrog = baat(false),
+            seil = baat(true);
+        for (const [i, x] of [-62, -28, 6, 40, 74, 108].entries()) {
+            const z = vannkant(x, 11);
+            if (utenfor(x, z) > 25) continue;
+            // Båten ligger langs brygga, annenhver med seilet oppe.
+            const bx = x + 8.5,
+                bz = vannkant(bx, 7),
+                m = new T.Mesh((i % 3 === 1 ? seil : skrog).clone(), this.mat);
+            m.position.set(bx + BYMIDT.x, elvVed(bx + BYMIDT.x, bz + BYMIDT.z).h, bz + BYMIDT.z);
+            m.rotation.y = 0.42;
+            m.castShadow = true;
+            this.s.ute.add(m);
+            this.ting.push(m);
+            // Last på land ved roten av brygga.
+            for (const [dx, dz, type] of [
+                [-2.6, -3.5, 0],
+                [-3.7, -2.6, 0],
+                [2.8, -4, 1],
+                [3.4, -5.2, 1],
+            ]) {
+                const px = x + dx,
+                    pz = vannkant(px, 12) + dz;
+                if (!tom(px, pz, 1) || utenfor(px, pz) > -2) continue;
+                const y = this.y(px, pz);
+                if (type) {
+                    this.kloss(d, px, y, pz, [1, 0.9, 1], dx, '#a87443');
+                    d.b.boks(1.04, 0.1, 1.04, '#7d5530', px, y + 0.92, pz, 0, dx);
+                } else {
+                    d.b.del(tonne(false), px, y, pz, dx, 0.95);
+                    this.vegger.push({
+                        x: px + BYMIDT.x,
+                        z: pz + BYMIDT.z,
+                        hl: 0.45,
+                        hb: 0.45,
+                        r: 0,
+                        y0: y,
+                        y1: y + 1.1,
+                    });
+                }
+            }
+        }
+        skrog.dispose();
+        seil.dispose();
+        // Fiskebodene, med et tak av stripet duk.
+        for (const x of [-52, -40, -16, -4, 17, 29, 52, 64, 86, 98]) {
+            const z = vannkant(x, 14);
+            // Kaia ligger der muren slutter, så bodene kan stå et stykke utenfor linja.
+            if (!tom(x, z, 2.2) || utenfor(x, z) > 8) continue;
+            const y = this.y(x, z),
+                bod = ny(),
+                // Fronten vender inn mot byen.
+                r = Math.PI + 0.42;
+            bodvarer(bod, 'fisk');
+            for (const s of [-1, 1])
+                for (const q of [-0.3, 1.1])
+                    bod.boks(0.12, 2.7, 0.12, '#7d5530', s * 1.75, 1.35, q);
+            for (let i = 0; i < 8; i++)
+                bod.boks(
+                    0.46,
+                    0.1,
+                    2,
+                    i % 2 ? '#fff4dc' : '#3f7fa8',
+                    -1.61 + i * 0.46,
+                    2.75,
+                    0.45,
+                    -0.14
+                );
+            d.b.del(bod, x, y, z, r);
+            this.vegger.push({
+                x: x + BYMIDT.x - Math.sin(r) * -0.45,
+                z: z + BYMIDT.z + Math.cos(r) * 0.45,
+                hl: 1.75,
+                hb: 0.6,
+                r,
+                y0: y,
+                y1: y + 1.1,
+            });
         }
     }
     /** Lyktestolper langs gatene og rundt torget, i fargen til bydelen. */
