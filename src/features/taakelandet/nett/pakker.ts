@@ -45,6 +45,8 @@ export type Inn =
     | ['t', kryp: number, skade: number, fx: number, fz: number, dytt: number]
     | ['k', slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', n: number]
+    /** Noe eleven skrev i chatten. */
+    | ['sa', tekst: string]
     | ['jakt', sted: number, styrke: number]
     | ['leir', sted: number, andel: number]
     | ['solgt', vare: Handelsvare, n: number]
@@ -128,6 +130,8 @@ export type Folkdata = [
 ];
 /** En som er inne nå. `sted` er en landsdel, 'by', 'hule', eller tomt når ingen skal vite det. */
 export type Innedata = [id: number, navn: string, utseende: number, sted: string];
+/** Hvorfor det eleven skrev, ikke ble sendt. `fort`: for mye på en gang. `stum`: for mange stygge ord. */
+export type Ikkesagt = 'tegn' | 'ord' | 'kontakt' | 'fort' | 'stum';
 export type Ut =
     | [
           'hei',
@@ -182,6 +186,13 @@ export type Ut =
     | ['s', id: number, kombo: number, holder: number]
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', id: number, n: number]
+    /** Chatten er på. Kommer ikke denne, er den av. */
+    | ['chat']
+    /** Noen i nærheten skrev noe. */
+    | ['sa', id: number, tekst: string]
+    /** Det du skrev, er sendt, og så mange var nær nok til å se det. */
+    | ['sagt', tekst: string, hort: number]
+    | ['ikkesagt', hvorfor: Ikkesagt]
     | ['teig', t: Teig]
     /** Eieren begynte på nytt, så teigen er borte. */
     | ['teigborte', eier: number]

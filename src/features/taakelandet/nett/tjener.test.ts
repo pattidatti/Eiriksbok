@@ -253,7 +253,7 @@ describe('tjeneren', () => {
         b.si(['navn', 'Lur Rev']);
         kjor(t, 1);
         expect(b.siste('navn')![1]).not.toBe('Lur Rev');
-        a.si(['navn', 'Dumme Deg']);
+        a.si(['navn', 'Dumme Fitte']);
         kjor(t, 1);
         expect(a.siste('navn')![1]).toBe('Lur Rev');
         a.si(['lagre', { ...s, gjort: { ...s.gjort, vinge: 1 } }], ['navn', 'Glad Oter']);

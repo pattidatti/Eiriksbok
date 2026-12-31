@@ -207,6 +207,7 @@ const Styringen = ({ s }: { s: Spill }) => (
                 ...(s.nett
                     ? [
                           ['T', 'Rop noe'],
+                          ['Enter', 'Skriv i chatten'],
                           ['G', 'Slå følge'],
                       ]
                     : []),
@@ -281,6 +282,13 @@ export const Pause = ({ s }: { s: Spill }) => {
                                     }}
                                 />
                             )}
+                            {s.nett?.prat.paa && (
+                                <Bryter
+                                    navn="Chat"
+                                    paa={!s.nett.prat.av}
+                                    bytt={() => s.nett?.prat.slaaAv(!s.nett.prat.av)}
+                                />
+                            )}
                             {kanFylle() && (
                                 <Bryter
                                     navn="Full skjerm"
@@ -289,6 +297,13 @@ export const Pause = ({ s }: { s: Spill }) => {
                                 />
                             )}
                         </div>
+                        {!!s.nett?.prat.skjulte && (
+                            <button type="button" onClick={() => s.nett?.prat.visAlle()}>
+                                {s.nett.prat.skjulte === 1
+                                    ? 'Vis chatten fra den du har skjult'
+                                    : `Vis chatten fra de ${s.nett.prat.skjulte} du har skjult`}
+                            </button>
+                        )}
                     </section>
                     <Bildene s={s} />
                 </div>
