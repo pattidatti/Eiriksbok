@@ -70,3 +70,52 @@ Nyskrevet, 72 slag i minuttet, e-moll og G-dur, med klarinett, trekkspill, gitar
 
 Ett opptak, og stemmejobben målte 0,66 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen fant 534 av 556 ord. Resten er stort sett skrivemåter, som «bosniaker».
 
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 556 ord, 269 sekunder, 82 % tale, 5 pauser på minst tre sekunder, 0 harde klipp, bevegelse 2,1 mens stemmen snakker (minst 1,5), noe tydelig skjer i 68 % av replikkene (minst 60 %), ingen svarte eller hvite bilder, og 1,5 sekunder som lengste stille bilde. Tallene for bevegelse er fra den første ferdige videoen. Kameraet verken nøler eller haster. `sammenlign.py` på 134 bilder ga største avvik 6,5 (grensen er 18).
+
+Jeg har sett hele den første ferdige videoen med ett bilde i sekundet, og de fleste kameraturene i prøvefilmen med to til tre. Dette rettet jeg, og portene så ingen av delene:
+
+- De som ble borte i Srebrenica, var først tegnet med stiplede ansikter som lignet hodeskaller. Nå er de rene omriss uten ansikt (`omriss()` i `verktoy.js`).
+- Det sto «1991» mens Bosnia rev seg løs i 1992, og navnene på folkegruppene gikk over i hverandre. De åtte bitene det gjaldt, er rendret på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 06.31 til 06.56 UTC |
+| Første hele kjøring hos GitHub, medregnet lyd og montering | rundt 23 minutter |
+| Et bilde i 1080p i skyøkta | 0,7 til 0,9 sekunder |
+| Et bilde i 1080p hos GitHub | 1,1 til 1,5 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+## Miniatyr
+
+To naboer som snur seg fra hverandre med en rød søm mellom, og ordene «Samme oppgang». Det andre forslaget var kartet som rakner, med «Hvorfor raknet det». Ansiktene er lettere å se i minste størrelse.
+
+## Fornøyd med
+
+- Teppet til slutt, der alle stedene i filmen henger sammen.
+- Merkelappene som skifter under de samme naboene.
+- De 115 lysene, der de fem for barna slukner til slutt.
+- Omrissene i Srebrenica, som er stille og tydelige uten å vise vold.
+
+## Ikke bra nok
+
+- Kameraet flytter seg 16 ganger på fire og et halvt minutt, altså mellom tre og fire i minuttet. Målet er rundt tre.
+- Kartet er i bildet i rundt 70 av 269 sekunder.
+- Porten fant elleve replikker med lite bevegelse, blant annet 0:33 og 0:40 på kartet og 2:16 om soldatene.
+- Soldatene på kartet er små og litt vanskelige å se mot den mørke flata.
+- Naboene som vinker, blir klippet av vinduskarmen, så armene synes dårlig.
+- Navnene på folkegruppene står bare et halvt sekund hver.
+- Mange armer står i samme stilling, med hendene ved hofta.
+- Det første bildet av Srebrenica er tomt i ett til to sekunder før folk kommer.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Milošević», «Srebrenica» og «bosnjaker», og til om stillheten i Srebrenica kjennes riktig.
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), og linja om broderi i `stiler/STILER.md`.
