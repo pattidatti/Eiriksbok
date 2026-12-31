@@ -16,7 +16,7 @@ import {
     steinmaal,
     virkning,
     rekkeAv,
-    xpAv,
+    xpMot,
     nyId,
     nyttKryp,
     skad,
@@ -32,7 +32,7 @@ import {
 import { bukken } from './regler/bukk';
 import { krigsmaal, manusmaal, slossKryp, treffManus, type Manus } from './regler/manus';
 import { pakkUt, type Krypdata } from './nett/pakker';
-import { gjor, paaOya } from './regler/spiller';
+import { gjor, paaOya, niva } from './regler/spiller';
 import { Reirvakt } from './regler/reir';
 import { klem, lagTilfeldig } from './regler/tall';
 import { tattIDag } from './regler/festninger';
@@ -554,7 +554,7 @@ export class Fiender {
                     if (R() < 0.6) s.slippTing(a.slipp[0][0], 1, k.x, y + 0.8, k.z);
                     break;
                 }
-                s.gaXp('slaas', xpAv(k), k);
+                s.gaXp('slaas', xpMot(k, niva(s.sp, 'slaas')), k);
                 gjor(s.sp, 'drept');
                 gjor(s.sp, `drept:${k.dyr}`);
                 // Det du lærte av krukkemakeren: ild, is, og olje som brenner.

@@ -349,6 +349,21 @@ export const tilpassSjef = (k: Kryp, elever: number, liv = livFor(k)) => {
 /** Kamp-XP: ti for hvert nivå. Troll og ledere gir mer. */
 export const xpAv = (k: Pick<Kryp, 'dyr' | 'stor' | 'styrke' | 'verv'>) =>
     KAMPXP * nivaAv(k) * (sjefen(k)?.xp ?? bukken(k)?.xp ?? ARTER[k.dyr].xp * (erLeder(k) ? 5 : 1));
+/** Så stor del av XP-en du får når fienden er 0, 1, 2 … nivåer under deg. */
+const UNDER = [1, 0.8, 0.55, 0.3, 0.1];
+/**
+ * Det du faktisk får. Fiender langt under deg lærer deg nesten ingenting, så den som slåss mye, ikke løper fra
+ * stedet hen skal til. Sjefene er engangskamper og gir alltid alt.
+ */
+export const xpMot = (
+    k: Parameters<typeof xpAv>[0] & Parameters<typeof nivaAv>[0],
+    niva: number
+) => {
+    const under = Math.max(0, niva - nivaAv(k));
+    return sjefen(k) || bukken(k)
+        ? xpAv(k)
+        : Math.max(1, Math.round(xpAv(k) * (UNDER[under] ?? 0.05)));
+};
 /** Hvor mye det hjelper stedet at den er borte. */
 export const jaktverdi = (k: Pick<Kryp, 'styrke'>) => 0.35 * k.styrke;
 /** Hvor bred den er og hvor langt den når. Trollene er store fra før, så der teller ikke størrelsen. */
