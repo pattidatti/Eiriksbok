@@ -8,21 +8,13 @@
 <style>body{font:18px/1.5 system-ui,sans-serif;color:#14213d;max-width:34rem;margin:20vh auto;padding:0 1rem}</style>
 </head>
 <body>
-<h1 id="tittel">Læreboken har flyttet</h1>
-<p id="tekst">Den ligger nå på <a href="https://xn--lrmeg-sra.no/">lærmeg.no</a>. Du blir sendt dit.</p>
+<h1>Læreboken har flyttet</h1>
+<p>Den ligger nå på <a href="https://xn--lrmeg-sra.no/">lærmeg.no</a>. Du blir sendt dit.</p>
 <script>
-// Hele nettstedet i repoet som eier bok.haaland.de etter flyttingen. Den samme fila skal
-// ligge som index.html og 404.html, så alle gamle lenker havner her. Se flytting/LESMEG.md i Eiriksbok.
+// Alt som ligger på bok.haaland.de etter flyttingen. Den samme fila skal ligge som
+// index.html og 404.html, så alle gamle lenker havner her. Se flytting/LESMEG.md.
 (async function () {
-    var GAMMEL = 'bok.haaland.de', NY = 'https://xn--lrmeg-sra.no';
-    if (location.hostname !== GAMMEL) {
-        // Prøvetida: lærmeg.no peker hit før boken er flyttet. Ingen automatisk sending her,
-        // ellers kan nettlesere som husker denne siden, bli kastet fram og tilbake etterpå.
-        document.title = 'Lærmeg.no kommer snart';
-        document.getElementById('tittel').textContent = 'Lærmeg.no kommer snart';
-        document.getElementById('tekst').innerHTML = 'Læreboken ligger på <a href="https://bok.haaland.de/">bok.haaland.de</a> fram til da.';
-        return;
-    }
+    var NY = 'https://xn--lrmeg-sra.no';
     // Så lange adresser tåler nettleserne som elevene bruker.
     var MAKS = 900000, sti = location.pathname + location.search + location.hash;
 
@@ -58,7 +50,7 @@
                 delete data[nokler.shift()];
                 pakke = await pakk(data);
             }
-            if (nokler.length) adresse = NY + '/flytt.html#til=' + encodeURIComponent(sti) + pakke;
+            if (nokler.length) adresse = NY + '/flytt#til=' + encodeURIComponent(sti) + pakke;
         }
     } catch (e) { console.error('Fikk ikke med det eleven har lagret', e); }
     location.replace(adresse);

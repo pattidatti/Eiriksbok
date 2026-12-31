@@ -17,7 +17,7 @@ async function prov(navn, { gammelt = {}, nytt = {}, start, slutt, sjekk = () =>
     await k.route('**/*', (r) => {
         const u = new URL(r.request().url());
         const html =
-            stille || (u.origin === N && u.pathname !== '/flytt.html') ? '<p>boken</p>'
+            stille || (u.origin === N && u.pathname !== '/flytt') ? '<p>boken</p>'
             : u.origin === N ? les('public/flytt.html') : les('flytting/bok.haaland.de/404.html');
         return r.fulfill({ contentType: 'text/html', body: html });
     });
@@ -52,7 +52,7 @@ await prov('alt for mye lagret: poengene kommer med', {
     gammelt: { [P]: xp(7), stor: tull(3_000_000) }, start: `${G}/spill`, slutt: `${N}/spill`, sjekk: (l) => l[P] === xp(7) && !l.stor,
 });
 const falsk = Buffer.from(JSON.stringify({ a: 'falsk' })).toString('base64url');
-await prov('andre kan ikke legge inn noe', { start: `${N}/flytt.html#til=/spill&d=${falsk}`, slutt: `${N}/spill`, sjekk: (l) => l.a === undefined });
-await prov('kan ikke sende eleven til en fremmed side', { start: `${N}/flytt.html#til=https://example.com/x`, slutt: `${N}/` });
+await prov('andre kan ikke legge inn noe', { start: `${N}/flytt#til=/spill&d=${falsk}`, slutt: `${N}/spill`, sjekk: (l) => l.a === undefined });
+await prov('kan ikke sende eleven til en fremmed side', { start: `${N}/flytt#til=https://example.com/x`, slutt: `${N}/` });
 await nettleser.close();
 process.exit(feil ? 1 : 0);

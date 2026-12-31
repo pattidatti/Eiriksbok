@@ -1,0 +1,32 @@
+name: Prøve lærmeg.no hos Cloudflare
+# Midlertidig: legger boken på testadressen fra grenen. Slettes før PR-en slås sammen.
+on:
+  push:
+    branches: [claude/project-thread-l592gr]
+permissions:
+  contents: read
+jobs:
+  prov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:forbered
+      - run: npm run build:side
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          VITE_TAAKELANDET: wss://eiriksbok-taakelandet.eiriksbok.workers.dev/
+      - run: npx --yes wrangler@4 deploy
+        working-directory: cloudflare/bok
+      - name: Svarer den?
+        run: |
+          B=https://laermeg.eiriksbok.workers.dev; sleep 20
+          for s in / /historie/vikingtiden/rikssamlingen /flytt /content/manifest.json /finnes/ikke.json; do
+            echo "== $s"; curl -sI "$B$s" | grep -iE '^HTTP|content-type|cache-control|robots|location'
+          done
