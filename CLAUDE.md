@@ -11,7 +11,7 @@ This file provides guidance for AI assistants working on this codebase.
 > teknisk navn: repoet, Firebase-prosjektet, Cloudflare og nøkler i `localStorage`. De nøklene (også
 > `gravity-engine-…` i mini-spillmotoren) må aldri endres, for da mister elevene fremgangen sin.
 
-**LærMeg** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://bok.haaland.de/. It covers *Historie* (History), *Norsk* (Norwegian Language), *KRLE* (Religion & Ethics), *Samfunnskunnskap* (Social Studies), and *Musikk* (Music) through immersive, interactive lessons.
+**LærMeg** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://xn--lrmeg-sra.no/. It covers *Historie* (History), *Norsk* (Norwegian Language), *KRLE* (Religion & Ethics), *Samfunnskunnskap* (Social Studies), and *Musikk* (Music) through immersive, interactive lessons.
 
 The core philosophy: content is *architected* before it is *built*. A Blueprint defines a topic's soul, narrative arc, and visual identity before any JSON or code is written.
 
