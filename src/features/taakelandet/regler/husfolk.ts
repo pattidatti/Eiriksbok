@@ -5,7 +5,7 @@
 import { fraBasen, naerLinja, trinnet, type Bok, type Eier, type P } from './fortelling';
 import { HULER } from './huler';
 import type { Replikk } from './krims';
-import { HUSET, SKOGKANTEN, TRINN, trinnet as iSkogen } from './skogfolk';
+import { HUSET, SKOGKANTEN, TRINN, altGjort, trinnet as iSkogen } from './skogfolk';
 import type { Tingen } from './ting';
 
 const ved = fraBasen(SKOGKANTEN);
@@ -77,6 +77,9 @@ export const klarForHuset = (s: Eier) =>
     iSkogen(s, 'vev') >= TRINN.vev.ferdig && iSkogen(s, 'dor') >= TRINN.dor.ferdig;
 /** Så sterk må du være før det skjer noe med huset. */
 export const HUSNIVA = 15;
+/** Er det ikke mer å gjøre på Skogkanten nå? Da er det eventyrene rundt Byen som er det neste. `n` er nivået i kamp. */
+export const ferdigISkogen = (s: Eier, n: number) =>
+    altGjort(s) && (n < HUSNIVA || trinnet(s, HUSBOKA, 'hus') >= H.ferdig);
 /** Er tråden nede i Rothulen din å ta? */
 export const traadNede = (s: Eier) => trinnet(s, HUSBOKA, 'hus') === H.sti;
 

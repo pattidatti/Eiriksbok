@@ -23,11 +23,11 @@ import {
     type Vitne,
 } from '../regler/krims';
 import { KRIMSHULA } from '../regler/huler';
-import { altGjort } from '../regler/skogfolk';
+import { ferdigISkogen } from '../regler/husfolk';
 import { TORGET } from '../scene/by';
 import { BYRADIUS } from '../regler/kart';
 import { nyttKryp, type Kryp } from '../regler/kryp';
-import { paaOya } from '../regler/spiller';
+import { niva, paaOya } from '../regler/spiller';
 import { klem, vinkel } from '../regler/tall';
 import { rent, stoff } from '../scene/bygg';
 import { drei, nyFigur, type Figur } from '../scene/figur';
@@ -274,7 +274,7 @@ export class Tyven {
         const { sp } = this.s,
             t = this.trinn;
         // Er du ferdig på Skogkanten uten å ha snakket med Rolf, er det han som venter på deg.
-        const venter = kanBegynne(sp) && altGjort(sp);
+        const venter = kanBegynne(sp) && ferdigISkogen(sp, niva(sp, 'slaas'));
         if (!iGang(sp) && !venter) return null;
         const m = (id: string, tekst: string, om: string, ikon: string, har = 0, av = 1): Naa => ({
             id: `krims:${id}`,

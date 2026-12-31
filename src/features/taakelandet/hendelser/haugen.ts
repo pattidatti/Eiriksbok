@@ -26,10 +26,10 @@ import {
     type P,
 } from '../regler/haug';
 import { TROLLRYGGEN } from '../regler/huler';
-import { altGjort } from '../regler/skogfolk';
+import { ferdigISkogen } from '../regler/husfolk';
 import { BYRADIUS, bakke } from '../regler/kart';
 import type { Gest, Replikk } from '../regler/krims';
-import { paaOya } from '../regler/spiller';
+import { niva, paaOya } from '../regler/spiller';
 import { bland, jevn, klem, vinkel } from '../regler/tall';
 import { antall, ta } from '../regler/ting';
 import { bladstoff, hvitfarge, stoff } from '../scene/bygg';
@@ -147,7 +147,7 @@ export class Borghild {
                 av: 1,
             });
         if (kanBegynne(s.sp))
-            return this.reist || altGjort(s.sp) || L(HAUGEN, s.jeg) < 135
+            return this.reist || ferdigISkogen(s.sp, niva(s.sp, 'slaas')) || L(HAUGEN, s.jeg) < 135
                 ? m('se', 'Finn ut hva som rister i øst', '', 'tegn:folk')
                 : null;
         if (!iGang(s.sp)) return null;
