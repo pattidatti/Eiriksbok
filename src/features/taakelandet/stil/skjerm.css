@@ -1487,7 +1487,8 @@
     display: grid;
     gap: 0.1em;
     width: max-content;
-    max-width: min(16em, calc(100vw - 16px));
+    max-width: min(17em, calc(100vw - 16px));
+    font-size: max(18px, 1.15em);
     padding: 0.45em 0.75em;
     border: 1px solid #f1e4c655;
     border-radius: 0.35em;
@@ -1502,7 +1503,7 @@
 }
 .taake-navnelapp span {
     color: var(--kremsvak);
-    font-size: 0.85em;
+    font-size: 0.94em;
     font-weight: 500;
 }
 .taake-meldinger img[data-ting] {

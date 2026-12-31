@@ -166,7 +166,7 @@ const Laerer = ({ s, benk }: { s: Spill; benk: Benk }) => (
                 const n = niva(s.sp, f),
                     neste = belonninger(f).find((q) => q.niva > n);
                 return (
-                    <li key={f} title={neste ? `Nivå ${neste.niva}: ${neste.navn}` : LITT[f]}>
+                    <li key={f} data-navn={neste ? `Nivå ${neste.niva}: ${neste.navn}` : LITT[f]}>
                         <span>{FERDIGHET[f]}</span>
                         <Oving s={s} f={f} n={n} />
                         <b>{n}</b>
