@@ -33,3 +33,12 @@ export function toning(g, a, f) { if (a <= 0) return; if (a >= 1) return f(g); S
 /** Farger alt som er tegnet i feltet (multiply). */
 export const toneflate = (g, farge, a, x = -1150, y = -650, w = 2300, h = 1300) => { if (a <= 0) return; g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = a; g.fillStyle = farge; g.fillRect(x, y, w, h); g.restore(); };
 export const glod = (g, x, y, r, a, f = '255,206,120') => { if (a <= 0.01) return; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${f},${a})`); q.addColorStop(1, `rgba(${f},0)`); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); };
+/** Bare omrisset av et menneske, stiplet og uten ansikt. De som er borte. */
+const [om, OM] = lerret();
+export function omriss(g, lag, a = 1, farge = '#f7f1e2', w = 3.4) {
+    if (a <= 0) return; const d = new Deler(); lag(d); const B = g.getTransform(), F = []; for (const [n, f, m] of d.l) for (const x of former(n, f)) if (x.type === 'flate' && Math.max(x.b[2] - x.b[0], x.b[3] - x.b[1]) > 44) { const p = new Path2D(); x.pts.forEach(([X, Y], i) => (i ? p.lineTo(X, Y) : p.moveTo(X, Y))); F.push([p, m ? B.multiply(m) : B]); }
+    OM.setTransform(1, 0, 0, 1, 0, 0); OM.globalCompositeOperation = 'source-over'; OM.clearRect(0, 0, W, H); OM.lineJoin = 'round'; OM.strokeStyle = farge; OM.lineWidth = 2 * w; for (const [p, m] of F) { OM.setTransform(m); OM.stroke(p); } OM.globalCompositeOperation = 'destination-out'; OM.fillStyle = '#000'; for (const [p, m] of F) { OM.setTransform(m); OM.fill(p); }
+    // klipper linja opp i sting
+    OM.setTransform(B); OM.lineWidth = 5; OM.beginPath(); for (let y = -700; y < 700; y += 17) { OM.moveTo(-1200, y); OM.lineTo(1200, y + 0.01); } OM.stroke(); OM.setTransform(1, 0, 0, 1, 0, 0); OM.globalCompositeOperation = 'source-over';
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.drawImage(om, 0, 0); g.restore();
+}
