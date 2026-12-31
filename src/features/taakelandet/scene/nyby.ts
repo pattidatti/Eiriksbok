@@ -256,7 +256,7 @@ export class Nyby {
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
         // Litt lavere å støte borti enn den ser ut, ellers stopper kanten deg øverst på trinnet.
-        this.vegger.at(-1)!.y1 = gulv - 0.4;
+        Object.assign(this.vegger.at(-1)!, { y1: gulv - 0.4, sokkel: true });
         if (h.aapen) {
             this.flate(x, gulv, z, l + 0.2, b + 0.2, r);
             const vegg = (p: number, q: number, w: number, dyp: number, hh = h.h, fra = 0) => {
@@ -324,7 +324,7 @@ export class Nyby {
             geo = TORGHUS.markedshus(),
             info = INFO.markedshus;
         this.kloss(d, h.x, lav - 0.6, h.z, [h.l + 1, y - lav + 0.6, h.b], h.r, MORK);
-        this.vegger.at(-1)!.y1 = y - 0.4;
+        Object.assign(this.vegger.at(-1)!, { y1: y - 0.4, sokkel: true });
         this.flate(h.x, y + 0.15, h.z, h.l + 1, h.b, h.r);
         for (const k of [-1, 1]) {
             const x = h.x + k * (l / 2 + 0.2) * c,

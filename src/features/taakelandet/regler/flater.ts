@@ -32,6 +32,8 @@ export type Vegg = {
     rund?: boolean;
     /** Ikke noe å holde seg fast i: rekkverk og blanke murer kan ikke klatres. */
     glatt?: boolean;
+    /** En grunnmur du går oppå. Rommet over den er åpent. */
+    sokkel?: boolean;
     /** Noe folk har bygd: hus, porter, boder og lykter. Det klatrer ingen i. */
     hus?: boolean;
     /** Grunnmuren under et hus folk bor i. Den går du opp på når den er lav nok. */
@@ -172,7 +174,12 @@ export class Hoyder {
                 if (y < (v.y0 ?? -1e9) - 0.1) continue;
                 if (y > (v.y1 ?? 1e9) + 0.2) {
                     // Veggen slutter ved takskjegget. Loftet mellom den og taket stenger også.
-                    if (Math.min(v.hl, v.hb) > 1 && inniVegg(v, x, z, 0.25) && this.tak(x, y, z))
+                    if (
+                        !v.sokkel &&
+                        Math.min(v.hl, v.hb) > 1 &&
+                        inniVegg(v, x, z, 0.25) &&
+                        this.tak(x, y, z)
+                    )
                         return true;
                     continue;
                 }
