@@ -5,6 +5,7 @@ import { FOR_BRUA } from './brutroll';
 import { FOR_BRYLLUPET } from './bryllup';
 import { FOR_ELVA } from './elvfolk';
 import { FOR_HAUGEN } from './haug';
+import { FOR_HUSET } from './husfolk';
 import { FOR_SKOGEN } from './skogfolk';
 import type { Spiller } from './spiller';
 import { OPPSKRIFTER, type Tingen } from './ting';
@@ -16,6 +17,7 @@ const ALLE = {
     ...FOR_SKOGEN,
     ...FOR_AASENE,
     ...FOR_ELVA,
+    ...FOR_HUSET,
 };
 export const tilOppdrag = (id: string) => id in ALLE;
 /** Tingen lages i et oppdrag du holder på med, eller går med til å lage noe der. */

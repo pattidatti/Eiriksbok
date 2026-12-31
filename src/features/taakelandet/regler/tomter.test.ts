@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BRUA } from './brutroll';
-import { flyttTeig } from './flytting';
+import { flyttBort, flyttTeig } from './flytting';
 import { STED, bakke } from './kart';
 import { bunn, pakk, pakkOpp, plass, yFor, type Kloss } from './klosser';
 import { flokkI, reirI } from './reir';
@@ -14,13 +14,56 @@ import {
     hvorforIkkeTa,
     kanLigge,
     ledigeI,
+    iVeienFor,
     paaFeltet,
 } from './tomter';
 
 const ALLE = GRENDER.flatMap((g) => g.tomter);
+// Alt reglene har av faste steder. Skoglysningene i grendene skal ligge på tomtene.
+const REGLER: Record<string, object> = import.meta.glob(
+    ['./*.ts', '!./*.test.ts', '!./tomter.ts'],
+    { eager: true }
+);
+const FOR_TOMTENE = ['FELTET', 'GRENDEMIDT', 'NABOTOMT'];
 describe('tomtene', () => {
     it('ligger ikke på en vei, i vann eller der det skjer en historie', () => {
         for (const t of ALLE) expect(kanLigge(t.x, t.z), `${t.x}, ${t.z}`).toBe(true);
+    });
+    it('får ikke noe nytt oppå seg', () => {
+        const sett = new Set<unknown>(),
+            treff: string[] = [];
+        const gaa = (o: unknown, navn: string, dybde: number) => {
+            if (!o || typeof o !== 'object' || dybde > 4 || sett.has(o)) return;
+            sett.add(o);
+            const { x, z } = o as { x?: unknown; z?: unknown };
+            if (typeof x === 'number' && typeof z === 'number')
+                for (const t of ALLE)
+                    if (Math.abs(x - t.x) < TEIGSIDE / 2 && Math.abs(z - t.z) < TEIGSIDE / 2)
+                        treff.push(`${navn} ${x}, ${z} ligger på tomta ${t.x}, ${t.z}`);
+            for (const v of Object.values(o)) gaa(v, navn, dybde + 1);
+        };
+        for (const mod of Object.values(REGLER))
+            for (const [navn, v] of Object.entries(mod))
+                if (!FOR_TOMTENE.includes(navn)) gaa(v, navn, 0);
+        expect(treff).toEqual([]);
+    });
+    it('flytter en gammel tomt som står i veien, med alt på, og bare én gang', () => {
+        const gammel = {
+            ...nyTeig(BRUA.x, BRUA.z, 'Stjernelia'),
+            bygg: [{ t: 'telt' as const, x: BRUA.x + 3, z: BRUA.z, r: 0 }],
+            klosser: pakk([{ t: 'vegg', i: 1, j: 1, h: 0, r: 0 }]),
+            kasse: 40,
+        };
+        expect(iVeienFor(gammel.x, gammel.z)).not.toBe('');
+        const ny = flyttBort(gammel, [])!;
+        expect(iVeienFor(ny.x, ny.z)).toBe('');
+        expect(ny).toMatchObject({ navn: 'Stjernelia', kasse: 40, fra: { x: BRUA.x, z: BRUA.z } });
+        expect(ny.bygg[0].x - ny.x).toBeCloseTo(3);
+        expect(pakkOpp(ny.klosser).length).toBe(1);
+        expect(flyttBort(ny, [])).toBeNull();
+        // To naboer får hver sin plass.
+        const to = flyttBort(gammel, [ny])!;
+        expect([to.x, to.z]).not.toEqual([ny.x, ny.z]);
     });
     it('er få ved Byen, og grendene ligger ved basen sin', () => {
         expect(NYBYGGERTOMTER.length).toBe(16);

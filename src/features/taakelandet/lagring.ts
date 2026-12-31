@@ -1,6 +1,7 @@
 // Lagrer eleven på maskinen. Spiller du sammen med andre, ligger det også hos tjeneren,
 // og det som ligger her, er en kopi til den dagen du ikke får kontakt.
 
+import { forGammel } from './regler/bytte';
 import { nyKamp, nySpiller, type Spiller } from './regler/spiller';
 import type { Verden } from './regler/verden';
 import { BILDEVALG, ryddFinvalg, type Bildevalg, type Finvalg } from './bildevalg';
@@ -91,6 +92,8 @@ export const nyeste = (
 ): Spiller => {
     // Slåss fikk ny stige. Alle kopiene må være på den nye før vi ser hvem som har kommet lengst.
     for (const s of [tjener, her, alene]) if (s) nyKamp(s);
+    // En kopi fra før det siste byttet ville gitt deg tingene du ga bort, en gang til.
+    if (her && forGammel(her, tjener)) return tjener;
     if (her)
         return her.navn === tjener.navn && erfaring(her) >= erfaring(tjener) + (flyttet ? 1 : 0)
             ? { ...her, teig: tjener.teig }
@@ -179,6 +182,18 @@ export const lagrePlasser = (p: Record<string, Plass | undefined>) => skriv(PLAS
 
 /* ---------- lyd ---------- */
 const LYD = 'taakelandet:lyd';
+/** Har eleven slått av chatten, og hvem hen ikke vil lese noe fra. */
+export type Pratvalg = { av: boolean; skjulte: number[] };
+const PRAT = 'taakelandet:prat';
+export const hentPratvalg = (): Pratvalg => {
+    try {
+        const v = JSON.parse(localStorage.getItem(PRAT) ?? '{}') as Partial<Pratvalg>;
+        return { av: !!v.av, skjulte: Array.isArray(v.skjulte) ? v.skjulte : [] };
+    } catch {
+        return { av: false, skjulte: [] };
+    }
+};
+export const lagrePratvalg = (v: Pratvalg) => skriv(PRAT, v);
 export type Lydvalg = { demp: boolean; utenMusikk: boolean; utenRist: boolean };
 export const hentLydvalg = (): Lydvalg => {
     try {

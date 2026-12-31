@@ -501,6 +501,35 @@ const LYDER = {
                 [42, 40]
             );
     },
+    /** Nøstemor nynner for seg selv: fire myke toner i moll, langt nede i berget. */
+    nynn: (o: Ut) => {
+        const q = svelg(o, 480, 1100, 2);
+        (
+            [
+                [0, 0.8, 220],
+                [0.85, 0.5, 262],
+                [1.4, 0.5, 247],
+                [1.95, 1.5, 196],
+            ] as const
+        ).forEach(([t, l, f]) =>
+            glid(
+                { ...o, t: o.t + t },
+                'triangle',
+                [
+                    [0, f * 0.97],
+                    [0.14, f],
+                    [l, f * 0.985],
+                ],
+                [
+                    [0.12, 0.34],
+                    [l * 0.7, 0.28],
+                    [l + 0.1, 0],
+                ],
+                q,
+                [5, 4]
+            )
+        );
+    },
     summing: (o: Ut) => {
         glid(
             o,

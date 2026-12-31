@@ -1,4 +1,5 @@
-// Navn og beskjeder velges fra lister. Ingen kan skrive fritt til andre elever.
+// Navnene spillet foreslår, og det du kan rope med én tast. Navnet kan eleven også finne på selv, og i chatten
+// skriver eleven fritt. Begge deler går gjennom ordvakt.ts hos tjeneren.
 
 // prettier-ignore
 export const FORNAVN = ['Rask', 'Modig', 'Lur', 'Stille', 'Sterk', 'Glad', 'Vill', 'Snill', 'Klok', 'Rød', 'Blå', 'Grå', 'Gyllen', 'Sprek', 'Trygg', 'Tapper', 'Liten', 'Stor', 'Søvnig', 'Heldig', 'Frisk', 'Seig', 'Ivrig', 'Lykkelig'];

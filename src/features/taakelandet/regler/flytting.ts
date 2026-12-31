@@ -3,11 +3,22 @@
 import { bakke } from './kart';
 import { bunn, pakk, pakkOpp, plass, yFor } from './klosser';
 import type { Teig } from './teig';
+import { GRENDER, grendVed, hvorforIkkeTa, iVeienFor } from './tomter';
 
 export const FLYTTEPRIS = 60;
+/** Står en gammel tomt i veien for noe viktig, får du den nærmeste ledige plassen med alt på. Ellers svaret null.
+ * `andre` er de andre som bor. Er alt tatt, blir huset stående. */
+export const flyttBort = <T extends Teig>(t: T, andre: readonly { x: number; z: number }[]) => {
+    if (grendVed(t.x, t.z) || !iVeienFor(t.x, t.z)) return null;
+    const langt = (p: { x: number; z: number }) => Math.hypot(p.x - t.x, p.z - t.z),
+        p = GRENDER.flatMap((g) => g.tomter)
+            .filter((q) => !hvorforIkkeTa(q.x, q.z, andre))
+            .sort((a, b) => langt(a) - langt(b))[0];
+    return p ? { ...flyttTeig(t, p.x, p.z), fra: { x: t.x, z: t.z } } : null;
+};
 /** Den samme teigen på et nytt sted. Den gamle endres ikke. */
 export const flyttTeig = <T extends Teig>(t: T, x: number, z: number): T => {
-    const ny = { ...t, x, z },
+    const ny: T = { ...t, x, z, fra: undefined },
         l = pakkOpp(t.klosser);
     // Klossene følger høyden midt på tomta. Er bakken skrå på en annen måte her, løftes eller senkes hele huset, så ingen
     // rom havner under jorda. Grunnmuren under kommer av seg selv.

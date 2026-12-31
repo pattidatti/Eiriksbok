@@ -5,19 +5,38 @@
 // `kanLigge`. Flytter du noe i landet og testen blir rød, må lista rettes. Ta bort eller legg til tomter fritt:
 // den som alt bor et sted, beholder tomta si uansett hva som står her.
 
-import { iAasoppdrag } from './aasfolk';
+import { iAasoppdrag, nedtraakketAas } from './aasfolk';
+import { BASERADIUS } from './baser';
+import { FESTNINGER, rekkevidde } from './festninger';
+import { funnIVeien } from './funn';
+import { GRUVER, GRUVERAD } from './gruver';
+import { TRAADEN, iHusoppdrag, nedtraakketHus } from './husfolk';
+import { KONGEVEIEN } from './veifolk';
 import { BRUA } from './brutroll';
-import { iElvoppdrag } from './elvfolk';
-import { iSkogoppdrag } from './skogfolk';
+import { iElvoppdrag, nedtraakketElv } from './elvfolk';
+import { iSkogoppdrag, nedtraakket as iSkogsti } from './skogfolk';
 import { BERGET, PER } from './bryllup';
-import { GARDER } from './gardene';
+import { GARDER, GARDSRAD } from './gardene';
 import { BORGHILD, FURUA, HAUGEN, SOVER, VED_PORTEN } from './haug';
 import { HULER } from './huler';
-import { LEIRTAKET, STED, UTKIKKEN, bakke, elvVed, hoyde, leirplass, vannflate } from './kart';
+import {
+    BYRADIUS,
+    DALGROTTA,
+    LEIRRADIUS,
+    LEIRTAKET,
+    STED,
+    UTKIKKEN,
+    bakke,
+    elvVed,
+    hoyde,
+    leirplass,
+    linjene,
+    vannflate,
+} from './kart';
 import { KNAUSEN } from './malm';
 import { BRYGGA } from './oya';
 import { ENGA } from './skog';
-import { storleirNaer } from './storleirer';
+import { PALISADE, storleirNaer } from './storleirer';
 import { TEIGSIDE, hvorforIkke } from './teig';
 import { veiposter } from './veifolk';
 
@@ -38,12 +57,12 @@ const grend = (id: string, navn: string, l: [number, number][], base?: number): 
 });
 // prettier-ignore
 const RADER: Grend[] = [
-    grend('byen', 'Nybyggerfeltet', [[240, -165], [270, -120], [195, -140], [285, -170], [235, -210], [190, -190], [205, -95], [315, -125], [285, -215], [330, -170], [150, -135], [160, -85], [270, -50], [235, -255], [145, -210], [205, -30]]),
+    grend('byen', 'Nybyggerfeltet', [[240, -165], [270, -120], [195, -140], [357, -128], [235, -210], [190, -190], [205, -95], [315, -125], [285, -215], [330, -170], [150, -135], [150, -85], [270, -50], [235, -255], [145, -210], [205, -30]]),
     grend('nord', 'Nordgrenda', [[-15, -575], [-65, -575], [-10, -620], [-60, -620], [-55, -525], [0, -530], [35, -610], [45, -535], [-120, -605], [-60, -475], [15, -475], [-5, -685]]),
     grend('ost', 'Østgrenda', [[985, -260], [940, -260], [1030, -255], [980, -305], [1030, -300], [935, -305], [1075, -260], [975, -350], [895, -240], [1020, -350], [1075, -305], [890, -295]]),
     grend('vest', 'Vestgrenda', [[-1075, 425], [-1030, 425], [-1070, 380], [-1120, 450], [-1010, 380], [-1150, 400], [-985, 425], [-1095, 335], [-1040, 515], [-1165, 445], [-985, 495], [-1025, 320]]),
     grend('sor', 'Sørgrenda', [[-840, 1350], [-830, 1395], [-865, 1305], [-890, 1390], [-780, 1325], [-910, 1310], [-780, 1280], [-870, 1440], [-805, 1455], [-910, 1265], [-935, 1410], [-950, 1360]]),
-    grend('aas', 'Åsgrenda', [[1480, -75], [1525, -75], [1495, -120], [1495, -30], [1435, -85], [1450, -30], [1540, -30], [1430, -130], [1495, 15], [1390, -85], [1450, 15], [1585, -45]], 2),
+    grend('aas', 'Åsgrenda', [[1480, -75], [1525, -75], [1495, -120], [1495, -30], [1436, -85], [1450, -30], [1540, -30], [1444, -127], [1495, 15], [1385, -85], [1450, 15], [1585, -45]], 2),
     grend('elv', 'Elvegrenda', [[-1480, 660], [-1475, 615], [-1470, 705], [-1430, 645], [-1525, 650], [-1425, 690], [-1515, 705], [-1520, 600], [-1425, 735], [-1480, 750], [-1570, 665], [-1560, 710]], 1),
     grend('skog', 'Skoggrenda', [[-2965, 250], [-3010, 245], [-2920, 240], [-2970, 295], [-2965, 200], [-2915, 285], [-3015, 295], [-3015, 200], [-2910, 195], [-3055, 250], [-2870, 265], [-3065, 200]], 3),
     grend('lund', 'Lundegrenda', [[200, 480], [250, 480], [200, 430], [190, 530], [150, 480], [240, 530], [250, 430], [150, 430], [190, 380], [200, 580], [300, 450], [290, 540]]),
@@ -113,9 +132,72 @@ const HISTORIESTEDER = (): [P, number][] => [
     ...GARDER.map((g): [P, number] => [g, 75]),
     ...veiposter().map((v): [P, number] => [v, 40]),
 ];
+/** Det en tomt med midten her ville sperret for, eller tom tekst. Gjelder alle tomter, også de gamle: står det noe her,
+ * flyttes huset (`flytting.ts`). Alt tegnes som sirkler, og ingen av dem får komme inn på tomta. Nytt innhold med et
+ * fast sted i landet skal inn i lista. `tomter.test.ts` passer også på punktene i regelfilene. */
+export const iVeienFor = (x: number, z: number) => {
+    const h = TEIGSIDE / 2,
+        traff = (p: P, r: number) =>
+            Math.hypot(Math.max(0, Math.abs(p.x - x) - h), Math.max(0, Math.abs(p.z - z) - h)) < r;
+    const ting: [string, readonly (readonly [P, number])[]][] = [
+        ['Byen', [[{ x: 0, z: 0 }, BYRADIUS + 10]]],
+        ['en base', STED.filter((s) => s.i).map((s) => [s, BASERADIUS] as const)],
+        ['en leirplass', STED.filter((s) => s.i).map((s) => [leirplass(s.i), LEIRRADIUS] as const)],
+        ['en hule', [...HULER.map((q) => [q, 12] as const), [DALGROTTA, 30]]],
+        ['en gård', GARDER.map((g) => [g, GARDSRAD] as const)],
+        ['en gruve', GRUVER.map((g) => [g, GRUVERAD] as const)],
+        ['en festning', FESTNINGER.map((f) => [f, rekkevidde(f) + 7] as const)],
+        ['noen som jobber ved veien', veiposter().map((v) => [v, 8] as const)],
+        [
+            'en historie',
+            [
+                [BRUA, 30],
+                [HAUGEN, 27],
+                [BORGHILD, 8],
+                [SOVER, 20],
+                [FURUA, 12],
+                [VED_PORTEN, 8],
+                [BERGET, 22],
+                [PER, 6],
+                [LEIRTAKET, 14],
+                [UTKIKKEN, 25],
+                [BRYGGA, 16],
+                [KNAUSEN, 14],
+                [ENGA, 25],
+                ...TRAADEN.map((p) => [p, 3] as const),
+                ...Object.values(KONGEVEIEN).map((p) => [p, 8] as const),
+            ],
+        ],
+    ];
+    for (const [navn, l] of ting) if (l.some(([p, r]) => traff(p, r))) return navn;
+    if (
+        iAasoppdrag(x, z, h) ||
+        iElvoppdrag(x, z, h) ||
+        iHusoppdrag(x, z, h) ||
+        iSkogoppdrag(x, z, h + 12)
+    )
+        return 'en historie';
+    // Spor og stier som hører til en historie.
+    for (let dx = -h; dx <= h; dx += 3)
+        for (let dz = -h; dz <= h; dz += 3)
+            if (
+                iSkogsti(x + dx, z + dz) ||
+                nedtraakketAas(x + dx, z + dz) ||
+                nedtraakketElv(x + dx, z + dz) ||
+                nedtraakketHus(x + dx, z + dz)
+            )
+                return 'en historie';
+    if (storleirNaer(x, z, h + PALISADE)) return 'en monsterleir';
+    if (funnIVeien(x, z, h)) return 'noe gammelt';
+    const { veier } = linjene();
+    for (const v of veier)
+        for (let i = 0; i < v.x.length; i++)
+            if (Math.abs(v.x[i] - x) < h + 1 && Math.abs(v.z[i] - z) < h + 1) return 'veien';
+    return '';
+};
 /** Er dette et godt sted for en fast tomt? Bare til testen, og til den som lager nye tomter. */
 export const kanLigge = (x: number, z: number) => {
-    if (hvorforIkke(x, z, [], true)) return false;
+    if (hvorforIkke(x, z, [], true) || iVeienFor(x, z)) return false;
     if (iAasoppdrag(x, z, 32) || iElvoppdrag(x, z, 32) || iSkogoppdrag(x, z, 45)) return false;
     if (STED.some((s) => s.i && Math.hypot(leirplass(s.i).x - x, leirplass(s.i).z - z) < 55))
         return false;

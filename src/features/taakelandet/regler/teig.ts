@@ -52,6 +52,8 @@ export type Teig = {
     klosser?: string;
     hvem: Hvem;
     pris: number;
+    /** Stedet den sto før den ble flyttet fordi den sto i veien for noe. Da får eleven vite det. */
+    fra?: { x: number; z: number };
     /** Mynter andre har lagt igjen. */
     kasse: number;
     /** Hvor kjent teigen er, 0-1. Vokser når alle får bruke den gratis. */

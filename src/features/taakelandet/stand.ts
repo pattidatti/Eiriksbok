@@ -34,7 +34,8 @@ export type Vindu =
     | 'stall'
     | 'falk'
     | 'logg'
-    | 'annen';
+    | 'annen'
+    | 'bytte';
 export type Vinduslag = Exclude<Vindu, null>;
 /** Ett vindu fra hver gruppe kan være oppe samtidig. */
 export type Gruppe = 'sekk' | 'deg' | 'sted' | 'kart' | 'meny' | 'logg';

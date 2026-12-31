@@ -134,7 +134,8 @@ const mot = (s: Spiller, t: Tingen, n: number, dybde = 0): Skritt | null => {
     if (niva(s, 'grave') < flink) return oving(s, 'grave', flink, dybde);
     return { ikon: t, tekst, sted, har, av: n };
 };
-const utstyret = (s: Spiller, del: string, trinn: number, dybde = 0): Skritt | null => {
+/** Det neste du mangler for å lage et bestemt utstyr. */
+export const utstyret = (s: Spiller, del: string, trinn: number, dybde = 0): Skritt | null => {
     const op = OPPSKRIFTER.find((o) =>
         'utstyr' in o.ut
             ? o.ut.utstyr === del && o.ut.trinn === trinn

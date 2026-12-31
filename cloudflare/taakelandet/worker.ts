@@ -5,7 +5,12 @@ import { DurableObject } from 'cloudflare:workers';
 import type { Inn, Ut } from '../../src/features/taakelandet/nett/pakker';
 import { Tjener } from '../../src/features/taakelandet/nett/tjener';
 
-type Miljo = { VERDEN: DurableObjectNamespace<Taakelandet>; SIDER: string; PROVE?: string };
+type Miljo = {
+    VERDEN: DurableObjectNamespace<Taakelandet>;
+    SIDER: string;
+    PROVE?: string;
+    CHAT?: string;
+};
 /** Gratisnivået per døgn. Tjue pakker inn teller som én forespørsel. */
 const DOGN = { foresporsler: 100_000, rader: 100_000, gbSek: 13_000 },
     TAKT = 125,
@@ -40,7 +45,7 @@ export class Taakelandet extends DurableObject<Miljo> {
         super(ctx, env);
         this.sql = ctx.storage.sql;
         this.brukt = nytt(idag());
-        for (const n of ['spiller', 'teig', 'verden', 'forbruk'])
+        for (const n of ['spiller', 'teig', 'verden', 'hall', 'forbruk'])
             this.kjor(`CREATE TABLE IF NOT EXISTS ${n}(id INTEGER PRIMARY KEY, d TEXT)`);
         const les = (n: string, id: number) =>
             (this.sql.exec(`SELECT d FROM ${n} WHERE id=?`, id).toArray()[0]?.d as string) ?? null;
@@ -51,12 +56,14 @@ export class Taakelandet extends DurableObject<Miljo> {
             teiger: () =>
                 this.sql.exec('SELECT id, d FROM teig').toArray() as { id: number; d: string }[],
             verden: () => les('verden', 1),
+            hall: () => les('hall', 1),
             skriv: (l) =>
                 ctx.storage.transactionSync(() => {
                     for (const r of l) this.legg(r.tabell, r.id, r.d);
                     this.legg('forbruk', 1, JSON.stringify(this.brukt));
                 }),
         });
+        this.t.chat = env.CHAT !== 'av';
     }
     private legg(tabell: string, id: number, d: string) {
         this.kjor(

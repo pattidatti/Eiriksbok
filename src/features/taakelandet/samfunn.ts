@@ -17,11 +17,12 @@ import { AAPNINGER } from './regler/huler';
 import { nykommer } from './regler/rolig';
 import { LYSENE, maksLiv, gjor, naaMaal } from './regler/spiller';
 import { BYGG, TEIGSIDE, besokTeig, harHjem, nyTeig, type Hvem, type Teig } from './regler/teig';
-import { FLYTTEPRIS, flyttTeig } from './regler/flytting';
+import { FLYTTEPRIS, flyttBort, flyttTeig } from './regler/flytting';
 import { GRENDER, forsteGrend, hvorforIkkeTa, ledigeI } from './regler/tomter';
 import { skjotepris } from './regler/prover';
 import { nedtraakketAas } from './regler/aasfolk';
 import { nedtraakketElv } from './regler/elvfolk';
+import { nedtraakketHus } from './regler/husfolk';
 import { nedtraakket as iSkogen } from './regler/skogfolk';
 import { klem } from './regler/tall';
 import { raadTilSekk, type Tingen } from './regler/ting';
@@ -76,7 +77,7 @@ const stoppested = (
     return [m.x + Math.sin(r) * d, m.z + Math.cos(r) * d, r + Math.PI];
 };
 const nedtraakket = (x: number, z: number) =>
-    iSkogen(x, z) || nedtraakketAas(x, z) || nedtraakketElv(x, z);
+    iSkogen(x, z) || nedtraakketAas(x, z) || nedtraakketElv(x, z) || nedtraakketHus(x, z);
 
 /** Så nær må du være for å se de ledige tomtene i en grend. */
 const SERGREND = 420;
@@ -214,6 +215,7 @@ export class Samfunn {
             dt = this.samlet;
         this.samlet = 0;
         stegVerden(w, dt, FOLK);
+        this.ryddTomta();
         if (this.s.sp.teig) besokTeig(this.s.sp.teig, w, dt);
     }
     /** Eleven har vært borte. Verden har gått videre, men ikke lenger enn tre dager. */
@@ -572,7 +574,7 @@ export class Samfunn {
     minTeig(t: Teig) {
         const g = this.s.sp.teig;
         if (!g) return this.flyttInn(t);
-        if (g.x !== t.x || g.z !== t.z) return this.flyttet(t);
+        if (g.x !== t.x || g.z !== t.z) return this.flyttet(t, t.fra ? 0 : FLYTTEPRIS);
         const { kasse, kjent, besok, hvem, pris } = t;
         Object.assign(g, { kasse, kjent, besok, hvem, pris });
         this.s.tavle.endret();
@@ -687,15 +689,31 @@ export class Samfunn {
         s.nett.si(teig ? ['flytttomt', t.x, t.z] : ['teig', t.x, t.z, navn], true);
     }
     /** Du bor et nytt sted, og alt du har bygd, står der. */
-    private flyttet(t: Teig) {
+    /** Uten tjener flytter vi huset selv, om det står i veien for noe. Og eleven får vite hvorfor huset har flyttet seg. */
+    private ryddTomta() {
+        const { s } = this,
+            t = s.sp.teig;
+        if (!t) return;
+        const ny = !s.nett && flyttBort(t, naboene());
+        if (ny) return this.flyttet(ny, 0);
+        const sett = t.fra && `flyttet:${Math.round(t.x)},${Math.round(t.z)}`;
+        if (!sett || s.sp.gjort[sett]) return;
+        s.sp.gjort[sett] = 1;
+        s.tavle.nyttSted(t.navn, 'Tomta lå i veien, så huset er flyttet hit');
+    }
+    private flyttet(t: Teig, pris = FLYTTEPRIS) {
         const s = this.s;
-        s.sp.penger -= FLYTTEPRIS;
+        s.sp.penger -= pris;
+        if (t.fra) s.sp.gjort[`flyttet:${Math.round(t.x)},${Math.round(t.z)}`] = 1;
         // Et nytt objekt, så huset tegnes på nytt og ikke blir stående på den gamle tomta.
         s.sp.teig = { ...t };
         this.sjekkSkjote();
         this.nyteiger();
         lyd('seier');
-        s.tavle.nyttSted(t.navn, 'Her bor du nå');
+        s.tavle.nyttSted(
+            t.navn,
+            t.fra ? 'Tomta lå i veien, så huset er flyttet hit' : 'Her bor du nå'
+        );
         s.tavle.endret();
         if (s.nett) s.nett.lagre();
         else s.lagre?.();

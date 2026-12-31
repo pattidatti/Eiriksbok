@@ -8,6 +8,7 @@ import * as fest from './bryllup';
 import { GARDER, erFri } from './gardene';
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import { HUSBOKA } from './husfolk';
 import { iGang, siste, trinnet as skrittI, type Bok } from './fortelling';
 import * as skog from './skogfolk';
 import * as haug from './haug';
@@ -83,15 +84,15 @@ export const STORE = ['tyven', 'haugen', 'bryllupet', 'brutrollet'] as const;
 export type StortId = (typeof STORE)[number];
 /** Tallet i `gjort['folger:stor']` for oppdragene på Skogkanten. De store har 1 til 4. */
 export const SKOGEN = 5;
-/** Historiene i Åsene og ved Elva har 6 og 7. */
+/** Historiene i Åsene og ved Elva har 6 og 7, og huset til Rusk har 8. */
 export const BASER = 6;
 /** Tallet i `gjort['folger:stor']` når pila heller skal vise vei til noe annet enn et stort oppdrag. */
 export const ANNET = 9;
+/** Plassen i lista er lagret hos eleven, så nye legges til sist. Nummer ni er `ANNET`. */
+export const STOREMAAL = ['krims', 'haug', 'bryllup', 'brutroll', 'skogen', 'aas', 'elv', 'hus'];
 /** Hvilket stort oppdrag et mål hører til, som tallet i `folger:stor`, eller null. */
 export const stortFra = (maalId: string) => {
-    const i = ['krims', 'haug', 'bryllup', 'brutroll', 'skogen', 'aas', 'elv'].indexOf(
-        maalId.split(':')[0]
-    );
+    const i = STOREMAAL.indexOf(maalId.split(':')[0]);
     return i < 0 ? null : i + 1;
 };
 
@@ -549,7 +550,7 @@ const basesidene = (s: Spiller, b: Bok): Side[] =>
               return [
                   {
                       id: `${b.id}:${o}`,
-                      gruppe: b.id as Gruppe,
+                      gruppe: (b.gruppe ?? b.id) as Gruppe,
                       status,
                       // Før du har begynt, står det bare det du kan se.
                       tittel: ny ? q.foer[0] : q.tittel,
@@ -642,6 +643,7 @@ export const loggen = (s: Spiller): Side[] => [
     ...storsidene(s),
     ...basesidene(s, AASBOKA),
     ...basesidene(s, ELVBOKA),
+    ...basesidene(s, HUSBOKA),
     ...skogsidene(s),
     ...mestrene(s),
     ...gaardene(s),

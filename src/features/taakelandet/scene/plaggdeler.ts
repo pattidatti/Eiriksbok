@@ -5,7 +5,7 @@
 
 import * as T from 'three';
 import { ny, type Bygg } from './bygg';
-import { GROV, ball, dreid, ring, stang, toy } from './former';
+import { GROV, ball, dreid, ring, slange, stang, toy } from './former';
 import { TAU, antall, type V3 } from './stasform';
 import { SKINN, SKINN2, SKINN3, SOM } from './rustning';
 
@@ -137,6 +137,42 @@ const belte1 = () => {
     }
     return b;
 };
+/** Nøstebeltet: flettet garn i rødt og gult, med et lite nøste foran og fire løkker til krukker. */
+const belte2 = () => {
+    const b = ny(),
+        [X, Z, Y] = [0.21, 0.17, 0.125],
+        N = GROV.paa ? 12 : 24;
+    for (const [f, fase] of [
+        ['#c8432f', 0],
+        ['#e8b04a', Math.PI],
+    ] as const)
+        slange(
+            b,
+            Array.from({ length: N + 1 }, (_, i): V3 => {
+                const a = (i / N) * TAU,
+                    u = Math.sin(a * 8 + fase);
+                return [
+                    Math.sin(a) * (X + 0.008 * Math.cos(a * 8 + fase)),
+                    Y + u * 0.018,
+                    Math.cos(a) * (Z + 0.008 * Math.cos(a * 8 + fase)),
+                ];
+            }),
+            0.021,
+            0.021,
+            f,
+            GROV.paa ? 18 : 48,
+            4
+        );
+    ball(b, 0.045, '#c8432f', 0, Y, Z + 0.02, 0, 0, 0, 1, GROV.paa ? 0 : 1);
+    ring(b, 0.044, 0.009, '#efeaf6', TAU, 9, 0, Y, Z + 0.024, 0.4);
+    for (const a of [-1.25, -0.7, 0.7, 1.25]) {
+        const x = Math.sin(a) * (X + 0.026),
+            z = Math.cos(a) * (Z + 0.026);
+        b.boks(0.062, 0.085, 0.045, SKINN, x, Y - 0.045, z, 0, a);
+        if (!GROV.paa) b.boks(0.068, 0.03, 0.05, '#efeaf6', x, Y - 0.012, z, 0, a);
+    }
+    return b;
+};
 const kappe1 = () => {
     const b = ny(),
         form = (u: number, v: number): V3 => {
@@ -205,6 +241,7 @@ export const PLAGGDELER = {
     hanske1,
     vott1,
     belte1,
+    belte2,
     kappe1,
     bukse1: bukse(SKINN, SKINN3),
     bukse2: bukse('#7a5a46', SKINN3),
@@ -217,6 +254,7 @@ export const PLAGGFLEST: Partial<Record<string, number>> = {
     stovel1: 40,
     hanske1: 16,
     belte1: 36,
+    belte2: 36,
 };
 /** Hvor mye videre beltet må være for å ligge utenpå brynja, for hvert trinn av den. */
 export const BELTEVIDDE = [1, 1.12, 1.1, 1.12, 1.2, 1.2];

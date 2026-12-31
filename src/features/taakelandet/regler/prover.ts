@@ -8,6 +8,7 @@ import * as krims from './krims';
 import * as skog from './skogfolk';
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import { HUSBOKA } from './husfolk';
 import { ferdige } from './fortelling';
 import { BASER } from './baser';
 import { hvemEr } from './byfolk';
@@ -70,6 +71,9 @@ export type Provested =
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
     | 'elv'
+    | 'hus'
+    /** Tråden nede i Rothulen. */
+    | 'rot'
     /** Jon i Dalgrotta. */
     | 'jon';
 export type Krav = {
@@ -195,7 +199,8 @@ const HJULPET: Krav = {
             (o) => skog.trinnet(s, o) >= skog.TRINN[o].ferdig
         ).length +
         ferdige(s, AASBOKA) +
-        ferdige(s, ELVBOKA),
+        ferdige(s, ELVBOKA) +
+        ferdige(s, HUSBOKA),
     sted: 'krims',
     raad: () => 'Hjelp Rolf på torget',
 };

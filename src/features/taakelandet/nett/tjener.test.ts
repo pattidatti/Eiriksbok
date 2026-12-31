@@ -11,12 +11,14 @@ import { FESTNINGER, dagnummer, fyllRing } from '../regler/festninger';
 import { jonsFiender } from '../regler/jonsflokk';
 import { VERV, livFor, nyttKryp, type Kryp } from '../regler/kryp';
 import { fyllStor, storleirVed } from '../regler/storleirer';
-import type { Manus } from '../regler/manus';
-import { KORT } from '../regler/scener';
+import { MERMAKS, type Manus } from '../regler/manus';
+import { EGNE_KORT, KORT } from '../regler/scener';
 import { FLAGG, pakkKryp, pakkUt, vervI } from './pakker';
 import { kampnivaFor, legg, tomSekk } from '../regler/ting';
 import { BRUA } from '../regler/brutroll';
-import { NYBYGGERTOMTER, forsteGrend, fulleGrender, ledigeI } from '../regler/tomter';
+import { BERGET } from '../regler/bryllup';
+import { flyttTeig } from '../regler/flytting';
+import { NYBYGGERTOMTER, forsteGrend, fulleGrender, iVeienFor, ledigeI } from '../regler/tomter';
 import { erFolkenavn } from '../regler/navn';
 import type { Inn, Krypdata } from './pakker';
 import { Tjener } from './tjener';
@@ -251,7 +253,7 @@ describe('tjeneren', () => {
         b.si(['navn', 'Lur Rev']);
         kjor(t, 1);
         expect(b.siste('navn')![1]).not.toBe('Lur Rev');
-        a.si(['navn', 'Dumme Deg']);
+        a.si(['navn', 'Dumme Fitte']);
         kjor(t, 1);
         expect(a.siste('navn')![1]).toBe('Lur Rev');
         a.si(['lagre', { ...s, gjort: { ...s.gjort, vinge: 1 } }], ['navn', 'Glad Oter']);
@@ -627,6 +629,27 @@ describe('tjeneren', () => {
         expect(t.teiger.get(3)!.navn).toBe('Ulvelia');
         expect(t.teiger.get(1)!.bygg[0].x).toBe(r.x);
     });
+    it('flytter gamle hus som står i veien når den starter, og gir eieren alt med seg', () => {
+        const { L, t, klokke } = ny(),
+            a = elev(t, 1),
+            [p] = NYBYGGERTOMTER;
+        a.si(['teig', p.x, p.z, 'Stjernelia']);
+        a.si(['bygg', [{ t: 'ovn', x: p.x + 3, z: p.z, r: 0 }]]);
+        kjor(t, 1.2);
+        t.gikk(1);
+        // Sånn kunne en gammel tomt ligge: oppå berget til huldrene.
+        const gammel = flyttTeig(t.teiger.get(1)!, BERGET.x, BERGET.z);
+        L.skriv([{ tabell: 'teig', id: 1, d: JSON.stringify(gammel) }]);
+        const eleven = L.spiller(1);
+        const neste = new Tjener(L, klokke),
+            flyttet = neste.teiger.get(1)!;
+        expect(iVeienFor(flyttet.x, flyttet.z)).toBe('');
+        expect(flyttet.bygg[0].x - flyttet.x).toBeCloseTo(3);
+        expect(L.spiller(1)).toBe(eleven);
+        kjor(neste, 1.2);
+        // Den er lagret, så den flyttes ikke en gang til.
+        expect(new Tjener(L, klokke).teiger.get(1)).toMatchObject({ x: flyttet.x, z: flyttet.z });
+    });
     it('sender huset til de andre, men ikke rot', () => {
         const { t } = ny(),
             a = elev(t, 1),
@@ -799,6 +822,16 @@ describe('hendelser sammen', () => {
         expect(nei()).toBe(5);
         expect(b.alle('ikkescene')).toHaveLength(1);
         expect(new Set(b.alle('scene').map((u) => u[1].nr))).toEqual(new Set([4001]));
+    });
+    it('lar alle få kampen sin i historien, også når klassen står samlet', () => {
+        const { t, a, b } = sammen(),
+            id = EGNE_KORT[0].id;
+        a.si(['scene', manus(id, X, Z + 40, { mer: MERMAKS })]);
+        kjor(t, 0.5);
+        b.si(['scene', manus(id, X, Z + 42, { nr: 4002, mer: MERMAKS })]);
+        kjor(t, 0.5);
+        expect([...a.alle('ikkescene'), ...b.alle('ikkescene')]).toEqual([]);
+        expect(new Set(a.alle('scene').map((u) => u[1].nr))).toEqual(new Set([4001, 4002]));
     });
     it('setter ikke ut flere monstre når det er trangt', () => {
         const { t, a } = sammen();

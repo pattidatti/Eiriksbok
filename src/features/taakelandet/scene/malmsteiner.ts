@@ -171,7 +171,15 @@ export const soyle = (r0: number, r1: number, h: number, sider: number, skjev: n
     return q;
 };
 /** En krystall med spiss, som peker ut langs `n`. */
-const krystall = (b: Bygg, p: P3, n: T.Vector3, r: number, h: number, f: string, sider = 6) => {
+export const krystall = (
+    b: Bygg,
+    p: P3,
+    n: T.Vector3,
+    r: number,
+    h: number,
+    f: string,
+    sider = 6
+) => {
     const g = new T.LatheGeometry(
             [
                 new T.Vector2(r * 0.8, 0),

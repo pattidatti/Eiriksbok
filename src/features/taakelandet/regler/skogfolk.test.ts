@@ -62,6 +62,15 @@ describe('stedene rundt Skogkanten', () => {
 });
 
 describe('oppdragene på Skogkanten', () => {
+    it('vet når alt er gjort, så noen kan sende deg videre', () => {
+        const s = ny();
+        expect(S.altGjort(s)).toBe(false);
+        for (const o of ['vev', 'dor', 'stovel', 'gryte'] as const) {
+            expect(S.altGjort(s)).toBe(false);
+            S.videre(s, o, S.TRINN[o].ferdig);
+        }
+        expect(S.altGjort(s)).toBe(true);
+    });
     it('går bare framover, og hvert for seg', () => {
         const s = ny();
         for (const [o, t] of Object.entries(S.TRINN) as [S.Skogoppdrag, Record<string, number>][]) {
