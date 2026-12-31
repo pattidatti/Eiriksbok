@@ -29,6 +29,7 @@ import {
 import { skjotepris } from './regler/prover';
 import { nedtraakketAas } from './regler/aasfolk';
 import { nedtraakketElv } from './regler/elvfolk';
+import { nedtraakketHus } from './regler/husfolk';
 import { nedtraakket as iSkogen } from './regler/skogfolk';
 import { klem } from './regler/tall';
 import { raadTilSekk, type Tingen } from './regler/ting';
@@ -83,7 +84,7 @@ const stoppested = (
     return [m.x + Math.sin(r) * d, m.z + Math.cos(r) * d, r + Math.PI];
 };
 const nedtraakket = (x: number, z: number) =>
-    iSkogen(x, z) || nedtraakketAas(x, z) || nedtraakketElv(x, z);
+    iSkogen(x, z) || nedtraakketAas(x, z) || nedtraakketElv(x, z) || nedtraakketHus(x, z);
 
 export class Samfunn {
     readonly w: Verden;

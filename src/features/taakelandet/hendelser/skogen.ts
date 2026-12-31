@@ -40,7 +40,7 @@ import {
 import { maksLiv, paaOya } from '../regler/spiller';
 import { klem } from '../regler/tall';
 import { antall, ta, type Tingen } from '../regler/ting';
-import { drei, kle, nyFigur, type Figur } from '../scene/figur';
+import { drei, kle, nyFigur, type Figur, type Utseende } from '../scene/figur';
 import { navngi, navnPaa, type Lapp } from '../scene/navnelapper';
 import {
     Bakkespor,
@@ -54,13 +54,32 @@ import type { Bruk, Spill } from '../spill';
 import { villyd } from '../villyd';
 import { vevvakta } from './forste';
 
+/** Slik ser hoggerne ut, og der står de når det ikke skjer noe. Historien om huset låner dem. */
+export const GUNNHILD: Utseende = {
+        kjole: '#a8452f',
+        bukse: '#4a4038',
+        hud: '#ecb78e',
+        haar: '#c9782e',
+        hode: 'fletter',
+        ansikt: 1,
+    },
+    VETLE: Utseende = {
+        kjole: '#3f6d52',
+        bukse: '#4a4038',
+        hud: '#f2c9a6',
+        haar: '#6d4a2c',
+        hode: 'skjegg',
+        ansikt: 2,
+    },
+    GUNNHILD_HJEMME = ved(-4.6, -4.6),
+    VETLE_HJEMME = ved(-6.6, -2.4);
 const L = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z),
     M = STED[SKOGKANTEN],
     /** Der gryta henger, og stabelen inne i basen der det også er kvae. */
     GRYTA = ved(-14, -4.5),
     STABEL2 = ved(13.5, -21),
     /** Der Gunnhild og Vetle står etterpå. */
-    HJEMME: [P, P] = [ved(-4.6, -4.6), ved(-6.6, -2.4)],
+    HJEMME: [P, P] = [GUNNHILD_HJEMME, VETLE_HJEMME],
     /** Så høyt henger Vetle, målt til føttene. */
     HENGER = 2.45,
     BRENNER = 1.5,
@@ -90,29 +109,19 @@ export class Skogen {
     };
     constructor(s: Spill) {
         this.s = s;
-        this.gunnhild = navngi(
-            nyFigur({
-                kjole: '#a8452f',
-                bukse: '#4a4038',
-                hud: '#ecb78e',
-                haar: '#c9782e',
-                hode: 'fletter',
-                ansikt: 1,
-            }),
-            { id: 'sk:gunnhild', navn: 'Gunnhild', rolle: 'Hogger', langt: 60 }
-        );
+        this.gunnhild = navngi(nyFigur(GUNNHILD), {
+            id: 'sk:gunnhild',
+            navn: 'Gunnhild',
+            rolle: 'Hogger',
+            langt: 60,
+        });
         this.gunnhild.holder = 'oks';
-        this.vetle = navngi(
-            nyFigur({
-                kjole: '#3f6d52',
-                bukse: '#4a4038',
-                hud: '#f2c9a6',
-                haar: '#6d4a2c',
-                hode: 'skjegg',
-                ansikt: 2,
-            }),
-            { id: 'sk:vetle', navn: 'Vetle', rolle: 'Hogger. Redd for høyder', langt: 60 }
-        );
+        this.vetle = navngi(nyFigur(VETLE), {
+            id: 'sk:vetle',
+            navn: 'Vetle',
+            rolle: 'Hogger. Redd for høyder',
+            langt: 60,
+        });
         this.vetle.helt = true;
     }
     private trinn(o: Skogoppdrag) {
@@ -740,8 +749,9 @@ export class Skogen {
         const { s } = this,
             j = s.jeg,
             d = this.trinn('dor'),
-            t = this.trinn('stovel');
-        if (L(DORA, j) < 2.6) {
+            t = this.trinn('stovel'),
+            { borte } = s.huset;
+        if (!borte && L(DORA, j) < 2.6) {
             if (d === TRINN.dor.dor && this.har('husdor'))
                 return med(HUSET, 'Heng opp døra', () => this.hengDor());
             if (d === TRINN.dor.ferdig)
@@ -751,7 +761,7 @@ export class Skogen {
                     this.si('rusk', this.neste(SIER.dorBank));
                 });
         }
-        if (!this.sover && L(RUSK, j) < 3.6)
+        if (!borte && !this.sover && L(RUSK, j) < 3.6)
             return med(RUSK, 'Snakk med Rusk', () => {
                 if (d >= TRINN.dor.ferdig) this.si('rusk', this.neste(SIER.dorBank));
                 else if (d === TRINN.dor.dor)
@@ -851,7 +861,7 @@ export class Skogen {
             v = this.trinn('vev'),
             t = this.trinn('stovel'),
             gr = this.trinn('gryte');
-        if ((v || this.loper > 6) && L(g, j) < 3.2)
+        if ((v || this.loper > 6) && !s.huset.laaner && L(g, j) < 3.2)
             return med(g, 'Snakk med Gunnhild', () => {
                 if (!v) {
                     this.til('vev', TRINN.vev.fakkel);
@@ -868,7 +878,7 @@ export class Skogen {
                 else if (v === TRINN.vev.los) this.vevTakk();
                 else this.si(g, this.neste(SIER.vevEtterG));
             });
-        if (v >= TRINN.vev.los && this.falt < 0 && L(vetle, j) < 3)
+        if (v >= TRINN.vev.los && !s.huset.laaner && this.falt < 0 && L(vetle, j) < 3)
             return med(vetle, 'Snakk med Vetle', () => {
                 if (v === TRINN.vev.los) this.vevTakk();
                 else this.si(vetle, this.neste(SIER.vevEtterV));
@@ -1139,7 +1149,9 @@ export class Skogen {
         }
         // Døra svinger igjen når du har hengt den opp.
         this.hengt = Math.max(0, this.hengt - dt * 0.8);
-        m.dor!.visible = dor >= TRINN.dor.ferdig;
+        // Huset kan bli borte. Se huset.ts.
+        m.huset!.visible = !s.huset.borte;
+        m.dor!.visible = dor >= TRINN.dor.ferdig && !s.huset.borte;
         m.dor!.rotation.y = HUSET.r - this.hengt * this.hengt * 1.7;
         this.fakkelen();
         this.ruskens(dt);
@@ -1164,7 +1176,7 @@ export class Skogen {
             j = s.jeg,
             b = this.boble?.hvem === 'rusk' ? this.boble : null,
             d = L(RUSK, j);
-        r.rot.visible = !this.sover && d < 150;
+        r.rot.visible = !this.sover && d < 150 && !s.huset.borte;
         if (!r.rot.visible) return;
         this.glad = Math.max(0, this.glad - dt);
         const mot = d < 16 ? Math.atan2(j.x - RUSK.x, j.z - RUSK.z) : HUSET.r - 0.4,
@@ -1181,9 +1193,11 @@ export class Skogen {
         const { s } = this;
         if (!this.her || !this.mat) return;
         const v = this.trinn('vev');
-        if ((v || this.loper > 0) && L(this.gunnhild, s.jeg) < 130) s.folk.tegn(this.gunnhild);
-        if (L(this.vetle, s.jeg) < 130 && this.vetle.x) s.folk.tegn(this.vetle);
-        if (!this.sover && L(RUSK, s.jeg) < 60) s.lapper.vis(this.rusklapp);
+        if (!s.huset.laaner) {
+            if ((v || this.loper > 0) && L(this.gunnhild, s.jeg) < 130) s.folk.tegn(this.gunnhild);
+            if (L(this.vetle, s.jeg) < 130 && this.vetle.x) s.folk.tegn(this.vetle);
+        }
+        if (!s.huset.borte && !this.sover && L(RUSK, s.jeg) < 60) s.lapper.vis(this.rusklapp);
     }
     /** Trærne, huset, Rusk og stolpen står i veien. Gjennom døråpningen kommer du ikke, for du er ikke bedt inn. */
     skyvUt(p: P, r: number) {
@@ -1192,8 +1206,8 @@ export class Skogen {
             q = Math.sin(VEVET.r);
         for (const u of [-4.3, 4.3])
             this.rundt(p, VEVET.x + u * c - 0.5 * q, VEVET.z - u * q - 0.5 * c, 1 + r);
-        this.rundt(p, HUSET.x, HUSET.z, 2.5 + r);
-        if (!this.sover) this.rundt(p, RUSK.x, RUSK.z, 0.65 + r);
+        if (!this.s.huset.borte) this.rundt(p, HUSET.x, HUSET.z, 2.5 + r);
+        if (!this.sover && !this.s.huset.borte) this.rundt(p, RUSK.x, RUSK.z, 0.65 + r);
         if (this.trinn('stovel') >= TRINN.stovel.henger) this.rundt(p, LYKTA.x, LYKTA.z, 0.3 + r);
     }
     private rundt(p: P, x: number, z: number, r: number) {

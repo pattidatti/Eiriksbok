@@ -471,7 +471,8 @@ describe('kampene i historiene', () => {
             return { igjen: sum / 24, fall: fall / 24, tid: tid / Math.max(1, 24 - fall) };
         };
         // Med første utstyr, med kobber, og for den som kommer sent og er sterkere. Sjefen har ingen speil her.
-        const enkel = prov(1, kort.niva!),
+        // Fra nivå 16 har alle kobber.
+        const enkel = prov(kort.niva! < 16 ? 1 : 2, kort.niva!),
             lav = prov(2, kort.niva!),
             hoy = prov(2, kort.niva! + 4);
         if (process.env.VIS) console.log(id, JSON.stringify([enkel, lav, hoy]));
