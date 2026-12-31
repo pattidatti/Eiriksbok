@@ -1,0 +1,38 @@
+{
+  "film": "regjeringen",
+  "tittel": "Regjeringen: hvem kan kaste den?",
+  "kilde": "/samfunnskunnskap/styringsformer/regjeringen",
+  "varighet": 235.61,
+  "laget": "2026-12-31T04:52:17Z",
+  "utgave": "6ca33efce3be",
+  "kapitler": [
+    {
+      "navn": "Solbriller inne",
+      "start": 0
+    },
+    {
+      "navn": "Hvem er regjeringen?",
+      "start": 24.6
+    },
+    {
+      "navn": "Er kongen sjefen?",
+      "start": 57.4
+    },
+    {
+      "navn": "Ingen stemte på dem",
+      "start": 72.6
+    },
+    {
+      "navn": "Slik åpnes luka",
+      "start": 111.2
+    },
+    {
+      "navn": "De to i midten",
+      "start": 145.9
+    },
+    {
+      "navn": "Fire uker senere",
+      "start": 190.7
+    }
+  ]
+}
