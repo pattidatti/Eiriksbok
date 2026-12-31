@@ -244,6 +244,12 @@ export const Folge = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
 };
 export const Rop = ({ s, beroring }: Omit<Felles, 'ikon'>) => (
     <div className="taake-rop">
+        {s.nett?.prat.kan && (
+            <button type="button" className="skriv" onClick={() => s.nett?.prat.aapne()}>
+                {beroring ? <Tegn n="prat" /> : <kbd>Enter</kbd>}
+                Skriv noe
+            </button>
+        )}
         {ROP.map(
             (q, i) =>
                 kanRope(s.sp.gjort, i) && (

@@ -6,7 +6,9 @@ import { bakke, type Land } from '../regler/kart';
 import {
     erFlokkleder,
     ARTER,
+    HAUG,
     SPRANGTID,
+    STORM,
     STUP,
     blaaser,
     harGryta,
@@ -14,6 +16,7 @@ import {
     sikter,
     sjefen,
     steinmaal,
+    stormlop,
     storslag,
     varseltid,
     type Dyr,
@@ -49,6 +52,8 @@ const OYNE: Record<Dyr, [number, number, number, number, T.Color]> = {
     edderkopp: [0.115, 0.1, 0.54, 0.3, new T.Color('#ff3350')],
     troll: [0.215, 0.27, 0.54, 0.3, new T.Color('#ff9a24')],
     kjempe: [0.21, 0.27, 0.54, 0.42, new T.Color('#46d6ff')],
+    gloso: [0.17, 0.12, 0.3, 0.26, new T.Color('#ff8a2a')],
+    draug: [0.1, 0.185, 0.25, 0.24, new T.Color('#6dffc8')],
 };
 export type Syn = {
     y: number;
@@ -74,6 +79,8 @@ export const FALL: Record<Dyr, { land: number; los: number; ut: number }> = {
     edderkopp: { land: 0.38, los: 0.78, ut: 1.1 },
     troll: { land: 0.72, los: 1.25, ut: 1.6 },
     kjempe: { land: 1.5, los: 2.35, ut: 2.8 },
+    gloso: { land: 0.4, los: 0.75, ut: 1.1 },
+    draug: { land: 0.34, los: 0.6, ut: 0.95 },
 };
 /** Hvor mye større de tegnes enn de er bygd. Størrelsen skal si hvor farlig den er: en ulv når deg til hofta, og et troll rager over deg. */
 export const STORRELSE: Record<Dyr, number> = {
@@ -82,6 +89,8 @@ export const STORRELSE: Record<Dyr, number> = {
     edderkopp: 0.77,
     troll: 1.52,
     kjempe: 1,
+    gloso: 0.92,
+    draug: 0.95,
 };
 /** Kongen er en tusse som er så mye større enn de andre. */
 const KONGE = 2.55;
@@ -110,6 +119,33 @@ type Minne = {
     /** Der våpenspissen har vært de siste bildene. */
     spor: number[];
 };
+
+type SettBase = (
+    hoyde: number,
+    stor: number,
+    lean: number,
+    lad?: number,
+    strekk?: number,
+    ligg?: number,
+    rundt?: number
+) => void;
+/** Tallene `tegn` har regnet ut om hva den gjør nå, til dem som har sin egen tegnemåte. */
+type Bevegelse = Record<
+    | 't'
+    | 'f'
+    | 'gaa'
+    | 'lad'
+    | 'slag'
+    | 'smell'
+    | 'sliten'
+    | 'spis'
+    | 'varsel'
+    | 'raa'
+    | 's'
+    | 'sleng'
+    | 'dod',
+    number
+> & { storm: boolean; m: Minne };
 
 /** Hvert land har sin egen farge på monstrene. */
 const TONE: Partial<Record<Land, [number, number, number]>> = {
@@ -238,7 +274,8 @@ export class Flokk {
         const [x, y, z, r, vanlig] = OYNE[k.konge ? 'tusse' : k.dyr],
             farge = (k.dyr === 'kjempe' && this.kjempe?.oye) || vanlig,
             styrke = Math.max(0, felles.natt.value - 0.25) * 0.85 + varsel * 0.75;
-        if (styrke < 0.05 || k.t === 'dod' || k.t === 'nede') return;
+        // Lyset i øynene til draugen slokner ikke når han faller. Han er ikke ferdig.
+        if (styrke < 0.05 || k.t === 'dod' || (k.t === 'nede' && k.dyr !== 'draug')) return;
         for (const e of [-x, x]) {
             P.set(e, y, z).applyMatrix4(m);
             // Langt unna i mørket er øynene det eneste du ser. Derfor krymper de ikke som resten.
@@ -368,8 +405,11 @@ export class Flokk {
             0,
             Math.sin(t * 3) * 0.08 + gaa * 0.6
         );
-        if (k.t !== 'nede') return;
-        // Stjerner rundt hodet.
+        if (k.t === 'nede') this.stjerner(hode, s);
+    }
+    /** Stjerner rundt hodet på den som er svimmel. */
+    private stjerner(hode: T.Matrix4, s: number) {
+        const t = felles.tid.value;
         for (let i = 0; i < 6; i++) {
             const v = t * 3.4 + (i / 6) * Math.PI * 2;
             P.set(
@@ -399,7 +439,8 @@ export class Flokk {
             /** Går fort opp og holder. Da rekker øyet å se det før slaget kommer. */
             varsel = blaas ? 0 : jevn(raa, 0, 0.55),
             /** Hvor langt ut i slaget den er. `hugg` går fra 0 til 1 akkurat idet det treffer. */
-            u = k.t === 'slag' ? klem(1 - k.tid / 0.22, 0, 1) : 0,
+            storm = stormlop(k),
+            u = k.t === 'slag' ? klem(1 - k.tid / (storm ? STORM.tid : 0.22), 0, 1) : 0,
             hugg = k.t === 'slag' ? klem(u / TREFFER, 0, 1) ** 1.8 : 0,
             /** Et lite rykk gjennom hele kroppen idet slaget lander. */
             smell = u > TREFFER ? Math.sin(((u - TREFFER) / (1 - TREFFER)) * Math.PI) : 0,
@@ -504,10 +545,10 @@ export class Flokk {
             ligg = 0.42,
             rundt = 1.5
         ) => {
-            const veltet = nede * 1.35,
+            const veltet = k.dyr === 'draug' ? 0 : nede * 1.35,
                 q = kv + lad,
                 g = stor * s;
-            let opp = bland(hoyde * (1 - q), ligg, Math.min(1, veltet)),
+            let opp = bland(hoyde * (1 - q), ligg, Math.min(1, nede * 1.35)),
                 fall = 0;
             if (dod) {
                 if (k.dyr === 'kjempe') {
@@ -770,6 +811,32 @@ export class Flokk {
                 0.26 * s,
                 GLIMT
             );
+        } else if (k.dyr === 'gloso') {
+            this.gloso(k, v, settBase, {
+                t,
+                f,
+                gaa,
+                lad,
+                slag,
+                smell,
+                sliten,
+                spis,
+                varsel,
+                raa,
+                storm,
+                s,
+                sleng,
+                dod,
+                m,
+            });
+        } else if (k.dyr === 'draug') {
+            this.draug(
+                k,
+                v,
+                settBase,
+                { t, f, gaa, lad, slag, smell, sliten, spis, varsel, raa, storm, s, sleng, dod, m },
+                u
+            );
         } else if (k.dyr === 'edderkopp') {
             const byks = k.t === 'slag' ? Math.sin(klem(u * 1.15, 0, 1) * Math.PI) : 0,
                 /** På ryggen med alle beina krøket inn mot magen. */
@@ -967,6 +1034,194 @@ export class Flokk {
             }
         }
     }
+    /** Glosoa skraper i jorda, senker hodet og stormer. */
+    private gloso(k: Kryp, v: Syn, settBase: SettBase, o: Bevegelse) {
+        const { t, gaa, lad, slag, smell, sliten, spis, varsel, raa, storm, s, sleng, dod, m } = o,
+            lop = storm && k.t === 'slag' ? 1 : 0,
+            sats = storm && k.t === 'varsel' ? jevn(raa, 0, 0.25) : 0,
+            f = lop ? 1.5 : o.f,
+            // Løpet går på klokka, for beina skal gå fort også når farten er jevn.
+            steg = lop ? t * 26 : v.fase,
+            byks = lop ? Math.abs(Math.sin(steg)) * 0.14 : 0;
+        settBase(
+            0.5 + byks + Math.abs(gaa) * 0.05 * f - sats * 0.05,
+            1.12,
+            sats * 0.16 +
+                lop * 0.1 +
+                (storm ? 0 : lad * -0.18 + slag * 0.25) +
+                (lop ? Math.sin(steg) * 0.1 : gaa * 0.05 * f) +
+                sliten * 0.06,
+            sats * 0.08,
+            lop * 0.12,
+            0.42
+        );
+        this.legg(
+            'glosokropp',
+            base,
+            0,
+            0,
+            0,
+            0,
+            Math.sin(steg) * 0.05 * f,
+            sats * Math.sin(t * 40) * 0.015
+        );
+        this.legg(
+            'glosohode',
+            base,
+            0,
+            0.06 - spis * 0.3 - sats * 0.2 - lop * 0.16 - sliten * 0.1,
+            0.72 + smell * 0.06,
+            0.12 +
+                spis * 0.6 +
+                sats * 0.42 +
+                lop * 0.3 +
+                sliten * 0.22 -
+                (storm ? 0 : lad * 0.35 - slag * 0.5) -
+                m.p * 0.8 +
+                Math.sin(t * 7) * 0.05 * sliten,
+            (Math.sin(t * 0.9) * 0.25 * (1 - Math.min(1, f)) + Math.sin(t * 6) * 0.1 * spis) *
+                (1 - varsel) +
+                m.q * 0.7,
+            smell * 0.3 + Math.sin(t * 11) * 0.12 * sats
+        );
+        hodet.copy(ut);
+        this.oyelys(k, hodet, s, Math.max(varsel, lop));
+        if (k.t === 'nede' && !k.sover) this.stjerner(hodet, s * 0.8);
+        if (raa) this.glimt(P.set(0, 0.1, 0.5).applyMatrix4(hodet), s, raa);
+        for (const [x, z, p] of [
+            [-0.23, 0.4, 0],
+            [0.23, 0.4, 0.8],
+            [-0.2, -0.45, 3.1],
+            [0.2, -0.45, 3.9],
+        ]) {
+            // Det ene forbeinet skraper bakover mens hun tar sats.
+            const skrap = z > 0 && x > 0 ? sats * (Math.sin(t * 13) * 0.6 + 0.25) : 0;
+            this.legg(
+                'glosobein',
+                base,
+                x,
+                -0.14,
+                z,
+                Math.sin(steg + p) * 0.85 * f +
+                    skrap -
+                    (z > 0 ? sleng * 0.5 : sleng * -0.45) +
+                    (dod ? Math.sin(dod * 19 + p) * 0.25 : 0),
+                0,
+                Math.sign(x) * (0.04 + sleng * 0.2)
+            );
+        }
+    }
+    /** Draugen sleper seg fram. Faller han, blir han en haug med bein som begynner å skjelve før han reiser seg. */
+    private draug(k: Kryp, v: Syn, settBase: SettBase, o: Bevegelse, u: number) {
+        const { t, f, gaa, lad, slag, smell, sliten, spis, varsel, raa, s, sleng, dod, m } = o,
+            /** Hvor mye av ham som ligger i haugen. */
+            h = m.nede,
+            rist = k.sover
+                ? (v.uro ?? 0) * 0.7
+                : k.t === 'nede'
+                  ? jevn(HAUG.rister - k.tid, 0, HAUG.rister * 0.8)
+                  : 0,
+            skjelv = h * rist * Math.sin(t * 47) * 0.05,
+            staar = 1 - h,
+            slep = Math.max(0, gaa) * f;
+        settBase(
+            0.7 + Math.abs(gaa) * 0.04 * f,
+            1,
+            (0.12 + f * 0.1 - lad * 0.3 + slag * 0.36 + smell * 0.1 + sliten * 0.2 + spis * 0.4) *
+                staar,
+            lad * -0.06 * staar,
+            slag * 0.06,
+            0.03,
+            1.5
+        );
+        const vri = (gaa * 0.16 * f + lad * -0.6 + slag * 0.55) * staar;
+        // I haugen ligger han på ryggen med ribbeina i været, og hodet har rullet ned mellom beina.
+        this.legg(
+            'dauingkropp',
+            base,
+            skjelv,
+            h * 0.1,
+            h * 0.12,
+            h * -1.45,
+            vri + h * 0.4,
+            Math.sin(t * 1.4) * 0.05 * staar
+        );
+        this.legg(
+            'dauinghode',
+            base,
+            h * 0.12 - skjelv,
+            bland(0.76, 0.14 + rist * 0.1, h) - spis * 0.1,
+            bland(0.05 + slag * 0.06, 0.3, h),
+            (0.1 - lad * 0.15 + smell * 0.25 + sliten * 0.35 - m.p * 1.4) * staar -
+                h * (0.25 + rist * 0.2),
+            Math.sin(t * 0.8) * 0.3 * (1 - Math.min(1, f)) * staar * (1 - lad) * (1 - slag) -
+                vri * 0.5,
+            (0.12 + Math.sin(t * 1.1) * 0.1) * staar + h * 0.32 + m.q + skjelv * 3
+        );
+        hodet.copy(ut);
+        this.oyelys(k, hodet, s, Math.max(varsel, h * 0.45 * (k.sover ? 0.35 + (v.uro ?? 0) : 1)));
+        for (const x of [-1, 1])
+            this.legg(
+                'dauingbein',
+                base,
+                x * bland(0.12, 0.3, h) + skjelv * x,
+                bland(-0.02, 0.0, h),
+                bland(0, x * 0.22 - 0.1, h),
+                ((x < 0 ? gaa * 0.75 : -slep * 0.5) * f -
+                    (x < 0 ? lad * 0.3 : lad * -0.3) +
+                    sleng * 0.3 * x) *
+                    staar +
+                    h * 1.5,
+                h * (x * 1.1 + 0.4),
+                x * 0.05 * staar
+            );
+        // Den ene armen strekker han mot deg, den andre har sverdet.
+        this.legg(
+            'dauingarm',
+            base,
+            bland(-0.33, -0.42, h),
+            bland(0.62, 0.06, h),
+            bland(0.02, 0.15, h) + skjelv,
+            (-1.05 * Math.min(1, f + 0.25) -
+                gaa * 0.15 * f +
+                lad * 0.5 +
+                slag * 0.8 -
+                sleng * 0.8) *
+                staar +
+                h * 1.5,
+            h * -1.2,
+            (-0.12 - sleng * 0.5) * staar
+        );
+        this.legg(
+            'dauingarm',
+            base,
+            bland(0.33, 0.44, h),
+            bland(0.62, 0.06, h),
+            bland(0.02, -0.1, h),
+            ((1 - lad - slag) * (gaa * 0.3 * f - 0.25) - 2.8 * lad - 0.75 * slag - sleng * 0.9) *
+                staar +
+                h * 1.5,
+            slag * -0.35 * staar + h * 0.9,
+            (0.14 - lad * 0.1 - slag * 0.25 + sleng * 0.5) * staar
+        );
+        haand.copy(ut);
+        this.legg(
+            'dauingsverd',
+            haand,
+            0,
+            -0.56,
+            0.08,
+            (0.5 - lad * 0.35 + slag * 0.2) * staar + jevn(dod, 0.1, 0.4) + h * 0.08
+        );
+        if (raa) this.glimt(P.set(0, 0, 0.8).applyMatrix4(ut), s, raa);
+        this.svisj(
+            m,
+            k.t === 'slag' && u < 0.5 ? P.set(0, 0, 0.8).applyMatrix4(ut) : null,
+            haand,
+            0.24 * s,
+            GLIMT
+        );
+    }
     dispose() {
         this.blikk.dispose();
         for (const l of [this.del, this.klar]) {
@@ -985,12 +1240,16 @@ const TROLL = ['trollkropp', 'trollhode', 'trollarm', 'trollbein', 'trollkolle']
     F2 = new T.Color();
 /** Hvor høyt livsstripa henger. */
 /** Hvor høyt over bakken toppen av hodet er. */
-export const hoydenTil = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>
-    bukken(k) ? 2.15 * bukken(k)!.skala : HOYDE[k.dyr] * (k.stor ?? 1);
+export const hoydenTil = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'> & { t?: Kryp['t'] }) =>
+    bukken(k)
+        ? 2.15 * bukken(k)!.skala
+        : HOYDE[k.dyr] * (k.stor ?? 1) * (k.dyr === 'draug' && k.t === 'nede' ? 0.55 : 1);
 export const HOYDE: Record<Dyr, number> = {
     ulv: 1.75,
     tusse: 1.8,
     edderkopp: 1.65,
     troll: 6.1,
     kjempe: 6.6,
+    gloso: 1.6,
+    draug: 1.95,
 };

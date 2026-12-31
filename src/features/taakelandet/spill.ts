@@ -185,6 +185,8 @@ import { Brutrollet } from './hendelser/brutrollet';
 import { Aasene } from './hendelser/aasene';
 import { Elva } from './hendelser/elva';
 import { Jon } from './hendelser/jon';
+import { Huset } from './hendelser/huset';
+import { Rothula } from './hendelser/rothula';
 import type { Fortelling } from './hendelser/fortelling';
 import { Skogen } from './hendelser/skogen';
 import { glemBrua } from './scene/brua';
@@ -330,10 +332,14 @@ export class Spill {
     readonly aasene = new Aasene(this);
     readonly elva = new Elva(this);
     readonly jon = new Jon(this);
+    /** Huset til Rusk som forsvant, og enden på tråden nede i Rothulen. */
+    readonly huset = new Huset(this);
+    readonly rothula = new Rothula(this);
     /** Basene med egen historie, etter navnet i `bok.id`. */
     readonly historier: Record<string, Fortelling<string>> = {
         aas: this.aasene as unknown as Fortelling<string>,
         elv: this.elva as unknown as Fortelling<string>,
+        hus: this.huset as unknown as Fortelling<string>,
     };
     private historiene = Object.values(this.historier);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
@@ -1047,7 +1053,7 @@ export class Spill {
     }
     /** Hos tjeneren er det den som svarer om navnet er ledig. */
     byttNavn(navn: string) {
-        if (this.nett?.oppe) return this.nett.si(['navn', navn], true);
+        if (this.nett?.oppe) return this.nett.nyttNavn(navn);
         this.sp.navn = navn;
         this.tavle.endret();
     }
@@ -1314,6 +1320,7 @@ export class Spill {
             return;
         }
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
+        if (t === 'chat') return this.nett?.prat.aapne();
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
         if (this.nede > 0) {
@@ -2476,6 +2483,7 @@ export class Spill {
                 ? { ...this.oya.vaaknested, r: Math.PI, y: undefined, hvor: 'ved bålet på øya' }
                 : (this.aasene.vaaknested ??
                   this.elva.vaaknested ??
+                  this.huset.vaaknested ??
                   this.samfunn.vaknested(this.jeg.x, this.jeg.z));
         this.fiender.tom();
         // Et stykke ut på torget, så kameraet får plass mellom deg og husveggen.
@@ -2743,6 +2751,21 @@ export class Spill {
         this.tavle.endret();
         lyd('plukk', 0.9);
     }
+    /** Utstyr du får av noen i en historie, med fest og alt. Har du noe bedre, beholder du det på. */
+    faUtstyr(k: Utstyrsplass, n: Trinn) {
+        const s = this.sp,
+            fra = s.utstyr[k];
+        if (eid(s, k) >= n) return;
+        taPaa(s, k, n);
+        this.nett?.lagre();
+        this.feiring.start(
+            UTSTYRNAVN(k, n),
+            verdien(s.utstyr, k, niva(s, 'slaas')),
+            `${k}${n}`,
+            k,
+            fra
+        );
+    }
     kjopSekk({ plasser, pris }: Sekkvare) {
         const s = this.sp;
         if (s.penger < pris || s.sekk.length >= plasser) return lyd('nei');
@@ -2944,6 +2967,7 @@ export class Spill {
         this.bryllup.gikkInn();
         this.brutroll.gikkInn();
         this.jon.gikkInn();
+        this.rothula.gikkInn();
         // På ryggen skal du se landet du går gjennom, og på brua hvem som kommer.
         this.kamera.vipp = this.haug.her ? 0.42 : this.brutroll.her ? 0.5 : 0.72;
         this.kamera.avstand = this.fjernt ? 11 : 9.5;
@@ -3059,6 +3083,7 @@ export class Spill {
         this.bryllup.gikkUt();
         this.brutroll.gikkUt();
         this.jon.gikkUt();
+        this.rothula.gikkUt();
         h.scene.dispose();
         this.hule = null;
         this.kamera.iHule(null);
@@ -3157,6 +3182,7 @@ export class Spill {
         this.bryllup.steg(dt, dt0);
         this.brutroll.steg(dt, dt0);
         this.jon.steg(dt);
+        this.rothula.steg(dt);
         this.kongesal.steg(dt);
         this.samspill.steg(dt);
         this.skatter.steg(dt0);
@@ -3462,6 +3488,7 @@ export class Spill {
                 ),
                 konge =
                     this.jon.bruk() ??
+                    this.rothula.bruk() ??
                     this.kongesal.bruk() ??
                     this.krims.bruk() ??
                     this.haug.bruk() ??
@@ -3530,8 +3557,8 @@ export class Spill {
                 this.borghild.bruk() ??
                 this.perpost.bruk() ??
                 this.brutrollet.bruk() ??
-                this.skogen.bruk() ??
                 this.historiene.reduce<Bruk>((b, h) => b ?? h.bruk(), null) ??
+                this.skogen.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??
@@ -4008,6 +4035,7 @@ export class Spill {
         this.munner.dispose();
         this.villmark.dispose();
         this.krims.gikkUt();
+        this.rothula.gikkUt();
         this.haug.gikkUt();
         this.bryllup.gikkUt();
         glemKrims();

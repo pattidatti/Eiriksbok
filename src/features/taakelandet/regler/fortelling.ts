@@ -39,6 +39,8 @@ export type Bok<O extends string = string> = {
     /** Nummeret i `STED`. */
     base: number;
     navn: string;
+    /** Siden i oppdragsboka den står på, når den ikke har sin egen. */
+    gruppe?: string;
     oppdrag: Record<O, Oppdrag>;
 };
 export const trinnet = (s: Eier, b: Bok, o: string) => s.gjort[`${b.id}:${o}`] ?? 0;

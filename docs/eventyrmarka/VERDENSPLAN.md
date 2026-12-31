@@ -100,11 +100,16 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 
 ### Farlige veier
 
-Mellom basene ligger noen og venter på veien: tusser bak en stokk, ulver som følger deg inne mellom trærne, edderkopper som slipper seg ned, eller et troll. Stedene bytter hver halvtime og er like for alle. Du kan alltid se et varsel før du er framme.
+Mellom basene ligger noen og venter på veien: tusser bak en stokk, glosoer som har rotet opp bakken, beinhauger som er drauger, ulver som følger deg inne mellom trærne, edderkopper som slipper seg ned, eller et troll. Stedene bytter hver halvtime og er like for alle. Du kan alltid se et varsel før du er framme.
 
 - Den første dagen er veiene trygge, og nær Byen og basene er de alltid trygge.
 - De kommer bare når de er høyst to nivåer over deg, og aldri når du har lite liv eller er midt i en historie.
 - Lager du et nytt sted ved en vei, skal det fredes i `ledig()` i `regler/bakhold.ts`.
+
+Tussene skal ikke være svaret overalt. Trenger du fiender et sted, velg den som gir en annen kamp:
+
+- Glosoa stormer rett fram. Gå ett skritt til siden, så løper hun forbi og blir stående og pese. Treffer hun en vegg eller et tre, blir hun svimmel. Hun kommer først fra nivå 3.
+- Draugen er treg, men faller i en haug og reiser seg igjen til du knuser haugen. Ligger det beinhauger i bakken, våkner de når noen løper forbi. Den hører til ved kysten, i vann og i gamle graver.
 
 ### Fra land til land
 
@@ -300,23 +305,23 @@ Byplanen (`PLAN-byen.md`) står, men byen får en tydelig rolle.
 
 Reir og steder å hente ting er talt innen 900 meter, som er to og et halvt minutt å gå. Reirene er talt på nytt etter steg 1.
 
-| Base       | Monstrene i dag                       | Materialer i dag                    | Det viktigste som mangler                                     |
-| ---------- | ------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
-| Byen       | 82 reir, nivå 1-11                    | 61 kobber, 32 leire, mye urter      | Å gi fra seg oppdrag                                          |
-| Åsene      | 95 reir, nivå 3-10                    | 73 kobber, mye urter                | Folk, historie                                                |
-| Elva       | 76 reir, nivå 5-14, og 22 mot Kysten  | 38 siv, 19 kobber, 17 leire         | Folk, historie, mer leire                                     |
-| Skogkanten | 104 reir, nivå 13-20                  | 1054 silke                          | Det store til slutt, og utstyr av silke. Fire oppdrag er bygd |
-| Tårnskogen | 90 reir, nivå 17-24                   | 952 silke                           | Det samme, og et nytt materiale                               |
-| Rotdypet   | 96 reir, nivå 22-29                   | 931 silke                           | Det samme, nytt materiale, og noe stort til slutt             |
-| Havna      | 32 reir, nivå 22-31, og 9-13 mot Elva | Nesten ingenting                    | Alt. Tomt mellom reirene                                      |
-| Revet      | **22 reir**, nivå 29-35               | Nesten ingenting                    | Alt. Tomt mellom reirene                                      |
-| Passet     | 36 reir, 20 av dem på nivå 35-45      | 299 kobber, 100 jern, 90 is         | Flere monstre på nivå 35-45                                   |
-| Fossen     | **12 reir**, nivå 44-51               | 158 jern, 328 kobber                | Mange flere monstre                                           |
-| Isen       | **28 reir**, nivå 51-58               | 223 jern, 100 is                    | Flere monstre                                                 |
-| Askeveien  | 96 reir, nivå 57-71                   | 918 varmestein                      | Folk, historie                                                |
-| Krateret   | 50 reir, nivå 64-72                   | 599 varmestein                      | Nytt materiale                                                |
-| Glohavna   | 74 reir, nivå 67-78                   | 740 varmestein                      | Nytt materiale, festning eller hule                           |
-| Tåka, alle | 82-94 reir, nivå 78-99                | rundt 650 stjernemalm på hvert sted | Noe eget i hvert område. Landskapet er likt i alle            |
+| Base       | Monstrene i dag                       | Materialer i dag                    | Det viktigste som mangler                                                                                                                 |
+| ---------- | ------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Byen       | 82 reir, nivå 1-11                    | 61 kobber, 32 leire, mye urter      | Å gi fra seg oppdrag                                                                                                                      |
+| Åsene      | 95 reir, nivå 3-10                    | 73 kobber, mye urter                | Folk, historie                                                                                                                            |
+| Elva       | 76 reir, nivå 5-14, og 22 mot Kysten  | 38 siv, 19 kobber, 17 leire         | Folk, historie, mer leire                                                                                                                 |
+| Skogkanten | 104 reir, nivå 13-20                  | 1054 silke                          | Det store til slutt, og utstyr av silke. Bygd: fire oppdrag, og «Huset som forsvant» til slutt, med Rothulen, sjefen Nøstemor og et belte |
+| Tårnskogen | 90 reir, nivå 17-24                   | 952 silke                           | Det samme, og et nytt materiale                                                                                                           |
+| Rotdypet   | 96 reir, nivå 22-29                   | 931 silke                           | Det samme, nytt materiale, og noe stort til slutt                                                                                         |
+| Havna      | 32 reir, nivå 22-31, og 9-13 mot Elva | Nesten ingenting                    | Alt. Tomt mellom reirene                                                                                                                  |
+| Revet      | **22 reir**, nivå 29-35               | Nesten ingenting                    | Alt. Tomt mellom reirene                                                                                                                  |
+| Passet     | 36 reir, 20 av dem på nivå 35-45      | 299 kobber, 100 jern, 90 is         | Flere monstre på nivå 35-45                                                                                                               |
+| Fossen     | **12 reir**, nivå 44-51               | 158 jern, 328 kobber                | Mange flere monstre                                                                                                                       |
+| Isen       | **28 reir**, nivå 51-58               | 223 jern, 100 is                    | Flere monstre                                                                                                                             |
+| Askeveien  | 96 reir, nivå 57-71                   | 918 varmestein                      | Folk, historie                                                                                                                            |
+| Krateret   | 50 reir, nivå 64-72                   | 599 varmestein                      | Nytt materiale                                                                                                                            |
+| Glohavna   | 74 reir, nivå 67-78                   | 740 varmestein                      | Nytt materiale, festning eller hule                                                                                                       |
+| Tåka, alle | 82-94 reir, nivå 78-99                | rundt 650 stjernemalm på hvert sted | Noe eget i hvert område. Landskapet er likt i alle                                                                                        |
 
 **Fjellet er svakest.** Der skal du være i 56 timer, og det er færrest monstre av alle. **Tåka** har nok av alt, men de fire områdene er for like.
 
@@ -345,11 +350,12 @@ Etter steg 3 spiller vi hele Dalen fra start til slutt og måler tida. Stemmer i
 
 **Dette står igjen etter steg 1:**
 
-- 13 baser bruker fortsatt den felles ringen og ligner på hverandre. Bare Skogkanten, Rotdypet, Havna og Passet har fått sitt eget utseende.
+- 12 baser bruker fortsatt den felles ringen og ligner på hverandre. Skogkanten, Tårnskogen, Rotdypet, Havna og Passet har fått sitt eget utseende.
 - Alle baser unntatt Skogkanten mangler oppdrag. Ingen der sender deg videre til neste base ennå.
 - Gresset stikker opp gjennom gulvet i naustet i Havna.
 - Passet og Fossen har for få monstre.
 - Vi har ikke sett om noen elever alt har tomt ved en av de nye monsterleirene, 62-170 meter fra en base. Tomtene ligger bare på tjeneren.
+- Tårnskogen har formen sin, men ingen historier ennå. Tre er godkjent 31. desember 2026: «Skogen som går om natta», «Klokka som holdt dem i ro» og «Trollmora på brua». Slutten på «Huset som forsvant» sender med vilje ingen dit før de er bygd.
 - Oppdragene på Skogkanten er spilt gjennom med hurtigspoling i nettleseren, av én spiller. De er ikke prøvd av to samtidig, og ikke på en ekte Chromebook eller telefon.
 
 **På vent:** Vertshuset du kan gå inn i, passer best i steg 3, som vertshus på Åsene eller Elva. Tomta til Lyktestad og plassen rundt basene er fredet fra steg 1, så ingen nye elever bygger der. Grendene kommer sammen med hver base, og eiendomsmarkedet sammen med Handelshallen.

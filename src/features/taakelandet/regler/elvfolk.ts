@@ -86,7 +86,7 @@ export const JONS_ROM = 6;
 /** Dem som kommer når han roper, i hver sin flokk. */
 export const JONS_FLOKKER = [
     ['tusse', 'tusse', 'tusse'],
-    ['skjold', 'tusse', 'kaster', 'tusse'],
+    ['draug', 'draug', 'draug'],
     ['tusse', 'tusseleder', 'skjold', 'tusse'],
 ] as const;
 /** Så sterke er de, om du ikke er sterkere selv. */

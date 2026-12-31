@@ -45,6 +45,8 @@ export type Inn =
     | ['t', kryp: number, skade: number, fx: number, fz: number, dytt: number]
     | ['k', slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', n: number]
+    /** Noe eleven skrev i chatten. */
+    | ['sa', tekst: string]
     | ['jakt', sted: number, styrke: number]
     | ['leir', sted: number, andel: number]
     | ['solgt', vare: Handelsvare, n: number]
@@ -128,6 +130,8 @@ export type Folkdata = [
 ];
 /** En som er inne nå. `sted` er en landsdel, 'by', 'hule', eller tomt når ingen skal vite det. */
 export type Innedata = [id: number, navn: string, utseende: number, sted: string];
+/** Hvorfor det eleven skrev, ikke ble sendt. `fort`: for mye på en gang. `stum`: for mange stygge ord. */
+export type Ikkesagt = 'tegn' | 'ord' | 'kontakt' | 'fort' | 'stum';
 export type Ut =
     | [
           'hei',
@@ -182,6 +186,13 @@ export type Ut =
     | ['s', id: number, kombo: number, holder: number]
     | ['kast', id: number, slag: Krukke, x: number, z: number, fx: number, fz: number]
     | ['rop', id: number, n: number]
+    /** Chatten er på. Kommer ikke denne, er den av. */
+    | ['chat']
+    /** Noen i nærheten skrev noe. */
+    | ['sa', id: number, tekst: string]
+    /** Det du skrev, er sendt, og så mange var nær nok til å se det. */
+    | ['sagt', tekst: string, hort: number]
+    | ['ikkesagt', hvorfor: Ikkesagt]
     | ['teig', t: Teig]
     /** Eieren begynte på nytt, så teigen er borte. */
     | ['teigborte', eier: number]
@@ -219,10 +230,13 @@ const DYR = Object.keys(ARTER) as Dyr[],
         'hjem',
         'dod',
     ];
+/** Det en eldre nettside skal vise i stedet. */
+const ELDRE: Partial<Record<Dyr, Dyr>> = { gloso: 'ulv', draug: 'tusse' };
 const R = Math.round;
 export const pakkKryp = (k: Kryp): Krypdata => [
     k.id,
-    DYR.indexOf(k.dyr),
+    // Eldre nettsider kjenner ikke de nye. De ser en ulv eller en tusse, og resten står i flagget.
+    DYR.indexOf(ELDRE[k.dyr] ?? k.dyr),
     R(k.x * 20),
     R(k.z * 20),
     R(k.r * 50),
@@ -239,7 +253,8 @@ export const pakkKryp = (k: Kryp): Krypdata => [
         vervbit(k.verv ? VERV.indexOf(k.verv) + 1 : 0) |
         // Bit 5 til 7 og bit 9 er vervet.
         (k.konge ? 256 : 0) |
-        (k.tvist ? 1024 : 0),
+        (k.tvist ? 1024 : 0) |
+        (ELDRE[k.dyr] ? 2048 : 0),
     R(k.styrke * 100),
     R((k.stor ?? 0) * 100),
     k.land ? LANDENE.indexOf(k.land) : -1,
@@ -255,6 +270,7 @@ export const vervI = (flagg: number) => ((flagg >> 5) & 7) | ((flagg >> 6) & 8);
 export const pakkUt = (d: Krypdata, k: Kryp) => {
     k.id = d[0];
     k.dyr = DYR[d[1]];
+    if (d[9] & 2048) k.dyr = k.dyr === 'ulv' ? 'gloso' : 'draug';
     k.r = d[4] / 50;
     k.liv = d[5];
     k.maks = d[6];

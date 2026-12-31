@@ -97,7 +97,7 @@ export const nedgang = (gjort: Partial<Record<string, number>>) =>
 // prettier-ignore
 const HVEM: [Dyr, number][][] = [
     [], [['tusse', 1]], [['tusse', 3]], [['edderkopp', 1], ['tusse', 2]], [['edderkopp', 3]], [['troll', 1], ['tusse', 2]], [],
-    [['tusse', 6]], [['edderkopp', 4]], [['troll', 2]], [['edderkopp', 3], ['tusse', 3]], [], [['kjempe', 1]],
+    [['draug', 4]], [['edderkopp', 4]], [['troll', 2]], [['edderkopp', 3], ['tusse', 3]], [], [['kjempe', 1]],
 ];
 /** Det som ligger i de vanlige kistene. Alltid to ting du kan bruke i neste rom. */
 const ROMKISTE: [Tingen, number][][] = [

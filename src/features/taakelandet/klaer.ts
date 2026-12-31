@@ -26,11 +26,3 @@ export const useKlaer = (s: Spill) => {
 };
 export const tilfeldigNavn = () =>
     `${FORNAVN[tall(FORNAVN.length)]} ${ETTERNAVN[tall(ETTERNAVN.length)]}`;
-/** Neste eller forrige ord i den ene halvdelen av navnet. */
-export const blaNavn = (navn: string, del: 0 | 1, vei: 1 | -1) => {
-    const ord = navn.split(' '),
-        liste = del ? ETTERNAVN : FORNAVN,
-        i = liste.indexOf(ord[del]);
-    ord[del] = liste[(i + vei + liste.length) % liste.length];
-    return ord.join(' ');
-};

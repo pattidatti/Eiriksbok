@@ -4,6 +4,7 @@
 import { ny, type Bygg } from './bygg';
 import { ankeret } from './festvrak';
 import { ball, dreid, ring, slange, stang } from './former';
+import { noste } from './husdeler';
 import type { Sjef } from '../regler/kryp';
 
 /** `kropp` og `hode` legges oppå dyret, og `vaapen` i stedet for det han ellers holder. */
@@ -34,6 +35,7 @@ export const SJEFSDELER: Record<
         vaapen: 'draugjern',
         farge: [0.78, 1.12, 1.3],
     },
+    noste: { kropp: 'nostekaape', farge: [1.15, 0.72, 0.66] },
     gneist: {
         kropp: 'gneistkappe',
         hode: 'gneisthaar',
@@ -787,6 +789,37 @@ const andershaar = (d: Record<string, Bygg>) => {
     ball(b, 0.045, '#ffd76a', 0.34, 0.28, 0.12, 0, 0, 0, 1, 1);
 };
 
+/** Nøstemor: hun bærer garnet sitt på ryggen, har strikkepinner i håret og briller til fire av øynene. */
+const nostemor = (d: Record<string, Bygg>) => {
+    const k = (d.nostekaape = ny());
+    noste(k, 0.62, 0, 0.42, -0.85);
+    noste(k, 0.27, 0.42, 0.62, -0.32, '#e8b04a');
+    noste(k, 0.24, -0.44, 0.58, -0.36, '#7a5a9c');
+    // Pinnene står gjennom det store nøstet.
+    speil((s) => {
+        stang(k, [s * 0.75, 1.32, -0.55], [-s * 0.42, 0.1, -1.1], 0.035, 0.02, '#e6bf88', 6);
+        ball(k, 0.075, GULL, s * 0.75, 1.32, -0.55, 0, 0, 0, 1, 1);
+        ring(k, 0.125, 0.022, GULL, Math.PI * 2, 14, s * 0.15, 0.13, 0.47);
+    });
+    stang(k, [-0.05, 0.13, 0.48], [0.05, 0.13, 0.48], 0.018, 0.018, GULL, 5);
+    // En hårknute av silke, og en tråd som henger etter henne.
+    ball(k, 0.17, '#efeaf6', 0, 0.42, 0.12, 0, 0, 0, [1.2, 0.8, 1], 2);
+    slange(
+        k,
+        [
+            [0.1, 0.3, -1.4],
+            [0.25, -0.15, -1.75],
+            [-0.1, -0.35, -2.1],
+            [0.2, -0.42, -2.5],
+        ],
+        0.045,
+        0.03,
+        '#c8432f',
+        9,
+        4
+    );
+};
+
 export const sjefsdeler = (d: Record<string, Bygg>) => {
     draug(d);
     fimbul(d);
@@ -796,4 +829,5 @@ export const sjefsdeler = (d: Record<string, Bygg>) => {
     gneist(d);
     andershaar(d);
     ulvebaand(d);
+    nostemor(d);
 };
