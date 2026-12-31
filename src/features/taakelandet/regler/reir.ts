@@ -45,6 +45,7 @@ import { iElvoppdrag } from './elvfolk';
 import { iHusoppdrag } from './husfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
+import { paaFeltet } from './tomter';
 
 export { REIR };
 /** Hvor tett det er med reir, og hvem som bor der: slag, fra og til hvor mange, og hvor stor del av reirene. */
@@ -128,7 +129,8 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         iAasoppdrag(x, z, 20) ||
         iElvoppdrag(x, z, 20) ||
         iHusoppdrag(x, z, 20) ||
-        gardVed(x, z, 60)
+        gardVed(x, z, 60) ||
+        paaFeltet(x, z, 14)
     )
         return null;
     const rute = `${i},${j}`;
@@ -245,6 +247,7 @@ export const flokkI = (i: number, j: number): Vandring | null => {
             return null;
         if (storleirNaer(x, z, 75) || festningNaer(x, z, 110) || gruveVed(x, z, 85)) return null;
         if (STED.some((s) => s.i && iBaseland(s.i, x, z, 45)) || gardVed(x, z, 90)) return null;
+        if (paaFeltet(x, z, RUNDE)) return null;
         // De skal ikke rusle inn midt i en historie på Åsene eller ved Elva.
         if (
             iAasoppdrag(x, z, RUNDE + 15) ||

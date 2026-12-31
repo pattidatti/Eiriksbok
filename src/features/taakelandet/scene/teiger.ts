@@ -12,6 +12,21 @@ import { fjern, modellen, settUt, type Plassering } from './steder';
 import type { Nabo } from '../regler/naboer';
 
 const FARGE = ['#3f7fa8', '#c8503a', '#5f9a63', '#8a63b8', '#ffcf5a'];
+const LEDIG = '#ffcf5a';
+/** En stolpe i hvert hjørne av tomta. */
+const hjornene = (t: { x: number; z: number }, c: string): Plassering[] =>
+    [
+        [-1, -1, 0],
+        [1, -1, 1.57],
+        [1, 1, 3.14],
+        [-1, 1, 4.71],
+    ].map(([a, b, r]) => ({
+        m: 'stolpe',
+        x: t.x + (a * TEIGSIDE) / 2,
+        z: t.z + (b * TEIGSIDE) / 2,
+        r,
+        c,
+    }));
 /** Hytta og huset er de samme som i byen. */
 export const modellnavn = (t: Byggting) => (t === 'hytte' ? 'lite' : t === 'hus' ? 'hoyt' : t);
 /** Åkeren er moden etter så mange dager. */
@@ -30,6 +45,7 @@ export class Teiger {
     private planter: Mange;
     private spokelse: T.Mesh;
     private ring: T.LineLoop;
+    private ledige: T.Group | null = null;
     constructor(til: T.Object3D) {
         this.til = til;
         this.planter = new Mange(til, kaal(kvalitet.hoy), 400, bladstoff(kvalitet.hoy));
@@ -84,19 +100,10 @@ export class Teiger {
         return nytt;
     }
     private bygg(t: Teig) {
-        const h = TEIGSIDE / 2,
-            c = FARGE[Math.abs(t.x + t.z) % FARGE.length],
+        const c = FARGE[Math.abs(t.x + t.z) % FARGE.length],
             l: Plassering[] = [{ m: 'skilt', ...skiltet(t), c }];
         const { pynt = [], murt } = t as Partial<Nabo>;
-        for (const [a, b, r] of murt
-            ? []
-            : [
-                  [-1, -1, 0],
-                  [1, -1, 1.57],
-                  [1, 1, 3.14],
-                  [-1, 1, 4.71],
-              ])
-            l.push({ m: 'stolpe', x: t.x + a * h, z: t.z + b * h, r, c });
+        if (!murt) l.push(...hjornene(t, c));
         const inne: Plassering[] = [];
         for (const b of t.bygg)
             ('fast' in t && b.y !== undefined ? inne : l).push({
@@ -216,8 +223,22 @@ export class Teiger {
         this.spokelse.rotation.y = b.r;
         (this.spokelse.material as T.MeshBasicMaterial).color.set(ok ? '#8effa0' : '#ff7a7a');
     }
-    /** Kanten av teigen, tegnet på bakken. */
-    kant(t: { x: number; z: number } | null, ok = true) {
+    /** Skiltene og stolpene på tomtene som er ledige. Bare den som skal velge tomt, ser dem. */
+    visLedige(l: { x: number; z: number }[]) {
+        fjern(this.ledige);
+        this.ledige = l.length
+            ? settUt(
+                  l.flatMap((t) => [
+                      { m: 'skilt', ...skiltet(t), c: LEDIG },
+                      ...hjornene(t, LEDIG),
+                  ]),
+                  this.mat
+              )
+            : null;
+        if (this.ledige) this.til.add(this.ledige);
+    }
+    /** Kanten av en ledig tomt du står på, tegnet på bakken. */
+    kant(t: { x: number; z: number } | null) {
         this.ring.visible = !!t;
         if (!t) return;
         const p: number[] = [],
@@ -236,9 +257,10 @@ export class Teiger {
             p.push(x, bakke(x, z) + 0.35, z);
         }
         this.ring.geometry.setAttribute('position', new T.Float32BufferAttribute(p, 3));
-        (this.ring.material as T.LineBasicMaterial).color.set(ok ? '#d8ffb0' : '#ff8a7a');
+        (this.ring.material as T.LineBasicMaterial).color.set('#d8ffb0');
     }
     dispose() {
+        fjern(this.ledige);
         for (const s of this.synlige) {
             fjern(s.g);
             fjern(s.inne);

@@ -57,15 +57,9 @@ import { chatfeil, navnefeil, navnelikt, stellNavn, stellTekst } from '../regler
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
 import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
-import {
-    BYGG,
-    TEIGSIDE,
-    besokTeig,
-    hvorforIkke,
-    nyTeig,
-    type Bygd,
-    type Teig,
-} from '../regler/teig';
+import { BYGG, TEIGSIDE, besokTeig, nyTeig, type Bygd, type Teig } from '../regler/teig';
+import { FLYTTEPRIS, flyttBort, flyttTeig } from '../regler/flytting';
+import { fulleGrender, hvorforIkkeTa } from '../regler/tomter';
 import { Stoffer } from '../regler/stoffer';
 import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
@@ -109,7 +103,11 @@ import {
     type Ut,
 } from './pakker';
 
-export type Rad = { tabell: 'spiller' | 'teig' | 'verden' | 'hall'; id: number; d: string };
+export type Rad = {
+    tabell: 'spiller' | 'teig' | 'teigfor' | 'verden' | 'hall';
+    id: number;
+    d: string;
+};
 export type Lager = {
     spiller: (id: number) => string | null;
     teiger: () => { id: number; d: string }[];
@@ -303,6 +301,21 @@ export class Tjener {
             const teig = JSON.parse(t) as Eiet | null;
             if (teig) this.teiger.set(id, teig);
         }
+        // Hus som står i veien for noe, flyttes. Det skjer bare én gang, for på den nye plassen står de fritt.
+        for (const [id, t] of this.teiger) {
+            const ny = flyttBort(
+                t,
+                [...this.teiger.values()].filter((q) => q !== t)
+            );
+            if (!ny) continue;
+            this.teiger.set(id, ny);
+            // Slik sto den før, så den kan hentes tilbake om flyttingen gikk galt (LESMEG.md).
+            this.skitten('teigfor', id, t);
+            this.skitten('teig', id, ny);
+        }
+        // Det som er flyttet, lagres med en gang, sammen med kopien.
+        if (this.skitne.size) this.lagre();
+        this.tellGrendene();
         // Var ingen inne, stod verden stille etter det første døgnet. Slik får ferien være ferie.
         if (v) this.gaaFram(klem((klokke() - v.tid) / 86_400_000, 0, 1));
     }
@@ -365,6 +378,7 @@ export class Tjener {
         const t = this.teiger.get(id);
         if (t) this.besok(t);
         j.ko.push(['hei', id, l.s, this.w, t ?? null, []], ['ur', this.klokke()]);
+        if (this.fulle.length) j.ko.push(['fulle', this.fulle]);
         if (this.chat) j.ko.push(['chat']);
         if (!rad) this.skitten('spiller', id, l);
         this.hall.kom(j);
@@ -628,7 +642,7 @@ export class Tjener {
                     navn = String(p[3]);
                 if (this.teiger.has(j.id) || !erTeignavn(navn))
                     return void j.ko.push(['nei', 'Du har en teig fra før.']);
-                const nei = hvorforIkke(x, z, [...this.teiger.values()]);
+                const nei = hvorforIkkeTa(x, z, [...this.teiger.values()]);
                 if (nei) return void j.ko.push(['nei', nei]);
                 const t: Eiet = {
                     ...nyTeig(x, z, navn),
@@ -638,8 +652,30 @@ export class Tjener {
                 };
                 s.skjote = false;
                 this.teiger.set(j.id, t);
+                this.tellGrendene();
                 this.nyTeigversjon(t);
                 return;
+            }
+            case 'flytttomt': {
+                const t = this.teiger.get(j.id),
+                    x = Math.round(+p[1]),
+                    z = Math.round(+p[2]);
+                if (!t) return;
+                const nei = hvorforIkkeTa(
+                    x,
+                    z,
+                    [...this.teiger.values()].filter((q) => q !== t)
+                );
+                if (nei) return void j.ko.push(['nei', nei]);
+                if (t.x === x && t.z === z) return;
+                if (s.penger < FLYTTEPRIS)
+                    return void j.ko.push(['nei', 'Du har ikke råd til å flytte.']);
+                this.besok(t);
+                s.penger -= FLYTTEPRIS;
+                const ny = flyttTeig(t, x, z);
+                this.teiger.set(j.id, ny);
+                this.tellGrendene();
+                return this.nyTeigversjon(ny);
             }
             case 'bygg': {
                 const t = this.teiger.get(j.id);
@@ -940,6 +976,14 @@ export class Tjener {
         const liste = l.length > 1 ? l.map((o) => [o.id, o.l.s.navn] as [number, string]) : [];
         for (const o of l) o.ko.push(['folge', liste]);
     }
+    private fulle: string[] = [];
+    /** Ble en grend full, eller ledig igjen, får alle vite det. Da går pila aldri til en grend uten plass. */
+    private tellGrendene() {
+        const l = fulleGrender([...this.teiger.values()]);
+        if (l.join() === this.fulle.join()) return;
+        this.fulle = l;
+        for (const o of this.inne.values()) o.ko.push(['fulle', l]);
+    }
     private nyTeigversjon(t: Eiet) {
         this.skitten('teig', t.eier, t);
         this.inne.get(t.eier)?.ko.push(['teig', t]);
@@ -1010,6 +1054,7 @@ export class Tjener {
         const t = this.teiger.get(j.id);
         if (t) {
             this.teiger.delete(j.id);
+            this.tellGrendene();
             // En tom rad er en slettet teig. Slik trenger ikke lageret å kunne slette.
             this.skitten('teig', j.id, null);
             for (const o of this.inne.values())

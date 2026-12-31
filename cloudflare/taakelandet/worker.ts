@@ -45,7 +45,7 @@ export class Taakelandet extends DurableObject<Miljo> {
         super(ctx, env);
         this.sql = ctx.storage.sql;
         this.brukt = nytt(idag());
-        for (const n of ['spiller', 'teig', 'verden', 'hall', 'forbruk'])
+        for (const n of ['spiller', 'teig', 'teigfor', 'verden', 'hall', 'forbruk'])
             this.kjor(`CREATE TABLE IF NOT EXISTS ${n}(id INTEGER PRIMARY KEY, d TEXT)`);
         const les = (n: string, id: number) =>
             (this.sql.exec(`SELECT d FROM ${n} WHERE id=?`, id).toArray()[0]?.d as string) ?? null;

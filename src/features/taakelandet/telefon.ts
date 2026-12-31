@@ -86,8 +86,11 @@ export const morkRamme = () => {
     m.content = NATT;
     document.head.append(m);
     h.style.background = document.body.style.background = NATT;
+    // To fingre bortover ser seg rundt i spillet. De skal ikke bla tilbake til forrige side.
+    h.style.overscrollBehavior = 'none';
     return () => {
         m.remove();
+        h.style.overscrollBehavior = '';
         [h.style.background, document.body.style.background] = for_;
     };
 };

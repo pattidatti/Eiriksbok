@@ -1,11 +1,11 @@
 // Pausevinduet: tilbake til spillet, lyd, hvor fint bildet skal være, og hvordan du styrer.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BILDEVALG, type Bildevalg, type Finvalg } from './bildevalg';
 import { useSpill } from './brukspill';
 import { utsikten } from './drakt/bildetegn';
 import { Tegning } from './drakt/blekk';
-import { Mus } from './drakt/mus';
+import { Mus, Trackpad } from './drakt/mus';
 import { Tegn } from './drakt/tegn';
 import { lagreLydvalg, lagrePlasser } from './lagring';
 import { demp, dempMusikk, lyd } from './lyd';
@@ -72,34 +72,36 @@ const FOLG: [number, string] = [-1, 'Som bildet'],
             valg: [FOLG, [0, 'Av'], [2, 'Litt'], [3, 'Mye'], [4, 'Mest']],
         },
     ];
+type ValgAv<T> = { s: Spill; v: T; sett: (v: T) => void };
+/** Det som kan stilles på til bildet spillet er åpnet med. */
+const nyeRader = (s: Spill) => {
+    const niva = BILDEVALG.indexOf(s.bildevalg);
+    return NYTT.filter(({ k }) => niva > (k === 'natur' ? 0 : 1));
+};
 /** For den som vil bestemme selv: fart mot skarphet, og hva maskinen skal bruke kreftene på. */
-const Finstilling = ({ s }: { s: Spill }) => {
-    const [v, sett] = useState(s.finvalg),
-        niva = BILDEVALG.indexOf(s.bildevalg),
-        nye = NYTT.filter(({ k }) => niva > (k === 'natur' ? 0 : 1)),
-        ny = nye.some(({ k }) => v[k] !== s.finvalg[k]),
-        rad = ({ navn, k, valg }: Rad, straks: boolean) => (
-            <div key={k} role="group" aria-label={navn}>
-                <b>{navn}</b>
-                <span>
-                    {valg.map(([tall, tekst]) => (
-                        <button
-                            key={tall}
-                            type="button"
-                            className={v[k] === tall ? 'paa' : ''}
-                            aria-pressed={v[k] === tall}
-                            onClick={() => {
-                                sett({ ...v, [k]: tall });
-                                if (straks) s.still({ [k]: tall });
-                                lyd('klikk');
-                            }}
-                        >
-                            {tekst}
-                        </button>
-                    ))}
-                </span>
-            </div>
-        );
+const Finstilling = ({ s, v, sett, nye }: ValgAv<Finvalg> & { nye: Rad[] }) => {
+    const rad = ({ navn, k, valg }: Rad, straks: boolean) => (
+        <div key={k} role="group" aria-label={navn}>
+            <b>{navn}</b>
+            <span>
+                {valg.map(([tall, tekst]) => (
+                    <button
+                        key={tall}
+                        type="button"
+                        className={v[k] === tall ? 'paa' : ''}
+                        aria-pressed={v[k] === tall}
+                        onClick={() => {
+                            sett({ ...v, [k]: tall });
+                            if (straks) s.still({ [k]: tall });
+                            lyd('klikk');
+                        }}
+                    >
+                        {tekst}
+                    </button>
+                ))}
+            </span>
+        </div>
+    );
     return (
         <details className="taake-fint">
             <summary>Still på mer</summary>
@@ -108,25 +110,25 @@ const Finstilling = ({ s }: { s: Spill }) => {
                 Vil du ha flere bilder i sekundet, blir bildet litt mykere hvis maskinen må velge.
             </small>
             {nye.map((q) => rad(q, false))}
-            {ny && (
-                <>
-                    <button type="button" className="hoved" onClick={() => s.byttFint(v)}>
-                        Bruk dette
-                    </button>
-                    <small>Spillet åpner seg på nytt. Alt du har, er lagret.</small>
-                </>
-            )}
         </details>
     );
 };
-const Bildene = ({ s }: { s: Spill }) => {
-    const [valgt, velg] = useState(s.foreslaaBilde ?? s.bildevalg),
-        rikt = taalerRikt(),
-        ny = valgt !== s.bildevalg;
+const Bildene = ({ s, v: valgt, sett: velg }: ValgAv<Bildevalg>) => {
+    const rikt = taalerRikt(),
+        rute = useRef<HTMLDivElement>(null);
+    // Knappen nederst tar plass når den kommer. Da skal bildet du valgte, fortsatt synes.
+    useEffect(() => {
+        if (valgt !== s.bildevalg)
+            rute.current?.querySelector('.paa')?.scrollIntoView({ block: 'nearest' });
+    }, [s, valgt]);
     return (
         <section>
             <h3>Bildet</h3>
-            <div className="taake-bildevalg">
+            <p>
+                {BILDENAVN[valgt][1]}
+                {!rikt && ' De tre fineste trenger et sterkere skjermkort.'}
+            </p>
+            <div className="taake-bildevalg" ref={rute}>
                 {BILDEVALG.map((v, i) => (
                     <button
                         key={v}
@@ -149,81 +151,116 @@ const Bildene = ({ s }: { s: Spill }) => {
                     </button>
                 ))}
             </div>
-            <p>
-                {BILDENAVN[valgt][1]}
-                {!rikt && ' De tre fineste trenger et sterkere skjermkort.'}
-            </p>
-            {ny && (
-                <button type="button" className="hoved" onClick={() => s.byttBilde(valgt, true)}>
-                    Bytt til {BILDENAVN[valgt][0]}
-                </button>
-            )}
-            {ny && <small>Spillet åpner seg på nytt. Alt du har, er lagret.</small>}
-            <Finstilling s={s} />
         </section>
     );
 };
-const Styringen = ({ s }: { s: Spill }) => (
-    <section className="taake-styring">
-        <div className="mus">
-            <p>
-                <b>Hold inne</b> og se deg rundt
-                <br />
-                <b>Klikk</b> for å slå, hogge og grave
-            </p>
-            <Mus lyser="begge" />
-            <p>
-                <b>Hold inne</b> og styr med musa
-                <br />
-                <b>Klikk</b> for å bruke noe
-            </p>
-            <small>Hold begge, så løper du fram.</small>
-        </div>
-        <div className="taster">
-            <div className="wasd">
-                <kbd>W</kbd>
-                <kbd>A</kbd>
-                <kbd>S</kbd>
-                <kbd>D</kbd>
+const Styringen = ({ s }: { s: Spill }) => {
+    const trackpad = useSpill(s).trackpad;
+    return (
+        <section className="taake-styring">
+            <div className="taake-peker" role="group" aria-label="Hva du styrer med">
+                {(['mus', 'trackpad'] as const).map((v) => {
+                    const paa = trackpad === (v === 'trackpad');
+                    return (
+                        <button
+                            key={v}
+                            type="button"
+                            className={paa ? 'paa' : ''}
+                            aria-pressed={paa}
+                            onClick={() => {
+                                s.styring.velgPeker(v);
+                                lyd('klikk');
+                            }}
+                        >
+                            {paa && <Tegn n="hake" />}
+                            {v === 'mus' ? 'Mus' : 'Trackpad'}
+                        </button>
+                    );
+                })}
             </div>
-            <p>
-                <b>W</b> og <b>S</b> går fram og tilbake. <b>A</b> og <b>D</b> snur deg. Styrer du
-                med musa, går de sidelengs.
-            </p>
-        </div>
-        <ul>
-            {[
-                ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
-                ['Shift', 'Rull unna'],
-                ['E', 'Bruk det du står ved'],
-                ['C', 'Gå av deg selv'],
-                ['1 – 6', 'Kast en krukke'],
-                ['Q', 'Spis'],
-                ['B', 'Bygg'],
-                ['I', 'Sekken'],
-                ['P', 'Deg selv'],
-                ['M', 'Kartet'],
-                ['Esc', 'Lukk vinduet'],
-                ...(s.nett
-                    ? [
-                          ['T', 'Rop noe'],
-                          ['Enter', 'Skriv i chatten'],
-                          ['G', 'Slå følge'],
-                      ]
-                    : []),
-            ].map(([a, b]) => (
-                <li key={a}>
-                    <kbd>{a}</kbd> {b}
-                </li>
-            ))}
-        </ul>
-    </section>
-);
+            {trackpad ? (
+                <div className="mus">
+                    <p>
+                        <b>To fingre</b> ser rundt
+                        <br />
+                        <b>Knip</b> for å zoome
+                    </p>
+                    <Trackpad />
+                    <p>
+                        <b>J</b> slår, hogger og graver
+                        <br />
+                        <b>K</b> ruller unna
+                    </p>
+                </div>
+            ) : (
+                <div className="mus">
+                    <p>
+                        <b>Hold inne</b> og se deg rundt
+                        <br />
+                        <b>Klikk</b> for å slå, hogge og grave
+                    </p>
+                    <Mus lyser="begge" />
+                    <p>
+                        <b>Hold inne</b> og styr med musa
+                        <br />
+                        <b>Klikk</b> for å bruke noe
+                    </p>
+                    <small>Hold begge, så løper du fram.</small>
+                </div>
+            )}
+            <div className="taster">
+                <div className="wasd">
+                    <kbd>W</kbd>
+                    <kbd>A</kbd>
+                    <kbd>S</kbd>
+                    <kbd>D</kbd>
+                </div>
+                <p>
+                    <b>W</b> og <b>S</b> går fram og tilbake. <b>A</b> og <b>D</b> snur deg.
+                    {!trackpad && ' Styrer du med musa, går de sidelengs.'}
+                </p>
+            </div>
+            <ul>
+                {[
+                    ['Mellomrom', s.kropp.harVinge ? 'Hopp og svev' : 'Hopp'],
+                    ...(trackpad ? [] : [['Shift', 'Rull unna']]),
+                    ...(s.sp.utstyr.skjold > 0 ? [['R', 'Løft skjoldet']] : []),
+                    ['E', 'Bruk det du står ved'],
+                    ['C', 'Gå av deg selv'],
+                    ['1 – 6', 'Kast en krukke'],
+                    ['Q', 'Spis'],
+                    ['B', 'Bygg'],
+                    ['I', 'Sekken'],
+                    ['P', 'Deg selv'],
+                    ['M', 'Kartet'],
+                    ['Esc', 'Lukk vinduet'],
+                    ...(s.nett
+                        ? [
+                              ['T', 'Rop noe'],
+                              ['Enter', 'Skriv i chatten'],
+                              ['G', 'Slå følge'],
+                          ]
+                        : []),
+                ].map(([a, b]) => (
+                    <li key={a}>
+                        <kbd>{a}</kbd> {b}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+};
 export const Pause = ({ s }: { s: Spill }) => {
     const [sikker, settSikker] = useState(false),
         [side, settSide] = useState<'meny' | 'valg' | 'styring'>('meny'),
         [full, settFull] = useState(erFull),
         [mus] = useState(() => matchMedia('(pointer: fine)').matches),
+        [bilde, velgBilde] = useState(s.foreslaaBilde ?? s.bildevalg),
+        [fint, settFint] = useState(s.finvalg),
+        nyttBilde = bilde !== s.bildevalg,
+        // Finstillingen hører til bildet du har nå, så den venter til du har byttet.
+        rader = nyttBilde ? [] : nyeRader(s),
+        nyttFint = rader.some(({ k }) => fint[k] !== s.finvalg[k]),
         t = useSpill(s),
         lydvalg = { demp: t.demp, utenMusikk: t.utenMusikk, utenRist: t.utenRist },
         settLyd = (v: Partial<typeof lydvalg>) => {
@@ -237,7 +274,14 @@ export const Pause = ({ s }: { s: Spill }) => {
         return () => document.removeEventListener('fullscreenchange', l);
     }, []);
     const tilbake = (
-        <button type="button" onClick={() => settSide('meny')}>
+        <button
+            type="button"
+            onClick={() => {
+                velgBilde(s.bildevalg);
+                settFint(s.finvalg);
+                settSide('meny');
+            }}
+        >
             <Tegn n="tilbake" /> Tilbake
         </button>
     );
@@ -247,7 +291,32 @@ export const Pause = ({ s }: { s: Spill }) => {
                 s={s}
                 tittel="Innstillinger"
                 bred
-                fot={<div className="taake-valget">{tilbake}</div>}
+                // Knappen ligger her nede, utenfor det som ruller, så den alltid synes.
+                fot={
+                    <div className="taake-valget">
+                        {nyttBilde || nyttFint ? (
+                            <>
+                                <p>Spillet åpner seg på nytt. Alt du har, er lagret.</p>
+                                <div className="taake-bekreft">
+                                    {tilbake}
+                                    <button
+                                        type="button"
+                                        className="hoved"
+                                        onClick={() =>
+                                            nyttBilde ? s.byttBilde(bilde, true) : s.byttFint(fint)
+                                        }
+                                    >
+                                        {nyttBilde
+                                            ? `Bytt til ${BILDENAVN[bilde][0]}`
+                                            : 'Bruk dette'}
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            tilbake
+                        )}
+                    </div>
+                }
             >
                 <div className="taake-pause">
                     <section>
@@ -305,7 +374,8 @@ export const Pause = ({ s }: { s: Spill }) => {
                             </button>
                         )}
                     </section>
-                    <Bildene s={s} />
+                    <Bildene s={s} v={bilde} sett={velgBilde} />
+                    <Finstilling s={s} v={fint} sett={settFint} nye={rader} />
                 </div>
             </Ramme>
         );

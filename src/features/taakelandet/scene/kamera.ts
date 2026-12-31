@@ -325,9 +325,19 @@ export class Kamera {
         this.avstand = klem(this.avstand * Math.exp(s.blikk.zoom * 0.0011), 3.6, hule ? 11 : 15);
         s.blikk.y = s.blikk.zoom = 0;
         const urort = na - s.sistDratt;
-        if (selv && !klatrer) {
+        const slaass = kamp > 0.3 && !svever && !klatrer,
+            // Med trackpad er det tungt å se rundt mens du slår. Da holder kameraet den du slåss mot foran
+            // deg, så lenge du står eller slår. Går eller snur du deg, bestemmer du.
+            hjelp =
+                slaass &&
+                s.trackpad &&
+                !s.venstre &&
+                !s.hoyre &&
+                !s.snu &&
+                (s.holdSlag || Math.hypot(s.gaa.x, s.gaa.y) < 0.1);
+        if (selv && !klatrer && !hjelp) {
             // Ingenting: front.ts svinger det.
-        } else if (kamp > 0.3 && !svever && !klatrer) {
+        } else if (slaass) {
             // I kamp holder kameraet dem foran deg, også når du har rullet forbi. Midten er din. Men
             // løper du din vei, rører det seg ikke. Ellers ville «fram» plutselig bli mot dem.
             const { x, y } = s.gaa,
@@ -335,8 +345,10 @@ export class Kamera {
                 lyst = o!.slaar || l < 0.2 ? 1 : 0.6 * jevn(Math.abs(x) / l, 0.75, 1),
                 d = vinkel(this.vend, o!.mot),
                 over = Math.abs(d) - 0.6;
-            if (over > 0 && urort > 0.7)
+            if (over > 0 && urort > 0.7) {
                 this.vend += Math.sign(d) * over * Math.min(1, dt * 2.8 * kamp * lyst);
+                if (s.trackpad) s.blikketLeder = true;
+            }
         } else if ((p.fart > 0.3 || svever || klatrer) && urort > (klatrer ? 0.6 : 1.1)) {
             // Følg etter når eleven løper, og ikke har rørt blikket på en stund. Går du mot kameraet
             // eller rett til siden, blir det stående, så du ikke mister retningen.
@@ -365,7 +377,8 @@ export class Kamera {
                     inne ||
                     (o?.utsikt ?? 0) > 0.2;
             // Har du valgt en vinkel selv, får den stå en stund. Med musa blir den til du sier noe annet.
-            const fast = selv && this.vippet && !svever && !klatrer && !inne;
+            // To fingre glir lett litt opp eller ned, så der retter den seg igjen.
+            const fast = selv && !s.trackpad && this.vippet && !svever && !klatrer && !inne;
             if (gaar && !fast && na - this.valgt > (kamp > 0.3 || svever || klatrer ? 1.4 : 4))
                 this.vipp = bland(this.vipp, vil, Math.min(1, dt * (svever || kamp ? 1.1 : 0.7)));
         }
