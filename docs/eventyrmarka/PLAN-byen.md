@@ -28,7 +28,7 @@ Stedet er midt mellom byen og Elva, rundt (-690, 330). Veien går tvers gjennom 
 
 Lysene hjelper deg også å finne fram, for hver bydel har sin farge og sitt tegn. De samme fargene og tegnene står på skilt, kart og kompass.
 
-Andre navn som passer: **Elvestad**, **Tåkeborg**, **Storvad**.
+Valgt av Eirik 31.12.2026. Byen er mørk, slitt og storslått: vampyrer har bodd her, kongen er borte, og folk har tatt byen tilbake.
 
 Dagens by heter **Klokkeheim** (valgt 31.12.2026), etter klokketårnet. I resten av planen er «den gamle byen» Klokkeheim.
 

@@ -805,6 +805,24 @@ export class Lyktetorget {
         this.store.push({ p: new T.Vector3(rx + BYMIDT.x, this.y0 + 15.5, rz + BYMIDT.z), s: 15 });
         this.statuen();
     }
+    /** Hodet til kongen i stein: lukkede øyne, spisse ører og to tenner. */
+    private kongehode() {
+        const h = ny();
+        ball(h, 1.7, LYS, 0, 0, 0, 0, 0, 0, [0.86, 1.18, 1], 2);
+        kloss4(h, [0.95, 0.9], [2.2, 2.1], 1.5, LYS, 0, -2.35, 0.35);
+        kloss4(h, [0.75, 1], [0.34, 0.5], 1.5, LYS, 0, -0.6, 1.72);
+        for (const k of [-1, 1]) {
+            h.boks(0.8, 0.34, 0.3, '#3a3540', k * 0.62, 0.32, 1.6, 0, k * 0.34, k * -0.1);
+            h.boks(0.7, 0.1, 0.34, LYS, k * 0.62, 0.22, 1.66, 0, k * 0.34, k * -0.1);
+            h.boks(0.95, 0.3, 0.55, LYS, k * 0.62, 0.68, 1.62, 0, k * 0.34, k * -0.28);
+            kloss4(h, [0.3, 0.8], [0.05, 0.12], 1.9, LYS, k * 1.5, -0.1, -0.1, k * 0.3);
+            // To spisse tenner.
+            h.kjegle(0.15, 0.62, 4, '#efe8da', k * 0.36, -1.42, 1.72, Math.PI);
+        }
+        h.boks(1.25, 0.2, 0.3, '#221e28', 0, -1.08, 1.6);
+        h.ror(1.62, 1.66, 0.4, 12, RUST, 0, 1.15, 0);
+        return h;
+    }
     /** Under krona sto kongen i stein. Nå er bare støvlene igjen på sokkelen, og hodet ligger på torget. */
     private statuen() {
         const b = ny(),
@@ -856,20 +874,7 @@ export class Lyktetorget {
         }
         this.lys(x + s * 3, y + 1.6, z + c * 3, GLASS.gull[1], true);
         // Hodet, større enn en mann: kinnbein, lukkede øyne, spisse ører og en merket ring der krona satt.
-        const h = ny();
-        ball(h, 1.7, LYS, 0, 0, 0, 0, 0, 0, [0.86, 1.18, 1], 2);
-        kloss4(h, [0.95, 0.9], [2.2, 2.1], 1.5, LYS, 0, -2.35, 0.35);
-        kloss4(h, [0.75, 1], [0.34, 0.5], 1.5, LYS, 0, -0.6, 1.72);
-        for (const k of [-1, 1]) {
-            h.boks(0.8, 0.34, 0.3, '#3a3540', k * 0.62, 0.32, 1.6, 0, k * 0.34, k * -0.1);
-            h.boks(0.7, 0.1, 0.34, LYS, k * 0.62, 0.22, 1.66, 0, k * 0.34, k * -0.1);
-            h.boks(0.95, 0.3, 0.55, LYS, k * 0.62, 0.68, 1.62, 0, k * 0.34, k * -0.28);
-            kloss4(h, [0.3, 0.8], [0.05, 0.12], 1.9, LYS, k * 1.5, -0.1, -0.1, k * 0.3);
-            // To spisse tenner.
-            h.kjegle(0.15, 0.62, 4, '#efe8da', k * 0.36, -1.42, 1.72, Math.PI);
-        }
-        h.boks(1.25, 0.2, 0.3, '#221e28', 0, -1.08, 1.6);
-        h.ror(1.62, 1.66, 0.4, 12, RUST, 0, 1.15, 0);
+        const h = this.kongehode();
         const v = r + 0.75,
             [hx, hz] = [x + Math.sin(v) * 8.4, z + Math.cos(v) * 8.4],
             m = new T.Matrix4().compose(
@@ -986,9 +991,9 @@ export class Lyktetorget {
         }
         // Hodet med hette og krone. Under hetta er det bare mørke.
         const [hx, hy, hz] = P(-7.7, 15.9, 0.5);
-        ball(b, 1.75, STEIN, hx, hy, hz, 0.25, q.r, 0.12, [1, 1.22, 1.08], 2);
+        ball(b, 1.75, STEIN, hx, hy, hz, 0.25, q.r, 0.12, [1, 1.22, 1.08], 3);
         const [mx, my, mz] = P(-7.55, 15.65, 1.25);
-        ball(b, 1.25, '#121017', mx, my, mz, 0, q.r, 0, [0.95, 1.15, 0.9], 2);
+        ball(b, 1.3, '#121017', mx, my, mz, 0, q.r, 0, [0.92, 1.12, 0.9], 3);
         for (let i = 0; i < 8; i++) {
             const a = (i / 8) * Math.PI * 2,
                 [tx, ty, tz] = P(-7.7 + Math.sin(a) * 1.35, 17.1, 0.4 + Math.cos(a) * 1.35);
@@ -1025,31 +1030,18 @@ export class Lyktetorget {
         this.lykter.push(new T.Vector3(lx + BYMIDT.x, g + 5, lz + BYMIDT.z));
         // Hodet til den andre ligger ved siden av veien, med krona på.
         const [fx, , fz] = P(12.5, 0, 6);
-        ball(
-            b,
-            1.9,
-            STEIN,
-            fx,
-            this.bakke(fx, fz) + 1,
-            fz,
-            0.9,
-            q.r + 0.7,
-            0.7,
-            [1, 1.22, 1.08],
-            2
-        );
-        ball(
-            b,
-            1.35,
-            '#121017',
-            fx + s * 0.55,
-            this.bakke(fx, fz) + 1.35,
-            fz + c * 0.55 + 0.3,
-            0,
-            q.r,
-            0,
-            1,
-            2
+        const falt = this.kongehode();
+        for (let i = 0; i < 9; i++) {
+            const a = (i / 9) * Math.PI * 2;
+            falt.kjegle(0.4, 1.5, 4, RUST, Math.sin(a) * 1.45, 2, Math.cos(a) * 1.45);
+        }
+        b.ferdig(
+            falt,
+            new T.Matrix4().compose(
+                new T.Vector3(fx, this.bakke(fx, fz) + 1.2, fz),
+                new T.Quaternion().setFromEuler(new T.Euler(-0.25, q.r - 0.35, -0.7, 'YXZ')),
+                new T.Vector3(1.25, 1.25, 1.25)
+            )
         );
         this.vegg(fx, fz, 3.6, 3.6, 0, g - 2, g + 2.4, { rund: true, glatt: true });
         // De store dørene ble slått inn. Den ene henger skjevt, den andre ligger på bakken.

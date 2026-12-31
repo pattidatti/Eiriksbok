@@ -144,17 +144,17 @@ export const vinge = (
     felt = 3
 ) => {
     const spiss: V3[] = [
-        [0.55, 1.15, -0.25],
-        [1.15, 0.8, -0.4],
-        [1.2, 0.1, -0.4],
-        [0.75, -0.45, -0.25],
+        [0.5, 1.4, -0.25],
+        [1.2, 0.95, -0.4],
+        [1.35, 0.15, -0.4],
+        [0.85, -0.75, -0.25],
     ];
     const pkt = (q: V3): V3 => [x + k * q[0] * s, y + q[1] * s, z + q[2] * s];
     for (let i = 0; i < felt; i++) {
         const a = spiss[i],
             c = spiss[i + 1],
             // Duken buer inn mellom fingrene.
-            m: V3 = [(a[0] + c[0]) * 0.41, (a[1] + c[1]) * 0.41, (a[2] + c[2]) * 0.5],
+            m: V3 = [(a[0] + c[0]) * 0.455, (a[1] + c[1]) * 0.455, (a[2] + c[2]) * 0.5],
             o: V3 = [0, 0, 0],
             g = new T.BufferGeometry(),
             t = [o, a, m, o, m, c].map(pkt);
