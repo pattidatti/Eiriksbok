@@ -23,12 +23,11 @@ Læreboken flytter fra `bok.haaland.de` til `lærmeg.no`. Maskiner skriver den n
    - Domeneshop: «Mine domener», lærmeg.no, «Navnetjenere». Slå av DNSSEC, og vent et døgn.
      Det var på 2026-12-31. Byttes navnetjenerne for tidlig, kan domenet slutte å virke for noen.
    - Domeneshop: bytt så navnetjenerne til de to fra Cloudflare. Det kan ta opptil et døgn.
-3. **Koble domenet til boken.** Når Cloudflare viser domenet som «Active», tas `#` bort foran
-   `routes` i `cloudflare/bok/wrangler.toml`, og `cloudflare/www/` legges ut. Stopper det på
-   tilgang, må nøkkelen `CLOUDFLARE_API_TOKEN` få «Zone, Workers Routes, Edit» for domenet.
-4. **Tillat adressen hos Google.** Har nettnøkkelen i Google Cloud (prosjektet `eiriksbok`,
-   «Credentials») en liste over nettsteder, legges `https://xn--lrmeg-sra.no/*` til. Legg også
-   domenet til i Firebase: Authentication, Settings, «Authorized domains».
+3. **Koble domenet til boken.** Gjort 2026-12-31. `routes` i `cloudflare/bok/wrangler.toml` og
+   `cloudflare/www/` styrer det. I Cloudflare skal «Always Use HTTPS» være på (SSL/TLS, Edge
+   Certificates). Uten den får `http://` og `https://` hver sin lagrede fremgang.
+4. **Tillat adressen hos Google.** Sjekket 2026-12-31: nettnøkkelen har ingen liste over
+   nettsteder, så ingenting må endres.
 5. **Prøv lærmeg.no:** en artikkel, Min læring, en film, Quiz Battle og Eventyrmarka.
 6. **Gjør lærmeg.no til hovedadressen.** Bytt `https://bok.haaland.de` til `https://xn--lrmeg-sra.no` i
    `og:image` i `index.html`, og vent til det er lagt ut. Da peker delingsbilder, sidekartet og

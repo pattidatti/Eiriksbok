@@ -151,6 +151,8 @@ jobs:
         with: { name: bok, path: dist }
       - run: npx --yes wrangler@4 deploy
         working-directory: cloudflare/bok
+      - run: npx --yes wrangler@4 deploy
+        working-directory: cloudflare/www
 
   # Varsler når bygget eller deployen feiler. Uten dette sto siden stille et helt
   # døgn (20. des 2026) før noen så det. Én åpen issue om gangen: ny feil

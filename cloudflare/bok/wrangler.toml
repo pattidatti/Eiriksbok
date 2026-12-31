@@ -5,9 +5,8 @@ compatibility_date = "2026-10-01"
 # Testadressen: https://laermeg.eiriksbok.workers.dev
 workers_dev = true
 
-# Slås på når domenet ligger på Cloudflare-kontoen (flytting/LESMEG.md, steg 3). Da lager Cloudflare
-# DNS-linja og hengelåsen selv. Står den her før det, stopper utleggingen.
-# routes = [{ pattern = "xn--lrmeg-sra.no", custom_domain = true }]
+# Cloudflare lager DNS-linja og hengelåsen selv. www sendes hit av cloudflare/www/.
+routes = [{ pattern = "xn--lrmeg-sra.no", custom_domain = true }]
 
 [assets]
 directory = "../../dist"
