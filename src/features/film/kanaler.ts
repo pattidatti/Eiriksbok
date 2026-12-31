@@ -1,7 +1,7 @@
 import type { Filmvideo } from './filmvideo';
 
 /**
- * Kanalene på /oving/filmer. En kanal er enten en av Eiriksboks egne (artikkelfilmene) eller en
+ * Kanalene på /oving/filmer. En kanal er enten en av våre egne (artikkelfilmene) eller en
  * youtuber: en figur med egen stil, stemme og tone. Videoene til en youtuber ligger i
  * `video/kanal/<kanal>/<film>.json` og spilles av på `/film/kanal/<kanal>/<film>`.
  * Personlighetene er beskrevet i docs/filmer/kanaler.md.
@@ -28,7 +28,7 @@ export interface Kanal {
 export const KANALER: Kanal[] = [
     {
         id: 'film',
-        navn: 'Eiriksbok Film',
+        navn: 'LærMeg.no Film',
         slagord: 'De nye, håndlagde filmene',
         om: 'Hver film har sin egen stil: glassmaleri, akvarell, papirteater og mer. Det kommer nye filmer hele tiden.',
         farge: 'bg-gradient-to-br from-rose-500 to-orange-500',
@@ -57,7 +57,7 @@ export const KANALER: Kanal[] = [
         id: 'tuva',
         navn: 'Tuva i feil tid',
         slagord: 'Feil år. Riktige fakta.',
-        om: 'Tuva har en mikrobølgeovn som er tidsmaskin. Hun stiller den på et årstall, trykker start og filmer det hun finner. Hun smaker, spør og roter seg bort, men alt hun forteller står i Eiriksbok.',
+        om: 'Tuva har en mikrobølgeovn som er tidsmaskin. Hun stiller den på et årstall, trykker start og filmer det hun finner. Hun smaker, spør og roter seg bort, men alt hun forteller står på LærMeg.no.',
         vert: 'Tuva',
         avatar: '/images/kanaler/tuva-avatar.webp',
         banner: '/images/kanaler/tuva-banner.webp',
@@ -107,12 +107,12 @@ export const KANALER: Kanal[] = [
         id: 'klipp',
         navn: 'Tidsklipp',
         slagord: 'Tenk om noen hadde filmet det.',
-        om: 'Talkshow fra Egypt, mobilfilm fra et vikingskip og værmelding fra istida. Klippene er diktet opp, men det du lærer i dem, står i Eiriksbok.',
+        om: 'Talkshow fra Egypt, mobilfilm fra et vikingskip og værmelding fra istida. Klippene er diktet opp, men det du lærer i dem, står på LærMeg.no.',
         farge: 'bg-gradient-to-br from-fuchsia-600 to-violet-700',
     },
     {
         id: 'arkiv',
-        navn: 'Eiriksbok Arkiv',
+        navn: 'LærMeg.no Arkiv',
         slagord: 'De første filmene våre',
         om: 'De eldre filmene, med kart, tall og 3D. Her er det film om det meste.',
         farge: 'bg-gradient-to-br from-slate-500 to-slate-700',

@@ -139,7 +139,7 @@ function Forside({
                             </button>
                         )}
                         <button type="button" onClick={avslutt} className={LENKE}>
-                            Tilbake til Eiriksbok
+                            Tilbake til LærMeg.no
                         </button>
                     </div>
                 </div>

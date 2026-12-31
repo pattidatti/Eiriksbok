@@ -6,6 +6,10 @@ This file provides guidance for AI assistants working on this codebase.
 
 ## Project Overview
 
+> **Navnet elevene ser er «LærMeg.no»** (skrives nøyaktig slik). Skriv aldri «Eiriksbok» i tekst, titler,
+> filmer eller spill. «Eiriksbok»/`eiriksbok` lever bare videre som teknisk navn: repoet, Firebase-prosjektet,
+> Cloudflare og nøkler i `localStorage`. De nøklene må aldri endres, for da mister elevene fremgangen sin.
+
 **Gravity Eiriksbok** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://bok.haaland.de/. It covers *Historie* (History), *Norsk* (Norwegian Language), *KRLE* (Religion & Ethics), *Samfunnskunnskap* (Social Studies), and *Musikk* (Music) through immersive, interactive lessons.
 
 The core philosophy: content is *architected* before it is *built*. A Blueprint defines a topic's soul, narrative arc, and visual identity before any JSON or code is written.

@@ -82,7 +82,7 @@ function buildEndText(engine: GameEngineRef): string {
     return (
         `${karakterlinje}\n\n` +
         tilbakemelding +
-        'Les mer i Eiriksbok:\n' +
+        'Les mer på LærMeg.no:\n' +
         '- Muntlig eksamen i samfunnsfag: /samfunnskunnskap/eksamen/muntlig\n' +
         '- Slik ser en 6-er ut (modellsvar): /samfunnskunnskap/eksamen/muntlig-modell\n' +
         '- Slik undersøker vi samfunnet (metode og kilder): /samfunnskunnskap/eksamen/km-1-metode'

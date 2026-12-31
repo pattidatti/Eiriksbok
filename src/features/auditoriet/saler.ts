@@ -4,7 +4,7 @@
 // lar foreleseren presentere seg med navnet herfra, og skrevne manus i
 // public/content/forelesninger/ skal bruke samme navn.
 
-export const UNIVERSITET = 'Eiriksbok universitet';
+export const UNIVERSITET = 'LærMeg.no universitet';
 
 export type HarFasong = 'knute' | 'kort' | 'langt';
 
