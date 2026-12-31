@@ -67,6 +67,8 @@ import { PALISADE, storleirNaer } from '../regler/storleirer';
 import { klem, lagTilfeldig } from '../regler/tall';
 import {
     KAMPXP,
+    SKUDDREKKE,
+    erKamp,
     LOMMER,
     MAKSSEKK,
     KRUKKER,
@@ -553,7 +555,13 @@ export class Tjener {
             case 't': {
                 const f = this.felt.get(j.rom),
                     k = f?.liste.find((q) => q.id === p[1]);
-                if (!f || !k || !j.styrt || !nummer(p[2]) || Math.hypot(k.x - j.x, k.z - j.z) > 14)
+                if (
+                    !f ||
+                    !k ||
+                    !j.styrt ||
+                    !nummer(p[2]) ||
+                    Math.hypot(k.x - j.x, k.z - j.z) > SKUDDREKKE + 6
+                )
                     return;
                 // Jo flere som slåss, desto mer tåler de store. Da er det like gøy med fem som med én.
                 const med = [...this.inne.values()].filter(
@@ -1025,7 +1033,7 @@ export class Tjener {
             ny.xp[f] = klem(
                 Math.round(ny.xp[f] ?? 0),
                 for_.xp[f],
-                for_.xp[f] + (f === 'slaas' ? kamptak(for_, sek) : 700 + sek * 20) + faar(f)
+                for_.xp[f] + (erKamp(f) ? kamptak(for_, sek) : 700 + sek * 20) + faar(f)
             );
         }
         ny.navn = for_.navn;

@@ -1,6 +1,7 @@
 // Folk: hver kroppsdel er ett tegnekall for alle i synet, så hundre elever koster omtrent som én.
 // Kroppen er et lite skjelett. Først regnes stillingen ut (`stilling`), så legges delene på plass.
 
+import { SLIPP } from '../regler/ting';
 import * as T from 'three';
 import { bland, jevn, klem, lagTilfeldig, vinkel } from '../regler/tall';
 import type { Utstyr } from '../regler/ting';
@@ -112,7 +113,7 @@ export type Figur = {
     /** Sekunder igjen av å spise. Sett den til 1, så går den ned av seg selv. */
     spiser: number;
     stor: number;
-    holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'hammer' | 'kost' | null;
+    holder: 'oks' | 'hakke' | 'sverd' | 'klubbe' | 'bue' | 'hammer' | 'kost' | null;
     /** Holder vakt: skjoldet er på armen hele tida, og sverdet på ryggen. */
     vakt?: boolean;
     /** Sekunder igjen med skjoldet løftet. */
@@ -585,6 +586,25 @@ export class Folk {
         if (ledd) LEDD.toArray(ledd.array, n.count * 3);
         n.count++;
     }
+    /** Buen står på høykant i venstre hånd, med pila på strengen til den slippes. */
+    private buen(f: Figur, grov: Utgave, blink: T.Color) {
+        const M = STILER[f.bygning].maal,
+            skala = f.stor * 1.1 * M.vaapen;
+        P.set(0, -M.under - 0.055, 0.02).applyMatrix4(VENSTREHAAND);
+        const skyter = f.slag >= 0;
+        C.compose(
+            P,
+            Q.setFromEuler(E.set(-Math.PI / 2 + (skyter ? 0 : 0.35), f.r, 0, 'YXZ')),
+            S.setScalar(skala)
+        );
+        this.stas.legg(`bue${f.utstyr?.bue || 1}` as Stasdel, C, grov, blink, grov < 3);
+        if (!skyter || f.slag >= SLIPP) return;
+        const bak = 0.02 + Math.min(1, f.slag / SLIPP) * 0.2;
+        P.x -= Math.sin(f.r) * bak;
+        P.z -= Math.cos(f.r) * bak;
+        C.compose(P, Q.setFromEuler(E.set(0, f.r, 0, 'YXZ')), S.setScalar(skala));
+        this.stas.legg('pil0', C, grov, blink, false);
+    }
     /** Det som er i hånda, står rett opp uansett hvordan armen er bøyd. */
     private iHaand(r: Rolle, d: 'hoyre' | 'venstre', arm: T.Matrix4) {
         P.set(0, -this.denne.stil.maal.under - 0.045, 0.01).applyMatrix4(arm);
@@ -1042,6 +1062,7 @@ export class Folk {
         this.legg('underarm', A, B, 0, -M.over, 0, Z.va, 0, 0, 1, 1, 1, tray);
         this.legg('haand', B, C, 0, -M.under, 0, -0.12, 0.4, 0, 1, 1, 1, hand);
         if (f.rolle && naer) this.iHaand(f.rolle, 'venstre', B);
+        if (f.holder === 'bue') VENSTREHAAND.copy(B);
         const bak = utst ? U.rygg(f, egenSekk ? 0 : sekk, egenSekk, medKappe) : 0;
         if (utst) {
             U.skulder(f, bryst, 1, Z.vs, Z.vu, rust, blink);
@@ -1086,7 +1107,10 @@ export class Folk {
             eget = VAAPENDEL[f.stas.vaapen ?? ''];
         if (f.fisker >= 0)
             this.legg('stang', B, C, 0, -M.under - 0.06, 0.02, Z.hh, 0, 0, 1, 1, 1, EN);
-        else if (f.holder && fri) {
+        else if (f.holder === 'bue') {
+            if (fri) this.buen(f, grov, blink);
+            if (utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
+        } else if (f.holder && fri) {
             if (f.holder === 'kost' && f.gjor === 'feie') {
                 // Skaftet går fra hånda og ned til bakken, så busten treffer uansett hvor høy den som feier er.
                 P.set(0, -M.under - 0.055, 0.025).applyMatrix4(B);
@@ -1140,6 +1164,7 @@ export class Folk {
                 grov
             );
         } else if (utst?.vaapen) U.vaapen(f, bryst, bak, rust, egen);
+        if (utst?.bue) U.koggeret(f, bryst, bak, rust, egen);
         if (utst && rust < 2) U.redskap(f, bryst, rust, egen);
         if (utst) U.sett(f, rot, grov, t);
         if (f.stas.folge && !f.alene) this.stas.folge(f, grov, t);
@@ -1229,6 +1254,7 @@ export class Folk {
     }
 }
 /** Det figuren har i hånda. Folk uten eget utstyr får det som er vanligst i landet: jern. */
+const VENSTREHAAND = new T.Matrix4();
 const iHaanda = (f: Figur): Stasdel => {
     const u = f.utstyr,
         slag = f.holder === 'oks' || f.holder === 'hakke' ? f.holder : 'vaapen';

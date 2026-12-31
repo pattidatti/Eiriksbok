@@ -1,10 +1,11 @@
 // Styrespak og knapper for mobil, Fold og nettbrett.
 
+import { Vaapenbilder, vaapenvalget } from './skjerm/knapper';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { urolig, useFramme, useNy, useSpill } from './brukspill';
+import { urolig, useFramme, useNy, useSpill, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
 import { Vent } from './skjerm/vent';
-import { harFaatt } from './regler/spiller';
+import { harFaatt, medBue } from './regler/spiller';
 import type { Spill } from './spill';
 
 /** En rund knapp som virker i det øyeblikket fingeren treffer. */
@@ -95,9 +96,10 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
             );
         }
     };
+    useVelg(s, vaapenvalget);
     const slag = {
         // Har du ikke noe våpen ennå, er det øksa du svinger.
-        vaapen: ikon[u.vaapen ? `vaapen${u.vaapen}` : `oks${u.oks}`],
+        vaapen: ikon[medBue(s.sp) ? `bue${u.bue}` : u.vaapen ? `vaapen${u.vaapen}` : `oks${u.oks}`],
         oks: ikon[`oks${u.oks}`],
         hakke: ikon[`hakke${u.hakke}`],
         hand: ikon[t.haand],
@@ -158,7 +160,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                             <Trykknapp
                                 key="slå"
                                 navn="Slå"
-                                className={`stor ${nySlag}`}
+                                className={`stor ${nySlag} ${medBue(s.sp) ? 'bue' : ''}`}
                                 ned={() => s.holdSlag(true)}
                                 opp={() => s.holdSlag(false)}
                                 puls={vink('slag')}
@@ -166,7 +168,7 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                                 <img src={slag} alt="" />
                             </Trykknapp>
                         )}
-                        {u.skjold > 0 && kanSlaa && (
+                        {u.skjold > 0 && !medBue(s.sp) && kanSlaa && (
                             <Trykknapp
                                 navn="Vern"
                                 className="d vern"
@@ -175,6 +177,15 @@ export const Beroring = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }
                             >
                                 <img src={ikon[`skjold${u.skjold}`]} alt="" />
                                 <Vent s={s} />
+                            </Trykknapp>
+                        )}
+                        {u.bue > 0 && kanSlaa && (
+                            <Trykknapp
+                                navn="Bytt våpen"
+                                className="e vaapenvalg"
+                                ned={() => s.trykk('bytt')}
+                            >
+                                <Vaapenbilder s={s} ikon={ikon} />
                             </Trykknapp>
                         )}
                         {kanRulle && (

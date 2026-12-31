@@ -1,5 +1,6 @@
 // Hvordan kroppen står akkurat nå: hvor mye hvert ledd er bøyd når folk går, slår, hopper, sitter og prater.
 
+import { SLIPP } from '../regler/ting';
 import { bland, jevn, klem, rutetall, vinkel } from '../regler/tall';
 import type { Figur } from './figur';
 import { gang, regnGang } from './gang';
@@ -598,7 +599,30 @@ export const stilling = (f: Figur, t: number, M: Maal, dt: number) => {
             Math.min(1, s * 9, (1 - s) * 5)
         );
     }
-    if (f.slag >= 0) {
+    if (f.holder === 'bue' && f.slag >= 0) {
+        // Venstre arm rett fram med buen, høyre hånd drar strengen til haka, og slipper.
+        const dra = jevn(f.slag, 0.05, SLIPP - 0.04),
+            slipp = jevn(f.slag, SLIPP, SLIPP + 0.14),
+            s = jevn(f.slag, 0, 0.14) * (1 - jevn(f.slag, 0.76, 1));
+        mot(
+            p({
+                vs: -1.55,
+                vr: 0.45,
+                vu: 0.12,
+                va: -0.05,
+                hs: bland(-1.45, -1.25, dra) + slipp * 0.25,
+                hr: bland(0.55, 0.3, dra),
+                hu: bland(0.1, 0.75, dra) + slipp * 0.25,
+                ha: bland(-0.9, -2.35, dra) + slipp * 0.7,
+                hh: 0.1,
+                vri: -0.55,
+                nikk: 0.04,
+                se: 0.55,
+            }),
+            s
+        );
+        mot(p({ vl: -0.35, vk: 0.3, hl: 0.3, hk: 0.2, hf: 0.45 }), s * ro);
+    } else if (f.slag >= 0) {
         const s = f.slag,
             [a, b, e] = hugget(f);
         for (const l in a) {

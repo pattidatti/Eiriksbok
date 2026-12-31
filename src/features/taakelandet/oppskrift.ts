@@ -22,7 +22,9 @@ export const navnPaa = ({ ut }: Oppskrift) =>
         ? TING[ut.ting].navn
         : 'sekk' in ut
           ? SEKKENE[ut.sekk].navn
-          : UTSTYRNAVN(ut.utstyr, ut.trinn);
+          : 'piler' in ut
+            ? 'Piler'
+            : UTSTYRNAVN(ut.utstyr, ut.trinn);
 const VED: Record<Benk, string> = {
         arbeidsbenk: 'ved arbeidsbenken',
         ovn: 'i ovnen',

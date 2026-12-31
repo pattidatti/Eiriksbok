@@ -947,6 +947,8 @@ const TEGNING: Record<Ferdighet, [antall: number, tegn: (a: Ark, i: number) => v
     brygge: [24, hylla],
     sy: [28, akleet],
     slaas: [RINGER, lindormen],
+    naerkamp: [RINGER, lindormen],
+    bue: [RINGER, lindormen],
     klatre: [28, toppen],
 };
 const FRO = Object.keys(TEGNING);

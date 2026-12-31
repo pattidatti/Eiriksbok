@@ -9,7 +9,7 @@ import { TRINN } from './regler/flater';
 import { gulvI } from './regler/hule';
 import { kan } from './regler/evner';
 import { GANGFART, type Dyreevne } from './regler/ridedyr';
-import { HANSKER, KAPPE, STOVLER } from './regler/ting';
+import { HANSKER, KAPPE, STOVLER, SLIPP } from './regler/ting';
 import { gjor, maksLiv, niva, paaOya } from './regler/spiller';
 import { bland, klem, vinkel } from './regler/tall';
 import { drei } from './scene/figur';
@@ -958,8 +958,12 @@ export class Kropp {
             const t = j.slag;
             // Hanskene gir godt grep om skaftet når du hogger og hakker, men ikke når du slåss.
             const grep = s.slagpaa === 'ting' ? 1 + HANSKER[s.sp.utstyr.hansker].pluss : 1;
-            j.slag += (dt * grep) / (j.kombo === 3 ? SLAGTID * 1.25 : SLAGTID);
-            if (t < 0.4 && j.slag >= 0.4) s.treff();
+            // Buen tar litt lenger tid å spenne enn sverdet å svinge.
+            const tid =
+                j.holder === 'bue' ? SLAGTID * (kan(s.sp, 'hurtigskudd') ? 1.3 : 1.5) : SLAGTID;
+            j.slag += (dt * grep) / (j.kombo === 3 ? tid * 1.25 : tid);
+            const slipp = j.holder === 'bue' ? SLIPP : 0.4;
+            if (t < slipp && j.slag >= slipp) s.treff();
             if (j.slag >= 1) {
                 j.slag = -1;
                 s.siden = 0;

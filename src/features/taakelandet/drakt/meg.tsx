@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { elevUtseende } from '../scene/figur';
 import { plaggbilde, selvbilde, type Selv, type Vis } from '../scene/selvbilde';
 import type { Spill } from '../spill';
+import { medBue } from '../regler/spiller';
 import { etterTur, skarphet } from './lerret';
 
 /**
@@ -22,7 +23,8 @@ export const Meg = ({
 }) => {
     const el = useRef<HTMLCanvasElement>(null),
         { utseende, utstyr, paa } = den ?? s.sp,
-        merke = `${JSON.stringify(utseende)} ${Object.values(utstyr).join()} ${paa} ${vis}`;
+        bue = den ? den.bue : medBue(s.sp),
+        merke = `${JSON.stringify(utseende)} ${Object.values(utstyr).join()} ${paa} ${vis} ${bue}`;
     useLayoutEffect(() => {
         const c = el.current!,
             q = Math.min(2, skarphet()),
@@ -32,7 +34,7 @@ export const Meg = ({
         let borte = false;
         const tegn = () => {
             if (borte) return;
-            const t = selvbilde(s.tegner, { utseende, utstyr, paa }, b, h, vis);
+            const t = selvbilde(s.tegner, { utseende, utstyr, paa, bue }, b, h, vis);
             if (!t) return void setTimeout(tegn, 60);
             c.width = b;
             c.height = h;

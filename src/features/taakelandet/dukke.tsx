@@ -1,7 +1,7 @@
 // Eleven som en papirdukke: figuren stor i midten, og plassene til utstyret rundt. En tom plass viser skyggen av
 // det neste du kan få. Trykker du, står det hvor du lager det.
 
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { Meg, Utstyrsbilde } from './drakt/meg';
 import { Skattbilde } from './drakt/skattbilde';
 import { Tegn } from './drakt/tegn';
@@ -19,10 +19,11 @@ import {
     utstyrFra,
     verdien,
     type Utstyrsplass,
+    stilFor,
 } from './regler/neste';
 import { harPaa, mine, type PaaSpor } from './regler/skatter';
 import { eid } from './regler/neste';
-import { maksLiv, niva, paaOya, type Spiller } from './regler/spiller';
+import { maksLiv, niva, paaOya, type Spiller, medBue } from './regler/spiller';
 import {
     SEKKSALG,
     SEKKENE,
@@ -35,6 +36,7 @@ import {
     vernAv,
     type Oppskrift,
     type Sekk,
+    skuddAv,
 } from './regler/ting';
 import type { Vis } from './scene/selvbilde';
 import type { Spill } from './spill';
@@ -71,6 +73,7 @@ const PLASSNAVN: Record<Utstyrsplass, string> = {
     skjold: 'Skjold',
     sekk: 'Sekk',
     vaapen: 'Våpen',
+    bue: 'Bue',
     oks: 'Øks',
     hakke: 'Hakke',
     skuldre: 'Skuldre',
@@ -182,32 +185,49 @@ const Dukken = ({
                     const tom = !u[k] && k !== 'klaer' && k !== 'sekk',
                         hva = tom ? `${PLASSNAVN[k]}: tom` : UTSTYRNAVN(k, u[k]);
                     return (
-                        <li key={k}>
-                            <button
-                                type="button"
-                                className={`taake-rute trinn${u[k]} ${tom ? 'skygge' : ''} ${valgt === k ? 'valgt' : ''}`}
-                                aria-label={hva}
-                                aria-pressed={valgt === k}
-                                data-navn={hva}
-                                onClick={() => {
-                                    velg(k);
-                                    settVis(BAK.includes(k) && valgt !== k ? 'rygg' : undefined);
-                                }}
-                            >
-                                {toppen(k) ? (
-                                    <Utstyrsbilde
-                                        s={s}
-                                        k={k}
-                                        n={tom ? 1 : u[k]}
-                                        utseende={s.sp.utseende}
-                                        ikon={ikon}
-                                    />
-                                ) : (
-                                    <Omriss k={k} />
-                                )}
-                                {kan.includes(k) && <i className="kan" />}
-                            </button>
-                        </li>
+                        <Fragment key={k}>
+                            <li>
+                                <button
+                                    type="button"
+                                    className={`taake-rute trinn${u[k]} ${tom ? 'skygge' : ''} ${valgt === k ? 'valgt' : ''}`}
+                                    aria-label={hva}
+                                    aria-pressed={valgt === k}
+                                    data-navn={hva}
+                                    onClick={() => {
+                                        velg(k);
+                                        settVis(
+                                            BAK.includes(k) && valgt !== k ? 'rygg' : undefined
+                                        );
+                                    }}
+                                >
+                                    {toppen(k) ? (
+                                        <Utstyrsbilde
+                                            s={s}
+                                            k={k}
+                                            n={tom ? 1 : u[k]}
+                                            utseende={s.sp.utseende}
+                                            ikon={ikon}
+                                        />
+                                    ) : (
+                                        <Omriss k={k} />
+                                    )}
+                                    {kan.includes(k) && <i className="kan" />}
+                                </button>
+                            </li>
+                            {k === 'bue' && (
+                                <li>
+                                    <span
+                                        className={`taake-rute trinn1 piler ${s.sp.piler ? '' : 'skygge'}`}
+                                        role="img"
+                                        aria-label={`Piler: ${s.sp.piler ?? 0}`}
+                                        data-navn={`Piler: ${s.sp.piler ?? 0}`}
+                                    >
+                                        <img src={ikon.pil} alt="" />
+                                        <em>{s.sp.piler ?? 0}</em>
+                                    </span>
+                                </li>
+                            )}
+                        </Fragment>
                     );
                 })}
             </ul>
@@ -254,7 +274,7 @@ const Neste = ({ s, ikon, k }: Felles & { k: Utstyrsplass }) => {
             <Utstyrsbilde s={s} k={k} n={n} utseende={sp.utseende} ikon={ikon} />
             <div>
                 <strong>{navnPaa(op)}</strong>
-                <span className="gir">{gevinsten(sp.utstyr, k, n, niva(sp, 'slaas'))}</span>
+                <span className="gir">{gevinsten(sp.utstyr, k, n, niva(sp, stilFor(k)))}</span>
                 <span>
                     Lages {senere(sp, k) ? 'på fastlandet' : hvor(sp, op.benk)}
                     {pris && s.sp.gjort.iland ? `, eller kjøp den på markedet for ${pris}` : ''}.
@@ -301,10 +321,17 @@ export const Dukke = ({ s, ikon }: Felles) => {
                     Kampnivå <b>{kamp}</b>
                 </span>
                 <span>
-                    Skade <b>{Math.round(skadeAv(u.vaapen, kamp))}</b>
+                    Skade{' '}
+                    <b>
+                        {Math.round(
+                            medBue(sp)
+                                ? skuddAv(u.bue, niva(sp, 'bue'))
+                                : skadeAv(u.vaapen, niva(sp, 'naerkamp'))
+                        )}
+                    </b>
                 </span>
                 <span>
-                    Vern <b>{vernAv(u, kamp)}</b>
+                    Vern <b>{vernAv(medBue(sp) ? { ...u, skjold: 0 } : u, kamp)}</b>
                 </span>
                 <span>
                     Liv <b>{maksLiv(sp)}</b>
@@ -316,7 +343,7 @@ export const Dukke = ({ s, ikon }: Felles) => {
                         {(u[valgt] > 0 || valgt === 'klaer' || valgt === 'sekk') && (
                             <p className="har">
                                 <strong>{UTSTYRNAVN(valgt, u[valgt])}</strong>
-                                <span>{verdien(u, valgt, niva(sp, 'slaas'))}</span>
+                                <span>{verdien(u, valgt, niva(sp, stilFor(valgt)))}</span>
                                 {valgt === 'hjelm' && (
                                     <button
                                         type="button"

@@ -14,6 +14,7 @@ import {
     STOVLER,
     settet,
     skadeAv,
+    skuddAv,
     type Oppskrift,
     type Trinn,
     type Utstyr,
@@ -24,7 +25,7 @@ export type Utstyrsplass = keyof Utstyr;
 /** Plassene rundt figuren, ovenfra og ned som på kroppen: til venstre, til høyre og under føttene. */
 export const VENSTRE: Utstyrsplass[] = ['hjelm', 'skuldre', 'klaer', 'belte', 'bukser', 'stovler'],
     HOYRE: Utstyrsplass[] = ['amulett', 'kappe', 'hansker', 'ring1', 'ring2'],
-    UNDER: Utstyrsplass[] = ['vaapen', 'skjold', 'oks', 'hakke', 'sekk'],
+    UNDER: Utstyrsplass[] = ['vaapen', 'bue', 'skjold', 'oks', 'hakke', 'sekk'],
     PLASSER = [...VENSTRE, ...HOYRE, ...UNDER];
 /** Det du kan lage noe til allerede på øya. Resten lager du først på fastlandet. */
 export const FASTE: Utstyrsplass[] = ['hjelm', 'klaer', ...UNDER];
@@ -62,6 +63,7 @@ const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD, bukser: BUKSER, skuld
     fra = (hva: string, naa: number, ny: number) =>
         `${hva} ${naa} → ${ny} (${ny < naa ? '−' : '+'}${Math.abs(ny - naa)})`,
     skade = (n: number, slaas: number) => Math.round(skadeAv(n, slaas)),
+    skudd = (n: number, niva: number) => Math.round(skuddAv(n, niva)),
     FART = [
         'Du trenger en for å komme i gang',
         'Treg, men den virker',
@@ -73,10 +75,14 @@ const VERN = { klaer: KLAER, hjelm: HJELM, skjold: SKJOLD, bukser: BUKSER, skuld
 /** Alltid målt mot den første du lagde, så den samme øksa sier det samme overalt. */
 const farten = (k: 'oks' | 'hakke', n: number) =>
     n > 1 ? `${FART[n]} som ${k === 'oks' ? 'steinøksa' : 'steinhakka'}` : FART[n];
-/** Hva utstyret gjør for deg, i én linje. `slaas` er hvor god du er til å slåss. */
+/** Ferdigheten som gir skaden på denne plassen. */
+export const stilFor = (k: Utstyrsplass) =>
+    k === 'bue' ? ('bue' as const) : ('naerkamp' as const);
+/** Hva utstyret gjør for deg, i én linje. `slaas` er nivået ditt i måten å slåss på. */
 export const verdien = (u: Utstyr, k: Utstyrsplass, slaas: number) => {
     const n = u[k];
     if (k === 'vaapen') return `Skade ${skade(n, slaas)}`;
+    if (k === 'bue') return n ? `Skade ${skudd(n, slaas)}` : 'Skyt på avstand';
     if (k === 'sekk') return `Plass til ${SEKKENE[n].plasser} slags ting`;
     if (k === 'oks' || k === 'hakke') return farten(k, n);
     if (!(k in VERN)) return n ? HJELPER[k]!(n) : 'Ingenting her ennå';
@@ -105,6 +111,10 @@ export const taPaa = (s: Pick<Spiller, 'utstyr' | 'garderobe'>, k: Utstyrsplass,
 export const gevinsten = (u: Utstyr, k: Utstyrsplass, n: number, slaas: number) => {
     const naa = u[k];
     if (k === 'vaapen') return fra('Skade', skade(naa, slaas), skade(n, slaas));
+    if (k === 'bue')
+        return naa
+            ? fra('Skade', skudd(naa, slaas), skudd(n, slaas))
+            : 'Da kan du skyte på avstand';
     if (k === 'sekk') return `${SEKKENE[n].plasser} plasser, nå ${SEKKENE[naa].plasser}`;
     if (k === 'oks') {
         if (!naa) return 'Da kan du hogge trær';

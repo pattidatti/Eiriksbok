@@ -1162,7 +1162,78 @@ const skjold5 = () => {
     return b;
 };
 
+/* ---------- buen og pilene ---------- */
+/**
+ * Buen står på høykant i hånda: armene går langs z, grepet er i nullpunktet og strengen ligger mot +y, som er
+ * inn mot den som skyter når armen er rett fram.
+ */
+const buen = (
+    tre: string,
+    tre2: string,
+    surr: string,
+    tupp: string,
+    halv: number,
+    tykk: number
+) => {
+    const b = grep(ny(), surr, tre2, 0.09);
+    for (const s of [1, -1])
+        slange(
+            b,
+            [
+                [0, 0, s * 0.08],
+                [0, 0.02, s * halv * 0.45],
+                [0, 0.11, s * halv * 0.8],
+                [0, 0.19, s * halv],
+                [0, 0.17, s * (halv + 0.07)],
+            ],
+            tykk,
+            tykk * 0.45,
+            tre,
+            10,
+            5
+        );
+    for (const s of [1, -1]) ball(b, tykk * 0.9, tupp, 0, 0.19, s * halv);
+    stang(b, [0, 0.185, -halv], [0, 0.185, halv], 0.007, 0.007, '#f1ead6', 4);
+    return b;
+};
+const bue1 = () => buen(TRE, TRE2, SKINN3, REP, 0.56, 0.03);
+const bue2 = () => buen(TRE2, TRE, '#3f5d46', JERN2, 0.7, 0.034);
+const bue3 = () => buen('#4a3650', TRE3, '#d9cdf2', GULL, 0.66, 0.036);
+/** Ei pil. Spissen peker mot +z, og midten er i nullpunktet. */
+const pil0 = () => {
+    const b = ny();
+    stang(b, [0, 0, -0.36], [0, 0, 0.32], 0.014, 0.014, TRE3, 5);
+    stang(b, [0, 0, 0.3], [0, 0, 0.44], 0.038, 0.002, '#9aa0b4', 5);
+    for (const [x, y] of [
+        [0.035, 0],
+        [-0.035, 0],
+        [0, 0.035],
+    ])
+        stang(b, [x, y, -0.36], [0, 0, -0.2], 0.016, 0.004, '#e2553d', 4);
+    return b;
+};
+/** Koggeret på ryggen, med fjærene stikkende opp. */
+const kogger = () => {
+    const b = ny();
+    stang(b, [0, -0.24, 0], [0, 0.2, 0], 0.06, 0.082, '#7a4e30', 8);
+    for (const y of [-0.18, 0.17]) ring(b, 0.078, 0.014, REP, TAU, 8, 0, y, 0, PI / 2);
+    for (const [x, z] of [
+        [0.03, 0.01],
+        [-0.03, 0.02],
+        [0, -0.03],
+    ]) {
+        stang(b, [x, 0.15, z], [x * 1.6, 0.32, z * 1.6], 0.009, 0.009, TRE3, 4);
+        stang(b, [x * 1.3, 0.24, z * 1.3], [x * 1.7, 0.35, z * 1.7], 0.032, 0.006, '#e2553d', 4);
+    }
+    return b;
+};
+
 export const VAAPENDELER = {
+    bue1,
+    bue2,
+    bue3,
+    pil0,
+    kogger,
     vaapen1,
     vaapen2,
     vaapen3,

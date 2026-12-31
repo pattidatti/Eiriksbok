@@ -19,7 +19,8 @@ const BORT = 0.35;
 /** Så langt ut i taket det smeller. Figuren slår i samme øyeblikk, i scene/stilling.ts. */
 export const SMELL = 0.7;
 
-export const bildetAv = (op: Oppskrift) => ('ting' in op.ut ? op.ut.ting : utstyrFra(op)!.join(''));
+export const bildetAv = (op: Oppskrift) =>
+    'ting' in op.ut ? op.ut.ting : 'piler' in op.ut ? 'pil' : utstyrFra(op)!.join('');
 
 export class Lager {
     private s: Spill;

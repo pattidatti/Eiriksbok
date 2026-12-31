@@ -11,7 +11,7 @@ import {
     VERNVENT_TRAFF,
     dekkerVern,
 } from './regler/motvern';
-import { gjor, harFaatt } from './regler/spiller';
+import { gjor, harFaatt, medBue } from './regler/spiller';
 import type { Spill } from './spill';
 
 export class Motvern {
@@ -25,7 +25,7 @@ export class Motvern {
     }
     /** Har du noe å løfte? */
     get har() {
-        return this.s.sp.utstyr.skjold > 0 && harFaatt(this.s.sp, 'slag');
+        return this.s.sp.utstyr.skjold > 0 && harFaatt(this.s.sp, 'slag') && !medBue(this.s.sp);
     }
     get oppe() {
         return this.s.naa < this.til;

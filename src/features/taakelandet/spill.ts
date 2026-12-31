@@ -90,6 +90,8 @@ import {
     tren,
     type Haug,
     type Spiller,
+    medBue,
+    kampstil,
 } from './regler/spiller';
 import {
     RIDEDYR,
@@ -104,7 +106,7 @@ import {
 import { Stoffer } from './regler/stoffer';
 import { bland, jevn, klem, lagTilfeldig, vinkel } from './regler/tall';
 import type { Verden } from './regler/verden';
-import { kan } from './regler/evner';
+import { kan, evnerPaa } from './regler/evner';
 import { HVILEBONUS } from './regler/kos';
 import {
     SEKKENE,
@@ -136,6 +138,10 @@ import {
     type Sekkvare,
     type Tingen,
     type Trinn,
+    SKUDDREKKE,
+    MAKSPILER,
+    FORSTEPILER,
+    skuddAv,
 } from './regler/ting';
 import { Blomsterspor } from './scene/blomsterspor';
 import { Isflak } from './scene/isflak';
@@ -215,7 +221,7 @@ import { urolig } from './brukspill';
 import { borgloft } from './regler/borgplan';
 import { sperretUte } from './regler/murer';
 import { seBruk, truffet, type Vist } from './seer';
-import { eid, taPaa, verdien, type Utstyrsplass } from './regler/neste';
+import { eid, taPaa, verdien, type Utstyrsplass, stilFor } from './regler/neste';
 import { Tavle, type Vindu, gruppen, type Vinduslag } from './stand';
 import { vinket } from './maalene';
 import { Motvern } from './motvern';
@@ -1381,6 +1387,7 @@ export class Spill {
         else if (t === 'bruk') this.bruk?.gjor();
         else if (t === 'dyr') this.funn.dyr.ri.knapp();
         else if (t === 'spis') this.spis();
+        else if (t === 'bytt') this.bytt();
         else if (t === 'vri' && this.bygging.valgt) this.bygging.vri();
         // R er vern når du ikke bygger.
         else if (t === 'vri' || t === 'vern') this.motvern.start();
@@ -1396,16 +1403,20 @@ export class Spill {
     }
     /* ---------- eleven ---------- */
     /** `ved` er det du slo. Uten den står tallet over deg selv. */
-    gaXp(f: Ferdighet, n: number, ved?: { x: number; z: number }) {
+    gaXp(f: Ferdighet, n: number, ved?: { x: number; z: number }, stille = false) {
         if ((this.sp.gjort.hvile ?? 0) > 0) n = Math.ceil(n * HVILEBONUS);
         const fra = niva(this.sp, f),
             nytt = tren(this.sp, f, n),
             j = this.jeg;
         this.tavle.fikkXp(f, n);
         const y = ved ? this.gulv(ved.x, ved.z) + 2.8 : j.y + 2.5;
-        this.tall.vis(`+${Math.round(n)} XP`, ved?.x ?? j.x, y, ved?.z ?? j.z, 'xpt', 1, 1.6);
+        if (!stille)
+            this.tall.vis(`+${Math.round(n)} XP`, ved?.x ?? j.x, y, ved?.z ?? j.z, 'xpt', 1, 1.6);
         // Et nytt kampnivå feirer `nivaafest` for seg, uansett hvor XP-en kom fra.
-        if (nytt && f !== 'slaas') {
+        // Nærkamp og Bue går ofte opp sammen med kampnivået. Store vinduet kommer bare når nivået gir noe nytt.
+        if (nytt && (f === 'naerkamp' || f === 'bue') && !evnerPaa(f, nytt).length)
+            this.tavle.si(`${FERDIGHET[f]} er nå nivå ${nytt}. Du treffer hardere.`, 'god');
+        else if (nytt && f !== 'slaas') {
             // På øya lærer du én ting om gangen. Der holder det med gnistene.
             if (!this.oya.egen) this.tavle.nyttNiva(f, nytt, fra);
             lyd('niva', this.oya.egen ? 0.5 : 1);
@@ -1552,11 +1563,21 @@ export class Spill {
         const j = this.jeg;
         if (this.bygging.valgt) return;
         if (this.fiske.fase) return this.fiske.dra();
-        if (this.kropp.modus === 'luft' && kan(this.sp, 'stupslag') && this.kropp.over() > 1.2) {
+        if (
+            this.kropp.modus === 'luft' &&
+            kan(this.sp, 'stupslag') &&
+            !medBue(this.sp) &&
+            this.kropp.over() > 1.2
+        ) {
             if (!this.kropp.stuper) this.kropp.stup();
             return;
         }
-        if (this.kropp.modus === 'sveve' && kan(this.sp, 'stupslag') && this.kropp.over() > 1.2)
+        if (
+            this.kropp.modus === 'sveve' &&
+            kan(this.sp, 'stupslag') &&
+            !medBue(this.sp) &&
+            this.kropp.over() > 1.2
+        )
             return this.kropp.stup();
         if (this.kropp.modus === 'klatre' || this.kropp.modus === 'sveve') return;
         if (j.rull > 0 || (j.slag >= 0 && j.slag < 0.68) || this.motvern.oppe) return;
@@ -1568,10 +1589,13 @@ export class Spill {
         /* hva slår du på? */
         const { paa, v: front } = this.front,
             v = paa ? front : this.styring.gaa.x || this.styring.gaa.y ? j.vilR : j.r;
+        const skyter = this.kanSkyte();
+        this.skytmaal = null;
         let best = 1e9,
             fiende: Kryp | null = null;
         for (const k of this.fiender.liste) {
             if (k.t === 'dod') continue;
+            if (skyter) break;
             const d = Math.hypot(k.x - j.x, k.z - j.z) - breddeAv(k),
                 a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z))),
                 // En som er våken og kan nå deg, går alltid foran krystaller og trær, også når den står bak deg.
@@ -1583,6 +1607,9 @@ export class Spill {
                 fiende = k;
             }
         }
+        if (skyter) fiende = this.sikt(v);
+        const rekke = skyter ? SKUDDREKKE : 3,
+            bredde = skyter ? 0.5 : 1.2;
         // I Tåkelandet kan du også slå andre elever, men ikke dem du følger med.
         let elev: Annen | null = null;
         if (this.nett?.iTaaka())
@@ -1590,7 +1617,7 @@ export class Spill {
                 if (this.nett.iFolge(a.id)) continue;
                 const d = Math.hypot(a.f.x - j.x, a.f.z - j.z) - 0.4,
                     w = Math.abs(vinkel(v, Math.atan2(a.f.x - j.x, a.f.z - j.z)));
-                if (d < 3 && w < 1.2 && d + w * 0.9 < best) {
+                if (d < rekke && w < bredde && d + w * 0.9 < best) {
                     best = d + w * 0.9;
                     elev = a;
                 }
@@ -1605,8 +1632,9 @@ export class Spill {
             this.slagpaa = 'kryp';
             j.vilR = Math.atan2(fiende.x - j.x, fiende.z - j.z);
             const d = Math.hypot(fiende.x - j.x, fiende.z - j.z) - breddeAv(fiende);
-            // Et lite byks fram, så slaget når.
-            const f = klem(d - 0.7, 0, kan(this.sp, 'byks') ? 2.8 : 1.4) * 6;
+            // Et lite byks fram, så slaget når. Med buen blir du stående.
+            const f = skyter ? 0 : klem(d - 0.7, 0, kan(this.sp, 'byks') ? 2.8 : 1.4) * 6;
+            if (skyter) this.skytmaal = fiende;
             this.kropp.v.x += Math.sin(j.vilR) * f;
             this.kropp.v.z += Math.cos(j.vilR) * f;
         } else if (this.hule) {
@@ -1645,6 +1673,7 @@ export class Spill {
                 }
             }
         }
+        this.skytElev = skyter ? elev : null;
         const u = this.sp.utstyr,
             r = this.ting ? HENT[this.ting.slag]!.redskap : this.skatt ? 'hakke' : null;
         // Har du ikke øks, hakke eller våpen, er det bare nevene.
@@ -1653,15 +1682,20 @@ export class Spill {
                 ? u[r]
                     ? r
                     : null
-                : u.vaapen > 1
-                  ? 'sverd'
-                  : u.vaapen
-                    ? 'klubbe'
-                    : null;
+                : skyter && this.slagpaa !== 'ting'
+                  ? 'bue'
+                  : u.vaapen > 1
+                    ? 'sverd'
+                    : u.vaapen
+                      ? 'klubbe'
+                      : null;
         lyd('sving', 0.8);
         if (this.nett?.naer)
-            this.nett.si(['s', j.kombo, r === 'oks' ? 1 : r === 'hakke' ? 2 : 0], true);
-        if (this.slagpaa !== 'ting')
+            this.nett.si(
+                ['s', j.kombo, r === 'oks' ? 1 : r === 'hakke' ? 2 : j.holder === 'bue' ? 3 : 0],
+                true
+            );
+        if (this.slagpaa !== 'ting' && j.holder !== 'bue')
             this.effekter.slagbue(
                 j.x,
                 j.y + 0.95,
@@ -1721,6 +1755,7 @@ export class Spill {
             }
             return;
         }
+        if (j.holder === 'bue') return this.skudd();
         const tung = j.kombo === 3,
             rundt = tung && kan(this.sp, 'virvel'),
             // Rett etter en rull sitter slaget ekstra godt.
@@ -1746,15 +1781,16 @@ export class Spill {
                 continue;
             const vaaken = k.t === 'ro' || k.t === 'spis' || k.t === 'nede' || k.t === 'let',
                 s =
-                    skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) *
+                    skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'naerkamp')) *
                     (tung ? 1.7 : 1) *
                     ekstra *
                     motslag *
                     this.bryllup.verdt(k) *
                     (0.88 + this.rgn() * 0.24) *
                     (vaaken && k.t !== 'nede' && k.t !== 'spis' ? 1.5 : 1),
-                sov = k.sover,
-                gitt = this.fiender.slaa(k, s, j.x, j.z, tung ? 9 : 4, hendt),
+                sov = k.sover;
+            this.merkTreff(k, 'naerkamp');
+            const gitt = this.fiender.slaa(k, s, j.x, j.z, tung ? 9 : 4, hendt),
                 y = this.gulv(k.x, k.z) + b + 0.5;
             n++;
             tyngst = Math.max(tyngst, ruver(k));
@@ -1794,6 +1830,165 @@ export class Spill {
             lyd(tung ? 'hardt' : 'treff');
             this.fiender.hendt(hendt);
         }
+    }
+    /** Har du buen framme, og noe å skyte med? Går pilene tomme, tar du sverdet igjen. */
+    private kanSkyte() {
+        const s = this.sp;
+        if (!medBue(s)) return false;
+        if ((s.piler ?? 0) > 0) return true;
+        this.tavle.si('Tom for piler. Lag flere ved en arbeidsbenk.', 'vanlig');
+        if (s.utstyr.vaapen) s.gjort.buestil = 0;
+        this.tavle.endret();
+        return false;
+    }
+    private skytmaal: Kryp | null = null;
+    private skytElev: Annen | null = null;
+    /** Hvem pila går til. En som har sett deg, går foran, og en som sover, må du sikte godt på. */
+    private sikt(v: number) {
+        const j = this.jeg;
+        let best = 1e9,
+            ut: Kryp | null = null;
+        for (const k of this.fiender.liste) {
+            if (k.t === 'dod') continue;
+            const d = Math.hypot(k.x - j.x, k.z - j.z) - breddeAv(k),
+                a = Math.abs(vinkel(v, Math.atan2(k.x - j.x, k.z - j.z))),
+                vaaken = !k.sover && k.t !== 'ro';
+            if (d > SKUDDREKKE || (a > (vaaken ? 1.9 : 0.6) && d > 3)) continue;
+            const q = d + a * 8 + (vaaken ? 0 : 6);
+            if (q < best && !(!this.hule && sperretUte(j.x, j.z, k.x, k.z))) {
+                best = q;
+                ut = k;
+            }
+        }
+        // Står du foran et tre eller en stein, og ingen har sett deg, er det den du mener.
+        if (ut && (ut.sover || ut.t === 'ro') && !this.hule && this.hentbar(v)) return null;
+        return ut;
+    }
+    /** Husker hvordan du slo hver av dem, så trening og piler havner riktig når den faller. */
+    private truffet = new Map<number, { stil: 'naerkamp' | 'bue'; piler: number }>();
+    private merkTreff(k: Kryp, stil: 'naerkamp' | 'bue') {
+        const t = this.truffet.get(k.id) ?? { stil, piler: 0 };
+        t.stil = stil;
+        if (stil === 'bue') t.piler++;
+        this.truffet.set(k.id, t);
+        if (this.truffet.size > 60) this.truffet.delete(this.truffet.keys().next().value!);
+    }
+    /** En fiende falt. All kamp gir kampnivå, og det du slo den med, får det samme. */
+    gaKampXp(n: number, k: Kryp) {
+        const t = this.truffet.get(k.id);
+        this.truffet.delete(k.id);
+        this.gaXp('slaas', n, k);
+        this.gaXp(t?.stil ?? kampstil(this.sp), n, k, true);
+        // Halvparten av pilene kan brukes om igjen.
+        if (t?.piler)
+            this.sp.piler = Math.min(MAKSPILER, (this.sp.piler ?? 0) + Math.ceil(t.piler / 2));
+    }
+    /** Strengen slippes. */
+    private skudd() {
+        const j = this.jeg,
+            k = this.skytmaal,
+            elev = this.skytElev,
+            tung = j.kombo === 3,
+            sx = Math.sin(j.vilR),
+            sz = Math.cos(j.vilR),
+            fra = { x: j.x + sx * 0.6, y: j.y + 1.25, z: j.z + sz * 0.6 };
+        lyd('sving', 1);
+        lyd('klikk', 0.6);
+        const maal = k && k.t !== 'dod' ? k : null;
+        if (!maal && !elev) {
+            // Et skudd i lufta koster deg ikke noe.
+            const lengde = 16;
+            this.effekter.skytPil(fra, () => ({
+                x: fra.x + sx * lengde,
+                y: fra.y - 0.7,
+                z: fra.z + sz * lengde,
+            }));
+            return;
+        }
+        if ((this.sp.piler ?? 0) <= 0) return;
+        this.sp.piler!--;
+        gjor(this.sp, 'skutt');
+        this.tavle.endret();
+        const grunn = skuddAv(this.sp.utstyr.bue, niva(this.sp, 'bue'));
+        if (elev) {
+            this.effekter.skytPil(
+                fra,
+                () => ({ x: elev.f.x, y: elev.f.y + 1.1, z: elev.f.z }),
+                () => {
+                    // Mellom elever er det utstyret som teller, ikke nivået.
+                    const s = Math.round(skuddAv(this.sp.utstyr.bue) * (tung ? 0.7 : 0.45));
+                    elev.f.blink = 0.14;
+                    this.nett?.si(['pvp', elev.id, s], true);
+                    this.tall.vis(String(s), elev.f.x, elev.f.y + 1.9, elev.f.z, 'skade');
+                    lyd('treff');
+                }
+            );
+            return;
+        }
+        const k1 = maal!,
+            vaaken = k1.t === 'ro' || k1.t === 'let',
+            skade =
+                grunn *
+                (tung ? 1.6 : 1) *
+                (this.naa - this.rulltid < 0.9 && kan(this.sp, 'rullehugg') ? 1.3 : 1) *
+                this.bryllup.verdt(k1) *
+                (0.88 + this.rgn() * 0.24) *
+                (vaaken ? 1.5 : 1),
+            // Gjennomslaget fortsetter til den som står bak.
+            bak =
+                tung && kan(this.sp, 'gjennomslag')
+                    ? this.fiender.liste.find((q) => {
+                          if (q === k1 || q.t === 'dod') return false;
+                          const d = Math.hypot(q.x - k1.x, q.z - k1.z),
+                              a = vinkel(j.vilR, Math.atan2(q.x - k1.x, q.z - k1.z));
+                          return d < 5 && Math.abs(a) < 0.7;
+                      })
+                    : undefined;
+        const paa = (q: Kryp) => () => ({
+            x: q.x,
+            y: this.gulv(q.x, q.z) + breddeAv(q) + 0.5,
+            z: q.z,
+        });
+        this.effekter.skytPil(fra, paa(k1), () => {
+            this.pilTraff(k1, skade, tung);
+            if (bak)
+                this.effekter.skytPil(paa(k1)(), paa(bak), () =>
+                    this.pilTraff(bak, skade * 0.7, false)
+                );
+        });
+    }
+    private pilTraff(k: Kryp, skade: number, tung: boolean) {
+        if (k.t === 'dod') return;
+        const j = this.jeg,
+            hendt: Treff[] = [],
+            sov = k.sover,
+            b = breddeAv(k),
+            y = this.gulv(k.x, k.z) + b + 0.5;
+        this.merkTreff(k, 'bue');
+        const gitt = this.fiender.slaa(k, skade, j.x, j.z, tung ? 6 : 2.5, hendt);
+        if (sov) gjor(this.sp, 'overrumplet');
+        this.tall.vis(String(gitt), k.x, y + b, k.z, tung ? 'stort' : 'skade', tung ? 1.3 : 1);
+        this.effekter.sprut(k.x, y, k.z, tung ? 14 : 7, ['#ffffff', '#ffd23f', '#ff5d73'], {
+            fart: 3,
+            opp: 3,
+            s: 0.14,
+            liv: 0.4,
+            glo: true,
+        });
+        if (tung) this.kamera.stot(0.06);
+        lyd(tung ? 'hardt' : 'treff', 0.8);
+        this.fiender.hendt(hendt);
+    }
+    /** Fra sverd til bue og tilbake. */
+    bytt() {
+        const s = this.sp,
+            u = s.utstyr;
+        if (!u.bue || !u.vaapen || this.jeg.slag >= 0) return;
+        s.gjort.buestil = medBue(s) ? 0 : 1;
+        this.jeg.holder = medBue(s) ? 'bue' : u.vaapen > 1 ? 'sverd' : 'klubbe';
+        this.siden = 0;
+        lyd('klikk');
+        this.tavle.endret();
     }
     private slaElever(tung: boolean) {
         const j = this.jeg;
@@ -2262,7 +2457,7 @@ export class Spill {
             const d = Math.hypot(k.x - j.x, k.z - j.z) - breddeAv(k);
             if (k.t === 'dod' || d > r) continue;
             const s =
-                    skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'slaas')) *
+                    skadeAv(this.sp.utstyr.vaapen, niva(this.sp, 'naerkamp')) *
                     (1.6 + hoyde * 0.12) *
                     (1.15 - (d / r) * 0.4),
                 gitt = this.fiender.slaa(k, s, j.x, j.z, 13, hendt);
@@ -2326,7 +2521,11 @@ export class Spill {
         }
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
-            vern = vernAv(this.sp.utstyr, fraElev ? 1 : niva(this.sp, 'slaas')),
+            vern = vernAv(
+                // Med buen i hånda henger skjoldet på ryggen.
+                medBue(this.sp) ? { ...this.sp.utstyr, skjold: 0 } : this.sp.utstyr,
+                fraElev ? 1 : niva(this.sp, 'slaas')
+            ),
             // Har du falt mye i det siste, slår de litt svakere. Ryggen i Haugen er lik for alle.
             mild = fraElev || this.haug.her ? 1 : mildere(this.sp),
             s = Math.max(1, Math.round(n * slipper(vern) * som * mild));
@@ -2712,6 +2911,7 @@ export class Spill {
         if (!harTil(s.sekk, op, bank)) return false;
         if ('utstyr' in op.ut) return eid(s, op.ut.utstyr) < op.ut.trinn;
         if ('sekk' in op.ut) return s.sekk.length < SEKKENE[op.ut.sekk].plasser;
+        if ('piler' in op.ut) return (s.piler ?? 0) < MAKSPILER;
         const kopi = (l?: Sekk) => l?.map((p) => (p ? { ...p } : null));
         if (
             lag(kopi(s.sekk)!, op, kopi(bank)) ||
@@ -2728,16 +2928,25 @@ export class Spill {
         if (!this.kanLage(op)) return false;
         if ('utstyr' in op.ut) {
             lag(s.sekk, op, bank);
+            const forsteBue = op.ut.utstyr === 'bue' && !s.utstyr.bue;
             taPaa(s, op.ut.utstyr, op.ut.trinn as Trinn);
+            // Den nye buen har du i hånda med en gang, med noe å skyte med.
+            if (forsteBue) {
+                s.piler = (s.piler ?? 0) + FORSTEPILER;
+                s.gjort.buestil = 1;
+            }
             this.nett?.lagre();
             this.tavle.si(
-                `Du laget ${UTSTYRNAVN(op.ut.utstyr, op.ut.trinn).toLowerCase()}. ${verdien(s.utstyr, op.ut.utstyr, niva(s, 'slaas'))}`,
+                `Du laget ${UTSTYRNAVN(op.ut.utstyr, op.ut.trinn).toLowerCase()}. ${verdien(s.utstyr, op.ut.utstyr, niva(s, stilFor(op.ut.utstyr)))}`,
                 'god'
             );
         } else if ('sekk' in op.ut) {
             const { plasser } = SEKKENE[op.ut.sekk];
             lag(s.sekk, op, bank);
             this.nySekk(plasser, false);
+        } else if ('piler' in op.ut) {
+            lag(s.sekk, op, bank);
+            s.piler = Math.min(MAKSPILER, (s.piler ?? 0) + op.ut.piler);
         } else if (
             !lag(s.sekk, op, bank) &&
             !(this.brutroll.her && lag(s.bank, op, s.sekk)) &&

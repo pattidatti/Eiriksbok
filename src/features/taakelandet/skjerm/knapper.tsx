@@ -6,7 +6,7 @@ import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
 import { Vent } from './vent';
 import { ROP, kanRope } from '../regler/navn';
-import { harFaatt, maksLiv, paaOya } from '../regler/spiller';
+import { harFaatt, maksLiv, paaOya, medBue } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
 import type { Spill } from '../spill';
 
@@ -137,12 +137,33 @@ export const Knapper = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
 const maten = (s: Spill) => MAT.reduce((a, [t]) => a + antall(s.sp.sekk, t), 0);
 const beltet = (s: Spill) => `${KRUKKER.map((k) => antall(s.sp.sekk, k)).join()} ${maten(s)}`;
 const erSulten = (s: Spill) => s.sp.liv < maksLiv(s.sp) * 0.5 && !s.spiser;
+/** Det du slåss med nå, det andre du har i et lite bilde, og hvor mange piler som er igjen. */
+export const Vaapenbilder = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
+    const { utstyr: u } = s.sp,
+        bue = medBue(s.sp),
+        sverd = `vaapen${u.vaapen}`,
+        buen = `bue${u.bue}`;
+    return (
+        <>
+            <img src={ikon[bue ? buen : sverd]} alt="" />
+            {u.vaapen > 0 && u.bue > 0 && (
+                <img className="andre" src={ikon[bue ? sverd : buen]} alt="" />
+            )}
+            {bue && <em className="piler">{s.sp.piler ?? 0}</em>}
+        </>
+    );
+};
+export const vaapenvalget = (s: Spill) =>
+    `${s.sp.utstyr.vaapen} ${s.sp.utstyr.bue} ${s.sp.gjort.buestil ?? 0} ${s.sp.piler ?? 0}`;
 /** Bare det du har. Svakt når du er trygg, tydelig når du trenger det. */
 export const Belte = ({ s, ikon, beroring }: Felles) => {
     useVelg(s, beltet);
     // Med mus og tastatur ligger vernet her. Med fingrene ligger det ved slagknappen.
     const skjold = useVelg(s, (q) => (!beroring && q.motvern.har ? q.sp.utstyr.skjold : 0)),
         vern = useVelg(s, (q) => q.tavle.s.vink?.knapp === 'vern');
+    useVelg(s, vaapenvalget);
+    // Vises når du har to å velge mellom, eller piler å holde øye med.
+    const vaapen = !beroring && s.sp.utstyr.bue > 0;
     const mat = useVelg(s, maten),
         sulten = useVelg(s, (q) => erSulten(q) || q.tavle.s.vink?.knapp === 'spis'),
         ny = useNy(s, (q) => paaOya(q.sp) && maten(q) > 0),
@@ -157,9 +178,24 @@ export const Belte = ({ s, ikon, beroring }: Felles) => {
             // Kaster du en krukke du ikke har, vises plassen dens et øyeblikk, og dirrer.
             (q) => q.n || q.k === tomt?.k
         );
-    if (!krukker.length && !mat && !skjold) return null;
+    if (!krukker.length && !mat && !skjold && !vaapen) return null;
     return (
         <div className={`taake-belte ${framme || vern ? 'framme' : ''}`}>
+            {vaapen && (
+                <button
+                    type="button"
+                    className="taake-rute vaapenvalg"
+                    aria-label="Bytt våpen"
+                    data-navn="Bytt våpen"
+                    onClick={(e) => {
+                        s.trykk('bytt');
+                        e.currentTarget.blur();
+                    }}
+                >
+                    <Vaapenbilder s={s} ikon={ikon} />
+                    {s.sp.utstyr.vaapen > 0 && <kbd>V</kbd>}
+                </button>
+            )}
             {skjold > 0 && (
                 <button
                     type="button"

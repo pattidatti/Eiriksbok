@@ -59,10 +59,12 @@ export const EVNER = {
     varmeklaer: { f: 'sy', niva: 12, ikon: 'klaer3', navn: 'Varme klær', om: 'Du får tilbake liv fortere, også ute i villmarka.' },
     seil:       { f: 'sy', niva: 17, foer: 5, ikon: 'vinge', navn: 'Større seil', om: 'Vingen synker saktere, så du kommer lenger.' },
     silkeseil:  { f: 'sy', niva: 24, foer: 12, ikon: 'silke', navn: 'Silkeseil', om: 'Vingen er lett som en fjær. Du kan sveve over hele dalen.' },
-    byks:       { f: 'slaas', niva: 3, ikon: 'vaapen2', navn: 'Byks', om: 'Du kaster deg lenger fram når du slår.' },
-    stupslag:   { f: 'slaas', niva: 5, ikon: 'vaapen3', navn: 'Stupslag', om: 'Slå mens du er i lufta, og smell i bakken.' },
-    virvel:     { f: 'slaas', niva: 9, ikon: 'vaapen5', navn: 'Virvel', om: 'Det tredje slaget treffer alle rundt deg.' },
-    rullehugg:  { f: 'slaas', niva: 14, ikon: 'vaapen3', navn: 'Rullehugg', om: 'Et slag rett etter en rull er dobbelt så hardt.' },
+    byks:       { f: 'naerkamp', niva: 3, ikon: 'vaapen2', navn: 'Byks', om: 'Du kaster deg lenger fram når du slår.' },
+    stupslag:   { f: 'naerkamp', niva: 5, ikon: 'vaapen3', navn: 'Stupslag', om: 'Slå mens du er i lufta, og smell i bakken.' },
+    virvel:     { f: 'naerkamp', niva: 9, ikon: 'vaapen5', navn: 'Virvel', om: 'Det tredje slaget treffer alle rundt deg.' },
+    rullehugg:  { f: 'naerkamp', niva: 14, ikon: 'vaapen3', navn: 'Rullehugg', om: 'Et slag rett etter en rull er dobbelt så hardt.' },
+    hurtigskudd: { f: 'bue', niva: 5, ikon: 'bue1', navn: 'Hurtigskudd', om: 'Du spenner buen raskere.' },
+    gjennomslag: { f: 'bue', niva: 11, ikon: 'bue2', navn: 'Gjennomslag', om: 'Det tredje skuddet går tvers gjennom.' },
     livsgnist:  { f: 'slaas', niva: 20, ikon: 'vaapen5', navn: 'Livsgnist', om: 'Du får igjen litt liv når du slår ned et monster.' },
     kattefot:   { f: 'klatre', niva: 3, ikon: 'klaer1', navn: 'Kattefot', om: 'Du tåler å falle dobbelt så langt.' },
     godtgrep:   { f: 'klatre', niva: 5, ikon: 'tau', navn: 'Godt grep', om: 'Du blir mye mindre sliten når du klatrer.' },
@@ -101,6 +103,9 @@ const STAMME: Partial<Record<Vekst, string>> = {
 };
 let minne: Record<string, Belonning[]> | null = null;
 /** Alt en ferdighet låser opp, i rekkefølge: evner, oppskrifter, klosser og ting å hente. */
+/** Evnene du får akkurat på dette nivået. */
+export const evnerPaa = (f: Ferdighet, niva: number) =>
+    Object.values(EVNER).filter((e) => e.f === f && e.niva === niva);
 export const belonninger = (f: Ferdighet): Belonning[] => {
     if (!minne) {
         const ut: Record<string, Belonning[]> = {},
@@ -132,13 +137,21 @@ export const belonninger = (f: Ferdighet): Belonning[] => {
                             ikon: `sekk${o.ut.sekk}`,
                             op: o,
                         }
-                      : {
-                            niva: o.niva,
-                            navn: UTSTYRNAVN(o.ut.utstyr, o.ut.trinn),
-                            om: 'Nytt utstyr du kan lage.',
-                            ikon: `${o.ut.utstyr}${o.ut.trinn}`,
-                            op: o,
-                        }
+                      : 'piler' in o.ut
+                        ? {
+                              niva: o.niva,
+                              navn: 'Piler',
+                              om: 'Noe å skyte med.',
+                              ikon: 'pil',
+                              op: o,
+                          }
+                        : {
+                              niva: o.niva,
+                              navn: UTSTYRNAVN(o.ut.utstyr, o.ut.trinn),
+                              om: 'Nytt utstyr du kan lage.',
+                              ikon: `${o.ut.utstyr}${o.ut.trinn}`,
+                              op: o,
+                          }
             );
         for (const k of KLOSSER)
             legg('snekre', {
@@ -184,6 +197,8 @@ export const LITT: Record<Ferdighet, string> = {
     koke: 'Nye retter å lage',
     brygge: 'Nye krukker å lage',
     sy: 'Nye klær å sy',
-    slaas: '+1 % skade, +2 liv og +1 vern',
+    slaas: '+2 liv og +1 vern',
+    naerkamp: '+1 % skade med sverd og klubbe',
+    bue: '+1 % skade med bue',
     klatre: 'Du klatrer fortere og orker mer',
 };
