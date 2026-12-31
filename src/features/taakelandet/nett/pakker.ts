@@ -1,5 +1,6 @@
 // Det som går mellom elevene og tjeneren. Hver pakke er en liste av korte beskjeder.
 
+import type { Bunke } from '../regler/bytte';
 import { LANDENE } from '../regler/kart';
 import { ARTER, VERV, type Dyr, type Kryp, type Tilstand } from '../regler/kryp';
 import type { Manus } from '../regler/manus';
@@ -93,7 +94,18 @@ export type Inn =
     | ['forfra']
     /** Hvem er inne akkurat nå? */
     | ['inne']
-    | ['flyttet', kode: string];
+    | ['flyttet', kode: string]
+    /** Bytte: spør en elev, si nei takk, legg fram noe, og godta budet med dette nummeret. */
+    | ['bytte', id: number]
+    | ['byttneitakk', id: number]
+    | ['bud', gir: Bunke[], penger: number]
+    /** Rett før denne må eleven ha sendt seg selv med `lagre`, med det hen gir låst. */
+    | ['godta', bud: number]
+    | ['byttslutt']
+    /** Hva ble det av byttet jeg har låst noe i? */
+    | ['utfall', bud: number];
+/** Det en av dere legger fram, og om hen har godtatt. */
+export type Budside = [gir: Bunke[], penger: number, ja: 0 | 1];
 /** Det flere kan klare sammen. */
 export type Bragd = 'kjempe' | 'troll' | 'gard';
 export type Krypdata = [
@@ -203,6 +215,13 @@ export type Ut =
     | ['nokkel', nokkel: string]
     /** Hvor lenge du bør vente mellom pakkene. Høyere når dagen er travel. */
     | ['takt', sek: number]
+    | ['byttspor', id: number, navn: string]
+    | ['handel', bud: number, med: number, navn: string, mitt: Budside, ditt: Budside]
+    | ['handelslutt', hvorfor: string]
+    /** Byttet er gjort. */
+    | ['byttet', bud: number, faar: Bunke[], penger: number]
+    /** Det budet blir det aldri noe av. */
+    | ['byttnei', bud: number]
     | ['hviler'];
 
 const DYR = Object.keys(ARTER) as Dyr[],

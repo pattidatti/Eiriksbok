@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Annenvindu } from './annen';
+import { Byttevindu } from './byttevindu';
 import { useSpill, useVelg } from './brukspill';
 import { useMesterfaner } from './mesterfaner';
 import { Mestervindu } from './mestervindu';
@@ -311,6 +312,8 @@ const Innholdet = ({ s, ikon, v }: Felles & { v: Vinduslag }) => {
             return <Stallvindu {...f} />;
         case 'falk':
             return <Falkvindu {...f} />;
+        case 'bytte':
+            return <Byttevindu {...f} />;
         case 'annen':
             return <Annenvindu {...f} key={s.viser?.navn} />;
     }

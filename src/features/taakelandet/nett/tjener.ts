@@ -4,6 +4,7 @@
 //   Er du alene, kjører maskinen din monstrene selv, og sier nesten ingenting.
 //   Kommer noen i nærheten, tar tjeneren over de samme monstrene med den samme koden, og sender til alle.
 
+import { forGammel, gyldigLaas, type Utfall } from '../regler/bytte';
 import { trygtHer } from '../regler/baser';
 import { BYRADIUS, STED, elvVed, gulv, landsdel, leirplass, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
@@ -93,6 +94,7 @@ import {
     taTilbake,
     type Verden,
 } from '../regler/verden';
+import { Handelen, taImotUtfall } from './handel';
 import {
     FLAGG,
     FOLGE_MAKS,
@@ -111,7 +113,7 @@ export type Lager = {
     verden: () => string | null;
     skriv: (l: Rad[]) => void;
 };
-type Lagret = { s: Spiller; sist: number; venner: number[]; rant: string };
+type Lagret = { s: Spiller; sist: number; venner: number[]; rant: string; utfall?: Utfall };
 export type Eiet = Teig & { eier: number; eiernavn: string; sist: number; apen?: boolean };
 /** Så mange sekunder venter følget på en som mistet kontakten. */
 const VENTER = 600;
@@ -232,6 +234,22 @@ export class Tjener {
     w: Verden;
     naa = 0;
     private lager: Lager;
+    private handel = new Handelen({
+        hent: (id) => this.inne.get(id),
+        naa: () => this.naa,
+        klokke: () => this.klokke(),
+        kan: (a, b) => {
+            const [j, o] = [this.inne.get(a.id), this.inne.get(b.id)];
+            if (!j || !o || (j.flagg | o.flagg) & FLAGG.nede) return false;
+            if (!j.l.s.gjort.iland || !o.l.s.gjort.iland) return false;
+            // Bak masken i Tåkelandet vet ingen hvem du er, så der bytter du bare med dem du går sammen med.
+            return !(this.maske(j) || this.maske(o)) || (!!j.folge && j.folge === o.folge);
+        },
+        lagre: (l) => {
+            for (const q of l) this.skitten('spiller', q.id, q.l);
+            this.lagre();
+        },
+    });
     private felt = new Map<string, Felt>();
     private hauger = new Map<number, Haug>();
     private skitne = new Map<string, Rad>();
@@ -333,6 +351,7 @@ export class Tjener {
         const j = this.inne.get(id);
         if (!j) return;
         if (j.styrt) this.slipp(j);
+        this.handel.slutt(id, 'Den andre mistet kontakten. Du har fått igjen tingene dine.');
         this.inne.delete(id);
         this.nyss.set(id, { folge: j.folge, naar: this.naa, rom: j.rom });
         j.l.sist = this.klokke();
@@ -543,6 +562,18 @@ export class Tjener {
                 return this.taImot(j, p[1]);
             case 'forfra':
                 return this.forfra(j);
+            case 'bytte':
+                return this.handel.spor(j, p[1]);
+            case 'byttneitakk':
+                return this.handel.neitakk(j, p[1]);
+            case 'bud':
+                return this.handel.bud(j, p[1], p[2]);
+            case 'godta':
+                return this.handel.godta(j, p[1]);
+            case 'byttslutt':
+                return this.handel.slutt(j.id, 'Den andre gikk fra byttet.');
+            case 'utfall':
+                return this.handel.svar(j, p[1]);
             case 'flytt':
                 return this.lagKode(j, p[1]);
             case 'flyttet':
@@ -848,6 +879,10 @@ export class Tjener {
             naa = this.klokke(),
             sek = klem((naa - j.l.sist) / 1000, 1, 4 * 3600);
         if (!ny || ny.v !== 1 || !gyldig(ny)) return;
+        // Sendte eleven dette før hen fikk vite at byttet var gjort, gjør vi det ferdig her.
+        if (j.l.utfall) taImotUtfall(ny, j.l.utfall);
+        // En kopi fra før byttet ville gitt eleven tingene tilbake en gang til.
+        if (forGammel(ny, for_)) return;
         // En eldre nettside, eller en eldre lagring, kan ha den gamle stigen i Slåss.
         nyKamp(for_);
         nyKamp(ny);
@@ -858,8 +893,15 @@ export class Tjener {
                     (a, p) => a + p.lonn.xp.reduce((m, [q, n]) => m + (q === f ? n : 0), 0),
                     0
                 ),
-            tak = for_.penger + 120 + sek * 8 + nye.reduce((a, p) => a + p.lonn.mynter, 0);
-        ny.penger = klem(Math.round(ny.penger), 0, tak);
+            tak =
+                for_.penger +
+                (for_.bytte?.penger ?? 0) +
+                120 +
+                sek * 8 +
+                nye.reduce((a, p) => a + p.lonn.mynter, 0);
+        // Penger som er låst i et bytte, teller med. Ellers kunne noen gi bort penger som ikke finnes.
+        if (ny.bytte) ny.bytte.penger = Math.min(ny.bytte.penger, Math.floor(tak));
+        ny.penger = klem(Math.round(ny.penger), 0, tak - (ny.bytte?.penger ?? 0));
         for (const k in for_.xp) {
             const f = k as keyof Spiller['xp'];
             ny.xp[f] = klem(
@@ -890,6 +932,7 @@ export class Tjener {
     }
     /** Eleven begynner helt på nytt: samme navn, men en ny figur på stranda. Tomta blir ledig for andre. */
     private forfra(j: Inne) {
+        this.handel.slutt(j.id, 'Den andre gikk fra byttet.');
         const t = this.teiger.get(j.id);
         if (t) {
             this.teiger.delete(j.id);
@@ -1494,7 +1537,10 @@ export class Tjener {
                 j.ur = this.naa + (j.urNr++ < 8 ? 2.5 : 90);
                 j.ko.push(['ur', this.klokke()]);
             }
-        if (this.runde % 4 === 0) this.hvemErNaer(alle);
+        if (this.runde % 4 === 0) {
+            this.hvemErNaer(alle);
+            this.handel.steg();
+        }
         for (const [rom, f] of this.felt) this.stegFelt(rom, f, dt);
         this.sidenVerden += dt;
         this.sidenLagring += dt;
@@ -1657,6 +1703,7 @@ const gyldig = (s: Spiller) =>
     gyldigSekk(s.sekk) &&
     Array.isArray(s.bank) &&
     gyldigSekk(s.bank) &&
+    gyldigLaas(s.bytte) &&
     typeof s.xp === 'object' &&
     typeof s.gjort === 'object' &&
     typeof s.kart === 'string' &&

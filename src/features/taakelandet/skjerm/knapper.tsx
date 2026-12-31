@@ -219,6 +219,7 @@ export const Bruk = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
 export const Folge = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
     const oppe = useVelg(s, (q) => !!q.nett?.oppe),
         spor = useVelg(s, (q) => q.nett?.spor?.navn ?? ''),
+        bytter = useVelg(s, (q) => q.nett?.bytte.spor?.navn ?? ''),
         svarer = useVelg(s, (q) => !!spor && q.tavle.s.bruk.startsWith(svar(spor)));
     useVelg(s, (q) => q.nett?.folge.map(([id, navn]) => id + navn).join() ?? '');
     const n = s.nett;
@@ -232,6 +233,16 @@ export const Folge = ({ s, beroring }: Omit<Felles, 'ikon'>) => {
                     {!beroring && <kbd>G</kbd>}
                     {svar(spor)}
                 </button>
+            )}
+            {bytter && (
+                <>
+                    <button type="button" onClick={() => n.bytte.svarJa()}>
+                        Bytt ting med {bytter}
+                    </button>
+                    <button type="button" className="nei" onClick={() => n.bytte.svarNei()}>
+                        Nei takk
+                    </button>
+                </>
             )}
             {andre.map(([id, navn]) => (
                 <span key={id} className="navn">

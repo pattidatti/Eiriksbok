@@ -1,0 +1,107 @@
+/* Byttet mellom to elever. */
+.taake-bytte {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 2.4em;
+}
+.taake-bytte h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 0;
+}
+.taake-bytte h3 em {
+    color: #3d5a24;
+    font-size: 0.85em;
+    font-style: normal;
+}
+.taake-bytte section {
+    min-width: 0;
+    padding: 0.5em 0.7em;
+    border: 1px solid #8a6a3a66;
+    border-radius: 6px;
+}
+.taake-bytte section.ja {
+    border-color: #3d5a24;
+    box-shadow: 0 0 0 1px #3d5a24;
+}
+.taake-bytte ul {
+    min-height: 4.4em;
+}
+.taake-bytte li {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 3.4em;
+    line-height: 1.15;
+}
+.taake-bytte li > span:not(.taake-rute) {
+    flex: 1;
+    min-width: 0;
+}
+.taake-bytte .taake-rute {
+    flex: none;
+    width: 3.2em;
+    height: 3.2em;
+}
+.taake-bytte li > svg {
+    flex: none;
+    width: 1.8em;
+    height: 1.8em;
+    margin: 0 0.7em;
+}
+.taake-vindu .taake-bytte li button:not(.naken) {
+    min-width: 44px;
+    padding: 0.2em 0.5em;
+}
+.taake-bytte .tomt,
+.taake-bytte .verdt {
+    color: var(--blekklys);
+}
+.taake-kobber {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: 0.6em;
+}
+.taake-kobber span {
+    margin-right: 0.8em;
+}
+.taake-kobber svg {
+    display: inline;
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: -0.25em;
+}
+.taake-vindu .taake-kobber button:not(.naken) {
+    min-width: 44px;
+    padding: 0.2em 0.6em;
+}
+.taake-godta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 1em;
+    padding: 0.5em 0 0.2em;
+    font-weight: 700;
+}
+/* Åpen Fold og smalere: de to sidene blir stående ved siden av hverandre, men knappene går under. */
+@container vindu (max-width: 760px) {
+    .taake-bytte {
+        gap: 0 0.6em;
+    }
+    .taake-bytte li {
+        flex-wrap: wrap;
+        padding: 0.2em 0;
+    }
+}
+@container vindu (max-width: 520px) {
+    .taake-bytte {
+        grid-template-columns: 1fr;
+        gap: 0.6em;
+    }
+    .taake-bytte ul {
+        min-height: 0;
+    }
+}
