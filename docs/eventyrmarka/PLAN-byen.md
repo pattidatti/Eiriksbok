@@ -1,6 +1,6 @@
 # Eventyrmarka: Lyktestad, den nye byen
 
-Status: plan, 30. desember 2026. Ikke bygd ennå. Koden ligger i `src/features/taakelandet/`.
+Status: 31. desember 2026. Byen står i landet, uten folk, tjenester, oppdrag og underby. Koden ligger i `src/features/taakelandet/`.
 
 **Les [`VERDENSPLAN.md`](VERDENSPLAN.md) først.** Den bestemmer hvilken rolle Lyktestad har, og når den bygges: etter Storskogen og Kysten.
 
@@ -30,7 +30,7 @@ Lysene hjelper deg også å finne fram, for hver bydel har sin farge og sitt teg
 
 Andre navn som passer: **Elvestad**, **Tåkeborg**, **Storvad**.
 
-Dagens by heter bare «Byen». Den trenger også et navn når det blir to. Forslag: **Lindetorp**, etter det store treet på torget.
+Dagens by heter **Klokkeheim** (valgt 31.12.2026), etter klokketårnet. I resten av planen er «den gamle byen» Klokkeheim.
 
 ## 3. Seks bydeler
 
@@ -141,6 +141,10 @@ Hvert steg kan legges ut alene.
 2. **Bygg om torget i den gamle byen.** *(Torget er bygd. Vertshuset kan du ikke gå inn i ennå.)* Stort og åpent, uten telt, etter reglene i del 4. Vertshuset blir det første huset du kan gå inn i. Her finner vi ut om plass, kamera, dør og fart er bra nok på ekte maskiner, før vi bygger en hel by på samme måte.
 3. **Rydd i koden.** I dag regner 46 filer med at det bare finnes én by, og at den er rund og ligger midt på kartet. Spillet skal se helt likt ut etterpå.
 4. **Byen i grått.** Gater, høyder, murer og enkle hus, bare synlig med `?by=ny` når du spiller alene. Du går rundt og sier hva som er for stort, trangt eller kjedelig. Farten måles.
+   **Bygd 31.12.2026** (`regler/nyby.ts` og `scene/nyby.ts`): `?by=ny` viser den, `&natt` begynner om kvelden, og `&hus=ekte` bytter til husene fra Byen, som er like tunge som ferdige hus. Ingenting lagres, og tjeneren er ikke med. 184 hus, 52 åpne.
+   Målt i sky-økt på Vanlig, verste retning: 279 000 trekanter på Torget med ekte hus, mot 391 000 på torget i Byen, og omtrent like mange tegnekall. Lyktestad mangler folk og boder, som kommer oppå. En ekte Chromebook er ikke prøvd ennå.
+   **Torget pyntet 31.12.2026** (`scene/nybytorg.ts`): husene på Torget har puss, bindingsverk, vinduer og takstein, markedet har to åpne haller med boder, og vertshuset har bord utenfor. Folk og tjenester (salg, bank, verksteder) er ikke med, for de hører til steg 3.
+   **I landet for alle 31.12.2026** (etter ja fra Eirik): byen står der uten `?by=ny`. Alle seks bydelene er pyntet. Den bygges litt av gangen når du nærmer deg, og langveisfra tegnes bare tårnet. Står du eller sekken din i et hus fra en gammel lagring, flyttes dere ut i gata, og gamle tomter der byen står, flyttes. Portene er åpne, og det finnes ingen dører du kan bli stengt inne bak.
 5. **Åpningen.** Torget, Bryggene og Storlykta er ferdige, med Kjellerne og Skyggen som stakk av. Tåka letter for alle samtidig. De fire andre bydelene ligger fortsatt i tåke.
 6. **En bydel om gangen.** Hver kommer med egne hus, et oppdrag og mer av Underbyen: Krokene, Smiene, Hagene, Lyktehøyden.
 7. **Flytt det som hører til senere i spillet.**

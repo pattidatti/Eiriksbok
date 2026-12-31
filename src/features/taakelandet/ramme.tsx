@@ -3,7 +3,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { dempet, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
-import { Vinduet, useDra } from './dra';
+import { KANTENE, Vinduet, useDra } from './dra';
 import { folkebilde, hils } from './hilsener';
 import { BYRADIUS } from './regler/kart';
 import type { Mester } from './regler/prover';
@@ -50,6 +50,7 @@ export const Ramme = ({
     topp,
     fot,
     utbrett,
+    strekkbar,
     children,
 }: {
     s: Spill;
@@ -67,6 +68,8 @@ export const Ramme = ({
     fot?: ReactNode;
     /** Innholdet fyller hele sida, og tittelen ligger oppå. */
     utbrett?: boolean;
+    /** Kan dras større og mindre i kantene. */
+    strekkbar?: boolean;
     children: ReactNode;
 }) => {
     const [person] = useState(() =>
@@ -79,7 +82,7 @@ export const Ramme = ({
         [borte, settBorte] = useState(false),
         [demp] = useState(() => dempet(s)),
         id = useContext(Vinduet),
-        { boks, haandtak } = useDra(id),
+        { boks, haandtak, kanten } = useDra(id),
         lag = useVelg(s, (q) => q.tavle.s.vinduer.indexOf(id)),
         fjes = person && !borte;
     return (
@@ -140,6 +143,10 @@ export const Ramme = ({
                     </p>
                 )}
                 {faner && <nav className="taake-faner">{faner}</nav>}
+                {strekkbar &&
+                    KANTENE.map((k) => (
+                        <i key={k} className={`taake-kant ${k}`} aria-hidden {...kanten(k)} />
+                    ))}
             </div>
         </div>
     );

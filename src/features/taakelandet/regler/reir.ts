@@ -14,6 +14,7 @@ import {
     veiVed,
     type Land,
 } from './kart';
+import { vedNyby } from './nyby';
 import {
     BAKHOLDTID,
     FOLGE,
@@ -45,6 +46,7 @@ import { iElvoppdrag } from './elvfolk';
 import { iHusoppdrag } from './husfolk';
 import { iSkogoppdrag } from './skogfolk';
 import { rutetall } from './tall';
+import { paaFeltet } from './tomter';
 
 export { REIR };
 /** Hvor tett det er med reir, og hvem som bor der: slag, fra og til hvor mange, og hvor stor del av reirene. */
@@ -118,6 +120,7 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
     if (!b || rutetall(i, j, 23) > b.tett * trykk) return null;
     if (Math.hypot(x, z) < BYRADIUS + 62 || Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 50)
         return null;
+    if (vedNyby(x, z, 45)) return null;
     if (storleirNaer(x, z, 60) || festningNaer(x, z, 95) || gruveVed(x, z, 62)) return null;
     if (hoyde(x, z) < 2 || veiVed(x, z).d < 24 || elvVed(x, z).d < 14) return null;
     if (Math.hypot(hoyde(x + 4, z) - hoyde(x - 4, z), hoyde(x, z + 4) - hoyde(x, z - 4)) / 8 > 0.6)
@@ -128,7 +131,8 @@ export const reirI = (i: number, j: number, trykk = 1): Reir | null => {
         iAasoppdrag(x, z, 20) ||
         iElvoppdrag(x, z, 20) ||
         iHusoppdrag(x, z, 20) ||
-        gardVed(x, z, 60)
+        gardVed(x, z, 60) ||
+        paaFeltet(x, z, 14)
     )
         return null;
     const rute = `${i},${j}`;
@@ -245,6 +249,7 @@ export const flokkI = (i: number, j: number): Vandring | null => {
             return null;
         if (storleirNaer(x, z, 75) || festningNaer(x, z, 110) || gruveVed(x, z, 85)) return null;
         if (STED.some((s) => s.i && iBaseland(s.i, x, z, 45)) || gardVed(x, z, 90)) return null;
+        if (paaFeltet(x, z, RUNDE)) return null;
         // De skal ikke rusle inn midt i en historie på Åsene eller ved Elva.
         if (
             iAasoppdrag(x, z, RUNDE + 15) ||

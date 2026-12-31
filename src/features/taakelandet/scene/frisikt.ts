@@ -147,6 +147,18 @@ export class Frisikt {
     }
 }
 
+const NDC = new T.Vector3();
+/**
+ * Er punktet utenfor kanten av bildet? Ser du opp mot himmelen, er hodet ditt under bildet. Da er det ingenting
+ * som står i veien, og kameraet skal ikke flytte seg.
+ */
+export const utenfor = (p: T.Vector3, kam: T.Camera) => {
+    NDC.copy(p).applyMatrix4(kam.matrixWorldInverse);
+    if (NDC.z >= 0) return true;
+    NDC.applyMatrix4(kam.projectionMatrix);
+    return Math.max(Math.abs(NDC.x), Math.abs(NDC.y)) > 0.97;
+};
+
 /**
  * En usynlig prikk i hodet ditt. Den tegnes etter verden og før figurene, så verken hatten din eller en venn
  * teller som noe i veien. Skjermkortet svarer et par bilder etterpå, og vi venter aldri på det.
@@ -156,9 +168,12 @@ export class Oye {
     private q: WebGLQuery | null = null;
     private spurt = false;
     private spor = true;
+    private ute = false;
     private g: WebGL2RenderingContext;
+    private kam: T.Camera;
     constructor(til: T.Object3D, g: WebGL2RenderingContext, kam: T.Camera) {
         this.g = g;
+        this.kam = kam;
         const form = new T.BufferGeometry().setAttribute(
             'position',
             new T.Float32BufferAttribute([0, 0, 0], 3)
@@ -195,14 +210,16 @@ export class Oye {
             dz = c.z - z,
             n = Math.min(0.3, Math.hypot(dx, dy, dz) * 0.4) / (Math.hypot(dx, dy, dz) || 1);
         this.m.position.set(x + dx * n, y + dy * n, z + dz * n);
-        this.m.visible = this.spor;
+        this.ute = utenfor(this.m.position, this.kam);
+        this.m.visible = this.spor && !this.ute;
     }
-    /** Svaret på det siste spørsmålet, eller null hvis det ikke har kommet. */
+    /** Svaret på det siste spørsmålet, eller null hvis det ikke har kommet. Utenfor bildet er ingenting i veien. */
     svar(): boolean | null {
-        const { g, q } = this;
-        if (!q || !this.spurt || !g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE)) return null;
-        this.spurt = false;
-        return !!g.getQueryParameter(q, g.QUERY_RESULT);
+        const { g, q } = this,
+            klart = q && this.spurt && g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE);
+        if (klart) this.spurt = false;
+        if (this.ute) return true;
+        return klart ? !!g.getQueryParameter(q, g.QUERY_RESULT) : null;
     }
     /** Når kameraet er et annet sted enn bak deg, spør vi ikke. */
     settPaa(ja: boolean) {

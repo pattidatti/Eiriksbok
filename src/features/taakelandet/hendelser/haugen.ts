@@ -491,7 +491,11 @@ export class Borghild {
         const v = Math.atan2(HAUGEN.x - BORGHILD.x, HAUGEN.z - BORGHILD.z);
         s.flyttTil(BORGHILD.x - 6, BORGHILD.z - 3, v);
         this.folger = -1;
-        s.feiring.start('Trollungen er våken', 'Byen er trygg, og huset er hjemme', 'tegn:hule');
+        s.feiring.start(
+            'Trollungen er våken',
+            'Klokkeheim er trygg, og huset er hjemme',
+            'tegn:hule'
+        );
         s.tavle.endret();
     }
 

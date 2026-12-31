@@ -266,11 +266,22 @@
 .taake-valget .trengs .mangler img {
     opacity: 0.55;
 }
-.taake-vindu .taake-valget > button {
+.taake-vindu .taake-valget > button,
+.taake-vindu .taake-bekreft > button {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+}
+/* Tilbake til venstre, det du har valgt å bytte til rett ved siden av. */
+.taake-bekreft {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6px;
+}
+.taake-bildevalg button {
+    /* Så navnet under bildet går klar av kanten som toner ut. */
+    scroll-margin-bottom: 20px;
 }
 .taake-vindu .taake-bildevalg {
     grid-template-columns: repeat(3, 1fr);
@@ -278,6 +289,9 @@
 .taake-vindu .taake-styring .taake-mus {
     width: 4.6em;
     height: 5.8em;
+}
+.taake-vindu .taake-styring .taake-trackpad {
+    width: 6.6em;
 }
 .taake-vindu .taake-styring .mus {
     margin-bottom: 8px;

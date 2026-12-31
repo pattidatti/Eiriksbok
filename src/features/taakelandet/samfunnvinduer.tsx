@@ -6,7 +6,9 @@ import { Kart } from './kartvindu';
 import { STED } from './regler/kart';
 import { skjotepris } from './regler/prover';
 import { nykommer } from './regler/rolig';
+import { FLYTTEPRIS } from './regler/flytting';
 import { BYGG, benkene, gaarForbi, type Hvem } from './regler/teig';
+import { grendVed } from './regler/tomter';
 import type { Spill } from './spill';
 import { Ramme } from './ramme';
 
@@ -27,6 +29,7 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
             }
             bred
             utbrett={!rom}
+            strekkbar={!rom}
         >
             <Kart s={s} rom={rom} />
             {rom && (
@@ -72,13 +75,14 @@ export const Tomtekontor = ({ s }: Felles) => {
                 </p>
             ) : sp.skjote ? (
                 <p className="ingress">
-                    Landet er ditt. Gå ut og finn et sted du liker, og trykk E der.
+                    Papiret er ditt. Følg pila til de ledige tomtene. Det står skilt på dem.
                 </p>
             ) : (
                 <>
                     <p className="ingress">
-                        Dette papiret gir deg et stykke land. Du velger selv hvor. Det er 36 meter
-                        på hver side, og ingen kan ta det fra deg.
+                        Dette papiret gir deg en tomt på Nybyggerfeltet, øst for Klokkeheim, eller i
+                        en grend ved basene. Du velger hvilken. Den er 36 meter på hver side, og
+                        ingen kan ta den fra deg.
                     </p>
                     <div className="taake-knapperad">
                         <button
@@ -114,6 +118,52 @@ export const Tomtekontor = ({ s }: Felles) => {
                     </ul>
                 </>
             )}
+        </Ramme>
+    );
+};
+/** En ledig tomt. Ingenting er ditt før du sier ja her. */
+export const Ledigtomt = ({ s }: Felles) => {
+    useSpill(s);
+    const S = s.samfunn,
+        t = S.sett;
+    if (!t) return null;
+    const naboer = S.naboerVed(t),
+        { teig, penger } = s.sp,
+        raad = !teig || penger >= FLYTTEPRIS;
+    return (
+        <Ramme
+            s={s}
+            tittel={teig ? 'Vil du flytte hit?' : 'Vil du bo her?'}
+            under={`En ledig tomt i ${grendVed(t.x, t.z)?.navn ?? 'grenda'}.`.replace(
+                'i Nybygger',
+                'på Nybygger'
+            )}
+        >
+            <p className="ingress">
+                {teig
+                    ? `Huset og alt du har bygd, blir med. ${teig.navn} blir ledig for andre.`
+                    : `Du kan bare ha én tomt. Vil du flytte senere, koster det ${FLYTTEPRIS} kobber.`}
+            </p>
+            <p className="fot">
+                {!raad && `Du har ${penger} kobber, og det koster ${FLYTTEPRIS} å flytte. `}
+                {`Det er ${Math.round(Math.hypot(t.x, t.z) / 10) * 10} meter til torget i Klokkeheim. `}
+                {naboer
+                    ? `Her får du ${naboer} ${naboer === 1 ? 'nabo' : 'naboer'}.`
+                    : 'Du blir den første som bor akkurat her.'}
+            </p>
+            <div className="taake-knapperad">
+                <button
+                    type="button"
+                    className="hoved"
+                    disabled={!raad}
+                    onClick={() => S.taTomta()}
+                >
+                    {teig ? `Flytt hit for ${FLYTTEPRIS} kobber` : 'Ja, her vil jeg bo'}
+                </button>
+                <button type="button" onClick={() => s.vindu(null)}>
+                    {teig ? 'Nei, jeg blir der jeg bor' : 'Nei, jeg ser videre'}
+                </button>
+            </div>
         </Ramme>
     );
 };

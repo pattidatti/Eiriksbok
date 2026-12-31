@@ -11,7 +11,7 @@ import type { Spill } from './spill';
 
 const STI = '/oving/taakelandet';
 const STEDER: Record<string, string> = {
-    by: 'I byen',
+    by: 'I Klokkeheim',
     hule: 'Nede i en hule',
     hav: 'Ute på havet',
     dal: 'I Dalen',

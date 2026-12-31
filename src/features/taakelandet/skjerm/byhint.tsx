@@ -11,7 +11,7 @@ export const Byhint = ({ s, beroring }: { s: Spill; beroring: boolean }) => {
     if (!hint || spurt) return null;
     return (
         <button type="button" className="taake-byhint" onClick={() => s.vindu('kart')}>
-            Finn folk i byen
+            Finn folk i Klokkeheim
             {!beroring && <kbd>M</kbd>}
         </button>
     );

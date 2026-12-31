@@ -161,6 +161,7 @@ import { Fartspanel } from './fartspanel';
 import type { Finvalg } from './bildevalg';
 import { Fartsvakt, Kortmaaler, SPARETID, Skjermfart } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
+import { Skinn } from './scene/skinn';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
 import { plukkbart } from './plukkbart';
@@ -224,6 +225,9 @@ import { overSkiltet } from './scene/skilt';
 import { bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
+import { BYMIDT, NYBY, nybyUtenGress, utAvByen } from './regler/nyby';
+import { elvFraByen } from './regler/kart';
+import { Nyby } from './scene/nyby';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
@@ -344,6 +348,8 @@ export class Spill {
     private historiene = Object.values(this.historier);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
+    /** Lyktestad i grått. Bare med ?by=ny. */
+    nyby: Nyby | null = null;
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
     private readonly morgen: Morgen;
@@ -379,6 +385,7 @@ export class Spill {
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
+    private skinn!: Skinn;
     private lykt = new T.PointLight('#ffd9a0', 0, 19, 1.3);
     private ramme = 0;
     private sist = 0;
@@ -474,6 +481,7 @@ export class Spill {
         g.toneMappingExposure = STIL.eksponering;
         this.emner = lagEmner(g);
         this.himmel = new Himmel(this.scene, hoy ? 2048 : 1024);
+        this.himmel.stemning = this.finvalg.stemning / 100;
         this.grafikk = new Grafikk(g, this.scene, this.kamera.c, this.himmel);
         this.scene.add(this.ute, this.lykt);
         this.vaer = new Vaer(this);
@@ -551,6 +559,8 @@ export class Spill {
             this.scene.add(l);
         }
         this.grafikk.lamper = [...this.lys, ...this.effekter.brann];
+        this.skinn = new Skinn(this.scene);
+        this.rydd.push(() => this.skinn.dispose());
         this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
         this.skatter = new Skattene(this);
@@ -564,7 +574,21 @@ export class Spill {
         Klynge.skarphet = hoy ? 1 : 0.5;
         // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
         const { tora } = OYSTED;
-        this.flyttTil(sp.x, sp.z, this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : Math.PI);
+        // Lyktestad er ny. Sto du eller sekken din der det nå er et hus, flyttes dere ut i gata.
+        for (const q of [sp, ...this.hauger.filter((h) => !h.hule)]) {
+            const ut = utAvByen(q.x, q.z, elvFraByen);
+            if (ut) Object.assign(q, ut);
+        }
+        // Står du alt i byen, bygges hele byen nå, så ingen vegger dukker opp rundt deg etterpå.
+        if (NYBY.paa && Math.hypot(sp.x - BYMIDT.x, sp.z - BYMIDT.z) < 450) {
+            this.nyby = new Nyby(this);
+            this.nyby.fortsett();
+        }
+        this.flyttTil(
+            sp.x,
+            sp.z,
+            this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : NYBY.prove ? -0.95 : Math.PI
+        );
         // Sluttet du på ei brygge eller ei bru, står du oppå den igjen, ikke i vannet under.
         this.oya.begynn();
         const vann = vannflate(sp.x, sp.z),
@@ -591,8 +615,10 @@ export class Spill {
                 const v = truffet(this, x, y, finger);
                 if (v) this.sePaa(v);
                 return !!v;
-            }
+            },
+            () => this.tavle.sett({ trackpad: this.styring.trackpad })
         );
+        this.tavle.sett({ trackpad: this.styring.trackpad });
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
         // Mister vi skjermkortet på Høy eller Ultra, var det for mye. Da begynner vi igjen med Vanlig.
@@ -728,6 +754,7 @@ export class Spill {
     private W = new Float32Array(6);
     private gress(x: number, z: number) {
         if (Math.hypot(x, z) < BYRADIUS + 3 || veiVed(x, z).d < 3.4) return false;
+        if (NYBY.paa && nybyUtenGress(x, z, elvFraByen)) return false;
         const e = elvVed(x, z);
         if (e.d < e.bred + 2) return false;
         const w = markI(x, z, this.W);
@@ -1093,6 +1120,12 @@ export class Spill {
         this.skala = skarphet * Math.min(devicePixelRatio, this.maksSkala);
         this.passe();
         this.kort.nullstill();
+    }
+    /** Lys og tåke skrus opp og ned mens du ser på. */
+    settStemning(stemning: number) {
+        this.finvalg = { ...this.finvalg, stemning };
+        lagreFinvalg(this.finvalg);
+        this.himmel.stemning = stemning / 100;
     }
     /** Skogen, skyggene og lyset i lufta lages når spillet åpner seg, så da må det åpnes på nytt. */
     byttFint(v: Finvalg) {
@@ -3228,6 +3261,14 @@ export class Spill {
         this.kongesal.kamera();
         this.skatter.kamera();
         this.lyktene();
+        this.skinn.sol(
+            this.jeg.x,
+            this.jeg.z,
+            markI(this.jeg.x, this.jeg.z, this.W)[1],
+            this.himmel.sol.color,
+            this.hule || this.himmel.iHus ? 1 : this.himmel.under,
+            this.himmel.stemning
+        );
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
         // Viser kameraet noe annet enn deg, skal ingenting vike.
@@ -3314,6 +3355,7 @@ export class Spill {
                       .concat(this.bryllup.lys)
                 : [
                       ...this.by.lykter.map((p) => ({ p, k: n })),
+                      ...(this.nyby?.lykter ?? []).map((p) => ({ p, k: n })),
                       ...this.by.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.lykter.map((p) => ({ p, k: n })),
@@ -3334,6 +3376,12 @@ export class Spill {
                     (b.p.x - c.x) ** 2 -
                     (b.p.z - c.z) ** 2
             );
+        // Prøvebyen har sine egne skinn rundt lyktene.
+        const egne = new Set<object>(this.nyby?.lykter ?? []);
+        this.skinn.lys(
+            this.hule ? [] : egne.size ? naer.filter((o) => !egne.has(o.p)) : naer,
+            this.himmel.stemning
+        );
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
             : [
@@ -3691,7 +3739,7 @@ export class Spill {
             kartrom: ['Gå inn i kartrommet', 'kartrom'],
             skyss: ['Spør om skyss', 'skyss'],
             speil: ['Prøv klær', 'speil'],
-            veiviser: ['Finn noen i byen', 'kart'],
+            veiviser: ['Finn noen i Klokkeheim', 'kart'],
             kiste: ['Åpne kista di', 'bank'],
             vertshus: ['Gå inn på vertshuset', 'vertshus'],
             vakt: [this.mestrene.tilbud('vaktsjef') || 'Snakk med Sigrun', 'mester'],
@@ -3893,6 +3941,10 @@ export class Spill {
             naturtid = klem(6.5 - (performance.now() - fra), 0.8, 4);
             this.natur.voks(this.naa);
             this.by.steg(dt, this.kamera.c);
+            // Byen bygges først når du er på vei dit.
+            if (NYBY.paa && !this.nyby && Math.hypot(j.x - BYMIDT.x, j.z - BYMIDT.z) < 450)
+                this.nyby = new Nyby(this);
+            this.nyby?.steg(this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, naturtid);
         } else {
@@ -4033,6 +4085,7 @@ export class Spill {
         this.terreng.dispose();
         this.natur.dispose();
         this.by.dispose();
+        this.nyby?.dispose();
         this.byliv.dispose();
         this.samfunn.dispose();
         this.funn.dispose();

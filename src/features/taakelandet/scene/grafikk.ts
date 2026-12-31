@@ -409,7 +409,10 @@ export class Grafikk {
         /* strålene */
         const r = u.straaler.u,
             dag = 1 - H.sky * 0.85,
-            styrke = (bland(1, 0.34, natt) * (0.55 + 0.6 * lavt + 0.5 * skog) + taake * 0.3) * dag;
+            styrke =
+                (bland(1, 0.34, natt) * (0.55 + 0.6 * lavt + 0.5 * skog) + taake * 0.3) *
+                dag *
+                H.stemning;
         A.copy(felles.disSol.value);
         r.solF.value
             .copy(A)
@@ -441,7 +444,7 @@ export class Grafikk {
             );
             (r.lampeF.value as T.Vector3[])[n++]
                 .set(p.color.r, p.color.g, p.color.b)
-                .multiplyScalar(p.intensity * dugg);
+                .multiplyScalar(p.intensity * dugg * H.stemning);
         }
         r.lamperU.value = n;
         r.myeU.value = this.luftstyrke;

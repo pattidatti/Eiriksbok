@@ -19,14 +19,24 @@ export type Finvalg = {
     skygge: number;
     /** Strålene og tåka i lufta. 0 er av. Bare på Høy og finere. */
     luft: number;
+    /** Hvor mye stemning av lys og tåke, i prosent. 0 er klart vær. */
+    stemning: number;
 };
-export const STANDARD: Finvalg = { fart: 60, skarphet: 0, natur: -1, skygge: -1, luft: -1 };
+export const STANDARD: Finvalg = {
+    fart: 60,
+    skarphet: 0,
+    natur: -1,
+    skygge: -1,
+    luft: -1,
+    stemning: 100,
+};
 const LOVLIG: Record<keyof Finvalg, number[]> = {
     fart: [0, 30, 60],
     skarphet: [0, 0.6, 0.8, 1],
     natur: [-1, 1, 2, 3, 4],
     skygge: [-1, 2, 3, 4],
     luft: [-1, 0, 2, 3, 4],
+    stemning: [0, 25, 50, 75, 100, 125, 150, 175, 200],
 };
 /** Bare tall vi kjenner slipper gjennom. Resten blir som standard. */
 export const ryddFinvalg = (v: unknown): Finvalg => {

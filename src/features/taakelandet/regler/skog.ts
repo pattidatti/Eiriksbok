@@ -4,6 +4,7 @@
 import { LEIR, STORVARDEN, TROLLPLASS, VOGNA } from './aasfolk';
 import { BAATEN, LEIR as ELVLEIR, PLASSEN, SIVET, ULVEKRUKKA, VRAKET } from './elvfolk';
 import { BASERADIUS } from './baser';
+import { NYBY, nybyOpptatt } from './nyby';
 import {
     BYRADIUS,
     DALGROTTA,
@@ -16,6 +17,7 @@ import {
     hoyde,
     landIPunkt,
     veiVed,
+    elvFraByen,
 } from './kart';
 import { funnRundt } from './funn';
 import { tjernVed } from './former';
@@ -44,6 +46,8 @@ const FLYVEI: [number, number][] = [
     [-128, 152],
 ];
 export const ENGA = { x: -128, z: 152 };
+/** Midten av Nybyggerfeltet, rett ved veien østover fra Byen. Her er skogen hogd, så du ser tomtene. */
+export const FELTET = { x: 240, z: -150 };
 export const linjeavstand = (x: number, z: number) => {
     let best = 1e9;
     for (let i = 1; i < FLYVEI.length; i++) {
@@ -73,11 +77,25 @@ const RYDDET: [{ x: number; z: number }, number][] = [
 ];
 const ryddet = (x: number, z: number) =>
     RYDDET.reduce((t, [p, r]) => Math.min(t, jevn(Math.hypot(p.x - x, p.z - z), r, r + 6)), 1);
+/** Midten av grendene ved Åsene, Elva og Skogkanten. Her er det hogd, så husene synes. Se tomter.ts. */
+export const GRENDEMIDT = [
+    { x: 1481, z: -56 },
+    { x: -1490, z: 678 },
+    { x: -2973, z: 243 },
+];
+const iGrend = (x: number, z: number) => {
+    for (const g of GRENDEMIDT) {
+        const d = Math.hypot(g.x - x, g.z - z);
+        if (d < 125) return 0.06 + 0.94 * jevn(d, 80, 125);
+    }
+    return 1;
+};
 /** Hvor mye skog det er lov med her, 0-1: åpent ved byen, under flyveien, på enga og på stupet. */
 export const apent = (x: number, z: number) => {
     const by = Math.hypot(x, z);
-    if (by > 420) return ryddet(x, z);
+    if (by > 420) return Math.min(ryddet(x, z), iGrend(x, z));
     let t = 0.12 + 0.88 * jevn(by, 92, 190);
+    t *= 0.05 + 0.95 * jevn(Math.hypot(x - FELTET.x, z - FELTET.z), 85, 135);
     if (z > 90) {
         t *= jevn(linjeavstand(x, z), 21, 36) * jevn(Math.hypot(x - ENGA.x, z - ENGA.z), 36, 54);
         t *= jevn(Math.hypot(x - UTKIKKEN.x, z - UTKIKKEN.z), 27, 40);
@@ -140,6 +158,7 @@ export const tetthet = (x: number, z: number, h: number) =>
 
 /** Er det plass her, med `kant` meter ekstra til veier, elver og steder? */
 export const ledig = (x: number, z: number, h: number, kant: number, bratt: number) => {
+    if (NYBY.paa && nybyOpptatt(x, z, kant, elvFraByen)) return false;
     if (h < 1.6 || x * x + z * z < (BYRADIUS + 7 + kant) ** 2) return false;
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z + 8) < 31 + kant) return false;
     if (Math.hypot(x - LEIRTAKET.x, z - LEIRTAKET.z) < 22 + kant) return false;

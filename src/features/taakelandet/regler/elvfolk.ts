@@ -236,7 +236,7 @@ export const ELVBOKA: Bok<Elvoppdrag> = {
                 {
                     gjort: 'Fant Jon i Dalgrotta',
                     skal: 'Finn Jon i det sjette rommet i Dalgrotta',
-                    raad: 'Skyssen til Byen er raskest',
+                    raad: 'Skyssen til Klokkeheim er raskest',
                 },
                 { gjort: 'Slåss sammen med Jon', skal: 'Slåss sammen med Jon' },
                 { gjort: 'Så Jon komme hjem', skal: 'Gå hjem til Eilif og Jon' },

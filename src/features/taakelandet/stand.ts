@@ -19,6 +19,8 @@ export type Vindu =
     | 'bank'
     | 'kart'
     | 'tomt'
+    /** En ledig tomt. Her sier du ja. */
+    | 'ledigtomt'
     | 'vertshus'
     | 'krukkebok'
     | 'meny'
@@ -118,6 +120,8 @@ export type Stand = {
     utenMusikk: boolean;
     /** Telefonen skal ikke riste. */
     utenRist: boolean;
+    /** Eleven har bare trackpad. Da viser vinkene taster i stedet for museknapper. */
+    trackpad: boolean;
     /** En kort forklaring på hvorfor noe ikke går. */
     tips: string;
     /** Det du holder på å bygge. */
@@ -156,6 +160,7 @@ export class Tavle {
         tomt: null,
         klar: false,
         ...hentLydvalg(),
+        trackpad: false,
         tips: '',
         bygger: null,
         vink: null,

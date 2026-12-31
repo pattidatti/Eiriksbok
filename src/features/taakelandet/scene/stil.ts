@@ -20,8 +20,11 @@ export type Stemning = {
     /** Hvor mye av «Gyllen kveld» det er i bildet. */
     gull?: number;
 };
-/** Lufta i en landsdel: farge, hvor mye den slår inn, hvor mye tettere disen er, ekstra lav tåke, og lyset i skyggene. */
-export type Luft = [string, number, number, number, number];
+/**
+ * Lufta i en landsdel: farge, hvor mye den slår inn, hvor mye tettere disen er, ekstra lav tåke, lyset i skyggene,
+ * hvor mye det fjerne får luftfargen (dybden), og fargen sola får der og hvor mye.
+ */
+export type Luft = [string, number, number, number, number, number, string, number];
 type Tre3 = [number, number, number];
 
 export type Stil = {
@@ -141,13 +144,14 @@ export const STIL: Stil = {
         { t: 21,   sol: '#8fb0dc', styrke: 1.0,  opp: '#5c79a8', ned: '#23282f', fyll: 1.5,  topp: '#0c1524', dis: '#223042', varm: '#4e6587', natt: 1,    lav: 0.004 },
         { t: 24,   sol: '#8fb0dc', styrke: 1.0,  opp: '#5c79a8', ned: '#23282f', fyll: 1.5,  topp: '#0a1220', dis: '#1e2c3e', varm: '#4a6184', natt: 1,    lav: 0.0035 },
     ],
+    // prettier-ignore
     luft: [
-        ['#a8b4ba', 0, 1, 0, 1.22],
-        ['#7f8d86', 0.3, 1.7, 0.002, 1.85],
-        ['#a9b9c0', 0.15, 1.2, 0.0006, 1.22],
-        ['#b9c6d2', 0.25, 1.4, 0, 1.15],
-        ['#6e4a3a', 0.6, 2.4, 0.0016, 1.2],
-        ['#5f6a78', 0.7, 5.2, 0.013, 1.35],
+        ['#b7c3a2', 0.3,  1,   0.0005, 1.22, 0.36, '#ffd596', 0.22],
+        ['#5c9484', 0.55, 1.7, 0.0022, 1.85, 0.46, '#d2e89c', 0.25],
+        ['#9cc4d8', 0.45, 1.2, 0.0012, 1.22, 0.38, '#fff0cc', 0.12],
+        ['#aec6ee', 0.45, 1.4, 0,      1.15, 0.36, '#d8e6ff', 0.2],
+        ['#a8533a', 0.7,  2.4, 0.002,  1.2,  0.48, '#ff965a', 0.4],
+        ['#776a9e', 0.7,  5.2, 0.013,  1.35, 0.4,  '#c2b0ff', 0.35],
     ],
     dis: 1.7,
     himmel: { dekke: 0.8, stor: 1, myk: 0.8 },

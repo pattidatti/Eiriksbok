@@ -6,7 +6,7 @@ import type { Rolle } from './scene/roller';
 const HILSENER: Record<Rolle, string[]> = {
     marked: [
         'Hei! Selg meg det du har funnet, så får du kobber.',
-        'Er det lite av noe i byen, betaler jeg mer for det.',
+        'Er det lite av noe i Klokkeheim, betaler jeg mer for det.',
         'Ferske epler! Men stein og tre kjøper jeg også.',
         'Så fint at du kom igjen. Hva har du med?',
     ],
@@ -24,7 +24,7 @@ const HILSENER: Record<Rolle, string[]> = {
     ],
     tomt: [
         'Klar tre prøver, så får du et stykke land.',
-        'Finn et sted du liker. Der kan du bygge akkurat som du vil.',
+        'På tomta di kan du bygge akkurat som du vil.',
         'Bygg nær en vei, så går det flere forbi.',
         'Et øyeblikk, jeg må bare ha mer blekk.',
     ],
@@ -83,7 +83,7 @@ const HILSENER: Record<Rolle, string[]> = {
         'Se på ørnene. Det er de som har lært meg alt.',
     ],
     vaktsjef: [
-        'Jeg heter Sigrun, og jeg passer på byen.',
+        'Jeg heter Sigrun, og jeg passer på Klokkeheim.',
         'Stå støtt, og se på det du slår.',
         'Rull unna når de løfter armen!',
         'Så du noe rart der ute? Fortell!',

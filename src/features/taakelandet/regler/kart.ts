@@ -4,6 +4,7 @@
 import { SKRAANING, borgVed, borgloft, type Borgplass } from './borgplan';
 import { formet, tjernVed } from './former';
 import { innPaaLand, oyhoyde, oymark, vedOya } from './oya';
+import { BYMIDT, NYBY, nybyhoyde } from './nyby';
 import { bland, jevn, klem, stoy } from './tall';
 
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
@@ -44,7 +45,7 @@ const OMRISS: Record<Exclude<Land, 'taake'>, [number, number][]> = {
 export type Sted = { i: number; navn: string; land: Land | 'by'; x: number; z: number };
 export const STED: Sted[] = (
     [
-        ['Byen', 'by', 590, 335],
+        ['Klokkeheim', 'by', 590, 335],
         ['Elva', 'dal', 478, 385],
         ['Åsene', 'dal', 712, 318],
         ['Skogkanten', 'skog', 352, 345],
@@ -525,6 +526,10 @@ export const landveiVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 
 export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
     naermest(linjene().elv, x, z, ut);
 
+/** Hvor langt det er til midten av elva fra et punkt i prøvebyen, i byens egne mål. */
+export const elvFraByen = (x: number, z: number) => elvVed(x + BYMIDT.x, z + BYMIDT.z, bE).d;
+const bE: Naer = { d: 0, h: 0, bred: 0 };
+
 /** Borgen på høyden øst for byen, og høyden på bakken der. Se naboer.ts. */
 export const RAVNEBORG = { x: 138, z: 130, h: 33.3 };
 const borghoyder = new Map<Borgplass, number>();
@@ -568,6 +573,7 @@ export const hoyde = (x: number, z: number) => {
     // Toppen av høyden er planert, så murene og borggården i Ravneborg møter bakken.
     const ravn = Math.max(Math.abs(x - RAVNEBORG.x), Math.abs(z - RAVNEBORG.z));
     if (ravn < 28) h = bland(RAVNEBORG.h, h, jevn(ravn, 21, 28));
+    if (NYBY.paa) h = nybyhoyde(x, z, h);
     const e = elvVed(x, z, eA);
     if (e.d < ELVERAND) {
         const dal = bland(e.h + 0.9, h, jevn(e.d, e.bred + 1.5, ELVERAND));

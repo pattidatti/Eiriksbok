@@ -3,6 +3,7 @@
 
 import { PLASSEN, tilBasen } from '../regler/baser';
 import { FESTNINGER, rekkevidde } from '../regler/festninger';
+import { NYBY, nybystein, nybytraakk } from '../regler/nyby';
 import * as T from 'three';
 import {
     BYRADIUS,
@@ -64,6 +65,7 @@ const FARGE = {
         RGB
     >,
 };
+const GATESTEIN = c('#a39f97');
 /** Fargene på blomstene. Samme sted gir samme farge i gresset og på bakken langt unna. */
 export const BLOMST = ['#fff6f2', '#ffcf55', '#c9a4ff', '#ff8fa8', '#8fc4ff', '#ff7a5a']
     .map((f) => stilfarge(f))
@@ -290,6 +292,13 @@ const grunn = (
                 t * bland(0.55, 0.85, jevn(n, -0.4, 0.4))
             );
         }
+    }
+    if (NYBY.paa) {
+        const t = nybystein(x, z);
+        mot(FARGE.by, nybytraakk(x, z));
+        // Lys grå stein, så gatene er lette å følge.
+        mot(GATESTEIN, t * 0.9);
+        G.vei *= 1 - t;
     }
     const by = Math.hypot(x, z);
     if (by < BYRADIUS + 10)
