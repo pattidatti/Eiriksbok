@@ -60,6 +60,7 @@ const SYNONYMS: Record<string, string[]> = {
     '/tidslinje': ['årstall', 'kronologi'],
     '/atlas': ['kart', 'verdenskart'],
     '/persongalleri': ['personer', 'biografi'],
+    '/oving/sudoku': ['tall', 'logikk', 'hjernetrim', 'gåte', 'tallkryss'],
     '/oving/hansaen': ['hansa', 'hanseatene', 'handel', 'strategi'],
     '/oving/feltherren': ['krig', 'slag', 'strategi'],
     '/oving/rpg': ['viking', 'rpg'],

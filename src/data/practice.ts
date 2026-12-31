@@ -84,6 +84,18 @@ export const PRACTICE_GROUPS: PracticeGroup[] = [
         ],
     },
     {
+        id: 'hodet',
+        title: 'Tren hodet',
+        items: [
+            {
+                title: 'Sudoku',
+                text: 'Lær det fra bunnen, ett knep om gangen',
+                to: '/oving/sudoku',
+                image: '/images/oving/sudoku.webp',
+            },
+        ],
+    },
+    {
         id: 'valg',
         title: 'Ta valgene selv',
         items: [
