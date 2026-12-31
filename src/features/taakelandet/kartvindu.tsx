@@ -91,7 +91,8 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
                 hoyde = c.clientHeight - B - topp,
                 meg = s.hule ? 0 : Math.hypot(s.jeg.x, s.jeg.z),
                 // Du skal være med på tegningen selv, så lenge du er innenfor muren.
-                r = Math.max(33, meg < BYRADIUS ? meg + 6 : 0),
+                // Ved siden av lista er det smalt, så husene ytterst trenger litt mer luft.
+                r = Math.max(V ? 39 : 33, meg < BYRADIUS ? meg + 6 : 0),
                 m = Math.max(NAER, (2 * r) / Math.max(120, Math.min(bredde, hoyde)));
             return { x: ((H - V) / 2) * m, z: ((B - topp) / 2) * m, m };
         };
@@ -115,6 +116,8 @@ export const Kart = ({ s, rom }: { s: Spill; rom?: boolean }) => {
                 for (const q of [c, d]) {
                     q.width = Math.round(b * px);
                     q.height = Math.round(h * px);
+                    // Vinduet er dratt større eller mindre, så knappene og lista har flyttet seg.
+                    maalt = -1e9;
                 }
             const naer = v.m < STEDENE && Math.hypot(v.x, v.z) < BYRADIUS + 40;
             settByen(!rom && (naer || (villeByen && !mot.current && !tegnet)));
