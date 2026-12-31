@@ -1,11 +1,11 @@
 // Styrespak og knapper for mobil, Fold og nettbrett.
 
-import { Vaapenbilder, vaapenvalget } from './skjerm/knapper';
+import { Vaapenbilder } from './skjerm/knapper';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { urolig, useFramme, useNy, useSpill, useVelg } from './brukspill';
 import { Tegn } from './drakt/tegn';
 import { Vent } from './skjerm/vent';
-import { harFaatt, medBue } from './regler/spiller';
+import { harFaatt, medBue, vaapenvalget } from './regler/spiller';
 import type { Spill } from './spill';
 
 /** En rund knapp som virker i det øyeblikket fingeren treffer. */

@@ -375,3 +375,6 @@ export const harFaatt = (s: Spiller, d: Skjermting) => {
     // Alt annet venter på fastlandet.
     return false;
 };
+/** Alt våpenknappen viser. Endrer noe av det seg, tegnes den på nytt. */
+export const vaapenvalget = (s: { sp: Spiller }) =>
+    `${s.sp.utstyr.vaapen} ${s.sp.utstyr.bue} ${s.sp.gjort.buestil ?? 0} ${s.sp.piler ?? 0}`;

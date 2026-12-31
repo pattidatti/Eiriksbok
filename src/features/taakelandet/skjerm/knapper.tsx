@@ -6,7 +6,7 @@ import { useByhint } from '../byhint';
 import { Tegn } from '../drakt/tegn';
 import { Vent } from './vent';
 import { ROP, kanRope } from '../regler/navn';
-import { harFaatt, maksLiv, paaOya, medBue } from '../regler/spiller';
+import { harFaatt, maksLiv, paaOya, medBue, vaapenvalget } from '../regler/spiller';
 import { KRUKKER, MAT, TING, antall } from '../regler/ting';
 import type { Spill } from '../spill';
 
@@ -153,8 +153,6 @@ export const Vaapenbilder = ({ s, ikon }: { s: Spill; ikon: Record<string, strin
         </>
     );
 };
-export const vaapenvalget = (s: Spill) =>
-    `${s.sp.utstyr.vaapen} ${s.sp.utstyr.bue} ${s.sp.gjort.buestil ?? 0} ${s.sp.piler ?? 0}`;
 /** Bare det du har. Svakt når du er trygg, tydelig når du trenger det. */
 export const Belte = ({ s, ikon, beroring }: Felles) => {
     useVelg(s, beltet);
