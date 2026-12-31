@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 const rot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const R = path.join(rot, 'src/features/taakelandet/regler');
 const { build } = await import(process.env.ESBUILD ? pathToFileURL(process.env.ESBUILD).href : 'esbuild');
-const moduler = ['ting', 'spiller', 'prover', 'kart', 'baser', 'kryp', 'huler', 'gruver', 'festninger', 'logg', 'fortelling',
+const moduler = ['reir', 'byfolk', 'ting', 'spiller', 'prover', 'kart', 'baser', 'kryp', 'huler', 'gruver', 'festninger', 'logg', 'fortelling',
     'aasfolk', 'elvfolk', 'husfolk', 'skogfolk', 'krims', 'haug', 'bryllup', 'brutroll'];
 const inn = moduler.map((m) => `export * as ${m} from ${JSON.stringify(path.join(R, m + '.ts'))};`).join('\n');
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wiki-')), 'r.mjs');
@@ -21,7 +21,7 @@ await build({
         contents: fs.readFileSync(a.path, 'utf8') + '\nexport { store, skogsidene };', loader: 'ts' })) }],
 });
 const G = await import(pathToFileURL(tmp).href);
-const { ting: T, spiller: S, prover: P, kart: K, baser: B, kryp: KR, huler: H, gruver: GR, festninger: F, logg: L, fortelling: FT } = G;
+const { reir: RE, byfolk: BY, ting: T, spiller: S, prover: P, kart: K, baser: B, kryp: KR, huler: H, gruver: GR, festninger: F, logg: L, fortelling: FT } = G;
 
 const navn = (t) => T.TING[t]?.navn ?? t;
 const liste = (l) => (l ?? []).map(([t, n]) => `${n} ${navn(t).toLowerCase()}`).join(', ');
@@ -132,6 +132,41 @@ side('Steder', 'Hulene', '', [tab('', ['Hule', 'Hvor', 'Om', 'Ryktet'], H.HULER.
 side('Steder', 'Gruvene', '', [tab('', ['Gruve', 'Hvor', 'Malm', 'Grave-nivå'], GR.GRUVER.map((g) => [g.navn, g.hvor || hvor(g), navn(g.malm), g.niva]))]);
 side('Steder', 'Festningene', '', [tab('', ['Festning', 'Hvor', 'Nivå', 'Sjef', 'Deler'], F.FESTNINGER.map((f) => [f.navn, hvor(f), f.niva, KR.SJEFER[f.sjef].navn, (f.deler ?? []).map((d) => d.navn).join(', ')]))]);
 
-const versjon = execSync('git log -1 --format=%h,%ad --date=format:"%d.%m kl. %H:%M"', { cwd: rot, env: { ...process.env, TZ: 'Europe/Oslo' } }).toString().trim().replace(',', ' · ');
-fs.writeFileSync(process.argv[2], JSON.stringify({ versjon, sider }));
+/* ---------- alt samlet der det hører til, i rekkefølgen du kommer dit ---------- */
+const reir = [];
+for (let i = -90; i <= 90; i++) for (let j = -90; j <= 90; j++) { const r = RE.reirI(i, j); if (r) reir.push(r); }
+const naer = (p) => B.REISEN.map((b) => [b, Math.hypot(K.STED[b.i].x - p.x, K.STED[b.i].z - p.z)]).sort((a, c) => a[1] - c[1])[0];
+const oppdragI = { Øya: [], Klokkeheim: ['Tyven i Klokkeheim', 'Haugen som gikk sin vei', 'Bryllupet i berget', 'Brutrollet har fri'],
+    Åsene: Object.values(G.aasfolk.AASBOKA.oppdrag).map((q) => q.tittel),
+    Elva: Object.values((G.elvfolk.ELVBOKA ?? G.elvfolk.ELVEBOKA).oppdrag).map((q) => q.tittel),
+    Skogkanten: [...L.skogsidene(full).map((q) => q.tittel), ...Object.values(G.husfolk.HUSBOKA.oppdrag).map((q) => q.tittel)] };
+const sjefI = { Åsene: ['Gneisten'], Elva: ['Anders'], Skogkanten: ['Nøstemor'], Klokkeheim: ['Haugkallen', 'Brudgommen Gyllenhale'] };
+const paaOyaMaal = S.MAAL.filter((m) => m.sted?.startsWith?.('oy:'));
+const verden = [{ navn: 'Øya', niva: '1', varer: ['tre', 'stein', 'siv', 'fisk'], oppdrag: [], fiender: [], sjefer: [], huler: [], gruver: [], festninger: [],
+    maal: paaOyaMaal.map((m) => m.tekst) }];
+for (const b of B.REISEN) {
+    const navnet = K.STED[b.i].navn;
+    const her = reir.filter((r) => { const [n, d] = naer(r); return n === b && d < 900; });
+    const arter = {};
+    for (const r of her) { const a = (arter[KR.ARTER[r.dyr].navn] ??= { fra: 99, til: 0, leirer: 0 }); a.fra = Math.min(a.fra, r.niva); a.til = Math.max(a.til, r.niva); a.leirer++; }
+    const fest = F.FESTNINGER.filter((f) => B.REISEN.filter((q) => f.niva >= q.fra && f.niva <= q.til + 2).sort((q, w) => Math.hypot(K.STED[q.i].x - f.x, K.STED[q.i].z - f.z) - Math.hypot(K.STED[w.i].x - f.x, K.STED[w.i].z - f.z))[0] === b);
+    verden.push({ navn: navnet, niva: `${b.fra}-${b.til}`, varer: b.varer, oppdrag: oppdragI[navnet] ?? [],
+        maal: navnet === 'Klokkeheim' ? S.MAAL.filter((m) => !paaOyaMaal.includes(m)).map((m) => m.tekst) : [],
+        fiender: Object.entries(arter).map(([navn, a]) => ({ navn, ...a, til: Math.min(a.til, b.til + 2) })).filter((a) => a.fra <= b.til + 2).sort((a, c) => a.fra - c.fra),
+        sjefer: [...(sjefI[navnet] ?? []), ...fest.map((f) => KR.SJEFER[f.sjef].navn)],
+        huler: H.HULER.filter((h) => erPunkt(h) && naer(h)[0] === b).map((h) => ({ navn: h.navn, hvor: hvor(h), om: h.om ?? '' })),
+        gruver: GR.GRUVER.filter((g) => naer(g)[0] === b).map((g) => ({ navn: g.navn, hvor: g.hvor || hvor(g), om: `${navn(g.malm)}, Grave ${g.niva}` })),
+        festninger: fest.map((f) => ({ navn: f.navn, hvor: hvor(f), om: `Nivå ${f.niva}. Sjef: ${KR.SJEFER[f.sjef].navn}` })) });
+}
+const gjenstander = Object.entries(T.TING).map(([t, v]) => ({ id: t, navn: v.navn, om: v.om, slag: v.slag, pris: v.pris,
+    fra: [...(slipper[t] ?? []), ...lagesAv(t).map((l) => 'lages av ' + l)].join(', '), brukes: [...new Set(brukesI(t))].join(', ') }));
+const utstyr = Object.keys(T.TOMT).flatMap((k) => Array.from({ length: T.toppen(k) }, (_, i) => {
+    const o = T.OPPSKRIFTER.find((x) => x.ut.utstyr === k && x.ut.trinn === i + 1);
+    return { id: k + (i + 1), plass: PLASSNAVN[k] ?? stort(k), navn: T.UTSTYRNAVN(k, i + 1), lages: o ? `${liste(o.inn)} (${T.FERDIGHET[o.ferdighet]} ${o.niva})` : '' };
+}));
+const byfolk = Object.fromEntries(BY.BYSTEDER.map((q) => [q.rolle, { navn: q.hvem, jobb: q.gjor }]));
+byfolk.utroper = { navn: 'Rolf', jobb: 'Utroper' };
+
+const versjon = execSync('git log -1 origin/main --format=%h,%ad --date=format:"%d.%m kl. %H:%M"', { cwd: rot, env: { ...process.env, TZ: 'Europe/Oslo' } }).toString().trim().replace(',', ' · ');
+fs.writeFileSync(process.argv[2], JSON.stringify({ versjon, sider, steder: verden, gjenstander, utstyr, byfolk, ting: Object.fromEntries(Object.entries(T.TING).map(([t, v]) => [t, v.navn])) }));
 console.log(sider.length, 'sider', fs.statSync(process.argv[2]).size, 'byte');
