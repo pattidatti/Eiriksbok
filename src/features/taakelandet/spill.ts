@@ -3556,8 +3556,8 @@ export class Spill {
                 this.borghild.bruk() ??
                 this.perpost.bruk() ??
                 this.brutrollet.bruk() ??
-                this.skogen.bruk() ??
                 this.historiene.reduce<Bruk>((b, h) => b ?? h.bruk(), null) ??
+                this.skogen.bruk() ??
                 this.falk.bruk() ??
                 this.leirer.bruk() ??
                 this.festningene.bruk() ??

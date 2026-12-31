@@ -52,7 +52,7 @@ const ved2 = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z }),
     STILLE = 110,
     VEDBAAL = 8,
     /** Så ofte klarer Rusk å velte Nøstemor. */
-    NAPP = 13;
+    NAPP = 15;
 
 export class Huset extends Fortelling<Husoppdrag> {
     protected readonly orden = ['hus'] as const;
@@ -440,7 +440,7 @@ export class Huset extends Fortelling<Husoppdrag> {
         }
         if ((this.sveiv -= dt) < 0) {
             this.sveiv = 7.5;
-            if (Math.random() < 0.6) this.rop(this.neste(SIER.nostemor), k, 5.4, 2.6);
+            if (Math.random() < 0.6) this.rop(this.neste(SIER.nostemor), k, 7, 2.6);
             else if (!this.prater) this.si('rusk', this.neste(SIER.ruskHeier), 'juble');
         }
     }
@@ -549,7 +549,7 @@ export class Huset extends Fortelling<Husoppdrag> {
         sett('trommel', M.trommel(), SNELLA, this.snellevinkel, 1.35);
         sett('stram', M.stram(), SNELLA);
         const hus = SKOGMODELLER.huset(),
-            silke = M.silke();
+            silke = M.silke(hus);
         sett('dratt', hus, DRATT, DRATT.r, -0.25);
         sett('silke', silke, DRATT, DRATT.r, -0.25);
         this.m.dratt.rotation.z = this.m.silke.rotation.z = 0.16;
@@ -650,7 +650,14 @@ export class Huset extends Fortelling<Husoppdrag> {
         const { f } = this.personer.rusk,
             l = navnPaa(f);
         if (l && this.synlig('rusk') && L(f, this.s.jeg) < 60)
-            this.s.lapper.vis(Object.assign(l, { x: f.x, y: f.y + 2.7, z: f.z }));
+            this.s.lapper.vis(
+                Object.assign(l, {
+                    x: f.x,
+                    y: f.y + 2.7,
+                    z: f.z,
+                    rolle: this.trinn('hus') < H.ferdig ? 'Mangler et hus' : 'Har fått hus igjen',
+                })
+            );
     }
     protected forlatt() {
         this.sjef = null;

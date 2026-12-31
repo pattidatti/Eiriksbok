@@ -24,7 +24,9 @@ describe('stedene i historien om huset', () => {
             expect(vannflate(p.x, p.z)).toBeLessThan(bakke(p.x, p.z) - 0.3);
             expect(L(p, leirplass(3))).toBeGreaterThan(48);
         }
-        expect(L(A.NYHUSET, M)).toBeGreaterThan(BASERADIUS);
+        // Rett utenfor palisaden, men så nær at Gunnhild ser røyken fra pipa.
+        expect(L(A.NYHUSET, M)).toBeGreaterThan(38);
+        expect(L(A.NYHUSET, M)).toBeLessThan(BASERADIUS + 10);
     });
     it('har en tråd du kan gå langs, og en slak plass til kampene', () => {
         A.TRAADEN.slice(1).forEach((p, i) => {

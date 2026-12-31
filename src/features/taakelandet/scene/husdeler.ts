@@ -221,63 +221,90 @@ export const traadmodell = (l: P[], m: P) => {
             b,
             [a.x - m.x, y(a, i), a.z - m.z],
             [c.x - m.x, y(c, i + 1), c.z - m.z],
-            0.085,
-            0.085,
-            i % 2 ? SILKE : '#ffffff',
+            0.055,
+            0.055,
+            i % 2 ? SILKE : SILKE2,
             5
         );
-        // En rød tråd er tvunnet inn, så du ser den på snø og mose.
-        if (i % 3 === 0)
-            ring(b, 0.1, 0.035, GARN[0], TAU, 7, a.x - m.x, y(a, i), a.z - m.z, 0, a.r);
+        // En rød tråd er tvunnet inn, så du ser den på mosen.
+        for (let k = 0; k < 4; k++) {
+            const q = (u: number): P3 => {
+                const v = (i * 4 + u) * 1.5;
+                return [
+                    a.x - m.x + ((c.x - a.x) * u) / 4 + Math.sin(v) * 0.05,
+                    y(a, i) + ((y(c, i + 1) - y(a, i)) * u) / 4 + Math.cos(v) * 0.05,
+                    a.z - m.z + ((c.z - a.z) * u) / 4,
+                ];
+            };
+            stang(b, q(k), q(k + 1), 0.036, 0.036, GARN[0], 4);
+        }
     }
     return b.geo(0.05);
 };
 /** En stram tråd, én meter lang langs z. */
 const stram = () => {
     const b = ny();
-    stang(b, [0, 0, 0], [0, 0, 1], 0.09, 0.09, SILKE, 6);
+    stang(b, [0, 0, 0], [0, 0, 1], 0.045, 0.045, SILKE2, 6);
+    // To tråder tvunnet rundt hverandre, så det ser ut som garn og ikke som et rør.
+    const n = 90;
+    for (const [fase, farge] of [
+        [0, SILKE],
+        [Math.PI, GARN[0]],
+    ] as const)
+        for (let i = 0; i < n; i++) {
+            const p = (u: number): P3 => [
+                Math.sin(fase + u * 0.9) * 0.045,
+                Math.cos(fase + u * 0.9) * 0.045,
+                u / n,
+            ];
+            stang(b, p(i), p(i + 1), 0.035, 0.035, farge, 4);
+        }
     return b.geo(0);
 };
-/** Silka rundt huset til Rusk. Den har samme nullpunkt som huset. */
-const silke = () => {
+/** Silka rundt huset til Rusk. Den har samme nullpunkt som huset, og ligger tett inntil veggene og taket. */
+const silke = (huset: T.BufferGeometry) => {
     fro(822);
-    const b = ny();
-    for (let i = 0; i < 26; i++) {
+    const b = ny(),
+        hus = new T.Mesh(huset, new T.MeshBasicMaterial({ side: T.DoubleSide })),
+        straale = new T.Raycaster(),
+        fra = new T.Vector3(),
+        inn = new T.Vector3(),
+        /** Der tråden treffer huset når du kommer inn mot midten fra denne kanten. */
+        paa = (a: number, h: number): P3 => {
+            fra.set(Math.sin(a) * 7, h, Math.cos(a) * 7);
+            straale.set(fra, inn.set(-Math.sin(a), 0, -Math.cos(a)));
+            const r = Math.min(3.05, 7 - (straale.intersectObject(hus)[0]?.distance ?? 6.6)) + 0.05;
+            return [Math.sin(a) * r, h, Math.cos(a) * r];
+        },
+        traad = (l: P3[], r: number, farge: string) => slange(b, l, r, r, farge, l.length * 2, 5);
+    // Den går rundt og rundt, litt på skrå, som når du vinder et nøste.
+    for (let i = 0; i < 30; i++) {
         const a = tilf() * TAU,
-            v = 1.5 + tilf() * 1.6,
-            y0 = 0.1 + tilf() * 1.6,
-            pkt = (u: number): P3 => {
-                const q = a + u * v,
-                    h = y0 + u * (1.1 + (i % 4) * 0.5),
-                    r = h < 2.3 ? 2.72 : 2.72 - (h - 2.3) * 0.62 + 0.5;
-                return [Math.sin(q) * r, h, Math.cos(q) * r];
-            };
-        slange(
-            b,
-            [0, 0.25, 0.5, 0.75, 1].map(pkt),
-            0.075,
-            0.05,
-            i % 5 ? (i % 2 ? SILKE : SILKE2) : GARN[i % 3],
-            9,
-            5
-        );
+            v = 1.6 + tilf() * 1.8,
+            y0 = 0.15 + ((i * 0.618) % 1) * 3.3,
+            opp = (tilf() - 0.35) * 1.5,
+            l: P3[] = [];
+        for (let u = 0; u <= 12; u++) {
+            const p = paa(a + (u / 12) * v, Math.max(0.05, Math.min(4.3, y0 + (u / 12) * opp)));
+            // Over kanten på taket er det et stup. Der spenner tråden seg heller rett over.
+            const q = l.at(-1);
+            if (q) {
+                const [r0, r1] = [Math.hypot(q[0], q[2]), Math.hypot(p[0], p[2])],
+                    r = Math.max(r1, r0 - 0.16);
+                p[0] *= r / r1;
+                p[2] *= r / r1;
+            }
+            l.push(p);
+        }
+        traad(l, 0.05 + tilf() * 0.03, i % 5 ? (i % 2 ? SILKE : SILKE2) : GARN[i % 3]);
     }
-    for (let i = 0; i < 6; i++) {
-        const a = i * 1.047;
-        slange(
-            b,
-            [
-                [Math.sin(a) * 3.9, 0, Math.cos(a) * 3.9],
-                [Math.sin(a) * 2.95, 1.7, Math.cos(a) * 2.95],
-                [Math.sin(a) * 1.2, 4.4, Math.cos(a) * 1.2],
-            ],
-            0.06,
-            0.06,
-            SILKE,
-            6,
-            4
-        );
+    // Og så er den festet til bakken, tynt og stramt.
+    for (let i = 0; i < 7; i++) {
+        const a = i * 0.898 + 0.3,
+            topp = paa(a, 2.6 + (i % 3) * 0.5);
+        traad([topp, [Math.sin(a + 0.1) * 4.3, -0.1, Math.cos(a + 0.1) * 4.3]], 0.03, SILKE);
     }
+    (hus.material as T.Material).dispose();
     return ferdig(b);
 };
 /** Åtte øyne i mørket. Bare de lyser, så resten må du tenke deg til. */

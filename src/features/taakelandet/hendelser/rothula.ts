@@ -5,7 +5,7 @@ import * as T from 'three';
 import { lyd } from '../lyd';
 import type { P } from '../regler/fortelling';
 import { H, HUSBOKA, SIER, traadNede } from '../regler/husfolk';
-import { romVed, type Hule } from '../regler/hule';
+import { romVed, veienI, type Hule } from '../regler/hule';
 import { nyttKryp } from '../regler/kryp';
 import { trinnet } from '../regler/fortelling';
 import { HUSMODELLER } from '../scene/husdeler';
@@ -22,6 +22,8 @@ export class Rothula {
     private h: Hule | null = null;
     private rot = new T.Group();
     private mat: T.Material | null = null;
+    /** Øynene lyser av seg selv. */
+    private glo = new T.MeshBasicMaterial({ color: new T.Color(1, 0.3, 0.04), fog: false });
     private enden: T.Mesh | null = null;
     private oyne: T.Mesh | null = null;
     private maalet: P = { x: 0, z: 0 };
@@ -65,10 +67,13 @@ export class Rothula {
             this.rot.add(o);
             return o;
         };
-        for (const g of [SKOGMODELLER.huset(), HUSMODELLER.silke()])
+        const huset = SKOGMODELLER.huset();
+        for (const g of [huset, HUSMODELLER.silke(huset)])
             legg(g, this.hus, a + Math.PI + 0.3, 0.1, 0.82).rotation.z = -0.24;
         this.enden = legg(HUSMODELLER.enden(), this.maalet, a, 0);
         this.oyne = legg(HUSMODELLER.oyne(), ved(q.r - 1.4, a + 0.42), a + Math.PI + 0.4, 3.1, 1.1);
+        this.oyne.material = this.glo;
+        this.oyne.castShadow = false;
         this.enden.visible = this.oyne.visible = traadNede(s.sp);
         s.hule!.scene.rot.add(this.rot);
         this.nynn = 1.5;
@@ -110,13 +115,14 @@ export class Rothula {
     get punkt(): (P & { y?: number }) | null {
         const { h, s } = this;
         if (!h) return null;
-        const i = romVed(h, s.jeg.x, s.jeg.z).i;
-        if (!this.venter) {
+        const j = s.jeg,
             // Innerst er det en snarvei rett ut.
-            if (this.iSalen && h.snarvei) return h.snarvei;
-            return h.pynt.find((p) => p.slag === 'stige') ?? null;
-        }
-        return this.iSalen ? this.maalet : (h.dorer.find((d) => d.rom === i) ?? this.maalet);
+            til = this.venter
+                ? this.maalet
+                : this.iSalen && h.snarvei && s.hule!.scene.ute
+                  ? h.snarvei
+                  : h.pynt.find((p) => p.slag === 'stige');
+        return til ? veienI(h, j.x, j.z, til.x, til.z, 0.5) : null;
     }
 
     /* ---------- det som skjer ---------- */
