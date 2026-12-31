@@ -85,7 +85,6 @@ export class Motvern {
         this.vent(VERNVENT_TRAFF);
         gjor(s.sp, 'vernet');
         lyd('blokk', 1);
-        s.tall.vis('Vern!', j.x, j.y + 2.2, j.z, 'ord', 1.4, 1.2);
         s.effekter.sprut((j.x + k.x) / 2, j.y + 1.2, (j.z + k.z) / 2, 14, ['#ffffff', '#ffe27a'], {
             fart: 6,
             opp: 3,
