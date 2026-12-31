@@ -96,6 +96,9 @@ export class Prat {
         } else if (this.paa && this.av)
             this.s.tavle.si('Du har slått av chatten. Slå den på i menyen.', 'varsel');
     }
+    husk(tekst: string) {
+        this.utkast = tekst;
+    }
     lukk() {
         if (!this.skriver) return;
         this.skriver = false;

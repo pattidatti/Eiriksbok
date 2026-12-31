@@ -91,7 +91,7 @@ const Skriv = ({ s, beroring }: { s: Spill; beroring: boolean }) => {
                 autoComplete="off"
                 enterKeyHint="send"
                 onChange={(e) => {
-                    prat.utkast = e.target.value;
+                    prat.husk(e.target.value);
                     sett(e.target.value);
                 }}
                 onBlur={() => prat.lukk()}
