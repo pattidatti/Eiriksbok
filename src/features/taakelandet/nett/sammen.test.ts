@@ -104,9 +104,7 @@ describe('gårdene når én har gjort dem og en annen ikke', () => {
         kjor(t, 2);
         svar(c);
         // Smågruppene i nærheten teller ikke, bare de på tunet.
-        expect(
-            kryp(c).filter((k) => Math.hypot(k.x - SOL.x, k.z - SOL.z) < 45)
-        ).toHaveLength(0);
+        expect(kryp(c).filter((k) => Math.hypot(k.x - SOL.x, k.z - SOL.z) < 45)).toHaveLength(0);
         kjor(t, 40);
         expect(kryp(c).length).toBeGreaterThanOrEqual(SOL.n);
     });
