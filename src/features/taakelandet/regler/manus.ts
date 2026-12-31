@@ -812,6 +812,8 @@ const flokkene = (o: Flokkvalg): Skrift => {
             const { m, levende: l } = q;
             m.d[1] = Math.max(0, m.d[1] - dt);
             if (o.maal && m.d[0] <= 0) {
+                // De fikk det som de ville, og løper sin vei. Blir de, møter du dem og de neste på en gang.
+                for (const k of l) k.redd ??= 1.2 + (k.rolle![1] % 3) * 0.5;
                 q.bytt(TAPT);
                 return true;
             }
@@ -840,7 +842,11 @@ const flokkene = (o: Flokkvalg): Skrift => {
                     k.vei = f && !k.lag && d > 14 && d < 70 ? { x: f.x, z: f.z, fart: 0.75 } : null;
                 }
             // Den neste flokken kommer når det nesten er tomt.
-            if (m.fase < o.kom.length && l.length < 2) slipp(q, m.fase);
+            if (m.fase < o.kom.length && l.length < 2) {
+                // `l` er de som var her før. Falt de to siste samtidig, er det fortsatt en flokk igjen.
+                slipp(q, m.fase);
+                return false;
+            }
             return m.fase >= o.kom.length && !l.length;
         },
         valg(q, v) {
@@ -853,7 +859,7 @@ const flokkene = (o: Flokkvalg): Skrift => {
             maal: (m: Manus) => ({ x: m.x, z: m.z, bare: 'tusser' }),
             treff(m: Manus, skade: number) {
                 // Er dere mange, slår også mange på det.
-                m.d[0] -= skade * 0.34 * (3 / Math.max(3, 3 + m.mer));
+                m.d[0] -= skade * 0.13 * (3 / Math.max(3, 3 + m.mer));
             },
         }),
     };

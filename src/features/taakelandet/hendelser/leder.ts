@@ -261,7 +261,9 @@ export class Leder {
     spillEgen(
         k: Kort,
         c: Scene,
-        p: readonly [number, number, number] | readonly [number, number]
+        p: readonly [number, number, number] | readonly [number, number],
+        /** Så sterke er de, ganger det vanlige. */
+        ganger = 1
     ): boolean {
         const { s } = this,
             j = s.jeg,
@@ -281,7 +283,8 @@ export class Leder {
                 t: 0,
                 fase: 0,
                 ft: 0,
-                styrke: k.niva ? styrkeFor(kampniva(k, niva(s.sp, 'slaas'))) : this.styrke,
+                styrke:
+                    ganger * (k.niva ? styrkeFor(kampniva(k, niva(s.sp, 'slaas'))) : this.styrke),
                 mer:
                     flere +
                     (k.id !== 'folgeren'

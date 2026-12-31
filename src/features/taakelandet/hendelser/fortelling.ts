@@ -6,7 +6,16 @@
 import * as T from 'three';
 import { lyd } from '../lyd';
 import type { Naa } from '../maalene';
-import { erFerdig, iGang, siste, trinnet, videre, type Bok, type P } from '../regler/fortelling';
+import {
+    erFerdig,
+    iGang,
+    lettere,
+    siste,
+    trinnet,
+    videre,
+    type Bok,
+    type P,
+} from '../regler/fortelling';
 import { STED, bakke } from '../regler/kart';
 import type { Gest, Replikk } from '../regler/krims';
 import { TAPT } from '../regler/manus';
@@ -51,7 +60,7 @@ export type Skritt = {
     p: P & { y?: number };
 };
 export type Baal = P & { h: number; s: number; farge?: [string, string] };
-type Kampen = { rom: Rom; kort: Kort; vunnet: () => void; tapt?: () => void };
+type Kampen = { rom: Rom; kort: Kort; vunnet: () => void; tapt?: () => void; falt?: boolean };
 
 export abstract class Fortelling<O extends string> {
     protected s: Spill;
@@ -248,6 +257,10 @@ export abstract class Fortelling<O extends string> {
         const q = this.begynn();
         return q && { o: this.orden[0], ...q };
     }
+    /** Der du våkner hvis du faller et sted som er langt fra folk. */
+    get vaaknested(): (P & { r: number; hvor: string }) | null {
+        return null;
+    }
     get punkt(): (P & { y?: number }) | null {
         return this.aktiv?.p ?? null;
     }
@@ -269,13 +282,16 @@ export abstract class Fortelling<O extends string> {
     /* ---------- kampene ---------- */
     protected kamp: Kampen | null = null;
     private hvile = 0;
+    /** Hvor mange ganger du har tapt hver kamp. Fiendene følger nivået ditt, så uten dette blir det aldri lettere. */
+    private tap = new Map<string, number>();
     /** Setter i gang en kamp, eller blir med på den samme kampen hos en venn. Svarer ja når den er i gang. */
     protected slaass(kort: Kort, p: P, vunnet: () => void, tapt?: () => void) {
         const { leder } = this.s.villmark;
         if (this.kamp) return this.kamp.kort === kort;
         if (this.hvile > 0 || this.s.nede > 0) return false;
         if (leder.naa?.k.id !== kort.id || L(leder.naa.rom, p) > 40)
-            if (!leder.spillEgen(kort, kampen, [p.x, p.z])) return false;
+            if (!leder.spillEgen(kort, kampen, [p.x, p.z], lettere(this.tap.get(kort.id))))
+                return false;
         this.kamp = { rom: leder.naa!.rom, kort, vunnet, tapt };
         this.s.tavle.endret();
         return true;
@@ -284,13 +300,18 @@ export abstract class Fortelling<O extends string> {
         this.hvile -= dt;
         const { kamp: k, s } = this;
         if (!k) return;
+        if (s.nede > 0) k.falt = true;
         const naa = s.villmark.leder.naa?.rom === k.rom;
         if (naa && !k.rom.m.tomt && !k.rom.m.over) return;
         this.kamp = null;
         this.hvile = 5;
         // Den er vunnet når alle er borte. Gikk du din vei, må den tas om igjen.
-        if (k.rom.m.tomt && k.rom.m.fase !== TAPT) k.vunnet();
-        else k.tapt?.();
+        const knust = k.rom.m.fase === TAPT;
+        if (k.rom.m.tomt && !knust) k.vunnet();
+        else {
+            if (knust || k.falt) this.tap.set(k.kort.id, (this.tap.get(k.kort.id) ?? 0) + 1);
+            k.tapt?.();
+        }
         s.tavle.endret();
     }
     /** Eleven gjør noe som monstrene i kampen merker. */

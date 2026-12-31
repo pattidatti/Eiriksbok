@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as A from './aasfolk';
 import { BASERADIUS } from './baser';
-import { erFerdig, ferdige, iGang, trinnet, videre } from './fortelling';
+import { erFerdig, ferdige, iGang, lettere, trinnet, videre } from './fortelling';
 import { STED, bakke, leirplass, vannflate } from './kart';
 import { loggen, stortFra } from './logg';
 import { gyldigManus, harManus, stegManus, type Bane, type Manus } from './manus';
@@ -178,5 +178,43 @@ describe('kampene i Åsene', () => {
                 expect(m.fase, kort.id).not.toBe(9);
                 expect(felt, kort.id).toBeGreaterThanOrEqual(1);
             }
+    });
+
+    it('er ikke over når de to siste i en flokk faller samtidig', () => {
+        const m: Manus = {
+            id: K.AASSPEIL.id,
+            nr: 7,
+            x: M.x,
+            z: M.z,
+            r: 0,
+            fro: 5,
+            t: 0,
+            fase: 0,
+            ft: 0,
+            styrke: 1,
+            mer: 0,
+            flagg: 0,
+            n: -1,
+            d: [],
+        };
+        const b: Bane = {
+            liste: [],
+            folk: [{ id: 0, x: m.x, z: m.z, r: 0, fart: 0, borte: false, lys: false }],
+            kolliderer: () => {},
+            ny: (k) => void b.liste.push(k),
+            fjern: () => {},
+        };
+        for (let i = 0; i < 100 && !m.over; i++) {
+            for (const k of b.liste) k.liv = 0;
+            stegManus(m, 0.1, b);
+        }
+        expect(m.over).toBe(true);
+        expect(m.tomt).toBe(true);
+        expect(b.liste.length).toBe(10);
+    });
+    it('blir lettere for den som taper', () => {
+        expect(lettere()).toBe(1);
+        expect(lettere(2)).toBeLessThan(lettere(1));
+        expect(lettere(50)).toBeGreaterThan(0.4);
     });
 });

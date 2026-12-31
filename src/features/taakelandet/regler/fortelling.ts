@@ -64,3 +64,6 @@ export const naerLinja = (l: readonly P[], x: number, z: number, r: number) =>
             u = klem(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1);
         return Math.hypot(a.x + dx * u - x, a.z + dz * u - z) < r;
     });
+
+/** Så mye av styrken fiendene i en historie har igjen når du har tapt mot dem `n` ganger. */
+export const lettere = (n = 0) => 0.82 ** Math.min(n, 4);
