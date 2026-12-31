@@ -1,6 +1,6 @@
 // Hva som vokser og ligger hvor. Regnes ut likt for alle, rute for rute.
 
-import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, vannflate } from './kart';
+import { LEIRTAKET, UTKIKKEN, bakke, elvVed, hoyde, landIPunkt, paaKaia, vannflate } from './kart';
 import { GRUVERAD, GRUVETING, gruveVed, iBerget, tilTraakk } from './gruver';
 import { OYA, OYTING } from './oya';
 import { jordtraer, paaJordet } from './jorder';
@@ -341,7 +341,13 @@ export const lagRute = (i: number, j: number): Ting[] => {
         const x = x0 + r() * RUTE,
             z = z0 + r() * RUTE,
             e = elvVed(x, z);
-        if (e.d > e.bred + 2.5 && e.d < e.bred + 8 && hoyde(x, z) > 1 && Math.hypot(x, z) > 100)
+        if (
+            e.d > e.bred + 2.5 &&
+            e.d < e.bred + 8 &&
+            !paaKaia(x, z) &&
+            hoyde(x, z) > 1 &&
+            Math.hypot(x, z) > 100
+        )
             legg('leire', x, z, 0.8 + r() * 0.4);
     }
     // Gruvene sist. Da får alt det andre stå der det alltid har stått.

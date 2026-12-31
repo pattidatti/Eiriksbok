@@ -4,7 +4,7 @@
 import { SKRAANING, borgVed, borgloft, type Borgplass } from './borgplan';
 import { formet, tjernVed } from './former';
 import { innPaaLand, oyhoyde, oymark, vedOya } from './oya';
-import { BYMIDT, NYBY, nybyhoyde } from './nyby';
+import { BYMIDT, NYBY, havna, nybyhoyde, tilKaikant } from './nyby';
 import { bland, jevn, klem, stoy } from './tall';
 
 export type Land = 'dal' | 'skog' | 'kyst' | 'fjell' | 'ild' | 'taake';
@@ -376,6 +376,8 @@ const lagElv = (): Linje => {
         h.push(lavest);
         bred.push(4.6 + 6 * t);
     }
+    // Etter høydene, så vannet står like høyt som før havna ble gravd.
+    for (let i = 0; i < x.length; i++) [x[i], z[i], bred[i]] = havna(x[i], z[i], bred[i]);
     return { x, z, h: jevnUt(h, 3, 3), bred };
 };
 
@@ -526,8 +528,18 @@ export const landveiVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 
 export const elvVed = (x: number, z: number, ut: Naer = { d: 0, h: 0, bred: 0 }) =>
     naermest(linjene().elv, x, z, ut);
 
-/** Hvor langt det er til midten av elva fra et punkt i prøvebyen, i byens egne mål. */
-export const elvFraByen = (x: number, z: number) => elvVed(x + BYMIDT.x, z + BYMIDT.z, bE).d;
+/** Hvor langt det er til midten av elva fra et punkt i byen, i byens egne mål, som om elva var smal også i havna.
+ *  Ved 8 står du i vannkanten. */
+export const elvFraByen = (x: number, z: number) => {
+    const e = elvVed(x + BYMIDT.x, z + BYMIDT.z, bE);
+    return e.d - Math.max(0, e.bred - 8.4);
+};
+/** Er du på eller ved kaia? Der er det stein, og verken siv, leire eller sand. */
+export const paaKaia = (wx: number, wz: number, kant = 9) =>
+    NYBY.paa &&
+    Math.abs(wz - BYMIDT.z - 150) < 60 &&
+    Math.abs(wx - BYMIDT.x - 20) < 125 &&
+    tilKaikant(wx - BYMIDT.x, wz - BYMIDT.z).d < kant;
 const bE: Naer = { d: 0, h: 0, bred: 0 };
 
 /** Borgen på høyden øst for byen, og høyden på bakken der. Se naboer.ts. */
@@ -578,7 +590,7 @@ export const hoyde = (x: number, z: number) => {
     if (e.d < ELVERAND) {
         const dal = bland(e.h + 0.9, h, jevn(e.d, e.bred + 1.5, ELVERAND));
         h = Math.min(h, dal);
-        h = bland(e.h - 1.7, h, jevn(e.d, e.bred * 0.45, e.bred + 1.8));
+        h = bland(e.h - 1.7, h, jevn(e.d, Math.max(e.bred * 0.45, e.bred - 5.9), e.bred + 1.8));
     }
     // Byen står på helt flat grunn, så gater, murer og trapper møtes.
     const fraBy = x * x + z * z;

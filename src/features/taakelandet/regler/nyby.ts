@@ -60,6 +60,43 @@ export const MURSTYKKER = MUREN.slice(1)
     .map((b, i) => [MUREN[i], b] as const)
     .filter((_, i) => !erPort(i));
 
+/** Ytterkanten av kaia, der steinen går rett ned i elva. Fra muren i vest til muren i øst. */
+export const KAIKANT: P2[] = [
+    [-88, 192],
+    [-79, 190.5],
+    [-2.5, 178.2],
+    [73.5, 147.7],
+    [132, 118.5],
+];
+/** Nærmeste punkt på kaikanten, og hvor langt det er dit. */
+export const tilKaikant = (x: number, z: number) => {
+    const ut = { x: 0, z: 0, d: 1e9 };
+    for (let i = 1; i < KAIKANT.length; i++) {
+        const [a, b] = [KAIKANT[i - 1], KAIKANT[i]],
+            dx = b[0] - a[0],
+            dz = b[1] - a[1],
+            t = klem(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1),
+            px = a[0] + dx * t,
+            pz = a[1] + dz * t,
+            d = Math.hypot(px - x, pz - z);
+        if (d < ut.d) Object.assign(ut, { x: px, z: pz, d });
+    }
+    return ut;
+};
+/** Hvor mye lenger ut enn kaikanten elva er gravd, så det er dypt helt inntil steinen. */
+const DYPT = 2.5;
+/** Langs Svartkaia er elva en bred havn. Tar et punkt midt i elva, og gir det nye punktet og halve bredden. */
+export const havna = (wx: number, wz: number, bred: number): [number, number, number] => {
+    const x = wx - BYMIDT.x,
+        z = wz - BYMIDT.z,
+        w = z < 60 || z > 330 ? 0 : jevn(x, -185, -62) * jevn(-x, -235, -138);
+    if (!NYBY.paa || !w) return [wx, wz, bred];
+    const k = tilKaikant(x, z),
+        ny = 18 + 8 * jevn(-x, -20, 60),
+        inn = (klem(k.d + DYPT - ny, 0, 16) * w) / k.d;
+    return [wx + (k.x - x) * inn, wz + (k.z - z) * inn, bred + (ny - bred) * w];
+};
+
 /** Torget, høyden med Varden, arenaen og dammen. */
 export const TORG = { x: 26, z: 58, r: 39 },
     HOYDEN = { x: -4, z: -114, r: 36, topp: 11, fot: 8 },

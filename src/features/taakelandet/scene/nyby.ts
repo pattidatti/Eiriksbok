@@ -13,6 +13,7 @@ import {
     GATER,
     HOYDEN,
     KLOKKENE,
+    KAIKANT,
     MURSTYKKER,
     NYBY,
     PLASSER,
@@ -68,6 +69,17 @@ import { Klynge, type Plass } from './klynge';
 import { Landsbyliv } from './landsbyliv';
 import { Tjenester } from './nybytjenester';
 
+/** Kaia ligger så vidt over gata innenfor. Tallene under er meter langs kaikanten, fra vest. */
+const KAIHOYDE = 9.62,
+    KAIBRYGGER = [28, 66, 104, 150, 190, 222],
+    KAITRAPPER = [47, 135, 206],
+    KAISKIP = [85, 170],
+    KAIBODER = [20, 38, 57, 75, 96, 119, 160, 180, 198, 214],
+    KAISTEIN = ['#6d6a72', '#77727a', '#645f69'],
+    KAIVAAT = ['#3d4440', '#454a47'],
+    KAIKRONE = '#8a858c',
+    MORKTRE = '#382c2a',
+    PLANKENE = ['#6b5140', '#5c4638', '#76594a'];
 const TAK = '#3a3f4e',
     MUR = '#8d8693',
     GULV = '#8f8792',
@@ -855,27 +867,134 @@ export class Nyby {
             this.y(DAMMEN.x, DAMMEN.z) + 0.75,
             DAMMEN.z
         );
-        // Bryggene ut i elva fra kaia.
-        const kai = this.deler.get('bryggene')!;
-        for (const x of [-62, -28, 6, 40, 74, 108]) {
-            // Gå sørover til vannet begynner.
-            let z = 100;
-            while (z < 260 && elvFraByen(x, z) > 11) z++;
-            if (utenfor(x, z) > 25) continue;
-            const e = elvVed(x + BYMIDT.x, z + BYMIDT.z),
-                y = e.h + 0.9,
-                r = 0.42;
-            this.kloss(
-                kai,
-                x + Math.sin(r) * 3,
-                y - 0.3,
-                z + Math.cos(r) * 3,
-                [3, 0.3, 15],
-                r,
-                GULV,
-                false
-            );
-            this.flate(x + Math.sin(r) * 3, y, z + Math.cos(r) * 3, 3, 15, r);
+        this.kaia();
+    }
+    /** Et punkt på kaikanten: `t` meter langs den fra vest, og `ut` meter ut i elva. */
+    private vedKaia(t: number, ut: number) {
+        for (let i = 1; ; i++) {
+            const [a, b] = [KAIKANT[i - 1], KAIKANT[i]],
+                l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+                dx = (b[0] - a[0]) / l,
+                dz = (b[1] - a[1]) / l;
+            if (t <= l || i === KAIKANT.length - 1)
+                return {
+                    x: a[0] + dx * t - dz * ut,
+                    z: a[1] + dz * t + dx * ut,
+                    r: Math.atan2(-dz, dx),
+                };
+            t -= l;
+        }
+    }
+    /** Steinkaia langs elva, trappene ned i vannet og bryggene ut fra den. */
+    private kaia() {
+        const d = this.deler.get('bryggene')!,
+            b = d.b,
+            r = lagTilfeldig(311),
+            y = KAIHOYDE,
+            /** Bredden på kaia, fra gata og ut til kanten. */
+            B = 4.4;
+        for (let i = 1; i < KAIKANT.length; i++) {
+            const [p, q] = [KAIKANT[i - 1], KAIKANT[i]],
+                l = Math.hypot(q[0] - p[0], q[1] - p[1]),
+                v = Math.atan2(p[1] - q[1], q[0] - p[0]),
+                paa = (s: number, ut: number): [number, number] => [
+                    (p[0] + q[0]) / 2 + Math.cos(v) * s + Math.sin(v) * ut,
+                    (p[1] + q[1]) / 2 - Math.sin(v) * s + Math.cos(v) * ut,
+                ],
+                [mx, mz] = paa(0, -B / 2);
+            this.flate(mx, y, mz, l + 1.6, B, v);
+            this.vegger.push({
+                x: mx + BYMIDT.x,
+                z: mz + BYMIDT.z,
+                hl: l / 2 + 0.6,
+                hb: B / 2,
+                r: v,
+                y0: y - 4,
+                y1: y,
+                over: true,
+            });
+            // Store heller oppå, og tre skift med kvaderstein ned i vannet.
+            const n = Math.max(1, Math.round(l / 3.4)),
+                w = l / n;
+            for (let k = 0; k < n; k++) {
+                const s = -l / 2 + (k + 0.5) * w,
+                    lys = KAISTEIN[Math.floor(r() * KAISTEIN.length)],
+                    [ax, az] = paa(s, 0.08 - 0.45),
+                    [cx, cz] = paa(s, -0.75 - (B - 0.75) / 2);
+                b.boks(w - 0.05, 0.42, 0.9, KAIKRONE, ax, y - 0.19, az, 0, v);
+                b.boks(w - 0.04, 0.4, B - 0.8, lys, cx, y - 0.2, cz, 0, v);
+            }
+            for (let h = 0; h < 3; h++)
+                for (let s = -l / 2 - (h % 2) * 1.3; s < l / 2 - 0.2; s += 2.6) {
+                    const fra = Math.max(s, -l / 2),
+                        til = Math.min(s + 2.6, l / 2),
+                        [ax, az] = paa((fra + til) / 2, -0.5 + r() * 0.05);
+                    b.boks(
+                        til - fra - 0.05,
+                        0.72,
+                        0.9,
+                        h ? KAIVAAT[Math.floor(r() * 2)] : KAISTEIN[Math.floor(r() * 3)],
+                        ax,
+                        y - 0.78 - h * 0.76,
+                        az,
+                        0,
+                        v
+                    );
+                }
+        }
+        // Trapper ned i vannet. Her kommer du opp igjen når du har badet.
+        for (const t of KAITRAPPER) {
+            const { x, z, r: v } = this.vedKaia(t, 2.3),
+                fall = 2.5,
+                L = 4.6;
+            this.flate(x, y, z, 3, L, v, -fall);
+            for (let k = 0; k < 8; k++) {
+                const m = this.vedKaia(t, ((k + 0.5) * L) / 8),
+                    topp = y - ((k + 0.5) * fall) / 8;
+                b.boks(3, 1.6, L / 8 + 0.02, KAISTEIN[k % 3], m.x, topp - 0.8, m.z, 0, v);
+            }
+            for (const q of [-1.7, 1.7]) {
+                const m = this.vedKaia(t + q, -0.5);
+                b.boks(0.36, 0.95, 0.36, KAIKRONE, m.x, y + 0.45, m.z, 0, v);
+                this.vegg(m.x, y, m.z, 0.36, 0.36, v, 0.9);
+            }
+        }
+        // Bryggene av tre. De står på stokker, og ytterst brenner det ei lykt.
+        for (const t of KAIBRYGGER) {
+            const L = 14,
+                { x, z, r: v } = this.vedKaia(t, L / 2 - 0.2);
+            this.flate(x, y, z, 3, L, v);
+            for (let k = 0; k < 20; k++) {
+                const m = this.vedKaia(t, ((k + 0.5) * L) / 20);
+                b.boks(
+                    3 + r() * 0.2,
+                    0.14,
+                    L / 20 - 0.04,
+                    PLANKENE[k % 3],
+                    m.x,
+                    y - 0.07 + r() * 0.03,
+                    m.z,
+                    0,
+                    v
+                );
+            }
+            for (const q of [-1.15, 1.15]) {
+                const m = this.vedKaia(t + q, L / 2);
+                b.boks(0.24, 0.26, L, MORKTRE, m.x, y - 0.27, m.z, 0, v);
+            }
+            for (const ut of [3.5, 8.5, 13.6])
+                for (const q of [-1.5, 1.5]) {
+                    const m = this.vedKaia(t + q, ut),
+                        h = 4 + (ut > 13 ? 0.9 : 0.35 + r() * 0.3);
+                    b.ror(0.17, 0.2, h, 6, MORKTRE, m.x, y - 4 + h / 2, m.z);
+                    if (ut > 13) this.vegg(m.x, y, m.z, 0.3, 0.3, v, 0.9);
+                }
+            const e = this.vedKaia(t - 1.5, 13.6);
+            b.boks(0.1, 1.9, 0.1, MORKTRE, e.x, y + 1.7, e.z);
+            b.boks(0.34, 0.46, 0.34, '*#f0b254', e.x, y + 2.5, e.z);
+            b.kjegle(0.34, 0.3, 4, '%#2b2a31', e.x, y + 2.88, e.z);
+            this.glorieved.push({ x: e.x, y: y + 2.5, z: e.z });
+            this.lykter.push(new T.Vector3(e.x + BYMIDT.x, y + 2.5, e.z + BYMIDT.z));
         }
     }
     /** Det nærmeste stedet uten hus og gate, med `r` meter fritt rundt. */
@@ -959,10 +1078,10 @@ export class Nyby {
         x: number,
         z: number,
         r: number,
-        duk: string
+        duk: string,
+        y = this.y(x, z)
     ) {
-        const y = this.y(x, z),
-            bod = ny();
+        const bod = ny();
         bodvarer(bod, vare);
         for (const s of [-1, 1])
             for (const q of [-0.3, 1.1]) bod.boks(0.12, 2.7, 0.12, '#7d5530', s * 1.75, 1.35, q);
@@ -1099,63 +1218,72 @@ export class Nyby {
                         Math.abs(dx * c - dz * q) < h.l / 2 + r &&
                         Math.abs(dx * q + dz * c) < h.b / 2 + r
                     );
-                }),
-            vannkant = (x: number, luft: number) => {
-                let z = 100;
-                while (z < 260 && elvFraByen(x, z) > luft) z++;
-                return z;
-            };
+                });
         const skrog = baat(false),
             seil = baat(true);
-        for (const [i, x] of [-62, -28, 6, 40, 74, 108].entries()) {
-            const z = vannkant(x, 11);
-            if (utenfor(x, z) > 25) continue;
-            // Båten ligger langs brygga, annenhver med seilet oppe.
-            const bx = x + 8.5,
-                bz = vannkant(bx, 7),
-                m = new T.Mesh((i % 3 === 1 ? seil : skrog).clone(), this.mat);
-            m.position.set(bx + BYMIDT.x, elvVed(bx + BYMIDT.x, bz + BYMIDT.z).h, bz + BYMIDT.z);
-            m.rotation.y = 0.42;
-            m.castShadow = true;
-            this.s.ute.add(m);
-            this.ting.push(m);
+        // Slitte skip i dempede farger. Den glade fargen hører til ellers i landet.
+        for (const g of [skrog, seil]) {
+            const f = g.getAttribute('color');
+            for (let i = 0; i < f.count; i++) {
+                const l = (f.getX(i) + f.getY(i) + f.getZ(i)) / 3,
+                    m = (v: number) => (v * 0.45 + l * 0.55) * 0.72;
+                f.setXYZ(i, m(f.getX(i)), m(f.getY(i)), m(f.getZ(i)));
+            }
+        }
+        const vann = elvVed(KAIKANT[2][0] + BYMIDT.x, KAIKANT[2][1] + BYMIDT.z).h - 0.3,
+            legg = (g: T.BufferGeometry, t: number, ut: number, vri: number, st: number) => {
+                const { x, z, r } = this.vedKaia(t, ut),
+                    m = new T.Mesh(g.clone(), this.mat);
+                m.position.set(x + BYMIDT.x, vann + 0.3 * st, z + BYMIDT.z);
+                m.rotation.y = r + vri;
+                m.scale.setScalar(st);
+                m.castShadow = true;
+                this.s.ute.add(m);
+                this.ting.push(m);
+                return { x, z, r: r + vri };
+            };
+        // Båtene ligger langs bryggene, annenhver med seilet oppe.
+        for (const [i, t] of KAIBRYGGER.entries()) {
+            legg(i % 2 ? seil : skrog, t + 3.6, 8 + (i % 3), Math.PI * (i % 2), 1);
+            if (i % 2) legg(skrog, t - 3.4, 6.5, 0.05, 0.9);
             // Last på land ved roten av brygga.
-            for (const [dx, dz, type] of [
-                [-2.6, -3.5, 0],
-                [-3.7, -2.6, 0],
-                [2.8, -4, 1],
-                [3.4, -5.2, 1],
+            for (const [q, ut, type] of [
+                [-2.6, -1.5, 0],
+                [-3.6, -1.2, 0],
+                [2.7, -1.6, 1],
+                [3.9, -1.4, 1],
             ]) {
-                const px = x + dx,
-                    pz = vannkant(px, 12) + dz;
-                if (!tom(px, pz, 1) || utenfor(px, pz) > -2) continue;
-                const y = this.y(px, pz);
+                const { x, z } = this.vedKaia(t + q, ut);
                 if (type) {
-                    this.kloss(d, px, y, pz, [1, 0.9, 1], dx, '#a87443');
-                    d.b.boks(1.04, 0.1, 1.04, '#7d5530', px, y + 0.92, pz, 0, dx);
+                    this.kloss(d, x, KAIHOYDE, z, [1, 0.9, 1], q, '#a87443');
+                    d.b.boks(1.04, 0.1, 1.04, '#7d5530', x, KAIHOYDE + 0.92, z, 0, q);
                 } else {
-                    d.b.del(tonne(false), px, y, pz, dx, 0.95);
-                    this.vegger.push({
-                        x: px + BYMIDT.x,
-                        z: pz + BYMIDT.z,
-                        hl: 0.45,
-                        hb: 0.45,
-                        r: 0,
-                        y0: y,
-                        y1: y + 1.1,
-                    });
+                    d.b.del(tonne(false), x, KAIHOYDE, z, q, 0.95);
+                    this.vegg(x, KAIHOYDE, z, 0.9, 0.9, 0, 1.1);
                 }
             }
+        }
+        // To store skip ligger langs selve kaia.
+        for (const t of KAISKIP) {
+            const { x, z, r } = legg(seil, t, 5, Math.PI / 2, 2.1);
+            this.vegger.push({
+                x: x + BYMIDT.x,
+                z: z + BYMIDT.z,
+                hl: 2,
+                hb: 7,
+                r,
+                y0: vann - 3,
+                y1: vann + 2,
+            });
         }
         skrog.dispose();
         seil.dispose();
         // Fiskebodene, med et tak av stripet duk.
-        for (const x of [-52, -40, -16, -4, 17, 29, 52, 64, 86, 98]) {
-            const z = vannkant(x, 14);
-            // Kaia ligger der muren slutter, så bodene kan stå et stykke utenfor linja.
-            if (!tom(x, z, 2.2) || utenfor(x, z) > 8) continue;
+        for (const t of KAIBODER) {
+            const { x, z, r } = this.vedKaia(t, -1.5);
+            if (!tom(x, z, 2)) continue;
             // Fronten vender inn mot byen.
-            this.bod(d, 'fisk', x, z, Math.PI + 0.42, '#53656f');
+            this.bod(d, 'fisk', x, z, Math.PI + r, '#53656f', KAIHOYDE);
         }
     }
     /** Plasser som er tatt av lykter og ting langs gatene: x, z og radius. */

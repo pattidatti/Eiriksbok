@@ -232,7 +232,7 @@ const grunn = (
         G.sand = Math.max(G.sand, jevn(-tj.d, -2.2 - n * 1.4, -0.3) * 0.9 * jevn(tj.d, -5, -1.5));
         mot(FARGE.tjern, jevn(-tj.d, 0.2, 4));
     }
-    if (e.d < 16)
+    if (e.d < e.bred + 8)
         G.sand = Math.max(G.sand, jevn(-e.d, -e.bred - 3.8 - n * 1.6, -e.bred - 0.6) * 0.9);
     veiVed(x, z, v);
     // Sand blir ikke liggende i en fjellvegg.

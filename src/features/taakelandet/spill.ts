@@ -66,6 +66,7 @@ import {
     landsdel,
     veiVed,
     type Land,
+    paaKaia,
     vannflate,
 } from './regler/kart';
 import { BASERADIUS, baseVed, trygtHer } from './regler/baser';
@@ -489,7 +490,8 @@ export class Spill {
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.natur.byGress = (x, z) => this.by.gress(x, z);
-        this.natur.brostein = (x, z) => NYBY.paa && nybyUtenGress(x, z, elvFraByen);
+        this.natur.brostein = (x, z) =>
+            (NYBY.paa && nybyUtenGress(x, z, elvFraByen)) || paaKaia(x, z);
         // Blokker, veltede stammer og kjemper kan du klatre i og stå på.
         this.natur.settFormer = (n, f) => this.hoyder.sett(n, f);
         this.natur.knak = (t) =>
