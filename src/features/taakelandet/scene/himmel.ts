@@ -35,6 +35,22 @@ const A = new T.Color(),
     B = new T.Color(),
     W = new Float32Array(6);
 const farge = (a: string, b: string, t: number, ut: T.Color) => ut.copy(A.set(a)).lerp(B.set(b), t);
+/** Lufta der du står, blandet av landsdelene rundt. `s` er fargen sola får, og `smye` hvor mye. */
+const TOMLUFT = {
+    r: 0,
+    g: 0,
+    b: 0,
+    mye: 0,
+    tett: 1,
+    lav: 0,
+    lys: 1,
+    dybde: 0,
+    sr: 1,
+    sg: 1,
+    sb: 1,
+    smye: 0,
+};
+const LUFTTALL = Object.keys(TOMLUFT) as (keyof typeof TOMLUFT)[];
 /** Til fargene som blandes ferdig i skyggeleggeren, uten lys. */
 const skjerm = (c: T.Color, v: T.Vector3) => {
     A.copy(c).convertLinearToSRGB();
@@ -70,8 +86,8 @@ export class Himmel {
     private horisont = new T.Color();
     private varm = new T.Color();
     /** Lufta akkurat her, jevnet ut så den ikke hopper ved en grense. */
-    private luft = { r: 0, g: 0, b: 0, mye: 0, tett: 1, lav: 0, lys: 1, x: 1e9, z: 1e9, vent: 0 };
-    private luftmal = { r: 0, g: 0, b: 0, mye: 0, tett: 1, lav: 0, lys: 1 };
+    private luft = { ...TOMLUFT, x: 1e9, z: 1e9, vent: 0 };
+    private luftmal = { ...TOMLUFT };
 
     constructor(scene: T.Scene, skygge: number) {
         scene.fog = this.dis;
@@ -236,12 +252,11 @@ export class Himmel {
             l.vent = 0.3;
             markI(x, z, W);
             let sum = 0;
-            m.r = m.g = m.b = m.mye = m.lav = m.lys = 0;
-            m.tett = 0;
+            for (const k of LUFTTALL) m[k] = 0;
             for (let i = 0; i < 6; i++) sum += W[i];
             // Ute på havet er det ingen landsdel. Da er lufta som ved Kysten. Ellers ble alle skygger svarte.
             if (sum < 0.02) W[2] = sum = 1;
-            STIL.luft.forEach(([f, mye, tett, lav, lys], i) => {
+            STIL.luft.forEach(([f, mye, tett, lav, lys, dybde, solf, smye], i) => {
                 const k = W[i] / sum;
                 A.set(f);
                 m.r += A.r * k;
@@ -251,11 +266,16 @@ export class Himmel {
                 m.tett += tett * k;
                 m.lav += lav * k;
                 m.lys += lys * k;
+                m.dybde += dybde * k;
+                m.smye += smye * k;
+                A.set(solf);
+                m.sr += A.r * k;
+                m.sg += A.g * k;
+                m.sb += A.b * k;
             });
         }
         const t = hopp ? 1 : Math.min(1, dt * 0.6);
-        for (const k of ['r', 'g', 'b', 'mye', 'tett', 'lav', 'lys'] as const)
-            l[k] = bland(l[k], m[k], t);
+        for (const k of LUFTTALL) l[k] = bland(l[k], m[k], t);
         l.x = x;
         l.z = z;
         return l;
@@ -273,6 +293,9 @@ export class Himmel {
             luft = this.hentLuft(dt, mal.x, mal.z);
         felles.natt.value = bland(a.natt, b.natt, t);
         farge(a.sol, b.sol, t, this.sol.color);
+        // Hver landsdel har sitt eget lys. Om natta er det månen som rår.
+        const eget = luft.smye * (1 - felles.natt.value);
+        this.sol.color.lerp(A.setRGB(luft.sr, luft.sg, luft.sb), eget);
         this.sol.intensity = bland(a.styrke, b.styrke, t) * (1 - u);
         farge(a.opp, b.opp, t, this.fyll.color);
         farge(a.ned, b.ned, t, this.fyll.groundColor);
@@ -326,7 +349,12 @@ export class Himmel {
                 this.regn * 0.0012) *
                 (1 - u),
             Math.max(12, Math.min(mal.y, 12 + luft.lav * 4000)),
-            0.05
+            0.05,
+            // Morgen, kveld og regn gir mer dybde. Om natta holdes den nede, så det fjerne ikke lyser.
+            luft.dybde *
+                (1 + 0.3 * felles.grad.value.x + 0.2 * this.regn) *
+                (1 - 0.35 * n) *
+                (1 - u)
         );
         B.copy(this.horisont).lerp(A.set('#ffffff'), 0.22 * (1 - n));
         skjerm(B, felles.lavfarge.value);
@@ -339,7 +367,7 @@ export class Himmel {
             this.fyll.color.lerp(A.set('#8c93a0'), u);
             this.fyll.groundColor.lerp(A.set('#3a3431'), u);
             this.fyll.intensity = bland(this.fyll.intensity, 1.15, u);
-            this.horisont.lerp(A.set('#0f1114'), u);
+            this.horisont.lerp(A.set('#0e1824'), u);
         }
         // Sola går fra øst til vest. Om natta står månen på samme sted på himmelen.
         const dag = k > 5.4 && k < 20,

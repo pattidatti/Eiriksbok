@@ -360,7 +360,8 @@ export const felles = {
     /** Hvor våt bakken er etter regn, 0-1. */
     vaat: { value: 0 },
     /** Tåke som ligger lavt: tetthet, høyden den er tettest i, og hvor fort den blir tynn oppover. */
-    lavtaake: { value: new T.Vector3(0, 0, 0.05) },
+    /** Den lave tåka: tetthet, høyde, hvor fort den blir tynn. Den siste er disen som gir dybde. */
+    lavtaake: { value: new T.Vector4(0, 0, 0.05, 0) },
     lavfarge: { value: new T.Vector3(0.9, 0.9, 1) },
     /** Himmelen rett opp og ved horisonten, slik den vises. Vannet speiler dem. */
     himmelTopp: { value: new T.Vector3(0.3, 0.5, 0.9) },
@@ -383,7 +384,7 @@ export const kvalitet = {
 };
 // Disen: blir tettere med avstand, og varmere mot sola. Lav tåke legger seg i dalene.
 // Erstatter tåka som følger med three. Skyskyggene ligger her fordi alle materialer har denne biten.
-const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2D stoyT; uniform vec3 skyerU; uniform vec3 lavtaakeU;
+const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2D stoyT; uniform vec3 skyerU; uniform vec4 lavtaakeU;
  float skyen(vec3 syn) {
   return 1. - skyerU.z * smoothstep(.5, .66, texture2D(stoyT, (syn.xz + cameraPosition.xz) * .00115 + skyerU.xy).a);
  }
@@ -391,7 +392,9 @@ const DIS = `uniform float fogDensity; uniform vec3 solRetning; uniform sampler2
   float disL = length(syn); vec3 disR = syn / max(disL, .001);
   float lavK = disR.y * lavtaakeU.z; lavK = abs(lavK) < .00002 ? .00002 : lavK;
   float lavM = lavtaakeU.x * exp(clamp(-(cameraPosition.y - lavtaakeU.y) * lavtaakeU.z, -20., 2.)) * (1. - exp(clamp(-disL * lavK, -20., 6.))) / lavK;
-  return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)), pow(max(dot(disR, solRetning), 0.), 5.));
+  // Dybden: det langt borte får fargen til lufta. Nærme ting, fiender og veier holdes klare. Uten dis (ikoner og bilder) er den av.
+  float dybde = lavtaakeU.w * smoothstep(28., 230., disL) * min(1., fogDensity * 1e5);
+  return vec3(clamp((1. - exp(-lavM)) * smoothstep(4., 60., disL), 0., .92), 1. - exp(-pow(disL * fogDensity, 1.25)) * (1. - dybde), pow(max(dot(disR, solRetning), 0.), 5.));
  }`;
 /** Rett til skjermen får bildet de siste fargene mens det tegnes. Ellers gjøres det til slutt, én gang per piksel. */
 export const gradIStoff = () => kvalitet.niva < 1;

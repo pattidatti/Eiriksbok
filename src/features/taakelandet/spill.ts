@@ -161,6 +161,7 @@ import { Fartspanel } from './fartspanel';
 import type { Finvalg } from './bildevalg';
 import { Fartsvakt, Kortmaaler, SPARETID, Skjermfart } from './scene/grafikkfart';
 import { Himmel } from './scene/himmel';
+import { Skinn } from './scene/skinn';
 import { Vaer } from './scene/vaer';
 import { Samfunn } from './samfunn';
 import { plukkbart } from './plukkbart';
@@ -384,6 +385,7 @@ export class Spill {
     private readonly lydbilde = new Lydbilde(this);
     private beboere: { f: Figur; mx: number; mz: number; vent: number }[] = [];
     private lys: T.PointLight[] = [];
+    private skinn!: Skinn;
     private lykt = new T.PointLight('#ffd9a0', 0, 19, 1.3);
     private ramme = 0;
     private sist = 0;
@@ -557,6 +559,8 @@ export class Spill {
             this.scene.add(l);
         }
         this.grafikk.lamper = [...this.lys, ...this.effekter.brann];
+        this.skinn = new Skinn(this.scene);
+        this.rydd.push(() => this.skinn.dispose());
         this.jeg = nyFigur(elevUtseende(sp.utseende));
         this.jeg.utstyr = sp.utstyr;
         this.skatter = new Skattene(this);
@@ -3241,6 +3245,13 @@ export class Spill {
         this.kongesal.kamera();
         this.skatter.kamera();
         this.lyktene();
+        this.skinn.sol(
+            this.jeg.x,
+            this.jeg.z,
+            markI(this.jeg.x, this.jeg.z, this.W)[1],
+            this.himmel.sol.color,
+            this.hule || this.himmel.iHus ? 1 : this.himmel.under
+        );
         const c = this.kamera.c.position;
         felles.jegSyn.value.set(j.x - c.x, j.y + 1 - c.y, j.z - c.z);
         // Viser kameraet noe annet enn deg, skal ingenting vike.
@@ -3348,6 +3359,9 @@ export class Spill {
                     (b.p.x - c.x) ** 2 -
                     (b.p.z - c.z) ** 2
             );
+        // Prøvebyen har sine egne skinn rundt lyktene.
+        const egne = new Set<object>(this.nyby?.lykter ?? []);
+        this.skinn.lys(this.hule ? [] : egne.size ? naer.filter((o) => !egne.has(o.p)) : naer);
         this.effekter.faste = this.hule
             ? this.hule.scene.fakler
             : [
