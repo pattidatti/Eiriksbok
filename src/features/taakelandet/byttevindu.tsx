@@ -11,14 +11,15 @@ import type { Spill } from './spill';
 
 type Felles = { s: Spill; ikon: Record<string, string> };
 
-/** Det en av dere legger fram. Bare din egen side har knapper. */
+/** Det en av dere legger fram. På din egen side kan du trykke på en ting for å endre antallet. */
 const Side = ({
     tittel,
     gir,
     penger,
     ja,
     ikon,
-    endre,
+    valgt,
+    velg,
     tom,
 }: {
     tittel: string;
@@ -26,7 +27,9 @@ const Side = ({
     penger: number;
     ja: boolean;
     ikon: Record<string, string>;
-    endre?: (t: Tingen, n: number) => void;
+    /** Den du kan endre antallet på. */
+    valgt?: Tingen;
+    velg?: (t: Tingen) => void;
     tom: string;
 }) => (
     <section className={ja ? 'ja' : ''} aria-label={tittel}>
@@ -36,32 +39,18 @@ const Side = ({
         </h3>
         <ul>
             {gir.map(({ t, n }) => (
-                <li key={t}>
-                    <Rute t={t} ikon={ikon} />
-                    <span>
-                        <strong>{n}</strong> {TING[t].navn}
-                    </span>
-                    {endre && !ja && (
-                        <>
-                            <button
-                                type="button"
-                                aria-label={`Færre ${TING[t].navn}`}
-                                onClick={() => endre(t, -1)}
-                            >
-                                −
-                            </button>
-                            <button
-                                type="button"
-                                aria-label={`Flere ${TING[t].navn}`}
-                                onClick={() => endre(t, 1)}
-                            >
-                                +
-                            </button>
-                            <button type="button" onClick={() => endre(t, 999)}>
-                                Alle
-                            </button>
-                        </>
-                    )}
+                <li key={t} className={valgt === t ? 'valgt' : ''}>
+                    <button
+                        type="button"
+                        className="naken"
+                        disabled={!velg}
+                        onClick={() => velg?.(t)}
+                    >
+                        <Rute t={t} ikon={ikon} />
+                        <span>
+                            <strong>{n}</strong> {TING[t].navn}
+                        </span>
+                    </button>
                 </li>
             ))}
             {penger > 0 && (
@@ -75,7 +64,7 @@ const Side = ({
             {!gir.length && !penger && <li className="tomt">{tom}</li>}
         </ul>
         {(gir.length > 0 || penger > 0) && (
-            <p className="verdt">Verdt rundt {verdt(gir, penger)} kobber i byen</p>
+            <p className="verdt">Verdt rundt {verdt(gir, penger)} kobber</p>
         )}
     </section>
 );
@@ -87,6 +76,7 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
         [har] = useState(() => [
             ...new Set(s.sp.sekk.flatMap((p) => (p && kanByttes(p.t) ? [p.t] : []))),
         ]),
+        [sist, velg] = useState<Tingen | null>(null),
         [, tikk] = useState(0);
     // Et nytt bud må stå litt før du kan godta det.
     useEffect(() => {
@@ -96,12 +86,13 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
     if (!b || !o) return null;
     const nye = s.sp.sekk.flatMap((p) => (p && kanByttes(p.t) && !har.includes(p.t) ? [p.t] : [])),
         sekken = [...har, ...new Set(nye)],
-        { godtatt, venter } = b;
+        { godtatt, venter } = b,
+        valgt = godtatt ? undefined : (b.gir.find((p) => p.t === sist) ?? b.gir.at(-1));
     return (
         <Ramme
             s={s}
             tittel={`Bytt med ${o.navn}`}
-            under="Trykk på det du vil gi. Ingenting skifter eier før begge har godtatt."
+            under="Ingenting skifter eier før begge har godtatt."
             bred
             fot={
                 <div className="taake-godta">
@@ -134,7 +125,8 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
                     penger={b.penger}
                     ja={godtatt}
                     ikon={ikon}
-                    endre={(t, n) => b.leggFram(t, n)}
+                    valgt={valgt?.t}
+                    velg={godtatt ? undefined : velg}
                     tom="Ingenting ennå"
                 />
                 <Side
@@ -143,12 +135,37 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
                     penger={o.ditt[1]}
                     ja={!!o.ditt[2]}
                     ikon={ikon}
-                    tom={`${o.navn} har ikke lagt fram noe ennå`}
+                    tom="Ingenting ennå"
                 />
             </div>
             {!godtatt && (
                 <>
-                    <h3>Sekken din</h3>
+                    {valgt && (
+                        <div className="taake-kobber antall">
+                            <span>
+                                <strong>{TING[valgt.t].navn}</strong>
+                            </span>
+                            {[-10, -1, 1, 10].map((n) => (
+                                <button
+                                    key={n}
+                                    type="button"
+                                    aria-label={n < 0 ? `${-n} færre` : `${n} flere`}
+                                    disabled={n > 0 && !b.igjen(valgt.t)}
+                                    onClick={() => b.leggFram(valgt.t, n)}
+                                >
+                                    {n < 0 ? `−${-n}` : `+${n}`}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                disabled={!b.igjen(valgt.t)}
+                                onClick={() => b.leggFram(valgt.t, 999)}
+                            >
+                                Alle
+                            </button>
+                        </div>
+                    )}
+                    <h3>Trykk på det du vil gi</h3>
                     <div className="taake-plasser taake-byttesekk">
                         {sekken.map((t) => {
                             const n = b.igjen(t);
@@ -160,7 +177,10 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
                                     disabled={n < 1}
                                     aria-label={`Gi ${TING[t].navn}`}
                                     title={TING[t].navn}
-                                    onClick={() => b.leggFram(t, 1)}
+                                    onClick={() => {
+                                        velg(t);
+                                        b.leggFram(t, 1);
+                                    }}
                                 >
                                     <img src={ikon[t]} alt="" />
                                     <b>{n}</b>
@@ -171,7 +191,7 @@ export const Byttevindu = ({ s, ikon }: Felles) => {
                     </div>
                     <div className="taake-kobber">
                         <span>
-                            <Tegn n="mynt" /> Du har {s.sp.penger - b.penger} kobber igjen
+                            <strong>Kobber</strong> {s.sp.penger - b.penger} igjen
                         </span>
                         {[-10, -1, 1, 10, 100].map((n) => (
                             <button

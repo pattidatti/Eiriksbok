@@ -1,23 +1,12 @@
-/* Byttet mellom to elever. */
+/* Byttet mellom to elever. Vinduet er smalt, så de to sidene er små og ligger ved siden av hverandre. */
 .taake-bytte {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 2.4em;
-}
-.taake-bytte h3 {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-top: 0;
-}
-.taake-bytte h3 em {
-    color: #3d5a24;
-    font-size: 0.85em;
-    font-style: normal;
+    gap: 0.6em;
 }
 .taake-bytte section {
     min-width: 0;
-    padding: 0.5em 0.7em;
+    padding: 0.3em 0.5em;
     border: 1px solid #8a6a3a66;
     border-radius: 6px;
 }
@@ -25,83 +14,77 @@
     border-color: #3d5a24;
     box-shadow: 0 0 0 1px #3d5a24;
 }
-.taake-bytte ul {
-    min-height: 4.4em;
+.taake-bytte h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0;
 }
-.taake-bytte li {
+.taake-bytte h3 em {
+    color: #3d5a24;
+    font-size: 0.8em;
+    font-style: normal;
+}
+.taake-bytte ul {
+    min-height: 5.6em;
+}
+.taake-bytte li > button.naken,
+.taake-bytte li.penger {
     display: flex;
     align-items: center;
     gap: 0.4em;
-    min-height: 3.4em;
-    line-height: 1.15;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 4px;
+    line-height: 1.1;
+    text-align: left;
 }
-.taake-bytte li > span:not(.taake-rute) {
-    flex: 1;
+.taake-bytte li.valgt > button {
+    background: #8a6a3a2e;
+}
+.taake-bytte li button > span:last-child {
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 .taake-bytte .taake-rute {
     flex: none;
-    width: 3.2em;
-    height: 3.2em;
+    width: 2.7em;
+    height: 2.7em;
 }
 .taake-bytte li > svg {
     flex: none;
-    width: 1.8em;
-    height: 1.8em;
-    margin: 0 0.7em;
-}
-.taake-vindu .taake-bytte li button:not(.naken) {
-    min-width: 44px;
-    padding: 0.2em 0.5em;
+    width: 1.5em;
+    height: 1.5em;
+    margin: 0 0.6em;
 }
 .taake-bytte .tomt,
 .taake-bytte .verdt {
     color: var(--blekklys);
+    font-size: 0.95em;
+}
+.taake-byttesekk {
+    margin: 0.2em 0 0.4em;
 }
 .taake-kobber {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4em;
-    margin-top: 0.6em;
+    gap: 0.3em;
+    margin: 0.4em 0;
 }
 .taake-kobber span {
-    margin-right: 0.8em;
-}
-.taake-kobber svg {
-    display: inline;
-    width: 1.3em;
-    height: 1.3em;
-    vertical-align: -0.25em;
+    flex: 1 1 5em;
+    line-height: 1.1;
 }
 .taake-vindu .taake-kobber button:not(.naken) {
     min-width: 44px;
-    padding: 0.2em 0.6em;
+    padding: 0.2em 0.35em;
 }
 .taake-godta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4em 1em;
-    padding: 0.5em 0 0.2em;
+    padding: 0.5em 0.8em 0.3em;
     font-weight: 700;
-}
-/* Åpen Fold og smalere: de to sidene blir stående ved siden av hverandre, men knappene går under. */
-@container vindu (max-width: 760px) {
-    .taake-bytte {
-        gap: 0 0.6em;
-    }
-    .taake-bytte li {
-        flex-wrap: wrap;
-        padding: 0.2em 0;
-    }
-}
-@container vindu (max-width: 520px) {
-    .taake-bytte {
-        grid-template-columns: 1fr;
-        gap: 0.6em;
-    }
-    .taake-bytte ul {
-        min-height: 0;
-    }
 }

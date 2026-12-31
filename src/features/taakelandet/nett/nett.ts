@@ -588,6 +588,7 @@ export class Nett {
         const { bytte } = this;
         if (bytte.spor)
             return { tekst: `Bytt ting med ${bytte.spor.navn}`, gjor: () => bytte.svarJa() };
+        if (bytte.oppe) return null;
         // Midt i en kamp er det ikke tid for det.
         const { s } = this,
             // På øya står dere tett, og da er det læreren og tingene E gjelder. Spør noen deg, får du svare.
