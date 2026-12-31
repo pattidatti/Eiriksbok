@@ -30,7 +30,7 @@ import {
 import type { Spill } from '../spill';
 import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
-import { HUSENE, INFO } from './hus';
+import { HUSENE, INFO, vindu } from './hus';
 import { ferdig as erFerdig, pynt, veggfarge } from './nybytorg';
 import { baat } from './baat';
 import { bodvarer } from './bydeler';
@@ -44,6 +44,10 @@ const VEGG = '#c9c6bf',
     GULV = '#b5aea2',
     MORK = '#6f6c69',
     MURHOYDE = 7,
+    TAARNSTEIN = '#e2d6bc',
+    LIST = '#f7ead0',
+    PLANKE = '#a87443',
+    KOBBER = '#4f9a88',
     TAARN = 34;
 /** Takene har et hint av fargen til bydelen, så du ser hvor du er også om dagen. */
 const takfarge = (b: Bydel) =>
@@ -188,7 +192,7 @@ export class Nyby {
             t = 0.35,
             tak = Math.min(4, b * 0.38),
             topp = gulv + h.h,
-            // Torget og Bryggene er ferdige. Resten av byen er fortsatt grått.
+            // Torget, Bryggene og Lyktehøyden er ferdige. Resten av byen er fortsatt grått.
             ferdig = erFerdig(h.bydel),
             vf = ferdig ? veggfarge(h) : VEGG;
         // Grunnmuren går ned til den laveste bakken.
@@ -461,7 +465,26 @@ export class Nyby {
             bred = 2.6,
             m = B / 2 + bred / 2,
             runder = Math.floor(TAARN / opp);
-        this.kloss(d, x, y - 1, z, [B, TAARN + 1, B], 0, VEGG);
+        this.kloss(d, x, y - 1, z, [B, TAARN + 1, B], 0, TAARNSTEIN);
+        // Sokkel, en lys list øverst, og vinduer som lyser oppover tårnet.
+        d.b.boks(B + 0.7, 2.2, B + 0.7, MUR, x, y + 0.6, z);
+        d.b.boks(B + 0.5, 0.7, B + 0.5, LIST, x, y + TAARN - 1.6, z);
+        for (let k = 0; k < 4; k++) {
+            const a = (k * Math.PI) / 2,
+                s = Math.sin(a),
+                c = Math.cos(a);
+            for (let h = 6; h < TAARN - 3; h += 8)
+                vindu(
+                    d.b,
+                    x + s * (B / 2 + 0.03),
+                    y + h + (k % 2) * 4,
+                    z + c * (B / 2 + 0.03),
+                    a,
+                    1.1,
+                    1.7,
+                    { skodder: false }
+                );
+        }
         for (let i = 0; i < runder; i++) {
             const a = (i * Math.PI) / 2,
                 h = y + i * opp,
@@ -477,7 +500,7 @@ export class Nyby {
                 bred,
                 0.25,
                 Math.hypot(B, opp),
-                GULV,
+                PLANKE,
                 rx,
                 h + opp / 2 - 0.12,
                 rz,
@@ -485,7 +508,7 @@ export class Nyby {
                 r2
             );
             this.flate(rx, h, rz, bred, B, r2, opp);
-            this.kloss(d, hx, h + opp - 0.25, hz, [bred, 0.25, bred], a, GULV, false);
+            this.kloss(d, hx, h + opp - 0.25, hz, [bred, 0.25, bred], a, PLANKE, false);
             this.flate(hx, h + opp, hz, bred, bred, a);
         }
         const topp = y + runder * opp;
@@ -503,8 +526,8 @@ export class Nyby {
             [1, 1],
             [-1, 1],
         ])
-            this.kloss(d, x + p * 3.6, topp, z + q * 3.6, [0.6, 6, 0.6], 0, MORK);
-        d.b.kjegle(6.6, 5, 4, TAK, x, topp + 8.5, z, 0, Math.PI / 4);
+            this.kloss(d, x + p * 3.6, topp, z + q * 3.6, [0.6, 6, 0.6], 0, LIST);
+        d.b.kjegle(6.6, 5, 4, KOBBER, x, topp + 8.5, z, 0, Math.PI / 4);
         d.lys.push({ x, y: topp + 3.4, z, s: 4.2 });
         this.vegger.push({
             x: x + BYMIDT.x,
