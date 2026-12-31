@@ -49,6 +49,7 @@ import {
     type Skatt,
     TROLLROM,
 } from './regler/hule';
+import { falt, mildere, slo } from './regler/fortelling';
 import { AAPNINGER, HULER, huletall, smaahule, type Smaahule } from './regler/huler';
 import { iSteinen, paaVeiInn, vedMunning } from './regler/munning';
 import {
@@ -770,6 +771,7 @@ export class Spill {
         lyd('hardt', 1);
     }
     drepte(k: Kryp) {
+        slo(this.sp);
         if (this.nede <= 0 && kan(this.sp, 'livsgnist')) this.metthet = Math.max(this.metthet, 12);
         this.samfunn.drepte(k);
         this.skogen.drepte(k);
@@ -1436,26 +1438,27 @@ export class Spill {
     faTing(t: Tingen, n: number) {
         let rest = legg(this.sp.sekk, t, n);
         if (rest && this.iHistorien(t) && this.gjorPlass(t)) rest = legg(this.sp.sekk, t, rest);
-        if (rest < n) {
+        // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
+        // Der du aldri mister sekken, går alt annet også dit. På øya tar de andre vare på det for deg.
+        const paaOya_ = this.oya.egen,
+            viktig = this.rolig || TING[t].slag !== 'vare' || trengs(this.sp, t),
+            igjen = rest && viktig ? legg(this.sp.bank, t, rest) : rest;
+        if (igjen < n) {
             this.plukket = this.naa - this.plukktid < 1.2 ? this.plukket + 1 : 0;
             this.plukktid = this.naa;
             lyd('plukk', 0.8, this.plukket);
-            this.tavle.si(TING[t].navn, 'vanlig', t, n - rest);
-            gjor(this.sp, t, n - rest);
+            this.tavle.si(TING[t].navn, 'vanlig', t, n - igjen);
+            gjor(this.sp, t, n - igjen);
         }
         if (rest) {
-            // Skatter, krukker, mat og det et oppdrag trenger, blir aldri liggende igjen. Det går i banken.
-            // På øya tar de andre vare på det for deg.
-            const paaOya_ = this.oya.egen,
-                viktig = paaOya_ || TING[t].slag !== 'vare' || trengs(this.sp, t),
-                igjen = viktig ? legg(this.sp.bank, t, rest) : rest;
             if (igjen) this.leggHaug(this.jeg.x, this.jeg.z, [{ t, n: igjen }]);
             this.fullSekk(
                 igjen
                     ? 'Resten ligger på bakken.'
                     : paaOya_
                       ? 'Runa tar vare på resten.'
-                      : 'Resten ligger i banken din.'
+                      : 'Resten går i banken din.',
+                !igjen
             );
         }
         this.tavle.endret();
@@ -1787,7 +1790,8 @@ export class Spill {
         if (
             h.redskap !== 'hand' &&
             plassTil(this.sp.sekk, forst) === 0 &&
-            !this.iHistorien(forst)
+            !this.iHistorien(forst) &&
+            !(this.rolig && plassTil(this.sp.bank, forst))
         ) {
             this.fullSekk('Det du hogger nå, blir liggende.');
         }
@@ -2265,7 +2269,9 @@ export class Spill {
         const j = this.jeg,
             som = kan(this.sp, 'sterksom') ? 0.92 : 1,
             vern = vernAv(this.sp.utstyr, fraElev ? 1 : niva(this.sp, 'slaas')),
-            s = Math.max(1, Math.round(n * slipper(vern) * som));
+            // Har du falt mye i det siste, slår de litt svakere. Ryggen i Haugen er lik for alle.
+            mild = fraElev || this.haug.her ? 1 : mildere(this.sp),
+            s = Math.max(1, Math.round(n * slipper(vern) * som * mild));
         this.sp.liv -= s;
         this.usaarbar = 0.55;
         this.skadetid = 0;
@@ -2299,6 +2305,7 @@ export class Spill {
         this.styring.slipp();
         lyd('tap');
         gjor(this.sp, 'slaatt');
+        if (!this.haug.her) falt(this.sp);
         // I de farlige landene blir sekken liggende der du falt. I Dalen har du den alltid med hjem.
         // Det gjelder hulene også, helt til Haugkallen er slått: krukkene trengs der du falt.
         const trygg = this.oya.egen,
@@ -2791,16 +2798,24 @@ export class Spill {
     }
     private fulltid = -99;
     /** Sekken er full. Du får vite det én gang, og ikke igjen før det har gått en stund. */
-    private fullSekk(hva: string) {
-        if (this.naa - this.fulltid < 25 && this.naa >= this.fulltid) return;
+    /** Der du aldri mister sekken når du faller: på øya, i Dalen og i Dalgrotta før Haugkallen er slått. */
+    private get rolig() {
+        const { x, z } = this.jeg;
+        return (
+            this.oya.egen || (this.hule ? !this.sp.gjort['kjempe:dal'] : landsdel(x, z) === 'dal')
+        );
+    }
+    /** Er alt i `trygghet`, er det bare til å vite. Da sies det sjelden og uten lyd. */
+    private fullSekk(hva: string, trygghet = false) {
+        if (this.naa - this.fulltid < (trygghet ? 240 : 25) && this.naa >= this.fulltid) return;
         this.fulltid = this.naa;
-        lyd('nei');
+        if (!trygghet) lyd('nei');
         const storre = this.sp.sekk.length < MAKSSEKK && gjor(this.sp, 'fullsekk') % 2 === 0;
         this.tavle.si(
             this.sp.utstyr.sekk
                 ? `Sekken er full. ${storre ? 'På torget får du kjøpt en større.' : hva}`
                 : 'Lommene er fulle. Du trenger en sekk.',
-            'varsel'
+            trygghet ? 'vanlig' : 'varsel'
         );
     }
     /* ---------- prisene ---------- */

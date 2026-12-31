@@ -130,21 +130,21 @@ describe('sekken', () => {
     });
     it('sier fra om det som ikke fikk plass', () => {
         const s = tomSekk(16);
-        expect(legg(s, 'leire', 320)).toBe(0);
-        expect(s.every((p) => p?.n === 20)).toBe(true);
+        expect(legg(s, 'leire', 640)).toBe(0);
+        expect(s.every((p) => p?.n === 40)).toBe(true);
         expect(legg(s, 'tre', 2)).toBe(2);
         expect(ta(s, 'leire', 7)).toBe(true);
-        expect(antall(s, 'leire')).toBe(313);
+        expect(antall(s, 'leire')).toBe(633);
         expect(ta(s, 'jern', 1)).toBe(false);
     });
     it('mister ingenting hvis det du lager ikke får plass', () => {
         const s = tomSekk(16);
-        legg(s, 'leire', 300);
+        legg(s, 'leire', 600);
         legg(s, 'tre', 5);
         const op = OPPSKRIFTER.find((o) => o.id === 'krukke')!;
         expect(lag(s, op)).toBe(false);
-        expect(antall(s, 'leire')).toBe(300);
-        ta(s, 'leire', 20);
+        expect(antall(s, 'leire')).toBe(600);
+        ta(s, 'leire', 40);
         expect(lag(s, op)).toBe(true);
         expect(antall(s, 'krukke')).toBe(3);
     });
