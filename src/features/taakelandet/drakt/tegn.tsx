@@ -40,6 +40,17 @@ const TEGN = {
             <path d="M22.2 9.8L25.6 13.4M25.8 9.6L22 13.6" fill="none" strokeWidth="2" />
         </>
     ),
+    prat: (
+        <>
+            <path
+                d="M5 6.2C11 4.2 22 4.4 27 6.4C29.6 10 29.4 16.6 27 20.2C23 21.8 18.4 22 14.6 21.6L8.2 27.4L8.8 20.8C6.6 20.6 5.6 20.2 4.8 19.6C2.8 15.8 3 9.6 5 6.2Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                strokeWidth="2"
+            />
+            <path d="M9.4 11.4L22.8 11M9.6 15.8L18.4 15.6" fill="none" strokeWidth="1.8" />
+        </>
+    ),
     rop: (
         <>
             <path

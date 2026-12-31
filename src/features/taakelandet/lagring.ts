@@ -179,6 +179,18 @@ export const lagrePlasser = (p: Record<string, Plass | undefined>) => skriv(PLAS
 
 /* ---------- lyd ---------- */
 const LYD = 'taakelandet:lyd';
+/** Har eleven slått av chatten, og hvem hen ikke vil lese noe fra. */
+export type Pratvalg = { av: boolean; skjulte: number[] };
+const PRAT = 'taakelandet:prat';
+export const hentPratvalg = (): Pratvalg => {
+    try {
+        const v = JSON.parse(localStorage.getItem(PRAT) ?? '{}') as Partial<Pratvalg>;
+        return { av: !!v.av, skjulte: Array.isArray(v.skjulte) ? v.skjulte : [] };
+    } catch {
+        return { av: false, skjulte: [] };
+    }
+};
+export const lagrePratvalg = (v: Pratvalg) => skriv(PRAT, v);
 export type Lydvalg = { demp: boolean; utenMusikk: boolean; utenRist: boolean };
 export const hentLydvalg = (): Lydvalg => {
     try {
