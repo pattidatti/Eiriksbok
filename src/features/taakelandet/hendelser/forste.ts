@@ -239,6 +239,8 @@ export const mottaket: Scene = {
                 // Står du nærmere benken enn henne, er det benken du vil bruke.
                 const q = benken(ved);
                 if (d > 3.2 || Math.hypot(j.x - q.x, j.z - q.z) < Math.min(d, q.r)) return null;
+                // Har du ingenting å vise henne ennå, skal hun ikke ta knappen fra ovnen.
+                if (fase === 'smi' && !harSverd()) return null;
                 return {
                     tekst: s.mestrene.tilbud('smed') || 'Snakk med Embla',
                     gjor: () => {

@@ -1231,7 +1231,7 @@ export class Oya {
                 // Står du ikke rett foran brua, går veien om enden av den. Ellers går du ut i elva.
                 const { x, z } = s.jeg,
                     skjevt = Math.abs(x - OYA.x - BRUA.u) > BRUA.bred * 0.8;
-                if (skjevt && z - OYA.z > BRUA.sor - 1 && this.lagt)
+                if (skjevt && z - OYA.z > BRUA.sor - 1)
                     return { ...paa(BRUA.u, BRUA.sor + 1.6), y: BRUA.hoyde + 1.8 };
                 const p = paa(BRUA.u, BRUA.sor - this.lagt * BIT + 0.7);
                 return { ...p, y: BRUA.hoyde + 1.8 };
@@ -1307,7 +1307,12 @@ export class Oya {
             ved = (n: string, d = 2.3) => L(OYSTED[n], x, z) < d;
         if (ved('stubbe', 2) && !g['lagd:oks1'] && g['mott:tora'])
             return { navn: 'Hoggestubben', tekst: 'Lag noe på stubben', op: 'oks1' };
-        if (ved('bukk') && g['lagd:oks1'] && !g['oy:bru'])
+        if (
+            ved('bukk') &&
+            g['lagd:oks1'] &&
+            !g['oy:bru'] &&
+            this.antall('planke') < BRUA.planker - this.lagt
+        )
             return { navn: 'Sagbukken til Ask', tekst: 'Bruk sagbukken', op: 'planke' };
         if (ved('benk')) {
             if (!g['lagd:sekk1'])
