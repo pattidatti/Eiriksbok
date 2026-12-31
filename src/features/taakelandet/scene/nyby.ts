@@ -18,6 +18,7 @@ import {
     PORTER,
     PORTHALV,
     TORG,
+    tilGate,
     TRAPPBREDDE,
     TRAPPER,
     bydelVed,
@@ -30,16 +31,15 @@ import {
 import type { Spill } from '../spill';
 import { felles, ny, stoff, undertak, type Bygg } from './bygg';
 import { lysstoff } from './funn';
-import { HUSENE, INFO, vindu } from './hus';
-import { ferdig as erFerdig, pynt, veggfarge } from './nybytorg';
+import { HUSENE, INFO, K, vindu } from './hus';
+import { pynt, veggfarge } from './nybytorg';
 import { baat } from './baat';
 import { bodvarer } from './bydeler';
 import { tonne } from './krimsdeler';
-import { DISKER, DISKZ, HALLER, HALLHOYDE, TORGHUS } from './torgdeler';
+import { DISKER, DISKZ, HALLER, HALLHOYDE, TORGHUS, type Hallnavn } from './torgdeler';
 import { Klynge, type Plass } from './klynge';
 
-const VEGG = '#c9c6bf',
-    TAK = '#8f8c88',
+const TAK = '#8f8c88',
     MUR = '#a5a29c',
     GULV = '#b5aea2',
     MORK = '#6f6c69',
@@ -48,10 +48,8 @@ const VEGG = '#c9c6bf',
     LIST = '#f7ead0',
     PLANKE = '#a87443',
     KOBBER = '#4f9a88',
-    TAARN = 34;
-/** Takene har et hint av fargen til bydelen, så du ser hvor du er også om dagen. */
-const takfarge = (b: Bydel) =>
-    '#' + new T.Color(TAK).lerp(new T.Color(BYDELER[b].lys), 0.28).getHexString();
+    TAARN = 34,
+    RUTE = 45;
 
 /** Et rundt skinn som er sterkest i midten. */
 const skinnbilde = (r: number, g: number, b: number) => {
@@ -69,7 +67,10 @@ const skinnbilde = (r: number, g: number, b: number) => {
     return new T.CanvasTexture(c);
 };
 
-type Del = { b: Bygg; lys: { x: number; y: number; z: number; s: number }[] };
+type Del = {
+    b: Bygg;
+    lys: { x: number; y: number; z: number; s: number }[];
+};
 
 export class Nyby {
     readonly lykter: T.Vector3[] = [];
@@ -78,6 +79,9 @@ export class Nyby {
     private flater: Flate[] = [];
     private vegger: Vegg[] = [];
     private ting: (T.Mesh | T.Points)[] = [];
+    /** Det fine tegnes bare i bydelene nær deg. Langt borte står en enkel utgave. */
+    private avstand: { fin: T.Mesh; enkel: T.Mesh }[] = [];
+    private ruter = new Map<string, { naer: Bygg; fjern: Bygg }>();
     private klynger: Klynge[] = [];
     private mat = stoff();
     private skinn: T.Mesh;
@@ -98,6 +102,7 @@ export class Nyby {
         this.plassene();
         this.gatelys();
         for (const [id, d] of this.deler) this.legg(id, d);
+        this.leggRuter();
         this.skinn = this.lyset();
         this.glorie = this.glorier();
         s.hoyder.sett('by:ny', { flater: this.flater, vegger: this.vegger });
@@ -192,9 +197,7 @@ export class Nyby {
             t = 0.35,
             tak = Math.min(4, b * 0.38),
             topp = gulv + h.h,
-            // Torget, Bryggene og Lyktehøyden er ferdige. Resten av byen er fortsatt grått.
-            ferdig = erFerdig(h.bydel),
-            vf = ferdig ? veggfarge(h) : VEGG;
+            vf = veggfarge(h);
         // Grunnmuren går ned til den laveste bakken.
         this.kloss(d, x, lav - 0.6, z, [l + 0.2, gulv - lav + 0.6, b + 0.2], r, MORK);
         // Litt lavere å støte borti enn den ser ut, ellers stopper kanten deg øverst på trinnet.
@@ -221,8 +224,6 @@ export class Nyby {
             );
         } else {
             this.kloss(d, x, gulv, z, [l, h.h, b], r, vf);
-            const [a, e] = ut(0, b / 2 + 0.03);
-            if (!ferdig) this.kloss(d, a, gulv, e, [1.5, 2.5, 0.1], r, MORK, false);
         }
         // Trinnet opp til døra når bakken er lavere der.
         const [px, pz] = ut(0, b / 2 + 1.5),
@@ -243,29 +244,21 @@ export class Nyby {
             this.flate(px, gulv, pz, 2.8, 2.8, r, -ned);
         }
         // Saltaket med mønet langs gata. Gavlene er åpne inn mot rommet i de åpne husene.
-        const farge = takfarge(h.bydel),
-            halv = b / 2 + 0.5,
-            skraa = Math.hypot(halv, tak),
-            vinkel = Math.atan2(tak, halv);
+        const halv = b / 2 + 0.5;
         for (const k of [1, -1]) {
             const [a, e] = ut(0, (k * halv) / 2);
-            if (!ferdig)
-                d.b.boks(
-                    l + 0.8,
-                    0.22,
-                    skraa,
-                    farge,
-                    a,
-                    topp + tak / 2,
-                    e,
-                    vinkel,
-                    k > 0 ? r : r + Math.PI
-                );
             this.flate(a, topp + tak + 0.11, e, l + 0.8, halv, k > 0 ? r : r + Math.PI, -tak);
             const [g, i] = ut(k * (l / 2 - t / 2), 0);
             d.b.gavl(t, b, tak * (b / 2 / halv), vf, g, topp, i, r);
         }
-        if (ferdig) d.b.del(pynt(h, tak), x, gulv, z, r);
+        // Fint på nært hold, og en enkel utgave som står der langt unna.
+        const rute = `${Math.floor(x / RUTE)},${Math.floor(z / RUTE)}`,
+            q = this.ruter.get(rute) ?? { naer: ny(), fjern: ny() };
+        this.ruter.set(rute, q);
+        q.naer.del(pynt(h, tak), x, gulv, z, r);
+        K.fin = false;
+        q.fjern.del(pynt(h, tak), x, gulv, z, r);
+        K.fin = true;
         this.lykt(d, h, gulv + 3.45);
     }
     /** To åpne markedshaller side om side, med boder. Du går rett inn under taket. */
@@ -565,6 +558,9 @@ export class Nyby {
                 );
             }
         this.kailiv();
+        this.verksteder();
+        this.nattmarked();
+        this.hagebenker();
         // Uteplassen til vertshuset. Stien fra døra er fri.
         const bord = TORGHUS.langbord();
         for (const [i, [x, z]] of [
@@ -619,6 +615,148 @@ export class Nyby {
                 false
             );
             this.flate(x + Math.sin(r) * 3, y, z + Math.cos(r) * 3, 3, 15, r);
+        }
+    }
+    /** Det nærmeste stedet uten hus og gate, med `r` meter fritt rundt. */
+    private ledigPlass(x0: number, z0: number, r: number, brukt: [number, number][]) {
+        const hus = byhusene(elvFraByen);
+        for (let ring = 0; ring < 40; ring += 2)
+            for (let a = 0; a < 6.28; a += 0.4) {
+                const x = x0 + Math.sin(a) * ring,
+                    z = z0 + Math.cos(a) * ring;
+                if (tilGate(x, z) < r - 2 || utenfor(x, z) > -r - 1) continue;
+                if (brukt.some(([p, q]) => Math.hypot(p - x, q - z) < r * 2)) continue;
+                if (hus.some((h) => Math.hypot(h.x - x, h.z - z) < r + Math.min(h.l, h.b) / 2 + 1))
+                    continue;
+                brukt.push([x, z]);
+                return [x, z] as const;
+            }
+        return null;
+    }
+    /** Smia, pottemakeren og snekkeren har hver sin åpne hall i Smiene. */
+    private verksteder() {
+        const d = this.deler.get('smiene')!,
+            brukt: [number, number][] = [];
+        for (const [navn, x0, z0] of [
+            ['smed', -140, 70],
+            ['pottemakeri', -125, 90],
+            ['snekkeri', -150, 110],
+        ] as const) {
+            const p = this.ledigPlass(x0, z0, 5, brukt);
+            if (!p) continue;
+            const [x, z] = p,
+                y = this.y(x, z),
+                // Fronten vender mot torget.
+                r = Math.atan2(TORG.x - x, TORG.z - z),
+                { l, b } = HALLER[navn];
+            this.hall(navn, x, y, z, r);
+            d.b.boks(l + 0.4, 1.2, b + 0.4, MORK, x, y - 0.55, z, 0, r);
+        }
+    }
+    /** En av hallene fra torget i Klokkeheim, med vegger og tak du kan støte borti. */
+    private hall(navn: Hallnavn, x: number, y: number, z: number, r: number) {
+        const { l, b, stolper } = HALLER[navn],
+            c = Math.cos(r),
+            s = Math.sin(r),
+            ut = (p: number, q: number): [number, number] => [x + p * c + q * s, z - p * s + q * c],
+            vegg = (p: number, q: number, w: number, dyp: number, hh: number) => {
+                const [a, e] = ut(p, q);
+                this.vegger.push({
+                    x: a + BYMIDT.x,
+                    z: e + BYMIDT.z,
+                    hl: w / 2,
+                    hb: dyp / 2,
+                    r,
+                    y0: y,
+                    y1: y + hh,
+                });
+            },
+            m = new T.Mesh(TORGHUS[navn](), this.mat),
+            info = INFO[navn];
+        m.position.set(x + BYMIDT.x, y, z + BYMIDT.z);
+        m.rotation.y = r;
+        m.castShadow = m.receiveShadow = true;
+        this.s.ute.add(m);
+        this.ting.push(m);
+        for (const f of info.flater) {
+            const [a, e] = ut(f.x, f.z);
+            this.flater.push({ ...f, x: a + BYMIDT.x, z: e + BYMIDT.z, r: f.r + r, y: f.y + y });
+        }
+        for (const p of stolper) vegg(p, b / 2 - 0.25, 0.5, 0.5, HALLHOYDE);
+        vegg(0, -b / 2 + 0.15, l, 0.4, HALLHOYDE);
+        for (const k of [-1, 1]) vegg(k * (l / 2 - 0.12), -b * 0.19, 0.4, b * 0.62, HALLHOYDE);
+        for (const [lx, ly, lz] of info.lykter) {
+            const [a, e] = ut(lx, lz);
+            this.lykter.push(new T.Vector3(a + BYMIDT.x, y + ly, e + BYMIDT.z));
+        }
+    }
+    /** En bod med tak av stripet duk, ute på gata. */
+    private bod(
+        d: Del,
+        vare: Parameters<typeof bodvarer>[1],
+        x: number,
+        z: number,
+        r: number,
+        duk: string
+    ) {
+        const y = this.y(x, z),
+            bod = ny();
+        bodvarer(bod, vare);
+        for (const s of [-1, 1])
+            for (const q of [-0.3, 1.1]) bod.boks(0.12, 2.7, 0.12, '#7d5530', s * 1.75, 1.35, q);
+        for (let i = 0; i < 8; i++)
+            bod.boks(0.46, 0.1, 2, i % 2 ? '#fff4dc' : duk, -1.61 + i * 0.46, 2.75, 0.45, -0.14);
+        d.b.del(bod, x, y, z, r);
+        this.vegger.push({
+            x: x + BYMIDT.x + Math.sin(r) * 0.45,
+            z: z + BYMIDT.z + Math.cos(r) * 0.45,
+            hl: 1.75,
+            hb: 0.6,
+            r,
+            y0: y,
+            y1: y + 1.1,
+        });
+    }
+    /** Boder i Krokene, med lykter i lilla. */
+    private nattmarked() {
+        const d = this.deler.get('krokene')!,
+            brukt: [number, number][] = [];
+        for (const [i, vare] of (
+            ['toy', 'krukker', 'frukt', 'toy', 'krukker'] as const
+        ).entries()) {
+            const p = this.ledigPlass(90 + (i % 3) * 8, 70 + i * 7, 2.6, brukt);
+            if (!p) continue;
+            const [x, z] = p,
+                r = Math.atan2(96 - x, 80 - z),
+                y = this.y(x, z) + 3.1;
+            this.bod(d, vare, x, z, r, '#8a5bd0');
+            d.lys.push({ x, y, z, s: 0.5 });
+            this.lykter.push(new T.Vector3(x + BYMIDT.x, y, z + BYMIDT.z));
+        }
+    }
+    /** Benker rundt dammen. */
+    private hagebenker() {
+        const bord = TORGHUS.langbord();
+        for (let i = 0; i < 5; i++) {
+            const a = 0.6 + i * 1.25,
+                x = DAMMEN.x + Math.sin(a) * (DAMMEN.r + 2.5),
+                z = DAMMEN.z + Math.cos(a) * (DAMMEN.r + 2.5),
+                m = new T.Mesh(i ? bord.clone() : bord, this.mat),
+                y = this.y(x, z);
+            m.position.set(x + BYMIDT.x, y, z + BYMIDT.z);
+            m.rotation.y = a;
+            m.castShadow = m.receiveShadow = true;
+            this.s.ute.add(m);
+            this.ting.push(m);
+            this.vegger.push({
+                x: x + BYMIDT.x,
+                z: z + BYMIDT.z,
+                hl: 1,
+                hb: 1,
+                r: a,
+                y0: y,
+                y1: y + 0.9,
+            });
         }
     }
     /** Båter ved bryggene, tønner og kasser, og fiskeboder på kaia. */
@@ -691,35 +829,8 @@ export class Nyby {
             const z = vannkant(x, 14);
             // Kaia ligger der muren slutter, så bodene kan stå et stykke utenfor linja.
             if (!tom(x, z, 2.2) || utenfor(x, z) > 8) continue;
-            const y = this.y(x, z),
-                bod = ny(),
-                // Fronten vender inn mot byen.
-                r = Math.PI + 0.42;
-            bodvarer(bod, 'fisk');
-            for (const s of [-1, 1])
-                for (const q of [-0.3, 1.1])
-                    bod.boks(0.12, 2.7, 0.12, '#7d5530', s * 1.75, 1.35, q);
-            for (let i = 0; i < 8; i++)
-                bod.boks(
-                    0.46,
-                    0.1,
-                    2,
-                    i % 2 ? '#fff4dc' : '#3f7fa8',
-                    -1.61 + i * 0.46,
-                    2.75,
-                    0.45,
-                    -0.14
-                );
-            d.b.del(bod, x, y, z, r);
-            this.vegger.push({
-                x: x + BYMIDT.x - Math.sin(r) * -0.45,
-                z: z + BYMIDT.z + Math.cos(r) * 0.45,
-                hl: 1.75,
-                hb: 0.6,
-                r,
-                y0: y,
-                y1: y + 1.1,
-            });
+            // Fronten vender inn mot byen.
+            this.bod(d, 'fisk', x, z, Math.PI + 0.42, '#3f7fa8');
         }
     }
     /** Lyktestolper langs gatene og rundt torget, i fargen til bydelen. */
@@ -771,6 +882,25 @@ export class Nyby {
     }
 
     /* ---------- til skjermen ---------- */
+    private leggRuter() {
+        const modell = (b: Bygg) => {
+            const g = b.geo(0);
+            undertak(g, 1e9);
+            g.translate(BYMIDT.x, 0, BYMIDT.z);
+            g.computeBoundingSphere();
+            const m = new T.Mesh(g, this.mat);
+            m.receiveShadow = true;
+            this.s.ute.add(m);
+            this.ting.push(m);
+            return m;
+        };
+        for (const { naer, fjern } of this.ruter.values()) {
+            const fin = modell(naer);
+            fin.castShadow = true;
+            this.avstand.push({ fin, enkel: modell(fjern) });
+        }
+        this.ruter.clear();
+    }
     private legg(id: Bydel, d: Del) {
         const lys = ny();
         // Lyktene får fargen til bydelen, og gløder om natta.
@@ -851,6 +981,11 @@ export class Nyby {
         (m.material as T.MeshBasicMaterial).opacity = 0.12 + 0.85 * felles.natt.value;
         this.glorie.visible = felles.natt.value > 0.02;
         (this.glorie.material as T.PointsMaterial).opacity = 0.8 * felles.natt.value;
+        for (const { fin, enkel } of this.avstand) {
+            const langt = fin.geometry.boundingSphere!.distanceToPoint(kam.position);
+            fin.visible = langt < 30;
+            enkel.visible = !fin.visible && langt < 500;
+        }
         for (const k of this.klynger) k.velg(kam);
         const b = bydelVed(jeg.x - BYMIDT.x, jeg.z - BYMIDT.z);
         if (b && b !== this.her) tavle.nyttSted(BYDELER[b].navn, BYDELER[b].om);

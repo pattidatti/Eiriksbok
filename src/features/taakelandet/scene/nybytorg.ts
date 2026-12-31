@@ -14,17 +14,26 @@ const SJOHUS = ['#c8604a', '#d9a05a', '#e8e0cf', '#8fa8c0'],
 /** Lyktehøyden har hvite hus og mørke tak. */
 const HVITE = ['#f4f1ea', '#e9eef2', '#f7ead0', '#eeeae0'],
     MORKE = ['bla', 'plomme', 'bla', 'gronn'] as const;
-const STIL: Partial<
-    Record<Bydel, { vegg: readonly string[]; tak: readonly (keyof typeof TAKENE)[] }>
-> = {
+const STIL: Record<Bydel, { vegg: readonly string[]; tak: readonly (keyof typeof TAKENE)[] }> = {
     torget: { vegg: PUSSEN, tak: TEGL },
     bryggene: { vegg: SJOHUS, tak: SKIFER },
     hoyden: { vegg: HVITE, tak: MORKE },
+    smiene: {
+        vegg: ['#d9b48a', '#c9bba8', '#e0a86a', '#cbb59a'],
+        tak: ['rod', 'gul', 'rod', 'straa'],
+    },
+    krokene: {
+        vegg: ['#c4aed0', '#d9c7ae', '#a996b8', '#e0b080'],
+        tak: ['plomme', 'plomme', 'bla', 'rod'],
+    },
+    hagene: {
+        vegg: ['#dfe6cf', PUSS, '#cddcc0', '#f2e6c4'],
+        tak: ['gronn', 'straa', 'gronn', 'straa'],
+    },
 };
-export const ferdig = (b: Bydel) => !!STIL[b];
 /** Samme hus får samme farger hver gang. */
 const nr = (h: Byhus) => Math.abs(Math.round(h.x * 7 + h.z * 13)) % 4;
-export const veggfarge = (h: Byhus) => STIL[h.bydel]!.vegg[nr(h)];
+export const veggfarge = (h: Byhus) => STIL[h.bydel].vegg[nr(h)];
 
 /** Alt utenpå et hus, i husets egne mål: fronten er mot +z, gulvet på 0. */
 export const pynt = (h: Byhus, takhoyde: number): Bygg => {
@@ -39,7 +48,7 @@ export const pynt = (h: Byhus, takhoyde: number): Bygg => {
         b: br + 1.1,
         h: takhoyde,
         y: hoy,
-        f: TAKENE[STIL[h.bydel]!.tak[nr(h)]],
+        f: TAKENE[STIL[h.bydel].tak[nr(h)]],
     });
     // Stolper i hjørnene og bjelke i hver etasje.
     for (const x of [-1, 1])
