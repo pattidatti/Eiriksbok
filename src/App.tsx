@@ -42,6 +42,7 @@ const KjedereaksjonenPage = React.lazy(routeFactories.KjedereaksjonenPage);
 const HundenSpisteLeksaPage = React.lazy(routeFactories.HundenSpisteLeksaPage);
 const RhetoricGamePage = React.lazy(routeFactories.RhetoricGamePage);
 const HangmanPage = React.lazy(routeFactories.HangmanPage);
+const SudokuPage = React.lazy(routeFactories.SudokuPage);
 const CrosswordPage = React.lazy(routeFactories.CrosswordPage);
 const ChronoGliderPage = React.lazy(routeFactories.ChronoGliderPage);
 const StatsPage = React.lazy(routeFactories.StatsPage);
@@ -165,6 +166,7 @@ const router = createBrowserRouter([
       { path: "oving/hunden-spiste-leksa", element: <HundenSpisteLeksaPage /> },
       { path: "oving/retorikk", element: <RhetoricGamePage /> },
       { path: "oving/hengemann", element: <HangmanPage /> },
+      { path: "oving/sudoku", element: <SudokuPage /> },
       { path: "oving/kryssord", element: <CrosswordPage /> },
       { path: "oving/chrono-glider", element: <ChronoGliderPage /> },
       { path: "oving/konsept-snake", element: <ConceptSnakeGame /> },
