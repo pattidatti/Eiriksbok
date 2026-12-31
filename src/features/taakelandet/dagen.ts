@@ -101,8 +101,12 @@ export class Dagen {
         return !!this.emblarom?.folk.length;
     }
     private emblarom: Rom | null = null;
-    /** Embla går foran deg til smia nå. */
-    viserVei = false;
+    /** Embla går foran deg nå, og dit hun går. Tomt når hun ikke gjør det. */
+    viserVei: '' | 'ovnen' | 'smia' = '';
+    /** Embla ute i byen, så lenge hun ikke står ved ambolten. */
+    get embla() {
+        return this.emblaUte ? this.emblarom!.folk[0] : null;
+    }
     private byen() {
         const { s } = this,
             g = s.sp.gjort,
