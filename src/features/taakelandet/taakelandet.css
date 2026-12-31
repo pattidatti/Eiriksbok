@@ -3,6 +3,7 @@
 @import './stil/skjerm.css';
 @import './stil/oya.css';
 @import './stil/verden.css';
+@import './stil/chat.css';
 @import './stil/vindu.css';
 @import './stil/spill.css';
 @import './stil/ferdigheter.css';
@@ -14,5 +15,7 @@
 @import './stil/utstyr.css';
 @import './stil/pause.css';
 @import './stil/logg.css';
+@import './stil/bytte.css';
+@import './stil/hallen.css';
 @import './stil/beroring.css';
 @import './stil/nivaer.css';

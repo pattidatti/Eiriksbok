@@ -8,6 +8,7 @@ import * as krims from './krims';
 import * as skog from './skogfolk';
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import { HUSBOKA } from './husfolk';
 import { ferdige } from './fortelling';
 import { BASER } from './baser';
 import { hvemEr } from './byfolk';
@@ -70,6 +71,9 @@ export type Provested =
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
     | 'elv'
+    | 'hus'
+    /** Tråden nede i Rothulen. */
+    | 'rot'
     /** Jon i Dalgrotta. */
     | 'jon';
 export type Krav = {
@@ -195,7 +199,8 @@ const HJULPET: Krav = {
             (o) => skog.trinnet(s, o) >= skog.TRINN[o].ferdig
         ).length +
         ferdige(s, AASBOKA) +
-        ferdige(s, ELVBOKA),
+        ferdige(s, ELVBOKA) +
+        ferdige(s, HUSBOKA),
     sted: 'krims',
     raad: () => 'Hjelp Rolf på torget',
 };
@@ -249,7 +254,7 @@ const RADER: Record<Mester, Rad[]> = {
             { mynter: 70, xp: [['smi', 160], ['grave', 120]] },
             { niva: ['smi', 7] }],
         ['Hent åtte jernmalm fra Passet', 'jern',
-            ['Nord for byen ligger Passet.', 'Der er det jern i berget. Ta varme klær.'],
+            ['Nord for Klokkeheim ligger Passet.', 'Der er det jern i berget. Ta varme klær.'],
             'Kjenn så tung den er! Nå viser jeg deg noe.',
             [lever('jern', 8, 'natur:jern')],
             { mynter: 110, xp: [['smi', 180], ['grave', 150]], laer: ['jernbarre'], steder: [8] },
@@ -279,7 +284,7 @@ const RADER: Record<Mester, Rad[]> = {
             { mynter: 500, xp: [['smi', 700], ['grave', 460]], steder: [17] },
             { niva: ['smi', 27] }],
         ['Smi noe av en stjerne', 'vaapen5',
-            ['Bak tåka ligger det stjerner på bakken.', 'Ingen i byen har smidd av dem.'],
+            ['Bak tåka ligger det stjerner på bakken.', 'Ingen i Klokkeheim har smidd av dem.'],
             'Nå er det du som er mesteren.',
             [{ navn: 'Noe av stjernemalm', ikon: 'stjernemalm', n: 1, naa: (s) => (beste(s) >= 5 || s.utstyr.klaer >= 5 ? 1 : 0), sted: 'natur:stjernemalm' }],
             { mynter: 1000, xp: [['smi', 1300]] },
@@ -321,7 +326,7 @@ const RADER: Record<Mester, Rad[]> = {
             { mynter: 80, xp: [['hogge', 210]], ting: [['aate', 2]] },
             { niva: ['hogge', 5] }],
         ['Skaff åtte silke fra Skogkanten', 'silke',
-            ['Vest for byen er skogen full av tråd.', 'Det er edderkopper der. Store.'],
+            ['Vest for Klokkeheim er skogen full av tråd.', 'Det er edderkopper der. Store.'],
             'Så sterk! Den bruker vi i brua.',
             [lever('silke', 8, 'natur:silke')],
             { mynter: 110, xp: [['snekre', 210]], laer: ['tauSilke'], steder: [3] }],
@@ -338,7 +343,7 @@ const RADER: Record<Mester, Rad[]> = {
             { mynter: 360, xp: [['snekre', 580], ['hogge', 280]], steder: [6] },
             { forst: ['prove:smed5'], niva: ['smi', 15] }],
         ['Bygg et tårn med trapp og spir', 'kloss:spir',
-            ['Bygg så høyt at du ser byen.', 'Trapp opp, og spir på toppen.'],
+            ['Bygg så høyt at du ser Klokkeheim.', 'Trapp opp, og spir på toppen.'],
             'Jeg kan se det helt herfra!',
             [{ navn: 'Trapper', ikon: 'kloss:trapp', n: 4, naa: (s) => teller(s, 'bygd:trapp') + teller(s, 'bygd:steintrapp'), sted: 'teig' }, har('Tårnspir', 'kloss:spir', 'bygd:spir', 1, 'teig')],
             { mynter: 420, xp: [['snekre', 820]], ting: [['tre', 40]] },
@@ -387,7 +392,7 @@ const RADER: Record<Mester, Rad[]> = {
             { forst: ['prove:smed2'], niva: ['grave', 8] }],
         ['Få tre åkre til å gro', 'urt',
             ['Én åker er en hage.', 'Tre åkre er en gård. Bli bonde!'],
-            'Hele byen kan spise av dette.',
+            'Hele Klokkeheim kan spise av dette.',
             [{ navn: 'Åkre hjemme', ikon: 'bygg:aaker', n: 3, naa: (s) => s.teig?.bygg.filter((b) => b.t === 'aaker').length ?? 0, sted: 'teig' }, eldre(naa('Høstet', 'urt', 'host', 6, 'teig'), (s) => niva(s, 'dyrke') > 8)],
             { mynter: 180, xp: [['dyrke', 380], ['koke', 260]], ting: [['urt', 20]] },
             { forst: ['teig'] }],
@@ -398,7 +403,7 @@ const RADER: Record<Mester, Rad[]> = {
             { mynter: 320, xp: [['fiske', 560], ['koke', 380]] },
             { niva: ['fiske', 14] }],
         ['Lag kongens gjestebud', 'gullskaal',
-            ['Hele byen skal spise sammen!', 'Suppe, fisk, og en skål av gull.'],
+            ['Hele Klokkeheim skal spise sammen!', 'Suppe, fisk, og en skål av gull.'],
             'Fra i dag kaller alle deg mester.',
             [lever('suppe', 10, 'benk:gryte'), lever('fiskesuppe', 10, 'benk:gryte'), lever('gullskaal', 1, 'monster')],
             { mynter: 700, xp: [['koke', 1160]] }],
@@ -501,7 +506,7 @@ const RADER: Record<Mester, Rad[]> = {
     vaktsjef: [
         ['Ta tilbake pengekassa på enga', 'bygg:kiste',
             ['Tusser stjal pengekassa vår i natt!', 'De løp ut på enga med den.'],
-            'Alt er her! Byen takker deg.',
+            'Alt er her! Klokkeheim takker deg.',
             [har('Pengekassa', 'bygg:kiste', 'tyver', 1, 'enga')],
             { mynter: 35, xp: [['slaas', 100]], ting: [['stek', 2]] }],
         ['Ta kista fra en leir', 'bygg:kiste',
@@ -524,7 +529,7 @@ const RADER: Record<Mester, Rad[]> = {
             { forst: ['prove:vaktsjef3'] }],
         ['Slå Haugkallen', 'bygg:hode',
             ['Han sitter innerst i Dalgrotta.', 'Han er stor. Du må være lur.'],
-            'Hele byen skal høre om dette!',
+            'Hele Klokkeheim skal høre om dette!',
             [har('Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte')],
             { mynter: 180, xp: [['slaas', 4000]] }],
         ['Tøm tre hemmelige huler', 'tegn:hule',

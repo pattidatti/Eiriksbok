@@ -134,6 +134,13 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                             )}
                             <button
                                 type="button"
+                                disabled={n.bytte.harSpurt(elev.id)}
+                                onClick={() => n.bytte.be(elev.id, elev.navn)}
+                            >
+                                {n.bytte.harSpurt(elev.id) ? 'Spurt om bytte' : 'Bytt ting'}
+                            </button>
+                            <button
+                                type="button"
                                 onClick={() => {
                                     s.lukkOverste();
                                     n.rop(0);
@@ -141,6 +148,17 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                             >
                                 Vink
                             </button>
+                            {n.prat.paa && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        n.prat.skjul(elev.id, !n.prat.erSkjult(elev.id));
+                                        lyd('klikk');
+                                    }}
+                                >
+                                    {n.prat.erSkjult(elev.id) ? 'Vis chatten' : 'Skjul chatten'}
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>

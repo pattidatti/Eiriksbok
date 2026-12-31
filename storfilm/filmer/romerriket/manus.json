@@ -1,0 +1,146 @@
+{
+ "tittel": "Romerrikets fall: falt det egentlig?",
+ "kilde": "/historie/historiens-store-gater/romerrikets-fall",
+ "regi": "warm, curious Norwegian narrator for teenagers, lively and slightly playful, natural forward-moving pace, clear pronunciation, enjoys the surprises, short pauses only",
+ "scener": [
+  {
+   "id": "gutten",
+   "kapittel": "Gutten med kronen",
+   "replikker": [
+    {
+     "si": "I år 476 gir en gutt på rundt femten år fra seg kronen. Han er keiser i Vestromerriket.",
+     "uttale": "I år fire hundre og syttiseks gir en gutt på rundt femten år fra seg kronen. Han er keiser i Vestromerriket."
+    },
+    {
+     "si": "Mange lærer at det var dagen Romerriket falt. Men neste morgen går folk på jobb, som om ingenting har skjedd."
+    },
+    {
+     "si": "Så falt det egentlig? Det krangler forskerne om. Og de har lest de samme kildene!"
+    }
+   ]
+  },
+  {
+   "id": "riket",
+   "kapittel": "Et rike i to deler",
+   "replikker": [
+    {
+     "si": "Romerriket lå rundt hele Middelhavet. Byen Roma, i dagens Italia, var sentrum."
+    },
+    {
+     "si": "I 395 døde keiseren, og de to sønnene hans fikk hver sin del. En i vest, og en i øst.",
+     "uttale": "I tre hundre og nittifem døde keiseren, og de to sønnene hans fikk hver sin del. En i vest, og en i øst."
+    },
+    {
+     "si": "I vest ble det trangt om penger. Grensen var flere tusen kilometer lang, og hæren som passet på den, kostet mer enn noe annet."
+    },
+    {
+     "si": "Så, i 439, tok vandalene Nord-Afrika. De var et germansk folk nordfra. Borte var kornet, og borte var skattepengene.",
+     "uttale": "Så, i fire hundre og trettini, tok vandalene Nord-Afrika. De var et germansk folk nordfra. Borte var kornet, og borte var skattepengene."
+    },
+    {
+     "si": "Nå hadde ikke keiseren råd til å forsvare alt. Bit for bit mistet han riket."
+    }
+   ]
+  },
+  {
+   "id": "odovaker",
+   "kapittel": "Hærføreren tar over",
+   "replikker": [
+    {
+     "si": "Til slutt var det mest Italia igjen. Statskassen var tom, og de germanske soldatene i hæren ville ha betaling."
+    },
+    {
+     "si": "Derfor hjalp de sjefen sin, Odovaker, med å ta makten. Som lønn fikk de jord."
+    },
+    {
+     "si": "Gutten på tronen het Romulus Augustulus. Han måtte gå. Men Odovaker lot lovene stå, og kirken fikk være i fred."
+    },
+    {
+     "si": "Bare én ting var borte: Han satte ingen ny keiser på tronen. Han ble konge selv."
+    }
+   ]
+  },
+  {
+   "id": "fatet",
+   "kapittel": "Ja, det falt!",
+   "replikker": [
+    {
+     "si": "Så var det et fall? Ja, sier arkeologen Bryan Ward-Perkins. Han ser ikke på keisere. Han ser på krukker."
+    },
+    {
+     "si": "I Britannia, som er dagens England, laget folk jevne, fine krukker på dreieskive. Tidlig på 400-tallet forsvant den kunsten.",
+     "uttale": "I Britannia, som er dagens England, laget folk jevne, fine krukker på dreieskive. Tidlig på firehundretallet forsvant den kunsten."
+    },
+    {
+     "si": "Det gikk nesten tre hundre år før den kom tilbake. Tenk deg at ingen lenger vet hvordan man lager en mobil!"
+    },
+    {
+     "si": "Husene ble dårligere. Maten ble dårligere. Folk fikk det verre enn foreldrene sine. Er ikke det et fall, spør han, hva er det da?"
+    }
+   ]
+  },
+  {
+   "id": "nytt",
+   "kapittel": "Nei, det ble noe nytt",
+   "replikker": [
+    {
+     "si": "Men historikeren Peter Brown sier: Slutt å kalle det en slutt. Romerriket forandret seg."
+    },
+    {
+     "si": "For hva gjorde de nye kongene? De skrev på latin, språket til romerne. De brukte romerske titler og romerske lover."
+    },
+    {
+     "si": "De ville ikke ødelegge Romerriket. De ville være Romerriket!"
+    },
+    {
+     "si": "Og midt i det som skal ha vært fallet, bygde folk store, nye steinkirker i Roma."
+    }
+   ]
+  },
+  {
+   "id": "maale",
+   "kapittel": "Hva måler du?",
+   "replikker": [
+    {
+     "si": "Så hvem har rett? Det kommer an på hva du måler."
+    },
+    {
+     "si": "Mål isen på Grønland. Der ligger det bly fra gruvene til romerne. Det viser at økonomien stupte allerede tre hundre år før 476.",
+     "uttale": "Mål isen på Grønland. Der ligger det bly fra gruvene til romerne. Det viser at økonomien stupte allerede tre hundre år før fire hundre og syttiseks."
+    },
+    {
+     "si": "Mål byen Roma. Der bodde det kanskje halvannen million mennesker. Men det verste kom rundt seksti år etter gutten med kronen."
+    },
+    {
+     "si": "Da var det krig, og de store vannledningene ble ødelagt. Til slutt var det rundt 50 000 igjen.",
+     "uttale": "Da var det krig, og de store vannledningene ble ødelagt. Til slutt var det rundt femti tusen igjen."
+    },
+    {
+     "si": "Eller mål språket. Latin lever videre den dag i dag, i italiensk, spansk og fransk."
+    }
+   ]
+  },
+  {
+   "id": "ost",
+   "kapittel": "Halvdelen som ble stående",
+   "replikker": [
+    {
+     "si": "Og husker du den andre halvdelen, Østromerriket? Den falt ikke. Den levde videre i nesten tusen år til!"
+    },
+    {
+     "si": "Hovedstaden het Konstantinopel. I dag heter byen Istanbul, og ligger i Tyrkia. Folk der kalte seg romere hele tiden."
+    },
+    {
+     "si": "Så hvem bestemte at det var slutt i 476? Det gjorde historikere, lenge etterpå. De trengte en strek mellom oldtiden og middelalderen.",
+     "uttale": "Så hvem bestemte at det var slutt i fire hundre og syttiseks? Det gjorde historikere, lenge etterpå. De trengte en strek mellom oldtiden og middelalderen."
+    },
+    {
+     "si": "Så når noen sier at et rike falt, kan du spørre: Hva falt? Hvor? Og når?"
+    },
+    {
+     "si": "For de samme steinene kan være et knust bilde. Eller begynnelsen på et nytt."
+    }
+   ]
+  }
+ ]
+}

@@ -80,8 +80,8 @@ const finnFram = async () => {
         }
         // Uten kontakt spiller du videre på kopien. Den sendes inn neste gang.
         const w = hentVerden('felles')?.w;
-        if (kopi && w) return { sp: kopi, w, hvor: 'felles' as const, si: svar };
-        return { ...alene(), si: svar };
+        if (kopi && w) return { sp: kopi, w, hvor: 'felles' as const, si: svar, url };
+        return { ...alene(), si: svar, url };
     }
     return alene();
 };
@@ -107,6 +107,37 @@ type Funn = Awaited<ReturnType<typeof finnFram>> & {
     nett?: Kontakt & { url: string };
     timer?: number;
     si?: string;
+    /** Adressen vi prøver igjen på mens eleven spiller alene. */
+    url?: string;
+};
+/** Når en hel klasse åpner spillet på likt, kan nettet være for tregt for noen. De skal ikke bli sittende
+ * alene hele timen, så vi prøver igjen mens de spiller. Hviler verden, er det ingen vits i. */
+const finnSeinere = async (s: Spill, f: Funn & { url: string }, borte: () => boolean) => {
+    for (let vent = 10; !borte() && !/hviler/.test(f.si ?? ''); vent = Math.min(120, vent * 1.6)) {
+        await new Promise((ok) => setTimeout(ok, vent * 1000 * (0.7 + Math.random() * 0.6)));
+        if (borte()) return;
+        if (document.hidden) continue;
+        const svar = await kobleTil(f.url);
+        if (typeof svar === 'string') {
+            f.si = svar;
+            continue;
+        }
+        const { sp } = s,
+            fraTjener = svar.start.s,
+            felles = f.hvor === 'felles',
+            best = nyeste(fraTjener, felles ? sp : null, felles ? null : sp, erFlyttet());
+        // Er figuren hos tjeneren en annen eller kommet lenger, bytter vi ikke midt i spillet. Den hentes neste gang.
+        if (borte() || best === fraTjener || (!felles && sp.teig)) return svar.ws.close();
+        if (felles) sp.teig = fraTjener.teig;
+        s.samfunn.nyVerden(svar.start.w);
+        s.lagre = () => {
+            lagreSpiller(sp, 'felles');
+            lagreVerden(s.samfunn.w, 'felles');
+        };
+        s.nett = new Nett(s, svar.ws, f.url, svar.start);
+        s.nett.begynn(svar.ko);
+        return s.nett.seint();
+    }
 };
 
 export function TaakelandetPage() {
@@ -177,6 +208,7 @@ export function TaakelandetPage() {
             settKlar(true);
             settBla(true);
             const den = s;
+            if (!f.nett && f.url) void finnSeinere(s, { ...f, url: f.url }, () => borte);
             await ikoner((ikon) => !borte && settSpill({ s: den, ikon }));
         };
         void begynn();

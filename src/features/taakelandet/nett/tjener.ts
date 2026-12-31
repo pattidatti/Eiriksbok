@@ -4,6 +4,7 @@
 //   Er du alene, kjører maskinen din monstrene selv, og sier nesten ingenting.
 //   Kommer noen i nærheten, tar tjeneren over de samme monstrene med den samme koden, og sender til alle.
 
+import { forGammel, gyldigLaas, type Utfall } from '../regler/bytte';
 import { trygtHer } from '../regler/baser';
 import { BYRADIUS, STED, elvVed, gulv, landsdel, leirplass, veiVed } from '../regler/kart';
 import { beboere, kolliderI, lagHule, seerI, veienI, type Hule } from '../regler/hule';
@@ -51,19 +52,14 @@ import { BREDDE, RUTE, lagRute, type Ting } from '../regler/natur';
 import { gyldig as gyldigeKlosser } from '../regler/klosser';
 import { vedOya } from '../regler/oya';
 import { friskNok, passerBakhold } from '../regler/bakhold';
-import { ANTALL_NAVN, ROP, erFolkenavn, erTeignavn, folkenavn } from '../regler/navn';
+import { ANTALL_NAVN, ROP, erTeignavn, folkenavn } from '../regler/navn';
+import { chatfeil, navnefeil, navnelikt, stellNavn, stellTekst } from '../regler/ordvakt';
 import { GARDER, GARDSRAD, erFri, gardI, type Gard } from '../regler/gardene';
 import { REIR, Reirvakt, gardrute, lagGard, lagLeir, leirstorrelse } from '../regler/reir';
 import { niva, nyKamp, nySpiller, type Spiller } from '../regler/spiller';
-import {
-    BYGG,
-    TEIGSIDE,
-    besokTeig,
-    hvorforIkke,
-    nyTeig,
-    type Bygd,
-    type Teig,
-} from '../regler/teig';
+import { BYGG, TEIGSIDE, besokTeig, nyTeig, type Bygd, type Teig } from '../regler/teig';
+import { FLYTTEPRIS, flyttBort, flyttTeig } from '../regler/flytting';
+import { fulleGrender, hvorforIkkeTa } from '../regler/tomter';
 import { Stoffer } from '../regler/stoffer';
 import { erRyddet, tattIDag } from '../regler/festninger';
 import { sperretUte, utAvMurene, veienUte } from '../regler/murer';
@@ -93,25 +89,34 @@ import {
     taTilbake,
     type Verden,
 } from '../regler/verden';
+import { Handelen, taImotUtfall } from './handel';
+import { Hallvakt } from './hallvakt';
 import {
     FLAGG,
     FOLGE_MAKS,
     pakkKryp,
     type Bragd,
     type Folkdata,
+    type Ikkesagt,
     type Inn,
     type Innedata,
     type Ut,
 } from './pakker';
 
-export type Rad = { tabell: 'spiller' | 'teig' | 'verden'; id: number; d: string };
+export type Rad = {
+    tabell: 'spiller' | 'teig' | 'teigfor' | 'verden' | 'hall';
+    id: number;
+    d: string;
+};
 export type Lager = {
     spiller: (id: number) => string | null;
     teiger: () => { id: number; d: string }[];
     verden: () => string | null;
+    /** Alt som ligger ute i Handelshallen, i én rad. */
+    hall: () => string | null;
     skriv: (l: Rad[]) => void;
 };
-type Lagret = { s: Spiller; sist: number; venner: number[]; rant: string };
+type Lagret = { s: Spiller; sist: number; venner: number[]; rant: string; utfall?: Utfall };
 export type Eiet = Teig & { eier: number; eiernavn: string; sist: number; apen?: boolean };
 /** Så mange sekunder venter følget på en som mistet kontakten. */
 const VENTER = 600;
@@ -219,7 +224,15 @@ const TAKT = 0.125,
     /** Så lenge er du med på en gård etter at du slo noen der, også om du falt. */
     HUSKER = 240,
     /** Et døgn på himmelen i sekunder. Det samme som DOGN i scene/himmel.ts. */
-    DOGN = 16 * 60;
+    DOGN = 16 * 60,
+    /** Så langt unna ser andre det du skriver i chatten, i meter. */
+    PRAT = 40,
+    /** Sekunder mellom beskjedene over tid, og hvor mye du kan ta på forskudd. Det blir fem på rad. */
+    PRATTID = 2,
+    FORSKUDD = 8,
+    /** Så mange stygge beskjeder på rad, så er det pause så lenge, i sekunder. */
+    STYGGE = 3,
+    PAUSE = 120;
 const MONSTERKORT = new Map([...KORT, ...EGNE_KORT].map((k) => [k.id, !!k.monstre]));
 const HISTORIER = new Set(EGNE_KORT.map((k) => k.id));
 /** Er ikke denne eleven ferdig med gården? De som har et eldre spill, vet ikke om gårdene. */
@@ -232,6 +245,23 @@ export class Tjener {
     w: Verden;
     naa = 0;
     private lager: Lager;
+    private hall: Hallvakt;
+    private handel = new Handelen({
+        hent: (id) => this.inne.get(id),
+        naa: () => this.naa,
+        klokke: () => this.klokke(),
+        kan: (a, b) => {
+            const [j, o] = [this.inne.get(a.id), this.inne.get(b.id)];
+            if (!j || !o || (j.flagg | o.flagg) & FLAGG.nede) return false;
+            if (!j.l.s.gjort.iland || !o.l.s.gjort.iland) return false;
+            // Bak masken i Tåkelandet vet ingen hvem du er, så der bytter du bare med dem du går sammen med.
+            return !(this.maske(j) || this.maske(o)) || (!!j.folge && j.folge === o.folge);
+        },
+        lagre: (l) => {
+            for (const q of l) this.skitten('spiller', q.id, q.l);
+            this.lagre();
+        },
+    });
     private felt = new Map<string, Felt>();
     private hauger = new Map<number, Haug>();
     private skitne = new Map<string, Rad>();
@@ -249,6 +279,19 @@ export class Tjener {
     constructor(lager: Lager, klokke: () => number = Date.now) {
         this.lager = lager;
         this.klokke = klokke;
+        this.hall = new Hallvakt(lager.hall(), {
+            hent: (id) => this.inne.get(id),
+            dag: () => this.w.dag,
+            iByen: (id) => {
+                const j = this.inne.get(id);
+                return !!j && !j.rom && Math.hypot(j.x, j.z) < BYRADIUS + 12;
+            },
+            lagre: (hall, j) => {
+                this.skitten('hall', 1, hall);
+                if (j) this.skitten('spiller', j.id, j.l);
+                this.lagre();
+            },
+        });
         const d = lager.verden();
         const v = d ? (JSON.parse(d) as { w: Verden; tid: number }) : null;
         this.w = v?.w ?? startVerden(Math.floor(klokke() / 1000) % 1e6, BYFOLK);
@@ -258,6 +301,21 @@ export class Tjener {
             const teig = JSON.parse(t) as Eiet | null;
             if (teig) this.teiger.set(id, teig);
         }
+        // Hus som står i veien for noe, flyttes. Det skjer bare én gang, for på den nye plassen står de fritt.
+        for (const [id, t] of this.teiger) {
+            const ny = flyttBort(
+                t,
+                [...this.teiger.values()].filter((q) => q !== t)
+            );
+            if (!ny) continue;
+            this.teiger.set(id, ny);
+            // Slik sto den før, så den kan hentes tilbake om flyttingen gikk galt (LESMEG.md).
+            this.skitten('teigfor', id, t);
+            this.skitten('teig', id, ny);
+        }
+        // Det som er flyttet, lagres med en gang, sammen med kopien.
+        if (this.skitne.size) this.lagre();
+        this.tellGrendene();
         // Var ingen inne, stod verden stille etter det første døgnet. Slik får ferien være ferie.
         if (v) this.gaaFram(klem((klokke() - v.tid) / 86_400_000, 0, 1));
     }
@@ -312,10 +370,18 @@ export class Tjener {
             tidFra: new Set(),
         };
         this.inne.set(id, j);
+        // Kom ordet på lista etter at navnet ble valgt, får eleven et nytt navn.
+        if (navnefeil(l.s.navn)) {
+            l.s.navn = this.ledigNavn();
+            this.skitten('spiller', id, l);
+        }
         const t = this.teiger.get(id);
         if (t) this.besok(t);
         j.ko.push(['hei', id, l.s, this.w, t ?? null, []], ['ur', this.klokke()]);
+        if (this.fulle.length) j.ko.push(['fulle', this.fulle]);
+        if (this.chat) j.ko.push(['chat']);
         if (!rad) this.skitten('spiller', id, l);
+        this.hall.kom(j);
         if (this.takt !== 0.4) j.ko.push(['takt', this.takt]);
         // En telefon som låser seg, mister kontakten. Da skal du ikke miste følget også.
         const p = this.nyss.get(id),
@@ -333,6 +399,7 @@ export class Tjener {
         const j = this.inne.get(id);
         if (!j) return;
         if (j.styrt) this.slipp(j);
+        this.handel.slutt(id, 'Den andre mistet kontakten. Du har fått igjen tingene dine.');
         this.inne.delete(id);
         this.nyss.set(id, { folge: j.folge, naar: this.naa, rom: j.rom });
         j.l.sist = this.klokke();
@@ -482,7 +549,7 @@ export class Tjener {
                 return;
             case 's':
                 j.flagg |= FLAGG.slag;
-                return this.naere(j, 60, ['s', j.id, p[1] | 0, p[2] | 0]);
+                return void this.naere(j, 60, ['s', j.id, p[1] | 0, p[2] | 0]);
             case 't': {
                 const f = this.felt.get(j.rom),
                     k = f?.liste.find((q) => q.id === p[1]);
@@ -527,10 +594,12 @@ export class Tjener {
                     tid: this.naa + 0.28 + Math.hypot(x - fx, z - fz) * 0.028,
                     gjor: () => f.stoffer.kast(slag, x, z, fx, fz),
                 });
-                return this.naere(j, 90, ['kast', j.id, p[1], p[2], p[3], p[4], p[5]]);
+                return void this.naere(j, 90, ['kast', j.id, p[1], p[2], p[3], p[4], p[5]]);
             }
             case 'rop':
-                return this.naere(j, 70, ['rop', j.id, klem(p[1] | 0, 0, ROP.length - 1)]);
+                return void this.naere(j, 70, ['rop', j.id, klem(p[1] | 0, 0, ROP.length - 1)]);
+            case 'sa':
+                return this.snakk(j, p[1]);
             case 'jakt':
                 return jaktVed(this.w, klem(p[1] | 0, 0, STED.length - 1), klem(+p[2] || 0, 0, 12));
             case 'leir':
@@ -543,6 +612,26 @@ export class Tjener {
                 return this.taImot(j, p[1]);
             case 'forfra':
                 return this.forfra(j);
+            case 'bytte':
+                return this.handel.spor(j, p[1]);
+            case 'byttneitakk':
+                return this.handel.neitakk(j, p[1]);
+            case 'bud':
+                return this.handel.bud(j, p[1], p[2]);
+            case 'godta':
+                return this.handel.godta(j, p[1]);
+            case 'byttslutt':
+                return this.handel.slutt(j.id, 'Den andre gikk fra byttet.');
+            case 'hall':
+                return this.hall.vis(j);
+            case 'hallbud':
+                return this.hall.bud(j, p[1], p[2], p[3], p[4], p[5], !!p[6]);
+            case 'hallhent':
+                return this.hall.hent(j, p[1]);
+            case 'hallslett':
+                return this.hall.slett(j, p[1]);
+            case 'utfall':
+                return this.handel.svar(j, p[1]);
             case 'flytt':
                 return this.lagKode(j, p[1]);
             case 'flyttet':
@@ -553,7 +642,7 @@ export class Tjener {
                     navn = String(p[3]);
                 if (this.teiger.has(j.id) || !erTeignavn(navn))
                     return void j.ko.push(['nei', 'Du har en teig fra før.']);
-                const nei = hvorforIkke(x, z, [...this.teiger.values()]);
+                const nei = hvorforIkkeTa(x, z, [...this.teiger.values()]);
                 if (nei) return void j.ko.push(['nei', nei]);
                 const t: Eiet = {
                     ...nyTeig(x, z, navn),
@@ -563,8 +652,30 @@ export class Tjener {
                 };
                 s.skjote = false;
                 this.teiger.set(j.id, t);
+                this.tellGrendene();
                 this.nyTeigversjon(t);
                 return;
+            }
+            case 'flytttomt': {
+                const t = this.teiger.get(j.id),
+                    x = Math.round(+p[1]),
+                    z = Math.round(+p[2]);
+                if (!t) return;
+                const nei = hvorforIkkeTa(
+                    x,
+                    z,
+                    [...this.teiger.values()].filter((q) => q !== t)
+                );
+                if (nei) return void j.ko.push(['nei', nei]);
+                if (t.x === x && t.z === z) return;
+                if (s.penger < FLYTTEPRIS)
+                    return void j.ko.push(['nei', 'Du har ikke råd til å flytte.']);
+                this.besok(t);
+                s.penger -= FLYTTEPRIS;
+                const ny = flyttTeig(t, x, z);
+                this.teiger.set(j.id, ny);
+                this.tellGrendene();
+                return this.nyTeigversjon(ny);
             }
             case 'bygg': {
                 const t = this.teiger.get(j.id);
@@ -664,7 +775,7 @@ export class Tjener {
                     port = f?.hule?.porter.find((q) => q.id === p[1]);
                 if (!port || port.aapen) return;
                 port.aapen = true;
-                return this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
+                return void this.naere(j, 1e4, p[2] ? ['port', port.id, 1] : ['port', port.id]);
             }
             case 'jon': {
                 // Jon ropte så høyt at hele hula hørte det. Ny flokk kommer først når den forrige er slått.
@@ -690,16 +801,15 @@ export class Tjener {
                         .map((o): Innedata => [o.id, o.l.s.navn, o.l.s.utseende, this.stedet(o)]),
                 ]);
             case 'navn': {
-                const navn = p[1];
+                const navn = typeof p[1] === 'string' ? stellNavn(p[1].slice(0, 60)) : '';
                 // Navnet velger du før du går inn. Etterpå er det fast, så vennene kjenner deg igjen.
                 if (
-                    typeof navn === 'string' &&
                     navn !== s.navn &&
-                    erFolkenavn(navn) &&
+                    !navnefeil(navn) &&
                     !s.gjort['mott:tora'] &&
                     !s.gjort.iland &&
                     !s.gjort.vinge &&
-                    ![...this.inne.values()].some((o) => o.l.s.navn === navn)
+                    ![...this.inne.values()].some((o) => o !== j && navnelikt(o.l.s.navn, navn))
                 ) {
                     s.navn = navn;
                     for (const o of this.inne.values()) o.ser.delete(j.id);
@@ -785,7 +895,7 @@ export class Tjener {
             case 'tre':
                 if (!p.slice(1).every(nummer) || j.rom || Math.hypot(p[1] - j.x, p[2] - j.z) > 9)
                     return;
-                return this.naere(j, 90, ['tre', j.id, p[1], p[2], p[3]]);
+                return void this.naere(j, 90, ['tre', j.id, p[1], p[2], p[3]]);
             case 'stor': {
                 const v = p[1];
                 if (
@@ -800,7 +910,7 @@ export class Tjener {
                 )
                     return;
                 j.stor = this.naa;
-                return this.naere(j, 60, ['stor', j.id, v]);
+                return void this.naere(j, 60, ['stor', j.id, v]);
             }
             case 'ta': {
                 const h = this.hauger.get(p[1]);
@@ -809,6 +919,32 @@ export class Tjener {
                 return void j.ko.push(['gi', h.innhold]);
             }
         }
+    }
+    /* ---------- chatten ---------- */
+    /** Skallet slår den av med CHAT i wrangler.toml. */
+    chat = true;
+    /** Når eleven har brukt opp forskuddet, hvor mange stygge ord det er blitt, og når pausen er over. Det
+     * følger eleven, så det hjelper ikke å laste siden på nytt. */
+    private prat = new Map<number, { neste: number; stygt: number; stum: number }>();
+    /** De som er nær og i samme rom, ser det. Ingenting av det lagres. */
+    private snakk(j: Inne, t: unknown) {
+        const tekst = typeof t === 'string' ? stellTekst(t.slice(0, 400)) : '';
+        if (!this.chat || !tekst) return;
+        let q = this.prat.get(j.id);
+        if (!q) this.prat.set(j.id, (q = { neste: 0, stygt: 0, stum: 0 }));
+        if (this.naa < q.stum) return void j.ko.push(['ikkesagt', 'stum']);
+        if (q.neste - this.naa > FORSKUDD) return void j.ko.push(['ikkesagt', 'fort']);
+        q.neste = Math.max(q.neste, this.naa) + PRATTID;
+        let feil: Ikkesagt | '' = chatfeil(tekst);
+        if (!feil) q.stygt = 0;
+        else if (feil === 'ord' && ++q.stygt >= STYGGE) {
+            q.stygt = 0;
+            q.stum = this.naa + PAUSE;
+            feil = 'stum';
+        }
+        j.ko.push(
+            feil ? ['ikkesagt', feil] : ['sagt', tekst, this.naere(j, PRAT, ['sa', j.id, tekst])]
+        );
     }
     /** Får denne eleven bruke benkene på teigen? */
     faar(t: Eiet, id: number) {
@@ -819,8 +955,13 @@ export class Tjener {
         return !!e?.venner.includes(id);
     }
     private naere(j: Inne, d: number, u: Ut) {
+        let n = 0;
         for (const o of this.inne.values())
-            if (o !== j && o.rom === j.rom && Math.hypot(o.x - j.x, o.z - j.z) < d) o.ko.push(u);
+            if (o !== j && o.rom === j.rom && Math.hypot(o.x - j.x, o.z - j.z) < d) {
+                o.ko.push(u);
+                n++;
+            }
+        return n;
     }
     private folget(f: number) {
         return [...this.inne.values()].filter((o) => o.folge === f);
@@ -835,6 +976,14 @@ export class Tjener {
         const liste = l.length > 1 ? l.map((o) => [o.id, o.l.s.navn] as [number, string]) : [];
         for (const o of l) o.ko.push(['folge', liste]);
     }
+    private fulle: string[] = [];
+    /** Ble en grend full, eller ledig igjen, får alle vite det. Da går pila aldri til en grend uten plass. */
+    private tellGrendene() {
+        const l = fulleGrender([...this.teiger.values()]);
+        if (l.join() === this.fulle.join()) return;
+        this.fulle = l;
+        for (const o of this.inne.values()) o.ko.push(['fulle', l]);
+    }
     private nyTeigversjon(t: Eiet) {
         this.skitten('teig', t.eier, t);
         this.inne.get(t.eier)?.ko.push(['teig', t]);
@@ -848,6 +997,10 @@ export class Tjener {
             naa = this.klokke(),
             sek = klem((naa - j.l.sist) / 1000, 1, 4 * 3600);
         if (!ny || ny.v !== 1 || !gyldig(ny)) return;
+        // Sendte eleven dette før hen fikk vite at byttet var gjort, gjør vi det ferdig her.
+        if (j.l.utfall) taImotUtfall(ny, j.l.utfall);
+        // En kopi fra før byttet ville gitt eleven tingene tilbake en gang til.
+        if (forGammel(ny, for_)) return;
         // En eldre nettside, eller en eldre lagring, kan ha den gamle stigen i Slåss.
         nyKamp(for_);
         nyKamp(ny);
@@ -858,8 +1011,15 @@ export class Tjener {
                     (a, p) => a + p.lonn.xp.reduce((m, [q, n]) => m + (q === f ? n : 0), 0),
                     0
                 ),
-            tak = for_.penger + 120 + sek * 8 + nye.reduce((a, p) => a + p.lonn.mynter, 0);
-        ny.penger = klem(Math.round(ny.penger), 0, tak);
+            tak =
+                for_.penger +
+                (for_.bytte?.penger ?? 0) +
+                120 +
+                sek * 8 +
+                nye.reduce((a, p) => a + p.lonn.mynter, 0);
+        // Penger som er låst i et bytte, teller med. Ellers kunne noen gi bort penger som ikke finnes.
+        if (ny.bytte) ny.bytte.penger = Math.min(ny.bytte.penger, Math.floor(tak));
+        ny.penger = klem(Math.round(ny.penger), 0, tak - (ny.bytte?.penger ?? 0));
         for (const k in for_.xp) {
             const f = k as keyof Spiller['xp'];
             ny.xp[f] = klem(
@@ -890,9 +1050,11 @@ export class Tjener {
     }
     /** Eleven begynner helt på nytt: samme navn, men en ny figur på stranda. Tomta blir ledig for andre. */
     private forfra(j: Inne) {
+        this.handel.slutt(j.id, 'Den andre gikk fra byttet.');
         const t = this.teiger.get(j.id);
         if (t) {
             this.teiger.delete(j.id);
+            this.tellGrendene();
             // En tom rad er en slettet teig. Slik trenger ikke lageret å kunne slette.
             this.skitten('teig', j.id, null);
             for (const o of this.inne.values())
@@ -979,15 +1141,19 @@ export class Tjener {
         )
             return void (nummer(m?.nr) && j.ko.push(['ikkescene', m.nr]));
         // Den som var midt i noe da vi tok over, får ta det med seg.
-        const flytter = m.t > 0 && this.naa - j.overtatt < 6;
+        const flytter = m.t > 0 && this.naa - j.overtatt < 6,
+            // Kampene i historien må alle få ta når de er klare for dem, også når en hel klasse er på samme sted.
+            historie = HISTORIER.has(m.id);
         if (
             !naer(j, flytter ? 150 : SCENENAER) ||
             (!flytter &&
                 (m.t > 1 ||
-                    this.naa - j.scene < MELLOM ||
-                    f.hendelser.some((h) => !h.m.over && h.m.t < MELLOM && naer(h.m, 150)) ||
+                    this.naa - j.scene < (historie ? 4 : MELLOM) ||
+                    (!historie &&
+                        f.hendelser.some((h) => !h.m.over && h.m.t < MELLOM && naer(h.m, 150))) ||
                     (MONSTERKORT.get(m.id) &&
-                        f.liste.filter((k) => k.t !== 'dod' && naer(k, 120)).length > TRANGT)))
+                        f.liste.filter((k) => k.t !== 'dod' && naer(k, 120)).length >
+                            (historie ? 2 * TRANGT : TRANGT))))
         )
             return void j.ko.push(['ikkescene', m.nr]);
         j.scene = this.naa;
@@ -1494,13 +1660,17 @@ export class Tjener {
                 j.ur = this.naa + (j.urNr++ < 8 ? 2.5 : 90);
                 j.ko.push(['ur', this.klokke()]);
             }
-        if (this.runde % 4 === 0) this.hvemErNaer(alle);
+        if (this.runde % 4 === 0) {
+            this.hvemErNaer(alle);
+            this.handel.steg();
+        }
         for (const [rom, f] of this.felt) this.stegFelt(rom, f, dt);
         this.sidenVerden += dt;
         this.sidenLagring += dt;
         if (this.sidenVerden > 600) {
             this.sidenVerden = 0;
             this.gaaFram(600 / 86400);
+            this.hall.rydd();
             this.verdenEndret = true;
         }
         if (this.verdenEndret && this.runde % 8 === 0) {
@@ -1657,6 +1827,7 @@ const gyldig = (s: Spiller) =>
     gyldigSekk(s.sekk) &&
     Array.isArray(s.bank) &&
     gyldigSekk(s.bank) &&
+    gyldigLaas(s.bytte) &&
     typeof s.xp === 'object' &&
     typeof s.gjort === 'object' &&
     typeof s.kart === 'string' &&

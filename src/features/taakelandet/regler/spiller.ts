@@ -2,6 +2,8 @@
 
 import { AASBOKA } from './aasfolk';
 import { ELVBOKA } from './elvfolk';
+import type { Laas } from './bytte';
+import { HUSBOKA, HUSNIVA } from './husfolk';
 import type { Teig } from './teig';
 import { BRYGGA, START } from './oya';
 import {
@@ -51,6 +53,9 @@ export type Spiller = {
     skjote: boolean;
     /** Sekker som ligger igjen der du falt. `hule` er null ute, ellers tallet til hula. */
     hauger?: Haug[];
+    /** Det du har låst i et bytte, og hvor mange ganger låsen er lukket og åpnet. Se bytte.ts. */
+    bytte?: Laas;
+    byttenr?: number;
     x: number;
     z: number;
 };
@@ -133,6 +138,7 @@ export type Sted =
     /** Historiene i Åsene og ved Elva. */
     | 'aas'
     | 'elv'
+    | 'hus'
     /** En av basene, med nummeret i `STED`. */
     | `sted:${number}`;
 export type Maal = {
@@ -195,16 +201,17 @@ export const MAAL: Maal[] = [
     til('baat', 'Gjør båten ferdig', 'tegn:baat', 'oy:baat', 1, 'oy:baat', ['iland']),
     til('reis', 'Seil til fastlandet', 'tegn:baat', 'iland', 1, 'oy:baat'),
     // Byen og mestrene. Embla ser deg fra knausen, og det første sverdet smir du av malm du har hakket selv.
-    til('by', 'Gå mot byen. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
+    til('by', 'Gå mot Klokkeheim. Noen vinker til deg', 'bygg:port', 'hilst', 1, 'port', ['mottatt', 'skjote', 'teig']),
     til('sverd', 'Smi ditt første sverd', 'vaapen2', 'lagd:sverd1', 1, 'smie', ['prove:smed1', 'skjote', 'teig', 'kjempe:dal']),
     til('prover', 'Klar tre prøver hos mestrene', 'tegn:rang', 'prove', 3, 'mester:smed', ['skjote', 'teig', 'kjempe:dal']),
     til('skjote', 'Torkel har et stykke land til deg', 'skilt:tomt', 'skjote', 1, 'mester:tomt', ['teig']),
-    til('teig', 'Velg stedet der du vil bo', 'kloss:vegg', 'teig', 1, 'ledig'),
+    // `tomtfull` står bare mens hver eneste tomt i landet er tatt. Da går historien videre uten et hjem.
+    til('teig', 'Velg en ledig tomt', 'kloss:vegg', 'teig', 1, 'ledig', ['tomtfull']),
     // Den første natta ute.
-    til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet']),
-    til('baal', 'Tenn et bål', 'ild', 'baal', 1, 'teig', ['sovet', 'storforbi']),
-    til('natt', 'Sitt ved bålet til det blir mørkt', 'ild', 'storforbi', 1, 'teig', ['sovet']),
-    til('sov', 'Sov til sola står opp', 'bygg:seng', 'sovet', 1, 'teig'),
+    til('ly', 'Sett opp teltet før det blir mørkt', 'bygg:telt', 'bygd:telt', 1, 'teig', ['bygd:seng', 'bygd:tak', 'sovet', 'tomtfull']),
+    til('baal', 'Tenn et bål', 'ild', 'baal', 1, 'teig', ['sovet', 'storforbi', 'tomtfull']),
+    til('natt', 'Sitt ved bålet til det blir mørkt', 'ild', 'storforbi', 1, 'teig', ['sovet', 'tomtfull']),
+    til('sov', 'Sov til sola står opp', 'bygg:seng', 'sovet', 1, 'teig', ['tomtfull']),
     // Dagen etter: ild i hendene, og noe som bor under bakken.
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
     til('trollhule', 'Finn ut hva som snorker under haugen', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),
@@ -218,6 +225,7 @@ export const MAAL: Maal[] = [
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
     til('skogkanten', 'Dra til Skogkanten', 'silke', 'her:3', 1, 'sted:3', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
+    til('huset', 'Se hvordan det går på Skogkanten', 'snelle', 'hus:hus', HUSBOKA.oppdrag.hus.skritt.length, 'hus', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
     til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
@@ -234,6 +242,7 @@ export const MAALNIVA: Record<string, number> = {
     rom: 4,
     kjempe: 11,
     skogkanten: 11,
+    huset: HUSNIVA,
     lysene: 45,
 };
 export const forHoyt = (s: Spiller, m: Maal) => niva(s, 'slaas') < (MAALNIVA[m.id] ?? 0);

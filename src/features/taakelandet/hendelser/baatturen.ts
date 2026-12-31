@@ -323,7 +323,7 @@ export class Baatturen {
         if (!s.sp.gjort.iland || this.tur || Math.hypot(f.x - j.x, f.z - j.z) > 2.7) return null;
         const til = this.vedOya ? 'land' : 'oya';
         return {
-            tekst: til === 'land' ? 'Seil til byen' : 'Seil til øya',
+            tekst: til === 'land' ? 'Seil til Klokkeheim' : 'Seil til øya',
             gjor: () => {
                 s.vendMot(f);
                 this.start(til);
@@ -378,7 +378,7 @@ export class Baatturen {
                 return;
             }
             if (tur.til === 'land') {
-                this.prat(tur, 2.2, 3, 'Der er Dalen! Og byen.');
+                this.prat(tur, 2.2, 3, 'Der er Dalen! Og Klokkeheim.');
                 if (this.kjempe) this.prat(tur, 5, 4, 'Ser du kjempen? Hold deg unna den.');
             }
             if (tur.lengde - tur.s < 0.1 && s.himmel.skodde < 0.4) this.iLand(tur);
@@ -531,7 +531,7 @@ export class Baatturen {
         if (this.forste) {
             this.forste = false;
             this.hilste = s.naa;
-            this.si('Ta kartet mitt! Byen er rett der.', 4);
+            this.si('Ta kartet mitt! Klokkeheim er rett der.', 4);
         }
         s.nett?.iLand();
         s.nett?.lagre();

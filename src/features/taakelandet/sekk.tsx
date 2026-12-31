@@ -157,6 +157,12 @@ export const Sekkvindu = ({ s, ikon }: Felles) => {
                     </button>
                 ))}
             </div>
+            {sp.bytte && !apne.includes('bytte') && (
+                <p className="taake-tom">
+                    Noe av det du eier, er låst i et bytte. Du får svar når du har kontakt med de
+                    andre.
+                </p>
+            )}
             {!sp.sekk.some(Boolean) && s.hauger.some((q) => q.mistet) && (
                 <p className="taake-tom">Tom. Den gamle sekken er merket av på kartet.</p>
             )}

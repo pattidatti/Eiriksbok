@@ -4,6 +4,7 @@
 //   Venstre museknapp holdt: bare kameraet flytter seg. Figuren går videre dit den er vendt.
 //   Begge knappene: du løper fram, og styrer med musa.
 //   A og D uten mus: du snur deg, og kameraet blir med. S går baklengs.
+//   To fingre på trackpaden: kameraet snur seg, og går du, går du dit det ser.
 // På berøring gjelder ikke dette. Der går du dit spaken peker, sett fra kameraet.
 
 import type { Modus } from './kropp';
@@ -26,11 +27,13 @@ export class Front {
     /** Du går baklengs, så beina går motsatt vei. */
     bak = false;
     private gikk = false;
+    private flyttet = false;
 
     /** Noe annet snudde eleven: en dør, et vertshus eller et speil. */
     sett(r: number) {
         this.v = r;
         this.gikk = false;
+        this.flyttet = true;
     }
     steg(dt: number, s: Styring, kam: Kamera, j: Figur, modus: Modus) {
         kam.vend -= s.blikk.x * MUSFART;
@@ -38,6 +41,8 @@ export class Front {
         const { x, y } = s.gaa,
             gaar = Math.hypot(x, y) > 0.05;
         this.bak = false;
+        if (this.flyttet || s.medSpak) s.blikketLeder = false;
+        this.flyttet = false;
         if (s.medSpak) {
             this.paa = this.gikk = false;
             return;
@@ -46,6 +51,10 @@ export class Front {
         if (!this.paa) return;
         const klatrer = modus === 'klatre',
             svever = modus === 'sveve';
+        if (s.blikketLeder && !klatrer && (gaar || s.snu || svever)) {
+            this.v = kam.vend;
+            s.blikketLeder = false;
+        }
         if (klatrer) this.v = j.vilR;
         else if (s.hoyre) this.v = kam.vend;
         else if (s.snu) {

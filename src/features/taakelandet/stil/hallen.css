@@ -1,0 +1,82 @@
+/* Handelshallen. */
+.taake-hallvalg {
+    display: flex;
+    gap: 0.4em;
+    margin-bottom: 0.4em;
+}
+.taake-vindu .taake-hallvalg button:not(.naken) {
+    flex: 1;
+    padding: 0.2em 0.4em;
+}
+.taake-hallkasse {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    margin-bottom: 0.6em;
+    padding: 0.4em 0.7em;
+    border: 1px solid #3d5a24;
+    border-radius: 6px;
+    line-height: 1.2;
+}
+.taake-hallkasse span {
+    flex: 1;
+}
+.taake-varer li > .taake-rute,
+.taake-hallhandel .taake-rute {
+    flex: none;
+    width: 3.2em;
+    height: 3.2em;
+}
+.taake-hallhandel .tingen {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-bottom: 0.6em;
+}
+.taake-hallhandel .tingen > span:not(.taake-rute) {
+    flex: 1;
+    line-height: 1.2;
+}
+.taake-hallhandel .tingen strong,
+.taake-hallhandel .tingen small {
+    display: block;
+}
+.taake-hallhandel .tingen small {
+    color: var(--blekklys);
+    font-size: 0.95em;
+}
+.taake-teller {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    margin: 0.4em 0;
+}
+.taake-teller span {
+    flex: 1;
+    line-height: 1.1;
+}
+.taake-teller b {
+    min-width: 2.6em;
+    font-size: 1.15em;
+    text-align: center;
+}
+.taake-vindu .taake-teller button:not(.naken) {
+    min-width: 44px;
+    padding: 0.2em 0.35em;
+}
+/* Én ting på hver linje: bilde, tekst og knapp ved siden av hverandre. */
+.taake-vindu .taake-varer.hall {
+    grid-template-columns: 1fr;
+}
+.taake-vindu .taake-varer.hall li:not(.tomt) {
+    grid-template-columns: 3.2em 1fr auto;
+    gap: 0.6em;
+}
+.taake-vindu .taake-varer.hall li > div {
+    grid-column: 2;
+}
+.taake-vindu .taake-varer.hall li > button:only-of-type {
+    grid-column: 3;
+    min-width: 5em;
+    min-height: 40px;
+}
