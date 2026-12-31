@@ -225,6 +225,7 @@ The app uses a manifest-driven routing system:
 /oving/retorikk                 Retorikk-spill
 /oving/hengemann                Hengemann (ordgjetting)
 /oving/kryssord                 Kryssord (begreps- og persondrevet, m/ «det du har lest»-modus)
+/oving/sudoku                   Sudoku: lærer bort spillet fra første rute (4×4, 6×6, så 9×9), og så frie brett på fem nivåer (`src/features/sudoku/`). Leksjonene står i `lessons.ts`. Løseren (`solver.ts`) tenker som et menneske, og hint, forklaringer (`explain.ts`) og vanskelighetsgrad bygger på stegene derfra. Brettene i `bank.ts` lages av `scripts/sudoku-bank.mts`. Et brett i en leksjon må aldri kreve et knep eleven ikke har lært (sjekkes i testen)
 /oving/hansaen                  Kjøpmannen (hansaspillet: byer og handelsruter, `src/games/nettverk/README.md`)
 /oving/kjedereaksjonen          Kjedereaksjonen (2D-sidescroller om årsak og virkning)
 /oving/virkemidler              Virkemiddel-verkstedet
