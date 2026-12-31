@@ -12,6 +12,7 @@ import { Mestrene } from './mestrene';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
 import { Nivaafest } from './nivaafest';
+import { Lager } from './lager';
 import { Lysene } from './lysene';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
@@ -316,6 +317,7 @@ export class Spill {
     readonly lysene: Lysene;
     readonly feiring = new Feiring(this);
     readonly nivaafest = new Nivaafest(this);
+    readonly lager = new Lager(this);
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
@@ -2353,7 +2355,7 @@ export class Spill {
         if (this.sp.liv <= 0) this.falle();
         this.tavle.endret();
     }
-    private skadetid = 9;
+    skadetid = 9;
     private falle() {
         this.sp.liv = 0;
         this.styring.slipp();
@@ -2700,29 +2702,40 @@ export class Spill {
               ? this.sp.bank
               : undefined;
     }
-    lagTing(op: Oppskrift) {
+    /** Kan du lage dette nå? Sier fra om sekken er full, så du slipper å stå og jobbe forgjeves. */
+    kanLage(op: Oppskrift) {
         const s = this.sp,
             bank = this.bankVed;
         if (niva(s, op.ferdighet) < op.niva || laeresAv(s, op)) return false;
         if (!harTil(s.sekk, op, bank)) return false;
+        if ('utstyr' in op.ut) return eid(s, op.ut.utstyr) < op.ut.trinn;
+        if ('sekk' in op.ut) return s.sekk.length < SEKKENE[op.ut.sekk].plasser;
+        const kopi = (l?: Sekk) => l?.map((p) => (p ? { ...p } : null));
+        if (
+            lag(kopi(s.sekk)!, op, kopi(bank)) ||
+            (this.brutroll.her && lag(kopi(s.bank)!, op, kopi(s.sekk))) ||
+            this.iHistorien(op.ut.ting)
+        )
+            return true;
+        this.fullSekk('Selg noe, eller legg det i banken.');
+        return false;
+    }
+    lagTing(op: Oppskrift) {
+        const s = this.sp,
+            bank = this.bankVed;
+        if (!this.kanLage(op)) return false;
         if ('utstyr' in op.ut) {
-            if (eid(s, op.ut.utstyr) >= op.ut.trinn) return false;
             lag(s.sekk, op, bank);
-            const fra = s.utstyr[op.ut.utstyr];
             taPaa(s, op.ut.utstyr, op.ut.trinn as Trinn);
             this.nett?.lagre();
-            this.feiring.start(
-                UTSTYRNAVN(op.ut.utstyr, op.ut.trinn),
-                `Du laget det selv. ${verdien(s.utstyr, op.ut.utstyr, niva(s, 'slaas'))}`,
-                `${op.ut.utstyr}${op.ut.trinn}`,
-                op.ut.utstyr,
-                fra
+            this.tavle.si(
+                `Du laget ${UTSTYRNAVN(op.ut.utstyr, op.ut.trinn).toLowerCase()}. ${verdien(s.utstyr, op.ut.utstyr, niva(s, 'slaas'))}`,
+                'god'
             );
         } else if ('sekk' in op.ut) {
             const { plasser } = SEKKENE[op.ut.sekk];
-            if (s.sekk.length >= plasser) return false;
             lag(s.sekk, op, bank);
-            this.nySekk(plasser);
+            this.nySekk(plasser, false);
         } else if (
             !lag(s.sekk, op, bank) &&
             !(this.brutroll.her && lag(s.bank, op, s.sekk)) &&
@@ -2769,12 +2782,14 @@ export class Spill {
         );
         return true;
     }
-    private nySekk(plasser: number) {
+    private nySekk(plasser: number, fest = true) {
         const { sekk, utstyr } = this.sp;
         while (sekk.length < plasser) sekk.push(null);
         const fra = utstyr.sekk,
             n = (utstyr.sekk = sekktrinn(plasser));
         this.nett?.lagre();
+        // Har du laget den selv, holder det med en beskjed. Kjøper du den, ser du den på deg.
+        if (!fest) return this.tavle.si(`Nå har du plass til ${plasser} slags ting.`, 'god');
         this.feiring.start(
             SEKKENE[n].navn,
             `Nå har du plass til ${plasser} slags ting`,
@@ -3219,6 +3234,7 @@ export class Spill {
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
         this.nivaafest.steg(dt0);
+        this.lager.steg(dt);
         this.hulene.steg(dt);
         this.krims.steg(dt);
         this.haug.steg(dt, dt0);

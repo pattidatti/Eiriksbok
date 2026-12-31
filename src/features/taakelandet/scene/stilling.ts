@@ -396,6 +396,10 @@ const SYSLER = [
         'hjelpe',
         'juble',
         'peke',
+        'smi',
+        'snekre',
+        'fyre',
+        'rore',
     ],
     HOLDER = [null, 'oks', 'hakke', 'sverd', 'klubbe', 'hammer', 'kost'],
     naa = new Float32Array(NOKLER);
@@ -958,7 +962,73 @@ const syssel = (f: Figur, t: number, u: number) => {
             }),
             1
         );
-    else if (f.gjor === 'sitte')
+    else if (f.gjor === 'smi' || f.gjor === 'snekre') {
+        // Hammeren løftes rolig og går fort ned. Den smeller når takten er 0,7, som i lager.ts.
+        const k = f.takt ?? 0,
+            opp = k < 0.55 ? k / 0.55 : k < 0.7 ? 1 - (k - 0.55) / 0.15 : 0,
+            tung = f.gjor === 'smi';
+        mot(
+            p({
+                hs: -0.75 - opp * (tung ? 1.7 : 0.9),
+                hr: 0.1,
+                hu: -0.12,
+                ha: -0.35 - opp * 1.1,
+                // Venstre hånd holder det du jobber med.
+                vs: -0.95,
+                vr: -0.3,
+                vu: 0.05,
+                va: -0.7,
+                boy: 0.34 - opp * 0.22,
+                nikk: 0.22,
+                vri: opp * 0.25,
+                senk: tung ? 0.06 : 0.1,
+            }),
+            1
+        );
+    } else if (f.gjor === 'fyre') {
+        // Ned på det ene kneet, og ved og malm skyves inn i ovnen.
+        const inn = Math.sin((f.takt ?? 0) * Math.PI * 2);
+        mot(
+            p({
+                hs: -1.05 - inn * 0.4,
+                hu: -0.1,
+                ha: -0.6 + inn * 0.35,
+                vs: -1.05 - inn * 0.4,
+                vu: 0.1,
+                va: -0.6 + inn * 0.35,
+                hl: -1.1,
+                hk: 1.6,
+                vl: 0.15,
+                vk: 1.1,
+                boy: 0.36 + inn * 0.14,
+                senk: 0.24,
+                nikk: 0.1,
+            }),
+            1
+        );
+    } else if (f.gjor === 'rore') {
+        // Rundt og rundt i gryta, med begge hender om sleiva.
+        const v = (f.takt ?? 0) * Math.PI * 2,
+            fram = Math.sin(v) * 0.28,
+            side = Math.cos(v) * 0.32;
+        mot(
+            p({
+                hs: -0.95 + fram,
+                hr: 0.2 + side,
+                hu: -0.05,
+                ha: -0.85 - fram * 0.6,
+                vs: -0.85 + fram,
+                vr: -0.45 + side,
+                vu: 0,
+                va: -1.0 - fram * 0.6,
+                vri: side * 0.35,
+                boy: 0.26,
+                nikk: 0.28,
+                senk: 0.05,
+            }),
+            1
+        );
+    } else if (f.gjor === 'sitte')
         mot(
             p({
                 hs: -0.32 + s * 0.02,
