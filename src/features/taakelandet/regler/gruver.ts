@@ -112,7 +112,7 @@ export const GRUVER: Gruve[] = [
             ['kobber', 3, 92, 0, 1.1], ['stein', 3, 0, 0, 0.9], ['kobber', 4, -92, 0, 1.1], ['stein', 4, 4, 0, 0.9]],
         pynt: [['stige', 0, -4.5, 0], ['kran', 4.4, 0.6, 20], ['vogn', -3.4, 3.6, 50], ['lykt', -5.4, -0.6, 0], ['haug', -6.4, 8, 0]] },
     // Den druknede gruva: vannet kom inn, taket raste, og folk gikk hjem.
-    { id: 'dammen', navn: 'Den druknede gruva', hvor: 'ved Elva', x: -1148, z: 476, vend: 3.14, malm: 'kobber', niva: 1, berg: 'irr',
+    { id: 'dammen', navn: 'Den druknede gruva', hvor: 'ved Elva', x: -1596, z: 516, vend: 0, malm: 'kobber', niva: 1, berg: 'irr',
         fjell: [[-1, -9.6, 5.8, 6.6], [-8.6, -6, 4.4, 4.4], [7.6, -7.8, 4.6, 5.2], [-10.8, 2.6, 2.9, 2.6], [11, 0.6, 3, 2.8], [6.6, 8, 1.8, 1.5]],
         aarer: [['kobber', 0, 38, 0, 1.1], ['kobber', 0, -34, 0, 1.05], ['kobber', 1, 46, 0, 1.15], ['kobber', 1, -4, 0, 1], ['kobber', 2, -38, 0, 1.15], ['kobber', 2, 8, 0, 1.05],
             ['kobber', 3, 78, 0, 1.1], ['stein', 3, 14, 0, 0.9], ['kobber', 4, -82, 0, 1.1], ['stein', 4, -20, 0, 0.9], ['kobber', 5, 200, 0, 0.95]],
