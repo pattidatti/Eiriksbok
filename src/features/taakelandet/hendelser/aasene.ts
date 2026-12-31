@@ -194,7 +194,7 @@ export class Aasene extends Fortelling<Aasoppdrag> {
             }),
             hoyt = (p: P, h: number) => ({ ...p, y: bakke(p.x, p.z) + h }),
             lag = (ting: 'solspeil' | 'halsbaand' | 'baerestol', tekst: string) =>
-                m(this.benk('arbeidsbenk'), tekst, q.raad, ting);
+                this.lages(ting, `${t}lag`, tekst, q.raad ?? '');
         if (o === 'varde')
             switch (t) {
                 case V.vogn:

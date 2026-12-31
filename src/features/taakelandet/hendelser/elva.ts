@@ -248,11 +248,11 @@ export class Elva extends Fortelling<Elvoppdrag> {
                 }
                 case E.siv:
                     if (!this.har('krukkekurv'))
-                        return m(
-                            this.benk('arbeidsbenk'),
+                        return this.lages(
+                            'krukkekurv',
+                            `${t}lag`,
                             'Lag en krukkekurv',
-                            '4 siv og 2 tre på arbeidsbenken',
-                            'krukkekurv'
+                            '4 siv og 2 tre på arbeidsbenken'
                         );
                     return m({ x: DALGROTTA.x, z: DALGROTTA.z }, undefined, q.raad, 'krukkekurv');
                 case E.jon:
@@ -267,11 +267,11 @@ export class Elva extends Fortelling<Elvoppdrag> {
                   ? m(this.personer.signy.f, 'Fortell Signy at Lomvi er hjemme')
                   : this.har('tau')
                     ? m(BAATEN, 'Dra Lomvi løs med tauet', '', 'tau')
-                    : m(
-                          this.benk('arbeidsbenk'),
+                    : this.lages(
+                          'tau',
+                          `${t}lag`,
                           'Skaff et tau',
-                          'Lag det av urter på arbeidsbenken',
-                          'tau'
+                          'Lag det av urter på arbeidsbenken'
                       );
         return t === R.spurt
             ? m(this.langs(VRAKET), undefined, '', 'tegn:fare')

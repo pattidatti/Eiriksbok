@@ -5,7 +5,7 @@
 
 import * as T from 'three';
 import { lyd } from '../lyd';
-import type { Naa } from '../maalene';
+import { punktet, type Naa } from '../maalene';
 import {
     erFerdig,
     iGang,
@@ -22,7 +22,8 @@ import { TAPT } from '../regler/manus';
 import type { Kort } from '../regler/regissor';
 import { paaOya } from '../regler/spiller';
 import { klem } from '../regler/tall';
-import { antall, ta, type Tingen } from '../regler/ting';
+import { OPPSKRIFTER, antall, ta, type Tingen } from '../regler/ting';
+import { varene } from '../regler/veien';
 import { drei, type Figur } from '../scene/figur';
 import { Myk } from '../scene/myk';
 import { navnPaa } from '../scene/navnelapper';
@@ -246,6 +247,22 @@ export abstract class Fortelling<O extends string> {
     protected benk(b: string): P {
         const q = this.s.samfunn.soner.find((z) => z.slag === 'benk' && z.benk === b);
         return q ?? this.midt;
+    }
+    /** Noe du må lage. Mangler du noe, viser pila deg det først. Så viser den deg benken. */
+    protected lages(ting: Tingen, id: string, tekst: string, raad: string): Skritt {
+        const { s } = this,
+            op = OPPSKRIFTER.find((q) => 'ting' in q.ut && q.ut.ting === ting),
+            v = op && varene(s.sp, op.inn),
+            hent = v?.sted && !v.sted.startsWith('benk') ? punktet(s, v.sted) : null;
+        return v && hent
+            ? {
+                  id: `${id}:${v.sted}`,
+                  tekst,
+                  om: `${v.tekst}, ${v.har} av ${v.av}`,
+                  ikon: v.ikon,
+                  p: hent,
+              }
+            : { id, tekst, om: raad, ikon: ting, p: this.benk('arbeidsbenk') };
     }
     /** Det siste du gjorde noe med, er det pila viser vei til. Så de andre du har begynt på. */
     private get aktiv() {

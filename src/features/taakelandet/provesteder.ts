@@ -45,9 +45,26 @@ const vannet = (x: number, z: number, hav: boolean): Punkt => {
         }
     return vann.p;
 };
-/** Undefined når stedet ikke er et av disse. */
+const fant = { hva: '', x: 0, z: 0, p: null as { x: number; z: number } | null };
+/** Langt hjemmefra leter vi videre utover før pila viser hele veien tilbake. Det tar tid, så svaret huskes. */
+const lengreBort = (s: Spill, hva: string) => {
+    const { x, z } = s.jeg;
+    if (fant.hva !== hva || Math.hypot(fant.x - x, fant.z - z) > 40)
+        Object.assign(fant, {
+            hva,
+            x,
+            z,
+            p: naermest(
+                [...s.natur.naert(x, z, 260)].filter((q) => q.slag === hva),
+                x,
+                z
+            ),
+        });
+    return fant.p;
+};
 /** Så nær en hemmelig hule slutter pila å hjelpe deg. */
 const LETE = 55;
+/** Undefined når stedet ikke er et av disse. */
 export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
     const { x, z } = s.jeg,
         [slag, hva] = sted.split(':'),
@@ -62,11 +79,12 @@ export const provepunkt = (s: Spill, sted: Provested): Punkt | undefined => {
             // Urter og stein finnes utenfor alle portene. Da er det den nærmeste som gjelder.
             const hjem = /^(urt|stein)$/.test(hva) ? porten(s) : (gruveMed(hva) ?? HJEM[hva]);
             if (Math.hypot(x, z) < BYRADIUS) return hjem;
-            const t = naermest(
-                [...s.natur.naert(x, z, 75)].filter((q) => q.slag === hva),
-                x,
-                z
-            );
+            const t =
+                naermest(
+                    [...s.natur.naert(x, z, 75)].filter((q) => q.slag === hva),
+                    x,
+                    z
+                ) ?? (hjem && Math.hypot(hjem.x - x, hjem.z - z) > 500 ? lengreBort(s, hva) : null);
             return t ? { x: t.x, z: t.z, y: bakke(t.x, t.z) + 2 } : hjem;
         }
         case 'dyr': {

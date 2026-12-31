@@ -85,7 +85,7 @@ const toppen = (s: Spill): Punkt => {
     );
     return t && { x: t.x, z: t.z, y: t.y + 3 };
 };
-const punktet = (s: Spill, sted?: Provested): Punkt => {
+export const punktet = (s: Spill, sted?: Provested): Punkt => {
     if (sted === 'krims') return s.tyven.punkt;
     if (sted === 'haug') return s.borghild.punkt;
     if (sted === 'bryllup') return s.perpost.punkt;
@@ -421,7 +421,21 @@ const andreMaal = (s: Spill): Naa[] => {
         m = maaletNaa(s);
     if (s.hule) {
         const p = m ? null : mine(sp).find((q) => gjelderHula(s, skrittet(sp, q).sted));
-        return m ? [eventyret(s, m)] : p ? [somProve(s, p)] : [];
+        if (m || p) return [m ? eventyret(s, m) : somProve(s, p!)];
+        // Haugkallen er slått, og det er ingenting mer å gjøre her nede.
+        return !s.hule.h.sted && sp.gjort['kjempe:dal']
+            ? [
+                  {
+                      id: 'opp',
+                      tekst: 'Klatre ut av hula',
+                      om: '',
+                      ikon: 'kloss:trapp',
+                      sted: undefined,
+                      har: 0,
+                      av: 1,
+                  },
+              ]
+            : [];
     }
     if (m?.id === 'sverd') {
         if (s.dagen.viserVei)
@@ -499,10 +513,12 @@ let sist: { nokkel: string; tid: number; p: Peiling | null } = { nokkel: '', tid
 const jevnet = new Folger();
 /** Så langt må det være igjen, og så mye må vogna spare deg for, før pila går til skyssen i stedet. */
 const LANGT = 900,
-    SPART = 700;
+    SPART = 700,
+    /** Så langt går du gjerne tilbake for å slippe resten. */
+    KUSKVEI = 230;
 let vogna = { nokkel: '', tid: -9, v: null as null | { p: Punkt; tekst: string } };
 /**
- * Står du ved en vogn og målet er langt unna, går pila til kusken. Da slipper du å gå i fem minutter gjennom steder
+ * Er du i nærheten av en vogn, og målet er langt unna, går pila til kusken. Da slipper du å gå i fem minutter gjennom steder
  * du alt har vært. Går du ut på veien likevel, viser pila rett til målet igjen.
  */
 export const skyssVei = (s: Spill, m?: Naa) => {
@@ -525,13 +541,14 @@ export const skyssVei = (s: Spill, m?: Naa) => {
                 z
             );
     vogna = { nokkel: m.id, tid: s.naa, v: null };
-    if (!q || !kusk || Math.hypot(kusk.x - x, kusk.z - z) > BYRADIUS) return null;
+    const dit = kusk ? Math.hypot(kusk.x - x, kusk.z - z) : 0;
+    if (!q || !kusk || dit > KUSKVEI) return null;
     const til = s.samfunn
         .skyss()
         .filter((k) => k.pris <= s.sp.penger)
         .map((k) => ({ navn: k.navn, igjen: Math.hypot(k.x - q.x, k.z - q.z) }))
         .sort((a, b) => a.igjen - b.igjen)[0];
-    if (til && til.igjen < fra - SPART)
+    if (til && til.igjen + dit < fra - SPART)
         vogna.v = { p: { x: kusk.x, z: kusk.z }, tekst: `Ta skyss til ${til.navn}` };
     return vogna.v;
 };
