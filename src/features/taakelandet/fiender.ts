@@ -453,7 +453,7 @@ export class Fiender {
                 break;
             case 'horn':
                 lyd('horn', klem(1.5 - d / 60, 0.2, 1));
-                s.tall.vis('TUUUT!', k.x, y + 2.4, k.z, 'tale', 1.3, 1.6);
+                s.tall.vis('TUUUT!', k.x, y + 2.4, k.z, 'tale', 1.3, 1.6, k);
                 break;
             case 'blokk':
                 lyd('blokk', v);

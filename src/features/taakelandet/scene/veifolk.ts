@@ -149,7 +149,7 @@ export class Veifolk {
     private si(h: Her) {
         const natt = felles.natt.value > 0.45,
             l = natt ? NATT : DAG[h.p.yrke];
-        this.s.tall.vis(l[h.n++ % l.length], h.f.x, h.f.y + 2.3, h.f.z, 'tale', 1, 3.8);
+        this.s.tall.vis(l[h.n++ % l.length], h.f.x, h.f.y + 2.3, h.f.z, 'tale', 1, 3.8, h.f);
         h.hilst = 5;
     }
     steg(dt: number) {
@@ -172,7 +172,7 @@ export class Veifolk {
             );
             if (m && h.redd <= 0) {
                 villyd(s, 'rop', f.x, f.z, 0.8, 60);
-                s.tall.vis('Pass deg!', f.x, f.y + 2.3, f.z, 'tale', 1, 2);
+                s.tall.vis('Pass deg!', f.x, f.y + 2.3, f.z, 'tale', 1, 2, f);
             }
             h.redd = m ? 5 : h.redd - dt;
             const [mx, mz] = kveld ? h.sete : h.jobb,

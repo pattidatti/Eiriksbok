@@ -554,7 +554,7 @@ export class Spill {
         this.vakter = new Vakter(this.by.portene, bakke(0, 0));
         this.grensevakt = new Grensevakt(this.ute);
         this.hoyder.sett('grensevakt', { flater: [], vegger: this.grensevakt.vegger });
-        this.grensevakt.si = (t, f) => this.tall.vis(t, f.x, f.y + 2.35, f.z, 'tale', 1, 5);
+        this.grensevakt.si = (t, f) => this.tall.vis(t, f.x, f.y + 2.35, f.z, 'tale', 1, 5, f);
         // Hvert lys koster på alt som tegnes, så svake maskiner får to, og lykta i hula er ett av dem.
         for (let i = 0; i < (hoy ? 5 : 1); i++) {
             const l = new T.PointLight('#ffb45e', 0, 17, 1.6);
@@ -3599,7 +3599,7 @@ export class Spill {
                     tekst: this.haug.her
                         ? 'Klatre ned'
                         : this.brutroll.her
-                          ? 'Gå fra brua'
+                          ? 'Gå av brua'
                           : 'Klatre opp',
                     gjor: () => this.gaaUt(),
                 };

@@ -14,6 +14,8 @@ type Tall = {
     stor: number;
     /** Et rop skal finnes: det blir hengende i kanten av skjermen og peker mot den som roper. */
     rop?: boolean;
+    /** Den som snakker. Boblen holder seg like langt over hen når hen går. */
+    folg?: { x: number; y?: number; z: number };
     /** Noe noen sier. Halve bredden og høyden, så hele setningen holder seg på skjermen. */
     tale?: [b: number, h: number];
 };
@@ -33,10 +35,19 @@ export class Tallene {
     constructor(til: HTMLElement) {
         this.til = til;
     }
-    vis(tekst: string, x: number, y: number, z: number, klasse: string, stor = 1, maks = 0.9) {
+    vis(
+        tekst: string,
+        x: number,
+        y: number,
+        z: number,
+        klasse: string,
+        stor = 1,
+        maks = 0.9,
+        folg?: Tall['folg']
+    ) {
         let el = this.ledige.pop();
         if (!el) {
-            if (this.aktive.length > 34) return undefined;
+            if (this.aktive.length > 34) return;
             el = document.createElement('div');
             this.til.appendChild(el);
         }
@@ -51,9 +62,11 @@ export class Tallene {
         el.style.opacity = '0';
         const ny: Tall = {
             el,
-            x,
-            y,
-            z,
+            // Med en å følge er stedet regnet fra hen.
+            x: x - (folg?.x ?? 0),
+            y: y - (folg?.y ?? 0),
+            z: z - (folg?.z ?? 0),
+            folg,
             t: 0,
             maks,
             dx: tale ? 0 : (Math.random() - 0.5) * 1.2,
@@ -62,8 +75,6 @@ export class Tallene {
             rop: klasse === 'tale rop',
         };
         this.aktive.push(ny);
-        // Den som flytter seg mens hen snakker, kan flytte teksten med seg.
-        return ny;
     }
     /** `navn` er der det alt står et navn. Det noen sier, legger seg over navnet sitt. */
     oppdater(dt: number, kam: T.PerspectiveCamera, b: number, h: number, navn: Boks[] = []) {
@@ -76,9 +87,13 @@ export class Tallene {
                 this.ledige.push(a.el);
                 return false;
             }
-            V.set(a.x + a.dx * a.t, a.y + (a.tale ? 0 : 1.5 * Math.sin(a.t * 1.8)), a.z).project(
-                kam
-            );
+            V.set(a.x + a.dx * a.t, a.y + (a.tale ? 0 : 1.5 * Math.sin(a.t * 1.8)), a.z);
+            if (a.folg) {
+                V.x += a.folg.x;
+                V.y += a.folg.y ?? 0;
+                V.z += a.folg.z;
+            }
+            V.project(kam);
             // Bak deg er alt speilvendt. Da legger ropet seg nederst, på den sida du skal snu deg mot.
             const bak = V.z > 1;
             if (bak && a.rop) V.set(-V.x * 9, -9, 0);

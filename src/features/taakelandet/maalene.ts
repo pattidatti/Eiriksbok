@@ -192,6 +192,9 @@ export const punktet = (s: Spill, sted?: Provested): Punkt => {
 /** I en hule er det bare den hula som teller. Alt annet venter til du er ute igjen. */
 const gjelderHula = (s: Spill, sted?: Provested) =>
     s.hule!.h.sted ? sted === 'trollhule' && s.hule!.h.sted.id === TROLLHULA.id : sted === 'grotte';
+/** Ikke alt du går inn i er ei hule. */
+const veienUt = (s: Spill) =>
+    s.brutroll.her ? 'Gå av brua' : s.haug.her ? 'Klatre ned' : 'Klatre ut av hula';
 /** Det neste i den faste historien, eller null når det er noe annet du skal se på. */
 const maaletNaa = (s: Spill): Maal | null => {
     // Mens gården reiser seg eller lysene tennes, er det bare det du skal se på.
@@ -204,7 +207,7 @@ const maaletNaa = (s: Spill): Maal | null => {
     if (s.hule?.h.sted && s.hule.tatt.has('kH'))
         return {
             id: 'opp',
-            tekst: 'Klatre ut av hula',
+            tekst: veienUt(s),
             ikon: 'kloss:trapp',
             n: ['ute', 1],
             ferdig: () => false,
@@ -437,7 +440,7 @@ const andreMaal = (s: Spill): Naa[] => {
             ? [
                   {
                       id: 'opp',
-                      tekst: 'Klatre ut av hula',
+                      tekst: veienUt(s),
                       om: '',
                       ikon: 'kloss:trapp',
                       sted: undefined,

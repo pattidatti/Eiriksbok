@@ -57,6 +57,7 @@ import {
     stormer,
     type Brua,
     type Bukkeslag,
+    HORNSTOT,
 } from './regler/bukk';
 import { nyttGanglag, gang, takt } from './regler/ganglag';
 import type { Hule } from './regler/hule';
@@ -81,6 +82,7 @@ const L = (a: P, x: number, z: number) => Math.hypot(a.x - x, a.z - z),
     /** Klokka på himmelen for hver bølge. Natta går mens dere slåss, og sola står opp når det er over. */
     KLOKKE = [19.2, 21.4, 24.6, 28.3, 29.9];
 
+const SIKTE = new T.Vector3();
 const SKLITID = 0.55,
     /** Så lenge du holder hornet for munnen. */
     BLAASETID = 0.85;
@@ -216,11 +218,11 @@ export class Brutroll {
     private tanke(tekst: string, stor = 1) {
         const { s } = this,
             j = s.jeg;
-        s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', stor, 1.8 + tekst.length * 0.05);
+        s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', stor, 1.8 + tekst.length * 0.05, j);
     }
     private rop(tekst: string, p: P, opp: number, stor = 1.2) {
         const { s } = this;
-        s.tall.vis(tekst, p.x, opp, p.z, 'tale rop', stor, 1.3 + tekst.length * 0.05);
+        s.tall.vis(tekst, p.x, opp, p.z, 'tale rop', stor, 1.3 + tekst.length * 0.05, p);
     }
     private viser = false;
     private vis(fra: T.Vector3, mot: T.Vector3, side?: number) {
@@ -456,11 +458,15 @@ export class Brutroll {
             );
         let n = 0;
         for (const k of s.fiender.liste) {
-            if (k.t === 'dod' || !foranHornet(j, j.r, k, breddeAv(k))) continue;
-            n++;
-            if (k.verv === 'bruse' && k.t !== 'nede')
-                this.hint('Han står støtt. Få ham til å løpe i en sperring!');
-            s.fiender.slaa(k, HORNET.skade, j.x, j.z, HORNET.dytt, hendt);
+            if (k.t === 'dod' || L(k, j.x, j.z) - breddeAv(k) > HORNET.rekke) continue;
+            if (foranHornet(j, j.r, k, breddeAv(k))) {
+                n++;
+                if (k.verv === 'bruse' && k.t !== 'nede')
+                    this.hint('Han står støtt. Få ham til å løpe i en sperring!');
+                s.fiender.slaa(k, HORNET.skade, j.x, j.z, HORNET.dytt, hendt);
+            }
+            // Lyden går til alle kanter: også de bak deg slutter å angripe.
+            s.fiender.slaa(k, 0, j.x, j.z, HORNSTOT, hendt);
         }
         s.fiender.hendt(hendt);
         if (n) s.frys = Math.max(s.frys, 0.07);
@@ -634,13 +640,28 @@ export class Brutroll {
         s.trygg = Math.max(s.trygg, 3);
         s.kropp.stopp();
         lyd('fall', 0.9);
-        s.tall.vis('AAAAH!', j.x, j.y + 2.4, j.z, 'tale rop', 1.5, 1.2);
-        // Sett fra elva, så du får med deg hele turen.
-        this.vis(
-            new T.Vector3(bland(elvx(side * 21), j.x, 0.25), 3.4, side * 21),
-            new T.Vector3(j.x * 0.55, -2.4, side * 5)
-        );
-        // Et klipp. Turen er kort, og kameraet rekker ikke fram.
+        s.tall.vis('AAAAH!', j.x, j.y + 2.4, j.z, 'tale rop', 1.5, 1.2, j);
+        this.folgFallet(side);
+    }
+    /** Turen til kameraet mens du er i elva. */
+    private sving = { fra: new T.Vector3(), til: new T.Vector3(), t: 0 };
+    /**
+     * Kameraet glir ut over kanten fra der det alt står, så du ser vannet, og glir hjem igjen etterpå. Et klipp
+     * eller et sprang tvers over elva kjennes som om spillet hakker.
+     */
+    private folgFallet(side: number) {
+        const { s, sving: q } = this,
+            c = s.kamera.c,
+            j = s.jeg;
+        q.fra.copy(c.position);
+        q.til.set(q.fra.x, Math.max(q.fra.y, 6.5), side * 14);
+        q.t = 0;
+        const mot = c
+            .getWorldDirection(new T.Vector3())
+            .multiplyScalar(c.position.distanceTo(new T.Vector3(j.x, j.y, j.z)))
+            .add(c.position);
+        this.vis(q.fra.clone(), mot);
+        // Begynner der det står, så ingenting hopper.
         if (this.viser) s.kamera.klipp();
     }
     /** Ned i elva, og opp igjen i gapet på gjedda. */
@@ -653,7 +674,12 @@ export class Brutroll {
         j.fart = 0;
         s.trygg = Math.max(s.trygg, 0.8);
         // Du skal være i bildet hele veien ned og opp igjen.
-        if (this.viser) s.kamera.fram?.mot.set(j.x, j.y + 0.6, j.z);
+        const syn = this.viser ? s.kamera.fram : null;
+        if (syn) {
+            const u = klem((this.sving.t += dt) / 1.3, 0, 1);
+            syn.fra.lerpVectors(this.sving.fra, this.sving.til, u * u * (3 - 2 * u));
+            syn.mot.lerp(SIKTE.set(j.x, j.y + 0.6, j.z), 1 - Math.exp(-dt * 7));
+        }
         const { q, til } = f;
         if (f.opp < 0) {
             const vaat = seil(q, dt);
@@ -814,7 +840,7 @@ export class Brutroll {
                 }
                 break;
             case 'sklir':
-                s.tall.vis('Oi oi oi!', k.x, opp, k.z, 'tale rop', 1.6, 1.6);
+                s.tall.vis('Oi oi oi!', k.x, opp, k.z, 'tale rop', 1.6, 1.6, k);
                 lyd('snubl', v);
                 this.hint('Han vakler! Dytt!');
                 break;

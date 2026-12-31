@@ -225,7 +225,16 @@ export class Perpost {
         if (!this.hale && this.trinn < TRINN.hjem) {
             lyd('nei', 0.7);
             const j = s.jeg;
-            return s.tall.vis('Uten hale kaster de meg ut.', j.x, j.y + 2.5, j.z, 'tale', 1, 2.6);
+            return s.tall.vis(
+                'Uten hale kaster de meg ut.',
+                j.x,
+                j.y + 2.5,
+                j.z,
+                'tale',
+                1,
+                2.6,
+                j
+            );
         }
         lyd('puff', 0.8);
         // Går du inn før berget er ferdig vist fram, er visningen over.

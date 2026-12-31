@@ -153,7 +153,7 @@ export class Haugen {
     private tanke(tekst: string) {
         const { s } = this,
             j = s.jeg;
-        s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, 1.8 + tekst.length * 0.05);
+        s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, 1.8 + tekst.length * 0.05, j);
     }
     private rop(tekst: string, p: P, opp = 3, stor = 1.1) {
         const { s } = this;
@@ -164,7 +164,8 @@ export class Haugen {
             p.z,
             'tale rop',
             stor,
-            1.4 + tekst.length * 0.06
+            1.4 + tekst.length * 0.06,
+            p
         );
     }
     /** Ungen sier noe. Ropet kommer fra munnen, langt der framme. */
@@ -667,7 +668,7 @@ export class Haugen {
         const { s } = this;
         if (!v.utfor) {
             v.utfor = 1;
-            s.tall.vis(ROPER.fall[k.id % 3], k.x, v.y + 2, k.z, 'tale rop', 1.2, 2);
+            s.tall.vis(ROPER.fall[k.id % 3], k.x, v.y + 2, k.z, 'tale rop', 1.2, 2, k);
             s.tall.vis('UTFOR!', k.x, v.y + 3.2, k.z, 'ord', 1.8, 1.2);
             lyd('fro', 0.5);
         }

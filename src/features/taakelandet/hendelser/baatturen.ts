@@ -234,9 +234,8 @@ export class Baatturen {
     }
     private si(tekst: string, sek = 2.6) {
         const f = this.vilja;
-        this.boble = this.s.tall.vis(tekst, f.x, f.y + 2.3, f.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, f.x, f.y + 2.3, f.z, 'tale', 1, sek, f);
     }
-    private boble: { x: number; y: number; z: number } | undefined;
 
     /** Kalles hvert bilde. */
     steg(dt: number) {
@@ -254,12 +253,6 @@ export class Baatturen {
         }
         this.mannskap(dt);
         baat.punkt(LYKTA, this.lykt);
-        if (this.boble)
-            Object.assign(this.boble, {
-                x: this.vilja.x,
-                y: this.vilja.y + 2.3,
-                z: this.vilja.z,
-            });
     }
     private naer(d: number) {
         const j = this.s.jeg;
