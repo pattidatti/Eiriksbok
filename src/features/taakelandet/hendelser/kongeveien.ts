@@ -304,7 +304,6 @@ class Straakongen extends Post {
             const l = d || 1;
             s.kropp.dytt(((j.x - this.x) / l) * 13, ((j.z - this.z) / l) * 13);
             s.kamera.stot(0.24);
-            s.tall.vis('BONK!', j.x, j.y + 2, j.z, 'ord', 1.7, 1.1);
             lyd('dunk', 0.8);
             s.effekter.sprut(j.x, j.y + 1.2, j.z, 12, HOY, { fart: 4, opp: 4, s: 0.15 });
             villyd(s, 'fnis', this.folk[1].x, this.folk[1].z, 0.8, 40);
@@ -314,7 +313,6 @@ class Straakongen extends Post {
             );
         } else {
             this.bommet++;
-            s.tall.vis('Bom!', this.x, this.y + 4.4, this.z, 'ord', 1.4, 1);
             this.juble = 1.4;
             this.si(velg(this.folk), velg(['Han bommet! Slå nå!', 'Ja! Slå mens han puster!']));
         }
@@ -597,7 +595,6 @@ class Krukkemakeren extends Post {
                 g: 9,
                 liv: 1.3,
             });
-            s.tall.vis('Blink!', q.x, q.y + 2.6, q.z, 'ord', 1.6, 1.2);
             this.ferdig = 1.6;
             if (igjen) this.si(f, velg(['Midt i lua!', 'Ha! Kålsuppe!']));
             else {
