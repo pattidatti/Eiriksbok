@@ -1356,18 +1356,25 @@ export class Bryllup {
         // De to oppgavene kan tas i den rekkefølgen du vil. Rommet du er i, går foran.
         const n = (t: Tingen) => antall(s.sp.sekk, t),
             grot = () =>
-                this.har('sovegrot')
-                    ? r('Gi grøten til trollet')
-                    : n('gryn') < 2
-                      ? r('Ta gryn fra sekken på kjøkkenet', 'Du skal koke sovegrøt', n('gryn'), 2)
-                      : n('draumeblom') < 2
+                this.grot >= 0
+                    ? r('Vent til trollet har spist')
+                    : this.har('sovegrot')
+                      ? r('Gi grøten til trollet')
+                      : n('gryn') < 2
                         ? r(
-                              'Plukk draumeblom på kjøkkenet',
+                              'Ta gryn fra sekken på kjøkkenet',
                               'Du skal koke sovegrøt',
-                              n('draumeblom'),
+                              n('gryn'),
                               2
                           )
-                        : r('Kok sovegrøt i gryta'),
+                        : n('draumeblom') < 2
+                          ? r(
+                                'Plukk draumeblom på kjøkkenet',
+                                'Du skal koke sovegrøt',
+                                n('draumeblom'),
+                                2
+                            )
+                          : r('Kok sovegrøt i gryta'),
             fela = () =>
                 this.streng
                     ? r('Lær slåtten av Fossegrimen')
