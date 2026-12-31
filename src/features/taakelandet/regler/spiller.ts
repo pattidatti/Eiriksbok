@@ -209,16 +209,16 @@ export const MAAL: Maal[] = [
     til('kast', 'Kast en ildkrukke på et monster', 'ild', 'kast', 1, 'monster'),
     til('trollhule', 'Finn ut hva som snorker under haugen', 'bygg:hode', 'trollhule', 1, 'trollhule', ['hule']),
     til('gard', 'Jag tussene bort fra Solbakken', 'vaapen2', 'gard:*', 1, 'gard'),
-    til('rustning', 'Smi en hjelm av kobber', 'hjelm2', 'lagd:hjelm2', 1, 'mester:smed', ['lagd:hjelm3', 'kjempe:dal']),
     // Hver base har sin egen historie. Den som var forbi her før de kom, blir ikke sendt tilbake (`forbi:aas`).
     til('aasene', 'Dra til Åsene', 'solspeil', 'aas:varde', AASBOKA.oppdrag.varde.skritt.length, 'aas', ['forbi:aas']),
     til('elva', 'Dra til Elva', 'krukkekurv', 'elv:krukke', ELVBOKA.oppdrag.krukke.skritt.length, 'elv', ['forbi:elv']),
+    til('rustning', 'Smi en hjelm av kobber', 'hjelm2', 'lagd:hjelm2', 1, 'mester:smed', ['lagd:hjelm3', 'kjempe:dal']),
     til('hule', 'Våg deg ned i Dalgrotta', 'iskrystall', 'hule', 1, 'grotte'),
     til('rom', 'Finn bålet nede i rom 6', 'iskrystall', 'rom', 6, 'grotte'),
     til('kjempe', 'Slå Haugkallen', 'bygg:hode', 'kjempe:dal', 1, 'grotte'),
     // Resten av landet.
-    til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('skogkanten', 'Dra til Skogkanten', 'silke', 'her:3', 1, 'sted:3', ['kjempe:ishall', 'kjempe:glo', 'sett:taake']),
+    til('ridedyr', 'Få ditt eget ridedyr i stallen', 'tegn:ri', 'ri', 1, 'stall'),
     til('falk', 'Se hva Falk bygger på Utkikken', 'vinge', 'mott:falk', 1, 'vinge', ['vinge']),
     til('borg', 'Bygg en borg', 'kloss:vegg', 'bygd', 80, 'teig'),
     // Det nærmeste lyset står i nivå 51 og oppover, så det kommer etter alt du kan gjøre før det.
@@ -228,7 +228,7 @@ export const MAAL: Maal[] = [
 ];
 /** Så høyt nivå i kamp må du ha før historien sender deg dit. Er du lavere, kommer det neste målet først. */
 export const MAALNIVA: Record<string, number> = {
-    aasene: 4,
+    aasene: 5,
     elva: 8,
     hule: 4,
     rom: 4,

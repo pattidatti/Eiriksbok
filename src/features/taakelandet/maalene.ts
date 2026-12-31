@@ -459,8 +459,9 @@ const andreMaal = (s: Spill): Naa[] => {
     )
         return [...hist, ...prover, ...falk];
     if (sp.gjort.folger === VINGEN && falk.length) return [...falk, ...prover, ...hist];
-    // Historien i en base går foran prøvene, om du ikke har valgt noe annet selv.
-    const historie = !!m && m.id in HISTORIER && sp.gjort['folger:stor'] !== ANNET;
+    // Reisen fra base til base går foran prøvene, om du ikke har valgt noe annet selv.
+    const historie =
+        !!m && (m.id in HISTORIER || m.id === 'skogkanten') && sp.gjort['folger:stor'] !== ANNET;
     return historie || sp.gjort.folger === EVENTYRET
         ? [...hist, ...prover, ...falk]
         : [...prover, ...hist, ...falk];

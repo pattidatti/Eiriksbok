@@ -118,6 +118,11 @@ describe('veien fra Elva', () => {
         s.xp.slaas = 0;
         expect(naaMaal(s)?.id).not.toBe('elva');
     });
+    it('leder fra base til base, og lar hjelmen og ridedyret vente', () => {
+        const nr = (id: string) => MAAL.findIndex((m) => m.id === id);
+        const rekke = ['gard', 'aasene', 'elva', 'rustning', 'kjempe', 'skogkanten', 'ridedyr'];
+        expect(rekke.map(nr)).toEqual(rekke.map(nr).sort((a, b) => a - b));
+    });
     it('sender ingen bakover i en gammel lagring', () => {
         const s = til('skogkanten');
         for (const k of Object.keys(s.gjort))
