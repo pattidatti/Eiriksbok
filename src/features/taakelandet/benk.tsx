@@ -22,7 +22,7 @@ import {
     antall,
     harTil,
     lag,
-    xpFor,
+    xpTil,
     type Benk,
     type Oppskrift,
     type Sekk,
@@ -136,7 +136,7 @@ const oppskriftene = (s: Spill, benk: Benk) => {
     const { sp, bankVed } = s,
         alle = OPPSKRIFTER.filter((o) => o.benk === benk && synligOppskrift(sp, o.id)),
         mangler = (o: Oppskrift) => +!harTil(sp.sekk, o, bankVed),
-        igjen = (o: Oppskrift) => xpFor(o.niva) - sp.xp[o.ferdighet],
+        igjen = (o: Oppskrift) => xpTil(o.ferdighet, o.niva) - sp.xp[o.ferdighet],
         // Det oppdraget ditt venter på, ligger øverst.
         venter = (o: Oppskrift) => +trengs(s, o),
         senere = alle

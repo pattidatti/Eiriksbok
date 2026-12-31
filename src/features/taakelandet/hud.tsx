@@ -4,7 +4,7 @@ import { Beroring } from './beroring';
 import { Skattelapp } from './skattelapp';
 import { urolig, useFramme, useVelg } from './brukspill';
 import { Byggerad } from './byggerad';
-import { Falt, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
+import { Falt, Nivaafeiring, Nivaopp, Sjef, Sted, Varsler, Vink } from './skjerm/beskjeder';
 import { Byhint } from './skjerm/byhint';
 import { Chat } from './skjerm/chat';
 import { Belte, Bruk, Folge, Knapper, Rop } from './skjerm/knapper';
@@ -79,6 +79,7 @@ export const Hud = ({
                 <Sted s={s} ikon={ikon} />
                 {skatt && <Skattelapp q={skatt} />}
                 <Nivaopp s={s} />
+                <Nivaafeiring s={s} />
                 <Varsler s={s} ikon={ikon} />
                 {!vindu && <Temmer s={s} beroring={beroring} />}
                 {roper && !vindu && <Rop s={s} beroring={beroring} />}

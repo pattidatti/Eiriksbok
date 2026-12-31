@@ -1,3 +1,5 @@
+import { kampxpFor } from './ting';
+import { HUSNIVA } from './husfolk';
 import { describe, expect, it } from 'vitest';
 import * as A from './husfolk';
 import { BASERADIUS } from './baser';
@@ -107,7 +109,7 @@ describe('oppdraget om huset', () => {
             s.gjort[k] = Math.max(s.gjort[k] ?? 0, m.n[1]);
         }
         expect(naaMaal(s)?.id).not.toBe('huset');
-        s.xp.slaas = 60000;
+        s.xp.slaas = kampxpFor(HUSNIVA);
         expect(naaMaal(s)?.id).toBe('huset');
         s.gjort['hus:hus'] = A.H.ferdig;
         expect(naaMaal(s)?.id).toBe('ridedyr');

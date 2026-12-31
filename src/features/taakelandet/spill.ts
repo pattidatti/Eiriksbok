@@ -11,6 +11,7 @@ import { Dagen } from './dagen';
 import { Mestrene } from './mestrene';
 import { Gardene } from './gardene';
 import { Feiring } from './feiring';
+import { Nivaafest } from './nivaafest';
 import { Lysene } from './lysene';
 import { Bygging } from './bygging';
 import { Fiender } from './fiender';
@@ -314,6 +315,7 @@ export class Spill {
     readonly gardene: Gardene;
     readonly lysene: Lysene;
     readonly feiring = new Feiring(this);
+    readonly nivaafest = new Nivaafest(this);
     /** Spilles det med fingrene? */
     beroring = false;
     readonly funn: Funnene;
@@ -1389,16 +1391,20 @@ export class Spill {
         this.nett?.rop(n);
     }
     /* ---------- eleven ---------- */
-    gaXp(f: Ferdighet, n: number) {
+    /** `ved` er det du slo. Uten den står tallet over deg selv. */
+    gaXp(f: Ferdighet, n: number, ved?: { x: number; z: number }) {
         if ((this.sp.gjort.hvile ?? 0) > 0) n = Math.ceil(n * HVILEBONUS);
         const fra = niva(this.sp, f),
-            nytt = tren(this.sp, f, n);
+            nytt = tren(this.sp, f, n),
+            j = this.jeg;
         this.tavle.fikkXp(f, n);
-        if (nytt) {
+        const y = ved ? this.gulv(ved.x, ved.z) + 2.8 : j.y + 2.5;
+        this.tall.vis(`+${Math.round(n)} XP`, ved?.x ?? j.x, y, ved?.z ?? j.z, 'xpt', 1, 1.6);
+        // Et nytt kampnivå feirer `nivaafest` for seg, uansett hvor XP-en kom fra.
+        if (nytt && f !== 'slaas') {
             // På øya lærer du én ting om gangen. Der holder det med gnistene.
             if (!this.oya.egen) this.tavle.nyttNiva(f, nytt, fra);
             lyd('niva', this.oya.egen ? 0.5 : 1);
-            const j = this.jeg;
             this.effekter.sprut(
                 j.x,
                 j.y + 1.4,
@@ -1407,7 +1413,6 @@ export class Spill {
                 ['#ffcf4a', '#fff2b0', '#ff9fb0', '#8fe0ff'],
                 { fart: 5, opp: 7, s: 0.17, liv: 1.3, g: 9, glo: true }
             );
-            if (f === 'slaas') this.sp.liv = maksLiv(this.sp);
         }
         this.tavle.endret();
     }
@@ -3211,6 +3216,7 @@ export class Spill {
         this.gardene.steg(dt);
         this.lysene.steg(dt);
         this.feiring.steg(dt0);
+        this.nivaafest.steg(dt0);
         this.hulene.steg(dt);
         this.krims.steg(dt);
         this.haug.steg(dt, dt0);

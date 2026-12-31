@@ -12,7 +12,7 @@ import {
     SEKKENE,
     TING,
     UTSTYRNAVN,
-    xpFor,
+    xpTil,
     type Benk,
     type Oppskrift,
     type Tingen,
@@ -71,7 +71,7 @@ export const veien = (sp: Spiller, op: Oppskrift) => {
     const l = laeresAv(sp, op);
     if (l) return `${MESTER[l].navn} kan lære deg det`;
     const f = op.ferdighet,
-        igjen = xpFor(op.niva) - sp.xp[f],
+        igjen = xpTil(f, op.niva) - sp.xp[f],
         kan = OPPSKRIFTER.filter(
             (o) => o.ferdighet === f && !tilOppdrag(o.id) && !laast(sp, o) && !eies(sp, o)
         ),
