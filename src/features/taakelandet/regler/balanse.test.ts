@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { beboere, kolliderI, lagHule, romVed, type Hule } from './hule';
 import {
     ARTER,
+    langt,
+    treffesAv,
     breddeAv,
     nyttKryp,
     rekkeAv,
@@ -122,11 +124,23 @@ const slaass = (
         for (const k of lever)
             if (k.t === 'varsel' || k.t === 'slag') {
                 if (!ser.has(k.id)) ser.set(k.id, r() < 0.6);
-                if (ser.get(k.id) && bort(k) < rekkeAv(k) + ARTER[k.dyr].kast) fare = k;
+                if (
+                    ser.get(k.id) &&
+                    (bort(k) < rekkeAv(k) + ARTER[k.dyr].kast ||
+                        (k.dyr === 'gloso' && treffesAv(k, J.x, J.z, 0.4)))
+                )
+                    fare = k;
             } else ser.delete(k.id);
         const k = lever.reduce((a, b) => (bort(a) < bort(b) ? a : b));
         ro -= DT;
-        if (fare) gaa(fare, -0.2);
+        if (fare && fare.dyr === 'gloso' && langt(fare)) {
+            // En som stormer, går du til siden for.
+            const v =
+                fare.r +
+                (vinkel(fare.r, Math.atan2(J.x - fare.x, J.z - fare.z)) < 0 ? -1.571 : 1.571);
+            J.x += Math.sin(v) * 0.2;
+            J.z += Math.cos(v) * 0.2;
+        } else if (fare) gaa(fare, -0.2);
         else if (bort(k) > 1.3) gaa(k, 0.19);
         else if (ro <= 0) {
             kombo = (kombo % 3) + 1;
@@ -216,8 +230,8 @@ describe('utstyret merkes', () => {
     });
 });
 
+const STEG = [5, 12, 20, 30, 45, 60, 75, 99];
 describe('nivåene passer sammen hele veien fra 1 til 99', () => {
-    const STEG = [5, 12, 20, 30, 45, 60, 75, 99];
     it('lar en ny elev uten utstyr klare den første ulven, og to av dem', () => {
         expect(moter(0, 1, 'ulv', 1).vant).toBe(1);
         expect(moter(0, 1, 'ulv', 2).vant).toBe(1);
@@ -253,38 +267,38 @@ describe('nivåene passer sammen hele veien fra 1 til 99', () => {
     });
 });
 
+/** Eleven kommer gående og slåss til det er over. Ingen mat, og ingen krukker. */
+const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa(mitt)) => {
+    let vant = 0,
+        liv = 0;
+    const RUNDER = 40;
+    for (let fro = 1; fro <= RUNDER; fro++) {
+        const b: Bakhold = {
+                id: 'B',
+                slag,
+                x: 0,
+                z: 0,
+                r: 0,
+                side: 1,
+                bred: true,
+                land: 'dal',
+                niva,
+            },
+            igjen = slaass(
+                fyllBakhold(b, { x: 0, z: -12 }),
+                n,
+                { x: 0, z: -12 },
+                lagTilfeldig(fro),
+                0,
+                null,
+                mitt
+            );
+        if (igjen > 0) vant++;
+        liv += igjen / RUNDER;
+    }
+    return { vant: vant / RUNDER, liv };
+};
 describe('bakholdene på veiene', () => {
-    /** Eleven kommer gående og slåss til det er over. Ingen mat, og ingen krukker. */
-    const bakhold = (slag: Bakhold['slag'], niva: number, mitt: number, n = klaerPaa(mitt)) => {
-        let vant = 0,
-            liv = 0;
-        const RUNDER = 40;
-        for (let fro = 1; fro <= RUNDER; fro++) {
-            const b: Bakhold = {
-                    id: 'B',
-                    slag,
-                    x: 0,
-                    z: 0,
-                    r: 0,
-                    side: 1,
-                    bred: true,
-                    land: 'dal',
-                    niva,
-                },
-                igjen = slaass(
-                    fyllBakhold(b, { x: 0, z: -12 }),
-                    n,
-                    { x: 0, z: -12 },
-                    lagTilfeldig(fro),
-                    0,
-                    null,
-                    mitt
-                );
-            if (igjen > 0) vant++;
-            liv += igjen / RUNDER;
-        }
-        return { vant: vant / RUNDER, liv };
-    };
     it('går bra for en vanlig elev på samme nivå', () => {
         for (const n of [1, 3, 5, 6, 8, 12, 15, 22, 40, 70])
             for (const slag of ['stokk', 'ulver', 'spinn'] as const) {
@@ -442,7 +456,9 @@ describe('kampene i historiene', () => {
                             liste: alle,
                             folk: [{ ...J, id: 0, fart: 5, borte: false, lys: false }],
                             kolliderer: () => {},
-                            ny: (k) => void alle.push(k),
+                            // Numrene styrer hvem som går hvor. Samme numre hver gang gir samme svar,
+                            // uansett hvilke prøver som er kjørt før.
+                            ny: (k) => void alle.push(Object.assign(k, { id: alle.length + 1 })),
                             fjern: (k) => void alle.splice(alle.indexOf(k), 1),
                         });
                         return !!m.over;
@@ -466,6 +482,37 @@ describe('kampene i historiene', () => {
             expect(q.igjen).toBeLessThan(0.85);
             expect(q.tid).toBeGreaterThan(10);
             expect(q.tid).toBeLessThan(60);
+        }
+    });
+});
+
+// Står sist, så numrene på monstrene i prøvene over er de samme som før.
+describe('glosoene og draugene', () => {
+    it('gjør glosoene og draugene omtrent like vanskelige som ulver og tusser', () => {
+        for (const n of STEG)
+            for (const [dyr, antall] of [
+                ['gloso', 3],
+                ['draug', 4],
+            ] as const) {
+                const m = moter(klaerPaa(n), n, dyr, antall);
+                if (process.env.VIS)
+                    process.stderr.write(`${dyr} ${n} ${JSON.stringify(m)} tid ${varte}\n`);
+                expect(m.vant, `${dyr} ${n}`).toBeGreaterThanOrEqual(0.9);
+                expect(m.liv, `${dyr} ${n}`).toBeGreaterThan(0.35);
+                expect(m.liv, `${dyr} ${n}`).toBeLessThan(0.9);
+            }
+    });
+    it('gir bakhold som går bra på samme nivå, og for en ny elev uten utstyr', () => {
+        for (const slag of ['soer', 'hauger'] as const) {
+            for (const n of [3, 5, 8, 12, 15, 22, 40, 70]) {
+                const m = bakhold(slag, n, n);
+                if (process.env.VIS) process.stderr.write(`${slag} ${n} ${JSON.stringify(m)}\n`);
+                expect(m.vant, `${slag} ${n}`).toBeGreaterThanOrEqual(0.9);
+                expect(m.liv, `${slag} ${n}`).toBeGreaterThan(0.4);
+            }
+            expect(bakhold(slag, 3, 1, 0).vant, slag).toBeGreaterThanOrEqual(0.95);
+            expect(bakhold(slag, 5, 3, 0).vant, slag).toBeGreaterThanOrEqual(0.9);
+            expect(bakhold(slag, 10, 8, 1).vant, slag).toBeGreaterThanOrEqual(0.9);
         }
     });
 });

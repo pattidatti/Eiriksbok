@@ -1,4 +1,5 @@
-// Bakhold på veiene: tusser bak en stokk, ulver i skogkanten, edderkopper på tråd og troll midt i veien.
+// Bakhold på veiene: tusser bak en stokk, ulver i skogkanten, edderkopper på tråd, troll midt i veien, glosoer
+// som har rotet opp bakken, og draug som ligger i hauger til noen løper forbi.
 // Hvor de er, bytter hver halvtime, og er likt for alle. Samme kode i spillet og på tjeneren.
 
 import { BASERADIUS } from './baser';
@@ -31,7 +32,7 @@ import { maksLiv, niva, type Spiller } from './spiller';
 import { rutetall } from './tall';
 import { veiposter } from './veifolk';
 
-export type Bakholdslag = 'stokk' | 'ulver' | 'spinn' | 'troll';
+export type Bakholdslag = 'stokk' | 'ulver' | 'spinn' | 'troll' | 'soer' | 'hauger';
 export type Bakhold = {
     /** Begynner på B, så ingen tar det for et reir. */
     id: string;
@@ -62,12 +63,12 @@ export const SLIPPER = 9;
 
 /** Hva som venter på deg i hvert land. */
 const HVEM: Record<Land, Bakholdslag[]> = {
-    dal: ['stokk', 'ulver'],
+    dal: ['stokk', 'ulver', 'soer'],
     skog: ['spinn', 'ulver'],
-    kyst: ['stokk', 'troll'],
+    kyst: ['hauger', 'troll', 'stokk'],
     fjell: ['ulver', 'troll'],
-    ild: ['stokk', 'troll'],
-    taake: ['spinn', 'troll'],
+    ild: ['soer', 'troll', 'stokk'],
+    taake: ['spinn', 'troll', 'hauger'],
 };
 type Plass = Omit<Bakhold, 'id' | 'slag'>;
 
@@ -156,7 +157,7 @@ export const bakholdene = (tid: number) => {
             } else if (d < vent) continue;
             if (alle.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < LANGT[0] * 0.8)) continue;
             const hvem = HVEM[p.land].filter((q) => p.bred || q !== 'ulver'),
-                // Annenhver, så du ikke møter det samme to ganger på rad.
+                // Etter tur, så du ikke møter det samme to ganger på rad.
                 slag = hvem[(n + Math.floor(rutetall(v, nr, 82) * 2)) % hvem.length];
             alle.push({ ...p, slag, id: `B${nr}:${v}:${n}` });
             forrige = p;
@@ -181,13 +182,15 @@ export const passerBakhold = (s: Spiller, b: Pick<Bakhold, 'niva'>) =>
 /** Den som alt har slåss mye og har lite liv igjen, får puste først. */
 export const friskNok = (s: Spiller) => s.liv > maksLiv(s) * 0.45;
 /** Hvor mange de er. Nær Byen er de få, og er dere flere, er de flere også. Edderkoppene lander rundt deg på alle
- * kanter, så der er det én færre. */
+ * kanter, så der er det én færre. Glosoene er store, og er færre enn de andre. */
 export const antallBakhold = (b: Pick<Bakhold, 'niva' | 'slag'>, folk = 1) =>
     b.slag === 'troll'
         ? folk > 2
             ? 2
             : 1
-        : (b.niva < 6 ? 2 : b.niva < 12 || b.slag === 'spinn' ? 3 : 4) + Math.min(3, folk - 1);
+        : b.slag === 'soer'
+          ? (b.niva < 6 ? 1 : b.niva < 12 ? 2 : 3) + Math.min(2, folk - 1)
+          : (b.niva < 6 ? 2 : b.niva < 12 || b.slag === 'spinn' ? 3 : 4) + Math.min(3, folk - 1);
 /** Hva tussene i en flokk gjør. Den med skjold står foran, og den som kaster, står bak. */
 export const vervIFlokk = (nr: number, n: number, niva: number): Verv | undefined =>
     niva < 4 || n < 3
@@ -207,6 +210,8 @@ export const fyllBakhold = (b: Bakhold, fra: { x: number; z: number }, folk = 1)
             ulver: 'ulv',
             spinn: 'edderkopp',
             troll: 'troll',
+            soer: 'gloso',
+            hauger: 'draug',
         };
     return Array.from({ length: n }, (_, i) => {
         const bredt = i - (n - 1) / 2,
@@ -219,7 +224,11 @@ export const fyllBakhold = (b: Bakhold, fra: { x: number; z: number }, folk = 1)
                       ? iBakhold(b, bredt * 2, b.side * FOLGE.ute)
                       : b.slag === 'spinn'
                         ? iBakhold(b, Math.cos(i * 2.4) * 3.6, Math.sin(i * 2.4) * 3.6)
-                        : iBakhold(b, 0, bredt * 5),
+                        : b.slag === 'soer'
+                          ? iBakhold(b, bort * 5, bredt * 3.4)
+                          : b.slag === 'hauger'
+                            ? iBakhold(b, bredt * 2.6, i % 2 ? 2.1 : -1.7)
+                            : iBakhold(b, 0, bredt * 5),
             // Et troll tåler så mye at det er litt lavere enn de andre på stedet.
             k = nyttKryp(
                 DYR[b.slag],
@@ -232,6 +241,13 @@ export const fyllBakhold = (b: Bakhold, fra: { x: number; z: number }, folk = 1)
         // De som venter bak stokken, prater. Er du stille, kan du slå først.
         if (b.slag === 'stokk') k.vaken = 0.7;
         if (b.slag === 'ulver') k.vaken = 0.55;
+        // Hodet er nede i jorda, så hun ser ikke så godt.
+        if (b.slag === 'soer') k.vaken = 0.75;
+        if (b.slag === 'hauger') {
+            // De ligger som en haug med bein og tang. Lister du deg, kan du knuse dem før de våkner.
+            k.sover = true;
+            k.t = 'nede';
+        }
         if (b.slag === 'spinn') {
             // De må lande før de kan gjøre noe.
             k.t = 'pust';

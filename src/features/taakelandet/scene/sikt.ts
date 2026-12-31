@@ -11,6 +11,8 @@ const KROPP: Record<Dyr, [r: number, h: number]> = {
     edderkopp: [0.75, 1],
     troll: [1.7, 4.5],
     kjempe: [2, 6],
+    gloso: [0.65, 1.2],
+    draug: [0.45, 1.75],
 };
 /** Hodet, brystet og knærne dine, i meter over bakken. */
 const DEG = [1.6, 1.05, 0.45];

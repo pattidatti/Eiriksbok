@@ -18,6 +18,8 @@ const LEDERNAVN = {
     edderkopp: 'Edderkoppmor',
     troll: 'Trollhøvding',
     kjempe: '',
+    gloso: 'Gammelsugga',
+    draug: 'Draugherre',
 } as const;
 const VERVNAVN = { vakt: 'Tussevakt', kaster: 'Steinkaster', skjold: 'Skjoldtusse' } as const;
 export const fiendenavn = (k: Pick<Kryp, 'dyr' | 'stor' | 'verv'>) =>

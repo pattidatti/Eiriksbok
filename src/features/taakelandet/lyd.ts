@@ -598,6 +598,27 @@ const LYD = {
             sus(f * 3, l, 0.12 * v, 1.2, 'bandpass', f * 3.4, t);
         }
     },
+    // Glosoa grynter og hviner idet hun tar sats.
+    hvin: (v: number) => {
+        for (let i = 0; i < 3; i++) sus(210 + i * 30, 0.11, 0.55 * v, 3, 'bandpass', 120, i * 0.13);
+        tone(520, 0.42, 0.16 * v, 'sawtooth', 1180, 0.4);
+        tone(533, 0.42, 0.1 * v, 'square', 1230, 0.4);
+    },
+    // Bein som faller sammen, eller reiser seg igjen.
+    skrangle: (v: number, n = 0) => {
+        for (let i = 0; i < 8; i++) {
+            const u = n ? i / 8 : 1 - i / 8;
+            tone(
+                520 + u * 620 + (i % 3) * 90,
+                0.05,
+                0.16 * v,
+                'triangle',
+                380 + u * 300,
+                i * (0.035 + i * 0.006)
+            );
+        }
+        sus(900, 0.3, 0.2 * v, 1.5, 'bandpass', 400);
+    },
     // Våpenet ditt preller av på skjoldet.
     blokk: (v: number) => {
         tone(620, 0.16, 0.22 * v, 'square', 480);

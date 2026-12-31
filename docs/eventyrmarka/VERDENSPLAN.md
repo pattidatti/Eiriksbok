@@ -100,11 +100,16 @@ Du kan alltid gå hvor du vil. Ingen dør er låst fordi nivået ditt er for lav
 
 ### Farlige veier
 
-Mellom basene ligger noen og venter på veien: tusser bak en stokk, ulver som følger deg inne mellom trærne, edderkopper som slipper seg ned, eller et troll. Stedene bytter hver halvtime og er like for alle. Du kan alltid se et varsel før du er framme.
+Mellom basene ligger noen og venter på veien: tusser bak en stokk, glosoer som har rotet opp bakken, beinhauger som er drauger, ulver som følger deg inne mellom trærne, edderkopper som slipper seg ned, eller et troll. Stedene bytter hver halvtime og er like for alle. Du kan alltid se et varsel før du er framme.
 
 - Den første dagen er veiene trygge, og nær Byen og basene er de alltid trygge.
 - De kommer bare når de er høyst to nivåer over deg, og aldri når du har lite liv eller er midt i en historie.
 - Lager du et nytt sted ved en vei, skal det fredes i `ledig()` i `regler/bakhold.ts`.
+
+Tussene skal ikke være svaret overalt. Trenger du fiender et sted, velg den som gir en annen kamp:
+
+- Glosoa stormer rett fram. Gå ett skritt til siden, så løper hun forbi og blir stående og pese. Treffer hun en vegg eller et tre, blir hun svimmel. Hun kommer først fra nivå 3.
+- Draugen er treg, men faller i en haug og reiser seg igjen til du knuser haugen. Ligger det beinhauger i bakken, våkner de når noen løper forbi. Den hører til ved kysten, i vann og i gamle graver.
 
 ### Fra land til land
 
