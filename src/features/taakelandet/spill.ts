@@ -486,6 +486,7 @@ export class Spill {
         this.natur = new Natur(this.ute, hoy, g);
         this.by = new By(this.ute);
         this.natur.byGress = (x, z) => this.by.gress(x, z);
+        this.natur.brostein = (x, z) => NYBY.paa && nybyUtenGress(x, z, elvFraByen);
         // Blokker, veltede stammer og kjemper kan du klatre i og stå på.
         this.natur.settFormer = (n, f) => this.hoyder.sett(n, f);
         this.natur.knak = (t) =>
@@ -3212,6 +3213,7 @@ export class Spill {
         if (!this.hule) {
             for (const b of this.beboere) this.styrBeboer(b, dt);
             this.byliv.steg(dt, this.jeg, this.himmel.klokke, this.dagen.emblaUte);
+            this.nyby?.stegFolk(dt, this.jeg, this.himmel.klokke);
             this.vakter.steg(dt, this.jeg, this.naa);
             this.grensevakt.steg(dt, this.jeg, this.naa, niva(this.sp, 'slaas'));
         }
@@ -3321,7 +3323,12 @@ export class Spill {
     private naerBaal() {
         const l = this.hule
             ? this.hule.scene.fakler
-            : [...this.by.baal, ...this.samfunn.baal, ...this.oya.baal];
+            : [
+                  ...this.by.baal,
+                  ...this.samfunn.baal,
+                  ...this.oya.baal,
+                  ...(this.nyby?.tjenester.baal ?? []),
+              ];
         return l.some((p) => Math.hypot(p.x - this.jeg.x, p.z - this.jeg.z) < 6);
     }
     private lyktene() {
@@ -3338,6 +3345,7 @@ export class Spill {
                       ...this.by.lykter.map((p) => ({ p, k: n })),
                       ...(this.nyby?.lykter ?? []).map((p) => ({ p, k: n })),
                       ...this.by.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
+                      ...(this.nyby?.tjenester.baal ?? []).map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
@@ -3361,6 +3369,7 @@ export class Spill {
             ? this.hule.scene.fakler
             : [
                   ...this.by.baal,
+                  ...(this.nyby?.tjenester.baal ?? []),
                   ...this.samfunn.baal,
                   ...this.leirer.baal,
                   ...this.festningene.baal,
@@ -3632,7 +3641,11 @@ export class Spill {
         const j = this.jeg;
         let best = 1,
             ut: Sone | null = null;
-        for (const q of [...this.by.soner, ...this.samfunn.soner]) {
+        for (const q of [
+            ...this.by.soner,
+            ...this.samfunn.soner,
+            ...(this.nyby?.tjenester.soner ?? []),
+        ]) {
             // Gryta i første etasje nås ikke fra loftet.
             if (q.slag === 'teig' || ('y' in q && Math.abs((q.y as number) - j.y) > 2.6)) continue;
             const d = Math.hypot(q.x - j.x, q.z - j.z) / (q.r + 0.4);
@@ -3949,6 +3962,7 @@ export class Spill {
                 if (Math.hypot(b.f.x - x, b.f.z - z) < 120) this.folk.tegn(b.f);
         if (!this.hule) {
             this.byliv.tegn(this.folk, this.himmel.klokke);
+            this.nyby?.liv.tegn(this.folk, this.himmel.klokke);
             this.vakter.tegn(this.folk);
             this.grensevakt.tegn(this.folk);
         }

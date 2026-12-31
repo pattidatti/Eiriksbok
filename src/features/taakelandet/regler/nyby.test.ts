@@ -10,6 +10,9 @@ import {
     utAvByen,
     utenfor,
     vedNyby,
+    PLASSER,
+    nybystein,
+    nybyOpptatt,
 } from './nyby';
 
 describe('prøvebyen Lyktestad', () => {
@@ -60,5 +63,15 @@ describe('prøvebyen Lyktestad', () => {
             expect(utAvByen(ut.x, ut.z, elvFraByen)).toBeNull();
         }
         expect(utAvByen(0, 0, elvFraByen)).toBeNull();
+    });
+});
+
+describe('plassene foran det du bruker', () => {
+    it('er steinlagt og uten trær', () => {
+        for (const p of PLASSER) {
+            const [x, z] = [BYMIDT.x + p.x, BYMIDT.z + p.z];
+            expect(nybystein(x, z)).toBeGreaterThan(0.9);
+            expect(nybyOpptatt(x, z, 0, () => Infinity)).toBe(true);
+        }
     });
 });

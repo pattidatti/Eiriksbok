@@ -1348,6 +1348,8 @@ export class Natur {
     /** Hagene i byen: der er det gress mellom husene. */
     byGress: ((x: number, z: number) => boolean) | null = null;
     utenGress: ((x: number, z: number) => boolean) | null = null;
+    /** Stein og tråkket jord i Lyktestad. Eget felt, så ingen som bytter `utenGress`, mister det. */
+    brostein: ((x: number, z: number) => boolean) | null = null;
     /** Her skal det ikke stå busker. */
     utenBusk: ((x: number, z: number) => boolean) | null = null;
     /** Tar imot det du kan klatre i og gå oppå: blokker, veltede stammer og kjemper. Null fjerner det. */
@@ -1714,7 +1716,8 @@ export class Natur {
         const G = { x: 0, z: 0, y: 0, h: 0, gx: 0, gz: 0, br: 0, vann: 0, dekke: 0, iBy: false };
         const punkt = (x: number, z: number, liljer: number) => {
             const iBy = Math.hypot(x, z) < BYRADIUS + 1;
-            if ((iBy && !this.byGress?.(x, z)) || this.utenGress?.(x, z)) return null;
+            if ((iBy && !this.byGress?.(x, z)) || this.utenGress?.(x, z) || this.brostein?.(x, z))
+                return null;
             if (bartPaaUtkikken(x, z)) return null;
             const v = veiVed(x, z, V1);
             if (v.d < (v.bred < 2 ? 2 : 3.3)) return null;
@@ -2260,7 +2263,13 @@ export class Natur {
             const h = bakke(x, z),
                 gx = (bakke(x + D / 2, z) - h) / (D / 2),
                 gz = (bakke(x, z + D / 2) - h) / (D / 2);
-            if (h < 1.8 || Math.hypot(gx, gz) > 0.6 || this.utenGress?.(x, z)) continue;
+            if (
+                h < 1.8 ||
+                Math.hypot(gx, gz) > 0.6 ||
+                this.utenGress?.(x, z) ||
+                this.brostein?.(x, z)
+            )
+                continue;
             Q.setFromUnitVectors(OPP, N.set(-gx, 1, -gz).normalize());
             Q.multiply(Q2.setFromAxisAngle(OPP, k * 1.7));
             M.compose(P.set(x, h, z), Q, S.setScalar(0.9 + rutetall(k, i, j) * 0.5));

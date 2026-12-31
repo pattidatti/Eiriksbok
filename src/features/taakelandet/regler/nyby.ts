@@ -325,12 +325,27 @@ export const nybyhoyde = (wx: number, wz: number, h: number) => {
     y -= 1.4 * jevn(-runde(x, z, DAMMEN), -1, 4);
     return bland(y, h, jevn(ute, 3, 45));
 };
+/** Steinlagte plasser foran det du bruker: markedet, banken, gryta og verkstedene. Der står det ingenting i veien. */
+export const PLASSER = [
+    { x: -16, z: 50, r: 12 },
+    { x: 64, z: 22, r: 8 },
+    { x: 24, z: 22, r: 8 },
+    { x: -140, z: 72, r: 9 },
+    { x: -122, z: 78, r: 9 },
+    { x: -153, z: 101, r: 9 },
+];
 /** Hvor mye stein det er på bakken, 0-1. */
 export const nybystein = (wx: number, wz: number) => {
     const x = wx - BYMIDT.x,
         z = wz - BYMIDT.z;
     if (Math.abs(x) > 240 || Math.abs(z) > 240 || utenfor(x, z) > 30) return 0;
-    const d = Math.min(tilGate(x, z), runde(x, z, TORG), runde(x, z, HOYDEN), runde(x, z, ARENA));
+    const d = Math.min(
+        tilGate(x, z),
+        runde(x, z, TORG),
+        runde(x, z, HOYDEN),
+        runde(x, z, ARENA),
+        ...PLASSER.map((p) => runde(x, z, p))
+    );
     return jevn(-d, -1.2, 0.6);
 };
 /** Mellom husene er bakken tråkket hard. Bare Hagene er grønne. */
@@ -467,6 +482,7 @@ export const nybyOpptatt = (
         tilGate(x, z) < 1.5 + kant ||
         runde(x, z, ARENA) < 3 + kant ||
         runde(x, z, TORG) < 9 + kant ||
+        PLASSER.some((p) => runde(x, z, p) < 2 + kant) ||
         runde(x, z, DAMMEN) < 1.5 + kant ||
         iHus(x, z, 1.5 + kant, elv)
     );
