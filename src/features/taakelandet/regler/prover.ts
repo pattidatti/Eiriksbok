@@ -530,7 +530,7 @@ const RADER: Record<Mester, Rad[]> = {
         ['Tøm tre hemmelige huler', 'tegn:hule',
             ['Det finnes flere huler enn på kartet.', 'Spør Marit. Hun hører alt.'],
             'Tre færre steder å gjemme seg.',
-            [eldre(har('Huler', 'tegn:hule', 'kiste:*', 3, 'hule'), (s) => teller(s, 'hule:*') > 3)],
+            [eldre({ ...har('Huler', 'tegn:hule', 'kiste:*', 3, 'hule'), raad: (s) => (s.gjort.rykter ? 'Let etter åpningen til en gjemt hule' : '') }, (s) => teller(s, 'hule:*') > 3)],
             { mynter: 220, xp: [['slaas', 8000]], ting: [['olje', 3]] }],
         ['Jag monstrene bort fra en vei', 'bygg:banner',
             ['De slår leir ved veiene våre, én etter én.', 'Se på kartet. Velg en leir, og jag dem bort.'],

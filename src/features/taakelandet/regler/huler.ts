@@ -445,3 +445,6 @@ export const TROLLHULA = HULER.find((h) => h.id === 'snork') ?? HULER[0];
 
 /** Brua til trollet vest for byen. */
 export const TROLLBRUA = HULER.find((h) => h.id === 'brutroll')!;
+/** Hulene folk hvisker om nå: de tre første du ikke har tømt. Hulene i historiene er ikke med. */
+export const ryktene = (s: { gjort: Record<string, number> }) =>
+    HULER.filter((h) => !h.plan && !s.gjort[`kiste:${h.id}`]).slice(0, 3);

@@ -1,7 +1,7 @@
 // Verden som lever. Noen få tall for hvert sted, regnet videre litt om gangen.
 // Samme kode kan kjøres på tjeneren hvert tiende minutt, eller på maskinen til én elev.
 
-import { BASER } from './baser';
+import { BASER, type Base } from './baser';
 import { LAND, STED, VEI, type Land } from './kart';
 import { klem, lagTilfeldig } from './tall';
 import { TING, type Tingen, type Vare } from './ting';
@@ -299,8 +299,14 @@ export const naermesteSted = (x: number, z: number) => {
 };
 
 /* ---------- leirene ---------- */
-/** Leiren ved en vei som passer best for deg. */
-export const leirenForDeg = (w: Verden, niva: number) =>
-    BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
-        (x, y) => Math.abs(x.fra - niva) - Math.abs(y.fra - niva) || w.stengt[y.i] - w.stengt[x.i]
+/**
+ * Leiren ved en vei som passer best for deg. Er den for sterk, teller det mer enn at den er for svak, og 600 meter
+ * lenger unna teller som ett poeng. Ellers sender Sigrun deg nesten fire kilometer når det ligger en leir i Dalen.
+ */
+export const leirenForDeg = (w: Verden, niva: number) => {
+    const passer = ({ i, fra }: Base) =>
+        Math.max(0, (fra - niva) * 2, (niva - fra) / 2) + Math.hypot(STED[i].x, STED[i].z) / 600;
+    return BASER.filter((q) => q.i && w.stengt[q.i] && q.fra <= Math.max(niva + 4, 9)).sort(
+        (x, y) => passer(x) - passer(y) || w.stengt[y.i] - w.stengt[x.i]
     )[0];
+};
