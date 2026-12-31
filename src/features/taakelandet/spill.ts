@@ -1410,13 +1410,14 @@ export class Spill {
         return this.historiene.some((h) => h.trenger.has(t));
     }
     /** Du trenger dette i historien, og sekken er full. Da går den billigste varen i banken. */
-    private gjorPlass(for_: Tingen) {
+    private gjorPlass(for_: Tingen, bruker: readonly (readonly [Tingen, number])[] = []) {
         const { sekk, bank } = this.sp,
             verdi = (i: number) => TING[sekk[i]!.t].pris * sekk[i]!.n,
             [i] = sekk
                 .flatMap((p, i) =>
                     p &&
                     p.t !== for_ &&
+                    !bruker.some(([t]) => t === p.t) &&
                     TING[p.t].slag === 'vare' &&
                     !trengs(this.sp, p.t) &&
                     !this.iHistorien(p.t) &&
@@ -2660,7 +2661,17 @@ export class Spill {
             if (s.sekk.length >= plasser) return false;
             lag(s.sekk, op, bank);
             this.nySekk(plasser);
-        } else if (!lag(s.sekk, op, bank) && !(this.brutroll.her && lag(s.bank, op, s.sekk))) {
+        } else if (
+            !lag(s.sekk, op, bank) &&
+            !(this.brutroll.her && lag(s.bank, op, s.sekk)) &&
+            // Det historien ber deg lage, får alltid plass.
+            !(
+                'ting' in op.ut &&
+                this.iHistorien(op.ut.ting) &&
+                this.gjorPlass(op.ut.ting, op.inn) &&
+                lag(s.sekk, op, bank)
+            )
+        ) {
             this.fullSekk('Selg noe, eller legg det i banken.');
             return false;
         }

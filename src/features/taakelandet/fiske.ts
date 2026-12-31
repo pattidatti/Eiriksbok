@@ -17,6 +17,10 @@ const duppen = () =>
         .ror(0.02, 0.02, 0.26, 5, '#5e3d27', 0, 0.2, 0)
         .geo(0);
 
+/** Så langt til siden for det du ser på, kan vannet ligge. */
+const FORAN = [0, 0.5, -0.5, 1, -1],
+    RUNDT = [...FORAN, 1.6, -1.6, 2.3, -2.3, Math.PI];
+
 export class Fiske {
     private s: Spill;
     private dupp: Mange;
@@ -43,11 +47,12 @@ export class Fiske {
         this.snor.visible = false;
         s.ute.add(this.snor);
     }
-    /** Finner vann foran eleven. */
+    /** Finner vann foran eleven. På øya lærer du å fiske, og da holder det å stå på brygga. */
     private vannet() {
-        const j = this.s.jeg;
+        const j = this.s.jeg,
+            vinkler = this.s.oya.egen ? RUNDT : FORAN;
         for (const d of [4.6, 3.6, 2.8])
-            for (const v of [0, 0.5, -0.5]) {
+            for (const v of vinkler) {
                 const x = j.x + Math.sin(j.r + v) * d,
                     z = j.z + Math.cos(j.r + v) * d,
                     y = vannflate(x, z);
