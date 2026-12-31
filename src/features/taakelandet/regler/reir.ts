@@ -199,6 +199,7 @@ const fyll = (r: Reir, i: number, j: number): Kryp[] => {
     }
     return ut;
 };
+const VAKEN = 0.7;
 /** En smågruppe på plass, samlet om stedet sitt. */
 const fyllStreif = (id: string, s: Streif): Kryp[] =>
     Array.from({ length: s.n }, (_, n) => {
@@ -207,6 +208,8 @@ const fyllStreif = (id: string, s: Streif): Kryp[] =>
             k = nyttKryp(s.dyr, s.x + Math.cos(a) * d, s.z + Math.sin(a) * d, styrkeFor(s.niva));
         k.land = s.land;
         k.bo = id;
+        // De ser litt kortere enn de andre, så du velger selv om du går bort til dem eller forbi.
+        k.vaken = VAKEN;
         return k;
     });
 /** Ruta en gård ligger i. Det er også navnet på reiret der. */
@@ -513,8 +516,16 @@ export class Reirvakt {
                     this.levende.add(id);
                 }
         }
+        // Sortert på reir én gang, for med en hel klasse er det mange av begge deler.
+        const bor = new Map<string, Kryp[]>();
+        for (const k of liste) {
+            if (!k.bo) continue;
+            const b = bor.get(k.bo);
+            if (b) b.push(k);
+            else bor.set(k.bo, [k]);
+        }
         for (const id of this.levende) {
-            const l = liste.filter((k) => k.bo === id);
+            const l = bor.get(id) ?? [];
             if (id[0] === 'B') this.folge(id, l, naa, folk);
             if (id[0] === 'P') {
                 const [i, j] = id.slice(1).split(',').map(Number),
