@@ -1,4 +1,4 @@
-# CLAUDE.md — Gravity Eiriksbok
+# CLAUDE.md — LærMeg
 
 This file provides guidance for AI assistants working on this codebase.
 
@@ -6,7 +6,12 @@ This file provides guidance for AI assistants working on this codebase.
 
 ## Project Overview
 
-**Gravity Eiriksbok** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://bok.haaland.de/. It covers *Historie* (History), *Norsk* (Norwegian Language), *KRLE* (Religion & Ethics), *Samfunnskunnskap* (Social Studies), and *Musikk* (Music) through immersive, interactive lessons.
+> **Navnet elevene ser er «LærMeg»**, også i filmer og spill. Bare logoen øverst på siden og delingsbildet
+> har «LærMeg.no». Skriv aldri «Eiriksbok» i noe elevene ser. «Eiriksbok»/`eiriksbok` lever bare videre som
+> teknisk navn: repoet, Firebase-prosjektet, Cloudflare og nøkler i `localStorage`. De nøklene (også
+> `gravity-engine-…` i mini-spillmotoren) må aldri endres, for da mister elevene fremgangen sin.
+
+**LærMeg** is a Norwegian digital textbook (lærebok) for middle/high school students, deployed at https://bok.haaland.de/. It covers *Historie* (History), *Norsk* (Norwegian Language), *KRLE* (Religion & Ethics), *Samfunnskunnskap* (Social Studies), and *Musikk* (Music) through immersive, interactive lessons.
 
 The core philosophy: content is *architected* before it is *built*. A Blueprint defines a topic's soul, narrative arc, and visual identity before any JSON or code is written.
 
@@ -14,7 +19,7 @@ The core philosophy: content is *architected* before it is *built*. A Blueprint 
 
 ## Språklige krav til innhold
 
-Alt innhold i Eiriksbok skal være forståelig for en gjennomsnittlig 14-åring.
+Alt innhold i LærMeg skal være forståelig for en gjennomsnittlig 14-åring.
 
 - Bruk enkle, direkte setninger. Velg det korteste ordet som gir riktig mening.
 - Unngå faglige og akademiske uttrykk når et hverdagslig ord dekker det samme.
@@ -713,6 +718,7 @@ som skal genereres, og artikkelen ender uten bilder for godt.
 | `scripts/nettverk-storbyer.mts` | Legger ut tomter og byggverk i de 35 byene i Kjøpmannen etter oppskriftene i `src/games/nettverk/verden/storbyer.ts` og `sorbyer.ts` (`npx tsx`). Porten til reglene er `scripts/nettverk-verden-sim.mts` |
 | `scripts/optimize-images.js` | Optimaliserer WebP-bilder under `public/`. Kvitterer for hver fil i `scripts/image-ledger.json`, så et bilde komprimeres én gang - ikke én gang per build |
 | `scripts/spill-lyd/` | Innspilt musikk og effekter til Kjøpmannen (`kjopmannen_musikk.py`, `lag.py`) og Feltherren (`feltherren.py`), og musikk, effekter og lyden av landet i Tåkelandet (`taakelandet.py`, `taakelandet_land.py` for landene, basene og sjefene, `taakelandet_lyder.py`; `taakelandet_sjekk.py` leser notene og `taakelandet_prove.py` lager en lydprøve). Hvert spill har ett tema i mange drakter, delt i biter og lag som `src/lib/spillyd/` setter sammen mens eleven spiller. Nye spill med musikk bruker den samme motoren: se `src/features/feltherren/lyd.ts` (oppsett) og `stemning.ts` (hva som spilles når) |
+| `scripts/lag-delesider.mts` | Siste steg i bygget: lager `<sti>.html` for hver side med egen tittel, tekst og bilde, så lenker får riktig forhåndsvisning i Teams og Messenger. Henter alt fra manifestet, `practice.ts`, `games.ts`, biblioteket og filmene, så nye artikler kommer med av seg selv |
 | `scripts/copy-404.js` | Copies `index.html` to `404.html` for SPA routing on static hosts |
 | `scripts/fetch_feedback.cjs` | Exports Firebase feedback data |
 | `scripts/update-learning-paths.cjs` | Updates learning path hub registry (navn, stegtall og bilde). `shortTitle` og `hubImage` på toppnivå i stifila overstyrer navnet og bildet i listene |

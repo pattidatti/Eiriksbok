@@ -79,7 +79,7 @@ export const Innhold: React.FC<Props> = ({ siderader }) => {
         const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
         const a = document.createElement('a');
         a.href = url;
-        a.download = `eiriksbok-innhold-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `laermeg-innhold-${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
         URL.revokeObjectURL(url);
     };

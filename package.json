@@ -1,5 +1,5 @@
 {
-  "name": "gravity-l-rebok",
+  "name": "laermeg",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "dev": "npm run scan:content && vite",
     "build": "npm run build:forbered && npm run typesjekk && npm run build:side",
     "build:forbered": "npm run gen-version && npm run scan:content && npm run optimize-images",
-    "build:side": "vite build && node scripts/copy-404.js",
+    "build:side": "vite build && node scripts/copy-404.js && tsx scripts/lag-delesider.mts",
     "typesjekk": "tsc -b",
     "lint": "eslint . --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
     "test": "vitest run",

@@ -53,12 +53,13 @@ if (!existsSync(join(DIST, 'index.html'))) {
     process.exit(1);
 }
 
-/** Svarer som GitHub Pages: fila hvis den finnes, ellers 404.html med status 404. */
+/** Svarer som GitHub Pages: fila, så fila med .html bak, ellers 404.html med status 404. */
 const tjener = createServer((req, res) => {
     const sti = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let fil = resolve(join(DIST, sti));
     if (fil !== DIST && !fil.startsWith(DIST + sep)) fil = DIST;
-    if (existsSync(fil) && statSync(fil).isDirectory()) fil = join(fil, 'index.html');
+    if (sti !== '/' && existsSync(`${fil}.html`)) fil = `${fil}.html`;
+    else if (existsSync(fil) && statSync(fil).isDirectory()) fil = join(fil, 'index.html');
     const finnes = existsSync(fil);
     if (!finnes) fil = join(DIST, '404.html');
     res.writeHead(finnes ? 200 : 404, {

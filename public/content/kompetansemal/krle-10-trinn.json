@@ -5,7 +5,7 @@
     "lkTitel": "Læreplan i KRLE (LK20)",
     "trinn": "10",
     "trinnLabel": "Etter 10. trinn",
-    "merknad": "KRLE-faget i Eiriksbok dekker ni religioner og livssyn, filosofihistorien fra Sokrates til Arendt, og fem etiske teorier. Hvert kompetansemål er knyttet til artiklene, filosofi-questene, tidsreisene, detektivsakene og spillene som best underbygger målet.",
+    "merknad": "KRLE-faget på LærMeg dekker ni religioner og livssyn, filosofihistorien fra Sokrates til Arendt, og fem etiske teorier. Hvert kompetansemål er knyttet til artiklene, filosofi-questene, tidsreisene, detektivsakene og spillene som best underbygger målet.",
     "kilde": {
         "kompetansemaal": "https://www.udir.no/lk20/rle01-03/kompetansemaal-og-vurdering/kv178",
         "kjennetegn": "https://www.udir.no/lk20/rle01-03"
@@ -83,7 +83,7 @@
             "nummer": 3,
             "kortNavn": "Livssynshumanisme",
             "tekst": "undersøke og presentere sentrale ideer fra livssynshumanisme og andre ikke-religiøse livssyn",
-            "merknad": "Eiriksbok dekker humanistiske og sekulære tenkere gjennom filosofien. En egen artikkel om Human-Etisk Forbund og livssynshumanisme som organisert livssyn er under planlegging.",
+            "merknad": "LærMeg dekker humanistiske og sekulære tenkere gjennom filosofien. En egen artikkel om Human-Etisk Forbund og livssynshumanisme som organisert livssyn er under planlegging.",
             "innhold": {
                 "artikler": [
                     { "tittel": "Hva er filosofi?", "link": "/krle/filosofi/intro", "begrunnelse": "Filosofien som sekulær tradisjon for å stille de store spørsmålene." },

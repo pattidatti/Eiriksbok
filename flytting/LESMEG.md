@@ -35,7 +35,9 @@ Læreboken flytter fra `bok.haaland.de` til `lærmeg.no`. Maskiner skriver den n
 
 ## Etter byttet
 
-- Bytt `bok.haaland.de` i `CLAUDE.md`, `package.json`, `cloudflare/taakelandet/sjekk.mjs`,
+- Bytt adressen til delingsbildet (`og:image`) i `index.html` til `https://xn--lrmeg-sra.no/delingsbilde.jpg`
+  **før** `videresend` slås på. Etterpå finnes ikke bildet på den gamle adressen.
+- Bytt `bok.haaland.de` i `README.md`, `CLAUDE.md`, `package.json`, `cloudflare/taakelandet/sjekk.mjs`,
   `storfilm/FILMRUTINE.md`, `storfilm/OYARUTINE.md`, `storfilm/MATTERUTINE.md` og
   `.agent/workflows/` (`daily_content_routine.md`, `daily_microgame_routine.md`,
   `film_vedlikehold.md`). Skriv `https://xn--lrmeg-sra.no/` i lenker og `lærmeg.no` i tekst.
