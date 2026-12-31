@@ -46,7 +46,7 @@ export class Gardene {
         steder.garder = () => this.ledige.map((g) => this.tegnested(g));
         steder.smell = (x, y, z, stort) => this.smell(x, y, z, stort);
         steder.liv.rop = (f, nr) =>
-            s.tall.vis(TAKK[nr % TAKK.length], f.x, f.y + 2.35, f.z, 'tale', 1, 2.6);
+            s.tall.vis(TAKK[nr % TAKK.length], f.x, f.y + 2.35, f.z, 'tale', 1, 2.6, f);
         for (const g of GARDER) s.natur.rydd(g.x, g.z, GARDSRAD);
     }
     /** Bor noen alt der gården ligger, er det deres tomt. */

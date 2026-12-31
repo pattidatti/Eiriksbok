@@ -112,7 +112,7 @@ export class Samfunn {
         this.teiger = new Teiger(s.ute);
         this.klosser = new Klossbygg(s.ute);
         this.borgfolk = new Borgfolk(s.ute, (f, tekst) =>
-            s.tall.vis(tekst, f.x, f.y + 2.35, f.z, 'tale', 1, 2 + tekst.length * 0.05)
+            s.tall.vis(tekst, f.x, f.y + 2.35, f.z, 'tale', 1, 2 + tekst.length * 0.05, f)
         );
         this.reisende = new Reisende(s.ute);
         s.natur.utenGress = (x, z) =>
@@ -455,7 +455,7 @@ export class Samfunn {
         const s = this.s,
             j = s.jeg,
             a = s.nett?.andre.liste.get(id);
-        if (s.hule) return 'Du må ut av hula først.';
+        if (s.hule) return s.brutroll.her ? 'Du må av brua først.' : 'Du må ut av hula først.';
         if (!a) return 'Nede i en hule.';
         if (!s.sp.gjort.iland) return 'Først må du over til fastlandet.';
         if (landsdel(a.x, a.z) !== 'dal') return 'Langt unna. Dit må du gå selv.';

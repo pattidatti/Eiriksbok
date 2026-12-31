@@ -214,12 +214,13 @@ export class Bryllup {
             p.z,
             'tale rop',
             stor,
-            1.5 + tekst.length * 0.06
+            1.5 + tekst.length * 0.06,
+            p
         );
     }
     private tanke(tekst: string) {
         const j = this.s.jeg;
-        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, 1.8 + tekst.length * 0.05);
+        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, 1.8 + tekst.length * 0.05, j);
     }
     private slippKamera() {
         if (this.viser) this.s.kamera.fram = null;
@@ -1109,7 +1110,7 @@ export class Bryllup {
         this.rop(ROPER.astrid[0], f, 2.4);
         s.trygg = Math.max(s.trygg, 9);
         this.om(2.9, () => {
-            s.tall.vis(ROPER.astrid[1], f.x, f.y + 2.4, f.z, 'tale', 1.05, 2.6);
+            s.tall.vis(ROPER.astrid[1], f.x, f.y + 2.4, f.z, 'tale', 1.05, 2.6, f);
             s.effekter.sprut(f.x, f.y + 1.6, f.z, 26, ['#fff4d8', '#ffc766'], {
                 fart: 1.6,
                 opp: 3,
@@ -1181,7 +1182,7 @@ export class Bryllup {
             if (!kjent) {
                 if (ved(0.7)) this.rop(ROPER.vielse[0], k, 5, 1.3);
                 if (ved(2.8)) {
-                    s.tall.vis(ROPER.vielse[1], j.x, j.y + 2.6, j.z, 'tale rop', 1.9, 1.6);
+                    s.tall.vis(ROPER.vielse[1], j.x, j.y + 2.6, j.z, 'tale rop', 1.9, 1.6, j);
                     villyd(s, 'rop', j.x, j.z, 1, 90);
                     s.jeg.gjor = 'peke';
                     // Da vil du se deg selv, fra siden så halen er med.
@@ -1223,7 +1224,7 @@ export class Bryllup {
                     lyd('brol', 0.8);
                 }
             }
-            if (ved(7)) s.tall.vis(ROPER.vielse[3], j.x, j.y + 2.6, j.z, 'tale rop', 1.5, 1.6);
+            if (ved(7)) s.tall.vis(ROPER.vielse[3], j.x, j.y + 2.6, j.z, 'tale rop', 1.5, 1.6, j);
             if (ved(7.6)) this.fele.begynn(TEMPO.kamp[0]);
             if (t > 8.2) {
                 this.intro = -1;

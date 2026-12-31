@@ -43,7 +43,7 @@ export class Sovende {
         if (!this.grynter && this.n > URO.grynt) {
             this.grynter = true;
             villyd(s, 'stonn', k.x, k.z, 0.8, 60);
-            s.tall.vis(GRYNT[this.nr++ % GRYNT.length], k.x, y + 2.7, k.z, 'tale', 1, 1.6);
+            s.tall.vis(GRYNT[this.nr++ % GRYNT.length], k.x, y + 2.7, k.z, 'tale', 1, 1.6, k);
             if (d < 20) s.kamera.stot(0.06);
             if (!this.sagt && !s.sp.gjort.overrumplet) {
                 this.sagt = true;

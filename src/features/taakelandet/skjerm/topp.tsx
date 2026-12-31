@@ -1,6 +1,6 @@
 // Oppe til venstre: livet, pengene, klokka og det du holder på med.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { urolig, useFramme, useNy, useVelg } from '../brukspill';
 import { Tegn } from '../drakt/tegn';
 import { Livstrek } from '../drakt/blekk';
@@ -124,65 +124,28 @@ const nokkel = (s: Spill) => {
     const q = saken(s);
     return q ? `${q.id} ${q.har} ${q.om}` : '';
 };
-/** Så lenge står teksten før målet folder seg sammen til bare bildet. */
-const LESETID = 4000;
 /**
- * Målet folder seg ut når det endrer seg, når du trykker, og når du holder musa over det. Alt annet
- * du holder på med, står i oppdragsboka.
+ * Målet og hintet står framme hele tida, så ingen må trykke for å lese dem. Alt annet du holder på
+ * med, står i oppdragsboka.
  */
 export const Maal = ({ s, ikon }: { s: Spill; ikon: Record<string, string> }) => {
-    const naa = useVelg(s, nokkel),
-        [apen, settApen] = useState({ naa, ute: true }),
-        vindu = useVelg(s, (q) => q.tavle.s.vindu === 'speil'),
-        over = useRef(false),
-        q = saken(s),
-        // Står det noe stort midt på skjermen, venter målet til du har lest det.
-        stort = useVelg(s, (t) => !!t.tavle.s.sted || !!t.tavle.s.niva),
-        ute = !stort && (apen.ute || apen.naa !== naa),
-        settUte = (u: boolean) => settApen({ naa, ute: u });
-    // Noe er nytt, så teksten kommer fram igjen.
-    if (apen.naa !== naa) settApen({ naa, ute: true });
-    useEffect(() => {
-        // Bak et vindu ser du det ikke. Da venter teksten til du er ute igjen.
-        if (!ute || vindu) return;
-        const lukk = () => {
-            if (over.current) n = setTimeout(lukk, 800);
-            else settApen({ naa, ute: false });
-        };
-        let n = setTimeout(lukk, LESETID);
-        return () => clearTimeout(n);
-    }, [ute, naa, vindu]);
+    // Teksten tegnes på nytt når målet endrer seg.
+    useVelg(s, nokkel);
+    // Står det noe stort midt på skjermen, venter målet til du har lest det.
+    const stort = useVelg(s, (t) => !!t.tavle.s.sted || !!t.tavle.s.niva),
+        q = saken(s);
     if (!q) return null;
-    const holder = (paa: boolean) => (e: React.PointerEvent) => {
-        if (e.pointerType !== 'mouse') return;
-        over.current = paa;
-        if (paa) settUte(true);
-    };
     return (
-        <section
-            className={`taake-maal ${ute ? 'ute' : ''}`}
-            key={q.id}
-            onPointerEnter={holder(true)}
-            onPointerLeave={holder(false)}
-        >
-            <button
-                type="button"
-                className="rundel"
-                aria-expanded={ute}
-                aria-label={q.tekst}
-                onClick={(e) => {
-                    settUte(!ute || over.current);
-                    e.currentTarget.blur();
-                }}
-            >
+        <section className={`taake-maal ${stort ? '' : 'ute'}`} key={q.id}>
+            <div className="rundel">
                 <Provebilde ikon={ikon} navn={q.ikon} />
                 {q.av > 1 && (
                     <b>
                         {q.har}/{q.av}
                     </b>
                 )}
-            </button>
-            <div className="tekst" aria-hidden={!ute}>
+            </div>
+            <div className="tekst" aria-hidden={stort}>
                 <strong>{q.tekst}</strong>
                 {q.om && <p>{q.om}</p>}
             </div>

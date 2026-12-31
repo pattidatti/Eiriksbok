@@ -172,13 +172,13 @@ export class Rothula {
         }
     }
     private rop(tekst: string, p: P, h = 2.4, sek = 2.4) {
-        this.s.tall.vis(tekst, p.x, this.s.gulv(p.x, p.z) + h, p.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, p.x, this.s.gulv(p.x, p.z) + h, p.z, 'tale', 1, sek, p);
     }
     private tenk(id: string, tekst: string) {
         if (this.sett.has(id)) return;
         this.sett.add(id);
         const j = this.s.jeg;
-        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, 3.8);
+        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, 3.8, j);
     }
     steg(dt: number) {
         const { h, s } = this;

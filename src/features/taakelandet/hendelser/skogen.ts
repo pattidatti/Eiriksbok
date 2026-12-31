@@ -227,7 +227,7 @@ export class Skogen {
     /** Det du selv tenker høyt. */
     private tenk(tekst: string, sek = 3.4) {
         const j = this.s.jeg;
-        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, sek, j);
     }
 
     /** Det som skal skje om litt. */
@@ -665,7 +665,8 @@ export class Skogen {
                 GRYTA.z,
                 'tale',
                 0.9,
-                2
+                2,
+                GRYTA
             );
             villyd(s, 'klang', GRYTA.x, GRYTA.z, 0.25, 26);
         }
@@ -995,7 +996,17 @@ export class Skogen {
         if (Math.floor(foer / 1.7) !== Math.floor(this.festen / 1.7) && this.festen > 3) {
             const { folk } = this,
                 a = folk[Math.floor(this.festen / 1.7) % Math.max(1, folk.length)];
-            if (a) s.tall.vis(this.neste(SIER.gryteRop), a.f.x, a.f.y + 2.4, a.f.z, 'tale', 1, 1.6);
+            if (a)
+                s.tall.vis(
+                    this.neste(SIER.gryteRop),
+                    a.f.x,
+                    a.f.y + 2.4,
+                    a.f.z,
+                    'tale',
+                    1,
+                    1.6,
+                    a.f
+                );
         }
         if (this.festen > 13) this.festen = -1;
     }

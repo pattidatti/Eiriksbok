@@ -134,7 +134,7 @@ class Post {
         if (this.s.naa - this.sagt < 0.6) return;
         this.sagt = this.s.naa;
         const y = f.y + 0.75 + 1.6 * f.stor;
-        this.s.tall.vis(tekst, f.x, y, f.z, rop ? 'tale rop' : 'tale', 1, sek);
+        this.s.tall.vis(tekst, f.x, y, f.z, rop ? 'tale rop' : 'tale', 1, sek, f);
     }
     /** Én gang om dagen får du noe. Svarer ja hvis det var i dag. */
     gave(id: string, l: [Tingen, number][], kobber: number, xp: [Ferdighet, number]) {
@@ -472,7 +472,7 @@ class Lopekompis {
     }
     private si(t: string) {
         const { f } = this;
-        this.s.tall.vis(t, f.x, f.y + 0.75 + 1.6 * f.stor, f.z, 'tale', 1, 3.4);
+        this.s.tall.vis(t, f.x, f.y + 0.75 + 1.6 * f.stor, f.z, 'tale', 1, 3.4, f);
     }
     /** Svarer ja når barnet er borte. */
     steg(dt: number): boolean {
@@ -748,7 +748,8 @@ class Leiren extends Post {
                     c.z,
                     'tale',
                     1,
-                    2.2
+                    2.2,
+                    c
                 );
             }
         }

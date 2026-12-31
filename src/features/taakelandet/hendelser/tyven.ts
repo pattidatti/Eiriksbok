@@ -442,7 +442,7 @@ export class Tyven {
             y = s.gulv(f.x, f.z);
         this.slutt();
         this.ko.length = 0;
-        s.tall.vis(q.q.nei, f.x, y + 3.2, f.z, 'tale rop', 1.2, 1.8);
+        s.tall.vis(q.q.nei, f.x, y + 3.2, f.z, 'tale rop', 1.2, 1.8, f);
         lyd('skatt', 0.8);
         lyd('puff', 1);
         villyd(s, 'bjelle', f.x, f.z, 1, 60);
@@ -538,7 +538,6 @@ export class Tyven {
     private ertnr = 0;
     private start = 0;
     private venterTid = 0;
-    private ertet: { x: number; z: number; y: number } | undefined;
     private jakten(dt: number) {
         const { s } = this,
             j = s.jeg,
@@ -587,21 +586,18 @@ export class Tyven {
             lyd('puff', 0.8 * klem(1.3 - L(k, j) / 40, 0.1, 1));
             s.effekter.sprut(k.x, y + 0.6, k.z, 18, STOV, { fart: 3, opp: 4, s: 0.35, liv: 0.8 });
         }
-        if (this.ertet) {
-            this.ertet.x = forst.k.x;
-            this.ertet.z = forst.k.z;
-        }
         if ((this.ert -= dt) < 0 && !forst.inne && d < 45) {
             this.ert = venter ? 3.4 : 5.5;
             const tekst = ERTER[this.ertnr++ % (ERTER.length - 1)];
-            this.ertet = s.tall.vis(
+            s.tall.vis(
                 tekst,
                 forst.k.x,
                 forst.v.y + 2.2,
                 forst.k.z,
                 'tale rop',
                 1,
-                2.2
+                2.2,
+                forst.k
             );
             villyd(s, 'bjelle', forst.k.x, forst.k.z, 0.8, 70);
         }
@@ -614,7 +610,8 @@ export class Tyven {
             MUNN.z,
             'tale rop',
             1,
-            2.6
+            2.6,
+            MUNN
         );
         this.til(TRINN.hule);
     }
@@ -934,7 +931,7 @@ export class Tyven {
         this.rop = 45;
         const f = this.figuren('utroper');
         if (!f || L(f, s.jeg) > 26 || s.himmel.klokke > 21.5 || s.himmel.klokke < 6) return;
-        s.tall.vis(`Der er ${s.sp.navn}! Helten vår!`, f.x, f.y + 3, f.z, 'tale rop', 1, 3);
+        s.tall.vis(`Der er ${s.sp.navn}! Helten vår!`, f.x, f.y + 3, f.z, 'tale rop', 1, 3, f);
         villyd(s, 'rop', f.x, f.z, 0.8, 60);
         lyd('ring', 0.5, 5);
     }
