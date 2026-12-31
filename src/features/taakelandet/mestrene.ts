@@ -94,16 +94,39 @@ export class Mestrene {
             rang = rangen(sp),
             opp = fullfor(sp, p);
         if (!opp) return lyd('nei');
-        const { lonn } = p,
+        // Har du alt gjort det neste hen ville be deg om, er det bestått i samme slengen. Det du må gi fra deg,
+        // spør hen om først.
+        const alle = [p];
+        for (let q = provaHos(sp, p.mester); q; q = provaHos(sp, p.mester)) {
+            begynn(sp, p.mester);
+            if (q.krav.some((k) => k.lever)) break;
+            for (const [f] of q.lonn.xp) if (!for_.has(f)) for_.set(f, niva(sp, f));
+            const mer = fullfor(sp, q);
+            if (!mer) break;
+            opp.push(...mer);
+            alle.push(q);
+        }
+        const siste = alle[alle.length - 1],
+            lonn = {
+                mynter: alle.reduce((a, q) => a + q.lonn.mynter, 0),
+                xp: alle.flatMap((q) => q.lonn.xp),
+                ting: alle.flatMap((q) => q.lonn.ting ?? []),
+                laer: alle.flatMap((q) => q.lonn.laer ?? []),
+                steder: alle.flatMap((q) => q.lonn.steder ?? []),
+            },
             ny = rangen(sp),
-            sier = `${MESTER[p.mester].navn}: «${p.takk}»`,
+            sier = `${MESTER[p.mester].navn}: «${siste.takk}»`,
             fra = this.hvor(p.mester) ?? s.jeg,
             y = s.jeg.y + 1.5,
             etter = (om: number, gjor: () => void) => this.kommer.push({ om, gjor });
         s.feiring.start(
-            ny > rang ? `Nå er du ${RANGER[ny].navn.toLowerCase()}` : 'Prøven er bestått',
+            ny > rang
+                ? `Nå er du ${RANGER[ny].navn.toLowerCase()}`
+                : alle.length > 1
+                  ? `${alle.length} prøver er bestått`
+                  : 'Prøven er bestått',
             sier,
-            p.ikon
+            siste.ikon
         );
         // Myntene kommer i fire kast, og så tingene, én for én.
         for (let i = 0; i < 4; i++) {
@@ -111,7 +134,7 @@ export class Mestrene {
             if (n) etter(0.5 + i * 0.28, () => s.faPenger(n, s.jeg.x, s.jeg.y + 1.2, s.jeg.z));
         }
         let t = 1.7;
-        for (const [ting, n] of lonn.ting ?? [])
+        for (const [ting, n] of lonn.ting)
             for (let k = Math.min(n, 4); k > 0; k--, t += 0.14) {
                 const del = Math.floor(n / Math.min(n, 4)) + (k <= n % Math.min(n, 4) ? 1 : 0);
                 etter(t, () => s.slippTing(ting, del, fra.x, y, fra.z));
@@ -119,7 +142,7 @@ export class Mestrene {
         for (const [f, n] of lonn.xp) etter(2.2, () => s.tavle.fikkXp(f, n));
         etter(3.1, () => {
             for (const [f, n] of opp) s.tavle.nyttNiva(f, n, for_.get(f));
-            const laert = OPPSKRIFTER.filter((o) => lonn.laer?.includes(o.id));
+            const laert = OPPSKRIFTER.filter((o) => lonn.laer.includes(o.id));
             if (laert.length)
                 s.tavle.nyttSted(
                     laert.length > 1
@@ -128,7 +151,7 @@ export class Mestrene {
                     `${MESTER[p.mester].navn} har lært deg det`,
                     p.ikon
                 );
-            const nye = lonn.steder?.filter((i) => !sp.steder.includes(i)) ?? [];
+            const nye = lonn.steder.filter((i) => !sp.steder.includes(i));
             if (nye.length)
                 s.tavle.si(`${nye.map((i) => STED[i].navn).join(' og ')} er på kartet nå`, 'nyhet');
         });

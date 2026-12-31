@@ -67,3 +67,16 @@ export const naerLinja = (l: readonly P[], x: number, z: number, r: number) =>
 
 /** Så mye av styrken fiendene i en historie har igjen når du har tapt mot dem `n` ganger. */
 export const lettere = (n = 0) => 0.82 ** Math.min(n, 4);
+
+/* ---------- den som sliter ---------- */
+/** Hvert fall teller tolv, og hvert monster du slår, tar bort én. Mer enn fire fall husker vi ikke. */
+const FALLET = 12,
+    MEST = 4 * FALLET;
+type Husker = { gjort: Record<string, number> };
+export const falt = ({ gjort }: Husker) =>
+    (gjort.motgang = Math.min(MEST, (gjort.motgang ?? 0) + FALLET));
+export const slo = ({ gjort }: Husker) => {
+    if (gjort.motgang) gjort.motgang--;
+};
+/** Så mye av hvert slag som når deg. Den som ikke faller, merker aldri noe til det. */
+export const mildere = ({ gjort }: Husker) => 0.84 ** ((gjort.motgang ?? 0) / FALLET);

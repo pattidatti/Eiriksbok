@@ -476,9 +476,18 @@ const andreMaal = (s: Spill): Naa[] => {
     )
         return [...hist, ...prover, ...falk];
     if (sp.gjort.folger === VINGEN && falk.length) return [...falk, ...prover, ...hist];
-    // Reisen fra base til base går foran prøvene, om du ikke har valgt noe annet selv.
+    // Reisen går foran prøvene, om du ikke har valgt noe annet selv. Etter Elva er det rett ned til Haugkallen.
     const historie =
-        !!m && (m.id in HISTORIER || m.id === 'skogkanten') && sp.gjort['folger:stor'] !== ANNET;
+        !!m &&
+        sp.gjort['folger:stor'] !== ANNET &&
+        (m.id in HISTORIER ||
+            m.id === 'skogkanten' ||
+            (m.id in SAMME && MAAL.find((q) => q.id === 'elva')!.ferdig(sp)));
+    // Er målet også en prøve, er det den som står først.
+    if (historie && !hist.length) {
+        const i = prover.findIndex((p) => p.id === `prove:${SAMME[m.id]}`);
+        if (i > 0) prover.unshift(...prover.splice(i, 1));
+    }
     return historie || sp.gjort.folger === EVENTYRET
         ? [...hist, ...prover, ...falk]
         : [...prover, ...hist, ...falk];
