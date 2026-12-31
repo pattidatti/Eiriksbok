@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Frisikt } from './frisikt';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { Frisikt, utenfor } from './frisikt';
 
 const HER = { x: 0, z: 0 };
 /** Spiller `sek` sekunder. `synlig` svarer på om du synes med kameraet så langt unna og så bratt. */
@@ -49,5 +50,21 @@ describe('Frisikt', () => {
         const f = new Frisikt();
         const { lengst } = spill(f, 4, (_, vipp) => vipp > 0.9);
         expect(lengst).toBeLessThan(1);
+    });
+});
+
+describe('utenfor', () => {
+    it('skiller mellom hodet midt i bildet og hodet under bildet når du ser opp', () => {
+        const c = new PerspectiveCamera(56, 16 / 9, 0.25, 100),
+            hode = new Vector3(0, 0, -7);
+        c.lookAt(0, 0, -7);
+        c.updateMatrixWorld();
+        expect(utenfor(hode, c)).toBe(false);
+        c.lookAt(0, 5, -7);
+        c.updateMatrixWorld();
+        expect(utenfor(hode, c)).toBe(true);
+        c.lookAt(0, 0, 7);
+        c.updateMatrixWorld();
+        expect(utenfor(hode, c)).toBe(true);
     });
 });
