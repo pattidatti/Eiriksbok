@@ -1,0 +1,148 @@
+{
+  "tittel": "Haien fikk nok av filmmusikken sin",
+  "kilde": "/musikk/musikkhistorie/filmmusikk",
+  "kanal": "klipp",
+  "format": "klipp",
+  "avsender": "Kari på håndkleet",
+  "beskrivelse": "Haien Haidi vil bare låne solkrem, men en cellist spiller skummel musikk hver gang hun kommer. Hun krever en ny melodi, og snart er det han som får folk til å løpe.",
+  "stemmer": {
+    "hai": {
+      "stemme": "Zephyr",
+      "regi": "Norwegian comedy sketch, a sweet and friendly shark who is tired of being misunderstood, bright warm voice, clear pronunciation, offended at first, then slyly amused because she has a plan"
+    },
+    "cello": {
+      "stemme": "Charon",
+      "regi": "Norwegian comedy sketch, a vain and dramatic cello player on a beach, deep theatrical voice, clear pronunciation, very proud of his power, later nervous and jumpy"
+    }
+  },
+  "opptak": 1,
+  "sammen": [
+    "klipp-hjertevekta"
+  ],
+  "scener": [
+    {
+      "id": "igjen",
+      "kapittel": "Der er den igjen",
+      "replikker": [
+        {
+          "hvem": "hai",
+          "si": "Unnskyld! Er det noen som har solkrem?"
+        },
+        {
+          "hvem": "hai",
+          "si": "Der! Du gjorde det igjen!"
+        },
+        {
+          "hvem": "cello",
+          "si": "Hva da? Jeg spilte bare litt cello."
+        },
+        {
+          "hvem": "hai",
+          "si": "Du spilte skummelt! Hver eneste gang jeg kommer!"
+        },
+        {
+          "hvem": "cello",
+          "si": "Det er ledemotivet ditt. En kort melodi som hører til deg."
+        },
+        {
+          "hvem": "hai",
+          "si": "Da vil jeg bytte!"
+        },
+        {
+          "hvem": "cello",
+          "si": "Nei. Du er en hai. Du får mørke toner."
+        }
+      ]
+    },
+    {
+      "id": "proven",
+      "kapittel": "Prøven",
+      "replikker": [
+        {
+          "hvem": "hai",
+          "si": "Men jeg har jo badehette!"
+        },
+        {
+          "hvem": "cello",
+          "si": "Hjelper ikke. Folk tror på musikken, ikke på badehetta."
+        },
+        {
+          "hvem": "hai",
+          "si": "Bevis det. Spill noe gladt."
+        },
+        {
+          "hvem": "cello",
+          "si": "Som du vil."
+        },
+        {
+          "hvem": "hai",
+          "si": "De vinker! En baby klappet meg på nesa!"
+        },
+        {
+          "hvem": "cello",
+          "si": "Samme hai. Samme strand. Bare ny musikk."
+        }
+      ]
+    },
+    {
+      "id": "bytte",
+      "kapittel": "Haidi låner celloen",
+      "replikker": [
+        {
+          "hvem": "hai",
+          "si": "Så du bestemmer hva folk føler?"
+        },
+        {
+          "hvem": "cello",
+          "si": "Ja! Musikken kan lure hvem som helst!"
+        },
+        {
+          "hvem": "hai",
+          "si": "Får jeg låne celloen?"
+        },
+        {
+          "hvem": "cello",
+          "si": "Vær så god. Hva skal du spille?"
+        },
+        {
+          "hvem": "hai",
+          "si": "Ditt ledemotiv."
+        },
+        {
+          "hvem": "cello",
+          "si": "Hvorfor løper alle? Jeg har jo bare en is!"
+        },
+        {
+          "hvem": "hai",
+          "si": "Samme mann. Samme strand. Bare ny musikk."
+        }
+      ]
+    },
+    {
+      "id": "stille",
+      "kapittel": "Helt stille",
+      "replikker": [
+        {
+          "hvem": "cello",
+          "si": "Greit! Ingen musikk. Helt stille."
+        },
+        {
+          "hvem": "cello",
+          "si": "Hvorfor er dette enda skumlere?"
+        },
+        {
+          "hvem": "hai",
+          "si": "Fordi du venter på noe."
+        },
+        {
+          "hvem": "cello",
+          "si": "Hjelp! Hva var det?"
+        },
+        {
+          "hvem": "hai",
+          "si": "En badeand."
+        }
+      ]
+    }
+  ]
+}
