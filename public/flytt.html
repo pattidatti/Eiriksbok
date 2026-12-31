@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Læreboken har flyttet</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;color:#14213d;max-width:34rem;margin:20vh auto;padding:0 1rem}</style>
+</head>
+<body>
+<p>Henter det du har gjort før ...</p>
+<p><a href="/">Gå til læreboken</a></p>
+<script>
+// Tar imot det eleven hadde lagret på bok.haaland.de. Ligger utenfor appen, så ingen
+// kode i boken rekker å lagre over det som kommer. Senderen er flytting/bok.haaland.de/index.html.
+(async function () {
+    var FRA = 'https://bok.haaland.de', NOKKEL = 'flyttet-fra-bok', POENG = 'progress-store-v1';
+    var p = new URLSearchParams(location.hash.slice(1)), mal = '/';
+    try {
+        var u = new URL(p.get('til') || '/', location.origin);
+        if (u.origin === location.origin && u.pathname !== location.pathname) mal = u.pathname + u.search + u.hash;
+    } catch (e) { /* ugyldig mål: gå til forsiden */ }
+
+    function xp(tekst) {
+        try { return Number(JSON.parse(tekst).state.totalXp) || 0; } catch (e) { return 0; }
+    }
+
+    try {
+        // Bare den gamle siden får levere noe, og bare én gang.
+        var fraBoken = document.referrer && new URL(document.referrer).origin === FRA;
+        if (fraBoken && p.has('d') && localStorage.getItem(NOKKEL) === null) {
+            var b = atob(p.get('d').replace(/-/g, '+').replace(/_/g, '/'));
+            var bytes = Uint8Array.from(b, function (c) { return c.charCodeAt(0); });
+            if (p.get('z') === '1') {
+                bytes = new Uint8Array(await new Response(
+                    new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+                ).arrayBuffer());
+            }
+            var data = JSON.parse(new TextDecoder().decode(bytes)), alt = true;
+            Object.keys(data).forEach(function (k) {
+                var her = localStorage.getItem(k);
+                // Det eleven alt har gjort her, blir stående. Poengene følger den med flest.
+                if (her !== null && !(k === POENG && xp(data[k]) > xp(her))) return;
+                try { localStorage.setItem(k, data[k]); } catch (e) { alt = false; }
+            });
+            if (alt) localStorage.setItem(NOKKEL, new Date().toISOString());
+        }
+    } catch (e) { console.error('Fikk ikke hentet det gamle', e); }
+    location.replace(mal);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 // Hvem er inne nå? Herfra kan du slå følge på avstand, dra til en venn i Dalen, og be med flere.
 
 import { useEffect, useState } from 'react';
+import { delbarAdresse, visVert } from '../../lib/adresse';
 import { useSpill } from './brukspill';
 import { Ramme } from './ramme';
 import { LAND, type Land } from './regler/kart';
@@ -8,7 +9,7 @@ import { FARGER } from './regler/utseende';
 import { valgNaa } from './scene/figur';
 import type { Spill } from './spill';
 
-const ADRESSE = 'https://bok.haaland.de/oving/taakelandet';
+const STI = '/oving/taakelandet';
 const STEDER: Record<string, string> = {
     by: 'I Klokkeheim',
     hule: 'Nede i en hule',
@@ -36,8 +37,8 @@ const Be = () => {
     const be = async () => {
         try {
             if (navigator.share && matchMedia('(pointer: coarse)').matches)
-                return await navigator.share({ title: 'Eventyrmarka', url: ADRESSE });
-            await navigator.clipboard.writeText(ADRESSE);
+                return await navigator.share({ title: 'Eventyrmarka', url: delbarAdresse(STI) });
+            await navigator.clipboard.writeText(delbarAdresse(STI));
             settSagt('Lenka er kopiert');
         } catch {
             settSagt('');
@@ -46,7 +47,7 @@ const Be = () => {
     return (
         <div className="taake-be">
             <p>
-                Be med flere: <b>{ADRESSE.replace('https://', '')}</b>
+                Be med flere: <b>{visVert() + STI}</b>
             </p>
             <button type="button" onClick={() => void be()}>
                 {sagt || 'Del lenka'}

@@ -7,6 +7,7 @@
 import { geoMercator, geoPath, type GeoPermissibleObjects } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import type { Lysbilde } from './types';
+import { visVert } from '../../lib/adresse';
 import { isPendingImage } from '../../utils/imageAvailability';
 
 const FONT = '"Outfit", "Inter", system-ui, sans-serif';
@@ -118,7 +119,7 @@ function bunntekst(ctx: CanvasRenderingContext2D, w: number, h: number, tekst: s
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(tekst, 70, h - 40);
     ctx.textAlign = 'right';
-    ctx.fillText('Auditoriet · bok.haaland.de', w - 60, h - 40);
+    ctx.fillText(`Auditoriet · ${visVert()}`, w - 60, h - 40);
     ctx.textAlign = 'left';
 }
 

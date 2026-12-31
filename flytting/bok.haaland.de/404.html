@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Læreboken har flyttet til lærmeg.no</title>
+<link rel="canonical" href="https://xn--lrmeg-sra.no/">
+<style>body{font:18px/1.5 system-ui,sans-serif;color:#14213d;max-width:34rem;margin:20vh auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>Læreboken har flyttet</h1>
+<p>Den ligger nå på <a href="https://xn--lrmeg-sra.no/">lærmeg.no</a>. Du blir sendt dit.</p>
+<script>
+// Alt som ligger på bok.haaland.de etter flyttingen. Den samme fila skal ligge som
+// index.html og 404.html, så alle gamle lenker havner her. Se flytting/LESMEG.md.
+(async function () {
+    var NY = 'https://xn--lrmeg-sra.no';
+    // Så lange adresser tåler nettleserne som elevene bruker.
+    var MAKS = 900000, sti = location.pathname + location.search + location.hash;
+
+    async function pakk(data) {
+        var bytes = new TextEncoder().encode(JSON.stringify(data)), z = '';
+        if (typeof CompressionStream !== 'undefined') {
+            bytes = new Uint8Array(await new Response(
+                new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))
+            ).arrayBuffer());
+            z = '&z=1';
+        }
+        var s = '';
+        for (var i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+        return '&d=' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_') + z;
+    }
+
+    var adresse = NY + sti;
+    try {
+        var data = {}, nokler = [];
+        for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k.indexOf('firebase:') === 0) continue;
+            data[k] = localStorage.getItem(k);
+            nokler.push(k);
+        }
+        if (nokler.length) {
+            // Er det for mye, må det største vike. Poengene ryker sist.
+            nokler.sort(function (a, b) {
+                return (a === 'progress-store-v1') - (b === 'progress-store-v1') || data[b].length - data[a].length;
+            });
+            var pakke = await pakk(data);
+            while (pakke.length > MAKS && nokler.length) {
+                delete data[nokler.shift()];
+                pakke = await pakk(data);
+            }
+            if (nokler.length) adresse = NY + '/flytt#til=' + encodeURIComponent(sti) + pakke;
+        }
+    } catch (e) { console.error('Fikk ikke med det eleven har lagret', e); }
+    location.replace(adresse);
+})();
+</script>
+</body>
+</html>

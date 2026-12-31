@@ -6,8 +6,9 @@ compatibility_date = "2026-10-01"
 workers_dev = true
 
 [vars]
-# Sidene som får koble seg til.
-SIDER = "https://bok.haaland.de"
+# Sidene som får koble seg til, med komma mellom.
+# xn--lrmeg-sra.no er lærmeg.no. Begge står her mens boken flytter (flytting/LESMEG.md).
+SIDER = "https://bok.haaland.de,https://xn--lrmeg-sra.no"
 # Skriv "av" for å slå av chatten for alle. Det virker et par minutter etter at det er lagt ut.
 CHAT = "paa"
 

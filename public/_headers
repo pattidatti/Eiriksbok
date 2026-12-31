@@ -1,0 +1,5 @@
+# Leses bare av Cloudflare. GitHub Pages ber også nettleseren huske alt i ti minutter.
+/*
+  Cache-Control: public, max-age=600
+https://laermeg.eiriksbok.workers.dev/*
+  X-Robots-Tag: noindex

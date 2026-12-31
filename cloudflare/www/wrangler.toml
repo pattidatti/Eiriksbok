@@ -1,0 +1,6 @@
+# Sender www.lærmeg.no til lærmeg.no. To adresser til samme bok ville delt fremgangen til eleven i to.
+name = "laermeg-www"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+routes = [{ pattern = "www.xn--lrmeg-sra.no", custom_domain = true }]

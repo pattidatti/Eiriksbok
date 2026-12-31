@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Section } from '../../../components/ui/Headings';
+import { GAMMEL_VERT, kanHenteGammelt } from '../../../lib/adresse';
 import { useProgressStore } from '../useProgressStore';
 import { createSyncCode, loginWithCode, disconnectSync } from '../sync';
 
@@ -125,6 +126,17 @@ export const SyncCard = () => {
                         </form>
                     </div>
                 </>
+            )}
+            {kanHenteGammelt() && (
+                <p className="max-w-3xl text-dempet">
+                    Brukte du boken da den lå på {GAMMEL_VERT}?{' '}
+                    <a
+                        href={`https://${GAMMEL_VERT}/min-laering`}
+                        className="focus-ring rounded font-bold text-blekk underline"
+                    >
+                        Hent det du gjorde der
+                    </a>
+                </p>
             )}
             {message && (
                 <p role="status" className="font-bold text-blekk">
