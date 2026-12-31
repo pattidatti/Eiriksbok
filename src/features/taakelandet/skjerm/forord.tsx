@@ -8,45 +8,65 @@ import { oppslag, sida } from '../drakt/forord';
 import { Meg } from '../drakt/meg';
 import { Tegn } from '../drakt/tegn';
 import { Tittel } from '../drakt/tittel';
-import { blaNavn, tilfeldigNavn, useKlaer } from '../klaer';
+import { tilfeldigNavn, useKlaer } from '../klaer';
 import { Klesvalg } from '../klesvalg';
 import { useLasting } from '../lasting';
 import { lyd } from '../lyd';
 import { erFolkenavn } from '../regler/navn';
+import { NAVNELENGDE, navnefeil, stellNavn } from '../regler/ordvakt';
 import type { Spill } from '../spill';
 
+const FEIL = {
+    kort: 'Navnet må ha minst to bokstaver.',
+    tegn: 'Bruk bare bokstaver i navnet.',
+    ord: 'Det navnet kan du ikke bruke. Finn på et annet.',
+    opptatt: 'En annen heter det akkurat nå. Finn på et annet.',
+};
+/** Så lenge venter vi på at tjeneren sier ja til navnet, i millisekunder. */
+const SVARTID = 2500;
 const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
     const [maal, settMaal] = useState(() => [innerWidth, innerHeight]),
         [inn, settInn] = useState(false),
         { v, bytt, tilfeldig } = useKlaer(s),
         sp = useSpill(s) && s.sp,
-        [navn, settNavn] = useState(() => (erFolkenavn(sp.navn) ? sp.navn : tilfeldigNavn())),
-        [spurt, settSpurt] = useState(''),
+        [navn, settNavn] = useState(() => (navnefeil(sp.navn) ? tilfeldigNavn() : sp.navn)),
+        [opptatt, settOpptatt] = useState(''),
         venter = useRef(0),
         knapp = useRef<HTMLButtonElement>(null),
+        felt = useRef<HTMLInputElement>(null),
         [b, h] = maal,
         { hoyt, hull, figur } = oppslag(b, h),
         [x, y, B, H] = hull,
-        /** Tjeneren har svart, og navnet ditt er et annet enn det du spurte om. */
-        opptatt = !!spurt && spurt === navn && sp.navn !== navn,
-        nyttNavn = (n: string) => {
+        onsket = stellNavn(navn),
+        feil = navnefeil(onsket) || (opptatt === onsket ? 'opptatt' : ''),
+        /** Spør tjeneren om navnet. Svarer den med et annet, er det opptatt. */
+        faarNavnet = async (n: string) => {
+            if (s.sp.navn === n) return true;
+            s.byttNavn(n);
+            for (let ms = 0; ms < SVARTID && s.sp.navn !== n; ms += 50)
+                await new Promise((ok) => setTimeout(ok, 50));
+            const ja = s.sp.navn === n;
+            settOpptatt(ja ? '' : n);
+            return ja;
+        },
+        nyttNavn = (n: string, vent = 350) => {
             settNavn(n);
-            settSpurt('');
-            lyd('klikk');
             clearTimeout(venter.current);
-            venter.current = window.setTimeout(() => {
-                s.byttNavn(n);
-                window.setTimeout(() => settSpurt(n), 900);
-            }, 350);
+            const q = stellNavn(n);
+            if (!navnefeil(q)) venter.current = window.setTimeout(() => void faarNavnet(q), vent);
         },
         [trykket, settTrykket] = useState(false),
         last = useLasting(),
         klar = last.del >= 1,
-        gaaInn = () => {
+        gaaInn = async () => {
             if (trykket) return;
+            if (navnefeil(onsket)) return felt.current?.focus();
             settTrykket(true);
-            if (navn !== sp.navn && !opptatt) s.byttNavn(navn);
             clearTimeout(venter.current);
+            if (!(await faarNavnet(onsket))) {
+                settTrykket(false);
+                return felt.current?.focus();
+            }
             // Er du raskere enn maskinen, åpner boka seg så snart landet er på plass.
             void s.klar.then(() => {
                 s.begynn();
@@ -61,7 +81,11 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
     // Enter er nok for den som bare vil spille.
     useEffect(() => {
         const tast = (e: KeyboardEvent) => {
-            if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement))
+            // I feltet med navnet sender nettleseren skjemaet selv.
+            if (
+                e.key === 'Enter' &&
+                !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)
+            )
                 knapp.current?.click();
         };
         window.addEventListener('keydown', tast);
@@ -100,7 +124,7 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                 aria-hidden
                 tabIndex={-1}
                 style={{ left: x, top: y, width: B, height: H }}
-                onClick={gaaInn}
+                onClick={() => void gaaInn()}
             />
             <div className="taake-helt" key={`${sp.utseende}`}>
                 <Meg s={s} />
@@ -109,32 +133,39 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                 onAnimationEnd={(e) => inn && e.target === e.currentTarget && ferdig()}
                 onSubmit={(e) => {
                     e.preventDefault();
-                    gaaInn();
+                    void gaaInn();
                 }}
             >
                 <Tittel>Hvem er du?</Tittel>
                 <div className="taake-klaer">
                     <div className="taake-navnet" role="group" aria-label="Navnet ditt">
-                        {([0, 1] as const).map((d) => (
-                            <span key={d}>
-                                <button
-                                    type="button"
-                                    aria-label="Forrige ord"
-                                    onClick={() => nyttNavn(blaNavn(navn, d, -1))}
-                                >
-                                    <Tegn n="venstre" />
-                                </button>
-                                <b>{navn.split(' ')[d]}</b>
-                                <button
-                                    type="button"
-                                    aria-label="Neste ord"
-                                    onClick={() => nyttNavn(blaNavn(navn, d, 1))}
-                                >
-                                    <Tegn n="hoyre" />
-                                </button>
-                            </span>
-                        ))}
-                        {opptatt && <p>En annen heter det akkurat nå. Prøv et annet navn.</p>}
+                        <input
+                            ref={felt}
+                            value={navn}
+                            maxLength={NAVNELENGDE}
+                            aria-label="Navnet ditt i spillet"
+                            aria-invalid={!!feil}
+                            autoComplete="off"
+                            autoCapitalize="words"
+                            spellCheck={false}
+                            enterKeyHint="done"
+                            onFocus={(e) => e.target.select()}
+                            onChange={(e) => nyttNavn(e.target.value)}
+                        />
+                        <button
+                            type="button"
+                            aria-label="Foreslå et navn"
+                            title="Foreslå et navn"
+                            onClick={() => {
+                                nyttNavn(tilfeldigNavn());
+                                lyd('klikk');
+                            }}
+                        >
+                            <Tegn n="terning" />
+                        </button>
+                        <p className={feil ? 'feil' : ''} aria-live="polite">
+                            {feil ? FEIL[feil] : 'Finn på et navn. Ikke bruk etternavnet ditt.'}
+                        </p>
                     </div>
                     <Klesvalg v={v} bytt={bytt} />
                 </div>
@@ -143,7 +174,8 @@ const Forordet = ({ s, ferdig }: { s: Spill; ferdig: () => void }) => {
                         type="button"
                         onClick={() => {
                             tilfeldig();
-                            nyttNavn(tilfeldigNavn());
+                            // Et navn du har funnet på selv, får du beholde.
+                            if (erFolkenavn(navn)) nyttNavn(tilfeldigNavn());
                         }}
                     >
                         <Tegn n="terning" /> Overrask meg

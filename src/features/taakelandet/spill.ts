@@ -1047,7 +1047,7 @@ export class Spill {
     }
     /** Hos tjeneren er det den som svarer om navnet er ledig. */
     byttNavn(navn: string) {
-        if (this.nett?.oppe) return this.nett.si(['navn', navn], true);
+        if (this.nett?.oppe) return this.nett.nyttNavn(navn);
         this.sp.navn = navn;
         this.tavle.endret();
     }
@@ -1314,6 +1314,7 @@ export class Spill {
             return;
         }
         if (t === 'rop') return this.tavle.sett({ rop: !!this.nett?.oppe && !this.tavle.s.rop });
+        if (t === 'chat') return this.nett?.prat.aapne();
         if (t === 'folge') return this.nett?.folgeKnapp();
         if (this.tavle.s.rop && t.startsWith('kast')) return this.ropUt(+t.slice(4) - 1);
         if (this.nede > 0) {

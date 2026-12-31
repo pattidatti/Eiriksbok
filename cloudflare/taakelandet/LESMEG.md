@@ -71,9 +71,22 @@ Blir det travelt, bremser tjeneren selv, før Cloudflare gjør det:
 
 ## Personvern
 
-Alt lagres i EU, og det er låst i `worker.ts`. Tjeneren kjenner ingen navn. Spillet lager en hemmelig nøkkel i nettleseren, og tjeneren lagrer bare et tall regnet ut av den. Navnet («Glad Tiur») velges fra en liste, og elevene kan bare rope seks faste ting til hverandre. Sletter eleven nettleserdataene, er figuren borte.
+Alt lagres i EU, og det er låst i `worker.ts`. Eleven logger ikke inn. Spillet lager en hemmelig nøkkel i nettleseren, og tjeneren lagrer bare et tall regnet ut av den. Sletter eleven nettleserdataene, er figuren borte.
+
+Navnet skriver eleven selv, og det lagres sammen med figuren. Spillet foreslår et navn («Glad Tiur») og ber eleven la være å bruke etternavnet sitt, men ingen kan hindre at noen skriver sitt eget fornavn.
 
 Vil eleven bruke figuren på to maskiner, lager den ene en kode på seks tegn. Da ligger nøkkelen i minnet hos tjeneren i opptil ti minutter, og den blir aldri skrevet ned. Koden virker én gang, og ingen får prøve mer enn åtte koder på rad.
+
+## Chatten
+
+- **Bare de som er nær, ser det.** 40 meter ute, og bare de i samme hule. Det står over hodet og i chatboksen.
+- **Ingenting lagres.** Det som blir skrevet, er borte når siden lukkes. Da kan heller ingen lese det etterpå.
+- **Tjeneren sjekker alt** med `regler/ordvakt.ts`, både chat og navn. Stygge ord, lenker og telefonnumre blir ikke sendt. Nye ord legges til i lista der. Heter noen et ord som siden kommer på lista, får eleven et nytt navn neste gang.
+- **Grenser:** fem beskjeder på rad, så én annethvert sekund. Tre stygge på rad gir to minutters pause, også om siden lastes på nytt.
+- **Slå den av for alle:** sett `CHAT = "av"` i `wrangler.toml` og legg ut. Det virker etter et par minutter.
+- **Eleven kan selv** skjule en annen (trykk på navnet i chatboksen) eller slå av hele chatten i innstillingene.
+
+En beskjed teller som høyst én pakke inn. Skriver 25 elever tre ganger i minuttet hver, blir det 225 forespørsler i timen, altså 0,2 % av dagen. Skriver alle så fort de får lov, er det rundt 2 %. Det som sendes ut, koster ingenting.
 
 ## Dette stoler tjeneren på
 
