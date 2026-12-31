@@ -75,7 +75,7 @@ function reason(step: Step): string {
         case 'line':
             return fromNotes
                 ? `Se på notatene i ${denne(unit)}. Det er bare én rute som har ${a}. Da må ${a} stå der.`
-                : `${step.because.length === 1 ? `Den gule ${a} stenger` : `De gule ${a}-tallene stenger`} de andre rutene i ${the}. Da er det bare én rute igjen til ${a}.`;
+                : `${step.because.length === 1 ? `Den gule ${a} stenger` : `De gule ${a}-tallene stenger`} de andre tomme rutene i ${the}. Da er det bare én rute igjen til ${a}.`;
         case 'only':
             return fromNotes
                 ? `Se på notatet i ruta. Bare ${a} er igjen, så da må det være ${a}.`
