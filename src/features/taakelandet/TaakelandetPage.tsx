@@ -35,12 +35,11 @@ import { Spill } from './spill';
 import { Vinduer } from './vinduer';
 import './taakelandet.css';
 
-// Prøvebyen: `?by=ny` viser Lyktestad i grått, `&hus=ekte` bytter til husene fra dagens by, og `&natt` begynner om
-// kvelden. Du spiller alene på en kopi, og ingenting lagres. Valget gjelder til siden lastes på nytt, for landet
-// regnes ut én gang.
+// `?by=ny` setter deg ved østporten til Lyktestad, alene og på en kopi, og ingenting lagres. `&hus=ekte` bytter til
+// husene fra Klokkeheim, og `&natt` begynner om kvelden.
 {
     const valg = new URLSearchParams(location.search);
-    NYBY.paa = valg.get('by') === 'ny';
+    NYBY.prove = valg.get('by') === 'ny';
     NYBY.ekte = valg.get('hus') === 'ekte';
     NYBY.natt = valg.has('natt');
 }
@@ -68,7 +67,7 @@ const tjeneren = () => {
 };
 /** Finner eleven og verden, hos tjeneren hvis den svarer. */
 const finnFram = async () => {
-    if (NYBY.paa) return iNybyen();
+    if (NYBY.prove) return iNybyen();
     const adresse = tjeneren();
     if (adresse) {
         const url = `${adresse}?n=${encodeURIComponent(minNokkel())}`,
@@ -190,7 +189,7 @@ export function TaakelandetPage() {
             if (f.timer) s.samfunn.varBorte(f.timer / 8);
             if (f.si) s.tavle.si(`${f.si} Du spiller alene.`, 'varsel');
             if (NYBY.natt) s.himmel.klokke = 20;
-            if (!NYBY.paa)
+            if (!NYBY.prove)
                 s.lagre = () => {
                     lagreSpiller(sp, hvor);
                     lagreVerden(w, hvor);

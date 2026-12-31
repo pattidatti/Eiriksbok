@@ -224,7 +224,7 @@ import { overSkiltet } from './scene/skilt';
 import { bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
-import { NYBY, nybyUtenGress } from './regler/nyby';
+import { BYMIDT, NYBY, nybyUtenGress, utAvByen } from './regler/nyby';
 import { elvFraByen } from './regler/kart';
 import { Nyby } from './scene/nyby';
 
@@ -543,7 +543,6 @@ export class Spill {
         this.mestrene = new Mestrene(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
-        if (NYBY.paa) this.nyby = new Nyby(this);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
         this.staldyr = new Staldyr(this, this.by.stallen);
         this.vakter = new Vakter(this.by.portene, bakke(0, 0));
@@ -570,10 +569,20 @@ export class Spill {
         Klynge.skarphet = hoy ? 1 : 0.5;
         // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
         const { tora } = OYSTED;
+        // Lyktestad er ny. Sto du eller sekken din der det nå er et hus, flyttes dere ut i gata.
+        for (const q of [sp, ...this.hauger.filter((h) => !h.hule)]) {
+            const ut = utAvByen(q.x, q.z, elvFraByen);
+            if (ut) Object.assign(q, ut);
+        }
+        // Står du alt i byen, bygges hele byen nå, så ingen vegger dukker opp rundt deg etterpå.
+        if (NYBY.paa && Math.hypot(sp.x - BYMIDT.x, sp.z - BYMIDT.z) < 450) {
+            this.nyby = new Nyby(this);
+            this.nyby.fortsett();
+        }
         this.flyttTil(
             sp.x,
             sp.z,
-            this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : NYBY.paa ? -0.95 : Math.PI
+            this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : NYBY.prove ? -0.95 : Math.PI
         );
         // Sluttet du på ei brygge eller ei bru, står du oppå den igjen, ikke i vannet under.
         this.oya.begynn();
@@ -3907,6 +3916,9 @@ export class Spill {
             naturtid = klem(6.5 - (performance.now() - fra), 0.8, 4);
             this.natur.voks(this.naa);
             this.by.steg(dt, this.kamera.c);
+            // Byen bygges først når du er på vei dit.
+            if (NYBY.paa && !this.nyby && Math.hypot(j.x - BYMIDT.x, j.z - BYMIDT.z) < 450)
+                this.nyby = new Nyby(this);
             this.nyby?.steg(this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, naturtid);
