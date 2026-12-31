@@ -77,7 +77,7 @@ Alle er grønne på den ferdige videoen: 556 ord, 269 sekunder, 82 % tale, 5 pau
 Jeg har sett hele den første ferdige videoen med ett bilde i sekundet, og de fleste kameraturene i prøvefilmen med to til tre. Dette rettet jeg, og portene så ingen av delene:
 
 - De som ble borte i Srebrenica, var først tegnet med stiplede ansikter som lignet hodeskaller. Nå er de rene omriss uten ansikt (`omriss()` i `verktoy.js`).
-- Det sto «1991» mens Bosnia rev seg løs i 1992, og navnene på folkegruppene gikk over i hverandre. De åtte bitene det gjaldt, er rendret på nytt.
+- Det sto «1991» mens Bosnia rev seg løs i 1992, og «1992» sto igjen over krigen i Slovenia, som var i 1991. I tillegg gikk navnene på folkegruppene over i hverandre. De åtte bitene det gjaldt, er rendret på nytt.
 
 ## Tid
 
