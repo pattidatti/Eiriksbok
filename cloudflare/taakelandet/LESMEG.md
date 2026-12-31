@@ -104,3 +104,7 @@ En beskjed teller som høyst én pakke inn. Skriver 25 elever tre ganger i minut
 ## Dette stoler tjeneren på
 
 Tjeneren setter tak på hvor fort penger og erfaring kan vokse, men sjekker ikke hver ting i sekken. En elev som kan programmere, kan derfor lage seg gjenstander, og bytte dem bort til andre. Ingen kan ødelegge for andres teiger.
+
+## Tomter som er flyttet
+
+Står et hus i veien for noe, flytter tjeneren det når den starter (`flyttBort`). Tomta slik den sto før, legges i tabellen `teigfor`, med samme id som i `teig`, og ingen leser den. Gikk en flytting galt, legges raden tilbake med en endring i tjeneren som kopierer `teigfor` over `teig` (og først retter det som fikk huset til å flytte, ellers flyttes det igjen).

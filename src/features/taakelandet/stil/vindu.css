@@ -60,7 +60,67 @@
     height: min(500px, 100% - 164px);
 }
 .taake-vindu.utbrett.bred {
-    width: min(620px, 100% - 24px);
+    width: min(800px, 100% - 24px);
+    height: min(620px, 100% - 164px);
+    max-height: min(620px, 100% - 164px);
+}
+/* Kantene og hjørnene du drar i for å gjøre vinduet større. */
+.taake-kant {
+    position: absolute;
+    z-index: 6;
+    touch-action: none;
+}
+.taake-kant:is(.v, .h) {
+    top: 34px;
+    bottom: 0;
+    width: 12px;
+    cursor: ew-resize;
+}
+.taake-kant.n {
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 12px;
+    cursor: ns-resize;
+}
+.taake-kant:is(.v, .nv) {
+    left: -8px;
+}
+.taake-kant:is(.h, .nh) {
+    right: -8px;
+}
+.taake-kant:is(.nv, .nh) {
+    bottom: -8px;
+    width: 24px;
+    height: 24px;
+    cursor: nwse-resize;
+}
+.taake-kant.nv {
+    cursor: nesw-resize;
+}
+/* Messingbeslag på hjørnene. De viser at det går an å ta tak der. */
+.taake-kant:is(.nv, .nh)::before {
+    content: '';
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 20px;
+    height: 20px;
+    border: solid #c9a462;
+    border-width: 0 5px 5px 0;
+    border-radius: 0 0 11px;
+    filter: drop-shadow(0 0 1px #160a05) drop-shadow(0 1px 1px #160a05);
+}
+.taake-kant.nv::before {
+    right: auto;
+    left: 1px;
+    border-width: 0 0 5px 5px;
+    border-radius: 0 0 0 11px;
+}
+@media (hover: hover) {
+    .taake-kant:is(.nv, .nh):hover::before {
+        border-color: #f0cf8a;
+    }
 }
 .taake-vindu.sekk.bred {
     width: min(286px, 100% - 24px);
@@ -723,6 +783,25 @@
 }
 /* Fingre trenger større mål enn en mus. */
 @media (pointer: coarse) {
+    .taake-kant:is(.nv, .nh) {
+        width: 36px;
+        height: 36px;
+        bottom: -14px;
+    }
+    .taake-kant.nv {
+        left: -14px;
+    }
+    .taake-kant.nh {
+        right: -14px;
+    }
+    .taake-kant.nh::before {
+        right: 7px;
+        bottom: 7px;
+    }
+    .taake-kant.nv::before {
+        left: 7px;
+        bottom: 7px;
+    }
     .taake-vindu button:not(.lukk, .taake-rute, .naken),
     .taake-vindu > .taake-faner button.paa.paa:not(.lukk),
     .taake-vindu > .taake-faner button:not(.lukk, .taake-rute, .naken) {
@@ -748,6 +827,10 @@
     }
     .taake .taake-bak .taake-vindu.bred {
         height: min(500px, 100% - 250px);
+    }
+    .taake .taake-bak .taake-vindu.utbrett.bred {
+        height: min(620px, 100% - 250px);
+        max-height: min(620px, 100% - 250px);
     }
     .taake .taake-bak .taake-vindu.sekk.bred {
         height: auto;

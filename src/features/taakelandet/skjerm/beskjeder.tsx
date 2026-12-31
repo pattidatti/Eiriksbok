@@ -3,7 +3,7 @@
 import { FERDIKON, useVelg } from '../brukspill';
 import { kjempen, type Motiv } from '../drakt/motiv';
 import { baal, sekkIgjen, straaler } from '../drakt/smaatt';
-import { Mus, type Museknapp } from '../drakt/mus';
+import { Mus, Trackpad, type Museknapp } from '../drakt/mus';
 import { Kjempeas, Livstrek, Stedsmotiv, Tegning } from '../drakt/blekk';
 import { Ferdbilde } from '../drakt/ferdbilde';
 import { Provebilde } from '../drakt/provebilde';
@@ -180,18 +180,24 @@ const MUSVINK: Partial<Record<Vinket['knapp'], Museknapp>> = {
         gaa: 'W',
         spis: 'Q',
     };
+/** Uten mus slår du med J, og ruller med tasten ved siden av. */
+const TRACKPADVINK: typeof TASTVINK = { ...TASTVINK, slag: 'J', rull: 'K' };
 export const Vink = ({ s }: { s: Spill }) => {
     const v = useVelg(s, (q) => q.tavle.s.vink),
-        opptatt = useVelg(s, (q) => !!q.tavle.s.bruk);
+        opptatt = useVelg(s, (q) => !!q.tavle.s.bruk),
+        trackpad = useVelg(s, (q) => q.tavle.s.trackpad),
+        tast = v && (trackpad ? TRACKPADVINK : TASTVINK)[v.knapp];
     return (
         v &&
         v.knapp !== 'bygg' &&
         !opptatt && (
             <div className="taake-vink" key={v.tekst}>
-                {MUSVINK[v.knapp] ? (
-                    <Mus lyser={MUSVINK[v.knapp]} drar={v.knapp === 'styr' || v.knapp === 'se'} />
+                {tast ? (
+                    <kbd>{tast}</kbd>
+                ) : trackpad ? (
+                    <Trackpad />
                 ) : (
-                    <kbd>{TASTVINK[v.knapp]}</kbd>
+                    <Mus lyser={MUSVINK[v.knapp]} drar={v.knapp === 'styr' || v.knapp === 'se'} />
                 )}
                 {v.tekst}
             </div>

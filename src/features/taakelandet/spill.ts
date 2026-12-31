@@ -591,8 +591,10 @@ export class Spill {
                 const v = truffet(this, x, y, finger);
                 if (v) this.sePaa(v);
                 return !!v;
-            }
+            },
+            () => this.tavle.sett({ trackpad: this.styring.trackpad })
         );
+        this.tavle.sett({ trackpad: this.styring.trackpad });
         const passe = () => this.passe();
         window.addEventListener('resize', passe);
         // Mister vi skjermkortet på Høy eller Ultra, var det for mye. Da begynner vi igjen med Vanlig.

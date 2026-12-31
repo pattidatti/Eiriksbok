@@ -52,6 +52,8 @@ export type Teig = {
     klosser?: string;
     hvem: Hvem;
     pris: number;
+    /** Stedet den sto før den ble flyttet fordi den sto i veien for noe. Da får eleven vite det. */
+    fra?: { x: number; z: number };
     /** Mynter andre har lagt igjen. */
     kasse: number;
     /** Hvor kjent teigen er, 0-1. Vokser når alle får bruke den gratis. */
@@ -122,11 +124,17 @@ export const NABOTOMT: Record<'stua' | 'borgen', [number, number]> = {
     stua: [-72, 196],
     borgen: [RAVNEBORG.x, RAVNEBORG.z],
 };
-export const hvorforIkke = (x: number, z: number, andre: { x: number; z: number }[] = []) => {
+/** `grend`: her er det en fast tomt i grenda til en base, så plassen rundt basen er ikke i veien. */
+export const hvorforIkke = (
+    x: number,
+    z: number,
+    andre: { x: number; z: number }[] = [],
+    grend = false
+) => {
     if (Math.hypot(x, z) < BYRADIUS + 70) return 'Det er for nær Klokkeheim.';
     if (Math.hypot(x - DALGROTTA.x, z - DALGROTTA.z) < 65) return 'Det er for nær Dalgrotta.';
     if (
-        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < BASELAND) ||
+        STED.some((s) => s.i && Math.hypot(s.x - x, s.z - z) < (grend ? 78 : BASELAND)) ||
         gardVed(x, z, 56) ||
         gruveVed(x, z, 48)
     )

@@ -184,6 +184,8 @@ export class Merkelag {
         for (const q of s.nett?.teiger.values() ?? [])
             if (K.harSett(q.x, q.z))
                 ut.push({ x: q.x, z: q.z, navn: q.navn, tegn: 'nabo', s: 0.66, pri: 7 });
+        for (const q of S.ledigeTomter)
+            ut.push({ x: q.x, z: q.z, navn: '', tegn: 'hus', s: 0.6, pri: 6 });
         for (const q of s.nett?.prikker ?? [])
             ut.push({ x: q.x, z: q.z, navn: q.navn, tegn: 'venn', s: 0.7, pri: 2.5 });
         if (s.sp.teig)

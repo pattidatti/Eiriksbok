@@ -381,13 +381,14 @@ export class Dagen {
     /* ---------- musa ---------- */
     readonly harMus = matchMedia('(pointer: fine)').matches;
     private musvist = 0;
-    /** Tegnet med musa går bort når eleven holder høyre knapp og snur seg, eller når det har stått lenge nok. */
+    /** Tegnet med musa går bort når eleven snur seg med musa eller to fingre, eller når det har stått lenge nok. */
     private musa(dt: number) {
         const { s } = this,
             g = s.sp.gjort;
         if (g.musa || !this.harMus) return;
         if (s.tavle.s.vink?.knapp === 'styr' && !s.tavle.s.bruk) this.musvist += dt;
-        const drar = s.styring.hoyre && performance.now() / 1000 - s.styring.sistDratt < 0.2;
+        const { hoyre, sistDratt, harSveipet } = s.styring,
+            drar = harSveipet || (hoyre && performance.now() / 1000 - sistDratt < 0.2);
         if (drar || this.musvist > 25) g.musa = 1;
     }
     /** Er det tid for et bål her og nå? */

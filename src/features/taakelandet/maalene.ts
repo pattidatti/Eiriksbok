@@ -643,7 +643,7 @@ export const vinket = (s: Spill): Vink | null => {
             return { knapp: 'bygg', tekst: 'Bygg her' };
         if ((g.bygd ?? 0) < 3) return { knapp: 'bygg', tekst: 'Bygg' };
     }
-    // Vises bare for den som har mus, og bare til hen har snudd seg med den én gang.
+    // Vises bare for den som har mus eller trackpad, og bare til hen har snudd seg med den én gang.
     // Aldri midt i en kamp, i ei hule eller oppå noe annet du skal lese.
     if (
         !g.musa &&
@@ -656,6 +656,6 @@ export const vinket = (s: Spill): Vink | null => {
         !s.skatter.opptatt &&
         !gevinst(s.tavle.s)
     )
-        return { knapp: 'styr', tekst: 'Hold og snu deg' };
+        return { knapp: 'styr', tekst: s.styring.trackpad ? 'Se deg rundt' : 'Hold og snu deg' };
     return null;
 };
