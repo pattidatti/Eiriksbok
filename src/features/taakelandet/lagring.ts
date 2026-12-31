@@ -169,7 +169,8 @@ export const nyttForslag = (b: Bildevalg) => {
 };
 
 /* ---------- hvor vinduene ligger ---------- */
-export type Plass = { x: number; y: number };
+/** `b` og `h` er bredden og høyden, når eleven har dratt i kanten. */
+export type Plass = { x: number; y: number; b?: number; h?: number };
 const PLASSER = 'taakelandet:vinduer';
 export const hentPlasser = (): Record<string, Plass | undefined> => {
     try {

@@ -27,6 +27,7 @@ export const Kartvindu = ({ s, rom }: Felles & { rom?: boolean }) => {
             }
             bred
             utbrett={!rom}
+            strekkbar={!rom}
         >
             <Kart s={s} rom={rom} />
             {rom && (
