@@ -1506,7 +1506,7 @@ export class Spill {
                 igjen
                     ? 'Resten ligger på bakken.'
                     : paaOya_
-                      ? 'Runa tar vare på resten.'
+                      ? 'Runa sender resten til banken i byen.'
                       : 'Resten går i banken din.',
                 !igjen
             );
@@ -2884,10 +2884,12 @@ export class Spill {
         this.fulltid = this.naa;
         if (!trygghet) lyd('nei');
         const storre = this.sp.sekk.length < MAKSSEKK && gjor(this.sp, 'fullsekk') % 2 === 0;
+        const full = this.sp.utstyr.sekk ? 'Sekken er full.' : 'Lommene er fulle.';
+        // Havnet resten et trygt sted, skal du alltid få vite hvor, ellers dukker det opp ting du ikke kjenner.
         this.tavle.si(
-            this.sp.utstyr.sekk
-                ? `Sekken er full. ${storre ? 'På torget får du kjøpt en større.' : hva}`
-                : 'Lommene er fulle. Du trenger en sekk.',
+            trygghet
+                ? `${full} ${hva}`
+                : `${full} ${!this.sp.utstyr.sekk ? 'Du trenger en sekk.' : storre ? 'På torget får du kjøpt en større.' : hva}`,
             trygghet ? 'vanlig' : 'varsel'
         );
     }

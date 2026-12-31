@@ -1067,6 +1067,7 @@ export class Tjener {
             rant: '',
         };
         this.skitten('spiller', j.id, j.l);
+        this.hall.glem(j.id);
         for (const o of this.inne.values()) o.ser.delete(j.id);
         j.ko.push(['forfra']);
         this.tom(j);
