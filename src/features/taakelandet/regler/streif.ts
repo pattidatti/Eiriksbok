@@ -50,15 +50,23 @@ const FRAVEI = 19;
 
 export type Streif = { x: number; z: number; dyr: Dyr; n: number; niva: number; land: Land };
 
+/* Hvem som står hvor. Nye typer legges inn her: i `HVEM` for landet de hører hjemme i, og i `ARTVALG` hvis de
+ * trenger et laveste nivå eller en egen gruppestørrelse. Hvor gruppene står, endrer seg ikke. */
 /** Hvem som streifer i hvert land, og hvor stor del av gruppene de har. */
 // prettier-ignore
-const HVEM: Record<Land, [Dyr, number][]> = {
+export const HVEM: Record<Land, [Dyr, number][]> = {
     dal:   [['ulv', 0.65], ['gloso', 0.35]],
     skog:  [['edderkopp', 0.6], ['ulv', 0.4]],
     kyst:  [['draug', 0.65], ['ulv', 0.35]],
     fjell: [['ulv', 0.8], ['troll', 0.2]],
     ild:   [['gloso', 0.6], ['draug', 0.4]],
     taake: [['edderkopp', 0.55], ['draug', 0.45]],
+};
+/** Fra hvilket nivå de finnes, hvor mange det høyst er av dem, og hvem som står der når stedet er for lett. */
+export const ARTVALG: Partial<Record<Dyr, { fra?: number; maks?: number; ellers?: Dyr }>> = {
+    // Glosoa stormer, og trollet tåler mye. Den som er ny, får noe lettere.
+    gloso: { fra: 3, maks: 2, ellers: 'ulv' },
+    troll: { fra: 12, maks: 1, ellers: 'ulv' },
 };
 
 let historier: ReturnType<typeof HISTORIESTEDER> | undefined;
@@ -129,12 +137,15 @@ const finn = (i: number, j: number): Streif | null => {
             dyr = d;
             break;
         }
-    // Glosoa stormer, og trollet tåler mye. Den som er ny, får noe lettere.
-    if ((dyr === 'gloso' && niva < 3) || (dyr === 'troll' && niva < 12)) dyr = 'ulv';
+    let valg = ARTVALG[dyr];
+    if (valg?.fra && niva < valg.fra) {
+        dyr = valg.ellers ?? 'ulv';
+        valg = ARTVALG[dyr];
+    }
     const r = rutetall(i, j, 95),
         // Nybegynnerne møter en eller to. Lenger ute er de to eller tre.
-        n = dyr === 'troll' ? 1 : niva < 3 ? (r < 0.6 ? 1 : 2) : r < (niva < 10 ? 0.8 : 0.6) ? 2 : 3;
-    return { x, z, dyr, n: dyr === 'gloso' ? Math.min(2, n) : n, niva, land };
+        n = niva < 3 ? (r < 0.6 ? 1 : 2) : r < (niva < 10 ? 0.8 : 0.6) ? 2 : 3;
+    return { x, z, dyr, n: Math.min(valg?.maks ?? 3, n), niva, land };
 };
 
 const MINNE = new Map<number, Streif | null>();
