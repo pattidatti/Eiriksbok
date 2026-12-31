@@ -59,6 +59,10 @@ class Maskin {
         this.ut = [];
         if (hoert) this.t.gikk(this.id);
     }
+    losne() {
+        losne(this.sp);
+        this.lagre();
+    }
     lagre() {
         this.disk = kopi(this.sp);
         this.ut.push(['lagre', { ...kopi(this.sp), teig: null }]);
@@ -87,18 +91,17 @@ class Maskin {
         if (u[0] === 'handel') {
             this.bud = u[1];
             this.mitt = [u[4][0], u[4][1]];
-            if (this.sp.bytte && !erHallaas(this.sp.bytte) && this.sp.bytte.id < u[1])
-                (losne(this.sp), this.lagre());
+            if (this.sp.bytte && !erHallaas(this.sp.bytte) && this.sp.bytte.id < u[1]) this.losne();
         } else if (u[0] === 'handelslutt') {
             this.bud = 0;
-            if (this.sp.bytte && !erHallaas(this.sp.bytte)) (losne(this.sp), this.lagre());
+            if (this.sp.bytte && !erHallaas(this.sp.bytte)) this.losne();
         } else if (u[0] === 'byttet') {
             if (fullfor(this.sp, { id: u[1], faar: u[2], penger: u[3] })) {
                 this.fikk++;
                 this.bud = 0;
                 this.lagre();
             }
-        } else if (u[0] === 'byttnei' && this.sp.bytte?.id === u[1]) (losne(this.sp), this.lagre());
+        } else if (u[0] === 'byttnei' && this.sp.bytte?.id === u[1]) this.losne();
     }
 }
 const eier = (s: Spiller, t: Tingen | 'penger') =>
