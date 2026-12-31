@@ -126,14 +126,24 @@ Hjemmet skal være **bedre enn byen**, aldri nødvendig. Gruvene kom først.
 
 Én malm per stein. Steinen går i stykker for hvert slag, forsvinner når den er tom, og kommer tilbake etter en fast tid. Bedre hakke gir fart, og nivået sier hva du klarer. Hver gruve ligger ved den basen der malmen trengs, se `VERDENSPLAN.md`, del 3.
 
-| Gruve          | Hvor                      | Malm        | Grave | Tilbake etter |
-| -------------- | ------------------------- | ----------- | ----- | ------------- |
-| Kobbergruva    | Rett utenfor vestporten   | Kobber      | 1     | 30 s          |
-| Jerngruva      | Ved Passet på Fjellet     | Jern        | 12    | 50 s          |
-| Frostgruva     | Ved Isen på Fjellet       | Iskrystall  | 8     | 40 s          |
-| Glogruva       | Ved Askeveien i Ildlandet | Varmestein  | 24    | 65 s          |
-| Edelsteingruva | Ved Glohavna i Ildlandet  | Edelsteiner | 40    | 65 s          |
-| Stjernegruva   | Ved Sørtåka               | Stjernemalm | 32    | 70 s          |
+| Gruve              | Hvor                      | Malm        | Grave | Tilbake etter |
+| ------------------ | ------------------------- | ----------- | ----- | ------------- |
+| Kobbergruva        | Rett utenfor vestporten   | Kobber      | 1     | 30 s          |
+| Jerngruva          | Ved Passet på Fjellet     | Jern        | 12    | 50 s          |
+| Frostgruva         | Ved Isen på Fjellet       | Iskrystall  | 8     | 40 s          |
+| Glogruva           | Ved Askeveien i Ildlandet | Varmestein  | 24    | 65 s          |
+| Edelsteingruva     | Ved Glohavna i Ildlandet  | Edelsteiner | 40    | 65 s          |
+| Stjernegruva       | Ved Sørtåka               | Stjernemalm | 32    | 70 s          |
+| Trappebruddet      | Ved Åsene                 | Kobber      | 1     | 30 s          |
+| Den druknede gruva | Ved Elva                  | Kobber      | 1     | 30 s          |
+| Stillasgruva       | Ved Fossen på Fjellet     | Jern        | 12    | 50 s          |
+| Lavarøret          | På veien mot Krateret     | Varmestein  | 24    | 65 s          |
+| Geoden             | Over Glohavna             | Edelsteiner | 40    | 65 s          |
+| Beinrommet         | Ved Østtåka               | Stjernemalm | 32    | 70 s          |
+| Krystallskogen     | Ved Nordtåka              | Stjernemalm | 32    | 70 s          |
+| Steinstubben       | Ved Vesttåka              | Stjernemalm | 32    | 70 s          |
+
+De åtte siste kom 31. desember 2026, etter ønske fra Eirik om flere og ulike gruver. Formene deres ligger i `scene/gruvevarianter.ts`. Skogen og Kysten har fortsatt ingen gruve, for der er det tre, skinn og ting fra havet som er materialene.
 
 - Malmen stikker ut av berget, aldri i en ring. Hver gruve har sin egen form: en knaus, en gang inn i fjellet, en hule under breen, søyler med glød bak, falne stjerner i et stup og ei grotte der taket har rast. De ligger inntil ekte fjellvegger i landet. Er du på nivået gruva er laget for, venter du under 15 sekunder etter en runde.
 - Hvert slag er ett trykk, eller du holder knappen inne. Grus spruter litt før en stein er tilbake.

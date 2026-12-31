@@ -1,12 +1,30 @@
 // Gruvene slik de ser ut: berget folk har hakket i, gangen inn, skinnene, vogna full av malm, lykta og verktøyet.
 
 import * as T from 'three';
-import { HAKKET, iGruva, type Gruve } from '../regler/gruver';
+import { HAKKET, iGruva, type Gruve, type Gruvesak } from '../regler/gruver';
 import { bakke } from '../regler/kart';
 import { bland, jevn, stoy } from '../regler/tall';
 import { fro, kvalitet, ny, tilf, type Bygg } from './bygg';
 import { ball, ring, stang } from './former';
 import { Klump, aare, mellom, somBerg, soyle, type Maling } from './malmsteiner';
+import {
+    type Berget,
+    dammen,
+    geodefyll,
+    glassflak,
+    hulrom,
+    kran,
+    krystaller,
+    lavaror,
+    raset,
+    ribbeina,
+    rottene,
+    skallen,
+    stillas,
+    stubben,
+    trapp,
+    vannhjul,
+} from './gruvevarianter';
 
 const TOMMER = ['#8a5d3a', '#7a5233', '#9a6b43'],
     JERN = '#4a4756',
@@ -327,6 +345,89 @@ const BERG: Record<Gruve['berg'], Bergfarge> = {
         frisk: '#9b8a92',
         aare: '#e58bb0',
     },
+    skifer: {
+        mork: '#8f7f68',
+        lys: '#cdbb98',
+        topp: '#8fa658',
+        dekke: 0.4,
+        frisk: '#dccaa6',
+        aare: '#c4683a',
+    },
+    irr: {
+        mork: '#4f6a60',
+        lys: '#9aa996',
+        topp: '#6f9a52',
+        dekke: 0.7,
+        frisk: '#79a08d',
+        aare: '#3fc4a4',
+    },
+    rust: {
+        mork: '#5f3d35',
+        lys: '#a8705a',
+        topp: '#eef3f8',
+        dekke: 0.85,
+        frisk: '#c07f5e',
+        aare: '#dfe6ee',
+    },
+    obsidian: {
+        mork: '#232127',
+        lys: '#5c5864',
+        topp: '#3a373f',
+        dekke: 0.3,
+        frisk: '#47434e',
+        aare: '#ff7a28',
+    },
+    geode: {
+        mork: '#4a3d42',
+        lys: '#84727a',
+        topp: '#a08d8c',
+        dekke: 0.5,
+        frisk: '#a07f8c',
+        aare: '#fff6ee',
+    },
+    bein: {
+        mork: '#4a4358',
+        lys: '#8d849f',
+        topp: '#5fa598',
+        dekke: 0.5,
+        frisk: '#a79cb8',
+        aare: '#8ff0e6',
+    },
+    krystall: {
+        mork: '#3d4470',
+        lys: '#7f8cc4',
+        topp: '#8fd8dc',
+        dekke: 0.45,
+        frisk: '#98a4e0',
+        aare: '#c9fffa',
+    },
+    stubbe: {
+        mork: '#4c4460',
+        lys: '#9a8db0',
+        topp: '#5fa598',
+        dekke: 0.6,
+        frisk: '#a395ba',
+        aare: '#8ff0e6',
+    },
+};
+/** Der gangen, hullet eller stillaset står, er berget hakket flatt. */
+const AAPNING: Gruvesak[] = ['gang', 'glugge', 'ras', 'ror', 'hul', 'stillas'];
+/** Tingene som er en ferdig modell og bare settes ned. */
+const MODELL: Partial<Record<Gruvesak, (g: Gruve, lass: string[]) => Bygg>> = {
+    gang: () => gang(),
+    glugge: (g) => (g.berg === 'is' ? ishule() : glugge()),
+    stige: () => stige(),
+    bukk: () => loftebukk(),
+    lykt: () => lyktestolpe(),
+    vogn: (g, lass) => malmvogn(lass, !g.skinner),
+    kran,
+    ras: raset,
+    dam: dammen,
+    hjul: vannhjul,
+    stillas,
+    ror: lavaror,
+    skalle: skallen,
+    hul: hulrom,
 };
 const GRAD = Math.PI / 180;
 /**
@@ -376,13 +477,15 @@ export function* gruvebygg(g: Gruve, lass: string[]): Generator<undefined, T.Buf
             snitt = [
                 ...g.aarer.filter((q) => q[1] === i).map((q) => q[2] * GRAD),
                 ...g.pynt
-                    .filter(
-                        ([q, pa, pc]) =>
-                            (q === 'gang' || q === 'glugge') && Math.hypot(pa - a, pc - c) < r
-                    )
+                    .filter(([q, pa, pc]) => AAPNING.includes(q) && Math.hypot(pa - a, pc - c) < r)
                     .map(() => 0),
-            ].map((v) => g.vend + v);
+                // Den største geoden er delt på midten.
+                ...(g.berg === 'geode' && !i ? [0] : []),
+            ].map((v) => g.vend + v),
+            her_: Berget = { x, y, z, her, r, h, vend: g.vend };
         somBerg(() => {
+            if (g.berg === 'skifer') return trapp(b, her_, F.mork, F.lys, F.frisk, F.topp);
+            if (g.berg === 'stubbe' && !i) return stubben(b, her_, snitt);
             if (g.berg === 'basalt') {
                 const S = 0.94;
                 for (let u = -9; u <= 9; u++)
@@ -421,12 +524,16 @@ export function* gruvebygg(g: Gruve, lass: string[]): Generator<undefined, T.Buf
             const k = new Klump(
                 r,
                 [x, bland(y, her, 0.5) + h * 0.16, z],
-                [1, (h * 0.84) / r, 1],
+                // Krystallene og flakene er høye. Berget under dem er lavere.
+                [1, (h * (g.berg === 'krystall' || g.berg === 'obsidian' ? 0.5 : 0.84)) / r, 1],
                 g.berg === 'is' ? 0.2 : 0.17,
                 g.berg === 'is' ? 13 : 10
             );
             for (const v of snitt) k.slaaAv(Math.sin(v), 0.1, Math.cos(v), HAKKET);
             k.legg(b, maling, kvalitet.hoy ? 9 : 6);
+            if (g.berg === 'geode' && !i) geodefyll(b, her_);
+            if (g.berg === 'krystall') krystaller(b, her_);
+            if (g.berg === 'obsidian') glassflak(b, her_);
             // Ras og løse steiner ved foten, så berget ikke stikker rett opp av bakken.
             for (let q = 0; q < 6; q++) {
                 const v = tilf() * 6.283,
@@ -453,27 +560,11 @@ export function* gruvebygg(g: Gruve, lass: string[]): Generator<undefined, T.Buf
             r = g.vend + vri * GRAD;
         if (hva === 'haug') somBerg(() => haugen(b, maling, F, lass, a, c, plass));
         else if (hva === 'bue') somBerg(() => buen(b, maling, a, c, plass));
-        else
-            b.del(
-                hva === 'gang'
-                    ? gang()
-                    : hva === 'glugge'
-                      ? g.berg === 'is'
-                          ? ishule()
-                          : glugge()
-                      : hva === 'stige'
-                        ? stige()
-                        : hva === 'bukk'
-                          ? loftebukk()
-                          : hva === 'lykt'
-                            ? lyktestolpe()
-                            : malmvogn(lass, !g.skinner),
-                x,
-                y - 0.04,
-                z,
-                r
-            );
+        else if (hva === 'ribbein') somBerg(() => ribbeina(b, a, c, plass));
+        else b.del(MODELL[hva]!(g, lass), x, y - 0.04, z, r);
+        yield;
     }
+    if (g.berg === 'stubbe') somBerg(() => rottene(b, g.fjell, plass));
     if (g.skinner) skinnene(b, g.skinner, plass);
     return b.geo(0.12);
 }
@@ -484,6 +575,14 @@ const GRUVEFRO: Record<string, number> = {
     stjerne: 946,
     edelstein: 958,
     frost: 967,
+    trappene: 971,
+    dammen: 982,
+    stillaset: 993,
+    lavaroret: 1004,
+    geoden: 1015,
+    beina: 1026,
+    krystallene: 1037,
+    stubben: 1048,
 };
 type Plass = (a: number, c: number) => [number, number, number];
 /** Haugen med stein som er båret ut. Litt malm er blitt med på lasset. */
