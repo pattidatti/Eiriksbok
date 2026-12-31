@@ -1,9 +1,8 @@
 // Det sekken og benkene sier om utstyr: hva du kan få i neste omgang, hvor du lager det, og hva det gir.
 
 import { describe, expect, it } from 'vitest';
-import { bedre, eies, hvor, navnPaa, synlige, veien } from '../oppskrift';
+import { bedre, eies, hvor, navnPaa, veien } from '../oppskrift';
 import {
-    FASTE,
     PLASSER,
     eid,
     eide,
@@ -197,25 +196,6 @@ describe('de nye plassene på kroppen', () => {
         expect(pris(3)).toEqual({ jernbarre: 7, skinn: 4 });
         expect(pris(4)).toEqual({ varmestein: 12, jernbarre: 6 });
         expect(pris(5)).toEqual({ stjernemalm: 10, jernbarre: 6 });
-    });
-    it('kommer fram når du kan lage noe til dem', () => {
-        const s = ny();
-        expect(synlige(s).sort()).toEqual([...FASTE].sort());
-        s.gjort.iland = 1;
-        expect(synlige(s)).not.toContain('stovler');
-        s.xp.sy = xpFor(6);
-        expect(synlige(s)).toContain('stovler');
-        expect(synlige(s)).not.toContain('kappe');
-        const vunnet = { ...s, gjort: { ...s.gjort, 'skatt:gullkappe': 1 } };
-        expect(synlige(vunnet)).toContain('kappe');
-        // Til ringer og amuletter finnes det ingenting ennå.
-        s.xp.sy = xpFor(50);
-        expect(synlige(s)).toContain('kappe');
-        for (const k of ['amulett', 'ring1', 'ring2'] as const) {
-            expect(synlige(s)).not.toContain(k);
-            s.utstyr[k] = 1;
-            expect(synlige(s)).toContain(k);
-        }
     });
     it('tar vare på det du hadde, så du kan bytte tilbake', () => {
         const s = ny();
