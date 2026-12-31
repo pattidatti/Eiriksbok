@@ -69,3 +69,59 @@ Fra Store norske leksikon (Odovaker, Det vestromerske rike, vandaler, Konstantin
 Nyskrevet, 108 slag i minuttet, i d-dorisk, med harpe, fløyte, pizzicato, fagott, horn og håndtromme. Småstein rasler hver gang noe faller, bygges eller skifter. Temaet til gutten kommer igjen i dur til slutt. Musikken ligger 19,6 dB og effektene 22,3 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet 1,3 ganger i filmens egen `lyd.py`.
 
 Ett opptak, godkjent av stemmejobben. Talegjenkjenning på miksen fant 492 av 532 ord første gang. 13 av dem som manglet, var slutten av replikk 14 (1:52), og de ble hørt da jeg prøvde bare den biten. Resten er stort sett småord og skrivemåter.
+
+## Porter og kontroll
+
+Alle er grønne på den ferdige videoen: 532 ord, 229 sekunder, 83 % tale, 5 pauser på minst tre sekunder, 0 harde klipp, bevegelse 5,8 mens stemmen snakker (minst 4), noe tydelig skjer i 93 % av replikkene, ingen svarte eller hvite bilder, og 0,3 sekunder som lengste stille bilde.
+
+**`sammenlign.py` er rød på to av 57 bilder:** 27,7 ved 3:40 og 24,6 ved 3:44 (grensen er 18). Begge er i sluttscenen, mens steinene flyr løst. Nettleseren hos GitHub legger noen få steiner annerledes enn den i skyøkta, og da får steinene andre plasser i svermen. Jeg så på bildene: det mangler ingenting. Skjøtene mellom bitene er målt, og ingen av dem gir et hopp. De andre bildene har høyst 6,8.
+
+Jeg har sett hele den første ferdige videoen med ett bilde i sekundet, og de nye bitene med to i sekundet. Dette rettet jeg, og portene så ingen av delene:
+
+- Skilt og bobler dekket ansikter i seks scener.
+- To ting ble borte når filmen ble delt i biter, fordi de var tegnet to steder med samme navn.
+- Månen sto foran husene.
+- Fjæra dekket «REX», og haugen med steiner byttet farge på ett bilde. Seks biter ble rendret på nytt.
+
+## Tid
+
+| | |
+|---|---|
+| Fra start til første rendring | 09.31 til 10.00 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | 23 minutter |
+| Venting på to andre filmer, og ny rendring av seks biter | 10.26 til 11.03 UTC |
+| Et bilde i 1080p i skyøkta | 0,6 til 1 sekund |
+| Et bilde i 1080p hos GitHub | 1,3 til 1,7 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
+
+Jeg startet den andre rendringen mens `klipp-haimusikk` rendret, fordi jeg pushet før jeg leste svaret på sjekken. Den ble avbrutt etter kort tid, og jeg ventet på tur.
+
+## Miniatyr
+
+Keiserhodet som går i oppløsning, med «Falt det?». Det andre forslaget var gutten på gullbunn med «Siste keiser?». Det første viser spørsmålet i bildet og er lettere å lese i minste størrelse.
+
+## Fornøyd med
+
+- Materialet. Steinene følger kantene, og gullet skinner uten å flimre.
+- Kartet som faller fra hverandre stein for stein.
+- Kongen som stiller seg opp mellom statuene, og statuene som titter på ham.
+- Slutten, der keiseren blir til jenta.
+
+## Ikke bra nok
+
+- Alle beveger armene likt, og albuene peker rett ut når folk står stille.
+- Tronsalen er i bildet i rundt 40 sekunder til sammen, og hallen til kongen ligner på den.
+- Langt hår med skjegg kan se ut som en hette på små figurer.
+- Fra 0:18 til 0:20 er det bare et spørsmålstegn og to hender i bildet.
+- Fjæra dekker «476» et øyeblikk ved 3:27.
+- Porten fant to replikker med lite bevegelse: 0:02 og 0:40.
+- Kongen og slegga står nesten likt i tre sekunder ved 2:18.
+
+## Ikke sjekket
+
+- Ingen har hørt lyden. Lytt gjerne til «Odovaker», «Ward-Perkins» og «Romulus Augustulus», og til om raslingen av stein blir for mye.
+- Filmen er sett som bilder, ikke i vanlig fart.
+- Nettsiden og testene er ikke kjørt lokalt. Lint kjører på GitHub.
+
+## Endret utenfor filmens mappe
+
+Artikkelen (se over), den nye stilen `stiler/mosaikk.js`, arket `stiler/referanser/romerriket.jpg` og en linje i `stiler/STILER.md`.

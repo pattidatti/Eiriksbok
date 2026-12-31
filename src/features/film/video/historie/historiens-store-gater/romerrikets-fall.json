@@ -1,0 +1,38 @@
+{
+  "film": "romerriket",
+  "tittel": "Romerrikets fall: falt det egentlig?",
+  "kilde": "/historie/historiens-store-gater/romerrikets-fall",
+  "varighet": 228.87,
+  "laget": "2026-12-31T11:06:50Z",
+  "utgave": "ba83705a875d",
+  "kapitler": [
+    {
+      "navn": "Gutten med kronen",
+      "start": 0
+    },
+    {
+      "navn": "Et rike i to deler",
+      "start": 26.4
+    },
+    {
+      "navn": "Hærføreren tar over",
+      "start": 65.5
+    },
+    {
+      "navn": "Ja, det falt!",
+      "start": 94
+    },
+    {
+      "navn": "Nei, det ble noe nytt",
+      "start": 123.3
+    },
+    {
+      "navn": "Hva måler du?",
+      "start": 151.4
+    },
+    {
+      "navn": "Halvdelen som ble stående",
+      "start": 189
+    }
+  ]
+}
