@@ -20,9 +20,9 @@ Læreboken flytter fra `bok.haaland.de` til `lærmeg.no`. Maskiner skriver den n
    <https://laermeg.eiriksbok.workers.dev>. Elevene merker ingenting.
 2. **Flytt styringen av domenet til Cloudflare.**
    - Cloudflare: «Add a domain», `xn--lrmeg-sra.no`, gratisplanen. Du får to navnetjenere.
-   - Domeneshop: slå av DNSSEC for lærmeg.no først. Det var på 2026-12-31. Bytter du navnetjenere
-     uten å slå det av, slutter domenet å virke.
-   - Domeneshop: bytt navnetjenerne til de to fra Cloudflare. Det kan ta opptil et døgn.
+   - Domeneshop: «Mine domener», lærmeg.no, «Navnetjenere». Slå av DNSSEC, og vent et døgn.
+     Det var på 2026-12-31. Byttes navnetjenerne for tidlig, kan domenet slutte å virke for noen.
+   - Domeneshop: bytt så navnetjenerne til de to fra Cloudflare. Det kan ta opptil et døgn.
 3. **Koble domenet til boken.** Når Cloudflare viser domenet som «Active», tas `#` bort foran
    `routes` i `cloudflare/bok/wrangler.toml`, og `cloudflare/www/` legges ut. Stopper det på
    tilgang, må nøkkelen `CLOUDFLARE_API_TOKEN` få «Zone, Workers Routes, Edit» for domenet.
