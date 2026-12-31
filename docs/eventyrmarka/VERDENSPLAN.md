@@ -111,6 +111,16 @@ Tussene skal ikke være svaret overalt. Trenger du fiender et sted, velg den som
 - Glosoa stormer rett fram. Gå ett skritt til siden, så løper hun forbi og blir stående og pese. Treffer hun en vegg eller et tre, blir hun svimmel. Hun kommer først fra nivå 3.
 - Draugen er treg, men faller i en haug og reiser seg igjen til du knuser haugen. Ligger det beinhauger i bakken, våkner de når noen løper forbi. Den hører til ved kysten, i vann og i gamle graver.
 
+### Alltid noe å slåss mot
+
+Ute i landet står det små grupper på en til tre fiender omtrent hver 30. meter, også rett utenfor Byen
+(`regler/streif.ts`). De er lavest nivå nær Byen og følger nivået på stedet. Gruppene ser litt kortere enn andre
+fiender, så eleven velger selv om hen går bort til dem.
+
+- Veiene, basene, tomtene, gårdene, gruvene, hulene og historiene er fredet. Lager du et nytt sted utenom disse,
+  skal det inn i `opptatt()` i `regler/streif.ts`, eller i `HISTORIESTEDER` i `regler/tomter.ts`.
+- Er en gruppe slått, er plassen tom i fire minutter.
+
 ### Fra land til land
 
 | Fra → til           | Hva du mangler                     | Slik kommer du dit                                                                             |

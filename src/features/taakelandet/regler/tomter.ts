@@ -114,7 +114,7 @@ export const paaFeltet = (x: number, z: number, kant: number) =>
     TRYGGE.some((t) => Math.hypot(t.x - x, t.z - z) < TEIGSIDE / 2 + kant);
 
 /** Steder der det skjer noe i en historie, og hvor langt unna midten av en tomt må ligge. */
-const HISTORIESTEDER = (): [P, number][] => [
+export const HISTORIESTEDER = (): [P, number][] => [
     [BRUA, 70],
     [HAUGEN, 60],
     [BORGHILD, 40],

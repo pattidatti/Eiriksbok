@@ -410,7 +410,14 @@ export class Nett {
                 if (u[1] && paaOya(s.sp)) return;
                 if (u[1]) {
                     this.styrt = true;
-                    const l = s.fiender.liste.filter((k) => k.t !== 'dod').map(kort),
+                    // Tjeneren tar imot høyst 60, så de nærmeste går først.
+                    const nar = (k: { x: number; z: number }) =>
+                            Math.hypot(k.x - s.jeg.x, k.z - s.jeg.z),
+                        l = s.fiender.liste
+                            .filter((k) => k.t !== 'dod')
+                            .sort((a, b) => nar(a) - nar(b))
+                            .slice(0, 60)
+                            .map(kort),
                         m = s.hule ? undefined : s.villmark.leder.deles();
                     // Også den som er på vei opp akkurat nå.
                     for (const id of s.brutroll.her
