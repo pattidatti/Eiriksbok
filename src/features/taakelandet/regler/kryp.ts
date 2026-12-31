@@ -415,8 +415,8 @@ export const saarbar = (k: Kryp) =>
 export const KONGEDEL = { gryte: 0.68, kappe: 0.34 };
 export const harGryta = (k: Kryp) => k.liv > k.maks * KONGEDEL.gryte;
 export const harKappa = (k: Kryp) => k.liv > k.maks * KONGEDEL.kappe;
-/** Farten når kongen stuper, hvor lenge han holder på, og hvor lenge han er svimmel etterpå. */
-export const STUP = { fart: 12.5, tid: 1.6, svimmel: 3.6, hvert: 5.5, varsel: 0.95 };
+/** Farten når kongen stuper, hvor lenge han holder på, hvor lenge han er svimmel etterpå, og hva det koster å stå i veien. */
+export const STUP = { fart: 12.5, tid: 1.6, svimmel: 3.6, hvert: 5.5, varsel: 0.95, skade: 7 };
 /** Hver gang kongen mister noe, kommer det to tusser løpende. Svarer med de nye. */
 export const kongenRoper = (l: Kryp[]): Kryp[] => {
     const k = l.find((q) => q.konge && q.t !== 'dod');
@@ -1161,11 +1161,13 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                 k.teller = -1;
                 if (k.konge && k.slag === 2) {
                     k.tid = STUP.tid;
+                    // Farten må være der med en gang, ellers ser det ut som om han står mot en vegg.
+                    k.vx = Math.sin(k.r) * STUP.fart;
+                    k.vz = Math.cos(k.r) * STUP.fart;
                     break;
                 }
                 if (stormlop(k)) {
                     k.tid = STORM.tid;
-                    // Farten må være der med en gang, ellers ser det ut som om hun står mot en vegg.
                     k.vx = Math.sin(k.r) * STORM.fart;
                     k.vz = Math.cos(k.r) * STORM.fart;
                     break;
@@ -1220,7 +1222,7 @@ export const stegKryp = (k: Kryp, dt: number, o: Omgivelse, hendt: Treff[]) => {
                         hendt.push({
                             slag: 'treff',
                             mal: m.id,
-                            skade: KONGESKADE,
+                            skade: STUP.skade,
                             fra: k,
                             kast: 12,
                         });

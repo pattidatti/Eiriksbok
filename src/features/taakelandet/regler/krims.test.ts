@@ -231,6 +231,16 @@ describe('Kong Krimskrams', () => {
         expect(k.tid).toBeGreaterThan(STUP.svimmel - 0.5);
         expect(saarbar(k)).toBe(2);
     });
+    it('tar fart og løper et godt stykke før veggen stopper ham', () => {
+        const { h, k } = kongen(),
+            jeg = { x: k.x + 11, z: k.z };
+        for (let i = 0; i < 900 && !(k.t === 'slag' && k.slag === 2); i++) steg(h, k, jeg, 1 / 60);
+        expect(k.slag).toBe(2);
+        const fra = { x: k.x, z: k.z };
+        jeg.z += 6;
+        steg(h, k, jeg, STUP.tid);
+        expect(Math.hypot(k.x - fra.x, k.z - fra.z)).toBeGreaterThan(5);
+    });
     it('tåler mer så lenge han har gryta på hodet', () => {
         const { k } = kongen();
         k.t = 'jag';
