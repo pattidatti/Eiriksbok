@@ -223,7 +223,7 @@ import { Tallene } from './tallene';
 import { Fiendelapper } from './scene/fiendelapper';
 import { Navnelapper, navngi } from './scene/navnelapper';
 import { overSkiltet } from './scene/skilt';
-import { bysted, enSom } from './regler/byfolk';
+import { bysted, enSom, HJELPERE } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
 import { BYMIDT, NYBY, nybyUtenGress, utAvByen } from './regler/nyby';
@@ -3626,8 +3626,18 @@ export class Spill {
                 this.funn.bruk() ??
                 this.samfunn.bruk() ??
                 this.baatturen.bruk();
-            const s = b ? null : this.sonen();
-            if (s) b = this.sonebruk(s);
+            const s = b ? null : this.sonen(),
+                // Står du nærmere en av hjelperne enn benken, er det hen du vil snakke med.
+                h = b ? null : this.byliv.hjelper(j);
+            if (h && (!s || h.d < Math.hypot(s.x - j.x, s.z - j.z)))
+                b = {
+                    tekst: `Snakk med ${HJELPERE[h.id].navn}`,
+                    gjor: () => {
+                        this.vendMot(h.f);
+                        this.byliv.prat(h.id, h.f);
+                    },
+                };
+            else if (s) b = this.sonebruk(s);
             b ??= this.villmark.bruk();
         }
         // Står en hel klasse på brygga til Nils, er det fisken knappen gjelder.
