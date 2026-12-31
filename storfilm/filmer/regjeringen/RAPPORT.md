@@ -63,15 +63,24 @@ Alt er fra Store norske leksikon og stortinget.no, som står i kildelista fra f�
 
 Nyskrevet, 112 slag i minuttet, F-dur og d-moll, med pizzicato, fagott, klarinett, tuba og visper. Sofaen har sitt eget tema på fagott. Når noen drar i spaken, stiger en tremolo, og så smeller luka. På Svalbard er trommene og temaet borte. Musikken ligger 20,4 dB og effektene 20,7 dB under stemmen. `NIVÅ` er ikke endret, men effektene er løftet 1,3 ganger i filmens egen `lyd.py`.
 
-KLANG_HER Talegjenkjenning på miksen, én replikk om gangen, fant 486 av 502 ord. Resten er stort sett småord og skrivemåter. Slutten av replikk 25 (3:16) ble ikke hørt første gang. Jeg byttet en lyd der, og da ble den hørt.
+Ett opptak, og stemmejobben målte 0,6 for bytte av klang (grensen er 1,2). Talegjenkjenning på miksen, én replikk om gangen, fant 492 av 502 ord. Resten er stort sett småord og skrivemåter. Slutten av replikk 25 (3:16) ble ikke hørt første gang. Jeg byttet en lyd der, og da ble den hørt.
 
 ## Porter og kontroll
 
-PORTER_HER
+Alle er grønne på den ferdige videoen: 502 ord, 236 sekunder, 78 % tale, 5 pauser på minst tre sekunder, 0 harde klipp, bevegelse 4,8 mens stemmen snakker (minst 4), noe tydelig skjer i 97 % av replikkene, ingen svarte eller hvite bilder, og 1,0 sekund som lengste stille bilde. Kameraet verken nøler eller haster. `sammenlign.py` på 59 bilder (ett hvert fjerde sekund) ga største avvik 7,8 (grensen er 18).
+
+Første prøvefilm var rød: bevegelse 2,5 og 76 %. Da ble hendelsene i bildet større, ikke kameraet.
+
+Jeg har sett hele den første ferdige videoen med ett bilde i sekundet, og 40 sekunder av den med tre i sekundet. Kameraturene er sett med tre i sekundet i prøvefilmen. **I den første videoen bladde kalenderen om igjen til uke 3, arkene var blanke i 1963, og på linja sto det «Venstre», som også er navnet på et parti i Lyngs regjering.** Portene så det ikke. De tre bitene er rendret og sett på nytt.
 
 ## Tid
 
-TID_HER
+| | |
+|---|---|
+| Fra start til første rendring | 03.31 til 04.02 UTC |
+| Første kjøring hos GitHub, medregnet lyd og montering | 32 minutter. Monteringen begynte 04.31, lenge etter de siste bitene |
+| Et bilde i 1080p i skyøkta | 0,7 sekunder |
+| Et bilde i 1080p hos GitHub | 1,2 til 1,7 sekunder (stikkprøve på 6 av 48 biter). Grensen er 6 |
 
 ## Miniatyr
 
@@ -91,7 +100,7 @@ Gerhardsen faller med sofaputene, og ordene er «2 var nok». Det andre forslage
 - Figurene er små når både sofaen og Stortinget skal være med.
 - Når en ny regjering heises opp, er den gamle så vidt på vei ut i støvet (2:11 og 3:21).
 - Nesen er en flat skygge, også når hodet er snudd.
-- De yttterste på balkongen blir litt kuttet av bildekanten.
+- De ytterste på balkongen blir litt kuttet av bildekanten.
 - Porten fant én replikk med lite bevegelse: 3:26, med de tre bildene på veggen.
 
 ## Ikke sjekket
