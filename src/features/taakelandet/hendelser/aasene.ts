@@ -57,6 +57,8 @@ import { Fortelling, L, type Baal, type Handling, type Skritt } from './fortelli
 
 const ved = fraBasen(AASENE),
     ved2 = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z }),
+    /** Langs veien, et stykke før vogna. */
+    VEIKANTEN = ved2(VOGNA, -52, 0),
     /** Der de står i basen: rundt bålet. */
     TORGEIRS = ved(-3.8, 3.2),
     JORUNNS = ved(3.4, 3.4),
@@ -65,6 +67,8 @@ const ved = fraBasen(AASENE),
     SPEILET = ved2(STORVARDEN, 3.6, 4.4),
     TOPPEN = ved2(STORVARDEN, -3.4, 4.6),
     ASKA = ved2(FALSK, 2.6, 2.2),
+    /** Her åpner du grinda. Det er hit pila viser, så knappen må være her. */
+    FORAN_GRINDA = ved2(GRINDA, -3.4, 0),
     /** Så langt fra kan du blende Gneisten med speilet på ryggen. */
     BLENDRER = 20,
     GEITER = 5;
@@ -168,6 +172,12 @@ export class Aasene extends Fortelling<Aasoppdrag> {
               }
             : null;
     }
+    /** Byen er langt unna første gang du kommer. Taper du ved vogna, prøver du igjen derfra. */
+    get vaaknested() {
+        return this.trinn('varde') || !this.naer(VOGNA, 95)
+            ? null
+            : { ...VEIKANTEN, r: Math.PI / 2, y: undefined, hvor: 'i veikanten' };
+    }
     /** Hører du ropet fra vogna? */
     private sant() {
         return L(VOGNA, this.s.jeg) < 95;
@@ -214,7 +224,7 @@ export class Aasene extends Fortelling<Aasoppdrag> {
                 case V.lokket:
                     return m(LEIR, undefined, '', 'tegn:fare');
                 case V.vakter:
-                    return m(GRINDA, undefined, '', 'tegn:fare');
+                    return m(FORAN_GRINDA, undefined, '', 'tegn:fare');
                 case V.geiter:
                     return m(this.gneist ?? LEIR, undefined, q.raad, 'solspeil');
                 default:
@@ -830,7 +840,7 @@ export class Aasene extends Fortelling<Aasoppdrag> {
                 this.om(1.2, () => this.tenk(SIER.lokket[0]));
             });
         if (t === V.vakter && !this.led)
-            gjor(ved2(GRINDA, -4.6, 0), 3.8, 'Åpne grinda', () => {
+            gjor(FORAN_GRINDA, 6, 'Åpne grinda', () => {
                 this.led = 0.01;
                 lyd('tre', 1);
                 villyd(s, 'braek', GRINDA.x, GRINDA.z, 1, 80);
