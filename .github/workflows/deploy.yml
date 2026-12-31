@@ -25,9 +25,9 @@ concurrency:
 # Boken ligger to steder mens den flytter til lærmeg.no (flytting/LESMEG.md):
 # - lærmeg.no ligger hos Cloudflare (jobben `cloudflare`)
 # - bok.haaland.de ligger på GitHub Pages (jobben `deploy`)
-# Når flyttingen er ferdig, skrives `videresend` her. Da sender bok.haaland.de alle til lærmeg.no.
+# `videresend`: bok.haaland.de sender alle til lærmeg.no. `boken`: boken ligger der også, som før flyttingen.
 env:
-  GAMMEL_ADRESSE: boken
+  GAMMEL_ADRESSE: videresend
 
 # Tre jobber går samtidig: lint, typesjekk og selve bygget. Alle må være grønne før
 # siden legges ut. Før gikk alt etter hverandre og tok 11-16 minutter.

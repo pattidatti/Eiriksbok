@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://bok.haaland.de/",
+  "homepage": "https://xn--lrmeg-sra.no/",
   "scripts": {
     "scan:content": "node scripts/generateContentIndex.js && node scripts/sync-manifest-dates.js && node scripts/generateDetectiveIndex.js && node scripts/generate-place-coordinates.js && node scripts/generate-timeline.js && node scripts/generate-timeline-images.mjs && node scripts/generate-microgame-map.mjs && node scripts/generate-comparison-manifest.mjs && node scripts/generate-quest-bank.mjs && node scripts/validate-kjeder.mjs && node scripts/generate-concepts.js && node scripts/generate-people.js && node scripts/generate-glossary-articles.js && node scripts/generate-search-index.mjs && tsx scripts/generate-forelesninger.mts && node scripts/check-dead-classes.mjs",
     "dev": "npm run scan:content && vite",
