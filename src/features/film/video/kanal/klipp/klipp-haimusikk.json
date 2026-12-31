@@ -1,0 +1,29 @@
+{
+  "film": "klipp-haimusikk",
+  "tittel": "Haien fikk nok av filmmusikken sin",
+  "kilde": "/musikk/musikkhistorie/filmmusikk",
+  "varighet": 89.56,
+  "laget": "2026-12-31T10:34:15Z",
+  "utgave": "5b2e5a95d699",
+  "kapitler": [
+    {
+      "navn": "Der er den igjen",
+      "start": 0
+    },
+    {
+      "navn": "Prøven",
+      "start": 27.2
+    },
+    {
+      "navn": "Haidi låner celloen",
+      "start": 49.9
+    },
+    {
+      "navn": "Helt stille",
+      "start": 71.8
+    }
+  ],
+  "kanal": "klipp",
+  "beskrivelse": "Haien Haidi vil bare låne solkrem, men en cellist spiller skummel musikk hver gang hun kommer. Hun krever en ny melodi, og snart er det han som får folk til å løpe.",
+  "avsender": "Kari på håndkleet"
+}

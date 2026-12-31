@@ -1,0 +1,158 @@
+{
+  "tittel": "Anubis ble tatt for juks på direkten",
+  "kilde": "/krle/religion/historiske-religioner/egyptisk-religion",
+  "kanal": "klipp",
+  "format": "klipp",
+  "avsender": "Nilen i kveld",
+  "beskrivelse": "I dødsriket til egypterne blir hjertet veid mot en fjær. Bakeren Meret er kveldens gjest hos Anubis, og hjertet hennes synker. Men hun kan mye om vekter, og hun ser noe ingen andre ser.",
+  "stemmer": {
+    "anubis": {
+      "stemme": "Charon",
+      "regi": "Norwegian comedy sketch, a smooth and self-important TV talk show host, big show voice, clear pronunciation, enjoys the drama, later caught out and embarrassed"
+    },
+    "meret": {
+      "stemme": "Zephyr",
+      "regi": "Norwegian comedy sketch, a cheerful down-to-earth baker woman who is a guest on TV, quick and practical, clear pronunciation, confused at first, then sharp and fearless"
+    }
+  },
+  "opptak": 1,
+  "scener": [
+    {
+      "id": "gjest",
+      "kapittel": "Kveldens hjerte",
+      "replikker": [
+        {
+          "hvem": "anubis",
+          "si": "God kveld, alle førtito guder! I kveld veier vi et hjerte på direkten!"
+        },
+        {
+          "hvem": "meret",
+          "si": "Så gøy! Er dette bakekonkurransen?"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Nei, Meret. Du er død."
+        },
+        {
+          "hvem": "meret",
+          "si": "Å. Det forklarer bandasjene."
+        },
+        {
+          "hvem": "anubis",
+          "si": "Her er hjertet ditt. Og her er fjæra til Ma'at, gudinnen for sannhet.",
+          "uttale": "Her er hjertet ditt. Og her er fjæra til Ma-at, gudinnen for sannhet."
+        },
+        {
+          "hvem": "meret",
+          "si": "Og hvis hjertet er tyngst?"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Da blir du borte for alltid. Ammit der borte er sulten."
+        }
+      ]
+    },
+    {
+      "id": "vitnet",
+      "kapittel": "Hjertet husker",
+      "replikker": [
+        {
+          "hvem": "meret",
+          "si": "Kan dere ikke heller veie hjernen?"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Den dro vi ut gjennom nesa."
+        },
+        {
+          "hvem": "meret",
+          "si": "Au!"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Hjertet husker alt du har gjort. Har du stjålet?"
+        },
+        {
+          "hvem": "meret",
+          "si": "Nei."
+        },
+        {
+          "hvem": "anubis",
+          "si": "Har du løyet?"
+        },
+        {
+          "hvem": "meret",
+          "si": "Nei!"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Har du jukset med vekta?"
+        },
+        {
+          "hvem": "meret",
+          "si": "Aldri! Jeg selger brød. Vekta mi er ærlig!"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Men se! Hjertet synker! Hun lyver, folkens!"
+        }
+      ]
+    },
+    {
+      "id": "halen",
+      "kapittel": "Hva er det der?",
+      "replikker": [
+        {
+          "hvem": "meret",
+          "si": "Vent litt. Hva er det som ligger på vekta?"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Hvor da?"
+        },
+        {
+          "hvem": "meret",
+          "si": "Der! Det er jo halen din!"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Å. Den logrer når jeg er på TV."
+        },
+        {
+          "hvem": "meret",
+          "si": "Så det er du som jukser med vekta!"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Jeg? Men det er jo jeg som passer på den!"
+        },
+        {
+          "hvem": "meret",
+          "si": "Flytt halen, Anubis."
+        },
+        {
+          "hvem": "anubis",
+          "si": "Hjertet er like lett som fjæra. Du får evig liv!"
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "kapittel": "En liten pause",
+      "replikker": [
+        {
+          "hvem": "meret",
+          "si": "Fint. Skal vi veie ditt hjerte nå?"
+        },
+        {
+          "hvem": "anubis",
+          "si": "Eh, vi tar en liten pause!"
+        },
+        {
+          "hvem": "meret",
+          "si": "Kom, Ammit. Du får et brød i stedet."
+        }
+      ]
+    }
+  ]
+}
