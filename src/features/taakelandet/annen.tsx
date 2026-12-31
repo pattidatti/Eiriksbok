@@ -148,6 +148,17 @@ export const Annenvindu = ({ s, ikon }: { s: Spill; ikon: Record<string, string>
                             >
                                 Vink
                             </button>
+                            {n.prat.paa && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        n.prat.skjul(elev.id, !n.prat.erSkjult(elev.id));
+                                        lyd('klikk');
+                                    }}
+                                >
+                                    {n.prat.erSkjult(elev.id) ? 'Vis chatten' : 'Skjul chatten'}
+                                </button>
+                            )}
                         </div>
                     )}
                 </div>

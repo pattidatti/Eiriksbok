@@ -5,7 +5,12 @@ import { DurableObject } from 'cloudflare:workers';
 import type { Inn, Ut } from '../../src/features/taakelandet/nett/pakker';
 import { Tjener } from '../../src/features/taakelandet/nett/tjener';
 
-type Miljo = { VERDEN: DurableObjectNamespace<Taakelandet>; SIDER: string; PROVE?: string };
+type Miljo = {
+    VERDEN: DurableObjectNamespace<Taakelandet>;
+    SIDER: string;
+    PROVE?: string;
+    CHAT?: string;
+};
 /** Gratisnivået per døgn. Tjue pakker inn teller som én forespørsel. */
 const DOGN = { foresporsler: 100_000, rader: 100_000, gbSek: 13_000 },
     TAKT = 125,
@@ -58,6 +63,7 @@ export class Taakelandet extends DurableObject<Miljo> {
                     this.legg('forbruk', 1, JSON.stringify(this.brukt));
                 }),
         });
+        this.t.chat = env.CHAT !== 'av';
     }
     private legg(tabell: string, id: number, d: string) {
         this.kjor(

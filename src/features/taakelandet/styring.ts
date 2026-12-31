@@ -15,6 +15,7 @@ export type Trykk =
     | 'bygg'
     | 'angre'
     | 'rop'
+    | 'chat'
     | 'folge'
     | 'dyr'
     | 'lukk'
@@ -49,6 +50,8 @@ const TAST: Record<string, Trykk> = {
     KeyL: 'logg',
     KeyR: 'vri',
     KeyT: 'rop',
+    Enter: 'chat',
+    NumpadEnter: 'chat',
     KeyG: 'folge',
     KeyH: 'dyr',
     Escape: 'lukk',
@@ -158,7 +161,13 @@ export class Styring {
                 }
                 trykk(t);
             }
-            if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')
+            // Enter skal ikke trykke på knappen du brukte sist.
+            if (
+                e.code === 'Space' ||
+                e.code.startsWith('Arrow') ||
+                e.code === 'Tab' ||
+                t === 'chat'
+            )
                 e.preventDefault();
         });
         paa(window, 'keyup', (e) => {
