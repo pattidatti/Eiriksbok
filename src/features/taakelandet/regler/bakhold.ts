@@ -19,6 +19,7 @@ import {
     VEI,
     type Land,
 } from './kart';
+import { vedNyby } from './nyby';
 import { gjorFlokkleder, nyttKryp, styrkeFor, type Dyr, type Kryp, type Verv } from './kryp';
 import { nivaVed } from './nivaer';
 import { iAasoppdrag } from './aasfolk';
@@ -75,6 +76,7 @@ const greit = (x: number, z: number, h: number) =>
     Math.abs(bakke(x, z) - h) < 4.5 && vannflate(x, z) < bakke(x, z) - 0.3;
 const ledig = (x: number, z: number) =>
     landsdel(x, z) !== 'hav' &&
+    !vedNyby(x, z, 60) &&
     // Rundt Byen er det stille et godt stykke ut.
     Math.hypot(x, z) > BYRADIUS + 240 &&
     !STED.some(

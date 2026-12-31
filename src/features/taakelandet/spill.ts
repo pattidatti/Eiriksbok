@@ -222,6 +222,9 @@ import { overSkiltet } from './scene/skilt';
 import { bysted, enSom } from './regler/byfolk';
 import { Morgen } from './scene/morgen';
 import { Villmark } from './villmark';
+import { NYBY, nybyUtenGress } from './regler/nyby';
+import { elvFraByen } from './regler/kart';
+import { Nyby } from './scene/nyby';
 
 /** Så lenge er et rom du har tømt, tomt når du kommer tilbake til hula. */
 const TOMTROM = 480;
@@ -338,6 +341,8 @@ export class Spill {
     private historiene = Object.values(this.historier);
     /** Det dere gjør sammen: reise opp en venn, felle et tre i lag, og gleden etterpå. */
     readonly samspill = new Samspill(this);
+    /** Lyktestad i grått. Bare med ?by=ny. */
+    nyby: Nyby | null = null;
     /** Det som lever og skjer mellom stedene. */
     readonly villmark: Villmark;
     private readonly morgen: Morgen;
@@ -532,6 +537,7 @@ export class Spill {
         this.mestrene = new Mestrene(this);
         this.vegger = this.by.vegger;
         this.hoyder.sett('by', this.by.former);
+        if (NYBY.paa) this.nyby = new Nyby(this);
         this.byliv = new Byliv(this.ute, this.by, bakke(0, 0));
         this.staldyr = new Staldyr(this, this.by.stallen);
         this.vakter = new Vakter(this.by.portene, bakke(0, 0));
@@ -558,7 +564,11 @@ export class Spill {
         Klynge.skarphet = hoy ? 1 : 0.5;
         // En ny elev ser rett på Tora, så det første skrittet går i riktig retning.
         const { tora } = OYSTED;
-        this.flyttTil(sp.x, sp.z, this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : Math.PI);
+        this.flyttTil(
+            sp.x,
+            sp.z,
+            this.erNy ? Math.atan2(tora.x - sp.x, tora.z - sp.z) : NYBY.paa ? -0.95 : Math.PI
+        );
         // Sluttet du på ei brygge eller ei bru, står du oppå den igjen, ikke i vannet under.
         this.oya.begynn();
         const vann = vannflate(sp.x, sp.z),
@@ -722,6 +732,7 @@ export class Spill {
     private W = new Float32Array(6);
     private gress(x: number, z: number) {
         if (Math.hypot(x, z) < BYRADIUS + 3 || veiVed(x, z).d < 3.4) return false;
+        if (NYBY.paa && nybyUtenGress(x, z, elvFraByen)) return false;
         const e = elvVed(x, z);
         if (e.d < e.bred + 2) return false;
         const w = markI(x, z, this.W);
@@ -3288,6 +3299,7 @@ export class Spill {
                       .concat(this.bryllup.lys)
                 : [
                       ...this.by.lykter.map((p) => ({ p, k: n })),
+                      ...(this.nyby?.lykter ?? []).map((p) => ({ p, k: n })),
                       ...this.by.baal.map((p) => ({ p, k: 0.12 + 0.88 * n })),
                       ...this.samfunn.lykter.map((p) => ({ p, k: n })),
                       ...this.funn.lykter.map((p) => ({ p, k: n })),
@@ -3862,6 +3874,7 @@ export class Spill {
             naturtid = klem(6.5 - (performance.now() - fra), 0.8, 4);
             this.natur.voks(this.naa);
             this.by.steg(dt, this.kamera.c);
+            this.nyby?.steg(this.kamera.c);
             this.natur.tegnLevende(dt, this.falt);
             this.natur.oppdater(j.x, j.z, naturtid);
         } else {
@@ -4002,6 +4015,7 @@ export class Spill {
         this.terreng.dispose();
         this.natur.dispose();
         this.by.dispose();
+        this.nyby?.dispose();
         this.byliv.dispose();
         this.samfunn.dispose();
         this.funn.dispose();
