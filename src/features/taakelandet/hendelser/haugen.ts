@@ -222,8 +222,8 @@ export class Borghild {
         this.slenges = 0;
         s.trygg = Math.max(s.trygg, 4);
         lyd('sving', 1);
-        if (!roper) return void s.tall.vis('Hiv!', j.x, j.y + 2.6, j.z, 'tale rop', 1.2, 1.2);
-        s.tall.vis('Hei, lillegutt!', j.x, j.y + 2.6, j.z, 'tale rop', 1.2, 1.4);
+        if (!roper) return void s.tall.vis('Hiv!', j.x, j.y + 2.6, j.z, 'tale rop', 1.2, 1.2, j);
+        s.tall.vis('Hei, lillegutt!', j.x, j.y + 2.6, j.z, 'tale rop', 1.2, 1.4, j);
         villyd(s, 'rop', j.x, j.z, 1, 90);
     }
     /** Ungen rykker til i søvne, og du flyr med tauet. */
@@ -254,7 +254,7 @@ export class Borghild {
             s.stov(j.x, j.y, j.z, 24);
             s.kropp.kastOpp(27);
             s.kropp.dytt(7, -14);
-            s.tall.vis('UÆÆÆÆ!', j.x, j.y + 4, j.z, 'tale rop', 1.6, 1.6);
+            s.tall.vis('UÆÆÆÆ!', j.x, j.y + 4, j.z, 'tale rop', 1.6, 1.6, j);
         }
         if (this.slenges < 2.5) return;
         this.slenges = -1;
@@ -328,7 +328,7 @@ export class Borghild {
             s.tall.vis('Gjeeesp...', HAUGEN.x, y + 17, HAUGEN.z - 24, 'tale rop', 2.2, 2);
         }
         if (ved(3.4)) {
-            s.tall.vis('Huset mitt!', this.f.x, this.f.y + 3, this.f.z, 'tale rop', 1.4, 2);
+            s.tall.vis('Huset mitt!', this.f.x, this.f.y + 3, this.f.z, 'tale rop', 1.4, 2, this.f);
             villyd(s, 'rop', this.f.x, this.f.z, 1, 90);
         }
         if (ved(REISER + 2.6)) this.slipp();
@@ -433,7 +433,7 @@ export class Borghild {
                 p: { x: number; y: number; z: number },
                 stor: number,
                 varer = 2.4
-            ) => s.tall.vis(tekst, p.x, p.y, p.z, 'tale rop', stor, varer);
+            ) => s.tall.vis(tekst, p.x, p.y, p.z, 'tale rop', stor, varer, p);
         // På en smal skjerm: først porten, så mor, slik det skjer.
         if (this.viser)
             s.kamera.fram?.viktigst?.lerp(

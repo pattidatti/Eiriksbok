@@ -215,15 +215,14 @@ export class Falk {
             luft: 0,
         });
     }
-    private boble: { x: number; y: number; z: number } | undefined;
     private si(tekst: string, sek = 3) {
         const { f } = this;
-        this.boble = this.s.tall.vis(tekst, f.x, f.y + 2.4, f.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, f.x, f.y + 2.4, f.z, 'tale', 1, sek, f);
     }
 
     /* ---------- hvert bilde ---------- */
     steg(dt: number) {
-        const { s, f } = this;
+        const { s } = this;
         if (s.hule || s.nede > 0 || s.baatturen.paaSjoen) this.avbryt();
         if (s.hule) return;
         this.reirene();
@@ -241,7 +240,6 @@ export class Falk {
         else if (g.t === 'prover') this.turen(g, dt);
         else if (g.t === 'seiler') this.seil(g, dt);
         else this.hosDeg(g, dt);
-        if (this.boble) Object.assign(this.boble, { x: f.x, y: f.y + 2.4, z: f.z });
         if (this.laaner) this.ringen();
     }
     /** Du ble slått ut, gikk ned i en hule eller reiste. Vingen står på stativet igjen. */

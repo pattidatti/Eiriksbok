@@ -176,11 +176,11 @@ export abstract class Fortelling<O extends string> {
     /** Det du selv tenker høyt. */
     protected tenk(tekst: string, sek = 3.6) {
         const j = this.s.jeg;
-        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, j.x, j.y + 2.5, j.z, 'tale', 1, sek, j);
     }
     /** Et rop fra et sted, uten at noen må stå der. */
     protected rop(tekst: string, p: P, h = 2.4, sek = 2.4) {
-        this.s.tall.vis(tekst, p.x, this.s.gulv(p.x, p.z) + h, p.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, p.x, this.s.gulv(p.x, p.z) + h, p.z, 'tale', 1, sek, p);
     }
     private kommer: { om: number; gjor: () => void }[] = [];
     protected om(sek: number, gjor: () => void) {

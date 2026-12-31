@@ -212,7 +212,7 @@
 }
 /* Kompasset viker mens det står noe til venstre for det. */
 @media (max-width: 780px) {
-    .taake-topp:has(.ute, .framme) ~ .taake-kompass {
+    .taake-topp:has(.framme) ~ .taake-kompass {
         opacity: 0;
     }
 }

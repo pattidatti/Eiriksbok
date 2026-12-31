@@ -122,7 +122,8 @@ export class Krims {
             p.z,
             'tale rop',
             1.1,
-            1.4 + tekst.length * 0.06
+            1.4 + tekst.length * 0.06,
+            p
         );
     }
 

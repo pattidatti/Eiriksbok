@@ -234,7 +234,8 @@ export class Biter {
                 b.z,
                 'tale',
                 1,
-                3.4
+                3.4,
+                b
             );
         } else if (b.slag === 'flaske') s.tavle.si(BREV[b.fro % BREV.length], 'nyhet');
         else if (b.slag === 'snare') {

@@ -940,7 +940,8 @@ export class Oya {
                     k.z,
                     'tale',
                     1,
-                    2.2
+                    2.2,
+                    k
                 );
             }
         }
@@ -962,7 +963,7 @@ export class Oya {
         k.sint = 1;
         s.kamera.stot(0.25);
         villyd(s, 'brol', p.x, p.z, 0.8, 90);
-        s.tall.vis('Hvem vekket meg?!', p.x, s.gulv(p.x, p.z) + 3.1, p.z, 'tale rop', 1.2, 2.6);
+        s.tall.vis('Hvem vekket meg?!', p.x, s.gulv(p.x, p.z) + 3.1, p.z, 'tale rop', 1.2, 2.6, p);
         for (let n = 0; n < 3; n++) s.stov(p.x + n - 1, s.gulv(p.x, p.z), p.z, 6);
     }
     private tusse(i: number, x: number, z: number) {

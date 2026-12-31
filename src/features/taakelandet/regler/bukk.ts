@@ -31,6 +31,10 @@ export const bukken = (k: { verv?: string }): Bukken | null =>
     k.verv && k.verv in BUKKER ? BUKKER[k.verv as Bukkeslag] : null;
 
 /** Det den holder på med. Tallet går over nettet i `slag`. Hopp er SIKT pluss avstanden i kvarte meter. */
+/** Et «dytt» som ikke flytter noen: bare lyden fra hornet, som får bukken til å glemme angrepet sitt. */
+export const HORNSTOT = -1;
+/** Så lenge står den og rister på hodet etterpå. */
+const HORNSTANS = 1.6;
 export const GJOR = { stang: 1, tramp: 6, vakler: 7, henger: 8, svimmel: 9 } as const;
 const SIKT = 10;
 export const HOPPTID = 0.62,
@@ -92,6 +96,16 @@ export const skadBukk = (
     hendt: Treff[]
 ) => {
     if (hopper(k) || henger(k)) return 0;
+    if (dytt === HORNSTOT) {
+        // Også den store må stoppe opp. Er den svimmel eller nede, får den bli det.
+        if (k.t === 'varsel' || k.t === 'slag' || k.t === 'jag' || k.t === 'pust') {
+            k.t = 'pust';
+            k.tid = HORNSTANS;
+            k.slag = 0;
+            k.vx = k.vz = 0;
+        }
+        return 0;
+    }
     const b = bukken(k)!,
         stor = k.verv === 'bruse';
     k.liv = Math.max(stor ? 1 : 0, k.liv - s);

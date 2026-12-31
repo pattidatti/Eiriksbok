@@ -203,12 +203,12 @@ export class Rom {
     }
     /** Ei snakkeboble over hodet. */
     si(f: { x: number; y: number; z: number }, tekst: string, sek = 2.8, opp = 2.35) {
-        this.s.tall.vis(tekst, f.x, f.y + opp, f.z, 'tale', 1, sek);
+        this.s.tall.vis(tekst, f.x, f.y + opp, f.z, 'tale', 1, sek, f);
     }
     /** Roper på eleven. Er den som roper utenfor bildet, blir ropet hengende i kanten og peker dit. */
     rop(f: { x: number; y: number; z: number }, tekst: string, sek = 2.8, opp = 2.35) {
         this.lyd('rop', f.x, f.z, 1, 150);
-        this.s.tall.vis(tekst, f.x, f.y + opp, f.z, 'tale rop', 1, sek);
+        this.s.tall.vis(tekst, f.x, f.y + opp, f.z, 'tale rop', 1, sek, f);
     }
     /** Den som roper, blinker med lykta si, så du ser hvor det kommer fra mellom trærne. */
     blinklykt(x: number, y: number, z: number, t = this.tid) {
