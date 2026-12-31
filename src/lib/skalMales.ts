@@ -3,7 +3,8 @@
 // Uten denne skrev dev-serveren og testskriptene rett i produksjonsdatabasen, og
 // flertallet av «enhetene» i statistikken var hodeløse nettlesere.
 
-const PRODUKSJONSVERT = 'bok.haaland.de';
+import { erPublisert } from './adresse';
+
 const AV_NOKKEL = 'gravity_maaling_av';
 
 const ROBOT = /bot\b|bot\/|crawl|spider|indexer|headless|lighthouse|mediapartners|google-|web preview|claude-user|perplexity/i;
@@ -16,7 +17,7 @@ export interface Besoker {
 }
 
 export const erEkteBesok = ({ vert, ua, webdriver, slaattAv }: Besoker): boolean =>
-    vert === PRODUKSJONSVERT && !webdriver && !slaattAv && !ROBOT.test(ua);
+    erPublisert(vert) && !webdriver && !slaattAv && !ROBOT.test(ua);
 
 /**
  * Åpne siden med `?maaling=av` én gang for å holde din egen enhet utenfor

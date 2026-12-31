@@ -27,7 +27,7 @@ tegning.
 
 ## Hvem telles
 
-Bare ekte besøk på `bok.haaland.de` (`src/lib/skalMales.ts`). Lokal utvikling,
+Bare ekte besøk på `bok.haaland.de` og `lærmeg.no` (`src/lib/skalMales.ts`, adressene står i `src/lib/adresse.ts`). Lokal utvikling,
 automatiserte og hodeløse nettlesere og kjente roboter hoppes over. Åpne siden med
 `?maaling=av` for å holde egen enhet utenfor (`?maaling=paa` slår på igjen).
 

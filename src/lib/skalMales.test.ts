@@ -13,6 +13,10 @@ describe('erEkteBesok', () => {
         expect(erEkteBesok(elev)).toBe(true);
     });
 
+    it('teller elever på den nye adressen også', () => {
+        expect(erEkteBesok({ ...elev, vert: 'xn--lrmeg-sra.no' })).toBe(true);
+    });
+
     it('teller ikke lokal utvikling, automatisering eller avslått enhet', () => {
         expect(erEkteBesok({ ...elev, vert: 'localhost' })).toBe(false);
         expect(erEkteBesok({ ...elev, webdriver: true })).toBe(false);

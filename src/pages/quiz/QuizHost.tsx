@@ -11,6 +11,7 @@ import { PageTitle } from '../../components/ui/Headings';
 import { ANSWER_COLORS, TRUE_FALSE_COLORS } from './answerTiles';
 import { useQuizAudio } from '../../hooks/useQuizAudio';
 import { signInAnonymously } from 'firebase/auth';
+import { visVert } from '../../lib/adresse';
 import { auth } from '../../lib/firebase';
 
 import type {
@@ -604,7 +605,7 @@ export function QuizHost() {
                 <div className="z-10 text-center">
                     <h1 className="text-2xl text-dempet">
                         Gå til{' '}
-                        <span className="font-bold text-blekk">bok.haaland.de/quiz-battle</span> og
+                        <span className="font-bold text-blekk">{visVert()}/quiz-battle</span> og
                         skriv koden
                     </h1>
                     <div className="my-3 text-9xl leading-none font-extrabold tracking-wide text-blekk tabular-nums">
